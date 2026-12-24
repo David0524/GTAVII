@@ -27,6 +27,9 @@
     "dateRange": [
       "1974-07-17",
       "1974-07-17"
+    ],
+    "missionsDone": [
+      "mission.lunch_counter"
     ]
   },
   "start": {
@@ -45,8 +48,9 @@
     {
       "id": "o2",
       "type": "dialogue",
-      "text": "Earl keeps books too",
-      "script": "dlg.m13_earl"
+      "text": "Talk to Earl at his stand",
+      "script": "dlg.m13_earl",
+      "place": "loc.poole_shine"
     },
     {
       "id": "o3",
@@ -60,7 +64,8 @@
           "item.print_brannock_2"
         ]
       },
-      "avoidSpottedM": 12
+      "avoidSpottedM": 12,
+      "at": "loc.poole_shine"
     },
     {
       "id": "o4",
@@ -72,8 +77,9 @@
     {
       "id": "o5",
       "type": "dialogue",
-      "text": "Ricky wants to talk. Nervously.",
-      "script": "dlg.m13_ricky"
+      "text": "Talk to Ricky by the terrace bench",
+      "script": "dlg.m13_ricky",
+      "place": "loc.bryant_park"
     },
     {
       "id": "o6",
@@ -87,7 +93,8 @@
           "item.print_wurtz_ricky"
         ]
       },
-      "avoidSpottedM": 15
+      "avoidSpottedM": 15,
+      "at": "loc.bryant_park"
     },
     {
       "id": "o6b",
@@ -100,8 +107,9 @@
         }
       ],
       "nonLethalAllowed": true,
-      "text": "Brannock's partner grabs your camera",
-      "note": "Cops among the targets are ordinary killable police (heat only)."
+      "text": "Fight Brannock's partner off the camera",
+      "note": "Cops among the targets are ordinary killable police (heat only).",
+      "place": "loc.bryant_park"
     },
     {
       "id": "o7",
@@ -115,7 +123,8 @@
       "type": "dialogue",
       "text": "Lay the prints out for Rita",
       "script": "dlg.m13_rita_prints",
-      "requireNoHeat": true
+      "requireNoHeat": true,
+      "place": "interior.arden_lobby"
     }
   ],
   "fail": [
@@ -155,7 +164,7 @@
     "moneyByLead": {
       "char.delphine_moore": 1200
     },
-    "payNote": "Ricky's leak is paid for; Earl's ledger copies are sold to the Dispatch's morgue."
+    "payNote": "Earl pays for Brannock's face: cheaper than going on paying Brannock."
   },
   "npcs": [
     "char.earl_poole",

@@ -174,6 +174,8 @@ export interface ActorHost {
   props?(): string[];
   /** World position of a joint, for look and IK targets. */
   joint?(id: string, joint: string): [number, number, number] | null;
+  /** The body's skin tone ('#rrggbb'): a cutscene's face light is set for it. */
+  skin?(id: string): string | undefined;
   /** Before the first frame: load the cast's cutscene (hero) detail (characters preloadCine), so the speaking cast draw at
    *  High on every tier (oversight). */
   preload?(castIds: string[]): Promise<void>;
@@ -188,7 +190,7 @@ export interface ActorHost {
  */
 export interface PostHost {
   set(p: { dofFocusM?: number; fStop?: number; focalMm?: number; grain?: number; weave?: number; letterbox?: number;
-    halation?: number; exposureEV?: number; bloom?: number; vignette?: number; flare?: number; grade?: import('../cinematics/schema').FilmGrade }): void;
+    halation?: number; exposureEV?: number; bloom?: number; vignette?: number; flare?: number; grade?: import('../cinematics/schema').FilmGrade; /** a cut: exposure jumps with it */ cut?: boolean }): void;
   reset?(): void;
 }
 
@@ -301,6 +303,11 @@ export interface UiHost {
   /** Story-state decor flags raised while a cutscene plays (interiors' variants, e.g. cine.m02_crullers: the bakery box on
    *  the Corwin desk ledge); null clears them at the end. Transient: never written to the save. */
   cutsceneFlags?(flags: string[] | null): void;
+  /** Is the world drawn round the camera now (every chunk the view wants resident and drawn, shaders linked)? A cutscene
+   *  holds its first frame behind black until it is (at most 20 s), so it never opens on an unstreamed grey screen. */
+  sceneReady?(): boolean;
+  /** Shader programs still compiling/linking (main.ts links.pending()): the warm-up hold also lets go once few are left. */
+  pendingLinks?(): number;
   /** Set dressing for the cutscene playing now (engine 5ce60b10 accepted): placed at play, cleared at the end. */
   cutsceneProps?(props: import('../cinematics/schema').CutsceneProp[]): void;
   clearCutsceneProps?(): void;
@@ -332,9 +339,25 @@ export interface UiHost {
   custody?: { view(): CustodyView | null; release(how: CustodyRelease, by?: string): boolean };
   /** gameplay retryCheckpoint(): the hospital card's Retry inside a mission. */
   retryCheckpoint?(): void;
+  /** what a dialogue's conditions read right now (gameplay's MissionRuntime.dialogueState): a cutscene speaks only the lines
+   *  the runner would. Absent: every line of the scene plays (labs, the cutscene tool). */
+  dialogueState?(): import('../mission/dialogueWalk').WalkState;
+  /** a dialogue choice asked by a cutscene (`dlg.x#c1`): the options with their locks, and pick(index), which applies the
+   *  effects once and returns the option really taken (MissionRuntime.choiceSet) */
+  choiceSet?(ref: string): Promise<{ choices: { id: string; text: string; confirm?: string; disabled?: string }[]; pick(index: number): number } | null>;
+  /** the cast a cutscene plays: their live bodies (a companion, a giver at his mark) are hidden while it runs; null shows them */
+  cutsceneCast?(castIds: string[] | null): void;
+  /** missionEnd's `canSkip`: restore as Retry does, then carry on from the objective after the one that kept failing. */
+  skipObjective?(): void;
+  /** the player is ahead of the story: nothing of it is open before `date` (YYYY-MM-DD). Null: something is, or a job is on */
+  storyGap?(): { date: string; minutes: number; mission: string } | null;
+  /** "Later that week": move the calendar on to that day, to when the next job opens. Does nothing without a gap. */
+  skipToStory?(): void;
   /** Distance along a ray to the first wall, floor or building (static world only, not people or cars); null if clear.
    *  Cinematics pull the camera in front of whatever stands between it and the subject. */
   cameraRay?(o: [number, number, number], dir: [number, number, number], max: number): number | null;
+  /** the room a point is in (interior and cell), or null outdoors */
+  indoors?(x: number, y: number, z: number): string | null;
   actors?: ActorHost;
   post?: PostHost;
   /** The three.js scene (cinematics add stand-in actors until the characters stream merges). */

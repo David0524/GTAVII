@@ -10,6 +10,9 @@ import { MASKS, handShape } from './authored';
 
 export type LocoMode = 'walk' | 'run' | 'sprint' | 'crouch';
 export interface LocoInput { velocity: [number, number, number]; grounded: boolean; heading: number; mode: LocoMode }
+const SPINE = new Float32Array(8);
+/** gait clips an actor plays while something else moves its root (cutscene marks): Character walks it by its real speed instead */
+export const GAIT_CLIP = /^(Walk|Walk_Formal|Walk_Carry|Jog_Fwd|Sprint)_Loop$/;
 export interface AnimEvent { type: 'footstep' | 'contact' | 'hail'; foot?: 'l' | 'r'; data?: any; speed?: number }
 export interface Personality { stride: number; swing: number; bounce: number; slump: number; age: number; heat: number; formal: boolean; /** extra arm abduction (radians) so arms clear wide hips and heavy bodies */ girth?: number }
 
@@ -150,6 +153,8 @@ export class Animator {
   idleName = '';
   setIdle(name: string) { const i = this.lib.byName.get(name); if (i !== undefined) { this.idleClip = i; this.idleName = name; } }
 
+  /** the root is walked along marks (Character sets it): gait clips give way to the locomotion layer, a carry keeps its arms */
+  marks = false; private marksW = 0;
   setLocomotion(s: LocoInput, dt: number) {
     const ch = Math.cos(s.heading), sh = Math.sin(s.heading);
     // world → character (character faces +Z rotated by heading about +Y)
@@ -168,7 +173,7 @@ export class Animator {
 
   play(name: string, opts: { loop?: boolean; blendIn?: number; speed?: number } = {}): Promise<void> {
     const emo = name.startsWith('talk:') ? (this.lib.byName.has(name) ? name : 'talk:neutral') : null;
-    const def = emo ? { clip: emo, layer: 'upper' as const, loop: true } : ACTIONS[name] ?? (this.lib.byName.has(name) ? { clip: name, layer: 'full' as const, loop: /_Loop$/.test(name) } : null);
+    const def = emo ? { clip: emo, layer: 'upper' as const, loop: true } : ACTIONS[name] ?? (this.lib.byName.has(name) ? { clip: name, layer: this.lib.clips[this.lib.get(name)].mask ? 'upper' as const : 'full' as const, loop: /_Loop$/.test(name) } : null);
     if (!def) return Promise.reject(new Error(`characters: unknown action ${name}`));
     // replace any action on the same layer
     for (const a of this.actions) if (a.layer === def.layer) { a.target = 0; a.done = true; a.resolve?.(); a.resolve = undefined; }
@@ -264,6 +269,7 @@ export class Animator {
     else this.airTime = 0;
 
     // --- actions --------------------------------------------------------------------------------
+    this.marksW += ((this.marks ? 1 : 0) - this.marksW) * Math.min(1, dt * 10);
     for (const a of this.actions) {
       const clip = lib.clips[a.clip];
       const blendIn = (a as any).blendIn ?? 0.25;
@@ -277,7 +283,16 @@ export class Animator {
         if (pt <= e.t && tt > e.t) this.events.push({ type: e.type as AnimEvent['type'], data: e.data, foot: e.data?.foot });
       }
       const p = this.sampleAbs(a.clip, a.t);
+      if (this.marksW > 0.001 && a.layer === 'full' && GAIT_CLIP.test(a.name)) {
+        if (this.marksW < 0.999) blendInto(out, p, a.w * (1 - this.marksW), null);
+        if (a.name === 'Walk_Carry_Loop') blendInto(out, p, a.w * this.marksW, this.gunMask);
+        continue;
+      }
+      // over a gait the lower spine stays the walk's: it is what holds a walker upright on a pelvis tipped forward (a wave drawn on
+      // a standing body bent Mayhew over 25 degrees as he walked)
+      const keep = a.layer === 'upper' && moveW > 0.01; if (keep) for (let k = 0; k < 8; k++) SPINE[k] = out.q[(k < 4 ? JI.spine_01 : JI.spine_02) * 4 + (k & 3)];
       blendInto(out, p, a.w, a.layer === 'upper' ? (clip.mask ?? this.upperMask) : null);
+      if (keep) for (let j = 0; j < 2; j++) { const o = (j ? JI.spine_02 : JI.spine_01) * 4, d = Math.sign(out.q[o] * SPINE[j * 4] + out.q[o + 1] * SPINE[j * 4 + 1] + out.q[o + 2] * SPINE[j * 4 + 2] + out.q[o + 3] * SPINE[j * 4 + 3]) || 1; let L = 0; for (let k = 0; k < 4; k++) { const q = (out.q[o + k] = out.q[o + k] * (1 - moveW) + d * SPINE[j * 4 + k] * moveW); L += q * q; } L = Math.sqrt(L) || 1; for (let k = 0; k < 4; k++) out.q[o + k] /= L; }
     }
     this.actions = this.actions.filter((a) => !(a.done && a.w < 0.01));
 

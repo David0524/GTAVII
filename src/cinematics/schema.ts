@@ -26,7 +26,8 @@ export interface ActorKey { t: number; x: number; z: number; heading: number; y?
 /** Per-shot film (the layout's, over the script's notes). Exposure in EV against the engine's metered exposure; bloom and
  *  vignette as multipliers of the time-of-day defaults; grade names a look the engine's grade knows (else time of day). */
 export interface ShotFilm { grain?: number; weave?: number; halation?: number; letterbox?: number; fadeIn?: number; fadeOut?: number;
-  exposureEV?: number; bloom?: number; vignette?: number; flare?: number; grade?: FilmGrade }
+  exposureEV?: number; bloom?: number; vignette?: number; flare?: number; grade?: FilmGrade;
+  /** the face light (faceLight.ts): on by itself in closes, over-the-shoulders and two-shots; this trims it */ face?: import('./faceLight').FaceFilm }
 /** Set dressing a scene places while it plays (engine ff8a7cdf host.cutsceneProps): kind is a vehicle class ('sedan', 'truck',
  *  'delivery_truck', 'van', 'taxi', 'police') or a vehicles model id, placed on the ground as a static car; 'furniture:<id>' and
  *  'prop:<id>' wait on interiors. state e.g. 'flat' (tyres), 'sheeted' (dust sheets). y defaults to the ground. */
@@ -44,11 +45,11 @@ export interface Shot {
   // script
   type?: string; lensMm?: number; move?: string; framing?: string; blocking?: string; beats?: string[]; notes?: string;
   // layout
-  camera?: { keys: CamKey[]; handheld?: number; fromGameplay?: boolean; toGameplay?: boolean };
+  camera?: { keys: CamKey[]; /** the authored aim stands: a close that starts on hands is not lifted to the eyes */ free?: boolean; handheld?: number; fromGameplay?: boolean; toGameplay?: boolean };
   /** Root keys, or a performance track (docs/CUTSCENE_PERFORMANCE.md). */
   actors?: Record<string, ActorValue>;
   dialogue?: (string | { ref: string; t?: number; seconds?: number; /** start this many seconds after the previous line STARTS, over it
-    (a whisper a beat behind); as a shot's first line, the cut moves to land on it */ overlap?: number })[];
+    (a whisper a beat behind); as a shot's first line, the cut moves to land on it */ overlap?: number; /** a held breath before the line (s): in its clip when it has one, so only the subtitle waits */ beat?: number })[];
   audio?: (string | { t: number; cue: string })[];
   cues?: { t: number; cue: string; data?: unknown }[];
   /** title: the game's wordmark (text "Tenderloin '74") or a big title; mission: label + title + sub (DESIGN_A); lower: a place/time stamp; chapter: centred. */
@@ -102,7 +103,7 @@ export interface Cutscene {
 }
 
 export interface DialogueLine { id: string; speaker: string; text: string; emotion?: string }
-export interface DialogueChoiceSet { id: string; choices: { text: string; goto?: string; setFlags?: string[] }[] }
+export interface DialogueChoiceSet { id: string; choices: { text: string; goto?: string; setFlags?: string[]; confirm?: string }[] }
 
 export class CutsceneError extends Error {}
 
@@ -199,7 +200,7 @@ export interface ShotLayout {
   camera?: Shot['camera']; actors?: Shot['actors']; cards?: Shot['cards']; cues?: Shot['cues'];
   audio?: { t: number; cue: string }[]; film?: ShotFilm; transition?: Shot['transition'];
   waitFor?: Shot['waitFor']; choices?: string;
-  dialogueTiming?: Record<string, { t?: number; seconds?: number; overlap?: number }>;
+  dialogueTiming?: Record<string, { t?: number; seconds?: number; overlap?: number; /** a held breath before the line (s): in its clip when it has one, so only the subtitle waits */ beat?: number }>;
   notes?: string;
 }
 export interface CutsceneLayout {
@@ -247,8 +248,8 @@ export function extractLayout(scene: Cutscene, script: Cutscene): CutsceneLayout
     for (const k of LAYOUT_KEYS) if (s[k] !== undefined && JSON.stringify(s[k]) !== JSON.stringify(src?.[k])) (L as Record<string, unknown>)[k] = structuredClone(s[k]);
     const au = (s.audio ?? []).filter((a): a is { t: number; cue: string } => typeof a === 'object'); if (au.length) L.audio = au;
     if (s.film && !Array.isArray(s.film)) L.film = { ...s.film };
-    const tm: Record<string, { t?: number; seconds?: number }> = {};
-    for (const d of s.dialogue ?? []) if (typeof d === 'object' && (d.t !== undefined || d.seconds !== undefined)) tm[d.ref] = { ...(d.t !== undefined && { t: d.t }), ...(d.seconds !== undefined && { seconds: d.seconds }) };
+    const tm: NonNullable<ShotLayout['dialogueTiming']> = {};
+    for (const d of s.dialogue ?? []) if (typeof d === 'object' && (d.t !== undefined || d.seconds !== undefined || d.overlap !== undefined || d.beat !== undefined)) tm[d.ref] = { ...(d.beat !== undefined && { beat: d.beat }), ...(d.overlap !== undefined && { overlap: d.overlap }), ...(d.t !== undefined && { t: d.t }), ...(d.seconds !== undefined && { seconds: d.seconds }) };
     if (Object.keys(tm).length) L.dialogueTiming = tm;
     const ln = s.notes?.match(/layout: (.*)$/); if (ln) L.notes = ln[1];
     out.shots[s.id] = L;

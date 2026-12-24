@@ -2796,3 +2796,68 @@ The cap is a 1970s bell crown (`?oldcap` compares):
   - The graze fade now applies only when nearly edge-on (0.02–0.14). Flag: `?oldcoily`.
 - **Warning cleanup:** "unknown body modifier eyes/lr-eye-eyefold-up" no longer logs at Low.
   - body_low.bin drops local targets that don't move its vertices, so the key has no effect there.
+
+## Board 141: the 29 ICT cast identities at 85 mm
+
+- Columns: our generated head (`?genhead`), ICT front, ICT 3/4. The p85 camera now aims at the face, 7 cm in front of the head's centre; at 3/4 the face had left the frame (`?oldp85`).
+- **Neck-stitch fragments** show on 27 of 29.
+  - Clean in these views: Jung-ho Baek, Marty Fence. Near clean: Rita Haines.
+  - Worst: Gus Wilkie, Gordon Whitlock.
+  - Next fix for these heads: blend the stitch band's colour and push the ICT ring under the collar line.
+- **Card hair on ICT scalps:** dark blotches at the crown on grey and light hair.
+- **Eyes:** parallax iris, wet cornea and film eye light are already in. Not done: cornea refraction as such, and a separate tear line on the lower lid.
+- **Pore/cavity map:** none passes the gate and downloads without an account (ambientCG and Poly Haven have no skin set; Sketchfab's CC0 set needs a login).
+- **Ours, from board 140:** on white-haired generated heads the moustache cards read as white flakes (Walter Hollis, Ezekiel Barber).
+
+## Board 142: ICT neck stitch
+
+- **Cause, found with `?neckdbg`:** the shards were mostly our own body.
+  - Our chin underside (head part) stayed under the ICT seam ring where it rises under a short-necked head's chin, carrying the face's stubble mask and the hidden jaw's normals.
+  - NECK_DROP stretched only the bottom 6 mm, which made a sawtooth.
+  - The bake's level neck cut, 125 mm under the eyes, ended the ICT throat at the chin, leaving a hard "chin strap" edge.
+- **Fixes:**
+  - In e18a224f: our head part is culled under ICT heads, with plain neck masks on what remains; level neck normals under the ring; the trimmed edge snaps smooth.
+  - In this commit: the 29 are rebaked with `neckCut` 0.15.
+- **Result:** fragments on 10 of 29 (was 27).
+  - Worst left: Jimmy Brannock, Janos Tibor.
+  - Seven more show a thin light dotted line at the dither dissolve.
+  - Seam check: 11 of 29 at 0. The tested cast is unchanged.
+  - The 0-of-29 gate is not met, and the 50 mm in-game shot is still to take.
+- **Tried and dropped:** a sleeve, a neck cap, a skin skirt, a tapered drop, and a jaw-underside exemption.
+
+## Board 157 follow-up: the dark strip above the ICT neck seam (cause found, fixed: board 166)
+
+- **Cause:** the neck's lowest rows fall outside the painted maps, where the packed roughness reads 0. The head material
+  takes roughness below 0.1 for an eyeball (`eyeP`): luminance capped at `SCLERA_MAX`, skin lighting off. `?ictdbg=eye`
+  paints exactly the strip. The cap runs after `?flatskin` and none of the A/Bs below touched it, so none moved the strip.
+- **Fix:** no eyes in the neck band (`hfade`). `?eyeneck`: before. The notched outline (Delphine) was separate: the
+  head's 10 mm drop taken over 8 mm; now over 14 mm (`?dropstep`: before).
+- **Open:** teeth where Delphine's neck meets the shoulders; Mayhew's nape (our body's skin in front of the head's).
+
+The investigation as it stood while parked:
+
+
+- **What it is:** on Nora, Ruth and Mayhew (and likely every ICT cast head), a uniform strip about 1.5 cm tall at the
+  bottom of the head's own neck, with a jagged top edge, just above the seam. Measured 2-7 px above versus 2-4 px below the
+  seam at the 50 mm 3/4 (tools/characters/neck-backfaces.ts view): our neck below is 11-14 L lighter even with flat albedo on
+  both sides (`?flatskin`: Nora 14.3, Mayhew 12.7, Ruth 14.3; studio light, no `atmo`: Nora 11.4). With real albedo Nora's
+  step is dE 19.8 (the gate's tone criterion, dE > 6, fails it).
+- **It is the head mesh:** `?neckdbg` shows the strip as solid head (magenta); hiding the head (`?nohead`) shows the
+  jacket's inside collar there (our neck is cut below the strip).
+- **Ruled out, each by A/B (all reverted):**
+  - the colour ramp toward the body tone over the band (longer ramp);
+  - the normal map blended to the vertex normal over the band; `?nrmview` shows smooth normals across the seam;
+  - skin weight forced to 1 over the band (moved ~26 px of the frame, not the strip);
+  - translucency off (`?trans0`), SSS width 0;
+  - the head casting shadows (`?hshadow0`) and receiving them;
+  - back faces (`?rbfront`: unchanged);
+  - the edge dissolve (opt-in, off: the head is opaque there);
+  - the body's skin sheen (0.04) given to the head too.
+  None moved the measured step at all (to two decimals), although each changed the frame elsewhere.
+- **A measurement caveat found on the way:** headless shots run on WebGL2, which draws no character shadows. Every
+  headless seam number is shadowless. The head never received shadows while the body did; fixed in 40ee9db9d
+  (`?hrecv0` for the old flag), and a GPU-path still is requested from engine.
+- **Still to try:** zero each packed-map channel (cavity G, roughness R, SSS B) one at a time and compare the bake's UV
+  island edge at the neck with the strip's jagged top (oversight's bet: a baked occlusion mask stopping short); and check
+  that the measured columns are the ones the eye sees (the step metric holding to two decimals through material changes
+  could also mean its rows sit in a region those changes don't reach).

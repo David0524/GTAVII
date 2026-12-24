@@ -18,12 +18,23 @@
       "livery": "Have mercy on your wallet"
     },
     {
+      "id": "brand.krumpettes",
+      "real": "Korvettes (E. J. Korvette)",
+      "name": "Krumpette's",
+      "category": "discount department store",
+      "similarity": 0.7,
+      "joke": "'Krumpette's: a little stale, half the price.' Six floors of seconds, all sales final.",
+      "art": "Tall, narrow navy condensed caps on a plain cream band; under them SIX FLOORS OF LESS. Paper sale banners in the windows, orange on white. Never a script or italic logo, a ship or a crown.",
+      "status": "available (web check 23 Dec found no store, company or mark of that name; replaced Corsette's, a live trademark application by a bar on W 35th St)",
+      "ids": []
+    },
+    {
       "id": "brand.pan_amity",
       "real": "Pan Am (and the Pan Am Building)",
       "name": "Pan Amity World Airways",
       "category": "airline",
       "similarity": 0.75,
-      "joke": "Jet-age goodwill: 'Pan Amity: we're friendly at 30,000 feet.'",
+      "joke": "Jet-age goodwill: 'Pan Amity: we'll get along up there.'",
       "art": "Teal and cream; an open teal ring with one swept cream wing through it and an orange star at the tip. Never a globe, sphere or filled blue circle (the meridian globe read as Pan Am's: Images001 fail).",
       "status": "in use",
       "ids": []
@@ -64,10 +75,10 @@
     {
       "id": "brand.amalgamated",
       "real": "Allied Chemical (Allied Chemical Tower)",
-      "name": "Amalgamated Chemical",
+      "name": "Appalled Chemical",
       "category": "chemical company / building",
-      "similarity": 0.7,
-      "joke": "'Amalgamated: better living, mostly.'",
+      "similarity": 0.75,
+      "joke": "'Appalled Chemical: we were surprised too.'",
       "art": "Plain white crown letters; the news zipper below runs the Ticker's headlines.",
       "status": "in use",
       "ids": []
@@ -75,14 +86,14 @@
     {
       "id": "brand.checkmate_cab",
       "real": "Checker (Checker Motors cabs)",
-      "name": "Checkmate Cab",
+      "name": "Stalemate Cab",
       "category": "taxi maker",
-      "similarity": 0.75,
-      "joke": "'Checkmate: your move, Mac.' The cab that always wins the lane.",
+      "similarity": 0.7,
+      "joke": "'Stalemate: nobody's moving, Mac.' Named for crosstown at five o'clock.",
       "art": "Yellow body; instead of a checkerboard band, a single black chess-knight roundel on the door. Rounded '50s-'60s boxy body (vehicles chat draws it fresh).",
-      "status": "revised (was Garrity Fareway)",
+      "status": "revised (was Checkmate Cab: a real taxi firm; before that Garrity Fareway)",
       "ids": [],
-      "livery": "Your move, Mac"
+      "livery": "Nobody's moving, Mac"
     },
     {
       "id": "brand.confused_edison",
@@ -101,16 +112,16 @@
     {
       "id": "brand.komodo_color",
       "real": "Kodak (the Grand Central Colorama)",
-      "name": "Komodo Color",
+      "name": "Kodger Color",
       "category": "film and cameras",
-      "similarity": 0.75,
-      "joke": "'Komodo Color: capture the city before it bites.' A lizard on the film box.",
-      "art": "Yellow-and-red film-box feel, drawn fresh: a lizard's head in a circle, not the real K logo. The giant backlit Grand Central photo.",
-      "status": "revised (was Kodiak, a one-letter insert; before that Halcyon)",
+      "similarity": 0.7,
+      "joke": "'Kodger Color: your memories, slightly faded.' A squinting old man on the film box.",
+      "art": "Burnt-orange and cream film box, drawn fresh: a squinting old man's head in a circle. Never yellow-and-red, never a K logo, no lizard. The giant backlit Grand Central photo.",
+      "status": "revised (was Komodo Color: KOMODO is a live camera name; before that Kodiak, a one-letter insert; before that Halcyon)",
       "ids": [
         "biz.kodiak"
       ],
-      "livery": "Capture the city before it bites"
+      "livery": "Your memories, slightly faded"
     },
     {
       "id": "brand.western_reunion",
@@ -133,13 +144,13 @@
       "name": "The Daily Ticker",
       "category": "morning tabloid",
       "similarity": 0.7,
-      "joke": "'The Daily Ticker: New York's Picture-Taking Paper.' (no longer the real slogan)",
+      "joke": "'The Daily Ticker: all the pictures, some of the facts.'",
       "art": "Tabloid masthead in heavy grotesque; a ticker-tape strip under the name. Not the real masthead.",
       "status": "in use (slogan revised)",
       "ids": [
         "biz.daily_ticker"
       ],
-      "livery": "New York's Picture-Taking Paper"
+      "livery": "All the pictures. Some of the facts."
     },
     {
       "id": "brand.evening_dispatch",
@@ -166,6 +177,182 @@
       "ids": [
         "int.mad.prow_cigar_sign"
       ]
+    },
+    {
+      "id": "brand.ambletrak",
+      "real": "Amtrak (National Railroad Passenger Corp., 1971)",
+      "name": "Ambletrak",
+      "category": "intercity passenger railroad",
+      "similarity": 0.7,
+      "joke": "'Ambletrak: we'll get you there. Eventually.'",
+      "art": "Red, white and blue arrow-ish mark drawn fresh: a single chevron, never the real 'pointless arrow'.",
+      "status": "in use (interiors Penn m09; replaces AMTRAX, a one-letter swap)",
+      "ids": []
+    },
+    {
+      "id": "brand.long_isle_railway",
+      "real": "Long Island Rail Road (LIRR)",
+      "name": "Long Isle Railway",
+      "category": "commuter railroad",
+      "similarity": 0.75,
+      "joke": "'Long Isle Railway: it's a long way to the Isle.' Boards abbreviate LI RWY.",
+      "art": "Plain sans caps on dark enamel; no MTA or LIRR keystone.",
+      "status": "in use (interiors Penn m09)",
+      "ids": []
+    },
+    {
+      "id": "brand.metroflyer",
+      "real": "Metroliner (Penn Central/Amtrak high-speed service)",
+      "name": "Metroflyer",
+      "category": "train service name",
+      "similarity": 0.7,
+      "joke": "",
+      "art": "Lettering only.",
+      "status": "in use (interiors Penn m09)",
+      "ids": []
+    },
+    {
+      "id": "brand.penn_continental",
+      "real": "Penn Central Transportation (bankrupt 1970)",
+      "name": "Penn Continental",
+      "category": "railroad (Grand Central, the West Side Yard)",
+      "similarity": 0.7,
+      "joke": "'Penn Continental: going broke in two directions.'",
+      "art": "PC-style worm logo avoided: interlocked P and C letters are out; a plain stencil wordmark.",
+      "status": "available (Grand Central signage if any; place names stay real)",
+      "ids": []
+    },
+    {
+      "id": "brand.standard_electrotime",
+      "real": "Standard Electric Time Co. (station clocks)",
+      "name": "Standard Electro-Time",
+      "category": "clock maker",
+      "similarity": 0.75,
+      "joke": "",
+      "art": "Small maker's name on the dial.",
+      "status": "in use (interiors Penn clock)",
+      "ids": []
+    },
+    {
+      "id": "brand.old_crony",
+      "real": "Old Crow (Kentucky bourbon)",
+      "name": "Old Crony",
+      "category": "bourbon whiskey",
+      "similarity": 0.7,
+      "joke": "'Old Crony: the friend who never leaves.'",
+      "art": "Black label, a seated old gent in a frock coat; no crow.",
+      "status": "in use (interiors goods atlas; replaces OLD CROWBAR, which contains the whole real mark)",
+      "ids": []
+    },
+    {
+      "id": "brand.glenfuddle",
+      "real": "Glenfiddich (single malt Scotch)",
+      "name": "Glenfuddle",
+      "category": "Scotch whisky",
+      "similarity": 0.7,
+      "joke": "",
+      "art": "Triangular bottle allowed; a stag is out, a heron instead.",
+      "status": "in use (interiors goods atlas)",
+      "ids": []
+    },
+    {
+      "id": "brand.del_vista",
+      "real": "Del Monte (canned fruit and vegetables)",
+      "name": "Del Vista",
+      "category": "canned goods",
+      "similarity": 0.7,
+      "joke": "",
+      "art": "Red shield-free label; a small hillside vista.",
+      "status": "in use (interiors goods atlas)",
+      "ids": []
+    },
+    {
+      "id": "brand.bustle_brogues",
+      "real": "Buster Brown (children's shoes)",
+      "name": "Bustle Brogues",
+      "category": "shoe store",
+      "similarity": 0.7,
+      "joke": "",
+      "art": "Lettering only; no boy-and-dog mascot.",
+      "status": "in use (interiors goods atlas)",
+      "ids": []
+    },
+    {
+      "id": "brand.ketchwell",
+      "real": "(condiments: original)",
+      "name": "Ketchwell",
+      "category": "ketchup",
+      "similarity": null,
+      "joke": "",
+      "art": "No keystone label.",
+      "status": "original",
+      "ids": []
+    },
+    {
+      "id": "brand.emberly",
+      "real": "(marshmallows: original)",
+      "name": "Emberly",
+      "category": "marshmallows / camp foods",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original (replaces CAMPFIRE, a real marshmallow brand)",
+      "ids": []
+    },
+    {
+      "id": "brand.corn_crunchies",
+      "real": "(cereal: original)",
+      "name": "Corn Crunchies",
+      "category": "breakfast cereal",
+      "similarity": null,
+      "joke": "",
+      "art": "No captain mascot.",
+      "status": "original",
+      "ids": []
+    },
+    {
+      "id": "brand.zephyrtone",
+      "real": "(radios/TV: original)",
+      "name": "Zephyrtone",
+      "category": "radios and televisions",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": []
+    },
+    {
+      "id": "brand.radiolux",
+      "real": "(radios: original)",
+      "name": "Radiolux",
+      "category": "radios",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": []
+    },
+    {
+      "id": "brand.snapwell",
+      "real": "(cameras: original)",
+      "name": "Snapwell",
+      "category": "cameras and film",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": []
+    },
+    {
+      "id": "brand.fleetshoe",
+      "real": "(shoes: original)",
+      "name": "Fleetshoe",
+      "category": "shoes",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": []
     },
     {
       "id": "brand.lucky_quarter",
@@ -266,11 +453,11 @@
       "name": "Cola-Coma",
       "category": "soda",
       "similarity": 0.75,
-      "joke": "'Cola-Coma: the pause that never ends.'",
+      "joke": "'Cola-Coma: wake up later.'",
       "art": "Red disc, white flowing script, drawn fresh: a sleepy eye in the O.",
       "status": "available",
       "ids": [],
-      "livery": "The pause that never ends"
+      "livery": "Wake up later"
     },
     {
       "id": "brand.tv_glued",
@@ -289,7 +476,7 @@
       "name": "Pep-Up Cola",
       "category": "soda",
       "similarity": 0.7,
-      "joke": "'Pep-Up: for the generation that's still awake.'",
+      "joke": "'Pep-Up: sleep is for Tuesdays.'",
       "art": "Orange-and-cream sunburst bottle cap with a white lightning stripe; clear glass bottle, orange painted label, 'EST. 1931'. Never red-white-blue, never a split circle, never a red bottle or a script logo (3 Dec trademark check).",
       "status": "available",
       "ids": []
@@ -300,7 +487,7 @@
       "name": "Marlbrawl",
       "category": "cigarettes",
       "similarity": 0.75,
-      "joke": "'Come to where the fighting is.' A cowboy with a black eye.",
+      "joke": "'Marlbrawl: smoke first, swing later.' A cowboy with a black eye.",
       "art": "Red chevron 'roof' pack feel, drawn fresh with a lasso.",
       "status": "available",
       "ids": []
@@ -311,7 +498,7 @@
       "name": "Ghoul Menthols",
       "category": "cigarettes",
       "similarity": 0.7,
-      "joke": "'Come up to Ghoul.' The ad shows a pale man smiling.",
+      "joke": "'Ghoul: colder than you'll ever be.' The ad shows a pale man smiling.",
       "art": "Green and white, a penguin replaced by a crow.",
       "status": "available",
       "ids": []
@@ -322,7 +509,7 @@
       "name": "Shuffler Beer",
       "category": "beer",
       "similarity": 0.75,
-      "joke": "'The one beer to have when you're shuffling home after more than one.'",
+      "joke": "'Shuffler: walk it off.'",
       "art": "Gold and red label; a stein instead of the real seal.",
       "status": "available, revised (was Shafter: a sound-alike; brand pass 3 Dec)",
       "ids": [],
@@ -334,7 +521,7 @@
       "name": "Rhinegilt Extra Dry",
       "category": "beer",
       "similarity": 0.75,
-      "joke": "'Rhinegilt: my beer is extra dry, my landlord is extra wet.' (Miss Rhinegilt contest posters)",
+      "joke": "'Rhinegilt: so dry the glass asks for water.' (Miss Rhinegilt contest posters)",
       "art": "Gold script on white, a river line underneath.",
       "status": "available",
       "ids": []
@@ -348,7 +535,9 @@
       "joke": "'Nadine's Infamous: the frank they talk about.'",
       "art": "Green and yellow sign, drawn fresh.",
       "status": "available",
-      "ids": []
+      "ids": [
+        "shop.penn_nadine_franks"
+      ]
     },
     {
       "id": "brand.hoarder_hart",
@@ -367,7 +556,7 @@
       "name": "Chock Full o' Nerves",
       "category": "coffee shop chain",
       "similarity": 0.8,
-      "joke": "'The heavenly coffee for jumpy people.'",
+      "joke": "'Sit down. If you can.'",
       "art": "Black and yellow, the city-skyline can feel drawn fresh.",
       "status": "available",
       "ids": []
@@ -378,18 +567,18 @@
       "name": "The Manhattan Tomes",
       "category": "newspaper",
       "similarity": 0.7,
-      "joke": "'All the news that's fit to lift.' (it's heavy)",
+      "joke": "'Yesterday's news, first thing tomorrow.' It weighs six pounds on Sundays.",
       "art": "Blackletter masthead feel, a fresh face.",
       "status": "available, revised (was New York Tomes: a one-letter swap; brand pass 3 Dec)",
       "ids": []
     },
     {
-      "id": "brand.gambles",
+      "id": "brand.fumbels",
       "real": "Gimbels",
-      "name": "Gambles",
+      "name": "Fumbels",
       "category": "department store",
       "similarity": 0.75,
-      "joke": "'Does Mercy's tell Gambles? Gambles tells everybody.'",
+      "joke": "'Fumbels: we dropped the price.'",
       "art": "Blue serif caps, a striped awning.",
       "status": "available",
       "ids": []
@@ -400,7 +589,7 @@
       "name": "Choose Manhattan Bank",
       "category": "bank",
       "similarity": 0.75,
-      "joke": "'You have a friend at Choose. Choose wisely.'",
+      "joke": "'Choose wisely. We didn't.'",
       "art": "Never the octagon: a pair of crossed arrows (a choice) in a square.",
       "status": "available",
       "ids": []
@@ -1250,19 +1439,6 @@
       ]
     },
     {
-      "id": "brand.nadine_s_hot_dogs",
-      "real": "(original)",
-      "name": "Nadine's hot dogs",
-      "category": "food_counter",
-      "similarity": null,
-      "joke": "",
-      "art": "",
-      "status": "original",
-      "ids": [
-        "shop.penn_nadine_franks"
-      ]
-    },
-    {
       "id": "brand.arden_lobby_bar",
       "real": "(original)",
       "name": "Arden lobby bar",
@@ -1353,6 +1529,240 @@
       "art": "",
       "status": "original",
       "ids": []
+    },
+    {
+      "id": "brand.manhattan_now",
+      "real": "(original)",
+      "name": "Manhattan Now",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.penn.newsstand_covers"
+      ]
+    },
+    {
+      "id": "brand.prize_fight",
+      "real": "(original)",
+      "name": "Prize Fight",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.penn.newsstand_covers"
+      ]
+    },
+    {
+      "id": "brand.tele_week",
+      "real": "(original)",
+      "name": "Tele-Week",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.penn.newsstand_covers"
+      ]
+    },
+    {
+      "id": "brand.the_picture_monthly",
+      "real": "(original)",
+      "name": "The Picture Monthly",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.penn.newsstand_covers"
+      ]
+    },
+    {
+      "id": "brand.gotham_nights",
+      "real": "(original)",
+      "name": "Gotham Nights",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.penn.newsstand_covers"
+      ]
+    },
+    {
+      "id": "brand.speed_spark",
+      "real": "(original)",
+      "name": "Speed & Spark",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.penn.newsstand_covers"
+      ]
+    },
+    {
+      "id": "brand.casebook_detective",
+      "real": "(original)",
+      "name": "Casebook Detective",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.penn.newsstand_covers"
+      ]
+    },
+    {
+      "id": "brand.good_hearth",
+      "real": "(original)",
+      "name": "Good Hearth",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.penn.newsstand_covers"
+      ]
+    },
+    {
+      "id": "brand.screen_whispers",
+      "real": "(original)",
+      "name": "Screen Whispers",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.penn.newsstand_covers"
+      ]
+    },
+    {
+      "id": "brand.ballpark",
+      "real": "(original)",
+      "name": "Ballpark",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.penn.newsstand_covers"
+      ]
+    },
+    {
+      "id": "brand.stargazer",
+      "real": "(original)",
+      "name": "Stargazer",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.penn.newsstand_covers"
+      ]
+    },
+    {
+      "id": "brand.the_saturday_courier",
+      "real": "(original)",
+      "name": "The Saturday Courier",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.penn.newsstand_covers"
+      ]
+    },
+    {
+      "id": "brand.shop_bench",
+      "real": "(original)",
+      "name": "Shop & Bench",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.penn.newsstand_covers"
+      ]
+    },
+    {
+      "id": "brand.rod_creel",
+      "real": "(original)",
+      "name": "Rod & Creel",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.penn.newsstand_covers"
+      ]
+    },
+    {
+      "id": "brand.true_confidences",
+      "real": "(original)",
+      "name": "True Confidences",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.penn.newsstand_covers"
+      ]
+    },
+    {
+      "id": "brand.nest_egg",
+      "real": "(original)",
+      "name": "Nest Egg",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.penn.newsstand_covers"
+      ]
+    },
+    {
+      "id": "brand.gloss",
+      "real": "(original)",
+      "name": "Gloss",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.penn.newsstand_covers"
+      ]
+    },
+    {
+      "id": "brand.mechanix_monthly",
+      "real": "(original)",
+      "name": "Mechanix Monthly",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.penn.newsstand_covers"
+      ]
     },
     {
       "id": "brand.brightwell_novelty_co",
@@ -1634,17 +2044,27 @@
     "note": "Pre-ship trademark list (NAMING.md section 3). All parodies, plus originals renamed for clashing with a real mark. Re-check each individually (and USPTO) before ship.",
     "parodies": [
       "Mercy's",
+      "Krumpette's",
       "Pan Amity World Airways",
       "Chrysalis",
       "Megapolitan Life",
       "New Yawk Life",
-      "Amalgamated Chemical",
-      "Checkmate Cab",
+      "Appalled Chemical",
+      "Stalemate Cab",
       "Confused Edison",
-      "Komodo Color",
+      "Kodger Color",
       "Western Reunion",
       "The Daily Ticker",
       "Unanimous Cigar Stores",
+      "Ambletrak",
+      "Long Isle Railway",
+      "Metroflyer",
+      "Penn Continental",
+      "Standard Electro-Time",
+      "Old Crony",
+      "Glenfuddle",
+      "Del Vista",
+      "Bustle Brogues",
       "Harlan-Davies Motor Co.",
       "Trumpet Motorcycles",
       "Swindle Cycle Co.",
@@ -1660,12 +2080,68 @@
       "Hoarder & Hart Automat",
       "Chock Full o' Nerves",
       "The Manhattan Tomes",
-      "Gambles",
+      "Fumbels",
       "Choose Manhattan Bank",
       "Moribund Oil",
       "Ex-Oh Gas"
     ],
+    "registrationNotes": [
+      {
+        "id": "brand.mercys",
+        "name": "Mercy's",
+        "decision": "keep (oversight, 23 Dec)",
+        "note": "Mercy's Corporation held US reg. 3203149 (serial 78795416, retail discount store services), registered 23 Jan 2007, cancelled under Section 8 on 30 Aug 2013. Look again before release."
+      },
+      {
+        "id": "brand.ny_lifelong",
+        "name": "New Yawk Life",
+        "decision": "keep (oversight, 23 Dec)",
+        "note": "NEW YAWK is registered for bags and clothing (Vox Media); different goods. Look again before release."
+      },
+      {
+        "id": "brand.pep_up",
+        "name": "Pep-Up Cola",
+        "decision": "keep, narrative's call",
+        "note": "PEP-UP for soft drinks, US reg. 1319720 (1985), cancelled 1991; later PEP UP filings read as abandoned or cancelled. The status of PEP-UP & GO! (serial 77135278) was not established. Look again before release."
+      },
+      {
+        "id": "brand.daily_ticker",
+        "name": "The Daily Ticker",
+        "decision": "keep, narrative's call",
+        "note": "No newspaper or mark found. A past online finance show may have used the name; the search did not confirm it. Look again before release."
+      }
+    ],
     "renamed3Dec": [
+      {
+        "id": "brand.amalgamated",
+        "was": "Amalgamated Chemical",
+        "now": "Appalled Chemical",
+        "why": "Amalgamated Chemical, Inc. is a real firm (web check 23 Dec); the old slogan also echoed a real chemical company's"
+      },
+      {
+        "id": "brand.checkmate_cab",
+        "was": "Checkmate Cab",
+        "now": "Stalemate Cab",
+        "why": "Checkmate Cabs is a real taxi firm in British Columbia (web check 23 Dec); same trade"
+      },
+      {
+        "id": "brand.komodo_color",
+        "was": "Komodo Color",
+        "now": "Kodger Color",
+        "why": "KOMODO is a current digital cinema camera's name; same trade (web check 23 Dec)"
+      },
+      {
+        "id": "brand.fumbels",
+        "was": "Gambles",
+        "now": "Fumbels",
+        "why": "real retail chain (Gamble-Skogmo); independent Gambles stores still trade (web check 23 Dec)"
+      },
+      {
+        "id": "brand.krumpettes",
+        "was": "Corsette's",
+        "now": "Krumpette's",
+        "why": "live CORSETTE application by a bar on W 35th St (web check 23 Dec); never painted"
+      },
       {
         "id": "brand.met_lifeline",
         "was": "Metropolitan Lifeline",

@@ -1,0 +1,38 @@
+// The men of a fight stop the player: run pl17's picture of the stick-up showed the robber's back coming out of Teddy's shirt.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import RAPIER from '../src/shared/rapier';
+import { Physics } from '../src/physics/Physics';
+import { PlayerController, BODY_GAP, aroundPeople } from '../src/player/PlayerController';
+import { GROUPS } from '../src/shared/physicsGroups';
+import { rig } from '../src/gameplay/tests/harness';
+import type { Input } from '../src/input/Input';
+
+const stick = (y: number) => ({ move: { x: 0, y }, isHeld: () => false }) as unknown as Input;
+const floor = async () => { const ph = await Physics.create(); ph.world.createCollider(RAPIER.ColliderDesc.cuboid(20, 0.5, 20).setTranslation(0, -0.5, 0).setCollisionGroups(GROUPS.world)); ph.world.step(); return ph; };
+const near = (p: PlayerController, q: { x: number; z: number }) => Math.hypot(p.pos.x - q.x, p.pos.z - q.z);
+
+test('running straight at a man stops at arm\'s length, from any side', async () => {
+  for (const off of [0, 0.1, 0.3]) {
+    const ph = await floor(), p = new PlayerController(ph, off, 0.05, 3, 0), man = { x: 0, z: 0 }; p.active = true; p.people = [man]; let least = 9;
+    for (let k = 0; k < 180; k++) { p.fixedUpdate(1 / 60, stick(1), 0, false); ph.world.step(); least = Math.min(least, near(p, man)); }
+    assert.ok(least > BODY_GAP - 0.03, `${off}: ${least.toFixed(2)} m`);
+    if (off === 0.3) assert.ok(p.pos.z < -1, `slides round him: z ${p.pos.z.toFixed(2)}`);
+  }
+});
+
+test('somebody already inside him is eased apart, never into a wall, and walking away is free', async () => {
+  const ph = await floor(), p = new PlayerController(ph, 0.1, 0.05, 0, 0), man = { x: 0, z: 0 }; p.active = true; p.people = [man];
+  for (let k = 0; k < 60; k++) { p.fixedUpdate(1 / 60, stick(0), 0, false); ph.world.step(); }
+  assert.ok(near(p, man) > BODY_GAP - 0.05, `${near(p, man).toFixed(2)} m`);
+  const w = await floor(); w.world.createCollider(RAPIER.ColliderDesc.cuboid(0.2, 2, 5).setTranslation(0.7, 1, 0).setCollisionGroups(GROUPS.world)); w.world.step();
+  const q = new PlayerController(w, 0.1, 0.05, 0, 0); q.active = true; q.people = [man]; for (let k = 0; k < 60; k++) { q.fixedUpdate(1 / 60, stick(0), 0, false); w.world.step(); }
+  assert.ok(q.pos.x < 0.5, `through the wall: x ${q.pos.x.toFixed(2)}`);
+  assert.deepEqual(aroundPeople(0, 0.5, 0, 0.1, [man], 0.025), [0, 0.1]);
+});
+
+test('who is in the way: a man on his feet is, one who is down is not', () => {
+  const r = rig('char.teddy_arce', { armed: false }); r.g.beginCombatObjective({ id: 'o', mode: 'melee', targets: [{ archetype: 'npc.carrier_muscle', count: 1 }] }, [2, 0, 0]);
+  const a = [...r.g.ai.agents.values()][0]; const p = r.g.actors.get(r.g.player!.id)!.pos(); a.pos = [p[0] + 1, p[1], p[2]];
+  assert.equal(r.g.inTheWay().length, 1); a.knockedOut = true; assert.equal(r.g.inTheWay().length, 0); a.knockedOut = false; a.pos[1] = p[1] + 4; assert.equal(r.g.inTheWay().length, 0);
+});

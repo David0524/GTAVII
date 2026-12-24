@@ -15,7 +15,7 @@
     {
       "id": "o1",
       "type": "goto",
-      "text": "The Ohio family, W 34th & 7th",
+      "text": "The Ohio couple, W 34th & 7th",
       "to": "W 34th St & 7th Ave",
       "radius": 20
     },
@@ -23,20 +23,23 @@
       "id": "o2",
       "type": "dialogue",
       "text": "Choose the directions",
-      "script": "dlg.side_lost_tourists_1"
+      "script": "dlg.side_lost_tourists_1",
+      "place": "W 34th St & 7th Ave"
     },
     {
       "id": "o3",
       "type": "follow",
       "text": "Watch them walk it",
       "target": "npc.holiday_stroller",
-      "keepWithinM": 40
+      "keepWithinM": 40,
+      "place": "W 34th St & 7th Ave"
     },
     {
       "id": "o4",
       "type": "dialogue",
-      "text": "Take their thanks",
-      "script": "dlg.side_lost_tourists_2"
+      "text": "Talk to the Ohio couple",
+      "script": "dlg.side_lost_tourists_2",
+      "place": "here"
     }
   ],
   "fail": [],

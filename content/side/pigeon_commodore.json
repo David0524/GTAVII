@@ -16,7 +16,8 @@
       "id": "o1",
       "type": "dialogue",
       "text": "Meet the Commodore on his roof",
-      "script": "dlg.side_pigeon_1"
+      "script": "dlg.side_pigeon_1",
+      "place": "interior.pigeon_roof"
     },
     {
       "id": "o2",
@@ -29,20 +30,23 @@
       "type": "follow",
       "text": "Follow the bird across the roofs",
       "target": "npc.pigeon_flock",
-      "keepWithinM": 60
+      "keepWithinM": 60,
+      "place": "interior.pigeon_roof"
     },
     {
       "id": "o4",
       "type": "photo",
       "text": "Photograph the leg band",
       "subject": "npc.pigeon_flock",
-      "minScreenFraction": 0.05
+      "minScreenFraction": 0.05,
+      "at": "interior.pigeon_roof"
     },
     {
       "id": "o5",
       "type": "dialogue",
       "text": "Tell the Commodore which roof",
-      "script": "dlg.side_pigeon_2"
+      "script": "dlg.side_pigeon_2",
+      "place": "interior.pigeon_roof"
     }
   ],
   "fail": [],
@@ -71,5 +75,8 @@
     "type": "talk",
     "at": "interior.pigeon_roof",
     "who": "char.ignatz_hallisey"
-  }
+  },
+  "blockedOn": [
+    "npc.racing_pigeon"
+  ]
 }

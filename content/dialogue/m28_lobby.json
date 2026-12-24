@@ -21,6 +21,12 @@
       "text": "I've prepared a statement. Short words only. Like 'no.'"
     },
     {
+      "id": "l3b",
+      "speaker": "char.bernard_ostrow",
+      "emotion": "precise",
+      "text": "Mr. Prentiss has left the city. His men, I notice, have not. Someone still pays them."
+    },
+    {
       "id": "l4",
       "speaker": "char.teddy_arce",
       "emotion": "warm",

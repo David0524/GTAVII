@@ -39,6 +39,9 @@ export interface HeadAsset {
 const sm = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const toLin = (c: number) => { const s = c / 255; return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; };
 
+/** pool heads nobody gets: they do not clearly read as adults at a glance (oversight's rule; 11: a round face with a scrunchie, 12: a
+ *  heavy fringe, and a lip ring that is not 1974) */
+const POOL_OUT = new Set(['Female_Adult_11', 'Female_Adult_12']);
 export class HeadLibrary {
   private cache = new Map<string, Promise<HeadAsset>>();
   index: HeadIndexEntry[] = [];
@@ -48,7 +51,7 @@ export class HeadLibrary {
     try { this.index = (await (await fetch(this.base + 'index.json')).json()).heads; } catch { this.index = []; }
     return this;
   }
-  get pool() { return this.index.filter((h) => !h.lead && h.tag); }
+  get pool() { return this.index.filter((h) => !h.lead && h.tag && !POOL_OUT.has(h.id)); }
   lead(name: string) { return this.index.find((h) => h.lead === name) ?? null; }
   /** LRU cap on cached assets (perf soak: the unbounded cache held 68 MB of head/hair arrays by 30 min; 20 > Ultra's 14-ped near ring). Leads are pinned. An
    *  evicted asset a live ped still draws stays alive through that ped and goes with it; the next request reloads it. */

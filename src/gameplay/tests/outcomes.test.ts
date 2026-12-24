@@ -158,3 +158,18 @@ test('the file: a change of clothes clears it; so does the desk sergeant; otherw
   assert.equal(c.g.policeSys.onFile.length, 0, 'lapsed');
   assert.ok(!c.events.some((x) => x.type === 'police' && x.e.kind === 'recognised'));
 });
+
+test('retry goes back to the step: money, pockets, rounds in the gun and health as they were when it began, after a knockout and after an arrest', () => {
+  for (const how of ['wasted', 'arrested'] as const) {
+    const r = rig(), inv = () => r.g.inv.ensure(T), hp = () => r.g.healthSys.state('player')!.hp; inv().money = 30000; r.g.checkpoint(); r.g.stepCheckpoint('m#0');
+    // earned, picked up and fired in the steps before
+    inv().money = 45000; r.g.inv.give(T, 'item.ammo_38', 12); inv().loaded.set('weapon.service', 3); r.g.stepCheckpoint('m#2'); const ammo = inv().items.get('item.ammo_38'), gun = r.g.inv.has(T, 'item.service');
+    inv().loaded.set('weapon.service', 0); r.g.inv.give(T, 'item.ammo_38', -6);
+    if (how === 'wasted') r.g.outcomes.wasted(T, [0, 0]); else { r.g.outcomes.arrested(T, 'pct.gramercy', 1, ['theft']); r.g.release('lawyer'); }
+    assert.ok(inv().money < 45000, `${how} costs him`); assert.ok(r.g.retryStep('m#2')); assert.equal(inv().money, 45000, how); assert.equal(inv().items.get('item.ammo_38'), ammo, how); assert.equal(inv().loaded.get('weapon.service'), 3, how); assert.equal(r.g.inv.has(T, 'item.service'), gun, how); assert.equal(hp(), 100, how);
+    assert.ok(!r.g.retryStep('m#5')); r.g.clearCheckpoint(); assert.ok(!r.g.retryStep('m#2'), 'the job is over');
+  }
+});
+test('retry: who began the step on his last legs gets 60% of his health', () => {
+  const r = rig(); r.g.healthSys.state('player')!.hp = 12; r.g.stepCheckpoint('m#1'); assert.ok(r.g.retryStep('m#1')); assert.ok(Math.abs(r.g.healthSys.state('player')!.hp - 60) < 1, `${r.g.healthSys.state('player')!.hp}`);
+});

@@ -1770,7 +1770,7 @@
       ],
       "mission": "mission.side_corner_pocket",
       "title": "Corner Pocket",
-      "note": "Corner Pocket Billiards, over a W 41st St storefront (invented)",
+      "note": "Corner Pocket Billiards, over a W 40th St storefront (invented)",
       "side": true,
       "when": {
         "sideFound": "mission.side_corner_pocket"
@@ -3017,7 +3017,7 @@
       "book": "any",
       "place": "loc.eighth_ave_cafeteria",
       "name": "Royal Cafeteria",
-      "at": "8th Ave & W 40th St",
+      "at": "8th Ave & W 41st St",
       "waypoint": "loc.eighth_ave_cafeteria",
       "when": {
         "placeFound": "loc.eighth_ave_cafeteria"

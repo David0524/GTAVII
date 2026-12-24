@@ -17,7 +17,8 @@ import type * as THREE from 'three/webgpu';
  */
 type Rep = { o: THREE.Object3D; vis: boolean; cull: boolean };
 
-export function warmClasses(scene: THREE.Scene, max = 400): { apply(from?: number, to?: number): void; restore(): void; count: number; classes: string[]; reps(): THREE.Object3D[] } {
+/** `first`: a subtree whose classes go to the front (the pass can be cut short by its budget) */
+export function warmClasses(scene: THREE.Scene, max = 400, first: THREE.Object3D | null = null): { apply(from?: number, to?: number): THREE.Object3D[]; restore(): void; count: number; classes: string[]; reps(): THREE.Object3D[] } {
   const seen = new Map<string, THREE.Object3D>();
   const visit = (o: THREE.Object3D, ancestorsVisible: boolean) => {
     const m = o as THREE.Mesh & { isMesh?: boolean; isPoints?: boolean; isLine?: boolean; isSprite?: boolean };
@@ -34,7 +35,8 @@ export function warmClasses(scene: THREE.Scene, max = 400): { apply(from?: numbe
     // visibility is often per-frame culling, which apply() overrides)
     for (const c of o.children) visit(c, ancestorsVisible && o.visible);
   };
-  for (const c of scene.children) visit(c, true);
+  if (first) visit(first, true);
+  for (const c of scene.children) if (c !== first) visit(c, true);
   const reps: Rep[] = [...seen.values()].map((o) => ({ o, vis: o.visible, cull: o.frustumCulled }));
   let applied: Rep[] = [];
   return {
@@ -43,7 +45,7 @@ export function warmClasses(scene: THREE.Scene, max = 400): { apply(from?: numbe
     reps: () => reps.map((r) => r.o),
     // a slice [from, to) of the representatives (9.3: the High arrival pass was one 205-class frame, a frozen card on
     // hardware); restore() undoes only what the last apply() touched
-    apply(from = 0, to = reps.length) { applied = reps.slice(from, to); for (const r of applied) { r.vis = r.o.visible; r.cull = r.o.frustumCulled; r.o.visible = true; r.o.frustumCulled = false; } },
+    apply(from = 0, to = reps.length) { applied = reps.slice(from, to); for (const r of applied) { r.vis = r.o.visible; r.cull = r.o.frustumCulled; r.o.visible = true; r.o.frustumCulled = false; } return applied.map((r) => r.o); },
     restore() { for (const r of applied) { r.o.visible = r.vis; r.o.frustumCulled = r.cull; } applied = []; },
   };
 }
@@ -76,8 +78,10 @@ export function registerWarmup(id: string, provider: WarmProvider) { warmProvide
  *
  * Here a queued mesh casts into the real shadow pass for one frame, and into nothing else: it goes on layer
  * SHADOW_WARM_LAYER, which the cascade cameras see and the main camera doesn't. Its siblings under the root go on no
- * layer for that frame. Up to `perFrame` meshes go each frame, and on those frames every cascade is drawn (the cached
- * far ones too), so all cascades' variants are built. The cost is spread over frames at prepare time, not on the
+ * layer for that frame. Up to `perFrame` meshes go each frame, into the near cascade only: it is drawn every frame anyway,
+ * and solid casters share one builder state and program across cascades (shadowDepthOnly). The cached far cascades are
+ * NOT refreshed for it: that redrew the whole world into every cascade on each frame with a queue (PERF 5c1504a4: High
+ * 146 -> 831 shadow draws). The cost is spread over frames at prepare time, not on the
  * frame the object first shows.
  *
  * Streams call `queueShadowWarm(root)` once the root exists (in the scene or not: one that isn't is parented to the
@@ -88,6 +92,17 @@ export const SHADOW_WARM_LAYER = 30;
  *  (CachedCSM enables it on every cascade from the first shadowed frame, Atmosphere on the single map); the main camera
  *  and the probe/cube/thumbnail cameras (layer 0 only) never do */
 export const SHADOW_ONLY_LAYER = SHADOW_WARM_LAYER;
+/**
+ * Casters that differ by distance (the Herald Square fronts): the detailed one goes on SHADOW_NEAR_LAYER (the nearest
+ * cascade, and the one map of the tiers without cascades), its plain stand-in on SHADOW_FAR_LAYER (every cascade beyond).
+ * Give each pair both, or the shadow ends at the cascade's edge.
+ */
+export const SHADOW_NEAR_LAYER = 29;
+export const SHADOW_FAR_LAYER = 28;
+/** What one of the sun's shadow cameras sees: everything casting, the shadow-only casters and its own distance's. */
+export function sunShadowLayers(layers: THREE.Layers, near: boolean) {
+  layers.enable(0); layers.enable(SHADOW_ONLY_LAYER); layers.enable(near ? SHADOW_NEAR_LAYER : SHADOW_FAR_LAYER); layers.disable(near ? SHADOW_FAR_LAYER : SHADOW_NEAR_LAYER);
+}
 type ShadowCaster = THREE.Object3D & { isMesh?: boolean; castShadow: boolean };
 interface ShadowJob { root: WeakRef<THREE.Object3D>; meshes: WeakRef<ShadowCaster>[]; inScene: boolean; urgent: boolean; seq: number }
 interface CascadeHost { lights?: { shadow: { camera: THREE.Camera; needsUpdate: boolean } }[] }
@@ -147,7 +162,8 @@ export class ShadowWarmer {
     const host = this.cascades(); const lights = host?.lights; if (!lights?.length) return; // the CSM builds its cascades on the first shadowed frame
     const job = this.next(); if (!job) return;
     const root = job.root.deref()!;
-    for (const l of lights) { const cl = l.shadow.camera.layers; if (!cl.isEnabled(SHADOW_WARM_LAYER)) { cl.enable(0); cl.enable(SHADOW_WARM_LAYER); } l.shadow.needsUpdate = true; }
+    for (const l of lights) { const cl = l.shadow.camera.layers; if (!cl.isEnabled(SHADOW_WARM_LAYER)) { cl.enable(0); cl.enable(SHADOW_WARM_LAYER); } }
+    lights[0].shadow.needsUpdate = true; // the near cascade, drawn every frame anyway
     let top: THREE.Object3D = root, shown = true;
     for (let o: THREE.Object3D | null = root.parent; o; o = o.parent) { top = o; if (!o.visible) shown = false; }
     // PERF a5b2c0c8: at 4 a frame the High car-enter queue (262 meshes) hadn't drained; a long queue takes more a frame

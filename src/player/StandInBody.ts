@@ -20,7 +20,9 @@ export class StandInBody implements PlayerBody {
   private speed = 0;
   private grounded = true;
 
-  constructor(color = 0x8e4a2e) {
+  /** drawn: false in the game page (oversight: a frame drawn before the lead arrives, or a held one, must never show it);
+   *  the object still carries position and heading. The test scenes draw it. */
+  constructor(color = 0x8e4a2e, public drawn = true) {
     const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.8 });
     this.torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.3, 1.2, 4, 12), mat);
     this.torso.position.y = 0.92;
@@ -36,7 +38,11 @@ export class StandInBody implements PlayerBody {
     arrow.scale.y = 0.05; this.object.add(arrow);
     this.object.add(this.torso);
     this.object.name = 'player';
+    this.setDrawn(drawn);
   }
+
+  /** Show or hide the shapes only; object.visible stays the owner's. */
+  setDrawn(on: boolean) { this.drawn = on; for (const c of this.object.children) c.visible = on; }
 
   setLocomotion(s: Parameters<PlayerBody['setLocomotion']>[0] & Partial<LocoState>) {
     this.object.rotation.y = s.heading;

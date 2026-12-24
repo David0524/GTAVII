@@ -74,6 +74,11 @@ const CEIL = { from: 1.3, gap: 0.06, minAbove: 1.2 };
  *  (UI board 15: M1 opened with a pillar over the left fifth). For `after` s, probes from the lens towards both frame
  *  edges (`edge` of the half-width on screen: 0.75 catches an occluder over the outer 12% of the frame); if exactly one side is blocked within `near` m, the camera turns away (`turn` rad). */
 const LENS = { after: 1.0, edge: 0.75, near: 2.5, turn: 0.35, radius: 0.12 };
+/** how much of the arm a conversation takes away */
+const TALK_IN = 0.42;
+/** The arm from the shoulder is shorter than `below`: try it from over the head, then from the other shoulder, and glide there (1/s) when it is
+ *  `better` m longer. Beside a counter, with a pillar behind one shoulder, the lens was in his neck and three metres of floor lay open. */
+const SLIDE = { below: 1.8, better: 0.4, rate: 4, every: 0.2 };
 const GAIT = { walk: 5.2, jog: 5.6, sprint: 6.4, sprintFov: 6, rate: 1.5 };
 
 const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2); // ease-in-out
@@ -91,6 +96,8 @@ export class ThirdPersonCamera {
   shoulder = SHOULDER;
   /** Hold to look behind (pad L3-hold, keyboard B, touch flick down). */
   lookBehind = false;
+  /** In a conversation: the arm shortens so the two of them fill the picture. */
+  talking = false; private talk = 0;
   /** Preferred side: 1 = right shoulder (settings `shoulderDefault`). */
   side: 1 | -1 = 1;
   tune: CamTune = { follow: 0.6, shake: 1, reduceMotion: false, mobile: false };
@@ -113,7 +120,11 @@ export class ThirdPersonCamera {
   private idleLookT = 0;
   private alleyK = 0;
   /** rotation still to turn (rad), seconds since the last look input */
+  /** how much of the shoulder offset is used, -1..1, and where that is going (SLIDE) */
+  private slide = 1; private slideTo = 1; private slideT = 0;
   private swing = 0; private swingT = 0; private lookedT = 9;
+  /** seconds since the player last moved the camera */
+  get sinceLooked() { return this.lookedT; }
   /** seconds left of the post-handoff lens check */
   private lensT = 0;
   /** the straight arm was short at the last search: recentre waits (it would turn the camera back into the wall) */
@@ -136,7 +147,7 @@ export class ThirdPersonCamera {
   snap(feet: { x: number; y: number; z: number }, yaw: number) {
     this.yaw = yaw; this.target.set(feet.x, feet.y + 1.5, feet.z); this.armLen = this.distance;
     this.behind = this.aim = this.climb = this.fall = this.ladder = this.dip = 0; this.air = 0; this.dropHold = 0; this.wasGrounded = true;
-    this.sideT = this.side; this.swapAge = 1; this.clearT = 0; this.idleLookT = 0; this.swing = 0; this.tight = false; this.lensT = LENS.after;
+    this.sideT = this.side; this.swapAge = 1; this.slide = this.slideTo = 1; this.slideT = 0; this.clearT = 0; this.idleLookT = 0; this.swing = 0; this.tight = false; this.lensT = LENS.after;
     // a placement starts level, and look that piled up before it (menus, the intro: nothing consumed it) is dropped.
     // Gameplay's bot entered play pitched 43° up (the clamp) on every WebGPU run without sending any vertical look.
     this.pitch = -0.05; this.input?.consumeLook();
@@ -211,7 +222,8 @@ export class ThirdPersonCamera {
     const pitchBias = this.climb * CLIMB.pitch + this.ladder * LADDER.pitch + this.fall * FALL.pitch - this.alleyK * ALLEY_PITCH + this.closeBias;
     const pitch = THREE.MathUtils.clamp(this.pitch + pitchBias, -1.2, 0.85);
     const zoom = this.distance / 5.6;
-    let want = THREE.MathUtils.lerp(this.gaitArm * zoom, AIM.arm, this.aim) + this.climb * CLIMB.arm + this.ladder * LADDER.arm + this.fall * FALL.arm;
+    this.talk = approach(this.talk, this.talking && this.lookedT > 2 ? 1 : 0, dt / 1.2);
+    let want = THREE.MathUtils.lerp(this.gaitArm * zoom * (1 - TALK_IN * ease(this.talk)), AIM.arm, this.aim) + this.climb * CLIMB.arm + this.ladder * LADDER.arm + this.fall * FALL.arm;
 
     const { origin, back, right, pos } = this.v;
     const cp = Math.cos(pitch), sp = Math.sin(pitch);
@@ -260,7 +272,8 @@ export class ThirdPersonCamera {
       this.pinnedT += dt;
       if (this.pinnedT > AUTO_T) { this.pinnedT = 0; this.debug.autoSwaps++; this.startSwap(-this.side); }
     } else this.pinnedT = 0;
-    let lateral = THREE.MathUtils.lerp(THREE.MathUtils.lerp(SHOULDER, ALLEY_SHOULDER, this.alleyK), AIM.shoulder, this.aim) * this.sideT;
+    const full = THREE.MathUtils.lerp(THREE.MathUtils.lerp(SHOULDER, ALLEY_SHOULDER, this.alleyK), AIM.shoulder, this.aim) * this.sideT;
+    const rooted = (lateral: number) => {
     // never put the arm's root inside a wall: clamp to the near-side hit
     const sideHit = lateral >= 0 ? rHit : lHit;
     if (sideHit !== null) lateral = Math.sign(lateral) * Math.min(Math.abs(lateral), Math.max(0, sideHit - RADIUS - 0.05));
@@ -272,8 +285,11 @@ export class ThirdPersonCamera {
       const sh = ph.world.castShape(head, this.rot, dir, this.ball, 0, Math.abs(lateral), true, undefined, this.filter, this.exclude);
       if (sh) lateral = Math.sign(lateral) * Math.max(0, sh.time_of_impact - 0.02);
     }
-    this.shoulder = lateral;
-    origin.copy(head).addScaledVector(right, lateral);
+    return lateral;
+    };
+    this.slide = approach(this.slide, this.slideTo, SLIDE.rate * dt);
+    this.shoulder = rooted(full * this.slide);
+    origin.copy(head).addScaledVector(right, this.shoulder);
 
     // ---- collision: sphere along the arm, two rays alongside it
     const max = want + 0.3;
@@ -281,14 +297,23 @@ export class ThirdPersonCamera {
       const h = ph.world.castShape(origin, this.rot, dir, this.ball, 0, max, true, undefined, this.filter, this.exclude);
       const fb = h ? Math.max(0, h.time_of_impact - 0.02) : want;
       let f = fb, by = h && f < want ? 'ball' : '';
-      for (const s of [-SIDE, SIDE]) {
-        const o = { x: origin.x + right.x * s, y: origin.y, z: origin.z + right.z * s };
+      for (const s0 of [-SIDE, SIDE]) {
+        // the ray starts this side of a wall he stands at: started in it, it was always blocked and the arm fell to its shortest
+        const w = ph.world.castRay(new RAPIER.Ray(origin, { x: right.x * Math.sign(s0), y: 0, z: right.z * Math.sign(s0) }), SIDE, true, undefined, this.filter, this.exclude);
+        const s = w ? Math.sign(s0) * Math.max(0, w.timeOfImpact - 0.05) : s0, o = { x: origin.x + right.x * s, y: origin.y, z: origin.z + right.z * s };
         const r = ph.world.castRay(new RAPIER.Ray(o, dir), max, true, undefined, this.filter, this.exclude);
         if (r && r.timeOfImpact - 0.2 < f) { f = Math.max(0, r.timeOfImpact - 0.2); by = s < 0 ? 'ray-' : 'ray+'; }
       }
       return { f, fb, hit: !!h, by };
     };
     let arm = armFree(back), dirArm: THREE.Vector3 = back;
+    if (this.aim > 0.05 || this.behind > 0) this.slideTo = 1;
+    else if ((this.slideT -= dt) <= 0) {
+      this.slideT = SLIDE.every; const at = (m: number) => { origin.copy(head).addScaledVector(right, rooted(full * m)); return armFree(back).f; };
+      const home = Math.min(want, at(1)); let to = 1, best = home;
+      if (home < SLIDE.below) for (const m of [0, -1]) { const f = Math.min(want, at(m)) + (m === this.slideTo ? 0.2 : 0); if (f > best + SLIDE.better) { best = f; to = m; } }
+      this.slideTo = to; origin.copy(head).addScaledVector(right, this.shoulder);
+    }
     // under a low ceiling an arm that rises behind (looking down) hits it at once: run it level instead when that's longer
     if (roof !== Infinity && back.y > 0.02 && arm.f < want) {
       const flat = this.v.flat.set(back.x, 0, back.z).normalize(), lv = armFree(flat);
@@ -325,7 +350,8 @@ export class ThirdPersonCamera {
         const hf = Math.atan(Math.tan(this.camera.fov * DEG / 2) * this.camera.aspect * LENS.edge), ball = this.lensBall;
         const side = (sgn: number) => { const y = yaw + sgn * hf; return ph.world.castShape(pos, this.rot, { x: -Math.sin(y), y: 0, z: -Math.cos(y) }, ball, 0, LENS.near, true, undefined, this.filter, this.exclude) !== null; };
         const left = side(1), right = side(-1); // yaw + is a turn to the left (forward is -sin/-cos)
-        if (left !== right) { this.swing = left ? -LENS.turn : LENS.turn; this.debug.lensTurns++; }
+        // (not back into the pillar the swing has just taken it away from: the lens leapt 1.7 m in a frame)
+        if (left !== right) { const t = left ? -LENS.turn : LENS.turn, y = yaw + t; if (armFree({ x: Math.sin(y) * cp, y: dirArm.y, z: Math.cos(y) * cp }).f > this.armLen - 0.3) { this.swing = t; this.debug.lensTurns++; } }
       }
     }
     this.euler.set(pitch, yaw, 0);

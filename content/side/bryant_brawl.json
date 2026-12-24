@@ -30,19 +30,22 @@
           "count": 2
         }
       ],
-      "nonLethalAllowed": true
+      "nonLethalAllowed": true,
+      "place": "loc.bryant_park"
     },
     {
       "id": "o3",
       "type": "dialogue",
       "text": "Talk the winner down",
-      "script": "dlg.side_bryant_brawl_1"
+      "script": "dlg.side_bryant_brawl_1",
+      "place": "loc.bryant_park"
     },
     {
       "id": "o4",
       "type": "dialogue",
-      "text": "The crowd's verdict",
-      "script": "dlg.side_bryant_brawl_2"
+      "text": "Hear what the man on the bench thinks",
+      "script": "dlg.side_bryant_brawl_2",
+      "place": "loc.bryant_park"
     }
   ],
   "fail": [],

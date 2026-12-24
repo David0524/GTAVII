@@ -49,3 +49,23 @@ test('a long queue takes more a frame', () => {
   w.begin(); w.end();
   assert.equal(w.stats.warmed, 16);
 });
+
+test('warming never refreshes the cached far cascades (PERF 5c1504a4: 146 -> 831 shadow draws)', () => {
+  const s = scene(), lights = [light(), light(), light()], w = new ShadowWarmer(s, () => ({ lights }), 4, () => true);
+  const r = caster(3); (s as unknown as THREE.Scene).add(r); w.add(r);
+  w.begin(); w.end();
+  assert.deepEqual(lights.map((l) => l.shadow.needsUpdate), [true, false, false]);
+  assert.equal(w.stats.warmed, 3);
+});
+
+test('solid parts merge into one shadow-only caster per side; cut-outs keep their own', async () => {
+  const W = await import('three/webgpu'); const { mergeCasters } = await import('../src/render/shadowCaster');
+  const part = (o: object) => { const m = new W.Mesh(new W.BoxGeometry(), new W.MeshStandardNodeMaterial(o)); m.castShadow = true; return m; };
+  const parts = [part({}), part({}), part({ side: W.DoubleSide }), part({ alphaTest: 0.5 }), part({ transparent: true })];
+  const cs = mergeCasters(parts, (g, m) => new W.Mesh(g, m));
+  assert.equal(cs.length, 2);
+  assert.deepEqual(parts.map((m) => m.castShadow), [false, false, false, true, true]);
+  assert.equal(cs[0].geometry.attributes.position.count, 48); assert.equal(cs[0].geometry.index!.count, 72);
+  assert.equal(Math.max(...cs[0].geometry.index!.array), 47);
+  for (const c of cs) { assert.ok(c.castShadow); assert.equal(c.layers.mask, (1 << SHADOW_WARM_LAYER) | 0); }
+});
