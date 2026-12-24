@@ -42,14 +42,14 @@ export class Mixer {
   private reverbIn: GainNode; private early: AudioWorkletNode; private fdn: AudioWorkletNode; private reverbOut: GainNode;
   readonly output: AudioNode;
   private nodes: AudioNode[] = [];
-  readonly stats = { lineDucks: 0, duckStreetDb: 0, limiterGrDb: 0, nans: 0, clips: 0, peakIn: 0, duckRadioDb: 0, over1dB: 0, over3dB: 0, maxGrDb: 0, hdrDb: 0, hdrEvents: 0 };
+  readonly stats = { lineDucks: 0, duckStreetDb: 0, limiterGrDb: 0, nans: 0, /** freezes longer than 1 s the output faded out for */ stalls: 0, clips: 0, peakIn: 0, duckRadioDb: 0, over1dB: 0, over3dB: 0, maxGrDb: 0, hdrDb: 0, hdrEvents: 0 };
   meters: Partial<Record<BusId | 'reverb', AnalyserNode>> = {};
 
   constructor(private ctx: Ctx, q: AudioQuality, destination: AudioNode = ctx.destination) {
     const g = (v = 1) => { const n = ctx.createGain(); n.gain.value = v; this.nodes.push(n); return n; };
     this.masterSum = g(); this.masterVol = g(); this.trim = g();
     this.limiter = new AudioWorkletNode(ctx, 't74-limiter', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2] });
-    this.limiter.port.onmessage = (e) => { const d = e.data; this.stats.limiterGrDb = d.gr; this.stats.nans = d.nans; this.stats.clips = d.clips; this.stats.peakIn = d.peakIn; this.stats.over1dB = d.over1dB; this.stats.over3dB = d.over3dB; this.stats.maxGrDb = d.maxGrDb; };
+    this.limiter.port.onmessage = (e) => { const d = e.data; this.stats.limiterGrDb = d.gr; this.stats.nans = d.nans; this.stats.stalls = d.stalls; this.stats.clips = d.clips; this.stats.peakIn = d.peakIn; this.stats.over1dB = d.over1dB; this.stats.over3dB = d.over3dB; this.stats.maxGrDb = d.maxGrDb; };
     this.nodes.push(this.limiter);
     this.comp = ctx.createDynamicsCompressor(); this.nodes.push(this.comp);
     this.masterSum.connect(this.masterVol).connect(this.trim).connect(this.comp).connect(this.limiter).connect(destination);
@@ -141,6 +141,12 @@ export class Mixer {
 
   /** Inside a building: exterior ambience through walls and glass. amount 0 = street, 1 = deep inside. */
   /** `deep` (0..1): an interior deep inside its block (Grand Central's concourse): another 14 dB down, the low-pass halved. */
+  /** The game's heartbeat for the stall guard (limiter worklet): once per update. */
+  heartbeat() { if (this.stallGuard) this.limiter.parameters.get('beat')!.value = (this.beatN = (this.beatN % 99999) + 1); }
+  private beatN = 0; stallGuard = true;
+  setStallGuard(on: boolean) { this.stallGuard = on; if (!on) this.limiter.parameters.get('beat')!.value = 0; }
+  /** Fade the whole output out (15 ms) or in (30 ms) around a suspend, so neither end clicks. */
+  setOpen(on: boolean) { this.limiter.parameters.get('open')!.value = on ? 1 : 0; }
   /** Tests: the reverb return's gain (1 = normal). */
   setReverbReturn(g: number) { this.reverbOut.gain.value = g; }
   setExterior(amount: number, deep = 0) {

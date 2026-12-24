@@ -22,15 +22,17 @@ export interface AudioQuality {
   /** Variants baked per one-shot family at load. */
   variants: number;
   latencyHint: AudioContextLatencyCategory;
+  /** Samples per render block, where the browser has AudioContext.renderSizeHint (else 128). Bigger = less per-node overhead, a little more latency. */
+  renderSize: 128 | 256 | 512;
   /** Voices that may be promoted (nodes built) per frame; spreads node-construction cost. */
   promotionsPerFrame: number;
 }
 
 export const AUDIO_PRESETS: Record<QualityName, AudioQuality> = {
-  low: { name: 'low', promotionsPerFrame: 3, voices: 24, engines: 2, hrtf: 0, fdnLines: 4, occlusionPerFrame: 4, canyonRays: 12, wallaTalkers: 5, memoryMB: 25, variants: 3, latencyHint: 'balanced' },
-  medium: { name: 'medium', promotionsPerFrame: 4, voices: 40, engines: 4, hrtf: 2, fdnLines: 8, occlusionPerFrame: 6, canyonRays: 16, wallaTalkers: 7, memoryMB: 40, variants: 4, latencyHint: 'interactive' },
-  high: { name: 'high', promotionsPerFrame: 6, voices: 64, engines: 6, hrtf: 6, fdnLines: 8, occlusionPerFrame: 10, canyonRays: 24, wallaTalkers: 10, memoryMB: 60, variants: 6, latencyHint: 'interactive' },
-  ultra: { name: 'ultra', promotionsPerFrame: 8, voices: 96, engines: 8, hrtf: 12, fdnLines: 8, occlusionPerFrame: 16, canyonRays: 32, wallaTalkers: 12, memoryMB: 80, variants: 8, latencyHint: 'interactive' },
+  low: { name: 'low', promotionsPerFrame: 3, voices: 24, engines: 2, hrtf: 0, fdnLines: 4, occlusionPerFrame: 4, canyonRays: 12, wallaTalkers: 5, memoryMB: 25, variants: 3, latencyHint: 'balanced', renderSize: 512 },
+  medium: { name: 'medium', promotionsPerFrame: 4, voices: 40, engines: 4, hrtf: 2, fdnLines: 8, occlusionPerFrame: 6, canyonRays: 16, wallaTalkers: 7, memoryMB: 40, variants: 4, latencyHint: 'interactive', renderSize: 512 },
+  high: { name: 'high', promotionsPerFrame: 6, voices: 64, engines: 6, hrtf: 6, fdnLines: 8, occlusionPerFrame: 10, canyonRays: 24, wallaTalkers: 10, memoryMB: 60, variants: 6, latencyHint: 'interactive', renderSize: 512 },
+  ultra: { name: 'ultra', promotionsPerFrame: 8, voices: 96, engines: 8, hrtf: 12, fdnLines: 8, occlusionPerFrame: 16, canyonRays: 32, wallaTalkers: 12, memoryMB: 80, variants: 8, latencyHint: 'interactive', renderSize: 512 },
 };
 
 /** Loudness profiles: integrated target and the true-peak ceiling the limiter enforces. */
