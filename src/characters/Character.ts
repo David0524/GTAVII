@@ -446,7 +446,7 @@ export class Character {
       }
       P.needsUpdate = true;
     }
-    const hopts = { age: this.appearance.age, neck: neckS ?? undefined, collar: collarS, lift: this.asm.lift, tint: this.desc.overrides?.headTint as [number, number, number] | undefined, bodyTone: this.appearance.skin.tone, noCards: !!this.desc.overrides?.ourHair, bareScalp: !!grown, hairTight: this.appearance.hair.style === 'slick' ? 0.005 : 0 };
+    const hopts = { age: this.appearance.age, neck: neckS ?? undefined, collar: collarS, lift: this.asm.lift, tint: this.desc.overrides?.headTint as [number, number, number] | undefined, bodyTone: this.appearance.skin.tone, noCards: !!this.desc.overrides?.ourHair, bareScalp: !!grown, roots: passer && cutOn ? new THREE.Color(this.appearance.hair.color).lerp(new THREE.Color(0xb8b4ae), this.appearance.hair.grey * 0.8).toArray() : undefined, hairTight: this.appearance.hair.style === 'slick' ? 0.005 : 0 };
     // leads: head + our hair in one draw; near ring: head (with its own hair cards) as the second draw
     if (merge) { tag('merged head+hair'); const hh = yield* headWithHairMeshSteps(rb!, this.rbFit!, this.asm.hair!, skeleton, main.bindMatrix, hopts); hh.name = 'headHair'; this.meshes.push(hh); }
     else if (rb && this.rbFit) {

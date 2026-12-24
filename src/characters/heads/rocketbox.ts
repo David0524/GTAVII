@@ -605,6 +605,8 @@ export interface HeadMeshOpts {
   noCards?: boolean;
   /** grown hair (hair/index.ts): the close crop painted into a generated head's skin map (ict_tex.py hairM) goes back to bare skin */
   bareScalp?: boolean;
+  /** a passer-by's thinned-out cut: the scalp under it takes this hair colour (linear), so partings read as roots, not as bald strips */
+  roots?: number[];
   /** the innermost garment surface round the neck (garmentNeckSampler): the head's neck is tucked inside a collar */
   collar?: ReturnType<typeof garmentNeckSampler>;
 }
@@ -872,10 +874,10 @@ export function* headMeshSteps(h: HeadAsset, fit: ReturnType<typeof fitHead>, sk
   geo.computeBoundingSphere();
   if (performance.now() - t0 > 2) { yield; t0 = performance.now(); } 
   const bt = o.bodyTone ? hexRGB(o.bodyTone).map(toLin) : null;
-  const bare = !!(o.bareScalp && h.hair && (h.meta as { packed?: boolean }).packed);
+  const bare = !!((o.bareScalp || o.roots) && h.hair && (h.meta as { packed?: boolean }).packed);
   // the painted area is the baked hair weight; two rings wider, so its hard edge is covered too
-  if (bare) { let w = Float32Array.from(h.hair!, (x) => (x > 0 ? 1 : 0)); for (let it = 0; it < 2; it++) { const q = Float32Array.from(w); for (let i = 0; i < h.meta.skinIdx; i += 3) { const k = Math.max(w[h.idx[i]], w[h.idx[i + 1]], w[h.idx[i + 2]]); for (let e = 0; e < 3; e++) q[h.idx[i + e]] = Math.max(q[h.idx[i + e]], k); } w = q; if (it === 0) yield; } geo.setAttribute('hbare', new THREE.BufferAttribute(w, 1)); }
-  const m = new THREE.SkinnedMesh(geo, headMaterial(h, o.tint ?? [1, 1, 1], bt as [number, number, number] | null, bare));
+  if (bare) { let w = Float32Array.from(h.hair!, (x) => (x > 0 ? 1 : 0)); for (let it = 0; it < (o.roots ? 0 : 2); it++) { const q = Float32Array.from(w); for (let i = 0; i < h.meta.skinIdx; i += 3) { const k = Math.max(w[h.idx[i]], w[h.idx[i + 1]], w[h.idx[i + 2]]); for (let e = 0; e < 3; e++) q[h.idx[i + e]] = Math.max(q[h.idx[i + e]], k); } w = q; if (it === 0) yield; } geo.setAttribute('hbare', new THREE.BufferAttribute(w, 1)); }
+  const m = new THREE.SkinnedMesh(geo, headMaterial(h, o.tint ?? [1, 1, 1], bt as [number, number, number] | null, bare, o.roots));
   m.bind(skeleton, bindMatrix);
   if (typeof location !== 'undefined' && location.search.includes('nohead')) m.visible = false; // debug: our neck alone
   m.frustumCulled = false; m.castShadow = !(typeof location !== 'undefined' && location.search.includes('hshadow0'));
@@ -929,7 +931,7 @@ export function updateEyeLight(scene: THREE.Object3D, frame: number) {
 const SCLERA_MAX = 0.34;
 
 /** Skin and cards in one material: the per-vertex kind picks the texture set. */
-function headMaterial(h: HeadAsset, tint: [number, number, number], bodyLin: [number, number, number] | null, bare = false) {
+function headMaterial(h: HeadAsset, tint: [number, number, number], bodyLin: [number, number, number] | null, bare = false, roots?: number[]) {
   const m = new SkinNodeMaterial({ side: typeof location !== 'undefined' && location.search.includes('rbfront') ? THREE.FrontSide : THREE.DoubleSide, roughness: 0.5 });
   // ICT heads pack roughness (r), cavity (g) and skin weight (b) into the card texture's RGB on
   // the non-card texels (stored sRGB-encoded so the sampled linear value is the datum)
@@ -945,7 +947,9 @@ function headMaterial(h: HeadAsset, tint: [number, number, number], bodyLin: [nu
   const tc0 = texture(h.color, uvC), tn = texture(h.normal, uv());
   // bare scalp: the head's own mean skin tone, mottled like the rest of it, where the crop was painted
   const bareW: any = bare ? smoothstep(0.15, 0.85, attribute('hbare', 'float')).mul(float(1).sub(step(0.5, attribute('hkind', 'float')))) : float(0), ownT = h.meta.skinRGB.map(toLin);
-  const tc: any = bare ? vec4(mix(tc0.rgb, vec3(ownT[0], ownT[1], ownT[2]).mul(mx_noise_float(positionGeometry.mul(60)).mul(0.07).add(mx_noise_float(positionGeometry.mul(420)).mul(0.05)).add(1)), bareW), tc0.a) : tc0;
+  if (roots) for (let i = 0; i < 3; i++) ownT[i] = ownT[i] * 0.22 + (roots[i] * 0.78) / Math.max(0.2, tint[i]);
+  const ownU = uniform(new THREE.Vector3(ownT[0], ownT[1], ownT[2]));
+  const tc: any = bare ? vec4(mix(tc0.rgb, ownU.mul(mx_noise_float(positionGeometry.mul(60)).mul(0.07).add(mx_noise_float(positionGeometry.mul(420)).mul(0.05)).add(1)), bareW), tc0.a) : tc0;
   const to = texture(h.opacity ?? h.color, uv());
   const tintU = uniform(new THREE.Color(tint[0], tint[1], tint[2]));
   const neckU = uniform(bodyLin ? new THREE.Vector3(bodyLin[0], bodyLin[1], bodyLin[2]) : new THREE.Vector3());
