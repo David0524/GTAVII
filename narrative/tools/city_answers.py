@@ -30,6 +30,15 @@ the_march | | They filled Broadway | Hotel tenants, garment workers and florists
 the_ledger | flag.ledger_to_press | The reporter has a book | The Ticker has a ledger. Names, sums, addresses, in a lawyer's own hand. This paper is checking every line, and several people have called to ask which lines. || W 31st St & 8th Ave | 08:00-23:00 | lunch_counter_regular : They say there's a book with everybody in it. // cab_driver : Am I in it? // lunch_counter_regular : Did you ever own a hotel? Then eat.
 the_ledger | flag.ledger_to_prosecutor | Prosecutor takes in papers | The Special Prosecutor's office received 'a volume of interest' this week. It would not say from whom. Two lawyers on Fifth Avenue have left for the Cape, early. || 5th Ave & W 33rd St | 08:00-20:00 | evening_commuter : Moving truck outside the law office, seven a.m. // office_cleaner : I emptied the baskets. It was all confetti.
 """
+# Side stories (oversight, 24 Dec): same form, no weekday named, because the player picks the day.
+S = """
+four_pianos | | Piano goes up five flights | A piano was carried up five flights near W 39th St and arrived in tune. The tenant on five played until eleven. The tenant on four has written to this paper. || W 39th St & 8th Ave | 09:00-22:00 | stoop_wife : The man on five got his piano. // stoop_husband : I know. I also know the song. // stoop_wife : Which song? // stoop_husband : He's only got the one.
+mayonnaise | | A first at Zelnick's | For the first time in forty-one years, mayonnaise was seen at Zelnick's on W 38th St. It did not stay. 'I don't want to talk about it,' said the waiter, and did, for an hour. || W 38th St & 7th Ave | 09:00-20:00 | garment_cutter : I was there. Mayonnaise. In the room. // shopper : What did people do? // garment_cutter : We put down our forks. What could we do?
+two_sides | | New menu, new dish | A lunch counter on W 25th St is offering 'fired rice.' It is what they served last week. The line was out to the corner by noon. || W 25th St & 8th Ave | 10:00-22:00 | chelsea_stoop : The new menu says fired rice. // stoop_husband : What'd they do to it? // chelsea_stoop : Nothing. It's terrific.
+cardiac_fare | | Cab beats the ambulance | A man with a bad heart reached the hospital by cab, ahead of the ambulance sent for him. He is resting, and has asked to see the meter. || W 26th St & 9th Ave | 08:00-22:00 | stoop_wife : That cab went by here on two wheels. Heart attack in the back. // cab_driver : Did he make it? // stoop_wife : He's sitting up. He says it was indigestion.
+eleven_minutes | | Wrong lunches, no complaints | Two lofts in the garment district were sent each other's lunches at noon. Neither has asked for its own back. A delivery man says he is 'looking into charging for it.' || W 38th St & 8th Ave | 09:00-18:00 | garment_cutter : They mixed up the lunches yesterday. // shopper : Did you send yours back? // garment_cutter : I hid under the table with it.
+projectionist | flag.harold_on_screen | Old picture, one night only | The Velvet Moon ran a crime picture from 1949 at midnight, with no poster and no charge. One seat on the aisle was kept empty. The projectionist said it was taken. || W 42nd St & 7th Ave | 12:00-23:00 | deuce_crowd : The Moon ran an old one last night. Midnight. Nobody in it you ever heard of. // evening_commuter : Any good? // deuce_crowd : There's a waiter. Two lines. Best thing in it.
+"""
 # deed | two items (head / body) || two exchanges
 D = """
 officer | Officer hurt near {street} / A police officer was hurt near {street} {when}. Officers went door to door through {place} until morning. Off-duty men came in without being called. || Attack on officer in {place} / Somebody went after an officer at {street} {when}. The department has put every man it has on the street. In {place} they are easy to count: one to a corner. || passerby_witness : Somebody went after a cop here. // stoop_husband : Then stay in. They'll stop anybody with two legs. || cab_driver : I got pulled over four times today. // passerby_witness : They're not looking for you. // cab_driver : They're looking for everybody. I'm the one with the light on.
@@ -52,9 +61,9 @@ def talk(sid, ctx, s, err):
 def main():
     check, err, files, ms, ds = "--check" in sys.argv, [], {}, [], []
     flags = (C / "flags.json").read_text()
-    for r in M.strip().splitlines():
+    for r in M.strip().splitlines() + S.strip().splitlines():
         a, b = r.split("||"); k, need, head, body = (x.strip() for x in a.split(" | ")) if a.count(" | ") == 3 else [x.strip() for x in a.split("|")]
-        at, hrs, t = (x.strip() for x in b.split(" | ", 2)); mis = json.loads((C / "missions" / f"{k}.json").read_text())
+        at, hrs, t = (x.strip() for x in b.split(" | ", 2)); src = C / "missions" / f"{k}.json"; mis = json.loads((src if src.exists() else C / "side" / f"{k}.json").read_text())
         if need and need not in flags: err.append(f"{k}: no flag {need}")
         sid = "amb_next_" + k + ("_" + need.split("_")[-1] if k == "the_ledger" else "")
         files[C / "dialogue" / f"{sid}.json"] = talk(sid, f"The day after '{mis['title']}'. Two people on the street.", t, err)

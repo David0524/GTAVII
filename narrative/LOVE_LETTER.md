@@ -95,3 +95,28 @@ Dropped after checking: a lunchtime record concert in Bryant Park. The library's
 
 ### If there is only time for ten
 2, 9, 10, 16, 21, 26, 29, 32, 36, 40. Five of these (10, 16, 26, 32, 36) are carried mostly by sound.
+
+## 3. The side stories, read with the same question (24 Dec 2026)
+
+All 92 read as text, not played. Most pass and should be left alone; the best are *Hack: Call Your Turns*, *Mayonnaise*, *Eleven Minutes*,
+*The Pot*, *Two Sides to the Menu*, *The Last Pan Roast* and *The Whispering Corner*.
+
+**One plain mistake, already corrected:** *Which Way's Up?* sent the Ohio couple "two blocks up, east side of Fifth". The Empire State stands two long
+blocks east of where they ask, on the west side of Fifth. A New Yorker would have winced.
+
+Ten generic ones, the most gained first. Nothing below is written yet.
+
+| # | Story | Why it is generic | What would make it this city | Needs |
+|---|---|---|---|---|
+| 1 | *The Last Telegrams* | Two envelopes handed over in silence; the only good line is the clerk's | The doors: one opens on the chain and won't take it before supper; the other makes the player read it aloud, because her glasses are upstairs | 2 talks, 5 lines |
+| 2 | *Earl's Runner* | Two dots on a map | The slips have hiding places: in a rolled towel at the barber's, inside a returned newspaper. The barber plays his dead brother's number every day | 2 talks, 4 lines |
+| 3 | *Night Rate: Stunt Driver* | A film crew in any city | The block has seen crews before: a woman walks through the shot with her groceries because she lives there, and wants ten dollars to turn off her window light | 3 lines |
+| 4 | *Last Train Home* | An escort | The announcement nobody can understand; three strangers translate it, three ways | 3 lines, sound |
+| 5 | *Snatch and Pedal* | A thief, a bag, no word at the end | The delivery is somebody's lunch, and the rider wants to know if the soup made it | 2 lines |
+| 6 | *Corner Pocket* | The hustler who says he's terrible | The one good table is the one with the slope, and everybody in the room knows which way it runs. Losing teaches it | 2 lines |
+| 7 | *Night Desk Requests* | Pills for an old neighbor | The drugstore's night bell: the druggist lives upstairs, throws the pills down in a sock, and wants the sock back | 2 lines, a prop |
+| 8 | *The Night Desk at the Ticker* | "Beat the press car" | The desk pays by the page, and the pressmen downstairs already know tomorrow's front page. The coffee is what stops the press | 2 lines |
+| 9 | *Marty's Want List* | A fence with a list | Everything in the back room still has its last owner's note on it: "Property of Room 6", "Do not touch, Morris" | 1 line, props |
+| 10 | *Marked Money* | Marked bills in envelopes | Anna Moretti counts the envelope in front of him, wets her thumb, and stops at the one that feels too new | 2 lines |
+
+About 26 lines and no new story steps, except that 1 and 2 get a short talk at each stop.

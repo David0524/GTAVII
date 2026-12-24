@@ -258,6 +258,97 @@
         ]
       },
       "requires": "flag.ledger_to_prosecutor"
+    },
+    {
+      "mission": "mission.side_four_pianos",
+      "item": {
+        "head": "Piano goes up five flights",
+        "body": "A piano was carried up five flights near W 39th St and arrived in tune. The tenant on five played until eleven. The tenant on four has written to this paper."
+      },
+      "talk": {
+        "script": "dlg.amb_next_four_pianos",
+        "at": "W 39th St & 8th Ave",
+        "time": [
+          "09:00",
+          "22:00"
+        ]
+      }
+    },
+    {
+      "mission": "mission.side_mayonnaise",
+      "item": {
+        "head": "A first at Zelnick's",
+        "body": "For the first time in forty-one years, mayonnaise was seen at Zelnick's on W 38th St. It did not stay. 'I don't want to talk about it,' said the waiter, and did, for an hour."
+      },
+      "talk": {
+        "script": "dlg.amb_next_mayonnaise",
+        "at": "W 38th St & 7th Ave",
+        "time": [
+          "09:00",
+          "20:00"
+        ]
+      }
+    },
+    {
+      "mission": "mission.side_two_sides",
+      "item": {
+        "head": "New menu, new dish",
+        "body": "A lunch counter on W 25th St is offering 'fired rice.' It is what they served last week. The line was out to the corner by noon."
+      },
+      "talk": {
+        "script": "dlg.amb_next_two_sides",
+        "at": "W 25th St & 8th Ave",
+        "time": [
+          "10:00",
+          "22:00"
+        ]
+      }
+    },
+    {
+      "mission": "mission.side_cardiac_fare",
+      "item": {
+        "head": "Cab beats the ambulance",
+        "body": "A man with a bad heart reached the hospital by cab, ahead of the ambulance sent for him. He is resting, and has asked to see the meter."
+      },
+      "talk": {
+        "script": "dlg.amb_next_cardiac_fare",
+        "at": "W 26th St & 9th Ave",
+        "time": [
+          "08:00",
+          "22:00"
+        ]
+      }
+    },
+    {
+      "mission": "mission.side_eleven_minutes",
+      "item": {
+        "head": "Wrong lunches, no complaints",
+        "body": "Two lofts in the garment district were sent each other's lunches at noon. Neither has asked for its own back. A delivery man says he is 'looking into charging for it.'"
+      },
+      "talk": {
+        "script": "dlg.amb_next_eleven_minutes",
+        "at": "W 38th St & 8th Ave",
+        "time": [
+          "09:00",
+          "18:00"
+        ]
+      }
+    },
+    {
+      "mission": "mission.side_projectionist",
+      "item": {
+        "head": "Old picture, one night only",
+        "body": "The Velvet Moon ran a crime picture from 1949 at midnight, with no poster and no charge. One seat on the aisle was kept empty. The projectionist said it was taken."
+      },
+      "talk": {
+        "script": "dlg.amb_next_projectionist",
+        "at": "W 42nd St & 7th Ave",
+        "time": [
+          "12:00",
+          "23:00"
+        ]
+      },
+      "requires": "flag.harold_on_screen"
     }
   ],
   "deeds": [

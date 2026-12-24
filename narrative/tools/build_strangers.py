@@ -249,7 +249,7 @@ enc("high_line", "Freight on the High Line", "W 30th St & 9th Ave", ["07:00", "1
       note="Three boxcars and a caboose roll past at walking pace; weeds between the rails."),
     O("o4", "dialogue", "Show Mr. Pryce", script="dlg.enc_high_line_2")],
     money=10, minutes=4, reward="$10; the print hangs in the Corwin lobby afterwards", archetypes=[PRY],
-    where="The elevated freight line (the High Line) over W 30th St at 10th Ave, seen from the end of the block, seen from the end of the block, seen from the end of the block", systems=["photo mode"],
+    where="The elevated freight line (the High Line) over W 30th St at 10th Ave, seen from the end of the block", systems=["photo mode"],
     fills="W 30th St, 9th–10th (west edge)", mobile="A short walk; the train is slow and big.",
     after={"what": "A framed print of the freight train behind the Corwin desk.", "owner": "interiors"},
     note="The High Line is a real place kept as itself (user: keep iconic real places). In 1974 it still carried the odd train.")

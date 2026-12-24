@@ -572,6 +572,13 @@
     "l2": "npc.office_cleaner"
    }
   },
+  "dlg.amb_next_cardiac_fare": {
+   "to": {
+    "l1": "npc.cab_driver",
+    "l2": "npc.stoop_wife",
+    "l3": "npc.cab_driver"
+   }
+  },
   "dlg.amb_next_cold_room": {
    "to": {
     "l1": "npc.night_watchman",
@@ -602,6 +609,13 @@
     "l1": "npc.passerby_witness",
     "l2": "npc.sro_resident",
     "l3": "npc.passerby_witness"
+   }
+  },
+  "dlg.amb_next_eleven_minutes": {
+   "to": {
+    "l1": "npc.shopper",
+    "l2": "npc.garment_cutter",
+    "l3": "npc.shopper"
    }
   },
   "dlg.amb_next_exposure": {
@@ -643,6 +657,14 @@
     "l2": "other"
    }
   },
+  "dlg.amb_next_four_pianos": {
+   "to": {
+    "l1": "npc.stoop_husband",
+    "l2": "npc.stoop_wife",
+    "l3": "npc.stoop_husband",
+    "l4": "npc.stoop_wife"
+   }
+  },
   "dlg.amb_next_hack": {
    "to": {
     "l1": "other",
@@ -669,6 +691,13 @@
     "l2": "npc.passerby_witness"
    }
   },
+  "dlg.amb_next_mayonnaise": {
+   "to": {
+    "l1": "npc.shopper",
+    "l2": "npc.garment_cutter",
+    "l3": "npc.shopper"
+   }
+  },
   "dlg.amb_next_officer_1": {
    "to": {
     "l1": "npc.stoop_husband",
@@ -680,6 +709,13 @@
     "l1": "npc.passerby_witness",
     "l2": "npc.cab_driver",
     "l3": "npc.passerby_witness"
+   }
+  },
+  "dlg.amb_next_projectionist": {
+   "to": {
+    "l1": "npc.evening_commuter",
+    "l2": "npc.deuce_crowd",
+    "l3": "npc.evening_commuter"
    }
   },
   "dlg.amb_next_rewiring": {
@@ -746,6 +782,13 @@
     "l1": "other",
     "l2": "other",
     "l3": "other"
+   }
+  },
+  "dlg.amb_next_two_sides": {
+   "to": {
+    "l1": "npc.stoop_husband",
+    "l2": "npc.chelsea_stoop",
+    "l3": "npc.stoop_husband"
    }
   },
   "dlg.amb_street_arcade_boarded": {
@@ -3620,6 +3663,13 @@
     "l2": "npc.night_reader"
    }
   },
+  "dlg.room_corwin_lobby_carried": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
   "dlg.room_corwin_lobby_crossword": {
    "to": {
     "l1": "npc.sro_resident",
@@ -3723,6 +3773,14 @@
    "to": {
     "l1": "npc.wholesaler",
     "l2": "npc.importer"
+   }
+  },
+  "dlg.room_shamrock_rail_knock": {
+   "to": {
+    "l1": "npc.barman",
+    "l2": "npc.hotel_bar_regular",
+    "l3": "npc.barman",
+    "l4": "npc.hotel_bar_regular"
    }
   },
   "dlg.side_brownout_relief_1": {
