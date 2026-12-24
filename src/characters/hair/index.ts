@@ -7,14 +7,14 @@ import { groomMaterial, POS_SCALE, type HairLook } from './material';
 import { SHADOW_ONLY_LAYER } from '../../render/warmup';
 export { loadHairAtlas, setHairHashed } from './material';
 
-export interface HairSheet { style: StyleId; color: string; /** share of grey strands, 0..1 */ grey?: number; greyColor?: string; front?: number; shine?: number }
+export interface HairSheet { style: StyleId; color: string; /** share of grey strands, 0..1 */ grey?: number; greyColor?: string; /** more grey at the temples, 0..1 */ temples?: number; front?: number; shine?: number }
 /** the pilots; ?oldhair draws the hair as it was */
 const CAST: Record<string, HairSheet> = {
   'char.mi_sook_baek': { style: 'perm', color: '#141010', grey: 0.03 },
   'char.delphine_moore': { style: 'crop', color: '#141010' },
   'char.nick_varelas': { style: 'back', color: '#3b3734', grey: 0.72, greyColor: '#a9a6a1' },
   // the lead's: an early-seventies cut, thick and dark with a wave, parted on his left, the tops of the ears covered
-  'char.teddy_arce': { style: 'parted', color: '#1c1613', grey: 0.05, greyColor: '#8f8a84' },
+  'char.teddy_arce': { style: 'parted', color: '#1c1613', grey: 0.02, temples: 0.13, greyColor: '#8f8a84' },
   'char.carl_mayhew': { style: 'combover', color: '#8d7450', grey: 0.42, greyColor: '#b3aba0' },
   'char.bernard_ostrow': { style: 'fringe', color: '#8f8b84', grey: 0.85, greyColor: '#dedad2' },
 };
@@ -58,7 +58,7 @@ function mesh2(m: THREE.SkinnedMesh, o: HairOpts): THREE.SkinnedMesh {
 export function* hairMeshSteps(head: HeadSurface, sheet: HairSheet, o: HairOpts): Generator<void, { meshes: THREE.SkinnedMesh[]; view: (renderer: unknown, camera: THREE.Camera) => void }> {
   const sc = new Scalp(head); yield;
   const st = STYLES[sheet.style](); if (sheet.front) st.front = (st.front ?? 0) + sheet.front;
-  const look: HairLook = { color: lin(sheet.color), greyColor: lin(sheet.greyColor ?? '#b4b0aa'), look: new THREE.Vector4(sheet.grey ?? 0, sheet.shine ?? st.shine, st.coil, 0), sway: new THREE.Vector3() };
+  const look: HairLook = { color: lin(sheet.color), greyColor: lin(sheet.greyColor ?? '#b4b0aa'), look: new THREE.Vector4(sheet.grey ?? 0, sheet.shine ?? st.shine, st.coil, sheet.temples ?? 0), sway: new THREE.Vector3() };
   const only = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('hairlod') : null, meshes: THREE.SkinnedMesh[] = [];
   for (const detail of DETAIL) { const g: Groom = yield* groomSteps(sc, st, { seed: o.seed, detail }); yield; const m = mesh(g, sc, look, o); m.visible = !meshes.length; m.name += meshes.length || ''; meshes.push(m); yield; }
   // shadows never come from the close-up hair: the 3 m version casts them, from far off the far one

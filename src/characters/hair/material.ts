@@ -12,7 +12,7 @@
  */
 import * as THREE from 'three/webgpu';
 import {
-  attribute, texture, uv, uniform, float, vec2, vec3, vec4, mix, smoothstep, exp, sqrt, asin, cos, abs, max, pow, fwidth, log2, fract, sin, dot, normalize, select,
+  attribute, texture, uv, uniform, float, vec2, vec3, vec4, mix, smoothstep, exp, sqrt, asin, cos, abs, max, pow, fwidth, log2, exp2, floor, fract, sin, dot, normalize, select,
   normalView, normalViewGeometry, positionViewDirection, positionGeometry, positionLocal, normalLocal, diffuseColor, modelViewMatrix, tangentLocal, screenCoordinate, mx_noise_float,
 } from 'three/tsl';
 
@@ -79,26 +79,30 @@ export function groomMaterial(): THREE.MeshPhysicalNodeMaterial {
   const wet = charUniforms.wetness as N;
   m.positionNode = (positionLocal as N).add(uS.mul(select(cap, float(0), along.mul(along).mul(dep)))).sub((normalLocal as N).mul(select(cap, float(0), wet.mul(dep).mul(smoothstep(0, 0.5, along)).mul(0.002))));
   mapNode = texture(holder(), uv()); const t: N = mapNode, mip = max(float(0), log2(max(fwidth(uv().x), fwidth(uv().y)).mul(1024)));
-  const tone = t.r, under = t.g;
+  // strand against strand at the size the eye gets it: photographs keep a lighter hair beside a darker one down to the pixel (silver is
+  // bright hairs over dark ones), where the atlas has averaged to a flat clump. Streaks along the card about two pixels wide,
+  // in steps of two so they stay put; they fade where a whole head is a few pixels
+  const texel = fwidth(uv().x).mul(1024), step2 = exp2(floor(log2(max(texel.mul(2.2), 1.5)).add(0.5))), streak = mx_noise_float(vec3(uv().x.mul(1024).div(step2), uv().y.mul(9), rnd.mul(37))).mul(1.5).clamp(-1, 1).mul(smoothstep(24, 6, texel)) as N;
+  const tone = t.r.add(streak.mul(0.3)).clamp(0, 1.2), under = t.g.add(streak.mul(0.16)).clamp(0, 1);
   // ---- cover. Strands thinner than a pixel average out in the mips: the cut-off falls with them so far hair keeps its mass
-  const raw = t.a.mul(mip.mul(0.1).add(1)), cut = mix(float(0.44), float(0.36), mip.mul(0.3).clamp(0, 1)).add(wet.mul(0.1));
+  const raw = t.a.mul(mip.mul(0.1).add(1)).add(streak.mul(0.14).mul(smoothstep(0.02, 0.25, t.a))), cut = mix(float(0.44), float(0.36), mip.mul(0.3).clamp(0, 1)).add(wet.mul(0.1));
   const sharp = raw.sub(cut).div(max(fwidth(raw).mul(1.4), 0.3)).add(0.5).clamp(0, 1), card = mix(sharp, raw.mul(1.15).clamp(0, 1), mip.sub(0.6).mul(0.5).clamp(0, 0.6)).mul(smoothstep(1.0, 0.8, along)).mul(smoothstep(-0.02, 0.1, along));
   const fuzz = mx_noise_float(P.mul(POS_SCALE).mul(vec3(1500, 700, 1500))).mul(0.5).add(0.5), 
     // a parting: a thread of scalp, a millimetre or two, never a clean stripe (uv: signed distance from it, and how far it runs)
-    parting = mix(float(1), smoothstep(0.5, 2.1, uv().x.sub(0.5).mul(100).add(fuzz.sub(0.5).mul(1.6)).abs()), uv().y.mul(0.8)),
+    parting = mix(float(1), smoothstep(0.1, 1.5, uv().x.sub(0.5).mul(100).add(fuzz.sub(0.5).mul(2.6)).abs()), uv().y.mul(0.7)),
     scalp = smoothstep(0.0, 1.0, along.mul(1.55).sub(fuzz.mul(0.55))).mul(parting);
   // the hairline's single hairs are thinner than a pixel: their share of it, never a cut-out chip
-  const fine = smoothstep(0.1, 0.2, A.w), across = fract(uv().x.mul(8)).mul(2).sub(1).abs().oneMinus(), thin = raw.mul(1.25).clamp(0, 0.9).mul(smoothstep(0.05, 0.6, across)).mul(smoothstep(1.0, 0.55, along)).mul(smoothstep(-0.02, 0.15, along));
+  const fine = smoothstep(0.1, 0.2, A.w), across = fract(uv().x.mul(8)).mul(2).sub(1).abs().oneMinus(), thin = raw.mul(mix(1.25, 0.6, smoothstep(0.28, 0.32, A.w))).clamp(0, 0.9).mul(smoothstep(0.05, 0.6, across)).mul(smoothstep(1.0, 0.55, along)).mul(smoothstep(-0.02, 0.15, along));
   const ign = fract(float(52.9829189).mul(fract(dot(screenCoordinate.xy, vec2(0.06711056, 0.00583715))))), a0 = select(cap, scalp, mix(card, thin, fine)) as N;
   m.opacityNode = a0.add(ign.sub(0.5).mul(0.16).mul(a0.mul(a0.oneMinus()).mul(4).clamp(0, 1))).clamp(0, 1);
   // no alphaTest: with alpha to coverage three.js turns everything just over the test value fully solid (NodeMaterial.setupDiffuseColor),
   // which threw away every part-covered edge. A mask drops the empty texels; shadows keep the solid part
   m.alphaTest = 0; m.alphaToCoverage = true; (m as N).maskNode = a0.greaterThan(0.02); (m as N).maskShadowNode = a0.greaterThan(0.4);
   // ---- colour: strand tone, locks a shade apart, darker at the root and deep inside, single grey strands
-  const id = t.b, w = mip.mul(0.14).add(0.05), g = uL.x, gk = smoothstep(g.oneMinus().sub(w), g.oneMinus().add(w), id.mul(0.98)).mul(smoothstep(0, 0.03, g));
+  const id = t.b.add(streak.mul(0.3)).clamp(0, 1), w = mip.mul(0.14).add(0.05), temple = smoothstep(0.045, 0.062, P.x.mul(POS_SCALE).abs()).mul(smoothstep(0.05, 0.012, P.y.mul(POS_SCALE))).mul(smoothstep(-0.035, 0.015, P.z.mul(POS_SCALE))), g = uL.x.add(uL.w.mul(temple)).clamp(0, 1) as N, gk = smoothstep(g.oneMinus().sub(w), g.oneMinus().add(w), id.mul(0.98)).mul(smoothstep(0, 0.03, g));
   const grey = select(cap, g, gk) as N, body = mix(uC, uG.mul(mix(0.9, 1.08, fract(id.mul(7.3)))), grey);
   // light hair carries light from strand to strand and fills its own shadows: the paler, the less any of this shows
-  const pale: N = (mix(uC, uG, uL.x) as N).dot(vec3(0.3, 0.6, 0.1)).mul(2.6).clamp(0, 0.8), toneP = mix(tone, float(0.6), pale.mul(0.45)), underP = mix(under, float(0.95), pale.mul(0.72)), lock = fract(sin(rnd.mul(91.7)).mul(437.5)).sub(0.5).mul(mix(0.26, 0.04, pale.mul(1.25))).add(1), rooty = mix(pale.mul(0.45).add(0.62), float(1), smoothstep(0, 0.35, along));
+  const pale: N = (mix(uC, uG, uL.x) as N).dot(vec3(0.3, 0.6, 0.1)).mul(2.6).clamp(0, 0.8), toneP = mix(tone, float(0.6), pale.mul(0.2)), underP = mix(under, float(0.95), pale.mul(0.72)), lock = fract(sin(rnd.mul(91.7)).mul(437.5)).sub(0.5).mul(mix(0.26, 0.04, pale.mul(1.25))).add(1), rooty = mix(pale.mul(0.45).add(0.62), float(1), smoothstep(0, 0.35, along));
   const deepen = mix(mix(float(0.42), float(1.08), dep), float(1.06), pale.mul(0.85));
   m.colorNode = body.mul(wet.mul(-0.45).add(1)).mul(select(cap, float(0.55).add(pale.mul(0.5)), toneP.add(0.45).mul(underP.mul(0.75).add(0.42)).mul(lock).mul(rooty).mul(deepen)) as N);
   m.roughness = 0.75; m.metalness = 0; m.specularIntensity = 0.15;

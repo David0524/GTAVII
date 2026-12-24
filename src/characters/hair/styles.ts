@@ -21,7 +21,10 @@ const fromPart = (p: Part, back = 0.3) => (s: Spot): V3 => {
   return mix(f, DOWN, burn(s));
 };
 /** short root hairs along the parting, leaning over it */
-const partRoots = (p: Part, n: number) => ({ n, soft: true, tiles: [2, 3], len: [16, 30] as [number, number], w: [8, 12] as [number, number], h: [1, 4] as [number, number], segs: 4, jit: 0.3, depth: [0.5, 0.9] as [number, number], where: (s: Spot) => { const t = toPart(s.d, p); return s.d[1] > 0 ? smooth(15, 5, Math.abs(t.mm)) * t.along : 0; } });
+const partRoots = (p: Part, n: number) => ({ n, soft: true, tiles: [2, 3], len: [16, 30] as [number, number], w: [8, 12] as [number, number], h: [1, 4] as [number, number], segs: 4, jit: 0.55, depth: [0.5, 0.9] as [number, number], where: (s: Spot) => { const t = toPart(s.d, p); return s.d[1] > 0 ? smooth(12, 3, Math.abs(t.mm)) * t.along : 0; } });
+
+/** the haze of single hairs every head carries against the light: short, sparse, standing a few mm off the surface */
+const haze = (n: number, h: [number, number], len: [number, number] = [16, 30]) => ({ n, soft: true, faint: true, tiles: [4], len, w: [11, 17] as [number, number], h, segs: 4, jit: 0.55, tuck: -0.25, past: 6, depth: [0.9, 1] as [number, number], where: (s: Spot) => smooth(4, 14, s.inside) });
 
 export type StyleId = 'parted' | 'combover' | 'perm' | 'crop' | 'back' | 'fringe';
 export const STYLES: Record<StyleId, () => Style> = {
@@ -35,7 +38,7 @@ export const STYLES: Record<StyleId, () => Style> = {
         { n: 560, tiles: [0, 1], len: [50, 75], w: [11, 16], h: [2, 6], segs: 5, jit: 0.14, depth: [0.05, 0.4], where: (s) => smooth(2, 11, s.inside) * (1 - burn(s)), over: true, core: true },
         { n: 540, tiles: [0, 1, 2], len: [70, 100], w: [9, 14], h: [7, 13], segs: 8, jit: 0.17, wave: { a: 3, l: 62 }, depth: [0.4, 0.8], past: 12, where: (s) => 1 - burn(s), over: true, core: true },
         { n: 420, tiles: [2, 3, 6, 7], len: [75, 110], w: [8, 13], h: [11, 17], segs: 9, jit: 0.22, wave: { a: 4, l: 58 }, depth: [0.75, 1], past: 15, where: (s) => 1 - burn(s), over: true },
-        partRoots(p, 2600), sideburns(5200), wisps(520), edge(1700, [18, 34]), flyaways(26, [12, 17], [45, 70]),
+        partRoots(p, 2600), sideburns(5200), wisps(520), edge(1700, [18, 34]), haze(260, [12, 16]), flyaways(16, [12, 17], [45, 70]),
       ],
     };
   },
@@ -49,7 +52,7 @@ export const STYLES: Record<StyleId, () => Style> = {
         { n: 620, tiles: [0, 1, 2], len: [45, 70], w: [9, 14], h: [1.5, 4], segs: 5, jit: 0.12, depth: [0.1, 0.45], where: (s) => keep(0.1)(s) * smooth(2, 10, s.inside), core: true },
         { n: 620, tiles: [2, 3], len: [80, 125], w: [8, 13], h: [3, 7], segs: 8, jit: 0.12, depth: [0.5, 0.9], past: 4, where: keep(0.55), wave: { a: 1.5, l: 70 }, core: true },
         { n: 260, tiles: [4, 5, 3], len: [90, 130], w: [9, 15], h: [4, 8], segs: 8, jit: 0.16, depth: [0.8, 1], past: 5, where: keep(0.9) },
-        partRoots(p, 3200), sideburns(4600), wisps(420), edge(1500, [16, 30]), flyaways(40, [6, 11], [50, 80]),
+        partRoots(p, 3200), sideburns(4600), wisps(420), edge(1500, [16, 30]), haze(180, [5, 8]), flyaways(16, [6, 10], [50, 80]),
       ],
     };
   },
@@ -64,7 +67,7 @@ export const STYLES: Record<StyleId, () => Style> = {
       { n: 220, tiles: [13, 3], len: [36, 54], w: [5, 9], h: [10, 16], segs: 10, jit: 0.8, ring: { r: [5, 8], pitch: [26, 38] }, depth: [0.8, 1], past: 9, over: true },
       // curls that fall forward onto the forehead and in front of the ears
       { n: 900, tiles: [13, 3, 5], len: [22, 34], w: [5, 8], h: [4, 9], segs: 8, jit: 1.5, ring: { r: [3.5, 5.5], pitch: [22, 30] }, depth: [0.7, 1], past: 16, edge: 1, over: true, where: (s) => 0.6 * smooth(12, 2, s.inside) * smooth(104, 84, s.az) },
-      wisps(500), edge(1500), flyaways(60, [12, 20], [40, 60]),
+      wisps(500), edge(1500), haze(300, [13, 20]), flyaways(24, [12, 20], [40, 60]),
     ],
   }),
   // natural hair cropped close: a felt of tight coils, tapered over the ears and at the nape
@@ -76,6 +79,7 @@ export const STYLES: Record<StyleId, () => Style> = {
       { n: 1000, tiles: [8, 9], len: [16, 24], w: [10, 14], h: [2, 5], segs: 3, jit: 0.9, depth: [0.1, 0.45], past: 2, core: true, where: (s) => smooth(2, 10, s.inside) },
       { n: 1900, tiles: [8, 9, 10, 10], len: [11, 17], w: [9, 13], h: [4, 8], segs: 2, jit: 1.4, stand: 0.55, depth: [0.45, 0.95], core: true, where: (s) => smooth(1, 9, s.inside) },
       { n: 1000, tiles: [10, 11], len: [12, 18], w: [10, 14], h: [6, 9], segs: 2, jit: 1.6, stand: 0.62, depth: [0.85, 1], where: (s) => smooth(4, 12, s.inside) },
+      { n: 700, soft: true, tiles: [11], len: [10, 16], w: [11, 16], h: [8, 11], segs: 2, jit: 1.6, stand: 0.7, depth: [0.9, 1], where: (s) => smooth(6, 14, s.inside) },
       { n: 2600, soft: true, tiles: [14, 15, 11], len: [9, 15], w: [10, 15], h: [0.5, 1.8], segs: 2, jit: 1, edge: 3, past: 7, depth: [0.5, 0.8], where: (s) => smooth(17, 8, s.inside) * (0.3 + 0.7 * smooth(-3, 7, s.inside)) },
     ],
   }),
@@ -88,7 +92,7 @@ export const STYLES: Record<StyleId, () => Style> = {
       { n: 560, tiles: [0, 1], len: [50, 80], w: [10, 15], h: [1.5, 4], segs: 5, jit: 0.1, where: (s) => smooth(2, 12, s.inside), depth: [0.05, 0.4], core: true },
       { n: 560, tiles: [0, 1, 2], len: [75, 110], w: [8, 13], h: [4, 8], segs: 7, jit: 0.13, depth: [0.4, 0.8], past: 3, core: true },
       { n: 460, tiles: [2, 3, 5, 5], len: [80, 120], w: [7, 12], h: [6.5, 10], segs: 7, jit: 0.17, wave: { a: 1.4, l: 60 }, depth: [0.75, 1], past: 4 },
-      sideburns(5200), wisps(600), edge(2100, [18, 36]), flyaways(22, [7, 10], [60, 90]),
+      sideburns(5200), wisps(600), edge(2100, [18, 36]), haze(260, [7, 10.5]), flyaways(12, [7, 10], [60, 90]),
     ],
   }),
   // bald on top: a soft white fringe round the sides and back, a few last hairs over the crown
@@ -101,7 +105,7 @@ export const STYLES: Record<StyleId, () => Style> = {
         { n: 1300, tiles: [2, 3], len: [22, 34], w: [6, 10], h: [1.5, 4.5], segs: 4, jit: 0.3, depth: [0.3, 0.65], where: rim, past: 5, core: true },
         { n: 1200, tiles: [3, 5, 5], len: [24, 40], w: [6, 10], h: [4, 8], segs: 5, jit: 0.5, depth: [0.6, 1], where: (s: Spot) => rim(s) ** 1.4, past: 7, wave: { a: 1.8, l: 30 }, core: true },
         { n: 700, tiles: [5], len: [18, 34], w: [6, 10], h: [0.8, 2.5], segs: 5, jit: 0.5, depth: [0.7, 1], where: (s: Spot) => clamp(rim(s) * (1 - rim(s)) * 4), past: 4 },
-        { ...wisps(420), where: (s: Spot) => smooth(13, 2, s.inside) * rim(s) }, { ...flyaways(110, [6, 11], [24, 38]), where: rim },
+        { ...wisps(420), where: (s: Spot) => smooth(13, 2, s.inside) * rim(s) }, { ...haze(420, [6, 10]), where: rim }, { ...flyaways(40, [6, 11], [24, 38]), where: rim },
       ],
     };
   },
