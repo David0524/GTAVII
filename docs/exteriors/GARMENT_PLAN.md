@@ -64,3 +64,12 @@ and the city's landmark reports would not download, so I will check each named b
 
 - **First chat:** a heading for `garment/` in `areas.ts`, and the setback patch taken when it comes. **Engine:** `exteriors_heroes.patch`, then the outlines.
 - **Narrative:** about 60 names. **Interiors:** which doors open, and the two story questions above. **Sim:** I send loading bays once W 37th is laid out.
+
+## Where it stands, December 24, 12:20 UTC
+
+- Built: every street from W 35th to W 40th between Sixth and Ninth, both sides of Seventh, Eighth, Ninth and Sixth. Board 3 (`shots/exteriors/garment/board3.jpg`) was taken before Broadway, Sixth and the blocks between them went in.
+- Still the old shell: the towers at 1411 and 1407 Broadway, the Navarre tower's upper parts (512 Seventh), the savings bank (2277), and the stepped towers on Broadway and Sixth that the map cuts into slices (ids over 4300).
+- Weight at High: the board's noon views measure 140k to 295k front triangles. With `docs/patches/fronts_facing_away.patch` in the loader and each side of a building in its own group, the estimate for 640 eye points in the area is at most 276k. Ultra has not been measured.
+- Street goods: `garment/rackView.ts` draws `sim.racks()`; `docs/patches/garment_racks.patch` holds the lines for main.ts.
+- Regenerate after a merge of interiors' index: `npx tsx tools/exteriors/bayfloors.ts`. After a change of fronts: `npx tsx tools/exteriors/garment_bays.ts`.
+- Known test failures: `sb2634_g_16_0` and `sb523_g_8_0` in `garmentClosed.test.ts`, a shared edge 0.03 mm apart in float32, not a hole.
