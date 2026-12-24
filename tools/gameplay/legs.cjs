@@ -120,6 +120,7 @@ module.exports = function legs({ p, ev, sleep, gameT, tap, draw }) {
   const drive = async (t, { radius = 12, budget = 420, stop = null } = {}) => {
     const g0 = await gameT(), w0 = Date.now(); await draw(false);
     const ok = await ev((q) => { const T = window.__T74, S = T.sim, v = T.driving.car?.v; if (!v) return 'not in a car'; if (!S.enableDebugDriver) return 'this sim has no debug driver'; S.enableDebugDriver(true); const c = v.object.position;
+      const body = v.physics?.body; if (body) { window.__aiCols = []; for (let i = 0; i < body.numColliders(); i++) { const q = body.collider(i); if (q.isEnabled()) { q.setEnabled(false); window.__aiCols.push(q); } } }
       S.stopAgent?.('bot', 'remove'); S.startAgent({ id: 'bot', role: 'driver', body: 'car', vclass: 'taxi', x: c.x, z: c.z, route: [q], ghost: true });
       const A = (window.__ai = { on: true, path: 0, seen: 0, state: '', d: 1e9 }), R = T.RAPIER, W = T.physics.world; let last = null, y = c.y;
       const f = () => { if (!A.on || window.__ai !== A || !T.driving.driving) return; requestAnimationFrame(f); const k = S.agentStates?.find((x) => x.id === 'bot'); if (!k) return; A.seen++; A.state = k.state; A.d = Math.hypot(k.x - q.x, k.z - q.z);
@@ -127,21 +128,21 @@ module.exports = function legs({ p, ev, sleep, gameT, tap, draw }) {
         if (last) A.path += Math.hypot(k.x - last.x, k.z - last.z); last = { x: k.x, z: k.z }; v.setPose({ x: k.x, y: y + 0.6, z: k.z, yaw: k.yaw }); }; f(); return 'ok'; }, t);
     if (ok !== 'ok') return { ok: false, why: ok };
     let S = null, over = false, tr = 0; while ((await gameT()) - g0 < budget && Date.now() - w0 < budget * 4000) { await sleep(700); if (stop && await stop()) { over = true; break; } S = await ev(() => ({ d: window.__ai.d, state: window.__ai.state, path: window.__ai.path, seen: window.__ai.seen })); if (process.env.BOT_TRACE && Date.now() - tr > 10000) { tr = Date.now(); const c = await ev(() => { const o = window.__T74.driving?.car?.v?.object.position; return o && [Math.round(o.x), Math.round(o.z)]; }); console.log('  trace drive', JSON.stringify({ gs: Math.round((await gameT()) - g0), at: c, left: Math.round(S.d), path: Math.round(S.path), state: S.state })); } if (S.seen && (S.d < radius || S.state === 'arrived')) { over = true; break; } if (!S.seen && (await gameT()) - g0 > 20) break; }
-    S = await ev(() => { const a = window.__ai; a.on = false; window.__T74.sim.stopAgent?.('bot', 'remove'); return { d: a.d, path: Math.round(a.path), state: a.state, seen: a.seen }; });
+    S = await ev(() => { const a = window.__ai; a.on = false; for (const q of window.__aiCols ?? []) q.setEnabled(true); window.__aiCols = []; window.__T74.sim.stopAgent?.('bot', 'remove'); return { d: a.d, path: Math.round(a.path), state: a.state, seen: a.seen }; });
     const s = Math.round((await gameT()) - g0); return over ? { ok: true, path: S.path, s } : { ok: false, why: S.seen ? `${S.d.toFixed(0)} m short after ${s} game s` : 'the debug driver never appeared', path: S.path, s };
   };
 
   /** The last metres in the car with the player's own keys: W, A, D, and S to stop. At a walking pace; never faster than 5 m/s. */
-  const creep = async (t, { radius = 9, budget = 40, stop = null } = {}) => {
+  const creep = async (t, { radius = 9, budget = 60, stop = null } = {}) => {
     const g0 = await gameT(), w0 = Date.now(), held = new Set(); let S = null, x0 = null, path = 0, near = 1e9, still = 0;
     const set = async (k, on) => { if (on === held.has(k)) return; await p.keyboard[on ? 'down' : 'up'](k); held[on ? 'add' : 'delete'](k); };
     try { while ((await gameT()) - g0 < budget && Date.now() - w0 < budget * 5000) {
-      if (stop && await stop()) return { ok: true, early: true, path: Math.round(path) };
+      if (stop && await stop()) { await set('KeyW', false); await set('KeyA', false); await set('KeyD', false); await set('KeyS', true); for (let i = 0; i < 25; i++) { await sleep(120); if ((await ev(() => window.__T74.driving?.car?.v?.speed ?? 0)) < 0.6) break; } return { ok: true, early: true, path: Math.round(path) }; }
       S = await ev((q) => { const v = window.__T74.driving?.car?.v; if (!v) return null; const o = v.object.position, y = new window.__T74.THREE.Euler().setFromQuaternion(v.object.quaternion, 'YXZ').y, dx = q.x - o.x, dz = q.z - o.z; return { x: o.x, z: o.z, d: Math.hypot(dx, dz), ahead: -Math.sin(y) * dx - Math.cos(y) * dz, right: Math.cos(y) * dx - Math.sin(y) * dz, v: v.speed }; }, t);
       if (!S || S.__err) return { ok: false, why: 'not in a car' }; if (x0) path += Math.hypot(S.x - x0.x, S.z - x0.z); x0 = S; near = Math.min(near, S.d);
       if (S.d < radius) { await set('KeyW', false); await set('KeyA', false); await set('KeyD', false); await set('KeyS', S.v > 0.8); if (S.v <= 0.8) return { ok: true, path: Math.round(path), d: S.d }; await sleep(120); continue; }
       if (S.ahead < -3 && S.d > near + 4) return { ok: false, why: `went past, ${near.toFixed(0)} m at the nearest`, path: Math.round(path) };
-      const a = Math.atan2(S.right, Math.max(0.1, S.ahead)); await set('KeyA', a < -0.12); await set('KeyD', a > 0.12); await set('KeyS', S.v > 6.5); await set('KeyW', S.v < 4); if (S.v < 0.3) { if (++still > 60) return { ok: false, why: `does not move, ${S.d.toFixed(0)} m off`, path: Math.round(path) }; } else still = 0; await sleep(120);
+      const a = Math.atan2(S.right, Math.max(0.1, S.ahead)); await set('KeyA', a < -0.12); await set('KeyD', a > 0.12); await set('KeyS', S.v > 3.6); await set('KeyW', S.v < 2.2); if (S.v < 0.3) { if (++still > 60) return { ok: false, why: `does not move, ${S.d.toFixed(0)} m off`, path: Math.round(path) }; } else still = 0; await sleep(120);
     } return { ok: false, why: `${S?.d?.toFixed(0)} m short`, path: Math.round(path) }; } finally { for (const k of [...held]) await set(k, false); }
   };
 
