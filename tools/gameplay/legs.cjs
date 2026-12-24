@@ -6,7 +6,7 @@
  * What is not a player's hand: the camera is turned by script once a frame (a mouse would do it), and the car is driven by
  * the sim (AI-driven: streets, lights and traffic as any cab, no jump).
  */
-module.exports = function legs({ p, ev, sleep, gameT, tap, draw }) {
+module.exports = function legs({ p, ev, sleep, gameT, tap, draw, stopped = null }) {
   /** the pilot in the page: picks the way each frame and turns the camera to it; the keys are pressed from outside */
   const install = async () => { await ev((src) => { window.__sidewalk ??= (0, eval)(`(${src})`); }, require('./sidewalk.cjs').toString()); return ev(() => {
     if (window.__pilot) return true;
@@ -51,11 +51,12 @@ module.exports = function legs({ p, ev, sleep, gameT, tap, draw }) {
   const walkTo = async (t, { radius = 2, budget = 420, run = true, stop = null, route = true } = {}) => {
     await install(); await draw(false); const g0 = await gameT(), w0 = Date.now();
     await ev(([q, r, u]) => { const A = window.__pilot, P = window.__T74.player.pos; Object.assign(A, { on: true, target: q, radius: r, path: 0, moved: 0, done: false, turnUntil: 0, side: 1, useRoute: u, pts: null, street: null, nearT: 0, arrived: false }); if (window.__T74.interiors?.inside(P.x, P.y, P.z)) A.pts = A.way(q, r); }, [t, radius, route]);
-    await p.keyboard.down('KeyW'); let tr = 0, shift = false, tG = g0, stuck = 0, S = null;
+    await p.keyboard.down('KeyW'); let tr = 0, shift = false, tG = g0, stuck = 0, S = null, seenT = g0, seenAt = Date.now();
     try {
       while ((await gameT()) - g0 < budget && Date.now() - w0 < budget * 4000) {
         await sleep(400); if (stop && await stop()) return { ok: true, early: true, path: Math.round((await ev(() => window.__pilot.path)) ?? 0), s: Math.round((await gameT()) - g0) };
-        S = await ev(() => { const A = window.__pilot; return { done: A.done, d: A.d, path: A.path, moved: A.moved }; }); if (process.env.BOT_TRACE && Date.now() - tr > 5000) { tr = Date.now(); console.log('  trace', JSON.stringify(await ev(() => { const A = window.__pilot, P = window.__T74.player.pos; return [+P.x.toFixed(0), +P.y.toFixed(1), +P.z.toFixed(0), 'to', +A.d.toFixed(0), 'path', +A.path.toFixed(0), 'side', A.street?.walk ?? 0, 'piece', A.street?.at ?? '-', A.pts ? 'way' : '', 'aim', (A.q ?? []).map((v) => +v.toFixed(0)), 'route', (window.__T74.ui?.model?.route?.pts ?? []).slice(0, 14).map((v) => +v.toFixed(0))]; }))); } if (S.done) return { ok: true, path: Math.round(S.path), s: Math.round((await gameT()) - g0) };
+        S = await ev(() => { const A = window.__pilot; return { done: A.done, d: A.d, path: A.path, moved: A.moved }; }); if (process.env.BOT_TRACE && Date.now() - tr > 5000) { tr = Date.now(); console.log('  trace', JSON.stringify(await ev(() => { const A = window.__pilot, P = window.__T74.player.pos; return [+P.x.toFixed(0), +P.y.toFixed(1), +P.z.toFixed(0), +(window.__T74.gameplay?.g?.time ?? 0).toFixed(1), window.__T74.screen ?? '', window.__T74.elevators?.busy ? 'elevator' : '', window.__T74.input?.isHeld?.('forward') ?? '', 'to', +A.d.toFixed(0), 'path', +A.path.toFixed(0), 'side', A.street?.walk ?? 0, 'piece', A.street?.at ?? '-', A.pts ? 'way' : '', 'aim', (A.q ?? []).map((v) => +v.toFixed(0)), 'route', (window.__T74.ui?.model?.route?.pts ?? []).slice(0, 14).map((v) => +v.toFixed(0))]; }))); } if (S.done) return { ok: true, path: Math.round(S.path), s: Math.round((await gameT()) - g0) };
+        { const now = await gameT(); if (now !== seenT) { seenT = now; seenAt = Date.now(); } else if (stopped && Date.now() - seenAt > 15000) { await p.keyboard.up('KeyW'); await stopped(`${S.d.toFixed(0)} m to go`); await p.keyboard.down('KeyW'); await draw(false); seenAt = Date.now(); } }
         const far = run && S.d > 18; if (far !== shift) { shift = far; await p.keyboard[far ? 'down' : 'up']('ShiftLeft'); }
         const g = await gameT(); if (g - tG > 3) { if (S.moved < 0.8) { stuck++; const way = await ev((k) => { const A = window.__pilot; A.turn = (k % 2 ? 1 : -1) * (1.7 + 0.3 * (k % 4)); A.turnUntil = window.__T74.gameplay.g.time + 1 + 0.5 * (k % 4); A.side = k % 2 ? 1 : -1; if (A.pts || A.d < 17 || A.arrived) { A.pts = A.way(A.target, A.radius); A.nearT = 0; } else A.street = null; if (A.pts && k % 3) A.turnUntil = 0; return !!A.pts; }, stuck); if (way !== true) await tap('Space'); if (stuck > 14) return { ok: false, why: `stuck ${S.d.toFixed(1)} m short`, path: Math.round(S.path) }; } await ev(() => { window.__pilot.moved = 0; }); tG = g; }
       }

@@ -841,3 +841,8 @@ After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.updat
 - Needs characters' `shove_run` (1b12efdfb). Without it the run is there and the hands are not.
 - New notice `tackleLanded`; a mission's "bring him down" counts from there.
 - **Checked:** 888 tests, 882 pass, 0 fail; tsc clean. **Not seen in the browser.**
+
+## 2026-12-24: 88. Across the room
+
+- **`88_across_the_room.patch`:** indoors the camera comes closer for a speaker up to 12 m away, not 6 (Dwayne in the loft: Teddy was a head behind a bolt of cloth). Marks of witnesses and call boxes are not shown when they are more than 6 m above or below the player.
+- **Checked:** 888 tests, 882 pass, 0 fail; tsc clean. **Not seen in the browser.**
