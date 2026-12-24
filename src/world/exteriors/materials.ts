@@ -97,11 +97,11 @@ export const EXT_MATS: Record<MatKey, ExtMat> = {
   streak: { set: null, tile: 1, color: [0.03, 0.026, 0.022], kind: 'streak' },
 };
 
-/** keys no tier draws today: superseded by 'paint' or 'propsigns', and the shadow proxy */
+/** keys no tier draws today: superseded by 'paint' or 'propsigns', and the shadow proxy (tests/drawnKeys.test.ts checks this list) */
 const UNUSED: readonly MatKey[] = ['kiosk', 'hydrant', 'mailbox', 'walkgrime', 'shadow'];
 const NOT_AT: Record<0 | 1 | 2, readonly MatKey[]> = {
   0: ['spill'], 1: ['spikes', 'spill'],
-  2: ['sash', 'acunit', 'awning', 'gate', 'streak', 'lettering', 'roadgrime', 'vault', 'signs', 'spikes', 'upperletters', 'neon', 'winsigns', 'spill'],
+  2: ['sash', 'roofkit', 'acunit', 'awning', 'gate', 'streak', 'lettering', 'roadgrime', 'vault', 'signs', 'spikes', 'upperletters', 'neon', 'winsigns', 'spill'],
 };
 /** The materials a tier really draws (heroes, street and park props, road dressing), for warming only those: Ultra 48,
  *  High and Medium 47, Low 33. Listed from the builders' output (2026-12-23); a new part must be checked against it. */
