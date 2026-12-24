@@ -449,5 +449,6 @@ export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.
   };
 }
 export { setVehicleShadowWarm } from './prepare';
+export { doorData, onDoor, DOOR_SWING, type DoorData } from './doors';
 export { TrafficHandoff, parseTrafficId, type DemotedVehicle, type HandoffOptions } from './handoff';
 export { lookKey, distinctVariant } from './variety';

@@ -469,7 +469,9 @@ export function withInnerSkin(g: THREE.BufferGeometry, slot: Slot, offset = 0.00
  * vertices; cut pieces get new vertices with interpolated attributes. Used before extractRegions
  * so that a region boundary (a door seam) never drags a long triangle across it.
  */
-export function splitAtPlanes(g: THREE.BufferGeometry, planes: { axis: 0 | 1 | 2; v: number }[]): THREE.BufferGeometry {
+/** An axis plane, or (`slant`) a plane along x through y * n[0] + z * n[1] = v, cutting only what lies past |x| > x and between z0 and z1. */
+export type CutPlane = { axis: 0 | 1 | 2; v: number; slant?: { n: [number, number]; x: number; z0: number; z1: number } };
+export function splitAtPlanes(g: THREE.BufferGeometry, planes: CutPlane[]): THREE.BufferGeometry {
   // typed, growable buffers and an allocation-free path for the triangles that cross no plane (nearly all): the old
   // version copied every attribute into plain arrays and built arrays per triangle (Low heap P0: 87 MB of churn)
   const names = Object.keys(g.attributes);
@@ -491,6 +493,12 @@ export function splitAtPlanes(g: THREE.BufferGeometry, planes: { axis: 0 | 1 | 2
   const I = idx.array as ArrayLike<number>;
   let ix = new Uint32Array(Math.max(16, Math.ceil(idx.count * 1.2))), n = 0;
   const push = (v: number) => { if (n >= ix.length) { const m = new Uint32Array(ix.length * 2); m.set(ix); ix = m; } ix[n++] = v; };
+  const slanted = (pl: CutPlane, P: Float64Array, a: number, b: number, c: number) => {
+    const S = pl.slant!, z = (i: number) => P[i * 3 + 2], x = (i: number) => Math.abs(P[i * 3]), D = (i: number) => P[i * 3 + 1] * S.n[0] + P[i * 3 + 2] * S.n[1] - pl.v;
+    if (Math.max(z(a), z(b), z(c)) < S.z0 || Math.min(z(a), z(b), z(c)) > S.z1 || Math.max(x(a), x(b), x(c)) < S.x) return false;
+    const d0 = D(a), d1 = D(b), d2 = D(c);
+    return !((d0 >= -1e-6 && d1 >= -1e-6 && d2 >= -1e-6) || (d0 <= 1e-6 && d1 <= 1e-6 && d2 <= 1e-6));
+  };
   const out = new THREE.BufferGeometry();
   for (const grp of g.groups) {
     const start = n;
@@ -499,15 +507,17 @@ export function splitAtPlanes(g: THREE.BufferGeometry, planes: { axis: 0 | 1 | 2
       let crosses = false;
       for (const pl of planes) {
         const P = data[pk], a0 = pl.axis;
+        if (pl.slant) { if (slanted(pl, P, i0, i1, i2)) { crosses = true; break; } continue; }
         const d0 = P[i0 * 3 + a0] - pl.v, d1 = P[i1 * 3 + a0] - pl.v, d2 = P[i2 * 3 + a0] - pl.v;
         if (!((d0 >= -1e-6 && d1 >= -1e-6 && d2 >= -1e-6) || (d0 <= 1e-6 && d1 <= 1e-6 && d2 <= 1e-6))) { crosses = true; break; }
       }
       if (!crosses) { push(i0); push(i1); push(i2); continue; }
       let polys: number[][] = [[i0, i1, i2]];
       for (const pl of planes) {
-        const next: number[][] = [];
+        const next: number[][] = [], S = pl.slant;
+        if (S && !slanted(pl, data[pk], i0, i1, i2)) continue;
         for (const poly of polys) {
-          const d = poly.map((i) => data[pk][i * 3 + pl.axis] - pl.v);
+          const d = poly.map((i) => (S ? data[pk][i * 3 + 1] * S.n[0] + data[pk][i * 3 + 2] * S.n[1] : data[pk][i * 3 + pl.axis]) - pl.v);
           if (d.every((x) => x >= -1e-6) || d.every((x) => x <= 1e-6)) { next.push(poly); continue; }
           const a: number[] = [], b: number[] = [];
           for (let e = 0; e < poly.length; e++) {

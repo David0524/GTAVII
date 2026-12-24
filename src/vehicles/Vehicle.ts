@@ -20,6 +20,7 @@ import { seesInside, PASSENGER, WHEEL_UP, CAR_FLOOR } from './gen/body';
 import { FadeLOD } from './fadeLod';
 import { OneMesh, VEH_ONE } from './oneMesh';
 import { SignSheet, signsOf } from './signSheet';
+import { DOOR_SWING, doorData, onDoor, type DoorData, type P3 } from './doors';
 import { shardsFor } from './shards';
 import { shadowBake, floorLift, groundPlane, shadowMaterial, headPoolGeometry, rearPoolGeometry, groundLightMats, groundLightLevel, streakMaterials, streakGeometry, wetAt, type LightCandidate, type Lightable } from './lighting';
 import { CLASS_MODELS, PROPOSED_CLASS_MODELS } from './registry';
@@ -757,8 +758,8 @@ export class Vehicle implements Lightable {
       return {
         seat, side: side < 0 ? 'left' as const : 'right' as const,
         stand, standYaw: yawOf(inward.x, inward.z),
-        handle: W(side * (g.halfW + 0.02), sp.beltY - 0.07, st.z + 0.45),
-        hinge: W(side * g.halfW, sp.beltY - 0.2, st.z - 0.55),
+        handle: this.onDoor(seat)!, // moves with the door
+        hinge: W(...this.doorData.find((d) => d.seat === seat)!.hinge),
         seatPose: this.seatPose(seat),
         carjack: { stand: jack, throwDir: new THREE.Vector3(side, 0, 0.4).normalize().applyQuaternion(q) },
         locked: this.security.locked,
@@ -1903,6 +1904,15 @@ export class Vehicle implements Lightable {
     d.target = Math.max(0, Math.min(1, open));
     return true;
   }
+  private _doorData: DoorData[] | null = null;
+  /** Hinge, handles, doorway, seat and feet per seat, in the car's own space (doors.ts, docs/VEHICLES_DOORS.md). */
+  get doorData(): readonly DoorData[] { return (this._doorData ??= doorData(this.asset.spec, this.asset.lod0)); }
+  /** A point on a seat's door where the door is now, in the world: its handle, its inside pull, or any shut-door point in car space. */
+  onDoor(seat: SeatId, what: 'handle' | 'pull' | P3 = 'handle'): THREE.Vector3 | null {
+    const d = this.doorData.find((x) => x.seat === seat); if (!d) return null;
+    this.object.updateMatrixWorld();
+    return new THREE.Vector3(...onDoor(d, typeof what === 'string' ? d[what] : what, this.doorOpen(seat) ?? 0)).applyMatrix4(this.object.matrixWorld);
+  }
   /** Current opening of a seat's door (0..1); null when there is none. */
   doorOpen(seat: SeatId): number | null { const d = this.doorFor(seat); return d ? d.angle : null; }
   /** Deck lid: open toward `open` (0..1, ~65°) for trunk access. False on cars without one (wagons, trucks). */
@@ -1994,7 +2004,7 @@ export class Vehicle implements Lightable {
         d.angle += (d.target - d.angle) * k;
         d.vel = 0;
       }
-      d.pivot.rotation.y = d.side * d.angle * 1.22;
+      d.pivot.rotation.y = d.side * d.angle * DOOR_SWING;
     }
     const lid = this.lid;
     if (lid && !this.components.detached?.includes('trunk')) {

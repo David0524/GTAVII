@@ -1,7 +1,7 @@
 import { skinPanel } from './boxSkin';
 import * as THREE from 'three/webgpu';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { GeoBuilder, SLOTS, extractRegions, splitAtPlanes, withInnerSkin, type Slot, type V3, clamp, lerp, pw, smooth } from './builder';
+import { GeoBuilder, SLOTS, extractRegions, splitAtPlanes, type CutPlane, withInnerSkin, type Slot, type V3, clamp, lerp, pw, smooth } from './builder';
 import { bumperProfile, photoDetails, photoPress, photoSide, photoTop, PHOTO_SEAM } from './photo';
 import { type ModelSpec, type GlassKind, type CargoSpec, sMid } from './spec';
 
@@ -237,8 +237,24 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
     const lastGlass = [...g2.bands].reverse().find((b2) => b2.k === 'glass' || b2.k === 'opera');
     doorSeams.push(g2.sA0 + 0.03);
     if (bPillar) doorSeams.push(beltS(bPillar.c));
-    doorSeams.push(bPillar ? Math.min(rearS - archR - 0.05, beltS(g2.bands[g2.bands.length - 1].u) + 0.05) : beltS(lastGlass && lastGlass.k === 'opera' ? lastGlass.u : 0.6));
+    // the rear door ends at the post behind its own window, over the wheel (its lower edge follows the arch: doorArch)
+    const nb = bPillar ? g2.bands.findIndex((x) => x.k === 'pillar' && x.u > bPillar.c) : -1;
+    const post = nb < 0 ? 1 : g2.bands[nb + 1]?.k === 'glass' ? (g2.bands[nb].u + g2.bands[nb + 1].u) / 2 : g2.bands[nb].u;
+    doorSeams.push(bPillar ? Math.min(rearS + 0.08, beltS(post) + (g2.bands[nb + 1]?.k === 'glass' ? 0 : 0.05)) : beltS(lastGlass && lastGlass.k === 'opera' ? lastGlass.u : 0.6));
   }
+
+  /** The shut line round the rear wheel arch, top to sill (car space y, z), when the last door reaches over the wheel. */
+  const doorArch: [number, number][] = [];
+  if (doorSeams.length > 2 && doorSeams[2] > rearS - archR - 0.05) {
+    const rr = archR + 0.042, a0 = Math.acos(clamp((doorSeams[2] - rearS) / rr, -1, 1)), a1 = Math.PI + Math.asin(clamp((R - m.sillY + 0.07) / rr, -1, 1)), n = 10;
+    for (let k = 0; k <= n; k++) { const a = lerp(a0, a1, k / n); doorArch.push([R + Math.sin(a) * rr, Z(rearS + Math.cos(a) * rr)]); }
+  }
+  /** Where a door's pull sits (station): 16-17 cm ahead of its rear edge, or ahead of the arch where the door narrows over it. */
+  const pullAt = (i: number, back: number, y: number) => {
+    if (i !== 2 || !doorArch.length) return doorSeams[i] - back;
+    const h = y - 0.06 - R, rr = archR + 0.042;
+    return Math.min(doorSeams[i] - back, h < rr ? rearS - Math.sqrt(rr * rr - h * h) - 0.1 : 99);
+  };
 
   // ---------------------------------------------------------------- stations
   const st = new Set<number>(), SEAM_W = ph ? 0.004 : 0.006;
@@ -383,7 +399,7 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
   greenhouse(b, m, o, Z, halfW, lod);
   if (lod === 0 && PASSENGER.has(m.cls)) cabin(b, m, Z, halfW, !!o.hero);
   if (lod === 0 && PASSENGER.has(m.cls) && m.hood) engineBay(b, m, Z, halfW, topY);
-  if (lod === 0 && TRUCK_CAB.has(m.cls) && m.trim.doors) truckCab(b, m, Z, halfW);
+  if (lod === 0 && TRUCK_CAB.has(m.cls) && m.trim.doors) truckCab(b, m, Z, halfW, doorSeams);
   if (step) stepCab(b, m, Z, halfW, step, lod);
   if (REAR_DOORS.has(m.cls)) rearDoors(b, m, Z, halfW, lod);
 
@@ -596,7 +612,7 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
         }
         // handles just ahead of each door's rear edge, below the belt
         for (let i = 1; i < seams.length; i++) {
-          const hs = seams[i] - 0.16, hx = sx * (sideX(hs, m.beltY - 0.07) + 0.01);
+          const hs = doorSeams.length ? pullAt(i, 0.16, m.beltY - 0.07) : seams[i] - 0.16, hx = sx * (sideX(hs, m.beltY - 0.07) + 0.01);
           b.box('chrome', hx, m.beltY - 0.07, Z(hs), 0.02, 0.028, 0.17);
           if (o.hero) { // recessed pull cup and the lock barrel
             b.box('grille', hx - sx * 0.006, m.beltY - 0.084, Z(hs), 0.012, 0.012, 0.13);
@@ -605,7 +621,7 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
         }
       }
     }
-    if (ph) photoDetails({ b, m, Z, halfW, topY, sideX, screen: (end, xf, v) => screenPoint(m, o, Z, halfW, end, xf, v), axles, archR, doorSeams });
+    if (ph) photoDetails({ b, m, Z, halfW, topY, sideX, screen: (end, xf, v) => screenPoint(m, o, Z, halfW, end, xf, v), axles, archR, doorSeams, pullAt });
     else if (o.hero) heroDetails(b, m, Z, halfW, topY, stations, rearS, archR);
   }
 
@@ -806,7 +822,7 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
           decals.push({ kind, pos: [sx * (mid2 + 0.007), y, Z(s)], normal: [sx * h * 0.8 / n, -(c - a) / n, 0], w, h });
         }
       };
-      on('fare', lerp(doorSeams[1], doorSeams[2], 0.52), 0.655, 0.43, 0.215);
+      on('fare', lerp(doorSeams[1], Math.min(doorSeams[2], rearS - archR - 0.05), 0.52), 0.655, 0.43, 0.215);
       on('unit', m.sF + archR + 0.22, 0.755, 0.36, 0.135);
       on('knight', (doorSeams[0] + doorSeams[1]) / 2, 0.645, 0.3, 0.3);
     } else {
@@ -875,24 +891,59 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
     colliders.push({ cx: 0, cy: c.y1 + 0.55, cz: Z(c.s0 + 0.04), hx: c.hw, hy: 0.55, hz: 0.04 });
   }
 
+  if (doorArch.length && lod === 0) {
+    // the shut line round the arch, and behind it the jamb that covers the wheel housing when the door is open
+    const inX = halfW((m.gh.sA0 + m.gh.sC0) / 2) - m.gh.beltInset - 0.1;
+    for (const sx of [1, -1]) {
+      const at = ([y, z]: [number, number], out: number): V3 => [sx * (sideX(z - Z(0), Math.max(y, m.sillY)) + out), Math.max(y, m.sillY + 0.02), z];
+      b.tubePath('grille', doorArch.filter(([y]) => y > m.sillY).map((p) => at(p, 0.0012)), o.hero ? 0.0026 : 0.0032, 3);
+      b.grid(doorArch.map(([y, z]) => { const p = at([y - 0.012, z + 0.012], -0.012); return [p, [sx * inX, p[1], p[2]] as V3]; }), 'under', { facing: [0, 0.6, -0.8] });
+    }
+  }
   let body = b.build();
   // ---------------------------------------------------------------- doors: cut out of the body (LOD0 passenger cars)
   const doors: DoorPart[] = [];
   if (lod === 0 && (PASSENGER.has(m.cls) || truckCabDoors) && doorSeams.length >= 2) {
     const gh2 = m.gh;
     const hwCab = truckCabDoors ? halfW((doorSeams[0] + doorSeams[1]) / 2) * 0.86 : halfW((gh2.sA0 + gh2.sC0) / 2) - gh2.beltInset - 0.06;
-    const regions: { side: 1 | -1; z0: number; z1: number; sFront: number }[] = [];
-    for (const side of [1, -1] as const) for (let i = 0; i < doorSeams.length - 1; i++) regions.push({ side, z0: Z(doorSeams[i]), z1: Z(doorSeams[i + 1]), sFront: doorSeams[i] });
+    const regions: { side: 1 | -1; z0: number; z1: number; sFront: number; front: boolean; last: boolean }[] = [];
+    for (const side of [1, -1] as const) for (let i = 0; i < doorSeams.length - 1; i++) regions.push({ side, z0: Z(doorSeams[i]), z1: Z(doorSeams[i + 1]), sFront: doorSeams[i], front: i === 0, last: i === 1 });
+    // above the belt the door has its window, the window's frame and the mirror; its edges lean with the posts
+    const windows = doorSeams.length > 0, trimSlots = new Set([SLOTS.indexOf('chrome'), SLOTS.indexOf('trim')]);
+    const hwBelt = halfW((gh2.sA0 + gh2.sC0) / 2) - gh2.beltInset;
+    /** Along the glasshouse (0 windshield post .. 1 rear post) and how far out its side is, at a height. */
+    const along = (y: number, z: number) => { const v = clamp((y - m.beltY) / (gh2.roofY - m.beltY), 0, 1), f = lerp(gh2.sA0, gh2.sA1, v); return { u: (z - Z(0) - f) / (lerp(gh2.sC0, gh2.sC1, v) - f), out: lerp(hwBelt, gh2.roofHalfW, v * 0.65 + v * v * 0.35), v }; };
+    const bB = gh2.bands.findIndex((x, i) => i > 0 && x.k === 'pillar'), nB = gh2.bands.findIndex((x, i) => i > bB && x.k === 'pillar'), after = gh2.bands[nB + 1];
+    const lastU = nB > 0 && after ? (gh2.bands[nB].u + after.u) / 2 : 1; // the window behind the rear door stays with the body
+    /** What is screwed to a door inside: armrest, pull, window crank, lock knob (cabin()). */
+    const hipZ = m.seats.driver[2], near = (a: number, b: number, e: number) => Math.abs(a - b) < e;
+    const fitting = (x: number, y: number, z: number, k: Slot) => PASSENGER.has(m.cls) && x > hwCab - 0.03 && x < hwCab + 0.045 && (
+      k === 'seat' ? near(y, m.beltY - 0.16, 0.026) && (near(z, hipZ - 0.1, 0.201) || near(z, hipZ + 0.85, 0.201))
+      : k === 'chrome' && (near(y, m.beltY - 0.07, 0.012) && (near(z, hipZ - 0.35, 0.05) || near(z, hipZ + 0.6, 0.05)) || near(y, m.beltY - 0.03, 0.006) || near(y, m.beltY + 0.02, 0.022) && x > hwCab + 0.02));
+    const uOf = (z: number) => (z - Z(0) - gh2.sA0) / (gh2.sC0 - gh2.sA0);
+    const inArch = (y: number, z: number) => doorArch.length > 0 && doorArch.every((p, i) => { const q = doorArch[i + 1]; return !q || (q[1] - p[1]) * (y - p[0]) - (q[0] - p[0]) * (z - p[1]) > 0; });
     const glassSlots = new Set([SLOTS.indexOf('glassL'), SLOTS.indexOf('glassR')]); const underSlot = SLOTS.indexOf('under');
     // cut along every seam first, so long interior triangles (door cards, sills) end at the seams
-    const cut = splitAtPlanes(body, [...new Set(regions.flatMap((r) => [r.z0, r.z1]))].map((v): { axis: 0 | 1 | 2; v: number } => ({ axis: 2, v })).concat([{ axis: 1, v: m.sillY - 0.06 }, { axis: 1, v: m.beltY + 0.015 }, { axis: 1, v: gh2.roofY - 0.06 }, { axis: 0, v: hwCab + 0.012 }, { axis: 0, v: -(hwCab + 0.012) }]));
+    const doorTop = m.beltY + Math.max(0.015, gh2.winV[0] * (gh2.roofY - m.beltY) + 0.001); // up to the glass
+    const archCuts: CutPlane[] = doorArch.slice(1).map((q, i) => {
+      const p = doorArch[i], dy = q[0] - p[0], dz = q[1] - p[1], l = Math.hypot(dy, dz), n: [number, number] = [dz / l, -dy / l];
+      return { axis: 1, v: p[0] * n[0] + p[1] * n[1], slant: { n, x: hwCab, z0: Math.min(p[1], q[1]) - 0.03, z1: Math.max(p[1], q[1]) + 0.03 } };
+    });
+    const cut = splitAtPlanes(body, [...new Set(regions.flatMap((r) => [r.z0, r.z1]))].map((v): CutPlane => ({ axis: 2, v })).concat(<CutPlane[]>[{ axis: 1, v: m.sillY - 0.06 }, ...archCuts, { axis: 1, v: doorTop }, { axis: 1, v: gh2.roofY - 0.06 }, { axis: 0, v: hwCab + 0.012 }, { axis: 0, v: -(hwCab + 0.012) }]));
     body.dispose(); body = cut;
     const split = extractRegions(body, regions.map((r) => (cx: number, cy: number, cz: number, slot: number) => {
+      if (cz > r.z0 && cz < r.z1 && fitting(cx * r.side, cy, cz, SLOTS[slot])) return true;
+      if (windows && cx * r.side > 0 && cy > m.beltY && cy < gh2.roofY - 0.035 && (glassSlots.has(slot) || trimSlots.has(slot))) {
+        const g = along(cy, cz), u0 = r.front ? 0 : uOf(r.z0), u1 = r.last ? lastU : uOf(r.z1) + (doorSeams.length === 2 ? 0.006 : 0);
+        if (g.v > 0.1 && (g.u < 0.02 || g.u > 0.985)) return false;                      // the windshield's and backlight's own mouldings
+        return cx * r.side > g.out - 0.02 && g.u > u0 && g.u < u1 && (cy > m.beltY + 0.03 || (cz > r.z0 && cz < r.z1));
+      }
       if (cx * r.side < hwCab + 0.012) return false;
+      if (r.last && inArch(cy, cz)) return false;
       if (cz < Math.min(r.z0, r.z1) + 0.002 || cz > Math.max(r.z0, r.z1) - 0.002) return false;
       if (cy < m.sillY - 0.06) return false;
       if (m.photo && slot === underSlot) return false;       // the underside stays with the car (and costs the door no draw)
-      if (cy <= m.beltY + 0.015) return true;                 // skin, handle, shut lines, door card below the belt
+      if (cy <= doorTop) return true;                 // skin, handle, shut lines, door card below the belt
       return glassSlots.has(slot) && cy < gh2.roofY - 0.06;   // and the door's side glass
     }));
     body = split.rest;
@@ -1127,7 +1178,7 @@ function rearDoors(b: GeoBuilder, m: ModelSpec, Z: (s: number) => number, halfW:
   b.box('chrome', 0, py + 0.105, pz + 0.025, 0.12, 0.028, 0.05);
   if (lod === 1) b.box('indicator', 0, py, pz + 0.016, 0.3, 0.15, 0.008);
 }
-function truckCab(b: GeoBuilder, m: ModelSpec, Z: (s: number) => number, halfW: (s: number) => number) {
+function truckCab(b: GeoBuilder, m: ModelSpec, Z: (s: number) => number, halfW: (s: number) => number, doors: number[]) {
   const g = m.gh, d = m.seats.driver;
   const s0 = g.sA0 + 0.05, s1 = g.sC0 - 0.06, sc = (s0 + s1) / 2, len = s1 - s0;
   const hw = halfW(sc) * 0.84, floor = m.sillY + 0.04, top = g.roofY - 0.05;
@@ -1135,7 +1186,16 @@ function truckCab(b: GeoBuilder, m: ModelSpec, Z: (s: number) => number, halfW: 
   // back wall: full height behind a blank back, only up to the belt behind a rear window (pickup)
   const wallTop = g.backlight === 'glass' || g.backlight === undefined ? m.beltY + 0.12 : top;
   b.box('interior', 0, (floor + wallTop) / 2, Z(s1), hw * 2, wallTop - floor, 0.03);
-  for (const sx of [-1, 1]) b.box('interior', sx * hw, (floor + m.beltY) / 2, Z(sc), 0.02, m.beltY - floor, len); // lower side walls
+  // lower side walls, open at the doors: there the door brings its own card, armrest and pull
+  const dr: [number, number] = doors.length > 1 ? [doors[0], doors[1]] : [s1, s1], hwDoor = doors.length > 1 ? halfW((dr[0] + dr[1]) / 2) * 0.86 : hw;
+  for (const sx of [-1, 1]) {
+    for (const [a, c] of [[s0, Math.min(s1, dr[0])], [Math.max(s0, dr[1]), s1]]) if (c - a > 0.02) b.box('interior', sx * hw, (floor + m.beltY) / 2, Z((a + c) / 2), 0.02, m.beltY - floor, c - a);
+    if (doors.length < 2) continue;
+    const zc = Z((dr[0] + dr[1]) / 2), w = dr[1] - dr[0];
+    b.box('interior', sx * (hwDoor + 0.03), (floor + m.beltY) / 2, zc, 0.014, m.beltY - floor - 0.04, w - 0.03);
+    b.box('trim', sx * (hwDoor + 0.035), m.beltY - 0.2, zc + 0.05, 0.04, 0.045, Math.min(0.36, w * 0.5));
+    b.box('chrome', sx * (hwDoor + 0.022), m.beltY - 0.1, zc - w * 0.2, 0.014, 0.022, 0.1);
+  }
   // headliner under the roof only (from the windshield top back): on raked screens a full-length
   // one poked forward through the glass like a visor
   const hl0 = g.sA1 + 0.03, hl1 = Math.min(s1, g.sC1);

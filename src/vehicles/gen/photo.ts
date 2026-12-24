@@ -13,7 +13,7 @@ export interface PhotoCtx {
   Z(s: number): number; halfW(s: number): number; topY(s: number): number; sideX(s: number, y: number): number;
   /** Windshield / backlight surface: xf -1..1 across, v 0..1 up. */
   screen(end: 'front' | 'back', xf: number, v: number): V3;
-  axles: { s: number }[]; archR: number; doorSeams: number[];
+  axles: { s: number }[]; archR: number; doorSeams: number[]; pullAt: (i: number, back: number, y: number) => number;
 }
 
 /** Round trim along a smooth path as one swept tube (joints share vertices, unlike GeoBuilder.tubePath's cylinders). */
@@ -90,10 +90,10 @@ function doorMirror({ b, m, Z, sideX }: PhotoCtx) {
 }
 
 /** Pull handles: a dished cup behind a chrome grip on two feet, and the lock barrel. */
-function handles({ b, m, Z, sideX, doorSeams }: PhotoCtx) {
+function handles({ b, m, Z, sideX, doorSeams, pullAt }: PhotoCtx) {
   const y = m.beltY - 0.1;
   for (const sx of [1, -1]) for (let i = 1; i < doorSeams.length; i++) {
-    const s = doorSeams[i] - 0.17, x = sideX(s, y);
+    const s = pullAt(i, 0.17, y - 0.03), x = sideX(s, y);
     b.rbox('grille', sx * (x + 0.001), y, Z(s), 0.005, 0.034, 0.135, 0.002);
     const g: V3[] = [[-0.088, 0.004], [-0.078, 0.02], [-0.05, 0.027], [0, 0.029], [0.05, 0.027], [0.078, 0.02], [0.088, 0.004]].map(([dz, o]) => [sx * (x + o), y + 0.006, Z(s) + dz]);
     const rows = g.map((p) => Array.from({ length: 10 }, (_, k) => { const a = (k / 10) * Math.PI * 2; return [p[0] + sx * Math.cos(a) * 0.0055, p[1] + Math.sin(a) * 0.0125, p[2]] as V3; }));
