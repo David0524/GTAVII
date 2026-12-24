@@ -179,6 +179,9 @@ export class Input {
 
   /** Take the mouse back after a screen of ours let it go (keyboard and mouse only; a refusal leaves the click to do it). */
   capture() { if (this.activeDevice !== 'kbm' || document.pointerLockElement === this.dom) return; try { void Promise.resolve(this.dom.requestPointerLock?.()).catch(() => {}); } catch { /* the next click */ } }
+  private stickTaken: 'screen' | 'letGo' | null = null;
+  /** The look stick belongs to a screen while it is open. */
+  takeStick(on: boolean) { this.stickTaken = on ? 'screen' : this.stickTaken && 'letGo'; }
   addLook(dyaw: number, dpitch: number) { this.look.yaw += dyaw; this.look.pitch += dpitch; }
   tap(a: ButtonAction) { this.edges.add(a); }
 
@@ -200,10 +203,13 @@ export class Input {
     // Stick look: rate-based, response curve keeps fine aim near centre and fast turns at the rim.
     const [rx, ry] = rs;
     const mag = Math.hypot(rx, ry);
-    if (mag > 0) {
+    // a screen aims with the stick (the weapon wheel): the camera stays put, and until the stick is back at rest after it
+    if (this.stickTaken === 'screen' || (this.stickTaken && mag > 0)) { /* not the camera's */ } else if (mag > 0) {
       const curved = Math.pow(mag, s.padLookCurve) / mag;
       this.addLook(-rx * curved * MAX_YAW_RATE * s.padLookSensitivity * dt, -ry * curved * MAX_PITCH_RATE * s.padLookSensitivity * dt * (s.padInvertY ? -1 : 1));
     }
+
+    if (this.stickTaken === 'letGo' && mag === 0) this.stickTaken = null;
 
     this.held.clear();
     for (const code of k) for (const a of this.keymap.get(code) ?? []) this.held.add(a);

@@ -48,6 +48,8 @@ export interface ItemView {
   id: string; name: string; qty: number; kind: 'weapon' | 'ammo' | 'food' | 'tool' | 'key' | 'evidence' | 'paper' | 'valuable' | 'clothing';
   size: Conceal; state: ConcealState; hot?: boolean; condition?: number; // 0..1
   note?: string; value?: number; ammo?: { loaded: number; spare: number }; equipped?: boolean;
+  /** using it does something (gauze, a sandwich): Pockets offers "Use it" */
+  usable?: boolean;
 }
 /** The 1974 phone (narrative content/ui/phone.json): a booth or the lead's own phone, the contacts in this lead's book
  *  with a number, what each call does (gameplay owns the effects), and the slips waiting at the lead's channel. */
