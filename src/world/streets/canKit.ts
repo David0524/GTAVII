@@ -9,7 +9,7 @@ type V3 = [number, number, number];
 const TAU = Math.PI * 2, rnd = (seed: number, i: number) => { const s = Math.sin((seed + 1) * 12.9 + i * 78.2) * 43758.5; return s - Math.floor(s); };
 const unit = (v: V3): V3 => { const l = Math.hypot(...v) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
 const step = (a: number, b: number, v: number) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
-const RUST: V3 = [0.115, 0.062, 0.036], SOOT: V3 = [0.05, 0.048, 0.044];
+const RUST: V3 = [0.15, 0.098, 0.066], SOOT: V3 = [0.05, 0.048, 0.044];
 
 /** a surface P(u, v) with a color of its own at every corner; u goes round, v up; `ks` the heights of its rings */
 function shell(k: Kit, P: (u: number, v: number) => V3, C: (u: number, v: number) => V3, seg: number, vs: number[], out = 1) {
@@ -37,7 +37,7 @@ function sack(k: Kit, at: V3, w: number, h: number, turn: number, tilt: number, 
 
 export function trashcan(k: Kit, lod: 0 | 1 | 2, seed = 0) {
   const g0 = k.grime; k.grime = 1; const kind = ((seed % 6) + 6) % 6, S = seed * 3 + 11, H = 0.68 + rnd(S, 1) * 0.05, seg = lod === 0 ? 52 : lod === 1 ? 20 : 7, r0 = 0.222, r1 = 0.262;
-  const zinc: V3 = kind === 4 ? [0.075, 0.115, 0.085] : [0.33 + rnd(S, 2) * 0.09, 0.335 + rnd(S, 2) * 0.09, 0.325 + rnd(S, 2) * 0.085];
+  const zinc: V3 = kind === 4 ? [0.15, 0.19, 0.155] : [0.33 + rnd(S, 2) * 0.09, 0.335 + rnd(S, 2) * 0.09, 0.325 + rnd(S, 2) * 0.085];
   // two or three dents: where round the can, how high, how wide, how deep
   const dents = Array.from({ length: kind === 4 ? 4 : 3 }, (_, i) => [rnd(S, 10 + i), 0.18 + rnd(S, 20 + i) * 0.62, 0.05 + rnd(S, 30 + i) * 0.07, (0.02 + rnd(S, 40 + i) * 0.03) * (kind === 4 ? 1.4 : 1)]), oval = 0.012 + rnd(S, 5) * 0.022, lean = (rnd(S, 6) - 0.5) * 0.03;
   const dent = (u: number, v: number) => { let d = 0; for (const [du, dv, w, deep] of dents) { const a = Math.abs(((u - du + 1.5) % 1) - 0.5), q = (a / w) ** 2 + ((v - dv) / (w * 1.9)) ** 2; d += deep * Math.exp(-q * 1.6); } return d; };
