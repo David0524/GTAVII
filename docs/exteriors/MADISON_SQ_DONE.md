@@ -47,3 +47,22 @@ Every camera stands on a sidewalk, a crossing, a path or a roof with a way up, i
 | A wide skyline | Met Life over the park's trees with Fifth Avenue's traffic in front: -28.8, -74, 18:45 (`met1845`), or from 184 Fifth's roof (its fire escape and ladder go up there) | 1, 7 |
 
 Penn Station's Seventh Avenue stair railings wait for engine to cut the ground there; they are not in any of the eight views.
+
+## What research found (work list for after KIT 1.4)
+
+From claude/building-research-74, docs/research/buildings/851, 826 and 825 (2026-12-24). Outlines and heights are in its `masses/`, each front's description from its 1980s photograph in the block's page.
+Nothing below is in the game yet. A new or changed outline also changes the plain houses, collision, interiors and the map: engine and interiors have to take the same file.
+
+| Lot | What it should be | What stands there | Sure? | First step |
+|---|---|---|---|---|
+| 39-41 W 23rd (825/20) | parking lot since 1966 | plain map house 3432 | B | engine clears 3432; streets the lot; exteriors the bare side walls beside it (3905) |
+| 22 E 23rd (851/58) | low white coffee shop, 2 storeys, 7.3 m | my lofts 357, 358, 359 | C | exteriors: my three fronts go, together with the map's change |
+| 20 E 23rd (851/59) | pale house, 5 window levels, tall arched windows | my lofts 357, 358 | C | same; its height is still open |
+| 24 E 23rd (851/57) | light loft, 6 storeys, about 18 m | my lofts | C | same |
+| 26 E 23rd (851/56) | 4 storeys, wide window bands | plain map house 1377, 2 storeys | C | height by the record, then a front |
+| 41-45 E 22nd (851/32) | three plain light houses, 5 storeys, 17.7 m | plain map house 3972, 11 storeys | C | masses/851.json (3972, two new) |
+| 736-748 Sixth (826/1), 37-39 W 24th (826/17) | open parking in the 1980s | plain map houses 1369, 1370, 2596 | 1974 not proven | wait; the first is exteriors 7's |
+| 67 W 23rd (825/8) | one storey, built in 1974; perhaps still a building site that summer | not checked | open | wait; ask whether it fronts on Sixth |
+
+Then, front by front, rowKit's guesses on E 23rd and E 22nd are replaced by what the photographs show (1350, 2790, 1830, 2870, 1865 have descriptions). Still to come from research: 186 Fifth, the Flatiron,
+200 Fifth, 1107 Broadway and the two Met Life buildings, from older library photographs.
