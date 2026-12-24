@@ -6,12 +6,15 @@ import { brickTint, setbackSpecs, type SetbackStyle } from '../setback';
 import { GARMENT_FRONTS } from './fronts';
 import { GARMENT_SETBACKS } from './setbacks';
 import { GARMENT_ROWS } from './rows';
+import { signs, type FloorSign, type TradeWall } from './signs';
 
 /** what a building's own pictures or records say; everything else is seeded */
 const STYLE: Record<number, SetbackStyle> = {
   // the Garment Center Capitol, 1921: one design on both sides of W 37th, plain buff brick on a tall stone base
   1896: { wall: 'terracotta_buff', manner: 2, baseFloors: 4, bay: 4.0 }, 1190: { wall: 'terracotta_buff', manner: 2, baseFloors: 4, bay: 4.0 },
-  2634: { wall: 'brick', manner: 0, baseFloors: 4 }, 2840: { manner: 0 },
+  2634: { wall: 'brick', manner: 0, baseFloors: 4, brick: 4 }, 2840: { wall: 'brick', manner: 0, brick: 2 },
+  // neighbors on the avenue, set apart by brick and window rhythm
+  2185: { wall: 'brick', manner: 1, brick: 0, bay: 4.4 }, 2764: { wall: 'brick', manner: 0, brick: 3, bay: 3.6 }, 276: { wall: 'brick', manner: 3, brick: 1 }, 2359: { wall: 'terracotta_buff', manner: 4, bay: 2.6 }, 931: { wall: 'brick', manner: 2, brick: 4, bay: 3.4 }, 2017: { wall: 'terracotta_buff', manner: 1, bay: 4.8 },
 };
 /** the kit's stone lofts are all one gray here, where dozens stand in a row: brick over a stone base, each its own brick and stone (as drawn: brick 15 to 30%) */
 const STONE: [number, number, number][] = [[0.88, 0.85, 0.8], [0.66, 0.66, 0.68], [0.8, 0.72, 0.6], [0.95, 0.94, 0.92], [0.6, 0.55, 0.48]];
@@ -22,6 +25,31 @@ function dress(spec: BuildingSpec, i: number) {
   spec.floors = spec.floors.map((f, k) => (k > 2 && f.mat === L ? { ...f, mat: 'brick' as const, trim: L } : f)); if (spec.piers) spec.piers = { ...spec.piers, fromFloor: 3, mat: 'brick' };
   spec.tint = { ...spec.tint, brick: brickTint(spec.gameId * 3 + i) };
 }
+/** who rents which floor on the avenue, W 36th to W 38th (narrative's block for each name) */
+const TENANTS: Record<number, string[]> = {
+  1896: ['ABELMAR DRESS CO.', 'LUSTGARDEN COATS', 'FISCHBAUM MODES', 'THREE COUSINS SUITS'], 1486: ['MISS PRUDENCE JUNIORS', "MODEL'S OWN SAMPLES", 'CAROUSELLA CASUALS'], 2764: ['REGALETTE GOWNS', 'HAPPILY EVER BRIDAL'], 309: ['WEXELBLUM & WEXELBLUM'],
+  1190: ['GOTTESBLUM BLOUSE', 'PLOTNITSKY SUITS', 'TRI-STATE BUYING OFFICE'], 2185: ['PARIS BY TUESDAY', 'ROSALBA KNITWEAR', 'SWEET SPITE DRESSES'], 5012: ['POLYESTER PAVILION', 'MACKINLOW RAINWEAR'],
+};
+/** walls over the low roofs, seen down the avenue: [building, lot wall that starts near here, from what height, sign] */
+const WALLS: { id: number; near: [number, number]; y: number; w: number; h: number; at: number; lines: string[]; ground: [number, number, number]; ink: [number, number, number]; faded?: boolean }[] = [
+  { id: 2185, near: [-531, -1189], y: 27, w: 26, h: 17, at: 0.74, lines: ['GRAND ILLUSION', 'GIRDLES · FOUNDATIONS', 'ENGINEERS ON STAFF'], ground: [0.42, 0.38, 0.29], ink: [0.05, 0.05, 0.075], faded: true },
+  { id: 2112, near: [-622, -1040], y: 31, w: 13.5, h: 13, at: 0.5, lines: ['LUSTGARDEN', 'COATS', 'MADE IN JULY. THINK ABOUT IT'], ground: [0.05, 0.06, 0.12], ink: [0.55, 0.51, 0.41], faded: true },
+  { id: 2840, near: [-623, -1347], y: 37, w: 19, h: 14, at: 0.36, lines: ['DUCHESS OF CANARSIE', 'ROBES · HOUSECOATS'], ground: [0.16, 0.04, 0.035], ink: [0.56, 0.52, 0.42], faded: true },
+];
+function trade(id: number, parts: BuildingSpec[]): BuildingSpec | null {
+  const boards: FloorSign[] = [], walls: TradeWall[] = [], names = TENANTS[id] ?? [], ground = parts.find((p) => p.faces.some((f) => (f.minLod ?? 0) < 2) && !p.lift);
+  if (ground && names.length) {
+    const av = ground.faces.filter((f) => Math.abs(f.b[0] - f.a[0]) < 2 && Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]) > 11), side = ground.faces.filter((f) => !av.includes(f) && Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]) > 20), at = [...av, ...av, ...side];
+    names.forEach((text, i) => {
+      const f = at[i % at.length], L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]), k = Math.min(ground.floors.length - 2, 1 + ((i * 2 + (id % 2)) % 7)), y = ground.floors.slice(0, k + 1).reduce((n, q) => n + q.h, 0), under = ground.floors[k], room = under.h - (under.head ?? under.h - 0.7) + (ground.floors[k + 1].sill ?? 0.75);
+      // on the wall between one storey's window heads and the next one's sills, whole bays wide
+      const h = Math.min(0.95, room - 0.3), m = f.margin ?? 0.8, n = Math.max(1, Math.round((L - 2 * m) / (f.bay ?? 3.7))), bw = (L - 2 * m) / n, take = Math.min(n, Math.max(2, Math.round((text.length * 0.55) / bw))), first = Math.min(n - take, Math.floor(((i * 0.37 + (id % 5) * 0.13) % 1) * (n - take + 1)));
+      boards.push({ a: f.a, b: f.b, s: m + (first + take / 2) * bw, y: y - (under.h - (under.head ?? under.h - 0.7)) + (room - h) / 2, w: take * bw - 0.5, h, text, look: id + i * 5 });
+    });
+  }
+  for (const g of WALLS.filter((q) => q.id === id)) for (const p of parts) for (const w of p.lots ?? []) if (Math.hypot(w.a[0] - g.near[0], w.a[1] - g.near[1]) < 2.5 && p.roofH > g.y + g.h) { w.plain = true; const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]); walls.push({ ...g, a: w.a, b: w.b, s: Math.max(g.w / 2 + 0.6, Math.min(L - g.w / 2 - 0.6, L * g.at)) }); }
+  return boards.length + walls.length ? signs(`gs${id}`, ground ?? parts[0], boards, walls) : null;
+}
 /** built so far (streets in ./rows.ts); the rest stays engine's shell until its board is judged */
 const READY = /^g_sev/;
 export const AREA_BUILDINGS: Record<string, BuildingSpec> = {}, AREA_GROUPS: Record<string, string[]> = {};
@@ -29,8 +57,8 @@ for (const [run, ids] of Object.entries(GARMENT_ROWS)) {
   if (!READY.test(run)) continue; let prev: RowPrev | undefined, last: { manner: number; brick: number } | undefined; const row: string[] = [];
   for (const id of ids) {
     const f = GARMENT_FRONTS.find((q) => q.id === id), s = GARMENT_SETBACKS.find((q) => q.id === id);
-    if (s) { const r = setbackSpecs(s, f, STYLE[id], last); last = r; for (const p of r.specs) AREA_BUILDINGS[p.id] = p; AREA_GROUPS[`g_sb${id}`] = r.specs.map((p) => p.id); }
-    else if (f?.faces.length) { const r = rowSpec(f, prev); prev = r; dress(r.spec, row.length); AREA_BUILDINGS[r.spec.id] = r.spec; row.push(r.spec.id); }
+    if (s) { const r = setbackSpecs(s, f, STYLE[id], last); last = r; const g = trade(id, r.specs); if (g) r.specs.push(g); for (const p of r.specs) AREA_BUILDINGS[p.id] = p; AREA_GROUPS[`g_sb${id}`] = r.specs.map((p) => p.id); }
+    else if (f?.faces.length) { const r = rowSpec(f, prev); prev = r; dress(r.spec, row.length); AREA_BUILDINGS[r.spec.id] = r.spec; row.push(r.spec.id); const g = trade(id, [r.spec]); if (g) { AREA_BUILDINGS[g.id] = g; row.push(g.id); } }
   }
   if (row.length) AREA_GROUPS[run] = row;
 }

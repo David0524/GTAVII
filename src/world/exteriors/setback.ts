@@ -18,6 +18,8 @@ export interface SetbackStyle {
   /** 0 paired sashes between unbroken piers, 1 broad loft windows, 2 paired and flat, 3 paired over an arcaded base, 4 narrow single windows */
   manner?: 0 | 1 | 2 | 3 | 4;
   bay?: number; shopH?: number; baseFloors?: number;
+  /** which of the brick tones (brickTint) */
+  brick?: number;
 }
 
 const on = (b: V3, c: V3): V3 => [c[0] / b[0], c[1] / b[1], c[2] / b[2]];
@@ -36,10 +38,11 @@ export function setbackSpecs(d: SetbackData, front: RowFront | undefined, style:
   let manner = style.manner ?? Math.floor(rnd() * 5), brick = Math.floor(rnd() * 9);
   if (style.manner === undefined && prev && manner === prev.manner) manner = (manner + 1 + Math.floor(rnd() * 3)) % 5;
   if (prev && brick === prev.brick) brick = (brick + 2) % 9;
-  const buff = style.wall ? style.wall === 'terracotta_buff' : brick >= 5, WALL: MatKey = style.wall ?? (buff ? 'terracotta_buff' : 'brick'), STONE: MatKey = 'limestone_smooth';
+  if (style.brick !== undefined) brick = style.brick;
+  const buff = style.wall ? style.wall === 'terracotta_buff' : brick >= 6, WALL: MatKey = style.wall ?? (buff ? 'terracotta_buff' : 'brick'), STONE: MatKey = 'limestone_smooth';
   const st = 0.55 + rnd() * 0.42, warm = rnd() * 0.16, tint: BuildingSpec['tint'] = { limestone_smooth: [st, st * (1 - warm * 0.6), st * (1.02 - warm * 1.6)], // gray, cream or tan stone
     shopfront: ENAMEL[Math.floor(rnd() * ENAMEL.length)], paint: ([[0.2, 0.21, 0.215], [0.07, 0.11, 0.085], [0.13, 0.085, 0.06]] as V3[])[Math.floor(rnd() * 3)] };
-  if (buff) tint.terracotta_buff = BUFFS[(brick - 5 + BUFFS.length) % BUFFS.length]; else tint.brick = brickTint(brick);
+  if (buff) tint.terracotta_buff = BUFFS[brick % BUFFS.length]; else tint.brick = brickTint(brick);
   Object.assign(tint, style.tint);
 
   const shopH = style.shopH ?? 5.0 + rnd() * 0.7, sto = 3.6 + rnd() * 0.25, bay = style.bay ?? [3.7, 3.5, 4.1, 3.9, 2.5][manner] + (rnd() - 0.5) * 0.4, base = style.baseFloors ?? 1 + Math.floor(rnd() * 3), CROWN = 1.1;
@@ -53,13 +56,16 @@ export function setbackSpecs(d: SetbackData, front: RowFront | undefined, style:
 
   const floor = (k: number, last: number, w: number): FloorSpec => { // storey k (1 is the first over the shops) of a wall whose top storey is `last`
     const stone = k <= base, top = last > base + 5 && k > last - (manner === 0 ? 2 : 1), belt = k === base || (last > base + 5 && k === last - (manner === 0 ? 2 : 1));
-    const f: FloorSpec = { kind: 'paired', h: sto, mat: stone || (top && (manner === 0 || manner === 3)) ? STONE : WALL, trim: STONE, sill: 0.82, head: sto - 0.62, surround: false, w: Math.min(1.35, w / 2 - 0.55) };
+    const f: FloorSpec = { kind: 'paired', h: sto, mat: stone || (top && (manner === 0 || manner === 3)) ? STONE : manner === 0 ? 'brick_soot' : WALL, // (manner 0: dark spandrels between the piers)
+      trim: STONE, sill: 0.82, head: sto - 0.62, surround: false, w: Math.min(1.35, w / 2 - 0.55) };
     if (manner === 1) Object.assign(f, { kind: 'single', w: w - 0.95, sill: 0.9, head: sto - 0.45 });
     if (manner === 4) Object.assign(f, { kind: 'single', w: Math.min(1.25, w - 0.9), sill: 0.75, head: sto - 0.75 });
     if (manner === 3 && k === base) Object.assign(f, { kind: 'arched', w: Math.min(2.3, w - 1.1), sill: 0.6, head: sto - 0.42 });
     if (belt) f.courseAbove = 0.42;
     return f;
   };
+  /** the season's late work: whole floors lit from end to end, by storey of the building, the others mostly dark */
+  const late = Array.from({ length: 60 }, () => (rnd() < 0.3 ? 0.88 : 0.13));
   const specs: BuildingSpec[] = [], runs = new Map<string, SetbackWall[]>();
   for (const w of d.walls) { const f = w[4] < 1 ? 0 : footOf(w[4]), t = n(w[5]); if (w[4] >= 1 && t <= f) continue; const k = `${w[4] < 1 ? 'g' : f}:${t}:${w[6]}`; const l = runs.get(k); if (l) l.push(w); else runs.set(k, [w]); }
   for (const [key, list] of [...runs].sort((p, q) => (p[0][0] === 'g' ? 0 : 1) - (q[0][0] === 'g' ? 0 : 1) || +p[0].split(':')[2] - +q[0].split(':')[2])) {
@@ -74,7 +80,7 @@ export function setbackSpecs(d: SetbackData, front: RowFront | undefined, style:
       return { a: [w[0], w[1]], b: [w[2], w[3]], kind: 'street', bay, margin: Math.min(0.7, L * 0.07), shopBay: L < 5 ? L : 4.3, hipA: true, hipB: true, ...(q ? { doors: q[4].map((v) => ({ s: v[0], w: Math.max(0.95, v[1]), kindId: v[2] || undefined })) } : {}), ...(street ? {} : { minLod: 2 as const }) };
     });
     const small = to - from < 3 || !street;
-    specs.push({ ...common, ...lift, id, floors, faces, blades: ground && street && d.id % 3 === 0 ? [1] : [], cornice: { h: CROWN, proj: small ? 0.12 : manner === 1 ? 0.2 : 0.38, frieze: manner === 1 ? WALL : STONE, corbel: manner === 1 ? WALL : STONE, cap: STONE }, crown: 'corbel', roofH: line(to) + CROWN - (ground ? 0 : line(from)), reveal: 0.24,
+    specs.push({ ...common, ...lift, id, floors, faces, lit: floors.map((_, i) => late[(ground ? 0 : from + 1) + i]), blades: ground && street && d.id % 3 === 0 ? [1] : [], cornice: { h: CROWN, proj: small ? 0.12 : manner === 1 ? 0.2 : 0.38, frieze: manner === 1 ? WALL : STONE, corbel: manner === 1 ? WALL : STONE, cap: STONE }, crown: 'corbel', roofH: line(to) + CROWN - (ground ? 0 : line(from)), reveal: 0.24,
       ...(manner === 0 && street ? { piers: { fromFloor: ground ? 1 + base : 0, toFloor: Math.max(0, floors.length - 3), mat: WALL, w: 0.7, proj: 0.18 } } : {}) });
   }
   // terraces: tar inside a parapet
