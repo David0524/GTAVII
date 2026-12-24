@@ -44,6 +44,12 @@ function garden(k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools) {
       if (lod < 2) { paint(SHADE, 0.45); k.poly(CONC, [[-0.03, 5.195, -0.74], [L + 0.03, 5.195, -0.74], [L + 0.03, 5.195, 0.05], [-0.03, 5.195, 0.05]].reverse() as V3[], [0, -1, 0]); if (i % 2 === 0) { paint(TAN, 0.7); k.box(CONC, -0.45, 0.45, FOOT, 5.3, -0.75, 0.1, ['back', 'top', 'bottom'], 0.9, 0.5); } }
       paint(SHADE, 0.9); k.box(CONC, -0.025, L + 0.025, 5.2, 6.4, 0, 0.35, ['back', 'left', 'right'], 1, 0.6);
     }
+    if (!low) { // after dusk the lobby lights the plaza: one unbroken pool right round, each piece widening as it goes out
+      const T2 = Math.tan(Math.PI / N), ds = lod === 2 ? [0.3, 20] : [0.3, 4, 10, 21], y = (s: number, d: number) => { const p = k.w(s, 0, d), g = t.groundAt(p[0], p[2]); return g === null ? 0.012 : Math.max(-2, Math.min(2, g + 0.17 - p[1])); };
+      k.rgb = [0.85, 99, 0.7]; k.uvMap = (_s, _y, d) => [50, d * 0.155];
+      for (let j = 0; j + 1 < ds.length; j++) { const d0 = ds[j], d1 = ds[j + 1], q = k.w(L / 2, 0, (d0 + d1) / 2); if (over(q[0], q[2])) break; const A: [number, number][] = [[-d0 * T2, d0], [-d1 * T2, d1], [L + d1 * T2, d1], [L + d0 * T2, d0]]; k.poly('pavespill', A.map(([s, d]): V3 => [s, y(s, d), d]), [0, 1, 0]); }
+      k.rgb = null; k.uvMap = null;
+    }
     if (!low) { // the concourse over it: a band of glass right round, a bronze mullion at every rib, lit from inside on event nights
       const [g0, g1] = GLAZED, c = L / 2; k.rgb = t.glassRGB(rnd() < 0.75, rnd(), c, 99); k.uvMap = (s, y) => [s - c, y - g0]; k.wall('glass', 0, L, g0, g1, lod === 2 ? 0 : -0.35); k.rgb = null; k.uvMap = null;
       if (lod < 2) { paint([0.09, 0.07, 0.05], 0.9); for (let q = 0; q < ribs; q++) { const s = ((q + 0.5) * L) / ribs; k.box(CONC, s - 0.05, s + 0.05, g0, g1, -0.35, -0.2, ['back', 'top', 'bottom']); } paint(SHADE, 0.5); k.poly(CONC, [[0, g1, 0.02], [0, g1, -0.35], [L, g1, -0.35], [L, g1, 0.02]], [0, -1, 0]); paint(TAN, 0.8); k.poly(CONC, [[0, g0, -0.35], [0, g0, 0.02], [L, g0, 0.02], [L, g0, -0.35]], [0, 1, 0]); }

@@ -11,11 +11,11 @@ import { begin, paint, rnd } from './mercys';
 import { POST_RINGS } from './postRings';
 
 type P2 = [number, number]; type V3 = [number, number, number]; type Lod = 0 | 1 | 2;
-const S: MatKey = 'limestone_smooth', R: MatKey = 'sash', STONE: V3 = [0.8, 0.78, 0.74], DARK: V3 = [0.56, 0.53, 0.49], ROUND: V3 = [2.25, 2.45, 2.75], ROUND_DARK: V3 = [1.55, 1.66, 1.82], BRONZE: V3 = [0.1, 0.085, 0.055];
+const S: MatKey = 'limestone_smooth', STONE: V3 = [0.8, 0.78, 0.74], DARK: V3 = [0.56, 0.53, 0.49], BRONZE: V3 = [0.1, 0.085, 0.055];
 /** along the front from 31st (s = 0) to 33rd: pavilion, colonnade, pavilion [s0, s1, how far it stands out] */
 const A: P2 = [-909.25, -685.2], B: P2 = [-909.25, -803.2], PAV: [number, number, number][] = [[1.9, 14.5, 0.75], [103.7, 115.7, 0.55]], COL: P2 = [14.5, 101.6];
 /** heights over the sidewalk: the portico's floor, the columns' foot and top, the entablature, the attic */
-const F = 4.7, C0 = F + 0.35, C1 = 20.4, E1 = 24.6, TOP = 27.2, FOOT = -2.4, DEEP = -3.6, N = 20, STEPS = 30, RUN = 0.31;
+const F = 4.7, C0 = F + 0.35, C1 = 20.4, E1 = 24.6, TOP = 27.2, FOOT = -2.4, DEEP = -3.6, N = 20, STEPS = 31, RUN = 0.3;
 const LINE = 'NEITHER SNOW NOR RAIN NOR HEAT NOR GLOOM OF NIGHT STAYS THESE COURIERS FROM THE SWIFT COMPLETION OF THEIR APPOINTED ROUNDS';
 
 /** a tall window: a bronze grille of panes set back in a stone frame, a cornice on it */
@@ -24,15 +24,25 @@ function tall(k: Kit, t: FacadeTools, lod: Lod, c: number, w: number, y0: number
   paint(BRONZE, 1); for (const q of [-0.5, -0.17, 0.17, 0.5]) k.box('paint', c + q * w - 0.05, c + q * w + 0.05, y0, y1, d + 0.02, d + 0.12, ['back', 'top', 'bottom']); for (let y = y0; y <= y1 + 0.01; y += (y1 - y0) / 5) k.box('paint', c - w / 2, c + w / 2, y - 0.05, y + 0.05, d + 0.02, d + 0.1, ['back', 'left', 'right']);
   paint(STONE, 0.9); for (const q of [-1, 1]) k.box(S, c + q * (w / 2 + 0.2) - 0.2, c + q * (w / 2 + 0.2) + 0.2, y0, y1, d, d + 0.22, ['back', 'bottom']); k.box(S, c - w / 2 - 0.4, c + w / 2 + 0.4, y1, y1 + 0.45, d, d + 0.24, ['back']); k.box(S, c - w / 2 - 0.65, c + w / 2 + 0.65, y1 + 0.45, y1 + 0.75, d, d + 0.55, ['back'], 1, 0.4);
 }
+/** a fluted shaft in the wall's own granite: 24 flutes, dark in the grooves, soot gathering under the capital. High keeps the flutes to the street side */
+function shaft(k: Kit, lod: Lod, s: number, d: number, y0: number, y1: number) {
+  const R0 = 0.75, R1 = 0.64, ys = lod === 2 ? [y0, y1] : [y0, y0 + 5, y1 - 1.7, y1], rad = (y: number) => R0 - (R0 - R1) * Math.pow((y - y0) / (y1 - y0), 1.6), soot = (y: number) => (y1 - y < 0.1 ? 0.42 : y - y0 < 0.1 ? 0.8 : 0.95);
+  const an: [number, number][] = []; if (lod === 2) for (let i = 0; i < 6; i++) an.push([(i / 6) * Math.PI * 2, 0]); else for (let i = 0; i < 48; i++) { const a = (i / 48) * Math.PI * 2, back = lod === 1 && a > Math.PI + 0.1 && a < Math.PI * 2 - 0.1; if (!back || i % 8 === 0) an.push([a, back ? 0 : i % 2]); }
+  k.uvMap = (x, y, z) => [Math.atan2(z - d, x - s) * 0.7, y];
+  an.forEach(([a, g], i) => { const [b, h] = an[(i + 1) % an.length]; for (let j = 0; j + 1 < ys.length; j++) {
+    const P = (q: number, f: number, y: number): V3 => { const r = rad(y) - f * 0.055; return [s + Math.cos(q) * r, y, d + Math.sin(q) * r]; }, m = (a + (b < a ? b + Math.PI * 2 : b)) / 2 + (h - g) * 0.35, G = (f: number, y: number) => soot(y) * (f ? 0.5 : 1);
+    k.poly(S, [P(b, h, ys[j]), P(a, g, ys[j]), P(a, g, ys[j + 1]), P(b, h, ys[j + 1])], [Math.cos(m), 0, Math.sin(m)], [G(h, ys[j]), G(g, ys[j]), G(g, ys[j + 1]), G(h, ys[j + 1])]);
+  } }); k.uvMap = null;
+}
 function column(k: Kit, lod: Lod, s: number, d: number) {
-  const seg = lod === 2 ? 6 : lod ? 12 : 22, H = C1 - 1.75; paint(ROUND, 0.82);
-  if (lod < 2) { paint(STONE, 0.75); k.box(S, s - 0.98, s + 0.98, F, C0, d - 0.98, d + 0.98, ['bottom'], 0.9, 0.6); paint(ROUND, 0.76); k.lathe(R, [s, C0, d], [0, 1, 0], [[0.95, 0], [0.97, 0.14], [0.84, 0.24], [0.8, 0.34], [0.88, 0.44], [0.84, 0.56]], seg, [false, false]); }
-  paint(ROUND, 0.86); k.lathe(R, [s, lod === 2 ? F : C0 + 0.56, d], [0, 1, 0], [[0.75, 0], [0.75, 4.6], [0.71, 8.6], [0.64, H - (lod === 2 ? F : C0 + 0.56)]], seg, [false, false]);
+  const seg = lod === 2 ? 6 : lod ? 12 : 22, H = C1 - 1.75, R = S;
+  if (lod < 2) { paint(STONE, 0.75); k.box(S, s - 0.98, s + 0.98, F, C0, d - 0.98, d + 0.98, ['bottom'], 0.9, 0.6); paint(STONE, 0.8); k.lathe(R, [s, C0, d], [0, 1, 0], [[0.95, 0], [0.97, 0.14], [0.84, 0.24], [0.8, 0.34], [0.88, 0.44], [0.84, 0.56]], seg, [false, false]); }
+  paint(STONE, 1); shaft(k, lod, s, d, lod === 2 ? F : C0 + 0.56, H);
   // the capital: a bell, two rings of leaves, the slab with its cut corners
-  paint(ROUND_DARK, 0.85); k.lathe(R, [s, H, d], [0, 1, 0], [[0.64, 0], [0.7, 0.05], [0.66, 0.1], [0.68, 0.9], [0.92, 1.4]], seg, [false, false]); paint(STONE, 0.8); k.box(S, s - 0.95, s + 0.95, C1 - 0.35, C1, d - 0.95, d + 0.95, [], 0.95, 0.5); if (lod === 2) return;
+  paint(DARK, 0.6); k.lathe(R, [s, H, d], [0, 1, 0], [[0.64, 0], [0.7, 0.05], [0.66, 0.1], [0.68, 0.9], [0.92, 1.4]], seg, [false, false]); paint(STONE, 0.8); k.box(S, s - 0.95, s + 0.95, C1 - 0.35, C1, d - 0.95, d + 0.95, [], 0.95, 0.5); if (lod === 2) return;
   for (const [n, y0, h, r] of [[8, 0.1, 0.62, 0.69], [8, 0.55, 0.72, 0.74]] as const) for (let i = 0; i < (lod ? n / 2 + 1 : n); i++) { // (High: the leaves toward the street)
     const a = lod ? (i / (n / 2)) * Math.PI : (i / n) * Math.PI * 2 + (y0 > 0.3 ? Math.PI / n : 0), c = Math.cos(a), z = Math.sin(a), w = 0.2, P = (u: number, y: number, o: number): V3 => [s + c * (r + o) - z * u, H + y0 + y, d + z * (r + o) + c * u], nl: V3 = [c, 0.15, z];
-    paint(ROUND, 0.95); k.poly(R, [P(w, 0, 0.02), P(-w, 0, 0.02), P(-w * 0.8, h * 0.75, 0.1), P(w * 0.8, h * 0.75, 0.1)], nl); k.poly(R, [P(w * 0.8, h * 0.75, 0.1), P(-w * 0.8, h * 0.75, 0.1), P(-w * 0.4, h, 0.28), P(w * 0.4, h, 0.28)], nl, 1.1);
+    paint(STONE, 0.95); k.poly(R, [P(w, 0, 0.02), P(-w, 0, 0.02), P(-w * 0.8, h * 0.75, 0.1), P(w * 0.8, h * 0.75, 0.1)], nl); k.poly(R, [P(w * 0.8, h * 0.75, 0.1), P(-w * 0.8, h * 0.75, 0.1), P(-w * 0.4, h, 0.28), P(w * 0.4, h, 0.28)], nl, 1.1);
   }
 }
 function front(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
@@ -44,7 +54,7 @@ function front(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
   paint(STONE, 0.65); k.poly(S, [[c0, F, 0], [c0, F, DEEP], [c0, C1, DEEP], [c0, C1, 0]], [1, 0, 0]); k.poly(S, [[c1, F, DEEP], [c1, F, 0], [c1, C1, 0], [c1, C1, DEEP]], [-1, 0, 0]);
   for (let i = 0; i < N; i++) column(k, lod, c0 + (i + 0.5) * pitch, 0);
   // the flight: every riser and tread the full width, cheek blocks with bronze lamps at the ends
-  const q = k.w((c0 + c1) / 2, 0, 9), g = t.groundAt(q[0], q[2]), low = Math.min(0, g === null ? 0 : g + 0.15 - oy), rise = (F - low) / STEPS, D0 = 0.9; for (let i = 0; i < STEPS; i++) { const y = F - i * rise, d = D0 + i * RUN; if (lod === 2 && i % 3) continue; const m = lod === 2 ? 3 : 1; paint(STONE, 0.6 + (i % 4) * 0.015); k.wall(S, c0, c1, y - rise * m, y, d); paint(STONE, 0.78 + ((i * 7) % 5) * 0.02); k.poly(S, [[c0, y - rise * m, d], [c0, y - rise * m, d + RUN * m], [c1, y - rise * m, d + RUN * m], [c1, y - rise * m, d]], [0, 1, 0]); }
+  const q = k.w((c0 + c1) / 2, 0, 9), g = t.groundAt(q[0], q[2]), low = Math.min(0, g === null ? 0 : g + 0.15 - oy), rise = (F - low) / STEPS, D0 = 0.9; for (let i = 0; i < STEPS; i++) { const y = F - i * rise, d = D0 + i * RUN; if (lod === 2 && i % 3) continue; const m = lod === 2 ? 3 : 1; const u = 0.92 + ((i * 5) % 7) * 0.025; paint(STONE, 1); k.wall(S, c0, c1, y - rise * m, y, d, [0.34 * u, 0.34 * u, 0.62 * u, 0.62 * u]); k.poly(S, [[c0, y - rise * m, d], [c0, y - rise * m, d + RUN * m], [c1, y - rise * m, d + RUN * m], [c1, y - rise * m, d]], [0, 1, 0], [0.5 * u, 0.98 * u, 0.98 * u, 0.5 * u]); }
   const D1 = D0 + STEPS * RUN; for (const [a, b] of [[c0 - 2.6, c0], [c1, c1 + 2.1]]) { paint(STONE, 0.85); k.box(S, a, b, FOOT, F, 0, D1 * 0.52, ['back', 'bottom'], 1, 0.6); k.box(S, a, b, FOOT, F * 0.5, D1 * 0.52, D1 + 0.3, ['back', 'bottom'], 1, 0.6); if (lod < 2) { const c = (a + b) / 2, d = D1 * 0.78; paint(BRONZE, 1); k.lathe('paint', [c, F * 0.5, d], [0, 1, 0], [[0.34, 0], [0.3, 0.2], [0.1, 0.5], [0.08, 2.5], [0.2, 2.7]], 8, [false, false]); paint([1, 0.88, 0.66], 1); k.lathe('globe', [c, F * 0.5 + 2.7, d], [0, 1, 0], [[0.1, 0], [0.32, 0.25], [0.32, 0.5], [0, 0.8]], 10, [false, false]); } }
   paint(STONE, 0.5); k.wall(S, c0, c1, FOOT, low + 0.02, D1);
   // the corner pavilions: a rusticated foot, a tall arched niche between pilasters
