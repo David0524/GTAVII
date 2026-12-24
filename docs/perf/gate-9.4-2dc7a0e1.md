@@ -75,7 +75,48 @@ Every 2dc7a0e1 run is slower than every 9.3.4 run except at Herald Square, where
 
 "Parks + trees" looks 5-11 ms dearer in the raw output, but isn't: the shadow pass is charged to whichever object is drawn first, and on 9.3.4 that was the city or the street furniture.
 
-**Not explained yet:** at 14:00 there is no full-detail car, and cars account for only about 4 of the 21 ms. CPU profiles without timing hooks (`budget.ts --prof`, two per build) are queued. The build budget's check on every draw is one candidate; the per-draw timing bypasses it, so its cost would not show there.
+### Where the growth is: bindings, then light uniforms (12-24)
+Time per draw step, summed over all draws, start 14:00, two runs per build, ms a frame (timed draw by draw, which inflates it a little):
+
+| step | 9.3.4 | 2dc7a0e1 | growth |
+|---|---|---|---|
+| bindings (uniform buffers, instance tables) | 4.1 / 4.6 | 13.4 / 14.8 | +9.7 |
+| - cars | 0.6 / 0.7 | 5.2 / 5.8 | +4.9 |
+| - city | 1.2 / 1.3 | 3.3 / 3.2 | +2.0 |
+| - parks and trees | 0.3 / 0.3 | 1.4 / 1.6 | +1.2 |
+| nodes (uniform updates) | 3.3 / 3.7 | 7.2 / 7.7 | +4.0 |
+| draw call | 2.9 / 3.1 | 5.4 / 5.7 | +2.5 |
+| updateBefore (holds the shadow pass) | 5.0 / 5.4 | 6.8 / 7.5 | +2.0 |
+| needs refresh? | 0.3 / 0.3 | 1.7 / 4.3 | +2.7 |
+
+At Herald Square, with the same number of draws (about 465), bindings alone go 3.4 -> 9.7 ms, 4.8 of that growth in cars.
+
+**Which node updates were added** (`budget.ts --nodes`, one run per build, 14:00): 36,800 -> 54,200 a frame, on 534 -> 654 refreshed draws.
+
+| updates a frame | 9.3.4 | 2dc7a0e1 | changes |
+|---|---|---|---|
+| light position from its matrix (two uniforms) | 10,244 | 15,384 | once a render |
+| spot light target position | 3,840 | 5,640 | once a render |
+| PointLightNode | 3,692 | 5,270 | once a frame |
+| SpotLightNode | 4,430 | 5,749 | once a frame |
+| texture "is it flipped" uniform | 4,710 | 7,672 | never, for a loaded texture |
+| shadow settings (bias, intensity, radius, normal bias, map size, matrix) | 2,186 | 4,211 | rarely |
+
+The first four lines are lights: 60% of all updates in both builds, and 56% of what was added (9,800 of 17,400). They are the same for every draw in the frame, yet three walks them for each draw. Two more things grow the total: 120 more draws, mostly city (159 -> 220), street furniture (10 -> 40, with 73 -> 120 updates each) and parks (6 -> 26).
+
+**When it came in** (`--loop`, one run per build, side by side; loop ms at 14:00 / 22:00 / Herald Sq):
+
+| build | date | loop | draws at 14:00 |
+|---|---|---|---|
+| 9.3.4 | | 30.5 / 30.4 / 22.0 | 541 |
+| 6d3aa28f | 12-17 01:18 | 39.0 / 40.5 / 24.7 | 701 |
+| cc603453 | 12-17 10:35 | 50.5 / 50.7 / 33.8 | 841 |
+| 83fe5015 | 12-23 11:09 | 42.7 / 43.3 / 33.2 | 836 |
+| f4bbefd1 | 12-23 14:38 | 43.0 / 43.1 / 30.4 | 635 |
+| 6037f1df | 12-23 17:04 | 39.3 / 43.4 / 28.9 | 643 |
+| 2dc7a0e1 | 12-24 01:37 | 39.8 / 39.5 / 31.5 | 642 |
+
+About two thirds of it was there by 6d3aa28f, the first 13 hours after 9.3.4's base (291 commits: shared car materials, street furniture and park kits, facade detail). The build budget and everything after 6037f1df are cleared.
 
 ### Texture memory over a long roam (gate added by oversight, 12-24)
 15X reported 437 -> 1,104 MB over a 30-minute roam through seven places; not checked here yet. Test: `tools/perf/texroam.ts`, seven places and back to the first, 30 minutes, every live texture listed once a minute with the scene branch that uses it, or as "held" when nothing in the scene does. Pass: after coming back, no more than 10% above the first visit, and never above 700 MB on High.
