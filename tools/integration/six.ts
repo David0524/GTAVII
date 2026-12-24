@@ -72,6 +72,8 @@ try {
   };
   // the photographic sky loads its pair of pictures for the hour, then eases in by frame time: wait for it, or the hour is wrong
   const sky = () => page.waitForFunction('!__T74.atmosphere?.hdri || __T74.atmosphere.hdri.amount.value >= __T74.atmosphere.hdri.maxAmount - 0.01', undefined, { polling: 200, timeout: 180_000 }).then(() => true, () => false);
+  // baked light blends in over ~200 frames (a build without it has no `gi`): give it all its slices, and wait for the full blend
+  const baked = () => page.waitForFunction('!__T74.gi || ((__T74.gi.slices = 9999), __T74.gi.mix === 1 && !__T74.gi.busy)', undefined, { polling: 200, timeout: 240_000 }).then(() => true, () => false);
   if (!(await settle(300_000))) say('WARNING: the city never settled at the first spot');
   await page.waitForTimeout(8000); // people and cars are built after the city
   for (const st of states) {
@@ -81,7 +83,7 @@ try {
       await page.evaluate((p) => (window as any).__T74.setCamera(...p), pose(sp));
       // small picture while the sky eases over, streaming catches up and shadows refresh
       await frames(st === states[0] || sp !== spots[0] ? 12 : 60);
-      const a = (await sky()) && (await settle(150_000));
+      const a = (await sky()) && (await settle(150_000)) && (await baked());
       await page.setViewportSize({ width: W, height: H });
       await page.waitForFunction('__T74.renderer.domElement.width > 192');
       await frames(4); const b = await settle(90_000); await frames(2);
@@ -105,7 +107,7 @@ try {
         for (const e of Object.values(by)) { e[0] = +(e[0] / drawn).toFixed(1); e[1] = +(e[1] / drawn).toFixed(1); }
         const c = T.camera?.position ?? { x: 0, z: 0 }, near = (l: any) => { let k = 0, all = 0; for (const e of l ?? []) { all++; if (Math.hypot(e.x - c.x, e.z - c.z) < 40) k++; } return [k, all]; };
         const r = T.renderer.info;
-        return { clock: T.worldClock.minutes, sun: +(T.atmosphere?.state?.sunElevation ?? NaN).toFixed(1), weather: T.worldClock.weather, sky: T.atmosphere?.hdri ? [T.atmosphere.hdri.curA, T.atmosphere.hdri.curB, +T.atmosphere.hdri.amount.value.toFixed(2)] : null, screen: T.screen, mode: T.mode, draws: med(0), tris: med(1), worstDraws: worst(0), worstTris: worst(1), passes: +(passes / drawn).toFixed(1), geometries: r.memory.geometries, textures: r.memory.textures, softwareFrameMs: Math.round(ms), simPeds40mAll: near(T.sim?.peds), simCars40mAll: near(T.sim?.vehicles), prof: T.prof?.text?.() ?? null, guard: { ...T.frameGuard }.total ?? T.frameGuard?.total ?? null, frameState: T.frameState, by };
+        return { clock: T.worldClock.minutes, sun: +(T.atmosphere?.state?.sunElevation ?? NaN).toFixed(1), weather: T.worldClock.weather, gi: T.gi ? { mix: T.gi.mix } : null, sky: T.atmosphere?.hdri ? [T.atmosphere.hdri.curA, T.atmosphere.hdri.curB, +T.atmosphere.hdri.amount.value.toFixed(2)] : null, screen: T.screen, mode: T.mode, draws: med(0), tris: med(1), worstDraws: worst(0), worstTris: worst(1), passes: +(passes / drawn).toFixed(1), geometries: r.memory.geometries, textures: r.memory.textures, softwareFrameMs: Math.round(ms), simPeds40mAll: near(T.sim?.peds), simCars40mAll: near(T.sim?.vehicles), prof: T.prof?.text?.() ?? null, guard: { ...T.frameGuard }.total ?? T.frameGuard?.total ?? null, frameState: T.frameState, by };
       });
       Object.assign(info, { heapMB });
       if (GPU) {
