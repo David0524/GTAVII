@@ -18,7 +18,7 @@ import { SubwayTrain } from '../subway/SubwayTrain';
 import { DriverAssist, TOUCH_DEFAULTS, PAD_DEFAULTS } from '../assist';
 import { ZONES } from '../gen/morphs';
 import { setVehicleEnvironment, setVehicleEnvironmentIntensity, setCavityDebug } from '../gen/materials';
-import { vehicleEnvironmentTexture } from '../gen/reflectEnv';
+import { vehicleEnvironmentTexture, setVehicleEnvironmentLamps, updateVehicleEnvironmentCenter, type VehLamp } from '../gen/reflectEnv';
 import { VehicleLights, type VehicleClass } from '../../shared/traffic';
 import { TrafficHandoff } from '../handoff';
 import { SHADOW_ONLY_LAYER } from '../traffic';
@@ -57,15 +57,23 @@ function addStatic(world: RAPIER.World, scene: THREE.Scene, mat: THREE.Material,
 }
 
 /** Environment for reflections: hazy warm sky, dark street band, bright window speckle. */
+/** `?look=hdr` (as the game's): AgX, neutral daylight, gray ground and surroundings, so paint colors can be judged here. */
+const HDR_LOOK = new URLSearchParams(location.search).get('look') === 'hdr';
+/** The hdr look's color for a warm one: a gray of the same luminance. */
+function neutral(hex: number, bend = 0) {
+  const c = new THREE.Color(hex), l = c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722;
+  return HDR_LOOK ? c.setRGB(l * (1 - bend), l, l * (1 + bend)) : c; // bend: a touch of sky blue
+}
 function streetEnvironment(renderer: THREE.WebGPURenderer) {
   const c = document.createElement('canvas'); c.width = 1024; c.height = 512;
   const g = c.getContext('2d')!;
   const sky = g.createLinearGradient(0, 0, 0, 512);
-  sky.addColorStop(0, '#9aa2b4'); sky.addColorStop(0.3, '#f2e6cc'); sky.addColorStop(0.48, '#c8b090');
-  sky.addColorStop(0.5, '#6a5e52'); sky.addColorStop(0.7, '#3a322c'); sky.addColorStop(1, '#1e1a17');
+  if (HDR_LOOK) for (const [k, v] of [[0, '#a4a8b0'], [0.3, '#e6e8ea'], [0.48, '#b4b6b8'], [0.5, '#606060'], [0.7, '#343434'], [1, '#1b1b1b']] as const) sky.addColorStop(k, v);
+  else { sky.addColorStop(0, '#9aa2b4'); sky.addColorStop(0.3, '#f2e6cc'); sky.addColorStop(0.48, '#c8b090');
+  sky.addColorStop(0.5, '#6a5e52'); sky.addColorStop(0.7, '#3a322c'); sky.addColorStop(1, '#1e1a17'); }
   g.fillStyle = sky; g.fillRect(0, 0, 1024, 512);
   // building silhouettes along the horizon with lit windows
-  for (let x = 0; x < 1024; x += 30 + Math.random() * 50) {
+  for (let x = 0; x < 1024 && !HDR_LOOK; x += 30 + Math.random() * 50) {
     const w = 30 + Math.random() * 70, h = 40 + Math.random() * 120;
     g.fillStyle = `rgb(${50 + Math.random() * 30},${42 + Math.random() * 20},${36 + Math.random() * 16})`;
     g.fillRect(x, 256 - h, w, h);
@@ -86,28 +94,32 @@ export async function runTestLot() {
   await RAPIER.init();
   const app = document.getElementById('app')!;
   const { renderer, backend } = await createRenderer(app, quality.pixelRatio);
+  // as main.ts does: WebGPU takes 8 vertex buffers and a car's loose parts have more (engine's file: not on every branch)
+  const guard = Object.values(import.meta.glob('/src/render/vertexBuffers.ts', { eager: true }))[0] as { installVertexBufferGuard?(r: unknown, velocity?: boolean): unknown } | undefined;
+  guard?.installVertexBufferGuard?.(renderer, quality.name === 'ultra');
   renderer.shadowMap.enabled = quality.shadows;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xb8ad9c);
-  scene.fog = new THREE.Fog(0xb0a494, 120, 600);
+  if (HDR_LOOK) renderer.toneMapping = THREE.AgXToneMapping;
+  scene.background = neutral(0xb8ad9c, 0.04);
+  scene.fog = new THREE.Fog(neutral(0xb0a494, 0.04), 120, 600);
   try { scene.environment = streetEnvironment(renderer); scene.environmentIntensity = 0.9; } catch (e) { console.warn('env map failed', e); }
   let vehEnvTex: THREE.Texture | null = null;
   try { vehEnvTex = vehicleEnvironmentTexture(renderer); setVehicleEnvironment(vehEnvTex); } catch (e) { console.warn('vehicle env failed', e); }
   const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 2000);
   setVehicleViewCamera(camera);
-  const sun = new THREE.DirectionalLight(0xffe2bc, 2.4);
+  const sun = new THREE.DirectionalLight(neutral(0xffe2bc), 2.4);
   sun.position.set(-40, 60, 25);
   sun.castShadow = quality.shadows;
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.camera.layers.enable(SHADOW_ONLY_LAYER); // as engine's cascades: shadow-only casters (traffic LOD2)
   Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 1, far: 200 });
   sun.shadow.bias = -0.0004;
-  const hemi = new THREE.HemisphereLight(0xbcc4d8, 0x4a3e34, 1.1);
+  const hemi = new THREE.HemisphereLight(neutral(0xbcc4d8, 0.05), neutral(0x4a3e34), 1.1);
   scene.add(sun, sun.target, hemi);
   // time of day for light tests: 0 = afternoon, 1 = night (moonlight + sodium-ish sky glow)
   let night = 0;
-  const DAY = { bg: new THREE.Color(0xb8ad9c), fog: new THREE.Color(0xb0a494), sun: new THREE.Color(0xffe2bc) };
+  const DAY = { bg: neutral(0xb8ad9c, 0.04), fog: neutral(0xb0a494, 0.04), sun: neutral(0xffe2bc) };
   const NIGHT = { bg: new THREE.Color(0x0d1018), fog: new THREE.Color(0x10121a), sun: new THREE.Color(0x8ea4d8) };
   const setNight = (f: number) => {
     night = f;
@@ -138,7 +150,7 @@ export async function runTestLot() {
     const n: N = (mx_noise_float(p.mul(0.35)) as N).mul(0.5).add(0.5);
     const fine: N = (mx_noise_float(p.mul(6)) as N).mul(0.5).add(0.5);
     const patch: N = smoothstep(float(0.55), float(0.6), n);
-    asphalt.colorNode = mix(mix(color(0x2b2a28), color(0x3a3734), fine.mul(0.6)), color(0x24221f), patch.mul(0.7));
+    asphalt.colorNode = mix(mix(color(neutral(0x2b2a28)), color(neutral(0x3a3734)), fine.mul(0.6)), color(neutral(0x24221f)), patch.mul(0.7));
   }
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), asphalt);
   ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true;
@@ -150,7 +162,7 @@ export async function runTestLot() {
     const p: N = positionWorld;
     const joints: N = max(step(float(0.985), fract(p.x.div(5))), step(float(0.985), fract(p.z.div(5))));
     const n: N = (mx_noise_float(p.mul(0.8)) as N).mul(0.5).add(0.5);
-    concrete.colorNode = mix(mix(color(0x77726a), color(0x8c867b), n), color(0x3e3a35), joints.mul(0.8));
+    concrete.colorNode = mix(mix(color(neutral(0x77726a)), color(neutral(0x8c867b)), n), color(neutral(0x3e3a35)), joints.mul(0.8));
   }
   const pad = new THREE.Mesh(new THREE.PlaneGeometry(80, 60), concrete);
   pad.rotation.x = -Math.PI / 2; pad.position.set(0, 0.003, 30); pad.receiveShadow = true;
@@ -617,6 +629,8 @@ export async function runTestLot() {
       world.createCollider(RAPIER.ColliderDesc.cylinder(h / 2, 0.065).setTranslation(x, y0 + h / 2, z));
       return y0;
     },
+    /** The city's lamp heads in the car reflections (engine: lampsOf(poles)), centred on (x, z). */
+    envLamps(lamps: VehLamp[] | null, x = 0, z = 0) { setVehicleEnvironmentLamps(lamps); updateVehicleEnvironmentCenter(x, 0, z); },
     /** Test dressing: a 1970s cobra-head street lamp (8.4 m, arm toward +x) with a warm sodium spot, for night boards. */
     addStreetLamp(x: number, z: number, intensity = 900, hex = 0xffb070) {
       const y0 = this.addPole(x, z, 8.4);

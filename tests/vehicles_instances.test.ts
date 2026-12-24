@@ -1,0 +1,24 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as THREE from 'three/webgpu';
+import { CarInstances } from '../src/vehicles/carInstances';
+
+const make = () => new CarInstances(new THREE.BoxGeometry(2, 1, 5), new THREE.MeshBasicNodeMaterial(), 400, [['instPaint', 4], ['instFade', 1]]);
+const data = (m: CarInstances) => (m.value('instAt') as unknown as { data: THREE.InstancedInterleavedBuffer }).data;
+
+test('a car copy keeps its place, last place and values in one buffer', () => {
+  const m = make();
+  m.place(2, 10, 0.1, -4, 1.5, [9, 0.1, -4, 1.4]); m.value('instPaint').setXYZ(2, 0.5, 0.25, 1); m.value('instFade').setX(2, -1);
+  const at = m.value('instAt'), was = m.value('instWas');
+  assert.deepEqual([at.getX(2), at.getZ(2), at.getW(2), was.getX(2), +was.getW(2).toFixed(3)], [10, -4, 1.5, 9, 1.4]);
+  assert.equal(m.value('instFade').getX(2), -1); assert.equal(m.value('instPaint').getY(2), 0.25);
+  m.place(1, 3, 0, 3, 0); assert.equal(m.value('instWas').getX(1), 3, 'a still car was where it is');
+});
+test('only the cars in use are uploaded, and only when shown again', () => {
+  const m = make(); assert.equal(m.visible, false);
+  m.show(3);
+  assert.equal((m.geometry as THREE.InstancedBufferGeometry).instanceCount, 3); assert.equal(m.count, 1);
+  assert.deepEqual(data(m).updateRanges, [{ start: 0, count: 3 * 13 }]);
+  assert.notEqual(data(m).usage, THREE.DynamicDrawUsage, 'three uploads a dynamic buffer at every draw');
+  const v = data(m).version; m.show(0); assert.equal(m.visible, false); assert.equal(data(m).version, v);
+});
