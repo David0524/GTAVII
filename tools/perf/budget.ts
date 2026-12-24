@@ -173,5 +173,6 @@ try {
   }
 } catch (e) { meta.error = String(e); console.log('ERROR ' + String(e).slice(0, 500)); }
 meta.glErrors = glErr; console.log('GL errors ' + JSON.stringify(glErr)); meta.errs = errs; console.log('console errors ' + errs.length + ' ' + JSON.stringify(errs.slice(0, 5)));
+{ const lean = await ev(() => { const l = (window as any).__T74?.lean; return l ? { fault: l.fault ?? null, keys: Object.keys(l).slice(0, 20) } : null; }, undefined, 30).catch(() => 'no answer'); meta.lean = lean; if (lean) console.log('recorded draws (15X): ' + JSON.stringify(lean)); }
 fs.writeFileSync(path.join(OUT, 'budget.json'), JSON.stringify(meta, null, 1));
 await Promise.race([browser.close(), new Promise((r) => setTimeout(r, 15000))]); stop(); prog(`wrote ${OUT}`); process.exit(meta.error ? 1 : 0);
