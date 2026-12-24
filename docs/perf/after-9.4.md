@@ -156,4 +156,13 @@ a368d8d9, WebGL2, Low, dpr 0.5, SwiftShader. Mission play saw the page process c
 - **On and off (hudmem-mouse-draw, Low, normal drawing, 45 s each):** no mouse on the page 0.9-1.1 GB and no events; after one click, which locks the mouse, 1.4-1.6 GB, 318 raw mouse events a second without any movement, single events carrying up to 97,000 earlier ones; lock given back: no events, and the browser objects fall from 407 to 21 MB.
 - **With drawing skipped (hudmem-mouse-skip): the page stopped answering right after the click,** 1.6 -> 3.1 GB in 45 s, the browser process 370 -> 818 MB.
 - The probe listens for raw mouse events, which mission play's bot does not, so its figures are higher than the bot's.
-- **Open: does it happen in a real browser window?** All of this is the headless browser. The game in a window under Xvfb did not finish loading. `lockprobe.ts` asks the same without the game.
+- **Settled: it is the test browser, not the game and not players.** `lockprobe.ts`, an empty page with one canvas, mouse clicked and locked, 6 s each:
+
+| browser | events a second when locked | frames a second when locked |
+|---|---|---|
+| headless shell (Playwright's default, what all our rigs use) | 115,000 | 3 (60 before the click) |
+| new headless (`channel: 'chromium'`) | 0 | 60 |
+| real window (Xvfb) | 0 | 60 |
+
+- **For every rig:** do not lock the mouse in the headless shell. Either launch with `channel: 'chromium'`, or replace `Element.prototype.requestPointerLock` before the page loads. Any memory or speed figure taken after a click in the headless shell is suspect.
+- The endless loop while sprinting (p0-sprint-freeze.md) is separate, and real.
