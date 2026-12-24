@@ -62,7 +62,7 @@ test('Interiors.update: the build queue matches the original, frame by frame, wi
   const units = new Map(idx.buildings.flatMap((b) => b.units.map((u) => [u.id, u] as const)));
   let atPump: string[] = [];
   const I = Object.assign(Object.create(Interiors.prototype), {
-    index: idx, byChunk, wanted: new WantList((i, j) => byChunk.get(ckey(i, j)), STREAM_IN), live: new Map(), pending: new Map(), queue: [] as string[], ensured: new Map(), stats: {}, camera: null,
+    index: idx, byChunk, wanted: new WantList((i, j) => byChunk.get(ckey(i, j)), STREAM_IN), live: new Map(), pending: new Map(), queue: [] as string[], ensured: new Map(), cardJobs: new Map(), stats: {}, camera: null,
     pump() { atPump = [...this.queue]; }, inside: () => null, insideBox: () => false, tickInterior() {}, unload(L: any) { this.live.delete(L.id); },
   });
   let busy = 0;
