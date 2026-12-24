@@ -13,7 +13,7 @@ import { letters } from './props';
 type P2 = [number, number];
 export type MassKind = 'deco' | 'office' | 'campanile' | 'curtain';
 export interface Mass { ring: P2[]; h: number; kind: MassKind; storey?: number; bay?: number }
-export interface MassSpec { masses: Mass[]; storey: number; bay: number; seed: number; /** the walls' material (limestone if not given) */ wall?: MatKey; /** start this high (m) along `fronts`: a shop storey from the facade grammar stands below, as another part of the group; other walls run down plain */ above?: number; fronts?: [P2, P2][] }
+export interface MassSpec { masses: Mass[]; storey: number; bay: number; seed: number; /** 'deco' walls with relief: the panes lie back between full piers and a band at every floor */ deep?: boolean; /** the walls' material (limestone if not given) */ wall?: MatKey; /** start this high (m) along `fronts`: a shop storey from the facade grammar stands below, as another part of the group; other walls run down plain */ above?: number; fronts?: [P2, P2][] }
 
 const inRing = (r: P2[], x: number, z: number) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if (r[i][1] > z !== r[j][1] > z && x < ((r[j][0] - r[i][0]) * (z - r[i][1])) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; };
 const area = (r: P2[]) => r.reduce((a, p, i) => { const q = r[(i + 1) % r.length]; return a + p[0] * q[1] - q[0] * p[1]; }, 0) / 2;
@@ -64,7 +64,7 @@ function massWall(k: Kit, w: Wall, top: number, kind: MassKind, S: MassSpec, n: 
   const h = (q: number) => fract(Math.sin(S.seed * 3.17 + n * 11.3 + q * 5.731) * 43758.5), st = S.storey;
   k.resetState();
   const wall: MatKey = kind === 'curtain' ? 'paint' : S.wall ?? LIME, margin = Math.min(1.1, L * 0.08), nb = Math.max(1, Math.round((L - 2 * margin) / S.bay)), bw = (L - 2 * margin) / nb;
-  const ww = kind === 'curtain' ? bw - 0.12 : kind === 'deco' ? Math.min(1.45, bw * 0.5) : kind === 'campanile' ? Math.min(1.15, bw * 0.62) : Math.min(2.1, bw * 0.6), sill = kind === 'curtain' ? 0.75 : 0.85, wh = kind === 'curtain' ? st - 0.85 : kind === 'office' ? 2.2 : 1.95;
+  const ww = kind === 'curtain' ? bw - 0.12 : kind === 'deco' ? (S.deep ? bw * 0.56 : Math.min(1.45, bw * 0.5)) : kind === 'campanile' ? Math.min(1.15, bw * 0.62) : Math.min(2.1, bw * 0.6), sill = kind === 'curtain' ? 0.75 : 0.85, wh = kind === 'curtain' ? st - 0.85 : kind === 'office' ? 2.2 : 1.95;
   const first = Math.ceil((w.from + 0.2) / st), last = Math.floor((top - 0.9) / st) - 1; // whole storeys between the roofs
   const small = L < 1.8, glass = (i: number, c: number, y: number, d: number) => { // one pane, its room packed as everywhere
     const q = h(100 + i * 37 + c * 7); k.rgb = glassRGB(q < (kind === 'curtain' ? 0.2 : 0.13), fract(q * 91.7), ww / 2, kind !== 'curtain' && fract(q * 13.1) < 0.45 ? wh * (0.35 + fract(q * 5.3) * 0.5) : 99, kind === 'curtain' ? 0 : wh);
@@ -114,7 +114,11 @@ function massWall(k: Kit, w: Wall, top: number, kind: MassKind, S: MassSpec, n: 
   k.grime = 1; k.wall(wall, 0, L, yl, top);
   if (!small) for (let i = Math.max(first, Math.ceil(yl / st - 0.01)); i <= last; i++) { if (ground && i === 0 && kind !== 'curtain') continue; for (let c = 0; c < nb; c++) glass(i, c, i * st + sill, 0.012); }
   // piers: the wall's relief from the ground up to the parapet (as the storeys above DEEP have flush panes)
-  if (LOD < 2 && !small && kind !== 'office') {
+  if (LOD < 2 && !small && S.deep && kind === 'deco') { // piers 34 cm and bands 22 cm out: every window sits in a real recess, at three quads a pier and three a floor
+    const pd = 0.34, yb = Math.max(yl, w.from), g2 = (bw - ww) / 2, jit = (q: number) => 0.88 + h(q) * 0.12;
+    for (let c = 0; c <= nb; c++) { const a = c ? margin + c * bw - g2 : -pd, b = c < nb ? margin + c * bw + g2 : L + pd; k.grime = jit(700 + c); k.box(wall, a, b, yb, top - 0.5, 0, pd, ['back', 'bottom', 'top', ...(c ? [] : ['left']), ...(c < nb ? [] : ['right'])], 1, 0.92); }
+    for (let i = first - 1; i <= last; i++) { const a = Math.max(yb, i * st + sill + wh), b = Math.min(top - 0.5, (i + 1) * st + sill); if (b - a < 0.1) continue; k.grime = jit(800 + i) * 0.96; k.box(wall, 0, L, a, b, 0, 0.22, ['back', 'left', 'right'], 1, 0.72); }
+  } else if (LOD < 2 && !small && kind !== 'office') {
     const pw = kind === 'curtain' ? 0.12 : (bw - ww) * 0.62, pd = kind === 'curtain' ? 0.16 : 0.32, yb = Math.max(yl, w.from);
     if (kind === 'curtain') k.col = [0.06, 0.047, 0.035];
     for (let c = 0; c <= nb; c++) { const s = Math.min(L - pw / 2, Math.max(pw / 2, margin + c * bw)); k.grime = 0.95; k.box(wall, s - pw / 2, s + pw / 2, yb, top - (kind === 'curtain' ? 0 : 0.5), 0, pd, ['back', 'bottom']); }
