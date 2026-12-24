@@ -2,13 +2,15 @@
  *  the middle pair and over the walk. Stands on penn_base's face 2, round the ballroom door. */
 import type { FacadeTools } from '../facade';
 import type { Kit, MatKey } from '../kit';
+import { letters } from '../props';
 import { begin, canopy, paint } from './mercys';
 
 const M: MatKey = 'limestone_smooth', LIME: [number, number, number] = [0.78, 0.76, 0.74], SOOT: [number, number, number] = [0.6, 0.575, 0.55];
 /** the round work: the same stone on the smooth set (block joints across a turned shaft made it read as a square pier) */
-const R: MatKey = 'sash', ROUND: [number, number, number] = [2.15, 2.62, 3.4], ROUND_SOOT: [number, number, number] = [1.6, 1.9, 2.4];
+/** smooth shafts of the wall's own limestone (photograph of 2002, docs/refs/exteriors.md) */
+const R = M, ROUND = LIME, ROUND_SOOT = SOOT;
 /** the columns' centres stand D out from the wall */
-const D = 1.25, SHAFT0 = 1.35, SHAFT1 = 11.1, CAP = 11.95, TOP = 14.6;
+const D = 1.25, SHAFT0 = 0.85, SHAFT1 = 11.1, CAP = 11.95, TOP = 14.6;
 
 export function hotelPortico(a: [number, number], b: [number, number], c: number, STEP: number) {
   return (k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools) => {
@@ -16,9 +18,9 @@ export function hotelPortico(a: [number, number], b: [number, number], c: number
     const W = STEP * 2.5 + 0.95, seg = lod === 2 ? 6 : lod ? 12 : 24;
     for (let i = 0; i < 6; i++) {
       const s = c + (i - 2.5) * STEP; paint(ROUND, 0.72);
-      k.box(R, s - 0.75, s + 0.75, -0.5, 0.95, D - 0.75, D + 0.75, ['back', 'bottom'], 0.8, 0.5); // plinth, darkest at the walk
-      if (lod < 2) { paint(ROUND, 0.7); k.lathe(R, [s, 0.95, D], [0, 1, 0], [[0.72, 0], [0.74, 0.1], [0.66, 0.17], [0.63, 0.25], [0.68, 0.31], [0.66, 0.4]], seg, [false, false]); }
-      paint(ROUND, 0.86); k.lathe(R, [s, lod === 2 ? 0.95 : SHAFT0, D], [0, 1, 0], lod === 2 ? [[0.56, 0], [0.48, SHAFT1 - 0.95]] : [[0.57, 0], [0.57, 3.2], [0.535, 6.6], [0.48, SHAFT1 - SHAFT0]], seg, [false, false]);
+      k.box(R, s - 0.75, s + 0.75, -0.5, 0.45, D - 0.75, D + 0.75, ['back', 'bottom'], 0.8, 0.5); // plinth, darkest at the walk
+      if (lod < 2) { paint(ROUND, 0.7); k.lathe(R, [s, 0.45, D], [0, 1, 0], [[0.72, 0], [0.74, 0.1], [0.66, 0.17], [0.63, 0.25], [0.68, 0.31], [0.66, 0.4]], seg, [false, false]); }
+      paint(ROUND, 0.86); k.lathe(R, [s, lod === 2 ? 0.45 : SHAFT0, D], [0, 1, 0], lod === 2 ? [[0.56, 0], [0.48, SHAFT1 - 0.45]] : [[0.57, 0], [0.57, 3.2], [0.535, 6.6], [0.48, SHAFT1 - SHAFT0]], seg, [false, false]);
       if (lod < 2) { // the capital: an egg course, a scroll at each side, the slab over them
         paint(ROUND_SOOT, 0.8); k.lathe(R, [s, SHAFT1, D], [0, 1, 0], [[0.48, 0], [0.55, 0.06], [0.5, 0.12], [0.62, 0.4]], seg, [false, false]);
         paint(ROUND, 0.78); for (const q of [-1, 1]) k.lathe(R, [s + q * 0.58, SHAFT1 + 0.36, D - 0.6], [0, 0, 1], lod ? [[0.27, 0], [0.27, 1.2]] : [[0.27, 0], [0.27, 0.1], [0.19, 0.6], [0.27, 1.1], [0.27, 1.2]], lod ? 8 : 16, [true, true]);
@@ -33,8 +35,22 @@ export function hotelPortico(a: [number, number], b: [number, number], c: number
     k.box(M, s0, s1, CAP, CAP + 0.85, 0, F, ['back', 'top'], 0.8, 0.55); k.box(M, s0 - 0.05, s1 + 0.05, CAP + 0.85, TOP - 0.85, 0, F + 0.05, ['back', 'top'], 0.88, 0.8);
     if (lod < 2) { paint(SOOT, 0.7); for (const y of [0.28, 0.56]) k.box(M, s0 - 0.03, s1 + 0.03, CAP + y, CAP + y + 0.04, 0, F + 0.03, ['back']); const n = Math.round((s1 - s0) / 0.5); for (let i = 0; i < n; i++) { const s = s0 + ((i + 0.5) * (s1 - s0)) / n; k.box(M, s - 0.13, s + 0.13, TOP - 0.85, TOP - 0.55, F - 0.1, F + 0.28, ['back', 'top'], 0.8, 0.55); } }
     paint(LIME, 0.9); k.box(M, s0 - 0.1, s1 + 0.1, TOP - 0.85, TOP - 0.55, 0, F + 0.1, ['back', 'top'], 0.7, 0.6); k.box(M, s0 - 0.55, s1 + 0.55, TOP - 0.55, TOP, 0, F + 0.55, ['back'], 0.95, 0.4);
+    // a balustrade over the cornice, the name in gilt on the frieze, four flags on slanted poles over the marquee
+    if (lod < 2) {
+      paint(LIME, 0.92); k.box(M, s0, s1, TOP, TOP + 0.18, F - 0.35, F + 0.05, ['bottom', 'back']); k.box(M, s0, s1, TOP + 0.95, TOP + 1.13, F - 0.37, F + 0.07, []);
+      for (let i = 0; i < 6; i++) { const s = c + (i - 2.5) * STEP; k.box(M, s - 0.42, s + 0.42, TOP, TOP + 1.18, F - 0.4, F + 0.1, ['bottom']); if (i === 5) break; const n = Math.round((STEP - 0.84) / 0.34); for (let q = 0; q < n; q++) { const x = s + 0.42 + ((q + 0.5) * (STEP - 0.84)) / n; k.box(M, x - 0.075, x + 0.075, TOP + 0.18, TOP + 0.95, F - 0.24, F - 0.08, ['top', 'bottom'], 1, 0.7); } }
+      const NAME = 'HOTEL PENNSYLVANIA', h = 0.5; paint([0.42, 0.3, 0.1], 1); letters(k, 'paint', NAME, c, CAP + 0.85 + (TOP - 0.85 - CAP - 0.85 - h) / 2, F + 0.06, h, 0.03, 2, 0.22);
+      for (const i of [0.5, 1.5, 3.5, 4.5]) flag(k, c + (i - 2.5) * STEP, CAP - 2.6, D + 0.3, lod);
+    }
     canopy(c, STEP * 2 + 1.7, 4.1, 3.9, 'HOTEL PENNSYLVANIA');
   };
+}
+/** a flag hanging off a pole that leans out over the walk: thirteen stripes falling in folds, the blue field at the pole's head */
+function flag(k: Kit, s: number, y: number, d: number, lod: 0 | 1 | 2) {
+  const len = 4.4, up = 0.62, out = 0.785, P = (t: number): [number, number, number] => [s, y + t * len * up, d + t * len * out]; paint([0.5, 0.48, 0.42], 1); k.bar('paint', P(0), P(1), 0.055);
+  const drop = 2.9, V = lod ? 3 : 6, at = (i: number, v: number): [number, number, number] => { const p = P(0.34 + (i / 13) * 0.62); return [p[0] + Math.sin(i * 0.95 + v * 2.2) * 0.13 * v + 0.12 * v, p[1] - v * drop * (1 - 0.1 * Math.sin(i * 0.5)), p[2] - v * 0.35]; };
+  for (let i = 0; i < 13; i++) for (let j = 0; j < V; j++) { const v0 = j / V, v1 = (j + 1) / V, blue = i > 5 && v1 < 0.45, q = [at(i, v0), at(i + 1, v0), at(i + 1, v1), at(i, v1)], fold = 0.72 + 0.28 * Math.cos(i * 0.95 + v0 * 2.2);
+    paint(blue ? [0.03, 0.045, 0.16] : i % 2 ? [0.62, 0.6, 0.55] : [0.42, 0.035, 0.04], fold); k.poly('paint', q, [-1, 0, 0]); k.poly('paint', [...q].reverse(), [1, 0, 0]); }
 }
 /** what it casts from: six plain shafts a little inside the lit ones, the entablature, the marquee */
 export function porticoShadow(a: [number, number], b: [number, number], c: number, STEP: number) {
