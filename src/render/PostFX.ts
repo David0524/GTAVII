@@ -24,6 +24,7 @@ import { fxaa } from 'three/addons/tsl/display/FXAANode.js';
 import type { QualitySettings } from '../engine/quality';
 import { WetReflectionNode } from './WetReflections';
 import { wetU } from './wetness';
+import { shimmer } from './Shimmer';
 import { SteamNode } from './Steam';
 
 export const postUniforms = {
@@ -157,6 +158,7 @@ export class PostFX {
     if (this.ultra && this.ultraOn.traa) color = traa(color, this.scenePass.getTextureNode('depth'), this.scenePass.getTextureNode('velocity'), this.camera);
     // (the scene pass's alpha is the wet ground's mask, so nothing past this point may use it)
     let hdr: any = this.wet ? this.wet.resolve(color) : vec4(vec4(color).rgb, 1);
+    { const src = color.getTextureNode ? color.getTextureNode() : color; hdr = shimmer(hdr, src, this.scenePass.getTextureNode('depth'), this.camera as THREE.PerspectiveCamera); } // hot asphalt
     hdr = this.steam.over(hdr);
     // Clamp what feeds bloom/halation: the sun disc is enormous in HDR and would otherwise flood the whole
     // frame when looking toward the sunset. Lamps, neon and windows (~1-4) still bloom fully.
