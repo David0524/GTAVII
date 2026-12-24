@@ -3956,7 +3956,8 @@
   "dlg.side_collections_marked_2": {
    "to": {
     "l1": "char.teddy_arce",
-    "l2": "char.anna_moretti"
+    "l2": "char.anna_moretti",
+    "l3": "char.teddy_arce"
    }
   },
   "dlg.side_collections_marked_3": {
@@ -3974,23 +3975,27 @@
   "dlg.side_corner_pocket_1": {
    "to": {
     "l1": "npc.hotel_bar_regular",
-    "l2": "npc.arcade_patron"
+    "l2": "npc.arcade_patron",
+    "l3": "npc.arcade_patron"
    }
   },
   "dlg.side_corner_pocket_2": {
    "to": {
-    "l1": "player"
+    "l1": "npc.hotel_bar_regular",
+    "l2": "npc.arcade_patron"
    }
   },
   "dlg.side_desk_requests_1": {
    "to": {
     "l1": "char.teddy_arce",
+    "l1b": "char.teddy_arce",
     "l2": "npc.sro_resident"
    }
   },
   "dlg.side_desk_requests_2": {
    "to": {
-    "l1": "player"
+    "l1": "player",
+    "l2": "player"
    }
   },
   "dlg.side_eleven_minutes_1": {
@@ -4024,7 +4029,8 @@
   "dlg.side_fence_wants_1": {
    "to": {
     "l1": "player",
-    "l2": "player"
+    "l2": "player",
+    "l3": "player"
    }
   },
   "dlg.side_fence_wants_2": {
@@ -4176,7 +4182,9 @@
   },
   "dlg.side_last_train_1": {
    "to": {
-    "l1": "player"
+    "l1": "player",
+    "l2": "player",
+    "l3": "player"
    }
   },
   "dlg.side_last_train_2": {
@@ -4304,11 +4312,14 @@
   "dlg.side_numbers_runner_1": {
    "to": {
     "l1": "player",
+    "l1b": "player",
     "l2": "player"
    }
   },
   "dlg.side_numbers_runner_2": {
    "to": {
+    "l0a": "player",
+    "l0b": "player",
     "l1": "player"
    }
   },
@@ -4662,11 +4673,14 @@
   "dlg.side_stunt_1": {
    "to": {
     "l1": "player",
+    "l1b": "player",
     "l2": "player"
    }
   },
   "dlg.side_stunt_2": {
    "to": {
+    "l0a": "player",
+    "l0b": "player",
     "l1": "player"
    }
   },
@@ -4702,11 +4716,15 @@
   "dlg.side_telegrams_1": {
    "to": {
     "l1": "player",
-    "l2": "player"
+    "l2": "player",
+    "l3": "player"
    }
   },
   "dlg.side_telegrams_2": {
    "to": {
+    "l0a": "player",
+    "l0b": "player",
+    "l0c": "player",
     "l1": "player"
    }
   },
@@ -4770,12 +4788,14 @@
   "dlg.side_ticker_1": {
    "to": {
     "l1": "player",
-    "l2": "player"
+    "l2": "player",
+    "l3": "player"
    }
   },
   "dlg.side_ticker_2": {
    "to": {
     "l1": "char.delphine_moore",
+    "l1b": "char.delphine_moore",
     "l2": "npc.ticker_editor"
    }
   },

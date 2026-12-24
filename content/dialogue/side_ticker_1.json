@@ -13,6 +13,12 @@
       "speaker": "npc.ticker_editor",
       "emotion": "rapid",
       "text": "Radio's on. Listen to the cops. They'll tell you where the news is."
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.ticker_editor",
+      "emotion": "rapid",
+      "text": "Page four's set around a lost parrot. Get me something, or the parrot runs."
     }
   ]
 }

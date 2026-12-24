@@ -7,6 +7,18 @@
       "speaker": "npc.subway_rider",
       "emotion": "tipsy",
       "text": "Is this the last train? To Twenty-Third? I can't miss it. My cat has opinions."
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.subway_rider",
+      "emotion": "squinting",
+      "text": "What did the loudspeaker say? I got 'express,' 'Queens' and 'sorry.'"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.subway_rider",
+      "emotion": "tipsy",
+      "text": "That man heard 'local.' That one heard his name. I'm going with you."
     }
   ]
 }

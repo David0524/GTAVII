@@ -104,7 +104,7 @@ All 92 read as text, not played. Most pass and should be left alone; the best ar
 **One plain mistake, already corrected:** *Which Way's Up?* sent the Ohio couple "two blocks up, east side of Fifth". The Empire State stands two long
 blocks east of where they ask, on the west side of Fifth. A New Yorker would have winced.
 
-Ten generic ones, the most gained first. Nothing below is written yet.
+Ten generic ones, the most gained first. 
 
 | # | Story | Why it is generic | What would make it this city | Needs |
 |---|---|---|---|---|
@@ -119,4 +119,5 @@ Ten generic ones, the most gained first. Nothing below is written yet.
 | 9 | *Marty's Want List* | A fence with a list | Everything in the back room still has its last owner's note on it: "Property of Room 6", "Do not touch, Morris" | 1 line, props |
 | 10 | *Marked Money* | Marked bills in envelopes | Anna Moretti counts the envelope in front of him, wets her thumb, and stops at the one that feels too new | 2 lines |
 
-About 26 lines and no new story steps, except that 1 and 2 get a short talk at each stop.
+**Written 24 Dec**, approved the same day: 23 lines, table in `SIDE_TOUCH.md`. No new talks, places or people, so 1 and 2 are told by the clerk and by Earl
+instead of at the doors, and 10 has Anna daring Teddy to count it out loud.
