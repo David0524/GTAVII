@@ -52,16 +52,16 @@ const NEAR_SPEAKER = 4.6;
 export function arrivalYaw(ray: Ray, p: P, heading: number): number {
   let best = heading, top = -1;
   for (const k of [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.57, -1.57, 2, -2, 2.6, -2.6]) {
-    const y = heading + k, arm = Math.min(...[-0.12, 0, 0.12].map((o) => ray(p.x, p.y + 1.45, p.z, Math.sin(y + o), 0.05, Math.cos(y + o), 3) ?? 3)), score = arm - Math.abs(k) * 0.35 - (arm > 1.2 ? beside(ray, p, y, arm) : 0);
+    const y = heading + k, arm = Math.min(...[-0.12, 0, 0.12].map((o) => ray(p.x, p.y + 1.45, p.z, Math.sin(y + o), 0.05, Math.cos(y + o), 3) ?? 3)), score = arm - Math.abs(k) * 0.35 - (arm > 1.2 ? Math.min(1, beside(ray, p, y, arm)) : 1.2);
     if (score > top + 0.05) { top = score; best = y; }
   }
   return best;
 }
-/** what stands at the sides of the lens, near enough to fill part of the picture: 0 for nothing, 0.4 for each of six looks that is blocked within 1.7 m
+/** what stands at the sides of the lens, near enough to fill part of the picture: 0 for nothing, 0.4 for each of six looks that is blocked within 2.4 m
  *  (the opening gave the player a view whose left sixth was the pale column beside the lens) */
 function beside(ray: Ray, p: P, y: number, arm: number): number {
   const r = arm - 0.15, x = p.x + Math.sin(y) * r + Math.cos(y) * 0.4, z = p.z + Math.cos(y) * r - Math.sin(y) * 0.4; let n = 0;
-  for (const a of [0.3, 0.5, 0.75, -0.3, -0.5, -0.75]) if (ray(x, p.y + 1.55, z, -Math.sin(y + a), 0, -Math.cos(y + a), 1.7) !== null) n++; return n * 0.4;
+  for (const a of [0.35, 0.6, 0.85, -0.35, -0.6, -0.85]) if (ray(x, p.y + 1.55, z, -Math.sin(y + a), 0, -Math.cos(y + a), 2.4) !== null) n++; return n * 0.4;
 }
 /** how far apart the lead and the other stand in the picture (tangent; to the right is plus), by a lens `r` behind the lead and `sh` over his right
  *  shoulder that looks `k` past the other */
