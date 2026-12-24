@@ -41,6 +41,8 @@ export type AskChoice = (choices: { id: string; text: string; confirm?: string; 
 const FACE = typeof location === 'undefined' || new URLSearchParams(location.search).get('face') !== '0';
 const unit = (x: number, z: number): [number, number] => { const L = Math.hypot(x, z) || 1; return [x / L, z / L]; };
 
+/** How long a scene waits, behind black, for its own people. Past it something has failed: it says so and starts. */
+const CAST_WAIT_MS = 60_000;
 export class CinematicPlayer {
   tl: Timeline | null = null;
   scene: Cutscene | null = null;
@@ -125,21 +127,27 @@ export class CinematicPlayer {
   }
   private async start(id: string, opts: PlayOptions, mine: () => void) {
     this.scene = null;
+    // from here the player has no hands on the lead: held keys walked him 3.6 m off his mark while the cast loaded
+    this.host.freezePlayer?.(true);
+    const dark = setTimeout(() => this.darken(), 350);
+    try {
     const { scene, dialogue, choices, speaker, docs } = await loadCutscene(id); mine();
     this.choicesOf = choices; this.held.clear(); this.waiting = false; this.skipping = false;
     this.scene = scene; this.opts = opts;
     // its set dressing variants first (interiors build them on cine.<scene> flags, e.g. cine.m02_crullers: the bakery box)
     this.flags = [`cine.${id.replace(/^cut\./, '')}`, ...(scene.flags ?? [])]; this.host.cutsceneFlags?.(this.flags);
-    // the cast's cutscene detail (characters preloadCine: High on every tier), at most 15 s, alongside the room below
+    // the cast's own heads, hair and clothes (characters preloadCine), alongside the room below, behind black. The scene waits for
+    // them: after 15 s it used to start anyway, and Teddy played half of M1 with a stranger's head
     const castIds = [...new Set(Object.values(scene.cast ?? {}).map((c) => c.cast).filter((c) => c.startsWith('char.')))];
     const detail = this.host.actors?.preload && castIds.length ? this.host.actors.preload(castIds).catch(() => undefined) : null;
     this.recast = false; let timedOut = false;
-    const castReady = detail ? Promise.race([detail, new Promise((r) => setTimeout(r, 15000)).then(() => { timedOut = true; })]) : null;
+    const castReady = detail ? Promise.race([detail, new Promise((r) => setTimeout(r, CAST_WAIT_MS)).then(() => { timedOut = true; })]) : null;
     // an interior scene waits for its room (at most 20 s: a slow build still plays, just on the shell)
     if (scene.interior && this.host.cutsceneInterior) await Promise.race([this.host.cutsceneInterior(scene.interior), new Promise((r) => setTimeout(r, 20000))]);
     if (castReady) await castReady;
     mine();
     // later than that: the bodies are swapped at the next cut, so a slow phone doesn't play the whole scene on crowd detail
+    if (timedOut) console.warn(`cutscene ${id}: the cast (${castIds.join(', ')}) did not load in ${CAST_WAIT_MS / 1000} s; it starts with what is there`);
     if (timedOut) void detail!.then(() => { if (this.playing && this.scene === scene) this.recast = true; });
     this.host.cutsceneCast?.(castIds);
     const props = (scene as { props?: import('./schema').CutsceneProp[] }).props;
@@ -160,7 +168,6 @@ export class CinematicPlayer {
     if (!this.tl.shots.length) throw new Error(`cutscene ${id}: no shot plays in this state`);
     this.t = opts.startAt ?? 0; this.playing = true; this.paused = !!opts.paused; this.skipHeld = 0; this.lastLine = '\u0000' /* not '': a scene that opens in silence kept the last scene's final line on screen */; this.voicedT = -1;
     if (this.host.camera) { this.cam = this.host.camera.acquire('cinematics'); this.restoreFov = this.cam.fov; }
-    this.host.freezePlayer?.(true);
     this.host.playerVisible?.(false);
     this.spawnActors();
     this.fx.style.display = ''; this.fx.classList.toggle('touch', this.host.input.activeDevice === 'touch');
@@ -171,6 +178,12 @@ export class CinematicPlayer {
     // straight after a load opened on several seconds of flat grey under live subtitles); paused plays (the rigs) skip it
     this.warmUntil = this.host.sceneReady && !opts.paused ? performance.now() + 20000 : 0; this.warmFadeT = -1; this.warmT0 = performance.now(); this.readySince = 0;
     this.apply(0);
+    } finally { clearTimeout(dark); }
+  }
+  /** Black while a scene's people and room load, when that takes more than a moment. The first frame takes it off (apply). */
+  private darken() {
+    this.fx.style.display = ''; (this.fx.querySelector('.cine-skip') as HTMLElement).style.display = 'none'; this.fx.querySelector('.cine-skiphint')!.innerHTML = '';
+    this.fx.style.setProperty('--bar', '0px'); (this.fx.querySelector('.cine-sub') as HTMLElement | null)?.style.setProperty('opacity', '0'); (this.fx.querySelector('.cine-fade') as HTMLElement).style.opacity = '1';
   }
 
   private recast = false; private castShot = -1;
@@ -456,6 +469,8 @@ export class CinematicPlayer {
     if (this.castShot !== si) { this.castShot = si; if (this.recast) { this.recast = false; for (const id of Object.keys(this.scene!.cast ?? {})) this.host.actors?.despawn(id); this.spawnActors(); } }
     const gp = this.gameplayPose(), joins = !!gp && !!(shot.camera?.fromGameplay || shot.camera?.toGameplay);
     const pose = tl.camera(this.t, joins ? { ...gp!, apart: this.isApart(shot, gp!.pos) } : gp); this.pose = pose;
+    const on = shot.camera?.on, j = on ? this.host.actors?.joint?.(on.actor, on.joint) : null;
+    if (j) { const d = [0, 1, 2].map((k) => j[k] - pose.look[k]); if (Math.hypot(...d) < 1) { pose.pos = pose.pos.map((v, k) => v + d[k]) as V3; pose.look = [...j] as V3; } }
     if (!shot.camera?.free) this.aimAtHead(pose, kindOf(shot.type));
     const cam = this.cam;
     if (cam) {
@@ -538,6 +553,7 @@ export class CinematicPlayer {
     if (!dt) this.bars = lbTarget;
     const barH = Math.max(0, (innerHeight - innerWidth / 2.39) / 2) * this.bars;
     this.fx.style.setProperty('--bar', `${barH.toFixed(1)}px`);
+    (this.fx.querySelector('.cine-skiphint') as HTMLElement).style.opacity = settings.get('cutsceneLetterbox') ? Math.max(0, this.bars * 4 - 3).toFixed(2) : ''; // it stands in the bar and goes with it, not off the edge of the picture
     this.fx.style.setProperty('--grain', String(((film.grain ?? 0.7) * settings.get('filmGrain') * 0.13).toFixed(3)));
     const fadeIn = film.fadeIn ?? 0, fadeOut = film.fadeOut ?? 0;
     const fade = fadeIn && local < fadeIn ? 1 - local / fadeIn : fadeOut && shot.durationSec - local < fadeOut ? 1 - (shot.durationSec - local) / fadeOut : 0;

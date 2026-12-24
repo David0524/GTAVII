@@ -607,7 +607,6 @@ export class MissionRuntime {
     if (this.active) { this.tick(dt, p); return; }
     this.askedT = Math.max(0, this.askedT - dt);
     if ((this.checkT -= dt) > 0) return; this.checkT = 0.5;
-    if (this.resumeSaved()) return;
     this.syncAct();
     if (this.resumeSaved()) return;
     for (const was of [...this.missions.values()]) {

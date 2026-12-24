@@ -331,8 +331,8 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
       title!.close(); root.state = 'play';
       // New game opens on M1's scene, which blends straight into play on the spawn shot.
       if (c.kind === 'new' && hasCutscene('m01_opening')) {
-        void root.playCutscene('m01_opening');
-        const t0 = performance.now(); while (!cinema.playing && performance.now() - t0 < 25000) await new Promise((r) => setTimeout(r, 100));
+        let over = false; void root.playCutscene('m01_opening').then(() => { over = true; });
+        const t0 = performance.now(); while (!cinema.playing && performance.now() - t0 < 90_000 && !over) /* the scene waits up to a minute for its own cast */ await new Promise((r) => setTimeout(r, 100));
       }
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
       veil.lift();

@@ -33,6 +33,7 @@ Changed on the way: the stair down in the 7th Avenue sidewalk at Penn Station is
 
 Checked: 1077 of 1077 tests (interiorsReach and neck-seam not run), tsc clean, indoor scenes 125 of 125, street 136 of 138 (M25 o4: his car is there to use now, the mission does not use it yet; M26 o7: Gus Wilkie).
 **Not seen in the browser yet:** all of it together. M4 is being played on it now, M1 and M2 on High come after.
+# The shared mission set (branch claude/gameplay-74-set)
 
 ## Set 3b, 24 December: a repair, take it over sets 2 and 3
 
