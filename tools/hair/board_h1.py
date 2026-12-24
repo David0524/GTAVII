@@ -2,12 +2,12 @@
 import sys, os
 from PIL import Image, ImageDraw, ImageFont
 S, O = sys.argv[1:3]; F = lambda n, b='': ImageFont.truetype(f'/usr/share/fonts/truetype/dejavu/DejaVuSans{b}.ttf', n)
-C = [('mi_sook_baek', 'Mi-sook Baek, 38', 'Sheet: "Black hair in a short permanent, neat and practical"', 18704), ('delphine_moore', 'Delphine Moore, 29', 'Sheet: "Short natural afro, cropped close"', 14898),
-     ('nick_varelas', 'Nick Varelas, 51', 'Sheet: "Thick iron-grey hair combed straight back with tonic"', 18848), ('bernard_ostrow', 'Bernard Ostrow, 69', 'Sheet: "Bald on top with a white fringe"', 7400)]
+C = [('mi_sook_baek', 'Mi-sook Baek, 38', 'Sheet: "Black hair in a short permanent, neat and practical"', 18906), ('delphine_moore', 'Delphine Moore, 29', 'Sheet: "Short natural afro, cropped close"', 15354),
+     ('nick_varelas', 'Nick Varelas, 51', 'Sheet: "Thick iron-grey hair combed straight back with tonic"', 18906), ('bernard_ostrow', 'Bernard Ostrow, 69', 'Sheet: "Bald on top with a white fringe"', 7320)]
 W, H, G = 480, 600, 24; os.makedirs(O, exist_ok=True)
 for id, name, sheet, tris in C:
     o = Image.new('RGB', (W * 6 + G, 130 + (H + 6) * 3), '#15130f'); d = ImageDraw.Draw(o)
-    d.text((14, 8), f'{name}: hair', font=F(36, '-Bold'), fill='#e8e0cc'); d.text((14, 56), sheet + '. The real game, High, WebGL2, 1 m, look=hdr, nothing retouched.', font=F(22), fill='#e8e0cc')
+    d.text((14, 8), f'{name}: hair', font=F(36, '-Bold'), fill='#e8e0cc'); d.text((14, 56), sheet + '. The real game, High, WebGL2, 1 m, look=hdr, nothing retouched. AFTER also has the faces chat\'s new skin and brows.', font=F(22), fill='#e8e0cc')
     d.text((14, 92), 'BEFORE', font=F(24, '-Bold'), fill='#e8b070'); d.text((W * 3 + G + 14, 92), f'AFTER: about {tris:,} triangles, 1 draw', font=F(24, '-Bold'), fill='#a8d088')
     for r, p in enumerate(('noon', 'lobby', 'night')):
         for k, side in enumerate(('before', 'after')):

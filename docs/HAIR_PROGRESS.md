@@ -30,10 +30,10 @@ belong to the faces chat (`docs/FACES_PROGRESS.md`), hats and clothes to the fir
 ## Cost (triangles; one draw at a time)
 | | close-up | about 3 m | about 10 m |
 |---|---|---|---|
-| Mi-sook, perm | 18,704 | 1,874 | about 380 |
-| Delphine, crop | 14,898 | 2,294 | 498 |
-| Nick, combed back | 18,848 | 1,852 | 366 |
-| Ostrow, fringe | about 7,400 | about 820 | about 180 |
+| Mi-sook, perm | 18,906 | 1,978 | 392 |
+| Delphine, crop | 15,354 | 2,272 | 506 |
+| Nick, combed back | 18,906 | 1,870 | 350 |
+| Ostrow, fringe | 7,320 | 842 | 158 |
 
 Building all three takes about 0.05-0.12 s a head here, in slices. The atlas is one WebP download, not yet KTX2.
 
