@@ -59,14 +59,21 @@ try {
     g.__groups = () => { const c: Record<string, number> = {}; g.__T74.scene.traverse((x: any) => { if (isR(x)) { const s = g.__sys(x); c[s] = (c[s] ?? 0) + 1; } }); return c; };
     g.__hide = (sys: string | null) => { g.__T74.scene.traverse((x: any) => { if (!isR(x)) return; if (x.__m !== undefined) { x.layers.mask = x.__m; delete x.__m; } if (sys && (sys === 'everything' || g.__sys(x).startsWith(sys))) { x.__m = x.layers.mask; x.layers.mask = 0; } }); };
   });
+  // the functions this tool hooks, as the game left them: a timing taken while any of them is still replaced is worthless (12-24)
+  await ev(() => { const g = window as any, R = g.__T74.renderer, B = R.backend; g.__asLeft = { _renderObjectDirect: R._renderObjectDirect, updateBinding: B.updateBinding, updateAttribute: B.updateAttribute, beginRender: B.beginRender, draw: B.draw };
+    g.__hooked = () => Object.entries(g.__asLeft).filter(([k, f]) => (k === '_renderObjectDirect' ? R : B)[k] !== f).map(([k]) => k);
+    g.__unhook = () => { for (const [k, f] of Object.entries(g.__asLeft)) (k === '_renderObjectDirect' ? R : B)[k] = f; }; });
   if (process.argv.includes('--keephooks')) await ev(() => { (window as any).__keephooks = true; });
   const measure = (sys: string | null) => ev(async ({ sys, n }: { sys: string | null; n: number }) => {
     const g = window as any, P = g.__perf, T = g.__T74, raf = () => new Promise((r) => requestAnimationFrame(r)), med = (z: number[]) => [...z].sort((x, y) => x - y)[z.length >> 1];
-    const fix = sys === 'fix'; g.__instfix = fix; for (const d of g.__fix?.dyn ?? []) d.usage = fix ? 35044 : 35048; g.__hide(fix ? null : sys); g.__nogpu = true; for (let k = 0; k < 15; k++) await raf(); const a = P.frames.length, s0 = P.sections.length, dr: number[] = [], tr: number[] = [];
+    const on = g.__hooked(); if (on.length && !g.__keephooks) throw new Error(`HOOKS LEFT ON while timing the loop: ${on.join(', ')}`); const fix = sys === 'fix'; g.__instfix = fix; for (const d of g.__fix?.dyn ?? []) d.usage = fix ? 35044 : 35048; g.__hide(fix ? null : sys); g.__nogpu = true; for (let k = 0; k < 15; k++) await raf(); const a = P.frames.length, s0 = P.sections.length, dr: number[] = [], tr: number[] = [];
     for (let k = 0; k < n; k++) { await raf(); if (k % 10 === 0 && sys && !fix) g.__hide(sys); dr.push(T.renderer.info.render.drawCalls); tr.push(T.renderer.info.render.triangles); }
     const F = P.frames.slice(a + 1).filter((f: number[]) => f[2] >= 0), S = P.sections.slice(s0), sec: Record<string, number> = {}; for (const k of new Set(S.flatMap((s: any) => Object.keys(s))) as Set<string>) sec[k] = med(S.map((s: any) => s[k] ?? 0));
     g.__hide(null); await raf(); await raf(); return { sys, cpu: med(F.map((f: number[]) => f[2])), p95: [...F.map((f: number[]) => f[2])].sort((x: number, y: number) => x - y)[Math.floor(F.length * 0.95)], frame: med(F.map((f: number[]) => f[1])), sec, draws: med(dr), tris: med(tr) };
   }, { sys, n: FRAMES }, 900, `measure ${sys}`);
+  if (process.argv.includes('--selftest')) { // the guard must refuse to time the loop with each of the hooks on, and accept it with none
+    const bad: string[] = []; for (const k of ['_renderObjectDirect', 'updateBinding', 'updateAttribute', 'beginRender', 'draw']) { await ev((k: string) => { const g = window as any, R = g.__T74.renderer, o = k === '_renderObjectDirect' ? R : R.backend, f = o[k]; o[k] = function (...a: any[]) { return f.apply(this, a); }; }, k); const r = await measure(null).then(() => 'timed', (e) => String(e)); if (!r.includes('HOOKS LEFT ON') || !r.includes(k)) bad.push(k); await ev(() => (window as any).__unhook()); }
+    if (await measure(null).then(() => false, () => true)) bad.push('refused without hooks'); console.log(bad.length ? `SELFTEST FAILED ${bad.join(', ')}` : 'SELFTEST passed: every leftover hook is refused'); if (bad.length) throw new Error('selftest'); }
   const clock = async (hh: number) => { await ev((m: number) => { const C = (window as any).__T74.worldClock; C.minutes = m; C.scale = 1; }, hh * 60 - 2); await page.waitForTimeout(2500); await ev(() => { (window as any).__T74.worldClock.scale = 0; }); await page.waitForTimeout(15_000); };
   const views: Record<string, unknown> = (meta.views = {}) as Record<string, unknown>;
   for (const [view, hh] of [['start 14:00', 14], ['start 22:00', 22], ['Herald Sq 14:00', 14]] as [string, number][]) {
@@ -92,7 +99,8 @@ try {
     // --loop: the loop time on its own, before anything is hooked. With --keephooks the --draws hooks stay on and it is measured
     // again: until 12-24 a stray comment left them on in every --draws run, and the loop times came after them
     const loop = async (tag: string) => { const R: any[] = []; for (let k = 0; k < ROUNDS; k++) R.push(await measure(null)); const mid = (z: number[]) => [...z].sort((x, y) => x - y)[z.length >> 1]; views[`${view} ${tag}`] = R; console.log(`\n## ${view} ${tag}: loop ${mid(R.map((r) => r.cpu)).toFixed(1)} ms (${R.map((r) => r.cpu.toFixed(1)).join(' ')}), render submit ${mid(R.map((r) => r.sec['render submit'] ?? 0)).toFixed(1)}, draws ${mid(R.map((r) => r.draws))}`); };
-    if (process.argv.includes('--loop')) await loop('clean');
+    if (process.argv.includes('--loop')) { await ev(() => { const g = window as any; g.__unhook(); g.__clean = g.__keephooks; g.__keephooks = false; }); await loop('clean'); await ev(() => { const g = window as any; g.__keephooks = g.__clean; }); }
+    if (process.argv.includes('--only-loop')) continue;
     // --prof: a CPU profile of the main thread without GPU work and without any timing hook: self time a frame by function
     if (process.argv.includes('--prof')) {
       const c2 = await page.context().newCDPSession(page); await c2.send('Profiler.enable'); await c2.send('Profiler.setSamplingInterval', { interval: 200 });
@@ -166,4 +174,4 @@ try {
 } catch (e) { meta.error = String(e); console.log('ERROR ' + String(e).slice(0, 500)); }
 meta.glErrors = glErr; console.log('GL errors ' + JSON.stringify(glErr)); meta.errs = errs; console.log('console errors ' + errs.length + ' ' + JSON.stringify(errs.slice(0, 5)));
 fs.writeFileSync(path.join(OUT, 'budget.json'), JSON.stringify(meta, null, 1));
-await Promise.race([browser.close(), new Promise((r) => setTimeout(r, 15000))]); stop(); prog(`wrote ${OUT}`); process.exit(0);
+await Promise.race([browser.close(), new Promise((r) => setTimeout(r, 15000))]); stop(); prog(`wrote ${OUT}`); process.exit(meta.error ? 1 : 0);

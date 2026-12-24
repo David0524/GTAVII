@@ -45,7 +45,9 @@ Compared with local 9.3.4 (ea523d31). WebGL2, SwiftShader, New Game, dialogue + 
 - **Dialogue:** three's own work 21-24 ms on both builds, GL calls 25 / 30 -> 7 ms.
 - `render:buildBudget.ts` in the tool's output is three's normal render time under a new name (engine wraps the call), not a new cost.
 
-### Main thread without GPU work: IN DOUBT, measured with the tool's hooks left on
+### WITHDRAWN: main thread without GPU work
+**Withdrawn 12-24.** The loop figures and the cost per system in this section were taken with the tool's own timing hooks left on, or timed through them. Counts (draws, MB sent) stand; milliseconds don't.
+
 `budget.ts --draws` drops the GPU work and times only the main thread. WebGL2, High, three runs per build, the last two pairs interleaved (old, new, new, old). Loop medians, ms:
 
 | | 9.3.4 | 2dc7a0e1 | means |
