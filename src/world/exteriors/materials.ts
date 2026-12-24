@@ -12,6 +12,8 @@ export interface ExtMat {
   roughness?: number; roughMul?: number; metalness?: number;
   /** large-scale 1974 weathering on textured masonry (0..1): soot patches, rain-washed streaks, a tone that drifts storey by storey */
   weather?: number;
+  /** the wall is laid piece by piece beyond the set's own reach: length and height of one brick or block (m), how strong (1), and the set's measured average (MEAN) */
+  grain?: [number, number]; grainAmp?: number; mean?: readonly [number, number, number];
   /** set in blocks: a mortar joint round each, 48 cm high and 96 long, every block fired its own shade */
   blocks?: boolean;
   /** paint over the set's metal: no metalness from the map, roughness at least 0.4 */
@@ -41,8 +43,8 @@ export function extAtlas<T extends { name: string }>(def: ExtMat, load: (base: s
  *  brick 22%, limestone 49%, brownstone 17%, dark stone 22%, enamel and painted piers 10 to 11%, slate 9%, iron 7%. Soot is applied once,
  *  as streaks and patches (nodes.ts weather, the streak decals). Too dark on screen is exposure's or the light's business, not paint's. */
 export const EXT_MATS: Record<MatKey, ExtMat> = {
-  brick: { set: 'textures/exteriors/brick_red_pressed', tile: 1.4, tint: [1.86, 2.49, 2.62], normalScale: 1.2, weather: 1 },
-  brick_soot: { set: 'textures/exteriors/brick_sooty', tile: 1.0, tint: [2.82, 3.85, 3.95], weather: 1 },
+  brick: { set: 'textures/exteriors/brick_red_pressed', tile: 1.4, tint: [1.86, 2.49, 2.62], normalScale: 1.2, weather: 1, grain: [0.215, 0.0725], grainAmp: 1, mean: [0.199, 0.0862, 0.0513] },
+  brick_soot: { set: 'textures/exteriors/brick_sooty', tile: 1.0, tint: [2.82, 3.85, 3.95], weather: 1, grain: [0.215, 0.0725], grainAmp: 0.85, mean: [0.0957, 0.0558, 0.0443] },
   stone: { set: 'textures/exteriors/stone_trim', tile: 1.2, tint: [1.37, 1.91, 2.33], roughMul: 1.05, normalScale: 0.5 },
   terracotta: { set: 'textures/exteriors/terracotta_unglazed', tile: 0.9, tint: [0.75, 0.62, 0.55], roughness: 0.8 },
   slate: { set: 'textures/exteriors/slate_roof', tile: 3.0, tint: [0.379, 0.43, 0.481] },
@@ -55,12 +57,12 @@ export const EXT_MATS: Record<MatKey, ExtMat> = {
   acunit: { set: 'textures/materials/cast_iron_painted', tile: 1.2, tint: [0.86, 0.82, 0.72], roughMul: 1.0, enamel: true, weather: 0.35 } /* lighter beige enamel: must read against the brick at 40 m */,
   awning: { set: null, tile: 1, color: [1, 1, 1], roughness: 0.92, kind: 'awning', doubleSide: true },
   gate: { set: null, tile: 1, kind: 'gate' }, // galvanized slats gone dull (nodes.ts)
-  brownstone: { set: 'textures/materials/brownstone', tile: 1.6, tint: [2.73, 3.38, 3.48], roughMul: 1.0, weather: 0.9 }, // 1850s Italianate fronts: weathered, spalled
-  brick_paint: { set: 'textures/exteriors/brick_painted', tile: 1.8, tint: [0.293, 0.389, 0.555], roughMul: 0.95, weather: 0.6 },
+  brownstone: { set: 'textures/materials/brownstone', tile: 1.6, tint: [2.73, 3.38, 3.48], roughMul: 1.0, weather: 0.9, grain: [0.9, 0.35], grainAmp: 0.5 }, // 1850s Italianate fronts: weathered, spalled
+  brick_paint: { set: 'textures/exteriors/brick_painted', tile: 1.8, tint: [0.293, 0.389, 0.555], roughMul: 0.95, weather: 0.6, grain: [0.215, 0.0725], grainAmp: 0.35 },
   lettering: { set: null, tile: 1, png: 'textures/exteriors/signs/lettering.png', roughness: 0.25, metalness: 0.8, kind: 'lettering' },
-  limestone: { set: 'textures/exteriors/limestone_ashlar', tile: 1.5, weather: 0.5, tint: [1.37, 1.43, 1.53], roughMul: 1.0, normalScale: 0.35, kind: 'rustic' },
-  limestone_smooth: { set: 'textures/exteriors/limestone_ashlar', tile: 1.5, weather: 0.45, tint: [1.4, 1.46, 1.53], roughMul: 1.0, normalScale: 0.35 },
-  terracotta_buff: { set: 'textures/exteriors/terracotta_glazed_buff', tile: 0.9, weather: 0.8, tint: [0.78, 0.8, 0.96], roughness: 0.55, blocks: true }, // cream to light buff glaze, clean 0.58 / 0.54 / 0.46 (red/blue 1.27, beside the limestone's 1.29); it was ochre at 2.4
+  limestone: { set: 'textures/exteriors/limestone_ashlar', tile: 1.5, weather: 0.5, grain: [1.2, 0.55], grainAmp: 0.45, mean: [0.3864, 0.3448, 0.2759], tint: [1.37, 1.43, 1.53], roughMul: 1.0, normalScale: 0.35, kind: 'rustic' },
+  limestone_smooth: { set: 'textures/exteriors/limestone_ashlar', tile: 1.5, weather: 0.45, grain: [1.1, 0.5], grainAmp: 0.4, mean: [0.3864, 0.3448, 0.2759], tint: [1.4, 1.46, 1.53], roughMul: 1.0, normalScale: 0.35 },
+  terracotta_buff: { set: 'textures/exteriors/terracotta_glazed_buff', tile: 0.9, weather: 0.8, grain: [0.96, 0.48], grainAmp: 0.4, mean: [0.7414, 0.6788, 0.4762], tint: [0.78, 0.8, 0.96], roughness: 0.55, blocks: true }, // cream to light buff glaze, clean 0.58 / 0.54 / 0.46 (red/blue 1.27, beside the limestone's 1.29); it was ochre at 2.4
   roadgrime: { set: null, tile: 1, color: [0.025, 0.022, 0.02], kind: 'roadgrime' },
   roadpatch: { set: 'textures/exteriors/asphalt_patched', tile: 2.2, color: [0.1, 0.098, 0.095], roughness: 0.85, kind: 'roadpatch' },
   manhole: { set: null, tile: 1, color: [0.07, 0.065, 0.06], roughness: 0.45, metalness: 0.55, kind: 'manhole' },

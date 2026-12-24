@@ -58,14 +58,17 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
    *  the street as soft fronts of their own width, tone and height, each pane hanging a little out of true, dark shopfronts at the foot and bright sky
    *  over the roofs. h = height on the glass (m above the sidewalk), pane = a whole number per pane. rgb, and how much of it covers the display. */
   const mirror = (h: N, pane: N): { rgb: N; amount: N } => {
-    const V: N = normalize(positionWorld.sub(cameraPosition)), Nh: N = normalize(vec3(normalWorld.x, 0, normalWorld.z)), vn: N = dot(V, Nh), R: N = V.sub(Nh.mul(vn.mul(2)));
+    const V: N = normalize(positionWorld.sub(cameraPosition)), Nh: N = normalize(vec3(T.normalWorldGeometry.x, 0, T.normalWorldGeometry.z)), vn: N = dot(V, Nh), R: N = V.sub(Nh.mul(vn.mul(2)));
     const cosV: N = abs(vn), tF: N = float(28).div(max(cosV, 0.1)), tip: N = hash(pane.mul(3).add(5)).sub(0.5), tipY: N = hash(pane.mul(3).add(6)).sub(0.5);
     const wave: N = sin(h.mul(2.3).add(pane.mul(1.7))); // drawn plate glass is never flat
     const fy: N = h.add(R.y.add(tipY.mul(0.05)).mul(tF)).add(wave.mul(0.15)), along: N = dot(positionWorld.add(R.mul(tF)), vec3(Nh.z, 0, Nh.x.negate())).add(tip.mul(tF).mul(0.12)).add(wave.mul(0.12)).add(4000);
     const c: N = along.div(8.5), i: N = floor(c), e: N = smoothstep(0.48, 0.52, fract(c)), at = (k: number): N => mix(hash(i.mul(7).add(k)), hash(i.add(1).mul(7).add(k)), e); // one front after another
     const tone: N = at(2), roofY: N = at(3).mul(12).add(12), wall: N = mix(vec3(0.12, 0.085, 0.07), vec3(0.2, 0.185, 0.165), at(5)).mul(tone.mul(1.3).add(0.9)); // (the far side stands in the sun as often as not)
     const front: N = mix(vec3(0.045, 0.045, 0.045), wall, smoothstep(3.2, 6, fy)), ground: N = mix(vec3(0.03, 0.03, 0.031), vec3(0.075, 0.073, 0.07), smoothstep(-6, -1, fy));
-    const skyD: N = mix(vec3(0.86, 0.91, 0.98), vec3(0.6, 0.72, 0.92), smoothstep(18, 70, fy)), open: N = smoothstep(-0.5, 0.5, fy.sub(roofY));
+    // the sky in the glass: pale at the roofs, a deep blue overhead that is darker than a sunlit wall, and clouds brighter than anything; each pane, leaning its own way, holds another piece of it
+    const el: N = R.y.add(tipY.mul(0.22)), vno = (x: N, y: N, k: number): N => { const a: N = floor(x), b: N = floor(y), u: N = smoothstep(0, 1, fract(x)), w: N = smoothstep(0, 1, fract(y)), h = (p: number, q: number): N => hash(a.add(p).add(b.add(q).mul(61)).add(k)); return mix(mix(h(0, 0), h(1, 0), u), mix(h(0, 1), h(1, 1), u), w); };
+    const cloud: N = smoothstep(0.5, 0.72, vno(along.div(17).add(tip.mul(1.6)), el.mul(5).add(pane.mul(0.37)), 900).mul(0.65).add(vno(along.div(5), el.mul(13), 1700).mul(0.35)));
+    const skyD: N = mix(mix(vec3(0.6, 0.68, 0.78), vec3(0.17, 0.27, 0.46), smoothstep(0.05, 0.6, el)), vec3(1.25, 1.22, 1.16), cloud).mul(0.7), open: N = smoothstep(-0.5, 0.5, fy.sub(roofY));
     const rgbD: N = mix(mix(ground, front, smoothstep(-0.8, 0.8, fy)), skyD, open), F1: N = float(0.04).add(float(0.96).mul(pow(float(1).sub(cosV), 5))), both: N = F1.mul(2).div(F1.add(1)); // both faces of the plate: 8% straight on, a fifth at 65 degrees
     const day: N = float(1).sub(ctx.lightsOn);
     return { rgb: mix(vec3(...SKY_NIGHT), rgbD.mul(dayLevel), day), amount: both.mul(mix(float(0.6), float(1), day)).clamp(0, 0.9) };
@@ -260,7 +263,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const room = def.room!;
     const lit: N = step(0.5, vc.r), seed: N = vc.r.sub(lit.mul(0.5)).div(0.49), halfW: N = vc.g, blindY: N = fract(vc.b).mul(6), paneH: N = floor(vc.b).div(20);
     // tangent frame from the (horizontal) wall normal: t = up × n keeps (t, up, n) right-handed like the kit's (s, y, d)
-    const n: N = normalize(vec3(normalWorld.x, 0, normalWorld.z));
+    const n: N = normalize(vec3(T.normalWorldGeometry.x, 0, T.normalWorldGeometry.z)); // (the wall's, not the leaning pane's)
     const t: N = normalize(cross(vec3(0, 1, 0), n));
     const V: N = normalize(positionWorld.sub(cameraPosition));
     const vx: N = dot(V, t), vy: N = V.y, vz: N = min(dot(V, n), -1e-3); // into the room
@@ -334,21 +337,21 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const blindBase: N = mix(mix(vec3(0.72, 0.66, 0.52), vec3(0.25, 0.34, 0.22), step(0.4, bk)), mix(vec3(0.8, 0.79, 0.74), vec3(0.42, 0.3, 0.19), step(0.85, bk)), step(0.65, bk));
     const blindC: N = blindBase.mul(select(seed.greaterThan(0.6), float(0.85).add(step(0.5, fract(py.mul(20))).mul(0.15)), float(1)));
     const litW: N = lit.mul(mix(dayLevel.mul(0.2), float(1), ctx.lightsOn)); // drawn shades and curtains: a lamp behind them hardly shows at noon
-    const blindE: N = blindC.mul(litW.mul(warm).mul(0.36).add(Eamb.mul(6)));
+    const blindE: N = blindC.mul(litW.mul(warm).mul(0.36).add(Eamb.mul(6).mul(mix(float(0.18), float(0.8), fract(seed.mul(61.7))))));
     const crook: N = px.div(max(halfW, 0.2)).mul(fract(seed.mul(11.3)).sub(0.5).mul(0.16)).mul(step(0.7, fract(seed.mul(4.7))));
-    const inBlind: N = step(blindY.add(crook), py);
+    const inBlind: N = step(blindY.add(crook), py), dayIn: N = Eamb.mul(6).mul(mix(float(0.18), float(0.8), fract(seed.mul(61.7)))); // (behind old glass a shade or curtain is a stop darker than the wall, and no two alike)
     // curtains (a plane 8 cm in): none, side drapes, a cafe curtain across the lower pane, sheer nets, or newspaper
     // taped over the glass (the SRO and the vacant floor); five fabric colours with sine folds; lined fabric glows when lit
     const cx: N = px.add(vx.mul(float(0.08).div(vz.negate()))), ck0: N = fract(seed.mul(7.3)), ck: N = ck0.mul(0.75).add(0.25).mul(step(paneH, 2.7)); // (three windows in ten bare, and the big arches of a lobby)
     const fab: N = fract(seed.mul(13.7));
     const curtBase: N = mix(mix(mix(vec3(0.42, 0.12, 0.08), vec3(0.5, 0.4, 0.18), step(0.2, fab)), mix(vec3(0.22, 0.3, 0.38), vec3(0.55, 0.5, 0.42), step(0.6, fab)), step(0.4, fab)), vec3(0.3, 0.42, 0.22), step(0.85, fab));
     const curtC: N = curtBase.mul(sin(cx.mul(38)).mul(0.18).add(0.82));
-    const curtE: N = curtC.mul(litW.mul(warm).mul(0.45).add(Eamb.mul(6)));
+    const curtE: N = curtC.mul(litW.mul(warm).mul(0.45).add(dayIn));
     const side: N = step(halfW.mul(0.62), abs(cx)).mul(step(0.45, ck)).mul(step(ck, 0.65));
     const cafe: N = step(py, 0.72).mul(step(0.65, ck)).mul(step(ck, 0.78));
     const inCurt: N = max(side, cafe);
     const net: N = step(0.78, ck).mul(step(ck, 0.9));
-    const netC: N = vec3(0.78, 0.77, 0.72).mul(sin(cx.mul(90)).mul(0.06).add(0.94)).mul(litW.mul(warm).mul(0.35).add(Eamb.mul(6)));
+    const netC: N = vec3(0.78, 0.77, 0.72).mul(sin(cx.mul(90)).mul(0.06).add(0.94)).mul(litW.mul(warm).mul(0.35).add(dayIn.mul(0.8)));
     const newsp: N = step(0.985, ck);
     const paperC: N = vec3(0.55, 0.53, 0.48).mul(step(0.5, fract(py.mul(9).add(step(0.5, fract(px.mul(2.2))).mul(0.5)))).mul(0.18).add(0.72)).mul(litW.mul(warm).mul(0.25).add(Eamb.mul(4)));
     if (!isShop) interior = mix(mix(mix(mix(interior, netC, net.mul(0.7)), curtE, inCurt), paperC, newsp), blindE, inBlind);
@@ -361,8 +364,11 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     if (!isShop) {
       // what a window across a 1974 street shows: the houses opposite and, above their roofs, a sky far brighter than any room behind it. Old sashes
       // never hang true: each tips a little its own way, so one catches sky and the next brick
-      const M = mirror(positionWorld.y.sub(8), floor(seed.mul(997)).mul(2).add(step(paneH.mul(0.52), py)));
+      const pane: N = floor(seed.mul(997)).mul(2).add(step(paneH.mul(0.52), py)), M = mirror(positionWorld.y.sub(8), pane);
       refl = mix(M.rgb.mul(1.1), refl, ctx.lightsOn);
+      // the pane itself leans, up to a degree and a half, and old drawn glass bellies: sun and sky in it (the scene's own reflections) land differently in each
+      const tl = (k: number): N => hash(pane.mul(3).add(k)).sub(0.5).mul(0.05), bel: N = sin(py.mul(3.1).add(pane)).mul(0.006);
+      m.normalNode = normalize(T.cameraViewMatrix.mul(T.vec4(n.add(t.mul(tl(11).add(px.mul(0.012)))).add(vec3(0, 1, 0).mul(tl(12).add(bel))), 0)).xyz);
     }
     // 1974 window grime: a grey film, heavier toward the bottom of the pane
     const dirt: N = float(0.12).add(smoothstep(0.6, 0, py).mul(0.12));
@@ -655,14 +661,15 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     return m;
   }
   if (maps) {
-    const uvT: N = uv().div(K(def.tile));
+    const uvT: N = uv().div(K(def.tile)), grain = ctx.simpleGlass ? null : def.grain ?? null; // (Low keeps its plain walls)
     let alb: N = texture(maps.albedo, uvT).rgb.mul(K3(def.tint ?? [1, 1, 1]));
-    // from across a square the set's own light and dark places show as a grid at every repeat: there its average takes over, the weathering stays
-    const plainFar = /brick_(red|sooty)|limestone|terracotta_glazed/.test(def.set ?? '') ? smoothstep(22, 60, positionWorld.sub(cameraPosition).length()).toVar() : null, avg = (m: N): N => texture(m, uvT).level(float(12)); // (12: past the last, one pixel, in every size of the set; level 9 of the big ones still has 2 to 4 pixels a tile, the grid again)
-    if (plainFar) alb = mix(alb, avg(maps.albedo).rgb.mul(K3(def.tint ?? [1, 1, 1])), plainFar);
+    // from across a square the set's own light and dark places show as a grid at every repeat: there the wall is laid brick by brick instead (below)
+    // over the set's measured average: same contrast as a real wall at that distance, and nothing repeats
+    const plainFar = /brick_(red|sooty)|limestone|terracotta_glazed/.test(def.set ?? '') ? smoothstep(22, 60, positionWorld.sub(cameraPosition).length()).toVar() : null;
+    if (plainFar) alb = mix(alb, K3(def.mean ?? [0.2, 0.2, 0.2]).mul(K3(def.tint ?? [1, 1, 1])), plainFar);
     // overburnt bricks are as warm as the rest, only darker: on a wall toned toward gray their near-black came out blue
     if (/brick_(red|sooty)/.test(def.set ?? '')) alb = mix(alb, vec3(alb.r, min(alb.g, alb.r.mul(0.62)), min(alb.b, alb.r.mul(0.42))), smoothstep(0.2, 0.09, dot(alb, vec3(0.3, 0.59, 0.11))));
-    const orm0: N = texture(maps.orm, uvT), orm: N = plainFar ? mix(orm0, avg(maps.orm), plainFar) : orm0;
+    const orm0: N = texture(maps.orm, uvT), orm: N = plainFar ? mix(orm0, vec3(0.9, 0.82, 0), plainFar) : orm0;
     let rough: N = clamp(orm.g.mul(K(def.roughness !== undefined ? 0 : def.roughMul ?? 1)).add(K(def.roughness ?? 0)), K(def.enamel ? 0.4 : 0.05), 1); // a fixed roughness = the map times 0, plus it
     if (def.kind === 'rustic') {
       // rusticated ashlar: deep horizontal channels every 0.55 m, vertical joints every 1.2 m (staggered), shaded dark
@@ -694,11 +701,23 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
       // (runs gather in places a few bays wide and die out: even from edge to edge they looked brushed on; gone by 110 m, where they wove a cloth of tall blank walls)
       const streaks: N = wn(vec2(hz.mul(2.2), y.mul(0.11))).sub(0.5).mul(smoothstep(0.42, 0.78, wn(vec2(hz.mul(0.16).add(3.7), y.mul(0.075))))).mul(smoothstep(110, 45, positionWorld.sub(cameraPosition).length()));
       const storey: N = wn(vec2(hz.mul(0.06), y.div(3.4))).sub(0.5); // (soft: hard steps every storey and every 20 m crossed the streaks into a weave on tall blank walls)
-      const wf: N = float(1).add(blot.sub(0.5).mul(-0.5)).add(streaks.mul(0.32)).add(storey.mul(0.22));
+      const wf: N = float(1).add(blot.sub(0.5).mul(grain ? -0.14 : -0.5)).add(streaks.mul(0.32)).add(storey.mul(0.16));
       alb = alb.mul(mix(float(1), clamp(wf, 0.5, 1.35), K(def.weather)));
       // soot settles in patches and takes the colour with it: the same wall runs from its own red to a grey-brown
+      if (grain) {
+        // Measured on real brick about 100 m off (Poly Haven's rotes_rathaus panorama): 16% spread from pixel to pixel, still 10% over 8 pixels. So: every
+        // brick its own shade, then runs of a few bricks, then the bricklayer's days; each goes only when a pixel covers it, the broad ones never
+        const [gu, gv] = grain, far: N = positionWorld.sub(cameraPosition).length(), pxm: N = far.mul(0.0011), U: N = uv();
+        const ro: N = floor(U.y.div(gv)), col: N = floor(U.x.div(gu).add(fract(ro.mul(0.5)))), b1: N = hash(ro.mul(131.0).add(col)).sub(0.5), b2: N = hash(ro.mul(131.0).add(col).add(7919.0)).sub(0.5);
+        const one: N = smoothstep(2.4, 0.9, pxm.div(gv)), runs: N = wn(vec2(U.x.div(gu * 1.5), U.y.div(gv * 3.3))).sub(0.5), lay: N = wn(vec2(U.x.div(gu * 4.1).add(17), U.y.div(gv * 10.7))).sub(0.5), days: N = wn(vec2(U.x.div(3.9), U.y.div(2.6).add(9))).sub(0.5);
+        // mended places: a panel of newer or older brick, cut along the courses
+        const pc: N = vec2(U.x.div(6.1), U.y.div(4.3)), pi: N = floor(pc), pf: N = fract(pc), ph: N = pi.x.mul(37.0).add(pi.y.mul(113.0)), pa: N = vec2(hash(ph.add(1)), hash(ph.add(2))).mul(0.35).add(0.05), pb: N = pa.add(vec2(hash(ph.add(3)), hash(ph.add(4))).mul(0.4).add(0.12));
+        const jag: N = b1.mul(0.03), patch: N = step(pa.x.add(jag), pf.x).mul(step(pf.x, pb.x.add(jag))).mul(step(pa.y, pf.y)).mul(step(pf.y, pb.y)).mul(step(hash(ph.add(5)), 0.17)), pt: N = hash(ph.add(6)).sub(0.45);
+        const spread: N = b1.mul(one).mul(0.36).add(runs.mul(0.3)).add(lay.mul(0.3)).add(days.mul(0.2)).add(patch.mul(pt).mul(0.55)).mul(K(def.grainAmp ?? 1));
+        const seen: N = plainFar ? plainFar.mul(0.75).add(0.25) : float(1), hue: N = b2.mul(one).mul(0.16).add(lay.mul(0.14)).add(patch.mul(pt).mul(-0.2)).mul(seen).mul(K(def.grainAmp ?? 1));
+        alb = alb.mul(float(1).add(spread.mul(seen)).max(0.35)).mul(vec3(1, float(1).add(hue.mul(0.6)), float(1).add(hue))); }
       const grey: N = smoothstep(0.42, 0.8, wn(vec2(hz.mul(0.35).add(7.1), y.mul(0.22))).mul(0.6).add(wn(vec2(hz.mul(1.7), y.mul(1.1).add(3.3))).mul(0.4)));
-      alb = mix(alb, vec3(dot(alb, vec3(0.3, 0.59, 0.11))).mul(vec3(0.86, 0.78, 0.7)), grey.mul(K(def.weather)).mul(0.6));
+      alb = mix(alb, vec3(dot(alb, vec3(0.3, 0.59, 0.11))).mul(vec3(0.86, 0.78, 0.7)), grey.mul(K(def.weather)).mul(grain ? 0.12 : 0.6));
     }
     m.colorNode = alb.mul(vc);
     // (sound enamel is smooth: the set's peeling relief showed as the same patch under every shop window)

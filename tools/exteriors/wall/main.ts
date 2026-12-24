@@ -1,0 +1,22 @@
+/** One wall of the kit by itself, for tuning brick and glass without the game: a 12-storey hotel front in plain daylight, at ?d= meters. Not a picture of the game: its sky and
+ *  light are stand-ins. Shot by wall.ts */
+import * as THREE from 'three/webgpu'; import { ktx2Loader } from '../../../src/render/Textures'; import { buildHeroBuilding, type BuildingSpec } from '../../../src/world/exteriors/facade'; import { EXT_MATS } from '../../../src/world/exteriors/materials'; import { buildExtMaterial } from '../../../src/world/exteriors/nodes'; import type { MatKey } from '../../../src/world/exteriors/kit';
+/* eslint-disable @typescript-eslint/no-explicit-any */
+const q = new URLSearchParams(location.search), d = +(q.get('d') ?? 80), eve = q.get('eve') === '1', wall = (q.get('mat') ?? 'brick') as MatKey, W = window as any;
+(async () => {
+  const r = new THREE.WebGPURenderer({ antialias: true, forceWebGL: true }); r.setSize(1280, 720); document.body.appendChild(r.domElement); await r.init(); r.toneMapping = THREE.AgXToneMapping; r.toneMappingExposure = eve ? 1.25 : 0.95;
+  const sc = new THREE.Scene(), sky = document.createElement('canvas'); sky.width = 1024; sky.height = 512; const x = sky.getContext('2d')!, g = x.createLinearGradient(0, 0, 0, 256);
+  g.addColorStop(0, eve ? '#5878a8' : '#3f74b8'); g.addColorStop(1, eve ? '#f0c890' : '#c8dcf0'); x.fillStyle = g; x.fillRect(0, 0, 1024, 256); x.fillStyle = '#4a4641'; x.fillRect(0, 256, 1024, 256);
+  let s = 7; const R = () => ((s = (s * 16807) % 2147483647) / 2147483647); for (let i = 0; i < 260; i++) { x.fillStyle = `rgba(255,${eve ? 225 : 252},${eve ? 190 : 248},0.10)`; x.beginPath(); x.ellipse(R() * 1024, 60 + R() * 160, 20 + R() * 60, 8 + R() * 18, 0, 0, 7); x.fill(); }
+  for (let i = 0; i < 60; i++) { const v = 60 + R() * 90, h = 14 + R() * 40; x.fillStyle = `rgb(${v},${v * 0.9},${v * 0.8})`; x.fillRect(i * 17, 256 - h, 17, h); }
+  const env = new THREE.CanvasTexture(sky); env.mapping = THREE.EquirectangularReflectionMapping; env.colorSpace = THREE.SRGBColorSpace; sc.background = env; sc.environment = env; sc.environmentIntensity = 0.9;
+  const sun = new THREE.DirectionalLight(eve ? 0xffc890 : 0xfff3e2, eve ? 2.6 : 3.4); sun.position.set(eve ? -60 : -30, eve ? 22 : 60, 50); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); const c = sun.shadow.camera; c.left = -45; c.right = 45; c.top = 55; c.bottom = -20; c.far = 250; sun.shadow.bias = -0.0005; sc.add(sun);
+  const spec = { id: 'testwall', name: 'test wall', address: '', gameId: 77, bbox: [-20, 20, -10, 0], floors: [{ kind: 'paired', h: 4.4, mat: 'limestone_smooth', w: 1, sill: 0.8, head: 3.4, courseAbove: 0.4, trim: 'limestone_smooth' }, ...Array.from({ length: 11 }, () => ({ kind: 'paired', h: 3.5, mat: wall, w: 0.95, sill: 0.8, head: 2.7 }))], cornice: { h: 1.6, proj: 0.8, frieze: 'limestone_smooth', corbel: 'limestone_smooth', cap: 'stone' }, roofH: 46, reveal: 0.2, faces: [{ a: [-20, 0], b: [20, 0], kind: 'street', bay: 4, margin: 0.9 }] } as unknown as BuildingSpec;
+  const A = buildHeroBuilding(spec, 0, { night: true, seed: 1974, lod: 1 }).kit.finish() as any, L = await ktx2Loader(r as any), one = (f: string) => L.loadAsync(`/${f}.1024.ktx2`).then((t: any) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; if (f.endsWith('albedo')) t.colorSpace = THREE.SRGBColorSpace; return t; });
+  for (const [k, v] of Object.entries(A) as any) { const def = (EXT_MATS as any)[k]; if (!def || def.png || k === 'shadow' || k === 'relief' || /iron/.test(k) && k !== 'iron') continue;
+    const G = new THREE.BufferGeometry(); for (const [n, z] of [['position', 3], ['normal', 3], ['uv', 2], ['color', 3]] as const) G.setAttribute(n, new THREE.BufferAttribute(v[n], z)); G.setIndex(new THREE.BufferAttribute(v.index, 1));
+    const maps = def.set ? { albedo: await one(`${def.set}/albedo`), normal: await one(`${def.set}/normal`), orm: await one(`${def.set}/orm`) } : null, m = new THREE.Mesh(G, buildExtMaterial(THREE, def, maps as any, { lampE: THREE.TSL.vec3(0), lightsOn: THREE.TSL.float(0) } as any) as any);
+    m.castShadow = m.receiveShadow = !(m.material as any).transparent; m.receiveShadow = true; sc.add(m); }
+  const cam = new THREE.PerspectiveCamera(+(q.get('fov') ?? 32), 1280 / 720, 0.5, 600); cam.position.set(-d * 0.35, 1.7, d * 0.937); cam.lookAt(d > 100 ? 0 : -4, d > 100 ? 22 : 18, 0);
+  for (let i = 0; i < 5; i++) await r.renderAsync(sc, cam); W.done = 'ok';
+})().catch((e) => { W.done = String(e?.stack ?? e); });
