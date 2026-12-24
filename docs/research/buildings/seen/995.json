@@ -353,16 +353,47 @@
   },
   "26": {
    "address": "113 West 42nd Street",
-   "storeys": "about 20, not counted for certain",
+   "storeys": "about 20 (from the photograph)",
    "use": "offices",
    "front": "Needle-thin tower, hardly more than 8 m wide: dark brick, flat blank side walls standing free above its low neighbors, small stepped top; signs at street level.",
    "confidence": "C",
    "verdict": "wrong building",
    "why": "The game has an invented low house. A slender tower of about 20 storeys stood here, seen from all of Bryant Park.",
    "open": [
-    "Height and storeys: not in the records; needs another photograph.",
-    "The city's footprint is of a low shop built after 1990 on the same lot."
-   ]
+    "Height: about 65 m, give or take 6, reckoned from the photograph (lot about 8 m wide, narrowing toward the top). Not a measurement.",
+    "Demolished between the 1980s and 1996; no filing found."
+   ],
+   "heightM": 65,
+   "noRecord": true,
+   "bins": [
+    "none"
+   ],
+   "gameIds": [
+    1167
+   ],
+   "outline": [
+    [
+     -403.5,
+     -1595.2
+    ],
+    [
+     -395.1,
+     -1595.2
+    ],
+    [
+     -395.1,
+     -1564.7
+    ],
+    [
+     -403.5,
+     -1564.7
+    ],
+    [
+     -403.5,
+     -1595.2
+    ]
+   ],
+   "outlineFrom": "city lot outline (the footprint there is of a later shop on the same lot)"
   },
   "27": {
    "address": "111 West 42nd Street",

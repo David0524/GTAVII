@@ -16,6 +16,8 @@
    "confidence": "C",
    "outlineFrom": "city footprint record",
    "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
    "parts": [
     {
      "id": "body",
@@ -67,6 +69,8 @@
    "confidence": "C",
    "outlineFrom": "city footprint record",
    "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
    "parts": [
     {
      "id": "body",
@@ -130,6 +134,8 @@
    "confidence": "C",
    "outlineFrom": "city footprint record",
    "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
    "parts": [
     {
      "id": "body",
@@ -193,6 +199,8 @@
    "confidence": "C",
    "outlineFrom": "city footprint record",
    "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
    "parts": [
     {
      "id": "body",
@@ -236,6 +244,8 @@
    "confidence": "C",
    "outlineFrom": "city footprint record",
    "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
    "parts": [
     {
      "id": "body",
@@ -283,6 +293,8 @@
    "confidence": "C",
    "outlineFrom": "the city record's piece filed under lot 8 (BIN 1085979): which piece is No. 66 is assumed from width and position",
    "heightFrom": "storeys x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
    "parts": [
     {
      "id": "body",
@@ -338,6 +350,8 @@
    "confidence": "C",
    "outlineFrom": "the city record's piece filed under lot 8 (BIN 1085979): which piece is No. 70 is assumed from width and position",
    "heightFrom": "storeys x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
    "parts": [
     {
      "id": "body",

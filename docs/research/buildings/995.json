@@ -1026,28 +1026,28 @@
   "lotToday": [
    33
   ],
-  "bin": [
-   "1022595"
-  ],
+  "bin": [],
   "gameId": [
-   1167,
-   1168
+   1167
   ],
   "address": "113 West 42nd Street",
   "name": null,
   "built": null,
   "builtSource": null,
-  "demolished": 2007,
-  "heightM": null,
-  "storeys": "about 20, not counted for certain",
+  "demolished": null,
+  "heightM": 65,
+  "storeys": "about 20 (from the photograph)",
   "footprint": [
    {
-    "bin": "1022595",
-    "areaM2": 247,
+    "areaM2": null,
     "outline": [
      [
-      -395.4,
-      -1595.1
+      -403.5,
+      -1595.2
+     ],
+     [
+      -395.1,
+      -1595.2
      ],
      [
       -395.1,
@@ -1058,14 +1058,11 @@
       -1564.7
      ],
      [
-      -403.2,
+      -403.5,
       -1595.2
-     ],
-     [
-      -395.4,
-      -1595.1
      ]
-    ]
+    ],
+    "from": "city lot outline (the footprint there is of a later shop on the same lot)"
    }
   ],
   "use": "offices",
@@ -1085,8 +1082,8 @@
   ],
   "confidence": "C",
   "openQuestions": [
-   "Height and storeys: not in the records; needs another photograph.",
-   "The city's footprint is of a low shop built after 1990 on the same lot."
+   "Height: about 65 m, give or take 6, reckoned from the photograph (lot about 8 m wide, narrowing toward the top). Not a measurement.",
+   "Demolished between the 1980s and 1996; no filing found."
   ],
   "verdict": "wrong building",
   "why": "The game has an invented low house. A slender tower of about 20 storeys stood here, seen from all of Bryant Park."

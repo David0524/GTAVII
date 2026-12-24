@@ -30,7 +30,7 @@ def masses(block, recs, S):
             st = r['storeys'] if isinstance(r['storeys'], int) else None; top = r['heightM'] or (round(st * 3.5 + 1, 1) if st else None)
             if not top: continue
             bl.append({'building': g, 'new': new, 'replaces': r['gameId'], 'lot': f"{block}/{int(r['lot'][-4:])}", 'name': r['name'], 'address': r['address'], 'built': r['built'], 'storeys': r['storeys'], 'confidence': r['confidence'],
-                'outlineFrom': f.get('from', 'city footprint record'), 'heightFrom': 'record' if r['heightM'] else 'storeys x 3.5 m + 1 m: assumed', 'parts': [{'id': 'body', 'top': top, 'ring': f['outline']}]})
+                'outlineFrom': f.get('from', 'city footprint record'), 'heightFrom': 'record' if r['heightM'] else 'storeys x 3.5 m + 1 m: assumed', 'heightCertain': bool(r['heightM']), 'outlineCertain': f.get('from') is None, 'parts': [{'id': 'body', 'top': top, 'ring': f['outline']}]})
     json.dump(led, open(M + '/ids.json', 'w'), indent=0)
     json.dump({'note': f'Block {block}: what stood there in 1974 instead of the invented buildings. Metres above the sidewalk, rings in world x, z. "replaces" lists every game building on the same ground.', 'source': f'docs/research/buildings/{block}.json', 'buildings': bl}, open(f'{M}/{block}.json', 'w'), indent=1, ensure_ascii=False)
 if sys.argv[1] == '--status': status(); sys.exit()

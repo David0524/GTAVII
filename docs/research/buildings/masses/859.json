@@ -16,6 +16,8 @@
    "confidence": "C",
    "outlineFrom": "city footprint record",
    "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
    "parts": [
     {
      "id": "body",
@@ -63,6 +65,8 @@
    "confidence": "C",
    "outlineFrom": "city footprint record",
    "heightFrom": "storeys x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": true,
    "parts": [
     {
      "id": "body",
@@ -130,6 +134,8 @@
    "confidence": "C",
    "outlineFrom": "city footprint record",
    "heightFrom": "storeys x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": true,
    "parts": [
     {
      "id": "body",
@@ -173,6 +179,8 @@
    "confidence": "C",
    "outlineFrom": "city footprint record",
    "heightFrom": "storeys x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": true,
    "parts": [
     {
      "id": "body",
@@ -216,6 +224,8 @@
    "confidence": "C",
    "outlineFrom": "city footprint record",
    "heightFrom": "storeys x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": true,
    "parts": [
     {
      "id": "body",
@@ -259,6 +269,8 @@
    "confidence": "C",
    "outlineFrom": "city footprint record",
    "heightFrom": "storeys x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": true,
    "parts": [
     {
      "id": "body",
@@ -306,6 +318,8 @@
    "confidence": "C",
    "outlineFrom": "city footprint record",
    "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
    "parts": [
     {
      "id": "body",
@@ -349,6 +363,8 @@
    "confidence": "C",
    "outlineFrom": "city footprint record",
    "heightFrom": "storeys x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": true,
    "parts": [
     {
      "id": "body",
@@ -412,6 +428,8 @@
    "confidence": "C",
    "outlineFrom": "city footprint record",
    "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
    "parts": [
     {
      "id": "body",
@@ -455,6 +473,8 @@
    "confidence": "C",
    "outlineFrom": "city footprint record",
    "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
    "parts": [
     {
      "id": "body",
@@ -518,6 +538,8 @@
    "confidence": "C",
    "outlineFrom": "city footprint record",
    "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
    "parts": [
     {
      "id": "body",
@@ -565,6 +587,8 @@
    "confidence": "C",
    "outlineFrom": "city footprint record",
    "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
    "parts": [
     {
      "id": "body",

@@ -16,6 +16,8 @@
    "confidence": "C",
    "outlineFrom": "city footprint record",
    "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
    "parts": [
     {
      "id": "body",
@@ -64,6 +66,8 @@
    "confidence": "C",
    "outlineFrom": "Madison Avenue frontage from 158 to 168 split into six equal lots on the present footprint: assumed",
    "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": false,
    "parts": [
     {
      "id": "body",
@@ -108,6 +112,8 @@
    "confidence": "C",
    "outlineFrom": "Madison Avenue frontage from 158 to 168 split into six equal lots on the present footprint: assumed",
    "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": false,
    "parts": [
     {
      "id": "body",
@@ -152,6 +158,8 @@
    "confidence": "C",
    "outlineFrom": "Madison Avenue frontage from 158 to 168 split into six equal lots on the present footprint: assumed",
    "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": false,
    "parts": [
     {
      "id": "body",
@@ -196,6 +204,8 @@
    "confidence": "C",
    "outlineFrom": "Madison Avenue frontage from 158 to 168 split into six equal lots on the present footprint: assumed",
    "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": false,
    "parts": [
     {
      "id": "body",
@@ -240,6 +250,8 @@
    "confidence": "C",
    "outlineFrom": "Madison Avenue frontage from 158 to 168 split into six equal lots on the present footprint: assumed",
    "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": false,
    "parts": [
     {
      "id": "body",
@@ -284,6 +296,8 @@
    "confidence": "C",
    "outlineFrom": "Madison Avenue frontage from 158 to 168 split into six equal lots on the present footprint: assumed",
    "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": false,
    "parts": [
     {
      "id": "body",
@@ -328,6 +342,8 @@
    "confidence": "C",
    "outlineFrom": "city footprint record",
    "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
    "parts": [
     {
      "id": "body",
@@ -384,6 +400,8 @@
    "confidence": "C",
    "outlineFrom": "city footprint record",
    "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
    "parts": [
     {
      "id": "body",
@@ -448,6 +466,8 @@
    "confidence": "C",
    "outlineFrom": "city footprint record",
    "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
    "parts": [
     {
      "id": "body",
@@ -499,6 +519,8 @@
    "confidence": "C",
    "outlineFrom": "city footprint record",
    "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
    "parts": [
     {
      "id": "body",

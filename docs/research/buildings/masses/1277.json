@@ -17,6 +17,8 @@
    "confidence": "B",
    "outlineFrom": "city footprint record",
    "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
    "parts": [
     {
      "id": "body",
@@ -102,6 +104,8 @@
    "confidence": "B",
    "outlineFrom": "city footprint record",
    "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
    "parts": [
     {
      "id": "body",
@@ -157,6 +161,8 @@
    "confidence": "C",
    "outlineFrom": "city footprint record",
    "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
    "parts": [
     {
      "id": "body",
@@ -229,6 +235,8 @@
    "confidence": "C",
    "outlineFrom": "city footprint record",
    "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
    "parts": [
     {
      "id": "body",

@@ -16,6 +16,8 @@
    "confidence": "C",
    "outlineFrom": "city footprint record",
    "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
    "parts": [
     {
      "id": "body",
@@ -69,6 +71,8 @@
    "confidence": "C",
    "outlineFrom": "city footprint record",
    "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
    "parts": [
     {
      "id": "body",
@@ -150,6 +154,8 @@
    "confidence": "C",
    "outlineFrom": "city footprint record",
    "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
    "parts": [
     {
      "id": "body",
@@ -203,6 +209,8 @@
    "confidence": "C",
    "outlineFrom": "city footprint record",
    "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
    "parts": [
     {
      "id": "body",
@@ -263,6 +271,8 @@
    "confidence": "D",
    "outlineFrom": "ground of the present tower on lot 7501: assumed",
    "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": false,
    "parts": [
     {
      "id": "body",

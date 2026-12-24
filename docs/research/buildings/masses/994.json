@@ -16,6 +16,8 @@
    "confidence": "C",
    "outlineFrom": "ASSUMED: today's lot, divided in proportion to the house numbers (1451-55, 1457-63, 1465-67)",
    "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": false,
    "parts": [
     {
      "id": "body",
@@ -63,6 +65,8 @@
    "confidence": "C",
    "outlineFrom": "ASSUMED: today's lot, divided in proportion to the house numbers (1451-55, 1457-63, 1465-67)",
    "heightFrom": "storeys x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
    "parts": [
     {
      "id": "body",
@@ -104,6 +108,8 @@
    "confidence": "C",
    "outlineFrom": "city footprint record",
    "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
    "parts": [
     {
      "id": "body",

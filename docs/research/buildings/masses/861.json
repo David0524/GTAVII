@@ -16,6 +16,8 @@
    "confidence": "C",
    "outlineFrom": "footprint of the present tower on this lot: assumed to match the old building",
    "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": false,
    "parts": [
     {
      "id": "body",
@@ -67,6 +69,8 @@
    "confidence": "C",
    "outlineFrom": "city footprint record",
    "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
    "parts": [
     {
      "id": "body",
@@ -110,6 +114,8 @@
    "confidence": "C",
    "outlineFrom": "the part of the present footprint east of the record for No. 11: assumed",
    "heightFrom": "storeys x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
    "parts": [
     {
      "id": "body",
@@ -157,6 +163,8 @@
    "confidence": "C",
    "outlineFrom": "city footprint record",
    "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
    "parts": [
     {
      "id": "body",
@@ -220,6 +228,8 @@
    "confidence": "C",
    "outlineFrom": "city footprint record",
    "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
    "parts": [
     {
      "id": "body",
@@ -263,6 +273,8 @@
    "confidence": "C",
    "outlineFrom": "city footprint record",
    "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
    "parts": [
     {
      "id": "body",
