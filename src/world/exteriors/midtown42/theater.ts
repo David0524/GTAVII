@@ -106,7 +106,7 @@ export function marquee(k: Kit, M: Marquee, lod: Lod, t: FacadeTools) {
   // three pools of different width laid over each other, or the light would stop at a line beside the marquee
   const half = (M.s1 - M.s0) / 2, CURB = M.curb ?? 6.3, far = CURB + 4.2;
   for (const [g, p] of (lod === 2 ? [[half, 1.7]] : [[Math.max(0.3, half - 1.9), 0.62], [half - 0.3, 0.6], [half + 1.5, 0.5]]) as P2[]) {
-    const e = g + 3.1; k.rgb = [p, g, 0]; k.uvMap = (s, _y, d) => [s - c, 0.35 + (d * 3) / far]; t.pavePool(k, c - e, c + e, 0.02, CURB); // the sidewalk, then the roadway 15 cm lower, cars standing in it
+    const e = g + 3.1; k.rgb = [p, g, 0]; k.uvMap = (s, _y, d) => [Math.abs(s - c), 0.35 + (d * 3) / far]; /* (unsigned: across the middle strip it never reaches 0, where the shader lays a window bar's shadow) */ t.pavePool(k, c - e, c + e, 0.02, CURB); // the sidewalk, then the roadway 15 cm lower, cars standing in it
     for (let i = 0; i < 3; i++) { const a = c - e + (2 * e * i) / 3, b = a + (2 * e) / 3, y = (s: number, d: number) => { const q = k.w(s, 0, d), h = t.groundAt(q[0], q[2]); return h === null ? -0.13 : Math.max(-1, Math.min(0.8, h + 0.03 - q[1])); }; k.poly('pavespill', [[a, y(a, CURB), CURB], [a, y(a, far), far], [b, y(b, far), far], [b, y(b, CURB), CURB]], [0, 1, 0]); }
   }
   k.rgb = null; k.uvMap = null; paint(null, 1);
