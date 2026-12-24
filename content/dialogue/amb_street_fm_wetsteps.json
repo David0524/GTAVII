@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_fm_wetsteps",
+  "context": "Two readers waiting out the rain with books in their coats.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.night_reader",
+      "emotion": "protective",
+      "text": "The book's dry. That's what counts. I'll dry.",
+      "voice": "woman",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.night_reader",
+      "emotion": "dry",
+      "text": "It's two weeks overdue. So am I.",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

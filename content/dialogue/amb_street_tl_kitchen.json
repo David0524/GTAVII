@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_tl_kitchen",
+  "context": "Two kitchen workers on milk crates by a back door.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.cart_vendor",
+      "emotion": "tired",
+      "text": "Party of nine. Nine! At five to ten. All of them want the fish.",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.cart_vendor",
+      "emotion": "calm",
+      "text": "Is there fish?",
+      "voice": "man",
+      "age": "older",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.cart_vendor",
+      "emotion": "tired",
+      "text": "There's always fish at five to ten.",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_tq_busline",
+  "context": "Commuters pouring out of the bus terminal.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.bus_terminal_crowd",
+      "emotion": "sour",
+      "text": "An hour in the tunnel. I read the whole paper. I read the tire ads.",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.bus_terminal_crowd",
+      "emotion": "dry",
+      "text": "I did my nails. Both hands. Twice.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

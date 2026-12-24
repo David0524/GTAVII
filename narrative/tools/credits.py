@@ -107,13 +107,21 @@ characters | Quaternius animations | Our copies say CC0. The site's license, dat
 exteriors | Lettering drawn with DejaVu, Liberation and FreeFont typefaces | Only pictures of text ship, not the fonts. | Nothing.
 exteriors | Four newer wall and ground sets (brick_painted, limestone_ashlar, asphalt_patched, terracotta_glazed_buff) | CC0, but docs/CREDITS.md calls them "planned". | Move them to the table.
 """
-COVER = [  # path pattern | which line covers it ('ours' = made here, 'data' = map data, 'gone' = not in current builds)
- (r"public/audio/engines|public/audio/rec", "Freesound"), (r"public/audio", "ours"), (r"public/basis|public/characters/basis", "Basis Universal"),
- (r"public/characters/(rb|rbg|rbh|crowd|hair)/", "Rocketbox, ICT-FaceKit, MakeHuman"), (r"public/characters/moves", "100STYLE, ACCAD, Rocketbox"), (r"public/characters/anims", "Quaternius, Rocketbox"),
- (r"public/characters/fabric", "Poly Haven"), (r"public/characters/", "MakeHuman, ours"), (r"public/data/(ui|gi|interiors)", "ours"), (r"public/data", "data"),
- (r"public/fonts/(Archivo|Courier|Fraunces|League|OFL\.txt)", "gone"), (r"public/fonts", "Type"), (r"public/map", "data"), (r"public/(icons|ui|favicon|manifest|robots|[^/]+$)", "ours"),
- (r"public/models/interiors", "Poly Haven"), (r"public/textures/exteriors/(signs|window_variants)", "ours"), (r"public/textures/interiors/views", "ours"), (r"public/textures/interiors/salon", "Rocketbox"),
- (r"public/textures/(materials|exteriors|interiors|sky|streets)", "ambientCG, Poly Haven"), (r"public/vegetation|public/vehicles", "ambientCG, Poly Haven"), (r"art/", "owner's pictures"), (r"public/art/", "owner's pictures")]
+COVER = [  # (path pattern, the words of the credit line that covers it) or (pattern, "ours: why"). First match counts. A new library, font or data file
+ # that no row names fails tests/credits-cover.test.ts; add its credit above, then its row here. Fonts and data are named one by one on purpose.
+ (r"public/audio/", "Freesound"), (r"public/(basis|characters/basis)/", "Basis Universal"),
+ (r"public/characters/(rb|rbg|rbh|crowd|hair)/", "Microsoft Rocketbox"), (r"public/characters/moves\.bin", "100STYLE"), (r"public/characters/anims\w*\.bin", "Quaternius"),
+ (r"public/characters/fabric_", "Poly Haven fabric scans"), (r"public/characters/body\w*\.bin|public/characters/hair_(locks|clumps)", "MakeHuman"), (r"public/characters/(skins_|hair_strands|[^/]+\.(json|md|txt)$)", "ours: made by our own tools"),
+ (r"public/characters/", "MakeHuman"),
+ (r"public/data/(chunks/|streets\.json|world\.json|skyline\.bin|parks\.json|furniture\.json|lanes\.bin|curbtrash\.json|shopwork\.json|ui/places\.json|roadnoise\.bin|interiors/)", "OpenStreetMap"),
+ (r"public/data/terrain\.bin", "NYC Open Data"), (r"public/data/(gi/|ui/licences\.json)", "ours: light baked from our own scene; the license texts themselves"), (r"public/map/", "OpenStreetMap"),
+ (r"public/fonts/T74(Heros|HerosCn|Schola|Cursor)-", "TeX Gyre"), (r"public/fonts/LibreFranklin-", "Libre Franklin"), (r"public/fonts/PatrickHand-", "Patrick Hand"), (r"public/fonts/Caveat-", "Caveat"), (r"public/fonts/CedarvilleCursive-", "Cedarville Cursive"),
+ (r"public/fonts/[^/]+\.(txt|md|css)$", "ours: license texts and our own style sheet"),
+ (r"public/fonts/(Archivo|CourierPrime|Fraunces|LeagueGothic)-", "ours: old branches only, removed from the game"),
+ (r"public/(icons/|ui/|art/|[^/]+$)", "ours: icons, wordmark and pictures made for the game"), (r"public/models/interiors/", "ambientCG and Poly Haven"),
+ (r"public/textures/exteriors/(signs|window_variants)/", "ours: drawn by our own tools"), (r"public/textures/interiors/views/", "ours: pictures of our own city"), (r"public/textures/interiors/salon", "Microsoft Rocketbox"),
+ (r"public/textures/(materials|exteriors|interiors|sky|streets)/", "ambientCG and Poly Haven"), (r"public/(vegetation|vehicles)/", "ambientCG and Poly Haven"), (r"art/", "ours: made with ChatGPT by the owner; see CREDITS_AUDIT.md")]
+LIBS = {"three": "three.js", "@dimforge/rapier3d-compat": "Rapier", "meshoptimizer": "meshoptimizer", "earcut": "Earcut"}
 
 def scan():
     g = lambda *a: subprocess.run(["git", *a], cwd=R, capture_output=True, text=True).stdout
@@ -139,7 +147,10 @@ def main():
     al = " ".join(l["text"] for _, s in SECTIONS for l in s)
     for need in ("OpenStreetMap", "punkduck", "Elvaerwyn", "100STYLE", "ACCAD", "Microsoft", "USC Institute", "Binomial", "Dimforge", "GUST", "Kokoro", "do not endorse", "Modified"):
         if need not in al: err.append(f"missing: {need}")
-    doc = {"_note": "Built by narrative/tools/credits.py; edit there. `sections` has the shape of CREDITS in src/ui/data/credits.ts. `required` names the license that asks for the line: never shorten or drop those. `texts` lists the full license texts the screen must open. `closing` is the page after the last October visit, before the credits roll: one card at a time, the first line whose `if` holds.",
+    for w, l in [*COVER, *LIBS.items()]:
+        if not l.startswith("ours: ") and l not in al: err.append(f"covers {w}: no credit line says {l}")
+    doc = {"_note": "Built by narrative/tools/credits.py; edit there. `sections` has the shape of CREDITS in src/ui/data/credits.ts. `required` names the license that asks for the line: never shorten or drop those. `texts` lists the full license texts the screen must open. `covers`: which line stands for which shipped file or library, read by tests/credits-cover.test.ts. `closing` is the page after the last October visit, before the credits roll: one card at a time, the first line whose `if` holds.",
+           "covers": {"files": [{"path": p, "line": l} for p, l in COVER], "libraries": LIBS},
            "closing": CLOSING, "sections": [{"title": t, "lines": s} for t, s in SECTIONS], "texts": texts}
     rows = [[y.strip() for y in x.split(" | ")] for x in AUDIT.strip().splitlines()]
     assert all(len(r) == 4 for r in rows), [r for r in rows if len(r) != 4]

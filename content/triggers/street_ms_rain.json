@@ -1,0 +1,28 @@
+{
+  "id": "trigger.street_ms_rain",
+  "volume": {
+    "at": "5th Ave & W 25th St",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "08:00",
+      "19:00"
+    ],
+    "weather": [
+      "rain"
+    ]
+  },
+  "once": false,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_ms_rain",
+      "at": "5th Ave & W 25th St",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

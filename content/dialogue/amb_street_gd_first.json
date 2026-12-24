@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_gd_first",
+  "context": "Two machine operators at a coffee cart.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.garment_cutter",
+      "emotion": "proud",
+      "text": "Thirty-one years on collars. You wear a collar, you probably know my work.",
+      "voice": "woman",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.garment_cutter",
+      "emotion": "amused",
+      "text": "I do zippers. Nobody ever says thank you to a zipper.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

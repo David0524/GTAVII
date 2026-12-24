@@ -1,0 +1,18 @@
+{
+  "id": "dlg.m12_watching",
+  "context": "M12 o3b. Delphine two stools down, a camera in her bag. Why she is here. Her inner voice.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.delphine_moore",
+      "emotion": "inner",
+      "text": "There's my new collector. Lunch with a lady who hasn't touched her sandwich."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.delphine_moore",
+      "emotion": "inner",
+      "text": "Rule five: know where my money's going. And who it's eating with."
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_fm_doorman",
+  "context": "Two building men hosing the sidewalk.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.hotel_bellhop",
+      "emotion": "discreet",
+      "text": "Mr. Four-C left at six with a suitcase. Mrs. Four-C left at seven with a smile.",
+      "voice": "man",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.hotel_bellhop",
+      "emotion": "low",
+      "text": "And the dog?",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.hotel_bellhop",
+      "emotion": "discreet",
+      "text": "With me. Till somebody remembers.",
+      "voice": "man",
+      "age": "older",
+      "part": "a"
+    }
+  ]
+}

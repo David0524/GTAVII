@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_tq_awning",
+  "context": "A crowd that isn't going to the movies, under a marquee.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.rain_pedestrian",
+      "emotion": "defensive",
+      "text": "I'm not going in. I'm just standing here.",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.rain_pedestrian",
+      "emotion": "dry",
+      "text": "That's what they all say, dear. I'm waiting for the crosstown.",
+      "voice": "woman",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

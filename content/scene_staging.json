@@ -377,6 +377,17 @@
     {
       "mission": "mission.contact_sheet",
       "number": 5,
+      "objective": "o5d",
+      "script": "dlg.m05_herald",
+      "lead": "char.teddy_arce",
+      "place": "W 34th St & 6th Ave",
+      "mode": "voice",
+      "people": [],
+      "placeNotEntered": true
+    },
+    {
+      "mission": "mission.contact_sheet",
+      "number": 5,
       "objective": "o7b",
       "script": "dlg.m05_mayhew",
       "lead": "char.teddy_arce",
@@ -948,6 +959,16 @@
     {
       "mission": "mission.lunch_counter",
       "number": 12,
+      "objective": "o3b",
+      "script": "dlg.m12_watching",
+      "lead": "char.delphine_moore",
+      "place": "interior.herald_lunch_counter",
+      "mode": "voice",
+      "people": []
+    },
+    {
+      "mission": "mission.lunch_counter",
+      "number": 12,
       "objective": "o6",
       "script": "dlg.m12_delphine_calloway",
       "lead": "char.delphine_moore",
@@ -974,7 +995,7 @@
       "people": [
         {
           "who": "char.earl_poole",
-          "spot": "at his stand, under the street lamp",
+          "spot": "at his stand under the street lamp",
           "pose": "stand",
           "faces": "player"
         }

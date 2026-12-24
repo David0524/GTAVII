@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_gd_imports",
+  "context": "Two cutters walking to the subway.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.garment_cutter",
+      "emotion": "grim",
+      "text": "Shirt in the window, three ninety-five. I can't buy the cloth for that.",
+      "voice": "man",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.garment_cutter",
+      "emotion": "low",
+      "text": "Read the label. It's seen more of the world than I have.",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

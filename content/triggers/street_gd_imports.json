@@ -1,0 +1,30 @@
+{
+  "id": "trigger.street_gd_imports",
+  "volume": {
+    "at": "W 39th St & 8th Ave",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "16:30",
+      "18:30"
+    ],
+    "weather": [
+      "clear",
+      "overcast"
+    ],
+    "days": "weekday"
+  },
+  "once": false,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_gd_imports",
+      "at": "W 39th St & 8th Ave",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

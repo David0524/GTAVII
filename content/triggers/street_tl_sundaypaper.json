@@ -1,0 +1,30 @@
+{
+  "id": "trigger.street_tl_sundaypaper",
+  "volume": {
+    "at": "W 27th St & Broadway",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "09:00",
+      "13:00"
+    ],
+    "weather": [
+      "clear",
+      "overcast"
+    ],
+    "days": "weekend"
+  },
+  "once": false,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_tl_sundaypaper",
+      "at": "W 27th St & Broadway",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

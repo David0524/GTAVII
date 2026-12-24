@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_hp_lastdoor",
+  "context": "Office workers cutting through to the trains.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.evening_commuter",
+      "emotion": "breathless",
+      "text": "What time's the six-oh-four?",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.evening_commuter",
+      "emotion": "dry",
+      "text": "Six-oh-four. That's the trick of it.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.evening_commuter",
+      "emotion": "breathless",
+      "text": "Lady, I've ridden it nine years. It's never been six-oh-four.",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    }
+  ]
+}

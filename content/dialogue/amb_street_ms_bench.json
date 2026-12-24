@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_ms_bench",
+  "context": "Two regulars on the shady side of the park.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.park_sleeper",
+      "emotion": "precise",
+      "text": "That bench is shade till four. Then it's this one. Then I'm off.",
+      "voice": "man",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.night_reader",
+      "emotion": "respectful",
+      "text": "You ought to be running the railroad.",
+      "voice": "woman",
+      "age": "older",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.park_sleeper",
+      "emotion": "precise",
+      "text": "I did. Twenty-two years.",
+      "voice": "man",
+      "age": "older",
+      "part": "a"
+    }
+  ]
+}

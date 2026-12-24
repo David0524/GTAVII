@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_fm_sale",
+  "context": "Two shoppers with one very good shopping bag.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.shopper",
+      "emotion": "confiding",
+      "text": "I bought a handkerchief. For the bag. Look at the bag.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.shopper",
+      "emotion": "approving",
+      "text": "I've carried my lunch in one of those since Easter.",
+      "voice": "woman",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

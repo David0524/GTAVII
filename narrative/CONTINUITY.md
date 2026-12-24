@@ -33,13 +33,17 @@ Year claims per speaker (number, line). Ages come from the cast sheets and arche
 - `char.walter_hollis` · years at sea and i: 40 (char.walter_hollis.sample[0]), 40 (dlg.m02_hollis:l6)
 - `npc.cart_vendor` · years corner: 30 (dlg.side_permit_fight_1:l1)
 - `npc.cart_vendor` · years we fought over a: 30 (dlg.side_permit_fight_3:l1)
+- `npc.garment_cutter` · years on collars: 31 (dlg.amb_street_gd_first:l1)
 - `npc.hotel_bar_regular` · years i've come here: 40 (dlg.side_practice_chair_2:l1)
 - `npc.off_duty_cop` · years i walked sixth: 30 (dlg.side_vendor_tipsters_3:l2)
+- `npc.office_lunch_crowd` · years left: 6 (dlg.amb_street_ms_actuary:l1)
 - `npc.rail_buff` · years i conducted on: 31 (dlg.enc_high_line_1:l1)
 - `npc.sro_resident` · years at sea: 40 (dlg.amb_street_hollis_radio:l2)
 - `npc.stoop_husband` · years married and i pick: 20 (dlg.ev_stoop_opera:l_b)
 
 Errors: 0
 
-Warnings: 1
+Warnings: 3
+- dlg.amb_street_fm_doorman:l1: unknown name 'Mr. Four-C'
+- dlg.amb_street_fm_doorman:l1: unknown name 'Mrs. Four-C'
 - dlg.room_corwin_floor11_bathroom:l2: unknown name 'Mrs. Abel'

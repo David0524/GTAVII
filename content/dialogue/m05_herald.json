@@ -1,0 +1,18 @@
+{
+  "id": "dlg.m05_herald",
+  "context": "M5 o5d. 34th & Sixth, the lunch crowd. Lisle comes along the block. Teddy's inner voice.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.teddy_arce",
+      "emotion": "inner",
+      "text": "There. Gray suit, no hurry. The whole square steps aside for him."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.teddy_arce",
+      "emotion": "inner",
+      "text": "Not one look back. Nobody's ever followed him before."
+    }
+  ]
+}
