@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { MODELS } from '../src/vehicles/models';
+import { busRoute } from '../src/vehicles/gen/decals';
 import { getAsset, variantOf } from '../src/vehicles/assets';
 import { FLEET_LIVERIES, fleetLiveryIndex, fleetVariant } from '../src/vehicles/brands';
 import { doorData, onDoor } from '../src/vehicles/doors';
@@ -42,4 +43,10 @@ test("a mission's Moretti van: the lettering by name, on the firm's dark green",
   const v = fleetVariant('moretti'), s = MODELS.find((m) => m.id === 'bandbox')!;
   assert.equal(FLEET_LIVERIES[fleetLiveryIndex(v)], 'brand.moretti_sons_wholesale_florists');
   assert.equal(variantOf(s, v).paint, 0x1f3d2b);
+});
+
+test('a bus runs one line: its signs are chosen by the bus alone, and every line turns up', () => {
+  const seen = new Set<string>();
+  for (let s = 1; s < 200; s++) { const [n, , sign] = busRoute(s); assert.equal(busRoute(s)[0], n); assert.ok(sign.startsWith(`${n}  `)); seen.add(n); }
+  assert.equal(seen.size, 5);
 });

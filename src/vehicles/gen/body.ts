@@ -742,6 +742,8 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
       // the route number card behind the windscreen's kerb-side corner, lit like the roll sign
       const yr = m.beltY + 0.2, sr = lerp(gh.sA0, gh.sA1, 0.18);
       decals.push({ kind: 'route', pos: [halfW(sr) * 0.55, yr, Z(sr) + 0.12], normal: [0, 0, -1], w: 0.42, h: 0.26 });
+      // and the same line on the curb side, at the top of the first window behind the front door
+      decals.push({ kind: 'destSign', pos: [gh.roofHalfW - 0.05, lerp(m.beltY, gh.roofY, 0.68), Z(gh.sA1 + 1.24 + 0.88)], normal: [1, 0, 0], w: 0.96, h: 0.12 });
       // seated riders: an opaque interior card inside each side's window run (the side glass is see-through on a coach)
       const w0 = gh.sA1 + 1.24, w1 = gh.sC1 - 0.4, yc = lerp(m.beltY, gh.roofY, 0.42), hc = (gh.roofY - m.beltY) * 0.86;
       // and behind the windscreen: the driver, the fare box and the aisle running back (one card, 1.6 m in)

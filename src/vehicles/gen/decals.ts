@@ -31,7 +31,13 @@ const GOTHIC = '"T74 Heros Cn", "Arial Narrow", Impact, sans-serif';
 const MONO = '"T74 Cursor", "Courier New", monospace';
 const GROT = '"Libre Franklin", Helvetica, Arial, sans-serif';
 
-const ROUTES = ['34  CROSSTOWN', '42  CROSSTOWN', '6  AVENUE  UPTOWN', '7  AVENUE  DOWNTOWN', '23  CROSSTOWN', 'NOT IN SERVICE'];
+/** A coach's line: the number on the card behind the windshield, and where the roll signs (front and curb side) say it goes. */
+const ROUTES: [number: string, over: string, sign: string][] = [
+  ['34', 'CROSSTOWN', '34  CROSSTOWN'], ['42', 'CROSSTOWN', '42  CROSSTOWN'], ['23', 'CROSSTOWN', '23  CROSSTOWN'],
+  ['6', 'UPTOWN', '6  AVENUE  UPTOWN'], ['7', 'DOWNTOWN', '7  AVENUE  DOWNTOWN'],
+];
+/** One line per bus: every sign on it asks here. */
+export const busRoute = (seed: number) => ROUTES[Math.floor(rng(seed * 7919 + 8)() * ROUTES.length)];
 
 /** Backlit signs (a coach's roll sign and route card) by day: lit, not as bright as with the lamps on. */
 const DAY_LIT = 0.6;
@@ -144,18 +150,18 @@ function draw(kind: DecalAnchor['kind'], seed: number, onDark = false): { c: HTM
       g.fillStyle = '#0b0b0a'; g.fillRect(0, 0, 1024, 128);
       g.fillStyle = '#ffd98a'; g.font = `104px ${GOTHIC}`; g.textBaseline = 'middle'; g.textAlign = 'center';
       g.shadowColor = 'rgba(255,200,110,0.55)'; g.shadowBlur = 10;
-      g.fillText(ROUTES[Math.floor(r() * ROUTES.length)], 512, 68);
+      g.fillText(busRoute(seed)[2], 512, 68);
       return { c, emissive: true };
     }
     case 'route': {
-      // the route card behind the windscreen: the number big, the line's letter above it
+      // the route card behind the windscreen: the number big, which way it runs above it
       const c = canvas(256, 160), g = c.getContext('2d')!;
       g.fillStyle = '#121110'; g.fillRect(0, 0, 256, 160);
       g.strokeStyle = '#d8cfb6'; g.lineWidth = 6; g.strokeRect(8, 8, 240, 144);
-      const n = [34, 42, 23, 7, 6, 104][Math.floor(r() * 6)];
+      const [n, over] = busRoute(seed);
       g.fillStyle = '#ffd98a'; g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.font = `30px ${GOTHIC}`; g.fillText(n === 7 || n === 6 || n === 104 ? 'M' : 'CROSSTOWN', 128, 36);
-      g.font = `96px ${GOTHIC}`; g.fillText(String(n), 128, 102);
+      g.font = `30px ${GOTHIC}`; g.fillText(over, 128, 36);
+      g.font = `96px ${GOTHIC}`; g.fillText(n, 128, 102);
       return { c, emissive: true };
     }
     case 'busCab': {
