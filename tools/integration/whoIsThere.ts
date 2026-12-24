@@ -18,4 +18,18 @@ console.log(JSON.stringify(await page.evaluate(({ x, z, R }) => {
   const C = T.contact, shades: number[][] = []; const m = C?.mesh; if (m) { const a = m.instanceMatrix?.array; if (a) for (let i = 0; i < m.count; i++) if (Math.hypot(a[i * 16 + 12] - x, a[i * 16 + 14] - z) < R) shades.push([+a[i * 16 + 12].toFixed(2), +a[i * 16 + 14].toFixed(2)]); }
   return { peds: T.sim.peds.filter(near).map(pick), occupants: (T.sim.occupants ?? []).filter(near).map(pick), drawnBodies: drawn, staged: (C?.staged ?? []).filter(near).length, shades, shadeAttributes: m ? Object.keys(m.geometry.attributes) : null, player: T.player?.pos && [+T.player.pos.x.toFixed(2), +T.player.pos.z.toFixed(2)], mode: T.frameState?.mode };
 }, { x, z, R }), null, 1));
+// --spot=u,v (0..1 of the picture): hide one part of the scene after another and see which one changes the brightness there
+if (opt.spot) {
+  const [u, v] = opt.spot.split(',').map(Number), clip = { x: Math.round(320 * u) - 8, y: Math.round(180 * v) - 4, width: 16, height: 8 };
+  const frames = (n: number) => page.evaluate(async (k) => { const T = (window as any).__T74; for (let i = 0; i < k; i++) { const d = T.drawnFrames; await new Promise<void>((r) => { const t = () => (T.drawnFrames > d ? r() : requestAnimationFrame(t)); requestAnimationFrame(t); }); } }, n);
+  const bright = async () => page.evaluate(async (b64) => { const b = await createImageBitmap(await (await fetch('data:image/png;base64,' + b64)).blob()), c = new OffscreenCanvas(b.width, b.height), x = c.getContext('2d')!; x.drawImage(b, 0, 0); const d = x.getImageData(0, 0, b.width, b.height).data; let t = 0; for (let i = 0; i < d.length; i += 4) t += 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]; return t / (d.length / 4); }, (await page.screenshot({ clip })).toString('base64'));
+  await page.evaluate(() => { const T = (window as any).__T74, L: any[] = []; const add = (o: any, depth: number) => { L.push(o); if (depth > 0) for (const c of o.children) add(c, depth - 1); }; for (const c of T.scene.children) add(c, /^(world|interiors|streetFurniture|parks)$/.test(c.name) ? 2 : 0); (window as any).__parts = L.filter((o) => o.visible); });
+  const n = await page.evaluate('__parts.length') as number, base0 = await bright(), out: [number, string][] = []; console.log(`spot brightness ${base0.toFixed(1)}, ${n} parts`);
+  if (opt.pic) await page.screenshot({ path: opt.pic });
+  for (let i = 0; i < n; i++) {
+    const name = await page.evaluate((k) => { const o = (window as any).__parts[k]; o.__v = o.visible; o.visible = false; let q = o, t = ''; while (q && !q.isScene) { t = `${q.name || q.type}${q.userData?.chunk ? ' ' + q.userData.chunk : ''}/${t}`; q = q.parent; } return t; }, i);
+    await frames(2); const b = await bright(); if (Math.abs(b - base0) > 2) out.push([b - base0, name]); await page.evaluate((k) => { const o = (window as any).__parts[k]; o.visible = o.__v; }, i);
+  }
+  await frames(2); console.log('changes when hidden:', JSON.stringify(out.sort((x, y) => Math.abs(y[0]) - Math.abs(x[0])).slice(0, 14).map(([d, k]) => `${d > 0 ? '+' : ''}${d.toFixed(1)} ${k}`), null, 1));
+}
 await Promise.race([browser.close(), new Promise((r) => setTimeout(r, 10_000))]); process.exit(0);
