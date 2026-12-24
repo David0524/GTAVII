@@ -121,3 +121,11 @@ test('a superseded menu (answered null) frees the doors at once', async () => {
   answer!(null); await new Promise((res) => setTimeout(res, 0));
   assert.equal(r.e.state.phase, 'idle'); assert.equal(r.e.prompt(), 'Take the elevator');
 });
+
+test('nobody upstairs has the ride to beat him in the dark: he arrives as it ends, still black, once', () => {
+  const s0 = standPoint(tower, 0);
+  const r = rig([{ ...tower, stops: [tower.stops[0], tower.stops[2]] }], { x: s0.x, y: 0, z: s0.z });
+  r.e.use(); let up = 0, seen = 1; for (let t = 0; r.e.busy && t < 20; t += 1 / 60) { r.e.update(1 / 60); if (r.p.y > 30) { if (!up) seen = r.fades.at(-1)!; up += 1 / 60; } }
+  assert.equal(seen, 1, 'moved while black'); assert.ok(up > 0.5 && up < 1.1, `${up.toFixed(2)} s upstairs before the picture is back`);
+  assert.equal(r.log.filter((l) => l.startsWith('tp')).length, 1);
+});
