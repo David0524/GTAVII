@@ -44,7 +44,7 @@ export const STYLES: Record<StyleId, () => Style> = {
   },
   // thinning hair kept long on one side and combed over the top: the scalp shows through, the sides are full
   combover: () => {
-    const p: Part = { x: 0.62, back: -0.35 }, thin = (s: Spot) => smooth(22, 52, s.up) * smooth(165, 120, s.az) * smooth(-9, 4, toPart(s.d, p).mm), keep = (k: number) => (s: Spot) => (1 - thin(s) * (1 - k)) * (1 - burn(s));
+    const p: Part = { x: 0.62, back: -0.35 }, thin = (s: Spot) => smooth(22, 52, s.up) * smooth(138, 104, s.az) * smooth(-9, 4, toPart(s.d, p).mm), keep = (k: number) => (s: Spot) => (1 - thin(s) * (1 - k)) * (1 - burn(s));
     return {
       part: p, sway: 1.5, line: HAIRLINES.receding, shine: 0.35, coil: 0, cap: (s) => (0.95 - 0.87 * thin(s)) * (0.35 + 0.65 * smooth(0, 16, -toPart(s.d, p).mm + 30 * thin(s) + 30 * smooth(20, 40, Math.abs(toPart(s.d, p).mm)))), flow: fromPart(p, 0.12),
       vol: (s) => (0.35 + 0.65 * smooth(0, 16, s.inside)) * (0.55 + 0.45 * smooth(-60, 40, s.up)) * (1 - 0.45 * thin(s)), len: (s) => 0.35 + 0.65 * smooth(-60, 40, s.up),

@@ -32,7 +32,9 @@ export function setHairLow(on: boolean) { low = on; }
 const DETAIL = [1, 0.13, 0.02, 0.005], DETAIL_LOW = [0.3, 0.13, 0.02, 0.005], SWITCH = [0.0011, 0.0045, 0.016];
 
 function mesh(g: Groom, sc: Scalp, look: HairLook, o: HairOpts): THREE.SkinnedMesh {
-  o.press?.(g.position);
+  // under a hat only the strands are pressed: the scalp's tone lies on the skin and can't come through, and pressed into it, it left
+  // a strip of bare scalp under the hat's edge
+  if (o.press) { const p0 = Float32Array.from(g.position); o.press(g.position); for (let v = 0; v < g.vertexCount; v++) if (g.hA[v * 4 + 3] > 0.5) for (let c = 0; c < 3; c++) g.position[v * 3 + c] = p0[v * 3 + c]; }
   const n = g.vertexCount, sj = new Uint8Array(n * 4), sw = new Float32Array(n * 4);
   // the head carries it; under the ears it eases onto the neck
   for (let v = 0; v < n; v++) { const k = Math.min(0.45, Math.max(0, (sc.eyeY - 0.055 - g.position[v * 3 + 1]) / 0.12)); sj[v * 4] = o.headJ; sj[v * 4 + 1] = o.neckJ; sw[v * 4] = 1 - k; sw[v * 4 + 1] = k; }
