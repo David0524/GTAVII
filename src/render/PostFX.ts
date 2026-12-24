@@ -40,6 +40,10 @@ export const postUniforms = {
   exposure: uniform(1),
   filmTint: uniform(new THREE.Color(1, 1, 1)),
   filmContrast: uniform(1),
+  /** HDR look: deep shade lifted before the tone curve, as an eye used to it sees it; 0 in the film look (shadowLift) */
+  lift: uniform(0),
+  /** the renderer's tone-mapping exposure, so the lift works on what is seen */
+  viewExposure: uniform(1),
 };
 
 export type FilmGrade = 'auto' | 'dawn' | 'day' | 'dusk' | 'night' | 'tungsten' | 'fluorescent' | 'neon';
@@ -53,6 +57,12 @@ const GRADES: Record<Exclude<FilmGrade, 'auto'>, { tint: [number, number, number
   fluorescent: { tint: [0.93, 1.06, 1.0], contrast: 0.88 }, // green-cyan cast, flat
   neon: { tint: [1.06, 0.9, 1.1], contrast: 1.08 },
 };
+
+/** The gain on a pixel of exposed scene luminance `x`: 1 + a well under `knee`, 1 far above it. Monotonic for a < 8, so nothing changes order. */
+export const LIFT_KNEE = 0.03;
+export const shadowGain = (x: number, a: number) => 1 + a / (1 + (x / LIFT_KNEE) ** 2);
+/** how much, over the day: more in a noon canyon than at night, when the dark is meant */
+export const liftAmount = (lightsOn: number) => 1.5 - 0.9 * lightsOn;
 
 /** what passes into the glow, in scene units, and how strong it is by day (the lamps bring it up) */
 export function glowLevels(night: number, lightsOn: number, exposure: number) {
@@ -154,6 +164,7 @@ export class PostFX {
       if (red) hdr = hdr.add(vec4(g.tight.rgb.mul(vec3(1.0, 0.3, 0.1)).mul(P.halation), 0));
     }
 
+    if (this.liftK > 0) { const x: any = luminance(hdr.rgb).mul(P.viewExposure).div(LIFT_KNEE).max(0); hdr = vec4(hdr.rgb.mul(float(1).add((P.lift as any).div(x.mul(x).add(1)))), hdr.a); }
     let ldr: any = renderOutput(vec4(hdr.rgb.mul(P.exposure), hdr.a)); // renderer tone mapping (ACES filmic) + sRGB
     if (this.punch) { const c: any = ldr.rgb.clamp(0, 1).pow(vec3(this.punch.pow)); ldr = vec4(mix(vec3(luminance(c)), c, this.punch.sat).clamp(0, 1), ldr.a); }
 
@@ -204,6 +215,7 @@ export class PostFX {
     const l = glowLevels(night, lightsOn, this.renderer.toneMappingExposure); this.glowDay = l.strength;
     if (this.glowNode) { this.glowNode.threshold.value = l.threshold; this.glowNode.ceiling.value = l.ceiling; }
     this.applyFilm();
+    postUniforms.lift.value = this.liftK * liftAmount(lightsOn);
     const P = postUniforms, k = Math.max(blueHour, night * 0.4);
     P.coolDesat.value = 0.58 + 0.37 * k;
     (P.shadowTint.value as THREE.Color).setRGB(1.1 - 0.16 * k, 0.88 + 0.08 * k, 0.9 + 0.16 * k);
@@ -217,8 +229,9 @@ export class PostFX {
   /** contrast (a power on the display value) and saturation after the tone curve: AgX alone reads flat */
   private punch: { pow: number; sat: number } | null = null;
   /** the time-of-day bases the film multipliers scale, and the tone curve (render/look.ts). Rebuilds the graph. */
-  setBase(b: { grade: number; bloom: number; vignette: number; halation: number; grain: number }, tone: THREE.ToneMapping, punch: { pow: number; sat: number } | null = null) {
-    this.punch = punch;
+  private liftK = 0;
+  setBase(b: { grade: number; bloom: number; vignette: number; halation: number; grain: number }, tone: THREE.ToneMapping, punch: { pow: number; sat: number } | null = null, lift = 0) {
+    this.punch = punch; this.liftK = lift;
     postUniforms.gradeAmount.value = b.grade; Object.assign(this.base, b); this.applyFilm();
     this.renderer.toneMapping = tone;
     this.build(this.glow.bloom, this.glow.halation);
@@ -249,7 +262,7 @@ export class PostFX {
   render() {
     const now = performance.now(), dt = this.lastT ? Math.min(0.1, (now - this.lastT) / 1000) : 0; this.lastT = now;
     const f = this.film; f.evShown += (f.ev - f.evShown) * (1 - Math.exp(-dt / 0.1)); // ~0.3 s to settle
-    postUniforms.exposure.value = Math.pow(2, f.evShown);
+    postUniforms.exposure.value = Math.pow(2, f.evShown); postUniforms.viewExposure.value = this.renderer.toneMappingExposure;
     postUniforms.frame.value = (postUniforms.frame.value + 1) % 4096; this.post.render();
   }
 }
