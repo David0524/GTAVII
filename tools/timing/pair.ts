@@ -4,7 +4,8 @@
  * and machine drift falls on both. Same poses both sides: the result is the median of per-pose ratios with a 95% bootstrap range.
  *
  *   npx tsx tools/timing/pair.ts --a=<dist> --b=<dist> [--qa=..] [--qb=..] --tier=low --frames=120 --out=<json>
- *   more than two, each against the first: --sides='<dist>;<dist>?vehinst=0;<dist>?vehone=0'  (up to 4 on Low; mind the memory)
+ *   more than two, each against the first: --sides='<dist>;<dist>?vehinst=0;<dist>?vehone=0'  (up to 4 on Low, 2 on High: memory)
+ *   --reps=2 runs every block twice; a side may end in #spin=10,gpu=100 for a known extra load
  *   proof: --spinB=10 (ms of main thread a frame on B), --gpuB=200 (extra pixel work on B)
  *
  * Three measures, no hook on GL while pictures are drawn:
@@ -18,7 +19,7 @@ import fs from 'node:fs'; import http from 'node:http'; import path from 'node:p
 import { loadTerrain, heightAt } from '../../src/shared/terrain';
 
 const opt = Object.fromEntries(process.argv.slice(2).map((a) => { const m = /^--([^=]+)=?([\s\S]*)$/.exec(a)!; return [m[1], m[2] || '1']; }));
-const TIER = opt.tier ?? 'low', N = +(opt.frames ?? 120), SEG = +(opt.seg ?? 12), MAIN = +(opt.mainrounds ?? 3), HALF = Math.ceil(N / 2);
+const TIER = opt.tier ?? 'low', N = +(opt.frames ?? 120), SEG = +(opt.seg ?? 12), MAIN = +(opt.mainrounds ?? 3), REPS = +(opt.reps ?? 1), HALF = Math.ceil(N / 2);
 const TYPES: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.ogg': 'audio/ogg', '.svg': 'image/svg+xml' };
 const serve = async (dir: string) => {
   const DIST = path.resolve(dir);
@@ -95,7 +96,7 @@ let seedR = 7; const rnd = () => ((seedR = (seedR * 1103515245 + 12345) & 0x7fff
 const cmp = (a: number[], b: number[]) => { const r = a.map((x, i) => b[i] / x), bs = Array.from({ length: 1000 }, () => med(r.map(() => r[Math.floor(rnd() * r.length)]))).sort((x, y) => x - y), pc = (x: number) => +((x - 1) * 100).toFixed(1); return { a: +med(a).toFixed(1), b: +med(b).toFixed(1), diff: +med(a.map((x, i) => b[i] - x)).toFixed(1), pct: pc(med(r)), lo: pc(bs[25]), hi: pc(bs[975]) }; };
 
 const t0 = Date.now();
-const specs = opt.sides ? opt.sides.split(';').map((x) => { const i = x.indexOf('?'); return i < 0 ? { dir: x, q: '', spin: 0, gpu: 0 } : { dir: x.slice(0, i), q: x.slice(i + 1), spin: 0, gpu: 0 }; })
+const specs = opt.sides ? opt.sides.split(';').map((x) => { const [u, load = ''] = x.split('#'), i = u.indexOf('?'), n = (k: string) => +(new RegExp(`${k}=(\\d+)`).exec(load)?.[1] ?? 0); return { dir: i < 0 ? u : u.slice(0, i), q: i < 0 ? '' : u.slice(i + 1), spin: n('spin'), gpu: n('gpu') }; })
   : [{ dir: opt.a, q: opt.qa ?? '', spin: +(opt.spinA ?? 0), gpu: +(opt.gpuA ?? 0) }, { dir: opt.b ?? opt.a, q: opt.qb ?? '', spin: +(opt.spinB ?? 0), gpu: +(opt.gpuB ?? 0) }];
 const label = (x: (typeof specs)[0]) => `${path.basename(x.dir)}${x.q ? '?' + x.q : ''}${x.spin ? ` +${x.spin} ms spin` : ''}${x.gpu ? ` +gpu ${x.gpu}` : ''}`;
 const S = await Promise.all(specs.map((x) => open(label(x), x.dir, x.q, x.spin, x.gpu)));
@@ -104,15 +105,19 @@ const loaded = (Date.now() - t0) / 1000, freeGB = +(+/MemAvailable:\s+(\d+)/.exe
 const cpus = () => fs.readFileSync('/proc/stat', 'utf8').split('\n')[0].split(/\s+/).slice(1).map(Number); const c0 = cpus(); await new Promise((r) => setTimeout(r, 2000)); const c1 = cpus();
 const busy = +(1 - (c1[3] + c1[4] - c0[3] - c0[4]) / c1.reduce((s, v, i) => s + v - c0[i], 0)).toFixed(3);
 type Rec = { real: Frame[]; main: Frame[]; pix: number[] };
+const w0 = cpus();
 const R: Rec[] = S.map(() => ({ real: [], main: [], pix: [] }));
 let turn = 0, finished = true;
 /** every side goes first equally often, and the direction flips */
 const order = () => { const n = S.length, t = turn++, l = S.map((_, i) => (i + (t >> 1)) % n); return t % 2 ? l.reverse() : l; };
 for (const night of [false, true]) {
   const segs = Array.from({ length: Math.ceil(HALF / SEG) }, (_, i) => Array.from({ length: Math.min(SEG, HALF - i * SEG) }, (_, j) => i * SEG + j));
-  for (const ks of segs) for (const i of order()) { const r = await block(S[i], ks, night, true); R[i].real.push(...r.F); R[i].pix.push(r.pix); finished &&= r.settle; }
+  for (let n = 0; n < REPS; n++) for (const ks of segs) for (const i of order()) { const r = await block(S[i], ks, night, true); R[i].real.push(...r.F); R[i].pix.push(r.pix); finished &&= r.settle; }
   for (let m = 0; m < MAIN; m++) for (const ks of segs) for (const i of order()) R[i].main.push(...(await block(S[i], ks, night, false)).F);
 }
+const w1 = cpus(), stolen = +(((w1[7] - w0[7]) / w1.slice(0, 8).reduce((s, v, i) => s + v - w0[i], 0)) * 100).toFixed(1); // % of CPU time the host gave to others
+/** each block's own ratio against the first side: a real cost shows in all, a disturbance in one */
+const blocks = (a: Rec, b: Rec) => Array.from({ length: Math.ceil(a.real.length / SEG) }, (_, i) => +med(a.real.slice(i * SEG, (i + 1) * SEG).map((f, j) => b.real[i * SEG + j].ms / f.ms)).toFixed(2));
 // main: the median over rounds for each pose first
 const mainOf = (o: Rec, night?: boolean) => { const m = new Map<string, number[]>(); for (const f of o.main) if (night === undefined || f.night === night) { const k = `${f.night}${f.k}`; (m.get(k) ?? m.set(k, []).get(k)!).push(f.cpu); } return [...m.keys()].sort().map((k) => med(m.get(k)!)); };
 const msOf = (o: Rec, night?: boolean) => o.real.filter((f) => night === undefined || f.night === night).map((f) => f.ms);
@@ -121,8 +126,8 @@ const against = (a: Rec, b: Rec) => { const h = a.pix.length / 2; return {
   main: cmp(mainOf(a), mainOf(b)), mainDay: cmp(mainOf(a, false), mainOf(b, false)), mainNight: cmp(mainOf(a, true), mainOf(b, true)),
   pix: cmp(a.pix, b.pix), pixDay: cmp(a.pix.slice(0, h), b.pix.slice(0, h)), pixNight: cmp(a.pix.slice(h), b.pix.slice(h)),
   draws: cmp(a.real.map((f) => f.draws), b.real.map((f) => f.draws)), tris: cmp(a.real.map((f) => f.tris), b.real.map((f) => f.tris)) }; };
-const res = { sides: S.map((s) => s.name), tier: TIER, frames: N, loadS: +loaded.toFixed(1), totalS: Math.round((Date.now() - t0) / 1000), busyWhenFrozen: busy, freeGB, finished, against: S.slice(1).map((s, i) => ({ side: s.name, ...against(R[0], R[i + 1]) })), errors: S.map((s) => s.errors), raw: R };
+const res = { sides: S.map((s) => s.name), tier: TIER, frames: N, loadS: +loaded.toFixed(1), totalS: Math.round((Date.now() - t0) / 1000), busyWhenFrozen: busy, stolenPct: stolen, reps: REPS, freeGB, finished, against: S.slice(1).map((s, i) => ({ side: s.name, blocks: blocks(R[0], R[i + 1]), ...against(R[0], R[i + 1]) })), errors: S.map((s) => s.errors), raw: R };
 if (opt.out) fs.writeFileSync(opt.out, JSON.stringify(res));
-console.log(`== ${TIER}, ${N} frames each, ${res.totalS} s (load ${res.loadS}), ${(busy * 100).toFixed(0)}% busy frozen, ${freeGB} GB free, page errors ${res.errors.map((e) => e.length).join('/')}, finish ${finished}`);
-for (const c of res.against) { console.log(`A ${S[0].name} | B ${c.side}`); for (const k of ['frame', 'frameDay', 'frameNight', 'main', 'mainDay', 'mainNight', 'pix', 'draws', 'tris'] as const) { const x = c[k]; console.log(`  ${k.padEnd(11)} A ${String(x.a).padStart(9)}  B ${String(x.b).padStart(9)}  diff ${String(x.diff).padStart(7)}  ${x.pct >= 0 ? '+' : ''}${x.pct}%  (${x.lo} to ${x.hi})`); } }
+console.log(`== ${TIER}, ${N} frames each, ${res.totalS} s (load ${res.loadS}), ${(busy * 100).toFixed(0)}% busy frozen, ${freeGB} GB free, host took ${stolen}%, page errors ${res.errors.map((e) => e.length).join('/')}, finish ${finished}`);
+for (const c of res.against) { console.log(`A ${S[0].name} | B ${c.side}\n  frame ratio by block: ${c.blocks.join(' ')}`); for (const k of ['frame', 'frameDay', 'frameNight', 'main', 'mainDay', 'mainNight', 'pix', 'draws', 'tris'] as const) { const x = c[k]; console.log(`  ${k.padEnd(11)} A ${String(x.a).padStart(9)}  B ${String(x.b).padStart(9)}  diff ${String(x.diff).padStart(7)}  ${x.pct >= 0 ? '+' : ''}${x.pct}%  (${x.lo} to ${x.hi})`); } }
 await Promise.all(S.map((s) => s.close())); process.exit(finished && res.errors.every((e) => !e.length) ? 0 : 1);
