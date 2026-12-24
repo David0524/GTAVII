@@ -34,7 +34,7 @@ radio = {"_note": "Invented stations with no call letters or dial frequencies (r
    "patter": [
      {"text": "¡Radio Caribe Nueva York! From the Bronx to Penn South, ¡todo el mundo a bailar!"},
      {"text": "Saludos to the ladies at the machines on Thirty-Seventh. Forty years. ¡Respeto!"},
-     {"text": "Hydrant's open on Twenty-Seventh. Kids are happy. Turn it up for the kids."},
+     {"text": "Hydrant's open on Twenty-Seventh. Block's happy. Turn it up for the block."},
      {"text": "Se fue la luz on the West Side. Radio Caribe on batteries. ¡No se apaga!", "context": "brownout"},
      {"text": "From Mayagüez to Manhattan, this bolero is for every mother who fed us. Mamá, te quiero."},
      {"text": "March on Herald Square Friday. Bring your flag, bring your chair, bring your abuela.", "dateRange": ["1974-08-19", "1974-08-23"]},
@@ -93,7 +93,7 @@ street = {"_note": "Graffiti tags (invented writers; real 1970s writers' tags av
    {"title": "TENANTS' MEETING — CORWIN LOBBY — SUNDAY 7 P.M. — BRING A CHAIR", "acts": [1, 2, 3], "where": "Corwin, Broadway SROs"},
    {"title": "THE LOCAL — OPERATORS' MEETING — SEVERANCE IS A RIGHT", "acts": [2, 3], "where": "Garment District lampposts"},
    {"title": "OPEN CALL! KETTLE & CRANE PICTURES SEEKS 'NEW YORK FACES' FOR NIGHT RATE", "acts": [1, 2], "where": "Hell's Kitchen, 8th Ave"},
-   {"title": "VELVET MOON: 'FIST OF THE PAPER TIGER' · 'HOUSE OF THE WAX SAINT' · 'THUNDER OF THE SILVER FIST'", "acts": [1, 2, 3], "where": "W 42nd St marquee and one-sheets",
+   {"title": "VELVET MOON: 'FIST OF THE PAPER TIGER' · 'HOUSE OF THE WAX SAINT' · 'THUNDER OF SILVER FIST'", "acts": [1, 2, 3], "where": "W 42nd St marquee and one-sheets",
     "note": "Invented grindhouse titles. The engine rotates triple bills weekly."},
    {"title": "MADISON SQUARE GARDEN — FRIDAY: 'IRON' EDDIE MALLORY vs. BENNY 'THE BELL' OKORO — 10 ROUNDS", "acts": [1, 2], "where": "Penn Station, 8th Ave", "note": "Invented boxers."},
    {"title": "BLOCK PARTY — W 46TH ST — SAT & SUN — BAND, RAFFLE, FAN PRIZE", "acts": [1, 2, 3], "where": "Hell's Kitchen (matches the boundaries blocker)"},
@@ -135,7 +135,7 @@ dress = {"_note": "Dressing and ambient text for enterable interiors, per act. '
  "acts": {
   "1": [
    {"interior": "interior.corwin_lobby", "props": ["bulletproof glass desk", "room-key board with brass tags", "18 mailboxes", "lobby chairs (Odessa's by the radiator)", "a dead rubber plant", "pay phone"],
-    "text": ["NO VISITORS AFTER 11 P.M. — MGMT", "RENT DUE FRIDAYS", "NOTICE — CORWIN RESIDENTIAL ASSOCIATES (from M2)"],
+    "text": ["NO VISITORS AFTER 11 P.M. — MGMT", "RENT DUE MONDAYS", "NOTICE — CORWIN RESIDENTIAL ASSOCIATES (from M2)"],
     "people": ["char.odessa_pruitt", "char.walter_hollis", "char.bernard_ostrow", "npc.sro_resident"], "sound": "Fan ticking, radio shipping news, the elevator's cable groan"},
    {"interior": "interior.royal_cafeteria", "props": ["tray rails", "steam table", "pie case with a turning light", "mirror wall", "coat hooks"],
     "text": ["PIE 30¢ · COFFEE 20¢", "NO LOITERING (ignored)", "MANAGEMENT NOT RESPONSIBLE FOR HATS"], "people": ["npc.strip_worker", "npc.bus_terminal_crowd", "npc.club_waitress"],

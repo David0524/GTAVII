@@ -1,0 +1,173 @@
+{
+  "_note": "Built by narrative/tools/build_event_ads.py; edit there. First line largest. The exact wall is the exteriors teams' choice. Painted on brick, three to six stories up. condition: fresh, faded (1950s-60s) or ghost (before 1950). `brand` is a name in brands.json.",
+  "ads": [
+    {
+      "id": "wallad.rhinegilt_fur",
+      "brand": "Rhinegilt Extra Dry",
+      "condition": "fresh",
+      "street": "W 29th St, 7th-8th Aves",
+      "wall": "east party wall, above a parking lot",
+      "text": [
+        "RHINEGILT EXTRA DRY",
+        "THE GLASS ASKS FOR WATER"
+      ],
+      "look": "Gold on deep green, a tilted glass two stories high."
+    },
+    {
+      "id": "wallad.shuffler_hk",
+      "brand": "Shuffler Beer",
+      "condition": "fresh",
+      "street": "W 38th St, 8th-9th Aves",
+      "wall": "west party wall, high",
+      "text": [
+        "SHUFFLER BEER",
+        "WALK IT OFF"
+      ],
+      "look": "Red and cream, a crowded bar tray."
+    },
+    {
+      "id": "wallad.marlbrawl_herald",
+      "brand": "Marlbrawl",
+      "condition": "fresh",
+      "street": "W 35th St, 7th-8th Aves",
+      "wall": "blank side wall over a low roof",
+      "text": [
+        "MARLBRAWL",
+        "SMOKE FIRST. SWING LATER"
+      ],
+      "look": "A cowboy with a black eye, red and white."
+    },
+    {
+      "id": "wallad.ghoul_deuce",
+      "brand": "Ghoul Menthols",
+      "condition": "fresh",
+      "street": "W 41st St, 7th-8th Aves",
+      "wall": "back wall of a theater",
+      "text": [
+        "GHOUL MENTHOLS",
+        "COOL AS THE GRAVE"
+      ],
+      "look": "Mint green, a smiling skeleton in a sport coat."
+    },
+    {
+      "id": "wallad.panamity_penn",
+      "brand": "Pan Amity World Airways",
+      "condition": "fresh",
+      "street": "W 33rd St, 8th-9th Aves",
+      "wall": "high side wall facing the Garden",
+      "text": [
+        "PAN AMITY",
+        "LEAVE NEW YORK. EVERYBODY'S DOING IT"
+      ],
+      "look": "Sky blue, a jet leaving the frame."
+    },
+    {
+      "id": "wallad.kodger_broadway",
+      "brand": "Kodger Color",
+      "condition": "fresh",
+      "street": "W 30th St, Broadway-6th Ave",
+      "wall": "side wall above the rooftops",
+      "text": [
+        "KODGER COLOR",
+        "LOOKS BETTER THAN IT WAS"
+      ],
+      "look": "Yellow and red, one enormous snapshot of a nicer street."
+    },
+    {
+      "id": "wallad.confused_ed",
+      "brand": "Confused Edison",
+      "condition": "fresh",
+      "street": "W 28th St, 7th-8th Aves",
+      "wall": "wall beside a substation",
+      "text": [
+        "CONFUSED EDISON",
+        "AN HOUR. WE ALWAYS SAY AN HOUR"
+      ],
+      "look": "Blue and white. After a blackout, someone adds in chalk: WE NOTICED."
+    },
+    {
+      "id": "wallad.zephyrtone_garment",
+      "brand": "Zephyrtone",
+      "condition": "faded",
+      "street": "W 36th St, 7th-8th Aves",
+      "wall": "loft side wall",
+      "text": [
+        "ZEPHYRTONE COLOR TV",
+        "SEE THE NEWS IN FULL RED"
+      ],
+      "look": "Sun-bleached 1960s lettering, a big round-cornered screen."
+    },
+    {
+      "id": "wallad.crony_chelsea",
+      "brand": "Old Crony",
+      "condition": "faded",
+      "street": "W 24th St, 7th-8th Aves",
+      "wall": "tenement side wall",
+      "text": [
+        "OLD CRONY BOURBON",
+        "IT KNOWS SOMEBODY DOWNTOWN"
+      ],
+      "look": "Brown and cream, a fat man's handshake."
+    },
+    {
+      "id": "wallad.pepup_ninth",
+      "brand": "Pep-Up Cola",
+      "condition": "ghost",
+      "street": "W 40th St, 8th-9th Aves",
+      "wall": "brick over a garage",
+      "text": [
+        "PEP-UP COLA 5¢",
+        "SLEEP IS FOR TUESDAYS"
+      ],
+      "look": "1930s blue and red, mostly gone."
+    },
+    {
+      "id": "wallad.fumbels_ghost",
+      "brand": "Fumbels",
+      "condition": "ghost",
+      "street": "W 32nd St, 6th-7th Aves",
+      "wall": "brick above a loading dock",
+      "text": [
+        "FUMBELS",
+        "WE DROPPED THE PRICE"
+      ],
+      "look": "1920s white block capitals on bare brick."
+    },
+    {
+      "id": "wallad.cigar_ghost",
+      "brand": "Unanimous Cigar Stores",
+      "condition": "ghost",
+      "street": "W 27th St, 6th-7th Aves",
+      "wall": "loft side wall",
+      "text": [
+        "UNANIMOUS CIGARS",
+        "NOBODY OBJECTED. 5¢"
+      ],
+      "look": "1910s, white and ocher, broken by newer windows."
+    },
+    {
+      "id": "wallad.kallis_salon",
+      "brand": "Kallis Fur Salon",
+      "condition": "fresh",
+      "street": "W 30th St, 7th-8th Aves",
+      "wall": "wall facing Varelas & Co.",
+      "text": [
+        "KALLIS FURS",
+        "YOUR WIFE ALREADY KNOWS"
+      ],
+      "look": "Black and silver. Painted where Nick can see it from his desk."
+    },
+    {
+      "id": "wallad.crunchies_ghost",
+      "brand": "Corn Crunchies",
+      "condition": "ghost",
+      "street": "W 39th St, 7th-8th Aves",
+      "wall": "water-tower wall",
+      "text": [
+        "CORN CRUNCHIES",
+        "LOUDER THAN THE SEWING MACHINES"
+      ],
+      "look": "1940s, one giant bowl and spoon."
+    }
+  ]
+}

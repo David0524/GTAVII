@@ -232,11 +232,12 @@ export class StreetFurniture {
     return true;
   }
 
-  /** Sidewalk footprints for the sim's pedestrians to step around (Simulation.setObstacles). Hydrants are the sim's own. */
-  obstacles(includeSignals = true): { x: number; z: number; r: number }[] {
-    const R: Record<string, number> = { callbox: 0.25, payphone: 0.7, mailbox: 0.4, meter: 0.15, newsstand: 1.5, trash: 0.35, busstop: 0.15, ...TRASH };
+  /** Sidewalk footprints for the sim's pedestrians to step around (Simulation.setObstacles). Hydrants are the sim's own (asked for by who else needs them). */
+  obstacles(includeSignals = true, includeHydrants = false): { x: number; z: number; r: number }[] {
+    const R: Record<string, number> = { callbox: 0.25, payphone: 0.7, mailbox: 0.4, meter: 0.15, newsstand: 1.5, trash: 0.35, busstop: 0.15, ...TRASH, ...(includeHydrants ? { hydrant: 0.22 } : {}) };
     const out: { x: number; z: number; r: number }[] = [];
-    for (const [type, x, z] of this.data?.items ?? []) if (R[type]) out.push({ x, z, r: R[type] });
+    // a newsstand is 2.7 m by 1.9: two circles along it, not one of its length, which shut the sidewalk beside it
+    for (const [type, x, z, yaw] of this.data?.items ?? []) if (type === 'newsstand') for (const d of [-0.55, 0.55]) out.push({ x: x + Math.cos(yaw) * d, z: z - Math.sin(yaw) * d, r: 1 }); else if (R[type]) out.push({ x, z, r: R[type] });
     if (includeSignals) for (const s of this.data?.signals ?? []) out.push({ x: s[0], z: s[1], r: 0.2 });
     // the 23rd St BMT entrances (exteriors SLICE_SUBWAYS, 1.7 × 4.6 m railed wells): five circles r 1.0 along each, every corner of the rect inside one (sim saw corner clips with three)
     for (const [x, z, yaw] of SLICE_SUBWAYS) for (const d of [-1.84, -0.92, 0, 0.92, 1.84]) out.push({ x: x + Math.sin(yaw) * d, z: z + Math.cos(yaw) * d, r: 1.0 });

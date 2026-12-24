@@ -245,9 +245,10 @@ export class PostFX {
   }
   /** Cutscene film look. Multipliers scale the time-of-day defaults (1 = unchanged); exposureEV is eased over ~0.3 s.
    *  Not yet: DoF (dofFocusM, fStop, focalMm) and flare; weave and letterbox stay with UI (CSS). */
-  setFilm(p: { exposureEV?: number; bloom?: number; vignette?: number; halation?: number; grain?: number; grade?: FilmGrade }) {
+  setFilm(p: { exposureEV?: number; bloom?: number; vignette?: number; halation?: number; grain?: number; grade?: FilmGrade; /** the picture just cut: no easing, or every cut pumps */ cut?: boolean }) {
     const f = this.film;
     if (p.exposureEV !== undefined) f.ev = p.exposureEV;
+    if (p.cut) f.evShown = f.ev;
     if (p.bloom !== undefined) f.bloom = p.bloom;
     if (p.vignette !== undefined) f.vignette = p.vignette;
     if (p.halation !== undefined) f.halation = p.halation;

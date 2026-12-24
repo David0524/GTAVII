@@ -2,7 +2,7 @@
 import { readChunk } from '../shared/chunkFormat';
 import { buildChunk, type ChunkMeshes, type MeshArrays } from './meshBuilder';
 import { loadTerrain, heightAt } from '../shared/terrain';
-import { loadOpenings, edgeOpenings, unitDoorNear, unitFloorsIn } from './openings';
+import { loadOpenings, edgeOpenings, unitDoorNear, unitFloorsIn, groundOpeningsIn, overGone } from './openings';
 import { acDrips } from './props';
 import { buildDressing, type Avoid, type Dressing, type DressStreet, type Mark } from './streets/dressing';
 import { STEAM_VENTS } from './steamVents';
@@ -29,7 +29,7 @@ self.onmessage = async (ev: MessageEvent<ChunkRequest | DressInit>) => {
     const data = readChunk(await res.arrayBuffer());
     await Promise.all([loadTerrain(terrainUrl), interiorsUrl ? loadOpenings(interiorsUrl) : undefined]);
     const ox = (i + 0.5) * chunkSize, oz = (j + 0.5) * chunkSize;
-    const mesh = buildChunk(data, chunkSize, (x, z) => heightAt(ox + x, oz + z), ox, { oz, openings: interiorsUrl ? edgeOpenings : undefined, doorNear: interiorsUrl ? unitDoorNear : undefined, floors: interiorsUrl ? unitFloorsIn : undefined });
+    const mesh = buildChunk(data, chunkSize, (x, z) => heightAt(ox + x, oz + z), ox, { oz, openings: interiorsUrl ? edgeOpenings : undefined, doorNear: interiorsUrl ? unitDoorNear : undefined, floors: interiorsUrl ? unitFloorsIn : undefined, groundOpenings: interiorsUrl ? groundOpeningsIn : undefined, overGone: interiorsUrl ? overGone : undefined });
     const cut = heroCuts?.length ? applyHeroCuts(mesh, heroCuts, ox, oz) : null;
     const dressing = dress ? buildDressing(data, chunkSize, (x, z) => heightAt(ox + x, oz + z), ox, oz, { ...dress, drips: acDrips, ground: mesh.ground, vents: STEAM_VENTS.filter((v) => v.kind === 'manhole'), openings: interiorsUrl ? edgeOpenings : undefined }) : null;
     const msg: ChunkResponse = { ok: true, mesh, parseMs: performance.now() - t0, heroes: cut?.heroes, heroShell: cut?.shell, dressing };

@@ -6,7 +6,7 @@ import { preetham, hemisphereMean, sunTint, clearSkyFill } from './skyModel';
 import { uniform, positionLocal, normalize, vec3, mix, smoothstep, max, dot, float } from 'three/tsl';
 import { TRUE_NORTH } from '../shared/geo';
 import { worldClock, exactMinutes, sunPosition } from './Clock';
-import { SHADOW_ONLY_LAYER } from '../render/warmup';
+import { sunShadowLayers } from '../render/warmup';
 
 /** World-space direction for a true-compass azimuth (deg, clockwise from north) and elevation (deg). */
 export function compassToWorld(azimuthDeg: number, elevationDeg: number, out = new THREE.Vector3()) {
@@ -142,7 +142,7 @@ export class Atmosphere {
     const cam = sh.camera as THREE.OrthographicCamera;
     cam.left = -80; cam.right = 80; cam.top = 80; cam.bottom = -80; cam.near = 10; cam.far = 1200;
     sh.bias = -0.0004; sh.normalBias = 0.6;
-    cam.layers.enable(0); cam.layers.enable(SHADOW_ONLY_LAYER); // the single map sees shadow-only casters too
+    sunShadowLayers(cam.layers, true); // the single map sees shadow-only casters too
     if (cascades > 1) {
       const csm = new CachedCSM(this.sun, { cascades, maxFar, mode: 'practical', lightMargin: 250 });
       csm.fade = true;

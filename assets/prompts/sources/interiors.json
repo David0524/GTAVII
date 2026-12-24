@@ -1410,8 +1410,8 @@
     "aspect": "0.72:1",
     "size": "720×1000",
     "sizeFinal": true,
-    "prompt": "Create a 1974 police MISSING PERSON sheet: offset-printed black on cream paper, big condensed MISSING headline, a coarse halftone front-on photo of an invented adult woman of 24 with medium skin and shoulder-length hair against a height chart, typed lines below. Pinned with one red pushpin, slightly faded by window light. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: \"MISSING / DENISE WALCOTT, 24 / LAST SEEN 8 AVE & W 34 ST / MAY 30, 1974 / ANY INFORMATION: KLONDIKE 5-0100\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.72:1.",
-    "text": "MISSING / DENISE WALCOTT, 24 / LAST SEEN 8 AVE & W 34 ST / MAY 30, 1974 / ANY INFORMATION: KLONDIKE 5-0100",
+    "prompt": "Create a 1974 police MISSING PERSON sheet: offset-printed black on cream paper, big condensed MISSING headline, a coarse halftone front-on photo of an invented adult woman of 27 with medium skin and shoulder-length hair against a height chart, typed lines below. Pinned with one red pushpin, slightly faded by window light. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: \"MISSING / DENISE WALCOTT, 27 / LAST SEEN 8 AVE & W 34 ST / MAY 30, 1974 / ANY INFORMATION: KLONDIKE 5-0100\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.72:1.",
+    "text": "MISSING / DENISE WALCOTT, 27 / LAST SEEN 8 AVE & W 34 ST / MAY 30, 1974 / ANY INFORMATION: KLONDIKE 5-0100",
     "textPolicy": "exact",
     "accept": [
       "text letter-perfect and legible at 512 px",

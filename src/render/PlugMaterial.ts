@@ -49,6 +49,9 @@ export function createPlugMaterial(): THREE.MeshStandardNodeMaterial {
   m.roughnessNode = mix(float(0.1), float(0.55), metal);
   m.emissiveNode = col.mul(room).mul(level).mul(lit).mul(night).mul(float(1).sub(metal)).mul(0.9)
     .add(col.mul(room).mul(0.04).mul(float(1).sub(night))); // a faint daytime glimpse of the lit shop
+  // kind 4: a piece of plain wall over the hole where a story room runs out through a rear wall
+  const wall = kind.greaterThan(float(3.5));
+  m.colorNode = select(wall, attribute<'vec3'>('color', 'vec3'), m.colorNode as never); m.roughnessNode = select(wall, float(0.9), m.roughnessNode as never); m.emissiveNode = select(wall, vec3(0, 0, 0), m.emissiveNode as never);
   // live interiors replace their plugs
   m.opacityNode = float(1).sub(attribute<'float'>('plugHide', 'float'));
   m.alphaTest = 0.5;
