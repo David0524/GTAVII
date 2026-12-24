@@ -296,11 +296,11 @@ export function opening(k: Kit, h: Hole, depth: number, wallMat: MatKey, win: Wi
   if (ac) {
     // window AC unit (1974: everywhere): cabinet through the opening, out past the wall face, a louvred front, side curtains
     const a0 = cx - 0.33, a1 = cx + 0.33, y0 = h.y0 + 0.04, y1 = mid - 0.03;
-    k.grime = 0.8; k.box('acunit', a0, a1, y0, y1, fd - 0.05, 0.32, G === 0 ? ['back'] : ['back', 'top'], 0.9, 0.6); // (its top is never seen from the street above ~11 m)
+    k.grime = 0.8; k.box('acunit', a0, a1, y0, y1, fd - 0.05, 0.32, ['back'], 0.9, 0.6); // (with its top at every distance: from a roof across the street it stood open like a bracket)
     if (G === 0) {
       k.grime = 0.45; for (let yy = y0 + 0.06; yy < y1 - 0.05; yy += 0.13) k.box('acunit', a0 + 0.04, a1 - 0.04, yy, yy + 0.016, 0.32, 0.335, ['back', 'bottom', 'left', 'right']); // louvres: front and top faces only (hero budget)
       k.grime = 0.7; k.wall('acunit', h.s0 + ft - 0.02, a0 + 0.02, y0 - 0.02, y1 + 0.03, fd - fz); k.wall('acunit', a1 - 0.02, h.s1 - ft + 0.02, y0 - 0.02, y1 + 0.03, fd - fz); // side panels: front faces only
-    } else { k.grime = 0.35; k.wall('acunit', a0 + 0.04, a1 - 0.04, y0 + 0.05, y1 - 0.05, 0.322); } // LOD1: one dark grille panel
+    } else { k.grime = 0.35; const g0 = y0 + 0.05, gh = (y1 - 0.05 - g0) / 3; for (let q = 0; q < (HIGH ? 1 : 3); q++) k.wall('acunit', a0 + 0.04, a1 - 0.04, g0 + q * gh, HIGH ? y1 - 0.05 : g0 + (q + 0.72) * gh, 0.322); } // LOD1: a dark grille in three bands, one panel high up
     if (G === 0) k.bar('iron', [cx, y0 - 0.02, 0.3], [cx, h.y0 - 0.35, 0.0], 0.03); // bracket to the wall below the sill
     // condensate drip: a dark wet run down the wall from under the cabinet (rust-brown, narrow)
     if (G < 2 && !HIGH) { const dL = Math.min(h.y0 - 0.15 - floorY0, 1.6), d0 = cx - 0.18, d1 = cx + 0.18, yd = h.y0 - 0.1;

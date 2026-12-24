@@ -658,7 +658,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const uvT: N = uv().div(K(def.tile));
     let alb: N = texture(maps.albedo, uvT).rgb.mul(K3(def.tint ?? [1, 1, 1]));
     // from across a square the set's own light and dark places show as a grid at every repeat: there its average takes over, the weathering stays
-    const plainFar = /brick_(red|sooty)|limestone/.test(def.set ?? '') ? smoothstep(22, 60, positionWorld.sub(cameraPosition).length()).toVar() : null, avg = (m: N): N => texture(m, uvT).level(float(12)); // (12: past the last, one pixel, in every size of the set; level 9 of the big ones still has 2 to 4 pixels a tile, the grid again)
+    const plainFar = /brick_(red|sooty)|limestone|terracotta_glazed/.test(def.set ?? '') ? smoothstep(22, 60, positionWorld.sub(cameraPosition).length()).toVar() : null, avg = (m: N): N => texture(m, uvT).level(float(12)); // (12: past the last, one pixel, in every size of the set; level 9 of the big ones still has 2 to 4 pixels a tile, the grid again)
     if (plainFar) alb = mix(alb, avg(maps.albedo).rgb.mul(K3(def.tint ?? [1, 1, 1])), plainFar);
     // overburnt bricks are as warm as the rest, only darker: on a wall toned toward gray their near-black came out blue
     if (/brick_(red|sooty)/.test(def.set ?? '')) alb = mix(alb, vec3(alb.r, min(alb.g, alb.r.mul(0.62)), min(alb.b, alb.r.mul(0.42))), smoothstep(0.2, 0.09, dot(alb, vec3(0.3, 0.59, 0.11))));
@@ -671,6 +671,12 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
       const vj: N = step(fract(uv().x.div(1.2).add(fract(course.mul(0.5)))), 0.02);
       alb = alb.mul(float(1).sub(max(hj.mul(0.7), vj.mul(0.35))));
     }
+    if (def.blocks) {
+      // architectural terra cotta is set in blocks: joints that thin out with distance instead of flickering, and a shade per block from the kiln (gone by 140 m, or it would be a grid)
+      const bu: N = uv(), row: N = bu.y.div(0.48), ro: N = floor(row), col: N = bu.x.div(0.96).add(fract(ro.mul(0.5))), away: N = positionWorld.sub(cameraPosition).length();
+      const fu: N = fract(col), fv: N = fract(row), jw: N = max(float(0.014), away.mul(0.0014)), jd: N = min(min(fu, float(1).sub(fu)).mul(0.96), min(fv, float(1).sub(fv)).mul(0.48));
+      const wall: N = step(abs(T.normalWorldGeometry.y), 0.5), joint: N = smoothstep(jw, float(0), jd).mul(float(0.014).div(jw)).mul(0.55), shade: N = hash(ro.mul(57.0).add(floor(col))).sub(0.5).mul(0.13).mul(smoothstep(140, 50, away));
+      alb = alb.mul(float(1).add(shade.sub(joint).mul(wall))); }
     let worn: N = float(1); // enamel: 1 where its paint has failed
     if (def.weather) {
       // 1974 weathering at facade scale (reads at 30–80 m, where the brick texture has mipped to one flat colour):
