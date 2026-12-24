@@ -81,9 +81,11 @@ const FAR_ON = 90, FAR_OFF = 78;
 /** additive light pools (window glow on the wall, shop light on the pavement): black until dusk, so not drawn by day */
 const POOLS = new Set<string>(['spill', 'pavespill']);
 
-interface Installed { /** frames spent waiting for its programs; undefined once installed */ pending?: number; /** Ultra's close-up: complete, and frames waited */ nearReady?: boolean; nearWait?: number; far?: Partial<Record<MatKey, Arrays>>; farShown?: boolean; near?: THREE.Group | null; nearShown?: boolean; nearBuilding?: boolean; box?: Rect; arrays?: Partial<Record<MatKey, Arrays>>; id: string; group: THREE.Group | null; chunks: Set<string>; building: boolean; gone: boolean }
+interface Installed { /** frames spent waiting for its programs; undefined once installed */ pending?: number; /** what it drew as last frame (rev) */ was?: number; /** Ultra's close-up: complete, and frames waited */ nearReady?: boolean; nearWait?: number; far?: Partial<Record<MatKey, Arrays>>; farShown?: boolean; near?: THREE.Group | null; nearShown?: boolean; nearBuilding?: boolean; box?: Rect; arrays?: Partial<Record<MatKey, Arrays>>; id: string; group: THREE.Group | null; chunks: Set<string>; building: boolean; gone: boolean }
 
-interface MergedSet { group: THREE.Group; parts: Map<MatKey, MergedHeroes>; shown: string }
+const anyLod0 = (chunks: ReadonlySet<string>, lod0: (key: string) => boolean) => { for (const k of chunks) if (lod0(k)) return true; return false; };
+const startsWith = (a: Uint32Array, b: Uint32Array) => { for (let i = 0; i < b.length; i++) if (a[i] !== b[i]) return false; return true; };
+interface MergedSet { group: THREE.Group; parts: Map<MatKey, MergedHeroes>; shown: string; /** `rev` it was last drawn for */ rev: number }
 
 export class ExteriorHeroes {
   readonly heroIds = new Set<string>();
@@ -97,6 +99,8 @@ export class ExteriorHeroes {
    *  chunk's lod0 */
   private fronts: { group: THREE.Group; key: string; box: THREE.Box3; far: number }[] = [];
   private merged: MergedSet | null = null;
+  /** goes up when a hero comes, goes, or changes between hidden, far, standing, near and waiting: only then are the merged indices looked at */
+  private rev = 0; private lit: boolean | null = null; private poolsDirty = true;
   private next: { set: MergedSet; ids: Set<string>; frames: number; done(): void } | null = null;
   private building: Promise<void> = Promise.resolve(); private nextBuild: Promise<void> | null = null; private frame = 0;
   stats = { built: 0, tris: 0, failed: 0 };
@@ -171,22 +175,25 @@ export class ExteriorHeroes {
     this.settle();
     for (const h of this.heroes.values()) {
       if (!h.group) continue;
-      if (h.pending === undefined) { h.group.visible = [...h.chunks].some(lod0); continue; }
+      if (h.pending === undefined) { h.group.visible = anyLod0(h.chunks, lod0); continue; }
       // merged: its group only casts, and its picture waits in the next merged set (settle)
       if (MERGE) { h.group.visible = false; continue; }
       // in the scene, but held back by the build budget until every part's program has linked; its chunks keep the plain
       // shell until then. 600: a hero in a hidden scene is never drawn, and must not hold its chunks for good
       if (!this.host.shown!(h.group) && ++h.pending < 600) continue;
-      h.pending = undefined; h.group.traverse((o) => { o.frustumCulled = true; }); h.group.visible = [...h.chunks].some(lod0);
+      h.pending = undefined; h.group.traverse((o) => { o.frustumCulled = true; }); h.group.visible = anyLod0(h.chunks, lod0);
       this.heroIds.add(h.id); this.changed();
     }
     for (const f of this.fronts) f.group.visible = lod0(f.key) && (!cam || Math.hypot(Math.max(f.box.min.x - cam.x, 0, cam.x - f.box.max.x), Math.max(f.box.min.z - cam.z, 0, cam.z - f.box.max.z)) < f.far);
     if (cam) this.updateNear(cam);
+    for (const h of this.heroes.values()) { const now = (h.group?.visible ? 1 : 0) | (h.farShown ? 2 : 0) | (h.nearShown ? 4 : 0) | (h.pending !== undefined ? 8 : 0) | (h.arrays ? 16 : 0) | (h.near?.visible ? 32 : 0); if (now !== h.was) { h.was = now; this.rev++; this.poolsDirty = true; } }
     this.showMerged();
     // (the mesh, not the material: the warm-up still has to link these programs by day)
     const lit = (this.host.lightsOn?.value ?? 1) > 0.002;
-    for (const g of [this.merged?.group, ...[...this.heroes.values()].flatMap((h) => [h.group, h.near])]) if (g?.visible)
-      for (const o of g.children as THREE.Mesh[]) if (POOLS.has(o.userData.key)) o.visible = lit && o.geometry.drawRange.count > 0;
+    if (lit === this.lit && !this.poolsDirty) return;
+    this.lit = lit; this.poolsDirty = false;
+    const pools = (g?: THREE.Group | null) => { if (g?.visible) for (const o of g.children as THREE.Mesh[]) if (POOLS.has(o.userData.key)) o.visible = lit && o.geometry.drawRange.count > 0; };
+    pools(this.merged?.group); for (const h of this.heroes.values()) { pools(h.group); pools(h.near); }
   }
 
   private get merging() { return MERGE; }
@@ -231,20 +238,26 @@ export class ExteriorHeroes {
   }
   private swap(set: MergedSet) {
     for (const o of set.group.children as THREE.Mesh[]) o.frustumCulled = true;
-    const old = this.merged; this.merged = set; this.showMerged();
+    const old = this.merged; this.merged = set; set.rev = -1; this.poolsDirty = true; this.showMerged();
     if (old) { this.host.parent.remove(old.group); this.free(old.group); }
   }
   private showMerged() { if (this.merged) this.draw(this.merged); }
   /** a merged set draws the visible heroes' index runs, and `also` these; written only when that changes */
   private draw(M: MergedSet, also?: ReadonlySet<string>) {
+    if (M.rev === this.rev) return;
+    M.rev = this.rev;
     const ids = new Set<string>(); for (const h of this.heroes.values()) if ((h.group?.visible || also?.has(h.id)) && h.arrays && !h.nearShown) ids.add(h.farShown ? `${h.id}~far` : h.id);
     const key = [...ids].sort().join(); if (key === M.shown) return;
-    M.shown = key;
+    M.shown = key; this.poolsDirty = true;
     const done = new Map<MergedHeroes, Partial<Record<MatKey, Uint32Array>>>();
     for (const o of M.group.children as THREE.Mesh[]) {
       const k = o.userData.key as MatKey, m = M.parts.get(k)!; let idx = done.get(m); if (!idx) done.set(m, (idx = m.indexFor(ids)));
       const run = idx[k]!, a = o.geometry.index!;
-      (a.array as Uint32Array).set(run); a.needsUpdate = true; o.geometry.setDrawRange(0, run.length);
+      // only the materials whose run changed go up again, and only as far as the run reaches
+      if (o.geometry.drawRange.count !== run.length || !startsWith(a.array as Uint32Array, run)) {
+        (a.array as Uint32Array).set(run); o.geometry.setDrawRange(0, run.length);
+        if (run.length) { a.clearUpdateRanges(); a.addUpdateRange(0, run.length); a.needsUpdate = true; }
+      }
       // (light pools add up: beside the set before it, they would shine twice for a frame)
       o.visible = run.length > 0 && !(also && POOLS.has(k) && this.merged?.parts.has(k));
     }
@@ -276,7 +289,7 @@ export class ExteriorHeroes {
       for (const o of [...g.children] as THREE.Mesh[]) { parts.set(o.userData.key as MatKey, m); o.geometry.setDrawRange(0, 0); o.frustumCulled = false; group.add(o); }
       if (pace && (performance.now() - t0 > 6 || bytes > 4e6)) { await this.nextFrame(); t0 = performance.now(); bytes = 0; }
     }
-    const set: MergedSet = { group, parts, shown: '\0' }, ids = new Set([...this.heroes.values()].filter((h) => h.pending !== undefined && src.has(h.id)).map((h) => h.id));
+    const set: MergedSet = { group, parts, shown: '\0', rev: -1 }, ids = new Set([...this.heroes.values()].filter((h) => h.pending !== undefined && src.has(h.id)).map((h) => h.id));
     if (!ids.size) { this.swap(set); return; } // nothing new to wait for (or no build budget)
     group.userData.whole = true;
     await new Promise<void>((done) => { this.next = { set, ids, frames: 0, done }; });
@@ -289,7 +302,7 @@ export class ExteriorHeroes {
     const g = h.group!; h.group = null;
     this.free(g);
     this.host.parent.remove(g);
-    this.heroes.delete(h.id);
+    this.heroes.delete(h.id); this.rev++;
     if (h.near) { this.free(h.near); this.host.parent.remove(h.near); h.near = null; }
     if (h.arrays) { this.showMerged(); void this.rebuild(); }
     if (this.heroIds.delete(h.id)) this.changed();
