@@ -209,9 +209,10 @@ test('sidewalk bumps: an angry pedestrian sometimes shoves back; two people knoc
   assert.ok(shoves >= 6 && shoves <= 24, `about a third shove back (${shoves}/40)`);
   const kinds: string[] = []; g.on('crimeWitnessed', (e: any) => kinds.push(JSON.stringify(e)));
   const crimesBefore = (g as any).crimeSeq ?? 0;
-  const over = (n: number, from: number) => { for (let i = 0; i < n; i++) sim.fire('pedBumped', { id: from + i, kind: 'knockdown', response: 'frightened', x: pos[0] + 1, z: pos[2], dirX: 1, dirZ: 0, by: 'player' }); g.update(0.5); };
-  over(2, 90); assert.equal(kinds.length, 0, 'an accident'); over(4, 92);
-  assert.ok(kinds.some((k) => k.includes('reckless')) && kinds.some((k) => k.includes('assault')), `reckless, then assault: ${kinds.length} witnessed (${crimesBefore})`);
+  const over = (n: number, from: number, hard = false) => { for (let i = 0; i < n; i++) sim.fire('pedBumped', { id: from + i, kind: 'knockdown', response: 'frightened', x: pos[0] + 1, z: pos[2], dirX: 1, dirZ: 0, by: 'player', hard }); g.update(0.5); };
+  const seen = () => kinds.length; over(2, 90); assert.equal(seen(), 0, 'an accident'); over(8, 92);
+  assert.ok(seen() === 1 && kinds[0].includes('reckless'), `a run through a crowd: one complaint, no assault: ${kinds.length} witnessed (${crimesBefore})`);
+  over(1, 101, true); assert.ok(kinds.some((k) => k.includes('assault')), 'thrown down hard, after all those');
 });
 
 class HandoffSim extends ServiceSim {

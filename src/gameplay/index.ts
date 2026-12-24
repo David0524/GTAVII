@@ -3937,7 +3937,7 @@ export class Gameplay {
   /**
    * Barging through a 1974 sidewalk crowd (vs GTA V's shoulder-barge reactions, RDR2's jostle):
    *  - an angry pedestrian shoves back 35% of the time: a 0.5 s stumble for the player;
-   *  - knocking someone down is `reckless` (mild, only if seen); three knockdowns inside 30 s is an `assault`.
+   *  - knocking someone down is `reckless` (mild, only if seen); three inside 30 s are one complaint; an `assault` only when somebody is thrown down hard, again and again.
    * A brush costs nothing. The sim plays the reactions and the get-up.
    */
   // ------------------------------------------------------------------ greet / antagonize (RDR2-style street talk)
@@ -4178,8 +4178,8 @@ export class Gameplay {
       sim.moveReleasedPed?.(b.pedId, a.pos[0], a.pos[2], a.yaw ?? 0, Math.hypot(a.vel?.[0] ?? 0, a.vel?.[1] ?? 0));
     }
   }
-  private knockdowns: number[] = [];
-  onPedBumped(e: { id: string | number; kind: 'brush' | 'stumble' | 'knockdown'; response: 'angry' | 'frightened' | 'annoyed' | 'none'; x: number; z: number; by?: string }) {
+  private knockdowns: number[] = []; private complained = -1e9;
+  onPedBumped(e: { id: string | number; kind: 'brush' | 'stumble' | 'knockdown'; response: 'angry' | 'frightened' | 'annoyed' | 'none'; x: number; z: number; by?: string; /** he fell hard, or was thrown (movement, sim) */ hard?: boolean }) {
     if (!this.player || (e.by && e.by !== this.player.id && e.by !== 'player')) return;
     const id = `${e.id}`;
     if (this.childPeds.has(id)) return; // safety net (no children exist)
@@ -4193,7 +4193,9 @@ export class Gameplay {
     if (e.kind === 'knockdown') {
       this.knockdowns = this.knockdowns.filter((t) => this.time - t < Gameplay.BUMP.window); this.knockdowns.push(this.time);
       const at: V3 = [e.x, this.player.position()[1], e.z];
-      if (this.knockdowns.length >= Gameplay.BUMP.recklessAfter) this.crime(this.knockdowns.length >= Gameplay.BUMP.assaultAfter ? 'assault' : 'reckless', { victim: id, at, noise: 6 });
+      // running into people is no assault (movement's rule): one complaint for a run through a crowd, not one for each; more only for who is thrown down hard, again and again
+      const n = this.knockdowns.length, B = Gameplay.BUMP; if (e.hard && n >= B.assaultAfter) this.crime('assault', { victim: id, at, noise: 6 });
+      else if (n >= B.recklessAfter && this.time - this.complained >= B.window) { this.complained = this.time; this.crime('reckless', { victim: id, at, noise: 6 }); }
     }
   }
 
