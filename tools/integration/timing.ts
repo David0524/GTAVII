@@ -28,7 +28,7 @@ const at = (t: number) => { const u = Math.min(t, 0.99999) * (ROUTE.length - 1),
 const poses = Array.from({ length: N }, (_, k) => { const t = (k % Math.ceil(N / 2)) / Math.ceil(N / 2), [x, z, h] = at(t), [x2, z2] = at(Math.min(1, t + 0.02)); return [x, +(h + heightAt(x, z) + 0.15).toFixed(2), z, +(-Math.atan2(x2 - x, -(z2 - z)) * 180 / Math.PI).toFixed(1), 2]; });
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const page = await browser.newPage({ viewport: { width: 960, height: 540 }, deviceScaleFactor: 1 }); page.setDefaultTimeout(1_800_000);
-let errors = 0; page.on('pageerror', () => errors++);
+let errors = 0; const errorText: string[] = []; page.on('pageerror', (e) => { errors++; errorText.push((e.stack ?? e.message).slice(0, 600)); });
 await page.addInitScript('globalThis.__name = (f) => f;');
 // headless Chromium floods a page with mouse events once the mouse is locked, and frames collapse (PERF): never let it lock, and count who asked
 await page.addInitScript(`globalThis.__lockAsked = 0; Element.prototype.requestPointerLock = function () { globalThis.__lockAsked++; return Promise.resolve(); };`);
@@ -48,7 +48,7 @@ const r = await page.evaluate(async ({ poses }) => {
   return { routeS: (performance.now() - start) / 1000, msMean: times.reduce((s, x) => s + x, 0) / times.length, msMedian: med(times), msP95: q(times, 0.95), msDay: med(times.slice(0, half)), msNight: med(times.slice(half)), draws: med(draws), tris: med(tris), quality: T.quality, mouseLocked: !!document.pointerLockElement, lockAsked: (globalThis as any).__lockAsked, guard: T.frameGuard?.total ?? null };
 }, { poses });
 const cdp = await page.context().newCDPSession(page); await cdp.send('HeapProfiler.collectGarbage'); const heapMB = Math.round((await cdp.send('Runtime.getHeapUsage')).usedSize / 1048576);
-const res = { dist: DIST, tier: TIER, frames: N, loadS: +loadS.toFixed(1), ...r, totalS: +(loadS + r.routeS).toFixed(1), heapMB, errors, missing: [...missing] };
+const res = { dist: DIST, tier: TIER, frames: N, loadS: +loadS.toFixed(1), ...r, totalS: +(loadS + r.routeS).toFixed(1), heapMB, errors, errorText, missing: [...missing] };
 fs.writeFileSync(opt.out, JSON.stringify(res, null, 1));
-console.log(`${path.basename(DIST)} ${TIER}: load ${res.loadS} s, ${N} frames in ${r.routeS.toFixed(1)} s = ${(r.msMean / 1000).toFixed(3)} s a frame (median ${(r.msMedian / 1000).toFixed(3)}, day ${(r.msDay / 1000).toFixed(3)}, night ${(r.msNight / 1000).toFixed(3)}), whole run ${res.totalS} s, draws ${r.draws}, tris ${(r.tris / 1e6).toFixed(2)}M, heap ${heapMB} MB, page errors ${errors}, frame errors ${r.guard}, missing ${missing.size}, mouse locked ${r.mouseLocked} (asked ${r.lockAsked})`);
+console.log(`${path.basename(DIST)} ${TIER}: load ${res.loadS} s, ${N} frames in ${r.routeS.toFixed(1)} s = ${(r.msMean / 1000).toFixed(3)} s a frame (median ${(r.msMedian / 1000).toFixed(3)}, day ${(r.msDay / 1000).toFixed(3)}, night ${(r.msNight / 1000).toFixed(3)}), whole run ${res.totalS} s, draws ${r.draws}, tris ${(r.tris / 1e6).toFixed(2)}M, heap ${heapMB} MB, page errors ${errors}${errors ? ` (${errorText[0].slice(0, 160)})` : ''}, frame errors ${r.guard}, missing ${missing.size}, mouse locked ${r.mouseLocked} (asked ${r.lockAsked})`);
 await Promise.race([browser.close(), new Promise((x) => setTimeout(x, 15_000))]); srv.close(); srv.closeAllConnections(); process.exit(r.mouseLocked ? 1 : 0); // a locked run does not count
