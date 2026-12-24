@@ -554,7 +554,10 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
     k.grime = 0.5; k.wall('shopfront', a - 0.1, b + 0.1, h - 1.08, h - 0.8, glassD - 0.03); k.grime = 0.6; // the head above the glass (it stops 5 cm under the soffit)
     // the recess floor: a stone threshold at the level of the shop's own floor (one front, but each shop on its own ground: engine
     // cuts the pavement to that floor, and its bright panel stood up in front of the bulkheads), its riser down past the pavement
-    const thr = Math.max(-0.45, Math.min(0.5, floors?.[i] ?? 0)) + 0.015;
+    const walk = (q: number) => heightAt(k.f.ox + k.f.tx * q + k.f.nx * 0.15, k.f.oz + k.f.tz * q + k.f.nz * 0.15) + 0.15 - k.f.oy; // the sidewalk before this bay
+    // (a door keeps its shop's floor; under a show window, or with no unit behind, level with the higher end of the sidewalk, or the pavement
+    // comes up through it in bright slivers)
+    const own = floors?.[i] ?? null, high = terrainLoaded() ? Math.max(walk(a), walk(b)) : 0, thr = Math.max(-0.45, Math.min(0.5, own === null ? high : Ed ? own : Math.max(own, high))) + 0.015;
     if (Ed && thr < 0) { k.grime = 0.5; k.box('sash', Ed.s - Ed.w / 2 - 0.06, Ed.s + Ed.w / 2 + 0.06, thr - 0.05, 0.01, glassD - 0.03, glassD + 0.03, []); k.grime = 0.6; }
     k.box('stone', a, b, -0.9, thr, glassD - 0.06, 0.02, ['back', 'bottom', 'left', 'right'], 0.55, 0.45);
     // plate glass + transom; mullion in wide bays. A bay with an interiors unit behind gets clear glass (their room shows);
