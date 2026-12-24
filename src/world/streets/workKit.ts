@@ -4,23 +4,18 @@
  * +z to the street, the wall behind (z < 0). Placed by tools/streets/shopWork.ts.
  */
 import type { Kit } from '../exteriors/kit';
+import { carton, cartons } from './cartonKit';
 
 type C3 = [number, number, number];
-const CARD: C3[] = [[0.36, 0.25, 0.14], [0.3, 0.2, 0.11], [0.42, 0.31, 0.19], [0.33, 0.235, 0.145]];
 const rnd = (seed: number, i: number) => { const s = Math.sin((seed + 1) * 12.9 + i * 78.2) * 43758.5; return s - Math.floor(s); };
 
-/** closed shipping cartons in two or three piles, 0.6 to 1.25 m high, taped, not quite square on each other */
+/** shipping cartons in two or three piles, 0.6 to 1.3 m high, not quite square on each other; tied, printed, a corner gone, the top one open */
 export function stack(k: Kit, lod: 0 | 1 | 2, seed = 0) {
-  let x = -0.62; const piles = 2 + (seed % 2);
+  let x = -0.6; const piles = 2 + (seed % 2), S = seed * 11 + 3; k.grime = 1;
   for (let p = 0; p < piles; p++) {
-    const w = piles === 3 ? 0.4 : 0.56 + rnd(seed, p) * 0.06, high = 1 + Math.floor(rnd(seed, p + 4) * 3); let y = 0;
-    for (let i = 0; i < high; i++) {
-      const t = 0.3 + rnd(seed, p * 7 + i) * 0.13, d = 0.19 + rnd(seed, p * 5 + i + 20) * 0.04, slip = i ? (rnd(seed, p * 3 + i + 40) - 0.5) * 0.05 : 0, x0 = x + slip, x1 = x + w + slip, z = slip * 0.8;
-      k.col = CARD[(seed + p * 2 + i) % 4]; k.grime = 1; k.box('roofkit', x0, x1, y, y + t - 0.004, z - d, z + d, ['bottom'], 1, i ? 0.88 : 0.68);
-      if (lod < 2) { k.col = [0.5, 0.42, 0.27]; k.box('roofkit', x0 - 0.001, x1 + 0.001, y + t - 0.09, y + t - 0.002, z - 0.03, z + 0.03, ['bottom', 'front', 'back']); } // tape over the lid, down both ends
-      if (lod === 0) { k.col = [0.09, 0.075, 0.06]; const m = (x0 + x1) / 2; k.wall('roofkit', m - 0.11, m + 0.11, y + t * 0.52, y + t * 0.6, z + d + 0.002); k.wall('roofkit', m - 0.11, m + 0.03, y + t * 0.36, y + t * 0.42, z + d + 0.002); } // stencil, too small to read
-      y += t;
-    }
+    const w = piles === 3 ? 0.38 : 0.55 + rnd(S, p) * 0.05, high = 1 + Math.floor(rnd(S, p + 4) * 3), kind = Math.floor(rnd(S, p + 60) * 5), print = Math.floor(rnd(S, p + 64) * 4) as 0 | 1 | 2 | 3; let y = 0;
+    for (let i = 0; i < high; i++) { const n = p * 7 + i, last = i === high - 1, t = 0.3 + rnd(S, n) * 0.12, crush = rnd(S, n + 20) < 0.3 ? 0.12 + rnd(S, n + 30) * 0.2 : 0.03;
+      carton(k, { x: x + w / 2 + (i ? (rnd(S, n + 40) - 0.5) * 0.05 : 0), y, z: i ? (rnd(S, n + 50) - 0.5) * 0.04 : 0, w, d: 0.38 + rnd(S, n + 10) * 0.05, t, turn: i ? (rnd(S, n + 55) - 0.5) * 0.12 : 0, seed: S + n, crush: last ? crush : Math.min(crush, 0.06), open: last && rnd(S, n + 70) < 0.35, flap: 0.1, tie: rnd(S, n + 80) < 0.4, wet: i ? 0 : 0.35, print, board: rnd(S, n + 90) < 0.75 ? kind : (kind + 1) % 5 }, lod); y += t * (1 - (last ? crush : Math.min(crush, 0.06)) * 0.4); }
     x += w + 0.03;
   }
   k.col = null; k.grime = 1;
@@ -61,10 +56,10 @@ export function handtruck(k: Kit, lod: 0 | 1 | 2, seed = 0) {
 }
 
 /** half length along the wall, depth to the street (m), and the walkers' circle */
-export const WORK: Record<string, { half: number; deep: number; r: number }> = { stack: { half: 0.65, deep: 0.46, r: 0.55 }, bales: { half: 0.8, deep: 0.48, r: 0.6 }, handtruck: { half: 0.3, deep: 0.5, r: 0.3 } };
+export const WORK: Record<string, { half: number; deep: number; r: number }> = { stack: { half: 0.65, deep: 0.5, r: 0.55 }, bales: { half: 0.8, deep: 0.48, r: 0.6 }, handtruck: { half: 0.3, deep: 0.5, r: 0.3 } };
 /** what a person or a car bumps into: upright posts inside the goods (Physics.addPosts). The curb's bags, cans and cartons have none: a car pushes those aside */
 export function workPosts(items: readonly (readonly [string, number, number, number, ...unknown[]])[], ground: (x: number, z: number) => number): { x: number; y: number; z: number; r: number; h: number }[] {
   const P: Record<string, [number[], number, number]> = { stack: [[-0.36, 0, 0.36], 0.21, 0.95], bales: [[-0.52, 0, 0.52], 0.23, 0.6], handtruck: [[0], 0.22, 1.2] };
   return items.flatMap(([t, x, z, yaw]) => { const p = P[t]; return p ? p[0].map((s) => { const a = x + Math.cos(yaw) * s, b = z - Math.sin(yaw) * s; return { x: a, y: ground(a, b), z: b, r: p[1], h: p[2] }; }) : []; });
 }
-export const WORK_BUILDERS: Record<string, (k: Kit, lod: 0 | 1 | 2, seed?: number) => void> = { stack, bales, handtruck };
+export const WORK_BUILDERS: Record<string, (k: Kit, lod: 0 | 1 | 2, seed?: number) => void> = { stack, bales, handtruck, cartons };
