@@ -521,13 +521,14 @@ async function main() {
   const castSeen = new Set<string>();
   const castMark = (k: string, v: boolean) => { if (v && !castSeen.has(k)) { castSeen.add(k); loadReport.mark(`castReady:${k}`); } };
   // nobody is let go over a half-drawn street (engine/nearStreet.ts; ?nearhold=<s>, 0 off)
+  const SCENE_M = 200; // how far a scene's first shot waits for fronts
   const nearHold = params.has('nearhold') ? Number(params.get('nearhold')) * 1000 : HOLD_MS;
   // black while a jump (a load in play, a retry, the hospital, the subway) is not drawn yet (engine/jumpCover.ts; ?jumpcover=0)
   const cover = new JumpCover(() => document.querySelector<HTMLElement>('.t74-veil'), nearHold > 0 && params.get('jumpcover') !== '0', () => {
     const m = Math.floor(worldClock.minutes), h = Math.floor(m / 60) % 24, at = host.location();
     return { hour: `${((h + 11) % 12) + 1}:${String(m % 60).padStart(2, '0')} ${h < 12 ? 'A.M.' : 'P.M.'}`, place: at.crossing || at.district || 'Manhattan' };
   });
-  const nearStreet = new NearStreet({ scene, camera, budget: builds, at: () => player.pos, arrived: () => { const n = world.progressNear(player.pos.x, player.pos.z, NEAR_M); return n.ready === n.total; }, holdMs: nearHold,
+  const nearStreet = new NearStreet({ scene, camera, budget: builds, at: () => player.pos, coming: () => { const p = player.pos, n = world.progressNear(p.x, p.z, NEAR_M); return [...(n.ready < n.total ? ['blocks still loading'] : []), ...world.shellsNear(p.x, p.z, NEAR_M)]; }, holdMs: nearHold,
     people: () => [...(body instanceof StandInBody ? [] : [body.object]), ...(prebuilt?.bodies() ?? []).map((b) => b.object)] });
   nearStreet.stillHidden = (o) => o === body.object || !!prebuilt?.bodies().some((b) => b.object === o);
   const nearMark = (why: string) => { const n = nearStreet.last; console.info(streetLine(why, n, fineStats)); loadReport.mark(`near-street ${why}: ${n.capped ? `held ${(n.heldMs / 1000).toFixed(1)} s, still missing ${n.missing.join(', ')}` : `complete, ${n.meshes} meshes, held ${(n.heldMs / 1000).toFixed(1)} s`}`); };
@@ -1365,8 +1366,10 @@ async function main() {
     choiceSet: async (ref) => (missions?.active ? missions.choiceSet(ref) : null),
     cutsceneCast: (ids) => castBodies.hide(ids),
     // a cutscene holds its first frame behind black until the world round its camera is drawn (UI, oversight P1)
-    sceneReady: () => world.idle && links.pending() === 0 && frameCount > 3,
-    pendingLinks: () => links.pending(),
+    // a scene's first picture (the opening looks down from a roof): also what was left out of the last frame, and every front in the camera's
+    // detailed ring that still shows its plain shell. Each of those weighs more than the few programs the player's cinema lets pass
+    sceneReady: () => world.idle && links.pending() === 0 && builds.skipped === 0 && frameCount > 3 && !world.shellsNear(camera.position.x, camera.position.z, SCENE_M).length,
+    pendingLinks: () => links.pending() + builds.skipped + 11 * world.shellsNear(camera.position.x, camera.position.z, SCENE_M).length,
     cutsceneSet: (st) => {
       // cinesim (oversight, UI 715368da): the sim runs through cutscenes; it's told the set once per shot (the corridor's camera
       // end jumping > 2 m in a frame, or a new anchor), so its clearing of marks and the lens happens on the cut, out of sight

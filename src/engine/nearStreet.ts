@@ -18,7 +18,7 @@ export interface NearHost {
   scene: THREE.Object3D; camera: THREE.Camera; budget: { track?: Track | null };
   /** where the player stands (or will) */ at(): { x: number; z: number };
   /** the lead and the scene's people; hidden ones are shown while this holds */ people(): THREE.Object3D[];
-  /** are the blocks within NEAR_M here at all? What has not arrived is on no list */ arrived?(): boolean;
+  /** what within NEAR_M has not arrived or still shows its plain shell, by name: it is on no list of meshes */ coming?(): string[];
   now?(): number; holdMs?: number;
 }
 type Mesh = THREE.Mesh & { count?: number };
@@ -63,7 +63,7 @@ export class NearStreet {
   /** what is not there yet, one name a kind */
   missing(): string[] {
     const out = new Set<string>(); for (const m of this.near) if (!this.track?.get(m)?.ok && this.drawable(m)) { let n = m.name; for (let o: THREE.Object3D | null = m; o; o = o.parent) if (o.name.startsWith('character:')) n = o.name; out.add(n || 'unnamed'); }
-    if (this.h.arrived && !this.h.arrived()) out.add('blocks still loading');
+    for (const n of this.h.coming?.() ?? []) out.add(n);
     return [...out];
   }
   /** how much of the near street is drawn, 0..1 */

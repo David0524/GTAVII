@@ -5,10 +5,10 @@ import * as THREE from 'three/webgpu';
 import { HOLD_MS, NearStreet, streetLine, type Track } from '../src/engine/nearStreet';
 import { installBuildBudget } from '../src/render/buildBudget';
 
-const rig = (holdMs?: number, arrived?: () => boolean) => {
+const rig = (holdMs?: number, coming?: () => string[]) => {
   let t = 1000; const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(), budget: { track?: Track | null } = {}, people: THREE.Object3D[] = [];
   const mesh = (name: string, x: number, size = 2) => { const m = new THREE.Mesh(new THREE.BoxGeometry(size, 1, 1)); m.name = name; m.position.x = x; scene.add(m); m.updateMatrixWorld(true); return m; };
-  const near = new NearStreet({ scene, camera, budget, at: () => ({ x: 0, z: 0 }), people: () => people, now: () => t, holdMs, arrived });
+  const near = new NearStreet({ scene, camera, budget, at: () => ({ x: 0, z: 0 }), people: () => people, now: () => t, holdMs, coming });
   return { scene, budget, people, mesh, near, wait: (ms: number) => { t += ms; }, draw: (...ms: THREE.Object3D[]) => { for (const m of ms) { const s = budget.track?.get(m); if (s) s.ok = true; } } };
 };
 test('the street within 60 m holds; far, hidden, empty and other things do not', () => {
@@ -29,8 +29,8 @@ test('what arrives meanwhile is waited for too', () => {
   assert.equal(r.near.done(), false); r.draw(hero); assert.equal(r.near.done(), true);
 });
 test('blocks that have not arrived are waited for, though nothing of theirs is on the list', () => {
-  let here = false; const r = rig(undefined, () => here), road = r.mesh('ground', 0); r.near.begin(); r.draw(road); assert.equal(r.near.done(), false); assert.deepEqual(r.near.missing(), ['blocks still loading']);
-  here = true; assert.equal(r.near.done(), true);
+  let left = ['blocks still loading', 'lm.flatiron']; const r = rig(undefined, () => left), road = r.mesh('ground', 0); r.near.begin(); r.draw(road); assert.equal(r.near.done(), false); assert.deepEqual(r.near.missing(), left);
+  left = []; assert.equal(r.near.done(), true);
 });
 test('hidden people are drawn meanwhile and hidden again, unless they went on stage', () => {
   const r = rig(), who = ['character:char.mayhew', 'character:char.rita'].map((n) => { const g = new THREE.Group(); g.name = n; g.add(new THREE.Mesh(new THREE.BoxGeometry())); g.visible = false; r.scene.add(g); r.people.push(g); return g; });

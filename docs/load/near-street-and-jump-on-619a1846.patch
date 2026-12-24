@@ -54,7 +54,7 @@ index 000000000..03aa15831
 +}
 diff --git a/src/engine/nearStreet.ts b/src/engine/nearStreet.ts
 new file mode 100644
-index 000000000..382c2ecfe
+index 000000000..78a9c025e
 --- /dev/null
 +++ b/src/engine/nearStreet.ts
 @@ -0,0 +1,86 @@
@@ -78,7 +78,7 @@ index 000000000..382c2ecfe
 +  scene: THREE.Object3D; camera: THREE.Camera; budget: { track?: Track | null };
 +  /** where the player stands (or will) */ at(): { x: number; z: number };
 +  /** the lead and the scene's people; hidden ones are shown while this holds */ people(): THREE.Object3D[];
-+  /** are the blocks within NEAR_M here at all? What has not arrived is on no list */ arrived?(): boolean;
++  /** what within NEAR_M has not arrived or still shows its plain shell, by name: it is on no list of meshes */ coming?(): string[];
 +  now?(): number; holdMs?: number;
 +}
 +type Mesh = THREE.Mesh & { count?: number };
@@ -123,7 +123,7 @@ index 000000000..382c2ecfe
 +  /** what is not there yet, one name a kind */
 +  missing(): string[] {
 +    const out = new Set<string>(); for (const m of this.near) if (!this.track?.get(m)?.ok && this.drawable(m)) { let n = m.name; for (let o: THREE.Object3D | null = m; o; o = o.parent) if (o.name.startsWith('character:')) n = o.name; out.add(n || 'unnamed'); }
-+    if (this.h.arrived && !this.h.arrived()) out.add('blocks still loading');
++    for (const n of this.h.coming?.() ?? []) out.add(n);
 +    return [...out];
 +  }
 +  /** how much of the near street is drawn, 0..1 */
@@ -145,7 +145,7 @@ index 000000000..382c2ecfe
 +  stillHidden: (o: THREE.Object3D) => boolean = () => true;
 +}
 diff --git a/src/main.ts b/src/main.ts
-index 7beadba30..3ae79a596 100644
+index 7beadba30..fd2a7a9d9 100644
 --- a/src/main.ts
 +++ b/src/main.ts
 @@ -10,7 +10,7 @@ import { frameStateGuard } from './render/frameState';
@@ -174,18 +174,19 @@ index 7beadba30..3ae79a596 100644
    links.setFocus(camera.position); // queued links go nearest-first from the main camera
    setVehicleViewCamera(camera); // vehicles' fade LOD switches by the render camera (not shadow or reflection passes)
    const atmosphere = new Atmosphere(scene);
-@@ -513,12 +516,23 @@ async function main() {
+@@ -513,12 +516,24 @@ async function main() {
    const ARRIVAL_WARM_CARD_MS = Number(params.get('warmcard') ?? 12) * 1000;
    const castSeen = new Set<string>();
    const castMark = (k: string, v: boolean) => { if (v && !castSeen.has(k)) { castSeen.add(k); loadReport.mark(`castReady:${k}`); } };
 +  // nobody is let go over a half-drawn street (engine/nearStreet.ts; ?nearhold=<s>, 0 off)
++  const SCENE_M = 200; // how far a scene's first shot waits for fronts
 +  const nearHold = params.has('nearhold') ? Number(params.get('nearhold')) * 1000 : HOLD_MS;
 +  // black while a jump (a load in play, a retry, the hospital, the subway) is not drawn yet (engine/jumpCover.ts; ?jumpcover=0)
 +  const cover = new JumpCover(() => document.querySelector<HTMLElement>('.t74-veil'), nearHold > 0 && params.get('jumpcover') !== '0', () => {
 +    const m = Math.floor(worldClock.minutes), h = Math.floor(m / 60) % 24, at = host.location();
 +    return { hour: `${((h + 11) % 12) + 1}:${String(m % 60).padStart(2, '0')} ${h < 12 ? 'A.M.' : 'P.M.'}`, place: at.crossing || at.district || 'Manhattan' };
 +  });
-+  const nearStreet = new NearStreet({ scene, camera, budget: builds, at: () => player.pos, arrived: () => { const n = world.progressNear(player.pos.x, player.pos.z, NEAR_M); return n.ready === n.total; }, holdMs: nearHold,
++  const nearStreet = new NearStreet({ scene, camera, budget: builds, at: () => player.pos, coming: () => { const p = player.pos, n = world.progressNear(p.x, p.z, NEAR_M); return [...(n.ready < n.total ? ['blocks still loading'] : []), ...world.shellsNear(p.x, p.z, NEAR_M)]; }, holdMs: nearHold,
 +    people: () => [...(body instanceof StandInBody ? [] : [body.object]), ...(prebuilt?.bodies() ?? []).map((b) => b.object)] });
 +  nearStreet.stillHidden = (o) => o === body.object || !!prebuilt?.bodies().some((b) => b.object === o);
 +  const nearMark = (why: string) => { const n = nearStreet.last; console.info(streetLine(why, n)); loadReport.mark(`near-street ${why}: ${n.capped ? `held ${(n.heldMs / 1000).toFixed(1)} s, still missing ${n.missing.join(', ')}` : `complete, ${n.meshes} meshes, held ${(n.heldMs / 1000).toFixed(1)} s`}`); };
@@ -199,7 +200,7 @@ index 7beadba30..3ae79a596 100644
      // the arrival warm pass runs behind the card once the lead is in (oversight 9.3: its hitch landed on the opening's
      // first shot); the card lifts when it has drawn
      if (lead && castHeads && vehiclesWarmRegistered && !warmedArrival && !warm && !warmPending) { warmedArrival = true; startWarm('arrival'); }
-@@ -539,7 +553,9 @@ async function main() {
+@@ -539,7 +554,9 @@ async function main() {
      // past the cap the card lifts with builds still running: they finish (sliced) after play starts
      const preDone = !prebuilt || prebuilt.settled || prebuilt.sinceStart > PREBUILD_CARD_MS;
      if (prebuilt?.size) castMark(prebuilt.settled ? 'cast-prebuilt' : `cast-prebuild capped at ${PREBUILD_CARD_MS / 1000} s`, preDone);
@@ -210,7 +211,7 @@ index 7beadba30..3ae79a596 100644
      if (!castPollT0) castPollT0 = now;
      if (ready) { castMark('ready', true); castWarmT0 = 0; } // the next hold (load, respawn) gets its own budget
      else if (now - castLogT > 5000) {
-@@ -880,6 +896,7 @@ async function main() {
+@@ -880,6 +897,7 @@ async function main() {
        const respawnAt = (p: Spot, hours: number) => {
          if (driving?.driving) { if (driving.car) driving.tryExit(true); else driving.getOut(); } // whatever the car is still doing: a polite exit is refused above a walking pace, and he came round in the street still at the wheel
          player.teleport(p.x, heightAt(p.x, p.z) + SIDEWALK_H, p.z, p.heading ?? player.heading); orbit.snap(player.pos, p.heading ?? player.heading);
@@ -218,7 +219,7 @@ index 7beadba30..3ae79a596 100644
          if (hours > 0) advanceClock(hours * 60);
        };
        x.g.on('wasted', (e: { lead: string; hospital: Spot & { id?: string }; hoursLost: number; bill?: number; paid?: number; debt?: number; writtenOff?: number; lostCash?: number; ammoLost?: { id: string; qty: number }[]; checkpoint?: boolean; debtTotal?: number }) => {
-@@ -1136,7 +1153,7 @@ async function main() {
+@@ -1136,7 +1154,7 @@ async function main() {
    let hudT = 0, frameCount = 0, drawnFrames = 0, syncT = 0, titleReady = false, titleWarmT0 = 0, titleWarmFrame = 0, titleViewDrawn = false, heldFrames = 0, heldW = 0, heldH = 0;
    const uiRef: { ui?: Awaited<ReturnType<typeof bootUi>> } = {};
    const debug = {
@@ -227,7 +228,20 @@ index 7beadba30..3ae79a596 100644
      /** frames whose picture was drawn to the end: a rig waits for N more after moving the camera, then shoots */
      get drawnFrames() { return drawnFrames; },
      get mode() { return mode; }, setMode, companionLog, lines: lineLog, get screen() { return uiRef.ui?.state ?? 'loading'; }, get ui() { return uiRef.ui; },
-@@ -1987,17 +2004,23 @@ async function main() {
+@@ -1343,8 +1361,10 @@ async function main() {
+     choiceSet: async (ref) => (missions?.active ? missions.choiceSet(ref) : null),
+     cutsceneCast: (ids) => castBodies.hide(ids),
+     // a cutscene holds its first frame behind black until the world round its camera is drawn (UI, oversight P1)
+-    sceneReady: () => world.idle && links.pending() === 0 && frameCount > 3,
+-    pendingLinks: () => links.pending(),
++    // a scene's first picture (the opening looks down from a roof): also what was left out of the last frame, and every front in the camera's
++    // detailed ring that still shows its plain shell. Each of those weighs more than the few programs the player's cinema lets pass
++    sceneReady: () => world.idle && links.pending() === 0 && builds.skipped === 0 && frameCount > 3 && !world.shellsNear(camera.position.x, camera.position.z, SCENE_M).length,
++    pendingLinks: () => links.pending() + builds.skipped + 11 * world.shellsNear(camera.position.x, camera.position.z, SCENE_M).length,
+     cutsceneSet: (st) => {
+       // cinesim (oversight, UI 715368da): the sim runs through cutscenes; it's told the set once per shot (the corridor's camera
+       // end jumping > 2 m in a frame, or a new anchor), so its clearing of marks and the lens happens on the cut, out of sight
+@@ -1987,17 +2007,23 @@ async function main() {
      physics.pump(spawnWait ? 8 : 4);
      // put back on an upstairs floor: held until that floor is built (at most 20 s of play; then he goes to the street door, never through the building)
      if (floorWait && !player.active) { floorWait.t += dt; const P = player.pos, there = physics.ray(P.x, floorWait.y + 0.9, P.z, 0, -1, 0, 1.6, player.collider) !== null; if (there) floorWait = null; else if (floorWait.t > 20) { console.warn('[retry] no floor where the step began; at street level'); floorWait = null; player.teleport(P.x, heightAt(P.x, P.z) + SIDEWALK_H, P.z, player.heading); placeAt(); } } else floorWait = null;
@@ -254,7 +268,7 @@ index 7beadba30..3ae79a596 100644
      if (player.active && ui.state === 'play') { lossStage = 'play'; loadReport.mark('playable'); } // first frame with control (after any intro cutscene)
  
      if (!playing && ui.state !== 'title' && ui.state !== 'cutscene') {
-@@ -2272,6 +2295,7 @@ async function main() {
+@@ -2272,6 +2298,7 @@ async function main() {
        };
        leadRoot = body.object;
        // in play the builds get 4 ms, or 15 % of a frame that is long anyway: a slow machine must not wait in frames
@@ -369,6 +383,47 @@ index d5d234992..6ad959f9f 100644
      const o = a[0] as Hooked; args = a;
      if (o.geometry && o.onAfterRender !== noAfter) uploadWhole(o.geometry);
      if (!active || o.isQuadMesh || o.name.startsWith('Background') || drawNow(o)) return direct.apply(r, a);
+diff --git a/src/world/World.ts b/src/world/World.ts
+index 29c0e5ac6..59d1b5b6d 100644
+--- a/src/world/World.ts
++++ b/src/world/World.ts
+@@ -41,6 +41,8 @@ type ChunkState = {
+   full?: boolean;
+   /** a ready shell chunk re-requested from the worker to become full */
+   upgrading?: boolean;
++  /** stands as its plain shell although close, because a hero of its is not installed yet */
++  heroWait?: boolean;
+   /** exteriors heroes cut out of this chunk's lod0: it draws its (uncut) lod1 shell until they are installed */
+   heroCut?: string[];
+ };
+@@ -211,7 +213,7 @@ export class World {
+         // a chunk whose lod0 has heroes cut out keeps its lod1 shell (the building whole) until they are installed: no hole
+         // while a hero's textures load (25-60 s at boot on the flatiron board), none at all if one fails
+         const heroWait = target === 0 && !!c.heroCut?.length && !!this.heroes && c.heroCut.some((id) => !this.heroes!.heroIds.has(id));
+-        this.setLod(c, c.full ? (heroWait ? 1 : target) : target === 0 ? 1 : target);
++        c.heroWait = heroWait; this.setLod(c, c.full ? (heroWait ? 1 : target) : target === 0 ? 1 : target);
+         if (c.props) c.props.visible = d <= this.quality.propsRadius;
+         if (c.detail) for (let q = 0; q < 4; q++) { // quadrant boxes: 100 m, centred +-50 m from the chunk centre
+           const qx = c.cx + (q & 1 ? 50 : -50), qz = c.cz + (q & 2 ? 50 : -50);
+@@ -259,6 +261,18 @@ export class World {
+     return { ready, total };
+   }
+ 
++  /** What within r of (x,z) still shows a plain shell in place of what is wanted: 'a block' whose full version is on its way, and heroes by id that
++   *  are being built or wait for their programs. A shell counts as drawn, so a gate that asks only about drawn meshes lets it through. */
++  shellsNear(x: number, z: number, r: number): string[] {
++    const S = this.manifest.chunkSize, out = new Set<string>();
++    for (const c of this.chunks.values()) {
++      if (c.status !== 'ready' || Math.hypot(Math.max(Math.abs(x - c.cx) - S / 2, 0), Math.max(Math.abs(z - c.cz) - S / 2, 0)) > r) continue;
++      if (c.upgrading && !c.full) out.add('a block');
++      if (c.heroWait && c.full && this.heroes) for (const id of c.heroCut ?? []) if (!this.heroes.heroIds.has(id)) out.add(id);
++    }
++    return [...out];
++  }
++
+   private pump() {
+     for (let round = 0; round < World.IN_FLIGHT; round++) for (let k = 0; k < this.workers.length && this.queue.length; k++) {
+       if (this.busy[k] > round) continue;
 diff --git a/tests/asyncLinks.test.ts b/tests/asyncLinks.test.ts
 index 4d73f2f45..9786319cf 100644
 --- a/tests/asyncLinks.test.ts
@@ -429,7 +484,7 @@ index 000000000..6d14dd2df
 +test('?jumpcover=0', () => { const { up, cover } = rig(false); cover.frame({ x: 0, z: 0 }, 'play'); assert.equal(cover.frame({ x: 900, z: 0 }, 'play'), false); assert.equal(up(), false); });
 diff --git a/tests/nearStreet.test.ts b/tests/nearStreet.test.ts
 new file mode 100644
-index 000000000..b37cfaccb
+index 000000000..2bae64529
 --- /dev/null
 +++ b/tests/nearStreet.test.ts
 @@ -0,0 +1,50 @@
@@ -440,10 +495,10 @@ index 000000000..b37cfaccb
 +import { HOLD_MS, NearStreet, streetLine, type Track } from '../src/engine/nearStreet';
 +import { installBuildBudget } from '../src/render/buildBudget';
 +
-+const rig = (holdMs?: number, arrived?: () => boolean) => {
++const rig = (holdMs?: number, coming?: () => string[]) => {
 +  let t = 1000; const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(), budget: { track?: Track | null } = {}, people: THREE.Object3D[] = [];
 +  const mesh = (name: string, x: number, size = 2) => { const m = new THREE.Mesh(new THREE.BoxGeometry(size, 1, 1)); m.name = name; m.position.x = x; scene.add(m); m.updateMatrixWorld(true); return m; };
-+  const near = new NearStreet({ scene, camera, budget, at: () => ({ x: 0, z: 0 }), people: () => people, now: () => t, holdMs, arrived });
++  const near = new NearStreet({ scene, camera, budget, at: () => ({ x: 0, z: 0 }), people: () => people, now: () => t, holdMs, coming });
 +  return { scene, budget, people, mesh, near, wait: (ms: number) => { t += ms; }, draw: (...ms: THREE.Object3D[]) => { for (const m of ms) { const s = budget.track?.get(m); if (s) s.ok = true; } } };
 +};
 +test('the street within 60 m holds; far, hidden, empty and other things do not', () => {
@@ -464,8 +519,8 @@ index 000000000..b37cfaccb
 +  assert.equal(r.near.done(), false); r.draw(hero); assert.equal(r.near.done(), true);
 +});
 +test('blocks that have not arrived are waited for, though nothing of theirs is on the list', () => {
-+  let here = false; const r = rig(undefined, () => here), road = r.mesh('ground', 0); r.near.begin(); r.draw(road); assert.equal(r.near.done(), false); assert.deepEqual(r.near.missing(), ['blocks still loading']);
-+  here = true; assert.equal(r.near.done(), true);
++  let left = ['blocks still loading', 'lm.flatiron']; const r = rig(undefined, () => left), road = r.mesh('ground', 0); r.near.begin(); r.draw(road); assert.equal(r.near.done(), false); assert.deepEqual(r.near.missing(), left);
++  left = []; assert.equal(r.near.done(), true);
 +});
 +test('hidden people are drawn meanwhile and hidden again, unless they went on stage', () => {
 +  const r = rig(), who = ['character:char.mayhew', 'character:char.rita'].map((n) => { const g = new THREE.Group(); g.name = n; g.add(new THREE.Mesh(new THREE.BoxGeometry())); g.visible = false; r.scene.add(g); r.people.push(g); return g; });
@@ -482,4 +537,22 @@ index 000000000..b37cfaccb
 +  const b = installBuildBudget(r as unknown as THREE.WebGPURenderer, true, () => t); const track: Track = b.track = new Map([[mesh, { frame: -1, ok: false }]]);
 +  const frame = () => { b.frame(4, () => { for (const m of ['brick', 'glass']) (r._handleObjectFunction as (o: object, m: string) => void)(mesh, m); }); return track.get(mesh)!.ok; };
 +  assert.equal(frame(), false); linked.add('brick'); assert.equal(frame(), false); assert.equal(frame(), false, 'glass is built, not linked'); linked.add('glass'); assert.equal(frame(), true);
++});
+diff --git a/tests/shellsNear.test.ts b/tests/shellsNear.test.ts
+new file mode 100644
+index 000000000..cba47b486
+--- /dev/null
++++ b/tests/shellsNear.test.ts
+@@ -0,0 +1,12 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { World } from '../src/world/World';
++
++test('what still shows its plain shell nearby: a block on its way to full, a hero not installed; not what is far, or not wanted yet', () => {
++  const chunk = (cx: number, o: object) => ({ key: `${cx}`, cx, cz: 0, status: 'ready', full: true, ...o });
++  const w = Object.create(World.prototype) as World; Object.assign(w, { manifest: { chunkSize: 200 }, heroes: { heroIds: new Set(['lm.done']) }, chunks: new Map(Object.entries({
++    a: chunk(0, { heroWait: true, heroCut: ['lm.done', 'lm.flatiron'] }), b: chunk(200, { full: false, upgrading: true }), far: chunk(800, { heroWait: true, heroCut: ['lm.far'] }), unasked: chunk(-200, { heroWait: false, heroCut: ['lm.later'] }), coming: chunk(0, { status: 'loading' }),
++  })) });
++  assert.deepEqual(w.shellsNear(50, 0, 60).sort(), ['a block', 'lm.flatiron']); assert.deepEqual(w.shellsNear(0, 0, 60), ['lm.flatiron']);
++  (w.heroes!.heroIds as Set<string>).add('lm.flatiron'); assert.deepEqual(w.shellsNear(0, 0, 60), []);
 +});

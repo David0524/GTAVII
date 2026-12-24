@@ -33,7 +33,7 @@ try {
   if (BACK === 'webgpu') await page.addInitScript({ path: path.join(import.meta.dirname, 'wgpuProbe.js') });
   if (process.argv.includes('--late')) await page.addInitScript({ path: path.join(import.meta.dirname, 'lateProbe.js') });
   page.on('pageerror', (e) => errors.push('page: ' + String(e).slice(0, 300)));
-  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text().slice(0, 300)); if (/^\[near street\]/.test(m.text())) console.log(m.text().slice(0, 500)); });
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text().slice(0, 300)); if (/^\[near street\]|warm-up hold hit/.test(m.text())) console.log(m.text().slice(0, 500)); });
   const nav = Date.now();
   await page.goto(`${srv.url}?quality=${Q}&seed=1974&autoq=0&adaptive=0${BACK === 'webgl' ? '&webgl=1' : ''}${QS}`, { waitUntil: 'commit' });
   const origin = await page.evaluate(() => performance.timeOrigin);
