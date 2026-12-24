@@ -41,6 +41,8 @@ export interface FaceSpec {
   shopEdges?: number[];
   /** shop storey: doors at these places along the face (m from a), e.g. the interiors index's street doors */
   doors?: { s: number; w: number; kindId?: number }[];
+  /** shop storey: no awnings or painted boards between these two places (m from a): an entrance with its own architecture stands there */
+  quiet?: [number, number];
   /** mansard hips at the start / end corner (street corner) */
   hipA?: boolean; hipB?: boolean;
   /** party walls: exposed from this height (the neighbour's roof) */
@@ -448,6 +450,7 @@ const bladeTile = (spec: BuildingSpec, fI: number, i: number): number | undefine
 const FASCIA_BY_KIND: Record<number, number[]> = { 6: [3], 7: [3], 8: [3, 2], 11: [6], 21: [4], 23: [5] };
 const CARDS_BY_KIND: Record<number, number[]> = { 1: [8, 0], 2: [5, 0], 3: [4, 5], 4: [8, 9], 5: [15, 1], 6: [10, 11], 7: [8, 10], 8: [11, 10], 9: [0, 1], 10: [14, 2], 11: [8, 9], 12: [9, 0], 14: [6, 7], 16: [12, 13], 17: [15, 2], 21: [13, 1], 22: [6, 1], 23: [1, 2] };
 const NEON_BY_KIND: Record<number, number[]> = { 1: [0, 1, 5, 6], 11: [3, 5, 6], 15: [0, 1], 4: [1, 2], 7: [1, 2], 6: [4, 2], 8: [4, 2, 7] };
+let QUIET: [number, number] | null = null; // the face's `quiet` stretch, while its shop storey is built
 function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey = 'brick_paint', entries: BayEntry[] | null = null, clear = false, salt = 0, phase = 0, floors: (number | null)[] | null = null) {
   const pier = 0.55, glassD = -0.35;
   const edges = bays;
@@ -459,7 +462,8 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
     // a painted fascia board over most bays (sign-writer's enamel: fascia atlas, 8 boards; every tier, it reads far)
     const fk = entries?.[i]?.kindId ?? 0, fRows = fk ? FASCIA_BY_KIND[fk] ?? [] : [0, 2, 3, 4, 5, 6, 7]; // (row 1, Chock Full o' Nerves, hangs once on the block: CHAIN)
     const board = entries?.[i]?.board;
-    if (board !== undefined || (fRows.length && (i * 5 + Math.round(L * 7)) % 4 !== 3)) {
+    const quiet = !!QUIET && b > QUIET[0] && a < QUIET[1];
+    if (!quiet && (board !== undefined || (fRows.length && (i * 5 + Math.round(L * 7)) % 4 !== 3))) {
       const row = board ?? fRows[(i * 3 + Math.round(L * 13)) % fRows.length], fy0 = h - 0.93, fy1 = h - 0.15;
       k.rgb = [1, 1, 1]; k.uvMap = (s2, y) => [(s2 - a) / (b - a), 1 - (row + 1) / 8 + ((y - fy0) / (fy1 - fy0)) / 8];
       k.wall('fascia', a, b, fy0, fy1, 0.165); k.rgb = null; k.uvMap = null;
@@ -571,7 +575,7 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
       if (row >= 0 && b - a > 1.6) { k.rgb = [1, 1, 1]; k.uvMap = (s2, y) => [(s2 - l0) / lw, 1 - (row + 1) / 4 + ((y - ly0) / lh) / 4];
       k.wall('lettering', l0, l0 + lw, ly0, ly0 + lh, glassD + 0.004); k.rgb = null; k.uvMap = null; }
       // both street tiers draw it (Ultra swaps tiers with distance: an awning must not pop in); half the shops have one, a stair door never
-      if (b - a > 2 && (i + phase) % 2 === 0) {
+      if (!quiet && b - a > 2 && (i + phase) % 2 === 0) {
       // canvas awning on iron arms, rolled out (striped canvas: rgb = stripe colour)
       const ya = h - 1.05, out = 1.25, drop = 0.55;
       const pal: [number, number, number][] = [[0.32, 0.07, 0.05], [0.08, 0.2, 0.12], [0.09, 0.1, 0.2], [0.35, 0.22, 0.05]];
@@ -757,6 +761,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
           const kindId = known || fallbackShopKind((b * 0.618 + salt) % 1, prevKind); prevKind = kindId;
           return { unit: ents0?.[b]?.unit ?? null, door: ents0?.[b]?.door ?? door, kindId, board: `${spec.id}:${fI}:${b}` === CHAIN ? 1 : undefined };
         });
+        QUIET = face.quiet ?? null;
         shopFloor(k, L, edgesS, f.h, f.mat ?? 'brick_paint', ents0 || face.doors ? ents : ents.map((e) => ({ ...e, unit: null, door: null })), opts.clearGlass ?? true, salt, spec.phase ?? 0, BAY_FLOORS[`${spec.id}:${fI}`]?.map((v) => (v === null ? null : v - oy)) ?? null);
         // brick returns at the face ends beside the outer piers
         k.grime = 0.75; k.wall('brick_paint', 0, edgesS[0] - 0.275, -0.5, f.h, 0, [0.72, 0.72, 0.9, 0.9]); k.wall('brick_paint', edgesS[nS] + 0.275, L, -0.5, f.h, 0, [0.72, 0.72, 0.9, 0.9]);

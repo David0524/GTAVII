@@ -105,11 +105,11 @@ function archRing(g: Group, m: MatKey, w: number, proj: number) {
 /** a metal entrance canopy on rods, lights in its soffit, bronze letters on the edge */
 export function canopy(s: number, w: number, y: number, out: number, text?: string) {
   const h = 0.6; paint(BRONZE, 1); K.box('roofkit', s - w / 2, s + w / 2, y, y + h, 0, out, ['back', 'bottom'], 1, 0.85);
-  paint([0.45, 0.42, 0.36], 0.8); K.poly('roofkit', [[s - w / 2, y, 0], [s + w / 2, y, 0], [s + w / 2, y, out], [s - w / 2, y, out]], [0, -1, 0]);
+  paint([0.45, 0.42, 0.36], 0.8); K.poly('roofkit', [[s - w / 2, y - 0.012, 0], [s + w / 2, y - 0.012, 0], [s + w / 2, y - 0.012, out], [s - w / 2, y - 0.012, out]], [0, -1, 0]); // (clear of the edge moulding's own underside)
   if (L < 2) {
     paint(BRONZE, 0.9); K.box('roofkit', s - w / 2 - 0.06, s + w / 2 + 0.06, y + h - 0.08, y + h, 0, out + 0.06, ['back']); K.box('roofkit', s - w / 2 - 0.06, s + w / 2 + 0.06, y, y + 0.07, 0, out + 0.06, ['back']);
     for (const q of [-0.42, 0.42]) K.bar('roofkit', [s + q * w, y + h, out - 0.2], [s + q * w, y + 3.2, 0.05], 0.05);
-    paint([1, 0.86, 0.62], 1); const n = Math.max(2, Math.round(w / 1.4)); for (let i = 0; i < n; i++) for (const d of [out * 0.35, out * 0.75]) { const c = s - w / 2 + ((i + 0.5) * w) / n; K.poly('globe', [[c - 0.12, y - 0.01, d - 0.12], [c + 0.12, y - 0.01, d - 0.12], [c + 0.12, y - 0.01, d + 0.12], [c - 0.12, y - 0.01, d + 0.12]], [0, -1, 0]); }
+    paint([1, 0.86, 0.62], 1); const n = Math.max(2, Math.round(w / 1.4)); for (let i = 0; i < n; i++) for (const d of [out * 0.35, out * 0.75]) { const c = s - w / 2 + ((i + 0.5) * w) / n; K.poly('globe', [[c - 0.12, y - 0.025, d - 0.12], [c + 0.12, y - 0.025, d - 0.12], [c + 0.12, y - 0.025, d + 0.12], [c - 0.12, y - 0.025, d + 0.12]], [0, -1, 0]); }
   }
   if (text) { paint(GILT, 1); letters(K, 'roofkit', text, s, y + 0.15, out + 0.005, 0.3, 0.03, L ? 2 : 0, 0.12); }
   K.rgb = [0.9, w / 2, 0.8]; K.uvMap = (q, _y, d) => [q - s, d]; T.pavePool(K, s - w / 2 - 1.5, s + w / 2 + 1.5, 0.02, 4.2); K.rgb = null; K.uvMap = null; paint(null, 1);
