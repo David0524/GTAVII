@@ -313,14 +313,15 @@ export class Interiors {
   }
   /** World floor points just inside each street door (0.6 m in from the closed leaf's middle): where served customers
    *  walk out and arrivals walk in (sim occupancy). */
-  streetDoors(interiorId: string): { id: string; x: number; y: number; z: number }[] {
+  /** `out`: a step outside it; `into`: the way in, level (unit) */
+  streetDoors(interiorId: string): { id: string; x: number; y: number; z: number; out: { x: number; z: number }; into: { x: number; z: number } }[] {
     const L = this.live.get(interiorId); if (!L) return [];
     return L.built.doors.filter((d) => d.street).map((d) => {
       const mx = d.hinge[0] + Math.cos(d.yaw) * d.w / 2, mz = d.hinge[2] - Math.sin(d.yaw) * d.w / 2;
       let nx = Math.sin(d.yaw), nz = Math.cos(d.yaw);   // perpendicular to the leaf; point it into the door's interior cell
       const c = L.built.cells[d.cellA]; if (c && ((c.box[0] + c.box[3]) / 2 - mx) * nx + ((c.box[2] + c.box[5]) / 2 - mz) * nz < 0) { nx = -nx; nz = -nz; }
       const v = new THREE.Vector3(mx + nx * 0.6, d.hinge[1], mz + nz * 0.6).applyMatrix4(L.matrix);
-      return { id: d.id, x: v.x, y: v.y, z: v.z };
+      const w = new THREE.Vector3(mx - nx * 0.9, d.hinge[1], mz - nz * 0.9).applyMatrix4(L.matrix); return { id: d.id, x: v.x, y: v.y, z: v.z, out: { x: w.x, z: w.z }, into: { x: (v.x - w.x) / 1.5, z: (v.z - w.z) / 1.5 } };
     });
   }
   /** World state for story decor (content/foreshadow.json): the engine/mission runtime installs this. */

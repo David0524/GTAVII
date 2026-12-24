@@ -23,7 +23,9 @@ import { TUNE } from '../tuning';
  */
 /** 1974: no helicopter unit exists at all (oversight 2026-12-02), not just none dispatched */
 export type UnitKind = 'foot' | 'radio_car' | 'sector_car' | 'plainclothes' | 'roadblock';
-export type UnitState = 'post' | 'enroute' | 'search' | 'suspicious' | 'approach' | 'encounter' | 'pursuit' | 'arrest' | 'leave' | 'roadblock' | 'combat' | 'down';
+/** a room anybody may walk into, as the engine knows it: outside its street door, a step inside, the middle he can walk to straight from there */
+export interface PublicRoom { key: string; y: number; door: [number, number]; in: [number, number]; middle: [number, number] }
+export type UnitState = 'inside' | 'post' | 'enroute' | 'search' | 'suspicious' | 'approach' | 'encounter' | 'pursuit' | 'arrest' | 'leave' | 'roadblock' | 'combat' | 'down';
 export interface Unit {
   id: string; kind: UnitKind; precinct: string; report: number | null;
   x: number; z: number; yaw: number; state: UnitState; t: number;
@@ -40,6 +42,8 @@ export interface Unit {
   /** who last paid this cop, and when (Delphine's Evidence) */
   tookFrom: string | null; tookAt: number; tookReport: number | null;
   indoorCheck?: number;
+  /** he has gone into a room to look for somebody (state `inside`), or is dealing with him there; `leg` 0 to the door, 1 in, 2 to the middle, 3 looking about, 4 out */
+  inside?: PublicRoom & { leg: number; t: number }; /** when he last looked into one */ lookedIn?: number;
   /** where this unit wants to be and how fast (for an external mover) */
   target?: [number, number] | null; pace?: number;
   /** a stakeout: stand off this point (a subway exit) and watch it until `until` (police time) */
@@ -50,8 +54,10 @@ export interface Report {
   age: number; sinceSighting: number; units: string[]; sources: number; perp: string; spawned: Partial<Record<UnitKind, number>>; pending: { kind: UnitKind; at: number }[];
   /** crimes already counted (several witnesses to one gunshot add one shots-fired, not five) */
   crimeIds: Set<number>;
+  /** somebody has looked into the room it was reported from */
+  looked?: boolean;
 }
-export interface SuspectCtx { id: string; pos: [number, number, number]; appearance: Appearance; speed: number; weaponDrawn: boolean; bleeding: boolean; indoors: boolean; subway: boolean; inVehicle: boolean; surrendered: boolean; oddLook?: boolean; /** 0..1 how well a crowd hides them right now (blend × crowd density) */ crowd?: number; /** indoors somewhere the public can walk in (diner, shop, lobby) */ indoorsPublic?: boolean; /** in an Interiors hiding spot */ hiding?: boolean; /** ducked into an alley: in shadow, off the avenue */ alley?: boolean }
+export interface SuspectCtx { id: string; pos: [number, number, number]; appearance: Appearance; speed: number; weaponDrawn: boolean; bleeding: boolean; indoors: boolean; subway: boolean; inVehicle: boolean; surrendered: boolean; oddLook?: boolean; /** 0..1 how well a crowd hides them right now (blend × crowd density) */ crowd?: number; /** indoors somewhere the public can walk in (diner, shop, lobby) */ indoorsPublic?: boolean; /** which one, if an officer can really come in */ room?: PublicRoom | null; /** in an Interiors hiding spot */ hiding?: boolean; /** ducked into an alley: in shadow, off the avenue */ alley?: boolean }
 
 export interface PoliceEvents extends Record<string, unknown> {
   reportFiled: { report: Report; via: string; merged: boolean };
@@ -132,6 +138,8 @@ export function hideFactor(s: Pick<SuspectCtx, 'subway' | 'indoors'> & { alley?:
 export const OFFICER_DOWN_DECAY = 0.12;              // a dead cop is remembered ~8x longer
 /** Seconds a searching cop spends near a public interior before he looks inside. */
 export const INDOOR_CHECK = 8;
+/** s before the same one looks into a room again; s he stands in it and looks about */
+export const LOOK_AGAIN = 90, LOOK_ABOUT = 5;
 export const STOP_MATCH = 0.55, LOSE_TIME = { foot: 12, car: 18 } as const;
 /** metres: keeping a car you're chasing in view, and picking out a described car (vs a person's face at u.sight) */
 export const VEHICLE_TRACK = 140, VEHICLE_SPOT = 80;
@@ -349,11 +357,13 @@ export class Police extends Emitter<PoliceEvents> {
     if (!s.inVehicle) return u.sight;
     return u.state === 'pursuit' || u.state === 'approach' ? Math.max(u.sight, VEHICLE_TRACK) : Math.max(u.sight, VEHICLE_SPOT);
   }
+  /** he sits in the room the case is about, or right beside it, and nobody has been in to look (they get four minutes) */
+  private unlooked(r: Report, s: SuspectCtx) { return !r.looked && !!s.room && s.indoors && !s.hiding && r.units.length > 0 && r.age < 240 && [r.crimeAt, r.lastKnown].some((q) => Math.hypot(q[0] - s.room!.door[0], q[1] - s.room!.door[1]) < 25); }
   canSee(u: Unit, p: [number, number, number], range = u.sight) {
     const dx = p[0] - u.x, dz = p[2] - u.z, d = Math.hypot(dx, dz);
     if (d > range) return false;
     if (u.fov < Math.PI * 2 - 1e-3 && Math.abs(wrapAngle(Math.atan2(-dx, -dz) - u.yaw)) > u.fov / 2) return false;
-    const eyeY = this.world.ground(u.x, u.z) + (u.kind === 'foot' ? 1.65 : 1.25);
+    const eyeY = (u.inside && u.inside.leg > 0 ? u.inside.y : this.world.ground(u.x, u.z)) + (u.kind === 'foot' ? 1.65 : 1.25);
     const o: [number, number, number] = [u.x, eyeY, u.z];
     const tx = p[0] - o[0], ty = p[1] - o[1], tz = p[2] - o[2], L = Math.hypot(tx, ty, tz) || 1;
     const h = this.world.ray(o, [tx / L, ty / L, tz / L], L - 0.4);
@@ -408,7 +418,8 @@ export class Police extends Emitter<PoliceEvents> {
       r.age += dt; r.sinceSighting += dt;
       const s = suspects.find((x) => x.id === r.perp);
       const chasing = r.units.some((id) => { const u = this.units.get(id); return u && (u.state === 'pursuit' || u.state === 'combat' || u.state === 'encounter'); });
-      if (!chasing) r.heat -= this.coolRate(r, s, r.heat, r.sinceSighting) * dt;
+      // no case goes cold before anybody has looked into the very place it was reported from (45 minutes of radio about the Corwin, and nobody came in: playtest)
+      if (!chasing && !(s && this.unlooked(r, s))) r.heat -= this.coolRate(r, s, r.heat, r.sinceSighting) * dt;
       for (const p of [...r.pending]) if (this.time >= p.at) { r.pending.splice(r.pending.indexOf(p), 1); const t = tierOf(this.effHeat(r)); if (t > 0 && (needs(t, this.isCitywide(r))[p.kind] ?? 0) > (r.spawned[p.kind] ?? 0)) this.dispatch(r, p.kind); } // re-checked when it comes due: a radio car queued at tier 2 stays in the garage if it's cooled to the beat cop
       if (r.heat < 0.3) this.clear(r, 'decay');
     }
@@ -462,10 +473,11 @@ export class Police extends Emitter<PoliceEvents> {
       // public interiors get checked: a searching cop within 20 m works his way inside after a while
       if (s.indoors && s.indoorsPublic && !s.hiding && (u.state === 'search' || u.state === 'enroute') && u.report !== null && Math.hypot(s.pos[0] - u.x, s.pos[2] - u.z) < 20) {
         u.indoorCheck = (u.indoorCheck ?? 0) + dt;
+        if (s.room && u.indoorCheck > (r && this.unlooked(r, s) ? 1.5 : INDOOR_CHECK)) { if (this.time - (u.lookedIn ?? -1e9) < LOOK_AGAIN) continue; u.indoorCheck = 0; u.lookedIn = this.time; u.inside = { ...s.room, leg: 0, t: 0 }; this.setState(u, 'inside'); this.emit('checkInterior', { unit: u.id, suspect: s.id }); continue; }
         if (u.indoorCheck > INDOOR_CHECK) { u.indoorCheck = 0; this.emit('checkInterior', { unit: u.id, suspect: s.id }); const r2 = this.report(u); if (r2 && match(r2.description, s.appearance) >= STOP_MATCH) { u.lastSeen = [s.pos[0], s.pos[2]]; this.setState(u, 'approach'); this.emit('stop', { unit: u.id, suspect: s.id }); } }
         continue;
       }
-      if (s.indoors || s.subway) continue;
+      if (s.subway || (s.indoors && !(u.inside && u.inside.leg > 0 && s.room?.key === u.inside.key && !s.hiding))) continue; // (from the street nobody sees him; who has come in does)
       const desc = u.ownDesc ?? r?.description ?? null;
       const rep = r ?? this.reportFor(s.id);
       const d = desc ?? rep?.description;
@@ -479,7 +491,7 @@ export class Police extends Emitter<PoliceEvents> {
       if (fit >= 0.3) { rep.lastKnown = [s.pos[0], s.pos[2]]; rep.sinceSighting = 0; }
       const dist = Math.hypot(s.pos[0] - u.x, s.pos[2] - u.z);
       if (u.state === 'pursuit' || u.state === 'approach' || u.state === 'encounter') u.lastSeen = [s.pos[0], s.pos[2]];
-      if (fit >= TUNE.stopMatch && (u.state === 'post' || u.state === 'search' || u.state === 'enroute' || u.state === 'suspicious' || u.state === 'roadblock')) {
+      if (fit >= TUNE.stopMatch && (u.state === 'post' || u.state === 'search' || u.state === 'enroute' || u.state === 'suspicious' || u.state === 'roadblock' || u.state === 'inside')) {
         const rate = (1.6 - dist / this.sightFor(u, s)) * fit * (1 + 0.25 * Math.min(3, this.priorsOf(s.id, u.precinct))) * TUNE.copRecog;
         u.recog = Math.min(1, u.recog + rate * dt);
         if (u.state !== 'suspicious' && u.state !== 'roadblock') { this.setState(u, 'suspicious'); this.emit('spotted', { unit: u.id, suspect: s.id, match: fit }); }
@@ -613,6 +625,7 @@ export class Police extends Emitter<PoliceEvents> {
     }
     if (u.state !== 'pursuit' && (u.kind === 'foot' || u.kind === 'plainclothes')) stepStamina(u.stamina, dt, u.speed > 2 ? 'walk' : 'idle');
     u.target = target; u.pace = pace;
+    if (u.inside) { this.moveInside(u, dt, s, target, pace); return; }
     if (this.externalMovement) return; // the sim drives and walks them (integration/simAdapter.ts reads target/pace, writes x/z/yaw/speed)
     if (!target) { u.speed = 0; return; }
     const dx = target[0] - u.x, dz = target[1] - u.z, d = Math.hypot(dx, dz);
@@ -620,6 +633,23 @@ export class Police extends Emitter<PoliceEvents> {
     const step = Math.min(d, pace * dt);
     u.x += (dx / d) * step; u.z += (dz / d) * step; u.speed = step / dt;
     u.yaw = Math.atan2(-dx, -dz);
+  }
+
+  /** In a room the sim has no floor for: his way in, about and out again, on his own feet here. His car, or his place in the street, waits outside. */
+  private moveInside(u: Unit, dt: number, s: SuspectCtx | undefined, target: [number, number] | null, pace: number) {
+    const I = u.inside!, here = !!s?.indoors && s.room?.key === I.key, busy = u.state === 'approach' || u.state === 'encounter' || u.state === 'arrest' || u.state === 'suspicious' || (u.state === 'pursuit' && here); let to: [number, number] | null = target, v = pace;
+    if (!busy || I.leg === 0) {
+      if (u.state !== 'inside' && I.leg > 0) I.leg = 4; // he is wanted in the street again
+      v = u.state === 'pursuit' ? pace : I.leg === 0 ? 2.4 : 1.5; const at = (p: [number, number]) => Math.hypot(p[0] - u.x, p[1] - u.z) < 0.3;
+      // up to the door the sim walks a man on foot; the driver gets out and goes over
+      if (I.leg === 0) { to = I.door; if (at(I.door) || (u.kind === 'foot' && Math.hypot(I.door[0] - u.x, I.door[1] - u.z) < 1.5)) I.leg = 1; else if (this.externalMovement && u.kind === 'foot') { if (u.t > 40) { u.inside = undefined; this.setState(u, 'search'); } return; } }
+      if (I.leg === 1) { to = I.in; if (at(I.in)) I.leg = 2; }
+      if (I.leg === 2) { to = I.middle; if (at(I.middle)) { I.leg = 3; I.t = 0; const q = this.report(u); if (q) q.looked = true; } }
+      if (I.leg === 3) { to = null; I.t += dt; u.yaw += Math.sin(I.t * 1.6) * 1.5 * dt; if (I.t > LOOK_ABOUT) I.leg = 4; }
+      if (I.leg === 4) { to = Math.hypot(I.in[0] - u.x, I.in[1] - u.z) < 0.35 || Math.hypot(I.door[0] - u.x, I.door[1] - u.z) < Math.hypot(I.door[0] - I.in[0], I.door[1] - I.in[1]) ? I.door : I.in; if (at(I.door)) { u.inside = undefined; if (u.state === 'inside') { u.searchPts = []; this.setState(u, 'search'); } return; } }
+    } else if (s && u.state === 'approach' && Math.hypot(s.pos[0] - u.x, s.pos[2] - u.z) < 1.4) to = null;
+    if (!to) { u.speed = 0; return; } const dx = to[0] - u.x, dz = to[1] - u.z, d = Math.hypot(dx, dz); if (d < 0.05) { u.speed = 0; return; }
+    const step = Math.min(d, v * dt); u.x += (dx / d) * step; u.z += (dz / d) * step; u.speed = step / dt; u.yaw = Math.atan2(-dx, -dz);
   }
 
   /** Offer a bribe to a cop. `canPay(cents)` lets the caller check and take the money only on acceptance. */

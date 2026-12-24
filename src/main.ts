@@ -51,6 +51,7 @@ const VEHICLE_ROLES = ((Object.values(import.meta.glob('/content/vehicle_roles.j
 const RELATIONSHIP_SEEDS = (Object.values(import.meta.glob('/content/relationship_seeds.json', { eager: true, import: 'default' }))[0] ?? {}) as { seeds?: Record<string, number> };
 /** what the city says the day after (gameplay/meta/cityAnswers.ts) */
 const AFTER_TALK = Object.values(import.meta.glob('/content/after_talk.json', { eager: true, import: 'default' }))[0];
+const ROOMS_FILE = Object.values(import.meta.glob('/content/interiors.json', { eager: true, import: 'default' }))[0];
 const ROOM_TALK = Object.values(import.meta.glob('/content/room_talk.json', { eager: true, import: 'default' }))[0];
 type Overhear = import('./audio/dialogue/dialogue').DialogueSystem['overhear'];
 const NEXT_DAY = Object.values(import.meta.glob('/content/next_day.json', { eager: true, import: 'default' }))[0];
@@ -2058,6 +2059,8 @@ async function main() {
     const off = Math.atan2(Math.sin(to + framed.k - orbit.yaw), Math.cos(to + framed.k - orbit.yaw)); if (Math.abs(off) > 0.05) orbit.yaw = turn(orbit.yaw, to + framed.k, 1.8); // (stopped 0.12 short, half of the turn was missing)
   };
   /** what he delivers is in his hands, and the man he follows with a rack pushes it (engine/Burden.ts) */
+  /** rooms nobody walks into from the street */
+  const PRIVATE_ROOM = new Set(['home', 'loft', 'office', 'tenement', 'rooftop', 'shaft', 'precinct']), roomKinds = new Map(((ROOMS_FILE as { interiors: { id: string; kind?: string }[] } | undefined)?.interiors ?? []).map((q) => [q.id, q.kind ?? '']));
   let burden: ReturnType<typeof createBurden> | null = null, loadingShown = false; /** a gun in his hand */ const clubGun = (w: string | null) => !!w && !/fists/.test(w) && !clubOf(w);
   const carryLoad = (dt: number) => {
     const a = missions?.active, L = a ? loadAt(a.def.objectives as never, a.idx) : { lead: null, other: null }, out = !!a && !insideWhere && mode === 'onfoot' && (uiRef.ui?.state === 'play' || uiRef.ui?.state === 'paused') && !driving?.driving;
@@ -2428,6 +2431,13 @@ async function main() {
         const ins = interiors.inside(f.x, f.y, f.z), k = ins?.kind ?? null, key = ins ? `${k}|${ins.interiorId}|${/^interior\./.test(ins.cell) ? ins.cell : ''}` : null;
         insideWhere = ins ? { ids: [ins.interiorId, ins.unit, ins.cell], units: unitsByBuild.get(ins.interiorId) ?? [] } : undefined;
         if (gp) { const P = /subway_platform$/.test(ins?.cell ?? '') ? '' : ins?.cell === 'interior.penn_ind_platform' ? 'eighth' : null; gp.g.onPlatform = P === null ? null : { line: P }; if (gp.g.pc.indoors !== (mode === 'onfoot' && k !== null)) gp.g.setContext({ indoors: mode === 'onfoot' && k !== null }); } // nobody hails a cab from a platform
+        // a room anybody may walk into, on the street's level: the police look into it (gameplay police.ts `inside`)
+        if (gp) {
+          const pub = mode === 'onfoot' && !!ins && !PRIVATE_ROOM.has(ins.kind) && !PRIVATE_ROOM.has(roomKinds.get(ins.cell) ?? roomKinds.get(ins.unit) ?? ''), D = pub ? interiors.streetDoors(ins!.interiorId).filter((q) => Math.abs(q.y - player.pos.y) < 1.2).sort((a, b) => Math.hypot(a.x - player.pos.x, a.z - player.pos.z) - Math.hypot(b.x - player.pos.x, b.z - player.pos.z))[0] : undefined;
+          const far = D ? physics.ray(D.x + D.into.x * 0.6, D.y + 0.9, D.z + D.into.z * 0.6, D.into.x, 0, D.into.z, 4.5, player.collider) ?? 4.5 : 0;
+          gp.g.publicRoom = D ? { key: ins!.interiorId, y: D.y, door: [D.out.x, D.out.z], in: [D.x + D.into.x * 0.5, D.z + D.into.z * 0.5], middle: [D.x + D.into.x * (0.6 + Math.max(0, far - 0.8)), D.z + D.into.z * (0.6 + Math.max(0, far - 0.8))] } : null;
+          if (gp.g.pc.indoorsPublic !== !!D) gp.g.setContext({ indoorsPublic: !!D });
+        }
         if (key !== insideKey) { insideKey = key; insideKind = k; audioGlue?.interior(k, ins?.roomVolume, ins && /^interior\./.test(ins.cell) ? ins.cell : ins?.interiorId); } // audio 18: id per hero; a child room (Velvet Moon auditorium, Corwin basement) is its cell
       }
     }
