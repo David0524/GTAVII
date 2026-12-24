@@ -13,6 +13,11 @@ class Lead:
         o.ji = {n: i for i, n in enumerate(m['joints'])}; o.par = m['parents']; o.M = {k: np.array(v).reshape(-1, 4, 4).transpose(0, 2, 1) for k, v in m['poses'].items()}
         # the pose's root bone moves too (the pelvis' height), so it is kept as a translation; the joints were exported unlifted
         o.used = np.unique(o.tri)
+    def wear_trousers(o, f):
+        """the export's kit with its trousers (and any old coat) taken off and hung ones (trousers_kit.py) put on; o.tr: their file's arrays"""
+        q = np.load(f); o.tr = {k: q[k] for k in q.files}; keep = o.ktri[~np.isin(o.kslot[o.ktri], (2, 3)).any(1)]; v = np.unique(keep); r = np.full(len(o.kslot), -1); r[v] = np.arange(len(v)); n = len(v); m = len(q['rest'])
+        o.kold = v; o.ktri = np.concatenate([r[keep], o.tr['tri'] + n]); o.kpos = np.concatenate([o.kpos[v], o.tr['rest']]); o.ksj = np.concatenate([o.ksj[v], o.tr['sj']]); o.ksw = np.concatenate([o.ksw[v], o.tr['sw'] / 255.])
+        o.kslot = np.concatenate([o.kslot[v], np.full(m, 2)]); o.kpiece = np.concatenate([o.kpiece[v], np.full(m, 9)]); o.krole = np.concatenate([o.krole[v], np.zeros(m, int)])
     def local(o, M):
         """per joint: rotation against its parent, and the joints' places"""
         n = len(M); R = M[:, :3, :3]; P = np.einsum('nij,nj->ni', R, o.J) + M[:, :3, 3]
