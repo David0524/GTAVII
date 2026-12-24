@@ -647,12 +647,12 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
     a.on('disarm', () => { v.setWeapon(null); a.setWeapon('pistol', { inHand: true }); });
   }
   // leads: &do=<clip> holds a looping clip (Sitting_Idle_Loop, Driving_Loop), &gun=pistol aims it straight ahead
-  if (scene === 'leads' && qp.get('do')) for (const c of chars) void c.play(qp.get('do')!, { loop: true, blendIn: 0.05 } as never).catch(() => undefined);
-  if (scene === 'leads' && qp.get('gun')) for (const c of chars) { c.setWeapon(qp.get('gun') as never); void c.draw(); }
+  if ((scene === 'leads' || scene === 'cast') && qp.get('do')) for (const c of chars) void c.play(qp.get('do')!, { loop: true, blendIn: 0.05 } as never).catch(() => undefined);
+  if ((scene === 'leads' || scene === 'cast') && qp.get('gun')) for (const c of chars) { c.setWeapon(qp.get('gun') as never); void c.draw(); }
   let t = 0;
   return (dt: number) => {
     t += dt;
-    if (scene === 'leads' && qp.get('gun')) for (const c of chars) c.setAim(new THREE.Vector3(c.object.position.x + Math.sin(yaw) * 6, 1.4, c.object.position.z + Math.cos(yaw) * 6));
+    if ((scene === 'leads' || scene === 'cast') && qp.get('gun')) for (const c of chars) c.setAim(new THREE.Vector3(c.object.position.x + Math.sin(yaw) * 6, 1.4, c.object.position.z + Math.cos(yaw) * 6));
     if (disarmAt >= 0) {
       const [a, , v] = chars;
       if (t - dt < disarmAt && t >= disarmAt) { void a.disarm(v); void v.disarmed(a); }
