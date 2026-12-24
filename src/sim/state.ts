@@ -36,6 +36,8 @@ export interface Vehicle {
   lodN?: number; lodT?: number;
   /** horn chain this car joined (incidents.ts) */
   _chain?: { c: number; d: number; t: number };
+  /** a cab going home: OFF DUTY lit, stops for nobody */
+  offDuty: boolean;
   fare: boolean; fareT: number; hail: Hail | null; stopAt: number; stopLink: number; stopKind: string;
   dpDone: boolean; /** made its delivery stop (deliveries.ts) */ dvDone: boolean; busServed: number; blockedBy: string;
   /** last most-constraining obstacle (debug) */
@@ -61,6 +63,8 @@ export interface Ped {
   regular?: string;
   /** seconds stalled in a knot of walkers (peds.ts: squeeze past after 6 s) */
   jamT: number;
+  /** until when they may walk outside the walking strip, along the kerb (squeezing past something that fills it) */
+  wideT: number;
   /** set by other modules (park bench, walkDirections, doors, incidents): declared so every ped has one shape */
   bench?: any; directions?: any; door?: any; incidentCar?: any; walkFrom?: any;
   edge: number; s: number; dir: number; lat: number; latGoal: number;
@@ -219,6 +223,10 @@ export interface SimCore {
   /** park.ts: someone walking in to a bench got there */
   benchArrived?: (p: Ped) => void;
   lingerArrived?: (p: Ped) => void;
+  /** ids of the people held under the 42nd St marquees (marquees.ts) */
+  standing?: Set<number>;
+  /** racks and hand trucks on the sidewalk, as shapes to walk round, and who pushes them (freight.ts) */
+  racks?: Actor[]; pushers?: Set<number>;
   /** connectors siren units are about to enter: cross traffic holds at the line */
   sirenWant: Set<number>;
   /** static sidewalk obstacles peds step around (engine street furniture via setObstacles, plus hydrants) */
@@ -323,6 +331,12 @@ export function hiddenSpawn(S: { view: SimCore['view'] }, x: number, z: number, 
   if (d < minOut) return false;
   return (dx * v.dx + dz * v.dz) / d < v.cosHalf - 0.15 || d >= v.fade;
 }
+
+/** The subway stairs the street really shows (exteriors' SLICE_SUBWAYS in src/world/exteriors/props.ts); every other entrance on the map is bare sidewalk. */
+export const STAIRS: { x: number; z: number }[] = [{ x: 40.4, z: -43.6 }, { x: 47.4, z: -17.4 }];
+export const stairDrawn = (x: number, z: number) => STAIRS.some((s) => hyp(s.x - x, s.z - z) < 3);
+/** may someone come up or go down here: a drawn stair, or a place nobody's looking at */
+export const stairUsable = (S: { view: SimCore['view'] }, x: number, z: number) => !S.view || stairDrawn(x, z) || hiddenSpawn(S, x, z, 20);
 
 export function vehDensity(minute: number) {
   const h = minute / 60;

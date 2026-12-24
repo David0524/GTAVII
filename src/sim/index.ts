@@ -27,6 +27,9 @@ import { activeDeliveries, driverArrived, stepDeliveries } from './deliveries';
 import { Vendors, type VendorView } from './vendors';
 import { Regulars, type RegularView } from './regulars';
 import { Bags } from './bags';
+import { Fares } from './fares';
+import { Freight, type Bay, type RackView } from './freight';
+import { Marquees, type Marquee } from './marquees';
 import { Memory, MEM_KINDS, type MemKind, type PlayerLook } from './memory';
 import { Incidents } from './incidents';
 import { Horses } from './horse';
@@ -183,6 +186,11 @@ export class Simulation {
     const buf = this.opts.fetchBinary ? await this.opts.fetchBinary('lanes.bin') : await fetch(base + 'lanes.bin').then((r) => { if (!r.ok) throw new Error(`lanes.bin: HTTP ${r.status}`); return r.arrayBuffer(); });
     // ground heights for agent y (engine-owned terrain; the engine normally loads it first)
     if (!terrainLoaded()) await loadTerrain(this.opts.terrainUrl ?? base + 'terrain.bin').catch(() => undefined);
+    // hydrants where they're drawn (furniture.json). Optional: without it the sim makes up its own
+    try {
+      const ab = this.opts.fetchBinary ? await this.opts.fetchBinary('furniture.json') : await fetch(base + 'furniture.json').then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))));
+      this.drawnHydrants = (JSON.parse(new TextDecoder().decode(ab)).items as [string, number, number][]).filter((i) => i[0] === 'hydrant').map((i) => ({ x: i[1], z: i[2] }));
+    } catch { /* made up */ }
     this.init(readLaneGraph(buf));
     // park benches (parks.json [x, z, yaw]): park.ts seats people on them. Optional
     try {
@@ -208,6 +216,16 @@ export class Simulation {
   setHeroDoors(doors: { id?: string; x: number; z: number; yaw: number; width?: number }[]): void { // (id: a hotel's lobby door gets a cab rank)
     this.parked.setHeroDoors(doors); }
   /** Things standing in a parking lane (weather's steam stacks): no car parks and nothing pulls in within 4 m of them. */
+  /** The movie houses on 42nd (marquees.ts): replace the built-in list (exteriors' content/exteriors/marquees.json). */
+  setMarquees(list: Marquee[]): void { this.marquees.set(list); }
+  marquees!: Marquees;
+  fares!: Fares;
+  /** Freight entrances of the loft buildings (freight.ts): exteriors' content/exteriors/loading_bays.json `bays`. None: no racks. */
+  setLoadingBays(list: Bay[]): void { this.bayList = list; this.freight?.setBays(list); }
+  private bayList: Bay[] = [];
+  freight!: Freight;
+  /** Rolling racks and hand trucks on the sidewalk now: the middle of each, on the ground, end-on along yaw. */
+  racks(): readonly RackView[] { return this.freight ? this.freight.racks() : []; }
   private bags!: Bags;
   /** The renderer: what this ped was carrying has come to rest here (bags.ts). An innocent person goes back for it. */
   bagDropped(pedId: number, x: number, z: number): void { this.bags.drop(pedId, x, z); }
@@ -228,6 +246,7 @@ export class Simulation {
   }
   private pendingBenches: number[][] | null = null;
   park!: ParkLife;
+  private drawnHydrants: { x: number; z: number }[] | null = null;
   /** Initialise from an already-parsed graph (tests, workers). */
   init(g: LaneGraph) {
     const net = (this.net = new Network(g));
@@ -258,7 +277,7 @@ export class Simulation {
     };
     g.links.forEach((l, i) => { if (l.kind === LinkKind.Connector) core.preds[l.next[0]].push(i); });
     this.core = core; this.agents = new MissionAgents(core);
-    this.parking = new Parking(core);
+    this.parking = new Parking(core); this.parking.setHydrants(this.drawnHydrants);
     core.hydrantsNear = (x, z, r) => this.parking.hydrantsNear(x, z, r);
     core.parking = this.parking;
     this.bags = new Bags(core);
@@ -285,6 +304,7 @@ export class Simulation {
     this.wild = new Wildlife(core, g.wild, Math.round(this.opts.maxPeds * 0.5), Math.round(this.opts.maxPeds * 0.15));
     this.park = new ParkLife(core, (id) => this.wild.leash(id));
     core.deliveryArrived = (p) => driverArrived(core, p);
+    this.fares = new Fares(core); this.marquees = new Marquees(core); this.freight = new Freight(core); this.freight.setBays(this.bayList); this.freight.weekday = this.calWeekday;
     this.linger = new Linger(core); this.linger.doorNear = (x, z) => this.doors.near(x, z, 1.6); core.lingerArrived = (p) => this.linger.arrived(p);
     core.benchArrived = (p) => this.park.sit(p, this.park.seat(this.park.benches[(p as any).bench >> 1], (p as any).bench & 1, [0, 0]));
     if (this.pendingBenches) this.park.setBenches(this.pendingBenches);
@@ -355,7 +375,7 @@ export class Simulation {
     const PR = this.prof; let tp = PR ? performance.now() : 0;
     const lap = (k: string) => { if (!PR) return; const n = performance.now(); PR[k] = (PR[k] ?? 0) + n - tp; tp = n; };
     S.t += h;
-    S.minute = this.minute; S.weather = this.weather; S.rain = this.rainLevel ?? (this.weather === 'rain' ? 0.7 : 0); S.reg.rain = S.rain > 0.15; S.densityHook = this.densityHook;
+    S.minute = this.minute; S.weather = this.weather; S.rain = this.rainLevel ?? (this.weather === 'rain' ? 0.7 : 0); S.reg.weather = S.rain > 0.15 ? 'rain' : this.weather === 'rain' ? 'overcast' : this.weather; S.densityHook = this.densityHook;
     // expire events
     if (S.blocks.length) S.blocks = S.blocks.filter((b) => b.until > S.t);
     if (S.closedRoads.size) for (const [r, until] of S.closedRoads) if (until <= S.t) S.closedRoads.delete(r);
@@ -399,7 +419,7 @@ export class Simulation {
     this.incidents.step(h);
     lap('incidents');
     this.scenarios.step(h);
-    this.linger.step();
+    this.fares.step(); this.marquees.step(); this.linger.step(); this.freight.step(h);
     lap('scenarios');
     this.despawnFar();
     if (this.contactCd.size > 500) for (const [k, t] of this.contactCd) if (t < S.t) this.contactCd.delete(k);
@@ -1142,7 +1162,7 @@ export class Simulation {
   setRain(level: number): void { this.rainLevel = Math.max(0, Math.min(1, level || 0)); }
   private rainLevel: number | null = null;
   /** Calendar for the interiors' hours (paydays, weekends): day count since the start and weekday (0 = Sunday). */
-  setCalendar(day: number, weekday: number): void { this.calDay = Math.max(0, Math.floor(day)); this.calWeekday = ((Math.floor(weekday) % 7) + 7) % 7; }
+  setCalendar(day: number, weekday: number): void { this.calDay = Math.max(0, Math.floor(day)); this.calWeekday = ((Math.floor(weekday) % 7) + 7) % 7; if (this.freight) this.freight.weekday = this.calWeekday; }
   /**
    * A hero interior's rooms streamed in: its role slots in WORLD space (Interiors.slots(id), with the SlotOut fields
    * pose/line/order/serves/prio/hours/tag/walk/booth passed through; yaw = facing (sin, cos)) and its street doors
