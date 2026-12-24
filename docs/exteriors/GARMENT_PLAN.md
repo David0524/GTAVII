@@ -2,8 +2,8 @@
 
 Fifth exteriors chat, 2026-12-24. Branch `claude/exteriors-garment-74`, on KIT 1. Nothing is built yet and no game picture has been taken.
 
-**Proposed borders.** South: the W 35th St roadway (z = -993); its south side, the back of Mercy's included, is the second chat's. North: the W 40th St
-roadway (z = -1386); its north side is the fourth chat's. East and west: both sides of Sixth and of Ninth. Open: the side streets from Fifth to Sixth.
+**Borders, agreed with chats 2 and 4 on Dec 24.** South: the W 35th St roadway (z = -993); its south side, the back of Mercy's included, is the second chat's. North: the W 40th St
+roadway (z = -1386); its north side is the fourth chat's. East and west: both sides of Sixth and of Ninth. The side streets from Fifth to Sixth are the fourth chat's.
 
 **How it was ranked.** 330 eye points on sidewalks and crossings, 2D rays, weighted by hand toward the missions (`tools/exteriors/garment_walks.json`,
 run through the second chat's `herald_rank.ts`). Shares are of all wall seen from those points, and the weights are a judgment. Heaviest: Seventh Avenue and W 37th
