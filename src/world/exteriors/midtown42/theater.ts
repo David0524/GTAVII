@@ -97,7 +97,7 @@ export function marquee(k: Kit, M: Marquee, lod: Lod, t: FacadeTools) {
     paint(M.trim, 0.9); k.wall('roofkit', 0, e0, yb, yt, 0.012); k.wall('roofkit', e1, len, yb, yt, 0.012);
     const cells = lod === 2 ? 1 : Math.max(1, Math.round((e1 - e0) / 1.5)); for (let j = 0; j < cells; j++) { const a = e0 + ((e1 - e0) * j) / cells, b = e0 + ((e1 - e0) * (j + 1)) / cells, v = rnd() < 0.08 ? 0.4 : 0.8 + rnd() * 0.2, m = (yb + yt) / 2;
       paint([OPAL[0] * v, OPAL[1] * v, OPAL[2] * v], 1); if (lod === 2) k.wall('globe', a, b, yb, yt, 0); else { k.wall('globe', a, b, yb, m, 0, [0.72, 0.72, 1, 1]); k.wall('globe', a, b, m, yt, 0, [1, 1, 0.72, 0.72]); } }
-    if (lod === 2) { paint(INK, 1); text.forEach((_, j) => { const row = M.board / text.length, y = yt - (j + 1) * row + row * 0.3; k.wall('roofkit', e0 + len * 0.08, e1 - len * 0.08, y, y + row * 0.3, 0.01); }); return; }
+    if (lod === 2) { text.forEach((l, j) => { const row = M.board / text.length, h = row * 0.68, y = yt - (j + 1) * row + row * 0.16; paint(j === 1 ? RED_LETTER : INK, 1); say(k, 'roofkit', l, len / 2, y, 0.01, h, h * 0.24, Math.min(1, (e1 - e0 - 0.2) / strokeWidth(l, h))); }); return; } // (Low has no nearer step than this one: plain letters, not bars)
     const row = M.board / Math.max(1, text.length); text.forEach((l, j) => {
       const h = row * 0.68, y = yt - (j + 1) * row + row * 0.16, room = e1 - e0 - 0.2; hang(k, l, len / 2, y, 0.02, h, room, j === 1);
       paint([0.12, 0.115, 0.1], 1); k.wall('roofkit', e0, e1, y - 0.035, y - 0.02, 0.01); });
