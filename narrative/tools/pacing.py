@@ -22,7 +22,7 @@ MID = {  # (mission, objective): (atProgress, where)
  ("tax_day", "o4"): (0.5, "W 42nd St & 8th Ave"), ("tax_day", "o6"): (0.5, "8th Ave & W 40th St"),
  ("independence_day", "o6"): (0.5, "8th Ave & W 38th St"),
  ("fire_watch", "o8"): (0.5, "W 31st St & Broadway"),
- ("contact_sheet", "o3"): (0.5, "5th Ave & W 36th St"), ("contact_sheet", "o6"): (0.5, "W 36th St & 6th Ave"),
+ ("contact_sheet", "o3"): (0.5, "5th Ave & W 36th St"), ("contact_sheet", "o6"): (0.5, "W 34th St & 6th Ave"),
  ("contact_sheet", "o8"): (0.5, "W 33rd St & 7th Ave"),
  ("shoebox", "o9"): (0.5, "W 26th St & 7th Ave"),
  ("hack", "o6b"): (0.5, "8th Ave & W 38th St"),
