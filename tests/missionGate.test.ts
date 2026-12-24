@@ -41,9 +41,11 @@ function finishes(def: Def, i: number, how: 'idle' | 'refused' | 'arrived' | 'ea
   const m = normalizeSide({ ...def, objectives: def.objectives.map((o) => ({ ...o, if: undefined, when: undefined })) } as Def), ok = how !== 'refused', o = m.objectives[i];
   let passed = false, role = '', since = 0;
   const p = { x: 1e5, z: 1e5, lead: 'nobody', inCar: false, vehicleId: null, interior: null };
+  // a wait for an hour is met an hour before it, as in play; come long after it, the hour counts as past (tests/missionRetry.test.ts)
+  const till = o.type === 'wait' && o.until ? o.until.split(':').map(Number) : null, minutes = till ? (till[0] * 60 + till[1] + 1380) % 1440 : 240;
   const st: NarrativeState = { act: 1, flags: {}, missions: {}, relationships: {} };
   const host: MissionHost = {
-    player: () => p, clock: () => ({ minutes: 240, date: '1974-06-21' }), state: () => st, loadDialogue: () => new Promise(() => {}),
+    player: () => p, clock: () => ({ minutes, date: '1974-06-21' }), state: () => st, loadDialogue: () => new Promise(() => {}),
     say: async () => {}, choose: () => new Promise(() => {}), objective: () => {}, notify: () => {}, discover: () => {}, missionEnd: (e) => { passed = e.result === 'passed'; }, addMoney: () => {},
     combatBegin: () => ok, combatState: () => ({ done: false, failed: null }), systemBegin: () => ok, systemState: () => ({ done: false, failed: null }),
     // someone who does not wait for a player who does nothing: he is off at a walk, or, if he is the one after him, on him

@@ -35,6 +35,9 @@ export interface CastStageDeps {
   road(x: number, z: number): number;
   /** what stands on the sidewalk */
   street?: StreetSpots;
+  /** the parks' benches, and every lamp out of doors */
+  benches?(): readonly { x: number; z: number }[];
+  lamps?(): readonly { x: number; z: number }[];
 }
 /** outdoors: brought when the player is this near; gone when he is this far from them */
 const NEAR = 150, FAR = 45;
@@ -52,6 +55,13 @@ export function sidewalkNear(d: Pick<CastStageDeps, 'ground' | 'road'>, x: numbe
     if (y !== null && y - road >= KERB[0] && y - road <= KERB[1]) return { x: px, y, z: pz };
   }
   return null;
+}
+
+/** the bench a scene is told to be at ('beside a west terrace bench'): one near the place and, first of all, near a lamp, so that he is seen at night */
+export function benchNear(benches: readonly { x: number; z: number }[], lamps: readonly { x: number; z: number }[], at: { x: number; z: number }, r = 36): { x: number; z: number; lamp: { x: number; z: number } | null } | null {
+  let best: { x: number; z: number; lamp: { x: number; z: number } | null } | null = null, bc = 1e9;
+  for (const b of benches) { const d = Math.hypot(b.x - at.x, b.z - at.z); if (d > r) continue; let lamp: { x: number; z: number } | null = null, ld = 20; for (const l of lamps) { const q = Math.hypot(l.x - b.x, l.z - b.z); if (q < ld) { ld = q; lamp = l; } } const c = d + ld * 2; if (c < bc) { bc = c; best = { x: b.x, z: b.z, lamp }; } }
+  return best;
 }
 
 /** `n` places round `c` with nothing between, the roomiest first; where there are too few, the nearest one is shared out */
@@ -135,7 +145,10 @@ export function createCastStage(d: CastStageDeps) {
       return true;
     }
     if (Math.hypot(pl.x - s.at.x, pl.z - s.at.z) > NEAR) return false;
-    const c = sidewalkNear(d, s.at.x, s.at.z); if (!c) return false;
+    const atBench = s.actors.some((a) => /\bbench\b/i.test(a.person.spot ?? '')) ? benchNear(d.benches?.() ?? [], d.lamps?.() ?? [], s.at) : null;
+    // beside it, on the lamp's side: clear of the seat (a bench is 2 m long and has no collider of its own)
+    const L = atBench?.lamp ? Math.hypot(atBench.lamp.x - atBench.x, atBench.lamp.z - atBench.z) || 1 : 1, beside = atBench && { x: atBench.x + (atBench.lamp ? (atBench.lamp.x - atBench.x) / L * 1.6 : 1.6), z: atBench.z + (atBench.lamp ? (atBench.lamp.z - atBench.z) / L * 1.6 : 0) };
+    const c = (beside && sidewalkNear(d, beside.x, beside.z)) ?? sidewalkNear(d, s.at.x, s.at.z); if (!c) return false;
     const on = (x: number, z: number): V3 | null => { const road = d.road(x, z), y = d.ground(x, z, road + 40); return y !== null && y - road >= KERB[0] && y - road <= KERB[1] ? { x, y, z } : null; };
     const had = s.actors.filter((a) => a.at && a.ch).map((a) => a.at!), free = (q: V3 | null): q is V3 => !!q && !d.street?.taken(q) && had.every((o) => Math.hypot(o.x - q.x, o.z - q.z) > 0.75);
     halfCircle(c, pl, s.actors.length).forEach((q, i) => {
