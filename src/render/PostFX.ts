@@ -27,6 +27,9 @@ import { wetU } from './wetness';
 import { shimmer } from './Shimmer';
 import { SteamNode } from './Steam';
 
+/** HDR look: how strongly the eye opens into shade, day and night (?shadelift=<k> for A/B) */
+const SHADE_LIFT = typeof location !== 'undefined' ? Number(new URLSearchParams(location.search).get('shadelift') ?? 0.7) : 0.7;
+
 export const postUniforms = {
   gradeAmount: uniform(1),
   shadowTint: uniform(new THREE.Color(1.1, 0.88, 0.9)),
@@ -39,7 +42,7 @@ export const postUniforms = {
   frame: uniform(0),
   /** the eye's own adjustment to shade (HDR look): how much more of the darkest light is let through, and the exposed scene
    *  luminance where that has halved. Open shade and sunlit street are seen at once, as they are by someone standing there */
-  shadeLift: uniform(0), shadeKnee: uniform(0.03),
+  shadeLift: uniform(SHADE_LIFT), shadeKnee: uniform(0.03),
   bloomStrength: uniform(0.38),
   midTint: uniform(new THREE.Color(1.12, 0.95, 0.86)), // rose-brown mids (target #794d44)
   halation: uniform(0.55),
@@ -65,9 +68,6 @@ const GRADES: Record<Exclude<FilmGrade, 'auto'>, { tint: [number, number, number
  *  the glow (it laid a blue veil over every shaded front), halation is not built at strength 0, and the HDR look's extra
  *  contrast is halved */
 const DAY = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('daylook') : null;
-
-/** HDR look: how strongly the eye opens into shade by day (?shadelift=<k> for A/B) */
-const SHADE_LIFT = typeof location !== 'undefined' ? Number(new URLSearchParams(location.search).get('shadelift') ?? 0.7) : 0.7;
 
 export class PostFX {
   readonly post: THREE.PostProcessing;
@@ -224,7 +224,6 @@ export class PostFX {
     if (this.bloomNode?.threshold) this.bloomNode.threshold.value = 1.2 - 0.85 * night;
     this.applyFilm();
     const P = postUniforms, k = Math.max(blueHour, night * 0.4);
-    P.shadeLift.value = SHADE_LIFT * (1 - night); // at night the lamps are the picture: weather and streets own those levels
     P.coolDesat.value = 0.58 + 0.37 * k;
     (P.shadowTint.value as THREE.Color).setRGB(1.1 - 0.16 * k, 0.88 + 0.08 * k, 0.9 + 0.16 * k);
   }
