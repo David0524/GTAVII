@@ -121,6 +121,9 @@ const settle = async (ms: number) => {
 /** clock, weather, camera, and the spot's own car and people (built once, moved; away under the street when not wanted) */
 const place = (n: string) => page.evaluate(async (S) => {
   const T = (window as any).__T74, W = window as any, C = (W.__look ??= { people: {}, cars: {} }), [h, m] = S.time.split(':').map(Number);
+  // no story scenes: the opening one starts by itself in a long run and flies the camera round the Flatiron
+  if (T.ui && !W.__noScenes) { W.__noScenes = true; T.ui.playCutscene = async (_id: string, o: any = {}) => { o.onEnd?.(true); return true; }; }
+  if (T.screen === 'cutscene') T.ui.cinema.stop(true);
   T.worldClock.weather = S.weather; if (T.setTime) T.setTime(S.time); else T.worldClock.minutes = h * 60 + m;
   // rain eases in and streets soak for 90 s of real time: go straight to where this weather ends up, or two runs differ
   T.weather.rain = S.weather === 'rain' ? T.weather.intensity : 0; T.weather.wet = S.weather === 'rain' ? Math.min(1, T.weather.rain * 2.5) : 0;
@@ -166,7 +169,7 @@ const shoot = async (list: string[], tag = '') => { for (const n of list) try {
 const at = (n: string) => page.evaluate(([x, z]) => { const T = (window as any).__T74, c = T.camera.position; return T.mode === 'photo' && Math.hypot(c.x - x, c.z - z) < 0.3; }, [SPOTS[n].at[0], SPOTS[n].at[2]]);
 const snap = async (n: string, tags: Record<string, string>) => {
   await place(n); await frames(8); await settle(150_000); await page.setViewportSize({ width: W, height: H }); await page.waitForFunction('__T74.renderer.domElement.width > 192'); await frames(3); await settle(60_000);
-  for (const [tag, js] of Object.entries(tags)) { await page.evaluate(js); let held = false; for (let i = 0; i < 4 && !held; i++) { if (!(await at(n))) await place(n); await frames(3); held = await at(n); } if (!held) { say(`${n}.${tag} SKIPPED: a scene (${await page.evaluate('__T74.mode')}) keeps the camera`); continue; } await page.screenshot({ path: path.join(OUT, `${n}.${tag}.png`) }); say(`${n}.${tag}`); }
+  for (const [tag, js] of Object.entries(tags)) { await page.evaluate(js); let held = false; for (let i = 0; i < 4 && !held; i++) { if (!(await at(n))) await place(n); await frames(3); held = await at(n); } if (!held) { say(`${n}.${tag} SKIPPED: something (${await page.evaluate('__T74.mode + " " + __T74.screen')}) keeps the camera`); continue; } await page.screenshot({ path: path.join(OUT, `${n}.${tag}.png`) }); say(`${n}.${tag}`); }
   await page.setViewportSize(SMALL);
 };
 try {
