@@ -201,7 +201,9 @@ const DRESS: Record<string, Dress> = {
   'interior.hanyang_house': (k, b) => { k.marker('wait', b[3] - 1.2, b[1] + 0.5, b[5] - 0.8, 'back room (kye meetings)'); },
   // Shamrock Rail (8th Ave bar): the bar kind; Royal Cafeteria: the diner kind (self-service line marker)
   'interior.shamrock_rail': (k, b) => { k.artSlot('sign', (b[0] + b[3]) / 2, b[1] + 2.6, b[5] - 0.05, 1.4, 0.35, 0, -1); },
-  'interior.royal_cafeteria': (k, b) => { k.shop = 'shop.royal_cafeteria'; k.marker('service', (b[0] + b[3]) / 2, b[1], b[5] - 1.5, 'cafeteria line (trays, steam table)', { yaw: 0, shop: 'shop.royal_cafeteria' }); },
+  'interior.royal_cafeteria': (k, b) => { k.shop = 'shop.royal_cafeteria'; k.marker('service', (b[0] + b[3]) / 2, b[1], b[5] - 1.5, 'cafeteria line (trays, steam table)', { yaw: 0, shop: 'shop.royal_cafeteria' });
+    // two window tables kept for scenes: Delphine with coffee and pie (M9), Tina (M11); empty unless a scene fills them
+    k.slot('delphine_moore', b[3] - 0.6, b[1], b[2] + 2.26, 0, { pose: 'sit', seat: 0.5 }); k.slot('tina_mercado', b[3] - 0.6, b[1], b[2] + 4.11, 0, { pose: 'sit', seat: 0.5 }); },
 };
 
 /** id -> base generator, placement width and grade. */

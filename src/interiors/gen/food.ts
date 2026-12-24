@@ -45,8 +45,8 @@ function counterRun(c: GenCtx, s: ShopShell, side: 'x0' | 'x1', zStart: number, 
   // stools start behind the street door's path when their row stands in it (doorway rule)
   for (let z = inDoorPath(s, stoolX - 0.22, stoolX + 0.22) ? Math.max(zStart + 0.45, doorPath(s).z + 0.22) : zStart + 0.45; z < zEnd - 0.3; z += isBar ? 0.66 : 0.6) {
     const h = isBar ? 0.78 : 0.72, seated = P.stool(k, stoolX, z, o.seat, h);
-    // on the stool, facing the counter: the root is raised so the seated hips land on the seat (as at the Arden bar)
-    if (r.chance(0.35) && seated) k.slot('customer_counter', stoolX, h - 0.47, z, side === 'x1' ? Math.PI / 2 : -Math.PI / 2, { pose: 'sit', seat: 0.47 });
+    // on the stool, facing the counter: the root is the floor under him, the seat says how high he sits
+    if (r.chance(0.35) && seated) k.slot('customer_counter', stoolX, 0, z, side === 'x1' ? Math.PI / 2 : -Math.PI / 2, { pose: 'sit', seat: h });
   }
   if (isBar) k.box(counterFrontX + sx * 0.18 - 0.025, 0.18, zStart, counterFrontX + sx * 0.18 + 0.025, 0.23, zEnd, tint(M.chrome, '#b08a4a'), { occlude: false });
   // staff slot behind the counter, facing the room
