@@ -35,7 +35,9 @@ export function dressShops(spec: BuildingSpec, f: FaceSpec, key: string, face: n
     if (f.freight?.includes(i) || (f.quiet && b > f.quiet[0] && a < f.quiet[1])) return D;
     if (free) { if (q < 0.1) D.gate = 0; else if (q < 0.24) D.gate = 0.8 + rnd(g, i, 9) * 0.9; else if (q < 0.36) { D.painted = [[0.42, 0.41, 0.37], [0.1, 0.15, 0.11], [0.3, 0.28, 0.22]][Math.floor(rnd(g, i, 10) * 3)] as V3; D.awning = 'none'; } }
     if (free && b - a > 2.4) { const t = rnd(g, i, 11), ghost = rnd(g, i, 12) < 0.45, [ground, ink] = SIGN[Math.floor(rnd(g, i, 13) * SIGN.length)];
-      named.add(i); const left = rnd(g, i, 14) < 0.5, what = list[Math.floor(rnd(g, i, 15) * list.length)]; D.kind = kindOf(what); out.push({ s0: a + 0.1, s1: b - 0.1, text: t < 0.14 && ghost ? undefined : what, ground, ink, old: ghost ? OLD[Math.floor(rnd(g, i, 16) * OLD.length)] : undefined, oldInk: rnd(g, i, 17) < 0.5 ? [0.2, 0.19, 0.16] : [0.045, 0.045, 0.045], cover: left ? [0.02, 0.62] : [0.36, 0.98] }); }
+      named.add(i); const left = rnd(g, i, 14) < 0.5, what = list[Math.floor(rnd(g, i, 15) * list.length)]; D.kind = kindOf(what);
+      // cloth, buttons and beads have no goods of their own yet (interiors'): most of those windows are whitewashed, as a wholesaler with no street trade kept them
+      if ((D.kind === 17 || D.kind === 22) && D.gate === undefined && !D.painted && rnd(g, i, 18) < 0.75) { D.painted = [[0.42, 0.41, 0.37], [0.36, 0.33, 0.27], [0.3, 0.3, 0.28]][Math.floor(rnd(g, i, 19) * 3)] as V3; if (D.awning === 'stripe') D.awning = 'none'; } out.push({ s0: a + 0.1, s1: b - 0.1, text: t < 0.14 && ghost ? undefined : what, ground, ink, old: ghost ? OLD[Math.floor(rnd(g, i, 16) * OLD.length)] : undefined, oldInk: rnd(g, i, 17) < 0.5 ? [0.2, 0.19, 0.16] : [0.045, 0.045, 0.045], cover: left ? [0.02, 0.62] : [0.36, 0.98] }); }
     return D;
   });
   f.named = [...named]; return out;
