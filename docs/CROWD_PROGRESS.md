@@ -2,6 +2,25 @@
 
 Owner: the street crowd chat (`claude/crowd-74`). Scope: mid ring, far ring, the hand-over between rings, variety. Files: `src/characters/crowd/*`, `tools/crowd/*`.
 
+## 24 Dec: everyone clearly an adult, sitting, old walks
+
+- **Too young.** `src/characters/body/adult.ts`: `readsYoung(appearance)` says why someone could be taken for under 25 (height, build, haircut, a face without lines), `adultSeed(seed)` who takes their place: same sex, nearest in height, build, skin and age. Used for all street and room people (CrowdRenderer, persons.ts). About half of all random seeds are replaced: the generated face has no lines before about 33, so 25 to 32 stays out until the faces are older-looking. Loosen it then.
+- **The set.** Of 186 people 106 stayed and 77 are new: everyone photographed as the near body, standing and sitting, at about 3 m (276 looked at one by one). At 10 m they were seen in street pictures, not one by one. 167 on the street (84 women, 45 of the first 90), 16 at work. **It has turned older: 72% are 45 or more.**
+- **The mix of 3,000 random people**, before and after the rule:
+
+```
+ms per seed 0.91
+women before 1216 height 1.621 short 28% slight 22% heavy 12% | 25-29 22% 30-44 46% 45-59 23% 60+ 9% | skin light/mid/dark 30% 41% 29%
+women after 1216 height 1.624 short 25% slight 10% heavy 12% | 25-29 0% 30-44 35% 45-59 54% 60+ 11% | skin light/mid/dark 28% 43% 29%
+men before 1784 height 1.751 short 15% slight 22% heavy 11% | 25-29 19% 30-44 46% 45-59 23% 60+ 12% | skin light/mid/dark 28% 44% 28%
+men after 1784 height 1.753 short 12% slight 11% heavy 12% | 25-29 8% 30-44 47% 45-59 33% 60+ 13% | skin light/mid/dark 29% 44% 27%
+```
+
+- **Walks.** The captured walks are off (`?newwalk` shows them) until their posture is corrected. Walks are made when the game starts, so nothing is baked again.
+- **Sitting.** Six ways (`anim/seated.ts`), solved for each body, at the seat's own height; in a skirt ankles crossed or one leg over the other. Bags are put away while seated.
+- **The walk table** was too wide for a graphics card with 90 people's captured walks and the whole crowd vanished: 4096 rows now, held by tests/crowd-atlas.test.ts.
+- **Copies.** One person twice within 25 m: whoever is out of view a few seconds becomes someone else (`partTwins`). Two who meet in view stay alike until copies can change colour.
+
 ## Step 1a: near builds that never arrived (2026-12-23)
 
 - **Seen by players:** yes. People stood at mid detail right in front of the camera for as long as they lived; one was 0.7 m away for 145 s.
