@@ -97,10 +97,11 @@ test('what is put off is served by nearness and size, people and cars first, not
   const at = (o: THREE.Object3D, x: number) => { o.position.x = x; o.updateMatrixWorld(true); return o; };
   const box = (n: string, x: number, size = 1) => { const m = new THREE.Mesh(new THREE.BoxGeometry(size, size, size)); m.name = n; return at(m, x); };
   const ped = new THREE.Group(); ped.name = 'character:ped:1'; const pb = obj({ name: 'ped body' }), ph = obj({ name: 'ped head' }); ped.add(pb, ph); at(ped, 12);
-  const list = [box('far detail', 90), box('near detail', 10), box('building', 30, 40), pb, ph, obj({ name: 'player' })], order: string[] = [];
+  const cast = new THREE.Group(); cast.name = 'character:char.carl_mayhew:11'; const cb = obj({ name: 'cast body' }); cast.add(cb); at(cast, 30);
+  const list = [box('far detail', 90), box('near detail', 10), box('building', 30, 40), pb, ph, cb, obj({ name: 'player' })], order: string[] = [];
   for (let n = 0; n < 8; n++) { const was = new Set(f.drawn); f.drawn.length = 0; b.frame(0, () => { for (const o of list) (f.r._handleObjectFunction as (...a: unknown[]) => void)(o, 0, 0, eye); }); for (const d of f.drawn) if (!was.has(d) && !order.includes(d)) order.push(d); if (n === 0) assert.ok(f.drawn.includes('player')); }
-  // the first frame knows no better than drawing order; after that the building's shell and the person beat the near detail
-  assert.deepEqual(order, ['far detail', 'player', 'building', 'ped body', 'ped head', 'near detail']);
+  // the first frame knows no better than drawing order; after that a story character comes first, then the building's shell and the person, then the near detail
+  assert.deepEqual(order, ['far detail', 'player', 'cast body', 'building', 'ped body', 'ped head', 'near detail']);
 });
 test('shadow passes cannot starve the picture, and nothing casts a shadow before it is drawn itself', () => {
   const f = fake(10), eye = new THREE.PerspectiveCamera(), sun = new THREE.OrthographicCamera(), b = installBuildBudget(f.r as unknown as THREE.WebGPURenderer, true, f.now, undefined, eye);

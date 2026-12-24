@@ -64,7 +64,7 @@ export function installBuildBudget(renderer: THREE.WebGPURenderer, on = true, no
     }
     let live = !!who; for (let n: THREE.Object3D | null = o; n && !live; n = n.parent) live = n.name.startsWith('vehicle');
     const d = Math.max(0.5, Math.hypot(x - e[12], y - e[13], z - e[14]) - R);
-    return Number.isFinite(d) ? d / Math.min(4, Math.max(0.3, R)) / (live ? 4 : 1) : 1e9;
+    return Number.isFinite(d) ? d / Math.min(4, Math.max(0.3, R)) / (who?.name.startsWith('character:char.') ? 1e4 : live ? 4 : 1) : 1e9; // the story's own people come right after the player: missions start with them
   };
   // A person's parts are built together but linked one by one: hold the draws until all are linked, once per person and render
   type Held = { frame: number; all: boolean; shown: boolean; tries: number };
