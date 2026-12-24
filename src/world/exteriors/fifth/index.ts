@@ -1,6 +1,26 @@
-/** Fifth Avenue from W 27th to W 35th St with the Empire State Building, and Madison Avenue (sixth exteriors chat). Plugged in through ../areas.ts. */
+/** Fifth Avenue from W 27th to W 35th St with the Empire State Building, and Madison Avenue (sixth exteriors chat). Plugged in through ../areas.ts.
+ *  Named buildings are their own files; the rest is the row kit over fronts.ts, grouped into runs of street front (rows.ts). */
 import type { BuildingSpec } from '../facade';
+import { rowSpec, type RowPrev } from '../rowKit';
 import { EMPIRE } from './empire';
+import { FIFTH_FRONTS } from './fronts';
+import { FIFTH_ROWS } from './rows';
 
 export const AREA_BUILDINGS: Record<string, BuildingSpec> = { empire: EMPIRE };
 export const AREA_GROUPS: Record<string, string[]> = { empire: ['empire'] };
+
+/** the kit's red brick as it comes, brown, plum, liver-gray, tan by turns, so a block is not one color */
+const BRICK: [number, number, number][] = [[0.95, 0.9, 0.88], [0.7, 0.84, 0.86], [0.62, 0.66, 0.78], [0.86, 1.02, 1.1], [0.52, 0.64, 0.74], [0.84, 0.76, 0.78]];
+/** built elsewhere (chat 3 keeps the two corners of W 32nd it has already) or a landmark of its own to come */
+const SKIP = new Set([738, 1508]);
+const whole = new Map<number, BuildingSpec>();
+for (const [run, list] of Object.entries(FIFTH_ROWS)) {
+  let prev: RowPrev | undefined; const ids: string[] = [];
+  for (const [id, i] of list) {
+    if (SKIP.has(id)) continue; let spec = whole.get(id);
+    if (!spec) { const r = rowSpec(FIFTH_FRONTS.find((q) => q.id === id)!, prev); prev = r; spec = r.spec; const b = spec.tint?.brick, t = BRICK[whole.size % BRICK.length]; if (b) spec.tint = { ...spec.tint, brick: [b[0] * t[0], b[1] * t[1], b[2] * t[2]] }; whole.set(id, spec); }
+    const f = spec.faces[i]; if (!f) continue; const pid = `fa${id}_${i}`; ids.push(pid);
+    AREA_BUILDINGS[pid] = { ...spec, id: pid, faces: [f], lots: i ? [] : spec.lots, seat: spec.faces.flatMap((q) => [q.a, q.b]), bbox: [Math.min(f.a[0], f.b[0]), Math.max(f.a[0], f.b[0]), Math.min(f.a[1], f.b[1]), Math.max(f.a[1], f.b[1])] };
+  }
+  if (ids.length) AREA_GROUPS[run] = ids;
+}
