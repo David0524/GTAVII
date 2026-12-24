@@ -46,3 +46,6 @@ Building all three takes about 0.05-0.12 s a head here, in slices. The atlas is 
   theirs is grown; then those scalp cuts and the `cutOn` block in `Character.ts` go. Brows and beards there stay.
 - Hats: hair is pressed under them by the old `pressUnderHat`; not yet checked on a hatted pilot.
 - Ultra's hashed alpha is wired (`setHairHashed`) but not looked at. Movement has not been filmed yet.
+- **Delroy (M3 "Hack", film `cut.m03_the_rules`, s2 and s4-s6, Low):** grey hair through the side of his cap over the ear, and a pale strip
+  from behind the ear to the collar (mission play chat; picture on `claude/mission-play-74`, `docs/bot_runs/m03_dbg2/delroy_cap_low.jpg`).
+  He is first after the pilots: a cropped coil cut that stops at the cap's band. Check on Low, which draws other hair paths.
