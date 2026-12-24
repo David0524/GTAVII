@@ -883,8 +883,11 @@ export function lashMesh(hm: THREE.SkinnedMesh, h: HeadAsset): THREE.SkinnedMesh
   if (!(h.meta as { packed?: boolean }).packed || !h.meta.cardIdx || !h.opacity || (typeof location !== 'undefined' && location.search.includes('nolashes'))) return null;
   const g = new THREE.BufferGeometry(), a = hm.geometry.attributes; for (const k of ['position', 'normal', 'uv', 'skinIndex', 'skinWeight']) g.setAttribute(k, a[k] as THREE.BufferAttribute);
   g.setIndex(new THREE.BufferAttribute(h.idx.slice(h.meta.skinIdx), 1)); g.boundingSphere = hm.geometry.boundingSphere;
-  const t = texture(h.opacity, uv()), m = new THREE.MeshStandardNodeMaterial({ side: THREE.DoubleSide, transparent: true, depthWrite: false, roughness: 0.55 });
-  m.colorNode = t.rgb.mul(0.7); m.opacityNode = t.a.mul(1.25).min(0.95); m.normalNode = normalView as any;
+  // unlit and nearly black: hairs this thin are dark in any light, and lit they turned white under the baked light's fill. The cards' own
+  // edges fade out (six strips lie close together in the map: a neighbour's roots drew an outline)
+  const t = texture(h.opacity, uv()), m = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide, transparent: true, depthWrite: false }); m.fog = false;
+  const strip = fract(uv().y.sub(0.25).mul(4).sub(0.006).div(0.988).mul(6)), edge = smoothstep(0.03, 0.16, strip).mul(smoothstep(1, 0.96, strip));
+  m.colorNode = t.rgb.mul(0.08); m.opacityNode = t.a.mul(1.25).min(0.95).mul(edge);
   const r = new THREE.SkinnedMesh(g, m); r.name = 'lashes'; r.bind(hm.skeleton, hm.bindMatrix); r.frustumCulled = false; r.renderOrder = 1; return r;
 }
 
