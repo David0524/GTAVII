@@ -121,18 +121,18 @@ function mcalpinShaftBuild(k: Kit, oy: number, lod: Lod, t: FacadeTools, part?: 
     k.wall(TERRA, 0, len, Y_CROWN, Y_ARCH); t.wallWithHoles(k, TERRA, 0, len, Y_ARCH, Y_CORNICE, l === 2 ? [] : bays.map((b) => ({ s0: b.c - r, s1: b.c + r, y0: ya0, y1: ys, arch: true })), 0);
     if (front) { paint(null, 1); k.box(TERRA, -0.2, len + 0.2, Y_CROWN, Y_CROWN + 0.55, 0, 0.32, ['back'], 1, 0.4); if (l < 2) k.box(TERRA, -0.1, len + 0.1, Y_ARCH + 0.1, Y_ARCH + 0.4, 0, 0.16, ['back'], 1, 0.5); }
     for (const b of bays) {
-      const s0 = b.c - r, s1 = b.c + r, N = l ? 8 : 12, arc: V3[] = [], rear: V3[] = [], base: V3[] = [];
+      const s0 = b.c - r, s1 = b.c + r, N = 10, arc: V3[] = [], rear: V3[] = [], base: V3[] = [];
       for (let q = 0; q <= N; q++) { const a = Math.PI * (1 - q / N), x = b.c + r * Math.cos(a), y = ys + r * Math.sin(a); arc.push([x, y, 0]); rear.push([x, y, -D + 0.005]); base.push([x, ys, -D + 0.005]); }
       if (l < 2) { paint(null, 0.95);
         k.poly(TERRA, [[s0, ya0, 0], [s0, ya0, -D], [s0, ys, -D], [s0, ys, 0]], [1, 0, 0], [0.8, 0.4, 0.4, 0.8]); k.poly(TERRA, [[s1, ya0, -D], [s1, ya0, 0], [s1, ys, 0], [s1, ys, -D]], [-1, 0, 0], [0.4, 0.8, 0.8, 0.4]);
         k.poly(TERRA, [[s0, ya0, -D], [s0, ya0, 0], [s1, ya0, 0], [s1, ya0, -D]], [0, 1, 0], 0.8); k.grime = 0.5; k.strip(TERRA, arc, rear, true); }
       // three storeys of windows behind the arch, molded spandrels between them, a pier up the middle
       const st = (ys + r * 0.15 - ya0) / 3; let on = false;
-      for (let q = 0; q < 3; q++) { const y0 = ya0 + q * st + (q ? 0.95 : 0.02), y1 = ya0 + (q + 1) * st - (q === 2 ? r * 0.15 : 0);
+      for (let q = 0; q < 3; q++) { const y0 = ya0 + q * st + (q ? 0.94 : -0.01), y1 = ya0 + (q + 1) * st - (q === 2 ? r * 0.15 - 0.01 : -0.01);
         for (const e of [0, 1]) { const p0 = s0 + e * r, p1 = p0 + r, c = (p0 + p1) / 2; on = rnd() < 0.46; k.rgb = t.glassRGB(on, hotelSeed(on), r / 2, rnd() < 0.4 ? (y1 - y0) * (0.4 + rnd() * 0.5) : 99, y1 - y0); k.uvMap = (s, y) => [s - c, y - y0]; k.wall('glass', p0 - 0.01, p1 + 0.01, y0, y1, -D + 0.005); k.rgb = null; k.uvMap = null; }
-        if (q) { paint(null, 0.8); if (l === 2) k.wall(TERRA, s0, s1, y0 - 0.95, y0, 0.012); else { k.box(TERRA, s0, s1, y0 - 0.95, y0, -D, -D + 0.16, ['back', 'left', 'right', 'bottom'], 0.9, 0.7); paint(null, 0.55); for (const e of [0, 1]) k.wall(TERRA, s0 + e * r + 0.28, s0 + (e + 1) * r - 0.28, y0 - 0.75, y0 - 0.22, -D + 0.166); } } }
+        if (q) { paint(null, 0.8); if (l === 2) k.wall(TERRA, s0, s1, y0 - 0.95, y0, 0.012); else { k.box(TERRA, s0, s1, y0 - 0.95, y0, -D, -D + 0.16, ['back', 'left', 'right'], 0.9, 0.45); paint(null, 0.55); for (const e of [0, 1]) k.wall(TERRA, s0 + e * r + 0.28, s0 + (e + 1) * r - 0.28, y0 - 0.75, y0 - 0.22, -D + 0.166); } } }
       k.rgb = t.glassRGB(on, hotelSeed(on), r, 99, r); k.uvMap = (s, y) => [s - b.c, y - ys]; k.strip('glass', base, l === 2 ? arc.map(([x, y]): V3 => [x, y, 0.02]) : rear); k.rgb = null; k.uvMap = null;
-      paint(null, 0.85); if (l < 2) k.box(TERRA, b.c - 0.14, b.c + 0.14, ya0, ya1 - 0.02, -D, -D + 0.24, ['back', 'top', 'bottom']);
+      paint(null, 0.85); if (l < 2) k.box(TERRA, b.c - 0.14, b.c + 0.14, ya0, ya1 + 0.04, -D, -D + 0.24, ['back', 'top', 'bottom']);
       if (l < 2 && front) { paint(null, 1); archRing({ c: b.c, w: aw, n: 1, y0: ya0, y1: ya1, arch: true }, TERRA, 0.34, 0.09); }
     }
     if (l < 2) for (let q = 0; q <= bays.length; q++) { const s = q === 0 ? 0.42 : q === bays.length ? len - 0.42 : bays[q].c - pitch / 2, w = Math.min(0.42, (pitch - aw) / 2 - 0.36); if (w < 0.1) continue; paint(null, 1); k.box(TERRA, s - w, s + w, Y_ARCH + 0.4, ys - 0.1, 0, 0.13, ['back', 'bottom', 'top']); k.box(TERRA, s - w - 0.07, s + w + 0.07, ys - 0.1, ys + 0.3, 0, 0.22, ['back'], 1, 0.5); }
