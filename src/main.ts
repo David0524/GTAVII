@@ -238,7 +238,7 @@ async function main() {
   // vegetation 3: the parks' acorn globes join the field (kind 2, dim and warm), after the street lamps so lamp ids
   // (lampSpots' exclusion) are unchanged; Parks or vegetation's ParkDressing draws the fixtures themselves
   const parkLamps: Lamp[] = await fetch(base + 'parks.json').then((r) => r.json()).then((d: { lamps?: number[][] }) => (d.lamps ?? []).map(([x, z], i) => ({ x, y: heightAt(x, z) + CURB_HEIGHT + 3.85, z, ax: 0, az: 0, kind: 2 as const, jitter: ((i * 2654435761) >>> 0) / 4294967296 }))).catch(() => []);
-  setLampGrid(buildLampGrid([...streetLights.userData.lamps, ...parkLamps])); if (gi) gi.lamps = [...streetLights.userData.lamps, ...parkLamps];
+  setLampGrid(buildLampGrid([...streetLights.userData.lamps, ...parkLamps])); if (gi) gi.lamps = [...streetLights.userData.lamps, ...parkLamps]; if (gi) gi.sunAt = (x, y, z, d) => physics.ray(x, y, z, d.x, d.y, d.z, 250) === null;
   // round 2: a few real spots on the nearest lamps so actors and cars catch lamp light (crossfaded out of the field)
   const lampSpots = new LampSpots(scene, streetLights.userData.lamps, Number(params.get('lampspots') ?? LAMP_SPOT_BUDGET[quality.name as keyof typeof LAMP_SPOT_BUDGET] ?? 0));
   for (const m of [world.groundMat, world.buildingMat, world.propMat]) applyLampLight(m as unknown as THREE.MeshStandardNodeMaterial, m === world.propMat ? vertexColor() : undefined);

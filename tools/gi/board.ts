@@ -60,7 +60,9 @@ Object.assign(SHOTS, {
   n_zephyr: { label: 'Zephyrtone, Broadway', from: [-592, 1.7, -1613], to: [-553, 27, -1602] },
   n_confused: { label: 'the Appalled tower, 42nd St', from: [-600, 1.7, -1537], to: [-586, 9, -1563] },
   n_times: { label: '42nd St toward Times Square', from: [-655, 1.7, -1538], to: [-585, 42, -1573] },
+  n_square: { label: 'Times Square from the north', from: [-603, 1.7, -1712], to: [-590, 24, -1620] },
   n_grand: { label: 'Grand Central, 42nd St', from: [287, 1.7, -1541], to: [287, 17, -1582] },
+  s_fifth: { label: 'up Fifth from below 23rd, driving height', from: [-16, 0.95, 12], to: [-16, 0.95, -40] }, // streets' camera
   s_above: { label: 'over the square', from: [30, 60, 40], to: [40, 0, -200] },
   edge: { label: 'car and people on the shadow line, Fifth Ave', from: [-13.6, 1.6, -25.4], to: [-18.4, 0.95, -19.4] },
   edge_low: { label: 'the same, 23rd St with a low sun', from: [-44.5, 1.6, -32.2], to: [-34, 1.2, -28.6] },

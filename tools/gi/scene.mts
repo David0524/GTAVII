@@ -194,6 +194,6 @@ export async function buildScene(region: [number, number, number, number], conte
     acc.add(new Float32Array(V.flat()), new Uint32Array(Q.flatMap(([a, b, d, e]) => [a, b, d, a, d, e])), 0, 0, 0, () => [0.06, 0.09, 0.035], TWO_SIDED);
   }
   log.push(`${bushes} tall bushes`);
-  const extra = areaGlows().filter((g) => g.x > x0 - 60 && g.x < x1 + 60 && g.z > z0 - 60 && g.z < z1 + 60); if (extra.length) log.push(`${extra.length} glowing rectangles from tools/gi/glows`);
+  const extra = areaGlows().filter((g) => g.x > x0 - 90 && g.x < x1 + 90 && g.z > z0 - 90 && g.z < z1 + 90); if (extra.length) log.push(`${extra.length} glowing rectangles from tools/gi/glows`);
   return { soup: acc.finish(), log, glows: [...[...shops.values()].map(glow), ...extra] };
 }

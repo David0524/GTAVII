@@ -108,3 +108,6 @@ lie in the folder before that: what is not listed is never fetched.
 |---|---|---|---|
 | madison | `{"id":"madison","box":[-136,-284,184,80]}` (listed) | exteriors 454701c6 | 3.69 / 0.26 MB |
 | corwin | `{"id":"corwin","box":[-440,-808,-120,-552]}` | exteriors 3, 677d80e6 | 2.05 / 0.18 MB |
+| times42 | `{"id":"times42","box":[-712,-1676,-424,-1328]}` | exteriors 4, 0a2e70a5 | 2.71 / 0.23 MB |
+| timesnorth | `{"id":"timesnorth","box":[-720,-1868,-488,-1676]}` | exteriors 4, 0a2e70a5 | 1.39 / 0.12 MB |
+| grandcentral | `{"id":"grandcentral","box":[216,-1756,472,-1504]}` | exteriors 4, 0a2e70a5 | 1.59 / 0.14 MB |

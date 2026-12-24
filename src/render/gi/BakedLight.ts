@@ -17,6 +17,7 @@ import type { Atmosphere } from '../../world/Atmosphere';
 import { exactMinutes } from '../../world/Clock';
 import { lampUniforms } from '../lampLight';
 import type { GiReply, GiRequest } from './relightWorker';
+import { heightAt } from '../../shared/terrain';
 import { A_MIN, A_STOPS, BACK, type GiLight } from './relight';
 import { BOXES, eyeStops, FADE_W, footprint, Lead, nightStops, placeAt, RADIUS, TEX, type Box, type BoxName, type Place } from './window';
 import { GROUND_MIN, GROUND_RANGE } from './format';
@@ -269,6 +270,15 @@ export class BakedLight {
   }
   /** every street and park lamp (main.ts), for the eye at night */
   lamps: { x: number; y: number; z: number; kind: number }[] = [];
+  /** is this point in the sun? (main.ts: a ray against the buildings). The volume holds no direct sun, and an eye in shade that looks at a sunlit street does not
+   *  open: Fifth at 23rd came out twice as bright as Broadway (integration and streets, 2026-12-24) */
+  sunAt: ((x: number, y: number, z: number, dir: THREE.Vector3) => boolean) | null = null;
+  /** share of the ground ahead, 5 to 45 m, that lies in the sun */
+  private sunAhead(e: ArrayLike<number>, p: THREE.Vector3): number {
+    const A = this.atmosphere, l = Math.hypot(e[8], e[10]); if (!this.sunAt || A.overcast > 0.5 || A.state.sunElevation < 1 || l < 0.05) return 0;
+    let n = 0; for (const d of [5, 12, 25, 45]) { const x = p.x - (e[8] / l) * d, z = p.z - (e[10] / l) * d; if (this.sunAt(x, heightAt(x, z) + 2.2 /* over the cars */, z, A.sunDir)) n++; }
+    return n / 4;
+  }
   private ev = 0; private evT = 0;
   /**
    * Exposure multiplier for the light where the camera stands and looks (?adapt=1; at most a stop over ~3 s): 1 in the open,
@@ -279,7 +289,7 @@ export class BakedLight {
       this.evT = 0.2; const e = cam.matrixWorld.elements, p = cam.position, L = this.last;
       // where one stands, and up to 12 m along the view
       const pts = [0, 3, 6, 9, 12].map((d) => [p.x - e[8] * d, p.y - e[9] * d, p.z - e[10] * d]);
-      this.evWant = on && L && this.openBits && !this.pending ? eyeStops(this.tex.image.data as Uint8Array, this.openBits, this.place!, pts, L, 1) * (1 - this.atmosphere.state.lightsOn)
+      this.evWant = on && L && this.openBits && !this.pending ? eyeStops(this.tex.image.data as Uint8Array, this.openBits, this.place!, pts, L, 1) * (1 - this.atmosphere.state.lightsOn) * Math.max(0, 1 - 2 * this.sunAhead(e, p))
         + (this.lamps.length ? nightStops(this.tex.image.data as Uint8Array, this.place!, pts, this.lamps, lampUniforms.intensity.value as number) * this.atmosphere.state.lightsOn * smooth01((-3 - this.atmosphere.state.sunElevation) / 5) : 0) : 0;
     }
     this.ev += (this.evWant - this.ev) * (1 - Math.exp(-dt / 1));
