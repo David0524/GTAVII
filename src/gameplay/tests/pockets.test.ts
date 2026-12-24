@@ -23,3 +23,8 @@ test('put down and picked up again: a gun with its state, rounds all at once; a 
   assert.equal(r.g.contextAction()?.kind, 'pickUp'); r.g.loot(); r.g.loot(); assert.ok(inv.has(T, 'item.service')); assert.equal(inv.count(T, 'item.ammo_38'), 17); assert.equal(r.g.loose.length, 0);
   assert.equal(r.g.drop('item.service').ok, true); assert.equal(r.g.drop('item.service').ok, false, 'he has none left');
 });
+test('the police look for what the lead has on: his own clothes by the act, bought ones by their pieces', () => {
+  const r = rig('char.delphine_moore', { armed: false }), said = () => r.g.wardrobe.look('char.delphine_moore').words.join(', ');
+  assert.equal(said(), 'dark red dress'); r.g.setStory({ act: 2 }); assert.match(said(), /^tan raincoat, cream blouse/); r.g.setStory({ act: 3 }); assert.match(said(), /pantsuit/);
+  r.g.inv.ensure('char.delphine_moore').outfits.add('outfit.delphine_plain'); r.g.wardrobe.change('char.delphine_moore', 'outfit.delphine_plain', { atHome: true }); assert.match(said(), /cream blouse, brown skirt/);
+});

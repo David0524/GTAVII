@@ -756,7 +756,7 @@ export class Gameplay {
   /** unpaused real seconds of play (update() runs only while unpaused): the overhear real-time floor reads it */
   private realPlayS = 0;
   /** the story state the triggers read: the act, and whether a story mission is running */
-  setStory(o: { act?: number; inMission?: boolean; talking?: boolean }) { Object.assign(this.story, o); }
+  setStory(o: { act?: number; inMission?: boolean; talking?: boolean }) { Object.assign(this.story, o); if (o.act) this.wardrobe.act = o.act; }
   /** the engine ends the encounter (done, ignored, walked away): frees its live slot */
   randomEventEnded(id: string) { return this.randomEvents.ended(id); }
   private updateRandomEvents(dt: number) {
