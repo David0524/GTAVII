@@ -15,7 +15,7 @@ import fs from 'node:fs'; import http from 'node:http'; import path from 'node:p
 import { loadTerrain, heightAt } from '../../src/shared/terrain';
 
 type V3 = [number, number, number];
-export const SPOTS: Record<string, { at: V3; to: V3; room?: string }> = {
+export const SPOTS: Record<string, { at: V3; to: V3; room?: string; cam?: number[] }> = {
   '23rd': { at: [-22, 1.7, -33], to: [-60, 5, -30] },          // west along W 23rd: road, shops, traffic
   shops: { at: [-90, 1.7, -36], to: [-104, 2.2, -45.6] },      // storefronts and the sidewalk's people
   flatiron: { at: [21, 1.6, -57], to: [7, 20, 0] },            // the hero building from the park's corner
@@ -28,11 +28,23 @@ export const SPOTS: Record<string, { at: V3; to: V3; room?: string }> = {
   wshops: { at: [-90, 1.7, -42], to: [-104, 2.2, -45.6] },
   wflatiron: { at: [28, 1.6, -60], to: [7, 20, 0] },
   wavenue: { at: [-29, 1.7, -70], to: [-18, 13, -230] },
+  // streets' two places for the same worn asphalt in sun: up Fifth from the driver's seat (inside the baked block), Broadway above W 27th (outside it)
+  fifth: { at: [-16, 1.25, 12], to: [-18.5, 0.6, -40] },
+  bway: { at: [-123.6, 1.7, -361.5], to: [-130, 0.6, -383] },
+  // streets: W 33rd beside the Garden, a street again as in 1974, and the flower market on W 28th (4:00 to 9:30)
+  w33: { at: [-770, 1.7, -831.3], to: [-800, 2.2, -815] },
+  w33drive: { at: [-640, 1.5, -826], to: [-700, 1.6, -824] },
+  market: { at: [-556, 1.65, -436.2], to: [-546, 0.6, -439.6] },
+  // story rooms (interiors 2): the whole camera as given, x, y, z, yaw, pitch; the player stands there too, or the rooms stay empty
+  corwin: { at: [0, 0, 0], to: [0, 0, 1], cam: [-280.24, 2.47, -676.59, 4, -5] },
+  loft: { at: [0, 0, 0], to: [0, 0, 1], cam: [-764.58, 30.97, -1138.71, 180, -8] },
+  arden: { at: [0, 0, 0], to: [0, 0, 1], cam: [-913.34, 0.2, -1293.78, 120, -6] },
+  south: { at: [-58.5, 1.65, -20.6], to: [-63, 0.8, -23] }, // look critic's taxi_shade: the south sidewalk of W 23rd, in the shade of its own row at 13:00
   // rooms (look critic's cameras): heights are above the street door's floor. Not first in a list: the page opens outdoors
   diner: { at: [-35, 1.65, 0.4], to: [-46, 1.1, 0.9], room: 'diner' },
   bar: { at: [-68.4, 1.65, -48.5], to: [-66.6, 1.1, -60], room: 'bar' },
 };
-const STATES: Record<string, [string, string]> = { noon: ['13:00', 'clear'], golden: ['19:15', 'clear'], late: ['21:50', 'clear'], night: ['22:30', 'clear'], rain: ['15:00', 'rain'] };
+const STATES: Record<string, [string, string]> = { morning: ['08:00', 'clear'], noon: ['13:00', 'clear'], golden: ['19:15', 'clear'], late: ['21:50', 'clear'], night: ['22:30', 'clear'], rain: ['15:00', 'rain'] };
 const opt = Object.fromEntries(process.argv.slice(2).map((a) => { const m = /^--([^=]+)=?([\s\S]*)$/.exec(a)!; return [m[1], m[2] || '1']; }));
 const DIST = path.resolve(opt.dist), OUT = path.resolve(opt.out), TIER = opt.tier ?? 'high', GPU = !!opt.gpu;
 const [W, H] = (opt.size ?? '960x540').split('x').map(Number);
@@ -82,7 +94,7 @@ try {
     while (!ok && Date.now() < end) await page.waitForTimeout(500);
     for (let quiet = 0, last = -1; ok && quiet < 4;) {
       if (Date.now() > end) return false;
-      const [f, busy] = await page.evaluate('[__T74.drawnFrames, (globalThis.__wgpu ? __wgpu.async.filter((x) => x[2] === -1).length : 0) + (__T74.builds?.skipped ?? 0)]') as [number, number];
+      const [f, busy] = await page.evaluate('[__T74.drawnFrames, (globalThis.__wgpu ? __wgpu.async.filter((x) => x[2] === -1).length : 0) + (__T74.builds?.skipped ?? 0) + (__T74.interiors?.stats?.pending ?? 0)]') as [number, number];
       if (busy) quiet = 0; else if (f !== last) quiet++; last = f; await page.waitForTimeout(300);
     }
     return ok;
@@ -108,7 +120,9 @@ try {
         const y0 = await page.evaluate(async ([kind, x, z]) => { const T = (window as any).__T74; let best = 1e9, id = '', y = NaN; for (const e of T.interiors.allUnits()) { const u = e.u ?? e, d = Math.hypot(u.ox + u.ux * u.door.t - x, u.oz + u.uz * u.door.t - z); if (u.kind === kind && d < best) { best = d; id = u.id; y = u.y; } } await Promise.race([T.interiors.ensure(id), new Promise((r) => setTimeout(r, 60000))]); return y; }, [S.room, S.at[0], S.at[2]] as [string, number, number]);
         ps[1] = +(y0 + S.at[1]).toFixed(2); ps[4] = +(Math.atan2(S.to[1] - S.at[1], Math.hypot(S.to[0] - S.at[0], S.to[2] - S.at[2])) * 180 / Math.PI).toFixed(1);
       }
+      if (S.cam) { ps.splice(0, 5, ...S.cam); await page.evaluate(([x, y, z, yaw]) => { const T = (window as any).__T74; T.player.teleport(x, y - 1.6, z, yaw * Math.PI / 180); T.scene.traverse((o: any) => { if (/^character:char\.teddy_arce/.test(o.name)) o.traverse((m: any) => m.layers.disableAll()); }); }, S.cam); } // (the lead stands where the camera is: without his body, or it looks out of his head)
       await page.evaluate((p) => (window as any).__T74.setCamera(...p), ps);
+      if (S.cam) await frames(120); // the room streams in
       // small picture while the sky eases over, streaming catches up and shadows refresh
       await frames(st === states[0] || sp !== spots[0] ? 12 : 60);
       const a = (await sky()) && (await settle(GPU ? 900_000 : 150_000)) && (await baked());
