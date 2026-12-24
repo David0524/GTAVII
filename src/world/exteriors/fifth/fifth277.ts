@@ -128,11 +128,14 @@ function no277() {
       paint(METAL, 1.3); K.box('roofkit', 0, l, y0 - 0.06, y0 + 0.06, 0, 0.14, ['back', 'left', 'right']); K.box('roofkit', 0, l, g1 - 0.04, g1 + 0.1, 0, 0.1, ['back', 'left', 'right']); if (f < 3) { K.box('roofkit', 0, l, y1 - 0.42, y1 - 0.3, 0, 0.09, ['back', 'left', 'right']); K.box('roofkit', 0.14, l - 0.14, g1 + 0.28, y1 - 0.56, 0, 0.035, ['back'], 1.15, 0.8); } for (const x of [0, l]) K.box('roofkit', x - 0.065, x + 0.065, y0, g1, -0.02, 0.09, ['back', 'top', 'bottom']); }
   }
   K.f = base; if (L < 2) { paint(METAL, 0.8); K.poly('roofkit', [[s0, Y0 + 0.01, 0], [s1, Y0 + 0.01, 0], [s1, Y0 + 0.01, D], [s0, Y0 + 0.01, D]], [0, 1, 0]); }
-  // the top floor: three plain windows in a pale wall, and where a cornice once was, a smooth panel
+  // the top floor, set back over the ledge: three plain windows in a pale wall under a smooth panel
+  paint([0.2, 0.19, 0.17], 0.7); K.poly(P(), [[0, HEAD, 0.05], [len, HEAD, 0.05], [len, HEAD, -BACK - 0.05], [0, HEAD, -BACK - 0.05]], [0, 1, 0]); K.f = { ...base, ox: base.ox - base.nx * BACK, oz: base.oz - base.nz * BACK };
   const t0 = 18.95, t1 = 21.0, PALE: V3 = [0.72, 0.78, 0.82]; paint(PALE, 0.95); const hs = [[0.75, 2.0], [2.55, 4.6], [5.15, 6.4]].map(([p, q]) => ({ s0: p, s1: q, y0: t0, y1: t1, arch: false }));
   if (L === 2) { K.wall(LIME, 0, len, HEAD, H3); for (const h of hs) pane(h.s0, h.s1, h.y0, h.y1, 0.015); } else { T.wallWithHoles(K, LIME, 0, len, HEAD, H3, hs); for (const h of hs) { const d = -0.22; paint(PALE, 0.6); K.poly(LIME, [[h.s0, t0, 0], [h.s0, t0, d], [h.s0, t1, d], [h.s0, t1, 0]], [1, 0, 0]); K.poly(LIME, [[h.s1, t0, d], [h.s1, t0, 0], [h.s1, t1, 0], [h.s1, t1, d]], [-1, 0, 0]); K.poly(LIME, [[h.s0, t1, 0], [h.s0, t1, d], [h.s1, t1, d], [h.s1, t1, 0]], [0, -1, 0]); K.poly(LIME, [[h.s0, t0, d], [h.s0, t0, 0], [h.s1, t0, 0], [h.s1, t0, d]], [0, 1, 0]); pane(h.s0, h.s1, t0, t1, d + 0.02); } paint(ALU, 0.8); K.box('roofkit', 0, len, H3 - 0.06, H3 + 0.05, -0.3, 0.06, []); paint(PALE, 0.8); K.box(LIME, 0, len, t1 + 0.28, t1 + 0.36, 0, 0.05, ['back']); }
-  arcade(len); pool(0.4, len - 0.4);
+  K.f = base; arcade(len); pool(0.4, len - 0.4);
 }
+/** how far 277's top floor stands back */
+const BACK = 1.2;
 /** 277's ground floor: a cream front with four round arches, the sign on the band over them */
 function arcade(len: number) {
   const CREAM: V3 = [0.95, 0.92, 0.78], n = 4, m = 0.42, w = (len - 2 * m) / n, r = w / 2 - 0.15, y1 = 2.15, seed = rnd(), f = pave(m + w / 2), D = -0.32, top = y1 + r, H = 3.95; paint(CREAM, 0.95);
@@ -149,11 +152,11 @@ function arcade(len: number) {
 // ---------------------------------------------------------------- walls between neighbors, roofs, what stands on them
 function rest() {
   const B: MatKey = 'brick', plain = (a: P2, b: P2, y0: number, y1: number, col: V3 = BRICK) => { const l = face(a, b); paint(col, 0.85); K.wall(B, 0, l, y0, y1); if (L < 2) { paint([0.3, 0.27, 0.22], 0.9); K.box('roofkit', 0, l, y1 - 0.02, y1 + 0.1, -0.3, 0.05, []); } };
-  plain([E, Z1], [X1 + 0.01, Z1], H1 - 1, H2 - 0.1); plain([E, Z2], [X2, Z2], H2 - 1, H3 - 0.2, [1.0, 0.98, 0.95]); plain([X1 + 0.1, Z3], [E, Z3], 14.5, H3 - 0.2, [1.0, 0.98, 0.95]);
+  plain([E, Z1], [X1 + 0.01, Z1], H1 - 1, H2 - 0.1); plain([E, Z2], [X2 + BACK, Z2], H2 - 1, H3 - 0.02, [1.0, 0.98, 0.95]); plain([X2 + BACK, Z3], [E, Z3], 14.5, H3 - 0.02, [1.0, 0.98, 0.95]);
   plain([E, Z3], [E, Z2], 0, H3 - 0.2); plain([E, Z2], [E, Z1], 0, H2 - 0.25); plain([E, Z1], [E, N], 0, H1); paint(WHITE, 0.9); for (const [z, h] of [[Z1, H2 - 0.08]] as P2[]) { const l = face([X1, z], [X2, z]); K.wall(LIME, 0, l, -0.8, h); } // (the returns where 279 stands out past 281 ...)
-  { const l = face([X2, Z3], [X1 + 0.1, Z3]); paint(WHITE, 0.9); K.wall(LIME, 0, l, -0.8, H3 - 0.2); } // (... and 277 past 275)
+  { const l = face([X2, Z3], [X2 + BACK + 0.02, Z3]); paint(WHITE, 0.9); K.wall(LIME, 0, l, -0.8, 18.6); } // (... and 277 past 275)
   K.resetState(0.8); const flat = (x0: number, x1: number, z0: number, z1: number, y: number) => K.worldPoly('roof', [[x0, oy + y, z0], [x0, oy + y, z1], [x1, oy + y, z1], [x1, oy + y, z0]], [0, 1, 0]), rim = outline().filter((q) => q.k === 'r').map((q) => q.a);
-  K.worldPoly('roof', [[E, oy + H1 - 0.35, N], ...rim.map((q): V3 => [q[0], oy + H1 - 0.35, q[1]]), [X1, oy + H1 - 0.35, N + R], [X1, oy + H1 - 0.35, Z1], [E, oy + H1 - 0.35, Z1]], [0, 1, 0]); flat(X2, E, Z1, Z2, H2 - 0.6); flat(X2, E, Z2, Z3, H3 - 0.6);
+  K.worldPoly('roof', [[E, oy + H1 - 0.35, N], ...rim.map((q): V3 => [q[0], oy + H1 - 0.35, q[1]]), [X1, oy + H1 - 0.35, N + R], [X1, oy + H1 - 0.35, Z1], [E, oy + H1 - 0.35, Z1]], [0, 1, 0]); flat(X2, E, Z1, Z2, H2 - 0.6); flat(X2 + BACK, E, Z2, Z3, H3 - 0.6);
   // the low upper storey set back on 281's roof, stair houses on the others
   const house = (x0: number, x1: number, z0: number, z1: number, y0: number, y1: number, m: MatKey, col: V3) => { for (const [a, b] of [[[x1, z0], [x0, z0]], [[x0, z0], [x0, z1]], [[x0, z1], [x1, z1]], [[x1, z1], [x1, z0]]] as [P2, P2][]) { const l = face(a, b); paint(col, 0.85); K.wall(m, 0, l, y0, y1); } K.resetState(0.8); flat(x0, x1, z0, z1, y1); };
   house(1.5, 17, N + 2.6, Z1 - 0.02, H1 - 0.4, H1 + 1.9, LIME, [0.7, 0.62, 0.47]); house(15, 19.5, Z1 + 2, Z2 - 2, H2 - 0.7, H2 + 2.2, B, BRICK); house(12, 17, Z2 + 2, Z3 - 2, H3 - 0.7, H3 + 2.3, B, BRICK);
@@ -170,5 +173,5 @@ export const FIFTH277: BuildingSpec = {
       for (const [a, b, y0, y1] of [[[E, Z1], [X2, Z1], H1, H2], [[E, Z2], [X2, Z2], H2, H3], [[X2, Z3], [E, Z3], 14, H3], [[E, Z3], [E, Z2], 12, H3], [[E, Z2], [E, Z1], 12, H2]] as [P2, P2, number, number][]) { const l = face(a, b); K.col = [0.24, 0.17, 0.12]; K.wall('paint', 0, l, y0, y1); } K.col = null; return; }
     no281(); no279(); noRelief(k, no277); rest(); k.resetState();
   },
-  proxy: (k, y, t) => { k.resetState(); const box = (x0: number, z0: number, z1: number, h: number) => { const { fr, L: l } = t.frameFor([E, z0], [x0, z0], y); k.f = fr; k.box('shadow', 0, l, -0.8, h, -(z1 - z0), 0, ['bottom']); }; box(X1 + 0.05, N + 0.5, Z1, H1); box(X2 + 0.7, Z1, Z2, H2 - 0.1); box(X2 + 0.7, Z2, Z3, H3 - 0.1); const { fr, L: l } = t.frameFor([X2, Z1], [X2, Z3], y); k.f = fr; k.box('shadow', 0, l / 2, H2 - 0.35, H2, -0.8, 0.4, []); k.box('shadow', 0, l / 2, 4.3, H2 - 0.5, -0.9, -0.24, []); k.box('shadow', l / 2, l, 17.7, H3 - 0.5, -0.9, -0.02, []); },
+  proxy: (k, y, t) => { k.resetState(); const box = (x0: number, z0: number, z1: number, h: number) => { const { fr, L: l } = t.frameFor([E, z0], [x0, z0], y); k.f = fr; k.box('shadow', 0, l, -0.8, h, -(z1 - z0), 0, ['bottom']); }; box(X1 + 0.05, N + 0.5, Z1, H1); box(X2 + 0.7, Z1, Z2, H2 - 0.1); box(X2 + BACK, Z2, Z3, H3 - 0.1); box(X2 + 0.7, Z2, Z3, 18.5); const { fr, L: l } = t.frameFor([X2, Z1], [X2, Z3], y); k.f = fr; k.box('shadow', 0, l / 2, H2 - 0.35, H2, -0.8, 0.4, []); k.box('shadow', 0, l / 2, 4.3, H2 - 0.5, -0.9, -0.24, []); k.box('shadow', l / 2, l, 17.1, 18.6, -0.9, 0.2, []); },
 };
