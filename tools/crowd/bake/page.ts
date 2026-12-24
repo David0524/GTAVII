@@ -11,6 +11,7 @@ import { createCharacterFactory } from '../../../src/characters/index';
 import { generateAppearance } from '../../../src/characters/body/appearance';
 import { generateOutfit } from '../../../src/characters/wardrobe/outfit';
 import { NPC_MH_HAIR, loadMhHair, mhHairFor } from '../../../src/characters/build/hairMap';
+import { kitFor } from '../../../src/characters/wardrobe/kits';
 import { tintFor } from '../../../src/characters/heads/rocketbox';
 
 const renderer = new THREE.WebGPURenderer({ antialias: false, alpha: true, forceWebGL: true });
@@ -27,7 +28,9 @@ async function build(seed: number, archetype: string) {
   const id = factory.heads?.pick(app, new Set()) ?? null, head = id ? await factory.heads.load(id) : null;
   const hid = !head && NPC_MH_HAIR ? mhHairFor(app.hair.style, app.sex < 0.5, !!o.glasses) : null; if (hid) await loadMhHair(hid);
   const g = new THREE.Group(); scene.add(g);
-  const ch = await factory.spawnAsync(g, { seed, archetype, overrides: head ? { rbHead: head, headTint: tintFor(head, app.skin.tone) } : undefined });
+  // the garment the near ring puts on this person (buildWorker.ts), at full detail: without it the bake wore our generated pieces, another cut
+  const k = Q.has('nokit') ? null : kitFor(o, app.sex, seed);
+  const ch = await factory.spawnAsync(g, { seed, archetype, overrides: { ...(head ? { rbHead: head, headTint: tintFor(head, app.skin.tone) } : {}), ...(k ? { modelled: { id: k.id, keep: k.keep, style: k.style } } : {}) } });
   return { ch, g, app, o, headId: id };
 }
 

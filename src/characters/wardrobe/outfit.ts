@@ -392,7 +392,7 @@ function uniformPreset(arch: string, brief: string): Preset | null {
   if (has('hard hat', 'hardhat', 'construction')) return (r, m, a) => { const o = workUniform(r, m, a, CLOTH.chambray, 'construction'); o.hat = { kind: 'hardHat', fabric: fabric(r, UNIFORM.hardhat, { rough: 0.4, sheen: 0.3 }) }; return o; };
   // street vendors (sim: src/sim/archetypes.ts, docs/SIM_PROGRESS.md "Street vendors"), matched on
   // the archetype id first: 'cart_vendor' must not fall through to the garment worker's handcart
-  const v = VENDOR_PRESETS[arch];
+  const v = VENDOR_PRESETS[arch.replace(/^npc\./, '')]; // (the crowd's near bodies come as 'npc.shoeshine': every vendor near the camera wore a passer-by's clothes)
   if (v) return v;
   if (arch === 'night_watchman') return occupantPreset('staff_guard');
   if (arch === 'fit_model') return null; // ('garment-district' in her sheet dressed her as a garment worker, handcart and all)
