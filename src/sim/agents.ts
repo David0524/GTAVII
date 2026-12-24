@@ -82,7 +82,7 @@ interface Agent {
   tx: number; tz: number; tvx: number; tvz: number; hasT: boolean;
   lastX: number; lastZ: number; seeT: number; planT: number; wind: number; stuckT: number; leg: number;
   /** crossings he's given up on for now: edge -> seconds left */
-  banned: Map<number, number>; /** whoever is after him is in a car */ tcar: boolean; sight: boolean | null; glanceT: number; glance: number; jam: number; run: number; salt: number; held: boolean; /** seconds more of shouldering past whoever's in the way; seconds he's looked straight at them; tackled */ shove: number; /** where along his block he was last getting on */ atE: number; atS: number; lookT: number; down: boolean; dest: number;
+  banned: Map<number, number>; /** whoever is after him is in a car */ tcar: boolean; sight: boolean | null; glanceT: number; glance: number; jam: number; run: number; salt: number; held: boolean; /** seconds more of shouldering past whoever's in the way; seconds he's looked straight at them; tackled */ shove: number; jukeT: number; /** where along his block he was last getting on */ atE: number; atS: number; lookT: number; down: boolean; dest: number;
 }
 
 export class MissionAgents {
@@ -131,7 +131,7 @@ export class MissionAgents {
     const view: MissionAgentView = { id: spec.id, role: spec.role, body: spec.body, agentId: id, x: spec.x, z: spec.z, yaw: 0, speed: 0, distance: 9999, visible: false, unseenS: 0, closeS: 0, cornered: false, notice: 0,
       state: spec.role === 'quarry' ? 'flee' : spec.role === 'tail' ? 'walk' : spec.role === 'pursuer' ? 'chase' : 'drive' };
     const a: Agent = { spec, p, v, view, tx: spec.x, tz: spec.z, tvx: 0, tvz: 0, hasT: false, lastX: spec.x, lastZ: spec.z, seeT: 0, planT: 0, wind: WIND_S, stuckT: 0, leg: 0,
-      banned: new Map(), tcar: false, sight: null, glanceT: 6, glance: 0, jam: 0, run: 0, salt: (id * 2654435761) >>> 0, held: false, shove: 0, atE: -1, atS: 0, lookT: 0, down: false, dest: -1 };
+      banned: new Map(), tcar: false, sight: null, glanceT: 6, glance: 0, jam: 0, run: 0, salt: (id * 2654435761) >>> 0, held: false, shove: 0, jukeT: 0, atE: -1, atS: 0, lookT: 0, down: false, dest: -1 };
     this.list.push(a); this.views.push(view);
     this.measure(a, 0);
     a.lastX = a.tx; a.lastZ = a.tz; // (a pursuer starts out knowing where you are)
@@ -205,7 +205,7 @@ export class MissionAgents {
   private measure(a: Agent, h: number) {
     const S = this.S, w = a.view, me = a.p ?? a.v!, id = a.spec.target ?? 'player';
     a.hasT = false;
-    for (const q of S.actors) if (q.id === id || (id === 'player' && q.kind === 'player')) { a.tx = q.x; a.tz = q.z; a.tvx = q.vx; a.tvz = q.vz; { const car = q.radius > 1.2; if (a.tcar && !car) { a.wind = WIND_S; a.run = 0; } a.tcar = car; } /* (out of the car and after him on foot: he finds another sprint, as they have) */ a.hasT = true; break; }
+    for (const q of S.actors) if (q.id === id || (id === 'player' && q.kind === 'player')) { a.tx = q.x; a.tz = q.z; a.tvx = q.vx; a.tvz = q.vz; { const car = q.radius > 1.2; if (a.tcar && !car) { a.wind = WIND_S + 4; a.run = 0; a.planT = 0; a.jukeT = 0; } a.tcar = car; } /* (out of the car and after him on foot: he finds another sprint, as they have) */ a.hasT = true; break; }
     if (!a.hasT) for (const q of this.list) if (q.spec.id === id && q !== a) { const b = q.p ?? q.v!; a.tx = b.x; a.tz = b.z; a.tvx = -Math.sin(b.yaw) * b.v; a.tvz = -Math.cos(b.yaw) * b.v; a.hasT = true; break; }
     if (!a.hasT) return; // (a cutscene: hold)
     const d = hyp(a.tx - me.x, a.tz - me.z);
@@ -260,7 +260,7 @@ export class MissionAgents {
     // (not a metre further along: a sidestep isn't progress)
     if (p.edge !== a.atE || Math.abs(p.s - a.atS) > 1 || (p.state !== 'walk' && p.state !== 'act')) { a.atE = p.edge; a.atS = p.s; a.stuckT = 0; } else a.stuckT += h;
     if (a.stuckT > 1.2) a.shove = 1; else if (a.shove > 0) a.shove -= h;
-    if (p.goal) { p.goal.speed = Math.min(a.spec.speed ?? 9, w.state === 'wary' ? 1.9 : TAIL_PACE); p.goal.dash = a.shove > 0 || (p.state === 'waitCross' && p.timer > 10); /* (long enough: over in the first gap) */ p.goal.balked = a.stuckT > 4 ? 2 : a.stuckT > 2 ? 1 : 0; }
+    if (p.goal) { p.goal.speed = Math.min(a.spec.speed ?? 9, w.state === 'wary' ? 1.9 : TAIL_PACE); p.goal.dash = a.shove > 0 || (p.state === 'waitCross' && p.timer > 10); /* (long enough: over in the first gap) */ p.goal.balked = a.stuckT > 3 ? 2 : a.stuckT > 1.8 ? 1 : 0; }
     const wp = a.spec.route?.[a.leg]; if (!wp) return;
     if (hyp(wp.x - p.x, wp.z - p.z) < 14 || (p.state === 'hold' && !p.path.length && a.dest === a.leg)) {
       if (a.leg + 1 < a.spec.route!.length) { a.leg++; a.planT = 0; }
@@ -275,7 +275,7 @@ export class MissionAgents {
     const S = this.S, w = a.view, d = w.distance;
     // wind: hard running tires him, a lead lets him ease off and get some back
     const hot = a.hasT && d < 45;
-    a.wind = Math.max(-STINT_S - BREATH_S, Math.min(WIND_S, a.wind + (hot ? -h : a.wind > 0 ? 0.3 * h : h)));
+    a.wind = Math.max(-STINT_S - BREATH_S, Math.min(Math.max(WIND_S, a.wind), a.wind + (hot ? -h : a.wind > 0 ? 0.3 * h : h)));
     if (a.wind <= -STINT_S - BREATH_S) a.wind = 0;
     if (hot) a.run += h;
     const k = (a.spec.speed ?? RUN_FRESH) / RUN_FRESH, worn = 1 - 0.18 * Math.max(0, Math.min(1, (a.run - 35) / 30)); // (half a minute flat out, and it tells)
@@ -292,7 +292,20 @@ export class MissionAgents {
       const nx = p.path[0], g = S.net.g, left = p.dir > 0 ? S.net.walkLen[p.edge] - p.s : p.s;
       if (left < 1 + p.v * 0.7 && g.walkEdges[nx].kind === WalkKind.Crosswalk && !a.banned.has(nx) && !dashClear(S, nx)) { a.banned.set(nx, 2.5); a.planT = 0; }
     }
-    if (((a.planT -= h) > 0 && (p.path.length || p.state === 'free')) || p.state === 'free' || !a.hasT || p.state === 'bumped' || p.state === 'down') return;
+    // on a corner he's made up his mind: no second thoughts till he's round it (a blocked crossing, above, still counts)
+    if (p.edge !== a.atE) { a.atE = p.edge; if (a.planT > 0 && d < 25 && !a.tcar) a.planT = Math.max(a.planT, 1.3); }
+    else if (!a.tcar && p.path.length && a.planT > 0 && a.planT < 0.3 && (p.dir > 0 ? S.net.walkLen[p.edge] - p.s : p.s) < 6) a.planT = 0.3;
+    // a car drawing level: he stops short and doubles back behind it, and it has to stop and turn round
+    if (a.jukeT > 0) a.jukeT -= h;
+    else if (a.tcar && a.hasT && p.state === 'walk' && !p.onRoad && d < 11 && S.net.g.walkEdges[p.edge].kind === WalkKind.Sidewalk) {
+      const fx = -Math.sin(p.yaw), fz = -Math.cos(p.yaw), along = a.tvx * fx + a.tvz * fz, ahead = (a.tx - p.x) * fx + (a.tz - p.z) * fz;
+      const back = p.dir > 0 ? p.s : S.net.walkLen[p.edge] - p.s; // (what's left of the block the other way)
+      if (along > 3 && ahead > -along * 0.15 - 0.5 && ahead < 5 && back > 12 && d > 2) {
+        a.jukeT = 7 + ((a.salt = (Math.imul(a.salt, 1664525) + 1013904223) >>> 0) >>> 24) / 40; a.planT = 2.6; a.dest = -1; a.wind = Math.max(a.wind, 4);
+        agentWalk(S, p, [], -p.dir, pace); p.v = Math.min(p.v, 2.5); this.say(a, 'doubledBack'); return;
+      }
+    }
+    if (((a.planT -= h) > 0 && (p.path.length || a.jukeT > 0 || p.state === 'free')) || p.state === 'free' || !a.hasT || p.state === 'bumped' || p.state === 'down') return;
     a.planT = d < 25 ? 0.6 : 1.2;
     if (!planAway(S, p, a, pace)) {
       if (d < 10 && a.stuckT > 1) { w.cornered = true; w.state = w.state === 'made' ? 'made' : 'cornered'; setPedGoal(S, p, { kind: 'act', name: 'cower' }); this.say(a, 'cornered'); }
@@ -500,17 +513,19 @@ function planTo(S: SimCore, p: Ped, x: number, z: number, speed: number) {
   if (best >= 0) follow(S, p, best, speed, e, s);
 }
 /** Run: to the corner (40-170 m of running) furthest from the target among those he gets to first. False: none. */
-function planAway(S: SimCore, p: Ped, a: Agent, pace: number): boolean { return planRun(S, p, a, pace, false) || planRun(S, p, a, pace, true); }
+function planAway(S: SimCore, p: Ped, a: Agent, pace: number): boolean { return planRun(S, p, a, pace, false, 320) || planRun(S, p, a, pace, true, 170); } // (320: round the corner and down a crosstown block, 250 m of it)
 /** `gamble`: no corner he'd surely win, so any that isn't straight into their arms */
-function planRun(S: SimCore, p: Ped, a: Agent, pace: number, gamble: boolean): boolean {
+function planRun(S: SimCore, p: Ped, a: Agent, pace: number, gamble: boolean, reach: number): boolean {
   const g = S.net.g, vt = Math.max(5.6, Math.min(12, hyp(a.tvx, a.tvz) + 1)), v = Math.max(4, pace);
   const lx = a.tx + a.tvx, lz = a.tz + a.tvz; // (where they'll be in a second)
   const E = g.walkEdges[p.edge], onEdge = projectOnPoly(E.pts, a.tx, a.tz);
   const d0 = hyp(a.tx - p.x, a.tz - p.z);
-  search(S, p, 170, a.banned, (n, c) => {
+  search(S, p, reach, a.banned, (n, c) => {
     const N = g.walkNodes[n];
     // back past them along my own block: no
     if (via[n] < 0 && onEdge.d < 14 && d0 < 40 && (n === E.b) === (onEdge.s > p.s)) return false;
+    if (via[n] >= 0 && d0 < 40 && projectOnPoly(g.walkEdges[via[n]].pts, a.tx, a.tz).d < Math.min(4, d0 * 0.6)) return false; // (nor by a way that runs past them)
+    if (c < v * 0.35 && d0 > 2) return true; // (he's at it: his)
     const dt = hyp(N.x - lx, N.z - lz);
     if (gamble) return dt > Math.min(5, d0 * 0.6);
     return dt > Math.min(9, d0 * 0.8) && (c / v < dt / vt + 0.3 || dt > d0 + c * 0.4);
@@ -521,10 +536,16 @@ function planRun(S: SimCore, p: Ped, a: Agent, pace: number, gamble: boolean): b
   for (const n of order) {
     const N = g.walkNodes[n], c = cost[n]; if (c < 6) continue; // (the corner he's standing on)
     let s = hyp(N.x - lx, N.z - lz) - (c < 40 ? (40 - c) * 0.8 : 0);
-    if (wp) s -= 0.7 * hyp(N.x - wp.x, N.z - wp.z);
+    if (wp) s -= 0.7 * Math.max(0.1, Math.min(1, (d0 - 8) / 22)) * hyp(N.x - wp.x, N.z - wp.z); // (someone at his heels: first away, then where he was going)
     if (n === a.dest) s += 14; // (keeps to the way he picked)
     s += (((Math.imul(n ^ a.salt, 2654435761) >>> 0) >>> 20) / 4096) * 16; // (his own mind: two runners don't take the same corners)
     if (!streetSight(S, N.x, N.z, lx, lz)) s += 22; // round a corner, out of sight
+    if (d0 < 25) { // close behind him: not the corner they'd cut across to, nor a turn they'd cut off (12 m past the first corner)
+      let m = n; while (via[m] >= 0) { const E1 = g.walkEdges[via[m]], q = E1.a === m ? E1.b : E1.a; if (via[q] < 0) break; m = q; }
+      let lead = hyp(N.x - lx, N.z - lz) / vt - c / v;
+      if (via[m] >= 0) { const e1 = via[m], fromA = g.walkEdges[e1].b === m, L1 = S.net.walkLen[e1], u = Math.min(12, L1); sampleAt(g.walkEdges[e1].pts, S.net.walkCum[e1], fromA ? u : L1 - u, tmp); lead = Math.min(lead, hyp(tmp[0] - a.tx, tmp[1] - a.tz) / vt - (cost[m] - L1 + u) / v); }
+      s += 30 * Math.max(-1.5, Math.min(1, lead));
+    }
     if (s > bs) { bs = s; best = n; }
   }
   if (best < 0) { // no corner he'd win: off along the block, away from them, as long as that isn't into their arms

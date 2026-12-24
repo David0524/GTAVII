@@ -2512,3 +2512,124 @@ planted in front of him every 12 s, and the tackle.
 
 **vs GTA V / RDR2:** tailing works as in GTA V, with a longer leash and a way to blend in. A tackled man goes down with a fixed
 animation; both of their games use physics for the fall, and he doesn't struggle or try to crawl off.
+
+## The cab chase (hack o6b)
+
+He was caught 3-7 s after the player jumped out of the cab. Now it's 63-71 s on foot, on six seeds, against a scripted player who sprints at
+6 m/s until his stamina goes. What changed in `src/sim/agents.ts`:
+
+- **He looks further:** crosstown blocks are 250 m and he only planned 170 m ahead, so with traffic at a crossing he had nowhere to go and stopped.
+- **He isn't cut off:** a turn counts against him if the player could cut the corner, and so does any way that runs past the player.
+- **Away first:** with someone at his heels, where the mission sends him matters less than getting clear.
+- **No dithering:** he keeps to his choice while he rounds a corner.
+- **A car drawing level:** he stops short and doubles back, and the car has to turn round (event `missionAgent {what: 'doubledBack'}`).
+- **Fresh legs:** 13 s of sprint when the player gets out (was 9).
+
+In the gate: he must last 8 s on foot and be catchable.
+
+**vs GTA V / RDR2:** the length is right for a foot chase in GTA V. Theirs has more in it: fences, alleys, shoved bystanders, a stumble. Ours is
+mostly one long run down a crosstown block, and it goes much the same way on every seed. That's the next thing to improve.
+
+**Shut in at a light:** the runner's car could stand for 43-47 s with a way out in front of it. It had decided to back up, its tail touched a cab
+as it steered, and it kept trying. Now it backs up straight when steering won't fit, and gives up at once if that fails too. Over 24 chases
+(8 seeds, 3 levels) the longest total standing time is 3.7 s.
+
+## The street notices how you look
+
+Narrative wrote 222 lines for people reacting to the player: police after them, bad driving, a beating, good clothes. The sim now decides who says one
+and when; audio already picks the line and goes through a whole pool before repeating.
+
+- **Wiring:** `sim.setPlayerLook(look, quiet)`, called when either changes or once a second. `look` is `wanted | bad_driving | bruised | sharp` or null.
+  Remarks come out as `pedGreets` with that context and `look: true`, so audio needs no change.
+- **Who:** someone within 5 m, looking towards the player, with nothing of their own to say about them (no grudge, nothing they saw). Each person has one
+  chance in four, then says nothing for 45 s. Policemen never remark on a wanted man.
+- **How often:** one at a time. At least 12 s apart when wanted, 30 s after bad driving, 45 s when beaten up, 2 min for clothes. Walking for three
+  minutes at Herald Square or 42nd & 7th gave 3-10, 1-4, 3 and 2 remarks.
+- **Scenes:** with `quiet` on, nobody on the street says anything, ordinary greetings included.
+- **Shops:** gameplay's `src/engine/ShopTalk.ts` does this indoors, from the people the sim places there.
+
+In the gate: distance, facing, spacing, silence in scenes, and that remarks do come.
+
+**vs RDR2 / GTA V:** RDR2's townspeople comment on blood, dirt and clothes, and GTA V's on damage and outfits, so the four subjects match theirs. RDR2 also
+lets you answer back to that very line, and reacts to more: weather on your clothes, what you carry, the smell. Our regular lines are three a
+pool per subject, so a long night will repeat them.
+
+## Room between people at the corners
+
+Street crowd's pictures at 23rd & 5th showed knots of 13 people within 2 m. Oversight's aim: no two walkers under 0.6 m, centre to centre, except couples,
+and people waiting at the kerb in two or three loose rows. What was wrong, in `src/sim/peds.ts`:
+
+- **Everyone went through one point.** Each corner has a single node by the kerb. People now step onto a crosswalk, off it, and round the corner of the
+  block from where they stand.
+- **Paths crossed on the crosswalk.** Stepping on put people on the opposite side from where they stood (a wrong sign).
+- **Crosswalks were too narrow:** 2.4 m, though they are painted 3 m apart.
+- **Waiting people blocked the pavement.** They now line the kerb up to three deep, about 0.8 m apart, and leave the building side free.
+- **Walkers keep 0.62 m** (was 0.5), except couples, and anyone stuck in a crush for 1.5 s, who squeezes by at 0.5 m.
+
+Eight runs before and after (six seeds, 14:00 and 17:30, 500 people):
+
+| | 14:00 before | 14:00 now | 17:30 before | 17:30 now |
+|---|---|---|---|---|
+| Sidewalk walkers under 0.6 m from anyone | 12.4% | 8.2% | 19.0% | 11.0% |
+| Walkers under 0.6 m from another walker | 2.8% | 3.2% | 6.3% | 4.3% |
+| Average walking speed | 1.09 m/s | 1.05 m/s | 1.04 m/s | 1.03 m/s |
+
+So passing people who stand is clearly better, and rush hour is better. **The aim isn't fully met:** 3-4% of walkers still get closer, mostly in a brief squeeze at
+a corner, and the largest knots are about as big as before. Fewer people per light would be the next step.
+
+**vs GTA V / RDR2:** GTA V's pavements hold far fewer people, so they rarely bunch. Ours are denser, as Manhattan should be, but a rush-hour corner still looks tighter
+than either game.
+
+**Two missions had to follow.** With people keeping more room, a man being tailed could be held for 10 s when the player stood right on a corner (seeds 1974 and 23;
+the limit is 8). After 3 s he now really squeezes past: he and the people beside him accept 0.28 m, and he may step half a metre outside the usual path at the corner.
+The longest hold on six seeds is 7.2 s, most are 3-4 s. The easy car chase came out with only three events on two seeds (the minimum is four), so easy
+drivers now try something every 8 s instead of 11. Their top speed is unchanged.
+
+## Where people look, and who is together
+
+`PedView` now has `lookX`/`lookZ` (world position, NaN when they look at nothing in particular) and `groupId` (0 when alone). Someone who greets the player or
+remarks on them looks at them for 2.5 s. People walking together share a `groupId` and take turns looking at each other, a few seconds in every eleven.
+Both come from the clock and the ids, so the sim's random draws, and every seed's street, stay the same.
+
+**vs RDR2 / GTA V:** RDR2's people turn their heads to you as they greet you, and companions look at each other as they talk. The sim now gives the renderer what it needs for both;
+it isn't on screen until street crowd turns the heads.
+
+## The packed corner, spread out
+
+Oversight asked for the same number of people, spread out, and for a new measure: walkers whose body overlaps another's (under 0.45 m) for more than half a
+second, under 1%. What was wrong at 23rd & 5th:
+
+- **People creeping in a jam never joined those waiting for the light.** They pressed into each other through the whole red. Anyone held up for 2 s now waits with
+  the rest. This was the main cause of the big knots.
+- **A narrow sidewalk was blocked by those waiting.** They now stand one deep there, leaving room for two to pass.
+- **Nobody avoided a sidewalk or a corner until it was packed.** People now choose emptier ones sooner, and new people aren't put on full ones.
+
+Six runs before and after (three seeds, 14:00 and 17:30, within 60 m):
+
+| | before | now |
+|---|---|---|
+| Biggest knot (within 2 m), average | 18.9 people | 13.8 |
+| Biggest knot, worst moment | 35 | 26 |
+| Walking speed | 1.09 m/s | 1.13 m/s |
+| Walkers overlapping someone | 0.00-0.08% | 0.00-0.15% |
+
+The number of people out is the same (three runs counted: 436-500 in all, before and now), with about a tenth fewer of them within 60 m of the corner. On the
+crosswalks people use the full width and 64-73% keep right. The gate now checks the overlap (limit 1%).
+
+**vs GTA V / RDR2:** neither has corners this busy. Ours still bunch at the lights, as real ones do, and a knot of 20 or more still happens at times.
+
+A row of people waiting could now hold up someone chasing the player on foot (seed 99: he hung back at 2.7 m), so he shoulders through them. The mission checks pass
+on eight of nine seeds. On seed 2024 the cab-chase runner is caught after 5 s, because he turns across the player's path at the first corner; it was
+already so before this change, and is still open.
+
+The gate also caught an older flaw: someone stepping round the back of a truck stopped on the crosswalk could be put back on the crosswalk in a single step, under the
+truck as it moved off. They now walk back.
+
+## A tackled runner is carried on by his run
+
+Someone brought down at a run used to stop dead. Their speed now falls evenly to zero over 0.6 s (1.5 m at 5 m/s), straight ahead, heading fixed until they are up.
+Walls and kerbs end the slide, and so do cars on the roadway. The same goes for anyone the player knocks down on the sidewalk while they run. In 2,522 random
+tackles nobody left the pavement; two ended up overlapping a stopped or creeping car. The gate checks the distance, that he lies still afterwards, and that he doesn't turn.
+
+**vs GTA V / RDR2:** both use a physics ragdoll, which reacts to everything it hits. Ours is one filmed fall with the right momentum: good for a clean tackle on a sidewalk,
+plainer when someone is knocked into something.

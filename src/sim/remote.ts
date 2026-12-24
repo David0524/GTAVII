@@ -24,7 +24,7 @@ import type { PedView, SimOptions } from './index';
 export interface Port { postMessage(msg: unknown, transfer?: Transferable[]): void; onmessage: ((ev: { data: any }) => void) | null }
 
 const VI = 6, VF = 5; // vehicles: ints id, vclass, lights, variant, state, rearOpen | floats x, y, z, yaw, speed
-const PI_ = 9, PF = 7; // peds: ints id, archetype, state, variant, carry, onRoad, cast, brace, regular | floats x, y, z, yaw, speed, nerve, turnTo
+const PI_ = 10, PF = 9; // peds: ints id, archetype, state, variant, carry, onRoad, cast, brace, regular, groupId | floats x, y, z, yaw, speed, nerve, turnTo, lookX, lookZ
 const WI = 6, WF = 5; // wildlife: ints id, species, state, variant, banded, leashedTo (-1 none) | floats x, y, z, yaw, speed
 
 // ------------------------------------------------------------------ host
@@ -58,8 +58,8 @@ export function serveSimulation(port: Port, make: (opts: SimOptions) => Promise<
         for (let k = 0; k < P.length; k++) {
           const p = P[k], a = k * PI_, b = k * PF;
           pi[a] = p.id; pi[a + 1] = id(p.archetype); pi[a + 2] = id(p.state); pi[a + 3] = p.variant; pi[a + 4] = id(p.carry ?? ''); pi[a + 5] = p.onRoad ? 1 : 0;
-          pi[a + 6] = id(p.cast ?? ''); pi[a + 7] = id(p.brace ?? ''); pi[a + 8] = id(p.regular ?? '');
-          pf[b] = p.x; pf[b + 1] = p.y; pf[b + 2] = p.z; pf[b + 3] = p.yaw; pf[b + 4] = p.speed; pf[b + 5] = p.nerve; pf[b + 6] = p.turnTo ?? p.yaw;
+          pi[a + 6] = id(p.cast ?? ''); pi[a + 7] = id(p.brace ?? ''); pi[a + 8] = id(p.regular ?? ''); pi[a + 9] = p.groupId;
+          pf[b] = p.x; pf[b + 1] = p.y; pf[b + 2] = p.z; pf[b + 3] = p.yaw; pf[b + 4] = p.speed; pf[b + 5] = p.nerve; pf[b + 6] = p.turnTo ?? p.yaw; pf[b + 7] = p.lookX; pf[b + 8] = p.lookZ;
         }
         const wi = new Int32Array(W.length * WI), wf = new Float32Array(W.length * WF);
         for (let k = 0; k < W.length; k++) {
@@ -144,6 +144,7 @@ export class RemoteSimulation {
 
   /** Fire-and-forget setter on the host Simulation (setClock, setWeather, setDoors, setSiren, ...). */
   cmd(method: string, ...args: unknown[]) { this.port.postMessage({ t: 'cmd', m: method, a: args }); }
+  setPlayerLook(look: string | null, quiet = false) { this.cmd('setPlayerLook', look, quiet); }
   /** Same as Simulation's: hero interiors in and out, the occupancy tier, the calendar, the camera height. */
   interiorShown(interiorId: string, slots: OccSlot[], exits: { x: number; z: number }[] = []) { this.cmd('interiorShown', interiorId, slots, exits); }
   interiorHidden(interiorId: string) { this.cmd('interiorHidden', interiorId); }
@@ -178,9 +179,9 @@ export class RemoteSimulation {
     V.length = vn;
     for (let k = 0; k < vn; k++) { const o = V[k], a = k * VI, b = k * VF; o.id = m.vi[a]; o.vclass = T[m.vi[a + 1]] as VehicleClass; o.lights = m.vi[a + 2]; o.variant = m.vi[a + 3]; o.state = T[m.vi[a + 4]]; o.rearOpen = m.vi[a + 5] === 1; o.x = m.vf[b]; o.y = m.vf[b + 1]; o.z = m.vf[b + 2]; o.yaw = m.vf[b + 3]; o.speed = m.vf[b + 4]; }
     const pn = m.pi.length / PI_; const P = this.peds as PedView[];
-    while (P.length < pn) P.push({ id: 0, archetype: '', nerve: 0, onRoad: false, carry: '', cast: '', regular: '', x: 0, y: 0, z: 0, yaw: 0, turnTo: 0, speed: 0, state: '', variant: 0 });
+    while (P.length < pn) P.push({ id: 0, archetype: '', nerve: 0, onRoad: false, carry: '', cast: '', regular: '', x: 0, y: 0, z: 0, yaw: 0, turnTo: 0, speed: 0, state: '', variant: 0, lookX: NaN, lookZ: NaN, groupId: 0 });
     P.length = pn;
-    for (let k = 0; k < pn; k++) { const o = P[k], a = k * PI_, b = k * PF; o.id = m.pi[a]; o.archetype = T[m.pi[a + 1]]; o.state = T[m.pi[a + 2]]; o.variant = m.pi[a + 3]; o.carry = T[m.pi[a + 4]]; o.onRoad = m.pi[a + 5] === 1; o.cast = T[m.pi[a + 6]]; o.regular = T[m.pi[a + 8]]; { const br = T[m.pi[a + 7]] as PedView['brace']; if (br || o.brace) o.brace = br; } if (o.state === 'bench') { o.pose = 'sit'; o.seat = 0.45; } else if (o.pose) { o.pose = undefined; o.seat = undefined; } o.x = m.pf[b]; o.y = m.pf[b + 1]; o.z = m.pf[b + 2]; o.yaw = m.pf[b + 3]; o.speed = m.pf[b + 4]; o.nerve = m.pf[b + 5]; o.turnTo = m.pf[b + 6]; }
+    for (let k = 0; k < pn; k++) { const o = P[k], a = k * PI_, b = k * PF; o.id = m.pi[a]; o.archetype = T[m.pi[a + 1]]; o.state = T[m.pi[a + 2]]; o.variant = m.pi[a + 3]; o.carry = T[m.pi[a + 4]]; o.onRoad = m.pi[a + 5] === 1; o.cast = T[m.pi[a + 6]]; o.regular = T[m.pi[a + 8]]; { const br = T[m.pi[a + 7]] as PedView['brace']; if (br || o.brace) o.brace = br; } if (o.state === 'bench') { o.pose = 'sit'; o.seat = 0.45; } else if (o.pose) { o.pose = undefined; o.seat = undefined; } o.x = m.pf[b]; o.y = m.pf[b + 1]; o.z = m.pf[b + 2]; o.yaw = m.pf[b + 3]; o.speed = m.pf[b + 4]; o.nerve = m.pf[b + 5]; o.turnTo = m.pf[b + 6]; o.lookX = m.pf[b + 7]; o.lookZ = m.pf[b + 8]; o.groupId = m.pi[a + 9]; }
     const wn = m.wi.length / WI; const W = this.wildlife as WildlifeView[];
     while (W.length < wn) W.push({ id: 0, species: 'pigeon', x: 0, y: 0, z: 0, yaw: 0, speed: 0, state: '', variant: 0 });
     W.length = wn;

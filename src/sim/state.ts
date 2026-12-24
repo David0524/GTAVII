@@ -120,6 +120,8 @@ export interface Ped {
   goHold?: number;
   /** the way already chosen from the corner ahead (decided a few metres out: turnNode is that corner) */
   turnTo?: number; turnNode?: number;
+  /** looking at the player until this sim time (someone who greets or remarks on them) */ eyesT: number; /** where this ped is in the views (writePedViews) */ vi: number;
+  /** knocked down at a run: the speed they went down at (0: not sliding), and for how long so far */ slideV: number; slideT: number;
 }
 
 export interface Hail { ped: number; road: number; side: number; x: number; z: number; claimedBy: number; t: number }
@@ -192,7 +194,7 @@ export interface SimCore {
   /** kerb rules (parking.ts): reservations for vendor vans */
   parking?: import('./parking').Parking;
   /** parked cars in the kerb parking lanes (parked.ts): kerb uses only where there's a gap */
-  parked?: { occupied(lane: number, s0: number, s1: number, side?: 1 | -1, parkedOnly?: boolean): boolean; nextAhead(lane: number, s: number, side: 1 | -1): number };
+  parked?: { occupied(lane: number, s0: number, s1: number, side?: 1 | -1, parkedOnly?: boolean): boolean; nextAhead(lane: number, s: number, side: 1 | -1): number; near(x: number, z: number, r: number): { x: number; z: number; yaw: number; len: number; wid: number }[] };
   /** threats reach the vendor layer too (vendors.ts) */
   onThreat?: (x: number, z: number, r: number) => void;
   /** a wind gust round a corner (park.ts: the Flatiron prow): walkers within r slow into it (dx, dz: the way it blows), k 0..1 */
@@ -259,6 +261,8 @@ export interface SimCore {
   edgeOcc?: Uint16Array;
   /** people waiting to cross, per crosswalk (rebuilt each step) */
   cwWait?: Uint16Array;
+  /** people within 6 m of each corner (rebuilt each step) */
+  nodeOcc?: Uint16Array;
   spawnPedAt(x: number, z: number, reason: string): void;
   /** door hand-off hooks (src/sim/doors.ts) */
   doorArrived?(p: Ped, doorId: string): void; doorStepIn?(p: Ped): void;

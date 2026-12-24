@@ -130,6 +130,15 @@ export async function runAgentsTest(seed: number, verbose = false, cars = true) 
     const w = s.agentStates[0]; (report.tail ??= {})[crowd ? 'close' : 'back'] = { state: w.state, peak: +peak.toFixed(2), ev };
     if (crowd ? w.state !== 'made' : w.state !== 'arrived') problems.push(`tail, player ${crowd ? '4 m' : '24 m'} behind: ${w.state} (notice ${peak.toFixed(2)})`);
   }
+  { // the cab chase: the player drives up beside him, jumps out (1.2 s) and runs. He isn't caught in the first few strides, and he is catchable
+    const o = spots[0][1]!, at = { x: o.x + 10, z: o.z + 9 }, s = await make(20), r = { x: at.x - 4, z: at.z, vx: 0, vz: 0 }; warm(s, at.x, at.z); let out = -1, caught = -1, stam = 100, spent = false, back = 0; s.on('missionAgent', (e) => { if (e.what === 'doubledBack') back++; });
+    s.startAgent({ id: 'f', role: 'quarry', body: 'foot', x: at.x, z: at.z + 12, route: [corner(/^West 38th/, /^(8th|Eighth) Avenue/)!] });
+    for (let k = 0; k < 140 / SIM_DT; k++) { const T = k * SIM_DT, q = s.agentStates[0]; if (!q) break; const dx = q.x - r.x, dz = q.z - r.z, d = Math.hypot(dx, dz) || 1; let v = 0;
+      if (out < 0) { r.x = q.x - 5; /* (the kerb lane, west of his sidewalk) */ v = T < 3 ? 0 : Math.min(12, (T - 3) * 3.5); r.vx = 0; r.vz = Math.abs(dz) > 1 ? Math.sign(dz) * v : 0; if (T > 6 && d < 9) { out = T; r.x += dx / d * 1.6; r.z += dz / d * 1.6; } }
+      else { v = T < out + 1.2 ? 0 : spent ? 3.4 : 6; if (v) stam += (spent ? 2 : -11) * SIM_DT; if (stam <= 0) spent = true; else if (stam > 30) spent = false; r.vx = dx / d * v; r.vz = dz / d * v; if (d < 2.5 && T > out + 1.2) { caught = T; break; } }
+      r.x += r.vx * SIM_DT; r.z += r.vz * SIM_DT; s.setExternalActors(actor(r, out < 0)); s.setView(r.x, r.z, dx, dz); s.update(SIM_DT, { x: r.x, z: r.z }); }
+    report.cab = { jumpedOut: +out.toFixed(1), onFoot: +(caught - out).toFixed(1), doubledBack: back }; if (out < 0 || caught < 0 || caught - out < 8) problems.push(`cab chase: ${JSON.stringify(report.cab)}`);
+  }
   { // tail, someone planted dead in his way every 12 s: he steps round and gets there, the short way (gameplay's M4 o2)
     const s = await make(20), r = { x: -806, z: -1142, vx: 0, vz: 0 }; warm(s, r.x, r.z); let last = 0, near = 0, walked = 0, t = 0;
     s.startAgent({ id: 't', role: 'tail', body: 'foot', oblivious: true, x: -788.8, z: -1136.3, route: [{ x: -606.7, z: -1071.7 }, { x: -605.5, z: -992.1 }] });
@@ -139,11 +148,11 @@ export async function runAgentsTest(seed: number, verbose = false, cars = true) 
     if (w?.state !== 'arrived' || walked > 480 || report.tailBlocked.held > 8) problems.push(`tail with someone in his way: ${JSON.stringify(report.tailBlocked)}`);
   }
   for (const wait of [0, 1]) { // tackled (gameplay: setGoal act 'tackled', then stopAgent hold): down about 4 s, up, and he stays there
-    const at = spots[0][1]!, s = await make(20), r = new Runner(at.x, at.z); warm(s, at.x, at.z); const id = s.startAgent({ id: 'k', role: 'quarry', body: 'foot', x: at.x + 6, z: at.z }); let down = 0, up = 0, moved = 0, x = 0, z = 0;
+    const at = spots[0][1]!, s = await make(20), r = new Runner(at.x, at.z); warm(s, at.x, at.z); const id = s.startAgent({ id: 'k', role: 'quarry', body: 'foot', x: at.x + 6, z: at.z }); let down = 0, up = 0, moved = 0, slid = 0, v0 = 0, turned = 0, yaw = 0, biggest = 0, px = 0, pz = 0, x = 0, z = 0;
     for (let k = 0; k < 40 / SIM_DT; k++) { const T = k * SIM_DT, q = s.agentStates[0]; if (T < 8) r.step(SIM_DT, q, 5, 5); else r.vx = r.vz = 0;
-      if (k === Math.round(8 / SIM_DT)) { s.setGoal(id, { act: 'tackled' }); x = q.x; z = q.z; } if (k === Math.round(8 / SIM_DT) + wait) s.stopAgent('k', 'hold');
-      s.setExternalActors(actor(r)); s.setView(r.x, r.z, 1, 0); s.update(SIM_DT, { x: r.x, z: r.z }); if (T >= 8) { const st = s.peds.find((p) => p.id === id)?.state; if (st === 'down') down += SIM_DT; else if (st === 'getUp') up += SIM_DT; const w = s.agentStates[0]; moved = w ? Math.max(moved, Math.hypot(w.x - x, w.z - z)) : 999; } }
-    report[`tackled${wait}`] = { down: +down.toFixed(1), up: +up.toFixed(1), moved: +moved.toFixed(2) }; if (down < 3.5 || down > 4.6 || up < 1 || moved > 0.5) problems.push(`tackled: ${JSON.stringify(report[`tackled${wait}`])}`);
+      if (k === Math.round(8 / SIM_DT)) { const b = s.debugAgents().peds.find((p) => p.id === id)!; v0 = b.v; yaw = b.yaw; s.setGoal(id, { act: 'tackled' }); px = x = b.x; pz = z = b.z; } if (k === Math.round(8 / SIM_DT) + wait) s.stopAgent('k', 'hold');
+      s.setExternalActors(actor(r)); s.setView(r.x, r.z, 1, 0); s.update(SIM_DT, { x: r.x, z: r.z }); if (T >= 8) { const st = s.peds.find((p) => p.id === id)?.state; if (st === 'down') down += SIM_DT; else if (st === 'getUp') up += SIM_DT; const w = s.debugAgents().peds.find((p) => p.id === id); if (!w || !s.agentStates[0]) { moved = 999; continue; } biggest = Math.max(biggest, Math.hypot(w.x - px, w.z - pz)); px = w.x; pz = w.z; if (T < 8.7) { slid = Math.hypot(w.x - x, w.z - z); if (T > 8.65) { x = w.x; z = w.z; } } else moved = Math.max(moved, Math.hypot(w.x - x, w.z - z)); if (up === 0) turned = Math.max(turned, Math.abs(Math.sin((w.yaw - yaw) / 2)) * 2); } }
+    report[`tackled${wait}`] = { down: +down.toFixed(1), up: +up.toFixed(1), v0: +v0.toFixed(1), slid: +slid.toFixed(2), moved: +moved.toFixed(2), turned: +turned.toFixed(2) }; if (down < 3.5 || down > 4.6 || up < 1 || moved > 0.05 || slid > v0 * 0.3 + 0.1 || biggest > v0 * SIM_DT + 0.05 || turned > 0.05) /* (carried on by his run for 0.6 s: v0 x 0.3 m at most, less against a wall or a car; then he lies still, facing the way he fell) */ problems.push(`tackled: ${JSON.stringify(report[`tackled${wait}`])}`);
   }
   if (cars) { // debug driver: refused unless switched on; then drives a route through traffic
     const at = spots[2][1]!, s = await make(20); warm(s, at.x, at.z); const to = spots[1][1]!;

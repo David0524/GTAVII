@@ -26,7 +26,7 @@ import { Doors, type DoorRec, type DoorRate } from './doors';
 import { activeDeliveries, driverArrived, stepDeliveries } from './deliveries';
 import { Vendors, type VendorView } from './vendors';
 import { Regulars, type RegularView } from './regulars';
-import { Memory, MEM_KINDS, type MemKind } from './memory';
+import { Memory, MEM_KINDS, type MemKind, type PlayerLook } from './memory';
 import { Incidents } from './incidents';
 import { Horses } from './horse';
 import { Scenarios, type ScenarioView } from './scenarios';
@@ -75,6 +75,10 @@ export interface PedView {
   x: number; y: number; z: number; yaw: number; speed: number; state: string; variant: number;
   /** where the ped's turn ends (same convention as yaw): yaw while not turning. Characters open the first turn step toward it. */
   turnTo?: number;
+  /** what they're looking at (world x, z; NaN: nothing in particular): the player while greeting them, a companion while talking */
+  lookX: number; lookZ: number;
+  /** people walking together share one: the leader's ped id (0: alone) */
+  groupId: number;
 }
 export type SimEventType = 'honk' | 'collision' | 'nearMiss' | 'hail';
 export interface SimOptions {
@@ -470,8 +474,8 @@ export class Simulation {
   private writePedViews(alpha: number) {
     const S = this.core;
     const ps = this.peds as PedView[];
-    while (ps.length < S.peds.length) ps.push({ id: 0, archetype: '', nerve: 0.5, onRoad: false, carry: '', cast: '', regular: '', x: 0.5, y: 0.5, z: 0.5, yaw: 0.5, turnTo: 0.5, speed: 0.5, state: '', variant: 0.5, pose: undefined, seat: undefined, brace: undefined }); // (every field up front: one shape)
-    ps.length = S.peds.length;
+    while (ps.length < S.peds.length) ps.push({ id: 0, archetype: '', nerve: 0.5, onRoad: false, carry: '', cast: '', regular: '', x: 0.5, y: 0.5, z: 0.5, yaw: 0.5, turnTo: 0.5, speed: 0.5, state: '', variant: 0.5, pose: undefined, seat: undefined, brace: undefined, lookX: NaN, lookZ: NaN, groupId: 0 }); // (every field up front: one shape)
+    ps.length = S.peds.length; let pl: { x: number; z: number } | null = null; for (let i = 0; i < S.actors.length; i++) if (S.actors[i].kind === 'player') { pl = S.actors[i]; break; }
     for (let i = 0; i < S.peds.length; i++) {
       const p = S.peds[i], o = ps[i];
       o.id = p.id; o.archetype = p.arch.def.id; o.nerve = p.nerve; o.onRoad = p.onRoad; o.carry = p.carry ?? ''; o.cast = p.castId ?? ''; o.regular = p.regular ?? ''; const pa = p.lodN && p.lodN > 1 ? Math.min(1, ((S.t - (p.lodT ?? S.t)) / this.dt + alpha) / p.lodN) : alpha; o.x = p.px + (p.x - p.px) * pa; o.z = p.pz + (p.z - p.pz) * pa;
@@ -482,6 +486,16 @@ export class Simulation {
       if (p.state === 'bench') { o.pose = 'sit'; o.seat = ParkLife.SEAT_H; } else if (o.pose) { o.pose = undefined; o.seat = undefined; }
       { const b = S.gust ? this.park.brace(p) : ''; if (b || o.brace) o.brace = b; }
       o.state = p.state === 'act' ? actState(p.actName) : p.state === 'walk' && this.scenarios.isDrunk(p.id) ? 'drunk' : p.state === 'free' ? (p.jaywalking ? 'jaywalking' : p.then === 'flee' ? 'flee' : 'stepping') : p.onRoad ? (p.jaywalking ? 'jaywalking' : 'crossing') : p.state;
+      p.vi = i; o.groupId = 0; if (pl && p.eyesT > S.t) { o.lookX = pl.x; o.lookZ = pl.z; } else { o.lookX = NaN; o.lookZ = NaN; }
+    }
+    // company: one id for the group, and they turn to each other now and then as they talk (from the clock and the ids: no draws)
+    for (let i = 0; i < S.peds.length; i++) {
+      const p = S.peds[i]; if (p.mate === undefined) continue;
+      const L = S.pedById.get(p.mate); if (!L || !L.alive || S.peds[L.vi] !== L) continue;
+      const a = ps[i], b = ps[L.vi]; a.groupId = b.groupId = L.id;
+      if ((p.state !== 'walk' && p.state !== 'waitCross') || (L.state !== 'walk' && L.state !== 'waitCross') || Math.abs(a.x - b.x) > 3 || Math.abs(a.z - b.z) > 3) continue;
+      const c = (S.t + L.id * 3.7) % 11;
+      if (c < 3) { if (a.lookX !== a.lookX) { a.lookX = b.x; a.lookZ = b.z; } } else if (c > 4 && c < 6.5 && b.lookX !== b.lookX) { b.lookX = a.x; b.lookZ = a.z; }
     }
   }
 
@@ -596,6 +610,12 @@ export class Simulation {
    * was done to/for. Player bumps, `kill(..., byPlayer)` and `emit({..., byPlayer})` are recorded automatically.
    */
   remember(kind: MemKind, x: number, z: number, opts: { witnessR?: number; pedId?: number } = {}) { this.memory.remember(kind, x, z, opts); }
+  /**
+   * How the player looks to the street, for remarks from people close by and facing them (`pedGreets`, context = the look, `look: true`; one
+   * at a time, 12 s to 2 min apart). The first that holds of wanted | bad_driving | bruised | sharp, or null. `quiet`: a mission scene or line is
+   * playing, and nobody on the street says anything. Call it when either changes, or every second.
+   */
+  setPlayerLook(look: PlayerLook | null, quiet = false) { this.memory.setLook(look, quiet); }
   /** The player's standing on the block at (x, z): `{score, last, ago}` (score < 0 = feared/resented). */
   reputation(x: number, z: number) { return this.memory.reputation(x, z); }
   /** This person's grudge against the player (0..3). */

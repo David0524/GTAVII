@@ -24,7 +24,7 @@ import { chooseRouteFor, honk, occInsertV, occRemoveV } from './traffic';
 export type ChaseLevel = 'easy' | 'normal' | 'hard';
 interface Skill { top: number; corner: number; shave: number; every: number; accel: number }
 const SKILL: Record<ChaseLevel, Skill> = {
-  easy: { top: 13, corner: 6.5, shave: 0.7, every: 11, accel: 3.4 },
+  easy: { top: 13, corner: 6.5, shave: 0.7, every: 8, accel: 3.4 },
   normal: { top: 15.5, corner: 7.5, shave: 0.5, every: 19, accel: 4 },
   hard: { top: 18.5, corner: 9, shave: 0.35, every: 38, accel: 4.8 },
 };
@@ -266,14 +266,15 @@ export function stepChase(S: SimCore, v: Vehicle, dt: number) {
   const fx = -Math.sin(yaw), fz = -Math.cos(yaw);
   S.vGrid.query(x, z, 13, (i) => { const w = S.vehicles[i]; if (blocked || !w || w === v || !w.alive) return; const d = depth(x, z, yaw, v.len + 0.2, v.wid + 0.1, w); if (d > 0 && d > depth(v.x, v.z, v.yaw, v.len + 0.2, v.wid + 0.1, w) + 1e-4) blocked = true; });
   if (!blocked) S.pGrid.query(x + fx * (v.len / 2), z + fz * (v.len / 2), 3.5, (i) => { const q = S.peds[i]; if (!q || !q.alive || blocked) return; const rx = q.x - x, rz = q.z - z, al = rx * fx + rz * fz, sd = Math.abs(rx * fz - rz * fx); if (al > 0 && al < v.len / 2 + 0.7 && sd < v.wid / 2 + 0.35) blocked = true; });
-  if (blocked) { // (its tail against someone: straight on, without turning)
-    const y0 = v.yaw, s1 = D.s + nv * dt; blocked = nv < 0.05; poseAt(D, s1, o); const x1 = o[0] - o[3] * D.lat, z1 = o[1] + o[2] * D.lat;
-    S.vGrid.query(x1, z1, 13, (i) => { const w = S.vehicles[i]; if (blocked || !w || w === v || !w.alive) return; const al = (w.x - v.x) * -Math.sin(y0) + (w.z - v.z) * -Math.cos(y0); if (al < -0.8) return; const d = depth(x1, z1, y0, v.len + 0.2, v.wid + 0.1, w); if (d > 0 && d > depth(v.x, v.z, y0, v.len + 0.2, v.wid + 0.1, w) + 1e-4) blocked = true; });
+  if (blocked) { // (its tail against someone: straight on, or straight back, without turning)
+    const y0 = v.yaw, s1 = D.s + nv * dt; blocked = Math.abs(nv) < 0.05; poseAt(D, s1, o); const x1 = o[0] - o[3] * D.lat, z1 = o[1] + o[2] * D.lat;
+    S.vGrid.query(x1, z1, 13, (i) => { const w = S.vehicles[i]; if (blocked || !w || w === v || !w.alive) return; const al = (w.x - v.x) * -Math.sin(y0) + (w.z - v.z) * -Math.cos(y0); if (al * nv < 0 && Math.abs(al) > 0.8) return; const d = depth(x1, z1, y0, v.len + 0.2, v.wid + 0.1, w); if (d > 0 && d > depth(v.x, v.z, y0, v.len + 0.2, v.wid + 0.1, w) + 1e-4) blocked = true; });
     if (!blocked) S.pGrid.query(x1 + fx * (v.len / 2), z1 + fz * (v.len / 2), 3.5, (i) => { const q = S.peds[i]; if (!q || !q.alive || blocked) return; const rx = q.x - x1, rz = q.z - z1, al = rx * fx + rz * fz, sd = Math.abs(rx * fz - rz * fx); if (al > 0 && al < v.len / 2 + 0.7 && sd < v.wid / 2 + 0.35) blocked = true; });
     if (!blocked) { D.vl = 0; s = s1; lat = D.lat; x = x1; z = z1; yaw = y0; }
   }
   if (blocked) { // (never into anyone: it stands on the brakes)
     if (v.v > 6) emit(S, v, 'brakes');
+    if (D.back > 0) { D.back = 0; D.stuck = -2; } // (can't back up after all: forward again as soon as there's room)
     nv = 0; s = D.s; lat = D.lat; D.vl = 0; poseAt(D, s, o); x = o[0] - o[3] * lat; z = o[1] + o[2] * lat; yaw = v.yaw; D.planT = 0;
   }
   D.stuck = Math.abs(nv) < 0.4 && D.mistake !== 'stall' ? D.stuck + dt : 0;
