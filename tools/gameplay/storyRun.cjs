@@ -29,7 +29,7 @@ const mine = () => { const kids = new Map(), rows = []; for (const l of execSync
 const memory = () => { try { return Math.round(mine().reduce((a, r) => a + r.mb, 0)); } catch { return null; } };
 
 (async () => {
-  const srv = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { cwd: W, stdio: 'ignore', detached: true });
+  const srv = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { cwd: W, stdio: ['ignore', 'ignore', 'pipe'], detached: true }); let srvSaid = ''; srv.stderr.on('data', (d) => { srvSaid = (srvSaid + d).slice(-600); }); srv.on('exit', (c) => { if (c) { console.log(`[0s] FAIL no web server for ${W}: ${srvSaid.replace(/\s+/g, ' ').slice(0, 300)} (one preview a folder: a second run needs its own copy)`); process.exit(1); } });
   const kill = () => { try { process.kill(-srv.pid); } catch {} }; process.on('exit', kill);
   const BASE = `http://localhost:${PORT}/`;
   for (let i = 0; i < 90; i++) { try { if ((await fetch(BASE)).ok) break; } catch {} await new Promise((r) => setTimeout(r, 1000)); }
