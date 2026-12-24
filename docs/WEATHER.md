@@ -65,8 +65,13 @@ Add a vent to the list and picture and position follow; sound reads its own list
 the true mirrored ray (`mirrorSky` in `src/render/WetReflections.ts`).
 
 **Haze** (`src/render/haze.ts`, amounts in `src/world/air.ts`): replaces three's linear fog in every fogged material (`scene.fogNode`), exponential
-with distance. A third of the contrast is gone at 500 m in the rush hours (peaks 8:24 and 17:48); rain washes the air, so it is crisp afterwards,
-with a knee-high mist over warm wet asphalt for the first minutes. The colour is Atmosphere's `scene.fog.color`, warmer towards a low sun.
+with distance and thinner with height (1/e over 50 m, 0.3 of it stays aloft; no fall in rain). In the street 1.6e-4 per metre at a clean noon, 4.2e-4 at
+the rush hours (peaks 8:24 and 17:48), 2.6e-4 more on a hot day, 1.1e-4 just after rain with a knee-high mist over warm wet asphalt for the first
+minutes, 8e-4 in the usual rain, 1.3e-3 in a cloudburst (sources: `docs/refs/weather.md`). Its mean colour and level are Atmosphere's
+`scene.fog.color`; by the angle to the sun it runs from `away` to `toward`, two colours fitted to each sky photograph
+(`tools/textures/skyRim.py`, in `sky/index.json`): at a clear sunset 2.3 times the mean and warm towards the sun, half of it and cooler away.
+The sky's horizon band uses the same factor. Baked lighting has agreed: they own the mean colour, weather owns thickness, height and direction.
+**Evening sky**: `duskSky()` in `src/world/skyModel.ts` sets how bright the sky stands on screen from a sun at 4.5 degrees to night; it only falls.
 Glows made with `additiveLight()` lose light in the haze and add none.
 
 **Clouds**: each dry day is clear, high thin cloud or broken cumulus by its date, so a reload shows the same sky. They are photographs
