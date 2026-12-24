@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { readChunk } from '../src/shared/chunkFormat';
 import { buildChunk, type MeshArrays } from '../src/world/meshBuilder';
 import { decodeIndex, type WireIndex } from '../src/interiors/indexFormat';
-import { setOpeningsIndex, edgeOpenings } from '../src/world/openings';
+import { setOpeningsIndex, edgeOpenings, overGone, readGone } from '../src/world/openings';
 
 // Interiors hookup (docs/HANDOFF_WIRING.md): facades are cut where interiors' units open onto the street, the
 // collider shares the render mesh (doors walkable), and every opening is filled by a plug quad.
@@ -48,4 +48,11 @@ test('facades are cut at interiors openings and plugs fill exactly the removed w
 test('edges without a unit frontage are not cut', () => {
   setOpeningsIndex([]);
   assert.deepEqual(edgeOpenings(1, 0, 0, 10, 0), []);
+});
+
+test('no awning hangs over the plain wall a removed unit left; the wall beside it keeps its own', () => {
+  readGone({ b: [[7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, '', [], [[0, 10, 5, 0, 4, 6, 0, 1, 0, 0, 0, 16, 1], [0, 20, 5, 0, 4, 6, 0, 1, 0, 0, 0, 0, 1]]]] } as never);
+  assert.ok(overGone(7, 9, 5, 12, 5) && overGone(7, 13, 5, 8, 5), 'either way round');
+  assert.ok(!overGone(7, 15, 5, 19, 5), 'beside it'); assert.ok(!overGone(7, 20, 5, 24, 5), 'a unit still there'); assert.ok(!overGone(7, 9, 9, 12, 9), 'another wall'); assert.ok(!overGone(8, 9, 5, 12, 5), 'another building');
+  readGone({ b: [] } as never);
 });

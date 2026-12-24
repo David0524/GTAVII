@@ -4,7 +4,7 @@
  * remove: doors, recessed alcoves, display windows and transoms. Interiors' `facadeOpenings` is the single
  * source of truth, so the hole in the shell always matches the reveals inside.
  */
-import { decodeIndex, type BuildingIdx, type WireIndex } from '../interiors/indexFormat';
+import { GONE, decodeIndex, type BuildingIdx, type WireIndex } from '../interiors/indexFormat';
 import { facadeOpenings } from '../interiors/facade';
 import { loadWallCuts, wallCuts } from '../interiors/wallCuts';
 import type { GroundOpening, UnitFloor } from './groundSink';
@@ -14,6 +14,8 @@ export type OpeningsFn = (buildingId: number, x0: number, z0: number, x1: number
 
 let byId: Map<number, BuildingIdx> | null = null;
 let below: GroundOpening[] = [];
+/** frontages of the units a story room replaced (building -> x, z of both ends, world): plain wall now, no awning over them */
+const gone = new Map<number, number[][]>();
 let loading: Promise<void> | null = null;
 
 export function loadOpenings(url: string): Promise<void> {
@@ -23,6 +25,7 @@ export function loadOpenings(url: string): Promise<void> {
     byId = new Map();
     if (!w) return;
     for (const b of decodeIndex(w, () => undefined).buildings) byId.set(b.id, b);
+    readGone(w);
   }).catch(() => { byId = new Map(); })]).then(() => undefined));
 }
 
@@ -51,6 +54,17 @@ export function unitFloorsIn(x0: number, z0: number, x1: number, z1: number): Un
 /** Openings in the ground that touch a box (world). */
 export function groundOpeningsIn(x0: number, z0: number, x1: number, z1: number): GroundOpening[] {
   return below.filter((o) => { const xs = o.poly.map((p) => p[0]), zs = o.poly.map((p) => p[1]); return Math.max(...xs) > x0 && Math.min(...xs) < x1 && Math.max(...zs) > z0 && Math.min(...zs) < z1; });
+}
+
+export function readGone(w: WireIndex) {
+  gone.clear();
+  for (const b of w.b as unknown[][]) for (const u of b[14] as number[][]) if (u[11] & GONE) { const f = [u[1], u[2], u[1] + Math.cos(u[3]) * u[4], u[2] + Math.sin(u[3]) * u[4]], l = gone.get(b[0] as number); if (l) l.push(f); else gone.set(b[0] as number, [f]); }
+}
+/** True when the stretch (x0,z0)->(x1,z1) of building `id`'s wall (world) runs over the front of a removed unit. */
+export function overGone(id: number, x0: number, z0: number, x1: number, z1: number): boolean {
+  const l = gone.get(id); if (!l) return false;
+  const L = Math.hypot(x1 - x0, z1 - z0) || 1, ux = (x1 - x0) / L, uz = (z1 - z0) / L;
+  return l.some((f) => { const at = (x: number, z: number) => (x - x0) * ux + (z - z0) * uz, off = (x: number, z: number) => Math.abs((x - x0) * uz - (z - z0) * ux), a = at(f[0], f[1]), b = at(f[2], f[3]); return off(f[0], f[1]) < 0.3 && off(f[2], f[3]) < 0.3 && Math.min(a, b) < L && Math.max(a, b) > 0; });
 }
 
 /** Test hook: install an index directly. */

@@ -304,7 +304,7 @@ export function groundMesh(data: ChunkData, chunkSize: number, hf: HeightFn, flo
   return g.finish();
 }
 
-export function buildChunk(data: ChunkData, chunkSize: number, hf: HeightFn = () => 0, ox = 0, opts: { oz?: number; openings?: OpeningsFn; floors?: (x0: number, z0: number, x1: number, z1: number) => UnitFloor[]; groundOpenings?: (x0: number, z0: number, x1: number, z1: number) => GroundOpening[]; doorNear?: (buildingId: number, x: number, z: number, r: number) => boolean } = {}): ChunkMeshes {
+export function buildChunk(data: ChunkData, chunkSize: number, hf: HeightFn = () => 0, ox = 0, opts: { oz?: number; openings?: OpeningsFn; floors?: (x0: number, z0: number, x1: number, z1: number) => UnitFloor[]; groundOpenings?: (x0: number, z0: number, x1: number, z1: number) => GroundOpening[]; doorNear?: (buildingId: number, x: number, z: number, r: number) => boolean; /** a removed unit's front (world): no awning there */ overGone?: (id: number, x0: number, z0: number, x1: number, z1: number) => boolean } = {}): ChunkMeshes {
   // facade cuts: a decorative pipeline door on top of (or beside) an interiors opening goes; interiors draw the real one
   if (opts.openings && opts.doorNear) { const dn = opts.doorNear, oz = opts.oz ?? 0; data = { ...data, doors: data.doors.filter((d) => !dn(d.buildingId, d.x + ox, d.z + oz, 2.5)) }; }
   const bAll = new Builder(); bAll.facadeMode = true;
@@ -345,7 +345,7 @@ export function buildChunk(data: ChunkData, chunkSize: number, hf: HeightFn = ()
   }
   const buildings = bAll.finish(), ground = g.finish(), buildingsLod1 = bLod.finish();
   if (cut?.steps.length) data = { ...data, doors: [...data.doors, ...cut.steps] };
-  const { props, detail, spill, marquee, windows } = buildProps(data, hf, !!opts.openings);
+  const { props, detail, spill, marquee, windows } = buildProps(data, hf, !!opts.openings, opts.overGone && ((id, x0, z0, x1, z1) => opts.overGone!(id, x0 + ox, z0 + (opts.oz ?? 0), x1 + ox, z1 + (opts.oz ?? 0))));
   // plug ranges per unit: quads are pushed per opening, so a unit's quads may not be contiguous; record each quad
   const plugUnits: ChunkMeshes['plugUnits'] = [];
   for (const [id, vs] of cut?.units ?? []) for (const v0 of vs) plugUnits.push({ id, v0, n: 4 });
