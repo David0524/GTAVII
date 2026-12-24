@@ -35,7 +35,9 @@ for _ in range(95): x, y = rng.normal(0, .024, 2); r = rng.uniform(.00016, .0004
 col = L(col, C(44, 34, 28), pep); inside = e > 0; col = fill_gaps(col, inside); save_png(f'{out}/eggs.png', col)
 at = lambda a, x, y: map_coordinates(a, [(y / S + .5) * N - .5, (x / S + .5) * N - .5], order=1, mode='nearest')
 EX, EY, ROT = -.034, -.026, .25                                                                       # where the eggs lie on the plate
+CUT = None
 def eggs(m, rim_drop=True):
+    e = globals()['e'] if CUT is None else np.minimum(globals()['e'], (CUT - X + .004 * np.sin(Y * 210) + .002 * np.sin(Y * 530 + 1)) * 30)
     u = (np.arange(m + 1) / m - .5) * S; gx, gy = np.meshgrid(u, u); lv = at(e, gx, gy)
     # pull the outer row of points onto the edge so the outline follows the picture
     gy_e, gx_e = np.gradient(gaussian_filter(e, 6), S / N); s = np.hypot(gx_e, gy_e) + 1e-6; near = (lv < 0) & (lv > -.35)
@@ -70,7 +72,7 @@ top = ndimage.gaussian_filter(fill_gaps(top, ins & (th > .004)), (.6, .6, 0)); d
 lm = top.mean(2, keepdims=True); top = L(top, C(186, 112, 44) * (lm / .66) ** 1.5, .78 * deep); top = np.clip(top + (lm - ndimage.gaussian_filter(lm, (7, 7, 0))) * .9, .03, 1)
 k = Image.new('L', (TN, TN)); d = ImageDraw.Draw(k)
 for _ in range(95): x, y = rng.uniform(0, TN, 2); a = rng.uniform(0, 3.2); r_ = rng.uniform(3.2, 5.2); d.line([(x, y), (x + r_ * 2.2 * math.cos(a), y + r_ * 2.2 * math.sin(a))], fill=int(rng.uniform(150, 235)), width=3)
-top = L(top, C(66, 42, 26), ndimage.gaussian_filter(np.array(k) / 255., .7) * smooth(.004, .008, td)); bt = smooth(.42, .60, noise(TN, 5, 77, 3)) * smooth(.006, .014, td); top = L(top, top * np.array([.96, .80, .48]), bt * .6)   # butter soaked in
+top = L(top, C(66, 42, 26), ndimage.gaussian_filter(np.array(k) / 255., .7) * smooth(.004, .008, td)); bt = smooth(.38, .54, noise(TN, 5, 77, 3)) * smooth(.004, .010, td); top = L(top, top * np.array([.96, .80, .48]), bt * .6)   # butter soaked in
 strip = int(TN * .085); xs = np.linspace(0, 1, TN); cs = noise(TN, 24, 50, 5)[:strip]; crs = L(np.ones((strip, TN, 3)) * C(168, 104, 52), C(112, 62, 28), cs) * (.9 + .25 * noise(TN, 90, 51, 2)[:strip, :, None]); cut = L(np.ones((strip, TN, 3)) * C(206, 170, 116), C(150, 112, 66), smooth(.45, .75, noise(TN, 44, 52, 3)[:strip])); cut *= (1 - .55 * smooth(.72, .8, noise(TN, 60, 53, 2)[:strip]))[..., None]; cut[:int(strip * .16)] = cut[:int(strip * .16)] * .78; cut[-int(strip * .16):] *= .78
 pic = np.zeros((TN, TN, 3)); m0 = int(TN * .19); pic[m0:] = ndimage.zoom(top, ((TN - m0) / TN, 1, 1), order=1); pic[:strip] = crs; pic[strip + 8:2 * strip + 8] = cut; pic[2 * strip + 8:m0] = crs[:1].mean(); save_png(f'{out}/rye.png', pic)
 def slab(m, sgn, thick=.0115):
@@ -104,10 +106,10 @@ POSE = [((-.046, .050, .0135), (.26, .05, 3.0)), ((.012, .056, .0215), (.30, -.1
 scn = bpy.context.scene; bpy.ops.rigidbody.world_add(); KS = 25.; scn.gravity = (0, 0, -9.81 * 8)   # tumbled 25 times larger: the solver can't hold centimetres
 chunks = []; hull = []
 def chunk(i):
-    w = rng.uniform([.0085, .0070, .0042], [.0130, .0102, .0080]); base = np.array([[a, b, c] for a in (-1, 1) for b in (-1, 1) for c in (-1, 1)], float) * w + rng.normal(0, .0021, (8, 3))
+    w = rng.uniform([.0070, .0058, .0036], [.0138, .0104, .0082]); base = np.array([[a, b, c] for a in (-1, 1) for b in (-1, 1) for c in (-1, 1)], float) * w + rng.normal(0, .0026, (8, 3))
     if rng.random() < .45: base[4:, 2] *= rng.uniform(.3, .7)
     if rng.random() < .3: base = np.r_[base, [[0, 0, w[2] * 1.5]]]
-    base = base * KS; bm = bmesh.new(); [bm.verts.new(p) for p in base]; r = bmesh.ops.convex_hull(bm, input=bm.verts); bmesh.ops.delete(bm, geom=[q for q in r['geom_interior'] + r['geom_unused'] if isinstance(q, bmesh.types.BMVert)], context='VERTS'); me = bpy.data.meshes.new('c'); bm.to_mesh(me); bm.free(); o = bpy.data.objects.new('c', me); scn.collection.objects.link(o)
+    base = base * KS; bm = bmesh.new(); [bm.verts.new(p) for p in base]; r = bmesh.ops.convex_hull(bm, input=bm.verts); bmesh.ops.delete(bm, geom=list({q for q in r['geom_interior'] + r['geom_unused'] if isinstance(q, bmesh.types.BMVert)}), context='VERTS'); me = bpy.data.meshes.new('c'); bm.to_mesh(me); bm.free(); o = bpy.data.objects.new('c', me); scn.collection.objects.link(o)
     a = rng.uniform(0, 6.28); q = rng.uniform(0, .020); o.location = tuple(KS * v for v in (.057 + q * math.cos(a), -.010 + 1.3 * q * math.sin(a), .035 + i * .019)); o.rotation_euler = rng.uniform(0, 6.28, 3); return o
 pl0 = plate(RESTAURANT, 48, .1232); set_co(pl0, co(pl0) * KS); bpy.context.view_layer.objects.active = pl0; bpy.ops.rigidbody.object_add(type='PASSIVE'); pl0.rigid_body.collision_shape = 'MESH'; pl0.rigid_body.friction = .9; pl0.rigid_body.use_margin = True; pl0.rigid_body.collision_margin = .004
 egg_block = new_mesh('eb', [[EX + x, EY + y, z] for x, y in ((-.05, -.05), (.054, -.05), (.054, .05), (-.05, .05)) for z in (0, .02)], [(0, 2, 3, 1), (2, 4, 5, 3), (4, 6, 7, 5), (6, 0, 1, 7), (1, 3, 5, 7)]); set_co(egg_block, co(egg_block) * KS); bpy.context.view_layer.objects.active = egg_block; bpy.ops.rigidbody.object_add(type='PASSIVE'); egg_block.rigid_body.collision_shape = 'CONVEX_HULL'
@@ -121,7 +123,7 @@ for o, m in zip(chunks, mats): o.matrix_world = m
 bpy.data.objects.remove(pl0); bpy.data.objects.remove(wall); bpy.data.objects.remove(egg_block)
 keep = [o for o in chunks if math.hypot(o.matrix_world.translation.x, o.matrix_world.translation.y) < .100 and o.matrix_world.translation.z > 0 and o.matrix_world.translation.x > .012]; print('potato pieces', len(keep), [tuple(round(v, 3) for v in o.matrix_world.translation) for o in chunks[:4]])
 for o in keep:
-    o.data.transform(o.matrix_world); o.matrix_world.identity(); bv = o.modifiers.new('b', 'BEVEL'); bv.width = .0030; bv.segments = 3; bv.limit_method = 'NONE'; su = o.modifiers.new('s', 'SUBSURF'); su.levels = 2; su.subdivision_type = 'SIMPLE'; t = bpy.data.textures.new('t', 'CLOUDS'); t.noise_scale = .0075; dp = o.modifiers.new('d', 'DISPLACE'); dp.texture = t; dp.texture_coords = 'GLOBAL'; dp.strength = .0040; dp.mid_level = .55
+    o.data.transform(o.matrix_world); o.matrix_world.identity(); bv = o.modifiers.new('b', 'BEVEL'); bv.width = .0036; bv.segments = 4; bv.limit_method = 'NONE'; su = o.modifiers.new('s', 'SUBSURF'); su.levels = 2; su.subdivision_type = 'SIMPLE'; t = bpy.data.textures.new('t', 'CLOUDS'); t.noise_scale = .0105; dp = o.modifiers.new('d', 'DISPLACE'); dp.texture = t; dp.texture_coords = 'GLOBAL'; dp.strength = .0034; dp.mid_level = .55; sm = o.modifiers.new('m', 'SMOOTH'); sm.factor = .5; sm.iterations = 6
 def spuds():
     dg = bpy.context.evaluated_depsgraph_get(); bm = bmesh.new()
     for o in keep: me = bpy.data.meshes.new_from_object(o.evaluated_get(dg)); bm.from_mesh(me)
@@ -151,17 +153,54 @@ for sock in ('Position', 'Pointiness'):
 pos, pt = (ch[0] - .5) / 4, ch[1][..., 0]
 def n3d(p, scale, seed): r = np.random.default_rng(seed).random((48, 48, 48)); q = (p / scale) % 48; return map_coordinates(r, [q[..., i] for i in range(3)], order=1, mode='grid-wrap')
 f1, f2, f3 = n3d(pos, .0042, 1), n3d(pos, .0011, 2), n3d(pos, .00042, 3); piece = n3d(pos, .021, 4); fry = np.clip(smooth(.49, .56, pt) * .75 + smooth(.42, .85, f1 * .6 + piece * .4) * .8 + (f2 - .5) * .45, 0, 1); used = abs(pos).sum(2) < .6
-pc = L(np.ones((1024, 1024, 3)) * C(236, 196, 104), C(214, 146, 52), smooth(.05, .5, fry)); pc = L(pc, C(150, 82, 26), smooth(.42, .82, fry)); pc = L(pc, C(72, 36, 14), smooth(.82, 1.0, fry + (f3 - .5) * .25) * .8); pc *= (1.05 - .22 * f3 * f2 - .10 * f2)[..., None]; pap = (f3 > .93) & (f1 > .35); pc = L(pc, C(150, 48, 18), pap * .7); pc = L(pc, C(40, 30, 22), ((n3d(pos, .0005, 9) > .975) * .8)); save_png(f'{out}/homefries.png', pc)
+pc = L(np.ones((1024, 1024, 3)) * C(236, 196, 104), C(214, 146, 52), smooth(.05, .5, fry)); pc = L(pc, C(150, 82, 26), smooth(.42, .82, fry)); pc = L(pc, C(72, 36, 14), smooth(.74, .95, fry + (f3 - .5) * .22) * .92); pc *= (1.05 - .22 * f3 * f2 - .10 * f2)[..., None]; pc = L(pc, C(196, 92, 30), smooth(.55, .8, n3d(pos, .013, 21)) * .28 * (1 - fry)); pap = (f3 > .90) & (n3d(pos, .008, 22) > .38); pc = L(pc, C(164, 46, 16), pap * .8); pc = L(pc, C(40, 30, 22), ((n3d(pos, .0005, 9) > .975) * .8)); save_png(f'{out}/homefries.png', pc)
 fryv = lambda o: sample(fry[..., None], uvs(o))
 
-# ---------------------------------------------------------------- the plate
-def scene(m_egg, t_bread, t_spud):
-    eg, x, y = eggs(m_egg); hv = halves(t_bread); sp = decimated(hi, t_spud); return eg, x, y, hv, sp
-E0, x0, y0, H0, SP0 = scene(150, 60, 30000); tree = bvh([E0, *H0, SP0]); fulls = [full_normals(E0), full_normals(H0[0]), full_normals(H0[1]), full_normals(SP0, 7)]
-pl = plate_picture(512, tree, [(.1085, .1125, (.10, .27, .19)), (.1145, .1155, (.10, .27, .19))], 8, [((.56, .34, .14), 40, .0006, .045, -.02, .03), ((.42, .25, .12), 26, .0007, .0, .05, .03)]); save_png(f'{out}/plate_eggs.png', pl)
-def food(m_egg, t_bread, t_spud):
-    eg, x, y, hv, sp = scene(m_egg, t_bread, t_spud); w, s = egg_props(x, y); P = co(hv[0]); o = [arrays(eg, (0, .5, .25), tree, w, s, full=fulls[0])]
-    for q, f in zip(hv, fulls[1:3]): o.append(arrays(q, (.25, .5, .25), tree, .16 + .5 * smooth(.55, .8, noise(64, 5, 77)[(co(q)[:, 1] * 400).astype(int) % 64, (co(q)[:, 0] * 400).astype(int) % 64]), .22, full=f))
-    fv = np.zeros(len(sp.data.vertices)); fv[loops(sp)] = sample(fry[..., None], uvs(sp))[:, 0]; o.append(arrays(sp, (0, .75, .25), tree, np.clip(.62 - .22 * fv, .2, 1), .35 - .25 * fv, full=fulls[3])); return o
-P1 = lambda seg, prof: arrays(plate(prof, seg, .1232), (.5, .25, .25), tree, .95, .0)
-R = RESTAURANT; write_dish(f'{out}/eggs.bin', 'eggs', [join(food(54, 22, 5200) + [P1(56, R)]), join(food(20, 7, 640) + [P1(20, [R[0], R[3], R[5], R[7], R[9], R[12], R[15]])]), join(food(8, 3, 70) + [P1(10, [R[0], R[3], R[8], R[14]])])], 'counter', dict(plate=.1232))
+# ---------------------------------------------------------------- onion: limp browned slivers through the potatoes
+def onions(n, seg, tree_, seed=8):
+    r = np.random.default_rng(seed); V, F, UV = [], [], []
+    for m in range(n):
+        a, q = r.uniform(0, 6.28), math.sqrt(r.random()); x, y = .058 + .030 * q * math.cos(a), -.008 + .040 * q * math.sin(a); t = r.uniform(0, 6.28); ln = r.uniform(.016, .030); bd = r.choice([-1, 1]) * r.uniform(40, 95); w = r.uniform(.0011, .0020); P = []
+        for i in range(seg + 1):
+            h_ = tree_.ray_cast(Vector((x, y, .12)), Vector((0, 0, -1)))[0]; P.append((x, y, (h_.z if h_ else .006))); t += bd * ln / seg; x += math.cos(t) * ln / seg; y += math.sin(t) * ln / seg
+        P = np.array(P); z = P[:, 2].copy()
+        for _ in range(3): z[1:-1] = np.maximum(z[1:-1], (z[:-2] + z[2:]) / 2 - .0008)
+        P[:, 2] = z + .0005; b = len(V); u0 = r.uniform(.03, .9)
+        for i, p in enumerate(P):
+            d = P[min(i + 1, seg)] - P[max(i - 1, 0)]; d /= np.linalg.norm(d) + 1e-9; sd = np.cross([0, 0, 1], d); sd /= np.linalg.norm(sd) + 1e-9; k = .35 + .65 * math.sin(math.pi * (.12 + .76 * i / seg))
+            for c, (s_, z_) in enumerate(((-1, 0), (0, .0009), (1, 0))): V.append(p + sd * s_ * w * k + [0, 0, z_ * k]); UV.append((u0 + .03 * c, .1 + .8 * i / seg))
+        for i in range(seg): k = b + i * 3; F += [(k, k + 1, k + 4, k + 3), (k + 1, k + 2, k + 5, k + 4)]
+    o = new_mesh('onion', V, F, UV)
+    if sum(p.normal.z for p in o.data.polygons) < 0: o.data.flip_normals()
+    return o
+save_png(f'{out}/onion.png', L(np.ones((256, 256, 3)) * C(226, 184, 110), C(112, 56, 20), smooth(.38, .72, noise(256, 7, 61) * .7 + noise(256, 30, 62) * .3)))
+def butter(q):
+    v = np.zeros(len(q.data.vertices)); u = uvs(q); on = u[:, 1] > .2; b = np.zeros(len(u)); b[on] = map_coordinates(bt, [np.clip((u[on, 1] - .19) / .81 * TN, 0, TN - 1), np.clip(u[on, 0] * TN, 0, TN - 1)], order=1); v[loops(q)] = b; return .14 + .74 * v
+# ---------------------------------------------------------------- the plate, in three stages: served, half eaten, left
+hi_lab = ndimage_label(hi.data, len(hi.data.vertices)); hi_c = np.array([co(hi)[hi_lab == k].mean(0) for k in range(hi_lab.max() + 1)])
+def some_spuds(keep_):
+    o = hi.copy(); o.data = hi.data.copy(); scn.collection.objects.link(o); keep_verts(o, np.isin(hi_lab, keep_)); return o
+low_first = np.argsort(hi_c[:, 2] + .25 * np.hypot(hi_c[:, 0] - .075, hi_c[:, 1] + .02))
+STAGE = dict(eggs=dict(cut=None, toast=(0, 1), spuds=None, onion=16), eggs_half=dict(cut=.004, toast=(1,), spuds=low_first[:13], onion=7), eggs_end=dict(cut=None, toast=(), spuds=low_first[:3], onion=3))
+rim = [(.1085, .1125, (.10, .27, .19)), (.1145, .1155, (.10, .27, .19))]; R = RESTAURANT
+def smears(n, amount, seed):
+    """yolk dragged by toast, thin toward its end; crumbs come from plate_picture"""
+    y, x = np.mgrid[0:n, 0:n]; X_ = ((x + .5) / n - .5) * 2 * .1232 / .985; Y_ = ((y + .5) / n - .5) * 2 * .1232 / .985; m = np.zeros((n, n)); r = np.random.default_rng(seed); w = noise(n, 9, seed) - .5
+    for k in range(amount): cx, cy = r.normal(-.012, .018), r.normal(-.034, .014); a = r.normal(.5, .5); ln = r.uniform(.014, .034); wd = r.uniform(.003, .009); u = (X_ - cx) * math.cos(a) + (Y_ - cy) * math.sin(a); v = -(X_ - cx) * math.sin(a) + (Y_ - cy) * math.cos(a) + .006 * w; m = np.maximum(m, smooth(1.1, .5, np.hypot(np.where(u > 0, u / ln, u / wd), v / wd)) * (.95 - .5 * np.clip(u / ln, 0, 1)) * (.75 + .5 * noise(n, 40, seed + k + 1)))
+    return np.clip(m, 0, .92)
+TILE = dict(eggs=(.5, .25, .25), eggs_half=(.25, .75, .125), eggs_end=(.375, .75, .125))
+for name, st in STAGE.items():
+    base_sp = hi if st['spuds'] is None else some_spuds(st['spuds']); CUT = st['cut']; has_egg = name != 'eggs_end'
+    def scene(m_egg, t_bread, t_spud, seg_on, n_on, tr=None):
+        o = []
+        if has_egg: eg, x, y = eggs(m_egg); w, s_ = egg_props(x, y); o.append((eg, (0, .5, .25), w, s_))
+        hv = halves(t_bread); o += [(hv[k], (.25, .5, .25), butter(hv[k]), .22) for k in st['toast']]; [bpy.data.objects.remove(hv[k]) for k in (0, 1) if k not in st['toast']]
+        frac = 1 if st['spuds'] is None else len(st['spuds']) / len(hi_c); sp = decimated(base_sp, max(20, int(t_spud * frac))); fv = np.zeros(len(sp.data.vertices)); fv[loops(sp)] = sample(fry[..., None], uvs(sp))[:, 0]; o.append((sp, (0, .75, .25), np.clip(.66 - .26 * fv, .2, 1), .35 - .25 * fv))
+        if n_on: o.append((onions(n_on, seg_on, tr or bvh([q[0] for q in o])), (.25, .875, .125), .82, .6))
+        return o
+    S_ = scene(110, 60, 30000, 8, st['onion']); tree = bvh([q[0] for q in S_]); full = [full_normals(q[0], 10 if q[1] == (0, .75, .25) else 2) for q in S_]; spud_tree = bvh([S_[-2][0]])
+    pl = plate_picture(512, tree, rim, 8, [((.56, .34, .14), 40, .0006, .045, -.02, .03), ((.42, .25, .12), 26, .0007, .0, .05, .03)] + ([((.60, .40, .20), 70, .0008, .0, -.01, .045)] if name != 'eggs' else []))
+    if name != 'eggs': sm_ = smears(512, 3 if name == 'eggs_half' else 7, 5); pl = L(pl, C(244, 176, 40), sm_ * .9)
+    gx = noise(512, 6, 71); yy, xx = np.mgrid[0:512, 0:512] / 512 - .5; gr_ = smooth(.52, .68, gx + .16 * (1 - np.hypot(xx, yy) * 4)); pl = L(pl, pl * np.array([.93, .82, .55]), gr_ * .55 * smooth(.40, .30, np.hypot(xx, yy))); save_png(f'{out}/plate_{name}.png', pl)          # butter and frying fat run into the well
+    def step(k, m_egg, t_bread, t_spud, seg_on, n_on, plate_seg, prof): return join([arrays(q, t, tree, w, s_, full=None if q.name.startswith('onion') else f) for (q, t, w, s_), f in zip(scene(m_egg, t_bread, t_spud, seg_on, n_on, spud_tree), full)] + [arrays(plate(prof, plate_seg, .1232), TILE[name], tree, .95, .0)])
+    write_dish(f'{out}/{name}.bin', name, [step(0, 54, 22, 5400, 7, st['onion'], 56, R), step(1, 20, 7, 640, 3, st['onion'] // 3, 20, [R[0], R[3], R[5], R[7], R[9], R[12], R[15]]), step(2, 8, 3, 70, 1, 0, 10, [R[0], R[3], R[8], R[14]])], 'counter', {})

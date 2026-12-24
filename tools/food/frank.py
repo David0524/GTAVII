@@ -102,4 +102,4 @@ def parts(o):
         if k == 0: cv = np.zeros(n); cv[loops(q)] = cutv(q); w = .20 - .12 * cv; s = .22 + .3 * cv
         r.append(arrays(q, t, tree, w, s))
     return join(r)
-write_dish(f'{out}/frank.bin', 'frank', [parts(S0 if 0 else scene((34, 46), (28, 17), (40, 11), 170, 6, 1., (80, 8), (16, 12))), parts(scene((13, 20), (11, 9), (14, 5), 16, 3, 1.5, (30, 5), (6, 6))), parts(scene((7, 11), (5, 6), (5, 3), 1, 2, 1., (9, 4), (3, 3)))], 'cart', dict(plate=.085))
+write_dish(f'{out}/frank.bin', 'frank', [parts(S0 if 0 else scene((34, 46), (28, 17), (40, 11), 170, 6, 1., (80, 8), (16, 12))), parts(scene((13, 20), (11, 9), (14, 5), 16, 3, 1.5, (30, 5), (6, 6))), parts(scene((6, 10), (4, 6), (5, 3), 1, 2, 1., (7, 3), (3, 3)))], 'cart', dict(plate=.085))

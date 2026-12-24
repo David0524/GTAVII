@@ -4,10 +4,10 @@
  * shadows on itself and its plate for whatever direction the room's light has, without a shadow map).
  */
 export interface DishStep { n: number; pos: Float32Array; nrm: Int8Array; uv: Uint16Array; a: Uint8Array; b: Uint8Array; index: Uint16Array }
-export interface Dish { name: string; sheet: string; /** middle and half size of what stands on the table, in x and z (m) */ foot: [number, number, number, number]; min: number[]; max: number[]; steps: DishStep[] }
+export interface Dish { name: string; sheet: string; /** what stands on the table, for its shadow: middle and half size in x and z (m) */ feet: number[][]; min: number[]; max: number[]; steps: DishStep[] }
 
 export function readDish(buf: ArrayBuffer): Dish {
-  const dv = new DataView(buf), hl = dv.getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, hl))) as { name: string; sheet: string; scale: number; min: number[]; max: number[]; steps: { verts: number; index: number; at: number }[] };
+  const dv = new DataView(buf), hl = dv.getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, hl))) as { name: string; sheet: string; scale: number; min: number[]; max: number[]; feet?: number[][]; steps: { verts: number; index: number; at: number }[] };
   const steps = h.steps.map((s) => {
     const at = 4 + hl + s.at, n = s.verts, pos = new Float32Array(n * 3), nrm = new Int8Array(n * 3), uv = new Uint16Array(n * 2), a = new Uint8Array(n * 4), b = new Uint8Array(n * 4), u8 = new Uint8Array(buf);
     for (let i = 0; i < n; i++) {
@@ -18,7 +18,7 @@ export function readDish(buf: ArrayBuffer): Dish {
     }
     return { n, pos, nrm, uv, a, b, index: new Uint16Array(buf.slice(at + n * 24, at + n * 24 + s.index * 2)) };
   });
-  return { name: h.name, sheet: h.sheet, foot: [(h.min[0] + h.max[0]) / 2, (h.min[2] + h.max[2]) / 2, (h.max[0] - h.min[0]) / 2, (h.max[2] - h.min[2]) / 2], min: h.min, max: h.max, steps };
+  return { name: h.name, sheet: h.sheet, feet: h.feet ?? [[(h.min[0] + h.max[0]) / 2, (h.min[2] + h.max[2]) / 2, (h.max[0] - h.min[0]) / 2, (h.max[2] - h.min[2]) / 2]], min: h.min, max: h.max, steps };
 }
 
 /** Where a dish stands: metres in the frame of the set, yaw 0 = the eater is at +z. */
