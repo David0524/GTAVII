@@ -1,0 +1,699 @@
+[
+ {
+  "lot": {
+   "1974": "1-786-42",
+   "today": "1-786-42"
+  },
+  "gameId": 1486,
+  "address": "488 Seventh Avenue, corner of W 36th (also 201 W 36th)",
+  "name": "Hotel York",
+  "built": "1903 (Daytonian in Manhattan; city record says 1902)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 12,
+  "footprint": null,
+  "use": "Hotel; garment showrooms took much of the space by the 1960s; shops at street level",
+  "front": {
+   "seventhAvenue": "Beaux Arts hotel: rusticated limestone base of two floors and a plain third floor, then red brick with limestone quoins and bands, carved window frames and small balconies, a deep bracketed cornice with cresting at the top.",
+   "west36th": "Same design; rounded-looking banded corner pier.",
+   "corner": "Upright 'Hotel York' sign and a roof sign in the 1923 photo; not known for 1974."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Converted to apartments with shops in 1986 (Daytonian), with new storefronts and a green glass marquee. The 1980s photo may date from around that work.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00786/0042.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 786 lot 42",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjzyFAX_ri0ODsYLTPK29TNlOExZeKFXp4nGtPNEbCegTZ4QfA-ytY45QLI4pFx8rMKMofmaVMstRnTXaOFiOiUeoE408WNpfZ6M8ESEPeZn90dt_b23F811Bbeo68LK8ITuwdbXikdaSCg/s1600/16+34th+Street+and+7th+Avenue+facing+North,+1977.+Photo+by+Laura+Knight.jpg",
+    "archive": "Laura Knight photograph, as reposted on a 'New York City in the 1970s' blog page",
+    "callNumber": null,
+    "date": "1977",
+    "shows": "Seventh Avenue north from 34th Street",
+    "rights": "Photographer's; study only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#709770f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "709770f-a",
+    "date": "about 1923",
+    "shows": "Whole hotel from the southeast, Garment Center Capitol behind",
+    "rights": "NYPL; study only, rights not checked"
+   }
+  ],
+  "records": [
+   {
+    "what": "'The 1903 Hotel York, No. 488 7th Avenue', Daytonian in Manhattan (architect Harry B. Mulliken; stores added 1925; showrooms; converted 1986)",
+    "link": "https://daytoninmanhattan.blogspot.com/2014/04/the-1903-hotel-york-no-488-7th-avenue.html",
+    "page": null
+   }
+  ],
+  "confidence": "A",
+  "openQuestions": [
+   "Ground floor tenants in 1974",
+   "The city record gives 13 stories; the Daytonian account and the 1923 photo give 12"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws 11 plain brick stories, 6 bays. Real: 12 stories, banded stone base, stone trim, balconies and a heavy bracketed cornice.",
+  "grade": 2,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-786-51",
+   "today": "1-786-51"
+  },
+  "gameId": 1896,
+  "address": "498 Seventh Avenue, corner of W 37th, through from W 36th",
+  "name": "Garment Center Capitol (south building)",
+  "built": "1921 (Skyscraper Museum; city record says 1920)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 24,
+  "footprint": null,
+  "use": "Garment lofts and showrooms over shops",
+  "front": {
+   "seventhAvenue": "Brown-red brick loft tower: plain piers, windows in groups of three, a corbelled cornice about the 17th floor and set-back floors above; wide shop windows at the street.",
+   "west36th": "Same, stepping back.",
+   "west37th": "Same, stepping back.",
+   "note": "24 stories: the 1926 photo shows about 16 or 17 to the main cornice and 6 or 7 above, which fits the Skyscraper Museum's 24."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00786/0051.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 786 lot 51",
+    "date": "1983-88",
+    "shows": "West side and front, in deep shade",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#709771f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "709771f-a",
+    "date": "1926",
+    "shows": "Seventh Avenue west side from 36th to 38th Streets",
+    "rights": "NYPL; study only, rights not checked"
+   },
+   {
+    "link": "https://www.oldnyc.org/#709770f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "709770f-a",
+    "date": "about 1923",
+    "shows": "Behind the Hotel York",
+    "rights": "NYPL; study only, rights not checked"
+   },
+   {
+    "link": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjzyFAX_ri0ODsYLTPK29TNlOExZeKFXp4nGtPNEbCegTZ4QfA-ytY45QLI4pFx8rMKMofmaVMstRnTXaOFiOiUeoE408WNpfZ6M8ESEPeZn90dt_b23F811Bbeo68LK8ITuwdbXikdaSCg/s1600/16+34th+Street+and+7th+Avenue+facing+North,+1977.+Photo+by+Laura+Knight.jpg",
+    "archive": "Laura Knight photograph, as reposted on a 'New York City in the 1970s' blog page",
+    "callNumber": null,
+    "date": "1977",
+    "shows": "Seventh Avenue north from 34th Street",
+    "rights": "Photographer's; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Skyscraper Museum, Garment Capitol Centre (Garment Centre Realty Company, 1921, 17 and 24 stories, brick over steel)",
+    "link": "https://old.skyscraper.org/EXHIBITIONS/VERTICAL_URBAN_FACTORY/garment_capitol.php",
+    "page": null
+   },
+   {
+    "what": "Penn Station area environmental study (two buildings, 24 and 17 stories, 1920-21)",
+    "link": "https://esd.ny.gov/sites/default/files/PSACLUIP-FEIS-08-Historic.pdf",
+    "page": "ch. 8"
+   }
+  ],
+  "confidence": "A",
+  "openQuestions": [
+   "Sources give the architect as Walter M. Mason (Skyscraper Museum, Museum of the City of New York listing); not checked further",
+   "The 1977 view of this building is partial and distant",
+   "Color of the brick: the 1977 slide shows it in shade; a present-day photo in daylight is needed"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Height and setbacks agree. The game draws buff terracotta; the 1926 and 1977 photos show brick over a stone base.",
+  "grade": 2,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-786-1",
+   "today": "1-786-1"
+  },
+  "gameId": 3817,
+  "address": "520-530 Eighth Avenue, W 36th to W 37th",
+  "name": null,
+  "built": "1926 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "24 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "Lofts and offices over shops",
+  "front": {
+   "eighthAvenue": "Pale stone lower floors with groups of three windows; very tall dark brick shaft with setbacks. The 1980s photo is too dark for more."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00786/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 786 lot 1",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The photo is too dark to compare colors or count floors. The game draws up to 25 painted floors against the city's 24.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-786-13",
+   "today": "1-786-13"
+  },
+  "gameId": 1097,
+  "address": "255-263 West 36th Street",
+  "name": null,
+  "built": "1923 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "14 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "Lofts",
+  "front": {
+   "west36th": "Rusticated pale stone base with a tall doorway, cornice over the third floor, brick shaft in paired windows, setbacks above."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00786/0013.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 786 lot 13",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "Game: 14 stories of brick with a corbel cornice; matches.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-786-18",
+   "today": "1-786-18"
+  },
+  "gameId": 526,
+  "address": "247-249 West 36th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 7,
+  "footprint": null,
+  "use": "Lofts over a food shop",
+  "front": {
+   "west36th": "Gray cast-stone or painted front, regular rows of about five windows on each floor, a full-height fire escape on the right, plain top."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s photo: blue 'Gourmet Deli' sign.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00786/0018.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 786 lot 18",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws 6 stories of dark brick, 4 bays, with a fire escape. Real: 7 stories, gray, more windows.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-786-20",
+   "today": "1-786-20"
+  },
+  "gameId": 123,
+  "address": "241-245 West 36th Street",
+  "name": null,
+  "built": "1925 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "16 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "Lofts",
+  "front": {
+   "west36th": "Three-story base of large windows in a thin frame under a dark cornice; pale upright piers above running to the top."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00786/0020.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 786 lot 20",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "Tall narrow loft in both; game has 15 stories and the city 16.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-786-23",
+   "today": "1-786-23"
+  },
+  "gameId": 768,
+  "address": "229-239 West 36th Street",
+  "name": null,
+  "built": "1921 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "12 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "Lofts",
+  "front": {
+   "west36th": "Dark three-story base of large metal-framed windows; brick piers above in even bays, a gabled center at the top."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00786/0023.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 786 lot 23",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Story count"
+  ],
+  "verdict": "ok",
+  "verdictWhy": "Game: 14 stories, 8 bays. The photo shows a loft of about 12 or 13 with a gable the game does not draw.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-786-29",
+   "today": "1-786-29"
+  },
+  "gameId": 1213,
+  "address": "225-227 West 36th Street",
+  "name": null,
+  "built": "1904 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 7,
+  "footprint": null,
+  "use": "Lofts over a shop",
+  "front": {
+   "west36th": "Tan brick, three bays of wide windows on six floors over the shop, dark cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s photo: striped awning and a yellow hanging sign.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00786/0029.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 786 lot 29",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "Seven stories, 3 bays and a cornice in both.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-786-31",
+   "today": "1-786-31"
+  },
+  "gameId": 1941,
+  "address": "223 West 36th Street",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 3,
+  "footprint": null,
+  "use": "Shops",
+  "front": {
+   "west36th": "Small buff brick front, one wide window on each upper floor, plain parapet, awning over the shop."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00786/0031.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 786 lot 31",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "Three stories in both, plain brick with a parapet.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-786-60",
+   "today": "1-786-60"
+  },
+  "gameId": 2029,
+  "address": "218 West 37th Street",
+  "name": null,
+  "built": "1922 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 7,
+  "footprint": null,
+  "use": "Lofts",
+  "front": {
+   "west37th": "Dark painted front, very wide windows filling each floor between thin frames. No fire escape seen."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00786/0060.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 786 lot 60",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "The game (labelled '498 7 Avenue') draws 6 stories of dark brick with 2 bays and a fire escape. Real: 7 stories with full-width windows and none.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-786-61",
+   "today": "1-786-61"
+  },
+  "gameId": 2159,
+  "address": "220 West 37th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 3,
+  "footprint": null,
+  "use": "Old house with a truck door",
+  "front": {
+   "west37th": "Dark painted brick house, three windows on each of two upper floors with flat hoods, a cornice; reddish ground floor with a wide vehicle door."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s photo: a flag over the door.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00786/0061.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 786 lot 61",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Use in 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Three stories in both, but the game draws 2 bays; real 3 windows, a cornice and a vehicle door.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-786-62",
+   "today": "1-786-62"
+  },
+  "gameId": 507,
+  "address": "222-224 West 37th Street",
+  "name": null,
+  "built": "1923 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "14 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "Lofts over shops",
+  "front": {
+   "west37th": "Pale stone or brick tower: two-story base of wide windows, narrow piers and tight rows of windows above."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00786/0062.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 786 lot 62",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "Game: 14 stories in pale stone; matches.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-786-64",
+   "today": "1-786-64"
+  },
+  "gameId": 2693,
+  "address": "226-230 West 37th Street",
+  "name": null,
+  "built": "1924 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "16 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "Lofts",
+  "front": {
+   "west37th": "Pale base with tall glass bays two floors high; brick shaft above, setbacks."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00786/0064.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 786 lot 64",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "Game: 16 stories with setbacks, pale base; matches the make-up.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-786-66",
+   "today": "1-786-66"
+  },
+  "gameId": 2652,
+  "address": "232-238 West 37th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Lofts",
+  "front": {
+   "west37th": "Tan brick industrial front, three wide bays of multi-pane metal windows, thin piers, flat top."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s photo: letters in the windows.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00786/0066.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 786 lot 66",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws 4 stories of plain brick. Real: 5 stories with wide industrial windows.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-786-68",
+   "today": "1-786-68"
+  },
+  "gameId": 294,
+  "address": "240-250 West 37th Street",
+  "name": null,
+  "built": "1904 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "10 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "Lofts",
+  "front": {
+   "west37th": "Wide loft, two floors of large glass at the base, even rows of windows above, cornice at the top."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00786/0068.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 786 lot 68",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Story count: city 10, photo about 12"
+  ],
+  "verdict": "ok",
+  "verdictWhy": "Game: 12 stories on a pale base; the photo shows about 12. The city record says 10.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-786-76",
+   "today": "1-786-76"
+  },
+  "gameId": 1489,
+  "address": "252-258 West 37th Street",
+  "name": null,
+  "built": "1924 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "17 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "Lofts",
+  "front": {
+   "west37th": "Stone-framed base with wide windows, brick tower with setbacks."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00786/0076.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 786 lot 76",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "Game: 16 stories with setbacks; matches as far as the photo shows.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ }
+]

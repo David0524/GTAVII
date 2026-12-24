@@ -1,0 +1,770 @@
+[
+ {
+  "lot": {
+   "1974": "1-785-37",
+   "today": "1-785-37"
+  },
+  "gameId": 931,
+  "address": "462-468 Seventh Avenue, corner of W 35th",
+  "name": null,
+  "built": "1925 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 23,
+  "footprint": null,
+  "use": "Lofts and offices over shops",
+  "front": {
+   "seventhAvenue": "Three-story pale stone base with wide windows between piers; brick shaft above with windows in groups between upright piers, a cornice band part way up, setbacks with terracotta cresting at the top.",
+   "west35th": "Same design on the side street."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00785/0037.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 785 lot 37",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#709767f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "709767f-a",
+    "date": "1926",
+    "shows": "Seventh Avenue west side north from 35th, this building in the middle",
+    "rights": "NYPL; study only, rights not checked"
+   }
+  ],
+  "records": [],
+  "confidence": "B",
+  "openQuestions": [
+   "Story count is from the 1926 photo, give or take one; the 1980s photo alone is too blurred to count"
+  ],
+  "verdict": "ok",
+  "verdictWhy": "23 stories with setbacks in both; pale base and brick shaft in both.",
+  "grade": null,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-785-41",
+   "today": "1-785-41"
+  },
+  "gameId": 2112,
+  "address": "470-472 Seventh Avenue",
+  "name": null,
+  "built": "1924 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "12 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "Lofts over shops",
+  "front": {
+   "seventhAvenue": "Narrow pale stone or terracotta front: thin upright piers running up, three bays of grouped windows, a taller second floor, shop signs and a canopy below. The top is above the photo."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s photo: shop signs and a canopy, not readable.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00785/0041.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 785 lot 41",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "The game draws 12 stories in buff terracotta, 3 bays; the photo shows the same pale pier front. The game gives this piece no address.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-785-43",
+   "today": "1-785-43"
+  },
+  "gameId": 3828,
+  "address": "474-476 Seventh Avenue",
+  "name": null,
+  "built": "1925 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 6,
+  "footprint": null,
+  "use": "Shops and offices",
+  "front": {
+   "seventhAvenue": "Smooth gray stone front of the 1930s or later look: a tall framed center panel with strip windows and blank spandrels, two wide strip windows above, and a set-back top floor with a row of windows. No fire escape, no cornice.",
+   "note": "6 stories counted, plus the set-back top floor."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s photo: a red script shop sign over the ground floor.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00785/0043.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 785 lot 43",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Date of the gray front"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game (addressed '470') draws painted brick, 6 stories, a bracketed cornice and a fire escape. Real: a flat gray stone front with strip windows, no fire escape.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-785-45",
+   "today": "1-785-45"
+  },
+  "gameId": 3837,
+  "address": "478 Seventh Avenue",
+  "name": null,
+  "built": "1928 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 3,
+  "footprint": null,
+  "use": "Film laboratory and shop",
+  "front": {
+   "seventhAvenue": "Low house: the upper floors covered by a blank yellow sign board, shop below."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s photo: yellow signs, one reading 'Film Laboratory', and a 'Kelly' sign.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00785/0045.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 785 lot 45",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the sign board was there in 1974"
+  ],
+  "verdict": "ok",
+  "verdictWhy": "Three stories in both. The game shows brick where the 1980s photo has a covering board that may be newer than 1974.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer. The modern covering itself may be later."
+ },
+ {
+  "lot": {
+   "1974": "1-785-46",
+   "today": "1-785-46"
+  },
+  "gameId": 3931,
+  "address": "480 Seventh Avenue, corner of W 36th",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Shops, lunch counter below",
+  "front": {
+   "seventhAvenue": "Brown stone or brick front, one wide window on each upper floor, flat top.",
+   "west36th": "Longer side, rows of windows, same flat top."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s photo: white awning, lunch counter sign, upright sign on the corner.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00785/0046.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 785 lot 46",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws 3 stories; the photo shows 4, with wide single windows on the avenue.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-785-1",
+   "today": "1-785-1"
+  },
+  "gameId": 2502,
+  "address": "500-514 Eighth Avenue, corner of W 35th",
+  "name": null,
+  "built": "1922 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "12 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "Lofts over shops",
+  "front": {
+   "eighthAvenue": "Pale stone base (shop floor, a floor of large glass, a floor of small paired windows), then a dark brick shaft with regular windows, a pale cornice band near the top.",
+   "west35th": "Same design."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s photo: yellow sign band over the corner shop.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00785/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 785 lot 1",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "The game draws 12 stories of brick on a pale base with a cornice; this matches. The photo suggests 12 or 13.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-785-82",
+   "today": "1-785-82"
+  },
+  "gameId": 1497,
+  "address": "516 Eighth Avenue, corner of W 36th",
+  "name": null,
+  "built": "1931 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 3,
+  "footprint": null,
+  "use": "Shops and offices",
+  "front": {
+   "eighthAvenue": "White glazed terracotta corner building, narrow bay of windows at the corner, low ornamented parapet.",
+   "west36th": "Long white front with groups of windows on two upper floors."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s photo: several shop signs.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00785/0082.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 785 lot 82",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws 4 stories of painted brick. Real: 3 stories of white terracotta.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-785-7",
+   "today": "1-785-7"
+  },
+  "gameId": 2805,
+  "address": "261-267 West 35th Street",
+  "name": null,
+  "built": "1924 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "16 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "Lofts",
+  "front": {
+   "west35th": "Pale stone base of two or three floors with an arched doorway and a truck door, brick shaft with close-set piers, setbacks at the top."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00785/0007.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 785 lot 7",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "Tall loft on a pale base in both; the game's 18 floors cannot be checked against the photo.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-785-11",
+   "today": "1-785-11"
+  },
+  "gameId": 1379,
+  "address": "253-259 West 35th Street",
+  "name": null,
+  "built": "1924 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "16 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "Lofts",
+  "front": {
+   "west35th": "White-painted two-story base with wide windows, brick shaft above with single and paired windows in even rows."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00785/0011.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 785 lot 11",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "Game: 16 stories of dark brick on a pale base. Same make-up; count not checked.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-785-15",
+   "today": "1-785-15"
+  },
+  "gameId": 7,
+  "address": "247-251 West 35th Street",
+  "name": null,
+  "built": "1926 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "16 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "Lofts",
+  "front": {
+   "west35th": "Pale base, third-floor windows in groups, brick shaft above, setbacks."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00785/0015.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 785 lot 15",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "Tall loft in both; game has 16 stories.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-785-18",
+   "today": "1-785-18"
+  },
+  "gameId": 606,
+  "address": "237-245 West 35th Street",
+  "name": null,
+  "built": "1924 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "17 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "Lofts",
+  "front": {
+   "west35th": "Loft with stone-framed lower floors, brick above with setbacks; a low wing with a large painted sign panel in front of the tower."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s photo: a large black sign panel of a management company.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00785/0018.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 785 lot 18",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712247f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "712247f-a",
+    "date": "about 1916",
+    "shows": "233-237 West 35th before this building; not used for the front",
+    "rights": "NYPL; study only, rights not checked"
+   }
+  ],
+  "records": [],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "Game: 16 stories with setbacks. Matches as far as the photo shows.",
+  "grade": null,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-785-23",
+   "today": "1-785-23"
+  },
+  "gameId": 3812,
+  "address": "233-235 West 35th Street",
+  "name": null,
+  "built": "not known (today's building is 2005)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 1,
+  "footprint": null,
+  "use": "Garage or loading yard",
+  "front": {
+   "west35th": "One tall story: a plain wall of pale painted block with a wide roll-down door and a smaller doorway."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s photo: painted notice on the roll-down door.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00785/0023.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 785 lot 23",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the garage was already there in 1974"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The game draws a 5-story brick house with a fire escape. The 1980s photo shows a one-story garage wall. Today's lot holds a 2005 hotel.",
+  "grade": 1,
+  "visibility": 0.003,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-785-25",
+   "today": "1-785-25"
+  },
+  "gameId": 2861,
+  "address": "225-231 West 35th Street",
+  "name": null,
+  "built": "1924 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "16 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "Lofts",
+  "front": {
+   "west35th": "White stone base of three floors with an arched entrance, pale brick shaft with tight rows of windows, setbacks."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00785/0025.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 785 lot 25",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "Game: 15 stories with setbacks on a pale base; matches as far as the photo shows.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-785-29",
+   "today": "1-785-29"
+  },
+  "gameId": 3041,
+  "address": "213-223 West 35th Street",
+  "name": "Younison Building (1922 caption)",
+  "built": "1921 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "13 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "Lofts",
+  "front": {
+   "west35th": "Wide loft: stone base, long even rows of windows in brick between piers."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00785/0029.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 785 lot 29",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712246f",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "712246f",
+    "date": "about 1922",
+    "shows": "Younison Building, 213-221 West 35th, newly completed",
+    "rights": "NYPL; study only, rights not checked"
+   }
+  ],
+  "records": [],
+  "confidence": "B",
+  "openQuestions": [
+   "The 1980s view is in deep shade; wall color from it is unreliable"
+  ],
+  "verdict": "ok",
+  "verdictWhy": "Game: 14 stories of buff terracotta, 9 bays; the 1922 and 1980s photos show a long pale loft of about that height.",
+  "grade": null,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-785-49",
+   "today": "1-785-49"
+  },
+  "gameId": "465, 466, 467, 488, 489",
+  "address": "206-240 West 36th Street",
+  "name": "New York Telephone Company building (now Verizon)",
+  "built": "1924 (SKYDB database, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 12,
+  "footprint": null,
+  "use": "Telephone company building",
+  "front": {
+   "west36th": "One large building across the whole frontage: tall pale or buff masonry loft-like front with regular grouped windows and setbacks (1922 view); in the 1980s photo it is in deep shade.",
+   "note": "12 stories is from the SKYDB database, not counted in a photo."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00785/0049.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 785 lot 49",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712347f",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "712347f",
+    "date": "1922",
+    "shows": "West 36th south side; caption names part of the Telephone Company building",
+    "rights": "NYPL; study only, rights not checked"
+   }
+  ],
+  "records": [
+   {
+    "what": "SKYDB entry for the Verizon West 36th Street Building, 206-240 West 36th",
+    "link": "https://www.skydb.net/building/33551438/verizon-west-36th-street-building/",
+    "page": null
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "Exact story count, width and wall color",
+   "The 1922 photo is small; which part of the view is the telephone building is not certain"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The game draws five small houses of 2 to 9 stories here. One large telephone building of about 12 stories stood on the lot.",
+  "grade": 1,
+  "visibility": 0.019
+ },
+ {
+  "lot": {
+   "1974": "1-785-67",
+   "today": "1-785-67"
+  },
+  "gameId": 1146,
+  "address": "242-252 West 36th Street",
+  "name": null,
+  "built": "1922 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "13 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "Lofts",
+  "front": {
+   "west36th": "Two-story base with large glass between piers and a stone band above; brick shaft in even bays, setbacks at the top."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00785/0067.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 785 lot 67",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712347f",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "712347f",
+    "date": "1922",
+    "shows": "West 36th south side, including the newly completed Betty Wales Building",
+    "rights": "NYPL; study only, rights not checked"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the Betty Wales Building of the 1922 caption is this lot"
+  ],
+  "verdict": "ok",
+  "verdictWhy": "Game: 13 stories on a pale base with a cornice. Matches.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-785-73",
+   "today": "1-785-73"
+  },
+  "gameId": 2933,
+  "address": "256-258 West 36th Street",
+  "name": null,
+  "built": "1917 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 6,
+  "footprint": null,
+  "use": "Lofts over shops",
+  "front": {
+   "west36th": "Dark brick, four bays of windows on five floors above a pale painted shop floor with a plain signboard band. No fire escape.",
+   "note": "The city record gives 12 stories; the photo shows 6."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00785/0073.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 785 lot 73",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "Six stories and 4 bays in both, but the game hangs a fire escape on the front; the photo shows none.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-785-75",
+   "today": "1-785-75"
+  },
+  "gameId": 949,
+  "address": "260-266 West 36th Street",
+  "name": null,
+  "built": "1907 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "10 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "Lofts",
+  "front": {
+   "west36th": "Rusticated pale stone base of two floors with grouped windows, tall shaft with upright bays and iron-looking balconies or spandrels, deep top cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00785/0075.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 785 lot 75",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Story count: the photo suggests about 11, the city says 10, the game 13"
+  ],
+  "verdict": "ok",
+  "verdictWhy": "Game: 13 stories of buff terracotta. The photo shows about 11 on a heavy stone base, with a top cornice the game draws only as a parapet.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ }
+]
