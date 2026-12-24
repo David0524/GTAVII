@@ -1470,3 +1470,19 @@ Accepted by oversight at v4 (9f860ea2) with the mirror/glass must-fix (crop `ard
 pattern (17) and the glass pass now honour the authored tint as a ratio to the kit default (untinted is unchanged); the
 bar mirror is smoked (~0.2), the booth panes dim.
 Follow-ups: bottle rim highlights from the green tubes; a less uniform top-shelf bottle row.
+
+## One interiors branch (24 Dec)
+
+`claude/interiors-tenderloin` and `claude/interiors-story-rooms` are the same commit from here on.
+
+- Only on tenderloin before: the W 23rd St row (Nos. 14 to 22) and its shops, the slice shops of buildings 436, 3742 and 4914, the
+  rebuilt Shamrock Rail, Penn's ticket windows, benches and display car, the Feld street hall's freight and card racks, the vacant
+  lot (2814), stable unit ids, seated counter customers, the entry-hitch fix, `entrySpike.ts`, `perfab.ts`, `distCheck.ts`.
+- Only on story before: every scene mark and the rooms made for scenes, wall cuts, roof stairs, live Herald bays, the three neighbor
+  rooms, traced Corwin light and the 1974 kit (from `claude/interiors-look-74`).
+- Moved: Feld Frocks to 240 W 37th St (building 294), the closed beauty shop to 221 W 37th St, north side (building 2842)
+  (`tools/interiors/moveRooms.ts`). Old saves inside either room load outside the new door (`movedRooms.ts`).
+- Fixed: deli countermen stood inside the display case, garage dispatchers and movie cashiers inside a solid booth; the Corwin's
+  mailboxes hung across the basement door.
+- `validate.ts` without arguments now covers every story room and slice shop (80). It used to cover 16, so older notes here that say
+  "all rooms" from a run without arguments mean those 16.

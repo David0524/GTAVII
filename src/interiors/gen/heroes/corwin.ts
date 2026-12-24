@@ -271,10 +271,12 @@ export function genCorwin(c: GenCtx) {
     for (let q = 0; q < 6; q++) { const a = q * 1.7; k.cyl(ux + Math.cos(a) * 0.08, 0.688, uz + Math.sin(a) * 0.08, 0.005, 0.03, tint(M.paper, q % 2 ? '#e8e0d0' : '#c8a070'), 5); } }
   // mailbox bank on the back wall with a wall clock above (Aberdeen), left of the elevator
   const ex = Math.max(x0 + 2.4, L.x0 - 1.6);
-  P.mailboxes(k, { x: x0 + 0.3, z: zl - 0.02, yaw: 0 }, Math.max(4, Math.min(12, Math.floor((ex - x0 - 1.2) / 0.14))), 6);
-  { const cols = Math.max(4, Math.min(12, Math.floor((ex - x0 - 1.2) / 0.14))); FS.fsPostcard(k, x0 + 0.3 + 0.095 + (cols - 3) * 0.14, 1.04 + 4 * 0.16 + 0.02, zl - 0.025); }   // foreshadow: Hollis's postcard, box 11B
+  // between the basement door (x0 + 0.45 to 1.4) and the elevator's frame
+  const mx = x0 + 1.5, cols = Math.max(4, Math.min(12, Math.floor((ex - 0.72 - 0.06 - mx) / 0.14)));
+  P.mailboxes(k, { x: mx, z: zl - 0.02, yaw: 0 }, cols, 6);
+  FS.fsPostcard(k, mx + 0.095 + (cols - 3) * 0.14, 1.04 + 4 * 0.16 + 0.02, zl - 0.025);   // foreshadow: Hollis's postcard, box 11B
   FS.fsDeskRequests(k, cx - 0.14, 1.06, (cz0 + cz1) / 2);   // foreshadow: the desk bell and the room list on the blotter
-  P.wallClock(k, x0 + 0.3 + Math.min(1.0, (ex - x0 - 1.2) / 2), 2.75, zl - 0.02, 0, -1);
+  P.wallClock(k, mx + cols * 0.07 + 0.03, 2.75, zl - 0.02, 0, -1);
   // elevator: brass gate look, floor dial; it works (engine Elevators.ts), serving the lobby, 9 and the top floor
   P.elevatorDoors(k, { x: ex, z: zl - 0.02, yaw: 0 }, 1.1, 2.25, tint(M.chrome, '#7a6a42'));
   for (let q = 0; q < 9; q++) k.box(ex - 0.5 + q * 0.125, 0.05, zl - 0.09, ex - 0.49 + q * 0.125, 2.2, zl - 0.07, tint(M.chrome, '#7a6a42'), { occlude: false });
@@ -298,7 +300,7 @@ export function genCorwin(c: GenCtx) {
   k.cyl(px, 0, pz, 0.24, 0.45, tint(M.steel, '#6a5a44'), 10, { collide: true, r1: 0.28 });
   for (let q = 0; q < 6; q++) { const a2 = q * 1.05 + r.range(-0.2, 0.2); k.tube([px, 0.45, pz], [px + Math.cos(a2) * 0.45, r.range(0.55, 0.9), pz + Math.sin(a2) * 0.45], 0.012, tint(M.paper, '#6a5030'), 4); }
   G.wallPayphone(k, { x: x0 + 0.02, z: zl - 1.9, yaw: -Math.PI / 2 }, 'lobby payphone');
-  S70.paper(k, 'corwin.phone_card', x0 + 0.002, 1.62, zl - 1.55, 1, 0); S70.paper(k, 'corwin.notice_mail', ex - 0.76, 1.5, zl - 0.004, 0, -1);
+  S70.paper(k, 'corwin.phone_card', x0 + 0.002, 1.62, zl - 1.55, 1, 0); S70.paper(k, 'corwin.notice_mail', mx + cols * 0.07 + 0.03, 1.5, zl - 0.034, 0, -1);
   S70.paper(k, 'corwin.desk_bell', cx - 0.22, 1.0495, cz1 - 0.42, 0, 0, { flat: -Math.PI / 2 - 0.15 }); S70.paper(k, 'corwin.desk_rates', x1 - 0.004, 1.75, cz0 + 0.12, -1, 0); S70.paper(k, 'corwin.notice_fans', L.x0 + 0.02 - 0.32, 1.6, zl - 0.004, 0, -1);
   P.radiator(k, { x: cx - 0.17, z: zl - 0.9, yaw: Math.PI / 2 }, 0.9);
   k.marker('spawn', u.door.t, 0, WALL_T + 1.4, 'Corwin lobby');

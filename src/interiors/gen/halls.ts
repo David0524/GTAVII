@@ -2,7 +2,7 @@
  * Big rooms: office and hotel lobbies, garages, churches, union halls, cinemas, and the
  * upstairs trades (pool hall, boxing gym) reached by a straight stair from a street door.
  */
-import type { Opening } from '../kit/Kit';
+import type { Kit, Opening } from '../kit/Kit';
 import { M, type Mat, tint } from '../kit/materials';
 import * as P from '../kit/props';
 import { type GenCtx, WALL_T, PARTY, fitRect, revealBox } from './common';
@@ -168,6 +168,13 @@ export function genHotelLobby(c: GenCtx) {
   k.marker('hide', s.x0 + 0.5, 0, s.z1 - 0.5, 'luggage room');
 }
 
+/** The waist-high walls of a booth somebody works in: a counter ledge toward the street (z0), a way in at the back */
+export function boothWalls(k: Kit, x0: number, z0: number, x1: number, z1: number, m: Mat, y = 0) {
+  const T = 0.05, way = Math.min(0.75, (x1 - x0) * 0.5);
+  for (const b of [[x0, z0, x1, z0 + T], [x0, z0 + T, x0 + T, z1], [x1 - T, z0 + T, x1, z1], [x0 + T, z1 - T, x1 - T - way, z1]]) k.box(b[0], y, b[1], b[2], y + 1.0, b[3], m, { collide: true });
+  k.box(x0, y + 1.0, z0 - 0.04, x1, y + 1.04, z0 + 0.28, M.woodDark, { occlude: false });
+}
+
 export function genGarage(c: GenCtx) {
   const { k, r } = c; const H = Math.min(5, Math.max(3.6, c.b.fh));
   const s = bigRoom(c, 'garage', H, { floor: M.concrete, wall: r.pick([M.brickPainted, M.brick, tint(M.plasterCream, '#b0a888')]), ceiling: M.ceilingPlaster, frame: M.steel, door: tint(M.steel, '#6a6a5a') });
@@ -176,7 +183,7 @@ export function genGarage(c: GenCtx) {
   // painted bay lines, a glass dispatch booth, tool benches, tires, oil drums, a grease pit hint
   for (let x = s.x0 + 2.8; x < s.x1 - 1; x += 2.8) k.box(x - 0.05, 0.003, s.z0 + D * 0.4, x + 0.05, 0.008, s.z1 - 0.3, tint(M.paper, '#d8c86a'), { occlude: false });
   const bx = s.x0 + 0.2, bz = s.z0 + 1.6;
-  k.box(bx, 0, bz, bx + 2.4, 1.0, bz + 2.0, M.paintGrey, { collide: true });
+  boothWalls(k, bx, bz, bx + 2.4, bz + 2.0, M.paintGrey);
   k.box(bx, 1.0, bz, bx + 2.4, 2.4, bz + 0.03, M.glass, { glass: true, occlude: false }); k.box(bx + 2.37, 1.0, bz, bx + 2.4, 2.4, bz + 2.0, M.glass, { glass: true, occlude: false });
   k.box(bx, 2.4, bz, bx + 2.4, 2.5, bz + 2.0, M.paintGrey, { occlude: false });
   P.desk(k, { x: bx + 1.2, z: bz + 1.2, yaw: Math.PI }, 1.2, 0.6, M.steel);
@@ -186,7 +193,7 @@ export function genGarage(c: GenCtx) {
   for (let q = 0; q < r.int(4, 10); q++) k.cyl(s.x0 + 0.5, 0.0 + (q % 4) * 0.22, s.z1 - 1 - Math.floor(q / 4) * 0.7, 0.33, 0.21, M.rubber, 12);
   P.counter(k, { x: s.x0 + 3, z: s.z1 - 0.7, yaw: 0 }, Math.min(4, W - 4), { top: M.woodDark, front: M.paintGrey, h: 0.9 });
   for (let x = s.x0 + 2; x < s.x1; x += 4) for (let z = s.z0 + 2; z < s.z1; z += 4) P.fluorescent(k, x, z, H, 2.4, 2.2, 0);
-  for (let q = 0; q < 3; q++) k.slot('mechanic', s.x0 + 4 + q * 3, 0, s.z0 + D * 0.6, 0);
+  for (let q = 0; q < 3; q++) if (4 + q * 3 < W - 0.6) k.slot('mechanic', s.x0 + 4 + q * 3, 0, s.z0 + D * 0.6, 0);
   k.marker('hide', s.x1 - 1.5, 0, s.z1 - 1.5, 'behind drums');
   k.marker('spawn', s.x0 + W / 2, 0, s.z0 + D / 2, 'bay');
 }
@@ -252,7 +259,7 @@ export function genCinemaLobby(c: GenCtx) {
   const W = s.x1 - s.x0, D = s.z1 - s.z0;
   const lobbyD = Math.min(7, D * 0.35);
   // ticket booth inside the doors, concession stand, poster frames, then the auditorium behind a wall with two doors
-  k.box(s.x0 + 0.3, 0, s.z0 + 0.6, s.x0 + 1.8, 1.0, s.z0 + 1.8, tint(M.chrome, '#b08a4a'), { collide: true });
+  boothWalls(k, s.x0 + 0.3, s.z0 + 0.6, s.x0 + 1.8, s.z0 + 1.8, tint(M.chrome, '#b08a4a'));
   k.box(s.x0 + 0.3, 1.0, s.z0 + 0.6, s.x0 + 1.8, 2.2, s.z0 + 0.63, M.glass, { glass: true, occlude: false });
   k.slot('cashier', s.x0 + 1.0, 0, s.z0 + 1.3, Math.PI); k.marker('register', s.x0 + 1.0, 1.0, s.z0 + 0.8, 'ticket booth');
   P.displayCase(k, { x: s.x1 - 0.8, z: s.z0 + 1.0, yaw: Math.PI / 2 }, Math.min(3.5, lobbyD - 1.5), { goods: 'candy', d: 0.7 });
