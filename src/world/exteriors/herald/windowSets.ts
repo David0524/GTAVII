@@ -96,7 +96,7 @@ function card(g: Stage, C: Card) {
   // the card: title, the lead price, one line of copy broken in two; the other prices only up close on Ultra
   const cw = 0.74, ch = 1.0, cs = s0 + (pick % 2 ? 0.12 : w - cw - 0.12), cd = d0 - 0.16, cy = f0 + 0.04, lean = 0.14, up: V3 = [0, 0.14, 0.99];
   const at = (u: number, v: number, o = 0): V3 => [cs + u, cy + v, cd - lean * (v / ch) + o], INK: V3 = kr ? [0.022, 0.035, 0.11] : [0.05, 0.05, 0.055], HEAD: V3 = kr ? INK : [0.45, 0.03, 0.02];
-  q([at(0, 0), at(cw, 0), at(cw, ch), at(0, ch)], up, kr ? [0.62, 0.22, 0.03] : [0.66, 0.64, 0.58], [0.8, 0.8, 1.05, 1.05]);
+  q([at(0, 0), at(cw, 0), at(cw, ch), at(0, ch)], up, kr ? [0.62, 0.22, 0.03] : [0.46, 0.44, 0.39], [0.75, 0.75, 1, 1]);
   const line = (text: string, v: number, h: number, c: V3) => { const h1 = Math.min(h, (h * (cw - 0.1)) / strokeWidth(text, h)), u0 = (cw - strokeWidth(text, h1)) / 2; k.col = c; strokes(text, h1, h1 * 0.17, (p) => k.poly(M, p.map(([a, b]) => at(u0 + a, v + b, 0.004)), up, 1)); k.col = null; };
   const words = C.copy.split(' '); let cut = 1; for (let i = 1; i < words.length; i++) if (words.slice(0, i).join(' ').length <= C.copy.length / 2 + 2) cut = i;
   line(C.title, 0.8, 0.1, HEAD); const lead = C.prices[0]; if (kr) { const m = lead.lastIndexOf(' '); line(lead.slice(0, m), 0.66, 0.06, INK); line(lead.slice(m + 1), 0.42, 0.18, INK); } else line(lead, 0.6, 0.06, INK);
