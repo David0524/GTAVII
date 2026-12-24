@@ -29,7 +29,7 @@ test('inside a shop the lens stays inside; rays and the walker pass the pane as 
   c.tune.swing = false; const feet = { x: 0, y: 0, z: -1.5 };
   c.snap(feet, 0); // he looks into the shop (-z), the street is behind him
   for (let i = 0; i < 120; i++) { c.update(1 / 60, feet); assert.ok(cam.position.z < 0, `frame ${i}: the lens at z ${cam.position.z.toFixed(2)}, past the glass`); }
-  assert.equal(ph.ray(0, 1.5, -1.5, 0, 0, 1, 5), null, 'a line of sight goes through');
+  assert.equal(ph.ray(0, 1.5, -1.5, 0, 0, 1, 5), null, 'a line of sight goes through');  assert.ok(ph.look(0, 1.5, -1.5, 0, 0, 1, 5) !== null, 'and the lens of a talk does not');
   const p = new PlayerController(ph, 0, 0, 1, 0); p.active = true; const still = { move: { x: 0, y: 1 }, isHeld: () => false, pressed: () => false } as never;
   for (let i = 0; i < 90; i++) { p.fixedUpdate(1 / 60, still, 0, false); ph.world.step(); }
   assert.ok(p.pos.z < -0.5, `he walks through where a door would stand open (z ${p.pos.z.toFixed(2)})`);

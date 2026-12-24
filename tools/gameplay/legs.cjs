@@ -93,7 +93,7 @@ module.exports = function legs({ p, ev, sleep, gameT, tap, draw, stopped = null,
     const w = await walkTo({ x: bank.x, z: bank.z }, { radius: 0.7, budget: 90, run: false, route: false }); if (!w.ok) return { ok: false, why: `elevator doors: ${w.why}` };
     for (let i = 0; i < 6 && !(await ev(() => window.__T74.elevators?.prompt?.() ?? null)); i++) await sleep(500);
     await tap('KeyE'); await sleep(1200);
-    if (bank.n > 2) { const ok = await ev((l) => { const b = [...document.querySelectorAll('.u-choices .ch-btn')].find((x) => x.textContent.trim().replace(/^\d+\.?\s*/, '') === l || x.textContent.trim().endsWith(l)); if (b) b.click(); return !!b; }, bank.label); if (!ok) return { ok: false, why: `floor ${bank.label} not offered` }; }
+    if (bank.n > 2) { let ok = false; for (let k = 0; k < 16 && !ok; k++) { if (k) await sleep(700); ok = await ev((l) => { const b = [...document.querySelectorAll('.u-choices .ch-btn')].find((x) => x.textContent.trim().replace(/^\d+\.?\s*/, '') === l || x.textContent.trim().endsWith(l)); if (b) b.click(); return !!b; }, bank.label); } if (!ok) return { ok: false, why: `floor ${bank.label} not offered` }; }
     for (let k = 0; k < 40; k++) { await sleep(500); if (Math.abs((await where()).y - bank.toY) < 1.2 && !(await ev(() => !!window.__T74.elevators?.busy))) return { ok: true, note: `elevator to ${bank.label}; ` }; }
     return { ok: false, why: 'the elevator did not arrive' };
   };
