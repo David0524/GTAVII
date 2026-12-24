@@ -104,3 +104,7 @@ through it by the bot, and the missions that pass there.
   Guessed: that both islands stood in 1974 already (likely since the one-way changes of 1963 to 1966); the curbs of 1996 for those of 1974; plain two-line
   crosswalks and simple closing lines at the noses in place of 1996's chevrons and ladder bars. Nothing seen of a policeman's stand; the aerial of 1951 is too
   blurred to show islands. Not settled: the bend in Broadway south of 23rd.
+- **Pershing Square and Vanderbilt** ([drawing](plan/pershing74.png)): plan, not laid. After the same aerial of 1996: Park Avenue's side roads run on beside the
+  viaduct from 41st to 42nd, about 10 m wide each, in line with the block to the south; Vanderbilt runs from 42nd to 43rd, about 10 m, cars parked along it.
+  Today's beds, paths, 3 trees, 14 benches, 5 lamps and 37 railing pieces there go. Guessed: that this was so in 1974; directions (west side south, east side north,
+  Vanderbilt north, as in 2014).
