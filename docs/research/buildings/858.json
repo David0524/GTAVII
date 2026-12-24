@@ -1,0 +1,1541 @@
+[
+ {
+  "lot": "1-00858-0001",
+  "lotToday": null,
+  "bin": [
+   "1080771"
+  ],
+  "gameId": [
+   1909
+  ],
+  "address": "251 Fifth Avenue, NE corner of E 28th St",
+  "name": "Black Building",
+  "built": "1872-1874, altered c. 1892",
+  "builtSource": "landmark record (LPC)",
+  "demolished": null,
+  "heightM": 28.3,
+  "storeys": 7,
+  "footprint": "as in the game",
+  "use": "offices, shops below",
+  "front": "Corner building with light tan panels of wide windows between dark projecting ledges, dormers in the top storey; the lower two or three storeys painted black with shop fronts. Long E 28th St side with many windows.",
+  "sides": "E 28th St side long, same ledges, dormered top.",
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00858/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 858 lot 1",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Landmark record: Queen Anne brick and brownstone by George B. Post; the light tan and black look in the photograph differs.",
+   "Where 251 ends and 253 begins cannot be told in the photograph."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00858-0001",
+  "lotToday": null,
+  "bin": [
+   "1080770"
+  ],
+  "gameId": [
+   57
+  ],
+  "address": "253 Fifth Avenue",
+  "name": null,
+  "built": "1852, altered 1882",
+  "builtSource": "landmark record (LPC)",
+  "demolished": null,
+  "heightM": 24.7,
+  "storeys": 7,
+  "footprint": "as in the game",
+  "use": "offices, shop below",
+  "front": "North of the corner house, hardly separable from it in the photograph: light panels, dark ledges, black lower storeys.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00858/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 858 lot 1",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The front of 253 alone cannot be identified; storeys are the tax record's for the lot."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00858-0003",
+  "lotToday": null,
+  "bin": [
+   "1016897"
+  ],
+  "gameId": [
+   3325
+  ],
+  "address": "255-257 Fifth Avenue",
+  "name": null,
+  "built": 1919,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 21.3,
+  "storeys": 6,
+  "footprint": "as in the game",
+  "use": "offices, shops below",
+  "front": "Light terracotta frame in two wide bays: four floors of broad multi-pane windows with patterned spandrels and slim piers, a tall glazed second floor, shop front with signs below; small flat cornice.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00858/0003.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 858 lot 3",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s signs on the shop fronts, not readable."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00858-0006",
+  "lotToday": null,
+  "bin": [
+   "1016898"
+  ],
+  "gameId": [
+   3747
+  ],
+  "address": "3-5 East 28th Street",
+  "name": null,
+  "built": "1911-1912",
+  "builtSource": "landmark record (LPC)",
+  "demolished": null,
+  "heightM": 46.2,
+  "storeys": "12 (records)",
+  "footprint": "as in the game",
+  "use": "offices",
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [],
+  "confidence": "D",
+  "openQuestions": [
+   "The 1980s photograph of lot 6 shows only a black shadow against a sunlit tower (caption reads West 28); the front cannot be read.",
+   "Landmark record: Neoclassical limestone, Schwartz & Gross."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00858-0008",
+  "lotToday": [
+   8
+  ],
+  "bin": [],
+  "gameId": [
+   1292
+  ],
+  "address": "7-9 East 28th Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": null,
+  "footprint": "not known",
+  "use": "empty ground in the 1980s",
+  "front": "Cleared, fenced ground with rubble; the back of the hotel and bare side walls behind it.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00858/0008.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 858 lot 8",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "E",
+  "openQuestions": [
+   "What stood here in 1974? The clearing looks recent in the photograph, so a building is possible."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented 12-storey loft of 43 m. What stood here in 1974 is not known; in the 1980s the lot was empty."
+ },
+ {
+  "lot": "1-00858-0014",
+  "lotToday": null,
+  "bin": [
+   "1016899"
+  ],
+  "gameId": [
+   1417
+  ],
+  "address": "80 Madison Avenue, NW corner of E 28th St",
+  "name": null,
+  "built": 1923,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 39.1,
+  "storeys": 8,
+  "footprint": "as in the game",
+  "use": "offices, shops below",
+  "front": "Light gray masonry loft: wide multi-pane windows between flat piers, cornice band above the third floor, moulded cornice and patterned top; shop floors with signs and awnings.",
+  "sides": "E 28th St side the same grid.",
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00858/0014.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 858 lot 14",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s signs at the corner, not readable."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00858-0022",
+  "lotToday": null,
+  "bin": [
+   "1016900"
+  ],
+  "gameId": [
+   696
+  ],
+  "address": "79 Madison Avenue, NE corner of E 28th St",
+  "name": null,
+  "built": 1925,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 70.8,
+  "storeys": 16,
+  "footprint": "as in the game",
+  "use": "offices, shops below",
+  "front": "Tan brick tower with a close grid of windows over a three-storey light stone base: tall round-arched openings below, a row of square windows and a crested cornice above.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00858/0022.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 858 lot 22",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The top is partly cut off; 16 storeys is the records' figure, the photograph agrees roughly."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00858-0026",
+  "lotToday": null,
+  "bin": [
+   "1016901"
+  ],
+  "gameId": [
+   1795
+  ],
+  "address": "29 East 28th Street",
+  "name": null,
+  "built": 1925,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 16.4,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "shop, floors above",
+  "front": "Narrow dark red brick house with light stone trim: steep slate roof with two gabled dormers, two windows below it, a large three-part window under a segmental arch, a wide window and a dark shop front with awning.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00858/0026.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 858 lot 26",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: dark awning and a small white hanging sign."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00858-0029",
+  "lotToday": null,
+  "bin": [
+   "1016903"
+  ],
+  "gameId": [
+   2488
+  ],
+  "address": "35 East 28th Street",
+  "name": null,
+  "built": 1915,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 11.7,
+  "storeys": 3,
+  "footprint": "as in the game",
+  "use": "shop, floors above",
+  "front": "Small light stone or terracotta front: two floors each with one wide dark window, a shaped parapet with a small pediment; dark shop front with red lettering and a vertical sign.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00858/0029.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 858 lot 29",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: red lettering on a dark sign band, not readable."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00858-0030",
+  "lotToday": null,
+  "bin": [
+   "1016904"
+  ],
+  "gameId": [
+   2474
+  ],
+  "address": "37 East 28th Street",
+  "name": null,
+  "built": 1909,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 35.6,
+  "storeys": 10,
+  "footprint": "as in the game",
+  "use": "offices, shops below",
+  "front": "Narrow gray-tan loft: rows of grouped windows between piers, a heavy curved pediment at the top, two-storey base with shops. A street tree stands in front.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00858/0030.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 858 lot 30",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00858-0032",
+  "lotToday": null,
+  "bin": [
+   "1016905"
+  ],
+  "gameId": [
+   829
+  ],
+  "address": "41 East 28th Street",
+  "name": null,
+  "built": 1910,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 22.9,
+  "storeys": 7,
+  "footprint": "as in the game",
+  "use": "offices or apartments, shops below",
+  "front": "Light gray front in three bays: a wide dark window band in the middle and a single window each side on every floor, plain flat parapet; shop fronts with red signs, partly behind trees.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00858/0032.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 858 lot 32",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00858-0034",
+  "lotToday": null,
+  "bin": [
+   "1016906"
+  ],
+  "gameId": [
+   1932
+  ],
+  "address": "45 East 28th Street",
+  "name": null,
+  "built": 1925,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 16.3,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "shop, floors above",
+  "front": "Red brick, 3 bays of double-hung windows with light lintels, patterned brick and light cornice at the top; wide second-floor window and a shop with a blue awning.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00858/0034.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 858 lot 34",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00858-0041",
+  "lotToday": [
+   45
+  ],
+  "bin": [
+   "1016908"
+  ],
+  "gameId": [
+   3517,
+   3518
+  ],
+  "address": "414 Park Avenue South",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2008,
+  "heightM": 14.3,
+  "storeys": 4,
+  "footprint": [
+   {
+    "bin": "1016908",
+    "areaM2": 147,
+    "outline": [
+     [
+      252.8,
+      -474.7
+     ],
+     [
+      276,
+      -474.7
+     ],
+     [
+      276,
+      -468.5
+     ],
+     [
+      256.4,
+      -468.4
+     ],
+     [
+      252.8,
+      -468.4
+     ],
+     [
+      252.5,
+      -468.4
+     ],
+     [
+      252.5,
+      -474.7
+     ],
+     [
+      252.8,
+      -474.7
+     ]
+    ]
+   }
+  ],
+  "use": "shop, floors above",
+  "front": "Light gray front: one wide ribbon window on each upper floor, window air conditioners, parapet with a small pointed center; shop floor in shade.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00858/0041.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 858 lot 41",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Year built: no record."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented building here. (5 and 7 storeys over these lots). A 4-storey house of about 14 m with wide ribbon windows stood here."
+ },
+ {
+  "lot": "1-00858-0042",
+  "lotToday": [
+   45
+  ],
+  "bin": [
+   "1016909"
+  ],
+  "gameId": [
+   3517,
+   3518
+  ],
+  "address": "416 Park Avenue South",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2008,
+  "heightM": 14.3,
+  "storeys": 4,
+  "footprint": [
+   {
+    "bin": "1016909",
+    "areaM2": 148,
+    "outline": [
+     [
+      276,
+      -481.1
+     ],
+     [
+      276,
+      -474.7
+     ],
+     [
+      252.8,
+      -474.7
+     ],
+     [
+      252.8,
+      -481.1
+     ],
+     [
+      276,
+      -481.1
+     ]
+    ]
+   }
+  ],
+  "use": "shop, floors above",
+  "front": "Brick front, red-brown to tan in the pictures, with one window per floor, a fire escape at one side, and a shop with a long white sign.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00858/0042.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 858 lot 42",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: '...ORA' / 'ALO...'.",
+   "Which side the fire escape belongs to is not certain."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented building here. (5 and 7 storeys). A narrow 4-storey brick house of about 14 m stood here."
+ },
+ {
+  "lot": "1-00858-0043",
+  "lotToday": [
+   45
+  ],
+  "bin": [
+   "1016910"
+  ],
+  "gameId": [
+   3517,
+   3518
+  ],
+  "address": "418 Park Avenue South",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2008,
+  "heightM": 14,
+  "storeys": 4,
+  "footprint": [
+   {
+    "bin": "1016910",
+    "areaM2": 140,
+    "outline": [
+     [
+      275.9,
+      -487.1
+     ],
+     [
+      276,
+      -485.1
+     ],
+     [
+      276,
+      -481.1
+     ],
+     [
+      252.8,
+      -481.1
+     ],
+     [
+      252.7,
+      -487.1
+     ],
+     [
+      275.9,
+      -487.1
+     ]
+    ]
+   }
+  ],
+  "use": "shop, floors above",
+  "front": "White or light front with long horizontal windows on the upper floors, awnings over the shops; much of it behind a street tree.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00858/0043.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 858 lot 43",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Year built: no record."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented building here. (5 and 7 storeys). A narrow light-colored house of 4 storeys, about 14 m, stood here."
+ },
+ {
+  "lot": "1-00858-0045",
+  "lotToday": null,
+  "bin": [],
+  "gameId": [],
+  "address": "420-422 Park Avenue South, SW corner of E 29th St",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": null,
+  "heightM": 9.1,
+  "storeys": 1,
+  "footprint": "not known",
+  "use": "bank",
+  "front": "One tall storey with a rounded corner: a deep light band with a dark stripe and lettering around the top, gray piers and tall narrow windows below, glass doors at the corner.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00858/0045.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 858 lot 45",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The records list it (BIN 1016911, 5.8 m, demolished 2008) but mark it as not standing in 1974; its year is unknown. Record outline about x 252.7..275.9, z -500.5..-487.1.",
+   "1980s sign: bank lettering on the band."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented building here. (5, 7 and 13 storeys over this corner). A single-storey bank with a rounded corner stood here, 30 ft (9.1 m) in the 2007 demolition filing."
+ },
+ {
+  "lot": "1-00858-0046",
+  "lotToday": [
+   45
+  ],
+  "bin": [
+   "1016912"
+  ],
+  "gameId": [
+   3517,
+   3516
+  ],
+  "address": "48 East 29th Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2008,
+  "heightM": 12.8,
+  "storeys": "5 in the photograph (demolition filing 4)",
+  "footprint": [
+   {
+    "bin": "1016912",
+    "areaM2": 174,
+    "outline": [
+     [
+      252.7,
+      -498.2
+     ],
+     [
+      252.7,
+      -487.1
+     ],
+     [
+      252.8,
+      -481.1
+     ],
+     [
+      252.8,
+      -474.7
+     ],
+     [
+      252.5,
+      -474.7
+     ],
+     [
+      245.4,
+      -474.7
+     ],
+     [
+      245.2,
+      -498.2
+     ],
+     [
+      252.7,
+      -498.2
+     ]
+    ]
+   }
+  ],
+  "use": "shop, floors above",
+  "front": "Dark red brick row house, 3 bays: a top row of small square windows under a light cornice, floors with light flat hoods, a stoop up to a pointed-arch doorway with light surround at the right.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00858/0046.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 858 lot 46",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Storeys: photograph 5 levels, demolition filing 4 (40 ft)."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented building here. A narrow dark brick row house of about 13 m with a stoop and a pointed-arch door stood here."
+ },
+ {
+  "lot": "1-00858-0047",
+  "lotToday": [
+   45
+  ],
+  "bin": [
+   "1016913"
+  ],
+  "gameId": [
+   3516
+  ],
+  "address": "46 East 29th Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2008,
+  "heightM": 16.5,
+  "storeys": 5,
+  "footprint": [
+   {
+    "bin": "1016913",
+    "areaM2": 155,
+    "outline": [
+     [
+      245.2,
+      -498.2
+     ],
+     [
+      245.4,
+      -474.7
+     ],
+     [
+      245.4,
+      -474.2
+     ],
+     [
+      239.4,
+      -474.2
+     ],
+     [
+      239.4,
+      -475.8
+     ],
+     [
+      239.1,
+      -499.8
+     ],
+     [
+      245.2,
+      -499.9
+     ],
+     [
+      245.2,
+      -498.2
+     ]
+    ]
+   }
+  ],
+  "use": "shop, floors above",
+  "front": "Dark gray painted front, 3 bays of double-hung windows on three upper floors, flat cornice; light cream two-storey shop front below with large windows and three small arched awnings.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00858/0047.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 858 lot 47",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong building",
+  "why": "The game has an invented building here. (13 storeys). A 5-storey row house of about 16.5 m stood here."
+ },
+ {
+  "lot": "1-00858-0048",
+  "lotToday": [
+   45
+  ],
+  "bin": [
+   "1016914"
+  ],
+  "gameId": [
+   3516
+  ],
+  "address": "44 East 29th Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2008,
+  "heightM": 16.5,
+  "storeys": 5,
+  "footprint": [
+   {
+    "bin": "1016914",
+    "areaM2": 147,
+    "outline": [
+     [
+      239.1,
+      -499.8
+     ],
+     [
+      239.4,
+      -475.8
+     ],
+     [
+      237.8,
+      -474.3
+     ],
+     [
+      235.7,
+      -474.3
+     ],
+     [
+      234.1,
+      -476.4
+     ],
+     [
+      234.1,
+      -478.6
+     ],
+     [
+      235.8,
+      -480.1
+     ],
+     [
+      235.8,
+      -483.4
+     ],
+     [
+      232.7,
+      -483.3
+     ],
+     [
+      232.5,
+      -499.8
+     ],
+     [
+      239.1,
+      -499.8
+     ]
+    ]
+   }
+  ],
+  "use": "shop, floors above",
+  "front": "Brown brick, one wide horizontal window on each of the four upper floors, plain flat top; shop with signs.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00858/0048.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 858 lot 48",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: 'SIGNS'."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented building here. (13 storeys). A 5-storey brick house of about 16.5 m stood here."
+ },
+ {
+  "lot": "1-00858-0049",
+  "lotToday": null,
+  "bin": [
+   "1016915"
+  ],
+  "gameId": [
+   1388
+  ],
+  "address": "40-42 East 29th Street",
+  "name": null,
+  "built": 1919,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 36.4,
+  "storeys": 10,
+  "footprint": "as in the game",
+  "use": "offices, shop below",
+  "front": "Light tan masonry loft with wide dark multi-pane windows in a regular grid over a light two-storey base; plain light side wall shows at the side.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00858/0049.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 858 lot 49",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00858-0052",
+  "lotToday": null,
+  "bin": [
+   "1016916"
+  ],
+  "gameId": [],
+  "address": "36 East 29th Street",
+  "name": null,
+  "built": 1920,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": 2018,
+  "heightM": 16.5,
+  "storeys": 5,
+  "footprint": [
+   {
+    "bin": "1016916",
+    "areaM2": 188,
+    "outline": [
+     [
+      213.8,
+      -500.2
+     ],
+     [
+      214.1,
+      -475.3
+     ],
+     [
+      214.2,
+      -469.9
+     ],
+     [
+      213.3,
+      -469.9
+     ],
+     [
+      208,
+      -469.9
+     ],
+     [
+      207.9,
+      -471.8
+     ],
+     [
+      207.8,
+      -481.6
+     ],
+     [
+      207.6,
+      -500.2
+     ],
+     [
+      210.5,
+      -500.2
+     ],
+     [
+      213.8,
+      -500.2
+     ]
+    ]
+   }
+  ],
+  "use": "shop, floors above",
+  "front": "Dark blue-gray painted front with horizontal siding lines, 3 bays of white-framed double-hung windows on three floors, dark cornice; wide second-floor show window over a shop.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00858/0052.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 858 lot 52",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: '... STAMP SEAL CO, RUBBER STAMPS'."
+  ],
+  "verdict": "missing",
+  "why": "The game has nothing here. A 5-storey house of about 16.5 m with a dark painted front stood here."
+ },
+ {
+  "lot": "1-00858-0053",
+  "lotToday": null,
+  "bin": [
+   "1016917"
+  ],
+  "gameId": [],
+  "address": "34 East 29th Street",
+  "name": null,
+  "built": 1910,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": 2018,
+  "heightM": 25.6,
+  "storeys": 6,
+  "footprint": [
+   {
+    "bin": "1016917",
+    "areaM2": 222,
+    "outline": [
+     [
+      207.6,
+      -500.2
+     ],
+     [
+      207.8,
+      -481.6
+     ],
+     [
+      207.9,
+      -471.8
+     ],
+     [
+      200.1,
+      -471.7
+     ],
+     [
+      200.1,
+      -475.9
+     ],
+     [
+      200,
+      -484.9
+     ],
+     [
+      199.8,
+      -500.1
+     ],
+     [
+      207.6,
+      -500.2
+     ]
+    ]
+   }
+  ],
+  "use": "shop, floors above",
+  "front": "Light gray-tan brick, 3 bays: tall round-arched composition over the middle floors, small square windows under the cornice; shop with a long light sign.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00858/0053.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 858 lot 53",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: '... CARPETS ...'."
+  ],
+  "verdict": "missing",
+  "why": "The game has nothing here. A 6-storey light brick loft of about 25.6 m with arched windows stood here."
+ },
+ {
+  "lot": "1-00858-0054",
+  "lotToday": null,
+  "bin": [
+   "1016918"
+  ],
+  "gameId": [],
+  "address": "30 East 29th Street",
+  "name": null,
+  "built": 1903,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": 2018,
+  "heightM": 26.5,
+  "storeys": "5 in the photograph (demolition filing 6)",
+  "footprint": [
+   {
+    "bin": "1016918",
+    "areaM2": 416,
+    "outline": [
+     [
+      199.8,
+      -500.1
+     ],
+     [
+      200,
+      -484.9
+     ],
+     [
+      200.1,
+      -475.9
+     ],
+     [
+      197.7,
+      -475.9
+     ],
+     [
+      197.8,
+      -470.4
+     ],
+     [
+      189.4,
+      -470.4
+     ],
+     [
+      189.3,
+      -476
+     ],
+     [
+      184.7,
+      -475.9
+     ],
+     [
+      184.7,
+      -480
+     ],
+     [
+      184.6,
+      -490.5
+     ],
+     [
+      184.5,
+      -500
+     ],
+     [
+      199.8,
+      -500.1
+     ]
+    ]
+   }
+  ],
+  "use": "hotel",
+  "front": "Wide light tan-gray front with evenly spaced windows, about eight across: round-arched windows on the top floor between two bracketed cornices, banded ground floor, entrance canopy and a vertical sign.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00858/0054.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 858 lot 54",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Storeys: photograph 5, demolition filing 6 (72 ft); a basement or attic may explain it.",
+   "1980s vertical hotel sign, not readable."
+  ],
+  "verdict": "missing",
+  "why": "The game has nothing here. A light masonry hotel of about 26.5 m with an arched top floor stood here."
+ },
+ {
+  "lot": "1-00858-0056",
+  "lotToday": null,
+  "bin": [
+   "1016919"
+  ],
+  "gameId": [
+   1150
+  ],
+  "address": "28 East 29th Street",
+  "name": null,
+  "built": 1970,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 25.2,
+  "storeys": 3,
+  "footprint": "as in the game",
+  "use": "offices or residence",
+  "front": "Low modern front: white ground floor with a door, above it two floors of black wall with white-framed many-paned windows; flat top.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00858/0056.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 858 lot 56",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Built 1970 and 7 floors today (altered 2000): probably raised later. Height in 1974 about 3 storeys, not measured."
+  ],
+  "verdict": "wrong front",
+  "why": "The game has 7 storeys and 25.2 m; the photograph shows 3 storeys."
+ },
+ {
+  "lot": "1-00858-0058",
+  "lotToday": null,
+  "bin": [
+   "1016920"
+  ],
+  "gameId": [
+   3693
+  ],
+  "address": "89-95 Madison Avenue, SE corner of E 29th St",
+  "name": "The Emmet Building",
+  "built": "1911-1912",
+  "builtSource": "landmark record (LPC)",
+  "demolished": null,
+  "heightM": 65.9,
+  "storeys": 16,
+  "footprint": "as in the game",
+  "use": "offices",
+  "front": "Light limestone and terracotta skyscraper: tall continuous piers with dark window strips, richly ornamented arched top floors and heavy crowning cornice, stone base with large columns and openings.",
+  "sides": "E 29th St side the same system.",
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00858/0058.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 858 lot 58",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00858-0078",
+  "lotToday": null,
+  "bin": [
+   "1016921"
+  ],
+  "gameId": [
+   1368
+  ],
+  "address": "259-263 Fifth Avenue, SE corner of E 29th St",
+  "name": null,
+  "built": "1928-1929",
+  "builtSource": "landmark record (LPC)",
+  "demolished": null,
+  "heightM": 101.2,
+  "storeys": 25,
+  "footprint": "as in the game",
+  "use": "offices, shops below",
+  "front": "Art Deco tower: dark brick with continuous bands of windows in wide bays, setbacks at the top, light shop base.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00858/0078.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 858 lot 78",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "A tree hides part of the left side."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00858-7501",
+  "lotToday": null,
+  "bin": [
+   "1016902"
+  ],
+  "gameId": [
+   189
+  ],
+  "address": "31 East 28th Street",
+  "name": null,
+  "built": 1913,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 46.2,
+  "storeys": "12 (records)",
+  "footprint": "as in the game",
+  "use": "offices",
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [],
+  "confidence": "D",
+  "openQuestions": [
+   "No photograph of its own; only a light stone edge shows beside No. 29."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00858-7502",
+  "lotToday": null,
+  "bin": [
+   "1016907"
+  ],
+  "gameId": [
+   463
+  ],
+  "address": "404 Park Avenue South, NW corner of E 28th St",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": null,
+  "heightM": 62.3,
+  "storeys": "16 (records)",
+  "footprint": "as in the game",
+  "use": "offices",
+  "front": "Tall light masonry building; only an edge of it shows, with rows of windows and band courses.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00858/0041.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 858 lot 41",
+    "date": "c. 1982-1987",
+    "shows": "a narrow part, at the left edge",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Seen only at the edge of lot 41's photograph; storeys and base not visible."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00858-7503",
+  "lotToday": null,
+  "bin": [
+   "1080773"
+  ],
+  "gameId": [
+   3415
+  ],
+  "address": "15-17 East 28th Street (Hotel Seville, western part)",
+  "name": "Hotel Seville",
+  "built": "1901-1907 (two campaigns)",
+  "builtSource": "landmark record (LPC)",
+  "demolished": null,
+  "heightM": 39.4,
+  "storeys": 10,
+  "footprint": "as in the game",
+  "use": "hotel",
+  "front": "Seen from behind across the empty lot: a tan brick wall with rows of round-headed and square windows.",
+  "sides": "West side wall: tan brick, many windows.",
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00858/0008.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 858 lot 8",
+    "date": "c. 1982-1987",
+    "shows": "west side wall, behind the empty lot",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Street front not photographed; landmark record: Beaux-Arts red brick and limestone."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00858-7503",
+  "lotToday": null,
+  "bin": [
+   "1080776"
+  ],
+  "gameId": [
+   3416
+  ],
+  "address": "90-94 Madison Avenue, SW corner of E 29th St (Hotel Seville)",
+  "name": "Hotel Seville",
+  "built": "1901-1904",
+  "builtSource": "landmark record (LPC)",
+  "demolished": null,
+  "heightM": 46.3,
+  "storeys": "14 (records)",
+  "footprint": "as in the game",
+  "use": "hotel",
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [],
+  "confidence": "D",
+  "openQuestions": [
+   "No photograph; landmark record: Beaux-Arts red brick and limestone."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00858-7503",
+  "lotToday": null,
+  "bin": [
+   "1080775"
+  ],
+  "gameId": [
+   3956
+  ],
+  "address": "86-88 Madison Avenue",
+  "name": null,
+  "built": 1904,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 16.8,
+  "storeys": "5 (demolition filing)",
+  "footprint": "as in the game",
+  "use": "not known",
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [],
+  "confidence": "D",
+  "openQuestions": [
+   "No photograph. Height 16.8 m; the 2001 demolition filing gives 5 storeys, 60 ft. The records list the same building also under lot 1."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ }
+]

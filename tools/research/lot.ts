@@ -31,7 +31,8 @@ const lpc = (c.lpc.get(String(block)) ?? []).filter((r) => !only.size || only.ha
 // game buildings on this block's ground that rest on nothing the records say stood in 1974
 const all = c.buildings.filter((b) => b.block === block);
 const loose = only.size ? [] : game.filter((g) => !used.has(g.id) && all.some((b) => overlap(b.poly, g.poly) > 0.3 * g.area)).map((g) => ({ id: g.id, x: Math.round(g.c[0]), z: Math.round(g.c[1]), areaM2: Math.round(g.area), heightM: +g.heightM.toFixed(1), floors: g.floors, year: g.year, style: g.style, standIn: g.standIn }));
-const lotNos = [...new Set([...list.map((b) => b.lot), ...lots.map((l) => l.lot)])].filter((l) => l < 1000).sort((a, b) => a - b);
+const lotNos = [...new Set([...list.map((b) => b.lot), ...lots.map((l) => l.lot), ...jobList.map((j) => j.lot)])] // lots known only from a filing: houses lost before 1996
+ .filter((l) => l < 1000).sort((a, b) => a - b);
 const photos = lotNos.map((l) => ({ lot: l, links: photoLinks(block, l) }));
 if (args.includes('--photos')) {
   const dir = path.join(CACHE, 'photos', String(block)); fs.mkdirSync(dir, { recursive: true });

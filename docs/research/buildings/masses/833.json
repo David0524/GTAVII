@@ -1,0 +1,55 @@
+{
+ "note": "Block 833: what stood there in 1974 instead of the invented buildings. Metres above the sidewalk, rings in world x, z. \"replaces\" lists every game building on the same ground.",
+ "source": "docs/research/buildings/833.json",
+ "buildings": [
+  {
+   "building": 900038,
+   "new": true,
+   "replaces": [],
+   "lot": "833/45",
+   "name": null,
+   "address": "314 Fifth Avenue",
+   "built": 1910,
+   "storeys": 5,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "parts": [
+    {
+     "id": "body",
+     "top": 20.7,
+     "ring": [
+      [
+       -35.5,
+       -728.5
+      ],
+      [
+       -35.5,
+       -720.5
+      ],
+      [
+       -56.3,
+       -720.6
+      ],
+      [
+       -65.9,
+       -720.7
+      ],
+      [
+       -65.9,
+       -728.7
+      ],
+      [
+       -49.7,
+       -728.6
+      ],
+      [
+       -35.5,
+       -728.5
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

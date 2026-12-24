@@ -1,0 +1,591 @@
+[
+ {
+  "lot": "1-00857-0001",
+  "lotToday": null,
+  "bin": [
+   "1016882"
+  ],
+  "gameId": [
+   708
+  ],
+  "address": "233 Fifth Avenue, NE corner of E 27th St",
+  "name": null,
+  "built": "c. 1850, altered 1914",
+  "builtSource": "landmark record (LPC)",
+  "demolished": null,
+  "heightM": 19.3,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "shop, floors above",
+  "front": "Brownish corner house, 3 bays on Fifth: the second and third floors form one composition with a large round-arched window in the middle third-floor bay, narrow openings beside it and reddish trim; band cornice, then two floors of single windows in grayer masonry and a flat cornice. Dark shop front.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00857/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 857 lot 1",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The E 27th St side is in shadow and not readable.",
+   "1980s sign: a small white sign in the second-floor middle window."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00857-0002",
+  "lotToday": null,
+  "bin": [
+   "1016883"
+  ],
+  "gameId": [
+   3356
+  ],
+  "address": "235-237 Fifth Avenue",
+  "name": null,
+  "built": "1911-1912",
+  "builtSource": "landmark record (LPC)",
+  "demolished": null,
+  "heightM": 27.3,
+  "storeys": 7,
+  "footprint": "as in the game",
+  "use": "offices, shop below",
+  "front": "Light stone front with one wide group of several windows on each floor, divided by thin piers, much of it in deep shade; flat top with an uneven roofline behind.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00857/0002.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 857 lot 2",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Photograph very dark: base, shop front and ornament cannot be read.",
+   "Landmark record: Neoclassical limestone, Trowbridge & Ackermann."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00857-0004",
+  "lotToday": null,
+  "bin": [],
+  "gameId": [],
+  "address": "239-241 Fifth Avenue",
+  "name": null,
+  "built": "c. 1850, altered 1953",
+  "builtSource": "landmark record (LPC)",
+  "demolished": null,
+  "heightM": 16.8,
+  "storeys": "4 (demolition filing)",
+  "footprint": "not known",
+  "use": "shop or offices, floors above (seen only in part)",
+  "front": "Low light-colored front with rows of dark windows over a dark ground floor; only a part of it shows, in shade, beside No. 235-237.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00857/0002.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 857 lot 2",
+    "date": "c. 1982-1987",
+    "shows": "part of the front, at the left edge",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Not in the building records as standing in 1974; known from the landmark record, the demolition filing and the edge of lot 2's photograph.",
+   "Bays, window type and cornice cannot be read; no photograph of its own."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented 13-storey cast-iron loft of 46.7 m. A low house of 4 storeys, about 16.8 m (55 ft in the 2008 demolition filing), stood here; the landmark record gives granite and glass."
+ },
+ {
+  "lot": "1-00857-0006",
+  "lotToday": null,
+  "bin": [
+   "1016885"
+  ],
+  "gameId": [
+   3379
+  ],
+  "address": "1 East 27th Street",
+  "name": "former Reform Club",
+  "built": "1890-1891, altered c. 1900",
+  "builtSource": "landmark record (LPC)",
+  "demolished": null,
+  "heightM": 19.2,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "shop, floors above",
+  "front": "Gray-tan stuccoed or stone front, 3 bays: wide dark second-floor window under a heavy projecting ledge, arched windows with curved hood mouldings on the third and fourth floors, small top-floor windows under a dark cornice. Shop front with three framed openings, light with dark red trim.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00857/0006.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 857 lot 6",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: '... ANTIQUES ...'."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00857-0007",
+  "lotToday": null,
+  "bin": [
+   "1016886"
+  ],
+  "gameId": [
+   3761
+  ],
+  "address": "3-7 East 27th Street",
+  "name": "The Broztell",
+  "built": "1903-1905, altered 1914",
+  "builtSource": "landmark record (LPC)",
+  "demolished": null,
+  "heightM": 45.4,
+  "storeys": 12,
+  "footprint": "as in the game",
+  "use": "hotel",
+  "front": "Beaux-Arts: three-storey light rusticated limestone base with arched openings and a cornice band; dark brick shaft with rows of windows and small projecting balconies; light ornamented top floors. Plain tan brick west side wall shows above No. 1.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00857/0007.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 857 lot 7",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Number of bays cannot be counted for certain at this angle."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00857-0017",
+  "lotToday": null,
+  "bin": [
+   "1016887"
+  ],
+  "gameId": [
+   1126
+  ],
+  "address": "62 Madison Avenue, NW corner of E 27th St",
+  "name": "The Madison Hotel",
+  "built": 1903,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 41.4,
+  "storeys": 11,
+  "footprint": "as in the game",
+  "use": "hotel, shops below",
+  "front": "Narrow light front on Madison with two columns of windows with projecting hoods and balconies; long E 27th St side with many windows between vertical piers; light base with band cornices; top floors broken into gables or dormers. Red awnings and shop signs at street level.",
+  "sides": "E 27th St side is the long one, same design, in shade.",
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00857/0017.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 857 lot 17",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s signs and red awnings at the base, lettering not readable."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00857-0018",
+  "lotToday": null,
+  "bin": [
+   "1016888"
+  ],
+  "gameId": [
+   735
+  ],
+  "address": "66 Madison Avenue",
+  "name": null,
+  "built": 1910,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 52.9,
+  "storeys": 13,
+  "footprint": "as in the game",
+  "use": "offices or apartments, shop below",
+  "front": "Dark red-brown brick shaft with many closely spaced windows over a light stone base of about three storeys; stepped, projecting top. Dark shop fronts.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00857/0018.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 857 lot 18",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Lot 18's photograph also shows the narrow light corner hotel (No. 62) at its left; the dark front is taken to be No. 66.",
+   "Number of bays cannot be counted."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00857-0024",
+  "lotToday": null,
+  "bin": [
+   "1016889"
+  ],
+  "gameId": [
+   999
+  ],
+  "address": "63 Madison Avenue, E 27th to E 28th St",
+  "name": null,
+  "built": 1962,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 70.7,
+  "storeys": "not countable in the photograph (tax record 15)",
+  "footprint": "as in the game",
+  "use": "offices",
+  "front": "Large postwar slab: dark curtain wall divided by thin light vertical strips from street to flat roof; no cornice; a small step in the roofline on the long side.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00857/0024.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 857 lot 24",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Storeys: tax record 15, game 24 (70.7 m). The photograph is too dark to count; it looks like a tall slab. Compare with another photograph.",
+   "Base and entrance not readable."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00857-0038",
+  "lotToday": null,
+  "bin": [
+   "1016890"
+  ],
+  "gameId": [
+   3088
+  ],
+  "address": "386 Park Avenue South, NW corner of E 27th St",
+  "name": null,
+  "built": 1927,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 80.9,
+  "storeys": 20,
+  "footprint": "as in the game",
+  "use": "offices, shops below",
+  "front": "Light tan brick tower of single and paired windows in an even grid, stepping back near the top; two-storey white stone base with tall openings between slim piers under a cornice. Red awning at the corner.",
+  "sides": "E 27th St side long, same base and window grid.",
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00857/0038.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 857 lot 38",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: red awning on the Park Avenue South front, lettering not readable."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00857-0040",
+  "lotToday": null,
+  "bin": [],
+  "gameId": [],
+  "address": "390-396 Park Avenue South",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": null,
+  "heightM": 29.3,
+  "storeys": 8,
+  "footprint": "not known",
+  "use": "offices, shops below",
+  "front": "Masonry loft-like block: two-storey light stone base with dark openings and a band of windows; above it six floors of wide grouped windows, about four bays, in tan-gray brick; plain flat top, no big cornice. Plain light side wall with small windows.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00857/0040.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 857 lot 40",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The records mark BIN 1016891 as built and gone 2013, but the 1980s photograph and the 2010 demolition filing (8 storeys, 96 ft) show a building here; its record outline is about x 252.8..276.4, z -401.5..-375.1.",
+   "Year built unknown.",
+   "What stood north of it up to E 28th St (lot 46) has no record or photograph.",
+   "The caption's house number is cut off; 390 is from the demolition filing.",
+   "1980s sign on the side wall, not readable."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented 8-storey loft (29.2 m, covers 65%) and an invented 5-storey tenement (10%). The real building was 8 storeys, about 29 m (96 ft in the 2010 demolition filing), with a two-storey light stone base and wide grouped windows."
+ },
+ {
+  "lot": "1-00857-0062",
+  "lotToday": null,
+  "bin": [
+   "1016892"
+  ],
+  "gameId": [
+   654
+  ],
+  "address": "72 Madison Avenue",
+  "name": null,
+  "built": 1911,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 46.1,
+  "storeys": 12,
+  "footprint": "as in the game",
+  "use": "offices",
+  "front": "Light masonry loft front with slim vertical piers running up between groups of windows, a projecting flat cornice at the top and a plainer base with a band cornice; the lower half is in shade.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00857/0062.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 857 lot 62",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Number of bays and shop front not readable."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00857-0066",
+  "lotToday": null,
+  "bin": [
+   "1016894"
+  ],
+  "gameId": [
+   3790
+  ],
+  "address": "9-15 East 27th Street / 10-20 East 28th Street",
+  "name": "The Prince George and annex",
+  "built": "1904-1905 (hotel), 1912 (annex)",
+  "builtSource": "landmark record (LPC)",
+  "demolished": null,
+  "heightM": 47.1,
+  "storeys": 13,
+  "footprint": "as in the game",
+  "use": "hotel",
+  "front": "Beaux-Arts: light rusticated limestone base of about three storeys with a cornice; dark brick shaft with stacked projecting bays and balconies and light stone window surrounds; deep projecting cornice at the top.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00857/0066.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 857 lot 66",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Only one of the two street fronts is photographed (caption reads East 28); the other, and which part is the 1912 annex, are not compared.",
+   "1980s sign: red awning at street level."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00857-0075",
+  "lotToday": null,
+  "bin": [
+   "1016895"
+  ],
+  "gameId": [
+   1266
+  ],
+  "address": "4-8 East 28th Street",
+  "name": "The Latham",
+  "built": "1904",
+  "builtSource": "landmark record (LPC)",
+  "demolished": null,
+  "heightM": 46.5,
+  "storeys": 12,
+  "footprint": "as in the game",
+  "use": "hotel",
+  "front": "Beaux-Arts: white rusticated limestone base of about three storeys, arched openings and doorway on the ground floor, rectangular windows above, two cornice bands; dark brick shaft with many windows and columns of projecting bays up to a heavy cornice.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00857/0075.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 857 lot 75",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "A bus hides part of the ground floor."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00857-0076",
+  "lotToday": null,
+  "bin": [
+   "1016896"
+  ],
+  "gameId": [
+   2068
+  ],
+  "address": "243-249 Fifth Avenue, SE corner of E 28th St",
+  "name": null,
+  "built": "1926-1927",
+  "builtSource": "landmark record (LPC)",
+  "demolished": null,
+  "heightM": 88.6,
+  "storeys": 24,
+  "footprint": "as in the game",
+  "use": "offices",
+  "front": "Tall tower that steps back many times to a narrow crown; photographed almost in silhouette, so material, windows and ornament cannot be read.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00857/0076.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 857 lot 76",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Landmark record: neo-Gothic limestone, George F. Pelham; not visible in this photograph.",
+   "Storeys cannot be counted; 24 is from the records."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00857-7501",
+  "lotToday": null,
+  "bin": [
+   "1087536"
+  ],
+  "gameId": [
+   1217
+  ],
+  "address": "76 Madison Avenue, SW corner of E 28th St",
+  "name": null,
+  "built": 1911,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 54.3,
+  "storeys": "14 (tax record)",
+  "footprint": "as in the game",
+  "use": "offices or apartments",
+  "front": "Light masonry front with a close grid of windows between piers, taller than No. 72 beside it; only the upper part and a strip of the Madison front show, at the edge of the neighbor's photograph.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00857/0062.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 857 lot 62",
+    "date": "c. 1982-1987",
+    "shows": "part of the front, at the right edge",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "No photograph of its own; identified by its position north of No. 72 in that photograph.",
+   "Base, top and storey count not visible."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ }
+]

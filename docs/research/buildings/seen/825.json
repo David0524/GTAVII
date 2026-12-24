@@ -1,0 +1,260 @@
+{
+ "intro": "The block between Fifth and Sixth Avenues, W 23rd to W 24th Streets: 17 records of what stood there in 1974, 13 with a 1980s photograph and 4 without. No. 39-41 West 23rd Street was a parking lot from 1966 (the game has an invented tenement, 3432, on it), and the 1980s photograph of No. 732 Sixth Avenue (lot 82) shows a fenced parking lot with a small shed.",
+ "checkedBy": "a helper; the research lead checked the corners, the wrong and missing buildings and at least a tenth of the rest against the photographs",
+ "worst": [
+  20,
+  8,
+  31,
+  56,
+  7501
+ ],
+ "seen": {
+  "1": {
+   "address": "71 West 23rd Street (716-722 Sixth Avenue), NE corner of Sixth Avenue; rear 46-54 West 24th Street",
+   "storeys": "19",
+   "use": "Masonic building: offices and halls",
+   "front": "Tall tower: light stone base of about three storeys with large openings, a long dark brick shaft of single windows in close rows, a taller ornamented top under a projecting cornice. The white columned Masonic Hall on W 24th Street shows at the edge of the lot 71 picture.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "name": "Masonic Building and Masonic Hall",
+   "built": "1907-1913",
+   "builtSource": "landmark building database (LPC)",
+   "open": [
+    "The front of the Masonic Hall on 24th Street is seen only at a steep angle."
+   ]
+  },
+  "7": {
+   "address": "69 West 23rd Street",
+   "storeys": "4 (district report), with a two-level shop front",
+   "use": "shops, floors above",
+   "front": "Tan to red brick front, 4 window bands: a tall glazed wall on the second floor and a wide band of windows on each floor above, pale parapet with a small ornament; low shop front with striped awnings and signs.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "c. 1849-1851, new front 1914",
+   "builtSource": "LPC Ladies' Mile district report (1989)",
+   "open": [
+    "The records give 5 floors; the report counts 4 storeys.",
+    "1980s sign: a film developing shop."
+   ]
+  },
+  "8": {
+   "address": "67 West 23rd Street",
+   "storeys": "1",
+   "use": "shops",
+   "front": "One-storey taxpayer: small glass shop fronts and doors under yellow and dark sign boards, sidewalk sign stands.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "built": "1974",
+   "builtSource": "LPC Ladies' Mile district report (1989)",
+   "why": "The game has an invented 5-storey tenement of 18.7 m. The district report says a one-storey metal and glass taxpayer about 6 m wide was built here in 1974, after the old house was demolished in 1972.",
+   "open": [
+    "The city footprint record says 1920; the district report says 1974. In summer 1974 it may still have been a building site.",
+    "1980s signs: \"Films R Us\", passport photos, typesetting and printing."
+   ]
+  },
+  "9": {
+   "address": "61-65 West 23rd Street",
+   "storeys": "7",
+   "use": "shop, offices and lofts",
+   "front": "White cast-iron front: rows of closely set windows between small columns, a strong cornice over each floor and a deep top cornice; rusticated white end pier; dark shop front with \"65\" on it.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1886, altered 1894",
+   "builtSource": "LPC Ladies' Mile district report (1989)"
+  },
+  "12#1": {
+   "address": "53-57 West 23rd Street, through to West 24th Street",
+   "storeys": "12",
+   "use": "loft building",
+   "front": "Tall loft: light stone base of about three storeys with wide windows and a blank light panel over the ground floor; above, dark brick and terra cotta shaft with close light piers and many paired windows.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "bins": [
+    "1080679"
+   ],
+   "built": "1916-1917",
+   "builtSource": "LPC Ladies' Mile district report (1989)",
+   "open": [
+    "The top and cornice are cut off or seen at a steep angle.",
+    "Which of the three records of lot 12 is this front is inferred from the address caption."
+   ]
+  },
+  "12#2": {
+   "address": "49-51 West 23rd Street",
+   "storeys": "12 (records)",
+   "use": "loft building",
+   "front": null,
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "bins": [
+    "1080677"
+   ],
+   "built": "1911-1912",
+   "builtSource": "LPC Ladies' Mile district report (1989)",
+   "open": [
+    "No photograph of this front; see the district report for its design.",
+    "The match of this footprint record to the address is inferred from its position."
+   ]
+  },
+  "12#3": {
+   "address": "30-32 West 24th Street",
+   "storeys": "12 (records)",
+   "use": "loft building",
+   "front": null,
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "bins": [
+    "1080678"
+   ],
+   "built": "1910-1911",
+   "builtSource": "LPC Ladies' Mile district report (1989)",
+   "open": [
+    "No photograph of this front; see the district report for its design.",
+    "The match of this footprint record to the address is inferred from its position."
+   ]
+  },
+  "17": {
+   "address": "43-47 West 23rd Street, through to West 24th Street",
+   "storeys": "8",
+   "use": "store and loft building",
+   "front": "Pale limestone front, 3 wide bays between piers: two-storey base, tall middle storeys, round arches near the top and a dark projecting cornice; flags over the entrance; plain white side wall.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1893-1894",
+   "builtSource": "LPC Ladies' Mile district report (1989)"
+  },
+  "24": {
+   "address": "27-33 West 23rd Street, through to West 24th Street",
+   "storeys": "6",
+   "use": "store and loft building",
+   "front": "Wide dark brick and brownstone front in 6 bays: piers and colonnettes on every floor, paired windows, a heavy cornice with cresting; modern shop fronts with green signs.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1880-1881",
+   "builtSource": "LPC Ladies' Mile district report (1989)"
+  },
+  "28": {
+   "address": "25 West 23rd Street",
+   "storeys": "4",
+   "use": "shop, floors above",
+   "front": "Old light stuccoed house front: two upper floors with round-arched windows (one single, one paired bay), stone quoins and a dark bracketed cornice; a two-storey dark shop front with a row of windows and a large blue awning sign.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "c. 1860-1862",
+   "builtSource": "LPC Ladies' Mile district report (1989)",
+   "open": [
+    "1980s sign: \"The Food Park\"."
+   ]
+  },
+  "29": {
+   "address": "23 West 23rd Street",
+   "storeys": "4",
+   "use": "shop, floors above",
+   "front": "Narrow converted house: a shallow bowed window of four lights on the second floor, a row of four windows on each of the two floors above with moulded cornices between, ornate bracketed top cornice; white shop sign.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "c. 1860-1862",
+   "builtSource": "LPC Ladies' Mile district report (1989)",
+   "open": [
+    "1980s sign on the shop, not legible for certain."
+   ]
+  },
+  "31#1": {
+   "address": "200 Fifth Avenue (the whole block front from West 23rd to West 24th Street)",
+   "storeys": "15 (records)",
+   "use": "offices and showrooms",
+   "front": "Very large pale stone and brick block: heavy rusticated base of about three storeys, a long plain shaft with regular rows of single windows, a top stage of tall round arches under a deep bracketed cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "bins": [
+    "1015583"
+   ],
+   "name": "Fifth Avenue Building (Toy Center)",
+   "built": "1908-1909",
+   "builtSource": "LPC Ladies' Mile district report (1989)"
+  },
+  "31#2": {
+   "address": "Small record north of 200 Fifth Avenue, at West 24th Street",
+   "storeys": "not known (38 m high in the record)",
+   "use": "not known",
+   "front": null,
+   "confidence": "D",
+   "verdict": "missing",
+   "photos1980s": false,
+   "bins": [
+    "1000000"
+   ],
+   "why": "The game has nothing on this outline (115 m2, 38.1 m, gone 2016).",
+   "open": [
+    "The outline lies beyond the block line, over the street: it may be a bridge to 1107 Broadway. Not confirmed; check before building anything."
+   ]
+  },
+  "52": {
+   "address": "6 West 24th Street",
+   "storeys": "3",
+   "use": "restaurant or shop, floors above",
+   "front": "Small converted stable, cream painted: side piers with small gabled tops, 2 upper floors of small-paned casement windows, a hooded cornice on brackets; striped awning over a dark ground floor.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "c. 1860, new front 1909",
+   "builtSource": "LPC Ladies' Mile district report (1989)",
+   "open": [
+    "Trucks hide most of the ground floor."
+   ]
+  },
+  "56": {
+   "address": "14-18 West 24th Street",
+   "storeys": "6",
+   "use": "store and loft building",
+   "front": "Stone and dark metal loft front, 3 equal bays between light pilasters with wide triple windows, a cornice above the base and another below the single top storey.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1903-1904",
+   "builtSource": "LPC Ladies' Mile district report (1989)",
+   "open": [
+    "The game has 8 floors (30.3 m); the district report and the photograph show 6 storeys."
+   ]
+  },
+  "71": {
+   "address": "40-44 West 24th Street",
+   "storeys": "10",
+   "use": "store and loft building",
+   "front": "Limestone and brick loft, 4 bays of triple windows: heavy three-storey base under a cornice, a plain shaft and a single top storey; dark shop fronts.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1905-1906",
+   "builtSource": "LPC Ladies' Mile district report (1989)"
+  },
+  "7501": {
+   "address": "35-37 West 23rd Street",
+   "storeys": "5 (district report)",
+   "use": "store, floors above",
+   "front": null,
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "built": "1880",
+   "builtSource": "LPC Ladies' Mile district report (1989)",
+   "open": [
+    "No photograph under this lot number.",
+    "The game has 7 floors (23.2 m); the district report describes a five-storey stuccoed brick store: check."
+   ]
+  },
+  "20": {
+   "address": "39-41 West 23rd Street, through to West 24th Street",
+   "storeys": 0,
+   "use": "parking lot",
+   "front": "Open lot through the block with parked cars and a small light booth at the left; the bare dark brick side wall of the western neighbor, fire escapes and water tanks behind.",
+   "confidence": "B",
+   "verdict": "should not exist",
+   "why": "The game has an invented 6-storey house. The Ladies' Mile report gives a parking lot from 1966 on, and the 1980s photograph shows it.",
+   "noRecord": true,
+   "gameIds": [
+    3432
+   ],
+   "open": []
+  }
+ }
+}

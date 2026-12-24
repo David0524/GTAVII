@@ -1,0 +1,632 @@
+{
+ "intro": "Broadway to Sixth Avenue, W 42nd to W 43rd St: 32 records from 32 photographs. **Everything east of the Times Tower is invented in the game.** In reality: a twelve-storey office block with a rounded corner on Broadway, a ragged row of low shops with wall-sized signs along 42nd Street, one needle-thin tower in the middle of it, small old houses on Sixth Avenue, Henry Miller's Theater and dark lofts on 43rd. Trap: the city's footprints for Nos. 109 to 117 W 42nd are of shops built after 1990; the houses of 1974 were five storeys tall.",
+ "checkedBy": "the research lead, all 32 photographs",
+ "worst": [
+  5,
+  26,
+  57,
+  45,
+  38,
+  15,
+  20,
+  17,
+  18,
+  19,
+  29,
+  33,
+  34,
+  35,
+  36,
+  48
+ ],
+ "seen": {
+  "5": {
+   "address": "1472-1480 Broadway, NE corner of W 42nd St",
+   "storeys": 12,
+   "use": "offices, shops",
+   "front": "Dark red-brown brick with a rounded corner; two light lower storeys of wide windows above the shops, plain brick shaft of single windows in close rows, the two top storeys light and richly framed under a projecting cornice; shops and signs all round.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "The game has an invented corner. A twelve-storey office building with a rounded corner stood here until 1996, on the most visible corner of Times Square's south end.",
+   "name": "Longacre Building (name from memory, not checked)",
+   "noRecord": true,
+   "gameIds": [
+    3910
+   ],
+   "outline": [
+    [
+     -557.8,
+     -1564.6
+    ],
+    [
+     -506,
+     -1564.6
+    ],
+    [
+     -506,
+     -1595
+    ],
+    [
+     -566,
+     -1595
+    ],
+    [
+     -557.8,
+     -1564.6
+    ]
+   ],
+   "outlineFrom": "ASSUMED: Broadway line from today's lot, east and north lines estimated from the neighbors' lots",
+   "open": [
+    "Exact outline: not in the city data.",
+    "Height: the filing says 12 storeys and 100 ft, which is low for 12 storeys.",
+    "Year built: not found."
+   ]
+  },
+  "57": {
+   "address": "1482-1490 Broadway, SE corner of W 43rd St",
+   "storeys": 2,
+   "use": "shops under a sign structure",
+   "front": "Two low storeys of shops carrying a very tall, dark advertising structure over the corner, with one giant picture sign and a steel frame on top.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "The game has open ground or an invented house here. It was a low building used to carry a giant sign.",
+   "noRecord": true,
+   "gameIds": [
+    3910
+   ],
+   "open": [
+    "Outline: not in the city data.",
+    "Height of the sign structure: about 6 to 8 storeys by eye.",
+    "The picture is very dark."
+   ]
+  },
+  "12": {
+   "address": "145 West 42nd Street",
+   "storeys": 5,
+   "use": "shops, floors above",
+   "front": "Upper storeys covered by a dark metal grid screen, wide window below it, large signs, sign frame on the roof.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "An invented building stands here in the game. Five storeys, 60 ft by the filing of 1996.",
+   "noRecord": true,
+   "gameIds": [
+    3911
+   ],
+   "open": [
+    "Outline: not in the city data."
+   ],
+   "outline": [
+    [
+     -506,
+     -1595.3
+    ],
+    [
+     -499.6,
+     -1595.3
+    ],
+    [
+     -499.6,
+     -1564.5
+    ],
+    [
+     -506,
+     -1564.5
+    ],
+    [
+     -506,
+     -1595.3
+    ]
+   ],
+   "outlineFrom": "ASSUMED: three equal lots between the estimated line of 1472 Broadway and No. 139"
+  },
+  "13": {
+   "address": "143 West 42nd Street",
+   "storeys": 4,
+   "use": "shoe store",
+   "front": "Front of plain light stone slabs without windows, one small opening; shop front with a long sign.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "An invented building stands here in the game. Four storeys, 45 ft by the filing of 1996.",
+   "noRecord": true,
+   "gameIds": [
+    3911
+   ],
+   "open": [
+    "Outline: not in the city data.",
+    "1980s sign: a shoe store."
+   ],
+   "outline": [
+    [
+     -499.6,
+     -1595.3
+    ],
+    [
+     -493.2,
+     -1595.3
+    ],
+    [
+     -493.2,
+     -1564.5
+    ],
+    [
+     -499.6,
+     -1564.5
+    ],
+    [
+     -499.6,
+     -1595.3
+    ]
+   ],
+   "outlineFrom": "ASSUMED: three equal lots between the estimated line of 1472 Broadway and No. 139"
+  },
+  "14": {
+   "address": "141 West 42nd Street",
+   "storeys": 5,
+   "use": "shoe store, floors above",
+   "front": "Narrow light loft front: one wide three-part window per storey between slim piers, stepped parapet; long shop sign.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "An invented building stands here in the game. Five storeys, 60 ft by the filing of 1996.",
+   "noRecord": true,
+   "gameIds": [
+    3911
+   ],
+   "open": [
+    "Outline: not in the city data.",
+    "1980s sign: a shoe store."
+   ],
+   "outline": [
+    [
+     -493.2,
+     -1595.3
+    ],
+    [
+     -486.8,
+     -1595.3
+    ],
+    [
+     -486.8,
+     -1564.5
+    ],
+    [
+     -493.2,
+     -1564.5
+    ],
+    [
+     -493.2,
+     -1595.3
+    ]
+   ],
+   "outlineFrom": "ASSUMED: three equal lots between the estimated line of 1472 Broadway and No. 139"
+  },
+  "15": {
+   "address": "135-139 West 42nd Street",
+   "storeys": 2,
+   "use": "store",
+   "front": "Two tall storeys: the upper wall one blank panel of dark gray slabs in a red frame, for giant letters; all glass below with a canopy.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "The game has an invented 12-storey loft. This was a two-storey store with a wall-sized sign.",
+   "open": [
+    "1980s sign: a sporting goods chain. Was the panel there in 1974?"
+   ]
+  },
+  "17": {
+   "address": "133 West 42nd Street",
+   "storeys": 2,
+   "use": "shop",
+   "front": "Low front covered with dark flat panels and one vertical sign, a small stone balustrade above, an old curved roof behind it.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "Four low, separate shops stood where the game has one tenement of four storeys (Nos. 125 to 133).",
+   "open": [
+    "Age of the panels unknown."
+   ]
+  },
+  "18": {
+   "address": "131 West 42nd Street",
+   "storeys": 2,
+   "use": "shoe store",
+   "front": "Blank front of light vertical panels with giant letters, all glass below.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "See No. 133.",
+   "open": [
+    "Age of the panels unknown."
+   ]
+  },
+  "19": {
+   "address": "129 West 42nd Street",
+   "storeys": 2,
+   "use": "shoe store",
+   "front": "Blank light front with one sign and a dark cornice strip, all glass below.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "See No. 133.",
+   "open": [
+    "Age of the panels unknown."
+   ]
+  },
+  "20": {
+   "address": "125-127 West 42nd Street",
+   "storeys": 3,
+   "use": "restaurant in the 1980s",
+   "front": "Old brick front with one great round arch of light stone voussoirs over almost its whole width, brick gable above; large shop signs across the arch.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "See No. 133. This one had a grand brick and stone arch.",
+   "open": [
+    "What was it built as? Theater, hall or restaurant.",
+    "Storeys: filing says 3, 20 ft; the arch looks taller."
+   ]
+  },
+  "21": {
+   "address": "123 West 42nd Street",
+   "storeys": 2,
+   "use": "shoe store",
+   "front": "Front of dark square tiles without windows with one round white sign, glass below.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "The game has an invented tenement of five storeys.",
+   "open": [
+    "Age of the tiles unknown."
+   ]
+  },
+  "22": {
+   "address": "121 West 42nd Street",
+   "storeys": 2,
+   "use": "shop, through to W 43rd St",
+   "front": "White blank sign wall between tall light piers, open shop below.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "The game has an invented tenement. A low shop stood here.",
+   "open": [
+    "The city's own outline for this lot (775 m2) covers the neighbors too; not used.",
+    "It also reached W 43rd St by the record: not seen."
+   ],
+   "outline": [
+    [
+     -431.6,
+     -1595.3
+    ],
+    [
+     -426.2,
+     -1595.3
+    ],
+    [
+     -426.2,
+     -1564.5
+    ],
+    [
+     -431.6,
+     -1564.5
+    ],
+    [
+     -431.6,
+     -1595.3
+    ]
+   ],
+   "outlineFrom": "between the neighbors' recorded lots",
+   "noRecord": true,
+   "bins": [
+    "none"
+   ],
+   "gameIds": [
+    1165
+   ]
+  },
+  "23": {
+   "address": "119 West 42nd Street",
+   "storeys": 3,
+   "use": "steak house in the 1980s",
+   "front": "Light limestone front in 1930s style: fluted piers beside one tall carved panel, plain walls; big signs over the ground floor.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "The game has an invented tenement. A low limestone front of 1930s style stood here.",
+   "open": [
+    "Storeys: filing says 2."
+   ]
+  },
+  "24": {
+   "address": "117 West 42nd Street",
+   "storeys": 5,
+   "use": "shop, floors above",
+   "front": "Old dark brick house, three windows a storey with light quoins, heavy dark cornice; two lower storeys rebuilt as shop.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "The game has invented houses here. Five storeys, 50 ft (filing of 1990).",
+   "open": [
+    "The city's footprint is of a low shop built after 1990 on the same lot."
+   ]
+  },
+  "25": {
+   "address": "115 West 42nd Street",
+   "storeys": 5,
+   "use": "shop, floors above",
+   "front": "Light stone frame around one tall metal window field three storeys high; wide window over the shop.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "The game has invented houses here. Five storeys, 50 ft (filing of 1990).",
+   "open": [
+    "The city's footprint is of a low shop built after 1990 on the same lot."
+   ]
+  },
+  "26": {
+   "address": "113 West 42nd Street",
+   "storeys": "about 20, not counted for certain",
+   "use": "offices",
+   "front": "Needle-thin tower, hardly more than 8 m wide: dark brick, flat blank side walls standing free above its low neighbors, small stepped top; signs at street level.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "The game has an invented low house. A slender tower of about 20 storeys stood here, seen from all of Bryant Park.",
+   "open": [
+    "Height and storeys: not in the records; needs another photograph.",
+    "The city's footprint is of a low shop built after 1990 on the same lot."
+   ]
+  },
+  "27": {
+   "address": "111 West 42nd Street",
+   "storeys": 5,
+   "use": "shop, floors above",
+   "front": "Tan brick, three windows a storey, no cornice; second storey all glass; shop signs.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "The game has an invented building. Five storeys, 50 ft (filing of 1990).",
+   "open": [
+    "The city's footprint is of a low shop built after 1990 on the same lot."
+   ]
+  },
+  "28": {
+   "address": "109 West 42nd Street",
+   "storeys": 5,
+   "use": "shop, floors above",
+   "front": "Gray painted brick, three windows a storey in the two top floors, wide loft window with a curved dark cornice under them, more glass and signs below.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "The game has an invented building. Five storeys, 50 ft (filing of 1991).",
+   "bins": [
+    "1022597"
+   ],
+   "open": [
+    "The city's footprint is of a shop built after 1991 on the same lot."
+   ]
+  },
+  "131": {
+   "address": "107 West 42nd Street",
+   "storeys": 5,
+   "use": "shop, floors above",
+   "front": "Brick, two top floors with arched window heads, wide loft window with a curved cornice below them; red shop sign.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "The game has an invented building. Five storeys, 50 ft (filing of 1991).",
+   "noRecord": true,
+   "gameIds": [
+    1170
+   ],
+   "open": [
+    "Outline: not in the city data; next to No. 109, about 5 m wide."
+   ],
+   "outline": [
+    [
+     -378,
+     -1595.3
+    ],
+    [
+     -372.9,
+     -1595.3
+    ],
+    [
+     -372.9,
+     -1564.5
+    ],
+    [
+     -378,
+     -1564.5
+    ],
+    [
+     -378,
+     -1595.3
+    ]
+   ],
+   "outlineFrom": "between the neighbors' recorded lots, the two houses taken as equal"
+  },
+  "130": {
+   "address": "105 West 42nd Street",
+   "storeys": 5,
+   "use": "shop, floors above",
+   "front": "Dark front with wide windows in metal frames between slim stone piers, dark cornice; big slanting shop awning.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "The game has an invented building. Five storeys, 50 ft (filing of 1991).",
+   "noRecord": true,
+   "gameIds": [
+    1170
+   ],
+   "open": [
+    "Outline: not in the city data; next to the corner house, about 5 m wide."
+   ],
+   "outline": [
+    [
+     -372.9,
+     -1595.3
+    ],
+    [
+     -367.9,
+     -1595.3
+    ],
+    [
+     -367.9,
+     -1564.5
+    ],
+    [
+     -372.9,
+     -1564.5
+    ],
+    [
+     -372.9,
+     -1595.3
+    ]
+   ],
+   "outlineFrom": "between the neighbors' recorded lots, the two houses taken as equal"
+  },
+  "29": {
+   "address": "101-103 West 42nd Street, NW corner of Sixth Ave",
+   "storeys": 4,
+   "use": "shops, floors above",
+   "front": "Old corner house in dark paint, wide dark metal windows between light piers, dark cornice; signs in a band over the shops.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "The game has an invented tenement of five storeys on a different outline.",
+   "bins": [
+    "1080819",
+    "1080818"
+   ],
+   "open": [
+    "Storeys: filing says 2; the photograph shows about 4."
+   ]
+  },
+  "33": {
+   "address": "1111 Avenue of the Americas",
+   "storeys": 3,
+   "use": "restaurant, floors above",
+   "front": "Small old house: light stone cornice with a balustrade and a chimney on top, one wide upper window (boarded in the 1980s), dark shop front; subway entrance in front.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "A row of small old houses stood on Sixth Avenue; the game has invented ones.",
+   "bins": [
+    "1022598"
+   ],
+   "noRecord": true,
+   "gameIds": [
+    1170
+   ],
+   "open": [
+    "Year in the city record (2005) is wrong: the 1980s photograph shows an old house."
+   ]
+  },
+  "34": {
+   "address": "1113-1115 Avenue of the Americas",
+   "storeys": 2,
+   "use": "shops",
+   "front": "Two storeys of plain dark gray with one wide window; long curved awning.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "See 1111. Two low storeys here.",
+   "bins": [
+    "1080822",
+    "1080821"
+   ],
+   "open": [
+    "The record also has a third part on W 43rd St (1080820), not seen."
+   ]
+  },
+  "35": {
+   "address": "1117 Avenue of the Americas",
+   "storeys": 4,
+   "use": "shop, floors above",
+   "front": "White painted old house: three windows with projecting heads on the top storey, curved bay window of wood and glass below, dark shop front.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "See 1111. Four low storeys here."
+  },
+  "36": {
+   "address": "1119-1121 Avenue of the Americas, SW corner of W 43rd St",
+   "storeys": 4,
+   "use": "shops, offices",
+   "front": "Plain modern corner of white stone or brick, three storeys of continuous window bands, dark shop fronts.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "The game has an invented building. Four storeys, 60 ft by the filing."
+  },
+  "37": {
+   "address": "106 West 43rd Street",
+   "storeys": 2,
+   "use": "shop",
+   "front": "Small ornate front of light stone: three round-arched windows between columns, cornice with a balustrade and urns, shop below.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "The game has an invented building. A two-storey ornamental front stood here."
+  },
+  "38": {
+   "address": "108-116 West 43rd Street",
+   "storeys": 12,
+   "use": "lofts, offices",
+   "front": "Dark brick block of about twelve storeys with close rows of windows; its blank side wall carries one tall painted sign with many lines.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "The game has an invented building. Twelve storeys, 185 ft (filing of 1993).",
+   "heightM": 56.4,
+   "open": [
+    "The city's footprint is of a later low building on the same lot.",
+    "Photograph taken against the light."
+   ]
+  },
+  "137": {
+   "address": "104 West 43rd Street",
+   "storeys": 4,
+   "use": "shops, floors above",
+   "front": "Narrow old brick house, three windows a storey with light heads, dark cornice; two shop fronts.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "The game has an invented building. Four storeys by the photograph."
+  },
+  "45": {
+   "address": "124-130 West 43rd Street",
+   "storeys": 3,
+   "use": "theater",
+   "front": "Neo-Georgian: dark red brick and white terracotta; five tall arched windows with white keystones, pilasters, a long white entablature with small pediments at both ends, urns on white pedestals over the ground floor, white ground floor with a marquee.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "The game has an invented building. The theater's brick and white front stood here (it survives today in front of the new tower).",
+   "name": "Henry Miller's Theater",
+   "built": "1917-1918",
+   "builtSource": "landmark building database (LPC)",
+   "open": [
+    "Height: not in the records."
+   ]
+  },
+  "48": {
+   "address": "132-136 West 43rd Street",
+   "storeys": "about 10 to 12",
+   "use": "lofts, offices",
+   "front": "Dark loft block, plain brick side wall with scattered small windows above its lower neighbor.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "The game has an invented building of 14 storeys on another outline.",
+   "open": [
+    "Storeys: filing of 2004 says 2, which cannot be this building; count from another photograph.",
+    "City record name: Centure Building."
+   ]
+  },
+  "52": {
+   "address": "138-142 West 43rd Street",
+   "storeys": 4,
+   "use": "offices",
+   "front": "Modern front: four storeys of glass between slim white vertical fins, white frame.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "The game has open ground or an invented building. Four storeys, 40 ft (filing of 1997).",
+   "noRecord": true,
+   "gameIds": [
+    3911
+   ],
+   "open": [
+    "Outline: not in the city data.",
+    "Built before or after 1974? The style allows both."
+   ]
+  },
+  "1": {
+   "address": "1475 Broadway (One Times Square)",
+   "storeys": 22,
+   "use": "offices, sign tower",
+   "front": "Only the street level is visible: light stone piers, shop windows with posters.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "why": null,
+   "name": "Allied Chemical Tower in 1974 (from memory, not checked)",
+   "open": [
+    "Needs a period photograph of the whole tower: it was given a new skin in 1965 (tax record: altered 1965)."
+   ]
+  }
+ }
+}

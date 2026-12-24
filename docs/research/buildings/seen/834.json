@@ -1,0 +1,248 @@
+{
+ "intro": "Broadway to Fifth Avenue, W 32nd to W 33rd St: 22 entries, 18 from 1980s photographs (C) and 4 from records only (D). One game building is invented where a 7-storey commercial front stood; the W 33rd St photographs are very dark.",
+ "checkedBy": "a helper; the research lead checked the corners, the wrong and missing buildings and at least a tenth of the rest against the photographs",
+ "worst": [
+  69
+ ],
+ "seen": {
+  "1#1": {
+   "address": "Avenue of the Americas near W 32nd St, west structure",
+   "storeys": "1 (record)",
+   "use": null,
+   "front": null,
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Tiny 41 m2 structure of 3.7 m; the lot 1 photograph shows the open square and traffic and does not let it be identified."
+   ],
+   "photos1980s": false,
+   "bins": [
+    "1015842"
+   ]
+  },
+  "1#2": {
+   "address": "Avenue of the Americas near W 32nd St, east structure",
+   "storeys": "1 (record)",
+   "use": null,
+   "front": null,
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Tiny 41 m2 structure of 3.7 m; the lot 1 photograph shows the open square and traffic and does not let it be identified."
+   ],
+   "photos1980s": false,
+   "bins": [
+    "1087997"
+   ]
+  },
+  "11": {
+   "address": "1260-1268 Broadway, running from W 32nd to W 33rd St",
+   "storeys": 17,
+   "use": "hotel, shops below",
+   "front": "French Renaissance hotel of gray-looking brick and terracotta: many rows of windows, cornice bands, a tall ornamented mansard with a big central gable; chamfered corner to Broadway.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "name": "Hotel Martinique",
+   "built": "1897-1898, enlarged 1901-1903",
+   "builtSource": "landmark building database (LPC)"
+  },
+  "16": {
+   "address": "43-47 West 32nd Street",
+   "storeys": 12,
+   "use": "hotel",
+   "front": "Beaux-Arts hotel front: dark rusticated stone base of several floors, light shaft of paired windows, heavy bracketed cornice; vertical sign on the front.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "1980s vertical sign, not readable."
+   ],
+   "name": "Stanford Hotel"
+  },
+  "19": {
+   "address": "39-41 West 32nd Street",
+   "storeys": 17,
+   "use": "offices or hotel",
+   "front": "Tall narrow front of light stone with many small windows and a steep gabled top, dark lower floors.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "21": {
+   "address": "37 West 32nd Street",
+   "storeys": 6,
+   "use": "shop, floors above",
+   "front": "Narrow dark front with a black iron fire escape over the upper floors, dark cornice; wide white sign boards over a lit shop front.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "1980s signs, partly in Korean script or unreadable."
+   ]
+  },
+  "22": {
+   "address": "29 West 32nd Street",
+   "storeys": 12,
+   "use": "offices",
+   "front": "Tall block of light stone with a regular grid of small windows and a projecting cornice; the lower floors are in deep shade.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Base and entrance too dark to describe."
+   ],
+   "name": "Arcade Building"
+  },
+  "26": {
+   "address": "25-27 West 32nd Street",
+   "storeys": "8 or 9 (record 9, tax 6)",
+   "use": "shops and lofts",
+   "front": "Light gray stone front: center bays of dark metal windows between stone side strips, a row of small windows under a dark projecting cornice; dark two-storey base.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "28": {
+   "address": "23 West 32nd Street",
+   "storeys": 5,
+   "use": "shop or lofts, floors above",
+   "front": "Narrow dark cast-metal or painted front, 3 bays of windows per floor with flat bands between, dark flat cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "29": {
+   "address": "17-21 West 32nd Street",
+   "storeys": "13 (record)",
+   "use": "hotel",
+   "front": "Beaux-Arts hotel of rusticated limestone and brick with stacked bays and a heavy cornice; in the photograph mostly in shade and seen very obliquely.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "name": "Aberdeen Hotel (former)",
+   "built": "1902-1904",
+   "builtSource": "landmark building database (LPC)"
+  },
+  "33": {
+   "address": "11 West 32nd Street",
+   "storeys": 11,
+   "use": "offices or hotel",
+   "front": "Tall dark front with window bays between continuous piers, banded lower floors, flat top; small hanging sign low down.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "35": {
+   "address": "9 West 32nd Street",
+   "storeys": "5 (record)",
+   "use": "commercial",
+   "front": "Low front with a wide light sign band, a dark canopy and three narrow lit openings; a dark wall with a few small windows rises above and behind.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Storeys cannot be counted: only the low front reads clearly.",
+    "Record says altered 1988."
+   ]
+  },
+  "39": {
+   "address": "320-324 Fifth Avenue, NW corner of W 32nd St",
+   "storeys": 11,
+   "use": "offices, shops below",
+   "front": "White stone or terracotta block with a rounded corner, rows of windows, tall arcaded top floors and a projecting cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "48": {
+   "address": "330-334 Fifth Avenue, SW corner of W 33rd St",
+   "storeys": "15 or more (record 15)",
+   "use": "offices, shops below",
+   "front": "Cream brick or stone tower with a three-storey base of large windows, a plain grid of windows above and a stepped-back crown of several tiers.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The setback tiers make the storey count uncertain."
+   ]
+  },
+  "49": {
+   "address": "4 West 33rd Street",
+   "storeys": 12,
+   "use": "offices or lofts, shops below",
+   "front": "Very long, plain gray-tan masonry block with a dense regular grid of windows, flat cornice, dark base floors.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "66": {
+   "address": "36 West 33rd Street",
+   "storeys": "3 or 4 (record 4)",
+   "use": "shop, floors above",
+   "front": "Narrow light metal front: two floors of three-part windows, dark cornice, above it a high white panel with large lettering; shuttered dark shop front.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Is the white top panel a fourth storey or a sign parapet?"
+   ]
+  },
+  "69": {
+   "address": "42-46 West 33rd Street",
+   "storeys": 7,
+   "use": "lofts, shops below",
+   "front": "Gray-tan stone front with strong vertical piers and tall window bays, dark shop floor with signs; partly hidden by steam from the street.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "The game has an invented 5-storey tenement of 19 m. Here was a 7-storey stone-fronted commercial building (demolition filing 73 ft, record 23 m)."
+  },
+  "72": {
+   "address": "48 West 33rd Street",
+   "storeys": "3 (record)",
+   "use": "shop, floors above",
+   "front": "Low front with a dark band of windows over a red-brown shop front; top largely hidden by steam.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Storey count not visible."
+   ]
+  },
+  "73": {
+   "address": "50 West 33rd Street",
+   "storeys": "3 (record)",
+   "use": "shops",
+   "front": "Low commercial front: upper part clad in light ribbed metal with a large white emblem, brown bands and a glazed floor below; very dark.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "1980s sign: emblem not readable. Cladding may be later than 1974."
+   ]
+  },
+  "80": {
+   "address": "1270-1280 Broadway, SE corner of W 33rd St",
+   "storeys": 12,
+   "use": "offices, shops below",
+   "front": "Light gray-cream masonry block with a rounded corner, dense regular windows, a band course above the lower floors and a dark projecting cornice; shops all along the ground.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "name": "Wilson Building"
+  },
+  "7501#1": {
+   "address": "20-30 West 33rd Street",
+   "storeys": "13 (record)",
+   "use": null,
+   "front": null,
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "No photograph of this lot in the set."
+   ],
+   "photos1980s": false,
+   "bins": [
+    "1083633"
+   ]
+  },
+  "7501#2": {
+   "address": "W 33rd St, east of No. 20",
+   "storeys": "6 (record)",
+   "use": null,
+   "front": null,
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "No photograph of this lot in the set."
+   ],
+   "photos1980s": false,
+   "bins": [
+    "1083632"
+   ]
+  }
+ }
+}

@@ -1,0 +1,514 @@
+{
+ "intro": "Block 830, W 28th to W 29th St from Sixth Avenue across Broadway to Fifth Avenue: 39 records of what stood there in 1974; two real buildings are missing from the game and 5 records fall under invented ones. The 1980s photographs show open parking lots at lots 32 and 34 (about 7 West 28th St) and at 6, 10 and 32-34 West 29th St.",
+ "checkedBy": "a helper; the research lead checked the corners, the wrong and missing buildings and at least a tenth of the rest against the photographs",
+ "worst": [
+  17,
+  45,
+  44,
+  73,
+  69,
+  24
+ ],
+ "seen": {
+  "1": {
+   "address": "816 Sixth Avenue, NE corner of W 28th St",
+   "storeys": 5,
+   "use": "shop, floors above",
+   "front": "Tan painted or brick walls on both faces, 4 upper floors of dark single windows with projecting lintels, plain flat top. Black fire escape on the narrow Sixth Avenue front; shop fronts with sign boards wrap the corner.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The photograph shows 5 storeys; the records and the game have 4 (15.1 m).",
+    "1980s signs over the corner shop, not readable."
+   ]
+  },
+  "3": {
+   "address": "818-820 Sixth Avenue",
+   "storeys": 5,
+   "use": "shop, floors above",
+   "front": "Flat modern-looking curtain wall: 4 upper floors, each a continuous ribbon of metal-framed windows over light panels, divided by dark bands; dark top edge. Shop fronts with an awning below a white sign band.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Date of the glass and panel front is unknown: was it there in 1974?"
+   ]
+  },
+  "4": {
+   "address": "822 Sixth Avenue",
+   "storeys": 4,
+   "use": "restaurant, floors above",
+   "front": "Narrow dark brown brick front, one wide opening per floor: a flat-headed group of windows on top, a large segmental-arched window below it, a dark second floor. Dark cornice; white stucco restaurant front with round-arched door and window at street level.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "1980s sign: Pamplona.",
+    "Was the white arched restaurant front there in 1974?"
+   ]
+  },
+  "5": {
+   "address": "824-826 Sixth Avenue",
+   "storeys": 3,
+   "use": "shop, floors above",
+   "front": "Cream stone or painted front in two wide bays: top floor two single windows per bay, second floor a wide multi-part window per bay, carved ornament panels between floors and in the parapet; no projecting cornice. Black shop front across the ground floor.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "1980s sign: ABC Int'l Trading."
+   ]
+  },
+  "6": {
+   "address": "57 West 28th Street",
+   "storeys": 5,
+   "use": "loft, shop below",
+   "front": "Narrow dark front with 3 upper floors of three-part windows between light slender posts, patterned light spandrel bands between the floors, deep dark cornice. Dark two-storey base with the number 57 on a light pier.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "7": {
+   "address": "55 West 28th Street",
+   "storeys": 5,
+   "use": "shop, floors above",
+   "front": "Italianate row house of dark painted brick or stone, 3 upper floors of single windows with lintels, bracketed cornice, black fire escape across the front. Altered two-storey shop front below.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1859",
+   "builtSource": "landmark record (LPC)",
+   "name": "Tin Pan Alley",
+   "open": [
+    "The photograph shows 5 levels; records and game have 4.",
+    "1980s shop signs, mostly unreadable."
+   ]
+  },
+  "8": {
+   "address": "53 West 28th Street",
+   "storeys": 5,
+   "use": "shop, floors above",
+   "front": "Italianate row house of dark gray-green painted brick or stone, 3 upper floors of single windows with lintels, bracketed cornice, black fire escape with slanting ladders. Two-storey shop front with a large light sign panel with an arch shape, orange band below it.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1859",
+   "builtSource": "landmark record (LPC)",
+   "name": "Tin Pan Alley",
+   "open": [
+    "The photograph shows 5 levels; records have 4, the game 5."
+   ]
+  },
+  "9": {
+   "address": "51 West 28th Street",
+   "storeys": 5,
+   "use": "shop, floors above",
+   "front": "Dark painted brick, 3 upper floors of single windows with segmental or lintelled heads, projecting cornice, black fire escape. Dark shop front with wide glazing.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1852",
+   "builtSource": "landmark record (LPC)",
+   "name": "Tin Pan Alley",
+   "open": [
+    "Front is very dark in the photograph.",
+    "The photograph shows about 5 levels; records have 4, the game 5."
+   ]
+  },
+  "10": {
+   "address": "49 West 28th Street",
+   "storeys": 5,
+   "use": "shop, floors above",
+   "front": "Gray-green painted front, 3 upper floors of 4 round or segmental-headed windows, a tall parapet with a small triangular pediment in the middle, black fire escape. Dark cast base framing a large shop sign and window, stoop to one side.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1852",
+   "builtSource": "landmark record (LPC)",
+   "name": "Tin Pan Alley",
+   "open": [
+    "The photograph shows 5 levels; records have 4, the game 6 at 18.1 m."
+   ]
+  },
+  "11": {
+   "address": "47 West 28th Street",
+   "storeys": 5,
+   "use": "shop, floors above",
+   "front": "Cream or light gray painted row house, 3 upper floors of 3 windows with flat hoods, dark cornice. The second floor is covered by a flat light gray panel front; shop and a dark doorway at street level.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1852",
+   "builtSource": "landmark record (LPC)",
+   "name": "Tin Pan Alley",
+   "open": [
+    "The photograph shows 5 levels; records and game have 4.",
+    "1980s shop sign in blue, not fully readable."
+   ]
+  },
+  "12": {
+   "address": "45 West 28th Street",
+   "storeys": 5,
+   "use": "shop, floors above",
+   "front": "Light painted front with 3 upper floors, each one wide dark-framed multi-part window over a light band; second floor a projecting white box bay; shop front at street level.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "1980s sign: Daewon.",
+    "A one-storey rear part (second record on the lot) cannot be seen from the street."
+   ]
+  },
+  "13": {
+   "address": "43 West 28th Street",
+   "storeys": 5,
+   "use": "shops, floors above",
+   "front": "Light painted brick row house: 2 upper floors of 3 windows with dark hoods, dark cornice; below them a projecting angled bay window one storey high, then a dark shop storey and a sunken or ground shop, with steps at the right.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "14": {
+   "address": "41 West 28th Street",
+   "storeys": 5,
+   "use": "shop, floors above",
+   "front": "White painted upper part: 2 floors of 3 dark-framed windows and a dark cornice; below, 2 floors of wide dark windows separated by light panels; dark shop front.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "16": {
+   "address": "37-39 West 28th Street",
+   "storeys": 12,
+   "use": "lofts",
+   "front": "Tall narrow brick loft standing well above its neighbours: plain brick side wall, upper floors with light stone bands and rows of windows, flat top with a small roof house. Street front seen only at a steep angle and in shadow.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Storeys cannot be counted exactly; records say 12.",
+    "Number of bays and base not visible."
+   ]
+  },
+  "17": {
+   "address": "29-35 West 28th Street",
+   "storeys": 7,
+   "use": "parking garage",
+   "front": "Open-deck parking garage: continuous dark floor slots with a checkerboard screen of alternating white and green upright panels on every level. Vertical PARK sign at the east end; tall blank brick side wall.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "built": "1965",
+   "builtSource": "city footprint record",
+   "heightM": 21.3,
+   "why": "The game has invented buildings here (a 4-storey tenement, a 12-storey loft and a 2-storey commercial). The real one was a 7-storey parking garage (demolition filing: 70 ft) with a white and green checkered screen front.",
+   "open": [
+    "Height: demolition filing 70 ft (21 m), footprint record 18 m."
+   ]
+  },
+  "24": {
+   "address": "1185-1193 Broadway, NW corner of W 28th St",
+   "storeys": 1,
+   "use": "shops",
+   "front": "One tall storey with a flat roof and a deep plain gray parapet, a projecting canopy with sign boards along both streets, glazed shop fronts below.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "The game building here is invented. The real one was a single tall storey of shops (10 ft in the demolition filing, footprint record 4.6 m) covering the corner, with a deep gray parapet and sign canopy.",
+   "open": [
+    "1980s shop signs, not readable.",
+    "The parapet looks taller than the 10 ft of the filing."
+   ]
+  },
+  "27": {
+   "address": "1180 Broadway",
+   "storeys": 5,
+   "use": "shops, floors above",
+   "front": "Light cream cast-iron front, 4 upper floors of large double-hung windows between slim columns, a band at each floor, projecting cornice. Shop fronts with yellow and black sign boards.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1870",
+   "builtSource": "landmark record (LPC)",
+   "open": [
+    "1980s shop signs, only partly readable."
+   ]
+  },
+  "28": {
+   "address": "1178 Broadway, NE corner of W 28th St",
+   "storeys": 5,
+   "use": "shop, offices above",
+   "front": "Cream stone with horizontally banded piers: a narrow Broadway face with a 3-storey dark metal window bay, a cornice, then a top floor and a rounded gable with a small cartouche; long side on W 28th with single windows. Black shop sign band around the corner.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1901-1902",
+   "builtSource": "landmark record (LPC)",
+   "open": [
+    "1980s shop sign, not readable."
+   ]
+  },
+  "30": {
+   "address": "13-15 West 28th Street",
+   "storeys": 10,
+   "use": "offices or lofts",
+   "front": "Tall loft with a heavy, far-projecting top cornice and band courses; granite per the landmark record. The front is almost black in the photograph, so color, bays and base cannot be made out.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1895-1896",
+   "builtSource": "landmark record (LPC)",
+   "name": "Revillon Building",
+   "open": [
+    "Storeys cannot be counted; records say 10 (47.6 m), the game has 13."
+   ]
+  },
+  "40": {
+   "address": "254 Fifth Avenue",
+   "storeys": 5,
+   "use": "shop, floors above",
+   "front": "Plain modern-looking tan brick refacing, narrow: 4 upper floors each with one wide ribbon of 4 to 5 windows, flat parapet without cornice. Tall black shop front with a sign band.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1865, altered",
+   "builtSource": "landmark record (LPC)",
+   "open": [
+    "Records say 6 storeys (26 m); 5 levels counted, the black base may hold 2.",
+    "1980s sign over the shop, partly readable (sunglasses?).",
+    "Date of the brick refacing is unknown."
+   ]
+  },
+  "41": {
+   "address": "256 Fifth Avenue",
+   "storeys": 6,
+   "use": "shop, floors above",
+   "front": "Narrow, richly worked dark red-brown brick and terra cotta front: a row of small arches under the top cornice, a floor of small windows, a floor of three round-arched windows on colonnettes, further dark floors below; dark shop front.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1893",
+   "builtSource": "landmark record (LPC)"
+  },
+  "42": {
+   "address": "258-260 Fifth Avenue",
+   "storeys": 12,
+   "use": "offices or lofts, shop below",
+   "front": "Tall masonry tower block: lighter upper three floors with close-set windows above a heavy band, darker shaft of single windows below, flat top. Lower floors black in the photograph.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Storeys cannot be counted exactly; records say 12.",
+    "Base and color of the shaft not visible."
+   ]
+  },
+  "44": {
+   "address": "262 Fifth Avenue",
+   "storeys": 5,
+   "use": "shop, floors above",
+   "front": "Narrow cream front with one tall dark round-headed glazed bay rising through 3 floors, a plain parapet above; black two-storey shop front below.",
+   "confidence": "C",
+   "verdict": "missing",
+   "why": "The game has nothing here. A narrow cream building of about 5 storeys with a tall arched dark window bay and a black two-storey shop front stood here.",
+   "open": [
+    "The footprint record gives no height.",
+    "1980s shop sign, not readable."
+   ]
+  },
+  "45": {
+   "address": "264 Fifth Avenue, SW corner of W 29th St",
+   "storeys": 5,
+   "use": "shops, offices above",
+   "front": "Plain cream or light gray corner building with a regular grid of single dark windows on both faces, thin sill bands, a sloping roof with dormers on the Fifth Avenue face; shop signs at street level.",
+   "confidence": "C",
+   "verdict": "missing",
+   "why": "The game has nothing here. A 5-storey cream corner building with plain single windows stood here (demolition filing 48 ft).",
+   "heightM": 14.6,
+   "open": [
+    "Height: demolition filing 48 ft (14.6 m), footprint record 21.9 m; the photograph shows about 5 storeys and a dormer roof.",
+    "1980s shop signs, partly hidden by a truck."
+   ]
+  },
+  "46": {
+   "address": "2-4 West 29th Street",
+   "storeys": 16,
+   "use": "offices or lofts",
+   "front": "Slim dark slab standing alone: on the upper floors wide horizontal ribbons of windows across the front, side wall with smaller windows, small roof house. Lower floors black in the photograph; a shop with a red sign seen from the lot next door.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Storeys cannot be counted; records say 16.",
+    "1980s sign at the base: Regal."
+   ]
+  },
+  "52": {
+   "address": "12 West 29th Street",
+   "storeys": 5,
+   "use": "lofts",
+   "front": "Dark brick front with wide three-part windows on each floor and a slightly curved parapet; very dark in the photograph.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Color, base and ornament not visible."
+   ]
+  },
+  "53": {
+   "address": "14 West 29th Street",
+   "storeys": 5,
+   "use": "shop, floors above",
+   "front": "White painted row house: 3 upper floors of 2 windows with dark hoods (an arched centre head at the top), bracketed cornice; below, a black two-storey front with a large curtained window above the shop.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "c. 1850, altered 1898",
+   "builtSource": "landmark record (LPC)",
+   "open": [
+    "Landmark record says brownstone; the front looks painted white.",
+    "1980s shop sign, not readable.",
+    "The game has 6 storeys at 19.2 m; 5 counted."
+   ]
+  },
+  "54": {
+   "address": "1186-1198 Broadway, SE corner of W 29th St",
+   "storeys": 12,
+   "use": "hotel, shops below",
+   "front": "Large brick and limestone hotel with a rounded corner tower topped by a small dome-like cap, banded stone lower floors, a shaft of closely spaced windows, a richer top under the roof.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1903-1904",
+   "builtSource": "landmark record (LPC)",
+   "name": "Hotel Breslin",
+   "open": [
+    "Storeys cannot be counted exactly (about 12; records 13)."
+   ]
+  },
+  "62": {
+   "address": "1195-1203 Broadway, SW corner of W 29th St",
+   "storeys": 10,
+   "use": "offices or lofts, shops below",
+   "front": "Light gray stone or brick block with continuous narrow piers and a regular grid of paired windows, a small notched parapet with no cornice. Two-storey base with large windows and blue awnings.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "7 window rows counted above the tall base; records say 10 storeys."
+   ]
+  },
+  "69": {
+   "address": "36-40 West 29th Street",
+   "storeys": 4,
+   "use": "shops, floors above",
+   "front": "Tan-brown brick, blank side wall to the open lot, front with wide windows and black fire escapes; projecting shop signs and marquee at street level.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "built": "1915",
+   "builtSource": "city footprint record",
+   "heightM": 12.2,
+   "why": "The game has an invented 2-storey commercial building. The real one was a 4-storey brick building (demolition filing 40 ft) with fire escapes and busy shop signs.",
+   "open": [
+    "Height: demolition filing 40 ft, footprint record 16.5 m.",
+    "Front seen at a steep angle; bays not counted. 1980s shop signs, not readable."
+   ]
+  },
+  "73#1": {
+   "address": "44 West 29th Street",
+   "storeys": 4,
+   "use": "office or shop",
+   "front": "Narrow loft: 2 upper floors of four-part windows in dark green-black metal frames with a dark cornice; the second floor covered by a blue-gray sign panel; glazed shop front.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "bins": [
+    "1015743"
+   ],
+   "heightM": 11.6,
+   "why": "The game has an invented 8-storey cast-iron loft of 29 m. The real building was 4 storeys (38 ft) with dark metal window bands.",
+   "open": [
+    "1980s sign: Payrollmaster.",
+    "The photograph is labeled lot 73; it could show No. 42 rather than No. 44.",
+    "Height: demolition filing 38 ft, footprint record 17.7 m."
+   ]
+  },
+  "73#2": {
+   "address": "42 West 29th Street",
+   "storeys": null,
+   "use": null,
+   "front": null,
+   "confidence": "D",
+   "verdict": "wrong building",
+   "bins": [
+    "1015742"
+   ],
+   "why": "The game has an invented 8-storey cast-iron loft of 29 m. The records give a building of about 16 m (demolition filing 4 storeys, 38 ft).",
+   "open": [
+    "No photograph of its own; see the entry for No. 44.",
+    "Records disagree on height: 38 ft in the filing, 16.2 m in the footprint."
+   ],
+   "photos1980s": false
+  },
+  "74": {
+   "address": "46-50 West 29th Street",
+   "storeys": 14,
+   "use": "lofts, shops below",
+   "front": "Tall dark brick loft tower with setbacks near the top and a regular grid of windows; a taller base of large openings. Almost black in the photograph.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Storeys cannot be counted; records say 14.",
+    "Color and ornament not visible."
+   ]
+  },
+  "77": {
+   "address": "52 West 29th Street",
+   "storeys": 3,
+   "use": "shops",
+   "front": "Small narrow commercial building: a light panel band at the top, a dark glazed second floor, shop fronts with two white sign boards; plain tan side wall above the neighbour.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "1980s sign: Francis."
+   ]
+  },
+  "78": {
+   "address": "832 Sixth Avenue, SE corner of W 29th St",
+   "storeys": 4,
+   "use": "shop, floors above",
+   "front": "White painted old brick house: 2 upper floors of single dark windows on both faces, a dark glazed second floor, shop with sign boards wrapping the corner; flat top with a dark edge.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The photograph shows 4 storeys; records and game have 3 (9.8 m)."
+   ]
+  },
+  "79": {
+   "address": "830 Sixth Avenue",
+   "storeys": 4,
+   "use": "shop, floors above",
+   "front": "Narrow front almost all glass: 3 upper floors of dark metal-framed windows between thin light side piers, deep dark top; shop with a white sign board.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "1980s shop sign, not readable."
+   ]
+  },
+  "80": {
+   "address": "828 Sixth Avenue",
+   "storeys": 4,
+   "use": "shop, floors above",
+   "front": "Old house with cream painted front: 2 upper floors of 3 windows, red-brown cornice, a dark second-floor shop window, ground shop with an orange sign band and awning.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "1980s sign: florists."
+   ]
+  },
+  "7501": {
+   "address": "1182-1184 Broadway",
+   "storeys": 17,
+   "use": "offices or lofts",
+   "front": null,
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "built": "1908-1910",
+   "builtSource": "landmark record (LPC)",
+   "name": "Centurian Building",
+   "open": [
+    "No photograph of its own; a tall gray building shows at the left edge of the 1980s photograph of lot 27. Records: Beaux-Arts, limestone."
+   ],
+   "photos1980s": false
+  },
+  "7502": {
+   "address": "250-252 Fifth Avenue, NW corner of W 28th St",
+   "storeys": null,
+   "use": "bank and offices",
+   "front": null,
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "built": "1907-1908, altered 1912",
+   "builtSource": "landmark record (LPC)",
+   "name": "Second National Bank",
+   "open": [
+    "No photograph of its own; a white banded stone front shows at the left edge of the 1980s photograph of lot 40. Records: McKim, Mead & White, neoclassical, limestone and brick.",
+    "Storeys not seen; the game has parts of 2, 5 and 18 floors."
+   ],
+   "photos1980s": false
+  }
+ }
+}

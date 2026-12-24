@@ -1,0 +1,1589 @@
+[
+ {
+  "lot": "1-00860-0001",
+  "lotToday": null,
+  "bin": [
+   "1016951"
+  ],
+  "gameId": [
+   152
+  ],
+  "address": "285-299 Fifth Avenue, E 30th to E 31st St",
+  "name": null,
+  "built": 1920,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 70.7,
+  "storeys": 19,
+  "footprint": "as in the game",
+  "use": "offices, showrooms, shops below",
+  "front": "Very large dark brick block with a close grid of grouped windows, over a stone base of several storeys with tall round-arched openings and a cornice band; flat top with a cornice.",
+  "sides": "Long side street front, same design.",
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00860/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 860 lot 1",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Storeys cannot be counted exactly in the photograph; 19 is the records' figure."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00860-0008",
+  "lotToday": null,
+  "bin": [],
+  "gameId": [],
+  "address": "7 East 30th Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": null,
+  "heightM": 12.2,
+  "storeys": 4,
+  "footprint": "not known",
+  "use": "shop, floors above",
+  "front": "Dark brick, 3 wide windows on each upper floor, a shaped light-trimmed parapet with a round ornament; blue-gray awning over the shop.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00860/0008.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 860 lot 8",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Not in the building records as standing in 1974 (the lot's only record is the 2022 tower); known from the photograph and the demolition filing.",
+   "Year built unknown.",
+   "1980s sign above the awning, not readable."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented building here. (a 4-storey tenement). The real house was 4 storeys, about 12 m (40 ft in the 2009 demolition filing), dark brick with a shaped parapet."
+ },
+ {
+  "lot": "1-00860-0009",
+  "lotToday": [
+   8
+  ],
+  "bin": [
+   "1016952"
+  ],
+  "gameId": [
+   4067
+  ],
+  "address": "9 East 30th Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2008,
+  "heightM": 13.1,
+  "storeys": 4,
+  "footprint": [
+   {
+    "bin": "1016952",
+    "areaM2": 162,
+    "outline": [
+     [
+      58.2,
+      -621.8
+     ],
+     [
+      58.4,
+      -597.4
+     ],
+     [
+      51.7,
+      -597.4
+     ],
+     [
+      51.6,
+      -619.1
+     ],
+     [
+      51.6,
+      -621.7
+     ],
+     [
+      58.2,
+      -621.8
+     ]
+    ]
+   }
+  ],
+  "use": "shop, floors above",
+  "front": "Dark brick or painted front with one wide window band on each of the three upper floors and a small shaped center to the parapet; shop with a long sign.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00860/0009.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 860 lot 9",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Year built: no record.",
+   "1980s sign: '... ORIENTAL RUGS ...'."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented building here. (4 storeys, 15.2 m). The mass is near, but the real house had a dark front with wide window bands and a shaped parapet, about 13 m."
+ },
+ {
+  "lot": "1-00860-0010",
+  "lotToday": null,
+  "bin": [
+   "1016954"
+  ],
+  "gameId": [
+   3152
+  ],
+  "address": "11 East 30th Street",
+  "name": null,
+  "built": 1910,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 20.4,
+  "storeys": 6,
+  "footprint": "as in the game",
+  "use": "shop or restaurant, floors above",
+  "front": "Narrow dark front, 3 bays of double-hung windows with heavy lintels on four upper floors, dark flat cornice; a light cream second storey with a wide show window above the ground floor.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00860/0010.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 860 lot 10",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: restaurant."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00860-0012",
+  "lotToday": null,
+  "bin": [
+   "1080784",
+   "1080782"
+  ],
+  "gameId": [],
+  "address": "15-19 East 30th Street",
+  "name": null,
+  "built": 1915,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": 2016,
+  "heightM": 18.9,
+  "storeys": 5,
+  "footprint": [
+   {
+    "bin": "1080784",
+    "areaM2": 237,
+    "outline": [
+     [
+      94.4,
+      -625.1
+     ],
+     [
+      94.5,
+      -604.8
+     ],
+     [
+      94.6,
+      -597.5
+     ],
+     [
+      86.7,
+      -597.5
+     ],
+     [
+      86.5,
+      -627.4
+     ],
+     [
+      94.4,
+      -627.4
+     ],
+     [
+      94.4,
+      -625.1
+     ]
+    ]
+   },
+   {
+    "bin": "1080782",
+    "areaM2": 526,
+    "outline": [
+     [
+      86.5,
+      -627.4
+     ],
+     [
+      86.7,
+      -597.5
+     ],
+     [
+      71.3,
+      -597.4
+     ],
+     [
+      71.1,
+      -619.7
+     ],
+     [
+      71.1,
+      -625.7
+     ],
+     [
+      71.1,
+      -628.8
+     ],
+     [
+      72.4,
+      -628.8
+     ],
+     [
+      79.2,
+      -628.8
+     ],
+     [
+      79.2,
+      -634.6
+     ],
+     [
+      79.2,
+      -634.8
+     ],
+     [
+      86.4,
+      -634.8
+     ],
+     [
+      86.5,
+      -627.4
+     ]
+    ]
+   }
+  ],
+  "use": "offices or loft",
+  "front": "Wide, plain concrete-frame front: flat piers and floor bands with broad dark windows between them on the upper floors; flat top.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00860/0012.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 860 lot 12",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Two records under one front in the photograph; where 15 ends and 19 begins cannot be seen.",
+   "The ground floor is hidden by trucks and shade."
+  ],
+  "verdict": "missing",
+  "why": "The game has nothing on most of this ground. A 5-storey wide frame building of about 19 m with broad window bands stood here."
+ },
+ {
+  "lot": "1-00860-0012",
+  "lotToday": [
+   7505
+  ],
+  "bin": [
+   "1080783"
+  ],
+  "gameId": [
+   3934
+  ],
+  "address": "20 East 31st Street",
+  "name": null,
+  "built": 1915,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": 2016,
+  "heightM": 11.6,
+  "storeys": "4 (demolition filing)",
+  "footprint": [
+   {
+    "bin": "1080783",
+    "areaM2": 92,
+    "outline": [
+     [
+      86.8,
+      -656.9
+     ],
+     [
+      86.8,
+      -648.3
+     ],
+     [
+      86.8,
+      -645.2
+     ],
+     [
+      79.1,
+      -645.1
+     ],
+     [
+      79,
+      -657.1
+     ],
+     [
+      86.8,
+      -657.1
+     ],
+     [
+      86.8,
+      -656.9
+     ]
+    ]
+   }
+  ],
+  "use": "not known",
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [],
+  "confidence": "D",
+  "openQuestions": [
+   "No photograph of its own."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented building here. (4 storeys, 15.2 m). A small building of about 11.6 m stood here; its front is not seen."
+ },
+ {
+  "lot": "1-00860-0012",
+  "lotToday": [
+   7505
+  ],
+  "bin": [
+   "1016974"
+  ],
+  "gameId": [
+   3934
+  ],
+  "address": "126 Madison Avenue",
+  "name": null,
+  "built": 1910,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": 2017,
+  "heightM": 19.2,
+  "storeys": "5 (demolition filing)",
+  "footprint": [
+   {
+    "bin": "1016974",
+    "areaM2": 165,
+    "outline": [
+     [
+      123.1,
+      -633
+     ],
+     [
+      123.2,
+      -627
+     ],
+     [
+      107.4,
+      -627
+     ],
+     [
+      102.6,
+      -627
+     ],
+     [
+      97.7,
+      -626.9
+     ],
+     [
+      97.7,
+      -628.2
+     ],
+     [
+      95,
+      -628.2
+     ],
+     [
+      95,
+      -632.9
+     ],
+     [
+      103.7,
+      -632.9
+     ],
+     [
+      123.1,
+      -633
+     ]
+    ]
+   }
+  ],
+  "use": "not known",
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [],
+  "confidence": "D",
+  "openQuestions": [
+   "No photograph of its own."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented building here. (4 storeys, 15.2 m). A 5-storey building of about 19 m stood here; its front is not seen."
+ },
+ {
+  "lot": "1-00860-0015",
+  "lotToday": null,
+  "bin": [
+   "1016956"
+  ],
+  "gameId": [
+   1476
+  ],
+  "address": "118 Madison Avenue, NW corner of E 30th St",
+  "name": null,
+  "built": 1920,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 48.2,
+  "storeys": 14,
+  "footprint": "as in the game",
+  "use": "offices",
+  "front": "Very narrow tall front on Madison, one wide window group per floor; lower storeys rusticated and banded, plainer shaft above to a flat top.",
+  "sides": "Long E 30th St side with many windows.",
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00860/0015.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 860 lot 15",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00860-0016",
+  "lotToday": null,
+  "bin": [
+   "1016957"
+  ],
+  "gameId": [
+   3750
+  ],
+  "address": "120 Madison Avenue",
+  "name": "American Academy of Dramatic Arts (former Colony Club)",
+  "built": "1904-1908",
+  "builtSource": "landmark record (LPC)",
+  "demolished": null,
+  "heightM": 25.6,
+  "storeys": 6,
+  "footprint": "as in the game",
+  "use": "drama school",
+  "front": "Federal-revival club house: dark red brick with light stone trim; stone ground floor with an arched central door, tall second-floor windows with small balconies, a cornice, and a light top storey with many small windows.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00860/0016.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 860 lot 16",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Bare tree branches hide part of the top."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00860-0022",
+  "lotToday": null,
+  "bin": [
+   "1016958"
+  ],
+  "gameId": [
+   492
+  ],
+  "address": "119 Madison Avenue, NE corner of E 30th St",
+  "name": null,
+  "built": 1938,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 51.7,
+  "storeys": 12,
+  "footprint": "as in the game",
+  "use": "offices or apartments, shops below",
+  "front": "Dark red-brown brick with a grid of single windows for about nine storeys, band courses; the top three storeys light stone or painted, stepped at the roof. Dark shop fronts.",
+  "sides": "E 30th St side the same.",
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00860/0022.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 860 lot 22",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The records give 1938; the look is older. Not resolved."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00860-0024",
+  "lotToday": null,
+  "bin": [
+   "1016959"
+  ],
+  "gameId": [
+   2203
+  ],
+  "address": "27-29 East 30th Street",
+  "name": null,
+  "built": 1925,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 25,
+  "storeys": 7,
+  "footprint": "as in the game",
+  "use": "offices or apartments",
+  "front": "Dark gray-brown masonry in two wide bays of grouped windows, heavy bracketed cornice with a dormered top storey above it.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00860/0024.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 860 lot 24",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The ground floor is behind a construction fence."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00860-0026",
+  "lotToday": null,
+  "bin": [
+   "1016960"
+  ],
+  "gameId": [
+   491
+  ],
+  "address": "31 East 30th Street",
+  "name": null,
+  "built": 1925,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 16.3,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "apartments",
+  "front": "Light gray painted row house, 3 bays of double-hung windows with dark lintels and flower boxes, dark flat cornice; two windows and a door on the lower floor.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00860/0026.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 860 lot 26",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The ground level is hidden by a van."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00860-0027",
+  "lotToday": null,
+  "bin": [
+   "1016961"
+  ],
+  "gameId": [
+   1117
+  ],
+  "address": "33 East 30th Street",
+  "name": null,
+  "built": 1906,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 31.2,
+  "storeys": 9,
+  "footprint": "as in the game",
+  "use": "apartments",
+  "front": "White rusticated stone base of two storeys with an entrance canopy; dark brown brick above with wide windows in even columns; light top storey.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00860/0027.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 860 lot 27",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00860-0030",
+  "lotToday": null,
+  "bin": [
+   "1016962"
+  ],
+  "gameId": [
+   799
+  ],
+  "address": "39 East 30th Street",
+  "name": null,
+  "built": 1920,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 13.9,
+  "storeys": 4,
+  "footprint": "as in the game",
+  "use": "shop, floors above",
+  "front": "Dark brick, one very wide window on each of the three upper floors with light sills, dark cornice; shop with a long light awning.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00860/0030.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 860 lot 30",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign on the awning, not readable."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00860-0031",
+  "lotToday": null,
+  "bin": [
+   "1016963"
+  ],
+  "gameId": [
+   1224
+  ],
+  "address": "41 East 30th Street",
+  "name": null,
+  "built": 1925,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 12.7,
+  "storeys": 4,
+  "footprint": "as in the game",
+  "use": "apartments, shop below",
+  "front": "Brown brick, two windows per floor on three upper floors with light stone sill courses; white awning and a canopy at the entrance.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00860/0031.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 860 lot 31",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign on the awning, not readable."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00860-0034",
+  "lotToday": null,
+  "bin": [
+   "1016965"
+  ],
+  "gameId": [
+   1586
+  ],
+  "address": "47 East 30th Street",
+  "name": null,
+  "built": 1915,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 15,
+  "storeys": 4,
+  "footprint": "as in the game",
+  "use": "residence or club below, floors above",
+  "front": "Light gray painted house, 2 bays of tall windows with dark lintels, deep dark cornice; a dark domed entrance canopy and a round-arched window at the ground floor.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00860/0034.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 860 lot 34",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00860-0037",
+  "lotToday": null,
+  "bin": [
+   "1016966"
+  ],
+  "gameId": [
+   1534
+  ],
+  "address": "444 Park Avenue South, NW corner of E 30th St",
+  "name": null,
+  "built": 1920,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 49.7,
+  "storeys": 13,
+  "footprint": "as in the game",
+  "use": "offices",
+  "front": "Light cream masonry front on the avenue with a close grid of windows between slim piers; darker base with a cornice band; plain flat top.",
+  "sides": "E 30th St side in deep shade.",
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00860/0037.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 860 lot 37",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Rows are too small to count surely; 13 is the records' footprint height, today's tax record says 19."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00860-0045",
+  "lotToday": null,
+  "bin": [
+   "1016967"
+  ],
+  "gameId": [
+   720
+  ],
+  "address": "450 Park Avenue South, SW corner of E 31st St",
+  "name": null,
+  "built": 1912,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 46.4,
+  "storeys": 12,
+  "footprint": "as in the game",
+  "use": "offices",
+  "front": "Light stone or terracotta front with piers and groups of windows, ornamented top storeys with a cornice over a two-storey base.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00860/0045.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 860 lot 45",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Base hidden by a tree and shade.",
+   "The records have two buildings on this lot; the one light front in the photograph may cover both."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00860-0045",
+  "lotToday": null,
+  "bin": [
+   "1087183"
+  ],
+  "gameId": [
+   2606
+  ],
+  "address": "Park Avenue South, south of No. 450 (lot 45, second record)",
+  "name": null,
+  "built": 1912,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 46.6,
+  "storeys": "12 (records)",
+  "footprint": "as in the game",
+  "use": "offices",
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [],
+  "confidence": "D",
+  "openQuestions": [
+   "Not told apart from No. 450 in the photograph; compare on a better one."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00860-0049",
+  "lotToday": null,
+  "bin": [
+   "1016969"
+  ],
+  "gameId": [
+   2486
+  ],
+  "address": "36-46 East 31st Street",
+  "name": null,
+  "built": 1915,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 46.9,
+  "storeys": 12,
+  "footprint": "as in the game",
+  "use": "offices, showrooms",
+  "front": "Long dark brick front with many closely set windows in even bays over a base of tall openings between piers with a cornice band.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00860/0049.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 860 lot 49",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00860-0055",
+  "lotToday": null,
+  "bin": [
+   "1016970"
+  ],
+  "gameId": [
+   1625
+  ],
+  "address": "32-34 East 31st Street",
+  "name": null,
+  "built": 1914,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 47.1,
+  "storeys": 12,
+  "footprint": "as in the game",
+  "use": "offices",
+  "front": "Dark brick shaft with a grid of windows; the lower storeys have a large light-colored rectangular frame around two floors of wide windows.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00860/0055.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 860 lot 55",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00860-0057",
+  "lotToday": [
+   7504
+  ],
+  "bin": [
+   "1016971"
+  ],
+  "gameId": [
+   3943
+  ],
+  "address": "30 East 31st Street",
+  "name": null,
+  "built": 1906,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": 2015,
+  "heightM": 21.6,
+  "storeys": "5 and a rooftop structure in the photograph (demolition filing 7)",
+  "footprint": [
+   {
+    "bin": "1016971",
+    "areaM2": 371,
+    "outline": [
+     [
+      191.7,
+      -657.2
+     ],
+     [
+      191.8,
+      -644.2
+     ],
+     [
+      191.9,
+      -629.7
+     ],
+     [
+      176.6,
+      -629.7
+     ],
+     [
+      176.6,
+      -635.2
+     ],
+     [
+      177,
+      -635.2
+     ],
+     [
+      177,
+      -635.8
+     ],
+     [
+      177,
+      -639.9
+     ],
+     [
+      180.9,
+      -639.9
+     ],
+     [
+      180.9,
+      -644.5
+     ],
+     [
+      180.9,
+      -650
+     ],
+     [
+      176.9,
+      -650
+     ],
+     [
+      176.9,
+      -657.2
+     ],
+     [
+      191.7,
+      -657.2
+     ]
+    ]
+   }
+  ],
+  "use": "institution or offices",
+  "front": "Brownish brick, 3 main bays: three tall round-arched openings on the fourth floor, small iron balconies on the fifth, deep bracketed cornice; arched ground floor with a gabled entrance porch at the right; open frame on the roof.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00860/0057.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 860 lot 57",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Storeys: photograph 5 plus rooftop, demolition filing 7 (84 ft)."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented building here. (4 storeys, 15.2 m). A brick building of about 21.6 m with arched windows, a heavy cornice and an entrance porch stood here."
+ },
+ {
+  "lot": "1-00860-0061",
+  "lotToday": null,
+  "bin": [
+   "1016972"
+  ],
+  "gameId": [
+   1710
+  ],
+  "address": "129 Madison Avenue, SE corner of E 31st St",
+  "name": "Roger Williams Hotel",
+  "built": 1931,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 42.7,
+  "storeys": "about 15",
+  "footprint": "as in the game",
+  "use": "hotel, shops below",
+  "front": "Tan-brown brick hotel with many small windows, stepping back near the top to a peaked central pavilion; lighter band at the second floor and shops below.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00860/0061.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 860 lot 61",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Exact storeys and height to be checked against another photograph."
+  ],
+  "verdict": "wrong front",
+  "why": "The game has 11 storeys and 42.7 m; the photograph shows about 15 storeys (tax record 15), so it is too low."
+ },
+ {
+  "lot": "1-00860-0064",
+  "lotToday": null,
+  "bin": [
+   "1016975"
+  ],
+  "gameId": [
+   2191
+  ],
+  "address": "128 Madison Avenue",
+  "name": null,
+  "built": 1925,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 19.5,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "shop, floors above",
+  "front": "Brown brick, two windows per floor on the top three floors, a wide white four-part window on the second floor, plain parapet; shop with a large white and red sign.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00860/0064.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 860 lot 64",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: '... SPORT ELECTRONICS'."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00860-0065",
+  "lotToday": null,
+  "bin": [
+   "1016976"
+  ],
+  "gameId": [
+   2539
+  ],
+  "address": "130 Madison Avenue",
+  "name": null,
+  "built": 1903,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 22,
+  "storeys": 6,
+  "footprint": "as in the game",
+  "use": "offices, shop below",
+  "front": "Dark front with a row of ribbon windows in the top storey and dark window bands below; shop fronts at street level.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00860/0065.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 860 lot 65",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The middle floors are too dark to read."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00860-0067",
+  "lotToday": [
+   7505
+  ],
+  "bin": [
+   "1016977"
+  ],
+  "gameId": [
+   3934
+  ],
+  "address": "132 Madison Avenue, SW corner of E 31st St",
+  "name": null,
+  "built": 1929,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": 2016,
+  "heightM": 19.2,
+  "storeys": 5,
+  "footprint": [
+   {
+    "bin": "1016977",
+    "areaM2": 263,
+    "outline": [
+     [
+      122.2,
+      -648.1
+     ],
+     [
+      108.4,
+      -648
+     ],
+     [
+      94,
+      -648
+     ],
+     [
+      94,
+      -657
+     ],
+     [
+      94,
+      -657.3
+     ],
+     [
+      119.4,
+      -657.4
+     ],
+     [
+      122.2,
+      -657.4
+     ],
+     [
+      122.2,
+      -648.1
+     ]
+    ]
+   }
+  ],
+  "use": "shop, floors above",
+  "front": "Gray painted brick, 3 bays of small windows with sills, plain heavy cornice; a tall gridded shop window of two storeys on the ground floor.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00860/0067.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 860 lot 67",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong building",
+  "why": "The game has an invented building here. (4 storeys, 15.2 m). A 5-storey gray brick building of about 19 m with a cornice and a tall gridded shop window stood on the corner."
+ },
+ {
+  "lot": "1-00860-0069",
+  "lotToday": [
+   7505
+  ],
+  "bin": [
+   "1016978"
+  ],
+  "gameId": [
+   3934
+  ],
+  "address": "22 East 31st Street",
+  "name": null,
+  "built": 1910,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": 2016,
+  "heightM": 28.3,
+  "storeys": 7,
+  "footprint": [
+   {
+    "bin": "1016978",
+    "areaM2": 157,
+    "outline": [
+     [
+      94,
+      -657
+     ],
+     [
+      94,
+      -648
+     ],
+     [
+      92.7,
+      -648
+     ],
+     [
+      92.7,
+      -646.3
+     ],
+     [
+      94,
+      -646.3
+     ],
+     [
+      94.1,
+      -644
+     ],
+     [
+      92.7,
+      -644
+     ],
+     [
+      92.7,
+      -641.8
+     ],
+     [
+      94.1,
+      -641.8
+     ],
+     [
+      94.1,
+      -639.2
+     ],
+     [
+      94.1,
+      -633.3
+     ],
+     [
+      86.9,
+      -633.2
+     ],
+     [
+      86.9,
+      -641.8
+     ],
+     [
+      88.2,
+      -641.8
+     ],
+     [
+      88.2,
+      -648.3
+     ],
+     [
+      86.8,
+      -648.3
+     ],
+     [
+      86.8,
+      -656.9
+     ],
+     [
+      94,
+      -657
+     ]
+    ]
+   }
+  ],
+  "use": "offices or apartments",
+  "front": "Narrow tall dark front, two columns of windows with light surrounds, stepped gable-like top.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00860/0069.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 860 lot 69",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Photograph very dark: material, color and base cannot be read.",
+   "Demolition filing: 7 storeys, 75 ft."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented building here. (4 storeys, 15.2 m). A narrow 7-storey building of about 28 m with a stepped top stood here."
+ },
+ {
+  "lot": "1-00860-0071",
+  "lotToday": null,
+  "bin": [
+   "1016979"
+  ],
+  "gameId": [
+   759
+  ],
+  "address": "18 East 31st Street",
+  "name": null,
+  "built": 1930,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 18,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "not known",
+  "front": "Low dark front with wide window bands and a small raised center on the parapet.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00860/0071.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 860 lot 71",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Photograph almost black: material, color, storeys and base cannot be read."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00860-0074",
+  "lotToday": null,
+  "bin": [
+   "1016980"
+  ],
+  "gameId": [
+   2481
+  ],
+  "address": "12 East 31st Street",
+  "name": "Chandler Hotel",
+  "built": 1903,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 46.1,
+  "storeys": "13 (records)",
+  "footprint": "as in the game",
+  "use": "hotel",
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [],
+  "confidence": "D",
+  "openQuestions": [
+   "No photograph on disk."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00860-7501",
+  "lotToday": null,
+  "bin": [
+   "1087118"
+  ],
+  "gameId": [
+   237
+  ],
+  "address": "43-45 East 30th Street",
+  "name": null,
+  "built": 1922,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 61.9,
+  "storeys": "about 17",
+  "footprint": "as in the game",
+  "use": "offices",
+  "front": "Tall loft tower with a close grid of grouped windows between piers over a light base of about three storeys with large openings.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00860/0032.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 860 lot 32",
+    "date": "c. 1982-1987",
+    "shows": "street front (filed under the old lot number 32)",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The same building as old lot 32 (BIN 1016964, demolished 2006 in the records, same ground); the records split it in two."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00860-7502",
+  "lotToday": null,
+  "bin": [
+   "1016955"
+  ],
+  "gameId": [
+   2103
+  ],
+  "address": "13 East 30th Street",
+  "name": null,
+  "built": 1920,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 25.9,
+  "storeys": 7,
+  "footprint": "as in the game",
+  "use": "offices or apartments",
+  "front": "Light gray front with wide windows on each floor; only seen beside No. 11.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00860/0010.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 860 lot 10",
+    "date": "c. 1982-1987",
+    "shows": "part of the front, at the right edge",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Base and top not fully seen; storeys are the records'."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00860-7503",
+  "lotToday": null,
+  "bin": [
+   "1016973"
+  ],
+  "gameId": [
+   335
+  ],
+  "address": "127 Madison Avenue",
+  "name": null,
+  "built": 1920,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 45.1,
+  "storeys": "13 (records)",
+  "footprint": "as in the game",
+  "use": "offices or apartments",
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [],
+  "confidence": "D",
+  "openQuestions": [
+   "No photograph of its own."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ }
+]

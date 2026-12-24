@@ -20,7 +20,8 @@
 | Archive | Access |
 |---|---|
 | 80s.nyc (1980s tax photographs) | open; one at a time, half a second apart |
-| City open data; landmark reports as PDF (`s-media.nyc.gov/agencies/lpc/lp/<number>.pdf`) | open. Ladies' Mile is 1609, Madison Square North 2094: every building described |
+| City open data; landmark reports as PDF (`s-media.nyc.gov/agencies/lpc/lp/<number>.pdf`) | open. Ladies' Mile is 1609 (every building described). The number of Madison Square North is not found yet |
+| New York Public Library street photographs through OldNYC (`oldnyc.py`) | open; about 5,000 for our area, mostly 1900 to 1945: the "before" side of a B |
 | Library of Congress (loc.gov) | open; robots.txt asks for 5 seconds between requests. Little of our area after 1950 so far |
 | 1940s.nyc (1940s tax photographs) | shuts out AI agents, Claude by name: never fetch, under any name. A plain link for a person is fine |
 | Museum of the City of New York (collections.mcny.org) | shuts out AI agents, Claude by name. It holds Edmund Gillon's street photographs of about 1975 to 1979: for a person to look at |
@@ -36,5 +37,11 @@
    example). One entry per building; several on one lot are `"32#1"`, `"32#2"` with their `bins`.
 3. `python3 tools/research/record.py <block> docs/research/buildings/seen/<block>.json` joins it with the city's records and writes
    `<block>.json`, `<block>.md` and `STATUS.md`. It lists lots you have not covered.
+
+`record.py` also writes `masses/<block>.json`: real outlines and heights of the wrong and missing buildings, in the form the exteriors
+kit takes. Then run `npx tsx tools/research/masscheck.ts <block>`: it finds masses that overlap each other or a kept building.
+
+**A trap:** a footprint "demolished 2007" with no year can be a shop built in 1990. Compare the storeys in the filings and in the
+photograph with it (block 995, W 42nd St). Lots known only from a filing are fetched too.
 
 Never edit `<block>.json` or `<block>.md` by hand: change the `seen` file and run it again.

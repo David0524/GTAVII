@@ -1,0 +1,2241 @@
+[
+ {
+  "lot": "1-00995-0001",
+  "lotToday": null,
+  "bin": [
+   "1022581"
+  ],
+  "gameId": [
+   4152,
+   4153
+  ],
+  "address": "1475 Broadway (One Times Square)",
+  "name": "Allied Chemical Tower in 1974 (from memory, not checked)",
+  "built": 1908,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 102.7,
+  "storeys": 22,
+  "footprint": "as in the game",
+  "use": "offices, sign tower",
+  "front": "Only the street level is visible: light stone piers, shop windows with posters.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00995/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 995 lot 1",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Needs a period photograph of the whole tower: it was given a new skin in 1965 (tax record: altered 1965)."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00995-0005",
+  "lotToday": [
+   5
+  ],
+  "bin": [],
+  "gameId": [
+   3910
+  ],
+  "address": "1472-1480 Broadway, NE corner of W 42nd St",
+  "name": "Longacre Building (name from memory, not checked)",
+  "built": null,
+  "builtSource": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 12,
+  "footprint": [
+   {
+    "areaM2": null,
+    "outline": [
+     [
+      -557.8,
+      -1564.6
+     ],
+     [
+      -506,
+      -1564.6
+     ],
+     [
+      -506,
+      -1595
+     ],
+     [
+      -566,
+      -1595
+     ],
+     [
+      -557.8,
+      -1564.6
+     ]
+    ],
+    "from": "ASSUMED: Broadway line from today's lot, east and north lines estimated from the neighbors' lots"
+   }
+  ],
+  "use": "offices, shops",
+  "front": "Dark red-brown brick with a rounded corner; two light lower storeys of wide windows above the shops, plain brick shaft of single windows in close rows, the two top storeys light and richly framed under a projecting cornice; shops and signs all round.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00995/0005.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 995 lot 5",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Exact outline: not in the city data.",
+   "Height: the filing says 12 storeys and 100 ft, which is low for 12 storeys.",
+   "Year built: not found."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented corner. A twelve-storey office building with a rounded corner stood here until 1996, on the most visible corner of Times Square's south end."
+ },
+ {
+  "lot": "1-00995-0012",
+  "lotToday": [
+   5
+  ],
+  "bin": [],
+  "gameId": [
+   3911
+  ],
+  "address": "145 West 42nd Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": [
+   {
+    "areaM2": null,
+    "outline": [
+     [
+      -506,
+      -1595.3
+     ],
+     [
+      -499.6,
+      -1595.3
+     ],
+     [
+      -499.6,
+      -1564.5
+     ],
+     [
+      -506,
+      -1564.5
+     ],
+     [
+      -506,
+      -1595.3
+     ]
+    ],
+    "from": "ASSUMED: three equal lots between the estimated line of 1472 Broadway and No. 139"
+   }
+  ],
+  "use": "shops, floors above",
+  "front": "Upper storeys covered by a dark metal grid screen, wide window below it, large signs, sign frame on the roof.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00995/0012.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 995 lot 12",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Outline: not in the city data."
+  ],
+  "verdict": "wrong building",
+  "why": "An invented building stands here in the game. Five storeys, 60 ft by the filing of 1996."
+ },
+ {
+  "lot": "1-00995-0013",
+  "lotToday": [
+   5
+  ],
+  "bin": [],
+  "gameId": [
+   3911
+  ],
+  "address": "143 West 42nd Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": [
+   {
+    "areaM2": null,
+    "outline": [
+     [
+      -499.6,
+      -1595.3
+     ],
+     [
+      -493.2,
+      -1595.3
+     ],
+     [
+      -493.2,
+      -1564.5
+     ],
+     [
+      -499.6,
+      -1564.5
+     ],
+     [
+      -499.6,
+      -1595.3
+     ]
+    ],
+    "from": "ASSUMED: three equal lots between the estimated line of 1472 Broadway and No. 139"
+   }
+  ],
+  "use": "shoe store",
+  "front": "Front of plain light stone slabs without windows, one small opening; shop front with a long sign.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00995/0013.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 995 lot 13",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Outline: not in the city data.",
+   "1980s sign: a shoe store."
+  ],
+  "verdict": "wrong building",
+  "why": "An invented building stands here in the game. Four storeys, 45 ft by the filing of 1996."
+ },
+ {
+  "lot": "1-00995-0014",
+  "lotToday": [
+   5
+  ],
+  "bin": [],
+  "gameId": [
+   3911
+  ],
+  "address": "141 West 42nd Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": [
+   {
+    "areaM2": null,
+    "outline": [
+     [
+      -493.2,
+      -1595.3
+     ],
+     [
+      -486.8,
+      -1595.3
+     ],
+     [
+      -486.8,
+      -1564.5
+     ],
+     [
+      -493.2,
+      -1564.5
+     ],
+     [
+      -493.2,
+      -1595.3
+     ]
+    ],
+    "from": "ASSUMED: three equal lots between the estimated line of 1472 Broadway and No. 139"
+   }
+  ],
+  "use": "shoe store, floors above",
+  "front": "Narrow light loft front: one wide three-part window per storey between slim piers, stepped parapet; long shop sign.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00995/0014.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 995 lot 14",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Outline: not in the city data.",
+   "1980s sign: a shoe store."
+  ],
+  "verdict": "wrong building",
+  "why": "An invented building stands here in the game. Five storeys, 60 ft by the filing of 1996."
+ },
+ {
+  "lot": "1-00995-0015",
+  "lotToday": [
+   5,
+   33
+  ],
+  "bin": [
+   "1022586"
+  ],
+  "gameId": [
+   1163,
+   3911
+  ],
+  "address": "135-139 West 42nd Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2007,
+  "heightM": null,
+  "storeys": 2,
+  "footprint": [
+   {
+    "bin": "1022586",
+    "areaM2": 555,
+    "outline": [
+     [
+      -483,
+      -1595.1
+     ],
+     [
+      -476.4,
+      -1595
+     ],
+     [
+      -468.8,
+      -1595.3
+     ],
+     [
+      -468.1,
+      -1564.2
+     ],
+     [
+      -476.4,
+      -1564.2
+     ],
+     [
+      -485.9,
+      -1564.1
+     ],
+     [
+      -486.8,
+      -1595.2
+     ],
+     [
+      -483,
+      -1595.1
+     ]
+    ]
+   }
+  ],
+  "use": "store",
+  "front": "Two tall storeys: the upper wall one blank panel of dark gray slabs in a red frame, for giant letters; all glass below with a canopy.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00995/0015.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 995 lot 15",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: a sporting goods chain. Was the panel there in 1974?"
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented 12-storey loft. This was a two-storey store with a wall-sized sign."
+ },
+ {
+  "lot": "1-00995-0017",
+  "lotToday": [
+   33
+  ],
+  "bin": [
+   "1022587"
+  ],
+  "gameId": [
+   1164,
+   1163
+  ],
+  "address": "133 West 42nd Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2007,
+  "heightM": null,
+  "storeys": 2,
+  "footprint": [
+   {
+    "bin": "1022587",
+    "areaM2": 191,
+    "outline": [
+     [
+      -464.3,
+      -1595.4
+     ],
+     [
+      -462.3,
+      -1595.4
+     ],
+     [
+      -462.2,
+      -1564.2
+     ],
+     [
+      -468.1,
+      -1564.2
+     ],
+     [
+      -468.8,
+      -1595.3
+     ],
+     [
+      -464.3,
+      -1595.4
+     ]
+    ]
+   }
+  ],
+  "use": "shop",
+  "front": "Low front covered with dark flat panels and one vertical sign, a small stone balustrade above, an old curved roof behind it.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00995/0017.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 995 lot 17",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Age of the panels unknown."
+  ],
+  "verdict": "wrong building",
+  "why": "Four low, separate shops stood where the game has one tenement of four storeys (Nos. 125 to 133)."
+ },
+ {
+  "lot": "1-00995-0018",
+  "lotToday": [
+   33
+  ],
+  "bin": [
+   "1022588"
+  ],
+  "gameId": [
+   1164
+  ],
+  "address": "131 West 42nd Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2007,
+  "heightM": null,
+  "storeys": 2,
+  "footprint": [
+   {
+    "bin": "1022588",
+    "areaM2": 180,
+    "outline": [
+     [
+      -456.6,
+      -1595.4
+     ],
+     [
+      -456.5,
+      -1564.2
+     ],
+     [
+      -462.2,
+      -1564.2
+     ],
+     [
+      -462.3,
+      -1595.4
+     ],
+     [
+      -456.6,
+      -1595.4
+     ]
+    ]
+   }
+  ],
+  "use": "shoe store",
+  "front": "Blank front of light vertical panels with giant letters, all glass below.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00995/0018.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 995 lot 18",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Age of the panels unknown."
+  ],
+  "verdict": "wrong building",
+  "why": "See No. 133."
+ },
+ {
+  "lot": "1-00995-0019",
+  "lotToday": [
+   33
+  ],
+  "bin": [
+   "1022589"
+  ],
+  "gameId": [
+   1164
+  ],
+  "address": "129 West 42nd Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2007,
+  "heightM": null,
+  "storeys": 2,
+  "footprint": [
+   {
+    "bin": "1022589",
+    "areaM2": 191,
+    "outline": [
+     [
+      -450.5,
+      -1595.4
+     ],
+     [
+      -450.2,
+      -1564.2
+     ],
+     [
+      -456.5,
+      -1564.2
+     ],
+     [
+      -456.6,
+      -1595.4
+     ],
+     [
+      -450.5,
+      -1595.4
+     ]
+    ]
+   }
+  ],
+  "use": "shoe store",
+  "front": "Blank light front with one sign and a dark cornice strip, all glass below.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00995/0019.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 995 lot 19",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Age of the panels unknown."
+  ],
+  "verdict": "wrong building",
+  "why": "See No. 133."
+ },
+ {
+  "lot": "1-00995-0020",
+  "lotToday": [
+   33
+  ],
+  "bin": [
+   "1022590"
+  ],
+  "gameId": [
+   1164
+  ],
+  "address": "125-127 West 42nd Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2007,
+  "heightM": null,
+  "storeys": 3,
+  "footprint": [
+   {
+    "bin": "1022590",
+    "areaM2": 384,
+    "outline": [
+     [
+      -438.2,
+      -1595.3
+     ],
+     [
+      -438.2,
+      -1594.5
+     ],
+     [
+      -437.9,
+      -1564.3
+     ],
+     [
+      -444.4,
+      -1564.2
+     ],
+     [
+      -450.2,
+      -1564.2
+     ],
+     [
+      -450.5,
+      -1595.4
+     ],
+     [
+      -438.2,
+      -1595.3
+     ]
+    ]
+   }
+  ],
+  "use": "restaurant in the 1980s",
+  "front": "Old brick front with one great round arch of light stone voussoirs over almost its whole width, brick gable above; large shop signs across the arch.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00995/0020.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 995 lot 20",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "What was it built as? Theater, hall or restaurant.",
+   "Storeys: filing says 3, 20 ft; the arch looks taller."
+  ],
+  "verdict": "wrong building",
+  "why": "See No. 133. This one had a grand brick and stone arch."
+ },
+ {
+  "lot": "1-00995-0021",
+  "lotToday": [
+   33
+  ],
+  "bin": [
+   "1022591"
+  ],
+  "gameId": [
+   1165,
+   1164
+  ],
+  "address": "123 West 42nd Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2007,
+  "heightM": null,
+  "storeys": 2,
+  "footprint": [
+   {
+    "bin": "1022591",
+    "areaM2": 194,
+    "outline": [
+     [
+      -431.6,
+      -1564.3
+     ],
+     [
+      -437.9,
+      -1564.3
+     ],
+     [
+      -438.2,
+      -1594.5
+     ],
+     [
+      -438.2,
+      -1595.3
+     ],
+     [
+      -432,
+      -1595.3
+     ],
+     [
+      -431.6,
+      -1564.3
+     ]
+    ]
+   }
+  ],
+  "use": "shoe store",
+  "front": "Front of dark square tiles without windows with one round white sign, glass below.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00995/0021.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 995 lot 21",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Age of the tiles unknown."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented tenement of five storeys."
+ },
+ {
+  "lot": "1-00995-0022",
+  "lotToday": [
+   33
+  ],
+  "bin": [],
+  "gameId": [
+   1165
+  ],
+  "address": "121 West 42nd Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 2,
+  "footprint": [
+   {
+    "areaM2": null,
+    "outline": [
+     [
+      -431.6,
+      -1595.3
+     ],
+     [
+      -426.2,
+      -1595.3
+     ],
+     [
+      -426.2,
+      -1564.5
+     ],
+     [
+      -431.6,
+      -1564.5
+     ],
+     [
+      -431.6,
+      -1595.3
+     ]
+    ],
+    "from": "between the neighbors' recorded lots"
+   }
+  ],
+  "use": "shop, through to W 43rd St",
+  "front": "White blank sign wall between tall light piers, open shop below.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00995/0022.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 995 lot 22",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The city's own outline for this lot (775 m2) covers the neighbors too; not used.",
+   "It also reached W 43rd St by the record: not seen."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented tenement. A low shop stood here."
+ },
+ {
+  "lot": "1-00995-0023",
+  "lotToday": [
+   33
+  ],
+  "bin": [
+   "1022592"
+  ],
+  "gameId": [
+   1165,
+   1166
+  ],
+  "address": "119 West 42nd Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2007,
+  "heightM": null,
+  "storeys": 3,
+  "footprint": [
+   {
+    "bin": "1022592",
+    "areaM2": 221,
+    "outline": [
+     [
+      -418.6,
+      -1595.2
+     ],
+     [
+      -419,
+      -1564.7
+     ],
+     [
+      -426.2,
+      -1564.7
+     ],
+     [
+      -425.8,
+      -1595.3
+     ],
+     [
+      -418.6,
+      -1595.2
+     ]
+    ]
+   }
+  ],
+  "use": "steak house in the 1980s",
+  "front": "Light limestone front in 1930s style: fluted piers beside one tall carved panel, plain walls; big signs over the ground floor.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00995/0023.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 995 lot 23",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Storeys: filing says 2."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented tenement. A low limestone front of 1930s style stood here."
+ },
+ {
+  "lot": "1-00995-0024",
+  "lotToday": [
+   33
+  ],
+  "bin": [
+   "1022593"
+  ],
+  "gameId": [
+   1166
+  ],
+  "address": "117 West 42nd Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2007,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": [
+   {
+    "bin": "1022593",
+    "areaM2": 212,
+    "outline": [
+     [
+      -419,
+      -1564.7
+     ],
+     [
+      -418.6,
+      -1595.2
+     ],
+     [
+      -411.7,
+      -1595.2
+     ],
+     [
+      -412,
+      -1564.7
+     ],
+     [
+      -419,
+      -1564.7
+     ]
+    ]
+   }
+  ],
+  "use": "shop, floors above",
+  "front": "Old dark brick house, three windows a storey with light quoins, heavy dark cornice; two lower storeys rebuilt as shop.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00995/0024.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 995 lot 24",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The city's footprint is of a low shop built after 1990 on the same lot."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has invented houses here. Five storeys, 50 ft (filing of 1990)."
+ },
+ {
+  "lot": "1-00995-0025",
+  "lotToday": [
+   33
+  ],
+  "bin": [
+   "1022594"
+  ],
+  "gameId": [
+   1166,
+   1167
+  ],
+  "address": "115 West 42nd Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2007,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": [
+   {
+    "bin": "1022594",
+    "areaM2": 258,
+    "outline": [
+     [
+      -412,
+      -1564.7
+     ],
+     [
+      -411.7,
+      -1595.2
+     ],
+     [
+      -403.2,
+      -1595.2
+     ],
+     [
+      -403.5,
+      -1564.7
+     ],
+     [
+      -412,
+      -1564.7
+     ]
+    ]
+   }
+  ],
+  "use": "shop, floors above",
+  "front": "Light stone frame around one tall metal window field three storeys high; wide window over the shop.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00995/0025.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 995 lot 25",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The city's footprint is of a low shop built after 1990 on the same lot."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has invented houses here. Five storeys, 50 ft (filing of 1990)."
+ },
+ {
+  "lot": "1-00995-0026",
+  "lotToday": [
+   33
+  ],
+  "bin": [
+   "1022595"
+  ],
+  "gameId": [
+   1167,
+   1168
+  ],
+  "address": "113 West 42nd Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2007,
+  "heightM": null,
+  "storeys": "about 20, not counted for certain",
+  "footprint": [
+   {
+    "bin": "1022595",
+    "areaM2": 247,
+    "outline": [
+     [
+      -395.4,
+      -1595.1
+     ],
+     [
+      -395.1,
+      -1564.7
+     ],
+     [
+      -403.5,
+      -1564.7
+     ],
+     [
+      -403.2,
+      -1595.2
+     ],
+     [
+      -395.4,
+      -1595.1
+     ]
+    ]
+   }
+  ],
+  "use": "offices",
+  "front": "Needle-thin tower, hardly more than 8 m wide: dark brick, flat blank side walls standing free above its low neighbors, small stepped top; signs at street level.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00995/0026.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 995 lot 26",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Height and storeys: not in the records; needs another photograph.",
+   "The city's footprint is of a low shop built after 1990 on the same lot."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented low house. A slender tower of about 20 storeys stood here, seen from all of Bryant Park."
+ },
+ {
+  "lot": "1-00995-0027",
+  "lotToday": [
+   33
+  ],
+  "bin": [
+   "1022596"
+  ],
+  "gameId": [
+   1168
+  ],
+  "address": "111 West 42nd Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2007,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": [
+   {
+    "bin": "1022596",
+    "areaM2": 228,
+    "outline": [
+     [
+      -395.1,
+      -1564.7
+     ],
+     [
+      -395.4,
+      -1595.1
+     ],
+     [
+      -387.8,
+      -1595.1
+     ],
+     [
+      -387.7,
+      -1564.7
+     ],
+     [
+      -395.1,
+      -1564.7
+     ]
+    ]
+   }
+  ],
+  "use": "shop, floors above",
+  "front": "Tan brick, three windows a storey, no cornice; second storey all glass; shop signs.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00995/0027.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 995 lot 27",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The city's footprint is of a low shop built after 1990 on the same lot."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented building. Five storeys, 50 ft (filing of 1990)."
+ },
+ {
+  "lot": "1-00995-0028",
+  "lotToday": [
+   33
+  ],
+  "bin": [
+   "1022597"
+  ],
+  "gameId": [
+   1168
+  ],
+  "address": "109 West 42nd Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2007,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": [
+   {
+    "bin": "1022597",
+    "areaM2": 303,
+    "outline": [
+     [
+      -387.7,
+      -1564.7
+     ],
+     [
+      -387.8,
+      -1595.1
+     ],
+     [
+      -381.1,
+      -1595.1
+     ],
+     [
+      -377.7,
+      -1595.2
+     ],
+     [
+      -378,
+      -1564.6
+     ],
+     [
+      -387.7,
+      -1564.7
+     ]
+    ]
+   }
+  ],
+  "use": "shop, floors above",
+  "front": "Gray painted brick, three windows a storey in the two top floors, wide loft window with a curved dark cornice under them, more glass and signs below.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00995/0028.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 995 lot 28",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The city's footprint is of a shop built after 1991 on the same lot."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented building. Five storeys, 50 ft (filing of 1991)."
+ },
+ {
+  "lot": "1-00995-0029",
+  "lotToday": [
+   33
+  ],
+  "bin": [
+   "1080819",
+   "1080818"
+  ],
+  "gameId": [
+   1169
+  ],
+  "address": "101-103 West 42nd Street, NW corner of Sixth Ave",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2007,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": [
+   {
+    "bin": "1080819",
+    "areaM2": 425,
+    "outline": [
+     [
+      -368,
+      -1588
+     ],
+     [
+      -349.8,
+      -1587.9
+     ],
+     [
+      -349.7,
+      -1564.6
+     ],
+     [
+      -367.9,
+      -1564.5
+     ],
+     [
+      -368,
+      -1588
+     ]
+    ]
+   },
+   {
+    "bin": "1080818",
+    "areaM2": 131,
+    "outline": [
+     [
+      -368,
+      -1588
+     ],
+     [
+      -368,
+      -1595.1
+     ],
+     [
+      -349.8,
+      -1595.1
+     ],
+     [
+      -349.8,
+      -1587.9
+     ],
+     [
+      -368,
+      -1588
+     ]
+    ]
+   }
+  ],
+  "use": "shops, floors above",
+  "front": "Old corner house in dark paint, wide dark metal windows between light piers, dark cornice; signs in a band over the shops.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00995/0029.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 995 lot 29",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Storeys: filing says 2; the photograph shows about 4."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented tenement of five storeys on a different outline."
+ },
+ {
+  "lot": "1-00995-0033",
+  "lotToday": [
+   33
+  ],
+  "bin": [],
+  "gameId": [
+   1170
+  ],
+  "address": "1111 Avenue of the Americas",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 3,
+  "footprint": "not known",
+  "use": "restaurant, floors above",
+  "front": "Small old house: light stone cornice with a balustrade and a chimney on top, one wide upper window (boarded in the 1980s), dark shop front; subway entrance in front.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00995/0033.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 995 lot 33",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Year in the city record (2005) is wrong: the 1980s photograph shows an old house."
+  ],
+  "verdict": "wrong building",
+  "why": "A row of small old houses stood on Sixth Avenue; the game has invented ones."
+ },
+ {
+  "lot": "1-00995-0034",
+  "lotToday": [
+   33
+  ],
+  "bin": [
+   "1080822",
+   "1080821"
+  ],
+  "gameId": [
+   1169,
+   1168
+  ],
+  "address": "1113-1115 Avenue of the Americas",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2007,
+  "heightM": null,
+  "storeys": 2,
+  "footprint": [
+   {
+    "bin": "1080822",
+    "areaM2": 100,
+    "outline": [
+     [
+      -349.9,
+      -1605.9
+     ],
+     [
+      -349.9,
+      -1601.5
+     ],
+     [
+      -368.2,
+      -1601.3
+     ],
+     [
+      -372.9,
+      -1601.4
+     ],
+     [
+      -373,
+      -1605.6
+     ],
+     [
+      -349.9,
+      -1605.9
+     ]
+    ]
+   },
+   {
+    "bin": "1080821",
+    "areaM2": 106,
+    "outline": [
+     [
+      -373,
+      -1605.6
+     ],
+     [
+      -373.1,
+      -1610.5
+     ],
+     [
+      -368.4,
+      -1610.4
+     ],
+     [
+      -349.9,
+      -1610.2
+     ],
+     [
+      -349.9,
+      -1605.9
+     ],
+     [
+      -373,
+      -1605.6
+     ]
+    ]
+   }
+  ],
+  "use": "shops",
+  "front": "Two storeys of plain dark gray with one wide window; long curved awning.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00995/0034.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 995 lot 34",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The record also has a third part on W 43rd St (1080820), not seen."
+  ],
+  "verdict": "wrong building",
+  "why": "See 1111. Two low storeys here."
+ },
+ {
+  "lot": "1-00995-0035",
+  "lotToday": [
+   33
+  ],
+  "bin": [
+   "1022599"
+  ],
+  "gameId": [
+   1169
+  ],
+  "address": "1117 Avenue of the Americas",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2007,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": [
+   {
+    "bin": "1022599",
+    "areaM2": 160,
+    "outline": [
+     [
+      -368.3,
+      -1618.9
+     ],
+     [
+      -349.9,
+      -1618.9
+     ],
+     [
+      -349.9,
+      -1612.9
+     ],
+     [
+      -349.9,
+      -1610.2
+     ],
+     [
+      -368.4,
+      -1610.4
+     ],
+     [
+      -368.3,
+      -1618.9
+     ]
+    ]
+   }
+  ],
+  "use": "shop, floors above",
+  "front": "White painted old house: three windows with projecting heads on the top storey, curved bay window of wood and glass below, dark shop front.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00995/0035.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 995 lot 35",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong building",
+  "why": "See 1111. Four low storeys here."
+ },
+ {
+  "lot": "1-00995-0036",
+  "lotToday": [
+   33
+  ],
+  "bin": [
+   "1022600"
+  ],
+  "gameId": [
+   1169
+  ],
+  "address": "1119-1121 Avenue of the Americas, SW corner of W 43rd St",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2007,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": [
+   {
+    "bin": "1022600",
+    "areaM2": 139,
+    "outline": [
+     [
+      -368.3,
+      -1626.4
+     ],
+     [
+      -349.8,
+      -1626.5
+     ],
+     [
+      -349.9,
+      -1618.9
+     ],
+     [
+      -368.3,
+      -1618.9
+     ],
+     [
+      -368.3,
+      -1626.4
+     ]
+    ]
+   }
+  ],
+  "use": "shops, offices",
+  "front": "Plain modern corner of white stone or brick, three storeys of continuous window bands, dark shop fronts.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00995/0036.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 995 lot 36",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong building",
+  "why": "The game has an invented building. Four storeys, 60 ft by the filing."
+ },
+ {
+  "lot": "1-00995-0037",
+  "lotToday": [
+   33
+  ],
+  "bin": [
+   "1022601"
+  ],
+  "gameId": [
+   1168
+  ],
+  "address": "106 West 43rd Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2007,
+  "heightM": null,
+  "storeys": 2,
+  "footprint": [
+   {
+    "bin": "1022601",
+    "areaM2": 209,
+    "outline": [
+     [
+      -388.1,
+      -1626.4
+     ],
+     [
+      -381.4,
+      -1626.4
+     ],
+     [
+      -381.1,
+      -1595.1
+     ],
+     [
+      -387.8,
+      -1595.1
+     ],
+     [
+      -388.1,
+      -1626.4
+     ]
+    ]
+   }
+  ],
+  "use": "shop",
+  "front": "Small ornate front of light stone: three round-arched windows between columns, cornice with a balustrade and urns, shop below.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00995/0037.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 995 lot 37",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong building",
+  "why": "The game has an invented building. A two-storey ornamental front stood here."
+ },
+ {
+  "lot": "1-00995-0038",
+  "lotToday": [
+   33
+  ],
+  "bin": [
+   "1022602"
+  ],
+  "gameId": [
+   1166,
+   1168,
+   1167
+  ],
+  "address": "108-116 West 43rd Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2007,
+  "heightM": 56.4,
+  "storeys": 12,
+  "footprint": [
+   {
+    "bin": "1022602",
+    "areaM2": 964,
+    "outline": [
+     [
+      -419.1,
+      -1626.3
+     ],
+     [
+      -388.1,
+      -1626.4
+     ],
+     [
+      -387.8,
+      -1595.1
+     ],
+     [
+      -395.4,
+      -1595.1
+     ],
+     [
+      -403.2,
+      -1595.2
+     ],
+     [
+      -411.7,
+      -1595.2
+     ],
+     [
+      -418.6,
+      -1595.2
+     ],
+     [
+      -419.1,
+      -1626.3
+     ]
+    ]
+   }
+  ],
+  "use": "lofts, offices",
+  "front": "Dark brick block of about twelve storeys with close rows of windows; its blank side wall carries one tall painted sign with many lines.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00995/0038.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 995 lot 38",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The city's footprint is of a later low building on the same lot.",
+   "Photograph taken against the light."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented building. Twelve storeys, 185 ft (filing of 1993)."
+ },
+ {
+  "lot": "1-00995-0045",
+  "lotToday": [
+   33
+  ],
+  "bin": [
+   "1022603"
+  ],
+  "gameId": [
+   1164
+  ],
+  "address": "124-130 West 43rd Street",
+  "name": "Henry Miller's Theater",
+  "built": "1917-1918",
+  "builtSource": "landmark building database (LPC)",
+  "demolished": 2007,
+  "heightM": null,
+  "storeys": 3,
+  "footprint": [
+   {
+    "bin": "1022603",
+    "areaM2": 814,
+    "outline": [
+     [
+      -464.3,
+      -1626.3
+     ],
+     [
+      -437.9,
+      -1626.3
+     ],
+     [
+      -438.2,
+      -1595.3
+     ],
+     [
+      -450.5,
+      -1595.4
+     ],
+     [
+      -456.6,
+      -1595.4
+     ],
+     [
+      -462.3,
+      -1595.4
+     ],
+     [
+      -464.3,
+      -1595.4
+     ],
+     [
+      -464.4,
+      -1598.8
+     ],
+     [
+      -464.3,
+      -1626.3
+     ]
+    ]
+   }
+  ],
+  "use": "theater",
+  "front": "Neo-Georgian: dark red brick and white terracotta; five tall arched windows with white keystones, pilasters, a long white entablature with small pediments at both ends, urns on white pedestals over the ground floor, white ground floor with a marquee.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00995/0045.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 995 lot 45",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Height: not in the records."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented building. The theater's brick and white front stood here (it survives today in front of the new tower)."
+ },
+ {
+  "lot": "1-00995-0048",
+  "lotToday": [
+   33
+  ],
+  "bin": [
+   "1022604"
+  ],
+  "gameId": [
+   1163
+  ],
+  "address": "132-136 West 43rd Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2007,
+  "heightM": null,
+  "storeys": "about 10 to 12",
+  "footprint": [
+   {
+    "bin": "1022604",
+    "areaM2": 548,
+    "outline": [
+     [
+      -483.5,
+      -1626.3
+     ],
+     [
+      -464.3,
+      -1626.3
+     ],
+     [
+      -464.4,
+      -1598.8
+     ],
+     [
+      -476.6,
+      -1598.4
+     ],
+     [
+      -476.4,
+      -1595
+     ],
+     [
+      -483,
+      -1595.1
+     ],
+     [
+      -483.5,
+      -1626.3
+     ]
+    ]
+   }
+  ],
+  "use": "lofts, offices",
+  "front": "Dark loft block, plain brick side wall with scattered small windows above its lower neighbor.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00995/0048.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 995 lot 48",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Storeys: filing of 2004 says 2, which cannot be this building; count from another photograph.",
+   "City record name: Centure Building."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented building of 14 storeys on another outline."
+ },
+ {
+  "lot": "1-00995-0052",
+  "lotToday": [
+   5
+  ],
+  "bin": [],
+  "gameId": [
+   3911
+  ],
+  "address": "138-142 West 43rd Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": "not known",
+  "use": "offices",
+  "front": "Modern front: four storeys of glass between slim white vertical fins, white frame.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00995/0052.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 995 lot 52",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Outline: not in the city data.",
+   "Built before or after 1974? The style allows both."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has open ground or an invented building. Four storeys, 40 ft (filing of 1997)."
+ },
+ {
+  "lot": "1-00995-0057",
+  "lotToday": [
+   5
+  ],
+  "bin": [],
+  "gameId": [
+   3910
+  ],
+  "address": "1482-1490 Broadway, SE corner of W 43rd St",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 2,
+  "footprint": "not known",
+  "use": "shops under a sign structure",
+  "front": "Two low storeys of shops carrying a very tall, dark advertising structure over the corner, with one giant picture sign and a steel frame on top.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00995/0057.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 995 lot 57",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Outline: not in the city data.",
+   "Height of the sign structure: about 6 to 8 storeys by eye.",
+   "The picture is very dark."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has open ground or an invented house here. It was a low building used to carry a giant sign."
+ },
+ {
+  "lot": "1-00995-0130",
+  "lotToday": [
+   33
+  ],
+  "bin": [],
+  "gameId": [
+   1170
+  ],
+  "address": "105 West 42nd Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": [
+   {
+    "areaM2": null,
+    "outline": [
+     [
+      -372.9,
+      -1595.3
+     ],
+     [
+      -367.9,
+      -1595.3
+     ],
+     [
+      -367.9,
+      -1564.5
+     ],
+     [
+      -372.9,
+      -1564.5
+     ],
+     [
+      -372.9,
+      -1595.3
+     ]
+    ],
+    "from": "between the neighbors' recorded lots, the two houses taken as equal"
+   }
+  ],
+  "use": "shop, floors above",
+  "front": "Dark front with wide windows in metal frames between slim stone piers, dark cornice; big slanting shop awning.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00995/0130.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 995 lot 130",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Outline: not in the city data; next to the corner house, about 5 m wide."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented building. Five storeys, 50 ft (filing of 1991)."
+ },
+ {
+  "lot": "1-00995-0131",
+  "lotToday": [
+   33
+  ],
+  "bin": [],
+  "gameId": [
+   1170
+  ],
+  "address": "107 West 42nd Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": [
+   {
+    "areaM2": null,
+    "outline": [
+     [
+      -378,
+      -1595.3
+     ],
+     [
+      -372.9,
+      -1595.3
+     ],
+     [
+      -372.9,
+      -1564.5
+     ],
+     [
+      -378,
+      -1564.5
+     ],
+     [
+      -378,
+      -1595.3
+     ]
+    ],
+    "from": "between the neighbors' recorded lots, the two houses taken as equal"
+   }
+  ],
+  "use": "shop, floors above",
+  "front": "Brick, two top floors with arched window heads, wide loft window with a curved cornice below them; red shop sign.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00995/0131.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 995 lot 131",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Outline: not in the city data; next to No. 109, about 5 m wide."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented building. Five storeys, 50 ft (filing of 1991)."
+ },
+ {
+  "lot": "1-00995-0137",
+  "lotToday": [
+   33
+  ],
+  "bin": [
+   "1022609"
+  ],
+  "gameId": [
+   1168
+  ],
+  "address": "104 West 43rd Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2007,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": [
+   {
+    "bin": "1022609",
+    "areaM2": 256,
+    "outline": [
+     [
+      -381.1,
+      -1595.1
+     ],
+     [
+      -381.4,
+      -1626.4
+     ],
+     [
+      -381.3,
+      -1626.4
+     ],
+     [
+      -374.7,
+      -1626.4
+     ],
+     [
+      -373.3,
+      -1626.4
+     ],
+     [
+      -373.2,
+      -1618.8
+     ],
+     [
+      -373.1,
+      -1610.5
+     ],
+     [
+      -373,
+      -1605.6
+     ],
+     [
+      -372.9,
+      -1601.4
+     ],
+     [
+      -372.9,
+      -1601.3
+     ],
+     [
+      -372.9,
+      -1595.2
+     ],
+     [
+      -372.9,
+      -1595.1
+     ],
+     [
+      -379.9,
+      -1595.1
+     ],
+     [
+      -379.9,
+      -1595.1
+     ],
+     [
+      -381,
+      -1595.1
+     ],
+     [
+      -381.1,
+      -1595.1
+     ]
+    ]
+   }
+  ],
+  "use": "shops, floors above",
+  "front": "Narrow old brick house, three windows a storey with light heads, dark cornice; two shop fronts.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00995/0137.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 995 lot 137",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong building",
+  "why": "The game has an invented building. Four storeys by the photograph."
+ }
+]

@@ -1,0 +1,419 @@
+{
+ "intro": "Fifth Avenue to Park Avenue South, E 30th to E 31st St, with Madison Avenue between: 32 buildings for 1974, one of them (7 East 30th St) seen and filed but not recorded. **The game has invented buildings on seven of these sites and nothing on most of an eighth; the Roger Williams Hotel is too low.**",
+ "checkedBy": "a helper; the research lead checked the corners, the wrong and missing buildings and at least a tenth of the rest against the photographs",
+ "worst": [
+  12,
+  57,
+  69,
+  67,
+  8,
+  61,
+  9
+ ],
+ "seen": {
+  "1": {
+   "address": "285-299 Fifth Avenue, E 30th to E 31st St",
+   "storeys": 19,
+   "use": "offices, showrooms, shops below",
+   "front": "Very large dark brick block with a close grid of grouped windows, over a stone base of several storeys with tall round-arched openings and a cornice band; flat top with a cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "sides": "Long side street front, same design.",
+   "open": [
+    "Storeys cannot be counted exactly in the photograph; 19 is the records' figure."
+   ]
+  },
+  "8": {
+   "address": "7 East 30th Street",
+   "storeys": 4,
+   "use": "shop, floors above",
+   "front": "Dark brick, 3 wide windows on each upper floor, a shaped light-trimmed parapet with a round ornament; blue-gray awning over the shop.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "noRecord": true,
+   "built": null,
+   "heightM": 12.2,
+   "why": "The game has an invented building here. (a 4-storey tenement). The real house was 4 storeys, about 12 m (40 ft in the 2009 demolition filing), dark brick with a shaped parapet.",
+   "open": [
+    "Not in the building records as standing in 1974 (the lot's only record is the 2022 tower); known from the photograph and the demolition filing.",
+    "Year built unknown.",
+    "1980s sign above the awning, not readable."
+   ]
+  },
+  "9": {
+   "address": "9 East 30th Street",
+   "storeys": 4,
+   "use": "shop, floors above",
+   "front": "Dark brick or painted front with one wide window band on each of the three upper floors and a small shaped center to the parapet; shop with a long sign.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "The game has an invented building here. (4 storeys, 15.2 m). The mass is near, but the real house had a dark front with wide window bands and a shaped parapet, about 13 m.",
+   "open": [
+    "Year built: no record.",
+    "1980s sign: '... ORIENTAL RUGS ...'."
+   ]
+  },
+  "10": {
+   "address": "11 East 30th Street",
+   "storeys": 6,
+   "use": "shop or restaurant, floors above",
+   "front": "Narrow dark front, 3 bays of double-hung windows with heavy lintels on four upper floors, dark flat cornice; a light cream second storey with a wide show window above the ground floor.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "1980s sign: restaurant."
+   ]
+  },
+  "12#1": {
+   "address": "15-19 East 30th Street",
+   "storeys": 5,
+   "use": "offices or loft",
+   "front": "Wide, plain concrete-frame front: flat piers and floor bands with broad dark windows between them on the upper floors; flat top.",
+   "confidence": "C",
+   "verdict": "missing",
+   "bins": [
+    "1080782",
+    "1080784"
+   ],
+   "why": "The game has nothing on most of this ground. A 5-storey wide frame building of about 19 m with broad window bands stood here.",
+   "open": [
+    "Two records under one front in the photograph; where 15 ends and 19 begins cannot be seen.",
+    "The ground floor is hidden by trucks and shade."
+   ]
+  },
+  "12#3": {
+   "address": "20 East 31st Street",
+   "storeys": "4 (demolition filing)",
+   "use": "not known",
+   "front": null,
+   "confidence": "D",
+   "verdict": "wrong building",
+   "photos1980s": false,
+   "bins": [
+    "1080783"
+   ],
+   "why": "The game has an invented building here. (4 storeys, 15.2 m). A small building of about 11.6 m stood here; its front is not seen.",
+   "open": [
+    "No photograph of its own."
+   ]
+  },
+  "12#4": {
+   "address": "126 Madison Avenue",
+   "storeys": "5 (demolition filing)",
+   "use": "not known",
+   "front": null,
+   "confidence": "D",
+   "verdict": "wrong building",
+   "photos1980s": false,
+   "bins": [
+    "1016974"
+   ],
+   "why": "The game has an invented building here. (4 storeys, 15.2 m). A 5-storey building of about 19 m stood here; its front is not seen.",
+   "open": [
+    "No photograph of its own."
+   ]
+  },
+  "15": {
+   "address": "118 Madison Avenue, NW corner of E 30th St",
+   "storeys": 14,
+   "use": "offices",
+   "front": "Very narrow tall front on Madison, one wide window group per floor; lower storeys rusticated and banded, plainer shaft above to a flat top.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "sides": "Long E 30th St side with many windows."
+  },
+  "16": {
+   "address": "120 Madison Avenue",
+   "storeys": 6,
+   "use": "drama school",
+   "front": "Federal-revival club house: dark red brick with light stone trim; stone ground floor with an arched central door, tall second-floor windows with small balconies, a cornice, and a light top storey with many small windows.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "name": "American Academy of Dramatic Arts (former Colony Club)",
+   "built": "1904-1908",
+   "builtSource": "landmark record (LPC)",
+   "open": [
+    "Bare tree branches hide part of the top."
+   ]
+  },
+  "22": {
+   "address": "119 Madison Avenue, NE corner of E 30th St",
+   "storeys": 12,
+   "use": "offices or apartments, shops below",
+   "front": "Dark red-brown brick with a grid of single windows for about nine storeys, band courses; the top three storeys light stone or painted, stepped at the roof. Dark shop fronts.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "sides": "E 30th St side the same.",
+   "open": [
+    "The records give 1938; the look is older. Not resolved."
+   ]
+  },
+  "24": {
+   "address": "27-29 East 30th Street",
+   "storeys": 7,
+   "use": "offices or apartments",
+   "front": "Dark gray-brown masonry in two wide bays of grouped windows, heavy bracketed cornice with a dormered top storey above it.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The ground floor is behind a construction fence."
+   ]
+  },
+  "26": {
+   "address": "31 East 30th Street",
+   "storeys": 5,
+   "use": "apartments",
+   "front": "Light gray painted row house, 3 bays of double-hung windows with dark lintels and flower boxes, dark flat cornice; two windows and a door on the lower floor.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The ground level is hidden by a van."
+   ]
+  },
+  "27": {
+   "address": "33 East 30th Street",
+   "storeys": 9,
+   "use": "apartments",
+   "front": "White rusticated stone base of two storeys with an entrance canopy; dark brown brick above with wide windows in even columns; light top storey.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "30": {
+   "address": "39 East 30th Street",
+   "storeys": 4,
+   "use": "shop, floors above",
+   "front": "Dark brick, one very wide window on each of the three upper floors with light sills, dark cornice; shop with a long light awning.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "1980s sign on the awning, not readable."
+   ]
+  },
+  "31": {
+   "address": "41 East 30th Street",
+   "storeys": 4,
+   "use": "apartments, shop below",
+   "front": "Brown brick, two windows per floor on three upper floors with light stone sill courses; white awning and a canopy at the entrance.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "1980s sign on the awning, not readable."
+   ]
+  },
+  "34": {
+   "address": "47 East 30th Street",
+   "storeys": 4,
+   "use": "residence or club below, floors above",
+   "front": "Light gray painted house, 2 bays of tall windows with dark lintels, deep dark cornice; a dark domed entrance canopy and a round-arched window at the ground floor.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "37": {
+   "address": "444 Park Avenue South, NW corner of E 30th St",
+   "storeys": 13,
+   "use": "offices",
+   "front": "Light cream masonry front on the avenue with a close grid of windows between slim piers; darker base with a cornice band; plain flat top.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "sides": "E 30th St side in deep shade.",
+   "open": [
+    "Rows are too small to count surely; 13 is the records' footprint height, today's tax record says 19."
+   ]
+  },
+  "45#1": {
+   "address": "450 Park Avenue South, SW corner of E 31st St",
+   "storeys": 12,
+   "use": "offices",
+   "front": "Light stone or terracotta front with piers and groups of windows, ornamented top storeys with a cornice over a two-storey base.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "bins": [
+    "1016967"
+   ],
+   "open": [
+    "Base hidden by a tree and shade.",
+    "The records have two buildings on this lot; the one light front in the photograph may cover both."
+   ]
+  },
+  "45#2": {
+   "address": "Park Avenue South, south of No. 450 (lot 45, second record)",
+   "storeys": "12 (records)",
+   "use": "offices",
+   "front": null,
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "bins": [
+    "1087183"
+   ],
+   "open": [
+    "Not told apart from No. 450 in the photograph; compare on a better one."
+   ]
+  },
+  "49": {
+   "address": "36-46 East 31st Street",
+   "storeys": 12,
+   "use": "offices, showrooms",
+   "front": "Long dark brick front with many closely set windows in even bays over a base of tall openings between piers with a cornice band.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "55": {
+   "address": "32-34 East 31st Street",
+   "storeys": 12,
+   "use": "offices",
+   "front": "Dark brick shaft with a grid of windows; the lower storeys have a large light-colored rectangular frame around two floors of wide windows.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "57": {
+   "address": "30 East 31st Street",
+   "storeys": "5 and a rooftop structure in the photograph (demolition filing 7)",
+   "use": "institution or offices",
+   "front": "Brownish brick, 3 main bays: three tall round-arched openings on the fourth floor, small iron balconies on the fifth, deep bracketed cornice; arched ground floor with a gabled entrance porch at the right; open frame on the roof.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "The game has an invented building here. (4 storeys, 15.2 m). A brick building of about 21.6 m with arched windows, a heavy cornice and an entrance porch stood here.",
+   "open": [
+    "Storeys: photograph 5 plus rooftop, demolition filing 7 (84 ft)."
+   ]
+  },
+  "61": {
+   "address": "129 Madison Avenue, SE corner of E 31st St",
+   "storeys": "about 15",
+   "use": "hotel, shops below",
+   "front": "Tan-brown brick hotel with many small windows, stepping back near the top to a peaked central pavilion; lighter band at the second floor and shops below.",
+   "confidence": "C",
+   "verdict": "wrong front",
+   "name": "Roger Williams Hotel",
+   "why": "The game has 11 storeys and 42.7 m; the photograph shows about 15 storeys (tax record 15), so it is too low.",
+   "open": [
+    "Exact storeys and height to be checked against another photograph."
+   ]
+  },
+  "64": {
+   "address": "128 Madison Avenue",
+   "storeys": 5,
+   "use": "shop, floors above",
+   "front": "Brown brick, two windows per floor on the top three floors, a wide white four-part window on the second floor, plain parapet; shop with a large white and red sign.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "1980s sign: '... SPORT ELECTRONICS'."
+   ]
+  },
+  "65": {
+   "address": "130 Madison Avenue",
+   "storeys": 6,
+   "use": "offices, shop below",
+   "front": "Dark front with a row of ribbon windows in the top storey and dark window bands below; shop fronts at street level.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The middle floors are too dark to read."
+   ]
+  },
+  "67": {
+   "address": "132 Madison Avenue, SW corner of E 31st St",
+   "storeys": 5,
+   "use": "shop, floors above",
+   "front": "Gray painted brick, 3 bays of small windows with sills, plain heavy cornice; a tall gridded shop window of two storeys on the ground floor.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "The game has an invented building here. (4 storeys, 15.2 m). A 5-storey gray brick building of about 19 m with a cornice and a tall gridded shop window stood on the corner."
+  },
+  "69": {
+   "address": "22 East 31st Street",
+   "storeys": 7,
+   "use": "offices or apartments",
+   "front": "Narrow tall dark front, two columns of windows with light surrounds, stepped gable-like top.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "The game has an invented building here. (4 storeys, 15.2 m). A narrow 7-storey building of about 28 m with a stepped top stood here.",
+   "open": [
+    "Photograph very dark: material, color and base cannot be read.",
+    "Demolition filing: 7 storeys, 75 ft."
+   ]
+  },
+  "71": {
+   "address": "18 East 31st Street",
+   "storeys": 5,
+   "use": "not known",
+   "front": "Low dark front with wide window bands and a small raised center on the parapet.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Photograph almost black: material, color, storeys and base cannot be read."
+   ]
+  },
+  "74": {
+   "address": "12 East 31st Street",
+   "storeys": "13 (records)",
+   "use": "hotel",
+   "front": null,
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "name": "Chandler Hotel",
+   "open": [
+    "No photograph on disk."
+   ]
+  },
+  "7501": {
+   "address": "43-45 East 30th Street",
+   "storeys": "about 17",
+   "use": "offices",
+   "front": "Tall loft tower with a close grid of grouped windows between piers over a light base of about three storeys with large openings.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00860/0032.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 860 lot 32",
+     "date": "c. 1982-1987",
+     "shows": "street front (filed under the old lot number 32)",
+     "rights": "City of New York; reference only"
+    }
+   ],
+   "open": [
+    "The same building as old lot 32 (BIN 1016964, demolished 2006 in the records, same ground); the records split it in two."
+   ]
+  },
+  "7502": {
+   "address": "13 East 30th Street",
+   "storeys": 7,
+   "use": "offices or apartments",
+   "front": "Light gray front with wide windows on each floor; only seen beside No. 11.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00860/0010.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 860 lot 10",
+     "date": "c. 1982-1987",
+     "shows": "part of the front, at the right edge",
+     "rights": "City of New York; reference only"
+    }
+   ],
+   "open": [
+    "Base and top not fully seen; storeys are the records'."
+   ]
+  },
+  "7503": {
+   "address": "127 Madison Avenue",
+   "storeys": "13 (records)",
+   "use": "offices or apartments",
+   "front": null,
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "open": [
+    "No photograph of its own."
+   ]
+  }
+ }
+}

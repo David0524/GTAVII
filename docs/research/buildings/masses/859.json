@@ -1,0 +1,602 @@
+{
+ "note": "Block 859: what stood there in 1974 instead of the invented buildings. Metres above the sidewalk, rings in world x, z. \"replaces\" lists every game building on the same ground.",
+ "source": "docs/research/buildings/859.json",
+ "buildings": [
+  {
+   "building": 4080,
+   "new": false,
+   "replaces": [
+    4080
+   ],
+   "lot": "859/4",
+   "name": null,
+   "address": "273 Fifth Avenue",
+   "built": 1925,
+   "storeys": "4 (demolition filing) or 5 (tax record)",
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "parts": [
+    {
+     "id": "body",
+     "top": 18.3,
+     "ring": [
+      [
+       26.1,
+       -549.1
+      ],
+      [
+       26.1,
+       -548.3
+      ],
+      [
+       26.1,
+       -541.5
+      ],
+      [
+       -4.8,
+       -541.5
+      ],
+      [
+       -4.9,
+       -549.1
+      ],
+      [
+       26.1,
+       -549.1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 304,
+   "new": false,
+   "replaces": [
+    304
+   ],
+   "lot": "859/12",
+   "name": "Parish house, Church of the Transfiguration",
+   "address": "11-13 East 29th Street",
+   "built": null,
+   "storeys": 2,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "storeys x 3.5 m + 1 m: assumed",
+   "parts": [
+    {
+     "id": "body",
+     "top": 8.0,
+     "ring": [
+      [
+       94,
+       -541.2
+      ],
+      [
+       94.4,
+       -518.4
+      ],
+      [
+       94.4,
+       -517.9
+      ],
+      [
+       79.1,
+       -517.8
+      ],
+      [
+       79.1,
+       -520.5
+      ],
+      [
+       79.4,
+       -520.6
+      ],
+      [
+       79.3,
+       -539.6
+      ],
+      [
+       85.7,
+       -539.5
+      ],
+      [
+       85.6,
+       -548.7
+      ],
+      [
+       93.9,
+       -548.8
+      ],
+      [
+       94,
+       -541.2
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 259,
+   "new": false,
+   "replaces": [
+    259
+   ],
+   "lot": "859/32",
+   "name": null,
+   "address": "39 East 29th Street",
+   "built": null,
+   "storeys": 5,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "storeys x 3.5 m + 1 m: assumed",
+   "parts": [
+    {
+     "id": "body",
+     "top": 18.5,
+     "ring": [
+      [
+       225.8,
+       -536.4
+      ],
+      [
+       225.6,
+       -519.3
+      ],
+      [
+       219.3,
+       -519.3
+      ],
+      [
+       219.2,
+       -536.4
+      ],
+      [
+       225.8,
+       -536.4
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900001,
+   "new": true,
+   "replaces": [
+    259
+   ],
+   "lot": "859/32",
+   "name": null,
+   "address": "41 East 29th Street",
+   "built": null,
+   "storeys": 5,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "storeys x 3.5 m + 1 m: assumed",
+   "parts": [
+    {
+     "id": "body",
+     "top": 18.5,
+     "ring": [
+      [
+       232.3,
+       -536.3
+      ],
+      [
+       232,
+       -519.3
+      ],
+      [
+       225.6,
+       -519.3
+      ],
+      [
+       225.8,
+       -536.4
+      ],
+      [
+       232.3,
+       -536.3
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900002,
+   "new": true,
+   "replaces": [
+    259
+   ],
+   "lot": "859/32",
+   "name": null,
+   "address": "43 East 29th Street",
+   "built": null,
+   "storeys": 5,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "storeys x 3.5 m + 1 m: assumed",
+   "parts": [
+    {
+     "id": "body",
+     "top": 18.5,
+     "ring": [
+      [
+       238.8,
+       -536.1
+      ],
+      [
+       238.5,
+       -519.3
+      ],
+      [
+       232,
+       -519.3
+      ],
+      [
+       232.3,
+       -536.3
+      ],
+      [
+       238.8,
+       -536.1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900003,
+   "new": true,
+   "replaces": [
+    259
+   ],
+   "lot": "859/35",
+   "name": null,
+   "address": "45 East 29th Street",
+   "built": null,
+   "storeys": 5,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "storeys x 3.5 m + 1 m: assumed",
+   "parts": [
+    {
+     "id": "body",
+     "top": 18.5,
+     "ring": [
+      [
+       245.5,
+       -545.9
+      ],
+      [
+       245.2,
+       -519.3
+      ],
+      [
+       238.5,
+       -519.3
+      ],
+      [
+       238.8,
+       -536.1
+      ],
+      [
+       239,
+       -545.9
+      ],
+      [
+       245.5,
+       -545.9
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 3475,
+   "new": false,
+   "replaces": [
+    3475
+   ],
+   "lot": "859/69",
+   "name": null,
+   "address": "110 Madison Avenue",
+   "built": null,
+   "storeys": 5,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "parts": [
+    {
+     "id": "body",
+     "top": 17.1,
+     "ring": [
+      [
+       123.7,
+       -556.2
+      ],
+      [
+       123.8,
+       -548.4
+      ],
+      [
+       94.9,
+       -548.4
+      ],
+      [
+       94.9,
+       -556.2
+      ],
+      [
+       123.7,
+       -556.2
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900004,
+   "new": true,
+   "replaces": [
+    304
+   ],
+   "lot": "859/73",
+   "name": null,
+   "address": "20-22 East 30th Street",
+   "built": null,
+   "storeys": 5,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "storeys x 3.5 m + 1 m: assumed",
+   "parts": [
+    {
+     "id": "body",
+     "top": 18.5,
+     "ring": [
+      [
+       82.7,
+       -579.1
+      ],
+      [
+       88.4,
+       -579.1
+      ],
+      [
+       94.2,
+       -579.1
+      ],
+      [
+       94.2,
+       -563.4
+      ],
+      [
+       94.2,
+       -560.4
+      ],
+      [
+       94.3,
+       -551.7
+      ],
+      [
+       88.4,
+       -551.7
+      ],
+      [
+       82.8,
+       -551.7
+      ],
+      [
+       82.7,
+       -560.5
+      ],
+      [
+       82.7,
+       -579.1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 3947,
+   "new": false,
+   "replaces": [
+    3947
+   ],
+   "lot": "859/75",
+   "name": null,
+   "address": "16-18 East 30th Street",
+   "built": null,
+   "storeys": 5,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "parts": [
+    {
+     "id": "body",
+     "top": 16.2,
+     "ring": [
+      [
+       83.1,
+       -560.4
+      ],
+      [
+       71.3,
+       -560.4
+      ],
+      [
+       71.3,
+       -578.5
+      ],
+      [
+       83.1,
+       -578.6
+      ],
+      [
+       83.1,
+       -560.4
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 4030,
+   "new": false,
+   "replaces": [
+    4030
+   ],
+   "lot": "859/85",
+   "name": null,
+   "address": "281 Fifth Avenue, SE corner of E 30th St",
+   "built": 1949,
+   "storeys": 3,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "parts": [
+    {
+     "id": "body",
+     "top": 12.5,
+     "ring": [
+      [
+       26,
+       -577.6
+      ],
+      [
+       26,
+       -570.9
+      ],
+      [
+       -4.4,
+       -570.9
+      ],
+      [
+       -4.5,
+       -577.4
+      ],
+      [
+       -4.2,
+       -577.9
+      ],
+      [
+       -3.8,
+       -578.3
+      ],
+      [
+       -3.7,
+       -578.4
+      ],
+      [
+       -3,
+       -578.5
+      ],
+      [
+       26,
+       -578.6
+      ],
+      [
+       26,
+       -577.6
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900005,
+   "new": true,
+   "replaces": [
+    4030
+   ],
+   "lot": "859/86",
+   "name": null,
+   "address": "279 Fifth Avenue",
+   "built": 1915,
+   "storeys": 5,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "parts": [
+    {
+     "id": "body",
+     "top": 18.9,
+     "ring": [
+      [
+       -4.4,
+       -570.9
+      ],
+      [
+       26,
+       -570.9
+      ],
+      [
+       26.1,
+       -563.5
+      ],
+      [
+       -5.1,
+       -563.5
+      ],
+      [
+       -5.2,
+       -570.9
+      ],
+      [
+       -4.4,
+       -570.9
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900006,
+   "new": true,
+   "replaces": [
+    4030
+   ],
+   "lot": "859/87",
+   "name": null,
+   "address": "277 Fifth Avenue",
+   "built": 1910,
+   "storeys": 6,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "parts": [
+    {
+     "id": "body",
+     "top": 23.2,
+     "ring": [
+      [
+       26.1,
+       -563.5
+      ],
+      [
+       26.1,
+       -556.3
+      ],
+      [
+       -4.9,
+       -556.3
+      ],
+      [
+       -5.1,
+       -556.3
+      ],
+      [
+       -5.1,
+       -563.5
+      ],
+      [
+       26.1,
+       -563.5
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

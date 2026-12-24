@@ -1,0 +1,1212 @@
+[
+ {
+  "lot": "1-00851-0001",
+  "lotToday": null,
+  "bin": [
+   "1016278"
+  ],
+  "gameId": [
+   436
+  ],
+  "address": "173-185 Fifth Avenue (945-953 Broadway), the wedge between Fifth Avenue, Broadway, E 22nd and E 23rd Streets",
+  "name": "Flatiron Building",
+  "built": "1902-1903",
+  "builtSource": "landmark building database (LPC)",
+  "demolished": null,
+  "heightM": 91.5,
+  "storeys": "21 (records; too small in the photograph to count exactly)",
+  "footprint": "as in the game",
+  "use": "offices, shops below",
+  "front": "The Flatiron Building: a thin wedge with a narrow rounded prow, light stone base and tan ornamented shaft with close rows of single windows and shallow curved oriel stacks on the long side, a row of tall arches near the top and a heavy projecting cornice.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00851/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 851 lot 1",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00851-0013",
+  "lotToday": null,
+  "bin": [
+   "1016280"
+  ],
+  "gameId": [
+   1865
+  ],
+  "address": "21 East 22nd Street",
+  "name": null,
+  "built": 1911,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 45.6,
+  "storeys": "12 (records)",
+  "footprint": "as in the game",
+  "use": "offices, loft, shop below",
+  "front": "Tall loft front of light masonry with a close grid of windows in many bays; the lower storeys have large dark windows between light piers; a dark awning at the entrance. Seen at a steep angle.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00851/0013.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 851 lot 13",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Bay count and top cannot be read at this angle."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00851-0022",
+  "lotToday": null,
+  "bin": [
+   "1016282"
+  ],
+  "gameId": [
+   2837
+  ],
+  "address": "25 East 22nd Street",
+  "name": null,
+  "built": 1904,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 26.1,
+  "storeys": "5 seen (4 above a raised entrance floor, to be checked); records 6",
+  "footprint": "as in the game",
+  "use": "offices",
+  "front": "Narrow white front with thin horizontal grooves, 3 bays of dark windows in vertical strips with grey panels between, each strip ending in a round arch; flat canopy over a dark door up a flight of steps; plain stepped parapet.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00851/0022.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 851 lot 22",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The records give 6 storeys and 26.1 m, the photograph shows about 5: which is right?",
+   "Records show alterations in 1986 and 2005; the white moderne front may not be the 1974 front."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00851-0028",
+  "lotToday": null,
+  "bin": [
+   "1016284"
+  ],
+  "gameId": [
+   1472,
+   3972
+  ],
+  "address": "33 East 22nd Street",
+  "name": null,
+  "built": 1938,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 17.8,
+  "storeys": "5",
+  "footprint": "as in the game",
+  "use": "offices or flats",
+  "front": "Wide, plain light-painted masonry front with a long regular row of small single windows on each floor, a set-back structure on the roof, and a dark canopy at street level.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00851/0028.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 851 lot 28",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Street level is hidden by parked cars and trees.",
+   "The game has part of this ground as an invented 11-storey loft (building 3972)."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00851-0032",
+  "lotToday": [
+   7506
+  ],
+  "bin": [
+   "1000000",
+   "1000000",
+   "1000000"
+  ],
+  "gameId": [
+   3972
+  ],
+  "address": "41-45 East 22nd Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2016,
+  "heightM": 17.7,
+  "storeys": "5",
+  "footprint": [
+   {
+    "bin": "1000000",
+    "areaM2": 213,
+    "outline": [
+     [
+      242.4,
+      13.7
+     ],
+     [
+      247.7,
+      13.7
+     ],
+     [
+      247.7,
+      14.9
+     ],
+     [
+      247.8,
+      41.3
+     ],
+     [
+      240.1,
+      41.3
+     ],
+     [
+      240,
+      32.7
+     ],
+     [
+      240,
+      30.7
+     ],
+     [
+      240,
+      21.9
+     ],
+     [
+      239.9,
+      13.7
+     ],
+     [
+      242.4,
+      13.7
+     ]
+    ]
+   },
+   {
+    "bin": "1000000",
+    "areaM2": 143,
+    "outline": [
+     [
+      232.2,
+      21.9
+     ],
+     [
+      232.2,
+      30.7
+     ],
+     [
+      229.8,
+      30.7
+     ],
+     [
+      229.8,
+      32.7
+     ],
+     [
+      232.2,
+      32.7
+     ],
+     [
+      232.3,
+      41.3
+     ],
+     [
+      224.7,
+      41.3
+     ],
+     [
+      224.6,
+      32.7
+     ],
+     [
+      224.6,
+      30.7
+     ],
+     [
+      224.6,
+      21.9
+     ],
+     [
+      232.2,
+      21.9
+     ]
+    ]
+   },
+   {
+    "bin": "1000000",
+    "areaM2": 147,
+    "outline": [
+     [
+      240,
+      21.9
+     ],
+     [
+      240,
+      30.7
+     ],
+     [
+      237.8,
+      30.7
+     ],
+     [
+      237.8,
+      32.7
+     ],
+     [
+      240,
+      32.7
+     ],
+     [
+      240.1,
+      41.3
+     ],
+     [
+      238,
+      41.3
+     ],
+     [
+      232.3,
+      41.3
+     ],
+     [
+      232.2,
+      32.7
+     ],
+     [
+      232.2,
+      30.7
+     ],
+     [
+      232.2,
+      21.9
+     ],
+     [
+      233,
+      21.9
+     ],
+     [
+      240,
+      21.9
+     ]
+    ]
+   }
+  ],
+  "use": "flats, shop or institution below",
+  "front": "Row of low light-painted houses: 4 upper floors of dark single windows with plain sills, a ground floor with a dark sign board over a wide glazed entrance and side doors. A street tree hides much of the upper part.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00851/0032.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 851 lot 32",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Records do not say when the three houses were built; the photograph is the only evidence they stood in 1974.",
+   "1980s sign over the ground floor entrance, not legible.",
+   "Where one house ends and the next begins cannot be read."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has one invented 11-storey masonry loft of 39.7 m. Three 5-storey houses of about 17.5 m stood here, with a plain light front and small single windows."
+ },
+ {
+  "lot": "1-00851-0035",
+  "lotToday": null,
+  "bin": [
+   "1016286"
+  ],
+  "gameId": [
+   639
+  ],
+  "address": "286 Park Avenue South, NW corner of E 22nd Street",
+  "name": null,
+  "built": 1911,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 63.2,
+  "storeys": "14",
+  "footprint": "as in the game",
+  "use": "offices, shop below",
+  "front": "Three-storey white stone base with tall round-arched openings at street level; tan brick shaft with regular rows of paired windows; white-framed top floors with round arches under a deep dark projecting cornice.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00851/0035.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 851 lot 35",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00851-0041",
+  "lotToday": null,
+  "bin": [
+   "1016287"
+  ],
+  "gameId": [
+   698
+  ],
+  "address": "304 Park Avenue South, SW corner of E 23rd Street",
+  "name": null,
+  "built": 1930,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 58.8,
+  "storeys": "about 12 (records 12; game 15)",
+  "footprint": "as in the game",
+  "use": "offices, shops below",
+  "front": "Tall dark base of about three storeys with large windows between piers; above it a light masonry block with a regular grid of small paired windows and a thin dark flat cornice.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00851/0041.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 851 lot 41",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The game has 15 storeys, the tax record 12 and the photograph about 12: check the game building."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00851-0048",
+  "lotToday": null,
+  "bin": [
+   "1016288"
+  ],
+  "gameId": [
+   2416
+  ],
+  "address": "42 East 23rd Street",
+  "name": null,
+  "built": 1905,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 30.5,
+  "storeys": "8",
+  "footprint": "as in the game",
+  "use": "shop, offices above",
+  "front": "Very narrow dark metal-and-stone front filled with glass: one broad bay of windows on each floor, several floors with angled bays, a large round arch at the top floor under a projecting cornice.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00851/0048.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 851 lot 48",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: a health and beauty aids discount store."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00851-0049",
+  "lotToday": null,
+  "bin": [
+   "1016289"
+  ],
+  "gameId": [
+   493
+  ],
+  "address": "40 East 23rd Street",
+  "name": null,
+  "built": 1925,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 20.3,
+  "storeys": "5",
+  "footprint": "as in the game",
+  "use": "shop, floors above",
+  "front": "Old front of grey-brown painted masonry, 4 upper floors, round-arched top windows under a small triangular pediment at the centre of the cornice; black fire escape down the front; white shop sign band.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00851/0049.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 851 lot 49",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00851-0050",
+  "lotToday": null,
+  "bin": [
+   "1016290"
+  ],
+  "gameId": [
+   1612
+  ],
+  "address": "38 East 23rd Street",
+  "name": null,
+  "built": 1920,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 17.9,
+  "storeys": "4",
+  "footprint": "as in the game",
+  "use": "shop, floors above",
+  "front": "3 upper floors of pale painted masonry, 3 bays with moulded window heads, bracketed cornice; black fire escape across the middle; glass shop front with a white sign.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00851/0050.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 851 lot 50",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00851-0051",
+  "lotToday": null,
+  "bin": [
+   "1016291"
+  ],
+  "gameId": [
+   3118
+  ],
+  "address": "36 East 23rd Street",
+  "name": null,
+  "built": 1905,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 38,
+  "storeys": "10",
+  "footprint": "as in the game",
+  "use": "shop, offices above",
+  "front": "A very narrow tower, one bay wide: light stone piers framing a wide group of dark windows on each floor, a small cornice above the second floor, a colonnette group on the top floors and a flat cornice.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00851/0051.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 851 lot 51",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign on the shop front, not legible for certain."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00851-0052",
+  "lotToday": null,
+  "bin": [
+   "1016292"
+  ],
+  "gameId": [
+   504
+  ],
+  "address": "34 East 23rd Street",
+  "name": null,
+  "built": 1915,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 24.9,
+  "storeys": "4 or 5 seen; records 6",
+  "footprint": "as in the game",
+  "use": "shop, floors above",
+  "front": "Ornate narrow front of tan stone or terra cotta: banded side piers, two floors of projecting three-sided bay windows under one tall arch, a heavy carved frieze and cornice.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00851/0052.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 851 lot 52",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The records give 6 storeys (24.9 m); only 4 or 5 levels can be counted: sign boards and the arch may hide floors.",
+   "1980s sign: a script-lettered shop sign ending in \"alia\"."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00851-0053",
+  "lotToday": null,
+  "bin": [
+   "1016293"
+  ],
+  "gameId": [
+   2274
+  ],
+  "address": "32 East 23rd Street",
+  "name": null,
+  "built": 1938,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 6.4,
+  "storeys": "1",
+  "footprint": "as in the game",
+  "use": "shops",
+  "front": "One-storey taxpayer: two small shop fronts, the left under a large white upright sign board about a storey high, the right under a red sign; bare brick party wall of the neighbour above.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00851/0053.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 851 lot 53",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s signs: \"Matlaw's Jewelry\", a greeting card shop."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00851-0054",
+  "lotToday": null,
+  "bin": [
+   "1016294"
+  ],
+  "gameId": [
+   2870
+  ],
+  "address": "30 East 23rd Street",
+  "name": null,
+  "built": 1912,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 46,
+  "storeys": "12",
+  "footprint": "as in the game",
+  "use": "shop, offices above",
+  "front": "Very slim tower: light stone frame around a tall two-storey lower window group, then a stack of floors each with one wide band of dark windows; blank grey side wall; small roof top structure.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00851/0054.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 851 lot 54",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: \"Scott's\"."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00851-0055",
+  "lotToday": null,
+  "bin": [
+   "1016295"
+  ],
+  "gameId": [
+   1360
+  ],
+  "address": "28 East 23rd Street",
+  "name": null,
+  "built": 1942,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 4,
+  "storeys": "1",
+  "footprint": "as in the game",
+  "use": "shops",
+  "front": "One-storey taxpayer: wide glass shop front with gilt-framed double doors in the middle, a small second shop to the left, a white sign board above on a light rendered parapet.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00851/0055.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 851 lot 55",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s signs: \"A-1 Design Furniture\", \"Fotomat\"."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00851-0056",
+  "lotToday": null,
+  "bin": [
+   "1016296"
+  ],
+  "gameId": [
+   1377
+  ],
+  "address": "26 East 23rd Street",
+  "name": null,
+  "built": 1928,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 9.1,
+  "storeys": "4 seen; tax record 2",
+  "footprint": "as in the game",
+  "use": "shops, floors above",
+  "front": "Small grey-tan loft front: 3 upper floors, each a wide band of windows with a narrow darker bay at the right, simple flat parapet; dark awning and shop front below.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00851/0056.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 851 lot 56",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The records give 2 storeys (altered 2008): the upper floors seem to have been removed later.",
+   "1980s sign: a delicatessen, \"Delicious\"."
+  ],
+  "verdict": "wrong front",
+  "why": "The game has 2 storeys (9.1 m); the 1980s photograph shows 4 storeys with wide window bands above the shop."
+ },
+ {
+  "lot": "1-00851-0057",
+  "lotToday": null,
+  "bin": [],
+  "gameId": [],
+  "address": "24 East 23rd Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": "6 (demolition filing); top not fully seen",
+  "footprint": "not known",
+  "use": "shop, floors above",
+  "front": "Light masonry loft with wide groups of windows between slim piers on each floor, carved garland ornament under one window row, and a cornice.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Not in the building records used; seen only at the edge of the 1980s photographs of lots 56 and 58. Demolished by a filing of 2008."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has invented lofts of 9 to 14 storeys here. The demolition filing gives a 6-storey building of 18.3 m, seen as a light loft with wide window groups."
+ },
+ {
+  "lot": "1-00851-0058",
+  "lotToday": [
+   7505
+  ],
+  "bin": [
+   "1016298"
+  ],
+  "gameId": [
+   358,
+   359,
+   357
+  ],
+  "address": "22 East 23rd Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2006,
+  "heightM": 7.3,
+  "storeys": "2 (demolition filing 24 ft)",
+  "footprint": [
+   {
+    "bin": "1016298",
+    "areaM2": 246,
+    "outline": [
+     [
+      140.7,
+      -16.4
+     ],
+     [
+      148.4,
+      -16.5
+     ],
+     [
+      148.6,
+      14.5
+     ],
+     [
+      140.7,
+      14.5
+     ],
+     [
+      140.6,
+      4.8
+     ],
+     [
+      140.6,
+      -16.5
+     ],
+     [
+      140.7,
+      -16.4
+     ]
+    ]
+   }
+  ],
+  "use": "coffee shop",
+  "front": "Low white building: a blank light panelled upper wall carrying a large dark blue sign with a white cup, over a wide glass shop front with doors at the right.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00851/0058.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 851 lot 58",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: \"Chock full o'Nuts\".",
+   "Was the low front already there in 1974?"
+  ],
+  "verdict": "wrong building",
+  "why": "The game has invented cast-iron and masonry lofts of 9 to 14 storeys (up to 50 m). A 2-storey white-fronted coffee shop of about 7 m stood here."
+ },
+ {
+  "lot": "1-00851-0059",
+  "lotToday": [
+   7505
+  ],
+  "bin": [
+   "1016299"
+  ],
+  "gameId": [
+   358,
+   357
+  ],
+  "address": "20 East 23rd Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2006,
+  "heightM": null,
+  "storeys": "5 seen (low ground floor and 4 above); demolition filing 4",
+  "footprint": [
+   {
+    "bin": "1016299",
+    "areaM2": 169,
+    "outline": [
+     [
+      132.9,
+      -17.3
+     ],
+     [
+      140.7,
+      -17.4
+     ],
+     [
+      140.7,
+      -16.4
+     ],
+     [
+      140.6,
+      -16.5
+     ],
+     [
+      140.6,
+      4.8
+     ],
+     [
+      133.1,
+      4.9
+     ],
+     [
+      132.9,
+      -17.3
+     ]
+    ]
+   }
+  ],
+  "use": "house turned to commercial use",
+  "front": "Pale stone or painted house front, 3 bays: tall arched windows with moulded hoods on the main floor, 3 floors of smaller arched or hooded windows above and a bracketed cornice; arched door at the right with a round window over it; small windows at street level.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00851/0059.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 851 lot 59",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The demolition filing gives 4 storeys and 40 ft; the photograph shows 5 window levels."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has invented lofts of 13 and 14 storeys (47 to 50 m). A pale 5-level house with arched windows stood here, about 12 to 18 m high."
+ },
+ {
+  "lot": "1-00851-0060",
+  "lotToday": null,
+  "bin": [
+   "1016300"
+  ],
+  "gameId": [
+   1350
+  ],
+  "address": "18 East 23rd Street",
+  "name": null,
+  "built": 1900,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 19.9,
+  "storeys": "5 seen; records 6",
+  "footprint": "as in the game",
+  "use": "shop, floors above",
+  "front": "Light masonry loft front: 4 upper floors, each a wide band of dark-framed windows, under a dark projecting cornice; shop front with a red and yellow sign.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00851/0060.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 851 lot 60",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The records give 6 storeys, the tax record 5 and the photograph shows 5."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00851-0061",
+  "lotToday": null,
+  "bin": [
+   "1016301"
+  ],
+  "gameId": [
+   2790
+  ],
+  "address": "16 East 23rd Street",
+  "name": null,
+  "built": 1900,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 28.7,
+  "storeys": "about 7; records 9, tax record 6",
+  "footprint": "as in the game",
+  "use": "shop, offices above",
+  "front": "Light masonry front with a wide group of windows on each floor between slim side piers, a low window row above the shop, a top floor of small round arches and a dark cornice.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00851/0061.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 851 lot 61",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The records disagree (9 and 6 storeys); the photograph shows about 7.",
+   "1980s sign over the shop, script lettering, not legible for certain."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00851-0062",
+  "lotToday": null,
+  "bin": [
+   "1016302"
+  ],
+  "gameId": [
+   1830
+  ],
+  "address": "14 East 23rd Street",
+  "name": null,
+  "built": 1920,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 16.2,
+  "storeys": "4 and a set-back roof storey",
+  "footprint": "as in the game",
+  "use": "restaurant, floors above",
+  "front": "Cream painted front, 3 bays: a group of 4 windows on the second floor, 2 floors of single windows with heavy moulded heads, deep bracketed cornice; a glazed set-back storey on the roof; striped awning over the shop.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00851/0062.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 851 lot 62",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: a restaurant; \"14\" on the front."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00851-0063",
+  "lotToday": null,
+  "bin": [
+   "1016303"
+  ],
+  "gameId": [
+   2105
+  ],
+  "address": "10 East 23rd Street",
+  "name": null,
+  "built": 1910,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 22.1,
+  "storeys": "6",
+  "footprint": "as in the game",
+  "use": "shops, offices above",
+  "front": "Wide cream-white loft front: 4 floors of closely set windows in groups between thin piers, a top floor of many small round arches, projecting cornice; black fire escape down the middle; dark shop fronts.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00851/0063.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 851 lot 63",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00851-7502",
+  "lotToday": null,
+  "bin": [
+   "1016730"
+  ],
+  "gameId": [
+   2036
+  ],
+  "address": "27 East 22nd Street",
+  "name": null,
+  "built": 1902,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 41.8,
+  "storeys": "10 (game and records; not seen)",
+  "footprint": "as in the game",
+  "use": "loft building",
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [],
+  "confidence": "D",
+  "openQuestions": [
+   "No photograph under this lot number: the front is not described.",
+   "The right edge of the lot 22 photograph probably shows part of this front (light, large windows); not confirmed."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00851-7503",
+  "lotToday": null,
+  "bin": [
+   "1016279"
+  ],
+  "gameId": [
+   2833
+  ],
+  "address": "11 East 22nd Street",
+  "name": null,
+  "built": 1901,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 33.8,
+  "storeys": "9 (game and records; not seen)",
+  "footprint": "as in the game",
+  "use": "loft building",
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [],
+  "confidence": "D",
+  "openQuestions": [
+   "No photograph under this lot number: the front is not described."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00851-7504",
+  "lotToday": null,
+  "bin": [
+   "1016283"
+  ],
+  "gameId": [
+   222
+  ],
+  "address": "29 East 22nd Street",
+  "name": null,
+  "built": 1907,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 45.7,
+  "storeys": "12 (game and records; not seen)",
+  "footprint": "as in the game",
+  "use": "loft building",
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [],
+  "confidence": "D",
+  "openQuestions": [
+   "No photograph under this lot number: the front is not described."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ }
+]

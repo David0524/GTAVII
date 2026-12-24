@@ -83,7 +83,7 @@ const sideOf = (p: P, poly: P[]) => { // Broadway's both sides belong to the eas
   let best = Infinity; for (const s of bw) { const q = dist(p, s.a, s.b); if (q < best) { best = q; const t = (p[1] - s.a[1]) / (s.b[1] - s.a[1] || 1e-6); east = p[0] > s.a[0] + (s.b[0] - s.a[0]) * t; } }
   return d < 25 || east ? 'east' : 'west';
 };
-const areaOf = (x: number, z: number) => z < -1440 || x > 213 && z < -1380 ? 'exteriors 4' : z > -330 && x > -330 ? 'exteriors 1' : x > -215 && z <= -330 ? 'exteriors 6' : z < -985 ? 'exteriors 5' : z < -800 || x < -600 && z < -640 ? 'exteriors 2' : z < -330 ? 'exteriors 3' : 'nobody yet (W 21st to W 27th)';
+const areaOf = (x: number, z: number) => z < -1440 || x > 213 && z < -1380 ? 'exteriors 4' : z > -330 && x > -330 ? 'exteriors 1' : x > -215 && z <= -330 ? 'exteriors 6' : z < -985 ? 'exteriors 5' : z < -800 || x < -600 && z < -640 ? 'exteriors 2' : z < -330 ? 'exteriors 3' : 'exteriors 7';
 const near = (b: { poly: P[][] }) => c.buildings.map((q) => ({ q, a: overlap(b.poly, q.poly) })).filter((h) => h.a > 12);
 const txt = (q: CityBuilding) => `${q.block}/${q.lot}: ${c.pluto.get(q.bbl)?.address && !q.historic ? '' : ''}${q.name ? q.name + ', ' : ''}built ${q.year || '?'}, ${q.heightM ? q.heightM + ' m' : 'height ?'}, ${Math.round(q.area)} m2, gone ${q.demolished || '?'}`;
 const lotAt = (p: P) => { let d = Infinity, k = ''; for (const [b, q] of c.plutoPoint) { const e = Math.hypot(p[0] - q[0], p[1] - q[1]); if (e < d) { d = e; k = b; } } return k; };

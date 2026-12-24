@@ -1,6 +1,6 @@
 rank,kind,id,block,bbl,lots,address,side,area,vis,corner,street,x,z,m2,game,known,records,story,front
 1,"open lot, no evidence for 1974",-,728,60,60,442 WEST 31 STREET,west,exteriors 3,0.337,corner,Dyer Avenue + West 30th Street + 9th Avenue,-1340,-620,5339,nothing,no,,,
-2,"missing: stood, game has open ground",-,751,7502,20,335 8TH AVENUE,west,nobody yet (W 21st to W 27th),0.334,corner,West 26th Street + 8th Avenue,-931,-296,2635,nothing,yes,"751/20: built 1960, 21.9 m, 2635 m2, gone 2023",,
+2,"missing: stood, game has open ground",-,751,7502,20,335 8TH AVENUE,west,exteriors 7,0.334,corner,West 26th Street + 8th Avenue,-931,-296,2635,nothing,yes,"751/20: built 1960, 21.9 m, 2635 m2, gone 2023",,
 3,"missing: stood, game has open ground",-,1277,27,27,51 EAST 42 STREET,east,exteriors 4,0.331,side street,East 43rd Street,198,-1591,902,nothing,yes,"1277/27: built 1913, 67.1 m, 902 m2, gone ?",,
 4,"open lot, no evidence for 1974",-,733,43,43,408 WEST 36 STREET,west,exteriors 5,0.303,corner,9th Avenue + West 35th Street + West 36th Street,-1211,-1041,3169,nothing,no,,,
 5,"years disagree, may have added storeys",4354,826,7501,7501,1107 BROADWAY,east,exteriors 1,0.251,corner,Broadway + West 24th Street,-80,-143,1264,"14 fl, 68 m, 1915, masonry loft",no,,,front built
@@ -13,7 +13,7 @@ rank,kind,id,block,bbl,lots,address,side,area,vis,corner,street,x,z,m2,game,know
 12,stand-in,2362,994,1,1,1459 BROADWAY,east,exteriors 4,0.144,avenue,Broadway + 7th Avenue,-575,-1502,521,"9 fl, 33 m, 1923, masonry loft",no,,,front built
 13,"open lot, no evidence for 1974",-,995,5,5,1472 BROADWAY,east,exteriors 4,0.144,avenue,West 42nd Street + West 43rd Street,-510,-1588,1799,nothing,no,,,
 14,"years disagree, may have added storeys",309,812,7501,7501,481 7 AVENUE,west,exteriors 5,0.140,corner,West 36th Street + 7th Avenue,-570,-1102,1348,"14 fl, 54 m, 1906, masonry loft",no,,,front built
-15,"years disagree, may have added storeys",1917,799,21,21,137 WEST 23 STREET,west,nobody yet (W 21st to W 27th),0.137,avenue,West 23rd Street,-482,-56,1637,"7 fl, 34 m, 1973, civic",no,,,
+15,"years disagree, may have added storeys",1917,799,21,21,137 WEST 23 STREET,west,exteriors 7,0.137,avenue,West 23rd Street,-482,-56,1637,"7 fl, 34 m, 1973, civic",no,,,
 16,"open lot, no evidence for 1974",-,839,7501,7501,,east,exteriors 6,0.135,corner,West 37th Street + 5th Avenue,-60,-1176,1159,nothing,no,,,
 17,stand-in,2811,728,7501,7501,365 9 AVENUE,west,exteriors 2,0.132,corner,9th Avenue + West 31st Street,-1186,-651,858,"6 fl, 22 m, 1913, tenement",no,,,
 18,stand-in,2814,851,7501,7501,5 EAST 22 STREET,east,exteriors 1,0.128,avenue,Broadway,69,-3,1051,"4 fl, 15 m, 1896, tenement",no,,,front built
@@ -42,14 +42,14 @@ rank,kind,id,block,bbl,lots,address,side,area,vis,corner,street,x,z,m2,game,know
 41,stand-in,1971,1014,7501,7501,3 TIMES SQUARE,west,exteriors 4,0.099,corner,West 42nd Street + 7th Avenue,-633,-1571,790,"5 fl, 19 m, 1902, tenement",no,,,front built
 42,stand-in,307,805,7502,59,835 AVENUE OF THE AMERICAS,west,exteriors 3,0.097,corner,6th Avenue + West 29th Street,-360,-536,654,"11 fl, 40 m, 1905, masonry loft",yes,"805/59: built ?, height ?, 2960 m2, gone 2007",,front built
 43,stand-in,3910,995,5,5,1472 BROADWAY,east,exteriors 4,0.096,corner,West 43rd Street + Broadway,-555,-1620,160,"6 fl, 22 m, 1913, tenement",no,,,front built
-44,stand-in,160,720,45,45,401 WEST 22 STREET,west,nobody yet (W 21st to W 27th),0.095,corner,West 22nd Street + 9th Avenue,-1179,26,711,"9 fl, 33 m, 1922, masonry loft",no,,,
+44,stand-in,160,720,45,45,401 WEST 22 STREET,west,exteriors 7,0.095,corner,West 22nd Street + 9th Avenue,-1179,26,711,"9 fl, 33 m, 1922, masonry loft",no,,,
 45,stand-in,3471,1051,7503,135 36 33 138 35,577 9 AVENUE,west,exteriors 4,0.094,corner,West 42nd Street + 9th Avenue,-1201,-1523,796,"10 fl, 36 m, 1905, masonry loft",yes,"1051/135: NO NAME, built ?, 12.8 m, 73 m2, gone 2014 | 1051/36: NO NAME, built ?, 12.8 m, 271 m2, gone 2014 | 1051/33: NO NAME, built ?, 12.8 m, 330 m2, gone 2014 | 1051/138: NO NAME, built ?, 8.5 m, 143 m2, gone 2014 | 1051/35: NO NAME, built ?, 9.4 m, 73 m2, gone 2014",,front built
 46,"open lot, no evidence for 1974",-,1014,58,58,270 WEST 43 STREET,west,exteriors 4,0.092,corner,8th Avenue + West 42nd Street,-856,-1580,684,nothing,no,,,
-47,stand-in,2409,775,44,4,200 WEST 26 STREET,west,nobody yet (W 21st to W 27th),0.091,avenue,7th Avenue,-629,-242,1073,"11 fl, 40 m, 1912, masonry loft",no,"775/4: built ?, height ?, 162 m2, gone 1999",,
+47,stand-in,2409,775,44,4,200 WEST 26 STREET,west,exteriors 7,0.091,avenue,7th Avenue,-629,-242,1073,"11 fl, 40 m, 1912, masonry loft",no,"775/4: built ?, height ?, 162 m2, gone 1999",,
 48,"missing: stood, game has open ground",-,807,7502,43,109 WEST 31 STREET,west,exteriors 3,0.089,side street,West 32nd Street,-355,-726,307,nothing,yes,"807/43: built ?, 28.3 m, 307 m2, gone 2008",,
 49,"missing: stood, game has open ground",-,863,7502,18,172 MADISON AVENUE,east,exteriors 6,0.088,corner,East 33rd Street + Madison Avenue,106,-842,393,nothing,yes,"863/18: built ?, 24.7 m, 393 m2, gone 2011",,
 50,"open lot, no evidence for 1974",-,825,82,82,732 AVENUE OF THE AMERICAS,west,exteriors 1,0.088,corner,6th Avenue + West 24th Street,-292,-96,871,nothing,no,,,
-51,stand-in,1233,799,3,3,229 7 AVENUE,west,nobody yet (W 21st to W 27th),0.088,corner,7th Avenue + West 24th Street,-575,-96,692,"11 fl, 40 m, 1907, masonry loft",no,,,
+51,stand-in,1233,799,3,3,229 7 AVENUE,west,exteriors 7,0.088,corner,7th Avenue + West 24th Street,-575,-96,692,"11 fl, 40 m, 1907, masonry loft",no,,,
 52,stand-in,2006,757,22,22,315 WEST 33 STREET,west,exteriors 2,0.087,avenue,West 34th Street + West 33rd Street,-952,-863,1822,"12 fl, 43 m, 1916, masonry loft",no,,,front built
 53,stand-in,3467,806,7502,39 34 43 36 40,855 AVENUE OF THE AMERICAS,west,exteriors 3,0.087,corner,West 30th Street + West 31st Street + 6th Avenue,-347,-627,137,"5 fl, 19 m, 1894, tenement",yes,"806/39: built ?, 14 m, 101 m2, gone 2008 | 806/34: built ?, 23.5 m, 1607 m2, gone 2008 | 806/43: built ?, 21.9 m, 450 m2, gone 2008 | 806/36: built ?, 14 m, 78 m2, gone 2008 | 806/40: built ?, 21.6 m, 285 m2, gone 2008",,front built
 54,stand-in,3859,1277,2,2,505 5 AVENUE,east,exteriors 4,0.087,corner,5th Avenue + East 42nd Street,0,-1581,925,"7 fl, 26 m, 1896, cast-iron loft",no,,,front built
@@ -88,7 +88,7 @@ rank,kind,id,block,bbl,lots,address,side,area,vis,corner,street,x,z,m2,game,know
 87,stand-in,2598,809,80,80,433 7 AVENUE,west,exteriors 2,0.070,corner,7th Avenue + West 34th Street,-581,-885,505,"6 fl, 22 m, 1888, tenement",no,,,front built
 88,"open lot, no evidence for 1974",-,805,7502,7502,835 AVENUE OF THE AMERICAS,west,exteriors 3,0.070,corner,West 30th Street + 6th Avenue,-360,-571,434,nothing,no,,,
 89,stand-in,4128,784,4,4,486 8 AVENUE,west,exteriors 2,0.069,avenue,8th Avenue,-856,-943,110,"13 fl, 47 m, 1906, masonry loft",yes,"784/4: built 1928, 11.6 m, 115 m2, gone 2018",,front built
-90,stand-in,4073,773,7504,1,278 8TH AVENUE,west,nobody yet (W 21st to W 27th),0.069,avenue,8th Avenue,-847,-84,470,"14 fl, 50 m, 1917, masonry loft",yes,"773/1: built 1932, 9.8 m, 1805 m2, gone 2022",,
+90,stand-in,4073,773,7504,1,278 8TH AVENUE,west,exteriors 7,0.069,avenue,8th Avenue,-847,-84,470,"14 fl, 50 m, 1917, masonry loft",yes,"773/1: built 1932, 9.8 m, 1805 m2, gone 2022",,
 91,stand-in,554,828,1,8,776 AVENUE OF THE AMERICAS,west,exteriors 3,0.069,corner,West 27th Street + 6th Avenue,-311,-339,733,"5 fl, 19 m, 1912, tenement",partly,"828/8: built ?, height ?, 148 m2, gone 1996",,front built
 92,stand-in,4106,732,50,50,WEST 35 STREET,west,exteriors 2,0.069,corner,Dyer Avenue + West 35th Street,-1250,-966,833,"5 fl, 19 m, 1893, tenement",no,,,
 93,"open lot, no evidence for 1974",-,784,1,1,480 8 AVENUE,west,exteriors 2,0.069,corner,8th Avenue + West 34th Street,-856,-930,326,nothing,no,,,
@@ -104,10 +104,10 @@ rank,kind,id,block,bbl,lots,address,side,area,vis,corner,street,x,z,m2,game,know
 103,stand-in,3949,1280,90,90,450 LEXINGTON AVENUE,east,exteriors 4,0.064,corner,Park Avenue + East 45th Street,352,-1757,1006,"13 fl, 47 m, 1913, masonry loft",no,,,
 104,"missing: stood, game has open ground",-,735,31,31,485 9 AVENUE,west,exteriors 5,0.063,avenue,9th Avenue,-1175,-1173,88,nothing,yes,"735/31: built 1900, 16.8 m, 88 m2, gone 2016",,
 105,"missing: stood, game has open ground",-,1259,7503,35,520 FIFTH AVENUE,east,exteriors 4,0.062,avenue,5th Avenue,-50,-1668,365,nothing,yes,"1259/35: built ?, 24.1 m, 365 m2, gone 2014",,
-106,stand-in,1630,800,7504,46,101 WEST 24 STREET,west,nobody yet (W 21st to W 27th),0.062,corner,West 25th Street + 6th Avenue,-363,-178,467,"11 fl, 40 m, 1908, masonry loft",partly,"800/46: built ?, height ?, 203 m2, gone 2006",,
+106,stand-in,1630,800,7504,46,101 WEST 24 STREET,west,exteriors 7,0.062,corner,West 25th Street + 6th Avenue,-363,-178,467,"11 fl, 40 m, 1908, masonry loft",partly,"800/46: built ?, height ?, 203 m2, gone 2006",,
 107,stand-in,813,1013,57,57,258 WEST 42 STREET,west,exteriors 4,0.061,back,,-810,-1515,632,"14 fl, 50 m, 1917, masonry loft",no,,,front built
 108,stand-in,3482,862,7504,60 62 59,160 MADISON AVENUE,east,exteriors 6,0.061,corner,East 33rd Street + Madison Avenue,104,-811,318,"10 fl, 36 m, 1908, masonry loft",partly,"862/60: built ?, 7.6 m, 104 m2, gone 2008 | 862/62: built ?, 17.7 m, 179 m2, gone 2008 | 862/59: built ?, 16.8 m, 74 m2, gone 2008",,front built
-109,stand-in,2417,720,7501,7501,420 WEST 23 STREET,west,nobody yet (W 21st to W 27th),0.061,avenue,West 23rd Street,-1234,-1,588,"12 fl, 43 m, 1885, cast-iron loft",no,,,
+109,stand-in,2417,720,7501,7501,420 WEST 23 STREET,west,exteriors 7,0.061,avenue,West 23rd Street,-1234,-1,588,"12 fl, 43 m, 1885, cast-iron loft",no,,,
 110,"missing: stood, game has open ground",-,806,52,50,116 WEST 31 STREET,west,exteriors 3,0.061,side street,West 31st Street,-403,-642,376,nothing,yes,"806/50: NO NAME, built ?, 18.9 m, 376 m2, gone 2013",,
 111,"open lot, no evidence for 1974",-,726,1,1,314 10 AVENUE,west,exteriors 3,0.060,side street,West 28th Street,-1293,-474,1574,nothing,no,,,
 112,stand-in,4030,859,7504,87 86 85,277 FIFTH AVENUE,east,exteriors 6,0.060,corner,East 30th Street + 5th Avenue,13,-567,590,"4 fl, 15 m, 1887, tenement",yes,"859/87: built 1910, 23.2 m, 223 m2, gone 2016 | 859/86: built 1915, 18.9 m, 231 m2, gone 2016 | 859/85: built 1949, 12.5 m, 234 m2, gone 2016",,front built
@@ -118,16 +118,16 @@ rank,kind,id,block,bbl,lots,address,side,area,vis,corner,street,x,z,m2,game,know
 117,stand-in,184,1051,7502,1 50 49 51,560 10 AVENUE,west,exteriors 4,0.059,corner,Dyer Avenue + West 42nd Street,-1306,-1517,720,"8 fl, 29 m, 1917, masonry loft",yes,"1051/1: built ?, height ?, 3359 m2, gone 2008 | 1051/50: built ?, height ?, 70 m2, gone 2008 | 1051/49: built ?, height ?, 381 m2, gone 2008 | 1051/51: built ?, height ?, 77 m2, gone 2008",,front built
 118,stand-in,3452,828,53,53,1155 BROADWAY,east,exteriors 6,0.059,corner,West 27th Street + Broadway,-144,-333,413,"13 fl, 47 m, 1912, masonry loft",no,,,front built
 119,stand-in,796,1013,12,12,234 WEST 42 STREET,west,exteriors 4,0.059,avenue,West 41st Street + West 42nd Street,-742,-1500,1805,"6 fl, 22 m, 1912, tenement",no,,,front built
-120,stand-in,815,802,36,36,777 AVENUE OF THE AMERICAS,west,nobody yet (W 21st to W 27th),0.058,corner,6th Avenue + West 27th Street,-363,-323,533,"8 fl, 29 m, 1890, cast-iron loft",no,,,
+120,stand-in,815,802,36,36,777 AVENUE OF THE AMERICAS,west,exteriors 7,0.058,corner,6th Avenue + West 27th Street,-363,-323,533,"8 fl, 29 m, 1890, cast-iron loft",no,,,
 121,"missing: stood, game has open ground",-,858,7504,53,30 EAST 29TH STREET,east,exteriors 6,0.058,side street,East 29th Street,204,-486,222,nothing,yes,"858/53: built 1910, 25.6 m, 222 m2, gone 2018",,
 122,"missing: stood, game has open ground",-,863,7502,21,172 MADISON AVENUE,east,exteriors 6,0.058,avenue,Madison Avenue,107,-853,278,nothing,yes,"863/21: built ?, 20.7 m, 278 m2, gone 2008",,
 123,stand-in,1168,995,33,34 26 27 28 37 38 137,1111 AVENUE OF THE AMERICAS,east,exteriors 4,0.057,avenue,West 42nd Street + West 43rd Street,-386,-1594,1862,"6 fl, 22 m, 1896, tenement",yes,"995/34: built ?, height ?, 100 m2, gone 2007 | 995/26: built ?, height ?, 247 m2, gone 2007 | 995/34: built ?, height ?, 78 m2, gone 2007 | 995/27: built ?, height ?, 228 m2, gone 2007 | 995/28: built ?, height ?, 303 m2, gone 2007 | 995/37: built ?, height ?, 209 m2, gone 2007 | 995/28: built ?, height ?, 303 m2, gone 2007 | 995/34: built ?, height ?, 106 m2, gone 2007 | 995/38: built ?, height ?, 964 m2, gone 2007 | 995/137: built ?, height ?, 256 m2, gone 2007",,front built
-124,stand-in,1633,800,7504,7504,101 WEST 24 STREET,west,nobody yet (W 21st to W 27th),0.057,corner,6th Avenue + West 24th Street,-362,-138,679,"5 fl, 19 m, 1891, tenement",no,,,
+124,stand-in,1633,800,7504,7504,101 WEST 24 STREET,west,exteriors 7,0.057,corner,6th Avenue + West 24th Street,-362,-138,679,"5 fl, 19 m, 1891, tenement",no,,,
 125,shape made from the tax lot,5589,781,10,10,380 7 AVENUE,west,exteriors 2,0.057,side street,West 31st Street,-684,-696,660,"3 fl, 16 m, 1968, civic",no,,,front built
 126,stand-in,2961,1033,1,0,360 WEST 43 STREET,west,exteriors 4,0.057,corner,9th Avenue + West 42nd Street,-1126,-1577,921,"4 fl, 15 m, 1887, tenement",partly,"1033/0: built ?, height ?, 525 m2, gone 2002",,front built
 127,"open lot, no evidence for 1974",-,827,16,16,35 WEST 25 STREET,west,exteriors 1,0.056,side street,West 25th Street,-214,-217,459,nothing,no,,,
 128,stand-in,3547,729,7504,7504,395 9TH AVENUE,west,exteriors 2,0.055,side street,West 33rd Street,-1191,-784,368,"5 fl, 19 m, 1891, tenement",no,,,
-129,stand-in,261,723,7502,7502,401 WEST 25 STREET,west,nobody yet (W 21st to W 27th),0.055,corner,9th Avenue + West 25th Street,-1171,-219,244,"5 fl, 19 m, 1895, tenement",no,,,
+129,stand-in,261,723,7502,7502,401 WEST 25 STREET,west,exteriors 7,0.055,corner,9th Avenue + West 25th Street,-1171,-219,244,"5 fl, 19 m, 1895, tenement",no,,,
 130,stand-in,3393,762,6,6,351 WEST 38 STREET,west,exteriors 5,0.055,side street,West 38th Street,-1084,-1253,688,"5 fl, 19 m, 1897, tenement",yes,"762/6: built 1968, 12.5 m, 1659 m2, gone 2016",,front built
 131,stand-in,417,1013,29,29,592 7 AVENUE,west,exteriors 4,0.055,corner,7th Avenue + West 41st Street,-641,-1486,1052,"6 fl, 22 m, 1911, tenement",no,,,front built
 132,stand-in,247,839,7502,7502,66 WEST 38 STREET,east,exteriors 5,0.055,corner,6th Avenue + West 38th Street,-310,-1203,446,"6 fl, 22 m, 1905, tenement",no,,,front built
@@ -135,13 +135,13 @@ rank,kind,id,block,bbl,lots,address,side,area,vis,corner,street,x,z,m2,game,know
 134,"missing: stood, game has open ground",-,858,7504,54,30 EAST 29TH STREET,east,exteriors 6,0.055,side street,East 29th Street,193,-483,416,nothing,yes,"858/54: built 1903, 26.5 m, 416 m2, gone 2018",,
 135,"open lot, no evidence for 1974",-,1033,1,1,360 WEST 43 STREET,west,exteriors 4,0.054,side street,West 43rd Street,-1097,-1616,590,nothing,no,,,
 136,stand-in,4099,831,48,48,8 WEST 30 STREET,east,exteriors 6,0.054,side street,West 30th Street,-92,-568,887,"8 fl, 29 m, 1896, cast-iron loft",yes,"831/48: built 1915, 46.9 m, 810 m2, gone 2016",,front built
-137,"open lot, no evidence for 1974",-,775,44,44,200 WEST 26 STREET,west,nobody yet (W 21st to W 27th),0.053,corner,7th Avenue + West 25th Street,-633,-220,467,nothing,no,,,
+137,"open lot, no evidence for 1974",-,775,44,44,200 WEST 26 STREET,west,exteriors 7,0.053,corner,7th Avenue + West 25th Street,-633,-220,467,nothing,no,,,
 138,stand-in,947,838,7501,46 45 42,400 5 AVENUE,east,exteriors 6,0.053,corner,5th Avenue + West 36th Street,-48,-1091,875,"6 fl, 22 m, 1891, tenement",yes,"838/46: built ?, height ?, 199 m2, gone 2005 | 838/45: built ?, height ?, 225 m2, gone 2005 | 838/42: Movie Star Bldg, built ?, height ?, 626 m2, gone 2006",,front built
-139,stand-in,1120,748,5,5,359 WEST 24 STREET,west,nobody yet (W 21st to W 27th),0.053,back,,-1098,-135,371,"5 fl, 19 m, 1894, tenement",no,,,
+139,stand-in,1120,748,5,5,359 WEST 24 STREET,west,exteriors 7,0.053,back,,-1098,-135,371,"5 fl, 19 m, 1894, tenement",no,,,
 140,"missing: stood, game has open ground",-,807,7502,48,109 WEST 31 STREET,west,exteriors 3,0.052,side street,West 32nd Street,-382,-725,341,nothing,yes,"807/48: built ?, 23.5 m, 341 m2, gone 2008",,
 141,"open lot, no evidence for 1974",-,827,14,14,39 WEST 25 STREET,west,exteriors 1,0.052,side street,West 25th Street,-226,-217,229,nothing,no,,,
 142,stand-in,1292,858,8,8,7 EAST 28 STREET,east,exteriors 6,0.052,side street,East 29th Street,63,-482,676,"12 fl, 43 m, 1897, cast-iron loft",no,,,
-143,stand-in,1780,773,44,44,232 7 AVENUE,west,nobody yet (W 21st to W 27th),0.052,avenue,7th Avenue,-630,-84,298,"10 fl, 36 m, 1906, masonry loft",no,,,
+143,stand-in,1780,773,44,44,232 7 AVENUE,west,exteriors 7,0.052,avenue,7th Avenue,-630,-84,298,"10 fl, 36 m, 1906, masonry loft",no,,,
 144,"open lot, no evidence for 1974",-,838,1,1,980 AVENUE OF THE AMERICAS,east,exteriors 5,0.052,corner,West 37th Street + 6th Avenue,-297,-1136,525,nothing,no,,,
 145,"open lot, no evidence for 1974",-,804,34,34,815 AVENUE OF THE AMERICAS,west,exteriors 3,0.052,corner,6th Avenue + West 28th Street,-359,-451,349,nothing,no,,,
 146,"open lot, no evidence for 1974",-,830,48,48,6 WEST 29 STREET,east,exteriors 6,0.051,side street,West 29th Street,-82,-489,219,nothing,no,,,
@@ -154,11 +154,11 @@ rank,kind,id,block,bbl,lots,address,side,area,vis,corner,street,x,z,m2,game,know
 153,stand-in,3924,761,43,43,320 WEST 38 STREET,west,exteriors 5,0.050,side street,West 38th Street + West 37th Street,-1005,-1193,1300,"11 fl, 40 m, 1884, cast-iron loft",no,,,front built
 154,stand-in,4062,778,18,18,241 WEST 28 STREET,west,exteriors 3,0.050,side street,West 29th Street,-794,-496,345,"6 fl, 22 m, 1888, tenement",no,,,
 155,stand-in,2411,1032,61,61,578 9 AVENUE,west,exteriors 4,0.050,corner,9th Avenue + West 42nd Street,-1124,-1518,371,"6 fl, 22 m, 1899, tenement",no,,,front built
-156,stand-in,301,775,7502,7502,306 8 AVENUE,west,nobody yet (W 21st to W 27th),0.049,side street,West 26th Street,-821,-252,669,"5 fl, 19 m, 1896, tenement",no,,,
+156,stand-in,301,775,7502,7502,306 8 AVENUE,west,exteriors 7,0.049,side street,West 26th Street,-821,-252,669,"5 fl, 19 m, 1896, tenement",no,,,
 157,"open lot, no evidence for 1974",-,827,20,20,25 WEST 25 STREET,west,exteriors 1,0.048,side street,West 25th Street,-176,-218,489,nothing,no,,,
 158,"open lot, no evidence for 1974",-,779,2,2,8 AVENUE,west,exteriors 3,0.048,corner,West 29th Street + 8th Avenue,-850,-531,603,nothing,no,,,
 159,"missing: stood, game has open ground",-,807,62,59,138 WEST 32 STREET,west,exteriors 3,0.048,side street,West 32nd Street,-463,-719,450,nothing,yes,"807/59: built ?, height ?, 450 m2, gone 2005",,
-160,"kept, but an older building on it was demolished later",271,746,7507,69 70,350 WEST 23 STREET,west,nobody yet (W 21st to W 27th),0.048,avenue,West 23rd Street,-1066,-1,355,"8 fl, 32 m, 1910, masonry loft",yes,"746/69: built ?, 17.7 m, 175 m2, gone 2004 | 746/70: built ?, height ?, 156 m2, gone 2006",,
+160,"kept, but an older building on it was demolished later",271,746,7507,69 70,350 WEST 23 STREET,west,exteriors 7,0.048,avenue,West 23rd Street,-1066,-1,355,"8 fl, 32 m, 1910, masonry loft",yes,"746/69: built ?, 17.7 m, 175 m2, gone 2004 | 746/70: built ?, height ?, 156 m2, gone 2006",,
 161,"missing: stood, game has open ground",-,829,1,0,796 AVENUE OF THE AMERICAS,west,exteriors 3,0.048,avenue,6th Avenue,-299,-381,378,nothing,yes,"829/0: built ?, height ?, 378 m2, gone 2002",,
 162,stand-in,454,784,28,29,223 WEST 34 STREET,west,exteriors 2,0.048,avenue,West 34th Street,-701,-933,538,"5 fl, 19 m, 1905, tenement",yes,"784/29: built ?, 23.2 m, 401 m2, gone 2011 | 784/29: built ?, 23.2 m, 401 m2, gone 2011",,front built
 163,stand-in,3880,829,1,0,796 AVENUE OF THE AMERICAS,west,exteriors 3,0.048,corner,West 27th Street + 6th Avenue,-294,-366,423,"5 fl, 19 m, 1886, tenement",yes,"829/0: built ?, height ?, 173 m2, gone 2002 | 829/0: built ?, height ?, 247 m2, gone 2002 | 829/0: built ?, height ?, 65 m2, gone 2002",,front built
@@ -166,7 +166,7 @@ rank,kind,id,block,bbl,lots,address,side,area,vis,corner,street,x,z,m2,game,know
 165,"open lot, no evidence for 1974",-,759,61,61,338 WEST 36 STREET,west,exteriors 5,0.048,side street,West 36th Street,-1037,-1047,671,nothing,no,,,
 166,stand-in,4061,731,39,39,411 9 AVENUE,west,exteriors 2,0.048,corner,9th Avenue + West 33rd Street,-1184,-836,185,"8 fl, 29 m, 1906, masonry loft",yes,"731/39: built ?, 3.7 m, 153 m2, gone 2011",,
 167,"missing: stood, game has open ground",-,735,31,31,485 9 AVENUE,west,exteriors 5,0.047,corner,9th Avenue + West 37th Street,-1183,-1163,111,nothing,yes,"735/31: built 1900, 16.8 m, 111 m2, gone 2016",,
-168,"open lot, no evidence for 1974",-,775,44,44,200 WEST 26 STREET,west,nobody yet (W 21st to W 27th),0.047,corner,7th Avenue + West 25th Street,-634,-207,211,nothing,no,,,
+168,"open lot, no evidence for 1974",-,775,44,44,200 WEST 26 STREET,west,exteriors 7,0.047,corner,7th Avenue + West 25th Street,-634,-207,211,nothing,no,,,
 169,"missing: stood, game has open ground",-,826,7501,31,1107 BROADWAY,west,exteriors 1,0.047,side street,West 24th Street,-69,-120,115,nothing,yes,"825/31: built ?, 38.1 m, 115 m2, gone 2016",,
 170,"open lot, no evidence for 1974",-,731,22,22,431 WEST 33 STREET,west,exteriors 2,0.047,side street,West 33rd Street + Lincoln Tunnel Approach,-1289,-840,686,nothing,no,,,
 171,"missing: stood, game has open ground",-,838,7501,46,400 5 AVENUE,east,exteriors 6,0.047,avenue,5th Avenue,-51,-1109,199,nothing,yes,"838/46: built ?, height ?, 199 m2, gone 2005",,
@@ -177,7 +177,7 @@ rank,kind,id,block,bbl,lots,address,side,area,vis,corner,street,x,z,m2,game,know
 176,stand-in,2815,851,7501,7501,5 EAST 22 STREET,east,exteriors 1,0.046,avenue,Broadway,65,25,304,"4 fl, 15 m, 1911, tenement",no,,,front built
 177,stand-in,3401,778,7501,1,261 WEST 28 STREET,west,exteriors 3,0.045,corner,8th Avenue + West 28th Street,-851,-451,586,"4 fl, 15 m, 1885, tenement",partly,"778/1: built ?, height ?, 120 m2, gone 2006 | 778/1: built ?, height ?, 239 m2, gone 2006 | 778/1: built ?, height ?, 121 m2, gone 2006",,
 178,stand-in,2626,784,8,7 8,261 WEST 34 STREET,west,exteriors 2,0.045,avenue,West 34th Street,-830,-938,393,"4 fl, 15 m, 1888, tenement",yes,"784/7: built 1920, 5.2 m, 199 m2, gone 2018 | 784/8: built 1940, 15.2 m, 411 m2, gone 2017",,front built
-179,"missing: stood, game has open ground",-,775,3,4,304 8 AVENUE,west,nobody yet (W 21st to W 27th),0.045,avenue,8th Avenue,-847,-230,221,nothing,yes,"775/4: NO NAME, built ?, 8.5 m, 221 m2, gone 2013",,
+179,"missing: stood, game has open ground",-,775,3,4,304 8 AVENUE,west,exteriors 7,0.045,avenue,8th Avenue,-847,-230,221,nothing,yes,"775/4: NO NAME, built ?, 8.5 m, 221 m2, gone 2013",,
 180,stand-in,3392,841,7501,7501,16 WEST 40 STREET,east,exteriors 6,0.045,side street,West 40th Street,-133,-1364,802,"5 fl, 19 m, 1907, tenement",no,,,front built
 181,stand-in,412,804,24,24,121 WEST 28 STREET,west,exteriors 3,0.045,side street,West 28th Street,-431,-453,380,"4 fl, 15 m, 1909, tenement",no,,,front built
 182,stand-in,1370,826,1,1,736 AVENUE OF THE AMERICAS,west,exteriors 1,0.044,corner,6th Avenue + West 24th Street,-293,-128,329,"4 fl, 15 m, 1897, tenement",no,,,
@@ -196,12 +196,12 @@ rank,kind,id,block,bbl,lots,address,side,area,vis,corner,street,x,z,m2,game,know
 195,stand-in,1164,995,33,20 22 21 18 48 19 45 17,1111 AVENUE OF THE AMERICAS,east,exteriors 4,0.040,avenue,West 42nd Street + West 43rd Street,-453,-1595,1861,"4 fl, 15 m, 1892, tenement",yes,"995/20: built ?, height ?, 384 m2, gone 2007 | 995/22: built ?, height ?, 775 m2, gone 2007 | 995/21: built ?, height ?, 194 m2, gone 2007 | 995/18: built ?, height ?, 180 m2, gone 2007 | 995/48: Centure Bldg, built ?, height ?, 548 m2, gone 2007 | 995/19: built ?, height ?, 191 m2, gone 2007 | 995/45: Henry Miller Theatre, built ?, height ?, 814 m2, gone 2007 | 995/17: built ?, height ?, 191 m2, gone 2007",,front built
 196,"missing: stood, game has open ground",-,863,7502,17,172 MADISON AVENUE,east,exteriors 6,0.040,side street,East 33rd Street,91,-849,264,nothing,yes,"863/17: built ?, 11.6 m, 264 m2, gone 2010",,
 197,stand-in,3871,734,37,37,400 WEST 37 STREET,west,exteriors 5,0.040,avenue,9th Avenue + Lincoln Tunnel Approach,-1192,-1118,642,"7 fl, 26 m, 1890, cast-iron loft",no,,,front built
-198,"open lot, no evidence for 1974",-,723,7502,7502,401 WEST 25 STREET,west,nobody yet (W 21st to W 27th),0.040,side street,West 25th Street,-1187,-222,692,nothing,no,,,
+198,"open lot, no evidence for 1974",-,723,7502,7502,401 WEST 25 STREET,west,exteriors 7,0.040,side street,West 25th Street,-1187,-222,692,nothing,no,,,
 199,stand-in,2835,862,7503,4 3,321 5 AVENUE,east,exteriors 6,0.040,avenue,5th Avenue,12,-774,524,"4 fl, 15 m, 1902, tenement",yes,"862/4: built ?, height ?, 680 m2, gone 2005 | 862/3: built ?, height ?, 337 m2, gone 2005",,front built
 200,stand-in,2364,1032,7501,57,350 WEST 42 STREET,west,exteriors 4,0.039,avenue,West 42nd Street,-1097,-1530,270,"4 fl, 15 m, 1889, tenement",partly,"1032/57: built ?, height ?, 173 m2, gone 2008",,front built
 201,stand-in,3443,736,7501,34 33,511 9 AVENUE,west,exteriors 5,0.039,avenue,9th Avenue,-1188,-1264,460,"6 fl, 22 m, 1897, tenement",partly,"736/34: built ?, height ?, 77 m2, gone 2008 | 736/33: built ?, height ?, 233 m2, gone 2004",,front built
 202,stand-in,275,857,7502,7502,241 5 AVENUE,east,exteriors 6,0.039,avenue,5th Avenue,11,-386,433,"13 fl, 47 m, 1890, cast-iron loft",no,,,front built
-203,stand-in,240,798,7506,23 19 21,133 WEST 22 STREET,west,nobody yet (W 21st to W 27th),0.039,side street,West 22nd Street,-479,37,611,"12 fl, 43 m, 1887, cast-iron loft",yes,"798/23: built ?, height ?, 125 m2, gone 2006 | 798/19: built ?, height ?, 229 m2, gone 2006 | 798/21: built ?, height ?, 362 m2, gone 2006",,
+203,stand-in,240,798,7506,23 19 21,133 WEST 22 STREET,west,exteriors 7,0.039,side street,West 22nd Street,-479,37,611,"12 fl, 43 m, 1887, cast-iron loft",yes,"798/23: built ?, height ?, 125 m2, gone 2006 | 798/19: built ?, height ?, 229 m2, gone 2006 | 798/21: built ?, height ?, 362 m2, gone 2006",,
 204,stand-in,304,859,7501,73 12,11 EAST 29 STREET,east,exteriors 6,0.039,side street,East 30th Street + East 29th Street,89,-551,623,"13 fl, 47 m, 1890, cast-iron loft",yes,"859/73: built ?, height ?, 314 m2, gone 2005 | 859/12: Church of the Transformation Par, built ?, height ?, 399 m2, gone 2005",,
 205,stand-in,948,838,7501,42,400 5 AVENUE,east,exteriors 6,0.039,corner,5th Avenue + West 36th Street,-51,-1082,115,"13 fl, 47 m, 1915, masonry loft",yes,"838/42: Movie Star Bldg, built ?, height ?, 626 m2, gone 2006",,
 206,"open lot, no evidence for 1974",-,726,1,1,314 10 AVENUE,west,exteriors 3,0.039,side street,West 28th Street,-1278,-474,525,nothing,no,,,
@@ -210,20 +210,20 @@ rank,kind,id,block,bbl,lots,address,side,area,vis,corner,street,x,z,m2,game,know
 209,"missing: stood, game has open ground",-,860,7505,12,15 EAST 30TH STREET,east,exteriors 6,0.038,side street,East 30th Street,78,-624,526,nothing,yes,"860/12: built 1915, 18.6 m, 526 m2, gone 2016",,
 210,"open lot, no evidence for 1974",-,831,4,4,842 AVENUE OF THE AMERICAS,west,exteriors 3,0.038,avenue,6th Avenue,-298,-553,575,nothing,no,,,
 211,stand-in,3980,832,17,17,1241 BROADWAY,east,exteriors 3,0.038,corner,West 31st Street + Broadway,-250,-631,127,"4 fl, 15 m, 1890, tenement",no,,,front built
-212,stand-in,4072,773,7504,1,278 8TH AVENUE,west,nobody yet (W 21st to W 27th),0.038,corner,West 24th Street + 8th Avenue,-847,-99,468,"4 fl, 15 m, 1905, tenement",yes,"773/1: built 1932, 9.8 m, 1805 m2, gone 2022",,
+212,stand-in,4072,773,7504,1,278 8TH AVENUE,west,exteriors 7,0.038,corner,West 24th Street + 8th Avenue,-847,-99,468,"4 fl, 15 m, 1905, tenement",yes,"773/1: built 1932, 9.8 m, 1805 m2, gone 2022",,
 213,stand-in,365,831,7503,68,1227 BROADWAY,east,exteriors 3,0.038,side street,West 29th Street + West 30th Street,-247,-555,619,"12 fl, 43 m, 1909, masonry loft",yes,"831/68: built 1920, 37.8 m, 2410 m2, gone 2015",,front built
 214,stand-in,364,831,7503,68,1227 BROADWAY,west,exteriors 3,0.038,side street,West 30th Street,-266,-563,627,"5 fl, 19 m, 1885, tenement",partly,"831/68: built 1920, 37.8 m, 2410 m2, gone 2015",,front built
 215,stand-in,2896,806,13,13,135 WEST 30 STREET,west,exteriors 3,0.037,side street,West 30th Street,-502,-618,901,"4 fl, 15 m, 1899, tenement",no,,,front built
 216,stand-in,139,762,67,6,350 WEST 39 STREET,west,exteriors 5,0.037,side street,West 39th Street,-1101,-1283,563,"5 fl, 19 m, 1894, tenement",partly,"762/6: built 1968, 12.5 m, 1659 m2, gone 2016",,front built
 217,"open lot, no evidence for 1974",-,1052,1,1,576 10 AVENUE,west,exteriors 4,0.037,side street,West 43rd Street,-1280,-1615,420,nothing,no,,,
 218,stand-in,225,814,7501,4,1031 AVENUE OF THE AMERICAS,east,exteriors 5,0.037,corner,West 39th Street + 6th Avenue,-363,-1284,916,"2 fl, 8 m, 1933, low commercial",yes,"814/4: built ?, height ?, 1333 m2, gone 2004",,front built
-219,stand-in,3076,798,54,54,118 WEST 23 STREET,west,nobody yet (W 21st to W 27th),0.037,avenue,West 23rd Street,-404,4,680,"6 fl, 22 m, 1905, tenement",no,,,
+219,stand-in,3076,798,54,54,118 WEST 23 STREET,west,exteriors 7,0.037,avenue,West 23rd Street,-404,4,680,"6 fl, 22 m, 1905, tenement",no,,,
 220,"open lot, no evidence for 1974",-,762,6,6,351 WEST 38 STREET,west,exteriors 5,0.037,side street,West 38th Street,-1103,-1252,453,nothing,no,,,
 221,stand-in,173,1051,41,4,416 WEST 42 STREET,west,exteriors 4,0.037,avenue,West 42nd Street,-1238,-1515,449,"4 fl, 15 m, 1914, tenement",yes,"1051/4: built ?, height ?, 446 m2, gone 2002",,
 222,stand-in,2003,757,22,22,315 WEST 33 STREET,west,exteriors 2,0.037,avenue,West 34th Street,-1002,-869,1022,"5 fl, 19 m, 1912, tenement",no,,,front built
-223,"missing: stood, game has open ground",-,775,7502,79,306 8 AVENUE,west,nobody yet (W 21st to W 27th),0.037,corner,8th Avenue + West 26th Street,-855,-262,109,nothing,yes,"775/79: built ?, 9.8 m, 109 m2, gone 2011",,
+223,"missing: stood, game has open ground",-,775,7502,79,306 8 AVENUE,west,exteriors 7,0.037,corner,8th Avenue + West 26th Street,-855,-262,109,nothing,yes,"775/79: built ?, 9.8 m, 109 m2, gone 2011",,
 224,stand-in,2971,732,58,58,444 WEST 35 STREET,west,exteriors 2,0.036,side street,Lincoln Tunnel Approach,-1309,-964,317,"9 fl, 33 m, 1926, masonry loft",no,,,
-225,stand-in,469,798,7507,57,124 WEST 23 STREET,west,nobody yet (W 21st to W 27th),0.036,avenue,West 23rd Street,-420,3,485,"13 fl, 47 m, 1905, masonry loft",partly,"798/57: NO NAME, built ?, 17.7 m, 126 m2, gone 2013 | 798/57: NO NAME, built ?, 18 m, 148 m2, gone 2013",,
+225,stand-in,469,798,7507,57,124 WEST 23 STREET,west,exteriors 7,0.036,avenue,West 23rd Street,-420,3,485,"13 fl, 47 m, 1905, masonry loft",partly,"798/57: NO NAME, built ?, 17.7 m, 126 m2, gone 2013 | 798/57: NO NAME, built ?, 18 m, 148 m2, gone 2013",,
 226,stand-in,3049,1052,1,1,576 10 AVENUE,west,exteriors 4,0.036,side street,West 43rd Street,-1257,-1618,328,"4 fl, 15 m, 1894, tenement",no,,,
 227,"open lot, no evidence for 1974",-,1034,7,7,337 WEST 43 STREET,west,exteriors 4,0.036,side street,West 43rd Street,-1050,-1657,279,nothing,no,,,
 228,stand-in,3878,829,1,74,796 AVENUE OF THE AMERICAS,west,exteriors 3,0.035,corner,6th Avenue + West 28th Street,-303,-417,179,"10 fl, 36 m, 1890, cast-iron loft",yes,"829/74: built ?, height ?, 94 m2, gone 2008 | 829/74: built ?, height ?, 147 m2, gone 2008",,front built
@@ -252,7 +252,7 @@ rank,kind,id,block,bbl,lots,address,side,area,vis,corner,street,x,z,m2,game,know
 251,"missing: stood, game has open ground",-,1012,15,1,230 WEST 41 STREET,west,exteriors 5,0.031,side street,West 40th Street,-752,-1406,443,nothing,yes,"1012/1: built ?, height ?, 443 m2, gone 2004",,
 252,stand-in,339,815,26,33 34,1045 AVENUE OF THE AMERICAS,east,exteriors 5,0.031,corner,6th Avenue + West 40th Street,-364,-1369,155,"5 fl, 19 m, 1893, tenement",yes,"815/33: NO NAME, built ?, 8.8 m, 232 m2, gone 2013 | 815/34: NO NAME, built ?, 6.7 m, 232 m2, gone 2013",,front built
 253,stand-in,3461,823,7507,7507,7 WEST 21 STREET,west,exteriors 1,0.031,side street,West 22nd Street,-104,81,1276,"14 fl, 50 m, 1896, cast-iron loft",no,,,
-254,stand-in,1631,800,7504,7504,101 WEST 24 STREET,west,nobody yet (W 21st to W 27th),0.031,avenue,6th Avenue,-365,-162,467,"6 fl, 22 m, 1888, tenement",no,,,
+254,stand-in,1631,800,7504,7504,101 WEST 24 STREET,west,exteriors 7,0.031,avenue,6th Avenue,-365,-162,467,"6 fl, 22 m, 1888, tenement",no,,,
 255,stand-in,4058,840,7504,62 63 65,30 WEST 39TH STREET,east,exteriors 6,0.030,side street,West 39th Street,-157,-1284,445,"11 fl, 40 m, 1919, masonry loft",yes,"840/62: built 1930, 16.8 m, 206 m2, gone 2017 | 840/63: built 1910, 16.8 m, 210 m2, gone 2017 | 840/63: built 1910, 16.8 m, 194 m2, gone 2017 | 840/65: built 1930, 17.1 m, 189 m2, gone 2017",,
 256,"open lot, no evidence for 1974",-,804,22,22,123 WEST 28 STREET,west,exteriors 3,0.030,side street,West 28th Street,-447,-454,396,nothing,no,,,
 257,"missing: stood, game has open ground",-,807,7501,58,132 WEST 32 STREET,west,exteriors 3,0.030,side street,West 32nd Street,-449,-725,184,nothing,yes,"807/58: built ?, height ?, 184 m2, gone 2005",,
@@ -261,14 +261,14 @@ rank,kind,id,block,bbl,lots,address,side,area,vis,corner,street,x,z,m2,game,know
 260,stand-in,3963,1013,7501,7501,640 8 AVENUE,west,exteriors 4,0.030,avenue,West 41st Street + West 42nd Street,-844,-1503,1293,"2 fl, 8 m, 1932, low commercial",no,,,front built
 261,"missing: stood, game has open ground",-,1276,65,63,20 EAST 42 STREET,east,exteriors 4,0.030,avenue,East 42nd Street,65,-1524,178,nothing,yes,"1276/63: built ?, height ?, 178 m2, gone 2008",,
 262,stand-in,3954,1012,29,29,205 WEST 40 STREET,west,exteriors 5,0.029,corner,7th Avenue + West 40th Street,-627,-1406,175,"5 fl, 19 m, 1887, tenement",partly,"1012/29: built 1963, 25.3 m, 720 m2, gone 2017",,front built
-263,stand-in,4094,772,72,72,250 WEST 23 STREET,west,nobody yet (W 21st to W 27th),0.029,avenue,West 23rd Street,-782,4,430,"5 fl, 19 m, 1907, tenement",yes,"772/72: built 1948, 18.3 m, 356 m2, gone 2025",,
+263,stand-in,4094,772,72,72,250 WEST 23 STREET,west,exteriors 7,0.029,avenue,West 23rd Street,-782,4,430,"5 fl, 19 m, 1907, tenement",yes,"772/72: built 1948, 18.3 m, 356 m2, gone 2025",,
 264,"missing: stood, game has open ground",-,760,20,20,337 WEST 36 STREET,west,exteriors 5,0.029,side street,West 36th Street,-1029,-1097,240,nothing,yes,"760/20: built 1930, 16.2 m, 240 m2, gone 2015",,
 265,"missing: stood, game has open ground",-,828,75,7,50 WEST 27 STREET,west,exteriors 1,0.029,side street,West 27th Street,-279,-323,181,nothing,yes,"828/7: built ?, height ?, 181 m2, gone 2000",,
 266,"missing: stood, game has open ground",-,784,8,10,261 WEST 34 STREET,west,exteriors 2,0.029,avenue,West 34th Street,-817,-944,212,nothing,yes,"784/10: built 1925, 13.7 m, 212 m2, gone 2017",,
 267,stand-in,4089,760,39,3,523 8 AVENUE,west,exteriors 5,0.029,corner,West 36th Street + 8th Avenue,-914,-1102,465,"6 fl, 22 m, 1886, tenement",yes,"760/3: built 1900, height ?, 681 m2, gone 1996",,front built
 268,"open lot, no evidence for 1974",-,763,47,47,310 WEST 40 STREET,west,exteriors 5,0.029,side street,West 40th Street,-966,-1359,385,nothing,no,,,
 269,"missing: stood, game has open ground",-,837,78,78,60 WEST 36 STREET,east,exteriors 5,0.029,side street,West 36th Street,-240,-1050,417,nothing,yes,"837/78: built ?, 17.1 m, 417 m2, gone 2010",,
-270,"missing: stood, game has open ground",-,775,7502,77,306 8 AVENUE,west,nobody yet (W 21st to W 27th),0.029,side street,West 26th Street,-835,-257,83,nothing,yes,"775/77: built ?, 11 m, 83 m2, gone 2011",,
+270,"missing: stood, game has open ground",-,775,7502,77,306 8 AVENUE,west,exteriors 7,0.029,side street,West 26th Street,-835,-257,83,nothing,yes,"775/77: built ?, 11 m, 83 m2, gone 2011",,
 271,stand-in,3543,729,7504,7504,395 9TH AVENUE,west,exteriors 2,0.028,side street,West 33rd Street,-1243,-777,1007,"9 fl, 33 m, 1915, masonry loft",no,,,
 272,stand-in,4080,859,4,4,273 5 AVENUE,east,exteriors 6,0.028,avenue,5th Avenue,11,-545,236,"6 fl, 22 m, 1901, tenement",yes,"859/4: built 1925, 18.3 m, 236 m2, gone 2017",,
 273,"kept, but an older building on it was demolished later",3404,784,18,18,243 WEST 34 STREET,west,exteriors 2,0.028,avenue,West 34th Street,-760,-936,165,"4 fl, 14 m, 1920, tenement",yes,"784/18: built 1920, 13.7 m, 174 m2, gone 2017",,front built
@@ -280,15 +280,15 @@ rank,kind,id,block,bbl,lots,address,side,area,vis,corner,street,x,z,m2,game,know
 279,"kept, but filed as a new building after 1989",2293,1014,39,39,214 WEST 43 STREET,west,exteriors 4,0.028,avenue,West 42nd Street + West 43rd Street,-691,-1597,1335,"5 fl, 24 m, 1903, cast-iron loft",no,,,front built
 280,stand-in,4130,863,1,1,335 5 AVENUE,east,exteriors 6,0.028,corner,West 33rd Street + East 33rd Street + 5th Avenue,8,-840,523,"4 fl, 15 m, 1892, tenement",yes,"863/1: built 1926, 21.9 m, 509 m2, gone 2023",,front built
 281,stand-in,368,831,7503,68,1227 BROADWAY,east,exteriors 6,0.028,corner,West 29th Street + Broadway,-207,-523,36,"14 fl, 50 m, 1924, masonry loft",yes,"831/68: built 1920, 37.8 m, 2410 m2, gone 2015",,front built
-282,"missing: stood, game has open ground",-,797,80,80,207 7TH AVENUE,west,nobody yet (W 21st to W 27th),0.027,avenue,7th Avenue,-580,76,68,nothing,yes,"797/80: built 1910, 14.9 m, 68 m2, gone 2023",,
-283,"kept, but an older building on it was demolished later",1445,772,44,44,210 7 AVENUE,west,nobody yet (W 21st to W 27th),0.027,corner,7th Avenue + West 22nd Street,-621,36,83,"6 fl, 21 m, 1860, tenement",yes,"772/44: built 1860, 20.7 m, 83 m2, gone 2024",,
+282,"missing: stood, game has open ground",-,797,80,80,207 7TH AVENUE,west,exteriors 7,0.027,avenue,7th Avenue,-580,76,68,nothing,yes,"797/80: built 1910, 14.9 m, 68 m2, gone 2023",,
+283,"kept, but an older building on it was demolished later",1445,772,44,44,210 7 AVENUE,west,exteriors 7,0.027,corner,7th Avenue + West 22nd Street,-621,36,83,"6 fl, 21 m, 1860, tenement",yes,"772/44: built 1860, 20.7 m, 83 m2, gone 2024",,
 284,stand-in,4036,778,25,28 25 27,225 WEST 28 STREET,west,exteriors 3,0.027,side street,West 28th Street,-720,-454,590,"4 fl, 15 m, 1900, tenement",yes,"778/28: built 1920, 21.3 m, 163 m2, gone 2017 | 778/25: built 1920, 9.8 m, 395 m2, gone 2017 | 778/27: built 1930, 9.1 m, 207 m2, gone 2017",,
 285,stand-in,4081,1257,1,1,476 5 AVENUE,east,exteriors 4,0.027,back,,-156,-1498,82,"7 fl, 26 m, 1885, cast-iron loft",no,,,
 286,"open lot, no evidence for 1974",-,729,7502,7502,371 9 AVENUE,west,exteriors 2,0.027,corner,Lincoln Tunnel Approach + West 31st Street + Dyer Avenue,-1301,-723,1487,nothing,no,,,
 287,stand-in,4051,1033,7501,25,313 WEST 42ND STREET,west,exteriors 4,0.027,side street,West 43rd Street,-956,-1619,772,"11 fl, 40 m, 1884, cast-iron loft",partly,"1033/25: ""Martin Luther King, Jr.*, built 1970, height ?, 617 m2, gone 2021",,
 288,stand-in,1970,1014,7501,7501,3 TIMES SQUARE,west,exteriors 4,0.027,corner,West 43rd Street + 7th Avenue,-642,-1616,1109,"2 fl, 8 m, 1932, low commercial",no,,,front built
 289,stand-in,3929,763,7503,7503,305 WEST 39TH STREET,west,exteriors 5,0.027,side street,West 39th Street,-932,-1327,152,"12 fl, 43 m, 1912, masonry loft",no,,,front built
-290,stand-in,4075,773,7504,1,278 8TH AVENUE,west,nobody yet (W 21st to W 27th),0.027,corner,8th Avenue + West 23rd Street,-847,-54,439,"2 fl, 8 m, 1942, low commercial",yes,"773/1: built 1932, 9.8 m, 1805 m2, gone 2022",,
+290,stand-in,4075,773,7504,1,278 8TH AVENUE,west,exteriors 7,0.027,corner,8th Avenue + West 23rd Street,-847,-54,439,"2 fl, 8 m, 1942, low commercial",yes,"773/1: built 1932, 9.8 m, 1805 m2, gone 2022",,
 291,stand-in,3822,762,7504,7504,321 WEST 38TH STREET,west,exteriors 5,0.027,side street,West 38th Street,-982,-1248,136,"8 fl, 29 m, 1905, masonry loft",no,,,front built
 292,"open lot, no evidence for 1974",-,804,54,54,124 WEST 29 STREET,west,exteriors 3,0.027,back,,-448,-484,290,nothing,no,,,
 293,"missing: stood, game has open ground",-,860,7505,12,15 EAST 30TH STREET,east,exteriors 6,0.026,side street,East 30th Street,92,-615,237,nothing,yes,"860/12: built 1915, 18.9 m, 237 m2, gone 2016",,
@@ -299,7 +299,7 @@ rank,kind,id,block,bbl,lots,address,side,area,vis,corner,street,x,z,m2,game,know
 298,stand-in,521,761,28,28,307 WEST 37 STREET,west,exteriors 5,0.026,side street,West 37th Street,-940,-1171,430,"11 fl, 40 m, 1888, cast-iron loft",no,,,front built
 299,"missing: stood, game has open ground",-,838,48,47,402 5 AVENUE,east,exteriors 6,0.026,avenue,5th Avenue,-62,-1115,300,nothing,yes,"838/47: built ?, height ?, 300 m2, gone 2005",,
 300,"missing: stood, game has open ground",-,784,5,5,488 8 AVENUE,west,exteriors 2,0.026,avenue,8th Avenue,-850,-951,172,nothing,yes,"784/5: built 1920, 12.2 m, 172 m2, gone 2020",,
-301,stand-in,3919,797,74,74,160 WEST 22 STREET,west,nobody yet (W 21st to W 27th),0.026,side street,West 22nd Street,-543,73,305,"14 fl, 50 m, 1895, cast-iron loft",no,,,
+301,stand-in,3919,797,74,74,160 WEST 22 STREET,west,exteriors 7,0.026,side street,West 22nd Street,-543,73,305,"14 fl, 50 m, 1895, cast-iron loft",no,,,
 302,"missing: stood, game has open ground",-,734,52,52,430 WEST 37TH STREET,west,exteriors 5,0.025,corner,West 36th Street + Dyer Avenue,-1299,-1093,484,nothing,yes,"734/52: built 1910, 8.8 m, 484 m2, gone 2024",,
 303,stand-in,3472,1051,7503,32 33,577 9 AVENUE,west,exteriors 4,0.025,avenue,9th Avenue,-1195,-1502,500,"6 fl, 22 m, 1900, tenement",partly,"1051/32: NO NAME, built ?, 3.7 m, 176 m2, gone 2014 | 1051/33: NO NAME, built ?, 12.8 m, 330 m2, gone 2014",,
 304,stand-in,3953,1012,29,29 32,205 WEST 40 STREET,west,exteriors 5,0.025,side street,West 40th Street,-648,-1412,743,"10 fl, 36 m, 1880, cast-iron loft",yes,"1012/29: built 1963, 25.3 m, 720 m2, gone 2017 | 1012/32: built 1923, 31.7 m, 558 m2, gone ?",,
@@ -309,7 +309,7 @@ rank,kind,id,block,bbl,lots,address,side,area,vis,corner,street,x,z,m2,game,know
 308,"open lot, no evidence for 1974",-,806,56,56,124 WEST 31 STREET,west,exteriors 3,0.025,side street,West 31st Street,-436,-637,448,nothing,no,,,
 309,"open lot, no evidence for 1974",-,778,57,57,232 WEST 29 STREET,west,exteriors 3,0.025,side street,West 29th Street,-755,-484,458,nothing,no,,,
 310,stand-in,1203,1033,9,9,349 WEST 42 STREET,west,exteriors 4,0.025,avenue,West 42nd Street,-1076,-1577,454,"5 fl, 19 m, 1906, tenement",no,,,front built
-311,stand-in,817,802,36,36,777 AVENUE OF THE AMERICAS,west,nobody yet (W 21st to W 27th),0.025,corner,6th Avenue + West 26th Street,-359,-293,208,"10 fl, 36 m, 1908, masonry loft",no,,,
+311,stand-in,817,802,36,36,777 AVENUE OF THE AMERICAS,west,exteriors 7,0.025,corner,6th Avenue + West 26th Street,-359,-293,208,"10 fl, 36 m, 1908, masonry loft",no,,,
 312,stand-in,4100,830,69,69,36 WEST 29 STREET,west,exteriors 3,0.025,side street,West 29th Street,-243,-485,591,"2 fl, 8 m, 1928, low commercial",yes,"830/69: built 1915, 16.5 m, 594 m2, gone 2021",,front built
 313,stand-in,3390,838,7502,83 10,60 WEST 37 STREET,east,exteriors 5,0.024,side street,West 37th Street,-269,-1122,542,"5 fl, 19 m, 1912, tenement",yes,"838/83: built ?, 17.1 m, 201 m2, gone 2014 | 838/10: built ?, 6.7 m, 823 m2, gone 2014",,
 314,"open lot, no evidence for 1974",-,855,7501,7501,43 EAST 25 STREET,east,exteriors 1,0.024,side street,East 25th Street,212,-220,305,nothing,no,,,
@@ -321,7 +321,7 @@ rank,kind,id,block,bbl,lots,address,side,area,vis,corner,street,x,z,m2,game,know
 320,no year in any record,479,783,48,48,WEST 34 STREET,west,exteriors 2,0.024,avenue,West 34th Street,-647,-887,173,"5 fl, 19 m, 1920, civic",no,,,front built
 321,stand-in,1165,995,33,23 22 21,1111 AVENUE OF THE AMERICAS,east,exteriors 4,0.024,avenue,West 42nd Street + West 43rd Street,-429,-1595,931,"5 fl, 19 m, 1907, tenement",yes,"995/23: built ?, height ?, 221 m2, gone 2007 | 995/22: built ?, height ?, 775 m2, gone 2007 | 995/21: built ?, height ?, 194 m2, gone 2007",,front built
 322,stand-in,3967,804,20,21,127 WEST 28 STREET,west,exteriors 3,0.024,side street,West 28th Street,-457,-452,272,"12 fl, 43 m, 1881, cast-iron loft",partly,"804/21: built ?, height ?, 212 m2, gone 2007",,front built
-323,stand-in,2408,775,44,4,200 WEST 26 STREET,west,nobody yet (W 21st to W 27th),0.024,corner,West 26th Street + 7th Avenue,-635,-261,254,"4 fl, 15 m, 1889, tenement",no,"775/4: built ?, height ?, 162 m2, gone 1999",,
+323,stand-in,2408,775,44,4,200 WEST 26 STREET,west,exteriors 7,0.024,corner,West 26th Street + 7th Avenue,-635,-261,254,"4 fl, 15 m, 1889, tenement",no,"775/4: built ?, height ?, 162 m2, gone 1999",,
 324,stand-in,3819,827,1,1,55 WEST 25 STREET,west,exteriors 1,0.024,avenue,6th Avenue,-287,-249,806,"4 fl, 15 m, 1904, tenement",no,,,
 325,stand-in,1312,1012,7501,0 5,620 8 AVENUE,west,exteriors 5,0.024,side street,West 41st Street + West 40th Street,-818,-1423,1177,"5 fl, 19 m, 1890, tenement",partly,"1012/0: built ?, height ?, 1136 m2, gone 2004 | 1012/5: built ?, height ?, 437 m2, gone 2004 | 1012/0: built ?, height ?, 763 m2, gone 2004",,
 326,stand-in,626,836,15,16,29 WEST 34 STREET,east,exteriors 6,0.024,avenue,West 34th Street,-207,-940,448,"8 fl, 29 m, 1911, masonry loft",partly,"836/16: built ?, 19.8 m, 453 m2, gone 2008",,
@@ -338,25 +338,25 @@ rank,kind,id,block,bbl,lots,address,side,area,vis,corner,street,x,z,m2,game,know
 337,stand-in,279,1014,1,1,660 8 AVENUE,west,exteriors 4,0.022,avenue,West 42nd Street,-802,-1580,684,"4 fl, 15 m, 1903, tenement",no,,,front built
 338,"open lot, no evidence for 1974",-,824,15,15,37 WEST 22 STREET,west,exteriors 1,0.022,avenue,West 23rd Street,-237,-6,308,nothing,no,,,
 339,stand-in,3943,860,7504,57,30 EAST 31 STREET,east,exteriors 6,0.022,side street,East 31st Street,184,-642,325,"4 fl, 15 m, 1904, tenement",yes,"860/57: built 1906, 21.6 m, 371 m2, gone 2015",,
-340,stand-in,302,775,7502,7502,306 8 AVENUE,west,nobody yet (W 21st to W 27th),0.022,side street,West 26th Street,-805,-248,190,"14 fl, 50 m, 1906, masonry loft",no,,,
-341,stand-in,228,775,7503,7503,261 WEST 25 STREET,west,nobody yet (W 21st to W 27th),0.022,side street,West 25th Street,-824,-215,639,"2 fl, 8 m, 1941, low commercial",no,,,
+340,stand-in,302,775,7502,7502,306 8 AVENUE,west,exteriors 7,0.022,side street,West 26th Street,-805,-248,190,"14 fl, 50 m, 1906, masonry loft",no,,,
+341,stand-in,228,775,7503,7503,261 WEST 25 STREET,west,exteriors 7,0.022,side street,West 25th Street,-824,-215,639,"2 fl, 8 m, 1941, low commercial",no,,,
 342,"missing: stood, game has open ground",-,735,7502,30,402 WEST 38TH STREET,west,exteriors 5,0.022,side street,West 37th Street + Lincoln Tunnel Approach,-1193,-1174,123,nothing,yes,"735/30: NO NAME, built ?, 6.7 m, 123 m2, gone 2011",,
 343,stand-in,5802,1298,23,23,425 LEXINGTON AVENUE,east,exteriors 4,0.022,corner,Lexington Avenue + East 43rd Street,473,-1653,472,"4 fl, 15 m, 1886, tenement",no,,,
 344,stand-in,4098,831,49,49 48,16 WEST 30 STREET,east,exteriors 6,0.021,side street,West 30th Street,-115,-564,248,"7 fl, 26 m, 1912, masonry loft",yes,"831/49: built 1910, 21 m, 236 m2, gone 2016 | 831/48: built 1915, 46.9 m, 810 m2, gone 2016",,front built
-345,stand-in,4037,799,63,64 63,140 WEST 24 STREET,west,nobody yet (W 21st to W 27th),0.021,back,,-508,-90,357,"6 fl, 22 m, 1891, tenement",yes,"799/64: built 1920, 46.9 m, 464 m2, gone 2017 | 799/63: built 1920, 12.5 m, 174 m2, gone 2017",,
+345,stand-in,4037,799,63,64 63,140 WEST 24 STREET,west,exteriors 7,0.021,back,,-508,-90,357,"6 fl, 22 m, 1891, tenement",yes,"799/64: built 1920, 46.9 m, 464 m2, gone 2017 | 799/63: built 1920, 12.5 m, 174 m2, gone 2017",,
 346,stand-in,3964,1013,7501,7501,640 8 AVENUE,west,exteriors 4,0.021,side street,West 41st Street,-825,-1501,824,"4 fl, 15 m, 1904, tenement",no,,,front built
 347,"missing: stood, game has open ground",-,830,44,44,262 5 AVENUE,east,exteriors 6,0.021,avenue,5th Avenue,-47,-489,194,nothing,yes,"830/44: built 1905, height ?, 194 m2, gone 2017",,
 348,stand-in,1204,1033,9,9,349 WEST 42 STREET,west,exteriors 4,0.021,avenue,West 42nd Street,-1055,-1583,456,"4 fl, 15 m, 1907, tenement",no,,,
-349,stand-in,1934,801,34,43 4,103 WEST 25 STREET,west,nobody yet (W 21st to W 27th),0.021,corner,West 26th Street + 6th Avenue,-361,-254,680,"1 fl, 5 m, 1942, low commercial",partly,"801/43: built ?, height ?, 122 m2, gone 2008 | 801/4: built ?, height ?, 260 m2, gone 2001",,
-350,"missing: stood, game has open ground",-,775,7502,78,306 8 AVENUE,west,nobody yet (W 21st to W 27th),0.021,side street,West 26th Street,-841,-259,67,nothing,yes,"775/78: built ?, 11 m, 67 m2, gone 2011",,
+349,stand-in,1934,801,34,43 4,103 WEST 25 STREET,west,exteriors 7,0.021,corner,West 26th Street + 6th Avenue,-361,-254,680,"1 fl, 5 m, 1942, low commercial",partly,"801/43: built ?, height ?, 122 m2, gone 2008 | 801/4: built ?, height ?, 260 m2, gone 2001",,
+350,"missing: stood, game has open ground",-,775,7502,78,306 8 AVENUE,west,exteriors 7,0.021,side street,West 26th Street,-841,-259,67,nothing,yes,"775/78: built ?, 11 m, 67 m2, gone 2011",,
 351,stand-in,283,806,52,52,116 WEST 31 STREET,west,exteriors 3,0.021,side street,West 31st Street,-415,-637,274,"4 fl, 15 m, 1885, tenement",no,,,front built
-352,"missing: stood, game has open ground",-,797,80,80,207 7TH AVENUE,west,nobody yet (W 21st to W 27th),0.021,corner,7th Avenue + West 22nd Street,-579,65,82,nothing,yes,"797/80: built 1910, 14.9 m, 82 m2, gone 2023",,
+352,"missing: stood, game has open ground",-,797,80,80,207 7TH AVENUE,west,exteriors 7,0.021,corner,7th Avenue + West 22nd Street,-579,65,82,nothing,yes,"797/80: built 1910, 14.9 m, 82 m2, gone 2023",,
 353,"missing: stood, game has open ground",-,803,58,58,132 WEST 28 STREET,west,exteriors 3,0.021,side street,West 28th Street,-463,-410,171,nothing,yes,"803/58: built 1901, 17.7 m, 171 m2, gone 2018",,
 354,stand-in,346,762,60,60,334 WEST 39 STREET,west,exteriors 5,0.021,side street,West 39th Street,-1023,-1283,687,"5 fl, 19 m, 1911, tenement",no,,,front built
 355,stand-in,3921,761,43,10,320 WEST 38 STREET,west,exteriors 5,0.021,side street,West 37th Street,-1052,-1177,227,"10 fl, 36 m, 1913, masonry loft",yes,"761/10: built ?, 19.8 m, 670 m2, gone 2008",,front built
 356,stand-in,3892,726,1,1,314 10 AVENUE,west,exteriors 3,0.021,side street,West 28th Street + West 29th Street,-1240,-474,1575,"4 fl, 15 m, 1907, tenement",no,,,
 357,"open lot, no evidence for 1974",-,1298,23,23,425 LEXINGTON AVENUE,east,exteriors 4,0.021,avenue,Lexington Avenue,486,-1664,710,nothing,no,,,
-358,stand-in,4074,773,7504,1,278 8TH AVENUE,west,nobody yet (W 21st to W 27th),0.021,avenue,8th Avenue,-847,-68,471,"4 fl, 15 m, 1901, tenement",yes,"773/1: built 1932, 9.8 m, 1805 m2, gone 2022",,
+358,stand-in,4074,773,7504,1,278 8TH AVENUE,west,exteriors 7,0.021,avenue,8th Avenue,-847,-68,471,"4 fl, 15 m, 1901, tenement",yes,"773/1: built 1932, 9.8 m, 1805 m2, gone 2022",,
 359,"missing: stood, game has open ground",-,784,6,6,267 WEST 34 STREET,west,exteriors 2,0.020,avenue,West 34th Street,-843,-940,161,nothing,yes,"784/6: built 1920, 12.5 m, 161 m2, gone 2018",,
 360,stand-in,3820,827,1,1,55 WEST 25 STREET,west,exteriors 1,0.020,corner,West 25th Street + 6th Avenue,-278,-230,1292,"2 fl, 8 m, 1945, low commercial",no,,,
 361,stand-in,1615,754,19,19,337 WEST 30 STREET,west,exteriors 3,0.020,side street,West 30th Street,-1033,-610,215,"11 fl, 40 m, 1907, masonry loft",no,,,
@@ -374,10 +374,10 @@ rank,kind,id,block,bbl,lots,address,side,area,vis,corner,street,x,z,m2,game,know
 373,stand-in,465,785,49,49,206 WEST 36 STREET,west,exteriors 5,0.019,side street,West 36th Street,-699,-1047,225,"4 fl, 15 m, 1900, tenement",no,,,front built
 374,stand-in,2962,1033,1,1,360 WEST 43 STREET,west,exteriors 4,0.019,back,,-1109,-1582,112,"5 fl, 19 m, 1904, tenement",no,,,
 375,"missing: stood, game has open ground",-,994,7503,47,136 WEST 42 STREET,east,exteriors 4,0.019,avenue,West 42nd Street,-459,-1518,215,nothing,yes,"994/47: built ?, 11 m, 215 m2, gone 2011",,
-376,"missing: stood, game has open ground",-,797,80,80,207 7TH AVENUE,west,nobody yet (W 21st to W 27th),0.019,corner,7th Avenue + West 22nd Street,-579,71,68,nothing,yes,"797/80: built 1910, 14.9 m, 68 m2, gone 2023",,
+376,"missing: stood, game has open ground",-,797,80,80,207 7TH AVENUE,west,exteriors 7,0.019,corner,7th Avenue + West 22nd Street,-579,71,68,nothing,yes,"797/80: built 1910, 14.9 m, 68 m2, gone 2023",,
 377,stand-in,522,762,38,38,585 8 AVENUE,west,exteriors 5,0.019,side street,West 39th Street,-925,-1279,538,"7 fl, 26 m, 1920, masonry loft",no,,,front built
 378,stand-in,4082,1257,1,1,476 5 AVENUE,east,exteriors 4,0.019,back,,-158,-1485,68,"4 fl, 15 m, 1909, tenement",no,,,
-379,stand-in,334,802,61,61,132 WEST 27 STREET,west,nobody yet (W 21st to W 27th),0.019,side street,West 27th Street,-481,-322,680,"4 fl, 15 m, 1885, tenement",no,,,
+379,stand-in,334,802,61,61,132 WEST 27 STREET,west,exteriors 7,0.019,side street,West 27th Street,-481,-322,680,"4 fl, 15 m, 1885, tenement",no,,,
 380,stand-in,1313,1012,7501,0,620 8 AVENUE,west,exteriors 5,0.019,side street,West 41st Street + West 40th Street,-797,-1418,887,"11 fl, 40 m, 1923, masonry loft",partly,"1012/0: built ?, height ?, 1136 m2, gone 2004",,
 381,"open lot, no evidence for 1974",-,1014,17,17,229 WEST 42 STREET,west,exteriors 4,0.019,avenue,West 42nd Street,-751,-1577,443,nothing,no,,,
 382,"missing: stood, game has open ground",-,828,70,0,40 WEST 27 STREET,west,exteriors 1,0.018,side street,West 27th Street,-268,-320,397,nothing,yes,"828/0: built ?, height ?, 397 m2, gone 2000",,
@@ -391,8 +391,8 @@ rank,kind,id,block,bbl,lots,address,side,area,vis,corner,street,x,z,m2,game,know
 390,"open lot, no evidence for 1974",-,734,52,52,430 WEST 37TH STREET,west,exteriors 5,0.018,corner,West 37th Street + Dyer Avenue,-1307,-1136,232,nothing,no,,,
 391,stand-in,319,861,59,59,145 MADISON AVENUE,east,exteriors 6,0.018,avenue,Madison Avenue,160,-715,426,"4 fl, 15 m, 1895, tenement",yes,"861/59: built 1915, 20.1 m, 231 m2, gone 2016 | 861/59: built 1915, 21.3 m, 203 m2, gone 2016",,front built
 392,stand-in,1653,1051,7501,43 4,420 WEST 42 STREET,west,exteriors 4,0.018,corner,Dyer Avenue + West 42nd Street,-1262,-1524,706,"1 fl, 5 m, 1944, low commercial",yes,"1051/43: built ?, height ?, 236 m2, gone 2005 | 1051/4: built ?, height ?, 236 m2, gone 2000 | 1051/4: built ?, height ?, 240 m2, gone 2000",,
-393,stand-in,1083,798,66,66,142 WEST 23 STREET,west,nobody yet (W 21st to W 27th),0.018,avenue,West 23rd Street,-487,-6,655,"2 fl, 8 m, 1942, low commercial",no,,,
-394,"missing: stood, game has open ground",-,774,1,1,280 8 AVENUE,west,nobody yet (W 21st to W 27th),0.018,corner,West 24th Street + 8th Avenue,-837,-141,842,nothing,yes,"774/1: built 1963, 4.6 m, 842 m2, gone 2023",,
+393,stand-in,1083,798,66,66,142 WEST 23 STREET,west,exteriors 7,0.018,avenue,West 23rd Street,-487,-6,655,"2 fl, 8 m, 1942, low commercial",no,,,
+394,"missing: stood, game has open ground",-,774,1,1,280 8 AVENUE,west,exteriors 7,0.018,corner,West 24th Street + 8th Avenue,-837,-141,842,nothing,yes,"774/1: built 1963, 4.6 m, 842 m2, gone 2023",,
 395,stand-in,386,733,8,8,453 WEST 35 STREET,west,exteriors 5,0.017,back,,-1333,-1037,114,"8 fl, 29 m, 1890, cast-iron loft",no,,,
 396,stand-in,377,779,7,7,257 WEST 29 STREET,west,exteriors 3,0.017,side street,West 29th Street,-830,-529,119,"4 fl, 15 m, 1909, tenement",no,,,
 397,stand-in,115,1276,58,62 5,300 MADISON AVENUE,east,exteriors 4,0.017,avenue,East 42nd Street + East 41st Street,89,-1510,1768,"1 fl, 5 m, 1929, low commercial",yes,"1276/62: built ?, height ?, 186 m2, gone 2008 | 1276/5: built ?, height ?, 3667 m2, gone 2001",,
@@ -402,30 +402,30 @@ rank,kind,id,block,bbl,lots,address,side,area,vis,corner,street,x,z,m2,game,know
 401,stand-in,116,1276,58,5,300 MADISON AVENUE,east,exteriors 4,0.016,avenue,East 42nd Street + East 41st Street,107,-1505,442,"1 fl, 5 m, 1948, low commercial",yes,"1276/5: built ?, height ?, 3667 m2, gone 2001",,
 402,"open lot, no evidence for 1974",-,763,12,12,343 WEST 39 STREET,west,exteriors 5,0.016,side street,West 39th Street,-1080,-1332,232,nothing,no,,,
 403,stand-in,1311,1012,7501,5 0,620 8 AVENUE,west,exteriors 5,0.016,side street,West 41st Street + West 40th Street,-833,-1422,369,"13 fl, 47 m, 1909, masonry loft",yes,"1012/5: built ?, height ?, 437 m2, gone 2004 | 1012/0: built ?, height ?, 763 m2, gone 2004",,
-404,"years disagree, may have added storeys",3484,773,7503,7503,236 WEST 24 STREET,west,nobody yet (W 21st to W 27th),0.016,side street,West 24th Street,-745,-97,135,"6 fl, 19 m, 1920, tenement",no,,,
+404,"years disagree, may have added storeys",3484,773,7503,7503,236 WEST 24 STREET,west,exteriors 7,0.016,side street,West 24th Street,-745,-97,135,"6 fl, 19 m, 1920, tenement",no,,,
 405,stand-in,338,784,54,54,218 WEST 35 STREET,west,exteriors 2,0.016,side street,West 35th Street,-679,-966,472,"4 fl, 15 m, 1885, tenement",no,,,front built
 406,stand-in,3870,734,37,37,400 WEST 37 STREET,west,exteriors 5,0.016,corner,West 37th Street + 9th Avenue + Lincoln Tunnel Approach,-1190,-1129,303,"6 fl, 22 m, 1913, tenement",no,,,front built
 407,"missing: stood, game has open ground",-,994,7503,49,136 WEST 42 STREET,east,exteriors 4,0.016,avenue,West 42nd Street,-474,-1522,204,nothing,yes,"994/49: built ?, 6.1 m, 204 m2, gone 2007",,
-408,"open lot, no evidence for 1974",-,799,3,3,229 7 AVENUE,west,nobody yet (W 21st to W 27th),0.016,avenue,7th Avenue,-570,-77,462,nothing,no,,,
+408,"open lot, no evidence for 1974",-,799,3,3,229 7 AVENUE,west,exteriors 7,0.016,avenue,7th Avenue,-570,-77,462,nothing,no,,,
 409,stand-in,3546,729,7504,7504,395 9TH AVENUE,west,exteriors 2,0.016,side street,West 33rd Street,-1201,-782,351,"7 fl, 26 m, 1887, cast-iron loft",no,,,
 410,stand-in,3941,841,7503,91,1050 AVENUE OF THE AMERICAS,east,exteriors 5,0.016,avenue,6th Avenue,-305,-1353,329,"5 fl, 19 m, 1892, tenement",yes,"841/91: built 1900, 17.1 m, 198 m2, gone 2016 | 841/91: built 1900, 17.1 m, 172 m2, gone 2016",,front built
 411,stand-in,3935,839,7503,7503,33 WEST 37TH STREET,east,exteriors 6,0.016,side street,West 37th Street,-191,-1173,312,"6 fl, 22 m, 1913, tenement",no,,,
-412,stand-in,432,801,71,71,152 WEST 26 STREET,west,nobody yet (W 21st to W 27th),0.016,back,,-537,-238,723,"4 fl, 15 m, 1888, tenement",no,,,
+412,stand-in,432,801,71,71,152 WEST 26 STREET,west,exteriors 7,0.016,back,,-537,-238,723,"4 fl, 15 m, 1888, tenement",no,,,
 413,stand-in,1432,838,74,74,44 WEST 37 STREET,east,exteriors 5,0.016,side street,West 37th Street,-223,-1122,282,"6 fl, 22 m, 1886, tenement",yes,"838/74: built 1920, 16.5 m, 138 m2, gone 2015 | 838/74: built 1920, 15.8 m, 158 m2, gone 2015",,
 414,"years disagree, may have added storeys",4355,826,7501,7501,1107 BROADWAY,east,exteriors 1,0.016,avenue,Broadway,-79,-143,419,"18 fl, 72 m, 1915, masonry loft",no,,,front built
 415,stand-in,3978,832,17,17,1241 BROADWAY,east,exteriors 3,0.016,side street,West 31st Street,-278,-632,546,"7 fl, 26 m, 1909, masonry loft",no,,,front built
 416,no year in any record,3952,810,45,45,1 HERALD SQUARE,east,exteriors 2,0.016,corner,6th Avenue + West 35th Street,-351,-974,19,"4 fl, 15 m, 1920, civic",no,,,
 417,stand-in,4031,803,62,62,140 WEST 28 STREET,west,exteriors 3,0.016,side street,West 28th Street,-502,-400,693,"5 fl, 19 m, 1911, tenement",no,,,front built
 418,stand-in,3947,859,75,75,16 EAST 30 STREET,east,exteriors 6,0.015,side street,East 30th Street,79,-561,357,"7 fl, 26 m, 1919, masonry loft",partly,"859/75: built ?, 16.2 m, 214 m2, gone 2014",,
-419,"missing: stood, game has open ground",-,797,80,80,207 7TH AVENUE,west,nobody yet (W 21st to W 27th),0.015,avenue,7th Avenue,-579,82,88,nothing,yes,"797/80: built 1910, 15.8 m, 88 m2, gone 2023",,
+419,"missing: stood, game has open ground",-,797,80,80,207 7TH AVENUE,west,exteriors 7,0.015,avenue,7th Avenue,-579,82,88,nothing,yes,"797/80: built 1910, 15.8 m, 88 m2, gone 2023",,
 420,stand-in,1438,834,69,69,42 WEST 33 STREET,east,exteriors 6,0.015,side street,West 33rd Street,-204,-799,903,"5 fl, 19 m, 1893, tenement",no,,,front built
 421,stand-in,371,789,69,69,252 WEST 40 STREET,west,exteriors 5,0.015,side street,West 40th Street,-816,-1356,730,"8 fl, 29 m, 1891, cast-iron loft",yes,"789/69: built 1908, 17.4 m, 1226 m2, gone 2015",,front built
-422,stand-in,594,775,46,46,220 WEST 26 STREET,west,nobody yet (W 21st to W 27th),0.015,side street,West 26th Street,-702,-250,682,"14 fl, 50 m, 1891, cast-iron loft",no,,,
-423,stand-in,2056,800,71,71,160 WEST 25 STREET,west,nobody yet (W 21st to W 27th),0.015,side street,West 25th Street,-545,-164,294,"14 fl, 50 m, 1885, cast-iron loft",no,,,
+422,stand-in,594,775,46,46,220 WEST 26 STREET,west,exteriors 7,0.015,side street,West 26th Street,-702,-250,682,"14 fl, 50 m, 1891, cast-iron loft",no,,,
+423,stand-in,2056,800,71,71,160 WEST 25 STREET,west,exteriors 7,0.015,side street,West 25th Street,-545,-164,294,"14 fl, 50 m, 1885, cast-iron loft",no,,,
 424,stand-in,2681,759,55,55,320 WEST 36 STREET,west,exteriors 5,0.015,side street,West 36th Street,-985,-1048,707,"5 fl, 19 m, 1906, tenement",yes,"759/55: built 1958, 7 m, 768 m2, gone 2015",,front built
 425,stand-in,3922,761,43,43,320 WEST 38 STREET,west,exteriors 5,0.015,side street,West 38th Street + West 37th Street,-1035,-1190,714,"4 fl, 15 m, 1909, tenement",no,,,front built
 426,stand-in,3032,838,24,24,29 WEST 36 STREET,east,exteriors 6,0.015,side street,West 36th Street,-177,-1093,544,"5 fl, 19 m, 1896, tenement",no,,,
-427,stand-in,2520,798,7508,7508,130 WEST 23RD STREET,west,nobody yet (W 21st to W 27th),0.014,avenue,West 23rd Street,-438,1,218,"5 fl, 19 m, 1907, tenement",no,,,
+427,stand-in,2520,798,7508,7508,130 WEST 23RD STREET,west,exteriors 7,0.014,avenue,West 23rd Street,-438,1,218,"5 fl, 19 m, 1907, tenement",no,,,
 428,stand-in,4044,830,7503,24 17,35 WEST 28TH STREET,east,exteriors 6,0.014,corner,Broadway + West 28th Street,-192,-451,590,"1 fl, 5 m, 1935, low commercial",yes,"830/24: built 1939, 4.6 m, 484 m2, gone 2016 | 830/17: built 1965, 18 m, 741 m2, gone 2016",,front built
 429,stand-in,2467,837,67,68 69 70 67,38 WEST 36 STREET,east,exteriors 6,0.014,side street,West 36th Street,-186,-1041,522,"6 fl, 22 m, 1888, tenement",yes,"837/68: built ?, 14 m, 133 m2, gone 2013 | 837/69: built ?, 14 m, 133 m2, gone 2013 | 837/70: built ?, 14 m, 134 m2, gone 2013 | 837/67: built ?, 14 m, 133 m2, gone 2013",,
 430,stand-in,327,806,7501,12,143 WEST 30 STREET,west,exteriors 3,0.014,side street,West 30th Street,-517,-609,187,"5 fl, 19 m, 1896, tenement",yes,"806/12: built ?, 9.8 m, 234 m2, gone 2008",,front built
@@ -433,7 +433,7 @@ rank,kind,id,block,bbl,lots,address,side,area,vis,corner,street,x,z,m2,game,know
 432,stand-in,1430,763,67,67,346 WEST 40 STREET,west,exteriors 5,0.014,side street,West 40th Street,-1100,-1361,683,"6 fl, 22 m, 1899, tenement",no,,,front built
 433,stand-in,2475,1275,6,6,3 EAST 40 STREET,east,exteriors 6,0.014,side street,East 40th Street,37,-1403,243,"4 fl, 15 m, 1894, tenement",no,,,
 434,stand-in,114,1276,58,5,300 MADISON AVENUE,east,exteriors 4,0.014,side street,East 41st Street,45,-1489,184,"5 fl, 19 m, 1905, tenement",yes,"1276/5: built ?, height ?, 3667 m2, gone 2001",,
-435,stand-in,399,798,7508,7508,130 WEST 23RD STREET,west,nobody yet (W 21st to W 27th),0.014,avenue,West 23rd Street,-432,1,228,"10 fl, 36 m, 1913, masonry loft",no,,,
+435,stand-in,399,798,7508,7508,130 WEST 23RD STREET,west,exteriors 7,0.014,avenue,West 23rd Street,-432,1,228,"10 fl, 36 m, 1913, masonry loft",no,,,
 436,stand-in,308,805,7502,59,835 AVENUE OF THE AMERICAS,west,exteriors 3,0.014,corner,6th Avenue + West 29th Street,-360,-522,193,"1 fl, 5 m, 1934, low commercial",yes,"805/59: built ?, height ?, 2960 m2, gone 2007",,front built
 437,stand-in,707,1033,1,1,360 WEST 43 STREET,west,exteriors 4,0.014,corner,West 43rd Street + 9th Avenue,-1123,-1622,173,"2 fl, 8 m, 1925, low commercial",no,,,
 438,stand-in,3900,815,20,20,117 WEST 39 STREET,east,exteriors 5,0.014,side street,West 39th Street,-418,-1337,416,"2 fl, 8 m, 1940, low commercial",no,,,front built
@@ -443,7 +443,7 @@ rank,kind,id,block,bbl,lots,address,side,area,vis,corner,street,x,z,m2,game,know
 442,stand-in,420,832,62,63,30 WEST 31 STREET,east,exteriors 6,0.013,side street,West 31st Street,-172,-645,439,"4 fl, 15 m, 1911, tenement",partly,"832/63: built ?, 21.3 m, 222 m2, gone 2011",,front built
 443,stand-in,4137,1051,16,16,DYER AVENUE,west,exteriors 4,0.013,corner,West 41st Street + Dyer Avenue,-1293,-1477,2,"6 fl, 22 m, 1889, tenement",no,,,
 444,stand-in,3463,807,7502,7502,109 WEST 31 STREET,west,exteriors 3,0.013,back,,-384,-700,97,"6 fl, 22 m, 1900, tenement",no,,,
-445,stand-in,1447,746,7502,7502,344 WEST 23 STREET,west,nobody yet (W 21st to W 27th),0.013,avenue,West 23rd Street,-1041,-7,475,"1 fl, 5 m, 1936, low commercial",no,,,
+445,stand-in,1447,746,7502,7502,344 WEST 23 STREET,west,exteriors 7,0.013,avenue,West 23rd Street,-1041,-7,475,"1 fl, 5 m, 1936, low commercial",no,,,
 446,stand-in,2872,1034,37,37,306 WEST 44 STREET,west,exteriors 4,0.013,side street,West 44th Street,-967,-1690,922,"6 fl, 22 m, 1891, tenement",no,,,
 447,stand-in,3847,1014,58,5,270 WEST 43 STREET,west,exteriors 4,0.013,side street,West 43rd Street,-828,-1607,477,"12 fl, 43 m, 1907, masonry loft",yes,"1014/5: built ?, height ?, 1325 m2, gone 2000",,
 448,stand-in,1536,829,64,64,36 WEST 28 STREET,west,exteriors 3,0.013,side street,West 28th Street,-228,-405,200,"5 fl, 19 m, 1907, tenement",no,,,front built
@@ -457,7 +457,7 @@ rank,kind,id,block,bbl,lots,address,side,area,vis,corner,street,x,z,m2,game,know
 456,stand-in,1910,833,7502,3,9 WEST 31 STREET,east,exteriors 6,0.012,side street,West 31st Street,-114,-696,765,"1 fl, 5 m, 1943, low commercial",partly,"833/3: built ?, height ?, 206 m2, gone 2004",,front built
 457,stand-in,3942,840,7502,27 26,27 WEST 38TH STREET,east,exteriors 6,0.012,side street,West 38th Street,-167,-1253,271,"5 fl, 19 m, 1901, tenement",yes,"840/27: built 1930, 29.9 m, 147 m2, gone 2016 | 840/26: built 1930, 19.2 m, 113 m2, gone 2016",,
 458,stand-in,3846,1014,58,5,270 WEST 43 STREET,west,exteriors 4,0.012,side street,West 43rd Street,-845,-1610,477,"5 fl, 19 m, 1912, tenement",yes,"1014/5: built ?, height ?, 1325 m2, gone 2000",,
-459,stand-in,395,773,134,134,202 WEST 24 STREET,west,nobody yet (W 21st to W 27th),0.012,side street,West 24th Street,-657,-93,749,"2 fl, 8 m, 1920, low commercial",no,,,
+459,stand-in,395,773,134,134,202 WEST 24 STREET,west,exteriors 7,0.012,side street,West 24th Street,-657,-93,749,"2 fl, 8 m, 1920, low commercial",no,,,
 460,stand-in,3302,829,55,55,1177 BROADWAY,east,exteriors 6,0.012,avenue,Broadway,-175,-396,218,"5 fl, 19 m, 1897, tenement",no,,,front built
 461,stand-in,378,760,58,58,326 WEST 37 STREET,west,exteriors 5,0.011,side street,West 37th Street,-1014,-1125,423,"5 fl, 19 m, 1890, tenement",no,,,front built
 462,stand-in,1055,839,7501,7501,,east,exteriors 6,0.011,corner,West 37th Street + 5th Avenue,-45,-1164,93,"1 fl, 5 m, 1926, low commercial",no,,,
@@ -465,30 +465,30 @@ rank,kind,id,block,bbl,lots,address,side,area,vis,corner,street,x,z,m2,game,know
 464,stand-in,4038,729,7505,7505,2 MANHATTAN WEST,west,exteriors 2,0.011,side street,West 31st Street,-1240,-700,341,"8 fl, 29 m, 1918, masonry loft",no,,,
 465,stand-in,455,784,28,29,223 WEST 34 STREET,west,exteriors 2,0.011,avenue,West 34th Street,-684,-935,180,"6 fl, 22 m, 1903, tenement",yes,"784/29: built ?, 23.2 m, 401 m2, gone 2011",,front built
 466,stand-in,366,831,7503,68,1227 BROADWAY,east,exteriors 3,0.011,corner,West 29th Street + West 30th Street + Broadway,-236,-547,425,"5 fl, 19 m, 1902, tenement",yes,"831/68: built 1920, 37.8 m, 2410 m2, gone 2015",,front built
-467,stand-in,595,775,46,46,220 WEST 26 STREET,west,nobody yet (W 21st to W 27th),0.011,side street,West 26th Street,-675,-249,911,"5 fl, 19 m, 1909, tenement",no,,,
+467,stand-in,595,775,46,46,220 WEST 26 STREET,west,exteriors 7,0.011,side street,West 26th Street,-675,-249,911,"5 fl, 19 m, 1909, tenement",no,,,
 468,stand-in,1167,995,33,26 25 38,1111 AVENUE OF THE AMERICAS,east,exteriors 4,0.011,avenue,West 42nd Street + West 43rd Street,-403,-1595,465,"4 fl, 15 m, 1897, tenement",yes,"995/26: built ?, height ?, 247 m2, gone 2007 | 995/25: built ?, height ?, 258 m2, gone 2007 | 995/38: built ?, height ?, 964 m2, gone 2007",,
 469,stand-in,379,861,10,10,11 EAST 31 STREET,east,exteriors 6,0.011,side street,East 31st Street,67,-691,293,"7 fl, 26 m, 1913, masonry loft",partly,"861/10: built ?, 17.4 m, 125 m2, gone 2009",,
 470,stand-in,4063,778,18,18,241 WEST 28 STREET,west,exteriors 3,0.011,back,,-801,-486,698,"10 fl, 36 m, 1903, masonry loft",no,,,
 471,stand-in,464,828,1,5 0,776 AVENUE OF THE AMERICAS,west,exteriors 1,0.011,side street,West 27th Street + West 26th Street,-261,-309,181,"4 fl, 15 m, 1911, tenement",yes,"828/5: built ?, height ?, 184 m2, gone 2008 | 828/0: built ?, height ?, 397 m2, gone 2000",,
 472,stand-in,3864,824,11,11,56 WEST 23 STREET,west,exteriors 1,0.011,avenue,West 23rd Street,-228,-6,61,"4 fl, 15 m, 1889, tenement",no,,,
-473,stand-in,3865,773,8,8,271 WEST 23 STREET,west,nobody yet (W 21st to W 27th),0.011,avenue,West 23rd Street,-828,-62,168,"5 fl, 19 m, 1894, tenement",no,,,
+473,stand-in,3865,773,8,8,271 WEST 23 STREET,west,exteriors 7,0.011,avenue,West 23rd Street,-828,-62,168,"5 fl, 19 m, 1894, tenement",no,,,
 474,"open lot, no evidence for 1974",-,814,37,37,1027 AVENUE OF THE AMERICAS,east,exteriors 5,0.010,avenue,6th Avenue,-365,-1260,271,nothing,no,,,
 475,stand-in,384,733,8,8,453 WEST 35 STREET,west,exteriors 5,0.010,side street,West 36th Street,-1313,-1059,127,"4 fl, 15 m, 1904, tenement",no,,,
 476,stand-in,3391,838,7502,10,60 WEST 37 STREET,east,exteriors 5,0.010,side street,West 36th Street,-264,-1095,390,"8 fl, 29 m, 1902, masonry loft",yes,"838/10: built ?, 6.7 m, 823 m2, gone 2014",,
-477,stand-in,3395,800,49,49,112 WEST 25 STREET,west,nobody yet (W 21st to W 27th),0.010,side street,West 25th Street,-400,-170,547,"12 fl, 43 m, 1883, cast-iron loft",yes,"800/49: built 1928, 13.1 m, 1476 m2, gone 2015",,
+477,stand-in,3395,800,49,49,112 WEST 25 STREET,west,exteriors 7,0.010,side street,West 25th Street,-400,-170,547,"12 fl, 43 m, 1883, cast-iron loft",yes,"800/49: built 1928, 13.1 m, 1476 m2, gone 2015",,
 478,"open lot, no evidence for 1974",-,1013,7501,7501,640 8 AVENUE,west,exteriors 4,0.010,side street,West 41st Street,-808,-1491,217,nothing,no,,,
 479,stand-in,158,837,74,74,52 WEST 36 STREET,east,exteriors 5,0.010,side street,West 36th Street,-221,-1042,431,"6 fl, 22 m, 1891, tenement",no,,,
 480,stand-in,3523,780,7501,7501,406 8 AVENUE,west,exteriors 3,0.010,avenue,8th Avenue,-853,-617,317,"1 fl, 5 m, 1943, low commercial",no,,,front built
 481,stand-in,340,815,26,33,1045 AVENUE OF THE AMERICAS,east,exteriors 5,0.010,avenue,6th Avenue,-371,-1357,668,"1 fl, 5 m, 1946, low commercial",partly,"815/33: NO NAME, built ?, 8.8 m, 232 m2, gone 2013",,front built
 482,stand-in,4043,830,7503,17,35 WEST 28TH STREET,east,exteriors 6,0.009,back,,-205,-461,141,"12 fl, 43 m, 1912, masonry loft",partly,"830/17: built 1965, 18 m, 741 m2, gone 2016",,front built
 483,stand-in,3810,803,49,49,116 WEST 28 STREET,west,exteriors 3,0.009,side street,West 28th Street,-396,-403,168,"9 fl, 33 m, 1891, cast-iron loft",no,,,front built
-484,stand-in,272,773,7501,4,200 WEST 24 STREET,west,nobody yet (W 21st to W 27th),0.009,corner,7th Avenue + West 24th Street,-632,-99,360,"1 fl, 5 m, 1928, low commercial",yes,"773/4: built ?, height ?, 381 m2, gone 2004",,
+484,stand-in,272,773,7501,4,200 WEST 24 STREET,west,exteriors 7,0.009,corner,7th Avenue + West 24th Street,-632,-99,360,"1 fl, 5 m, 1928, low commercial",yes,"773/4: built ?, height ?, 381 m2, gone 2004",,
 485,stand-in,318,762,60,60,334 WEST 39 STREET,west,exteriors 5,0.009,side street,West 38th Street,-1015,-1253,223,"4 fl, 15 m, 1898, tenement",no,,,front built
 486,stand-in,387,733,8,8,453 WEST 35 STREET,west,exteriors 5,0.009,side street,West 35th Street,-1337,-1024,745,"5 fl, 19 m, 1891, tenement",no,,,
 487,stand-in,2742,837,6,6,63 WEST 35 STREET,east,exteriors 5,0.009,side street,West 35th Street,-275,-1020,503,"9 fl, 33 m, 1881, cast-iron loft",no,,,
 488,"missing: stood, game has open ground",-,754,35,35,305 WEST 30 STREET,west,exteriors 3,0.009,side street,West 30th Street,-927,-607,237,nothing,yes,"754/35: built ?, 11.3 m, 237 m2, gone 2008",,
-489,stand-in,3915,802,26,26,121 WEST 26 STREET,west,nobody yet (W 21st to W 27th),0.009,side street,West 26th Street,-425,-298,267,"2 fl, 8 m, 1948, low commercial",no,,,
-490,stand-in,1626,799,46,46,108 WEST 24 STREET,west,nobody yet (W 21st to W 27th),0.009,side street,West 24th Street,-390,-91,247,"1 fl, 5 m, 1937, low commercial",no,,,
+489,stand-in,3915,802,26,26,121 WEST 26 STREET,west,exteriors 7,0.009,side street,West 26th Street,-425,-298,267,"2 fl, 8 m, 1948, low commercial",no,,,
+490,stand-in,1626,799,46,46,108 WEST 24 STREET,west,exteriors 7,0.009,side street,West 24th Street,-390,-91,247,"1 fl, 5 m, 1937, low commercial",no,,,
 491,no year in any record,4205,1300,7501,7501,237 PARK AVENUE,east,exteriors 4,0.009,corner,East 45th Street + Lexington Avenue + East 46th Street,395,-1834,4564,"21 fl, 79 m, 1935, setback tower",no,,,
 492,stand-in,391,779,27,27,221 WEST 29 STREET,west,exteriors 3,0.009,side street,West 29th Street,-689,-529,440,"1 fl, 5 m, 1945, low commercial",no,,,
 493,stand-in,4123,805,5,7 6,167 WEST 29 STREET,west,exteriors 3,0.009,side street,West 29th Street,-554,-530,488,"2 fl, 8 m, 1938, low commercial",yes,"805/7: built 1930, 12.5 m, 1030 m2, gone 2021 | 805/6: built 1920, 14 m, 216 m2, gone 2021",,front built
@@ -502,14 +502,14 @@ rank,kind,id,block,bbl,lots,address,side,area,vis,corner,street,x,z,m2,game,know
 501,stand-in,4090,864,47,47,34 EAST 35TH STREET,east,exteriors 6,0.008,side street,East 35th Street,202,-969,444,"5 fl, 19 m, 1885, tenement",partly,"864/47: built 1925, 16.8 m, 116 m2, gone 2025 | 864/47: built 1900, 16.8 m, 129 m2, gone 2025 | 864/47: built 1925, 16.8 m, 116 m2, gone 2025",,
 502,stand-in,2368,1032,7501,7501,350 WEST 42 STREET,west,exteriors 4,0.008,side street,West 41st Street,-1103,-1480,228,"9 fl, 33 m, 1907, masonry loft",no,,,
 503,stand-in,4067,860,8,9,7 EAST 30 STREET,east,exteriors 6,0.008,side street,East 30th Street,52,-606,223,"4 fl, 15 m, 1903, tenement",partly,"860/9: built ?, 13.1 m, 162 m2, gone 2008",,
-504,stand-in,187,797,7505,6,146 WEST 22 STREET,west,nobody yet (W 21st to W 27th),0.008,side street,West 22nd Street,-502,74,260,"6 fl, 22 m, 1894, tenement",yes,"797/6: built 1910, height ?, 360 m2, gone 2002",,
+504,stand-in,187,797,7505,6,146 WEST 22 STREET,west,exteriors 7,0.008,side street,West 22nd Street,-502,74,260,"6 fl, 22 m, 1894, tenement",yes,"797/6: built 1910, height ?, 360 m2, gone 2002",,
 505,stand-in,3860,1277,2,2,505 5 AVENUE,east,exteriors 4,0.008,avenue,East 42nd Street,27,-1583,224,"4 fl, 15 m, 1885, tenement",no,,,
-506,stand-in,1950,799,3,3,229 7 AVENUE,west,nobody yet (W 21st to W 27th),0.008,avenue,West 23rd Street,-561,-54,87,"5 fl, 19 m, 1903, tenement",no,,,
+506,stand-in,1950,799,3,3,229 7 AVENUE,west,exteriors 7,0.008,avenue,West 23rd Street,-561,-54,87,"5 fl, 19 m, 1903, tenement",no,,,
 507,stand-in,489,785,49,49,206 WEST 36 STREET,west,exteriors 5,0.008,side street,West 36th Street,-713,-1042,677,"6 fl, 22 m, 1900, tenement",no,,,front built
 508,"open lot, no evidence for 1974",-,1013,42,42,221 WEST 41 STREET,west,exteriors 4,0.008,avenue,West 42nd Street,-719,-1520,231,nothing,no,,,
-509,stand-in,816,802,36,36,777 AVENUE OF THE AMERICAS,west,nobody yet (W 21st to W 27th),0.008,avenue,6th Avenue,-363,-306,454,"1 fl, 5 m, 1945, low commercial",no,,,
+509,stand-in,816,802,36,36,777 AVENUE OF THE AMERICAS,west,exteriors 7,0.008,avenue,6th Avenue,-363,-306,454,"1 fl, 5 m, 1945, low commercial",no,,,
 510,"kept, but an older building on it was demolished later",381,1034,5,5,341 WEST 43 STREET,west,exteriors 4,0.008,back,,-1104,-1670,54,"1 fl, 4 m, 1960, civic",yes,"1034/5: built 1960, height ?, 59 m2, gone 2006",,
-511,"open lot, no evidence for 1974",-,722,30,30,411 WEST 24 STREET,west,nobody yet (W 21st to W 27th),0.008,side street,West 24th Street,-1209,-135,155,nothing,no,,,
+511,"open lot, no evidence for 1974",-,722,30,30,411 WEST 24 STREET,west,exteriors 7,0.008,side street,West 24th Street,-1209,-135,155,nothing,no,,,
 512,"kept, but an older building on it was demolished later",3956,858,7503,1,22 EAST 29TH STREET,east,exteriors 6,0.008,avenue,Madison Avenue,105,-469,420,"4 fl, 17 m, 1904, masonry loft",yes,"858/1: built 1916, height ?, 360 m2, gone 2001",,front built
 513,stand-in,422,839,24,25,29 WEST 37 STREET,east,exteriors 6,0.008,side street,West 37th Street,-177,-1174,335,"2 fl, 8 m, 1927, low commercial",yes,"839/25: NO NAME, built ?, 21.3 m, 371 m2, gone 2011",,
 514,stand-in,4102,866,71,71,6 EAST 37 STREET,east,exteriors 6,0.008,side street,East 37th Street,52,-1129,435,"14 fl, 50 m, 1917, masonry loft",yes,"866/71: built ?, 19.8 m, 478 m2, gone 2008",,
@@ -522,34 +522,34 @@ rank,kind,id,block,bbl,lots,address,side,area,vis,corner,street,x,z,m2,game,know
 521,stand-in,3050,1052,1,1,576 10 AVENUE,west,exteriors 4,0.007,side street,West 43rd Street,-1242,-1618,109,"4 fl, 15 m, 1897, tenement",no,,,
 522,stand-in,370,839,33,33,11 WEST 37 STREET,east,exteriors 6,0.007,side street,West 37th Street,-123,-1178,180,"5 fl, 19 m, 1885, tenement",yes,"839/33: built 1920, 19.5 m, 210 m2, gone 2016",,
 523,stand-in,987,825,8,8,67 WEST 23 STREET,west,exteriors 1,0.007,avenue,West 23rd Street,-253,-69,342,"5 fl, 19 m, 1904, tenement",no,,,
-524,stand-in,2937,801,34,34,103 WEST 25 STREET,west,nobody yet (W 21st to W 27th),0.007,corner,West 25th Street + 6th Avenue,-351,-215,138,"1 fl, 5 m, 1920, low commercial",no,,,
+524,stand-in,2937,801,34,34,103 WEST 25 STREET,west,exteriors 7,0.007,corner,West 25th Street + 6th Avenue,-351,-215,138,"1 fl, 5 m, 1920, low commercial",no,,,
 525,stand-in,358,851,7505,59 58,23 EAST 22 STREET,east,exteriors 1,0.007,back,,144,-1,352,"14 fl, 50 m, 1880, cast-iron loft",partly,"851/59: built ?, height ?, 169 m2, gone 2006 | 851/58: built ?, height ?, 246 m2, gone 2006",,front built
-526,stand-in,3451,800,50,49,113 WEST 24 STREET,west,nobody yet (W 21st to W 27th),0.007,side street,West 24th Street,-401,-142,524,"6 fl, 22 m, 1913, tenement",yes,"800/49: built 1928, 13.1 m, 1476 m2, gone 2015",,
-527,stand-in,1234,799,3,3,229 7 AVENUE,west,nobody yet (W 21st to W 27th),0.007,avenue,7th Avenue,-568,-63,270,"2 fl, 8 m, 1921, low commercial",no,,,
+526,stand-in,3451,800,50,49,113 WEST 24 STREET,west,exteriors 7,0.007,side street,West 24th Street,-401,-142,524,"6 fl, 22 m, 1913, tenement",yes,"800/49: built 1928, 13.1 m, 1476 m2, gone 2015",,
+527,stand-in,1234,799,3,3,229 7 AVENUE,west,exteriors 7,0.007,avenue,7th Avenue,-568,-63,270,"2 fl, 8 m, 1921, low commercial",no,,,
 528,stand-in,3818,827,1,1,55 WEST 25 STREET,west,exteriors 1,0.007,corner,West 26th Street + 6th Avenue,-292,-259,402,"1 fl, 5 m, 1931, low commercial",no,,,
 529,stand-in,2005,757,22,22,315 WEST 33 STREET,west,exteriors 2,0.007,avenue,West 34th Street + West 33rd Street,-968,-863,456,"2 fl, 8 m, 1928, low commercial",no,,,front built
 530,stand-in,4113,757,20,2,321 WEST 33 STREET,west,exteriors 2,0.007,side street,West 33rd Street,-986,-840,222,"5 fl, 19 m, 1891, tenement",partly,"757/2: built ?, height ?, 180 m2, gone 2002",,front built
 531,"missing: stood, game has open ground",-,840,28,30,21 WEST 38 STREET,east,exteriors 6,0.007,side street,West 38th Street,-143,-1254,207,nothing,yes,"840/30: built 1930, 15.5 m, 207 m2, gone 2018",,
 532,stand-in,466,785,49,49,206 WEST 36 STREET,west,exteriors 5,0.006,side street,West 36th Street,-668,-1047,680,"2 fl, 8 m, 1926, low commercial",no,,,front built
 533,stand-in,1912,833,36,36,5 WEST 31 STREET,east,exteriors 6,0.006,side street,West 31st Street,-81,-695,5,"12 fl, 43 m, 1922, masonry loft",no,,,
-534,stand-in,4110,772,74,74,254 WEST 23 STREET,west,nobody yet (W 21st to W 27th),0.006,avenue,West 23rd Street,-796,3,182,"1 fl, 5 m, 1941, low commercial",yes,"772/74: built 1920, 14.3 m, 196 m2, gone 2025",,
+534,stand-in,4110,772,74,74,254 WEST 23 STREET,west,exteriors 7,0.006,avenue,West 23rd Street,-796,3,182,"1 fl, 5 m, 1941, low commercial",yes,"772/74: built 1920, 14.3 m, 196 m2, gone 2025",,
 535,no year in any record,3957,804,7501,7501,149 WEST 28 STREET,west,exteriors 3,0.006,side street,West 28th Street,-539,-460,232,"3 fl, 11 m, 1920, low commercial",no,,,front built
 536,stand-in,198,733,60,60,442 WEST 36 STREET,west,exteriors 5,0.006,side street,West 36th Street,-1333,-1046,120,"12 fl, 43 m, 1902, masonry loft",no,,,
 537,stand-in,3926,761,43,43,320 WEST 38 STREET,west,exteriors 5,0.006,side street,West 38th Street,-961,-1204,227,"2 fl, 8 m, 1939, low commercial",no,,,front built
 538,"open lot, no evidence for 1974",-,762,67,67,350 WEST 39 STREET,west,exteriors 5,0.006,side street,West 39th Street,-1083,-1285,188,nothing,no,,,
 539,stand-in,2007,757,22,22,315 WEST 33 STREET,west,exteriors 2,0.006,avenue,West 34th Street + West 33rd Street,-933,-863,121,"12 fl, 43 m, 1913, masonry loft",no,,,
 540,stand-in,3475,859,7503,69,110 MADISON AVENUE,east,exteriors 6,0.006,avenue,Madison Avenue,115,-553,156,"8 fl, 29 m, 1905, masonry loft",yes,"859/69: built ?, 17.1 m, 225 m2, gone 2013",,
-541,stand-in,1632,800,7504,7504,101 WEST 24 STREET,west,nobody yet (W 21st to W 27th),0.006,avenue,6th Avenue,-359,-151,234,"1 fl, 5 m, 1921, low commercial",no,,,
+541,stand-in,1632,800,7504,7504,101 WEST 24 STREET,west,exteriors 7,0.006,avenue,6th Avenue,-359,-151,234,"1 fl, 5 m, 1921, low commercial",no,,,
 542,stand-in,3917,839,27,27,21 WEST 37 STREET,east,exteriors 6,0.006,side street,West 37th Street,-160,-1177,234,"5 fl, 19 m, 1911, tenement",no,,,
 543,stand-in,4077,829,28,28,1162 BROADWAY,east,exteriors 6,0.006,avenue,Broadway,-111,-380,223,"4 fl, 15 m, 1896, tenement",yes,"829/28: built 1920, 9.4 m, 223 m2, gone 2017",,front built
-544,stand-in,3526,722,57,57,430 WEST 25 STREET,west,nobody yet (W 21st to W 27th),0.006,side street,West 25th Street,-1290,-170,173,"7 fl, 26 m, 1926, masonry loft",no,,,
-545,stand-in,1937,801,34,34,103 WEST 25 STREET,west,nobody yet (W 21st to W 27th),0.005,side street,West 25th Street,-365,-208,87,"5 fl, 19 m, 1906, tenement",no,,,
+544,stand-in,3526,722,57,57,430 WEST 25 STREET,west,exteriors 7,0.006,side street,West 25th Street,-1290,-170,173,"7 fl, 26 m, 1926, masonry loft",no,,,
+545,stand-in,1937,801,34,34,103 WEST 25 STREET,west,exteriors 7,0.005,side street,West 25th Street,-365,-208,87,"5 fl, 19 m, 1906, tenement",no,,,
 546,stand-in,2829,1034,38,38,307 WEST 43 STREET,west,exteriors 4,0.005,side street,West 43rd Street,-932,-1658,233,"9 fl, 33 m, 1924, masonry loft",no,,,
 547,stand-in,50,1032,7,57,347 WEST 41 STREET,west,exteriors 4,0.005,side street,West 41st Street,-1088,-1495,577,"6 fl, 22 m, 1886, tenement",no,"1032/57: built ?, height ?, 173 m2, gone 2008",,
 548,stand-in,343,830,67,67,32 WEST 29 STREET,west,exteriors 3,0.005,side street,West 29th Street,-232,-485,202,"5 fl, 19 m, 1885, tenement",no,,,front built
 549,"missing: stood, game has open ground",-,840,7503,68,32 WEST 39 STREET,east,exteriors 6,0.005,side street,West 39th Street,-189,-1284,208,nothing,yes,"840/68: built 1925, 17.4 m, 208 m2, gone 2018",,
 550,stand-in,4007,838,66,66,28 WEST 37 STREET,east,exteriors 6,0.005,side street,West 37th Street,-166,-1125,450,"1 fl, 5 m, 1948, low commercial",no,,,
-551,stand-in,1838,745,7503,3,225 8 AVENUE,west,nobody yet (W 21st to W 27th),0.005,corner,8th Avenue + West 21st Street,-902,110,318,"8 fl, 29 m, 1921, masonry loft",partly,"745/3: built 1940, height ?, 94 m2, gone 1999 | 745/3: built 1940, height ?, 188 m2, gone 1999",,
+551,stand-in,1838,745,7503,3,225 8 AVENUE,west,exteriors 7,0.005,corner,8th Avenue + West 21st Street,-902,110,318,"8 fl, 29 m, 1921, masonry loft",partly,"745/3: built 1940, height ?, 94 m2, gone 1999 | 745/3: built 1940, height ?, 188 m2, gone 1999",,
 552,stand-in,3501,729,7506,7506,438 WEST 33RD STREET,west,exteriors 2,0.005,side street,West 33rd Street,-1305,-803,695,"10 fl, 36 m, 1923, masonry loft",no,,,
 553,stand-in,1431,763,67,67,346 WEST 40 STREET,west,exteriors 5,0.005,side street,West 40th Street,-1082,-1361,229,"6 fl, 22 m, 1901, tenement",no,,,front built
 554,"open lot, no evidence for 1974",-,1052,1,1,576 10 AVENUE,west,exteriors 4,0.005,back,,-1310,-1609,299,nothing,no,,,
@@ -558,13 +558,13 @@ rank,kind,id,block,bbl,lots,address,side,area,vis,corner,street,x,z,m2,game,know
 557,stand-in,3502,729,7506,7506,438 WEST 33RD STREET,west,exteriors 2,0.005,back,,-1299,-763,464,"4 fl, 15 m, 1901, tenement",no,,,
 558,"missing: stood, game has open ground",-,1279,23,23,343 MADISON AVENUE,east,exteriors 4,0.005,corner,Madison Avenue + East 45th Street,165,-1767,1413,nothing,yes,"1279/23: built 1960, 81.7 m, 1413 m2, gone 2022",,
 559,stand-in,360,851,7505,7505,23 EAST 22 STREET,east,exteriors 1,0.005,side street,East 22nd Street,154,39,152,"6 fl, 22 m, 1907, tenement",no,,,
-560,stand-in,303,775,7502,7502,306 8 AVENUE,west,nobody yet (W 21st to W 27th),0.005,side street,West 26th Street,-799,-255,91,"14 fl, 50 m, 1917, masonry loft",no,,,
+560,stand-in,303,775,7502,7502,306 8 AVENUE,west,exteriors 7,0.005,side street,West 26th Street,-799,-255,91,"14 fl, 50 m, 1917, masonry loft",no,,,
 561,"missing: stood, game has open ground",-,1279,25,23,47 EAST 44 STREET,east,exteriors 4,0.005,corner,East 44th Street + Madison Avenue,163,-1729,266,nothing,yes,"1279/23: built 1926, 72.2 m, 266 m2, gone 2023",,
-562,stand-in,2406,771,61,61,242 WEST 22 STREET,west,nobody yet (W 21st to W 27th),0.005,side street,West 22nd Street,-744,74,133,"4 fl, 15 m, 1897, tenement",no,,,
+562,stand-in,2406,771,61,61,242 WEST 22 STREET,west,exteriors 7,0.005,side street,West 22nd Street,-744,74,133,"4 fl, 15 m, 1897, tenement",no,,,
 563,stand-in,288,803,49,49,116 WEST 28 STREET,west,exteriors 3,0.005,side street,West 28th Street,-406,-405,231,"2 fl, 8 m, 1934, low commercial",no,,,front built
 564,"open lot, no evidence for 1974",-,1280,90,90,450 LEXINGTON AVENUE,east,exteriors 4,0.005,side street,East 45th Street,377,-1756,2035,nothing,no,,,
 565,stand-in,4135,1051,2,2,445 WEST 41 STREET,west,exteriors 4,0.005,side street,West 41st Street,-1316,-1477,117,"6 fl, 22 m, 1896, tenement",no,,,
-566,stand-in,2435,798,7505,5 2,125 WEST 22 STREET,west,nobody yet (W 21st to W 27th),0.005,side street,West 22nd Street,-428,34,418,"4 fl, 15 m, 1887, tenement",yes,"798/5: built ?, height ?, 210 m2, gone 2004 | 798/2: built 1901, height ?, 124 m2, gone 2004 | 798/5: built ?, height ?, 124 m2, gone 2004",,
+566,stand-in,2435,798,7505,5 2,125 WEST 22 STREET,west,exteriors 7,0.005,side street,West 22nd Street,-428,34,418,"4 fl, 15 m, 1887, tenement",yes,"798/5: built ?, height ?, 210 m2, gone 2004 | 798/2: built 1901, height ?, 124 m2, gone 2004 | 798/5: built ?, height ?, 124 m2, gone 2004",,
 567,stand-in,428,861,4,4,309 5 AVENUE,east,exteriors 6,0.005,avenue,5th Avenue,26,-713,710,"2 fl, 8 m, 1932, low commercial",no,,,front built
 568,stand-in,3592,838,54,54,4 WEST 37 STREET,east,exteriors 6,0.004,side street,West 37th Street,-87,-1126,253,"1 fl, 5 m, 1937, low commercial",yes,"838/54: built 1920, 23.8 m, 206 m2, gone 2016 | 838/54: built 1920, 23.2 m, 194 m2, gone 2016",,
 569,stand-in,1991,835,61,61,32 WEST 34 STREET,east,exteriors 6,0.004,avenue,West 34th Street,-212,-870,410,"1 fl, 5 m, 1929, low commercial",no,,,
@@ -574,7 +574,7 @@ rank,kind,id,block,bbl,lots,address,side,area,vis,corner,street,x,z,m2,game,know
 573,stand-in,3890,726,1,1,314 10 AVENUE,west,exteriors 3,0.004,side street,West 28th Street,-1316,-474,1574,"1 fl, 5 m, 1924, low commercial",no,,,
 574,"missing: stood, game has open ground",-,763,7504,6,355 WEST 39TH STREET,west,exteriors 5,0.004,side street,West 39th Street,-1113,-1325,87,nothing,yes,"763/6: built 1920, height ?, 87 m2, gone 2021",,
 575,"missing: stood, game has open ground",-,763,7504,6,355 WEST 39TH STREET,west,exteriors 5,0.004,side street,West 39th Street,-1119,-1325,84,nothing,yes,"763/6: built 1920, height ?, 84 m2, gone 2021",,
-576,stand-in,2820,797,7506,7506,116 WEST 22 STREET,west,nobody yet (W 21st to W 27th),0.004,side street,West 22nd Street,-409,76,225,"2 fl, 8 m, 1948, low commercial",no,,,
+576,stand-in,2820,797,7506,7506,116 WEST 22 STREET,west,exteriors 7,0.004,side street,West 22nd Street,-409,76,225,"2 fl, 8 m, 1948, low commercial",no,,,
 577,stand-in,4092,864,47,47,34 EAST 35TH STREET,east,exteriors 6,0.004,side street,East 35th Street,238,-965,856,"13 fl, 47 m, 1923, masonry loft",yes,"864/47: built 1947, 15.8 m, 642 m2, gone 2025 | 864/47: built 1926, 17.7 m, 153 m2, gone 2025",,
 578,stand-in,555,828,1,0,776 AVENUE OF THE AMERICAS,west,exteriors 1,0.004,avenue,6th Avenue,-288,-307,565,"1 fl, 5 m, 1924, low commercial",partly,"828/0: built ?, height ?, 780 m2, gone 2000",,
 579,stand-in,2873,1034,37,37,306 WEST 44 STREET,west,exteriors 4,0.004,side street,West 44th Street,-942,-1687,583,"5 fl, 19 m, 1909, tenement",no,,,
@@ -585,7 +585,7 @@ rank,kind,id,block,bbl,lots,address,side,area,vis,corner,street,x,z,m2,game,know
 584,"missing: stood, game has open ground",-,1279,23,23,343 MADISON AVENUE,east,exteriors 4,0.004,avenue,Madison Avenue,164,-1742,437,nothing,yes,"1279/23: built 1921, 56.4 m, 437 m2, gone 2023",,
 585,stand-in,3434,807,7501,26 24,132 WEST 32 STREET,west,exteriors 3,0.003,side street,West 31st Street,-445,-684,598,"1 fl, 5 m, 1924, low commercial",yes,"807/26: built ?, height ?, 931 m2, gone 2005 | 807/24: Franciscan Monastery, built ?, height ?, 440 m2, gone 2005",,front built
 586,stand-in,344,837,72,72,48 WEST 36 STREET,east,exteriors 6,0.003,side street,West 36th Street,-205,-1039,212,"5 fl, 19 m, 1889, tenement",no,,,
-587,stand-in,242,798,7506,25,133 WEST 22 STREET,west,nobody yet (W 21st to W 27th),0.003,side street,West 22nd Street,-454,34,142,"5 fl, 19 m, 1889, tenement",yes,"798/25: built ?, height ?, 184 m2, gone 2006",,
+587,stand-in,242,798,7506,25,133 WEST 22 STREET,west,exteriors 7,0.003,side street,West 22nd Street,-454,34,142,"5 fl, 19 m, 1889, tenement",yes,"798/25: built ?, height ?, 184 m2, gone 2006",,
 588,stand-in,913,861,54,54,32 EAST 32 STREET,east,exteriors 6,0.003,side street,East 32nd Street,194,-720,222,"4 fl, 15 m, 1894, tenement",no,,,
 589,stand-in,3809,763,65,65,342 WEST 40 STREET,west,exteriors 5,0.003,side street,West 40th Street,-1077,-1361,308,"1 fl, 5 m, 1928, low commercial",no,,,front built
 590,stand-in,4042,830,7503,17,35 WEST 28TH STREET,west,exteriors 3,0.003,back,,-216,-461,281,"4 fl, 15 m, 1896, tenement",partly,"830/17: built 1965, 18 m, 741 m2, gone 2016",,
@@ -596,19 +596,19 @@ rank,kind,id,block,bbl,lots,address,side,area,vis,corner,street,x,z,m2,game,know
 595,stand-in,4107,732,50,50,WEST 35 STREET,west,exteriors 2,0.003,side street,West 35th Street,-1232,-975,189,"4 fl, 15 m, 1894, tenement",no,,,
 596,stand-in,3823,823,17,17,35 WEST 21 STREET,west,exteriors 1,0.003,side street,West 22nd Street,-209,69,110,"1 fl, 5 m, 1938, low commercial",no,,,
 597,"kept, but an older building on it was demolished later",237,860,7501,32,43 EAST 30 STREET,east,exteriors 6,0.003,side street,East 30th Street,238,-616,347,"17 fl, 62 m, 1922, masonry loft",yes,"860/32: built ?, height ?, 323 m2, gone 2006",,
-598,stand-in,236,776,7501,7501,231 WEST 26 STREET,west,nobody yet (W 21st to W 27th),0.003,side street,West 26th Street,-747,-297,240,"5 fl, 19 m, 1914, tenement",no,,,
+598,stand-in,236,776,7501,7501,231 WEST 26 STREET,west,exteriors 7,0.003,side street,West 26th Street,-747,-297,240,"5 fl, 19 m, 1914, tenement",no,,,
 599,"missing: stood, game has open ground",-,1034,58,56,352 WEST 44 STREET,west,exteriors 4,0.003,back,,-1085,-1683,139,nothing,yes,"1034/56: built 1930, 6.4 m, 139 m2, gone 2023",,
 600,"missing: stood, game has open ground",-,1034,7502,56,350 WEST 44TH STREET,west,exteriors 4,0.003,back,,-1077,-1683,135,nothing,yes,"1034/56: built 1930, 5.5 m, 135 m2, gone 2023",,
 601,stand-in,4104,735,60,60,438 WEST 38 STREET,west,exteriors 5,0.003,side street,West 38th Street,-1329,-1197,264,"8 fl, 29 m, 1910, masonry loft",partly,"735/60: NO NAME, built ?, 16.2 m, 141 m2, gone 2013",,
 602,stand-in,3812,785,23,23,233 WEST 35 STREET,west,exteriors 5,0.003,side street,West 35th Street,-724,-1020,328,"5 fl, 19 m, 1893, tenement",no,,,front built
-603,stand-in,519,722,30,30,411 WEST 24 STREET,west,nobody yet (W 21st to W 27th),0.003,back,,-1209,-151,52,"6 fl, 22 m, 1913, tenement",no,,,
+603,stand-in,519,722,30,30,411 WEST 24 STREET,west,exteriors 7,0.003,back,,-1209,-151,52,"6 fl, 22 m, 1913, tenement",no,,,
 604,stand-in,372,789,69,69,252 WEST 40 STREET,west,exteriors 5,0.003,side street,West 40th Street,-790,-1359,181,"5 fl, 19 m, 1893, tenement",yes,"789/69: built 1908, 17.4 m, 1226 m2, gone 2015",,front built
 605,stand-in,797,1013,12,12,234 WEST 42 STREET,west,exteriors 4,0.003,avenue,West 41st Street + West 42nd Street,-722,-1504,332,"1 fl, 5 m, 1927, low commercial",no,,,
 606,stand-in,3972,851,7506,32,45 EAST 22 STREET,east,exteriors 1,0.003,side street,East 22nd Street,229,32,532,"11 fl, 40 m, 1922, masonry loft",partly,"851/32: built ?, 17.7 m, 147 m2, gone 2016",,
-607,stand-in,1936,801,34,34,103 WEST 25 STREET,west,nobody yet (W 21st to W 27th),0.002,side street,West 25th Street,-362,-221,340,"5 fl, 19 m, 1912, tenement",no,,,
+607,stand-in,1936,801,34,34,103 WEST 25 STREET,west,exteriors 7,0.002,side street,West 25th Street,-362,-221,340,"5 fl, 19 m, 1912, tenement",no,,,
 608,stand-in,3405,869,25,25,23 EAST 39 STREET,east,exteriors 6,0.002,side street,East 39th Street,177,-1333,139,"5 fl, 19 m, 1897, tenement",yes,"869/25: built 1925, 21 m, 176 m2, gone 2014",,
 609,stand-in,2596,826,17,17,37 WEST 24 STREET,west,exteriors 1,0.002,side street,West 24th Street,-223,-140,245,"4 fl, 15 m, 1891, tenement",no,,,
-610,stand-in,241,798,7506,23 24,133 WEST 22 STREET,west,nobody yet (W 21st to W 27th),0.002,side street,West 22nd Street,-462,33,147,"5 fl, 19 m, 1895, tenement",yes,"798/23: built ?, height ?, 125 m2, gone 2006 | 798/24: built ?, height ?, 124 m2, gone 2006",,
+610,stand-in,241,798,7506,23 24,133 WEST 22 STREET,west,exteriors 7,0.002,side street,West 22nd Street,-462,33,147,"5 fl, 19 m, 1895, tenement",yes,"798/23: built ?, height ?, 125 m2, gone 2006 | 798/24: built ?, height ?, 124 m2, gone 2006",,
 611,stand-in,1701,1276,33,33,118 PARK AVENUE,east,exteriors 4,0.002,corner,Park Avenue + East 41st Street,247,-1485,860,"4 fl, 15 m, 1885, tenement",no,,,
 612,stand-in,351,760,68,68,352 WEST 37 STREET,west,exteriors 5,0.002,side street,West 37th Street,-1100,-1128,908,"1 fl, 5 m, 1933, low commercial",no,,,front built
 613,stand-in,182,1051,7502,1 53,560 10 AVENUE,west,exteriors 4,0.002,avenue,West 42nd Street,-1336,-1517,725,"8 fl, 29 m, 1890, cast-iron loft",yes,"1051/1: built ?, height ?, 3359 m2, gone 2008 | 1051/53: built ?, height ?, 225 m2, gone 2008 | 1051/53: built ?, height ?, 792 m2, gone 2008",,
@@ -618,15 +618,15 @@ rank,kind,id,block,bbl,lots,address,side,area,vis,corner,street,x,z,m2,game,know
 617,stand-in,3048,1052,1,1,576 10 AVENUE,west,exteriors 4,0.002,back,,-1336,-1612,398,"4 fl, 15 m, 1905, tenement",no,,,
 618,stand-in,2330,837,9,9,57 WEST 35 STREET,east,exteriors 5,0.002,side street,West 35th Street,-258,-1021,336,"2 fl, 8 m, 1946, low commercial",no,,,
 619,"years disagree, may have added storeys",333,827,67,67,36 WEST 26 STREET,west,exteriors 1,0.002,side street,West 26th Street,-240,-254,112,"5 fl, 18 m, 1920, tenement",no,,,
-620,stand-in,3939,801,60,60,132 WEST 26 STREET,west,nobody yet (W 21st to W 27th),0.002,side street,West 26th Street,-462,-245,178,"4 fl, 15 m, 1886, tenement",partly,"801/60: built ?, 9.1 m, 75 m2, gone 2011",,
+620,stand-in,3939,801,60,60,132 WEST 26 STREET,west,exteriors 7,0.002,side street,West 26th Street,-462,-245,178,"4 fl, 15 m, 1886, tenement",partly,"801/60: built ?, 9.1 m, 75 m2, gone 2011",,
 621,stand-in,3902,737,30,30,405 WEST 39 STREET,west,exteriors 5,0.002,side street,West 39th Street,-1197,-1325,136,"4 fl, 15 m, 1907, tenement",no,,,front built
 622,stand-in,393,1034,44,44,324 WEST 44 STREET,west,exteriors 4,0.002,side street,West 43rd Street,-986,-1654,149,"1 fl, 5 m, 1948, low commercial",no,,,
-623,stand-in,1837,745,7503,3,225 8 AVENUE,west,nobody yet (W 21st to W 27th),0.002,avenue,8th Avenue,-900,93,642,"1 fl, 5 m, 1946, low commercial",no,"745/3: built 1940, height ?, 188 m2, gone 1999",,
-624,stand-in,1935,801,34,34,103 WEST 25 STREET,west,nobody yet (W 21st to W 27th),0.002,back,,-374,-236,134,"4 fl, 15 m, 1908, tenement",no,,,
+623,stand-in,1837,745,7503,3,225 8 AVENUE,west,exteriors 7,0.002,avenue,8th Avenue,-900,93,642,"1 fl, 5 m, 1946, low commercial",no,"745/3: built 1940, height ?, 188 m2, gone 1999",,
+624,stand-in,1935,801,34,34,103 WEST 25 STREET,west,exteriors 7,0.002,back,,-374,-236,134,"4 fl, 15 m, 1908, tenement",no,,,
 625,stand-in,1758,850,7503,7503,278 PARK AVENUE SOUTH,east,exteriors 1,0.001,side street,East 22nd Street,223,73,295,"10 fl, 36 m, 1914, masonry loft",no,,,
 626,stand-in,392,1034,44,44,324 WEST 44 STREET,west,exteriors 4,0.001,side street,West 44th Street,-991,-1696,330,"5 fl, 19 m, 1896, tenement",no,,,
 627,stand-in,798,1013,12,12,234 WEST 42 STREET,west,exteriors 4,0.001,side street,West 41st Street,-717,-1489,101,"4 fl, 15 m, 1901, tenement",no,,,
-628,stand-in,2149,801,7504,7504,128 WEST 26TH STREET,west,nobody yet (W 21st to W 27th),0.001,side street,West 26th Street,-448,-251,176,"2 fl, 8 m, 1944, low commercial",no,,,
+628,stand-in,2149,801,7504,7504,128 WEST 26TH STREET,west,exteriors 7,0.001,side street,West 26th Street,-448,-251,176,"2 fl, 8 m, 1944, low commercial",no,,,
 629,stand-in,2897,806,13,13,135 WEST 30 STREET,west,exteriors 3,0.001,side street,West 30th Street,-483,-612,22,"7 fl, 26 m, 1881, cast-iron loft",no,,,
 630,"open lot, no evidence for 1974",-,857,7503,7503,402 PARK AVENUE SOUTH,east,exteriors 6,0.001,corner,Park Avenue South + East 28th Street,250,-414,578,nothing,no,,,
 631,stand-in,385,733,8,8,453 WEST 35 STREET,west,exteriors 5,0.001,side street,West 36th Street,-1316,-1051,105,"1 fl, 5 m, 1938, low commercial",no,,,
@@ -637,15 +637,15 @@ rank,kind,id,block,bbl,lots,address,side,area,vis,corner,street,x,z,m2,game,know
 636,stand-in,3476,1300,7501,7501,237 PARK AVENUE,east,exteriors 4,0.001,corner,Park Avenue + East 45th Street,338,-1834,627,"4 fl, 15 m, 1905, tenement",no,,,
 637,"open lot, no evidence for 1974",-,997,29,29,1155 AVENUE OF THE AMERICAS,east,exteriors 4,0.001,side street,West 45th Street,-362,-1753,1036,nothing,no,,,
 638,stand-in,3888,726,1,1,314 10 AVENUE,west,exteriors 3,0.001,side street,West 28th Street,-1354,-474,1574,"5 fl, 19 m, 1894, tenement",no,,,
-639,stand-in,596,775,46,46,220 WEST 26 STREET,west,nobody yet (W 21st to W 27th),0.001,side street,West 26th Street,-657,-250,47,"5 fl, 19 m, 1914, tenement",no,,,
+639,stand-in,596,775,46,46,220 WEST 26 STREET,west,exteriors 7,0.001,side street,West 26th Street,-657,-250,47,"5 fl, 19 m, 1914, tenement",no,,,
 640,stand-in,347,762,60,60,334 WEST 39 STREET,west,exteriors 5,0.001,side street,West 39th Street,-1011,-1279,15,"7 fl, 26 m, 1886, cast-iron loft",no,,,
 641,stand-in,4091,864,47,47,34 EAST 35TH STREET,east,exteriors 6,0.001,side street,East 35th Street,213,-969,224,"4 fl, 15 m, 1894, tenement",partly,"864/47: built 1925, 16.8 m, 116 m2, gone 2025 | 864/47: built 1926, 17.7 m, 153 m2, gone 2025",,
 642,stand-in,388,733,8,8,453 WEST 35 STREET,west,exteriors 5,0.001,side street,West 35th Street,-1346,-1005,162,"2 fl, 8 m, 1923, low commercial",no,,,
 643,stand-in,204,863,7501,7501,45 EAST 33 STREET,east,exteriors 6,0.001,side street,East 33rd Street,223,-849,316,"4 fl, 15 m, 1908, tenement",no,,,
 644,stand-in,375,833,40,40,304 5 AVENUE,east,exteriors 6,0.001,avenue,5th Avenue,-48,-687,152,"1 fl, 5 m, 1922, low commercial",no,,,
 645,no year in any record,330,827,17,17,29 WEST 25 STREET,west,exteriors 1,0.001,side street,West 25th Street,-204,-206,18,"1 fl, 3 m, 1920, low commercial",no,,,
-646,stand-in,3524,722,57,57,430 WEST 25 STREET,west,nobody yet (W 21st to W 27th),0.001,side street,West 25th Street,-1336,-172,456,"4 fl, 15 m, 1896, tenement",no,,,
-647,stand-in,175,718,7501,1,177 9 AVENUE,west,nobody yet (W 21st to W 27th),0.001,corner,West 21st Street + 9th Avenue,-1180,155,833,"4 fl, 15 m, 1901, tenement",yes,"718/1: built 1931, 13.4 m, 1803 m2, gone 2008",,
+646,stand-in,3524,722,57,57,430 WEST 25 STREET,west,exteriors 7,0.001,side street,West 25th Street,-1336,-172,456,"4 fl, 15 m, 1896, tenement",no,,,
+647,stand-in,175,718,7501,1,177 9 AVENUE,west,exteriors 7,0.001,corner,West 21st Street + 9th Avenue,-1180,155,833,"4 fl, 15 m, 1901, tenement",yes,"718/1: built 1931, 13.4 m, 1803 m2, gone 2008",,
 648,"missing: stood, game has open ground",-,762,11,13,341 WEST 38TH STREET,west,exteriors 5,0.001,side street,West 38th Street,-1053,-1254,241,nothing,yes,"762/13: built 1950, 4 m, 241 m2, gone 2018",,
 649,"open lot, no evidence for 1974",-,1053,9,9,453 WEST 43 STREET,west,exteriors 4,0.001,avenue,West 43rd Street + West 42nd Street,-1355,-1599,609,nothing,no,,,
 650,stand-in,99,1295,1,1,101 PARK AVENUE,east,exteriors 4,0.001,corner,Park Avenue + East 41st Street,323,-1437,410,"4 fl, 15 m, 1900, tenement",no,,,
@@ -658,26 +658,26 @@ rank,kind,id,block,bbl,lots,address,side,area,vis,corner,street,x,z,m2,game,know
 657,stand-in,181,1051,7502,57 1 53,560 10 AVENUE,west,exteriors 4,0.000,avenue,West 41st Street + West 42nd Street,-1365,-1512,1332,"5 fl, 19 m, 1889, tenement",yes,"1051/57: built ?, height ?, 83 m2, gone 2008 | 1051/1: built ?, height ?, 3359 m2, gone 2008 | 1051/53: built ?, height ?, 792 m2, gone 2008",,
 658,stand-in,3394,762,6,6,351 WEST 38 STREET,west,exteriors 5,0.000,side street,West 38th Street,-1072,-1259,24,"5 fl, 19 m, 1895, tenement",yes,"762/6: built 1968, 12.5 m, 1659 m2, gone 2016",,
 659,stand-in,4065,778,18,18,241 WEST 28 STREET,west,exteriors 3,0.000,back,,-793,-450,345,"4 fl, 15 m, 1903, tenement",no,,,
-660,stand-in,3525,722,57,57,430 WEST 25 STREET,west,nobody yet (W 21st to W 27th),0.000,side street,West 25th Street,-1308,-170,915,"1 fl, 5 m, 1932, low commercial",no,,,
+660,stand-in,3525,722,57,57,430 WEST 25 STREET,west,exteriors 7,0.000,side street,West 25th Street,-1308,-170,915,"1 fl, 5 m, 1932, low commercial",no,,,
 661,stand-in,1759,850,7503,7503,278 PARK AVENUE SOUTH,east,exteriors 1,0.000,side street,East 22nd Street,239,71,296,"5 fl, 19 m, 1891, tenement",no,,,
 662,stand-in,231,863,7501,7501,45 EAST 33 STREET,east,exteriors 6,0.000,side street,East 33rd Street,238,-848,438,"5 fl, 19 m, 1896, tenement",no,,,
 663,stand-in,100,1295,1,1,101 PARK AVENUE,east,exteriors 4,0.000,side street,East 41st Street,349,-1426,1392,"8 fl, 29 m, 1910, masonry loft",no,,,
 664,stand-in,259,859,7502,32 35,39 EAST 29 STREET,east,exteriors 6,0.000,side street,East 29th Street,235,-527,517,"1 fl, 5 m, 1931, low commercial",yes,"859/32: built ?, height ?, 111 m2, gone 2005 | 859/32: built ?, height ?, 109 m2, gone 2005 | 859/32: built ?, height ?, 111 m2, gone 2005 | 859/35: built ?, height ?, 174 m2, gone 2006",,
-665,stand-in,3077,770,40,40,178 7 AVENUE,west,nobody yet (W 21st to W 27th),0.000,avenue,7th Avenue,-631,166,185,"6 fl, 22 m, 1891, tenement",no,,,
+665,stand-in,3077,770,40,40,178 7 AVENUE,west,exteriors 7,0.000,avenue,7th Avenue,-631,166,185,"6 fl, 22 m, 1891, tenement",no,,,
 666,stand-in,4133,1051,8,8,429 WEST 41 STREET,west,exteriors 4,0.000,side street,West 41st Street,-1354,-1477,117,"4 fl, 15 m, 1898, tenement",no,,,
 667,stand-in,994,857,7503,7503,402 PARK AVENUE SOUTH,east,exteriors 6,0.000,avenue,Park Avenue South,254,-402,288,"5 fl, 19 m, 1911, tenement",no,,,
 668,stand-in,1602,997,29,29,1155 AVENUE OF THE AMERICAS,east,exteriors 4,0.000,side street,West 45th Street,-381,-1753,364,"4 fl, 15 m, 1909, tenement",no,,,
 669,stand-in,3517,858,45,46 41 42 43,420 PARK AVENUE SOUTH,east,exteriors 6,0.000,corner,East 29th Street + Park Avenue South,257,-485,661,"5 fl, 19 m, 1887, tenement",partly,"858/46: built ?, 12.8 m, 174 m2, gone 2008 | 858/41: built ?, 14.3 m, 147 m2, gone 2008 | 858/42: built ?, 14.3 m, 148 m2, gone 2008 | 858/43: built ?, 14 m, 140 m2, gone 2008",,
 670,"missing: stood, game has open ground",-,734,7502,6,450 WEST 37 STREET,west,exteriors 5,0.000,side street,West 37th Street,-1371,-1124,709,nothing,yes,"734/6: built 1900, height ?, 709 m2, gone 2001",,
-671,"missing: stood, game has open ground",-,798,7505,57,125 WEST 22 STREET,west,nobody yet (W 21st to W 27th),0.000,back,,-430,22,55,nothing,yes,"798/57: built ?, height ?, 55 m2, gone 2008",,
-672,stand-in,258,796,7501,7501,179 7 AVENUE,west,nobody yet (W 21st to W 27th),0.000,corner,West 21st Street + 7th Avenue,-562,159,548,"6 fl, 22 m, 1895, tenement",no,,,
+671,"missing: stood, game has open ground",-,798,7505,57,125 WEST 22 STREET,west,exteriors 7,0.000,back,,-430,22,55,nothing,yes,"798/57: built ?, height ?, 55 m2, gone 2008",,
+672,stand-in,258,796,7501,7501,179 7 AVENUE,west,exteriors 7,0.000,corner,West 21st Street + 7th Avenue,-562,159,548,"6 fl, 22 m, 1895, tenement",no,,,
 673,stand-in,3825,823,17,16,35 WEST 21 STREET,west,exteriors 1,0.000,side street,West 21st Street,-204,110,690,"10 fl, 36 m, 1894, cast-iron loft",partly,"823/16: built ?, height ?, 271 m2, gone 2006",,
 674,stand-in,3464,807,7502,7502,109 WEST 31 STREET,west,exteriors 3,0.000,side street,West 31st Street,-383,-688,195,"4 fl, 15 m, 1905, tenement",no,,,
 675,no year in any record,4204,1300,7501,7501,237 PARK AVENUE,east,exteriors 4,0.000,back,,389,-1832,2018,"4 fl, 93 m, 1935, setback tower",no,,,
 676,stand-in,2874,1034,37,34 36 33,306 WEST 44 STREET,west,exteriors 4,0.000,side street,West 44th Street,-923,-1684,696,"4 fl, 15 m, 1911, tenement",yes,"1034/34: built ?, 10.1 m, 426 m2, gone 2008 | 1034/36: Globe Hotel, built ?, 15.8 m, 245 m2, gone 2008 | 1034/33: built ?, 18.6 m, 178 m2, gone 2008",,
 677,stand-in,2667,1052,1,1,576 10 AVENUE,west,exteriors 4,0.000,avenue,West 42nd Street,-1343,-1583,903,"1 fl, 5 m, 1941, low commercial",no,,,
 678,stand-in,1761,850,7503,7503,278 PARK AVENUE SOUTH,east,exteriors 1,0.000,corner,East 22nd Street + Park Avenue South,277,80,37,"6 fl, 22 m, 1912, tenement",no,,,
-679,stand-in,323,797,7,7,163 WEST 21 STREET,west,nobody yet (W 21st to W 27th),0.000,side street,West 21st Street,-535,103,889,"6 fl, 22 m, 1912, tenement",no,,,
+679,stand-in,323,797,7,7,163 WEST 21 STREET,west,exteriors 7,0.000,side street,West 21st Street,-535,103,889,"6 fl, 22 m, 1912, tenement",no,,,
 680,stand-in,3518,858,45,41 42 43,420 PARK AVENUE SOUTH,east,exteriors 6,0.000,corner,East 29th Street + Park Avenue South,274,-486,147,"7 fl, 26 m, 1911, masonry loft",partly,"858/41: built ?, 14.3 m, 147 m2, gone 2008 | 858/42: built ?, 14.3 m, 148 m2, gone 2008 | 858/43: built ?, 14 m, 140 m2, gone 2008",,
 681,no year in any record,4206,1300,7501,7501,237 PARK AVENUE,east,exteriors 4,0.000,side street,East 45th Street + East 46th Street,353,-1834,518,"7 fl, 25 m, 1935, setback tower",no,,,
 682,stand-in,1760,850,7503,7503,278 PARK AVENUE SOUTH,east,exteriors 1,0.000,corner,East 22nd Street + Park Avenue South,262,74,879,"1 fl, 5 m, 1923, low commercial",no,,,
@@ -690,7 +690,7 @@ rank,kind,id,block,bbl,lots,address,side,area,vis,corner,street,x,z,m2,game,know
 689,stand-in,5743,1298,41,4,150 EAST 44 STREET,east,exteriors 4,0.000,side street,East 44th Street,527,-1689,208,"10 fl, 36 m, 1911, masonry loft",partly,"1298/4: built ?, height ?, 543 m2, gone 2000",,
 690,stand-in,5745,1298,41,4,150 EAST 44 STREET,east,exteriors 4,0.000,side street,East 44th Street,548,-1686,410,"5 fl, 19 m, 1908, tenement",yes,"1298/4: built ?, height ?, 250 m2, gone 2000 | 1298/4: built ?, height ?, 543 m2, gone 2000",,
 691,stand-in,450,1051,2,1,445 WEST 41 STREET,west,exteriors 4,0.000,side street,West 41st Street,-1333,-1491,453,"4 fl, 15 m, 1914, tenement",partly,"1051/1: built ?, height ?, 3359 m2, gone 2008",,
-692,stand-in,993,797,7508,7508,153 WEST 21 STREET,west,nobody yet (W 21st to W 27th),0.000,side street,West 21st Street,-508,108,717,"4 fl, 15 m, 1886, tenement",no,,,
+692,stand-in,993,797,7508,7508,153 WEST 21 STREET,west,exteriors 7,0.000,side street,West 21st Street,-508,108,717,"4 fl, 15 m, 1886, tenement",no,,,
 693,stand-in,5744,1298,41,4,150 EAST 44 STREET,east,exteriors 4,0.000,side street,East 44th Street,535,-1689,209,"9 fl, 33 m, 1919, masonry loft",partly,"1298/4: built ?, height ?, 543 m2, gone 2000",,
 694,stand-in,2366,1032,7501,57,350 WEST 42 STREET,west,exteriors 4,0.000,back,,-1101,-1509,425,"5 fl, 19 m, 1895, tenement",no,"1032/57: built ?, height ?, 173 m2, gone 2008",,
 695,stand-in,2365,1032,7501,57,350 WEST 42 STREET,west,exteriors 4,0.000,back,,-1098,-1522,273,"5 fl, 19 m, 1885, tenement",partly,"1032/57: built ?, height ?, 173 m2, gone 2008",,
@@ -710,15 +710,15 @@ rank,kind,id,block,bbl,lots,address,side,area,vis,corner,street,x,z,m2,game,know
 709,stand-in,2983,1260,14,14,45 WEST 44 STREET,east,exteriors 4,0.000,side street,West 44th Street,-212,-1731,86,"5 fl, 19 m, 1912, tenement",no,,,
 710,stand-in,2984,1260,14,14,45 WEST 44 STREET,east,exteriors 4,0.000,side street,West 44th Street,-212,-1726,37,"11 fl, 40 m, 1888, cast-iron loft",no,,,
 711,stand-in,3824,823,17,16,35 WEST 21 STREET,west,exteriors 1,0.000,back,,-207,90,337,"2 fl, 8 m, 1942, low commercial",partly,"823/16: built ?, height ?, 271 m2, gone 2006",,
-712,stand-in,4016,796,48,48,120 WEST 21 STREET,west,nobody yet (W 21st to W 27th),0.000,side street,West 21st Street,-396,155,273,"2 fl, 8 m, 1923, low commercial",no,,,
+712,stand-in,4016,796,48,48,120 WEST 21 STREET,west,exteriors 7,0.000,side street,West 21st Street,-396,155,273,"2 fl, 8 m, 1923, low commercial",no,,,
 713,stand-in,199,996,12,12,141 WEST 43 STREET,east,exteriors 4,0.000,side street,West 44th Street,-501,-1695,350,"4 fl, 15 m, 1897, tenement",no,,,
 714,stand-in,200,996,12,12,141 WEST 43 STREET,east,exteriors 4,0.000,back,,-500,-1671,392,"2 fl, 8 m, 1942, low commercial",no,,,
 715,stand-in,4115,996,49,49,136 WEST 44 STREET,east,exteriors 4,0.000,side street,West 44th Street,-473,-1690,315,"6 fl, 22 m, 1897, tenement",yes,"996/49: built 1906, 34.1 m, 291 m2, gone 2016",,
-716,stand-in,1891,797,7501,7501,125 WEST 21 STREET,west,nobody yet (W 21st to W 27th),0.000,side street,West 21st Street,-434,109,774,"6 fl, 22 m, 1908, tenement",no,,,
-717,stand-in,3450,797,7509,29,117 WEST 21 STREET,west,nobody yet (W 21st to W 27th),0.000,side street,West 21st Street,-411,111,279,"4 fl, 15 m, 1909, tenement",yes,"797/29: built 1900, 18.9 m, 395 m2, gone 2016",,
-718,stand-in,4013,796,48,48,120 WEST 21 STREET,west,nobody yet (W 21st to W 27th),0.000,side street,West 21st Street,-453,160,624,"6 fl, 22 m, 1906, tenement",no,,,
-719,stand-in,4014,796,48,48,120 WEST 21 STREET,west,nobody yet (W 21st to W 27th),0.000,side street,West 21st Street,-435,155,209,"6 fl, 22 m, 1913, tenement",no,,,
-720,stand-in,4015,796,48,48,120 WEST 21 STREET,west,nobody yet (W 21st to W 27th),0.000,side street,West 21st Street,-416,155,835,"6 fl, 22 m, 1898, tenement",no,,,
+716,stand-in,1891,797,7501,7501,125 WEST 21 STREET,west,exteriors 7,0.000,side street,West 21st Street,-434,109,774,"6 fl, 22 m, 1908, tenement",no,,,
+717,stand-in,3450,797,7509,29,117 WEST 21 STREET,west,exteriors 7,0.000,side street,West 21st Street,-411,111,279,"4 fl, 15 m, 1909, tenement",yes,"797/29: built 1900, 18.9 m, 395 m2, gone 2016",,
+718,stand-in,4013,796,48,48,120 WEST 21 STREET,west,exteriors 7,0.000,side street,West 21st Street,-453,160,624,"6 fl, 22 m, 1906, tenement",no,,,
+719,stand-in,4014,796,48,48,120 WEST 21 STREET,west,exteriors 7,0.000,side street,West 21st Street,-435,155,209,"6 fl, 22 m, 1913, tenement",no,,,
+720,stand-in,4015,796,48,48,120 WEST 21 STREET,west,exteriors 7,0.000,side street,West 21st Street,-416,155,835,"6 fl, 22 m, 1898, tenement",no,,,
 721,stand-in,742,734,7,7,449 WEST 36 STREET,west,exteriors 5,0.000,side street,West 36th Street,-1372,-1096,113,"1 fl, 5 m, 1948, low commercial",no,,,
 722,stand-in,451,1051,2,1,445 WEST 41 STREET,west,exteriors 4,0.000,side street,West 41st Street,-1314,-1491,302,"1 fl, 5 m, 1938, low commercial",partly,"1051/1: built ?, height ?, 3359 m2, gone 2008",,
 723,stand-in,216,1279,7501,7,5 EAST 44 STREET,east,exteriors 4,0.000,side street,East 44th Street,47,-1739,274,"12 fl, 43 m, 1905, masonry loft",yes,"1279/7: built ?, 23.2 m, 334 m2, gone 2009",,

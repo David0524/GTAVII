@@ -1,0 +1,69 @@
+{
+ "note": "Block 834: what stood there in 1974 instead of the invented buildings. Metres above the sidewalk, rings in world x, z. \"replaces\" lists every game building on the same ground.",
+ "source": "docs/research/buildings/834.json",
+ "buildings": [
+  {
+   "building": 1438,
+   "new": false,
+   "replaces": [
+    1438
+   ],
+   "lot": "834/69",
+   "name": null,
+   "address": "42-46 West 33rd Street",
+   "built": 1920,
+   "storeys": 7,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "parts": [
+    {
+     "id": "body",
+     "top": 22.7,
+     "ring": [
+      [
+       -194,
+       -814.1
+      ],
+      [
+       -194,
+       -809.2
+      ],
+      [
+       -193.9,
+       -784.3
+      ],
+      [
+       -202.1,
+       -784.3
+      ],
+      [
+       -214.8,
+       -784.3
+      ],
+      [
+       -224.3,
+       -784.3
+      ],
+      [
+       -224.4,
+       -814.1
+      ],
+      [
+       -222.3,
+       -814.1
+      ],
+      [
+       -202.2,
+       -814.1
+      ],
+      [
+       -194,
+       -814.1
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

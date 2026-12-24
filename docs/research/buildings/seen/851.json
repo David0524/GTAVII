@@ -1,0 +1,308 @@
+{
+ "intro": "The block between Broadway/Fifth Avenue and Park Avenue South, E 22nd to E 23rd Streets: 26 records of what stood there in 1974, 22 seen in their own 1980s photograph, one (No. 24 E 23rd, not in the records) only at the edge of its neighbours' photographs and 3 without a photograph. **The game has tall invented buildings where low houses and a coffee shop stood (Nos. 20-24 E 23rd and 41-45 E 22nd).** Filings also show a 5-storey building at 23 E 22nd (gone 2008) for which there is no record or photograph.",
+ "checkedBy": "a helper; the research lead checked the corners, the wrong and missing buildings and at least a tenth of the rest against the photographs",
+ "worst": [
+  58,
+  59,
+  32,
+  57,
+  56
+ ],
+ "seen": {
+  "1": {
+   "address": "173-185 Fifth Avenue (945-953 Broadway), the wedge between Fifth Avenue, Broadway, E 22nd and E 23rd Streets",
+   "storeys": "21 (records; too small in the photograph to count exactly)",
+   "use": "offices, shops below",
+   "front": "The Flatiron Building: a thin wedge with a narrow rounded prow, light stone base and tan ornamented shaft with close rows of single windows and shallow curved oriel stacks on the long side, a row of tall arches near the top and a heavy projecting cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "name": "Flatiron Building",
+   "built": "1902-1903",
+   "builtSource": "landmark building database (LPC)"
+  },
+  "13": {
+   "address": "21 East 22nd Street",
+   "storeys": "12 (records)",
+   "use": "offices, loft, shop below",
+   "front": "Tall loft front of light masonry with a close grid of windows in many bays; the lower storeys have large dark windows between light piers; a dark awning at the entrance. Seen at a steep angle.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Bay count and top cannot be read at this angle."
+   ]
+  },
+  "22": {
+   "address": "25 East 22nd Street",
+   "storeys": "5 seen (4 above a raised entrance floor, to be checked); records 6",
+   "use": "offices",
+   "front": "Narrow white front with thin horizontal grooves, 3 bays of dark windows in vertical strips with grey panels between, each strip ending in a round arch; flat canopy over a dark door up a flight of steps; plain stepped parapet.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The records give 6 storeys and 26.1 m, the photograph shows about 5: which is right?",
+    "Records show alterations in 1986 and 2005; the white moderne front may not be the 1974 front."
+   ]
+  },
+  "28": {
+   "address": "33 East 22nd Street",
+   "storeys": "5",
+   "use": "offices or flats",
+   "front": "Wide, plain light-painted masonry front with a long regular row of small single windows on each floor, a set-back structure on the roof, and a dark canopy at street level.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Street level is hidden by parked cars and trees.",
+    "The game has part of this ground as an invented 11-storey loft (building 3972)."
+   ]
+  },
+  "32": {
+   "address": "41-45 East 22nd Street",
+   "storeys": "5",
+   "use": "flats, shop or institution below",
+   "front": "Row of low light-painted houses: 4 upper floors of dark single windows with plain sills, a ground floor with a dark sign board over a wide glazed entrance and side doors. A street tree hides much of the upper part.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "The game has one invented 11-storey masonry loft of 39.7 m. Three 5-storey houses of about 17.5 m stood here, with a plain light front and small single windows.",
+   "open": [
+    "Records do not say when the three houses were built; the photograph is the only evidence they stood in 1974.",
+    "1980s sign over the ground floor entrance, not legible.",
+    "Where one house ends and the next begins cannot be read."
+   ]
+  },
+  "35": {
+   "address": "286 Park Avenue South, NW corner of E 22nd Street",
+   "storeys": "14",
+   "use": "offices, shop below",
+   "front": "Three-storey white stone base with tall round-arched openings at street level; tan brick shaft with regular rows of paired windows; white-framed top floors with round arches under a deep dark projecting cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "41": {
+   "address": "304 Park Avenue South, SW corner of E 23rd Street",
+   "storeys": "about 12 (records 12; game 15)",
+   "use": "offices, shops below",
+   "front": "Tall dark base of about three storeys with large windows between piers; above it a light masonry block with a regular grid of small paired windows and a thin dark flat cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The game has 15 storeys, the tax record 12 and the photograph about 12: check the game building."
+   ]
+  },
+  "48": {
+   "address": "42 East 23rd Street",
+   "storeys": "8",
+   "use": "shop, offices above",
+   "front": "Very narrow dark metal-and-stone front filled with glass: one broad bay of windows on each floor, several floors with angled bays, a large round arch at the top floor under a projecting cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "1980s sign: a health and beauty aids discount store."
+   ]
+  },
+  "49": {
+   "address": "40 East 23rd Street",
+   "storeys": "5",
+   "use": "shop, floors above",
+   "front": "Old front of grey-brown painted masonry, 4 upper floors, round-arched top windows under a small triangular pediment at the centre of the cornice; black fire escape down the front; white shop sign band.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "50": {
+   "address": "38 East 23rd Street",
+   "storeys": "4",
+   "use": "shop, floors above",
+   "front": "3 upper floors of pale painted masonry, 3 bays with moulded window heads, bracketed cornice; black fire escape across the middle; glass shop front with a white sign.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "51": {
+   "address": "36 East 23rd Street",
+   "storeys": "10",
+   "use": "shop, offices above",
+   "front": "A very narrow tower, one bay wide: light stone piers framing a wide group of dark windows on each floor, a small cornice above the second floor, a colonnette group on the top floors and a flat cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "1980s sign on the shop front, not legible for certain."
+   ]
+  },
+  "52": {
+   "address": "34 East 23rd Street",
+   "storeys": "4 or 5 seen; records 6",
+   "use": "shop, floors above",
+   "front": "Ornate narrow front of tan stone or terra cotta: banded side piers, two floors of projecting three-sided bay windows under one tall arch, a heavy carved frieze and cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The records give 6 storeys (24.9 m); only 4 or 5 levels can be counted: sign boards and the arch may hide floors.",
+    "1980s sign: a script-lettered shop sign ending in \"alia\"."
+   ]
+  },
+  "53": {
+   "address": "32 East 23rd Street",
+   "storeys": "1",
+   "use": "shops",
+   "front": "One-storey taxpayer: two small shop fronts, the left under a large white upright sign board about a storey high, the right under a red sign; bare brick party wall of the neighbour above.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "1980s signs: \"Matlaw's Jewelry\", a greeting card shop."
+   ]
+  },
+  "54": {
+   "address": "30 East 23rd Street",
+   "storeys": "12",
+   "use": "shop, offices above",
+   "front": "Very slim tower: light stone frame around a tall two-storey lower window group, then a stack of floors each with one wide band of dark windows; blank grey side wall; small roof top structure.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "1980s sign: \"Scott's\"."
+   ]
+  },
+  "55": {
+   "address": "28 East 23rd Street",
+   "storeys": "1",
+   "use": "shops",
+   "front": "One-storey taxpayer: wide glass shop front with gilt-framed double doors in the middle, a small second shop to the left, a white sign board above on a light rendered parapet.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "1980s signs: \"A-1 Design Furniture\", \"Fotomat\"."
+   ]
+  },
+  "56": {
+   "address": "26 East 23rd Street",
+   "storeys": "4 seen; tax record 2",
+   "use": "shops, floors above",
+   "front": "Small grey-tan loft front: 3 upper floors, each a wide band of windows with a narrow darker bay at the right, simple flat parapet; dark awning and shop front below.",
+   "confidence": "C",
+   "verdict": "wrong front",
+   "why": "The game has 2 storeys (9.1 m); the 1980s photograph shows 4 storeys with wide window bands above the shop.",
+   "open": [
+    "The records give 2 storeys (altered 2008): the upper floors seem to have been removed later.",
+    "1980s sign: a delicatessen, \"Delicious\"."
+   ]
+  },
+  "57": {
+   "address": "24 East 23rd Street",
+   "storeys": "6 (demolition filing); top not fully seen",
+   "use": "shop, floors above",
+   "front": "Light masonry loft with wide groups of windows between slim piers on each floor, carved garland ornament under one window row, and a cornice.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "noRecord": true,
+   "built": null,
+   "photos1980s": false,
+   "why": "The game has invented lofts of 9 to 14 storeys here. The demolition filing gives a 6-storey building of 18.3 m, seen as a light loft with wide window groups.",
+   "open": [
+    "Not in the building records used; seen only at the edge of the 1980s photographs of lots 56 and 58. Demolished by a filing of 2008."
+   ]
+  },
+  "58": {
+   "address": "22 East 23rd Street",
+   "storeys": "2 (demolition filing 24 ft)",
+   "use": "coffee shop",
+   "front": "Low white building: a blank light panelled upper wall carrying a large dark blue sign with a white cup, over a wide glass shop front with doors at the right.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "heightM": 7.3,
+   "why": "The game has invented cast-iron and masonry lofts of 9 to 14 storeys (up to 50 m). A 2-storey white-fronted coffee shop of about 7 m stood here.",
+   "open": [
+    "1980s sign: \"Chock full o'Nuts\".",
+    "Was the low front already there in 1974?"
+   ]
+  },
+  "59": {
+   "address": "20 East 23rd Street",
+   "storeys": "5 seen (low ground floor and 4 above); demolition filing 4",
+   "use": "house turned to commercial use",
+   "front": "Pale stone or painted house front, 3 bays: tall arched windows with moulded hoods on the main floor, 3 floors of smaller arched or hooded windows above and a bracketed cornice; arched door at the right with a round window over it; small windows at street level.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "The game has invented lofts of 13 and 14 storeys (47 to 50 m). A pale 5-level house with arched windows stood here, about 12 to 18 m high.",
+   "open": [
+    "The demolition filing gives 4 storeys and 40 ft; the photograph shows 5 window levels."
+   ]
+  },
+  "60": {
+   "address": "18 East 23rd Street",
+   "storeys": "5 seen; records 6",
+   "use": "shop, floors above",
+   "front": "Light masonry loft front: 4 upper floors, each a wide band of dark-framed windows, under a dark projecting cornice; shop front with a red and yellow sign.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The records give 6 storeys, the tax record 5 and the photograph shows 5."
+   ]
+  },
+  "61": {
+   "address": "16 East 23rd Street",
+   "storeys": "about 7; records 9, tax record 6",
+   "use": "shop, offices above",
+   "front": "Light masonry front with a wide group of windows on each floor between slim side piers, a low window row above the shop, a top floor of small round arches and a dark cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The records disagree (9 and 6 storeys); the photograph shows about 7.",
+    "1980s sign over the shop, script lettering, not legible for certain."
+   ]
+  },
+  "62": {
+   "address": "14 East 23rd Street",
+   "storeys": "4 and a set-back roof storey",
+   "use": "restaurant, floors above",
+   "front": "Cream painted front, 3 bays: a group of 4 windows on the second floor, 2 floors of single windows with heavy moulded heads, deep bracketed cornice; a glazed set-back storey on the roof; striped awning over the shop.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "1980s sign: a restaurant; \"14\" on the front."
+   ]
+  },
+  "63": {
+   "address": "10 East 23rd Street",
+   "storeys": "6",
+   "use": "shops, offices above",
+   "front": "Wide cream-white loft front: 4 floors of closely set windows in groups between thin piers, a top floor of many small round arches, projecting cornice; black fire escape down the middle; dark shop fronts.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "7502": {
+   "address": "27 East 22nd Street",
+   "storeys": "10 (game and records; not seen)",
+   "use": "loft building",
+   "front": null,
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "open": [
+    "No photograph under this lot number: the front is not described.",
+    "The right edge of the lot 22 photograph probably shows part of this front (light, large windows); not confirmed."
+   ]
+  },
+  "7503": {
+   "address": "11 East 22nd Street",
+   "storeys": "9 (game and records; not seen)",
+   "use": "loft building",
+   "front": null,
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "open": [
+    "No photograph under this lot number: the front is not described."
+   ]
+  },
+  "7504": {
+   "address": "29 East 22nd Street",
+   "storeys": "12 (game and records; not seen)",
+   "use": "loft building",
+   "front": null,
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "open": [
+    "No photograph under this lot number: the front is not described."
+   ]
+  }
+ }
+}

@@ -1,0 +1,394 @@
+{
+ "intro": "Broadway and Sixth Avenue to Fifth Avenue, W 31st to W 32nd St: 34 entries, 31 from 1980s photographs (C) and 3 from records only (D). Four are wrong and two missing in the game; Nos. 304 and 316 Fifth Avenue are entered from photographs and demolition filings.",
+ "checkedBy": "a helper; the research lead checked the corners, the wrong and missing buildings and at least a tenth of the rest against the photographs",
+ "worst": [
+  45,
+  40,
+  3
+ ],
+ "seen": {
+  "1": {
+   "address": "876 Avenue of the Americas, NE corner of W 31st St",
+   "storeys": 4,
+   "use": "shops, floors above",
+   "front": "Small corner house of light painted masonry, small windows on the top two floors, flat cornice; wide yellow sign band over a glazed second floor and shop front.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "3#1": {
+   "address": "W 31st St, about No. 17 (lot 3 record, west)",
+   "storeys": "not known",
+   "use": null,
+   "front": null,
+   "confidence": "D",
+   "verdict": "wrong building",
+   "why": "The game has an invented 1-storey commercial building here. No photograph of what stood on the lot; the game building is not based on evidence.",
+   "open": [
+    "No photograph and no height in the records.",
+    "2004 demolition filings on this stretch: 17 W 31st St, 4 storeys (25 ft), and 7 W 31st St, 2 storeys (25 ft); which record they belong to is not proven."
+   ],
+   "photos1980s": false,
+   "bins": [
+    "1015812"
+   ]
+  },
+  "3#2": {
+   "address": "W 31st St, about No. 9-11 (lot 3 record, middle)",
+   "storeys": "not known",
+   "use": null,
+   "front": null,
+   "confidence": "D",
+   "verdict": "wrong building",
+   "why": "The game has an invented 1-storey commercial building here. No photograph of what stood on the lot; the game building is not based on evidence.",
+   "open": [
+    "No photograph and no height in the records.",
+    "2004 demolition filings on this stretch: 17 W 31st St, 4 storeys (25 ft), and 7 W 31st St, 2 storeys (25 ft); which record they belong to is not proven."
+   ],
+   "photos1980s": false,
+   "bins": [
+    "1015813"
+   ]
+  },
+  "3#3": {
+   "address": "W 31st St, about No. 7 (lot 3 record, east)",
+   "storeys": "not known",
+   "use": null,
+   "front": null,
+   "confidence": "D",
+   "verdict": "wrong building",
+   "why": "The game has an invented 1-storey commercial building here. No photograph of what stood on the lot; the game building is not based on evidence.",
+   "open": [
+    "No photograph and no height in the records.",
+    "2004 demolition filings on this stretch: 17 W 31st St, 4 storeys (25 ft), and 7 W 31st St, 2 storeys (25 ft); which record they belong to is not proven."
+   ],
+   "photos1980s": false,
+   "bins": [
+    "1015814"
+   ]
+  },
+  "6": {
+   "address": "1255-1261 Broadway, running to Sixth Avenue",
+   "storeys": 11,
+   "use": "offices, shops below",
+   "front": "Wedge-shaped building: narrow blunt end of white stone or terracotta with one window per floor, long dark side with close rows of windows; projecting dark cornice, light shop floor with a sign band.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "10": {
+   "address": "1263 Broadway",
+   "storeys": 4,
+   "use": "restaurant, offices or shops above",
+   "front": "Narrow front, 3 upper floors of wide windows covered with many signs, light balustrade parapet on top; restaurant sign over the entrance.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "1980s signs: restaurant, others partly in Korean script."
+   ]
+  },
+  "11": {
+   "address": "1240-1254 Broadway",
+   "storeys": "39 (record)",
+   "use": "offices",
+   "front": "Modern tower of dark glass with close thin vertical metal mullions, set back above a lower glass block of several storeys.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Storeys not countable in the photograph."
+   ]
+  },
+  "18": {
+   "address": "39-41 West 31st Street",
+   "storeys": 16,
+   "use": "offices or lofts",
+   "front": "Tall front of gray-tan brick with rows of many windows and a few projecting band courses; plain windowless strip of side wall; glazed lower floors.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "1980s: a lower-floor front partly hidden by a truck."
+   ]
+  },
+  "20": {
+   "address": "35-37 West 31st Street",
+   "storeys": 11,
+   "use": "offices or lofts",
+   "front": "Gray stone or terracotta front with three-part windows between piers, tall arched windows near the top, cornice bands; two-storey base with a wide shallow arch over glazing.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "22": {
+   "address": "31-33 West 31st Street",
+   "storeys": 11,
+   "use": "offices or lofts",
+   "front": "Twin in style to its western neighbor: gray ornamented terracotta, window bays between piers, arched windows high up, a wide glazed two-storey base under a cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "24": {
+   "address": "25-29 West 31st Street",
+   "storeys": 12,
+   "use": "offices or lofts",
+   "front": "Light piers framing 3 wide bays of dark metal windows with dark spandrels; two-storey dark glazed base under a light cornice; rusticated light end pier.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "1980s sign: Metro Charles Co. Inc."
+   ]
+  },
+  "27": {
+   "address": "23 West 31st Street",
+   "storeys": 5,
+   "use": "shop, floors above",
+   "front": "Dark red brick: 2 upper floors of 3 arched windows each under a dark cornice; the two floors below replaced by wide glass with a light railing; dark shop front.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "28": {
+   "address": "19-21 West 31st Street",
+   "storeys": "8 (record)",
+   "use": "hotel",
+   "front": "Beaux-Arts hotel: rusticated light stone base with tall arched openings, then brick with heavy light stone window surrounds, quoins and little balconies, mansard with dormers at the top.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "name": "Herald Square Hotel"
+  },
+  "36": {
+   "address": "5 West 31st Street",
+   "storeys": 10,
+   "use": "offices or lofts",
+   "front": "Narrow dark front with wide windows in each floor, dark glazed lower floors; the top is cut by the frame edge.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "38": {
+   "address": "302 Fifth Avenue, NW corner of W 31st St",
+   "storeys": 14,
+   "use": "offices or lofts, shops below",
+   "front": "Dark brick block with close rows of small windows on both faces, projecting cornice at the top, lighter band over the shop floors.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "40": {
+   "address": "304 Fifth Avenue",
+   "storeys": 4,
+   "use": "shop, floors above",
+   "front": "Low dark front with a wide window band on each of 3 upper floors and a heavy dark cornice; white sign over the shop front.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "The game has an invented 1-storey shop of 4.7 m. Here was a 4-storey building (demolition filing 40 ft) with a dark front and cornice.",
+   "open": [
+    "1980s sign: linens.",
+    "The only footprint record (BIN 1088687) is the 2016 building; outline of the old one: the lot, about x -66..-35, z -698..-684."
+   ],
+   "noRecord": true,
+   "built": null,
+   "heightM": 12,
+   "bins": [
+    "1088687"
+   ]
+  },
+  "7501": {
+   "address": "306 Fifth Avenue",
+   "storeys": "8 or more (record 8)",
+   "use": "shop, floors above",
+   "front": "Dark curtain-wall front: bands of dark windows with thin light lines, flat; seen beside No. 304.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "No photograph of its own lot; seen at the edge of the photographs of lots 40 and 42.",
+    "Record says altered 1982: the dark front may not be the 1974 one."
+   ],
+   "photos1980s": false,
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00833/0040.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 833 lot 40",
+     "date": "c. 1982-1987",
+     "shows": "right-hand neighbor of No. 304",
+     "rights": "City of New York; reference only"
+    }
+   ]
+  },
+  "42": {
+   "address": "308 Fifth Avenue",
+   "storeys": "5 (record 4)",
+   "use": "shop, floors above",
+   "front": "Narrow gray front: display window on the second floor, a blank light panel, then 3 floors of light metal windows in gray frames, plain gray top.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Record says 4 storeys; the photograph shows 5.",
+    "Record says altered 1971."
+   ]
+  },
+  "43": {
+   "address": "310 Fifth Avenue",
+   "storeys": 7,
+   "use": "shop, offices above",
+   "front": "Flat modern front: alternating light panels and ribbon windows of small panes on 6 upper floors; dark shop floor.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Record says altered 1988: check the front was the same in 1974."
+   ]
+  },
+  "44": {
+   "address": "312 Fifth Avenue",
+   "storeys": 7,
+   "use": "shop, floors above",
+   "front": "Narrow light stone front, one wide window of several parts on each upper floor between plain piers; red sign band over the shop.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "45#1": {
+   "address": "314 Fifth Avenue",
+   "storeys": 5,
+   "use": "shop, floors above",
+   "front": "Ornamented white stone front: a tall arched frame holding a 3-storey bay of dark metal windows, a row of small windows above under a cornice; pizza shop below.",
+   "confidence": "C",
+   "verdict": "missing",
+   "why": "The game has nothing here. A 5-storey white stone building with a tall arched metal bay stood here.",
+   "open": [
+    "1980s sign: pizza."
+   ],
+   "bins": [
+    "1015821"
+   ]
+  },
+  "45#2": {
+   "address": "316 Fifth Avenue",
+   "storeys": "about 6 (demolition filing 6)",
+   "use": "shop, floors above",
+   "front": "Heavily ornamented light stone front with banded piers and an arched opening, only its left edge in the photograph of No. 314.",
+   "confidence": "C",
+   "verdict": "missing",
+   "why": "The game has nothing here. A 6-storey ornamented stone building stood here (demolition filing 80 ft).",
+   "open": [
+    "The record (BIN 1015822) dates it 1980, but the front looks early 20th century; 1974 presence is likely, not proven.",
+    "Only an edge is visible. Outline: x -65.9..-35.5, z -735.3..-728.5."
+   ],
+   "noRecord": true,
+   "built": null,
+   "heightM": 24,
+   "bins": [
+    "1015822"
+   ],
+   "photos1980s": false,
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00833/0045.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 833 lot 45",
+     "date": "c. 1982-1987",
+     "shows": "left edge of No. 316, right of No. 314",
+     "rights": "City of New York; reference only"
+    }
+   ]
+  },
+  "47": {
+   "address": "2-4 West 32nd Street",
+   "storeys": 6,
+   "use": "offices or lofts",
+   "front": "Plain gray-tan concrete or stone grid with large metal windows, low gabled parapet.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "49": {
+   "address": "6-8 West 32nd Street",
+   "storeys": 17,
+   "use": "offices or lofts",
+   "front": "Tall narrow tower of gray masonry with close vertical rows of windows and continuous piers, plain base.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "51": {
+   "address": "10 West 32nd Street",
+   "storeys": 5,
+   "use": "shop or lofts",
+   "front": "Light gray stone or concrete front, 4 upper floors each with a wide window between two narrow ones, plain flat parapet; ground floor hidden by trucks.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "52": {
+   "address": "12-14 West 32nd Street",
+   "storeys": 13,
+   "use": "offices or lofts",
+   "front": "Tall front with a giant round arch at the base, stone piers framing dark metal window bays above.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "54": {
+   "address": "16-20 West 32nd Street",
+   "storeys": "13 (tax record 11)",
+   "use": "offices or lofts",
+   "front": "Wide light stone front: rusticated lower floors with large grouped windows, cornice, then a regular grid of small windows.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Records give 11 or 13 storeys; the photograph fits about 13 but the top is not certain."
+   ]
+  },
+  "57": {
+   "address": "22-26 West 32nd Street",
+   "storeys": 16,
+   "use": "offices or lofts",
+   "front": "White or light stone grid: rusticated 3-storey base with large openings, a cornice band, then continuous piers with large windows.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "60": {
+   "address": "28 West 32nd Street",
+   "storeys": 5,
+   "use": "shop, lofts above",
+   "front": "Narrow dark metal and glass front, wide window band on each floor, curved shaped parapet; white sign over the shop.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "61": {
+   "address": "30 West 32nd Street",
+   "storeys": 6,
+   "use": "shop, floors above",
+   "front": "Dark metal front with a slightly bowed glazed bay over 4 floors, teal-colored top band; glazed two-storey base.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "62": {
+   "address": "32 West 32nd Street",
+   "storeys": 6,
+   "use": "shops, floors above",
+   "front": "Light cream stone front, wide three-part windows on each upper floor, cornice at the top; signs over the second floor and a blue awning.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "63": {
+   "address": "34 West 32nd Street",
+   "storeys": 12,
+   "use": "hotel or offices",
+   "front": "Dark brick shaft with small windows over a light rusticated stone base with a small pediment; light stripes above the base; vertical hotel-type sign at the side.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "1980s vertical sign, not readable."
+   ]
+  },
+  "75": {
+   "address": "1265-1269 Broadway",
+   "storeys": 10,
+   "use": "camera shop, floors above",
+   "front": "Light terracotta front with wide grouped windows between slim piers, arched heads at the top, ornamented cornice; wide dark band and glass shop fronts below.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "1980s sign: Olden Camera."
+   ]
+  },
+  "78": {
+   "address": "1271-1273 Broadway, SE corner of W 32nd St",
+   "storeys": 7,
+   "use": "offices, shops below",
+   "front": "Light stone corner block with a regular grid of double-hung windows, many signs between floors, round-arched openings at the ground; an open steel sign frame on the roof.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  }
+ }
+}

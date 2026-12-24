@@ -1,0 +1,838 @@
+[
+ {
+  "lot": "1-00826-0001",
+  "lotToday": [
+   1
+  ],
+  "bin": [],
+  "gameId": [
+   1369,
+   1370
+  ],
+  "address": "736-748 Avenue of the Americas, NE corner of W 24th St",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 0,
+  "footprint": "not known",
+  "use": "parking lot",
+  "front": "Open parking lot over the whole corner with a small dark booth and a price sign; bare brick side walls of the lofts behind it.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00826/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 826 lot 1",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Open parking in the 1980s photograph. Whether it was already open in the summer of 1974 is not proven."
+  ],
+  "verdict": "should not exist",
+  "why": "The game has invented lofts and houses of up to 12 storeys (43 m) on this corner. The photograph shows an open parking lot."
+ },
+ {
+  "lot": "1-00826-0011",
+  "lotToday": null,
+  "bin": [
+   "1015592"
+  ],
+  "gameId": [
+   1375
+  ],
+  "address": "49-51 West 24th Street",
+  "name": null,
+  "built": 1915,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 40.4,
+  "storeys": "11 (records)",
+  "footprint": "as in the game",
+  "use": "loft building, shop below",
+  "front": "Tall white masonry front with regular rows of small paired windows, several with awnings; grouped windows on the top floors; two-storey base with wide dark openings under a band course; blank dark side wall.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00826/0011.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 826 lot 11",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign on an international firm over the ground floor, not legible."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00826-0013",
+  "lotToday": null,
+  "bin": [
+   "1015593"
+  ],
+  "gameId": [
+   2698
+  ],
+  "address": "43-47 West 24th Street",
+  "name": null,
+  "built": 1912,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 45.8,
+  "storeys": "12 (records)",
+  "footprint": "as in the game",
+  "use": "loft building",
+  "front": "Light masonry front: a base of about three storeys with very wide windows between slim piers under a projecting cornice; above it continuous piers with wide dark windows and spandrels, and a cornice at the top.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00826/0013.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 826 lot 13",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00826-0016",
+  "lotToday": null,
+  "bin": [
+   "1015594"
+  ],
+  "gameId": [
+   630
+  ],
+  "address": "41 West 24th Street",
+  "name": null,
+  "built": 1910,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 26.4,
+  "storeys": "8",
+  "footprint": "as in the game",
+  "use": "loft building",
+  "front": "Narrow light front almost wholly covered by a large fire escape with balconies on every floor; small windows in a row on the top floor; awning at street level.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00826/0016.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 826 lot 16",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00826-0017",
+  "lotToday": [
+   17
+  ],
+  "bin": [],
+  "gameId": [
+   2596
+  ],
+  "address": "37-39 West 24th Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 0,
+  "footprint": "not known",
+  "use": "parking lot",
+  "front": "Narrow open parking lot between tall side walls, a small booth and a PARK sign.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00826/0017.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 826 lot 17",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Open parking in the 1980s photograph. Whether it was already open in the summer of 1974 is not proven."
+  ],
+  "verdict": "should not exist",
+  "why": "The game has an invented 4-storey house. The photograph shows a parking lot."
+ },
+ {
+  "lot": "1-00826-0019",
+  "lotToday": null,
+  "bin": [
+   "1015595"
+  ],
+  "gameId": [
+   1563
+  ],
+  "address": "27-35 West 24th Street",
+  "name": null,
+  "built": 1907,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 42.2,
+  "storeys": "11 (records)",
+  "footprint": "as in the game",
+  "use": "offices, loft, shops below",
+  "front": "Wide light stone base of about three storeys with large windows and a cornice; above it a shaft of closely spaced piers and paired windows; dark projecting cornice at the top; dark side wall.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00826/0019.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 826 lot 19",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00826-0024",
+  "lotToday": null,
+  "bin": [
+   "1015596"
+  ],
+  "gameId": [
+   291
+  ],
+  "address": "25 West 24th Street",
+  "name": null,
+  "built": 1920,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 18,
+  "storeys": "5",
+  "footprint": "as in the game",
+  "use": "floors above a plain ground floor",
+  "front": "Narrow painted brick front, 3 bays of double-hung windows with slightly arched heads: the upper three floors white, the second floor painted dark, the ground floor bare brick with two doors; plain parapet.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00826/0024.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 826 lot 24",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00826-0025",
+  "lotToday": null,
+  "bin": [
+   "1015597"
+  ],
+  "gameId": [
+   3932
+  ],
+  "address": "23 West 24th Street",
+  "name": null,
+  "built": 1930,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 4.9,
+  "storeys": "1 (records); only the ground floor is in the picture",
+  "footprint": "as in the game",
+  "use": "shop or small business",
+  "front": "Dark ground-floor front with two windows behind lattice gates around a central door, a white sign board over the door, a steel fire escape just above and a light pilaster at the right.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00826/0025.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 826 lot 25",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The fire escape suggests floors above, while the records give one storey (4.9 m): check.",
+   "1980s sign over the door, only \"23\" legible."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00826-0026",
+  "lotToday": null,
+  "bin": [
+   "1015598"
+  ],
+  "gameId": [
+   2683
+  ],
+  "address": "19 West 24th Street",
+  "name": null,
+  "built": 1910,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 45.7,
+  "storeys": "12",
+  "footprint": "as in the game",
+  "use": "loft building",
+  "front": "Tall narrow light masonry front: piers at the edges, a broad middle bay with a row of several windows on each floor, a narrow window each side; a three-storey base with large glass openings under a deep cornice; top cornice; plain side wall.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00826/0026.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 826 lot 26",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00826-0028",
+  "lotToday": null,
+  "bin": [
+   "1015599"
+  ],
+  "gameId": [
+   2080
+  ],
+  "address": "17 West 24th Street",
+  "name": null,
+  "built": 1920,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 17.8,
+  "storeys": "5",
+  "footprint": "as in the game",
+  "use": "shop, floors above",
+  "front": "Old light painted front, 3 bays: 3 upper floors of windows with projecting dark hoods, a wide boarded window band on the second floor, white sign board over the shop.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00826/0028.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 826 lot 28",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: \"Full House Mfg. Inc.\"."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00826-0029",
+  "lotToday": null,
+  "bin": [
+   "1015600"
+  ],
+  "gameId": [
+   3001
+  ],
+  "address": "13 West 24th Street",
+  "name": null,
+  "built": 1906,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 41.3,
+  "storeys": "11",
+  "footprint": "as in the game",
+  "use": "loft building",
+  "front": "Tan-grey brick loft, 3 bays of triple windows with moulded sills, a top floor of small round arches under a heavy dark cornice; below the shaft a floor with columns and curved pediments, a carved band, and large windows on the second floor; arched entrance.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00826/0029.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 826 lot 29",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "This photograph has no caption; lot identity rests on the file name and on the neighbour's sign, which matches lot 28."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00826-0033",
+  "lotToday": null,
+  "bin": [
+   "1015601"
+  ],
+  "gameId": [
+   4000
+  ],
+  "address": "7 West 24th Street",
+  "name": null,
+  "built": 1925,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 17.7,
+  "storeys": "5",
+  "footprint": "as in the game",
+  "use": "shop, floors above",
+  "front": "Narrow old light front, 3 bays, heavy dark window hoods on the upper floors, deep dark cornice at the top and a second projecting dark cornice above the second floor; yellow shop sign.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00826/0033.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 826 lot 33",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The photograph is captioned lot 33 but with an address ending \"07 Broadway\": check that it shows 7 West 24th Street.",
+   "1980s sign: a printing firm, \"Translithprints\"."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00826-0046",
+  "lotToday": null,
+  "bin": [
+   "1015604"
+  ],
+  "gameId": [
+   2560
+  ],
+  "address": "1115 Broadway, SW corner of W 25th Street",
+  "name": null,
+  "built": 1914,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 50.3,
+  "storeys": "12",
+  "footprint": "as in the game",
+  "use": "offices, shops below",
+  "front": "Light stone base of three storeys with large openings; grey-tan brick shaft with regular rows of paired windows in 3 bays on the narrow front; white-framed top floors with arched windows and a dark flat cornice.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00826/0046.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 826 lot 46",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00826-0055",
+  "lotToday": null,
+  "bin": [
+   "1015605"
+  ],
+  "gameId": [
+   1319
+  ],
+  "address": "18 West 25th Street",
+  "name": "Arlington Hotel",
+  "built": 1920,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 43.1,
+  "storeys": "11",
+  "footprint": "as in the game",
+  "use": "hotel",
+  "front": "Ornate hotel front: rusticated light stone base, red-brown brick shaft with light stone window frames and corner quoins, small iron balconies on several floors, canopy at the entrance.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00826/0055.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 826 lot 55",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00826-0056",
+  "lotToday": null,
+  "bin": [
+   "1015606"
+  ],
+  "gameId": [
+   517
+  ],
+  "address": "22 West 25th Street",
+  "name": null,
+  "built": 1925,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 19.5,
+  "storeys": "5 (records give 6; tax record 5)",
+  "footprint": "as in the game",
+  "use": "floors above a ground-floor business",
+  "front": "Plain cream painted front with 2 wide windows on each of 4 upper floors, air conditioners under them, flat parapet; dark canopy front with a striped round awning.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00826/0056.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 826 lot 56",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00826-0057",
+  "lotToday": null,
+  "bin": [
+   "1080686"
+  ],
+  "gameId": [
+   2275
+  ],
+  "address": "24 West 25th Street, eastern of the two buildings",
+  "name": null,
+  "built": 1911,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 46.7,
+  "storeys": "12 (records)",
+  "footprint": "as in the game",
+  "use": "loft building",
+  "front": "Tall loft front of light stone and dark window bays between white piers, a two to three storey base with large windows and a cornice band, dark top cornice. The two buildings of this lot are seen together at a steep angle.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00826/0057.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 826 lot 57",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The photograph does not show where one building ends and the other begins."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00826-0057",
+  "lotToday": null,
+  "bin": [
+   "1080687"
+  ],
+  "gameId": [
+   1749
+  ],
+  "address": "24 West 25th Street, western of the two buildings",
+  "name": null,
+  "built": 1911,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 46.3,
+  "storeys": "12 (records)",
+  "footprint": "as in the game",
+  "use": "loft building",
+  "front": "Tall loft front of light stone and dark window bays between white piers, a two to three storey base with large windows and a cornice band, dark top cornice. The two buildings of this lot are seen together at a steep angle.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00826/0057.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 826 lot 57",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The photograph does not show where one building ends and the other begins."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00826-0061",
+  "lotToday": null,
+  "bin": [
+   "1015607"
+  ],
+  "gameId": [
+   2215
+  ],
+  "address": "32-34 West 25th Street",
+  "name": null,
+  "built": 1935,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 6.4,
+  "storeys": "1",
+  "footprint": "as in the game",
+  "use": "shop",
+  "front": "One-storey taxpayer: wide dark green shop front with folding metal gates and a white script sign, under a plain brick parapet with a light coping.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00826/0061.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 826 lot 61",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The game and records give 2 storeys (6.4 m); the photograph shows one tall storey with a parapet.",
+   "1980s sign: \"Linden\"."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00826-0063",
+  "lotToday": null,
+  "bin": [
+   "1015608"
+  ],
+  "gameId": [
+   1964
+  ],
+  "address": "36 West 25th Street",
+  "name": null,
+  "built": 1913,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 63.4,
+  "storeys": "16 (records)",
+  "footprint": "as in the game",
+  "use": "loft building",
+  "front": "Very tall narrow front: white banded stone base under a cornice, a shaft of light piers around dark windows and spandrels, ornamented top floors; large blank white side wall.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00826/0063.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 826 lot 63",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00826-0065",
+  "lotToday": null,
+  "bin": [
+   "1015609"
+  ],
+  "gameId": [
+   2917
+  ],
+  "address": "40-46 West 25th Street",
+  "name": null,
+  "built": 1913,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 46.5,
+  "storeys": "12",
+  "footprint": "as in the game",
+  "use": "loft building, offices",
+  "front": "Wide light grey masonry front with many equal bays of dark windows between slim piers, a two-storey base with very large windows under a cornice band, a top floor of small arches and a projecting cornice.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00826/0065.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 826 lot 65",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00826-0069",
+  "lotToday": null,
+  "bin": [
+   "1015610"
+  ],
+  "gameId": [
+   1527
+  ],
+  "address": "48-54 West 25th Street",
+  "name": null,
+  "built": 1920,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 46.4,
+  "storeys": "12 (records); only the lower 3 to 4 floors are in the picture",
+  "footprint": "as in the game",
+  "use": "loft building, loading at street level",
+  "front": "Grey stone front with carved piers and very wide metal-framed windows in each bay; large doorways and loading bays at street level.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00826/0069.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 826 lot 69",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The photograph is taken too close to show the upper floors or the cornice.",
+   "A door marked \"40\" is at the left, so part of the view may be No. 40 (lot 65)."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00826-7501",
+  "lotToday": null,
+  "bin": [
+   "1015602"
+  ],
+  "gameId": [
+   4354,
+   4355
+  ],
+  "address": "1107 Broadway, NW corner of W 24th Street",
+  "name": null,
+  "built": 2015,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 91.4,
+  "storeys": "14 and 18 (game); not seen",
+  "footprint": "as in the game",
+  "use": "commercial loft",
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [],
+  "confidence": "D",
+  "openQuestions": [
+   "The record gives 2015 and 91.4 m (a later conversion or addition); what stood in 1974 is taken from the game, not checked.",
+   "No photograph under this lot number."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ }
+]

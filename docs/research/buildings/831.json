@@ -1,0 +1,1477 @@
+[
+ {
+  "lot": "1-00831-0001",
+  "lotToday": null,
+  "bin": [
+   "1015749"
+  ],
+  "gameId": [
+   4097
+  ],
+  "address": "836 Sixth Avenue, NE corner of W 29th St",
+  "name": null,
+  "built": 1920,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": 2017,
+  "heightM": 16.2,
+  "storeys": 5,
+  "footprint": [
+   {
+    "bin": "1015749",
+    "areaM2": 95,
+    "outline": [
+     [
+      -302.8,
+      -526.1
+     ],
+     [
+      -302.8,
+      -519
+     ],
+     [
+      -302.8,
+      -518.4
+     ],
+     [
+      -303.9,
+      -518.4
+     ],
+     [
+      -315.2,
+      -518.4
+     ],
+     [
+      -315.2,
+      -526.1
+     ],
+     [
+      -302.8,
+      -526.1
+     ]
+    ]
+   }
+  ],
+  "use": "shops, floors above",
+  "front": "Narrow tan-gray corner building, 4 upper floors of wide dark windows on both faces, flat top with a dark edge. Shops with white sign boards wrap the corner, an orange sign higher up.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00831/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 831 lot 1",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The demolition filing of 2016 says 3 storeys (30 ft); the photograph shows 5, matching the footprint height of 16.2 m.",
+   "1980s shop signs, not readable."
+  ],
+  "verdict": "wrong building",
+  "why": "The game building here is invented (5-storey tenement, 18.7 m). The real one was a 5-storey commercial corner building of about 16 m with wide windows and shop signs."
+ },
+ {
+  "lot": "1-00831-0002",
+  "lotToday": null,
+  "bin": [
+   "1015750"
+  ],
+  "gameId": [
+   2939
+  ],
+  "address": "838-840 Sixth Avenue",
+  "name": null,
+  "built": 1911,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 23,
+  "storeys": 6,
+  "footprint": "as in the game",
+  "use": "loft, shop below",
+  "front": "Light gray or white front in a grid: 4 bays of wide windows between flat piers on 5 upper floors, red spandrels under the top windows, a green ornamented cornice with a toothed crest. Shop with a green and yellow sign band.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00831/0002.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 831 lot 2",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s shop sign, not readable."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00831-0004",
+  "lotToday": null,
+  "bin": [
+   "1015751"
+  ],
+  "gameId": [],
+  "address": "842-844 Sixth Avenue",
+  "name": null,
+  "built": 1925,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 22.3,
+  "storeys": 6,
+  "footprint": [
+   {
+    "bin": "1015751",
+    "areaM2": 575,
+    "outline": [
+     [
+      -283.4,
+      -563.5
+     ],
+     [
+      -283.1,
+      -548.8
+     ],
+     [
+      -291.1,
+      -548.8
+     ],
+     [
+      -290.7,
+      -540.8
+     ],
+     [
+      -315.3,
+      -540.8
+     ],
+     [
+      -315.4,
+      -557.9
+     ],
+     [
+      -310.4,
+      -557.9
+     ],
+     [
+      -310.4,
+      -558.7
+     ],
+     [
+      -284.8,
+      -563.3
+     ],
+     [
+      -283.4,
+      -563.5
+     ]
+    ]
+   }
+  ],
+  "use": "loft, shops below",
+  "front": "Dark brown brick in two wide bays, each floor a three-part window over a light stone sill line, two small gabled parapets on top, painted sign on the south side wall. Shop signs across the ground floor.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00831/0004.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 831 lot 4",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Demolition filing says 7 storeys (73 ft); 6 counted.",
+   "The records are unsure it stood in 1974 (footprint year 1925).",
+   "1980s shop signs, not readable."
+  ],
+  "verdict": "missing",
+  "why": "The game has nothing here. A 6 or 7 storey dark brick loft of about 22 m, two bays wide with gabled parapets, stood on the avenue."
+ },
+ {
+  "lot": "1-00831-0005",
+  "lotToday": null,
+  "bin": [
+   "1015752"
+  ],
+  "gameId": [
+   1680
+  ],
+  "address": "51 West 29th Street",
+  "name": null,
+  "built": 1915,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 11.6,
+  "storeys": 3,
+  "footprint": "as in the game",
+  "use": "shop, floors above",
+  "front": "Small house with white painted front, 2 upper floors of 2 bays of double-hung windows with red-trimmed lintels, red bracketed cornice, black fire escape on the right bay. Shop with a large white sign board, door at the left.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00831/0005.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 831 lot 5",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: CK Imports."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00831-0006",
+  "lotToday": null,
+  "bin": [
+   "1015753"
+  ],
+  "gameId": [
+   4006
+  ],
+  "address": "49 West 29th Street",
+  "name": null,
+  "built": 1915,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 5.2,
+  "storeys": 1,
+  "footprint": "as in the game",
+  "use": "shop",
+  "front": "One-storey shop: red sign parapet with horizontal stripe ornament and a round emblem, white name board, gray awning, dark glazed shop front.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00831/0006.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 831 lot 6",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: Moon's Mfg. Corporation."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00831-0007",
+  "lotToday": null,
+  "bin": [
+   "1015754"
+  ],
+  "gameId": [
+   44
+  ],
+  "address": "45-47 West 29th Street",
+  "name": null,
+  "built": 1910,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 23.7,
+  "storeys": 6,
+  "footprint": "as in the game",
+  "use": "lofts, shop below",
+  "front": "Tan brick loft, 5 upper floors of paired double-hung windows in three bays, black fire escape over the left bay, flat top. Shop fronts with a white sign.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00831/0007.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 831 lot 7",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The photograph is captioned 47; the records give 45."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00831-0009",
+  "lotToday": null,
+  "bin": [
+   "1015755"
+  ],
+  "gameId": [
+   1756
+  ],
+  "address": "43 West 29th Street",
+  "name": null,
+  "built": 1920,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 15.5,
+  "storeys": 4,
+  "footprint": "as in the game",
+  "use": "shop, floors above",
+  "front": "Narrow front with 3 upper floors of wide many-part windows between dark banded spandrels and rough dark side piers, dark top cornice. Shop with a white sign and red lettering.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00831/0009.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 831 lot 9",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: Koreana."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00831-0010",
+  "lotToday": null,
+  "bin": [
+   "1015756"
+  ],
+  "gameId": [
+   2299
+  ],
+  "address": "39-41 West 29th Street",
+  "name": null,
+  "built": 1914,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 46.6,
+  "storeys": 12,
+  "footprint": "as in the game",
+  "use": "lofts",
+  "front": "Slim dark brick tower: close-set windows in a regular grid on the street front, light stone lower floors, plain blank side wall, flat top.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00831/0010.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 831 lot 10",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Storeys cannot be counted exactly; records say 12."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00831-0019",
+  "lotToday": null,
+  "bin": [
+   "1015758"
+  ],
+  "gameId": [
+   2296
+  ],
+  "address": "1204-1210 Broadway",
+  "name": null,
+  "built": 1930,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 17,
+  "storeys": 4,
+  "footprint": "as in the game",
+  "use": "shops, floors above",
+  "front": "Long low tan-yellow brick building: regular single windows with light sills on the upper floors, a band between floors, flat parapet, a fire escape. Dark shop fronts.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00831/0019.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 831 lot 19",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "4 levels counted; records and game have 5 (17 m)."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00831-0020",
+  "lotToday": null,
+  "bin": [
+   "1015759"
+  ],
+  "gameId": [
+   3313
+  ],
+  "address": "1200-1202 Broadway, NE corner of W 29th St",
+  "name": "Gilsey House",
+  "built": "1869-1871",
+  "builtSource": "landmark record (LPC)",
+  "demolished": null,
+  "heightM": 37.4,
+  "storeys": 8,
+  "footprint": "as in the game",
+  "use": "hotel building turned to offices and flats, shops below",
+  "front": "Second Empire cast-iron front painted very dark: stacked colonnettes and deep cornices at every floor, wide windows with light frames, a round-arched centre bay, a tall mansard roof with ornate dormers, the corner angled.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00831/0020.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 831 lot 20",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Use is not visible in the photograph."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00831-0026",
+  "lotToday": null,
+  "bin": [
+   "1085000",
+   "1015760"
+  ],
+  "gameId": [
+   1278,
+   1052
+  ],
+  "address": "13-15 West 29th Street",
+  "name": null,
+  "built": 1910,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 19.7,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "shops, floors above",
+  "front": "Cream front: 2 top floors of 6 single windows under a bracketed cornice, a second cornice, then floors of wide grouped windows in a light stone or iron frame. Dark ground floor.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00831/0026.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 831 lot 26",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "5 levels counted with the ground floor hidden by vans; records and game have 6.",
+   "The records hold two buildings on the lot; the photograph shows what looks like one front."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00831-0028",
+  "lotToday": null,
+  "bin": [
+   "1015761"
+  ],
+  "gameId": [
+   872
+  ],
+  "address": "11 West 29th Street",
+  "name": null,
+  "built": 1915,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 20.2,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "shop, floors above",
+  "front": "Narrow white or light gray house: 2 top floors of 3 windows under a deep dark bracketed cornice; below, a dark metal two-storey projecting front with a wide window band over a brown panel.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00831/0028.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 831 lot 28",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Demolition filing says 4 storeys (40 ft), records 20.2 m, the game 6 storeys; 5 levels counted, ground hidden by a van."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00831-0029",
+  "lotToday": null,
+  "bin": [
+   "1015762"
+  ],
+  "gameId": [
+   1394
+  ],
+  "address": "9 West 29th Street",
+  "name": null,
+  "built": 1915,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 18.8,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "lofts",
+  "front": "Light gray stone or cast-iron front: each upper floor one wide band of windows divided by slim posts, a projecting sill cornice at every floor, flat top cornice.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00831/0029.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 831 lot 29",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Ground floor hidden by a truck."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00831-0030",
+  "lotToday": null,
+  "bin": [
+   "1015763"
+  ],
+  "gameId": [
+   4114
+  ],
+  "address": "3 West 29th Street",
+  "name": "Bancroft Building",
+  "built": "c. 1900",
+  "builtSource": "city footprint record",
+  "demolished": 2015,
+  "heightM": 40.5,
+  "storeys": 11,
+  "footprint": [
+   {
+    "bin": "1015763",
+    "areaM2": 627,
+    "outline": [
+     [
+      -81,
+      -546.5
+     ],
+     [
+      -80.9,
+      -532.6
+     ],
+     [
+      -80.8,
+      -518.6
+     ],
+     [
+      -103,
+      -518.5
+     ],
+     [
+      -103,
+      -520.2
+     ],
+     [
+      -103.1,
+      -546.9
+     ],
+     [
+      -99.5,
+      -546.9
+     ],
+     [
+      -81.4,
+      -546.9
+     ],
+     [
+      -81.4,
+      -546.5
+     ],
+     [
+      -81,
+      -546.5
+     ]
+    ]
+   }
+  ],
+  "use": "offices or lofts",
+  "front": "Tall red brick building striped with light stone bands: an arcade of round arches at street level, then floors of light stone piers with large windows, then the banded brick shaft with a row of round-arched windows high up.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00830/0032.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 830 lot 32",
+    "date": "c. 1982-1987",
+    "shows": "this front across the parking lot on W 28th St, seen from the south side",
+    "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00830/0034.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 830 lot 34",
+    "date": "c. 1982-1987",
+    "shows": "this front across the parking lot on W 28th St, seen from the south side",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "No photograph of its own: identified in the photographs of block 830 lots 32 and 34 and at the edge of lot 29, by position and height.",
+   "Identification rests on position; no caption names it.",
+   "Height: demolition filing 133 ft, footprint record 46.3 m."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented 6-storey tenement of 22 m. The real one was an 11-storey striped red brick and stone building of about 40 m with a street arcade."
+ },
+ {
+  "lot": "1-00831-0033",
+  "lotToday": null,
+  "bin": [
+   "1015764"
+  ],
+  "gameId": [
+   4910,
+   4911
+  ],
+  "address": "272 Fifth Avenue, NW corner of W 29th St",
+  "name": "Marble Collegiate Church",
+  "built": "1851-1854",
+  "builtSource": "landmark record (LPC)",
+  "demolished": null,
+  "heightM": 65.2,
+  "storeys": null,
+  "footprint": "as in the game",
+  "use": "church",
+  "front": "Marble Gothic-Romanesque church, white-gray: square tower on the Fifth Avenue front with round-arched and pointed openings and a tall pointed spire, gabled nave roof behind.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00831/0033.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 831 lot 33",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00831/0042.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 831 lot 42",
+    "date": "c. 1982-1987",
+    "shows": "church tower and spire beside lot 42",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Its own photograph is a black silhouette; the tower is read from the photograph of lot 42.",
+   "The game has parts from 10 to 46 m: compare tower and spire."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00831-0042",
+  "lotToday": null,
+  "bin": [
+   "1015765"
+  ],
+  "gameId": [
+   2740
+  ],
+  "address": "276-280 Fifth Avenue, SW corner of W 30th St",
+  "name": null,
+  "built": 1920,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 46.4,
+  "storeys": 11,
+  "footprint": "as in the game",
+  "use": "offices, shops below",
+  "front": "Gray stone corner block: two-storey stone base, shaft of single and paired windows with round-arched heads on some floors and band cornices, a heavy upper cornice with floors above it, and a glazed rooftop addition set back.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00831/0042.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 831 lot 42",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Number of floors above the upper cornice is hard to separate; records say 11."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00831-0048",
+  "lotToday": null,
+  "bin": [
+   "1015766"
+  ],
+  "gameId": [
+   4099
+  ],
+  "address": "8 West 30th Street",
+  "name": null,
+  "built": 1915,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": 2016,
+  "heightM": 36.6,
+  "storeys": 12,
+  "footprint": [
+   {
+    "bin": "1015766",
+    "areaM2": 810,
+    "outline": [
+     [
+      -81.2,
+      -578.6
+     ],
+     [
+      -81,
+      -551.6
+     ],
+     [
+      -105.9,
+      -551.6
+     ],
+     [
+      -111,
+      -551.6
+     ],
+     [
+      -111,
+      -553.1
+     ],
+     [
+      -111.2,
+      -578.5
+     ],
+     [
+      -81.2,
+      -578.6
+     ]
+    ]
+   }
+  ],
+  "use": "lofts",
+  "front": "Tall dark building with rows of small windows seen at a steep angle; front almost black in the photograph, a parking garage to its right and a vertical PARK sign to its left.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00831/0048.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 831 lot 48",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Color, bays and base not visible; storeys from the demolition filing.",
+   "Height: filing 120 ft, footprint record 46.9 m."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented 8-storey cast-iron loft of 29 m. The real building was 12 storeys (120 ft), dark."
+ },
+ {
+  "lot": "1-00831-0049",
+  "lotToday": null,
+  "bin": [
+   "1015767"
+  ],
+  "gameId": [
+   4098
+  ],
+  "address": "16 West 30th Street",
+  "name": null,
+  "built": 1910,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": 2016,
+  "heightM": 15.2,
+  "storeys": 5,
+  "footprint": [
+   {
+    "bin": "1015767",
+    "areaM2": 236,
+    "outline": [
+     [
+      -111.2,
+      -578.5
+     ],
+     [
+      -111,
+      -553.1
+     ],
+     [
+      -111,
+      -551.6
+     ],
+     [
+      -111,
+      -549.8
+     ],
+     [
+      -119.2,
+      -549.7
+     ],
+     [
+      -119.2,
+      -550.3
+     ],
+     [
+      -119.3,
+      -558.3
+     ],
+     [
+      -119.4,
+      -578.5
+     ],
+     [
+      -111.2,
+      -578.5
+     ]
+    ]
+   }
+  ],
+  "use": "lofts, shop below",
+  "front": "White painted front, 4 upper floors each with one full-width ribbon of dark-framed windows (the lowest of them taller), a low curved parapet. Shop with a dark sign.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00831/0049.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 831 lot 49",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Height: demolition filing 50 ft, footprint record 21 m.",
+   "1980s sign over the shop, not fully readable."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented 7-storey masonry loft of 25.7 m. The real one was a 5-storey white loft with full-width window bands."
+ },
+ {
+  "lot": "1-00831-0050",
+  "lotToday": null,
+  "bin": [
+   "1015768"
+  ],
+  "gameId": [
+   2964
+  ],
+  "address": "18 West 30th Street",
+  "name": null,
+  "built": 1910,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 20.9,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "shop, floors above",
+  "front": "Narrow dark brown brick row house: a top floor of 2 dormer-like windows in a dark roof or cornice, 2 floors of 2 windows, a dark shop floor with white box signs. Ground floor hidden by a yellow truck.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00831/0050.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 831 lot 50",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "5 levels counted; the game has 7 (20.9 m)."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00831-0051",
+  "lotToday": null,
+  "bin": [
+   "1015769"
+  ],
+  "gameId": [
+   508
+  ],
+  "address": "20 West 30th Street",
+  "name": null,
+  "built": 1915,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 20.9,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "lofts, shop below",
+  "front": "White or light gray front in 2 bays, stepped parapet with small peaks, 3 floors of wide windows over a taller second floor of large glazing, shop signs below. Twin of No. 22.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00831/0051.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 831 lot 51",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "5 storeys in photograph and records; the game has 7 (20.9 m).",
+   "1980s shop sign, not readable."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00831-0052",
+  "lotToday": null,
+  "bin": [
+   "1015770"
+  ],
+  "gameId": [
+   1774
+  ],
+  "address": "22 West 30th Street",
+  "name": null,
+  "built": 1910,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 20.9,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "lofts, shop below",
+  "front": "White or light gray front, stepped parapet with small peaks, 4 upper floors of wide dark-framed windows, shop with a red sign board. Twin of No. 20.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00831/0052.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 831 lot 52",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "5 storeys in photograph and records; the game has 7 (20.9 m).",
+   "1980s sign: ... Import Co."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00831-0055",
+  "lotToday": null,
+  "bin": [
+   "1015772"
+  ],
+  "gameId": [
+   1600
+  ],
+  "address": "28 West 30th Street",
+  "name": null,
+  "built": 1915,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 18.6,
+  "storeys": 4,
+  "footprint": "as in the game",
+  "use": "shop, floors above",
+  "front": "Tan brick front: 3 upper floors each with one wide metal-framed window and a thin rail, a tall ground-floor opening, plain flat parapet.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00831/0055.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 831 lot 55",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "4 levels in photograph and records; the game has 6 (18.6 m)."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00831-0059",
+  "lotToday": null,
+  "bin": [
+   "1080723"
+  ],
+  "gameId": [
+   4356
+  ],
+  "address": "1212-1216 Broadway, SE corner of W 30th St",
+  "name": null,
+  "built": 1929,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 15.4,
+  "storeys": 4,
+  "footprint": "as in the game",
+  "use": "shops, offices above",
+  "front": "Tan brick and terra cotta block: piers rising to small stepped caps above the roof line, 3 upper floors of wide dark metal windows, ornament panels between floors. Dark shop fronts under a continuous cornice.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00831/0059.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 831 lot 59",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s shop signs, not readable."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00831-0061",
+  "lotToday": null,
+  "bin": [
+   "1080722"
+  ],
+  "gameId": [
+   774
+  ],
+  "address": "1212 Broadway (rear record)",
+  "name": null,
+  "built": 1929,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 6.2,
+  "storeys": null,
+  "footprint": "as in the game",
+  "use": "shop",
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [],
+  "confidence": "D",
+  "openQuestions": [
+   "No photograph. Records: 6.2 m, built 1929."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00831-0068",
+  "lotToday": [
+   7503
+  ],
+  "bin": [
+   "1015757"
+  ],
+  "gameId": [
+   367,
+   365,
+   366
+  ],
+  "address": "1205-1227 Broadway, SW corner of W 30th St",
+  "name": null,
+  "built": 1920,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": 2015,
+  "heightM": 37.8,
+  "storeys": 4,
+  "footprint": [
+   {
+    "bin": "1015757",
+    "areaM2": 2410,
+    "outline": [
+     [
+      -257.1,
+      -578.5
+     ],
+     [
+      -227.1,
+      -578.6
+     ],
+     [
+      -225.3,
+      -574
+     ],
+     [
+      -220.4,
+      -561.2
+     ],
+     [
+      -216,
+      -550
+     ],
+     [
+      -204.5,
+      -520.2
+     ],
+     [
+      -205.5,
+      -518.8
+     ],
+     [
+      -246.2,
+      -518.8
+     ],
+     [
+      -246.2,
+      -518.8
+     ],
+     [
+      -246.2,
+      -518.8
+     ],
+     [
+      -246.3,
+      -518.8
+     ],
+     [
+      -246.3,
+      -518.8
+     ],
+     [
+      -246.4,
+      -518.9
+     ],
+     [
+      -246.5,
+      -518.9
+     ],
+     [
+      -246.5,
+      -519
+     ],
+     [
+      -246.6,
+      -519
+     ],
+     [
+      -246.6,
+      -519.1
+     ],
+     [
+      -246.6,
+      -519.1
+     ],
+     [
+      -246.6,
+      -519.2
+     ],
+     [
+      -246.7,
+      -519.2
+     ],
+     [
+      -246.7,
+      -519.3
+     ],
+     [
+      -246.7,
+      -519.4
+     ],
+     [
+      -246.7,
+      -519.4
+     ],
+     [
+      -246.7,
+      -519.4
+     ],
+     [
+      -246.7,
+      -519.6
+     ],
+     [
+      -246.8,
+      -529.3
+     ],
+     [
+      -246.8,
+      -545.3
+     ],
+     [
+      -240.8,
+      -545.3
+     ],
+     [
+      -242.3,
+      -548.5
+     ],
+     [
+      -245.1,
+      -548.5
+     ],
+     [
+      -245.8,
+      -552.5
+     ],
+     [
+      -271.6,
+      -548
+     ],
+     [
+      -272,
+      -550.6
+     ],
+     [
+      -274.7,
+      -565.2
+     ],
+     [
+      -260.9,
+      -567.6
+     ],
+     [
+      -257.1,
+      -568.3
+     ],
+     [
+      -257.1,
+      -578.5
+     ]
+    ]
+   }
+  ],
+  "use": "shops, floors above",
+  "front": "Corner: a 4-storey dark brick building with single windows on the upper floors, a vertical PARK sign on the angle and shop sign boards all round the ground floor; taller dark masses rise behind it.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00831/0068.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 831 lot 68",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "One record (37.8 m) covers several buildings: filings give 1227 Broadway 4 storeys, 1225 9 storeys, 1205 3 storeys. Only the corner is in a photograph.",
+   "1980s shop signs, not readable."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has invented buildings here (4 to 14 storeys). The records give one footprint for the whole Broadway end; on the corner stood a 4-storey brick building with shops (demolition filing 42 ft)."
+ },
+ {
+  "lot": "1-00831-0078",
+  "lotToday": [
+   7502
+  ],
+  "bin": [
+   "1015775"
+  ],
+  "gameId": [
+   3499
+  ],
+  "address": "846-850 Sixth Avenue, SE corner of W 30th St",
+  "name": null,
+  "built": 1958,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": 2015,
+  "heightM": 4,
+  "storeys": 1,
+  "footprint": [
+   {
+    "bin": "1015775",
+    "areaM2": 556,
+    "outline": [
+     [
+      -284.8,
+      -563.3
+     ],
+     [
+      -310.4,
+      -558.7
+     ],
+     [
+      -310.4,
+      -557.9
+     ],
+     [
+      -315.3,
+      -557.9
+     ],
+     [
+      -315.4,
+      -570.5
+     ],
+     [
+      -315.4,
+      -578.7
+     ],
+     [
+      -311.2,
+      -578.7
+     ],
+     [
+      -284.8,
+      -578.7
+     ],
+     [
+      -284.8,
+      -563.3
+     ]
+    ]
+   }
+  ],
+  "use": "shops",
+  "front": "One-storey row of small shops in brown brick with a flat roof, white sign boards on a plain parapet band, shop windows and roll-down shutters on both streets.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00831/0078.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 831 lot 78",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s signs: K.K.K. Zipper; Teaha Inc."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented 11-storey loft of 39.7 m on the corner. The real thing was a single storey of shops about 4 m high."
+ },
+ {
+  "lot": "1-00831-7501",
+  "lotToday": null,
+  "bin": [
+   "1015771"
+  ],
+  "gameId": [
+   298
+  ],
+  "address": "24 West 30th Street",
+  "name": null,
+  "built": 1910,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 44,
+  "storeys": 12,
+  "footprint": "as in the game",
+  "use": "lofts",
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [],
+  "confidence": "D",
+  "openQuestions": [
+   "No photograph of its own; a tall tan stone front shows at the right edge of the 1980s photograph of lot 52."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ }
+]

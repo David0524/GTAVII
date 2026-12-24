@@ -1,0 +1,514 @@
+{
+ "note": "Block 860: what stood there in 1974 instead of the invented buildings. Metres above the sidewalk, rings in world x, z. \"replaces\" lists every game building on the same ground.",
+ "source": "docs/research/buildings/860.json",
+ "buildings": [
+  {
+   "building": 4067,
+   "new": false,
+   "replaces": [
+    4067
+   ],
+   "lot": "860/9",
+   "name": null,
+   "address": "9 East 30th Street",
+   "built": null,
+   "storeys": 4,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "parts": [
+    {
+     "id": "body",
+     "top": 13.1,
+     "ring": [
+      [
+       58.2,
+       -621.8
+      ],
+      [
+       58.4,
+       -597.4
+      ],
+      [
+       51.7,
+       -597.4
+      ],
+      [
+       51.6,
+       -619.1
+      ],
+      [
+       51.6,
+       -621.7
+      ],
+      [
+       58.2,
+       -621.8
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900045,
+   "new": true,
+   "replaces": [],
+   "lot": "860/12",
+   "name": null,
+   "address": "15-19 East 30th Street",
+   "built": 1915,
+   "storeys": 5,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "parts": [
+    {
+     "id": "body",
+     "top": 18.9,
+     "ring": [
+      [
+       94.4,
+       -625.1
+      ],
+      [
+       94.5,
+       -604.8
+      ],
+      [
+       94.6,
+       -597.5
+      ],
+      [
+       86.7,
+       -597.5
+      ],
+      [
+       86.5,
+       -627.4
+      ],
+      [
+       94.4,
+       -627.4
+      ],
+      [
+       94.4,
+       -625.1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900046,
+   "new": true,
+   "replaces": [],
+   "lot": "860/12",
+   "name": null,
+   "address": "15-19 East 30th Street",
+   "built": 1915,
+   "storeys": 5,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "parts": [
+    {
+     "id": "body",
+     "top": 18.9,
+     "ring": [
+      [
+       86.5,
+       -627.4
+      ],
+      [
+       86.7,
+       -597.5
+      ],
+      [
+       71.3,
+       -597.4
+      ],
+      [
+       71.1,
+       -619.7
+      ],
+      [
+       71.1,
+       -625.7
+      ],
+      [
+       71.1,
+       -628.8
+      ],
+      [
+       72.4,
+       -628.8
+      ],
+      [
+       79.2,
+       -628.8
+      ],
+      [
+       79.2,
+       -634.6
+      ],
+      [
+       79.2,
+       -634.8
+      ],
+      [
+       86.4,
+       -634.8
+      ],
+      [
+       86.5,
+       -627.4
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 3934,
+   "new": false,
+   "replaces": [
+    3934
+   ],
+   "lot": "860/12",
+   "name": null,
+   "address": "20 East 31st Street",
+   "built": 1915,
+   "storeys": "4 (demolition filing)",
+   "confidence": "D",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "parts": [
+    {
+     "id": "body",
+     "top": 11.6,
+     "ring": [
+      [
+       86.8,
+       -656.9
+      ],
+      [
+       86.8,
+       -648.3
+      ],
+      [
+       86.8,
+       -645.2
+      ],
+      [
+       79.1,
+       -645.1
+      ],
+      [
+       79,
+       -657.1
+      ],
+      [
+       86.8,
+       -657.1
+      ],
+      [
+       86.8,
+       -656.9
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900047,
+   "new": true,
+   "replaces": [
+    3934
+   ],
+   "lot": "860/12",
+   "name": null,
+   "address": "126 Madison Avenue",
+   "built": 1910,
+   "storeys": "5 (demolition filing)",
+   "confidence": "D",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "parts": [
+    {
+     "id": "body",
+     "top": 19.2,
+     "ring": [
+      [
+       123.1,
+       -633
+      ],
+      [
+       123.2,
+       -627
+      ],
+      [
+       107.4,
+       -627
+      ],
+      [
+       102.6,
+       -627
+      ],
+      [
+       97.7,
+       -626.9
+      ],
+      [
+       97.7,
+       -628.2
+      ],
+      [
+       95,
+       -628.2
+      ],
+      [
+       95,
+       -632.9
+      ],
+      [
+       103.7,
+       -632.9
+      ],
+      [
+       123.1,
+       -633
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 3943,
+   "new": false,
+   "replaces": [
+    3943
+   ],
+   "lot": "860/57",
+   "name": null,
+   "address": "30 East 31st Street",
+   "built": 1906,
+   "storeys": "5 and a rooftop structure in the photograph (demolition filing 7)",
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "parts": [
+    {
+     "id": "body",
+     "top": 21.6,
+     "ring": [
+      [
+       191.7,
+       -657.2
+      ],
+      [
+       191.8,
+       -644.2
+      ],
+      [
+       191.9,
+       -629.7
+      ],
+      [
+       176.6,
+       -629.7
+      ],
+      [
+       176.6,
+       -635.2
+      ],
+      [
+       177,
+       -635.2
+      ],
+      [
+       177,
+       -635.8
+      ],
+      [
+       177,
+       -639.9
+      ],
+      [
+       180.9,
+       -639.9
+      ],
+      [
+       180.9,
+       -644.5
+      ],
+      [
+       180.9,
+       -650
+      ],
+      [
+       176.9,
+       -650
+      ],
+      [
+       176.9,
+       -657.2
+      ],
+      [
+       191.7,
+       -657.2
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900048,
+   "new": true,
+   "replaces": [
+    3934
+   ],
+   "lot": "860/67",
+   "name": null,
+   "address": "132 Madison Avenue, SW corner of E 31st St",
+   "built": 1929,
+   "storeys": 5,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "parts": [
+    {
+     "id": "body",
+     "top": 19.2,
+     "ring": [
+      [
+       122.2,
+       -648.1
+      ],
+      [
+       108.4,
+       -648
+      ],
+      [
+       94,
+       -648
+      ],
+      [
+       94,
+       -657
+      ],
+      [
+       94,
+       -657.3
+      ],
+      [
+       119.4,
+       -657.4
+      ],
+      [
+       122.2,
+       -657.4
+      ],
+      [
+       122.2,
+       -648.1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900049,
+   "new": true,
+   "replaces": [
+    3934
+   ],
+   "lot": "860/69",
+   "name": null,
+   "address": "22 East 31st Street",
+   "built": 1910,
+   "storeys": 7,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "parts": [
+    {
+     "id": "body",
+     "top": 28.3,
+     "ring": [
+      [
+       94,
+       -657
+      ],
+      [
+       94,
+       -648
+      ],
+      [
+       92.7,
+       -648
+      ],
+      [
+       92.7,
+       -646.3
+      ],
+      [
+       94,
+       -646.3
+      ],
+      [
+       94.1,
+       -644
+      ],
+      [
+       92.7,
+       -644
+      ],
+      [
+       92.7,
+       -641.8
+      ],
+      [
+       94.1,
+       -641.8
+      ],
+      [
+       94.1,
+       -639.2
+      ],
+      [
+       94.1,
+       -633.3
+      ],
+      [
+       86.9,
+       -633.2
+      ],
+      [
+       86.9,
+       -641.8
+      ],
+      [
+       88.2,
+       -641.8
+      ],
+      [
+       88.2,
+       -648.3
+      ],
+      [
+       86.8,
+       -648.3
+      ],
+      [
+       86.8,
+       -656.9
+      ],
+      [
+       94,
+       -657
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

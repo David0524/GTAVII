@@ -1,0 +1,410 @@
+{
+ "intro": "Broadway and Sixth Avenue to Fifth Avenue, W 30th to W 31st St: 33 entries for what stood there in 1974, 30 seen in a 1980s photograph (C) and 3 from records only (D). Seven are wrong in the game; in the 1980s photographs the north-west corner on Broadway was a parking lot and a parking deck with an inflated dome stood mid-block.",
+ "checkedBy": "a helper; the research lead checked the corners, the wrong and missing buildings and at least a tenth of the rest against the photographs",
+ "worst": [
+  17,
+  44,
+  46,
+  27,
+  63,
+  62
+ ],
+ "seen": {
+  "1#1": {
+   "address": "856 Avenue of the Americas, tall part",
+   "storeys": 16,
+   "use": "offices, shops below",
+   "front": "Tall light-colored masonry slab with many small windows in close rows, seen behind the low corner building. Base and top not visible clearly.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Which record the slab in the photograph is cannot be proven; storeys not countable, 16 is the record."
+   ],
+   "bins": [
+    "1082273"
+   ]
+  },
+  "1#2": {
+   "address": "Avenue of the Americas and W 30th St, low part of lot 1",
+   "storeys": "about 5 (record 5)",
+   "use": "shops, floors above",
+   "front": "Low dark brick building with rows of windows along both visible faces, a lighter corner pier and a light band over the shop floor.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The low corner building in the photograph may be this record or a neighbor on the lot; records put this one east of the avenue, along W 30th St."
+   ],
+   "bins": [
+    "1079187"
+   ]
+  },
+  "1#3": {
+   "address": "862 Avenue of the Americas (next south of No. 864)",
+   "storeys": "4 or 5 (record 3)",
+   "use": "shop, floors above",
+   "front": "Light stone or painted masonry with wide window groups on each floor, dark spandrels and a raised ornamented parapet; shop front with a dark sign. Seen beside No. 864 in the lot 5 photograph.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Record gives 3 storeys and 10 m; the photograph shows a taller front. Check which building this is."
+   ],
+   "bins": [
+    "1082274"
+   ],
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00832/0005.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 832 lot 5",
+     "date": "c. 1982-1987",
+     "shows": "right-hand neighbor of No. 864",
+     "rights": "City of New York; reference only"
+    }
+   ],
+   "photos1980s": false
+  },
+  "1#4": {
+   "address": "Avenue of the Americas, NE corner of W 30th St",
+   "storeys": "1 (record)",
+   "use": null,
+   "front": null,
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Not identified in any photograph."
+   ],
+   "photos1980s": false,
+   "bins": [
+    "1082272"
+   ]
+  },
+  "1#5": {
+   "address": "W 30th St near Avenue of the Americas",
+   "storeys": "3 (record)",
+   "use": null,
+   "front": null,
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Not identified in any photograph."
+   ],
+   "photos1980s": false,
+   "bins": [
+    "1082276"
+   ]
+  },
+  "1#6": {
+   "address": "lot 1, rear part behind No. 864",
+   "storeys": "1 (record)",
+   "use": null,
+   "front": null,
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Not identified in any photograph."
+   ],
+   "photos1980s": false,
+   "bins": [
+    "1082275"
+   ]
+  },
+  "5": {
+   "address": "864 Avenue of the Americas",
+   "storeys": 3,
+   "use": "shop, floors above",
+   "front": "Small house of white painted brick, 2 upper floors of 3 bays each with dark double-hung windows, plain flat top. Shop floor hidden by a truck.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "6": {
+   "address": "866 Avenue of the Americas",
+   "storeys": 12,
+   "use": "offices or lofts, shops below",
+   "front": "Narrow, very tall front of dark frame and large windows in groups, 8 equal floors over a dark lower part with a cornice, 2 top floors above a thin light band; flat dark cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "17": {
+   "address": "1241-1251 Broadway, SW corner of W 31st St",
+   "storeys": 0,
+   "use": "open parking lot",
+   "front": "No building: parking lot with cars, a small dark attendant booth at one side, a tall PARK sign, and advertising signs on the bare brick side wall of the neighbor.",
+   "confidence": "C",
+   "verdict": "should not exist",
+   "why": "The game has invented lofts and tenements (7 and 4 storeys) here. In the 1980s this was a flat open parking lot with a booth.",
+   "open": [
+    "Open parking in the 1980s photograph. Whether it was already open in the summer of 1974 is not proven.",
+    "The only record (BIN 1089749, 15 m2) is probably the booth."
+   ],
+   "bins": [
+    "none"
+   ],
+   "noRecord": true,
+   "gameIds": [
+    3978,
+    3979,
+    3980
+   ]
+  },
+  "22": {
+   "address": "1218 Broadway, NE corner of W 30th St",
+   "storeys": "8 or 9 (record 9)",
+   "use": "offices, shops below",
+   "front": "Light gray stone grid on both faces: tall two-storey base of wide dark bays between flat piers, then 5 or 6 floors of paired double-hung windows, plain flat parapet.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Storey count: the tall base and the top edge make 8 or 9."
+   ]
+  },
+  "2": {
+   "address": "W 31st St, part of the parking structure of lot 27",
+   "storeys": null,
+   "use": null,
+   "front": null,
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "drop": true
+  },
+  "24": {
+   "address": "29 West 30th Street",
+   "storeys": 12,
+   "use": "offices or lofts",
+   "front": "Narrow front of light stone: three-storey base with a cornice, shaft of single windows in close columns, cornice line at the top; side walls dark brick.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "27": {
+   "address": "15-23 West 30th Street, through to W 31st St",
+   "storeys": "2 (parking deck) under an inflated roof",
+   "use": "parking garage",
+   "front": "Open steel parking deck one level above the street, covered by a large white quilted air-supported dome; vertical yellow-lettered PARK sign.",
+   "confidence": "C",
+   "verdict": "wrong front",
+   "why": "The game has a solid 5-storey civic building of 18.5 m. Here was an open two-level parking deck with a white inflated dome.",
+   "open": [
+    "Was the deck and dome there in 1974?",
+    "The same record (BIN 1015780) also appears under lot 2, which has no photograph.",
+    "Demolition filing 2003 calls it 2 storeys, 24 ft."
+   ]
+  },
+  "32": {
+   "address": "11 West 30th Street",
+   "storeys": 15,
+   "use": "offices or lofts",
+   "front": "Tall dark brick tower with rows of small windows, setbacks and a stepped parapet at the top, plain side wall toward the parking lot; low base with a light frame.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "34": {
+   "address": "7-9 West 30th Street",
+   "storeys": 12,
+   "use": "offices or lofts",
+   "front": "Dark brick front with wide bands of metal windows on each floor, two-storey base with arched openings.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "36": {
+   "address": "5 West 30th Street",
+   "storeys": 5,
+   "use": "shop and showroom, floors above",
+   "front": "Tan brick, 3 upper floors with a wide center window between narrow side windows, a light railing above the second floor; second floor a large glass showroom front with a blue band; shop front with a yellow and red sign.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "1980s sign over the shop, not readable."
+   ]
+  },
+  "37": {
+   "address": "3 West 30th Street",
+   "storeys": 5,
+   "use": "shop, floors above",
+   "front": "Tan brick, 4 upper floors each with one wide strip of dark metal windows, stepped flat parapet; shop front with a white sign with red letters.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "1980s sign: novelty goods (partly readable)."
+   ]
+  },
+  "39": {
+   "address": "282-284 Fifth Avenue, NW corner of W 30th St",
+   "storeys": "8 (record)",
+   "use": "apartment hotel or apartments, shops below",
+   "front": "Very dark brick and stone Romanesque Revival block with rows of windows, projecting courses, a steep mansard with dormers; awnings over the shops.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "name": "The Wilbraham",
+   "built": "1888-1890",
+   "builtSource": "landmark building database (LPC)"
+  },
+  "41": {
+   "address": "286-288 Fifth Avenue",
+   "storeys": "about 15 (record 12)",
+   "use": "offices, shop below",
+   "front": "Narrow tower of gray stone or terracotta, 3 bays, continuous piers, cornice bands below the top floors; two-storey columns low down over a wide arched opening; shop with a yellow sign.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Storey count: the photograph seems to show about 15, the tax record says 12; height 52 m."
+   ]
+  },
+  "43": {
+   "address": "290 Fifth Avenue",
+   "storeys": 6,
+   "use": "shop, floors above",
+   "front": "Light stone frame around one wide bay, 5 upper floors of dark metal windows, ornamented top.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "bins": [
+    "1015787"
+   ]
+  },
+  "44#1": {
+   "address": "292 Fifth Avenue",
+   "storeys": 6,
+   "use": "shop, floors above",
+   "front": "Light stone front of one wide bay: each of 5 upper floors a band of windows in three parts, small ornament in the light spandrels; shop front hidden by a van.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "The game has one invented 6-storey tenement across Nos. 292-296. No. 292 was a 6-storey commercial front, light stone, one wide bay of windows.",
+   "bins": [
+    "1015788"
+   ]
+  },
+  "44#2": {
+   "address": "294 Fifth Avenue",
+   "storeys": 5,
+   "use": "shop, floors above",
+   "front": "Old row house painted pink or light tan, 3 bays of double-hung windows with lintels, dark flat cornice; sign and shop front below.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "The game has one invented 6-storey tenement here. No. 294 was a low 5-storey row house with 3 bays and a dark cornice.",
+   "bins": [
+    "1015789"
+   ]
+  },
+  "46": {
+   "address": "296 Fifth Avenue",
+   "storeys": 5,
+   "use": "shop, floors above",
+   "front": "Old row house painted white, 3 bays on 3 upper floors with dark hooded lintels, dark cornice; second floor with signs, shop front with a white awning.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "The game has one invented 6-storey tenement over Nos. 292-296. No. 296 was a white 5-storey row house, 3 bays, dark cornice."
+  },
+  "47": {
+   "address": "298 Fifth Avenue, SW corner of W 31st St",
+   "storeys": 7,
+   "use": "offices or lofts, shop below",
+   "front": "Brown brick and dark metal loft with large windows between piers on both faces, curved raised parapets at the top.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "49": {
+   "address": "4-10 West 31st Street",
+   "storeys": "13 (record)",
+   "use": "hotel",
+   "front": "Beaux-Arts hotel, dark in shade: rusticated stone base of several floors, brick shaft with stacked projecting stone window surrounds and balconies, ornate top with mansard and dormers.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "name": "Hotel Wolcott",
+   "built": "1902-1904",
+   "builtSource": "landmark building database (LPC)"
+  },
+  "53": {
+   "address": "12 West 31st Street",
+   "storeys": 12,
+   "use": "offices or lofts",
+   "front": "Narrow front of light brick with wide groups of windows on each floor, thin flat cornice; long plain side wall toward the parking lot.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "62": {
+   "address": "30 West 31st Street",
+   "storeys": "about 6 (demolition filing 6)",
+   "use": "commercial",
+   "front": "Narrow dark front, window rows on the upper floors, a sign band low down, light-colored side wall, slightly shaped parapet.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "The game has an invented 4-storey tenement of 15 m. Here was a 6-storey building (demolition filing 72 ft), dark front.",
+   "open": [
+    "The records wrongly date this building (BIN 1015795) to 2009 although it was demolished in 2008; entered here from the photograph and the filing.",
+    "Outline: x -172.2..-164.3, z -657.1..-630.2."
+   ],
+   "noRecord": true,
+   "built": null,
+   "heightM": 21
+  },
+  "63": {
+   "address": "32 West 31st Street",
+   "storeys": 6,
+   "use": "shop, loft floors above",
+   "front": "White or cream masonry with banded piers, 3 bays (narrow, wide triple, narrow), ornamented light cornice, a white fire escape with diagonal stairs; large windows on the second floor; shop front with a long light sign.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "The game has an invented 4-storey tenement of 15 m. Here was a white 6-storey building, 21 m, with a fire escape."
+  },
+  "66": {
+   "address": "1226-1238 Broadway, SE corner of W 31st St",
+   "storeys": "8 with mansard (tax record 12)",
+   "use": "former hotel, shops below",
+   "front": "Stone Second Empire hotel with a rounded corner, many tall windows in rows between pilasters, two-level dark mansard with dormers and a peaked corner pavilion; dark shop fronts with signs.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Storeys: about 8 including the mansard in the photograph; the tax record says 12."
+   ],
+   "name": "Grand Hotel",
+   "built": "1868",
+   "builtSource": "landmark building database (LPC)"
+  },
+  "76": {
+   "address": "54 West 31st Street",
+   "storeys": 3,
+   "use": "restaurant, floors above",
+   "front": "Low tan front dressed as half-timbering: dark wooden braces on the two lower floors, dark sign board, small arched awnings and a dark wood entrance; top floor with plain double-hung windows.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "1980s sign: restaurant (name starting O'Reilly's on No. 54).",
+    "Record gives 2 storeys and 6.6 m; the photograph shows 3 storeys."
+   ]
+  },
+  "77": {
+   "address": "56 West 31st Street",
+   "storeys": 3,
+   "use": "restaurant, floors above",
+   "front": "Low tan front dressed as half-timbering like No. 54: dark braces, dark sign board, wide window on the top floor, small awnings and dark wood entrance.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "1980s sign: restaurant."
+   ]
+  },
+  "78": {
+   "address": "874 Avenue of the Americas, SE corner of W 31st St",
+   "storeys": 4,
+   "use": "shop, floors above",
+   "front": "Tan brick corner house: arched windows on the second floor, two floors of small square-headed windows above, plain flat top; shop front with a sign.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "79": {
+   "address": "872 Avenue of the Americas",
+   "storeys": 4,
+   "use": "shop, floors above",
+   "front": "Red-brown brick, 3 bays of windows on 3 upper floors, dark cornice; dark shop front.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "80": {
+   "address": "870 Avenue of the Americas",
+   "storeys": 4,
+   "use": "shop, floors above",
+   "front": "Dark brick or metal front; top floor a wide band of studio windows under a dark cornice, dark window bands below; shop front.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  }
+ }
+}
