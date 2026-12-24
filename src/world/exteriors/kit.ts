@@ -43,6 +43,7 @@ export class Kit {
   /** Clear the per-poly overrides (rgb, uvMap, col) and reset grime: call at every face / storey / prop boundary so a
    *  missed reset can't leak packed glass colours or uv mappers onto the next piece (the prow bug, c31431dd). */
   resetState(grime = 1) { this.rgb = null; this.uvMap = null; this.col = null; this.grime = grime; }
+  /** a material's raw buffers, for a builder with its own smooth surfaces */
   buf(m: MatKey) { let b = this.bufs.get(m); if (!b) this.bufs.set(m, (b = new Buf())); return b; }
   /** local (s, y, d) → world */
   w(s: number, y: number, d: number): V3 { const f = this.f; return [f.ox + f.tx * s + f.nx * d, f.oy + y, f.oz + f.tz * s + f.nz * d]; }
