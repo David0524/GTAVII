@@ -14,7 +14,7 @@ const READ = {
   objective: set(`id type text to at marker radius hint teach script if when route dialogue who target character protect mode targets weapons
     enemyWeapons waves requireNoHeat durationSec witness catchDistanceM vehicle vehicleOptional seconds until calm herd pickup item
     onSpotted sightCones watchers covers coverBy coverBarks bluffs role outfits holds restricted onComplete midCheckpoint cut subject with minScreenFraction avoidSpottedM optional offstage seats place room
-    race from vehicleAllowed invert loseDistanceM keepWithinM breakDistanceM caughtDistanceM safeZones`),
+    race car indoors passenger from vehicleAllowed invert loseDistanceM keepWithinM breakDistanceM caughtDistanceM safeZones`),
   reward: set('money moneyByLead moneyIf setFlags setRelationships items vendorPerks deferred setDate act relationships'),
   effects: set('setFlags setRelationships relationships items'),
   line: set('id speaker emotion text pause choices goto if requires ifRelationship ifGrade repeatOnly setFlags setRelationships voice'),
