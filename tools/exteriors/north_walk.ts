@@ -17,7 +17,7 @@ try {
   else {
     const feet = () => p.evaluate('(() => { const q = window.__T74.player.pos; return [q.x, q.y, q.z].map((v) => +v.toFixed(2)); })()') as Promise<number[]>;
     const go = async (x: number, z: number, s: number, tag: string) => { // heading +90 degrees: facing west (-x)
-      await p.evaluate(`(() => { const T = window.__T74; T.setMode('onfoot'); T.player.teleport(${x}, T.heightAt ? T.heightAt(${x}, ${z}) + 0.2 : 11.2, ${z}, Math.PI / 2); })()`); await p.waitForTimeout(3000); const track = [await feet()]; await p.keyboard.down('KeyW'); const t0 = Date.now(); while (Date.now() - t0 < s * 1000) { await p.waitForTimeout(3000); track.push(await feet()); const n = track.length; if (n > 4 && Math.hypot(track[n - 1][0] - track[n - 4][0], track[n - 1][2] - track[n - 4][2]) < 0.05) break; } await p.keyboard.up('KeyW');
+      await p.evaluate(`(() => { const T = window.__T74; T.setMode('onfoot'); T.player.teleport(${x}, T.heightAt ? T.heightAt(${x}, ${z}) + 0.2 : 11.2, ${z}, Math.PI / 2); })()`); await p.waitForTimeout(3000); const track = [await feet()]; await p.keyboard.down('KeyA') /* the camera looks up the avenue: its left is west */; const t0 = Date.now(); while (Date.now() - t0 < s * 1000) { await p.waitForTimeout(3000); track.push(await feet()); const n = track.length; if (n > 4 && Math.hypot(track[n - 1][0] - track[n - 4][0], track[n - 1][2] - track[n - 4][2]) < 0.05) break; } await p.keyboard.up('KeyA');
       console.log(tag, track.map((q) => q.join(' ')).join(' -> ')); await p.screenshot({ path: `${out}/walk_${tag}.jpg`, type: 'jpeg', quality: 85, timeout: 300_000 }); };
     await go(-44.5, -1466.2, 240, 'steps'); await go(-44.5, -1482.2, 240, 'steps_north'); await go(-45, -1440, 90, 'wall');
   }
