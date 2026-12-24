@@ -119,7 +119,7 @@ function ringSignedArea(r: Float32Array) {
 
 /** Walls + flat roof for one building (or building part). */
 const PLUG_INSET = 0.06; // m behind the facade line (no visible gap, no z-fight)
-const KIND_CODE: Record<Span['kind'], number> = { door: 0, alcove: 1, window: 2, transom: 3 };
+const KIND_CODE: Record<Span['kind'], number> = { door: 0, alcove: 1, window: 2, transom: 3, through: 4 };
 const unitHash = (id: string) => { let h = 2166136261; for (let k = 0; k < id.length; k++) h = Math.imul(h ^ id.charCodeAt(k), 16777619); return ((h >>> 0) % 10007) / 10007; };
 interface Cut { fn: OpeningsFn; ox: number; oz: number; plugs: Builder; units: Map<string, number[]>;
   /** raised door sills found while cutting: become open door records with `rise`, so props.ts builds the steps */
@@ -167,7 +167,7 @@ function extrude(b: Builder, rec: BuildingRec, col: RGB, roofCol: RGB, hf: Heigh
         const cuts = [...new Set([0, L, ...spans.flatMap((q) => [q.s0, q.s1])])].sort((p, q) => p - q);
         for (let c = 1; c < cuts.length; c++) {
           const sa = cuts[c - 1], sb = cuts[c], mid = (sa + sb) / 2;
-          const holes = spans.filter((q) => q.s0 <= mid && q.s1 >= mid).map((q) => [Math.max(bottom, q.y0), Math.min(top, q.y1)] as [number, number]).sort((p, q) => p[0] - q[0]);
+          const holes = spans.filter((q) => q.s0 <= mid && q.s1 >= mid && q.y0 < top && q.y1 > bottom).map((q) => [Math.max(bottom, q.y0), Math.min(top, q.y1)] as [number, number]).sort((p, q) => p[0] - q[0]);
           let y = bottom;
           for (const [h0, h1] of holes) { if (h0 > y) wallPiece(b, x0, z0, ex, ez, sa, sb, y, h0, gAvg, along, nx, nz, col); y = Math.max(y, h1); }
           wallPiece(b, x0, z0, ex, ez, sa, sb, y, top, gAvg, along, nx, nz, col);
@@ -182,6 +182,7 @@ function extrude(b: Builder, rec: BuildingRec, col: RGB, roofCol: RGB, hf: Heigh
         // plugs: one quad per opening, just inside the shell, facing the street
         const P = cut.plugs, prevFac = P.curFac;
         for (const q of spans) {
+          if (q.kind === 'through' && !q.unit) continue; // between two buildings: nothing to cover
           const v = P.vcount, h = unitHash(q.unit);
           P.curFac = [KIND_CODE[q.kind], h, q.s1 - q.s0, q.y1 - q.y0];
           const px = -nx * PLUG_INSET, pz = -nz * PLUG_INSET, w = q.s1 - q.s0, hh = q.y1 - q.y0;

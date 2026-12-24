@@ -6,9 +6,10 @@
  */
 import { decodeIndex, type BuildingIdx, type WireIndex } from '../interiors/indexFormat';
 import { facadeOpenings } from '../interiors/facade';
+import { loadWallCuts, wallCuts } from '../interiors/wallCuts';
 import type { GroundOpening, UnitFloor } from './groundSink';
 
-export interface Span { s0: number; s1: number; y0: number; y1: number; kind: 'door' | 'alcove' | 'window' | 'transom'; unit: string }
+export interface Span { s0: number; s1: number; y0: number; y1: number; /** 'through': a story room runs through this wall (interiors' cuts.json); unit '' when nothing outdoors can see the hole */ kind: 'door' | 'alcove' | 'window' | 'transom' | 'through'; unit: string }
 export type OpeningsFn = (buildingId: number, x0: number, z0: number, x1: number, z1: number) => Span[];
 
 let byId: Map<number, BuildingIdx> | null = null;
@@ -18,7 +19,7 @@ let loading: Promise<void> | null = null;
 export function loadOpenings(url: string): Promise<void> {
   // the stairs that go down from the street (interiors' bakeBelow.ts, beside the index); a build without the file has none
   const stairs = () => fetch(url.replace(/index\.json/, 'below.json')).then((r) => (r.ok ? r.json() : null)).then((d: { cutouts?: GroundOpening[] } | null) => { below = d?.cutouts ?? []; }).catch(() => { below = []; });
-  return (loading ??= Promise.all([stairs(), fetch(url).then((r) => (r.ok ? r.json() : null)).then((w: WireIndex | null) => {
+  return (loading ??= Promise.all([stairs(), loadWallCuts(url.replace('index.json', 'cuts.json')).then(() => fetch(url)).then((r) => (r.ok ? r.json() : null)).then((w: WireIndex | null) => {
     byId = new Map();
     if (!w) return;
     for (const b of decodeIndex(w, () => undefined).buildings) byId.set(b.id, b);
@@ -57,9 +58,10 @@ export function setOpeningsIndex(buildings: BuildingIdx[]) { byId = new Map(buil
 
 /** Spans along the edge (x0,z0)->(x1,z1), world coordinates; s in metres from (x0,z0), y absolute. */
 export const edgeOpenings: OpeningsFn = (id, x0, z0, x1, z1) => {
-  const b = byId?.get(id); if (!b || !b.units.length) return [];
-  const dx = x1 - x0, dz = z1 - z0, L = Math.hypot(dx, dz); if (L < 0.5) return [];
-  const out: Span[] = [];
+  const through = byId ? wallCuts(id, x0, z0, x1, z1) : [];
+  const b = byId?.get(id); if (!b || !b.units.length) return through;
+  const dx = x1 - x0, dz = z1 - z0, L = Math.hypot(dx, dz); if (L < 0.5) return through;
+  const out: Span[] = [...through];
   for (const u of b.units) {
     const ax = u.ox - x0, az = u.oz - z0;
     const along = (ax * dx + az * dz) / L, off = Math.abs(ax * dz - az * dx) / L;

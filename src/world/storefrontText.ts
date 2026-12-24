@@ -7,6 +7,7 @@
  * storefront glass.
  */
 import { groundCeiling } from '../interiors/facade';
+import { GONE } from '../interiors/indexFormat';
 
 /** 0 painted board (unlit), 1 neon letters on a dark backing (letters glow at night), 2 lightbox (panel glows, dark letters) */
 export type SignMode = 0 | 1 | 2;
@@ -74,6 +75,7 @@ export function planStorefrontSigns(idx: WireIndexLike): PlannedSign[] {
       const kind = idx.kinds[u[0]], spec = KIND_SIGNS[kind];
       if (!spec) continue;            // homes, offices, lofts, churches, heroes: no shop sign
       const [, ox, oz, ang, w, , , , , y, , flags, seed] = u as number[];
+      if (flags & GONE) continue;      // a story room fills this unit: no shop, no sign
       if (w < 2.6) continue;           // a doorway-wide shop gets its name on the glass, not a board
       const ux = Math.cos(ang), uz = Math.sin(ang);
       const left = (flags & 4) !== 0;
