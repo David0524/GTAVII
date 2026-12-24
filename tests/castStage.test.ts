@@ -170,3 +170,10 @@ test('nobody of a room stands out on the pavement before its open door; who sits
   for (let i = 0; i < 4; i++) { s.update(0.1); await new Promise((r) => setImmediate(r)); }
   for (const w of ['char.a', 'char.b', 'char.c']) assert.ok(at.get(w)!.position.z > 0, `${w} at z ${at.get(w)!.position.z}`); assert.notEqual(at.get('char.d')!.position.x, at.get('char.e')!.position.x, 'one chair each');
 });
+
+test('a fight breaks out: who stands about gets down, and gets up when it is over', async () => {
+  let on = false; const log: string[] = [], o = new THREE.Object3D(), s = createCastStage({ ready: () => true, player: () => ({ x: 8, y: 0, z: 10 }), road: () => 0, ground: (x) => ground(x), slots: () => [], streetDoors: () => [], inside: () => false, clear: () => true, fight: () => on, bind: () => ({ down: false, release() {} }),
+    spawn: async () => ({ object: o, setDowned() {}, ...turns(o), dispose() {}, act: (n: string) => { log.push(n); }, stopAct: (n: string) => { log.push(`-${n}`); }, lookAt() {}, setSeat() {} }) as StageBody });
+  const tick = async () => { for (let i = 0; i < 3; i++) { s.update(0.1); await new Promise((r) => setImmediate(r)); } };
+  s.stage([{ who: 'char.a' }], { x: 8, z: 0 }, null); await tick(); assert.deepEqual(log, []); on = true; await tick(); on = false; await tick(); assert.deepEqual(log, ['cower', '-cower']);
+});
