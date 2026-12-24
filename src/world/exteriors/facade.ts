@@ -35,6 +35,8 @@ export interface FaceSpec {
   kind: 'street' | 'party' | 'corner';
   /** street faces: bay target width (m) and end margins (m) */
   bay?: number; margin?: number;
+  /** the margin at the b end when it differs (windows on a grid the rooms behind already have) */
+  marginB?: number;
   /** shop storey: its own bay width (a narrow walk-up has two or three windows over one shop window and a door) */
   shopBay?: number;
   /** shop storey: pier centres (m from a) when its bays aren't even, e.g. a stair door beside one wide shop; wins over shopBay */
@@ -59,7 +61,7 @@ export interface BuildingSpec {
   cornice: { h: number; proj: number; frieze?: MatKey; corbel?: MatKey; cap?: MatKey };
   /** flat roof polygon (world x, z; convex) at the cornice top, when there is no mansard */
   roof?: [number, number][];
-  mansard?: { h: number; inset: number; dormers: boolean };
+  mansard?: { h: number; inset: number; dormers: boolean; /** the flat top is drawn by another part (a footprint that is no rectangle) */ open?: boolean };
   roofH: number;
   faces: FaceSpec[];
   /** reveal depth (m) */
@@ -734,7 +736,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
       continue;
     }
     const margin = face.margin ?? 0.8, bayT = face.bay ?? 3.7;
-    const n = Math.max(1, Math.round((L - 2 * margin) / bayT)), bw = (L - 2 * margin) / n;
+    const span = L - margin - (face.marginB ?? margin), n = Math.max(1, Math.round(span / bayT)), bw = span / n;
     const edges = Array.from({ length: n + 1 }, (_, i) => margin + i * bw);
     const centers = edges.slice(0, -1).map((e) => e + bw / 2);
     let y = 0; let topHoles: Hole[] = [];
@@ -929,7 +931,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
   (spec.lots ?? []).forEach((w, n) => { k.f = frameFor({ a: w.a, b: w.b, kind: 'party' }, oy).fr; lotWall(k, spec, w, n); }); k.resetState();
   LOD = lod0;
   // flat roof (tar) inside the mansard
-  if (spec.mansard) {
+  if (spec.mansard && !spec.mansard.open) {
     const [x0, x1, z0, z1] = spec.bbox, ins = spec.mansard.inset, yt = oy + yc + spec.mansard.h;
     const streetN = spec.faces.some((f) => f.kind === 'street' && f.a[1] === f.b[1] && f.a[1] === z0);
     const streetE = spec.faces.some((f) => f.kind === 'street' && f.a[0] === f.b[0] && f.a[0] === x1);
