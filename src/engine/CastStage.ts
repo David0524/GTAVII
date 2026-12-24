@@ -20,6 +20,8 @@ export function talkerOf(ch: { object: THREE.Object3D; jointWorld?(n: string, ou
   const o = ch.object.position; if (!ch.jointWorld) return { x: o.x, y: o.y, z: o.z, head: 1.6, yaw }; const l = ch.jointWorld('eye_l', eyeL), r = ch.jointWorld('eye_r', eyeR), y = (l.y + r.y) / 2;
   return { x: (l.x + r.x) / 2, y: o.y, z: (l.z + r.z) / 2, head: y - o.y > 0.2 && y - o.y < 2.2 ? y - o.y : 1.6, yaw };
 }
+/** how high his eyes are over the floor he is on, now: next to nothing for one who lies on it, and he hides nobody then */
+export function eyesOver(ch: { object: THREE.Object3D; jointWorld?(n: string, out?: THREE.Vector3): THREE.Vector3 }): number { const y = ch.jointWorld ? ch.jointWorld('eye_l', eyeL).y - ch.object.position.y : 1.6; return y > -0.5 && y < 2.2 ? Math.max(0.1, y) : 1.6; }
 export interface StageBody extends CastBody { update(dt: number): void; dispose(): void; act(name: string): void; stopAct?(name: string): void; lookAt(p: THREE.Vector3 | null): void; setSeat(m: THREE.Matrix4 | null, o?: { hip?: boolean; clip?: string }): void; /** a body keeps its own heading and writes it over object.rotation at every update: the way he faces goes in here */ setLocomotion(s: { velocity: [number, number, number]; grounded: boolean; heading: number; mode: 'walk' }): void; teleport(x: number, y: number, z: number, yaw?: number): void }
 export interface StageSlot { role: string; x: number; y: number; z: number; yaw: number; pose?: string; seat?: number; /** inside a kiosk whose solid part covers it */ booth?: boolean }
 export interface CastStageDeps {

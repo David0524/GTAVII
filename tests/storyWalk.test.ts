@@ -60,6 +60,7 @@ async function walk(o: { ending: number; pick: number; idleDays?: number; start?
         }
         if (!['dialogue', 'enter_interior', 'switch_to', 'enter_vehicle'].includes(x.type) && !(x.type === 'wait' && x.until)) { const at = x.route ? x.route[a.leg ?? 0] : x.to ?? x.at ?? x.marker ?? x.herd?.to; if (at) go(at); }
         const told = (a as { said?: string }).said; if (told?.startsWith('interior.') && !p.where?.ids.includes(told)) { p.inCar = false; go(told); } // "Go into the Corwin": he does
+        rt.useDone(); // "throw the main switch": he does
         rt.update(0.5); pass(0.25); await turn();
       }
       if (rt.active) { out.stuck = `${m.id} ${rt.active.def.objectives[rt.active.idx].id} (${rt.active.def.objectives[rt.active.idx].type}) never finishes`; break; }
