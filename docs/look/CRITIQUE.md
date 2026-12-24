@@ -49,6 +49,10 @@ graphics card, so nothing here is a measured frame time.
 | sidewalk in open shade | 0.9% | 7.6% | 11.0 | 6.9 |
 | park under the trees | 3.1% | 11.7% | 8.8 | 5.1 |
 
+**Decided by oversight, 24 December:** the levels become part of `?look=hdr`, with the lift starting at 0.7. The patch now does
+exactly that, so no extra switches are needed. The numbers above were taken with a lift of 1.0. (The first version of the
+patch, in 62bfe0d3, did not pass the type check; use the current one.)
+
 Nothing clips. The lift may now be slightly too strong in the park, where shadows lose depth: try 0.6 to 0.8 (`?shadelift=`).
 It fades out at night. Golden hour, rain, rooms, WebGPU and Low have not been checked with it.
 

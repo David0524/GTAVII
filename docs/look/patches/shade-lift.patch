@@ -1,5 +1,42 @@
+diff --git a/src/main.ts b/src/main.ts
+index 5004cca4..1b4bf480 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -106,7 +106,7 @@ import { Locator } from './world/Districts';
+ import { settings } from './settings/Settings';
+ import { facadeUniforms } from './render/FacadeMaterial';
+ import { PostFX, postUniforms } from './render/PostFX';
+-import { applyLook, isLook, type LookName } from './render/look';
++import { lookLevels, applyLook, isLook, type LookName } from './render/look';
+ import { BakedLight, bakedWeight } from './render/gi/BakedLight';
+ import { setBakedWeight } from './vegetation/gi';
+ import { Simulation, type ArchetypeDef } from './sim';
+@@ -180,8 +180,8 @@ async function main() {
+   });
+   // request 27: the run seed (sim + gameplay), carried on every bug report as __T74.seed; ?seed= to replay one
+   const runSeed = Number(params.get('seed') ?? 1974) >>> 0;
+-  const adaptOn = params.get('adapt') === '1' || params.get('adapt') === '2'; // ?adapt=1 (2: the sky left out): eye adaptation from the baked light, at most a stop (render/gi)
+-  const expMul = Number(params.get('exp') ?? 1) || 1; // ?exp=: exposure multiplier for look A/B
++  const adaptMode = () => params.get('adapt') ?? (lookLevels.adapt ? '2' : '0'), adaptOn = () => adaptMode() === '1' || adaptMode() === '2'; // ?adapt=1 (2: the sky left out): eye adaptation from the baked light, at most a stop (render/gi)
++  const expMul = () => Number(params.get('exp') ?? lookLevels.exposure) || 1; // ?exp=: exposure multiplier for look A/B
+   const trackGpu = (params.get('hud') === '1' || params.get('gpu') === '1' || params.has('bench')) && params.get('gpu') !== '0';
+ 
+   const scene = new THREE.Scene();
+@@ -1857,9 +1857,9 @@ async function main() {
+     setStreetLightsOn(light.lightsOn);
+     guard.run('lamp spots', () => lampSpots.update(dt, camera.position, light.lightsOn));
+     updateStreetLightShadows(streetLights, camera.position);
+-    const eye = gi && adaptOn ? gi.adaptation(camera, !insideKind && ui.state !== 'cutscene', dt) : 1 + (insideKind ? 0 : 0.4 * blockShade.value); // without the baked light's own adaptation the eye still opens slowly in a cloud's shadow (half a stop)
+-    if (params.get('adapt') === '2') atmosphere.eye = eye;
+-    renderer.toneMappingExposure = light.exposure * expMul * eye;
++    const eye = gi && adaptOn() ? gi.adaptation(camera, !insideKind && ui.state !== 'cutscene', dt) : 1 + (insideKind ? 0 : 0.4 * blockShade.value); // without the baked light's own adaptation the eye still opens slowly in a cloud's shadow (half a stop)
++    atmosphere.eye = adaptMode() === '2' ? eye : 1;
++    renderer.toneMappingExposure = light.exposure * expMul() * eye;
+     { const f = mode === 'onfoot' ? body.object.position : camera.position; atmosphere.followFocus(f.x, f.y, f.z); }
+     postUniforms.bloomStrength.value = 0.12 + 0.38 * light.lightsOn;
+     postfx?.setTimeOfDay(light.night, light.blueHour);
 diff --git a/src/render/PostFX.ts b/src/render/PostFX.ts
-index b534d785..fca56c41 100644
+index b534d785..c21bc82a 100644
 --- a/src/render/PostFX.ts
 +++ b/src/render/PostFX.ts
 @@ -13,7 +13,7 @@
@@ -21,22 +58,33 @@ index b534d785..fca56c41 100644
    bloomStrength: uniform(0.38),
    midTint: uniform(new THREE.Color(1.12, 0.95, 0.86)), // rose-brown mids (target #794d44)
    halation: uniform(0.55),
-@@ -63,6 +66,9 @@ const GRADES: Record<Exclude<FilmGrade, 'auto'>, { tint: [number, number, number
-  *  contrast is halved */
- const DAYLOOK = typeof location !== 'undefined' && new URLSearchParams(location.search).get('daylook') === '1';
+@@ -58,10 +61,13 @@ const GRADES: Record<Exclude<FilmGrade, 'auto'>, { tint: [number, number, number
+   neon: { tint: [1.06, 0.9, 1.1], contrast: 1.08 },
+ };
  
-+/** ?shadelift=<k>: the strength for A/B */
-+const SHADE_LIFT = typeof location !== 'undefined' ? Number(new URLSearchParams(location.search).get('shadelift') ?? 1) : 1;
+-/** ?daylook=1 (test switch, off by default; oversight 2026-12-23, engine owns the real change after 9.4): the sky stays out of
++/** part of the HDR look since 2026-12-24 (?daylook=0 without it, =1 with the film look too): the sky stays out of
+  *  the glow (it laid a blue veil over every shaded front), halation is not built at strength 0, and the HDR look's extra
+  *  contrast is halved */
+-const DAYLOOK = typeof location !== 'undefined' && new URLSearchParams(location.search).get('daylook') === '1';
++const DAY = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('daylook') : null;
 +
++/** HDR look: how strongly the eye opens into shade by day (?shadelift=<k> for A/B) */
++const SHADE_LIFT = typeof location !== 'undefined' ? Number(new URLSearchParams(location.search).get('shadelift') ?? 0.7) : 0.7;
+ 
  export class PostFX {
    readonly post: THREE.PostProcessing;
-   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-@@ -168,6 +174,8 @@ export class PostFX {
+@@ -164,10 +170,12 @@ export class PostFX {
+     // frame when looking toward the sunset. Lamps, neon and windows (~1-4) still bloom fully.
+     let glowIn: any = vec4(min(vec4(color).rgb, vec3(3.0)), 1);
+     // the sky writes no depth: what is still at the far plane is sky
+-    if (DAYLOOK) { glowIn = glowIn.mul(this.scenePass.getTextureNode('depth').r.lessThan(0.9999999).select(float(1), float(0))); if (this.base.halation === 0) withHalation = false; }
++    if (DAY === '1' || (this.punch && DAY !== '0')) { glowIn = glowIn.mul(this.scenePass.getTextureNode('depth').r.lessThan(0.9999999).select(float(1), float(0))); if (this.base.halation === 0) withHalation = false; }
      if (withBloom) { this.bloomNode = bloom(glowIn, 1, 0.45, 1.2); hdr = hdr.add(this.bloomNode.mul(P.bloomStrength)); } // threshold above sky by day; lowered at night
      if (withHalation) hdr = hdr.add(vec4(bloom(glowIn, 1, 0.08, 1.0).rgb.mul(vec3(1.0, 0.3, 0.1)).mul(P.halation), 0));
  
 +    // a few instructions in the pass that runs anyway: no texture, no pass
-+    if (this.punch) { const x: any = luminance(hdr.rgb).mul(P.exposure).mul(toneMappingExposure).div(P.shadeKnee as any); hdr = vec4(hdr.rgb.mul(float(1).add((P.shadeLift as any).div(x.mul(x).add(1)))), 1); }
++    if (this.punch) { const x: any = (luminance(hdr.rgb) as any).mul(P.exposure).mul(toneMappingExposure).div(P.shadeKnee); hdr = vec4(hdr.rgb.mul(float(1).add((P.shadeLift as any).div(x.mul(x).add(1)))), 1); }
      let ldr: any = renderOutput(vec4(hdr.rgb.mul(P.exposure), 1)); // renderer tone mapping (ACES filmic) + sRGB
      if (this.punch) { const c: any = ldr.rgb.clamp(0, 1).pow(vec3(this.punch.pow)); ldr = vec4(mix(vec3(luminance(c)), c, this.punch.sat).clamp(0, 1), ldr.a); }
  
@@ -48,3 +96,45 @@ index b534d785..fca56c41 100644
      P.coolDesat.value = 0.58 + 0.37 * k;
      (P.shadowTint.value as THREE.Color).setRGB(1.1 - 0.16 * k, 0.88 + 0.08 * k, 0.9 + 0.16 * k);
    }
+@@ -228,7 +237,7 @@ export class PostFX {
+   private punch: { pow: number; sat: number } | null = null;
+   /** the time-of-day bases the film multipliers scale, and the tone curve (render/look.ts). Rebuilds the graph. */
+   setBase(b: { grade: number; bloom: number; vignette: number; halation: number; grain: number }, tone: THREE.ToneMapping, punch: { pow: number; sat: number } | null = null) {
+-    this.punch = punch && DAYLOOK ? { pow: 1 + (punch.pow - 1) / 2, sat: punch.sat } : punch;
++    this.punch = punch && DAY !== '0' ? { pow: 1 + (punch.pow - 1) / 2, sat: punch.sat } : punch;
+     postUniforms.gradeAmount.value = b.grade; Object.assign(this.base, b); this.applyFilm();
+     this.renderer.toneMapping = tone;
+     this.build(this.glow.bloom, this.glow.halation);
+diff --git a/src/render/look.ts b/src/render/look.ts
+index 6131764f..edbc03d8 100644
+--- a/src/render/look.ts
++++ b/src/render/look.ts
+@@ -6,7 +6,7 @@
+  *   - the warm haze, sky fill and street bounce (hue only, luminance kept);
+  *   - the sky fades into the haze at the horizon (film keeps the hard edge it shipped with);
+  *   - colours pushed the other way so they would survive the grade: sky chroma ×1.3, mercury lamps pre-cooled.
+- * Levels (exposure, lamp power) are not changed here. Not covered: the lens colour baked into the street-lamp glare
++ * Sun, exposure and eye adaptation: lookLevels below. Lamp power is not changed here. Not covered: the lens colour baked into the street-lamp glare
+  * sprites, and the cutscenes' own grades (UI's film controls), which still apply on top.
+  */
+ import * as THREE from 'three/webgpu';
+@@ -24,6 +24,10 @@ const LOOKS = {
+   hdr: { post: NEUTRAL, tone: THREE.AgXToneMapping, punch: { pow: 1.2, sat: 1.25 } },
+   'hdr-neutral': { post: NEUTRAL, tone: THREE.NeutralToneMapping, punch: null },
+ } as const;
++/** the light the HDR look is seen in: the levels the baked light was tuned for, and the exposure that goes with them (oversight
++ *  2026-12-24, docs/look/CRITIQUE.md). The film look keeps the shipped ones. ?sun=, ?exp= and ?adapt= still win. */
++const Q = new URLSearchParams(location.search);
++export const lookLevels = { exposure: 1, adapt: false };
+ export type LookName = keyof typeof LOOKS;
+ export const isLook = (n: string | null): n is LookName => !!n && Object.hasOwn(LOOKS, n);
+ 
+@@ -31,6 +35,8 @@ export function applyLook(name: LookName, postfx: PostFX, atmosphere: Atmosphere
+   const l = LOOKS[name], film = name === 'film';
+   postfx.setBase(l.post, l.tone, l.punch);
+   atmosphere.neutralFill = !film;
++  if (!Q.has('sun')) atmosphere.sunK = film ? 1 : 1.5;
++  lookLevels.exposure = film ? 1 : 1.6; lookLevels.adapt = !film;
+   if (atmosphere.hdri) { atmosphere.hdri.saturation.value = film ? 1.3 : 1; atmosphere.hdri.hazeK.value = film ? 0 : 1; }
+   MERCURY_RGB.copy(film ? MERCURY_FILM : MERCURY_TRUE);
+ }
