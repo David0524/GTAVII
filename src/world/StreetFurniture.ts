@@ -77,7 +77,9 @@ export interface KitMaterials { lod: 0 | 1 | 2; material(key: MatKey): Promise<T
  *  when its seed and its distance band match. */
 interface KitDraw { type: string; lod: number; seed: number; mesh: THREE.InstancedMesh; flash?: THREE.InstancedBufferAttribute; casters?: THREE.InstancedMesh[] }
 /** Seeded builders and the seeds kept (exteriors: the meter's VIOLATION dial is seed % 6 === 0, so keep 0). */
-const SEEDS: Record<string, number[]> = { meter: [0, 1, 2, 3] };
+const SEEDS: Record<string, number[]> = { meter: [0, 1, 2, 3], bags: [0, 1], cartons: [0, 1] };
+/** what is put out at the curb (tools/streets/curbTrash.ts): foot radius for the walkers, and it draws within TRASH_R */
+const TRASH: Record<string, number> = { trashcan: 0.29, bags: 0.4, cartons: 0.45, crates: 0.3, bundles: 0.2 }, TRASH_R = 130;
 /** Where each kit LOD ends (m): the tier's own up close, the next to KIT_MID, the coarsest beyond (Low draws 2 only). A meter or hydrant
  *  past KIT_MID is a few pixels wide and hundreds stand in range. */
 const KIT_NEAR = 24, KIT_MID = 70;
@@ -137,6 +139,8 @@ export class StreetFurniture {
 
   async load(url: string) {
     this.data = await (await fetch(url)).json();
+    // after the furniture proper: gameplay's ids are places in that list. Drawn once the kits are in (useKits)
+    await fetch(url.replace('furniture.json', 'curbtrash.json')).then((r) => r.json()).then((t: [string, number, number, number][]) => { this.data.items.push(...t); }).catch((e) => console.warn('curb trash', e));
     const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.2 });
     const byType = new Map<string, [number, number, number, number][]>();
     this.data.items.forEach(([type, x, z, yaw], i) => (byType.get(type) ?? byType.set(type, []).get(type)!).push([x, z, yaw, i]));
@@ -227,7 +231,7 @@ export class StreetFurniture {
 
   /** Sidewalk footprints for the sim's pedestrians to step around (Simulation.setObstacles). Hydrants are the sim's own. */
   obstacles(includeSignals = true): { x: number; z: number; r: number }[] {
-    const R: Record<string, number> = { callbox: 0.25, payphone: 0.7, mailbox: 0.4, meter: 0.15, newsstand: 1.5, trash: 0.35, busstop: 0.15 };
+    const R: Record<string, number> = { callbox: 0.25, payphone: 0.7, mailbox: 0.4, meter: 0.15, newsstand: 1.5, trash: 0.35, busstop: 0.15, ...TRASH };
     const out: { x: number; z: number; r: number }[] = [];
     for (const [type, x, z] of this.data?.items ?? []) if (R[type]) out.push({ x, z, r: R[type] });
     if (includeSignals) for (const s of this.data?.signals ?? []) out.push({ x: s[0], z: s[1], r: 0.2 });
@@ -332,7 +336,7 @@ export class StreetFurniture {
     this.signPoles?.update(cam, dt);
     if ((this.t -= dt) > 0 || !this.data) return;
     this.t = 0.5;
-    const R = this.quality.name === 'low' ? 140 : this.quality.name === 'medium' ? 240 : 380;
+    const reach = this.quality.name === 'low' ? 140 : this.quality.name === 'medium' ? 240 : 380, R = reach;
     for (const { mesh, pts } of this.meshes.values()) {
       let n = 0;
       for (const [x, z, yaw, i] of pts) {
@@ -343,7 +347,7 @@ export class StreetFurniture {
       mesh.count = n; mesh.instanceMatrix.needsUpdate = true;
     }
     for (const d of this.kitDraws) {
-      const pts = this.kitPts.get(d.type)!, mesh = d.mesh, base = this.kitLod0(), only = base === 2;
+      const pts = this.kitPts.get(d.type)!, R = TRASH[d.type] ? Math.min(TRASH_R, reach) : reach, mesh = d.mesh, base = this.kitLod0(), only = base === 2;
       let n = 0;
       for (const [x, z, yaw, i] of pts) {
         if (this.broken.has(i)) continue;
