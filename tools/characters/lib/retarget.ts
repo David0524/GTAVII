@@ -13,11 +13,13 @@ export type JointMap = Record<string, string>;
 const sided = (m: (s: 'l' | 'r', S: 'Left' | 'Right') => JointMap): JointMap => ({ ...m('l', 'Left'), ...m('r', 'Right') });
 export const MAP_100STYLE: JointMap = { pelvis: 'Hips', spine_01: 'Chest', spine_02: 'Chest2', spine_03: 'Chest4', neck_01: 'Neck', Head: 'Head',
   ...sided((s, S) => ({ [`clavicle_${s}`]: `${S}Collar`, [`upperarm_${s}`]: `${S}Shoulder`, [`lowerarm_${s}`]: `${S}Elbow`, [`hand_${s}`]: `${S}Wrist`, [`thigh_${s}`]: `${S}Hip`, [`calf_${s}`]: `${S}Knee`, [`foot_${s}`]: `${S}Ankle`, [`ball_${s}`]: `${S}Toe` })) };
+export const MAP_ACCAD: JointMap = { pelvis: 'Hips', spine_01: 'ToSpine', spine_02: 'Spine', spine_03: 'Spine1', neck_01: 'Neck', Head: 'Head',
+  ...sided((s, S) => ({ [`clavicle_${s}`]: `${S}Shoulder`, [`upperarm_${s}`]: `${S}Arm`, [`lowerarm_${s}`]: `${S}ForeArm`, [`hand_${s}`]: `${S}Hand`, [`thigh_${s}`]: `${S}UpLeg`, [`calf_${s}`]: `${S}Leg`, [`foot_${s}`]: `${S}Foot`, [`ball_${s}`]: `${S}ToeBase` })) };
 /** the joints a body-only capture moves (fingers, jaw and eyes come from the runtime's own layers) */
 export const BODY_JOINTS = JOINTS.map((j, i) => (/^(thumb|index|middle|ring|pinky)_|^jaw$|^eye_|^root$/.test(j.name) ? -1 : i)).filter((i) => i >= 0);
 const TRUNK = ['pelvis', 'spine_01', 'spine_02', 'spine_03', 'neck_01', 'Head'];
 
-export interface Calib { q: Map<string, THREE.Quaternion>; hipY: number; ankleY: Record<'l' | 'r', number>; toeY: Record<'l' | 'r', number> }
+export interface Calib { q: Map<string, THREE.Quaternion>; hipY: number; ankleY: Record<'l' | 'r', number>; toeY: Record<'l' | 'r', number>; /** source world rotation -> ours, per joint, when taken from one standing frame */ A?: (THREE.Quaternion | null)[] }
 export interface Take { frames: number; dt: number; /** frames x joints: world rotation */ world: THREE.Quaternion[][]; pelvis: THREE.Vector3[]; ankle: Record<'l' | 'r', THREE.Vector3[]>; ball: Record<'l' | 'r', THREE.Vector3[]>; facing: number[]; scale: number }
 
 const yawOf = (q: THREE.Quaternion) => { const v = new THREE.Vector3(0, 0, 1).applyQuaternion(q); return Math.atan2(v.x, v.z); };
@@ -48,12 +50,31 @@ export class Retargeter {
     return c;
   }
 
+  /**
+   * From one frame of the performer standing with the arms down, for files whose zero pose is no pose at all (ACCAD): the trunk upright,
+   * the feet flat, every limb along the performer's own.
+   */
+  calibrateAt(b: Bvh, f: number): Calib {
+    const { Q, P } = this.arrays(b); bvhWorld(b, f, Q, P);
+    const p = (n: string) => new THREE.Vector3().fromArray(P, this.src(b, n) * 3), S = (n: string) => new THREE.Quaternion().fromArray(Q, this.src(b, n) * 4);
+    const across = p('thigh_l').sub(p('thigh_r')), yaw = Math.atan2(-across.z, across.x), face = new THREE.Quaternion().setFromAxisAngle(Y, yaw), c: Calib = { q: new Map(), hipY: p('pelvis').y, ankleY: { l: p('foot_l').y, r: p('foot_r').y }, toeY: { l: p('ball_l').y, r: p('ball_r').y } };
+    const next = (n: string) => { const s = n.slice(-1); return ({ clavicle: `upperarm_${s}`, upperarm: `lowerarm_${s}`, lowerarm: `hand_${s}`, thigh: `calf_${s}`, calf: `foot_${s}` } as Record<string, string>)[n.slice(0, -2)]; };
+    c.A = JOINTS.map((j, i) => {
+      if (!this.map[j.name]) return null; const n = j.name; let O = face.clone();
+      if (next(n)) O = new THREE.Quaternion().setFromUnitVectors(this.off[JI[next(n)]].clone().applyQuaternion(face).normalize(), p(next(n)).sub(p(n)).normalize()).multiply(face);
+      else if (/^hand_/.test(n)) { const s = n.slice(-1); O = new THREE.Quaternion().setFromUnitVectors(this.off[JI[`middle_01_${s}`]].clone().applyQuaternion(face).normalize(), p(n).sub(p(`lowerarm_${s}`)).normalize()).multiply(face); }
+      else if (/^(foot|ball)_/.test(n)) { const s = n.slice(-1), o = this.off[JI[`ball_${s}`]], u = p(`ball_${s}`).sub(p(`foot_${s}`)); O = new THREE.Quaternion().setFromAxisAngle(Y, Math.atan2(u.x, u.z) - Math.atan2(o.x, o.z)); }
+      void i; return S(n).invert().multiply(O);
+    });
+    return c;
+  }
+
   take(b: Bvh, cal: Calib): Take {
     const { Q, P } = this.arrays(b); bvhWorld(b, -1, Q, P);
     const v = (n: string) => new THREE.Vector3().fromArray(P, this.src(b, n) * 3), child: Record<string, string> = {};
     for (const s of ['l', 'r']) Object.assign(child, { [`clavicle_${s}`]: `upperarm_${s}`, [`upperarm_${s}`]: `lowerarm_${s}`, [`lowerarm_${s}`]: `hand_${s}`, [`thigh_${s}`]: `calf_${s}`, [`calf_${s}`]: `foot_${s}` });
     // our rest bone -> the source's zero-pose bone
-    const A: (THREE.Quaternion | null)[] = JOINTS.map((j, i) => {
+    const A: (THREE.Quaternion | null)[] = cal.A ?? JOINTS.map((j, i) => {
       if (!this.map[j.name]) return null;
       if (TRUNK.includes(j.name)) return cal.q.get(j.name)!.clone().invert();
       const s = j.name.slice(-1);

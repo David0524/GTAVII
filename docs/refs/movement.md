@@ -2,7 +2,7 @@
 
 - [movement-technique.md](movement-technique.md): how it is done best (motion matching, transitions, feet, additive layers, hits, crowds, compression). Principles only.
 - [movement-mocap.md](movement-mocap.md): free motion capture, licenses with quoted wording, and which take covers which need.
-- `movement-footage.md`: street footage measurements, in progress.
+- [movement-footage.md](movement-footage.md): 14 pieces of street footage, what they show, and numbers with their basis.
 
 1970s film tells us what people did, wore and carried. Timing is taken from it only where the transfer speed was checked. Fine movement comes from motion capture and published gait measurements.
 
