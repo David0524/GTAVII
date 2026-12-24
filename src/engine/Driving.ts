@@ -322,6 +322,8 @@ export class Driving {
       const vm = owned.v as unknown as { installMod?(id: string): unknown; description?(): unknown };
       for (const m of gm.installedMods?.(id) ?? []) vm.installMod?.(m);
       if (vm.description) gm.setVehicleDescription?.(id, vm.description());
+      // the job's car goes with the job: whoever leads by now has the keys (it was parked for the one who led when the job began)
+      { const rec = this.roleOf.has(owned) ? g.cars.cars.get(id) : null; if (rec && !rec.stolenBy) { rec.owner = lead; rec.keysIn = true; } }
       const methods = g.cars.methods(id, lead);
       const method = methods.includes('keys') ? 'keys' : methods.includes('carjack') ? 'carjack' : methods.includes('unlocked') ? 'unlocked' : 'smash';
       const res = g.enterCar(id, method as never);
