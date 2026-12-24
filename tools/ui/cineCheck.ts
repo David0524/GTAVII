@@ -14,7 +14,8 @@ await withServer(async (base) => {
   const work = async () => { for (let id = queue.shift(); id; id = queue.shift()) {
     const t0 = Date.now(), browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     try {
-      const page = await (await browser.newContext({ viewport: { width: 640, height: 360 } })).newPage(), script = J(path.join(ROOT, 'content/cutscenes', id + '.json')), lay = J(path.join(LAY, id + '.layout.json'));
+      const ctx = await browser.newContext({ viewport: { width: 640, height: 360 } }); await ctx.addInitScript('Element.prototype.requestPointerLock = async function () {}'); // a locked mouse floods this browser with move events
+      const page = await ctx.newPage(), script = J(path.join(ROOT, 'content/cutscenes', id + '.json')), lay = J(path.join(LAY, id + '.layout.json'));
       page.setDefaultTimeout(300_000);
       const errors: string[] = []; page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text().slice(0, 200)); });
       await page.goto(`${base}/?title=0&quality=${args.includes('--high') ? 'high' : 'low'}&look=hdr${script.time ? `&time=${script.time}` : ''}`);

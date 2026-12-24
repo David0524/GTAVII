@@ -47,7 +47,7 @@ const partOf = (cast: string, taken: Iterable<string>) => { const kind = EXTRAS.
 interface Live extends Placed { ch: CharacterLike; cast: string; full: string; upper: string; props?: string; seated?: boolean; at?: string }
 type Pose = { x: number; y?: number; z: number; heading: number };
 
-export function charactersActors(chars: CharacterFactoryLike, scene: THREE.Object3D, opts: { onHandOff?: (id: string, cast: string, after: HandOff, pose: Pose, ch: CharacterLike) => boolean; ground?: (x: number, z: number) => number } = {}): ActorHost & { update(dt: number): void; dispose(): void; list(): unknown[] } {
+export function charactersActors(chars: CharacterFactoryLike, scene: THREE.Object3D, opts: { onHandOff?: (id: string, cast: string, after: HandOff, pose: Pose, ch: CharacterLike) => boolean; ground?: (x: number, z: number) => number } = {}): ActorHost & { update(dt: number): void; dispose(): void; list(): unknown[]; body(id: string): CharacterLike | null } {
   const live = new Map<string, Live>();
   const v = new THREE.Vector3();
   // supporting cast (Mayhew, Odessa, Prentiss, Delroy, Hollis...) build from narrative's cast sheets; unregistered they

@@ -333,11 +333,11 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
           actors: { bernard: B(reading), odessa: O(), teddy: T() } },
         // Bernard lowers the glass and takes off his reading spectacles
         // he turns from the counter to her: the lens on the street-door side of the pair, past the lobby column
-        s3: { camera: { keys: fixCam([-280.95, r2(Y + 1.55), -677.55], [r2(bernard.at[0] + 0.02), r2(Y + 1.55), r2(bernard.at[1] - 0.25)], 45, 4.6, [0.04, 0, 0]) }, actors: { bernard: actor(bernard, odessa, 'idle_relaxed', 'odessa', { expr: [{ t: 0.6, name: 'brow_furrow', w: 0.35, blend: 0.4 }] }), odessa: O(), teddy: T() } },
+        s3: { camera: { free: true /* inside the lobby column, which the pull used to jump past */, keys: fixCam([-281.6, r2(Y + 1.55), -678.22], [r2(bernard.at[0] + 0.02), r2(Y + 1.55), r2(bernard.at[1] - 0.25)], 40, 4.6, [0.04, 0, 0]) }, actors: { bernard: actor(bernard, odessa, 'idle_relaxed', 'odessa', { expr: [{ t: 0.6, name: 'brow_furrow', w: 0.35, blend: 0.4 }] }), odessa: O(), teddy: T() } },
         // Odessa, upright, hands folded on her bag
         s4: { camera: { keys: shot('close', odessa, bernard, S, 85, 4.9, { subjectH: 1.22 }) }, actors: { bernard: B(), odessa: O({ look: [{ t: 0, at: { actor: 'bernard' }, blend: 0 }], expr: [{ t: 0, name: 'lip_press', w: 0.4, blend: 0 }] }), teddy: T() } },
         // Teddy, looking at the table, not at them
-        s5: { camera: { keys: shot('close', teddy, bernard, S, 85, 4.6) }, actors: { bernard: B(), odessa: O(), teddy: T({ expr: [{ t: 0, name: 'jaw_clench', w: 0.3, blend: 0 }] }) } },
+        s5: { film: { exposureEV: -0.35 }, camera: { keys: shot('close', teddy, bernard, S, 85, 4.6) }, actors: { bernard: B(), odessa: O(), teddy: T({ expr: [{ t: 0, name: 'jaw_clench', w: 0.3, blend: 0 }] }) } },
         // page one: the dates from OCT 1971, C.M. in the margin, the magnifier face down on it; fade, then on
         s6: { camera: { toGameplay: true, keys: [...fixCam([r2(page[0] + 0.3), r2(top + 0.55), r2(page[2] - 0.25)], page, 90, 3, [-0.02, -0.03, 0.02]), { t: 4, pos: [0, 0, 0], look: [0, 0, 0] }] },
           actors: { bernard: B({ ik: [{ t: 0, chain: 'hand_r', at: null, blend: 0 }] }), odessa: O(), teddy: T() } },
@@ -859,7 +859,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
         s2: { camera: { free: true, keys: [{ t: 0, pos: [-462.62, r2(Y + 1.62), -612.5], look: [board[0], r2(Y + 1.14), r2(board[2] - 0.05)], lensMm: 85, focusM: 1.3, fStop: 4 }, { t: 0.7, pos: [-462.62, r2(Y + 1.62), -612.5], look: [board[0], r2(Y + 1.14), r2(board[2] - 0.05)], lensMm: 85, focusM: 1.3, fStop: 4, ease: 'linear' },
             { t: 1.9, pos: [-462.62, r2(Y + 1.6), -612.5], look: [yi.at[0], r2(Y + 1.54), yi.at[1]], lensMm: 85, focusM: 1.52, fStop: 2.8, ease: 'inOut' }, { t: 9.4, pos: [-462.64, r2(Y + 1.6), -612.56], look: [yi.at[0], r2(Y + 1.54), yi.at[1]], lensMm: 85, focusM: 1.46, fStop: 2.8, ease: 'linear' }] },
           actors: { yiannis: Yi({ look: [{ t: 0, at: board, blend: 0 }, { t: 1.2, at: { actor: 'nick' }, blend: 0.6 }], expr: [{ t: 1.2, name: 'sad', w: 0.35, blend: 0.6 }] }), nick: N(), eleni: E() } },
-        s3: { cross: true, camera: { free: true, keys: fixCam([-463.6, r2(Y + 1.62), -613.65], [nick.at[0], r2(Y + 1.6), nick.at[1]], 85, 5.2, [0.04, 0, 0.12]) }, actors: { yiannis: Yi(), nick: N({ look: [{ t: 0, at: { actor: 'yiannis' }, blend: 0 }, { t: 1.2, at: [-463.56, r2(Y + 1.2), -613.6], blend: 0.8 }], expr: [{ t: 0, name: 'sad', w: 0.3, blend: 0 }, { t: 0, name: 'brow_furrow', w: 0.35, blend: 0 }] }), eleni: E() } },
+        s3: { cross: true, camera: { free: true, keys: fixCam([-462.95, r2(Y + 1.6), -613.4], [nick.at[0], r2(Y + 1.6), nick.at[1]], 75, 5.2, [0.02, 0, 0.08]) /* in front of the coat rail, not under it */ }, actors: { yiannis: Yi(), nick: N({ look: [{ t: 0, at: { actor: 'yiannis' }, blend: 0 }, { t: 1.2, at: [-463.56, r2(Y + 1.2), -613.6], blend: 0.8 }], expr: [{ t: 0, name: 'sad', w: 0.3, blend: 0 }, { t: 0, name: 'brow_furrow', w: 0.35, blend: 0 }] }), eleni: E() } },
         s4: { cross: true, film: { fadeOut: 1.4 }, camera: { toGameplay: true /* under the fade */, keys: [{ t: 0, pos: [-463.35, r2(Y + 1.5), -612.95], look: [eleni.at[0], r2(Y + 1.45), eleni.at[1]], lensMm: 50, focusM: 2.4, fStop: 2.8 }, { t: 5, pos: [-463.2, r2(Y + 1.5), -612.8], look: [eleni.at[0], r2(Y + 1.47), eleni.at[1]], lensMm: 50, focusM: 2.2, fStop: 2.8, ease: 'linear' }] },
           actors: { yiannis: Yi(), nick: { ...N(), keys: [{ t: 0, x: -464.1, z: -612.4, y: Y, heading: r2(facing([-464.1, -612.4], eleni.at)) }], look: [{ t: 0, at: { actor: 'eleni' }, blend: 0 }] }, eleni: E() } },
       },
@@ -890,7 +890,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
       cast: { hollis: { cast: 'char.walter_hollis', height: 1.72, after: 'ambient' }, teddy: { cast: 'char.teddy_arce', height: 1.78 }, mover1: { cast: 'npc.prentiss_mover', height: 1.85 }, mover2: { cast: 'npc.prentiss_mover', height: 1.8 } },
       shots: {
         // from the doorway: bed, the seaman's chest, postcards round the mirror; Hollis with the radio on his knee
-        s1: { camera: { free: true, fromGameplay: true, keys: [{ t: 0, pos: [0, 0, 0], look: [0, 0, 0] }, { t: 1, pos: [-272.65, r2(Y + 1.55), -679.75], look: [hollis.at[0], r2(Y + 1.0), hollis.at[1]], lensMm: 24, focusM: 3.5, fStop: 4 }, { t: 4, pos: [-272.65, r2(Y + 1.55), -679.6], look: [hollis.at[0], r2(Y + 1.0), r2(hollis.at[1] - 0.2)], lensMm: 24, focusM: 3.5, fStop: 4, ease: 'linear' }] },
+        s1: { camera: { free: true, fromGameplay: true, keys: [{ t: 0, pos: [0, 0, 0], look: [0, 0, 0] }, { t: 1, pos: [-272.75, r2(Y + 1.55), -679.3] /* in the room, past the passage's corner */, look: [hollis.at[0], r2(Y + 1.0), hollis.at[1]], lensMm: 24, focusM: 3.5, fStop: 4 }, { t: 4, pos: [-272.75, r2(Y + 1.55), -679.2], look: [hollis.at[0], r2(Y + 1.0), r2(hollis.at[1] - 0.2)], lensMm: 24, focusM: 3.5, fStop: 4, ease: 'linear' }] },
           actors: { hollis: H(), teddy: Tm(door, hollis) }, cards: [{ t: 1, text: 'Room 1112 · 10:30 PM', style: 'lower', seconds: 2.4 }] },
         s2: { camera: { keys: fix([-273.35, r2(Y + 1.32), -680.2], hHead, 35, 3.6, [0.05, 0, 0.12]) }, actors: { hollis: H({ expr: [{ t: 0, name: 'smile', w: 0.9, blend: 0 }] }), teddy: Tm(teddy, hollis) } },
         // Teddy at the window, trying the sash; Hollis watching
@@ -1051,7 +1051,32 @@ const drop: V3 = [r2(kerb[0] - 0.51), r2(g + 1.1), r2(mid[1] + 0.1)]; // s7: the
 
 const id = process.argv[2];
 if (!id || !SCENES[id]) { console.error(`usage: cineBlock.ts <${Object.keys(SCENES).join('|')}>`); process.exit(2); }
-const body = SCENES[id]();
+/**
+ * Rooms that interiors moved whole after the scene was blocked: the blocking keeps the old numbers and the finished layout is
+ * turned with the room. `from` a point of the old room, `to` the same point now, `turn` the room's turn (x' = c x - s z).
+ */
+const MOVED: Record<string, { from: V3; to: V3; turn: number }> = {
+  m07_yes: { from: [-856.45, 0, -648.0], to: [-856.39, 0.02, -648.17], turn: 0 }, // the Shamrock Rail's new bar: his stool is the slot carl_mayhew
+  m31_the_vote: { from: [-842.55, 0, -1135.05], to: [-708.75, 1.88, -1165.04], turn: Math.PI }, // the beauty shop, to 221 W 37th (north side)
+};
+function moveScene<T>(o: T, m: { from: V3; to: V3; turn: number }): T {
+  const c = Math.cos(m.turn), s = Math.sin(m.turn), P = (x: number, z: number): XZ => [r2(m.to[0] + (x - m.from[0]) * c - (z - m.from[2]) * s), r2(m.to[2] + (x - m.from[0]) * s + (z - m.from[2]) * c)], dy = m.to[1] - m.from[1];
+  const walk = (v: unknown, key: string): unknown => {
+    if (Array.isArray(v)) {
+      if (['pos', 'look', 'at'].includes(key) && v.length === 3 && v.every((q) => typeof q === 'number')) { if (!v[0] && !v[1] && !v[2]) return v; const [x, z] = P(v[0], v[2]); return [x, r2(v[1] + dy), z]; }
+      return v.map((q) => walk(q, ''));
+    }
+    if (v && typeof v === 'object') {
+      const q = Object.fromEntries(Object.entries(v).map(([k, w]) => [k, walk(w, k)])) as Record<string, number>;
+      if (typeof q.x === 'number' && typeof q.z === 'number') { [q.x, q.z] = P(q.x, q.z); if (typeof q.y === 'number') q.y = r2(q.y + dy); }
+      if (typeof q.heading === 'number') q.heading = r2(Math.atan2(Math.sin(q.heading - m.turn), Math.cos(q.heading - m.turn)));
+      return q;
+    }
+    return v;
+  };
+  return walk(o, '') as T;
+}
+const body = MOVED[id] ? moveScene(SCENES[id](), MOVED[id]) : SCENES[id]();
 { // every walk faces its path and turns at its mark (walks.ts)
   const script = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/cutscenes', `${id}.json`), 'utf8')) as { shots: { id: string; durationSec?: number }[] };
   for (const [sid, sh] of Object.entries((body as { shots: Record<string, { durationSec?: number; actors?: Record<string, { keys?: Key[] }> }> }).shots)) {
