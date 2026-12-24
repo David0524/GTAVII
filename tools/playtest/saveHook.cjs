@@ -6,9 +6,9 @@
 const fs = require('fs'), path = require('path');
 const look = () => { const T = window.__T74, g = T?.gameplay?.g, m = T?.missions; const t = (f) => { try { return f() ?? null; } catch (e) { return 'ERR ' + e.message.slice(0, 80); } };
   if (!T || !m || !g) return null;
-  const P = T.player.pos, h = m.host.player(), a = m.active, o = a && a.def.objectives[a.idx], comp = m.companionWho, inv = t(() => g.inv.of(h.lead)), hp = t(() => g.healthSys.serialize('player'));
+  const P = T.player.pos, h = m.host.player(), a = m.active, o = a && a.def.objectives[a.idx], comp = m.companionWho, inv = t(() => g.inv.serialize()[h.lead]), hp = t(() => g.healthSys.serialize('player'));
   let cd = null; if (comp) T.scene.traverse((x) => { if ((x.name || '').startsWith('character:' + comp)) { const w = x.getWorldPosition(new T.camera.position.constructor()); cd = +Math.hypot(w.x - P.x, w.z - P.z).toFixed(1); } });
-  return { screen: T.screen, mission: a?.def.id ?? null, objective: o?.id ?? null, type: o?.type ?? null, leg: a?.leg ?? 0, busy: !!a?.busy, fight: !!m.combatLive, route: t(() => { const w = T.ui.model.waypoint; return w && [Math.round(w.x), Math.round(w.z)]; }),
+  return { screen: T.screen, mission: a?.def.id ?? null, objective: o?.id ?? null, type: o?.type ?? null, leg: a?.leg ?? 0, busy: !!a?.busy, fight: !!m.combatLive, foes: t(() => g.combatObjectiveState()?.alive), wearing: inv?.wearing ?? null, guns: JSON.stringify(inv?.guns ?? null), route: t(() => { const w = T.ui.model.waypoint; return w && [Math.round(w.x), Math.round(w.z)]; }),
     line: document.querySelector('.u-obj')?.innerText ?? null, x: +P.x.toFixed(1), y: +P.y.toFixed(1), z: +P.z.toFixed(1), active: T.player.active, grounded: T.player.grounded, room: h.interior, car: h.vehicleId ?? null, companion: comp, companionAt: cd,
     minutes: Math.round(m.host.clock().minutes), date: m.host.clock().date, hp: hp?.hp ?? hp, money: inv?.money ?? null, equipped: inv?.equipped ?? null, items: JSON.stringify(inv?.items ?? null), missions: JSON.stringify(m.host.state().missions) }; };
 module.exports = (p, out) => {
