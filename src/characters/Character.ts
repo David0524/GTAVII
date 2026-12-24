@@ -28,6 +28,7 @@ import { assemble, type Assembled } from './build/assemble';
 import { createSkinnedMeshes, packVertexBuffersSteps, hairSkinnedMeshSteps, toGeometry } from './render/meshes';
 import { characterMaterial } from './render/materials';
 import { releaseMesh, releaseObject } from './render/release';
+import { hashString } from './util/rng';
 import { Animator, ACTIONS, GAIT_CLIP, type LocoInput } from './anim/Animator';
 import type { AnimLibrary } from './anim/AnimLibrary';
 import { hideSkinUnderSteps, OLD_SKIN_HIDE } from './build/skinHide';
@@ -82,7 +83,7 @@ const OLD_TURN = typeof location !== 'undefined' && location.search.includes('ol
 /** sync spawns wait hidden this long for their kit (?nokithide: shown on our pieces at once, as before) */
 const KIT_HIDE_MS = 1500, OLD_KIT_HIDE = typeof location !== 'undefined' && location.search.includes('nokithide');
 /** turn stepper thresholds: a planted foot this far (m) or this turned (rad) from its stance steps */
-const STEP_POS = 0.08, STEP_YAW = 25 * Math.PI / 180, PIVOT = 45 * Math.PI / 180;
+const STEP_POS = 0.08, STEP_YAW = 25 * Math.PI / 180, PIVOT = 41 * Math.PI / 180;
 const wrapA = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 const _qa = new THREE.Quaternion(), _qc = new THREE.Quaternion(), _qb = new THREE.Quaternion(), _up = new THREE.Vector3(0, 1, 0);
 /** turns the foot about world up so its heel-to-ball line has this world yaw */
@@ -312,7 +313,7 @@ export class Character {
 
   private afterBuild() {
     const formal = !!this.outfit.outer && (this.outfit.outer.kind === 'suitJacket' || this.outfit.outer.kind === 'sportCoat') || !!this.outfit.tie;
-    this.animator = new Animator(this.lib, this.restPelvis, { stride: this.appearance.gait.stride, swing: OLD_SWING ? this.appearance.gait.swing : calmSwing(this.appearance.gait.swing), bounce: this.appearance.gait.bounce, slump: this.appearance.slump, age: this.appearance.age, heat: this.heat0, formal, girth: armGirth(this.appearance) });
+    this.animator = new Animator(this.lib, this.restPelvis, { stride: this.appearance.gait.stride, swing: OLD_SWING ? this.appearance.gait.swing : calmSwing(this.appearance.gait.swing), bounce: this.appearance.gait.bounce, slump: this.appearance.slump, age: this.appearance.age, heat: this.heat0, formal, girth: armGirth(this.appearance), rest: { seed: hashString(`${this.desc.hero ?? ''}${this.desc.seed}`) >>> 3, shift: true } });
     // idle_pockets / idle_hands_behind need a hand-placement pass before they're used by default
     this.animator.setRestJoints(this.asm.joints);
     this.applyHands();

@@ -12,7 +12,7 @@ export type LocoMode = 'walk' | 'run' | 'sprint' | 'crouch';
 export interface LocoInput { velocity: [number, number, number]; grounded: boolean; heading: number; mode: LocoMode }
 const OLD_TURN = typeof location !== 'undefined' && location.search.includes('oldturn');
 export interface AnimEvent { type: 'footstep' | 'contact' | 'hail'; foot?: 'l' | 'r'; data?: any; speed?: number }
-export interface Personality { stride: number; swing: number; bounce: number; slump: number; age: number; heat: number; formal: boolean; /** extra arm abduction (radians) so arms clear wide hips and heavy bodies */ girth?: number }
+export interface Personality { stride: number; swing: number; bounce: number; slump: number; age: number; heat: number; formal: boolean; /** extra arm abduction (radians) so arms clear wide hips and heavy bodies */ girth?: number; /** how this person stands: a number of their own; shift: changes legs now and then (not in a baked loop) */ rest?: { seed: number; shift: boolean } }
 
 interface Action { clip: number; t: number; w: number; target: number; loop: boolean; layer: 'full' | 'upper'; resolve?: () => void; done?: boolean; speed: number; name: string; /** stays on under its successor until that has faded in */ linger?: boolean }
 
@@ -424,15 +424,57 @@ export class Animator {
     }
     const g = this.p.girth ?? 0;
     if (g) { rotLocal(out, JI.upperarm_l, 0, 0, g); rotLocal(out, JI.upperarm_r, 0, 0, -g); }
-    if (!OLD_ARMS && this.restJoints) this.hangArms(out, moveW, crouch, g);
     // a standing person's feet are under the hips: the body's rest pose spreads the legs, which left the ankles 33-36 cm apart. ?oldstance
     if (STANCE && this.grounded && !crouch) {
-      let w = (1 - moveW) * (1 - Math.min(1, Math.abs(this.turnRate) / 1.5)); /* (turning on the spot he steps wider) */ for (const a of this.actions) if (a.layer === 'full') w *= 1 - Math.min(1, a.w); this.stanceW += (w - this.stanceW) * 0.25;
+      let r = 1 - moveW; for (const a of this.actions) if (a.layer === 'full') r *= 1 - Math.min(1, a.w); this.restW += (r - this.restW) * 0.25; this.turnW += (Math.min(1, Math.abs(this.turnRate) / 1.5) - this.turnW) * 0.25; const turn = this.turnW, w = r * (1 - Math.min(1, Math.abs(this.turnRate) / 1.5)); /* (turning on the spot he steps wider) */ this.stanceW += (w - this.stanceW) * 0.25;
       if (this.stanceW > 0.01) for (const s of [1, -1]) { const a = -s * STANCE * this.stanceW; rotLocal(out, s > 0 ? JI.thigh_l : JI.thigh_r, 0, 0, a); rotLocal(out, s > 0 ? JI.foot_l : JI.foot_r, 0, 0, -a); }
+      if (this.restW > 0.01 && this.restJoints) this.restOnLeg(out, this.restW * (1 - 0.5 * turn) * (1 - Math.max(this.gun.readyW, this.gun.aimW) * 0.7));
     }
+    if (!OLD_ARMS && this.restJoints) this.hangArms(out, moveW, crouch, g);
     if (!OLD_FLOOR && this.restJoints) this.keepOnFloor(out);
   }
-  private stanceW = 1;
+  private stanceW = 1; private restW = 1; private turnW = 0;
+
+  /** joint places and rotations of a pose in the body's frame, into FP and FQ: the hips and legs */
+  private fkLegs(out: Pose) {
+    const R = this.restJoints!;
+    for (const j of LEG_CHAIN) {
+      const p = JOINTS[j].parent, o = j * 4;
+      if (p < 0) { FP[0] = FP[1] = FP[2] = 0; FQ[0] = FQ[1] = FQ[2] = 0; FQ[3] = 1; continue; }
+      rotV(VD, FQ.subarray(p * 4, p * 4 + 4), j === JI.pelvis ? 0 : R[j * 3] - R[p * 3], j === JI.pelvis ? 0 : R[j * 3 + 1] - R[p * 3 + 1], j === JI.pelvis ? 0 : R[j * 3 + 2] - R[p * 3 + 2]);
+      for (let c = 0; c < 3; c++) FP[j * 3 + c] = (j === JI.pelvis ? out.pelvis[c] : FP[p * 3 + c] + VD[c]);
+      mulQ(QC, FQ, p * 4, out.q, o); for (let c = 0; c < 4; c++) FQ[o + c] = QC[c];
+    }
+  }
+
+  /**
+   * Nobody stands on both legs alike (oversight on board 187: mannequins). The weight is on one leg: the hips go over it, that hip
+   * rises, the trunk leans back against it, the other knee gives; one foot stands a little ahead and turned out. The feet stay where
+   * they are when the weight changes legs, every 11 to 20 seconds. ?oldrest
+   */
+  private restOnLeg(out: Pose, w: number) {
+    if (OLD_REST) return;
+    const r = this.p.rest, seed = r?.seed ?? 3, side = seed & 1 ? 1 : -1, lead = seed & 2 ? 1 : -1, amt = (0.75 + 0.25 * ((seed >> 2) & 3) / 3) * w;
+    let W = side;
+    if (r?.shift) { const T = 11 + ((seed >> 4) % 10), u = this.time / T + ((seed >> 8) % 7) / 7, k = Math.floor(u), f = (u - k) * T, now = (k & 1 ? -1 : 1) * side; W = -now + 2 * now * sm(0, 1.5, f); }
+    this.fkLegs(out); const sp = this.restPelvis[1] / 0.93, foot: number[][] = [];
+    for (const s of [1, -1]) { const f = s > 0 ? JI.foot_l : JI.foot_r; foot.push([FP[f * 3], FP[f * 3 + 1], FP[f * 3 + 2] + (s === lead ? 0.075 : -0.03) * amt * sp, FQ[f * 4], FQ[f * 4 + 1], FQ[f * 4 + 2], FQ[f * 4 + 3], s * (s === lead ? 0.12 : 0.04) * amt]); }
+    const roll = 0.1 * W * amt; out.pelvis[0] += 0.05 * W * amt * sp; out.pelvis[1] -= 0.013 * amt * sp;
+    rotLocal(out, JI.pelvis, 0, 0.05 * lead * -amt, roll); rotLocal(out, JI.spine_01, 0, 0, -roll * 0.6); rotLocal(out, JI.spine_02, 0, 0.03 * lead * amt, -roll * 0.45); rotLocal(out, JI.spine_03, 0, 0.02 * lead * amt, -roll * 0.3); rotLocal(out, JI.neck_01, 0, 0, roll * 0.3);
+    rotLocal(out, JI.upperarm_l, 0.05 * lead * amt, 0, 0); rotLocal(out, JI.upperarm_r, -0.05 * lead * amt, 0, 0); // (the arms not in one line either)
+    for (const [i, s] of [1, -1].entries()) {
+      const th = s > 0 ? JI.thigh_l : JI.thigh_r, ca = s > 0 ? JI.calf_l : JI.calf_r, fo = s > 0 ? JI.foot_l : JI.foot_r, T = foot[i]; this.fkLegs(out);
+      const at = (a: number, b: number) => Math.hypot(FP[a * 3] - FP[b * 3], FP[a * 3 + 1] - FP[b * 3 + 1], FP[a * 3 + 2] - FP[b * 3 + 2]), A = at(th, ca), B = at(ca, fo), tx = T[0] - FP[th * 3], ty = T[1] - FP[th * 3 + 1], tz = T[2] - FP[th * 3 + 2], want = Math.min((A + B) * 0.9985, Math.hypot(tx, ty, tz));
+      const bend = (L: number) => Math.PI - Math.acos(Math.max(-1, Math.min(1, (A * A + B * B - L * L) / (2 * A * B))));
+      rotLocal(out, ca, bend(want) - bend(at(th, fo)), 0, 0); this.fkLegs(out);
+      // the thigh turned so that the ankle comes to its place
+      const ox = FP[fo * 3] - FP[th * 3], oy = FP[fo * 3 + 1] - FP[th * 3 + 1], oz = FP[fo * 3 + 2] - FP[th * 3 + 2], l0 = Math.hypot(ox, oy, oz), l1 = Math.hypot(tx, ty, tz), cx = oy * tz - oz * ty, cy = oz * tx - ox * tz, cz = ox * ty - oy * tx, cw = l0 * l1 + ox * tx + oy * ty + oz * tz, n = Math.hypot(cx, cy, cz, cw) || 1, P = JOINTS[th].parent * 4;
+      rotV(VD, [-FQ[P], -FQ[P + 1], -FQ[P + 2], FQ[P + 3]], cx / n, cy / n, cz / n); QR[0] = VD[0]; QR[1] = VD[1]; QR[2] = VD[2]; QR[3] = cw / n; mulQ(QC, QR, 0, out.q, th * 4); for (let c = 0; c < 4; c++) out.q[th * 4 + c] = QC[c];
+      this.fkLegs(out);
+      // the foot flat as it was, turned out a little
+      const h = T[7] / 2; QR[0] = 0; QR[1] = Math.sin(h); QR[2] = 0; QR[3] = Math.cos(h); mulQ(QT, QR, 0, T, 3); QR[0] = -FQ[ca * 4]; QR[1] = -FQ[ca * 4 + 1]; QR[2] = -FQ[ca * 4 + 2]; QR[3] = FQ[ca * 4 + 3]; mulQ(QC, QR, 0, QT, 0); for (let c = 0; c < 4; c++) out.q[fo * 4 + c] = QC[c];
+    }
+  }
 
   /**
    * Falling, lying and getting up: nothing goes through the ground. The clips are keyed on one body; on others a hand, a shin or a foot
@@ -626,6 +668,8 @@ const LIMBS: [number, number, number][][] = (['l', 'r'] as const).flatMap((s) =>
 ] as [number, number, number][][]);
 const QT = [0, 0, 0, 1], QP = [0, 0, 0, 1], QC = [0, 0, 0, 1], QR = [0, 0, 0, 1], VD = [0, 0, 0];
 /** sideways angles of free arms (radians, + away from the body) */
+const LEG_CHAIN = [JI.root, JI.pelvis, JI.thigh_l, JI.calf_l, JI.foot_l, JI.thigh_r, JI.calf_r, JI.foot_r];
+const OLD_REST = typeof location !== 'undefined' && location.search.includes('oldrest');
 const STANCE = typeof location !== 'undefined' && location.search.includes('oldstance') ? 0 : 0.062;
 const ARM_HANG = { upper: 0.115, fore: 0.03, lift: typeof location !== 'undefined' && location.search.includes('lift=') ? +new URLSearchParams(location.search).get('lift')! : -0.06 };
 const OLD_ARMS = typeof location !== 'undefined' && location.search.includes('oldarms');
