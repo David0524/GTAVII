@@ -55,7 +55,8 @@ class GroomLighting extends (THREE as any).PhysicalLightingModel {
     reflectedLight.indirectSpecular.addAssign(vec3(irradiance).mul(sheen).mul(m.fibreNode).mul(m.depthNode2.mul(m.depthNode2)).mul(m.shineNode.mul(0.5).add(0.8)));
   }
 }
-class GroomMaterial extends THREE.MeshPhysicalNodeMaterial {
+/** also the light of the older card hair (build/mhHair.ts) */
+export class GroomMaterial extends THREE.MeshPhysicalNodeMaterial {
   strandNode: N; coilNode: N; shineNode: N; depthNode2: N; widthNode: N; shiftNode: N; fibreNode: N;
   setupLightingModel(): any { return new (GroomLighting as any)(); }
 }

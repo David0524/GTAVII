@@ -58,16 +58,21 @@ async function shot(o: any) {
     const t = Date.now(), r = await page.evaluate(async ({ P, id, o }) => {
       const W = window as any, T = W.T, A = T.host.actors, THREE = T.THREE, n = 'face';
       const pose = { x: P.x, y: P.y, z: P.z, heading: P.heading };
-      if (!o.keep) { for (const k of ['face', 'face2']) A.despawn(k); await A.preload?.([id]); A.spawn(n, id, pose); A.pose(n, pose, o.clip ?? 'idle_relaxed'); }
+      if (!o.keep) { for (const k of ['face', 'face2']) A.despawn(k); if (!/^\d+$/.test(id)) { await A.preload?.([id]); A.spawn(n, id, pose); A.pose(n, pose, o.clip ?? 'idle_relaxed'); } }
       await W.frames(o.settle ?? 12);
-      const h = A.joint(n, 'Head') as number[], a = P.heading + ((o.yaw ?? 0) * Math.PI) / 180, d = o.dist ?? 1, up = o.up ?? 0.05;
+      // a number is a passer-by's seed: built the way near people in play are
+      if (W.__passer) { W.__passer.object.visible = false; W.__passer = null; }
+      const seed = /^\d+$/.test(id) ? ((W.__passers ??= {})[id] ??= await T.chars.spawnAsync(T.scene, { seed: +id })) : null;
+      if (seed) { W.__passer = seed; seed.object.visible = true; const g = P.y ?? T.surfaceAt?.(P.x, P.z, 3); seed.object.position.set(P.x, typeof g === 'number' ? g : g?.y ?? 0, P.z); seed.object.rotation.y = P.heading; for (let i = 0; i < 12; i++) { seed.setLocomotion({ velocity: [0, 0, 0], grounded: true, heading: P.heading, mode: 'walk' }); seed.update(0.05); } seed.object.updateMatrixWorld(true); }
+      const seedHead = () => { let b: any; seed.object.traverse((m: any) => { if (!b && m.isSkinnedMesh) b = m.skeleton.bones.find((x: any) => x.name === 'Head'); }); return new THREE.Vector3().setFromMatrixPosition(b.matrixWorld).toArray(); };
+      const h = (seed ? seedHead() : A.joint(n, 'Head')) as number[], a = P.heading + ((o.yaw ?? 0) * Math.PI) / 180, d = o.dist ?? 1, up = o.up ?? 0.05;
       // the lens is o.dist from the front of the face (the head joint sits about 8 cm behind it)
       const D = d + 0.08, cx = h[0] - Math.sin(a) * D, cz = h[2] - Math.cos(a) * D, cy = h[1] + up + (o.rise ?? 0);
-      if (o.look !== 'none') { const v = new THREE.Vector3(cx, cy, cz); let f = { root: pose, clips: [{ clip: o.clip ?? 'idle_relaxed', time: 0, weight: 1, layer: 'full', loop: true }], look: { at: v.toArray(), weight: 1 }, ik: {}, expr: o.expr ?? {}, visemes: o.visemes ?? {}, props: [], blinks: o.blinks ?? false }; A.perform(n, f); }
+      if (o.look !== 'none' && !seed) { const v = new THREE.Vector3(cx, cy, cz); let f = { root: pose, clips: [{ clip: o.clip ?? 'idle_relaxed', time: 0, weight: 1, layer: 'full', loop: true }], look: { at: v.toArray(), weight: 1 }, ik: {}, expr: o.expr ?? {}, visemes: o.visemes ?? {}, props: [], blinks: o.blinks ?? false }; A.perform(n, f); }
       const fov = o.fov ?? (2 * Math.atan(0.21 / d) * 180) / Math.PI; W.__fov = fov; T.camera.updateProjectionMatrix();
       T.setCamera(cx, cy, cz, (a * 180) / Math.PI + 180, -(Math.atan2(o.rise ?? 0, D) * 180) / Math.PI); await W.links(); await W.frames(o.frames ?? 14);
       if (o.series) { for (const [k, visemes, expr] of o.series) { A.perform(n, { root: pose, clips: [{ clip: o.clip ?? 'idle_relaxed', time: 0, weight: 1, layer: 'full', loop: true }], look: { at: [cx, cy, cz], weight: 1 }, ik: {}, expr, visemes, props: [], blinks: false }); W.__live = true; for (let i = 0; i < 25; i++) A.update(0.03); await W.frames(3); W.__live = false; await W.frames(2); await (window as any).snap(k); } return { id, series: o.series.length, face: [...(function* () { let r: any; T.scene.traverse((m: any) => { if (m.isSkinnedMesh && m.geometry.userData.faceMoves) r = m; }); yield r?.geometry.attributes.position.count; })()] }; }
-      if (o.look !== 'none') { W.__live = !!o.live; await W.frames(o.hold ?? 3); }
+      if (o.look !== 'none' && !seed) { W.__live = !!o.live; await W.frames(o.hold ?? 3); }
       const box: any = { tris: 0, draws: 0, tex: {} }; const root = T.scene; root.traverse((m: any) => { if (m.isMesh && m.name) { /* counted by /eval when needed */ } });
       return { id, head: h.map((v) => +v.toFixed(2)), fov: +fov.toFixed(1), info: { tris: T.renderer.info.render.triangles, draws: T.renderer.info.render.drawCalls }, box };
     }, { P, id, o } as any);

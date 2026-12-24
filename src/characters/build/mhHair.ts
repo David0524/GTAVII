@@ -2,8 +2,8 @@
  * Authored card hair: the MakeHuman CC0 system hairs (tools/characters/build-mh-hair.ts → public/characters/rbh), bound
  * to our body like the MakeHuman garments (fitGarment's mh path), conformed to a baked head's scalp, and drawn with a
  * card-hair material: the strand texture's alpha through alpha-to-coverage (dithered edges, no sorting), its
- * luminance as strand detail under the sheet's hair colour (grey mixed by the grey fraction), two specular lobes along
- * the strands (a sharp white primary, a broad tinted secondary: Marschner-lite R and TRT on the card tangent).
+ * luminance as strand detail under the sheet's hair colour (grey mixed by the grey fraction), lit as the grown hair is
+ * (hair/material.ts GroomLighting).
  * Oversight (boards 99-101): our procedural cards read as cut paper and see-through straw; these are layered cards.
  */
 import { fastTangentsSteps } from '../render/tangents';
@@ -11,7 +11,7 @@ import { packVertexBuffers } from '../render/meshes';
 import { SLICE_MS, runToEnd, tag } from '../slice';
 import * as THREE from 'three/webgpu';
 import { mx_noise_float, texture, uv, float, vec3, uniform, mix, dot, smoothstep, pow, max, normalize, cross, normalView, positionViewDirection, attribute, abs, sqrt, bitangentView } from 'three/tsl';
-import { keyDirView, keyColour } from '../render/skinLighting';
+import { GroomMaterial } from '../hair/material';
 /** ?oldmh: the authored hair's board-132 material (fixed light, flat colour, hard silhouette) */
 const OLD_MH = typeof location !== 'undefined' && location.search.includes('oldmh');
 import type { GarmentAsset, FitResult } from './rbGarment';
@@ -27,7 +27,7 @@ function material(g: GarmentAsset, colour: string, grey: number): THREE.MeshPhys
   const key = `${g.meta.id}:${colour}:${grey.toFixed(2)}`;
   let m = mats.get(key);
   if (m) return m;
-  const pm = new THREE.MeshPhysicalNodeMaterial({ side: THREE.DoubleSide });
+  const pm = (OLD_MH ? new THREE.MeshPhysicalNodeMaterial({ side: THREE.DoubleSide }) : new GroomMaterial({ side: THREE.DoubleSide })) as GroomMaterial;
   const t = texture(g.maps.c, uv());
   // the texture is brown hair: keep its luminance pattern (strands, clump shading) relative to its mean, take the colour
   // from the sheet; grey hair: the base mixed toward a warm grey by the grey fraction
@@ -71,14 +71,13 @@ function material(g: GarmentAsset, colour: string, grey: number): THREE.MeshPhys
     const kk = (shift: number, e: number) => { const T = normalize(tg.add(N.mul(shift))), H = normalize(V.add(vec3(0.3, 0.8, 0.4))); const th = dot(T, H); return pow(max(float(0), sqrt(max(float(0), float(1).sub(th.mul(th))))), float(e)); };
     pm.emissiveNode = vec3(1, 0.98, 0.95).mul(kk(-0.1, 80).mul(0.06)).add(uC.mul(kk(0.12, 12).mul(0.05))).mul(smoothstep(0.3, 0.8, t.a));
   } else {
-    const V = positionViewDirection, N = normalView, L = keyDirView;
-    const shiftTex = mx_noise_float(vec3(uv().x.mul(520), uv().y.mul(6), 11)).mul(0.16);
-    const kk = (shift: any, e: number) => { const T = normalize((bitangentView as any).add(N.mul(shift))), H = normalize((V as any).add(L)); const th = dot(T, H); return pow(max(float(0), sqrt(max(float(0), float(1).sub(th.mul(th))))), float(e)); };
-    const lit = smoothstep(-0.15, 0.45, dot(N, L)); // (no highlight on the side away from the light)
-    const dark = 1 - Math.min(1, (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 0.25);
-    const r = vec3(1, 0.98, 0.95).mul(kk(shiftTex.sub(0.08), 90).mul(uniform(0.05 + 0.04 * dark)));
-    const trt = uC.mul(kk(shiftTex.add(0.1), 14).mul(0.09));
-    pm.emissiveNode = r.add(trt).mul(keyColour).mul(0.3).mul(lit).mul(smoothstep(0.3, 0.8, t.a)).mul(mix(float(0.5), float(1), dep));
+    // the strands are lit by the lamps themselves, through the grown hair's light (hair/material.ts), and lie in shadow with the
+    // head. (Before: a white highlight added as glow (emissive), scaled by the brightest light's raw intensity and blind to shadow:
+    // hair turned white in patches in rain and under street lamps once those lights were raised.)
+    const id = mx_noise_float(vec3(uv().x.mul(520), uv().y.mul(6), 11)).mul(0.5).add(0.5) as any, coil = g.meta.id === 'afro01' ? 1 : 0.1;
+    pm.strandNode = normalize((bitangentView as any).add((normalView as any).cross(bitangentView as any).mul(id.sub(0.5).mul(0.3 + coil))));
+    pm.coilNode = uniform(coil); pm.shineNode = uniform(0.2); pm.widthNode = uniform(coil > 0.5 ? 0.42 : 0.19); pm.shiftNode = id.sub(0.5).mul(0.16);
+    pm.depthNode2 = mix(float(0.55), float(1), dep); pm.fibreNode = rel.mul(0.5).add(id.sub(0.5).mul(0.5)).clamp(0.05, 1.2);
   }
   void cross; void abs; void mix; void uniform;
   mats.set(key, pm);
