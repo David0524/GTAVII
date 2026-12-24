@@ -25,6 +25,12 @@ test('a token is paid, the time passes, he comes up at the way out nearest to wh
   assert.equal(r.g.travelOffer([]), null, 'asked once, ridden once'); inv.money = 20; r.g.doContextAction(); const no = r.g.travelGo(r.g.travelOffer([])!.stops[0].id, []); assert.equal(no.ok, false); assert.equal(inv.money, 20);
 });
 
+test('from the platform itself: the train is there without another token, indoors or not; not with somebody of the story beside him, and not in any other room', () => {
+  const r = rig(); r.g.bindSubway(sim as never); const s = sim.subwayStations().find((q) => q.line === 'eighth')!, inv = r.g.inv.ensure(T); r.pos[0] = s.x + 40; r.pos[2] = s.z; inv.money = 0; r.g.setContext({ indoors: true });
+  assert.notEqual(r.g.contextAction()?.kind, 'subway'); r.g.onPlatform = { line: 'eighth' }; assert.equal(r.g.contextAction()?.label, 'Take the train'); r.g.noTravel = true; assert.notEqual(r.g.contextAction()?.kind, 'subway'); r.g.noTravel = false;
+  r.g.doContextAction(); const o = r.g.travelOffer([])!; assert.equal(o.from.name, s.name); const go = r.g.travelGo(o.stops[0].id, []); assert.ok(go.ok); assert.equal(inv.money, 0);
+});
+
 test('a cab: known addresses, not the one across the street; the meter and a tip are paid; let go if he thinks better of it', () => {
   const r = rig(), left: number[] = [], g = r.g as unknown as { simLike: object; cab: unknown; contextAction(): { kind: string } | null }; g.simLike = { callCab: () => 7, leaveCab: (id: number) => { left.push(id); return true; }, vehicles: [{ x: 20, z: 0, vclass: 'taxi', lights: 64 }] };
   assert.notEqual(g.contextAction()?.kind, 'hailCab', 'not from the middle of the sidewalk'); r.g.atKerb = () => true; assert.equal(g.contextAction()?.kind, 'hailCab'); r.g.doContextAction(); assert.ok(g.cab); g.cab = { id: 7, state: 'ready', kerb: [2, 1] };

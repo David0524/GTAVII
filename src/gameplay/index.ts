@@ -2231,11 +2231,15 @@ export class Gameplay {
     return best;
   }
   private travelVerb(p: readonly number[]): { kind: 'subway' | 'hailCab' | 'cabIn'; label: string; target?: string } | null {
+    const pf = !this.noTravel && this.pc.carrying === 'none' && this.platformStation(); if (pf) return { kind: 'subway', label: 'Take the train', target: `station:${pf.id}` };
     if (this.noTravel || this.pc.indoors || this.pc.carrying !== 'none' || p[1] - this.world.ground(p[0], p[2]) > 2.5) return null;
     if (this.cab?.state === 'ready' && this.cab.kerb && Math.hypot(this.cab.kerb[0] - p[0], this.cab.kerb[1] - p[2]) < 6) return { kind: 'cabIn', label: 'Get in the back', target: String(this.cab.id) };
     const st = this.stationNear(p[0], p[2], 4); if (st && st.line !== 'path' && st.entrances.some((e) => Math.hypot(e.x - p[0], e.z - p[2]) < 4)) return { kind: 'subway', label: `Subway, ${TOKEN}¢`, target: `station:${st.id}` };
     return null;
   }
+  /** The platform he stands on, by the engine: its line ('' any). He is past the turnstile already, so the train costs him nothing more (M23: out by the 8th Avenue local). */
+  onPlatform: { line: string } | null = null;
+  private platformStation() { const f = this.onPlatform, p = this.player?.position(); if (!f || !p) return null; let best: SubwayStation | null = null, bd = 260; for (const s of this.subway?.subwayStations() ?? []) { const d = Math.hypot(s.x - p[0], s.z - p[2]); if ((!f.line || s.line === f.line) && s.line !== 'path' && d < bd) { bd = d; best = s; } } return best; }
   /** is this the kerb, or the roadway? (engine: the street's own heights) */
   atKerb: ((x: number, z: number) => boolean) | null = null;
   private asked: 'subway' | 'cab' | null = null; 
@@ -2244,7 +2248,7 @@ export class Gameplay {
   travelOffer(places: { id: string; name: string; x: number; z: number; note?: string }[], street = 'The street') {
     if (!this.player || !this.asked) return null; const p = this.player.position();
     if (this.asked === 'cab') { const stops = cabStops(p, places); return stops.length ? { mode: 'cab' as const, skip: true, from: { name: street, x: p[0], z: p[2] }, stops } : null; }
-    const st = this.stationNear(p[0], p[2], 8); if (!st || !this.subway) return null;
+    const st = this.platformStation() ?? this.stationNear(p[0], p[2], 8); if (!st || !this.subway) return null;
     const stops = subwayStops(this.subway as never, st as never); return stops.length ? { mode: 'subway' as const, from: { name: st.name, x: st.x, z: st.z }, tokens: 0, tokenCents: TOKEN, stops } : null;
   }
   /** Pays and rides. Where he comes out is for the engine to stand him on; `want`: the place he is after, for the way up nearest to it. */
@@ -2254,7 +2258,7 @@ export class Gameplay {
       const c = this.cab, r = this.cabTo(s.x, s.z); if (!r?.ok) return { ok: false, text: 'You can\'t cover the fare.' };
       if (c) this.simLike?.leaveCab?.(c.id); this.cab = null; this.asked = null; this.emit('cab', { kind: 'arrived', cabId: c?.id ?? -1, fare: r.fare, tip: r.tip, paid: true, x: s.x, z: s.z }); return { ok: true, x: s.x, z: s.z };
     }
-    if (!this.enterSubway()) return { ok: false, text: 'You need thirty-five cents for a token.' };
+    if (this.platformStation()) this.setContext({ subway: true }); else if (!this.enterSubway()) return { ok: false, text: 'You need thirty-five cents for a token.' };
     const st = this.subway!.subwayStations().find((q) => `station:${q.id}` === id)!, up = wayUp(st as never, want); this.rideSubwayTo(up.x, up.z, s.minutes); this.asked = null; return { ok: true, x: up.x, z: up.z };
   }
   /** He thought better of it. The cab is let go. */
