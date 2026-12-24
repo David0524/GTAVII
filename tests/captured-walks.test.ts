@@ -28,6 +28,7 @@ test('different people walk differently, and nobody draws the cane without one',
   const b = fs.readFileSync('public/characters/moves.bin'), lib = new AnimLibrary(); lib.addContainer(b.buffer.slice(b.byteOffset, b.byteOffset + b.length) as ArrayBuffer);
   const n: Record<string, number> = {}; for (let i = 0; i < 400; i++) { const w = lib.clips[pickWalk(lib, { stride: 1, swing: 0.7, bounce: 1, slump: (i % 5) / 10, age: 25 + ((i * 7) % 55), heat: 0.5, formal: i % 3 === 0, girth: (i % 9) / 90, rest: { seed: i * 7919, shift: true } })].info.name; n[w] = (n[w] ?? 0) + 1; }
   assert.ok(Object.keys(n).length >= 12, JSON.stringify(n)); assert.ok(Math.max(...Object.values(n)) < 160, JSON.stringify(n)); assert.equal(n.walk_cane_r, undefined);
+  const { easyPace } = await import('../src/characters/anim/walks'); for (const pace of [0.9, 1.2, 1.5, 1.7]) { const seen = new Set<number>(); for (let i = 0; i < 200; i++) { const w = pickWalk(lib, { stride: 1, swing: 0.7, bounce: 1, slump: 0.2, age: 25 + (i % 50), heat: 0.5, formal: i % 2 === 0, pace, rest: { seed: i * 104729, shift: true } }); assert.ok(easyPace(lib, w) >= pace, `${lib.clips[w].info.name} at ${pace}`); seen.add(w); } assert.ok(seen.size >= (pace > 1.4 ? 2 : 5), `${seen.size} walks at ${pace}`); }
 });
 
 test('the leads and the cast walk as their sheets say', async () => {
@@ -48,4 +49,21 @@ test('people talk and listen on captured takes once the ambient pack is there, a
   // every loop runs on into itself: the step over the seam is no bigger than the largest inside the take
   const at = (i: number, t: number) => { const p = new Pose(); clearAcc(p); lib.accumulate(i, t, 1, p); normalizePose(p); return p.q; }, gap = (x: Float32Array, y: Float32Array) => { let m = 0; for (let j = 0; j < x.length; j += 4) m = Math.max(m, 2 * Math.acos(Math.min(1, Math.abs(x[j] * y[j] + x[j + 1] * y[j + 1] + x[j + 2] * y[j + 2] + x[j + 3] * y[j + 3])))); return m * 57.3; };
   for (const c of lib.clips) if (/^(talk|listen)_/.test(c.info.name)) { const i = lib.get(c.info.name), d = 1 / c.info.fps; let most = 0; for (let f = 1; f < c.info.frames; f++) most = Math.max(most, gap(at(i, (f - 1) * d), at(i, f * d))); const seam = gap(at(i, c.info.duration - d), at(i, 0)); assert.ok(seam <= most * 1.15 + 0.5, `${c.info.name}: ${seam.toFixed(1)} degrees over the seam, ${most.toFixed(1)} inside`); }
+});
+
+test('coming to a halt, gently or at once: a few steps, no dragged feet, no snapping knee', async () => {
+  const THREE = await import('three/webgpu'); THREE.TextureLoader.prototype.load = function () { return new THREE.Texture(); } as never;
+  const { BodyModel } = await import('../src/characters/body/BodyModel'), { AnimLibrary } = await import('../src/characters/anim/AnimLibrary'), { registerAuthored } = await import('../src/characters/anim/authored'), { Character } = await import('../src/characters/Character'), { formatReady } = await import('../src/characters/format'), { JOINT_INDEX: JI } = await import('../src/characters/rig');
+  await formatReady(); const rd = (f: string) => { const b = fs.readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length) as ArrayBuffer; };
+  const body = new BodyModel(rd('public/characters/body.bin')), lib = new AnimLibrary(); lib.addContainer(rd('public/characters/anims.bin')); lib.addContainer(rd('public/characters/moves.bin')); registerAuthored(lib); const DT = 1 / 60;
+  for (const seed of [1, 20]) for (const dec of [1.3, 18]) for (const at of [100, 112, 124, 136]) {
+    const c = new Character(body, lib, { seed } as never, { lod: 3 } as never), bones = (c as never as { bones: { quaternion: InstanceType<typeof THREE.Quaternion> }[] }).bones; c.setGround(() => ({ y: 0, surface: 'concrete' })); c.animator.setWalk('walk_neutral');
+    let v = 1.3, z = 0, slide = 0, steps = 0; const last: Record<string, InstanceType<typeof THREE.Vector3>> = {}, was: Record<string, InstanceType<typeof THREE.Quaternion>> = {}, what = `seed ${seed}, ${dec} m/s2 at ${at}`; c.on('footstep', () => { if (v < 1.3) steps++; });
+    for (let f = 0; f < at + 150; f++) {
+      if (f >= at) v = Math.max(0, v - dec * DT); z += v * DT; c.object.position.set(0, 0, z); c.setLocomotion({ velocity: [0, 0, v], grounded: true, heading: 0, mode: 'walk' }, DT); c.update(DT); if (f < at - 1) continue;
+      for (const s of ['l', 'r'] as const) { const p = c.jointWorld(`foot_${s}`).clone(); if (last[s] && p.y < 0.128 && c.jointWorld(`ball_${s}`).y < 0.06) slide += Math.hypot(p.x - last[s].x, p.z - last[s].z); last[s] = p; }
+      for (const b of ['calf_l', 'calf_r']) { const q = bones[JI[b]].quaternion.clone(); if (was[b]) { const d = (q.angleTo(was[b]) * 57.3) / DT; assert.ok(d < 950, `${what}: ${b} at ${d.toFixed(0)} degrees a second`); } was[b] = q; }
+    }
+    assert.ok(slide < 0.14, `${what}: feet dragged ${(slide * 100).toFixed(0)} cm`); assert.ok(steps >= 1 && steps <= 5, `${what}: ${steps} steps`); c.dispose();
+  }
 });

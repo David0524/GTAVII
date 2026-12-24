@@ -7,14 +7,14 @@
 import { JOINTS, JOINT_INDEX as JI, NUM_JOINTS } from '../rig';
 import { AnimLibrary, Pose, clearAcc, normalizePose, type Clip } from './AnimLibrary';
 import { MASKS, handShape } from './authored';
-import { pickWalk, trait } from './walks';
+import { easyPace, pickWalk, trait } from './walks';
 import { softReach, KNEE_SOFT } from './reach';
 
 export type LocoMode = 'walk' | 'run' | 'sprint' | 'crouch';
 export interface LocoInput { velocity: [number, number, number]; grounded: boolean; heading: number; mode: LocoMode }
 const OLD_TURN = typeof location !== 'undefined' && location.search.includes('oldturn');
 export interface AnimEvent { type: 'footstep' | 'contact' | 'hail'; foot?: 'l' | 'r'; data?: any; speed?: number }
-export interface Personality { stride: number; swing: number; bounce: number; slump: number; age: number; heat: number; formal: boolean; /** extra arm abduction (radians) so arms clear wide hips and heavy bodies */ girth?: number; /** how this person stands: a number of their own; shift: changes legs now and then (not in a baked loop) */ rest?: { seed: number; shift: boolean }; sex?: 'm' | 'f'; /** in a skirt or a dress: shorter, quicker steps */ skirt?: boolean }
+export interface Personality { stride: number; swing: number; bounce: number; slump: number; age: number; heat: number; formal: boolean; /** extra arm abduction (radians) so arms clear wide hips and heavy bodies */ girth?: number; /** how this person stands: a number of their own; shift: changes legs now and then (not in a baked loop) */ rest?: { seed: number; shift: boolean }; sex?: 'm' | 'f'; /** in a skirt or a dress: shorter, quicker steps */ skirt?: boolean; /** their own cruising speed (m/s, the sim's PedView.pace) */ pace?: number }
 
 interface Action { clip: number; t: number; w: number; target: number; loop: boolean; layer: 'full' | 'upper'; resolve?: () => void; done?: boolean; speed: number; name: string; /** stays on under its successor until that has faded in */ linger?: boolean }
 
@@ -94,7 +94,9 @@ export class Animator {
   /** the captured walk this person has (-1: the stock walk), the stride of its loop they are on, and how much of it shows */
   private walk = -1; private run = -1; private lap = 0; private natural = 0; private armSwing = 1;
   /** the first step out of a stand (start_a, start_b): which clip, mirrored or not, the way gone and the time in it */
-  private rawFwd = 0; private first: { clip: number; flip: boolean; d: number; t: number } | null = null; private stood = 1; private lead = 0; private starts: number[] = [];
+  /** the leg that carries the weight (Character's foot IK sets it) */
+  standsOn: 'l' | 'r' = 'l';
+  private rawFwd = 0; private rawSpeed = 0; private first: { clip: number; flip: boolean; d: number; t: number } | null = null; private stood = 1; private lead = 0; private starts: number[] = [];
   /** what was left over of the last pose when a captured clip handed on to the next: it fades out over HAND_ON seconds */
   private carry = new Pose(); private carryT = 9; private carryFoot = new Float32Array(6); private lastWalk = new Pose();
   private idleClip: number; private time = 0; private airTime = 0;
@@ -215,7 +217,7 @@ export class Animator {
     const ch = Math.cos(s.heading), sh = Math.sin(s.heading);
     // world → character (character faces +Z rotated by heading about +Y)
     const lx = s.velocity[0] * ch - s.velocity[2] * sh, lz = s.velocity[0] * sh + s.velocity[2] * ch;
-    this.rawFwd = lz;
+    this.rawFwd = lz; this.rawSpeed = Math.sqrt(lx * lx + lz * lz);
     const k = 1 - Math.exp(-dt * 10);
     const prevSpeed = this.speed, prevVx = this.vx;
     this.vx += (lx - this.vx) * k; this.vz += (lz - this.vz) * k;
@@ -272,7 +274,7 @@ export class Animator {
   /** the captured walk this person has ('' = the stock walk), and whether it keeps the hands somewhere */
   get walkName() { return this.walk < 0 ? '' : this.lib.clips[this.walk].info.name; }
   /** the fastest this person walks at ease (m/s): past about 1.6 times the pace their walk was filmed at, it strains. The sim should keep them under it. */
-  get easyPace() { return this.walk < 0 ? 1.6 : Math.min(1.7, 1.6 * this.lib.clips[this.walk].info.speed * this.legScale); }
+  get easyPace() { return this.walk < 0 ? 1.6 : easyPace(this.lib, this.walk) * this.legScale; }
   get handsHeld() { return this.walk >= 0 && !!this.lib.clips[this.walk].info.arms; }
   setWalk(name: string) { const i = this.lib.byName.get(name); if (i !== undefined && this.lib.clips[i].info.natural) this.walk = i; }
 
@@ -285,7 +287,8 @@ export class Animator {
     // --- gait weights ---------------------------------------------------------------------------
     const crouch = this.mode === 'crouch';
     // (a player is at full speed within a tenth of a second: the body takes a little longer than that to leave its stand, or come to it)
-    { const to = sm(0.06, 0.35, v), k = this.walk >= 0 ? dt * 5.5 : 1; this.moveW += Math.max(-k, Math.min(k, to - this.moveW)); }
+    // (the smoothed speed runs on for a tenth of a second after a dead stop: the body's own counts)
+    { const to = sm(0.06, 0.35, this.walk >= 0 ? Math.min(v, this.rawSpeed + 0.12) : v), k = this.walk >= 0 ? dt * 5.5 : 1; this.halting = this.walk >= 0 && to < 1 && to < this.moveW - 1e-4; this.moveW += Math.max(-k, Math.min(k, to - this.moveW)); }
     const moveW = this.moveW;
     this.standN = this.stands && !crouch ? 1 - moveW : 0;
     const wRun = sm(2.0, 2.7, fwdAbs), wSprint = sm(5.0, 6.0, fwdAbs);
@@ -310,6 +313,8 @@ export class Animator {
     } else if (this.starts.length && this.stood > 0.25 && v > 0.12 && fwd > 0 && this.grounded && !crouch && wRun < 0.5 && Math.abs(side) < 0.5 * fwd) {
       this.first = { clip: this.starts[Math.floor(trait(this.p, 3) * this.starts.length)], flip: ((this.lap + (this.p.rest?.seed ?? 0)) & 1) === 1, d: (this.lead + Math.max(0, this.rawFwd) * dt) / this.legScale, t: 0 };
     }
+    // set off again too soon for a first step: the walk begins on the leg that stands, the other about to swing
+    else if (wi && moveW < 0.05 && this.rawSpeed > 0.05 && !this.halting && v < 0.5) this.phase = this.standsOn === 'l' ? 0.04 : 0.54;
     this.lead = v < 0.12 ? this.lead + Math.max(0, this.rawFwd) * dt : 0; if (this.rawFwd < 0.01) this.lead = 0;
     this.stood = v < 0.08 ? this.stood + dt : 0;
     const dir = fwd >= -0.05 ? 1 : -1, np = this.phase + dt * cps * this.cadenceBoost * dir;
@@ -406,6 +411,9 @@ export class Animator {
       // mostly sideways (jostled in a crowd): the sidestep's own contacts. By the walk's, a foot was held to the ground while the
       // sidestep swung it, and the legs crossed through each other. ?oldstance
       if (!OLD_STANCE && !crouch && Math.abs(side) > Math.abs(fwd)) { const sc = lib.clips[this.c.strafe_l].info.contacts, m = side < 0; this.planted.l = inContact(m ? sc.r : sc.l, this.strafePhase); this.planted.r = inContact(m ? sc.l : sc.r, this.strafePhase); }
+      // coming to a halt: both feet hold where they are while the walk fades into the stand (with neither held, the fade dragged them
+      // 25 to 38 cm); the stepper then brings them under the hips
+      if (this.halting && Math.min(v, this.rawSpeed) < 0.35) this.planted.l = this.planted.r = true;
     } else { this.lastLoop = -1; this.planted.l = this.planted.r = true; }
     this.lastPhase = this.phase;
     // airborne
@@ -689,7 +697,7 @@ export class Animator {
     else if (c.pelvisRelative) for (let k = 0; k < 3; k++) p.pelvis[k] += this.restPelvis[k];
     else { p.pelvis[0] *= this.pelvisScale; p.pelvis[1] *= this.pelvisScale; p.pelvis[2] = p.pelvis[2] * this.pelvisScale + this.restPelvis[2]; }
   }
-  private moveW = 0;
+  private moveW = 0; private halting = false;
   private playFirst(w: Pose) {
     const F = this.first!, c = this.lib.clips[F.clip]; this.lib.accumulate(F.clip, F.t, 1, w); normalizePose(w);
     if (F.flip) mirror(w); this.absPelvis(w, F.clip); void c;

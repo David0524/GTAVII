@@ -36,13 +36,17 @@ const WALKS: Record<string, (p: Personality) => number> = {
   walk_stoop: (p) => 0.3 + 0.8 * old(p),
   walk_stiff: (p) => 0.15 + 1.2 * old(p),
 };
+/** the fastest a captured walk goes at ease (m/s, on the body it was made for): past about 1.6 times the pace it was filmed at, it strains */
+export const easyPace = (lib: AnimLibrary, i: number) => Math.min(1.7, 1.6 * lib.clips[i].info.speed);
 /** the captured walk this person has, or -1 where none is loaded (the stock walk stays) */
 export function pickWalk(lib: AnimLibrary, p: Personality): number {
   if (OLD_WALK) return -1;
-  const have = Object.entries(WALKS).map(([n, w]) => [lib.byName.get(n) ?? -1, w(p)] as const).filter(([i, w]) => i >= 0 && w > 0);
+  // a person's own pace (the sim's) comes first: only walks that reach it at ease, the ones made for much faster going less likely
+  const fits = (i: number) => { if (!p.pace) return 1; const e = easyPace(lib, i); return e < p.pace ? 0 : 1 / (1 + 3 * Math.max(0, e - p.pace - 0.25)); };
+  const have = Object.entries(WALKS).map(([n, w]) => [n, lib.byName.get(n) ?? -1, w(p)] as const).filter(([, i]) => i >= 0).map(([, i, w]) => [i, w * fits(i)] as const).filter(([, w]) => w > 0);
   let x = trait(p) * have.reduce((s, [, w]) => s + w, 0);
   for (const [i, w] of have) { x -= w; if (x <= 0) return i; }
-  return have.length ? have[have.length - 1][0] : -1;
+  return have.length ? have[have.length - 1][0] : lib.byName.get('walk_brisk') ?? -1; // (faster than any: the brisk one)
 }
 
 /** The leads' own walks, after their sheets: Teddy "unhurried patrol pace", Delphine "a long, unbroken stride that eats blocks", Nick "a slow, heavy, rolling walk". */

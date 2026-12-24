@@ -149,7 +149,7 @@ export class Character {
   private seat: THREE.Matrix4 | null = null;
   private listeners: Record<string, ((e: any) => void)[]> = {};
   private ground: GroundFn | null = null;
-  private footLock: Record<'l' | 'r', { pos: THREE.Vector3; w: number; was: boolean; yaw: number; len: number; /** left over at release */ ox: number; oz: number; step: { t: number; dur: number; from: THREE.Vector3; fromYaw: number } | null }> = { l: { pos: new THREE.Vector3(), w: 0, was: false, yaw: 0, len: 0, ox: 0, oz: 0, step: null }, r: { pos: new THREE.Vector3(), w: 0, was: false, yaw: 0, len: 0, ox: 0, oz: 0, step: null } };
+  private footLock: Record<'l' | 'r', { pos: THREE.Vector3; w: number; was: boolean; yaw: number; len: number; /** left over at release */ ox: number; oz: number; /** a step in flight, as drawn last */ sx: number; sz: number; sy: number; lift: number; step: { t: number; dur: number; from: THREE.Vector3; fromYaw: number } | null }> = { l: { pos: new THREE.Vector3(), w: 0, was: false, yaw: 0, len: 0, ox: 0, oz: 0, sx: 0, sz: 0, sy: 0, lift: 0, step: null }, r: { pos: new THREE.Vector3(), w: 0, was: false, yaw: 0, len: 0, ox: 0, oz: 0, sx: 0, sz: 0, sy: 0, lift: 0, step: null } };
   /** turn stepper weight (0 walking, 1 standing) and time since the last foot landed */
   private standW = 0; private sinceStep = 1; private sinceTurn = 9; private lastYawIK = 0; private yawRateIK = 0; private turnFoot: 'l' | 'r' | null = null; private sinceTurnStart = 1;
   private pelvisDrop = 0;
@@ -1097,14 +1097,17 @@ export class Character {
       _n.set(0, 1, 0);
       if (gt) { const dz = _v.subVectors(bp, fp); const l = Math.sqrt(dz.x * dz.x + dz.z * dz.z) || 1; const slope = (gt.y - gh.y) / l; _n.set(-dz.x / l * slope, 1, -dz.z / l * slope).normalize(); }
       const lock = this.footLock[side];
-      const fy = Math.atan2(bp.x - fp.x, bp.z - fp.z); // the animated foot's yaw (heel to ball)
+      // the animated foot's yaw (heel to ball); a foot pointing steeply down has no such line, only a few mm of noise: then the body's own way
+      // (caught so in mid-swing by a halt, the pivot below threw the foot 6 to 10 cm in one frame)
+      const flat2 = (bp.x - fp.x) ** 2 + (bp.z - fp.z) ** 2, steep = !OLD_LOCK && flat2 < 0.25 * bp.distanceToSquared(fp), fy = steep ? this.yaw + (side === 'l' ? 0.15 : -0.15) : Math.atan2(bp.x - fp.x, bp.z - fp.z);
       const planted = this.animator.planted[side] || stand;
       if (planted && !lock.was) { lock.pos.set(fp.x, desired, fp.z); lock.yaw = fy; }
       // let go, the foot swings on with what was left between it and its spot, and that fades (held to the spot itself while it swung
       // away, the leg was pulled straight and the knee snapped: 1000 degrees a second for a captured 450). ?oldlock
       if (!planted && !OLD_LOCK) { if (lock.was) { lock.ox = lock.pos.x - fp.x; lock.oz = lock.pos.z - fp.z; } lock.pos.set(fp.x + lock.ox, desired, fp.z + lock.oz); }
       lock.was = planted;
-      if (!stand) lock.step = null;
+      // setting off with a foot still in the air: it goes on from there (sent back to where it had lifted, it jumped 17 cm)
+      if (!stand && lock.step) { if (!OLD_LOCK) { lock.pos.set(lock.sx, desired, lock.sz); lock.yaw = fy; lock.lift = Math.max(0, lock.sy); } lock.step = null; }
       lock.w += ((planted ? 1 : 0) - lock.w) * Math.min(1, dt * 14);
       const T = _ikT[side], tp = T.pos.set(fp.x, desired, fp.z);
       let yawT: number | null = null;
@@ -1123,7 +1126,7 @@ export class Character {
         const fx = S.from.x - root.x, fz = S.from.z - root.z, r0 = Math.sqrt(fx * fx + fz * fz), r1 = Math.sqrt((lx - root.x) ** 2 + (lz - root.z) ** 2);
         const a0 = Math.atan2(fx, fz), a = a0 + wrapA(Math.atan2(lx - root.x, lz - root.z) - a0) * e, r = r0 + (r1 - r0) * e;
         tp.set(root.x + Math.sin(a) * r, desired + Math.sin(Math.PI * S.t) * Math.min(0.07, 0.03 + 0.25 * Math.sqrt((lx - S.from.x) ** 2 + (lz - S.from.z) ** 2)), root.z + Math.cos(a) * r);
-        yawT = S.fromYaw + wrapA(fy + ahead - S.fromYaw) * e;
+        yawT = S.fromYaw + wrapA(fy + ahead - S.fromYaw) * e; lock.sx = tp.x; lock.sz = tp.z; lock.sy = tp.y - desired;
         if (S.t >= 1) {
           lock.pos.set(tp.x, desired, tp.z); lock.yaw = yawT; lock.step = null; this.sinceStep = 0;
           const g = this.ground?.(tp.x, tp.z);
@@ -1151,6 +1154,7 @@ export class Character {
         }
         tp.lerp(_v.set(lock.pos.x, desired, lock.pos.z), lock.w); if (stand) yawT = lock.yaw;
       }
+      if (lock.lift > 1e-3) { tp.y += lock.lift; lock.lift *= Math.exp(-dt * 9); }
       // (just after a turn, a tighter stance: the last step squares the feet up. Not otherwise: idle_relaxed's weight shift
       // moves a foot ~6 cm and stepped every cycle)
       // (and on a fast turn the next foot goes as soon as it lags: at 7 rad/s, waiting for 25° left the planted foot to be
@@ -1173,6 +1177,8 @@ export class Character {
         if (kl > 0.4) { this.footLock.l.pos.x += sx * miss * kl; this.footLock.l.pos.z += sz * miss * kl; } if (kl < 0.6) { this.footLock.r.pos.x -= sx * miss * (1 - kl); this.footLock.r.pos.z -= sz * miss * (1 - kl); }
       }
     }
+    // which leg the walk should set off on: the standing one is the one ahead, or the one not in the air
+    { const l = this.footLock.l, r = this.footLock.r, z = (l.pos.x - r.pos.x) * Math.sin(this.yaw) + (l.pos.z - r.pos.z) * Math.cos(this.yaw); this.animator.standsOn = l.step ? 'r' : r.step ? 'l' : z >= 0 ? 'l' : 'r'; }
     // start a step: the foot furthest off its stance, once the other is down and has been for a moment
     if (stand && !this.footLock.l.step && !this.footLock.r.step && this.sinceStep > (Math.abs(turnRate) > 3 ? 0.02 : 0.06)) {
       const lead: 'l' | 'r' = turnRate > 0 ? 'l' : 'r'; // turning left (+yaw) opens with the left foot
