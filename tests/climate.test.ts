@@ -9,7 +9,7 @@ test('the record: thunder on the opening afternoon, a rained-out Sunday, a dry J
 test('every day of the story: cloud comes before rain, all numbers in range, the same twice', () => {
   let wet = 0, changes = 0, was = ''; const thick = new Set<string>();
   for (let d = '1974-06-21', i = 0; i < 74; i++, d = addDays(d, 1)) for (let m = 0; m < 1440; m += 5) {
-    const s = skyAt(d, m); assert.deepEqual(s, skyAt(d, m)); assert.ok(s.rain >= 0 && s.rain <= 1 && s.sight >= 800 && s.high > 60 && s.high < 100); const a = airAt(d, m); assert.ok(a >= 1e-4 && a <= 6e-4); if (a > 2.1e-4) thick.add(d);
+    const s = skyAt(d, m); assert.deepEqual(s, skyAt(d, m)); assert.ok(s.rain >= 0 && s.rain <= 1 && s.sight >= 800 && s.high > 60 && s.high < 100); const a = airAt(d, m); assert.ok(a >= 1e-4 && a <= 2.5e-4); if (a > 1.85e-4) thick.add(d);
     if (s.kind === 'rain') { wet++; assert.notEqual(was, 'clear', `${d} ${m}: rain out of a clear sky`); } if (s.kind !== was) changes++; was = s.kind;
   }
   assert.ok(wet > 1200 && wet < 3400, String(wet)); assert.ok(changes > 150, String(changes)); assert.ok(thick.size >= 4 && thick.size <= 11, `hazy days: ${[...thick].join()}`);
@@ -17,6 +17,7 @@ test('every day of the story: cloud comes before rain, all numbers in range, the
 test('the first real hour after the opening shows another sky', () => {
   const seen = new Set<string>(); for (let m = 21 * 60 + 45; m < 20 * 60 + 15 + 1800; m += 10) { const s = skyAt(addDays('1974-06-21', Math.floor(m / 1440)), m % 1440); seen.add(s.kind === 'clear' ? s.clouds : s.kind); }
   assert.ok(seen.size >= 3, [...seen].join());
+  assert.ok(!seen.has('rain'), 'the first real hour stays dry (oversight)');
 });
 test('a mission orders its weather and hands it back; anybody else keeps his for three hours; dates outside the record work', () => {
   const c = { date: '1974-06-23', minutes: 720, weather: 'clear' as 'clear' | 'overcast' | 'rain' }; climate.at = -1; climate.held = -1; climate.wrote = null;

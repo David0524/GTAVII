@@ -20,10 +20,10 @@ export function cloudsFor(date: string): Clouds {
 
 const bump = (x: number, c: number, w: number) => Math.exp(-(((x - c) / w) ** 2));
 /** The air's extinction per metre: a wall at distance d keeps exp(-d * haze) of its contrast. An ordinary
- *  day is clear: 1.05e-4, the rush hours 0.3e-4 more, 6 % gone at 500 m (the owner, 2026-12-24: the air looked dusty); a hot humid day 3.8e-4 more; just after rain 1.1e-4; in the usual
+ *  day is clear: 1.05e-4, the rush hours 0.3e-4 more, 6 % gone at 500 m (the owner, 2026-12-24: the air looked dusty); a hot humid day at most 2.5e-4 (oversight); just after rain 1.1e-4; in the usual
  *  rain (0.7) 3.8e-4, in a cloudburst 1.1e-3 (measured: 0.16 R^0.74 per km, so 3 and 13 mm/h). (Halved 2026-12-24: the haze is brighter than a wall in shade, so a wall loses about three times what this says.) */
 export function hazeAt(minutes: number, wet: number, rain: number, hot = 0, seen: number | null = null): number {
-  const h = minutes / 60, dry = seen ?? 1.05e-4 + 0.3e-4 * Math.min(1, bump(h, 8.4, 1.4) + bump(h, 17.8, 1.9)) + 0.3e-4 * bump(h, 5.8, 1.5) + 3.8e-4 * hot;
+  const h = minutes / 60, dry = seen ?? Math.min(2.5e-4, 1.05e-4 + 0.3e-4 * Math.min(1, bump(h, 8.4, 1.4) + bump(h, 17.8, 1.9)) + 0.3e-4 * bump(h, 5.8, 1.5) + 1.45e-4 * hot);
   const washed = Math.min(1, wet / 0.5), air = dry + (1.1e-4 - dry) * washed * washed * (3 - 2 * washed);
   return air + (1.1e-3 - air) * Math.pow(Math.min(1, rain), 3.6);
 }

@@ -46,7 +46,7 @@ const muggy = (n: number) => dayAt(n)[4] >= 90 && [10, 13, 16].some((h) => parse
  *  saw dust in the air); thin high cloud and gray days have a little more; the few muggy ones follow the record */
 export function airAt(date: string, minutes: number): number {
   const s = skyAt(date, minutes), near = (c: number, w: number) => Math.exp(-(((minutes / 60 - c) / w) ** 2)), rush = 0.3e-4 * Math.min(1, near(8.4, 1.4) + near(17.8, 1.9));
-  if (muggy(number(date))) return Math.min(5.5e-4, Math.max(2.2e-4, (0.5 * 3.9) / s.sight)) + rush;
+  if (muggy(number(date))) return Math.min(2.5e-4, Math.max(1.9e-4, (0.35 * 3.9) / s.sight) + rush); // (oversight's cap: heat shows by light and shimmer, not by a veil)
   return (s.kind !== 'clear' ? 1.5e-4 : s.clouds === 'high' ? 1.5e-4 : 1.05e-4) + rush;
 }
 /** 0..1 how hot the day is, for the shimmer over the road */

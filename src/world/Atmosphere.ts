@@ -266,12 +266,12 @@ export class Atmosphere {
       this.hdri.sunDir.value.copy(this.sunDir);
       // by day the photograph alone (the analytic noon is bleached); at twilight and night 45% of the analytic sky's
       // colour (its violet dusk, the twilight dome's blue) shows through the photograph's structure
-      this.hdri.maxAmount = 0.55 + 0.45 * smooth(-1, 10, el);
+      this.hdri.maxAmount = 0.55 + 0.45 * Math.max(smooth(-1, 10, el), this.overcast); // (a cloud deck hides the open evening behind it)
       this.hdri.update(worldClock.weather, el, azimuth < 180, Math.atan2(this.sunDir.z, this.sunDir.x), this.analyticMean, seen, this.sun.color, dt, cloudW > 0 ? cloudOpen / this.eye : dusk.level / seen, Math.max(cloudW, dusk.hold), snap); // the sky brightens with the opened exposure
       this.hdri.sunDisc.value.multiplyScalar(1 - this.overcast); // the photographed overcast has no sun; ours goes with it
       const k = this.hdri.mesh.visible ? (this.hdri.amount.value as number) : 0;
       // the photographs carry their own twilight; the additive dome would double it
-      this.twilight.amount.value = (this.twilight.amount.value as number) * (1 - k);
+      this.twilight.amount.value = (this.twilight.amount.value as number) * (1 - k) * (1 - this.overcast);
       this.twilight.mesh.visible = k < 1;
       // (drawn after the photograph, the additive dome is scaled by what of the analytic sky still shows)
       // the haze takes on the photograph's horizon (fog is what the distant blocks fade into)

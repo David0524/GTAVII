@@ -10,6 +10,7 @@
 import * as THREE from 'three/webgpu';
 import { flashLight } from './flash';
 import { FOG_PARKS } from '../world/air';
+import { sunTint } from '../world/skyModel';
 import { Fn, If, abs, cameraPosition, cameraWorldMatrix, dot, float, fog, max, min, mix, mx_noise_float, normalize, positionView, select, smoothstep, uniform, vec3, vec4 } from 'three/tsl';
 
 const color = uniform(new THREE.Color()), thick = uniform(2.2e-4), sun = uniform(new THREE.Vector3(1, 0, 0)), away = uniform(new THREE.Color(1, 1, 1)), toward = uniform(new THREE.Color(1, 1, 1)), aloft = uniform(1), shaded = uniform(0), sunView = uniform(new THREE.Vector3(1, 0, 0)), mist = uniform(0), floor = uniform(0), parkK = uniform(0), eyeUp = uniform(1.7), parkBox = uniform(new THREE.Vector4(0, -269, 126, -47)), time = uniform(0);
@@ -65,6 +66,9 @@ export function updateHaze(view: THREE.Matrix4, f: THREE.Fog, perMetre: number, 
   const k = Math.min(1, Math.max(0, (sunEl + 10) / 6)), a = away.value as THREE.Color, b = toward.value as THREE.Color;
   if (sky && sky.amount.value > 0) { a.copy(sky.rimAway); b.copy(sky.rimToward); } else { a.setRGB(0.76, 0.8, 0.88); b.setRGB(2.1, 1.75, 1.3); }
   a.lerp(ONE, 1 - k); b.lerp(ONE, 1 - k);
+  // towards a low sun the haze has the sun's own colour: the photographs are white balanced, a published hazy sky is twice as red there (look critic)
+  { const h = color.value as THREE.Color, L = (r: number, g: number, bl: number) => 0.2126 * r + 0.7152 * g + 0.0722 * bl, t = sunTint(sunEl), w = 0.8 * Math.min(1, Math.max(0, (sunEl + 1) / 3)) * (1 - Math.min(1, Math.max(0, (sunEl - 25) / 20))) * (1 - gray) * k;
+    const s = L(h.r * b.r, h.g * b.g, h.b * b.b) / L(t[0], t[1], t[2]); if (w > 0) { b.r += (t[0] * s / Math.max(h.r, 1e-5) - b.r) * w; b.g += (t[1] * s / Math.max(h.g, 1e-5) - b.g) * w; b.b += (t[2] * s / Math.max(h.b, 1e-5) - b.b) * w; } }
   // clean air scatters blue: by day distance reads a little blue, not gray. Real haze, rain and dusk are as white as the sky behind them
   const blue = Math.min(1, Math.max(0, (3e-4 - perMetre) / 1.5e-4)) * Math.min(1, Math.max(0, (sunEl - 4) / 12)) * (1 - Math.min(1, rain * 3)) * (1 - gray);
   a.r *= 1 - 0.26 * blue; a.g *= 1 - 0.09 * blue; a.b *= 1 + 0.12 * blue; b.r *= 1 - 0.1 * blue; b.g *= 1 - 0.04 * blue;
