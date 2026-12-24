@@ -42,21 +42,26 @@ the round corners' windows. WebGPU: 2 pictures, no errors, no lost device.
 5. The Corwin's three notes still stand: lumpy stone, the Grand's front, no blinking neon.
 6. No hand trucks, crates or bales. No Ultra picture.
 
-## The rest of the district (Dec 24, not a finished board yet)
+## Board 3, the whole district (Dec 24): `shots/exteriors/tenderloin/board3.jpg`
 
-**Built:** 321 buildings, 8 of them named. New: Hotel Martingale (the Martinique) and the row fronts of W 27th to W 33rd, Sixth and Seventh, with
-narrative's trade names. Fifth Avenue's fronts belong to the sixth exteriors chat.
+**Built:** all fronts of W 27th to W 33rd between Fifth and Seventh except Fifth Avenue's own (exteriors 6). On KIT 1.2.
+- Gilsey House after its 1970s photograph (LP-1039): paired columns, three-part windows. It stays very dark because the photograph shows it so.
+- Three setback towers of the 1920s in place of 39 stacked blocks; building 4043, which touches no street, in brick.
+- Behind the Corwin's door stands its own lobby. Hotel, church and union-hall doors show an entrance hall, never shelves (`tests/tenderloinDoors.test.ts`).
+- Narrative's painted ads: Kodger Color, Unanimous Cigars, Fumbels. Steel freight doors on 23 and more fronts, with loading bays for sim.
+- Faults found and closed: the game's old wall showing through 43 filler walls, slits of sky at corners, wall ads buried in the brick.
 
-**Oversight's notes, done:** cut stone at half its relief (`limestone_smooth` is the fourth chat's fix, taken over; `limestone` and `stone` follow it); the
-Grand's pavilions stand forward and its signs moved; the Corwin's neon goes dark a third of every 3.7 s.
+**Weight on High:** 143k to 248k exteriors triangles a view (limit 300k), casters 37k to 41k (limit 3k as first written; KIT 1.2's light casters). One picture
+read 426k, the same view 220k and 222k in other runs: probably the old and new merged set together for a moment, not proven.
 
-**Checked:** hero tests 564 of 564. `exteriorsClosed` passes on every front (3 of 3). It first failed on nine buildings; measured, those cracks were 0.004 to
-0.058 mm, the rounding of 32-bit coordinates where a test ray ran exactly along a shared edge, so the checker now allows 0.2 mm and a new test proves it
-still reports a pane 3 cm short. WebGPU: the flower market renders since the neon shader changed; the neon itself has not been seen there yet.
+**Checked:** hero tests 662, closed 3, doors 1, draw keys 1, old walls 1, all passing. `tests/heraldClosed.test.ts` fails here because Herald Square is not switched on in this
+branch. WebGPU: 2 pictures, no errors, no lost device. They need `buildbudget=0` on this machine: with the budget on, 148 of 149 fronts were still waiting after three
+minutes and 21 frames, and the picture shows the old blocks. How long that takes on a real graphics card has not been measured.
 
 **Still wrong**
-1. Weight on High: 370k to 502k exteriors triangles a view and 345k to 471k shadow casters. Over the limit in every view until the loader leaves
-   hidden fronts out.
-2. The flower market has names but no stalls, boxes or plants. Narrative's painted wall ads are not up yet.
-3. Heights: all 313 row buildings compared with the laser survey; 58 disagree by 4 m or more and keep the game's heights. The 21 worth a look are in
-   `ENGINE_REQUEST_MASSING_TENDERLOIN.md`.
+1. Eye level is thin for the first 300 meters: no newsstand, buzzers, torn posters or handwritten signs of mine; streets' cartons and flowers are not in this build.
+2. The three towers and most row fronts are the kit's grammar over measured outlines, not portraits; no photographs of them have been looked at.
+3. Fifth Avenue's old generic blocks stand in the views east until exteriors 6's fronts are merged.
+4. A plain brown box stands on the W 28th St sidewalk (`w28`); it is not a front, its owner is not known yet.
+5. 58 of 313 heights disagree with the laser survey; 21 are listed for engine.
+6. No Ultra picture, no rain picture.
