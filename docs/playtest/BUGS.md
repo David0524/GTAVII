@@ -14,6 +14,13 @@ Build played: engine `654e2fa9`, seed 1974, WebGL2 Low, 960x540 unless said. Sof
 | B06 | Settings that do nothing are offered with "Takes effect in a later update" (Sprint, Aim, Hold delay, Tap assist…) | 2/2 | UI | open; hide them until they work |
 | B07 | Settings from the title shows $40.00, a street, a clock and "Esc Resume" before any game exists | 4/4 | UI | open, small |
 
+## Seen once: not reported until a second try confirms them
+- Taking a car from its driver bare-handed goes out on the police radio as "a car stolen at gunpoint" (heard once; `police.ts:767` has one phrase for every carjacking). Gameplay.
+- "Press E to talk." and "E Take cover" show while driving. UI, gameplay.
+- Mayhew follows the stolen car on foot during Mission 1 and does not get in. `img/P_drive_companion_on_foot.jpg`. Gameplay.
+- A woman punched in the street runs, then is strolling again within seconds about 5 m away; the woman next to her does not react. Sim, gameplay.
+- F9 is quick load (UI) and also the developer overlay (engine). From the code, not pressed yet.
+
 ## Steps
 - **B00** New game, skip the scene, Esc → System → Saves → Slot 1 → Save, reload the page, Continue. The save says M1 is `active`; `MissionRuntime` only begins `available` missions and nothing resumes an active one. By the code autosaves carry the same state (every 90 s and on leaving), but only a manual save was tried. Fix: `src/mission/MissionRuntime.ts` (`capture`, `loaded`, `resumeSaved`) and a `mission` save section in `src/main.ts`; test `tests/missionSaved.test.ts`. A main mission resumes at its saved objective, or from the top for an older save. Not yet played: a save made late in M1 (inside the Corwin, in the fight). Pictures: `img/B00_*`.
 - **B01** Title → Settings (or Profiles & saves). The hub is a 34–62% dark sheet and nothing hides the title below it. Fix: `src/ui/theme.css`. Pictures: `img/B01_settings_before.jpg`, `img/B01_settings_after.jpg`.
