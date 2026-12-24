@@ -13,7 +13,7 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 | [737](737.md) | Ninth to Tenth Avenue, W 39th to W 40th: Ninth Avenue front, W 39th and W 40th near it | 16 | 0 | 8 | 7 | 1 | 0 | 12 | 0 |
 | [744](744.md) | Eighth to Ninth Avenue, W 20th to W 21st: W 21st Street and the avenues | 16 | 0 | 0 | 16 | 0 | 0 | 0 | 0 |
 | [745](745.md) | Eighth to Ninth Avenue, W 21st to W 22nd: whole block | 51 | 0 | 0 | 51 | 0 | 0 | 0 | 0 |
-| [746](746.md) | Eighth to Ninth Avenue, W 22nd to W 23rd: most of the block | 37 | 0 | 0 | 37 | 0 | 0 | 2 | 0 |
+| [746](746.md) | Eighth to Ninth Avenue, W 22nd to W 23rd: most of the block | 37 | 0 | 0 | 37 | 0 | 0 | 1 | 0 |
 | [747](747.md) | Eighth to Ninth Avenue, W 23rd to W 24th (Penn South): whole block | 2 | 0 | 0 | 2 | 0 | 0 | 0 | 0 |
 | [748](748.md) | Eighth to Ninth Avenue, W 24th to W 25th (Penn South): the two low buildings | 2 | 0 | 0 | 2 | 0 | 0 | 0 | 0 |
 | [749](749.md) | Eighth to Ninth Avenue, W 25th to W 26th (Penn South): whole block | 6 | 0 | 0 | 6 | 0 | 0 | 1 | 0 |
@@ -44,7 +44,7 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 | [814](814.md) | Seventh Avenue to Broadway, W 38th to W 39th: whole block | 2 | 1 | 0 | 1 | 0 | 0 | 1 | 0 |
 | [815](815.md) | Seventh Avenue to Broadway, W 39th to W 40th: whole block | 1 | 1 | 0 | 0 | 0 | 0 | 1 | 0 |
 | [829](829.md) | Broadway to Sixth Avenue, W 27th to W 28th: whole block | 26 | 0 | 0 | 26 | 0 | 0 | 19 | 0 |
-| **All** | | **626** | 25 | 70 | 514 | 9 | 8 | 326 | 0 |
+| **All** | | **626** | 25 | 70 | 514 | 9 | 8 | 325 | 0 |
 
 ## Checked by the lead
 

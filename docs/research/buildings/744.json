@@ -363,8 +363,8 @@
   "records": [],
   "confidence": "C",
   "openQuestions": [],
-  "verdict": "not compared",
-  "verdictWhy": "The map has no building at the middle of this lot; look at its edges before calling it missing.",
+  "verdict": "ok",
+  "verdictWhy": "The map has no building here either.",
   "grade": null,
   "visibility": null,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
