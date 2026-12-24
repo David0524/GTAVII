@@ -1,4 +1,4 @@
-/** What the signs on 42nd Street say: narrative's content/signs_deuce.json (632e30c8a), copied here because facades are built in a worker without
+/** What the signs on 42nd Street say: narrative's content/signs_deuce.json (632e30c8a; the south side 2f4e24070), copied here because facades are built in a worker without
  *  the content files. Stroke letters know A to Z, 0 to 9, & $ ¢ ' . - and ?; a middle dot in the source is a break between two parts. */
 export interface Bill { name: string; blade: string; lines: string[]; over: string }
 export const BILLS = {
@@ -11,6 +11,8 @@ export const BILLS = {
   valor: {"name": "LITTLE VALOR", "blade": "VALOR", "lines": ["HELL HAS NO HUBCAPS", "RENALDO COLLECTS", "A COFFIN FULL OF LIRA"], "over": "ACTION  WESTERNS  ALL SEATS $1"},
   rotterdam: {"name": "NEW ROTTERDAM", "blade": "ROTTERDAM", "lines": ["SHERIFF OF PARAMUS", "TURNPIKE NUNS", "THE TOLL COLLECTOR"], "over": "BALCONY OPEN  MOSTLY"},
   palisade: {"name": "PALISADE", "blade": "PALISADE", "lines": ["THE GIANT CLAM", "BRAIN WON'T MOVE OUT", "ACCOUNTANT WITH ONE FIST"], "over": "3 FEATURES  SLEEP AT OWN RISK"},
+  equality: {"name": "EQUALITY", "blade": "", "lines": ["ONE-LUNG BOXER OF NYACK", "BULLETS DON'T TIP", "NO PARKING ON SUNDAY"], "over": "SECOND RUN  SAME BULLETS"},
+  glee: {"name": "", "blade": "", "lines": ["THE NIGHT PLUMBER", "OVERTIME AT THE OFFICE", "HOUSE CALLS ONLY"], "over": "ADULTS ONLY  NO REFUNDS"},
   ballyhoo: {"name": "BALLYHOO", "blade": "BALLYHOO", "lines": ["HOT ASPHALT", "SWITCHYARD", "MOTORCYCLE WIDOWS"], "over": "FIRST RUN  SECOND THOUGHTS"},
 } satisfies Record<string, Bill>;
 /** shop signs: name, second line */
@@ -19,6 +21,11 @@ export const SHOP_SIGNS = {
   silver_flipper: ["SILVER FLIPPER", "AMUSEMENTS"],
   sharpshooters: ["DEAD-EYE", "SHOOTING GALLERY"],
   playtorium: ["PLAYTORIUM", "SKILL GAMES"],
+  hobarts_museum: ["HOBART'S MUSEUM", "WONDERS BELOW"],
+  rococo: ["ROCOCO BURLESK", "5 SHOWS DAILY"],
+  glee: ["GLEE 42ND", "ADULTS ONLY"],
+  teletrack: ["TELETRACK", "42ND ST BRANCH"],
+  back_issue: ["BACK ISSUE BOOKS", "MAGAZINES"],
   photo_booth_row: ["FOUR FOR A QUARTER", "PHOTOS"],
   empire_skeeball: ["LUCKY ALLEY", "ROLL A BALL"],
   grandee_cafeteria: ["GRANDEE CAFETERIA", "ALL NIGHT"],
