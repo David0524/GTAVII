@@ -10,7 +10,7 @@
  */
 import { INCANDESCENT_GAIN, INCANDESCENT_RANGE, LAMP_RANGE } from '../../world/lampField';
 import { fromS8, GROUND_RANGE, groundOf, LAYER_BYTES, SKY_BYTES, sunBlend, type GiGrid, type GiHeader } from './format';
-import { A_MIN, A_STOPS, FADE, type GiLight, type GiRecords } from './relight';
+import { A_MIN, A_STOPS, BACK, FADE, type GiLight, type GiRecords } from './relight';
 
 export type BoxName = 'near' | 'far' | 'walls' | 'high';
 export interface Box { name: BoxName; /** probes across, up, across */ dims: [number, number, number]; cell: [number, number, number]; /** first probe's height above the ground */ y: number; /** texel of channel 0's probe (0, 0, 0), and the step to the next channel */ base: [number, number, number]; step: [number, number, number] }
@@ -154,7 +154,7 @@ export function sampleBox(tex: Uint8Array, B: Box, x: number, y: number, z: numb
       const d = [m & 1, (m >> 1) & 1, m >> 2], w = d.reduce((s, v, e) => s * (v ? f[e] - i0[e] : 1 - (f[e] - i0[e])), 1); if (!w) continue;
       const [tx, ty, tz] = [i0[0] + d[0], Math.min(B.dims[1] - 1, i0[1] + d[1]), i0[2] + d[2]].map((v, e) => v + B.base[e] + c * B.step[e]), o = ((tz * TEX.h + ty) * TEX.w + tx) * 4; for (let e = 0; e < 4; e++) q[e] += (tex[o + e] / 255) * w;
     }
-    out[c] = 2 ** (q[0] * A_STOPS + A_MIN) * Math.max(0, 1 + 2 * ((q[1] - 0.498) * n[0] + (q[2] - 0.498) * n[1] + (q[3] - 0.498) * n[2]));
+    out[c] = 2 ** (q[0] * A_STOPS + A_MIN) * Math.max(BACK, 1 + 2 * ((q[1] - 0.498) * n[0] + (q[2] - 0.498) * n[1] + (q[3] - 0.498) * n[2]));
   }
   return out;
 }

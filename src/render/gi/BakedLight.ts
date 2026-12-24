@@ -17,7 +17,7 @@ import type { Atmosphere } from '../../world/Atmosphere';
 import { exactMinutes } from '../../world/Clock';
 import { lampUniforms } from '../lampLight';
 import type { GiReply, GiRequest } from './relightWorker';
-import { A_MIN, A_STOPS, type GiLight } from './relight';
+import { A_MIN, A_STOPS, BACK, type GiLight } from './relight';
 import { BOXES, eyeStops, FADE_W, footprint, Lead, nightStops, placeAt, RADIUS, TEX, type Box, type BoxName, type Place } from './window';
 import { GROUND_MIN, GROUND_RANGE } from './format';
 
@@ -167,7 +167,7 @@ export class BakedLight {
   /** light at P (its y from the ground) in one box, for normal n; w: from direction r */
   private sample(b: BoxName, P: N, n: N, r?: N): N {
     const B = BOXES[b], c2: N = this.wrap(B, P), y: N = clamp(P.y.sub(B.y).div(B.cell[1]), 0, B.dims[1] - 1).add(0.5), q: N = vec3(c2.x, y, c2.y).add(vec3(...B.base)).toVar();
-    const ch = (c: number): N => { const s: N = (texture3D(this.tex, q.add(vec3(...(B.step.map((v) => v * c) as [number, number, number]))).div(vec3(TEX.w, TEX.h, TEX.d))) as N).level(0); const a: N = exp2(s.x.mul(A_STOPS).add(A_MIN)), b: N = s.yzw.sub(127 / 255).mul(255 / 127), e = (d: N): N => a.mul(max((float(1) as N).add(dot(b, d)), 0)); if (r) back.addAssign(e(r).mul(LUM[c])); return e(n); };
+    const ch = (c: number): N => { const s: N = (texture3D(this.tex, q.add(vec3(...(B.step.map((v) => v * c) as [number, number, number]))).div(vec3(TEX.w, TEX.h, TEX.d))) as N).level(0); const a: N = exp2(s.x.mul(A_STOPS).add(A_MIN)), b: N = s.yzw.sub(127 / 255).mul(255 / 127), e = (d: N): N => a.mul(max((float(1) as N).add(dot(b, d)), BACK)); if (r) back.addAssign(e(r).mul(LUM[c])); return e(n); };
     const back: N = float(0).toVar(), rgb: N = vec3(ch(0), ch(1), ch(2)).toVar();
     return vec4(rgb, back);
   }

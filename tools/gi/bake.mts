@@ -48,7 +48,7 @@ const bvh = buildBvh(P, I); log(`bvh: ${bvh.node.length / 2} nodes`);
 // ---- surfels: random points on every triangle, area-weighted, merged per cell
 let r0 = seed >>> 0; const rnd = () => { r0 = (r0 + 0x6d2b79f5) >>> 0; let t = Math.imul(r0 ^ (r0 >>> 15), 1 | r0); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 let top = -99; for (let x = REGION[0]; x <= REGION[1]; x += 8) for (let z = REGION[2]; z <= REGION[3]; z += 8) top = Math.max(top, heightAt(x, z)); // streets are up to 12 m above Madison's: fine surfels up to 14 m over the highest
-const near = [REGION[0] - 6, REGION[1] + 6, REGION[2] - 6, REGION[3] + 6, 14 + top], table = makeTable(21, near), pts: number[] = [], cnt: number[] = [], alb: number[] = [], wgt: number[] = [], leafs: number[] = [];
+const near = [REGION[0] - 6, REGION[1] + 6, REGION[2] - 6, REGION[3] + 6, 14 + top], table = makeTable(22, near), pts: number[] = [], cnt: number[] = [], alb: number[] = [], wgt: number[] = [], leafs: number[] = [];
 let ns = 0;
 for (let t = 0; t < nt; t++) {
   if (area[t] < 1e-7) continue;
