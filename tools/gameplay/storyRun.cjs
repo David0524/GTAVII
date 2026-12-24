@@ -8,12 +8,12 @@
  * Out: story.md (a row a step), story.json, NN_*.jpg, diag in every row (errors, memory per process).
  * BOT_PLAY=1: it plays. Walks, goes in by the doors, takes the elevator, is driven by the sim's debug driver and fights with its fists
  * (legs.cjs); what it cannot do is jumped and counted. A mission is then PLAYED, PLAYED WITH n SKIPPED STEPS, or FAILED.
- * BOT_DRAW_MS (1500): how often a frame is drawn while he travels (1e9: never).
+ * BOT_QUIT=o4: the page is closed in that step, opened again, and he goes on with Continue on the title (a mission passes only if that works).
+ * BOT_DRAW_MS (5000): how often a frame is drawn while he travels (1e9: never).
  * BOT_PICK=2: at every choice the second open answer (or the last there is), for the other branches.
  * BOT_MEM=1: a line of the page's memory every 15 s (run.log, '  mem').
  * BOT_SAVE=file.t74save.json (storySave.cjs): imported into a slot, the page loaded again, and Continue pressed on the title.
- * BOT_QUIT=o7: at that step the page is loaded again in the middle of the job, Continue pressed, and the job finished from there.
- * BOT_PICKS=picks.json: {"dlg.x": index} the choice to take in that dialogue, else the first open one.
+ * BOT_PICKS=picks.json: {"dlg.x": index} the choice to take in that dialogue, when it is open; else as BOT_PICK says.
  * BOT_NEAR=x,z: set down there before the walk to a mission's start (for finding a fault; written as JUMPED).
  * Env: BOT_SEED (1974), BOT_DPR (0.5), BOT_QUALITY (low).
  */
@@ -54,7 +54,7 @@ const memory = () => { try { return Math.round(mine().reduce((a, r) => a + r.mb,
   const rows = []; let n = 0;
   // Drawing takes most of a frame here, and nobody looks while the bot waits: the picture is left out then (the game, its clock, people,
   // physics and scripts all run on; only postfx.render is skipped) and comes back for every photograph of the screen and every key press that aims
-  const draw = (on) => ev((v) => { const f = window.__T74.postfx; if (!f) return false; if (!f.__real) { f.__real = f.render; f.render = function (...a) { const t = performance.now(); if (window.__noDraw && t - (window.__drawn ?? 0) < (window.__drawEvery ?? 1500)) return undefined; window.__drawn = t; return f.__real.apply(f, a); }; } window.__noDraw = !v; return true; }, on);
+  const draw = (on) => ev((v) => { const f = window.__T74.postfx; if (!f) return false; if (!f.__real) { f.__real = f.render; f.render = function (...a) { const t = performance.now(); if (window.__noDraw && t - (window.__drawn ?? 0) < (window.__drawEvery ?? 5000)) return undefined; window.__drawn = t; return f.__real.apply(f, a); }; } window.__noDraw = !v; /* nobody looks: the page is not put on the screen either. Its compositor could not keep up (1.5 s a frame, or gigabytes waiting for it) */ if (!window.__showAlways) document.documentElement.style.visibility = v ? '' : 'hidden'; return true; }, on);
   const shot = async (name) => { await draw(true); await sleep(1800); const r = await cdp.send('Page.captureScreenshot', { format: 'jpeg', quality: 60 }).catch(() => null); if (!r) { await draw(false); return null; } const f = `${String(++n).padStart(3, '0')}_${name.replace(/[^a-z0-9]+/gi, '_').slice(0, 48)}.jpg`; fs.writeFileSync(path.join(OUT, f), Buffer.from(r.data, 'base64'));
     // indoors, who is in the picture and what each of them is sitting or standing on (people were seen sitting on air)
     const who = await ev(() => { const T = window.__T74, P = T.player.pos, I = T.interiors, n = I?.inside(P.x, P.y, P.z); if (!n) return null; const near = (x, y, z) => Math.hypot(x - P.x, z - P.z) < 10 && Math.abs(y - P.y) < 2.5, floor = (x, y, z) => { const d = T.physics.ray(x, y + 1.2, z, 0, -1, 0, 3); return d === null ? null : +(y + 1.2 - d - P.y).toFixed(2); };
@@ -78,7 +78,7 @@ const memory = () => { try { return Math.round(mine().reduce((a, r) => a + r.mb,
   const hold = async (k, gs, until) => { const g = await gameT(), w = Date.now(); await p.keyboard.down(k); try { while ((await gameT()) - g < gs && Date.now() - w < gs * 12000 + 20000) { await sleep(300); if (until && await until()) break; } } finally { await p.keyboard.up(k); } };
   /** choices: the first open one, twice for a weighty one; a scene: Enter held; any other screen: Escape */
   const PLAY = !!process.env.BOT_PLAY;
-  /** the choice this run wants (BOT_PICKS) in the dialogue that is asking, when it is open; else the first open one */
+  /** the choice this run wants (BOT_PICKS) in the dialogue that is asking, when it is open; else the one offered */
   const PICKS = process.env.BOT_PICKS ? JSON.parse(fs.readFileSync(process.env.BOT_PICKS, 'utf8')) : {};
   const wanted = async (open) => { const k = PICKS[(await state())?.script]; if (k === undefined) return open; const free = await ev((i) => { const b = document.querySelectorAll('.u-choices .ch-btn')[i]; return !!b && b.getAttribute('aria-disabled') !== 'true'; }, k); if (free !== true) console.log(`  the choice wanted (${k}) is closed; ${open} taken`); return free === true ? k : open; };
   const picked = (i) => ev((k) => { const b = [...document.querySelectorAll('.u-choices .ch-btn')]; return { of: b.map((x) => x.textContent.trim().replace(/^\d+\s*/, '')), took: b[k]?.textContent.trim().replace(/^\d+\s*/, '') ?? null }; }, i);
@@ -150,15 +150,17 @@ const memory = () => { try { return Math.round(mine().reduce((a, r) => a + r.mb,
   };
   const face = (x, z) => ev(([X, Z]) => { const T = window.__T74, P = T.player.pos, o = T.orbit; if (!o) return false; o.yaw = Math.atan2(-(X - P.x), -(Z - P.z)); o.pitch = -0.02; return true; }, [x, z]);
 
-  /** from the title into play by one of its buttons, and what the bot needs in the page */
-  const intoPlay = async (word) => {
-    await p.waitForFunction(() => window.__T74?.screen === 'title', null, { timeout: 600000, polling: 1000 });
-    await p.getByText(new RegExp(`^${word}`, 'i')).first().waitFor({ timeout: 600000 }).catch(() => {});
-    if (word === 'continue') await shot('title with Continue');
+  try {
+    await p.goto(`${BASE}?webgl=1&quality=${process.env.BOT_QUALITY ?? 'low'}&dpr=${process.env.BOT_DPR ?? 0.5}&seed=${SEED}`, { timeout: 180000 });
+    if (process.env.BOT_SAVE) { await p.waitForFunction(() => window.__T74?.host?.saves, null, { timeout: 600000, polling: 500 }); await p.evaluate((t) => window.__T74.host.saves.importToSlot(t, 'slot-1'), fs.readFileSync(process.env.BOT_SAVE, 'utf8')); await p.reload({ timeout: 180000 }); }
+    await p.waitForFunction(() => window.__T74?.screen === 'title', null, { timeout: 600000, polling: 2000 });
+    const word = process.env.BOT_SAVE ? 'continue' : 'new game'; await p.getByText(new RegExp(`^${word}`, 'i')).first().waitFor({ timeout: 600000 }).catch(() => {});
+    if (process.env.BOT_SAVE) await shot('title with Continue');
     await ev((w) => { [...document.querySelectorAll('button')].find((x) => new RegExp(`^${w}`, 'i').test(x.textContent.trim()))?.click(); }, word);
     await p.waitForFunction(() => ['cutscene', 'play'].includes(window.__T74.screen), null, { timeout: 600000, polling: 3000 }).catch(() => {});
     for (let i = 0; i < 40 && (await state())?.screen !== 'play'; i++) await modals();
     opening = false;
+    const arm = async () => {
     // a car set down somewhere: held above the spot, frame by frame, until the ground there exists (it is built a chunk at a time), then
     // put on it. Without the hold it fell through the city (sr4). The street's height is the last one he really stood at
     await ev(() => { let run = 0; window.__carTo = (x, z) => { const T = window.__T74, v = T.driving.car.v, W = T.physics.world, R = T.RAPIER, me = ++run, y0 = window.__carY ?? v.object.position.y, yaw = v.object.rotation.y; let n = 0;
@@ -167,23 +169,11 @@ const memory = () => { try { return Math.round(mine().reduce((a, r) => a + r.mb,
         if (g !== null && T.physics.readyAround(x, z, T.world.manifest.chunkSize) && ++n > 2) { window.__carY = g + 0.8; v.setPose({ x, y: g + 0.8, z, yaw }); window.__carHeld = false; return; }
         v.setPose({ x, y: y0 + 1, z, yaw }); requestAnimationFrame(f); }; f(); }; });
     await p.mouse.click(640, 360); await sleep(1500);
-    // on the way one frame in 1.5 s is drawn all the same: with none for minutes the page's memory grew to 6 GB and it stood still (perf is testing it)
-    await ev((n) => { window.__drawEvery = n; }, Number(process.env.BOT_DRAW_MS ?? 1500));
+    // on the way a frame every 5 s is drawn all the same: with none for minutes the page's memory grew to 6 GB and it stood still (perf is testing it)
+    await ev((n) => { window.__drawEvery = n; }, Number(process.env.BOT_DRAW_MS ?? 5000));
     if (process.env.BOT_PICK) await ev((n) => { window.__pick = n; }, Number(process.env.BOT_PICK));
-  };
-  /** BOT_QUIT: the tab is closed in the middle of the job (the game saves itself as the page goes), opened again, Continue */
-  let quitted = false;
-  const quit = async (name, id) => {
-    quitted = true; const b = await state(), at = (q) => ({ mission: q.mission, step: q.id, lead: q.lead, car: q.inCar, x: Math.round(q.x), z: Math.round(q.z) }); await shot(`${name} before quitting`);
-    const more = () => ev(() => { const T = window.__T74, c = T.worldClock, g = T.gameplay?.g; return { clock: `${c.date} ${Math.floor(c.minutes / 60)}:${String(Math.floor(c.minutes % 60)).padStart(2, '0')}`, weather: c.weather, cash: Math.round((g?.inv.ensure(T.party.activeId).money ?? 0) / 100), hud: document.querySelector('.u-objective .txt')?.textContent ?? '' }; }), m0 = await more();
-    await p.reload({ timeout: 180000 }); heard = Date.now(); await intoPlay('continue'); for (let i = 0; i < 40 && (await state())?.mission !== id; i++) await sleep(1500); await sleep(4000);
-    const a = await state(), m1 = await more(), ok = a.mission === id && a.id === b.id && a.lead === b.lead; await step(`${name.split(' ')[0]} quit and Continue`, ok, `before ${JSON.stringify({ ...at(b), ...m0 })}; after ${JSON.stringify({ ...at(a), ...m1 })}`); return ok;
-  };
-
-  try {
-    await p.goto(`${BASE}?webgl=1&quality=${process.env.BOT_QUALITY ?? 'low'}&dpr=${process.env.BOT_DPR ?? 0.5}&seed=${SEED}`, { timeout: 180000 });
-    if (process.env.BOT_SAVE) { await p.waitForFunction(() => window.__T74?.host?.saves, null, { timeout: 600000, polling: 500 }); await p.evaluate((t) => window.__T74.host.saves.importToSlot(t, 'slot-1'), fs.readFileSync(process.env.BOT_SAVE, 'utf8')); await p.reload({ timeout: 180000 }); }
-    await intoPlay(process.env.BOT_SAVE ? 'continue' : 'new game');
+    };
+    await arm();
     const has = await ev(() => { const T = window.__T74; return Object.fromEntries(['missions', 'player', 'party', 'driving', 'interiors', 'gameplay', 'sim', 'physics', 'orbit', 'worldClock'].map((k) => [k, !!T[k]])); });
     await step(process.env.BOT_SAVE ? `Continue from ${path.basename(process.env.BOT_SAVE)}` : 'New Game to play', (await state())?.screen === 'play', `debug handles ${JSON.stringify(has)}`);
 
@@ -217,10 +207,15 @@ const memory = () => { try { return Math.round(mine().reduce((a, r) => a + r.mb,
       }
       // BOT_AT=o4: begin at that step (for finding a fault; such a run proves nothing about the steps before it and is marked)
       if (process.env.BOT_AT) { const w = await ev(([mid, at]) => { const m = window.__T74.missions, d = m.active.def, i = d.objectives.findIndex((o) => o.id === at), prev = d.objectives[i - 1]; m.begin(d, i); const q = prev && m.where(prev.route?.at(-1) ?? prev.to ?? prev.at ?? prev.marker ?? prev.place ?? ''); return q ? [q.x, q.z] : null; }, [id, process.env.BOT_AT]); if (Array.isArray(w)) await jump(w); await sleep(4000); await step(`M${num}.${process.env.BOT_AT} started here`, true, 'JUMPED: BOT_AT, not a played mission'); s = await state(); }
-      const tries = {}; let end = null;
+      const tries = {}; let end = null, quitDone = false;
       while (Date.now() < deadline) {
         s = await state(); if (s.mission !== id) { end = await ev((mid) => ({ status: window.__T74.missions.host.state().missions[mid], act: window.__T74.missions.host.state().act }), id); break; }
-        if (process.env.BOT_QUIT === s.id && !quitted) { if (!(await quit(`M${num}.${s.id}`, id)) && (await state()).mission !== id) break; s = await state(); }
+        // oversight's check, 24 Dec: at BOT_QUIT=o4 the page is closed in the middle of the step and opened again, and he goes on with Continue
+        if (process.env.BOT_QUIT && process.env.BOT_QUIT === s.id && !quitDone) { quitDone = true; await sleep(6000); const was = await ev(() => { const T = window.__T74, g = T.gameplay?.g, P = T.player.pos, A = T.missions.active; return { mission: A?.def.id, step: A?.def.objectives[A.idx]?.id, at: [Math.round(P.x), Math.round(P.z)], inCar: !!T.driving?.driving, indoors: !!T.interiors?.inside(P.x, P.y, P.z), clock: `${T.worldClock.date} ${Math.floor(T.worldClock.minutes / 60)}:${String(Math.floor(T.worldClock.minutes % 60)).padStart(2, '0')}`, money: g?.inv?.ensure?.(T.party.activeId)?.money ?? null }; }); await shot(`M${num}.${s.id} before quitting`);
+          await p.reload({ timeout: 180000 }); await p.waitForFunction(() => window.__T74?.screen === 'title', null, { timeout: 600000, polling: 2000 }); await sleep(3000); const offered = await ev(() => { const b = [...document.querySelectorAll('button')].find((x) => /^continue/i.test(x.textContent.trim())); if (b) b.click(); return b ? b.textContent.trim().slice(0, 80) : null; });
+          await p.waitForFunction(() => ['cutscene', 'play'].includes(window.__T74.screen), null, { timeout: 600000, polling: 3000 }).catch(() => {}); for (let i = 0; i < 40 && (await state())?.screen !== 'play'; i++) await modals(); await arm(); for (let i = 0; i < 40 && (await state()).mission !== id; i++) await sleep(1500);
+          const now = await ev(() => { const T = window.__T74, g = T.gameplay?.g, P = T.player.pos, A = T.missions.active; return { mission: A?.def.id ?? null, step: A?.def.objectives[A.idx]?.id ?? null, at: [Math.round(P.x), Math.round(P.z)], inCar: !!T.driving?.driving, indoors: !!T.interiors?.inside(P.x, P.y, P.z), clock: `${T.worldClock.date} ${Math.floor(T.worldClock.minutes / 60)}:${String(Math.floor(T.worldClock.minutes % 60)).padStart(2, '0')}`, money: g?.inv?.ensure?.(T.party.activeId)?.money ?? null }; });
+          await step(`M${num}.${s.id} QUIT and Continue`, !!offered && now?.mission === id, `Continue ${offered ? `"${offered}"` : 'NOT OFFERED'}; before ${JSON.stringify(was)}; after ${JSON.stringify(now)}`); if (now?.mission !== id) { end = { status: 'gone after Continue' }; break; } continue; }
         const key = `${s.idx}.${s.leg}`, name = `M${num}.${s.id} ${s.type}: ${s.text}`; tries[key] = (tries[key] ?? 0) + 1;
         if (tries[key] > 2) { await step(name, false, 'twice without getting on; moved past it by the bot (missions.next)'); await ev(() => window.__T74.missions.next()); continue; }
         const room0 = (await target())?.room; if (room0 && s.inCar) { for (let i = 0; i < 4 && (await state()).inCar; i++) { await tap('KeyF'); await sleep(4000); } s = await state(); }

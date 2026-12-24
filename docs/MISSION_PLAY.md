@@ -5,25 +5,10 @@ Branch `claude/mission-play-74`. Split (oversight, 24 Dec): gameplay has M1, M2,
 
 ## The set that is played
 
-| Part | Commit |
-|---|---|
-| engine | d8ce430f |
-| gameplay (merged) | 867aab13 |
-| interiors | a47533dd |
-| sim | 750b1cd0 |
-| crowd (brings characters 792250e2e) | c3077b8a |
-| narrative | 64a26b11 |
-| UI and cutscenes (brings gameplay's patches up to 62) | a42eeb91 |
-| gameplay patches on top | 63 to 82 |
+Since 24 Dec, 01:40 UTC: gameplay's shared set, branch `claude/gameplay-74-set`, listed in `docs/requests/SET.md` (set 1, 5913740a: patches to 84).
+Before that: a368d8d9 on this branch (patches to 82), which M3's run 3 still plays.
 
-Merged in this order onto the engine. Conflicts, and what was kept:
-- `IK.ts`, `CrowdRenderer.ts`, `src/gameplay/**`: this side (newer versions of the same fixes; `src/gameplay` is identical to the gameplay branch).
-- `PlayerController.teleport`: both sides' resets.
-- `src/main.ts`, mission host: UI's `scene:` line and the newest patch's `stage:` line.
-
-Game code of the set: a368d8d9. Do not use crowd 58416a8b7 (withdrawn).
-
-## Checks of the set
+## Checks of a368d8d9 (those of the shared set are in SET.md)
 
 | Check | Result |
 |---|---|
