@@ -1,10 +1,11 @@
 # The loading patch: one page for the review
 
-Branch claude/loading-74, on engine's story step (619a1846, 9.4.1 underneath).
+Branch claude/loading-74, with engine's 9.4.2 (60d39b9a) merged in.
 
-**What the player gets.** 24 MB waited for before first control instead of 118 (High and Ultra; Low 19.5 instead of 31), the menu after 2 to 3 s instead
-of 7.7 at 100 Mbit, and 0.9 MB when they come back after an update that changed only code (measured on an earlier version). The full textures follow behind
-the menu, the nearest first and roofs last: the total stays about the same.
+**What the player gets.** About 25 MB waited for before first control instead of 118 (one run each on this version: Ultra WebGPU 25.2, High WebGL2 24.5; Low 19.9
+on the merge just before it, instead of 31). The menu after 2 to 3 s instead of 7.7 at 100 Mbit, and 0.9 MB when they come back after an update that changed only
+code (measured on an earlier version). The full textures follow behind the menu, the nearest first and roofs last: the total stays about the same.
+**Ultra is 0.2 MB over its goal of 25.** Movement's change (anims_ambient.bin no longer at the start) takes 0.9 off.
 
 **What it changes**
 1. *Build step* `tools/load/first.ts` (in `build` and `build:fast`): cuts a small first file out of each large texture, bit for bit the file's own
@@ -21,14 +22,18 @@ the menu, the nearest first and roofs last: the total stays about the same.
 6. *vite.config.ts* `tools/load/rapierWasm.ts`: the physics wasm is a file instead of base64 text, same bytes.
 7. *vite.config.ts* `tools/load/planes.ts`, *characters/format.ts*: character files are laid out by byte planes, which brotli packs better; the same bytes
    after reading. `PLANES=0` builds without.
-8. *engine/nearStreet.ts* (new), *render/buildBudget.ts*, *characters/prebuild.ts*: nobody gets control before what stands within 60 m has been drawn, for at
-   most 5 s. The console says how it went: `[near street] at the card: 108 of 108 meshes within 60 m drawn, waited 1.2 s; ...`.
-   A jump in play (a save, a retry, the hospital, the precinct, the subway; `engine/jumpCover.ts`) goes black on its first frame, through UI's veil, until
-   the blocks there have arrived and what stands within 60 m is drawn, for at most 5 s once the ground stands. After 0.7 s UI's card with the moving rule shows. `?jumpcover=0` turns it off.
+8. *engine/nearStreet.ts* (in 9.4.2 already; new here:) it also waits for blocks and new fronts that still show their plain shell (`World.shellsNear`), a scene's first
+   picture for those within 200 m. 5 s, or on a slow machine until 40 pictures were drawn, 20 s at most. castReady keeps its yes while UI asks on.
+   *render/asyncLinks.ts*: programs it waits for are linked first; without background compiling, links get a share of the frame instead of 6 ms.
+   *engine/jumpCover.ts*: a jump in play (a save, a retry, the hospital, the precinct, the subway) goes black on its first frame, through UI's veil, until the street
+   there is drawn, by the same rule. After 0.7 s UI's card with hour, corner and moving rule. `?jumpcover=0` turns it off.
+   The console says how it went: `[near street] at the card: 108 of 108 meshes within 60 m drawn, waited 1.2 s, 70 frames; ...`.
    *render/MaterialLibrary.ts* `loadLayers`: any texture array from small first files, the full ones later; for streets' ground, not called yet.
+   *vehicles/gen/materials.ts*: only the map asked for is fetched. Asking for the rust fetched all seven JPEGs, 4.7 MB on Ultra a second time beside the packs.
 9. *main.ts*: a few lines for 3, 5 and 8, debug fields, imports.
 
-**What was checked**, on 9.4 with this patch (b1e18a7): 440 tests pass, 0 fail (2 known open neck items). A full New Game on High reaches play: WebGL2 28.2 MB
+**What was checked** on this version: 682 of 684 tests pass, 0 fail (2 known open neck items); the sizes above; on the merge just before it the jump on High and
+Low, black on frame 1 and complete when it lifted. Earlier, on 9.4 (b1e18a7): 440 tests pass, 0 fail (2 known open neck items). A full New Game on High reaches play: WebGL2 28.2 MB
 waited for, WebGPU 28.8. Four street pictures against 9.4 are within the difference of two old runs, apart from the swaying figure; Low's three likewise.
 180 upload steps: WebGL2 median 0.6 ms, longest 7.4, 3 over 2 ms, 0.36 ms per MB; WebGPU 0.9, 4.7, 18, 0.58 (software renderer). Six swapped textures
 read back from WebGPU: 0 bytes differ from their files. 10 s without a connection: 82 quiet retries, everything in place afterwards.
@@ -48,5 +53,6 @@ It counts everything the player waits for, new blocks and baked light included. 
   building shaders. On 5 Mbit it is not there at control, by decision: start and sharpen while playing.
 - *Edge, Firefox, Safari, and cards with ASTC or ETC only:* not run.
 - *Shorter time from New game to control:* the two pairs of runs overlap, so no claim.
-- *That 5 s is enough for the 60 m street.* On this machine it is not (a few frames in 5 s); with `?nearhold=120` it completes, 108 meshes in 49 frames.
-  The console line answers it on a real card.
+- *WebGPU with the street complete.* A picture takes 6 s and more here (3 in 20 s), so the cap runs out. On WebGL2 it completes: `?nearhold=120` on High 108 of 108
+  and on Low 65 of 65 meshes, both without waiting. How long a real card needs, the console line tells.
+- *The price of a complete street on a slow machine.* High WebGL2, software renderer, four alternating runs: New game to control 114 and 108 s instead of 90 and 89.
