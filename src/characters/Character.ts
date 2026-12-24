@@ -830,7 +830,7 @@ export class Character {
   /** A melee blow taken on the guard: a short upper-body flinch, no limp, no head snap. */
   blockImpact() { void this.animator.play('block_impact', { blendIn: 0.04 }).catch(() => {}); }
   stop() { this.animator.stop(); }
-  lookAt(target: THREE.Vector3 | null) { this.lookTarget = target ? target.clone() : null; }
+  lookAt(target: THREE.Vector3 | null) { this.lookTarget = target ? target.clone() : null; this.animator.glances = !target; }
   /** Hand IK target in world space; weight blends from the animated hand (0) to the target (1). */
   setHandTarget(side: 'l' | 'r', target: THREE.Vector3 | null, weight = 1) { this.handTargets[side] = target ? target.clone() : null; this.handW[side] = weight; }
   /**

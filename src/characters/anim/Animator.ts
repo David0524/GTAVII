@@ -265,6 +265,9 @@ export class Animator {
   playing(layer: 'full' | 'upper') { for (let i = this.actions.length - 1; i >= 0; i--) { const a = this.actions[i]; if (a.layer === layer && a.target > 0) return a.name; } return null; }
   /** the hips of the standing or walking body, before any action */
   readonly ownPelvis = [0, 0, 0];
+  /** glances while walking (off for whoever is told where to look) */
+  glances = true;
+  private glance = { t: -1.5, len: 1, yaw: 0, nod: 0, side: 1 };
   /** how far a reload has the arms (0..1) */
   get reloadW() { let w = 0; for (const a of this.actions) if (a.layer === 'upper' && a.name.startsWith('reload')) w = Math.max(w, Math.min(1, a.w)); return w; }
   /** how far the full-body actions cover the standing or walking body (0..1) */
@@ -438,6 +441,12 @@ export class Animator {
 
     // a bag steadies the arm it hangs from: it hardly swings (it flew up to the chest in front and behind)
     if (this.p.carry === 'bag' && this.walk >= 0 && moveW > 0.01) { const m = this.lib.mean(this.walk); for (const j of [JI.upperarm_l, JI.lowerarm_l]) slerpJoint(out, m, j, 0.7 * moveW); }
+    // walkers look about: every few seconds a glance to a window, the traffic or somebody passing, the head going 15 to 45 degrees and coming back, the chest a little with it
+    if (this.p.rest?.shift && this.glances) {
+      const g = this.glance; g.t += dt; if (g.t > g.len) { g.t = -(2.5 + 6 * this.roll()); g.len = 0.95 + 1.1 * this.roll(); const side = this.roll() < 0.62 ? g.side : -g.side; g.side = side; g.yaw = side * (0.26 + 0.52 * this.roll() ** 1.5); g.nod = -0.05 + 0.16 * this.roll(); }
+      let free = 1 - Math.max(this.gun.readyW, this.gun.aimW); for (const a of this.actions) free *= 1 - Math.min(1, a.w); const k = g.t > 0 ? sm(0, 0.38, g.t) * (1 - sm(g.len - 0.45, g.len, g.t)) * free * moveW * (1 - sm(2.6, 3.6, Math.abs(this.vz))) : 0;
+      if (k > 0.002) { rotLocal(out, JI.spine_03, 0, g.yaw * 0.12 * k, 0); rotLocal(out, JI.neck_01, 0, g.yaw * 0.4 * k, 0); rotLocal(out, JI.Head, g.nod * k, g.yaw * 0.48 * k, 0); }
+    }
     // the head carried back over the shoulders, the face kept level: the base body was sculpted with it 3 cm ahead of them
     rotLocal(out, JI.neck_01, -NECK_BACK, 0, 0); rotLocal(out, JI.Head, NECK_BACK, 0, 0);
 
