@@ -26,7 +26,7 @@ const name = process.argv[2];
 // topology: every cut that picks triangles is decided on ICT's neutral, not on the identity, so all
 // pool heads keep the same vertices in the same order and one simplified index serves them all
 // (tools/characters/ict-lod.ts --topo). Smaller textures (512), tagged for HeadLibrary.pick.
-const pool = process.argv.includes('--pool');
+const pool = process.argv.includes('--pool'), texOnly = process.argv.includes('--texonly'); // --texonly: repaint the maps, leave the mesh and the index
 const specs = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, pool ? 'ict_pool.json' : 'ict_leads.json'), 'utf8'));
 const spec = pool ? { texSize: 512, ...specs.defaults, ...specs.heads[name] } : specs[name];
 if (!spec) throw new Error(`no ICT ${pool ? 'pool head' : 'lead'} ${name}`);
@@ -381,7 +381,7 @@ const meta = {
 
 // --- textures (procedural; texture.py) -------------------------------------------------------
 const job = {
-  pattern: spec.pattern ?? null, stubble: spec.stubble ?? 0, size: spec.texSize ?? 2048, out: path.join(OUT, id), tone: spec.tone, brow: spec.brow ?? '#141010', iris: spec.iris ?? '#2a1a10', lip: spec.lip ?? null, seed: spec.seed ?? 7,
+  pattern: spec.pattern ?? null, flush: spec.flush, freckles: spec.freckles, stubble: spec.stubble ?? 0, size: spec.texSize ?? 2048, out: path.join(OUT, id), tone: spec.tone, brow: spec.brow ?? '#141010', iris: spec.iris ?? '#2a1a10', lip: spec.lip ?? null, seed: spec.seed ?? 7,
   uv: vUV, orig: vOrig, region: vRegion, pos: Array.from(pos), tris,
   eyes: { L: LEye, R: REye }, lids, eyeY, mouthY,
   // CC0 MakeHuman skin for photographic micro-detail (data/raw, gitignored; licence in the .mhmat)
@@ -390,6 +390,7 @@ const job = {
 const jf = path.join(TMP, `${id}.json`);
 fs.writeFileSync(jf, JSON.stringify(job));
 execFileSync('python3', ['-I', path.resolve(import.meta.dirname, 'ict_tex.py'), jf], { stdio: 'inherit' });
+if (texOnly) { fs.rmSync(path.join(OUT, `${id}_hair.json`)); console.log(id, 'maps repainted'); process.exit(0); }
 const hairJ = JSON.parse(fs.readFileSync(path.join(OUT, `${id}_hair.json`), 'utf8'));
 const blob = writeContainer(meta, { pos: qp, nrm: qn, uv: quv, sj, sw, kind, hair: Uint8Array.from(hairJ.hair), brow: Uint8Array.from(hairJ.brow), idx: n < 65536 ? Uint16Array.from(tris) : Uint32Array.from(tris) },
   // vertex order follows first use in the triangle list, so deltas are small and gzip well
