@@ -15,7 +15,7 @@ fs.mkdirSync(OUT, { recursive: true });
 (async () => {
   const srv = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { cwd: W, stdio: 'ignore', detached: true }), kill = () => { try { process.kill(-srv.pid); } catch {} }; process.on('exit', kill);
   const BASE = `http://localhost:${PORT}/`; for (let i = 0; i < 90; i++) { try { if ((await fetch(BASE)).ok) break; } catch {} await new Promise((r) => setTimeout(r, 500)); }
-  const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 640, height: 360 } });
+  const b = await chromium.launch({ channel: 'chromium', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 640, height: 360 } });
   p.on('pageerror', (e) => console.log('page:', e.message.slice(0, 200)));
   await p.goto(`${BASE}?webgl=1&quality=low&dpr=0.5&seed=1974`, { timeout: 180000 });
   await p.waitForFunction(() => window.__T74?.screen === 'title', null, { timeout: 300000, polling: 1000 });
