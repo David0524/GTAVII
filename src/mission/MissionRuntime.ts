@@ -220,6 +220,8 @@ export interface MissionHost {
   stage?(people: StagePerson[], at: { x: number; z: number }, room: string | null, cell?: string): () => void;
   /** narrative's staging for a dialogue objective (content/scene_staging.json), if it has one */
   staging?(missionId: string, objectiveId: string): SceneStaging | null;
+  /** whom a line is said to: a cast id, 'player', 'other', 'all', 'self', 'phone' (content/talk_eyes.json) */
+  saidTo?(script: string, line: string): string | null;
   /** a photo objective: true once its people can be photographed; its state; its end */
   photoBegin?(o: { subject?: string; with?: string; minScreenFraction?: number; spottedM?: number; /** the subject is a place, not a person */ place?: { x: number; z: number } }): boolean;
   photoState?(): 'pending' | 'taken' | 'spotted' | null;
@@ -492,7 +494,8 @@ export class MissionRuntime {
     if (!ref) return null;
     const p = this.places.resolve(this.interiorsById.get(ref)?.address ?? ref);
     // the room's own street door, not the middle of the block its address names (up to 120 m apart, and across an avenue)
-    const door = this.roomOf(ref.startsWith('loc.') ? `interior.${ref.slice(4)}` : ref);
+    // (Mr. Baek stood on the asphalt of a parking lot down the block: his shop has another name than his place)
+    const door = this.roomOf(ref.startsWith('loc.') ? this.places.place(ref)?.interior ?? `interior.${ref.slice(4)}` : ref);
     return door ? { x: door.x, z: door.z, name: p?.name ?? this.interiorsById.get(ref)?.name ?? ref } : p;
   }
   private rooms = new Map<string, { x: number; z: number; exact: boolean; id: string }>();
@@ -885,7 +888,9 @@ export class MissionRuntime {
   get speaking(): boolean { return this.saying > 0 || !!this.active?.busy; }
   /** who has the word, or had it last, in the scene that is on (the lead too) */
   get speaker(): string | null { return this.active?.busy ? this.voice : null; }
-  private voice: string | null = null;
+  /** whom it is said to, in narrative's words; null: not known */
+  get listener(): string | null { return this.active?.busy ? this.toWhom : null; }
+  private voice: string | null = null; private toWhom: string | null = null;
   /** Who a running scene is with: whoever is speaking, or while the lead speaks, whoever spoke last. The camera turns to him. */
   get scenePartner(): string | null { return this.active?.busy ? this.facing : null; }
   /** The room the running job needs the player in now: its door stays open to him whatever the hour. */
@@ -1309,7 +1314,7 @@ export class MissionRuntime {
         if (!(this.retrying && this.host.skip?.(key))) { // heard before the fail: skip on the retry (its goto still counts)
           this.host.heard?.(key);
           if (l.speaker && l.speaker !== this.host.player().lead) this.facing = l.speaker;
-          this.voice = l.speaker ?? null; this.saying++; try { await this.host.say(l, script); } finally { this.saying--; }
+          this.voice = l.speaker ?? null; this.toWhom = this.host.saidTo?.(script, l.id) ?? null; this.saying++; try { await this.host.say(l, script); } finally { this.saying--; }
           if (!live()) return;
         }
       }
