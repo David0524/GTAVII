@@ -812,7 +812,7 @@ export class MissionRuntime {
   private startScene(a: NonNullable<MissionRuntime['active']>, o: Objective, script: string) {
     this.facing = (this.staged?.key === `${a.def.id}#${a.idx}` ? [...this.staged.who][0] : null) ?? this.heldWho ?? this.companionWho;
     a.busy = true; const idx = a.idx;
-    void this.playScene(script, a, o.id).then(() => { this.facing = null; if (this.active !== a || a.idx !== idx) return; a.busy = false; this.next(); });
+    void this.playScene(script, a, o.id).then(() => { this.facing = null; this.voice = null; if (this.active !== a || a.idx !== idx) return; a.busy = false; this.next(); });
   }
 
   private systemPlaces(o: Objective) {
@@ -868,6 +868,9 @@ export class MissionRuntime {
   private saying = 0;
   /** a line of the story is being said, in a scene or on a walk: the street and the shops keep quiet */
   get speaking(): boolean { return this.saying > 0 || !!this.active?.busy; }
+  /** who has the word, or had it last, in the scene that is on (the lead too) */
+  get speaker(): string | null { return this.active?.busy ? this.voice : null; }
+  private voice: string | null = null;
   /** Who a running scene is with: whoever is speaking, or while the lead speaks, whoever spoke last. The camera turns to him. */
   get scenePartner(): string | null { return this.active?.busy ? this.facing : null; }
   /** The room the running job needs the player in now: its door stays open to him whatever the hour. */
@@ -1276,7 +1279,7 @@ export class MissionRuntime {
         if (!(this.retrying && this.host.skip?.(key))) { // heard before the fail: skip on the retry (its goto still counts)
           this.host.heard?.(key);
           if (l.speaker && l.speaker !== this.host.player().lead) this.facing = l.speaker;
-          this.saying++; try { await this.host.say(l, script); } finally { this.saying--; }
+          this.voice = l.speaker ?? null; this.saying++; try { await this.host.say(l, script); } finally { this.saying--; }
           if (!live()) return;
         }
       }

@@ -35,6 +35,7 @@ import { createGameplay, prefetchGameplayContent, type GameplayGlue } from './en
 import { Elevators, elevatorBanks, type ElevatorBank } from './engine/Elevators';
 import { followStep } from './engine/companionFollow';
 import { npcSeed } from './engine/npcSeed';
+import { createTalkCuts, inTheWay, type Talker } from './engine/talkShot';
 import { arrivalYaw, carTalk, firstPole, frameSide, inFull, phoneSide } from './engine/sceneFrame';
 import { FrameGuard } from './engine/FrameGuard';
 import { bindRandomEvents, type RandomEventNotice } from './engine/RandomEventGlue';
@@ -52,7 +53,7 @@ import { lightPropsByVolume } from './render/irradianceVolume';
 import { createCastPeds } from './engine/CastPeds';
 import { createCombatantBodies } from './engine/CombatantBodies';
 import { createCastBodies, type CastHandle } from './engine/CastBodies';
-import { createCastStage, type StageBody } from './engine/CastStage';
+import { createCastStage, talkerOf, type StageBody } from './engine/CastStage';
 import { streetSpots } from './engine/streetSpot';
 import { ShopTalk, type Bark, type Look } from './engine/ShopTalk';
 import { isDimNight } from './mission/activities';
@@ -1931,8 +1932,22 @@ async function main() {
     const g = gp?.g as unknown as { photoReady?(): boolean } | undefined, a = missions?.active, o = a?.def.objectives[a.idx]; if (o?.type !== 'photo' || !g?.photoReady?.() || !/^(char|npc)\./.test(o.subject ?? '')) return null;
     const p = whereIs(o.subject!), q = o.with ? whereIs(o.with) : null; if (!p) return null; const at = q ? { x: (p.x + q.x) / 2, y: p.y, z: (p.z + q.z) / 2 } : p; return Math.hypot(at.x - player.pos.x, at.z - player.pos.z) < 22 ? at : null;
   };
+  /** a talk on foot is cut like a film's: over the shoulder of who listens to the face of who speaks (engine/talkShot) */
+  const cuts = createTalkCuts(), unseen = new Set<unknown>(); let unseenT = 0;
+  const talkerFor = (who: string): Talker | null => who === '@lead' ? talkerOf(body) : castStage.talker(who) ?? (() => { const c = companions.find((q) => q.ch.object.name.startsWith(`character:${who}:`)); if (c) return talkerOf(c.ch); const p = whereIs(who); return p && { ...p, head: 1.6 }; })();
+  const cutTalk = (dt: number) => {
+    const lead = party.activeId, o = missions?.active?.def.objectives[missions.active.idx], on = !!missions?.scenePartner && !driving?.driving && !call.at && !o?.voice && uiRef.ui?.state === 'play' && mode === 'onfoot' && Math.hypot(player.vel.x, player.vel.z) <= 0.6, me = (w: string | null | undefined) => (w && w === lead ? '@lead' : w ?? null);
+    if (!on) { cuts.off(); orbit.shot = null; unseen.clear(); return; }
+    const by = me(missions!.speaker) ?? (cuts.who || null), to = by === '@lead' ? missions!.scenePartner : '@lead', about: unknown[] = [];
+    const near = (q: { x: number; y: number; z: number }) => Math.abs(q.y - player.pos.y) < 2 && Math.hypot(q.x - player.pos.x, q.z - player.pos.z) < 9;
+    const people = () => { about.length = 0; const out: { x: number; y: number; z: number; id: number; head?: number }[] = []; if (sim) for (const list of [sim.peds, sim.occupants] as readonly (readonly { x: number; y: number; z: number }[])[]) for (const p of list) if (near(p) && !castStage.takes(p.x, p.y, p.z)) { out.push({ x: p.x, y: p.y, z: p.z, id: about.length }); about.push(p); }
+      let k = -1; for (const b of castStage.bodies()) if (b.who !== by && b.who !== to && near(b.at)) out.push({ x: b.at.x, y: b.at.y, z: b.at.z, id: k-- }); for (const c of companions) { const n = c.ch.object.name; if (!(by && n.startsWith(`character:${by}:`)) && !(to && n.startsWith(`character:${to}:`))) { const q = c.ch.object.position; out.push({ x: q.x, y: q.y, z: q.z, id: k-- }); } } return out; };
+    const was = cuts.shot, now = cuts.update(dt, orbit.sinceLooked, by, to, talkerFor, aroundHim, people); orbit.shot = now;
+    if (!now) { unseen.clear(); return; } if (now !== was) { unseen.clear(); unseenT = 0; }
+    if ((unseenT -= dt) <= 0) { unseenT = 0.2; const s = by ? talkerFor(by) : null; if (s) for (const p of people()) if (p.id >= 0 && (inTheWay(p, now.eye, s, 0.42) || Math.hypot(p.x - now.eye.x, p.z - now.eye.z) < 0.6)) unseen.add(about[p.id]); } // who walks through the picture
+  };
   const frameSpeaker = (dt: number) => {
-    onCall(dt); frameFromCar();
+    onCall(dt); frameFromCar(); cutTalk(dt);
     const who = missions?.scenePartner, seen = who ? null : glance && (glance.left -= dt) > 0 ? glance : call.at ?? atDesk() ?? toPhotograph(); orbit.talking = false; if ((!who && !seen) || driving?.driving || uiRef.ui?.state !== 'play' || mode !== 'onfoot' || Math.hypot(player.vel.x, player.vel.z) > 0.6) return;
     const at = seen ?? whereIs(who!); if (!at) return;
     const dx = at.x - player.pos.x, dz = at.z - player.pos.z, L = Math.hypot(dx, dz); if (L < (at === call.at ? 0.2 : 0.5) || L > 25 || Math.abs(at.y - player.pos.y) > 3) return;
@@ -1957,7 +1972,7 @@ async function main() {
     const off = Math.atan2(Math.sin(to + framed.k - orbit.yaw), Math.cos(to + framed.k - orbit.yaw)); if (Math.abs(off) > 0.05) orbit.yaw = turn(orbit.yaw, to + framed.k, 1.8); // (stopped 0.12 short, half of the turn was missing)
   };
   /** what he delivers is in his hands, and the man he follows with a rack pushes it (engine/Burden.ts) */
-  let burden: ReturnType<typeof createBurden> | null = null, loadingShown = false;
+  let burden: ReturnType<typeof createBurden> | null = null, loadingShown = false; /** a gun in his hand */ const clubGun = (w: string | null) => !!w && !/fists/.test(w) && !clubOf(w);
   const carryLoad = (dt: number) => {
     const a = missions?.active, L = a ? loadAt(a.def.objectives as never, a.idx) : { lead: null, other: null }, out = !!a && !insideWhere && mode === 'onfoot' && (uiRef.ui?.state === 'play' || uiRef.ui?.state === 'paused') && !driving?.driving;
     const has = gp?.g.storyLoad(out && L.lead ? (L.lead === 'rack' ? 'crate' : 'bag') : null) ?? false; if (!burden && !L.lead) return;
@@ -2190,6 +2205,7 @@ async function main() {
           if (w !== heldWeapon) { heldWeapon = w; ch.setHeldWeapon(w && !/fists/.test(w) ? w : null); (body as unknown as { holdClub?(k: string | null): void }).holdClub?.(clubOf(w)); }
           ch.setAim!(aimingNow, aimingNow ? orbit.pitch : 0);
           if (playing && !frozen && !elevFrozen) {
+            (body as unknown as { setGuard?(on: boolean): void }).setGuard?.(!!gp.g.inFight && !clubGun(heldWeapon) && !aimingNow);
             loadingShown = showReload(ch as never, gp.g.currentGun(), loadingShown);
           }
         }
@@ -2376,7 +2392,7 @@ async function main() {
     guard.run('ground items', () => groundItems?.update());
     guard.run('burden', () => carryLoad(playing ? dt : 0));
     if (gp && mode === 'onfoot' && (body as unknown as { setCover?: unknown }).setCover) applyCover(body as never, (gp.g as unknown as { coverState(): GameplayCover | null }).coverState());
-    if (crowd && sim && simReady) guard.run('crowd', () => { (crowd as { setCamera?(c: THREE.Camera): void }).setCamera?.(camera); { const hid = combatants?.hiddenPeds, own = castPeds?.hiddenPeds; crowdFeed.length = 0; for (const a of sim.occupants) if (!castStage.takes(a.x, a.y, a.z)) crowdFeed.push(a as never); for (const a of sim.peds) if (!own?.has(a.id)) crowdFeed.push(a); /* occupants first: the renderer's per-LOD overflow drops the tail, so a burst sheds street walkers (sim ee4a8492) */ const all = crowdFeed; crowd!.setAgents((cutSet || hid?.size ? all.filter((p) => !(cutSet && inCutSet(p.x, p.z, settledPed(p as { pose?: string; booth?: boolean }))) && !hid?.has(p.id as number)) : all) as typeof sim.peds); } crowd!.update?.(wdt, camera); }); // the director's camera renders play and cutscenes
+    if (crowd && sim && simReady) guard.run('crowd', () => { (crowd as { setCamera?(c: THREE.Camera): void }).setCamera?.(camera); { const hid = combatants?.hiddenPeds, own = castPeds?.hiddenPeds; crowdFeed.length = 0; for (const a of sim.occupants) if (!castStage.takes(a.x, a.y, a.z)) crowdFeed.push(a as never); for (const a of sim.peds) if (!own?.has(a.id)) crowdFeed.push(a); /* occupants first: the renderer's per-LOD overflow drops the tail, so a burst sheds street walkers (sim ee4a8492) */ const all = crowdFeed; crowd!.setAgents((cutSet || hid?.size || unseen.size ? all.filter((p) => !unseen.has(p) && !(cutSet && inCutSet(p.x, p.z, settledPed(p as { pose?: string; booth?: boolean }))) && !hid?.has(p.id as number)) : all) as typeof sim.peds); } crowd!.update?.(wdt, camera); }); // the director's camera renders play and cutscenes
     prof.mark('combat bodies+fx+crowd');
     checkSize(); // no layout read per frame: DPR only, plus a 2 s off-frame size probe
     // A menu over the game (pause hub, shop, any modal) holds the last frame instead of re-rendering the
@@ -2415,7 +2431,7 @@ async function main() {
       } else if (warm && w && !idleSlice) warm.heldAt = undefined;
       const draw = () => {
         // the lens within a hand of him (a small room, a wall behind): an arm filled the picture. He is left out of that frame
-        const hide = lensClose && mode === 'onfoot' && uiRef.ui?.state === 'play' && body.object.visible; if (hide) body.object.visible = false;
+        const hide = lensClose && !orbit.shot && mode === 'onfoot' && uiRef.ui?.state === 'play' && body.object.visible; if (hide) body.object.visible = false;
         // nor anybody of the street who stands in the lens (a passer-by's hair filled M1's walk up Broadway)
         const inLens: THREE.Object3D[] = []; if (mode === 'onfoot' && uiRef.ui?.state === 'play' && crowd) for (const c of crowd.object.children) if (c.visible && c.name.startsWith('character:') && Math.abs(c.position.y + 1 - camera.position.y) < 1.3 && Math.hypot(c.position.x - camera.position.x, c.position.z - camera.position.z) < 0.8) { c.visible = false; inLens.push(c); }
         if (postfx && !benchFlags.noPost) postfx.render(); else renderer.render(scene, camera); if (hide) body.object.visible = true; for (const c of inLens) c.visible = true;

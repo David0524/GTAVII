@@ -23,7 +23,7 @@ import { applyHit, applyPose, type GameplayHit } from '../characters/gameplayHoo
 
 interface AgentLike {
   id: string; faction: string; squad: string; pos: [number, number, number]; yaw: number; vel: [number, number];
-  gun: { def: { id: string }; reloading?: { dur: number; perRound: boolean } | null } | null; melee?: string | { id: string }; state: string; stance: 'stand' | 'crouch' | 'down'; target: string | null;
+  gun: { def: { id: string; family?: string; magazine?: number }; loaded?: number; reloading?: { dur: number; perRound: boolean } | null } | null; melee?: string | { id: string }; state: string; stance: 'stand' | 'crouch' | 'down'; target: string | null;
   gaveUpFor?: number; firing: boolean; alive: boolean; wounded?: boolean; knockedOut: boolean; holdUp?: boolean;
 }
 interface GameplayLike {
@@ -178,7 +178,8 @@ export function createCombatantBodies(o: { factory: FactoryLike; scene: THREE.Ob
           if (tp) aimAt.set(tp[0], tp[1] + 1.3, tp[2]); else aimAt.copy(o.playerPos()).setY(o.playerPos().y + 1.3);
           c.setAim(aimAt);
         } else c.setAim(null);
-        // (his blows: the 'windup' handler above)
+        // (his blows: the 'windup' handler above); his fists are up while he is at it
+        c.setGuard(a.alive && !a.knockedOut && !a.wounded && !a.gun && a.state === 'charge');
         b.loading = showReload(c, a.alive && !a.knockedOut ? a.gun : null, !!b.loading);
         const ms = g.melee.fighters.get(a.id)?.state ?? 'idle';
         // down states
