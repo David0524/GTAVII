@@ -7,13 +7,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import type { Plugin } from 'vite';
-import { toPlanes, type BlobDesc, type Planes } from '../../src/characters/format';
+import { toPlanes, type BlobDesc, type Planes } from '../../src/characters/format.ts';
 
 const SIZE = { f32: 4, i16: 2, u16: 2, i8: 1, u8: 1, u32: 4, i32: 4 } as const, MAGIC = 0x58343754;
 const wire = (b: Uint8Array) => zlib.brotliCompressSync(b, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5 } }).length; // about what the host does
 
 /** the container with its blobs in planes where that pays; null when nothing changed or it is no container */
-export function repackPlanes(file: Uint8Array): Uint8Array | null {
+export function repackPlanes(input: Uint8Array): Uint8Array | null {
+  const file = new Uint8Array(input); // a copy: a Buffer's slice() is a view, and the caller's bytes must stay as they are
   const v = new DataView(file.buffer, file.byteOffset, file.byteLength); if (file.length < 12 || v.getUint32(0, true) !== MAGIC) return null;
   const jl = v.getUint32(8, true), head = JSON.parse(new TextDecoder().decode(file.subarray(12, 12 + jl))) as { meta: unknown; blobs: BlobDesc[] }, base = 12 + jl, body = file.slice(base); let changed = false;
   for (const d of head.blobs) {

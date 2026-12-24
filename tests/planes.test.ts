@@ -16,4 +16,5 @@ for (const f of ['anims.bin', 'rbg/mh_women_jacket_skirt.bin', 'rb/lead_teddy.bi
   const x = readContainer(own(a)), y = readContainer(own(b)), z = await readContainerAsync(own(b)); assert.deepEqual(y.meta, x.meta); assert.deepEqual([...y.blobs.keys()], [...x.blobs.keys()]);
   for (const [k, v] of x.blobs) for (const o of [y, z]) { const w = o.blobs.get(k)!; assert.equal(w.constructor, v.constructor); assert.ok(Buffer.from(w.buffer, w.byteOffset, w.byteLength).equals(Buffer.from(v.buffer, v.byteOffset, v.byteLength)), k); }
 });
+test('the bytes handed in stay as they were, a Buffer too', () => { const f = fs.readFileSync(path.join(dir, 'rb/lead_teddy.bin')), was = Buffer.from(f); assert.ok(repackPlanes(f)); assert.ok(f.equals(was)); });
 test('other files are left alone', () => { assert.equal(repackPlanes(new Uint8Array(64)), null); assert.equal(repackPlanes(new Uint8Array(3)), null); });

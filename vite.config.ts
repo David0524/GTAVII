@@ -1,6 +1,6 @@
 import { defineConfig } from 'vite';
-import { planes } from './tools/load/planes';
-import { rapierWasm } from './tools/load/rapierWasm';
+import { planes } from './tools/load/planes.ts';
+import { rapierWasm } from './tools/load/rapierWasm.ts';
 
 export default defineConfig({
   plugins: [rapierWasm(), planes()],
