@@ -21,6 +21,7 @@ import { albedoArray, detailArray, meanTex, slotIndex, SLOTS, loadSurfaceTexture
 import { roomColour, roomDetail } from './roomTextures';
 import { lmTextures } from './lightmaps';
 import { LM_RANGE, LM_WIN } from '../bake';
+import { frameUniform } from '../../render/frameUniform';
 
 /** Per-object uniforms read from object.userData.interior (set by the streamer). */
 export interface InteriorLook { /** 0 night .. 1 day (drives CellOut.lampDay) */ day?: number; lampPower: number; lampTint: THREE.Color; window: THREE.Color; ambient: number; flicker: number; haze?: number;
@@ -64,10 +65,10 @@ const lines = Fn(([f, w]: [N, N]) => {
 const filmBlank = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); filmBlank.needsUpdate = true;
 const filmTexNodes: N[] = [];   // every compiled sampler of the screen source (one per material build)
 let filmSrc: THREE.Texture = filmBlank;
-export const filmUniforms = { mix: uniform(0), shot: uniform(-1), play: uniform(1) };
+export const filmUniforms = { mix: frameUniform(0), shot: frameUniform(-1), play: frameUniform(1) };
 /** Viewer adaptation (exteriors board 5d: lit rooms read as pale boxes from the bright street): 1 while the camera is inside an
  *  interior or at night, down to ~0.45 when looking in from the daytime street. Interiors.update eases it. */
-export const viewAdapt = uniform(1);
+export const viewAdapt = frameUniform(1);
 /** The look a screen-lit cell renders with: the interior's look, except the window colour is the screen's cool spill times
  *  the projector state (the cell has no windows; its window channel holds the baked screen spill). */
 const SCREEN_SPILL = new THREE.Color(0.9, 0.97, 1.13);

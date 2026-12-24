@@ -8,8 +8,9 @@
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import * as THREE from 'three/webgpu';
-import { attribute, positionWorld, vec3, vec2, float, fract, smoothstep, mix, select, mx_noise_float, fwidth, min, abs, max, clamp, dot, normalize, transformNormalToView, normalView, uniform } from 'three/tsl';
+import { attribute, positionWorld, vec3, vec2, float, fract, smoothstep, mix, select, mx_noise_float, fwidth, min, abs, max, clamp, dot, normalize, transformNormalToView, normalView,  } from 'three/tsl';
 import { pbrArrayLayer } from './MaterialLibrary';
+import { frameUniform } from './frameUniform';
 
 /** Material-library layers the ground samples (PBR step 2): 0 road asphalt, 1 sidewalk concrete. */
 export const GROUND_SETS = ['asphalt_road', 'sidewalk'];
@@ -29,7 +30,7 @@ export type GroundMaterial = THREE.MeshStandardNodeMaterial & { pbr: ReturnType<
  * floor read as pale blue-white asphalt with the lamp pools lost in it (oversight, rear_open_street 3cbf742f). main
  * sets it from Atmosphere each frame. The lamp field (emissive) and the real lamp spots are direct light: untouched.
  */
-export const groundSkyView = uniform(1);
+export const groundSkyView = frameUniform(1);
 
 export function createGroundMaterial(): GroundMaterial {
   const m = new THREE.MeshStandardNodeMaterial() as GroundMaterial;
