@@ -99,3 +99,15 @@ main thread, 2 x 21.7 MB for Madison today.
 ## Tried and dropped: smoothing the light before coding (2026-12-24)
 An edge-preserving average over 27 neighbours made Madison 22 to 29% smaller. Two bakes of one block with different random seeds showed that it takes out detail,
 not noise: on the street the sky layer is 0.2% from an independent bake as it is and 1.7% after smoothing, shop light 4% against 82%. What compresses badly is real.
+
+## Blocks baked, and how to switch one on
+A block's light fits the buildings it was baked with, so a block is listed in `public/data/gi/blocks.json` only in a build that has those buildings. Its files can
+lie in the folder before that: what is not listed is never fetched.
+
+| block | entry for blocks.json | baked with | full / coarse |
+|---|---|---|---|
+| madison | `{"id":"madison","box":[-136,-284,184,80]}` (listed) | exteriors 454701c6 | 3.69 / 0.26 MB |
+| corwin | `{"id":"corwin","box":[-440,-808,-120,-552]}` | exteriors 3, 677d80e6 | 2.05 / 0.18 MB |
+| times42 | `{"id":"times42","box":[-712,-1676,-424,-1328]}` | exteriors 4, 0a2e70a5 | 2.71 / 0.23 MB |
+| timesnorth | `{"id":"timesnorth","box":[-720,-1868,-488,-1676]}` | exteriors 4, 0a2e70a5 | 1.39 / 0.12 MB |
+| grandcentral | `{"id":"grandcentral","box":[216,-1756,472,-1504]}` | exteriors 4, 0a2e70a5 | 1.59 / 0.14 MB |

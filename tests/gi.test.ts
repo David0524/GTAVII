@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { decodeChannel, encodeChannel } from '../src/render/gi/codec';
 import { groundAt, groundCode, groundOf, packGround, unpackGround, fromDiff, toDiff, encodeLayer, encodeSky, LAYER_BYTES, packBits, probeCount, SKY_BYTES, sunBlend, type GiHeader } from '../src/render/gi/format';
-import { adaptStops, atlasOf, relight, sampleAtlas, spread, writeGround, type GiLight, type GiRecords } from '../src/render/gi/relight';
+import { BACK, adaptStops, atlasOf, relight, sampleAtlas, spread, writeGround, type GiLight, type GiRecords } from '../src/render/gi/relight';
 import { buildBvh, Tracer } from '../tools/gi/bvh';
 import { makeTable, surfelLookup } from '../tools/gi/surfels';
 
@@ -19,9 +19,9 @@ const L = (o: Partial<GiLight> = {}): GiLight => ({ sky: [1, 1.2, 1.5], fill: [1
 const lit = (h: GiHeader, r: GiRecords, l: GiLight) => { const at = atlasOf(h.grids), t = new Uint8Array(at.width * at.height * at.depth * 4); relight(h, r, at, l, t); return (level: number, p: number[], n: number[]) => sampleAtlas(h, at, t, level, p, n); };
 const near = (a: number, b: number, tol: number, m = '') => assert.ok(Math.abs(a - b) <= tol, `${m} ${a} vs ${b}`);
 
-test('an open level surface gets exactly the sky fill it had from the hemisphere light, a soffit gets none', () => {
+test('an open level surface gets exactly the sky fill it had from the hemisphere light, a soffit next to nothing', () => {
   const f = lit(H(), flat(H()), L());
-  for (const level of [0, 1]) { const up = f(level, [2.3, 1, 3.1], [0, 1, 0]); [1, 1.2, 1.5].forEach((v, c) => near(up[c], v, v * 0.04)); assert.ok(f(level, [2, 1, 3], [0, -1, 0])[1] < 0.02); }
+  for (const level of [0, 1]) { const up = f(level, [2.3, 1, 3.1], [0, 1, 0]); [1, 1.2, 1.5].forEach((v, c) => near(up[c], v, v * 0.04)); assert.ok(f(level, [2, 1, 3], [0, -1, 0])[1] < BACK * 1.2 * 0.6); }
 });
 test('sun bounce follows the keyframes: the first alone, then half and half', () => {
   const h = H(), a = lit(h, flat(h), L({ sky: [0, 0, 0], sun: [3, 3, 3] }))(0, [2, 1, 2], [0, -1, 0]), b = lit(h, flat(h), L({ sky: [0, 0, 0], sun: [3, 3, 3], minutes: 750 }))(0, [2, 1, 2], [1, 0, 0]);

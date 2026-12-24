@@ -9,6 +9,9 @@
 import { fromS8, LAYER_BYTES, probeCount, SKY_BYTES, sunBlend, type GiGrid, type GiHeader } from './format';
 
 export const A_MIN = -9, A_STOPS = 12;
+/** the least a face gets, as a share of the light passing its point, per colour: next to a strong warm window the two-term light goes negative on the far side
+ *  in red and green first, and piers turned navy blue (Corwin block, 2026-12-24) */
+export const BACK = 0.06;
 export interface GiLight {
   /** irradiance of an open level surface from the sky, RGB */
   sky: [number, number, number];
@@ -114,7 +117,7 @@ export function sampleAtlas(h: GiHeader, at: GiAtlas, tex: Uint8Array, level: nu
       const d = [m & 1, (m >> 1) & 1, m >> 2], i = i0.map((v, e) => Math.min(g.dims[e] - 1, v + d[e])), w = d.reduce((s, v, e) => s * (v ? f[e] - i0[e] : 1 - (f[e] - i0[e])), 1);
       const [x, y, z] = i.map((v, e) => v + at.base[level][e] + c * at.step[level][e]), o = ((z * at.height + y) * at.width + x) * 4; for (let e = 0; e < 4; e++) q[e] += (tex[o + e] / 255) * w;
     }
-    out[c] = 2 ** (q[0] * A_STOPS + A_MIN) * Math.max(0, 1 + 2 * ((q[1] - 0.498) * n[0] + (q[2] - 0.498) * n[1] + (q[3] - 0.498) * n[2]));
+    out[c] = 2 ** (q[0] * A_STOPS + A_MIN) * Math.max(BACK, 1 + 2 * ((q[1] - 0.498) * n[0] + (q[2] - 0.498) * n[1] + (q[3] - 0.498) * n[2]));
   }
   return out;
 }
