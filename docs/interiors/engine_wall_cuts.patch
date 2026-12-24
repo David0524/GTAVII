@@ -1,0 +1,82 @@
+diff --git a/src/render/PlugMaterial.ts b/src/render/PlugMaterial.ts
+index 52268ea1..69e4483a 100644
+--- a/src/render/PlugMaterial.ts
++++ b/src/render/PlugMaterial.ts
+@@ -49,6 +49,9 @@ export function createPlugMaterial(): THREE.MeshStandardNodeMaterial {
+   m.roughnessNode = mix(float(0.1), float(0.55), metal);
+   m.emissiveNode = col.mul(room).mul(level).mul(lit).mul(night).mul(float(1).sub(metal)).mul(0.9)
+     .add(col.mul(room).mul(0.04).mul(float(1).sub(night))); // a faint daytime glimpse of the lit shop
++  // kind 4: a piece of plain wall over the hole where a story room runs out through a rear wall
++  const wall = kind.greaterThan(float(3.5));
++  m.colorNode = select(wall, attribute<'vec3'>('color', 'vec3'), m.colorNode as never); m.roughnessNode = select(wall, float(0.9), m.roughnessNode as never); m.emissiveNode = select(wall, vec3(0, 0, 0), m.emissiveNode as never);
+   // live interiors replace their plugs
+   m.opacityNode = float(1).sub(attribute<'float'>('plugHide', 'float'));
+   m.alphaTest = 0.5;
+diff --git a/src/world/meshBuilder.ts b/src/world/meshBuilder.ts
+index ec9f7124..64d62f88 100644
+--- a/src/world/meshBuilder.ts
++++ b/src/world/meshBuilder.ts
+@@ -119,7 +119,7 @@ function ringSignedArea(r: Float32Array) {
+ 
+ /** Walls + flat roof for one building (or building part). */
+ const PLUG_INSET = 0.06; // m behind the facade line (no visible gap, no z-fight)
+-const KIND_CODE: Record<Span['kind'], number> = { door: 0, alcove: 1, window: 2, transom: 3 };
++const KIND_CODE: Record<Span['kind'], number> = { door: 0, alcove: 1, window: 2, transom: 3, through: 4 };
+ const unitHash = (id: string) => { let h = 2166136261; for (let k = 0; k < id.length; k++) h = Math.imul(h ^ id.charCodeAt(k), 16777619); return ((h >>> 0) % 10007) / 10007; };
+ interface Cut { fn: OpeningsFn; ox: number; oz: number; plugs: Builder; units: Map<string, number[]>;
+   /** raised door sills found while cutting: become open door records with `rise`, so props.ts builds the steps */
+@@ -167,7 +167,7 @@ function extrude(b: Builder, rec: BuildingRec, col: RGB, roofCol: RGB, hf: Heigh
+         const cuts = [...new Set([0, L, ...spans.flatMap((q) => [q.s0, q.s1])])].sort((p, q) => p - q);
+         for (let c = 1; c < cuts.length; c++) {
+           const sa = cuts[c - 1], sb = cuts[c], mid = (sa + sb) / 2;
+-          const holes = spans.filter((q) => q.s0 <= mid && q.s1 >= mid).map((q) => [Math.max(bottom, q.y0), Math.min(top, q.y1)] as [number, number]).sort((p, q) => p[0] - q[0]);
++          const holes = spans.filter((q) => q.s0 <= mid && q.s1 >= mid && q.y0 < top && q.y1 > bottom).map((q) => [Math.max(bottom, q.y0), Math.min(top, q.y1)] as [number, number]).sort((p, q) => p[0] - q[0]);
+           let y = bottom;
+           for (const [h0, h1] of holes) { if (h0 > y) wallPiece(b, x0, z0, ex, ez, sa, sb, y, h0, gAvg, along, nx, nz, col); y = Math.max(y, h1); }
+           wallPiece(b, x0, z0, ex, ez, sa, sb, y, top, gAvg, along, nx, nz, col);
+@@ -182,6 +182,7 @@ function extrude(b: Builder, rec: BuildingRec, col: RGB, roofCol: RGB, hf: Heigh
+         // plugs: one quad per opening, just inside the shell, facing the street
+         const P = cut.plugs, prevFac = P.curFac;
+         for (const q of spans) {
++          if (q.kind === 'through' && !q.unit) continue; // between two buildings: nothing to cover
+           const v = P.vcount, h = unitHash(q.unit);
+           P.curFac = [KIND_CODE[q.kind], h, q.s1 - q.s0, q.y1 - q.y0];
+           const px = -nx * PLUG_INSET, pz = -nz * PLUG_INSET, w = q.s1 - q.s0, hh = q.y1 - q.y0;
+diff --git a/src/world/openings.ts b/src/world/openings.ts
+index 19bb5ae8..8aa27e23 100644
+--- a/src/world/openings.ts
++++ b/src/world/openings.ts
+@@ -6,16 +6,17 @@
+  */
+ import { decodeIndex, type BuildingIdx, type WireIndex } from '../interiors/indexFormat';
+ import { facadeOpenings } from '../interiors/facade';
++import { loadWallCuts, wallCuts } from '../interiors/wallCuts';
+ import type { UnitFloor } from './groundSink';
+ 
+-export interface Span { s0: number; s1: number; y0: number; y1: number; kind: 'door' | 'alcove' | 'window' | 'transom'; unit: string }
++export interface Span { s0: number; s1: number; y0: number; y1: number; /** 'through': a story room runs through this wall (interiors' cuts.json); unit '' when nothing outdoors can see the hole */ kind: 'door' | 'alcove' | 'window' | 'transom' | 'through'; unit: string }
+ export type OpeningsFn = (buildingId: number, x0: number, z0: number, x1: number, z1: number) => Span[];
+ 
+ let byId: Map<number, BuildingIdx> | null = null;
+ let loading: Promise<void> | null = null;
+ 
+ export function loadOpenings(url: string): Promise<void> {
+-  return (loading ??= fetch(url).then((r) => (r.ok ? r.json() : null)).then((w: WireIndex | null) => {
++  return (loading ??= loadWallCuts(url.replace('index.json', 'cuts.json')).then(() => fetch(url)).then((r) => (r.ok ? r.json() : null)).then((w: WireIndex | null) => {
+     byId = new Map();
+     if (!w) return;
+     for (const b of decodeIndex(w, () => undefined).buildings) byId.set(b.id, b);
+@@ -49,9 +50,10 @@ export function setOpeningsIndex(buildings: BuildingIdx[]) { byId = new Map(buil
+ 
+ /** Spans along the edge (x0,z0)->(x1,z1), world coordinates; s in metres from (x0,z0), y absolute. */
+ export const edgeOpenings: OpeningsFn = (id, x0, z0, x1, z1) => {
+-  const b = byId?.get(id); if (!b || !b.units.length) return [];
+-  const dx = x1 - x0, dz = z1 - z0, L = Math.hypot(dx, dz); if (L < 0.5) return [];
+-  const out: Span[] = [];
++  const through = byId ? wallCuts(id, x0, z0, x1, z1) : [];
++  const b = byId?.get(id); if (!b || !b.units.length) return through;
++  const dx = x1 - x0, dz = z1 - z0, L = Math.hypot(dx, dz); if (L < 0.5) return through;
++  const out: Span[] = [...through];
+   for (const u of b.units) {
+     const ax = u.ox - x0, az = u.oz - z0;
+     const along = (ax * dx + az * dz) / L, off = Math.abs(ax * dz - az * dx) / L;

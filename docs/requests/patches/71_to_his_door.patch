@@ -1,0 +1,111 @@
+From bee15a13ffc14e0d5c2d57a5594f2140cf14eefa Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 22:37:29 +0000
+Subject: [PATCH] Patch 71: whose next scene is in another room of the floor
+ goes there, from where he was
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01H4ZSJ7ih6pW16fwcDhuHtD
+---
+ src/engine/CastStage.ts            | 10 +++++-----
+ src/interiors/runtime/Interiors.ts |  8 +++++---
+ src/main.ts                        |  2 +-
+ tests/castStage.test.ts            |  9 +++++++++
+ 4 files changed, 20 insertions(+), 9 deletions(-)
+
+diff --git a/src/engine/CastStage.ts b/src/engine/CastStage.ts
+index 98b99af9..e29dbe09 100644
+--- a/src/engine/CastStage.ts
++++ b/src/engine/CastStage.ts
+@@ -21,7 +21,7 @@ export interface CastStageDeps {
+   /** the room's places, [] while it isn't built */
+   slots(room: string, cell?: string): StageSlot[];
+   /** a clear floor point in a cell of the room's building; null: not built, or no such cell */
+-  cellSpot?(room: string, cell: string): V3 | null;
++  cellSpot?(room: string, cell: string, near?: V3): V3 | null;
+   streetDoors(room: string): V3[];
+   inside(room: string): boolean;
+   /** nothing solid between two points a person could stand at */
+@@ -39,7 +39,7 @@ const KERB: [number, number] = [0.08, 0.4];
+ const POSE: Record<string, string> = { lean: 'lean_wall', crouch: 'cower', sit: 'sit', fold_arms: 'fold_arms' };
+ 
+ interface Actor { who: string; person: StagePerson; ch: StageBody | null; cast: CastHandle | null; ac: AbortController | null; at: (V3 & { yaw: number; seat?: number }) | null; ending: boolean; scene: Scene }
+-interface Scene { at: { x: number; z: number }; room: string | null; /** the very room in the building */ cell?: string; actors: Actor[] }
++interface Scene { at: { x: number; z: number }; room: string | null; /** the very room in the building */ cell?: string; /** where one of them was in the scene before: he comes from there (Mr. Hollis from his bed to his door) */ from?: V3; actors: Actor[] }
+ 
+ /** the nearest open sidewalk to (x, z), out to 26 m; null when there is none loaded */
+ export function sidewalkNear(d: Pick<CastStageDeps, 'ground' | 'road'>, x: number, z: number): { x: number; y: number; z: number } | null {
+@@ -104,7 +104,7 @@ export function createCastStage(d: CastStageDeps) {
+   const place = (s: Scene): boolean => {
+     const pl = d.player();
+     if (s.room) {
+-      const spot = s.cell ? d.cellSpot?.(s.room, s.cell) ?? null : null, slots = d.slots(s.room, spot ? s.cell : undefined), rest: Actor[] = [], taken = new Set<StageSlot>(), here = d.inside(s.room); if (!slots.length && !here) return false;
++      const spot = s.cell ? d.cellSpot?.(s.room, s.cell, s.from) ?? null : null, slots = d.slots(s.room, spot ? s.cell : undefined), rest: Actor[] = [], taken = new Set<StageSlot>(), here = d.inside(s.room); if (!slots.length && !here) return false;
+       for (const a of s.actors) { const q = slotFor(a.person, slots, taken); if (q) { taken.add(q); a.at = into(a, q, slots); } else rest.push(a); }
+       // 'at the table', with no place of his own: a free chair of the room, nearest to the others
+       for (const a of [...rest]) if (a.person.pose === 'sit') {
+@@ -157,9 +157,9 @@ export function createCastStage(d: CastStageDeps) {
+       const s: Scene = { at, room, cell, actors: [] };
+       for (const person of people) {
+         // he is still standing there from the scene before, in the same place: he stays, and belongs to this one
+-        const here = [...actors].find((a) => a.who === person.who && a.scene.room === room && Math.hypot(a.scene.at.x - at.x, a.scene.at.z - at.z) < 5);
++        const here = [...actors].find((a) => a.who === person.who && a.scene.room === room && a.scene.cell === cell && Math.hypot(a.scene.at.x - at.x, a.scene.at.z - at.z) < 5);
+         if (here) { here.ending = false; here.person = person; here.scene = s; s.actors.push(here); continue; }
+-        for (const a of [...actors]) if (a.who === person.who) leave(a);
++        for (const a of [...actors]) if (a.who === person.who) { if (room && a.scene.room === room && a.at) s.from = { x: a.at.x, y: a.at.y, z: a.at.z }; leave(a); }
+         const a: Actor = { who: person.who, person, ch: null, cast: null, ac: null, at: null, ending: false, scene: s }; actors.add(a); s.actors.push(a);
+       }
+       return () => { for (const a of s.actors) if (a.scene === s) { a.ending = true; if (!a.ch) leave(a); } };
+diff --git a/src/interiors/runtime/Interiors.ts b/src/interiors/runtime/Interiors.ts
+index 6f651b5c..f56c3bee 100644
+--- a/src/interiors/runtime/Interiors.ts
++++ b/src/interiors/runtime/Interiors.ts
+@@ -220,10 +220,12 @@ export class Interiors {
+   }
+   /** a unit whose street door is open whatever the hour: the story sends the player there now (missions) */
+   openFor: string | null = null;
+-  /** The middle of a cell's floor by the cell's name, in the world; null: not built, or no such cell. */
+-  cellSpot(interiorId: string, cell: string): { x: number; y: number; z: number } | null {
++  /** The middle of a cell's floor by the cell's name (with `near`, its point nearest to there), in the world; null: not built, or no such cell. */
++  cellSpot(interiorId: string, cell: string, near?: { x: number; y: number; z: number }): { x: number; y: number; z: number } | null {
+     const L = this.live.get(interiorId), c = L?.built.cells.find((q) => !q.variant && q.name === cell); if (!L || !c) return null;
+-    const v = new THREE.Vector3((c.box[0] + c.box[3]) / 2, c.box[1], (c.box[2] + c.box[5]) / 2).applyMatrix4(L.matrix); return { x: v.x, y: v.y, z: v.z };
++    const b = c.box, v = new THREE.Vector3((b[0] + b[3]) / 2, b[1], (b[2] + b[5]) / 2);
++    if (near) { const q = new THREE.Vector3(near.x, near.y, near.z).applyMatrix4(L.inv), in1 = (x: number, lo: number, hi: number) => (hi - lo < 1.2 ? (lo + hi) / 2 : Math.max(lo + 0.6, Math.min(hi - 0.6, x))); v.x = in1(q.x, b[0], b[3]); v.z = in1(q.z, b[2], b[5]); }
++    v.applyMatrix4(L.matrix); return { x: v.x, y: v.y, z: v.z };
+   }
+   /** The sidewalk just outside a unit's street door, built or not (missions send the player there); null: no such unit. */
+   entrance(unitId: string): { x: number; y: number; z: number } | null {
+diff --git a/src/main.ts b/src/main.ts
+index 594ec2b0..4e90d65d 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -1223,7 +1223,7 @@ async function main() {
+     bind: (who, ch) => castBodies.add(who, ch),
+     // a room of a bigger building has only its own slots and doors: the street door of the Corwin is not on its 11th floor
+     slots: (room, cell) => (interiors?.slots(HERO_CHILDREN[room] ?? room) ?? []).filter((s) => (cell ? interiors?.inside(s.x, s.y + 0.1, s.z)?.cell === cell : inRoom(room, s))) as never,
+-    cellSpot: (room, cell) => interiors?.cellSpot(HERO_CHILDREN[room] ?? room, cell) ?? null,
++    cellSpot: (room, cell, near) => interiors?.cellSpot(HERO_CHILDREN[room] ?? room, cell, near) ?? null,
+     streetDoors: (room) => (interiors?.streetDoors(HERO_CHILDREN[room] ?? room) ?? []).filter((s) => inRoom(room, s)),
+     clear: (a, b) => { const dx = b.x - a.x, dz = b.z - a.z, L = Math.hypot(dx, dz) || 1; return physics.ray(a.x, a.y + 0.9, a.z, dx / L, 0, dz / L, L + 0.35, player.collider) === null && physics.ray(b.x, b.y + 1, b.z, 0, -1, 0, 1.4, player.collider) !== null; },
+     // the room he is in, not `units` (every room of the building): Mr. Hollis was put in the lobby, not on eleven
+diff --git a/tests/castStage.test.ts b/tests/castStage.test.ts
+index df92f650..00c238cb 100644
+--- a/tests/castStage.test.ts
++++ b/tests/castStage.test.ts
+@@ -92,3 +92,12 @@ test('places on furniture: who is to sit sits on that chair, who is to stand ste
+   await run(make([{ who: 'char.marjorie', pose: 'stand' }])); { const p = at.get('char.marjorie')!.position; assert.ok(!chair(p.x, p.z) && Math.hypot(p.x - 56, p.z) < 1.7, `${p.x} ${p.z}`); assert.ok(!seat.get('char.marjorie')); }
+   await run(make([{ who: 'char.marjorie', pose: 'sit' }, { who: 'char.wurtz', pose: 'sit' }])); assert.equal(at.get('char.wurtz')!.position.x, 54, 'the free chair next to her'); assert.ok(seat.get('char.wurtz'));
+ });
++
++test('the next scene is in the corridor outside his room: he comes to his door, he is not left on his bed', async () => {
++  const at = new Map<string, THREE.Object3D>(), near: unknown[] = [], cells: Record<string, { x: number; z: number }> = { room_1112: { x: 5, z: 0 }, corridor: { x: 60, z: 4 } };
++  const s = createCastStage({ ready: () => true, player: () => ({ x: 20, y: 0, z: 4 }), road: () => -99, ground: () => 0, slots: (_r, cell) => (cell === 'room_1112' ? [{ role: 'hollis_bed', x: 6, y: 0, z: 0, yaw: 0, pose: 'sit', seat: 0.5 }] : []), streetDoors: () => [], inside: () => true, clear: () => true, bind: () => ({ down: false, release() {} }),
++    cellSpot: (_r, cell, from) => { near.push(from); const c = cells[cell]; return c ? { x: from && cell === 'corridor' ? from.x : c.x, y: 0, z: c.z } : null; }, spawn: async (who) => { const o = new THREE.Object3D(); at.set(who, o); return { object: o, setDowned() {}, update() {}, dispose() {}, act() {}, lookAt() {}, setSeat() {} } as StageBody; } });
++  const run = async () => { for (let i = 0; i < 4; i++) { s.update(0.1); await new Promise((r) => setImmediate(r)); } };
++  s.stage([{ who: 'char.hollis', slot: 'hollis_bed', pose: 'sit' }], { x: 0, z: 0 }, 'interior.eleven', 'room_1112'); await run(); assert.equal(at.get('char.hollis')!.position.x, 6);
++  s.stage([{ who: 'char.hollis', pose: 'lean' }], { x: 0, z: 0 }, 'interior.eleven', 'corridor'); await run(); const p = s.where('char.hollis')!; assert.ok(Math.hypot(p.x - 6, p.z - 4) < 2.5, `${p.x} ${p.z}`);
++});
+-- 
+2.43.0
+

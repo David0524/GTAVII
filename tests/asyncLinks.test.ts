@@ -18,10 +18,10 @@ function rig() {
 test('asyncLinks: nearest first; linkPriority on an ancestor goes ahead of everything', () => {
   const { issued, links, backend, mesh } = rig();
   const hero = new THREE.Group(); hero.userData.linkPriority = 1;
-  const ros = [mesh('far', 300), mesh('near', 5), mesh('heroHead', 900, hero), mesh('mid', 50)].map((object) => ({ object }));
+  const ros = [mesh('far', 300), mesh('near', 5), mesh('heroHead', 900, hero), mesh('mid', 50), Object.assign(mesh('post', 0), { isQuadMesh: true })].map((object) => ({ object }));
   links.run(() => { for (const ro of ros) backend.createRenderPipeline(ro, null); });
   assert.equal(issued.length, 0, 'queued, not issued, inside the frame');
   links.run(() => undefined); // next frame drains
-  assert.deepEqual(issued, ['heroHead', 'near', 'mid', 'far']);
+  assert.deepEqual(issued, ['post', 'heroHead', 'near', 'mid', 'far'], 'the full-screen pass first: without it there is no picture');
   assert.equal(links.stats.prioritised, 1);
 });

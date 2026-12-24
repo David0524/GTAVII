@@ -60,7 +60,7 @@ export type { TackKind } from './horse/tack';
 export type { HorseBuild } from './horse/rig';
 export { setHeroDensity } from './assets';
 export { textureTier, preloadCompressedTextures, compressedTexturesInUse } from './gen/materials';
-export { StreetProps, type StreetPropKind, type StreetPropOptions } from './props/streetProps';
+export { rackMesh, StreetProps, type StreetPropKind, type StreetPropOptions } from './props/streetProps';
 export { type VendorDressing } from './props/vendorModels';
 export { VendorProps, type VendorView, type CartHitEvent, type CartTippedEvent, type CartMovedEvent } from './props/VendorProps';
 export { VENDOR_SPECS, type VendorPropId } from './props/vendorModels';

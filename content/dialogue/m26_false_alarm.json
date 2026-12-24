@@ -9,6 +9,12 @@
       "text": "Who pulled the box? Somebody pulled the box. Building's fine."
     },
     {
+      "id": "l1b",
+      "speaker": "char.odessa_pruitt",
+      "emotion": "steady",
+      "text": "I pulled it, sir. In July I waited to be sure. Not this time."
+    },
+    {
       "id": "l2",
       "speaker": "char.odessa_pruitt",
       "emotion": "steady",

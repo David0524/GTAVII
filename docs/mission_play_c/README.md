@@ -1,0 +1,81 @@
+# Mission play: M23 to the end, then the side missions
+
+Branch `claude/mission-play-74-c`, on the set recorded in `docs/MISSION_PLAY.md` (a368d8d9, patches up to 82).
+"Passed" means one single run with no skipped step, no jump, and every picture looked at and right.
+
+## Where a run starts
+`saves/save_mN.t74save.json`: a game with every main job before N done, at the moment after "Go there now" on the last job's card. The `.md` beside
+it lists the choices, flags, money, place and clock. They are made by `tools/gameplay/storySave.cjs` through the game's own dialogue, reward and save
+code. They are not a played game: no wounds, no spent ammunition, no side jobs. The bot imports the file and presses Continue on the title.
+
+## Checks (24 Dec)
+| Check | Result |
+|---|---|
+| tsc | clean |
+| Scene check, indoor | 124 of 124 |
+| Scene check, street | 133 of 135: M25 o4 (Mayhew stands, he is to sit in his car), M26 o7 (Gus Wilkie out of the picture from 1 side of 4) |
+| Fight starts | M23, M24 clean; M28 in a wall or furniture 1.9%; M29 2.2%; M32 0.1% (another 0.9% on another floor or cut off). M27, M31 are fought in the street and are not checked by this tool |
+
+## Missions
+| Mission | State |
+|---|---|
+| M23 to M32 | not played yet |
+
+## Found so far (24 Dec)
+- M23 runs 1 and 2: the job did not begin, and the fault was in my save: M23 had begun by itself while the save was being made, so it was saved as "active" with
+  nothing running it. Ten of the 16 saves had a job like that. The tool is fixed and the saves are made again. (A street mugging was blamed first; that was wrong.)
+- Weather was set at New Game only, so M23 and M25 would play dry although their lines speak of rain. Patch c1; not yet seen.
+- The fight check judged two fights in the wrong place (M23 o7, M28 o2b). Patch c2.
+- Continue with a lead who is not Teddy: Teddy's body is cancelled in the middle of its build, `dispose()` threw, the loading card took that for a failed cast and
+  lifted early: Delphine squats in the road with her arms out (`img/continue_lead_unposed.jpg`, M23 run 2). Patch c3; not yet seen.
+- From M7 on Teddy carries the service revolver in shirtsleeves, it shows, and anyone within 10 m on the street gets the police called ("weapon_seen"). In M25 he
+  walks into the station house with a pursuit on him (`img/m25_o1_pursuit_run1.jpg`). `content/flags.json` says `flag.teddy_collector` (M7) puts him in a tan sport coat;
+  no code reads the flag. With gameplay.
+- M25 run 1 (old build b): the title stands over a black gap between two buildings (`img/m25_begins_run1.jpg`). To be looked at again on the new interiors.
+- The map's pencilled route cut through houses: a destination was joined to the nearest street corner, not to its street. To the loft in the middle of W 30th the line
+  left W 31st 75 m from the door (M24 run 2; the bot followed it into a yard between the houses and got no further). Patch c4, with tests; not yet seen in the game.
+- M24 o0 (Low, run 2, pictures 004 and 005): Nick and Eleni in the picture on W 30th, the right line under it. The way there was jumped, so it proves the scene only.
+- Vite serves one preview per folder: two runs from one folder and the second has no server. `tools/gameplay/playRun.sh` gives each run its own.
+- M23 run 6 (Medium, build 29be12bb), stopped at o3: at the Arden's street door E opened "Kill some time" (a chair in reach), not the door, although nobody can wait in the
+  middle of a job. Patch c5: no "Wait" prompt while a job runs; not yet seen. o2 played with neither speaker in the picture: the bot's fault, it stood still while
+  the scene waited for it to walk up to Marcus. The street is dry although the weather is set to rain: no rain is drawn in this set.
+- M24 run 3 (Low, build 29be12bb), stopped at o2. o1b "Face the tile, the whispering arches" was done at Grand Central's front door: a step that names a room and the
+  building it is in was done in either (also M23 o1, and side tar_beach o4, four_pianos o3, whispering_corner o5). "Go into Grand Central: the whispering a…" was cut, and
+  names with writers' notes ("OTB parlor, invented") could be shown. Patch c6, with tests; not yet seen in the game.
+- M24: Grand Central is empty at noon (Low, picture `img/m24_grand_central_run3.jpg`), though the step is written as the noon rush.
+- M23 run 7 (Low, build 18d910e9): o2 without a speaker in the picture again. The opening to Marcus is a metre wide and clear (measured on the room's own colliders); the bot
+  clipped the bottom stair and did not get through in the scene's 45 s. Bot changed.
+
+## Rain: what needs to be seen once it is drawn (WEATHER makes it, INTEGRATION brings it in)
+| Mission | Step | Why |
+|---|---|---|
+| M23 | o1 to o3, o8, o9, o11: all the streets | the mission's weather is rain; o2 is written with rain on the grate above |
+| M23 | o10, `dlg.m23_mi_sook` | "You're soaked." Delphine's clothes should look wet too |
+| M25 | o1, o3 and o5: the streets | o5 reads "Walk back to the Corwin in the rain" |
+| M25 | o4, `dlg.m25_the_car` and `cut.m25_the_car` | "Same rain, almost."; rain on the windshield, rain-streaked glass, wipers off |
+- **M23 could not be finished by anybody past o3** (run 7, Low, build 18d910e9). The street's ground lay over the stairs of Herald Square station, mesh and physics:
+  Delphine walked over the stairwell into an open lot in the middle of the block, and the token booth scene played 20 m away under her
+  (`img/m23_o4_lot_in_the_block_run7.jpg`). The same over Grand Central's sunken hall, ramps and arches (M24), and wherever interiors' `below.json` has an opening:
+  47 of them, in the Corwin, the Velvet Moon, Penn Station and the Garden too. Nothing read that file (ENGINE_REQUESTS 12). And 3 m under the street the player was put back
+  on top. Patch c7, with a test over every opening. Seen in the game: she walks down to the mezzanine (`img/herald_sq_mezzanine_open.jpg`).
+  Left shut: Penn Station's stair in the open 7th Ave sidewalk, which has no railing yet.
+- M23 o3 and M24's start, o0 and o1 were walked without a jump in these runs (940 m, 225 m and 1749 m).
+
+## On gameplay's set 2 (dbc30bdab), 24 Dec morning
+Runs are played on a checkout of set 2 with the patches below on top, not with this branch's newer narrative text.
+- **M23 o2: hardly anybody gets to Marcus.** Two pinches in the Arden's service corridor for a player 0.64 m wide: 8 cm of play between the back stairs' rail and the wall by
+  the trunk room, 10 cm between their foot and the service door's wall. Measured in the game's physics. Patch c8, with a test; seen: she walks to him.
+  (Corrects the entry above that called the way clear: that measurement had left out the sloped stair and its rail.)
+- **M23 o4: the station stairs lie under a black sheet**, Delphine in it up to her hair (`img/m23_station_stairs_under_base_run9.jpg`): the dark base under the city, 0.35 m
+  down, drawn but not solid. Patch c9, with a test; not yet seen.
+- M23 o5: the way is walkable, down the stairs, over the turnstiles, over the passage gate and into the passage (`img/m23_passage_walkable.jpg`). But the gate carries a padlock and a steel grille up to
+  the ceiling: it looks shut, no door's `key` is read by any code, and she jumps through the grille. With interiors.
+- M23 run 9 (set 1): o6 failed ("They caught up with you") because the bot had been set down in the street. Retry then said step o1, clock 4:40. To be tried again on set 2.
+- **M23 run 10** (Low, set 2 with c8): o1, o3, o4 and o5 walked without a jump: the first time anybody has got through Herald Square station. Clerk, Brannock and Delphine are in
+  the picture at the booth.
+  - o2: Marcus stands exactly behind Delphine's head (`img/m23_o2_marcus_behind_her_head_run10.jpg`); the scene began while she was in the corridor. Patch c11: the step names the trunk room.
+  - o4: "Brannock at the top of the stairs" is said while he stands 0.9 m from her (`img/m23_o4_brannock_beside_her_run10.jpg`). With narrative.
+  - o6 cannot be played as written: the HUD says "Out to the street" in the very passage she is to lose them in (`img/m23_o6_out_to_the_street_run10.jpg`). With gameplay.
+  - **Retry did nothing**, in runs 9 and 10: a small street job had begun by itself behind the Failed card, and Retry refuses while any job runs. This can happen after any
+    failed mission. Patch c10, with a test that fails without it; not yet seen in the game.
+- M24 run 7: the bot had walked into a tailor's shop on W 30th by its open door and did not find out again (so did the runs before it). Bot changed.

@@ -2,14 +2,46 @@
  "note": "Synthesised ICT-FaceKit Light identities (coefficients on the unit-variance identity modes, designed by hand in ?characters=1&scene=ict; never fitted to photographs). Mode 0: masculine/broad (-) to feminine/fine (+); mode 2: (+) longer, older; mode 3: (+) broader, softer face, wider nose.",
  "delphine": {
   "c": [
-   2.4,
-   0.5,
-   -0.8,
-   2.2,
-   0.6,
-   0,
-   0,
-   0.8
+   1.49,
+   0.12,
+   0.05,
+   -0.69,
+   -1.05,
+   -0.2,
+   0.41,
+   2.6,
+   -1.88,
+   -0.04,
+   -0.46,
+   -1.07,
+   0.21,
+   -1.0,
+   -0.87,
+   0.58,
+   -0.01,
+   0.93,
+   0.71,
+   0.22,
+   0.0,
+   0.44,
+   -0.84,
+   0.25,
+   0.69,
+   0.02,
+   -0.18,
+   -0.24,
+   -0.06,
+   -0.81,
+   -0.18,
+   -0.23,
+   0.27,
+   0.04,
+   0.3,
+   -0.07,
+   -0.64,
+   -0.07,
+   -0.39,
+   -0.33
   ],
   "tone": "#5a3825",
   "status": "starting identity (candidate D); to refine with skin, eyes and hair",
@@ -40,24 +72,60 @@
    ],
    "sigma": 6,
    "strength": 0.85
-  }
+  },
+  "lidDrop": 0.0019,
+  "sculpt": {
+   "cheek": 1.2,
+   "naso": 0.2,
+   "undereye": 0.25
+  },
+  "flush": 0.25,
+  "moles": 5,
+  "lipFull": 1.15,
+  "lip": "#6b3431"
  },
  "teddy_ict_a": {
   "c": [
-   -1.52,
-   -0.19,
-   -0.69,
-   0.39,
-   0.56,
-   -0.51,
-   0.8,
-   -0.27,
-   -0.12,
-   0.33,
-   -0.46,
-   -0.03,
-   -0.17,
-   1.09
+   -1.74,
+   -0.58,
+   -0.32,
+   -0.44,
+   0.11,
+   -1.44,
+   1.71,
+   0.61,
+   -0.73,
+   0.32,
+   -0.4,
+   -0.86,
+   -0.14,
+   0.62,
+   0.37,
+   -0.08,
+   0.42,
+   0.12,
+   -0.61,
+   -0.35,
+   0.0,
+   -0.16,
+   -0.2,
+   0.14,
+   0.27,
+   0.0,
+   0.13,
+   -0.04,
+   -0.01,
+   0.41,
+   0.08,
+   0.08,
+   -0.2,
+   0.01,
+   0.21,
+   -0.13,
+   0.06,
+   -0.01,
+   -0.54,
+   -0.16
   ],
   "tone": "#b98a67",
   "iris": "#3a2414",
@@ -91,7 +159,23 @@
    ],
    "sigma": 6,
    "strength": 0.85
-  }
+  },
+  "sculpt": {
+   "broken": 1.5,
+   "undereye": 0.7,
+   "naso": 0.35
+  },
+  "scars": [
+   [
+    0.688,
+    0.748,
+    0.704,
+    0.79,
+    0.0034
+   ]
+  ],
+  "flush": 0.3,
+  "moles": 6
  },
  "teddy_ict_b": {
   "c": [
@@ -146,24 +230,50 @@
  },
  "nick_ict_a": {
   "c": [
-   -1.69,
-   0.94,
-   0.99,
-   1.88,
-   0.12,
-   1.01,
-   0.72,
-   -0.36,
-   1.27,
-   -0.26,
-   -1.08,
-   -0.34,
-   -0.65,
-   -0.39
+   -2.36,
+   1.11,
+   1.62,
+   2.56,
+   1.06,
+   0.64,
+   0.9,
+   -0.75,
+   1.1,
+   -0.22,
+   -2.02,
+   -0.75,
+   -1.19,
+   0.05,
+   1.26,
+   -0.68,
+   -0.66,
+   -0.43,
+   -0.67,
+   -0.02,
+   -0.0,
+   -0.27,
+   -0.56,
+   0.26,
+   -0.41,
+   -0.03,
+   0.5,
+   -0.09,
+   0.07,
+   0.9,
+   -0.08,
+   -0.12,
+   -0.54,
+   -0.04,
+   -0.07,
+   -0.18,
+   0.52,
+   0.08,
+   -0.59,
+   -0.17
   ],
   "tone": "#c8a17e",
   "iris": "#2a1a10",
-  "brow": "#4a4440",
+  "brow": "#2a2420",
   "ownHair": true,
   "status": "candidate for user sign-off (board 48); not switched",
   "detail": {
@@ -192,7 +302,15 @@
    ],
    "sigma": 6,
    "strength": 0.85
-  }
+  },
+  "sculpt": {
+   "naso": 1.5,
+   "undereye": 1.5,
+   "jaw": 1.2
+  },
+  "lidDrop": 0.003,
+  "flush": 0.6,
+  "stubble": 0.35
  },
  "nick_ict_b": {
   "c": [
@@ -364,7 +482,8 @@
    "undereye": 1.0,
    "jaw": 1.0
   },
-  "neckSubdiv": 2
+  "neckSubdiv": 2,
+  "lip": "#a05c56"
  },
  "cast_mei_lin_chow": {
   "c": [
@@ -517,7 +636,7 @@
   ],
   "tone": "#4e3022",
   "iris": "#2a1810",
-  "brow": "#8a8680",
+  "brow": "#b8b4ae",
   "detail": {
    "png": "data/raw/characters/mh_skins/old_african_female.png",
    "source": "MakeHuman system assets (CC0), skins/old_african_female/old_darkskinned_female_diffuse.png",
@@ -573,7 +692,7 @@
   ],
   "tone": "#e2b59a",
   "iris": "#4a5a6a",
-  "brow": "#6a6058",
+  "brow": "#a5907a",
   "detail": {
    "png": "data/raw/characters/mh_skins/middleage_caucasian_male.png",
    "source": "MakeHuman system assets (CC0), skins/middleage_caucasian_male/middleage_lightskinned_male_diffuse.png",
@@ -603,7 +722,8 @@
   },
   "status": "cast identity v2, shipped on board 137 (the ICT neck stitch was since reworked; checked at his jaw)",
   "neckCut": 0.15,
-  "neckSubdiv": 2
+  "neckSubdiv": 2,
+  "flush": 0.5
  },
  "cast_howard_lisle": {
   "c": [
@@ -717,7 +837,8 @@
   },
   "status": "cast identity (board 137): candidate 1 of 4 from tools/characters/ict_cast29.py (sex, age, build from the sheet; other modes seeded), chosen by eye",
   "neckCut": 0.15,
-  "neckSubdiv": 2
+  "neckSubdiv": 2,
+  "lip": "#6e3638"
  },
  "cast_augie_lomax": {
   "c": [
@@ -774,7 +895,8 @@
   },
   "status": "cast identity (board 137): candidate 3 of 4 from tools/characters/ict_cast29.py (sex, age, build from the sheet; other modes seeded), chosen by eye",
   "neckCut": 0.15,
-  "neckSubdiv": 2
+  "neckSubdiv": 2,
+  "pattern": "horseshoe"
  },
  "cast_eleni_varelas": {
   "c": [
@@ -831,7 +953,8 @@
   },
   "status": "cast identity (board 137): candidate 2 of 4 from tools/characters/ict_cast29.py (sex, age, build from the sheet; other modes seeded), chosen by eye",
   "neckCut": 0.15,
-  "neckSubdiv": 2
+  "neckSubdiv": 2,
+  "lip": "#8c4a48"
  },
  "cast_jung_ho_baek": {
   "c": [
@@ -982,7 +1105,7 @@
   ],
   "tone": "#ebcdb8",
   "iris": "#3a2818",
-  "brow": "#8a8680",
+  "brow": "#d8d2c8",
   "detail": {
    "png": "data/raw/characters/mh_skins/middleage_caucasian_male.png",
    "source": "MakeHuman system assets (CC0), skins/middleage_caucasian_male/middleage_lightskinned_male_diffuse.png",
@@ -1012,7 +1135,9 @@
   },
   "status": "cast identity (board 137): candidate 0 of 4 from tools/characters/ict_cast29.py (sex, age, build from the sheet; other modes seeded), chosen by eye",
   "neckCut": 0.15,
-  "neckSubdiv": 2
+  "neckSubdiv": 2,
+  "pattern": "horseshoe",
+  "flush": 0.5
  },
  "cast_gus_wilkie": {
   "c": [
@@ -1354,7 +1479,8 @@
   },
   "status": "cast identity (board 137): candidate 0 of 4 from tools/characters/ict_cast29.py (sex, age, build from the sheet; other modes seeded), chosen by eye",
   "neckCut": 0.15,
-  "neckSubdiv": 2
+  "neckSubdiv": 2,
+  "lip": "#5c2a2c"
  },
  "cast_claudette_bijou": {
   "c": [
@@ -1468,7 +1594,9 @@
   },
   "status": "cast identity (board 137): candidate 3 of 4 from tools/characters/ict_cast29.py (sex, age, build from the sheet; other modes seeded), chosen by eye",
   "neckCut": 0.15,
-  "neckSubdiv": 2
+  "neckSubdiv": 2,
+  "freckles": 0.9,
+  "flush": 0.5
  },
  "cast_ricky_vail": {
   "c": [
@@ -1988,7 +2116,8 @@
   },
   "status": "cast identity (board 137): candidate 1 of 4 from tools/characters/ict_cast29.py (sex, age, build from the sheet; other modes seeded), chosen by eye",
   "neckCut": 0.15,
-  "neckSubdiv": 2
+  "neckSubdiv": 2,
+  "pattern": "horseshoe"
  },
  "cast_ezekiel_barber": {
   "c": [

@@ -62,3 +62,26 @@ test('M1: a fail mid-escort releases Mayhew (UI board 16: he walked on with the 
   assert.ok(!live.has(who), 'released by fail()');
   assert.equal(st.missions[m1.id], 'available');
 });
+
+test('the man to follow is one man: he walks ahead (the sim\'s agent) and not at the player\'s shoulder as well', () => {
+  const m4 = JSON.parse(fs.readFileSync('content/missions/surcharge.json', 'utf8')) as MissionDef, i = m4.objectives.findIndex((o) => o.type === 'follow');
+  const run = (agents: boolean) => {
+    const st: NarrativeState = { act: 1, flags: {}, missions: {}, relationships: {} }, at = places.resolve('W 37th St & 7th Ave')!, live: string[] = [], begun: string[] = [];
+    const host: MissionHost = {
+      player: () => ({ x: at.x, z: at.z, lead: 'char.teddy_arce', inCar: false, interior: null }), clock: () => ({ minutes: 600, date: '1974-06-26' }), state: () => st, waitTo: () => {},
+      loadDialogue: async () => null, say: async () => {}, choose: async () => '0', objective: () => {}, notify: () => {}, discover: () => {}, missionEnd: () => {}, addMoney: () => {},
+      companion: (c) => { live.push(c); return () => { live.splice(live.indexOf(c), 1); }; },
+      ...(agents ? { agentBegin: (s: { who: string }) => { begun.push(s.who); }, agentState: () => null, agentEnd: () => {} } : {}),
+    } as unknown as MissionHost;
+    const rt = new MissionRuntime(host, places, new Map([[m4.id, m4]]), interiors, placeRecs); rt.begin(m4, i); for (let k = 0; k < 5; k++) rt.update(0.2); return { live: [...live], begun };
+  };
+  assert.deepEqual(run(true), { live: [], begun: ['char.dwayne_little'] });
+  assert.deepEqual(run(false).live, ['char.dwayne_little'], 'a build without agents: he walks with the player, as before');
+});
+
+test('a giver is talked to on his own floor: not from the diner under his loft, nor from upstairs to the sidewalk', () => {
+  let y = 0; const host = { player: () => ({ x: 0, y, z: 0, lead: 'char.teddy_arce', inCar: false, interior: null }), clock: () => ({ minutes: 600, date: '1974-06-26' }), state: () => ({ act: 1, flags: {}, missions: {}, relationships: {} }), streetY: () => 0 } as unknown as MissionHost;
+  const rt = new MissionRuntime(host, places, new Map(), interiors, placeRecs), g = (rt as unknown as { givers: Map<string, object> }).givers;
+  g.set('up', { x: 1, z: 0, who: 'char.sam_feld', remove() {}, at: () => ({ x: 1, y: 30.6, z: 0 }) }); assert.equal(rt.nearestTalkable(0, 0, 2), null); y = 30.6; assert.equal(rt.nearestTalkable(0, 0, 2)?.id, 'up');
+  g.clear(); g.set('street', { x: 1, z: 0, who: 'char.x', remove() {} }); assert.equal(rt.nearestTalkable(0, 0, 2), null); y = 0.15; assert.equal(rt.nearestTalkable(0, 0, 2)?.id, 'street');
+});

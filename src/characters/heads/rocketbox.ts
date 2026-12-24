@@ -196,6 +196,10 @@ function seamNormals(qp: Uint16Array, idx: ArrayLike<number>, ext: number[]) {
   return out;
 }
 
+/** The two Rocketbox leads' photos are far more orange than the tone written down for them (their sheet's), so the tint started from the
+ *  wrong colour and left them orange. Median of the skin in the map itself (Teddy's a little less than
+ *  all the way: the full correction left his forehead mauve). */
+const SKIN_AS_IS: Record<string, number[]> = { lead_teddy: [199, 137, 93], lead_nick: [203, 150, 115] };
 async function loadHead(base: string, id: string, ktxMaps: string[] = [], ktx: { loadAsync(url: string): Promise<THREE.Texture> } | null = null, tex = id, tierMaps: string[] = [], tiered: ((urlBase: string) => Promise<THREE.Texture>) | null = null): Promise<HeadAsset> {
   const buf = await (await fetch(`${base}${id}.bin`)).arrayBuffer();
   await formatReady();
@@ -232,6 +236,7 @@ async function loadHead(base: string, id: string, ktxMaps: string[] = [], ktx: {
     const t = await tl.loadAsync(`${base}${f}`); t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 4; t.name = name; return t;
   };
   const [color, normal, opacity] = await Promise.all([load(`${tex}_c.webp`, true), load(`${tex}_n.webp`, false), meta.cardIdx > 0 ? load(`${tex}_o.webp`, true).catch(() => null) : Promise.resolve(null)]); // a missing card map (Nick ships none) must not take down the head
+  if (SKIN_AS_IS[id] && !(typeof location !== 'undefined' && location.search.includes('sheettone'))) meta.skinRGB = SKIN_AS_IS[id];
   meta.face = faceOf(pos, kind, meta.landmarks);
   if (!meta.lead) { // (the leads and the cast's own heads are sized by their sheets: body.head)
     const L = meta.landmarks.LEye, R = meta.landmarks.REye, ey = (L[1] + R[1]) / 2, ez = (L[2] + R[2]) / 2, cx = (L[0] + R[0]) / 2; let top = -Infinity, chin = Infinity;
@@ -804,7 +809,7 @@ export function* headMeshSteps(h: HeadAsset, fit: ReturnType<typeof fitHead>, sk
       }
     }
   }
-  const geo = new THREE.BufferGeometry();
+  const geo = new THREE.BufferGeometry(); if ((h.meta as { packed?: boolean }).packed) geo.userData.faceMoves = true;
   geo.setAttribute('hage', new THREE.BufferAttribute(hage, 1));
   geo.setAttribute('hfade', new THREE.BufferAttribute(fade, 1));
   geo.setAttribute('hedge', new THREE.BufferAttribute(edge, 1));
@@ -905,7 +910,7 @@ function headMaterial(h: HeadAsset, tint: [number, number, number], bodyLin: [nu
   const deepK = bodyLin && !(typeof location !== 'undefined' && location.search.includes('oldbrick')) ? deepOf(bodyLin) : 0, own = h.meta.skinRGB.map(toLin), toneL = own.map((c, i) => c * tint[i]), greyL = toneL[0] * 0.3 + toneL[1] * 0.6 + toneL[2] * 0.1;
   const ownL = own[0] * 0.3 + own[1] * 0.6 + own[2] * 0.1, far = Math.min(1, Math.max(0, (ownL / Math.max(1e-3, greyL) - 1.05) / 0.2)) * deepK; // (a head photographed dark needs none of it)
   const ratio = tc.rgb.add(0.004).div(vec3(own[0] + 0.004, own[1] + 0.004, own[2] + 0.004)).clamp(0.08, far > 0.01 ? 1.3 : 2.2); // (grey brows keep their grey)
-  const tinted = far > 0.01 ? pow(ratio, vec3(1 + 0.8 * far, 1 + far, 1 + far)).mul(vec3(toneL[0], toneL[1], toneL[2])) : tc.rgb.mul(tintU);
+  const tinted = far > 0.01 ? pow(ratio, vec3(1 + 0.8 * far, 1 + far, 1 + far)).mul(vec3(toneL[0], toneL[1], toneL[2])) : packed ? mix(tc.rgb, tc.rgb.mul(tintU), to.b) : tc.rgb.mul(tintU); // (packed: the skin only; the tint coloured the teeth and the eyes)
   const skinC = mix(tinted, EYEDBG ? vec3(1, 0, 1) : eyeColour(tc.rgb, uv()), eyeW).mul(packedH ? float(1).sub(attribute('hage', 'float')) : float(1)); // (age folds: the crease's shade, headMeshSteps)
   const neckV = neckU;
   const neckC = neckV.mul(dot(skinC, vec3(0.3, 0.6, 0.1)).div(dot(neckV, vec3(0.3, 0.6, 0.1)).add(1e-4)).clamp(0.6, 1.4));
@@ -938,6 +943,12 @@ function headMaterial(h: HeadAsset, tint: [number, number, number], bodyLin: [nu
   const inBand = packed && !(typeof location !== 'undefined' && location.search.includes('eyeneck')) ? attribute('hfade', 'float') : float(0);
   const eyeP = packed ? smoothstep(0.12, 0.08, to.r).mul(float(1).sub(smoothstep(0.05, 0.5, inBand))) : float(0);
   m.skinWeightNode = isCard.select(float(0), packed ? mix(to.b, float(1), smoothstep(0.85, 0.99, inBand)).mul(float(1).sub(eyeP)) : float(1).sub(hairM).mul(float(1).sub(eyeW)));
+  // inside the mouth it is dark: the lips shade the gums, the tongue's place and, less, the teeth (the maps' lower middle cells; lit
+  // as if in the open they glowed orange behind a talking mouth). ?openmouth
+  if (packed && !(typeof location !== 'undefined' && location.search.includes('openmouth'))) {
+    const row = step(0.25, uv().y).mul(step(uv().y, 0.5)), gum = row.mul(step(0.5, uv().x)).mul(step(uv().x, 0.75)), tooth = row.mul(step(0.25, uv().x)).mul(step(uv().x, 0.5));
+    m.colorNode = (m.colorNode as any).mul(mix(vec3(1), vec3(0.2, 0.17, 0.17), gum)).mul(mix(float(1), float(0.72), tooth));
+  }
   if (packed) { const c0 = m.colorNode as any, lum = dot(c0, vec3(0.2126, 0.7152, 0.0722)); m.colorNode = mix(c0, c0.mul(float(SCLERA_MAX).div(lum.max(SCLERA_MAX))), eyeP); }
   // packed heads' bottom edge: a screen-space dithered dissolve (hash threshold), so it works without MSAA (alpha-to-
   // coverage alone cut hard at the alpha test in software and non-MSAA paths). Only headMesh builds packed heads (hedge).

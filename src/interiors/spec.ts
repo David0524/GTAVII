@@ -31,6 +31,9 @@ export interface CellOut {
   /** lit by a projection screen (Velvet Moon auditorium): its screen spill is baked into the window channel (light.w) and
    *  the runtime drives that channel with the screen's colour times the projector state (Interiors.screen().setPlaying) */
   screenLit?: boolean;
+  /** a scene that turns this cell's lamps out while its flags hold (M18: the vault at 3 AM). The cell is also screenLit: the
+   *  lights marked `screen` are the ones left burning, baked apart, and `spill` is their color. Variants in it follow. */
+  darkWhen?: { when: VariantWhen; spill: [number, number, number] };
   /** bake: scale on the cell's bounce fill and warm floor (below 1: darker between practicals, stronger pools) */
   fill?: number;
   /** bake: scale on the window (daylight / street) channel; below 1 lets the cell's practicals dominate at dusk */
@@ -38,6 +41,8 @@ export interface CellOut {
   /** lamp level at full daylight, as a fraction of the night level (1 or absent = lamps the same all day). A home whose
    *  lamps are off by day (Teddy's 9F: the airshaft light only at 07:00, the fringed lamp at 23:00) */
   lampDay?: number;
+  /** first cell only: the lamps' level while the shop is shut at night (default 0.35, the window display left on) */
+  lampShut?: number;
   /** day look of such a cell (oversight 10 Dec: 07:00 read darker than 23:00): the window light's colour multiplier
    *  (a cool airshaft) and a flat ambient fill added in proportion to daylight (soft, poolless morning light) */
   winTint?: [number, number, number];
@@ -56,7 +61,7 @@ export interface CellOut {
   variant?: { id: string; of: number; when: VariantWhen };
 }
 /** quest: show 'before' (quest unmet) or 'after' (quest done); all/none: flags (content/flags.json). All given parts must hold. */
-export interface VariantWhen { quest?: string; show?: 'before' | 'after'; all?: string[]; none?: string[] }
+export interface VariantWhen { /** distance level: 'near' while the player is inside the unit or about to enter it, 'far' otherwise (Interiors.tickInterior) */ lod?: 'near' | 'far'; quest?: string; show?: 'before' | 'after'; all?: string[]; none?: string[]; /** game dates, inclusive ('1974-08-01'): content dateVariants */ from?: string; until?: string }
 /** A rectangular opening between two cells (or a cell and the street, b = -1). Local coords. */
 export interface PortalOut {
   a: number; b: number;
@@ -127,8 +132,8 @@ export interface StealthOut {
   zones: { name: string; x: number; y: number; z: number; r: number; restricted: boolean }[];
 }
 /** A surface the generated-art packs can fill (menu, poster, sign, photo, packaging, calendar). Local frame, facing (nx,nz). */
-export interface ArtSlotOut { id: string; use: 'menu' | 'poster' | 'sign' | 'photo' | 'packaging' | 'calendar' | 'notice'; /** world mover id: the slot shows only while that bank is dead (engine moverDead()) */ mover?: string; /** content/brands.json id the art pack draws for this slot (parody brands only) */ brand?: string; /** narrative prompt-queue id (assets/prompts/sources/interiors.json) for bespoke art */ art?: string; /** copy the renderer sets on a blank art id (Grand Central slats and gate plates: artCards.slatCardTexture) */ text?: string; /** set when the slot belongs to story-state decor: show only while this holds */ when?: VariantWhen; w: number; h: number; x: number; y: number; z: number; nx: number; nz: number; /** 1 = the slot lies flat facing up (paper on a floor or desk; nx = nz = 0), its top edge toward heading `yaw` */ ny?: 1; /** flat slots only: engine heading convention, top edge points along (-sin yaw, -cos yaw) */ yaw?: number }
-export interface LightOut { x: number; y: number; z: number; color: [number, number, number]; intensity: number; kind: 'bulb' | 'tube' | 'neon' | 'window' | 'shade'; cell: number; flicker?: number; /** screen spill: baked into its own cell's window channel, switched with the projector */ screen?: boolean; /** shadow-candidate rank for 'shade' lights (engine picks the 2 per cell nearest the camera; higher wins ties) */ priority?: number }
+export interface ArtSlotOut { id: string; /** how much daylight from the street windows reaches the card (artShade.ts; default 0): added by day in the window's colour */ sky?: number; /** the card wraps the front of a cylinder of this radius standing at (x, y, z) (can and bottle labels); w is the flat label's width */ curve?: number; /** how much of the room's light reaches the card (0..1.2, default 1): paper in a dark room is not white (cards draw unlit) */ shade?: number; use: 'menu' | 'poster' | 'sign' | 'photo' | 'packaging' | 'calendar' | 'notice'; /** world mover id: the slot shows only while that bank is dead (engine moverDead()) */ mover?: string; /** content/brands.json id the art pack draws for this slot (parody brands only) */ brand?: string; /** narrative prompt-queue id (assets/prompts/sources/interiors.json) for bespoke art */ art?: string; /** copy the renderer sets on a blank art id (Grand Central slats and gate plates: artCards.slatCardTexture) */ text?: string; /** set when the slot belongs to story-state decor: show only while this holds */ when?: VariantWhen; w: number; h: number; x: number; y: number; z: number; nx: number; nz: number; /** 1 = the slot lies flat facing up (paper on a floor or desk; nx = nz = 0), its top edge toward heading `yaw` */ ny?: 1; /** flat slots only: engine heading convention, top edge points along (-sin yaw, -cos yaw) */ yaw?: number }
+export interface LightOut { x: number; y: number; z: number; color: [number, number, number]; intensity: number; kind: 'bulb' | 'tube' | 'neon' | 'window' | 'shade'; cell: number; /** a bulb inside a paper lampshade: strong up and down through its openings, dim through the paper */ shade?: boolean; flicker?: number; /** screen spill: baked into its own cell's window channel, switched with the projector */ screen?: boolean; /** shadow-candidate rank for 'shade' lights (engine picks the 2 per cell nearest the camera; higher wins ties) */ priority?: number }
 export interface MoverOut {
   /** vertical elevator cab: shaft position (local x,z), stops (local y), cab size */
   id: string; x: number; z: number; stops: number[]; w: number; d: number;
@@ -185,7 +190,7 @@ export interface BuiltInterior {
   movers: MoverOut[];
   art: ArtSlotOut[];
   traversal: TraversalMark[];
-  /** below-grade openings in the street ground (ENGINE_REQUESTS 12), local x/z; buildIndex bakes them to public/data/interiors/below/<i>_<j>.json */
+  /** below-grade openings in the street ground (ENGINE_REQUESTS 12), local x/z; buildIndex bakes them to public/data/interiors/below.json */
   below?: BelowOut[];
   /** volumetric sun shafts through windows (engine render/lightShaft.ts lightShaft(), sunGated): local frame like every point
    *  here. from = the window's centre, normal = into the room, box = the window's [width, height], dir = a default slant

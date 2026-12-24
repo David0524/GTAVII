@@ -16,7 +16,8 @@
       "id": "o1",
       "type": "dialogue",
       "text": "The man with the sequins",
-      "script": "dlg.enc_wrong_bag_1"
+      "script": "dlg.enc_wrong_bag_1",
+      "place": "W 22nd St & 10th Ave"
     },
     {
       "id": "o2",
@@ -29,7 +30,8 @@
       "id": "o3",
       "type": "dialogue",
       "text": "Swap the bags",
-      "script": "dlg.enc_wrong_bag_2"
+      "script": "dlg.enc_wrong_bag_2",
+      "place": "W 23rd St & 10th Ave"
     },
     {
       "id": "o4",

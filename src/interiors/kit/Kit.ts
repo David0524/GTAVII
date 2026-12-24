@@ -79,6 +79,16 @@ export class MeshB {
       if (flip) { this.tri(k, k2, k3); this.tri(k, k3, k1); } else { this.tri(k, k1, k3); this.tri(k, k3, k2); }
     }
   }
+  /** one flat four-cornered face with the given normal */
+  strip(c: V3[], n: V3, m: Mat) {
+    const v0 = this.vcount, u = [c[1][0] - c[0][0], c[1][1] - c[0][1], c[1][2] - c[0][2]], v = [c[3][0] - c[0][0], c[3][1] - c[0][1], c[3][2] - c[0][2]], L = Math.hypot(...u), W = Math.hypot(...v), f = (u[1] * v[2] - u[2] * v[1]) * n[0] + (u[2] * v[0] - u[0] * v[2]) * n[1] + (u[0] * v[1] - u[1] * v[0]) * n[2] < 0;
+    c.forEach((p, i) => this.v(p[0], p[1], p[2], n[0], n[1], n[2], i === 1 || i === 2 ? L : 0, i > 1 ? W : 0, m)); if (f) { this.tri(v0, v0 + 2, v0 + 1); this.tri(v0, v0 + 3, v0 + 2); } else { this.tri(v0, v0 + 1, v0 + 2); this.tri(v0, v0 + 2, v0 + 3); }
+  }
+  /** a turned piece about the z axis: [radius, distance out] from o toward s */
+  lathe(o: V3, s: number, prof: [number, number][], m: Mat, S = 14) {
+    const v0 = this.vcount; prof.forEach(([r, d], i) => { const a = prof[Math.max(0, i - 1)], b = prof[Math.min(prof.length - 1, i + 1)], dr = b[0] - a[0], dd = b[1] - a[1], l = Math.hypot(dr, dd) || 1; for (let j = 0; j <= S; j++) { const t = (j / S) * Math.PI * 2; this.v(o[0] + Math.cos(t) * r, o[1] + Math.sin(t) * r, o[2] + s * d, Math.cos(t) * dd / l, Math.sin(t) * dd / l, -s * dr / l, t * 0.03, d, m); } });
+    for (let i = 0; i + 1 < prof.length; i++) for (let j = 0; j < S; j++) { const a = v0 + i * (S + 1) + j, b = a + 1, c = a + S + 1, d = c + 1; if (s > 0) { this.tri(a, b, c); this.tri(b, d, c); } else { this.tri(a, c, b); this.tri(b, c, d); } }
+  }
   finish(): MeshArrays {
     const nv = this.vcount;
     return {
@@ -94,7 +104,7 @@ export interface BoxOpts { collide?: boolean | 'cover'; occlude?: boolean; glass
 /** face bits for box(): skip faces nobody can see */
 export const F = { NX: 1, PX: 2, NY: 4, PY: 8, NZ: 16, PZ: 32, ALL: 63, NO_BOTTOM: 59 } as const;
 
-interface CellBuild { id: number; name: string; level: number; box: CellOut['box']; opaque: MeshB; glass: MeshB; outdoor?: boolean; screenLit?: boolean; variant?: CellOut['variant']; unit?: string; sun?: MeshB; fill?: number; win?: number; lampDay?: number; winTint?: [number, number, number]; dayAmb?: number }
+interface CellBuild { id: number; name: string; level: number; box: CellOut['box']; opaque: MeshB; glass: MeshB; outdoor?: boolean; screenLit?: boolean; darkWhen?: CellOut['darkWhen']; lampShut?: number; variant?: CellOut['variant']; unit?: string; sun?: MeshB; fill?: number; win?: number; lampDay?: number; winTint?: [number, number, number]; dayAmb?: number }
 
 export class Kit {
   readonly rng: Rng;
@@ -167,6 +177,8 @@ export class Kit {
   readonly stealth: StealthOut = { posts: [], patrols: [], zones: [] };
   /** haze density for BuiltInterior.haze (bars, boiler rooms, lofts with lint) */
   haze = 0;
+  /** record lightmap charts on every tier (BuildRequest.charts) */
+  charts = false;
   readonly models: ModelOut[] = [];
   /**
    * Working elevator (engine src/engine/Elevators.ts, request 5): a mover with its cab mesh (local to the shaft centre,
@@ -241,7 +253,7 @@ export class Kit {
   // ------------------------------------------------------------ cells
   cell(name: string, box: CellOut['box'], level = 0, outdoor = false): number {
     const id = this.cells.length;
-    const opaque = new MeshB(), glass = new MeshB(); opaque.grade = glass.grade = this.grade; if (this.ultra) opaque.charts = [];
+    const opaque = new MeshB(), glass = new MeshB(); opaque.grade = glass.grade = this.grade; if (this.ultra || this.charts) opaque.charts = [];
     this.cells.push({ id, name, level, box, opaque, glass, outdoor });
     this.cur = id; return id;
   }
@@ -264,6 +276,8 @@ export class Kit {
   /** Bake: scale this cell's bounce fill and warm floor (below 1 = darker between practicals). */
   /** lamps of cell c at full daylight = v x their night level (see CellOut.lampDay) */
   lampDayOf(c: number, v: number, day?: { tint?: [number, number, number]; amb?: number }) { const q = this.cells[c]; if (q) { q.lampDay = v; if (day?.tint) q.winTint = day.tint; if (day?.amb !== undefined) q.dayAmb = day.amb; } return this; }
+  /** lamps left on when the shop is shut at night (CellOut.lampShut) */
+  lampShutOf(c: number, v: number) { if (this.cells[c]) this.cells[c].lampShut = v; return this; }
   fillOf(c: number, v: number, win?: number) { if (this.cells[c]) { this.cells[c].fill = v; if (win !== undefined) this.cells[c].win = win; } return this; }
   private noCollide = false;
   /**
@@ -272,7 +286,9 @@ export class Kit {
    */
   variant(id: string, when: VariantWhen, fn: () => void) {
     const parent = this.cur, pc = this.cells[parent];
-    const vid = this.cells.length, opaque = new MeshB(), glass = new MeshB(); opaque.grade = glass.grade = this.grade; if (this.ultra) opaque.charts = [];
+    const same = when.lod ? this.cells.findIndex((c) => c.variant?.of === parent && c.variant.when.lod === when.lod) : -1;   // one mesh per distance level, however many props use it
+    if (same >= 0) { this.cur = same; const nc = this.noCollide; this.noCollide = true; try { fn(); } finally { this.cur = parent; this.noCollide = nc; } return; }
+    const vid = this.cells.length, opaque = new MeshB(), glass = new MeshB(); opaque.grade = glass.grade = this.grade; if (this.ultra || this.charts) opaque.charts = [];
     this.cells.push({ id: vid, name: `variant:${id}`, level: pc.level, box: pc.box, opaque, glass, variant: { id, of: parent, when } });
     this.cur = vid; this.noCollide = true;
     try { fn(); } finally { this.cur = parent; this.noCollide = false; }
@@ -293,6 +309,30 @@ export class Kit {
   quad(p: V3, a: V3, b: V3, n: V3, mat: Mat, opts?: { glass?: boolean; tess?: number; uv0?: [number, number]; shade?: number }) {
     if (this.oy) p = [p[0], p[1] + this.oy, p[2]];
     (opts?.glass ? this.g : this.m).quad(p, a, b, n, mat, opts?.tess ?? this.tess, opts?.uv0, opts?.shade);
+  }
+  /** a gridded surface: at(i, j) -> position; smooth normals turned toward `toward`; uv = distance along each direction from
+   *  the middle row and column, so tiles keep their size as the surface curves */
+  surface(nu: number, nv: number, at: (i: number, j: number) => V3, toward: V3, mat: Mat, shade?: (i: number, j: number) => number) {
+    this.countProp(); if (this.oy) toward = [toward[0], toward[1] + this.oy, toward[2]];
+    const p: V3[][] = Array.from({ length: nu + 1 }, (_, i) => Array.from({ length: nv + 1 }, (_, j) => { const q = at(i, j); return this.oy ? [q[0], q[1] + this.oy, q[2]] as V3 : q; }));
+    const d = (a: V3, b: V3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), mu = nu >> 1, mv = nv >> 1;
+    const U = p.map((r) => r.map(() => 0)), W = p.map((r) => r.map(() => 0));
+    for (let j = 0; j <= nv; j++) { for (let i = mu + 1; i <= nu; i++) U[i][j] = U[i - 1][j] + d(p[i][j], p[i - 1][j]); for (let i = mu - 1; i >= 0; i--) U[i][j] = U[i + 1][j] - d(p[i][j], p[i + 1][j]); }
+    for (let i = 0; i <= nu; i++) { for (let j = mv + 1; j <= nv; j++) W[i][j] = W[i][j - 1] + d(p[i][j], p[i][j - 1]); for (let j = mv - 1; j >= 0; j--) W[i][j] = W[i][j + 1] - d(p[i][j], p[i][j + 1]); }
+    const base = this.m.vcount, nrm = (i: number, j: number): V3 => {
+      const a = p[Math.min(nu, i + 1)][j], b = p[Math.max(0, i - 1)][j], c = p[i][Math.min(nv, j + 1)], e = p[i][Math.max(0, j - 1)];
+      let n: V3 = [(a[1] - b[1]) * (c[2] - e[2]) - (a[2] - b[2]) * (c[1] - e[1]), (a[2] - b[2]) * (c[0] - e[0]) - (a[0] - b[0]) * (c[2] - e[2]), (a[0] - b[0]) * (c[1] - e[1]) - (a[1] - b[1]) * (c[0] - e[0])];
+      const q = p[i][j], to: V3 = [toward[0] - q[0], toward[1] - q[1], toward[2] - q[2]], l = Math.hypot(...n);
+      if (l < 1e-9) { n = to; } else if (n[0] * to[0] + n[1] * to[1] + n[2] * to[2] < 0) n = [-n[0], -n[1], -n[2]];
+      const m = Math.hypot(...n) || 1; return [n[0] / m, n[1] / m, n[2] / m];
+    };
+    for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) { const q = p[i][j], n = nrm(i, j); this.m.v(q[0], q[1], q[2], n[0], n[1], n[2], U[i][j], W[i][j], mat, shade ? shade(i, j) : 1); }
+    const vid = (i: number, j: number) => base + i * (nv + 1) + j;
+    for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) {
+      const a = p[i][j], b = p[i + 1][j], c = p[i][j + 1], n = nrm(i, j), f: V3 = [(b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1]), (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]), (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])];
+      if (f[0] * n[0] + f[1] * n[1] + f[2] * n[2] >= 0) { this.m.tri(vid(i, j), vid(i + 1, j), vid(i, j + 1)); this.m.tri(vid(i + 1, j), vid(i + 1, j + 1), vid(i, j + 1)); }
+      else { this.m.tri(vid(i, j), vid(i, j + 1), vid(i + 1, j)); this.m.tri(vid(i + 1, j), vid(i, j + 1), vid(i + 1, j + 1)); }
+    }
   }
   floor(x0: number, z0: number, x1: number, z1: number, y: number, mat: Mat) {
     this.glassContacts.push([Math.min(x0, x1), y - 0.02, Math.min(z0, z1), Math.max(x0, x1), y, Math.max(z0, z1)]);   // a slab props stand on (validator)
@@ -462,7 +502,7 @@ export class Kit {
    * averaged per vertex from the neighbouring faces, so turned and moulded shapes (tub, bowl, globe) shade smoothly.
    * capEnd closes the last ring with a fan (flat). Winding: rings counter-clockwise seen from +y give outward faces.
    */
-  loft(rings: V3[][], mat: Mat, o: { capEnd?: boolean; capStart?: boolean; flip?: boolean; glass?: boolean } = {}) {
+  loft(rings: V3[][], mat: Mat, o: { capEnd?: boolean; capStart?: boolean; flip?: boolean; glass?: boolean; /** uv in metres round and along, so leather and weave keep their size */ metres?: boolean } = {}) {
     this.countProp();
     if (this.oy) rings = rings.map((rg) => rg.map((p) => [p[0], p[1] + this.oy, p[2]] as V3));
     { const f = rings.flat(); this.contact(Math.min(...f.map((p) => p[0])), Math.min(...f.map((p) => p[1])), Math.min(...f.map((p) => p[2])), Math.max(...f.map((p) => p[0])), Math.max(...f.map((p) => p[1])), Math.max(...f.map((p) => p[2]))); }
@@ -476,10 +516,10 @@ export class Kit {
       if (o.flip) n = [-n[0], -n[1], -n[2]];
       add(i, j, n); add(i, (j + 1) % S, n); add(i + 1, j, n); add(i + 1, (j + 1) % S, n);
     }
-    const v0 = mb.vcount;
+    const v0 = mb.vcount, D = (a: V3, b: V3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), us = [0], ws = [0]; if (o.metres) { const w = rings.reduce((p, q) => (D(q[0], q[S >> 1]) > D(p[0], p[S >> 1]) ? q : p)); for (let j = 1; j <= S; j++) us[j] = us[j - 1] + D(w[j - 1], w[j % S]); for (let i = 1; i < R; i++) ws[i] = ws[i - 1] + D(rings[i - 1][0], rings[i][0]); }
     for (let i = 0; i < R; i++) for (let j = 0; j <= S; j++) {
       const p = rings[i][j % S], n = nrm[i][j % S], l = Math.hypot(n[0], n[1], n[2]) || 1;
-      mb.v(p[0], p[1], p[2], n[0] / l, n[1] / l, n[2] / l, j / S, i / R, mat);
+      mb.v(p[0], p[1], p[2], n[0] / l, n[1] / l, n[2] / l, o.metres ? us[j] : j / S, o.metres ? ws[i] : i / R, mat);
     }
     for (let i = 0; i < R - 1; i++) for (let j = 0; j < S; j++) {
       const a = v0 + i * (S + 1) + j, b = a + 1, c2 = a + S + 1, d = c2 + 1;
@@ -794,9 +834,9 @@ export class Kit {
   collider(c: ColliderOut) { this.addCol(this.oy ? { ...c, c: [c.c[0], c.c[1] + this.oy, c.c[2]] } : c); }
   private addCol(c: ColliderOut) { if (!this.noCollide) this.colliders.push(c); }
 
-  light(x: number, y: number, z: number, color: [number, number, number], intensity: number, kind: LightOut['kind'] = 'bulb', flicker?: number, priority?: number) {
+  light(x: number, y: number, z: number, color: [number, number, number], intensity: number, kind: LightOut['kind'] = 'bulb', flicker?: number, priority?: number, /** no dying roll: adds a light without moving the shared random stream (later props stay put) */ stable = false) {
     const g = GRADE[this.grade]; y += this.oy;
-    const dying = kind !== 'neon' && kind !== 'window' && this.wr.chance(g.dying);
+    const dying = kind !== 'neon' && kind !== 'window' && !stable && this.wr.chance(g.dying);
     this.lights.push({ x, y, z, color, intensity: intensity * g.lamp * (dying ? 0.35 : 1), kind, cell: this.cur, flicker: dying ? 1 : flicker, ...(priority !== undefined ? { priority } : {}) });
   }
   artSlot(use: ArtSlotOut['use'], x: number, y: number, z: number, w: number, h: number, nx: number, nz: number, mover?: string, brand?: string, art?: string, flat?: { yaw: number }) {
@@ -849,9 +889,9 @@ export class Kit {
    * Hinged door leaf. Hinge at (hx, y, hz); closed leaf runs along local direction `yaw` (0 = +x).
    * swing +1 opens toward the left of the leaf direction.
    */
-  door(id: string, hx: number, y: number, hz: number, w: number, h: number, yaw: number, swing: 1 | -1, o: { locked?: boolean; cellA?: number; cellB?: number; street?: boolean; glazed?: boolean; mat?: Mat; key?: string; hw?: { kick?: Mat; peep?: boolean; locks?: number } } = {}) {
+  door(id: string, hx: number, y: number, hz: number, w: number, h: number, yaw: number, swing: 1 | -1, o: { locked?: boolean; cellA?: number; cellB?: number; street?: boolean; glazed?: boolean; /** glazed nearly full height in a narrow metal frame: a kick plate at the foot, a push bar at 1 m, no knob (theaters, stations) */ push?: boolean; mat?: Mat; key?: string; hw?: { kick?: Mat; peep?: boolean; locks?: number } } = {}) {
     const mb = new MeshB(), mat = o.mat ?? M.woodDark, t = 0.045;
-    const glazed = o.glazed ?? false;
+    const glazed = o.glazed ?? false, gy = o.push ? 0.25 : h * 0.42, gs = o.push ? 0.065 : 0.1, gt = o.push ? 0.075 : 0.12;
     this.record('door', hx, y - this.oy, hz, hx + Math.cos(yaw) * w, y - this.oy + h, hz - Math.sin(yaw) * w);
     const panel = (x0: number, x1: number, y0: number, y1: number) => {
       // both faces + edges, leaf frame: x along leaf, y up, z thickness
@@ -859,19 +899,31 @@ export class Kit {
       mb.quad([x1, y0, -t], [x0 - x1, 0, 0], [0, y1 - y0, 0], [0, 0, -1], mat, 99, [x0, y0]);
     };
     if (glazed) {
-      panel(0, w, 0, h * 0.42); panel(0, w, h - 0.12, h); panel(0, 0.1, h * 0.42, h - 0.12); panel(w - 0.1, w, h * 0.42, h - 0.12);
+      panel(0, w, 0, gy); panel(0, w, h - gt, h); panel(0, gs, gy, h - gt); panel(w - gs, w, gy, h - gt);
+      if (o.push) for (const zs of [1, -1]) {   // the bar on its two brackets
+        const z = zs * (t + 0.05), n = this.low ? 5 : 8, Y = 1.0, R = 0.014, P = (a: number) => [Math.cos(a) * R, Math.sin(a) * R];
+        for (let q = 0; q < n; q++) { const [a0, b0] = P((q / n) * Math.PI * 2), [a1, b1] = P(((q + 1) / n) * Math.PI * 2), am = ((q + 0.5) / n) * Math.PI * 2; mb.quad([gs * 0.5, Y + a0, z + b0], [w - gs, 0, 0], [0, a1 - a0, b1 - b0], [0, Math.cos(am), Math.sin(am)], mat, 99); }
+        for (const x of [gs * 0.5 - 0.012, w - gs * 0.5 - 0.012]) mb.quad([zs > 0 ? x : x + 0.024, Y - 0.03, zs * (t + 0.052)], [zs * 0.024, 0, 0], [0, 0.06, 0], [0, 0, zs], mat, 99);
+      }
     } else {
       panel(0, w, 0, h);
       // raised panels: thin boxes on both faces
       for (const [py0, py1] of [[0.15, h * 0.45], [h * 0.52, h - 0.15]]) for (const zs of [1, -1]) {
-        mb.quad([0.12, py0, zs * (t + 0.008)], [w - 0.24, 0, 0], [0, py1 - py0, 0], [0, 0, zs], mat, 99, [0, 0], 0.92);
+        if (this.low) { mb.quad([0.12, py0, zs * (t + 0.008)], [w - 0.24, 0, 0], [0, py1 - py0, 0], [0, 0, zs], mat, 99, [0, 0], 0.92); continue; }
+        // a planted molding round each panel (up, over, down) and the panel's raised field inside it
+        const X0 = 0.12, X1 = w - 0.12, m1 = 0.012, m2 = 0.034, hi = t + 0.014, fl = t + 0.001, slope = (a0: number, b0: number, d0: number, d1: number) => {   // frame ring from inset a to inset b
+          const r0 = [X0 + a0, py0 + a0, X1 - a0, py1 - a0], r1 = [X0 + b0, py0 + b0, X1 - b0, py1 - b0], s = Math.hypot(b0 - a0, d1 - d0), nz = (b0 - a0) / s, nn = (d0 - d1) / s;
+          mb.strip([[r0[0], r0[1], zs * d0], [r0[2], r0[1], zs * d0], [r1[2], r1[1], zs * d1], [r1[0], r1[1], zs * d1]], [0, nn, zs * nz], mat); mb.strip([[r0[0], r0[3], zs * d0], [r0[2], r0[3], zs * d0], [r1[2], r1[3], zs * d1], [r1[0], r1[3], zs * d1]], [0, -nn, zs * nz], mat);
+          mb.strip([[r0[0], r0[1], zs * d0], [r0[0], r0[3], zs * d0], [r1[0], r1[3], zs * d1], [r1[0], r1[1], zs * d1]], [nn, 0, zs * nz], mat); mb.strip([[r0[2], r0[1], zs * d0], [r0[2], r0[3], zs * d0], [r1[2], r1[3], zs * d1], [r1[2], r1[1], zs * d1]], [-nn, 0, zs * nz], mat); };
+        slope(0, m1, t, hi); slope(m1, m2, hi, fl); slope(m2 + 0.02, m2 + 0.05, fl, t + 0.009);
+        mb.quad([X0 + m2 + 0.05, py0 + m2 + 0.05, zs * (t + 0.009)], [X1 - X0 - 2 * m2 - 0.1, 0, 0], [0, py1 - py0 - 2 * m2 - 0.1, 0], [0, 0, zs], mat, 99);
       }
     }
     // edges
     mb.quad([0, 0, -t], [0, 0, 2 * t], [0, h, 0], [-1, 0, 0], mat, 99); mb.quad([w, 0, t], [0, 0, -2 * t], [0, h, 0], [1, 0, 0], mat, 99);
     mb.quad([0, h, -t], [w, 0, 0], [0, 0, 2 * t], [0, 1, 0], mat, 99);
     // knob both sides
-    for (const zs of [1, -1]) { mb.quad([w - 0.12, 0.98, zs * (t + 0.04)], [0.05, 0, 0], [0, 0.05, 0], [0, 0, zs], M.chrome, 99); }
+    if (!o.push) for (const zs of [1, -1]) { if (this.low) mb.quad([w - 0.12, 0.98, zs * (t + 0.04)], [0.05, 0, 0], [0, 0.05, 0], [0, 0, zs], M.chrome, 99); else { const br = tint(M.chrome, '#a08450'); mb.quad([w - 0.12, 0.86, zs * (t + 0.004)], [0.05, 0, 0], [0, 0.22, 0], [0, 0, zs], tint(br, '#7c6640'), 99); mb.lathe([w - 0.095, 1.005, zs * t], zs, [[0.017, 0.004], [0.011, 0.02], [0.013, 0.034], [0.026, 0.042], [0.029, 0.054], [0.022, 0.066], [0.002, 0.07]], br); } }
     // apartment hardware (walk-up halls): a scuffed kick plate, a peephole, extra lock cylinders above the knob, both faces
     if (o.hw) for (const zs of [1, -1]) {
       if (o.hw.kick) mb.quad([zs > 0 ? 0.04 : w - 0.04, 0.02, zs * (t + 0.004)], [zs * (w - 0.08), 0, 0], [0, 0.24, 0], [0, 0, zs], o.hw.kick, 99);
@@ -881,7 +933,7 @@ export class Kit {
     const out = mb.finish();
     if (glazed) {
       const gb = new MeshB();
-      gb.quad([0.1, h * 0.42, 0], [w - 0.2, 0, 0], [0, h * 0.58 - 0.12, 0], [0, 0, 1], M.glass, 99);
+      gb.quad([gs, gy, 0], [w - 2 * gs, 0, 0], [0, h - gt - gy, 0], [0, 0, 1], M.glass, 99);
       // one pane only: the glass material is double-sided (a back-facing twin at the same depth speckled)
       // merge glass into door mesh with emissive=-1 tag (runtime renders door glass with the glass material)
       const g = gb.finish(); for (let k = 0; k < g.pat.length; k += 4) g.pat[k] = -1;
@@ -891,7 +943,7 @@ export class Kit {
   }
 
   finishCells(): CellOut[] {
-    return this.cells.map((c) => ({ id: c.id, name: c.name, level: c.level, box: c.box, opaque: c.opaque.finish(), glass: c.glass.vcount ? c.glass.finish() : null, outdoor: c.outdoor, ...(c.screenLit ? { screenLit: true } : {}), ...(c.variant ? { variant: c.variant } : {}), ...(c.unit ? { unit: c.unit } : {}), ...(c.fill !== undefined ? { fill: c.fill } : {}), ...(c.win !== undefined ? { win: c.win } : {}), ...(c.lampDay !== undefined ? { lampDay: c.lampDay } : {}), ...(c.winTint ? { winTint: c.winTint } : {}), ...(c.dayAmb !== undefined ? { dayAmb: c.dayAmb } : {}), ...(c.sun?.vcount ? { sun: c.sun.finish() } : {}) }));
+    return this.cells.map((c) => ({ id: c.id, name: c.name, level: c.level, box: c.box, opaque: c.opaque.finish(), glass: c.glass.vcount ? c.glass.finish() : null, outdoor: c.outdoor, ...(c.darkWhen ? { darkWhen: c.darkWhen } : {}), ...(c.screenLit ? { screenLit: true } : {}), ...(c.variant ? { variant: c.variant } : {}), ...(c.unit ? { unit: c.unit } : {}), ...(c.fill !== undefined ? { fill: c.fill } : {}), ...(c.win !== undefined ? { win: c.win } : {}), ...(c.lampDay !== undefined ? { lampDay: c.lampDay } : {}), ...(c.lampShut !== undefined ? { lampShut: c.lampShut } : {}), ...(c.winTint ? { winTint: c.winTint } : {}), ...(c.dayAmb !== undefined ? { dayAmb: c.dayAmb } : {}), ...(c.sun?.vcount ? { sun: c.sun.finish() } : {}) }));
   }
 }
 

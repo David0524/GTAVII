@@ -18,9 +18,14 @@ const GLASS_COLS: Mat[] = [tint(M.glass, '#3a5a2a'), tint(M.glass, '#5a3a1a'), t
 
 // ---------------------------------------------------------------- bar
 /** One bottle (lofted body, shoulder, neck, cap) standing at (x,y,z). */
-export function bottle(k: Kit, x: number, y: number, z: number, h = 0.3, r = 0.04, mat?: Mat) {
+export function bottle(k: Kit, x: number, y: number, z: number, h = 0.3, r = 0.04, mat?: Mat, kind = 0) {
   const m = mat ?? k.wr.pick(GLASS_COLS), seg = k.low ? 5 : 8;
   const ring = (rr: number, yy: number): V3[] => Array.from({ length: seg }, (_, i) => { const a = (i / seg) * Math.PI * 2; return [x + Math.cos(a) * rr, yy, z - Math.sin(a) * rr] as V3; });
+  // kinds (oversight Arden v3: "a regimented row of near-identical shapes"): 0 fifth, 1 squat rye (short, wide, stubby neck),
+  // 2 tall liqueur (slim, long neck), 3 decanter-shouldered gin; the heights and radii stay the caller's
+  if (kind === 1) { const hh = h * 0.72, rr = r * 1.25; k.loft([ring(rr, y), ring(rr, y + hh * 0.7), ring(rr * 0.4, y + hh * 0.82), ring(rr * 0.3, y + hh * 0.95)], m, { capEnd: true }); k.cyl(x, y + hh * 0.95, z, rr * 0.34, hh * 0.06, M.black, seg); return; }
+  if (kind === 2) { const hh = h * 1.2, rr = r * 0.78; k.loft([ring(rr, y), ring(rr, y + hh * 0.5), ring(rr * 0.3, y + hh * 0.72), ring(rr * 0.26, y + hh * 0.96)], m, { capEnd: true }); k.cyl(x, y + hh * 0.96, z, rr * 0.3, hh * 0.04, M.chrome, seg); return; }
+  if (kind === 3) { k.loft([ring(r * 1.05, y), ring(r * 1.1, y + h * 0.55), ring(r * 0.6, y + h * 0.66), ring(r * 0.3, y + h * 0.8), ring(r * 0.3, y + h * 0.92)], m, { capEnd: true }); k.cyl(x, y + h * 0.92, z, r * 0.34, h * 0.05, M.chrome, seg); return; }
   k.loft([ring(r, y), ring(r, y + h * 0.62), ring(r * 0.45, y + h * 0.78), ring(r * 0.32, y + h * 0.95)], m, { capEnd: true });
   k.cyl(x, y + h * 0.95, z, r * 0.36, h * 0.05, M.chrome, seg);
 }
@@ -30,7 +35,15 @@ export function backBar(k: Kit, f: Frame, len: number, tiers = 3) {
     const y = 1.1 + t * 0.36;
     bb(k, f, 0, y - 0.03, -0.05, len, y, 0.2, M.woodDark, 0.006);
     const n = lowN(k, Math.floor(len / 0.09));
-    for (let q = 0; q < n; q++) { const lx = 0.06 + (q / n) * (len - 0.12) + k.wr.range(-0.01, 0.01), lz = 0.05 + k.wr.range(0, 0.08); const [wx, wz] = toWorld(f, lx, lz); bottle(k, wx, y, wz, k.wr.range(0.24, 0.34), k.wr.range(0.03, 0.045)); }
+    for (let q = 0; q < n; q++) {
+      const lx = 0.06 + (q / n) * (len - 0.12) + k.wr.range(-0.01, 0.01), lz = 0.05 + k.wr.range(0, 0.08); const [wx, wz] = toWorld(f, lx, lz);
+      const h0 = k.wr.range(0.24, 0.34), r0 = k.wr.range(0.03, 0.045);
+      // local hash (the stream draws exactly as before): a mix of kinds, a gap where a bottle's out, a pour spout on the speed rail
+      const hv = Math.sin((t * 131 + q) * 12.9898 + f.x * 7.1 + f.z * 3.7) * 43758.5453, v = hv - Math.floor(hv);
+      if (v < 0.12) { k.wr.pick(GLASS_COLS); continue; }
+      bottle(k, wx, y, wz, h0, r0, undefined, v < 0.32 ? 1 : v < 0.5 ? 2 : v < 0.62 ? 3 : 0);
+      if (t === 0 && v > 0.82) k.tube([wx, y + h0 * 0.98, wz], [wx + Math.cos(f.yaw) * 0.04, y + h0 * 1.12, wz - Math.sin(f.yaw) * 0.04], 0.005, M.chrome, 4);   // pour spout
+    }
   }
   const [lx, lz] = toWorld(f, len / 2, 0.1); k.light(lx, 1.15, lz, [1, 0.85, 0.6], 0.5, 'neon');  // the warm under-shelf glow
 }
@@ -46,10 +59,25 @@ export function barTopClutter(k: Kit, f: Frame, len: number, y: number) {
 }
 /** A wooden telephone booth with a folding glazed door, a dome light and the phone inside (front toward -z). */
 export function phoneBooth(k: Kit, f: Frame, label = 'phone booth') {
-  bb(k, f, -0.45, 0, -0.45, 0.45, 2.2, 0.45, M.woodDark, 0.02, { collide: true });
-  bb(k, f, -0.4, 0.9, -0.452, 0.4, 2.0, -0.44, M.glass, 0.004, { glass: true });
-  bb(k, f, -0.02, 0.05, -0.47, 0.02, 2.0, -0.45, M.woodDark, 0.005);
-  bb(k, f, -0.15, 1.2, 0.38, 0.15, 1.55, 0.44, M.black, 0.02);
+  // a 1940s oak booth, hollow (oversight Arden v3: "a black box"): panelled sides and back, glazed upper sides, a bifold glass
+  // door on the front, the roof with a lit bulb, a shelf, the payphone and a directory on its chain
+  const OAK = tint(M.woodDark, '#5a3a22'), FR = tint(M.woodDark, '#3a2414'), PANE = tint(M.glass, '#3a3e3a');   // dim, smoky panes (the bulb shows behind)
+  k.collider({ c: [...(() => { const [cx, cz] = toWorld(f, 0, 0); return [cx, 1.1, cz] as [number, number, number]; })()], h: [0.45, 1.1, 0.45], yaw: f.yaw });
+  bb(k, f, -0.45, 0, 0.4, 0.45, 2.2, 0.45, OAK, 0.01);                                    // back
+  for (const sx of [-1, 1]) { bb(k, f, sx * 0.45 - 0.025, 0, -0.45, sx * 0.45 + 0.025, 1.0, 0.45, OAK, 0.01); bb(k, f, sx * 0.45 - 0.025, 1.0, -0.45, sx * 0.45 + 0.025, 1.06, 0.45, FR, 0.005);
+    bb(k, f, sx * 0.45 - 0.012, 1.06, -0.4, sx * 0.45 + 0.012, 1.95, 0.4, PANE, 0.003, { glass: true }); bb(k, f, sx * 0.45 - 0.025, 1.95, -0.45, sx * 0.45 + 0.025, 2.2, 0.45, OAK, 0.01); }
+  bb(k, f, -0.47, 2.2, -0.47, 0.47, 2.28, 0.47, FR, 0.015);                               // roof
+  bb(k, f, -0.45, 0, -0.45, 0.45, 0.03, 0.45, FR, 0.005);                                  // floor
+  for (const sx of [-1, 1]) {   // the bifold door: two leaves, wood rails and stiles round glass, one leaf folded in a little
+    const ang = sx > 0 ? 0.25 : 0; const lf = { x: toWorld(f, sx * 0.21, -0.45)[0], z: toWorld(f, sx * 0.21, -0.45)[1], yaw: f.yaw + ang * sx };
+    bb(k, lf, -0.2, 0.05, -0.02, 0.2, 0.9, 0.02, OAK, 0.006); bb(k, lf, -0.2, 0.9, -0.02, -0.17, 2.1, 0.02, FR, 0.004); bb(k, lf, 0.17, 0.9, -0.02, 0.2, 2.1, 0.02, FR, 0.004);
+    bb(k, lf, -0.2, 2.07, -0.02, 0.2, 2.15, 0.02, FR, 0.004); bb(k, lf, -0.17, 0.9, -0.006, 0.17, 2.07, 0.006, PANE, 0.002, { glass: true });
+  }
+  bb(k, f, -0.12, 2.12, -0.05, 0.12, 2.2, 0.05, tint(M.bulb, '#fff0c8', { e: 1.4 }), 0.02);   // the bulb's frosted shade
+  bb(k, f, -0.3, 0.95, 0.2, 0.3, 0.98, 0.4, OAK, 0.005);                                  // shelf
+  bb(k, f, -0.12, 1.2, 0.34, 0.12, 1.6, 0.4, tint(M.chrome, '#6a6a62'), 0.02);            // the payphone
+  bb(k, f, -0.04, 1.38, 0.31, 0.04, 1.58, 0.34, M.black, 0.015);                          // its handset
+  bb(k, f, -0.12, 0.985, 0.22, 0.1, 1.05, 0.36, tint(M.paper, '#c8b070'), 0.008);         // the directory on the shelf
   const [lx, lz] = toWorld(f, 0, 0); k.light(lx, 2.05, lz, [1, 0.9, 0.7], 0.4, 'bulb');
   const [mx, mz] = toWorld(f, 0, 0.05), [hx, hz] = toWorld(f, 0, 0.38); k.payphoneMarker(mx, mz, f.yaw + Math.PI, [hx, 1.4, hz], label);   // inside the booth, facing the phone
 }
@@ -122,6 +150,8 @@ export function steamPress(k: Kit, f: Frame) {
   bb(k, f, -0.55, 1.1, -0.2, 0.55, 1.2, 0.2, M.chrome, 0.04);
   k.tube(W(f, 0.3, 1.2, 0.15), W(f, 0.3, 1.5, 0.25), 0.03, M.steel, 6); k.tube(W(f, 0.3, 1.5, 0.25), W(f, 0.3, 0.8, 0.35), 0.03, M.steel, 6);
   k.tube(W(f, -0.3, 1.15, 0.2), W(f, -0.6, 2.2, 0.5), 0.015, M.rubber, 5);                    // steam hose up to the line
+  k.tube(W(f, -0.24, 1.24, -0.26), W(f, 0.24, 1.24, -0.26), 0.014, M.steel, 6); for (const x of [-0.24, 0.24]) k.tube(W(f, x, 1.24, -0.26), W(f, x, 1.17, -0.18), 0.012, M.steel, 5);   // the bar the presser pulls the head down by
+  bb(k, f, -0.16, 0.05, -0.46, 0.16, 0.08, -0.3, M.steel, 0.008);                              // the pedal
 }
 /** Exposed sprinkler and steam lines across a ceiling (rect in world x/z), with heads every ~3 m. */
 export function ceilingPipes(k: Kit, x0: number, z0: number, x1: number, z1: number, ceil: number) {
@@ -170,7 +200,9 @@ export function platformScale(k: Kit, f: Frame) {
 // ---------------------------------------------------------------- plant room (boiler)
 /** A riveted fire-tube boiler on brick piers, axis along frame x: shell bands with rivet rows, front plate with firebox
  *  and ash doors, gauge glass and pressure gauges, safety valve, flue, a feed-water line with valve wheels. */
-export function boiler(k: Kit, f: Frame, L = 2.6, R = 0.8, y0 = 0) {
+/** `flue`: height of the stack over the shell. `cold`: no fire, no glow. `openIf`: a story flag that swings the firebox door
+ *  open on a bed of coals (else it is shut). */
+export function boiler(k: Kit, f: Frame, L = 2.6, R = 0.8, y0 = 0, o: { flue?: number; cold?: boolean; openIf?: string } = {}) {
   const seg = k.low ? 12 : 18, cy = y0 + 0.35 + R;
   k.tube(W(f, -L / 2, cy, 0), W(f, L / 2, cy, 0), R, tint(M.steel, '#76746a'), seg);
   for (let q = 0; q <= 4; q++) {                                                            // shell plate seams and rivets
@@ -180,14 +212,26 @@ export function boiler(k: Kit, f: Frame, L = 2.6, R = 0.8, y0 = 0) {
   for (const px of [-L / 2 + 0.4, L / 2 - 0.4]) bb(k, f, px - 0.25, y0, -0.6, px + 0.25, y0 + 0.38, 0.6, M.brick, 0.01, { collide: true });
   // front plate: firebox and ash doors, the glow
   bb(k, f, -L / 2 - 0.06, cy - R, -R, -L / 2, cy + R * 0.9, R, tint(M.steel, '#3a3630'), 0.02);
-  bb(k, f, -L / 2 - 0.1, cy - 0.45, -0.3, -L / 2 - 0.06, cy + 0.05, 0.3, tint(M.black, '#2a1a10'), 0.02);
+  const firebox = () => bb(k, f, -L / 2 - 0.1, cy - 0.45, -0.3, -L / 2 - 0.06, cy + 0.05, 0.3, tint(M.black, '#2a1a10'), 0.02);
+  if (!o.openIf) firebox(); else {
+    k.variant(`${o.openIf}_shut`, { none: [o.openIf], show: 'before' }, firebox);
+    k.variant(`${o.openIf}_open`, { all: [o.openIf], show: 'after' }, () => {   // the mouth: a brick throat, coals banked to the back, flames; the leaf swung back on its hinge
+      const X = -L / 2 - 0.062, face = (y0f: number, y1f: number, za: number, zb: number, d: number, m: Mat) => bb(k, f, X - d, y0f, za, X - d + 0.002, y1f, zb, m, 0);
+      face(cy - 0.43, cy + 0.03, -0.27, 0.27, 0.001, tint(M.bulb, '#1c0502', { e: 0.5 }));
+      for (let q = 0; q < 9; q++) face(cy - 0.43, cy - 0.03 - q * 0.026, -0.265 + q * 0.008, 0.265 - q * 0.008, 0.002 + q * 0.0005, tint(M.bulb, ['#260602', '#320802', '#420b03', '#560f03', '#6e1504', '#861c05', '#9c2406', '#b22e08', '#c4380a'][q], { e: 0.6 + q * 0.09 }));   // the glow falling off up the throat
+      const h = (q: number, t: number) => { const v = Math.sin(q * 12.99 + t * 78.23) * 43758.55; return v - Math.floor(v); };
+      for (let q = 0; q < (k.low ? 14 : 60); q++) { const z = -0.25 + h(q, 1) * 0.5, y = cy - 0.43 + h(q, 2) * (0.13 - Math.abs(z) * 0.28), r = 0.01 + h(q, 3) * 0.014, hot = h(q, 4) * (1 - Math.abs(z) * 1.6), [wx, wz] = toWorld(f, X - 0.006 - h(q, 5) * 0.012, z); k.obox(wx, y + r, wz, r, r * 0.8, r * 1.1, h(q, 6) * 3, tint(M.bulb, hot < 0.3 ? '#3a0f06' : hot < 0.6 ? '#b8380c' : '#ee7a26', { e: 0.6 + hot * 1.7 }), { occlude: false }); }   // the bed of coals
+      for (const [a, b, c2, d] of [[cy - 0.47, cy - 0.43, -0.31, 0.31], [cy + 0.03, cy + 0.07, -0.31, 0.31], [cy - 0.43, cy + 0.03, -0.31, -0.27], [cy - 0.43, cy + 0.03, 0.27, 0.31]]) bb(k, f, -L / 2 - 0.1, a, c2, -L / 2 - 0.06, b, d, tint(M.steel, '#4a443c'), 0.005);
+      bb(k, f, -L / 2 - 0.62, cy - 0.45, 0.3, -L / 2 - 0.1, cy + 0.05, 0.34, tint(M.black, '#2a1a10'), 0.015);
+    });
+  }
   bb(k, f, -L / 2 - 0.1, y0 + 0.4, -0.35, -L / 2 - 0.06, y0 + 0.7, 0.35, tint(M.black, '#1a1410'), 0.02);
-  const [gx, gz] = toWorld(f, -L / 2 - 0.5, 0); k.light(gx, cy - 0.2, gz, [1, 0.45, 0.15], 0.8, 'neon', 2);
+  if (!o.cold) { const [gx, gz] = toWorld(f, -L / 2 - 0.5, 0); k.light(gx, cy - 0.2, gz, [1, 0.45, 0.15], 0.8, 'neon', 2); }
   // gauges, gauge glass, safety valve, flue
   for (const lz of [-0.35, 0.35]) { const [wx, wz] = toWorld(f, -L / 2 - 0.08, lz); k.cyl(wx, cy + R * 0.6, wz, 0.08, 0.04, M.enamelWhite, 12); }
   k.tube(W(f, -L / 2 - 0.1, cy + 0.1, 0.55), W(f, -L / 2 - 0.1, cy + 0.6, 0.55), 0.02, M.glass, 6);
   k.tube(W(f, 0.3, cy + R, 0), W(f, 0.3, cy + R + 0.35, 0), 0.06, tint(M.chrome, '#a08850'), 8);
-  k.tube(W(f, L / 2 - 0.3, cy + R, 0), W(f, L / 2 - 0.3, cy + R + 2.0, 0), 0.18, tint(M.steel, '#3a3630'), 10);
+  k.tube(W(f, L / 2 - 0.3, cy + R, 0), W(f, L / 2 - 0.3, cy + R + (o.flue ?? 2.0), 0), 0.18, tint(M.steel, '#3a3630'), 10);
   // feed-water line along the shell crown, off-centre, on short saddle straps (oversight v3: the old line hung 0.2 m out with
   // long diagonal brackets that read as stray rods); valves on it: a bonnet, the gland nut, a short vertical stem and a
   // horizontal handwheel with four spokes
@@ -232,7 +276,13 @@ export function typewriter(k: Kit, x: number, y: number, z: number, yaw: number)
   bb(k, f, -0.1, y + 0.17, 0.07, 0.1, y + 0.32, 0.075, M.paper, 0.001);
 }
 export function litter(k: Kit, x0: number, z0: number, x1: number, z1: number, y: number, n: number) {
-  for (let q = 0; q < lowN(k, n); q++) { const x = k.wr.range(x0, x1), z = k.wr.range(z0, z1), r = k.wr.next(); if (r < 0.5) k.obox(x, y + 0.002, z, k.wr.range(0.05, 0.14), 0.002, k.wr.range(0.04, 0.1), k.wr.range(0, 3), r < 0.25 ? M.newsprint : M.paper); else if (r < 0.75) k.cyl(x, y, z, 0.03, 0.11, k.wr.pick([M.paintRed, M.chrome, M.enamelWhite]), 6); else k.box(x, y, z, x + 0.015, y + 0.005, z + 0.04, WM.stuffing, { occlude: false }); }
+  for (let q = 0; q < lowN(k, n); q++) { const x = k.wr.range(x0, x1), z = k.wr.range(z0, z1), r = k.wr.next(); if (r < 0.5) {
+      // oversight (Penn v3: "flat white squares"): the same three rolls, but a sheet folded in half with one leaf lifted off
+      // the crease (newsprint), or a crumpled ball of three wads (paper), never a flat square
+      const hx = k.wr.range(0.05, 0.14), hz = k.wr.range(0.04, 0.1), yaw = k.wr.range(0, 3), c = Math.cos(yaw), s = Math.sin(yaw);
+      if (r < 0.25) { const ox = c * hx * 0.5, oz = -s * hx * 0.5; k.obox(x - ox, y + 0.003, z - oz, hx * 0.5, 0.0025, hz, yaw, tint(M.newsprint, '#cfc8b4')); k.obox(x + ox * 0.9, y + 0.012, z + oz * 0.9, hx * 0.45, 0.0025, hz * 0.96, yaw + 0.06, tint(M.newsprint, '#e0dacb')); }
+      else { const w = 0.011 + hz * 0.1; for (let i = 0; i < 5; i++) { const a = yaw + i * 1.3, d = w * (i ? 0.9 : 0); k.obox(x + Math.cos(a) * d, y + w * (i ? 0.45 : 0.75), z - Math.sin(a) * d, w * (i ? 0.8 : 1.0), w * (i ? 0.45 : 0.75), w * (i ? 0.5 : 0.9), a * 1.7, tint(M.paper, ['#d8d2c4', '#bdb5a4', '#cac2b0', '#e2dccf', '#b0a894'][i]), { occlude: false }); } }
+    } else if (r < 0.75) k.cyl(x, y, z, 0.03, 0.11, k.wr.pick([M.paintRed, M.chrome, M.enamelWhite]), 6); else k.box(x, y, z, x + 0.015, y + 0.005, z + 0.04, WM.stuffing, { occlude: false }); }
 }
 
 // ---------------------------------------------------------------- garment-district carts and floor (Arden/Varelas v3)
@@ -270,13 +320,16 @@ export function cartonQueue(k: Kit, f: Frame, len: number) {
 /** Cutting scraps on the floor around tables: little offcuts of cloth and pattern paper. */
 export function scraps(k: Kit, x0: number, z0: number, x1: number, z1: number, y: number, n: number) {
   const cols = [M.fabricOlive, M.fabricRust, M.fabricDenim, M.fabricCamel, tint(M.paper, '#d8cfb4'), tint(M.fabricBrown, '#5a3a2a')];
-  for (let q = 0; q < lowN(k, n); q++) { const x = k.wr.range(x0, x1), z = k.wr.range(z0, z1), s = k.wr.range(0.05, 0.18); bb(k, { x, z, yaw: k.wr.range(0, Math.PI) }, -s, y, -s * 0.4, s, y + 0.004, s * 0.4, k.wr.pick(cols), 0.001); }
+  for (let q = 0; q < lowN(k, n); q++) { const x = k.wr.range(x0, x1), z = k.wr.range(z0, z1), s = k.wr.range(0.05, 0.18); const yaw = k.wr.range(0, Math.PI), m = k.wr.pick(cols);
+    // a flat offcut, cut crooked: five or six corners (a rounded slab cost 130 vertices and read as a tile)
+    const n2 = 5 + (q % 2), ring: number[] = []; for (let i = 0; i < n2; i++) { const a = i / n2 * Math.PI * 2, h = Math.sin((x + i * 3.7) * 91.7 + z * 47.3 + i) * 0.5 + 0.5, r = s * (0.55 + h * 0.6), u = Math.cos(a) * r, v = Math.sin(a) * r * 0.55; ring.push(x + u * Math.cos(yaw) - v * Math.sin(yaw), z + u * Math.sin(yaw) + v * Math.cos(yaw)); }
+    k.polyFloor(ring, y + 0.002 + (q % 5) * 0.0006, m); }
 }
 /** A canvas scrap bin on casters (cutting floor). */
 export function scrapBin(k: Kit, x: number, z: number) {
   const f: Frame = { x, z, yaw: k.wr.range(-0.3, 0.3) };
   bb(k, f, -0.4, 0.1, -0.3, 0.4, 0.75, 0.3, tint(M.fabricCamel, '#8a7a5a'), 0.04, { collide: 'cover' });
-  scraps(k, x - 0.3, z - 0.2, x + 0.3, z + 0.2, 0.75, 8);
+  scraps(k, x - 0.3, z - 0.2, x + 0.3, z + 0.2, 0.75, 8); for (const [a, b] of [[-0.32, -0.22], [0.32, -0.22], [-0.32, 0.22], [0.32, 0.22]]) k.cyl(x + a, 0, z + b, 0.035, 0.1, M.rubber, 6);
 }
 /** Time card rack beside the clock: a slotted board with cards. */
 export function timeCardRack(k: Kit, f: Frame, rows = 10) {
