@@ -306,7 +306,7 @@ export function createCastStage(d0: CastStageDeps) {
     /** who has the word now, and to whom: they look at each other (null: nobody) */
     talk(t: { by: string; to: string | null; lead: string } | null) { talk = t; },
     /** everybody of the scenes who is in the world */
-    bodies(): { who: string; at: V3 }[] { return [...actors].filter((a) => a.ch).map((a) => ({ who: a.who, at: a.ch!.object.position })); },
+    bodies(): { who: string; at: V3; ch: StageBody }[] { return [...actors].filter((a) => a.ch).map((a) => ({ who: a.who, at: a.ch!.object.position, ch: a.ch! })); },
     /** the places marked for the people of a fight: interiors name them after the men (mover_one, mover_two) */
     fightSpots: (room: string, archetypes: string[]): [number, number, number][] => { const n = archetypes.map((q) => /([a-z]+)$/.exec(q)?.[1]).filter(Boolean); return n.length ? d.slots(room).filter((s) => n.some((q) => new RegExp(`^${q}_(one|two|three|four)$`).test(s.role))).map((s) => [s.x, s.y, s.z]) : []; },
     holdUpSpot: (room: string, seen: ((q: V3) => boolean) | null = null) => (d.inside(room) ? holdUpSpot(d, seen, d.player(), d.streetDoors(room)[0] ?? null, d.slots(room)) : null),

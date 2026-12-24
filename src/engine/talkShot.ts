@@ -12,6 +12,8 @@ export const NEAR = 1.35, FAR = 3.3;
 /** how far a face may be turned from the lens and still be a face (rad) */
 const TURN = 1.25;
 const LENS = 0.22;
+/** eyes lower than this above the floor: on a chair (m) */
+const SITS = 1.36;
 
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 /** distance (seen from above) from q to the line a-b, and how far along it (0..1) */
@@ -36,13 +38,15 @@ export function talkShot(ray: Ray, s: Talker, l: Talker, side: 1 | -1, crowd: re
   const dx = l.x - s.x, dz = l.z - s.z, D = Math.hypot(dx, dz) || 1, ux = dx / D, uz = dz / D, toL = Math.atan2(dx, dz), /* on a chair he turns his head to whom he talks with, as far as a neck goes */ facing = s.yaw === undefined ? toL : s.yaw + Math.max(-0.9, Math.min(0.9, wrap(toL - s.yaw))), cand: { q: P; over: boolean; side: 1 | -1; cost: number }[] = [];
   // one sits, one stands: him alone must not have the other in it without a head (M23, Tina at the table and Delphine beside her)
   const tall = l.y + l.head - s.y - s.head, cut = (q: P) => { if (tall < 0.25) return false; const vx = s.x - q.x, vz = s.z - q.z, wx = l.x - q.x, wz = l.z - q.z, W = Math.hypot(wx, wz) || 1; return Math.abs(wrap(Math.atan2(wx, wz) - Math.atan2(vx, vz))) < 0.62 && (tall + 0.12) / W > 0.3; };
+  /* who sits is looked at from a standing man's eyes: at his own height the typewriter, the bottles or the next booth's back stood before the face (Kearney, M25; Delphine, M9) */
+  const down = s.head < SITS ? s.y + 1.52 : -1e9;
   for (const sg of [side, -side as 1 | -1]) {
     const turned = sg === side ? 0 : 1.2;
     // he stands over her chair: from above his shoulder down to her, wide enough of him to see past (M1, Mrs. Pruitt and Teddy without his head)
     if (tall >= 0.25 && D > 0.3 && D < 2) for (const [b, o] of [[0.75, 0.75], [0.6, 0.85], [0.95, 0.85], [0.5, 1], [1.2, 1]]) cand.push({ q: { x: l.x + ux * b + uz * o * sg, y: l.y + l.head + 0.08, z: l.z + uz * b - ux * o * sg }, over: true, side: sg, cost: turned + 0.1 + Math.abs(b - 0.75) * 0.5 });
-    if (D > 0.7 && D < 2.75) for (const [b, o] of [[0.75, 0.5], [0.95, 0.62], [0.55, 0.45], [1.2, 0.75], [0.6, 0.8]]) if (D + b <= FAR && D + b >= NEAR) cand.push({ q: { x: l.x + ux * b + uz * o * sg, y: l.y + Math.max(l.head + 0.06, s.head + (s.y - l.y) - 0.1), z: l.z + uz * b - ux * o * sg }, over: true, side: sg, cost: turned + Math.abs(b - 0.75) * 0.5 });
+    if (D > 0.7 && D < 2.75) for (const [b, o] of [[0.75, 0.5], [0.95, 0.62], [0.55, 0.45], [1.2, 0.75], [0.6, 0.8]]) if (D + b <= FAR && D + b >= NEAR) cand.push({ q: { x: l.x + ux * b + uz * o * sg, y: Math.max(l.y + l.head + 0.06, s.y + s.head - 0.1, down), z: l.z + uz * b - ux * o * sg }, over: true, side: sg, cost: turned + Math.abs(b - 0.75) * 0.5 });
     // him alone: from beside the line to the other, or straight on to the way he faces
-    for (const base of [Math.atan2(ux, uz), facing]) for (const [a, r] of [[0.5, 1.9], [0.5, 1.6], [0.8, 1.8], [0.25, 1.8], [0.8, 1.45], [0.5, 2.5], [1.1, 1.7]]) { const y = base + a * sg; cand.push({ q: { x: s.x + Math.sin(y) * r, y: s.y + s.head + 0.02, z: s.z + Math.cos(y) * r }, over: false, side: sg, cost: turned + 0.9 + (cut({ x: s.x + Math.sin(y) * r, y: s.y + s.head, z: s.z + Math.cos(y) * r }) ? 0.7 : 0) + Math.abs(a - 0.5) * 0.4 + Math.abs(r - 1.9) * 0.3 + (base === facing ? 0.05 : 0) }); }
+    for (const base of [Math.atan2(ux, uz), facing]) for (const [a, r] of [[0.5, 1.9], [0.5, 1.6], [0.8, 1.8], [0.25, 1.8], [0.8, 1.45], [0.5, 2.5], [1.1, 1.7]]) { const y = base + a * sg; cand.push({ q: { x: s.x + Math.sin(y) * r, y: Math.max(s.y + s.head + 0.02, down), z: s.z + Math.cos(y) * r }, over: false, side: sg, cost: turned + 0.9 + (cut({ x: s.x + Math.sin(y) * r, y: s.y + s.head, z: s.z + Math.cos(y) * r }) ? 0.7 : 0) + Math.abs(a - 0.5) * 0.4 + Math.abs(r - 1.9) * 0.3 + (base === facing ? 0.05 : 0) }); }
   }
   cand.sort((a, b) => a.cost - b.cost); let best: Shot | null = null, bc = 1e9; const face = { x: s.x, y: s.y + s.head, z: s.z };
   for (const c of cand) {
