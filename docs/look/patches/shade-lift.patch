@@ -106,7 +106,7 @@ index b534d785..c21bc82a 100644
      this.renderer.toneMapping = tone;
      this.build(this.glow.bloom, this.glow.halation);
 diff --git a/src/render/look.ts b/src/render/look.ts
-index 6131764f..edbc03d8 100644
+index 6131764f..bca21e5e 100644
 --- a/src/render/look.ts
 +++ b/src/render/look.ts
 @@ -6,7 +6,7 @@
@@ -124,7 +124,7 @@ index 6131764f..edbc03d8 100644
  } as const;
 +/** the light the HDR look is seen in: the levels the baked light was tuned for, and the exposure that goes with them (oversight
 + *  2026-12-24, docs/look/CRITIQUE.md). The film look keeps the shipped ones. ?sun=, ?exp= and ?adapt= still win. */
-+const Q = new URLSearchParams(location.search);
++const Q = new URLSearchParams(typeof location !== 'undefined' ? location.search : '');
 +export const lookLevels = { exposure: 1, adapt: false };
  export type LookName = keyof typeof LOOKS;
  export const isLook = (n: string | null): n is LookName => !!n && Object.hasOwn(LOOKS, n);

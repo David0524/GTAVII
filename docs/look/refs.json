@@ -6,7 +6,16 @@
   "license": "CC BY 2.0",
   "license_url": "https://creativecommons.org/licenses/by/2.0",
   "page_url": "https://commons.wikimedia.org/wiki/File:755_Sixth_Avenue_(48784985853).jpg",
-  "note": "Sixth Ave at 26th St, clear sun; camera tilted up at facade, street life at base"
+  "note": "Sixth Ave in the mid-20s, clear sun, hard shadows; mostly facade, street life and sidewalk at base; phone camera"
+ },
+ {
+  "file": "01b.jpg",
+  "title": "File:The Museum at FIT (48206542922).jpg",
+  "author": "Ajay Suresh from New York, NY, USA",
+  "license": "CC BY 2.0",
+  "license_url": "https://creativecommons.org/licenses/by/2.0",
+  "page_url": "https://commons.wikimedia.org/wiki/File:The_Museum_at_FIT_(48206542922).jpg",
+  "note": "Seventh Ave at 27th St (Museum at FIT), hard high sun; frontal facade with sidewalk and people"
  },
  {
   "file": "02a.jpg",
@@ -18,13 +27,76 @@
   "note": "West 23rd St storefront, flat overcast daylight, winter"
  },
  {
+  "file": "03a.jpg",
+  "title": "File:Commerce and Barrow Streets, West Village, NYC 2012.jpg",
+  "author": "Teri Tynes from New York, New York, U.S.A.",
+  "license": "CC BY 2.0",
+  "license_url": "https://creativecommons.org/licenses/by/2.0",
+  "page_url": "https://commons.wikimedia.org/wiki/File:Commerce_and_Barrow_Streets,_West_Village,_NYC_2012.jpg",
+  "note": "Commerce and Barrow Sts: shaded roadway and kerb in front, sunlit brick house opposite, clear summer sun"
+ },
+ {
+  "file": "04a.jpg",
+  "title": "File:No Tresspassing or Loitering (4593030673).jpg",
+  "author": "Paul Sableman",
+  "license": "CC BY 2.0",
+  "license_url": "https://creativecommons.org/licenses/by/2.0",
+  "page_url": "https://commons.wikimedia.org/wiki/File:No_Tresspassing_or_Loitering_(4593030673).jpg",
+  "note": "Rock-faced stone wall base and arched doorway, close, bright open shade"
+ },
+ {
+  "file": "04b.jpg",
+  "title": "File:Brown Stone - Greenwich Village (2111786604).jpg",
+  "author": "Phil Whitehouse from London, United Kingdom",
+  "license": "CC BY 2.0",
+  "license_url": "https://creativecommons.org/licenses/by/2.0",
+  "page_url": "https://commons.wikimedia.org/wiki/File:Brown_Stone_-_Greenwich_Village_(2111786604).jpg",
+  "note": "Brownstone stoop with iron railings, close, diffuse light"
+ },
+ {
+  "file": "05a.jpg",
+  "title": "File:Black fire hydrant Manhattan (w 56th Street) May 2023.JPG",
+  "author": "Benoît Prieur",
+  "license": "CC0",
+  "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "page_url": "https://commons.wikimedia.org/wiki/File:Black_fire_hydrant_Manhattan_(w_56th_Street)_May_2023.JPG",
+  "note": "Concrete sidewalk, steel-faced curb and asphalt with hydrant, W 56th St; WET with puddle, camera looks down"
+ },
+ {
   "file": "06a.jpg",
   "title": "File:'70 Plymouth Sedan.JPG",
   "author": "Bull-Doser at English Wikipedia",
   "license": "Public domain",
   "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
   "page_url": "https://commons.wikimedia.org/wiki/File:%2770_Plymouth_Sedan.JPG",
-  "note": "1970 Plymouth sedan at a kerb, sun, 3/4 front; Quebec, high camera; adult in driver seat"
+  "note": "1970 Plymouth sedan at a curb, 3/4 front, Quebec; soft evening light, NOT sun; adults present"
+ },
+ {
+  "file": "06b.jpg",
+  "title": "File:1972 Ford LTD.jpg",
+  "author": "Greg Gjerdingen",
+  "license": "CC BY 2.0",
+  "license_url": "https://creativecommons.org/licenses/by/2.0",
+  "page_url": "https://commons.wikimedia.org/wiki/File:1972_Ford_LTD.jpg",
+  "note": "1972 Ford LTD sedan, sun, 3/4 front; on gravel and grass, not a street; good for paint and contact shadow"
+ },
+ {
+  "file": "07a.jpg",
+  "title": "File:Rachel Tozier (240327-A-UW671-9974).jpg",
+  "author": "Sgt. 1st Class Kulani Lakanaria",
+  "license": "Public domain",
+  "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "page_url": "https://commons.wikimedia.org/wiki/File:Rachel_Tozier_(240327-A-UW671-9974).jpg",
+  "note": "Adult woman in direct sun, cap shadow across the face; posed US Army portrait, not candid"
+ },
+ {
+  "file": "07b.jpg",
+  "title": "File:Nice Hat (3532942670).jpg",
+  "author": "Ludovic Bertron from New York City, Usa",
+  "license": "CC BY 2.0",
+  "license_url": "https://creativecommons.org/licenses/by/2.0",
+  "page_url": "https://commons.wikimedia.org/wiki/File:Nice_Hat_(3532942670).jpg",
+  "note": "Adult woman in open shade, sunglasses and costume hat"
  },
  {
   "file": "08a.jpg",
@@ -36,49 +108,58 @@
   "note": "Adults on a New York crosswalk, hard winter sun; close, few people"
  },
  {
+  "file": "09a.jpg",
+  "title": "File:New-York - Bryant Park.jpg",
+  "author": "Jean-Christophe BENOIST",
+  "license": "CC BY 3.0",
+  "license_url": "https://creativecommons.org/licenses/by/3.0",
+  "page_url": "https://commons.wikimedia.org/wiki/File:New-York_-_Bryant_Park.jpg",
+  "note": "Bryant Park lawn and plane trees, spring, mixed cloud and sun; trunks distant"
+ },
+ {
   "file": "10a.jpg",
   "title": "File:Flat Iron And Friends (147553725).jpeg",
   "author": "Rodney J Herrera",
   "license": "CC BY 3.0",
   "license_url": "https://creativecommons.org/licenses/by/3.0",
   "page_url": "https://commons.wikimedia.org/wiki/File:Flat_Iron_And_Friends_(147553725).jpeg",
-  "note": "Flatiron with low sun; sky and contrast look processed, do not use for exposure"
+  "note": "Flatiron with low sun; HEAVILY PROCESSED (contrast, clarity) - content and sun direction only, do not measure"
  },
  {
   "file": "11a.jpg",
-  "title": "File:Downpour in New York.jpg",
-  "author": "Owen Byrne",
-  "license": "CC BY 2.0",
-  "license_url": "https://creativecommons.org/licenses/by/2.0",
-  "page_url": "https://commons.wikimedia.org/wiki/File:Downpour_in_New_York.jpg",
-  "note": "Wet night street with neon and lamps; saturated grade"
- },
- {
-  "file": "11b.jpg",
   "title": "File:Rainy Night (31381140726).jpg",
   "author": "Billie Grace Ward from New York, USA",
   "license": "CC BY 2.0",
   "license_url": "https://creativecommons.org/licenses/by/2.0",
   "page_url": "https://commons.wikimedia.org/wiki/File:Rainy_Night_(31381140726).jpg",
-  "note": "Wet residential sidewalk at night, natural grade"
+  "note": "Wet residential sidewalk at night, natural grade; signal reflections, no neon or shop front"
+ },
+ {
+  "file": "11b.jpg",
+  "title": "File:Ambulance in the Rain.jpg",
+  "author": "Eden, Janine and Jim",
+  "license": "CC BY 2.0",
+  "license_url": "https://creativecommons.org/licenses/by/2.0",
+  "page_url": "https://commons.wikimedia.org/wiki/File:Ambulance_in_the_Rain.jpg",
+  "note": "Rain by day, Manhattan corner, wet asphalt, hydrant, refuse bags; phone camera"
  },
  {
   "file": "12a.jpg",
+  "title": "File:Union Square, September Evening (51535521084).jpg",
+  "author": "Eden, Janine and Jim from New York City",
+  "license": "CC BY 2.0",
+  "license_url": "https://creativecommons.org/licenses/by/2.0",
+  "page_url": "https://commons.wikimedia.org/wiki/File:Union_Square,_September_Evening_(51535521084).jpg",
+  "note": "Union Square at dusk, park lamps on; phone camera"
+ },
+ {
+  "file": "12b.jpg",
   "title": "File:7 Eleven Storefront (48089756833).jpg",
   "author": "Ajay Suresh from New York, NY, USA",
   "license": "CC BY 2.0",
   "license_url": "https://creativecommons.org/licenses/by/2.0",
   "page_url": "https://commons.wikimedia.org/wiki/File:7_Eleven_Storefront_(48089756833).jpg",
-  "note": "Shop front at night, wet sidewalk, slight blue grade"
- },
- {
-  "file": "12b.jpg",
-  "title": "File:All the neon (29328085538).jpg",
-  "author": "Billie Grace Ward from New York, USA",
-  "license": "CC BY 2.0",
-  "license_url": "https://creativecommons.org/licenses/by/2.0",
-  "page_url": "https://commons.wikimedia.org/wiki/File:All_the_neon_(29328085538).jpg",
-  "note": "Neon shop window at night, cobbled street"
+  "note": "Shop front at night, wet sidewalk; bluish grade"
  },
  {
   "file": "13a.jpg",
