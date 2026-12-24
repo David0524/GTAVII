@@ -10,7 +10,7 @@ type V3 = [number, number, number];
 const M = 'roofkit' as const, STEEL: V3 = [0.16, 0.16, 0.155], RUBBER: V3 = [0.03, 0.03, 0.03], KRAFT: V3[] = [[0.36, 0.25, 0.14], [0.31, 0.21, 0.12], [0.4, 0.29, 0.17]];
 /** one season's colors: a rack carries one or two styles, never a rainbow */
 const DRESS: V3[] = [[0.34, 0.06, 0.06], [0.45, 0.36, 0.2], [0.07, 0.12, 0.24], [0.14, 0.24, 0.15], [0.46, 0.2, 0.08], [0.4, 0.38, 0.33], [0.22, 0.09, 0.19], [0.05, 0.05, 0.055], [0.42, 0.26, 0.26], [0.18, 0.29, 0.33]];
-export const RACK = { length: 1.6, width: 0.6, height: 1.72 }, HAND_TRUCK = { length: 0.75, width: 0.5, height: 1.42 };
+export const RACK = { length: 1.5, width: 0.6, height: 1.72 }, HAND_TRUCK = { length: 0.64, width: 0.56, height: 1.42 };
 const start = () => { const k = new Kit(); k.f = frame(0, 0, 0, 1, 0, 0, 1); k.resetState(); return k; };
 const random = (v: number) => (i: number) => { const q = Math.sin((v + 1) * 12.9898 + i * 78.233) * 43758.5453; return q - Math.floor(q); };
 function wheel(k: Kit, x: number, z: number, r: number, w: number, lod: 0 | 1) { k.col = RUBBER; k.grime = 0.9; if (lod) k.box(M, x - w / 2, x + w / 2, 0, r * 2, z - r * 0.9, z + r * 0.9, ['top']); else k.lathe(M, [x - w / 2, r, z], [1, 0, 0], [[r, 0], [r, w]], 12, [true, true]); }
@@ -39,11 +39,11 @@ function carton(k: Kit, x: number, y: number, z: number, w: number, h: number, l
 }
 /** a two-wheeled hand truck tipped upright, two to four cartons on its nose. `loaded` false: empty, on its way back */
 export function buildHandTruck(lod: 0 | 1, variant = 0, loaded = true): Arrays {
-  const k = start(), rnd = random(variant + 7), W = 0.2, back = -0.28, bar = (a: V3, b: V3, t: number) => { k.col = [0.2, 0.045, 0.035]; k.grime = 0.85; k.bar(M, a, b, t); };
+  const k = start(), rnd = random(variant + 7), W = 0.2, back = -0.08, bar = (a: V3, b: V3, t: number) => { k.col = [0.2, 0.045, 0.035]; k.grime = 0.85; k.bar(M, a, b, t); };
   for (const x of [-W, W]) { bar([x, 0.06, back], [x, 1.22, back], 0.034); bar([x, 1.22, back], [x, 1.4, back - 0.1], 0.03); wheel(k, x * 1.15, back - 0.1, 0.125, 0.05, lod); }
   for (const y of [0.12, 0.48, 0.84, 1.2]) bar([-W, y, back], [W, y, back], 0.028);
   k.col = [0.17, 0.165, 0.16]; k.box(M, -0.23, 0.23, 0.02, 0.035, back, back + 0.24, [], 0.8, 0.8);
-  if (loaded) { let y = 0.036; const n = 2 + Math.floor(rnd(1) * 3); for (let i = 0; i < n; i++) { const w = 0.42 + rnd(i + 5) * 0.12, h = 0.24 + rnd(i + 9) * 0.12, l = 0.36 + rnd(i + 13) * 0.08; carton(k, (rnd(i + 17) - 0.5) * 0.04, y, back + 0.03 + l / 2, w, h, l, i + variant, lod); y += h + 0.002; } }
+  if (loaded) { let y = 0.036; const n = 2 + Math.floor(rnd(1) * 3); for (let i = 0; i < n; i++) { const w = 0.42 + rnd(i + 5) * 0.12, h = 0.24 + rnd(i + 9) * 0.12, l = 0.32 + rnd(i + 13) * 0.05; carton(k, (rnd(i + 17) - 0.5) * 0.04, y, back + 0.03 + l / 2, w, h, l, i + variant, lod); y += h + 0.002; } }
   return k.finish()[M]!;
 }
 /** cartons set down by the freight door */

@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildClothCart, CART } from '../src/world/exteriors/garment/cart';
+import { DRAWN, RackView, type RackEntry } from '../src/world/exteriors/garment/rackView';
+import * as THREE from 'three/webgpu';
 import { buildCartons, buildDressRack, buildHandTruck, HAND_TRUCK, RACK } from '../src/world/exteriors/garment/goods';
 
 test('the cloth cart: on the ground, within the space sim keeps for it, light enough to stand in numbers', () => {
@@ -21,4 +23,14 @@ for (const [name, g] of Object.entries(GOODS)) test(`${name}: on the ground, its
     let bad = 0; for (let i = 0; i < I.length; i += 3) { const [p, q, r] = [I[i] * 3, I[i + 1] * 3, I[i + 2] * 3], u = [0, 1, 2].map((c) => P[q + c] - P[p + c]), w = [0, 1, 2].map((c) => P[r + c] - P[p + c]); if ((u[1] * w[2] - u[2] * w[1]) * N[p] + (u[2] * w[0] - u[0] * w[2]) * N[p + 1] + (u[0] * w[1] - u[1] * w[0]) * N[p + 2] < -1e-9) bad++; }
     assert.equal(bad, 0, 'triangles facing in'); assert.ok(I.length / 3 <= g.most[lod], `lod ${lod}: ${I.length / 3} triangles`); if (!v) console.log(`# ${name} lod ${lod}: ${I.length / 3} triangles`);
   }
+});
+
+test('the racks on the street: one mesh each, facing sim\'s way, eased, reused, never more than sixteen', async () => {
+  const root = new THREE.Group(), view = new RackView(root, async () => new THREE.MeshBasicMaterial(), (x) => x * 0.02); await view.ready;
+  const eye = { x: 0, z: 0 }, list: RackEntry[] = [{ id: 5, kind: 'garment_rack', x: 10, z: 4, yaw: Math.PI / 2, ped: 1, variant: 2 }, { id: 6, kind: 'box', x: 1, z: 1, yaw: 0, ped: 2, variant: 0 }, { id: 7, kind: 'cloth_cart', x: 60, z: 0, yaw: 0, ped: 3, variant: 1 }, { id: 8, kind: 'hand_truck', x: 300, z: 0, yaw: 0, ped: 3, variant: 3 }];
+  view.update(list, eye, 1 / 60); const seen = () => (view.root.children as THREE.Mesh[]).filter((m) => m.visible); assert.equal(seen().length, 2, 'a box in the arms and a truck 300 m off are not drawn');
+  const m = seen()[0]; m.updateMatrixWorld(true); const ahead = new THREE.Vector3(0, 0, 1).transformDirection(m.matrixWorld); assert.ok(ahead.x < -0.99, 'forward is (-sin yaw, -cos yaw)'); assert.ok(ahead.y < -0.01, 'downhill ahead'); assert.ok(Math.abs(m.position.y - 0.2) < 1e-6);
+  const near = m.geometry, far = seen()[1].geometry; assert.ok(near.index!.count > far.index!.count * 0.5);
+  list[0].x = 9.95; view.update(list, eye, 1 / 60); assert.ok(m.position.x < 10 && m.position.x > 9.95, 'eased'); for (let i = 0; i < 30; i++) view.update(list, eye, 1 / 60); assert.ok(Math.abs(m.position.x - 9.95) < 1e-3);
+  view.update([], eye, 1 / 60); assert.equal(seen().length, 0); view.update(Array.from({ length: 40 }, (_, i) => ({ id: 100 + i, kind: DRAWN[i % 4], x: i, z: 0, yaw: 0, ped: -1, variant: i })), eye, 1 / 60); assert.equal(view.root.children.length, 16);
 });
