@@ -15,6 +15,9 @@ import type { BuildingSpec } from './facade';
 // ---- 42nd St, Bryant Park, Fifth above 35th (exteriors 4)
 // import * as midtown42 from './midtown42';
 
+// ---- Fifth Avenue 27th to 35th, Empire State, Madison Ave (exteriors 6)
+import * as fifth from './fifth';
+
 interface Area { AREA_BUILDINGS: Record<string, BuildingSpec>; AREA_GROUPS: Record<string, string[]> }
 const AREAS: Area[] = [
   // ---- Herald Square, W 34th St, Penn (exteriors 2)
@@ -26,6 +29,8 @@ const AREAS: Area[] = [
   // ---- 42nd St, Bryant Park, Fifth above 35th (exteriors 4)
   // midtown42,
 
+  // ---- Fifth Avenue 27th to 35th, Empire State, Madison Ave (exteriors 6)
+  fifth,
 ];
 
 const join = <T>(pick: (a: Area) => Record<string, T>): Record<string, T> => {
