@@ -13,6 +13,8 @@ Links, dates and what was taken from each: docs/refs/exteriors.md, section "42nd
 ## Built from a research record
 - Block 1277, Madison to Vanderbilt (486, 485, 900007, 900008), 24 December: outlines and heights from the city's records, fronts from the photographs in the record of research 1 (B on 42nd Street, C on 43rd). Not final: the picture beside the photograph is still to come. Shops are invented.
 
+- 42nd Street, south side, nos. 226 to 254 (map outlines 797, 796, 795, 794, 813), 24 December: widths, storeys and fronts from research 2's record (docs/research/buildings/1013.json, west branch; photographs of 1971 to 1978 and the 1980s, confidence A and B). Heights by eye against the photographs; lot lines scaled by 0.925 to the map's 86.6 m. Not final: pictures beside the photographs are to come, and the names are open with narrative.
+
 ## Where I would look first
 1. The southwest corner of 42nd and Eighth (map id 3842): the 1979 wing goes; what stood there in 1974 I searched for twice and did not find.
 2. The empty corner of Broadway and 42nd (6140 to 6142): invented. The map lost what stood there with the tower of 2000.
@@ -133,7 +135,7 @@ Links, dates and what was taken from each: docs/refs/exteriors.md, section "42nd
 | 5126 | 220 West 42nd Street | -703, -1521 | written sources and memory; no photo of it opened |
 | 1356 | 215 West 42nd Street | -707, -1564 | written sources and memory; no photo of it opened |
 | 3839 | 229 West 42nd Street | -734, -1565 | written sources and memory; no photo of it opened |
-| 796 | 226 West 42nd Street | -741, -1534 | written sources and memory; no photo of it opened |
+| 796 (rebuilt, see above) | 226 West 42nd Street | -741, -1534 | written sources and memory; no photo of it opened |
 | 795 | 236 West 42nd Street | -764, -1534 | written sources and memory; no photo of it opened |
 | 281 | corner (tenement) | -768, -1564 | row kit: guess |
 | 280 | corner (loft) | -783, -1565 | row kit: guess |

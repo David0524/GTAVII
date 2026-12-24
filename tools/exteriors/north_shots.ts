@@ -26,6 +26,8 @@ export const VIEWS: Record<string, { at: P3; to: P3 }> = {
   edge_n8: { at: [-881, 1.7, -1668], to: [-881, 14, -1960] }, edge_n7: { at: [-612, 1.7, -1668], to: [-612, 14, -1960] }, edge_s6: { at: [-338, 1.7, 86], to: [-338, 12, 380] }, edge_s8: { at: [-885, 1.7, 86], to: [-885, 12, 380] }, edge_w34: { at: [-1286, 1.7, -907], to: [-1580, 12, -907] }, edge_e42: { at: [464, 1.7, -1547], to: [760, 12, -1547] }, edge_e23: { at: [207, 1.7, -31], to: [500, 12, -31] },
   shop_w34: { at: [-1300, 1.7, -912], to: [-1318, 3, -920] }, shop_s6: { at: [-342, 1.7, 74], to: [-352, 2.6, 82] },
   // block 1277 from where the photographs of the record stand (docs/research/buildings/1277.json)
+  // 42nd Street's south side after the photographs of 1972 to 1978 (docs/research/buildings/1013.json, west branch): from the Candler looking west, across from the arch, from Eighth looking east
+  s42_e: { at: [-706, 1.7, -1566], to: [-742, 11, -1534] }, s42_mid: { at: [-752, 1.7, -1566], to: [-758, 9, -1534] }, s42_w: { at: [-806, 1.7, -1564], to: [-772, 11, -1534] }, s42_long: { at: [-690, 1.7, -1549], to: [-800, 9, -1541] },
   b1472: { at: [-570, 1.7, -1541], to: [-540, 22, -1572] }, vand_42: { at: [232, 1.7, -1537], to: [198, 22, -1578] }, liggett: { at: [122, 1.7, -1534], to: [158, 34, -1582] }, mad_43: { at: [122, 1.7, -1648], to: [156, 24, -1612] }, e43_48: { at: [191, 1.7, -1645], to: [193.5, 13, -1626] },
   north_47: { at: [-612, 1.7, -1775], to: [-600, 40, -1950] }, knell_42: { at: [-330, 1.7, -1562], to: [-368, 24, -1530] },
   painted: { at: [-790, 1.7, -1538], to: [-818, 26, -1572] }, painted_far: { at: [-752, 1.7, -1546], to: [-822, 20, -1572] }, knell: { at: [-338, 1.7, -1455], to: [-366, 9, -1475] },
