@@ -208,9 +208,10 @@ const NEAR_LOD0_R = qn('nearlod0r', 4);
 const NEAR_BY_DIST = typeof location !== 'undefined' && location.search.includes('nearbydist'), NEAR_SPARE = qn('nearspare', -1);
 /** Baked people beyond the tier's templates (?crowdpeople= the whole number): they bring their walks and their baked body, no template
  *  body is ever built for them, and they join when both are in */
-const MORE_PEOPLE = { low: 0, medium: 0, high: 0, ultra: 0 } as const, PEOPLE = qn('crowdpeople', 0);
+const MORE_PEOPLE = { low: 0, medium: 14, high: 46, ultra: 114 } as const, // 44, 90 and 167 in all (oversight, 2026-12-24)
+   PEOPLE = qn('crowdpeople', 0);
 /** two copies of one baked person are kept this far apart when the pool allows (m) */
-const COPY_R = 60;
+const COPY_R = 60, FACE_R = 25;
 const NEAR_TIMEOUT_MS = qn('neartimeout', 20) * 1000, OLD_NEAR_ID = typeof location !== 'undefined' && location.search.includes('oldnearid');
 // street vendors first: 'cart_vendor' must not land in the handcart workers (they have no vendor clips)
 const FAMILY_JOB: Record<string, string> = { police: 'npc.beat_cop', worker: 'npc.worker_handcart', vendor: 'npc.cart_vendor' };
@@ -495,10 +496,14 @@ export class CrowdRenderer {
   private farthestCopy(a: AgentView, all: number[], k0: number): number {
     // a kind with a sex and an age range takes only pool people who fit it (any, if none does: the near ring then builds its own)
     const fit = KIND[a.archetype.replace(/^npc\./, '')] ? all.filter((i) => this.fits(a.archetype, this.personOf(i))) : all, ids = fit.length ? fit : all;
-    const near = new Map<number, number>();
-    for (const [id, s] of this.agents) { if (s.want === undefined) continue; const p = this.lastPos.get(id); if (!p) continue; const d = Math.hypot(p[0] - a.x, p[1] - a.z), q = near.get(s.want); if (q === undefined || d < q) near.set(s.want, d); }
+    const near = new Map<number, number>(), faces = new Map<string, number>();
+    for (const [id, s] of this.agents) {
+      if (s.want === undefined) continue; const p = this.lastPos.get(id); if (!p) continue; const d = Math.hypot(p[0] - a.x, p[1] - a.z), q = near.get(s.want); if (q === undefined || d < q) near.set(s.want, d);
+      const h = this.personOf(s.want)?.headId; if (h && d < (faces.get(h) ?? Infinity)) faces.set(h, d);
+    }
     let best = ids[k0], bd = -1;
-    for (let k = 0; k < ids.length; k++) { const i = ids[(k0 + k) % ids.length], d = near.get(i) ?? Infinity; if (d > COPY_R) return i; if (d > bd) { bd = d; best = i; } }
+    // nobody with the same scanned face within FACE_R either: such a copy counts as nearer than it is, so an unlike person further down wins
+    for (let k = 0; k < ids.length; k++) { const i = ids[(k0 + k) % ids.length], h = this.personOf(i)?.headId, f = h ? faces.get(h) ?? Infinity : Infinity, d = Math.min(near.get(i) ?? Infinity, f < FACE_R ? f * COPY_R / FACE_R : Infinity); if (d > COPY_R) return i; if (d > bd) { bd = d; best = i; } }
     return best;
   }
 
