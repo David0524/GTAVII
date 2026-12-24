@@ -185,9 +185,9 @@ F npc.hired_firebug flat: Shouldn't stand so close to a fire, mister.
 F npc.stickup_man jumpy: He's down! Did we get paid for this one?
 R t cold: There's old people asleep in that building. Get up, Arce.
 fire_watch o8c
-F t winded: Over the wall and gone. He's done this roof before.
+F t winded: Around the corner and gone. He knows which corners.
 F npc.hired_firebug winded: You run like a building inspector!
-R t focused: Tar roofs, August heat. He'll slip before I quit.
+R t focused: August heat, and he smokes. He'll quit before I do.
 exposure o7b
 F npc.plainclothes cold: Locker's empty, miss. So's your luck.
 F npc.plainclothes flat: Tell the lieutenant it's handled.

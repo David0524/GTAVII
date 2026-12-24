@@ -15,7 +15,7 @@
     },
     {
       "id": "l2",
-      "speaker": "npc.cab_driver",
+      "speaker": "npc.passerby_witness",
       "emotion": "plain",
       "text": "They're not looking for you.",
       "voice": "man",
@@ -26,7 +26,7 @@
       "id": "l3",
       "speaker": "npc.cab_driver",
       "emotion": "plain",
-      "text": "Tonight they're looking for everybody.",
+      "text": "They're looking for everybody. I'm the one with the light on.",
       "voice": "man",
       "age": "adult",
       "part": "a"

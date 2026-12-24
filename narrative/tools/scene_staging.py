@@ -173,7 +173,8 @@ NOTE = "Who must be placed for each main-mission dialogue, and for side pieces i
 
 
 # watched, not spoken to (missions 2, 24 Dec): the lead stops this many meters off; a car stands at the curb until the job ends
-EXTRA = {(18, "o7b"): {"watch": 16, "car": {"vclass": "sedan", "model": "bancroft", "paint": "#2f4a35"}},
+EXTRA = {(9, "o7"): {"watch": 16},
+         (18, "o7b"): {"watch": 16, "car": {"vclass": "sedan", "model": "bancroft", "paint": "#2f4a35"}},
          (6, "o5"): {"car": {"vclass": "sedan", "model": "bancroft", "paint": "#1c222c"}}}   # Brannock's unmarked car: dark blue, nearly black
 
 

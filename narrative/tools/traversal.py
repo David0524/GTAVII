@@ -55,18 +55,7 @@ ROUTES = {
 }
 
 INSERTS = {
- # M26: after the firefight the firebug bolts up a fire escape and over the W 31st St roofs.
- ("mission.fire_watch", "o8b"): {"id": "o8c", "type": "chase", "target": "npc.hired_firebug", "catchDistanceM": 3,
-   "text": "Catch the firebug on the W 31st roofs", "finish": "tackle", "lawful": True,
-   "then": {"restrain": True, "noBolt": True, "walkTo": "Prentiss's car (o9)", "doneOn": "restrained, then o9 begins at the car"},
-   "route": [
-     b("drop_ladder", "a dry-cleaner's rear fire escape off W 31st, ladder already down (he used it)", "tv.w31_fe_ladder"),
-     b("fire_escape", "five landings up, past a window where an old man is watching the ballgame", "tv.w31_fe_stairs"),
-     b("vault", "over a skylight frame on the roof (don't step on the glass)", "tv.w31_skylight"),
-     b("roof_jump", "across a 1.5 m gap to the next walk-up, the firebug's gas can bouncing ahead", "tv.w31_gap", "He drops the can; it rolls, leaking. Don't fire near it."),
-     b("ladder", "down a steel roof ladder to a lower setback roof", "tv.w31_setback"),
-     b("climb", "up onto a billboard catwalk, where he's cornered", "tv.w31_billboard", "Nowhere left to run: the catch.")],
-   "checkpointAfter": "tv.w31_fe_stairs", "barks": "barks.traversal"},
+ # M26 o8c runs through the streets since 24 Dec: edit content/missions/fire_watch.json
 }
 
 SIDE = {

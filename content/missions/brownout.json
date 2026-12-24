@@ -54,11 +54,11 @@
       "type": "enter_vehicle",
       "text": "Get to your car on Seventh Ave",
       "vehicle": "vehicle_role.nick_sedan",
-      "place": "7th Ave & W 33rd St",
       "power": {
         "zone": "m15",
         "state": "off"
-      }
+      },
+      "place": "7th Ave & W 33rd St"
     },
     {
       "id": "o3",
