@@ -1,0 +1,156 @@
+{
+ "note": "World x, y, z in metres, y as the game draws it (ground included). Replaces building 522 whole, and the part of building 1296 north of z -1264.39; the rest of 1296 keeps its steps from garment_massing.json. The gap between x -934.99 and -933 stays open from the pavement up: the shaft.",
+ "roofs": {
+  "wing": 17.098,
+  "low": 16.015
+ },
+ "boxes": [
+  {
+   "name": "wing_front",
+   "min": [
+    -933,
+    -4,
+    -1297.78
+   ],
+   "max": [
+    -927.03,
+    17.098,
+    -1283.11
+   ],
+   "note": "the Arden's rear wing on W 39th; roof to walk on"
+  },
+  {
+   "name": "wing_back",
+   "min": [
+    -933,
+    -4,
+    -1283.11
+   ],
+   "max": [
+    -923.82,
+    17.098,
+    -1264.38
+   ]
+  },
+  {
+   "name": "wing_side",
+   "min": [
+    -923.82,
+    -4,
+    -1283.11
+   ],
+   "max": [
+    -910.08,
+    17.098,
+    -1267.51
+   ]
+  },
+  {
+   "name": "low_roof",
+   "min": [
+    -942.6,
+    -4,
+    -1297.79
+   ],
+   "max": [
+    -934.99,
+    16.015,
+    -1264.39
+   ],
+   "note": "building 1296's low part on W 39th; the roof she lands on"
+  },
+  {
+   "name": "bulkhead",
+   "min": [
+    -941.6,
+    16.015,
+    -1274.5
+   ],
+   "max": [
+    -939,
+    18.715,
+    -1270.5
+   ]
+  },
+  {
+   "name": "tank_deck",
+   "min": [
+    -941.4,
+    18.455,
+    -1285.6
+   ],
+   "max": [
+    -937.4,
+    18.615,
+    -1281.6
+   ],
+   "note": "steel platform to climb on; open underneath"
+  },
+  {
+   "name": "tank_leg_00",
+   "min": [
+    -941.36,
+    16.015,
+    -1285.56
+   ],
+   "max": [
+    -941.2,
+    18.615,
+    -1285.4
+   ]
+  },
+  {
+   "name": "tank_leg_01",
+   "min": [
+    -941.36,
+    16.015,
+    -1281.8
+   ],
+   "max": [
+    -941.2,
+    18.615,
+    -1281.64
+   ]
+  },
+  {
+   "name": "tank_leg_10",
+   "min": [
+    -937.6,
+    16.015,
+    -1285.56
+   ],
+   "max": [
+    -937.44,
+    18.615,
+    -1285.4
+   ]
+  },
+  {
+   "name": "tank_leg_11",
+   "min": [
+    -937.6,
+    16.015,
+    -1281.8
+   ],
+   "max": [
+    -937.44,
+    18.615,
+    -1281.64
+   ]
+  },
+  {
+   "name": "tank",
+   "min": [
+    -940.6,
+    18.615,
+    -1284.8
+   ],
+   "max": [
+    -938.2,
+    22.665,
+    -1282.4
+   ],
+   "note": "a drum of radius 1.35, as a box"
+  }
+ ]
+}

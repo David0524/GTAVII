@@ -39,5 +39,7 @@ Also solid, standing on the 18 m roof (I draw them, `src/world/exteriors/garment
 - Stair bulkhead: x -941.6 to -939, z -1274.5 to -1270.5, 2.7 m high. Its door is on the north side.
 - Water tank platform: x -941.4 to -937.4, z -1285.6 to -1281.6, 2.6 m over the roof; ladder on its north side near the west end. The tank on it is 1.35 m in radius, 3.1 m high.
 
+**Exact boxes in world coordinates, ready to paste: `m8_collision.json`.**
+
 The shaft is open to W 39th and closed at its south end. The fire escape hangs on the wing's W 39th front, landings at floors 2 to 5. The stairs from the 18 m
 roof come out at x -936.9, z -1297.8.
