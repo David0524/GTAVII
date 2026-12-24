@@ -115,7 +115,8 @@ export function canopy(s: number, w: number, y: number, out: number, text?: stri
   K.rgb = [0.9, w / 2, 0.8]; K.uvMap = (q, _y, d) => [q - s, d]; T.pavePool(K, s - w / 2 - 1.5, s + w / 2 + 1.5, 0.02, 4.2); K.rgb = null; K.uvMap = null; paint(null, 1);
 }
 /** four glazed bronze doors under a transom, set back in a marble-lined porch */
-export function doors(s: number, w: number, g: number, top: number, clad: V3, m: MatKey, d = -1.1) {
+export function doors(s: number, w: number, g: number, top: number, clad: V3, m: MatKey, d = -1.1, open = false) {
+  if (open) { openDoors(s, w, g, top, clad, m, d); return; }
   const n = 4, pw = w / n; paint(clad, 0.8);
   K.poly(m, [[s - w / 2, g - 0.6, 0], [s - w / 2, g - 0.6, d], [s - w / 2, top, d], [s - w / 2, top, 0]], [1, 0, 0], 0.6); K.poly(m, [[s + w / 2, g - 0.6, d], [s + w / 2, g - 0.6, 0], [s + w / 2, top, 0], [s + w / 2, top, d]], [-1, 0, 0], 0.6);
   paint([0.4, 0.38, 0.34], 0.7); K.poly('roofkit', [[s - w / 2, top, 0], [s - w / 2, top, d], [s + w / 2, top, d], [s + w / 2, top, 0]], [0, -1, 0]);
@@ -126,6 +127,19 @@ export function doors(s: number, w: number, g: number, top: number, clad: V3, m:
   for (const y of [g + 0.02, g + 2.25, top - 0.12]) K.box('roofkit', s - w / 2, s + w / 2, y, y + 0.12, d, d + 0.08, ['back', 'left', 'right']);
   for (let i = 0; i < n; i++) { const a = s - w / 2 + i * pw; K.box('roofkit', a + 0.12, a + pw - 0.12, g + 1.02, g + 1.07, d + 0.06, d + 0.12, ['back', 'left', 'right']); }
 }
+/** the same porch with a room behind it: a clear way in the middle, 1.60 x 2.25 m, fixed glass at both sides and over it; interiors draws the leaves */
+function openDoors(s: number, w: number, g: number, top: number, clad: V3, m: MatKey, d: number) {
+  const O = 0.8, H = g + 2.25; paint(clad, 0.8);
+  K.poly(m, [[s - w / 2, g - 0.6, 0], [s - w / 2, g - 0.6, d], [s - w / 2, top, d], [s - w / 2, top, 0]], [1, 0, 0], 0.6); K.poly(m, [[s + w / 2, g - 0.6, d], [s + w / 2, g - 0.6, 0], [s + w / 2, top, 0], [s + w / 2, top, d]], [-1, 0, 0], 0.6);
+  paint([0.4, 0.38, 0.34], 0.7); K.poly('roofkit', [[s - w / 2, top, 0], [s - w / 2, top, d], [s + w / 2, top, d], [s + w / 2, top, 0]], [0, -1, 0]);
+  paint(null, 0.55); K.poly('stone', [[s - w / 2, g + 0.015, d], [s - w / 2, g + 0.015, 0.02], [s + w / 2, g + 0.015, 0.02], [s + w / 2, g + 0.015, d]], [0, 1, 0]); K.wall('stone', s - w / 2, s + w / 2, FOOT, g + 0.015, 0.02);
+  for (const [a, b, y0, y1] of [[s - w / 2 - 0.02, s - O, g - 0.02, top + 0.02], [s + O, s + w / 2 + 0.02, g - 0.02, top + 0.02], [s - O, s + O, H, top + 0.02]]) { const c = (a + b) / 2; K.rgb = T.shopRGB(true, 0.37, (b - a) / 2, 8, y1 - y0); K.uvMap = (q, y) => [q - c, y - y0]; K.wall(L === 2 ? 'shopglass' : 'clearglass', a, b, y0, y1, d); K.rgb = null; K.uvMap = null; }
+  paint(WORN, 0.8);
+  for (const a of [s - w / 2, s - O - 0.05, s + O + 0.05, s + w / 2]) K.box('roofkit', a - 0.05, a + 0.05, g, top, d - 0.05, d + 0.09, ['top', 'bottom']);
+  K.box('roofkit', s - w / 2, s + w / 2, H, H + 0.12, d - 0.05, d + 0.08, ['left', 'right']); K.box('roofkit', s - w / 2, s + w / 2, top - 0.12, top, d - 0.05, d + 0.08, ['left', 'right']);
+}
+/** the lunch counter's way in (interiors' room in the Broadway front, bay 4, center 27.127 m along): on once that room is in the game */
+const LUNCH_OPEN = false;
 /** what one store's street floor says and how high it stands */
 export interface Front { top: number; band: number; name: string | null; glyphs?: typeof GLYPHS_SLAB; letter: V3; h: number; canopy: string; store?: 'krumpettes' }
 const OURS: Front = { top: Y.shop, band: Y.second, name: "MERCY'S", glyphs: GLYPHS_SLAB, letter: GILT, h: 0.62, canopy: "MERCY'S · HERALD SQUARE" };
@@ -141,7 +155,7 @@ export function showWindows(fr: Frame, len: number, bays: P2[], entrances: Map<n
     const e = entrances.get(i), g = ground((a0 + b0) / 2), pier = 0.45, a = a0 + pier, b = b0 - pier, mid = (a + b) / 2; solid(s0, a); s0 = b;
     if (e) {
       const w = Math.min(b - a, 4.6), top = g + (e === 'arch' ? 3.3 : 3.2); solid(a, mid - w / 2); solid(mid + w / 2, b); paint(tone(), 0.92); K.wall(m, mid - w / 2, mid + w / 2, top, m === POLISH ? C0 : S.top);
-      doors(mid, w, g, top, clad, m); canopy(mid, e === 'arch' ? 5.3 : 6.4, g + 3.45, e === 'arch' ? 3.6 : 3.2, S.canopy); return;
+      doors(mid, w, g, top, clad, m, -1.1, LUNCH_OPEN && S === OURS && e === 'plain' && Math.abs(len - 54.25) < 0.1 && i === 4); canopy(mid, e === 'arch' ? 5.3 : 6.4, g + 3.45, e === 'arch' ? 3.6 : 3.2, S.canopy); return;
     }
     const y0 = g + 0.55, y1 = g + 3.5, d = -0.16;
     paint(tone(), 0.95); K.wall(m, a, b, y1, m === POLISH ? C0 : S.top); paint(dirty, 1); K.wall(m, a, b, FOOT, y0, 0, [0.55, 0.55, 1, 1]);
