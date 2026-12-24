@@ -3,6 +3,7 @@
  * Manhattan storefront practice: a long counter with stools down one party wall, booths or deuces
  * down the other, a back bar with urns and a pie case, and the kitchen or office behind.
  */
+import { fullShop } from '../slice';
 import { M, tint } from '../kit/materials';
 import { bodegaHero, realGoods, nearZ } from './sliceHero';
 import { coffeeHero } from './rowShops';
@@ -133,13 +134,13 @@ function counterRun(c: GenCtx, s: ShopShell, side: 'x0' | 'x1', zStart: number, 
 }
 
 export function genDiner(c: GenCtx, coffee = false) {
-  const { k, r } = c, slice0 = coffee && c.unit.w < 5 && /^b\d+s\d+$/.test(c.unit.id);
+  const { k, r } = c, slice0 = coffee && c.unit.w < 5 && fullShop(c.unit);
   const s = shopShell(c, coffee ? 'coffee_shop' : 'diner', { ceil: c.era === 'modern' ? M.acoustic : M.tin, ...(slice0 ? { floor: tint(M.checkerBW, '#b8ab90', { wear: 0.8 }) } : {}) });   // oversight 10 Dec: a diner of the era wants pressed tin (acoustic tile if modernised)
   shopLights(c, s, { kind: c.era === 'original' ? 'globe' : undefined });
   const W = s.x1 - s.x0;
   const doorLeft = s.doorX < (s.x0 + s.x1) / 2;
   const side: 'x0' | 'x1' = doorLeft ? 'x1' : 'x0';
-  const slice = coffee && /^b\d+s\d+$/.test(c.unit.id);
+  const slice = coffee && fullShop(c.unit);
   let zStart = s.z0 + 1.5; const zEnd = s.z1 - Math.max(backGap(s, side), s.backCell === null ? 1.4 : 0.6);
   const seat = r.pick([M.vinylRed, M.vinylGreen, M.vinylBrown, M.vinylOrange]);
   const formica = r.pick([M.formicaCream, M.formicaTeal, tint(M.formicaCream, '#c9c2b0')]), top = c.k.grade >= 3 ? tint(M.formicaCream, '#e6dcc4', { p: 0 }) /* pale boomerang Formica (kept/pristine; oversight 10 Dec: plain white read as no material) */ : formica;
@@ -300,7 +301,7 @@ export function genDeli(c: GenCtx, bodega = false) {
     k.marker('shop', side === 'x1' ? s.x1 - 2.0 : s.x0 + 2.0, 0, s.z0 + 1.6, 'counter');
     P.cooler(k, wallFrame(s, side, side === 'x1' ? 0.3 : D - 0.3 - Math.min(3, D - 3.5), 0.72), Math.min(3, D - 3.5), { goods: 'beer' });
   }
-  const slice = bodega && /^b\d+s\d+$/.test(c.unit.id), from = slice ? nearZ(k, s) : undefined, shelfMat = slice ? tint(M.enamelGreen, '#8a9078') : undefined;   // painted steel shelving
+  const slice = bodega && fullShop(c.unit), from = slice ? nearZ(k, s) : undefined, shelfMat = slice ? tint(M.enamelGreen, '#8a9078') : undefined;   // painted steel shelving
   // grocery shelving: wall shelves on the other side + a gondola down the middle if wide enough
   P.shelves(k, wallFrame(s, other, 1.2, 0.42), D - 2.0, { goods: 'mixed', h: 2.2, fill: bodega ? 0 : undefined, mat: shelfMat });
   if (bodega) goodsStrips(k, wallFrame(s, other, 1.2, 0.42), D - 2.0, { h: 2.2, d: 0.4, levels: 5, row: 11, seed: `${c.unit.id}w`, from });
@@ -321,5 +322,5 @@ export function genDeli(c: GenCtx, bodega = false) {
   // bread rack, newspaper bundle, cat (no), a fan
   k.box(s.doorX + (doorLeft ? 0.8 : -1.4), 0, s.z0 + 0.4, s.doorX + (doorLeft ? 1.4 : -0.8), 0.25, s.z0 + 0.8, M.newsprint, { collide: true });
   backRoom(c, s, 'storage');
-  if (bodega && /^b\d+s\d+$/.test(c.unit.id)) bodegaHero(c, s, side);   // the slice's hero bodega (sliceHero.ts)
+  if (bodega && fullShop(c.unit)) bodegaHero(c, s, side);   // the slice's hero bodega (sliceHero.ts)
 }
