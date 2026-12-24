@@ -426,7 +426,16 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const step4: N = fract(floor(uv().x.add(0.5)).mul(0.25).sub(floor(T.time.mul(5)).mul(0.25))), chase: N = mix(float(1), mix(float(0.5), float(1.35), step(0.7, step4)), step(1000, uv().y).mul(step(uv().y, 2000)));
     // uv.y over 2000 marks a neon tube: switched off by day it is grey glass, whatever colour its gas burns
     const tube: N = step(2000, uv().y); g.colorNode = mix(vc.mul(0.6), vec3(0.3, 0.3, 0.29), tube);
-    g.emissiveNode = vc.mul(mix(mix(float(0.04), float(0), tube), float(0.75), ctx.lightsOn)).mul(flash).mul(chase); // kept under ~1 so the night iris and bloom keep the glass colour (green read white at 1.6)
+    // the giant signs (all of them tubes or bulbs by day): 3000 goes dark five seconds in every forty and comes back with a flicker; 4000 is a panel
+    // of 56 by 40 bulbs (uv in bulbs) showing a sunset that rolls slowly upward; 5000 is one of two drawings lit by turns (uv.x 0 or 1), a tremble
+    const hi: N = uv().y, rng = (m: number): N => step(m, hi).mul(float(1).sub(step(m + 1000, hi))), cyc: N = fract(T.time.div(40)).mul(40);
+    const black: N = step(cyc, 35).mul(mix(float(1), step(0.45, fract(sin(floor(T.time.mul(13))).mul(437.5))), step(cyc, 1.1)));
+    const beat: N = step(0.5, fract(T.time.mul(4.5))).mul(step(fract(T.time.div(7)), 0.7)), shake: N = mix(float(1).sub(beat), beat, uv().x.clamp(0, 1));
+    const bu: N = vec2(uv().x, hi.sub(4000)), cell: N = floor(bu).add(0.5), h01: N = fract(cell.y.div(40).sub(T.time.mul(0.045))), sunD: N = vec2(cell.x.div(56).sub(0.5).mul(1.4), h01.sub(0.5)).length();
+    const sky: N = mix(vec3(1.3, 0.42, 0.08), vec3(0.28, 0.06, 0.42), smoothstep(0.36, 0.9, h01)), sea: N = mix(vec3(0.05, 0.05, 0.3), vec3(0.9, 0.25, 0.06), step(0.5, fract(h01.mul(10))).mul(smoothstep(0.35, 0.05, abs(cell.x.div(56).sub(0.5)))));
+    const pic: N = mix(mix(sea, sky, step(0.36, h01)), vec3(1.5, 1.05, 0.25), step(sunD, 0.2).mul(step(0.36, h01))).mul(step(h01, 0.95)).mul(mix(float(0.12), float(1.35), smoothstep(0.48, 0.34, fract(bu).sub(0.5).length())));
+    const giant: N = mix(mix(float(1), black, rng(3000)), shake.mul(0.94).add(0.06), rng(5000));
+    g.emissiveNode = mix(vc, pic, rng(4000)).mul(mix(mix(float(0.04), float(0), tube), float(0.75), ctx.lightsOn)).mul(flash).mul(chase).mul(giant); // kept under ~1 so the night iris and bloom keep the glass colour (green read white at 1.6)
     return g;
   }
   if (def.kind === 'nosing') {
