@@ -143,8 +143,8 @@ export class ThirdPersonCamera {
   private readonly ball = new RAPIER.Ball(RADIUS);
   private readonly lensBall = new RAPIER.Ball(LENS.radius);
   private readonly rot = { x: 0, y: 0, z: 0, w: 1 };
-  /** Static world and parked cars only: pedestrians and props never pull the camera in. */
-  private readonly filter = groups(G.PLAYER, G.WORLD | G.VEHICLE);
+  /** Static world, shop glass and parked cars only: pedestrians and props never pull the camera in. */
+  private readonly filter = groups(G.PLAYER, G.WORLD | G.VEHICLE | G.GLASS);
   private readonly v = { flat: new THREE.Vector3(), head: new THREE.Vector3(), origin: new THREE.Vector3(), back: new THREE.Vector3(), right: new THREE.Vector3(), pos: new THREE.Vector3() };
 
   constructor(public camera: THREE.PerspectiveCamera, private input: Input | null, private physics: Physics, private exclude?: RAPIER.Collider) {}
