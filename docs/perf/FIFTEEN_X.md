@@ -138,7 +138,7 @@ No real graphics card has been measured, so the graphics column can rank measure
 | measure | now | after | proven? | risk |
 |---|---|---|---|---|
 | replay settled draws | 19.1 | 13.8 | M, pictures M in 8 view/backend cases | low; needs long play |
-| send only what changed: car, tree and crowd tables (about 2 MB a frame for cars, M) | cars, parks, fronts 4.4 | 1.0 | E | low after an audit of every writer |
+| send only what changed: tree and crowd tables; cars' share is done by vehicles' new cars in the integration build (about 2 MB -> 50 KB a frame, M, different build and scene) | cars, parks, fronts 4.4 | 1.0 | E | low after an audit of every writer |
 | people: poses computed on the card, far people posed less often | draws and bodies 3.5 | 1.0 | E | medium: near people must stay every frame |
 | scene walk by street tile, fewer passes | 3.4 | 0.8 | E | low |
 | static rest (chunks, furniture) | 1.0 | 0.3 | E | low |
@@ -183,3 +183,24 @@ No real graphics card has been measured, so the graphics column can rank measure
 3. Scene walk by tile.
 4. Real-card profile (asked of the user). It decides the graphics order.
 5. Prototypes side by side: poses on the card; two-thirds resolution with rebuilding, judged in motion.
+
+## 6. Ten most expensive things on the main thread, integration build 3cc15850d (M, 12-24)
+High, WebGPU, 13:00, no replay, GPU work dropped, free camera (no player on foot), averages over 60 frames, timed per draw with nested passes taken out; the timer adds some cost to every draw. Raw ms of this machine: use the order and shares. Today's look, one boot. The rebuilt crowd and the new neighborhoods are not in this build.
+
+| | W 23rd | over Madison Sq | draws, W 23rd |
+|---|---|---|---|
+| scene walk, matrices, pass set-up and blur passes | 4.2 | 3.9 | 25 |
+| city chunks (buildings, ground, props) | 3.5 | 4.9 | 153 |
+| parks and trees | 3.1 | 2.7 | 51 |
+| detailed building fronts | 2.6 | 2.3 | 68 |
+| crowd, drawing | 2.1 | 0.8 | 50 |
+| moving traffic | 1.9 | 0.9 | 46 |
+| simulation | 1.8 | 1.6 | |
+| street furniture | 1.4 | 1.3 | 50 |
+| crowd logic and bodies | 1.3 | 0.7 | |
+| audio | 0.7 | 0.5 | |
+
+- **The new look (`look=hdr&sun=1.5&daylook=1&adapt=2&gi=1`) gives the same order,** with 17 render calls a frame instead of 29. Whole loop 17-18 ms against 23-30, but in separate boots, not interleaved, so that is not a measured gain. One stall of several hundred ms fell inside traffic's drawing at W 23rd in that run: not explained.
+- **Triangles, W 23rd: street lights 838,000 of 3.6 million in 14 draws,** more than any other system; cheap here, not on a graphics card.
+- **New neighborhoods, not measured:** 30-35 draws a view (oversight's figure) would add about 1.2 ms at this build's cost per front draw (E), less with the replay.
+- With the replay, city chunks and most fronts should nearly vanish from this list (E, from section 5). Parks, crowd and the scene walk would then lead.
