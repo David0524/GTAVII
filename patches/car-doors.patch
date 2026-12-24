@@ -1,0 +1,452 @@
+diff --git a/src/engine/CarDoor.ts b/src/engine/CarDoor.ts
+new file mode 100644
+index 000000000..f32567979
+--- /dev/null
++++ b/src/engine/CarDoor.ts
+@@ -0,0 +1,123 @@
++/**
++ * Getting into and out of a car on screen. The rules (theft, missions, the sim) take the car the moment `use` is pressed, as before; this
++ * only carries the body there: along the car to the nearest free door, the door open, in, the door shut, and across the bench if it was the
++ * passenger's. Until the lead sits, Driving holds the car. If a door can't be reached, `begin` says no and the lead is simply seated.
++ */
++import * as THREE from 'three/webgpu';
++import type { Vehicle } from '../vehicles';
++
++export type SeatClip = { clip: string; speed?: number; blendIn?: number };
++export interface DoorBody {
++  /** the body on foot: where it stands (ground), which way it faces (0 = +z), how fast it goes */
++  walk(x: number, y: number, z: number, yaw: number, vx: number, vz: number): void;
++  /** the body in a seat; without a clip: driving */
++  seat(m: THREE.Matrix4, c?: SeatClip): void;
++}
++export interface DoorWorld { ray(ox: number, oy: number, oz: number, dx: number, dy: number, dz: number, max: number): number | null; ground(x: number, z: number): number }
++type Side = 'driver' | 'passenger';
++
++/** seconds in the clips car_enter_* and car_exit_* (tools/characters/moves-keyed.ts): the door starts to open, starts to shut, the hips are on the seat, the end */
++const IN = { open: 0.3, shut: 1.4, seated: 1.72, end: 1.95, rise: [1.12, 1.5] }, OUT = { open: 0.14, shut: 1.25, end: 1.45, rise: [0.3, 0.6] };
++/** where the clips stand: this far out from the seat and behind it, facing the car */
++export const STAND = { out: 1.12, back: 0.55 };
++/** the longest walk to a door, then the rest is made up in SLIP seconds */
++const WALK_MAX = 1.5, SLIP = 0.2, SEAT_DROP = 0.514, SLIDE = 0.55;
++const ease = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
++/** cars face -z, bodies +z: the seat turned round */
++const TURN = new THREE.Matrix4().makeRotationY(Math.PI);
++
++export class CarDoor {
++  private phase: 'walk' | 'in' | 'slide' | 'out' | null = null; private t = 0; private side: Side = 'driver'; private v: Vehicle | null = null; private speed = 1;
++  private path: { x: number; z: number }[] = []; private gone = 0; private length = 0; private pace = 2; private at = new THREE.Vector3(); private yaw = 0; private clock = 0; private closing: { v: Vehicle; side: Side; at: number }[] = [];
++  constructor(private body: DoorBody, private world: (v: Vehicle) => DoorWorld) {}
++
++  /** on the way in: the car must wait */
++  get entering() { return this.phase === 'walk' || this.phase === 'in' || this.phase === 'slide'; }
++  /** on the way out: the body is not yet the player's */
++  get leaving() { return this.phase === 'out'; }
++  /** still outside: this can be called off, and the body stands at `spot` */
++  get outside() { return this.phase === 'walk' || (this.phase === 'in' && this.t < 0.75); }
++  get spot() { return { x: this.at.x, y: this.at.y, z: this.at.z, yaw: this.yaw }; }
++
++  /** the seat as a place to sit: the car's own seat point, facing forward */
++  static seat(v: Vehicle, side: Side) { return v.seatPose(side).multiply(TURN); }
++  private static local(v: Vehicle) {
++    const inv = v.object.matrixWorld.clone().invert(), a = v.asset.lod0, seat = (s: Side) => new THREE.Vector3().setFromMatrixPosition(v.seatPose(s)).applyMatrix4(inv);
++    return { inv, hw: a.halfW, z0: a.minZ, z1: a.maxZ, driver: seat('driver'), passenger: seat('passenger') };
++  }
++
++  /** Start getting in from (x, z). False if the car has no such doors or none can be reached. */
++  begin(v: Vehicle, from: { x: number; y: number; z: number; yaw: number }, hurry: boolean): boolean {
++    this.stop(); v.object.updateMatrixWorld(); const L = CarDoor.local(v), W = this.world(v), p = new THREE.Vector3(from.x, from.y, from.z).applyMatrix4(L.inv), M = 0.4;
++    let best: { side: Side; pts: THREE.Vector3[]; d: number } | null = null;
++    for (const side of ['driver', 'passenger'] as const) {
++      const s = L[side], sg = Math.sign(s.x) || 1; if (v.doorOpen(side) === null || s.y > 0.85) continue; // a truck's or a bus's cab is climbed into: not these clips
++      const stand = new THREE.Vector3(s.x + sg * STAND.out, 0, s.z + STAND.back);
++      if (Math.abs(stand.x) < L.hw + 0.3) stand.x = sg * (L.hw + 0.3);
++      const ways: THREE.Vector3[][] = [];
++      if (p.x * sg > L.hw) ways.push([stand]);
++      else for (const [zc, out] of [[L.z0 - M, p.z < L.z0], [L.z1 + M, p.z > L.z1]] as const) { const c2 = new THREE.Vector3(sg * (L.hw + M), 0, zc); ways.push(out ? [c2, stand] : [new THREE.Vector3(Math.sign(p.x || -sg) * (L.hw + M), 0, zc), c2, stand]); }
++      for (const w of ways) {
++        const pts = [p.clone().setY(0), ...w]; let d = side === 'passenger' ? 1.2 : 0; for (let i = 1; i < pts.length; i++) d += pts[i].distanceTo(pts[i - 1]);
++        if (best && best.d <= d) continue; if (!this.free(v, W, pts, L.hw * sg, s.z)) continue; best = { side, pts, d };
++      }
++    }
++    if (!best) return false;
++    const out = best.pts.map((q) => q.applyMatrix4(v.object.matrixWorld)); this.path = out.map((q) => ({ x: q.x, z: q.z })); this.length = 0; for (let i = 1; i < out.length; i++) this.length += Math.hypot(out[i].x - out[i - 1].x, out[i].z - out[i - 1].z);
++    this.v = v; this.side = best.side; this.phase = 'walk'; this.t = 0; this.gone = 0; this.speed = hurry ? 1.3 : 1; this.at.set(from.x, from.y, from.z); this.yaw = from.yaw; this.pace = Math.min(4.6, Math.max(hurry ? 2.6 : 1.7, this.length / 1.15));
++    return true;
++  }
++  /** nothing in the way of the walk, and room for the door and a body beside it */
++  private free(v: Vehicle, W: DoorWorld, pts: THREE.Vector3[], skin: number, z: number) {
++    const m = v.object.matrixWorld, a = new THREE.Vector3(), b = new THREE.Vector3();
++    const clear = (p: THREE.Vector3, q: THREE.Vector3, skip: number) => { a.copy(p).applyMatrix4(m); b.copy(q).applyMatrix4(m); const y = W.ground(a.x, a.z) + 0.7; b.sub(a).setY(0); const n = b.length(); if (n <= skip + 0.05) return true; b.divideScalar(n); return W.ray(a.x + b.x * skip, y, a.z + b.z * skip, b.x, 0, b.z, n - skip) === null; };
++    for (let i = 1; i < pts.length; i++) if (!clear(pts[i - 1], pts[i], i === 1 ? 0.45 : 0)) return false;
++    const sg = Math.sign(skin); return clear(new THREE.Vector3(skin + 0.05 * sg, 0, z), new THREE.Vector3(skin + 0.75 * sg, 0, z), 0) && clear(new THREE.Vector3(skin + 0.05 * sg, 0, z + STAND.back), new THREE.Vector3(skin + 0.75 * sg, 0, z + STAND.back), 0);
++  }
++
++  /** Start getting out by the driver's door. False: put the lead beside the car at once. */
++  leave(v: Vehicle, hurry: boolean): boolean {
++    this.stop(); v.object.updateMatrixWorld(); const s = CarDoor.local(v).driver; if (v.doorOpen('driver') === null || s.y > 0.85) return false;
++    this.v = v; this.side = 'driver'; this.phase = 'out'; this.t = 0; this.speed = hurry ? 1.3 : 1; return true;
++  }
++  /** where the clip out ends, on the ground */
++  exitSpot(v: Vehicle) { const s = v.seatPose('driver'), p = new THREE.Vector3(-STAND.out, 0, STAND.back).applyMatrix4(s); return p.setY(v.movementAnchors().doors[0].stand.y); }
++
++  /** Drop it at once; the doors shut by themselves. */
++  stop() { if (this.v && this.phase) this.closing.push({ v: this.v, side: this.side, at: this.clock }); this.phase = null; this.v = null; }
++
++  /** a seat clip's root: on the road while the feet are on the road, on the car's floor once they are in it */
++  private place(v: Vehicle, up: number) {
++    const m = CarDoor.seat(v, this.side), e = m.elements, floor = e[13] - SEAT_DROP, road = v.movementAnchors().doors[0].stand.y; e[13] -= (floor - road) * (1 - up); return m;
++  }
++
++  /** Each frame. Returns 'seated' in the frame the lead can drive off, 'out' when the body is the player's again. */
++  update(dt: number): 'seated' | 'out' | null {
++    this.clock += dt; for (let i = this.closing.length - 1; i >= 0; i--) if (this.clock >= this.closing[i].at) { const c = this.closing.splice(i, 1)[0]; c.v.setDoor(c.side, 0); }
++    const v = this.v; if (!v || !this.phase) return null; this.t += dt * (this.phase === 'walk' ? 1 : this.speed);
++    const side = this.side === 'driver' ? 'l' : 'r';
++    if (this.phase === 'walk') {
++      const left0 = this.length - this.gone, late = this.t > WALK_MAX, v0 = late ? Math.max(this.pace, left0 / SLIP) : Math.min(this.pace, 1.2 + this.t * 12, 1.1 + left0 * 4); this.gone = Math.min(this.length, this.gone + v0 * dt);
++      let d = this.gone, i = 1; for (; i < this.path.length - 1; i++) { const n = Math.hypot(this.path[i].x - this.path[i - 1].x, this.path[i].z - this.path[i - 1].z); if (d <= n) break; d -= n; }
++      const a = this.path[i - 1], b = this.path[i], n = Math.hypot(b.x - a.x, b.z - a.z) || 1, u = Math.min(1, d / n), dx = (b.x - a.x) / n, dz = (b.z - a.z) / n, x = a.x + (b.x - a.x) * u, z = a.z + (b.z - a.z) * u, left = this.length - this.gone;
++      // turning in to the car over the last step
++      const door = v.movementAnchors().doors.find((q) => q.seat === this.side)!, face = left < 0.6 ? door.standYaw : Math.atan2(dx, dz), pace = Math.min(v0, 4.6);
++      let turn = face - this.yaw; turn = Math.atan2(Math.sin(turn), Math.cos(turn)); this.at.set(x, this.world(v).ground(x, z), z); this.yaw += Math.sign(turn) * Math.min(Math.abs(turn), 7.5 * dt); this.body.walk(x, this.at.y, z, this.yaw, dx * pace, dz * pace);
++      if (left < 0.02) { this.phase = 'in'; this.t = 0; }
++      return null;
++    }
++    if (this.phase === 'in') {
++      if (this.t >= IN.open) v.setDoor(this.side, this.t < IN.shut ? 1 : 0);
++      if (this.t < IN.end) { this.body.seat(this.place(v, ease(IN.rise[0], IN.rise[1], this.t)), { clip: `car_enter_${side}`, speed: this.speed, blendIn: 0.3 }); if (this.side === 'driver' && this.t >= IN.seated) { /* the wheel is his while the door still shuts */ this.phase = null; this.v = null; this.closing.push({ v, side: this.side, at: this.clock }); return 'seated'; } return null; }
++      this.phase = 'slide'; this.t = 0;
++    }
++    if (this.phase === 'slide') {
++      // across the bench to the wheel
++      const k = ease(0, SLIDE, this.t), a = CarDoor.seat(v, 'passenger'), b = CarDoor.seat(v, 'driver'), m = b.clone(); for (const i of [12, 13, 14]) m.elements[i] = a.elements[i] + (b.elements[i] - a.elements[i]) * k; m.elements[13] += 0.035 * Math.sin(Math.PI * k);
++      this.body.seat(m); if (this.t < SLIDE) return null; this.phase = null; this.v = null; return 'seated';
++    }
++    v.setDoor(this.side, this.t < OUT.open ? 0 : this.t < OUT.shut ? 1 : 0);
++    this.body.seat(this.place(v, 1 - ease(OUT.rise[0], OUT.rise[1], this.t)), { clip: `car_exit_${side}`, speed: this.speed, blendIn: 0.2 });
++    if (this.t < OUT.end) return null; this.phase = null; this.v = null; v.setDoor(this.side, 0); return 'out';
++  }
++}
+diff --git a/src/engine/Driving.ts b/src/engine/Driving.ts
+index ea0eff7d8..8d870f121 100644
+--- a/src/engine/Driving.ts
++++ b/src/engine/Driving.ts
+@@ -21,6 +21,7 @@ import type { Gameplay } from '../gameplay';
+ import { DriverAssist, TOUCH_DEFAULTS, PAD_DEFAULTS, updateHeroRing, HERO_RING, type Vehicle, type VehicleFactory, type VehicleClass } from '../vehicles';
+ import { heightAt } from '../shared/terrain';
+ import { MODEL_BY_ID } from '../vehicles/models';
++import { CarDoor, type SeatClip } from './CarDoor';
+ 
+ /** the id main.ts gives a parked car (renderer list, takenParked): from its kerb position */
+ export const parkedId = (x: number, z: number) => Math.round(x * 10) * 100003 + Math.round(z * 10);
+@@ -37,8 +38,17 @@ export interface DrivingDeps {
+   /** parked cars currently drawn (engine list); the one taken is hidden through `takenParked` */
+   parked: () => readonly ParkedRef[];
+   attachAudio?: (v: Vehicle, vclass: string) => (() => void) | undefined;
+-  /** seat the lead (Character.setSeat) or stand it up (null) */
+-  seat: (m: THREE.Matrix4 | null) => void;
++  /** seat the lead (Character.setSeat; faces the matrix's +z) or stand it up (null); a clip: on the way in or out */
++  seat: (m: THREE.Matrix4 | null, c?: SeatClip) => void;
++  /** the lead's body on foot while it walks to the door: ground point, facing (0 = +z), velocity. Without it (or with `doors` false) getting in and out is instant. */
++  walk?: (x: number, y: number, z: number, yaw: number, vx: number, vz: number) => void;
++  /** where the lead's body is now, and which way it faces (0 = +z) */
++  body?: () => { x: number; y: number; z: number; yaw: number };
++  /** the walkable surface */
++  ground?: (x: number, z: number) => number;
++  /** police or a fight close by: get in and out faster */
++  hurry?: () => boolean;
++  doors?: () => boolean;
+   /** hands on the wheel (Character.setWheel), world space; null releases */
+   wheel?: (w: { center: THREE.Vector3; axis: THREE.Vector3; up: THREE.Vector3; radius: number } | null, steer: number) => void;
+ }
+@@ -58,22 +68,33 @@ export class Driving {
+   private camPos = new THREE.Vector3(); private camLook = new THREE.Vector3(); private camInit = false;
+   private tmp = new THREE.Vector3(); private fwd = new THREE.Vector3();
+   lastEnter = '';
++  /** the picture of getting in and out; the rules never wait for it */
++  private door: CarDoor;
++  /** started once the lead sits: the engine, the crank */
++  private onSeated: (() => void) | null = null;
++  /** the body is on its way in (the car waits) / on its way out (the player waits) */
++  get entering() { return this.door.entering; }
++  get leaving() { return this.door.leaving; }
+   /** in the car, engine not started: `use` retries the hot-wire (time and noise are gameplay's) */
+   hotwiring = false;
+ 
+   /** `use` while in the car: retry a stalled hot-wire, else get out. Returns 'started' | 'exited' | 'stalled' | 'moving'. */
+   useInCar(): 'started' | 'exited' | 'stalled' | 'moving' {
+     const o = this.car; if (!o) return 'moving';
++    // still outside the car: changed his mind. Half in: he sits first
++    if (this.door.entering) return this.door.outside && this.callOff() ? 'exited' : 'moving';
+     if (this.hotwiring) {
+       const h = this.d.gameplay()?.hotwire();
+       if (!h || h.ok) { this.hotwiring = false; o.v.hotwire(); o.v.ignition(true); return 'started'; }
+       return 'stalled';
+     }
+-    return this.tryExit() ? 'exited' : 'moving';
++    return this.tryExit(true) ? 'exited' : 'moving';
+   }
+ 
+   constructor(private d: DrivingDeps) {
+     this.assist = new DriverAssist(d.input.isTouch ? TOUCH_DEFAULTS : PAD_DEFAULTS);
++    this.door = new CarDoor({ walk: (...a) => d.walk?.(...a), seat: (m, c) => d.seat(m, c) },
++      (v) => { const c = v.body.collider(0) as RAPIER.Collider; return { ray: (ox, oy, oz, dx, dy, dz, max) => d.physics.ray(ox, oy, oz, dx, dy, dz, max, c), ground: (x, z) => d.ground?.(x, z) ?? heightAt(x, z) }; });
+   }
+ 
+   /** gameplay.bindVehicles target: impacts and destructions of every physics car */
+@@ -259,8 +280,12 @@ export class Driving {
+   /** the id of the car being driven */
+   get drivingId(): string | null { return this.car?.v.id ?? null; }
+ 
+-  /** `use` on foot: try to get into the nearest car. Returns true if the player is now driving. */
+-  tryEnter(): boolean {
++  /**
++   * `use` on foot: try to get into the nearest car. Returns true if the player is now driving. `show`: the lead walks to the door and gets in
++   * (the car waits for it); without it he sits at once, as scripts expect.
++   */
++  tryEnter(show = false): boolean {
++    if (this.door.leaving) return false;
+     const c = this.candidate(); if (!c) return false;
+     let owned: Owned, id: string, vclass: string, driver: string | null = null;
+     if (c.kind === 'own') { owned = c.o; id = owned.v.id; vclass = owned.vclass; }
+@@ -295,35 +320,64 @@ export class Driving {
+       if (res && (res as { needsHotwire?: boolean }).needsHotwire) { const h = g.hotwire(); if (h && h.ok) owned.v.hotwire(); else this.hotwiring = true; }
+       if (method === 'smash') owned.v.breakWindow('left');
+     }
+-    if (!this.hotwiring) owned.v.ignition(true, { key: true });
++    const start = () => { if (!this.hotwiring) owned.v.ignition(true, { key: true }); };
+     owned.v.isPlayer = true; (owned.v as unknown as { driverId?: string }).driverId = 'player';
+     owned.v.setParked(false);
+-    this.car = owned; this.camInit = false;
++    this.car = owned; this.camInit = false; this.camEase = 0; this.onSeated = null;
++    // the walk is looked at before the lead's own collider goes: rays start clear of it
++    if (show && (this.d.doors?.() ?? true) && this.d.walk && this.d.body && owned.v.speed < 1 && this.door.begin(owned.v, this.d.body(), this.d.hurry?.() ?? false)) {
++      this.onSeated = start; owned.v.setInput({ throttle: 0, brake: 1, steer: 0, handbrake: true });
++      this.camPos.copy(this.d.camera.position); this.d.camera.getWorldDirection(this.camLook).multiplyScalar(6).add(this.camPos); this.camInit = true; this.camEase = 1.2; // from the shoulder to the chase view, not a cut
++    } else start();
+     this.d.player.collider.setEnabled(false); this.d.player.active = false;
+     return true;
+   }
+ 
+-  /** `use` while driving: get out when slow enough. Returns the door point, or null if still moving. */
+-  tryExit(): THREE.Vector3 | null {
++  /** Not getting in after all (pressed again, hit on the way): the lead stands where his body is, the car stays with its engine off. */
++  callOff(): boolean {
++    if (!this.car || !this.door.outside) return false;
++    const at = this.door.spot; this.onSeated = null; this.stepOut(this.car, new THREE.Vector3(at.x, at.y, at.z), at.yaw - Math.PI); return true;
++  }
++  /** Something hit the lead: outside the car he stays outside; further in he is seated (or out) at once. */
++  interrupt() {
++    if (!this.door.entering && !this.door.leaving) return;
++    if (this.callOff()) return;
++    const inside = this.door.entering; this.door.stop(); if (inside) { this.onSeated?.(); this.onSeated = null; } else this.d.seat(null);
++  }
++
++  /** `use` while driving: get out when slow enough. Returns the door point, or null if still moving. `show`: by the door, as tryEnter. */
++  tryExit(show = false): THREE.Vector3 | null {
+     const o = this.car; if (!o || o.v.speed > GET_OUT_SPEED) return null;
+     const door = o.v.entryPoints().doors.find((e) => e.seat === 'driver')?.door ?? o.v.object.position.clone();
++    if (show && (this.d.doors?.() ?? true) && this.d.walk && o.v.speed < 1 && !this.door.entering) {
++      // room beside the door for the body and the swing
++      const spot = this.door.exitSpot(o.v), q = o.v.object.position, dx = spot.x - q.x, dz = spot.z - q.z, n = Math.hypot(dx, dz) || 1;
++      if (this.d.physics.ray(q.x, q.y + 0.7, q.z, dx / n, 0, dz / n, n + 0.35, o.v.body.collider(0) as RAPIER.Collider) === null && this.door.leave(o.v, this.d.hurry?.() ?? false)) {
++        this.stepOut(o, spot, new THREE.Euler().setFromQuaternion(o.v.object.quaternion, 'YXZ').y + Math.PI / 3, true); return spot;
++      }
++    }
++    this.onSeated = null; this.stepOut(o, door, o.v.object.rotation.y);
++    return door;
++  }
++  /** the player is on foot again at `door`; `shown`: the body follows by itself (this.door) */
++  private stepOut(o: Owned, door: THREE.Vector3, heading: number, shown = false) {
++    if (!shown) this.door.stop();
+     o.v.setInput({ throttle: 0, brake: 1, steer: 0, handbrake: true }); o.v.ignition(false); o.v.setParked(true);
+     o.v.isPlayer = false;
+     this.car = null;
+     this.d.wheel?.(null, 0);
+-    this.d.seat(null);
++    if (!shown) this.d.seat(null);
+     const y = heightAt(door.x, door.z) + 0.2;
+     this.d.player.collider.setEnabled(true);
+-    this.d.player.teleport(door.x, y, door.z, o.v.object.rotation.y);
++    this.d.player.teleport(door.x, y, door.z, heading);
+     this.d.gameplay()?.exitCar();
+-    return door;
+   }
+ 
+   /** Every fixed physics step (before world.step). */
+   fixed(h: number) {
+     const i = this.d.input;
+     for (const o of this.cars) {
+-      if (o === this.car) {
++      if (o === this.car && !this.door.entering) {
+         const raw = { throttle: i.gas, brake: i.brake, steer: i.move.x, handbrake: i.isHeld('jump') };
+         o.v.setInput(i.activeDevice === 'kbm' ? raw : this.assist.apply(raw, o.v, h));
+       } else o.v.setInput({ throttle: 0, brake: 1, steer: 0, handbrake: true });
+@@ -333,13 +387,14 @@ export class Driving {
+ 
+   /** Every frame after physics: seat, player position, actors, gameplay context, camera, hero ring, despawn. */
+   update(dt: number, night: number, cam: THREE.PerspectiveCamera) {
+-    const o = this.car;
++    const o = this.car, step = this.door.update(dt);
++    if (step === 'seated') { this.onSeated?.(); this.onSeated = null; } else if (step === 'out') this.d.seat(null);
+     if (o) {
+-      const p = o.v.object.position;
+-      const seat = o.v.seatPose('driver');
+-      this.d.seat(seat);
++      const p = o.v.object.position, inside = !this.door.entering;
++      // the car's seat faces -z and a body +z: turned round (he sat facing the trunk)
++      if (inside) this.d.seat(CarDoor.seat(o.v, 'driver'));
+       // hands on the real rim (vehicles steeringWheelPose: centre/axis/up/radius in world space; the rim turns with steer)
+-      if (this.d.wheel) {
++      if (this.d.wheel && inside) {
+         const w = o.v.steeringWheelPose();
+         this.d.wheel({ center: w.centre, axis: w.axis, up: w.up, radius: w.radius }, Math.max(-1, Math.min(1, this.d.input.move.x)));
+       }
+@@ -375,6 +430,8 @@ export class Driving {
+     v.on('destroyed', () => this.emit('destroyed', { vehicleId: v.id }));
+   }
+ 
++  /** seconds left of the slower swing from the shoulder to the chase view */
++  private camEase = 0;
+   private chase(dt: number, cam: THREE.PerspectiveCamera) {
+     const v = this.car!.v, p = v.object.position;
+     this.fwd.set(0, 0, -1).applyQuaternion(v.object.quaternion); this.fwd.y = 0; this.fwd.normalize();
+@@ -385,8 +442,9 @@ export class Driving {
+     const hit = this.d.physics.ray(p.x, roofY, p.z, dx / L, dy / L, dz / L, L, v.body.collider(0) as RAPIER.Collider);
+     if (hit !== null) want.set(p.x + (dx / L) * Math.max(1.2, hit - 0.3), roofY + (dy / L) * Math.max(1.2, hit - 0.3), p.z + (dz / L) * Math.max(1.2, hit - 0.3));
+     const look = new THREE.Vector3().copy(p).addScaledVector(this.fwd, 4 + speed * 0.15); look.y = p.y + 1.1;
+-    const k = this.camInit ? 1 - Math.exp(-dt * 6) : 1;
+-    this.camPos.lerp(want, k); this.camLook.lerp(look, this.camInit ? 1 - Math.exp(-dt * 9) : 1); this.camInit = true;
++    const slow = this.camEase > 0 ? 0.4 : 1; this.camEase -= dt;
++    const k = this.camInit ? 1 - Math.exp(-dt * 6 * slow) : 1;
++    this.camPos.lerp(want, k); this.camLook.lerp(look, this.camInit ? 1 - Math.exp(-dt * 9 * slow) : 1); this.camInit = true;
+     cam.position.copy(this.camPos); cam.lookAt(this.camLook);
+   }
+ }
+diff --git a/src/main.ts b/src/main.ts
+index d1f42426c..0e010afcf 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -398,7 +398,13 @@ async function main() {
+       parked: () => parkedList,
+       attachAudio: (v, vclass) => audioGlue?.audio.attachVehicle({ id: v.id, rpm: () => v.rpm, load: () => v.load, speed: () => v.speed, position: () => { const p = v.object.position; return [p.x, p.y, p.z]; }, on: (t, cb) => v.on(t as never, cb) }, vclass),
+       // seated (characters 396a88c): setSeat with the hip seat point starts the drive loop and places the root
+-      seat: (m) => { (body as unknown as { setSeat?: (m: THREE.Matrix4 | null, o?: { hip?: boolean }) => void }).setSeat?.(m, { hip: true }); },
++      seat: (m, c) => { (body as unknown as { setSeat?: (m: THREE.Matrix4 | null, o?: object) => void }).setSeat?.(m, { hip: true, ...c }); },
++      // getting in and out by the door (engine/CarDoor.ts); ?cardoors=0: instantly, as before
++      doors: () => params.get('cardoors') !== '0' && !(body instanceof StandInBody),
++      body: () => { const p = body.object.position; return { x: p.x, y: p.y, z: p.z, yaw: player.heading + faceOffset() }; },
++      walk: (x, y, z, yaw, vx, vz) => { body.object.position.set(x, y, z); body.setLocomotion({ ...bodyLoco(), velocity: [vx, 0, vz], heading: yaw, grounded: true, mode: Math.hypot(vx, vz) > 2.2 ? 'run' : 'walk' } as never); },
++      ground: (x, z) => surfaceAt(x, z),
++      hurry: () => !!gp && (gp.g as unknown as { policeSys: { phase(id: string): string }; player?: { id: string } }).policeSys.phase((gp.g as unknown as { player?: { id: string } }).player?.id ?? '') !== 'none',
+       wheel: (w, steer) => { (body as unknown as { setWheel?: (w: unknown, s: number) => void }).setWheel?.(w, steer); },
+     });
+     traffic = vf.createTrafficRenderer(quality.name === 'low' ? 100 : 160);
+@@ -771,6 +777,7 @@ async function main() {
+       const actorPos = (id: string) => { const a = (x.g as unknown as { actors: Map<string, { pos(): [number, number, number] }> }).actors.get(id)?.pos(); return a ? { x: a[0], z: a[2] } : undefined; };
+       x.g.on('hit', (e: { target: string; region: string; damage: number; killed?: boolean; downed?: boolean; shooter?: string; from?: [number, number, number] | null; dir?: [number, number, number]; heavy?: boolean }) => {
+         const onPlayer = e.target === 'player';
++        if (onPlayer) driving?.interrupt(); // hit on the way into or out of a car
+         // the lead flinches (characters 7ffa7f5): direction of travel picks front/back and the head snap
+         if (onPlayer && (body as unknown as { blockImpact?: unknown }).blockImpact) applyHit(body as never, e as never);
+         else if (onPlayer) (body as unknown as { hit?(r: string, o: { from?: THREE.Vector3; heavy?: boolean }): void }).hit?.(e.region, { from: e.dir ? new THREE.Vector3(...e.dir) : undefined, heavy: e.heavy });
+@@ -886,7 +893,7 @@ async function main() {
+       // death and arrest in free roam too (gameplay request 23.1): respawn, the hours pass, the bill or the custody desk
+       type Spot = { x: number; z: number; heading?: number; name?: string };
+       const respawnAt = (p: Spot, hours: number) => {
+-        if (driving?.driving) driving.tryExit();
++        driving?.interrupt(); if (driving?.driving) driving.tryExit();
+         player.teleport(p.x, heightAt(p.x, p.z) + SIDEWALK_H, p.z, p.heading ?? player.heading); orbit.snap(player.pos, p.heading ?? player.heading);
+         if (hours > 0) advanceClock(hours * 60);
+       };
+@@ -1486,7 +1493,7 @@ async function main() {
+             if (driving?.driving) { if (driving.useInCar() === 'exited') orbit.snap(player.pos, player.heading); return; }
+             // a car nearby used to win the one touch button over gameplay's verb (a payphone by a parked car opened the
+             // car door, board 17); gameplay's context ranks its own verbs (enterVehicle included) and goes first
+-            if (carPrompt && !elevPrompt && !gpContextOf()) { driving?.tryEnter(); return; }
++            if (carPrompt && !elevPrompt && !gpContextOf()) { driving?.tryEnter(true); return; }
+             if (elevPrompt) { useElevOrRest(); return; }
+             gameplayDoContext(d);
+           }) as typeof base.doContext,
+@@ -1882,9 +1889,9 @@ async function main() {
+       // paused: world frozen, camera holds
+     } else if (mode === 'onfoot') {
+       const inCar = !!driving?.driving;
+-      physics.update(wdt, (h) => { if (!frozen && !elevFrozen && !inCar) player.fixedUpdate(h, input, orbit.yaw, jumpLatch); jumpLatch = false; driving?.fixed(h); });
++      physics.update(wdt, (h) => { if (!frozen && !elevFrozen && !inCar && !driving?.leaving) player.fixedUpdate(h, input, orbit.yaw, jumpLatch); jumpLatch = false; driving?.fixed(h); });
+       const rp = player.renderPos(physics.alpha);
+-      if (!inCar) { body.object.position.set(rp.x, rp.y, rp.z); body.setLocomotion(bodyLoco()); }
++      if (!inCar && !driving?.leaving) { body.object.position.set(rp.x, rp.y, rp.z); body.setLocomotion(bodyLoco()); }
+       guard.run('vehicles', () => driving?.update(wdt, light.night, director.gameplay as THREE.PerspectiveCamera));
+       guard.run('player body', () => body.update(wdt));
+       // combat input on foot (contract §3): aim/fire/reload/melee/cover/lock; aiming turns the body with the camera
+@@ -1955,7 +1962,7 @@ async function main() {
+       if (playing && !frozen && !elevFrozen) {
+         if (inCar) { if (input.pressed('vehicle') && driving!.useInCar() === 'exited') orbit.snap(player.pos, player.heading); }
+         else if (elevPrompt && input.pressed('use')) useElevOrRest();
+-        else if (carPrompt && input.pressed('vehicle')) driving!.tryEnter();
++        else if (carPrompt && input.pressed('vehicle')) driving!.tryEnter(true);
+         // GTA V keys: F (car) and E (interact) are separate, so a car nearby no longer swallows E; on the pad Y serves both
+         // and the car wins, as before
+         // a tap faster than a frame (key down and up between two frames: gameplay's bot, a quick finger at low fps) is
+diff --git a/tests/car-door.test.ts b/tests/car-door.test.ts
+new file mode 100644
+index 000000000..a3b9c2252
+--- /dev/null
++++ b/tests/car-door.test.ts
+@@ -0,0 +1,55 @@
++/** Getting in and out of a car (engine/CarDoor.ts) with the real body and clips on a stand-in car: from every side, no jumps, feet on the road, seated facing ahead in time. */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import * as THREE from 'three/webgpu';
++import { BodyModel } from '../src/characters/body/BodyModel';
++import { AnimLibrary } from '../src/characters/anim/AnimLibrary';
++import { registerAuthored } from '../src/characters/anim/authored';
++import { Character } from '../src/characters/Character';
++import { HEROES } from '../src/characters/heroes';
++import { formatReady } from '../src/characters/format';
++import { JOINT_INDEX as JI } from '../src/characters/rig';
++import { CarDoor } from '../src/engine/CarDoor';
++
++THREE.TextureLoader.prototype.load = function () { return new THREE.Texture(); } as any;
++/** a sedan's seats, sides and doors (vehicles/models.ts bancroft), and its door's easing */
++const car = (yaw: number) => {
++  const object = new THREE.Object3D(); object.position.set(20, 0, -7); object.rotation.y = yaw; object.updateMatrixWorld();
++  const x = { driver: -0.38, passenger: 0.38 } as Record<string, number>, doors: Record<string, { a: number; to: number }> = { driver: { a: 0, to: 0 }, passenger: { a: 0, to: 0 } };
++  const at = (px: number, py: number, pz: number) => new THREE.Vector3(px, py, pz).applyMatrix4(object.matrixWorld);
++  return { object, doors, asset: { lod0: { halfW: 1, minZ: -2.7, maxZ: 2.8 } }, seatPose: (s: string) => new THREE.Matrix4().makeTranslation(x[s], 0.62, 0.45).premultiply(object.matrixWorld), doorOpen: (s: string) => doors[s].a, setDoor: (s: string, o: number) => { doors[s].to = o; return true; },
++    movementAnchors: () => ({ doors: ['driver', 'passenger'].map((seat) => { const f = new THREE.Vector3(-Math.sign(x[seat]), 0, 0).applyQuaternion(object.quaternion); return { seat, stand: at(Math.sign(x[seat]) * 1.45, 0, 0.6), standYaw: Math.atan2(f.x, f.z) }; }) }), step(dt: number) { for (const d of Object.values(doors)) d.a += (d.to - d.a) * Math.min(1, dt * 5); } };
++};
++test('in from every side and out again: no jumps, seated facing ahead, in time', async () => {
++  await formatReady(); const rd = (f: string) => { const b = fs.readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length) as ArrayBuffer; };
++  const body = new BodyModel(rd('public/characters/body.bin')), lib = new AnimLibrary(); lib.addContainer(rd('public/characters/anims.bin')); lib.addContainer(rd('public/characters/moves.bin')); registerAuthored(lib);
++  const dt = 1 / 60, W = new THREE.Vector3(), log: string[] = [];
++  for (const [name, lx, lz, yaw] of [['at the door', -2.2, 0.9, 0.4], ['from behind', -0.3, 4.2, 2], ['from the sidewalk', 2.3, 0.2, -1], ['from the front', 0.2, -4, 3], ['round the corner', -2.5, -3, 0]] as const) {
++    const v = car(yaw), ch = new Character(body, lib, { seed: 7, hero: 'char.teddy_arce' }, { lod: 3, build: HEROES['char.teddy_arce']() }); ch.setGround(() => ({ y: 0 }));
++    const p = new THREE.Vector3(lx, 0, lz).applyMatrix4(v.object.matrixWorld), loco = (vx: number, vz: number, h: number) => ch.setLocomotion({ velocity: [vx, 0, vz], grounded: true, heading: h, mode: 'walk' } as never);
++    const door = new CarDoor({ walk: (x, y, z, h, vx, vz) => { ch.object.position.set(x, y, z); loco(vx, vz, h); }, seat: (m, c) => ch.setSeat(m, { hip: true, ...c }) }, () => ({ ray: () => null, ground: () => 0 }));
++    ch.object.position.copy(p); for (let i = 0; i < 60; i++) { loco(0, 0, 0); ch.update(dt); }
++    const bone = (n: string) => ch.object.updateWorldMatrix(true, true) as never ?? (ch as any).bones[(JI as any)[n]].getWorldPosition(new THREE.Vector3()) as THREE.Vector3;
++    let last = bone('pelvis'), fast = 0, fastAt = 0, low = 9, seatedAt = -1, prevYaw = 9, spin = 0; const see = (t: number, tag: string) => {
++      ch.update(dt); v.step(dt); const q = bone('pelvis'), s = q.distanceTo(last) / dt; last = q; if (s > fast) { fast = s; fastAt = t; }
++      const l = bone('thigh_l'), r = bone('thigh_r'), y = Math.atan2(-(r.z - l.z) * -1, 0) * 0 + Math.atan2(l.x - r.x, l.z - r.z); if (prevYaw < 9) spin = Math.max(spin, Math.abs(Math.atan2(Math.sin(y - prevYaw), Math.cos(y - prevYaw))) / dt); prevYaw = y;
++      low = Math.min(low, bone('foot_l').y, bone('foot_r').y); void tag; };
++    assert.ok(door.begin(v as never, { x: p.x, y: 0, z: p.z, yaw: 0 }, false), `${name}: no way found`);
++    let t = 0; for (; t < 5 && seatedAt < 0; t += dt) { if (door.update(dt) === 'seated') { seatedAt = t; ch.setSeat(CarDoor.seat(v as never, 'driver'), { hip: true }); } see(t, 'in'); }
++    for (let i = 0; i < 60; i++, t += dt) { door.update(dt); ch.setSeat(CarDoor.seat(v as never, 'driver'), { hip: true }); see(t, 'drive'); }
++    const inv = v.object.matrixWorld.clone().invert(), local = (n: string) => W.copy(bone(n)).applyMatrix4(inv).clone(), hips = local('pelvis'), foot = local('foot_l');
++    log.push(`${name}: seated ${seatedAt.toFixed(2)} s, hips up to ${fast.toFixed(1)} m/s at ${fastAt.toFixed(2)}, turn ${(spin * 57.3).toFixed(0)}°/s, lowest ankle ${(low * 100).toFixed(1)} cm, hips at ${hips.toArray().map((c) => c.toFixed(2))}, foot z ${foot.z.toFixed(2)}`);
++    assert.ok(seatedAt > 0 && seatedAt < 4.2, `${name}: ${seatedAt}`); assert.ok(hips.distanceTo(new THREE.Vector3(-0.38, 0.62, 0.45)) < 0.08, `${name}: sits at ${hips.toArray()}`); assert.ok(foot.z < hips.z - 0.25, `${name}: faces the trunk`);
++    assert.ok(v.doors.driver.a < 0.05 && v.doors.passenger.a < 0.05, `${name}: a door left open`); assert.ok(low > 0.04, `${name}: ankle ${low}`);
++    fast = 0; spin = 0; low = 9; assert.ok(door.leave(v as never, false)); const spot = door.exitSpot(v as never); let out = false, T2 = 0;
++    for (let i = 0; i < 150; i++) { if (!out) { out = door.update(dt) === 'out'; if (out) { ch.setSeat(null); T2 = i * dt; } } if (out) { ch.object.position.set(spot.x, 0, spot.z); loco(0, 0, yaw + Math.PI + Math.PI / 3); } see(i * dt, 'out'); }
++    log.push(`   out ${T2.toFixed(2)} s, hips up to ${fast.toFixed(1)} m/s at ${fastAt.toFixed(2)}, turn ${(spin * 57.3).toFixed(0)}°/s, lowest ankle ${(low * 100).toFixed(1)} cm, ends ${(last.clone().sub(spot).setY(0).length() * 100).toFixed(0)} cm from the spot`);
++    assert.ok(out && low > 0.04 && fast < 5, log.at(-1));
++  }
++  console.log(log.join('\n'));
++});
++test('blocked on both sides, or no doors: says no', () => {
++  const v = car(0), d = new CarDoor({ walk() {}, seat() {} }, () => ({ ray: () => 0.3, ground: () => 0 })); assert.equal(d.begin(v as never, { x: 18, y: 0, z: -6, yaw: 0 }, false), false);
++  const w = car(0); w.doorOpen = () => null as never; assert.equal(new CarDoor({ walk() {}, seat() {} }, () => ({ ray: () => null, ground: () => 0 })).begin(w as never, { x: 18, y: 0, z: -6, yaw: 0 }, false), false);
++});

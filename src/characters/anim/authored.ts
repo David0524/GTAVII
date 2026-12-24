@@ -940,9 +940,11 @@ function traversalClips(R: Record<string, Euler>): ClipDef[] {
 /** Adds every authored clip to the library. */
 export function registerAuthored(lib: AnimLibrary) {
   const built = new Map<string, Clip>();
-  for (const d of authoredClips()) { const c = buildClip(d); built.set(d.name, c); lib.add(c); }
+  // (a clip solved offline to places, tools/characters/moves-keyed.ts, comes with moves.bin under the same name and stands in for the angles here)
+  const solved = (n: string) => { const i = lib.byName.get(n); return i !== undefined && !!lib.clips[i].info.natural; };
+  for (const d of authoredClips()) { const c = buildClip(d); built.set(d.name, c); if (!solved(d.name)) lib.add(c); }
   // the passenger side (sim: incidentAct enterCar, walkToCar): the driver-door clips mirrored left↔right
-  for (const [from, to] of MIRRORED) { const c = built.get(from); if (c) lib.add(mirrorClip(c, to)); }
+  for (const [from, to] of MIRRORED) { const c = built.get(from); if (c && !solved(to)) lib.add(mirrorClip(c, to)); }
 }
 
 const MIRRORED: [string, string][] = [['car_enter_l', 'car_enter_r'], ['car_exit_l', 'car_exit_r'], ['pulled_out', 'pulled_out_r']];

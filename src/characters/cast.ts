@@ -4,6 +4,7 @@
  * (heightCm, skinHex, hairHex); build, hair and per-act wardrobe text are read with a small
  * keyword parser on top of the 1974 generators. The three leads have hand-tuned builds in heroes.ts.
  */
+import { walkFromWords } from './anim/walks';
 import { kitFor } from './wardrobe/kits';
 import { generateAppearance, MIN_STATURE, type FacialHair, type HairStyle } from './body/appearance';
 import { generateOutfit, type Fabric, type Outfit, type OuterKind, type TopKind, type HatKind, type ShoeKind } from './wardrobe/outfit';
@@ -252,7 +253,7 @@ export function castBuild(e0: CastEntry): CharacterBuild {
     appearance.facialHair = h.facial; appearance.facialHairColor = appearance.hair.color;
     if (/stoop|hunch|slump/.test(`${a.posture} ${a.build}`.toLowerCase())) appearance.slump = 0.6;
     if (/upright|straight|military|chin up/.test((a.posture ?? '').toLowerCase())) appearance.slump = 0.05;
-    const g = (a.gait ?? '').toLowerCase();
+    const g = (a.gait ?? '').toLowerCase(); if (g) appearance.gait = { ...appearance.gait, walk: walkFromWords(g) };
     if (/slow|amble|shuffl|heavy/.test(g)) appearance.gait = { ...appearance.gait, stride: 0.9, speed: 0.85, bounce: 1.15 };
     if (/long|brisk|quick|fast/.test(g)) appearance.gait = { ...appearance.gait, stride: 1.1, speed: 1.1 };
   }

@@ -30,10 +30,11 @@ import { characterMaterial } from './render/materials';
 import { releaseMesh, releaseObject } from './render/release';
 import { hashString } from './util/rng';
 import { Animator, ACTIONS, GAIT_CLIP, type LocoInput } from './anim/Animator';
+import { LEAD_WALK } from './anim/walks';
 import type { AnimLibrary } from './anim/AnimLibrary';
 import { hideSkinUnderSteps, OLD_SKIN_HIDE } from './build/skinHide';
 import { rigSkirt, seatSkirt, OLD_SKIRT, type SkirtRig } from './build/skirtRig';
-import { twoBoneIK, lookAt as ikLookAt, alignToNormal, setFootWorld, OLD_ALIGN, worldPos } from './anim/IK';
+import { twoBoneIK, KNEE_SOFT, lookAt as ikLookAt, alignToNormal, setFootWorld, OLD_ALIGN, worldPos } from './anim/IK';
 import { JOINT_INDEX as JI } from './rig';
 import { WeaponRig, handProp, aimBroom, type HandPropKind, type CoverState, type WeaponState } from './weaponRig';
 import type { WeaponKind } from './build/weapons';
@@ -78,12 +79,13 @@ const OLD_SWING = typeof location !== 'undefined' && location.search.includes('o
  *  as they come near. ?oldswing */
 const calmSwing = (swing: number) => Math.min(0.85, 0.3 + 0.42 * swing);
 const OLD_STANCE = typeof location !== 'undefined' && location.search.includes('oldstance');
+const OLD_LOCK = typeof location !== 'undefined' && location.search.includes('oldlock');
 const OLD_STAIR = typeof location !== 'undefined' && location.search.includes('oldstair');
 const OLD_TURN = typeof location !== 'undefined' && location.search.includes('oldturn');
 /** sync spawns wait hidden this long for their kit (?nokithide: shown on our pieces at once, as before) */
 const KIT_HIDE_MS = 1500, OLD_KIT_HIDE = typeof location !== 'undefined' && location.search.includes('nokithide');
 /** turn stepper thresholds: a planted foot this far (m) or this turned (rad) from its stance steps */
-const STEP_POS = 0.08, STEP_YAW = 25 * Math.PI / 180, PIVOT = 41 * Math.PI / 180;
+const STEP_POS = 0.08, STEP_YAW = 25 * Math.PI / 180, PIVOT = 38 * Math.PI / 180;
 const wrapA = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 const _qa = new THREE.Quaternion(), _qc = new THREE.Quaternion(), _qb = new THREE.Quaternion(), _up = new THREE.Vector3(0, 1, 0);
 /** turns the foot about world up so its heel-to-ball line has this world yaw */
@@ -147,7 +149,7 @@ export class Character {
   private seat: THREE.Matrix4 | null = null;
   private listeners: Record<string, ((e: any) => void)[]> = {};
   private ground: GroundFn | null = null;
-  private footLock: Record<'l' | 'r', { pos: THREE.Vector3; w: number; was: boolean; yaw: number; len: number; step: { t: number; dur: number; from: THREE.Vector3; fromYaw: number } | null }> = { l: { pos: new THREE.Vector3(), w: 0, was: false, yaw: 0, len: 0, step: null }, r: { pos: new THREE.Vector3(), w: 0, was: false, yaw: 0, len: 0, step: null } };
+  private footLock: Record<'l' | 'r', { pos: THREE.Vector3; w: number; was: boolean; yaw: number; len: number; /** left over at release */ ox: number; oz: number; /** a step in flight, as drawn last */ sx: number; sz: number; sy: number; lift: number; step: { t: number; dur: number; from: THREE.Vector3; fromYaw: number } | null }> = { l: { pos: new THREE.Vector3(), w: 0, was: false, yaw: 0, len: 0, ox: 0, oz: 0, sx: 0, sz: 0, sy: 0, lift: 0, step: null }, r: { pos: new THREE.Vector3(), w: 0, was: false, yaw: 0, len: 0, ox: 0, oz: 0, sx: 0, sz: 0, sy: 0, lift: 0, step: null } };
   /** turn stepper weight (0 walking, 1 standing) and time since the last foot landed */
   private standW = 0; private sinceStep = 1; private sinceTurn = 9; private lastYawIK = 0; private yawRateIK = 0; private turnFoot: 'l' | 'r' | null = null; private sinceTurnStart = 1;
   private pelvisDrop = 0;
@@ -313,7 +315,8 @@ export class Character {
 
   private afterBuild() {
     const formal = !!this.outfit.outer && (this.outfit.outer.kind === 'suitJacket' || this.outfit.outer.kind === 'sportCoat') || !!this.outfit.tie;
-    this.animator = new Animator(this.lib, this.restPelvis, { stride: this.appearance.gait.stride, swing: OLD_SWING ? this.appearance.gait.swing : calmSwing(this.appearance.gait.swing), bounce: this.appearance.gait.bounce, slump: this.appearance.slump, age: this.appearance.age, heat: this.heat0, formal, girth: armGirth(this.appearance), rest: { seed: hashString(`${this.desc.hero ?? ''}${this.desc.seed}`) >>> 3, shift: true } });
+    this.animator = new Animator(this.lib, this.restPelvis, { stride: this.appearance.gait.stride, swing: OLD_SWING ? this.appearance.gait.swing : calmSwing(this.appearance.gait.swing), bounce: this.appearance.gait.bounce, slump: this.appearance.slump, age: this.appearance.age, heat: this.heat0, formal, girth: armGirth(this.appearance), sex: this.appearance.sex > 0.5 ? 'm' : 'f', skirt: this.outfit.dress || this.outfit.bottom.kind === 'skirt', rest: { seed: hashString(`${this.desc.hero ?? ''}${this.desc.seed}`) >>> 3, shift: true } });
+    { const w = LEAD_WALK[this.desc.hero ?? '']; if (w) this.animator.setWalk(w); }
     // idle_pockets / idle_hands_behind need a hand-placement pass before they're used by default
     this.animator.setRestJoints(this.asm.joints);
     this.applyHands();
@@ -726,7 +729,7 @@ export class Character {
   }
   /** test metrics (scene=weapons) */
   weaponDebug() { return this.wrig?.debug() ?? null; }
-  play(action: string, opts?: { loop?: boolean; blendIn?: number; speed?: number }): Promise<void> { return this.animator.play(action, opts); }
+  play(action: string, opts?: Parameters<Animator['play']>[1]): Promise<void> { return this.animator.play(action, opts); }
   /** A looping act (hands_up, flag_down, cower, phone, ...) until stopAct; errors (an unknown act) are logged, not thrown. */
   act(name: string) { void this.animator.play(name, { loop: true, blendIn: 0.2 }).catch((e) => console.warn(e)); }
   /** Ends the act if it's still the one playing on its layer. */
@@ -782,10 +785,34 @@ export class Character {
    * height 0.873 m, scaled to this body) lands on it. Without it, the pose is the root itself (the
    * engine's original contract: root dropped 0.38 m under the seat).
    */
-  setSeat(pose: THREE.Matrix4 | null, opts: { hip?: boolean; clip?: string } = {}) {
+  setSeat(pose: THREE.Matrix4 | null, opts: { hip?: boolean; clip?: string; loop?: boolean; blendIn?: number; speed?: number } = {}) {
+    // getting in through a door: remember where the body stood, for the moment in which it goes from there to the clip (any other seat is taken at once)
+    const moving = /^(car|cab)_/.test(opts.clip ?? '');
+    if (pose && !this.seat) this.seatFrom = !moving ? null : { p: this.object.position.clone(), yaw: this.yaw };
     this.seat = pose ? pose.clone() : null;
     this.seatHip = !!opts.hip;
-    if (pose) void this.play(opts.clip ?? 'drive', { loop: true }); else { this.animator.stop('full'); this.setWheel(null); }
+    if (!pose) { if (!/^(car|cab)_exit/.test(this.seatClip)) this.seatLast = null; this.seatClip = ''; this.animator.stop('full'); this.setWheel(null); return; }
+    // called every frame with the car's seat: the clip starts once, not again each frame (it never got past its first frames)
+    const clip = opts.clip ?? 'drive'; if (clip === this.seatClip && this.animator.playing('full') === clip) return;
+    const was = this.seatClip; this.seatClip = clip; void this.play(clip, { loop: opts.loop ?? !/^(car|cab)_/.test(clip), hold: true, over: !!was, blendIn: opts.blendIn, speed: opts.speed }).catch(() => {});
+  }
+  private seatClip = '';
+  private seatFrom: { p: THREE.Vector3; yaw: number } | null = null;
+  /** what seatRoot last wrote and what stood there before (an owner that places the body only once must not see it creep) */
+  private seatPut: THREE.Vector3 | null = null; private seatPut0: THREE.Vector3 | null = null;
+  private seatLast: { p: THREE.Vector3; yaw: number } | null = null;
+  /**
+   * Getting in and out: a seat clip carries the hips a metre from the root, so while it fades in or out the root goes with it. The hips are
+   * put where the fade between "standing there" and "the clip here" has them; without it the body swings out and back.
+   */
+  private seatRoot(px: number, pz: number) {
+    const last = this.seatLast, a = this.seat ? this.seatFrom : last && { p: this.seatPut?.equals(this.object.position) ? this.seatPut0! : this.object.position.clone(), yaw: this.yaw }, b = this.seat ? { p: this.object.position, yaw: this.yaw } : last; if (!a || !b) return;
+    const w = Math.min(1, this.animator.fullWeight); if (this.seat && w > 0.995) this.seatFrom = null; if (!this.seat && w < 0.01) { this.object.position.copy(a.p); this.seatLast = this.seatPut = null; return; }
+    let d = b.yaw - a.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); const yaw = a.yaw + d * w, rot = (t: number, x = px, z = pz) => [x * Math.cos(t) + z * Math.sin(t), -x * Math.sin(t) + z * Math.cos(t)];
+    // the standing body's share of the hips keeps its own facing, the clip's share the seat's
+    const ox = this.animator.ownPelvis[0] * (1 - w), oz = this.animator.ownPelvis[2] * (1 - w), O = rot(a.yaw, ox, oz), C = rot(b.yaw, px - ox, pz - oz), S = [O[0] + C[0], O[1] + C[1]], N = rot(yaw);
+    if (this.seat) this.seatLast = { p: b.p.clone(), yaw: b.yaw };
+    const x = a.p.x + (b.p.x - a.p.x) * w + S[0] - N[0], y = a.p.y + (b.p.y - a.p.y) * w, z = a.p.z + (b.p.z - a.p.z) * w + S[1] - N[1]; this.object.position.set(x, y, z); this.object.rotation.set(0, yaw, 0); if (!this.seat) { this.seatPut0 = a.p; this.seatPut = this.object.position.clone(); }
   }
   private seatHip = false;
   /**
@@ -1007,6 +1034,7 @@ export class Character {
     // contract, tests/seated.test.ts), the spine reclines against the back, the neck and head come back to upright
     const px = pose.pelvis[0] + (this.restPelvis[0] - pose.pelvis[0]) * this.sitBlend, pz = pose.pelvis[2] + (this.restPelvis[2] - SIT_BACK - pose.pelvis[2]) * this.sitBlend;
     this.bones[JI.pelvis].position.set(px, pose.pelvis[1] + this.asm.lift * 0 + this.pelvisDrop + this.stepOff, pz);
+    if (this.seat ? this.seatFrom : this.seatLast) this.seatRoot(px, pz); else if (this.seat) (this.seatLast ??= { p: new THREE.Vector3(), yaw: 0 }).p.copy(this.object.position), this.seatLast.yaw = this.yaw;
     this.object.updateMatrixWorld(true);
     if (this.sitBlend > 0.01) {
       const ax = new THREE.Vector3(1, 0, 0).applyQuaternion(this.object.getWorldQuaternion(new THREE.Quaternion())), q = new THREE.Quaternion(), pq = new THREE.Quaternion();
@@ -1094,11 +1122,17 @@ export class Character {
       _n.set(0, 1, 0);
       if (gt) { const dz = _v.subVectors(bp, fp); const l = Math.sqrt(dz.x * dz.x + dz.z * dz.z) || 1; const slope = (gt.y - gh.y) / l; _n.set(-dz.x / l * slope, 1, -dz.z / l * slope).normalize(); }
       const lock = this.footLock[side];
-      const fy = Math.atan2(bp.x - fp.x, bp.z - fp.z); // the animated foot's yaw (heel to ball)
+      // the animated foot's yaw (heel to ball); a foot pointing steeply down has no such line, only a few mm of noise: then the body's own way
+      // (caught so in mid-swing by a halt, the pivot below threw the foot 6 to 10 cm in one frame)
+      const flat2 = (bp.x - fp.x) ** 2 + (bp.z - fp.z) ** 2, steep = !OLD_LOCK && flat2 < 0.25 * bp.distanceToSquared(fp), fy = steep ? this.yaw + (side === 'l' ? 0.15 : -0.15) : Math.atan2(bp.x - fp.x, bp.z - fp.z);
       const planted = this.animator.planted[side] || stand;
       if (planted && !lock.was) { lock.pos.set(fp.x, desired, fp.z); lock.yaw = fy; }
+      // let go, the foot swings on with what was left between it and its spot, and that fades (held to the spot itself while it swung
+      // away, the leg was pulled straight and the knee snapped: 1000 degrees a second for a captured 450). ?oldlock
+      if (!planted && !OLD_LOCK) { if (lock.was) { lock.ox = lock.pos.x - fp.x; lock.oz = lock.pos.z - fp.z; } lock.pos.set(fp.x + lock.ox, desired, fp.z + lock.oz); }
       lock.was = planted;
-      if (!stand) lock.step = null;
+      // setting off with a foot still in the air: it goes on from there (sent back to where it had lifted, it jumped 17 cm)
+      if (!stand && lock.step) { if (!OLD_LOCK) { lock.pos.set(lock.sx, desired, lock.sz); lock.yaw = fy; lock.lift = Math.max(0, lock.sy); } lock.step = null; }
       lock.w += ((planted ? 1 : 0) - lock.w) * Math.min(1, dt * 14);
       const T = _ikT[side], tp = T.pos.set(fp.x, desired, fp.z);
       let yawT: number | null = null;
@@ -1117,7 +1151,7 @@ export class Character {
         const fx = S.from.x - root.x, fz = S.from.z - root.z, r0 = Math.sqrt(fx * fx + fz * fz), r1 = Math.sqrt((lx - root.x) ** 2 + (lz - root.z) ** 2);
         const a0 = Math.atan2(fx, fz), a = a0 + wrapA(Math.atan2(lx - root.x, lz - root.z) - a0) * e, r = r0 + (r1 - r0) * e;
         tp.set(root.x + Math.sin(a) * r, desired + Math.sin(Math.PI * S.t) * Math.min(0.07, 0.03 + 0.25 * Math.sqrt((lx - S.from.x) ** 2 + (lz - S.from.z) ** 2)), root.z + Math.cos(a) * r);
-        yawT = S.fromYaw + wrapA(fy + ahead - S.fromYaw) * e;
+        yawT = S.fromYaw + wrapA(fy + ahead - S.fromYaw) * e; lock.sx = tp.x; lock.sz = tp.z; lock.sy = tp.y - desired;
         if (S.t >= 1) {
           lock.pos.set(tp.x, desired, tp.z); lock.yaw = yawT; lock.step = null; this.sinceStep = 0;
           const g = this.ground?.(tp.x, tp.z);
@@ -1145,6 +1179,7 @@ export class Character {
         }
         tp.lerp(_v.set(lock.pos.x, desired, lock.pos.z), lock.w); if (stand) yawT = lock.yaw;
       }
+      if (lock.lift > 1e-3) { tp.y += lock.lift; lock.lift *= Math.exp(-dt * 9); }
       // (just after a turn, a tighter stance: the last step squares the feet up. Not otherwise: idle_relaxed's weight shift
       // moves a foot ~6 cm and stepped every cycle)
       // (and on a fast turn the next foot goes as soon as it lags: at 7 rad/s, waiting for 25° left the planted foot to be
@@ -1167,8 +1202,10 @@ export class Character {
         if (kl > 0.4) { this.footLock.l.pos.x += sx * miss * kl; this.footLock.l.pos.z += sz * miss * kl; } if (kl < 0.6) { this.footLock.r.pos.x -= sx * miss * (1 - kl); this.footLock.r.pos.z -= sz * miss * (1 - kl); }
       }
     }
+    // which leg the walk should set off on: the standing one is the one ahead, or the one not in the air
+    { const l = this.footLock.l, r = this.footLock.r, z = (l.pos.x - r.pos.x) * Math.sin(this.yaw) + (l.pos.z - r.pos.z) * Math.cos(this.yaw); this.animator.standsOn = l.step ? 'r' : r.step ? 'l' : z >= 0 ? 'l' : 'r'; }
     // start a step: the foot furthest off its stance, once the other is down and has been for a moment
-    if (stand && !this.footLock.l.step && !this.footLock.r.step && this.sinceStep > (Math.abs(turnRate) > 4 ? 0.02 : 0.06)) {
+    if (stand && !this.footLock.l.step && !this.footLock.r.step && this.sinceStep > (Math.abs(turnRate) > 3 ? 0.02 : 0.06)) {
       const lead: 'l' | 'r' = turnRate > 0 ? 'l' : 'r'; // turning left (+yaw) opens with the left foot
       // on a turn the feet take turns, the turn side's first, each as soon as it lags (half the threshold): picking the foot
       // furthest off let the outside foot step twice while the turn side's was carried round 10 cm (fast 180°)
@@ -1177,7 +1214,7 @@ export class Character {
       const pick = turning && this.turnFoot ? (errs[this.turnFoot] >= 0.5 ? this.turnFoot : null)
         : errs.l >= 1 || errs.r >= 1 ? (errs.l > errs.r * 1.15 ? 'l' : errs.r > errs.l * 1.15 ? 'r' : lead) : null;
       if (pick && turning) this.turnFoot = pick === 'l' ? 'r' : 'l';
-      if (pick) { const L = this.footLock[pick]; L.step = { t: 0, dur: stepDur(turnRate), from: L.pos.clone(), fromYaw: L.yaw }; }
+      if (pick) { const L = this.footLock[pick]; L.step = { t: 0, dur: stepDur(turnRate), from: L.pos.clone(), fromYaw: L.yaw }; L.sx = L.pos.x; L.sz = L.pos.z; L.sy = 0; }
     }
     // lower the pelvis so the lower foot can reach (never raise above the animated height)
     const targetDrop = Math.max(-0.35, need);
@@ -1190,7 +1227,7 @@ export class Character {
       // the knee points between the body's facing and the planted foot's (a foot held round by the stepper turns the knee with it)
       const ky = t.yaw === null ? this.yaw : this.yaw + wrapA(t.yaw - t.fy) * 0.5;
       const kneeFwd = worldPos(calf, _knee); kneeFwd.x += Math.sin(ky) * 0.5; kneeFwd.z += Math.cos(ky) * 0.5;
-      twoBoneIK(thigh, calf, foot, t.pos, kneeFwd, t.w);
+      twoBoneIK(thigh, calf, foot, t.pos, kneeFwd, t.w, OLD_LOCK ? 0 : KNEE_SOFT * this.object.scale.y);
       if (OLD_ALIGN) alignToNormal(foot, t.n, 0.8); else setFootWorld(foot, t.q, t.n, 0.8);
       if (t.yaw !== null) yawFootTo(foot, this.bones[JI[`ball_${side}`]], t.yaw);
       { foot.updateMatrixWorld(true); const f = worldPos(foot, _v), b = worldPos(this.bones[JI[`ball_${side}`]], _v2); this.footLock[side].len = Math.sqrt((b.x - f.x) ** 2 + (b.z - f.z) ** 2); }

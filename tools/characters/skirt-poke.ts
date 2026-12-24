@@ -20,7 +20,7 @@ const { crowdJoint, JOINT_INDEX: JI } = await import('../../src/characters/rig.t
 THREE.TextureLoader.prototype.load = function () { return new THREE.Texture(); } as never;
 await formatReady();
 const rd = (f: string) => { const b = fs.readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length) as ArrayBuffer; };
-const body = new BodyModel(rd('public/characters/body.bin')), lib = new AnimLibrary(); lib.addContainer(rd('public/characters/anims.bin')); registerAuthored(lib);
+const body = new BodyModel(rd('public/characters/body.bin')), lib = new AnimLibrary(); lib.addContainer(rd('public/characters/anims.bin')); lib.addContainer(rd('public/characters/moves.bin')); registerAuthored(lib);
 const N = +opt('n', '24'), V = +opt('speed', '1.3'), PH = 12, DT = 1 / 60;
 const kits = new Map<string, Awaited<ReturnType<typeof loadGarmentData>>>();
 type Main = Awaited<ReturnType<typeof computeTemplate>>['lods'][0]['main'];
