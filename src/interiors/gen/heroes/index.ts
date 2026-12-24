@@ -1,4 +1,5 @@
 /** Tier A hero generators by content id (content/interiors.json). Child interiors (parent: ...) are cells of their parent. */
+import { genArdenRoofs } from './ardenRoofs';
 import { genMcAlpinLobby } from './mcalpin';
 import { type GenCtx, HERO_COND } from '../common';
 import { genCorwin } from './corwin';
@@ -32,6 +33,7 @@ export const HERO_GENERATORS: Record<string, (c: GenCtx) => void> = {
   'interior.penn_station_concourse': genPennStation,
   'interior.garden_lobby': genGardenLobby,
   'interior.mcalpin_lobby': genMcAlpinLobby,
+  'interior.arden_roofs': genArdenRoofs,
   'interior.pennsylvania_ballroom': genPennsylvanian,
   'interior.fifth_ave_tower': genFifthAveTower,
   'interior.bank_branch': genBank,
@@ -59,6 +61,7 @@ export const HERO_PLACEMENT: Record<string, { width: number; prefer: 'tallest_pr
   'interior.herald_sq_station': { width: 10, prefer: 'any', minFloors: 1, minFront: 10 },  // street entrance in the corner building; station below grade (engine request 12)
   'interior.arden_lobby': { width: 9, prefer: 'any', minFloors: 5, minFront: 9 },          // Hotel Arden, 8th & W 39th NE corner, door on 39th
   'interior.penn_station_concourse': { width: 12, prefer: 'any', minFloors: 1, minFront: 12, building: 4188, face: '8th Ave', front: [-863.07, -727.07], block: ['8th Avenue', 'West 31st Street', 'West 33rd Street'] },   // the Garden (1968), east side of 8th Ave between W 31st and W 33rd   // 8th Ave doors of the 1968 station under the Garden; concourse below grade
+  'interior.arden_roofs': { width: 2, prefer: 'any', withFronts: true, building: 1296, face: 'W 39th St', block: ['West 39th Street', '8th Avenue', '9th Avenue'] },
   'interior.mcalpin_lobby': { width: 19.5, prefer: 'any', minFloors: 1, withFronts: true, building: 5652, face: 'W 34th St', block: ['West 34th Street', '6th Avenue', '5th Avenue'] },
   'interior.garden_lobby': { width: 24, prefer: 'any', minFloors: 1, building: 5588, face: 'W 33rd St', toward: [0, -1], block: ['West 33rd Street', '7th Avenue', '8th Avenue'] },   // the Garden's doors by 7th Ave (side.fight_door), through the 1968 tower beside the arena; set back, so placed by its north wall
   'interior.pennsylvania_ballroom': { width: 24, prefer: 'any', minFloors: 15, minFront: 24 },   // Hotel Pennsylvania, 401 7th Ave (1919): lobby and the Café Rouge ballroom
