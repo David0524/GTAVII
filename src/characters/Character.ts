@@ -315,7 +315,7 @@ export class Character {
 
   private afterBuild() {
     const formal = !!this.outfit.outer && (this.outfit.outer.kind === 'suitJacket' || this.outfit.outer.kind === 'sportCoat') || !!this.outfit.tie;
-    this.animator = new Animator(this.lib, this.restPelvis, { stride: this.appearance.gait.stride, swing: OLD_SWING ? this.appearance.gait.swing : calmSwing(this.appearance.gait.swing), bounce: this.appearance.gait.bounce, slump: this.appearance.slump, age: this.appearance.age, heat: this.heat0, formal, girth: armGirth(this.appearance), sex: this.appearance.sex > 0.5 ? 'm' : 'f', rest: { seed: hashString(`${this.desc.hero ?? ''}${this.desc.seed}`) >>> 3, shift: true } });
+    this.animator = new Animator(this.lib, this.restPelvis, { stride: this.appearance.gait.stride, swing: OLD_SWING ? this.appearance.gait.swing : calmSwing(this.appearance.gait.swing), bounce: this.appearance.gait.bounce, slump: this.appearance.slump, age: this.appearance.age, heat: this.heat0, formal, girth: armGirth(this.appearance), sex: this.appearance.sex > 0.5 ? 'm' : 'f', skirt: this.outfit.dress || this.outfit.bottom.kind === 'skirt', rest: { seed: hashString(`${this.desc.hero ?? ''}${this.desc.seed}`) >>> 3, shift: true } });
     { const w = LEAD_WALK[this.desc.hero ?? '']; if (w) this.animator.setWalk(w); }
     // idle_pockets / idle_hands_behind need a hand-placement pass before they're used by default
     this.animator.setRestJoints(this.asm.joints);

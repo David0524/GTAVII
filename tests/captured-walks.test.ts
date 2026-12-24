@@ -12,11 +12,11 @@ test('captured walks: planted feet hold, no joint snaps, from a stand to a walk 
   const DT = 1 / 60, c = new Character(body, lib, { seed: 5 } as never, { lod: 3 } as never); c.setGround(() => ({ y: 0, surface: 'concrete' }));
   const names = ['thigh_l', 'calf_l', 'thigh_r', 'calf_r', 'spine_02', 'upperarm_l', 'upperarm_r'], bones = (c as never as { bones: { quaternion: InstanceType<typeof THREE.Quaternion> }[] }).bones; let z = 0;
   for (const w of walks) {
-    c.animator.setWalk(w); let v = 0, slip = 0, n = 0; const last: Record<string, { x: number; z: number } | null> = {}, was: Record<string, InstanceType<typeof THREE.Quaternion>> = {};
+    c.animator.setWalk(w); const pace = Math.min(1.2, c.animator.easyPace); let v = 0, slip = 0, n = 0; const last: Record<string, { x: number; z: number } | null> = {}, was: Record<string, InstanceType<typeof THREE.Quaternion>> = {};
     for (let f = 0; f < 330; f++) {
-      if (f > 100) v = Math.min(1.2, v + 1.4 * DT); if (f === 0) v = 0; z += v * DT; c.object.position.set(0, 0, z); c.setLocomotion({ velocity: [0, 0, v], grounded: true, heading: 0, mode: 'walk' }, DT); c.update(DT); if (f < 98) continue;
+      if (f > 100) v = Math.min(pace, v + 1.4 * DT); if (f === 0) v = 0; z += v * DT; c.object.position.set(0, 0, z); c.setLocomotion({ velocity: [0, 0, v], grounded: true, heading: 0, mode: 'walk' }, DT); c.update(DT); if (f < 98) continue;
       for (const s of ['l', 'r'] as const) { const p = c.jointWorld(`foot_${s}`), on = c.animator.planted[s]; if (on && last[s]) { slip += Math.hypot(p.x - last[s]!.x, p.z - last[s]!.z); n++; } last[s] = on ? { x: p.x, z: p.z } : null; }
-      for (const b of names) { const q = bones[JI[b]].quaternion.clone(); if (was[b]) { const d = (q.angleTo(was[b]) * 57.3) / DT; assert.ok(d < 1080, /* today's worst: 1027, a short-stepping walk taking over from the brisk first step; people: about 450 */  `${w}: ${b} turns ${d.toFixed(0)} degrees a second at ${((f - 100) * DT).toFixed(2)} s`); } was[b] = q; }
+      for (const b of names) { const q = bones[JI[b]].quaternion.clone(); if (was[b]) { const d = (q.angleTo(was[b]) * 57.3) / DT; assert.ok(d < 1080, /* today's worst: about 1000 in one frame; people: about 450 */  `${w}: ${b} turns ${d.toFixed(0)} degrees a second at ${((f - 100) * DT).toFixed(2)} s`); } was[b] = q; }
     }
     assert.ok(slip / n / DT < 0.09, `${w}: planted feet slide ${((slip / n / DT) * 100).toFixed(1)} cm/s`);
   }

@@ -96,7 +96,9 @@ export class Retargeter {
         if (!n) { W.push(j === 0 ? new THREE.Quaternion() : W[JOINTS[j].parent].clone()); continue; }
         W.push(new THREE.Quaternion().fromArray(Q, b.index.get(n)! * 4).multiply(A[j]!).normalize());
       }
-      const hp = new THREE.Vector3().fromArray(P, this.src(b, 'pelvis') * 3), pel = new THREE.Vector3(hp.x * k, this.rest[JI.pelvis].y + (hp.y - cal.hipY) * k, hp.z * k);
+      const hp = new THREE.Vector3().fromArray(P, this.src(b, 'pelvis') * 3), pel = new THREE.Vector3(hp.x * k, 0, hp.z * k);
+      // the hips as high over the ankles as the performer's (our rest pose stands with the legs spread, a centimetre lower: every knee stayed bent)
+      { const up = (P[this.src(b, 'thigh_l') * 3 + 1] + P[this.src(b, 'thigh_r') * 3 + 1] - cal.ankleY.l - cal.ankleY.r) / 2, o = this.off[JI.thigh_l].clone().add(this.off[JI.thigh_r]).multiplyScalar(0.5).applyQuaternion(W[JI.pelvis]); pel.y = (this.rest[JI.foot_l].y + this.rest[JI.foot_r].y) / 2 + up * k - o.y; }
       T.pelvis.push(pel); T.facing.push(yawOf(W[JI.spine_02]));
       for (const s of ['l', 'r'] as const) {
         // where the performer's ankle was from his own hip, on our hip; its height over the ground from standing

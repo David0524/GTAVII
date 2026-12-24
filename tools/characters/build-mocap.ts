@@ -20,6 +20,7 @@ export interface Spec {
   /** the hands are held somewhere (pockets, behind the back, on a stick): not free, swinging arms */ arms?: string;
   /** The performer plays every style to the hilt. How much of its stance to keep (trunk and head; carriage of the arms; their swing), 1 = all, against the neutral walk. */
   posture?: number; carriage?: number; swing?: number;
+  /** the hips this much higher (m): some styles were played on bent knees */ tall?: number;
   /** trunk and arms from this style over the legs of `style` */ upper?: string;
   /** only these frames of the ACCAD take */ from?: number; to?: number;
   /** an ACCAD take instead of a style (run straight ahead), and the take that shows the same performer standing */ accad?: string; stand?: string;
@@ -223,6 +224,7 @@ function finish(spec: Spec, L: Loop): Out {
       i += len;
     }
   }
+  if (spec.tall) for (const p of pel) p.y += spec.tall;
   const { rot, pq, kneeMax, short } = encode(W, pel, ank);
   const dur = n / FPS, spm = (2 * N) / dur * 60;
   console.log(spec.name.padEnd(16), `${dur.toFixed(2)}s ${speed.toFixed(2)} m/s ${spm.toFixed(0)} steps/min, stride ${(dist / N).toFixed(2)} m, ${L.note}, foot slide before cleaning ${(slid / Math.max(1, slidN) * 100).toFixed(1)} cm/s, knee max ${(kneeMax * 57.3).toFixed(0)}, reach ${(short * 100).toFixed(1)} cm, contacts l${ival.l.length} r${ival.r.length}`);
