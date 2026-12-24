@@ -129,3 +129,18 @@ test('nobody upstairs has the ride to beat him in the dark: he arrives as it end
   assert.equal(seen, 1, 'moved while black'); assert.ok(up > 0.5 && up < 1.1, `${up.toFixed(2)} s upstairs before the picture is back`);
   assert.equal(r.log.filter((l) => l.startsWith('tp')).length, 1);
 });
+
+test('the goal on another floor: the way begins at the elevator; on this floor, or with no stop there, it does not', async () => {
+  const { wayByElevator } = await import('../src/engine/Elevators'); const bank = { id: 'b', x: 5, z: 0, yaw: 0, w: 1.6, d: 1.6, stops: [{ y: 0.8, label: 'L' }, { y: 46.2, label: '11' }] };
+  assert.equal(wayByElevator([bank], { x: 0, y: 0.8, z: 0 }, 46.2)?.label, 'Elevator to 11'); assert.equal(wayByElevator([bank], { x: 0, y: 46.2, z: 0 }, 0.9)?.label, 'Elevator to the lobby');
+  assert.equal(wayByElevator([bank], { x: 0, y: 0.8, z: 0 }, 1.2), null); assert.equal(wayByElevator([bank], { x: 0, y: 0.8, z: 0 }, 20), null);
+});
+
+test('the picture waits for a floor that is still loading, but not for ever', () => {
+  const s0 = standPoint(tower, 0), ride = (floor: () => boolean) => {
+    const r = rig([{ ...tower, stops: [tower.stops[0], tower.stops[2]] }], { x: s0.x, y: 0, z: s0.z }); (r.e as unknown as { d: { floor: () => boolean } }).d.floor = floor;
+    r.e.use(); let t = 0; for (; r.e.busy && t < 20; t += 1 / 60) r.e.update(1 / 60); return t; };
+  const there = ride(() => true); let n = 0;
+  assert.ok(Math.abs(ride(() => ++n > 60) - there - 1) < 0.1, 'a second late: a second longer');
+  assert.ok(Math.abs(ride(() => false) - there - 3) < 0.1, 'never there: three seconds at most');
+});

@@ -1,9 +1,7 @@
 /**
  * Teaching on touch (gameplay's onboarding audit, docs/gameplay_onboarding_audit.md): a phone has no prompt strip, so
  * the verbs have to be taught where they're needed. Three pieces, all Design A, all quiet:
- *  - TeachCards: one short card at a time, at the moment of need (gameplay `teach {verb}`, narrative objective
- *    `teach` fields through the engine), held until the verb is done or 12 s pass (then it may come back next time),
- *    never while someone is talking, at most two lines. A verb is taught at most 3 times per profile.
+ *  - TeachCards: the help cards (rules in ui/lessons.ts, words in content/ui/lessons.json).
  *  - GhostThumbs: the first 10 s of play on touch, a ghost thumb circles where the floating stick lives and a ghost
  *    swipe crosses the look side, each gone as soon as that side is touched. Once per profile.
  *  - WitnessMarks: a witness running for a call box (gameplay `witness heading`), marked over his head with a thin
@@ -13,50 +11,8 @@
 import type { UiHost } from '../../shared/uiHost';
 import type { UiEvents } from '../../shared/uiEvents';
 import { esc } from '../util';
-
-/** Default copy (gameplay's suggestions); a `teach` event's own text wins. Touch wording; pads/keys get their own. */
-// narrative's copy (2026-12-02): line 1 the plain instruction, line 2 (after \n) a dry period aside; each <= 45 chars
-const TOUCH_COPY: Record<string, string> = {
-  move: 'Drag on the left to walk.',
-  look: 'Drag on the right to look around.',
-  sprint: 'Push to the rim to run.',
-  talk: 'Tap the button to talk.',
-  alt_talk: 'Hold to mouth off.\nNew Yorkers mouth back.',
-  wait: 'Tap Wait to let the clock run.\nShops close. Streets change.',
-  melee: 'Tap to punch.',
-  heavy: 'Hold for a heavy blow.\nIt staggers a man. Then he\'s open.',
-  disarm: 'Stagger a gunman, then hold:\na heavy blow knocks the gun loose.',
-  pick_up: 'Pick it up before he does.',
-  lock_on: 'Tap a man to lock on. Then Fire.',
-  cover: 'Tap Cover by a wall or a car.\nBrick stops bullets. Glass doesn\'t.',
-  enter_car: 'Tap the button by the door to get in.',
-  drive: 'Slide up the pedal for more gas.\nHold Brake at a stop to reverse.',
-  exit: 'Hold Exit to bail out at speed.',
-  follow: 'Keep him in sight. Not too close.\nLet the crowd hide you.',
-  witness: 'He\'s running for the call box.\nStop him, pay him, or let him call.',
-  heat: 'Get out of their sight. Stay out.\nCorners, doorways, the subway.',
-  crouch: 'Tap Crouch to stay out of sight.\nHang back. Let him lead.',
-  photo: 'Frame him, then hold the shutter.\nCloser is clearer. Too close is caught.',
-};
-/** Pads and keys: the same beats, the control named by its prompt glyph where it helps. */
-const PAD_COPY: Record<string, string> = {
-  move: '{move} to walk.',
-  look: '{look} to look around.',
-  sprint: 'Hold {sprint} to run.',
-  talk: 'Press {use} to talk.',
-  alt_talk: 'Hold {use} to mouth off.',
-  melee: 'Press {melee} to punch.',
-  heavy: 'Hold {melee} for a heavy blow.',
-  lock_on: 'Aim to lock on. Then Fire.',
-  cover: 'Press {cover} by a wall or a car.',
-  enter_car: 'Press {vehicle} by the door to get in.',
-  drive: '{drive} to drive.',
-  crouch: 'Press {crouch} to stay out of sight.',
-  photo: 'Free camera to frame him, then hold the shutter.',
-};
-/** Earlier names for the same verbs (UI d96c056f), kept so either spelling works. */
-const ALIAS: Record<string, string> = { mouthOff: 'alt_talk', armed: 'lock_on', lock: 'lock_on' };
-const MAX_TIMES = 3, HOLD_S = 8, /** the same card does not come straight back (GTA: once, then out of the way) */ AGAIN_S = 90;
+import { contextPromptFor } from './ContextPrompt';
+import { Judge, LESSON, keyName, wordsOf, type Met, type Sense } from '../lessons';
 
 function store<T>(key: string, init: T): { get(): T; set(v: T): void } {
   return {
@@ -65,70 +21,61 @@ function store<T>(key: string, init: T): { get(): T; set(v: T): void } {
   };
 }
 
+/** The help card on screen. Which card, and when, is lessons.ts's business; this looks at the game for it and shows the words. */
 export class TeachCards {
   readonly el = document.createElement('div');
-  private cur: { verb: string; t: number; hold: number } | null = null;
-  private queue: UiEvents['teach'][] = [];
-  private talkT = 0;
-  private last = new Map<string, number>();
-  private seen = store<Record<string, number>>('t74.teach', {});
+  private kept = store<Record<string, Met>>('t74.lessons', {});
+  readonly judge = new Judge(this.kept.get(), (m) => this.kept.set(m));
+  private talkT = 0; private shown = ''; private slow = 0; private busyNow = false;
+  private inHand = 0; private still = 0; private moved = false; private yaw = 0; private calm = 99; private jobs = 0; private wasIn = false;
+  private near = { key: '', d: Infinity, t: 0 };
+  /** set by the HUD: the radio, a job's card or its title is on screen */
+  busy: () => boolean = () => false;
   constructor(private host: UiHost) {
     this.el.className = 'u-teach';
-    host.on('teach', (e) => this.teach(e));
-    host.on('subtitle', (e) => { if (e.channel === 'scene') this.talkT = Math.max(this.talkT, (e.seconds ?? 3) + 0.4); });
+    host.on('teach', (e) => this.push(e));
+    // anybody speaking: a scene, the street, the police radio, a voice on the phone
+    host.on('subtitle', (e) => { this.talkT = Math.max(this.talkT, (e.seconds ?? 3) + 0.4); });
     host.on('choices', () => { this.talkT = Math.max(this.talkT, 4); });
+    host.on('hit', (e) => { if (e.onPlayer || e.byPlayer) this.calm = 0; });
+    host.on('missionEnd', (e) => { if (e.result === 'passed') this.jobs++; });
   }
+  push(e: UiEvents['teach']) { if (e.done) this.judge.did(e.verb); else if (e.text) this.judge.say(e.text); else this.judge.need(e.verb); }
+  /** The step has changed: a card only the last one asked for goes (the card about waiting stood there while a man held up the desk) */
+  stepOver(next: readonly string[]) { this.judge.step(next); }
+  /** A plain line in the help box (the objective's period hint), never counted. */
+  say(text: string, seconds = 9) { this.judge.say(this.named(text), seconds); }
 
-  /** Queue a verb (also the objective's `teach` field, through GameHud). */
-  push(e: UiEvents['teach']) { this.teach(e); }
-  /** A plain line in the help box (the objective's period hint): queued like a verb, never counted. */
-  say(text: string, seconds = 9) { this.queue.push({ verb: `say:${text}`, text, seconds } as UiEvents['teach'] & { seconds: number }); }
-  private teach(e: UiEvents['teach']) {
-    if (e.done) { // the verb was performed: retire the card (and count it learned)
-      if (this.cur?.verb === e.verb) this.close(true);
-      this.queue = this.queue.filter((q) => q.verb !== e.verb);
-      return;
-    }
-    if (e.verb.startsWith('say:')) { if (!this.queue.some((q) => q.verb === e.verb)) this.queue.push(e); return; }
-    if (performance.now() - (this.last.get(e.verb) ?? -1e9) < AGAIN_S * 1000) return;
-    const n = this.seen.get()[e.verb] ?? 0;
-    if (n >= MAX_TIMES || this.cur?.verb === e.verb || this.queue.some((q) => q.verb === e.verb)) return;
-    this.queue.push(e);
-  }
+  private glyph = (a: string) => { const inp = this.host.input; return keyName(inp.glyph(a as Parameters<typeof inp.glyph>[0], inp.activeDevice === 'kbm' ? 'mouse' : 'pad')); };
+  private named(text: string) { return text.replace(/\{(\w+)\}/g, (_m, a: string) => (a === 'move' ? (this.host.input.activeDevice === 'kbm' ? 'W A S D' : 'Left stick') : this.glyph(a) ?? a)); }
 
-  /** "{use}" → the key or button the player has for it now, so the card never names a control he can't find. */
-  private named(text: string) {
-    const inp = this.host.input, pad = inp.activeDevice !== 'kbm';
-    return text.replace(/\{(\w+)\}/g, (_m, a: string) => a === 'move' ? (pad ? 'Left stick' : 'W A S D') : a === 'look' ? (pad ? 'Right stick' : 'Move the mouse') : a === 'drive' ? (pad ? 'Squeeze the right trigger' : 'Hold W')
-      : inp.glyph(a as Parameters<typeof inp.glyph>[0], pad ? 'pad' : 'mouse')?.replace(/^(Shift|Control|Alt)(Left|Right)$/, (_k, m: string) => (m === 'Control' ? 'Ctrl' : m)) ?? a.charAt(0).toUpperCase() + a.slice(1));
+  /** What he does with his hands: a control used is a control known. */
+  private watch(dt: number) {
+    const inp = this.host.input, p = this.host.player(), c = contextPromptFor(this.host, inp.promptStyle), v = c?.kind ?? '';
+    this.inHand += dt; this.calm += dt; this.still += dt; if (Math.abs(Math.atan2(Math.sin(p.yaw - this.yaw), Math.cos(p.yaw - this.yaw))) > 0.02) { this.still = 0; this.yaw = p.yaw; if (this.inHand > 1) this.judge.did('look'); }
+    if (!p.inVehicle && p.speed > 0.6 && this.inHand > 0.5) { this.moved = true; this.judge.did('move'); }
+    if (inp.went('use')) { const did = ({ talk: 'talk', answerPhone: 'phone', usePhone: 'phone', payOff: 'bribe', surrender: 'surrender', subway: 'subway', cabIn: 'cab', pickUp: 'pick_up', photo: 'photo' } as Record<string, string>)[v] ?? (v === 'use' ? (/elevator/i.test(c!.label) ? 'elevator' : /^(shop|go in)/i.test(c!.label) ? 'shop' : /^(sleep|rest)/i.test(c!.label) ? 'sleep' : '') : ''); if (did) this.judge.did(did); }
+    for (const [a, verb] of [['map', 'map'], ['reload', 'reload'], ['crouch', 'crouch'], ['cover', 'cover'], ['melee', 'melee'], ['weaponSelect', 'weapons']] as const) if (inp.went(a)) this.judge.did(verb);
+    if (inp.isHeld('aim') && this.host.touch?.armed?.() !== false && !p.inVehicle) this.judge.did('lock_on');
+    if (inp.isHeld('sprint') && p.speed > 3 && !p.inVehicle) this.judge.did('sprint');
+    if (p.inVehicle !== this.wasIn) { this.judge.did(p.inVehicle ? 'enter_car' : 'exit'); this.wasIn = p.inVehicle; }
+    return { p, v, label: c?.label, alt: c?.alt?.kind };
   }
-
-  private open(e: UiEvents['teach']) {
-    const touch = this.host.input.activeDevice === 'touch';
-    const v = ALIAS[e.verb] ?? e.verb;
-    const aside = TOUCH_COPY[v]?.split('\n')[1];
-    const copy = e.text ?? (touch ? TOUCH_COPY[v] : PAD_COPY[v] ? `${PAD_COPY[v]}${aside ? `\n${aside}` : ''}` : TOUCH_COPY[v]);
-    const text = copy && this.named(copy);
-    if (!text) return;
-    this.last.set(e.verb, performance.now());
-    if (!e.verb.startsWith('say:')) { const s = this.seen.get(); s[e.verb] = (s[e.verb] ?? 0) + 1; this.seen.set(s); }
-    this.cur = { verb: e.verb, t: 0, hold: (e as { seconds?: number }).seconds ?? HOLD_S };
-    const [l1, l2] = text.split('\n');
-    this.el.innerHTML = `<p>${esc(l1)}${l2 ? `<small>${esc(l2)}</small>` : ''}</p>`;
-    this.el.classList.add('on');
-  }
-  private close(learned = false) {
-    if (learned && this.cur) { const s = this.seen.get(); s[this.cur.verb] = MAX_TIMES; this.seen.set(s); }
-    this.cur = null; this.el.classList.remove('on');
+  private sense(w: ReturnType<TeachCards['watch']>): Sense {
+    const h = this.host, inv = h.inventory(), o = h.objective(), guns = inv.items.filter((i) => i.kind === 'weapon'), held = guns.find((i) => i.equipped), T = o?.target, d = T ? Math.hypot(T.x - w.p.x, T.z - w.p.z) : Infinity, key = `${o?.mission}|${T?.x.toFixed(0)},${T?.z.toFixed(0)}`;
+    if (key !== this.near.key || d < this.near.d - 3 || !T) this.near = { key, d, t: this.judge.t };
+    return { busy: this.busyNow, inCar: w.p.inVehicle, inHand: this.inHand, stillView: this.still, hasMoved: this.moved, verb: w.v, label: w.label, alt: w.alt, jobNear: d < 60, bleeding: h.health().injuries.some((q) => q.kind === 'wound' && !q.bandaged), calm: this.calm,
+      weapons: guns.length, gun: !!held?.ammo, empty: !!held?.ammo && held.ammo.loaded === 0 && held.ammo.spare > 0, cash: inv.cash, jobDone: this.jobs > 0, otherLead: this.jobs > 0 && h.party().filter((q) => q.available).length > 1, canTravel: !!h.travel, lost: d > 60 ? this.judge.t - this.near.t : 0 };
   }
 
   update(dt: number) {
-    this.talkT = Math.max(0, this.talkT - dt);
-    // never over dialogue: hide while a line plays, keep the clock stopped
-    this.el.classList.toggle('hush', this.talkT > 0);
-    if (this.talkT > 0) return;
-    if (this.cur) { this.cur.t += dt; if (this.cur.t > this.cur.hold) this.close(); return; }
-    const next = this.queue.shift(); if (next) this.open(next);
+    this.talkT = Math.max(0, this.talkT - dt); const w = this.watch(dt);
+    this.busyNow = this.talkT > 0 || this.busy(); if ((this.slow += dt) < 0.25) return;
+    const on = this.judge.tick(this.slow, this.sense(w)), c = this.judge.cur; this.slow = 0;
+    this.el.classList.toggle('hush', !on); this.el.classList.toggle('on', !!c);
+    const dev = this.host.input.activeDevice, key = c ? `${c.verb}|${c.said ?? ''}|${dev}` : ''; if (key === this.shown) return; this.shown = key; if (!c) return;
+    const [a, b] = c.said ? c.said.split('\n') : wordsOf(LESSON.get(c.verb)!, dev === 'touch' ? 'touch' : dev === 'kbm' ? 'keys' : 'pad', this.glyph);
+    this.el.innerHTML = `<p>${esc(a)}${b ? `<small>${esc(b)}</small>` : ''}</p>`;
   }
 }
 

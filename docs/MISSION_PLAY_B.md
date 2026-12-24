@@ -35,13 +35,33 @@ On Low no lamp lights a person (`LAMP_SPOT_BUDGET.low` is 0), so night scenes ar
 
 ## Missions
 
-| Mission | State |
+| Mission | State (none has passed yet) |
 |---|---|
-| M13 Contact Prints | Last run q13j, one jump (o7), NOT passed |
-| M14 Cold Room | Last run q14j, its start jumped, NOT passed |
-| M17 The Lease | Last run q17c, stopped by the bot's time limit, NOT passed |
-| M18 Cold Storage | First run q18a, two steps skipped, NOT passed |
-| M15, M16, M19 to M22 | not played yet |
+| M13 Contact Prints | x13a: played to the end, no jump. Quit at o7 and Continue went back to o4 (four steps lost: changed since, 01fff3bbc). Rita still too dim in o8 |
+| M14 Cold Room | x14a: played to the end, no jump; one fight lost, Retry right, Yiannis lives. Talks to Mayhew with the gun in his hand, police called for it (changed since) |
+| M15 Brownout | not played: needs the blackout. The mission's side of it is in (57db1c8cd) |
+| M16 Margin Call | w16a: one skipped step (o4b, the witness got away from the bot); the rest right |
+| M17 The Lease | x17a: played to the end, no jump. o0 Delphine stands inside Tina (changed since). The bot's mark on o8 is its own fault |
+| M18 Cold Storage | as M15. o7b, the gun and the new lines not seen yet |
+| M19, M20 | not played |
+| M21 Carbon Copy, wire | x21a: the records room is right; two steps passed over by the bot. y21a: a guard stood on the desk after Retry (changed since, c6a9eb129) |
+| M22 The Address | x22a: played to the end, no jump. Tina's payphone and the light at the hotel changed since |
+
+### Runs w16a, x13a, x14a, x17a, x21a, x22a (24 Dec, set 5; w16a set 4b)
+
+Found and changed, NOT seen in play yet:
+- a quit lost every step since the last autosave, up to 90 s of play on foot; a new step now saves within 2 s (not while driving, as before);
+- the weapon stayed in the lead's hand through the scenes after a fight; a scene now puts it away;
+- a fighter pushed sideways by his squad stood on top of a desk (this was the "guard in the air" of M21, not the room);
+- the goal line was still fading out under the first spoken line, both unreadable (M21 o5).
+Explained: "two blows in one instant" (M21 o9) are one heavy blow and the wall behind him (`melee.ts`, slam). In a small room that takes 54 of 100 at once; asked of gameplay.
+Open: the speaker of a subtitle is not always the one shown (M17 o2, M22 o6), with gameplay. M13 o7 logs a shape with NaN corners near the Arden, every run; the bot now names it.
+
+### Runs v13a, v17a, v21a (24 Dec, set 4b and before the talk camera of set 5), boards beside their story.md
+
+Seen right for the first time: Earl under a street lamp, facing Delphine; Brannock with him, and Wurtz with Ricky, in the picture while she photographs them; Eleni at her desk with Nick
+at her door; the shop scene in the shop; Bernard at his table; the office on the eleventh floor reached by elevator. The bot's mark on M17 o8 ("not the room") is its own fault: the room is right.
+"She bled to death" (q17c, below) was a guess and is withdrawn: bleeding ends at a tenth of the player's health, and in v17a she walked 817 m with 3 left. What struck her is not known.
 
 ### Runs q13j, q14j, q17c, q18a (24 Dec), boards beside their story.md
 

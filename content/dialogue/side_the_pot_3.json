@@ -1,0 +1,42 @@
+{
+  "id": "dlg.side_the_pot_3",
+  "context": "Seoul Star Imports, the shop door. Behind them a hot plate among the wig stands, and the pot.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.jung_ho_baek",
+      "emotion": "amused",
+      "text": "She heard your voice and hid it under a wig."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.mi_sook_baek",
+      "emotion": "dignified",
+      "text": "It makes the best crust. Bottom of the rice, hot water on it. That's for family."
+    },
+    {
+      "id": "l3",
+      "speaker": "char.teddy_arce",
+      "emotion": "surprised",
+      "text": "My mother calls it pegao. We used to fight over it."
+    },
+    {
+      "id": "l4",
+      "speaker": "char.mi_sook_baek",
+      "emotion": "stern",
+      "text": "Fight? You share it."
+    },
+    {
+      "id": "l5",
+      "speaker": "char.jung_ho_baek",
+      "emotion": "dry",
+      "text": "We also fight."
+    },
+    {
+      "id": "l6",
+      "speaker": "char.mi_sook_baek",
+      "emotion": "sincere",
+      "text": "Take it to her. Tell her I know what I'm giving back."
+    }
+  ]
+}

@@ -8,7 +8,7 @@
       "id": "l1",
       "speaker": "npc.lunch_counter_regular",
       "emotion": "plain",
-      "text": "They broke everything but the register.",
+      "text": "They broke the man's window.",
       "voice": "man",
       "age": "older",
       "part": "a"
@@ -17,7 +17,7 @@
       "id": "l2",
       "speaker": "npc.cart_vendor",
       "emotion": "plain",
-      "text": "The register's the only thing the insurance won't argue about.",
+      "text": "And that's why I don't have one.",
       "voice": "man",
       "age": "adult",
       "part": "b"

@@ -184,6 +184,7 @@ export class WeaponSelect extends Modal {
     if (st) this.aim(st[0] * 100, st[1] * 100);   /* pad y is down-positive, as the screen's */
     if (this.hold && !document.body.classList.contains('touch') && !this.input.isHeld('weaponSelect')) { if (this.sel >= 0) this.pick(this.sel); else this.hide(); return; }
     if (st) return;   /* the stick aims the wheel; the list nav would fight it */
+    const by = (this.input.pressed('navRight') || this.input.pressed('navDown') ? 1 : 0) - (this.input.pressed('navLeft') || this.input.pressed('navUp') ? 1 : 0), n = this.opts.length; if (by) { this.nav.focus((Math.max(0, this.sel) + by + n) % n); return; } // the arrows go round it
     super.update(dt);
   }
   private render() {

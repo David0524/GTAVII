@@ -33,6 +33,12 @@
       }
     },
     {
+      "id": "l2r",
+      "speaker": "char.odessa_pruitt",
+      "emotion": "firm",
+      "text": "That's red rice, Mr. Varelas. Savannah's, not Charleston's. Eat while you talk."
+    },
+    {
       "id": "l3",
       "speaker": "char.nick_varelas",
       "emotion": "honest",

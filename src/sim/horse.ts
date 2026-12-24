@@ -118,7 +118,7 @@ export class Horses {
         for (const off of [0, 0.5, -0.5, 1.0, -1.0, 1.6, -1.6]) {
           const yaw = want + off, nx = h.x - Math.sin(yaw) * sp * dt, nz = h.z - Math.cos(yaw) * sp * dt;
           if (!this.open(nx, nz)) continue;
-          let dy = yaw - h.yaw; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
+          let dy = yaw - h.yaw; if (dy > Math.PI || dy < -Math.PI) dy -= 2 * Math.PI * Math.round(dy / (2 * Math.PI));
           h.yaw += Math.max(-3 * dt, Math.min(3 * dt, dy));
           h.x = nx; h.z = nz; moved = true; break;
         }

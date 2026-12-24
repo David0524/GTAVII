@@ -1,5 +1,7 @@
 /** Ground lab: the real chunks, ground material and street map under one sun and a plain sky, a few seconds a look.
  *  Not a game picture: for tuning only. Driven by lab-shot.ts through window.lab. */
+import { Kit, frame } from '../../src/world/exteriors/kit'; import { ironPaint } from '../../src/world/streets/ironPaint'; import { PROP_BUILDERS } from '../../src/world/exteriors/props'; import { WORK_BUILDERS } from '../../src/world/streets/workKit'; import { FLOWER_BUILDERS, floraMaterial } from '../../src/world/streets/flowerKit';
+import { vec3 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import { readChunk } from '../../src/shared/chunkFormat';
 import { buildChunk, type MeshArrays } from '../../src/world/meshBuilder';
@@ -44,6 +46,24 @@ const cam = new THREE.PerspectiveCamera(60, 16 / 9, 0.05, 2000);
     const s = [0, 0, 0]; let n = 0; for (let k = 0; k + 3 < px.length; k += 4) { if (px[k + 3] < 0.5) continue; for (let q = 0; q < 3; q++) s[q] += px[k + q]; n++; } const [r, g, b] = s.map((v) => (v / n) * 100);
     const rb: number[] = []; for (let k = 0; k + 3 < px.length; k += 4) if (px[k + 3] >= 0.5) rb.push(px[k] / Math.max(px[k + 2], 1e-4)); rb.sort((a, b) => a - b); const lum: number[] = []; for (let j = 0; j < 60; j++) for (let i = 0; i < 100; i++) { let t = 0; for (let v = 0; v < 10; v++) for (let u = 0; u < 10; u++) { const k = ((j * 10 + v) * 1000 + i * 10 + u) * 4; t += 0.2126 * px[k] + 0.7152 * px[k + 1] + 0.0722 * px[k + 2]; } lum.push(t); } lum.sort((a, b) => a - b); const q = (f: number) => rb[Math.floor(f * (rb.length - 1))];
     return { lo: lum[600], hi: lum[5400], rbMid: q(0.5), rbHigh: q(0.95), r, g, b, y: 0.2126 * r + 0.7152 * g + 0.0722 * b };
+  },
+  /** 1 where the shader shows worn-through Belgian block, 24 x 24 points half a meter apart, for the check of world/streets/surface.ts */
+  async block(x: number, z: number) {
+    await around(x, z); wet.update(x, z, true); const flat = new THREE.MeshBasicNodeMaterial({ fog: false }); flat.colorNode = vec3((ground as unknown as { relief: { block: never } }).relief.block); const meshes = scene.children.filter((o) => (o as THREE.Mesh).material === ground) as THREE.Mesh[]; for (const m of meshes) m.material = flat;
+    const c = new THREE.OrthographicCamera(-6, 6, 6, -6, 0.1, 50), rt = new THREE.RenderTarget(960, 960, { type: THREE.FloatType, colorSpace: THREE.NoColorSpace }); c.position.set(x, heightAt(x, z) + 20, z); c.up.set(0, 0, -1); c.lookAt(x, 0, z);
+    renderer.toneMapping = THREE.NoToneMapping; renderer.setRenderTarget(rt); renderer.render(scene, c); const px = (await renderer.readRenderTargetPixelsAsync(rt, 0, 0, 960, 960)) as Float32Array; renderer.setRenderTarget(null); renderer.toneMapping = THREE.AgXToneMapping; for (const m of meshes) m.material = ground;
+    return Array.from({ length: 576 }, (_, k) => px[((Math.floor(k / 24) * 40 + 20) * 960 + (k % 24) * 40 + 20) * 4]); // drawn finely: a coarse picture reads a blurred mip
+  },
+  /** sets out the goods of shopwork.json within 60 m (this file's own materials: close to the game's, not the same) */
+  async stand(x: number, z: number, lod: 0 | 1 | 2 = 1) {
+    const all = { ...WORK_BUILDERS, ...FLOWER_BUILDERS }, flora = await floraMaterial(renderer as never, 'high' as never), plain = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 });
+    ((await (await get('shopwork.json')).json()) as [string, number, number, number][]).forEach(([t, px, pz, yaw], i) => { if (!all[t] || Math.hypot(px - x, pz - z) > 60) return; const k = new Kit(); k.f = frame(0, 0, 0, 1, 0, 0, 1); all[t](k, lod, i % 4);
+      for (const [key, a] of Object.entries(k.finish())) { const g = geo(a as never), q = a as unknown as { uv: Float32Array; color: Float32Array }; g.setAttribute('uv', new THREE.BufferAttribute(q.uv, 2)); g.setAttribute('color', new THREE.BufferAttribute(q.color, 3)); const m = new THREE.Mesh(g, key === 'flora' ? flora : plain); m.position.set(px, heightAt(px, pz) + 0.15, pz); m.rotation.y = yaw; m.castShadow = m.receiveShadow = true; scene.add(m); } });
+  },
+  /** the given kinds in a row, four seeds each, two up close and two of the middle step (`trashcan*6`: six seeds, all up close), for a look at the shapes */
+  async row(x: number, z: number, kinds: string[]) {
+    const all: Record<string, (k: Kit, lod: 0 | 1 | 2, seed?: number) => void> = { ...PROP_BUILDERS, ...WORK_BUILDERS, ...FLOWER_BUILDERS }, plain = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 }), iron = ironPaint(), flora = await floraMaterial(renderer as never, 'high' as never);
+    kinds.forEach((kind, j) => { const [t, near] = kind.split('*'); for (let s = 0; s < (near ? +near : 4); s++) { const k = new Kit(); k.f = frame(0, 0, 0, 1, 0, 0, 1); all[t](k, near || s < 2 ? 0 : 1, s); for (const [key, a] of Object.entries(k.finish())) { const g = geo(a as never), q = a as unknown as { color: Float32Array; uv: Float32Array }; g.setAttribute('color', new THREE.BufferAttribute(q.color, 3)); g.setAttribute('uv', new THREE.BufferAttribute(q.uv, 2)); const m = new THREE.Mesh(g, key === 'paint' ? iron : key === 'flora' ? flora : plain); m.position.set(x + s * 1.75, heightAt(x + s * 1.75, z + j * 1.7) + 0.15, z + j * 1.7); m.castShadow = m.receiveShadow = true; scene.add(m); } } });
   },
   async look(at: number[], to: number[], o: { sun?: number[]; k?: number; wet?: number; shade?: boolean; fov?: number } = {}) {
     await around(at[0], at[2]); for (const f of extra) await f(at[0], at[2], scene, fresh.splice(0));

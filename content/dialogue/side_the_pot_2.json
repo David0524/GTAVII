@@ -1,0 +1,36 @@
+{
+  "id": "dlg.side_the_pot_2",
+  "context": "The Corwin lobby. Mrs. Pruitt in her chair, Inez Rivera on the stairs with a bag of piecework.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.odessa_pruitt",
+      "emotion": "helpful",
+      "text": "The rice pot? I scrubbed it and gave it to Inez, for her mother's soup."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.teddy_arce",
+      "emotion": "alarmed",
+      "text": "You scrubbed it?"
+    },
+    {
+      "id": "l3",
+      "speaker": "char.odessa_pruitt",
+      "emotion": "alarmed",
+      "text": "With steel wool, Mr. Arce. Why? What did I do?"
+    },
+    {
+      "id": "l4",
+      "speaker": "char.inez_rivera",
+      "emotion": "wincing",
+      "text": "Mama cried. Then she cooked in it for four days. The whole fourth floor ate."
+    },
+    {
+      "id": "l5",
+      "speaker": "char.inez_rivera",
+      "emotion": "sheepish",
+      "text": "Then Mrs. Baek brought me sewing, and saw it. She asked so nicely."
+    }
+  ]
+}

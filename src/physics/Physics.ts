@@ -248,9 +248,9 @@ export class Physics {
 
   private rayObj = new RAPIER.Ray({ x: 0, y: 0, z: 0 }, { x: 0, y: -1, z: 0 });
   /** Ray cast against the static city; returns distance or null. */
-  ray(ox: number, oy: number, oz: number, dx: number, dy: number, dz: number, max: number, exclude?: RAPIER.Collider): number | null {
+  ray(ox: number, oy: number, oz: number, dx: number, dy: number, dz: number, max: number, exclude?: RAPIER.Collider, /** a whole body: a truck is more than one collider */ excludeBody?: RAPIER.RigidBody): number | null {
     const r = this.rayObj; r.origin.x = ox; r.origin.y = oy; r.origin.z = oz; r.dir.x = dx; r.dir.y = dy; r.dir.z = dz;   // reused (per-frame rays: perf P0 churn)
-    const hit = this.world.castRay(r, max, true, undefined, NOT_GLASS, exclude);
+    const hit = this.world.castRay(r, max, true, undefined, NOT_GLASS, exclude, excludeBody);
     return hit ? hit.timeOfImpact : null;
   }
   /** Straight-down ray: distance and the surface normal's y (1 on flat ground), or null. */

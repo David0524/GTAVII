@@ -34,8 +34,9 @@ export const storm = {
   /** for a rig: a strike held at its first instant */
   hold: null as Strike | null, make: makeStrike,
 };
-export function updateStorm(dt: number, date: string, rain: number, gentle: boolean): void {
-  const s = storm, want = (s.pinned || stormy(date)) && rain > 0.35 ? Math.min(1, (rain - 0.35) / 0.4) : 0;
+/** `thunder`: the hour's own record (world/climate.ts); null: by the date */
+export function updateStorm(dt: number, date: string, rain: number, gentle: boolean, thunder: boolean | null = null): void {
+  const s = storm, want = (s.pinned || (thunder ?? stormy(date))) && rain > 0.35 ? Math.min(1, (rain - 0.35) / 0.4) : 0;
   s.strength += (want - s.strength) * Math.min(1, dt / 6); if (s.strength < 0.01 && !want) s.strength = 0;
   if (s.hold) { s.strike = s.hold; s.t = 0.01; s.flash = flashAt(s.hold, 0.01, gentle); return; }
   if (s.strike) { s.t += dt; s.flash = flashAt(s.strike, s.t, gentle); if (strikeOver(s.strike, s.t)) { s.strike = null; s.flash = 0; } }

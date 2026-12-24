@@ -135,11 +135,14 @@ export function stepContraflow(S: SimCore, v: Vehicle, dt: number) {
   });
   // the path itself, 2-10 m on (it curves back toward the exit lane: a truck pulled in at the kerb beside a bend isn't
   // straight ahead of the bonnet, but the bend runs into it)
-  if (s >= 0) for (let a = 2; a <= 10; a += 2) {
+  // (from before the bend, and where a car moving along beside it will be by then: it swung into a cab keeping pace with it)
+  if (s >= -14) for (let a = 2; a <= (v.v > 7 ? 16 : 10); a += 2) {
+    const T = a / Math.max(3, v.v);
     const pp = [0, 0, 0, 0]; poseAt(s + a, pp);
-    S.vGrid.query(pp[0], pp[1], 6, (i) => {
+    S.vGrid.query(pp[0], pp[1], 14, (i) => {
       const w = S.vehicles[i]; if (!w || w === v || !w.alive) return;
-      const rx = w.x - pp[0], rz = w.z - pp[1], al = Math.abs(rx * pp[2] + rz * pp[3]), sd = Math.abs(rx * pp[3] - rz * pp[2]);
+      const wx = -Math.sin(w.yaw) * w.v * T, wz = -Math.cos(w.yaw) * w.v * T; if (s < 0 && (w.x - v.x) * fx + (w.z - v.z) * fz < -v.len / 2) return; // (behind it on its own lane)
+      const rx = w.x + wx - pp[0], rz = w.z + wz - pp[1], al = Math.abs(rx * pp[2] + rz * pp[3]), sd = Math.abs(rx * pp[3] - rz * pp[2]);
       if (al < (w.len + v.len) / 2 && sd < (w.wid + v.wid) / 2 + 0.2) gap = Math.min(gap, a - v.len / 2 - 0.5);
     });
   }
@@ -249,7 +252,7 @@ export function stepRam(S: SimCore, v: Vehicle, dt: number) {
   const dx = ax - v.x, dz = az - v.z, d = hyp(dx, dz);
   // steer (limited turn rate), keep 10-50 deg off his line
   const want = Math.atan2(-dx, -dz);
-  let dy = want - v.yaw; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
+  let dy = want - v.yaw; if (dy > Math.PI || dy < -Math.PI) dy -= 2 * Math.PI * Math.round(dy / (2 * Math.PI));
   v.yaw += Math.max(-1.4 * dt, Math.min(1.4 * dt, dy));
   const fx = -Math.sin(v.yaw), fz = -Math.cos(v.yaw);
   const close = Math.max(3, Math.min(7, d / 3)); // (closing 3-7 m/s by distance: from 22 m back it lands inside the 4 s try)

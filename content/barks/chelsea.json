@@ -545,6 +545,51 @@
       "context": "bad_driving",
       "emotion": "alarmed",
       "text": "Mind the hydrant! Oh, for crying out loud. Well, it's hot anyway."
+    },
+    {
+      "context": "shot",
+      "emotion": "scared",
+      "text": "Off the steps! In! Everybody in!"
+    },
+    {
+      "context": "shot",
+      "emotion": "scared",
+      "text": "That was right on our block! On OUR block!"
+    },
+    {
+      "context": "shot",
+      "emotion": "whispering",
+      "text": "Lights off. Off. Now nobody breathe."
+    },
+    {
+      "context": "punch",
+      "emotion": "startled",
+      "text": "Hey! There's flower beds there! I just put in the flower beds!"
+    },
+    {
+      "context": "punch",
+      "emotion": "dry",
+      "text": "That's what comes of a hot night and no fan."
+    },
+    {
+      "context": "punch",
+      "emotion": "startled",
+      "text": "Break it up! I'll get the hose! I've used it before!"
+    },
+    {
+      "context": "body",
+      "emotion": "worried",
+      "text": "Oh, no. Oh, no. Get a wet cloth. Get two."
+    },
+    {
+      "context": "body",
+      "emotion": "worried",
+      "text": "Don't move. You're all right. You're on Twenty-Second Street."
+    },
+    {
+      "context": "body",
+      "emotion": "worried",
+      "text": "Has anybody called? Has anybody actually CALLED?"
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."

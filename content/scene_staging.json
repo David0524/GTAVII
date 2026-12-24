@@ -397,6 +397,17 @@
       "placeNotEntered": true
     },
     {
+      "mission": "mission.contact_sheet",
+      "number": 5,
+      "objective": "o9",
+      "script": "dlg.m05_close",
+      "lead": "char.teddy_arce",
+      "place": "loc.herald_sq_store",
+      "mode": "voice",
+      "people": [],
+      "placeNotEntered": true
+    },
+    {
       "mission": "mission.the_club",
       "number": 6,
       "objective": "o1",
@@ -461,7 +472,12 @@
           "faces": "player"
         }
       ],
-      "placeNotEntered": true
+      "placeNotEntered": true,
+      "car": {
+        "vclass": "sedan",
+        "model": "bancroft",
+        "paint": "#1c222c"
+      }
     },
     {
       "mission": "mission.the_club",
@@ -762,7 +778,8 @@
           "faces": "teddy_arce"
         }
       ],
-      "placeNotEntered": true
+      "placeNotEntered": true,
+      "watch": 16
     },
     {
       "mission": "mission.independence_day",
@@ -936,6 +953,17 @@
           "faces": "player"
         }
       ],
+      "placeNotEntered": true
+    },
+    {
+      "mission": "mission.lunch_counter",
+      "number": 12,
+      "objective": "o0",
+      "script": "dlg.m12_note",
+      "lead": "char.teddy_arce",
+      "place": "loc.corwin_hotel",
+      "mode": "voice",
+      "people": [],
       "placeNotEntered": true
     },
     {
@@ -1504,7 +1532,7 @@
       "people": [
         {
           "who": "char.delphine_moore",
-          "spot": "by the dock door with her bag",
+          "spot": "in the dock door with her bag",
           "pose": "lean",
           "faces": "player"
         }
@@ -1979,11 +2007,22 @@
         },
         {
           "who": "char.jimmy_brannock",
-          "spot": "on the landing of the street stairs",
+          "slot": "street_stair_landing",
           "pose": "stand",
           "faces": "player"
         }
       ]
+    },
+    {
+      "mission": "mission.shoebox",
+      "number": 23,
+      "objective": "o7b",
+      "script": "dlg.m23_platform",
+      "lead": "char.delphine_moore",
+      "place": "interior.penn_ind_platform",
+      "mode": "voice",
+      "people": [],
+      "placeNotEntered": true
     },
     {
       "mission": "mission.shoebox",
@@ -2069,23 +2108,6 @@
           "slot": "dispatcher",
           "pose": "stand",
           "faces": "player"
-        }
-      ]
-    },
-    {
-      "mission": "mission.flip",
-      "number": 24,
-      "objective": "o5",
-      "script": "dlg.m24_villalba",
-      "lead": "char.nick_varelas",
-      "place": "interior.carriers_garage",
-      "mode": "live",
-      "people": [
-        {
-          "who": "char.augie_lomax",
-          "slot": "dispatcher",
-          "pose": "stand",
-          "faces": "the radio"
         }
       ],
       "offstage": [
@@ -2730,6 +2752,21 @@
       ]
     },
     {
+      "mission": "mission.side_projectionist",
+      "objective": "o7",
+      "script": "dlg.side_projectionist_2",
+      "place": "interior.velvet_moon_auditorium",
+      "mode": "live",
+      "people": [
+        {
+          "who": "char.lou_ferraro",
+          "slot": "house_lou",
+          "pose": "stand",
+          "faces": "player"
+        }
+      ]
+    },
+    {
       "mission": "mission.side_the_lost_husband",
       "objective": "o4",
       "script": "dlg.side_the_lost_husband_2",
@@ -2810,6 +2847,48 @@
         {
           "who": "char.rizo_147",
           "slot": "platform_one",
+          "pose": "stand",
+          "faces": "player"
+        }
+      ]
+    },
+    {
+      "mission": "mission.side_the_pot",
+      "objective": "o2",
+      "script": "dlg.side_the_pot_2",
+      "place": "interior.corwin_lobby",
+      "mode": "live",
+      "people": [
+        {
+          "who": "char.odessa_pruitt",
+          "slot": "resident_lobby",
+          "pose": "sit",
+          "faces": "player"
+        },
+        {
+          "who": "char.inez_rivera",
+          "spot": "beside odessa_pruitt with a bag of sewing",
+          "pose": "stand",
+          "faces": "player"
+        }
+      ]
+    },
+    {
+      "mission": "mission.side_the_pot",
+      "objective": "o3",
+      "script": "dlg.side_the_pot_3",
+      "place": "loc.baek_wholesale",
+      "mode": "live",
+      "people": [
+        {
+          "who": "char.jung_ho_baek",
+          "spot": "in his shop doorway",
+          "pose": "stand",
+          "faces": "player"
+        },
+        {
+          "who": "char.mi_sook_baek",
+          "spot": "just inside the door with the pot",
           "pose": "stand",
           "faces": "player"
         }

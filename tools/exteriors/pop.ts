@@ -20,6 +20,6 @@ try {
     // people and cars out of the picture: only the fronts may differ
     await p.evaluate(`(() => { const T = window.__T74, h = T.world.heroes; for (const o of T.scene.children) if (/traffic|vehicle|crowd|people|character|npc|pedestrian/i.test(o.name)) o.visible = false; h.updateNear = function () {}; window.__set = (v) => { let n = 0; for (const q of h.heroes.values()) { const b = q.box ?? h.boxOf(q.id), d = Math.hypot(Math.max(b[0] - ${c.at[0]}, 0, ${c.at[0]} - b[1]), Math.max(b[2] - ${c.at[1]}, 0, ${c.at[1]} - b[3])); if (d > ${c.range[0]} && d < ${c.range[1]}) { q.${c.flag} = v; ${c.flag === 'mileShown' ? 'q.farShown = !v;' : ''} n++; } } return n; }; })()`);
     const shot = async (v: boolean, name: string) => { const n = await p.evaluate(`window.__set(${v})`), n0 = await p.evaluate('window.__T74.drawnFrames') as number; await p.waitForFunction(`window.__T74.drawnFrames > ${n0 + 8}`); await p.screenshot({ path: `${OUT}/pop_${c.id}_${name}.png`, timeout: 600_000 }); return n; };
-    await shot(false, 'near'); await p.waitForTimeout(30000); const n = await shot(true, 'far'); await shot(false, 'near'); /* (the first shot only lets the street finish loading) */ console.log(c.id, 'fronts switched', n); await p.close();
+    await shot(false, 'near'); await p.waitForTimeout(30000); const n = await shot(true, 'far'); await shot(false, 'near'); console.log(c.id, 'fronts switched', n); await p.close();
   }
 } finally { await b.close(); process.kill(-srv.pid!); }

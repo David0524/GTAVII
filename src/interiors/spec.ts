@@ -55,7 +55,8 @@ export interface CellOut {
    *  data is RGBA float, x fastest then y then z: lamp RGB (bounce fill included) + window light in A, linear, the
    *  same channels as MeshArrays.light. Spacing 0.25 m, doubled until a cell has at most 65,536 probes; 1.5 m on Low (people only). */
   irradiance?: { origin: [number, number, number]; cell: number; dims: [number, number, number]; data: Float32Array;
-    /** traced rooms: where the light comes from at each probe, eight values a probe, -127..127: toward the lamps (3) and toward the windows (3), length = the share that has a direction; then for lamps and windows how much more of the soft light falls from above than rises from below (runtime/peopleLight.ts) */ dirs?: Int8Array };
+    /** from a light file (roomLight.ts), not the quick bake */ traced?: boolean;
+    /** where the light comes from at each probe, eight values a probe, -127..127: toward the lamps (3) and toward the windows (3), length = the share that has a direction; then for lamps and windows how much more of the soft light falls from above than rises from below (runtime/peopleLight.ts) */ dirs?: Int8Array };
   /** window sun patches (kit/sun.ts): floor decals drawn with the multiplicative sun material */
   sun?: MeshArrays;
   /** story-state decor (content/foreshadow.json): drawn only while the parent cell `of` is visible and `when` holds */
@@ -160,6 +161,10 @@ export interface TraversalMark {
   kind: TraversalKind;
   a: [number, number, number]; b: [number, number, number];
   n?: [number, number]; w?: number; h?: number;
+  /** ladder, drop_ladder (movement's LadderSpec, characters/anim/Ladder.ts): a is the middle of the ladder at its foot, b where one stands after getting
+   *  off, n points from the ladder to the climber. Metres: the first rung over a (0.3), between rungs (0.3), rungs or rails above the place one gets
+   *  off (0), the floor behind a parapet when b.y is its top, the pavement under a hanging ladder. Keep 0.6 m clear on the climber's side */
+  first?: number; rung?: number; over?: number; land?: number; ground?: number;
   /** 1 locked, 2 noisy (police notice), 4 one-way down */
   flags?: number;
   /** narrative marker id for scripted beats (e.g. 'tv.corwin_shaft_ladder'); generic marks leave it out */
@@ -174,7 +179,7 @@ export interface BuiltInterior {
   sunBoxes?: number[];
   /** Ultra: the baked lightmap atlas, w x h texels at the origin of a LM_W x LM_H layer (uv2 is normalised to the layer):
    *  lamp light RGBM8 (range LM_RANGE) and window light R8 (sqrt-encoded, range LM_WIN) */
-  lightmap?: { w: number; h: number; rgbm: Uint8Array; win: Uint8Array; texel: number };
+  lightmap?: { w: number; h: number; rgbm: Uint8Array; win: Uint8Array; texel: number; /** rgbm and win hold compressed blocks (lightBlocks.ts) */ blocks?: boolean };
   /** debug builds only (BuildRequest.debug): prop AABBs and typed scale records for validate.ts */
   debug?: { contacts: [number, number, number, number, number, number][]; glass?: [number, number, number, number, number, number][]; records: { type: string; box: [number, number, number, number, number, number]; cell: number }[]; rails?: { a: [number, number, number]; b: [number, number, number]; cell: number }[] };
   id: string;
@@ -203,6 +208,8 @@ export interface BuiltInterior {
   volume: number; reverb: string;
   /** smoke/dust haze density per metre of view distance (0 = clear); the material fogs toward a lamp-lit haze colour */
   haze?: number;
+  /** a television that is on: the middle of its screen and where it faces (local x, y, z, nx, nz); it lights the room in time with its picture (High and Ultra) */
+  tv?: [number, number, number, number, number] | null;
   /** local AABB of everything */
   box: [number, number, number, number, number, number];
   stats: { verts: number; tris: number; genMs: number; bakeMs: number; cells: number; /** prop primitives per cell (art-pass density metric) */ props?: number[] };

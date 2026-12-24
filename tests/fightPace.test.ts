@@ -31,3 +31,9 @@ test('five or so clean blows put a man down; and nobody is hurt in the first sec
   h().hp = 7; h().bleeds.push({ rate: 1, age: 0, minor: false }); assert.ok(g.retryStep('k')); assert.equal(h().hp, h().maxHp); assert.equal(h().bleeds.length, 0);
   g.beginCombatObjective({ id: 'o', mode: 'firefight', targets: [{ archetype: 'npc.plainclothes', count: 4 }], level: 'hard' }, [0, 0, 5]); r.step(1.1); assert.equal(h().hp, h().maxHp);
 });
+
+test('no two of them stand inside each other: a second after the start there is a body between any two, all through the fight', () => {
+  const r = rig('char.teddy_arce', { armed: false }); let near = 9, bad = 0, n = 0; r.g.beginCombatObjective({ id: 'x', mode: 'melee', level: 'normal', targets: [{ archetype: 'npc.carrier_muscle', count: 3 }] } as never, [0, 0, 0]);
+  for (let i = 0; i < 400; i++) { r.step(1 / 30); r.g.healthSys.heal('player', 100); const a = [...r.g.ai.agents.values()].filter((q) => q.alive && !q.knockedOut); if (i > 30) for (let j = 0; j < a.length; j++) for (let k = j + 1; k < a.length; k++) { const d = Math.hypot(a[j].pos[0] - a[k].pos[0], a[j].pos[2] - a[k].pos[2]); n++; if (d < 0.6) bad++; near = Math.min(near, d); } }
+  assert.ok(bad / n < 0.02, `${bad} of ${n}, nearest ${near.toFixed(2)} m`);
+});

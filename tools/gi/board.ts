@@ -49,11 +49,23 @@ Object.assign(SHOTS, {
   s_park: { label: 'Madison Square Park, tree shade', from: [62, 1.7, -92], to: [20, 6, -60] },
   s_avenue: { label: 'up Fifth Ave', from: [-20, 1.7, -70], to: [-14, 13, -230] },
   s_w31: { label: 'W 31st St between two lamps, looking west', from: [-404, 0.95, -666.4], to: [-444, -0.5, -666.4] }, // streets' camera
-  // the Hotel Corwin's block (boot there: --extra "cam=-282,2,-690,0,0" --heroes tl_corwin)
-  c_door: { label: 'the Corwin, W 31st St', from: [-262, 1.7, -690], to: [-284, 5, -675] },
-  c_street: { label: 'W 31st St, looking west past the Corwin', from: [-215, 1.7, -684], to: [-300, 5, -683] },
-  c_bway: { label: 'Broadway at W 31st, looking north', from: [-190, 1.7, -650], to: [-215, 8, -760] },
-  c_sixth: { label: 'Sixth Ave at W 31st', from: [-405, 1.7, -650], to: [-405, 8, -760] },
+  // the Hotel Corwin's block, exteriors 3's cameras (boot there: --extra "cam=-256,2,-661,0,0" --heroes tl_corwin)
+  c_corner: { label: 'the Hotel Corwin from the corner', from: [-256, 1.7, -661], to: [-283, 17, -680] },
+  c_w31: { label: 'W 31st St, toward the Corwin', from: [-312, 1.7, -661.5], to: [-280, 7, -675] },
+  c_w31w: { label: 'W 31st St, looking west', from: [-262, 1.7, -670], to: [-300, 6, -672] },
+  c_door: { label: "the Corwin's door", from: [-277.5, 1.6, -668.5], to: [-282.6, 2.6, -675] },
+  c_grand: { label: 'the Grand Hotel, Broadway', from: [-262, 1.7, -671], to: [-228, 14, -655] },
+  // 42nd St and Times Square, exteriors 4's cameras (boot: --extra "cam=-604,2,-1634,0,0" --heroes "")
+  n_nerves: { label: "Chock Full o' Nerves, Seventh Ave", from: [-604, 1.7, -1634], to: [-627, 16, -1613] },
+  n_zephyr: { label: 'Zephyrtone, Broadway', from: [-592, 1.7, -1613], to: [-553, 27, -1602] },
+  n_confused: { label: 'the Appalled tower, 42nd St', from: [-600, 1.7, -1537], to: [-586, 9, -1563] },
+  n_times: { label: '42nd St toward Times Square', from: [-655, 1.7, -1538], to: [-585, 42, -1573] },
+  n_square: { label: 'Times Square from the north', from: [-603, 1.7, -1712], to: [-590, 24, -1620] },
+  n_grand: { label: 'Grand Central, 42nd St', from: [287, 1.7, -1541], to: [287, 17, -1582] },
+  s_fifth: { label: 'up Fifth from below 23rd, driving height', from: [-16, 0.95, 12], to: [-16, 0.95, -40] }, // streets' camera
+  b_shade: { label: 'grey ball and cube, open shade on Broadway', from: [-10, 1.45, 1.6], to: [-9.8, 1.35, 0] },
+  b_sun: { label: 'grey ball and cube, sunlit side of 23rd', from: [-60, 1.45, -40.4], to: [-59.8, 1.35, -42] },
+  b_lamp: { label: 'grey ball and cube, W 23rd', from: [-40, 1.45, -29.4], to: [-39.8, 1.35, -31] },
   s_above: { label: 'over the square', from: [30, 60, 40], to: [40, 0, -200] },
   edge: { label: 'car and people on the shadow line, Fifth Ave', from: [-13.6, 1.6, -25.4], to: [-18.4, 0.95, -19.4] },
   edge_low: { label: 'the same, 23rd St with a low sun', from: [-44.5, 1.6, -32.2], to: [-34, 1.2, -28.6] },
@@ -105,6 +117,9 @@ async function one(variant: string): Promise<{ tiles: Tile[]; boot: any; errs: s
     }
     return [c.position.toArray(), ...C.people.map((b: any) => b.object.position.toArray())].map((v) => v.map((n: number) => +n.toFixed(2)));
   }, STAGE[s] ?? null); say(`staged ${s}: ${JSON.stringify(at)}`); };
+  // --balls "x,z;x,z": a grey ball (18%) and a cube of the same grey side by side, 1.5 m up, the ball a person's light, the cube a wall's (oversight's test); their light is read
+  // from the volume's copy at the same place too
+  if (has('balls')) await page.evaluate((at) => { const T = (window as any).__T74, H = T.THREE, m = new H.MeshStandardNodeMaterial({ color: new H.Color().setRGB(0.18, 0.18, 0.18), roughness: 1, metalness: 0 }); for (const [x, z] of at) { const y = T.surfaceAt(x, z) + 1.5; const b = new H.Mesh(new H.SphereGeometry(0.2, 48, 32), m), c = new H.Mesh(new H.BoxGeometry(0.36, 0.36, 0.36), m); b.position.set(x, y, z); c.position.set(x + 0.45, y, z); for (const o of [b, c]) { o.castShadow = o.receiveShadow = true; T.scene.add(o); } } }, arg('balls', '').split(';').map((p) => p.split(',').map(Number)));
   const shoot = async (shots: string[], times: string[], weathers: string[], name: string) => {
   for (const s of shots) for (const time of times) for (const w of weathers) {
     if (has('stage')) await stage(s);

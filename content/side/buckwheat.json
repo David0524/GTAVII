@@ -1,0 +1,84 @@
+{
+  "id": "mission.side_buckwheat",
+  "kind": "side",
+  "title": "Buckwheat",
+  "number": null,
+  "leads": [
+    "any"
+  ],
+  "acts": [
+    1,
+    2,
+    3
+  ],
+  "requires": {
+    "timeWindow": [
+      "11:00",
+      "22:00"
+    ]
+  },
+  "objectives": [
+    {
+      "id": "o1",
+      "type": "dialogue",
+      "text": "Talk to Mrs. Noh, Hanyang House",
+      "script": "dlg.side_buckwheat_1",
+      "place": "interior.hanyang_house"
+    },
+    {
+      "id": "o2",
+      "type": "goto",
+      "text": "Try the grocer, 39th & Ninth",
+      "to": "W 39th St & 9th Ave",
+      "radius": 20
+    },
+    {
+      "id": "o3",
+      "type": "dialogue",
+      "text": "Ask the grocer for buckwheat",
+      "script": "dlg.side_buckwheat_2",
+      "place": "W 39th St & 9th Ave"
+    },
+    {
+      "id": "o4",
+      "type": "deliver",
+      "text": "Flour to Hanyang House, W 32nd St",
+      "item": "item.buckwheat_flour",
+      "to": "interior.hanyang_house",
+      "radius": 8
+    },
+    {
+      "id": "o5",
+      "type": "dialogue",
+      "text": "Taste it with Mrs. Noh",
+      "script": "dlg.side_buckwheat_3",
+      "place": "interior.hanyang_house"
+    }
+  ],
+  "fail": [],
+  "checkpoints": [
+    "o2"
+  ],
+  "rewards": {
+    "text": "Cold noodles at Hanyang House from now on. No money.",
+    "money": 0,
+    "payNote": "Cold noodles at Hanyang House from now on. No money."
+  },
+  "where": "Hanyang House, W 32nd St",
+  "systems": [
+    "carrying",
+    "dialogue"
+  ],
+  "mobile": "No timers; carrying never drops the bag.",
+  "rank": 56,
+  "slice": false,
+  "twist": "The noodles come out right and it doesn't help. She was going home in the spring of 1951. Nobody says so.",
+  "durationMin": 12,
+  "heat": 0,
+  "discoveryNotify": "toast",
+  "start": {
+    "type": "talk",
+    "at": "interior.hanyang_house",
+    "who": "char.noh_bok_soon"
+  }
+}

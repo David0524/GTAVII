@@ -540,6 +540,51 @@
       "context": "bad_driving",
       "emotion": "dry",
       "text": "Parked like a truck at the docks. My cousin's a truck at the docks."
+    },
+    {
+      "context": "shot",
+      "emotion": "scared",
+      "text": "Away from the window! Pop! Away from the WINDOW!"
+    },
+    {
+      "context": "shot",
+      "emotion": "scared",
+      "text": "That came from the avenue! Everybody off the stoop!"
+    },
+    {
+      "context": "shot",
+      "emotion": "dry",
+      "text": "Not a firecracker. The Fourth's when we get firecrackers."
+    },
+    {
+      "context": "punch",
+      "emotion": "startled",
+      "text": "Take it to the lot! Ma's got the window open!"
+    },
+    {
+      "context": "punch",
+      "emotion": "dry",
+      "text": "I had that same fight. Same corner. Same tooth."
+    },
+    {
+      "context": "punch",
+      "emotion": "startled",
+      "text": "Hey! Hey! Somebody hold somebody's coat!"
+    },
+    {
+      "context": "body",
+      "emotion": "worried",
+      "text": "Who is it? Is it one of ours? Turn the head, gentle. Who is it?"
+    },
+    {
+      "context": "body",
+      "emotion": "worried",
+      "text": "Get a blanket. Get Mrs. Doyle, she was a nurse. Go!"
+    },
+    {
+      "context": "body",
+      "emotion": "worried",
+      "text": "Hold on, friend. Help's coming. Slow, but it's coming."
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."

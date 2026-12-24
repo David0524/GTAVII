@@ -41,7 +41,7 @@ test('a chase that ends without an arrest is news; one that ends in custody is a
   assert.match(n.stories('1974-06-22').map((s) => s.body).join(' '), /Teddy Arce/);
 });
 
-test('only the seven days up to the issue count; the issue keeps its own stories first', () => {
+test('a deed is in the paper for three days from the next morning; the morning after a job its story comes first', () => {
   const { host, emit, state } = fakeHost();
   const n = new PlayerNews(host, () => templates);
   state.date = '1974-06-01'; emit('hit', { target: 'x', region: 'torso', damage: 90, byPlayer: true, onPlayer: false, killed: true });
@@ -49,7 +49,9 @@ test('only the seven days up to the issue count; the issue keeps its own stories
   state.date = '1974-06-20'; emit('heat', { phase: 'pursuit' }); emit('heat', { phase: 'none' });
   const issue = { id: 'news.w01', date: '1974-06-21', masthead: 'm', price: '15¢', edition: 'Late', headline: 'H', deck: 'D', stories: [{ head: 'Theirs', body: 'b' }], number: { date: '', digits: '', source: '' }, races: [], chopList: [], ads: [] };
   const m = n.merge(issue)!;
-  assert.equal(m.stories[1].head, 'Theirs'); // his story leads the columns
+  assert.equal(m.stories[0].head, 'Theirs');
+  assert.equal(n.merge({ ...issue, stories: [{ head: 'A line', body: '' }] })!.stories[1].head, 'A line'); // else his story leads the columns
+  assert.equal(n.stories('1974-06-20').length, 0); assert.equal(n.stories('1974-06-23').length, 1); assert.equal(n.stories('1974-06-24').length, 0);
   assert.equal(m.stories.length, 2);
 });
 

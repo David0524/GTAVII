@@ -206,6 +206,15 @@
       "fStop": 4,
       "ease": "linear"
      }
+    ],
+    "sees": [
+     {
+      "actor": "nick"
+     },
+     {
+      "actor": "delphine",
+      "from": 2.5
+     }
     ]
    },
    "actors": {
@@ -300,10 +309,11 @@
       ],
       "lensMm": 60,
       "focusM": 2.95,
-      "fStop": 2.8
+      "fStop": 4,
+      "ease": "linear"
      },
      {
-      "t": 8.6,
+      "t": 5.5,
       "pos": [
        -1.55,
        1.76,
@@ -316,11 +326,28 @@
       ],
       "lensMm": 60,
       "focusM": 2.75,
-      "fStop": 2.8,
+      "fStop": 4,
       "ease": "linear"
      },
      {
-      "t": 10.2,
+      "t": 5.58,
+      "pos": [
+       -1.55,
+       1.76,
+       -22.1
+      ],
+      "look": [
+       -2.15,
+       1.72,
+       -19.4
+      ],
+      "lensMm": 60,
+      "focusM": 2.75,
+      "fStop": 4,
+      "ease": "linear"
+     },
+     {
+      "t": 5.6,
       "pos": [
        -2.5,
        1.75,
@@ -334,10 +361,10 @@
       "lensMm": 38,
       "focusM": 6.2,
       "fStop": 4,
-      "ease": "inOut"
+      "ease": "hold"
      },
      {
-      "t": 15,
+      "t": 10.6,
       "pos": [
        -2.5,
        1.75,
@@ -352,6 +379,11 @@
       "focusM": 6,
       "fStop": 4,
       "ease": "linear"
+     }
+    ],
+    "sees": [
+     {
+      "actor": "teddy"
      }
     ]
    },
@@ -448,6 +480,14 @@
       "fStop": 2.8,
       "ease": "linear"
      }
+    ],
+    "sees": [
+     {
+      "actor": "nick"
+     },
+     {
+      "actor": "delphine"
+     }
     ]
    },
    "actors": {
@@ -526,75 +566,47 @@
    }
   },
   "s4t": {
+   "cross": true,
    "camera": {
     "free": true,
     "keys": [
      {
       "t": 0,
       "pos": [
-       -1.5,
-       1.77,
-       -22.3
+       -1.62,
+       1.75,
+       -21.6
       ],
       "look": [
        -2.15,
-       1.73,
+       1.75,
        -19.4
       ],
-      "lensMm": 60,
-      "focusM": 2.95,
-      "fStop": 2.8
+      "lensMm": 65,
+      "focusM": 2.3,
+      "fStop": 4
      },
      {
-      "t": 8.6,
+      "t": 10,
       "pos": [
-       -1.55,
-       1.76,
-       -22.1
+       -1.66,
+       1.75,
+       -21.42
       ],
       "look": [
        -2.15,
-       1.72,
+       1.75,
        -19.4
       ],
-      "lensMm": 60,
-      "focusM": 2.75,
-      "fStop": 2.8,
-      "ease": "linear"
-     },
-     {
-      "t": 10.2,
-      "pos": [
-       -2.5,
-       1.75,
-       -27.6
-      ],
-      "look": [
-       -3.7,
-       1.49,
-       -21
-      ],
-      "lensMm": 38,
-      "focusM": 6.2,
-      "fStop": 4,
-      "ease": "inOut"
-     },
-     {
-      "t": 15,
-      "pos": [
-       -2.5,
-       1.75,
-       -27.4
-      ],
-      "look": [
-       -3.7,
-       1.49,
-       -21
-      ],
-      "lensMm": 38,
-      "focusM": 6,
+      "lensMm": 65,
+      "focusM": 2.1,
       "fStop": 4,
       "ease": "linear"
+     }
+    ],
+    "sees": [
+     {
+      "actor": "teddy"
      }
     ]
    },
@@ -615,7 +627,53 @@
        "loop": true
       }
      ],
-     "lips": "auto"
+     "lips": "auto",
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "nick"
+       },
+       "blend": 0
+      },
+      {
+       "t": 0.5,
+       "at": [
+        -3.2,
+        1.25,
+        -22.4
+       ],
+       "blend": 0.6
+      },
+      {
+       "t": 1.6,
+       "at": {
+        "actor": "nick"
+       },
+       "blend": 0.6
+      },
+      {
+       "t": 6.5,
+       "at": {
+        "actor": "delphine"
+       },
+       "blend": 0.6
+      }
+     ],
+     "expr": [
+      {
+       "t": 0.3,
+       "name": "lip_press",
+       "w": 0.35,
+       "blend": 0.4
+      },
+      {
+       "t": 1.4,
+       "name": "lip_press",
+       "w": 0,
+       "blend": 0.4
+      }
+     ]
     },
     "nick": {
      "keys": [
@@ -690,6 +748,11 @@
       "focusM": 1.82,
       "fStop": 2.8,
       "ease": "inOut"
+     }
+    ],
+    "sees": [
+     {
+      "actor": "teddy"
      }
     ]
    },
@@ -808,6 +871,14 @@
        0,
        0
       ]
+     }
+    ],
+    "sees": [
+     {
+      "actor": "teddy"
+     },
+     {
+      "actor": "delphine"
      }
     ]
    },
@@ -941,6 +1012,11 @@
        0
       ]
      }
+    ],
+    "sees": [
+     {
+      "actor": "teddy"
+     }
     ]
    },
    "actors": {
@@ -1055,6 +1131,11 @@
        0,
        0
       ]
+     }
+    ],
+    "sees": [
+     {
+      "actor": "teddy"
      }
     ]
    },
@@ -1218,6 +1299,5 @@
     }
    }
   }
- },
- "_todo": "s4t: a stand-in, s3's camera on Teddy, until UI stages it"
+ }
 }

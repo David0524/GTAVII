@@ -62,7 +62,7 @@ def apply_one(m):
         m["gatedVariant"] = {"requires": "gameplay verb: disguise (gameplay 88cff28)", "status": "fallback = current version (defend the ice truck)",
             "replaceAfter": "o5",
             "watchers": [{"id": "w.wurtz_man", "name": "Wurtz's man", "archetype": "npc.plainclothes", "knower": True, "inspectM": 4,
-                          "post": {"at": "W 30th St loading dock (Varelas & Co. vault door)", "yaw": 90}, "barks": "barks.plainclothes"}],
+                          "post": {"at": "loc.varelas_loft", "yaw": 90}, "barks": "barks.plainclothes"}],
             "objectives": [
               {"id": "o6d", "type": "disguise", "role": "ice_crew", "holds": "crate", "watchers": ["w.wurtz_man"], "outfits": ["outfit.nick_dinner_jacket_rolled"],
                "text": "Pass as one of the ice men, W 30th St",
@@ -77,6 +77,6 @@ def apply_one(m):
               {"id": "o4s", "type": "sneak", "to": "interior.lisle_office: records room", "text": "Slip out to Lisle's records room",
                "watchers": ["w.secretary", "w.guard"], "covers": 2, "coverBy": "char.marjorie_kell", "coverBarks": "barks.marjorie_cover",
                "bluffs": 1, "bluffDialogue": "dlg.m20_washroom", "note": "Marjorie covers you twice (each turns a watcher away for 6 s). Spotted once: the washroom bluff (choice-based). Spotted again: back to the meeting, no ledger photo (fallback branch)."},
-              {"id": "o4t", "type": "photo", "subject": "item.ledger_pages", "text": "Photograph the ledger pages"},
+              {"id": "o4t", "type": "photo", "subject": "item.ledger", "text": "Photograph the ledger pages"},
               {"id": "o5s", "type": "sneak", "to": "interior.lisle_office: conference room", "text": "Back to your chair before the vote",
                "watchers": ["w.secretary", "w.guard"], "covers": 0, "bluffs": 1, "bluffDialogue": "dlg.m20_washroom"}]}

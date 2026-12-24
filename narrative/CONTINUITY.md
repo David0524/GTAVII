@@ -13,6 +13,7 @@ Year claims per speaker (number, line). Ages come from the cast sheets and arche
 - `barks.shops` · years of dues: 22 (barks.shops[202])
 - `barks.sro` · years in  city: 50 (barks.sro[3])
 - `barks.sro` · years of them: 3 (barks.sro[63])
+- `barks.wholesaler` · years here: 30 (barks.wholesaler[96])
 - `barks.wholesaler` · years on broadway: 40 (barks.wholesaler[4])
 - `char.augie_lomax` · years i fought  old: 40 (dlg.m24_augie:l4)
 - `char.bernard_ostrow` · years i typed what people: 40 (dlg.call_bernard:l3)
@@ -22,6 +23,7 @@ Year claims per speaker (number, line). Ages come from the cast sheets and arche
 - `char.delphine_moore` · years on thirty: 6 (char.delphine_moore.sample[2])
 - `char.earl_poole` · years i've written down who: 30 (dlg.m13_earl:l2)
 - `char.ezekiel_barber` · years of heads: 40 (char.ezekiel_barber.sample[1])
+- `char.mi_sook_baek` · years in  kitchen: 3 (dlg.side_buckwheat_3:l2)
 - `char.mi_sook_baek` · years of counting: 7 (dlg.m23_mi_sook:l5)
 - `char.myrna_pelletier` · years i've run  house: 30 (char.myrna_pelletier.sample[1])
 - `char.nick_varelas` · years without a default: 7 (dlg.m17_two_bankers:l3)
@@ -37,13 +39,15 @@ Year claims per speaker (number, line). Ages come from the cast sheets and arche
 - `npc.hotel_bar_regular` · years i've come here: 40 (dlg.side_practice_chair_2:l1)
 - `npc.off_duty_cop` · years i walked sixth: 30 (dlg.side_vendor_tipsters_3:l2)
 - `npc.office_lunch_crowd` · years left: 6 (dlg.amb_street_ms_actuary:l1)
+- `npc.passerby_witness` · years i look both ways: 71 (dlg.after_car_walk:l1)
 - `npc.rail_buff` · years i conducted on: 31 (dlg.enc_high_line_1:l1)
 - `npc.sro_resident` · years at sea: 40 (dlg.amb_street_hollis_radio:l2)
 - `npc.stoop_husband` · years married and i pick: 20 (dlg.ev_stoop_opera:l_b)
 
 Errors: 0
 
-Warnings: 3
+Warnings: 4
 - dlg.amb_street_fm_doorman:l1: unknown name 'Mr. Four-C'
 - dlg.amb_street_fm_doorman:l1: unknown name 'Mrs. Four-C'
 - dlg.room_corwin_floor11_bathroom:l2: unknown name 'Mrs. Abel'
+- barks.hells_kitchen[111]: unknown name 'Mrs. Doyle'

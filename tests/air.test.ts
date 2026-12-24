@@ -5,9 +5,9 @@ test('every kind of sky turns up over the summer, always the same for a date', (
   const n = { clear: 0, high: 0, broken: 0 }; for (let d = '1974-06-21', i = 0; i < 74; i++, d = addDays(d, 1)) { const c = cloudsFor(d); assert.equal(c, cloudsFor(d)); n[c]++; }
   assert.ok(n.clear > 12 && n.high > 12 && n.broken > 12, JSON.stringify(n));
 });
-test('haze: a seventh of the contrast gone at 500 m in the rush, crisp after rain, thickest in rain', () => {
+test('haze: ordinary days are clear, 6 % gone at 500 m in the rush, a hot humid one hazy, crisp after rain, thickest in rain', () => {
   const kept = (h: number, wet = 0, rain = 0) => Math.exp(-500 * hazeAt(h * 60, wet, rain));
-  assert.ok(Math.abs(kept(17.8) - 0.857) < 0.02); assert.ok(kept(12) > 0.85); assert.ok(kept(17.8, 0.8) > 0.93); assert.ok(kept(17.8, 1, 0.7) < 0.75);
+  assert.ok(kept(17.8) > 0.92 && hazeAt(1068, 0, 0, 1) === 2.5e-4); assert.ok(kept(12) > 0.85); assert.ok(kept(17.8, 0.8) > 0.93); assert.ok(kept(17.8, 1, 0.7) < 0.85 && kept(17.8, 1, 1) < 0.6);
   for (let m = 0; m < 1440; m += 10) for (const w of [0, 0.3, 1]) for (const r of [0, 0.7, 1]) { const k = hazeAt(m, w, r); assert.ok(k > 1e-4 && k < 1.5e-3); }
   assert.ok(mistAt(0.95, 0, 30) > 0.8); assert.equal(mistAt(0.6, 0, 30), 0); assert.equal(mistAt(1, 0.7, 30), 0);
 });

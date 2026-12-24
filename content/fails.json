@@ -944,6 +944,31 @@
     }
    ]
   },
+  "mission.shoebox#o6": {
+   "kind": "evade",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "char.delphine_moore",
+     "emotion": "breathless",
+     "text": "Dark as a landlord's heart, and I still got seen."
+    },
+    {
+     "id": "f2",
+     "speaker": "char.jimmy_brannock",
+     "emotion": "flat",
+     "text": "I can hear your heels, sweetheart."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.delphine_moore",
+     "emotion": "focused",
+     "text": "Shoes off. Hand on the wall. Count the doors."
+    }
+   ]
+  },
   "mission.shoebox#o7": {
    "kind": "combat",
    "fail": [
@@ -1076,7 +1101,7 @@
      "id": "f1",
      "speaker": "char.teddy_arce",
      "emotion": "winded",
-     "text": "Over the wall and gone. He's done this roof before."
+     "text": "Around the corner and gone. He knows which corners."
     },
     {
      "id": "f2",
@@ -1090,7 +1115,7 @@
      "id": "r1",
      "speaker": "char.teddy_arce",
      "emotion": "focused",
-     "text": "Tar roofs, August heat. He'll slip before I quit."
+     "text": "August heat, and he smokes. He'll quit before I do."
     }
    ]
   },
@@ -1373,7 +1398,26 @@
      "id": "r1",
      "speaker": "char.ignatz_hallisey",
      "emotion": "urgent",
-     "text": "He's got my birds in a laundry sack! The roofs! Again!"
+     "text": "He's got my champion in a shoebox! Down Eighth! Again!"
+    }
+   ]
+  },
+  "mission.side_night_owl_special#o3": {
+   "kind": "follow",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "npc.cab_driver",
+     "emotion": "dry",
+     "text": "You lost a man in that hat?"
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "npc.cab_driver",
+     "emotion": "helpful",
+     "text": "He's walking up Ninth. Look for the hat, not the man."
     }
    ]
   },

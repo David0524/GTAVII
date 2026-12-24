@@ -23,6 +23,8 @@ import { Record as RecordTab } from './screens/Record';
 import { ShopCounter, LeadPicker, WeaponSelect, Choices } from './screens/Overlays';
 import { VendorCart } from './screens/VendorCart';
 import { Travel } from './screens/Travel';
+import { HelpTab } from './screens/HelpTab';
+import { EndRoll } from './screens/EndRoll';
 import { BoothDial, SlipView } from './screens/Phone';
 import { WaitPrompt, SleepMenu, GapPrompt, clock12, toHHMM } from './screens/TimeScreens';
 import { GapOffer, gapWords, type Gap } from './storyGap';
@@ -40,6 +42,7 @@ import { cardBar } from './veilCard';
 import { PROMPT_CSS } from './Prompts';
 import { uiSectionProvider } from './save/uiSection';
 import { PlayerNews, type NewsTemplates } from './news/PlayerNews';
+import { todaysPaper } from './news/today';
 import NEWS_TEMPLATES from './data/news_templates.json'; // bundled: the paper can render the moment it opens
 import { iosEvictionRisk } from '../save/SaveManager';
 import { showInstallCard, installCardSnoozed } from './touch/installCard';
@@ -124,7 +127,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
   let pbT = 0; pocketbook.onUnread = () => document.body.classList.remove('pb-unread');
   // the news the player made: recorded all game long, written up on the week's front page (Newspaper merges it)
   const playerNews = new PlayerNews(host, () => NEWS_TEMPLATES as NewsTemplates);
-  const paper = new Newspaper(host, o.model, playerNews); paper.onToast = toast; hub.add(paper);
+  const paper = new Newspaper(host, o.model, playerNews); paper.today = () => todaysPaper(host, playerNews.done); paper.onToast = toast; hub.add(paper);
   const business = new Business(host); business.onToast = toast; hub.add(business);
   const myCars = new MyCarsTab(host); myCars.onToast = toast; hub.add(myCars);
   myCars.onRoute = (x, z) => { const p = host.player(); o.model.setWaypoint({ x, z }, { x: p.x, z: p.z, inVehicle: p.inVehicle }); hub.select('map'); };
@@ -142,6 +145,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
   addEventListener('t74-wheel', () => { if (root.state === 'play') root.show('weapons'); });
   if (touch) settingsTab.extraButtons.push(['Edit touch layout', () => { hub.hide(); touch.edit(() => hub.show('settings')); }]);
   const fsAct = touch?.fullscreenAction; if (fsAct) settingsTab.extraButtons.unshift(['Full screen', () => { hub.hide(); fsAct(); }]);
+  hub.add(new HelpTab(host, () => hud.lessonsMet));
   const creditsTab = new CreditsTab(host.baseUrl); hub.add(creditsTab);
   // fewer top-level tabs for thumbs (oversight review): Saves, Settings and Credits live under one System tab
   for (const t of [savesTab, settingsTab, creditsTab]) (t as { group?: string }).group = 'System';
@@ -162,15 +166,17 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
   const custody = new CustodyScreen(input, host);
   const reel = new ReelCard(input, host);
   new ReceiptSlip(host);
-  const modals: Modal[] = [shop, cart, travel, dial, slipView, clothes, garage, leads, weapons, choices, waitPrompt, gapPrompt, sleep, carLot, home, custody, reel];
+  const extras = { newsRead: new Set<string>(), achievements: {} as Record<string, string>, cutscenesSeen: new Set<string>(), news: playerNews };
+  const endRoll = new EndRoll(input, host, extras.cutscenesSeen);
+  const modals: Modal[] = [endRoll, shop, cart, travel, dial, slipView, clothes, garage, leads, weapons, choices, waitPrompt, gapPrompt, sleep, carLot, home, custody, reel];
   host.on('choices', (e) => choices.ask(e.choices, e.resolve, { prompt: e.prompt, speaker: e.speaker, line: e.line, seconds: e.seconds }));
   host.on('waitPrompt', (e) => waitPrompt.ask(e, e.resolve));
   new NoticeCard(host);
-  const extras = { newsRead: new Set<string>(), achievements: {} as Record<string, string>, cutscenesSeen: new Set<string>(), news: playerNews };
 
   const screens = new Map<string, (p: Record<string, string>) => void>([
     // a clothes shop with gameplay's wardrobe behind it opens the clothing store; anything else is the counter
     ['phone', () => dial.openDial()],
+    ['ending', () => endRoll.start()],
     ['shop', (p) => { const id = p.shop ?? 'diner'; if (host.clothing && host.shop(id)?.kind === 'clothes') clothes.openStore(id); else shop.openShop(id); }],
     ['clothes', (p) => clothes.openStore(p.shop ?? 'tailor')],
     ['garage', (p) => garage.openGarage(p.car)],
@@ -196,7 +202,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
     ], () => {}, { speaker: 'Carl Mayhew', line: 'You were on the desk Tuesday. You saw who went up to nine.', prompt: 'He doesn\'t touch the coffee.' })],
   ]);
 
-  let title: TitleScreen | null = null;
+  let title: TitleScreen | null = null, openingAsked = false;
   const cinema = new CinematicPlayer(host);
   cinema.askChoice = (cs, resolve) => choices.ask(cs, resolve);
   const elevator = new ElevatorDial();
@@ -237,7 +243,8 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
       if (root.state === 'play') root.state = 'paused';
     },
     titleProgress: (p) => title?.progress(p),
-    titleReady: (l) => title?.setReady(l),
+    // the opening's own cast loads while the title is up, so New game does not wait for it
+    titleReady: (l) => { title?.setReady(l); if (!openingAsked && hasCutscene('m01_opening')) { openingAsked = true; void cinema.prepare('m01_opening'); } },
     update(dt) {
       if (tool) { tool.update(dt); hud.setVisible(false); return; }
       if (root.state !== 'play') touch?.setVisible(false);
@@ -246,6 +253,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
       if (hub.open) hub.update(dt);
       else if (root.state === 'paused') root.state = 'play';
       for (const m of modals) m.update(dt);
+      endRoll.watch(dt, root.state === 'play' && !Modal.current && !hud.asking && !hud.cardUp && !host.objective());
       // the Pocketbook's pencil tick: a line written since the book was last opened (checked every 2 s; silent otherwise)
       if ((pbT -= dt) <= 0) { pbT = 2; document.body.classList.toggle('pb-unread', pocketbook.unread() > 0); }
       if (root.state === 'play' && !Modal.current && !hud.asking) { // a failed job's Retry / Carry on keeps Esc for itself
@@ -323,7 +331,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
       if (starting) return; starting = true;
       try {
       await veil.cover();
-      if (c.kind === 'continue') { const ok = await host.continueGame?.(); if (ok === false) { veil.lift(); toast('Could not load the last save'); return; } gap.woke(); /* a save made between jobs asks again */ }
+      if (c.kind === 'continue') { const ok = await host.continueGame?.(); if (ok === false) { veil.lift(); toast('Could not load the last save'); return; } gap.woke(); /* a save made between jobs asks again */ host.actors?.release?.(); /* the opening's cast, loaded for a New game */ }
       else { extras.cutscenesSeen.clear(); await host.newGame?.(); }
       const prep = c.kind === 'new' && hasCutscene('m01_opening') ? Promise.race([cinema.prepare('m01_opening'), new Promise((r) => setTimeout(r, 15_000))]) : undefined;
       // under the black, the cast streams in (engine's gate): the opening never plays to empty sidewalks
@@ -336,7 +344,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
       // New game opens on M1's scene, which blends straight into play on the spawn shot.
       if (c.kind === 'new' && hasCutscene('m01_opening')) {
         let over = false; void root.playCutscene('m01_opening').then(() => { over = true; });
-        const t0 = performance.now(); while (!cinema.playing && performance.now() - t0 < 90_000 && !over) /* the scene waits up to a minute for its own cast */ await new Promise((r) => setTimeout(r, 100));
+        const t0 = performance.now(); while ((!cinema.playing || cinema.holding) /* the card stays up until there is a picture */ && performance.now() - t0 < 40_000 && !over) /* the scene waits up to 15 s for its own cast */ await new Promise((r) => setTimeout(r, 100));
       }
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
       veil.lift();

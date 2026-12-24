@@ -2,7 +2,7 @@
 
 **What it rests on.** Bot records exist for M17 (q17c) and M18 (q18a) only, neither passed. Everything else is read from the steps and the talks as written. One mistake found on the way is corrected (Marked Money was offered to a Teddy who had refused the wire); otherwise nothing here has been changed in the content. New lines are at most 90 characters, objectives at most 40, and none has a voice yet.
 
-**Written in since:** M28 (Delphine's and Nick's thoughts, and the marchers' banner) and the nine side-job endings below, some of them reworded.
+**Written in since:** M28 (Delphine's and Nick's thoughts, and the marchers' banner) and the nine side-job endings below, some of them reworded. M18: why Teddy is on the dock, who Villalba is, and Delphine already in the dock door (missions 2). M23 o8, M24 o4 and o5 as one talk, M26 o1, M31 o1, and the screening that played twice (missions 3). M29 o1 and o2 stay as they are: looking at things on a table one by one would be a new kind of step.
 
 Kinds: **why** = the player cannot tell why the lead does this. **talk** = two talks with nothing to do between. **end** = it stops without a word.
 

@@ -1,6 +1,6 @@
 {
   "id": "dlg.m24_augie",
-  "context": "M24 o4. Carriers' garage, dispatch booth. Augie grey in the face, coughing, cigar unlit.",
+  "context": "M24 o4. Carriers' garage, dispatch booth. Augie grey in the face, coughing, cigar unlit. Then Villalba on the dispatch radio.",
   "lines": [
     {
       "id": "l1",
@@ -37,6 +37,30 @@
       "speaker": "char.nick_varelas",
       "emotion": "honest",
       "text": "Same as me, Augie. Same as all of us."
+    },
+    {
+      "id": "l6",
+      "speaker": "char.hector_villalba",
+      "emotion": "radio",
+      "text": "Unit one, unit one. Mr. Lisle's office calling for Mr. Varelas. Urgent."
+    },
+    {
+      "id": "l7",
+      "speaker": "char.augie_lomax",
+      "emotion": "stunned",
+      "text": "How does Lisle know you're here? Hector. Hector, how does he know?"
+    },
+    {
+      "id": "l8",
+      "speaker": "char.hector_villalba",
+      "emotion": "radio",
+      "text": "Augie thinks it's his. Lisle thinks it's his. The trucks know whose it is."
+    },
+    {
+      "id": "l9",
+      "speaker": "char.nick_varelas",
+      "emotion": "low",
+      "text": "Your man sold you before you could sell yourself, Augie. Go home. See a doctor."
     }
   ]
 }

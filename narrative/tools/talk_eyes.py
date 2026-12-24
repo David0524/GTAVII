@@ -12,10 +12,10 @@ ev_stoop_opera: stoop_wife stoop_husband stoop_wife all all
 m02_notice: teddy all all bernard odessa bernard teddy
 m02_prentiss: all vic teddy all vic odessa vic vic teddy
 m04_baek_envelope: jung hector hector hector teddy hector teddy
-m04_brawl_after: teddy teddy jung teddy
+m04_brawl_after: teddy teddy jung teddy teddy
 m04_feld: teddy sam teddy teddy teddy dwayne teddy
 m06_payout_table: delphine all all delphine tina delphine tina
-m06_the_tax: delphine delphine delphine jimmy jimmy delphine delphine
+m06_the_tax: delphine delphine delphine jimmy jimmy delphine delphine delphine
 m07_dinner_sideways: teddy teddy carmen all teddy carmen all
 m07_notices: teddy teddy teddy vic teddy
 m08_rita: delphine rita rita jimmy delphine jimmy delphine delphine
@@ -23,31 +23,36 @@ m08_spotted: delphine jimmy self delphine
 m09_ambush: self self all teddy delphine
 m09_earl: teddy teddy earl teddy teddy teddy
 m10_baek: teddy teddy teddy jung teddy teddy
-m11_tina: delphine tina delphine tina delphine lonnie
-m16_baeks: nick nick jung nick jung jung jung nick jung
+m11_tina: delphine tina tina delphine tina delphine lonnie self
+m16_baeks: nick mi nick nick jung nick jung jung jung nick jung
 m16_lisle: nick nick howard nick nick self
 m18_count: nick nick nick yiannis nick
 m18_delphine: self self self
 m18_plan: all yiannis nick yiannis nick
+side_the_pot_2: teddy odessa teddy teddy teddy
+side_the_pot_3: teddy teddy mi teddy teddy teddy
+side_night_owl_special_1: player player takis player
+side_night_owl_special_2: player player player player player
+side_buckwheat_3: player player self mi noh mi
 m19_heat: teddy teddy teddy teddy
-m19_wake: teddy teddy teddy all vic all
+m19_wake: teddy teddy teddy all all all vic all
 m20_meeting: all howard all howard howard dennis nick
 m21_bernard: teddy teddy bernard bernard
 m22_crowd: delphine rita phone rita delphine
 m22_lobby_deals: nick nick nick nick nora self
 m22_lobby_radio: all all teddy teddy teddy
 m23_token_booth: token delphine self delphine self
-m24_villalba: nick hector nick augie
+m24_augie: nick augie nick nick nick augie nick hector nick augie
 m26_false_alarm: all firefighter all teddy teddy phone delphine
-m26_rumour: teddy teddy teddy manny all
+m26_rumour: teddy teddy teddy manny all manny
 m27_wurtz_club: delphine delphine dennis delphine dennis delphine dennis delphine rita
 m28_lobby: teddy teddy teddy teddy all
 m28_operators: self delphine delphine carmen delphine
 m28_owner: odessa nick odessa nick odessa nick odessa nick all
 m28_walk_b: all teddy teddy teddy teddy odessa
-m29_handover: teddy ruth teddy teddy odessa nora odessa all teddy howard teddy gus teddy
+m29_handover: teddy ruth teddy teddy odessa nora odessa all teddy howard teddy other gus teddy
 m30_baeks: nick nick jung nick nick
-m31_count: delphine claudette claudette claudette claudette delphine
+m31_count: delphine claudette claudette claudette claudette delphine rita
 m31_twenty: delphine lonnie_gage lonnie_gage claudette
 m32_call: nick nick nick nick nick nick eleni nick nick teddy
 m32_prow: all all nick all all all all teddy nick teddy teddy teddy all all all all all all all nick nick nick nick all all all all all delphine all

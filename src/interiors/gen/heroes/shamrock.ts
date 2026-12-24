@@ -84,7 +84,7 @@ export function genShamrock(c: GenCtx) {
   // ---------------------------------------------------------------- light
   for (let z = bz0 + 0.8; z < bz1; z += 1.75) { P.pendant(k, barX - 0.05, z, H, H - 2.25, 0.6, tint(M.enamelGreen, '#3c5a34')); k.light(barX + 0.05, 2.0, z, P.TUNGSTEN, 2.7, 'shade', undefined, undefined, true); }
   for (const z of [s.z0 + 2.4, s.z1 - 2.2]) { P.ceilingFan(k, (barX + bx) / 2 + 0.2, z, H); P.globeLight(k, (barX + bx) / 2 + 0.2, z + 1.4, H, 1.3); }
-  for (const [w0, w1] of s.windows) { P.neonSign(k, (w0 + w1) / 2, 2.0, 0.35, Math.min(1.4, w1 - w0 - 0.2), tint(M.neonBlue, '#5fe07a')); G.bb(k, { x: 0, z: 0, yaw: 0 }, w0, 0.9, 0.5, w1, 1.45, 0.52, tint(M.fabricCamel, '#7a5a3a'), 0.008); k.tube([w0 - 0.03, 1.46, 0.51], [w1 + 0.03, 1.46, 0.51], 0.012, BRASS, 6); }   // cafe curtains on a brass rod
+  for (const [w0, w1] of s.windows) { P.neonSign(k, (w0 + w1) / 2, 2.0, 0.35, Math.min(1.4, w1 - w0 - 0.2), tint(M.neonBlue, '#5fe07a'), -1, w0 === s.windows[0][0] ? 'BAR' : 'OPEN', c.unit.ux * c.unit.nz - c.unit.uz * c.unit.nx < 0 ? 1 : -1); G.bb(k, { x: 0, z: 0, yaw: 0 }, w0, 0.9, 0.5, w1, 1.45, 0.52, tint(M.fabricCamel, '#7a5a3a'), 0.008); k.tube([w0 - 0.03, 1.46, 0.51], [w1 + 0.03, 1.46, 0.51], 0.012, BRASS, 6); }   // cafe curtains on a brass rod
   // ---------------------------------------------------------------- wear: the path, soot, sticky floor, butts at the rail
   W.smokeStain(k, x1, s.z1, x1, s.z0, -1, 0, 1.6, H); grime(k, [barX + 0.02, 0.004, bz0], [0, 0, L], [0.75, 0, 0], [0, 1, 0]);
   for (const [x, n] of [[x0 + 0.03, 1], [x1 - 0.045, -1]] as [number, number][]) grime(k, [x + n * 0.7, 0.0045, s.z0 + 0.05], [0, 0, s.z1 - s.z0 - 0.1], [-n * 0.68, 0, 0], [0, 1, 0]);

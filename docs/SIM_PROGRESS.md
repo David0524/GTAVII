@@ -2845,3 +2845,96 @@ First unit to an off-peak call by the Flatiron, 60 runs or more each: 65 s at wo
 Still open: in thick traffic about 2-3% of car time is spent stopped partway across, and a car held like that for 8 s still eases over without rolling (roughly 0.4% of car time).
 
 **vs GTA V:** its traffic mostly stops dead for sirens. Here drivers make room by where they are, as New York drivers do.
+## Traffic moves better, and nobody walks on the spot
+
+- **Avenues at 17:30** (150 vehicles, own measurement, cars within reach of the camera): 2.4 → 3.7 mph overall, 7th Avenue 4.2.
+  With 70 vehicles 2.5 → 4.8. Target: 7.1 mph (Midtown, 1971). **Not there yet.** Cars across per hour of green with a queue
+  waiting, 7th Avenue around 42nd St: 336 → about 550, where a real lane manages some 1,800.
+- **What held them up:** a truck or bus going straight on stopped the lanes on both sides of it, as if it were turning; a car waited
+  for room beyond the junction although the one ahead was already rolling; people stepped off the curb against the light in front of
+  cars that were about to get green; and people were turned round out of sight at each end of a crosswalk, so they went to and fro
+  across the avenue for minutes.
+- **Still in the way:** Fifth and Broadway near W 23rd run into the edge of the map (four lanes into one), so they will stay slow;
+  on 7th it is queues beyond the junction, people in front of turning cars, and red (44% of the time).
+- **Walking on the spot:** 2.9% of walkers moved their legs without getting anywhere (stuck behind someone standing); now 0.3%.
+  In the gate as `onTheSpot` (limit 1%).
+- **A bus came down on a man crossing.** Whenever someone far off was removed, the list of who is where was wrong for the rest of
+  that step, so new cars and people were placed without seeing who was there. An old fault, now fixed.
+- **Police:** a patrol car coming back from the wrong side of the road looks beside it first (it swung into a cab).
+- **Chases:** a chase car shut in at a light no longer rocks to and fro behind the cars; it leans on the horn until they let it out.
+- **Forgiven means said:** someone who forgives the player tells them, also when others were talking at that moment.
+
+**vs GTA V / VI / RDR2:** from memory, not measured. GTA V's traffic flows more freely than ours because there is far less of it and
+hardly anyone on its crosswalks; ours is denser and slower than the real avenue. Behind them: flow. Ahead: people and cars that
+really wait for one another at the corner.
+
+**State of the test gate for this push (work in progress):** seeds 7 and 23 pass. Seed 1974 fails two mission-car checks: a chase car
+entering a junction beside a cab jumps to and fro and overlaps it by 1.1 m (an older fault, not from this push), and the man being
+tailed is held 8.6 s by people planted in his way (limit 8). Both are next.
+
+## People react (24 Dec 2026)
+
+Playtest fired three shots in a hotel lobby and nobody moved. Now the street and the rooms answer (`src/sim/react.ts`,
+`src/sim/occupancy.ts`; test `npx tsx tools/sim/reactions.ts --seed N`, in the gate as `reactions`). Seeds 7, 23 and 1974:
+
+| What happens | What people do | Measured |
+|---|---|---|
+| A shot | Everybody who hears it starts at once; close by they duck, freeze with their hands up or run, farther off they look and leave. Drivers brake or put their foot down. Walkers turn back at the edge of the place; later a few stop and stare. | 15, 40 and 25 people within 25 m: nobody stands or strolls on. After 60 s 0, 0 and 2 are left; people are back after 3.5 min |
+| A punch | The person hit holds their face, then shouts, backs off, runs or squares up; shaken for 5 minutes, walks faster, tells someone, remembers the player. | 7 to 16 bystanders stop and stare; in 4 of 5 runs one of them walked up and talked |
+| A drawn gun | Whoever sees it backs off and goes. Whoever it points at puts their hands up, for as long as it points at them. | hands up 5.2 s for 5 s of aiming |
+| A car on the sidewalk | They jump aside, stare after it, one yells. | 33 of 36 people in its path got out of it, **3 did not** |
+| Someone on the ground | Up to seven gather, one kneels. Three in ten only look and walk on. | nobody stands on them |
+| A shot indoors | The room starts, ducks or runs for the door and comes out on the street. | six rooms, 4 to 33 people each: nobody carries on |
+
+Words are narrative's (contexts shot, punch, gun, bad_driving, body), spoken through `pedGreets`; `pedReacts` carries the voice.
+
+The body movements are by movement (claude/movement-74), under the names used here; they are not merged on this branch yet;
+until then people here show the nearest pose there is. Not filmed yet either. The times above are chosen by
+judgment, not taken from footage.
+
+**vs GTA V / VI / RDR2:** from memory, not measured. GTA V's people scatter just as fast, but the street fills up again as soon as you
+look away and nobody remembers; ours keeps away for a minute or two, and people come back in ones and twos. RDR2 is ahead in the bodies: its people
+have a movement for every one of these moments, ours do not yet.
+
+### In the same push
+
+- **The packed corner at Herald Square.** People in line at the curb squeezed into the back of whoever stood in front. Only the first
+  in line squeezes through now, slower when someone is right at their nose.
+- **Cabs** look for a gap at the curb with room to swing in behind it, not one with a parked car close behind.
+- **A sidewalk to wake on** (`sidewalkSpot`) is always inside the playable city, and every bus stop but one has its sign again.
+- **`street(e)`**: the engine's word for what the street sees (gameplay's `streetSees.ts`).
+- **Lane builder:** junctions wider than their streets can have their corners, crosswalks and stop lines set by hand (`WIDE`), and a
+  street can say it has no room for parking (`np: 1`). Tried on the plan for Madison Square: people cross from W 24th by Worth Square
+  to the park, signal poles stand on sidewalks, each channel beside the islands has two lanes. Today's map comes out unchanged.
+- **The test itself:** the steering check now runs until it has seen seven cab stops (up to 700 s) and the fender-bender is staged if
+  none happens by itself in two minutes. The limits are unchanged.
+
+## A cab called by phone (24 Dec 2026)
+
+Playtest and gameplay: two of five called cabs never came, the others took about two and a half minutes. Goal: at a curb within two
+minutes in nine of ten calls, otherwise an honest no on the phone. Measured with `npx tsx tools/sim/cabs.ts --seed N`: ten places,
+five hours of the day, four seeds, the caller looking up and down the street.
+
+| | Before | Now |
+|---|---|---|
+| At a curb within two minutes | 0 of 5 (gameplay's test) | **186 of 200 (93%)** |
+| Usual wait | about 2.5 to 4 min | about 40 s |
+| Late (over two minutes) | 5 of 5 | 14 of 200; 2 of them had not come after four |
+| Waits for the caller | 90 s | 90 s, then `cabGaveUp`; another can be called |
+
+- **What was wrong:** the cab was sent to the caller's block, not to a lane by the curb; it changed out of the curb lane for its next
+  turn just before it stopped; and after one missed stop it forgot who had called.
+- **How it comes now:** the nearest free cab that can really get there, else one from round the corner, out of the caller's sight. It
+  picks any curb the caller can walk to (within 45 m), their own first, and gets the lights and the queues into the estimate.
+  Held up where nobody sees it, it comes by a quicker way.
+- **An honest no:** `callCab` returns -1 when no cab could be there in about two minutes. None of the 200 calls needed it.
+- **Still late:** where the queue for the light doesn't move for minutes (Madison Square, W 34th at Fifth). That is the traffic itself.
+
+**vs GTA V / VI / RDR2:** from memory, not measured. GTA V's called cab also comes within a minute or so and appears out of sight;
+ours has to get through real queues and lights, and so is sometimes late, as cabs are.
+
+### In the same push
+
+- **A bystander steps in.** On security cameras somebody does in about nine of ten street conflicts (docs/refs/behavior.md); ours only
+  stared. Now the steadiest one near goes up to the two, talks, and then has a word with the one who was hit.
+- **Horns:** a row of cars no longer blares one after another at the same person in the road; one blast in four seconds.

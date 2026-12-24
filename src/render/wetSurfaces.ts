@@ -26,7 +26,7 @@ export const WALLS: Record<string, Soak> = {
 const wallWater = (runs: boolean): any => Fn(() => {
   const k: any = float(0).toVar();
   If(wetU.wet.greaterThan(0.001), () => {
-    const P: any = positionWorld, n: any = normalWorldGeometry /* not the bumped one: every grain of rough stone would count as a ledge */, d: any = P.xz.sub(cameraPosition.xz).length(), near: any = smoothstep(110, 80, d);
+    const P: any = positionWorld, n: any = normalWorldGeometry, d: any = P.xz.sub(cameraPosition.xz).length(), near: any = smoothstep(110, 80, d);
     const ground: any = wetMapAt(P.xz.add(n.xz.mul(1.2))).g.add(wetU.baseY), h: any = P.y.sub(ground), along: any = P.x.mul(abs(n.z)).add(P.z.mul(abs(n.x)));
     const patchy: any = mx_noise_float(vec3(along.mul(0.9), P.y.mul(0.6), 3.1));
     const splash: any = smoothstep(2.6, 0.9, h.add(patchy.mul(1.3))).mul(step(-1, h)), top: any = smoothstep(0.45, 0.8, n.y);
@@ -50,9 +50,12 @@ export const wetWall = <M extends THREE.Material>(m: M, o: Soak): M => soak(m as
 
 /** level ground outside the street's own material (park paths, lawn). `mirror` 0..1: how much of the reflection pass it takes
  *  (render/WetReflections.ts); 0 for grass. Call before a fill that is built from colorNode */
-export function wetFloor<M extends THREE.Material>(m: M, o: { drink: number; gloss: number; mirror?: number }): M {
+export function wetFloor<M extends THREE.Material>(m: M, o: { drink: number; gloss: number; mirror?: number; /** 0..1: where the film lies thin */ film?: any; /** 0..1: standing water */ pool?: any }): M {
   const n: any = mx_noise_float(vec3(positionWorld.x.mul(0.9), positionWorld.z.mul(0.9), 2.2)), k: any = smoothstep(0, 0.6, float(wetU.wet).add(n.mul(0.15).mul(step(0.001, wetU.wet)))).toVar();
-  if (o.mirror) (m as any).outputNode = vec4((output as any).rgb, float(1).sub(k.mul(o.mirror * FILM_MASK).mul(n.mul(0.6).add(0.7)).mul(wetU.ssr)));
+  if (o.mirror) {
+    let mask: any = k.mul(o.mirror * FILM_MASK).mul(n.mul(0.6).add(0.7)); if (o.film) mask = mask.mul(o.film); if (o.pool) mask = max(mask, o.pool);
+    (m as any).outputNode = vec4((output as any).rgb, float(1).sub(mask.mul(wetU.ssr)));
+  }
   return soak(m as unknown as THREE.MeshStandardNodeMaterial, k, { drink: o.drink, gloss: o.gloss }) as unknown as M;
 }
 /** trunks and limbs: rain runs down the furrows (call before lamp light is added, or pass glow) */

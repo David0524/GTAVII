@@ -18,6 +18,9 @@ import { itemModel, disposeItemModel } from '../render/itemModels';
 interface AgentLike { id: string; alive: boolean; looted?: boolean; pos: number[]; yaw: number; gun: { def: { id: string } } | null }
 export interface GroundItemsGameplay {
   droppedGuns?: { id: string; weapon: string; x: number; z: number }[];
+  /** put down by the player */
+  loose?: { id: string; item: string; x: number; z: number }[];
+  looseName?(item: string): string;
   ai?: { agents: Map<string, AgentLike> };
   spills?: Map<string, { good: string; x: number; z: number }>;
   collectibles?: { spots: Map<string, { id: string; x: number; z: number; item: string }>; taken: Set<string> };
@@ -53,6 +56,7 @@ export function createGroundItems(o: { scene: THREE.Scene; gameplay: GroundItems
       const cam = o.camera().position;
       const near = (x: number, z: number) => Math.hypot(x - cam.x, z - cam.z) < DRAW_M;
       for (const d of g.droppedGuns ?? []) if (near(d.x, d.z)) place(`drop:${d.id}`, d.weapon, d.x, d.z, hash(d.id) * Math.PI * 2);
+      for (const d of g.loose ?? []) if (near(d.x, d.z)) place(`loose:${d.id}`, d.item, d.x, d.z, hash(d.id) * Math.PI * 2);
       // a fallen gunman's gun, by his right hand (the character lies along its heading)
       const agents = g.ai?.agents;
       if (agents) {
@@ -87,6 +91,7 @@ export function createGroundItems(o: { scene: THREE.Scene; gameplay: GroundItems
       const out: { id: string; x: number; y: number; z: number; label: string }[] = [];
       const name = (w: string) => g.shortName?.(w) ?? w.replace(/^weapon\./, '');
       for (const d of g.droppedGuns ?? []) out.push({ id: d.id, x: d.x, y: o.ground(d.x, d.z) + 0.05, z: d.z, label: name(d.weapon) });
+      for (const d of g.loose ?? []) out.push({ id: d.id, x: d.x, y: o.ground(d.x, d.z) + 0.05, z: d.z, label: g.looseName?.(d.item) ?? d.item });
       for (const [id, c] of corpseGun) out.push({ id, x: c.x, y: o.ground(c.x, c.z) + 0.05, z: c.z, label: name(c.weapon) });
       return out;
     },

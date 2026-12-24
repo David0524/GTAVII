@@ -28,6 +28,7 @@ function setup(budget: boolean, lod: 0 | 1 = 1) {
   const sets = () => parent.children.filter((o) => o.name === 'exteriors_merged');
   return { h, parent, whole, changes, step, sets };
 }
+const part = (g: THREE.Object3D, key: string) => g.children.find((o) => o.userData.key === key) as THREE.Mesh;
 const runs = (g: THREE.Object3D) => (g.children[0] as THREE.Mesh).geometry.drawRange.count;
 
 test('a building is installed only once its merged set has been drawn whole', async () => {
@@ -83,7 +84,17 @@ test("Ultra's close-up replaces the building only once it is complete", async ()
   t.step({ x: cam.x + 500, z: cam.z }); assert.equal(t.sets()[0].children[0].visible, true);
 });
 
-const part = (g: THREE.Object3D, key: string) => g.children.find((o) => o.userData.key === key) as THREE.Mesh;
+test("Ultra's close-ups share one draw per material, and the set before stands until the next is complete", async () => {
+  const t = setup(true, 0), mid = (id: string) => { const b = t.h.cuts.find((c) => c.id === id)!.detailRects[0]; return { x: (b[0] + b[1]) / 2, z: (b[2] + b[3]) / 2 }; };
+  const cam = mid(A), C = Object.keys(HERO_GROUPS).filter((id) => id !== A).sort((p, q) => Math.hypot(mid(p).x - cam.x, mid(p).z - cam.z) - Math.hypot(mid(q).x - cam.x, mid(q).z - cam.z))[0];
+  t.h.chunkFull('c', [A, C]); reply(result(A)); reply(result(C)); await soon(); t.step(); for (const s of t.sets()) t.whole.add(s); t.step(); await soon(); for (const s of t.sets()) t.whole.add(s); t.step(); await soon();
+  const near = () => t.parent.children.filter((o) => o.name === 'exteriors_near');
+  t.step(cam); reply(result(A, true)); await soon(); t.step(cam); t.whole.add(near()[0]); t.step(cam); await soon(); const first = near()[0]; assert.equal(runs(first), 3);
+  reply(result(C, true)); await soon(); t.step(cam); assert.equal(near().length, 2); assert.ok(first.visible, 'the first close-up stays while the next links');
+  t.whole.add(near()[1]); t.step(cam); await soon(); t.step(cam);
+  assert.equal(near().length, 1, 'one set'); assert.equal(near()[0].children.length, 1, 'one draw for both'); assert.equal(runs(near()[0]), 6);
+});
+
 test('nothing is uploaded again while nothing changes, and one building switching sends only its own materials', async () => {
   const t = setup(false); let show = true;
   t.h.chunkFull('c', [A]); reply({ ...result(A), arrays: { brick: tri() } }); t.h.chunkFull('d', [B]); reply({ ...result(B), arrays: { stone: tri() } }); await soon();
@@ -113,4 +124,13 @@ test('a building behind the camera is not drawn, and comes back when the camera 
   look(-1); assert.equal(runs(t.sets()[0]), 3, 'in front');
   look(1); assert.equal(runs(t.sets()[0]), 0, 'behind');
   look(-1); assert.equal(runs(t.sets()[0]), 3, 'in front again');
+});
+
+test('the closed stand-in casts at any distance; real ironwork takes over from the simple one up close', async () => {
+  const t = setup(true), b = t.h.cuts.find((c) => c.id === A)!.detailRects[0], one = () => ({ position: new Float32Array([b[0], 0, b[2], b[1], 0, b[2], b[0], 9, b[3]]), index: new Uint32Array([0, 1, 2]), parts: new Float32Array([0, 3, b[0], b[1], b[2], b[3]]) });
+  t.h.chunkFull('c', [A]); reply({ ...result(A), cast: { stand: one(), iron: one(), near: one() } }); await soon(); t.step(); t.whole.add(t.sets()[0]); t.step(); await soon();
+  const split = 'SHADOW_NEAR_LAYER' in (await import('../src/render/warmup'));
+  const g = t.parent.children.find((o) => o.name === `exteriors_${A}`)!, casts = () => (g.children as THREE.Mesh[]).map((m) => m.visible && m.geometry.drawRange.count > 0);
+  t.step({ x: b[0], z: b[2] }); assert.deepEqual(casts(), [true, split, true], 'close: stand-in and real ironwork (with engine\'s split layers the simple one stays too: only the farther cascades see it)');
+  t.step({ x: b[0] - 60, z: b[2] }); assert.deepEqual(casts(), [true, true, false], 'farther off: stand-in and simple ironwork');
 });

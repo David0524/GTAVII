@@ -1,0 +1,167 @@
+{
+  "_note": "Built by narrative/tools/after_talk.py; edit there. What bystanders say to each other after a shot, a punch, a drawn gun, a car on the sidewalk or somebody on the ground. Any two walkers of the right voice and age may play one; `part` a and b are the two of them. The first line stands on its own if only one is left. `rules`: wait `afterS` from the event (and until the danger is over and nobody is running), within `radiusM` of the place, at most `maxPerEvent` exchanges with `gapS` between them, and use every exchange of an event before any repeats. Not during a story scene. The moment itself uses the barks contexts shot, punch, gun, bad_driving, body.",
+  "rules": {
+    "afterS": [
+      15,
+      120
+    ],
+    "radiusM": 30,
+    "maxPerEvent": 2,
+    "gapS": [
+      12,
+      25
+    ]
+  },
+  "talk": [
+    {
+      "id": "aftertalk.shot_count",
+      "event": "shot",
+      "script": "dlg.after_shot_count"
+    },
+    {
+      "id": "aftertalk.shot_truck",
+      "event": "shot",
+      "script": "dlg.after_shot_truck"
+    },
+    {
+      "id": "aftertalk.shot_hands",
+      "event": "shot",
+      "script": "dlg.after_shot_hands"
+    },
+    {
+      "id": "aftertalk.shot_radio",
+      "event": "shot",
+      "script": "dlg.after_shot_radio"
+    },
+    {
+      "id": "aftertalk.shot_move",
+      "event": "shot",
+      "script": "dlg.after_shot_move"
+    },
+    {
+      "id": "aftertalk.shot_question",
+      "event": "shot",
+      "script": "dlg.after_shot_question"
+    },
+    {
+      "id": "aftertalk.punch_start",
+      "event": "punch",
+      "script": "dlg.after_punch_start"
+    },
+    {
+      "id": "aftertalk.punch_heat",
+      "event": "punch",
+      "script": "dlg.after_punch_heat"
+    },
+    {
+      "id": "aftertalk.punch_score",
+      "event": "punch",
+      "script": "dlg.after_punch_score"
+    },
+    {
+      "id": "aftertalk.punch_step",
+      "event": "punch",
+      "script": "dlg.after_punch_step"
+    },
+    {
+      "id": "aftertalk.punch_shoe",
+      "event": "punch",
+      "script": "dlg.after_punch_shoe"
+    },
+    {
+      "id": "aftertalk.punch_old_days",
+      "event": "punch",
+      "script": "dlg.after_punch_old_days"
+    },
+    {
+      "id": "aftertalk.gun_real",
+      "event": "gun",
+      "script": "dlg.after_gun_real"
+    },
+    {
+      "id": "aftertalk.gun_wallet",
+      "event": "gun",
+      "script": "dlg.after_gun_wallet"
+    },
+    {
+      "id": "aftertalk.gun_quiet",
+      "event": "gun",
+      "script": "dlg.after_gun_quiet"
+    },
+    {
+      "id": "aftertalk.gun_size",
+      "event": "gun",
+      "script": "dlg.after_gun_size"
+    },
+    {
+      "id": "aftertalk.gun_legs",
+      "event": "gun",
+      "script": "dlg.after_gun_legs"
+    },
+    {
+      "id": "aftertalk.gun_call",
+      "event": "gun",
+      "script": "dlg.after_gun_call"
+    },
+    {
+      "id": "aftertalk.car_meter",
+      "event": "car",
+      "script": "dlg.after_car_meter"
+    },
+    {
+      "id": "aftertalk.car_license",
+      "event": "car",
+      "script": "dlg.after_car_license"
+    },
+    {
+      "id": "aftertalk.car_walk",
+      "event": "car",
+      "script": "dlg.after_car_walk"
+    },
+    {
+      "id": "aftertalk.car_curb",
+      "event": "car",
+      "script": "dlg.after_car_curb"
+    },
+    {
+      "id": "aftertalk.car_cart",
+      "event": "car",
+      "script": "dlg.after_car_cart"
+    },
+    {
+      "id": "aftertalk.car_school",
+      "event": "car",
+      "script": "dlg.after_car_school"
+    },
+    {
+      "id": "aftertalk.body_sleeping",
+      "event": "body",
+      "script": "dlg.after_body_sleeping"
+    },
+    {
+      "id": "aftertalk.body_siren",
+      "event": "body",
+      "script": "dlg.after_body_siren"
+    },
+    {
+      "id": "aftertalk.body_name",
+      "event": "body",
+      "script": "dlg.after_body_name"
+    },
+    {
+      "id": "aftertalk.body_coat",
+      "event": "body",
+      "script": "dlg.after_body_coat"
+    },
+    {
+      "id": "aftertalk.body_heat",
+      "event": "body",
+      "script": "dlg.after_body_heat"
+    },
+    {
+      "id": "aftertalk.body_crowd",
+      "event": "body",
+      "script": "dlg.after_body_crowd"
+    }
+  ]
+}

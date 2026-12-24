@@ -1,12 +1,12 @@
 {
   "id": "dlg.side_coop_thief_1",
-  "context": "Hallisey's roof. He looks into the box the thief dropped.",
+  "context": "W 29th St & 8th Ave. Hallisey has come down to the street. He looks into the box the thief dropped.",
   "lines": [
     {
       "id": "l1",
       "speaker": "char.ignatz_hallisey",
       "emotion": "tender",
-      "text": "You ran four roofs for the Admiral? He flew home an hour ago. He's asleep."
+      "text": "You ran all that way for the Admiral? He flew home an hour ago. He's asleep."
     },
     {
       "id": "l2",

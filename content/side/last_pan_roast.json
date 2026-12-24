@@ -1,0 +1,86 @@
+{
+  "id": "mission.side_last_pan_roast",
+  "kind": "side",
+  "title": "The Last Pan Roast",
+  "number": null,
+  "leads": [
+    "any"
+  ],
+  "acts": [
+    1,
+    2
+  ],
+  "requires": {
+    "dateRange": [
+      "1974-07-24",
+      "1974-07-31"
+    ],
+    "timeWindow": [
+      "11:00",
+      "16:00"
+    ]
+  },
+  "objectives": [
+    {
+      "id": "o1",
+      "type": "dialogue",
+      "text": "Talk to Artie, the Oyster Room counter",
+      "script": "dlg.side_last_pan_roast_1",
+      "place": "interior.grand_central_lower"
+    },
+    {
+      "id": "o2",
+      "type": "goto",
+      "text": "Find Mr. Pell in Bryant Park",
+      "to": "loc.bryant_park",
+      "radius": 25
+    },
+    {
+      "id": "o3",
+      "type": "dialogue",
+      "text": "Talk to Mr. Pell on his bench",
+      "script": "dlg.side_last_pan_roast_2",
+      "place": "loc.bryant_park"
+    },
+    {
+      "id": "o4",
+      "type": "goto",
+      "text": "Back to the Oyster Room, Grand Central",
+      "to": "interior.grand_central_lower",
+      "radius": 12
+    },
+    {
+      "id": "o5",
+      "type": "dialogue",
+      "text": "See Mr. Pell to his stool",
+      "script": "dlg.side_last_pan_roast_3",
+      "place": "interior.grand_central_lower"
+    }
+  ],
+  "fail": [],
+  "checkpoints": [
+    "o2"
+  ],
+  "rewards": {
+    "text": "A seat at the counter until it closes. No money.",
+    "money": 0,
+    "payNote": "A seat at the counter until it closes. No money."
+  },
+  "where": "The Oyster Room, Grand Central lower level",
+  "systems": [
+    "calendar",
+    "dialogue"
+  ],
+  "mobile": "Walk or drive; nothing to aim at. The date is the only clock.",
+  "rank": 58,
+  "slice": false,
+  "twist": "Mr. Pell didn't stop liking the food. He stopped being able to pay, and was too proud to say so. Artie charges him the 1943 price.",
+  "durationMin": 12,
+  "heat": 0,
+  "discoveryNotify": "toast",
+  "start": {
+    "type": "talk",
+    "at": "interior.grand_central_lower",
+    "who": "char.artie_quill"
+  }
+}

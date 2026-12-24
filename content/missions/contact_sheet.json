@@ -123,7 +123,10 @@
         "at": "W 34th St & 7th Ave"
       },
       "avoidSpottedM": 10,
-      "to": "loc.hotel_pennsylvania"
+      "to": "loc.hotel_pennsylvania",
+      "dialogue": [
+        "dlg.m05_follow"
+      ]
     },
     {
       "id": "o7",
@@ -160,6 +163,13 @@
       },
       "note": "Curve (audit): the early spike gets a generous tail: 60 m to break, 180 s fallback.",
       "place": "loc.hotel_pennsylvania"
+    },
+    {
+      "id": "o9",
+      "type": "dialogue",
+      "text": "Catch your breath, Herald Square",
+      "script": "dlg.m05_close",
+      "place": "loc.herald_sq_store"
     }
   ],
   "fail": [
