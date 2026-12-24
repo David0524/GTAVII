@@ -116,7 +116,7 @@ The first four lines are lights: 60% of all updates in both builds, and 56% of w
 | 6037f1df | 12-23 17:04 | 39.3 / 43.4 / 28.9 | 643 |
 | 2dc7a0e1 | 12-24 01:37 | 39.8 / 39.5 / 31.5 | 642 |
 
-About two thirds of it was there by 6d3aa28f, the first 13 hours after 9.3.4's base (291 commits: shared car materials, street furniture and park kits, facade detail). The build budget and everything after 6037f1df are cleared.
+At the start, day and night, nearly all of it was there by 6d3aa28f (+9 and +10 ms); at Herald Square only +3 of +10 ms was, and the rest came by cc603453. 6d3aa28f is the first 13 hours after 9.3.4's base (291 commits: shared car materials, street furniture and park kits, facade detail). The build budget and everything after 6037f1df are cleared.
 
 ### Texture memory over a long roam (gate added by oversight, 12-24)
 15X reported 437 -> 1,104 MB over a 30-minute roam through seven places; not checked here yet. Test: `tools/perf/texroam.ts`, seven places and back to the first, 30 minutes, every live texture listed once a minute with the scene branch that uses it, or as "held" when nothing in the scene does. Pass: after coming back, no more than 10% above the first visit, and never above 700 MB on High.
