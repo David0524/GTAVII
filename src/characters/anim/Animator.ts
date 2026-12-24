@@ -113,6 +113,8 @@ export class Animator {
   /** Rest joint positions (character space) for anatomically correct finger curl axes. */
   restJoints: Float32Array | null = null;
   private fistPose = new Pose();
+  /** the axis each wrist bends about, toward the palm */
+  private wrist = { l: [0, 0, 0], r: [0, 0, 0] };
   private buildHandPose() { this.shapeHands(this.handPose, this.hands); this.shapeHands(this.fistPose, { l: 'grip', r: 'grip' }); }
   private shapeHands(p: Pose, hands: Record<'l' | 'r', 'relaxed' | 'grip' | 'pinch'>) {
     p.identity();
@@ -141,7 +143,13 @@ export class Animator {
       for (const f of ['index', 'middle', 'ring', 'pinky']) for (const k of [1, 2, 3]) {
         const n = `${f}_0${k}_${side}`; const e = shape[n]; if (!e) continue;
         put(JI[n], knuckles, sign * Math.abs(e[2]));
+        // the body was sculpted with its fingers spread; at rest they lie beside the middle one
+        if (k === 1 && f !== 'middle') {
+          const flat = (q: string) => { const d = nrm(sub(jp(`${q}_02_${side}`), jp(`${q}_01_${side}`))), o = d[0] * palm[0] + d[1] * palm[1] + d[2] * palm[2]; return nrm([d[0] - palm[0] * o, d[1] - palm[1] * o, d[2] - palm[2] * o]); }, a = flat(f), b = flat('middle'), c = cross(a, b);
+          rotLocalAfter(p, JI[n], palm, Math.asin(Math.max(-1, Math.min(1, c[0] * palm[0] + c[1] * palm[1] + c[2] * palm[2]))) * TOGETHER);
+        }
       }
+      if (hands[side] === 'relaxed') { this.wrist[side][0] = knuckles[0] * sign; this.wrist[side][1] = knuckles[1] * sign; this.wrist[side][2] = knuckles[2] * sign; }
       // thumb: curls across the palm about the finger direction axis
       for (const k of [1, 2, 3]) { const n = `thumb_0${k}_${side}`; const e = shape[n]; if (!e) continue; put(JI[n], along, (side === 'l' ? 1 : -1) * (Math.abs(e[1]) + Math.abs(e[2]))); }
     }
@@ -511,6 +519,8 @@ export class Animator {
     const handFree = this.actions.some((a) => a.w > 0.05 && /hail|wave|argue|talk|throw|punch/i.test(a.name));
     const hw = handFree ? 0 : 0.9;
     if (hw > 0) blendInto(out, this.handPose, hw, FINGER_MASK);
+    // a free hand hangs a little toward its palm while walking (captured hands are flat gloves: ours stood back 5 to 12 degrees)
+    { let free = moveW * (1 - Math.max(this.gun.readyW, this.gun.aimW)); for (const a of this.actions) free *= 1 - Math.min(1, a.w); const h = free * WRIST_IN / 2; if (h > 0.002 && this.walk >= 0) for (const s of ['l', 'r'] as const) if (this.hands[s] === 'relaxed') { const a = this.wrist[s], j = s === 'l' ? JI.hand_l : JI.hand_r, n = Math.sin(h); QI[0] = a[0] * n; QI[1] = a[1] * n; QI[2] = a[2] * n; QI[3] = Math.cos(h); mulQ(QC, out.q, j * 4, QI, 0); for (let c = 0; c < 4; c++) out.q[j * 4 + c] = QC[c]; } }
     // fists while he fights (not for a shove), and round a bar
     let fist = 0; for (const a of this.actions) if (/^(fight_(guard|punch|kick)|work_(rack|cart|truck))/.test(a.name)) fist = Math.max(fist, Math.min(1, a.w)); if (fist > 0.01) blendInto(out, this.fistPose, fist, FINGER_MASK);
 
@@ -910,6 +920,10 @@ const FP = new Float32Array(NUM_JOINTS * 3), FQ = new Float32Array(NUM_JOINTS * 
 const FT = [[0, 0, 0, 0, 0, 0, 1], [0, 0, 0, 0, 0, 0, 1]], QI = [0, 0, 0, 1];
 const dist3 = (a: number, b: number) => { const x = FP[a * 3] - FP[b * 3], y = FP[a * 3 + 1] - FP[b * 3 + 1], z = FP[a * 3 + 2] - FP[b * 3 + 2]; return Math.sqrt(x * x + y * y + z * z); };
 const legLen = (th: number, ca: number, fo: number) => dist3(th, ca) + dist3(ca, fo);
+/** how far the fingers close up beside the middle one, and how far a free wrist hangs toward the palm (rad) */
+const TOGETHER = 0.85, WRIST_IN = 0.24;
+/** p.q[j] = p.q[j] * rotation by a about the unit axis ax */
+const rotLocalAfter = (p: Pose, j: number, ax: number[], a: number) => { const n = Math.sin(a / 2); QI[0] = ax[0] * n; QI[1] = ax[1] * n; QI[2] = ax[2] * n; QI[3] = Math.cos(a / 2); mulQ(QC, p.q, j * 4, QI, 0); for (let c = 0; c < 4; c++) p.q[j * 4 + c] = QC[c]; };
 /** knee flexion for a hip-to-ankle distance L, thigh A and shin B */
 const kneeOf = (A: number, B: number, L: number) => Math.PI - Math.acos(Math.max(-1, Math.min(1, (A * A + B * B - L * L) / (2 * A * B))));
 const OLD_FLOOR = typeof location !== 'undefined' && location.search.includes('oldfloor');
