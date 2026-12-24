@@ -186,7 +186,7 @@ export function dressTicker(k: Kit, b: Box) {
     k.box(tx - 0.55, 0.9, tz - 0.35, tx + 0.55, 0.92, tz + 0.35, tint(M.enamelWhite, '#f0f4f0', { e: 0.8 }), { occlude: false });
     for (let q = 0; q < 5; q++) k.box(tx - 0.45 + q * 0.18, 0.921, tz - 0.2, tx - 0.33 + q * 0.18, 0.923, tz + 0.15, tint(M.black, '#3a3020'), { occlude: false });   // negative strips
     k.light(tx, 1.1, tz, [0.9, 0.95, 1.0], 0.5, 'neon');
-    for (let q = 0; q < Math.min(4, Math.floor((W - 1) / 0.5)); q++) P.fileCabinet(k, { x: b[0] + 0.4 + q * 0.5, z: b[5] - 0.35, yaw: Math.PI });
+    for (let q = 0; q < Math.min(4, Math.floor((W - 1) / 0.5)); q++) P.fileCabinet(k, { x: b[0] + 1.85 + q * 0.5, z: b[5] - 0.35, yaw: Math.PI });   // clear of the back-room door
     D.litter(k, b[0] + 0.3, b[2] + 0.5, b[3] - 0.3, b[5] - 0.5, 0, 30);
   });
 }

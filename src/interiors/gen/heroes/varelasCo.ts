@@ -9,12 +9,14 @@
  * Gameplay: the vault door (locked; key.varelas.vault), the burglary of the stored coats (burglary + stash markers),
  * Nick's desk, Eleni's office, the elevator from the dock to the penthouse.
  */
-import { M, tint } from '../../kit/materials';
+import { M, Pat, tint, type Mat } from '../../kit/materials';
 import * as P from '../../kit/props';
 import * as D from '../../kit/dress';
 import { type GenCtx, WALL_T, PARTY, fitRect, coarse } from '../common';
 import { coreFacade, stairTower } from '../vertical';
 import { towerLayout } from '../../layout';
+/** M18 "The count": the vault at 3 AM with the furs gone (UI, content/cutscenes) */
+const COUNT = 'cine.m18_the_count';
 
 const LOFT_WALL = tint(M.brickPainted, '#c8bea4');
 const VAULT_WALL = tint(M.plasterBlue, '#9aa8b0');
@@ -67,7 +69,19 @@ export function genVarelasCo(c: GenCtx) {
   coarse(k, 2.2, () => k.room(vx0, vz0, vx1, vz1, 0, 3.0, { floor: tint(M.concrete, '#7a8080'), wall: VAULT_WALL, ceiling: tint(M.concrete, '#8a9096') }, { z0: [{ s0: 0.5, s1: 1.7, y0: 0, y1: 2.1, depth: 0.45 }], x1: Math.min(ex - 1.2, vx1 + 3.15) - vx1 - 0.15 > 1.8 ? [{ s0: 0.5, s1: 1.4, y0: 0, y1: 2.05 }] : [] }));   // Low: coarse shell; x1: the compressor room's doorway
   // rails of stored furs: hangers, shoulders, fur sheen, half in garment bags with claim tags (dressing kit)
   // three long rails run down the vault (frame x -> +z), two working aisles between them, broken every ~3 m for cross-aisles
-  k.at(0, () => { const xs = [vx0 + 0.45, (vx0 + vx1) / 2, vx1 - 0.45]; for (const rx of xs) for (let z = vz0 + 2.6; z < vz1 - 1.2; z += 3.4) D.coatRail(k, { x: rx, z, yaw: -Math.PI / 2 }, Math.min(2.8, vz1 - 0.6 - z), { fur: true, bagChance: 0.45, fill: 0.92 }); });
+  k.at(0, () => { const xs = [vx0 + 0.45, (vx0 + vx1) / 2, vx1 - 0.45]; for (const rx of xs) for (let z = vz0 + 2.6, q = 0; z < vz1 - 1.2; z += 3.4, q++) { const len = Math.min(2.8, vz1 - 0.6 - z), full = () => D.coatRail(k, { x: rx, z, yaw: -Math.PI / 2 }, len, { fur: true, bagChance: 0.45, fill: 0.92 });
+    if (rx === xs[0] || q > 1) { full(); continue; }
+    // M18 "The count": these four are bare that night, a few hangers left and one ticket on the floor
+    k.variant(`m18_furs${rx.toFixed(1)}${q}`, { none: [COUNT] }, full); k.collider({ c: [rx, 0.9, z + len / 2], h: [0.3, 0.9, len / 2], yaw: 0, cover: true });
+    k.variant(`m18_bare${rx.toFixed(1)}${q}`, { all: [COUNT] }, () => { for (const e of [z, z + len]) { k.tube([rx, 0, e], [rx, 1.8, e], 0.02, M.chrome, 6); k.cyl(rx, 0, e, 0.18, 0.03, M.steel, 6); } k.tube([rx, 1.75, z], [rx, 1.75, z + len], 0.016, M.chrome, 6);
+      for (const [t, w] of q ? [[0.31, 0.4], [0.35, -0.3]] : [[0.18, 0.15], [0.62, -0.5], [0.66, 0.2], [0.9, 0.9]]) { const hz = z + len * t, cx2 = Math.cos(w) * 0.2, cz2 = Math.sin(w) * 0.2, WD = tint(M.wood, '#a07848'); k.tube([rx, 1.766, hz], [rx, 1.7, hz], 0.003, M.steel, 4); k.tube([rx, 1.7, hz], [rx - cx2, 1.64, hz - cz2], 0.008, WD, 4); k.tube([rx, 1.7, hz], [rx + cx2, 1.64, hz + cz2], 0.008, WD, 4); k.tube([rx - cx2, 1.64, hz - cz2], [rx + cx2, 1.64, hz + cz2], 0.005, WD, 4); }
+      k.obox(rx + 0.32, 0.003, z + len * 0.55, 0.035, 0.0015, 0.055, 0.7, tint(M.paper, '#d8b868'), { occlude: false }); }); } });
+  // that night the tubes are out and one bare bulb burns by the door, over meltwater
+  { const cell = k.cells[vd] as { screenLit?: boolean; darkWhen?: { when: { all: string[] }; spill: [number, number, number] } }, bx = 1.58, bz = vz0 + 2.75; cell.screenLit = true; cell.darkWhen = { when: { all: [COUNT] }, spill: [1.35, 1.0, 0.62] };
+    k.light(bx, 2.12, bz, [1, 1, 1], 1.7, 'bulb', undefined, 3, true); k.lights[k.lights.length - 1].screen = true;
+    k.variant('m18_bulb', { all: [COUNT] }, () => { k.tube([bx, 3.0, bz], [bx, 2.3, bz], 0.006, M.black, 4); k.cyl(bx, 2.22, bz, 0.022, 0.08, M.black, 8); k.cyl(bx, 2.12, bz, 0.034, 0.1, tint(M.bulb, '#ffe2b0', { e: 70 }), 10);   // (its glow is scaled down with the dark lamps)
+      for (const [px, pz, R] of [[vx0 + 1.55, vz0 + 1.35, 0.72], [vx0 + 2.1, vz0 + 2.0, 0.42], [vx0 + 1.05, vz0 + 0.75, 0.34]]) k.quad([px - R, 0.006, pz - R], [2 * R, 0, 0], [0, 0, 2 * R], [0, 1, 0], { c: [1, 1, 1], pat: Pat.Puddle, p: R, wear: 0 } as Mat, { glass: true, tess: 99, uv0: [-R, -R] }); });
+    for (const c of k.cells) if (c.variant?.of === vd) c.screenLit = true; }
   for (let z = vz0 + 1.0; z < vz1 - 0.6; z += 2.2) P.fluorescent(k, (vx0 + vx1) / 2, z, 3.0, 1.22, 1.6, 0);
   k.light((vx0 + vx1) / 2, 2.6, (vz0 + vz1) / 2, [0.7, 0.85, 1.0], 0.9, 'neon');           // the cold blue
   k.marker('burglary', (vx0 + vx1) / 2, 0, (vz0 + vz1) / 2, 'stored coats (customers\' furs, tagged)');

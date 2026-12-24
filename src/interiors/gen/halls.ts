@@ -43,7 +43,7 @@ export function genOfficeLobby(c: GenCtx) {
   P.pbox(k, dirf, -0.6, 1.0, -0.03, 0.6, 2.2, 0.0, M.black, { occlude: false });
   P.pbox(k, dirf, -0.55, 1.05, -0.035, 0.55, 2.15, -0.03, tint(M.newsprint, '#2a2622', { p: 2 }), { occlude: false });
   // the starter's podium: off the line from the street door (doorway rule: in short lobbies z1 - 2.6 stood in the doorway)
-  { const side = c.unit.door.t + 1.35 + 0.45 < s.x1 ? 1.35 : -1.35, px = Math.max(s.x0 + 0.5, Math.min(s.x1 - 0.5, c.unit.door.t + side)), pz = Math.max(s.z0 + 2.0, s.z1 - 2.6);
+  { const side = c.unit.door.t + 1.35 + 0.45 < s.x1 ? 1.35 : -1.35, pz = Math.max(s.z0 + 2.0, s.z1 - 2.6), px = Math.max(s.x0 + 0.5, Math.min((tower && pz > tower.zs - 0.6 ? tower.x0 : s.x1) - 0.5, c.unit.door.t + side));   // (and never on the fire stair)
     P.pbox(k, { x: px, z: pz, yaw: Math.PI }, -0.4, 0, -0.25, 0.4, 1.1, 0.25, M.woodDark, { collide: 'cover' }); }
   k.slot('starter', (s.x0 + s.x1) / 2, 0, s.z1 - 2.1, Math.PI);
   if (W > 4.5) { P.displayCase(k, { x: s.x1 - 0.7, z: s.z0 + 0.8, yaw: Math.PI / 2 }, 2.0, { goods: 'cigars' }); k.slot('cigar_stand', s.x1 - 0.35, 0, s.z0 + 1.8, -Math.PI / 2); k.marker('shop', s.x1 - 1.5, 0, s.z0 + 1.8, 'cigar stand'); }
@@ -148,15 +148,16 @@ export function genHotelLobby(c: GenCtx) {
   const W = s.x1 - s.x0, D = s.z1 - s.z0;
   // front desk across the back third, key rack and pigeonholes behind it, bell, register book
   const dz = s.z0 + D * 0.62;
-  const deskLen = Math.min(W - 2.2, 5);
-  P.counter(k, { x: s.x0 + (W - deskLen) / 2, z: dz, yaw: 0 }, deskLen, { h: 1.1, d: 0.7, top: M.marble, front: M.paneling, overhang: 0.1 });
-  const kf = { x: s.x0 + (W - deskLen) / 2, z: Math.min(s.z1 - 0.06, dz + 2.0), yaw: 0 };
+  // where the fire stair's door is behind the desk's line, the desk stops short of it (it stood across the door)
+  const room = tower && dz + 2 > tower.zs - 1.4 ? tower.x0 - 0.25 - s.x0 : W, deskLen = Math.min(room < W ? room - 0.3 : W - 2.2, 5), dkx = room < W ? s.x0 + 0.3 : s.x0 + (W - deskLen) / 2, dkm = dkx + deskLen / 2;
+  P.counter(k, { x: dkx, z: dz, yaw: 0 }, deskLen, { h: 1.1, d: 0.7, top: M.marble, front: M.paneling, overhang: 0.1 });
+  const kf = { x: dkx, z: Math.min(s.z1 - 0.06, dz + 2.0), yaw: 0 };
   P.pbox(k, kf, 0, 1.0, 0, deskLen, 2.4, 0.06, M.woodDark, { occlude: false });
   for (let x = 0.08; x < deskLen - 0.1; x += 0.14) for (let y = 1.08; y < 2.3; y += 0.18) P.pbox(k, kf, x, y, -0.02, x + 0.11, y + 0.14, 0, r.chance(0.3) ? M.paper : M.black, { occlude: false });
-  k.slot('desk_clerk', s.x0 + W / 2, 0, dz + 1.2, Math.PI);
-  k.marker('shop', s.x0 + W / 2, 0, dz - 0.7, 'front desk');
+  k.slot('desk_clerk', dkm, 0, dz + 1.2, Math.PI);
+  k.marker('shop', dkm, 0, dz - 0.7, 'front desk');
   k.marker('wait', s.x0 + 1, 0.42, s.z0 + 2.2, 'lobby armchair');
-  P.register(k, { x: s.x0 + W / 2 + 1, z: dz + 0.35, yaw: 0 }, 1.1);
+  P.register(k, { x: Math.min(dkm + 1, dkx + deskLen - 0.35), z: dz + 0.35, yaw: 0 }, 1.1);
   // lounge: armchairs, sofa, potted palms (tubs), standing ashtrays, columns
   for (let q = 0; q < Math.min(4, Math.floor(W / 2)); q++) { const x = s.x0 + 1 + q * 1.8; P.armchair(k, { x, z: s.z0 + 2.2, yaw: Math.PI }, r.pick([M.vinylGreen, M.fabricCamel, M.vinylBrown, M.fabricRust])); if (r.chance(0.3)) k.slot('guest_lounge', x, 0, s.z0 + 2.2, 0, { pose: 'sit', seat: 0.44 }); }
   if (W > 6) for (const x of [s.x0 + W / 3, s.x0 + (2 * W) / 3]) k.box(x - 0.3, 0, s.z0 + D * 0.4 - 0.3, x + 0.3, H, s.z0 + D * 0.4 + 0.3, M.marble, { collide: 'cover' });

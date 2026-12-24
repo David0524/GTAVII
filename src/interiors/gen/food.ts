@@ -8,7 +8,7 @@ import { bodegaHero, realGoods, nearZ } from './sliceHero';
 import { coffeeHero } from './rowShops';
 import type { Frame } from '../kit/props';
 import * as P from '../kit/props';
-import { type GenCtx, type ShopShell, shopShell, shopLights, backRoom, inDoorPath, doorPath, clearOfDoor, goodsStrips } from './common';
+import { type GenCtx, type ShopShell, shopShell, shopLights, backGap, backRun, backRoom, inDoorPath, doorPath, clearOfDoor, goodsStrips } from './common';
 import { smokeStain } from '../kit/wear';
 import { wornLane } from './heroes/pennDress';
 
@@ -140,7 +140,7 @@ export function genDiner(c: GenCtx, coffee = false) {
   const doorLeft = s.doorX < (s.x0 + s.x1) / 2;
   const side: 'x0' | 'x1' = doorLeft ? 'x1' : 'x0';
   const slice = coffee && /^b\d+s\d+$/.test(c.unit.id);
-  let zStart = s.z0 + 1.5; const zEnd = s.z1 - (s.backCell === null ? 1.4 : 0.6);
+  let zStart = s.z0 + 1.5; const zEnd = s.z1 - Math.max(backGap(s, side), s.backCell === null ? 1.4 : 0.6);
   const seat = r.pick([M.vinylRed, M.vinylGreen, M.vinylBrown, M.vinylOrange]);
   const formica = r.pick([M.formicaCream, M.formicaTeal, tint(M.formicaCream, '#c9c2b0')]), top = c.k.grade >= 3 ? tint(M.formicaCream, '#e6dcc4', { p: 0 }) /* pale boomerang Formica (kept/pristine; oversight 10 Dec: plain white read as no material) */ : formica;
   const front = r.pick([M.formicaRed, M.steel, tint(M.formicaRed, '#7a4a2a'), M.subway]);
@@ -153,7 +153,7 @@ export function genDiner(c: GenCtx, coffee = false) {
   if (freeW >= 2.6) {
     // booth row along the opposite wall
     const len = 1.85; const along = side === 'x1' ? 1 : -1;
-    for (let z = s.z0 + 1.6; z + len < s.z1 - 0.5; z += len) {
+    for (let z = s.z0 + 1.6; z + len < s.z1 - Math.max(0.5, backGap(s, side === 'x1' ? 'x0' : 'x1')); z += len) {
       P.booth(k, { x: bx + along * 0.6, z, yaw: 0 }, len, seat, top);
       if (r.chance(0.4)) k.slot('customer_booth', bx + along * 0.6, 0, z + 0.36, 0, { pose: 'sit', seat: 0.5 });
       if (r.chance(0.5)) P.pendant(k, bx + along * 0.6, z + len / 2, s.H, Math.min(1.4, s.H - 2.0), 0.9, M.enamelCream);
@@ -164,7 +164,7 @@ export function genDiner(c: GenCtx, coffee = false) {
   P.payphone(k, wallFrame(s, side === 'x1' ? 'x0' : 'x1', s.z1 - s.z0 - 0.7, 0));
   P.wallClock(k, (s.x0 + s.x1) / 2, 2.6, s.z1 - 0.02, 0, -1);
   if (c.era !== 'modern' && s.H > 3.3) P.ceilingFan(k, (s.x0 + s.x1) / 2, (s.z0 + s.z1) / 2, s.H);
-  if (r.chance(0.5)) P.jukebox(k, wallFrame(s, 'z1', side === 'x1' ? 0.6 : W - 1.4, 0.32));
+  if (r.chance(0.5)) { const q = backRun(s, side === 'x1' ? 0.18 : W - 1.02, 0.84, 0.84); if (q) P.jukebox(k, wallFrame(s, 'z1', q[0] + 0.42, 0.32)); }
   const neon = r.pick([M.neonRed, M.neonPink, M.neonBlue]); if (!slice) P.neonSign(k, (s.windows[0]?.[0] ?? s.x0 + 0.5) + 0.9, 2.2, 0.35, 1.4, neon);
   backRoom(c, s, s.backCell !== null ? 'kitchen' : 'storage');
   c.k.slot('waitress', freeW < 2.6 ? bx + (side === 'x1' ? 0.62 : -0.62) : (s.x0 + s.x1) / 2, 0, (s.z0 + s.z1) / 2, 0);
@@ -236,7 +236,7 @@ export function genBar(c: GenCtx) {
   const W = s.x1 - s.x0;
   const doorLeft = s.doorX < (s.x0 + s.x1) / 2;
   const side: 'x0' | 'x1' = doorLeft ? 'x1' : 'x0';
-  const zStart = s.z0 + 1.2, zEnd = s.z1 - (s.backCell === null ? 1.6 : 0.8);
+  const zStart = s.z0 + 1.2, zEnd = s.z1 - Math.max(backGap(s, side), s.backCell === null ? 1.6 : 0.8);
   counterRun(c, s, side, zStart, zEnd, { seat: r.pick([M.vinylRed, M.vinylBrown, M.black]), top: M.woodDark, front: r.pick([M.paneling, M.woodDark, M.vinylRed]), backBar: 'bar', aisle: 0.8 });
   // dim lighting: a few pendants over the bar, wall sconces
   const lx = side === 'x1' ? s.x1 - 1.6 : s.x0 + 1.6;
@@ -246,6 +246,7 @@ export function genBar(c: GenCtx) {
   if (freeW > 1.4) {
     // deuce tables along the other wall, or booths in a deep room
     for (let z = s.z0 + 1.8; z < s.z1 - 1.2; z += 1.9) {
+      if (z + 1.8 > s.z1 - backGap(s, side === 'x1' ? 'x0' : 'x1') && backGap(s, side === 'x1' ? 'x0' : 'x1')) break;
       if (r.chance(0.5) && freeW > 2.3) { P.booth(k, { x: ox + inward * 0.6, z, yaw: 0 }, 1.8, M.vinylRed, M.woodDark); z += 0.1; }
       else { const x = ox + inward * 0.7; P.table(k, { x, z: z + 0.5, yaw: 0 }, 0.6, 0.6, M.woodDark, 0.74, M.black); P.chair(k, { x: x + inward * 0.45, z: z + 0.5, yaw: inward > 0 ? -Math.PI / 2 : Math.PI / 2 }); }
       k.light(ox + inward * 0.1, 2.0, z + 0.8, [1, 0.7, 0.42], 0.55, 'bulb');
@@ -281,7 +282,7 @@ export function genDeli(c: GenCtx, bodega = false) {
     k.marker('shop', side === 'x1' ? s.x1 - 2.4 : s.x0 + 2.4, 0, s.z0 + 1.5 + len / 2, 'deli counter');
     // hanging salamis over the case
     for (let z = s.z0 + 1.8; z < s.z0 + 1.5 + len; z += 0.25) k.cyl(side === 'x1' ? s.x1 - 0.95 : s.x0 + 0.95, s.H - 1.3 - r.range(0, 0.3), z, 0.04, 0.45, tint(M.paper, '#7a3a2a'), 6);
-    P.cooler(k, wallFrame(s, 'z1', side === 'x1' ? 0.2 : W - 2.6, 0.72), Math.min(2.4, W - 0.6), { goods: 'soda' });
+    { const q = backRun(s, side === 'x1' ? 0.2 : W - 2.6, Math.min(2.4, W - 0.6)); if (q) P.cooler(k, wallFrame(s, 'z1', q[0], 0.72), q[1], { goods: 'soda' }); }
     P.register(k, { x: side === 'x1' ? s.x1 - 1.0 : s.x0 + 1.0, z: s.z0 + 1.2, yaw: side === 'x1' ? Math.PI / 2 : -Math.PI / 2 }, 0.92);
   } else {
     const cf = wallFrame(s, side, side === 'x1' ? D - 2.6 : 0.4, 0.62 + 0.9);

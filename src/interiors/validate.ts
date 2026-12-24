@@ -79,8 +79,9 @@ export function validateBuilt(b: BuiltInterior, o: { floatTol?: number; maxPerKi
     if (c.variant || c.outdoor || Math.abs(c.box[1]) <= 0.3 || /shaft|lift|void|atrium/i.test(c.name)) continue;
     const [x0, y0, z0, x1, y1, z1] = c.box, mx = (x1 - x0) * 0.3, mz = (z1 - z0) * 0.3, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
     const held = (x: number, z: number) => b.colliders.some((k) => { const dx = x - k.c[0], dz = z - k.c[2], cy = Math.cos(k.yaw || 0), sy = Math.sin(k.yaw || 0); const ax = dx * cy - dz * sy, az = dx * sy + dz * cy; if (Math.abs(ax) > k.h[0] + 0.02 || Math.abs(az) > k.h[2] + 0.02) return false; const hy = k.h[1] + Math.abs(Math.sin(k.pitch ?? 0)) * k.h[2]; return k.c[1] + hy >= y0 - 0.25 && k.c[1] + hy <= y1 - 1.0; });
-    const miss = [...(/stair/i.test(c.name) ? [] : [[cx, cz]]), [x0 + mx, z0 + mz], [x1 - mx, z0 + mz], [x0 + mx, z1 - mz], [x1 - mx, z1 - mz]].filter(([x, z]) => !held(x, z));
-    if (miss.length) out.push({ kind: 'support', cell: c.name, at: [+miss[0][0].toFixed(2), +y0.toFixed(2), +miss[0][1].toFixed(2)], detail: `${miss.length}/5 floor samples have no collider under them (the player falls through)` });
+    // a roof stairhead ('bulkhead') has its floor at the door end only: the rest is the well the stair comes up through
+    const pts = c.name === 'bulkhead' ? [[cx, z0 + 0.3], [x0 + mx, z0 + 0.3], [x1 - mx, z0 + 0.3]] : [...(/stair/i.test(c.name) ? [] : [[cx, cz]]), [x0 + mx, z0 + mz], [x1 - mx, z0 + mz], [x0 + mx, z1 - mz], [x1 - mx, z1 - mz]], miss = pts.filter(([x, z]) => !held(x, z));
+    if (miss.length) out.push({ kind: 'support', cell: c.name, at: [+miss[0][0].toFixed(2), +y0.toFixed(2), +miss[0][1].toFixed(2)], detail: `${miss.length}/${pts.length} floor samples have no collider under them (the player falls through)` });
   }
   const dbg = b.debug; if (!dbg) return out;
   // glass boxes (shelves, case tops) are supports but are not checked themselves: they follow the props, index >= nP

@@ -21,14 +21,17 @@ export function coreLayout(u: UnitRec, b: Pick<BuildingIdx, 'floors' | 'top' | '
   const x0 = PARTY_INSET, x1 = u.w - PARTY_INSET, ze = u.d - PARTY_INSET;
   const floors = Math.max(2, b.floors || 2);
   const roofY = Math.max(floors * 2.7, b.top - u.y);
-  const fh = Math.min(4.6, Math.max(2.7, roofY / floors));
+  const fh = Math.min(5.4, Math.max(2.7, roofY / floors));   // (capped at 4.6, the stairs of 38 tall-storied buildings stopped up to a flight short of the roof)
   const steps = Math.max(12, Math.round(fh / 0.19)), perFlight = Math.ceil(steps / 2);
   let run = perFlight * 0.25, landing = 1.05;
   let vest = 1.6;
   // shallow cores: tighten landings, vestibule and tread
   const need = WALL_T + vest + 1.2 + landing * 2 + run;
   if (need > u.d) { landing = 0.9; vest = 1.3; run = perFlight * 0.23; }
-  const zs = Math.max(WALL_T + vest + 0.8, ze - (landing * 2 + run));
+  let zs = Math.max(WALL_T + vest + 0.8, ze - (landing * 2 + run));
+  // a building too shallow even for that (one stair in 27): a short vestibule, small landings and steep treads, so the flight
+  // stays inside the rear wall (it ran out through it, and nobody could climb past the first floor)
+  if (ze - zs < landing * 2 + run - 0.05) { landing = 0.75; vest = 1.0; zs = Math.max(WALL_T + vest + 0.55, ze - (landing * 2 + perFlight * 0.2)); run = Math.min(perFlight * 0.2, Math.max(0.8, ze - zs - landing * 2)); }
   const flightW = Math.min(1.25, (x1 - x0 - 0.08) / 2);
   return { x0, x1, zs, ze, landing, run, flightW, floors, fh, roofY, vest, stairs: true, roof: b.roof };
 }

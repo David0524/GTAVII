@@ -57,13 +57,20 @@ export function genArden(c: GenCtx) {
   k.at(0, () => {
     const tx0 = barX + 2.1, tx1 = u.w - PARTY - 1.75;
     const spots: [number, number][] = [[tx0, WALL_T + 2.6], [tx1, WALL_T + 4.6], [tx0 + 0.3, Math.min(zl - 2.4, WALL_T + 6.4)]];
-    for (const [tx, tz] of spots) {
+    let tina: [number, number, number, number] | null = null;   // [score, x, z, yaw]
+    for (const [q3, [tx, tz]] of spots.entries()) {
       if (tx1 - tx0 < 0.6 && tx === tx1) continue;
       const f = { x: tx, z: tz, yaw: k.wr.range(-0.2, 0.2) };
       P.table(k, f, 0.7, 0.7, tint(M.woodDark, '#4a3424'), 0.74, M.black); W.tableDressing(k, f, 0.7, 0.7, 0.74);
       G.bb(k, f, -0.06, 0.74, -0.06, 0.06, 0.765, 0.06, M.glass, 0.01);                                          // ashtray
-      for (const a of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) { if (k.wr.chance(0.25)) continue; const [cx, cz] = P.toWorld(f, Math.sin(a) * 0.55, -Math.cos(a) * 0.55); P.chair(k, { x: cx, z: cz, yaw: f.yaw + a + Math.PI + k.wr.range(-0.3, 0.3) }, M.woodDark, M.vinylBrown);  k.slot('public_guest_lobby', cx, 0, cz, Math.atan2(tx - cx, tz - cz), { pose: 'sit', seat: 0.46, tag: 'drinking' }); }
+      for (const a of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) { if (k.wr.chance(0.25)) continue; const [cx, cz] = P.toWorld(f, Math.sin(a) * 0.55, -Math.cos(a) * 0.55); P.chair(k, { x: cx, z: cz, yaw: f.yaw + a + Math.PI + k.wr.range(-0.3, 0.3) }, M.woodDark, M.vinylBrown);
+        const yaw = Math.atan2(tx - cx, tz - cz), seat = () => k.slot('public_guest_lobby', cx, 0, cz, yaw, { pose: 'sit', seat: 0.46, tag: 'drinking' });
+        // Tina's chair (M6 o1): at the back table, the one whose sitter looks past the table at Rita and the stools; nobody else takes it
+        if (q3 !== 2) { seat(); continue; }
+        const rx = x0 + 0.9 - cx, rz = (bz0 + bz1) / 2 - cz, sc = (Math.sin(yaw) * rx + Math.cos(yaw) * rz) / Math.hypot(rx, rz);
+        if (!tina || sc > tina[0]) { if (tina) k.slot('public_guest_lobby', tina[1], 0, tina[2], tina[3], { pose: 'sit', seat: 0.46, tag: 'drinking' }); tina = [sc, cx, cz, yaw]; } else seat(); }
     }
+    if (tina) k.slot('tina_table', tina[1], 0, tina[2], tina[3], { pose: 'sit', seat: 0.46 });
     P.jukebox(k, { x: barX + 2.9, z: zl - 0.35, yaw: 0 });
     P.coatRack(k, u.door.t - 1.0, WALL_T + 0.45);
   });
@@ -261,6 +268,30 @@ export function genArden(c: GenCtx) {
 }
 
 /**
+ * The old coal door (M11: where the club's money sits). Low, cast iron, two leaves in a riveted frame under a brick arch,
+ * painted over with the wall more than once and rusted through the paint; the hasp is wired. Set in the wall at z = z0, facing +z.
+ */
+function coalDoor(k: Kit, cx: number, z0: number) {
+  const IRON = tint(M.steel, '#3e342c', { wear: 1 }), RUST = tint(M.steel, '#96522a', { wear: 1 }), OLD = tint(M.paintGrey, '#8b8c70', { wear: 1 }), BR = tint(M.brick, '#7a4a3a', { wear: 1 });
+  const W = 0.41, Y0 = 0.16, Y1 = 0.94, zf = z0 + 0.004, face = zf + 0.05;
+  k.box(cx - W - 0.16, 0, z0, cx + W + 0.16, Y0 - 0.03, z0 + 0.1, tint(M.concrete, '#6a655a'), { collide: 'cover' });                         // the stone sill it stands on
+  for (const e of [-1, 1]) for (let y = Y0 - 0.03, q = 0; y < Y1; y += 0.076, q++) k.box(cx + e * (W + 0.13) - (q % 2 ? 0.075 : 0.055), y, zf, cx + e * (W + 0.13) + (q % 2 ? 0.055 : 0.075), y + 0.066, zf + 0.022, BR, { occlude: false });   // toothed brick jambs
+  for (let q = -6; q <= 6; q++) { const a = q * 0.085, r = 1.1, y = Y1 + 0.13 - r + Math.cos(a) * r; k.obox(cx + Math.sin(a) * r * 0.98, y, zf + 0.013, 0.034, 0.085, 0.013, 0, BR, { occlude: false }); }   // a flat arch of bricks on end
+  k.box(cx - W - 0.05, Y0 - 0.03, zf, cx + W + 0.05, Y0 + 0.03, face + 0.01, IRON, { occlude: false }); k.box(cx - W - 0.05, Y1 - 0.02, zf, cx + W + 0.05, Y1 + 0.04, face + 0.01, IRON, { occlude: false });
+  for (const e of [-1, 1]) k.box(cx + e * (W + 0.02) - 0.03, Y0, zf, cx + e * (W + 0.02) + 0.03, Y1, face + 0.01, IRON, { occlude: false });
+  k.box(cx - W, Y0, zf, cx + W, Y1, zf + 0.006, M.black, { occlude: false });                                                         // the dark behind the crack
+  for (const e of [-1, 1]) { const a = cx + e * 0.006, b = cx + e * (W - 0.012);
+    k.box(Math.min(a, b), Y0 + 0.034, zf, Math.max(a, b), Y1 - 0.024, face - 0.012, OLD, { occlude: false });                                 // the leaf
+    for (const y of [Y0 + 0.17, Y1 - 0.18]) { k.box(Math.min(cx + e * 0.07, b), y - 0.022, face - 0.012, Math.max(cx + e * 0.07, b), y + 0.022, face - 0.003, RUST, { occlude: false }); k.cyl(cx + e * (W - 0.004), y - 0.045, face + 0.008, 0.014, 0.09, IRON, 8); for (const t of [0.12, 0.22, 0.32]) k.bbox(cx + e * t, y, face, 0.009, 0.009, 0.006, 0, IRON, 0.005); }   // strap hinges
+    for (const t of [0.05, 0.36]) k.box(cx + e * t - 0.012, Y0 + 0.04, face - 0.012, cx + e * t + 0.012, Y1 - 0.03, face - 0.006, OLD, { occlude: false }); }
+  for (const [x, y] of [[-W - 0.02, 0.3], [-W - 0.02, 0.55], [-W - 0.02, 0.8], [W + 0.02, 0.3], [W + 0.02, 0.55], [W + 0.02, 0.8], [-0.25, Y1 + 0.01], [0, Y1 + 0.01], [0.25, Y1 + 0.01], [-0.25, Y0], [0, Y0], [0.25, Y0]]) k.bbox(cx + x, y, face + 0.013, 0.012, 0.012, 0.007, 0, RUST, 0.006);   // rivets
+  k.box(cx - 0.09, 0.545, face - 0.004, cx + 0.1, 0.575, face + 0.006, IRON, { occlude: false }); k.tube([cx + 0.03, 0.53, face + 0.012], [cx + 0.03, 0.59, face + 0.012], 0.011, IRON, 6); k.tube([cx + 0.03, 0.59, face + 0.014], [cx + 0.055, 0.5, face + 0.016], 0.003, RUST, 4);   // the hasp, its staple and a twist of wire
+  const flake: [number, number, number, number][] = [[-0.28, 0.24, 0.09, 0.05], [0.27, 0.27, 0.1, 0.07], [-0.12, 0.4, 0.05, 0.08], [0.2, 0.66, 0.07, 0.05], [-0.3, 0.68, 0.05, 0.07]];
+  for (const [x, y, rx, ry] of flake) k.wallBlob(face - 0.0105, 1, cx + x, y, rx, ry, RUST, 0.45, 12, undefined, 'z');                               // rust through the paint
+  k.marker('prop', cx, 0, z0 + 0.45, 'old coal door (painted shut)', { yaw: Math.PI });
+}
+
+/**
  * The trunk room off the foot of the back stairs: where a residential hotel keeps what its guests left behind, and the linen.
  * The back stairs scenes (M11, M23, the side pieces) play here: the middle is clear, three metres across, with three places to
  * stand. Its rolls are its own, so nothing built after it moves.
@@ -282,7 +313,8 @@ function trunkRoom(k: Kit, svc: number, sx0: number, sz0: number, H: number) {
   for (let z = z0 + 0.1, q = 0; z < z1 - 0.7; q++) { const w = [0.95, 0.8, 1.05][q % 3], h = [0.56, 0.5, 0.6][q % 3]; if (z + w > z1 - 0.1) break; trunk(x0 + 0.32, 0, z + w / 2, w, h, 0.54, tint(M.vinylBrown, T[q % 5], { wear: 0.8 })); trunk(x0 + 0.28, h + 0.006, z + w / 2 + 0.04, w * 0.72, 0.24, 0.42, tint(M.vinylBrown, T[(q + 2) % 5], { wear: 0.8 })); if (q !== 1) trunk(x0 + 0.27, h + 0.252, z + w / 2, w * 0.56, 0.17, 0.36, tint(M.fabricBrown, T[(q + 3) % 5], { wear: 0.8 })); z += w + 0.06; }
   P.shelves(k, { x: x1 - 2.45, z: z1 - 0.46, yaw: 0 }, 2.0, { goods: 'folded', h: 2.0, levels: 5, d: 0.42 });
   { const cx = x1 - 0.5, cz = z0 + 0.42; k.box(cx - 0.42, 0.16, cz - 0.3, cx + 0.42, 0.78, cz + 0.3, tint(M.fabricCamel, '#b8a888', { wear: 0.9 }), { collide: 'cover' }); k.box(cx - 0.44, 0.76, cz - 0.32, cx + 0.44, 0.8, cz + 0.32, tint(M.steel, '#6a6c68'), { occlude: false }); k.bbox(cx, 0.84, cz, 0.36, 0.12, 0.24, 0.1, tint(M.enamelWhite, '#cfc8b8'), 0.08); for (const sx of [-1, 1]) for (const sz of [-1, 1]) k.cyl(cx + sx * 0.34, 0, cz + sz * 0.22, 0.03, 0.16, M.black, 8); }
-  P.bareBulb(k, (x0 + x1) / 2 + 0.3, (z0 + z1) / 2, H, 3.4); k.artSlot('notice', (x0 + x1) / 2 - 0.3, 1.6, z0 + 0.012, 0.36, 0.28, 0, 1);
+  P.bareBulb(k, (x0 + x1) / 2 + 0.3, (z0 + z1) / 2, H, 3.4); k.artSlot('notice', (x0 + x1) / 2 - 0.62, 1.6, z0 + 0.012, 0.36, 0.28, 0, 1);
+  coalDoor(k, (x0 + x1) / 2 + 0.18, z0);
   const mx = (x0 + x1) / 2 + 0.35, mz = (z0 + z1) / 2 - 0.1;
   k.slot('back_stairs_a', mx - 0.55, 0, mz, Math.PI / 2); k.slot('back_stairs_b', mx + 0.55, 0, mz + 0.1, -Math.PI / 2); k.slot('back_stairs_c', mx, 0, mz - 0.7, 0);   // empty unless a scene fills them
   k.use(pv); [a.s, b.s] = keep;

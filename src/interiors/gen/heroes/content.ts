@@ -242,6 +242,9 @@ const CLOSE_AT: Record<string, number> = { 'interior.abend_bail': 8.5, 'interior
 /** Rooms whose floor is the trade itself (chairs, showroom): no mid-floor islands. */
 const NO_MID = new Set(['interior.telegraph_office', 'interior.taxi_bureau', 'interior.abend_bail', 'interior.moss_barbers', 'interior.beauty_shop', 'interior.kallis_salon', 'interior.krause_hardware', 'interior.marty_back_room']);
 
+/** Rooms whose back is staff only: the bondsman's, the hack bureau's and the telegraph counter, the betting windows. */
+const CLOSED_BACK = new Set(['interior.abend_bail', 'interior.taxi_bureau', 'interior.telegraph_office', 'interior.teletrack']);
+
 /** Generator for every content hero: base kind, then the signature dressing in the main cell. */
 export function genContentHero(c: GenCtx) {
   const id = c.unit.hero ?? '', spec = CONTENT_HEROES[id];
@@ -261,6 +264,8 @@ export function genContentHero(c: GenCtx) {
       k.artSlot('notice', dx0 + 0.45, b[1] + 1.55, zc - 0.03, 0.22, 0.14, 0, -1);   // EMPLOYEES ONLY
       b = [b[0], b[1], b[2], b[3], b[4], zc] as Box;
     }
+    // behind a public counter or a closed partition: nobody gets to the back room, so nothing there is offered to them
+    if (CLOSED_BACK.has(id)) for (let q = c.k.markers.length - 1; q >= 0; q--) if (/^(office safe|back room)$/.test(c.k.markers[q].name ?? '')) c.k.markers.splice(q, 1);
     if (d) d(c.k, b, c);
     if (set) dressSet(c.k, set, b, !NO_MID.has(id));   // the category layer after the signature props, so its floor items avoid them
     c.k.use(prev);
