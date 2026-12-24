@@ -1,6 +1,6 @@
 # ICT-FaceKit (USC Institute for Creative Technologies): MIT License
 
-Used for: the baked head of lead_delphine (lead_delphine.bin and its textures). The head is a synthesised identity (hand-chosen coefficients on the ICT-FaceKit Light identity modes), never fitted to any real person. Textures are our own procedural work. Source: https://github.com/ICT-VGL/ICT-FaceKit
+Used for: the baked cast heads (lead_delphine, lead_*_ict_*, lead_cast_*, ict_*), face_shapes.bin (expression shapes) and the haircuts laid on its scalp (../hair). The head is a synthesised identity (hand-chosen coefficients on the ICT-FaceKit Light identity modes), never fitted to any real person. Textures are our own procedural work. Source: https://github.com/ICT-VGL/ICT-FaceKit
 
 ```
 MIT License

@@ -66,6 +66,12 @@ export function packVertexBuffers(geo: THREE.BufferGeometry): THREE.BufferGeomet
 export function* packVertexBuffersSteps(geo: THREE.BufferGeometry): Generator<void, THREE.BufferGeometry> {
   let t0 = performance.now();
   if ((geo.userData as { packed?: boolean }).packed) return geo;
+  // a head whose face moves (face/FaceRig.ts rewrites them): position and normal in a small buffer of their own
+  if ((geo.userData as { faceMoves?: boolean }).faceMoves && geo.attributes.position.array instanceof Float32Array && !(geo.attributes.position as unknown as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute) {
+    const n = geo.attributes.position.count, P = geo.attributes.position.array as Float32Array, N = geo.attributes.normal.array as Float32Array, d = new Float32Array(n * 6), b = new THREE.InterleavedBuffer(d, 6);
+    for (let v = 0; v < n; v++) for (let c = 0; c < 3; c++) { d[v * 6 + c] = P[v * 3 + c]; d[v * 6 + 3 + c] = N[v * 3 + c]; }
+    b.setUsage(THREE.DynamicDrawUsage); geo.setAttribute('position', new THREE.InterleavedBufferAttribute(b, 3, 0)); geo.setAttribute('normal', new THREE.InterleavedBufferAttribute(b, 3, 3));
+  }
   const names = Object.keys(geo.attributes).filter((n) => {
     const a = geo.attributes[n] as THREE.BufferAttribute;
     return !(a as unknown as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute && a.array instanceof Float32Array && !(a as unknown as { isInstancedBufferAttribute?: boolean }).isInstancedBufferAttribute;
