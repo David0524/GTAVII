@@ -26,7 +26,7 @@ function lion(k: Kit, s: number, d: number, lod: Lod) {
   k.box(M, s - 1.28, s + 1.28, 1.52, 1.72, d - 2.43, d + 2.23, [], 1, 0.6); const n = lod ? 8 : 14, y = 1.7;
   const loft = (p: [number, number, number, number, number][]) => { // rings across the body: d, center y, half width, half height, s offset
     const ring = ([z, cy, rx, ry, o]: number[]) => Array.from({ length: n + 1 }, (_, i) => { const h = (i / n) * Math.PI * 2; return [s + o + rx * Math.cos(h), Math.max(y, y + cy + ry * Math.sin(h)), d + z] as V3; });
-    for (let i = 0; i + 1 < p.length; i++) k.strip(R, ring(p[i + 1]), ring(p[i])); };
+    for (let i = 0; i + 1 < p.length; i++) k.strip(R, ring(p[i]), ring(p[i + 1])); };
   paint(CARVED, 0.95); loft([[-1.75, 0.5, 0.1, 0.15, 0], [-1.6, 0.55, 0.5, 0.55, 0], [-1.1, 0.6, 0.62, 0.62, 0], [-0.3, 0.65, 0.5, 0.58, 0], [0.4, 0.9, 0.55, 0.85, 0], [0.75, 1.1, 0.5, 0.85, 0], [0.95, 1.2, 0.3, 0.5, 0]]); // haunch, flank, chest
   paint(CARVED, 0.8); loft([[0.35, 1.5, 0.2, 0.3, 0], [0.55, 1.55, 0.58, 0.68, 0], [0.85, 1.6, 0.6, 0.7, 0], [1.05, 1.62, 0.42, 0.5, 0]]); // the mane
   paint(CARVED, 1); loft([[1.0, 1.66, 0.34, 0.38, 0], [1.25, 1.62, 0.29, 0.31, 0], [1.45, 1.5, 0.19, 0.19, 0], [1.55, 1.48, 0.05, 0.08, 0]]); // face and muzzle
@@ -40,6 +40,7 @@ const ring = (k: Kit, g: Group, w: number, d: number, lod: Lod) => {
 };
 /** entablature, cornice and parapet; the same line round the whole building */
 function crown(k: Kit, len: number, proj: number, lod: Lod) {
+  if (lod < 2) for (let s = 0.4; s < len - 1.5; s += 1.2 + rnd() * 2.6) { const w = 0.6 + rnd() * 1.6; if (rnd() < 0.7) runs(k, s, Math.min(len - 0.1, s + w), Y.top - 0.32, 1.6 + rnd() * 0.3, 0.9, 0.02); if (rnd() < 0.6) runs(k, s, Math.min(len - 0.1, s + w), 17.9, 2 + rnd() * 3.5, 0.9, 0.022); }
   paint(null, 0.95); k.wall(M, 0, len, Y.ent, 17.9); band(M, len, 17.9, Y.cornice, proj, { dent: 0.6 }); paint(null, 0.9); k.wall(M, 0, len, Y.cornice, Y.top); k.box(M, -0.04, len + 0.04, Y.top - 0.3, Y.top + 0.05, -0.3, 0.16, ['bottom'], 1, 0.5);
   if (lod < 2) { k.box(M, 0, len, Y.ent, Y.ent + 0.5, 0, 0.18, ['back'], 1, 0.5); const n = Math.max(1, Math.round(len / 3)); paint(null, 0.5); for (let j = 0; j < n; j++) k.wall(M, ((j + 0.14) * len) / n, ((j + 0.86) * len) / n, Y.cornice + 0.55, Y.top - 0.5, 0.012); } // the balustrade's dark gaps, flat
 }
@@ -61,7 +62,7 @@ function build(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
         paint(null, 1); ring(k, q, 0.6, 0.22, lod); paint([1, 0.8, 0.5], 0.9); k.lathe('globe', [m, 7.2, -1.7], [0, -1, 0], [[0.05, -0.5], [0.34, 0], [0.3, 0.5], [0.05, 0.75]], lod ? 6 : 10, [false, true]); paint(BRONZE, 1); k.bar(R, [m, 7.7, -1.7], [m, 12.5, -1.7], 0.04); }
       for (const q of [c - 1.5 * step, c - 0.5 * step, c + 0.5 * step, c + 1.5 * step]) { const e = Math.min(len - 1.75, Math.max(1.75, q)); paint(null, 0.9); k.box(M, e - 1.7, e + 1.7, FOOT, 2.6, 0, 1.75, ['back', 'bottom'], 1, 0.7); for (const o of [-0.85, 0.85]) column(k, e + o, 0.9, 2.6, Y.ent, 0.58, lod); }
       paint(null, 0.95); k.box(M, 0, len, Y.ent, 17.9, 0, 1.75, ['back'], 1, 0.6); const f = k.f; k.f = { ...f, ox: f.ox + f.nx * 1.75, oz: f.oz + f.nz * 1.75 }; band(M, len, 17.9, Y.cornice, 1.1, { dent: 0.6 }); k.f = f; k.box(M, 0, len, 17.9, Y.cornice, 0, 1.75, ['back', 'front', 'bottom']); // (the cornice's ends)
-      k.box(M, 0.3, len - 0.3, Y.cornice, 24.4, -1.2, 0.3, ['bottom'], 1, 0.8); if (lod < 2) { k.box(M, 0.1, len - 0.1, 24.1, 24.6, -1.4, 0.55, ['bottom'], 1, 0.4); paint([0.12, 0.11, 0.1], 1); letters(k, R, 'THE PUBLIC LIBRARY', c, 21.6, 0.31, 0.95, 0.01, 2, 0.25);
+      k.box(M, 0.3, len - 0.3, Y.cornice, 24.4, -1.2, 0.3, ['bottom'], 1, 0.8); if (lod < 2) { k.box(M, 0.1, len - 0.1, 24.1, 24.6, -1.4, 0.55, ['bottom'], 1, 0.4); paint([0.12, 0.11, 0.1], 1); letters(k, R, 'THE PUBLIC LIBRARY', c, 16.55, 1.77, 0.8, 0.01, 2, 0.35); for (let j = 0; j < 7; j++) runs(k, 1.5 + j * 3.6, 3 + j * 3.6, 24, 3.6, 0.9, 0.312);
         for (const q of [c - 1.5 * step, c - 0.5 * step, c + 0.5 * step, c + 1.5 * step]) for (const o of [-0.85, 0.85]) { const e = Math.min(len - 1.75, Math.max(1.75, q)) + o; paint(CARVED, 0.9); k.lathe(R, [e, Y.cornice, 1.05], [0, 1, 0], [[0.42, 0], [0.45, 0.5], [0.33, 1.6], [0.44, 2.3], [0.36, 2.75], [0.12, 2.9], [0.21, 3.1], [0.18, 3.4], [0.03, 3.5]], lod ? 7 : 12, [false, true]); } }
       for (const e of [-1, 1]) lion(k, c + e * 11.6, 6.6, lod);
     } else if (S.kind === 'cheek') { paint(null, 0.88); k.wall(M, 0, len, FOOT, Y.ent); crown(k, len, 0.5, lod); if (lod < 2) runs(k, 0.6, len - 0.6, Y.ent, 9, 0.7, 0.01);
@@ -81,5 +82,5 @@ function build(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
   });
 }
 export const LIBRARY: BuildingSpec = { id: 'public_library', name: 'The Public Library', address: 'Fifth Avenue at 42nd Street', gameId: 5110, bbox: [-149.3, -55, -1525, -1410], collapse: 'faces', floors: [{ kind: 'single', h: Y.top }], cornice: { h: 0, proj: 0 }, roofH: Y.top, reveal: 0.4,
-  tint: { limestone_smooth: [0.86, 0.87, 0.87] }, seat: [[-62.5, -1466]], ownSigns: true, faces: SIDES.map(({ a, b }) => ({ a, b, kind: 'street' as const })), build };
+  tint: { limestone_smooth: [0.72, 0.73, 0.72] }, seat: [[-62.5, -1466]], ownSigns: true, faces: SIDES.map(({ a, b }) => ({ a, b, kind: 'street' as const })), build };
 export const LIBRARY_GROUPS: Record<string, string[]> = { public_library: ['public_library'] };

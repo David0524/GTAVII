@@ -10,6 +10,7 @@ surface, map outline and skyline in one step.
 | The Velvet Moon, 3839 | 54.6 m | 26 m | Six storeys, sourced |
 | The Gilded Lyre, 795 | 32.7 m stand-in | 21.5 m | Assumed |
 | The Palisade, 813 | 50.2 m stand-in | 18 m | Assumed |
+| Fifth Ave & W 40th, 4246, 4247, 4251 | The 122 m bank tower of 1984 | Knox Building 45 m; older houses of about 28 m beside it | The tower's date is sourced ([Wikipedia](https://en.wikipedia.org/wiki/452_Fifth_Avenue)); **the 28 m are assumed** |
 
 **Mind these**
 - The Royal Cafeteria is a room inside 3842 today. Its door is at x -897.52, z -1502.03. After the cut it stands in the part `eighth_cafeteria`,
