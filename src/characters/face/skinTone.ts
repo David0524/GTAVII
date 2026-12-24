@@ -20,5 +20,8 @@ export function labToHex(L: number, a: number, b: number): string {
 /** what a sheet's skin colour reflects; flush 0..1 adds red (a ruddy face) */
 export function skinAlbedo(sheet: string, flush = 0): string {
   if (SHEET_TONE) return sheet; const [L, a, b] = hexToLab(sheet);
-  return labToHex(17.5 + 0.655 * L, a * 0.5 + 6.5 + 4 * flush, b * 0.5 + 8.5);
+  // deep skin holds less red and yellow than the chart's dark patch, or it reads as terracotta in daylight (NIST's darkest measured arms,
+  // docs/refs/faces.md 2.2: about a* 12, b* 13 at L* 43, and falling below that). ?terracotta: as before
+  const L2 = 17.5 + 0.655 * L, k = typeof location !== 'undefined' && location.search.includes('terracotta') ? 1 : 1 - 0.27 * Math.min(1, Math.max(0, (50 - L2) / 15));
+  return labToHex(L2, (a * 0.5 + 6.5) * k + 4 * flush, (b * 0.5 + 8.5) * k);
 }

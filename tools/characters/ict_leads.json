@@ -573,7 +573,8 @@
    "Female_Adult_03",
    1
   ],
-  "lipSat": 0.75
+  "lipSat": 0.75,
+  "neckCut": 0.15
  },
  "cast_mei_lin_chow": {
   "c": [
@@ -664,7 +665,8 @@
    "Male_Adult_03",
    0
   ],
-  "lipSat": 0.75
+  "lipSat": 0.75,
+  "neckCut": 0.15
  },
  "cast_albertine_cho": {
   "c": [

@@ -184,7 +184,7 @@ if job.get('freckles'):
     fk = ss(0.72, 0.84, vnoise(p * 420 + 3)) * (0.4 + 0.6 * vnoise(p * 60)) * np.clip(bloodM * 1.6, 0, 1); col *= 1 - (float(job['freckles']) * fk)[:, None] * np.array([0.25, 0.42, 0.5])[None]
 if SK_:
     # deep skin: redness shows less, light and dark marks as much
-    wd = SK_['wide'] * np.array([1, .8, .7]) * (0.55 + 0.45 * fair); col = col * np.exp(np.clip(wd, -.5, .4) + np.clip(SK_['hi'], -.9, .6) * (1 - 0.0 * lipM[:, None]) * (1 - .5 * hairM[:, None]))
+    wv_ = SK_['wide']; wl_ = (wv_ @ np.array([.3, .6, .1]))[:, None]; wd = wl_ * (1.5 - .5 * fair) + (wv_ - wl_) * np.array([1, .8, .7]) * (0.55 + 0.45 * fair); col = col * np.exp(np.clip(wd, -.5, .4) + np.clip(SK_['hi'], -.9, .6) * (1 - 0.0 * lipM[:, None]) * (1 - .5 * hairM[:, None]))
     lipC = lipC * np.exp(np.clip(SK_['hi'], -.5, .4))
 col = col * (1 - lipM[:, None]) + lipC * lipM[:, None]
 # brows: strands along the arc
@@ -263,6 +263,19 @@ if det:
 else:
     H_detail = np.zeros(N)
 
+# the lids' rims (within 1.3 mm of the eye's opening): pink and wet, a bright thread where the tears stand; the nostrils' mouths dark
+rimM = np.zeros(N)
+if SK_:
+    near_ = np.nonzero(isF & (v > .66) & (v < .77) & (np.abs(np.abs(u - .5) - .15) < .1))[0]
+    for side_ in 'LR':
+        q_ = np.array(job['lids'][side_], np.float64).reshape(-1, 3)
+        if not len(q_): continue
+        c_ = q_.mean(0); q_ = q_[np.argsort(np.arctan2(q_[:, 1] - c_[1], q_[:, 0] - c_[0]))]; q_ = np.concatenate([q_ + (np.roll(q_, -1, 0) - q_) * t_ for t_ in np.linspace(0, 1, 8, endpoint=False)])
+        dd_ = np.full(len(near_), 9.0)
+        for a_ in range(0, len(near_), 4000): dd_[a_:a_ + 4000] = np.sqrt(((p[near_[a_:a_ + 4000], None] - q_[None]) ** 2).sum(-1)).min(1)
+        rimM[near_] = np.maximum(rimM[near_], ss(.0019, .0007, dd_))
+    col = col * (1 - rimM[:, None]) + (base * np.array([1.12, .78, .76]) * .55 + lin('#c98a7c') * .45 * (.35 + .65 * fair))[None] * rimM[:, None]
+    nosM = np.maximum(blob(u, v, .472, .553, .011, .008), blob(u, v, .528, .553, .011, .008)) * isF; col *= (1 - .6 * nosM)[:, None]
 # other regions
 def setc(mask, c, var=0.08, f=300):
     global col
@@ -365,6 +378,7 @@ rough = rough * (1 - lipM) + (0.42 - 0.12 * lipInner) * lipM
 rough += 0.06 * (fbm(p + 9.1, 120, 2) - 0.5) * skinMask
 if SK_: rough -= np.clip(0.085 * SK_['gloss'], -.12, .14) * (1 - lipM) * isF
 rough = np.where(hairM > 0.5, 0.6, rough) - 0.12 * scarM
+rough = rough * (1 - rimM) + .16 * rimM
 rough[r == EYE] = 0.06
 rough[r == TEETH] = 0.22; rough[r == GUMS] = 0.28; rough[r == MOUTH] = 0.35; rough[r == SOCKET] = 0.25
 cav = np.ones(N)
@@ -405,7 +419,8 @@ length *= 0.45 + 0.55 * np.sin(np.pi * np.clip(fu, 0, 1)) ** 0.5   # shorter at 
 width = 0.22 * (0.25 + 0.75 * t)
 a = (1 - ss(width * 0.6, width, d)) * ss(1 - length - 0.05, 1 - length + 0.05, t) * inC
 a *= (h1(i + 0.71) > np.where(upper, 0.28 if man else 0.12, 0.6 if man else 0.4))                 # gaps, more on the lower lid
-oimg[..., :3] = np.where(inC[..., None], lin(job['brow'])[None, None] * 0.6, pk)
+lc_ = lin(job['brow']); lc_ = lc_ * min(1.0, .02 / max(1e-4, float(lc_ @ np.array([.3, .6, .1]))))   # (lashes stay dark when brows go white)
+oimg[..., :3] = np.where(inC[..., None], lc_[None, None] * 0.6, pk)
 oimg[..., 3] = np.clip(a * 1.15, 0, 1)
 srgbO = np.where(oimg[..., :3] <= 0.0031308, 12.92 * oimg[..., :3], 1.055 * oimg[..., :3] ** (1 / 2.4) - 0.055)
 Image.fromarray(np.clip(np.concatenate([srgbO, oimg[..., 3:]], -1) * 255 + 0.5, 0, 255).astype(np.uint8), 'RGBA').save(job['out'] + '_o.webp', 'WEBP', quality=90, exact=True)

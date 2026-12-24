@@ -17,7 +17,7 @@ WOMEN = {'delphine'} | {'cast_' + k for k in 'marjorie_kell mi_sook_baek mei_lin
 for k, v in A.items(): L[k]['skin'] = list(v); L[k]['lipSat'] = 0.75 if k in WOMEN else 0.5
 # the neck's lower edge, m under the eyes: at the old 0.125 the cut went through Teddy's and Nick's chins and left a gap under Delphine's when she bows her head;
 # Nick's thick neck stands out of his collar at 0.15
-for k, c in {'teddy_ict_a': 0.15, 'nick_ict_a': 0.137, 'delphine': 0.137}.items(): L[k]['neckCut'] = c
+for k, c in {'teddy_ict_a': 0.15, 'nick_ict_a': 0.137, 'delphine': 0.137, 'cast_mi_sook_baek': 0.15, 'cast_mei_lin_chow': 0.15}.items(): L[k]['neckCut'] = c
 # age that shows in the form: folds beside the mouth, hollows under the eyes (women past 40 read far too young without them)
 for k, (n, u) in {'eleni_varelas': (1.5, 1.5), 'mei_lin_chow': (1.4, 1.3), 'marjorie_kell': (1.2, 1.1), 'odessa_pruitt': (1.8, 1.7), 'albertine_cho': (1.8, 1.7), 'myrna_pelletier': (1.6, 1.5), 'rita_haines': (1.0, 1.0)}.items():
     L['cast_' + k]['sculpt'] = {**(L['cast_' + k].get('sculpt') or {}), 'naso': n, 'undereye': u}
