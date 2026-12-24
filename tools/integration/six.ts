@@ -103,6 +103,14 @@ try {
   };
   // the photographic sky loads its pair of pictures for the hour, then eases in by frame time: wait for it, or the hour is wrong
   const sky = () => page.waitForFunction('!__T74.atmosphere?.hdri || __T74.atmosphere.hdri.amount.value >= __T74.atmosphere.hdri.maxAmount - 0.01', undefined, { polling: 200, timeout: 180_000 }).then(() => true, () => false);
+  // a tile keeps its plain shell, without curbs and detail, until every new front on it is in; world.idle does not know about that.
+  // Says how many drawn frames it took from the arrival: a few are a picture tool's business, hundreds are a player's
+  const NEAR = `(() => { const T = __T74, H = T.world?.heroes; if (!H) return [0, 0]; const c = T.camera.position, near = [...H.heroes.values()].filter((h) => { const b = h.box ?? H.boxOf(h.id); return Math.hypot(Math.max(b[0] - c.x, 0, c.x - b[1]), Math.max(b[2] - c.z, 0, c.z - b[3])) < 120; }); return [near.filter((h) => H.heroIds.has(h.id)).length, near.length]; })()`;
+  const frontsIn = async (name: string, f0: number) => {
+    const at = await page.evaluate(NEAR) as number[], ok = await page.waitForFunction(`(([a, b]) => a >= b)(${NEAR})`, undefined, { polling: 500, timeout: 300_000 }).then(() => true, () => false), end = await page.evaluate(NEAR) as number[];
+    if (at[0] < at[1] || !ok) say(`${ok ? '' : 'FAIL '}${name}: ${at[0]} of ${at[1]} near fronts in when the tiles were idle, ${end[0]} of ${end[1]} at the picture, ${await page.evaluate(`__T74.drawnFrames - ${f0}`)} frames after arriving`);
+    if (!ok) process.exitCode = 1; return { near: end, atIdle: at };
+  };
   // baked light blends in over ~200 frames (a build without it has no `gi`): give it all its slices, and wait for the full blend
   const baked = () => page.waitForFunction('!__T74.gi || ((__T74.gi.slices = 9999), (__T74.gi.settled ?? (__T74.gi.mix === 1 && !__T74.gi.busy)) === true)', undefined, { polling: 200, timeout: 240_000 }).then(() => true, () => false);
   // what the page is doing, once a minute: a slow software GPU and a hang look the same from outside
@@ -123,11 +131,11 @@ try {
         ps[1] = +(y0 + S.at[1]).toFixed(2); ps[4] = +(Math.atan2(S.to[1] - S.at[1], Math.hypot(S.to[0] - S.at[0], S.to[2] - S.at[2])) * 180 / Math.PI).toFixed(1);
       }
       if (S.cam) { ps.splice(0, 5, ...S.cam); await page.evaluate(([x, y, z, yaw]) => { const T = (window as any).__T74; T.player.teleport(x, y - 1.6, z, yaw * Math.PI / 180); T.scene.traverse((o: any) => { if (/^character:char\.teddy_arce/.test(o.name)) o.traverse((m: any) => m.layers.disableAll()); }); }, S.cam); } // (the lead stands where the camera is: without his body, or it looks out of his head)
-      await page.evaluate((p) => (window as any).__T74.setCamera(...p), ps);
+      const arrived = await page.evaluate('__T74.drawnFrames') as number; await page.evaluate((p) => (window as any).__T74.setCamera(...p), ps);
       if (S.cam) await frames(120); // the room streams in
       // small picture while the sky eases over, streaming catches up and shadows refresh
       await frames(st === states[0] || sp !== spots[0] ? 12 : 60);
-      const a = (await sky()) && (await settle(GPU ? 900_000 : 150_000)) && (await baked());
+      let a = (await sky()) && (await settle(GPU ? 900_000 : 150_000)); const front = await frontsIn(name, arrived); a = (await settle(GPU ? 900_000 : 150_000)) && (await baked()) && a && front.near[0] >= front.near[1];
       // counts on the small picture (they do not depend on its size), then only a few full-size frames: a WebGPU one takes ~24 s here
       await cdp.send('HeapProfiler.collectGarbage'); // else the heap figure counts garbage: one build read 468 or 391 MB
       const heapMB = Math.round((await cdp.send('Runtime.getHeapUsage')).usedSize / 1048576);
@@ -156,7 +164,7 @@ try {
       await page.setViewportSize({ width: W, height: H });
       await page.waitForFunction('__T74.renderer.domElement.width > 192');
       await frames(4); const b = await settle(GPU ? 900_000 : 90_000); await frames(2);
-      const ran = await page.evaluate('__T74.backend') as string; Object.assign(info, { heapMB });
+      const ran = await page.evaluate('__T74.backend') as string; Object.assign(info, { heapMB, fronts: front });
       // a lost WebGPU device makes the game reload on WebGL2 without a word: ask what runs now, not what was asked for
       if (ran !== (GPU ? 'webgpu' : 'webgl2')) { say(`FAIL ${name}: the game runs on ${ran}, not on ${GPU ? 'webgpu' : 'webgl2'}`); process.exitCode = 1; throw new Error(`wrong backend: ${ran}`); }
       if (GPU) {
