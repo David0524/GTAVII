@@ -41,7 +41,7 @@ export function extAtlas<T extends { name: string }>(def: ExtMat, load: (base: s
 export const EXT_MATS: Record<MatKey, ExtMat> = {
   brick: { set: 'textures/exteriors/brick_red_pressed', tile: 1.4, tint: [1.86, 2.49, 2.62], normalScale: 1.2, weather: 1 },
   brick_soot: { set: 'textures/exteriors/brick_sooty', tile: 1.0, tint: [2.82, 3.85, 3.95], weather: 1 },
-  stone: { set: 'textures/exteriors/stone_trim', tile: 1.2, tint: [1.37, 1.91, 2.33], roughMul: 1.05 },
+  stone: { set: 'textures/exteriors/stone_trim', tile: 1.2, tint: [1.37, 1.91, 2.33], roughMul: 1.05, normalScale: 0.5 },
   terracotta: { set: 'textures/exteriors/terracotta_unglazed', tile: 0.9, tint: [0.75, 0.62, 0.55], roughness: 0.8 },
   slate: { set: 'textures/exteriors/slate_roof', tile: 3.0, tint: [0.379, 0.43, 0.481] },
   iron: { set: 'textures/exteriors/iron_black', tile: 1.0, tint: [3.2, 3.15, 2.85], roughMul: 0.9, doubleSide: true },

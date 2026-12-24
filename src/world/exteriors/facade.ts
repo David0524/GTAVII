@@ -111,10 +111,15 @@ export interface BuildingSpec {
   mass?: MassSpec;
   /** a landmark front the grammar can't say: its own builder draws everything, with the kit's walls, openings and glass (FacadeTools).
    *  `faces` still lists the street walls: the shell's cut and its distance box come from them */
-  build?: (k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools, distant?: boolean) => void;
-  /** a landmark seen across the city: `build` also has a very light version (its last argument) that stands at any distance, wherever the building
+  build?: (k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools, part?: 'distant' | 'flood') => void;
+  /** a landmark seen across the city: `build` also has a very light version (its last argument, 'distant') that stands at any distance, wherever the building
    *  itself is not drawn; the plain far shell inside its outline is cut */
   distant?: boolean;
+  /** `build` draws its own version for past 260 m too (its last argument 'distant'; far.ts takes it), without standing at any distance: a building whose
+   *  outline from afar is not its street faces */
+  ownFar?: boolean;
+  /** and a floodlit layer ('flood'): lit surfaces standing a little proud of the walls, shown after dusk only when the host says so */
+  flood?: boolean;
   /** its stand-in for the far shadow cascades ('shadow' buffer, with opts.shadowProxy): behind the deepest lit surface, closed at the corners,
    *  the true outline at the cornices. The roof and the back are the shell's, which goes on casting */
   proxy?: (k: Kit, oy: number, t: FacadeTools) => void;
@@ -713,8 +718,8 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
   clearGlass?: boolean;
   /** also emit the 'shadow' proxy buffer (opt-in: draw it shadow-only, and stop the detailed meshes casting) */
   shadowProxy?: boolean;
-  /** the landmark's version for any distance (BuildingSpec.distant) */
-  distant?: boolean;
+  /** only the landmark's version for any distance, or its floodlit layer (BuildingSpec.distant, flood) */
+  part?: 'distant' | 'flood';
   /** also emit 'relief': the wall planes round every opening, as a caster for the nearest fronts */
   relief?: boolean;
 } = {}): BuildResult {
@@ -724,7 +729,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
   k.tint = spec.tint ?? null; HEADS = spec.heads ?? 'frame';
   if (spec.lot) { buildFireSite(k, oy, LOD); return { kit: k, holes: 0 }; }
   if (spec.mass) { buildMasses(k, spec, oy); k.resetState(); if (opts.shadowProxy) massShadow(k, spec, oy); return { kit: k, holes: 0 }; }
-  if (spec.build) { spec.build(k, oy, LOD, TOOLS, opts.distant); k.resetState(); (spec.lots ?? []).forEach((w, n) => { k.f = frameFor({ a: w.a, b: w.b, kind: 'party' }, oy).fr; lotWall(k, spec, w, n); }); k.resetState(); if (opts.shadowProxy) { spec.proxy?.(k, oy, TOOLS); if (spec.proxy) lotShadow(k, spec, oy); } return { kit: k, holes: 0 }; }
+  if (spec.build) { spec.build(k, oy, LOD, TOOLS, opts.part); if (opts.part) { k.resetState(); return { kit: k, holes: 0 }; } k.resetState(); (spec.lots ?? []).forEach((w, n) => { k.f = frameFor({ a: w.a, b: w.b, kind: 'party' }, oy).fr; lotWall(k, spec, w, n); }); k.resetState(); if (opts.shadowProxy) { spec.proxy?.(k, oy, TOOLS); if (spec.proxy) lotShadow(k, spec, oy); } return { kit: k, holes: 0 }; }
   let rnd = (opts.seed ?? 1) >>> 0;
   const rand = () => { rnd = (Math.imul(rnd ^ (rnd >>> 15), 0x2c1b3c6d) + 0x9e3779b9) >>> 0; return rnd / 4294967296; };
   const floorsTop = spec.floors.reduce((a, f) => a + f.h, 0);

@@ -54,6 +54,9 @@ A front does not cast from its walls. The worker asks the kit for three light ca
 - **stand** (always): walls 0.5 m behind the face, cornice, mansard, roof, side walls and awnings. Rows and `floors` specs get it by themselves
   (`shadowProxy` in facade.ts), `mass` specs from `massShadow`. A `build` spec must bring `proxy`: a few boxes in the material `shadow`. Without one it
   casts from its `far.ts` walls, which is safe but has no cornice.
+
+**A `build` whose outline is not its street faces** (a tower over a store, a terminal) needs `ownFar: true` (or `distant`): past 260 m far.ts otherwise makes it
+from `faces` and `roofH`, and the tower is gone. Its builder is then called with `part = 'distant'`; `farKit.ts` draws in the shared material.
 - **iron**: simplified fire escapes, for houses farther than about 28 m.
 - **near**: the window reveals and the real ironwork, for houses within about 28 m of the camera, house by house. `iron` and `relief` go in by themselves.
   Anything thin of yours that should throw a shadow up close goes in the material `iron`.
@@ -70,3 +73,8 @@ of it stays on `SHADOW_ONLY_LAYER`.
 - Look at it edge-on, at 10 m, 60 m and past 90 m and past 260 m (the versions are below), at noon and 21:50.
 - Neighbours never share window heads and cornice; names only from `content/brands.json`, or a trade.
 - Load: keep what a street view draws of ours under 400k triangles on Ultra (the survey prints it). Group fronts by street face.
+
+## Marks on lamp glass (`globe`, uv.y)
+
+1000 a bulb that chases (uv.x = its place in the row) · 2000 a neon tube, gray glass by day · 3000 a sign that blacks out · 4000 a panel of bulbs with a rolling picture ·
+5000 one of two drawings lit by turns (uv.x 0 or 1) · 6000 a tube whose transformer is failing · 7000 the painted letter behind it. Take the next free thousand and add it here.

@@ -215,7 +215,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
   // the double-hung sash where no geometry draws it (High, Medium, Low: pane height packed, 0 on Ultra): stiles, rails and the meeting
   // rail, a pixel-wide soft edge; painted once for the whole house, so few colours
   /** how far a lower sash is pushed up (m): one window in four stands open a hand's width or a foot */
-  const sashLift = (seed: N, H: N): N => step(0.75, fract(seed.mul(61.7))).mul(fract(seed.mul(173.3)).mul(0.28).add(0.05)).mul(H).mul(step(0.01, H));
+  const sashLift = (seed: N, H: N): N => step(0.75, fract(seed.mul(61.7))).mul(fract(seed.mul(173.3)).mul(0.28).add(0.05)).mul(H).mul(step(0.01, H)).mul(step(H, 2.7));
   const sashMask = (px: N, py: N, hw: N, H: N, lift: N = float(0)): N => {
     const fw: N = fwidthSafe(T, px).add(0.004), e: N = min(min(hw.sub(abs(px)), H.sub(py)), abs(py.sub(lift).sub(0.045)).add(0.02)), rail: N = abs(py.sub(H.mul(0.52)));
     return max(smoothstep(fw.add(0.065), float(0.065).sub(fw.mul(0.5)), e), smoothstep(fw.add(0.03), float(0.03).sub(fw.mul(0.5)), rail)).mul(step(0.01, H));
@@ -334,7 +334,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const inBlind: N = step(blindY.add(crook), py);
     // curtains (a plane 8 cm in): none, side drapes, a cafe curtain across the lower pane, sheer nets, or newspaper
     // taped over the glass (the SRO and the vacant floor); five fabric colours with sine folds; lined fabric glows when lit
-    const cx: N = px.add(vx.mul(float(0.08).div(vz.negate()))), ck0: N = fract(seed.mul(7.3)), ck: N = ck0.mul(0.75).add(0.25); // (three windows in ten bare)
+    const cx: N = px.add(vx.mul(float(0.08).div(vz.negate()))), ck0: N = fract(seed.mul(7.3)), ck: N = ck0.mul(0.75).add(0.25).mul(step(paneH, 2.7)); // (three windows in ten bare, and the big arches of a lobby)
     const fab: N = fract(seed.mul(13.7));
     const curtBase: N = mix(mix(mix(vec3(0.42, 0.12, 0.08), vec3(0.5, 0.4, 0.18), step(0.2, fab)), mix(vec3(0.22, 0.3, 0.38), vec3(0.55, 0.5, 0.42), step(0.6, fab)), step(0.4, fab)), vec3(0.3, 0.42, 0.22), step(0.85, fab));
     const curtC: N = curtBase.mul(sin(cx.mul(38)).mul(0.18).add(0.82));
@@ -434,8 +434,19 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     // (the rest of the globes keep uv in metres, far below the mark, and burn steadily)
     const step4: N = fract(floor(uv().x.add(0.5)).mul(0.25).sub(floor(T.time.mul(5)).mul(0.25))), chase: N = mix(float(1), mix(float(0.5), float(1.35), step(0.7, step4)), step(1000, uv().y).mul(step(uv().y, 2000)));
     // uv.y over 2000 marks a neon tube: switched off by day it is grey glass, whatever colour its gas burns
-    const tube: N = step(2000, uv().y); g.colorNode = mix(vc.mul(0.6), vec3(0.3, 0.3, 0.29), tube);
-    g.emissiveNode = vc.mul(mix(mix(float(0.04), float(0), tube), float(0.75), ctx.lightsOn)).mul(flash).mul(chase); // kept under ~1 so the night iris and bloom keep the glass colour (green read white at 1.6)
+    const tube: N = step(2000, uv().y).mul(step(uv().y, 7000)); g.colorNode = mix(vc.mul(0.6), vec3(0.3, 0.3, 0.29), tube);
+    // the giant signs (all of them tubes or bulbs by day): 3000 goes dark five seconds in every forty and comes back with a flicker; 4000 is a panel
+    // of 56 by 40 bulbs (uv in bulbs) showing a sunset that rolls slowly upward; 5000 is one of two drawings lit by turns (uv.x 0 or 1), a tremble
+    const hi: N = uv().y, rng = (m: number): N => step(m, hi).mul(float(1).sub(step(m + 1000, hi))), cyc: N = fract(T.time.div(40)).mul(40);
+    const black: N = step(cyc, 35).mul(mix(float(1), step(0.45, fract(sin(floor(T.time.mul(13))).mul(437.5))), step(cyc, 1.1)));
+    const beat: N = step(0.5, fract(T.time.mul(4.5))).mul(step(fract(T.time.div(7)), 0.7)), shake: N = mix(float(1).sub(beat), beat, uv().x.clamp(0, 1));
+    const bu: N = vec2(uv().x, hi.sub(4000)), cell: N = floor(bu).add(0.5), h01: N = fract(cell.y.div(40).sub(T.time.mul(0.045))), sunD: N = vec2(cell.x.div(56).sub(0.5).mul(1.4), h01.sub(0.5)).length();
+    const sky: N = mix(vec3(1.3, 0.42, 0.08), vec3(0.28, 0.06, 0.42), smoothstep(0.36, 0.9, h01)), sea: N = mix(vec3(0.05, 0.05, 0.3), vec3(0.9, 0.25, 0.06), step(0.5, fract(h01.mul(10))).mul(smoothstep(0.35, 0.05, abs(cell.x.div(56).sub(0.5)))));
+    const pic: N = mix(mix(sea, sky, step(0.36, h01)), vec3(1.5, 1.05, 0.25), step(sunD, 0.2).mul(step(0.36, h01))).mul(step(h01, 0.95)).mul(mix(float(0.12), float(1.35), smoothstep(0.48, 0.34, fract(bu).sub(0.5).length())));
+    const giant: N = mix(mix(float(1), black, rng(3000)), shake.mul(0.94).add(0.06), rng(5000));
+    // 6000: a tube whose transformer is going, out a third of every 3.7 s (on the wave of interiors' red wash in Teddy's room); 7000: the painted letter behind it, which keeps its paint by day
+    const fail: N = mix(float(1), mix(float(0.1), float(1), smoothstep(-0.55, -0.45, sin(T.time.mul(1.7)))), step(6000, hi));
+    g.emissiveNode = mix(vc, pic, rng(4000)).mul(mix(mix(float(0.04), float(0), tube), float(0.75), ctx.lightsOn)).mul(flash).mul(chase).mul(giant).mul(fail); // kept under ~1 so the night iris and bloom keep the glass colour (green read white at 1.6)
     return g;
   }
   if (def.kind === 'nosing') {
