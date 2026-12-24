@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import RAPIER from '@dimforge/rapier3d-compat';
 import { heightAt, setTerrainData } from '../src/shared/terrain';
-import { LIBRARY_SEAT, RISE, terraceBoxes } from '../src/world/exteriors/midtown42/terrace';
+import { cornerBoxes, LIBRARY_SEAT, RISE, terraceBoxes } from '../src/world/exteriors/midtown42/terrace';
 
 const HALF = 0.6, R = 0.32, FOOT = HALF + R;
 let world: RAPIER.World, base = 0;
@@ -34,4 +34,9 @@ test('nobody walks through the stone: walls, lions, urns, flagpoles', () => {
   for (const z of [-1415, -1430, -1440, -1500, -1515]) assert.ok(walk([-46, z], [-60, z]).x > -52, `through the terrace wall at z ${z}`);
   for (const s of terraceBoxes(true).filter((b) => b.hz < 1.3 && b.y - b.hy > base + 1)) { const top = base + RISE + 0.02; if (s.x + s.hx > -52) continue; const p = walk([s.x - s.hx - 1, s.z], [s.x + s.hx + 1, s.z], top); assert.ok(p.x < s.x + s.hx || Math.abs(p.z - s.z) > s.hz, `through the box at ${s.x.toFixed(1)}, ${s.z.toFixed(1)}`); }
 });
-test('no box while the switch is off, so the engine may call it at any time', () => { assert.equal(terraceBoxes(false).length, 0); assert.equal(terraceBoxes(true).length, 29); });
+test('no box while the switch is off, so the engine may call it at any time', () => { assert.equal(terraceBoxes(false, false).length, 0); assert.equal(terraceBoxes(true).length, 29); });
+test('the corner of Broadway and 42nd Street is closed all round: from every place on the sidewalk the way in is barred', () => {
+  const w = new RAPIER.World({ x: 0, y: 0, z: 0 }); for (const s of cornerBoxes(true)) w.createCollider(RAPIER.ColliderDesc.cuboid(s.hx, s.hy, s.hz).setTranslation(s.x, s.y, s.z).setRotation({ x: 0, y: Math.sin(s.yaw / 2), z: 0, w: Math.cos(s.yaw / 2) })); w.step();
+  const c = { x: -520, z: -1590 }; for (let i = 0; i < 180; i++) { const a = -Math.PI * 0.62 + (i / 180) * Math.PI * 1.9, d = { x: Math.sin(a), y: 0, z: Math.cos(a) }, y = heightAt(-540, -1566) + 1; if (d.x > 0.55 && Math.abs(d.z) < 0.8) continue; /* (the east side leans on the neighbor) */ const q = { x: c.x + d.x * 70, y, z: c.z + d.z * 70 }, h = w.castShape(q, { x: 0, y: 0, z: 0, w: 1 }, { x: -d.x, y: 0, z: -d.z }, new RAPIER.Ball(0.32), 0, 70, true); assert.ok(h && h.time_of_impact < 55, `a way in at ${((a * 180) / Math.PI).toFixed(0)} degrees`); }
+  assert.equal(cornerBoxes(false).length, 0);
+});

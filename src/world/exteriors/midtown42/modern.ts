@@ -77,8 +77,11 @@ const STEPPED = [
   tower({ id: 'east5', name: '5 East 42nd Street', address: '5 East 42nd Street', parts: at(EAST_5, { 4281: 114.5, 4282: 58, 4283: 42, 4284: 23 }), gameId: 4284, storey: 3.8, bay: 2.3, wall: LS, tint: [0.55, 0.53, 0.49], seed: 542, kind: 'office', fronts: [
     [45.52, -1563.86, 70.36, -1564, [[3.31, 0.95, 16], [10.53, 1.6, 13], [23.4, 0.95, 6]]], [69.89, -1620.35, 40.69, -1620.18, [[4.12, 0.95, 11], [14.55, 1.6, 13], [25.03, 0.95, 5]]]] }),
 ];
-const list = [phone, wing, eleven33, five487, broadway, ...STEPPED.flat()];
+/** One Astor Plaza (1972): a tower of pale piers with wings on all four sides over a low front on the square; the map's outlines, its fins left out */
+const astor = spec('astor1515', '1515 Broadway', '1515 Broadway', 4256, [[-624.6, -1750]], [box(-705.4, -671.9, -1726.7, -1778.1, 205, [0, 26, 0, 0], [[[20.9, 0], [14, 4]], undefined, [[15, 13], [22.3, 7]], undefined]), open(box(-714.1, -705.4, -1741, -1766, 205, [], []), 1), open(box(-671.9, -663.3, -1741, -1766, 205, [26, 26, 26, 0], []), 3),
+  open(box(-671.85, -624.3, -1721.9, -1784.3, 26.5, [], [[[21.2, 13], [33, 12]], [[5.5, 17], [11.4, 8], [22.9, 2], [27.8, 1], [35.7, 14], [43.6, 16]], [[8.4, 17], [18.5, 12], [26, 0]], undefined]))], PALE, 1515, [-719.6, -624, -1784.6, -1721], 'bbox');
+const list = [phone, astor, wing, eleven33, five487, broadway, ...STEPPED.flat()];
 { // the name, small and plain, on a marble band over the shops (narrative: brand.knell_telephone)
   const build = phone.build!; phone.build = (k, oy, lod, t) => { build(k, oy, lod, t); for (const f of phone.faces.slice(1, 3)) { const { fr, L } = t.frameFor(f.a, f.b, oy), w = 5.6, y = SHOP + 0.25, s = L / 2; k.f = fr; paint(MARBLE.col, 0.95); k.box(LS, s - w, s + w, y, y + 1.3, -0.7, 0.12, ['back'], 1, 0.85); paint([0.025, 0.07, 0.24], 1); say(k, R, 'KNELL TELEPHONE', s, y + 0.34, 0.135, 0.62, 0.1); k.resetState(); } }; }
 export const MODERN: Record<string, BuildingSpec> = Object.fromEntries(list.map((s) => [s.id, s]));
-export const MODERN_GROUPS: Record<string, string[]> = { telephone: ['telephone'], telephone_wing: ['telephone_wing'], sixth1133: ['sixth1133'], fifth487: ['fifth487'], broadway1500: ['broadway1500'], ...Object.fromEntries(STEPPED.map((p) => [p[0].id, p.map((s) => s.id)])) };
+export const MODERN_GROUPS: Record<string, string[]> = { telephone: ['telephone'], astor1515: ['astor1515'], telephone_wing: ['telephone_wing'], sixth1133: ['sixth1133'], fifth487: ['fifth487'], broadway1500: ['broadway1500'], ...Object.fromEntries(STEPPED.map((p) => [p[0].id, p.map((s) => s.id)])) };

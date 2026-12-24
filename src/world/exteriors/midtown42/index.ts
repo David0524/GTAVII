@@ -6,6 +6,8 @@ import type { RowFront } from '../rowFronts';
 import { NORTH_ROWS } from './rows';
 import { NORTH_ROWS_2 } from './rows2';
 import { NORTH_ROWS_3 } from './rows3';
+import { NORTH_ROWS_4 } from './rows4';
+import { SQUARE_IDS, squareSigns } from './square';
 import { GIANTS } from './giants';
 import { BRYANT, BRYANT_GROUPS } from './bryant';
 import { LOFT, LOFT_GROUPS, LOFT_IDS } from './lofts';
@@ -27,10 +29,14 @@ const joined = (lots: number[][]): number[][] => lots.reduce<number[][]>((o, w) 
 /** the round north end of the wedge between Broadway and the side street (3910), in four flats with a window each */
 const NOSE: [number, number][] = [[-550.19, -1625.12], [-554.07, -1623.63], [-556.6, -1620.91], [-557.76, -1617.38], [-557.79, -1615.89]];
 let prev: RowPrev | undefined;
-const ROWS = [...NORTH_ROWS, ...NORTH_ROWS_2, ...NORTH_ROWS_3].filter((f) => f.id !== 813 && f.id !== 1971 && !LOFT_IDS.has(f.id)).map((f) => (f.id === 3239 ? { ...f, faces: f.faces.slice(1), lots: f.lots.filter((w) => w[1] > -1503) } : f)).map((f) => (f.id === 3910 ? { ...f, faces: [...NOSE.slice(0, -1).map((p, i): RowFront['faces'][number] => [...p, ...NOSE[i + 1], i === 2 ? [[2, 0.95, 12]] : []]), ...f.faces], lots: f.lots.slice(-1), fills: [] } : f)).map((f) => ({ ...f, lots: joined(f.lots) })).map((f) => { const r = rowSpec(f, prev); prev = r; return r.spec; });
+const ROWS = [...NORTH_ROWS, ...NORTH_ROWS_2, ...NORTH_ROWS_3, ...NORTH_ROWS_4].filter((f) => f.id !== 813 && f.id !== 1971 && !LOFT_IDS.has(f.id)).map((f) => (f.id === 3239 ? { ...f, faces: f.faces.slice(1), lots: f.lots.filter((w) => w[1] > -1503) } : f)).map((f) => (f.id === 3910 ? { ...f, faces: [...NOSE.slice(0, -1).map((p, i): RowFront['faces'][number] => [...p, ...NOSE[i + 1], i === 2 ? [[2, 0.95, 12]] : []]), ...f.faces], lots: f.lots.slice(-1), fills: [] } : f)).map((f) => ({ ...f, lots: joined(f.lots) })).map((f) => { const r = rowSpec(f, prev); prev = r; return r.spec; });
 const SIGNS = new Map(ROWS.map((s) => [s.id, rowSigns(s)]).filter((q): q is [string, BuildingSpec] => !!q[1]));
-export const AREA_BUILDINGS: Record<string, BuildingSpec> = { ...DEUCE, ...TOWERS, grand_central: TERMINAL, public_library: LIBRARY, ...PARK, ...FIFTH, ...BRYANT, ...EAST, ...LOFT, ...MODERN, ...CORNER, ...GIANTS, ...Object.fromEntries([...ROWS, ...SIGNS.values()].map((s) => [s.id, s])) };
+const HOUSES: Record<string, BuildingSpec> = { ...DEUCE, ...TOWERS, grand_central: TERMINAL, public_library: LIBRARY, ...PARK, ...FIFTH, ...BRYANT, ...EAST, ...LOFT, ...MODERN, ...CORNER, ...GIANTS, ...Object.fromEntries([...ROWS, ...SIGNS.values()].map((s) => [s.id, s])) };
+/** Times Square's signs hang on the houses above and join their groups */
+const SQUARE = squareSigns((g) => HOUSES[g === 'chemical' ? 'chemical_north' : g]);
+export const AREA_BUILDINGS: Record<string, BuildingSpec> = { ...HOUSES, ...SQUARE };
 for (const s of [...Object.values(DEUCE), ...Object.values(TOWERS), ...Object.values(PARK), ...Object.values(FIFTH)]) if (s.build && !s.proxy && s.faces.length) { s.proxy = standIn(s); if (s.id === 'pan_amity') s.keepFar = true; } // (signs alone cast next to nothing)
 export const AREA_GROUPS: Record<string, string[]> = { ...DEUCE_GROUPS, ...TOWER_GROUPS, ...TERMINAL_GROUPS, ...LIBRARY_GROUPS, ...PARK_GROUPS, ...FIFTH_GROUPS, ...BRYANT_GROUPS, ...EAST_GROUPS, ...LOFT_GROUPS, ...MODERN_GROUPS, ...CORNER_GROUPS, ...Object.fromEntries(ROWS.map((s) => [s.id, [s.id, ...(SIGNS.has(s.id) ? [SIGNS.get(s.id)!.id] : [])]])) };
+for (const [g, id] of SQUARE_IDS) if (SQUARE[id]) AREA_GROUPS[g] = [...AREA_GROUPS[g], id];
 /** every lit sign on 42nd Street for the light bake: marquees, blades, shop boxes; `oy`: the house's ground height, as the loader seats it */
-export const signLights = (oy: (house: BuildingSpec) => number): SignLight[] => [...Object.values(DEUCE), ...SIGNS.values(), ...Object.values(GIANTS), TOWERS.chemical_tower, TOWERS.chemical_north, TERMINAL, PARK.commodore_signs].flatMap((h) => collectLights(() => buildHeroBuilding(h, oy(h), { night: true, lod: 2 })));
+export const signLights = (oy: (house: BuildingSpec) => number): SignLight[] => [...Object.values(DEUCE), ...SIGNS.values(), ...Object.values(GIANTS), ...Object.values(SQUARE), TOWERS.chemical_tower, TOWERS.chemical_north, TERMINAL, PARK.commodore_signs].flatMap((h) => collectLights(() => buildHeroBuilding(h, oy(h), { night: true, lod: 2 })));

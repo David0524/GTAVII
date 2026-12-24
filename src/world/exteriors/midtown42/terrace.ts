@@ -17,8 +17,21 @@ export function terraceSolids(): { name: string; x: [number, number]; z: [number
     for (const [m, s] of [['inner', c + e * 23.5], ['end', e < 0 ? 1.6 : L - 1.6]] as [string, number][]) put(`urn ${m} ${n}`, s - 0.75, s + 0.75, -2.05, -0.55, RISE, RISE + 2.75); const f = c + e * 17.4; put(`fountain ${n}`, f - 2.1, f + 2.1, -17.2, -15.9, RISE, RISE + 5.1); put(`basin ${n}`, f - 1.6, f + 1.6, -15.9, -13.8, RISE, RISE + 1.05); }
   return o;
 }
-/** The same as boxes for Physics.addStatic (engine): none while the switch is off, so the call may stand in main.ts already. Call it after loadTerrain. */
-export function terraceBoxes(on = TERRACE_SOLID): { x: number; y: number; z: number; hx: number; hy: number; hz: number; yaw: number; pitch: number }[] {
+/** The empty corner of Broadway and 42nd Street (corner.ts): its three buildings are drawn, and solid, once this is true */
+export const CORNER_SOLID: boolean = false;
+export const CORNER_ID = { office: 6140, low: 6141, back: 6142 };
+export const OFFICE_RING: [number, number][] = [[-512, -1564.7], [-535, -1564.7], [-541, -1567.3], [-545, -1571.8], [-550.2, -1588.7], [-550.2, -1594], [-512, -1594]];
+/** the lot's street line as one closed wall: 42nd Street, the round corner, Broadway, the gap to the wedge building, 43rd Street */
+export const CORNER_WALLS: [number, number][][] = [[[-489.4, -1566.8], [-511.7, -1567], [-512, -1564.7], [-535, -1564.7], [-541, -1567.3], [-545, -1571.8], [-550.2, -1588.7], [-550.2, -1625.2], [-489.4, -1625.6]]];
+type StaticBox = { x: number; y: number; z: number; hx: number; hy: number; hz: number; yaw: number; pitch: number };
+/** a wall 0.6 m thick behind each line, 12 m high: nobody gets into the lot, and a camera or a car stops at the front */
+export function cornerBoxes(on = CORNER_SOLID): StaticBox[] {
+  return on ? CORNER_WALLS.flatMap((r) => r.slice(1).map((q, i) => { const p = r[i], L = Math.hypot(q[0] - p[0], q[1] - p[1]), t = [(q[0] - p[0]) / L, (q[1] - p[1]) / L], n = [t[1], -t[0]] /* (into the lot) */, x = (p[0] + q[0]) / 2 + n[0] * 0.3, z = (p[1] + q[1]) / 2 + n[1] * 0.3; return { x, y: heightAt(x, z) + 5, z, hx: L / 2, hy: 7, hz: 0.3, yaw: Math.atan2(-t[1], t[0]), pitch: 0 }; })) : [];
+}
+/** Everything this area makes solid that the map doesn't have, as boxes for Physics.addStatic (engine): the terrace and the corner's walls, none while
+ *  their switches are off, so the call may stand in main.ts already. Call it after loadTerrain. */
+export const terraceBoxes = (terrace = TERRACE_SOLID, corner = CORNER_SOLID): StaticBox[] => [...stoneBoxes(terrace), ...cornerBoxes(corner)];
+function stoneBoxes(on: boolean): StaticBox[] {
   const base = heightAt(...LIBRARY_SEAT) + 0.15; // the kerb, as the loader seats the building
   return on ? terraceSolids().map(({ x, y, z }) => { const X = [Math.min(...x), Math.max(...x)], Z = [Math.min(...z), Math.max(...z)]; return { x: (X[0] + X[1]) / 2, y: base + (y[0] + y[1]) / 2, z: (Z[0] + Z[1]) / 2, hx: (X[1] - X[0]) / 2, hy: (y[1] - y[0]) / 2, hz: (Z[1] - Z[0]) / 2, yaw: 0, pitch: 0 }; }) : [];
 }

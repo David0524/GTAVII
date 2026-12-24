@@ -17,14 +17,14 @@ function line(k: Kit, p: P2[], d: number, w: number, mark: P2) {
   k.uvMap = () => mark; for (let i = 0; i + 1 < p.length; i++) { const [a, b] = [p[i], p[i + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, x = (-(b[1] - a[1]) / l) * w * 0.5, y = ((b[0] - a[0]) / l) * w * 0.5; k.poly('globe', [[a[0] - x, a[1] - y, d], [b[0] - x, b[1] - y, d], [b[0] + x, b[1] + y, d], [a[0] + x, a[1] + y, d]], [0, 0, 1]); } k.uvMap = null;
 }
 /** the iron frame: legs from the roof, rails, braces behind, and the painted board */
-function frame(k: Kit, L: number, roof: number, y0: number, y1: number, field: V3, lod: Lod) {
+export function frame(k: Kit, L: number, roof: number, y0: number, y1: number, field: V3, lod: Lod) {
   paint(field, 1); k.box(R, 0, L, y0, y1, -0.3, 0, [], 1, 0.75); paint(IRON, 1); const n = Math.round(L / 4); for (let i = 0; i <= n; i++) { const s = 0.2 + (i * (L - 0.4)) / n; k.box(R, s - 0.13, s + 0.13, roof - 0.3, y0, -0.28, -0.02, ['top', 'bottom']); if (lod < 2) { k.bar(R, [s, y1 - 1, -0.35], [s, roof, -5.5], 0.2); k.bar(R, [s, (y0 + y1) / 2, -0.35], [s, roof, -2.8], 0.14); if (i) { const p = 0.2 + ((i - 1) * (L - 0.4)) / n; k.bar(R, [p, roof, -0.15], [s, y0, -0.15], 0.1); } } }
   for (const y of [y0, y1 - 0.25]) k.box(R, -0.1, L + 0.1, y, y + 0.25, -0.35, 0.14, ['back']); for (const s of [-0.1, L - 0.15]) k.box(R, s, s + 0.25, y0, y1, -0.35, 0.14, ['back']);
   if (lod < 2) { k.box(R, 0, L, y0 - 0.95, y0 - 0.85, 0, 1, []); k.box(R, 0, L, y0 - 0.02, y0 + 0.04, 0.95, 1, []); for (let i = 0; i <= n; i++) k.bar(R, [(i * L) / n, y0 - 0.9, 0.97], [(i * L) / n, y0 + 0.02, 0.97], 0.05); } // the bulb changer's catwalk
 }
 const fit = (t: string, h: number, room: number) => Math.min(1, room / strokeWidth(t, h));
 /** a word: painted metal letters with the tube along their middle */
-function word(k: Kit, t: string, s: number, y: number, h: number, room: number, body: V3, tube: V3, pen: number, lod: Lod) { const z = fit(t, h, room); paint(body, 1); say(k, R, t, s, y, 0.03, h, h * pen, z); paint(tube, 1); say(k, 'globe', t, s, y, 0.09, h, h * pen * (lod === 2 ? 0.75 : 0.42), z); }
+export function word(k: Kit, t: string, s: number, y: number, h: number, room: number, body: V3, tube: V3, pen: number, lod: Lod) { const z = fit(t, h, room); paint(body, 1); say(k, R, t, s, y, 0.03, h, h * pen, z); paint(tube, 1); say(k, 'globe', t, s, y, 0.09, h, h * pen * (lod === 2 ? 0.75 : 0.42), z); }
 
 function nerves(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
   begin(k, lod, t, 1932); const { fr, L } = t.frameFor(...NERVES, oy); k.f = fr; const y0 = 11.2, y1 = 25.5, c = 5.1; frame(k, L, 8.2, y0, y1, [0.055, 0.03, 0.022], lod);

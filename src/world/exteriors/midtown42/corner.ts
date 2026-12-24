@@ -10,12 +10,11 @@ import { begin } from '../herald/mercys';
 import { rowSpec } from '../rowKit';
 import type { RowFront } from '../rowFronts';
 import type { TowerPart } from '../herald/towerParts';
+import { CORNER_ID as ID, CORNER_SOLID, OFFICE_RING } from './terrace';
 import { shopSign, TUBE, type Lod, type P2 } from './theater';
 
-/** set true, with the ids engine gives the three, when they stand in the map */
-export const CORNER_SOLID: boolean = false;
-const ID = { office: 6140, low: 6141, back: 6142 };
-const OFFICE: TowerPart = [ID.office, 47, [[-512, -1564.7], [-535, -1564.7], [-541, -1567.3], [-545, -1571.8], [-550.2, -1588.7], [-550.2, -1594], [-512, -1594]]];
+
+const OFFICE: TowerPart = [ID.office, 47, OFFICE_RING];
 const base: FloorSpec[] = [{ kind: 'paired', h: 4.6, mat: 'terracotta_buff', trim: 'terracotta_buff', w: 1.35, sill: 0.6, head: 4, surround: false, courseAbove: 0.4 }];
 const office = tower({ id: 'broadway1472', name: '1472 Broadway', address: '1472 Broadway', parts: [OFFICE], gameId: ID.office, storey: 3.6, bay: 2.7, wall: 'terracotta_buff', tint: [0.84, 0.8, 0.72], seed: 1472, base, deep: true, crown: 1.3, blank: 'brick', side: [0.8, 0.92, 0.98], fronts: [
   [-550.2, -1588.7, -545, -1571.8, [[8.6, 1.6, 13], [3, 0.95, 12]]], [-545, -1571.8, -541, -1567.3, []], [-541, -1567.3, -535, -1564.7, [[3.2, 0.95, 8]]], [-535, -1564.7, -512, -1564.7, [[6, 0.95, 8], [14, 0.95, 21], [20, 0.95, 12]]]] });

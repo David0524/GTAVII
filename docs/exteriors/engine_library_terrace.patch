@@ -1,5 +1,5 @@
-The Library's terrace made solid: two lines in main.ts. Apply together with TERRACE_SOLID = true in src/world/exteriors/midtown42/terrace.ts
-(claude/exteriors-42nd-74). Boxes: terraceBoxes(), 29, from the numbers the stone is drawn with; walked by tests/libraryTerrace.test.ts.
+The Library's terrace and the empty corner of Broadway and 42nd made solid: two lines in main.ts. Apply together with TERRACE_SOLID = true and CORNER_SOLID = true in src/world/exteriors/midtown42/terrace.ts
+(claude/exteriors-42nd-74). Boxes: terraceBoxes(), 29 for the terrace and 8 for the corner's walls, from the numbers the stone is drawn with; walked by tests/libraryTerrace.test.ts.
 
 diff --git a/src/main.ts b/src/main.ts
 index 7beadba..d386cc0 100644
