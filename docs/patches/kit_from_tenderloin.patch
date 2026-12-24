@@ -65,6 +65,19 @@ index 15fe1557..ab1eba46 100644
      const [x0, x1, z0, z1] = spec.bbox, ins = spec.mansard.inset, yt = oy + yc + spec.mansard.h;
      const streetN = spec.faces.some((f) => f.kind === 'street' && f.a[1] === f.b[1] && f.a[1] === z0);
      const streetE = spec.faces.some((f) => f.kind === 'street' && f.a[0] === f.b[0] && f.a[0] === x1);
+diff --git a/tools/exteriors/closed.ts b/tools/exteriors/closed.ts
+index f6e60435..ee74d8b1 100644
+--- a/tools/exteriors/closed.ts
++++ b/tools/exteriors/closed.ts
+@@ -13,7 +13,7 @@ export function gaps(id: string, lod: 0 | 1 | 2, dirs = DIRS): Gap[] {
+   const A = buildHeroBuilding(spec, 0, { night: true, seed: 7, lod, clearGlass: true, bays }).kit.finish(); const out: Gap[] = [];
+     const top = spec.floors.reduce((a: number, f: any) => a + f.h, 0) + (spec.base ?? spec.lift ?? 0), bot = (spec.base ?? spec.lift ?? 0) + 0.1037; // (off round numbers: a ray exactly along a shared edge falls to rounding)
+     spec.faces.forEach((f: any, fi: number) => { if (f.kind === 'party') return; const L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]), t = [(f.b[0] - f.a[0]) / L, (f.b[1] - f.a[1]) / L], n = [-t[1], t[0]];
+-      const W = Math.floor(L / C), H = Math.floor((top - bot) / C); if (W < 4) return;
++      const W = Math.floor(L / C), H = Math.floor((top - bot) / C); if (W < 4 || H < 4) return; // (too low: a face listed only for the shell cut)
+       for (const [ds, dy] of dirs) {
+         const g = new Uint8Array(W * H); // dir = t*ds + up*dy - n
+         for (const [k, a] of Object.entries(A) as any) { if (NOT.has(k)) continue; const two = EXT_MATS[k as MatKey].doubleSide, P = a.position, I = a.index;
 diff --git a/tools/exteriors/survey.ts b/tools/exteriors/survey.ts
 index 2b0d7a84..27f713e7 100644
 --- a/tools/exteriors/survey.ts

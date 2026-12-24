@@ -25,3 +25,19 @@ changes for the first chat are in `docs/patches/kit_from_tenderloin.patch`, agai
 7. Far buildings on Sixth and north on Broadway are still the game's plain blocks.
 8. Collision and the far view keep the old shapes of 1250 Broadway and the Grand (`ENGINE_REQUEST_MASSING_TENDERLOIN.md`).
 9. Ultra hasn't been looked at. No golden-hour picture on WebGPU.
+
+## Board 2, the opening walk (Dec 24): `shots/exteriors/tenderloin/opening_walk.jpg`
+
+**Built:** Gilsey House, Hotel Breslin, the Johnston and Baudouine buildings, and the row fronts from W 27th to W 31st with the ends of the side
+streets: 58 row buildings and 7 named ones in this area so far.
+
+**Checked:** kit tests pass (closed 2, warm-up 1), no ray gets through the round corners. Hero tests passed 184 of 184 before the last small change to
+the round corners' windows. WebGPU: 2 pictures, no errors, no lost device.
+
+**Still wrong**
+1. Weight on High: 298k to 336k exteriors triangles in these views, without Herald Square in the build; 270k to 305k shadow casters. The loader changes are the first chat's.
+2. Gilsey House is simplified: single wide windows where the real ones are in three parts, and no paired columns.
+3. The Johnston's dome and the Baudouine's temple can hardly be seen from the sidewalk below them.
+4. Shut roll-down gates look blue and blotchy in the shade (shared material).
+5. The Corwin's three notes still stand: lumpy stone, the Grand's front, no blinking neon.
+6. No hand trucks, crates or bales. No Ultra picture.
