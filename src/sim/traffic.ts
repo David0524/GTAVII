@@ -35,7 +35,7 @@ const DIMS: Record<VehicleClass, [number, number]> & Record<string, [number, num
 /** vehicles request 16: in the class list yet? (the engine merge adds them alongside this) */
 const HAS_WORK = (['pickup', 'panel_van'] as const).every((c) => (VEHICLE_CLASSES as readonly string[]).includes(c));
 /** Sim-side spawn mix inside each driver kind (models are the vehicles workstream's job). */
-function pickClass(S: SimCore, kind: VehicleKind, arch?: ArchetypeRt): VehicleClass {
+export function pickClass(S: SimCore, kind: VehicleKind, arch?: ArchetypeRt): VehicleClass {
   if ((kind === 'service' || kind === 'emergency') && arch?.def.vclass) return arch.def.vclass as VehicleClass;
   const r = S.rng.next();
   if (kind === 'cab') return 'taxi';
@@ -701,6 +701,10 @@ export function lookAhead(S: SimCore, v: Vehicle, out: Obs) {
   for (let k = 0; k < S.blocks.length; k++) { const b = S.blocks[k]; if (b.link === v.link && b.s > v.s) { consider(out, b.s - v.s - v.len / 2 - 1, 0, 'blocked'); out.hard = Math.min(out.hard, b.s - v.len / 2 - 1); } }
   // curb / bus stop target
   if (v.stopLink === v.link && v.stopAt > v.s - 0.5) consider(out, v.stopAt - v.s + v.s0, 0, 'stopping');
+  // a called cab beside its place but a lane out: slows and waits for a gap to get over, for a while, rather than go round the block
+  if (v.ride && v.ride.phase === 'pickup' && v.stopLink >= 0 && v.stopLink !== v.link && v.laneWaitT < 25 && L.kind === LinkKind.Lane && S.net.g.links[v.stopLink].group === L.group) {
+    const at = mapS(S, v.stopLink, v.stopAt, v.link) - 9; if (at > v.s - 4) { consider(out, Math.max(0.1, at - v.s + v.s0), 0, 'stopping'); if (v.v < 0.3) v.laneWaitT += 1 / 30; }
+  }
   if (L.kind === LinkKind.Lane) laJunction(S, v, out); else laConnector(S, v, out);
   laCorridor(S, v, out);
 }
@@ -893,6 +897,7 @@ function laneChangeLogic(S: SimCore, v: Vehicle, obs: Obs) {
     const step = gutterSideOf(S, L) < 0 ? L.left : L.right;
     if (step >= 0 && (!v.cop!.quiet || gapsOn(S, step, mapS(S, v.link, v.s, step), v)[0] > obs.gap - 4) && tryLaneChange(S, v, step, true)) return; // (a mission car: not in behind something worse)
   }
+  if (v.stopLink === v.link && v.stopAt > v.s && v.kind === 'cab') return; // (coming in to the curb: it doesn't go back out for its next turn)
   if (v.stopLink >= 0 && v.stopLink !== v.link && net.g.links[v.stopLink].group === L.group) target = v.stopLink;
   else if (v.want >= 0 && (!squeeze || (v.cop!.flee && L.next.indexOf(v.want) < 0)) && S.srcLane[v.want] !== v.link && net.g.links[S.srcLane[v.want]].group === L.group) target = S.srcLane[v.want];
   if (target >= 0) {
@@ -901,6 +906,8 @@ function laneChangeLogic(S: SimCore, v: Vehicle, obs: Obs) {
     if (dEnd < 22 && v.want >= 0 && S.srcLane[v.want] !== v.link && target === S.srcLane[v.want] && (!routed || v.laneWaitT > 20)) v.want = v.next; // give up the turn
     return;
   }
+  // a called cab in the lane it needs (for its turn, or the caller's curb) stays in it: it went round the car ahead and never got back in
+  if (v.ride && v.ride.phase === 'pickup' && (v.stopLink >= 0 || dEnd < 150)) return;
   // discretionary: stuck behind slow/stopped vehicle (not at the light)
   const blocked = (obs.why === 'queue' || obs.why === 'doubleParked' || obs.why === 'busStop' || obs.why === 'curb' || obs.why === 'blocked') // (not 'stopping': that's its own stop, and it would overtake it)
     && obs.gap < 30 && obs.vl < Math.max(v.cop?.quiet && v.cop.urgent ? 6 : 2, v.v * 0.6) && dEnd > (v.cop?.flee ? 14 : 30);
@@ -987,10 +994,10 @@ function periodBehaviour(S: SimCore, v: Vehicle, every: number) {
   if (v.stopLink === v.link && v.state === 'drive' && v.stopKind !== 'delivery' && v.stopKind !== 'bus' && L.kind === LinkKind.Lane) pullIn(S, v, L);
   // reached a curb stop?
   if (v.stopLink === v.link && v.state === 'drive' && v.s >= v.stopAt - 3 && v.v < 1.0
-    && (stopTaken(S, v) || (v.lcT < 1 && v.stopKind !== 'bus' && v.stopKind !== 'delivery'))) { // (or still halfway across from the next lane: the next place along)
-    if (v.hail) { v.hail.claimedBy = -1; v.hail = null; }
+    && (stopTaken(S, v) || (v.lcT < 1 && v.stopKind !== 'bus' && v.stopKind !== 'delivery' && !v.ride))) { // (or still halfway across from the next lane: the next place along)
+    if (v.hail && !v.ride) { v.hail.claimedBy = -1; v.hail = null; } // (a called cab keeps its caller: the next place along)
     v.stopLink = -1; v.stopAt = -1; if (v.kind === 'bus') v.busServed = v.link;
-  } else if (v.stopLink === v.link && v.state === 'drive' && v.s >= v.stopAt - 3 && v.v < 1.0) {
+  } else if (v.stopLink === v.link && v.state === 'drive' && v.s >= v.stopAt - 3 && v.v < 1.0 && (!v.ride || v.lcT >= 1)) {
     if (v.stopKind === 'delivery') deliveryArrived(S, v, L);
     else if (v.stopKind === 'bus') { v.state = 'busStop'; v.dwell = S.rng.range(10, 18); v.latTarget = Math.min(1.6, (L.width - v.wid) / 2 + 1.0); S.stats.busStops++; v.busServed = v.link; S.onBusStop(S.busStopOf.get(v.link)!.spot, v); S.emit('busStop', { id: v.id, x: v.x, z: v.z, stop: S.busStopOf.get(v.link)?.spot }); }
     else {
@@ -1003,9 +1010,9 @@ function periodBehaviour(S: SimCore, v: Vehicle, every: number) {
     v.v = 0;
   } else if (v.stopLink >= 0 && v.stopLink !== v.link && net.g.links[v.stopLink].group !== L.group) {
     // left the block without reaching it
-    if (v.hail) { v.hail.claimedBy = -1; v.hail = null; }
+    if (v.hail && !v.ride) { v.hail.claimedBy = -1; v.hail = null; }
     v.stopLink = -1; v.stopAt = -1;
-  } else if (v.stopLink === v.link && v.s > v.stopAt + 3) { if (v.hail) { v.hail.claimedBy = -1; v.hail = null; } v.stopLink = -1; }
+  } else if (v.stopLink === v.link && v.s > v.stopAt + 3) { if (v.hail && !v.ride) { v.hail.claimedBy = -1; v.hail = null; } v.stopLink = -1; }
 }
 
 /** a cab without a fare: answer a hail on this block, or route toward one a block or two on (its own function, the
@@ -1015,7 +1022,7 @@ function cabHails(S: SimCore, v: Vehicle, L: Link) {
   if (v.hail) {
     // a hail claimed from the previous block: stop if it's on this one, else let it go
     const h = v.hail;
-    if (v.ride) { if (kerbOK(S, h, L)) stopHere(S, v, L, grp, h); /* else keep driving toward the caller (dest routing) */ }
+    if (v.ride) { /* rideBehaviour picks the place; until then on toward the caller (dest routing) */ }
     else if (L.group === v.hailFrom) { /* still approaching the turn toward the fare: keep the claim */ }
     else if (kerbOK(S, h, L)) { if (!stopHere(S, v, L, grp, h)) { h.claimedBy = -1; v.hail = null; } }
     else { // one more block to go? re-route, else give the fare up
@@ -1059,7 +1066,7 @@ function pullIn(S: SimCore, v: Vehicle, L: Link) {
   v.latTarget = v.kerb * (clear ? kerbLatOf(S, v, L) : Math.max(0, (L.width - v.wid) / 2 - (v.kind === 'cab' ? 0.5 : 0.1))); // (a cab leaves room for its door)
 }
 /** a cabbie looks for a free piece of kerb a few steps from where the fare stands, rather than stopping in the lane beside parked cars: that spot, or `p` itself when it's parked solid */
-function clearKerb(S: SimCore, v: Vehicle, lane: number, p: number, side: 1 | -1, lo: number, far = 22): number {
+export function clearKerb(S: SimCore, v: Vehicle, lane: number, p: number, side: 1 | -1, lo: number, far = 22): number {
   if (!S.parked) return p; const hi = S.net.len[lane] - 6, half = v.len / 2 + 1.1;
   // (room to swing in behind it first: with a parked car close behind the place he ends up standing out beside it)
   for (const run of [4.5, 0]) for (let k = 0; k <= far; k++) { const q = p + (k & 1 ? (k + 1) / 2 : -k / 2) * 1; if (q < lo || q > hi) continue; if (!S.parked.occupied(lane, q - half - run, q + half, side)) return q; }
@@ -1416,7 +1423,8 @@ function contact(S: SimCore, v: Vehicle, a: SimCore['actors'][number], cooldown:
     honk(S, v, 'collision', 1);
   } else if (rel > 5) {
     S.emit('nearMiss', { vehicle: v.id, actor: a.id, x: v.x, z: v.z, speed: rel }); cooldown.set(key, S.t + 3);
-    if ((cooldown.get(key + 'h') ?? -1) <= S.t) { cooldown.set(key + 'h', S.t + 12); honk(S, v, 'nearMiss', 1); } // (one blast for the same one, not one every three seconds)
+    const any = `h:${a.id}`; // (one blast from the same car in 12 s, and not every car of a row at the same person: one in 4 s)
+    if ((cooldown.get(key + 'h') ?? -1) <= S.t && (cooldown.get(any) ?? -1) <= S.t) { cooldown.set(key + 'h', S.t + 12); cooldown.set(any, S.t + 4); honk(S, v, 'nearMiss', 1); }
   }
 }
 

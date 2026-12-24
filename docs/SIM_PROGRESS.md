@@ -2880,7 +2880,7 @@ Playtest fired three shots in a hotel lobby and nobody moved. Now the street and
 | What happens | What people do | Measured |
 |---|---|---|
 | A shot | Everybody who hears it starts at once; close by they duck, freeze with their hands up or run, farther off they look and leave. Drivers brake or put their foot down. Walkers turn back at the edge of the place; later a few stop and stare. | 15, 40 and 25 people within 25 m: nobody stands or strolls on. After 60 s 0, 0 and 2 are left; people are back after 3.5 min |
-| A punch | The person hit holds their face, then shouts, backs off, runs or squares up; shaken for 5 minutes, walks faster, tells someone, remembers the player. | 8 to 16 bystanders stop and stare |
+| A punch | The person hit holds their face, then shouts, backs off, runs or squares up; shaken for 5 minutes, walks faster, tells someone, remembers the player. | 7 to 16 bystanders stop and stare; in 4 of 5 runs one of them walked up and talked |
 | A drawn gun | Whoever sees it backs off and goes. Whoever it points at puts their hands up, for as long as it points at them. | hands up 5.2 s for 5 s of aiming |
 | A car on the sidewalk | They jump aside, stare after it, one yells. | 33 of 36 people in its path got out of it, **3 did not** |
 | Someone on the ground | Up to seven gather, one kneels. Three in ten only look and walk on. | nobody stands on them |
@@ -2908,4 +2908,33 @@ have a movement for every one of these moments, ours do not yet.
   to the park, signal poles stand on sidewalks, each channel beside the islands has two lanes. Today's map comes out unchanged.
 - **The test itself:** the steering check now runs until it has seen seven cab stops (up to 700 s) and the fender-bender is staged if
   none happens by itself in two minutes. The limits are unchanged.
-- **Not done:** a cab called by phone still often takes too long or never comes; that is next.
+
+## A cab called by phone (24 Dec 2026)
+
+Playtest and gameplay: two of five called cabs never came, the others took about two and a half minutes. Goal: at a curb within two
+minutes in nine of ten calls, otherwise an honest no on the phone. Measured with `npx tsx tools/sim/cabs.ts --seed N`: ten places,
+five hours of the day, four seeds, the caller looking up and down the street.
+
+| | Before | Now |
+|---|---|---|
+| At a curb within two minutes | 0 of 5 (gameplay's test) | **186 of 200 (93%)** |
+| Usual wait | about 2.5 to 4 min | about 40 s |
+| Late (over two minutes) | 5 of 5 | 14 of 200; 2 of them had not come after four |
+| Waits for the caller | 90 s | 90 s, then `cabGaveUp`; another can be called |
+
+- **What was wrong:** the cab was sent to the caller's block, not to a lane by the curb; it changed out of the curb lane for its next
+  turn just before it stopped; and after one missed stop it forgot who had called.
+- **How it comes now:** the nearest free cab that can really get there, else one from round the corner, out of the caller's sight. It
+  picks any curb the caller can walk to (within 45 m), their own first, and gets the lights and the queues into the estimate.
+  Held up where nobody sees it, it comes by a quicker way.
+- **An honest no:** `callCab` returns -1 when no cab could be there in about two minutes. None of the 200 calls needed it.
+- **Still late:** where the queue for the light doesn't move for minutes (Madison Square, W 34th at Fifth). That is the traffic itself.
+
+**vs GTA V / VI / RDR2:** from memory, not measured. GTA V's called cab also comes within a minute or so and appears out of sight;
+ours has to get through real queues and lights, and so is sometimes late, as cabs are.
+
+### In the same push
+
+- **A bystander steps in.** On security cameras somebody does in about nine of ten street conflicts (docs/refs/behavior.md); ours only
+  stared. Now the steadiest one near goes up to the two, talks, and then has a word with the one who was hit.
+- **Horns:** a row of cars no longer blares one after another at the same person in the road; one blast in four seconds.
