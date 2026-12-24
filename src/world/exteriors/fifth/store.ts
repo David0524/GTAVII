@@ -11,7 +11,7 @@
 import type { BuildingSpec, FaceSpec, FacadeTools, Hole } from '../facade';
 import type { Kit, MatKey } from '../kit';
 import { letters } from '../props';
-import { farOnly } from '../farKit'; import { showWindow } from './windows';
+import { farOnly } from '../farKit'; import { noRelief, showWindow } from './windows';
 
 type P2 = [number, number]; type V3 = [number, number, number]; type Lod = 0 | 1 | 2;
 const LIME: MatKey = 'limestone_smooth', IRON: V3 = [0.05, 0.05, 0.045], BRONZE: V3 = [0.1, 0.075, 0.045], SASH: V3 = [0.1, 0.1, 0.085], GRANITE: V3 = [0.2, 0.195, 0.185];
@@ -40,8 +40,7 @@ function wall(m: MatKey, a: number, b: number, y0: number, y1: number, hs: Hole[
   if (L < 2 || hs.some((h) => h.arch)) { T.wallWithHoles(K, m, a, b, y0, y1, hs); return; }
   if (!hs.length) { K.wall(m, a, b, y0, y1); return; } K.wall(m, a, b, y0, hs[0].y0); K.wall(m, a, b, hs[0].y1, y1); let x = a; for (const h of hs) { K.wall(m, x, h.s0, h.y0, h.y1); x = h.s1; } K.wall(m, x, b, hs[0].y0, hs[0].y1);
 }
-/** the same wall without the fine caster round its windows: past 35 m up nobody on the street can tell their edge shadows, and the arches cost most */
-function highWall(...q: Parameters<typeof wall>) { const r = K.buf('relief'), n = r.idx.length, v = r.vc; wall(...q); r.idx.length = n; r.p.length = v * 3; r.n.length = v * 3; r.uv.length = v * 2; r.c.length = v * 3; }
+const highWall = (...q: Parameters<typeof wall>) => noRelief(K, () => wall(...q));
 /** a giant half column, or a pilaster, on its pedestal */
 function order(s: number, round: boolean, proj: number, fluted = false) {
   const m = LIME, y1 = Y.arch - 0.75; if (L === 2) { K.grime = 0.95; K.wall(m, s - 0.55, s + 0.55, 0, Y.arch, 0.3 + proj); return; }
@@ -89,7 +88,7 @@ function run(S: Side, i0: number, i1: number, oy: number) {
   if (S.round && L < 2) for (const i of [2, 3, 4, 5, 6]) { const x = (i + 0.5) * bw, p = proj(i) + 0.3; paint([0.55, 0.53, 0.48], 0.9); K.bar('roofkit', [x, Y.base + 0.5, p], [x, Y.base + 4.6, p + 3.4], 0.1); K.col = null; } // flagpoles leaning out over the portico
   // third to sixth storeys: square panels, then three equal rows; brick between the ends on Madison
   const W: MatKey = S.brick ? 'terracotta_buff' : LIME, rows: [number, number, number][] = [[Y.base, Y.third, 3.3], ...[0, 1, 2].map((q) => [Y.third + q * 5, Y.third + (q + 1) * 5, 3.15] as [number, number, number])];
-  rows.forEach(([y0, y1, h], r) => { const m = r && S.brick ? W : LIME, hs = cs.map((c) => ({ s0: c - up, s1: c + up, y0: y0 + 1.05, y1: y0 + 1.05 + h, arch: false })); K.resetState(0.95); if (m === LIME) wall(m, x0, x1, y0, y1, hs); else { const n = hs.length; wall(LIME, x0, x0 + bw, y0, y1, hs.slice(0, 1)); wall(m, x0 + bw, x1 - bw, y0, y1, hs.slice(1, n - 1)); wall(LIME, x1 - bw, x1, y0, y1, hs.slice(n - 1)); } // (the end bays are stone all the way up)
+  rows.forEach(([y0, y1, h], r) => { const m = r && S.brick ? W : LIME, hs = cs.map((c) => ({ s0: c - up, s1: c + up, y0: y0 + 1.05, y1: y0 + 1.05 + h, arch: false })); K.resetState(0.95); const put = r ? highWall : wall; if (m === LIME) put(m, x0, x1, y0, y1, hs); else { const n = hs.length; put(LIME, x0, x0 + bw, y0, y1, hs.slice(0, 1)); put(m, x0 + bw, x1 - bw, y0, y1, hs.slice(1, n - 1)); put(LIME, x1 - bw, x1, y0, y1, hs.slice(n - 1)); } // (the end bays are stone all the way up)
     hs.forEach((o, j) => { const c = cs[j]; K.resetState(0.95); reveal(o, 0.42, m); triple(o, 0.42, o.y0, o.y1); if (L === 2) return; K.grime = 0.95; K.box(LIME, o.s0 - 0.25, o.s1 + 0.25, o.y0 - 0.22, o.y0, 0, 0.2, ['back'], 1, 0.45); if (rnd() < 0.8) streak(o.s0 - 0.2, o.s1 + 0.2, o.y0 - 0.22, 0.9 + rnd() * 0.6, 0.3 + rnd() * 0.4);
       if (!r) { K.box(LIME, o.s0 - 0.35, o.s0, o.y0, o.y1 + 0.35, 0, 0.12, ['back', 'bottom'], 1, 0.8); K.box(LIME, o.s1, o.s1 + 0.35, o.y0, o.y1 + 0.35, 0, 0.12, ['back', 'bottom'], 1, 0.8); K.box(LIME, o.s0, o.s1, o.y1, o.y1 + 0.35, 0, 0.12, ['back', 'left', 'right'], 1, 0.6); K.box(LIME, c - 0.28, c + 0.28, o.y1 - 0.05, o.y1 + 0.5, 0, 0.24, ['back'], 1, 0.6); const q = c + bw / 2; if (q < x1 - 0.2 && bw / 2 - up > 1) K.box(LIME, q - 0.55, q + 0.55, o.y0 + 0.4, o.y1 - 0.4, 0, 0.1, ['back'], 1, 0.75); } });
     if (!r) { K.resetState(0.92); K.box(LIME, x0, x1, y1 - 0.3, y1, 0, 0.32, L === 2 ? ['back', 'left', 'right', 'bottom'] : ['back', 'left', 'right'], 1, 0.45); } });

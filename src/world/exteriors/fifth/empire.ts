@@ -17,7 +17,7 @@
 import type { BuildingSpec, FacadeTools, Hole } from '../facade';
 import { frame, type Kit, type MatKey } from '../kit';
 import { letters } from '../props';
-import { farOnly } from '../farKit'; import { lobby } from './windows';
+import { farOnly } from '../farKit'; import { lobby, noRelief } from './windows';
 
 type P2 = [number, number]; type V3 = [number, number, number]; type Lod = 0 | 1 | 2;
 type Side = 'E' | 'W' | 'N' | 'S';
@@ -266,7 +266,7 @@ function entrance(a: number, b: number, main: boolean) {
   // the wall behind and the surround
   paint(null, 0.95); const door = { s0: c - hw, s1: c + hw, y0: -1.2, y1: rise + F, arch: false }, at = { s0: c - 1.75, s1: c + 1.75, y0: A0, y1: A1, arch: false };
   if (L === 2) { for (const [p, q, u, v] of [[a, c - hw, -1.2, TOP], [c + hw, b, -1.2, TOP], [c - hw, c + hw, rise + F, lo], [c - hw, c + hw, y1, A0], [c - hw, at.s0, A0, A1], [at.s1, c + hw, A0, A1], [c - hw, c + hw, A1, TOP]] as [number, number, number, number][]) K.wall(LIME, p, q, u, v); }
-  else { T.wallWithHoles(K, LIME, a, b, -1.2, 5.6, [door]); T.wallWithHoles(K, LIME, a, b, 5.6, 17.3, [hole]); T.wallWithHoles(K, LIME, a, b, 17.3, TOP, [at]); }
+  else { T.wallWithHoles(K, LIME, a, b, -1.2, 5.6, [door]); T.wallWithHoles(K, LIME, a, b, 5.6, 17.3, [hole]); noRelief(K, () => T.wallWithHoles(K, LIME, a, b, 17.3, TOP, [at])); }
   tall(hole, 0.5, 3, 3); tall(at, 0.35, 2, 1);
   if (L < 2) {
     for (const q of [-1, 1]) { const x = c + q * (hw + (main ? 0.95 : 0.6)), w = main ? 1.5 : 0.9; paint(null, 0.98); K.box(LIME, x - w / 2, x + w / 2, -1.2, main ? 17.6 : 17.2, 0, P, ['back', 'bottom'], 1, 0.8); for (const r of [-0.27, 0, 0.27]) K.box(LIME, x + r * w - 0.09, x + r * w + 0.09, 1.2, main ? 17.0 : 16.6, P, P + 0.09, ['back'], 1, 0.75); if (main) eagle(x, 17.6); }
@@ -313,7 +313,7 @@ function base(s: Side, oy: number) {
     if (q.k !== 'end') { const m = q.k === 'half' ? [c] : [c - 1.22, c + 1.22]; for (const x of m) { hs.push({ s0: x - 0.96, s1: x + 0.96, y0: W0, y1: W1, arch: false }); as.push({ s0: x - 0.86, s1: x + 0.86, y0: A0, y1: A1, arch: false }); } }
     K.wall(LIME, q.a, q.b, -1.2, BAND);
     if (L === 2) for (const [set, y0, y1] of [[hs, BAND, 17.4], [as, 17.4, TOP]] as [Hole[], number, number][]) { let x = q.a; const y = set[0] ?? { y0: y1, y1 }; K.wall(LIME, q.a, q.b, y0, y.y0); K.wall(LIME, q.a, q.b, y.y1, y1); for (const h of set) { K.wall(LIME, x, h.s0, h.y0, h.y1); x = h.s1; } if (set.length) K.wall(LIME, x, q.b, set[0].y0, set[0].y1); }
-    else { T.wallWithHoles(K, LIME, q.a, q.b, BAND, 17.4, hs); T.wallWithHoles(K, LIME, q.a, q.b, 17.4, TOP, as); }
+    else { T.wallWithHoles(K, LIME, q.a, q.b, BAND, 17.4, hs); noRelief(K, () => T.wallWithHoles(K, LIME, q.a, q.b, 17.4, TOP, as)); }
     for (const h of hs) tall(h, 0.42, 1, 3); for (const h of as) tall(h, 0.32, 1, 1);
     if (L < 2) {
       if (q.k === 'bay') { paint(null, 0.95); K.box(LIME, c - 0.2, c + 0.2, BAND, W1 + 0.5, 0, 0.1, ['back', 'bottom'], 1, 0.75); K.box(LIME, c - 0.24, c + 0.24, A0 - 0.35, A1 + 0.35, 0, 0.12, ['back'], 1, 0.7); }

@@ -7,6 +7,9 @@ import type { Kit } from '../kit';
 import { FINISH, Stagecraft, mannequin, mul, type Figure, type Outfit, type Pose, type Post, type V3 } from '../stage';
 import { letters } from '../props';
 
+/** build something without the fine caster round its windows: the kit's own fronts stop it 16 m up, where nobody on the street can tell */
+export function noRelief(k: Kit, f: () => void) { const r = k.buf('relief'), n = r.idx.length, v = r.vc; f(); r.idx.length = n; r.p.length = v * 3; r.n.length = v * 3; r.uv.length = v * 2; r.c.length = v * 3; }
+
 const CREAM: V3 = [0.62, 0.56, 0.44], WHITE: V3 = [0.7, 0.68, 0.62], GREEN: V3 = [0.025, 0.085, 0.045], LEAF: V3 = [0.07, 0.17, 0.045], CORAL: V3 = [0.58, 0.2, 0.13], SKY: V3 = [0.2, 0.36, 0.5], NAVY: V3 = [0.035, 0.055, 0.15], LEMON: V3 = [0.62, 0.5, 0.16], SAND: V3 = [0.46, 0.35, 0.21], TAN: V3 = [0.3, 0.15, 0.06], INK: V3 = [0.03, 0.03, 0.032], BRASS: V3 = [0.45, 0.32, 0.12];
 type Theme = 'garden' | 'shore' | 'gentlemen' | 'evening' | 'gifts';
 const THEMES: Theme[] = ['garden', 'gentlemen', 'evening', 'shore', 'gifts'];
