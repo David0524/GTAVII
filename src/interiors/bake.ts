@@ -6,6 +6,7 @@
  * Shadows from props come from an occupancy grid (medium+), and corner AO from the cell box.
  * One bounce is approximated per cell as a fill proportional to the cell's average direct light.
  */
+import { balanced } from './roomLight';
 import type { CellOut, LightOut, PortalOut, MeshArrays } from './spec';
 
 type Box = [number, number, number, number, number, number];
@@ -133,7 +134,7 @@ export function bake(cells: CellOut[], lights: LightOut[], portals: PortalOut[],
   const aoRays = o.quality === 'high' || o.quality === 'ultra' ? 6 : o.quality === 'medium' ? 3 : 0;
   // expand tube lights into 3 point samples
   const pl: LightOut[] = [];
-  for (const l of lights) {
+  for (const l0 of lights) { const l = { ...l0, color: balanced(l0.color) };   // the room's white, not the bulb's raw orange
     if (l.kind === 'tube') for (const f of [-0.45, 0, 0.45]) pl.push({ ...l, x: l.x + f, intensity: l.intensity / 3 });
     else pl.push(l);
   }
@@ -399,12 +400,12 @@ export function* lightmapSteps(cells: CellOut[], st: BakeState, texel0 = 0.05, m
   }
   for (const c of cells) if (c.opaque) delete c.opaque.charts;
   // RGBM8 lamp (m in alpha, range LM_RANGE) + R8 window (sqrt, range LM_WIN): 5 bytes a texel (engine, 10 Dec)
-  const n = W * H, rgbm = new Uint8Array(n * 4), win = new Uint8Array(n);
+  const n = W * H, rgbm = new Uint8Array(n * 4), win = new Uint8Array(n * 4).fill(128);   // window light; light direction along the face (none here)
   for (let i = 0; i < n; i++) {
     const r = F[4 * i] / LM_RANGE, g = F[4 * i + 1] / LM_RANGE, bb = F[4 * i + 2] / LM_RANGE;
     let m = Math.min(1, Math.max(r, g, bb, 1e-6)); m = Math.ceil(m * 255) / 255;
     rgbm[4 * i] = Math.round(Math.min(1, r / m) * 255); rgbm[4 * i + 1] = Math.round(Math.min(1, g / m) * 255); rgbm[4 * i + 2] = Math.round(Math.min(1, bb / m) * 255); rgbm[4 * i + 3] = Math.round(m * 255);
-    win[i] = Math.round(Math.sqrt(Math.min(1, Math.max(0, F[4 * i + 3] / LM_WIN))) * 255);
+    win[4 * i] = Math.round(Math.sqrt(Math.min(1, Math.max(0, F[4 * i + 3] / LM_WIN))) * 255);
   }
   return { w: W, h: H, rgbm, win, texel: +texel.toFixed(4) };
 }
