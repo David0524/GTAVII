@@ -187,7 +187,9 @@ The exposure switch did nothing in this test (cause not checked), so there is no
 - **Milky blacks: the shade lift** raised black along with shade.
 - Bloom and soot: next to nothing.
 
-Cure: `patches/true-color.patch` (against a462222ca, draft until nine views have passed). Before and after: `dust_mcalpin_1700.jpg`, `evening_1910.jpg`.
+Cure: `patches/light.patch` (against 029681ec6, also applies to 4043e00dc), released 2026-12-24. `true-color-postfx.patch` and `evening-sun.patch` are its two halves. Before and after: `dust_mcalpin_1700.jpg`, `evening_1910.jpg`, `lift_choice.jpg`.
+Numbers: hue kept 0.8; white 0.10 from 0.6 to 0.9 of the screen, off under full cloud (0.15 burned out a rain sky); shade lift 0.5 by day, 0.7 at night; no extra lift at dusk (1.0 and 1.4 only flattened the street); extra contrast and color from 0.2 to 0.5 of the screen by day, everywhere at night; low sun 0.075 / 0.25 (aerosol depth 0.2).
+Seen before release, High: noon, 17:00, 19:10, 20:15, 20:28, 20:44, neon, park at night, rain by day, skin in sun and in shade (WebGL2); noon on WebGPU. Not seen: rain at night, a diner, Low, Medium, Ultra.
 Cost: a few instructions in the pass that already runs, HDR look only; no pass, no texture. Not measured on a graphics card.
 
 ## Daytime light numbers, settled
