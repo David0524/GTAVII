@@ -89,6 +89,7 @@ import { settings } from './settings/Settings';
 import { facadeUniforms } from './render/FacadeMaterial';
 import { PostFX, postUniforms } from './render/PostFX';
 import { applyLook, isLook, type LookName } from './render/look';
+import { warmLead } from './engine/warmLead';
 import { Simulation, type ArchetypeDef } from './sim';
 import { createCharacterFactory, prefetchCharacterAssets, type CharacterFactory } from './characters';
 import { MODEL_BY_ID } from './vehicles/models';
@@ -199,7 +200,7 @@ async function main() {
   // interiors hookup: facades cut at doors and storefronts, plugs fill them until an interior streams in; ?cuts=0 off
   world.interiorCuts = params.get('cuts') !== '0';
   if (world.interiorCuts) facadeUniforms.storeScale.value = 0; // the shops' light comes from the plugs and interiors
-  await world.load();
+  await world.load(); physics.expect(world.manifest.chunks);
   loadReport.mark('manifest');
   scene.add(world.root);
   // PBR step 2: material-library detail on the ground (asphalt, sidewalk) and facades (brick, brownstone, terra cotta, cast iron, tar roofs); streams in behind the title, ?pbr=0 off
@@ -407,7 +408,7 @@ async function main() {
   const vehEuler = new THREE.Euler();
   let beatPosts = false;
   const crowdFeed: NonNullable<typeof sim>['peds'][number][] = []; // street peds + interior occupants (their pose: sit/lie floor-root anchors), one array reused per frame
-  afterTitle.then(() => createCharacterFactory({ quality: quality.name, renderer } as never)).then((f) => {
+  afterTitle.then(() => createCharacterFactory({ quality: quality.name, renderer } as never)).then(async (f) => {
     chars = f;
     f.setShadowWarm?.(queueShadowWarm); // characters cb13781b: new bodies, near-ring Characters (incl. LOD 0 upgrades), crowd template meshes
     // shared warm-up (render/warmup.ts): characters spawn one of each material variant into the warm group
@@ -425,8 +426,8 @@ async function main() {
     // stalled one frame for ~20 s headless (getProgramParameter) and held every other loader behind it.
     // factory.warmup builds one of every material variant (pedestrian, leads, pool heads, weapon, prop)
     const warm = new THREE.Group();
-    const probe = f.spawn(warm, { seed: 74, hero: party.activeId });
     if (sim) { crowd = f.createCrowdRenderer(streetPool() + (quality.name === 'low' ? 10 : 40) + 4); warm.add(crowd.object); } // (street pool + interior occupants: OCC_BUDGET low 10 / high 40, + 4 for few-person bursts, sim ee4a8492)
+    const probe = await warmLead(f, warm, party.activeId);
     let disposeWarm: (() => void) | null = null, warmDone = false;
     // a warm-up that resolves after the 15 s race is disposed when it lands (it built a hidden Teddy, Delphine, pool heads
     // and a beat cop that nothing released: heap held all session)
@@ -445,6 +446,8 @@ async function main() {
       loadReport.mark('characters');
     });
   }).catch((e) => { charactersFailed(); loadReport.mark('characters-failed'); console.warn('characters', e); });
+  /** seconds of play the player has been held for the street to load */
+  let streetWait = 0;
   const simActors = [{ id: 'player', x: 0, z: 0, vx: 0, vz: 0, radius: 0.4, kind: 'player' as const }];
 
   // ---------------------------------------------------------------- input
@@ -1793,7 +1796,17 @@ async function main() {
     const spawnWait = !player.active && !driving?.driving;
     if ((syncT -= dt) <= 0) { physics.sync(player.pos.x, player.pos.z, world.manifest.chunkSize, spawnWait ? 0 : 40); syncT = 0.2; }
     physics.pump(spawnWait ? 8 : 4);
-    if (!player.active && physics.readyAround(player.pos.x, player.pos.z, world.manifest.chunkSize)) { player.active = true; }
+    if (!player.active) {
+      const ready = physics.readyAround(player.pos.x, player.pos.z, world.manifest.chunkSize);
+      // a chunk that never comes (a lost download) may not hold him for ever; only play counts, not a title on a slow line
+      if (ui.state === 'play' && !driving?.driving) streetWait += dt;
+      const lost = !ready && streetWait > 30; if (lost) console.warn('[player] the street did not load in 30 s; let go without it');
+      if (ready || lost) {
+        player.active = true;
+        // feet up to knee-deep in the floor (an old save, a teleport to the terrain's height): the controller lifts him 2 mm a step, so put him on it
+        const P = player.pos, d = physics.ray(P.x, P.y + 1, P.z, 0, -1, 0, 1, player.collider), up = d === null ? 0 : 1 - d; if (up > 0.02 && up < 0.5) player.teleport(P.x, P.y + up, P.z, player.heading);
+      }
+    } else streetWait = 0;
     if (player.active && ui.state === 'play') { lossStage = 'play'; loadReport.mark('playable'); } // first frame with control (after any intro cutscene)
 
     if (!playing && ui.state !== 'title' && ui.state !== 'cutscene') {
