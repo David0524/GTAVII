@@ -35,6 +35,8 @@ export interface WorldManifest {
 /** curbstones and street decals draw this far from the camera (m to the chunk's edge): past it a cover is under a pixel tall */
 const STREET_R = 90;
 
+/** the parts of a tile's lod0 that belong to its houses, not to the street */
+const OF_HOUSES = new Set(['buildings', 'detail', 'plugs', 'spill', 'marquee']);
 type ChunkState = {
   key: string; cx: number; cz: number; info: WorldManifest['chunks'][number];
   status: 'idle' | 'loading' | 'ready';
@@ -46,6 +48,7 @@ type ChunkState = {
   lod: -1 | 0 | 1;
   /** meshes whose CPU-side arrays are still held, waiting for the GPU upload (releaseUploaded) */
   holdCpu?: THREE.Mesh[];
+  /** lod1 houses on lod0's ground (setLod) */ under?: boolean;
   /** lod0 meshes (and the physics parts) are resident; false = lod1 shell only (beyond fullRadius) */
   full?: boolean;
   /** a ready shell chunk re-requested from the worker to become full */
@@ -230,13 +233,13 @@ export class World {
         // a chunk whose lod0 has heroes cut out keeps its lod1 shell (the building whole) until they are installed: no hole
         // while a hero's textures load (25-60 s at boot on the flatiron board), none at all if one fails
         const heroWait = target === 0 && !!c.heroCut?.length && !!this.heroes && c.heroCut.some((id) => !this.heroes!.heroIds.has(id));
-        c.heroWait = heroWait; this.setLod(c, c.full ? (heroWait ? 1 : target) : target === 0 ? 1 : target);
+        c.heroWait = heroWait; this.setLod(c, c.full ? (heroWait ? 1 : target) : target === 0 ? 1 : target, !!c.full && heroWait);
         if (c.props) c.props.visible = d <= this.quality.propsRadius;
         if (c.street) for (const m of c.street) m.visible = d <= STREET_R && !this.debugHide.has(m.name);
         if (c.detail) for (let q = 0; q < 4; q++) { // quadrant boxes: 100 m, centred +-50 m from the chunk centre
           const qx = c.cx + (q & 1 ? 50 : -50), qz = c.cz + (q & 2 ? 50 : -50);
           const qd = Math.hypot(Math.max(Math.abs(camPos.x - qx) - 50, 0), Math.max(Math.abs(camPos.z - qz) - 50, 0));
-          c.detail[q].visible = qd <= this.quality.detailRadius && !this.debugHide.has('props');
+          c.detail[q].visible = qd <= this.quality.detailRadius && !c.under && !this.debugHide.has('props');
         }
         if (this.debugHide.size && c.group) c.group.traverse((o) => { if (this.debugHide.has(o.name)) o.visible = false; else if (o.name === 'buildings' || o.name === 'ground') o.visible = true; });
         if (this.debugHide.has('lod1') && c.lod1) c.lod1.visible = false;
@@ -260,7 +263,7 @@ export class World {
     for (const c of this.chunks.values()) {
       if (!c.group) continue;
       c.group.traverse((o) => { if (o.name === 'buildings' || o.name === 'ground') o.visible = true; });
-      c.lod = -1 as -1 | 0 | 1; if (c.lod0) c.lod0.visible = false; if (c.lod1) c.lod1.visible = false;
+      c.lod = -1 as -1 | 0 | 1; c.under = false; if (c.lod0) c.lod0.visible = false; if (c.lod1) c.lod1.visible = false;
     }
   }
 
@@ -470,7 +473,7 @@ export class World {
     c.lod0.traverse((o) => { if ((o as THREE.Mesh).isMesh) this.disposeMesh(o as THREE.Mesh); });
     c.lod0.clear();
     for (const [id, k] of this.unitChunk) if (k === c.key) this.unitChunk.delete(id);
-    Object.assign(c, { props: undefined, detail: undefined, street: undefined, plugs: undefined, full: false, lod: -1, heroCut: undefined });
+    Object.assign(c, { props: undefined, detail: undefined, street: undefined, plugs: undefined, full: false, lod: -1, under: false, heroCut: undefined });
     if (c.holdCpu) c.holdCpu = c.holdCpu.filter((m) => m === c.lod1);
     this.stats.downgrades++;
     this.heroes?.chunkGone(c.key);
@@ -485,9 +488,12 @@ export class World {
     for (const cb of this.onChunkUnload) cb(c.key);
   }
 
-  private setLod(c: ChunkState, lod: -1 | 0 | 1) {
-    if (c.lod === lod || !c.group) return;
-    c.lod0!.visible = lod === 0;
+  /** `under`: the houses still stand as plain shells (they wait for their fronts), but the ground, curbs, markings and street props are the real ones.
+   *  The shell has no ground of its own: a tile that waited was a black street with people on it (WebGPU High, New Game, 24 Dec) */
+  private setLod(c: ChunkState, lod: -1 | 0 | 1, under = false) {
+    if ((c.lod === lod && !!c.under === under) || !c.group) return;
+    c.lod0!.visible = lod === 0 || under; c.under = under;
+    for (const o of c.lod0!.children) if (OF_HOUSES.has(o.name)) o.visible = !under;
     c.lod1!.visible = lod === 1;
     c.lod = lod;
   }

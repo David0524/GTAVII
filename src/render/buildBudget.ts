@@ -71,7 +71,7 @@ export function installBuildBudget(renderer: THREE.WebGPURenderer, on = true, no
     }
     let live = !!who; for (let n: THREE.Object3D | null = o; n && !live; n = n.parent) { live = n.name.startsWith('vehicle') || !!n.userData.whole; if (n.userData.staged) y = e[13]; } // a building held back keeps its whole block plain; a car staged far below ranks as if it stood on the street
     const d = Math.max(0.5, Math.hypot(x - e[12], y - e[13], z - e[14]) - R);
-    return Number.isFinite(d) ? d / Math.min(4, Math.max(0.3, R)) / (who?.name.startsWith('character:char.') ? 1e4 : live ? 4 : 1) : 1e9; // the story's own people come right after the player: missions start with them
+    return Number.isFinite(d) ? d / Math.min(4, Math.max(0.3, R)) / (who?.name.startsWith('character:char.') ? 1e4 : o.name === 'ground' || o.name === 'curbs' ? 1e3 : live ? 4 : 1) : 1e9; // the street itself before any house on it: a picture without ground is black // the story's own people come right after the player: missions start with them
   };
   // A person's parts are built together but linked one by one: hold the draws until all are linked, once per person and render
   type Held = { frame: number; all: boolean; shown: boolean; tries: number };
