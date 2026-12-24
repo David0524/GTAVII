@@ -1,0 +1,1164 @@
+[
+ {
+  "lot": "1-00863-0001",
+  "lotToday": null,
+  "bin": [
+   "1017074"
+  ],
+  "gameId": [
+   4130
+  ],
+  "address": "335-339 Fifth Avenue, NE corner of E 33rd St",
+  "name": null,
+  "built": 1926,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": 2023,
+  "heightM": 21.9,
+  "storeys": "5 (demolition filing 5, 60 ft)",
+  "footprint": [
+   {
+    "bin": "1017074",
+    "areaM2": 509,
+    "outline": [
+     [
+      23.5,
+      -850.7
+     ],
+     [
+      23.4,
+      -837.3
+     ],
+     [
+      23.4,
+      -833.7
+     ],
+     [
+      23.4,
+      -833.2
+     ],
+     [
+      -5.7,
+      -833.4
+     ],
+     [
+      -5.6,
+      -845.7
+     ],
+     [
+      -5.6,
+      -850.9
+     ],
+     [
+      23.5,
+      -850.7
+     ]
+    ]
+   }
+  ],
+  "use": "shop, floors above",
+  "front": "Ornate corner block of light tan stone and brick: a band of ground-floor shops, then very tall round-arched windows spanning several floors (2 arches on Fifth, 3 on E 33rd) between broad piers, a top floor of small windows and a heavy dark projecting cornice.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00863/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 863 lot 1",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong building",
+  "why": "The game has an invented 4-storey tenement of 15.2 m. Here was a richly ornamented 5-storey corner building with giant arched windows and a deep cornice."
+ },
+ {
+  "lot": "1-00863-0004",
+  "lotToday": null,
+  "bin": [
+   "1017075"
+  ],
+  "gameId": [
+   2922
+  ],
+  "address": "341-347 Fifth Avenue",
+  "name": null,
+  "built": 1907,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 62.3,
+  "storeys": "16 (records); not countable",
+  "footprint": "as in the game",
+  "use": "offices, shops below",
+  "front": "Tall dark masonry tower over a base of banded stone piers and a band of small windows; the top storey has a row of tall narrow openings under a projecting cornice.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00863/0004.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 863 lot 4",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Very dark picture: color, bays and ornament not certain."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00863-0006",
+  "lotToday": null,
+  "bin": [
+   "1017076"
+  ],
+  "gameId": [
+   2633
+  ],
+  "address": "1 East 33rd Street",
+  "name": null,
+  "built": 1913,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 46.3,
+  "storeys": "12 (records); about 12 to 14 visible",
+  "footprint": "as in the game",
+  "use": "offices, shops below",
+  "front": "Large light masonry loft block: a tall base of about three storeys with wide windows between slim piers under a band, then closely spaced piers and small windows to the top, stepping back.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00863/0006.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 863 lot 6",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Oblique picture: exact storey and bay counts not possible."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00863-0013",
+  "lotToday": null,
+  "bin": [
+   "1017077"
+  ],
+  "gameId": [
+   3070
+  ],
+  "address": "15 East 33rd Street",
+  "name": null,
+  "built": 1925,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 73.3,
+  "storeys": "21 (records); not countable",
+  "footprint": "as in the game",
+  "use": "offices",
+  "front": "Tall dark brick tower with a close grid of single windows, stepping back toward the top.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00863/0013.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 863 lot 13",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Dark picture: base not visible."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00863-0017",
+  "lotToday": null,
+  "bin": [
+   "1017078"
+  ],
+  "gameId": [],
+  "address": "21 East 33rd Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2010,
+  "heightM": 11.6,
+  "storeys": 3,
+  "footprint": [
+   {
+    "bin": "1017078",
+    "areaM2": 264,
+    "outline": [
+     [
+      93.7,
+      -834
+     ],
+     [
+      93.7,
+      -833.1
+     ],
+     [
+      90.8,
+      -833.1
+     ],
+     [
+      85.7,
+      -833.2
+     ],
+     [
+      85.8,
+      -848.7
+     ],
+     [
+      85.8,
+      -860.7
+     ],
+     [
+      85.8,
+      -864.9
+     ],
+     [
+      85.9,
+      -866.2
+     ],
+     [
+      93.8,
+      -866.1
+     ],
+     [
+      93.8,
+      -860.6
+     ],
+     [
+      93.8,
+      -858.6
+     ],
+     [
+      93.8,
+      -849.8
+     ],
+     [
+      93.8,
+      -849.7
+     ],
+     [
+      93.8,
+      -847.6
+     ],
+     [
+      93.7,
+      -834
+     ]
+    ]
+   }
+  ],
+  "use": "shop, floors above",
+  "front": "Light stone front, one wide bay: shop with a dark canopy, then 2 floors of large metal windows divided in four, in one stone frame, under a flat stone band.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00863/0017.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 863 lot 17",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Height: footprint record 11.6 m, demolition filing 30 ft (9.1 m)."
+  ],
+  "verdict": "missing",
+  "why": "The game has nothing here. A 3-storey (30 ft) light front with two floors of large windows over a shop stood here."
+ },
+ {
+  "lot": "1-00863-0018",
+  "lotToday": null,
+  "bin": [
+   "1017079"
+  ],
+  "gameId": [],
+  "address": "172 Madison Avenue, NW corner of E 33rd St",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2011,
+  "heightM": 24.7,
+  "storeys": 7,
+  "footprint": [
+   {
+    "bin": "1017079",
+    "areaM2": 393,
+    "outline": [
+     [
+      102.1,
+      -847.6
+     ],
+     [
+      120.8,
+      -847.4
+     ],
+     [
+      120.8,
+      -847
+     ],
+     [
+      120.8,
+      -832.9
+     ],
+     [
+      93.7,
+      -833.1
+     ],
+     [
+      93.7,
+      -834
+     ],
+     [
+      93.8,
+      -847.6
+     ],
+     [
+      102.1,
+      -847.6
+     ]
+    ]
+   }
+  ],
+  "use": "shops, offices above",
+  "front": "Light stone corner block: shops with awnings, a floor of large windows under a band course, 4 floors of single wide windows (3 bays on Madison, many along E 33rd) and a top floor of paired windows; flat top.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00863/0018.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 863 lot 18",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "missing",
+  "why": "The game has nothing here. A 7-storey (70 ft) light stone corner building stood here."
+ },
+ {
+  "lot": "1-00863-0021",
+  "lotToday": null,
+  "bin": [
+   "1017080"
+  ],
+  "gameId": [],
+  "address": "176 Madison Avenue",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2008,
+  "heightM": 20.7,
+  "storeys": 5,
+  "footprint": [
+   {
+    "bin": "1017080",
+    "areaM2": 278,
+    "outline": [
+     [
+      120.9,
+      -858.3
+     ],
+     [
+      120.8,
+      -847.4
+     ],
+     [
+      102.1,
+      -847.6
+     ],
+     [
+      102.1,
+      -849.7
+     ],
+     [
+      94,
+      -849.8
+     ],
+     [
+      93.8,
+      -849.8
+     ],
+     [
+      93.8,
+      -858.6
+     ],
+     [
+      115.4,
+      -858.4
+     ],
+     [
+      120.9,
+      -858.3
+     ]
+    ]
+   }
+  ],
+  "use": "shop, floors above",
+  "front": "Narrow front in a light stone frame with dark metal infill: a two-storey dark shop front, then 3 floors of windows 3 across, and a dark projecting cornice.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00863/0021.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 863 lot 21",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "missing",
+  "why": "The game has nothing here. A narrow 5-storey building with a dark glazed front and cornice stood here."
+ },
+ {
+  "lot": "1-00863-0024",
+  "lotToday": null,
+  "bin": [
+   "1017081"
+  ],
+  "gameId": [
+   3141
+  ],
+  "address": "175 Madison Avenue",
+  "name": null,
+  "built": 1914,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 17.4,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "shop, apartments or offices above",
+  "front": "Gray-green painted front: shop with canopy, a second floor with a wide window band, 3 floors of 3 round-arched windows, dark deep cornice.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00863/0024.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 863 lot 24",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00863-0027",
+  "lotToday": null,
+  "bin": [
+   "1017082"
+  ],
+  "gameId": [
+   1706
+  ],
+  "address": "169 Madison Avenue, NE corner of E 33rd St",
+  "name": "Lewittes Building",
+  "built": 1926,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 57.6,
+  "storeys": "16 (records); about 16 counted",
+  "footprint": "as in the game",
+  "use": "offices, shops below",
+  "front": "Light tan masonry tower: a base of about three storeys with large openings and band courses, a shaft of narrow windows close together, and a top storey under a projecting cornice.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00863/0027.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 863 lot 27",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00863-0029",
+  "lotToday": null,
+  "bin": [
+   "1017083"
+  ],
+  "gameId": [
+   1545
+  ],
+  "address": "33 East 33rd Street",
+  "name": null,
+  "built": 1914,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 44.9,
+  "storeys": "12 (records); not countable",
+  "footprint": "as in the game",
+  "use": "loft or offices",
+  "front": "Dark masonry block over a light stone base with a row of tall round arches.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00863/0029.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 863 lot 29",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Very dark above the base: color, bays and top not readable."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00863-0035",
+  "lotToday": [
+   7501
+  ],
+  "bin": [],
+  "gameId": [
+   204,
+   231
+  ],
+  "address": "45-47 East 33rd Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": null,
+  "heightM": 18.3,
+  "storeys": "6 (demolition filings, 60 ft)",
+  "footprint": [
+   {
+    "areaM2": null,
+    "outline": [
+     [
+      218.4,
+      -862.6
+     ],
+     [
+      244,
+      -862.6
+     ],
+     [
+      244,
+      -833
+     ],
+     [
+      218.4,
+      -833
+     ],
+     [
+      218.4,
+      -862.6
+     ]
+    ],
+    "from": "ground of the present tower on lot 7501: assumed"
+   }
+  ],
+  "use": "not known (perhaps parking)",
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [],
+  "confidence": "D",
+  "openQuestions": [
+   "The photograph filed under lot 35 shows a tall dark building of 10 or more storeys, probably No. 33, with a PARK sign on the building to the right; it does not show these two clearly.",
+   "Not in the building records.",
+   "Height and storeys only from the filings."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has two invented tenements of 4 and 5 storeys (15 and 19 m). The 2011 demolition filings give two 6-storey buildings of 60 ft here."
+ },
+ {
+  "lot": "1-00863-0044",
+  "lotToday": null,
+  "bin": [
+   "1017084"
+  ],
+  "gameId": [
+   4366,
+   4367
+  ],
+  "address": "66 East 34th Street, on Park Avenue",
+  "name": null,
+  "built": 1913,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 86,
+  "storeys": "21 (records); not countable",
+  "footprint": "as in the game",
+  "use": "hotel or offices, shops below",
+  "front": "Very tall dark masonry tower over a base with a strong cornice; upper part steps back in places and ends in a two-storey lighter ornamented crown.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00863/0044.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 863 lot 44",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Very dark picture: color and window pattern not readable."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00863-0048",
+  "lotToday": null,
+  "bin": [
+   "1078718",
+   "1078717",
+   "1078716"
+  ],
+  "gameId": [
+   1199,
+   2064,
+   943
+  ],
+  "address": "64 East 34th Street",
+  "name": null,
+  "built": 1900,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 24.4,
+  "storeys": "6 in the photograph; records 6 to 8",
+  "footprint": "as in the game",
+  "use": "shops, floors above",
+  "front": "Ornate light stone front: two lower floors rebuilt as a flat dark front with wide shop windows, 3 floors of windows in two groups, and a top with a balustrade and dormer gables.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00863/0048.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 863 lot 48",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The records give three parts of 19.6 to 24.4 m (game 6 to 8 floors); one front is seen: check the rear parts."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00863-0050",
+  "lotToday": null,
+  "bin": [
+   "1017085"
+  ],
+  "gameId": [
+   1448
+  ],
+  "address": "60 East 34th Street",
+  "name": null,
+  "built": 1925,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 17.1,
+  "storeys": 4,
+  "footprint": "as in the game",
+  "use": "liquor shop, floors above",
+  "front": "Narrow gray-painted brick house: 2 upper floors of 2 double-hung windows under a bracketed cornice, a second floor with a dark-framed wide window, shop front below.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00863/0050.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 863 lot 50",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: liquors.",
+   "The game has 5 floors; 4 are seen."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00863-0051",
+  "lotToday": null,
+  "bin": [
+   "1017086"
+  ],
+  "gameId": [
+   683
+  ],
+  "address": "58 East 34th Street",
+  "name": null,
+  "built": 1925,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 19.7,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "shop, floors above",
+  "front": "Yellow-tan brick house: 2 floors of 2 windows under a dark mansard with 2 round-headed dormers; the second floor covered by a plain white front with one wide dark window; red-brown rounded awning.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00863/0051.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 863 lot 51",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00863-0052",
+  "lotToday": null,
+  "bin": [
+   "1017087"
+  ],
+  "gameId": [
+   1457
+  ],
+  "address": "56 East 34th Street",
+  "name": null,
+  "built": 1925,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 19.7,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "cleaners, floors above",
+  "front": "Gray-painted brick house: 2 floors of 2 windows with dark lintels, a dark mansard with 2 dormers, a glazed second floor and shop front with sign boards.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00863/0052.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 863 lot 52",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: cleaners."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00863-0053",
+  "lotToday": null,
+  "bin": [
+   "1017088"
+  ],
+  "gameId": [
+   2452
+  ],
+  "address": "48 East 34th Street",
+  "name": null,
+  "built": 1962,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 50.2,
+  "storeys": "about 17 to 19 (tax record 19, game 17)",
+  "footprint": "as in the game",
+  "use": "hotel or apartments",
+  "front": "Postwar slab with continuous light horizontal bands alternating with dark window strips on every floor, stepped back at the top.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00863/0053.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 863 lot 53",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Record says altered 1986: the front may have changed after 1974."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00863-0060",
+  "lotToday": null,
+  "bin": [
+   "1017089"
+  ],
+  "gameId": [
+   1986
+  ],
+  "address": "181-183 Madison Avenue, SE corner of E 34th St",
+  "name": "Madison Belmont Building",
+  "built": 1925,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 73.4,
+  "storeys": "17 (records); about 17 counted",
+  "footprint": "as in the game",
+  "use": "offices, shops below",
+  "front": "Tall block of light brick with a dense regular grid of windows, setting back at the top, over a dark stone base with tall arched openings several storeys high.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00863/0060.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 863 lot 60",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00863-0062",
+  "lotToday": null,
+  "bin": [
+   "1017090"
+  ],
+  "gameId": [
+   1503
+  ],
+  "address": "179 Madison Avenue",
+  "name": null,
+  "built": 1925,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 17,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "shops, floors above",
+  "front": "Gray-blue painted brick house: 3 upper floors of 3 windows, the top ones small and round-arched, dark bracketed cornice; dark sign band and two levels of shop front below.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00863/0062.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 863 lot 62",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00863-0063",
+  "lotToday": null,
+  "bin": [
+   "1017091"
+  ],
+  "gameId": [
+   1952
+  ],
+  "address": "177 Madison Avenue",
+  "name": null,
+  "built": 1920,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 17,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "shops, floors above",
+  "front": "Cream-painted brick house: 3 upper floors of 3 windows, flat top; a second floor with decorated shop windows, awning over the shop.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00863/0063.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 863 lot 63",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00863-0067",
+  "lotToday": null,
+  "bin": [
+   "1017092"
+  ],
+  "gameId": [
+   5267,
+   5276
+  ],
+  "address": "178 Madison Avenue, SW corner of E 34th St",
+  "name": null,
+  "built": 1927,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 86.6,
+  "storeys": "24 (records); not all countable",
+  "footprint": "as in the game",
+  "use": "offices, shops below",
+  "front": "Tall light tan setback tower: continuous piers with windows between them, stepping back near the top, over a base of about four storeys with wide windows.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00863/0067.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 863 lot 67",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00863-0074",
+  "lotToday": null,
+  "bin": [
+   "1017093"
+  ],
+  "gameId": [
+   2959
+  ],
+  "address": "14 East 34th Street",
+  "name": null,
+  "built": 1920,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 18.1,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "shop, floors above",
+  "front": "Narrow light stone front: 3 upper floors of three-part windows under a small shaped parapet, a dark second-floor window in a light frame, shop front below.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00863/0074.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 863 lot 74",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00863-0075",
+  "lotToday": null,
+  "bin": [
+   "1017094"
+  ],
+  "gameId": [
+   1782
+  ],
+  "address": "8 East 34th Street",
+  "name": null,
+  "built": 1907,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 45.8,
+  "storeys": "10 (records); about 10 counted",
+  "footprint": "as in the game",
+  "use": "loft, shop below",
+  "front": "Narrow loft front: each floor a band of closely set windows with a projecting light sill line, a tall dark base and a cornice at the top.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00863/0075.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 863 lot 75",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Dark, tilted picture: windows per floor not certain."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00863-0080",
+  "lotToday": null,
+  "bin": [
+   "1017095"
+  ],
+  "gameId": [
+   689
+  ],
+  "address": "4 East 34th Street",
+  "name": null,
+  "built": 1910,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 23.8,
+  "storeys": "5 in the photograph; records 6",
+  "footprint": "as in the game",
+  "use": "offices, shops below",
+  "front": "Red-brown brick front with flat darker piers, at least 3 bays of wide windows with light spandrel panels on 4 upper floors; dark ground floor.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00863/0080.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 863 lot 80",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Storeys: 5 counted, records 6 (23.8 m).",
+   "Record says altered 1974: was this brick front there in summer 1974?"
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00863-0081",
+  "lotToday": null,
+  "bin": [
+   "1017096"
+  ],
+  "gameId": [
+   2139
+  ],
+  "address": "349 Fifth Avenue, SE corner of E 34th St",
+  "name": null,
+  "built": 1904,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 33.1,
+  "storeys": "8 (records); about 8 counted",
+  "footprint": "as in the game",
+  "use": "offices, shops below",
+  "front": "Gray masonry corner block: light stone two-storey base under a cornice band, then floors of grouped windows (mostly threes), a strong cornice near the top with further storeys above it.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00863/0081.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 863 lot 81",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ }
+]

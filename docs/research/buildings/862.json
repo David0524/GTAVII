@@ -1,0 +1,1673 @@
+[
+ {
+  "lot": "1-00862-0001",
+  "lotToday": null,
+  "bin": [
+   "1017006"
+  ],
+  "gameId": [
+   2218
+  ],
+  "address": "319 Fifth Avenue, NE corner of E 32nd St",
+  "name": null,
+  "built": 1917,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 18.2,
+  "storeys": 4,
+  "footprint": "as in the game",
+  "use": "shop, floors above",
+  "front": "Dark brown brick house: 3 upper floors of double-hung windows, 3 bays on Fifth and a long row along E 32nd, stone band courses and a bracketed cornice; dark shop front around the corner; light stone piers at street level farther east.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00862/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 862 lot 1",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: carpets."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00862-0003",
+  "lotToday": [
+   7503
+  ],
+  "bin": [
+   "1017007"
+  ],
+  "gameId": [
+   2835
+  ],
+  "address": "321 Fifth Avenue",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2005,
+  "heightM": 13.7,
+  "storeys": 4,
+  "footprint": [
+   {
+    "bin": "1017007",
+    "areaM2": 337,
+    "outline": [
+     [
+      -6.3,
+      -773.9
+     ],
+     [
+      19.5,
+      -773.8
+     ],
+     [
+      35.8,
+      -773.5
+     ],
+     [
+      35.7,
+      -765.6
+     ],
+     [
+      -6.3,
+      -766
+     ],
+     [
+      -6.3,
+      -773.9
+     ]
+    ]
+   }
+  ],
+  "use": "shop, floors above",
+  "front": "Very narrow light stone front, one bay: a tall round-arched ground floor, then 3 floors of dark metal bay windows stacked between stone piers, topped by a dark ornate gable with a rounded crest and a steep roof behind.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00862/0003.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 862 lot 3",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong building",
+  "why": "The game has an invented plain 4-storey tenement. The real house was a narrow ornate front with an arched ground floor, a stack of bay windows and a curved gable."
+ },
+ {
+  "lot": "1-00862-0003",
+  "lotToday": null,
+  "bin": [
+   "1000000"
+  ],
+  "gameId": [],
+  "address": "321 Fifth Avenue, rear wing",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2011,
+  "heightM": 6.1,
+  "storeys": "not known",
+  "footprint": [
+   {
+    "bin": "1000000",
+    "areaM2": 40,
+    "outline": [
+     [
+      31.2,
+      -787.6
+     ],
+     [
+      31.1,
+      -783.5
+     ],
+     [
+      27.7,
+      -783.6
+     ],
+     [
+      27.2,
+      -783.6
+     ],
+     [
+      27.3,
+      -789.8
+     ],
+     [
+      26.3,
+      -789.8
+     ],
+     [
+      26.3,
+      -795.3
+     ],
+     [
+      29.7,
+      -795.3
+     ],
+     [
+      29.6,
+      -787.9
+     ],
+     [
+      29.6,
+      -787.6
+     ],
+     [
+      31.2,
+      -787.6
+     ]
+    ]
+   }
+  ],
+  "use": "not known",
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [],
+  "confidence": "D",
+  "openQuestions": [
+   "40 m2 rear structure of 6.1 m in the records; not seen in any photograph."
+  ],
+  "verdict": "missing",
+  "why": "The game has nothing on this small rear structure (6.1 m, 40 m2); it is not to be built from the record (inside the ground of No. 323-325).",
+  "noMass": "small rear wing lying inside the ground of No. 323-325"
+ },
+ {
+  "lot": "1-00862-0004",
+  "lotToday": [
+   7503
+  ],
+  "bin": [
+   "1017008"
+  ],
+  "gameId": [
+   2834,
+   2835
+  ],
+  "address": "323-325 Fifth Avenue",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2005,
+  "heightM": null,
+  "storeys": "6 in the photograph; demolition filing for 325 says 5, 50 ft",
+  "footprint": [
+   {
+    "bin": "1017008",
+    "areaM2": 680,
+    "outline": [
+     [
+      19.5,
+      -799.3
+     ],
+     [
+      19.6,
+      -789.6
+     ],
+     [
+      23.3,
+      -789.6
+     ],
+     [
+      23.4,
+      -783.9
+     ],
+     [
+      19.4,
+      -783.9
+     ],
+     [
+      19.5,
+      -773.8
+     ],
+     [
+      -6.3,
+      -773.9
+     ],
+     [
+      -6.4,
+      -799.3
+     ],
+     [
+      19.5,
+      -799.3
+     ]
+    ]
+   }
+  ],
+  "use": "shops, offices or showrooms above",
+  "front": "Wide light stone loft front: 5 upper floors in 3 bays (wide, narrower, wide) of grouped windows between flat piers, with plain spandrels; dentiled cornice; shop fronts with light awnings.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00862/0004.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 862 lot 4",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Storeys: 6 counted; the filing for No. 325 says 5.",
+   "A tree hides part of the right bay."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has invented buildings here (a 9-storey loft and a 4-storey tenement). Here was one wide light stone front of 6 storeys with large grouped windows and a cornice."
+ },
+ {
+  "lot": "1-00862-0009",
+  "lotToday": null,
+  "bin": [
+   "1017009"
+  ],
+  "gameId": [
+   515
+  ],
+  "address": "9 East 32nd Street",
+  "name": null,
+  "built": 1930,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 35.3,
+  "storeys": 9,
+  "footprint": "as in the game",
+  "use": "loft or offices",
+  "front": "Narrow dark masonry front with a regular row of windows on each floor between piers; plain light tan side wall above the neighbor.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00862/0009.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 862 lot 9",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Very dark picture: bays, base and ornament not readable."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00862-0011",
+  "lotToday": null,
+  "bin": [
+   "1017010"
+  ],
+  "gameId": [
+   2370
+  ],
+  "address": "11 East 32nd Street",
+  "name": "Stratford House",
+  "built": 1910,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 45.5,
+  "storeys": "12 (records); about 12 counted",
+  "footprint": "as in the game",
+  "use": "hotel or apartments",
+  "front": "Dark brick front with vertical rows of single and paired windows, a light stone base of about two storeys and a heavy bracketed cornice over the top floors.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00862/0011.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 862 lot 11",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Dark, oblique picture: number of bays and colors not certain."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00862-0013",
+  "lotToday": null,
+  "bin": [
+   "1017011"
+  ],
+  "gameId": [
+   2574
+  ],
+  "address": "15 East 32nd Street",
+  "name": null,
+  "built": 1915,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 45.5,
+  "storeys": "12 (records)",
+  "footprint": "as in the game",
+  "use": "loft or offices",
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [],
+  "confidence": "D",
+  "openQuestions": [
+   "No photograph."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00862-0016",
+  "lotToday": null,
+  "bin": [
+   "1017012"
+  ],
+  "gameId": [
+   1720
+  ],
+  "address": "152-156 Madison Avenue, NW corner of E 32nd St",
+  "name": null,
+  "built": 1929,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 90.2,
+  "storeys": "about 22 (records 22)",
+  "footprint": "as in the game",
+  "use": "offices",
+  "front": "Art Deco setback tower of light tan brick: continuous piers, each floor on the narrow front a single window, a group of four and a single window; stepped crown with a small finial.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00862/0016.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 862 lot 16",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The base is mixed up with a lower building in front; not described."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00862-0019",
+  "lotToday": [
+   7504
+  ],
+  "bin": [],
+  "gameId": [
+   3483,
+   3482
+  ],
+  "address": "158 Madison Avenue",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": null,
+  "heightM": 18.3,
+  "storeys": 5,
+  "footprint": [
+   {
+    "areaM2": null,
+    "outline": [
+     [
+      93.8,
+      -769.2
+     ],
+     [
+      121,
+      -769.2
+     ],
+     [
+      121,
+      -776.6
+     ],
+     [
+      93.8,
+      -776.6
+     ],
+     [
+      93.8,
+      -769.2
+     ]
+    ],
+    "from": "Madison Avenue frontage from 158 to 168 split into six equal lots on the present footprint: assumed"
+   }
+  ],
+  "use": "not known (club or showroom look)",
+  "front": "Light stone front, one wide bay: two very tall tiers of small-paned metal windows, each 3 lights wide, the upper one under a segmental arch; small pedimented door at the left; dentiled cornice with a low top storey of 3 small windows.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00862/0019.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 862 lot 19",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Not in the building records; known from the photograph and the 2005 demolition filing (5 storeys, 60 ft).",
+   "Year built unknown."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has invented lofts of 36 to 50 m here. No. 158 was a 5-storey (60 ft) light stone front with two giant window tiers, an arch and a cornice."
+ },
+ {
+  "lot": "1-00862-0020",
+  "lotToday": [
+   7504
+  ],
+  "bin": [],
+  "gameId": [
+   3483,
+   3482
+  ],
+  "address": "160 Madison Avenue",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": null,
+  "heightM": 22.9,
+  "storeys": 7,
+  "footprint": [
+   {
+    "areaM2": null,
+    "outline": [
+     [
+      93.8,
+      -776.6
+     ],
+     [
+      121,
+      -776.6
+     ],
+     [
+      121,
+      -784.1
+     ],
+     [
+      93.8,
+      -784.1
+     ],
+     [
+      93.8,
+      -776.6
+     ]
+    ],
+    "from": "Madison Avenue frontage from 158 to 168 split into six equal lots on the present footprint: assumed"
+   }
+  ],
+  "use": "shop, floors above",
+  "front": "Light front one wide bay between piers: shop with a dark sign board, a dark wide window floor, a projecting ledge, 3 floors of four-part windows, a floor with a segmental-arched window and a low top storey of small windows. Twin of No. 162.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00862/0020.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 862 lot 20",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Not in the building records; known from the photograph and the demolition filing.",
+   "Year built unknown.",
+   "1980s sign: printers."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has invented lofts of 36 to 50 m here. No. 160 was a 7-storey (75 ft) light loft front, one half of a matching pair with No. 162."
+ },
+ {
+  "lot": "1-00862-0024",
+  "lotToday": null,
+  "bin": [
+   "1017015"
+  ],
+  "gameId": [
+   887
+  ],
+  "address": "153 Madison Avenue, NE corner of E 32nd St",
+  "name": null,
+  "built": 1912,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 46.1,
+  "storeys": "12 (records); about 12 counted",
+  "footprint": "as in the game",
+  "use": "hotel or apartments",
+  "front": "Dark brick shaft with small single and paired windows, on a light stone base of about three storeys with large round-arched ground openings; light stone top storeys under a wide projecting cornice.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00862/0024.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 862 lot 24",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00862-0025",
+  "lotToday": null,
+  "bin": [
+   "1017016"
+  ],
+  "gameId": [
+   3308
+  ],
+  "address": "29 East 32nd Street",
+  "name": "The Old Grolier Club",
+  "built": 1889,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 15.6,
+  "storeys": 3,
+  "footprint": "as in the game",
+  "use": "house (former club)",
+  "front": "Romanesque Revival front of tan-brown Roman brick and stone: two big round arches at street level (one the door), a second floor with a central round-arched window between small square ones, a top band of small windows under a projecting eave.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00862/0025.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 862 lot 25",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00862-0026",
+  "lotToday": null,
+  "bin": [
+   "1017017"
+  ],
+  "gameId": [
+   2950
+  ],
+  "address": "31 East 32nd Street",
+  "name": null,
+  "built": 1915,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 45.8,
+  "storeys": "12 (records); not countable",
+  "footprint": "as in the game",
+  "use": "loft or offices",
+  "front": "Dark masonry front with stacked windows between piers and a light stone lower part; seen at a sharp angle.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00862/0026.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 862 lot 26",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Very oblique and dark: bays, base and cornice not reliable."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00862-0028",
+  "lotToday": null,
+  "bin": [
+   "1017018"
+  ],
+  "gameId": [
+   3199
+  ],
+  "address": "35 East 32nd Street",
+  "name": null,
+  "built": 1900,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 7.9,
+  "storeys": 2,
+  "footprint": "as in the game",
+  "use": "institution or offices, entrance below",
+  "front": "Low modern-looking front of flat light stone panels: recessed glazed entrance under a flat overhang, one floor of wide windows, a tall blank panel field above with a small emblem.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00862/0028.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 862 lot 28",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Was this stone facing already there in 1974?",
+   "1980s sign by the entrance ends \"of Commerce\", not certain."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00862-0029",
+  "lotToday": null,
+  "bin": [
+   "1017019"
+  ],
+  "gameId": [
+   4751,
+   4749,
+   4750,
+   4745
+  ],
+  "address": "2 Park Avenue",
+  "name": "2 Park Avenue Building",
+  "built": 1928,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 105.2,
+  "storeys": "25 (records); not all countable",
+  "footprint": "as in the game",
+  "use": "offices, shops below",
+  "front": "Large Art Deco block of tan-brown brick with close vertical window rows, setting back to a tower; tall base with large openings.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00862/0029.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 862 lot 29",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Dark picture: the terra cotta colors of the top cannot be seen."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00862-0045",
+  "lotToday": null,
+  "bin": [
+   "1017020"
+  ],
+  "gameId": [
+   1414
+  ],
+  "address": "30 East 33rd Street",
+  "name": "Crystal Building",
+  "built": 1916,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 46.7,
+  "storeys": "12 (records); about 12 counted",
+  "footprint": "as in the game",
+  "use": "loft or offices",
+  "front": "Light masonry front with a close regular grid of small windows, a band course near the top and a dark base of about two storeys; blank side wall with a large painted advertisement.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00862/0045.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 862 lot 45",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00862-0049",
+  "lotToday": null,
+  "bin": [
+   "1017021"
+  ],
+  "gameId": [
+   415
+  ],
+  "address": "28 1/2 East 33rd Street",
+  "name": null,
+  "built": 1925,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 16.9,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "shop, apartments above",
+  "front": "Narrow dark brown brick front, 2 double-hung windows on each of 4 upper floors, window air conditioners, plain flat top; shop with a light awning.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00862/0049.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 862 lot 49",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00862-0051",
+  "lotToday": null,
+  "bin": [
+   "1080791",
+   "1080790"
+  ],
+  "gameId": [
+   1291,
+   2602
+  ],
+  "address": "165-167 Madison Avenue, SE corner of E 33rd St",
+  "name": null,
+  "built": 1930,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 23.6,
+  "storeys": 6,
+  "footprint": "as in the game",
+  "use": "shops, offices above",
+  "front": "Light loft front with slim piers and large dark windows: 5 upper floors, 2 bays on Madison and a long run along E 33rd, spandrels with small tile-like ornament; shop fronts with red awnings.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00862/0051.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 862 lot 51",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00862-0055",
+  "lotToday": [
+   7504
+  ],
+  "bin": [],
+  "gameId": [
+   3483,
+   3482
+  ],
+  "address": "162 Madison Avenue",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": null,
+  "heightM": 22.9,
+  "storeys": 7,
+  "footprint": [
+   {
+    "areaM2": null,
+    "outline": [
+     [
+      99.7,
+      -784.1
+     ],
+     [
+      121,
+      -784.1
+     ],
+     [
+      121,
+      -791.5
+     ],
+     [
+      99.7,
+      -791.5
+     ],
+     [
+      99.7,
+      -784.1
+     ]
+    ],
+    "from": "Madison Avenue frontage from 158 to 168 split into six equal lots on the present footprint: assumed"
+   }
+  ],
+  "use": "shop, floors above",
+  "front": "Light front one wide bay between piers: shutter at street level, two dark wide window floors with a ledge between, 2 floors of four-part windows, a segmental-arched floor and a low top storey under a flat cornice. Twin of No. 160.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00862/0055.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 862 lot 55",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Not in the building records; known from the photograph and the demolition filing.",
+   "Year built unknown."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has invented lofts of 36 to 50 m here. No. 162 was a 7-storey (75 ft) light loft front, the other half of the pair with No. 160."
+ },
+ {
+  "lot": "1-00862-0056",
+  "lotToday": [
+   7504
+  ],
+  "bin": [],
+  "gameId": [
+   3483,
+   3482
+  ],
+  "address": "164 Madison Avenue",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": null,
+  "heightM": 21.3,
+  "storeys": 6,
+  "footprint": [
+   {
+    "areaM2": null,
+    "outline": [
+     [
+      99.7,
+      -791.5
+     ],
+     [
+      121,
+      -791.5
+     ],
+     [
+      121,
+      -799
+     ],
+     [
+      99.7,
+      -799
+     ],
+     [
+      99.7,
+      -791.5
+     ]
+    ],
+    "from": "Madison Avenue frontage from 158 to 168 split into six equal lots on the present footprint: assumed"
+   }
+  ],
+  "use": "shop, floors above",
+  "front": "Light front one wide bay between piers: coffee shop, a dark wide window floor, 3 floors of wide multi-part windows, a top floor of the same under a small shaped parapet.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00862/0056.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 862 lot 56",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Not in the building records; known from the photograph and the demolition filing.",
+   "Year built unknown.",
+   "1980s sign: coffee shop."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has invented lofts of 36 to 50 m here. No. 164 was a 6-storey (70 ft) light front with wide windows and a shaped parapet."
+ },
+ {
+  "lot": "1-00862-0057",
+  "lotToday": [
+   7504
+  ],
+  "bin": [],
+  "gameId": [
+   3483,
+   3482
+  ],
+  "address": "166 Madison Avenue",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": null,
+  "heightM": 22.9,
+  "storeys": 7,
+  "footprint": [
+   {
+    "areaM2": null,
+    "outline": [
+     [
+      106.7,
+      -799
+     ],
+     [
+      121,
+      -799
+     ],
+     [
+      121,
+      -806.4
+     ],
+     [
+      106.7,
+      -806.4
+     ],
+     [
+      106.7,
+      -799
+     ]
+    ],
+    "from": "Madison Avenue frontage from 158 to 168 split into six equal lots on the present footprint: assumed"
+   }
+  ],
+  "use": "shop, floors above",
+  "front": "Light front one bay: on each upper floor a wide window between two narrow ones; flat cornice at the top; shop front with a sign board. A street tree hides the lower floors.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00862/0057.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 862 lot 57",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Not in the building records; known from the photograph and the demolition filing.",
+   "Year built unknown."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has invented lofts of 36 to 50 m here. No. 166 was a 7-storey (75 ft) light front with three-part windows."
+ },
+ {
+  "lot": "1-00862-0058",
+  "lotToday": [
+   7504
+  ],
+  "bin": [],
+  "gameId": [
+   3483,
+   3482
+  ],
+  "address": "168 Madison Avenue, SW corner of E 33rd St",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": null,
+  "heightM": 22.9,
+  "storeys": 7,
+  "footprint": [
+   {
+    "areaM2": null,
+    "outline": [
+     [
+      106.7,
+      -806.4
+     ],
+     [
+      121,
+      -806.4
+     ],
+     [
+      121,
+      -813.8
+     ],
+     [
+      106.7,
+      -813.8
+     ],
+     [
+      106.7,
+      -806.4
+     ]
+    ],
+    "from": "Madison Avenue frontage from 158 to 168 split into six equal lots on the present footprint: assumed"
+   }
+  ],
+  "use": "shop, floors above",
+  "front": "Light stone corner loft: 2 bays of wide windows on Madison, banded stone at the lower shaft, shop floor with signs and a second floor of large windows; dark projecting cornice; fire escape on the E 33rd St side.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00862/0058.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 862 lot 58",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Not in the building records; known from the photograph and the demolition filing.",
+   "Year built unknown."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has invented lofts of 36 to 50 m here. No. 168 was a 7-storey (75 ft) light stone corner loft with a dark cornice."
+ },
+ {
+  "lot": "1-00862-0059",
+  "lotToday": [
+   7504
+  ],
+  "bin": [
+   "1017026"
+  ],
+  "gameId": [
+   3482,
+   3483
+  ],
+  "address": "26 East 33rd Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2008,
+  "heightM": 16.8,
+  "storeys": 5,
+  "footprint": [
+   {
+    "bin": "1017026",
+    "areaM2": 74,
+    "outline": [
+     [
+      106.6,
+      -813.2
+     ],
+     [
+      106.7,
+      -807.3
+     ],
+     [
+      106.7,
+      -806.9
+     ],
+     [
+      106.7,
+      -802.6
+     ],
+     [
+      99.7,
+      -802.6
+     ],
+     [
+      99.7,
+      -807.5
+     ],
+     [
+      99.6,
+      -813.2
+     ],
+     [
+      106.6,
+      -813.2
+     ]
+    ]
+   }
+  ],
+  "use": "shops, floors above",
+  "front": "Buff brick front, 3 windows on each floor, a fire escape, flat plain top; shop fronts with signs.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00862/0059.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 862 lot 59",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong building",
+  "why": "The game has invented lofts of 36 to 50 m here. No. 26 was a plain 5-storey (51 ft) buff brick walk-up."
+ },
+ {
+  "lot": "1-00862-0060",
+  "lotToday": [
+   7504
+  ],
+  "bin": [
+   "1017027"
+  ],
+  "gameId": [
+   3482,
+   3483
+  ],
+  "address": "24 East 33rd Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2008,
+  "heightM": 7.9,
+  "storeys": 1,
+  "footprint": [
+   {
+    "bin": "1017027",
+    "areaM2": 104,
+    "outline": [
+     [
+      99.6,
+      -813.2
+     ],
+     [
+      99.7,
+      -807.5
+     ],
+     [
+      99.7,
+      -802.6
+     ],
+     [
+      99.7,
+      -799.2
+     ],
+     [
+      93.6,
+      -799.1
+     ],
+     [
+      92.8,
+      -799.1
+     ],
+     [
+      92.7,
+      -807
+     ],
+     [
+      92.7,
+      -814.1
+     ],
+     [
+      99.6,
+      -814.2
+     ],
+     [
+      99.6,
+      -813.2
+     ]
+    ]
+   }
+  ],
+  "use": "delicatessen",
+  "front": "One tall storey: light brick upper wall with three dark-framed panels and a zigzag crest, a deep red awning across the width and a glazed shop front with a center door.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00862/0060.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 862 lot 60",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: deli and salad."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has invented lofts of 36 to 50 m here. No. 24 was a one-storey shop (26 ft) with a decorated brick parapet."
+ },
+ {
+  "lot": "1-00862-0062",
+  "lotToday": [
+   7504
+  ],
+  "bin": [
+   "1017028"
+  ],
+  "gameId": [
+   3483,
+   3482
+  ],
+  "address": "20 East 33rd Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2008,
+  "heightM": 17.7,
+  "storeys": 5,
+  "footprint": [
+   {
+    "bin": "1017028",
+    "areaM2": 179,
+    "outline": [
+     [
+      86.1,
+      -790.7
+     ],
+     [
+      78.4,
+      -790.6
+     ],
+     [
+      78.4,
+      -799.1
+     ],
+     [
+      78.2,
+      -814
+     ],
+     [
+      85.9,
+      -814.1
+     ],
+     [
+      85.9,
+      -804.8
+     ],
+     [
+      86.1,
+      -790.7
+     ]
+    ]
+   }
+  ],
+  "use": "shops, floors above",
+  "front": "Old light-painted brick walk-up, 4 windows wide: 3 upper floors with arched or lintelled window heads under a dark cornice; second floor taken up by a dark display window and sign boards; shop front below.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00862/0062.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 862 lot 62",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: Sanford-Hall."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has invented lofts of 36 to 50 m here. No. 20 was a 5-storey (50 ft) 19th-century brick walk-up, twin of No. 18."
+ },
+ {
+  "lot": "1-00862-0063",
+  "lotToday": null,
+  "bin": [
+   "1017029"
+  ],
+  "gameId": [
+   2568
+  ],
+  "address": "18 East 33rd Street",
+  "name": null,
+  "built": 1925,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 17.5,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "shops, apartments above",
+  "front": "Old brick walk-up, 4 windows wide: 3 upper floors of double-hung windows with arched heads on two floors, dark cornice; second floor faced in light stone or stucco with arched-looking window surrounds; shop fronts.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00862/0063.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 862 lot 63",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00862-0066",
+  "lotToday": null,
+  "bin": [
+   "1017031"
+  ],
+  "gameId": [
+   1876
+  ],
+  "address": "12 East 33rd Street",
+  "name": null,
+  "built": 1910,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 47.2,
+  "storeys": "12 (records)",
+  "footprint": "as in the game",
+  "use": "not known",
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [],
+  "confidence": "D",
+  "openQuestions": [
+   "Contradiction, not settled: the 1980s photograph captioned 12 East 33 Street shows open parking between brick side walls (the pictures of Nos. 10 and 12 agree), but the records have a 12-storey building here from before 1911 that still stands. The camera may have faced another lot. Needs a second photograph."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00862-0067",
+  "lotToday": null,
+  "bin": [
+   "1017032"
+  ],
+  "gameId": [
+   1092
+  ],
+  "address": "10 East 33rd Street",
+  "name": null,
+  "built": 1908,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 47.2,
+  "storeys": "12 (records)",
+  "footprint": "as in the game",
+  "use": "not known",
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [],
+  "confidence": "D",
+  "openQuestions": [
+   "Contradiction, not settled: the 1980s photograph captioned 10 East 33 Street shows open parking between brick side walls (the pictures of Nos. 10 and 12 agree), but the records have a 12-storey building here from before 1911 that still stands. The camera may have faced another lot. Needs a second photograph."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00862-0071",
+  "lotToday": null,
+  "bin": [
+   "1017033"
+  ],
+  "gameId": [
+   2154
+  ],
+  "address": "331-333 Fifth Avenue, SE corner of E 33rd St",
+  "name": null,
+  "built": 1910,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 21.8,
+  "storeys": 6,
+  "footprint": "as in the game",
+  "use": "shops, offices above",
+  "front": "Light stone corner building: on Fifth one wide bay of large windows on each floor between corner piers; on E 33rd rows of narrow single windows; flat projecting cornice; signs on the lower two floors.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00862/0071.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 862 lot 71",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00862-0073",
+  "lotToday": [
+   7503
+  ],
+  "bin": [
+   "1017034"
+  ],
+  "gameId": [
+   2834
+  ],
+  "address": "329 Fifth Avenue",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2005,
+  "heightM": 18.3,
+  "storeys": 6,
+  "footprint": [
+   {
+    "bin": "1017034",
+    "areaM2": 212,
+    "outline": [
+     [
+      -6.4,
+      -799.3
+     ],
+     [
+      -6.5,
+      -807.2
+     ],
+     [
+      15.8,
+      -807.2
+     ],
+     [
+      20.2,
+      -807.2
+     ],
+     [
+      20.3,
+      -799.3
+     ],
+     [
+      19.5,
+      -799.3
+     ],
+     [
+      -6.4,
+      -799.3
+     ]
+    ]
+   }
+  ],
+  "use": "shop, floors above",
+  "front": "Narrow light stone loft, one bay: a wide arched shop front, 4 floors of wide multi-part windows with light spandrels, and a top floor of 5 small windows under a low parapet.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00862/0073.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 862 lot 73",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong building",
+  "why": "The game has an invented 9-storey loft. No. 329 was a narrow 6-storey (60 ft) light stone front with wide windows and an arched shop front."
+ },
+ {
+  "lot": "1-00862-7501",
+  "lotToday": null,
+  "bin": [
+   "1017035"
+  ],
+  "gameId": [
+   1826
+  ],
+  "address": "161 Madison Avenue",
+  "name": null,
+  "built": 1900,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 44.2,
+  "storeys": "12 (records)",
+  "footprint": "as in the game",
+  "use": "loft or offices",
+  "front": "Brown-red brick front with light stone trim, regular single windows and a fire escape; only its lower floors seen at the edge of the neighbor's photograph.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00862/0051.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 862 lot 51",
+    "date": "c. 1982-1987",
+    "shows": "right-hand neighbor of No. 165",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "No photograph of its own lot. Top and full width not seen."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00862-7502",
+  "lotToday": null,
+  "bin": [
+   "1017030"
+  ],
+  "gameId": [
+   1824
+  ],
+  "address": "14 East 33rd Street",
+  "name": null,
+  "built": 1920,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 47.2,
+  "storeys": "13 (game); not countable",
+  "footprint": "as in the game",
+  "use": "loft or offices",
+  "front": "Tall light stone front with trim; only a narrow strip seen beside No. 18.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00862/0063.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 862 lot 63",
+    "date": "c. 1982-1987",
+    "shows": "right-hand neighbor of No. 18",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "No photograph of its own lot; storeys, bays, base and top not seen."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ }
+]

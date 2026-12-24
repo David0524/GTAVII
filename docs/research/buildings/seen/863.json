@@ -1,0 +1,295 @@
+{
+ "intro": "Fifth Avenue to Park Avenue, E 33rd to E 34th St, with Madison Avenue between: 25 records of what stood there in 1974. The game has nothing at 21 East 33rd and 172 and 176 Madison, and invented buildings at 335 Fifth and 45-47 East 33rd Street.",
+ "checkedBy": "a helper; the research lead checked the corners, the wrong and missing buildings and at least a tenth of the rest against the photographs",
+ "worst": [
+  18,
+  17,
+  21,
+  1,
+  35
+ ],
+ "seen": {
+  "1": {
+   "address": "335-339 Fifth Avenue, NE corner of E 33rd St",
+   "storeys": "5 (demolition filing 5, 60 ft)",
+   "use": "shop, floors above",
+   "front": "Ornate corner block of light tan stone and brick: a band of ground-floor shops, then very tall round-arched windows spanning several floors (2 arches on Fifth, 3 on E 33rd) between broad piers, a top floor of small windows and a heavy dark projecting cornice.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "heightM": 21.9,
+   "why": "The game has an invented 4-storey tenement of 15.2 m. Here was a richly ornamented 5-storey corner building with giant arched windows and a deep cornice."
+  },
+  "4": {
+   "address": "341-347 Fifth Avenue",
+   "storeys": "16 (records); not countable",
+   "use": "offices, shops below",
+   "front": "Tall dark masonry tower over a base of banded stone piers and a band of small windows; the top storey has a row of tall narrow openings under a projecting cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Very dark picture: color, bays and ornament not certain."
+   ]
+  },
+  "6": {
+   "address": "1 East 33rd Street",
+   "storeys": "12 (records); about 12 to 14 visible",
+   "use": "offices, shops below",
+   "front": "Large light masonry loft block: a tall base of about three storeys with wide windows between slim piers under a band, then closely spaced piers and small windows to the top, stepping back.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Oblique picture: exact storey and bay counts not possible."
+   ]
+  },
+  "13": {
+   "address": "15 East 33rd Street",
+   "storeys": "21 (records); not countable",
+   "use": "offices",
+   "front": "Tall dark brick tower with a close grid of single windows, stepping back toward the top.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Dark picture: base not visible."
+   ]
+  },
+  "17": {
+   "address": "21 East 33rd Street",
+   "storeys": 3,
+   "use": "shop, floors above",
+   "front": "Light stone front, one wide bay: shop with a dark canopy, then 2 floors of large metal windows divided in four, in one stone frame, under a flat stone band.",
+   "confidence": "C",
+   "verdict": "missing",
+   "why": "The game has nothing here. A 3-storey (30 ft) light front with two floors of large windows over a shop stood here.",
+   "open": [
+    "Height: footprint record 11.6 m, demolition filing 30 ft (9.1 m)."
+   ]
+  },
+  "18": {
+   "address": "172 Madison Avenue, NW corner of E 33rd St",
+   "storeys": 7,
+   "use": "shops, offices above",
+   "front": "Light stone corner block: shops with awnings, a floor of large windows under a band course, 4 floors of single wide windows (3 bays on Madison, many along E 33rd) and a top floor of paired windows; flat top.",
+   "confidence": "C",
+   "verdict": "missing",
+   "why": "The game has nothing here. A 7-storey (70 ft) light stone corner building stood here."
+  },
+  "21": {
+   "address": "176 Madison Avenue",
+   "storeys": 5,
+   "use": "shop, floors above",
+   "front": "Narrow front in a light stone frame with dark metal infill: a two-storey dark shop front, then 3 floors of windows 3 across, and a dark projecting cornice.",
+   "confidence": "C",
+   "verdict": "missing",
+   "why": "The game has nothing here. A narrow 5-storey building with a dark glazed front and cornice stood here."
+  },
+  "24": {
+   "address": "175 Madison Avenue",
+   "storeys": 5,
+   "use": "shop, apartments or offices above",
+   "front": "Gray-green painted front: shop with canopy, a second floor with a wide window band, 3 floors of 3 round-arched windows, dark deep cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "27": {
+   "address": "169 Madison Avenue, NE corner of E 33rd St",
+   "storeys": "16 (records); about 16 counted",
+   "use": "offices, shops below",
+   "front": "Light tan masonry tower: a base of about three storeys with large openings and band courses, a shaft of narrow windows close together, and a top storey under a projecting cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "name": "Lewittes Building"
+  },
+  "29": {
+   "address": "33 East 33rd Street",
+   "storeys": "12 (records); not countable",
+   "use": "loft or offices",
+   "front": "Dark masonry block over a light stone base with a row of tall round arches.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Very dark above the base: color, bays and top not readable."
+   ]
+  },
+  "35": {
+   "address": "45-47 East 33rd Street",
+   "storeys": "6 (demolition filings, 60 ft)",
+   "use": "not known (perhaps parking)",
+   "front": null,
+   "confidence": "D",
+   "verdict": "wrong building",
+   "noRecord": true,
+   "built": null,
+   "heightM": 18.3,
+   "photos1980s": false,
+   "gameIds": [
+    204,
+    231
+   ],
+   "why": "The game has two invented tenements of 4 and 5 storeys (15 and 19 m). The 2011 demolition filings give two 6-storey buildings of 60 ft here.",
+   "outline": [
+    [
+     218.4,
+     -862.6
+    ],
+    [
+     244,
+     -862.6
+    ],
+    [
+     244,
+     -833
+    ],
+    [
+     218.4,
+     -833
+    ],
+    [
+     218.4,
+     -862.6
+    ]
+   ],
+   "outlineFrom": "ground of the present tower on lot 7501: assumed",
+   "open": [
+    "The photograph filed under lot 35 shows a tall dark building of 10 or more storeys, probably No. 33, with a PARK sign on the building to the right; it does not show these two clearly.",
+    "Not in the building records.",
+    "Height and storeys only from the filings."
+   ]
+  },
+  "44": {
+   "address": "66 East 34th Street, on Park Avenue",
+   "storeys": "21 (records); not countable",
+   "use": "hotel or offices, shops below",
+   "front": "Very tall dark masonry tower over a base with a strong cornice; upper part steps back in places and ends in a two-storey lighter ornamented crown.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Very dark picture: color and window pattern not readable."
+   ]
+  },
+  "48": {
+   "address": "64 East 34th Street",
+   "storeys": "6 in the photograph; records 6 to 8",
+   "use": "shops, floors above",
+   "front": "Ornate light stone front: two lower floors rebuilt as a flat dark front with wide shop windows, 3 floors of windows in two groups, and a top with a balustrade and dormer gables.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The records give three parts of 19.6 to 24.4 m (game 6 to 8 floors); one front is seen: check the rear parts."
+   ]
+  },
+  "50": {
+   "address": "60 East 34th Street",
+   "storeys": 4,
+   "use": "liquor shop, floors above",
+   "front": "Narrow gray-painted brick house: 2 upper floors of 2 double-hung windows under a bracketed cornice, a second floor with a dark-framed wide window, shop front below.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "1980s sign: liquors.",
+    "The game has 5 floors; 4 are seen."
+   ]
+  },
+  "51": {
+   "address": "58 East 34th Street",
+   "storeys": 5,
+   "use": "shop, floors above",
+   "front": "Yellow-tan brick house: 2 floors of 2 windows under a dark mansard with 2 round-headed dormers; the second floor covered by a plain white front with one wide dark window; red-brown rounded awning.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "52": {
+   "address": "56 East 34th Street",
+   "storeys": 5,
+   "use": "cleaners, floors above",
+   "front": "Gray-painted brick house: 2 floors of 2 windows with dark lintels, a dark mansard with 2 dormers, a glazed second floor and shop front with sign boards.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "1980s sign: cleaners."
+   ]
+  },
+  "53": {
+   "address": "48 East 34th Street",
+   "storeys": "about 17 to 19 (tax record 19, game 17)",
+   "use": "hotel or apartments",
+   "front": "Postwar slab with continuous light horizontal bands alternating with dark window strips on every floor, stepped back at the top.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Record says altered 1986: the front may have changed after 1974."
+   ]
+  },
+  "60": {
+   "address": "181-183 Madison Avenue, SE corner of E 34th St",
+   "storeys": "17 (records); about 17 counted",
+   "use": "offices, shops below",
+   "front": "Tall block of light brick with a dense regular grid of windows, setting back at the top, over a dark stone base with tall arched openings several storeys high.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "name": "Madison Belmont Building"
+  },
+  "62": {
+   "address": "179 Madison Avenue",
+   "storeys": 5,
+   "use": "shops, floors above",
+   "front": "Gray-blue painted brick house: 3 upper floors of 3 windows, the top ones small and round-arched, dark bracketed cornice; dark sign band and two levels of shop front below.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "63": {
+   "address": "177 Madison Avenue",
+   "storeys": 5,
+   "use": "shops, floors above",
+   "front": "Cream-painted brick house: 3 upper floors of 3 windows, flat top; a second floor with decorated shop windows, awning over the shop.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "67": {
+   "address": "178 Madison Avenue, SW corner of E 34th St",
+   "storeys": "24 (records); not all countable",
+   "use": "offices, shops below",
+   "front": "Tall light tan setback tower: continuous piers with windows between them, stepping back near the top, over a base of about four storeys with wide windows.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "74": {
+   "address": "14 East 34th Street",
+   "storeys": 5,
+   "use": "shop, floors above",
+   "front": "Narrow light stone front: 3 upper floors of three-part windows under a small shaped parapet, a dark second-floor window in a light frame, shop front below.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "75": {
+   "address": "8 East 34th Street",
+   "storeys": "10 (records); about 10 counted",
+   "use": "loft, shop below",
+   "front": "Narrow loft front: each floor a band of closely set windows with a projecting light sill line, a tall dark base and a cornice at the top.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Dark, tilted picture: windows per floor not certain."
+   ]
+  },
+  "80": {
+   "address": "4 East 34th Street",
+   "storeys": "5 in the photograph; records 6",
+   "use": "offices, shops below",
+   "front": "Red-brown brick front with flat darker piers, at least 3 bays of wide windows with light spandrel panels on 4 upper floors; dark ground floor.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Storeys: 5 counted, records 6 (23.8 m).",
+    "Record says altered 1974: was this brick front there in summer 1974?"
+   ]
+  },
+  "81": {
+   "address": "349 Fifth Avenue, SE corner of E 34th St",
+   "storeys": "8 (records); about 8 counted",
+   "use": "offices, shops below",
+   "front": "Gray masonry corner block: light stone two-storey base under a cornice band, then floors of grouped windows (mostly threes), a strong cornice near the top with further storeys above it.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  }
+ }
+}

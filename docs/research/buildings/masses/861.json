@@ -1,0 +1,304 @@
+{
+ "note": "Block 861: what stood there in 1974 instead of the invented buildings. Metres above the sidewalk, rings in world x, z. \"replaces\" lists every game building on the same ground.",
+ "source": "docs/research/buildings/861.json",
+ "buildings": [
+  {
+   "building": 428,
+   "new": false,
+   "replaces": [
+    428
+   ],
+   "lot": "861/4",
+   "name": null,
+   "address": "309-311 Fifth Avenue",
+   "built": null,
+   "storeys": "5 in the photograph; demolition filing says 6, 50 ft",
+   "confidence": "C",
+   "outlineFrom": "footprint of the present tower on this lot: assumed to match the old building",
+   "heightFrom": "record",
+   "parts": [
+    {
+     "id": "body",
+     "top": 15.2,
+     "ring": [
+      [
+       40.9,
+       -718.8
+      ],
+      [
+       40.9,
+       -715.3
+      ],
+      [
+       43.5,
+       -715.3
+      ],
+      [
+       43.5,
+       -704
+      ],
+      [
+       -5.4,
+       -704.1
+      ],
+      [
+       -5.4,
+       -718.9
+      ],
+      [
+       40.9,
+       -718.8
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 379,
+   "new": false,
+   "replaces": [
+    379
+   ],
+   "lot": "861/10",
+   "name": null,
+   "address": "11 East 31st Street",
+   "built": null,
+   "storeys": 5,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "parts": [
+    {
+     "id": "body",
+     "top": 15.2,
+     "ring": [
+      [
+       66.9,
+       -695.9
+      ],
+      [
+       67,
+       -676.1
+      ],
+      [
+       60.7,
+       -676.1
+      ],
+      [
+       60.6,
+       -695.9
+      ],
+      [
+       66.9,
+       -695.9
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900059,
+   "new": true,
+   "replaces": [
+    379
+   ],
+   "lot": "861/11",
+   "name": null,
+   "address": "13 East 31st Street",
+   "built": null,
+   "storeys": 5,
+   "confidence": "C",
+   "outlineFrom": "the part of the present footprint east of the record for No. 11: assumed",
+   "heightFrom": "storeys x 3.5 m + 1 m: assumed",
+   "parts": [
+    {
+     "id": "body",
+     "top": 18.5,
+     "ring": [
+      [
+       67,
+       -695.9
+      ],
+      [
+       67.2,
+       -699.4
+      ],
+      [
+       74.1,
+       -699.6
+      ],
+      [
+       74.2,
+       -676
+      ],
+      [
+       67,
+       -676.1
+      ],
+      [
+       67,
+       -695.9
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 913,
+   "new": false,
+   "replaces": [
+    913
+   ],
+   "lot": "861/54",
+   "name": null,
+   "address": "32 East 32nd Street",
+   "built": 1900,
+   "storeys": 3,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "parts": [
+    {
+     "id": "body",
+     "top": 11,
+     "ring": [
+      [
+       196.4,
+       -735.1
+      ],
+      [
+       196.4,
+       -726.8
+      ],
+      [
+       196.4,
+       -716.8
+      ],
+      [
+       196.4,
+       -716.5
+      ],
+      [
+       196.5,
+       -708.6
+      ],
+      [
+       196.5,
+       -707.5
+      ],
+      [
+       188.4,
+       -707.5
+      ],
+      [
+       188.4,
+       -722.7
+      ],
+      [
+       188.3,
+       -735.1
+      ],
+      [
+       196.4,
+       -735.1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 319,
+   "new": false,
+   "replaces": [
+    319
+   ],
+   "lot": "861/59",
+   "name": null,
+   "address": "145 Madison Avenue",
+   "built": 1915,
+   "storeys": 5,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "parts": [
+    {
+     "id": "body",
+     "top": 20.1,
+     "ring": [
+      [
+       176.4,
+       -713
+      ],
+      [
+       147.2,
+       -713
+      ],
+      [
+       147.2,
+       -720.9
+      ],
+      [
+       176.4,
+       -721
+      ],
+      [
+       176.4,
+       -713
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900060,
+   "new": true,
+   "replaces": [
+    319
+   ],
+   "lot": "861/59",
+   "name": null,
+   "address": "143 Madison Avenue",
+   "built": 1915,
+   "storeys": 6,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "parts": [
+    {
+     "id": "body",
+     "top": 18.9,
+     "ring": [
+      [
+       176.4,
+       -713
+      ],
+      [
+       176.5,
+       -707.5
+      ],
+      [
+       170,
+       -707.5
+      ],
+      [
+       170.1,
+       -705.7
+      ],
+      [
+       147.3,
+       -705.6
+      ],
+      [
+       147.2,
+       -713
+      ],
+      [
+       176.4,
+       -713
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

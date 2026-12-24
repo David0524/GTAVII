@@ -1,0 +1,296 @@
+{
+ "note": "Block 863: what stood there in 1974 instead of the invented buildings. Metres above the sidewalk, rings in world x, z. \"replaces\" lists every game building on the same ground.",
+ "source": "docs/research/buildings/863.json",
+ "buildings": [
+  {
+   "building": 4130,
+   "new": false,
+   "replaces": [
+    4130
+   ],
+   "lot": "863/1",
+   "name": null,
+   "address": "335-339 Fifth Avenue, NE corner of E 33rd St",
+   "built": 1926,
+   "storeys": "5 (demolition filing 5, 60 ft)",
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "parts": [
+    {
+     "id": "body",
+     "top": 21.9,
+     "ring": [
+      [
+       23.5,
+       -850.7
+      ],
+      [
+       23.4,
+       -837.3
+      ],
+      [
+       23.4,
+       -833.7
+      ],
+      [
+       23.4,
+       -833.2
+      ],
+      [
+       -5.7,
+       -833.4
+      ],
+      [
+       -5.6,
+       -845.7
+      ],
+      [
+       -5.6,
+       -850.9
+      ],
+      [
+       23.5,
+       -850.7
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900069,
+   "new": true,
+   "replaces": [],
+   "lot": "863/17",
+   "name": null,
+   "address": "21 East 33rd Street",
+   "built": null,
+   "storeys": 3,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "parts": [
+    {
+     "id": "body",
+     "top": 11.6,
+     "ring": [
+      [
+       93.7,
+       -834
+      ],
+      [
+       93.7,
+       -833.1
+      ],
+      [
+       90.8,
+       -833.1
+      ],
+      [
+       85.7,
+       -833.2
+      ],
+      [
+       85.8,
+       -848.7
+      ],
+      [
+       85.8,
+       -860.7
+      ],
+      [
+       85.8,
+       -864.9
+      ],
+      [
+       85.9,
+       -866.2
+      ],
+      [
+       93.8,
+       -866.1
+      ],
+      [
+       93.8,
+       -860.6
+      ],
+      [
+       93.8,
+       -858.6
+      ],
+      [
+       93.8,
+       -849.8
+      ],
+      [
+       93.8,
+       -849.7
+      ],
+      [
+       93.8,
+       -847.6
+      ],
+      [
+       93.7,
+       -834
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900070,
+   "new": true,
+   "replaces": [],
+   "lot": "863/18",
+   "name": null,
+   "address": "172 Madison Avenue, NW corner of E 33rd St",
+   "built": null,
+   "storeys": 7,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "parts": [
+    {
+     "id": "body",
+     "top": 24.7,
+     "ring": [
+      [
+       102.1,
+       -847.6
+      ],
+      [
+       120.8,
+       -847.4
+      ],
+      [
+       120.8,
+       -847
+      ],
+      [
+       120.8,
+       -832.9
+      ],
+      [
+       93.7,
+       -833.1
+      ],
+      [
+       93.7,
+       -834
+      ],
+      [
+       93.8,
+       -847.6
+      ],
+      [
+       102.1,
+       -847.6
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900071,
+   "new": true,
+   "replaces": [],
+   "lot": "863/21",
+   "name": null,
+   "address": "176 Madison Avenue",
+   "built": null,
+   "storeys": 5,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "parts": [
+    {
+     "id": "body",
+     "top": 20.7,
+     "ring": [
+      [
+       120.9,
+       -858.3
+      ],
+      [
+       120.8,
+       -847.4
+      ],
+      [
+       102.1,
+       -847.6
+      ],
+      [
+       102.1,
+       -849.7
+      ],
+      [
+       94,
+       -849.8
+      ],
+      [
+       93.8,
+       -849.8
+      ],
+      [
+       93.8,
+       -858.6
+      ],
+      [
+       115.4,
+       -858.4
+      ],
+      [
+       120.9,
+       -858.3
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 204,
+   "new": false,
+   "replaces": [
+    204,
+    231
+   ],
+   "lot": "863/35",
+   "name": null,
+   "address": "45-47 East 33rd Street",
+   "built": null,
+   "storeys": "6 (demolition filings, 60 ft)",
+   "confidence": "D",
+   "outlineFrom": "ground of the present tower on lot 7501: assumed",
+   "heightFrom": "record",
+   "parts": [
+    {
+     "id": "body",
+     "top": 18.3,
+     "ring": [
+      [
+       218.4,
+       -862.6
+      ],
+      [
+       244,
+       -862.6
+      ],
+      [
+       244,
+       -833
+      ],
+      [
+       218.4,
+       -833
+      ],
+      [
+       218.4,
+       -862.6
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

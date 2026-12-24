@@ -1,6 +1,6 @@
 {
  "intro": "Fifth Avenue to Park Avenue, E 32nd to E 33rd St, with Madison Avenue between: 32 records of what stood there in 1974. The game has invented buildings over 321-329 Fifth, 158-168 Madison and 20-26 East 33rd Street; the 1980s photographs show the real ones, and two photographs (10 and 12 East 33rd) show a parking lot that the records do not explain.",
- "checkedBy": "helper",
+ "checkedBy": "a helper; the research lead checked the corners, the wrong and missing buildings and at least a tenth of the rest against the photographs",
  "worst": [
   62,
   60,
@@ -46,7 +46,7 @@
    "use": "not known",
    "front": null,
    "confidence": "D",
-   "verdict": "mass ok, front not compared",
+   "verdict": "missing",
    "photos1980s": false,
    "bins": [
     "1000000"
@@ -54,7 +54,8 @@
    "noMass": "small rear wing lying inside the ground of No. 323-325",
    "open": [
     "40 m2 rear structure of 6.1 m in the records; not seen in any photograph."
-   ]
+   ],
+   "why": "The game has nothing on this small rear structure (6.1 m, 40 m2); it is not to be built from the record (inside the ground of No. 323-325)."
   },
   "4": {
    "address": "323-325 Fifth Avenue",
@@ -525,7 +526,7 @@
    "verdict": "mass ok, front not compared",
    "photos1980s": false,
    "open": [
-    "The 1980s photograph filed under this lot shows an open parking lot between brick party walls. The records have a 12-storey building of 1910 here that still stands, so the picture is probably of another place: check."
+    "Contradiction, not settled: the 1980s photograph captioned 12 East 33 Street shows open parking between brick side walls (the pictures of Nos. 10 and 12 agree), but the records have a 12-storey building here from before 1911 that still stands. The camera may have faced another lot. Needs a second photograph."
    ]
   },
   "67": {
@@ -537,7 +538,7 @@
    "verdict": "mass ok, front not compared",
    "photos1980s": false,
    "open": [
-    "The 1980s photograph filed under this lot shows an open parking lot. The records have a 12-storey building of 1908 here that still stands: check."
+    "Contradiction, not settled: the 1980s photograph captioned 10 East 33 Street shows open parking between brick side walls (the pictures of Nos. 10 and 12 agree), but the records have a 12-storey building here from before 1911 that still stands. The camera may have faced another lot. Needs a second photograph."
    ]
   },
   "7502": {
