@@ -28,6 +28,34 @@ export function gaps(id: string, lod: 0 | 1 | 2, dirs = DIRS): Gap[] {
       } });
   return out;
 }
+/** Rays round every run of short 'corner' faces (the Flatiron's prow): from 6 m out, in a fan along the curve and up and down, against the
+ *  front sides of the solid triangles; a gap is a ray that stands 50 cm behind the nearest face with nothing hit. */
+export function cornerGaps(id: string, lod: 0 | 1 | 2, step = 0.1): { rays: number; through: number; at: string[] } {
+  const spec = HERO_BUILDINGS[id] as any, F = spec.faces as any[], A = buildHeroBuilding(spec, 0, { night: true, seed: 7, lod, clearGlass: true, bays: () => null }).kit.finish(), at: string[] = []; let rays = 0, through = 0;
+  const seg = F.map((f) => { const L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]), t = [(f.b[0] - f.a[0]) / L, (f.b[1] - f.a[1]) / L]; return { L, t, n: [-t[1], t[0]], a: f.a }; });
+  const behind = (x: number, z: number) => { let best = 1e9, d = 0; for (const s of seg) { const rx = x - s.a[0], rz = z - s.a[1], u = Math.max(0, Math.min(s.L, rx * s.t[0] + rz * s.t[1])), q = Math.hypot(rx - s.t[0] * u, rz - s.t[1] * u); if (q < best) { best = q; d = rx * s.n[0] + rz * s.n[1] < 0 ? -q : q; } } return -d; };
+  const runs: number[][] = []; F.forEach((f, i) => { if (f.kind !== 'corner') return; const l = runs[runs.length - 1]; if (l && l[l.length - 1] === i - 1) l.push(i); else runs.push([i]); });
+  const base = spec.base ?? 0, top = base + spec.floors.reduce((n: number, f: any) => n + f.h, 0);
+  for (const run of runs) {
+    const len = run.reduce((n, i) => n + seg[i].L, 0); if (len < 0.6) continue; const m = seg[run[run.length >> 1]], c = [m.a[0] + m.t[0] * m.L / 2, m.a[1] + m.t[1] * m.L / 2], R = len / 2 + 3, T: number[][] = [];
+    for (const [k, a] of Object.entries(A) as any) { if (NOT.has(k)) continue; const two = EXT_MATS[k as MatKey].doubleSide, P = a.position, I = a.index; for (let i = 0; i < I.length; i += 3) { const v = [0, 1, 2].map((j) => I[i + j] * 3); if (v.every((q) => Math.hypot(P[q] - c[0], P[q + 2] - c[1]) > R + 4)) continue; T.push([...v.flatMap((q) => [P[q], P[q + 1], P[q + 2]]), two ? 1 : 0]); } }
+    const bins = new Map<number, number[][]>(); for (const t of T) for (let y = Math.floor(Math.min(t[1], t[4], t[7])); y <= Math.floor(Math.max(t[1], t[4], t[7])); y++) (bins.get(y) ?? bins.set(y, []).get(y)!).push(t);
+    const y1 = Math.min(top, base + 26); // (the storeys repeat above)
+    for (let y = base + 0.4; y < y1; y += step * 2.3) for (const i of run) for (let s = step / 2; s < seg[i].L; s += step) for (const yaw of [-70, -45, -20, 0, 20, 45, 70]) for (const dy of [-0.6, 0, 0.8, 1.6]) {
+      const g = seg[i], w = (yaw * Math.PI) / 180, dx = -g.n[0] * Math.cos(w) + g.t[0] * Math.sin(w), dz = -g.n[1] * Math.cos(w) + g.t[1] * Math.sin(w), ox = g.a[0] + g.t[0] * s, oz = g.a[1] + g.t[1] * s;
+      // where the ray stands half a metre inside, if it ever does
+      let e = -1; for (let q = 0.1; q < 3.5; q += 0.1) if (behind(ox + dx * q, oz + dz * q) > 0.5) { e = q; break; }
+      if (e < 0) continue; rays++; let hit = false; const s0 = -2, seen = new Set<number[]>();
+      for (let b = Math.floor(Math.min(y + dy * s0, y + dy * e)); b <= Math.floor(Math.max(y + dy * s0, y + dy * e)) && !hit; b++) for (const t of bins.get(b) ?? []) { if (seen.has(t)) continue; seen.add(t);
+        const ax = t[3] - t[0], ay = t[4] - t[1], az = t[5] - t[2], bx = t[6] - t[0], by = t[7] - t[1], bz = t[8] - t[2], px = dy * bz - dz * by, py = dz * bx - dx * bz, pz = dx * by - dy * bx, D = ax * px + ay * py + az * pz; if (t[9] ? Math.abs(D) < 1e-9 : D < 1e-9) continue;
+        const qx = ox - t[0], qy = y - t[1], qz = oz - t[2], u = (qx * px + qy * py + qz * pz) / D; if (u < -1e-6 || u > 1 + 1e-6) continue; const rx = qy * az - qz * ay, ry = qz * ax - qx * az, rz = qx * ay - qy * ax, v = (dx * rx + dy * ry + dz * rz) / D; if (v < -1e-6 || u + v > 1 + 1e-6) continue;
+        const h = (bx * rx + by * ry + bz * rz) / D; if (h > s0 && h < e) { hit = true; break; } }
+      if (!hit) { through++; if (at.length < 12) at.push(`face ${i} s${s.toFixed(2)} y${y.toFixed(2)} yaw ${yaw} dy ${dy}`); }
+    }
+  }
+  return { rays, through, at };
+}
 if (process.argv[1]?.endsWith('closed.ts')) for (const id of Object.keys(HERO_BUILDINGS)) if (!process.argv[2] || new RegExp(process.argv[2]).test(id)) for (const lod of [0, 1, 2] as const) {
   const g = gaps(id, lod); console.log(id, 'lod', lod, g.length ? 'open' : 'closed'); for (const q of g) console.log(`   face ${q.face} dir ${q.dir} ${q.m2.toFixed(4)} m2 ${q.at.join(' ')}`);
+  const c = cornerGaps(id, lod); if (c.rays) console.log(`   corners: ${c.through} of ${c.rays} rays through`, c.at.slice(0, 6).join(' | '));
 }
