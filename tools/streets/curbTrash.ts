@@ -40,7 +40,7 @@ for (const c of world.chunks as { key: string; i: number; j: number }[]) {
   }
 }
 // where sim saw people stuck behind it (24 Dec)
-const AWAY = [[-276.99, -715.81], [-277.22, -716.74], [-277.72, -717.68], [-267.69, -694.36]], /* the Flatiron's picture is taken here (exteriors 1) */ OPEN = [[-28.8, -60], [-28.8, -74]], clear = out.filter((q) => onWalk(q[1], q[2]) && !OPEN.some(([x, z]) => Math.hypot(q[1] - x, q[2] - z) < 3.6) && !AWAY.some(([x, z]) => Math.hypot(q[1] - x, q[2] - z) < 0.3));
+const AWAY = [[-276.99, -715.81], [-277.22, -716.74], [-277.72, -717.68], [-267.69, -694.36]], /* the Flatiron's picture is taken here (exteriors 1) */ OPEN = [[-28.8, -60], [-28.8, -74], [-31, -92], [-29.6, -88.2]], clear = out.filter((q) => onWalk(q[1], q[2]) && !OPEN.some(([x, z]) => Math.hypot(q[1] - x, q[2] - z) < 3.6) && !AWAY.some(([x, z]) => Math.hypot(q[1] - x, q[2] - z) < 0.3));
 // two walls can share a stretch of curb: keep the first
 const seen = new Map<string, [number, number, number][]>(), keep = clear.filter(([t, x, z]) => { const f = FOOT[t], a = Math.floor(x / 2), b = Math.floor(z / 2); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const [p, q, g] of seen.get(`${a + i},${b + j}`) ?? []) if (Math.hypot(p - x, q - z) < f + g) return false; const k = `${a},${b}`; (seen.get(k) ?? seen.set(k, []).get(k)!).push([x, z, f]); return true; });
 fs.writeFileSync('public/data/curbtrash.json', JSON.stringify(keep));
