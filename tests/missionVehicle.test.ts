@@ -130,3 +130,26 @@ test('when the mission lets go of its car, a wreck puts the player out beside it
     assert.equal(d.car === null, out, stage); assert.equal(d.roleState(cab), null);
   }
 });
+
+test('a two-wheeler is never offered: taking one threw, and it had already left the traffic (mission play, 24 Dec)', () => {
+  const at = (id: number, vclass: string) => ({ id, vclass, variant: 0, x: 1.5, z: 0, yaw: 0, speed: 0 });
+  const offer = (v: unknown[], p: unknown[] = []) => new Driving({ input: { isTouch: false }, player: { pos: { x: 0, z: 0 } }, sim: { vehicles: v }, parked: () => p } as never).nearestCar()?.kind ?? null;
+  for (const c of ['motorcycle', 'police_motorcycle', 'bicycle']) { assert.equal(offer([at(1, c)]), null, c); assert.equal(offer([], [at(1, c)]), null, `parked ${c}`); }
+  assert.equal(offer([at(1, 'motorcycle'), { ...at(2, 'sedan'), x: 2.5 }]), 'traffic', 'the car behind it still is');
+});
+
+test("a scene's car (M25): not to be taken, the player rides in it without controls and gets out on his side", () => {
+  const seats: unknown[] = [], player = { pos: { x: 0, y: 0, z: 0 }, active: true, solid: true, collider: { setEnabled(v: boolean) { player.solid = v; } }, teleport(x: number, y: number, z: number) { Object.assign(player.pos, { x, y, z }); } };
+  const spawned: { id: string; pose: { x: number; z: number; yaw: number } }[] = [];
+  const factory = { resolve: () => ({ modelId: 'bancroft' }), spawn: (_w: unknown, _s: unknown, id: string, pose: { x: number; y: number; z: number; yaw: number }) => { spawned.push({ id, pose }); const v = veh('veh.1', pose.x, { setParked: () => {}, on: () => {}, dispose: () => {}, seatPose: (q: string) => new THREE.Matrix4().makeTranslation(pose.x + (q === 'driver' ? -0.4 : 0.4), 0.6, pose.z), entryPoints: () => ({ doors: [{ seat: 'driver', door: new THREE.Vector3(pose.x - 1.6, 0, pose.z) }, { seat: 'passenger', door: new THREE.Vector3(pose.x + 1.6, 0, pose.z) }] }) }); (v as unknown as { object: THREE.Object3D }).object.position.z = pose.z; return v; } };
+  const d = new Driving({ input: { isTouch: false }, player, physics: { world: null, ray: () => null }, scene: null, factory, sim: { vehicles: [], parkedCars: () => [{ x: 5, z: 2 }] }, parked: () => [], seat: (m: unknown) => seats.push(m), gameplay: () => null } as never);
+  assert.ok(d.sceneCar('m25', 'sedan', 5, 2, { yaw: 1.57 })); assert.deepEqual([spawned[0].pose.x, spawned[0].pose.z, spawned[0].pose.yaw], [5, 2, 1.57]);
+  assert.equal(d.takenParked.size, 1, "the sim's own car on that spot is not drawn through it");
+  Object.assign(player.pos, { x: 4, z: 2 }); assert.equal(d.nearestCar(), null, 'nobody is offered it');
+  assert.ok(d.scenePose('m25', 'driver')); assert.equal(d.scenePose('other', 'driver'), null);
+  { const e = d.scenePose('m25', 'driver')!.elements; assert.ok(e[10] < -0.99 && Math.abs(e[12] - 4.6) < 1e-6, 'he looks where the car goes (cars face -Z, people +Z), in his own seat'); }
+  assert.equal(d.ride('other'), false); assert.equal(d.ride('m25'), true); assert.ok(d.driving && !d.car && !player.solid && !player.active);
+  assert.equal(d.useInCar(), 'moving', 'no way out by himself'); assert.ok(d.driving);
+  const out = d.getOut()!; assert.ok(out.x > 5, 'the passenger side'); assert.ok(!d.driving && player.solid); assert.equal(seats.at(-1), null);
+  d.ride('m25'); d.sceneCarGone('m25'); assert.ok(!d.driving && player.solid, 'the car goes: he is out first'); assert.equal(d.cars.length, 0); assert.equal(d.takenParked.size, 0);
+});

@@ -1282,3 +1282,10 @@ Engine side done in `src/render/irradianceVolume.ts`, against your `CellOut.irra
   - Checked in the code: the generated storefront awnings are part of the chunk `props` mesh, which is in the static colliders with the walls, so the ray should hit them.
   - Limit: awnings on exteriors' hero buildings (186 Fifth and its neighbors) have no collider of their own yet. Engine adds a thin box per hero awning in the same step; until then those give no cover sound.
 - **Flags for the user:** none. No architecture change and no scope cut.
+
+## 2026-12-24 — audio 29
+
+- **Audio 29: steam vents and crowd umbrellas. ACCEPTED**, target the weather step, together with audio 28.
+  - Steam: `audio.setSteamVents(STEAM_VENTS, steamAmount)` goes in right after `audio.load()` resolves, next to `followWeather`, when claude/weather-74 is merged.
+  - Umbrellas: engine wires `audio.umbrella(open, [x, y, z])` for walkers within 15 m and `audio.setUmbrella(open)` for the player once characters and the crowd have umbrellas. Nothing in the engine opens one today, so this half waits for them.
+- **Flags for the user:** none. No architecture change and no scope cut.
