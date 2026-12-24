@@ -5,6 +5,7 @@
  *   inside   an opponent in a wall or in the furniture
  *   apart    no way on foot between him and the player
  *   on him   an opponent less than a metre from the player
+ *   hidden   the man of a hold-up is not to be seen in full, a pillar before him
  *   fewer    fewer of them than the story sends
  * and, from every eighth of those, eight seconds of play with the player standing still: in a fight with fists somebody has to have come within reach.
  *   never    nobody did
@@ -16,7 +17,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const W = process.cwd(), imp = (f: string) => import(pathToFileURL(path.join(W, f)).href), read = (f: string) => JSON.parse(fs.readFileSync(path.join(W, f), 'utf8'));
-const { decodeIndex } = await imp('src/interiors/indexFormat.ts'), { buildInterior } = await imp('src/interiors/build.ts'), { HERO_CHILDREN } = await imp('src/interiors/heroChildren.ts'), { holdUpSpot } = await imp('src/engine/CastStage.ts'), { rig } = await imp('src/gameplay/tests/harness.ts');
+const { decodeIndex } = await imp('src/interiors/indexFormat.ts'), { buildInterior } = await imp('src/interiors/build.ts'), { HERO_CHILDREN } = await imp('src/interiors/heroChildren.ts'), { holdUpSpot } = await imp('src/engine/CastStage.ts'), { inFull } = await imp('src/engine/sceneFrame.ts'), { rig } = await imp('src/gameplay/tests/harness.ts');
 type V3 = [number, number, number];
 interface Box { c: number[]; h: number[]; yaw: number; pitch?: number }
 interface Cell { name: string; unit?: string; variant?: unknown; outdoor?: boolean; box: number[] }
@@ -61,10 +62,12 @@ for (const m of defs) { let at = m.start?.marker ?? m.start?.at ?? ''; for (cons
   for (const [n, p] of from.entries()) for (let k = 0; k < 4; k++) {
     const r = rig(), miss = new Set<string>(); Object.assign(r.pos, p); r.dir[0] = Math.sin(k * Math.PI / 2 + 0.3); r.dir[2] = Math.cos(k * Math.PI / 2 + 0.3);
     r.g.world.fallback = { ray: (a: V3, d: V3, max: number) => { const t = ray(a, d, max); return t === null ? null : { t, material: 'wood', id: 'room' }; }, ground: () => -100 };
-    const spot = o.mode === 'takedown' ? holdUpSpot({ ground: (x: number, z: number, y0: number) => { const t = ray([x, y0, z], [0, -1, 0], 80); return t === null ? null : y0 - t; }, clear: (a: Slot, b: Slot) => { const dx = b.x - a.x, dz = b.z - a.z, L = Math.hypot(dx, dz) || 1; return ray([a.x, a.y + 0.9, a.z], [dx / L, 0, dz / L], L + 0.35) === null && ray([b.x, b.y + 1, b.z], [0, -1, 0], 1.4) !== null; } }, { x: p[0], y: p[1], z: p[2] }, door, slots) as Slot | null : null;
+    const full = (q: { x: number; y: number; z: number }) => inFull((x: number, y: number, z: number, a: number, b: number, c: number, len: number) => ray([x, y, z], [a, b, c], len), { x: p[0], y: p[1], z: p[2] }, q), seen = process.env.OLD ? null : full;
+    const spot = o.mode === 'takedown' ? holdUpSpot({ ground: (x: number, z: number, y0: number) => { const t = ray([x, y0, z], [0, -1, 0], 80); return t === null ? null : y0 - t; }, clear: (a: Slot, b: Slot) => { const dx = b.x - a.x, dz = b.z - a.z, L = Math.hypot(dx, dz) || 1; return ray([a.x, a.y + 0.9, a.z], [dx / L, 0, dz / L], L + 0.35) === null && ray([b.x, b.y + 1, b.z], [0, -1, 0], 1.4) !== null; } }, seen, { x: p[0], y: p[1], z: p[2] }, door, slots) as Slot | null : null;
     if (spot) r.g.beginCombatObjective(o, [spot.x, spot.y, spot.z], Math.atan2(-(p[0] - spot.x), -(p[2] - spot.z)), true); else r.g.beginCombatObjective(o, [p[0], 0, p[2]], 0); begun++;
     const foes = [...r.g.ai.agents.values()] as { id: string; pos: V3; gun: unknown }[]; if (!o.waves && foes.length < Math.min(want, 6)) miss.add('fewer');
     for (const a of foes) { const y = floorAt(a.pos[0], a.pos[1], a.pos[2]), d = Math.hypot(a.pos[0] - p[0], a.pos[2] - p[2]); if (y === null || Math.abs(y - p[1]) > 0.4 || Math.abs(a.pos[1] - p[1]) > 0.4) miss.add('floor'); else if (!clear(a.pos[0], p[1], a.pos[2])) miss.add('inside'); else if (near(a.pos[0], p[1], a.pos[2]) !== main) miss.add('apart'); if (d < 1) miss.add('on him'); }
+    if (spot && !full(spot)) miss.add('hidden');
     if (o.mode === 'melee' && k === 0 && n % 8 === 0) { played++; let close = 99; r.step(8, 1 / 20, () => { for (const a of foes) close = Math.min(close, Math.hypot(a.pos[0] - r.pos[0], a.pos[2] - r.pos[2])); }); if (close > 1.6) miss.add('never'); }
     if (process.env.WHY && miss.size && begun % 7 === 0) console.log('   ', p.map((v) => v.toFixed(2)).join(), k * 90, [...miss].join(), foes.map((a) => `${a.pos.map((v) => v.toFixed(2)).join()} in ${cellAt(B.cells, a.pos[0], p[1] + 0.1, a.pos[2])?.name}`).join(' | '));
     for (const q of miss) { bad[q] = (bad[q] ?? 0) + 1; example[q] ??= `${p.map((v) => v.toFixed(2)).join()} looking ${k * 90}°`; }

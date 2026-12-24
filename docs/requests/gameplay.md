@@ -755,3 +755,39 @@ After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.updat
   - The net: an opponent who takes nothing from the player's blows for 20 s, or has been after him with his fists for 20 s without getting anywhere, is set on open floor, out of sight where there is any (notice `fighterFreed`).
 - **Measured** with the new `tools/gameplay/fightCheck.ts` (every indoor fight of the story, from up to 400 spots, looking four ways). Starts with an opponent inside a wall or furniture, before and after: M2 33% and 0.3%, M14 50% and 0, M21 14% and 0, M24 30% and 0, M28 23% and 0, M29 27% and 0, M32 11% and 0.1%. Left: in 4% of M2's starts a mover is where the player cannot walk to. It does not cover fights that begin in the street, or arrests.
 - **Checked:** 869 tests, 863 pass, 0 fail; tsc clean. **Not seen in the browser yet**: the run now playing has it.
+
+## 2026-12-23: 77. Retry goes back to the step
+
+- **`77_retry_the_step.patch`:** the whole gameplay state is saved as each step begins (0.05 ms, 4 KB), and Retry goes back to that. Money, pockets, rounds in the gun and health come back as they were then, after a knockout and after an arrest. It went back to the start of the job, though the place was the step's.
+  - Nobody starts again on his last legs: at least 60% of his health.
+  - A step first reached after a retry now has a place and a save of its own. It had neither, and a second Retry left him at the hospital.
+  - Skip starts from the save of the step that was failed.
+- **Not checked:** the companions of a step after a Retry.
+- **Checked:** 872 tests, 866 pass, 0 fail; tsc clean. **Not seen in the browser.**
+
+## 2026-12-24: 78. The robber in full view
+
+- **`78_robber_in_full_view.patch`:** the man of a hold-up gets a place where the camera can show all of him, before one nearer the desk. He stood half behind the Corwin's pillar. Measured in the lobby from 174 spots: hidden in 36.8% of starts before, 2.3% after.
+- The camera waits 0.4 s, not 2 s, after the player's last touch before it frames him at the desk's wait, which is over in two seconds.
+- **Checked:** 874 tests, 868 pass, 0 fail; tsc clean. **Not seen in the browser yet**: run pl16, now playing, has it.
+
+## 2026-12-24: 79. Fights in turns
+
+- **`79_fights_in_turns.patch`:**
+  - After one man of a story fight has swung, the others wait (easy 1.4 s, normal 0.9 s, hard 0.6 s; longer the more they are). Pauses are longer and damage is lower at each level than before.
+  - In a story fight no blow lands on somebody of the scene who is not in it, except on the one the job says to protect. The movers' swings at Teddy had killed Mr. Hollis ("Walter is dead").
+- **Measured** with the new `tools/gameplay/fightTable.ts`, 40 fights each, on an open floor. Fights won against two of Prentiss's movers:
+
+| Level | Slow (3 s to react, one blow a second) | Punches twice a second | Blocks and answers |
+|---|---|---|---|
+| easy (M1 to M9) | 98% | 100% | 100% |
+| normal | 18% | 100% | 98% |
+| hard (from M24) | 0% | 75% | 65% |
+
+- Two carrier men with pipes, as in M4, at easy: 55%, 100%, 90%. Four men at normal or hard are still mostly lost with bare fists.
+- **Checked:** 876 tests, 870 pass, 0 fail; tsc clean. **Not seen in the browser yet**: run pl16, now playing, has it.
+
+## 2026-12-24: 80. Retry gives back the hour
+
+- **`80_retry_the_hour.patch`:** Retry and Skip set the clock and the date to when that step began. After the hospital's six hours, M2's "wait for 11 p.m." had begun at four in the morning (run pl15).
+- **Checked:** 876 tests, 870 pass, 0 fail; tsc clean. **Not seen in the browser.**

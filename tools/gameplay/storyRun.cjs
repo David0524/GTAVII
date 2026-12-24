@@ -208,10 +208,13 @@ const memory = () => { try { const by = {}; for (const l of execSync('ps -eo rss
         // the marker is on another room of this floor (the corridor, room 1112) or on the desk: to it, as a player would
         // somebody has begun to talk to him: he stops and listens (he walked on past Mr. Hollis, and there was no picture of him)
         const spoken = async () => s.type === 'dialogue' && (await ev(() => { const m = window.__T74.missions, a = m.active; return !!a?.busy; })) === true;
-        let waited = false; const marked = async () => { if (!PLAY || !T?.room) return; for (let i = 0; i < 3 && !(await left()); i++) {
+        // a wait: the card 'Wait until 11:00 PM', then the clock running once he has said yes. Both are photographed
+        let waited = false; const asks = async () => s.type === 'wait' && (await ev(() => [...document.querySelectorAll('.u-wait:not(.u-gap)')].some((m) => getComputedStyle(m).display !== 'none' && /Wait until/.test(m.textContent)))) === true;
+        const waitPictures = async () => { if (waited || !PLAY || s.type !== 'wait') return; await draw(true); for (let i = 0; i < 40 && !(await asks()) && !(await left()); i++) await sleep(250); if (!(await asks())) { notes += 'NO PICTURE of the wait: no card came; '; return; } waited = true; await shot(`${name} the card`); await draw(true); await tap('Enter'); await sleep(200); await shot(`${name} waiting`); };
+        const marked = async () => { if (!PLAY || !T?.room) return; for (let i = 0; i < 3 && !(await left()); i++) {
           const q = await ev(() => { const m = window.__T74.missions, a = m.active, o = a?.def.objectives[a.idx], P = window.__T74.player.pos, room = m.roomWanted; if (!o || !room) return null; const w = m.host.player().where?.ids ?? [], c = o.room && !w.includes(o.room) ? m.host.cellSpot?.(room, o.room) : null, d = !c && (o.type === 'wait' || (o.type === 'dialogue' && !m.staged)) && /\bdesk\b/i.test(o.text ?? '') ? m.host.deskSpot?.(room) : null, t = c ?? d; return t && Math.hypot(t.x - P.x, t.z - P.z) > 1.2 ? { x: t.x, z: t.z, what: c ? o.room : 'the desk' } : null; });
-          if (!q || q.__err) return; const bare = q.what === 'the desk' ? null : await L.bareIn(q.what), to = bare && !bare.__err ? bare : q; const w = await L.walkTo({ x: to.x, z: to.z }, { radius: bare ? 0.6 : 1, budget: 40, run: false, route: false, stop: async () => (await left()) || (await spoken()) }); if (await spoken()) { notes += 'spoken to on the way there; '; return; } notes += `walked to ${q.what}, ${w.path ?? 0} m${w.ok ? '' : ` (${w.why})`}; `; if (w.ok) { if (s.type === 'wait') { await shot(`${name} waiting`); waited = true; } return; } } }; // (at once: the clock has run to eleven in two seconds)
-        await sleep(1200); await marked();
+          if (!q || q.__err) return; const bare = q.what === 'the desk' ? null : await L.bareIn(q.what), to = bare && !bare.__err ? bare : q; const w = await L.walkTo({ x: to.x, z: to.z }, { radius: bare ? 0.6 : 1, budget: 40, run: false, route: false, stop: async () => (await left()) || (await spoken()) || (await asks()) }); if (await spoken()) { notes += 'spoken to on the way there; '; return; } notes += `walked to ${q.what}, ${w.path ?? 0} m${w.ok ? '' : ` (${w.why})`}; `; if (await asks()) return; if (w.ok) return; } }; // (at once: the clock has run to eleven in two seconds)
+        await sleep(1200); await marked(); await waitPictures();
         if (s.type === 'dialogue') {
           if (s.held && T.room) { notes += `HUD "${s.hud}"; ${await travel(T.at ?? [s.x, s.z], T.room, 0, 2, null)}`; for (let i = 0; i < 20 && (await state()).held; i++) await sleep(1500); }
           // the police came looking while he was here and the scene waits for them to give up: so does he, indoors
@@ -302,7 +305,7 @@ const memory = () => { try { const by = {}; for (const l of execSync('ps -eo rss
             notes += `to ${T.ref}: ${await travel(T.at, room, room ? 0 : s.inCar ? 0 : 9, T.radius, left, s.type !== 'escort')}`; if (!room && !s.inCar && T.at && !PLAY) { await face(T.at[0], T.at[1]); await hold('KeyW', 3, left); } }
           // a witness on his way to a call box: 40 game seconds, which a slow renderer takes minutes over
           const wit = s.type === 'chase' ? await gameT() : null; if (wit !== null) { for (const w = Date.now(); Date.now() - w < 600000 && (await gameT()) - wit < 60 && !(await left());) await sleep(3000); notes += `${((await gameT()) - wit).toFixed(0)} game s, nobody stopped him; `; }
-          if (s.type === 'wait' && !waited && !(await left())) await shot(`${name} waiting`);
+          if (s.type === 'wait' && !PLAY && !(await left())) await shot(`${name} waiting`);
           await until(s.type === 'wait' ? 120 : 45, async () => { if (s.type === 'wait') await tap('Enter'); }); const q = await state(); notes += `HUD "${q.hud}"`;
           if (!(await left()) && T?.at) { await jump(T.at, room); await until(30); notes += '; then JUMPED on the spot'; }
           ok = await left();
