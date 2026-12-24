@@ -4,7 +4,7 @@ import { heightAt } from '../../../shared/terrain';
  *  Frame: s from the south end, d = 0 at the wall's face (x = TX) */
 /** The terrace is drawn only once engine's collision has it (docs/exteriors/library_terrace.json, made by tools/exteriors/north_terrace.ts): people
  *  walking through stone are worse than a flat front. Whoever adds the collision sets this true; nothing else changes. */
-export const TERRACE_SOLID: boolean = false;
+export const TERRACE_SOLID: boolean = true;
 export const RISE = 1.35, TX = -52, RUN = 0.4, STEP = 0.15, RISERS = 11 /* nine from the middle of the sidewalk; Fifth Avenue falls to the north, and the last two come out of it there */, STEP_HALF = 17;
 /** the one point the Library is seated on (its spec's `seat`) */
 export const LIBRARY_SEAT: [number, number] = [-62.5, -1466];
@@ -18,7 +18,7 @@ export function terraceSolids(): { name: string; x: [number, number]; z: [number
   return o;
 }
 /** The empty corner of Broadway and 42nd Street (corner.ts): its three buildings are drawn, and solid, once this is true */
-export const CORNER_SOLID: boolean = false;
+export const CORNER_SOLID: boolean = true;
 export const CORNER_ID = { office: 6140, low: 6141, back: 6142 };
 export const OFFICE_RING: [number, number][] = [[-512, -1564.7], [-535, -1564.7], [-541, -1567.3], [-545, -1571.8], [-550.2, -1588.7], [-550.2, -1594], [-512, -1594]];
 /** the lot's street line as one closed wall: 42nd Street, the round corner, Broadway, the gap to the wedge building, 43rd Street */
