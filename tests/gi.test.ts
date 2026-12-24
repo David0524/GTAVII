@@ -6,7 +6,7 @@ import { adaptStops, atlasOf, relight, sampleAtlas, spread, writeGround, type Gi
 import { buildBvh, Tracer } from '../tools/gi/bvh';
 import { makeTable, surfelLookup } from '../tools/gi/surfels';
 
-const H = (keys = [600, 900]): GiHeader => ({ magic: 'T74GI3', block: 't', seed: 1, date: '1974-06-21', sunKeys: keys, grids: [{ origin: [0, 0, 0], cell: [1, 1, 1], dims: [5, 3, 6] }, { origin: [0, 3, 0], cell: [4, 4, 4], dims: [2, 2, 2] }], layers: [{ name: 'skyB', peak: 0.2 }, { name: 'sun0', peak: 0.4 }, { name: 'sun1', peak: 0.4 }, { name: 'lamps', peak: 1 }] });
+const H = (keys = [600, 900]): GiHeader => ({ magic: 'T74GI4', block: 't', seed: 1, date: '1974-06-21', sunKeys: keys, grids: [{ origin: [0, 0, 0], cell: [1, 1, 1], dims: [5, 3, 6] }, { origin: [0, 3, 0], cell: [4, 4, 4], dims: [2, 2, 2] }], layers: [{ name: 'skyB', peak: 0.2 }, { name: 'sun0', peak: 0.4 }, { name: 'sun1', peak: 0.4 }, { name: 'lamps', peak: 1 }] });
 /** every probe the same: open sky from above (a = b.y = 0.5), sun0 bounce from below, sun1 from +x */
 function flat(h: GiHeader, seen = 1): GiRecords {
   return h.grids.map((g) => {

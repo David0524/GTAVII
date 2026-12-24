@@ -16,7 +16,9 @@
  * Bounce layers keep a per channel (sqrt coded against the layer's own peak) and one b direction for the luminance, coded
  * as b/a: 6 bytes a probe unpacked. In the file every channel is transform coded (codec.ts), then the lot is deflated.
  */
-export const GI_MAGIC = 'T74GI3';
+export const GI_MAGIC = 'T74GI4';
+/** the format before: one deflate stream for everything (113 MB inflated for Madison) in place of one per section */
+export const GI_ONE = 'T74GI3';
 /** the format before: the same without the ground heights, its grids counting from y = 0 (read as flat ground there) */
 export const GI_FLAT = 'T74GI2';
 export interface GiGrid {
@@ -26,6 +28,8 @@ export interface GiGrid {
   dims: [number, number, number];
 }
 export interface GiHeader {
+  /** deflated length of each section of the body: the ground, then per grid its probe bits with the sky, and each layer */
+  sections?: number[];
   /** in a coarse boot file: the grids of the fine file it stands in for (the texture is made at that size at once) */
   fine?: GiGrid[];
   magic: string; block: string; seed: number;
@@ -77,7 +81,7 @@ export function encodeLayer(rgb: ArrayLike<number>, i: number, b: ArrayLike<numb
 }
 export const lum = (r: number, g: number, b: number) => r * 0.2126 + g * 0.7152 + b * 0.0722;
 
-/** File = u32 header length, header JSON, then one deflate-raw body: the ground under the street columns (of the fine grid, in a boot file too), then per grid, a bit per probe (1: some lookup
+/** File = u32 header length, header JSON, then the body, one deflate-raw stream per section (`sections`), so a reader inflates only what it needs: the ground under the street columns (of the fine grid, in a boot file too), then per grid, a bit per probe (1: some lookup
  *  from the street can reach it), the sky's 4 channels then each
  *  layer's 6, every channel coded by codec.ts with the step QUANT gives it. */
 export function packFile(h: GiHeader, body: Uint8Array): Uint8Array {
@@ -87,7 +91,7 @@ export function packFile(h: GiHeader, body: Uint8Array): Uint8Array {
 export function readHeader(buf: ArrayBuffer): { header: GiHeader; body: Uint8Array } {
   const n = new DataView(buf).getUint32(0, true); if (n > 1 << 16) throw new Error('not a light volume');
   const header = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))) as GiHeader;
-  if (header.magic !== GI_MAGIC && header.magic !== GI_FLAT) throw new Error(`light volume ${header.magic}, expected ${GI_MAGIC}`);
+  if (header.magic !== GI_MAGIC && header.magic !== GI_ONE && header.magic !== GI_FLAT) throw new Error(`light volume ${header.magic}, expected ${GI_MAGIC}`);
   return { header, body: new Uint8Array(buf, 4 + n) };
 }
 

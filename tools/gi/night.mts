@@ -1,13 +1,10 @@
 /** Where the night light on a wall comes from, by height above the ground: the game's own bake file, each light alone.
  *    npx tsx tools/gi/night.mts [x z nx nz]     default: 23rd St prow of the Flatiron, facing north-west */
 import fs from 'node:fs';
-import { inflateRawSync } from 'node:zlib';
-import { decodeChannel } from '../../src/render/gi/codec';
-import { fromDiff, LAYER_BYTES, probeCount, QUANT, quantOf, readHeader, SKY_BYTES } from '../../src/render/gi/format';
+import { LightFile } from '../../src/render/gi/unpack';
 import { atlasOf, relight, sampleAtlas, type GiLight } from '../../src/render/gi/relight';
 const a = process.argv.slice(2).map(Number), [x, z, nx, nz] = a.length === 4 ? a : [-4.6, -10, -1, 0];
-const f = fs.readFileSync('public/data/gi/madison.bin'), { header: h, body } = readHeader(f.buffer.slice(f.byteOffset, f.byteOffset + f.byteLength) as ArrayBuffer), raw = new Uint8Array(inflateRawSync(body)); let o = h.grids[0].dims[0] * h.grids[0].dims[2]; // past the ground heights
-const rec = h.grids.map((g) => { const n = probeCount(g), take = (stride: number, q: number[]) => { const r = new Uint8Array(n * stride); q.forEach((s, c) => { o = decodeChannel(g.dims, raw, o, s, r, stride, c); }); return r; }, mask = raw.slice(o, (o += Math.ceil(n / 8))); return { mask, sky: take(SKY_BYTES, QUANT.sky), layers: h.layers.map((l) => fromDiff(take(LAYER_BYTES, quantOf(l)))) }; });
+const f = fs.readFileSync('public/data/gi/madison.bin'), file = await LightFile.open(f.buffer.slice(f.byteOffset, f.byteOffset + f.byteLength) as ArrayBuffer, 1380), h = file.header, rec = file.rec;
 const at = atlasOf(h.grids), S = [0.143, 0.15, 0.165].map((v) => v * 0.45) as [number, number, number], Z: [number, number, number] = [0, 0, 0], base: GiLight = { sky: Z, fill: Z, ground: Z, sun: Z, minutes: 1380, lamps: 0, skyFade: 0.9 };
 const sets: [string, GiLight][] = [['sky', { ...base, sky: S }], ['lamps', { ...base, lamps: 1 }], ['inside fill', { ...base, fill: [0.143, 0.15, 0.165], ground: [0.23, 0.218, 0.18] }], ['none', base]];
 console.log('height m '.padEnd(14) + [4, 9, 20, 40, 60, 80].map((y) => String(y).padEnd(22)).join(''));

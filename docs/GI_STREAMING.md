@@ -64,12 +64,17 @@ Madison's fixed range, -4 to 9 m, fits only because Madison is flat.
 - The street / wall crossover (6.6 to 7.9 m) then also counts from the ground.
 - This changes where the bake puts its probes, so it must be in BEFORE the final Madison bake.
 
-## Memory, the open problem
-Unpacked, a probe is 4 B of sky plus 6 B for each of 9 layers: 58 B. Madison's 1.68 million probes take about 97 MB of
-worker memory; four such blocks would not fit on a small machine. Options, to be measured:
-1. keep only the 2 sun keyframes in use (plus sky, skyB, lamps, shops): 34 B, about 57 MB. Needs a re-decode when the hour moves on;
-2. leave out probes shut inside buildings (46% of Madison's);
-3. both: about 31 MB a block.
+## Memory
+Measured in Node on Madison (1.68 million probes, about 1.03 million of them reachable):
+| | worker memory |
+|---|---|
+| before: every probe, every hour | 93 MB of records, plus the 113 MB inflated body while loading |
+| now (`unpack.ts`) | **37 MB**, compressed file included |
+
+Only reachable probes are kept, and of the sun's six hours only the two in use. Each layer is its own deflate section in the
+file, so the next hour is unpacked from the compressed bytes when the clock gets there: 0.5 to 1.3 s in the worker, on this
+machine and busy with a bake. The output is byte for byte what it was. Not counted: the mixed volume and its spare on the
+main thread, 2 x 21.7 MB for Madison today.
 
 ## Steps
 1. Boot from the coarse file, blend to the fine one. **Built** (`BakedLight.loadFine`, `?gifine=0` shows the coarse light).

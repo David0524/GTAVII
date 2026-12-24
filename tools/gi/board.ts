@@ -30,6 +30,7 @@ const SHOTS: Record<string, { label: string; from: number[]; to: number[] }> = {
   wide: { label: 'Flatiron from 23rd St', from: [9, 1.7, -52], to: [3, 20, 0] },
   canyon: { label: 'W 23rd St, looking west', from: [-30, 1.7, -30], to: [-110, 9, -27] },
   crossing: { label: '23rd St at Fifth, looking east with the low sun behind', from: [-52, 1.7, -33], to: [40, 9, -29] },
+  sunset: { label: 'W 23rd St into the sunset', from: [-16, 1.7, -31], to: [-90, 12, -31] },
   park: { label: 'Madison Square Park, under the trees', from: [62, 1.65, -92], to: [30, 4, -62] },
   broadway: { label: 'Broadway & 23rd, looking east', from: [20, 1.7, -24], to: [70, 6, -34] },
 };
@@ -128,7 +129,7 @@ const keys = res[0].tiles.map((t) => t.key), built = fs.statSync(path.join(ROOT,
 const sha = execFileSync('git', ['log', '-1', '--format=%h', `--before=${fs.statSync(path.join(ROOT, 'dist/index.html')).mtime.toISOString()}`], { cwd: ROOT }).toString().trim(), dirty = '';
 const tiles = keys.flatMap((k) => res.map((r) => { const t = r.tiles.find((x) => x.key === k)!, [s, ...rest] = k.split(' '); return { file: t.file, label: `${SHOTS[s].label}, ${rest.join(' ')}: ${t.gi === '0' ? 'before' : t.gi === '1' ? 'baked light' : `baked light, ${t.gi.split(';').slice(1).join(' ').replace('sun=', 'sun x')}`}` }; }));
 const out = path.join(OUT, `${name}.jpg`);
-execFileSync('python3', ['-I', path.join(ROOT, 'tools/exteriors/compose.py'), out, `Baked light, ${quality}, ${gpu ? 'WebGPU' : 'WebGL2'}, look=hdr, ${sha}${dirty} built ${built} UTC. Left: today's lighting (?gi=0). Right: baked`, JSON.stringify(tiles)], { stdio: 'inherit', env: { ...process.env, BOARD_COLS: String(gis.length) } });
+execFileSync('python3', ['-I', path.join(ROOT, 'tools/exteriors/compose.py'), out, `Baked light, ${quality}, ${gpu ? 'WebGPU' : 'WebGL2'}, look=hdr, ${sha}${dirty} built ${built} UTC. ${gis.length > 1 && gis[0].split(';')[0] === '0' ? "Left: today's lighting (?gi=0). Right: baked" : `All baked: ${gis.map((g) => `?gi=${g.replace(/;/g, '&')}`).join('  |  ')}`}`, JSON.stringify(tiles)], { stdio: 'inherit', env: { ...process.env, BOARD_COLS: String(gis.length) } });
 fs.writeFileSync(path.join(OUT, `${name}.json`), JSON.stringify({ sha, built, quality, gpu, res: res.map((r) => ({ ...r, tiles: r.tiles.map(({ file: _f, ...t }) => t) })) }, null, 1));
 for (const r of res) if (r.errs.length) console.log(`ERRORS gi=${r.tiles[0]?.gi}:`, [...new Set(r.errs)].slice(0, 8).join('\n  '));
 if (!has('keep')) for (const t of tiles) fs.rmSync(t.file, { force: true });
