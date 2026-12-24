@@ -1,0 +1,162 @@
+# What the fronts of 42nd Street and Fifth above 35th rest on (exteriors 4, 2026-12-24)
+
+For research 1 and 2 (docs/briefs/BUILDING_RESEARCH.md). 140 buildings with a front of mine. **None has a record in the brief's sense, and none has been put beside a photograph of about 1974 from the same angle.**
+
+- 2 compared with a recent photo of the building itself: Grand Central (2025) and the Library (2021). Neither shows 1974.
+- 46 named buildings drawn from written sources and memory, no photo of them opened. Their outlines are the map's.
+- 88 from the row or loft kit: shape and address from the map and the city's tax lots, the front itself a guess.
+- 4 invented.
+- Two pictures of the 1970s were opened for the street as a whole: NARA 554297 (42nd Street just west of Seventh) and 554298 (Times Square). They gave the kind and number of signs; which sign hangs on which house is ours.
+
+Links, dates and what was taken from each: docs/refs/exteriors.md, section "42nd Street, Bryant Park, Grand Central". Heights that differ from the map, each with its certainty: north_massing.json. Shop names are narrative's.
+
+## Where I would look first
+1. The southwest corner of 42nd and Eighth (map id 3842): the 1979 wing goes; what stood there in 1974 I searched for twice and did not find.
+2. The empty corner of Broadway and 42nd (6140 to 6142): invented. The map lost what stood there with the tower of 2000.
+3. Times Square's east side, 1440, 2831, 2832, 3497: row kit under our signs.
+4. The movie houses of 42nd Street, Seventh to Eighth: each stands in for a real one, named in src/world/exteriors/midtown42/deuce.ts.
+5. Lofts and rows on Fifth, W 40th beside the park, and W 41st.
+
+## All of them, from east to west
+| map id | address in the map, or our name | x, z | rests on |
+|---|---|---|---|
+| 4487 | 122 East 42nd Street | 406, -1503 | written sources and memory; no photo of it opened |
+| 4479 | 109 East 42nd Street | 390, -1596 | written sources and memory; no photo of it opened |
+| 1104 | 110 EAST 42 STREET | 387, -1534 | row kit: guess |
+| 1676 | Loft 1676 | 363, -1504 | loft kit: guess |
+| 5069 | 125 Park Avenue | 329, -1503 | written sources and memory; no photo of it opened |
+| 4166 | 200 Park Avenue | 288, -1714 | written sources and memory; no photo of it opened |
+| 3960 | 89 East 42nd Street | 287, -1625 | recent photo of this building opened and compared |
+| 1700 | corner (loft) | 250, -1534 | row kit: guess |
+| 4907 | corner (loft) | 207, -1675 | row kit: guess |
+| 4177 | 60 East 42nd Street | 192, -1505 | written sources and memory; no photo of it opened |
+| 4225 | 50 East 42nd Street | 163, -1521 | written sources and memory; no photo of it opened |
+| 4278 | 330 Madison Avenue | 95, -1595 | written sources and memory; height from the recent laser survey |
+| 4284 | 5 East 42nd Street | 56, -1592 | written sources and memory; height from the recent laser survey |
+| 4005 | 20 EAST 42 STREET | 53, -1534 | row kit: guess |
+| 165 | 1 EAST 42 STREET | 39, -1585 | loft kit: guess |
+| 5073 | Loft 5073 | 34, -1512 | loft kit: guess |
+| 5 | 415 5 AVENUE | 23, -1189 | loft kit: guess |
+| 3843 | 453 Fifth Avenue | 20, -1360 | written sources and memory; no photo of it opened |
+| 2101 | Loft 2101 | 19, -1096 | loft kit: guess |
+| 5070 | Loft 5070 | 18, -1484 | loft kit: guess |
+| 2223 | 397 5 AVENUE | 16, -1124 | loft kit: guess |
+| 1364 | 385 5 AVENUE | 13, -1055 | loft kit: guess |
+| 845 | 411 5 AVENUE | 12, -1171 | loft kit: guess |
+| 1276 | 437 5 AVENUE | 12, -1290 | loft kit: guess |
+| 2372 | 511 5 AVENUE | 11, -1616 | loft kit: guess |
+| 4267 | 487 Fifth Avenue | 11, -1512 | written sources and memory; height from the recent laser survey |
+| 2433 | corner (loft) | 10, -1330 | row kit: guess |
+| 71 | 389 5 AVENUE | 9, -1099 | loft kit: guess |
+| 3859 | corner (loft) | 7, -1580 | row kit: guess |
+| 3193 | 501 Fifth Avenue | 7, -1523 | written sources and memory; no photo of it opened |
+| 1590 | corner (tenement) | 6, -1409 | row kit: guess |
+| 947 | corner (tenement) | -37, -1096 | row kit: guess |
+| 4249 | 452 Fifth Avenue | -58, -1369 | written sources and memory; no photo of it opened |
+| 1820 | 510 Fifth Avenue | -58, -1610 | written sources and memory; no photo of it opened |
+| 3593 | 402 5 AVENUE | -59, -1126 | loft kit: guess |
+| 536 | 386 5 AVENUE | -63, -1048 | loft kit: guess |
+| 4624 | 500 Fifth Avenue | -70, -1579 | written sources and memory; no photo of it opened |
+| 1850 | 424 Fifth Avenue | -76, -1267 | written sources and memory; no photo of it opened |
+| 5110 | Fifth Avenue at 42nd Street | -98, -1468 | recent photo of this building opened and compared |
+| 3392 | corner (loft) | -125, -1377 | row kit: guess |
+| 5094 | 11 West 42nd Street | -131, -1594 | written sources and memory; no photo of it opened |
+| 159 | 24 WEST 40 STREET | -149, -1362 | loft kit: guess |
+| 2648 | 33 West 42nd Street | -172, -1595 | written sources and memory; no photo of it opened |
+| 1787 | 30 WEST 40 STREET | -174, -1362 | loft kit: guess |
+| 4290 | 41 West 42nd Street | -220, -1593 | written sources and memory; no photo of it opened |
+| 1067 | 54 WEST 40 STREET | -242, -1363 | loft kit: guess |
+| 1883 | 60 WEST 40 STREET | -261, -1363 | loft kit: guess |
+| 2499 | 70 WEST 40 STREET | -280, -1363 | loft kit: guess |
+| 4240 | 1100 Avenue of the Americas | -287, -1579 | written sources and memory; no photo of it opened |
+| 1169 | Loft 1169 | -361, -1594 | loft kit: guess |
+| 2335 | 5 BRYANT PARK | -368, -1440 | loft kit: guess |
+| 4174 | 1095 Avenue of the Americas | -375, -1503 | written sources and memory; no photo of it opened |
+| 4603 | 1065 Avenue of the Americas | -379, -1425 | written sources and memory; no photo of it opened |
+| 4235 | 1133 Avenue of the Americas | -380, -1674 | written sources and memory; no photo of it opened |
+| 1168 | corner (loft) | -384, -1594 | row kit: guess |
+| 1166 | Loft 1166 | -414, -1595 | loft kit: guess |
+| 1165 | corner (tenement) | -429, -1595 | row kit: guess |
+| 3989 | 1095 Avenue of the Americas | -431, -1504 | written sources and memory; height from the recent laser survey |
+| 3705 | 130 West 42nd Street | -448, -1518 | written sources and memory; height from the recent laser survey |
+| 1164 | corner (loft) | -452, -1595 | row kit: guess |
+| 1163 | Loft 1163 | -475, -1595 | loft kit: guess |
+| 3911 | Loft 3911 | -486, -1596 | loft kit: guess |
+| 2175 | 1450 Broadway | -487, -1444 | written sources and memory; height from the recent laser survey |
+| 2637 | corner (loft) | -495, -1724 | row kit: guess |
+| 332 | corner (loft) | -501, -1803 | row kit: guess |
+| 6141 | 148 WEST 42 STREET | -501, -1567 | invented; the lot is empty in the map |
+| 569 | corner (taxpayer) | -505, -1785 | row kit: guess |
+| 459 | 1462 Broadway | -507, -1519 | written sources and memory; no photo of it opened |
+| 3882 | corner (taxpayer) | -511, -1864 | row kit: guess |
+| 2636 | corner (loft) | -516, -1724 | row kit: guess |
+| 1513 | 152 WEST 44 STREET | -516, -1706 | row kit: guess |
+| 3896 | corner (tenement) | -518, -1864 | row kit: guess |
+| 1522 | 147 WEST 43 STREET | -519, -1644 | row kit: guess |
+| 6142 | 145 WEST 43 STREET | -520, -1625 | invented; the lot is empty in the map |
+| 2809 | corner (loft) | -524, -1834 | row kit: guess |
+| 2684 | 156 WEST 44 STREET | -526, -1705 | row kit: guess |
+| 6140 | 1472 Broadway | -531, -1579 | invented; the lot is empty in the map |
+| 1866 | 158 WEST 44 STREET | -533, -1705 | row kit: guess |
+| 1440 | 1514 BROADWAY | -552, -1754 | row kit: guess |
+| 4285 | 1500 Broadway | -552, -1675 | written sources and memory; no photo of it opened |
+| 5246 | 1441 Broadway | -565, -1436 | written sources and memory; no photo of it opened |
+| 2832 | corner (tenement) | -568, -1834 | row kit: guess |
+| 2362 | Loft 2362 | -574, -1502 | loft kit: guess |
+| 1979 | corner (taxpayer) | -579, -1862 | row kit: guess |
+| 1121 | 561 7 AVENUE | -584, -1404 | loft kit: guess |
+| 4152 | 1475 Broadway | -584, -1573 | written sources and memory; no photo of it opened |
+| 3910 | Zephyrtone sign | -585, -1575 | written sources and memory; no photo of it opened |
+| 4153 | 1475 Broadway | -586, -1594 | written sources and memory; no photo of it opened |
+| 2831 | corner (loft) | -591, -1830 | row kit: guess |
+| 3966 | Nosebleed Tickets | -592, -1618 | invented ticket booth |
+| 3954 | corner (tenement) | -627, -1406 | row kit: guess |
+| 1970 | Chock Full o' Nerves sign | -635, -1575 | written sources and memory; no photo of it opened |
+| 3454 | 200 WEST 41 STREET | -639, -1444 | loft kit: guess |
+| 417 | corner (loft) | -643, -1488 | row kit: guess |
+| 1971 | 1481 Broadway | -644, -1576 | written sources and memory; no photo of it opened |
+| 3497 | corner (taxpayer) | -644, -1833 | row kit: guess |
+| 416 | corner (loft) | -648, -1518 | row kit: guess |
+| 4888 | 1501 Broadway | -655, -1674 | written sources and memory; no photo of it opened |
+| 3496 | corner (tenement) | -663, -1833 | row kit: guess |
+| 4256 | 1515 Broadway | -672, -1753 | written sources and memory; no photo of it opened |
+| 3239 | 214 West 42nd Street | -673, -1535 | written sources and memory; no photo of it opened |
+| 782 | 207 West 42nd Street | -674, -1564 | written sources and memory; no photo of it opened |
+| 84 | 216 WEST 42 STREET | -681, -1535 | row kit: guess |
+| 2293 | 213 West 42nd Street | -688, -1564 | written sources and memory; no photo of it opened |
+| 2876 | 218 WEST 42 STREET | -688, -1535 | row kit: guess |
+| 5127 | 220 West 42nd Street | -703, -1521 | written sources and memory; no photo of it opened |
+| 5125 | 220 West 42nd Street | -703, -1520 | written sources and memory; no photo of it opened |
+| 5126 | 220 West 42nd Street | -703, -1521 | written sources and memory; no photo of it opened |
+| 1356 | 215 West 42nd Street | -707, -1564 | written sources and memory; no photo of it opened |
+| 3839 | 229 West 42nd Street | -734, -1565 | written sources and memory; no photo of it opened |
+| 796 | 226 West 42nd Street | -741, -1534 | written sources and memory; no photo of it opened |
+| 795 | 236 West 42nd Street | -764, -1534 | written sources and memory; no photo of it opened |
+| 281 | corner (tenement) | -768, -1564 | row kit: guess |
+| 280 | corner (loft) | -783, -1565 | row kit: guess |
+| 794 | corner (loft) | -787, -1504 | row kit: guess |
+| 2980 | 250 WEST 43 STREET | -792, -1610 | loft kit: guess |
+| 279 | corner (tenement) | -802, -1565 | row kit: guess |
+| 813 | 254 West 42nd Street | -814, -1529 | written sources and memory; no photo of it opened |
+| 3964 | corner (tenement) | -824, -1474 | row kit: guess |
+| 278 | corner (loft) | -829, -1565 | row kit: guess |
+| 1939 | 680 8 AVENUE | -837, -1659 | loft kit: guess |
+| 3963 | corner (taxpayer) | -846, -1504 | row kit: guess |
+| 1310 | corner (loft) | -851, -1425 | row kit: guess |
+| 3845 | corner (loft) | -859, -1610 | row kit: guess |
+| 3962 | corner (tenement) | -862, -1505 | row kit: guess |
+| 1382 | 661 8 AVENUE | -909, -1576 | row kit: guess |
+| 72 | 303 WEST 42ND STREET | -913, -1583 | loft kit: guess |
+| 2259 | 681 8 AVENUE | -913, -1653 | row kit: guess |
+| 1852 | 300 WEST 43RD STREET | -917, -1614 | row kit: guess |
+| 2345 | 332 WEST 43 STREET | -1035, -1565 | row kit: guess |
+| 1203 | corner (tenement) | -1073, -1564 | row kit: guess |
+| 205 | 351 WEST 42 STREET | -1093, -1580 | loft kit: guess |
+| 2364 | corner (loft) | -1098, -1533 | row kit: guess |
+| 2961 | corner (loft) | -1127, -1579 | row kit: guess |
+| 2411 | corner (tenement) | -1129, -1527 | row kit: guess |
+| 3471 | corner (loft) | -1191, -1521 | row kit: guess |
+| 3827 | corner (loft) | -1200, -1580 | row kit: guess |
+| 1335 | 414 WEST 42 STREET | -1231, -1534 | row kit: guess |
+| 2671 | corner (loft) | -1280, -1564 | row kit: guess |
+| 184 | corner (loft) | -1305, -1517 | row kit: guess |
