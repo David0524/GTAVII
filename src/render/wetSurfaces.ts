@@ -7,7 +7,7 @@
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type * as THREE from 'three/webgpu';
-import { Fn, If, abs, cameraPosition, float, max, mix, mx_noise_float, normalWorld, output, positionWorld, smoothstep, step, vec3, vec4 } from 'three/tsl';
+import { Fn, If, abs, cameraPosition, float, max, mix, mx_noise_float, normalWorldGeometry, output, positionWorld, smoothstep, step, vec3, vec4 } from 'three/tsl';
 import { canopyAt } from './RainShelter';
 import { wetMapAt, wetU } from './wetness';
 import { FILM_MASK } from './WetReflections';
@@ -26,7 +26,7 @@ export const WALLS: Record<string, Soak> = {
 const wallWater = (runs: boolean): any => Fn(() => {
   const k: any = float(0).toVar();
   If(wetU.wet.greaterThan(0.001), () => {
-    const P: any = positionWorld, n: any = normalWorld, d: any = P.xz.sub(cameraPosition.xz).length(), near: any = smoothstep(110, 80, d);
+    const P: any = positionWorld, n: any = normalWorldGeometry /* not the bumped one: every grain of rough stone would count as a ledge */, d: any = P.xz.sub(cameraPosition.xz).length(), near: any = smoothstep(110, 80, d);
     const ground: any = wetMapAt(P.xz.add(n.xz.mul(1.2))).g.add(wetU.baseY), h: any = P.y.sub(ground), along: any = P.x.mul(abs(n.z)).add(P.z.mul(abs(n.x)));
     const patchy: any = mx_noise_float(vec3(along.mul(0.9), P.y.mul(0.6), 3.1));
     const splash: any = smoothstep(2.6, 0.9, h.add(patchy.mul(1.3))).mul(step(-1, h)), top: any = smoothstep(0.45, 0.8, n.y);
