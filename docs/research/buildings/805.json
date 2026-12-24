@@ -1,0 +1,923 @@
+[
+ {
+  "lot": {
+   "1974": "1-805-1",
+   "today": "1-805-1"
+  },
+  "gameId": 1529,
+  "address": "341 Seventh Avenue, corner of W 29th",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 13.8,
+  "heightSource": "the game's map (city footprint data, today)",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Restaurant with lofts above",
+  "front": {
+   "seventhAvenue": "Small tan brick corner building, three windows per floor with a wide middle one, three floors over a restaurant; long W 29th side."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s: restaurant sign.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00805/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 805 lot 1",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws three floors; the photo shows four.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-805-2",
+   "today": "1-805-2"
+  },
+  "gameId": 1355,
+  "address": "343 Seventh Avenue",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 13.8,
+  "heightSource": "the game's map (city footprint data, today)",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Lofts or flats over a shop",
+  "front": {
+   "seventhAvenue": "Narrow cream-gray brick house, four windows per floor, fire escape on the left and middle, bracketed cornice, shop below."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00805/0002.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 805 lot 2",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws three floors without a fire escape; real: four floors, fire escape and a cornice.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-805-3",
+   "today": "1-805-3"
+  },
+  "gameId": 5603,
+  "address": "345-353 Seventh Avenue, corner of W 30th",
+  "name": null,
+  "built": "1927-1928 (environmental report; John H. Knubel)",
+  "demolished": null,
+  "heightM": 97.2,
+  "heightSource": "the game's map (city footprint data, today)",
+  "storeys": "25 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "Fur lofts",
+  "front": {
+   "seventhAvenue": "Art Deco fur loft: five-story stone base with large showroom windows, stone piers and metal spandrels; brick above, six bays of three windows, textured piers and spandrels; four setbacks with a middle pavilion."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00805/0003.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 805 lot 3",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://esd.ny.gov/sites/default/files/PSACLUIP-FEIS-08-Historic.pdf#page=42",
+    "archive": "Pennsylvania Station Area project, final environmental impact statement, chapter 8, photographs",
+    "callNumber": "View 30, page 42",
+    "date": "about 2021",
+    "shows": "Seventh Avenue front, partly behind scaffolding",
+    "rights": "not stated; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Pennsylvania Station Area project, final environmental impact statement, chapter 8, historic resources (text)",
+    "link": "https://esd.ny.gov/sites/default/files/PSACLUIP-FEIS-08-Historic.pdf"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "Stories: the report says both 15 before the setbacks and 17 before the setbacks; tax record 25"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game's front has only two limestone floors at the bottom; the report gives a five-story stone base.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Shape and stories agree across the dates. Shop fronts, signs, windows and wall paint of 1974 are not shown by a photo of that time.",
+  "today": {
+   "wall": "medium brown brick",
+   "trim": "gray-buff stone base",
+   "note": "Scaffold netting covers part of it.",
+   "seenIn": "View 30, page 42",
+   "light": "sunny, blue sky"
+  }
+ },
+ {
+  "lot": {
+   "1974": "1-805-5",
+   "today": "1-805-5"
+  },
+  "gameId": 1506,
+  "address": "167 West 29th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 11.3,
+  "heightSource": "the game's map (city footprint data, today)",
+  "storeys": 3,
+  "footprint": null,
+  "use": "Restaurant with lofts above",
+  "front": {
+   "west29th": "Small cream terracotta front: a wide three-part window on each of floors 2 and 3, a parapet with a low center gable, restaurant awning."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s: restaurant awning and signs.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00805/0005.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 805 lot 5",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "Three floors as in the game. The game draws red-painted brick; real: a cream front with wide windows.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-805-6",
+   "today": "1-805-6"
+  },
+  "gameId": 4123,
+  "address": "165 West 29th Street (old lot 6)",
+  "name": null,
+  "built": "not found",
+  "demolished": null,
+  "heightM": 8.2,
+  "heightSource": "the game's map (city footprint data, today)",
+  "storeys": 3,
+  "footprint": null,
+  "use": "Lofts over a shop",
+  "front": {
+   "west29th": "Narrow old house of dark stone or brick: three windows per floor, hooded and carved on floor 2, a heavy bracketed cornice, a fire escape balcony, arched shop doorway."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Replaced by the 2022 building (tax record).",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00805/0006.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 805 lot 6",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "House number: the caption is cut off"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws two floors, 4 bays, parapet. Real: three floors, 3 bays, cornice and fire escape.",
+  "grade": 2,
+  "visibility": 0.009,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-805-7",
+   "today": "1-805-6"
+  },
+  "gameId": null,
+  "address": "155-163 West 29th Street (old lot 7)",
+  "name": null,
+  "built": "not found",
+  "demolished": null,
+  "heightM": 12.5,
+  "storeys": 3,
+  "footprint": null,
+  "use": "Lofts over shops",
+  "front": {
+   "west29th": "Long low building faced in cream terracotta tiles: five wide bays of broad windows on floors 2 and 3 with dark spandrels, flat top, shops and a small arched doorway."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00805/0007.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 805 lot 7",
+    "date": "1983-88",
+    "shows": "The whole front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "missing",
+  "verdictWhy": "The map leaves most of this ground open. The city records give 34 m of front, 12.5 m high, 1930 to 2021.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-805-17",
+   "today": "1-805-17"
+  },
+  "gameId": 2483,
+  "address": "143 West 29th Street",
+  "name": null,
+  "built": "1912 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 46.2,
+  "heightSource": "the game's map (city footprint data, today)",
+  "storeys": "12 (city tax record; the photo shows about that many)",
+  "footprint": null,
+  "use": "Lofts over shops",
+  "front": {
+   "west29th": "Gray-tan brick loft: a two-story pale stone base with tall arched or flat-headed piers, above it brick piers with grouped windows, no setbacks."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00805/0017.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 805 lot 17",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Exact story count",
+   "Ornament and roof edge: not readable"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws 11 floors. Real: about 12, over a two-story stone base with tall openings.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-805-19",
+   "today": "1-805-19"
+  },
+  "gameId": 3024,
+  "address": "135 West 29th Street",
+  "name": null,
+  "built": "1911 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 45.9,
+  "heightSource": "the game's map (city footprint data, today)",
+  "storeys": "12 (city tax record; the photo shows about that many)",
+  "footprint": null,
+  "use": "Lofts over shops",
+  "front": {
+   "west29th": "Gray-tan brick loft: a two-story pale stone base with tall arched or flat-headed piers, above it brick piers with grouped windows, no setbacks."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00805/0019.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 805 lot 19",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Exact story count",
+   "Ornament and roof edge: not readable"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws 11 floors. Real: about 12, over a two-story stone base with tall openings.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-805-22",
+   "today": "1-805-22"
+  },
+  "gameId": 3086,
+  "address": "129 West 29th Street",
+  "name": null,
+  "built": "1911 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 45.9,
+  "heightSource": "the game's map (city footprint data, today)",
+  "storeys": "12 (city tax record; the photo shows about that many)",
+  "footprint": null,
+  "use": "Lofts over shops",
+  "front": {
+   "west29th": "Gray-tan brick loft: a two-story pale stone base with tall arched or flat-headed piers, above it brick piers with grouped windows, no setbacks."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00805/0022.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 805 lot 22",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Exact story count",
+   "Ornament and roof edge: not readable"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws 11 floors. Real: about 12, over a two-story stone base with tall openings.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-805-35",
+   "today": "1-805-35"
+  },
+  "gameId": 461,
+  "address": "125-127 West 29th Street",
+  "name": null,
+  "built": "1930 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 22.3,
+  "heightSource": "the game's map (city footprint data, today)",
+  "storeys": 3,
+  "footprint": null,
+  "use": "Wholesale showrooms",
+  "front": {
+   "west29th": "Low building: pale stone frame and parapet, one wide dark window band, two dark sign bands with trading company names over the ground floor."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s: trading company signs.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00805/0035.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 805 lot 35",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "The tax record says 5 stories and the map 22.3 m, against what the photo shows",
+   "Which picture floors are covered by the signs"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws six floors with a fire escape. The photo shows about three, no fire escape.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-805-39",
+   "today": "1-805-39"
+  },
+  "gameId": 1299,
+  "address": "115 West 29th Street",
+  "name": null,
+  "built": "1913 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 45.7,
+  "heightSource": "the game's map (city footprint data, today)",
+  "storeys": "12 (city tax record; the photo shows about that many)",
+  "footprint": null,
+  "use": "Lofts over shops",
+  "front": {
+   "west29th": "Wide loft: two-story pale stone base under a cornice, brick shaft with continuous piers and grouped windows, flat top."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00805/0039.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 805 lot 39",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Exact story count"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws 11 floors of buff terracotta over dark paint. Real: about 12, brick over a two-story stone base.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-805-67",
+   "today": "1-805-67"
+  },
+  "gameId": 1555,
+  "address": "112 West 30th Street",
+  "name": null,
+  "built": "1924 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 25.9,
+  "heightSource": "the game's map (city footprint data, today)",
+  "storeys": "7 (city tax record; the photo shows about that many)",
+  "footprint": null,
+  "use": "Lofts over shops",
+  "front": {
+   "west30th": "Dark brick loft with a blank side wall; the front is in deep shadow."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00805/0067.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 805 lot 67",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Front design and fire escape"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The game has seven floors with a fire escape; the front cannot be read in the photo.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-805-71",
+   "today": "1-805-71"
+  },
+  "gameId": 5598,
+  "address": "120 West 30th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 28.6,
+  "heightSource": "the game's map (city footprint data, today)",
+  "storeys": "7 (counted roughly in the 1980s photo)",
+  "footprint": null,
+  "use": "Lofts",
+  "front": {
+   "west30th": "Loft of gray-tan brick with even groups of windows between piers, a dark cornice, a pale two-part base."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00805/0071.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 805 lot 71",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "The tax record says 6 stories"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 28.6 m here, without a front of its own yet. The game draws it from a part not in the hand-drawn fronts.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-805-75",
+   "today": "1-805-75"
+  },
+  "gameId": 5596,
+  "address": "122-128 West 30th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 22.1,
+  "heightSource": "the game's map (city footprint data, today)",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Garage or parking",
+  "front": {
+   "west30th": "Modern garage-like block: three continuous strip windows in pale bands over an open ground floor."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00805/0075.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 805 lot 75",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "The front is surely later than the tax year; whether it was there in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 22.1 m here, without a front of its own yet. ",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-805-82",
+   "today": "1-805-82"
+  },
+  "gameId": 3737,
+  "address": "134-138 West 30th Street",
+  "name": "23rd Police Precinct Station House",
+  "built": "1907 (environmental report; R. Thomas Short)",
+  "demolished": null,
+  "heightM": 23.5,
+  "heightSource": "the game's map (city footprint data, today)",
+  "storeys": "4 (report); 5 rows of windows in the photo",
+  "footprint": null,
+  "use": "Police station",
+  "front": {
+   "west30th": "Fortress-like police station: rusticated granite base with four round towers and crenellated tops, a deep arched central door, brick upper floors, a recessed arched balcony at floor 3, a bracketed and crenellated parapet. Narrow side courts with granite gates."
+  },
+  "sides": null,
+  "shops1974": [
+   {
+    "what": "New York Police Department station house (Traffic Control Division today)",
+    "year": "since 1908 or so; unit in 1974 not found",
+    "source": "environmental report"
+   }
+  ],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00805/0082.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 805 lot 82",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://esd.ny.gov/sites/default/files/PSACLUIP-FEIS-08-Historic.pdf#page=40",
+    "archive": "Pennsylvania Station Area project, final environmental impact statement, chapter 8, photographs",
+    "callNumber": "View 27, page 40",
+    "date": "about 2021",
+    "shows": "Front from the west",
+    "rights": "not stated; study only"
+   },
+   {
+    "link": "https://esd.ny.gov/sites/default/files/PSACLUIP-FEIS-08-Historic.pdf#page=40",
+    "archive": "Pennsylvania Station Area project, final environmental impact statement, chapter 8, photographs",
+    "callNumber": "View 28, page 40",
+    "date": "about 2021",
+    "shows": "Front and the neighbor",
+    "rights": "not stated; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Pennsylvania Station Area project, final environmental impact statement, chapter 8, historic resources (text)",
+    "link": "https://esd.ny.gov/sites/default/files/PSACLUIP-FEIS-08-Historic.pdf"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "Police unit there in 1974",
+   "The tax record says 5 stories, the report 4"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws a plain painted six-floor front, 7 bays. Real: a dark brick and granite castle-like station with towers.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Shape and stories agree across the dates. Shop fronts, signs, windows and wall paint of 1974 are not shown by a photo of that time.",
+  "today": {
+   "wall": "red-brown brick",
+   "trim": "gray rough granite base and trim",
+   "note": "",
+   "seenIn": "Views 27 and 28, page 40",
+   "light": "sunny, blue sky"
+  }
+ },
+ {
+  "lot": {
+   "1974": "1-805-87",
+   "today": "1-805-87"
+  },
+  "gameId": 2704,
+  "address": "140-142 West 30th Street",
+  "name": null,
+  "built": "1890 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 17.0,
+  "heightSource": "the game's map (city footprint data, today)",
+  "storeys": 6,
+  "footprint": null,
+  "use": "Lofts over shops",
+  "front": {
+   "west30th": "Pale painted masonry, rows of narrow single windows, a fire escape on the western bays, a dark cornice, a canopy over the shops."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00805/0087.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 805 lot 87",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "The tax record says 5 stories; the map is 17 m"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws four floors. Real: six, pale, with a fire escape.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-805-94",
+   "today": "1-805-94"
+  },
+  "gameId": 1348,
+  "address": "144-154 West 30th Street",
+  "name": null,
+  "built": "1925-1926 (environmental report; Sugarman & Berger)",
+  "demolished": null,
+  "heightM": 78.0,
+  "heightSource": "the game's map (city footprint data, today)",
+  "storeys": 20,
+  "footprint": null,
+  "use": "Fur and garment lofts",
+  "front": {
+   "west30th": "Art Deco loft: three-story stone base with office-sized windows, entrance at the west with carved band and fox heads, brick above with raised panels and angled piers, Gothic pinnacles; setbacks above floor 11 piling up on the west side."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00805/0094.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 805 lot 94",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://esd.ny.gov/sites/default/files/PSACLUIP-FEIS-08-Historic.pdf#page=42",
+    "archive": "Pennsylvania Station Area project, final environmental impact statement, chapter 8, photographs",
+    "callNumber": "View 29, page 42",
+    "date": "about 2021",
+    "shows": "W 30th front from the west",
+    "rights": "not stated; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Pennsylvania Station Area project, final environmental impact statement, chapter 8, historic resources (text)",
+    "link": "https://esd.ny.gov/sites/default/files/PSACLUIP-FEIS-08-Historic.pdf"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "20 floors with a three-story stone base and brick above, as in the report.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Shape and stories agree across the dates. Shop fronts, signs, windows and wall paint of 1974 are not shown by a photo of that time.",
+  "today": {
+   "wall": "medium brown brick",
+   "trim": "gray-buff stone",
+   "note": "",
+   "seenIn": "View 29, page 42",
+   "light": "sunny, blue sky"
+  }
+ },
+ {
+  "lot": {
+   "1974": "1-805-97",
+   "today": "1-805-97"
+  },
+  "gameId": "3538, 3531",
+  "address": "355-359 Seventh Avenue, corner of W 30th",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 12.2,
+  "heightSource": "the game's map (city footprint data, today)",
+  "storeys": 3,
+  "footprint": null,
+  "use": "Shops and offices",
+  "front": {
+   "seventhAvenue": "Three-story building in cream terracotta or painted stone: piers with wide windows, a flat cornice band, awnings at the corner.",
+   "west30th": "Long side of the same design with a fire escape; a tall vertical PARK sign at the corner."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s: Italian deli and PARK signs.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00805/0097.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 805 lot 97",
+    "date": "1983-88",
+    "shows": "The corner and both fronts",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "Three floors as in the game. The game splits it into a brick house and a terracotta house; real: one pale building, with a fire escape on W 30th.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-805-7501",
+   "today": "1-805-7501"
+  },
+  "gameId": 3955,
+  "address": "130 West 30th Street",
+  "name": null,
+  "built": "1927 (environmental report; Cass Gilbert)",
+  "demolished": null,
+  "heightM": 75.9,
+  "heightSource": "the game's map (city footprint data, today)",
+  "storeys": 18,
+  "footprint": null,
+  "use": "Fur lofts",
+  "front": {
+   "west30th": "Cass Gilbert fur loft: flush for nine stories then setbacks. Two brick corner bays frame a wide middle bay of window strips and ornamented terracotta spandrels; Assyrian style reliefs of lions and winged figures at the corner entrances."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://esd.ny.gov/sites/default/files/PSACLUIP-FEIS-08-Historic.pdf#page=40",
+    "archive": "Pennsylvania Station Area project, final environmental impact statement, chapter 8, photographs",
+    "callNumber": "View 28, page 40",
+    "date": "about 2021",
+    "shows": "Lower floors from the east",
+    "rights": "not stated; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Pennsylvania Station Area project, final environmental impact statement, chapter 8, historic resources (text)",
+    "link": "https://esd.ny.gov/sites/default/files/PSACLUIP-FEIS-08-Historic.pdf"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "No 1980s photo found (lot 7501 and old lots 78 to 80)",
+   "The tax record says 19 stories"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws 19 floors with a limestone base and top. The report gives 18 stories, a tan brick building with terracotta.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen only in a photo of about 2021, after the 2003 conversion.",
+  "today": {
+   "wall": "orange-tan brick",
+   "trim": "buff and pale terracotta",
+   "note": "Turned into apartments in 2003; ground floor glass is new.",
+   "seenIn": "View 28, page 40",
+   "light": "sunny, blue sky"
+  }
+ },
+ {
+  "lot": {
+   "1974": "1-805-59",
+   "today": "1-805-7502"
+  },
+  "gameId": "306, 307, 308, 213",
+  "address": "835 Sixth Avenue (the whole Sixth Avenue front, W 29th to 30th)",
+  "name": null,
+  "built": "not found",
+  "demolished": "2007 (city records)",
+  "heightM": null,
+  "storeys": 2,
+  "footprint": null,
+  "use": "Shops; parking behind or above, by its signs",
+  "front": {
+   "sixthAvenue": "One long low modern building over the whole block front. The upper floor is a band of upright panels in blue-green, set in a checkerboard of lighter and darker fields, without windows. Under it one row of shops with yellow and red signs. A tall dark upright PARK sign near the middle.",
+   "corner": "The side toward the cross street is a blank white painted brick wall with two sign boards."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00805/0059.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 805 lot 59",
+    "date": "1983-88",
+    "shows": "Whole avenue front from the corner",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Building year",
+   "Height: about 9 m by eye"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The game has a ten-floor front of 39.7 m here. The 1980s photo shows a two-story building along the whole block.",
+  "grade": 1,
+  "visibility": 0.097,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ }
+]

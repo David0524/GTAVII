@@ -83,6 +83,24 @@
    "certainty": "assumed"
   },
   {
+   "building": 4123,
+   "address": "165 West 29th Street (old lot 6)",
+   "block": "805",
+   "now": 8.2,
+   "storeys": 3,
+   "top": 11.5,
+   "certainty": "assumed"
+  },
+  {
+   "building": 3434,
+   "address": "125-127 West 31st Street (lot later joined)",
+   "block": "807",
+   "now": 4.7,
+   "storeys": 2,
+   "top": 8.0,
+   "certainty": "assumed"
+  },
+  {
    "building": 3493,
    "address": "214 West 39th Street",
    "block": "788",

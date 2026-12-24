@@ -1,0 +1,211 @@
+{
+ "note": "Block 806: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"ready\": false means: do not take the old building out yet. \"open\" lists cases that need a person or another source.",
+ "source": "docs/research/buildings/806.json",
+ "buildings": [
+  {
+   "building": 920046,
+   "new": true,
+   "replaces": [
+    327
+   ],
+   "lot": "806/12",
+   "name": null,
+   "address": "143 West 30th Street (old lot 12, now 1-806-7501)",
+   "built": "not found",
+   "storeys": 2,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 9.8,
+     "ring": [
+      [
+       -513.5,
+       -627
+      ],
+      [
+       -513.4,
+       -597.3
+      ],
+      [
+       -521.2,
+       -597.3
+      ],
+      [
+       -521.4,
+       -624
+      ],
+      [
+       -521.4,
+       -627
+      ],
+      [
+       -513.5,
+       -627
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920047,
+   "new": true,
+   "replaces": [
+    3466,
+    3467
+   ],
+   "lot": "806/37",
+   "name": null,
+   "address": "Sixth Avenue frontage, old lot 37 (today part of 855 Sixth Avenue)",
+   "built": "not found",
+   "storeys": 4,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 14,
+     "ring": [
+      [
+       -346,
+       -626.8
+      ],
+      [
+       -346,
+       -621.7
+      ],
+      [
+       -362.6,
+       -621.7
+      ],
+      [
+       -363.6,
+       -626.8
+      ],
+      [
+       -346,
+       -626.8
+      ]
+     ]
+    }
+   ],
+   "ready": false,
+   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 3466: about 1248 of 1800 m2"
+  },
+  {
+   "building": 920048,
+   "new": true,
+   "replaces": [
+    3466,
+    3467
+   ],
+   "lot": "806/39",
+   "name": null,
+   "address": "Sixth Avenue frontage, old lot 39 (today part of 855 Sixth Avenue)",
+   "built": "not found",
+   "storeys": 4,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 14,
+     "ring": [
+      [
+       -364.5,
+       -632.3
+      ],
+      [
+       -346,
+       -632.3
+      ],
+      [
+       -346,
+       -626.8
+      ],
+      [
+       -363.6,
+       -626.8
+      ],
+      [
+       -364.7,
+       -632.3
+      ],
+      [
+       -364.5,
+       -632.3
+      ]
+     ]
+    }
+   ],
+   "ready": false,
+   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 3466: about 1248 of 1800 m2"
+  },
+  {
+   "building": 920049,
+   "new": true,
+   "replaces": [
+    3466,
+    3467
+   ],
+   "lot": "806/43",
+   "name": null,
+   "address": "Sixth Avenue corner, old lot 43 (today part of 855 Sixth Avenue)",
+   "built": "not found",
+   "storeys": "4 or more (the ground floor is partly hidden by a van)",
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 21.9,
+     "ring": [
+      [
+       -346,
+       -642.3
+      ],
+      [
+       -376.2,
+       -642.3
+      ],
+      [
+       -376.2,
+       -657.2
+      ],
+      [
+       -346.1,
+       -657.2
+      ],
+      [
+       -346,
+       -642.3
+      ]
+     ]
+    }
+   ],
+   "ready": false,
+   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 3466: about 1248 of 1800 m2"
+  }
+ ],
+ "open": [
+  {
+   "building": 283,
+   "address": "116 West 31st Street",
+   "why": "open car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  }
+ ]
+}

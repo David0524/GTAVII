@@ -1,0 +1,128 @@
+{
+ "note": "Block 805: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"ready\": false means: do not take the old building out yet. \"open\" lists cases that need a person or another source.",
+ "source": "docs/research/buildings/805.json",
+ "buildings": [
+  {
+   "building": 920045,
+   "new": true,
+   "replaces": [
+    4123,
+    4124
+   ],
+   "lot": "805/7",
+   "name": null,
+   "address": "155-163 West 29th Street (old lot 7)",
+   "built": "not found",
+   "storeys": 3,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 12.5,
+     "ring": [
+      [
+       -527.6,
+       -553
+      ],
+      [
+       -524.5,
+       -553.1
+      ],
+      [
+       -522.5,
+       -553.2
+      ],
+      [
+       -522.2,
+       -550.8
+      ],
+      [
+       -518.2,
+       -518.2
+      ],
+      [
+       -524.4,
+       -518.2
+      ],
+      [
+       -551.8,
+       -518.2
+      ],
+      [
+       -551.9,
+       -548.4
+      ],
+      [
+       -538.7,
+       -548.4
+      ],
+      [
+       -536.8,
+       -552.5
+      ],
+      [
+       -527.6,
+       -553
+      ]
+     ]
+    }
+   ],
+   "ready": false,
+   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 4123: about 255 of 465 m2"
+  },
+  {
+   "building": 920053,
+   "new": true,
+   "replaces": [
+    213,
+    306,
+    307,
+    308
+   ],
+   "lot": "805/59",
+   "name": null,
+   "address": "835 Sixth Avenue (the whole Sixth Avenue front, W 29th to 30th)",
+   "built": "not found",
+   "storeys": 2,
+   "confidence": "C",
+   "outlineFrom": "city footprint record, squared off",
+   "heightFrom": "two stories, by eye",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 9,
+     "ring": [
+      [
+       -404.3,
+       -578.7
+      ],
+      [
+       -346,
+       -578.7
+      ],
+      [
+       -346,
+       -518.7
+      ],
+      [
+       -404.3,
+       -518.7
+      ],
+      [
+       -404.3,
+       -578.7
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  }
+ ],
+ "open": []
+}

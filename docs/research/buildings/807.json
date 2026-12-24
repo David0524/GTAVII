@@ -1,0 +1,900 @@
+[
+ {
+  "lot": {
+   "1974": "1-807-1",
+   "today": "1-807-1"
+  },
+  "gameId": 5163,
+  "address": "383-399 Seventh Avenue, the whole avenue front from W 31st to W 32nd",
+  "name": "Equitable Life Assurance Company Building",
+  "built": "1922-1923 (environmental report; Starrett & Van Vleck)",
+  "demolished": null,
+  "heightM": 109.0,
+  "heightSource": "the game's map (city footprint data, today)",
+  "storeys": 26,
+  "footprint": null,
+  "use": "Offices over shops (built as the Equitable Life Assurance headquarters)",
+  "front": {
+   "seventhAvenue": "Very large office block. Three stories faced in light stone with tall showroom windows, carved panels and a balustraded cornice, and a stone entrance arch in the middle. Above it plain brick piers with many office windows, a stone cornice with corner lanterns at the 15th story, then three setbacks to a penthouse with large arched windows.",
+   "base": "Stone, three stories",
+   "cornice": "Stone cornices at the base and the 15th story"
+  },
+  "sides": "W 31st and W 32nd fronts continue the same design.",
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00807/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 807 lot 1",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://esd.ny.gov/sites/default/files/PSACLUIP-FEIS-08-Historic.pdf#page=23",
+    "archive": "Pennsylvania Station Area project, final environmental impact statement, chapter 8, photographs",
+    "callNumber": "View 10, page 23",
+    "date": "about 2021",
+    "shows": "Seventh Avenue front, lower and middle stories",
+    "rights": "not stated; study only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#709743f-a",
+    "archive": "New York Public Library, Photographic Views of New York City, shown by OldNYC",
+    "callNumber": "709743f-a",
+    "date": "1928",
+    "shows": "Seventh Avenue, east side, north from W 31st: the avenue front and setbacks",
+    "rights": "see the library record; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Pennsylvania Station Area project, final environmental impact statement, chapter 8, historic resources (text)",
+    "link": "https://esd.ny.gov/sites/default/files/PSACLUIP-FEIS-08-Historic.pdf"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "Whether the pink granite entrance was there in summer 1974",
+   "Stories were not counted to the top in any photo: 26 is the report's figure and the tax record's"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game stacks parts up to about 28 floors in buff terracotta; the report gives 26 stories with a brick shaft over a three-story stone base.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Shape and stories agree across the dates. Shop fronts, signs, windows and wall paint of 1974 are not shown by a photo of that time.",
+  "today": {
+   "wall": "grayish tan brick",
+   "trim": "pale limestone base; the middle entrance arch reclad in pink granite",
+   "note": "The pink granite is not original; the report does not say when it was put on. It was being removed about 2021.",
+   "seenIn": "View 10, page 23",
+   "light": "sunny, blue sky"
+  }
+ },
+ {
+  "lot": {
+   "1974": "1-807-17",
+   "today": "1-807-17"
+  },
+  "gameId": 500,
+  "address": "143 West 31st Street",
+  "name": null,
+  "built": "1911-1912 (environmental report; Thomas J. Duff)",
+  "demolished": null,
+  "heightM": 17.6,
+  "heightSource": "the game's map (city footprint data, today)",
+  "storeys": 3,
+  "footprint": null,
+  "use": "School of St. Francis of Assisi",
+  "front": {
+   "west31st": "Small gray-brown brick school house with an angled bay at the corner of the church forecourt, a pointed roof over the bay, arched windows on the ground floor, paired square windows on floors 2 and 3, stone sill courses.",
+   "cornice": "Corbelled brick under the roof"
+  },
+  "sides": null,
+  "shops1974": [
+   {
+    "what": "School of St. Francis of Assisi (part of the parish complex)",
+    "year": "built 1911-1912, part of the complex today",
+    "source": "environmental report"
+   }
+  ],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00807/0017.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 807 lot 17",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://esd.ny.gov/sites/default/files/PSACLUIP-FEIS-08-Historic.pdf#page=37",
+    "archive": "Pennsylvania Station Area project, final environmental impact statement, chapter 8, photographs",
+    "callNumber": "View 24, page 37",
+    "date": "about 2021",
+    "shows": "School, church and monastery from the west",
+    "rights": "not stated; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Pennsylvania Station Area project, final environmental impact statement, chapter 8, historic resources (text)",
+    "link": "https://esd.ny.gov/sites/default/files/PSACLUIP-FEIS-08-Historic.pdf"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "Whether the school was open in 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws a plain five-story brick front with a parapet. Real: three stories and a steep roof, with an angled turret bay.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Shape and stories agree across the dates. Shop fronts, signs, windows and wall paint of 1974 are not shown by a photo of that time.",
+  "today": {
+   "wall": "tan-gray brick",
+   "trim": "light stone courses, gray slate roof",
+   "note": "Same building in the report's photo.",
+   "seenIn": "View 24, page 37",
+   "light": "sunny, blue sky"
+  }
+ },
+ {
+  "lot": {
+   "1974": "1-807-18",
+   "today": "1-807-18"
+  },
+  "gameId": 762,
+  "address": "129-143 West 31st Street (church, today listed as 137)",
+  "name": "Church of St. Francis of Assisi",
+  "built": "1891-1892 (environmental report; Henry Ehrhardt)",
+  "demolished": null,
+  "heightM": 17.8,
+  "heightSource": "the game's map (city footprint data, today)",
+  "storeys": "church with a central tower and spire; aisles about 2 stories high",
+  "footprint": null,
+  "use": "Roman Catholic church of St. Francis of Assisi",
+  "front": {
+   "west31st": "Yellowish brick church with red stone trim, set back behind a forecourt on a high base. A tall central tower steps well forward, with a pedimented columned porch, a mosaic above it, a bracketed cornice and a pointed spire. Low side aisles with pairs of arched windows and scrolled parapets."
+  },
+  "sides": null,
+  "shops1974": [
+   {
+    "what": "Church of St. Francis of Assisi",
+    "year": "since 1891",
+    "source": "environmental report"
+   }
+  ],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00807/0018.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 807 lot 18",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://esd.ny.gov/sites/default/files/PSACLUIP-FEIS-08-Historic.pdf#page=37",
+    "archive": "Pennsylvania Station Area project, final environmental impact statement, chapter 8, photographs",
+    "callNumber": "View 24, page 37",
+    "date": "about 2021",
+    "shows": "Church tower and porch",
+    "rights": "not stated; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Pennsylvania Station Area project, final environmental impact statement, chapter 8, historic resources (text)",
+    "link": "https://esd.ny.gov/sites/default/files/PSACLUIP-FEIS-08-Historic.pdf"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "Color of the spire in 1974",
+   "Later additions to the complex: which were standing in 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws a five-story buff terracotta loft. Real: a church with a forecourt, a central tower and a spire.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Shape and stories agree across the dates. Shop fronts, signs, windows and wall paint of 1974 are not shown by a photo of that time.",
+  "today": {
+   "wall": "yellow-orange brick",
+   "trim": "red sandstone, green copper spire",
+   "note": "The plinth facing has been modernized (report).",
+   "seenIn": "View 24, page 37",
+   "light": "sunny, blue sky"
+  }
+ },
+ {
+  "lot": {
+   "1974": "1-807-22",
+   "today": "1-807-22"
+  },
+  "gameId": 2680,
+  "address": "133-135 West 31st Street",
+  "name": null,
+  "built": "1908-1909 (environmental report; Thomas J. Duff)",
+  "demolished": null,
+  "heightM": 19.9,
+  "heightSource": "the game's map (city footprint data, today)",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Franciscan monastery",
+  "front": {
+   "west31st": "Franciscan monastery in buff brick: arched windows on the ground floor over a raised stone basement, a polygonal corner turret with a pointed slate roof, a stone gable with a carved quatrefoil over the middle bays, arched windows above.",
+   "base": "Rusticated stone basement, stone course above the first floor"
+  },
+  "sides": null,
+  "shops1974": [
+   {
+    "what": "Franciscan Fathers monastery",
+    "year": "since 1909",
+    "source": "environmental report"
+   }
+  ],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00807/0022.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 807 lot 22",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#1558147",
+    "archive": "New York Public Library, Photographic Views of New York City, shown by OldNYC",
+    "callNumber": "1558147",
+    "date": "1920-09-14",
+    "shows": "The whole monastery",
+    "rights": "see the library record; study only"
+   },
+   {
+    "link": "https://esd.ny.gov/sites/default/files/PSACLUIP-FEIS-08-Historic.pdf#page=37",
+    "archive": "Pennsylvania Station Area project, final environmental impact statement, chapter 8, photographs",
+    "callNumber": "View 24, page 37",
+    "date": "about 2021",
+    "shows": "Monastery beside the church",
+    "rights": "not stated; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Pennsylvania Station Area project, final environmental impact statement, chapter 8, historic resources (text)",
+    "link": "https://esd.ny.gov/sites/default/files/PSACLUIP-FEIS-08-Historic.pdf"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws a red-brown painted tenement with a fire escape and a bracket cornice. Real: a buff brick monastery with a corner turret, gable and arched windows, no fire escape.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Shape and stories agree across the dates. Shop fronts, signs, windows and wall paint of 1974 are not shown by a photo of that time.",
+  "today": {
+   "wall": "cream-buff brick",
+   "trim": "light stone, gray slate roofs",
+   "note": "",
+   "seenIn": "View 24, page 37",
+   "light": "sunny, blue sky"
+  }
+ },
+ {
+  "lot": {
+   "1974": "1-807-24",
+   "today": "1-807-18 or 22 (not checked)"
+  },
+  "gameId": null,
+  "address": "129-131 West 31st Street (lot later joined to the church lot)",
+  "name": null,
+  "built": "not found",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "7 (counted roughly in the 1980s photo)",
+  "footprint": null,
+  "use": "Loft building",
+  "front": {
+   "west31st": "Pale stone or brick loft, two sets of three windows per floor. Low floor of round arches in a warmer tan, stone belt course two floors below the top, dark projecting cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00807/0024.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 807 lot 24",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Which game building stands here",
+   "Demolition date; the report speaks of later additions to the church complex at 129"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "Which map building covers this lot is not certain: the map has a 46.7 m building (3433) just behind and a 4.7 m part (3434) in front.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-807-26",
+   "today": "1-807-18 or 22 (not checked)"
+  },
+  "gameId": 3434,
+  "address": "125-127 West 31st Street (lot later joined)",
+  "name": null,
+  "built": "not found",
+  "demolished": null,
+  "heightM": 4.7,
+  "heightSource": "the game's map (city footprint data, today)",
+  "storeys": 2,
+  "footprint": null,
+  "use": "Shops or workshop",
+  "front": {
+   "west31st": "Low cream brick building, wide: a row of eight small double-hung windows on floor 2, corbelled parapet with a small raised center. Ground floor with glass block and shop doors."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00807/0026.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 807 lot 26",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Use in 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws a one-story part 4 m high in painted red. Real: two tall stories of cream brick with eight windows upstairs.",
+  "grade": 2,
+  "visibility": 0.003,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-807-28",
+   "today": "1-807-28"
+  },
+  "gameId": 5354,
+  "address": "119-123 West 31st Street, running through to 116 West 32nd Street",
+  "name": "Gimbel Brothers Administration Building (Cuyler Building)",
+  "built": "1911-1912 (environmental report; built for Cuyler Realty)",
+  "demolished": null,
+  "heightM": 66.0,
+  "heightSource": "the game's map (city footprint data, today)",
+  "storeys": 16,
+  "footprint": null,
+  "use": "Gimbel Brothers executive offices",
+  "front": {
+   "west31st": "Three-bay loft, three windows to a bay. Three-story stone base with pilasters and a cornice, brick shaft, two-story top with stone pilasters between cornices, penthouse.",
+   "west32nd": "The same three-part design on W 32nd. A green copper three-level skybridge to Gimbels leaves the east bay at floors 10 to 12.",
+   "cornice": "Shallow stone cornice above floor 13, projecting metal cornice at floor 15"
+  },
+  "sides": "East wall in plain brick with a painted Gimbels sign.",
+  "shops1974": [
+   {
+    "what": "Gimbel Brothers offices",
+    "year": "from 1925; store company sold in 1973, stores closed by the end of the 1980s",
+    "source": "environmental report"
+   }
+  ],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00807/0028.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 807 lot 28",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://esd.ny.gov/sites/default/files/PSACLUIP-FEIS-08-Historic.pdf#page=59",
+    "archive": "Pennsylvania Station Area project, final environmental impact statement, chapter 8, photographs",
+    "callNumber": "View 47, page 59",
+    "date": "about 2021",
+    "shows": "W 32nd front and the skybridge",
+    "rights": "not stated; study only"
+   },
+   {
+    "link": "https://esd.ny.gov/sites/default/files/PSACLUIP-FEIS-08-Historic.pdf#page=59",
+    "archive": "Pennsylvania Station Area project, final environmental impact statement, chapter 8, photographs",
+    "callNumber": "View 48, page 59",
+    "date": "about 2021",
+    "shows": "The skybridge and the front beside it",
+    "rights": "not stated; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Pennsylvania Station Area project, final environmental impact statement, chapter 8, historic resources (text)",
+    "link": "https://esd.ny.gov/sites/default/files/PSACLUIP-FEIS-08-Historic.pdf"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws all 16 floors in smooth limestone, 6 bays. Real: brick shaft between a stone base and stone top, 3 wide bays; the skybridge over W 32nd should also be there.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Shape and stories agree across the dates. Shop fronts, signs, windows and wall paint of 1974 are not shown by a photo of that time.",
+  "today": {
+   "wall": "red-brown brick",
+   "trim": "light stone base and top, weathered green copper skybridge and metal cornice",
+   "note": "A painted Gimbels sign is faintly visible on the east wall.",
+   "seenIn": "Views 47 and 48, page 59",
+   "light": "sunny, blue sky"
+  }
+ },
+ {
+  "lot": {
+   "1974": "1-807-34",
+   "today": "1-807-7502"
+  },
+  "gameId": 5157,
+  "address": "109-111 West 31st Street (lot later part of 1-807-7502)",
+  "name": null,
+  "built": "not found",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Parking lot",
+  "front": {
+   "west31st": "Open parking lot with a small booth and steps at its west edge. A loft with a fire escape on the next street shows behind."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00807/0034.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 807 lot 34",
+    "date": "1983-88",
+    "shows": "The parking lot",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the lot was already cleared in summer 1974: the photo is from the 1980s"
+  ],
+  "verdict": "should not exist",
+  "verdictWhy": "The game has a tower of 95.5 m here (new since 1974). The 1980s photo shows a parking lot.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-807-39",
+   "today": "1-807-39"
+  },
+  "gameId": 5155,
+  "address": "875 Sixth Avenue, corner of W 31st",
+  "name": null,
+  "built": "1926 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 63.0,
+  "heightSource": "the game's map (city footprint data, today)",
+  "storeys": "25 (city tax record; the photo shows about that many)",
+  "footprint": null,
+  "use": "Offices and lofts over shops",
+  "front": {
+   "sixthAvenue": "Tall office block: a base of about four stories in a pale metal or stone frame with wide windows, a tan brick shaft with regular windows, cornices and setbacks near the top."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00807/0039.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 807 lot 39",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Exact story count",
+   "The map roof (63 m for part 5155; other parts reach 102 m) against the fronts"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The game has a brick shaft of about 25 floors here; bays and base were not compared in detail.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-807-48",
+   "today": "1-807-7502 (not checked)"
+  },
+  "gameId": null,
+  "address": "108 West 32nd Street (caption partly cut off)",
+  "name": null,
+  "built": "not found",
+  "demolished": null,
+  "heightM": 23.5,
+  "storeys": "about 7 (counted in the 1980s photo)",
+  "footprint": null,
+  "use": "Loft over a bar",
+  "front": {
+   "west32nd": "Narrow loft with a dark metal and glass front between light stone side piers, shop with a Blarney Stone bar sign."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s sign: Blarney Stone bar.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00807/0048.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 807 lot 48",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Exact house number and place on the street; 2182 (33.6 m) stands close by and may cover it",
+   "Bar in 1974"
+  ],
+  "verdict": "missing",
+  "verdictWhy": "The map has open ground here. The city records confirm a building 13 m wide and 23.5 m high until 2008.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-807-50",
+   "today": "1-807-7503"
+  },
+  "gameId": 2182,
+  "address": "114 West 32nd Street (caption partly cut off; probably the back of today's 115 West 31st)",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 33.6,
+  "heightSource": "the game's map (city footprint data, today)",
+  "storeys": 8,
+  "footprint": null,
+  "use": "Lofts or hotel over shops",
+  "front": {
+   "west32nd": "Gray-tan brick, about five window bays, single windows, dark projecting cornice. A large painted wall sign on the blank west side. Canopy and tall vertical sign at street level, parking entrance beside it."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00807/0050.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 807 lot 50",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "House number: the caption shows only the last digit",
+   "Whether this is the same building as 115 West 31st",
+   "Use in 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game has 8 floors here, limestone ground floor and brick above, 5 bays: the height and material are near, but it has a parapet where the real front had a heavy dark cornice.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-807-57",
+   "today": "1-807-7501"
+  },
+  "gameId": null,
+  "address": "128 West 32nd Street (lot now under 132 West 32nd)",
+  "name": null,
+  "built": "not found",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "3 and a gable (counted in the 1980s photo)",
+  "footprint": null,
+  "use": "Shops or workshop",
+  "front": {
+   "west32nd": "Low dark building with two rows of wide windows and a pointed gable over the east half. Plain, largely closed ground floor."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00807/0057.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 807 lot 57",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Use in 1974"
+  ],
+  "verdict": "missing",
+  "verdictWhy": "The map has nothing at this place on W 32nd.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-807-58",
+   "today": "1-807-7501"
+  },
+  "gameId": null,
+  "address": "130-132 West 32nd Street (caption cut off; lot now under 132 West 32nd)",
+  "name": null,
+  "built": "not found",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "about 3 (signs hide the lower floors)",
+  "footprint": null,
+  "use": "Camera shops",
+  "front": {
+   "west32nd": "Two low fronts side by side, dark upper windows with a molded cornice, the whole lower half covered by camera shop signs and a red vertical banner."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s signs: camera stores.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00807/0058.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 807 lot 58",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "House number",
+   "Tenants in 1974"
+  ],
+  "verdict": "missing",
+  "verdictWhy": "The map has nothing at this place on W 32nd.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-807-59",
+   "today": "1-807-7501"
+  },
+  "gameId": null,
+  "address": "134-136 West 32nd Street (lot now under 132 West 32nd)",
+  "name": null,
+  "built": "not found",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "about 7 (counted in the 1980s photo)",
+  "footprint": null,
+  "use": "Offices over shops",
+  "front": {
+   "west32nd": "Modern or refaced front: flat gray bands alternating with strip windows, a shop with a dark sign band."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00807/0059.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 807 lot 59",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the flat banded front was there in 1974"
+  ],
+  "verdict": "missing",
+  "verdictWhy": "The map has nothing at this place on W 32nd.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-807-62",
+   "today": "1-807-62"
+  },
+  "gameId": 2352,
+  "address": "138-140 West 32nd Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 8.7,
+  "heightSource": "the game's map (city footprint data, today)",
+  "storeys": 2,
+  "footprint": null,
+  "use": "Shops",
+  "front": {
+   "west32nd": "Two stories of dark brown brick with three tall upper windows, a plain brick parapet with a little corbelling; low neighbor shop front to the east in the same picture."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s: a camera and computer exchange, a FOR RENT sign.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00807/0062.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 807 lot 62",
+    "date": "1983-88",
+    "shows": "Both shop fronts",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Which part of the picture is which house number"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Two stories as in the game. The game draws painted brick with a buff terracotta upper floor; the real upper wall is dark brown brick.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-807-64",
+   "today": "1-807-64"
+  },
+  "gameId": 2040,
+  "address": "142 West 32nd Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 12.0,
+  "heightSource": "the game's map (city footprint data, today)",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Lofts over a shop",
+  "front": {
+   "west32nd": "Very narrow dark brick house, two windows and an air vent on the top floors, stepped flat top."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s: ground floor shuttered, FOR RENT sign.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00807/0064.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 807 lot 64",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "The tax record says 3 stories"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws three floors; the photo shows four.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-807-65",
+   "today": "1-807-65"
+  },
+  "gameId": 3010,
+  "address": "144 West 32nd Street",
+  "name": null,
+  "built": "1923 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 8.5,
+  "heightSource": "the game's map (city footprint data, today)",
+  "storeys": 2,
+  "footprint": null,
+  "use": "Shop",
+  "front": {
+   "west32nd": "Cream stone or terracotta front: three round-arched windows upstairs under a tiled or bracketed cornice, a wide shop opening below."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s: ground floor shuttered.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00807/0065.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 807 lot 65",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "Two stories as in the game. The game draws two bays of painted brick and terracotta; real: a pale front with three arched windows.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-807-7503",
+   "today": "1-807-7503"
+  },
+  "gameId": 1789,
+  "address": "115 West 31st Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 26.8,
+  "heightSource": "the game's map (city footprint data, today)",
+  "storeys": 8,
+  "footprint": null,
+  "use": "Lofts (condominium today)",
+  "front": {
+   "west31st": "Not photographed."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [],
+  "records": [],
+  "confidence": "D",
+  "openQuestions": [
+   "No photo of the W 31st front: the 1980s set has none under lot 7503 or old lots 30 to 33 and 35 to 37",
+   "Stories: 8 is the tax record only"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The game has 6 floors and about 25 m on the W 31st face; the tax record says 8 stories, not counted in any photo.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Nothing seen: record only."
+ }
+]

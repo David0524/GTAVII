@@ -34,6 +34,8 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 | [763](763.md) | Ninth to Eighth Avenue, W 39th to W 40th: whole block | 35 | 7 | 0 | 26 | 0 | 2 | 25 | 0 |
 | [777](777.md) | Seventh to Eighth Avenue, W 27th to W 28th (Fashion Institute): whole block | 3 | 0 | 0 | 3 | 0 | 0 | 1 | 0 |
 | [778](778.md) | Seventh to Eighth Avenue, W 28th to W 29th: whole block | 30 | 0 | 8 | 22 | 0 | 0 | 13 | 0 |
+| [779](779.md) | Seventh to Eighth Avenue, W 29th to W 30th: whole block | 35 | 0 | 6 | 27 | 2 | 0 | 4 | 0 |
+| [780](780.md) | Seventh to Eighth Avenue, W 30th to W 31st: whole block | 22 | 0 | 4 | 16 | 1 | 1 | 6 | 0 |
 | [781](781.md) | Seventh to Eighth Avenue, W 31st to W 33rd: whole block | 2 | 0 | 1 | 1 | 0 | 0 | 2 | 0 |
 | [783](783.md) | Seventh to Eighth Avenue, W 33rd to W 34th: whole block, one corner in part | 3 | 0 | 0 | 3 | 0 | 0 | 2 | 0 |
 | [784](784.md) | Seventh to Eighth Avenue, W 34th to W 35th: whole block, a few lots open | 23 | 2 | 2 | 18 | 0 | 1 | 16 | 0 |
@@ -44,6 +46,9 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 | [789](789.md) | Seventh to Eighth Avenue, W 39th to W 40th: whole block | 23 | 0 | 7 | 15 | 1 | 0 | 10 | 0 |
 | [803](803.md) | Sixth to Seventh Avenue, W 27th to W 28th (flower market, south side): whole block | 39 | 0 | 0 | 39 | 0 | 0 | 31 | 0 |
 | [804](804.md) | Sixth to Seventh Avenue, W 28th to W 29th (flower market, north side): whole block | 38 | 0 | 0 | 37 | 1 | 0 | 28 | 0 |
+| [805](805.md) | Sixth to Seventh Avenue, W 29th to W 30th: whole block | 20 | 0 | 3 | 17 | 0 | 0 | 16 | 0 |
+| [806](806.md) | Sixth to Seventh Avenue, W 30th to W 31st: whole block | 19 | 0 | 4 | 15 | 0 | 0 | 14 | 0 |
+| [807](807.md) | Sixth to Seventh Avenue, W 31st to W 32nd: whole block | 18 | 0 | 5 | 12 | 1 | 0 | 15 | 0 |
 | [808](808.md) | Sixth to Seventh Avenue, W 32nd to W 33rd: the hotel | 1 | 0 | 1 | 0 | 0 | 0 | 1 | 0 |
 | [809](809.md) | Sixth to Seventh Avenue, W 33rd to W 34th: Seventh, W 34th, part of W 33rd | 20 | 0 | 1 | 19 | 0 | 0 | 18 | 0 |
 | [810](810.md) | Broadway to Seventh Avenue, W 34th to W 35th: Seventh Avenue side | 2 | 1 | 0 | 1 | 0 | 0 | 1 | 0 |
@@ -53,12 +58,12 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 | [814](814.md) | Seventh Avenue to Broadway, W 38th to W 39th: whole block | 2 | 1 | 0 | 1 | 0 | 0 | 1 | 0 |
 | [815](815.md) | Seventh Avenue to Broadway, W 39th to W 40th: whole block | 1 | 1 | 0 | 0 | 0 | 0 | 1 | 0 |
 | [829](829.md) | Broadway to Sixth Avenue, W 27th to W 28th: whole block | 26 | 0 | 0 | 26 | 0 | 0 | 19 | 0 |
-| **All** | | **795** | 35 | 105 | 627 | 14 | 14 | 375 | 0 |
+| **All** | | **909** | 35 | 127 | 714 | 18 | 15 | 430 | 0 |
 
 ## Checked by the lead
 
 Blocks 755, 758, 761, 781, 783, 784, 808, 809, 810, 744 to 749, 1013 and 1032: written by the lead from the pictures.
-Blocks 736, 737, 759, 760, 762, 763, 785 to 789, 803, 804, 811 to 815, 829, 1012, 1014 to 1016, 751 to 754, 777 and 778: collected by helpers; the lead compared 381 of 580 records with the photos, all avenue corners included. The facts held in all but one (206-240 W 36th); seven verdicts were made stricter (wrong wall material is grade 2, not ok) and one color, one story count and one B were withdrawn as not proven.
+Blocks 736, 737, 759, 760, 762, 763, 785 to 789, 803, 804, 811 to 815, 829, 1012, 1014 to 1016, 751 to 754, 777 to 780 and 805 to 807: collected by helpers; the lead compared 489 of 694 records with the photos, all avenue corners included. The facts held in all but one (206-240 W 36th); seven verdicts were made stricter (wrong wall material is grade 2, not ok) and one color, one story count and one B were withdrawn as not proven.
 Random check of ten C records against the photos, 2026-12-24: nine held; one (458 Seventh Avenue) had four stories from the tax record where the photo shows two. All other story counts on W 34th were then checked again.
 
 "Missing" is said only after a look at the map itself (tools/research/game_at.py): on 2026-12-24 eighteen such verdicts were withdrawn, because the map has a building there that only lacks a front of its own.

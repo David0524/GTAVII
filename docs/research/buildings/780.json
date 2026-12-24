@@ -1,0 +1,1029 @@
+[
+ {
+  "lot": {
+   "1974": "1-780-1",
+   "today": "1-780-1"
+  },
+  "gameId": 3031,
+  "address": "402 Eighth Avenue, corner of W 30th",
+  "name": null,
+  "built": "1900 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 10.9,
+  "heightSource": "the game's map (city footprint data, today)",
+  "storeys": 3,
+  "footprint": null,
+  "use": "Bar with rooms above",
+  "front": {
+   "eighthAvenue": "Old corner house in cream masonry with a rounded corner bay, small single windows, a heavy dark cornice; white painted pub front.",
+   "west30th": "Long side with a row of windows on each floor."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s: pub signs (Molly Wee).",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00780/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 780 lot 1",
+    "date": "1983-88",
+    "shows": "The corner and both fronts",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Bar name in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 10.9 m here, without a front of its own yet. Height fits three floors.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-780-2",
+   "today": "1-780-2"
+  },
+  "gameId": 1735,
+  "address": "404 Eighth Avenue",
+  "name": null,
+  "built": "1900 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 17.4,
+  "heightSource": "the game's map (city footprint data, today)",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Flats or lofts over shops",
+  "front": {
+   "eighthAvenue": "Dark brick tenement, four windows per floor, flat cornice, shops below."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00780/0002.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 780 lot 2",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws four floors with a fire escape; the photo shows five.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-780-5",
+   "today": "1-780-5"
+  },
+  "gameId": 1089,
+  "address": "265 West 30th Street",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 10.7,
+  "heightSource": "the game's map (city footprint data, today)",
+  "storeys": 3,
+  "footprint": null,
+  "use": "Lofts over a shop",
+  "front": {
+   "west30th": "Small pale painted house with a dark cornice, fire escape with stair across the middle, shop below."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00780/0005.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 780 lot 5",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 10.7 m here, without a front of its own yet. Height fits three floors.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-780-6",
+   "today": "1-780-6"
+  },
+  "gameId": 2857,
+  "address": "263 West 30th Street",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 10.9,
+  "heightSource": "the game's map (city footprint data, today)",
+  "storeys": 3,
+  "footprint": null,
+  "use": "Lofts over a shop",
+  "front": {
+   "west30th": "Narrow front with a wide window on each upper floor, a paneled parapet, fire escape on the left."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00780/0006.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 780 lot 6",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 10.9 m here, without a front of its own yet. Height fits three floors.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-780-9",
+   "today": "1-780-9"
+  },
+  "gameId": 3918,
+  "address": "257 West 30th Street",
+  "name": null,
+  "built": "1927 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 9.8,
+  "heightSource": "the game's map (city footprint data, today)",
+  "storeys": 2,
+  "footprint": null,
+  "use": "Shop",
+  "front": {
+   "west30th": "Low tan brick building: a ribbon of dark windows upstairs, a plain parapet, shop with a blue sign band."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00780/0009.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 780 lot 9",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 9.8 m here, without a front of its own yet. Height fits two tall floors.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-780-7",
+   "today": "1-780-7"
+  },
+  "gameId": 1733,
+  "address": "259-261 West 30th Street",
+  "name": null,
+  "built": "1928 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 66.1,
+  "heightSource": "the game's map (city footprint data, today)",
+  "storeys": "17 (city tax record; not countable exactly in the photo)",
+  "footprint": null,
+  "use": "Fur and garment lofts",
+  "front": {
+   "west30th": "Fur district loft: a stone base of about three stories with large windows, tan-gray brick above with close vertical piers, stepped setbacks near the top with pointed pier ends."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00780/0007.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 780 lot 7",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Exact story count",
+   "The report says the three-story base has since been altered; its 1974 design"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 66.1 m here, without a front of its own yet. ",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-780-10",
+   "today": "1-780-10"
+  },
+  "gameId": 2990,
+  "address": "251-255 West 30th Street",
+  "name": null,
+  "built": "1927 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 69.0,
+  "heightSource": "the game's map (city footprint data, today)",
+  "storeys": "16 (city tax record; not countable exactly in the photo)",
+  "footprint": null,
+  "use": "Fur and garment lofts",
+  "front": {
+   "west30th": "Fur district loft: a stone base of about three stories with large windows, tan-gray brick above with close vertical piers, stepped setbacks near the top with pointed pier ends."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00780/0010.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 780 lot 10",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Exact story count"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 69.0 m here, without a front of its own yet. ",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-780-13",
+   "today": "1-780-13"
+  },
+  "gameId": 2337,
+  "address": "247 West 30th Street",
+  "name": null,
+  "built": "1926 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 60.6,
+  "heightSource": "the game's map (city footprint data, today)",
+  "storeys": "16 (city tax record; not countable exactly in the photo)",
+  "footprint": null,
+  "use": "Fur and garment lofts",
+  "front": {
+   "west30th": "Fur district loft: a stone base of about three stories with large windows, tan-gray brick above with close vertical piers, stepped setbacks near the top with pointed pier ends."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00780/0013.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 780 lot 13",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Exact story count",
+   "The report says the three-story base has since been altered; its 1974 design"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 60.6 m here, without a front of its own yet. ",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-780-15",
+   "today": "1-780-15"
+  },
+  "gameId": 1609,
+  "address": "243-245 West 30th Street",
+  "name": null,
+  "built": "1925 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 44.2,
+  "heightSource": "the game's map (city footprint data, today)",
+  "storeys": "12 (city tax record; not countable exactly in the photo)",
+  "footprint": null,
+  "use": "Fur and garment lofts",
+  "front": {
+   "west30th": "Fur district loft: a stone base of about three stories with large windows, tan-gray brick above with close vertical piers, stepped setbacks near the top with pointed pier ends."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00780/0015.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 780 lot 15",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Exact story count"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 44.2 m here, without a front of its own yet. ",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-780-17",
+   "today": "1-780-17"
+  },
+  "gameId": 2848,
+  "address": "239-241 West 30th Street",
+  "name": "Heatherton Building (today Fairmont Building)",
+  "built": "about 1922 (1922 photo; the report says 1923)",
+  "demolished": null,
+  "heightM": 22.4,
+  "heightSource": "the game's map (city footprint data, today)",
+  "storeys": 6,
+  "footprint": null,
+  "use": "Fur trade lofts",
+  "front": {
+   "west30th": "Classical loft in tan brick and stone, three bays. Stone base with a wide flattened arch between two pedimented doors. Above, the middle bay is four stacked loggias with half columns; side windows with stone voussoirs, arched on floor 2. Stone parapet with a balustrade."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00780/0017.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 780 lot 17",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711967f-a",
+    "archive": "New York Public Library, Photographic Views of New York City, shown by OldNYC",
+    "callNumber": "711967f-a",
+    "date": "about 1922",
+    "shows": "The whole front, newly built",
+    "rights": "see the library record; study only"
+   },
+   {
+    "link": "https://esd.ny.gov/sites/default/files/PSACLUIP-FEIS-08-Historic.pdf#page=16",
+    "archive": "Pennsylvania Station Area project, final environmental impact statement, chapter 8, photographs",
+    "callNumber": "View 3, page 16",
+    "date": "about 2021",
+    "shows": "Front from the east",
+    "rights": "not stated; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Pennsylvania Station Area project, final environmental impact statement, chapter 8, historic resources (text)",
+    "link": "https://esd.ny.gov/sites/default/files/PSACLUIP-FEIS-08-Historic.pdf"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 22.4 m here, without a front of its own yet. ",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Shape and stories agree across the dates. Shop fronts, signs, windows and wall paint of 1974 are not shown by a photo of that time.",
+  "today": {
+   "wall": "tan-brown brick",
+   "trim": "cream stone base and trim",
+   "note": "",
+   "seenIn": "View 3, page 16",
+   "light": "sunny, blue sky"
+  }
+ },
+ {
+  "lot": {
+   "1974": "1-780-19",
+   "today": "1-780-19"
+  },
+  "gameId": 2398,
+  "address": "225-237 West 30th Street",
+  "name": null,
+  "built": "1957 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 24.9,
+  "heightSource": "the game's map (city footprint data, today)",
+  "storeys": 6,
+  "footprint": null,
+  "use": "Parking garage",
+  "front": {
+   "west30th": "White parking garage: five long strip openings over the entrance floor, plain flat wall, a vertical PARK and LOCK sign."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00780/0019.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 780 lot 19",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 24.9 m here, without a front of its own yet. ",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-780-26",
+   "today": "1-780-26"
+  },
+  "gameId": 3851,
+  "address": "207-223 West 30th Street",
+  "name": "Church of St. John the Baptist",
+  "built": "1872, spire 1890 (environmental report; Napoleon LeBrun)",
+  "demolished": null,
+  "heightM": 22.3,
+  "heightSource": "the game's map (city footprint data, today)",
+  "storeys": "church with tower and spire; convent 4 stories and attic",
+  "footprint": null,
+  "use": "Church of St. John the Baptist and convent",
+  "front": {
+   "west30th": "Set back behind steps and a railing: the brown sandstone Gothic church with a central tower and spire and lower aisles, and west of it the four-story convent in red-brown brick with pointed windows, a front gable, slate roof and dormers.",
+   "other": "East of the church, at Seventh Avenue, the lot had a low wall in the 1980s."
+  },
+  "sides": null,
+  "shops1974": [
+   {
+    "what": "Church of St. John the Baptist (Catholic)",
+    "year": "since 1872",
+    "source": "environmental report"
+   }
+  ],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00780/0026.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 780 lot 26",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711965f-a",
+    "archive": "New York Public Library, Photographic Views of New York City, shown by OldNYC",
+    "callNumber": "711965f-a",
+    "date": "1932-07-10",
+    "shows": "Church and spire from the east",
+    "rights": "see the library record; study only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711964f-a",
+    "archive": "New York Public Library, Photographic Views of New York City, shown by OldNYC",
+    "callNumber": "711964f-a",
+    "date": "1932-07-10",
+    "shows": "Convent beside the church",
+    "rights": "see the library record; study only"
+   },
+   {
+    "link": "https://esd.ny.gov/sites/default/files/PSACLUIP-FEIS-08-Historic.pdf#page=18",
+    "archive": "Pennsylvania Station Area project, final environmental impact statement, chapter 8, photographs",
+    "callNumber": "View 4, page 18",
+    "date": "about 2021",
+    "shows": "Church front",
+    "rights": "not stated; study only"
+   },
+   {
+    "link": "https://esd.ny.gov/sites/default/files/PSACLUIP-FEIS-08-Historic.pdf#page=18",
+    "archive": "Pennsylvania Station Area project, final environmental impact statement, chapter 8, photographs",
+    "callNumber": "View 5, page 18",
+    "date": "about 2021",
+    "shows": "Convent",
+    "rights": "not stated; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Pennsylvania Station Area project, final environmental impact statement, chapter 8, historic resources (text)",
+    "link": "https://esd.ny.gov/sites/default/files/PSACLUIP-FEIS-08-Historic.pdf"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "Color of the convent in 1974",
+   "Date of the low front addition"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 22.3 m here, without a front of its own yet. A church with a tall spire stands here.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Shape and stories agree across the dates. Shop fronts, signs, windows and wall paint of 1974 are not shown by a photo of that time.",
+  "today": {
+   "wall": "purplish brown sandstone church; convent painted deep red",
+   "trim": "light stone trim, gray slate roof",
+   "note": "The convent's red paint and its low front addition may not be of 1974.",
+   "seenIn": "Views 4 and 5, page 18",
+   "light": "sunny, blue sky"
+  }
+ },
+ {
+  "lot": {
+   "1974": "1-780-36",
+   "today": "1-780-36"
+  },
+  "gameId": 3853,
+  "address": "370 Seventh Avenue, the whole avenue front from W 30th to W 31st",
+  "name": "Penn Terminal Building",
+  "built": "1920 (environmental report; Sommerfeld & Steckler)",
+  "demolished": null,
+  "heightM": 66.8,
+  "heightSource": "the game's map (city footprint data, today)",
+  "storeys": 17,
+  "footprint": null,
+  "use": "Offices over shops",
+  "front": {
+   "seventhAvenue": "Office block: three-story limestone base with pilasters and dark cast iron window frames with swags, a stone fourth floor, plain brown brick with paired windows to the 14th floor, stone piers on floors 15 and 16 forming the parapet, floor 17 set back."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00780/0036.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 780 lot 36",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://esd.ny.gov/sites/default/files/PSACLUIP-FEIS-08-Historic.pdf#page=19",
+    "archive": "Pennsylvania Station Area project, final environmental impact statement, chapter 8, photographs",
+    "callNumber": "View 6, page 19",
+    "date": "about 2021",
+    "shows": "Both street fronts from the corner",
+    "rights": "not stated; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Pennsylvania Station Area project, final environmental impact statement, chapter 8, historic resources (text)",
+    "link": "https://esd.ny.gov/sites/default/files/PSACLUIP-FEIS-08-Historic.pdf"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "When the cornice came off"
+  ],
+  "verdict": "ok",
+  "verdictWhy": "17 floors, limestone base and brick shaft as in the photos.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Shape and stories agree across the dates. Shop fronts, signs, windows and wall paint of 1974 are not shown by a photo of that time.",
+  "today": {
+   "wall": "medium orange-brown brick",
+   "trim": "pale limestone, black cast iron",
+   "note": "The main cornice is gone (report); when is not said.",
+   "seenIn": "View 6, page 19",
+   "light": "sunny, blue sky"
+  }
+ },
+ {
+  "lot": {
+   "1974": "1-780-45",
+   "today": "1-780-45"
+  },
+  "gameId": 3816,
+  "address": "204-212 West 31st Street",
+  "name": null,
+  "built": "not found",
+  "demolished": "about 1974-1975",
+  "heightM": null,
+  "storeys": "not found",
+  "footprint": null,
+  "use": "Parish rectory or school",
+  "front": {
+   "west31st": "In summer 1974 probably the old rectory, or work on the new monastery. The 1932 photo shows a four-story red brick range with arched windows, mansard roof, dormers and a bell turret (then the parish school)."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1975: replaced by a three-story modern brick monastery, which the 1980s photo (lot 45) shows.",
+  "photos": [
+   {
+    "link": "https://www.oldnyc.org/#712007f-a",
+    "archive": "New York Public Library, Photographic Views of New York City, shown by OldNYC",
+    "callNumber": "712007f-a",
+    "date": "1932-03-18",
+    "shows": "The school of St. John the Baptist at 204-212 West 31st",
+    "rights": "see the library record; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Pennsylvania Station Area project, final environmental impact statement, chapter 8, historic resources (text)",
+    "link": "https://esd.ny.gov/sites/default/files/PSACLUIP-FEIS-08-Historic.pdf"
+   }
+  ],
+  "confidence": "D",
+  "openQuestions": [
+   "What stood in summer 1974: the old range, a cleared site or the unfinished monastery"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The game has a low modern brick building (9.4 m). The report says the old rectory was replaced in 1975 by the present monastery.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Only a 1932 photo of the old building; it may have been gone by summer 1974."
+ },
+ {
+  "lot": {
+   "1974": "1-780-60",
+   "today": "1-780-60"
+  },
+  "gameId": 476,
+  "address": "236-248 West 31st Street",
+  "name": "Penn Station Service Building",
+  "built": "1908 (environmental report; McKim, Mead & White)",
+  "demolished": null,
+  "heightM": 26.0,
+  "heightSource": "the game's map (city footprint data, today)",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Power and service building of Pennsylvania Station",
+  "front": {
+   "west31st": "Pennsylvania Station's power house in the station's granite: a plinth, tall Doric pilasters two stories high with grilled windows between, a projecting stone cornice, an attic story of small windows and a smaller cornice. Two tall chimneys."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00780/0060.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 780 lot 60",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://esd.ny.gov/sites/default/files/PSACLUIP-FEIS-08-Historic.pdf#page=16",
+    "archive": "Pennsylvania Station Area project, final environmental impact statement, chapter 8, photographs",
+    "callNumber": "View 2, page 16",
+    "date": "about 2021",
+    "shows": "Whole front from the east",
+    "rights": "not stated; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Pennsylvania Station Area project, final environmental impact statement, chapter 8, historic resources (text)",
+    "link": "https://esd.ny.gov/sites/default/files/PSACLUIP-FEIS-08-Historic.pdf"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws six even floors of white-painted stone, 12 bays. Real: a five-story granite front with giant pilasters, cornices and chimneys.",
+  "grade": 2,
+  "visibility": 0.077,
+  "mayHaveChanged": "Shape and stories agree across the dates. Shop fronts, signs, windows and wall paint of 1974 are not shown by a photo of that time.",
+  "today": {
+   "wall": "pinkish-gray granite",
+   "trim": "same stone",
+   "note": "Darker and dirtier in the 1980s photo.",
+   "seenIn": "View 2, page 16",
+   "light": "sunny, blue sky"
+  }
+ },
+ {
+  "lot": {
+   "1974": "1-780-70",
+   "today": "1-780-70"
+  },
+  "gameId": 679,
+  "address": "252 West 31st Street",
+  "name": null,
+  "built": "1930 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 18.1,
+  "heightSource": "the game's map (city footprint data, today)",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Lofts over shops",
+  "front": {
+   "west31st": "Small pale loft with wide windows, a fire escape on the western half, a decorated dark cornice, shops below."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s: shop signs.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00780/0070.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 780 lot 70",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 18.1 m here, without a front of its own yet. Height fits five floors.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-780-71",
+   "today": "1-780-71"
+  },
+  "gameId": 2838,
+  "address": "254-256 West 31st Street",
+  "name": null,
+  "built": "1926 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 54.2,
+  "heightSource": "the game's map (city footprint data, today)",
+  "storeys": "15 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "Offices or lofts",
+  "front": {
+   "west31st": "Tall dark brick tower with small windows and stepped setbacks; the front is in deep shadow."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00780/0071.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 780 lot 71",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Front design"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 54.2 m here, without a front of its own yet. ",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-780-73",
+   "today": "1-780-73"
+  },
+  "gameId": "1562, 2353",
+  "address": "416 Eighth Avenue, corner of W 31st",
+  "name": null,
+  "built": "1930 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 7.9,
+  "heightSource": "the game's map (city footprint data, today)",
+  "storeys": 2,
+  "footprint": null,
+  "use": "Shops",
+  "front": {
+   "eighthAvenue": "Low tan brick corner building of two stories.",
+   "west31st": "Long low side with a band of windows upstairs."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00780/0073.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 780 lot 73",
+    "date": "1983-88",
+    "shows": "The W 31st side",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Design of the avenue front: the photo mostly shows the side"
+  ],
+  "verdict": "ok",
+  "verdictWhy": "Two floors as in the game.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-780-74",
+   "today": "1-780-74"
+  },
+  "gameId": 2380,
+  "address": "414 Eighth Avenue",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 6.3,
+  "heightSource": "the game's map (city footprint data, today)",
+  "storeys": 1,
+  "footprint": null,
+  "use": "Bar",
+  "front": {
+   "eighthAvenue": "One-story bar in buff brick with a parapet, a long green streamlined sign reading Railway Bar, a wide window over a brick bulkhead."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s sign: Railway Bar.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00780/0074.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 780 lot 74",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether Railway Bar was there in 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws two floors; real: one story.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-780-75",
+   "today": "1-780-75"
+  },
+  "gameId": 1452,
+  "address": "412 Eighth Avenue",
+  "name": null,
+  "built": "1930 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 29.9,
+  "heightSource": "the game's map (city footprint data, today)",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Lofts over shops",
+  "front": {
+   "eighthAvenue": "Tan brick loft, two bays of paired windows, round arches on the top floor, a parapet with small finials, shop floors dark."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s: restaurant signs.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00780/0075.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 780 lot 75",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "The tax record says 7 stories and the map 29.9 m"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws seven floors; the photo shows five.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-780-76",
+   "today": "1-780-76"
+  },
+  "gameId": 1454,
+  "address": "410 Eighth Avenue",
+  "name": null,
+  "built": "1925 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 23.6,
+  "heightSource": "the game's map (city footprint data, today)",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Bar with lofts above",
+  "front": {
+   "eighthAvenue": "Old house front, three bays: arched windows with hoods on floors 3 and 4, a wide band of dark windows on floor 2, cornice. Striped awning and Blarney Stone bar sign."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s: Blarney Stone bar; the top floor orange (lit or boarded).",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00780/0076.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 780 lot 76",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "The tax record says 6 stories and the map 23.6 m",
+   "Bar in 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws six floors with a fire escape; the photo shows four and no fire escape on the front.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-780-7501",
+   "today": "1-780-7501"
+  },
+  "gameId": 3523,
+  "address": "406 Eighth Avenue",
+  "name": null,
+  "built": "not found",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "not found",
+  "footprint": null,
+  "use": "not found",
+  "front": {
+   "eighthAvenue": "Not photographed."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [],
+  "records": [],
+  "confidence": "E",
+  "openQuestions": [
+   "No 1980s photo under lots 3, 4 or 7501"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The game has one floor here. No photo of what stood in 1974 was found; the present building is of 1986.",
+  "grade": null,
+  "visibility": 0.01,
+  "mayHaveChanged": "Nothing seen."
+ }
+]
