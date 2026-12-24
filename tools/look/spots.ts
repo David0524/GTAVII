@@ -49,6 +49,9 @@ Object.assign(SPOTS, {
   cal_fifth: { label: 'Fifth Ave, looking south', at: [-29, 1.65, -100], to: [-20, 1, -60], ...NOON },
   cal_broadway: { label: 'Broadway, looking south from the square', at: [-0.5, 1.65, -89.5], to: [22, 1, -40], ...NOON },
   cal_w31: { label: 'W 31st St, side street outside the bake', at: [-120, 1.65, -672.6], to: [-160, 1, -665.5], ...NOON },
+  // two leads side by side: deep and light skin in one light
+  skin_shade: { label: 'Delphine and Nick in open shade', at: [-60.2, 1.62, -19.6], to: [-61.9, 1.45, -19.1], ...NOON, people: [{ arch: 'commuter', hero: 'char.delphine_moore', seed: 1, at: [-61.75, -19.5], yaw: -8 }, { arch: 'commuter', hero: 'char.nick_varelas', seed: 1, at: [-61.55, -18.85], yaw: 8 }] },
+  skin_sun: { label: 'Delphine and Nick in the sun', at: [-60.2, 1.62, -42.6], to: [-61.9, 1.45, -42.1], ...NOON, people: [{ arch: 'commuter', hero: 'char.delphine_moore', seed: 1, at: [-61.75, -42.5], yaw: -8 }, { arch: 'commuter', hero: 'char.nick_varelas', seed: 1, at: [-61.55, -41.85], yaw: 8 }] },
   // views for the best frames of a build: nothing placed by this script, only what the game itself shows
   best_golden: { label: 'W 23rd St into the low sun', at: [-29, 1.65, -42.4], to: [-75, 3.4, -33], time: '19:15', weather: 'clear' },
   best_flatiron: { label: 'the Flatiron from the square, morning', at: [6, 1.65, -84], to: [6, 13, -2], time: '10:00', weather: 'clear' },
@@ -58,7 +61,7 @@ Object.assign(SPOTS, {
   best_dusk: { label: 'Fifth and 23rd at dusk, wet', at: [-29, 1.65, -58], to: [4, 8, -6], time: '20:45', weather: 'rain' },
   best_shops_night: { label: 'neon on W 23rd St', at: [-88, 1.65, -41.8], to: [-108, 2.6, -45], time: '22:00', weather: 'clear' },
 });
-const EXTRA = new Set(['cal_fifth', 'cal_broadway', 'cal_w31', ...Object.keys(SPOTS).filter((n) => n.startsWith('best_'))]);
+const EXTRA = new Set(['cal_fifth', 'cal_broadway', 'cal_w31', 'skin_shade', 'skin_sun', ...Object.keys(SPOTS).filter((n) => n.startsWith('best_'))]);
 const opt = Object.fromEntries(process.argv.slice(2).map((a) => { const m = /^--([^=]+)=?([\s\S]*)$/.exec(a)!; return [m[1], m[2] || '1']; }));
 const DIST = path.resolve(opt.dist), OUT = path.resolve(opt.out), TIER = opt.tier ?? 'high', GPU = !!opt.gpu, [W, H] = (opt.size ?? '1280x720').split('x').map(Number);
 const [pk, pn] = (opt.part ?? '1/1').split('/').map(Number);
@@ -119,7 +122,7 @@ const place = (n: string) => page.evaluate(async (S) => {
   // a horse the way the sim would show one: through its own list of animals
   if (!C.herd && T.sim) { C.herd = []; let p = T.sim; while (p && !Object.getOwnPropertyDescriptor(p, 'wildlife')) p = Object.getPrototypeOf(p); const d = p && Object.getOwnPropertyDescriptor(p, 'wildlife'); if (d) Object.defineProperty(T.sim, 'wildlife', { configurable: true, get() { return [...(d.get ? d.get.call(this) : d.value), ...C.herd]; } }); }
   if (C.herd) C.herd.length = 0; if (S.horse) C.herd?.push({ id: 990001, species: 'horse', x: S.horse.at[0], y: g(S.horse.at[0], S.horse.at[1]), z: S.horse.at[1], yaw: S.horse.yaw * Math.PI / 180, speed: 0, state: 'stand', variant: 3 });
-  for (const p of S.people ?? []) { const k = `${p.arch}${p.seed}`, b = (C.people[k] ??= await T.chars.spawnAsync(T.scene, { seed: p.seed, archetype: p.arch, lod: 'near' })), y = g(p.at[0], p.at[1]);
+  for (const p of S.people ?? []) { const k = p.hero ?? `${p.arch}${p.seed}`, b = (C.people[k] ??= await T.chars.spawnAsync(T.scene, p.hero ? { seed: p.seed, hero: p.hero } : { seed: p.seed, archetype: p.arch, lod: 'near' })), y = g(p.at[0], p.at[1]);
     const face = Math.atan2(S.at[0] - p.at[0], S.at[2] - p.at[1]) + p.yaw * Math.PI / 180; if (b.loco) b.loco.heading = face; /* else it turns back while it settles */ b.setGround(() => ({ y })); b.teleport(p.at[0], y, p.at[1], face); for (let i = 0; i < 20; i++) b.update(0.05); T.contact?.staged.push({ x: p.at[0], y, z: p.at[1] }); }
   return { y0, yaw, pitch, unit: S.room ? C.unit : null };
 }, SPOTS[n]);
