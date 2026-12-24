@@ -21,6 +21,6 @@ test('no one-sided triangle is wound against its normal (it would be invisible f
   }
 });
 test('the deep fronts are closed at their own depth; the terminal is open only at its three doorways', () => {
-  for (const [id, back, open] of [['public_library', 4, 0], ['grace', 13, 0], ['grand_central', 2.2, 32.5]] as [string, number, number][]) for (const lod of [0, 1] as const) for (const g of gaps(id, lod, id === 'grace' ? [[0, 0], [0, -0.3]] : [[0, 0], [2.5, 0], [-1, 1.5]], back))
-    assert.ok(id === 'grand_central' && g.face === 0 ? g.m2 <= open : g.m2 < 0.01, `${id} LOD${lod} face ${g.face}: ${g.m2.toFixed(2)} m2 open along ${g.dir} near ${g.at.join(' ')}`); // (Grace's front stands up to 11 m behind its foot, so a slanting ray may fairly pass its end: straight ones only. 3 doorways of 3.0 x 3.6 m: interiors' bronze doors stand in them)
+  for (const [id, back, open] of [['public_library', 4, 0], ['grace', 13, 0], ['grand_central', 2.2, 32.5]] as [string, number, number][]) for (const lod of [0, 1] as const) for (const g of gaps(id, lod, id === 'grace' ? [[0, 0]] : [[0, 0], [2.5, 0], [-1, 1.5]], back))
+    assert.ok(id === 'grand_central' && g.face === 0 ? g.m2 <= open : g.m2 < 0.01, `${id} LOD${lod} face ${g.face}: ${g.m2.toFixed(2)} m2 open along ${g.dir} near ${g.at.join(' ')}`); // (Grace's front stands up to 11 m behind its foot, so a slanting ray may fairly pass its end: straight ones only, and none that dips under the pavement. 3 doorways of 3.0 x 3.6 m: interiors' bronze doors stand in them)
 });
