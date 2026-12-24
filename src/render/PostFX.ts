@@ -37,6 +37,8 @@ export const postUniforms = {
   vignette: uniform(0.12),
   grain: uniform(0.035),
   frame: uniform(0),
+  /** 0 by day .. 1 at night, HDR look: in the dark the eye loses color, red first, in whatever no lamp lights (weather, 2026-12-24) */
+  rods: uniform(0),
   bloomStrength: uniform(0.38),
   midTint: uniform(new THREE.Color(1.12, 0.95, 0.86)), // rose-brown mids (target #794d44)
   halation: uniform(0.55),
@@ -171,7 +173,7 @@ export class PostFX {
     if (withHalation) hdr = hdr.add(vec4(bloom(glowIn, 1, 0.08, 1.0).rgb.mul(vec3(1.0, 0.3, 0.1)).mul(P.halation), 0));
 
     let ldr: any = renderOutput(vec4(hdr.rgb.mul(P.exposure), 1)); // renderer tone mapping (ACES filmic) + sRGB
-    if (this.punch) { const c: any = ldr.rgb.clamp(0, 1).pow(vec3(this.punch.pow)); ldr = vec4(mix(vec3(luminance(c)), c, this.punch.sat).clamp(0, 1), ldr.a); }
+    if (this.punch) { const c: any = ldr.rgb.clamp(0, 1).pow(vec3(this.punch.pow)); const L: any = (luminance(c) as any).toVar(), dim: any = (P.rods as any).div(L.mul(L).mul(30).add(1)); ldr = vec4(mix(vec3(L).mul(mix(vec3(1), vec3(0.88, 1, 1.2), dim)), c, dim.mul(-0.6).add(1).mul(this.punch.sat)).clamp(0, 1), ldr.a); }
 
     const grade = Fn(([c0]: any[]) => {
       let c: any = c0.rgb;
@@ -218,7 +220,7 @@ export class PostFX {
     if (this.bloomNode?.threshold) this.bloomNode.threshold.value = 1.2 - 0.85 * night;
     this.applyFilm();
     const P = postUniforms, k = Math.max(blueHour, night * 0.4);
-    P.coolDesat.value = 0.58 + 0.37 * k;
+    P.coolDesat.value = 0.58 + 0.37 * k; P.rods.value = Math.max(0, night - 0.35) / 0.65;
     (P.shadowTint.value as THREE.Color).setRGB(1.1 - 0.16 * k, 0.88 + 0.08 * k, 0.9 + 0.16 * k);
   }
 
