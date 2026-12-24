@@ -146,7 +146,7 @@ S("dlg.m13_earl", "M13 o2. Earl's stand in the rain under an awning. He opens a 
   (EAR, "slow", "Thirty years I've written down who I pay. Dates. Amounts. Badge numbers."),
   (D, "careful", "Why show me, Earl? Nobody gives a woman anything free on this corner."),
   (EAR, "slow", "State's got a lottery and I'm still here. I want to be here when they're not."),
-  (EAR, "slow", "Brannock's due any minute. His face or his lieutenant's, twelve hundred. Beats paying."))
+  (EAR, "slow", "Brannock never comes before eleven. His face or his lieutenant's, twelve hundred."))
 S("dlg.m13_ricky", "M13 o5. Bryant Park, west terrace, rain on the leaves. Ricky shakes.",
   (RIC, "jittery", "Fifteen to life, man. For a bag. So yeah, I talk to cops. You would too."),
   (D, "gentle", "Who do you talk to, Ricky? Names. One at a time. I'll keep the count."),
