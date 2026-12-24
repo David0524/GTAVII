@@ -203,7 +203,7 @@ module.exports = function legs({ p, ev, sleep, gameT, tap, draw, stopped = null 
     const done = async (r) => ({ ...r, s: Math.round((await gameT()) - g0), blows, shots, hp });
     try { while ((await gameT()) - g0 < budget) {
       if (await stop()) return done({ ok: true });
-      const q = await ev(() => { const T = window.__T74, f = window.__foe(), P = T.player.pos, h = T.gameplay.g.hud(); if (!f) return { d: null, hp: Math.round(h.hp) }; const dx = f.x - P.x, dz = f.z - P.z, d = Math.hypot(dx, dz) || 1e-6, L = Math.hypot(d, f.y - P.y); return { d, hp: Math.round(h.hp), gun: h.loaded !== null, loaded: h.loaded ?? 0, reserve: h.reserve ?? 0, busy: !!h.reloading, sees: T.physics.ray(P.x, P.y + 1.5, P.z, dx / L, (f.y - P.y) / L, dz / L, Math.max(0.1, L - 0.6), T.player.collider) === null }; });
+      const q = await ev(() => { const T = window.__T74, f = window.__foe(), P = T.player.pos, h = T.gameplay.g.hud(); if (!f) return { d: null, hp: Math.round(h.hp) }; const dx = f.x - P.x, dz = f.z - P.z, d = Math.hypot(dx, dz) || 1e-6, L = Math.hypot(d, f.y - P.y); return { d, hp: Math.round(h.hp), gun: h.loaded !== null, loaded: h.loaded ?? 0, reserve: h.reserve ?? 0, busy: !!h.reloading, sees: d < 3 || T.physics.ray(P.x, P.y + 1.5, P.z, dx / L, (f.y - P.y) / L, dz / L, Math.max(0.1, L - 1.2), T.player.collider) === null }; });
       if (!q || q.__err) continue; hp = q.hp; const d = q.d; if (d === null) { await sleep(300); continue; }
       if (snap && !seen && blows + shots >= 2) { seen = true; await snap(); continue; } // when it is on: nobody stands still for his picture with two men on him
       if (q.gun && q.loaded + q.reserve > 0) {

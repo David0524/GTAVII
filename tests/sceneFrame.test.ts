@@ -1,7 +1,7 @@
 /** The scene camera's side: room for the lens, sight of the other, and him inside the picture. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { eyeToEye, frameSide, inFull, firstPole } from '../src/engine/sceneFrame';
+import { hides, eyeToEye, frameSide, inFull, firstPole } from '../src/engine/sceneFrame';
 
 const lead = { x: 0, y: 0, z: 0 }, other = { x: 0, y: 0, z: -1.3 };
 test('open floor: a little to one side, the nearer one, with room and sight', () => { const a = frameSide(() => null, lead, other, 0.3), b = frameSide(() => null, lead, other, -0.3); assert.ok(a.clear && a.arm === 3 && a.k > 0.2 && a.k < 0.9, JSON.stringify(a)); assert.ok(b.k < 0); });
@@ -25,4 +25,8 @@ test('a signal post between the lens and the speaker counts: the camera takes a 
 test('a wall between the two: they do not see each other, whatever a camera may see round it; a table does not count', () => {
   const p = { x: 0, y: 0, z: 0 }, at = { x: 3, y: 0, z: 0 }, wall = (top: number) => (x: number, y: number, _z: number, ax: number, _ay: number, _az: number, len: number) => (ax > 0 && y < top && (1.5 - x) / ax < len ? (1.5 - x) / ax : null);
   assert.equal(eyeToEye(wall(3), p, at), false); assert.equal(eyeToEye(wall(1), p, at), true);
+});
+
+test('behind the lead, or beside him, as the lens has it', () => {
+  const p = { x: 0, y: 0, z: 0 }; assert.ok(hides({ x: 0, z: 2 }, p, { x: 0.1, y: 0, z: -0.8 })); assert.ok(!hides({ x: 0, z: 2 }, p, { x: 0.8, y: 0, z: -0.5 })); assert.ok(!hides({ x: 0, z: 2 }, p, { x: 0, y: 0, z: 1 }), 'in front of him');
 });

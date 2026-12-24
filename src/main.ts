@@ -36,7 +36,7 @@ import { Elevators, elevatorBanks, type ElevatorBank } from './engine/Elevators'
 import { followStep } from './engine/companionFollow';
 import { npcSeed } from './engine/npcSeed';
 import { createTalkCuts, inTheWay, type Talker } from './engine/talkShot';
-import { arrivalYaw, carTalk, eyeToEye, firstPole, frameSide, inFull, phoneSide } from './engine/sceneFrame';
+import { arrivalYaw, carTalk, eyeToEye, firstPole, frameSide, hides, inFull, phoneSide } from './engine/sceneFrame';
 import { FrameGuard } from './engine/FrameGuard';
 import { bindRandomEvents, type RandomEventNotice } from './engine/RandomEventGlue';
 /** narrative's trigger files (gameplay request 25): street encounters (enc_*), overheard talk (amb_*, grate_*, m01_*) */
@@ -1874,7 +1874,7 @@ async function main() {
   };
   /** Whoever the player is talking with is in the picture (oversight, 23 Dec: Bernard and Prentiss were heard and never seen). The lead turns to
    *  him and the camera comes round, gently, a little to one side so the lead is not in front of him; a hand on the camera, or walking, stops it. */
-  const framed = { who: '', t: 0, k: 0, tight: 0, bad: [] as number[] }; let glance: { x: number; y: number; z: number; /** game seconds: a slow device got half a turn out of 2.5 s of the clock */ left: number } | null = null; // glance: something that has just begun, to turn him to
+  const framed = { who: '', t: 0, k: 0, tight: 0, hid: 0, bad: [] as number[] }; let glance: { x: number; y: number; z: number; /** game seconds: a slow device got half a turn out of 2.5 s of the clock */ left: number } | null = null; // glance: something that has just begun, to turn him to
   /** On the telephone at the desk, or waiting there: nobody to turn to, and a pillar at his back put the lens in his neck. He stands to the desk,
    *  and the camera takes the side that has room. */
   const desk = { key: '', at: null as { x: number; y: number; z: number } | null };
@@ -1968,9 +1968,13 @@ async function main() {
     if (orbit.sinceLooked < (covered || at === call.at || at === desk.at && missions?.active?.def.objectives[missions.active.idx]?.type === 'wait' ? 0.4 : 2)) return; // (the wait at the desk is over in two seconds)
     // far enough round that a man at arm's length stands beside him in the picture and not behind him; on the side, and as far round, as there is
     // room for the lens (against the lobby wall it showed the sofa next to her)
-    if (framed.who !== (who ?? 'glance')) { framed.bad.length = 0; framed.tight = 0; }
+    if (framed.who !== (who ?? 'glance')) { framed.bad.length = 0; framed.tight = framed.hid = 0; }
     // there, and the lens is still jammed (a pillar, a door the ray missed): that side is no good, the next one
     framed.tight = orbit.debug.arm < 1.3 && Math.abs(Math.atan2(Math.sin(to + framed.k - orbit.yaw), Math.cos(to + framed.k - orbit.yaw))) < 0.2 ? framed.tight + dt : 0;
+    // there, and from where the lens really stands (a wall may have pushed it to his other shoulder) the lead covers the man: no good either (Bernard at
+    // his table behind Teddy's hip, M21)
+    if (!who || Math.abs(Math.atan2(Math.sin(to + framed.k - orbit.yaw), Math.cos(to + framed.k - orbit.yaw))) > 0.2) framed.hid = 0; else framed.hid = hides(camera.position, player.pos, at) ? framed.hid + dt : 0;
+    if (framed.hid > 0.8 && framed.bad.length < 5) { framed.bad.push(framed.k); framed.hid = 0; framed.t = 0; }
     if (framed.tight > 0.6 && framed.bad.length < 5) { framed.bad.push(framed.k); framed.tight = 0; framed.t = 0; }
     if (framed.who !== (who ?? 'glance') || (framed.t -= dt) <= 0) {
       const best = at === call.at ? phoneSide(aroundHim, player.pos, at).k : frameSide(aroundHim, player.pos, at, orbit.yaw, framed.bad, orbit.shoulder).k;

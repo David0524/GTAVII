@@ -91,3 +91,9 @@ export function firstPole(poles: readonly { x: number; z: number; r: number }[],
 export function eyeToEye(ray: Ray, p: P, at: P): boolean {
   const dx = at.x - p.x, dz = at.z - p.z, L = Math.hypot(dx, dz); return L < 0.6 || ray(p.x, p.y + 1.55, p.z, dx / L, 0, dz / L, L - 0.4) === null;
 }
+
+/** seen from `cam` the lead stands in front of the other: less than half of each of them apart in the picture */
+export function hides(cam: { x: number; z: number }, p: P, at: P): boolean {
+  const a = { x: p.x - cam.x, z: p.z - cam.z }, b = { x: at.x - cam.x, z: at.z - cam.z }, A = Math.hypot(a.x, a.z) || 1, B = Math.hypot(b.x, b.z) || 1; if (B < A) return false;
+  return Math.abs(Math.atan2(a.x * b.z - a.z * b.x, a.x * b.x + a.z * b.z)) < Math.atan(0.24 / A) + Math.atan(0.12 / B);
+}
