@@ -26,7 +26,7 @@ import { mhHairFor, mhHairMeshSteps, pressUnderHat, strandDepth, frontFeather } 
 import { KIND } from './build/MeshBuilder';
 import { NPC_MH_HAIR, requestMhHair } from './build/hairMap';
 import { hairMeshSteps, hairSheet } from './hair';
-import { acquireHead, headLive, releaseHead, neckColour, stitched, neckProfile, neckSampler, builtNeckSampler, garmentNeckSampler, headFaceExtents, fitHead, headMeshSteps, headWithHairMeshSteps, conformHairToSteps, liftHairOffScalpSteps, type HeadAsset, type NeckData } from './heads/rocketbox';
+import { acquireHead, headLive, releaseHead, neckColour, stitched, neckProfile, neckSampler, builtNeckSampler, garmentNeckSampler, headFaceExtents, fitHead, headMeshSteps, lashMesh, headWithHairMeshSteps, conformHairToSteps, liftHairOffScalpSteps, type HeadAsset, type NeckData } from './heads/rocketbox';
 import { assemble, type Assembled } from './build/assemble';
 import { createSkinnedMeshes, packVertexBuffersSteps, hairSkinnedMeshSteps, toGeometry } from './render/meshes';
 import { characterMaterial } from './render/materials';
@@ -36,6 +36,7 @@ import type { AnimLibrary } from './anim/AnimLibrary';
 import { hideSkinUnderSteps, OLD_SKIN_HIDE } from './build/skinHide';
 import { rigSkirt, seatSkirt, OLD_SKIRT, type SkirtRig } from './build/skirtRig';
 import { FaceActor, type FaceInput } from './face/FaceActor';
+import { restOf } from './face/rest';
 import { FaceRig, loadFaceShapes, readyShapes } from './face/FaceRig';
 import { groomMesh, joinGrooms, readyGroom, type Groom } from './face/groom';
 import { cutFor, faceHairFor } from './face/cuts';
@@ -126,6 +127,7 @@ const MH_HAIR_OUT = -(typeof location !== 'undefined' && location.search.include
  *  narrower neck under the chin as a flat slab; ?oldnecktop restores 22 with the stepped cut) */
 const ICT_BAND = (typeof location !== 'undefined' && location.search.includes('ictband=') ? +new URLSearchParams(location.search).get('ictband')! : typeof location !== 'undefined' && location.search.includes('oldnecktop') ? 22 : 10) / 1000;
 const NO_FACE = typeof location !== 'undefined' && location.search.includes('noface'), FACE_HAIR = /^groomFace$|brow|beard|moust|shell/i;
+const UNDER_HEAD = new Set(['lead_teddy_ict_a']);
 export class Character {
   readonly object = new THREE.Group();
   readonly desc: CharacterDesc;
@@ -454,12 +456,12 @@ export class Character {
       // our skin under the head: wherever it pokes out through the head's skin (above the head's bottom edge, where the
       // band's pull has faded and ICT's thinner neck returns), it is pulled in to 1 mm inside the head, measured on the head
       // as built. Where the head already covers it nothing moves, so no gap opens at the edge (the uniform ?bodyin step
-      // opened the seam test's low cameras). Stitch gate: "our skin in the head's band". OPT-IN (?underhead) until measured on the gate and the seam test
-      if (packedRB && neckS && typeof location !== 'undefined' && location.search.includes('underhead')) { tag('under head'); clampUnderHead(main.geometry, hm.geometry, neckS, this.asm.lift, this.rbFit.ringY); }
+      // opened the seam test's low cameras). Stitch gate: "our skin in the head's band". On for Teddy's new head, whose open collar showed our neck in patches through his; on for all it opened edges on Mi-sook and Odessa (neck-seam test). ?underhead = all
+      if (packedRB && neckS && (UNDER_HEAD.has(rb.id) || (typeof location !== 'undefined' && location.search.includes('underhead')))) { tag('under head'); clampUnderHead(main.geometry, hm.geometry, neckS, this.asm.lift, this.rbFit.ringY); }
       yield; // (the head)
       { // brows, moustache, sideburns: grown like the hair, moving with the face (FaceRig.ride)
         const fh = packedRB && this.lod <= 1 ? faceHairFor(this.desc.hero, this.appearance) : null, gs = fh?.grow.map(readyGroom), S = readyShapes();
-        if (fh && S && gs!.every((g) => g)) { tag('brows'); const m = groomMesh(joinGrooms(gs as Groom[]), S, rb, hm.geometry.attributes.position.array as Float32Array, this.rbFit.s, { colour: fh.colour, grey: fh.grey, gap: fh.gap }, skeleton, main.bindMatrix, gs!.length > 1 ? 1 : fh.share); m.name = 'groomFace'; m.castShadow = false; this.meshes.push(m); yield; }
+        if (fh && S && gs!.length && gs!.every((g) => g)) { tag('brows'); const m = groomMesh(joinGrooms(gs as Groom[]), S, rb, hm.geometry.attributes.position.array as Float32Array, this.rbFit.s, { colour: fh.colour, grey: fh.grey, gap: fh.gap }, skeleton, main.bindMatrix, gs!.length > 1 ? 1 : fh.share); m.name = 'groomFace'; m.castShadow = false; this.meshes.push(m); yield; }
       }
       if (grown) {
         tag('grown hair');
@@ -575,6 +577,7 @@ export class Character {
     // one interleaved vertex buffer per mesh (WebGPU's 8-buffer pipeline limit: see packVertexBuffers)
     tag('pack'); yield;
     for (const m of this.meshes) { yield* packVertexBuffersSteps(m.geometry); this.object.add(m); yield; }
+    if (this.faceOn && this.lod === 0) { const l = lashMesh(this.faceOn.mesh, this.faceOn.head); if (l) { this.meshes.push(l); this.object.add(l); } }
     if (ROOM_PEOPLE) for (const m of this.meshes) for (const q of [m.material].flat()) roomLit(q as THREE.Material);   // before their first draw: no compile when one walks in
     const p = bones[JI.pelvis].position;
     this.restPelvis = [p.x, p.y, p.z];
@@ -803,7 +806,7 @@ export class Character {
   /** speech, expression and blinks (docs/CUTSCENE_PERFORMANCE.md: ActorFrame.visemes, expr, blinks). The first call loads the face shapes;
    *  heads without them (Rocketbox, generated) ignore it. Cutscene bodies start by themselves, so nobody stares. ?noface */
   setFace(f: FaceInput) {
-    (this.faceActor ??= new FaceActor(this.desc.seed)).input = f;
+    (this.faceActor ??= new FaceActor(this.desc.seed, restOf(this.desc.hero))).input = f;
     const on = this.faceOn; if (!on || this.faceFor === on.mesh || !(on.head.meta as { packed?: boolean }).packed || NO_FACE) return;
     this.faceFor = on.mesh; this.faceRig = null;
     void loadFaceShapes(import.meta.env.BASE_URL + 'characters/rb/').then((S) => {
@@ -817,7 +820,10 @@ export class Character {
   private faceActor: FaceActor | null = null; faceRig: FaceRig | null = null;
   private faceLayer(dt: number) {
     if (this.desc.cine && this.faceOn && this.faceFor !== this.faceOn.mesh) this.setFace(this.faceActor?.input ?? {});
-    if (this.faceActor && this.faceRig && this.faceFor === this.faceOn?.mesh) this.faceRig.set(this.faceActor.update(dt, [this.bones[JI.eye_l], this.bones[JI.eye_r]]));
+    if (this.faceActor && this.faceRig && this.faceFor === this.faceOn?.mesh) {
+      const w = this.faceActor.update(dt, [this.bones[JI.eye_l], this.bones[JI.eye_r]]); this.faceRig.set(w);
+      const o = (this.faceOn!.mesh.material as THREE.Material).userData.mouthOpen as { value: number } | undefined; if (o) o.value = Math.min(1, Math.max(0, ((w.jawOpen ?? 0) + 0.5 * ((w.mouthLowerDown_L ?? 0) + (w.mouthUpperUp_L ?? 0)) + 0.35 * (w.mouthFunnel ?? 0) + 0.3 * Math.max(0, (w.mouthSmile_L ?? 0) - 0.4) - 0.04) / 0.16)); // how far the lips part: the light the teeth get
+    }
   }
   lookAt(target: THREE.Vector3 | null) { this.lookTarget = target ? target.clone() : null; }
   /** Hand IK target in world space; weight blends from the animated hand (0) to the target (1). */
