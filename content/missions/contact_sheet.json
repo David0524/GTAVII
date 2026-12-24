@@ -133,9 +133,9 @@
       "type": "photo",
       "subject": "char.carl_mayhew",
       "with": "char.howard_lisle",
-      "minScreenFraction": 0.06,
+      "minScreenFraction": 0.12,
       "text": "Photograph who Lisle meets at the hotel",
-      "avoidSpottedM": 15,
+      "avoidSpottedM": 8,
       "at": "loc.hotel_pennsylvania"
     },
     {

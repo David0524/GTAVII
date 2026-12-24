@@ -1,0 +1,80 @@
+{
+  "id": "dlg.side_mayonnaise_2",
+  "context": "Zelnick's open front. Abe Melnick, arms folded. Royce Tackett at the first table, no plate.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.abe_melnick",
+      "emotion": "grave",
+      "text": "Forty-one years. Bankers, boxers, one bishop. Nobody needed mayonnaise."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.royce_tackett",
+      "emotion": "polite",
+      "text": "In Dallas a man gets what he orders."
+    },
+    {
+      "id": "l3",
+      "speaker": "char.abe_melnick",
+      "emotion": "curious",
+      "text": "And what does he order?"
+    },
+    {
+      "id": "c1",
+      "choices": [
+        {
+          "text": "Ask Abe to bend, just once.",
+          "goto": "l_bend"
+        },
+        {
+          "text": "Ask Tackett for one bite.",
+          "goto": "l_bite"
+        },
+        {
+          "text": "Swap the plates.",
+          "goto": "l_swap"
+        }
+      ]
+    },
+    {
+      "id": "l_bend",
+      "speaker": "char.abe_melnick",
+      "emotion": "generous",
+      "text": "For you, I'll bring it. On the side. On the side of another table.",
+      "goto": "l_end"
+    },
+    {
+      "id": "l_bite",
+      "speaker": "char.royce_tackett",
+      "emotion": "stubborn",
+      "text": "One bite. Then I want my mayonnaise.",
+      "goto": "l_end"
+    },
+    {
+      "id": "l_swap",
+      "speaker": "char.abe_melnick",
+      "emotion": "dry",
+      "text": "I saw that. I'm old, I'm not a coat rack. …Leave it.",
+      "goto": "l_end"
+    },
+    {
+      "id": "l_end",
+      "speaker": "char.royce_tackett",
+      "emotion": "stunned",
+      "text": "Hold on. What is this? What did you do to this?"
+    },
+    {
+      "id": "l_end2",
+      "speaker": "char.abe_melnick",
+      "emotion": "satisfied",
+      "text": "Nothing. That's the secret."
+    },
+    {
+      "id": "l_end3",
+      "speaker": "char.royce_tackett",
+      "emotion": "chewing",
+      "text": "Give your man Feld his paper. I can't get up. I'm busy."
+    }
+  ]
+}

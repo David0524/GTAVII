@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Food (oversight, 24 Dec; plan in narrative/FOOD.md): four side stories, the dish worth crossing town for in each district, the
+"""Food (oversight, 24 Dec; plan in narrative/FOOD.md): eight side stories, the dish worth crossing town for in each district, the
 people who send the player there, the place to sit, regulars, daily specials and short reviews.
 Writes content/food.json, content/side/<story>.json and content/dialogue/{side_<story>_N,food_tip_*,food_talk_*}.json.
   build_food.py          build        build_food.py --check  nothing out of date, every line and place in bounds
@@ -10,6 +10,10 @@ C = Path(__file__).resolve().parents[2] / "content"
 T = "char.teddy_arce"
 ART, PEL, NOH, TAK, DUN = "char.artie_quill", "char.franklin_pell", "char.noh_bok_soon", "char.takis_lekas", "char.walter_dunphy"
 MIS, JUN, CAR, ODE, INE = (f"char.{x}" for x in ("mi_sook_baek", "jung_ho_baek", "carmen_arce", "odessa_pruitt", "inez_rivera"))
+ABE, TAC, FEL = "char.abe_melnick", "char.royce_tackett", "char.sam_feld"
+FER, RAM, IRM, MAN = "char.fermin_lau", "char.ramon_achon", "char.irma_voss", "char.manny_soto"
+DWA, EAR = "char.dwayne_little", "char.earl_poole"
+CUT, HAT = "npc.garment_cutter", "npc.milliner"
 CAB, GRO = "npc.cab_driver", "npc.hk_market"
 FILES = {}
 
@@ -164,6 +168,137 @@ side("night_owl_special", "Night Owl Special", ["any"], [1, 2, 3],
      {"type": "talk", "at": PL, "who": TAK}, "The Penny Lantern, W 23rd St & 9th Ave", "Free eggs at the Penny Lantern. The special is also free.", 20, 12, 59,
      "The inspector is a fake and the food really is that bad. He knows the kitchen because Takis fed him when he was broke.",
      "A slow follow on foot; losing him only starts it again.", ["follow", "dialogue choice"], {"timeWindow": ["00:00", "05:00"]}, ["o3"])
+
+# ---------------- 5. Mayonnaise (Zelnick's; before Feld leaves in M19)
+ZE, FL = "W 38th St & 7th Ave", "interior.feld_loft"
+talk("side_mayonnaise_1", "The sidewalk outside Zelnick's, lunch hour. Sam Feld with his hat in both hands.",
+     (FEL, "panicked", "Four hundred dresses are sitting in there, and he asked for mayonnaise."),
+     (FEL, "horrified", "On pastrami. On white bread. Abe put the pencil back behind his ear."),
+     (FEL, "pleading", "I've eaten there thirty years, I can't go in. You talk to them."))
+talk("side_mayonnaise_2", "Zelnick's open front. Abe Melnick, arms folded. Royce Tackett at the first table, no plate.",
+     (ABE, "grave", "Forty-one years. Bankers, boxers, one bishop. Nobody needed mayonnaise."),
+     (TAC, "polite", "In Dallas a man gets what he orders."),
+     (ABE, "curious", "And what does he order?"),
+     {"id": "c1", "choices": [{"text": "Ask Abe to bend, just once.", "goto": "l_bend"}, {"text": "Ask Tackett for one bite.", "goto": "l_bite"}, {"text": "Swap the plates.", "goto": "l_swap"}]},
+     {"id": "l_bend", "speaker": ABE, "emotion": "generous", "text": "For you, I'll bring it. On the side. On the side of another table.", "goto": "l_end"},
+     {"id": "l_bite", "speaker": TAC, "emotion": "stubborn", "text": "One bite. Then I want my mayonnaise.", "goto": "l_end"},
+     {"id": "l_swap", "speaker": ABE, "emotion": "dry", "text": "I saw that. I'm old, I'm not a coat rack. …Leave it.", "goto": "l_end"},
+     {"id": "l_end", "speaker": TAC, "emotion": "stunned", "text": "Hold on. What is this? What did you do to this?"},
+     {"id": "l_end2", "speaker": ABE, "emotion": "satisfied", "text": "Nothing. That's the secret."},
+     {"id": "l_end3", "speaker": TAC, "emotion": "chewing", "text": "Give your man Feld his paper. I can't get up. I'm busy."})
+talk("side_mayonnaise_3", "Feld's glass office on the ninth floor. The machines are running. He holds the order up to the light.",
+     (FEL, "relieved", "Four hundred, signed. That's everybody paid into August. …Is that mustard?"),
+     (FEL, "puzzled", "He added a line. Twelve pounds of pastrami, to Dallas. Every month. From me."),
+     (FEL, "resigned", "What do I know about shipping meat? I'll ask Abe. He'll say no. Then he'll wrap it."))
+side("mayonnaise", "Mayonnaise", ["any"], [1, 2],
+     [dl("o1", "Talk to Sam Feld outside Zelnick's", 1, "mayonnaise", ZE),
+      dl("o2", "Settle it at the table, Zelnick's", 2, "mayonnaise", ZE),
+      {"id": "o3", "type": "deliver", "text": "Take the order up to Feld, W 37th St", "item": "item.dress_order", "to": FL, "radius": 8},
+      dl("o4", "Give Feld his order", 3, "mayonnaise", FL)],
+     {"type": "talk", "at": ZE, "who": FEL}, "Zelnick's, W 38th St & 7th Ave", "Forty dollars from Feld, and a sandwich if you never say the word.", 40, 10, 60,
+     "The Texan never gets his mayonnaise and never mentions it again. Feld's order now includes twelve pounds of pastrami a month.",
+     "No timers; carrying never drops the paper.", ["dialogue choice", "carrying"],
+     {"notFlags": ["flag.feld_left"], "timeWindow": ["12:00", "15:00"]}, ["o2"])
+
+# ---------------- 3. Two Sides to the Menu (La Perla de Canton)
+LP, PR = "W 25th St & 8th Ave", "W 27th St & 7th Ave"
+talk("side_two_sides_1", "The sidewalk by La Perla's open window. Manny Soto, low. Behind him two old cooks back to back at one grill.",
+     (MAN, "low", "Thirty years at one grill, since Havana. A week now, and not a word."),
+     (MAN, "sighing", "New menus. The printer asked which side the fried rice goes on. That's all she did."),
+     (MAN, "apologetic", "They want me to be the umpire. I eat here. You do it."))
+talk("side_two_sides_2", "La Perla's counter. Fermín Lau left, Ramón Achón right. Each talks as if the other weren't there.",
+     (FER, "firm", "It's made in a wok. It goes on the Chinese side. Tell him."),
+     (RAM, "firm", "There's ham in it, and plantains next to it. My mother's, from Zanja Street. Tell him."),
+     (FER, "sharp", "His mother learned it from my uncle."),
+     (RAM, "sharp", "His uncle burned it."),
+     (MAN, "tired", "The printer's on Twenty-Seventh. She stops the press at six. Tell her something."))
+talk("side_two_sides_3", "Voss Printing, a shop door on W 27th St. Irma Voss, ink on her glasses, the press running behind her.",
+     (IRM, "brisk", "The fried rice people. Left, right or out the window?"),
+     {"id": "c1", "choices": [{"text": "Put it on the Cuban side.", "goto": "l_left"}, {"text": "Put it on the Chinese side.", "goto": "l_right"}, {"text": "Put it across the middle.", "goto": "l_mid"}]},
+     {"id": "l_left", "speaker": IRM, "emotion": "dry", "text": "Left. One of them will never forgive you. Sign here.", "goto": "l_end"},
+     {"id": "l_right", "speaker": IRM, "emotion": "dry", "text": "Right. One of them will never forgive you. Sign here.", "goto": "l_end"},
+     {"id": "l_mid", "speaker": IRM, "emotion": "dry", "text": "The middle. So neither will forgive you. Sign here.", "goto": "l_end"},
+     {"id": "l_end", "speaker": IRM, "emotion": "proud", "text": "Two hundred menus. Thirty years, and I've never misspelled a word."})
+talk("side_two_sides_4", "La Perla's counter. The two cooks bend over one menu, heads together.",
+     (FER, "reading", "It says fired rice."),
+     (RAM, "outraged", "Fired? Who fired it? It's the best thing we make!"),
+     (FER, "quiet", "The best thing, you said."),
+     (RAM, "caught", "…I said it to the menu."),
+     (MAN, "relieved", "Two hundred of them. And not one of you looks which side it's on."),
+     (FER, "warm", "Sit. Fired rice. On the house."))
+side("two_sides", "Two Sides to the Menu", ["any"], [1, 2, 3],
+     [dl("o1", "Talk to Manny Soto by the lunch window", 1, "two_sides", LP),
+      dl("o2", "Hear both cooks at La Perla", 2, "two_sides", LP),
+      go("o3", "Find the printer, W 27th & 7th", PR),
+      dl("o4", "Tell the printer which side", 3, "two_sides", PR),
+      {"id": "o5", "type": "deliver", "text": "Take the menus to La Perla, 25th & 8th", "item": "item.menus", "to": LP, "radius": 12},
+      dl("o6", "Show the cooks their menus", 4, "two_sides", LP)],
+     {"type": "talk", "at": LP, "who": MAN}, "La Perla de Cantón, W 25th St & 8th Ave", "A stool at La Perla. The fried rice is always on the house.", 0, 12, 61,
+     "The verdict never matters. The printer misspells it as 'fired rice', and the two are friends again because somebody insulted their rice.",
+     "No timers; carrying never drops the menus.", ["dialogue choice", "carrying"], {"timeWindow": ["15:30", "18:00"]}, ["o2"])
+
+# ---------------- 7. Eleven Minutes (the Garment District's lunch)
+DW, CU, HT = "W 37th St & 7th Ave", "W 36th St & 8th Ave", "W 38th St & 8th Ave"
+talk("side_eleven_minutes_1", "The curb on Seventh Avenue, noon. Dwayne Little beside a dress rack hung with paper bags instead of dresses.",
+     (DWA, "fast", "Fourteen lunches. The machines stop at noon, and eleven minutes later they start."),
+     (DWA, "calculating", "Eleven minutes, three lofts. I can make two. Then somebody sews hungry."),
+     (DWA, "grinning", "Cutters on Thirty-Sixth, hats on Thirty-Eighth. Go by the grease, not the names."))
+talk("side_eleven_minutes_2", "The freight door of a hat loft, W 38th St. A milliner with pins in her collar and an open bag.",
+     (HAT, "puzzled", "This isn't my rice. This is boiled chicken. Somebody's wife loves him."),
+     (HAT, "blissful", "It tastes like nothing at all. After my sister's peppers, it's a week at the beach."),
+     (HAT, "practical", "Go see who's got mine. If he's crying, that's the one."))
+talk("side_eleven_minutes_3", "The cutters' stairs, W 36th St. A cutter with chalk on his vest, eating fast, eyes streaming.",
+     (CUT, "weeping", "Rice, little green peas, and a pepper that hates me. Look at me. I'm crying."),
+     (CUT, "happy", "Thirty years, boiled chicken. Don't tell my wife."),
+     (CUT, "urgent", "Tell the lady: tomorrow, same mistake."))
+talk("side_eleven_minutes_4", "Seventh Avenue, ten past twelve. Dwayne on the empty rack, sketching. Above him the machines start, floor by floor.",
+     (DWA, "offended", "Switched? I don't switch lunches."),
+     (DWA, "thoughtful", "They both want it again? So tomorrow I switch them on purpose. Dime extra."),
+     (DWA, "content", "Hear that? All three lofts. Nobody's sewing hungry."))
+side("eleven_minutes", "Eleven Minutes", ["any"], [1, 2],
+     [dl("o1", "Talk to Dwayne at the curb, 37th & 7th", 1, "eleven_minutes", DW),
+      {"id": "o2", "type": "deliver", "text": "Lunches to the cutters, 36th & 8th", "item": "item.lunch_bags", "to": CU, "radius": 12, "softTimerS": 240},
+      {"id": "o3", "type": "deliver", "text": "Lunches to the hat loft, 38th & 8th", "item": "item.lunch_bags", "to": HT, "radius": 12, "softTimerS": 240},
+      dl("o4", "Ask the hat maker what's wrong", 2, "eleven_minutes", HT),
+      go("o5", "Find the switched lunch, 36th & 8th", CU),
+      dl("o6", "Talk to the crying cutter", 3, "eleven_minutes", CU),
+      go("o7", "Back to Dwayne, 37th & 7th", DW),
+      dl("o8", "Tell Dwayne about the mix-up", 4, "eleven_minutes", DW)],
+     {"type": "talk", "at": DW, "who": DWA}, "Seventh Avenue, the Garment District", "Fifteen dollars and whatever's left on the rack.", 15, 10, 62,
+     "Two lunches are switched and both people want the mistake again tomorrow.",
+     "The clock is soft: late lunches cost nothing but a remark. Carrying never drops the bags.", ["carrying", "dialogue"],
+     {"notFlags": ["flag.feld_left"], "timeWindow": ["11:30", "12:30"]}, ["o3"])
+
+# ---------------- 8. Red Rice (the Corwin; no right answer)
+CO, PO = "interior.corwin_lobby", "loc.poole_shine"
+talk("side_red_rice_1", "The Corwin lobby, evening. Mrs. Pruitt in her chair, a covered pot on the desk where the register should be.",
+     (ODE, "proud", "Red rice. Bacon, onion, tomato, and then you leave it alone. That's Savannah."),
+     (ODE, "offended", "Mr. Poole on Forty-Second says we put sugar in it. Sugar!"),
+     (ODE, "decided", "Go and get him. And his pot. He'll know what for."))
+talk("side_red_rice_2", "Earl's shoeshine stand, 42nd & Seventh. Earl Poole folding his cloths for the night, a pot in a towel on the chair.",
+     (EAR, "amused", "She wants to settle it? That woman never settled a thing. She wins."),
+     (EAR, "lofty", "Charleston rice stands up by itself. Savannah rice lies down."),
+     (EAR, "sly", "How'd I have it ready? I've been bringing it every night since Sunday. You carry."))
+talk("side_red_rice_3", "The Corwin lobby. Two pots, two spoons. The radio is off. Even the elevator is quiet.",
+     (ODE, "formal", "Two spoons. No names on the pots. We'll know."),
+     (EAR, "mild", "Take your time. It's only my mother."),
+     {"id": "c1", "choices": [{"text": "Mrs. Pruitt's.", "goto": "l_ode"}, {"text": "Mr. Poole's.", "goto": "l_ear"}, {"text": "I'd need another plate of each.", "goto": "l_more"}]},
+     {"id": "l_ode", "speaker": EAR, "emotion": "wounded", "text": "I'll remember that. Every shoe I shine for you, I'll remember that.", "goto": "l_end"},
+     {"id": "l_ear", "speaker": ODE, "emotion": "icy", "text": "Well. Some people were raised on wet rice, and it isn't their fault.", "goto": "l_end"},
+     {"id": "l_more", "speaker": ODE, "emotion": "warm", "text": "That's not a verdict. That's an appetite. Sit down.", "goto": "l_end"},
+     {"id": "l_end", "speaker": EAR, "emotion": "tasting", "text": "Odessa. There's sugar in this."},
+     {"id": "l_end2", "speaker": ODE, "emotion": "caught", "text": "A pinch. My mother did it. …Is there sugar in yours?"},
+     {"id": "l_end3", "speaker": EAR, "emotion": "low", "text": "A pinch. Don't you tell a soul on Forty-Second."})
+side("red_rice", "Red Rice", ["any"], [1, 2, 3],
+     [dl("o1", "Talk to Mrs. Pruitt in the Corwin lobby", 1, "red_rice", CO),
+      go("o2", "Earl Poole's stand, 42nd & Seventh", PO, 12),
+      dl("o3", "Talk to Earl Poole at his stand", 2, "red_rice", PO),
+      {"id": "o4", "type": "deliver", "text": "Carry Earl's pot to the Corwin, W 31st", "item": "item.red_rice", "to": CO, "radius": 8},
+      dl("o5", "Judge the rice in the Corwin lobby", 3, "red_rice", CO)],
+     {"type": "talk", "at": CO, "who": ODE}, "The Corwin, W 31st St, and 42nd & Seventh", "Supper at the Corwin, two kinds. No money.", 0, 12, 63,
+     "Savannah and Charleston each accuse the other of sugar. Both use a pinch, and both are ashamed of it.",
+     "No timers; carrying never drops the pot.", ["dialogue choice", "carrying"],
+     {"missionsDone": ["mission.dusk_on_broadway"], "timeWindow": ["18:00", "22:00"]}, ["o3"])
 
 # ---------------- worth crossing town for: one proud dish per district (id, district, dish, place, where, price, hours, why; tip lines)
 ANY = ["00:00", "24:00"]

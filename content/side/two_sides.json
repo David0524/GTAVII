@@ -1,0 +1,91 @@
+{
+  "id": "mission.side_two_sides",
+  "kind": "side",
+  "title": "Two Sides to the Menu",
+  "number": null,
+  "leads": [
+    "any"
+  ],
+  "acts": [
+    1,
+    2,
+    3
+  ],
+  "requires": {
+    "timeWindow": [
+      "15:30",
+      "18:00"
+    ]
+  },
+  "objectives": [
+    {
+      "id": "o1",
+      "type": "dialogue",
+      "text": "Talk to Manny Soto by the lunch window",
+      "script": "dlg.side_two_sides_1",
+      "place": "W 25th St & 8th Ave"
+    },
+    {
+      "id": "o2",
+      "type": "dialogue",
+      "text": "Hear both cooks at La Perla",
+      "script": "dlg.side_two_sides_2",
+      "place": "W 25th St & 8th Ave"
+    },
+    {
+      "id": "o3",
+      "type": "goto",
+      "text": "Find the printer, W 27th & 7th",
+      "to": "W 27th St & 7th Ave",
+      "radius": 20
+    },
+    {
+      "id": "o4",
+      "type": "dialogue",
+      "text": "Tell the printer which side",
+      "script": "dlg.side_two_sides_3",
+      "place": "W 27th St & 7th Ave"
+    },
+    {
+      "id": "o5",
+      "type": "deliver",
+      "text": "Take the menus to La Perla, 25th & 8th",
+      "item": "item.menus",
+      "to": "W 25th St & 8th Ave",
+      "radius": 12
+    },
+    {
+      "id": "o6",
+      "type": "dialogue",
+      "text": "Show the cooks their menus",
+      "script": "dlg.side_two_sides_4",
+      "place": "W 25th St & 8th Ave"
+    }
+  ],
+  "fail": [],
+  "checkpoints": [
+    "o2"
+  ],
+  "rewards": {
+    "text": "A stool at La Perla. The fried rice is always on the house.",
+    "money": 0,
+    "payNote": "A stool at La Perla. The fried rice is always on the house."
+  },
+  "where": "La Perla de Cantón, W 25th St & 8th Ave",
+  "systems": [
+    "dialogue choice",
+    "carrying"
+  ],
+  "mobile": "No timers; carrying never drops the menus.",
+  "rank": 61,
+  "slice": false,
+  "twist": "The verdict never matters. The printer misspells it as 'fired rice', and the two are friends again because somebody insulted their rice.",
+  "durationMin": 12,
+  "heat": 0,
+  "discoveryNotify": "toast",
+  "start": {
+    "type": "talk",
+    "at": "W 25th St & 8th Ave",
+    "who": "char.manny_soto"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "dlg.side_eleven_minutes_2",
+  "context": "The freight door of a hat loft, W 38th St. A milliner with pins in her collar and an open bag.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.milliner",
+      "emotion": "puzzled",
+      "text": "This isn't my rice. This is boiled chicken. Somebody's wife loves him."
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.milliner",
+      "emotion": "blissful",
+      "text": "It tastes like nothing at all. After my sister's peppers, it's a week at the beach."
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.milliner",
+      "emotion": "practical",
+      "text": "Go see who's got mine. If he's crying, that's the one."
+    }
+  ]
+}

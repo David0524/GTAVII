@@ -1,0 +1,24 @@
+{
+  "id": "dlg.side_mayonnaise_3",
+  "context": "Feld's glass office on the ninth floor. The machines are running. He holds the order up to the light.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.sam_feld",
+      "emotion": "relieved",
+      "text": "Four hundred, signed. That's everybody paid into August. …Is that mustard?"
+    },
+    {
+      "id": "l2",
+      "speaker": "char.sam_feld",
+      "emotion": "puzzled",
+      "text": "He added a line. Twelve pounds of pastrami, to Dallas. Every month. From me."
+    },
+    {
+      "id": "l3",
+      "speaker": "char.sam_feld",
+      "emotion": "resigned",
+      "text": "What do I know about shipping meat? I'll ask Abe. He'll say no. Then he'll wrap it."
+    }
+  ]
+}

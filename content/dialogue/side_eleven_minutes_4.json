@@ -1,0 +1,24 @@
+{
+  "id": "dlg.side_eleven_minutes_4",
+  "context": "Seventh Avenue, ten past twelve. Dwayne on the empty rack, sketching. Above him the machines start, floor by floor.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.dwayne_little",
+      "emotion": "offended",
+      "text": "Switched? I don't switch lunches."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.dwayne_little",
+      "emotion": "thoughtful",
+      "text": "They both want it again? So tomorrow I switch them on purpose. Dime extra."
+    },
+    {
+      "id": "l3",
+      "speaker": "char.dwayne_little",
+      "emotion": "content",
+      "text": "Hear that? All three lofts. Nobody's sewing hungry."
+    }
+  ]
+}

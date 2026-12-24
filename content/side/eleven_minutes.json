@@ -1,0 +1,110 @@
+{
+  "id": "mission.side_eleven_minutes",
+  "kind": "side",
+  "title": "Eleven Minutes",
+  "number": null,
+  "leads": [
+    "any"
+  ],
+  "acts": [
+    1,
+    2
+  ],
+  "requires": {
+    "notFlags": [
+      "flag.feld_left"
+    ],
+    "timeWindow": [
+      "11:30",
+      "12:30"
+    ]
+  },
+  "objectives": [
+    {
+      "id": "o1",
+      "type": "dialogue",
+      "text": "Talk to Dwayne at the curb, 37th & 7th",
+      "script": "dlg.side_eleven_minutes_1",
+      "place": "W 37th St & 7th Ave"
+    },
+    {
+      "id": "o2",
+      "type": "deliver",
+      "text": "Lunches to the cutters, 36th & 8th",
+      "item": "item.lunch_bags",
+      "to": "W 36th St & 8th Ave",
+      "radius": 12,
+      "softTimerS": 240
+    },
+    {
+      "id": "o3",
+      "type": "deliver",
+      "text": "Lunches to the hat loft, 38th & 8th",
+      "item": "item.lunch_bags",
+      "to": "W 38th St & 8th Ave",
+      "radius": 12,
+      "softTimerS": 240
+    },
+    {
+      "id": "o4",
+      "type": "dialogue",
+      "text": "Ask the hat maker what's wrong",
+      "script": "dlg.side_eleven_minutes_2",
+      "place": "W 38th St & 8th Ave"
+    },
+    {
+      "id": "o5",
+      "type": "goto",
+      "text": "Find the switched lunch, 36th & 8th",
+      "to": "W 36th St & 8th Ave",
+      "radius": 20
+    },
+    {
+      "id": "o6",
+      "type": "dialogue",
+      "text": "Talk to the crying cutter",
+      "script": "dlg.side_eleven_minutes_3",
+      "place": "W 36th St & 8th Ave"
+    },
+    {
+      "id": "o7",
+      "type": "goto",
+      "text": "Back to Dwayne, 37th & 7th",
+      "to": "W 37th St & 7th Ave",
+      "radius": 20
+    },
+    {
+      "id": "o8",
+      "type": "dialogue",
+      "text": "Tell Dwayne about the mix-up",
+      "script": "dlg.side_eleven_minutes_4",
+      "place": "W 37th St & 7th Ave"
+    }
+  ],
+  "fail": [],
+  "checkpoints": [
+    "o3"
+  ],
+  "rewards": {
+    "text": "Fifteen dollars and whatever's left on the rack.",
+    "money": 15,
+    "payNote": "Fifteen dollars and whatever's left on the rack."
+  },
+  "where": "Seventh Avenue, the Garment District",
+  "systems": [
+    "carrying",
+    "dialogue"
+  ],
+  "mobile": "The clock is soft: late lunches cost nothing but a remark. Carrying never drops the bags.",
+  "rank": 62,
+  "slice": false,
+  "twist": "Two lunches are switched and both people want the mistake again tomorrow.",
+  "durationMin": 10,
+  "heat": 0,
+  "discoveryNotify": "toast",
+  "start": {
+    "type": "talk",
+    "at": "W 37th St & 7th Ave",
+    "who": "char.dwayne_little"
+  }
+}

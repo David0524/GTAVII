@@ -1,0 +1,74 @@
+{
+  "id": "dlg.side_red_rice_3",
+  "context": "The Corwin lobby. Two pots, two spoons. The radio is off. Even the elevator is quiet.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.odessa_pruitt",
+      "emotion": "formal",
+      "text": "Two spoons. No names on the pots. We'll know."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.earl_poole",
+      "emotion": "mild",
+      "text": "Take your time. It's only my mother."
+    },
+    {
+      "id": "c1",
+      "choices": [
+        {
+          "text": "Mrs. Pruitt's.",
+          "goto": "l_ode"
+        },
+        {
+          "text": "Mr. Poole's.",
+          "goto": "l_ear"
+        },
+        {
+          "text": "I'd need another plate of each.",
+          "goto": "l_more"
+        }
+      ]
+    },
+    {
+      "id": "l_ode",
+      "speaker": "char.earl_poole",
+      "emotion": "wounded",
+      "text": "I'll remember that. Every shoe I shine for you, I'll remember that.",
+      "goto": "l_end"
+    },
+    {
+      "id": "l_ear",
+      "speaker": "char.odessa_pruitt",
+      "emotion": "icy",
+      "text": "Well. Some people were raised on wet rice, and it isn't their fault.",
+      "goto": "l_end"
+    },
+    {
+      "id": "l_more",
+      "speaker": "char.odessa_pruitt",
+      "emotion": "warm",
+      "text": "That's not a verdict. That's an appetite. Sit down.",
+      "goto": "l_end"
+    },
+    {
+      "id": "l_end",
+      "speaker": "char.earl_poole",
+      "emotion": "tasting",
+      "text": "Odessa. There's sugar in this."
+    },
+    {
+      "id": "l_end2",
+      "speaker": "char.odessa_pruitt",
+      "emotion": "caught",
+      "text": "A pinch. My mother did it. …Is there sugar in yours?"
+    },
+    {
+      "id": "l_end3",
+      "speaker": "char.earl_poole",
+      "emotion": "low",
+      "text": "A pinch. Don't you tell a soul on Forty-Second."
+    }
+  ]
+}

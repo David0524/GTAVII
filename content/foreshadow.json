@@ -51,6 +51,38 @@
       "what": "A round clean mark on the desk where a hot pot stood"
     },
     {
+      "quest": "mission.side_mayonnaise",
+      "state": "before",
+      "kind": "sign",
+      "where": "W 38th St & 7th Ave",
+      "owner": "engine",
+      "what": "Zelnick's window card: PLEASE DO NOT ASK FOR MAYONNAISE"
+    },
+    {
+      "quest": "mission.side_two_sides",
+      "state": "before",
+      "kind": "prop",
+      "where": "W 25th St & 8th Ave",
+      "owner": "engine",
+      "what": "La Perla's old menu in the window, the fried rice crossed out on both sides"
+    },
+    {
+      "quest": "mission.side_eleven_minutes",
+      "state": "before",
+      "kind": "prop",
+      "where": "W 37th St & 7th Ave",
+      "owner": "engine",
+      "what": "A dress rack at the curb hung with paper lunch bags, names in grease pencil"
+    },
+    {
+      "quest": "mission.side_red_rice",
+      "state": "before",
+      "kind": "prop",
+      "where": "The Corwin lobby",
+      "owner": "interiors",
+      "what": "A covered pot on the front desk, a folded note under the lid: NOT FOR THE HOUSE"
+    },
+    {
       "quest": "mission.side_night_owl_special",
       "state": "before",
       "kind": "prop",

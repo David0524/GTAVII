@@ -1,6 +1,6 @@
 # Food in Tenderloin '74
 
-Approved by oversight on 24 December. The mission lines, stories 1, 2, 4 and 6, and `content/food.json` are written; props wait for the mission teams. Food here always does a job: it shows who pays, who shares, who is too worried to eat. The player never has to eat.
+Approved by oversight on 24 December. The mission lines, all eight stories and `content/food.json` are written; props wait for the mission teams. Food here always does a job: it shows who pays, who shares, who is too worried to eat. The player never has to eat.
 
 **Count:** 22 of 32 missions get a food moment. 13 already have one in words, 9 are new. The other 10 stay without on purpose.
 
@@ -161,5 +161,6 @@ One proud dish in each district, in `content/food.json`. Nobody marks it on the 
 
 ## 9. Still open
 
-- Stories 5 and 3, then 7 and 8.
+- None of the eight stories has been played yet; they pass the automated run-through.
+- Story 5 changed: the buyer from Dallas signs the order and adds twelve pounds of pastrami a month. It must come before Feld leaves (M19). In story 3 the printer's typo, "fired rice", makes the two cooks friends again.
 - Regulars wait for Gameplay's visit count.
