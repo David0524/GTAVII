@@ -1,6 +1,6 @@
 # The loading patch: one page for the review
 
-Branch claude/loading-74, on engine 9.4 (2dc7a0e1). Goes in after 9.4.1.
+Branch claude/loading-74, on engine 9.4.1 (be4d3a1).
 
 **What the player gets.** 28 to 30 MB waited for before first control instead of 118 (High; Low 20 instead of 31), the menu after 3 s instead of 7.7 at
 100 Mbit, and 0.9 MB when they come back after an update that changed only code. The full textures follow behind the menu: the total stays about the same.
@@ -17,6 +17,11 @@ Branch claude/loading-74, on engine 9.4 (2dc7a0e1). Goes in after 9.4.1.
 6. *vite.config.ts* `tools/load/rapierWasm.ts`: the physics wasm is a file instead of base64 text, same bytes.
 7. *main.ts*: three lines at `afterTitle`, one debug field, an import.
 `roomTextures.ts` and `bcEncode.ts` are in the branch but not in use (compressed rooms, waiting for interiors' yes).
+
+**What was checked**, on 9.4 with this patch (b1e18a7): 440 tests pass, 0 fail (2 known open neck items). A full New Game on High reaches play: WebGL2 28.2 MB
+waited for, WebGPU 28.8. Four street pictures against 9.4 are within the difference of two old runs, apart from the swaying figure; Low's three likewise.
+180 upload steps: WebGL2 median 0.6 ms, longest 7.4, 3 over 2 ms, 0.36 ms per MB; WebGPU 0.9, 4.7, 18, 0.58 (software renderer). Six swapped textures
+read back from WebGPU: 0 bytes differ from their files. 10 s without a connection: 82 quiet retries, everything in place afterwards.
 
 **Switches**: `?firsttex=0` loads as 9.4 does (rooms still start at 512). `?finetex=0` keeps the first files, `?bands=0` uploads whole. For good: take
 `tools/load/first.ts` out of the two build scripts and `rapierWasm()` out of vite.config.ts.
