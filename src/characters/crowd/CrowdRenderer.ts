@@ -23,10 +23,10 @@ import { CROWD_INDEX, NB, CROWD_SET, type BakeClip } from './bake';
 import { computeTemplate, type TemplateSpec, type TemplateResult } from './templateBuild';
 import { crowdMaterial, ATLAS_ROWS, CROWD_PALETTE, PALETTE_ACCENTS } from './crowdMaterial';
 import { occupantClass, OCCUPANT_CLASS_ROLE } from '../wardrobe/outfit';
-/** A palette index from a hash in [0,1): accents (the last PALETTE_ACCENTS) 8% in all, the rest even; not `avoid`. */
+/** A palette index from a hash in [0,1): accents (the last PALETTE_ACCENTS) 5% in all, the rest even; not `avoid`. */
 export function paletteIndex(u: number, avoid = -1): number {
   const n = CROWD_PALETTE.length, base = n - PALETTE_ACCENTS;
-  let k = u < 0.08 ? base + Math.floor((u / 0.08) * PALETTE_ACCENTS) : Math.floor(((u - 0.08) / 0.92) * base);
+  let k = u < 0.05 ? base + Math.floor((u / 0.05) * PALETTE_ACCENTS) : Math.floor(((u - 0.05) / 0.95) * base);
   if (k === avoid) k = (k + 5) % base;
   return Math.min(n - 1, k);
 }

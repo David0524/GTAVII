@@ -11,12 +11,13 @@
  *      normal, and the push is smoothed over the garment so it never creases.
  * The fitted mesh is a third skinned draw with its own textured material (colour, normal, roughness).
  */
+import { beltParts, sizeBuckle, type BeltLook } from './belt';
 import { releaseAfterUpload } from '../render/releaseTexture';
 import { SLICE_MS, runToEnd } from '../slice';
 import { fastTangentsSteps } from '../render/tangents';
 import * as THREE from 'three/webgpu';
 import { readContainer, formatReady } from '../format';
-import { vec4, varying, faceDirection, attribute, texture, positionGeometry, normalGeometry, normalView, normalMap, positionView, dFdx, dFdy, cross, dot, sign, length, fwidth, cos, atan, fract, floor, step, mix, max, mx_noise_float, smoothstep, sin, pow, abs, vec3, float, normalize, uv as uvNode } from 'three/tsl';
+import { vec4, varying, faceDirection, attribute, texture, positionGeometry, normalGeometry, normalView, normalMap, positionView, dFdx, dFdy, cross, dot, sign, length, fwidth, cos, atan, fract, floor, step, mix, max, mx_noise_float, smoothstep, sin, pow, abs, vec3, float, normalize, uv as uvNode, uniform, min } from 'three/tsl';
 import { fabricMaps } from '../render/materials';
 import { JOINTS } from '../rig';
 import { loadTexture, type QualityName } from '../../render/Textures';
@@ -121,6 +122,26 @@ function evictKit(id: string) {
 }
 export const kitsLoaded = () => [...READY.keys()].filter((id) => kitLoads.has(id));
 
+/** a pattern's repeat in metres, by id (1..12; wardrobe/kits.ts gives the wearer's own as a fraction of it) */
+export const PATTERN_REPEAT = [0.011, 0.011, 0.085, 0.022, 0.014, 0.045, 0.06, 0.012, 0.03, 0.01, 0.006, 0.005];
+const OLD_CLOTH = typeof location !== 'undefined' && location.search.includes('oldcloth');
+/** a draped kit's cloth per slot (1 top, 2 bottom, 3 outer), once: metres of cloth per atlas unit across and along, and its median luminance (linear) */
+function measureCloth(g: GarmentAsset, pos: Float32Array, u: { value: THREE.Vector3 }[]) {
+  const { idx, uv, slot, vcol } = g; if (!slot) return;
+  for (let k = 1; k <= 3; k++) {
+    let aa = 0, ab = 0, bb = 0, ac = 0, bc = 0; const lum: number[] = [];
+    for (let i = 0; i < idx.length; i += 3) { if (slot[idx[i]] !== k) continue; for (let c = 0; c < 3; c++) {
+      const a = idx[i + c], b = idx[i + ((c + 1) % 3)], du = ((uv[a * 2] - uv[b * 2]) / 65535) ** 2, dv = ((uv[a * 2 + 1] - uv[b * 2 + 1]) / 65535) ** 2, d = (pos[a * 3] - pos[b * 3]) ** 2 + (pos[a * 3 + 1] - pos[b * 3 + 1]) ** 2 + (pos[a * 3 + 2] - pos[b * 3 + 2]) ** 2;
+      aa += du * du; ab += du * dv; bb += dv * dv; ac += du * d; bc += dv * d; // d = x du + y dv, least squares
+    } }
+    const det = aa * bb - ab * ab; if (det <= 0) continue;
+    if (vcol) for (let v = 0; v < slot.length; v++) if (slot[v] === k) lum.push(0.2126 * lin1(vcol[v * 3]) + 0.7152 * lin1(vcol[v * 3 + 1]) + 0.0722 * lin1(vcol[v * 3 + 2]));
+    lum.sort((a, b) => a - b);
+    const x = (ac * bb - bc * ab) / det, y = (bc * aa - ac * ab) / det; if (x > 0 && y > 0) u[k - 1].value.set(Math.sqrt(x), Math.sqrt(y), Math.max(0.004, lum[Math.floor(lum.length * 0.6)] ?? 0.4));
+  }
+}
+const lin1 = (c: number) => ((c /= 255) <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+
 let MAT = new Map<string, THREE.Material>();
 /** cached per kit AND its maps: the warm-up draws a kit on 1x1 placeholder maps (same graph, same program); keyed by id
  *  alone, that placeholder material was then handed to every real build of the kit */
@@ -186,36 +207,57 @@ export function garmentMaterial(g: GarmentAsset) {
       // gcol.a = 0 keeps the texture (patterned ties, or ownColour kits)
       if (g.slot) {
         const gc = attribute('gcol', 'vec4'), g2 = attribute('gpat', 'vec3');
-        // woven/printed patterns over the recolour (gcol.w: 1 solid, 2 houndstooth, 3 plaid, 4 check, 5 pinstripe,
-        // 6 floral print, 7 geometric print), in rest-pose metres: front/back faces use x, side faces z
-        const pid = gc.w;
+        // woven/printed patterns over the recolour (gcol.w: id + a fraction for the repeat, wardrobe/kits.ts: 1 solid, 2 houndstooth, 3 plaid,
+        // 4 windowpane check, 5 pinstripe, 6 floral print, 7 geometric print, 8 shirt stripe, 9 stripes round, 10 denim, 11 tweed, 12 rib).
+        // A draped kit is laid out in the atlas as it was cut, so the pattern runs with the cloth, in metres of cloth (uniforms: metres per
+        // atlas unit and the cloth's mean luminance, per slot): stripes hang down the leg and turn with the sleeve. Other kits: rest-pose
+        // metres, front/back faces use x, side faces z
+        const pid = floor(gc.w.add(0.01)), pf = gc.w.sub(pid);
+        const flat = g.hung ? (() => { const c = [1, 2, 3].map(() => uniform(new THREE.Vector3(1.5, 1.5, 0.4))); mm.userData.cloth = c; return pk.z.lessThan(1.5).select(c[0], pk.z.lessThan(2.5).select(c[1], c[2])); })() : null;
         const sideW = smoothstep(0.55, 0.8, abs(normalGeometry.x));
-        const pu = mix(p.x, p.z, sideW), pv = p.y;
-        const sc = pid.lessThan(2.5).select(float(0.011), pid.lessThan(3.5).select(float(0.085), pid.lessThan(4.5).select(float(0.022), pid.lessThan(5.5).select(float(0.012), pid.lessThan(6.5).select(float(0.045), float(0.06))))));
-        const U = pu.div(sc), V = pv.div(sc), fu = fract(U), fv = fract(V);
+        const pu = flat ? uvNode().x.mul(flat.x) : mix(p.x, p.z, sideW), pv = flat ? uvNode().y.mul(flat.y) : p.y;
+        const pick = (v: number[]) => { let e: any = float(v[v.length - 1]); for (let i = v.length - 2; i >= 0; i--) e = pid.lessThan(i + 1.5).select(typeof v[i] === 'number' ? float(v[i]) : v[i], e); return e; };
+        const sc = pick(PATTERN_REPEAT).mul(pf.clamp(0, 0.4).div(0.4).add(0.6));
+        const U = pu.div(sc), V = pv.div(sc), fu = fract(U), fv = fract(V), eu = fwidth(U).max(1e-4), ev = fwidth(V).max(1e-4);
+        // a stripe's share of the pixel (a box filter): thin lines pale with distance and never break into dots
+        const line = (f: any, e: any, at: number, h: number) => { const d = abs(f.sub(at)); return min(d.add(e.mul(0.5)), float(h)).sub(max(d.sub(e.mul(0.5)), float(-h))).div(e).clamp(0, 1); };
         const chk = abs(floor(U).add(floor(V)).mod(2));
         // houndstooth: a 2x2 check whose squares grow diagonal teeth into their neighbours
         const tooth = step(fu.add(fv), float(1)).mul(step(float(0.5), fu.sub(fv).abs().oneMinus()));
         const hound = max(chk, tooth.mul(chk.oneMinus()).mul(step(float(0.5), fract(U.add(V).mul(0.5)))));
-        // plaid: two crossing bands at two widths (tartan-like), check: small even check
-        const bandU = smoothstep(0.42, 0.38, abs(fu.sub(0.5))).mul(0.55).add(smoothstep(0.06, 0.03, abs(fu.sub(0.12))).mul(0.6));
-        const bandV = smoothstep(0.42, 0.38, abs(fv.sub(0.5))).mul(0.55).add(smoothstep(0.06, 0.03, abs(fv.sub(0.12))).mul(0.6));
+        // plaid: two crossing bands at two widths (tartan-like)
+        const bandU = line(fu, eu, 0.5, 0.2).mul(0.55).add(line(fu, eu, 0.12, 0.045).mul(0.6)), bandV = line(fv, ev, 0.5, 0.2).mul(0.55).add(line(fv, ev, 0.12, 0.045).mul(0.6));
         const plaid = max(bandU, bandV).mul(0.75).add(bandU.mul(bandV).mul(0.25)).clamp(0, 1);
-        const pin = smoothstep(0.06, 0.02, abs(fu.sub(0.5)));
+        const pane = max(line(fu, eu, 0.5, 0.05), line(fv, ev, 0.5, 0.05)).mul(0.85);
+        const pin = line(fu, eu, 0.5, 0.04).mul(0.8), shirtStripe = line(fu, eu, 0.5, 0.16), hoop = line(fv, ev, 0.5, 0.22);
+        // tweed: a slubbed two-colour yarn; rib: fine lengthwise ridges in shade
+        const tweed = weave.mul(0.7).add(mx_noise_float(vec3(U, V, 0).mul(1.7)).mul(0.35)).clamp(0, 1).mul(0.6), rib = line(fu, eu, 0.5, 0.25).mul(0.35);
         // prints: floral (staggered blossoms of 5 petals with a dark eye), geometric (diamond lattice)
         const row = floor(V), su = U.add(row.mul(0.5)), cu = fract(su).sub(0.5), cv = fv.sub(0.5);
         const rr = cu.mul(cu).add(cv.mul(cv)).sqrt(), ang = atan(cv, cu);
         const petal = smoothstep(0.36, 0.3, rr.div(cos(ang.mul(5)).mul(0.25).add(0.75)));
         const flower = max(petal, smoothstep(0.09, 0.06, rr));
         const dia = abs(cu).add(abs(cv)), geo = smoothstep(0.32, 0.29, dia).sub(smoothstep(0.2, 0.17, dia)).max(smoothstep(0.08, 0.06, dia));
-        const pm = pid.lessThan(1.5).select(float(0), pid.lessThan(2.5).select(hound, pid.lessThan(3.5).select(plaid, pid.lessThan(4.5).select(chk, pid.lessThan(5.5).select(pin, pid.lessThan(6.5).select(flower, geo))))));
+        const pm = pick([0, hound, plaid, pane, pin, flower, geo, shirtStripe, hoop, 0, tweed, rib] as never);
         // fine patterns fade to their average where a pixel spans a repeat (no moiré at distance)
-        const aa = smoothstep(0.35, 1.0, length(fwidth(vec3(U, V, 0))));
+        const aa = smoothstep(0.35, 1.0, max(eu, ev));
         // (a solid fades to nothing: with 0.5 for every id < 4.5, solid cloth took half the pattern's second colour wherever
         // the side switch (x <-> z by normal.x) made U/V jump across a pixel: dark stripes along every sleeve and trouser
         // seam, board 120 items 6-7)
-        const pmA = mix(pm, pid.lessThan(1.5).select(float(0), pid.lessThan(4.5).select(float(0.5), float(0.3))), aa);
-        mm.colorNode = gc.w.greaterThan(0.5).select(mix(gc.xyz, g2, pmA), texture(g.maps.c, uvNode()).rgb);
+        const pmA = mix(pm, pick([0, 0.5, 0.35, 0.16, 0.064, 0.3, 0.3, 0.32, 0.44, 0, 0.3, 0.17]), aa);
+        let cloth = mix(gc.xyz, g2, pmA) as any;
+        if (flat && !OLD_CLOTH) {
+          // seams, plackets, pocket edges and the shade in the folds, from the kit's own colour map (the recolour threw them away: clay at 2 m)
+          const t = texture(g.maps.c, uvNode()).rgb, own = smoothstep(3.4, 3.2, pk.z).mul(smoothstep(0.45, 0.43, pf));
+          cloth = cloth.mul(mix(float(1), dot(t, vec3(0.2126, 0.7152, 0.0722)).div(flat.z).clamp(0.38, 1.15), own));
+          // yarn: the weave's hollows darker than its threads, and an uneven dye
+          const onCloth = smoothstep(3.5, 3.3, pk.z);
+          cloth = cloth.mul(weave.sub(0.5).mul(weaveFade).mul(0.42).add(mx_noise_float(vec3(pu, pv, pk.z).mul(23)).mul(0.035)).mul(onCloth).add(1));
+          // worn pale: denim down the thigh and at the knee, any cloth a little where the elbow and knee bend
+          const denim = pid.equal(10).select(float(1), float(0)), thigh = smoothstep(0.35, 0.95, abs(normalGeometry.z)).mul(mx_noise_float(p.mul(vec3(14, 5, 14))).mul(0.35).add(0.75));
+          cloth = mix(cloth, cloth.mul(1.5).add(0.03), denim.mul(thigh).mul(0.55).add(cr.clamp(0, 1).mul(0.08)));
+        }
+        mm.colorNode = gc.w.greaterThan(0.5).select(cloth, texture(g.maps.c, uvNode()).rgb);
         // polyester/satin sheen takes the cloth's own colour: an untinted 0.3 outweighed a dark tie's albedo (~0.03 linear)
         // ten to one and the guard's charcoal tie read as pale silver-blue (board 120). ?sheenwhite keeps the old
         if (!(typeof location !== 'undefined' && location.search.includes('sheenwhite'))) mm.sheenNode = vec3(sel(5).mul(0.3)).mul(gc.w.greaterThan(0.5).select(gc.xyz.mul(2.5).add(0.04).min(vec3(1)), vec3(1))).add(vec3(sel(0).mul(0.08)));
@@ -231,10 +273,12 @@ export function resetGarmentMaterials() { MAT = new Map(); }
 /** colour: the outfit's colour per tint slot (kits are then coloured from the outfit; null keeps the texture's colour) */
 export function garmentMesh(g: GarmentAsset, fit: FitResult, lift: number, skeleton: THREE.Skeleton, bindMatrix: THREE.Matrix4, colour?: (slot: number) => [number, number, number] | null, pattern?: (slot: number) => { id: number; c2: [number, number, number] } | null) { return runToEnd(garmentMeshSteps(g, fit, lift, skeleton, bindMatrix, colour, pattern)); }
 /** garmentMesh sliced for the staged build (slice.ts) */
-export function* garmentMeshSteps(g: GarmentAsset, fit: FitResult, lift: number, skeleton: THREE.Skeleton, bindMatrix: THREE.Matrix4, colour?: (slot: number) => [number, number, number] | null, pattern?: (slot: number) => { id: number; c2: [number, number, number] } | null): Generator<void, THREE.SkinnedMesh> {
+export function* garmentMeshSteps(g: GarmentAsset, fit: FitResult, lift: number, skeleton: THREE.Skeleton, bindMatrix: THREE.Matrix4, colour?: (slot: number) => [number, number, number] | null, pattern?: (slot: number) => { id: number; c2: [number, number, number] } | null, /** belt and buckle (build/belt.ts); null: as modelled */ belt?: BeltLook | null): Generator<void, THREE.SkinnedMesh> {
   let t0 = performance.now();
   const n = fit.pos.length / 3;
-  const pos = Float32Array.from(fit.pos); for (let v = 0; v < n; v++) pos[v * 3 + 1] += lift;
+  const pos = Float32Array.from(fit.pos), bp = belt ? beltParts(g) : null, cloth = bp && belt!.cloth && g.slot ? g.slot.indexOf(belt!.cloth) : -1;
+  if (bp && belt!.buckle) sizeBuckle(bp, pos, belt!.size);
+  for (let v = 0; v < n; v++) pos[v * 3 + 1] += lift;
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   geo.setAttribute('normal', new THREE.BufferAttribute(fit.nrm, 3));
@@ -245,7 +289,8 @@ export function* garmentMeshSteps(g: GarmentAsset, fit: FitResult, lift: number,
   // a kit's tie (slot 5) only when the outfit wears one (colour(5) null and no own colours = no tie)
   const noTie = !!(colour && g.slot && !colour(5)); // (nor braces, slot 6)
   const off = new Set<number>(colour && g.slot ? [5, 6].filter((s) => !colour(s)) : []);
-  const I = fit.idx ?? g.idx;
+  let I = fit.idx ?? g.idx;
+  if (bp && !belt!.buckle) { const out: number[] = []; for (let i = 0; i < I.length; i += 3) if (bp[I[i]] !== 2) out.push(I[i], I[i + 1], I[i + 2]); I = n < 65536 ? Uint16Array.from(out) : Uint32Array.from(out); }
   geo.setIndex(new THREE.BufferAttribute(off.size && (noTie || g.slot!.includes(6)) ? (() => { const out: number[] = []; for (let i = 0; i < I.length; i += 3) if (!off.has(g.slot![I[i]]) && !off.has(g.slot![I[i + 1]]) && !off.has(g.slot![I[i + 2]])) out.push(I[i], I[i + 1], I[i + 2]); return n < 65536 ? Uint16Array.from(out) : Uint32Array.from(out); })() : n < 65536 && fit.idx ? Uint16Array.from(I) : I, 1));
   // the lapel reads in close-up: its facing a touch lighter, and its free outer edge darker (the shadow a
   // real lapel's thickness casts on the front). Outer edge = lapel-island boundary not shared with the front.
@@ -267,6 +312,7 @@ export function* garmentMeshSteps(g: GarmentAsset, fit: FitResult, lift: number,
     const gc = new Float32Array(n * 4), gp = new Float32Array(n * 3), cache = new Map<number, [number, number, number] | null>(), pcache = new Map<number, { id: number; c2: [number, number, number] } | null>();
     for (let v = 0; v < n; v++) {
       if ((v & 255) === 0 && performance.now() - t0 > SLICE_MS) { yield; t0 = performance.now(); }
+      if (bp?.[v]) { const c = bp[v] === 1 ? belt!.band : belt!.buckle ?? belt!.band; gc[v * 4] = c[0]; gc[v * 4 + 1] = c[1]; gc[v * 4 + 2] = c[2]; gc[v * 4 + 3] = 1.45 /* (plain, and not shaded by the belt's own texels) */; continue; }
       const k = g.slot[v]; if (!cache.has(k)) cache.set(k, colour ? colour(k) : null);
       const c = cache.get(k);
       if (c) {
@@ -275,7 +321,7 @@ export function* garmentMeshSteps(g: GarmentAsset, fit: FitResult, lift: number,
         // (not on the tie, slot 5: its UV box is mostly the atlas background, so its mean said nothing about the tie's own
         // texels and the ratio lifted the guard's charcoal tie up to 1.8x, pale against a darker shirt: board 120)
         const r0 = g.vcol && k !== 5 ? L / Math.max(0.02, m) : 1, r = r0 < 0.45 ? 1 : Math.min(1.3, Math.max(0.7, r0)) ** 2.2;
-        const rr = r * lapelShade[v];
+        const rr = (g.hung && !OLD_CLOTH && k >= 1 && k <= 3 ? 1 : r) * lapelShade[v];
         gc[v * 4] = c[0] * rr; gc[v * 4 + 1] = c[1] * rr; gc[v * 4 + 2] = c[2] * rr; gc[v * 4 + 3] = 1;
         if (!pcache.has(k)) pcache.set(k, pattern ? pattern(k) : null);
         const pt = pcache.get(k);
@@ -284,11 +330,12 @@ export function* garmentMeshSteps(g: GarmentAsset, fit: FitResult, lift: number,
     }
     geo.setAttribute('gcol', new THREE.BufferAttribute(gc, 4));
     geo.setAttribute('gpat', new THREE.BufferAttribute(gp, 3));
-    geo.setAttribute('gslot', new THREE.BufferAttribute(Float32Array.from(g.slot), 1));
+    // (a cloth band shines as its cloth does, not as leather)
+    geo.setAttribute('gslot', new THREE.BufferAttribute(cloth < 0 ? Float32Array.from(g.slot) : Float32Array.from(g.slot, (k, v) => (bp![v] === 1 ? belt!.cloth : k)), 1));
   }
   if (performance.now() - t0 > 1) { yield; t0 = performance.now(); }
   if (g.fab && g.fab.length === n) {
-    geo.setAttribute('gfab', new THREE.BufferAttribute(Float32Array.from(g.fab), 1));
+    geo.setAttribute('gfab', new THREE.BufferAttribute(cloth < 0 ? Float32Array.from(g.fab) : Float32Array.from(g.fab, (k, v) => (bp![v] === 1 ? g.fab![cloth] : k)), 1));
     const cr = fit.crease ? Float32Array.from(fit.crease) : new Float32Array(n * 2);
     // cloth on the skirt bones has no knee or trouser-break folds (those are leg-joint creases)
     if (fit.skin) for (let v = 0; v < n; v++) { let sk = 0; for (let c = 0; c < 4; c++) if (fit.skin.sj[v * 4 + c] >= JOINTS.length) sk += fit.skin.sw[v * 4 + c]; cr[v * 2] *= 1 - sk; }
@@ -300,7 +347,9 @@ export function* garmentMeshSteps(g: GarmentAsset, fit: FitResult, lift: number,
   if (performance.now() - t0 > 1) { yield; t0 = performance.now(); }
   if (g.maps.n) yield* fastTangentsSteps(geo);
   geo.computeBoundingSphere();
-  const m = new THREE.SkinnedMesh(geo, garmentMaterial(g));
+  const mat = garmentMaterial(g), cu = mat.userData.cloth as { value: THREE.Vector3 }[] | undefined;
+  if (cu && !mat.userData.measured) { measureCloth(g, fit.pos, cu); mat.userData.measured = true; }
+  const m = new THREE.SkinnedMesh(geo, mat);
   m.name = `garment.${g.meta.id}`;
   m.bind(skeleton, bindMatrix);
   m.frustumCulled = false; m.castShadow = true; m.receiveShadow = true;

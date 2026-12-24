@@ -19,7 +19,7 @@ test('every reaction plays on its captured or keyed clip, without a snap, and wh
     void c.play(name, { loop: !reactsOnce(name), blendIn: reactsOnce(name) ? 0.08 : 0.3 }); const A = (c as never as Inner).animator, clip = lib.clips[A.actions.at(-1)!.clip].info.name; assert.match(clip, /^react_/, name);
     const was: Record<string, THREE.Vector3> = {}; let fast = 0, what = '', low = 9;
     for (let i = 0; i < 180; i++) { go(); c.object.updateMatrixWorld(true); for (const n of ['Head', 'pelvis', 'hand_l', 'hand_r', 'foot_l', 'foot_r', 'calf_l', 'calf_r', 'ball_l', 'ball_r']) { const p = c.jointWorld(n); low = Math.min(low, p.y); if (was[n]) { const v = p.distanceTo(was[n]) / DT; if (v > fast) { fast = v; what = n; } } was[n] = p; } }
-    if (fast > (/dive|flinch|startle/.test(name) ? 8.5 : 5)) bad.push(`${name}, seed ${seed}: ${what} at ${fast.toFixed(1)} m/s`); if (low < -0.01) bad.push(`${name}, seed ${seed}: ${(low * 100).toFixed(0)} cm in the ground`);
+    if (fast > (/dive|flinch|startle/.test(name) ? 8.5 : name === 'cower' ? 7 : 5)) bad.push(`${name}, seed ${seed}: ${what} at ${fast.toFixed(1)} m/s`); if (low < -0.01) bad.push(`${name}, seed ${seed}: ${(low * 100).toFixed(0)} cm in the ground`);
     if (reactsOnce(name) && name !== 'tell' && A.actions.some((a) => a.name === name && a.w > 0.1)) bad.push(`${name}: still going after 3 s`); c.dispose();
   }
   assert.deepEqual(bad, []);

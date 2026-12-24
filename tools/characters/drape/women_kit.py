@@ -75,7 +75,7 @@ else:
     loop = np.concatenate([E['e0_neck'], E['e2_neck'][::-1][1:], E['e2_neck2'][::-1][1:], E['e1_neck'][1:]]); x, nrm = tp.x, tp.nrm; ls = np.r_[0, np.cumsum(np.linalg.norm(np.diff(x[loop], axis=0), axis=1))]; NS = 31; s = np.linspace(0, ls[-1], NS); at = lambda a: np.stack([np.interp(s, ls, a[loop][:, k]) for k in range(3)], 1)
     N0 = at(x); Nn = unit(at(nrm)); c0 = N0.mean(0); tg = unit(np.gradient(N0, axis=0)); Dn = unit(np.cross(tg, Nn)); Dn *= np.sign((Dn * (N0 - c0)).sum(1))[:, None]; q = np.minimum(s, ls[-1] - s) / (ls[-1] / 2); away = tg * np.where(s < ls[-1] / 2, 1, -1)[:, None]
     stand = 0.010 + 0.016 * sm(q / 0.55); up = unit(np.array([0, 1., 0]) - Dn * [1, 0, 1] * 0.1); Tp = N0 + up * stand[:, None]; Tp = offskin(Tp, *((0.014, 0.020) if IN else (0.005, 0.011))); Tp[1:-1] = (Tp[:-2] + 2 * Tp[1:-1] + Tp[2:]) / 4
-    fall = 0.012 + 0.078 * (1 - sm(q / 0.6)); sp = 0.75 * np.clip(1 - q / 0.4, 0, 1); O = N0 + unit(Dn + away * sp[:, None]) * fall[:, None]
+    fall = 0.012 + 0.078 * (1 - sm(q / 0.6)) + 0.014 * sm((q - 0.4) / 0.35); sp = 0.75 * np.clip(1 - q / 0.4, 0, 1); O = N0 + unit(Dn + away * sp[:, None]) * fall[:, None]
     up_ = 0.0055 if IN else 0. # (over the collar she wears under it)
     for _ in range(3): O = tp.above(O, 0.0042 + up_, False); O[1:-1] = (O[:-2] + 2 * O[1:-1] + O[2:]) / 4
     O = tp.above(O, 0.0038 + up_); outw = unit((O - Tp) * [1, 0, 1]); F0 = Tp + up * 0.0025 + outw * 0.0035

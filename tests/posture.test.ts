@@ -33,3 +33,8 @@ test('nobody walks on bent knees: straight at the strike, giving a little under 
   }
   late.sort((a, b) => a - b); console.log(`${n} legs, before the heel comes up: middle ${late[late.length >> 1]}, worst ${late[late.length - 1]}`); assert.deepEqual(bad, []); assert.ok(late[late.length >> 1] <= 12);
 });
+
+test('no hand hangs inside the hips: every free arm passes outside them, walking and standing', async () => {
+  const out = execFileSync('npx', ['tsx', 'tools/characters/arm-clear.ts', '--json'], { encoding: 'utf8', maxBuffer: 1 << 26 }), rows = JSON.parse(out.slice(out.indexOf('['))) as { who: string; do: string; hip: number; hand: number }[];
+  assert.ok(rows.length >= 40); assert.deepEqual(rows.filter((r) => r.hand < r.hip).map((r) => `${r.who}, ${r.do}: hand ${r.hand} cm from the middle, the hip's side at ${r.hip}`), []);
+});

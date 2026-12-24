@@ -13,13 +13,14 @@ import { mixWeights } from './garmentFit';
 const OLD_FOLLOW = typeof location !== 'undefined' && location.search.includes('oldfollow');
 export const OLD_SKIN_HIDE = typeof location !== 'undefined' && location.search.includes('oldskinhide');
 /** cloth this far in front of the skin covers it, or this far behind it (the skin already came through) */
+const OLD_COLLAR = typeof location !== 'undefined' && location.search.includes('collarflecks'), COLLAR_GAP = 0.008;
 const OVER = 0.06, BEHIND = 0.05, SIDE = 0.02;
 
 /** tint: covered skin that stays drawn (a triangle half under) takes the cloth's colour and kind (crowd templates: the shirt's simplified
  *  shoulder and armpit sink into it here and there, and it read as holes) */
 export function hideSkinUnder(main: GeoArrays, joints: Float32Array, tint = false) { const g = hideSkinUnderSteps(main, joints, undefined, tint); for (;;) { const r = g.next(); if (r.done) return r.value; } }
 /** kit: cloth drawn as a mesh of its own (the leads and the cast), its positions lifted by `lift` to stand with main's */
-export function* hideSkinUnderSteps(main: GeoArrays, joints: Float32Array, kit?: { pos: Float32Array; nrm: Float32Array; idx: ArrayLike<number>; lift: number; /** its bone weights (0..1), for the skin under it */ sj?: ArrayLike<number>; sw?: ArrayLike<number>; /** leave the legs alone below this height: a skirt swings clear of them */ minY?: number; /** a woman's draped kit */ openNeck?: boolean }, tint = false): Generator<void, { dropped: number; tucked: number }> {
+export function* hideSkinUnderSteps(main: GeoArrays, joints: Float32Array, kit?: { pos: Float32Array; nrm: Float32Array; idx: ArrayLike<number>; lift: number; /** its bone weights (0..1), for the skin under it */ sj?: ArrayLike<number>; sw?: ArrayLike<number>; /** leave the legs alone below this height: a skirt swings clear of them */ minY?: number; /** a woman's draped kit */ openNeck?: boolean; /** where a head of its own meets our neck (height) */ seam?: (x: number, z: number) => number }, tint = false): Generator<void, { dropped: number; tucked: number }> {
   const n = main.vertexCount, I = main.index, cell = 0.05; let P = main.position, N = main.normal, t0 = performance.now();
   if (kit) { const m = kit.pos.length; P = new Float32Array(n * 3 + m); P.set(main.position); P.set(kit.pos, n * 3); for (let i = n * 3 + 1; i < P.length; i += 3) P[i] += kit.lift; N = new Float32Array(n * 3 + m); N.set(main.normal); N.set(kit.nrm, n * 3); }
   const cloth: number[] = [], grid = new Map<number, number[]>();
@@ -52,6 +53,22 @@ export function* hideSkinUnderSteps(main: GeoArrays, joints: Float32Array, kit?:
     }
     return false;
   };
+  /** how far the nearest cloth lies over the skin here, the inmost layer, any side of it (m; under 0 = the skin is through it) */
+  const inmost = (x: number, y: number, z: number, dx: number, dy: number, dz: number) => {
+    let best = Infinity, last = -1;
+    for (let s = -0.03; s <= 0.031; s += 0.02) {
+      const k = key(Math.floor((x + dx * s) / cell), Math.floor((y + dy * s) / cell), Math.floor((z + dz * s) / cell)); if (k === last) continue; last = k;
+      for (const t of grid.get(k) ?? []) {
+        const a = cloth[t] * 3, b = cloth[t + 1] * 3, c = cloth[t + 2] * 3;
+        const e1x = P[b] - P[a], e1y = P[b + 1] - P[a + 1], e1z = P[b + 2] - P[a + 2], e2x = P[c] - P[a], e2y = P[c + 1] - P[a + 1], e2z = P[c + 2] - P[a + 2];
+        const px = dy * e2z - dz * e2y, py = dz * e2x - dx * e2z, pz = dx * e2y - dy * e2x, det = e1x * px + e1y * py + e1z * pz; if (Math.abs(det) < 1e-14) continue;
+        const tx = x - P[a], ty = y - P[a + 1], tz = z - P[a + 2], u = (tx * px + ty * py + tz * pz) / det; if (u < -0.02 || u > 1.02) continue;
+        const qx = ty * e1z - tz * e1y, qy = tz * e1x - tx * e1z, qz = tx * e1y - ty * e1x, w = (dx * qx + dy * qy + dz * qz) / det; if (w < -0.02 || u + w > 1.02) continue;
+        const d = (e2x * qx + e2y * qy + e2z * qz) / det; if (d > -0.025 && d < best) best = d;
+      }
+    }
+    return best;
+  };
   // the neck and the shoulders' top stay under a collar (assemble's keepNeck): the head's stitch lands on them
   const neckY = joints[JI.neck_01 * 3 + 1] - 0.07, minY = kit?.minY ?? -1, arms = new Set([JI.upperarm_l, JI.upperarm_r, JI.lowerarm_l, JI.lowerarm_r]);
   const under = new Int8Array(n).fill(-1); let coverAt: [number, number, number] | null = null;
@@ -82,6 +99,18 @@ let c = 0; for (const [sx, sy, sz] of [[ax, 0, az], [-ax, 0, -az], [bx, by, bz],
     I[o++] = a; I[o++] = b; I[o++] = c;
   }
   if (o < I.length) { main.index = I.slice(0, o); main.triangleCount = o / 3; }
+  // the neck and shoulder tops, which stay whole for the head's stitch: where a collar lies on them or in them they sink under its inmost layer
+  // (skin came through the shirt collar in brown flecks on every wider neck). None within 4 cm of where the head begins. ?collarflecks
+  if (kit && !OLD_COLLAR) {
+    const nj = joints[JI.neck_01 * 3 + 1], seen = new Set<number>(), deep = new Map<number, number>();
+    for (let i = 0; i < o; i++) {
+      const v = I[i], y = P[v * 3 + 1]; if (seen.has(v)) continue; seen.add(v);
+      if (main.m1[v * 4] !== KIND.skin || tuck.has(v) || y < neckY - 0.06 || y > nj + 0.045 || (kit.seam && y > kit.seam(P[v * 3], P[v * 3 + 2]) - 0.02) || arms.has(main.skinIndex[v * 4])) continue;
+      if ((i & 63) === 0 && performance.now() - t0 > SLICE_MS) { yield; t0 = performance.now(); }
+      const d = inmost(P[v * 3], y, P[v * 3 + 2], N[v * 3], N[v * 3 + 1], N[v * 3 + 2]); if (d < COLLAR_GAP) deep.set(v, (COLLAR_GAP - d) * Math.min(1, (nj + 0.045 - y) / 0.03, kit.seam ? (kit.seam(P[v * 3], P[v * 3 + 2]) - 0.02 - y) / 0.02 : 1));
+    }
+    for (const [v, d] of deep) for (let k = 0; k < 3; k++) main.position[v * 3 + k] -= N[v * 3 + k] * d;
+  }
   for (const v of tuck) for (let k = 0; k < 3; k++) main.position[v * 3 + k] -= N[v * 3 + k] * 0.022;
   // what is covered and still drawn moves with its cover, so no pose brings it through (garmentFit.ts mixWeights)
   if (!OLD_FOLLOW) for (const v of tuck) {

@@ -277,7 +277,7 @@ export class Animator {
       // (the missions and the sim give a man 2.3 s to get up; filmed people took 2.4 to 3.3)
       if (name === 'get_up_prone') a.speed *= Math.max(1, Math.min(1.35, this.lib.clips[a.clip].info.duration / 2.45));
       (a as any).blendIn = opts.blendIn ?? 0.25; a.hold = opts.hold;
-      if (rc && !re.once) { a.soft = 0; (a as { blendIn?: number }).blendIn = Math.max(0.55, opts.blendIn ?? 0); }
+      if (rc && !re.once) { a.soft = 0; (a as { blendIn?: number }).blendIn = Math.max(0.75, opts.blendIn ?? 0); }
       this.actions.push(a);
       if (a.loop) { /* looping actions resolve when replaced or stopped */ }
     });
@@ -735,16 +735,22 @@ export class Animator {
     let l = this.grounded && !crouch ? 1 - moveW * Math.min(1, gait.sprint) : 0, free = 1 - Math.max(this.gun.readyW, this.gun.aimW); for (const a of this.actions) free *= 1 - Math.min(1, a.w);
     w *= free; l *= free; this.hangW += (w - this.hangW) * 0.25; this.liftW += (l - this.liftW) * 0.25; w = this.hangW;
     // a bag in the left hand is carried clear of a skirt (it hung through the cloth on the captured walks and stands)
-    const clear = this.p.skirt && this.p.carry === 'bag' && this.grounded ? free : 0; if (w < 0.01 && this.liftW < 0.01 && clear < 0.01) return;
+    const clear = this.p.skirt && this.p.carry === 'bag' && this.grounded ? free : 0;
+    // and no free arm hangs into the hips: with narrow shoulders the filmed one ended in the thigh, hand and all. From the shoulder to a hand's breadth outside the hip, at least this far out
+    const held = this.walk >= 0 && (this.lib.clips[this.walk].info as { arms?: string }).arms === 'held' ? 1 - moveW : 1, out0 = this.walk >= 0 && this.grounded && !crouch ? free * held : 0;
+    // (the upper arm gives the room, as elbows do; the forearm goes on hanging within 6 degrees of straight down)
+    const bone = (a: number, b: number) => Math.hypot(J[a * 3] - J[b * 3], J[a * 3 + 1] - J[b * 3 + 1], J[a * 3 + 2] - J[b * 3 + 2]), room = J[JI.thigh_l * 3] + HIP_FLESH + girth * 0.35 - J[JI.upperarm_l * 3];
+    const leastFore = Math.min(0.088, Math.max(0.02, room)), leastUp = Math.min(0.235 + Math.max(0, girth - 0.05) * 3, Math.max(0.05, (room - bone(JI.lowerarm_l, JI.hand_l) * leastFore) / bone(JI.upperarm_l, JI.lowerarm_l)));
+    if (w < 0.01 && this.liftW < 0.01 && clear < 0.01 && out0 < 0.01) return;
     for (let i = 0; i < 4; i++) QT[i] = out.q[JI.pelvis * 4 + i];
     for (const j of [JI.spine_01, JI.spine_02, JI.spine_03]) mulQ(QT, QT, 0, out.q, j * 4);
     for (const s of [1, -1]) {
       const cl = s > 0 ? JI.clavicle_l : JI.clavicle_r, up = s > 0 ? JI.upperarm_l : JI.upperarm_r, lo = s > 0 ? JI.lowerarm_l : JI.lowerarm_r, ha = s > 0 ? JI.hand_l : JI.hand_r;
       // (the collarbones let down a little: raised, they put the shoulders level with the chin; oversight on board 184)
-      rotLocal(out, cl, 0, 0, s * ARM_HANG.lift * this.liftW); const bag = s > 0 ? clear : 0; if (w < 0.01 && bag < 0.01) continue; mulQ(QP, QT, 0, out.q, cl * 4);
-      for (const [j, child, want, off] of [[up, lo, ARM_HANG.upper + girth * 0.6, 0.27], [lo, ha, ARM_HANG.fore + girth * 0.3, 0.16]] as const) {
+      rotLocal(out, cl, 0, 0, s * ARM_HANG.lift * this.liftW); const bag = s > 0 ? clear : 0; if (w < 0.01 && bag < 0.01 && out0 < 0.01) continue; mulQ(QP, QT, 0, out.q, cl * 4); let gave = 0; // (how far the upper arm was moved out: the forearm does not go with it)
+      for (const [j, child, want, off, least] of [[up, lo, ARM_HANG.upper + girth * 0.6, 0.27, leastUp], [lo, ha, ARM_HANG.fore + girth * 0.3, 0.16, leastFore]] as const) {
         mulQ(QC, QP, 0, out.q, j * 4); rotV(VD, QC, J[child * 3] - J[j * 3], J[child * 3 + 1] - J[j * 3 + 1], J[child * 3 + 2] - J[j * 3 + 2]);
-        const side = Math.atan2(VD[0] * s, Math.max(0.02, -VD[1])), own = (want - side) * w, d = (own + Math.max(0, off + girth * 0.4 - side - own) * bag) * s; // (+ = away from the body)
+        const side = Math.atan2(VD[0] * s, Math.max(0.02, -VD[1])), own = (want - side) * w, clearBag = Math.max(0, off + girth * 0.4 - side - own) * bag, rule = (j === up ? Math.max(0, least - side - own) : Math.max(least, side - gave) - side - own) * out0, add = bag > 0.01 ? Math.max(clearBag, rule) : rule, d = (own + add) * s; if (j === up) gave = add - Math.min(add, clearBag); // (+ = away from the body)
         // turned about the body's forward axis: local' = parent^-1 . Rz(d) . parent . local
         const c = Math.cos(d / 2), n = Math.sin(d / 2); rotV(VD, [-QP[0], -QP[1], -QP[2], QP[3]], 0, 0, 1);
         QR[0] = VD[0] * n; QR[1] = VD[1] * n; QR[2] = VD[2] * n; QR[3] = c;
@@ -945,7 +951,7 @@ const FT = [[0, 0, 0, 0, 0, 0, 1], [0, 0, 0, 0, 0, 0, 1]], QI = [0, 0, 0, 1];
 const dist3 = (a: number, b: number) => { const x = FP[a * 3] - FP[b * 3], y = FP[a * 3 + 1] - FP[b * 3 + 1], z = FP[a * 3 + 2] - FP[b * 3 + 2]; return Math.sqrt(x * x + y * y + z * z); };
 const legLen = (th: number, ca: number, fo: number) => dist3(th, ca) + dist3(ca, fo);
 /** how far the fingers close up beside the middle one, and how far a free wrist hangs toward the palm (rad) */
-const TOGETHER = 0.85, WRIST_IN = 0.24, /** how far a heavy man leans his chest back (rad) */ BELLY = 0.12;
+const TOGETHER = 0.85, WRIST_IN = 0.24, /** how far a heavy man leans his chest back (rad) */ BELLY = 0.12, /** from the hip joint out past the thigh's flesh to the middle of a hand (m) */ HIP_FLESH = 0.16;
 /** p.q[j] = p.q[j] * rotation by a about the unit axis ax */
 const rotLocalAfter = (p: Pose, j: number, ax: number[], a: number) => { const n = Math.sin(a / 2); QI[0] = ax[0] * n; QI[1] = ax[1] * n; QI[2] = ax[2] * n; QI[3] = Math.cos(a / 2); mulQ(QC, p.q, j * 4, QI, 0); for (let c = 0; c < 4; c++) p.q[j * 4 + c] = QC[c]; };
 /** knee flexion for a hip-to-ankle distance L, thigh A and shin B */

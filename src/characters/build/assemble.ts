@@ -5,6 +5,7 @@
  *   hair draw: scalp/hair shells, long-hair curtains, facial hair, brows and lashes.
  * Pure data; runs on the main thread or in a worker.
  */
+import { beltLook, beltParts, sizeBuckle } from './belt';
 import { hideSkinUnder, OLD_SKIN_HIDE } from './skinHide';
 import type { BodyModel, BodyShape } from '../body/BodyModel';
 import type { Appearance } from '../body/appearance';
@@ -58,7 +59,7 @@ const OLD_NECK_NRM = typeof location !== 'undefined' && location.search.includes
 const TK = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('tuck')?.split(',').map(Number) : undefined, TUCK_A = TK?.[0] ?? 0.006, TUCK_B = TK?.[1] ?? 0.01;
 /** how far under the head's ring our wider neck eases in to it (m) */
 const NECK_PULL = typeof location !== 'undefined' && location.search.includes('neckpull=') ? +new URLSearchParams(location.search).get('neckpull')! / 1000 : 0.04;
-const NRM_R = (typeof location !== 'undefined' && +(new URLSearchParams(location.search).get('nrmr') ?? 0) || 80) / 1000; // (how far below the ring our neck's normals turn level: over 15 mm the shading broke at the join, 15 dE on an open collar; over 80 it is 1 to 4)
+const NRM_R = (typeof location !== 'undefined' && +(new URLSearchParams(location.search).get('nrmr') ?? 0) || 120) / 1000; // (how far below the ring our neck's normals turn level: over 15 mm the shading broke at the join, 15 dE on an open collar; over 120 it is 1 to 4)
 const NECK_TUCK_OFF = typeof location !== 'undefined' && location.search.includes('oldneck');
 /** the strand hair LOD (hairNear) at LOD 0: off on Low (perf: 49-97 MB retained, the heap budget's largest new holder); set by the
  *  factory on the main thread and by its workers' init message */
@@ -395,7 +396,8 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
   if (opts.kit) {
     const { g, colour } = opts.kit, ids = new Set<number>(); const bi = model.indices('body', 0); for (let i = 0; i < bi.length; i++) ids.add(model.splitSrc[bi[i]]);
     const fit = fitGarment(g, { pos: shape.pos, nrm: F.normals.get('body')!, joints: Float32Array.from(shape.joints), ids: Int32Array.from(ids), skinJ: model.skinJ, skinW: model.skinW }, opts.kit.style ?? {});
-    const idx = (opts.kit.lod >= 3 ? g.idx_l3 : opts.kit.lod >= 2 ? g.idx_l2 : null) ?? fit.idx ?? g.idx;
+    const belt = beltLook(outfit), bp = belt ? beltParts(g) : null; if (bp && belt!.buckle) sizeBuckle(bp, fit.pos, belt!.size);
+    let idx = (opts.kit.lod >= 3 ? g.idx_l3 : opts.kit.lod >= 2 ? g.idx_l2 : null) ?? fit.idx ?? g.idx; if (bp && !belt!.buckle) idx = idx.filter((_: number, i: number) => bp[idx[i - (i % 3)]] !== 2) as typeof idx;
     const vc = g.vcol, sl = g.slot;
     // the kit's own luminance per slot (folds, seams, buttons) modulates the outfit's fabric colour
     const lum = (v: number) => vc ? (0.2126 * vc[v * 3] + 0.7152 * vc[v * 3 + 1] + 0.0722 * vc[v * 3 + 2]) / 255 : 0.5;
@@ -407,7 +409,7 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
     let outerN = 0; if (sl) for (let v = 0; v < sl.length; v++) if (sl[v] === 3) outerN++; const watch = outerN > 0 && outerN < 100;
     const emit = (v: number) => {
       let o = map.get(v); if (o !== undefined) return o;
-      const k = sl ? sl[v] : 3, base = watch && k === 3 ? [0.05, 0.035, 0.025] as [number, number, number] : colour(k), m = mean.get(k)!, r0 = lum(v) / Math.max(0.02, m[0] / m[1]), r = r0 < 0.45 ? 1 : Math.min(1.3, Math.max(0.7, r0)); // far darker than its slot: a hole or gutter in the texture, not shading
+      const k = sl ? sl[v] : 3, base = watch && k === 3 ? [0.05, 0.035, 0.025] as [number, number, number] : bp?.[v] ? (bp[v] === 1 ? belt!.band : belt!.buckle ?? belt!.band) : colour(k), m = mean.get(k)!, r0 = lum(v) / Math.max(0.02, m[0] / m[1]), r = r0 < 0.45 ? 1 : Math.min(1.3, Math.max(0.7, r0)); // far darker than its slot: a hole or gutter in the texture, not shading
       const denim = k === 2 && outfit.bottom.kind === 'jeans' && lod <= 1;
       const c: [number, number, number] = base ? [base[0] * r, base[1] * r, base[2] * r] : vc ? [s2l(vc[v * 3]), s2l(vc[v * 3 + 1]), s2l(vc[v * 3 + 2])] : [0.2, 0.2, 0.2];
       for (let q = 0; q < 4; q++) { sj[q] = (fit.follow?.sj ?? g.sj)[v * 4 + q]; sw[q] = fit.follow ? fit.follow.sw[v * 4 + q] : g.sw[v * 4 + q] / 255; }

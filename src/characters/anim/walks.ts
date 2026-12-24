@@ -13,8 +13,10 @@ export function trait(p: Personality, k = 0) {
 }
 /** how likely each walk is for this person (0: never) */
 const old = (p: Personality) => (p.age > 68 ? 1 : p.age > 58 ? (p.age - 58) / 10 : 0);
+/** The heavy walk (chest up over the belly) waits for oversight's word: until then heavy people, Nick too, walk like anybody else. ?heavywalk shows it. */
+export const HEAVY = typeof location !== 'undefined' && location.search.includes('heavywalk');
 /** 0..1: a heavy person */
-export const heavy = (p: { weight?: number }) => Math.min(1, Math.max(0, ((p.weight ?? 0.45) - 0.56) / 0.1));
+export const heavy = (p: { weight?: number }) => (HEAVY ? Math.min(1, Math.max(0, ((p.weight ?? 0.45) - 0.56) / 0.1)) : 0);
 const man = (p: Personality) => (p.sex === 'f' ? 0 : 1);
 /**
  * Nine in ten walk upright and differ in pace, step and arms; the men mostly on two real walkers (ACCAD), who were not playing anybody. A stoop only past 65, and slight. The acted
@@ -55,7 +57,7 @@ export function pickWalk(lib: AnimLibrary, p: Personality): number {
 }
 
 /** The leads' own walks, after their sheets: Teddy "unhurried patrol pace", Delphine "a long, unbroken stride that eats blocks", Nick "a slow, heavy, rolling walk". */
-export const LEAD_WALK: Record<string, string> = { 'char.teddy_arce': 'walk_man_a', 'char.delphine_moore': 'walk_proud', 'char.nick_varelas': 'walk_heavy' };
+export const LEAD_WALK: Record<string, string> = { 'char.teddy_arce': 'walk_man_a', 'char.delphine_moore': 'walk_proud', 'char.nick_varelas': HEAVY ? 'walk_heavy' : 'walk_neutral' };
 
 /** A cast sheet's words for how somebody walks, as one of the captured walks. The first that fits; '' if the words say nothing of it. */
 export function walkFromWords(words: string): string {
@@ -63,8 +65,8 @@ export function walkFromWords(words: string): string {
   if (is(/\bcane\b|\bstick\b/)) return 'walk_cane_r';
   if (is(/limp/)) return 'walk_limp_l';
   if (is(/swagger|strut/)) return 'walk_proud';
-  if (is(/waddle|sweating/)) return 'walk_heavy';
-  if (is(/heavy|plod|rolling|bow-legged/)) return 'walk_heavy';
+  if (is(/waddle|sweating/)) return HEAVY ? 'walk_heavy' : 'walk_neutral';
+  if (is(/heavy|plod|rolling|bow-legged/)) return HEAVY ? 'walk_heavy' : 'walk_neutral';
   if (is(/shuffl|flat-footed/)) return 'walk_shuffle';
   if (is(/stiff/)) return 'walk_reserved';
   if (is(/bounc|springy/)) return 'walk_man_b';

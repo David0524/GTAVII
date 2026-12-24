@@ -2,6 +2,7 @@
  * Posture in numbers, from the side: standing and walking, person by person, beside each body's own bind pose.
  *   npx tsx tools/characters/posture.ts [--seeds 1,2,3] [--speed 1.3]
  * trunk: hip joints to the base of the neck, degrees forward of vertical. head: neck base to the head joint, forward. ear: how far the head joint is ahead of the shoulder joints (cm).
+ * arm: the upper arms out from straight down (degrees, mean). wrist: how far each wrist hangs outside its shoulder (cm). knees, feet: how far apart (cm).
  * pelvis: its turn from the bind pose, forward. knee: the least bend in the stride. hip: hips ahead (+) of the ankles standing, cm.
  */
 import fs from 'node:fs';
@@ -16,7 +17,7 @@ const body = new BodyModel(rd('body.bin')), lib = new AnimLibrary(); lib.addCont
 type P = (n: string) => InstanceType<typeof THREE.Vector3>; const deg = 57.2958, V = THREE.Vector3;
 const measure = (p: P, pelvis?: InstanceType<typeof THREE.Quaternion>) => {
   const mid = (a: string) => p(`${a}_l`).clone().add(p(`${a}_r`)).multiplyScalar(0.5), hip = mid('thigh'), sh = mid('upperarm'), an = mid('foot'), neck = p('neck_01'), head = p('Head'), lean = (a: InstanceType<typeof V>, b: InstanceType<typeof V>) => Math.atan2(b.z - a.z, b.y - a.y) * deg;
-  return { trunk: lean(hip, neck), low: lean(p('spine_01'), p('spine_03')), up: lean(p('spine_03'), neck), head: lean(neck, head), ear: (head.z - sh.z) * 100, hip: (hip.z - an.z) * 100, sh: (sh.z - hip.z) * 100, elbow: Math.acos(Math.max(-1, Math.min(1, p('lowerarm_r').clone().sub(p('upperarm_r')).normalize().dot(p('hand_r').clone().sub(p('lowerarm_r')).normalize())))) * deg, arm: lean(p('lowerarm_r'), p('upperarm_r')) * -1, track: (p('foot_l').x - p('foot_r').x) * 100, footL: p('foot_l').y, footR: p('foot_r').y, pelvis: pelvis ? Math.atan2(new V(0, 1, 0).applyQuaternion(pelvis).z, new V(0, 1, 0).applyQuaternion(pelvis).y) * deg : 0 };
+  return { trunk: lean(hip, neck), low: lean(p('spine_01'), p('spine_03')), up: lean(p('spine_03'), neck), head: lean(neck, head), ear: (head.z - sh.z) * 100, hip: (hip.z - an.z) * 100, sh: (sh.z - hip.z) * 100, arm: (Math.atan2(p('lowerarm_l').x - p('upperarm_l').x, p('upperarm_l').y - p('lowerarm_l').y) - Math.atan2(p('lowerarm_r').x - p('upperarm_r').x, p('upperarm_r').y - p('lowerarm_r').y)) / 2 * deg, wrist: (Math.abs(p('hand_l').x - p('hand_r').x) - Math.abs(p('upperarm_l').x - p('upperarm_r').x)) * 50, knees: Math.abs(p('calf_l').x - p('calf_r').x) * 100, feet: Math.abs(p('foot_l').x - p('foot_r').x) * 100, elbow: Math.acos(Math.max(-1, Math.min(1, p('lowerarm_r').clone().sub(p('upperarm_r')).normalize().dot(p('hand_r').clone().sub(p('lowerarm_r')).normalize())))) * deg, arm: lean(p('lowerarm_r'), p('upperarm_r')) * -1, track: (p('foot_l').x - p('foot_r').x) * 100, footL: p('foot_l').y, footR: p('foot_r').y, pelvis: pelvis ? Math.atan2(new V(0, 1, 0).applyQuaternion(pelvis).z, new V(0, 1, 0).applyQuaternion(pelvis).y) * deg : 0 };
 };
 type M = ReturnType<typeof measure>; const f1 = (m: M) => Object.fromEntries(Object.entries(m).map(([k, v]) => [k, +v.toFixed(1)])), mean = (a: M[]) => Object.fromEntries(Object.keys(a[0]).map((k) => [k, a.reduce((s, m) => s + m[k as keyof M], 0) / a.length])) as M;
 const rows: Record<string, unknown>[] = [];

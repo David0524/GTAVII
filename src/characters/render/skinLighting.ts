@@ -26,13 +26,19 @@ const SKIN_NR = 0.1;
 /** ?deepwrap=: the deep-skin wrap's strength (0 = off) */
 const DEEP_WRAP = typeof location !== 'undefined' && location.search.includes('deepwrap=') ? +new URLSearchParams(location.search).get('deepwrap')! : 0.5;
 const DARK_SPEC = typeof location !== 'undefined' && location.search.includes('darkspec0') ? 0 : 0.25; // 0.6 read as oiled plastic on Odessa (board 101)
+/** ?orangeedge: the narrow red wrap. It drew an orange line round every shadow under a lamp; light carried through skin is wider and, at arm's length,
+ *  only a little redder than the skin itself (docs/refs/faces.md 2.3: 1.8 mm red against 1.0 and 0.65) */
+const OLD_EDGE = typeof location !== 'undefined' && location.search.includes('orangeedge');
 const NO_SKIN_LIGHT = typeof location !== 'undefined' && location.search.includes('noskinlight');
 /** Set before the first frame when the frame is drawn through a pass with an `sss` MRT target (skinSSS.ts): skin
  *  materials then write their weight to it. Off by default: an mrtNode on a material rendered straight to the
  *  canvas replaces its colour output. */
 export const skinMRT = { enabled: false };
 
+import { outdoors, roomIndirect, roomKey } from './roomLight';
 type N = any;
+/** ?roomlight: skin takes a room's own light (roomLight.ts); off until interiors' lightAt answers in the game */
+const ROOM_LIGHT = typeof location !== 'undefined' && location.search.includes('roomlight');
 
 class SkinLightingModel extends (THREE as any).PhysicalLightingModel {
   // the sky fill's sheen on skin: with no environment map (night streets, the close-up set) skin gets no indirect specular
@@ -41,6 +47,7 @@ class SkinLightingModel extends (THREE as any).PhysicalLightingModel {
   // share of the irradiance, toward grazing, weighted to dark albedo like the direct lobes' lift (GTA/RDR night rim); low
   // light only (eyeLight): by day it doubled Odessa's face and greyed it
   indirect(builder: any) {
+    if (ROOM_LIGHT) { roomIndirect(builder); this.direct({ ...roomKey(), reflectedLight: builder.context.reflectedLight }, builder, true); }
     super.indirect(builder);
     const m = builder.material as SkinNodeMaterial;
     const { irradiance, reflectedLight } = builder.context;
@@ -58,7 +65,8 @@ class SkinLightingModel extends (THREE as any).PhysicalLightingModel {
     const hue: N = OLD_ASHEN ? vec3(1) : mix(vec3(1), diffuseContribution.div(diffuseContribution.r.max(diffuseContribution.g).max(diffuseContribution.b).max(1e-4)), 0.85);
     reflectedLight.indirectSpecular.addAssign(vec3(irradiance).mul(hue).mul(fr).mul(dark.mul(0.75).add(0.25)).mul(sw).mul(RIM_K).mul(float(1).sub(smoothstep(0.15, 0.6, eyeLight))));
   }
-  direct({ lightDirection, lightColor, reflectedLight }: { lightDirection: N; lightColor: N; reflectedLight: N }, builder: any) {
+  direct({ lightDirection, lightColor, reflectedLight }: { lightDirection: N; lightColor: N; reflectedLight: N }, builder: any, fromRoom = false) {
+    if (ROOM_LIGHT && !fromRoom) lightColor = outdoors(lightColor);
     const m = builder.material as SkinNodeMaterial;
     const sw: N = NO_SKIN_LIGHT ? float(0) : (m.skinWeightNode ?? float(1));
     // curvature (1/m) from screen derivatives of the geometric normal and position; 0..1 over
@@ -78,7 +86,7 @@ class SkinLightingModel extends (THREE as any).PhysicalLightingModel {
     // skin shows as soft form in the shade rather than a red edge). Without it Odessa's shadow side went flat black
     // while the lit side was fine (oversight on board 113/114). Weighted to dark albedo: light skin is unchanged
     const darkW = float(1).sub(smoothstep(0.04, 0.2, diffuseContribution.dot(vec3(0.3, 0.6, 0.1)))).mul(sw);
-    const wrap = c01.mul(c01).mul(vec3(0.12, 0.04, 0.015)).add(vec3(0.05, 0.018, 0.008).mul(sw)).mul(skinPost.mul(-0.6).add(1)).add(vec3(1, 0.8, 0.66).mul(darkW).mul(DEEP_WRAP));
+    const wrap = c01.mul(c01).mul(OLD_EDGE ? vec3(0.12, 0.04, 0.015) : vec3(0.13, 0.08, 0.06)).add((OLD_EDGE ? vec3(0.05, 0.018, 0.008) : vec3(0.11, 0.075, 0.06)).mul(sw)).mul(skinPost.mul(-0.6).add(1)).add(vec3(1, 0.8, 0.66).mul(darkW).mul(DEEP_WRAP));
     const pre = ndl.add(wrap).div(wrap.add(1)).clamp(0, 1);
     // keep the lit side's energy (wrapping lightens the whole surface slightly): at N·L = 1 it's 1
     const diffIrr: N = pre.mul(lightColor);
