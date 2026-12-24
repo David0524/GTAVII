@@ -12,21 +12,27 @@
  * ?gi=0, or no bake file: none of this is made and the old lights stay in the scene.
  */
 import * as THREE from 'three/webgpu';
-import { cameraViewMatrix, cameraWorldMatrix, clamp, dot, exp2, float, Fn, If, max, min, mix, normalViewGeometry, normalWorld, positionView, positionWorld, reflectVector, renderGroup, smoothstep, texture3D, uniform, vec2, vec3, vec4 } from 'three/tsl';
+import { cameraViewMatrix, cameraWorldMatrix, clamp, dot, exp2, float, Fn, If, max, min, mix, normalViewGeometry, normalWorld, positionView, positionWorld, reflectVector, renderGroup, smoothstep, texture3D, uniform, vec3, vec4 } from 'three/tsl';
 import type { Atmosphere } from '../../world/Atmosphere';
 import { exactMinutes } from '../../world/Clock';
 import { lampUniforms } from '../lampLight';
 import type { GiReply, GiRequest } from './relightWorker';
-import { A_MIN, A_STOPS, adaptStops, type GiAtlas, type GiLight } from './relight';
-import { groundAt, GROUND_MIN, GROUND_RANGE, type GiHeader } from './format';
+import { A_MIN, A_STOPS, type GiLight } from './relight';
+import { BOXES, eyeStops, FADE_W, footprint, placeAt, RADIUS, TEX, type Box, type BoxName, type Place } from './window';
+import { GROUND_MIN, GROUND_RANGE } from './format';
 
 type N = any; // eslint-disable-line @typescript-eslint/no-explicit-any
-/** metres over which the baked light hands over to the analytic fill at the block's edge */
-const EDGE = 12;
-/** blends from the coarse boot light to the fine one */
+/** refills a newly loaded file takes to blend in */
 const STEPS = 6;
+/** the boxes move when the camera is this far off their middle (m); they move in steps of 32 */
+const MOVE = 24;
+const dist = (b: BlockInfo, x: number, z: number) => Math.hypot(Math.max(b.box[0] - x, 0, x - b.box[2]), Math.max(b.box[1] - z, 0, z - b.box[3]));
 /** how far off the surface a lookup sits, per level: half a cell, so filtering takes no more from behind a wall than in front */
-const OFFSET = [0.55, 1.6];
+const OFFSET: Record<BoxName, number> = { near: 0.55, far: 1.6, walls: 1.6, high: 3.2 };
+/** a block's boot file is fetched this near its box (m), its full file this near, and both go again beyond DROP */
+const LOW_AT = 330, FULL_AT = 150, DROP = 90;
+/** data/gi/blocks.json: the baked blocks and their boxes on the map */
+export interface BlockInfo { id: string; box: [x0: number, z0: number, x1: number, z1: number] }
 /** a car's street panorama has its walls painted in: this share of the open fill already shows it at full strength */
 const PANORAMA = 0.5;
 /** the two levels cross over between these heights above the ground */
@@ -52,7 +58,7 @@ class GiLightNode extends THREE.AnalyticLightNode<GiLightSource> {
 }
 (GiLightSource as unknown as { registerNode(c: unknown): void }).registerNode(GiLightNode);
 
-/** 0 outside the baked block (or with no bake), 1 inside: for terms the bake replaces (facade canyon occlusion, groundSkyView) */
+/** 0 outside the baked blocks (or with no bake), 1 inside: for terms the bake replaces (facade canyon occlusion, groundSkyView) */
 let weightFn: (() => N) | null = null;
 export const bakedWeight = (): N => (weightFn ? weightFn() : float(0));
 /** `v` where the light is analytic, 1 where it is baked */
@@ -72,10 +78,17 @@ export class BakedLight {
   readonly light: GiLightSource;
   readonly stats = { downloadMB: 0, gpuMB: 0, unpackMs: 0, relights: 0, relightMs: 0, slices: 0, uploadMs: 0, workerMB: 0, ready: false };
   private on: N = perFrame(0); private dim: N = perFrame(1); private sunShare = 0;
+  /** the part of each box the texture holds for sure now: x0, z0, x1, z1 (the overlap of old and new while a move goes up) */
+  private trust: Record<BoxName, N> = { near: perFrame(new THREE.Vector4()), far: perFrame(new THREE.Vector4()), walls: perFrame(new THREE.Vector4()), high: perFrame(new THREE.Vector4()) };
+  private eye: N = perFrame(new THREE.Vector2()); // the camera, x and z
   private sky: N = perFrame(new THREE.Color()); private ground: N = perFrame(new THREE.Color()); private bounce: N = perFrame(new THREE.Color()); private bounceDir: N = perFrame(new THREE.Vector3());
   private tex!: THREE.Data3DTexture; private worker!: Worker;
   private spare: ArrayBuffer | null = null; private pending: Uint8Array | null = null; private z = 0;
   private busy = false; private last: GiLight | null = null;
+  private place: Place | null = null; private going: Place | null = null; private openBits: Uint8Array | null = null; private nextOpen: Uint8Array | null = null;
+  private state = new Map<string, { low?: 'loading' | 'in' | 'failed'; full?: 'loading' | 'in' | 'failed' }>();
+  /** ?gifine=0: boot files only */
+  fine = true;
   /** z slices uploaded a frame (each is width × height × 4 B: 50 KB) */
   slices = 14;
   /** relight when any light has moved by this share of the scene's current level */
@@ -99,49 +112,59 @@ export class BakedLight {
   /** radiance of a lit shop window at night (scene units): about 1.2 on the pavement a metre out, half a lamp's pool */
   shopGain = 2;
 
-  private constructor(private atmosphere: Atmosphere, readonly header: GiHeader, private atlas: GiAtlas, private masks: Uint8Array[], private groundMap: Uint8Array) {
+  private constructor(private atmosphere: Atmosphere, private base: string, readonly blocks: BlockInfo[]) {
     this.light = new GiLightSource(this);
     weightFn = () => this.weight();
+    this.worker = new Worker(new URL('./relightWorker.ts', import.meta.url), { type: 'module' });
+    this.worker.onmessage = (e: MessageEvent<GiReply>) => this.reply(e.data); this.worker.onerror = (e) => { console.warn('[gi] worker:', e.message); this.busy = false; };
+    const n = TEX.w * TEX.h * TEX.d * 4, t = (this.tex = new THREE.Data3DTexture(new Uint8Array(n), TEX.w, TEX.h, TEX.d)); this.stats.gpuMB = n / 1048576;
+    t.name = 'gi:volume'; t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType; t.minFilter = t.magFilter = THREE.LinearFilter; t.unpackAlignment = 4; t.needsUpdate = true;
   }
 
-  /** Fetch and unpack the bake; null when it is missing or broken (the caller keeps the old lights). Call it before any lit
-   *  material is compiled. */
-  static async load(url: string, atmosphere: Atmosphere): Promise<BakedLight | null> {
+  /**
+   * Reads the list of blocks and loads the boot files round (x, z); the full files and further blocks come while playing. Null when there is no
+   * bake at all (the caller keeps the old lights). Call it before any lit material is compiled.
+   */
+  static async load(base: string, atmosphere: Atmosphere, x: number, z: number): Promise<BakedLight | null> {
     const t0 = performance.now();
     try {
-      const r = await fetch(url);
-      if (!r.ok || !/octet|bin/.test(r.headers.get('content-type') ?? 'bin')) return null; // the dev server answers a missing file with index.html
-      const file = await r.arrayBuffer(), bytes = file.byteLength;
-      const worker = new Worker(new URL('./relightWorker.ts', import.meta.url), { type: 'module' });
-      const ready = await new Promise<Extract<GiReply, { kind: 'ready' }>>((res, rej) => {
-        worker.onmessage = (e: MessageEvent<GiReply>) => (e.data.kind === 'ready' ? res(e.data) : rej(new Error(e.data.kind === 'error' ? e.data.error : 'unexpected reply')));
-        worker.onerror = (e) => rej(new Error(e.message)); worker.postMessage({ kind: 'load', file, minutes: exactMinutes() } satisfies GiRequest, [file]);
-      });
-      const gi = new BakedLight(atmosphere, ready.header, ready.atlas, ready.masks, ready.ground), a = ready.atlas, n = a.width * a.height * a.depth * 4;
-      gi.worker = worker; worker.onmessage = (e: MessageEvent<GiReply>) => gi.reply(e.data);
-      const t = gi.tex = new THREE.Data3DTexture(new Uint8Array(n), a.width, a.height, a.depth);
-      t.name = 'gi:volume'; t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType; t.minFilter = t.magFilter = THREE.LinearFilter; t.unpackAlignment = 4; t.needsUpdate = true; if (ready.header.fine) gi.mix = 0;
-      Object.assign(gi.stats, { workerMB: ready.bytes / 1048576, downloadMB: bytes / 1048576, gpuMB: n / 1048576, unpackMs: performance.now() - t0 });
+      const r = await fetch(`${base}blocks.json`); if (!r.ok || !/json/.test(r.headers.get('content-type') ?? '')) return null; // the dev server answers a missing file with index.html
+      const { blocks } = (await r.json()) as { blocks: BlockInfo[] }; if (!blocks.length) return null;
+      const gi = new BakedLight(atmosphere, base, blocks); gi.place = placeAt(x, z);
+      const near = blocks.filter((b) => dist(b, x, z) < LOW_AT); await Promise.all(near.map((b) => gi.fetchBlock(b, true)));
+      if (near.length) await gi.arrived(near.map((b) => b.id)); gi.stats.unpackMs = performance.now() - t0;
       return gi;
     } catch (e) { console.warn('[gi] baked light off:', e); return null; }
   }
+  private waiting: { ids: Set<string>; done: () => void } | null = null;
+  private arrived(ids: string[]): Promise<void> { return new Promise((res) => { const left = new Set(ids.filter((i) => this.state.get(i)?.low === 'loading')); if (!left.size) res(); else this.waiting = { ids: left, done: res }; }); }
+  private async fetchBlock(b: BlockInfo, low: boolean): Promise<void> {
+    const st = this.state.get(b.id) ?? {}, k = low ? 'low' : 'full'; this.state.set(b.id, st); if (st[k]) return; st[k] = 'loading';
+    try {
+      const r = await fetch(`${this.base}${b.id}${low ? '.low' : ''}.bin`, { priority: low ? 'high' : 'low' } as RequestInit); if (!r.ok || !/octet|bin/.test(r.headers.get('content-type') ?? 'bin')) throw new Error(String(r.status));
+      const file = await r.arrayBuffer(); this.stats.downloadMB += file.byteLength / 1048576; if (st[k] !== 'loading') return; // (dropped meanwhile)
+      this.worker.postMessage({ kind: 'load', id: b.id, low, file, minutes: exactMinutes() } satisfies GiRequest, [file]);
+    } catch (e) { st[k] = 'failed'; console.warn(`[gi] ${b.id}${low ? ' (boot file)' : ''} missing: coarser light there`, e); this.landed(b.id); }
+  }
+  private landed(id: string) { const w = this.waiting; if (w && w.ids.delete(id) && !w.ids.size) { this.waiting = null; w.done(); } }
 
-  private box() { const [a, b] = this.header.grids, hi = (g: typeof a, e: number) => g.origin[e] + (g.dims[e] - 1) * g.cell[e]; return { x0: a.origin[0], x1: hi(a, 0), z0: a.origin[2], z1: hi(a, 2), y0: a.origin[1], top: hi(b ?? a, 1) }; }
-  weight(P: N = positionWorld): N {
-    const { x0, x1, z0, z1 } = this.box(), F: (v: number) => N = float;
-    const d: N = min(min(P.x.sub(x0), F(x1).sub(P.x)) as N, min(P.z.sub(z0), F(z1).sub(P.z)) as N);
-    return (smoothstep as N)(F(0), F(EDGE), d).mul(this.on);
+  /** 1 where a baked block's light counts, 0 outside the blocks and the boxes: one read of the volume's far ground row */
+  weight(P: N = positionWorld): N { return this.fade('far', P).mul(this.on).mul(this.column('far', P).y); }
+  /** how much a box counts at P: by distance from the camera, so it changes smoothly as one moves; cut to what the texture holds (a teleport, a very fast car) */
+  private fade(b: BoxName, P: N): N {
+    const t: N = this.trust[b], d: N = P.xz.sub(this.eye).abs(), hold: N = min(min(P.x.sub(t.x), t.z.sub(P.x)) as N, min(P.z.sub(t.y), t.w.sub(P.z)) as N);
+    return (smoothstep as N)(float(0), float(FADE_W[b]), float(RADIUS[b]).sub(max(d.x, d.y))).mul((smoothstep as N)(float(0), float(4), hold));
   }
-  /** height of the ground under P (the grids count from it): one read of the volume's spare row */
-  private groundUnder(P: N): N {
-    const g = this.header.grids[0], at = this.atlas, c: N = clamp(P.xz.sub(vec2(g.origin[0], g.origin[2])).div(vec2(g.cell[0], g.cell[2])), vec2(0), vec2(g.dims[0] - 1, g.dims[2] - 1)).add(0.5);
-    return (texture3D(this.tex, vec3(c.x, at.ground + 0.5, c.y).div(vec3(at.width, at.height, at.depth))) as N).level(0).x.mul(GROUND_RANGE).add(GROUND_MIN);
+  /** texel of world x, z in a box: the lattice index, wrapped (window.ts) */
+  private wrap(B: Box, P: N): N { const q: N = P.xz.div(B.cell[0]).sub(0.5), D = B.dims[0]; return q.sub(q.div(D).floor().mul(D)).add(0.5); }
+  /** the ground row under P: x its height code (0..1), y how much of a block's light counts there */
+  private column(b: 'near' | 'far', P: N): N {
+    const B = BOXES[b], c: N = this.wrap(B, P); return (texture3D(this.tex, vec3(c.x.add(B.base[0]), (b === 'near' ? TEX.groundNear : TEX.groundFar) + 0.5, c.y.add(B.base[2])).div(vec3(TEX.w, TEX.h, TEX.d))) as N).level(0).xy;
   }
-  private sample(level: number, P: N, n: N, r?: N): N {
-    const g = this.header.grids[level], at = this.atlas, S = vec3(at.width, at.height, at.depth), D = g.dims, tex = this.tex;
-    // probe coordinates, held to the block's own probes so neighbouring blocks of the atlas never filter in
-    const q: N = clamp(P.sub(vec3(...g.origin)).div(vec3(...g.cell)), vec3(0), vec3(D[0] - 1, D[1] - 1, D[2] - 1)).add(vec3(0.5)).add(vec3(...at.base[level])).toVar();
-    const ch = (c: number): N => { const s: N = (texture3D(tex, q.add(vec3(...(at.step[level].map((v) => v * c) as [number, number, number]))).div(S)) as N).level(0); const a: N = exp2(s.x.mul(A_STOPS).add(A_MIN)), b: N = s.yzw.sub(127 / 255).mul(255 / 127), e = (d: N): N => a.mul(max((float(1) as N).add(dot(b, d)), 0)); if (r) back.addAssign(e(r).mul(LUM[c])); return e(n); };
+  /** light at P (its y from the ground) in one box, for normal n; w: from direction r */
+  private sample(b: BoxName, P: N, n: N, r?: N): N {
+    const B = BOXES[b], c2: N = this.wrap(B, P), y: N = clamp(P.y.sub(B.y).div(B.cell[1]), 0, B.dims[1] - 1).add(0.5), q: N = vec3(c2.x, y, c2.y).add(vec3(...B.base)).toVar();
+    const ch = (c: number): N => { const s: N = (texture3D(this.tex, q.add(vec3(...(B.step.map((v) => v * c) as [number, number, number]))).div(vec3(TEX.w, TEX.h, TEX.d))) as N).level(0); const a: N = exp2(s.x.mul(A_STOPS).add(A_MIN)), b: N = s.yzw.sub(127 / 255).mul(255 / 127), e = (d: N): N => a.mul(max((float(1) as N).add(dot(b, d)), 0)); if (r) back.addAssign(e(r).mul(LUM[c])); return e(n); };
     const back: N = float(0).toVar(), rgb: N = vec3(ch(0), ch(1), ch(2)).toVar();
     return vec4(rgb, back);
   }
@@ -152,12 +175,25 @@ export class BakedLight {
       // world position from the view position (already passed for shadows and lamps): positionWorld is a varying of its own,
       // one more than the fullest garments can take
       const P: N = viewWorld().toVar();
-      const n: N = normalWorld, w: N = this.weight(P).toVar(), E: N = vec4(0).toVar();
-      If(w.greaterThan(0.001), () => {
-        const ng: N = (normalViewGeometry as N).transformNormalByInverseViewMatrix(cameraViewMatrix).normalize(), Q: N = vec3(P.x, P.y.sub(this.groundUnder(P)), P.z).toVar(), k: N = smoothstep(BLEND[0], BLEND[1], Q.y).toVar(), a: N = vec4(0).toVar(), b: N = vec4(0).toVar();
-        If(k.lessThan(0.999), () => { a.assign(this.sample(0, Q.add(ng.mul(OFFSET[0])), n, r)); });
-        If(k.greaterThan(0.001), () => { b.assign(this.sample(1, Q.add(ng.mul(OFFSET[1])), n, r)); });
-        E.assign(mix(a, b, k));
+      const n: N = normalWorld, wf: N = this.fade('far', P).mul(this.on).toVar(), w: N = float(0).toVar(), E: N = vec4(0).toVar();
+      If(wf.greaterThan(0.001), () => {
+        const ng: N = (normalViewGeometry as N).transformNormalByInverseViewMatrix(cameraViewMatrix).normalize(), up = (g: N): N => vec3(P.x, P.y.sub(g.mul(GROUND_RANGE).add(GROUND_MIN)), P.z);
+        // the street box round the player where it holds a block's full file, else the far one; both only where they cross
+        const kn: N = this.fade('near', P).toVar(), h: N = float(0).toVar(), cov: N = float(0).toVar(), a: N = vec4(0).toVar(), b: N = vec4(0).toVar(), f: N = vec4(0).toVar();
+        If(kn.greaterThan(0.001), () => { const c: N = this.column('near', P).toVar(); kn.mulAssign(c.y); h.assign(c.x); cov.assign(1); });
+        If(kn.lessThan(0.999), () => { const c: N = this.column('far', P).toVar(); h.assign(mix(c.x, h, kn)); cov.assign(mix(c.y, 1, kn)); });
+        const Q: N = up(h).toVar(), k: N = smoothstep(BLEND[0], BLEND[1], Q.y).toVar();
+        If(k.lessThan(0.999), () => {
+          If(kn.greaterThan(0.001), () => { a.assign(this.sample('near', Q.add(ng.mul(OFFSET.near)), n, r)); });
+          If(kn.lessThan(0.999), () => { f.assign(this.sample('far', Q.add(ng.mul(OFFSET.far)), n, r)); });
+        });
+        If(k.greaterThan(0.001), () => {
+          const kw: N = this.fade('walls', P).toVar(), g: N = vec4(0).toVar();
+          If(kw.greaterThan(0.001), () => { b.assign(this.sample('walls', Q.add(ng.mul(OFFSET.walls)), n, r)); });
+          If(kw.lessThan(0.999), () => { g.assign(this.sample('high', Q.add(ng.mul(OFFSET.high)), n, r)); });
+          b.assign(mix(g, b, kw));
+        });
+        E.assign(mix(mix(f, a, kn), b, k)); w.assign(wf.mul(cov));
       });
       const fill = (d: N): N => mix(this.ground, this.sky, d.y.mul(0.5).add(0.5)).add(vec3(this.bounce as N).mul(max(dot(d, this.bounceDir), 0)));
       const lit: N = mix(fill(n), E.xyz.mul(this.dim), w);
@@ -165,16 +201,10 @@ export class BakedLight {
     })();
   }
 
-  /** 0: the coarse boot file's light; 1: the fine one's. It goes there in STEPS whole-volume blends, each uploaded a few slices a frame */
-  mix = 1; private fineReady = false;
-  /** Fetch the full bake in the background and blend over to it. The coarse light stays if it fails. */
-  async loadFine(url: string): Promise<void> {
-    if (this.mix === 1) return;
-    try {
-      const r = await fetch(url, { priority: 'low' } as RequestInit); if (!r.ok || !/octet|bin/.test(r.headers.get('content-type') ?? 'bin')) throw new Error(`${url}: ${r.status}`);
-      const file = await r.arrayBuffer(); this.stats.downloadMB += file.byteLength / 1048576; this.worker.postMessage({ kind: 'load', file, minutes: exactMinutes() } satisfies GiRequest, [file]);
-    } catch (e) { console.warn('[gi] fine light volume missing, the coarse one stays:', e); }
-  }
+  /** 1: everything loaded is in the picture. Below: a file that arrived is blending in, in STEPS refills, each uploaded a few slices a frame */
+  mix = 1; private fresh = false;
+  /** everything near the player is loaded and in the picture (picture rigs wait for it) */
+  get settled(): boolean { return this.stats.ready && this.mix === 1 && !this.fresh && !this.busy && ![...this.state.values()].some((s) => s.low === 'loading' || s.full === 'loading'); }
   private now(): GiLight {
     const A = this.atmosphere, s = A.hemi.color, g = A.hemi.groundColor, i = A.hemi.intensity, day = A.state.sunElevation > -5.5 ? A.sun.intensity : 0, c = A.sun.color; // the moon's bounce is nothing
     const k = i * this.skyGain * (1 - this.nightDim * A.state.lightsOn);
@@ -186,26 +216,44 @@ export class BakedLight {
   }
   /** mix again now, whatever has changed (after a gain or a new bake: tools/gi) */
   refresh() { this.last = null; }
-  private request(L: GiLight) { this.last = L; this.busy = true; const buffer = this.spare ?? undefined; this.spare = null; this.worker.postMessage({ kind: 'light', light: L, buffer, mix: this.mix } satisfies GiRequest, buffer ? [buffer] : []); }
+  private request(L: GiLight, start = false) { this.last = L; this.busy = true; const buffer = this.spare ?? undefined; this.spare = null; this.worker.postMessage({ kind: 'light', light: L, buffer, mix: this.mix, place: this.going ?? this.place!, start } satisfies GiRequest, buffer ? [buffer] : []); }
   private reply(m: GiReply) {
-    if (m.kind === 'error') { console.warn('[gi]', m.error); this.busy = false; return; }
-    if (m.kind === 'ready') { this.masks = m.masks; this.groundMap = m.ground; this.fineReady = true; this.stats.unpackMs = m.ms; this.stats.workerMB = m.bytes / 1048576; return; }
-    if (m.kind !== 'lit') return;
-    this.sunShare = m.sunShare; this.stats.relights++; this.stats.relightMs = m.ms;
+    if (m.kind === 'error') { console.warn('[gi]', m.error); if (m.id) { const st = this.state.get(m.id); if (st) { if (st.full === 'loading') st.full = 'failed'; else st.low = 'failed'; } this.landed(m.id); } else this.busy = false; return; }
+    if (m.kind === 'ready') { const st = this.state.get(m.id); if (st) st[m.low ? 'low' : 'full'] = 'in'; this.fresh = true; this.stats.unpackMs = m.ms; this.stats.workerMB = m.bytes / 1048576; if (m.low) this.landed(m.id); return; }
+    this.sunShare = m.sunShare; this.stats.relights++; this.stats.relightMs = m.ms; this.going = m.place; this.nextOpen = m.open;
     const d = new Uint8Array(m.buffer);
-    if (!this.stats.ready) { this.stats.ready = true; this.tex.image.data = d; this.tex.needsUpdate = true; this.on.value = 1; this.busy = false; return; } // the first one goes up whole, before play
+    if (!this.stats.ready) { this.stats.ready = true; this.tex.image.data = d; this.tex.needsUpdate = true; this.on.value = 1; this.settle(); this.busy = false; return; } // the first one goes up whole, before play
+    // while it goes up only what both places hold is trusted: there old and new are the same light in the same texels
+    for (const n of Object.keys(BOXES) as BoxName[]) { const a = footprint(this.place!, n), b = footprint(m.place, n); (this.trust[n].value as THREE.Vector4).set(Math.max(a[0], b[0]), Math.max(a[1], b[1]), Math.min(a[2], b[2]), Math.min(a[3], b[3])); }
     this.pending = d; this.z = 0;
+  }
+  /** the texture holds the boxes at `going` now */
+  private settle() { if (this.going) this.place = this.going; this.going = null; this.openBits = this.nextOpen; for (const n of Object.keys(BOXES) as BoxName[]) (this.trust[n].value as THREE.Vector4).set(...footprint(this.place!, n)); }
+  /** blocks come and go with the player */
+  private stream(x: number, z: number) {
+    for (const b of this.blocks) {
+      const d = dist(b, x, z), st = this.state.get(b.id);
+      if (d < LOW_AT && !st?.low) void this.fetchBlock(b, true); if (this.fine && d < FULL_AT && !st?.full) void this.fetchBlock(b, false);
+      // (a box reaches 128 m, the far one 256: what is dropped has left them)
+      if (st?.full && d > FULL_AT + DROP) { delete st.full; this.worker.postMessage({ kind: 'drop', id: b.id, keepLow: true } satisfies GiRequest); }
+      if (st?.low && d > LOW_AT + DROP) { this.state.delete(b.id); this.worker.postMessage({ kind: 'drop', id: b.id, keepLow: false } satisfies GiRequest); }
+    }
   }
 
   /** Per frame, after Atmosphere.update(). */
-  update(renderer: THREE.WebGPURenderer) {
+  update(renderer: THREE.WebGPURenderer, camera: THREE.Camera) {
     const A = this.atmosphere, h = A.hemi, b = A.bounce;
     this.sky.value.copy(h.color).multiplyScalar(h.intensity); this.ground.value.copy(h.groundColor).multiplyScalar(h.intensity);
     this.bounce.value.copy(b.color).multiplyScalar(b.intensity); this.bounceDir.value.copy(b.position).normalize();
     this.dim.value = 1 - Math.min(1, Math.max(0, this.sunShade)) * this.sunShare;
     if (this.pending) this.upload(renderer);
-    if (!this.busy && this.stats.ready && this.fineReady && this.mix < 1) { this.mix = Math.min(1, this.mix + 1 / STEPS); this.request(this.now()); }
-    if (!this.busy) { const L = this.now(); if (!this.last || this.moved(this.last, L)) this.request(L); }
+    const e = camera.matrixWorld.elements, x = e[12], z = e[14]; (this.eye.value as THREE.Vector2).set(x, z); this.stream(x, z);
+    if (this.busy) return;
+    const L = this.now(), P = this.place!, far = Math.max(Math.abs(x - (P.near[0] + 128)), Math.abs(z - (P.near[1] + 128))); // metres off the boxes' middle
+    if (!this.stats.ready) { this.fresh = false; this.going = placeAt(x, z); this.request(L, true); return; }
+    let start = false; if (this.mix === 1 && this.fresh) { this.fresh = false; this.mix = 0; start = true; }
+    if (this.mix < 1) this.mix = Math.min(1, this.mix + 1 / STEPS); else if (far <= MOVE && this.last && !this.moved(this.last, L)) return;
+    this.going = far > MOVE ? placeAt(x, z) : P; this.request(L, start);
   }
   private ev = 0; private evT = 0;
   /**
@@ -214,11 +262,10 @@ export class BakedLight {
    */
   adaptation(cam: THREE.Camera, on: boolean, dt: number): number {
     if ((this.evT -= dt) <= 0) {
-      this.evT = 0.2; const b = this.box(), e = cam.matrixWorld.elements, p = cam.position, L = this.last;
-      const inside = Math.min(p.x - b.x0, b.x1 - p.x, p.z - b.z0, b.z1 - p.z) > EDGE;
+      this.evT = 0.2; const e = cam.matrixWorld.elements, p = cam.position, L = this.last;
       // where one stands, and up to 12 m along the view
-      const pts = [0, 3, 6, 9, 12].map((d) => [p.x - e[8] * d, p.y - e[9] * d, p.z - e[10] * d]).map(([x, y, z]) => [x, Math.max(1.2, y - groundAt(this.header.grids[0], this.groundMap, x, z)), z]);
-      this.evWant = on && inside && L && this.stats.ready ? adaptStops(this.header, this.atlas, this.tex.image.data as Uint8Array, this.masks, pts, L, 1 + 0.6 * this.atmosphere.overcast * (1 - this.atmosphere.state.lightsOn)) * (1 - this.atmosphere.state.lightsOn) : 0;
+      const pts = [0, 3, 6, 9, 12].map((d) => [p.x - e[8] * d, p.y - e[9] * d, p.z - e[10] * d]);
+      this.evWant = on && L && this.openBits && !this.pending ? eyeStops(this.tex.image.data as Uint8Array, this.openBits, this.place!, pts, L, 1 + 0.6 * this.atmosphere.overcast * (1 - this.atmosphere.state.lightsOn)) * (1 - this.atmosphere.state.lightsOn) : 0;
     }
     this.ev += (this.evWant - this.ev) * (1 - Math.exp(-dt / 1));
     return 2 ** this.ev;
@@ -227,7 +274,7 @@ export class BakedLight {
   /** a slab of the pending volume straight into the texture (three only uploads a 3D texture whole: 14 MB in one frame) */
   private upload(renderer: THREE.WebGPURenderer) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const be = renderer.backend as any, { width: w, height: h, depth } = this.atlas, n = Math.min(this.slices, depth - this.z), row = w * h * 4, t0 = performance.now(), data = this.pending!;
+    const be = renderer.backend as any, { w, h, d: depth } = TEX, n = Math.min(this.slices, depth - this.z), row = w * h * 4, t0 = performance.now(), data = this.pending!;
     const td = be.get(this.tex);
     if (be.isWebGPUBackend) { if (!td.texture) return; be.device.queue.writeTexture({ texture: td.texture, origin: [0, 0, this.z] }, data, { offset: this.z * row, bytesPerRow: w * 4, rowsPerImage: h }, [w, h, n]); }
     else {
@@ -240,6 +287,6 @@ export class BakedLight {
       want.forEach(([k], e) => gl.pixelStorei(k, was[e])); be.state.unbindTexture();
     }
     this.z += n; this.stats.slices += n; this.stats.uploadMs = performance.now() - t0;
-    if (this.z >= depth) { const old = this.tex.image.data as Uint8Array; this.tex.image.data = data; this.spare = old.buffer as ArrayBuffer; this.pending = null; this.busy = false; }
+    if (this.z >= depth) { const old = this.tex.image.data as Uint8Array; this.tex.image.data = data; this.spare = old.buffer as ArrayBuffer; this.pending = null; this.settle(); this.busy = false; }
   }
 }

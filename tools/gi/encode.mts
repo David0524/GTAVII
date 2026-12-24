@@ -50,7 +50,13 @@ export function coarsen(h: GiHeader, r: RawBake): { h: GiHeader; r: RawBake } {
   return { h: { ...h, grids, fine: h.grids }, r: o };
 }
 /** the full file and the boot file beside it (x.bin, x.low.bin) */
-export function encodeBoth(h: GiHeader, r: RawBake, out: string, log: (s: string) => void) { encodeFile(h, r, out, log); const c = coarsen(h, r); encodeFile(c.h, c.r, out.replace(/\.bin$/, '.low.bin'), log); }
+export function encodeBoth(h: GiHeader, r: RawBake, out: string, log: (s: string) => void) { encodeFile(h, r, out, log); const c = coarsen(h, r); encodeFile(c.h, c.r, out.replace(/\.bin$/, '.low.bin'), log); list(h, out); }
+/** enters the block in blocks.json beside its files: the game reads which blocks there are, and where */
+function list(h: GiHeader, out: string) {
+  const f = path.join(path.dirname(out), 'blocks.json'), id = path.basename(out, '.bin'), g = h.grids[0], e = (k: number, end: number) => g.origin[k] - g.cell[k] / 2 + end * g.dims[k] * g.cell[k];
+  const all = (fs.existsSync(f) ? (JSON.parse(fs.readFileSync(f, 'utf8')) as { blocks: { id: string; box: number[] }[] }).blocks : []).filter((b) => b.id !== id);
+  fs.writeFileSync(f, JSON.stringify({ blocks: [...all, { id, box: [e(0, 0), e(2, 0), e(0, 1), e(2, 1)] }].sort((a, b) => a.id.localeCompare(b.id)) }) + '\n');
+}
 if (process.argv[1]?.endsWith('encode.mts')) {
   const argv = process.argv.slice(2), arg = (k: string, d: string) => { const i = argv.indexOf(`--${k}`); return i >= 0 ? argv[i + 1] : d; }, raw = path.resolve(arg('raw', 'tools/gi/out/madison'));
   const f = (n: string) => { const b = fs.readFileSync(`${raw}.${n}`); return new Float32Array(b.buffer, b.byteOffset, b.byteLength / 4); };

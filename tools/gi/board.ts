@@ -74,7 +74,7 @@ async function one(variant: string): Promise<{ tiles: Tile[]; boot: any; errs: s
   await page.goto(`http://localhost:${PORT}/?${q}`);
   await page.waitForFunction(() => (window as any).__T74, null, { timeout: 900_000 });
   await page.evaluate(() => { const g = (window as any).__T74.gi; if (g) g.slices = 9999; }); // the fine light blends in over ~200 frames, minutes at this rig's frame rate
-  await page.waitForFunction(() => { const T = (window as any).__T74, h = T.world.heroes; return T.world.idle && T.world.stats.ready > 0 && h && (!T.gi || T.gi.mix === 1 || /gifine=0/.test(location.search)) && ['wu186', 'flatiron', 'f200', 'w23_669'].every((i) => h.heroIds.has(i)); }, null, { timeout: 900_000, polling: 500 });
+  await page.waitForFunction(() => { const T = (window as any).__T74, h = T.world.heroes; return T.world.idle && T.world.stats.ready > 0 && h && (!T.gi || T.gi.settled) && ['wu186', 'flatiron', 'f200', 'w23_669'].every((i) => h.heroIds.has(i)); }, null, { timeout: 900_000, polling: 500 });
   await page.evaluate(() => { const s = document.createElement('style'); s.textContent = 'body > *:not(#app) { visibility: hidden !important }'; document.head.appendChild(s); (window as any).__T74.freeze(); });
   say(`gi=${gi}: booted`);
   /** put this shot's car and people there: built once, moved between shots, away under the street when a shot has none */
@@ -107,7 +107,42 @@ async function one(variant: string): Promise<{ tiles: Tile[]; boot: any; errs: s
     tiles.push({ gi, key: `${s} ${time} ${w}`, file, stats: st }); say(`gi=${gi}: ${s} ${time} ${w}  ${st.draws.toFixed(0)} draws, ${st.passes.toFixed(0)} passes, exposure ${st.exposure.toFixed(2)}${st.gi ? ` (eye +${st.gi.ev.toFixed(2)} EV)` : ''}`);
   }
   };
-  if (live) {
+  if (has('drive')) {
+    // Down Fifth at 50 km/h at 21:50, a picture every quarter second. This rig draws about a frame a second, so time is stepped by hand: each picture
+    // moves the camera 3.47 m and grants the upload the slices of 15 frames; the worker gets at least the 250 ms it would have.
+    const n = Number(arg('drive', '64')), log: any[] = [], z0 = Number(arg('z', '70')), x0 = Number(arg('x', '-30')); fs.mkdirSync(path.join(OUT, '.drive'), { recursive: true });
+    await page.evaluate(() => { const T = (window as any).__T74; T.worldClock.minutes = 1310; T.gi.slices = 9999; });
+    for (let i = 0; i < n; i++) {
+      const at = await page.evaluate(async ({ x, z, i }) => {
+        const T = (window as any).__T74, G = T.gi; if (i === 1) G.slices = 14 * 15; T.setCamera(x, 1.6 + T.surfaceAt(x, z), z, 0, 0); await new Promise((r) => setTimeout(r, 250));
+        const f = T.drawnFrames; while (T.drawnFrames < f + (i ? 1 : 6)) await new Promise((r) => setTimeout(r, 20)); const t = G.trust.near.value;
+        return { ahead: +(z - t.y).toFixed(1), side: +Math.min(x - t.x, t.z - x).toFixed(1), mix: +G.mix.toFixed(2), up: !!G.pending, fill: Math.round(G.stats.relightMs), blocks: [...G.state].map(([k, v]: any) => `${k}:${v.low ?? '-'}/${v.full ?? '-'}`).join(' ') };
+      }, { x: x0, z: z0 - i * 3.4722, i });
+      log.push({ i, z: +(z0 - i * 3.4722).toFixed(1), ...at }); await page.screenshot({ path: path.join(OUT, '.drive', `${String(i).padStart(3, '0')}.png`) });
+      if (i % 8 === 0) say(`drive ${i}: ${JSON.stringify(log[i])}`);
+    }
+    fs.writeFileSync(path.join(OUT, `${name}_drive.json`), JSON.stringify(log)); say(`drive done: least street light ahead ${Math.min(...log.slice(1).map((l) => l.ahead))} m, to the side ${Math.min(...log.slice(1).map((l) => l.side))} m`);
+  } else if (has('nudge')) {
+    // the camera stands still and the boxes move under it: nothing may change
+    for (const [k, S] of [['crossing', 1310], ['crossing', 900], ['corner', 1310]] as [string, number][]) {
+      const q = SHOTS[k], d = q.to.map((v, i) => v - q.from[i]);
+      await page.evaluate(async ({ f, yaw, pitch, m }) => { const T = (window as any).__T74, G = T.gi; if ((window as any).__u) G.update = (window as any).__u; T.worldClock.minutes = m; T.setCamera(f[0], f[1] + 0.15 + T.surfaceAt(f[0], f[2]), f[2], yaw, pitch); G.slices = 9999; const w = async (n: number) => { const a = T.drawnFrames; while (T.drawnFrames < a + n) await new Promise((r) => setTimeout(r, 30)); }; await w(8); while (!G.settled) await w(1); await w(3); }, { f: q.from, yaw: (Math.atan2(-d[0], -d[2]) * 180) / Math.PI, pitch: (Math.atan2(d[1], Math.hypot(d[0], d[2])) * 180) / Math.PI, m: S });
+      for (let i = 0; i < 4; i++) {
+        const pl = await page.evaluate(async (i) => { const T = (window as any).__T74, G = T.gi, w = async (n: number) => { const a = T.drawnFrames; while (T.drawnFrames < a + n) await new Promise((r) => setTimeout(r, 30)); };
+          if (i) { const [dx, dz] = [[32, 0], [32, -32], [-32, -64]][i - 1], c = (window as any).__c0; G.going = { near: [c.near[0] + dx, c.near[1] + dz], far: [c.far[0] + dx / 4, c.far[1] + dz / 4], walls: [c.walls[0] + dx / 4, c.walls[1] + dz / 4], high: [c.high[0] + dx / 8, c.high[1] + dz / 8] }; G.request(G.now()); while (G.busy) await w(1); await w(1); } else { (window as any).__u ??= G.update.bind(G); G.update = (r: any) => { if (G.pending) G.upload(r); }; (window as any).__c0 = JSON.parse(JSON.stringify(G.place)); } return JSON.stringify(G.place.near); }, i);
+        await page.screenshot({ path: path.join(OUT, `.nudge_${k}_${S}_${i}.png`) }); say(`nudge ${k} ${S} ${i}: near box at ${pl}`);
+      }
+    }
+  } else if (has('blend')) {
+    // the full file blending in over the boot file at night, one picture per step (boot with gifine=0)
+    const q = SHOTS.corner, d = q.to.map((v, i) => v - q.from[i]);
+    await page.evaluate(async ({ f, yaw, pitch }) => { const T = (window as any).__T74, G = T.gi, w = (globalThis as any).__w = async (n: number) => { const a = T.drawnFrames; while (T.drawnFrames < a + n) await new Promise((r) => setTimeout(r, 30)); }; T.worldClock.minutes = 1310; T.setCamera(f[0], f[1] + 0.15 + T.surfaceAt(f[0], f[2]), f[2], yaw, pitch); G.slices = 9999; await w(8); while (!G.settled) await w(1); await w(6);
+      (window as any).__u = G.update.bind(G); G.update = (r: any, c: any) => { if (G.pending) G.upload(r); else if (!G.busy && !G.fresh) void c; }; }, { f: q.from, yaw: (Math.atan2(-d[0], -d[2]) * 180) / Math.PI, pitch: (Math.atan2(d[1], Math.hypot(d[0], d[2])) * 180) / Math.PI });
+    for (let i = 0; i <= 6; i++) {
+      const m = await page.evaluate(async (i) => { const T = (window as any).__T74, G = T.gi, w = (globalThis as any).__w; if (i === 1) { void G.fetchBlock(G.blocks[0], false); while (!G.fresh) await w(1); G.fresh = false; G.mix = 0; } if (i) { G.mix = Math.min(1, G.mix + 1 / 6); G.going = G.place; G.request(G.now(), i === 1); while (G.busy) await w(1); await w(2); } return G.mix; }, i);
+      await page.screenshot({ path: path.join(OUT, `.blend_${i}.png`) }); say(`blend ${i}: mix ${m.toFixed(2)}`);
+    }
+  } else if (live) {
     for (let done = 0; ;) {
       const jobs = fs.existsSync(live) ? fs.readFileSync(live, 'utf8').split('\n').filter(Boolean) : [];
       if (done >= jobs.length) { await new Promise((r) => setTimeout(r, 300)); continue; }
@@ -129,7 +164,7 @@ const keys = res[0].tiles.map((t) => t.key), built = fs.statSync(path.join(ROOT,
 const sha = execFileSync('git', ['log', '-1', '--format=%h', `--before=${fs.statSync(path.join(ROOT, 'dist/index.html')).mtime.toISOString()}`], { cwd: ROOT }).toString().trim(), dirty = '';
 const tiles = keys.flatMap((k) => res.map((r) => { const t = r.tiles.find((x) => x.key === k)!, [s, ...rest] = k.split(' '); return { file: t.file, label: `${SHOTS[s].label}, ${rest.join(' ')}: ${t.gi === '0' ? 'before' : t.gi === '1' ? 'baked light' : `baked light, ${t.gi.split(';').slice(1).join(' ').replace('sun=', 'sun x')}`}` }; }));
 const out = path.join(OUT, `${name}.jpg`);
-execFileSync('python3', ['-I', path.join(ROOT, 'tools/exteriors/compose.py'), out, `Baked light, ${quality}, ${gpu ? 'WebGPU' : 'WebGL2'}, look=hdr, ${sha}${dirty} built ${built} UTC. ${gis.length > 1 && gis[0].split(';')[0] === '0' ? "Left: today's lighting (?gi=0). Right: baked" : `All baked: ${gis.map((g) => `?gi=${g.replace(/;/g, '&')}`).join('  |  ')}`}`, JSON.stringify(tiles)], { stdio: 'inherit', env: { ...process.env, BOARD_COLS: String(gis.length) } });
+if (tiles.length) execFileSync('python3', ['-I', path.join(ROOT, 'tools/exteriors/compose.py'), out, `Baked light, ${quality}, ${gpu ? 'WebGPU' : 'WebGL2'}, look=hdr, ${sha}${dirty} built ${built} UTC. ${gis.length > 1 && gis[0].split(';')[0] === '0' ? "Left: today's lighting (?gi=0). Right: baked" : `All baked: ${gis.map((g) => `?gi=${g.replace(/;/g, '&')}`).join('  |  ')}`}`, JSON.stringify(tiles)], { stdio: 'inherit', env: { ...process.env, BOARD_COLS: String(gis.length) } });
 fs.writeFileSync(path.join(OUT, `${name}.json`), JSON.stringify({ sha, built, quality, gpu, res: res.map((r) => ({ ...r, tiles: r.tiles.map(({ file: _f, ...t }) => t) })) }, null, 1));
 for (const r of res) if (r.errs.length) console.log(`ERRORS gi=${r.tiles[0]?.gi}:`, [...new Set(r.errs)].slice(0, 8).join('\n  '));
 if (!has('keep')) for (const t of tiles) fs.rmSync(t.file, { force: true });
