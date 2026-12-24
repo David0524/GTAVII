@@ -117,6 +117,13 @@
       "room": "subway_platform"
     },
     {
+      "id": "o7b",
+      "type": "dialogue",
+      "text": "Pick up the box, Herald Square station",
+      "script": "dlg.m23_platform",
+      "place": "interior.herald_sq_station"
+    },
+    {
       "id": "o8",
       "type": "goto",
       "text": "Take the downtown local to 23rd St",

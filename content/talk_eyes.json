@@ -2638,6 +2638,11 @@
     "l5": "char.delphine_moore"
    }
   },
+  "dlg.m23_platform": {
+   "to": {
+    "l1": "self"
+   }
+  },
   "dlg.m23_tina": {
    "to": {
     "l1": "char.delphine_moore",
@@ -2666,7 +2671,11 @@
     "l3": "char.nick_varelas",
     "l4": "char.nick_varelas",
     "l4b": "char.nick_varelas",
-    "l5": "char.augie_lomax"
+    "l5": "char.augie_lomax",
+    "l6": "char.nick_varelas",
+    "l7": "char.hector_villalba",
+    "l8": "char.nick_varelas",
+    "l9": "char.augie_lomax"
    }
   },
   "dlg.m24_calloway": {
@@ -2697,14 +2706,6 @@
     "l1": "char.nick_varelas",
     "l2": "char.eleni_varelas",
     "l3": "char.nick_varelas"
-   }
-  },
-  "dlg.m24_villalba": {
-   "to": {
-    "l1": "char.nick_varelas",
-    "l2": "char.hector_villalba",
-    "l3": "char.nick_varelas",
-    "l4": "char.augie_lomax"
    }
   },
   "dlg.m25_kearney": {
@@ -2760,7 +2761,8 @@
     "l2": "char.teddy_arce",
     "l3": "char.teddy_arce",
     "l4": "char.manny_soto",
-    "l5": "all"
+    "l5": "all",
+    "l6": "char.manny_soto"
    }
   },
   "dlg.m27_brannock_key": {
@@ -2950,7 +2952,8 @@
     "l2b": "char.claudette_bijou",
     "l2c": "char.claudette_bijou",
     "l3b": "char.claudette_bijou",
-    "l2": "char.delphine_moore"
+    "l2": "char.delphine_moore",
+    "l3": "char.rita_haines"
    }
   },
   "dlg.m31_kye": {
@@ -3853,6 +3856,13 @@
    "to": {
     "l1": "player",
     "l2": "player"
+   }
+  },
+  "dlg.side_projectionist_2": {
+   "to": {
+    "l1": "player",
+    "l2": "player",
+    "l3": "player"
    }
   },
   "dlg.side_purse_snatch_1": {

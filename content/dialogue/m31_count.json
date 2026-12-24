@@ -71,6 +71,12 @@
       "speaker": "char.rita_haines",
       "emotion": "warm",
       "text": "Sit down, sugar. Nobody makes a good decision standing up. Vote."
+    },
+    {
+      "id": "l3",
+      "speaker": "char.claudette_bijou",
+      "emotion": "firm",
+      "text": "Not here. At the shop. I want to see the sink we're voting on."
     }
   ]
 }

@@ -31,6 +31,12 @@
       "speaker": "char.teddy_arce",
       "emotion": "decisive",
       "text": "Nobody sleeps on four tonight. Manny, keep the service door. Inez, wake the floors at two."
+    },
+    {
+      "id": "l6",
+      "speaker": "char.teddy_arce",
+      "emotion": "dry",
+      "text": "And I know a woman with a camera who never sleeps. She gets the corner."
     }
   ]
 }
