@@ -625,6 +625,7 @@ async function main() {
   // Gameplay cameras write into director.gameplay; the director owns the real camera (cutscene hand-off).
   const director = new CameraDirector(camera);
   const orbit = new ThirdPersonCamera(director.gameplay, input, physics, player.collider);
+  orbit.indoors = (x, y, z) => !!insideWhere && !!interiors?.inside(x, y, z);
   let lensClose = false; orbit.onPlayerFade = (alpha) => { lensClose = alpha < 0.7; };
   const camTune = () => Object.assign(orbit.tune, { follow: settings.get('onFootFollow'), shake: settings.get('cameraShake'), reduceMotion: settings.get('reduceMotion'), mobile: document.body.classList.contains('touch') });
   camTune(); settings.subscribe(() => camTune());
