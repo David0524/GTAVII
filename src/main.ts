@@ -124,6 +124,7 @@ import { BakedLight, bakedWeight } from './render/gi/BakedLight';
 import { setBakedWeight } from './vegetation/gi';
 import { wantsBake } from './render/gi/wantsBake';
 import { setWetFloor, setWetSource } from './vegetation/wet';
+import { Pigeons } from './wildlife/Pigeons';
 import { warmLead } from './engine/warmLead';
 import { Simulation, type ArchetypeDef } from './sim';
 import { DIMS as VEHICLE_DIMS } from './sim/traffic';
@@ -348,8 +349,9 @@ async function main() {
   // sim's leaning peds: residential street windows on the facade grid (World.windowsNear), if sim takes a source
   (sim as unknown as { setWindowSource?(f: (x: number, z: number, r: number) => unknown[]): void } | null)?.setWindowSource?.((x, z, r) => world.windowsNear(x, z, r));
   // Horses (sim's loose horses, hansom cabs, mounted police; vehicles' Horse rig): drawn from sim.wildlife's horse
-  // views, each bound to audio's hooves (audio 0486db79 bindHorse) while it exists. Pigeons and rats aren't drawn yet.
+  // views, each bound to audio's hooves (audio 0486db79 bindHorse) while it exists. Rats aren't drawn yet.
   const horseViews = sim ? new HorseViews(scene, { quality: quality.name as never, tackOf: (v) => (/police/.test(v.state) ? 'police' : 'halter') as never }) : null;
+  const pigeons = sim ? new Pigeons(quality.name as never) : null; if (pigeons) scene.add(pigeons.root); // vegetation: drawn from sim.wildlife's pigeons
   const horseAudio = new Map<number, () => void>();
   const syncHorses = (hdt: number) => {
     horseViews!.sync(sim!.wildlife as never, hdt, camera.position);
@@ -2302,6 +2304,7 @@ async function main() {
     }
     prof.mark('sim');
     if (horseViews && sim && simReady) syncHorses(wdt);
+    if (pigeons && sim && simReady) guard.run('pigeons', () => pigeons.sync(sim!.wildlife, wdt, camera.position));
     if (traffic && sim && simReady) {
       setGroundLightLevel(light.lightsOn);
       if (carLights) updateCarLights(carLights, driving?.cars.map((c) => c.v) ?? [], camera.position, cineBeams.length ? cineBeams.concat(traffic.lightCandidates(sim.vehicles, camera.position)) : traffic.lightCandidates(sim.vehicles, camera.position));

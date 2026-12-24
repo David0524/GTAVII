@@ -1,7 +1,7 @@
 # References: vegetation
 
 Used for facts and layout only; nothing from these pages ships. Read 2026-12-24 through search summaries, not every page in full.
-Below the standard's five per thing so far, and no photographs or footage are listed yet: see "Missing".
+Still short of the standard in places: see "Missing".
 
 | Thing | Source | What it says | Used for |
 |---|---|---|---|
@@ -17,8 +17,28 @@ Below the standard's five per thing so far, and no photographs or footage are li
 
 The Bryant Park sources agree on the raised park, hedge and iron fence on the north, west and south; they differ on the fence's date.
 
+## Photographs (modern, iNaturalist; viewed 2026-12-24)
+
+Light and material only. None ships in the game; the CC BY one on our board is credited there.
+
+| Subject | Observation | Date | License | Used for |
+|---|---|---|---|---|
+| London plane | [319845478](https://www.inaturalist.org/observations/319845478) | 2025-10-07 | CC BY, Jon Mortin | bark flakes: crisp ragged outlines, pale green-cream over gray-green; rough dark foot of a limb |
+| London plane | [247449206](https://www.inaturalist.org/observations/247449206) | 2024-10-15 | CC0 | bark: tan to gray plates, olive fresh patches |
+| London plane | [103061372](https://www.inaturalist.org/observations/103061372) | 2021-12-14 | CC0 | bark: patch outlines close up |
+| London plane | [188802276](https://www.inaturalist.org/observations/188802276) | 2023-10-24 | CC0 | leaves: each at its own angle, folded, glossy, 3 to 4 times brighter or darker than its neighbor |
+| London plane | [371749481](https://www.inaturalist.org/observations/371749481) | 2026-06-14 | CC BY, James Heal | leaf gloss: pale sky reflection |
+| London plane | [245217292](https://www.inaturalist.org/observations/245217292) | 2024-09-10 | CC0 | crown from inside at about 5 m |
+| American elm | [362532507](https://www.inaturalist.org/observations/362532507) | 2026-05-15 | CC BY, Patrice Dupont | elm spray: leaves in two ranks |
+| American elm | [298527083](https://www.inaturalist.org/observations/298527083) | 2025-07-16 | CC BY, Ricardo Jaimes-López | elm leaves in shade |
+| American elm | [152069762](https://www.inaturalist.org/observations/152069762) | 2023-03-21 | CC BY, Tom Norton | elm form: vase of limbs |
+
+## Paving
+
+Hexagonal asphalt blocks are documented for Central Park's edge, laid in the 1930s and 1940s ([Central Park Conservancy](https://www.centralparknyc.org/restoration/park-perimeter)). No source found yet for Madison Square's own paths, or for the blocks' color: ours are a neutral gray at about 13% reflectance.
+
 ## Missing
-- Modern photographs of plane, elm, honey locust and pin oak crowns at 5 m, 15 m and 50 m, sunlit, backlit and wet.
+- Modern photographs of honey locust and pin oak, and of plane and elm crowns at 15 m and 50 m, backlit and wet.
 - A source for pin oak and honey locust leaf size (ours are set from general knowledge: about 14 cm, and 20 cm compound leaves).
 - Footage of plane and elm crowns moving in light and gusty wind (two pieces at least).
 - Photographs of worn city lawns, and of lamps along Madison Square's inner paths in the early 1970s.

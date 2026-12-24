@@ -385,7 +385,9 @@ export class Lawns {
       const camD = length(positionWorld.sub(cameraPosition));
       const leaf = r0.lessThan(leafP).select(smoothstep(1.0, 0.75, length(le)), float(0)).mul(smoothstep(30, 14, camD));
       const leafCol = mix(vec3(0.17, 0.13, 0.06), vec3(0.11, 0.12, 0.05), r2).mul(r1.mul(0.4).add(0.8)); // dry plane / locust litter, dull
-      const paverCol = texture(tex.paver, puv).rgb.mul(float(0.95).sub(grime)).mul(vec3(1.0, 0.98, 0.94));
+      // asphalt block: neutral gray, each stretch laid and patched at another time (the scan leaned green, and all blocks matched)
+      const pt = texture(tex.paver, puv).rgb, pl = dot(pt, vec3(0.2126, 0.7152, 0.0722)), age = mx_noise_float(vec3(pw.x.mul(0.55), 6.6, pw.y.mul(0.55))), blk = mx_noise_float(vec3(pw.x.mul(2.7), 3.8, pw.y.mul(2.7)));
+      const paverCol = mix(vec3(pl), pt, 0.25).mul(vec3(1.035, 1.0, 0.95)).mul(float(0.97).sub(grime).add(age.mul(0.2)).add(blk.mul(0.22)));
       pm.colorNode = mix(mix(mix(paverCol, soil, soilAmt), weedCol, weed), leafCol, leaf.mul(0.9));
       if (typeof location !== 'undefined' && location.search.includes('vegdbg=lip')) pm.colorNode = vec3(wm.b, soilAmt, weed);
       pm.roughnessNode = max(float(0.85), soilAmt.add(weed).mul(0.95));

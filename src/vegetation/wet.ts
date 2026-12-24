@@ -38,11 +38,11 @@ export const soak = (drink: number, amount: any = float(1)): any => mix(float(1)
 /** bark: rain runs down the furrows, so it wets in upright streaks. Returns the wet share 0..1 */
 export const barkWet = (): any => k().mul(smoothstep(-0.5, 0.3, mx_noise_float(vec3(positionWorld.x.mul(7), positionWorld.y.mul(0.7), positionWorld.z.mul(7)))).mul(0.5).add(0.5));
 /** a film of water mirrors the sky (Lambert has no shine of its own): add to emissive. n: the blade's own face, view space.
- *  Water's Fresnel (2% face on), and only where the mirrored ray goes up: seen from below, a leaf mirrors other leaves */
-export const leafShine = (n: any): any => {
+ *  dry: the share a dry leaf's own waxy skin keeps (planes and elms are glossy above). Water's Fresnel (2% face on), and only where the mirrored ray goes up: seen from below, a leaf mirrors other leaves */
+export const leafShine = (n: any, dry = 0): any => {
   const v = normalize(positionView), up = cameraViewMatrix.mul(vec4(0, 1, 0, 0)).xyz, f = pow(float(1).sub(abs(dot(n, v))), 5).mul(0.5).add(0.02);
   const r = v.sub(n.mul(dot(n, v).mul(2)));
-  return (vegUniforms.skyColor as any).mul(f.mul(smoothstep(0.1, 0.8, dot(r, up))).mul(k()).mul(0.32));
+  return (vegUniforms.skyColor as any).mul(f.mul(smoothstep(0.1, 0.8, dot(r, up))).mul(dry ? k().max(dry) : k()).mul(0.32));
 };
 /** paving and turf underfoot. Call before a fill that is built from colorNode */
 export function wetGround(m: any, o: { drink: number; gloss: number; mirror?: number }) {
