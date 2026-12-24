@@ -22,7 +22,24 @@ const JUMP_V = 4.6, GRAVITY = 9.81, COYOTE = 0.12;
 export type LocoMode = 'walk' | 'run' | 'sprint' | 'crouch';
 export interface LocoState { velocity: [number, number, number]; grounded: boolean; heading: number; mode: LocoMode; climbing: boolean }
 
+/** how near two standing people's middles come: chest to chest, neither inside the other */
+export const BODY_GAP = 0.7;
+/** A step (dx, dz) from (x, z) that does not go into anybody of `people`: the part of it towards a man at arm's length is taken off, so it slides
+ *  round him; somebody already inside him is eased apart by up to `ease` m. */
+export function aroundPeople(x: number, z: number, dx: number, dz: number, people: readonly { x: number; z: number }[], ease = 0, gap = BODY_GAP): [number, number] {
+  for (const p of people) {
+    const ox = x - p.x, oz = z - p.z, d = Math.hypot(ox, oz); if (d > gap + Math.hypot(dx, dz)) continue;
+    const nx = d > 1e-3 ? ox / d : 1, nz = d > 1e-3 ? oz / d : 0;
+    const after = Math.hypot(ox + dx, oz + dz); if (after >= gap || after > d + ease) continue; // clear of him, or coming away
+    const towards = dx * nx + dz * nz, want = d >= gap ? gap - d : Math.min(ease, gap - d); // along the line from him to here
+    if (towards < want) { dx += nx * (want - towards); dz += nz * (want - towards); }
+  }
+  return [dx, dz];
+}
+
 export class PlayerController {
+  /** who stands in his way (the men of a fight: gameplay `inTheWay`), set by the frame; passers-by step round him themselves */
+  people: readonly { x: number; z: number }[] = [];
   readonly body: RAPIER.RigidBody;
   readonly collider: RAPIER.Collider;
   private kcc: RAPIER.KinematicCharacterController;
@@ -142,7 +159,9 @@ export class PlayerController {
     const want = { x: this.vel.x * h * climb, y: this.vel.y * h, z: this.vel.z * h * climb };
     let sx = 0, sz = 0;
     if (this.step) { const k = Math.min(h, this.step.t); sx = this.step.vx * k; sz = this.step.vz * k; if ((this.step.t -= h) <= 0) this.step = null; }
-    this.kcc.computeColliderMovement(this.collider, { x: want.x + sx, y: want.y, z: want.z + sz });
+    let gx = want.x + sx, gz = want.z + sz;
+    if (this.people.length) [gx, gz] = aroundPeople(this.pos.x, this.pos.z, gx, gz, this.people, 1.5 * h);
+    this.kcc.computeColliderMovement(this.collider, { x: gx, y: want.y, z: gz });
     const m = this.kcc.computedMovement();
     this.grounded = this.kcc.computedGrounded();
     // on a slope the capsule's round bottom touches uphill of its centre, so the point under the centre (pos) rides
