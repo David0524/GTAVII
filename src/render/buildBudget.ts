@@ -21,6 +21,8 @@
  * 23 Dec). So a person's draws are held until every part has linked. An object with
  * `userData.whole` is held the same way, though its parts build one by one like anything else, and `shown(root)` says when it
  * is complete: a hero building replaces its plain shell only then (WebGPU 24 Dec: 200 Fifth with its windows up and no walls). `watchedSkipped` tells the warm pass that a slice isn't done.
+ * `staged` waits for that: a passing car's detailed double took its place after a set number of frames, built or not, and the car was a
+ * shadow without a body until its turn came (24 Dec).
  * All of this is for what isn't ready. An object that has been drawn complete once is remembered with what its shader depends
  * on (material and version, light set, environment, render target) and goes straight to three from then on: looking up its render object a
  * second time and walking up to its root on every draw was main-thread time in every frame (PERF 24 Dec).
@@ -67,7 +69,7 @@ export function installBuildBudget(renderer: THREE.WebGPURenderer, on = true, no
       const c = o.geometry.boundingSphere!.center; R = o.geometry.boundingSphere!.radius * o.matrixWorld.getMaxScaleOnAxis();
       x = m[0] * c.x + m[4] * c.y + m[8] * c.z + m[12]; y = m[1] * c.x + m[5] * c.y + m[9] * c.z + m[13]; z = m[2] * c.x + m[6] * c.y + m[10] * c.z + m[14];
     }
-    let live = !!who; for (let n: THREE.Object3D | null = o; n && !live; n = n.parent) live = n.name.startsWith('vehicle') || !!n.userData.whole; // a building held back keeps its whole block plain
+    let live = !!who; for (let n: THREE.Object3D | null = o; n && !live; n = n.parent) { live = n.name.startsWith('vehicle') || !!n.userData.whole; if (n.userData.staged) y = e[13]; } // a building held back keeps its whole block plain; a car staged far below ranks as if it stood on the street
     const d = Math.max(0.5, Math.hypot(x - e[12], y - e[13], z - e[14]) - R);
     return Number.isFinite(d) ? d / Math.min(4, Math.max(0.3, R)) / (who?.name.startsWith('character:char.') ? 1e4 : live ? 4 : 1) : 1e9; // the story's own people come right after the player: missions start with them
   };
@@ -180,4 +182,16 @@ export function installBuildBudget(renderer: THREE.WebGPURenderer, on = true, no
     try { return f(); } finally { active = false; }
   };
   return api;
+}
+
+/**
+ * For an object standing out of sight, about to take another's place: resolves once every part of it has been drawn, so the swap
+ * leaves no gap. Taken out of the scene first, it resolves too. `tick`: calls back once a frame.
+ */
+export function staged(o: THREE.Object3D, budget: Pick<BuildBudget, 'shown'>, tick: (f: () => void) => void): Promise<void> {
+  o.userData.whole = true; o.userData.staged = true;
+  return new Promise((done) => {
+    const look = () => { if (!o.parent || budget.shown(o)) { done(); return; } o.visible = true; tick(look); };
+    tick(look);
+  });
 }

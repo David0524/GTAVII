@@ -19,7 +19,7 @@ import {
 } from 'three/tsl';
 import { ao } from 'three/addons/tsl/display/GTAONode.js';
 import { traa } from 'three/addons/tsl/display/TRAANode.js';
-import { bloom } from 'three/addons/tsl/display/BloomNode.js';
+import { glow, type GlowNode } from './glow';
 import { fxaa } from 'three/addons/tsl/display/FXAANode.js';
 import type { QualitySettings } from '../engine/quality';
 
@@ -40,6 +40,10 @@ export const postUniforms = {
   exposure: uniform(1),
   filmTint: uniform(new THREE.Color(1, 1, 1)),
   filmContrast: uniform(1),
+  /** HDR look: deep shade lifted before the tone curve, as an eye used to it sees it; 0 in the film look (shadowLift) */
+  lift: uniform(0),
+  /** the renderer's tone-mapping exposure, so the lift works on what is seen */
+  viewExposure: uniform(1),
 };
 
 export type FilmGrade = 'auto' | 'dawn' | 'day' | 'dusk' | 'night' | 'tungsten' | 'fluorescent' | 'neon';
@@ -54,10 +58,21 @@ const GRADES: Record<Exclude<FilmGrade, 'auto'>, { tint: [number, number, number
   neon: { tint: [1.06, 0.9, 1.1], contrast: 1.08 },
 };
 
+/** The gain on a pixel of exposed scene luminance `x`: 1 + a well under `knee`, 1 far above it. Monotonic for a < 8, so nothing changes order. */
+export const LIFT_KNEE = 0.03;
+export const shadowGain = (x: number, a: number) => 1 + a / (1 + (x / LIFT_KNEE) ** 2);
+/** how much (look critic and baked lighting, 24 Dec, measured with the baked light: paving under trees 45, darkest 1% 14 of 255; 1.5 made recesses gray) */
+export const LIFT = 0.7;
+
+/** what passes into the glow, in scene units, and how strong it is by day (the lamps bring it up) */
+export function glowLevels(night: number, lightsOn: number, exposure: number) {
+  const threshold = (2 / Math.max(0.05, exposure)) * (1 - night) + 0.35 * night;
+  return { threshold, ceiling: Math.max(3, threshold * 3), strength: 0.24 + 0.76 * lightsOn };
+}
+
 export class PostFX {
   readonly post: THREE.PostProcessing;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  private bloomNode: any = null;
+  private glowNode: GlowNode | null = null;
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   private scenePass: any;
@@ -136,17 +151,20 @@ export class PostFX {
   private build(withBloom: boolean, withHalation: boolean) {
     const P = postUniforms, q = this.q;
     this.glow.bloom = withBloom; this.glow.halation = withHalation;
-    this.bloomNode = null;
+    this.glowNode?.dispose(); this.glowNode = null;
     let color: any = this.scenePass.getTextureNode('output');
     // Ultra: temporal AA on the linear HDR image (before glow and tone mapping), jittered camera, velocity reprojection
-    if (this.ultra && this.ultraOn.traa) color = traa(color, this.scenePass.getTextureNode('depth'), this.scenePass.getTextureNode('velocity'), this.camera);
+    if (this.ultra && this.ultraOn.traa) color = (traa(color, this.scenePass.getTextureNode('depth'), this.scenePass.getTextureNode('velocity'), this.camera) as any).getTextureNode();
     let hdr: any = vec4(color);
-    // Clamp what feeds bloom/halation: the sun disc is enormous in HDR and would otherwise flood the whole
-    // frame when looking toward the sunset. Lamps, neon and windows (~1-4) still bloom fully.
-    const glowIn = min(vec4(color), vec4(3.0, 3.0, 3.0, 1.0));
-    if (withBloom) { this.bloomNode = bloom(glowIn, 1, 0.45, 1.2); hdr = hdr.add(this.bloomNode.mul(P.bloomStrength)); } // threshold above sky by day; lowered at night
-    if (withHalation) hdr = hdr.add(vec4(bloom(glowIn, 1, 0.08, 1.0).rgb.mul(vec3(1.0, 0.3, 0.1)).mul(P.halation), 0));
+    // Lens glow (and the film look's red halation) from one chain; a look without halation doesn't draw it
+    const red = withHalation && this.base.halation > 0;
+    if (withBloom || red) {
+      const g = this.glowNode = glow(color) as GlowNode;
+      if (withBloom) hdr = hdr.add(vec4(g.wide.rgb.mul(P.bloomStrength), 0));
+      if (red) hdr = hdr.add(vec4(g.tight.rgb.mul(vec3(1.0, 0.3, 0.1)).mul(P.halation), 0));
+    }
 
+    if (this.liftK > 0) { const x: any = luminance(hdr.rgb).mul(P.viewExposure).div(LIFT_KNEE).max(0); hdr = vec4(hdr.rgb.mul(float(1).add((P.lift as any).div(x.mul(x).add(1)))), hdr.a); }
     let ldr: any = renderOutput(vec4(hdr.rgb.mul(P.exposure), hdr.a)); // renderer tone mapping (ACES filmic) + sRGB
     if (this.punch) { const c: any = ldr.rgb.clamp(0, 1).pow(vec3(this.punch.pow)); ldr = vec4(mix(vec3(luminance(c)), c, this.punch.sat).clamp(0, 1), ldr.a); }
 
@@ -172,12 +190,14 @@ export class PostFX {
       return vec4(c, c0.a);
     });
 
-    let out: any = q.grade ? grade(ldr) : vec4(vec4(ldr).rgb.mul(P.filmTint as any), 1);
+    // a look without the film stock (HDR, the default) doesn't compute it either: only a cutscene's own tint and contrast stay
+    const film = this.base.grade > 0;
+    let out: any = q.grade && film ? grade(ldr) : vec4(vec4(ldr).rgb.mul(P.filmTint as any).sub(0.45).mul(P.filmContrast).add(0.45).max(0), 1);
     // vignette
     const d = length(sub(screenUV, vec2(0.5))).mul(1.3);
-    out = vec4(out.rgb.mul(float(1).sub(smoothstep(0.45, 1.0, d).mul(P.vignette))), out.a);
+    if (this.base.vignette > 0) out = vec4(out.rgb.mul(float(1).sub(smoothstep(0.45, 1.0, d).mul(P.vignette))), out.a);
     // grain: luminance-weighted (strongest in mids), new pattern every frame
-    if (q.grain) {
+    if (q.grain && this.base.grain > 0) {
       const px = screenUV.mul(screenSize).floor();
       const n = hash(px.x.add(px.y.mul(1931.7)).add(P.frame.mul(7919.0))).sub(0.5); // both axes (a vec2 hash collapses to x -> stripes)
       const lm = luminance(out.rgb);
@@ -189,25 +209,31 @@ export class PostFX {
     this.post.needsUpdate = true;
   }
 
-  /** Time-of-day look: night lowers the bloom threshold (lit windows and lamps get a little glow); blue hour
-   *  relaxes the cool desaturation and the warm shadow tint so cool fill can sit against warm practicals. */
-  setTimeOfDay(night: number, blueHour: number) {
-    if (this.bloomNode?.threshold) this.bloomNode.threshold.value = 1.2 - 0.85 * night;
+  /** Time-of-day look. Glow: by day only what is far brighter than the sky (sun glints, the sun) passes the threshold;
+   *  the old fixed one let the whole sky through, and it veiled every shaded front (baked lighting, 23 Dec). At night it
+   *  drops so lamps, neon and lit windows glow. Blue hour relaxes the cool desaturation and the warm shadow tint so cool
+   *  fill can sit against warm practicals. */
+  setTimeOfDay(night: number, blueHour: number, lightsOn = night) {
+    const l = glowLevels(night, lightsOn, this.renderer.toneMappingExposure); this.glowDay = l.strength;
+    if (this.glowNode) { this.glowNode.threshold.value = l.threshold; this.glowNode.ceiling.value = l.ceiling; }
     this.applyFilm();
+    postUniforms.lift.value = this.liftK * LIFT;
     const P = postUniforms, k = Math.max(blueHour, night * 0.4);
     P.coolDesat.value = 0.58 + 0.37 * k;
     (P.shadowTint.value as THREE.Color).setRGB(1.1 - 0.16 * k, 0.88 + 0.08 * k, 0.9 + 0.16 * k);
   }
 
   // ---- film controls (UI PostHost.set every cutscene frame; reset at the end) -------------------------------------
-  private base = { bloom: postUniforms.bloomStrength.value, vignette: postUniforms.vignette.value, halation: postUniforms.halation.value, grain: postUniforms.grain.value };
+  private base = { grade: 1, bloom: postUniforms.bloomStrength.value, vignette: postUniforms.vignette.value, halation: postUniforms.halation.value, grain: postUniforms.grain.value };
   private film = { ev: 0, evShown: 0, bloom: 1, vignette: 1, halation: 1, grain: 1, grade: 'auto' as FilmGrade };
   private lastT = 0;
+  private glowDay = 1;
   /** contrast (a power on the display value) and saturation after the tone curve: AgX alone reads flat */
   private punch: { pow: number; sat: number } | null = null;
   /** the time-of-day bases the film multipliers scale, and the tone curve (render/look.ts). Rebuilds the graph. */
-  setBase(b: { grade: number; bloom: number; vignette: number; halation: number; grain: number }, tone: THREE.ToneMapping, punch: { pow: number; sat: number } | null = null) {
-    this.punch = punch;
+  private liftK = 0;
+  setBase(b: { grade: number; bloom: number; vignette: number; halation: number; grain: number }, tone: THREE.ToneMapping, punch: { pow: number; sat: number } | null = null, lift = 0) {
+    this.punch = punch; this.liftK = lift;
     postUniforms.gradeAmount.value = b.grade; Object.assign(this.base, b); this.applyFilm();
     this.renderer.toneMapping = tone;
     this.build(this.glow.bloom, this.glow.halation);
@@ -228,8 +254,9 @@ export class PostFX {
   resetFilm() { Object.assign(this.film, { ev: 0, bloom: 1, vignette: 1, halation: 1, grain: 1, grade: 'auto' }); this.applyFilm(); }
   private applyFilm() {
     const P = postUniforms, f = this.film, b = this.base;
-    P.bloomStrength.value = b.bloom * f.bloom; P.vignette.value = Math.min(0.6, b.vignette * f.vignette);
-    P.halation.value = b.halation * f.halation; P.grain.value = b.grain * f.grain;
+    P.bloomStrength.value = b.bloom * 3 * this.glowDay * f.bloom; // x3: the old chain's five levels summed to 3, this one's to 1
+    P.vignette.value = Math.min(0.6, b.vignette * f.vignette);
+    P.halation.value = b.halation * 1.5 * f.halation; P.grain.value = b.grain * f.grain;
     const g = f.grade === 'auto' ? GRADES.day : GRADES[f.grade] ?? GRADES.day;
     (P.filmTint.value as THREE.Color).setRGB(...g.tint); P.filmContrast.value = g.contrast;
   }
@@ -237,7 +264,7 @@ export class PostFX {
   render() {
     const now = performance.now(), dt = this.lastT ? Math.min(0.1, (now - this.lastT) / 1000) : 0; this.lastT = now;
     const f = this.film; f.evShown += (f.ev - f.evShown) * (1 - Math.exp(-dt / 0.1)); // ~0.3 s to settle
-    postUniforms.exposure.value = Math.pow(2, f.evShown);
+    postUniforms.exposure.value = Math.pow(2, f.evShown); postUniforms.viewExposure.value = this.renderer.toneMappingExposure;
     postUniforms.frame.value = (postUniforms.frame.value + 1) % 4096; this.post.render();
   }
 }
