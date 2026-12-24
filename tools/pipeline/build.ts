@@ -402,6 +402,37 @@ for (const r of RESTORED_BUILDINGS) {
   log(`building ids: ${kept} kept, ${fresh} new${seeding ? ' (ledger seeded)' : ''}, next ${ledger.next}`);
 }
 
+// ------------------------------------------------------------------ measured shapes (exteriors: Herald Square, 42nd St)
+// The city data draws some blocks as one box over a site with several heights, or as today's. tools/pipeline/massing/*.json
+// (exteriors' files, taken as they are) gives those buildings their 1974 shapes: `top` alone changes a height; `parts` split
+// the building (rings may overlap, `bottom` says where an upper part starts), `with` names others the parts replace. One
+// part keeps the building's id, the rest get their own, kept in the ledger under building and part name so they never move.
+{
+  const DIR = path.join(ROOT, 'tools/pipeline/massing'), LEDGER = path.join(ROOT, 'data/building_ids.json');
+  const ledger = JSON.parse(fs.readFileSync(LEDGER, 'utf8')) as { next: number; ids: Record<string, number> };
+  type Part = { id: string; keepsId?: boolean; top: number; bottom?: number; year?: number; ring: P[] };
+  type Entry = { building: number; with?: number; top?: number; parts?: Part[]; ground?: { kind: string; ring?: P[] }[] };
+  const ids: Record<string, Record<string, number>> = {}; let changed = 0, made = 0;
+  for (const f of fs.readdirSync(DIR).filter((n) => n.endsWith('.json')).sort()) for (const e of (JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8')) as { buildings: Entry[] }).buildings) {
+    const k = buildings.findIndex((b) => b.id === e.building); if (k < 0) throw new Error(`massing ${f}: no building ${e.building}`);
+    const b = buildings[k], fh = (b.height - b.minHeight) / Math.max(1, b.floors), storeys = (h: number) => Math.max(1, Math.round(h / Math.min(4.6, Math.max(3, fh))));
+    if (!e.parts) { b.height = e.top!; b.floors = storeys(e.top! - b.minHeight); changed++; continue; }
+    const keep = e.parts.filter((p) => p.keepsId); if (keep.length !== 1) throw new Error(`massing ${f}: ${e.building} needs one part that keeps the id`);
+    const out = e.parts.map((p): Bldg => {
+      const poly = cleanPoly([p.ring]); if (!poly) throw new Error(`massing ${f}: ${e.building} ${p.id} has no area`);
+      const key = `massing:${e.building}:${p.id}`, id = p.keepsId ? b.id : (ledger.ids[key] ??= ledger.next++), min = p.bottom ?? 0, year = p.year ?? b.year, floors = storeys(p.top - min);
+      (ids[e.building] ??= {})[p.id] = id; made++;
+      return { ...b, id, poly, height: p.top, minHeight: min, year, floors, name: p.keepsId ? b.name : undefined, flags: p.keepsId ? b.flags : b.flags & ~BuildingFlag.Hero, style: p.year ? classify(year, b.use, floors, p.top, '') : b.style };
+    });
+    buildings.splice(k, 1, ...out);
+    if (e.with !== undefined) { const w = buildings.findIndex((q) => q.id === e.with); if (w < 0) throw new Error(`massing ${f}: no building ${e.with}`); buildings.splice(w, 1); }
+    for (const g of e.ground ?? []) if (g.kind === 'Lot' && g.ring) lots.push([g.ring]);
+  }
+  fs.writeFileSync(LEDGER, JSON.stringify({ next: ledger.next, ids: Object.fromEntries(Object.entries(ledger.ids).sort((a, b) => a[1] - b[1])) }));
+  fs.writeFileSync(path.join(DIR, 'ids.txt'), Object.entries(ids).map(([b, p]) => `${b}: ${Object.entries(p).map(([n, i]) => `${n} ${i}`).join(', ')}`).join('\n') + '\n');
+  log(`measured shapes: ${changed} heights changed, ${made} parts`);
+}
+
 // ------------------------------------------------------------------ streets (centrelines, 1974 directions)
 const DRIVABLE = new Set(['motorway', 'motorway_link', 'trunk', 'primary', 'primary_link', 'secondary', 'secondary_link', 'tertiary', 'residential', 'unclassified', 'living_street']);
 /** `grade`: 0 at street level; 1 elevated (Park Ave viaduct: bridge / layer > 0); -1 below grade (tunnels and
@@ -798,6 +829,7 @@ const doorOf = new Map<number, DoorRecC>();
   const open = (p: P) => !(index.get(`${Math.floor(p[0] / GRID)},${Math.floor(p[1] / GRID)}`) ?? []).some((k) => pointInPoly(p, buildings[k].poly));
   const rnd = (id: number, k: number) => { let h = Math.imul(id ^ (k * 0x9e3779b1), 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
   const DIMS: Record<string, [number, number]> = { shop: [1.0, 2.3], shop_recessed: [1.0, 2.3], stoop: [1.1, 2.5], vestibule: [1.1, 2.4], brass_double: [1.8, 2.7], revolving: [2.2, 2.6], freight: [3.0, 3.2], church: [1.8, 3.0] };
+  const OWN_MARQUEE = new Set([84, 279, 280, 416, 782, 794, 796, 813, 1356, 2876, 3963]); // exteriors' movie houses bring their own (docs/exteriors/ENGINE_REQUEST_NORTH.md)
   const BAY: Record<number, number> = { 9: 1.55, 10: 1.8, 11: 2.4, 1: 2.6, 2: 3.3, 3: 3.3, 6: 1.9 };
   let n = 0;
   for (const b of buildings) {
@@ -827,7 +859,7 @@ const doorOf = new Map<number, DoorRecC>();
     const x = a[0] + ux * sAlong, z = a[1] + uz * sAlong;
     // The Deuce (W 42nd St between 7th and 8th Aves, 1974: a row of grindhouse marquees): placeholder marquees
     // over doors facing 42nd St until sign slots land.
-    const deuce = x > -881 && x < -605 && Math.abs(z + 1548) < 32 && Math.abs(bn[1]) > 0.7;
+    const deuce = !OWN_MARQUEE.has(b.id) && x > -881 && x < -605 && Math.abs(z + 1548) < 32 && Math.abs(bn[1]) > 0.7;
     doorOf.set(b.id, { buildingId: b.id, x, z, yaw: Math.atan2(-bn[0], -bn[1]), style: deuce && style !== 'revolving' ? 'shop' : style, width: w, height: h, rise: style === 'stoop' ? 0.75 : style === 'church' ? 0.45 : 0, nightGate: style === 'shop' || style === 'shop_recessed' || deuce, enterable: false, marquee: deuce });
     n++;
   }

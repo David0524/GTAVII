@@ -1,0 +1,9 @@
+402: store 402
+485: liggett 485, prudence 6133, vanderbilt_ave 6134
+1948: store_east 1948, store_east_attic 6108, east_roof_block 6109, east_roof_ridge 6110, west_shaft 6111, west_step1 6112, west_step2 6113, west_step3 6114, west_top_a 6115, west_top_b 6116
+3842: terminal_1950 3842, eighth_south 6130, eighth_cafeteria 6131, eighth_corner 6132
+4138: base 4138, east_annex 6117, wing1 6118, wing1_top 6119, wing1_mid 6120, spine 6121, north_block 6122, north_top 6123, wing2 6124, wing3 6125, wing4 6126, wing4_mid 6127, wing4_top 6128
+4199: tower 4199
+4200: mid 4200
+4201: south 4201, north 6129
+4202: low 4202
