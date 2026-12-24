@@ -60,30 +60,50 @@ export class RouteGraph {
     return !o || (o > 0) === e.fwd;
   }
 
+  /** The nearest point on any street this mode may use: its edge a→b, and the point. A corner will not do: a door in the middle of a
+   *  block can be nearer to a corner of the next street, and the line then went through the houses (M24: the loft on W 30th, from 31st). */
+  nearestPoint(x: number, z: number, mode: RouteMode): { a: number; b: number; street: number; fwd: boolean; x: number; z: number } | null {
+    let best: { a: number; b: number; street: number; fwd: boolean; x: number; z: number } | null = null, bd = Infinity;
+    for (let a = 0; a < this.nx.length; a++) for (const e of this.adj[a]) {
+      if (!this.usable(e, mode)) continue;
+      const ax = this.nx[a], az = this.nz[a], dx = this.nx[e.to] - ax, dz = this.nz[e.to] - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))), px = ax + dx * t, pz = az + dz * t, d = Math.hypot(px - x, pz - z);
+      if (d < bd) { bd = d; best = { a, b: e.to, street: e.street < 0 ? ~e.street : e.street, fwd: e.fwd, x: px, z: pz }; }
+    }
+    return best;
+  }
+
   /** A*: returns the polyline (x,z pairs) and the street index per segment, or null. */
   find(ax: number, az: number, bx: number, bz: number, mode: RouteMode): { pts: number[]; streets: number[]; length: number } | null {
-    const s = this.nearestNode(ax, az, mode), t = this.nearestNode(bx, bz, mode);
-    if (s < 0 || t < 0) return null;
+    const s = this.nearestPoint(ax, az, mode), t = this.nearestPoint(bx, bz, mode);
+    if (!s || !t) return null;
+    const far = (n: number, p: { x: number; z: number }) => Math.hypot(this.nx[n] - p.x, this.nz[n] - p.z);
+    const both = (p: { a: number; b: number; street: number; fwd: boolean }) => this.usable({ to: p.a, len: 0, street: /motorway|trunk/.test(this.streets[p.street].c) ? ~p.street : p.street, fwd: !p.fwd }, mode); // may the edge be taken the other way?
+    const direct = s.street === t.street && ((s.a === t.a && s.b === t.b) || (s.a === t.b && s.b === t.a)) && (both(s) || far(s.a, s) <= far(s.a, t)) ? Math.hypot(s.x - t.x, s.z - t.z) : Infinity;
     const N = this.nx.length, g = new Float64Array(N).fill(Infinity), prev = new Int32Array(N).fill(-1), via = new Int32Array(N).fill(-1);
-    const heap = new MinHeap(); g[s] = 0; heap.push(s, 0);
-    const tx = this.nx[t], tz = this.nz[t];
+    const heap = new MinHeap(), h = (n: number) => far(n, t), start = (n: number) => { const d = far(n, s); if (d < g[n]) { g[n] = d; heap.push(n, d + h(n)); } };
+    start(s.b); if (both(s)) start(s.a);
+    let end = -1, length = direct; const reach = (n: number) => { if (g[n] + h(n) < length) { length = g[n] + h(n); end = n; } };
     while (heap.size) {
       const u = heap.pop();
-      if (u === t) break;
+      if (g[u] + h(u) >= length) break; // nothing left can be shorter
+      if (u === t.a || (u === t.b && both(t))) reach(u);
       for (const e of this.adj[u]) {
         if (!this.usable(e, mode)) continue;
         const ng = g[u] + e.len;
-        if (ng < g[e.to]) { g[e.to] = ng; prev[e.to] = u; via[e.to] = e.street < 0 ? ~e.street : e.street; heap.push(e.to, ng + Math.hypot(this.nx[e.to] - tx, this.nz[e.to] - tz)); }
+        if (ng < g[e.to]) { g[e.to] = ng; prev[e.to] = u; via[e.to] = e.street < 0 ? ~e.street : e.street; heap.push(e.to, ng + h(e.to)); }
       }
     }
-    if (!Number.isFinite(g[t])) return null;
+    if (!Number.isFinite(length)) return null;
     const nodes: number[] = [], streets: number[] = [];
-    for (let n = t; n >= 0; n = prev[n]) { nodes.push(n); if (prev[n] >= 0) streets.push(via[n]); }
+    for (let n = end; n >= 0; n = prev[n]) { nodes.push(n); if (prev[n] >= 0) streets.push(via[n]); }
     nodes.reverse(); streets.reverse();
-    const pts: number[] = [ax, az];
+    const pts: number[] = [ax, az, s.x, s.z];
     for (const n of nodes) pts.push(this.nx[n], this.nz[n]);
-    pts.push(bx, bz);
-    return { pts, streets, length: g[t] };
+    pts.push(t.x, t.z, bx, bz);
+    const legs = [s.street, ...streets, ...(nodes.length ? [t.street] : [])];
+    // a point that falls on a corner makes a leg of no length, whose direction would call a turn that is not there
+    for (let i = legs.length - 1; i >= 0 && legs.length > 1; i--) if (Math.hypot(pts[2 * i + 4] - pts[2 * i + 2], pts[2 * i + 5] - pts[2 * i + 3]) < 0.01) { pts.splice(i === legs.length - 1 ? 2 * i + 2 : 2 * i + 4, 2); legs.splice(i, 1); }
+    return { pts, streets: legs, length };
   }
 }
 

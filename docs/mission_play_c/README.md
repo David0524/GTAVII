@@ -32,3 +32,7 @@ code. They are not a played game: no wounds, no spent ammunition, no side jobs. 
   walks into the station house with a pursuit on him (`img/m25_o1_pursuit_run1.jpg`). `content/flags.json` says `flag.teddy_collector` (M7) puts him in a tan sport coat;
   no code reads the flag. With gameplay.
 - M25 run 1 (old build b): the title stands over a black gap between two buildings (`img/m25_begins_run1.jpg`). To be looked at again on the new interiors.
+- The map's pencilled route cut through houses: a destination was joined to the nearest street corner, not to its street. To the loft in the middle of W 30th the line
+  left W 31st 75 m from the door (M24 run 2; the bot followed it into a yard between the houses and got no further). Patch c4, with tests; not yet seen in the game.
+- M24 o0 (Low, run 2, pictures 004 and 005): Nick and Eleni in the picture on W 30th, the right line under it. The way there was jumped, so it proves the scene only.
+- Vite serves one preview per folder: two runs from one folder and the second has no server. `tools/gameplay/playRun.sh` gives each run its own.
