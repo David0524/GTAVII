@@ -9,3 +9,5 @@
 - The game is frozen (`__T74.freeze(true)`) before the picture, soon after loading.
 
 An earlier run (23 Dec 21:17, adapter also reported as 16) shows the same; the first (18:43, adapter 28, device 16) is whole. Not known yet: whether it is the limit, or a building still being put together when the probe froze the game.
+
+**Answer from engine (24 Dec):** it is 200 Fifth, not the Flatiron. The plain building was cut away while one wall material of the detailed one was still being prepared. Fixed in engine's 9.4 candidate (fe7b8638, not pushed when this was written). The comparison runs were not needed.
