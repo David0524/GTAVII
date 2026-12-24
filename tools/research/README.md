@@ -19,3 +19,12 @@
   own archive site (nycrecords.access.preservica.com) answered 403. For about 1940 use other archives, or leave the
   link for a person to open.
 - The city's building information site (BIS) also refuses us (403); its filings since about 1989 are in the tool.
+
+## Making a block's record
+1. `lot.ts <block> --photos`, `sheet.py <block>`, then `crop.py <block> <lots>` for a closer look (at most four narrow ones at a time).
+2. Write what you see to `docs/research/buildings/seen/<block>.json` (fields: see the head of `record.py`; `859.json` is the
+   example). One entry per building; several on one lot are `"32#1"`, `"32#2"` with their `bins`.
+3. `python3 tools/research/record.py <block> docs/research/buildings/seen/<block>.json` joins it with the city's records and writes
+   `<block>.json`, `<block>.md` and `STATUS.md`. It lists lots you have not covered.
+
+Never edit `<block>.json` or `<block>.md` by hand: change the `seen` file and run it again.

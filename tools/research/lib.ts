@@ -44,7 +44,9 @@ export interface GameBuilding { id: number; poly: Poly; area: number; heightM: n
 export const ringArea = (r: P[]) => { let a = 0; for (let k = 0; k < r.length; k++) { const [x1, z1] = r[k], [x2, z2] = r[(k + 1) % r.length]; a += x1 * z2 - x2 * z1; } return Math.abs(a / 2); };
 export const area = (p: Poly) => ringArea(p[0]) - p.slice(1).reduce((s, h) => s + ringArea(h), 0);
 export const centroid = (r: P[]): P => { let x = 0, z = 0; for (const p of r) { x += p[0]; z += p[1]; } return [x / r.length, z / r.length]; };
-export const box = (p: Poly) => { const xs = p[0].map((q) => q[0]), zs = p[0].map((q) => q[1]); return { minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) }; };
+type Box = { minX: number; maxX: number; minZ: number; maxZ: number };
+const boxes = new WeakMap<Poly, Box>();
+export const box = (p: Poly): Box => { const had = boxes.get(p); if (had) return had; const xs = p[0].map((q) => q[0]), zs = p[0].map((q) => q[1]), b = { minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) }; boxes.set(p, b); return b; };
 export const overlap = (a: Poly, b: Poly) => {
   const p = box(a), q = box(b);
   if (p.maxX <= q.minX || q.maxX <= p.minX || p.maxZ <= q.minZ || q.maxZ <= p.minZ) return 0;

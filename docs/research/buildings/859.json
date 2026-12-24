@@ -1,0 +1,1765 @@
+[
+ {
+  "lot": "1-00859-0001",
+  "lotToday": null,
+  "bin": [
+   "1016922"
+  ],
+  "gameId": [
+   645
+  ],
+  "address": "265-269 Fifth Avenue, NE corner of E 29th St",
+  "name": null,
+  "built": 1915,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 49.8,
+  "storeys": 11,
+  "footprint": "as in the game",
+  "use": "offices, shop below",
+  "front": "Gray masonry shaft of single windows, 3 bays on Fifth, thin band courses; light two-storey base with large openings under a cornice band.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00859/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 859 lot 1",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00859-0003",
+  "lotToday": null,
+  "bin": [
+   "1016923"
+  ],
+  "gameId": [
+   2066
+  ],
+  "address": "271 Fifth Avenue",
+  "name": null,
+  "built": 1925,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 18.4,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "shop, floors above",
+  "front": "Old row house: 3 upper floors of dark gray painted brick, 3 bays, slightly arched window heads, bracketed cornice; the two lower storeys a plain light rendered front with one wide window and a door.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00859/0003.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 859 lot 3",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Was the light lower front there in 1974?"
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00859-0004",
+  "lotToday": [
+   4
+  ],
+  "bin": [
+   "1016924"
+  ],
+  "gameId": [
+   4080
+  ],
+  "address": "273 Fifth Avenue",
+  "name": null,
+  "built": 1925,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": 2017,
+  "heightM": 18.3,
+  "storeys": "4 (demolition filing) or 5 (tax record)",
+  "footprint": [
+   {
+    "bin": "1016924",
+    "areaM2": 236,
+    "outline": [
+     [
+      26.1,
+      -549.1
+     ],
+     [
+      26.1,
+      -548.3
+     ],
+     [
+      26.1,
+      -541.5
+     ],
+     [
+      -4.8,
+      -541.5
+     ],
+     [
+      -4.9,
+      -549.1
+     ],
+     [
+      26.1,
+      -549.1
+     ]
+    ]
+   }
+  ],
+  "use": "shop, showroom, floors above",
+  "front": "Two upper floors of white painted brick, 3 bays of double-hung windows, dark bracketed cornice in line with No. 271; below them a dark metal showroom window in three wide panes; dark shop front with a yellow sign.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00859/0004.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 859 lot 4",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Storey count between shop and showroom cannot be read for certain."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented 6-storey tenement of 22 m. The real house was 18.3 m, twin of No. 271, with a wide metal showroom window under two white floors."
+ },
+ {
+  "lot": "1-00859-0005",
+  "lotToday": null,
+  "bin": [
+   "1016925"
+  ],
+  "gameId": [
+   3716
+  ],
+  "address": "1 East 29th Street",
+  "name": "Rectory, Church of the Transfiguration",
+  "built": "1849-1850",
+  "builtSource": "landmark building database (LPC)",
+  "demolished": null,
+  "heightM": 16.9,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "church rectory",
+  "front": "Dark stone and brick, mansard with dormers, mostly behind trees in the photograph.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00859/0005.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 859 lot 5",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00859-0006",
+  "lotToday": null,
+  "bin": [
+   "1016926"
+  ],
+  "gameId": [
+   3776
+  ],
+  "address": "3 East 29th Street",
+  "name": "Church of the Transfiguration (Little Church Around the Corner)",
+  "built": "1849, enlarged 1852 and 1896",
+  "builtSource": "landmark building database (LPC)",
+  "demolished": null,
+  "heightM": 9.9,
+  "storeys": 2,
+  "footprint": "as in the game",
+  "use": "church",
+  "front": "Low, rambling Gothic Revival church of brown brick and brownstone: gabled roofs of green metal, a round apse with a conical roof, a square tower with a parapet to the east; garden with one very large tree, iron fence along the sidewalk.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00859/0006.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 859 lot 6",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The game has one flat 9.9 m block: compare the roofs, the tower and the garden with photographs."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00859-0012",
+  "lotToday": [
+   7501
+  ],
+  "bin": [
+   "1016927"
+  ],
+  "gameId": [
+   304
+  ],
+  "address": "11-13 East 29th Street",
+  "name": "Parish house, Church of the Transfiguration",
+  "built": null,
+  "builtSource": null,
+  "demolished": 2005,
+  "heightM": null,
+  "storeys": 2,
+  "footprint": [
+   {
+    "bin": "1016927",
+    "areaM2": 399,
+    "outline": [
+     [
+      94,
+      -541.2
+     ],
+     [
+      94.4,
+      -518.4
+     ],
+     [
+      94.4,
+      -517.9
+     ],
+     [
+      79.1,
+      -517.8
+     ],
+     [
+      79.1,
+      -520.5
+     ],
+     [
+      79.4,
+      -520.6
+     ],
+     [
+      79.3,
+      -539.6
+     ],
+     [
+      85.7,
+      -539.5
+     ],
+     [
+      85.6,
+      -548.7
+     ],
+     [
+      93.9,
+      -548.8
+     ],
+     [
+      94,
+      -541.2
+     ]
+    ]
+   }
+  ],
+  "use": "parish house",
+  "front": "Two storeys of red-brown brick under a shallow sloping slate roof that faces the street; upstairs one long band of narrow casements; below a wide group of tall casements on the left, a light stone portal with a flat Tudor arch and lanterns, one small window on the right; white stone course above the plinth.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00859/0012.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 859 lot 12",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Year built: no record; the style looks mid-20th century, so 1974 is likely, not proven.",
+   "Exact height: about two storeys plus roof, not in the records."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented 13-storey loft of 47 m running through to E 30th St. Here stood a two-storey brick parish house, and the church lost its open sky."
+ },
+ {
+  "lot": "1-00859-0015",
+  "lotToday": null,
+  "bin": [
+   "1016928"
+  ],
+  "gameId": [
+   615
+  ],
+  "address": "98-102 Madison Avenue, NW corner of E 29th St",
+  "name": null,
+  "built": 1917,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 55.4,
+  "storeys": 12,
+  "footprint": "as in the game",
+  "use": "offices, showrooms",
+  "front": "Light stone frame with wide dark windows, light three-storey base, lighter attic of about two storeys at the top; awnings on the shops.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00859/0015.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 859 lot 15",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00859-0024",
+  "lotToday": null,
+  "bin": [
+   "1016929"
+  ],
+  "gameId": [
+   1028
+  ],
+  "address": "95-99 Madison Avenue, NE corner of E 29th St",
+  "name": null,
+  "built": 1916,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 65.2,
+  "storeys": 17,
+  "footprint": "as in the game",
+  "use": "offices, showrooms",
+  "front": "Light tan stone or terracotta grid of paired windows; three-storey base of tall openings with a moulded cornice, thin course two floors higher.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00859/0024.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 859 lot 24",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "House numbers of the lot: the caption is cut off."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00859-0026",
+  "lotToday": null,
+  "bin": [
+   "1080777"
+  ],
+  "gameId": [
+   3328
+  ],
+  "address": "29-33 East 29th Street / 30 East 30th Street",
+  "name": "Martha Washington Hotel",
+  "built": "1901-1903",
+  "builtSource": "landmark building database (LPC)",
+  "demolished": null,
+  "heightM": 49,
+  "storeys": 13,
+  "footprint": "as in the game",
+  "use": "women's hotel",
+  "front": "Dark (in shade) with projecting cornice; landmark record: rusticated limestone and tan brick, Renaissance Revival, Robert W. Gibson.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00859/0026.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 859 lot 26",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00859-0030",
+  "lotToday": null,
+  "bin": [
+   "1016930"
+  ],
+  "gameId": [
+   2446
+  ],
+  "address": "35 East 29th Street",
+  "name": null,
+  "built": 1910,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 16.8,
+  "storeys": 4,
+  "footprint": "as in the game",
+  "use": "shop, floors above",
+  "front": "Red painted or red brick, 3 bays of tall double-hung windows with light sills, dark bracketed cornice; iron railing over a shop with a long sign.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00859/0030.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 859 lot 30",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The game has 5 storeys, the photograph and the tax record 4 (height 16.8 m agrees)."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00859-0031",
+  "lotToday": null,
+  "bin": [
+   "1016931"
+  ],
+  "gameId": [
+   612
+  ],
+  "address": "37 East 29th Street",
+  "name": null,
+  "built": 1925,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 16.5,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "shop, floors above",
+  "front": "Dark gray painted front, 3 bays, white window frames, flat dark cornice; low pediment over a wide second-storey show window; shop with a long dark red sign.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00859/0031.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 859 lot 31",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00859-0032",
+  "lotToday": [
+   7502
+  ],
+  "bin": [
+   "1078707"
+  ],
+  "gameId": [
+   259
+  ],
+  "address": "39 East 29th Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2005,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": [
+   {
+    "bin": "1078707",
+    "areaM2": 111,
+    "outline": [
+     [
+      225.8,
+      -536.4
+     ],
+     [
+      225.6,
+      -519.3
+     ],
+     [
+      219.3,
+      -519.3
+     ],
+     [
+      219.2,
+      -536.4
+     ],
+     [
+      225.8,
+      -536.4
+     ]
+    ]
+   }
+  ],
+  "use": "shops, floors above",
+  "front": "One of three alike, 6.6 m wide: gray-tan stone front, 3 bays with projecting flat window heads, heavy dark cornice; the two lowest storeys rebuilt as a wide shop and showroom front under a band that runs on over the neighbors. One of the roof lines toward the east steps up.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00859/0032.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 859 lot 32",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Year built: no record; row house type of the 19th century.",
+   "The demolition filing gives no height for No. 39."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented one-storey shop of 5 m over the whole lot. Three row houses of about five storeys stood here; this is one of them."
+ },
+ {
+  "lot": "1-00859-0032",
+  "lotToday": [
+   7502
+  ],
+  "bin": [
+   "1078709"
+  ],
+  "gameId": [
+   259
+  ],
+  "address": "41 East 29th Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2005,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": [
+   {
+    "bin": "1078709",
+    "areaM2": 109,
+    "outline": [
+     [
+      232.3,
+      -536.3
+     ],
+     [
+      232,
+      -519.3
+     ],
+     [
+      225.6,
+      -519.3
+     ],
+     [
+      225.8,
+      -536.4
+     ],
+     [
+      232.3,
+      -536.3
+     ]
+    ]
+   }
+  ],
+  "use": "shops, floors above",
+  "front": "One of three alike, 6.6 m wide: gray-tan stone front, 3 bays with projecting flat window heads, heavy dark cornice; the two lowest storeys rebuilt as a wide shop and showroom front under a band that runs on over the neighbors. One of the roof lines toward the east steps up.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00859/0032.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 859 lot 32",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Height: demolition filings say 6 storeys and 50 ft; the photograph shows 5 above the sidewalk.",
+   "Year built: no record; row house type of the 19th century."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented one-storey shop of 5 m over the whole lot. Three row houses of about five storeys stood here; this is one of them."
+ },
+ {
+  "lot": "1-00859-0032",
+  "lotToday": [
+   7502
+  ],
+  "bin": [
+   "1078711"
+  ],
+  "gameId": [
+   259
+  ],
+  "address": "43 East 29th Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2005,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": [
+   {
+    "bin": "1078711",
+    "areaM2": 111,
+    "outline": [
+     [
+      238.8,
+      -536.1
+     ],
+     [
+      238.5,
+      -519.3
+     ],
+     [
+      232,
+      -519.3
+     ],
+     [
+      232.3,
+      -536.3
+     ],
+     [
+      238.8,
+      -536.1
+     ]
+    ]
+   }
+  ],
+  "use": "shops, floors above",
+  "front": "One of three alike, 6.6 m wide: gray-tan stone front, 3 bays with projecting flat window heads, heavy dark cornice; the two lowest storeys rebuilt as a wide shop and showroom front under a band that runs on over the neighbors. One of the roof lines toward the east steps up.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00859/0032.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 859 lot 32",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Height: demolition filings say 6 storeys and 50 ft; the photograph shows 5 above the sidewalk.",
+   "Year built: no record; row house type of the 19th century."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented one-storey shop of 5 m over the whole lot. Three row houses of about five storeys stood here; this is one of them."
+ },
+ {
+  "lot": "1-00859-0035",
+  "lotToday": [
+   7502
+  ],
+  "bin": [
+   "1016932"
+  ],
+  "gameId": [
+   259
+  ],
+  "address": "45 East 29th Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2006,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": [
+   {
+    "bin": "1016932",
+    "areaM2": 174,
+    "outline": [
+     [
+      245.5,
+      -545.9
+     ],
+     [
+      245.2,
+      -519.3
+     ],
+     [
+      238.5,
+      -519.3
+     ],
+     [
+      238.8,
+      -536.1
+     ],
+     [
+      239,
+      -545.9
+     ],
+     [
+      245.5,
+      -545.9
+     ]
+    ]
+   }
+  ],
+  "use": "shop, floors above",
+  "front": "Tan brownstone front, 3 bays, projecting flat window heads, heavy dark cornice; small striped awning over the shop.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00859/0035.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 859 lot 35",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Year built: no record."
+  ],
+  "verdict": "wrong building",
+  "why": "Covered by the same invented one-storey shop. A five-storey row house stood here (demolition filing: 5 storeys, 50 ft)."
+ },
+ {
+  "lot": "1-00859-0036",
+  "lotToday": null,
+  "bin": [
+   "1016933"
+  ],
+  "gameId": [
+   897
+  ],
+  "address": "47 East 29th Street",
+  "name": null,
+  "built": 1915,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 9,
+  "storeys": 2,
+  "footprint": "as in the game",
+  "use": "electrical supply shop in the 1980s",
+  "front": "Two storeys, dark front, one wide window upstairs, worn cornice, white sign board over an open shop.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00859/0036.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 859 lot 36",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00859-0039",
+  "lotToday": null,
+  "bin": [
+   "1016934"
+  ],
+  "gameId": [
+   1425
+  ],
+  "address": "420-424 Park Avenue South, NW corner of E 29th St",
+  "name": null,
+  "built": 1913,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 68.8,
+  "storeys": 16,
+  "footprint": "as in the game",
+  "use": "offices, showrooms",
+  "front": "Light stone frame, wide bays of dark windows, banded two-storey stone base, cornice band above the third storey.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00859/0039.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 859 lot 39",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "House numbers: caption cut off."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00859-0048",
+  "lotToday": null,
+  "bin": [
+   "1016935"
+  ],
+  "gameId": [
+   2765
+  ],
+  "address": "430-434 Park Avenue South, SW corner of E 30th St",
+  "name": null,
+  "built": 1913,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 66.4,
+  "storeys": 16,
+  "footprint": "as in the game",
+  "use": "offices, showrooms",
+  "front": "Light grid of single windows; tall three-storey base of piers; tall narrow openings in the attic under a projecting cornice.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00859/0048.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 859 lot 48",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "House numbers: caption cut off."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00859-0052",
+  "lotToday": null,
+  "bin": [
+   "1016936"
+  ],
+  "gameId": [
+   510
+  ],
+  "address": "44 East 30th Street",
+  "name": null,
+  "built": 1915,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 46.4,
+  "storeys": 13,
+  "footprint": "as in the game",
+  "use": "lofts",
+  "front": "Close-set light vertical piers from the fourth storey to the top, darker lower part with a cornice.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00859/0052.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 859 lot 52",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00859-0056",
+  "lotToday": null,
+  "bin": [
+   "1016937"
+  ],
+  "gameId": [
+   2035
+  ],
+  "address": "36 East 30th Street",
+  "name": null,
+  "built": 1920,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 13.6,
+  "storeys": 4,
+  "footprint": "as in the game",
+  "use": "commercial",
+  "front": "Dark brown brick, one wide three-part window per storey, stepped parapet; light roller door at street level.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00859/0056.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 859 lot 56",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00859-0058",
+  "lotToday": null,
+  "bin": [
+   "1016938"
+  ],
+  "gameId": [
+   722
+  ],
+  "address": "34 East 30th Street",
+  "name": null,
+  "built": 1921,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 33.3,
+  "storeys": 9,
+  "footprint": "as in the game",
+  "use": "lofts",
+  "front": "Red-brown brick, a wide three-part window between two single ones on every storey, light course above the second storey.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00859/0058.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 859 lot 58",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00859-0060",
+  "lotToday": null,
+  "bin": [
+   "1080779"
+  ],
+  "gameId": [
+   1071
+  ],
+  "address": "32 East 30th Street",
+  "name": null,
+  "built": 1902,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 15.8,
+  "storeys": 4,
+  "footprint": "as in the game",
+  "use": "tax class today: shops with floors above",
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [],
+  "confidence": "D",
+  "openQuestions": [
+   "No 1980s photograph under this lot. The game has 5 storeys, the tax record 4."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00859-0064",
+  "lotToday": null,
+  "bin": [
+   "1016939"
+  ],
+  "gameId": [
+   1337
+  ],
+  "address": "105-107 Madison Avenue, SE corner of E 30th St",
+  "name": null,
+  "built": 1913,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 84.8,
+  "storeys": 21,
+  "footprint": "as in the game",
+  "use": "offices",
+  "front": "Light stone; three-storey base of tall round arches, continuous vertical piers to the top, setbacks near the top.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00859/0064.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 859 lot 64",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00859-0069",
+  "lotToday": [
+   7503
+  ],
+  "bin": [
+   "1016940"
+  ],
+  "gameId": [
+   3475
+  ],
+  "address": "110 Madison Avenue",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2013,
+  "heightM": 17.1,
+  "storeys": 5,
+  "footprint": [
+   {
+    "bin": "1016940",
+    "areaM2": 225,
+    "outline": [
+     [
+      123.7,
+      -556.2
+     ],
+     [
+      123.8,
+      -548.4
+     ],
+     [
+      94.9,
+      -548.4
+     ],
+     [
+      94.9,
+      -556.2
+     ],
+     [
+      123.7,
+      -556.2
+     ]
+    ]
+   }
+  ],
+  "use": "shop, floors above",
+  "front": "Three upper floors painted almost black, 3 bays of double-hung windows, flat cornice; light band with a wide window on the second storey; dark shop front with separate white letters.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00859/0069.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 859 lot 69",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Year built: no record."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented 8-storey loft of 29 m. Here stood a five-storey house of 17.1 m, lower than both its neighbors."
+ },
+ {
+  "lot": "1-00859-0072",
+  "lotToday": null,
+  "bin": [
+   "1016941"
+  ],
+  "gameId": [
+   530
+  ],
+  "address": "112-116 Madison Avenue, SW corner of E 30th St",
+  "name": null,
+  "built": 1912,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 45.6,
+  "storeys": 12,
+  "footprint": "as in the game",
+  "use": "offices, showrooms",
+  "front": "Light stone frame with paired and triple windows; three-storey base of wide openings, course above it; round-arched windows on the top storey under a small cornice.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00859/0072.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 859 lot 72",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00859-0073",
+  "lotToday": [
+   7501
+  ],
+  "bin": [
+   "1016942"
+  ],
+  "gameId": [
+   304
+  ],
+  "address": "20-22 East 30th Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2005,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": [
+   {
+    "bin": "1016942",
+    "areaM2": 314,
+    "outline": [
+     [
+      82.7,
+      -579.1
+     ],
+     [
+      88.4,
+      -579.1
+     ],
+     [
+      94.2,
+      -579.1
+     ],
+     [
+      94.2,
+      -563.4
+     ],
+     [
+      94.2,
+      -560.4
+     ],
+     [
+      94.3,
+      -551.7
+     ],
+     [
+      88.4,
+      -551.7
+     ],
+     [
+      82.8,
+      -551.7
+     ],
+     [
+      82.7,
+      -560.5
+     ],
+     [
+      82.7,
+      -579.1
+     ]
+    ]
+   }
+  ],
+  "use": "shops, lofts",
+  "front": "Twin of No. 16-18: dark brown brick, continuous bands of windows with light sills on every storey, curved gable with a white cross-shaped ornament in the middle, wide show windows below.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00859/0073.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 859 lot 73",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Year built: no record.",
+   "The parapet ornament: decoration or a church owner?"
+  ],
+  "verdict": "wrong building",
+  "why": "Covered by the 13-storey stand-in that also stands on the parish house. A five-storey brick building with a curved gable stood here (demolition filing: 5 storeys, 50 ft)."
+ },
+ {
+  "lot": "1-00859-0075",
+  "lotToday": [
+   75
+  ],
+  "bin": [
+   "1016943"
+  ],
+  "gameId": [
+   3947
+  ],
+  "address": "16-18 East 30th Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2014,
+  "heightM": 16.2,
+  "storeys": 5,
+  "footprint": [
+   {
+    "bin": "1016943",
+    "areaM2": 214,
+    "outline": [
+     [
+      83.1,
+      -560.4
+     ],
+     [
+      71.3,
+      -560.4
+     ],
+     [
+      71.3,
+      -578.5
+     ],
+     [
+      83.1,
+      -578.6
+     ],
+     [
+      83.1,
+      -560.4
+     ]
+    ]
+   }
+  ],
+  "use": "shops, lofts",
+  "front": "As No. 20-22: dark brown brick, bands of windows, curved gable with a white cross-shaped ornament, light band above the second storey, shops with a long dark sign.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00859/0075.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 859 lot 75",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Year built: no record."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented 7-storey loft of 26 m. The real building had five storeys and 16.2 m."
+ },
+ {
+  "lot": "1-00859-0077",
+  "lotToday": null,
+  "bin": [
+   "1016944"
+  ],
+  "gameId": [
+   3124
+  ],
+  "address": "10-14 East 30th Street",
+  "name": null,
+  "built": 1958,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 17.7,
+  "storeys": "6 or more open decks (tax record: 8)",
+  "footprint": "as in the game",
+  "use": "parking garage",
+  "front": "Open parking decks: long solid parapets in tan and mustard with dark open gaps between them, cars visible; no windows at all.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00859/0077.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 859 lot 77",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The game calls it a postwar building of 6 storeys: it must read as an open garage, with no window front."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00859-0081",
+  "lotToday": null,
+  "bin": [
+   "1080780"
+  ],
+  "gameId": [
+   2945
+  ],
+  "address": "8 East 30th Street",
+  "name": null,
+  "built": 1925,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 16.3,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "shop, floors above",
+  "front": "Dark brick, about 5 to 6 bays of windows with arched heads, cornice; shop with a projecting sign.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00859/0081.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 859 lot 81",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The photograph is dark; details need another picture."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00859-0083",
+  "lotToday": null,
+  "bin": [
+   "1016945"
+  ],
+  "gameId": [
+   2267
+  ],
+  "address": "4 East 30th Street",
+  "name": null,
+  "built": 1925,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 16,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "shop, floors above",
+  "front": "Gray-brown plain front, 3 bays, double-hung windows, no cornice; yellow sign over the shop.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00859/0083.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 859 lot 83",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00859-0084",
+  "lotToday": null,
+  "bin": [
+   "1016946"
+  ],
+  "gameId": [
+   619
+  ],
+  "address": "2 East 30th Street",
+  "name": null,
+  "built": 1925,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 16,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "shop, floors above",
+  "front": "Tan-brown plain front, 3 bays of small-paned windows, no cornice, one wide window on the second storey, yellow sign over the shop.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00859/0084.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 859 lot 84",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00859-0085",
+  "lotToday": [
+   7504
+  ],
+  "bin": [
+   "1016947"
+  ],
+  "gameId": [
+   4030
+  ],
+  "address": "281 Fifth Avenue, SE corner of E 30th St",
+  "name": null,
+  "built": 1949,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": 2016,
+  "heightM": 12.5,
+  "storeys": 3,
+  "footprint": [
+   {
+    "bin": "1016947",
+    "areaM2": 234,
+    "outline": [
+     [
+      26,
+      -577.6
+     ],
+     [
+      26,
+      -570.9
+     ],
+     [
+      -4.4,
+      -570.9
+     ],
+     [
+      -4.5,
+      -577.4
+     ],
+     [
+      -4.2,
+      -577.9
+     ],
+     [
+      -3.8,
+      -578.3
+     ],
+     [
+      -3.7,
+      -578.4
+     ],
+     [
+      -3,
+      -578.5
+     ],
+     [
+      26,
+      -578.6
+     ],
+     [
+      26,
+      -577.6
+     ]
+    ]
+   }
+  ],
+  "use": "restaurant below, offices above",
+  "front": "Streamlined: smooth buff walls and two long bands of windows that run round a rounded corner; continuous awning over the restaurant on both streets; low penthouse set back on the roof.",
+  "sides": null,
+  "shops1974": [],
+  "changes": "Demolition filing of 2014 counts 4 storeys: probably with the penthouse.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00859/0085.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 859 lot 85",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Restaurant-delicatessen sign (Jimmy's) is from the 1980s photograph; tenant in 1974 unknown."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has one invented 4-storey tenement over all three lots. The corner was a low, streamlined building of 1949 with a round corner, 12.5 m high."
+ },
+ {
+  "lot": "1-00859-0086",
+  "lotToday": [
+   7504
+  ],
+  "bin": [
+   "1016948"
+  ],
+  "gameId": [
+   4030
+  ],
+  "address": "279 Fifth Avenue",
+  "name": null,
+  "built": 1915,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": 2016,
+  "heightM": 18.9,
+  "storeys": 5,
+  "footprint": [
+   {
+    "bin": "1016948",
+    "areaM2": 231,
+    "outline": [
+     [
+      -4.4,
+      -570.9
+     ],
+     [
+      26,
+      -570.9
+     ],
+     [
+      26.1,
+      -563.5
+     ],
+     [
+      -5.1,
+      -563.5
+     ],
+     [
+      -5.2,
+      -570.9
+     ],
+     [
+      -4.4,
+      -570.9
+     ]
+    ]
+   }
+  ],
+  "use": "shop, showrooms",
+  "front": "Dark metal front, nearly all glass: three wide panes per storey between slim light piers, bracketed cornice; sign band over the shop.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00859/0086.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 859 lot 86",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Exteriors 6 reports a photograph of about 1940 with the same front; I have not seen it myself.",
+   "Sign (Madison Industries) is from the 1980s."
+  ],
+  "verdict": "wrong building",
+  "why": "Second of the three buildings under the invented tenement: 18.9 m, dark metal and glass."
+ },
+ {
+  "lot": "1-00859-0087",
+  "lotToday": [
+   7504
+  ],
+  "bin": [
+   "1016949"
+  ],
+  "gameId": [
+   4030
+  ],
+  "address": "277 Fifth Avenue",
+  "name": null,
+  "built": 1910,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": 2016,
+  "heightM": 23.2,
+  "storeys": 6,
+  "footprint": [
+   {
+    "bin": "1016949",
+    "areaM2": 223,
+    "outline": [
+     [
+      26.1,
+      -563.5
+     ],
+     [
+      26.1,
+      -556.3
+     ],
+     [
+      -4.9,
+      -556.3
+     ],
+     [
+      -5.1,
+      -556.3
+     ],
+     [
+      -5.1,
+      -563.5
+     ],
+     [
+      26.1,
+      -563.5
+     ]
+    ]
+   }
+  ],
+  "use": "shop, showrooms",
+  "front": "White terracotta frame round a dark metal bay window four storeys high, curved at its ends; small top floor set back above the frame; ground floor of four arched openings.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00859/0087.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 859 lot 87",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Exteriors 6 reports a photograph of about 1940 with the same front; I have not seen it myself.",
+   "Were the four arches at street level there in 1974?"
+  ],
+  "verdict": "wrong building",
+  "why": "Third of the three: 23.2 m, white frame round a tall dark bay window."
+ },
+ {
+  "lot": "1-00859-0088",
+  "lotToday": null,
+  "bin": [
+   "1016950"
+  ],
+  "gameId": [
+   494
+  ],
+  "address": "275 Fifth Avenue",
+  "name": null,
+  "built": 1925,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 18.3,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "shop, floors above",
+  "front": "Brown brick without ornament, 3 bays of double-hung windows, flat parapet; large show window on the second storey, script sign over the shop.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00859/0088.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 859 lot 88",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ }
+]

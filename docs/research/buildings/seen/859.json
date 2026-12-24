@@ -1,0 +1,402 @@
+{
+ "intro": "Fifth Avenue to Park Avenue South, E 29th to E 30th St, with Madison Avenue between: 35 records of what stood there in 1974. **The game has six invented buildings here; twelve real ones stood on that ground.** All photographs so far are from the 1980s, so nothing is better than C yet.",
+ "checkedBy": "the research lead, all 32 photographs (each lot but 60)",
+ "worst": [
+  85,
+  87,
+  86,
+  12,
+  73,
+  4,
+  69,
+  75,
+  32,
+  35
+ ],
+ "seen": {
+  "1": {
+   "address": "265-269 Fifth Avenue, NE corner of E 29th St",
+   "storeys": 11,
+   "use": "offices, shop below",
+   "front": "Gray masonry shaft of single windows, 3 bays on Fifth, thin band courses; light two-storey base with large openings under a cornice band.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "3": {
+   "address": "271 Fifth Avenue",
+   "storeys": 5,
+   "use": "shop, floors above",
+   "front": "Old row house: 3 upper floors of dark gray painted brick, 3 bays, slightly arched window heads, bracketed cornice; the two lower storeys a plain light rendered front with one wide window and a door.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Was the light lower front there in 1974?"
+   ]
+  },
+  "4": {
+   "address": "273 Fifth Avenue",
+   "storeys": "4 (demolition filing) or 5 (tax record)",
+   "use": "shop, showroom, floors above",
+   "front": "Two upper floors of white painted brick, 3 bays of double-hung windows, dark bracketed cornice in line with No. 271; below them a dark metal showroom window in three wide panes; dark shop front with a yellow sign.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "The game has an invented 6-storey tenement of 22 m. The real house was 18.3 m, twin of No. 271, with a wide metal showroom window under two white floors.",
+   "shops1974": [],
+   "open": [
+    "Storey count between shop and showroom cannot be read for certain."
+   ]
+  },
+  "5": {
+   "address": "1 East 29th Street",
+   "storeys": 5,
+   "use": "church rectory",
+   "front": "Dark stone and brick, mansard with dormers, mostly behind trees in the photograph.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "name": "Rectory, Church of the Transfiguration",
+   "built": "1849-1850",
+   "builtSource": "landmark building database (LPC)"
+  },
+  "6": {
+   "address": "3 East 29th Street",
+   "storeys": 2,
+   "use": "church",
+   "front": "Low, rambling Gothic Revival church of brown brick and brownstone: gabled roofs of green metal, a round apse with a conical roof, a square tower with a parapet to the east; garden with one very large tree, iron fence along the sidewalk.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "name": "Church of the Transfiguration (Little Church Around the Corner)",
+   "built": "1849, enlarged 1852 and 1896",
+   "builtSource": "landmark building database (LPC)",
+   "open": [
+    "The game has one flat 9.9 m block: compare the roofs, the tower and the garden with photographs."
+   ]
+  },
+  "12": {
+   "address": "11-13 East 29th Street",
+   "storeys": 2,
+   "use": "parish house",
+   "front": "Two storeys of red-brown brick under a shallow sloping slate roof that faces the street; upstairs one long band of narrow casements; below a wide group of tall casements on the left, a light stone portal with a flat Tudor arch and lanterns, one small window on the right; white stone course above the plinth.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "name": "Parish house, Church of the Transfiguration",
+   "why": "The game has an invented 13-storey loft of 47 m running through to E 30th St. Here stood a two-storey brick parish house, and the church lost its open sky.",
+   "open": [
+    "Year built: no record; the style looks mid-20th century, so 1974 is likely, not proven.",
+    "Exact height: about two storeys plus roof, not in the records."
+   ]
+  },
+  "15": {
+   "address": "98-102 Madison Avenue, NW corner of E 29th St",
+   "storeys": 12,
+   "use": "offices, showrooms",
+   "front": "Light stone frame with wide dark windows, light three-storey base, lighter attic of about two storeys at the top; awnings on the shops.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "24": {
+   "address": "95-99 Madison Avenue, NE corner of E 29th St",
+   "storeys": 17,
+   "use": "offices, showrooms",
+   "front": "Light tan stone or terracotta grid of paired windows; three-storey base of tall openings with a moulded cornice, thin course two floors higher.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "House numbers of the lot: the caption is cut off."
+   ]
+  },
+  "26": {
+   "address": "29-33 East 29th Street / 30 East 30th Street",
+   "storeys": 13,
+   "use": "women's hotel",
+   "front": "Dark (in shade) with projecting cornice; landmark record: rusticated limestone and tan brick, Renaissance Revival, Robert W. Gibson.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "name": "Martha Washington Hotel",
+   "built": "1901-1903",
+   "builtSource": "landmark building database (LPC)"
+  },
+  "30": {
+   "address": "35 East 29th Street",
+   "storeys": 4,
+   "use": "shop, floors above",
+   "front": "Red painted or red brick, 3 bays of tall double-hung windows with light sills, dark bracketed cornice; iron railing over a shop with a long sign.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The game has 5 storeys, the photograph and the tax record 4 (height 16.8 m agrees)."
+   ]
+  },
+  "31": {
+   "address": "37 East 29th Street",
+   "storeys": 5,
+   "use": "shop, floors above",
+   "front": "Dark gray painted front, 3 bays, white window frames, flat dark cornice; low pediment over a wide second-storey show window; shop with a long dark red sign.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "35": {
+   "address": "45 East 29th Street",
+   "storeys": 5,
+   "use": "shop, floors above",
+   "front": "Tan brownstone front, 3 bays, projecting flat window heads, heavy dark cornice; small striped awning over the shop.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "Covered by the same invented one-storey shop. A five-storey row house stood here (demolition filing: 5 storeys, 50 ft).",
+   "open": [
+    "Year built: no record."
+   ]
+  },
+  "36": {
+   "address": "47 East 29th Street",
+   "storeys": 2,
+   "use": "electrical supply shop in the 1980s",
+   "front": "Two storeys, dark front, one wide window upstairs, worn cornice, white sign board over an open shop.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "39": {
+   "address": "420-424 Park Avenue South, NW corner of E 29th St",
+   "storeys": 16,
+   "use": "offices, showrooms",
+   "front": "Light stone frame, wide bays of dark windows, banded two-storey stone base, cornice band above the third storey.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "House numbers: caption cut off."
+   ]
+  },
+  "48": {
+   "address": "430-434 Park Avenue South, SW corner of E 30th St",
+   "storeys": 16,
+   "use": "offices, showrooms",
+   "front": "Light grid of single windows; tall three-storey base of piers; tall narrow openings in the attic under a projecting cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "House numbers: caption cut off."
+   ]
+  },
+  "52": {
+   "address": "44 East 30th Street",
+   "storeys": 13,
+   "use": "lofts",
+   "front": "Close-set light vertical piers from the fourth storey to the top, darker lower part with a cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "56": {
+   "address": "36 East 30th Street",
+   "storeys": 4,
+   "use": "commercial",
+   "front": "Dark brown brick, one wide three-part window per storey, stepped parapet; light roller door at street level.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "58": {
+   "address": "34 East 30th Street",
+   "storeys": 9,
+   "use": "lofts",
+   "front": "Red-brown brick, a wide three-part window between two single ones on every storey, light course above the second storey.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "60": {
+   "address": "32 East 30th Street",
+   "storeys": 4,
+   "use": "tax class today: shops with floors above",
+   "front": null,
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "open": [
+    "No 1980s photograph under this lot. The game has 5 storeys, the tax record 4."
+   ]
+  },
+  "64": {
+   "address": "105-107 Madison Avenue, SE corner of E 30th St",
+   "storeys": 21,
+   "use": "offices",
+   "front": "Light stone; three-storey base of tall round arches, continuous vertical piers to the top, setbacks near the top.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "69": {
+   "address": "110 Madison Avenue",
+   "storeys": 5,
+   "use": "shop, floors above",
+   "front": "Three upper floors painted almost black, 3 bays of double-hung windows, flat cornice; light band with a wide window on the second storey; dark shop front with separate white letters.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "The game has an invented 8-storey loft of 29 m. Here stood a five-storey house of 17.1 m, lower than both its neighbors.",
+   "open": [
+    "Year built: no record."
+   ]
+  },
+  "72": {
+   "address": "112-116 Madison Avenue, SW corner of E 30th St",
+   "storeys": 12,
+   "use": "offices, showrooms",
+   "front": "Light stone frame with paired and triple windows; three-storey base of wide openings, course above it; round-arched windows on the top storey under a small cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "73": {
+   "address": "20-22 East 30th Street",
+   "storeys": 5,
+   "use": "shops, lofts",
+   "front": "Twin of No. 16-18: dark brown brick, continuous bands of windows with light sills on every storey, curved gable with a white cross-shaped ornament in the middle, wide show windows below.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "Covered by the 13-storey stand-in that also stands on the parish house. A five-storey brick building with a curved gable stood here (demolition filing: 5 storeys, 50 ft).",
+   "open": [
+    "Year built: no record.",
+    "The parapet ornament: decoration or a church owner?"
+   ]
+  },
+  "75": {
+   "address": "16-18 East 30th Street",
+   "storeys": 5,
+   "use": "shops, lofts",
+   "front": "As No. 20-22: dark brown brick, bands of windows, curved gable with a white cross-shaped ornament, light band above the second storey, shops with a long dark sign.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "The game has an invented 7-storey loft of 26 m. The real building had five storeys and 16.2 m.",
+   "open": [
+    "Year built: no record."
+   ]
+  },
+  "77": {
+   "address": "10-14 East 30th Street",
+   "storeys": "6 or more open decks (tax record: 8)",
+   "use": "parking garage",
+   "front": "Open parking decks: long solid parapets in tan and mustard with dark open gaps between them, cars visible; no windows at all.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The game calls it a postwar building of 6 storeys: it must read as an open garage, with no window front."
+   ]
+  },
+  "81": {
+   "address": "8 East 30th Street",
+   "storeys": 5,
+   "use": "shop, floors above",
+   "front": "Dark brick, about 5 to 6 bays of windows with arched heads, cornice; shop with a projecting sign.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The photograph is dark; details need another picture."
+   ]
+  },
+  "83": {
+   "address": "4 East 30th Street",
+   "storeys": 5,
+   "use": "shop, floors above",
+   "front": "Gray-brown plain front, 3 bays, double-hung windows, no cornice; yellow sign over the shop.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "84": {
+   "address": "2 East 30th Street",
+   "storeys": 5,
+   "use": "shop, floors above",
+   "front": "Tan-brown plain front, 3 bays of small-paned windows, no cornice, one wide window on the second storey, yellow sign over the shop.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "85": {
+   "address": "281 Fifth Avenue, SE corner of E 30th St",
+   "storeys": 3,
+   "use": "restaurant below, offices above",
+   "front": "Streamlined: smooth buff walls and two long bands of windows that run round a rounded corner; continuous awning over the restaurant on both streets; low penthouse set back on the roof.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "The game has one invented 4-storey tenement over all three lots. The corner was a low, streamlined building of 1949 with a round corner, 12.5 m high.",
+   "changes": "Demolition filing of 2014 counts 4 storeys: probably with the penthouse.",
+   "open": [
+    "Restaurant-delicatessen sign (Jimmy's) is from the 1980s photograph; tenant in 1974 unknown."
+   ]
+  },
+  "86": {
+   "address": "279 Fifth Avenue",
+   "storeys": 5,
+   "use": "shop, showrooms",
+   "front": "Dark metal front, nearly all glass: three wide panes per storey between slim light piers, bracketed cornice; sign band over the shop.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "Second of the three buildings under the invented tenement: 18.9 m, dark metal and glass.",
+   "open": [
+    "Exteriors 6 reports a photograph of about 1940 with the same front; I have not seen it myself.",
+    "Sign (Madison Industries) is from the 1980s."
+   ]
+  },
+  "87": {
+   "address": "277 Fifth Avenue",
+   "storeys": 6,
+   "use": "shop, showrooms",
+   "front": "White terracotta frame round a dark metal bay window four storeys high, curved at its ends; small top floor set back above the frame; ground floor of four arched openings.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "Third of the three: 23.2 m, white frame round a tall dark bay window.",
+   "open": [
+    "Exteriors 6 reports a photograph of about 1940 with the same front; I have not seen it myself.",
+    "Were the four arches at street level there in 1974?"
+   ]
+  },
+  "88": {
+   "address": "275 Fifth Avenue",
+   "storeys": 5,
+   "use": "shop, floors above",
+   "front": "Brown brick without ornament, 3 bays of double-hung windows, flat parapet; large show window on the second storey, script sign over the shop.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "32#1": {
+   "address": "39 East 29th Street",
+   "storeys": 5,
+   "use": "shops, floors above",
+   "front": "One of three alike, 6.6 m wide: gray-tan stone front, 3 bays with projecting flat window heads, heavy dark cornice; the two lowest storeys rebuilt as a wide shop and showroom front under a band that runs on over the neighbors. One of the roof lines toward the east steps up.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "The game has an invented one-storey shop of 5 m over the whole lot. Three row houses of about five storeys stood here; this is one of them.",
+   "open": [
+    "Year built: no record; row house type of the 19th century.",
+    "The demolition filing gives no height for No. 39."
+   ],
+   "bins": [
+    "1078707"
+   ]
+  },
+  "32#2": {
+   "address": "41 East 29th Street",
+   "storeys": 5,
+   "use": "shops, floors above",
+   "front": "One of three alike, 6.6 m wide: gray-tan stone front, 3 bays with projecting flat window heads, heavy dark cornice; the two lowest storeys rebuilt as a wide shop and showroom front under a band that runs on over the neighbors. One of the roof lines toward the east steps up.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "The game has an invented one-storey shop of 5 m over the whole lot. Three row houses of about five storeys stood here; this is one of them.",
+   "open": [
+    "Height: demolition filings say 6 storeys and 50 ft; the photograph shows 5 above the sidewalk.",
+    "Year built: no record; row house type of the 19th century."
+   ],
+   "bins": [
+    "1078709"
+   ]
+  },
+  "32#3": {
+   "address": "43 East 29th Street",
+   "storeys": 5,
+   "use": "shops, floors above",
+   "front": "One of three alike, 6.6 m wide: gray-tan stone front, 3 bays with projecting flat window heads, heavy dark cornice; the two lowest storeys rebuilt as a wide shop and showroom front under a band that runs on over the neighbors. One of the roof lines toward the east steps up.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "The game has an invented one-storey shop of 5 m over the whole lot. Three row houses of about five storeys stood here; this is one of them.",
+   "open": [
+    "Height: demolition filings say 6 storeys and 50 ft; the photograph shows 5 above the sidewalk.",
+    "Year built: no record; row house type of the 19th century."
+   ],
+   "bins": [
+    "1078711"
+   ]
+  }
+ }
+}
