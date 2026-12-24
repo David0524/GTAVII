@@ -9,7 +9,7 @@ jump, and every picture looked at and right.
 code, so pay, things, flags, feelings and the act are those of a player who did them all. No side work, no heat, no wounds. He stands where the last job ended, on the day
 and at the hour of the next one, as after "Go there now" on the game's card. `wire` and `burned` are the two answers of M12; the smaller choices are opposite in the two.
 
-`BOT_PLAY=1 BOT_FAIR=1 BOT_SAVE=<save> node tools/gameplay/storyRun.cjs <tree> <out> <n> <n> 90`; also `BOT_PICK`, `BOT_IDLE` (see the script's head).
+`BOT_PLAY=1 BOT_FAIR=1 BOT_SAVE=<save> node tools/gameplay/storyRun.cjs <tree> <out> <n> <n> 90`; also `BOT_PICKS`, `BOT_IDLE`, `BOT_QUIT` (see the script's head).
 
 ## Checks (24 Dec)
 

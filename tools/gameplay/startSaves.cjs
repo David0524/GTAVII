@@ -8,11 +8,14 @@
  * at the hour of the next one: 'Go there now' on the card that follows a job (main.ts skipToStory; the card itself is not offered after Continue).
  * Answers: M4 steps in, M7 the photograph, M9 gives the fifty back, M10 lets it slide, M12 as asked for, M16 sells to the Baeks ("wire") or not
  * ("burned"). On "burned" the other answers are the opposite ones as well, so the two saves cover both sides of each.
- * Each file is the game's own save data, written by its own SaveManager. storyRun.cjs takes one with BOT_SAVE=<file> and presses Continue.
+ * Each file is the game's own save data, written by its own SaveManager, in its export format. storyRun.cjs takes one with BOT_SAVE=<file> and presses Continue.
  */
 const { chromium } = require('playwright'), { spawn } = require('child_process'), fs = require('fs'), path = require('path');
 const [W, OUT, BRANCH = 'wire', FROM = '13', TO = '22'] = process.argv.slice(2);
 if (!W || !OUT || !['wire', 'burned'].includes(BRANCH)) { console.error('usage: startSaves.cjs <built checkout> <out dir> <wire|burned> [from] [to]'); process.exit(2); }
+/** the file the game itself exports (save/schema.ts toFile): keys in order, and their sum */
+const canonical = (v) => (v === null || typeof v !== 'object' ? JSON.stringify(v) : Array.isArray(v) ? `[${v.map(canonical).join(',')}]` : `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${canonical(v[k])}`).join(',')}}`);
+const asFile = (data) => JSON.stringify({ format: 't74-save', version: data.version, sha256: require('crypto').createHash('sha256').update(canonical(data)).digest('hex'), data }, null, 1);
 fs.mkdirSync(OUT, { recursive: true }); const wire = BRANCH === 'wire';
 const PICK = { 'dlg.m04_baek_envelope': 'flag.teddy_stepped_in_baek', 'dlg.m07_yes': 'flag.mayhew_saw_photo', 'dlg.m09_concourse': 'flag.teddy_returned_tax', 'dlg.m10_moretti': 'flag.moretti_let_slide', 'dlg.m16_baeks': 'flag.baek_bought_building' };
 (async () => {
@@ -72,7 +75,7 @@ const PICK = { 'dlg.m04_baek_envelope': 'flag.teddy_stepped_in_baek', 'dlg.m07_y
     // written by the game itself, as it does when the page is left; then read back out of the browser's store
     await p.waitForTimeout(1500); await p.evaluate(() => { const m = window.__T74.missions, st = m.host.state().missions; if (m.active) m.abandon(); for (const k in st) if (st[k] === 'active') st[k] = 'available'; const T = window.__T74, g = m.storyGap(); if (g) { T.worldClock.date = g.date; T.worldClock.minutes = g.minutes; } }); await p.evaluate(() => window.dispatchEvent(new Event('pagehide'))); await p.waitForTimeout(1500);
     const save = await p.evaluate(() => new Promise((res, rej) => { const o = indexedDB.open('t74-saves'); o.onerror = () => rej(o.error); o.onsuccess = () => { const t = o.result.transaction(['pointers', 'blobs']); const q = t.objectStore('pointers').getAll(); q.onsuccess = () => { const l = q.result.sort((a, b) => b.meta.savedAt.localeCompare(a.meta.savedAt))[0], r = t.objectStore('blobs').get(l.blob); r.onsuccess = () => res(JSON.parse(r.result.json)); }; }; }));
-    const f = path.join(OUT, `before_M${n + 1}_${BRANCH}.json`); fs.writeFileSync(f, JSON.stringify(save)); const N = save.narrative;
+    const f = path.join(OUT, `before_M${n + 1}_${BRANCH}.json`); fs.writeFileSync(f, asFile(save)); const N = save.narrative;
     console.log(`  → ${f} ${fs.statSync(f).size} B; ${save.label}; act ${N.act}; flags ${Object.keys(N.flags).join(' ')}; money ${JSON.stringify(Object.fromEntries(Object.entries(save.party.characters).map(([k, v]) => [k.slice(5), v.money])))}; gameplay wallets ${JSON.stringify(save.sections.gameplay?.data?.leads ? Object.fromEntries(Object.entries(save.sections.gameplay.data.leads).map(([k, v]) => [k.slice(5), v.money])) : Object.keys(save.sections))}`);
   }
   await b.close(); kill(); process.exit(0);

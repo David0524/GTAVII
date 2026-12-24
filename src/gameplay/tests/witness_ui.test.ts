@@ -21,6 +21,7 @@ test("witness marks for UI: the man heading for the box, and the box he's headin
   assert.equal(m.length, 1);
   assert.equal(m[0].state, 'heading'); assert.deepEqual([m[0].to!.kind, m[0].to!.x, m[0].to!.z], ['callbox', 40, -10 + CALLBOX_USE_M], "the box's door, where he stands to call (exteriors' pedestal faces +z at yaw 0)");
   assert.ok(Number.isFinite(m[0].x) && Number.isFinite(m[0].z));
+  r.pos[1] += 30; assert.equal(r.g.witnessMarks().length, 0, 'not on the ninth floor'); r.pos[1] -= 30; assert.equal(r.g.witnessMarks().length, 1);
 });
 
 test('closing on a running witness: the context button leans on him; held, it pays him off (M1 o7b)', () => {
