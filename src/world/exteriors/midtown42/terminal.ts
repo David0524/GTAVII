@@ -8,7 +8,7 @@ import type { Kit, MatKey } from '../kit';
 import { clock } from '../mass';
 import { letters } from '../props';
 import { begin, paint, rnd, storey, band, type Group } from '../herald/mercys';
-import { ashlar, body, type Clear } from './carve';
+import { ashlar, body, type Clear, soil } from './carve';
 import { roof, walls } from './shadows';
 import { glow, say, shopSign, INK, RED_LETTER, type Lod, type P2, type V3 } from './theater';
 
@@ -123,6 +123,7 @@ function build(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
       const n = small ? 0 : Math.round(len / 6.1), cs = Array.from({ length: n }, (_, j) => ((j + 0.5) * len) / n), g = (w: number, m: number, y0: number, y1: number): Group[] => cs.map((q) => ({ c: q, w, n: m, y0, y1 })), lit = back ? 0.1 : 0.25;
       paint(null, 0.78); storey(M, len, FOOT, Y.deck, g(3.4, 2, 1.0, 4.9), 0.35, { lit, sill: M }); paint(null, 0.88); k.box(M, 0, len, Y.deck - 0.4, Y.deck, 0, 0.3, ['back'], 1, 0.4);
       paint(null, 0.95); storey(M, len, Y.deck, 18.4, g(3.0, 3, 8.6, 17.2), 0.5, { lit, sill: M }); paint(null, 0.95); storey(M, len, 18.4, Y.ent, g(3.0, 3, 19.8, 24.4), 0.4, { lit, sill: M });
+      { const cl = (w: number, y0: number, y1: number): Clear[] => cs.map((q) => ({ s0: q - w / 2, s1: q + w / 2, y0: y0 - 0.3, y1: y1 + 0.2 })); if (!back) ashlar(k, M, 0.05, len - 0.05, Y.deck + 0.1, Y.ent, [...cl(3.0, 8.6, 17.2), ...cl(3.0, 19.8, 24.4)], 0, lod, 1.08, 2.3, 0.3); soil(k, 0, len, Y.deck, Y.ent, 0.014, cs.flatMap((q) => [{ c: q, w: 3.2, y: 8.55 }, { c: q, w: 3.2, y: 19.75 }]), lod); soil(k, 0, len, 0, Y.deck - 0.4, 0.012, [], lod, 1.3); }
       if (lod < 2 && !back) for (let j = 0; j <= n && n; j++) { const q = Math.min(len - 0.6, Math.max(0.6, (j * len) / n)); paint(null, 0.86 + rnd() * 0.14); k.box(M, q - 0.6, q + 0.6, Y.deck, Y.ent, 0, 0.35, ['back', 'bottom'], 0.95, 0.85); runs(k, q - 0.45, q + 0.45, Y.ent, 9, 0.6, 0.356); }
       paint(null, 0.95); k.wall(M, 0, len, Y.ent, 29.6); band(M, len, 29.6, Y.cornice, small ? 1 : 1.9, { dent: small ? undefined : 0.7 });
     }

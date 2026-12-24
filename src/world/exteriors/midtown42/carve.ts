@@ -21,6 +21,13 @@ export function body(k: Kit, m: MatKey, p: number[][], n: number, sub: number, f
     if ([0, 1, 2].reduce((q, e) => q + c[e] * (B.n[x * 3 + e] + B.n[y * 3 + e] + B.n[z * 3 + e]), 0) / (3 * l) > 0) B.idx.push(x, y, z); };
   for (let i = 0; i + 1 < A.length; i++) for (let j = 0; j < n; j++) { const a = v0 + i * (n + 1) + j, b = a + n + 1; tri(a, a + 1, b + 1); tri(a, b + 1, b); }
 }
+/** sixty years of city air on a stone wall: soot hanging in uneven tongues under the ledge at `y1`, a tear from each end of every sill, a splashed foot */
+export function soil(k: Kit, s0: number, s1: number, y0: number, y1: number, d: number, sills: { c: number; w: number; y: number }[], lod: Lod, foot = 0) {
+  if (lod === 2) return; const film = (a: number, b: number, top: number, drop: number, power: number, up = false) => { a = Math.max(s0, a); b = Math.min(s1, b); drop = Math.min(drop, top - y0); if (b - a < 0.1 || drop < 0.3) return; k.rgb = [power, b - a, rnd()]; k.uvMap = (s, y) => [(s - a) / (b - a), up ? (y - top + drop) / drop : (top - y) / drop]; k.wall('streak', a, b, top - drop, top, d); k.rgb = null; k.uvMap = null; };
+  for (let s = s0 + rnd() * 2; s < s1 - 0.5; s += 2 + rnd() * 5) film(s, s + 1.2 + rnd() * 4.5, y1, (y1 - y0) * (0.15 + rnd() * 0.5), 0.45 + rnd() * 0.4);
+  for (const q of sills) for (const e of [-1, 1]) if (rnd() < 0.8) { const w = 0.3 + rnd() * 0.5, s = q.c + e * (q.w / 2 - 0.05); film(s - w / 2, s + w / 2, q.y, 1.2 + rnd() * 3.4, 0.6 + rnd() * 0.4); }
+  if (foot) for (let s = s0; s < s1 - 0.3; s += 5.5) film(s, s + 5.5, y0 + foot, foot, 0.35 + rnd() * 0.3, true);
+}
 /** a rectangle or an arch-topped opening a wall's blocks keep clear of */
 export interface Clear { s0: number; s1: number; y0: number; y1: number; arch?: boolean }
 /** ashlar over a plain wall: courses with joint lines, blocks of slightly different stone (pale where rain washes them, dark where it doesn't) */
