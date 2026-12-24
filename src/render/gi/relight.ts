@@ -18,11 +18,14 @@ export const BACK = 0.06;
  * the light as a whole (x and z in the first texel) and once for how red's differs from blue's (x and z in the third), which leaves room for c and d.
  *   [a_r, bx, by_r, bz]  [a_g, c, by_g, d]  [a_b, kx, by_b, kz]      red leans by b + k, green by b, blue by b - k
  * Leans are shares of a, ±2 over the byte.
+ * `c` comes per colour, but the texture keeps one for all three. Whatever a colour is off by lands equally on the face up and the face down, and under a low sun
+ * that made dim undersides far too warm; its b.y is moved so that the brighter of the two takes the error, where it is a few percent (2026-12-24).
  */
 export const LEAN = 255 / 63.5;
-export function pack(a: number[], b: number[], c: number, d: number, jt: number, t: number[]): void {
+export function pack(a: number[], b: number[], C: number[], d: number, jt: number, t: number[]): void {
+  const c = C[0] * 0.2126 + C[1] * 0.7152 + C[2] * 0.0722;
   const y = a[0] * 0.2126 + a[1] * 0.7152 + a[2] * 0.0722, k = y > 1e-6 ? 63.5 / y : 0, lg = 255 / A_STOPS, l = (e: number) => (b[e] * 0.2126 + b[3 + e] * 0.7152 + b[6 + e] * 0.0722) * k + 127.5, r = a[0] > 1e-6 ? 31.75 / a[0] : 0, q = a[2] > 1e-6 ? 31.75 / a[2] : 0;
-  for (let e = 0; e < 3; e++) { const v = a[e]; t[e * 4] = v > 0 ? (Math.log2(v) - A_MIN) * lg + jt : 0; t[e * 4 + 2] = v > 1e-6 ? (b[e * 3 + 1] / v) * 63.5 + 127.5 : 127; }
+  for (let e = 0; e < 3; e++) { const v = a[e]; t[e * 4] = v > 0 ? (Math.log2(v) - A_MIN) * lg + jt : 0; t[e * 4 + 2] = 127; if (v > 1e-6) { const by = b[e * 3 + 1], m = v + C[e] * (2 / 3), U = (m + by) ** 2, D = (m - by) ** 2, off = (2 / 3) * (v * c * k / 63.5 - C[e]); t[e * 4 + 2] = ((by + off * (U - D) / (U + D + 1e-12)) / v) * 63.5 + 127.5; } }
   t[1] = l(0); t[3] = l(2); t[5] = c * k + 127.5; t[7] = d * k + 127.5; t[9] = b[0] * r - b[6] * q + 127.5; t[11] = b[2] * r - b[8] * q + 127.5;
   for (let e = 0; e < 12; e++) t[e] = t[e] <= 0 ? 0 : t[e] >= 255 ? 255 : t[e];
 }
@@ -70,7 +73,7 @@ export function relight(h: GiHeader, rec: GiRecords, at: GiAtlas, L: GiLight, ou
   if (L.lamps > 0) use.push([li('lamps'), L.lamps, L.lamps, L.lamps]);
   if (L.shops) use.push([li('shops'), L.shops, L.shops, L.shops]);
   const suns = new Set(use.slice(1).filter(([i]) => h.layers[i]?.name.startsWith('sun')).map(([i]) => i)); let sunY = 0, allY = 0;
-  const on = use.filter(([i]) => i >= 0), a = [0, 0, 0], b = [0, 0, 0, 0, 0, 0, 0, 0, 0], S = [0, 0, 0], fade = L.skyFade ?? 0, T: number[] = Array(12).fill(0); let cc = 0, cd = 0;
+  const on = use.filter(([i]) => i >= 0), a = [0, 0, 0], b = [0, 0, 0, 0, 0, 0, 0, 0, 0], S = [0, 0, 0], fade = L.skyFade ?? 0, T: number[] = Array(12).fill(0); const cc = [0, 0, 0]; let cd = 0;
   h.grids.forEach((g, gi) => {
     const { mask, sky, layers } = rec[gi], [nx, ny] = g.dims, n = probeCount(g), base = at.base[gi], st = at.step[gi];
     const off = [0, 1, 2].map((c) => (((base[2] + c * st[2]) * at.height + base[1] + c * st[1]) * at.width + base[0] + c * st[0]) * 4);
@@ -82,14 +85,14 @@ export function relight(h: GiHeader, rec: GiRecords, at: GiAtlas, L: GiLight, ou
       const hk = rows[((p / nx) | 0) % ny]; for (let c = 0; c < 3; c++) { S[c] = L.sky[c] * hk; use[0][1 + c] = S[c]; }
       const s = r * SKY_BYTES, v = seen ? sky[s] / 255 : 0;
       const vx = v * fromS8(sky[s + 1]), vy = v * fromS8(sky[s + 2]), vz = v * fromS8(sky[s + 3]);
-      const sl = seen ? v * (S[0] * LUM[0] + S[1] * LUM[1] + S[2] * LUM[2]) : 0; cc = seen ? sl * fromS8(sky[s + 4]) : 0; cd = seen ? sl * fromS8(sky[s + 5]) : 0;
+      const sl = seen ? v * (S[0] * LUM[0] + S[1] * LUM[1] + S[2] * LUM[2]) : 0, sc = seen ? v * fromS8(sky[s + 4]) : 0; for (let c = 0; c < 3; c++) cc[c] = sc * S[c]; cd = seen ? sl * fromS8(sky[s + 5]) : 0;
       if (!seen) for (let c = 0; c < 3; c++) { a[c] = (L.fill[c] + L.ground[c]) / 2; b[c * 3] = b[c * 3 + 2] = 0; b[c * 3 + 1] = (L.fill[c] - L.ground[c]) / 2; }
       else {
       for (let c = 0; c < 3; c++) { a[c] = v * S[c]; b[c * 3] = vx * S[c]; b[c * 3 + 1] = vy * S[c]; b[c * 3 + 2] = vz * S[c]; }
       for (let k = 0; k < on.length; k++) {
         const u = on[k], q = layers[u[0]]!, o = r * LAYER_BYTES, pk = h.layers[u[0]].peak / 65025, dx = fromS8(q[o + 3]), dy = fromS8(q[o + 4]), dz = fromS8(q[o + 5]), d2 = fromS8(q[o + 6]), d3 = fromS8(q[o + 7]);
         if (gi === 0 && suns.has(u[0])) sunY += q[o + 1] * q[o + 1] * pk * u[2];
-        for (let c = 0; c < 3; c++) { const e = q[o + c] * q[o + c] * pk * u[1 + c]; a[c] += e; b[c * 3] += e * dx; b[c * 3 + 1] += e * dy; b[c * 3 + 2] += e * dz; cc += e * d2 * LUM[c]; cd += e * d3 * LUM[c]; }
+        for (let c = 0; c < 3; c++) { const e = q[o + c] * q[o + c] * pk * u[1 + c]; a[c] += e; b[c * 3] += e * dx; b[c * 3 + 1] += e * dy; b[c * 3 + 2] += e * dz; cc[c] += e * d2; cd += e * d3 * LUM[c]; }
       }
       if (gi === 0) allY += a[1];
       }

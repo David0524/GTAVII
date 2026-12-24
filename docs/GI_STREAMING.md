@@ -115,6 +115,9 @@ E(n) = a + b·n + c (n.y² - 1/3) + d (n.x² - n.z²). The first two terms alone
 car roofs, and some walls up to twice too bright: a street's sky is a bright strip overhead, open at the ends. c and d fill two free corners of the texture: same reads per
 pixel, same memory. The bake fits the six axes. `tools/gi/ballTruth.mts` compares the shipped file with a path trace that shares nothing with the bake but the scene:
 
+The texture keeps one c for three colours. Undersides paid for that: at 18:20 their red/blue was 1.0 to 1.5 where the trace says 0.9 to 1.0. `pack` now puts that
+error on the brighter of the two faces: undersides 0.9 to 1.1, faces looking up off by 0.01 to 0.04. No new bake needed.
+
 | 12:00, light on a face, volume against path trace | up | down | four sides |
 |---|---|---|---|
 | shade on Broadway (-10, 0) | -3% (was -30%) | -3% | -4 to +2% (was -10 to +78%) |

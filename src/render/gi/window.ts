@@ -45,7 +45,7 @@ const jitter = (x: number, y: number, z: number) => { let h = Math.imul(x ^ Math
  * uses the analytic light there. Returns the sun's share and a bit per near probe that light reaches.
  */
 export function fillBoxes(src: Record<BoxName, Block[]>, at: Place, L: GiLight, out: Uint8Array): { sunShare: number; open: Uint8Array } {
-  const open = new Uint8Array((BOXES.near.dims[0] * BOXES.near.dims[1] * BOXES.near.dims[2]) / 8); let sunY = 0, allY = 0, cc = 0, cd = 0; const T: number[] = Array(12).fill(0), inside = L.fill.map((f, c) => [(f + L.ground[c]) / 2, (f - L.ground[c]) / 2]);
+  const open = new Uint8Array((BOXES.near.dims[0] * BOXES.near.dims[1] * BOXES.near.dims[2]) / 8); let sunY = 0, allY = 0, cd = 0; const cc = [0, 0, 0], T: number[] = Array(12).fill(0), inside = L.fill.map((f, c) => [(f + L.ground[c]) / 2, (f - L.ground[c]) / 2]);
   const put = (B: Box, ix: number, iy: number, iz: number, a: number[], b: number[], jt: number) => {
     const tx = mod(ix, B.dims[0]), tz = mod(iz, B.dims[2]); pack(a, b, cc, cd, jt, T);
     for (let c = 0; c < 3; c++) {
@@ -76,15 +76,15 @@ export function fillBoxes(src: Record<BoxName, Block[]>, at: Place, L: GiLight, 
         for (let i = i0; i < i1; i++, p++) {
           const cx = ox + i - px, cz = oz + k - pz, col = cz * nx + cx, seen = (mask[p >> 3] >> (p & 7)) & 1; if (seen) r++;
           if (done[col] === 2) continue; done[col] = 1;
-          cc = cd = 0; if (!seen) for (let c = 0; c < 3; c++) { a[c] = inside[c][0]; b[c * 3] = b[c * 3 + 2] = 0; b[c * 3 + 1] = inside[c][1]; }
+          cc[0] = cc[1] = cc[2] = cd = 0; if (!seen) for (let c = 0; c < 3; c++) { a[c] = inside[c][0]; b[c * 3] = b[c * 3 + 2] = 0; b[c * 3 + 1] = inside[c][1]; }
           else {
             const s = r * SKY_BYTES, vis = sky[s] / 255, vx = vis * fromS8(sky[s + 1]), vy = vis * fromS8(sky[s + 2]), vz = vis * fromS8(sky[s + 3]);
-            for (let c = 0; c < 3; c++) { const S = L.sky[c] * hk; a[c] = vis * S; b[c * 3] = vx * S; b[c * 3 + 1] = vy * S; b[c * 3 + 2] = vz * S; cc += vis * fromS8(sky[s + 4]) * S * LUM[c]; cd += vis * fromS8(sky[s + 5]) * S * LUM[c]; }
+            for (let c = 0; c < 3; c++) { const S = L.sky[c] * hk; a[c] = vis * S; b[c * 3] = vx * S; b[c * 3 + 1] = vy * S; b[c * 3 + 2] = vz * S; cc[c] = vis * fromS8(sky[s + 4]) * S; cd += vis * fromS8(sky[s + 5]) * S * LUM[c]; }
             const o = r * LAYER_BYTES;
             for (let m = -1; m < use.length; m++) {
               const q = m < 0 ? layers[skyB] : layers[use[m][0]]; if (!q) continue; const P = m < 0 ? skyPk : pk[m], dx = fromS8(q[o + 3]), dy = fromS8(q[o + 4]), dz = fromS8(q[o + 5]), d2 = fromS8(q[o + 6]), d3 = fromS8(q[o + 7]);
               if (m >= 0 && use[m][4] && name === 'near') sunY += q[o + 1] * q[o + 1] * P * use[m][2];
-              for (let c = 0; c < 3; c++) { const e = q[o + c] * q[o + c] * P * (m < 0 ? L.sky[c] * hk : (use[m][1 + c] as number)); a[c] += e; b[c * 3] += e * dx; b[c * 3 + 1] += e * dy; b[c * 3 + 2] += e * dz; cc += e * d2 * LUM[c]; cd += e * d3 * LUM[c]; }
+              for (let c = 0; c < 3; c++) { const e = q[o + c] * q[o + c] * P * (m < 0 ? L.sky[c] * hk : (use[m][1 + c] as number)); a[c] += e; b[c * 3] += e * dx; b[c * 3 + 1] += e * dy; b[c * 3 + 2] += e * dz; cc[c] += e * d2; cd += e * d3 * LUM[c]; }
             }
             if (name === 'near') { allY += a[1]; const q = (mod(oz + k, nz) * ny + j) * nx + mod(ox + i, nx); open[q >> 3] |= 1 << (q & 7); }
           }
