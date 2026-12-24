@@ -12,6 +12,9 @@ P = R / "narrative" / "VOICE_DELTA.json"
 git = lambda *a: subprocess.run(["git", "-C", str(R), *a], capture_output=True, text=True)
 
 
+LEADS = {"teddy": "char.teddy_arce", "delphine": "char.delphine_moore", "nick": "char.nick_varelas"}   # a lead's own line in a crowd pool
+
+
 def pull(d):
     """{(speaker, text): line} for every spoken line in a file, whichever of the three shapes it uses."""
     out = {}
@@ -21,14 +24,16 @@ def pull(d):
             who = x.get("speaker") or x.get("who") or d.get("speaker")
             if not who and x.get("context") and d.get("id", "").startswith("barks."):   # a pool speaks for its archetype; shop roles for themselves
                 pool = d["id"][6:]
-                who = "npc.occupant." + x["context"].split(".")[0] if pool == "shops" else f"npc.{pool}"
+                who = LEADS.get(x["context"]) or ("npc.occupant." + x["context"].split(".")[0] if pool == "shops" else f"npc.{pool}")
+            if not who and "patter" in at and "patter" not in x:
+                who = "dj." + x.get("station", at.split("#")[1].split(".patter")[0])
             if isinstance(x.get("text"), str) and isinstance(who, str):
                 out[who, x["text"]] = {"id": x.get("id") or at, "at": at, "context": x.get("context"), "emotion": x.get("emotion")}
             for k, v in x.items():
                 walk(v, f"{at}.{k}" if at else k)
         elif isinstance(x, list):
             for i, v in enumerate(x):
-                walk(v, f"{at}[{i}]")
+                walk(v, f"{at}[{i}]" if not (at == "stations" and isinstance(v, dict)) else f"stations#{v['id']}")
     walk(d, "")
     return out
 
@@ -46,7 +51,7 @@ def priority(f):
 
 def main():
     base = sys.argv[1] if len(sys.argv) > 1 else json.loads(P.read_text())["base"]
-    paths = ["content/dialogue", "content/barks", "content/fails.json"]
+    paths = ["content/dialogue", "content/barks", "content/fails.json", "content/radio.json"]
     files = set(git("diff", "--name-only", base, "--", *paths).stdout.split()) | set(git("ls-files", "-o", "--exclude-standard", "--", *paths).stdout.split())
     say, drop = [], []
     for f in sorted(files):

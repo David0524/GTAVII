@@ -91,7 +91,7 @@ piece(17, "numbers_runner", "Earl's Runner", "job", [D, T], [2, 3], "Earl's stan
 piece(18, "hill_races", "Murray Hill Wagers", "job", [N, T], [1, 2, 3], "Races within the core: Madison Ave hills, the 34th St two-way, Fifth's downhill",
       "Cabbies bet Nick's sedan can't beat them, on a small map.", "Short sprints that use the real relief (terrain on) and the 1974 one-ways. Wrong-way driving forfeits. Each race is a block-scale puzzle, not distance.",
       ["terrain", "one-ways", "driving"], "$20–100 stakes", "Route choice wins, not reflexes; no rubber-banding.", upgrades="activity.gentlemens_wager")
-piece(19, "corner_pocket", "Corner Pocket", "job", [ANY], [1, 2, 3], "Corner Pocket Billiards, over a W 41st St storefront (invented)", "A pool hall where the regulars hustle each other.",
+piece(19, "corner_pocket", "Corner Pocket", "job", [ANY], [1, 2, 3], "Corner Pocket Billiards, over a W 40th St storefront (invented)", "A pool hall where the regulars hustle each other.",
       "Read the hustler (Delphine's tells), or be the hustler (Nick's money). Pool itself is a simple aim-assisted shot game.",
       ["interiors", "betting", "Read the Room tells"], "Stakes", "Aim assist on; one-touch shots.")
 piece(20, "otb_tips", "The Teletrack Tip", "job", [ANY], [2, 3], "Eighth Avenue Teletrack (invented OTB parlor)", "Cab fares and barflies whisper tips on invented races.",

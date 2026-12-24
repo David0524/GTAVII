@@ -95,7 +95,7 @@
         "first": "Teddy half-turns; Delphine ducks into a doorway (a warning, the meter resets).",
         "second": "spotted fail: Teddy sees her. Retry from the mid-checkpoint."
       },
-      "place": "8th Ave & W 41st St, east side"
+      "to": "8th Ave & W 35th St"
     },
     {
       "id": "o7",

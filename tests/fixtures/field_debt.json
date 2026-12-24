@@ -27,6 +27,5 @@
  "objective.traversal",
  "objective.waitRadius",
  "objective.watch",
- "objective.weekday",
- "reward.debt"
+ "objective.weekday"
 ]

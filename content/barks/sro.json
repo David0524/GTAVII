@@ -1,7 +1,7 @@
 {
   "id": "barks.sro",
   "core": true,
-  "note": "Residents of SRO hotels (the Corwin and others): elderly, seamen, pensioners, welfare-placed families.",
+  "note": "Residents of SRO hotels (the Corwin and others): elderly, seamen, pensioners, welfare-placed tenants.",
   "lines": [
     {
       "context": "greet",

@@ -28,11 +28,11 @@ S = {   # side pieces: the room behind the door, not the corner outside it
     "club_crisis": {"o1": "loc.arden_hotel"}, "corner_pocket": dict.fromkeys(("o2", "o3", "o4"), "interior.corner_pocket"),
     "desk_requests": {"o1": "interior.corwin_lobby", "o4": ("interior.corwin_floor11", "floor11_corridor")},
     "fence_wants": dict.fromkeys(("o2", "o5"), "interior.marty_back_room"), "fire_escape_gardens": {"o5": "loc.moretti_flowers"},
-    "garment_rush": {"o1": "W 37th St & 7th Ave"}, "marquee_letters": {"o4": "interior.velvet_moon_lobby"},
+    "hack_license": {"o5": "loc.lawyer_office"}, "garment_rush": {"o1": "W 37th St & 7th Ave"}, "marquee_letters": {"o4": "interior.velvet_moon_lobby"},
     "otb_tips": dict.fromkeys(("o3", "o4", "o5"), "interior.teletrack"), "permit_fight": dict.fromkeys(("o4", "o6"), "W 34th St & 6th Ave"),
     "pigeon_bands": {"o5": "interior.pigeon_roof"}, "platform_dip": dict.fromkeys(("o2", "o4"), "interior.penn_ind_platform"),
     "practice_chair": dict.fromkeys(("o3", "o3b", "o4"), "interior.moss_barbers"), "projectionist": {"o5": "interior.velvet_moon_auditorium"},
-    "skip_board": {"o2": "interior.abend_bail"}, "stuck_elevator": dict.fromkeys(("o2", "o4", "o5"), "interior.fifth_ave_tower"),
+    "skip_board": {"o2": "interior.abend_bail", "o4": "interior.corner_pocket", "o5": "W 41st St & 8th Ave"}, "stuck_elevator": dict.fromkeys(("o2", "o4", "o5"), "interior.fifth_ave_tower"),
     "the_lost_husband": dict.fromkeys(("o4", "o6"), "interior.velvet_moon_auditorium"),
     "wanted_1971": dict.fromkeys(("o1", "o3"), "interior.station_house_desk"),
 }

@@ -5,6 +5,7 @@
  */
 import type { Cutscene, CutsceneLayout, DialogueLine, DialogueChoiceSet } from './schema';
 import { applyLayout } from './schema';
+import type { SceneLine } from './playedLines';
 
 const SCENES = import.meta.glob<Cutscene>('/content/cutscenes/*.json', { import: 'default' });
 const LAYOUTS = import.meta.glob<CutsceneLayout>('/content/cutscenes/layout/*.layout.json', { import: 'default' });
@@ -22,7 +23,14 @@ const CAST: Record<string, CastRow[]> = { ...Object.fromEntries(Object.entries(M
 /** Every cast sheet entry (content/cast/*.json), for the characters factory's registerCast (supporting cast builds). */
 export function castEntries(): { id: string }[] { return Object.values(CAST).flat(); }
 
+import type { SceneTrigger } from './triggers';
+const TRIGGERS = import.meta.glob<{ triggers: SceneTrigger[] }>('/content/cutscene_triggers.json', { import: 'default', eager: true });
+/** narrative's table: which cutscene stands in for which dialogue objective */
+export const sceneTriggers: readonly SceneTrigger[] = Object.values(TRIGGERS)[0]?.triggers ?? [];
+
 export function cutsceneIds(): string[] { return Object.keys(SCENES).map((p) => p.replace(/^.*\/(.*)\.json$/, '$1')); }
+/** Staged: it has a layout. A script without one would play on placeholder cameras, so a mission speaks its lines instead. */
+export function isBlocked(id: string) { return `/content/cutscenes/layout/${id}.layout.json` in LAYOUTS; }
 export function hasCutscene(id: string) { return `/content/cutscenes/${id}.json` in SCENES; }
 
 /** The cast ids a cutscene plays (script + layout), for a castReady wait on characters' preloadCine before the scene. */
@@ -33,7 +41,7 @@ export async function cutsceneCastIds(id: string): Promise<string[]> {
   return [...new Set(Object.values(scene.cast ?? {}).map((c) => c.cast))];
 }
 
-export async function loadCutscene(id: string): Promise<{ scene: Cutscene; script: Cutscene; dialogue: (ref: string) => DialogueLine | null; choices: (ref: string) => DialogueChoiceSet | null; speaker: (castId: string) => string }> {
+export async function loadCutscene(id: string): Promise<{ scene: Cutscene; script: Cutscene; dialogue: (ref: string) => DialogueLine | null; choices: (ref: string) => DialogueChoiceSet | null; speaker: (castId: string) => string; docs: Map<string, SceneLine[]> }> {
   const load = SCENES[`/content/cutscenes/${id}.json`];
   if (!load) throw new Error(`no cutscene ${id}`);
   const script = structuredClone(await load());
@@ -42,14 +50,14 @@ export async function loadCutscene(id: string): Promise<{ scene: Cutscene; scrip
   if (orphans.length) console.warn(`cutscene ${id}: layout has shots the script no longer has: ${orphans.join(', ')}`);
   const scripts = new Set<string>();
   for (const s of scene.shots) { for (const d of s.dialogue ?? []) scripts.add((typeof d === 'string' ? d : d.ref).split('#')[0]); if (s.choices) scripts.add(s.choices.split('#')[0]); }
-  const lines = new Map<string, DialogueLine>(); const choiceSets = new Map<string, DialogueChoiceSet>();
+  const docs = new Map<string, SceneLine[]>(); const lines = new Map<string, DialogueLine>(); const choiceSets = new Map<string, DialogueChoiceSet>();
   for (const sid of scripts) {
     const f = DIALOGUE[`/content/dialogue/${sid.replace(/^dlg\./, '')}.json`];
     if (!f) continue;
-    const doc = await f();
+    const doc = await f(); docs.set(doc.id, (doc.lines ?? []) as unknown as SceneLine[]);
     for (const l of doc.lines ?? []) { if (l.text) lines.set(`${doc.id}#${l.id}`, l); if (l.choices) choiceSets.set(`${doc.id}#${l.id}`, { id: l.id, choices: l.choices }); }
   }
-  return { scene, script, dialogue: (ref) => lines.get(ref) ?? null, choices: (ref) => choiceSets.get(ref) ?? null, speaker: speakerName };
+  return { scene, script, dialogue: (ref) => lines.get(ref) ?? null, choices: (ref) => choiceSets.get(ref) ?? null, speaker: speakerName, docs };
 }
 
 const NAMES = new Map<string, string>();

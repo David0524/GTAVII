@@ -18,7 +18,7 @@ ROWS = """
 1 o8 | interior.corwin_lobby | odessa_pruitt: by the desk, stand
 2 o1 | interior.corwin_lobby | bernard_ostrow: at the mailboxes, stand, faces the notice; odessa_pruitt: slot:resident_lobby, sit
 2 o2 | interior.corwin_lobby | vic_prentiss: inside the street door, stand; odessa_pruitt: slot:resident_lobby, sit, faces vic_prentiss
-2 o4 | interior.corwin_floor11 | walter_hollis: on the bed in Room 1112, sit
+2 o4 | interior.corwin_floor11 | walter_hollis: slot:hollis_bed, sit
 2 o4c | interior.corwin_floor11 | walter_hollis: in his doorway, lean
 2 o6 | interior.corwin_lobby | -
 3 o1 | loc.penn_hack_stand | delroy_tate: against his cab's fender, lean
@@ -65,11 +65,11 @@ ROWS = """
 13 o8 | interior.arden_lobby | rita_haines: slot:bartender_rita, stand
 14 o0 | loc.corwin_hotel | carl_mayhew: by the street door, lean
 14 o2 | interior.kallis_salon | stavros_kallis: slot:kallis, stand
-14 o4 | interior.varelas_vault | yiannis_doukas: between the coat racks, stand
-14 o4c | interior.varelas_vault | yiannis_doukas: by the vault door, stand
+14 o4 | interior.varelas_vault | yiannis_doukas: slot:vault_racks, stand
+14 o4c | interior.varelas_vault | yiannis_doukas: slot:vault_door, stand
 14 o6 | loc.kafeneio | carl_mayhew: at the coffeehouse door with a coffee, stand
 15 o1 | interior.pennsylvania_ballroom | stavros_kallis: beside the player at the head table, sit
-15 o4 | interior.varelas_vault | yiannis_doukas: by the compressors with a thermometer, stand
+15 o4 | interior.varelas_vault | yiannis_doukas: slot:vault_compressor, stand
 15 o6 | W 37th St & 9th Ave | -
 15 o8 | loc.varelas_loft | teddy_arce: at the dock door, stand
 16 o0 | loc.varelas_loft | eleni_varelas: by the street door with a roll of adding-machine tape, stand
@@ -86,7 +86,7 @@ ROWS = """
 18 o5 | loc.varelas_loft | jimmy_brannock: at the dock, stand
 18 o6b | loc.varelas_loft | yiannis_doukas: at the dock with a lantern, stand
 18 o7b | loc.varelas_loft | -
-18 o10 | interior.varelas_vault | yiannis_doukas: by the racks with a clipboard, stand; eleni_varelas: at the vault door, stand
+18 o10 | interior.varelas_vault | yiannis_doukas: slot:vault_racks, stand; eleni_varelas: slot:vault_door, stand
 19 o1 | interior.corwin_lobby | odessa_pruitt: slot:resident_lobby, sit; inez_rivera: slot:resident_lobby, sit; manny_soto: slot:staff_desk_clerk, stand
 19 o3 | interior.corwin_basement | gus_wilkie: beside the main panel, stand
 19 o5 | interior.corwin_floor11 | odessa_pruitt: behind the player at the door of 1112, stand, faces the room

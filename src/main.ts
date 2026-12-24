@@ -403,6 +403,14 @@ async function main() {
   /** The walkable surface at (x, z): kerb top on a sidewalk, asphalt in the road. `heightAt + SIDEWALK_H` put things
    *  15 cm in the air over every road. A short ray from just above the kerb, under awnings and car roofs. */
   const surfaceAt = (x: number, z: number) => { const top = heightAt(x, z) + 0.75, d = physics.ray(x, top, z, 0, -1, 0, 1.5); return d === null ? heightAt(x, z) + SIDEWALK_H : top - d; };
+  // the street under a cutscene's cast: the fixed city only (ground, kerbs, stoops), from knee height. surfaceAt also hits the
+  // player's capsule and traffic, both hidden in a scene but still solid: Teddy stood 0.4 m up on the player, and Mayhew's feet
+  // climbed an unseen car while he walked in the road
+  const cineGround = (x: number, z: number) => {
+    const h = heightAt(x, z), top = h + 0.6, F = RAPIER.QueryFilterFlags;
+    const hit = physics.world.castRay(new RAPIER.Ray({ x, y: top, z }, { x: 0, y: -1, z: 0 }), 1.2, false, F.ONLY_FIXED | F.EXCLUDE_SENSORS, groups(G.PLAYER, G.WORLD));
+    return hit ? top - hit.timeOfImpact : h + SIDEWALK_H;
+  };
   let groundItems: ReturnType<typeof createGroundItems> | null = null;
   let gunFx: ReturnType<typeof createGunplayFx> | null = null, lightsOnLevel = 0;
   // gunplay's flash/fire lights join the scene now, before the first warm pass, so the light set never changes in play
@@ -1307,6 +1315,13 @@ async function main() {
           return { id: it.id, name: g.displayName(it.id, d?.name ?? it.id), qty: it.qty, kind: ((({ consumable: 'food', misc: 'tool', photo: 'paper', armor: 'clothing' }) as Record<string, string>)[d?.kind ?? 'misc'] ?? d?.kind ?? 'tool') as never, size: 'pocket' as const, ...weap }; }) : [] }; },
     heat: () => gp?.heat() ?? { phase: 'none', cones: [], units: [] },
     cutsceneFlags: (f) => { cineFlags = new Set(f ?? []); },
+    // mission cutscenes (UI): the runner's own conditions, locks and effects, and nobody on screen twice
+    get dialogueState() { return missions ? () => missions!.dialogueState() : undefined; },
+    choiceSet: async (ref) => (missions?.active ? missions.choiceSet(ref) : null),
+    cutsceneCast: (ids) => castBodies.hide(ids),
+    // a cutscene holds its first frame behind black until the world round its camera is drawn (UI, oversight P1)
+    sceneReady: () => world.idle && links.pending() === 0 && frameCount > 3,
+    pendingLinks: () => links.pending(),
     cutsceneSet: (st) => {
       // cinesim (oversight, UI 715368da): the sim runs through cutscenes; it's told the set once per shot (the corridor's camera
       // end jumping > 2 m in a frame, or a new anchor), so its clearing of marks and the lens happens on the cut, out of sight
@@ -1463,9 +1478,10 @@ async function main() {
     on: (k, cb) => uiEvents.on(k, cb),
     camera: director, scene,
     cutsceneInterior: async (id) => { cineInterior = !!id; if (id && interiors) await interiors.ensure(id); },
+    indoors: (x, y, z) => { const q = interiors?.inside(x, y, z); return q ? `${q.interiorId}|${q.cell}` : null; },
     cameraRay: (o, d, max) => physics.world.castRay(new RAPIER.Ray({ x: o[0], y: o[1], z: o[2] }, { x: d[0], y: d[1], z: d[2] }), max, true, RAPIER.QueryFilterFlags.EXCLUDE_SENSORS, groups(G.PLAYER, G.WORLD))?.timeOfImpact ?? null,
     // cutscenes play the real cast through UI's adapter once the characters factory is up (capsule stand-ins before)
-    get actors() { return chars ? (cineActors ??= charactersActors(chars as never, scene, { ground: surfaceAt })) : undefined; },
+    get actors() { return chars ? (cineActors ??= charactersActors(chars as never, scene, { ground: cineGround })) : undefined; },
     project: (x, y, z) => {
       const v = new THREE.Vector3(x, y, z).project(camera); if (v.z > 1) return null;
       const r = view.getBoundingClientRect(); return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height };
@@ -1648,6 +1664,7 @@ async function main() {
       payLead,
       giveItem: (item) => { const g = gp?.g; if (!g?.reg.items.has(item)) return false; g.inv.give(party.activeId, item, 1); return true; },
       setDate: (date) => { worldClock.date = date; },
+      scene: (mission, objective, script) => ui.missionScene(mission, objective, script),
       stage: (people, at, room, cell) => castStage.stage(people, at, room, cell), staged: (who) => castStage.where(who), holdUpSpot: (id) => { const q = castStage.holdUpSpot(id); if (q) glance = { ...q, until: performance.now() + 2500 }; return q; }, streetY: () => { const w = insideWhere?.ids[0]; return w ? interiors?.streetDoors(w)[0]?.y ?? 1e9 : 1e9; }, inDoorway: () => { const w = insideWhere?.ids[0]; return !!w && !!interiors && interiors.streetDoors(w).some((q) => Math.abs(q.y - player.pos.y) < 1.5 && Math.hypot(q.x - player.pos.x, q.z - player.pos.z) < 1.3); }, room: (id) => { const e = interiors?.entrance(HERO_CHILDREN[id] ?? id); return e ? { x: e.x, z: e.z, exact: true } : null; }, hasItem: (item) => (gp?.g?.inv.count(party.activeId, item) ?? 0) > 0,
       agents: createMissionAgents(sim as never, (role) => VEHICLE_ROLES[role]?.class ?? 'sedan', (who, ped) => (gp?.g as unknown as { aliasCast?(id: string, actor: string | null): void } | undefined)?.aliasCast?.(who, ped === null ? null : `ped:${ped}`), {
         on: (ped) => { const g = gp?.g; if (!g) return; if (tackling.id) g.clearChaseTarget(tackling.id); tackling.id = ped === null ? null : `ped:${ped}`; tackling.hit = false; if (tackling.id) g.setChaseTarget(tackling.id, { lawful: true }); },
@@ -1721,6 +1738,8 @@ async function main() {
         return () => { ac.abort(); clearInterval(tick); cast?.release(); if (ch) { ch.object.removeFromParent(); ch.dispose(); } };
       },
     });
+    // the objective before a scene gets it ready (UI prepareScene), so the cut has nothing left to load
+    uiEvents.on('objective', () => { const a = missions?.active, n = a?.def.objectives[a.idx + 1]; if (a && n?.type === 'dialogue' && n.script) ui.prepareScene(a.def.id, n.id, n.script); });
     loadReport.mark('missions');
   });
   if (!skipTitle) mode = 'photo';
@@ -1742,7 +1761,7 @@ async function main() {
   };
   /** Whoever the player is talking with is in the picture (oversight, 23 Dec: Bernard and Prentiss were heard and never seen). The lead turns to
    *  him and the camera comes round, gently, a little to one side so the lead is not in front of him; a hand on the camera, or walking, stops it. */
-  const framed = { who: '', t: 0, k: 0 }; let glance: { x: number; y: number; z: number; until: number } | null = null; // glance: something that has just begun, to turn him to
+  const framed = { who: '', t: 0, k: 0, tight: 0, bad: [] as number[] }; let glance: { x: number; y: number; z: number; until: number } | null = null; // glance: something that has just begun, to turn him to
   const frameSpeaker = (dt: number) => {
     const who = missions?.scenePartner, seen = !who && glance && performance.now() < glance.until ? glance : null; orbit.talking = false; if ((!who && !seen) || driving?.driving || uiRef.ui?.state !== 'play' || mode !== 'onfoot' || Math.hypot(player.vel.x, player.vel.z) > 0.6) return;
     const at = seen ?? castStage.where(who!) ?? companions.find((c) => c.ch.object.name.startsWith(`character:${who}:`))?.ch.object.position ?? null; if (!at) return;
@@ -1752,10 +1771,14 @@ async function main() {
     if (orbit.sinceLooked < 2) return;
     // far enough round that a man at arm's length stands beside him in the picture and not behind him; on the side, and as far round, as there is
     // room for the lens (against the lobby wall it showed the sofa next to her)
+    if (framed.who !== (who ?? 'glance')) { framed.bad.length = 0; framed.tight = 0; }
+    // there, and the lens is still jammed (a pillar, a door the ray missed): that side is no good, the next one
+    framed.tight = orbit.debug.arm < 1.3 && Math.abs(Math.atan2(Math.sin(to + framed.k - orbit.yaw), Math.cos(to + framed.k - orbit.yaw))) < 0.2 ? framed.tight + dt : 0;
+    if (framed.tight > 0.6 && framed.bad.length < 5) { framed.bad.push(framed.k); framed.tight = 0; framed.t = 0; }
     if (framed.who !== (who ?? 'glance') || (framed.t -= dt) <= 0) {
       const want = Math.max(0.25, Math.min(0.8, Math.atan(1.1 / L))), side = Math.atan2(Math.sin(to - orbit.yaw), Math.cos(to - orbit.yaw)) > 0 ? -1 : 1; let best = side * want, room = -1;
-      for (const k of [side * want, -side * want, side * 1.15, -side * 1.15, side * 1.6, -side * 1.6]) { const y = to + k, d = physics.ray(player.pos.x, player.pos.y + 1.45, player.pos.z, Math.sin(y), 0.08, Math.cos(y), 3, player.collider) ?? 3; if (d > room + 0.4) { room = d; best = k; } if (d >= 2.4) break; }
-      Object.assign(framed, { who: who ?? 'glance', t: 2, k: best });
+      for (const k of [side * want, -side * want, side * 1.15, -side * 1.15, side * 1.6, -side * 1.6]) { if (framed.bad.some((b) => Math.abs(b - k) < 0.2)) continue; const y = to + k, d = physics.ray(player.pos.x, player.pos.y + 1.45, player.pos.z, Math.sin(y), 0.08, Math.cos(y), 3, player.collider) ?? 3; if (d > room + 0.4) { room = d; best = k; } if (d >= 2.4) break; }
+      Object.assign(framed, { who: who ?? 'glance', t: framed.bad.length ? 1e9 : 2, k: best });
     }
     const off = Math.atan2(Math.sin(to + framed.k - orbit.yaw), Math.cos(to + framed.k - orbit.yaw)); if (Math.abs(off) > 0.12) orbit.yaw = turn(orbit.yaw, to + framed.k, 1.8);
   };
@@ -2146,6 +2169,7 @@ async function main() {
     guard.run('combatants', () => combatants?.update(dt));
     if (!gunFx && gp) { gunFx = createGunplayFx({ lights: fxLights, scene, camera: () => camera, gameplay: gp.g as never, quality: quality.name, ground: surfaceAt, daylight: () => 1 - lightsOnLevel }); const fx = gunFx; registerWarmup('gunplay-fx', (g) => fx.warmup(g)); }
     guard.run('gun fx', () => gunFx?.update(dt));
+    guard.run('face light', () => ui.cinema.lightFaces(fxLights, renderer.toneMappingExposure)); // cutscenes light faces with the idle pool
     if (!groundItems && gp) groundItems = createGroundItems({ scene, gameplay: gp.g as never, ground: surfaceAt, camera: () => camera });
     guard.run('ground items', () => groundItems?.update());
     if (gp && mode === 'onfoot' && (body as unknown as { setCover?: unknown }).setCover) applyCover(body as never, (gp.g as unknown as { coverState(): GameplayCover | null }).coverState());
@@ -2189,7 +2213,9 @@ async function main() {
       const draw = () => {
         // the lens within a hand of him (a small room, a wall behind): an arm filled the picture. He is left out of that frame
         const hide = lensClose && mode === 'onfoot' && uiRef.ui?.state === 'play' && body.object.visible; if (hide) body.object.visible = false;
-        if (postfx && !benchFlags.noPost) postfx.render(); else renderer.render(scene, camera); if (hide) body.object.visible = true;
+        // nor anybody of the street who stands in the lens (a passer-by's hair filled M1's walk up Broadway)
+        const inLens: THREE.Object3D[] = []; if (mode === 'onfoot' && uiRef.ui?.state === 'play' && crowd) for (const c of crowd.object.children) if (c.visible && c.name.startsWith('character:') && Math.abs(c.position.y + 1 - camera.position.y) < 1.3 && Math.hypot(c.position.x - camera.position.x, c.position.z - camera.position.z) < 0.8) { c.visible = false; inLens.push(c); }
+        if (postfx && !benchFlags.noPost) postfx.render(); else renderer.render(scene, camera); if (hide) body.object.visible = true; for (const c of inLens) c.visible = true;
       };
       leadRoot = body.object;
       // in play the builds get 4 ms, or 15 % of a frame that is long anyway: a slow machine must not wait in frames

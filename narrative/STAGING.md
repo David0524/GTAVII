@@ -14,7 +14,7 @@ People face the player unless noted. `slot` names are interiors' slots. **†** 
 | M1 o8 | interior.corwin_lobby | odessa_pruitt: by the desk, stand |  |
 | M2 o1 | interior.corwin_lobby † | bernard_ostrow: at the mailboxes, stand, faces the notice; odessa_pruitt: slot `resident_lobby`, sit |  |
 | M2 o2 | interior.corwin_lobby † | vic_prentiss: inside the street door, stand; odessa_pruitt: slot `resident_lobby`, sit, faces vic_prentiss | cut.m02_crullers |
-| M2 o4 | interior.corwin_floor11 | walter_hollis: on the bed in Room 1112, sit | cut.m02_shipmate |
+| M2 o4 | interior.corwin_floor11 | walter_hollis: slot `hollis_bed`, sit | cut.m02_shipmate |
 | M2 o4c | interior.corwin_floor11 | walter_hollis: in his doorway, lean |  |
 | M2 o6 | interior.corwin_lobby | nobody | voice only: carmen_arce |
 | M3 o1 | loc.penn_hack_stand | delroy_tate: against his cab's fender, lean | cut.m03_the_rules |
@@ -61,11 +61,11 @@ People face the player unless noted. `slot` names are interiors' slots. **†** 
 | M13 o8 | interior.arden_lobby | rita_haines: slot `bartender_rita`, stand |  |
 | M14 o0 | loc.corwin_hotel | carl_mayhew: by the street door, lean |  |
 | M14 o2 | interior.kallis_salon | stavros_kallis: slot `kallis`, stand |  |
-| M14 o4 | interior.varelas_vault | yiannis_doukas: between the coat racks, stand |  |
-| M14 o4c | interior.varelas_vault | yiannis_doukas: by the vault door, stand |  |
+| M14 o4 | interior.varelas_vault | yiannis_doukas: slot `vault_racks`, stand |  |
+| M14 o4c | interior.varelas_vault | yiannis_doukas: slot `vault_door`, stand |  |
 | M14 o6 | loc.kafeneio | carl_mayhew: at the coffeehouse door with a coffee, stand |  |
 | M15 o1 | interior.pennsylvania_ballroom † | stavros_kallis: beside the player at the head table, sit |  |
-| M15 o4 | interior.varelas_vault † | yiannis_doukas: by the compressors with a thermometer, stand |  |
+| M15 o4 | interior.varelas_vault † | yiannis_doukas: slot `vault_compressor`, stand |  |
 | M15 o6 | W 37th St & 9th Ave | nobody |  |
 | M15 o8 | loc.varelas_loft | teddy_arce: at the dock door, stand | cut.m15_vault_door |
 | M16 o0 | loc.varelas_loft | eleni_varelas: by the street door with a roll of adding-machine tape, stand |  |
@@ -82,7 +82,7 @@ People face the player unless noted. `slot` names are interiors' slots. **†** 
 | M18 o5 | loc.varelas_loft | jimmy_brannock: at the dock, stand |  |
 | M18 o6b | loc.varelas_loft | yiannis_doukas: at the dock with a lantern, stand |  |
 | M18 o7b | loc.varelas_loft | nobody |  |
-| M18 o10 | interior.varelas_vault † | yiannis_doukas: by the racks with a clipboard, stand; eleni_varelas: at the vault door, stand | cut.m18_the_count |
+| M18 o10 | interior.varelas_vault † | yiannis_doukas: slot `vault_racks`, stand; eleni_varelas: slot `vault_door`, stand | cut.m18_the_count |
 | M18 o10b | loc.varelas_loft | delphine_moore: by the dock door with her bag, lean |  |
 | M19 o1 | interior.corwin_lobby † | odessa_pruitt: slot `resident_lobby`, sit; inez_rivera: slot `resident_lobby`, sit; manny_soto: slot `staff_desk_clerk`, stand |  |
 | M19 o3 | interior.corwin_basement † | gus_wilkie: beside the main panel, stand |  |

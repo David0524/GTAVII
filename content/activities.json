@@ -661,7 +661,7 @@
           },
           {
             "member": "W 40th St & 8th Ave",
-            "memberName": "the hat-check girl, 40th",
+            "memberName": "the hat-check, 40th",
             "memberKey": "hatcheck"
           }
         ]
@@ -835,7 +835,7 @@
             "key": "tina"
           },
           {
-            "name": "the new girl",
+            "name": "the newcomer",
             "destName": "the women's residence",
             "dest": "W 38th St & 9th Ave",
             "npc": "npc.club_newcomer",

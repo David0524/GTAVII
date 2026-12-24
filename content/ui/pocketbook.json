@@ -1770,7 +1770,7 @@
       ],
       "mission": "mission.side_corner_pocket",
       "title": "Corner Pocket",
-      "note": "Corner Pocket Billiards, over a W 41st St storefront (invented)",
+      "note": "Corner Pocket Billiards, over a W 40th St storefront (invented)",
       "side": true,
       "when": {
         "sideFound": "mission.side_corner_pocket"

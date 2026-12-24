@@ -38,6 +38,8 @@ export function world(o:{act:boolean,choose?:(script:string,c:any[])=>number,def
       const n=ob.route?ob.route[a.leg??0]:(ob.to??ob.at??ob.marker??ob.herd?.to);
       if(!['dialogue','enter_interior','switch_to','enter_vehicle','wait'].includes(ob.type)&&n&&(ob.route||k%2===0))w.go(n);
       else if(ob.type==='wait'&&n&&!ob.until)w.go(n);
+      const told=(a as any).said;                                            // "Go into the Corwin": he does, if the room is built
+      if(typeof told==='string'&&told.startsWith('interior.')&&!p.where?.ids.includes(told)){p.inCar=false;w.enter([told])}
       rt.update(0.5);advance(0.25);await new Promise(r=>setImmediate(r));
       if(++stuck>1500){const r={ok:false,at:ob.id,type:ob.type,ref:n};rt.abandon();return {...r,steps}}
     }

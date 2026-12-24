@@ -50,7 +50,7 @@
 | `char.marjorie_kell` | Marjorie Kell | 44 | Lisle's secretary and office manager for fifteen years | off map | 5, 20, 21 |
 | `char.vic_prentiss` | Vic Prentiss | 40 | 'Relocation consultant' for Lisle: empties SRO hotels with buyouts and harassment | off map | 2, 7, 19, 26 |
 | `char.hector_villalba` | Héctor Villalba | 50 | Dispatcher at the Carriers' garage | off map | 4, 16, 24 |
-| `char.dwayne_little` | Dwayne Little | 19 | Pushboy moving racks on Seventh Ave, 35th–39th | off map | 4, 14, 28 |
+| `char.dwayne_little` | Dwayne Little | 25 | Pushboy moving racks on Seventh Ave, 35th–39th | off map | 4, 14, 28 |
 | `char.sam_feld` | Sam Feld | 63 | Dress manufacturer, Feld Frocks, W 37th St | off map | 4, 19, 28 |
 | `char.mei_lin_chow` | Chow Mei-lin | 45 | Sewing-machine operator at Feld Frocks | off map | 19, 28 |
 | `char.anna_moretti` | Anna Moretti | 50 | Wholesale florist, Moretti & Sons, W 28th St (second generation) | off map | 10, 28 |
@@ -63,7 +63,7 @@
 | `char.delroy_tate` | Delroy Tate | 40 | Yellow-cab driver on leased shifts | off map | 3, 21, 32 |
 | `char.mi_sook_baek` | Baek Mi-sook | 38 | Co-owner of Seoul Star Imports | off map | 16, 30 |
 | `char.earl_poole` | Earl Poole | 61 | Shoeshine stand at 42nd & Seventh | off map | 13, 27 |
-| `char.ricky_vail` | Ricky Vail | 24 | Small-time heroin dealer in Bryant Park | off map | 13, 23 |
+| `char.ricky_vail` | Ricky Vail | 25 | Small-time heroin dealer in Bryant Park | off map | 13, 23 |
 | `char.gordon_whitlock` | Gordon Whitlock | 55 | Loan officer, Ashgrove Trust Company (invented bank), 34th St branch | off map | 16, 30 |
 
 ## Relationship edges
@@ -296,14 +296,14 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
   - “Your badge says Brannock and your ring says married. I read both, honey.”
   - “I pressed dresses six years on Thirty-Eighth. Then the work went south. I didn't.”
 - **Home:** Delphine's building, Penn South, W 27th St (8th Ave–9th Ave)
-- **Haunts:** Royal Cafeteria, 8th Ave & W 40th St (Counting table at 4 a.m.; coffee and pie); Hotel Arden (and its lobby bar), W 39th St & 8th Ave (Rita's lobby bar; the back stairs Marcus keeps open); Closed beauty shop (Nick's building), W 37th St (7th Ave–8th Ave) (She walks past the papered window every afternoon); 8th Ave & W 41st St (Bus-terminal crowds she can disappear into); Penn South co-op (Carmen's building), W 26th St & 8th Ave (Home: Penn South, bought as a union presser in 1965; Carmen Arce two buildings over)
+- **Haunts:** Royal Cafeteria, 8th Ave & W 41st St (Counting table at 4 a.m.; coffee and pie); Hotel Arden (and its lobby bar), W 39th St & 8th Ave (Rita's lobby bar; the back stairs Marcus keeps open); Closed beauty shop (Nick's building), W 37th St (7th Ave–8th Ave) (She walks past the papered window every afternoon); 8th Ave & W 41st St (Bus-terminal crowds she can disappear into); Penn South co-op (Carmen's building), W 26th St & 8th Ave (Home: Penn South, bought as a union presser in 1965; Carmen Arce two buildings over)
 - **Daily schedule (weekday):**
   - 05:00–14:00 · sleep · Delphine's building, Penn South, W 27th St (8th Ave–9th Ave) — Her own co-op apartment (homes.json)
   - 14:00–16:00 · errand · Closed beauty shop (Nick's building), W 37th St (7th Ave–8th Ave) — Window-shopping her own future
   - 16:00–18:00 · socialize · 8th Ave & W 38th St — Club rounds: collections and payouts
   - 18:00–20:00 · socialize · Hotel Arden (and its lobby bar), W 39th St & 8th Ave — Rita's bar
   - 20:00–04:00 · work · 8th Ave & W 40th St
-  - 04:00–05:00 · eat · Royal Cafeteria, 8th Ave & W 40th St
+  - 04:00–05:00 · eat · Royal Cafeteria, 8th Ave & W 41st St
 - **Relationships:** Tina Mercado (best friend, +3); Rita Haines (mentor, +2); Claudette Bijou (club member, +2); Marcus Teague (ally, +2); Lonnie Gage (exploiter, -3); Lt. Dennis Wurtz (extorted by, -3); Det. Jimmy Brannock (extorted by, -2); Teodoro “Teddy” Arce (collected by, -1); Nikos “Nick” Varelas (prospective tenant, -1); Ruth Calloway (wary of, -1); Earl Poole (friend, +1)
 - **Arc:**
   - *Act 1:* Payout night; the tax goes up. She starts photographing the cops who collect it, and meets Teddy across an envelope on 4 July.
@@ -609,11 +609,11 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
   - “I pay Wurtz, I pay the landlord, I pay the fire inspector. Who pays me?”
   - “Legit. That's the word. I'm gonna be so legit you'll be bored.”
 - **Home:** off map
-- **Haunts:** Lucky Quarter Amusements (Bauer's arcade and office), W 42nd St & 8th Ave (Office above the change booth); Hotel Arden (and its lobby bar), W 39th St & 8th Ave (Checks the bar's register; Rita watches him do it); Royal Cafeteria, 8th Ave & W 40th St (2 a.m. eggs)
+- **Haunts:** Lucky Quarter Amusements (Bauer's arcade and office), W 42nd St & 8th Ave (Office above the change booth); Hotel Arden (and its lobby bar), W 39th St & 8th Ave (Checks the bar's register; Rita watches him do it); Royal Cafeteria, 8th Ave & W 41st St (2 a.m. eggs)
 - **Daily schedule (weekday):**
   - 02:00–14:00 · home · off map
   - 14:00–18:00 · work · Lucky Quarter Amusements (Bauer's arcade and office), W 42nd St & 8th Ave
-  - 18:00–20:00 · eat · Royal Cafeteria, 8th Ave & W 40th St
+  - 18:00–20:00 · eat · Royal Cafeteria, 8th Ave & W 41st St
   - 20:00–02:00 · work · 8th Ave & W 39th St — Rounds of his concessions
 - **Relationships:** Ruth Calloway (informs for, +0); Lt. Dennis Wurtz (taxed by, -2); Rita Haines (employs, +0); Lonnie Gage (creditor of, -1); Howard Lisle (wants deal, +1)
 - **Arc:**
@@ -707,13 +707,13 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
   - “I'm gonna do hair. Hair don't hit you. Hair don't ask for a cut.”
   - “Rule twelve, Del: there is no rule twelve. I'm tired of rules.”
 - **Home:** Hotel Arden (and its lobby bar), W 39th St & 8th Ave
-- **Haunts:** Royal Cafeteria, 8th Ave & W 40th St (Pie and complaints at 4 a.m.); 8th Ave & W 38th St (Her corner, by the record shop); Closed beauty shop (Nick's building), W 37th St (7th Ave–8th Ave) (Presses her face to the glass with Delphine)
+- **Haunts:** Royal Cafeteria, 8th Ave & W 41st St (Pie and complaints at 4 a.m.); 8th Ave & W 38th St (Her corner, by the record shop); Closed beauty shop (Nick's building), W 37th St (7th Ave–8th Ave) (Presses her face to the glass with Delphine)
 - **Daily schedule (weekday):**
   - 05:00–14:00 · sleep · Hotel Arden (and its lobby bar), W 39th St & 8th Ave
   - 14:00–18:00 · home · off map — Visits her mother in the Bronx
   - 18:00–20:00 · socialize · Hotel Arden (and its lobby bar), W 39th St & 8th Ave
   - 20:00–04:00 · work · 8th Ave & W 38th St
-  - 04:00–05:00 · eat · Royal Cafeteria, 8th Ave & W 40th St
+  - 04:00–05:00 · eat · Royal Cafeteria, 8th Ave & W 41st St
 - **Relationships:** Delphine Moore (best friend, +3); Lonnie Gage (cousin of, -2); Claudette Bijou (club member, +1); Det. Jimmy Brannock (extorted by, -2)
 - **Arc:**
   - *Act 1:* Comic relief with a bruise she won't explain.
@@ -1050,7 +1050,7 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
 
 ### Dwayne Little  `char.dwayne_little`
 
-- **Age:** 19 (born 1955) · **Origin:** Central Harlem
+- **Age:** 25 (born 1949) · **Origin:** Central Harlem
 - **Occupation:** Pushboy moving racks on Seventh Ave, 35th–39th; sketches dresses
 - **Want:** Get his sketchbook in front of a real manufacturer.
 - **Need:** Believe it's possible.
@@ -1071,7 +1071,7 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
 - **Arc:** The Garment District guide in Act 1 (M4). Brings the surcharge totals by eye in Act 2. In Act 3 Feld sees his sketches, or not.
 - **Visual:** palette `#FF4500` `#FFFFFF` `#000080`. *Silhouette:* Lean and fast; cap backwards.
   *Wardrobe:* Canvas apron, T-shirt, jeans, high-top sneakers. *Props:* garment rack, sketchbook in his back pocket.
-- **Appearance:** 180 cm; Lean, wiry and fast (19, adult). *Skin:* Deep brown (`#4F3122`). *Hair:* A rounded Afro, picked out tall, under a backwards cap; a faint moustache (`#16110E`). *Face:* Young angular face, high cheekbones, an easy grin.
+- **Appearance:** 180 cm; Lean, wiry and fast. *Skin:* Deep brown (`#4F3122`). *Hair:* A rounded Afro, picked out tall, under a backwards cap; a faint moustache (`#16110E`). *Face:* Angular face, high cheekbones, an easy grin.
   *Posture:* Loose and upright, sketchbook in his back pocket. *Gait:* A fast, springy walk. *Mannerisms:* sketches hems on the back of tickets; drums on the rack rail.
 - **Missions:** 4, 14, 28
 
@@ -1192,7 +1192,7 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
 - **Haunts:** 8th Ave & W 37th St (Leans on his car); Hotel Arden (and its lobby bar), W 39th St & 8th Ave (Rita won't serve him)
 - **Daily schedule (weekday):**
   - 05:00–16:00 · home · off map
-  - 16:00–20:00 · socialize · Royal Cafeteria, 8th Ave & W 40th St
+  - 16:00–20:00 · socialize · Royal Cafeteria, 8th Ave & W 41st St
   - 20:00–05:00 · work · 8th Ave & W 37th St
 - **Relationships:** Tina Mercado (cousin of, -1); Det. Jimmy Brannock (partner, +0); Ray Bauer (debtor of, -2); Delphine Moore (threatens, -3)
 - **Arc:** A threat in Act 1. Uses Tina in Act 2. In Act 3 he's exposed in M27, and loses his hold whichever choice the player makes.
@@ -1378,7 +1378,7 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
 
 ### Ricky Vail  `char.ricky_vail`
 
-- **Age:** 24 (born 1950) · **Origin:** Woodside, Queens
+- **Age:** 25 (born 1949) · **Origin:** Woodside, Queens
 - **Occupation:** Small-time heroin dealer in Bryant Park; Wurtz's informant
 - **Want:** Not go to prison for fifteen to life.
 - **Need:** Get clean, and get out.
