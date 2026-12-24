@@ -7,14 +7,14 @@
 import { JOINTS, JOINT_INDEX as JI, NUM_JOINTS } from '../rig';
 import { AnimLibrary, Pose, clearAcc, normalizePose, type Clip } from './AnimLibrary';
 import { MASKS, handShape } from './authored';
-import { easyPace, pickWalk, trait } from './walks';
+import { easyPace, pickWalk, trait, heavy } from './walks';
 import { softReach, KNEE_SOFT } from './reach';
 
 export type LocoMode = 'walk' | 'run' | 'sprint' | 'crouch';
 export interface LocoInput { velocity: [number, number, number]; grounded: boolean; heading: number; mode: LocoMode }
 const OLD_TURN = typeof location !== 'undefined' && location.search.includes('oldturn');
 export interface AnimEvent { type: 'footstep' | 'contact' | 'hail' | 'stroke' | 'reload'; foot?: 'l' | 'r'; data?: any; speed?: number }
-export interface Personality { stride: number; swing: number; bounce: number; slump: number; age: number; heat: number; formal: boolean; /** extra arm abduction (radians) so arms clear wide hips and heavy bodies */ girth?: number; /** how this person stands: a number of their own; shift: changes legs now and then (not in a baked loop) */ rest?: { seed: number; shift: boolean }; sex?: 'm' | 'f'; /** in a skirt or a dress: shorter, quicker steps */ skirt?: boolean; /** what the hands carry ('bag': in the left hand): no walks with the hands put away */ carry?: '' | 'bag' | 'thing'; /** their own cruising speed (m/s, the sim's PedView.pace) */ pace?: number }
+export interface Personality { stride: number; swing: number; bounce: number; slump: number; age: number; heat: number; formal: boolean; /** extra arm abduction (radians) so arms clear wide hips and heavy bodies */ girth?: number; /** body weight, 0..1 (the body model's own scale: half of all people are under 0.45, one in ten over 0.64) */ weight?: number; /** how this person stands: a number of their own; shift: changes legs now and then (not in a baked loop) */ rest?: { seed: number; shift: boolean }; sex?: 'm' | 'f'; /** in a skirt or a dress: shorter, quicker steps */ skirt?: boolean; /** what the hands carry ('bag': in the left hand): no walks with the hands put away */ carry?: '' | 'bag' | 'thing'; /** their own cruising speed (m/s, the sim's PedView.pace) */ pace?: number }
 
 interface Action { clip: number; t: number; w: number; target: number; loop: boolean; layer: 'full' | 'upper'; resolve?: () => void; done?: boolean; speed: number; name: string; /** stays on under its successor until that has faded in */ hold?: boolean; linger?: boolean; /** 0..1: how far a slow start has come */ soft?: number }
 
@@ -568,6 +568,8 @@ export class Animator {
     rotLocal(out, JI.spine_02, this.lean.pitch * 0.3 + slump * 0.3 - up * 0.35, 0, this.lean.roll * 0.3);
     rotLocal(out, JI.spine_03, breathe + slump * 0.3 - up * 0.25, 0, 0);
     rotLocal(out, JI.neck_01, slump * 0.4 - this.lean.pitch * 0.4, 0, -this.lean.roll * 0.3);
+    // a heavy man carries his belly: the chest up and back over it, the face level (until age bends him)
+    if (this.walk >= 0) { let own = 1; for (const a of this.actions) if (a.layer === 'full') own *= 1 - Math.min(1, a.w); const g = own * heavy(this.p) * (1 - sm(62, 74, this.p.age)) * (this.p.sex === 'f' ? 0.4 : 1) * BELLY; if (g > 0.001) { rotLocal(out, JI.spine_02, -g * 0.5, 0, 0); rotLocal(out, JI.spine_03, -g * 0.5, 0, 0); rotLocal(out, JI.neck_01, g * 0.75, 0, 0); } }
     rotLocal(out, JI.clavicle_l, breathe * 0.5, 0, -slump * 0.1); rotLocal(out, JI.clavicle_r, breathe * 0.5, 0, slump * 0.1);
     // taller walk: retargeted onto our longer legs the walk sat 4% low (hip at 0.92 of leg length vs the source's 0.95,
     // stance knee never straighter than 12-16 degrees: a sneak, not a stroll; tools/characters/knees.ts). Lift the pelvis
@@ -943,7 +945,7 @@ const FT = [[0, 0, 0, 0, 0, 0, 1], [0, 0, 0, 0, 0, 0, 1]], QI = [0, 0, 0, 1];
 const dist3 = (a: number, b: number) => { const x = FP[a * 3] - FP[b * 3], y = FP[a * 3 + 1] - FP[b * 3 + 1], z = FP[a * 3 + 2] - FP[b * 3 + 2]; return Math.sqrt(x * x + y * y + z * z); };
 const legLen = (th: number, ca: number, fo: number) => dist3(th, ca) + dist3(ca, fo);
 /** how far the fingers close up beside the middle one, and how far a free wrist hangs toward the palm (rad) */
-const TOGETHER = 0.85, WRIST_IN = 0.24;
+const TOGETHER = 0.85, WRIST_IN = 0.24, /** how far a heavy man leans his chest back (rad) */ BELLY = 0.12;
 /** p.q[j] = p.q[j] * rotation by a about the unit axis ax */
 const rotLocalAfter = (p: Pose, j: number, ax: number[], a: number) => { const n = Math.sin(a / 2); QI[0] = ax[0] * n; QI[1] = ax[1] * n; QI[2] = ax[2] * n; QI[3] = Math.cos(a / 2); mulQ(QC, p.q, j * 4, QI, 0); for (let c = 0; c < 4; c++) p.q[j * 4 + c] = QC[c]; };
 /** knee flexion for a hip-to-ankle distance L, thigh A and shin B */

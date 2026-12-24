@@ -6,7 +6,7 @@
 {"name": "walk_reserved", "style": "ArmsBySide", "speed": 1.1, "carry": {"lean": 1.5, "arc": 20, "hang": -1, "gaze": 2}},
 {"name": "walk_pockets", "style": "HandsInPockets", "speed": 1.1, "arms": "held", "carry": {"lean": 1.5, "held": true}},
 {"name": "walk_handsback", "style": "ArmsBehindBack", "speed": 1.0, "arms": "held", "carry": {"lean": 1.5, "held": true}},
-{"name": "walk_heavy", "style": "Heavyset", "speed": 1.0, "carry": {"knee": 1, "lean": 0.5, "pelvis": 0, "arc": 26}},
+{"name": "walk_heavy", "style": "Heavyset", "upper": "Proud", "speed": 1.0, "carry": {"knee": 1, "base": 1.5, "lean": -2.5, "neck": -1, "gaze": -1, "pelvis": 0, "arc": 26, "hang": -7}},
 {"name": "walk_old", "style": "SlideFeet", "speed": 0.8, "upper": "Old", "carry": {"knee": 8, "lean": 1.5, "pelvis": 1, "neck": 3, "gaze": 3, "arc": 18, "keep": 0.1}},
 {"name": "walk_shuffle", "style": "SlideFeet", "speed": 0.8, "carry": {"knee": 8, "lean": 1.5, "neck": 3, "gaze": 3, "arc": 16}},
 {"name": "walk_cane_r", "style": "WalkingStickRight", "speed": 0.8, "arms": "held", "carry": {"knee": 4, "lean": 3, "held": true}},

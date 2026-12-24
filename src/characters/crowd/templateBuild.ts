@@ -33,7 +33,7 @@ export function computeTemplate(body: BodyModel, lib: AnimLibrary, s: TemplateSp
   // skirts on baked skirt bones: the leg weights let every stepping knee through the cloth
   const rig = outfit.bottom.kind === 'skirt' && !OLD_SKIRT ? rigSkirt(lod2.main, lod2.joints, 'crowd', kg?.meta.hang) : null;
   if (rig) rigSkirt(lod3.main, lod3.joints, 'crowd', kg?.meta.hang);
-  const baked = bakeTemplate(lib, lod2.joints, { stride: appearance.gait.stride, swing: appearance.gait.swing, bounce: appearance.gait.bounce, slump: appearance.slump, age: appearance.age, heat: 0.6, formal: !!outfit.tie, girth: armGirth(appearance), sex: appearance.sex > 0.5 ? 'm' : 'f', carry: carries(outfit.props), skirt: outfit.dress || outfit.bottom.kind === 'skirt' }, s.kind, { index: s.i, extra: s.actions }, rig);
+  const baked = bakeTemplate(lib, lod2.joints, { stride: appearance.gait.stride, swing: appearance.gait.swing, bounce: appearance.gait.bounce, slump: appearance.slump, age: appearance.age, heat: 0.6, formal: !!outfit.tie, girth: armGirth(appearance), weight: appearance.body.macro.weight, sex: appearance.sex > 0.5 ? 'm' : 'f', carry: carries(outfit.props), skirt: outfit.dress || outfit.bottom.kind === 'skirt' }, s.kind, { index: s.i, extra: s.actions }, rig);
   return { appearance, outfit, kit: !!(kc && kg), lods: [{ main: lod2.main, hair: lod2.hair }, { main: lod3.main, hair: lod3.hair }], baked };
 }
 export type TemplateResult = ReturnType<typeof computeTemplate>;

@@ -31,7 +31,7 @@ function teddy(): CharacterBuild {
     a.skin = { ...a.skin, tone: '#b98a67', melanin: 0.42, freckles: 0, redness: 0.2, ageSpots: 0 };
     a.hair = { ...a.hair, style: 'sidePart', color: '#1c1814', texture: 0.3, grey: 0.12, recession: 0.1, thinning: 0, volume: 1.05, parting: -1 };
     a.facialHair = 'stubble'; a.facialHairColor = '#1c1814'; a.eyeColor = '#3a2414';
-    a.slump = 0.3; a.gait = { stride: 1.0, swing: 0.8, bounce: 0.9, speed: 0.95 };
+    a.slump = 0; a.gait = { stride: 1.0, swing: 0.8, bounce: 0.9, speed: 0.95 };
   });
   const act1 = (): Outfit => {
     const o = blank(11, 1, 34);

@@ -12,7 +12,9 @@ export function trait(p: Personality, k = 0) {
   h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35) >>> 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
 /** how likely each walk is for this person (0: never) */
-const old = (p: Personality) => (p.age > 68 ? 1 : p.age > 58 ? (p.age - 58) / 10 : 0), big = (p: Personality) => Math.min(1, Math.max(0, ((p.girth ?? 0) - 0.03) / 0.08));
+const old = (p: Personality) => (p.age > 68 ? 1 : p.age > 58 ? (p.age - 58) / 10 : 0);
+/** 0..1: a heavy person */
+export const heavy = (p: { weight?: number }) => Math.min(1, Math.max(0, ((p.weight ?? 0.45) - 0.56) / 0.1));
 const man = (p: Personality) => (p.sex === 'f' ? 0 : 1);
 /**
  * Nine in ten walk upright and differ in pace, step and arms; the men mostly on two real walkers (ACCAD), who were not playing anybody. A stoop only past 65, and slight. The acted
@@ -28,7 +30,7 @@ const WALKS: Record<string, (p: Personality) => number> = {
   walk_proud: (p) => (p.formal ? 1 : man(p) ? 0.6 : 2) * (1 - 0.6 * old(p)),
   walk_pockets: (p) => 0.35 * man(p) * (1 - old(p)),
   walk_handsback: (p) => (p.age > 50 ? 0.2 * man(p) : 0),
-  walk_heavy: (p) => 3 * big(p),
+  walk_heavy: (p) => 4 * heavy(p),
   walk_old: (p) => 4 * old(p),
   walk_shuffle: (p) => 1.2 * old(p),
   // (walk_cane_r needs a cane in the hand: it is asked for by name, never drawn)

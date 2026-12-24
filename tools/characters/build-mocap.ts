@@ -165,7 +165,7 @@ function wear(L: Loop, U: Loop) {
  * of trunk, head and arms is ours, set to what people measure (docs/refs/movement-technique.md): the filmed movement goes on around it.
  * lean: the trunk forward of its standing line (deg); neck, gaze: neck and face forward and down; keep: how much of the performer's own mean stance stays; arc: the upper arm's swing, end to end (deg).
  */
-interface Carriage { /** the step, of the performer's: one filmed striding out steps shorter as the walk of a street */ step?: number; lean: number; pelvis?: number; neck?: number; gaze?: number; keep?: number; arc?: number; /** where a free arm hangs on average, forward of vertical */ hang?: number; held?: boolean; /** this much more bend in the knee somebody stands on than people have on average (deg; the old and lame) */ knee?: number }
+interface Carriage { /** the step, of the performer's: one filmed striding out steps shorter as the walk of a street */ step?: number; /** each foot this much farther out (cm): a heavy man's base */ base?: number; lean: number; pelvis?: number; neck?: number; gaze?: number; keep?: number; arc?: number; /** where a free arm hangs on average, forward of vertical */ hang?: number; held?: boolean; /** this much more bend in the knee somebody stands on than people have on average (deg; the old and lame) */ knee?: number }
 const XAX = new THREE.Vector3(1, 0, 0), turnX = (deg: number) => new THREE.Quaternion().setFromAxisAngle(XAX, (deg * Math.PI) / 180);
 function carry(W: THREE.Quaternion[][], c: Carriage) {
   const I = new THREE.Quaternion(), keep = c.keep ?? 0.12, mean = (j: number) => { const q = meanQ(W.map((w) => w[j])); if (q.w < 0) q.set(-q.x, -q.y, -q.z, -q.w); return q; };
@@ -300,6 +300,7 @@ function rise(name: string, who: string, stand: string, lie: [string, number, nu
   return { info: { name, src: `ACCAD ${who}_${lie[0]} + ${up[0]}`, duration: (n - 1) / fps, frames: n, fps, loop: false, speed: 0, travel: [0, 0, 0], contacts: { l: [[0, 1]], r: [[0, 1]] }, natural: true }, rot, pel: pq };
 }
 function finish(spec: Spec, L: Loop): Out {
+  if (spec.carry?.base) for (const s of ['l', 'r'] as const) for (const p of L.ank[s]) p.x += (s === 'l' ? 0.01 : -0.01) * spec.carry.base;
   if (spec.carry?.step) { const k = spec.carry.step; L.v *= k; for (const s of ['l', 'r'] as const) for (const p of L.ank[s]) p.z *= k; }
   const { W, pel, ank, m, N, v } = L, n = m * N, dist = v * n, speed = v * FPS;
   const stood = spec.carry ? stand(L, spec.carry.knee ?? 0) : '';
