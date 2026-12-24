@@ -12,7 +12,6 @@ export interface HairSheet { style: StyleId; color: string; /** share of grey st
 const CAST: Record<string, HairSheet> = {
   'char.mi_sook_baek': { style: 'perm', color: '#211713', grey: 0.03 },
   'char.delphine_moore': { style: 'crop', color: '#2c1c14' },
-  'char.delroy_tate': { style: 'cropman', color: '#1c1612', grey: 0.04, temples: 0.3, greyColor: '#8f8a84' },
   // (measured on a portrait: iron grey is a fifth as bright as the skin beside it, its dark hairs a twentieth, its light ones over half)
   'char.nick_varelas': { style: 'back', color: '#26221f', grey: 0.53, temples: 0.25, greyColor: '#8f8a85' },
   // the lead's: an early-seventies cut, thick and dark with a wave, parted on his left, the tops of the ears covered
@@ -20,6 +19,14 @@ const CAST: Record<string, HairSheet> = {
   'char.carl_mayhew': { style: 'combover', color: '#8d7450', grey: 0.42, greyColor: '#b3aba0' },
   'char.bernard_ostrow': { style: 'fringe', color: '#bdb8af', grey: 0.85, greyColor: '#f4f0e8' },
 };
+/** cuts grown but not yet approved: only with ?hairdraft. (Wurtz's crew cut waits for his own head: the borrowed one has dark hair painted on its skin) */
+const DRAFT: Record<string, HairSheet> = {
+  'char.howard_lisle': { style: 'side', color: '#6e6c6a', grey: 0.8, greyColor: '#c9c7c4' },
+  'char.vic_prentiss': { style: 'pomp', color: '#2e2420', grey: 0.03 },
+  'char.jimmy_brannock': { style: 'collar', color: '#4a3323', grey: 0 },
+  'char.delroy_tate': { style: 'cropman', color: '#1c1612', grey: 0.04, temples: 0.3, greyColor: '#8f8a84' },
+};
+if (typeof location !== 'undefined' && /[?&]hairdraft/.test(location.search)) Object.assign(CAST, DRAFT);
 /** a film rendered slower than it plays sets __filmTime (s), so the hair moves at the film's speed (tools/hair/film.ts) */
 const clock = () => (globalThis as { __filmTime?: number }).__filmTime ?? performance.now() / 1000;
 const OLD = typeof location !== 'undefined' && /[?&]oldhair/.test(location.search);

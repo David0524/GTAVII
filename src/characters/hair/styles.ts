@@ -43,7 +43,7 @@ const coils = (o: { line: Style['line']; front: number; h: number }): Style => (
   ],
 });
 
-export type StyleId = 'parted' | 'combover' | 'perm' | 'crop' | 'cropman' | 'back' | 'fringe';
+export type StyleId = 'parted' | 'combover' | 'perm' | 'crop' | 'cropman' | 'back' | 'fringe' | 'side' | 'crew' | 'pomp' | 'collar';
 export const STYLES: Record<StyleId, () => Style> = {
   // the early-seventies man's cut: thick, side-parted, a soft wave across the forehead, over the tops of the ears, to the collar
   parted: () => {
@@ -116,4 +116,47 @@ export const STYLES: Record<StyleId, () => Style> = {
       ],
     };
   },
+  // the barber's side part: short, neat, tapered over the ears and up the neck
+  side: () => {
+    const p: Part = { x: 0.42, back: -0.1 }, top = (s: Spot) => smooth(5, 55, s.up), lift = (s: Spot) => { const t = toPart(s.d, p); return 0.4 + 0.6 * smooth(2, 30, Math.abs(t.mm)) * (t.mm > 0 ? 1 : 0.7); };
+    return {
+      part: p, sway: 4, line: HAIRLINES.man, front: -4, shine: 0.3, coil: 0, cap: (s) => 0.8 + 0.16 * top(s), flow: fromPart(p, 0.45),
+      vol: (s) => (0.3 + 0.7 * smooth(0, 20, s.inside)) * (0.22 + 0.78 * top(s) * lift(s)), len: (s) => 0.26 + 0.74 * top(s),
+      layers: [
+        { n: 560, tiles: [0, 1], len: [45, 62], w: [10, 15], h: [1.5, 4], segs: 3, jit: 0.12, depth: [0.05, 0.4], where: (s) => smooth(6, 16, s.inside) * (1 - burn(s)), core: true },
+        { n: 620, tiles: [0, 1, 2], len: [55, 80], w: [9, 13], h: [4, 9], segs: 6, jit: 0.15, wave: { a: 1.2, l: 70 }, depth: [0.4, 0.8], past: 3, where: (s) => smooth(7, 18, s.inside) * (1 - burn(s)), core: true },
+        { n: 520, tiles: [2, 3, 3], len: [58, 85], w: [8, 12], h: [7, 11], segs: 7, jit: 0.18, wave: { a: 1.5, l: 70 }, depth: [0.75, 1], past: 4, where: (s) => smooth(10, 23, s.inside) * (1 - burn(s)) },
+        partRoots(p, 4200), sideburns(3000, [8, 13]), edge(4600, [5, 12]), fill(4400, [12, 20]), haze(240, [5, 10], [12, 22]), flyaways(8, [6, 10], [30, 50]),
+      ],
+    };
+  },
+  // a crew cut: standing up on top, clipped round the sides
+  crew: () => ({
+    line: HAIRLINES.man, front: -2, shine: 0.15, coil: 0.12, cap: (s) => 0.72 + 0.2 * smooth(20, 60, s.up), tone: [0, 22],
+    flow: (s) => mix(mad([0, 0, 1], [field(s.d, 7, 31), 0, field(s.d, 7, 37)], 0.6), DOWN, smooth(70, 30, s.up) * 0.9),
+    vol: (s) => 0.3 + 0.7 * smooth(10, 60, s.up), len: (s) => (0.35 + 0.65 * smooth(10, 65, s.up)) * (0.65 + 0.35 * smooth(0, 18, s.inside)),
+    layers: [
+      { n: 1500, tiles: [14, 2], len: [12, 17], w: [8, 12], h: [2, 5], segs: 2, jit: 0.5, stand: 0.5, depth: [0.2, 0.6], core: true, where: (s) => smooth(4, 15, s.inside) },
+      { n: 1900, tiles: [14, 3, 2], len: [13, 19], w: [7, 11], h: [4, 9], segs: 2, jit: 0.6, stand: 0.62, depth: [0.6, 1], core: true, where: (s) => smooth(6, 18, s.inside) },
+      { n: 1500, soft: true, tiles: [5], len: [13, 20], w: [8, 12], h: [5, 9], segs: 2, jit: 0.6, stand: 0.66, depth: [0.85, 1], where: (s) => smooth(3, 14, s.inside) },
+      edge(4200, [4, 9]), fill(3600, [8, 14]), sideburns(2600, [6, 10]),
+    ],
+  }),
+  // a pompadour: greased, up and back off the forehead, the sides combed back to meet behind
+  pomp: () => {
+    const roll = (s: Spot) => smooth(35, 75, s.up) * smooth(95, 30, s.az);
+    return {
+      sway: 5, line: HAIRLINES.man, front: -3, shine: 0.45, coil: 0, cap: () => 0.96,
+      flow: (s) => mix(mix(away(s.d, [norm([0, 0.25, 1])]), DOWN, 0.1 + 0.3 * smooth(80, 150, s.az) * smooth(70, -20, s.up)), DOWN, burn(s)),
+      vol: (s) => (0.16 + 0.84 * smooth(0, 24, s.inside)) * (0.32 + 0.5 * smooth(-30, 60, s.up) + 1.35 * roll(s)), len: (s) => 0.45 + 0.55 * smooth(-60, 40, s.up),
+      layers: [
+        { n: 440, tiles: [0, 1], len: [50, 80], w: [11, 16], h: [2, 5], segs: 4, jit: 0.1, depth: [0.05, 0.4], where: (s) => smooth(6, 16, s.inside), core: true },
+        { n: 480, tiles: [0, 1, 2], len: [70, 105], w: [9, 14], h: [5, 9], segs: 8, jit: 0.12, depth: [0.4, 0.8], past: 3, where: (s) => smooth(7, 18, s.inside), core: true },
+        { n: 460, tiles: [2, 3, 3], len: [75, 115], w: [8, 12], h: [8, 12], segs: 8, jit: 0.15, wave: { a: 1.6, l: 70 }, depth: [0.75, 1], past: 4, where: (s) => smooth(9, 21, s.inside) },
+        sideburns(4600, [11, 18]), edge(4200), fill(4600, [18, 30]), haze(200, [8, 12]), flyaways(10, [9, 13], [60, 90]),
+      ],
+    };
+  },
+  // long on a man, 1974: over the ears and the collar, parted near the middle
+  collar: () => { const b = STYLES.parted(); return { ...b, sway: 24, part: { x: 0.14, back: -0.2 }, flow: fromPart({ x: 0.14, back: -0.2 }, 0.22), vol: (s) => b.vol!(s) * (1 + 0.25 * smooth(20, -50, s.up)), len: (s) => 1.05 + 0.35 * smooth(30, -40, s.up), layers: b.layers.filter((l) => l.jit !== 0.9).concat(partRoots({ x: 0.14, back: -0.2 }, 4600)).map((l) => (l.over ? { ...l, past: 34 } : l)) }; },
 };
