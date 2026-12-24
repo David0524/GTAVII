@@ -226,6 +226,19 @@ test('close up to the counter and facing it: the gunman gets open floor to one s
   assert.ok(!(a.pos[0] > 0.6 && a.pos[0] < 2 && Math.abs(a.pos[2]) < 2.2), `in the desk: ${a.pos.map((v) => v.toFixed(2))}`); assert.ok(Math.hypot(a.pos[0], a.pos[2]) > 1.3);
 });
 
+test('Mr. Hollis in his door beside the movers: their swings at Teddy do not kill him, and those of Teddy pass him by; whom the job protects can be hurt', () => {
+  const beaten = (protect?: string) => { const r = rig(), at: [number, number, number] = [0.5, 0, -0.6]; r.g.bindCast('char.walter_hollis', { pos: () => at, yaw: () => 0 }); const hp = () => r.g.healthSys.state('char.walter_hollis')?.hp ?? 0, full = hp();
+    r.g.beginCombatObjective({ id: 'o4b', mode: protect ? 'defend' : 'melee', ...(protect ? { protect, durationSec: 40 } : {}), targets: [{ archetype: 'npc.prentiss_mover', count: 2 }] }, [0, 0, 0]);
+    for (let i = 0; i < 30; i++) { r.g.healthSys.heal('player', 100); r.g.meleeAttack('light'); r.step(0.6); } return full - hp(); };
+  assert.equal(beaten(), 0); assert.ok(beaten('char.walter_hollis') > 0, 'the one to protect is in danger');
+});
+test('two of them take turns, and the first fights of the story can be won by one who is slow to begin', () => {
+  let won = 0; for (let n = 0; n < 10; n++) { const r = rig('char.teddy_arce', { armed: false }); for (let i = 0; i < n * 7; i++) r.g.rng.next(); let down = false; r.g.on('wasted', () => { down = true; }); const swings: number[] = []; let t = 0;
+    r.g.beginCombatObjective({ id: 'x', mode: 'melee', level: 'easy', targets: [{ archetype: 'npc.prentiss_mover', count: 2 }] }, [0, 0, 0]); r.g.ai.on('meleeStart', () => swings.push(t));
+    for (let next = 3; t < 60 && !down && !r.g.combatObjectiveState()!.done; t += 1 / 30) { const f = [...r.g.ai.agents.values()].filter((a) => a.alive && !a.knockedOut).sort((a, b) => Math.hypot(a.pos[0] - r.pos[0], a.pos[2] - r.pos[2]) - Math.hypot(b.pos[0] - r.pos[0], b.pos[2] - r.pos[2]))[0]; if (f) { const L = Math.hypot(f.pos[0], f.pos[2]) || 1; r.dir[0] = f.pos[0] / L; r.dir[2] = f.pos[2] / L; if (t >= next && L < 2) { r.g.meleeAttack('light'); next = t + 1; } } r.step(1 / 30); }
+    if (!down) won++; for (let i = 1; i < swings.length; i++) assert.ok(swings[i] - swings[i - 1] > 1.2, `turns: ${(swings[i] - swings[i - 1]).toFixed(2)} s apart`); }
+  assert.ok(won >= 9, `won ${won} of 10`);
+});
 test('the net: a man shut in a counter, whom no blow reaches, is out on open floor after 20 s; one who can be fought is left alone', () => {
   const r = rig(); r.g.beginCombatObjective({ id: 'x', mode: 'melee', targets: [{ archetype: 'npc.prentiss_mover', count: 1 }] }, [0, 0, 0]); const a = [...r.g.ai.agents.values()][0]; let freed = 0; r.g.on('notice', (e) => { if (e.kind === 'fighterFreed') freed++; });
   // four walls round him, 2.6 m off

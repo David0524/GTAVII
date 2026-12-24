@@ -354,7 +354,7 @@ export class CombatAI extends Emitter<AiEvents> {
         a.stance = 'stand';
         const d = Math.hypot(tgt.pos[0] - a.pos[0], tgt.pos[2] - a.pos[2]);
         if (d > 1.3) this.moveTo(a, [tgt.pos[0], tgt.pos[2]], 5.2 * F.speed * legMul, dt, ctx);
-        else { this.face(a, tgt.pos, dt); const f = ctx.melee.fighters.get(a.id); if (f) { f.pos = a.pos; f.yaw = a.yaw; if ((a.swingIn = (a.swingIn ?? (a.level ? this.rng.next() * 0.8 : 0)) - dt) <= 0 && ctx.melee.canAct(f)) { if (a.level) { const [lo, hi] = FIGHT[a.level].pause; a.swingIn = lo + this.rng.next() * (hi - lo); } const roll = this.rng.next(); ctx.melee.attack(a.id, roll < 0.55 ? 'light' : roll < 0.8 ? 'heavy' : roll < 0.92 ? 'kick' : 'grapple'); this.emit('meleeStart', { id: a.id }); } } }
+        else { this.face(a, tgt.pos, dt); const f = ctx.melee.fighters.get(a.id); if (f) { f.pos = a.pos; f.yaw = a.yaw; if ((a.swingIn = (a.swingIn ?? (a.level ? this.rng.next() * 0.8 : 0)) - dt) <= 0 && ctx.melee.canAct(f)) { if (a.level) { const [lo, hi] = FIGHT[a.level].pause; a.swingIn = lo + this.rng.next() * (hi - lo); let q = 0; for (const b of this.agents.values()) if (b !== a && b.squad === a.squad && b.alive && b.level) { q++; b.swingIn = Math.max(b.swingIn ?? 0, FIGHT[a.level].turn * (q > 1 ? 1 + (q - 1) * 0.5 : 1)); } } const roll = this.rng.next(); ctx.melee.attack(a.id, roll < 0.55 ? 'light' : roll < 0.8 ? 'heavy' : roll < 0.92 ? 'kick' : 'grapple'); this.emit('meleeStart', { id: a.id }); } } }
         break;
       }
       case 'flee': {
