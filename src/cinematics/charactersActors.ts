@@ -113,6 +113,7 @@ const part = cast.startsWith('npc.') ? partOf(cast, [...live.values()].map((q) =
     },
     /** the body itself (the check rig reads its face) */
     body(id: string) { return live.get(id)?.ch ?? null; },
+    show(id, on) { const a = live.get(id); if (a) a.ch.object.visible = on; },
     skin(id) { return (live.get(id)?.ch as unknown as { appearance?: { skin?: { tone?: string } } } | undefined)?.appearance?.skin?.tone; },
     update(dt) { for (const a of live.values()) a.ch.update(dt); },
     /** Debug (capture rig): where each cast body is and whether it has anything to draw. */
