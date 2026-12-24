@@ -21,7 +21,7 @@ THREE.TextureLoader.prototype.load = function () { return new THREE.Texture(); }
 test('seated: full body in front of the seat back, hips over the root, hands on the lap', async () => {
   await formatReady();
   const rd = (f: string) => { const b = fs.readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
-  const body = new BodyModel(rd('public/characters/body.bin')); const lib = new AnimLibrary(); lib.addContainer(rd('public/characters/anims.bin')); registerAuthored(lib);
+  const body = new BodyModel(rd('public/characters/body.bin')); const lib = new AnimLibrary(); lib.addContainer(rd('public/characters/anims.bin')); lib.addContainer(rd('public/characters/moves.bin')); registerAuthored(lib);
   for (const clip of ['Sitting_Idle_Loop', 'Sitting_Talking_Loop']) for (const hero of ['char.teddy_arce', 'char.delphine_moore', 'char.nick_varelas']) {
     const ch = new Character(body, lib, { seed: 7, hero }, { lod: 3, build: HEROES[hero]() });
     ch.setGround(() => ({ y: 0 }));

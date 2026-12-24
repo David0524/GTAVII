@@ -13,7 +13,7 @@ THREE.TextureLoader.prototype.load = function () { return new THREE.Texture(); }
 (globalThis as { fetch: unknown }).fetch = async (u: string) => new Response(fs.readFileSync(u));
 await formatReady();
 const rd = (f: string) => { const b = fs.readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length) as ArrayBuffer; };
-const model = new BodyModel(rd('public/characters/body.bin')), lib = new AnimLibrary(); lib.addContainer(rd('public/characters/anims.bin')); registerAuthored(lib);
+const model = new BodyModel(rd('public/characters/body.bin')), lib = new AnimLibrary(); lib.addContainer(rd('public/characters/anims.bin')); lib.addContainer(rd('public/characters/moves.bin')); registerAuthored(lib);
 // --who teddy|delphine|nick, a cast id (char.gus_wilkie) or a street seed (12); --kit: the kit whose pieces go with it, if not the outfit's own
 const who = arg('who', 'teddy'), dir = arg('out'); let b: any;
 if (HEROES[who]) b = HEROES[who]();

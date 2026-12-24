@@ -7,6 +7,7 @@
 import { JOINTS, JOINT_INDEX as JI, NUM_JOINTS } from '../rig';
 import { AnimLibrary, Pose, clearAcc, normalizePose, type Clip } from './AnimLibrary';
 import { MASKS, handShape } from './authored';
+import { pickWalk, trait } from './walks';
 
 export type LocoMode = 'walk' | 'run' | 'sprint' | 'crouch';
 export interface LocoInput { velocity: [number, number, number]; grounded: boolean; heading: number; mode: LocoMode }
@@ -89,10 +90,12 @@ export class Animator {
   // locomotion state
   private speed = 0; private vx = 0; private vz = 0; private phase = 0; private strafePhase = 0; private turnPhase = 0;
   private heading = 0; private turnRate = 0; private accel = 0; private lateralAcc = 0; private grounded = true; private mode: LocoMode = 'walk';
+  /** the captured walk this person has (-1: the stock walk), the stride of its loop they are on, and how much of it shows */
+  private walk = -1; private lap = 0; private natural = 0; private armSwing = 1;
   private idleClip: number; private time = 0; private airTime = 0;
   private actions: Action[] = [];
   private events: AnimEvent[] = [];
-  private lastPhase = 0;
+  private lastPhase = 0; private lastLoop = -1;
   private cadenceBoost = 1;
   /** Hand shapes held over every clip (props gripped, otherwise relaxed); see setHands(). */
   private hands: Record<'l' | 'r', 'relaxed' | 'grip' | 'pinch'> = { l: 'relaxed', r: 'relaxed' };
@@ -157,6 +160,7 @@ export class Animator {
     for (const n of MASKS.upper) if (n !== 'spine_01' && n !== 'spine_02') this.gunMask[JI[n]] = 255;
     this.idleClip = p.heat > 0.7 && p.age > 30 ? this.c.idle_heat : this.c.idle_relaxed;
     clearAcc(this.neutral); this.lib.accumulate(this.c.idle_relaxed, 0, 1, this.neutral); normalizePose(this.neutral);
+    this.walk = pickWalk(lib, p); this.lap = Math.floor(trait(p, 1) * 16); this.armSwing = 0.8 + 0.4 * trait(p, 2);
     this.time = Math.random() * 10;
     this.buildHandPose();
   }
@@ -209,6 +213,20 @@ export class Animator {
 
   drainEvents(): AnimEvent[] { const e = this.events; this.events = []; return e; }
 
+  /** Strides a second at a ground speed, before cadenceBoost. A captured walker keeps the step they were filmed with: length and cadence
+   *  grow together (the walk ratio), so the cadence goes with the square root of the speed. */
+  cadence(v: number, crouch = false) {
+    const wRun = sm(2.0, 2.7, v), legs = Math.sqrt(this.pelvisScale), wi = this.walk >= 0 && !crouch ? this.lib.clips[this.walk].info : null;
+    const cWalk = wi ? ((wi.cycles ?? 1) / wi.duration) * Math.sqrt(Math.max(0.2, v) / (wi.speed * this.pelvisScale)) / Math.sqrt(this.p.stride) : (0.55 + 0.27 * v) / this.p.stride / legs;
+    return Math.max(0.35, ((1 - wRun) * cWalk + wRun * (1.25 + 0.04 * v) / this.p.stride / legs) * (crouch ? 0.8 : 1));
+  }
+  /** strides a second as played now (a walk past its longest step quickens instead) */
+  get cadenceNow() { return this.cadence(Math.abs(this.vz), this.mode === 'crouch') * this.cadenceBoost; }
+  /** the captured walk this person has ('' = the stock walk), and whether it keeps the hands somewhere */
+  get walkName() { return this.walk < 0 ? '' : this.lib.clips[this.walk].info.name; }
+  get handsHeld() { return this.walk >= 0 && !!this.lib.clips[this.walk].info.arms; }
+  setWalk(name: string) { const i = this.lib.byName.get(name); if (i !== undefined && this.lib.clips[i].info.natural) this.walk = i; }
+
   update(dt: number) {
     this.time += dt;
     const lib = this.lib, out = this.pose;
@@ -221,19 +239,25 @@ export class Animator {
     const wRun = sm(2.0, 2.7, fwdAbs), wSprint = sm(5.0, 6.0, fwdAbs);
     const wWalk = 1 - wRun;
     const wJog = wRun * (1 - wSprint);
-    const uw = this.uprightW; uw.walk = moveW * wWalk * (crouch ? 0 : 1); uw.jog = moveW * wJog * (crouch ? 0 : 1); uw.sprint = moveW * wSprint * (crouch ? 0 : 1);
+    const uw = this.uprightW; uw.walk = moveW * wWalk * (crouch || this.walk >= 0 ? 0 : 1); uw.jog = moveW * wJog * (crouch ? 0 : 1); uw.sprint = moveW * wSprint * (crouch ? 0 : 1);
     // cadence (cycles/s) from human gait data: walking ≈ 0.55 + 0.27 v, running ≈ 1.25 + 0.04 v
-    const cps = Math.max(0.35, (wWalk * (0.55 + 0.27 * fwdAbs) + wRun * (1.25 + 0.04 * fwdAbs)) * (crouch ? 0.8 : 1) / Math.sqrt(this.pelvisScale) / this.p.stride);
-    const dir = fwd >= -0.05 ? 1 : -1;
-    this.phase = (this.phase + dt * cps * this.cadenceBoost * dir + 10) % 1;
+    const wi = this.walk >= 0 && !crouch ? lib.clips[this.walk].info : null, wc = wi?.cycles ?? 1;
+    this.natural = wi ? moveW * wWalk : 0;
+    const cps = this.cadence(fwdAbs, crouch);
+    const dir = fwd >= -0.05 ? 1 : -1, np = this.phase + dt * cps * this.cadenceBoost * dir;
+    if (np >= 1) this.lap = (this.lap + 1) % 5040; else if (np < 0) this.lap = (this.lap + 5039) % 5040;
+    this.phase = (np + 10) % 1;
     // stride warp: amplitude so that stride (m per cycle) = v / cps, on this body's legs
     const formal = this.p.formal;
     const walkClip = formal ? this.c.Walk_Formal_Loop : this.c.Walk_Loop;
-    const clipStride = (crouch ? strideOf(lib, this.c.Crouch_Fwd_Loop) : wWalk * strideOf(lib, walkClip) + wJog * strideOf(lib, this.c.Jog_Fwd_Loop) + wSprint * strideOf(lib, this.c.Sprint_Loop)) * this.pelvisScale * STRIDE_CAL;
+    const stock = wi ? wRun : 1, clipStride = (crouch ? strideOf(lib, this.c.Crouch_Fwd_Loop) : (wi ? 0 : wWalk) * strideOf(lib, walkClip) + wJog * strideOf(lib, this.c.Jog_Fwd_Loop) + wSprint * strideOf(lib, this.c.Sprint_Loop)) / Math.max(1e-3, stock) * this.pelvisScale * STRIDE_CAL;
+    const own = wi ? (wi.speed * wi.duration / wc) * this.pelvisScale : 1;
     let kStride = (fwdAbs / cps) / Math.max(0.2, clipStride);
     // past the comfortable amplitude, people take faster steps rather than longer ones
-    if (kStride > 1.3) { this.cadenceBoost = kStride / 1.3; kStride = 1.3; } else this.cadenceBoost = 1;
+    const reach = wi ? (wRun > 0.5 ? kStride / 1.3 : fwdAbs / cps / own / 1.45) : kStride / 1.3;
+    if (reach > 1) { this.cadenceBoost = reach; kStride = Math.min(kStride, 1.3); } else this.cadenceBoost = 1;
     kStride = Math.max(0.25, kStride);
+    const kWalk = Math.max(0.25, Math.min(1.45, fwdAbs / cps / this.cadenceBoost / own));
 
     // --- base: idle ⊕ moving --------------------------------------------------------------------
     clearAcc(out);
@@ -254,13 +278,21 @@ export class Animator {
       const fw = Math.abs(fwd) / Math.max(1e-3, Math.abs(fwd) + Math.abs(side));
       if (crouch) lib.accumulate(this.c.Crouch_Fwd_Loop, this.phase * lib.clips[this.c.Crouch_Fwd_Loop].info.duration, 1, this.tmp);
       else {
-        if (wWalk > 0) lib.accumulate(walkClip, this.phase * lib.clips[walkClip].info.duration, wWalk, this.tmp);
+        if (wWalk > 0 && !wi) lib.accumulate(walkClip, this.phase * lib.clips[walkClip].info.duration, wWalk, this.tmp);
         if (wJog > 0) lib.accumulate(this.c.Jog_Fwd_Loop, this.phase * lib.clips[this.c.Jog_Fwd_Loop].info.duration, wJog, this.tmp);
         if (wSprint > 0) lib.accumulate(this.c.Sprint_Loop, this.phase * lib.clips[this.c.Sprint_Loop].info.duration, wSprint, this.tmp);
       }
-      normalizePose(this.tmp);
-      this.absPelvis(this.tmp, walkClip);
-      this.warp(this.tmp, kStride);
+      if (crouch || !wi || wRun > 0) {
+        normalizePose(this.tmp, wi ? wRun : 1);
+        this.absPelvis(this.tmp, crouch ? this.c.Crouch_Fwd_Loop : this.c.Jog_Fwd_Loop);
+        this.warp(this.tmp, kStride);
+      }
+      if (wi && wWalk > 0) {
+        const w = this.tmp2; clearAcc(w);
+        lib.accumulate(this.walk, ((this.lap % wc) + this.phase) / wc * wi.duration, 1, w); normalizePose(w);
+        this.absPelvis(w, this.walk); this.stepOut(w, kWalk);
+        if (wRun > 0) blendInto(this.tmp, w, wWalk); else this.tmp.copy(w);
+      }
       // strafe component
       if (fw < 0.98) {
         clearAcc(this.tmp2);
@@ -277,13 +309,19 @@ export class Animator {
     // footsteps from the locomotion phase
     if (moveW > 0.3 && this.grounded) {
       const ci = crouch ? this.c.Crouch_Fwd_Loop : wWalk >= 0.5 ? walkClip : wSprint > 0.5 ? this.c.Sprint_Loop : this.c.Jog_Fwd_Loop;
-      this.stepEvents(ci, this.lastPhase, this.phase, v);
-      const cc = lib.clips[ci].info.contacts;
-      this.planted.l = inContact(cc.l, this.phase); this.planted.r = inContact(cc.r, this.phase);
+      if (wi && wWalk >= 0.5) {
+        const ph = ((this.lap % wc) + this.phase) / wc;
+        this.stepEvents(this.walk, this.lastLoop < 0 ? ph : this.lastLoop, ph, v); this.lastLoop = ph;
+        this.planted.l = inContact(wi.contacts.l, ph); this.planted.r = inContact(wi.contacts.r, ph);
+      } else {
+        this.lastLoop = -1; this.stepEvents(ci, this.lastPhase, this.phase, v);
+        const cc = lib.clips[ci].info.contacts;
+        this.planted.l = inContact(cc.l, this.phase); this.planted.r = inContact(cc.r, this.phase);
+      }
       // mostly sideways (jostled in a crowd): the sidestep's own contacts. By the walk's, a foot was held to the ground while the
       // sidestep swung it, and the legs crossed through each other. ?oldstance
       if (!OLD_STANCE && !crouch && Math.abs(side) > Math.abs(fwd)) { const sc = lib.clips[this.c.strafe_l].info.contacts, m = side < 0; this.planted.l = inContact(m ? sc.r : sc.l, this.strafePhase); this.planted.r = inContact(m ? sc.l : sc.r, this.strafePhase); }
-    } else { this.planted.l = this.planted.r = true; }
+    } else { this.lastLoop = -1; this.planted.l = this.planted.r = true; }
     this.lastPhase = this.phase;
     // airborne
     if (!this.grounded) { this.airTime += dt; blendInto(out, this.sampleAbs(this.c.Jump_Loop, this.airTime), sm(0, 0.15, this.airTime)); this.planted.l = this.planted.r = false; }
@@ -529,7 +567,7 @@ export class Animator {
    */
   private hangArms(out: Pose, moveW: number, crouch: boolean, girth: number) {
     const J = this.restJoints!, gait = this.uprightW, still = this.idleName === 'idle_relaxed' || this.idleClip === this.c.idle_relaxed || this.idleClip === this.c.idle_heat;
-    let w = this.grounded && !crouch ? (1 - moveW) * (still ? 1 : 0) + moveW * Math.max(0, 1 - gait.jog - gait.sprint) : 0;
+    let w = this.grounded && !crouch ? (1 - moveW) * (still ? 1 : 0) + Math.max(0, moveW - gait.jog - gait.sprint - this.natural) : 0;
     // (the shoulders' lift goes with every way of standing or walking, posed hands or not)
     let l = this.grounded && !crouch ? 1 - moveW * Math.min(1, gait.sprint) : 0, free = 1 - Math.max(this.gun.readyW, this.gun.aimW); for (const a of this.actions) free *= 1 - Math.min(1, a.w);
     w *= free; l *= free; this.hangW += (w - this.hangW) * 0.25; this.liftW += (l - this.liftW) * 0.25; w = this.hangW; if (w < 0.01 && this.liftW < 0.01) return;
@@ -561,8 +599,39 @@ export class Animator {
   }
   private absPelvis(p: Pose, ci: number) {
     const c: Clip = this.lib.clips[ci];
-    if (c.pelvisRelative) for (let k = 0; k < 3; k++) p.pelvis[k] += this.restPelvis[k];
+    if (c.info.natural) for (let k = 0; k < 3; k++) p.pelvis[k] = p.pelvis[k] * this.pelvisScale + this.restPelvis[k];
+    else if (c.pelvisRelative) for (let k = 0; k < 3; k++) p.pelvis[k] += this.restPelvis[k];
     else { p.pelvis[0] *= this.pelvisScale; p.pelvis[1] *= this.pelvisScale; p.pelvis[2] = p.pelvis[2] * this.pelvisScale + this.restPelvis[2]; }
+  }
+  /**
+   * A captured walk at another pace: the ankles go k times as far fore and aft and the legs are solved to them, so the planted foot still
+   * moves at exactly the ground's speed and the knees keep their own bend. The hips come down where a longer step needs it.
+   */
+  private stepOut(p: Pose, k: number) {
+    const m = this.lib.mean(this.walk), ka = Math.min(1.35, Math.max(0.5, k)) * this.armSwing;
+    for (let i = 0; i < WARP_ARMS.length; i++) extrapolate(m.q, p.q, WARP_ARMS[i], ka);
+    if (!this.restJoints || Math.abs(k - 1) < 0.01) return;
+    this.fkLegs(p); const z0 = this.restPelvis[2]; let drop = 0;
+    for (let i = 0; i < 2; i++) {
+      const th = i ? JI.thigh_r : JI.thigh_l, ca = i ? JI.calf_r : JI.calf_l, fo = i ? JI.foot_r : JI.foot_l, T = FT[i], rest = this.restJoints[fo * 3 + 1];
+      T[0] = FP[fo * 3]; T[1] = FP[fo * 3 + 1]; T[2] = z0 + (FP[fo * 3 + 2] - z0) * k; if (T[1] > rest) T[1] = rest + (T[1] - rest) * Math.sqrt(k);
+      for (let c = 0; c < 4; c++) T[3 + c] = FQ[fo * 4 + c];
+      const len = legLen(th, ca, fo) * 0.997, dx = T[0] - FP[th * 3], dz = T[2] - FP[th * 3 + 2], h2 = len * len - dx * dx - dz * dz;
+      drop = Math.max(drop, FP[th * 3 + 1] - T[1] - Math.sqrt(Math.max(0.01, h2)));
+    }
+    p.pelvis[1] -= drop;
+    for (let i = 0; i < 2; i++) this.placeFoot(p, i ? 'r' : 'l', FT[i]);
+  }
+  /** Solves a leg so that its ankle is at T[0..2] with the foot turned as T[3..6] (body frame); the knee bends in its own plane. */
+  private placeFoot(p: Pose, s: 'l' | 'r', T: number[]) {
+    const th = s === 'l' ? JI.thigh_l : JI.thigh_r, ca = s === 'l' ? JI.calf_l : JI.calf_r, fo = s === 'l' ? JI.foot_l : JI.foot_r;
+    this.fkLegs(p); const A = dist3(th, ca), B = dist3(ca, fo), tx = T[0] - FP[th * 3], ty = T[1] - FP[th * 3 + 1], tz = T[2] - FP[th * 3 + 2], l1 = Math.sqrt(tx * tx + ty * ty + tz * tz), want = Math.min((A + B) * 0.9985, l1);
+    rotLocal(p, ca, kneeOf(A, B, want) - kneeOf(A, B, dist3(th, fo)), 0, 0); this.fkLegs(p);
+    const ox = FP[fo * 3] - FP[th * 3], oy = FP[fo * 3 + 1] - FP[th * 3 + 1], oz = FP[fo * 3 + 2] - FP[th * 3 + 2], l0 = Math.sqrt(ox * ox + oy * oy + oz * oz);
+    const cx = oy * tz - oz * ty, cy = oz * tx - ox * tz, cz = ox * ty - oy * tx, cw = l0 * l1 + ox * tx + oy * ty + oz * tz, n = Math.sqrt(cx * cx + cy * cy + cz * cz + cw * cw) || 1, P = JOINTS[th].parent * 4;
+    QI[0] = -FQ[P]; QI[1] = -FQ[P + 1]; QI[2] = -FQ[P + 2]; QI[3] = FQ[P + 3]; rotV(VD, QI, cx / n, cy / n, cz / n); QR[0] = VD[0]; QR[1] = VD[1]; QR[2] = VD[2]; QR[3] = cw / n;
+    mulQ(QC, QR, 0, p.q, th * 4); for (let c = 0; c < 4; c++) p.q[th * 4 + c] = QC[c]; this.fkLegs(p);
+    QI[0] = -FQ[ca * 4]; QI[1] = -FQ[ca * 4 + 1]; QI[2] = -FQ[ca * 4 + 2]; QI[3] = FQ[ca * 4 + 3]; mulQ(QC, QI, 0, T, 3); for (let c = 0; c < 4; c++) p.q[fo * 4 + c] = QC[c];
   }
   /** Scale the leg/arm swing (and pelvis bob) about the neutral stance by k (stride warp). */
   private warp(p: Pose, k: number) {
@@ -602,7 +671,7 @@ function qMul(A: Float32Array, i: number, B: Float32Array, j: number, out: Float
 }
 const _mirrorQ = new Float32Array(NUM_JOINTS * 4);
 function strideOf(lib: AnimLibrary, ci: number) { return lib.clips[ci].info.speed * lib.clips[ci].info.duration; }
-function inContact(iv: [number, number][], ph: number) { for (let i = 0; i < iv.length; i++) if (ph >= iv[i][0] && ph <= iv[i][1]) return true; return false; }
+function inContact(iv: [number, number][], ph: number) { for (let i = 0; i < iv.length; i++) if ((ph >= iv[i][0] && ph <= iv[i][1]) || ph + 1 <= iv[i][1]) return true; return false; }
 function addWeighted(acc: Pose, p: Pose, w: number) {
   for (let j = 0; j < NUM_JOINTS; j++) {
     const o = j * 4;
@@ -656,6 +725,12 @@ function rotV(out: number[], q: ArrayLike<number>, x: number, y: number, z: numb
   out[0] = x + q[3] * tx + q[1] * tz - q[2] * ty; out[1] = y + q[3] * ty + q[2] * tx - q[0] * tz; out[2] = z + q[3] * tz + q[0] * ty - q[1] * tx;
 }
 const FP = new Float32Array(NUM_JOINTS * 3), FQ = new Float32Array(NUM_JOINTS * 4);
+/** scratch of the captured walk's leg solve: each foot's place and turn */
+const FT = [[0, 0, 0, 0, 0, 0, 1], [0, 0, 0, 0, 0, 0, 1]], QI = [0, 0, 0, 1];
+const dist3 = (a: number, b: number) => { const x = FP[a * 3] - FP[b * 3], y = FP[a * 3 + 1] - FP[b * 3 + 1], z = FP[a * 3 + 2] - FP[b * 3 + 2]; return Math.sqrt(x * x + y * y + z * z); };
+const legLen = (th: number, ca: number, fo: number) => dist3(th, ca) + dist3(ca, fo);
+/** knee flexion for a hip-to-ankle distance L, thigh A and shin B */
+const kneeOf = (A: number, B: number, L: number) => Math.PI - Math.acos(Math.max(-1, Math.min(1, (A * A + B * B - L * L) / (2 * A * B))));
 const OLD_FLOOR = typeof location !== 'undefined' && location.search.includes('oldfloor');
 /** joints of the trunk and how far their middle keeps off the ground (m, for a man of 1.76) */
 const TRUNK: [number, number][] = [[JI.pelvis, 0.105], [JI.spine_01, 0.105], [JI.spine_02, 0.115], [JI.spine_03, 0.12], [JI.neck_01, 0.08], [JI.Head, 0.085], [JI.thigh_l, 0.085], [JI.thigh_r, 0.085], [JI.upperarm_l, 0.055], [JI.upperarm_r, 0.055]];

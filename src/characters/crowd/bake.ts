@@ -104,7 +104,7 @@ export function bakeTemplate(lib: AnimLibrary, restJoints: Float32Array, p: Pers
       if (def.overlay) void an.play(def.overlay, { loop: true, blendIn: 0.01 }).catch(() => {});
       for (let i = 0; i < 120; i++) { an.setLocomotion({ velocity: [0, 0, speed], grounded: true, heading: 0, mode: 'walk' }, dt); an.update(dt); }
       // one locomotion cycle at this speed (cadence model shared with Animator)
-      const cps = cadence(speed, (restPelvis[1] / lib.restPelvisHeight) * p.stride);
+      const cps = an.walkName ? an.cadenceNow : cadence(speed, (restPelvis[1] / lib.restPelvisHeight) * p.stride); // (a captured walk has its own step)
       seconds = 1 / cps;
     } else {
       for (let i = 0; i < 30; i++) { an.setLocomotion({ velocity: [0, 0, 0], grounded: true, heading: 0, mode: 'walk' }, dt); an.update(dt); }

@@ -7,9 +7,9 @@ test('free arms hang: forearms within 6 degrees of straight down sideways, stand
   const THREE = await import('three/webgpu'); THREE.TextureLoader.prototype.load = function () { return new THREE.Texture(); } as never;
   const { BodyModel } = await import('../src/characters/body/BodyModel'), { AnimLibrary } = await import('../src/characters/anim/AnimLibrary'), { registerAuthored } = await import('../src/characters/anim/authored'), { Character } = await import('../src/characters/Character'), { formatReady } = await import('../src/characters/format');
   await formatReady(); const rd = (f: string) => { const b = fs.readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length) as ArrayBuffer; };
-  const body = new BodyModel(rd('public/characters/body.bin')), lib = new AnimLibrary(); lib.addContainer(rd('public/characters/anims.bin')); registerAuthored(lib);
+  const body = new BodyModel(rd('public/characters/body.bin')), lib = new AnimLibrary(); lib.addContainer(rd('public/characters/anims.bin')); lib.addContainer(rd('public/characters/moves.bin')); registerAuthored(lib);
   for (const seed of [5, 12, 31]) for (const v of [0, 1.35]) {
-    const c = new Character(body, lib, { seed } as never, { lod: 3 } as never); let up = 0, fore = 0, n = 0;
+    const c = new Character(body, lib, { seed } as never, { lod: 3 } as never); if (v) c.animator.setWalk('walk_neutral'); /* (a walk with free arms: in pockets or behind the back they don't hang) */ let up = 0, fore = 0, n = 0;
     for (let f = 0; f < 240; f++) {
       c.setLocomotion({ velocity: [0, 0, v], grounded: true, heading: 0, mode: 'walk' }); c.update(1 / 60); if (f < 150) continue;
       for (const s of ['l', 'r']) { const u = c.jointWorld(`upperarm_${s}`), e = c.jointWorld(`lowerarm_${s}`), h = c.jointWorld(`hand_${s}`), k = Math.sign(u.x); up += Math.atan2((e.x - u.x) * k, u.y - e.y); fore += Math.atan2((h.x - e.x) * k, e.y - h.y); n++; }

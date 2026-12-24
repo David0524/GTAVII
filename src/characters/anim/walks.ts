@@ -1,0 +1,46 @@
+/**
+ * Who walks how. The captured walks (moves.bin, tools/characters/build-mocap.ts) are chosen per person by age, build, clothes and
+ * temper, and stay theirs. No random numbers: the crowd's worker and the page must agree on the same person.
+ */
+import type { AnimLibrary } from './AnimLibrary';
+import type { Personality } from './Animator';
+
+const OLD_WALK = typeof location !== 'undefined' && location.search.includes('oldwalk');
+/** a stable number in 0..1 for a person (k: another one of theirs) */
+export function trait(p: Personality, k = 0) {
+  let h = Math.imul((p.rest?.seed ?? Math.round((p.stride * 7919 + p.swing * 104729 + p.bounce * 1299709 + p.age * 31) * 1000)) + k * 0x9e3779b9, 0x85ebca6b) >>> 0;
+  h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35) >>> 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+/** how likely each walk is for this person (0: never) */
+const old = (p: Personality) => (p.age > 68 ? 1 : p.age > 58 ? (p.age - 58) / 10 : 0), big = (p: Personality) => Math.min(1, Math.max(0, ((p.girth ?? 0) - 0.03) / 0.08));
+const WALKS: Record<string, (p: Personality) => number> = {
+  walk_neutral: (p) => 3 * (1 - old(p)),
+  walk_brisk: (p) => (p.formal ? 1.6 : 0.8) * (1 - old(p)) * (1 - big(p)),
+  walk_proud: (p) => (p.formal ? 1.2 : 0.7) * (1 - 0.6 * old(p)),
+  walk_reserved: () => 0.9,
+  walk_pockets: (p) => (p.formal ? 0.3 : 0.8) * (1 - old(p)),
+  walk_handsback: (p) => (p.age > 50 ? 0.8 : 0.05),
+  walk_folded: (p) => 0.15 * (1 - old(p)),
+  walk_heavy: (p) => 0.2 + 3 * big(p),
+  walk_belly: (p) => 3 * big(p),
+  walk_old: (p) => 6 * old(p),
+  // (walk_cane_r needs a cane in the hand: it is asked for by name, never drawn)
+  walk_limp_l: (p) => 0.08 + 0.5 * old(p),
+  walk_limp_r: (p) => 0.08 + 0.5 * old(p),
+  walk_tired: (p) => 0.5 + 1.5 * p.slump,
+  walk_angry: (p) => 0.3 * (1 - old(p)),
+  walk_jaunty: (p) => (p.age < 40 ? 0.5 : 0.1),
+  walk_strut: (p) => (p.age < 45 && !p.formal ? 0.8 : 0.1),
+  walk_shoulders: (p) => (p.age < 50 && !p.formal ? 0.7 : 0.1),
+  walk_shuffle: (p) => 0.1 + 1.5 * old(p),
+  walk_stoop: (p) => 0.3 + 0.8 * old(p),
+  walk_stiff: (p) => 0.15 + 1.2 * old(p),
+};
+/** the captured walk this person has, or -1 where none is loaded (the stock walk stays) */
+export function pickWalk(lib: AnimLibrary, p: Personality): number {
+  if (OLD_WALK) return -1;
+  const have = Object.entries(WALKS).map(([n, w]) => [lib.byName.get(n) ?? -1, w(p)] as const).filter(([i, w]) => i >= 0 && w > 0);
+  let x = trait(p) * have.reduce((s, [, w]) => s + w, 0);
+  for (const [i, w] of have) { x -= w; if (x <= 0) return i; }
+  return have.length ? have[have.length - 1][0] : -1;
+}

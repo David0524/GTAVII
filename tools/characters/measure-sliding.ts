@@ -1,12 +1,16 @@
 /** Foot-sliding measurement (ankle drift while a foot is planted), with and without the IK lock.
  *   npx tsx tools/characters/measure-sliding.ts [--nolock]   (results in docs/CHARACTERS_PROGRESS.md) */
 import fs from 'node:fs';
+import * as THREE from 'three/webgpu';
 import { BodyModel } from '../../src/characters/body/BodyModel.ts';
 import { AnimLibrary } from '../../src/characters/anim/AnimLibrary.ts';
 import { registerAuthored } from '../../src/characters/anim/authored.ts';
 import { Character } from '../../src/characters/Character.ts';
+import { formatReady } from '../../src/characters/format.ts';
+await formatReady(); // meshopt-coded blobs
+THREE.TextureLoader.prototype.load = function () { return new THREE.Texture(); } as never;
 const rd=(f:string)=>{const b=fs.readFileSync(f);return b.buffer.slice(b.byteOffset,b.byteOffset+b.length);};
-const body=new BodyModel(rd('public/characters/body.bin'));const lib=new AnimLibrary();lib.addContainer(rd('public/characters/anims.bin'));registerAuthored(lib);
+const body=new BodyModel(rd('public/characters/body.bin'));const lib=new AnimLibrary();lib.addContainer(rd('public/characters/anims.bin')); lib.addContainer(rd('public/characters/moves.bin'));registerAuthored(lib);
 const lockOff=process.argv.includes('--nolock');
 for(const seed of [12345,777,4242]){
 const ch=new Character(body,lib,{seed},{lod:3});
