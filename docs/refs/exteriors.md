@@ -195,3 +195,12 @@ Other leads and notes (not counted):
 - No 1970s photo identified of the Marbridge Building, or a close view of the McAlpin.
 - Nothing on Farley bronze lamps in the 1970s, or on column diameter and spacing. No HABS survey of the post office turned up.
 - Blocked (403): MCNY, Urban Archive, Getty, National Gallery of Art, Eastman Museum, CSMonitor, Washington Post. rp-digitalcollections.nypl.org did not resolve (it may need to be allowed in the session's network settings). Wikimedia search and API were rate limited, so Commons was browsed by category.
+
+**Garment District towers (exteriors 5, December 24, 2026)**
+
+| Subject | Link | Kind | What it gives |
+|---|---|---|---|
+| 1407 Broadway, 1950, Kahn & Jacobs | [Historic Districts Council, June 18, 2007](https://hdc.org/ely-jacques-kahn-skyscraper-throwing-out-its-windows) | A (text, written just before the first windows were replaced) | Horizontal bands of three-over-three steel sash painted dark green, in vermilion frames, alternating with bands of serpentine green brick; streamlined storefronts; Lewis Mumford on its color. Its photographs no longer load, so no picture was seen |
+| 1411 Broadway, 1968 to 1969 | [plaza listing](https://agreatbigcity.com/pops/world-apparel-center) | B | A plaza and arcade, 16,443 sq ft, between Broadway and Seventh, W 39th to W 40th. Nothing found on its front: the pale piers and dark glass in the game are a guess in the manner of its year |
+| Step heights of all nine towers | the game's own map data | B | Each slice of the city's model with its height, joined by tools/exteriors/garment_towers.py |
+
