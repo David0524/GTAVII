@@ -62,7 +62,7 @@ A front does not cast from its walls. The worker asks the kit for three light ca
 
 - **stand** (always): walls 0.5 m behind the face, cornice, mansard, roof, side walls and awnings. Rows and `floors` specs get it by themselves
   (`shadowProxy` in facade.ts), `mass` specs from `massShadow`. A `build` spec must bring `proxy`: a few boxes in the material `shadow`. Without one it
-  casts from its `far.ts` walls, which is safe but has no cornice.
+  casts from its `far.ts` walls, which is safe but has no cornice. So does a `proxy` that draws nothing: a sign part with an empty one casts every letter.
 
 **A `build` whose outline is not its street faces** (a tower over a store, a terminal) needs `ownFar: true` (or `distant`): past 260 m far.ts otherwise makes it
 from `faces` and `roofH`, and the tower is gone. Its builder is then called with `part = 'distant'`; `farKit.ts` draws in the shared material.

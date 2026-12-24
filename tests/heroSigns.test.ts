@@ -17,13 +17,15 @@ test('hero storefront signs are seated in bay slots, one per slot, within the pi
   const plan = planStorefrontSigns(idx), heroes = heroSlots();
   const r = seatHeroSigns(plan, heroes);
   assert.equal(r.signs.length, plan.length - r.dropped);
+  const owner = new Map(heroes.flatMap((q) => q.slots.map((s) => [`${s.x},${s.z}`, q] as const)));
   const slotKeys = new Set<string>();
   for (const h of heroes) {
     if (!h.slots.length) continue;
     const spec = HERO_BUILDINGS[h.id], bays = heroBays(spec, heroBaseY(spec));
     // the hero that seats a sign is the first whose box holds it (seatHeroSigns): an L-shaped lot's box also covers its neighbours' fronts
     const inBox = (s: { x: number; z: number }, q: typeof h) => s.x >= q.bbox[0] - 1 && s.x <= q.bbox[1] + 1 && s.z >= q.bbox[2] - 1 && s.z <= q.bbox[3] + 1;
-    const inside = r.signs.filter((s) => heroes.find((q) => q.slots.length && inBox(s, q)) === h);
+    // (a sign in a front's own slot is that front's, though the next lot's box, a metre wider, holds it too)
+    const inside = r.signs.filter((s) => (owner.get(`${s.x},${s.z}`) ?? heroes.find((q) => q.slots.length && inBox(s, q))) === h);
     for (const s of inside) {
       const k = `${s.x.toFixed(3)},${s.z.toFixed(3)}`;
       assert.ok(!slotKeys.has(k), `${h.id}: two signs in one slot at ${k}`); slotKeys.add(k);
