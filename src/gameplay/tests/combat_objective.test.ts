@@ -369,3 +369,12 @@ test('the crew\'s stray shots do not kill the scene\'s own man; the player\'s do
   r.g.beginCombatObjective({ id: 'v', mode: 'firefight', targets: [{ archetype: 'npc.stickup_man', count: 2 }] } as never, [6, 0, 0]); const foe = [...r.g.ai.agents.keys()][0], hit = (source: string) => (r.g as unknown as { applyDamage(i: string, d: object): unknown }).applyDamage('char.y', { amount: 20, type: 'bullet', region: 'torso', source });
   hit(foe); assert.equal(hp(), full); hit('player'); assert.ok(hp() < full); const now = hp(); r.g.endCombatObjective(); hit(foe); assert.ok(hp() < now, 'only while the fight is on');
 });
+
+test('two men in a gap between counters: neither steps up onto one to make room for the other, and they still get to him', () => {
+  const r = rig(), box = (x: number) => Math.abs(x) > 0.8 && Math.abs(x) < 1.8, top = 0.7; // counters 0.7 m high left and right of a way 1.6 m wide
+  r.g.bindWorld({ ground: () => 0, ray: (o: number[], d: number[], max: number) => { if (d[1] < -0.9) { const h = box(o[0]) && o[1] >= top ? top : 0, t = o[1] - h; return t <= max ? { t, normal: [0, 1, 0], solid: true } : null; } return null; } } as never);
+  r.g.beginCombatObjective({ id: 'c', mode: 'melee', targets: [{ archetype: 'npc.carrier_muscle', count: 2 }], level: 'hard' } as never, [0, 0, 0]);
+  const men = [...r.g.ai.agents.values()]; assert.equal(men.length, 2); men.forEach((a, k) => { a.pos = [k * 0.3, 0, -5 - k * 0.2]; a.state = 'charge'; }); let high = 0, near = 9;
+  for (let i = 0; i < 240; i++) { r.step(1 / 30); for (const a of men) { high = Math.max(high, a.pos[1]); near = Math.min(near, Math.hypot(a.pos[0], a.pos[2])); } }
+  assert.ok(high < 0.1, `up at ${high} m`); assert.ok(near < 1.8, `nearest ${near} m`);
+});
