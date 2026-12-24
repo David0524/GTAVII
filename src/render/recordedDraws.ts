@@ -16,7 +16,7 @@ import * as THREE from 'three/webgpu';
 import type { LeanDraw } from './leanDraw';
 type Any = any;
 
-interface Rec { flags: Any[]; dyn: Any; ctx: Any; ro: Any; object: Any; entry: Entry; material: Any; matV: number; over: Any; geometry: Any; count: number; inst: number; start: number; range: number; receive: boolean; lights: Any; pipeline: Any; gpu: Any; groups: Any[]; attrs: Any; buffers: Any[]; dispose: number; bundle: Any; info: number[]; dead: boolean; z: number; order: number }
+interface Rec { /** face side the pass's shared override material had for this object */ side: number; flags: Any[]; dyn: Any; ctx: Any; ro: Any; object: Any; entry: Entry; material: Any; matV: number; over: Any; geometry: Any; count: number; inst: number; start: number; range: number; receive: boolean; lights: Any; pipeline: Any; gpu: Any; groups: Any[]; attrs: Any; buffers: Any[]; dispose: number; bundle: Any; info: number[]; dead: boolean; z: number; order: number }
 interface Entry { object: Any; node: number; group: Any; recs: Map<Any, Rec>; seen: number; /** the person or detailed building this part belongs to: drawn whole or not at all */ unit: Unit | null }
 interface Unit { root: Any; pass: number; broken: boolean }
 interface Flat { root: Any; dirty: boolean; nodes: Any[]; parent: number[]; vis: Uint8Array; /** last seen position, quaternion, scale and a sample of the world matrix */ trs: Float64Array; moved: Uint8Array; /** 1: has its own updateMatrixWorld (skinned mesh, camera); 2: below such a node */ own: Uint8Array; entries: Entry[]; other: { object: Any; node: number; group: Any }[] }
@@ -142,7 +142,7 @@ export function installRecordedDraws(renderer: Any, lean: LeanDraw): RecordedDra
     const note = { update: (_o: Any, n: number, k: number) => { info.push(n, k); } };
     if (gpu) { const key = {}; B.beginBundle(ctx); try { B.draw(ro, note); } finally { B.finishBundle(ctx, key); } bundle = B.get(key).bundleGPU; if (!info.length) return; }
     const attrs: Any = {}; for (const k in g.attributes) attrs[k] = g.attributes[k];
-    const r: Rec = { flags: flags(m), dyn: over !== null ? R.contextNode.id : ro.getDynamicCacheKey(), ctx, ro, object: o, entry: e, material: m, matV: m.version, over, geometry: g, count: 0, inst: instances(o, g), start: g.drawRange.start, range: g.drawRange.count, receive: o.receiveShadow, lights: ro.lightsNode, pipeline: ro.pipeline, gpu: B.get(ro.pipeline).pipeline, groups: G.map((x: Any) => B.get(x).group), attrs, buffers: [...ro.getVertexBuffers(), ro.getIndex()].map((a: Any) => (a ? B.get(a).buffer : null)), dispose: A.disposeVersion, bundle, info, dead: false, z: 0, order: 0 };
+    const r: Rec = { side: ro.material.side, flags: flags(m), dyn: over !== null ? R.contextNode.id : ro.getDynamicCacheKey(), ctx, ro, object: o, entry: e, material: m, matV: m.version, over, geometry: g, count: 0, inst: instances(o, g), start: g.drawRange.start, range: g.drawRange.count, receive: o.receiveShadow, lights: ro.lightsNode, pipeline: ro.pipeline, gpu: B.get(ro.pipeline).pipeline, groups: G.map((x: Any) => B.get(x).group), attrs, buffers: [...ro.getVertexBuffers(), ro.getIndex()].map((a: Any) => (a ? B.get(a).buffer : null)), dispose: A.disposeVersion, bundle, info, dead: false, z: 0, order: 0 };
     const od = ro.onDispose; ro.onDispose = () => { r.dead = true; no('disposed'); if (e.recs.get(over ?? ctx) === r) e.recs.delete(over ?? ctx); od?.(); };
     e.recs.set(over ?? ctx, r); D.stats.recorded++; if (D.why) no(`rec ctx${e.recs.size}`);
   };
@@ -171,7 +171,10 @@ export function installRecordedDraws(renderer: Any, lean: LeanDraw): RecordedDra
       const after = lean.prepare(ro);
       if (r.over === null && m.lr !== render) { m.lr = render; R._pipelines.updateForRender(ro); }
       if (!usable(r, lights)) { late.push(r); continue; }
-      if (gpu) out.push(r.bundle); else B.draw(ro, R.info);
+      if (gpu) out.push(r.bundle);
+      // WebGL2 reads face side from the material as it draws, and a shadow pass's one material is set per object: a bundle has it built in
+      else if (r.over === null) B.draw(ro, R.info);
+      else { const x = r.over, side = x.side, tr = x.transparent; x.side = r.side; x.transparent = false; B.draw(ro, R.info); x.side = side; x.transparent = tr; }
       if (after) R._nodes.updateAfter(ro);
       if (o.onAfterRender !== NO_CALL.onAfterRender) o.onAfterRender(R, scene, camera, r.geometry, m, null);
       if (gpu) for (let k = 0; k < r.info.length; k += 2) R.info.update(r.object, r.info[k], r.info[k + 1]);
