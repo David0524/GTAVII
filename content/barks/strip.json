@@ -405,6 +405,111 @@
       "context": "bad_driving",
       "emotion": "amused",
       "text": "Who taught you, honey? A bumper car?"
+    },
+    {
+      "context": "collision",
+      "emotion": "annoyed",
+      "text": "You're blocking the sign, sweetheart. The sign's what pays."
+    },
+    {
+      "context": "collision",
+      "emotion": "startled",
+      "text": "Jeez! These are four-inch heels! That's a long way down!"
+    },
+    {
+      "context": "collision",
+      "emotion": "startled",
+      "text": "Don't sneak up! I'm holding a cigarette and a grudge!"
+    },
+    {
+      "context": "collision",
+      "emotion": "startled",
+      "text": "Oh! I thought you were my landlord!"
+    },
+    {
+      "context": "collision_night",
+      "emotion": "annoyed",
+      "text": "One o'clock, and they still can't walk straight."
+    },
+    {
+      "context": "collision_night",
+      "emotion": "dry",
+      "text": "Bump into me inside. There's a two-drink minimum."
+    },
+    {
+      "context": "collision_night",
+      "emotion": "annoyed",
+      "text": "Watch the shoes. The shoes are the job."
+    },
+    {
+      "context": "rain",
+      "emotion": "wry",
+      "text": "Mascara's running. It's got more sense than I do."
+    },
+    {
+      "context": "rain",
+      "emotion": "wry",
+      "text": "Nobody out but us and the neon."
+    },
+    {
+      "context": "rain",
+      "emotion": "wry",
+      "text": "Stand under the sign. It buzzes, but it's dry."
+    },
+    {
+      "context": "rain",
+      "emotion": "dry",
+      "text": "Rain's bad for business. So's everything. Come in anyway."
+    },
+    {
+      "context": "gun",
+      "emotion": "scared",
+      "text": "Gun! Kill the music! No, keep the music, get DOWN!"
+    },
+    {
+      "context": "gun",
+      "emotion": "scared",
+      "text": "Behind the bar! It's the only solid thing in here!"
+    },
+    {
+      "context": "gun",
+      "emotion": "whispering",
+      "text": "Easy, honey. Nobody here has any money. Look around."
+    },
+    {
+      "context": "gun",
+      "emotion": "dry",
+      "text": "That's the third one this month. Put it away."
+    },
+    {
+      "context": "gun",
+      "emotion": "scared",
+      "text": "The bouncer's off tonight! Of course the bouncer's off tonight!"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "alarmed",
+      "text": "That's the canopy! We just PAID for the canopy!"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "furious",
+      "text": "The line's for people! PEOPLE!"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "dry",
+      "text": "We have valet. That isn't it."
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "alarmed",
+      "text": "Move! That one's not slowing down!"
+    },
+    {
+      "context": "collision",
+      "emotion": "angry",
+      "text": "Hey! I just got upright!"
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."

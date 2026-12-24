@@ -1,0 +1,79 @@
+# Invented names, for a lawyer to read before release
+
+*Working list from the narrative team, not legal advice. "Why it should be safe" is our reasoning. Our checks were quick web searches; nobody has searched the trademark registers thoroughly.*
+
+**Our rules.** A joke name must be plainly a parody, must not contain a whole real mark, must not be a one-letter swap, and must use its own colors, lettering and slogan. When we found that an original name matched a real business, we changed it. **Read first:** the 14 rows marked ▲, then the real places at the end.
+
+## 1. Parodies of real companies (43)
+
+Why these should be safe: each jokes on the real name in different words, does not contain it whole, and has its own artwork.
+
+| Our name | Plays on | Used for | What to look at |
+|---|---|---|---|
+| ▲ Chock Full o' Nerves | Chock full o'Nuts | coffee shop chain | Shares its first three words with the real name. |
+| ▲ Choose Manhattan Bank | Chase Manhattan Bank | bank | Shares 'Manhattan Bank' with the real name. |
+| ▲ Cola-Coma | Coca-Cola | soda | The real word reversed; a famous mark. |
+| ▲ Confused Edison | Consolidated Edison (Con Ed) | power and gas utility | Shares 'Edison'; a live utility. |
+| ▲ Harlan-Davies Motor Co. | Harley-Davidson | motorcycles | Same shape of name, same product. |
+| ▲ Hoarder & Hart Automat | Horn & Hardart | automat chain | Same rhythm, one half nearly the same. |
+| ▲ Marlbrawl | Marlboro | cigarettes | Same first syllable; tobacco. |
+| ▲ Megapolitan Life | Metropolitan Life (MetLife) | insurer / building | Shares 'politan Life'; a live insurer. |
+| ▲ Mercy's | Macy's | department store | Rhymes, on the real store's own corner. Mercy's Corporation held US reg. 3203149 (serial 78795416, retail discount store services), registered 23 Jan 2007, cancelled under Section 8 on 30 Aug 2013. Look again before release. |
+| ▲ New Yawk Life | New York Life | insurer / building | Shares 'Life'; a live insurer. NEW YAWK is registered for bags and clothing (Vox Media); different goods. Look again before release. |
+| ▲ Pep-Up Cola | Pepsi-Cola | soda | Same first syllable, same product. PEP-UP for soft drinks, US reg. 1319720 (1985), cancelled 1991; later PEP UP filings read as abandoned or cancelled. The status of PEP-UP & GO! (serial 77135278) was not established. Look again before release. |
+| ▲ TV Glued | TV Guide | magazine (weekly TV listings) | Same first word, same product. |
+| ▲ The Manhattan Tomes | The New York Times | newspaper | A live newspaper. |
+| ▲ Trumpet Motorcycles | Triumph | motorcycles | Same product, similar sound. |
+| Ambletrak | Amtrak (National Railroad Passenger Corp., 1971) | intercity passenger railroad | |
+| Appalled Chemical | Allied Chemical (Allied Chemical Tower) | chemical company / building | |
+| B. Alderman & Co. | B. Altman & Co. | department store | |
+| Bustle Brogues | Buster Brown (children's shoes) | shoe store | |
+| Chrysalis | Chrysler (the Chrysler Building) | carmaker / building | |
+| Del Vista | Del Monte (canned fruit and vegetables) | canned goods | |
+| Ex-Oh Gas | Esso / Exxon (renamed 1972) | gasoline | |
+| Fumbels | Gimbels | department store | |
+| Ghoul Menthols | Kool | cigarettes | |
+| Glenfuddle | Glenfiddich (single malt Scotch) | Scotch whisky | |
+| Interstellar Harvester | International Harvester | trucks | |
+| Knell Telephone | New York Telephone / the Bell System | telephone company / building | |
+| Kodger Color | Kodak (the Grand Central Colorama) | film and cameras | |
+| Krumpette's | Korvettes (E. J. Korvette) | discount department store | |
+| Long Isle Railway | Long Island Rail Road (LIRR) | commuter railroad | |
+| Metroflyer | Metroliner (Penn Central/Amtrak high-speed service) | train service name | |
+| Moribund Oil | Mobil | gasoline | |
+| Nadine's Infamous | Nathan's Famous | hot dogs (Coney Island chain) | |
+| Old Crony | Old Crow (Kentucky bourbon) | bourbon whiskey | |
+| Pan Amity World Airways | Pan Am (and the Pan Am Building) | airline | |
+| Penn Continental | Penn Central Transportation (bankrupt 1970) | railroad (Grand Central, the West Side Yard) | |
+| Rhinegilt Extra Dry | Rheingold | beer | |
+| Shuffler Beer | Schaefer beer | beer | |
+| Stalemate Cab | Checker (Checker Motors cabs) | taxi maker | |
+| Standard Electro-Time | Standard Electric Time Co. (station clocks) | clock maker | |
+| Swindle Cycle Co. | Schwinn | bicycles and carrier trikes | |
+| The Daily Ticker | New York Daily News | morning tabloid | No newspaper or mark found. A past online finance show may have used the name; the search did not confirm it. Look again before release. |
+| Unanimous Cigar Stores | United Cigar Stores (the chain's Flatiron prow store) | cigar store chain | |
+| Western Reunion | Western Union | telegrams and money orders | |
+
+## 2. Names made up from nothing (122)
+
+None was written to refer to a real business. Why they should be safe: they are invented surnames or plain descriptive words. One can still match a real firm by chance, so each needs a register search. Good Hearth, True Confidences and Tele-Week are the nearest in feel to real magazine titles.
+
+- **Shops, hotels, theaters, firms:** Ardito Novelty Co., Ashgrove Trust Company, Bodega La Esquina, Botánica San Lázaro, Corwin Residential Associates, Dorfman Dye Works, Earl's Shine, Eastbound Cigar & Pipe, Eighth Avenue Loan Office, Feld Frocks, Gate Thirty Shine, Halpern Pleating & Stitching, Hanyang House, Hotel Arden, Hotel Corwin, Kafeneio Kastoria, Kallis Fur Salon, Kaplowitz Hangers, Kettle & Crane Pictures, Krause Hardware, Last Train Liquors, Lisle & Associates, Lucky Quarter Amusements, Ludwick Opticians, Manhattan Evening Dispatch, Marlowe Import House, Moretti & Sons Wholesale Florists, Mr. Lucky's Lunch, Papadakis Pelts, Pinsky Bros. Notions, Platform Flowers, Rivkin Buttons & Trims, Royal Cafeteria, Seoul Star Imports, Seventh Avenue Carriers' Association, Silverglass Luggage, The Comet, The Commuter's Counter, The Concourse Oyster Room, The Cormorant, The Fifth Avenue Luncheonette, The Gilded Lyre, The Iron Gate Chop House, The Orbit Lounge, The Penny Lantern Diner, The Pharaoh, The Shamrock Rail, The Velvet Moon, Trackside News, Varelas & Co., West Midtown Housing Council, Zissis Cold Storage.
+- **Makers and products:** Abramowitz & Son, Akers, All-night drugstore, Arden lobby bar, Big Cyrus Franks, Boone, Corn Crunchies, Delacroix, Dominick's Red Hots, Eighth Avenue Clothing Outlet, Emberly, Ferrante Arms, Fleetshoe, Halvorsen, Hartwell Arms, Herald Square newsstand (sidewalk kiosk), Herald Square station newsstand, Herald Square token booth, Hot Nuts Harry, Hotel Pennsylvania cigar counter, Ketchwell, Lyle-Brandt, Mama Lucchese Italian Ices, Ninth Avenue Wines & Liquors, Ostrander Motor Car Co., Penn Station Eighth Avenue newsstand, Penn Station IND token booth, Penn Station concourse coffee shop, Penn Station concourse newsstand, Peppy's Pretzels, Radiolux, Snapwell, Sunrise Coffee & Roll, The Also-Ran, Tomasic Custom Shoes, Valmonde, Velvet Moon concession stand, Wexler Sporting Arms (licensed), Whitcomb, Zephyrtone.
+- **Newsstand magazines:** Ballpark, Casebook Detective, Gloss, Good Hearth, Gotham Nights, Manhattan Now, Nest Egg, Prize Fight, Rod & Creel, Screen Whispers, Shop & Bench, Speed & Spark, Stargazer, Tele-Week, The Picture Monthly, The Saturday Courier, True Confidences, Wingnut Monthly.
+- **Toys and games:** Brightwell Novelty Co., Cottontail Plush Co., Gemini Model Rockets, Halyard Sporting Goods, Maple Leaf Doll Corp., Merriweather Dolls, Paragon Puzzle Co., Pewter Drum Toys, Pinwheel Games, Ridgeway Hobby Kits, Starling Trains Inc., Whirligig Mfg. Co.
+
+## 3. Shop signs and films (261)
+
+Seen on storefronts only. Why they should be safe: made-up surnames, or jokes on a trade. The New Rotterdam and The Little Valor nod to two real theaters on the street. Checked in bulk against our own list of real marks, not one by one.
+
+- **Garment District shops (86):** Abelmar Dress Co., Achselrod Truck Repair, Ash Wednesday Cigars, Baaker Woolens, Baccalaro Fish, Belkowitz Belts, Bindelbaumer Trim, Blintz Brothers, Bobbin & Sons, Bownott Brothers, Broadshoulder Pads, Buttonhole Benny, Carousella Casuals, Chickarelli Poultry, Close Enough Barbers, Crosshatchett Embroidery, Crostarella Bakery, Cutters' Counter, Dazzelman Sequins, Duchess of Canarsie, Figure Ate Forms, Fischbaum Modes, Gottesblum Blouse, Grand Illusion Foundations, Grosgrain Gus, Half-Yard Harry, Happily Ever Bridal, Headless Helen, Heel & Farewell, Kreplovsky Beading, Labelle Label Co., Levelmann Tables, Lift & Lament Trucking, Lustgarden Coats, Mackinlow Rainwear, Mendelbloom's Deli, Miss Prudence Juniors, Model's Own Samples, Mostly Wool, Moultman Feathers, Muskratsky Skins, Next Door Buttons, Nutzbaum Hardware, Odds & Edelstein, Ostrichman Feathers, Paprikas & Daughters, Paris by Tuesday, Park & Pray Garage, Petalovsky Silk Flowers, Pincushion Pearl, Plotnitsky Suits, Polyester Pavilion, Pressing Matters, Provolini Cheese, Pushboys' Lunch, Rack & Van Rentals, Regalette Gowns, Remnant Rabinoff, Rosalba Knitwear, Scaramella Prime Meats, Sharplessly Grinding, Silver Lining Co., Skinflinter & Co., Snipkin Shears, Spoolman Thread, Stitchkowitz Embroidery, Stogieman Cigars, Sweet Spite Dresses, The Dropped Stitch, The Eighth Hour, The Expense Account, The Hot Iron, The Short Sleeve, The Standing Room, The Thin Model, Three Cousins Suits, Tomato Tommasino, Tomorrow Freight, Tongue Tied Shine, Tracewell Patterns, Tri-State Buying Office, Valenciano Lace, Wash & Wring Laundry, Wexelblum & Wexelblum, Zitella Macaroni, Zuckerbraun Zippers.
+- **Fifth Avenue shops (42):** Baggage Claimed, Bolt Upright, Carbon & Clip, Choose Manhattan, Collarsby's, Dampworth Linens, Final Days, Handles & Sons, Hotel Ashwick, Hotel Pellamore, Jack & No Box, Knotsfar Rugs, Kwon Tin Toy Co., Lastchance Audio, Loomquist Cloth, Lucky Frog Co., Magic Enough, Must Go Radio, Nearly Paris, One Gross Only, Overwound Toys, Paper Moonrise, Perpetual Sale, Picklebaum Deli, Shuttermonger, Snow Globe King, Sorry Again, Squeak & Sons, Stogieworth, Swatchwell, The Cold Sheet, Third Refill, Threadcountess, Ticking Tiger, Tiny Liberty, Triplicate, Tweedlebaum's, Two Hand Gloves, Underfoot Rugs, Voltageria, Whoops Novelty, Wish You Were.
+- **Shops from W 27th to W 33rd (78):** Aberdour Lithographers, Anagnos & Sons, Baekdusan Ginseng, Bannermoor Hats, Baumeltier Balloon, Beaver Hall Trimmings, Big Enough Shoes, Black Tulip, Bloomquist Ribbon, Buttonwood Uniforms, Caravanette Imports, Carriage Return Typewriters, Castellane Card & Tag, Delvento Foliage, Doulis Fur School, Drizzleman Umbrellas, Evermourn Wreath Co., Fontanelle Perfume Oils, Gelbfisch Pocketbooks, Glitterbaum Jewelry, Haemaru Trading, Harkavy & Fuchs, Hartnagel Costume, Hotel Corsham, Hotel Merrow, Hotel Ormsley, Hotel Quillan, Hotel Tilford, Hotel Vandeleur, Imperatore's, Inkwell & Daughters, Kapsalis Orchids, Karalis Fur Pieces, Kossovitz Persian Lamb, Lady Vivianne Wigs, Lampkowitz Lamps, Lapidow Linings, Legwork Hosiery, Liberty's Cousin Souvenirs, Locks & Gates, Lucchesano Plants, Lumen Candle Works, Madame Orlanda Wigs, Madigan Dolls, Mandrake Sewing Machines, Marchesano Roses, Midway Mike, Moonahan's, Neverfade Flowers, Old Halyard Flag Co., Osterweil & Pell Beads, Papazian Skins, Pelican Joke & Novelty, Perlowitz Party Goods, Pinkasovitz Glazing, Pressman's Needle Co., Quillfeather Vase & Basket, Quinceley Paper Box, Rosen & Thorn, Sable King, Schoenbrod Pianos, Shady Sam, Skinners' Lunch, Slugline Typesetters, Static & Son Radio Repair, Strikewell Matchbooks, Sutphin Scale Repair, Tannenholz Press, Terminal Barbers, The Dunhaven, Tick & Talk Watches, Tin Platter, Topside Hair Goods, Track Nine Luggage, Tzimas Brothers, Vafiadou & Daughter, Vanderveldt Bulb Co., Ziegelbaum Trophies.
+- **42nd Street shops (19):** Dead-Eye Gallery, Discos Ritmo Alto, Dunkmore Donuts, Four for a Quarter, Golden Ladle, Gristlock's Grill, Hotel Fennimont, Lucky Alley, Papaya Pete's, Scratch 'n' Save, Slice of Naples, Soul Shelf, Steam Table Sam's, The Grandee Cafeteria, The Playtorium, The Silver Flipper, The Spindle, The Wax Drawer, Tilt City.
+- **42nd Street theaters (6):** The Ballyhoo, The Daphne, The Little Valor, The Madrigal, The New Rotterdam, The Palisade.
+- **Films (30):** A Coffin Full Of Lira, Accountant With One Fist, Atlantic City Vampires, Big Leon Pays The Rent, Brain Won't Move Out, Cop With Two Badges, Death Takes The Local, Dragon Meets Dentist, Fist Of The Paper Tiger, Gravediggers Local 12, Hell Has No Hubcaps, House Of The Wax Saint, Mantis Knee Cobra Elbow, Motorcycle Widows, One-lung Boxer Of Nyack, Renaldo Collects, Seven Fists Over Hoboken, Sheriff Of Paramus, Stockholm Night School, Swedish Filing Clerks, The 37th Bucket, The Crawling Laundry, The Giant Clam, The Lodger From Malmo, The Mummy's Landlord, The Toll Collector, Thing In The Gowanus, Thunder Of Silver Fist, Turnpike Nuns, Widow Of Weehawken.
+
+## 4. Real names we kept on purpose
+
+Buildings and places, kept as part of the 1974 street: Madison Square Garden, Hotel Pennsylvania, Hotel McAlpin, Empire State Building, World Trade Center, Hotel Chelsea, Grand Central Terminal, Pershing Square, Flatiron Building, and Hotel Commodore. **Please check these too:** some owners license their building's name or picture, the Empire State Building and Madison Square Garden above all.

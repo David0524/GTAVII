@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_next_the_ledger_press",
+  "context": "The day after 'The Ledger'. Two people on the street.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.lunch_counter_regular",
+      "emotion": "plain",
+      "text": "They say there's a book with everybody in it.",
+      "voice": "man",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.cab_driver",
+      "emotion": "plain",
+      "text": "Am I in it?",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.lunch_counter_regular",
+      "emotion": "plain",
+      "text": "Did you ever own a hotel? Then eat.",
+      "voice": "man",
+      "age": "older",
+      "part": "a"
+    }
+  ]
+}

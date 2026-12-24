@@ -101,20 +101,13 @@
       "type": "follow",
       "target": "char.howard_lisle",
       "keepWithinM": 70,
-      "text": "Tail Lisle down to Herald Square",
+      "text": "Tail Lisle to the Pennsylvania, 33rd",
       "midCheckpoint": {
         "atProgress": 0.5,
-        "at": "W 36th St & 6th Ave"
+        "at": "W 34th St & 6th Ave"
       },
       "avoidSpottedM": 10,
-      "to": "W 34th St & 6th Ave"
-    },
-    {
-      "id": "o6b",
-      "type": "goto",
-      "text": "He hailed a cab: the Pennsylvania, 33rd",
-      "to": "loc.hotel_pennsylvania",
-      "radius": 30
+      "to": "loc.hotel_pennsylvania"
     },
     {
       "id": "o7",
@@ -141,7 +134,6 @@
       ],
       "breakDistanceM": 60,
       "safeZones": [
-        "loc.hotel_pennsylvania",
         "loc.herald_sq_store"
       ],
       "text": "Lisle's driver saw the camera. Lose him.",

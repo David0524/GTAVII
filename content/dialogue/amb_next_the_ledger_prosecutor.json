@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_next_the_ledger_prosecutor",
+  "context": "The day after 'The Ledger'. Two people on the street.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.evening_commuter",
+      "emotion": "plain",
+      "text": "Moving truck outside the law office, seven a.m.",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.office_cleaner",
+      "emotion": "plain",
+      "text": "I emptied the baskets. It was all confetti.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

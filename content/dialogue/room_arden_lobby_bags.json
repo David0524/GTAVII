@@ -1,0 +1,26 @@
+{
+  "id": "dlg.room_arden_lobby_bags",
+  "context": "The bellhop leans by the desk. The porter keeps his stool.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.hotel_bellhop",
+      "emotion": "wistful",
+      "text": "Man checks in with no bags, I make no money.",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.penn_porter",
+      "emotion": "wise",
+      "text": "Man checks in with no bags, he tips double on the way out.",
+      "voice": "man",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

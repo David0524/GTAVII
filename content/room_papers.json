@@ -1,5 +1,5 @@
 {
-  "_note": "Built by narrative/tools/build_sign_packs.py; edit there. Every name is invented. Papers for the Corwin and the rooms of M1 to M6. Finished art in assets/prompts/sources/interiors.json keeps its own text; these add to it. `when`: mission window, or always. `hand`: who wrote it or how it is printed. Korean lines need a native reader before release. Prices are 1974 estimates.",
+  "_note": "Built by narrative/tools/build_sign_packs.py; edit there. Every name is invented. Papers for the Corwin and the other story rooms: notices, racing forms and newspaper inside pages. A front page belongs to newspapers.json; the inside pages here fit any issue. Finished art in assets/prompts/sources/interiors.json keeps its own text; these add to it. `when`: mission window, or always. `hand`: who wrote it or how it is printed. Korean lines need a native reader before release. Prices are 1974 estimates.",
   "papers": [
     {
       "id": "paper.corwin.notice_sale",
@@ -1033,6 +1033,707 @@
       ],
       "when": "always",
       "hand": "typed"
+    },
+    {
+      "id": "paper.form.sixth",
+      "room": "interior.teletrack",
+      "kind": "racing form",
+      "where": "tacked by the windows, copies on the floor",
+      "sizeM": [
+        0.29,
+        0.4
+      ],
+      "text": [
+        "THE ALSO-RAN",
+        "DAILY RACING PAPER · 35¢",
+        "SIXTH RACE · AQUEDUCT · SIX FURLONGS",
+        "1  SECOND THOUGHTS . . . HAS THEM LATE",
+        "2  NINTH AVENUE LADY . . . LIKES A CROWD",
+        "3  BROWNOUT BABY . . . FADES AT NIGHT",
+        "4  KASTORIA ROSE . . . WELL DRESSED",
+        "5  UNION CARD . . . WALKED OFF LAST TIME",
+        "6  BAD PENNY . . . TURNS UP",
+        "OUR PICK: 2 - 4 - 6",
+        "OUR RECORD: DO NOT ASK"
+      ],
+      "when": "always",
+      "hand": "printed; someone has circled number 1, twice"
+    },
+    {
+      "id": "paper.form.eighth",
+      "room": "interior.teletrack",
+      "kind": "racing form",
+      "where": "on the ledge with the chained pencils",
+      "sizeM": [
+        0.29,
+        0.4
+      ],
+      "text": [
+        "THE ALSO-RAN",
+        "EIGHTH RACE · BELMONT · ONE MILE",
+        "1  LUCKY QUARTER . . . HEADS OR TAILS",
+        "2  GILDED LYRE . . . PLAYS THE SAME TUNE",
+        "3  HOT CO WIN . . . COLD SINCE MAY",
+        "4  RAINY THURSDAY . . . NEEDS RAIN",
+        "5  POP'S CORNER . . . NEVER LEAVES IT",
+        "THE TRACK IS FAST. THE HORSES VARY"
+      ],
+      "when": "always",
+      "hand": "printed"
+    },
+    {
+      "id": "paper.form.how_to",
+      "room": "interior.teletrack",
+      "kind": "notice",
+      "where": "beside window 3",
+      "sizeM": [
+        0.3,
+        0.4
+      ],
+      "text": [
+        "HOW TO BET",
+        "1. PICK A HORSE.",
+        "2. TELL THE WINDOW, NOT THE HORSE.",
+        "3. KEEP YOUR TICKET.",
+        "4. STOP KEEPING YOUR TICKET.",
+        "MINIMUM $2"
+      ],
+      "when": "always",
+      "hand": "typed"
+    },
+    {
+      "id": "paper.form.pencils",
+      "room": "interior.teletrack",
+      "kind": "notice",
+      "where": "over the pencil ledge",
+      "sizeM": [
+        0.24,
+        0.1
+      ],
+      "text": [
+        "THE CHAIN IS FOR THE PENCIL.",
+        "THE PENCIL IS FOR EVERYBODY."
+      ],
+      "when": "always",
+      "hand": "marker"
+    },
+    {
+      "id": "paper.form.shamrock",
+      "room": "interior.shamrock_rail",
+      "kind": "racing form",
+      "where": "folded on the bar by the last stool",
+      "sizeM": [
+        0.29,
+        0.2
+      ],
+      "text": [
+        "THE ALSO-RAN",
+        "YESTERDAY'S LOSERS, TODAY'S FAVORITES",
+        "INSIDE: A SYSTEM THAT WORKS (P. 6)",
+        "CORRECTION TO THE SYSTEM (P. 7)"
+      ],
+      "when": "always",
+      "hand": "printed; beer ring"
+    },
+    {
+      "id": "paper.page.classified",
+      "room": "interior.royal_cafeteria",
+      "kind": "newspaper page",
+      "where": "left on a window table",
+      "sizeM": [
+        0.29,
+        0.38
+      ],
+      "text": [
+        "THE DAILY TICKER · CLASSIFIED",
+        "ROOMS",
+        "W 40S. SUNNY. SOME WALLS. $28 WK.",
+        "W 31. QUIET MAN PREFERRED. WAS LOUD MAN'S.",
+        "HELP WANTED",
+        "WAITER, NIGHTS. MUST CARRY FOUR PLATES.",
+        "COUNTERMAN. MUST CARRY A TUNE. NO TENORS.",
+        "LOST",
+        "GREEN PARROT, VIC. NINTH AVE. SWEARS.",
+        "FOUND",
+        "GREEN PARROT. PLEASE. ANYBODY."
+      ],
+      "when": "always",
+      "hand": "printed"
+    },
+    {
+      "id": "paper.page.advice",
+      "room": "interior.corwin_lobby",
+      "kind": "newspaper page",
+      "where": "on the lobby table",
+      "sizeM": [
+        0.29,
+        0.38
+      ],
+      "text": [
+        "THE DAILY TICKER · DEAR MRS. BLUNT",
+        "DEAR MRS. BLUNT:",
+        "MY HUSBAND HAS NOT SPOKEN SINCE MARCH.",
+        "— PEACEFUL IN QUEENS",
+        "DEAR PEACEFUL:",
+        "DO NOTHING. TOUCH NOTHING.",
+        "DEAR MRS. BLUNT:",
+        "IS IT RUDE TO CORRECT MY LANDLORD?",
+        "— COLD IN CHELSEA",
+        "DEAR COLD: IN WRITING. KEEP A COPY."
+      ],
+      "when": "always",
+      "hand": "printed; Bernard has fixed a comma in red"
+    },
+    {
+      "id": "paper.page.weather",
+      "room": "interior.shamrock_rail",
+      "kind": "newspaper page",
+      "where": "under the bar's short leg",
+      "sizeM": [
+        0.29,
+        0.2
+      ],
+      "text": [
+        "THE DAILY TICKER · WEATHER",
+        "TODAY: HOT. TONIGHT: HOT, BUT DARK.",
+        "TOMORROW: SEE TODAY.",
+        "AIR: VISIBLE"
+      ],
+      "when": "June to August",
+      "hand": "printed"
+    },
+    {
+      "id": "paper.page.lineup",
+      "room": "interior.corwin_floor11",
+      "kind": "newspaper page",
+      "where": "taped inside 1112's closet door",
+      "sizeM": [
+        0.29,
+        0.38
+      ],
+      "text": [
+        "MANHATTAN EVENING DISPATCH · SHIPPING",
+        "ARRIVED: NOBODY YOU KNOW",
+        "SAILED: THE LAST OF THE GOOD COOKS",
+        "PIER 88 . . . EMPTY",
+        "PIER 90 . . . EMPTY",
+        "PIER 92 . . . FISHING, UNOFFICIAL"
+      ],
+      "when": "always",
+      "hand": "printed; Hollis has underlined PIER 90"
+    },
+    {
+      "id": "paper.corwin.water_off",
+      "room": "interior.corwin_lobby",
+      "kind": "house notice",
+      "where": "beside the elevator",
+      "sizeM": [
+        0.22,
+        0.28
+      ],
+      "text": [
+        "WATER WILL BE OFF",
+        "TUESDAY 9 TO 12.",
+        "HOT WATER WILL BE OFF",
+        "AS USUAL."
+      ],
+      "when": "M9 to M18",
+      "hand": "Gus, marker"
+    },
+    {
+      "id": "paper.corwin.power_order",
+      "room": "interior.corwin_basement",
+      "kind": "letter",
+      "where": "taped to the main panel",
+      "sizeM": [
+        0.21,
+        0.28
+      ],
+      "text": [
+        "CORWIN RESIDENTIAL ASSOCIATES",
+        "JULY 29, 1974",
+        "TO: BUILDING SUPERINTENDENT",
+        "ELECTRICAL UPGRADE, TWO DAYS.",
+        "SHUT DOWN ALL FLOORS AND THE LOBBY.",
+        "NO NOTICE TO TENANTS IS REQUIRED.",
+        "V. PRENTISS"
+      ],
+      "when": "M19",
+      "hand": "typed on letterhead"
+    },
+    {
+      "id": "paper.corwin.wake",
+      "room": "interior.corwin_lobby",
+      "kind": "card",
+      "where": "on the desk beside the radio",
+      "sizeM": [
+        0.2,
+        0.14
+      ],
+      "text": [
+        "WALTER HOLLIS",
+        "COOK, MERCHANT MARINE",
+        "COFFEE IS ON. SIT DOWN.",
+        "LEAVE THE RADIO PLAYING."
+      ],
+      "when": "M19 o7 to the end",
+      "hand": "Odessa, church hand"
+    },
+    {
+      "id": "paper.corwin.radio_night",
+      "room": "interior.corwin_lobby",
+      "kind": "house notice",
+      "where": "on the desk",
+      "sizeM": [
+        0.22,
+        0.16
+      ],
+      "text": [
+        "THE PRESIDENT AT NINE.",
+        "BRING YOUR OWN CHAIR.",
+        "NO CHEERING BEFORE HE FINISHES."
+      ],
+      "when": "M22",
+      "hand": "Bernard, typed"
+    },
+    {
+      "id": "paper.corwin.fire_watch",
+      "room": "interior.corwin_lobby",
+      "kind": "sign-up sheet",
+      "where": "over the mailboxes",
+      "sizeM": [
+        0.22,
+        0.36
+      ],
+      "text": [
+        "FIRE WATCH",
+        "10 TO 12 . . . B. OSTROW",
+        "12 TO 2 . . . M. SOTO",
+        "2 TO 4 . . . T. ARCE",
+        "4 TO 6 . . . O. PRUITT (I AM UP ANYWAY)",
+        "SEE SMOKE? YELL FIRST, WRITE LATER"
+      ],
+      "when": "M26 on",
+      "hand": "four different pens"
+    },
+    {
+      "id": "paper.corwin.march",
+      "room": "interior.corwin_lobby",
+      "kind": "notice",
+      "where": "street door, inside",
+      "sizeM": [
+        0.28,
+        0.4
+      ],
+      "text": [
+        "WE LIVE HERE",
+        "WALK WITH US",
+        "FRIDAY, AUGUST 23 · 10 A.M.",
+        "THIS DOOR TO HERALD SQUARE",
+        "COMFORTABLE SHOES. CLEAN LANGUAGE."
+      ],
+      "when": "M27 to M28",
+      "hand": "mimeograph, Bernard"
+    },
+    {
+      "id": "paper.corwin.after_march",
+      "room": "interior.corwin_lobby",
+      "kind": "card",
+      "where": "where the thirty-day notice hung",
+      "sizeM": [
+        0.2,
+        0.1
+      ],
+      "text": [
+        "THIS SPACE AVAILABLE."
+      ],
+      "when": "M28 on",
+      "hand": "Odessa, church hand"
+    },
+    {
+      "id": "paper.arden.linen",
+      "room": "interior.arden_lobby",
+      "kind": "house notice",
+      "where": "front desk",
+      "sizeM": [
+        0.22,
+        0.28
+      ],
+      "text": [
+        "CLEAN SHEETS MONDAY.",
+        "CLEAN TOWELS THURSDAY.",
+        "CLEAN GETAWAYS ARE EXTRA."
+      ],
+      "when": "always",
+      "hand": "typed"
+    },
+    {
+      "id": "paper.arden.phone",
+      "room": "interior.arden_lobby",
+      "kind": "notice",
+      "where": "over the pay phone",
+      "sizeM": [
+        0.2,
+        0.14
+      ],
+      "text": [
+        "THREE MINUTES.",
+        "HE IS NOT GOING TO CHANGE.",
+        "HANG UP."
+      ],
+      "when": "always",
+      "hand": "Rita, lipstick pencil"
+    },
+    {
+      "id": "paper.arden.lightbill",
+      "room": "interior.arden_lobby",
+      "kind": "house notice",
+      "where": "by the switch plate",
+      "sizeM": [
+        0.2,
+        0.14
+      ],
+      "text": [
+        "CANDLES ARE UNDER THE BAR.",
+        "MATCHES ARE A NICKEL."
+      ],
+      "when": "M15 on",
+      "hand": "Marcus, neat brush"
+    },
+    {
+      "id": "paper.hotel.banquet",
+      "room": "interior.pennsylvania_ballroom",
+      "kind": "events board",
+      "where": "by the ballroom doors",
+      "sizeM": [
+        0.6,
+        0.8
+      ],
+      "text": [
+        "TONIGHT — FRIDAY, JULY 19",
+        "FUR TRADES SUMMER DINNER",
+        "HEAD TABLE: MR. S. KALLIS",
+        "PLEASE CHECK ALL COATS.",
+        "YES, IN JULY."
+      ],
+      "when": "M15",
+      "hand": "slot letters"
+    },
+    {
+      "id": "paper.hotel.seating",
+      "room": "interior.pennsylvania_ballroom",
+      "kind": "list",
+      "where": "easel inside the door",
+      "sizeM": [
+        0.4,
+        0.6
+      ],
+      "text": [
+        "TABLE 1 . . . MINK",
+        "TABLE 2 . . . PERSIAN LAMB",
+        "TABLE 3 . . . FOX",
+        "TABLE 9 . . . RABBIT",
+        "TABLE 9 IS NOT NEAR THE KITCHEN.",
+        "TABLE 9 IS IN THE KITCHEN."
+      ],
+      "when": "M15",
+      "hand": "hand-lettered"
+    },
+    {
+      "id": "paper.hotel.brownout",
+      "room": "loc.hotel_pennsylvania",
+      "kind": "card",
+      "where": "elevator call plates",
+      "sizeM": [
+        0.18,
+        0.12
+      ],
+      "text": [
+        "ELEVATORS REST TONIGHT.",
+        "SO MAY YOU, ON ANY LANDING."
+      ],
+      "when": "M15 to M16",
+      "hand": "printed in a hurry"
+    },
+    {
+      "id": "paper.hotel.key_drop",
+      "room": "loc.hotel_pennsylvania",
+      "kind": "notice",
+      "where": "front desk",
+      "sizeM": [
+        0.22,
+        0.16
+      ],
+      "text": [
+        "LEAVE YOUR KEY.",
+        "LEAVE THE LAMP.",
+        "WE COUNT BOTH."
+      ],
+      "when": "always",
+      "hand": "printed"
+    },
+    {
+      "id": "paper.shamrock.tab",
+      "room": "interior.shamrock_rail",
+      "kind": "list",
+      "where": "behind the bar",
+      "sizeM": [
+        0.2,
+        0.3
+      ],
+      "text": [
+        "TABS",
+        "DOLAN . . . $14",
+        "THE 4 TO 12 . . . $61",
+        "C. MAYHEW . . . PAID",
+        "C. MAYHEW . . . PAID",
+        "C. MAYHEW . . . WHO KEEPS PAYING?"
+      ],
+      "when": "M7 to M22",
+      "hand": "bartender, pencil"
+    },
+    {
+      "id": "paper.shamrock.rules",
+      "room": "interior.shamrock_rail",
+      "kind": "sign",
+      "where": "over the till",
+      "sizeM": [
+        0.4,
+        0.16
+      ],
+      "text": [
+        "NO BADGES ON THE BAR.",
+        "NO GUNS ON THE BAR.",
+        "ELBOWS ARE FINE."
+      ],
+      "when": "always",
+      "hand": "painted board"
+    },
+    {
+      "id": "paper.royal.trays",
+      "room": "interior.royal_cafeteria",
+      "kind": "notice",
+      "where": "over the tray rail",
+      "sizeM": [
+        0.4,
+        0.2
+      ],
+      "text": [
+        "TAKE A TRAY. TAKE A TICKET.",
+        "LOSE THE TICKET, PAY $5.",
+        "NOBODY EATS $5."
+      ],
+      "when": "always",
+      "hand": "enamel"
+    },
+    {
+      "id": "paper.bank.brownout",
+      "room": "interior.bank_branch",
+      "kind": "notice",
+      "where": "brass stand at the door",
+      "sizeM": [
+        0.28,
+        0.36
+      ],
+      "text": [
+        "YOUR MONEY WAS SAFE",
+        "DURING FRIDAY'S BROWNOUT.",
+        "OUR CLOCKS WERE NOT.",
+        "PLEASE DISREGARD THE TIME."
+      ],
+      "when": "M16",
+      "hand": "typed"
+    },
+    {
+      "id": "paper.kallis.card",
+      "room": "interior.kallis_salon",
+      "kind": "card",
+      "where": "on the fitting mirror",
+      "sizeM": [
+        0.16,
+        0.12
+      ],
+      "text": [
+        "MADAM IS NEVER WARM.",
+        "MADAM IS WELL DRESSED."
+      ],
+      "when": "always",
+      "hand": "engraved"
+    },
+    {
+      "id": "paper.varelas.vault_rules",
+      "room": "interior.varelas_vault",
+      "kind": "notice",
+      "where": "inside the vault door",
+      "sizeM": [
+        0.3,
+        0.4
+      ],
+      "text": [
+        "40 DEGREES. ALWAYS.",
+        "SHUT THE DOOR.",
+        "COUNT THE COATS IN.",
+        "COUNT YOURSELF OUT. — Y.D."
+      ],
+      "when": "always",
+      "hand": "stencil"
+    },
+    {
+      "id": "paper.varelas.calendar",
+      "room": "interior.varelas_office",
+      "kind": "calendar",
+      "where": "Eleni's side of the glass",
+      "sizeM": [
+        0.3,
+        0.45
+      ],
+      "text": [
+        "ASHGROVE TRUST COMPANY",
+        "AUGUST 1974",
+        "COMPLIMENTS OF YOUR BANK"
+      ],
+      "when": "August",
+      "hand": "printed; Eleni has written THIS IS ALL WE GET FREE"
+    },
+    {
+      "id": "paper.varelas.napkin",
+      "room": "interior.varelas_office",
+      "kind": "note",
+      "where": "pinned to Eleni's lamp",
+      "sizeM": [
+        0.12,
+        0.12
+      ],
+      "text": [
+        "20 WOMEN × $5 × 52 WEEKS",
+        "× 7 YEARS",
+        "NOT ONE LATE.",
+        "ASK NIKOS WHEN WE WERE LAST NOT LATE."
+      ],
+      "when": "M17 on",
+      "hand": "Eleni, on a napkin"
+    },
+    {
+      "id": "paper.lisle.visitors",
+      "room": "interior.lisle_office",
+      "kind": "card",
+      "where": "on Marjorie's desk",
+      "sizeM": [
+        0.16,
+        0.1
+      ],
+      "text": [
+        "MR. LISLE IS IN CONFERENCE.",
+        "MR. LISLE IS ALWAYS IN CONFERENCE."
+      ],
+      "when": "M16 to M21",
+      "hand": "typed, M. Kell"
+    },
+    {
+      "id": "paper.gate.dress",
+      "room": "interior.iron_gate",
+      "kind": "card",
+      "where": "coat check",
+      "sizeM": [
+        0.2,
+        0.14
+      ],
+      "text": [
+        "GENTLEMEN WILL WEAR JACKETS.",
+        "WE LEND JACKETS.",
+        "WE REMEMBER WHO BORROWED."
+      ],
+      "when": "always",
+      "hand": "printed"
+    },
+    {
+      "id": "paper.hanyang.kye",
+      "room": "interior.hanyang_house",
+      "kind": "card",
+      "where": "back room door",
+      "sizeM": [
+        0.16,
+        0.12
+      ],
+      "text": [
+        "계 — 일요일",
+        "PRIVATE PARTY",
+        "TWELVE FAMILIES. ONE POT.",
+        "NOT THE SOUP POT"
+      ],
+      "when": "always",
+      "hand": "Mi-sook, neat"
+    },
+    {
+      "id": "paper.garage.dispatch",
+      "room": "interior.carriers_garage",
+      "kind": "notice",
+      "where": "on the dispatch booth",
+      "sizeM": [
+        0.3,
+        0.4
+      ],
+      "text": [
+        "UNIT 1 . . . ROLLING",
+        "UNIT 2 . . . ROLLING",
+        "UNIT 3 . . . LUNCH",
+        "UNIT 4 . . . DO NOT PUT ON THE RADIO"
+      ],
+      "when": "M24",
+      "hand": "chalk, Augie"
+    },
+    {
+      "id": "paper.clock.lost",
+      "room": "interior.grand_central_concourse",
+      "kind": "notice",
+      "where": "by the information booth",
+      "sizeM": [
+        0.3,
+        0.36
+      ],
+      "text": [
+        "LOST ARTICLES, LOWER LEVEL",
+        "UMBRELLAS . . . 212",
+        "TEETH . . . 4 SETS",
+        "TUBA . . . 1",
+        "PLEASE COME FOR THE TUBA"
+      ],
+      "when": "always",
+      "hand": "typed"
+    },
+    {
+      "id": "paper.penn.track_card",
+      "room": "interior.penn_station_concourse",
+      "kind": "notice",
+      "where": "on a column",
+      "sizeM": [
+        0.3,
+        0.4
+      ],
+      "text": [
+        "TRACK NUMBERS ARE POSTED",
+        "TEN MINUTES BEFORE DEPARTURE.",
+        "RUNNING IS PERMITTED",
+        "NINE MINUTES BEFORE."
+      ],
+      "when": "always",
+      "hand": "printed"
+    },
+    {
+      "id": "paper.station.token",
+      "room": "interior.herald_sq_station",
+      "kind": "notice",
+      "where": "on the token booth glass",
+      "sizeM": [
+        0.28,
+        0.14
+      ],
+      "text": [
+        "TOKENS 35¢",
+        "NO BILLS OVER $5. NO STORIES."
+      ],
+      "when": "always",
+      "hand": "marker"
     }
   ]
 }

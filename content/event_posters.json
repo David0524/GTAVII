@@ -266,7 +266,34 @@
       "issue": "news.w11_ledger_burned",
       "requires": {
         "all": [
+          "flag.ledger_burned",
+          "flag.corwin_sold_on"
+        ]
+      },
+      "text": [
+        "FRIDAY · TEN ROUNDS",
+        "BENNY 'THE BELL' OKORO",
+        "vs.",
+        "'IRON' EDDIE MALLORY",
+        "MADISON SQUARE GARDEN"
+      ],
+      "areas": [
+        "Penn Station",
+        "8th Ave, W 30th-34th Sts",
+        "7th Ave, W 31st-34th Sts",
+        "plywood hoardings, W 33rd St"
+      ]
+    },
+    {
+      "id": "poster.fight_w11_ledger_burned_corwin_open",
+      "kind": "fight",
+      "issue": "news.w11_ledger_burned_corwin_open",
+      "requires": {
+        "all": [
           "flag.ledger_burned"
+        ],
+        "none": [
+          "flag.corwin_sold_on"
         ]
       },
       "text": [

@@ -1,0 +1,26 @@
+{
+  "id": "dlg.room_corwin_floor11_ballgame",
+  "context": "A radio behind a door. Mr. Hollis has the ballgame on.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.sro_resident",
+      "emotion": "hopeful",
+      "text": "What inning?",
+      "voice": "man",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.sro_resident",
+      "emotion": "fond",
+      "text": "Hollis's wall says the seventh. He knocks twice for a run.",
+      "voice": "woman",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

@@ -29,8 +29,8 @@
     {
       "id": "o3",
       "type": "deliver",
-      "text": "Stand one, W 34th & 7th",
-      "to": "W 34th St & 7th Ave",
+      "text": "Stand one, W 36th & 7th",
+      "to": "W 36th St & 7th Ave",
       "item": "item.paper_bundle",
       "radius": 15
     },

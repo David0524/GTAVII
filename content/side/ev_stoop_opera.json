@@ -13,14 +13,6 @@
   ],
   "objectives": [
     {
-      "id": "o1",
-      "type": "goto",
-      "text": "The shouting on the stoop",
-      "to": "W 24th St & 9th Ave",
-      "radius": 25,
-      "note": "A couple (adults, 40s) on a tenement stoop, shouting about a lottery ticket. Neighbours hang out of every window."
-    },
-    {
       "id": "o2",
       "type": "dialogue",
       "text": "Step in, or keep walking",
@@ -30,7 +22,7 @@
   ],
   "fail": [],
   "checkpoints": [
-    "o1"
+    "o2"
   ],
   "rewards": {
     "text": "A laugh, and the block's goodwill (neighbors tip off the next police sweep)",

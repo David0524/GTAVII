@@ -43,8 +43,8 @@
     {
       "id": "o5",
       "type": "deliver",
-      "text": "Slips to Earl's stand",
-      "to": "W 35th St & 9th Ave",
+      "text": "Slips to Earl's stand, 42nd & Seventh",
+      "to": "loc.poole_shine",
       "item": "item.slips",
       "radius": 15
     }

@@ -13,13 +13,6 @@
   ],
   "objectives": [
     {
-      "id": "o1",
-      "type": "goto",
-      "text": "Corner Pocket, W 40th & 8th",
-      "to": "W 40th St & 8th Ave",
-      "radius": 20
-    },
-    {
       "id": "o2",
       "type": "dialogue",
       "text": "Meet the house hustler",
@@ -43,7 +36,7 @@
   ],
   "fail": [],
   "checkpoints": [
-    "o1"
+    "o2"
   ],
   "rewards": {
     "text": "Stakes",

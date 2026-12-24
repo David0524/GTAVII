@@ -1,0 +1,26 @@
+{
+  "id": "dlg.room_arden_lobby_convention",
+  "context": "Guests at a lobby table. Name tags still on.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.wholesaler",
+      "emotion": "pleased",
+      "text": "I told my wife the Commodore.",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.wholesaler",
+      "emotion": "worried",
+      "text": "I told mine Cleveland.",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

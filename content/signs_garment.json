@@ -837,6 +837,365 @@
         "30 DAYS, THEN THEY'RE MINE"
       ],
       "style": "awning"
+    },
+    {
+      "id": "shopsign.grosgrain_gus",
+      "name": "Grosgrain Gus",
+      "trade": "ribbons",
+      "street": "W 35th St",
+      "block": "7th-8th",
+      "storefront": "GROSGRAIN GUS · RIBBONS",
+      "wallSign": [
+        "GROSGRAIN GUS",
+        "RIBBONS",
+        "TIED UP TILL THURSDAY"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.stitchkowitz_embroidery",
+      "name": "Stitchkowitz Embroidery",
+      "trade": "embroidery",
+      "street": "W 35th St",
+      "block": "7th-8th",
+      "storefront": "STITCHKOWITZ EMBROIDERY",
+      "wallSign": [
+        "STITCHKOWITZ",
+        "EMBROIDERY",
+        "WE SPELL WHAT YOU WRITE"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.snipkin_shears",
+      "name": "Snipkin Shears",
+      "trade": "cutting tools",
+      "street": "W 35th St",
+      "block": "7th-8th",
+      "storefront": "SNIPKIN SHEARS · TABLES",
+      "wallSign": [
+        "SNIPKIN",
+        "SHEARS · CUTTING TABLES",
+        "COUNT YOUR FINGERS"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.ostrichman_feathers",
+      "name": "Ostrichman Feathers",
+      "trade": "feathers",
+      "street": "W 35th St",
+      "block": "7th-8th",
+      "storefront": "OSTRICHMAN FEATHERS",
+      "wallSign": [
+        "OSTRICHMAN",
+        "PLUMES · BOAS",
+        "THE BIRD GOT AWAY"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.close_enough_barbers",
+      "name": "Close Enough Barbers",
+      "trade": "barber",
+      "street": "W 35th St",
+      "block": "7th-8th",
+      "storefront": "CLOSE ENOUGH · BARBER",
+      "wallSign": [
+        "CLOSE ENOUGH",
+        "HAIRCUT $2.50",
+        "EARS EXTRA"
+      ],
+      "style": "awning"
+    },
+    {
+      "id": "shopsign.skinflinter_co",
+      "name": "Skinflinter & Co.",
+      "trade": "skins",
+      "street": "W 36th St",
+      "block": "7th-8th",
+      "storefront": "SKINFLINTER · SKINS",
+      "wallSign": [
+        "SKINFLINTER",
+        "LEATHER · SKINS",
+        "NO, THAT'S THE PRICE"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.headless_helen",
+      "name": "Headless Helen",
+      "trade": "dress forms",
+      "street": "W 36th St",
+      "block": "7th-8th",
+      "storefront": "HEADLESS HELEN DRESS FORMS",
+      "wallSign": [
+        "HEADLESS HELEN",
+        "DRESS FORMS",
+        "SHE NEVER COMPLAINS"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.odds_edelstein",
+      "name": "Odds & Edelstein",
+      "trade": "notions",
+      "street": "W 36th St",
+      "block": "7th-8th",
+      "storefront": "ODDS & EDELSTEIN · NOTIONS",
+      "wallSign": [
+        "ODDS & EDELSTEIN",
+        "NOTIONS",
+        "THE ODDS RETIRED"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.stogieman_cigars",
+      "name": "Stogieman Cigars",
+      "trade": "cigar store",
+      "street": "W 36th St",
+      "block": "7th-8th",
+      "storefront": "STOGIEMAN CIGARS · PAPERS",
+      "wallSign": [
+        "STOGIEMAN",
+        "CIGARS · PAPERS · CANDY"
+      ],
+      "style": "awning"
+    },
+    {
+      "id": "shopsign.crosshatchett_embroidery",
+      "name": "Crosshatchett Embroidery",
+      "trade": "embroidery",
+      "street": "W 36th St",
+      "block": "7th-8th",
+      "storefront": "CROSSHATCHETT · MONOGRAMS",
+      "wallSign": [
+        "CROSSHATCHETT",
+        "MONOGRAMS",
+        "MARRY SOMEONE WITH AN I"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.bindelbaumer_trim",
+      "name": "Bindelbaumer Trim",
+      "trade": "trimmings",
+      "street": "W 38th St",
+      "block": "7th-8th",
+      "storefront": "BINDELBAUMER · BIAS TAPE",
+      "wallSign": [
+        "BINDELBAUMER",
+        "BIAS TAPE · PIPING",
+        "WE ADMIT THE BIAS"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.petalovsky_silk_flowers",
+      "name": "Petalovsky Silk Flowers",
+      "trade": "silk flowers",
+      "street": "W 38th St",
+      "block": "7th-8th",
+      "storefront": "PETALOVSKY · SILK FLOWERS",
+      "wallSign": [
+        "PETALOVSKY",
+        "SILK FLOWERS",
+        "NEVER ALIVE. NEVER WILTS"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.half_yard_harry",
+      "name": "Half-Yard Harry",
+      "trade": "remnants",
+      "street": "W 38th St",
+      "block": "7th-8th",
+      "storefront": "HALF-YARD HARRY · REMNANTS",
+      "wallSign": [
+        "HALF-YARD HARRY",
+        "REMNANTS",
+        "MAKE A SMALLER DRESS"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.tongue_tied_shine",
+      "name": "Tongue Tied Shine",
+      "trade": "shoe shine",
+      "street": "W 38th St",
+      "block": "7th-8th",
+      "storefront": "TONGUE TIED · SHOE SHINE",
+      "wallSign": [
+        "TONGUE TIED",
+        "SHINE 50¢ · LACES"
+      ],
+      "style": "awning"
+    },
+    {
+      "id": "shopsign.the_short_sleeve",
+      "name": "The Short Sleeve",
+      "trade": "luncheonette",
+      "street": "W 38th St",
+      "block": "7th-8th",
+      "storefront": "THE SHORT SLEEVE · LUNCH",
+      "wallSign": [
+        "SHORT SLEEVE",
+        "SOUP · FRANKS · PIE"
+      ],
+      "style": "awning"
+    },
+    {
+      "id": "shopsign.moultman_feathers",
+      "name": "Moultman Feathers",
+      "trade": "feathers",
+      "street": "W 39th St",
+      "block": "7th-8th",
+      "storefront": "MOULTMAN · FEATHERS",
+      "wallSign": [
+        "MOULTMAN",
+        "FEATHERS · DOWN",
+        "SNEEZE OUTSIDE"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.sharplessly_grinding",
+      "name": "Sharplessly Grinding",
+      "trade": "scissors",
+      "street": "W 39th St",
+      "block": "7th-8th",
+      "storefront": "SHARPLESSLY · KNIVES GROUND",
+      "wallSign": [
+        "SHARPLESSLY",
+        "SCISSORS GROUND",
+        "YES, HE'S HEARD IT"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.kreplovsky_beading",
+      "name": "Kreplovsky Beading",
+      "trade": "beading",
+      "street": "W 39th St",
+      "block": "7th-8th",
+      "storefront": "KREPLOVSKY BEADING",
+      "wallSign": [
+        "KREPLOVSKY",
+        "BEADING BY HAND",
+        "WHOSE HAND, DON'T ASK"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.mostly_wool",
+      "name": "Mostly Wool",
+      "trade": "remnants",
+      "street": "W 39th St",
+      "block": "7th-8th",
+      "storefront": "MOSTLY WOOL · REMNANTS",
+      "wallSign": [
+        "MOSTLY WOOL",
+        "REMNANTS · ENDS"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.bownott_brothers",
+      "name": "Bownott Brothers",
+      "trade": "ribbons",
+      "street": "W 39th St",
+      "block": "7th-8th",
+      "storefront": "BOWNOTT BROS. · RIBBON",
+      "wallSign": [
+        "BOWNOTT BROS.",
+        "RIBBON · CORD · BRAID",
+        "BOW? NOT US. JUST RIBBON"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.levelmann_tables",
+      "name": "Levelmann Tables",
+      "trade": "cutting tables",
+      "street": "W 40th St",
+      "block": "7th-8th",
+      "storefront": "LEVELMANN CUTTING TABLES",
+      "wallSign": [
+        "LEVELMANN",
+        "CUTTING TABLES",
+        "THE FLOOR IS CROOKED"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.muskratsky_skins",
+      "name": "Muskratsky Skins",
+      "trade": "skins",
+      "street": "W 40th St",
+      "block": "7th-8th",
+      "storefront": "MUSKRATSKY · FURS & SKINS",
+      "wallSign": [
+        "MUSKRATSKY",
+        "FURS · SKINS",
+        "SEAL. MOSTLY"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.pincushion_pearl",
+      "name": "Pincushion Pearl",
+      "trade": "notions",
+      "street": "W 40th St",
+      "block": "7th-8th",
+      "storefront": "PINCUSHION PEARL · NOTIONS",
+      "wallSign": [
+        "PINCUSHION PEARL",
+        "PINS · NEEDLES · OPINIONS"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.figure_ate_forms",
+      "name": "Figure Ate Forms",
+      "trade": "dress forms",
+      "street": "W 40th St",
+      "block": "7th-8th",
+      "storefront": "FIGURE ATE · DRESS FORMS",
+      "wallSign": [
+        "FIGURE ATE",
+        "DRESS FORMS",
+        "ADJUSTABLE AFTER LUNCH"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.the_standing_room",
+      "name": "The Standing Room",
+      "trade": "lunch counter",
+      "street": "W 40th St",
+      "block": "7th-8th",
+      "storefront": "THE STANDING ROOM · LUNCH",
+      "wallSign": [
+        "STANDING ROOM",
+        "LUNCH 95¢",
+        "STOOLS ARE FOR CLOSERS"
+      ],
+      "style": "awning"
+    },
+    {
+      "id": "shopsign.ash_wednesday_cigars",
+      "name": "Ash Wednesday Cigars",
+      "trade": "cigar store",
+      "street": "W 40th St",
+      "block": "7th-8th",
+      "storefront": "ASH WEDNESDAY · CIGARS",
+      "wallSign": [
+        "ASH WEDNESDAY",
+        "CIGARS · PIPES",
+        "OPEN THURSDAYS TOO"
+      ],
+      "style": "awning"
     }
   ]
 }

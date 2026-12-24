@@ -99,6 +99,18 @@
       "text": "Forty thousand, Mrs. Pruitt. The bank. My wife. I'm sorry. October first."
     },
     {
+      "id": "l_sellk",
+      "speaker": "char.odessa_pruitt",
+      "emotion": "cold",
+      "text": "Your friend promised us forever. How long is that, in your trade?",
+      "requires": {
+        "all": [
+          "flag.ledger_kept"
+        ]
+      },
+      "if": "flag.ledger_kept"
+    },
+    {
       "id": "l_sell2",
       "speaker": "char.odessa_pruitt",
       "emotion": "cold",

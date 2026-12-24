@@ -1,0 +1,347 @@
+{
+  "_note": "Built by narrative/tools/lessons.py; edit there. The words of every help card: keys, pad and touch, with an optional second line. `when` is the moment it is first needed and `from` who can tell. `minute` is roughly when in the first hour (null = later). `off` = do not show it until that works.",
+  "rules": [
+    "One card at a time. The next waits until the last has been gone 20 s, unless it is about danger (witness, heat, wound, bribe, surrender, disarm).",
+    "Never while anybody in a scene or on the phone is speaking, a choice is open, or the police radio line is up.",
+    "Never for a control the player has already used. Using it closes the card.",
+    "At most three times each, never twice in a row. A card whose moment has passed is dropped, not kept for later.",
+    "On foot: no driving card. In a car: no cover, talk, phone, shop or crouch card.",
+    "A card shows the player's own key. If there is no key for it, show the touch line, never a control the player does not have."
+  ],
+  "lessons": [
+    {
+      "verb": "move",
+      "minute": 0,
+      "when": "the player has control for 4 s and has not moved",
+      "from": "ui",
+      "keys": "{move} to walk.",
+      "pad": "{move} to walk.",
+      "touch": "Drag on the left to walk."
+    },
+    {
+      "verb": "look",
+      "minute": 0,
+      "when": "the player has moved, and the view has not turned for 4 s",
+      "from": "ui",
+      "keys": "Move the mouse to look around.",
+      "pad": "{look} to look around.",
+      "touch": "Drag on the right to look around."
+    },
+    {
+      "verb": "talk",
+      "minute": 1,
+      "when": "somebody to talk to is within reach, and no car",
+      "from": "gameplay",
+      "keys": "Press {use} to talk.",
+      "pad": "Press {use} to talk.",
+      "touch": "Tap the button to talk."
+    },
+    {
+      "verb": "sprint",
+      "minute": 2,
+      "when": "20 m walked without running",
+      "from": "gameplay",
+      "keys": "Hold {sprint} to run.",
+      "pad": "Hold {sprint} to run.",
+      "touch": "Push to the rim to run."
+    },
+    {
+      "verb": "alt_talk",
+      "minute": 3,
+      "when": "a passer-by is within reach, no mission talk within 20 s",
+      "from": "gameplay",
+      "keys": "Hold {use} to mouth off.",
+      "pad": "Hold {use} to mouth off.",
+      "touch": "Hold the button to mouth off.",
+      "second": "New Yorkers mouth back."
+    },
+    {
+      "verb": "map",
+      "minute": 4,
+      "when": "the first walk ends, or 30 s without getting nearer the goal",
+      "from": "gameplay",
+      "keys": "Press {map} for the map.",
+      "pad": "Press {map} for the map.",
+      "touch": "Tap the small map to open it.",
+      "second": "The street signs are honest. Mostly."
+    },
+    {
+      "verb": "wait",
+      "minute": 10,
+      "when": "a step waits for an hour",
+      "from": "mission",
+      "keys": "Press {use} at the desk to wait.",
+      "pad": "Press {use} at the desk to wait.",
+      "touch": "Tap Wait to let the clock run.",
+      "second": "Shops close. Streets change."
+    },
+    {
+      "verb": "melee",
+      "minute": 11,
+      "when": "somebody hostile within 4 m",
+      "from": "gameplay",
+      "keys": "Press {melee} to punch.",
+      "pad": "Press {melee} to punch.",
+      "touch": "Tap to punch."
+    },
+    {
+      "verb": "disarm",
+      "minute": 12,
+      "when": "a gun is held on the player within 5 m",
+      "from": "gameplay",
+      "keys": "Hold {melee}: a heavy blow frees the gun.",
+      "pad": "Hold {melee}: a heavy blow frees the gun.",
+      "touch": "Hold to punch hard. It frees the gun.",
+      "second": "Stagger them first."
+    },
+    {
+      "verb": "heavy",
+      "minute": 12,
+      "when": "two light blows have landed",
+      "from": "gameplay",
+      "keys": "Hold {melee} for a heavy blow.",
+      "pad": "Hold {melee} for a heavy blow.",
+      "touch": "Hold for a heavy blow.",
+      "second": "It opens a guard."
+    },
+    {
+      "verb": "witness",
+      "minute": 13,
+      "when": "a witness sets off for a call box",
+      "from": "gameplay",
+      "keys": "A witness is running for the call box.",
+      "pad": "A witness is running for the call box.",
+      "touch": "A witness is running for the call box.",
+      "second": "Lean on them, pay them, or let them call."
+    },
+    {
+      "verb": "heat",
+      "minute": 14,
+      "when": "the police are looking for the player for the first time",
+      "from": "gameplay",
+      "keys": "Get out of their sight. Stay out.",
+      "pad": "Get out of their sight. Stay out.",
+      "touch": "Get out of their sight. Stay out.",
+      "second": "Corners, doorways, a change of clothes."
+    },
+    {
+      "verb": "save",
+      "minute": 15,
+      "when": "the first mission has ended and its card is gone",
+      "from": "ui",
+      "keys": "The game saves itself as you go.",
+      "pad": "The game saves itself as you go.",
+      "touch": "The game saves itself as you go.",
+      "second": "Your own copy: pause, System, Saves."
+    },
+    {
+      "verb": "wound",
+      "minute": 16,
+      "when": "bleeding, and no fight for 3 s",
+      "from": "gameplay",
+      "keys": "You're bleeding. Use the gauze: {inventory}.",
+      "pad": "You're bleeding. Use the gauze: {inventory}.",
+      "touch": "You're bleeding. Use the gauze: Pockets.",
+      "second": "No gauze? A hot plate at a diner does it."
+    },
+    {
+      "verb": "bribe",
+      "minute": 17,
+      "when": "an officer has stopped the player, who has $10",
+      "from": "gameplay",
+      "keys": "Press {use} to offer the cop money.",
+      "pad": "Press {use} to offer the cop money.",
+      "touch": "Tap Pay off to offer the cop money.",
+      "second": "Some take it. Some take offense."
+    },
+    {
+      "verb": "surrender",
+      "minute": 17,
+      "when": "an officer has stopped the player, who has less than $10",
+      "from": "gameplay",
+      "keys": "Press {use} to put your hands up.",
+      "pad": "Press {use} to put your hands up.",
+      "touch": "Tap Hands up.",
+      "second": "A night in the tank. Not the river."
+    },
+    {
+      "verb": "elevator",
+      "minute": 20,
+      "when": "at an elevator door, a step leads upstairs",
+      "from": "gameplay",
+      "keys": "Press {use} at the elevator.",
+      "pad": "Press {use} at the elevator.",
+      "touch": "Tap the button at the elevator.",
+      "second": "It gets there. Don't rush it."
+    },
+    {
+      "verb": "pick_up",
+      "minute": 22,
+      "when": "a gun on the ground within 4 m",
+      "from": "gameplay",
+      "keys": "Press {use} to pick up the gun.",
+      "pad": "Press {use} to pick up the gun.",
+      "touch": "Tap the button to pick up the gun.",
+      "second": "Before somebody else does."
+    },
+    {
+      "verb": "enter_car",
+      "minute": 29,
+      "when": "a step needs a car, and one is near",
+      "from": "mission",
+      "keys": "Press {vehicle} by the door to get in.",
+      "pad": "Press {vehicle} by the door to get in.",
+      "touch": "Tap the button by the door to get in."
+    },
+    {
+      "verb": "drive",
+      "minute": 29,
+      "when": "in the driver's seat for the first time",
+      "from": "gameplay",
+      "keys": "W for gas. S to brake, then reverse.",
+      "pad": "Right trigger for gas, left to brake.",
+      "touch": "Slide up the pedal for more gas.",
+      "second": "Avenues run one way. Check the arrows."
+    },
+    {
+      "verb": "exit",
+      "minute": 32,
+      "when": "the car stops where a step ends on foot",
+      "from": "gameplay",
+      "keys": "Press {vehicle} to get out.",
+      "pad": "Press {vehicle} to get out.",
+      "touch": "Tap Exit to get out."
+    },
+    {
+      "verb": "shop",
+      "minute": 40,
+      "when": "outside an open shop with money in hand, no mission step close",
+      "from": "gameplay",
+      "keys": "Go in and talk to the counter to buy.",
+      "pad": "Go in and talk to the counter to buy.",
+      "touch": "Go in and talk to the counter to buy.",
+      "second": "Cash only. Hours on the door."
+    },
+    {
+      "verb": "follow",
+      "minute": 45,
+      "when": "a step says follow",
+      "from": "mission",
+      "keys": "Keep them in sight. Not too close.",
+      "pad": "Keep them in sight. Not too close.",
+      "touch": "Keep them in sight. Not too close.",
+      "second": "Let the crowd hide you."
+    },
+    {
+      "verb": "crouch",
+      "minute": 60,
+      "when": "a step says stay unseen",
+      "from": "mission",
+      "keys": "Press {crouch} to stay low.",
+      "pad": "Press {crouch} to stay low.",
+      "touch": "Tap Crouch to stay low.",
+      "second": "Hang back. Let them lead."
+    },
+    {
+      "verb": "photo",
+      "minute": 62,
+      "when": "a step asks for a picture",
+      "from": "mission",
+      "keys": "Turn to frame it, then press {use}.",
+      "pad": "Turn to frame it, then press {use}.",
+      "touch": "Frame it, then tap the shutter.",
+      "second": "Too far is a blur. Too close is caught."
+    },
+    {
+      "verb": "phone",
+      "minute": null,
+      "when": "at a payphone with a dime, no mission step close",
+      "from": "gameplay",
+      "keys": "Press {use} at a phone booth. A dime.",
+      "pad": "Press {use} at a phone booth. A dime.",
+      "touch": "Tap Phone at a booth. A dime.",
+      "second": "Only people whose number you have."
+    },
+    {
+      "verb": "cab",
+      "minute": null,
+      "when": "a cab phoned for has stopped",
+      "from": "gameplay",
+      "keys": "Your cab is at the curb, light on.",
+      "pad": "Your cab is at the curb, light on.",
+      "touch": "Your cab is at the curb, light on.",
+      "second": "It won't wait all night.",
+      "off": "a phoned cab stops, but gameplay's boardCab is called by nobody, so the player cannot get in"
+    },
+    {
+      "verb": "subway",
+      "minute": null,
+      "when": "at a subway entrance, no mission step close",
+      "from": "gameplay",
+      "keys": "Take the stairs. A token is 35 cents.",
+      "pad": "Take the stairs. A token is 35 cents.",
+      "touch": "Take the stairs. A token is 35 cents.",
+      "second": "Nobody looks for you down there.",
+      "off": "nothing in the game sends UI's `travel` event, so no entrance opens (playtest saw the same)"
+    },
+    {
+      "verb": "lock_on",
+      "minute": null,
+      "when": "a gun in the player's hand",
+      "from": "gameplay",
+      "keys": "Hold {aim} to aim. Then {fire}.",
+      "pad": "Hold {aim} to aim. Then {fire}.",
+      "touch": "Tap a target to aim. Then Fire.",
+      "second": "Everybody hears a gun."
+    },
+    {
+      "verb": "reload",
+      "minute": null,
+      "when": "the gun is empty",
+      "from": "gameplay",
+      "keys": "Press {reload} to reload.",
+      "pad": "Press {reload} to reload.",
+      "touch": "Tap Reload.",
+      "second": "Six shots. Count them."
+    },
+    {
+      "verb": "cover",
+      "minute": null,
+      "when": "shot at, on foot, a wall or car within 2 m",
+      "from": "gameplay",
+      "keys": "Press {cover} to take cover.",
+      "pad": "Press {cover} to take cover.",
+      "touch": "Tap Cover by a wall or a car.",
+      "second": "Brick stops bullets. Glass doesn't."
+    },
+    {
+      "verb": "weapons",
+      "minute": null,
+      "when": "a second weapon is in the player's pockets",
+      "from": "gameplay",
+      "keys": "Hold {weaponSelect} to change what you hold.",
+      "pad": "Hold {weaponSelect} to change what you hold.",
+      "touch": "Hold the weapon button to change it."
+    },
+    {
+      "verb": "sleep",
+      "minute": null,
+      "when": "at the lead's own bed",
+      "from": "gameplay",
+      "keys": "Press {use} at your bed to sleep.",
+      "pad": "Press {use} at your bed to sleep.",
+      "touch": "Tap Sleep at your bed.",
+      "second": "It heals you. You pick the hour."
+    },
+    {
+      "verb": "lead",
+      "minute": null,
+      "when": "the first time another lead may be played freely",
+      "from": "ui",
+      "keys": "Pause to change who you play.",
+      "pad": "Pause to change who you play.",
+      "touch": "Pause to change who you play.",
+      "second": "They get on with their lives without you."
+    }
+  ]
+}

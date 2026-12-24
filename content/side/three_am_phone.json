@@ -12,13 +12,6 @@
   ],
   "objectives": [
     {
-      "id": "o1",
-      "type": "goto",
-      "text": "The payphone, W 33rd & 8th",
-      "to": "W 33rd St & 8th Ave",
-      "radius": 20
-    },
-    {
       "id": "o2",
       "type": "wait",
       "text": "Wait for the three o'clock ring",

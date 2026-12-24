@@ -1,0 +1,632 @@
+{
+  "_note": "Built by narrative/tools/build_sign_packs.py; edit there. Every name is invented. Broadway and Seventh Ave round Times Square, sidewalk to roof; add to signs_deuce.json and the three giant signs in times_square.json. Sorted by `kind`; `height` is where on a front that kind belongs. `text`: sign lines, first largest. `small`: the marquee board, poster line, window card or, for roof signs, walls and posters, the size or the age and make. Which building carries which sign is the exteriors team's choice. A film goes on one marquee only.",
+  "signs": [
+    {
+      "id": "square.the_solitaire",
+      "kind": "theater",
+      "height": "marquee and vertical sign",
+      "text": [
+        "SOLITAIRE"
+      ],
+      "small": "LOGE SEATS $3 · BRING A SWEATER",
+      "look": "1920s palace, vertical sign with chaser bulbs, wide canopy"
+    },
+    {
+      "id": "square.the_marigold",
+      "kind": "theater",
+      "height": "marquee and vertical sign",
+      "text": [
+        "MARIGOLD"
+      ],
+      "small": "FIRST RUN · FIRST TWELVE ROWS CLOSED",
+      "look": "gold sheet metal, half the bulbs out"
+    },
+    {
+      "id": "square.the_bellwether",
+      "kind": "theater",
+      "height": "marquee and vertical sign",
+      "text": [
+        "BELLWETHER"
+      ],
+      "small": "RESERVED SEATS · RESERVED STAFF",
+      "look": "white porcelain, red script, the cleanest front here"
+    },
+    {
+      "id": "square.the_little_encore",
+      "kind": "theater",
+      "height": "marquee and vertical sign",
+      "text": [
+        "LITTLE ENCORE"
+      ],
+      "small": "ART FILMS · ACTUAL ART IN LOBBY",
+      "look": "small black glass front, white letters"
+    },
+    {
+      "id": "square.the_man_from_the_ninth_floor",
+      "kind": "film",
+      "height": "marquee face and one-sheet",
+      "text": [
+        "THE MAN FROM FLOOR NINE"
+      ],
+      "small": "He took the stairs. They took the elevator.",
+      "look": "thriller, blue and black"
+    },
+    {
+      "id": "square.dynamite_in_d_minor",
+      "kind": "film",
+      "height": "marquee face and one-sheet",
+      "text": [
+        "DYNAMITE IN D MINOR"
+      ],
+      "small": "The last note is loud.",
+      "look": "crime, brass section in silhouette"
+    },
+    {
+      "id": "square.the_ferry_to_nowhere",
+      "kind": "film",
+      "height": "marquee face and one-sheet",
+      "text": [
+        "FERRY TO NOWHERE"
+      ],
+      "small": "Five hundred aboard. One lifejacket.",
+      "look": "disaster, big painted wave"
+    },
+    {
+      "id": "square.my_aunt_the_getaway",
+      "kind": "film",
+      "height": "marquee face and one-sheet",
+      "text": [
+        "MY AUNT THE GETAWAY"
+      ],
+      "small": "She drives at one speed: gone.",
+      "look": "comedy, yellow, a woman of seventy at the wheel"
+    },
+    {
+      "id": "square.eleven_angry_cousins",
+      "kind": "film",
+      "height": "marquee face and one-sheet",
+      "text": [
+        "ELEVEN ANGRY COUSINS"
+      ],
+      "small": "The wedding is over. The bill is not.",
+      "look": "crime, a long dinner table"
+    },
+    {
+      "id": "square.the_senator_is_asleep",
+      "kind": "film",
+      "height": "marquee face and one-sheet",
+      "text": [
+        "THE SENATOR IS ASLEEP"
+      ],
+      "small": "Do not wake him. Do not let him talk.",
+      "look": "political thriller, a lamp and a phone"
+    },
+    {
+      "id": "square.snow_on_the_parkway",
+      "kind": "film",
+      "height": "marquee face and one-sheet",
+      "text": [
+        "SNOW ON THE PARKWAY"
+      ],
+      "small": "Two strangers. One heater.",
+      "look": "romance, soft white, needs a handkerchief"
+    },
+    {
+      "id": "square.mister_tremont",
+      "kind": "film",
+      "height": "marquee face and one-sheet",
+      "text": [
+        "MISTER TREMONT"
+      ],
+      "small": "He owes nobody. He's collecting.",
+      "look": "action, a man in a long leather coat, uptown roofs"
+    },
+    {
+      "id": "square.the_lizard_was_innocent",
+      "kind": "film",
+      "height": "marquee face and one-sheet",
+      "text": [
+        "LIZARD WAS INNOCENT"
+      ],
+      "small": "The people were not.",
+      "look": "monster, courtroom sketch style"
+    },
+    {
+      "id": "square.intermission_for_murder",
+      "kind": "film",
+      "height": "marquee face and one-sheet",
+      "text": [
+        "INTERMISSION FOR MURDER"
+      ],
+      "small": "Popcorn. Scream. Popcorn.",
+      "look": "mystery, theater curtain"
+    },
+    {
+      "id": "square.sirloin_lane",
+      "kind": "blade",
+      "height": "second to fourth floor, hung over the sidewalk",
+      "text": [
+        "STEAKS"
+      ],
+      "small": "SIRLOIN LANE · $1.89 WITH POTATO",
+      "look": "red neon, a flame that flickers in two steps"
+    },
+    {
+      "id": "square.night_owl_drugs",
+      "kind": "blade",
+      "height": "second to fourth floor, hung over the sidewalk",
+      "text": [
+        "DRUGS"
+      ],
+      "small": "OPEN ALL NIGHT · SO ARE YOU",
+      "look": "green neon, white rim"
+    },
+    {
+      "id": "square.hotel_tremaine",
+      "kind": "blade",
+      "height": "second to fourth floor, hung over the sidewalk",
+      "text": [
+        "HOTEL"
+      ],
+      "small": "TREMAINE · 200 ROOMS · 90 BATHS",
+      "look": "red neon, the T stays dark"
+    },
+    {
+      "id": "square.dance_hall",
+      "kind": "blade",
+      "height": "second to fourth floor, hung over the sidewalk",
+      "text": [
+        "DANCING"
+      ],
+      "small": "THE BALLROOM LOFT · ADULTS · 2ND FLOOR",
+      "look": "pink neon, two shoes that trade places"
+    },
+    {
+      "id": "square.billiards",
+      "kind": "blade",
+      "height": "second to fourth floor, hung over the sidewalk",
+      "text": [
+        "BILLIARDS"
+      ],
+      "small": "THREE FLIGHTS UP · WORTH TWO",
+      "look": "blue neon, one white ball"
+    },
+    {
+      "id": "square.orange_drink",
+      "kind": "blade",
+      "height": "second to fourth floor, hung over the sidewalk",
+      "text": [
+        "COLD DRINKS"
+      ],
+      "small": "THE ORANGE HOUR · 25¢",
+      "look": "orange bulbs, a glass that fills in four steps"
+    },
+    {
+      "id": "square.chop_house",
+      "kind": "blade",
+      "height": "second to fourth floor, hung over the sidewalk",
+      "text": [
+        "CHOPS"
+      ],
+      "small": "DELANCEY'S OTHER BROTHER",
+      "look": "amber neon, 1940s script"
+    },
+    {
+      "id": "square.bar_sign",
+      "kind": "blade",
+      "height": "second to fourth floor, hung over the sidewalk",
+      "text": [
+        "BAR"
+      ],
+      "small": "THE UNDERSTUDY · ACTORS SERVED LAST",
+      "look": "plain red neon, BAR only"
+    },
+    {
+      "id": "square.wigs_sign",
+      "kind": "blade",
+      "height": "second to fourth floor, hung over the sidewalk",
+      "text": [
+        "WIGS"
+      ],
+      "small": "TOP OF THE HEAD · 2ND FLOOR",
+      "look": "painted sheet metal, a hatbox shape"
+    },
+    {
+      "id": "square.passport_sign",
+      "kind": "blade",
+      "height": "second to fourth floor, hung over the sidewalk",
+      "text": [
+        "PASSPORTS"
+      ],
+      "small": "PHOTOS WHILE YOU REGRET IT",
+      "look": "yellow painted board, black letters"
+    },
+    {
+      "id": "square.locksmith_sign",
+      "kind": "blade",
+      "height": "second to fourth floor, hung over the sidewalk",
+      "text": [
+        "KEYS"
+      ],
+      "small": "LOCKED OUT? SO WAS THE BURGLAR",
+      "look": "painted sheet metal key, one tooth missing"
+    },
+    {
+      "id": "square.moribund_oil",
+      "kind": "roof sign",
+      "height": "roof",
+      "text": [
+        "MORIBUND OIL",
+        "WE'RE NOT OUT"
+      ],
+      "small": "roof frame, about 14 x 6 m",
+      "look": "a red lamp over the last word; on alternate weeks it reads WE'RE OUT"
+    },
+    {
+      "id": "square.ambletrak_roof",
+      "kind": "roof sign",
+      "height": "roof",
+      "text": [
+        "AMBLETRAK",
+        "IT GETS THERE"
+      ],
+      "small": "roof frame, about 16 x 6 m",
+      "look": "a train of white bulbs crosses, stops halfway, goes on"
+    },
+    {
+      "id": "square.crony_roof",
+      "kind": "roof sign",
+      "height": "roof",
+      "text": [
+        "OLD CRONY BOURBON",
+        "YOU KNOW A GUY"
+      ],
+      "small": "roof frame, about 12 x 9 m",
+      "look": "amber glass, a bulb bottle that pours for six seconds"
+    },
+    {
+      "id": "square.pepup_roof",
+      "kind": "roof sign",
+      "height": "roof",
+      "text": [
+        "PEP-UP COLA",
+        "SIT DOWN LATER"
+      ],
+      "small": "roof frame, about 12 x 8 m",
+      "look": "red and white, a bottle cap that spins"
+    },
+    {
+      "id": "square.furnished_rooms",
+      "kind": "painted wall",
+      "height": "upper side wall",
+      "text": [
+        "FURNISHED ROOMS",
+        "HOT WATER",
+        "BY APPOINTMENT"
+      ],
+      "small": "ghost, 1930s",
+      "look": "white on brown brick"
+    },
+    {
+      "id": "square.gents_hats",
+      "kind": "painted wall",
+      "height": "upper side wall",
+      "text": [
+        "GENTS' HATS",
+        "BLOCKED WHILE YOU WAIT",
+        "BAREHEADED"
+      ],
+      "small": "ghost, 1920s",
+      "look": "black shadow letters"
+    },
+    {
+      "id": "square.vaudeville",
+      "kind": "painted wall",
+      "height": "upper side wall",
+      "text": [
+        "VAUDEVILLE",
+        "12 ACTS",
+        "8 OF THEM GOOD"
+      ],
+      "small": "ghost, 1910s",
+      "look": "only the first line still reads from the street"
+    },
+    {
+      "id": "square.scenery",
+      "kind": "painted wall",
+      "height": "upper side wall",
+      "text": [
+        "HARGREAVE SCENERY CO.",
+        "CASTLES · FORESTS",
+        "PARLORS TO LET"
+      ],
+      "small": "faded, 1940s",
+      "look": "blue ground, white block letters"
+    },
+    {
+      "id": "square.costume",
+      "kind": "painted wall",
+      "height": "upper side wall",
+      "text": [
+        "ROUNDTREE COSTUME",
+        "KINGS, MAIDS, BEARS",
+        "2 DAY RENTAL"
+      ],
+      "small": "faded, 1950s",
+      "look": "a crown over the first line"
+    },
+    {
+      "id": "square.dance_studio",
+      "kind": "painted wall",
+      "height": "upper side wall",
+      "text": [
+        "LEARN TO TAP",
+        "ADULT CLASSES",
+        "DOWNSTAIRS HAS ASKED",
+        "US TO STOP"
+      ],
+      "small": "fresh paint",
+      "look": "red on cream"
+    },
+    {
+      "id": "square.piano_wall",
+      "kind": "painted wall",
+      "height": "upper side wall",
+      "text": [
+        "PIANOS",
+        "TUNED · MOVED",
+        "MOVED AGAIN"
+      ],
+      "small": "faded, 1940s",
+      "look": "cream letters, a keyboard along the bottom"
+    },
+    {
+      "id": "square.agent_window",
+      "kind": "second floor window",
+      "height": "second and third floor glass",
+      "text": [
+        "SID LOWENTHAL · THEATRICAL AGENT"
+      ],
+      "small": "DON'T CALL HIM. HE MEANS IT",
+      "look": "gold leaf on glass, two letters gone"
+    },
+    {
+      "id": "square.voice_window",
+      "kind": "second floor window",
+      "height": "second and third floor glass",
+      "text": [
+        "MADAME ORLOVA · VOICE"
+      ],
+      "small": "FROM THE DIAPHRAGM. NOT FROM THE NOSE",
+      "look": "black paint, neat hand"
+    },
+    {
+      "id": "square.sheet_music_window",
+      "kind": "second floor window",
+      "height": "second and third floor glass",
+      "text": [
+        "FLATTED FIFTH · SHEET MUSIC"
+      ],
+      "small": "TRANSPOSED WHILE YOU HUM",
+      "look": "painted staff across three windows"
+    },
+    {
+      "id": "square.karate_window",
+      "kind": "second floor window",
+      "height": "second and third floor glass",
+      "text": [
+        "IRON SLIPPER KARATE"
+      ],
+      "small": "FIRST LESSON FREE. FIRST FALL TOO",
+      "look": "red letters, a bare foot"
+    },
+    {
+      "id": "square.tailor_window",
+      "kind": "second floor window",
+      "height": "second and third floor glass",
+      "text": [
+        "QUICK CHANGE TAILOR"
+      ],
+      "small": "PANTS PRESSED WHILE YOU HIDE",
+      "look": "white letters, a paper screen behind"
+    },
+    {
+      "id": "square.palm_window",
+      "kind": "second floor window",
+      "height": "second and third floor glass",
+      "text": [
+        "SISTER ODESSA · READINGS"
+      ],
+      "small": "SHE KNEW YOU'D LOOK UP",
+      "look": "red bulb in the window, a painted palm"
+    },
+    {
+      "id": "square.answering_window",
+      "kind": "second floor window",
+      "height": "second and third floor glass",
+      "text": [
+        "STAGE DOOR ANSWERING SERVICE"
+      ],
+      "small": "NOBODY CALLED. SORRY",
+      "look": "small gold letters"
+    },
+    {
+      "id": "square.print_window",
+      "kind": "second floor window",
+      "height": "second and third floor glass",
+      "text": [
+        "HEADLINE JOB PRINTING"
+      ],
+      "small": "YOUR NAME IN A HEADLINE, 75¢",
+      "look": "wood type, black and red"
+    },
+    {
+      "id": "square.dubbing_window",
+      "kind": "second floor window",
+      "height": "second and third floor glass",
+      "text": [
+        "TWO TONGUES DUBBING"
+      ],
+      "small": "LIPS STOP. WORDS DON'T",
+      "look": "white letters, a film strip painted round the glass"
+    },
+    {
+      "id": "square.souvenir",
+      "kind": "shop front",
+      "height": "sidewalk to the first cornice",
+      "text": [
+        "BIG APPLESAUCE GIFTS"
+      ],
+      "small": "LIBERTY, 6 SIZES. ALL LEAN",
+      "look": "crowded window, pennants, snow globes"
+    },
+    {
+      "id": "square.luggage",
+      "kind": "shop front",
+      "height": "sidewalk to the first cornice",
+      "text": [
+        "ONE WAY LUGGAGE"
+      ],
+      "small": "LEAVING SALE. WHO ISN'T",
+      "look": "cases stacked to the ceiling"
+    },
+    {
+      "id": "square.tickets",
+      "kind": "shop front",
+      "height": "sidewalk to the first cornice",
+      "text": [
+        "NOSEBLEED TICKETS"
+      ],
+      "small": "TWO ON THE AISLE. WHICH SHOW?",
+      "look": "a booth, chalkboard of shows"
+    },
+    {
+      "id": "square.novelties",
+      "kind": "shop front",
+      "height": "sidewalk to the first cornice",
+      "text": [
+        "SNEEZE & SONS NOVELTIES"
+      ],
+      "small": "RUBBER CHICKEN 79¢. FRESH",
+      "look": "masks, card tricks, whoopee cushions"
+    },
+    {
+      "id": "square.newspapers",
+      "kind": "shop front",
+      "height": "sidewalk to the first cornice",
+      "text": [
+        "OUT OF TOWN PAPERS"
+      ],
+      "small": "YOUR HOMETOWN. STILL THERE",
+      "look": "racks to the curb, one bare bulb"
+    },
+    {
+      "id": "square.shirts",
+      "kind": "shop front",
+      "height": "sidewalk to the first cornice",
+      "text": [
+        "COLLAR & HOLLER"
+      ],
+      "small": "LOUD, LOUDER, FINAL SALE",
+      "look": "wide collars on headless forms"
+    },
+    {
+      "id": "square.cameras",
+      "kind": "shop front",
+      "height": "sidewalk to the first cornice",
+      "text": [
+        "FLASH IN THE PAN"
+      ],
+      "small": "IF IT'S IN THE WINDOW, IT WORKED",
+      "look": "price cards on every camera"
+    },
+    {
+      "id": "square.nuts",
+      "kind": "shop front",
+      "height": "sidewalk to the first cornice",
+      "text": [
+        "HOT CASHEW HARRIET"
+      ],
+      "small": "SHE ROASTS. YOU PAY",
+      "look": "copper kettle in the window, steam"
+    },
+    {
+      "id": "square.records",
+      "kind": "shop front",
+      "height": "sidewalk to the first cornice",
+      "text": [
+        "SPIN CYCLE RECORDS"
+      ],
+      "small": "NOW PLAYING: TOO LOUD",
+      "look": "speaker over the door"
+    },
+    {
+      "id": "square.books",
+      "kind": "shop front",
+      "height": "sidewalk to the first cornice",
+      "text": [
+        "BACK ROOM BOOKS"
+      ],
+      "small": "ADULTS ONLY. THE FRONT IS COOKBOOKS",
+      "look": "painted-over glass, a plain card"
+    },
+    {
+      "id": "square.juice_stand",
+      "kind": "shop front",
+      "height": "sidewalk to the first cornice",
+      "text": [
+        "THE LONG STRAW"
+      ],
+      "small": "COCONUT 30¢. NO COCONUTS SEEN",
+      "look": "a counter open to the street, paper palm trees"
+    },
+    {
+      "id": "square.lost_dog_act",
+      "kind": "wall poster",
+      "height": "hoardings, doors and boarded fronts",
+      "text": [
+        "MISSING: ONE DOG ACT",
+        "4 POODLES, 1 LADDER",
+        "ASK AT STAGE DOOR"
+      ],
+      "small": "hand-lettered, taped",
+      "look": "on hoardings and stage doors"
+    },
+    {
+      "id": "square.revival_bill",
+      "kind": "wall poster",
+      "height": "hoardings, doors and boarded fronts",
+      "text": [
+        "THE BUTLER'S OTHER WIFE",
+        "A PLAY IN THREE ACTS",
+        "STAY FOR TWO"
+      ],
+      "small": "two-color window card",
+      "look": "on hoardings"
+    },
+    {
+      "id": "square.wrestling_bill",
+      "kind": "wall poster",
+      "height": "hoardings, doors and boarded fronts",
+      "text": [
+        "WRESTLING",
+        "THE DENTIST VS. BIG MERCY",
+        "NO TEETH PULLED"
+      ],
+      "small": "red and yellow block print",
+      "look": "in rows of four"
+    },
+    {
+      "id": "square.audition_bill",
+      "kind": "wall poster",
+      "height": "hoardings, doors and boarded fronts",
+      "text": [
+        "DANCERS WANTED, 25 AND UP",
+        "BRING SHOES",
+        "WE HAVE NO SHOES"
+      ],
+      "small": "typed, tacked",
+      "look": "by the loft stairs"
+    }
+  ]
+}

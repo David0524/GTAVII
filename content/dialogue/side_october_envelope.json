@@ -1,0 +1,104 @@
+{
+  "id": "dlg.side_october_envelope",
+  "context": "October, early evening. The shop on W 37th St if Delphine took it, else the Arden's back table. The club's women, an envelope on the table. Fifty-five dollars from each of twenty women is $1,100, the sum that was missing in summer.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.claudette_bijou",
+      "emotion": "firm",
+      "text": "Sit down, Delphine. Tonight you don't count. We counted."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.rita_haines",
+      "emotion": "warm",
+      "text": "Twenty women. Fifty-five dollars apiece. Do the sum, sugar."
+    },
+    {
+      "id": "l3",
+      "speaker": "char.delphine_moore",
+      "emotion": "low",
+      "text": "Eleven hundred."
+    },
+    {
+      "id": "l4a",
+      "speaker": "char.claudette_bijou",
+      "emotion": "gentle",
+      "text": "You put your own in to fill that hole. You thought nobody saw. We're women. We saw.",
+      "requires": {
+        "all": [
+          "flag.club_count_settled"
+        ]
+      },
+      "if": "flag.club_count_settled"
+    },
+    {
+      "id": "l4b",
+      "speaker": "char.claudette_bijou",
+      "emotion": "gentle",
+      "text": "There was a hole in the box. Now there isn't. Nobody's name goes next to it.",
+      "requires": {
+        "none": [
+          "flag.club_count_settled"
+        ]
+      },
+      "if": "!flag.club_count_settled"
+    },
+    {
+      "id": "l5",
+      "speaker": "char.delphine_moore",
+      "emotion": "tight",
+      "text": "I'll write it down. I'll pay it back by the spring."
+    },
+    {
+      "id": "l6",
+      "speaker": "char.rita_haines",
+      "emotion": "fond",
+      "text": "You write one word of this in that book and I'll break the pencil."
+    },
+    {
+      "id": "c1",
+      "choices": [
+        {
+          "text": "Take it. Say thank you.",
+          "goto": "l_y"
+        },
+        {
+          "text": "Put it by for whoever's short next.",
+          "goto": "l_p"
+        }
+      ]
+    },
+    {
+      "id": "l_y",
+      "speaker": "char.delphine_moore",
+      "emotion": "quiet",
+      "text": "…Thank you. Is that all I say? I never got this far before."
+    },
+    {
+      "id": "l_y2",
+      "speaker": "char.rita_haines",
+      "emotion": "warm",
+      "text": "That's all of it, sugar. That's the whole trick.",
+      "goto": "l7"
+    },
+    {
+      "id": "l_p",
+      "speaker": "char.delphine_moore",
+      "emotion": "steady",
+      "text": "Then it sits in the box for whoever's short next. And nobody asks her why."
+    },
+    {
+      "id": "l_p2",
+      "speaker": "char.claudette_bijou",
+      "emotion": "pleased",
+      "text": "That's still you giving. But I'll allow it. Next time you take."
+    },
+    {
+      "id": "l7",
+      "speaker": "char.claudette_bijou",
+      "emotion": "bright",
+      "text": "Now get your camera. You've got a picture of every cop on Eighth and none of us."
+    }
+  ]
+}

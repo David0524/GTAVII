@@ -22,13 +22,6 @@
   },
   "objectives": [
     {
-      "id": "o1",
-      "type": "goto",
-      "text": "Mama Lucchese's cart, 23rd & Eighth",
-      "to": "W 23rd St & 8th Ave",
-      "radius": 20
-    },
-    {
       "id": "o2",
       "type": "dialogue",
       "text": "Vito has something to say",

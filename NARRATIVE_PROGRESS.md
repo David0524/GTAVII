@@ -1,7 +1,17 @@
 # NARRATIVE_PROGRESS: Tenderloin '74 narrative team
 
+## Credits, closing page, proofread (24 Dec)
+- `content/credits.json` (built by `narrative/tools/credits.py`): the credits, the closing page and the list of license texts the screen must open. `narrative/CREDITS_AUDIT.md`: eleven items to settle, with owners. `credits.py --scan` lists any shipped folder on any fetched branch that no credit covers.
+- Proofread: US spelling now also checked in item, seller, window, sign and lesson-key fields; names and post-1974 words checked by hand-made lists, not by a test.
+
 Source of truth for the narrative team. Read it first at the start of every session and
 update it last. The brief is `NARRATIVE_BRIEF.md`, and engine status is in `PROGRESS.md`.
+
+## Handover notes (24 Dec 2026)
+- **Never merge these commits alone:** 9bf4b4b34 and bdbde4435 (errors in Tar Beach, fixed in fd86391ec).
+- **M23's chase** (through the passage to Penn's platform) is bdbde4435, taken back out until missions 3 has seen its runtime part (5d52a1f4e) work in the game. To bring it back: revert the commit "M23: the quiet passage again".
+- **Written, not playing yet:** content/room_talk.json (gameplay), content/next_day.json and the new kinds in ui/news_templates.json (engine, UI, gameplay), content/ui/lessons.json (UI, gameplay). What is missing for each: narrative/FIRST_HOUR.md and each file's _note.
+- **New builders and checks:** side_steps.py, room_talk.py, city_answers.py, lessons.py, then build_first_hour.py. All but the last take --check.
 
 ## Status
 | Phase | State |
