@@ -100,6 +100,8 @@ export interface BuildingSpec {
   /** its stand-in for the far shadow cascades ('shadow' buffer, with opts.shadowProxy): behind the deepest lit surface, closed at the corners,
    *  the true outline at the cornices. The roof and the back are the shell's, which goes on casting */
   proxy?: (k: Kit, oy: number, t: FacadeTools) => void;
+  /** the whole front belongs to one store that letters itself: the game's planned shop signs on it are dropped */
+  ownSigns?: boolean;
   /** points (world x, z) whose mean ground height seats this part, when it is one of several fronts of a building on a slope */
   seat?: [number, number][];
   /** shifts which shop bays are lit and which gated (rows: not every house alike) */
@@ -989,6 +991,7 @@ export function shopEdges(face: FaceSpec, L: number): number[] {
  *  (m) of the clear fascia between piers, yaw = atan2(nx, nz) of the outward normal, and the face index. */
 export function heroSignSlots(spec: BuildingSpec, oy: number) {
   const out: { x: number; y: number; z: number; yaw: number; width: number; height: number; face: number }[] = [];
+  if (spec.ownSigns) return [{ x: Infinity, y: 0, z: Infinity, yaw: 0, width: 0, height: 0, face: 0 }]; // one slot out of every sign's reach: engine drops signs it can't seat
   const shop = spec.floors[0]; if (shop.kind !== 'shop') return out;
   spec.faces.forEach((face, fi) => {
     if (face.kind !== 'street') return;

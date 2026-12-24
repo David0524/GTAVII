@@ -416,7 +416,7 @@ const bbox = (qs: [P2, P2][]): BuildingSpec['bbox'] => { const p = qs.flat(); re
 /** `h`: the height the closed-facade test walks up from the sidewalk; the steps, the attic and the corner sign start in the air and have their own (tests/heraldClosed.test.ts) */
 const part = (id: string, qs: [P2, P2][], build: NonNullable<BuildingSpec['build']>, gameId = 1948, h = 46.1): BuildingSpec => ({
   id, name: `Mercy's: ${id}`, address: '151 West 34th Street', gameId, bbox: bbox(qs), collapse: 'faces', floors: [{ kind: 'single', h }], cornice: { h: 0, proj: 0 }, roofH: 47, reveal: 0.3, tint: TINT,
-  seat: RING, faces: qs.map(([a, b]) => ({ a, b, kind: 'street' as const })), build,
+  seat: RING, ownSigns: gameId === 1948, faces: qs.map(([a, b]) => ({ a, b, kind: 'street' as const })), build,
 });
 const stepFaces = STEPS.flatMap(([x0, x1, z0, z1]): [P2, P2][] => [[[x0, z1], [x1, z1]], [[x1, z1], [x1, z0]], [[x1, z0], [x0, z0]], [[x0, z0], [x0, z1]]]);
 const E35 = [Y.third, 16.4, 21.4, 26.4, 31.4, 36.4, 40.4, Y.entab];
