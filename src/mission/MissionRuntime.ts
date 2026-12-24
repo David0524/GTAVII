@@ -559,7 +559,13 @@ export class MissionRuntime {
     }
     return best;
   }
-  talk(missionId: string) { const m = this.missions.get(missionId); if (m && !this.active && this.status(m.id) === 'available') this.begin(m); }
+  talk(missionId: string) {
+    const m = this.missions.get(missionId); if (!m || this.status(m.id) !== 'available') return;
+    // a small thing of the street that began on the way (a cart on fire by the Corwin): he has walked up to somebody of the story and wants to talk. The
+    // prompt was there and the key did nothing (M14)
+    if (this.active && this.active.def.kind === 'side' && m.kind !== 'side') { this.host.notify(`${this.active.def.title}: later`); this.abandon(); }
+    if (!this.active) this.begin(m);
+  }
 
   /** A main mission's talk start is available within `r` of a side piece's start spot (gameplay dr3: an auto side piece at the same
    *  spot as a main mission's giver would start before the player could talk; main missions win there). */

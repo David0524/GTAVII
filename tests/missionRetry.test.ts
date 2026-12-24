@@ -69,3 +69,10 @@ test('a scene with a car of its own: it is parked there once, stays over the ste
   rt.begin(def); for (let t = 0; t < 12; t++) { rt.update(0.5); await new Promise((r) => setImmediate(r)); }
   assert.equal(rt.active?.idx, 2, 'the scene played from 16 m off'); assert.deepEqual(log, ['car 100 65280', 'to 84'], 'the car first, then he sees it'); (rt as unknown as { fail(r: string): void }).fail('x'); assert.deepEqual(log.slice(2), ['gone']);
 });
+
+test('a small job is on and he talks to somebody of the story: the story begins, the small one waits; a story job is never dropped for another', () => {
+  const st = { act: 2, flags: {}, missions: {} as Record<string, string>, relationships: {} }, said: string[] = [], mk = (id: string, x: object) => ({ id, title: id, start: { type: 'talk' }, objectives: [{ id: 'o1', type: 'wait', seconds: 90, text: 'a' }], ...x }) as unknown as MissionDef;
+  const host = { player: () => ({ x: 0, y: 0, z: 0, lead: 'a', inCar: false, interior: null }), clock: () => ({ minutes: 1, date: '1974-07-18' }), state: () => st, objective() {}, notify: (t: string) => { said.push(t); }, discover() {}, addMoney() {}, missionEnd() {} } as unknown as MissionHost;
+  const side = mk('s', { kind: 'side' }), a = mk('a', { number: 14 }), b = mk('b', { number: 15 }), rt = new MissionRuntime(host, new Places([] as never, new Map(), new Map()), new Map([['s', side], ['a', a], ['b', b]]), [], new Map());
+  rt.begin(side); rt.talk('a'); assert.equal(rt.active?.def.id, 'a'); assert.deepEqual(said, ['s: later']); assert.equal(st.missions.s, 'available'); rt.talk('b'); assert.equal(rt.active?.def.id, 'a');
+});
