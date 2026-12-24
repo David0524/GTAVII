@@ -1,45 +1,62 @@
 /**
  * The Public Library (building 5110, Fifth Avenue between 40th and 42nd Streets), 1911: white marble gone gray and black by 1974. A porch of three
  * deep arches between paired columns, long wings of arched windows, the lions in front. Behind, toward Bryant Park, the bookstacks' thin slits of
- * window under the reading room's great arches. The walls are ours; roofs and light courts stay the map's (its heights: 22, 24, 35 m).
+ * window under the reading room's great arches. The whole stands 1.35 m up on its terrace
+ * (docs/exteriors/ENGINE_REQUEST_NORTH.md asks for the walkable ground). The walls are ours; roofs and light courts stay the map's (its heights: 22, 24, 35 m).
  */
 import type { BuildingSpec, FacadeTools } from '../facade';
 import type { Kit, MatKey } from '../kit';
 import { letters } from '../props';
 import { begin, paint, rnd, storey, band, type Group } from '../herald/mercys';
+import { ashlar, body, type Clear } from './carve';
 import { column, runs } from './terminal';
 import type { Lod, P2, V3 } from './theater';
 
-const M: MatKey = 'limestone_smooth', FOOT = -1.6, R: MatKey = 'roofkit';
+const M: MatKey = 'limestone_smooth', FOOT = -3, R: MatKey = 'roofkit';
 /** sockle, foot of the columns, foot of the entablature, top of the cornice, parapet (= the map's roof) */
 const Y = { base: 5.0, sill: 5.9, ent: 15.9, cornice: 19.8, top: 22 };
-const BRONZE: V3 = [0.07, 0.065, 0.045], CARVED: V3 = [0.4, 0.385, 0.35];
+const BRONZE: V3 = [0.07, 0.065, 0.045], CARVED: V3 = [0.4, 0.385, 0.35], MARBLE: V3 = [0.47, 0.46, 0.43];
 type Side = { a: P2; b: P2; kind: 'wing' | 'porch' | 'cheek' | 'street' | 'park' | 'step' };
 const SIDES: Side[] = [
   { a: [-68.6, -1410.9], b: [-68.8, -1452.3], kind: 'wing' }, { a: [-68.8, -1452.3], b: [-62.5, -1452.3], kind: 'cheek' }, { a: [-62.5, -1452.3], b: [-62.5, -1480.1], kind: 'porch' },
   { a: [-62.5, -1480.1], b: [-69, -1480.2], kind: 'cheek' }, { a: [-69, -1480.2], b: [-69.1, -1524.2], kind: 'wing' }, { a: [-69.1, -1524.2], b: [-148.5, -1524.1], kind: 'street' },
   { a: [-148.5, -1524.1], b: [-148.6, -1513.7], kind: 'step' }, { a: [-148.6, -1513.7], b: [-148.3, -1416.5], kind: 'park' }, { a: [-148.3, -1416.5], b: [-148.4, -1410.9], kind: 'step' }, { a: [-148.4, -1410.9], b: [-68.6, -1410.9], kind: 'street' }];
 
-/** a rounded body through elliptical rings along the frame's normal [d, y, half width, half height, s], evened out with a spline and shaded smooth;
- *  nothing goes below `floor` */
-function loft(k: Kit, p: number[][], n: number, sub: number, floor: number) {
-  const R0: number[][] = []; for (let i = 0; i + 1 < p.length; i++) for (let q = 0; q < sub; q++) { const t = q / sub, a = p[Math.max(0, i - 1)], b = p[i], c = p[i + 1], e = p[Math.min(p.length - 1, i + 2)]; R0.push(b.map((_, x) => { const v = 0.5 * (2 * b[x] + (c[x] - a[x]) * t + (2 * a[x] - 5 * b[x] + 4 * c[x] - e[x]) * t * t + (3 * b[x] - a[x] - 3 * c[x] + e[x]) * t ** 3); return x === 2 || x === 3 ? Math.max(0.01, v) : v; })); }
-  R0.push(p[p.length - 1]); const B = k.buf(R), v0 = B.vc, g = k.grime, col = k.col ?? [1, 1, 1];
-  R0.forEach(([d, y, rx, ry, s], i) => { const P = R0[Math.max(0, i - 1)], Q = R0[Math.min(R0.length - 1, i + 1)], dd = Math.max(1e-3, Q[0] - P[0]); for (let j = 0; j <= n; j++) { const h = (j / n) * Math.PI * 2, c = Math.cos(h), q = Math.sin(h), yy = Math.max(floor, y + ry * q);
-    let N: V3 = [c * ry, q * rx, -(((Q[2] - P[2]) * c * c * ry + (Q[3] - P[3]) * q * q * rx + (Q[1] - P[1]) * q * rx + (Q[4] - P[4]) * c * ry) / dd)]; const l = Math.hypot(...N) || 1; N = [N[0] / l, N[1] / l, N[2] / l]; const soot = g * (0.62 + 0.38 * Math.max(0, N[1])); // the undersides stay dirty, the rain cleans the backs
-    B.p.push(...k.w(s + rx * c, yy, d)); B.n.push(...k.wd(...N)); B.uv.push(h, d); B.c.push(col[0] * soot, col[1] * soot, col[2] * soot); } });
-  for (let i = 0; i + 1 < R0.length; i++) for (let j = 0; j < n; j++) { const a = v0 + i * (n + 1) + j, b = a + n + 1; B.idx.push(a, a + 1, b + 1, a, b + 1, b); }
-}
-/** a marble lion lying on its plinth, looking along the frame's normal; about 3.6 m long. A box from far off */
+/** a marble lion lying on its high plinth, looking along the frame's normal; about 4 m long, its plinth 5 m. A box from far off */
 function lion(k: Kit, s: number, d: number, lod: Lod) {
-  paint(null, 0.95); k.box(M, s - 1.25, s + 1.25, -0.6, 1.6, d - 2.6, d + 2.6, ['bottom'], 0.95, 0.7); if (lod === 2) { paint(CARVED, 1); k.box(R, s - 0.7, s + 0.7, 1.6, 3.7, d - 2, d + 1.7, ['bottom']); return; }
-  k.box(M, s - 1.4, s + 1.4, 1.42, 1.62, d - 2.75, d + 2.75, [], 1, 0.6); k.box(M, s - 1.38, s + 1.38, -0.6, 0.25, d - 2.73, d + 2.73, ['bottom'], 0.9, 0.6);
-  const y = 1.62, z = 1.14, L = (p: number[][], q = lod ? 10 : 16, sub = lod ? 2 : 3) => loft(k, p.map(([a, b, c, e, o]) => [d + a * z, y + b * z, c * z, e * z, s + o * z]), q, sub, y);
-  paint(CARVED, 0.95); L([[-1.8, 0.45, 0.08, 0.12, 0], [-1.68, 0.5, 0.42, 0.42, 0], [-1.25, 0.58, 0.64, 0.6, 0], [-0.6, 0.62, 0.52, 0.56, 0], [0, 0.75, 0.48, 0.66, 0], [0.5, 0.95, 0.52, 0.86, 0], [0.85, 1.0, 0.46, 0.84, 0], [1.05, 1.0, 0.2, 0.5, 0], [1.08, 1.0, 0.01, 0.02, 0]]); // haunch, flank, chest
-  paint(CARVED, 0.82); L([[0.05, 1.3, 0.12, 0.2, 0], [0.28, 1.42, 0.6, 0.7, 0], [0.62, 1.48, 0.76, 0.88, 0], [0.95, 1.55, 0.72, 0.82, 0], [1.16, 1.62, 0.52, 0.58, 0], [1.22, 1.64, 0.3, 0.32, 0], [1.24, 1.64, 0.01, 0.02, 0]]); // the mane
-  paint(CARVED, 1); L([[1.05, 1.74, 0.38, 0.4, 0], [1.3, 1.72, 0.35, 0.36, 0], [1.42, 1.62, 0.27, 0.26, 0], [1.54, 1.56, 0.24, 0.22, 0], [1.62, 1.54, 0.2, 0.17, 0], [1.65, 1.53, 0.01, 0.02, 0]]); // face and muzzle
-  for (const q of [-1, 1]) { paint(CARVED, 0.95); L([[0.35, 0.3, 0.05, 0.1, q * 0.44], [0.55, 0.3, 0.2, 0.3, q * 0.44], [1.1, 0.2, 0.15, 0.2, q * 0.42], [1.75, 0.16, 0.14, 0.16, q * 0.42], [1.95, 0.15, 0.18, 0.15, q * 0.42], [2.1, 0.1, 0.05, 0.08, q * 0.42]]); L([[-1.45, 0.4, 0.08, 0.15, q * 0.55], [-1.15, 0.45, 0.24, 0.45, q * 0.56], [-0.7, 0.3, 0.2, 0.3, q * 0.6], [-0.35, 0.12, 0.13, 0.13, q * 0.62], [-0.1, 0.1, 0.04, 0.06, q * 0.62]]); // forelegs, thighs
-    L([[0.86, 2.08, 0.04, 0.06, q * 0.42], [0.95, 2.22, 0.13, 0.13, q * 0.42], [1.04, 2.18, 0.03, 0.05, q * 0.42]], 6, 1); if (!lod) { paint([0.09, 0.085, 0.08], 1); k.box(R, s + z * (q * 0.16 - 0.05), s + z * (q * 0.16 + 0.05), y + 1.8 * z, y + 1.85 * z, d + 1.25 * z, d + 1.37 * z, ['back']); if (q > 0) { k.box(R, s - 0.09, s + 0.09, y + 1.62 * z, y + 1.69 * z, d + 1.5 * z, d + 1.655 * z, ['back']); k.box(R, s - 0.17, s + 0.17, y + 1.43 * z, y + 1.45 * z, d + 1.45 * z, d + 1.63 * z, ['back']); } } }
+  const y = 2.5, z = 1.32, HL = 2.75, HW = 1.35; paint(null, 0.95); k.box(M, s - HW, s + HW, -0.6, y, d - HL, d + HL, ['bottom'], 1, 0.7); if (lod === 2) { paint(MARBLE, 1); k.box(R, s - 0.75, s + 0.75, y, y + 2.4, d - 2.2, d + 1.9, ['bottom']); return; }
+  k.box(M, s - HW - 0.16, s + HW + 0.16, y - 0.22, y, d - HL - 0.16, d + HL + 0.16, [], 1, 0.6); k.box(M, s - HW - 0.14, s + HW + 0.14, -0.6, 0.45, d - HL - 0.14, d + HL + 0.14, ['bottom'], 0.9, 0.6);
+  const L = (p: number[][], g = 1, m = lod ? 10 : 16, sub = lod ? 2 : 4) => { paint(MARBLE, g); body(k, R, p.map(([a, b, c, e, o]) => [s + o * z, y + b * z, d + a * z, c * z, e * z]), m, sub, y); }; // [d, y, half width, half height, s]
+  L([[-1.95, 0.52, 0.38, 0.4, 0], [-1.5, 0.62, 0.6, 0.6, 0], [-0.8, 0.62, 0.5, 0.52, 0], [-0.1, 0.72, 0.47, 0.58, 0], [0.4, 0.95, 0.52, 0.76, 0], [0.75, 1.02, 0.44, 0.72, 0]], 0.92); // haunch, flank, chest
+  L([[0, 1.25, 0.46, 0.56, 0], [0.4, 1.42, 0.66, 0.78, 0], [0.8, 1.54, 0.66, 0.75, 0], [1.08, 1.6, 0.52, 0.58, 0]], 0.62); // the mane: a dark core under two rings of locks combed back and down
+  for (const [r0, r1, m, off] of [[0.44, 0.62, lod ? 9 : 12, 0], [0.62, 0.66, lod ? 9 : 13, 0.5]]) for (let e = 0; e < m; e++) { const h = ((e + off) / m) * 2 * Math.PI, c = Math.sin(h), q = Math.cos(h), up = q > -0.6 ? 0 : -0.12, b = off ? 0.45 : 0.98, w = 0.5 + rnd() * 0.12; L([[b + 0.1, 1.62 + q * r0, 0.12, 0.12, c * r0], [b - 0.15, 1.56 + q * r1 * 1.08, 0.22, 0.2, c * r1], [b - w, 1.42 + q * r1 * 1.04 + up, 0.2, 0.17, c * r1 * 0.98], [b - w - 0.3, 1.2 + q * r1 * 0.88 + up, 0.09, 0.09, c * r1 * 0.88]], 0.82 + rnd() * 0.18, lod ? 6 : 8, lod ? 2 : 3); }
+  L([[0.95, 0.95, 0.4, 0.4, 0], [1.1, 0.55, 0.3, 0.3, 0], [1.05, 0.25, 0.2, 0.2, 0]], 0.8); // the beard of the mane on the chest
+  L([[1.0, 1.72, 0.42, 0.44, 0], [1.28, 1.76, 0.41, 0.4, 0], [1.46, 1.68, 0.31, 0.3, 0]]); L([[1.4, 1.56, 0.27, 0.21, 0], [1.66, 1.5, 0.24, 0.18, 0]]); L([[1.3, 1.33, 0.24, 0.12, 0], [1.6, 1.3, 0.18, 0.09, 0]], 0.8); // skull and brow, broad muzzle, jaw
+  for (const q of [-1, 1]) { L([[0.45, 0.42, 0.24, 0.42, q * 0.46], [0.9, 0.24, 0.18, 0.22, q * 0.45], [1.6, 0.17, 0.16, 0.16, q * 0.44], [1.85, 0.16, 0.21, 0.16, q * 0.44], [2.02, 0.12, 0.18, 0.11, q * 0.44]]); L([[-1.7, 0.5, 0.2, 0.42, q * 0.48], [-1.3, 0.5, 0.26, 0.48, q * 0.56], [-0.8, 0.32, 0.22, 0.3, q * 0.62]], 0.95); L([[-0.95, 0.13, 0.13, 0.12, q * 0.72], [-0.3, 0.12, 0.13, 0.11, q * 0.72], [-0.05, 0.11, 0.16, 0.1, q * 0.72]]); // forelegs and paws, thighs, hind feet
+    L([[1.0, 2.1, 0.13, 0.14, q * 0.4], [1.06, 2.22, 0.09, 0.09, q * 0.43]], 0.9, 6, 1); paint([0.1, 0.095, 0.085], 1); const e = 1.5; k.box(R, s + z * (q * 0.17 - 0.055), s + z * (q * 0.17 + 0.055), y + 1.76 * z, y + 1.81 * z, d + (e - 0.1) * z, d + (e + 0.11) * z, ['back']); }
+  paint([0.1, 0.095, 0.085], 1); k.box(R, s - 0.1 * z, s + 0.1 * z, y + 1.6 * z, y + 1.67 * z, d + 1.6 * z, d + 1.83 * z, ['back']); k.box(R, s - 0.19 * z, s + 0.19 * z, y + 1.385 * z, y + 1.415 * z, d + 1.5 * z, d + 1.76 * z, ['back']); L([[-1.75, 0.2, 0.08, 0.09, 0.2], [-1.6, 0.14, 0.09, 0.09, 0.7], [-1.0, 0.12, 0.08, 0.08, 0.98], [-0.6, 0.12, 0.11, 0.1, 0.95]], 0.95, 6);
+}
+/** the terrace along Fifth Avenue: a retaining wall with a balustrade, a broad flight of steps in the middle, lions beside it, urns, two flagpoles.
+ *  Frame: s from the south end, d = 0 at the wall's face (x = TX) */
+const LIFT = 1.35, TX = -52, RUN = 0.4, RISERS = 9, STEP_HALF = 17;
+function terrace(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
+  begin(k, lod, t, 1911); const { fr, L } = t.frameFor([TX, -1410.9], [TX, -1524.2], oy); k.f = fr; const c = 55.3, a = c - STEP_HALF, b = c + STEP_HALF, H = LIFT, deep = -17.2; // (the porch's middle)
+  paint(null, 0.62); k.poly('stone', [[0, H, 0], [L, H, 0], [L, H, deep], [0, H, deep]], [0, 1, 0]); if (lod < 2) { paint(null, 0.4); for (let d = -1.6; d > deep; d -= 1.6) k.poly('stone', [[0, H + 0.004, d + 0.012], [L, H + 0.004, d + 0.012], [L, H + 0.004, d - 0.012], [0, H + 0.004, d - 0.012]], [0, 1, 0]); for (let s = 1.6; s < L; s += 1.6) k.poly('stone', [[s - 0.012, H + 0.004, 0], [s + 0.012, H + 0.004, 0], [s + 0.012, H + 0.004, deep], [s - 0.012, H + 0.004, deep]], [0, 1, 0]); }
+  for (const [p, q] of [[0, a], [b, L]] as P2[]) { paint(null, 0.8); k.wall(M, p, q, -0.8, H, 0); ashlar(k, M, p, q, -0.1, H - 0.1, [], 0, lod, 0.5, 1.4); paint(null, 0.95); k.box(M, p, q, H - 0.02, H + 0.2, -0.42, 0.12, ['bottom'], 1, 0.7); k.box(M, p, q, H + 0.86, H + 1.06, -0.4, 0.08, [], 1, 0.6); // coping, rail, posts and balusters between
+    const n = Math.round((q - p) / 3.6); for (let i = 0; i <= n; i++) { const s = p + 0.3 + (i * (q - p - 0.6)) / n; paint(null, 0.95); k.box(M, s - 0.3, s + 0.3, H + 0.2, H + 0.9, -0.42, 0.1, ['bottom', 'top'], 1, 0.8); if (i === n || lod === 2) continue; const m = lod ? 8 : 10, w = (q - p - 0.6) / n; for (let j = 1; j < m; j++) { const x = s + (j * w) / m; if (lod) { k.box(M, x - 0.08, x + 0.08, H + 0.2, H + 0.87, -0.24, -0.08, ['bottom', 'top', 'back'], 1, 0.6); } else k.lathe(M, [x, H + 0.2, -0.16], [0, 1, 0], [[0.1, 0], [0.07, 0.1], [0.115, 0.26], [0.06, 0.5], [0.095, 0.66]], 6, [false, false]); } } }
+  for (const [s, sg] of [[0, -1], [L, 1]]) { paint(null, 0.75); k.poly(M, sg < 0 ? [[s, -0.8, deep], [s, -0.8, 0], [s, H, 0], [s, H, deep]] : [[s, -0.8, 0], [s, -0.8, deep], [s, H, deep], [s, H, 0]], [sg, 0, 0]); }
+  // the steps, worn pale in the middle
+  const h = H / RISERS; if (lod === 2) { const D = RISERS * RUN, l = Math.hypot(D, H); paint(null, 0.75); k.poly(M, [[a, 0, D], [b, 0, D], [b, H, 0], [a, H, 0]], [0, D / l, H / l]); } else for (let i = 0; i < RISERS; i++) { const y1 = H - i * h, d = i * RUN; paint(null, 0.55); k.wall(M, a, b, y1 - h, y1, d); for (const [p, q, g] of [[a, c - 9, 0.8], [c - 9, c + 9, 0.98], [c + 9, b, 0.8]]) { paint(null, g); k.poly(M, [[p, y1 - h, d + RUN], [q, y1 - h, d + RUN], [q, y1 - h, d], [p, y1 - h, d]], [0, 1, 0]); } }
+  paint(null, 0.6); k.wall(M, a, b, -0.8, 0, RISERS * RUN);
+  for (const e of [-1, 1]) { lion(k, c + e * (STEP_HALF + 1.4), 0.9, lod);
+    const p = c + e * 30, d = -3.2; paint(null, 0.95); k.box(M, p - 1.1, p + 1.1, H, H + 0.9, d - 1.1, d + 1.1, ['bottom'], 1, 0.7); paint([0.16, 0.15, 0.09], 1); k.lathe(R, [p, H + 0.9, d], [0, 1, 0], [[0.95, 0], [0.9, 0.25], [0.55, 0.5], [0.62, 1.1], [0.4, 1.7], [0.42, 2.3], [0.16, 2.6]], lod ? 8 : 14, [false, false]); paint([0.42, 0.42, 0.4], 1); k.lathe(R, [p, H + 3.4, d], [0, 1, 0], [[0.13, 0], [0.06, 18.5]], 6, [false, false]); paint([0.5, 0.38, 0.14], 1); k.lathe(R, [p, H + 21.9, d], [0, 1, 0], [[0.02, 0], [0.2, 0.2], [0.02, 0.4]], 8, [false, false]); // flagpoles on cast bronze feet
+    for (const [s, q] of [[c + e * 23.5, -1.3], [e < 0 ? 1.6 : L - 1.6, -1.3]]) { paint(null, 0.95); k.box(M, s - 0.6, s + 0.6, H, H + 1.3, q - 0.6, q + 0.6, ['bottom'], 1, 0.7); paint(MARBLE, 0.92); k.lathe(R, [s, H + 1.3, q], [0, 1, 0], [[0.42, 0], [0.24, 0.16], [0.3, 0.35], [0.75, 0.85], [0.68, 1.2], [0.9, 1.42], [0.8, 1.45]], lod ? 8 : 16, [false, true]); } // urns
+    // a fountain against the wall beside the porch: a niche, a seated figure, a basin with a lip
+    const s = c + e * 17.4, w = -16.9; paint(null, 0.95); k.box(M, s - 2.1, s + 2.1, H, H + 4.9, w - 0.3, w + 1.0, ['back', 'bottom'], 1, 0.75); k.box(M, s - 2.3, s + 2.3, H + 4.7, H + 5.1, w - 0.3, w + 1.25, ['back'], 1, 0.6); if (lod === 2) continue;
+    const N = lod ? 8 : 14, y1 = H + 2.9; paint([0.13, 0.125, 0.115], 1); k.wall(R, s - 1.25, s + 1.25, H + 1.0, y1, w + 1.005); k.poly(R, Array.from({ length: N + 1 }, (_, j) => [s + 1.25 * Math.cos((j / N) * Math.PI), y1 + 1.25 * Math.sin((j / N) * Math.PI), w + 1.005] as V3), [0, 0, 1]);
+    paint(MARBLE, 0.95); k.lathe(R, [s, H, w + 1.5], [0, 1, 0], [[0.7, 0], [0.5, 0.25], [1.35, 0.75], [1.6, 0.95], [1.6, 1.05]], lod ? 10 : 18, [false, false]); paint([0.05, 0.065, 0.07], 1); k.poly(R, Array.from({ length: 12 }, (_, j) => [s + 1.45 * Math.cos((j / 12) * 2 * Math.PI), H + 0.98, w + 1.5 - 1.45 * Math.sin((j / 12) * 2 * Math.PI)] as V3), [0, 1, 0]);
+    const F = (p: number[][], g = 1) => { paint(MARBLE, g); body(k, R, p.map((v) => [s + e * v[0], H + 1.1 + v[1], w + 1.0 + v[2], v[3], v[4] ?? v[3]]), lod ? 7 : 12, lod ? 1 : 3); }; F([[0.1, 0.4, 0.15, 0.5, 0.4], [0.05, 1.1, 0.12, 0.38, 0.28], [0, 1.6, 0.15, 0.45, 0.28], [0, 1.85, 0.15, 0.2]]); F([[0, 2.0, 0.2, 0.18], [0, 2.3, 0.22, 0.2]]); F([[0.2, 0.45, 0.3, 0.32], [-0.35, 0.6, 0.7, 0.26], [-0.4, 0, 0.75, 0.2]]); F([[0.45, 1.6, 0.15, 0.18], [0.75, 1.1, 0.3, 0.14], [0.55, 0.75, 0.55, 0.11]]); F([[-0.45, 1.6, 0.15, 0.18], [-0.8, 2.0, 0.2, 0.13], [-0.6, 2.5, 0.2, 0.1]]); F([[0.4, 0.1, 0.35, 0.6, 0.35], [-0.5, 0.05, 0.6, 0.4, 0.3]], 0.75); }
+  k.resetState();
 }
 /** a bay's window: tall, arched, in a carved ring with a keystone */
 const ring = (k: Kit, g: Group, w: number, d: number, lod: Lod) => {
@@ -53,12 +70,13 @@ function crown(k: Kit, len: number, proj: number, lod: Lod) {
   if (lod < 2) { k.box(M, 0, len, Y.ent, Y.ent + 0.5, 0, 0.18, ['back'], 1, 0.5); const n = Math.max(1, Math.round(len / 3)); paint(null, 0.5); for (let j = 0; j < n; j++) k.wall(M, ((j + 0.14) * len) / n, ((j + 0.86) * len) / n, Y.cornice + 0.55, Y.top - 0.5, 0.012); } // the balustrade's dark gaps, flat
 }
 function build(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
+  terrace(k, oy, lod, t);
   SIDES.forEach((S, i) => {
-    begin(k, lod, t, 1911 + i * 7); const { fr, L: len } = t.frameFor(S.a, S.b, oy); k.f = fr; const c = len / 2;
+    begin(k, lod, t, 1911 + i * 7); const { fr, L: len } = t.frameFor(S.a, S.b, oy + LIFT); k.f = fr; const c = len / 2;
     if (S.kind === 'wing') { // five arched bays between half columns; the outer end is a plain pavilion with one window and a gable
       const south = i === 0, P = 9.5, p0 = south ? 0 : len - P, a = south ? P : 0, b = south ? len : len - P, n = 5, w = (b - a) / n, cs = Array.from({ length: n }, (_, j) => a + (j + 0.5) * w), all = [...cs, p0 + P / 2];
       paint(null, 0.72); storey(M, len, FOOT, Y.base, all.map((q): Group => ({ c: q, w: 1.5, n: 1, y0: 1.5, y1: 3.9 })), 0.4, { lit: 0.3, sill: M }); if (lod < 2) for (const y of [0.5, 1.2, 4.3]) { paint(null, 0.4); k.wall(M, 0, len, y, y + 0.035, 0.008); } paint(null, 0.85); k.box(M, 0, len, Y.base - 0.35, Y.base, 0, 0.75, ['back'], 1, 0.4);
-      const g = all.map((q): Group => ({ c: q, w: 3.0, n: 3, y0: Y.sill, y1: 13.6, arch: true })); paint(null, 0.92); storey(M, len, Y.base, Y.ent, g, 0.7, { lit: 0.55, blinds: 0, sill: M }); if (lod < 2) for (const q of g) { paint(null, 1); ring(k, q, 0.42, 0.14, lod); }
+      const g = all.map((q): Group => ({ c: q, w: 3.0, n: 3, y0: Y.sill, y1: 13.6, arch: true })); paint(null, 0.92); storey(M, len, Y.base, Y.ent, g, 0.7, { lit: 0.55, blinds: 0, sill: M }); ashlar(k, M, 0, len, Y.base, Y.ent, g.map((q): Clear => ({ s0: q.c - 1.95, s1: q.c + 1.95, y0: q.y0 - 0.2, y1: q.y1 + 0.5, arch: true })), 0, lod, 1, 2); if (lod < 2) for (const q of g) { paint(null, 1); ring(k, q, 0.42, 0.14, lod); }
       for (let j = 0; j <= n; j++) { const q = Math.min(b - 0.75, Math.max(a + 0.75, a + j * w)); column(k, q, 0.1, Y.base, Y.ent, 0.6, lod); if (lod < 2) runs(k, q + 0.75, q + 1.35, Y.ent, 7, 0.8, 0.012); }
       if (lod < 2) for (const e of [p0 + 0.9, p0 + P - 0.9]) { paint(null, 0.95); k.box(M, e - 0.6, e + 0.6, Y.base, Y.ent, 0, 0.3, ['back', 'bottom'], 1, 0.75); }
       crown(k, len, 1.1, lod); paint(null, 0.95); const q = p0 + P / 2; k.box(M, p0 + 0.02, p0 + P - 0.02, Y.cornice, Y.cornice + 0.3, 0, 0.9, ['back', 'bottom']); k.poly(M, [[p0 + 0.02, Y.cornice + 0.3, 0.8], [p0 + P - 0.02, Y.cornice + 0.3, 0.8], [q, Y.cornice + 2.5, 0.8]], [0, 0, 1]);
@@ -72,7 +90,6 @@ function build(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
       paint(null, 0.95); k.box(M, 0, len, Y.ent, 17.9, 0, 1.75, ['back'], 1, 0.6); const f = k.f; k.f = { ...f, ox: f.ox + f.nx * 1.75, oz: f.oz + f.nz * 1.75 }; band(M, len, 17.9, Y.cornice, 1.1, { dent: 0.6 }); k.f = f; k.box(M, 0, len, 17.9, Y.cornice, 0, 1.75, ['back', 'front', 'bottom']); // (the cornice's ends)
       k.box(M, 0.3, len - 0.3, Y.cornice, 24.4, -1.2, 0.3, ['bottom'], 1, 0.8); if (lod < 2) { k.box(M, 0.1, len - 0.1, 24.1, 24.6, -1.4, 0.55, ['bottom'], 1, 0.4); paint([0.12, 0.11, 0.1], 1); letters(k, R, 'THE PUBLIC LIBRARY', c, 16.55, 1.77, 0.8, 0.01, 2, 0.35); for (let j = 0; j < 7; j++) runs(k, 1.5 + j * 3.6, 3 + j * 3.6, 24, 3.6, 0.9, 0.312);
         for (const q of [c - 1.5 * step, c - 0.5 * step, c + 0.5 * step, c + 1.5 * step]) for (const o of [-0.85, 0.85]) { const e = Math.min(len - 1.75, Math.max(1.75, q)) + o; paint(CARVED, 0.9); k.lathe(R, [e, Y.cornice, 1.05], [0, 1, 0], [[0.42, 0], [0.45, 0.5], [0.33, 1.6], [0.44, 2.3], [0.36, 2.75], [0.12, 2.9], [0.21, 3.1], [0.18, 3.4], [0.03, 3.5]], lod ? 7 : 12, [false, true]); } }
-      for (const e of [-1, 1]) lion(k, c + e * 11.6, 6.6, lod);
     } else if (S.kind === 'cheek') { paint(null, 0.88); k.wall(M, 0, len, FOOT, Y.ent); crown(k, len, 0.5, lod); if (lod < 2) runs(k, 0.6, len - 0.6, Y.ent, 9, 0.7, 0.01);
     } else if (S.kind === 'street') { // 40th and 42nd Streets: flat pilasters, the same arches
       const n = 13, w = len / n, cs = Array.from({ length: n }, (_, j) => (j + 0.5) * w); paint(null, 0.72); storey(M, len, FOOT, Y.base, cs.map((q): Group => ({ c: q, w: 1.5, n: 1, y0: 1.5, y1: 3.9 })), 0.35, { lit: 0.3, sill: M }); paint(null, 0.85); k.box(M, 0, len, Y.base - 0.35, Y.base, 0, 0.35, ['back'], 1, 0.4);
@@ -89,6 +106,6 @@ function build(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
     k.resetState();
   });
 }
-export const LIBRARY: BuildingSpec = { id: 'public_library', name: 'The Public Library', address: 'Fifth Avenue at 42nd Street', gameId: 5110, bbox: [-149.3, -55, -1525, -1410], collapse: 'faces', floors: [{ kind: 'single', h: Y.top }], cornice: { h: 0, proj: 0 }, roofH: Y.top, reveal: 0.4,
+export const LIBRARY: BuildingSpec = { id: 'public_library', name: 'The Public Library', address: 'Fifth Avenue at 42nd Street', gameId: 5110, bbox: [-149.3, -47, -1525, -1410], collapse: 'faces', floors: [{ kind: 'single', h: Y.top }], cornice: { h: 0, proj: 0 }, roofH: Y.top, reveal: 0.4,
   tint: { limestone_smooth: [0.72, 0.73, 0.72] }, seat: [[-62.5, -1466]], ownSigns: true, faces: SIDES.map(({ a, b }) => ({ a, b, kind: 'street' as const })), build };
 export const LIBRARY_GROUPS: Record<string, string[]> = { public_library: ['public_library'] };

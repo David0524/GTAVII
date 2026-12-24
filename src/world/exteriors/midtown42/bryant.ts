@@ -15,12 +15,12 @@ const LS: MatKey = 'limestone_smooth', R: MatKey = 'roofkit';
 /** the storeys over the shops: a tall arched one, then paired windows in carved frames */
 const base = (mat: MatKey, arched: number, h: number, n: number): FloorSpec[] => [{ kind: 'arched', h: arched, mat, trim: LS, w: 2.2, sill: 0.5, head: arched - 0.6, courseAbove: 0.4 }, ...Array.from({ length: n }, (_, i): FloorSpec => ({ kind: 'paired', h, mat, trim: LS, w: 1.05, sill: 0.8, head: h - 0.7, ...(i === n - 1 ? { courseAbove: 0.35 } : {}) }))];
 const TOWERS = [
-  tower({ id: 'fifth500', name: '500 Fifth Avenue', address: '500 Fifth Avenue', parts: FIVE_HUNDRED, gameId: 4624, storey: 3.65, bay: 2.75, wall: LS, tint: [0.74, 0.71, 0.64], seed: 500, base: base(LS, 5.3, 3.65, 3), fronts: [
+  tower({ id: 'fifth500', name: '500 Fifth Avenue', address: '500 Fifth Avenue', parts: FIVE_HUNDRED, gameId: 4624, storey: 3.65, bay: 2.75, wall: LS, tint: [0.74, 0.71, 0.64], seed: 500, deep: true, base: base(LS, 5.3, 3.65, 3), fronts: [
     [-100.9, -1564.2, -38.2, -1564.3, [[2.46, 1.6, 13], [27.6, 0.95, 15], [34.4, 1.6, 13], [41.4, 0.95, 2]]], [-38.2, -1564.3, -38.3, -1594.6, [[5.96, 0.95, 4], [15, 0.95, 4]]]] }),
-  tower({ id: 'salmon', name: 'Salmon Tower', address: '11 West 42nd Street', parts: SALMON, gameId: 5094, storey: 3.7, bay: 2.95, wall: LS, tint: [0.68, 0.64, 0.56], seed: 11, base: base('limestone', 5.5, 3.7, 3), fronts: [
+  tower({ id: 'salmon', name: 'Salmon Tower', address: '11 West 42nd Street', parts: SALMON, gameId: 5094, storey: 3.7, bay: 2.95, wall: LS, tint: [0.68, 0.64, 0.56], seed: 11, deep: true, base: base('limestone', 5.5, 3.7, 3), fronts: [
     [-159.9, -1564, -100.9, -1564.2, [[5.07, 0.95, 2], [13.4, 0.95, 11], [19.8, 0.95, 12], [26.3, 0.95, 17], [30.9, 1.6, 13], [35.1, 0.95, 2], [45.6, 0.95, 17], [54, 0.95, 12]]]] }),
-  tower({ id: 'aeolian', name: 'Aeolian Building', address: '33 West 42nd Street', parts: AEOLIAN, gameId: 2648, storey: 4.1, bay: 2.9, wall: LS, tint: [0.8, 0.77, 0.7], seed: 33, base: base(LS, 6.7, 4.1, 2), fronts: [[-183.7, -1564.8, -160.5, -1564.8, [[4.2, 0.95, 5], [11.6, 1.6, 13], [18.6, 0.95, 12]]]] }),
-  tower({ id: 'sixth_corner', name: '1100 Sixth Avenue', address: '1100 Avenue of the Americas', parts: SIXTH_CORNER, gameId: 4240, storey: 4.05, bay: 3.3, wall: 'brick', tint: [0.8, 0.98, 1.1], seed: 1100, base: base(LS, 5, 4.05, 1), fronts: [
+  tower({ id: 'aeolian', name: 'Aeolian Building', address: '33 West 42nd Street', parts: AEOLIAN, gameId: 2648, storey: 4.1, bay: 2.9, wall: LS, tint: [0.8, 0.77, 0.7], seed: 33, deep: true, base: base(LS, 6.7, 4.1, 2), fronts: [[-183.7, -1564.8, -160.5, -1564.8, [[4.2, 0.95, 5], [11.6, 1.6, 13], [18.6, 0.95, 12]]]] }),
+  tower({ id: 'sixth_corner', name: '1100 Sixth Avenue', address: '1100 Avenue of the Americas', parts: SIXTH_CORNER, gameId: 4240, storey: 4.05, bay: 3.3, wall: 'brick', tint: [0.8, 0.98, 1.1], seed: 1100, deep: true, base: base(LS, 5, 4.05, 1), fronts: [
     [-318.5, -1594.3, -318.4, -1563.9, [[26.6, 0.95, 1], [16.1, 0.95, 10], [11.4, 0.95, 8], [3.8, 0.95, 5]]], [-318.4, -1563.9, -255, -1563.9, [[7, 0.95, 6], [13.9, 0.95, 11], [18.6, 0.95, 7], [29.7, 0.95, 2], [43.4, 1.6, 13], [53.2, 0.95, 14], [60, 0.95, 3]]]] }),
 ];
 
@@ -34,12 +34,12 @@ function grace(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
   // a flat piece leaning with the sweep, `in` behind the piers' faces
   const slab = (m: MatKey, s0: number, s1: number, y0: number, y1: number, back: number) => { const a = sweep(y0) - back, b = sweep(y1) - back, l = Math.hypot(a - b, y1 - y0); k.poly(m, [[s0, y0, a], [s1, y0, a], [s1, y1, b], [s0, y1, b]], [0, (a - b) / l, (y1 - y0) / l]); };
   for (const [A, B, front] of [[[GX0, GS], [GX1, GS], true], [[GX1, GN], [GX0, GN], false]] as [P2, P2, boolean][]) {
-    begin(k, lod, t, front ? 1114 : 43); const { fr, L } = t.frameFor(A, B, oy); k.f = fr; const n = 21, w = L / n, pw = 0.95, back = lod === 2 ? 0.05 : 0.75, seg = lod === 2 ? 2 : 7;
+    begin(k, lod, t, front ? 1114 : 43); const { fr, L } = t.frameFor(A, B, oy); k.f = fr; const n = 21, w = L / n, pw = 0.62, back = lod === 2 ? 0.05 : 0.5, seg = lod === 2 ? 2 : 7;
     paint(TRAVERTINE, 0.7); k.wall(LS, 0, L, -2, 0.05, SWEEP - 0.02); 
     for (let q = 0; q < seg; q++) { const s0 = (q * L) / seg, s1 = ((q + 1) * L) / seg, c = (s0 + s1) / 2; k.rgb = t.glassRGB(true, rnd(), (s1 - s0) / 2, 99, 5); k.uvMap = (s, y) => [s - c, y]; slab('glass', s0, s1, 0, lobby - 1, back + 1.2); k.rgb = null; k.uvMap = null; }
     paint(TRAVERTINE, 0.9); slab(LS, 0, L, lobby - 1, lobby, back); if (lod < 2) { paint(TRAVERTINE, 0.35); k.poly(LS, [[0, lobby - 1, sweep(lobby - 1) - back], [0, lobby - 1, sweep(lobby - 1) - back - 1.3], [L, lobby - 1, sweep(lobby - 1) - back - 1.3], [L, lobby - 1, sweep(lobby - 1) - back]], [0, -1, 0]); }
-    for (let f = 0; f < floors; f++) { const y = lobby + f * fh, g = y + fh * 0.4; paint(TRAVERTINE, 0.86 + rnd() * 0.08); slab(LS, 0, L, y, g, back); // each floor: a travertine band, then dark glass, a few rooms lit
-      for (let q = 0; q < seg; q++) { const s0 = (q * L) / seg, s1 = ((q + 1) * L) / seg, c = (s0 + s1) / 2; k.rgb = t.glassRGB(rnd() < 0.26, rnd(), (s1 - s0) / 2, rnd() < 0.3 ? 0.5 + rnd() : 99, fh * 0.6); k.uvMap = (s, v) => [s - c, v - g]; slab('glass', s0, s1, g, y + fh, back); k.rgb = null; k.uvMap = null; } }
+    for (let f = 0; f < floors; f++) { const y = lobby + f * fh, g = y + fh * 0.27; paint(TRAVERTINE, 0.86 + rnd() * 0.08); slab(LS, 0, L, y, g, back); // each floor: a travertine band, then dark glass, a few rooms lit
+      for (let q = 0; q < seg; q++) { const s0 = (q * L) / seg, s1 = ((q + 1) * L) / seg, c = (s0 + s1) / 2; k.rgb = t.glassRGB(rnd() < 0.26, rnd(), (s1 - s0) / 2, rnd() < 0.1 ? 0.5 + rnd() : 99, fh * 0.73); k.uvMap = (s, v) => [s - c, v - g]; slab('glass', s0, s1, g, y + fh, back); k.rgb = null; k.uvMap = null; } }
     // the white piers, sweeping out to the street
     for (let j = 0; j <= n; j++) { const c = Math.min(L - pw / 2, Math.max(pw / 2, j * w)), a = c - pw / 2, b = c + pw / 2; paint(TRAVERTINE, 0.94 + rnd() * 0.06);
       for (let i = 0; i + 1 < steps.length; i++) { const y0 = steps[i], y1 = steps[i + 1], d0 = sweep(y0), d1 = sweep(y1); slab(LS, a, b, y0, y1, 0); if (lod === 2) continue; k.poly(LS, [[a, y0, d0 - back - 1.3], [a, y0, d0], [a, y1, d1], [a, y1, d1 - back - 1.3]], [-1, 0, 0]); k.poly(LS, [[b, y0, d0], [b, y0, d0 - back - 1.3], [b, y1, d1 - back - 1.3], [b, y1, d1]], [1, 0, 0]); }
