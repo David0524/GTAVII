@@ -145,7 +145,7 @@ function trade(id: number, parts: BuildingSpec[]): BuildingSpec | null {
       boards.push({ a: f.a, b: f.b, s: m + (first + take / 2) * bw, y: y - (under.h - (under.head ?? under.h - 0.7)) + (room - h) / 2, w: take * bw - 0.5, h, text, look: onTan ? [0, 1, 2, 4][(id + i * 3) % 4] : id + i * 5 }); // (a cream board is lost on tan brick)
     });
   }
-  for (const g of WALLS.filter((q) => q.id === id)) for (const p of parts) for (const w of p.lots ?? []) if (Math.hypot(w.a[0] - g.near[0], w.a[1] - g.near[1]) < 2.5 && p.roofH > g.y + g.h) { w.plain = true; const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]); walls.push({ ...g, a: w.a, b: w.b, s: Math.max(g.w / 2 + 0.6, Math.min(L - g.w / 2 - 0.6, L * g.at)) }); }
+  for (const g of WALLS.filter((q) => q.id === id)) for (const p of parts) for (const w of p.lots ?? []) if (Math.hypot(w.a[0] - g.near[0], w.a[1] - g.near[1]) < 2.5 && Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) > g.w && p.roofH > g.y + g.h) { w.plain = true; const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]); walls.push({ ...g, a: w.a, b: w.b, s: Math.max(g.w / 2 + 0.6, Math.min(L - g.w / 2 - 0.6, L * g.at)) }); }
   const own = NAMES[id], blades: Blade[] = [];
   if (own) for (const p of parts) if (!p.lift && p.floors[0].kind === 'shop') for (const f of p.faces) {
     const L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]), t = [(f.b[0] - f.a[0]) / L, (f.b[1] - f.a[1]) / L], s = (own.door[0] - f.a[0]) * t[0] + (own.door[1] - f.a[1]) * t[1], off = Math.abs((own.door[0] - f.a[0]) * t[1] - (own.door[1] - f.a[1]) * t[0]);

@@ -145,7 +145,7 @@ export function frameFor(f: FaceSpec, oy: number) {
   return { fr: frame(f.a[0], oy, f.a[1], tx, tz, -tz, tx), L };
 }
 
-export interface Hole { s0: number; s1: number; y0: number; y1: number; arch: boolean }
+export interface Hole { s0: number; s1: number; y0: number; y1: number; arch: boolean; /** one of several sashes in one opening: 'reveal' draws the opening's own depth, 'pane' the sash and glass alone */ part?: 'reveal' | 'pane' }
 
 /** Level of detail for the current build (set by buildHeroBuilding):
  *  0 Ultra: everything; 1 High: reveals + glass, piers, oriels, courses, cornice without modillions, no sashes / AC /
@@ -218,10 +218,11 @@ export function opening(k: Kit, h: Hole, depth: number, wallMat: MatKey, win: Wi
     k.rgb = null; k.uvMap = null; return;
   }
   const inset = depth, back = inset + 0.05; // glass plane; the reveal runs 1 cm past the glass (it stopped 4 cm short of it: slits of sky beside every window)
+  const r = (h.s1 - h.s0) / 2, cx = h.s0 + r;
+  if (h.part !== 'pane') {
   // jambs: darker toward the back (contact occlusion the GTAO pass refines)
   k.poly(wallMat, [[h.s0, h.y0, 0], [h.s0, h.y0, -back], [h.s0, h.y1, -back], [h.s0, h.y1, 0]], [1, 0, 0], [g0 * 0.8, g0 * 0.35, g0 * 0.35, g0 * 0.8]);
   k.poly(wallMat, [[h.s1, h.y0, -back], [h.s1, h.y0, 0], [h.s1, h.y1, 0], [h.s1, h.y1, -back]], [-1, 0, 0], [g0 * 0.35, g0 * 0.8, g0 * 0.8, g0 * 0.35]);
-  const r = (h.s1 - h.s0) / 2, cx = h.s0 + r;
   if (!h.arch) {
     k.poly(wallMat, [[h.s0, h.y1, 0], [h.s0, h.y1, -back], [h.s1, h.y1, -back], [h.s1, h.y1, 0]], [0, -1, 0], [g0 * 0.45, g0 * 0.25, g0 * 0.25, g0 * 0.45]);
   } else {
@@ -231,6 +232,8 @@ export function opening(k: Kit, h: Hole, depth: number, wallMat: MatKey, win: Wi
   }
   // sill bed (the stone sill sits on top, outside)
   k.poly('stone', [[h.s0, h.y0, -back], [h.s0, h.y0, 0], [h.s1, h.y0, 0], [h.s1, h.y0, -back]], [0, 1, 0], g0 * 0.8);
+  }
+  if (h.part === 'reveal') return;
   // sash: outer frame, meeting rail (1-over-1 double hung, 1880s), glass behind
   const fd = -inset + 0.02, ft = 0.07, fz = 0.05;
   const top = h.y1;
@@ -880,13 +883,17 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
       const mainHoles = hs.filter((h) => !inOriel(h));
       // grime: darker at the floor's top under the projecting course, lighter mid-wall
       k.grime = 0.92;
-      wallWithHoles(k, WM, 0, L, y0, y1, LOD === 2 ? [] : mainHoles);
+      // the loft's triple window past the nearest version: one wide opening, its slim mullions back at the sash
+      const wide = f.kind === 'triple' && LOD === 1, spans: Hole[] = wide ? Array.from({ length: mainHoles.length / 3 }, (_, i) => ({ ...mainHoles[i * 3], s1: mainHoles[i * 3 + 2].s1, part: 'reveal' as const })) : mainHoles;
+      wallWithHoles(k, WM, 0, L, y0, y1, LOD === 2 ? [] : spans);
+      if (wide) spans.forEach((h, i) => { k.grime = 0.9; opening(k, h, spec.reveal, WM, { lit: false, seed: 0, blind: 0, ac: false, streak: 0 }, y0); for (const j of [0, 1]) { k.grime = 0.6; k.wall(WM, mainHoles[i * 3 + j].s1 - 0.025, mainHoles[i * 3 + j + 1].s0 + 0.025, h.y0 - 0.01, h.y1 + 0.01, -spec.reveal - 0.03); } k.box(f.trim ?? WM, h.s0 - 0.06, h.s1 + 0.06, h.y0 - 0.1, h.y0, 0, 0.09, HIGH ? ['back', 'top', 'left', 'right'] : ['back'], 1.0, 0.35); });
       // soot caught under a belt course and washed down from it (glazed shafts only: on rough stone the pier runs carry it)
       const belt = (s0: number, s1: number) => { if (LOD === 2 || !fi || f.surround !== false || (f.courseAbove ?? 0) < 0.28) return;
         const dh = Math.min(1.1, f.h - (f.head ?? f.h - 0.7) + 0.25); k.rgb = [0.9, s1 - s0, (fi * 0.37 + s0 * 0.11) % 1]; k.uvMap = (s2, y) => [(s2 - s0) / (s1 - s0), (y1 - y) / dh]; k.wall('streak', s0, s1, y1 - dh, y1, 0.004); k.rgb = null; k.uvMap = null; };
       belt(0, L);
       for (const h of mainHoles) {
-        k.grime = 0.9; opening(k, h, spec.reveal, WM, dress(), y0);
+        k.grime = 0.9; opening(k, wide ? { ...h, part: 'pane' } : h, spec.reveal, WM, dress(), y0);
+        if (wide) { holes++; continue; }
         if (f.surround !== false) surround(k, h, { lintel: 0.28, band: 0.14, proj: 0.035 });
         else if (LOD < 2) {
           // terracotta shafts: no applied surround, but every window keeps a projecting sill (a light top catching the sky
