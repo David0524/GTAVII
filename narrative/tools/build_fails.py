@@ -232,7 +232,7 @@ F npc.stickup_man rattled: I said don't get up! Why does everybody get up?
 R npc.cart_vendor scared: He's got a friend this time. Watch the friend.
 side_coop_thief o2
 F npc.stickup_man winded: Go home! It's a pigeon! It's one pigeon!
-R char.ignatz_hallisey urgent: He's got my birds in a laundry sack! The roofs! Again!
+R char.ignatz_hallisey urgent: He's got my champion in a shoebox! Down Eighth! Again!
 side_ev_bike_snatch o1
 F npc.bike_snatcher giddy: Ten speeds! You only got two!
 R npc.bike_snatcher cocky: You again? Get a bike! Not this one!
