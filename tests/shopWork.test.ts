@@ -24,7 +24,7 @@ test('placed goods: known kinds, none in another, the Corwin door clear', () => 
   const L = JSON.parse(fs.readFileSync('public/data/shopwork.json', 'utf8')) as [string, number, number, number][];
   assert.ok(L.length > 40);
   L.forEach(([t, x, z], i) => {
-    assert.ok(WORK[t] || t === 'trashcan' || t === 'bundles', t); assert.ok(Math.hypot(x + 282.1, z + 675.1) >= 5);
+    assert.ok(WORK[t] || t === 'trashcan' || t === 'bundles' || t === 'trash', t); assert.ok(Math.hypot(x + 282.1, z + 675.1) >= 5);
     for (const [u, a, b] of L.slice(i + 1)) assert.ok(Math.hypot(a - x, b - z) > 0.55, `${t} ${x},${z} in ${u}`);
   });
 });

@@ -10,6 +10,7 @@ import type { ChunkData, BuildingRec } from '../../shared/chunkFormat';
 import { GroundKind, Style } from '../../shared/chunkFormat';
 import type { HeightFn, MeshArrays } from '../meshBuilder';
 import type { Span } from '../openings';
+import { PLACES } from './places';
 
 export interface DressStreet { n?: string; w: number; p: number[]; g?: number }
 export interface Avoid { x: number; z: number; r: number }
@@ -85,6 +86,9 @@ class Decals {
   }
   finish(): DecalArrays { const n = new Float32Array(this.p.length); for (let k = 1; k < n.length; k += 3) n[k] = 1; return { position: new Float32Array(this.p), normal: n, uv: new Float32Array(this.uv), color: new Float32Array(this.c), decal: new Float32Array(this.d), index: new Uint32Array(this.i) }; }
 }
+
+/** paper on pale concrete: white cups, dark wrappers, brown bags, handbills on colored stock (reflectance over the drawn picture's own) */
+const PAPER: RGB[] = [[1.75, 1.72, 1.62], [1.6, 1.55, 1.4], [0.38, 0.36, 0.34], [0.95, 0.68, 0.42], [1.25, 0.34, 0.28], [0.4, 0.56, 0.98], [1.6, 1.3, 0.5], [0.5, 0.5, 0.48]];
 
 /** the curb's section from the back of its top round to below the gutter: [out past the edge, height above the road, normal out, normal up] */
 const PROFILE: [number, number, number, number][] = [[-CURB_TOP, WALK + LIFT, 0, 1], [-0.028, WALK + LIFT, 0, 1], [-0.004, WALK - 0.004, 0.5, 0.866], [0.012, WALK - 0.028, 0.94, 0.34], [0.018, -0.04, 1, 0.03]];
@@ -197,12 +201,12 @@ export function buildDressing(data: ChunkData, size: number, hf: HeightFn, ox: n
     // what drifts against the curb and stays: sand, butts, crumbs, leaf bits, in long stretches with swept places between
     for (const side of [-1, 1]) for (let t = R() * 6; t < s.L; t += R() < 0.16 ? 3.5 + R() * 6 : 2.1) { const [x, z] = at(t, side * (s.h - 0.275)), v = 0.8 + R() * 0.35, a = R() < 0.5; if (!mine(x, z) || road(x, z, s.st.n)[0] > -0.5 || other(t, side * (s.h - 0.3), 1.2)) continue; D.rect(x, z, s.ux, s.uz, [[-1.1, +a], [1.1, +!a]], [[-0.275, side > 0 ? 0 : 1], [0.275, side > 0 ? 1 : 0]], LIFT, [v, v * 0.95, v * 0.86], LAYER.drift); counts.drift = (counts.drift ?? 0) + 1; }
     // the gutter's litter, trodden flat: paper and butts, and leaves where a tree stands near
-    for (const side of [-1, 1]) for (let t = R() * 5; t < s.L; t += 0.9 + R() * R() * 9) { const r = R(), v = 0.6 + R() * 0.8, sp = (R() - 0.5) * 0.5, [x, z] = at(t, side * (s.h - 0.3 - R() * R() * 0.45)); if (!mine(x, z) || road(x, z, s.st.n)[0] > -0.5) continue; const tree = avoid.some((a) => a.r === 0.9 && Math.hypot(a.x - x, a.z - z) < 11), leaf = r < (tree ? 0.6 : 0.08); if (leaf && r < 0.25) D.stamp(x, z, s.ux - s.uz * sp, s.uz + s.ux * sp, 1.1, 0.55, LIFT * 1.1, [v, v * 0.8, v * 0.52], LAYER.leaves); if (!leaf) { const tn = R() * 6.28; trash(x, z, Math.cos(tn), Math.sin(tn), LIFT * 1.1, [v, v * (0.88 + R() * 0.1), v * (0.72 + R() * 0.22)]); } counts.litter = (counts.litter ?? 0) + 1; }
+    for (const side of [-1, 1]) for (let t = R() * 5; t < s.L; t += 1 + R() * R() * 9.5) { const r = R(), v = 0.6 + R() * 0.8, sp = (R() - 0.5) * 0.5, [x, z] = at(t, side * (s.h - 0.3 - R() * R() * 0.45)); if (!mine(x, z) || road(x, z, s.st.n)[0] > -0.5) continue; const tree = avoid.some((a) => a.r === 0.9 && Math.hypot(a.x - x, a.z - z) < 11), leaf = r < (tree ? 0.6 : 0.08); if (leaf && r < 0.25) D.stamp(x, z, s.ux - s.uz * sp, s.uz + s.ux * sp, 1.1, 0.55, LIFT * 1.1, [v, v * 0.8, v * 0.52], LAYER.leaves); if (!leaf) { const tn = R() * 6.28; trash(x, z, Math.cos(tn), Math.sin(tn), LIFT * 1.1, [v, v * (0.88 + R() * 0.1), v * (0.72 + R() * 0.22)]); } counts.litter = (counts.litter ?? 0) + 1; }
     // ---- the sidewalk by the curb
     D.base = WALK;
     // squares broken out and poured again in another gray, more of them by the crossings
     for (const side of [-1, 1]) for (let t = R() * 20; t < s.L; t += 9 + R() * 26) { const w = 1.0 + R() * 1.6, d = 0.8 + R() * 0.9, off = side * (s.h + CURB_TOP + d / 2 + R() * 1.1), [x, z] = at(t, off), v = R() < 0.6 ? 1.15 + R() * 0.3 : 0.62 + R() * 0.2, pic = R() < 0.75 ? LAYER.patchSawn : LAYER.patchWorn, e = [[-w / 2, -d / 2], [w / 2, -d / 2], [-w / 2, d / 2], [w / 2, d / 2]]; if (!mine(x, z) || !e.every(([a, b]) => { const [p, q] = at(t + a, off + b); return onWalk(p, q) && !built(p, q) && road(p, q)[0] < -CURB_TOP; })) continue; D.stamp(x, z, s.ux, s.uz, w, d, LIFT * 0.4, [v, v * 0.985, v * 0.955], pic, 0, 0.25); counts.cement = (counts.cement ?? 0) + 1; }
-    for (const side of [-1, 1]) for (let t = R() * 8; t < s.L; t += 3.5 + R() * 12) { const r = R(), v = 0.7 + R() * 0.8, sp = R() * 6.28, [x, z] = at(t, side * (s.h + 0.45 + R() * 1.4)), wait = other(t, side * s.h, 9); if (!mine(x, z) || !onWalk(x, z) || built(x, z) || road(x, z)[0] > -0.6) continue; if (wait || r < 0.3) D.stamp(x, z, Math.cos(sp), Math.sin(sp), 1.2, 1.2, LIFT * 0.7, [1, 1, 1], LAYER.gum); if (r > 0.42) trash(x, z, Math.cos(sp), Math.sin(sp), LIFT * 0.8, [v, v * 0.95, v * 0.86]); counts.walklitter = (counts.walklitter ?? 0) + 1; }
+    for (const side of [-1, 1]) for (let t = R() * 8; t < s.L; t += 3.9 + R() * 12) { const r = R(), sp = R() * 6.28, [x, z] = at(t, side * (s.h + 0.45 + R() * 1.4)), wait = other(t, side * s.h, 9); if (!mine(x, z) || !onWalk(x, z) || built(x, z) || road(x, z)[0] > -0.6) continue; if (wait || r < 0.3) D.stamp(x, z, Math.cos(sp), Math.sin(sp), 1.2, 1.2, LIFT * 0.7, [1, 1, 1], LAYER.gum); if (r > 0.47) trash(x, z, Math.cos(sp), Math.sin(sp), LIFT * 0.8, PAPER[Math.floor(R() * PAPER.length)]); counts.walklitter = (counts.walklitter ?? 0) + 1; }
     if (s.st.n && SUBWAY.test(s.st.n)) for (const side of [-1, 1]) for (let t = R() * 30; t < s.L; t += 38 + R() * 26) { const w = 6 + R() * 3, off = side * (s.h + 1.45), [x, z] = at(t, off); if (t + w / 2 > s.L && s.L > 10) continue; const e = Array.from({ length: 9 }, (_, q) => (q / 8 - 0.5) * w); if (!mine(x, z) || !e.every((q) => { const [a, b] = at(t + q, off), [a2, b2] = at(t + q, off + side * 1.6); return onWalk(a, b) && !built(a, b) && !built(a2, b2) && free(a, b, 0.95) && road(a, b)[0] < -0.4; })) continue;
       const m = Math.max(2, Math.round(w / 1.55)); for (let k = 0; k < m; k++) { const [a, b] = at(t - w / 2 + (w * (k + 0.5)) / m, off); D.tiled(a, b, s.ux, s.uz, w / m - 0.09, 1.25, 0.5, LIFT + 0.002, IRON, LAYER.grating, 0.4); } for (const q of e) { const [a, b] = at(t + q, off); taken.push({ x: a, z: b, r: 0.9 }); } counts.grating = (counts.grating ?? 0) + 1; }
     for (const side of [-1, 1]) for (let t = R() * 12; t < s.L; t += 9 + R() * 16) { const r = R(), off = side * (s.h + 0.55 + R() * 0.5), [x, z] = at(t, off); if (!mine(x, z) || !onWalk(x, z) || built(x, z) || road(x, z)[0] > -0.35 || !free(x, z, 0.35)) continue; if (r < 0.4) { D.stamp(x, z, s.ux, s.uz, 0.42, 0.42, LIFT + 0.002, IRON, LAYER.chute, 0.5); put('chute', x, z, 0.35); } else { D.stamp(x, z, s.ux, s.uz, 0.2, 0.2, LIFT + 0.002, IRON, LAYER.cap, 0.5); put('cap', x, z, 0.25); } }
@@ -244,6 +248,22 @@ export function buildDressing(data: ChunkData, size: number, hf: HeightFn, ox: n
         for (const h of [-1, 1]) { const [a, e] = [x + ux * h * (w / 4), z + uz * h * (w / 4)]; D.tiled(a, e, ux, uz, w / 2 - 0.018, d, 0.4, LIFT + 0.002, c, LAYER.plate, 0.45); }
         put('cellar', x, z, 0.95);
       }
+    }
+  }
+  // ---- where crowds wait (streets/places.ts)
+  D.base = WALK;
+  for (const p of PLACES) {
+    const R = seq(strHash(`${p.kind}${'ax' in p ? p.ax + p.az : p.x + p.z}`)), ok = (x: number, z: number) => mine(x, z) && onWalk(x, z) && !built(x, z) && free(x, z, 0.25);
+    const bit = (x: number, z: number, lift: number) => { const g = R(), k = g < 0.14 ? 1 : g < 0.42 ? 0 : g < 0.72 ? 2 : 3, t = R() * 6.28, w = 0.1375 * (0.9 + R() * 0.3), c = PAPER[Math.floor(R() * PAPER.length)], v = 0.85 + R() * 0.25, a = R() < 0.5, b = R() < 0.5; if (!ok(x, z)) return; D.rect(x, z, Math.cos(t), Math.sin(t), [[-w, (k + +a) / 4], [w, (k + +!a) / 4]], [[-w * 2, +b], [w * 2, +!b]], lift, [c[0] * v, c[1] * v, c[2] * v], LAYER.scraps); counts.places = (counts.places ?? 0) + 1; };
+    if (p.kind === 'stains') for (let k = 0; k < p.n; k++) {
+      const a = R() * 6.28, d = Math.pow(R(), 0.7) * p.r, x = p.x - ox + Math.cos(a) * d * 1.25, z = p.z - oz + Math.sin(a) * d * 0.6, t = R() * 6.28, q = R(), w = 0.9 + R() * R() * 2.2, v = 0.45 + R() * 0.45; if (!ok(x, z)) continue;
+      if (q < 0.45) D.stamp(x, z, Math.cos(t), Math.sin(t), 1.2, 1.2, LIFT * 0.7, [1, 1, 1], LAYER.gum); else for (const o of [0, 0.3]) { const e = t + o * 5, u = x + o * Math.cos(t), y = z + o * Math.sin(t); if (o === 0 || ok(u, y)) D.stamp(u, y, Math.cos(e), Math.sin(e), w * (1.25 - o), w * (1.25 - o), LIFT * (0.4 + o * 0.4), [v, v * 0.94, v * 0.86], q < 0.85 ? LAYER.stain : LAYER.drips); } // spilled on again and again
+      if (R() < 0.6) bit(x + R() - 0.5, z + R() - 0.5, LIFT); counts.places = (counts.places ?? 0) + 1;
+    }
+    else if (p.kind === 'line') { const L = Math.hypot(p.bx - p.ax, p.bz - p.az), ux = (p.bx - p.ax) / L, uz = (p.bz - p.az) / L; for (let t = R(); t < L; t += 0.3 + R() * R() * 3.4) { const o = (R() - 0.5) * 0.7; bit(p.ax - ox + ux * t - uz * o, p.az - oz + uz * t + ux * o, LIFT); } }
+    else for (let a = R() * 0.05; a < 6.283; a += (R() < 0.3 ? 5 + R() * 9 : 2.12) / p.r) { // the drift of butts and dirt with its thick edge to the wall, and single pieces on it
+      const c = Math.cos(a), s = Math.sin(a), x = p.x - ox + c * (p.r + 0.42), z = p.z - oz + s * (p.r + 0.42), v = 0.85 + R() * 0.4, f = R() < 0.5; if (R() < 0.75) bit(x + c * R() * 0.5 - s * (R() - 0.5), z + s * R() * 0.5 + c * (R() - 0.5), LIFT * 1.1);
+      if (!ok(x, z)) continue; D.rect(x, z, s, -c, [[-1.06, +f], [1.06, +!f]], [[-0.4, 1], [0.4, 0]], LIFT * 0.9, [v, v * 0.95, v * 0.86], LAYER.drift); counts.places = (counts.places ?? 0) + 1;
     }
   }
   return { curb, decals: D.finish(), counts, covers: new Float32Array(covers) };

@@ -2,7 +2,7 @@
  *    npx tsx tools/streets/shopWork.ts <tenderloin_bays.json>   ->  public/data/shopwork.json  [type, x, z, yaw][]
  *  The bays file is exteriors' (docs/exteriors, claude/exteriors-tenderloin-74): every front, its piers and doors. Nothing within
  *  0.6 m of a door's jamb, nor near the Corwin's door where missions play; 2 m stay free to walk; clear of furniture and trash. */
-import fs from 'node:fs'; import { WORK } from '../../src/world/streets/workKit'; import { stairClearance } from '../../src/world/exteriors/props'; import { placeStreetLights } from '../../src/world/StreetLights';
+import fs from 'node:fs'; import { WORK } from '../../src/world/streets/workKit'; import { BASKETS } from '../../src/world/streets/places'; import { stairClearance } from '../../src/world/exteriors/props'; import { placeStreetLights } from '../../src/world/StreetLights';
 type Face = { a: number[]; b: number[]; length: number; pierCentres?: number[]; doors: { s: number; w: number }[] };
 const J = (f: string) => JSON.parse(fs.readFileSync(f, 'utf8')), bays = J(process.argv[2]) as { fronts: { id: string; faces: Face[] }[] }, furn = J('public/data/furniture.json');
 const segs = (J('public/data/streets.json') as { n?: string; w: number; p: number[]; g?: number }[]).filter((s) => !s.g).flatMap((s) => s.p.slice(2).flatMap((_, i) => (i % 2 ? [] : [{ n: s.n ?? '', ax: s.p[i], az: s.p[i + 1], dx: s.p[i + 2] - s.p[i], dz: s.p[i + 3] - s.p[i + 1], h: s.w / 2 }])));
@@ -28,4 +28,5 @@ for (const f of bays.fronts) f.faces.forEach((F, fi) => {
     put.push([s, W.half]); out.push([t, +x.toFixed(2), +z.toFixed(2), +(Math.atan2(nx, nz) + (t === 'trashcan' ? R() * 6 : (R() - 0.5) * 0.08)).toFixed(3)]);
   }
 });
+for (const [x, z, yaw] of BASKETS) out.push(['trash', x, z, yaw]);
 fs.writeFileSync('public/data/shopwork.json', JSON.stringify(out)); const n: Record<string, number> = {}; for (const q of out) n[q[0]] = (n[q[0]] ?? 0) + 1; console.log(out.length, n, 'left out:', no);
