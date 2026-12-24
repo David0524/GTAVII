@@ -15,7 +15,7 @@ Keep building ids 1948, 4138 and 402 on the ground-level part, so doors, interio
 **Other notes**
 - One Penn's north strip matters for play: with no record there, nothing stops a player from walking into the tower.
 - Hotel Pennsylvania's `north_top` now starts at 77.8 m and ends at z = -785 (Dec 24), so its south wall no longer shares a plane with the block below.
-- `tests/massing.ts` cuts the parts into a chunk's records; `docs/patches/herald_heroCut_test.patch` runs the hero test on them.
+- `tests/massing.ts` cuts the parts into a chunk's records; the hero test in `docs/patches/exteriors_heroes.patch` runs on them.
 - The hotel's real footprint (BIN 1015191) is in the city dataset today; DATA_SOURCES.md says it is not. The game's box runs from x = -590.3 to
   -470.3; the real walls stand at -586.8 and -468.4. **Check the ballroom entrance after the move.**
 - Two small neighbors stay as they are: the corner building 2519 (22 m) and 680 at Seventh and 35th (8 m).

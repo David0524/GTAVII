@@ -9,7 +9,6 @@ import { MET_NORTH } from './metlife';
 import { AREA_BUILDINGS, AREA_GROUPS } from './areas';
 import { rowSpec, type RowPrev } from './rowKit';
 import { LOT_RING } from './lot';
-import { AREA_BUILDINGS, AREA_GROUPS } from './herald';
 
 export const HERO_BUILDINGS: Record<string, BuildingSpec> = {
   /** Western Union Telegraph Building, 186 Fifth Ave (SW corner of 5th Ave and 23rd St), Henry J. Hardenbergh, 1883–84.
@@ -196,8 +195,6 @@ for (const ids of Object.values(ROWS)) {
 /** The 1966 fire site: an empty lot in 1974 (lot.ts). The stand-in building's drawn shell is cut by its footprint box */
 HERO_BUILDINGS.lot2814 = { id: 'lot2814', name: 'E 23rd St fire site', address: '', gameId: 2814, bbox: [47.1, 95.2, -15.1, 15.36], floors: [{ kind: 'single', h: 0.1 }], cornice: { h: 0, proj: 0 }, roofH: 0.1, reveal: 0, faces: [], roof: LOT_RING.slice(0, -1), lot: 'firesite' };
 
-/** Herald Square and Penn (./herald): another area's own data, in the same lists */
-Object.assign(HERO_BUILDINGS, AREA_BUILDINGS);
 
 /** Met Life on the square's east side: the north building; the south block (rebuilt plain in the 1950s) with the 1909 tower; and 41 Madison,
  *  bronze glass, brand new in 1974 (mass.ts). `roof` is the outline the shell cut and the base height go by. */

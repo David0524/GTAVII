@@ -7,7 +7,7 @@
 import type { BuildingSpec } from './facade';
 
 // ---- Herald Square, W 34th St, Penn (exteriors 2)
-// import * as herald from './herald';
+import * as herald from './herald';
 
 // ---- W 27th to W 33rd St (exteriors 3)
 // import * as tenderloin from './tenderloin';
@@ -18,7 +18,7 @@ import type { BuildingSpec } from './facade';
 interface Area { AREA_BUILDINGS: Record<string, BuildingSpec>; AREA_GROUPS: Record<string, string[]> }
 const AREAS: Area[] = [
   // ---- Herald Square, W 34th St, Penn (exteriors 2)
-  // herald,
+  herald,
 
   // ---- W 27th to W 33rd St (exteriors 3)
   // tenderloin,
