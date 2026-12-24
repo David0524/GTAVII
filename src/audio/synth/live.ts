@@ -6,6 +6,7 @@
 import type { SourceGraph } from '../core/voices';
 import { ENGINE_PROFILES } from '../worklets/engineProfile';
 import { Rng } from '../worklets/dsp';
+import { Branch, kRate } from '../core/perf';
 
 export interface Noise { white: AudioBuffer; pink: AudioBuffer; brown: AudioBuffer; white2: AudioBuffer; brown2: AudioBuffer }
 
@@ -32,9 +33,11 @@ class Graph implements SourceGraph {
   output: GainNode;
   srcs: AudioScheduledSourceNode[] = []; nodes: AudioNode[] = []; worklets: AudioWorkletNode[] = [];
   pitchFn: ((p: number) => void) | null = null;
+  /** The source is rendering nothing right now: the voice's chain may leave the graph until this clears. */
+  idle = false;
   constructor(private ctx: BaseAudioContext) { this.output = ctx.createGain(); this.nodes.push(this.output); }
   gain(v = 1) { const g = this.ctx.createGain(); g.gain.value = v; this.nodes.push(g); return g; }
-  filter(type: BiquadFilterType, f: number, q = 0.7, gainDb = 0) { const b = this.ctx.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; b.gain.value = gainDb; this.nodes.push(b); return b; }
+  filter(type: BiquadFilterType, f: number, q = 0.7, gainDb = 0) { const b = this.ctx.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; b.gain.value = gainDb; kRate(b); this.nodes.push(b); return b; }
   loop(buf: AudioBuffer, rate = 1) { const s = this.ctx.createBufferSource(); s.buffer = buf; s.loop = true; s.playbackRate.value = rate; this.srcs.push(s); return s; }
   osc(type: OscillatorType | PeriodicWave, f: number) { const o = this.ctx.createOscillator(); if (type instanceof PeriodicWave) o.setPeriodicWave(type); else o.type = type; o.frequency.value = f; this.srcs.push(o); return o; }
   shaper(k: number) { const w = this.ctx.createWaveShaper(); const c = new Float32Array(1025); for (let i = 0; i < 1025; i++) { const x = (i / 512 - 1) * k; c[i] = Math.tanh(x) / Math.tanh(k); } w.curve = c; this.nodes.push(w); return w; }
@@ -71,7 +74,9 @@ export interface EngineHandle extends SourceGraph {
 /** Tests only: hear one layer of the hybrid engine ('synth' | 'grains'), or both. */
 export const ENGINE_DEBUG = { layer: 'both' as 'both' | 'synth' | 'grains' };
 /** Recorded layer's muffler and level per class (level-matched to the synthesis by vehicle-check L). */
-export const GRAIN_MIX: Record<string, { lp: number; trim: number; k: number; tilt: number }> = { v8_big: { lp: 3200, trim: 0.77, k: 0.35, tilt: 9 }, v8_small: { lp: 3000, trim: 0.54, k: 0.6, tilt: 9 }, i6_worn: { lp: 1500, trim: 0.3, k: 0.35, tilt: 6 } };
+/** `fk`: the recording's own rise toward full load, taken back (gain x 1 - fk * load^2): the worn six's recording
+ *  grows much more with load than its synthesis does (vehicle-check L: +3.3 dB at 3,500 rpm full load; the check's "full load" reaches the layer as ~0.6). */
+export const GRAIN_MIX: Record<string, { lp: number; trim: number; k: number; tilt: number; fk?: number }> = { v8_big: { lp: 3200, trim: 0.77, k: 0.35, tilt: 9 }, v8_small: { lp: 3000, trim: 0.54, k: 0.6, tilt: 9 }, i6_worn: { lp: 1500, trim: 0.3, k: 0.35, tilt: 6, fk: 0.7 } };
 export function engineSource(ctx: BaseAudioContext, noise: Noise, profileId: string, seed: number, gain = 1): EngineHandle {
   // (seed also seeds the grain player)
   const g = new Graph(ctx);
@@ -79,18 +84,21 @@ export function engineSource(ctx: BaseAudioContext, noise: Noise, profileId: str
   const w = g.worklet('t74-engine', { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [1], processorOptions: { profile, seed } });
   // Synthesis (and, in the hybrid, the recorded layer) sum here, then go out directly or through the cabin.
   const sum = g.gain(1), wsyn = g.gain(1); w.connect(wsyn).connect(sum);
-  const eg = g.gain(gain * 0.9); sum.connect(eg).connect(g.output);
+  const eg = g.gain(gain * 0.9); sum.connect(eg);
+  let cab = 0, sp = 0, wt = 0;
   // Tyre/road roar and wet spray: dominate above ~40 km/h.
-  const road = g.loop(noise.pink, 1); const rlp = g.filter('lowpass', 500, 0.5); const rg = g.gain(0); road.connect(rlp).connect(rg).connect(g.output);
-  const spray = g.loop(noise.white, 1); const sbp = g.filter('bandpass', 4500, 0.6); const sg = g.gain(0); spray.connect(sbp).connect(sg).connect(g.output);
+  const road = g.loop(noise.pink, 1); const rlp = g.filter('lowpass', 500, 0.5); const rg = g.gain(0); road.connect(rlp).connect(rg);
+  const spray = g.loop(noise.white, 1); const sbp = g.filter('bandpass', 4500, 0.6); const sg = g.gain(0); spray.connect(sbp).connect(sg);
   // Cabin path: the firewall passes the low end and the body booms; the floor carries road boom, not tyre hiss.
-  const fw = g.filter('lowpass', 380, 0.7), fw2 = g.filter('lowpass', 650, 0.6), boom = g.filter('peaking', 95, 1.4, 6), cg = g.gain(0); sum.connect(fw).connect(fw2).connect(boom).connect(cg).connect(g.output);
-  const rb = g.filter('lowpass', 140, 0.9), rbp = g.filter('peaking', 45, 1.5, 6), rbg = g.gain(0); road.connect(rb).connect(rbp).connect(rbg).connect(g.output);
+  const fw = g.filter('lowpass', 380, 0.7), fw2 = g.filter('lowpass', 650, 0.6), boom = g.filter('peaking', 95, 1.4, 6), cg = g.gain(0); sum.connect(fw).connect(fw2).connect(boom).connect(cg);
+  const rb = g.filter('lowpass', 140, 0.9), rbp = g.filter('peaking', 45, 1.5, 6), rbg = g.gain(0); road.connect(rb).connect(rbp).connect(rbg);
+  // Each path joins the output only while it's heard: an AI car never uses the cabin paths, a dry road has no spray.
+  const bEng = new Branch(ctx, eg, g.output), bRoad = new Branch(ctx, rg, g.output), bSpray = new Branch(ctx, sg, g.output), bCab = new Branch(ctx, cg, g.output), bBoom = new Branch(ctx, rbg, g.output);
+  const hook = () => { const v = Math.min(sp / 25, 1.4); bEng.want(cab < 1); bRoad.want(v > 0.02); bSpray.want(wt * v > 1e-3); bCab.want(cab > 0); bBoom.want(cab > 0 && v > 0.02); };
   const rpm = w.parameters.get('rpm')!, load = w.parameters.get('load')!, pitch = w.parameters.get('pitch')!;
   w.parameters.get('gain')!.value = 1;
   g.pitchFn = (p) => { pitch.value = p; road.playbackRate.value = p; };
   const h = g as unknown as EngineHandle;
-  let cab = 0, sp = 0, wt = 0;
   const mix = () => {
     const t = ctx.currentTime, v = Math.min(sp / 25, 1.4);
     eg.gain.setTargetAtTime(gain * 0.9 * (1 - cab), t, 0.08); cg.gain.setTargetAtTime(gain * 1.25 * cab, t, 0.08);
@@ -99,7 +107,7 @@ export function engineSource(ctx: BaseAudioContext, noise: Noise, profileId: str
   };
   // Hybrid: recorded pulses re-timed to the rpm, brighter and louder with load (the recording is a free-revving
   // engine), fading back toward the synthesis far above the recording's own rpm where re-timing stops sounding real.
-  let grains: { node: AudioWorkletNode; tilt: BiquadFilterNode; gg: GainNode; f0: number; order: number; trim: number; k: number; span: number } | null = null;
+  let grains: { node: AudioWorkletNode; tilt: BiquadFilterNode; gg: GainNode; f0: number; order: number; trim: number; k: number; span: number; fk: number } | null = null;
   (h as { hybrid: boolean }).hybrid = false;
   h.setGrains = (src, trim = 1) => {
     if (grains || !src) return;
@@ -108,7 +116,7 @@ export function engineSource(ctx: BaseAudioContext, noise: Noise, profileId: str
     const tilt = g.filter('highshelf', 900, 0.7, 0), mlp = g.filter('lowpass', mix.lp, 0.7), gg = g.gain(0);
     node.connect(tilt).connect(mlp).connect(gg).connect(sum);
     node.parameters.get('gain')!.value = 1;
-    grains = { node, tilt, gg, f0: src.f0, order: src.strokes === 4 ? src.cyl / 2 : src.cyl, trim: trim * mix.trim, k: mix.k, span: mix.tilt };
+    grains = { node, tilt, gg, f0: src.f0, order: src.strokes === 4 ? src.cyl / 2 : src.cyl, trim: trim * mix.trim, k: mix.k, span: mix.tilt, fk: mix.fk ?? 0 };
     (h as { hybrid: boolean }).hybrid = true;
     wsyn.gain.setTargetAtTime(0.5, ctx.currentTime, 0.05);
     lastR = -1; h.set(rpm.value, load.value, sp, wt);
@@ -127,12 +135,14 @@ export function engineSource(ctx: BaseAudioContext, noise: Noise, profileId: str
       // Re-timed grains gain less level with rpm than a real engine does (measured, vehicle-check L): ratio^k restores
       // the synthesis's rpm curve; normalised at 2,000 rpm.
       const rr = Math.pow(ratio / (2000 / 60 * grains.order / grains.f0), grains.k);
-      grains.gg.gain.setTargetAtTime(solo === 'synth' ? 0 : grains.trim * w * rr * amp(r, l) / amp(2000, 0.5), t, 0.03); grains.tilt.gain.setTargetAtTime(-6 + grains.span * l, t, 0.03);
+      grains.gg.gain.setTargetAtTime(solo === 'synth' ? 0 : grains.trim * w * rr * amp(r, l) / amp(2000, 0.5) * (1 - grains.fk * l * l), t, 0.03); grains.tilt.gain.setTargetAtTime(-6 + grains.span * l, t, 0.03);
       wsyn.gain.setTargetAtTime(solo === 'grains' ? 0 : 1 - 0.5 * w, t, 0.05);
     }
     if (Math.abs(speed - sp) > 0.2 || wet !== wt) { sp = speed; wt = wet; mix(); }
+    hook();
   };
-  h.setCabin = (a) => { a = Math.max(0, Math.min(1, a)); if (a !== cab) { cab = a; mix(); } };
+  h.setCabin = (a) => { a = Math.max(0, Math.min(1, a)); if (a !== cab) { cab = a; mix(); hook(); } };
+  hook();
   return h;
 }
 
@@ -303,16 +313,19 @@ export interface GratingHandle extends SourceGraph { set(rumble: number, air: nu
 export function gratingSource(ctx: BaseAudioContext, noise: Noise, seed: number): GratingHandle {
   const g = new Graph(ctx); const r = new Rng(seed);
   const b = g.loop(noise.brown, 0.9 + r.next() * 0.2); const lp = g.filter('lowpass', 160, 0.9); const res = g.filter('peaking', 55 + r.next() * 15, 2, 8); const rg = g.gain(0);
-  b.connect(lp).connect(res).connect(rg).connect(g.output);
+  b.connect(lp).connect(res).connect(rg);
   // Rail joints: amplitude flutter on the rumble.
   const clack = g.osc('square', 4.5 + r.next()); const cg = g.gain(0); clack.connect(cg).connect(rg.gain);
-  const p = g.loop(noise.pink, 1); const abp = g.filter('bandpass', 380, 0.6); const ag = g.gain(0); p.connect(abp).connect(ag).connect(g.output);
+  const p = g.loop(noise.pink, 1); const abp = g.filter('bandpass', 380, 0.6); const ag = g.gain(0); p.connect(abp).connect(ag);
   const w = g.loop(noise.white2); const sbp = g.filter('bandpass', 2900 + r.next() * 700, 14); const so = g.osc('sine', 3100 + r.next() * 500); const sg = g.gain(0);
-  w.connect(sbp).connect(sg); so.connect(sg); sg.connect(g.output);
+  w.connect(sbp).connect(sg); so.connect(sg);
+  const bR = new Branch(ctx, rg, g.output, 1.6), bA = new Branch(ctx, ag, g.output, 1.6), bS = new Branch(ctx, sg, g.output); // no train under the street: nothing to render
   const h = g as unknown as GratingHandle;
   h.set = (rumble, air, screech) => {
     const t = ctx.currentTime; rg.gain.setTargetAtTime(rumble * 1.6, t, 0.15); cg.gain.setTargetAtTime(rumble * 0.6, t, 0.15);
     ag.gain.setTargetAtTime(air * 0.9, t, 0.2); sg.gain.setTargetAtTime(screech * 0.08, t, 0.1);
+    bR.want(rumble > 1e-4); bA.want(air > 1e-4); bS.want(screech > 1e-3);
+    g.idle = bR.off && bA.off && bS.off;
   };
   return h;
 }
@@ -369,7 +382,7 @@ export function roarSource(ctx: BaseAudioContext, noise: Noise): RoarHandle {
 }
 
 /** Light summer wind through the canyons: slow gusts of filtered noise. */
-export interface WindHandle extends SourceGraph { set(gust: number, whistle: number): void }
+export interface WindHandle extends SourceGraph { set(gust: number, whistle: number, buffet?: number): void }
 /**
  * Wind in the canyons: broadband rush whose level and brightness follow the gust (0..~2, driven by the ambience),
  * and a narrow whistle off building corners and window frames that sings only in strong gusts (pitch rises with speed).
@@ -381,7 +394,10 @@ export function windSource(ctx: BaseAudioContext, noise: Noise, seed: number): W
   const w = g.loop(noise.white2, 1), wb = g.filter('bandpass', 700 + r.next() * 300, 12), wg = g.gain(0); w.connect(wb).connect(wg).connect(g.output);
   const f0 = wb.frequency.value;
   const h = g as unknown as WindHandle;
-  h.set = (gust, whistle) => { const t = ctx.currentTime, x = Math.max(0, gust); out.gain.setTargetAtTime(0.25 * x, t, 0.25); bp.frequency.setTargetAtTime(250 + 220 * x, t, 0.3); wg.gain.setTargetAtTime(0.5 * Math.max(0, whistle), t, 0.2); wb.frequency.setTargetAtTime(f0 * (0.85 + 0.25 * x), t, 0.3); };
+  // Buffeting: the low, irregular pressure thump of a downdraft wrapping a corner (felt as much as heard); only where
+  // the ambience says so (the Flatiron's prow). Pink noise under 140 Hz, gated by the gust.
+  const bn = g.loop(noise.pink, 0.5), bl = g.filter('lowpass', 140, 0.7), bg = g.gain(0); bn.connect(bl).connect(bg).connect(g.output);
+  h.set = (gust, whistle, buffet = 0) => { const t = ctx.currentTime, x = Math.max(0, gust); out.gain.setTargetAtTime(0.25 * x, t, 0.25); bg.gain.setTargetAtTime(0.45 * buffet * Math.max(0, x - 0.7) ** 1.5, t, 0.08); bp.frequency.setTargetAtTime(250 + 220 * x, t, 0.3); wg.gain.setTargetAtTime(0.5 * Math.max(0, whistle), t, 0.2); wb.frequency.setTargetAtTime(f0 * (0.85 + 0.25 * x), t, 0.3); };
   return h;
 }
 

@@ -9,6 +9,7 @@
 import * as THREE from 'three/webgpu';
 import { attribute, float, max, mix, step, texture, uniform, uv, vec2, vec3, min } from 'three/tsl';
 import { MAX_SIGN_TEXTS, planStorefrontSigns, type PlannedSign, type WireIndexLike } from './storefrontText';
+import { heroSlots, seatHeroSigns } from './heroSigns';
 
 export const storefrontUniforms = { night: uniform(0) };
 
@@ -24,6 +25,8 @@ export class Storefronts {
   private cell!: Float32Array; private cols!: Float32Array; private letters!: Float32Array; private aLet!: THREE.InstancedBufferAttribute;
   private aCell!: THREE.InstancedBufferAttribute; private aCol!: THREE.InstancedBufferAttribute;
   private mats: THREE.Matrix4[] = [];
+  /** signs moved into hero bay slots / dropped for want of one (ENGINE_REQUESTS 8) */
+  heroSeats = { seated: 0, dropped: 0 };
 
   constructor(private quality: 'low' | 'medium' | 'high' | 'ultra') {
     this.root.name = 'storefronts';
@@ -31,11 +34,18 @@ export class Storefronts {
   }
 
   get count() { return this.signs.length; }
+  /** every planned sign (render/streetGlow.ts: what a wet street reflects from outside the frame) */
+  get list(): readonly PlannedSign[] { return this.signs; }
   get drawn() { return this.mesh?.count ?? 0; }
 
   async load(url: string) {
     const idx = (await (await fetch(url)).json()) as WireIndexLike;
-    this.build(planStorefrontSigns(idx));
+    // hero fronts: boards move into exteriors' bay slots (ENGINE_REQUESTS 8); ?herosigns=0 keeps the generic plan
+    let plan = planStorefrontSigns(idx);
+    if (typeof location === 'undefined' || !location.search.includes('herosigns=0')) {
+      const r = seatHeroSigns(plan, heroSlots()); plan = r.signs; this.heroSeats = { seated: r.seated, dropped: r.dropped };
+    }
+    this.build(plan);
   }
 
   build(signs: PlannedSign[]) {
@@ -64,7 +74,7 @@ export class Storefronts {
     // single-channel atlas (a quarter of RGBA's memory), rows flipped bottom-up so cell v offsets match a flipped canvas
     const rgba = g.getImageData(0, 0, W, Hh).data, r8 = new Uint8Array(W * Hh);
     for (let y = 0; y < Hh; y++) { const src = (Hh - 1 - y) * W * 4, dst = y * W; for (let x = 0; x < W; x++) r8[dst + x] = rgba[src + x * 4 + 3]; }
-    const tex = new THREE.DataTexture(r8, W, Hh, THREE.RedFormat, THREE.UnsignedByteType);
+    const tex = new THREE.DataTexture(r8, W, Hh, THREE.RedFormat, THREE.UnsignedByteType); tex.name = 'storefronts:lettering';
     tex.generateMipmaps = true; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.magFilter = THREE.LinearFilter; tex.anisotropy = 8; tex.needsUpdate = true;
     const index = new Map(texts.map((t, i) => [t, i]));
 

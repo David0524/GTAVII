@@ -7,7 +7,7 @@ import { adaptNarrative, type NarrativeFiles } from '../data/narrativeAdapter';
 import type { GameplayContent } from '../data/schema';
 
 const NAMES = ['ammo', 'consumables', 'weapons', 'keys', 'evidence', 'quest', 'precincts', 'shops', 'luxury', 'brands'] as const; // luxury/brands: engine request 19
-const real = import.meta.glob(['/content/items/{ammo,consumables,weapons,keys,evidence,quest}.json', '/content/police/precincts.json', '/content/shops.json', '/content/vendors.json', '/content/luxury.json', '/content/brands.json', '/content/ui/pocketbook.json', '/content/ui/phone.json', '/content/dialogue/call_*.json'], { import: 'default' });
+const real = import.meta.glob(['/content/items/{ammo,consumables,weapons,keys,evidence,quest}.json', '/content/police/precincts.json', '/content/shops.json', '/content/vendors.json', '/content/luxury.json', '/content/brands.json', '/content/ui/pocketbook.json', '/content/ui/phone.json', '/content/dialogue/call_*.json', '/content/cast/*.json'], { import: 'default' });
 const snapshot = import.meta.glob('../tests/fixtures/narrative/*.json', { import: 'default' });
 /** narrative's archetypes (their `combat` blocks feed mission fights: missions/combat.ts) */
 const archetypeFiles = import.meta.glob('/content/npc_archetypes/*.json', { import: 'default' });
@@ -31,6 +31,8 @@ export async function loadNarrativeContent(): Promise<{ content: GameplayContent
   { const pb = Object.entries(src).find(([p]) => p.endsWith('/pocketbook.json')); if (pb) (content as unknown as { pocketbook?: unknown }).pocketbook = await pb[1](); }
   // the 1974 phone (narrative content/ui/phone.json): contacts, calls and their effects, slips
   { const ph = Object.entries(src).find(([p]) => p.endsWith('/phone.json')); if (ph) (content as unknown as { phone?: unknown }).phone = await ph[1](); }
+  // cast names (content/cast/*.json): the phone book's names for character contacts (UI: Carl showed as his id)
+  { const cf = Object.entries(src).filter(([p]) => /\/cast\/[^/]+\.json$/.test(p)); if (cf.length) { const names: Record<string, string> = {}; for (const [, f] of cf) { const d = await f(); for (const c of (Array.isArray(d) ? d : []) as { id?: string; name?: string }[]) if (c?.id && c.name) names[c.id] = c.name; } (content as unknown as { castNames?: Record<string, string> }).castNames = names; } }
   // the info calls' pick-one scripts (content/dialogue/call_<who>.json): gameplay picks the line
   { const cs = Object.entries(src).filter(([p]) => /\/dialogue\/call_[^/]+\.json$/.test(p)); if (cs.length) (content as unknown as { callScripts?: unknown[] }).callScripts = await Promise.all(cs.map(([, f]) => f())); }
   // archetype combat blocks, by archetype id

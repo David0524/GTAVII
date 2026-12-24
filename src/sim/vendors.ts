@@ -16,11 +16,17 @@
  *    Simulation.vendorCommand / vendorNotice. Adults only.
  */
 import { inWindow, parseTime, type ArchetypeRt } from './archetypes';
-import { sampleAt , hyp } from './geom';
+import { sampleAt, hyp } from './geom';
 import { SpotKind, WalkKind } from './laneFormat';
 import type { SimCore, Ped } from './state';
+import { SPOT_FURNITURE } from './state';
 import { despawnPed, spawnPedNear } from './peds';
 
+/** vendors that are always at one place (oversight's Madison Square slice): nearest spot of that kind within r m */
+const PINS: { x: number; z: number; r: number; spot: SpotKind; kind: VendorKind }[] = [
+  { x: 25, z: -32, r: 45, spot: SpotKind.Subway, kind: 'newsstand' }, // 23rd St BMT, Broadway / 5th Ave / 23rd
+  { x: 1.3, z: -17.8, r: 6, spot: SpotKind.Storefront, kind: 'shoeshine' }, // the Flatiron's prow, by the cigar store (regulars.ts: reg.shine_prow)
+];
 export type VendorKind = 'coffee_van' | 'hot_dog' | 'pretzel_knish' | 'italian_ice' | 'nut_roaster' | 'coffee_cart' | 'fruit_stand' | 'flower_stand' | 'newsstand' | 'shoeshine' | 'peddler' | 'monte';
 
 interface KindDef {
@@ -108,9 +114,10 @@ export class Vendors {
   /** spots closed for the rest of the day (overturned cart, chased off) */
   private closed = new Map<number, number>();
   views: VendorView[] = [];
-  private obsDirty = false;
+  obsDirty = false;
   sales = 0; scatters = 0; movedOn = 0; calls = 0;
 
+  private pins: Map<number, VendorKind> | null = null;
   constructor(private S: SimCore, private dayOf: () => number) {}
 
   private kindFor(spot: number): VendorKind | null {
@@ -119,6 +126,9 @@ export class Vendors {
     if (this.plan.has(spot)) return this.plan.get(spot)!;
     const S = this.S, sp = S.net.g.spots[spot];
     let pick: VendorKind | null = null;
+    // pinned (the Madison Square slice): the newsstand at the 23rd St BMT stairs by Broadway, every day
+    this.pinned(spot);
+    if (this.pins!.has(spot)) { this.plan.set(spot, this.pins!.get(spot)!); return this.pins!.get(spot)!; }
     const r = (hash(spot * 31 + day, 977) % 100000) / 100000;
     let acc = 0;
     for (const k of KIND_LIST) {
@@ -160,9 +170,16 @@ export class Vendors {
       for (const v of this.list.values()) if (v.def.prop && v.state !== 'arriving' && v.state !== 'leaving') carts.push({ x: v.cx, z: v.cz, r: PROP_R[v.def.prop] ?? 0.75 });
       S.obstacles = [...S.obsBase, ...carts];
       S.obsGrid.clear(); S.obstacles.forEach((o, i) => S.obsGrid.add(o.x, o.z, i));
+      S.obsBig = S.obsBase.some((o) => o.r > 0.6); // (street furniture: the carts and stands are theirs to queue at)
     }
     this.customers(dt);
     this.writeViews();
+  }
+
+  /** a slice-pinned stall's spot (its own regular sets the cart out beside the spot: furniture never takes it) */
+  pinned(spot: number): boolean {
+    if (!this.pins) { const S = this.S; this.pins = new Map(); for (const pin of PINS) { let best = -1, bd = pin.r; S.net.g.spots.forEach((q, i) => { if (q.kind !== pin.spot) return; const d = Math.hypot(q.x - pin.x, q.z - pin.z); if (d < bd) { bd = d; best = i; } }); if (best >= 0) this.pins.set(best, pin.kind); } }
+    return this.pins.has(spot);
   }
 
   private scan() {
@@ -183,6 +200,7 @@ export class Vendors {
       if (!v && trading) {
         // a loiterer standing on the spot steps aside for the stall
         const own = S.spotOwner[i];
+        if (own === SPOT_FURNITURE) continue; // (a well or a mailbox on it)
         if (own >= 0) { const q = S.pedById.get(own); if (q && q.vendor) continue; if (q) { if (q.state === 'free' && q.then === 'loiter') { q.then = 'attach'; q.toEdge = q.edge; q.toS = q.s; } q.spot = -1; if (q.state === 'loiter') q.timer = 0; } S.spotOwner[i] = -1; }
         // arriving only in the first minutes of the shift (otherwise the stall is simply there)
         const j = (hash(i, this.dayOf() + 7) % 41) - 20, from = parseTime(VENDOR_KINDS[k].hours[0]) + j;
@@ -548,13 +566,19 @@ export class Vendors {
   byKind() { const o: Record<string, number> = {}; for (const v of this.list.values()) o[v.kind] = (o[v.kind] ?? 0) + 1; return o; }
 
   private writeViews() {
-    const out = this.views; out.length = 0;
+    const out = this.views, S = this.S; let n = 0;
+    // (view objects and their crew arrays are reused in place; every field is present from the start, so they share one shape)
     for (const v of this.list.values()) {
-      out.push({
-        id: v.id, kind: v.kind, pedId: v.ped?.id ?? -1, crew: v.crew.map((q) => q.id), state: v.state, prop: v.def.prop,
-        cartX: v.cx, cartZ: v.cz, cartYaw: v.cyaw, open: v.state === 'open' || v.state === 'serving',
-        umbrella: v.def.rain === 'umbrella' && (this.S.weather === 'rain' || v.kind === 'hot_dog'), queue: v.queue.length, variant: v.dressVariant ?? v.variant, goods: v.goods, dress: v.dress, free: this.isFree(v.spot) || undefined,
-      });
+      const o = out[n] ?? (out[n] = { id: '', kind: 'coffee_van', pedId: -1, crew: [], state: 'open', prop: null, cartX: 0, cartZ: 0, cartYaw: 0, open: false, umbrella: false, queue: 0, variant: 0, goods: '', dress: undefined, free: undefined });
+      n++;
+      o.id = v.id; o.kind = v.kind; o.pedId = v.ped?.id ?? -1; o.state = v.state; o.prop = v.def.prop;
+      const cr = o.crew, src = v.crew;
+      for (let i = 0; i < src.length; i++) cr[i] = src[i].id;
+      while (cr.length > src.length) cr.pop();
+      o.cartX = v.cx; o.cartZ = v.cz; o.cartYaw = v.cyaw; o.open = v.state === 'open' || v.state === 'serving';
+      o.umbrella = v.def.rain === 'umbrella' && (S.weather === 'rain' || v.kind === 'hot_dog'); o.queue = v.queue.length;
+      o.variant = v.dressVariant ?? v.variant; o.goods = v.goods; o.dress = v.dress; o.free = this.isFree(v.spot) || undefined;
     }
+    while (out.length > n) out.pop();
   }
 }

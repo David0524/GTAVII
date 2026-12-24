@@ -1,0 +1,42 @@
+{
+  "id": "dlg.call_bernard",
+  "context": "Bernard Ostrow on the phone, reading something aloud, delighted by it.",
+  "channel": "phone",
+  "pick": "one",
+  "voiced": false,
+  "note": "phone.json effect info.bernard: one eligible line per call, shuffle-bag; subtitles only",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.bernard_ostrow",
+      "emotion": "dry",
+      "text": "'Notwithstanding the foregoing.' Four words to say 'we lied above.' I love lawyers."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.bernard_ostrow",
+      "emotion": "pleased",
+      "text": "I read your paper twice. The second time it was worse. Come up, I'll show you where."
+    },
+    {
+      "id": "l3",
+      "speaker": "char.bernard_ostrow",
+      "emotion": "dry",
+      "text": "Forty years I typed what people said in court. Ask me how often it was true."
+    },
+    {
+      "id": "l4",
+      "speaker": "char.bernard_ostrow",
+      "emotion": "grave",
+      "text": "Corwin Residential Associates. Three partners. One of them signs very large.",
+      "if": "flag.corwin_sold"
+    },
+    {
+      "id": "l5",
+      "speaker": "char.bernard_ostrow",
+      "emotion": "low",
+      "text": "Carbons keep. That's the beauty of carbons. Somebody always keeps one.",
+      "if": "flag.act3_started"
+    }
+  ]
+}

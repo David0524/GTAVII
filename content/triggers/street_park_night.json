@@ -1,0 +1,29 @@
+{
+  "id": "trigger.street_park_night",
+  "volume": {
+    "at": "W 41st St & 6th Ave",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "22:00",
+      "04:00"
+    ],
+    "weather": [
+      "clear",
+      "overcast"
+    ]
+  },
+  "once": false,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_park_night",
+      "at": "W 41st St & 6th Ave",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

@@ -31,7 +31,10 @@ import { Modal } from './screens/Modal';
 import { TouchLayout } from './touch/TouchLayout';
 import { SettingsTab } from './screens/SettingsTab';
 import { SavesTab, CreditsTab } from './screens/FrontTabs';
-import { TitleScreen } from './TitleScreen';
+import { TitleScreen, type TitleChoice } from './TitleScreen';
+import { pictureOut, resumeAfterGraphicsLost } from './screens/PictureOut';
+import { BenchPanel } from './screens/BenchPanel';
+import { cardBar } from './veilCard';
 import { PROMPT_CSS } from './Prompts';
 import { uiSectionProvider } from './save/uiSection';
 import { PlayerNews, type NewsTemplates } from './news/PlayerNews';
@@ -118,6 +121,11 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
   hub.add(new RecordTab(host, o.model));
   const savesTab = new SavesTab(host.saves); savesTab.onToast = toast; hub.add(savesTab);
   const settingsTab = new SettingsTab(input); settingsTab.onToast = toast; hub.add(settingsTab);
+  // Graphics (oversight 9.3): the live header from engine's host.graphics, and the benchmark as a period panel. Without
+  // engine's benchmark hook the button reloads into ?bench=1 (engine's own strip), so it still works for a playtester.
+  const benchPanel = new BenchPanel(host, toast);
+  settingsTab.graphics = () => host.graphics?.() ?? null;
+  settingsTab.onBenchmark = () => { if (benchPanel.start()) { hub.hide(); return; } const u = new URL(location.href); u.searchParams.set('bench', '1'); u.searchParams.set('hud', '1'); location.href = u.toString(); };
   // touch controls (TOUCH_CONTROLS.md): built on touch devices; the settings tab opens the layout editor
   const touch = input.isTouch ? new TouchLayout(host) : null;
   if (touch) touch.onWheel = () => root.show('weapons');
@@ -229,39 +237,48 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
   savesTab.onLoaded = () => { hub.hide(); title?.close(); root.state = 'play'; };
   const veil = (() => {
     const el = document.createElement('div'); el.className = 't74-veil'; document.body.appendChild(el);
-    let cardT = 0;
     return {
       cover: () => new Promise<void>((r) => { el.classList.add('on'); setTimeout(r, 480); }),
-      lift: () => { clearTimeout(cardT); el.classList.remove('on', 'card'); setTimeout(() => { if (!el.classList.contains('on')) el.innerHTML = ''; }, 900); },
+      lift: () => { el.classList.remove('on', 'card'); setTimeout(() => { if (!el.classList.contains('on')) el.innerHTML = ''; }, 900); },
       /** Hold the black until the cast has its meshes (host.castReady, engine's gate). Past a beat, a card comes up on the
        *  black: the day, the hour and the corner in the house type, a thin rule that fills as the cast arrives. No spinner. */
       async hold(card: { day: string; hour: string; place: () => string }) {
         const ready = () => host.castReady?.() ?? { ready: true };
         if (ready().ready) return;
-        el.innerHTML = `<div class="vl-card"><span class="vl-day">${esc(card.day)}</span><b class="vl-hour">${esc(card.hour)}</b><span class="vl-place">${esc(card.place())}</span><i class="vl-rule"><i></i></i></div>`;
-        cardT = window.setTimeout(() => el.classList.add('card'), 700); // a quick load never shows it
+        // the card's fade-in and the rule's creep are CSS (compositor) animations, so they run while the main thread is
+        // busy loading (P0 live 3a883d02: the card froze); the fade starts after .7 s, so a quick load never shows it
+        el.innerHTML = `<div class="vl-card"><span class="vl-day">${esc(card.day)}</span><b class="vl-hour">${esc(card.hour)}</b><span class="vl-place">${esc(card.place())}</span><i class="vl-rule"><b></b><i></i></i></div>`;
+        el.classList.add('card');
         const bar = el.querySelector<HTMLElement>('.vl-rule i')!, place = el.querySelector<HTMLElement>('.vl-place')!;
-        const t0 = performance.now(), CEIL = 20_000; // never hang on the card: a gate that never opens is passed after 20 s
+        // the card holds until the lead is really drawn (oversight 9.1: a 20 s ceiling let the stand-in capsule play the opening
+        // on a slow device); engine's castReady says ready, or ready+failed if the factory or spawn fails. 5 min is a last resort.
+        const t0 = performance.now(), CEIL = 300_000;
         let r = ready();
         for (; !r.ready && performance.now() - t0 < CEIL; r = ready()) {
-          if (r.progress !== undefined) bar.style.transform = `scaleX(${Math.max(0.04, Math.min(1, r.progress)).toFixed(3)})`;
+          if (r.progress !== undefined) bar.style.transform = `scaleX(${cardBar(r.progress, false).toFixed(3)})`; // never parked at the end
           // the corner from the HUD's own source, re-read as it settles after the spawn (oversight: the two must agree)
           const p = card.place(); if (place.textContent !== p) place.textContent = p;
           await new Promise((res) => setTimeout(res, 120));
         }
         if (!r.ready) console.warn(`castReady did not resolve in ${CEIL / 1000} s; the opening goes ahead`, r);
-        bar.style.transform = 'scaleX(1)';
-        if (el.classList.contains('card')) await new Promise((res) => setTimeout(res, 350));
-        clearTimeout(cardT); el.classList.remove('card');
+        else if (r.failed) console.warn('castReady: the cast failed to build; the opening goes ahead', r);
+        bar.style.transform = `scaleX(${cardBar(1, true)})`;
+        if (performance.now() - t0 > 700) await new Promise((res) => setTimeout(res, 350)); // the card was up: let the rule finish
+        el.classList.remove('card');
       },
     };
   })();
+  pictureOut(host); // engine calls host.onGraphicsLost; the lab mock exposes a trigger
+  let starting = false;
   if (o.title) {
     savesTab.canSave = false;
-    title = new TitleScreen(input, async (c) => {
+    const start = async (c: TitleChoice) => {
       if (c.kind === 'settings' || c.kind === 'credits' || c.kind === 'load') { hub.show(c.kind === 'load' ? 'saves' : c.kind, ['saves', 'settings', 'credits']); return; }
       // GTA's hand-off: the title fades to black, the game is set up under the black, and the picture fades up on the
       // first shot that is really playing (never a bare gameplay frame between the menu and the opening)
+      // one hand-off at a time (oversight 9.2: New game pressed again while the world stalled under the date card)
+      if (starting) return; starting = true;
+      try {
       await veil.cover();
       if (c.kind === 'continue') { const ok = await host.continueGame?.(); if (ok === false) { veil.lift(); toast('Could not load the last save'); return; } }
       else await host.newGame?.();
@@ -279,7 +296,11 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
       }
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
       veil.lift();
-    }, host.heroes as { id?: string; x: number; z: number; height?: number }[]);
+      } finally { starting = false; }
+    };
+    title = new TitleScreen(input, start, host.heroes as { id?: string; x: number; z: number; height?: number }[]);
+    // back from the 'picture went out' card: straight on into the save it wrote (oversight 9.3)
+    if (resumeAfterGraphicsLost()) setTimeout(() => void start({ kind: 'continue' }), 0);
     root.title = title;
   }
   hub.onClose = () => { if (root.state === 'paused') root.state = 'play'; };
@@ -303,6 +324,9 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
     root.state = 'cutscene';
     void import('../cinematics/tool/CineTool').then((m) => { tool = new m.CineTool(host); (window as unknown as { __CINE: unknown }).__CINE = tool; });
   }
+  // ?grain=0 hides the cutscene film grain, ?grain=static keeps it but stops its animation (PERF's cutscene baseline).
+  const grainQ = new URLSearchParams(location.search).get('grain');
+  if (grainQ === '0' || grainQ === 'static') document.documentElement.classList.add(grainQ === '0' ? 't74-grain-off' : 't74-grain-static');
   const play = new URLSearchParams(location.search).get('play');
   if (play && !o.title) setTimeout(() => void root.playCutscene(play, { paused: new URLSearchParams(location.search).has('cinepause') }), 0);
   return root;

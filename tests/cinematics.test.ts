@@ -168,3 +168,27 @@ test('a whisper overlaps the line before it, a beat behind, and the cut lands on
   assert.ok(Math.abs(tl.shotStart[1] - (c.t0 - 0.15)) < 1e-6, 'the cut to her face lands on the whisper');
   assert.equal(tl.lineAt(c.t0 + 0.05)!.ref, 'd#c', 'the subtitle shows the line being said now');
 });
+
+test('a choice hold has a frame of its own and does not subtitle its choice ref', () => {
+  const c = JSON.parse(fs.readFileSync('content/cutscenes/m09_concourse.json', 'utf8')) as Cutscene;
+  const tl = new Timeline(c);
+  const i = tl.shots.findIndex((s) => s.waitFor === 'choice'), hold = tl.shots[i];
+  assert.ok(!tl.lines.some((l) => l.ref === hold.choices), 'the choice ref is the list, not a line');
+  assert.ok(hold.durationSec > 0, 'an untimed hold settles for a moment');
+  // where the player freezes it (just inside its end) is still the hold, not the next shot
+  assert.equal(tl.shotIndexAt(tl.shotStart[i] + hold.durationSec - 1e-3), i);
+});
+
+test('a layout setRadius reaches the scene (a busy interior clears less round the subjects)', () => {
+  const script = JSON.parse(fs.readFileSync('content/cutscenes/m09_concourse.json', 'utf8')) as Cutscene;
+  const lay = JSON.parse(fs.readFileSync('content/cutscenes/layout/m09_concourse.layout.json', 'utf8')) as CutsceneLayout;
+  assert.equal(applyLayout(script, lay).scene.setRadius, 4);
+  const street = JSON.parse(fs.readFileSync('content/cutscenes/layout/m10_five_am.layout.json', 'utf8')) as CutsceneLayout;
+  assert.equal(applyLayout(JSON.parse(fs.readFileSync('content/cutscenes/m10_five_am.json', 'utf8')) as Cutscene, street).scene.setRadius, undefined);
+});
+
+test('a layout decor flag reaches the scene (m22 raises cine.m22_lobby for interiors\' broadcast variant)', () => {
+  const lay = JSON.parse(fs.readFileSync('content/cutscenes/layout/m22_the_address.layout.json', 'utf8')) as CutsceneLayout;
+  const script = JSON.parse(fs.readFileSync('content/cutscenes/m22_the_address.json', 'utf8')) as Cutscene;
+  assert.deepEqual(applyLayout(script, lay).scene.flags, ['cine.m22_lobby']);
+});

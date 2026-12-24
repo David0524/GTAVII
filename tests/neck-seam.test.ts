@@ -8,7 +8,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -27,6 +27,27 @@ function servesThisCheckout(base: string) {
   } catch { return false; }
 }
 
+
+/**
+ * Runs tools/characters/shot.ts for urls → outs and returns each out's report JSON. Under load shot.ts sometimes exited
+ * without writing a report (ENOENT on t0_0.json, oversight 2026-12-10): its output is kept, the missing shots are retried
+ * once, and a still-missing report fails with the file, the exit status and the tail of shot.ts's output.
+ */
+function shoot(up: boolean, base: string, urls: string[], outs: string[], w: number, h: number, timeout: number): unknown[] {
+  const missing = (o: string[]) => o.filter((x) => !fs.existsSync(x.replace(/\.png$/, '.json')));
+  let log = '';
+  const once = (u: string[], o: string[]) => {
+    const r = spawnSync('npx', ['tsx', 'tools/characters/shot.ts', ...(up ? ['--base', base] : []), '--url', u.join('|'), '--out', o.join('|'), '--w', String(w), '--h', String(h), '--timeout', '600000'], { encoding: 'utf8', timeout, maxBuffer: 64 << 20 });
+    log = `exit ${r.status ?? r.signal}${r.error ? ` (${r.error.message})` : ''}\n${(r.stdout ?? '') + (r.stderr ?? '')}`.slice(-4000);
+  };
+  once(urls, outs);
+  const miss = missing(outs);
+  if (miss.length) once(miss.map((m) => urls[outs.indexOf(m)]), miss);
+  const still = missing(outs);
+  assert.equal(still.length, 0, `shot.ts wrote no report for ${still.map((x) => path.basename(x)).join(', ')} after one retry; ${log}`);
+  return outs.map((o) => JSON.parse(fs.readFileSync(o.replace(/\.png$/, '.json'), 'utf8')));
+}
+
 const CAST = ['char.marjorie_kell', 'char.mi_sook_baek', 'char.mei_lin_chow', 'char.albertine_cho', 'char.odessa_pruitt'];
 /** open at this commit (docs/CHARACTERS_PROGRESS.md, board 99) */
 const OPEN = new Set(['char.mei_lin_chow']); // Albertine closed 2026-12-09 (her dress's band neck covers the join) // a few body edges under the collar (Albertine 2, Mei-lin 4), front cameras; heads 0 everywhere (board 101)
@@ -38,8 +59,7 @@ function run() {
   // vite keeps one dev server per project (its command lock): reuse a running one (CHAR_BASE, else :5788) if it answers
   const base = process.env.CHAR_BASE ?? 'http://localhost:5788';
   const up = !!process.env.CHAR_BASE && servesThisCheckout(base); // by default its own server (shot.ts, --bypass-lock)
-  execFileSync('npx', ['tsx', 'tools/characters/shot.ts', ...(up ? ['--base', base] : []), '--url', `/?characters=1&scene=cast&t=1&seamcheck=1&ids=${CAST.join(',')}`, '--out', out, '--w', '160', '--h', '120', '--timeout', '600000'], { stdio: 'ignore', timeout: 900000 });
-  rows = JSON.parse(fs.readFileSync(out.replace(/\.png$/, '.json'), 'utf8')).seam;
+  rows = (shoot(up, base, [`/?characters=1&scene=cast&t=1&seamcheck=1&ids=${CAST.join(',')}`], [out], 160, 120, 900000)[0] as { seam: typeof rows }).seam;
   return rows!;
 }
 
@@ -67,9 +87,9 @@ function runTone() {
   const up = !!process.env.CHAR_BASE && servesThisCheckout(base); // by default its own server (shot.ts, --bypass-lock)
   const urls: string[] = [], outs: string[] = [];
   CAST.forEach((_, i) => { for (const q of [0, 1]) { urls.push(`/?characters=1&scene=cast&t=1&seamcheck=1&tone=1&zoom=p85&focus=${i}&q=${q}&ids=${CAST.join(',')}`); outs.push(path.join(dir, `t${i}_${q}.png`)); } });
-  execFileSync('npx', ['tsx', 'tools/characters/shot.ts', ...(up ? ['--base', base] : []), '--url', urls.join('|'), '--out', outs.join('|'), '--w', '480', '--h', '600', '--timeout', '600000'], { stdio: 'ignore', timeout: 1500000 });
+  const reps = shoot(up, base, urls, outs, 480, 600, 1500000) as { tone?: { hero: string; n: number; seamMed: number }[] }[];
   tone = {};
-  for (const o of outs) for (const t of (JSON.parse(fs.readFileSync(o.replace(/\.png$/, '.json'), 'utf8')).tone ?? []) as { hero: string; n: number; seamMed: number }[]) if (t.n > 0) (tone[t.hero] ??= []).push(t);
+  for (const r of reps) for (const t of r.tone ?? []) if (t.n > 0) (tone[t.hero] ??= []).push(t);
   return tone;
 }
 for (const id of CAST) {

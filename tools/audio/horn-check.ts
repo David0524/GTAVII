@@ -29,7 +29,7 @@ async function main() {
   // Real rendered lines (eSpeak renders at -20 LUFS): a scene line from M1 and a commuter's bark overheard 2 m away.
   for (const [kind, ev] of [['scene line', 'line:char.carl_mayhew|Look at you. Same corner. You stood there so long the dogs knew you by name.|warm'], ['overheard line', 'say:npc.commuter|Five-forty to Hicksville. If it runs. It never runs.|weary']] as const) {
     const horn = { t: 3, play: 'horn', offset: [12, 0], params: { kind: 0, duration: 1.5 } }, line = { t: 2, play: ev };
-    const d = await render('herald_rush', 7, '^dlg\\.', [line, horn], { content: true }), h = await render('herald_rush', 7, '^horn\\.', [line, horn], { content: true }), h0 = await render('herald_rush', 7, '^horn\\.', [horn], { content: true });
+    const q = { content: true, ambientBarks: false }; /* an ambient bark keys the line duck too: it would duck the no-line reference */ const d = await render('herald_rush', 7, '^dlg\\.', [line, horn], q), h = await render('herald_rush', 7, '^horn\\.', [line, horn], q), h0 = await render('herald_rush', 7, '^horn\\.', [horn], q);
     const ld = active(seg(d.M, d.sr, 3, 4.5), d.sr), lh = rms(seg(h.M, h.sr, 3, 4.5)), lh0 = rms(seg(h0.M, h0.sr, 3, 4.5));
     console.log(`  ${kind}: dialogue ${ld.toFixed(1)} dB (speech active level), horn ${lh.toFixed(1)} dB: dialogue ${(ld - lh).toFixed(1)} dB over the horn (pass >= 10); the same horn without the line ${lh0.toFixed(1)} dB (ducked ${(lh0 - lh).toFixed(1)} dB)`);
     if (ld - lh < 10) fail(`${kind}: horn within 10 dB of the dialogue`); if (lh0 - lh < 8 || lh0 - lh > 16) fail(`${kind}: the street should duck 8-12 dB (a little more on loud syllables)`);

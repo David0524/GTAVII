@@ -11,7 +11,7 @@
 import type { BuildingSpec, FaceSpec, FacadeTools, Hole } from '../facade';
 import type { Kit, MatKey } from '../kit';
 import { letters } from '../props';
-import { farOnly } from './farKit';
+import { farOnly } from '../farKit';
 
 type P2 = [number, number]; type V3 = [number, number, number]; type Lod = 0 | 1 | 2;
 const LIME: MatKey = 'limestone_smooth', IRON: V3 = [0.05, 0.05, 0.045], BRONZE: V3 = [0.1, 0.075, 0.045], SASH: V3 = [0.1, 0.1, 0.085], GRANITE: V3 = [0.2, 0.195, 0.185];

@@ -19,7 +19,7 @@ import { loadTexture, type QualityName } from './Textures';
 
 export interface MaterialSetInfo { id: string; tile: number; source: string; use: string; /** mean linear albedo (for detail-ratio shading) */ mean?: [number, number, number] }
 export interface MaterialSet { albedo: THREE.Texture; normal: THREE.Texture; orm: THREE.Texture; tile: number; mean: [number, number, number] }
-export interface MaterialArray { albedo: THREE.Texture; normal: THREE.Texture; orm: THREE.Texture; ids: string[]; tiles: number[]; means: [number, number, number][] }
+export interface MaterialArray { albedo: THREE.Texture; normal: THREE.Texture; orm: THREE.Texture; ids: string[]; tiles: number[]; means: [number, number, number][]; /** mip levels in the chain (read before the CPU chain is dropped) */ levels: number }
 type Map3 = 'albedo' | 'normal' | 'orm';
 
 /**
@@ -50,6 +50,20 @@ export function assembleArray(layers: THREE.Texture[]): THREE.Texture {
   return arr;
 }
 
+const keepCpu = () => typeof location !== 'undefined' && location.search.includes('keepcpu');
+/** Drop a compressed (array) texture's CPU mip chain once the renderer has uploaded it (it is never re-uploaded). */
+function dropMipsAfterUpload<T extends THREE.Texture>(t: T): T {
+  if (keepCpu()) return t;
+  const prev = t.onUpdate;
+  t.onUpdate = (tex: THREE.Texture) => {
+    prev?.call(t, tex);
+    const c = tex as unknown as THREE.CompressedTexture;
+    if (c.mipmaps?.length) c.mipmaps = [] as never;
+    t.onUpdate = prev ?? null;
+  };
+  return t;
+}
+
 const libs = new Map<string, ReturnType<typeof create>>();
 export function materialLibrary(renderer: THREE.Renderer, quality: QualityName) {
   const k = quality; // one renderer per page
@@ -65,16 +79,25 @@ function create(renderer: THREE.Renderer, quality: QualityName) {
   const set = (id: string) => sets.get(id) ?? sets.set(id, (async () => {
     const info = (await index()).get(id);
     if (!info) throw new Error(`material set ${id} is not in ${base}/index.json`);
-    const [albedo, normal, orm] = await Promise.all((['albedo', 'normal', 'orm'] as Map3[]).map((m) => loadTexture(renderer, `${base}/${id}/${m}`, { quality })));
+    const [albedo, normal, orm] = await Promise.all((['albedo', 'normal', 'orm'] as Map3[]).map((m) => loadTexture(renderer, `${base}/${id}/${m}`, { quality, upload: false })));
     // normal/ORM are capped at 1K (repo policy) while albedo goes to 2K: arrays need one size per map, which holds.
     return { albedo, normal, orm, tile: info.tile, mean: info.mean ?? [0.5, 0.5, 0.5] };
   })()).get(id)!;
   const array = async (ids: string[]): Promise<MaterialArray> => {
     const all = await Promise.all(ids.map(set));
-    return {
-      albedo: assembleArray(all.map((s) => s.albedo)), normal: assembleArray(all.map((s) => s.normal)), orm: assembleArray(all.map((s) => s.orm)),
-      ids, tiles: all.map((s) => s.tile), means: all.map((s) => s.mean),
+    const out: MaterialArray = {
+      albedo: dropMipsAfterUpload(assembleArray(all.map((s) => s.albedo))), normal: dropMipsAfterUpload(assembleArray(all.map((s) => s.normal))),
+      orm: dropMipsAfterUpload(assembleArray(all.map((s) => s.orm))), ids, tiles: all.map((s) => s.tile), means: all.map((s) => s.mean),
+      levels: (all[0].albedo as THREE.CompressedTexture).mipmaps?.length ?? 1,
     };
+    // named for the texture census (PERF 9.4 gate: these were the unnamed 512² compressed uploads besides the 2D ones)
+    out.albedo.name = `matlib:albedo[${ids.length}]`; out.normal.name = `matlib:normal[${ids.length}]`; out.orm.name = `matlib:orm[${ids.length}]`;
+    // perf (High heap, PERF 2026-12-10): the per-set layers were cached with their CPU mip chains (~35 MB) after being
+    // copied into the arrays. Nothing draws a layer, so forget them; a later array asking for the same set refetches it
+    // (HTTP cache). ?keepcpu keeps them.
+    if (!keepCpu()) for (const id of ids) { sets.delete(id); }
+    if (!keepCpu()) for (const s of all) for (const t of [s.albedo, s.normal, s.orm]) { (t as THREE.CompressedTexture).mipmaps = [] as never; t.dispose(); }
+    return out;
   };
   return { index, set, array };
 }
@@ -120,7 +143,7 @@ export function pbrArrayLayer(ids: string[]) {
     async load(lib: ReturnType<typeof materialLibrary>) {
       const a = await lib.array(ids);
       for (const m of made) m.node.value = a[m.map];
-      lowLevel.value = Math.max(0, ((a.albedo as THREE.CompressedTexture).mipmaps?.length ?? 1) - 5);
+      lowLevel.value = Math.max(0, a.levels - 5);
       a.tiles.forEach((t, i) => { tiles[i].value = t; });
       a.means.forEach((m, i) => means[i].value.set(m[0], m[1], m[2]));
       ready.value = 1;

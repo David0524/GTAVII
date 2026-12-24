@@ -13,9 +13,9 @@ C = Path(__file__).resolve().parents[2] / "content"
 P = [
  # in use
  ("brand.mercys", "Macy's", "Mercy's", "department store", 0.75, "'Mercy's: have mercy on your wallet.' Every Saturday is a sale; every sale is a stampede.",
-  "Red, bold slab-serif caps; a red eight-point starburst sale tag, never the five-point star. Rooftop letters with bulb outlines.", "revised (was Lacy's, a one-letter swap: oversight 2 Dec)"),
+  "Red, bold slab-serif caps; a red price ticket (arrow end, punched hole), never a star or any radial burst (the starburst read as Macy's star: Images001 fail). Rooftop letters with bulb outlines.", "revised (was Lacy's, a one-letter swap: oversight 2 Dec)"),
  ("brand.pan_amity", "Pan Am (and the Pan Am Building)", "Pan Amity World Airways", "airline", 0.75, "Jet-age goodwill: 'Pan Amity: we're friendly at 30,000 feet.'",
-  "Deep sky blue and white; a meridian globe with one swept wing, never a plain banded sphere.", "in use"),
+  "Teal and cream; an open teal ring with one swept cream wing through it and an orange star at the tip. Never a globe, sphere or filled blue circle (the meridian globe read as Pan Am's: Images001 fail).", "in use"),
  ("brand.chrysalis", "Chrysler (the Chrysler Building)", "Chrysalis", "carmaker / building", 0.75, "A shell something beautiful hatches from. The motor company makes the 'Butterfly' sedan.",
   "Stainless Art Deco; sunburst crown; entrance letters only.", "in use"),
  ("brand.met_lifeline", "Metropolitan Life (MetLife)", "Megapolitan Life", "insurer / building", 0.75, "'Megapolitan Life: a big policy for a big city. Premiums due Tuesday.'",
@@ -36,6 +36,8 @@ P = [
   "Tabloid masthead in heavy grotesque; a ticker-tape strip under the name. Not the real masthead.", "in use (slogan revised)"),
  ("brand.evening_dispatch", "(evening paper: original)", "Manhattan Evening Dispatch", "evening paper", None, "'The Dispatch: All the news by suppertime.'",
   "Narrow masthead, eagle-free: a small clock at 5 o'clock.", "original (oversight 2 Dec: an original paper, not a parody of one mark)"),
+ ("brand.unanimous_cigar", "United Cigar Stores (the chain's Flatiron prow store)", "Unanimous Cigar Stores", "cigar store chain", 0.7, "'Unanimous: everybody agrees on a good cigar.'",
+  "Gold-leaf serif caps on black glass; a small seal of two crossed cigars, not the real shield.", "in use (interiors, Flatiron prow)"),
  ("brand.lucky_quarter", "(arcade: original)", "Lucky Quarter Amusements", "arcade", None, "", "Chasing bulbs, yellow sheet metal.", "original"),
  # vehicles chat's makes (originals)
  ("brand.ostrander", "(full-line Detroit maker: original)", "Ostrander Motor Car Co.", "carmaker", None, "", "Vehicles chat registry.", "original"),
@@ -52,7 +54,9 @@ P = [
   "Red grille badge, a star over a stalk of wheat, never the real 'IH' person-on-tractor mark.", "available"),
  # available for ambient use (period consumer brands), not yet placed
  ("brand.cola_coma", "Coca-Cola", "Cola-Coma", "soda", 0.75, "'Cola-Coma: the pause that never ends.'", "Red disc, white flowing script, drawn fresh: a sleepy eye in the O.", "available"),
- ("brand.pep_up", "Pepsi-Cola", "Pep-Up Cola", "soda", 0.7, "'Pep-Up: for the generation that's still awake.'", "Red, white and blue split circle with a lightning stripe.", "available"),
+ ("brand.tv_glued", "TV Guide", "TV Glued", "magazine (weekly TV listings)", 0.75, "'TV Glued: what's on, and why you're still on the couch.'",
+  "Digest-size weekly, 25 cents. Logo is black rounded letters inside a drawn TV-screen outline on a mustard-yellow cover; never a red box logo, never a white-on-red nameplate.", "available"),
+ ("brand.pep_up", "Pepsi-Cola", "Pep-Up Cola", "soda", 0.7, "'Pep-Up: for the generation that's still awake.'", "Orange-and-cream sunburst bottle cap with a white lightning stripe; clear glass bottle, orange painted label, 'EST. 1931'. Never red-white-blue, never a split circle, never a red bottle or a script logo (3 Dec trademark check).", "available"),
  ("brand.marlbrawl", "Marlboro", "Marlbrawl", "cigarettes", 0.75, "'Come to where the fighting is.' A cowboy with a black eye.", "Red chevron 'roof' pack feel, drawn fresh with a lasso.", "available"),
  ("brand.ghoul", "Kool", "Ghoul Menthols", "cigarettes", 0.7, "'Come up to Ghoul.' The ad shows a pale man smiling.", "Green and white, a penguin replaced by a crow.", "available"),
  ("brand.shafter", "Schaefer beer", "Shuffler Beer", "beer", 0.75, "'The one beer to have when you're shuffling home after more than one.'", "Gold and red label; a stein instead of the real seal.", "available, revised (was Shafter: a sound-alike; brand pass 3 Dec)"),
@@ -78,7 +82,7 @@ LIVERY = {"brand.daily_ticker": "New York's Picture-Taking Paper", "brand.cola_c
           "brand.interstellar": "Hauling since before the moon", "brand.harlan_davies": "Loud enough to hear in Jersey"}
 
 IDS = {"brand.mercys": ["biz.baxter_lowe", "shop.baxter_lowe_menswear", "loc.lacys"],
-       "brand.komodo_color": ["biz.kodiak"], "brand.western_reunion": ["biz.gc_atlas_wire"],
+       "brand.komodo_color": ["biz.kodiak"], "brand.unanimous_cigar": ["int.mad.prow_cigar_sign"], "brand.western_reunion": ["biz.gc_atlas_wire", "int.mad.telegraph_sign"],
        "brand.confused_edison": ["biz.hudson_union"], "brand.daily_ticker": ["biz.daily_ticker"],
        "brand.evening_dispatch": ["biz.evening_dispatch"], "brand.lucky_quarter": ["biz.lucky_quarter"]}
 
@@ -111,6 +115,14 @@ def originals(have):
     for s in J("shops.json")["shops"]:
         add(biz[s["biz"]]["name"] if s.get("biz") in biz else s["name"], s["type"], [s["id"]] + ([s["biz"]] if s.get("biz") else []))
     for b in J("vendors.json")["brands"]: add(b["name"], "street vendor", [], b["id"])
+    # International Toy Center lobby directory (interiors 43d78d49; oversight check 16 Dec): invented 1970s toy firms.
+    # Replaced: Bluebird Plush (Bluebird Toys is a real toy maker), Comet Sporting Goods (Comet model kits; our Comet cinema),
+    # Tin Soldier Toys (oversight flag; interiors renamed),
+    # Hollis Hobby Kits (Hollis is a cast name).
+    for t in ["Brightwell Novelty Co.", "Cottontail Plush Co.", "Gemini Model Rockets", "Maple Leaf Doll Corp.", "Merriweather Dolls",
+              "Paragon Puzzle Co.", "Halyard Sporting Goods", "Pinwheel Games", "Ridgeway Hobby Kits", "Starling Trains Inc.",
+              "Pewter Drum Toys", "Whirligig Mfg. Co."]:
+        add(t, "toy firm (Toy Center directory)", ["int.mad.dir_toy"])
     w = J("items/weapons.json")
     for m in w["makers"]:
         n = m["name"]; first = n.split()[0].split("-")[0]

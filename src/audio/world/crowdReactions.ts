@@ -13,6 +13,7 @@ import type { Env } from '../env';
 import type { Vec3 } from '../config';
 import type { Footsteps } from './footsteps';
 import { setTimeoutAudio } from './ambience';
+import { hyp } from '../core/hyp';
 
 type BarkFn = (pool: string, context: string, at: () => Vec3, emotions?: readonly string[]) => Promise<boolean>;
 const BY_RESPONSE: Record<string, readonly string[]> = { angry: ['angry'], annoyed: ['annoyed', 'brisk'], frightened: ['startled', 'hurt', 'worried', 'scared'] };
@@ -41,7 +42,7 @@ export class CrowdReactions {
 
   private near(e: { x?: number; z?: number }, r: number) {
     if (typeof e?.x !== 'number' || typeof e?.z !== 'number') return false;
-    const l = this.env.vm.listener.position; return Math.hypot(e.x - l[0], e.z - l[2]) < r;
+    const l = this.env.vm.listener.position; return hyp(e.x - l[0], e.z - l[2]) < r;
   }
   private at(e: { x: number; z: number }, h: number): Vec3 { return [e.x, this.ground(e.x, e.z) + h, e.z]; }
 

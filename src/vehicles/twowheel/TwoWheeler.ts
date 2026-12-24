@@ -342,8 +342,10 @@ export class TwoWheeler {
   }
   get lastContactImpulse() { return this.contactJ; }
 
-  dispose() {
+  /** keepGpu: keep materials alive (the factory warm-up; see Vehicle.dispose). */
+  dispose(keepGpu = false) {
     this.object.removeFromParent();
+    if (keepGpu) { this.world.removeRigidBody(this.body); this.listeners.clear(); return; }
     this.mats.dispose(); this.beaconMat?.dispose(); this.plateTex?.dispose(); this.badgeTex?.dispose(); this.badgeMat?.dispose(); this.shadowMat.dispose();
     this.world.removeRigidBody(this.body);
     this.listeners.clear();

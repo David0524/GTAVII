@@ -118,7 +118,17 @@ export function genPennsylvanian(c: GenCtx) {
     k.box(x0 + 0.08, 1.08, za, x0 + 0.1, 1.08 + 8 * 0.18, zb, tint(M.black, '#1a140e'), { occlude: false });
     for (let row = 1; row < 8; row++) k.box(x0 + 0.08, 1.07 + row * 0.18, za, x0 + 0.11, 1.09 + row * 0.18, zb, WD, { occlude: false });
     for (let col = 1; col < 14; col++) k.box(x0 + 0.08, 1.08, za + col * cw - 0.015, x0 + 0.11, 1.08 + 8 * 0.18, za + col * cw + 0.015, WD, { occlude: false }); }
-  for (let row = 0; row < 8; row++) for (let col = 0; col < 14; col++) { const zz = dz0 + 0.6 + col * ((dz1 - dz0 - 1.2) / 14); if (!k.low) k.box(x0 + 0.08, 1.08 + row * 0.18, zz, x0 + 0.1, 1.22 + row * 0.18, zz + (dz1 - dz0 - 1.2) / 14 - 0.03, tint(M.black, '#1a140e'), { occlude: false }); if (r.chance(0.5)) k.box(x0 + 0.1, 1.12 + row * 0.18, zz + 0.04, x0 + 0.105, 1.18 + row * 0.18, zz + 0.08, GILT, { occlude: false }); }
+  for (let row = 0; row < 8; row++) for (let col = 0; col < 14; col++) { const zz = dz0 + 0.6 + col * ((dz1 - dz0 - 1.2) / 14); if (!k.low) k.box(x0 + 0.08, 1.08 + row * 0.18, zz, x0 + 0.1, 1.22 + row * 0.18, zz + (dz1 - dz0 - 1.2) / 14 - 0.03, tint(M.woodDark, '#2e1e12'), { occlude: false }); if (r.chance(0.5)) k.box(x0 + 0.1, 1.12 + row * 0.18, zz + 0.04, x0 + 0.105, 1.18 + row * 0.18, zz + 0.08, GILT, { occlude: false }); }
+  // v5.1 (oversight 10 Dec: "the key wall below the plate renders pure black"): a wood lattice over the cubbies, mail slips in
+  // some, and three brass picture lights over the wall (the counter shadowed it from the lobby lamps)
+  if (!k.low) { const za = dz0 + 0.6, zb = dz1 - 0.6, cw = (zb - za) / 14, WD = tint(M.woodDark, '#5a3a22');
+    for (let row = 0; row <= 8; row++) k.box(x0 + 0.08, 1.06 + row * 0.18, za - 0.01, x0 + 0.115, 1.085 + row * 0.18, zb, WD, { occlude: false });
+    for (let col = 0; col <= 14; col++) k.box(x0 + 0.08, 1.06, za + col * cw - 0.03, x0 + 0.115, 1.085 + 8 * 0.18, za + col * cw, WD, { occlude: false });
+    for (let row = 0; row < 8; row++) for (let col = 0; col < 14; col++) if (Math.abs(Math.sin(row * 12.9 + col * 78.2) * 43758.5) % 1 > 0.62) k.box(x0 + 0.1, 1.09 + row * 0.18, za + col * cw + 0.03, x0 + 0.106, 1.2 + row * 0.18, za + col * cw + cw * 0.55, tint(M.paper, '#ece4cc'), { occlude: false });   // mail and messages
+    for (const zl2 of [za + (zb - za) * 0.17, (za + zb) / 2, za + (zb - za) * 0.83]) {
+      k.box(x0 + 0.04, 2.6, zl2 - 0.02, x0 + 0.2, 2.63, zl2 + 0.02, GILT, { occlude: false });   // the arm
+      k.box(x0 + 0.16, 2.54, zl2 - 0.3, x0 + 0.28, 2.6, zl2 + 0.3, GILT, { occlude: false });      // the brass hood
+      k.light(x0 + 0.3, 2.5, zl2, [1.0, 0.84, 0.6], 0.75, 'bulb'); } }
   k.cyl(x0 + 2.0, 1.06, dz0 + 0.5, 0.05, 0.05, GILT, 8);
   k.box(x0 + 1.6, 1.06, dz0 + 1.2, x0 + 2.0, 1.09, dz0 + 1.7, tint(M.paper, '#7a2a24'), { occlude: false });
   k.artSlot('sign', x0 + 0.06, 2.95, (dz0 + dz1) / 2, 2.4, 0.35, 1, 0, undefined, undefined, 'int.pennsylvanian_desk_sign');   // FRONT DESK · CASHIER

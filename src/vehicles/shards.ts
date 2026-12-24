@@ -20,6 +20,21 @@ export function shardsFor(scene: THREE.Object3D): ShardSystem {
   return s;
 }
 
+/**
+ * One pair of materials for every pool (the warm-up room's and each scene's): their node builds are made once, in
+ * the warm-up, and kept (pinned), not again on the first crash in play (PERF Low car-enter).
+ */
+let mats: { glass: THREE.MeshStandardNodeMaterial; chrome: THREE.MeshStandardNodeMaterial } | null = null;
+function shardMats() {
+  if (!mats) {
+    mats = {
+      glass: new THREE.MeshStandardNodeMaterial({ color: 0xffffff, roughness: 0.03, metalness: 0, transparent: true, opacity: 0.8, depthWrite: false, envMapIntensity: 1.6 }),
+      chrome: new THREE.MeshStandardNodeMaterial({ color: 0xd6d4cf, roughness: 0.18, metalness: 1 }),
+    };
+    for (const m of Object.values(mats)) m.userData.pinBuilds = true;
+  }
+  return mats;
+}
 export class ShardSystem {
   private mesh: THREE.InstancedMesh;
   private chromeMesh: THREE.InstancedMesh;
@@ -32,14 +47,14 @@ export class ShardSystem {
     // coloured per instance (clear, green-edged, amber, red)
     const geo = new THREE.TetrahedronGeometry(1, 0);
     geo.scale(1, 0.25, 1);
-    const mat = new THREE.MeshStandardNodeMaterial({ color: 0xffffff, roughness: 0.03, metalness: 0, transparent: true, opacity: 0.8, depthWrite: false, envMapIntensity: 1.6 });
+    const mat = shardMats().glass;
     this.mesh = new THREE.InstancedMesh(geo, mat, MAX);
     this.mesh.count = 0; this.mesh.frustumCulled = false; this.mesh.name = 'glass-shards';
     this.mesh.setColorAt(0, this._c.setHex(0xffffff));
     scene.add(this.mesh);
     // chrome trim slivers: long thin strips
     const sg = new THREE.BoxGeometry(1, 0.12, 5);
-    this.chromeMesh = new THREE.InstancedMesh(sg, new THREE.MeshStandardNodeMaterial({ color: 0xd6d4cf, roughness: 0.18, metalness: 1 }), 80);
+    this.chromeMesh = new THREE.InstancedMesh(sg, shardMats().chrome, 80);
     this.chromeMesh.count = 0; this.chromeMesh.frustumCulled = false; this.chromeMesh.name = 'chrome-slivers';
     scene.add(this.chromeMesh);
   }

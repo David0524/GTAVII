@@ -20,6 +20,17 @@ export interface PhoneContent {
   /** narrative 50e1cba2: the "why not" note under a call (cooldown splits at 720 min: long = "Tomorrow.", short = "Give it an hour."); empty hides the call */
   whyNot?: Partial<Record<Exclude<CantCall, 'cooldown'> | 'cooldownLong' | 'cooldownShort', string>>;
 }
+/**
+ * How a name reads in the book: no rank or honorific ("Sgt. Carl Mayhew" → "Carl Mayhew"), no quoted nickname
+ * ('Teodoro "Teddy" Arce' → "Teodoro Arce"), first letter capitalised ("radio cab dispatcher" → "Radio cab dispatcher").
+ * A raw id that slipped through reads as its words ("char.carl_mayhew" → "Carl Mayhew"), never as an id.
+ */
+export function bookName(raw: string): string {
+  let n = raw.trim();
+  if (/^[a-z]+\.[a-z0-9_]+$/.test(n)) n = n.split('.').pop()!.split('_').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
+  n = n.replace(/\s*[“"][^”"]*[”"]\s*/g, ' ').replace(/^(Sgt|Det|Lt|Capt|Officer|Ptl|Insp|Dep|Chief|Fr|Rev|Dr|Mr|Mrs|Ms|Miss)\.?\s+(?=\S+\s+\S)/, '').replace(/\s+/g, ' ').trim();
+  return n ? n[0].toUpperCase() + n.slice(1) : raw;
+}
 /** Fallbacks when phone.json has no whyNot block (narrative's wording as of 50e1cba2). */
 export const WHY_NOT_DEFAULT: Required<NonNullable<PhoneContent['whyNot']>> = {
   wanted: 'Not now.', night: "Too late. Nobody's up.", cooldownLong: 'Tomorrow.', cooldownShort: 'Give it an hour.', uses: 'Luis has done enough for now.',
@@ -88,10 +99,12 @@ export class PhoneDirectory {
     if (!x.ownPhone && x.cashCents < DIME_CENTS + Math.round((c.cost ?? 0) * 100)) return 'noDime';
     return null;
   }
+  /** cast id → full name (content/cast): a character contact with no `name` of its own shows as bookName(full name) */
+  castNames: Record<string, string> = {};
   /** the lead's phone book: contacts they can see, each call with whether it can be made and why not */
   book(x: CallContext) {
     return [...this.contacts.values()].filter((k) => k.books.includes(x.lead) && (k.service || !k.character || x.knows(k.character))).map((k) => ({
-      id: k.id, name: k.name ?? k.character ?? k.id, character: k.character ?? null, number: k.number, service: !!k.service,
+      id: k.id, name: bookName(k.name ?? (k.character ? this.castNames[k.character] : undefined) ?? k.character ?? k.id), character: k.character ?? null, number: k.number, service: !!k.service,
       calls: k.calls.filter((c) => !c.books?.length || c.books.includes(x.lead)).map((c) => ({ label: c.label, type: c.type, cost: c.cost, effect: c.effect, cooldownMin: c.cooldownMin ?? 0, why: this.why(k, c, x) })),
     }));
   }

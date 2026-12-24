@@ -8,6 +8,7 @@ import { US_WORDS, us } from '../core/usText';
 const ALLOW = [
   /'apologise'/, /'recognised'/, /'licence'/, /'tyres'/, /'work\.grey'/, /'grey'/, /'pinstripe grey'/, /'colour'/,
   /\$\{[a-zA-Z.?!()]*colour\}/,
+  /^'\/content\//, // narrative's content paths (content/dialogue/…): file names, not text the player reads
 ];
 const RE = new RegExp(`\\b(${Object.keys(US_WORDS).join('|')})\\b`, 'i');
 const STR = /'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`/g;
