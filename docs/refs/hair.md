@@ -1,0 +1,32 @@
+# References: hair
+
+What each one is, where it is, its licence, and what it was used for. "Seen" = looked at or read by the hair chat; "to find" = still missing.
+
+## 1974 hair in photographs (public domain, US federal work: EPA DOCUMERICA, National Archives)
+| Picture | Source, date, author | Shows | Used for |
+|---|---|---|---|
+| `references/img/documerica_556823.jpg` (556823) | New York subway platform, July 1974, Jim Pickerell. In `references/catalog.json` | dark permanents on two women, silver hair combed back, a balding crown, a cropped afro from behind, a young man's thick hair over the ears | shape, outline and tone of all four pilots and Teddy; crops on board H2 |
+| `references/img/documerica_556697.jpg` (556697) | New York subway escalators, April 1974, Jim Pickerell | a woman's brushed-out set, men's side partings from above, afros of several sizes | volume, partings |
+| 412-DA-13860 | Bongo player, Chicago, fall 1973, John H. White, [NARA blog](https://unwritten-record.blogs.archives.gov/2020/09/15/spotlight-photographer-john-h-white) | beard and short natural hair in stage light against black | how coils light up at the edge |
+| 412-DA-13853 | Guitarist, Chicago, 1973-74, John H. White, same page | a full afro out of focus against low sun behind him | glow through an afro's rim |
+What they taught: at a few metres the outline is smooth and soft, with very few flyaways; dark hair is a mass a little lighter at the rim;
+silver hair shows broad bands of light and shade, not single white strands. Heads in the subway pictures are 60-120 px, too small to
+judge strands. Colour is not used (faded film).
+
+## Looked for, not usable or not found
+- Wikimedia Commons, reference only (CC BY-SA, never shipped; the image server refused this machine on 24 Dec 2026, so the pages were read and
+  the pictures not seen): [back of a permed black head](https://commons.wikimedia.org/wiki/File:HK_WanChai_woman_paasenger_black_head_hair_style_November_2018_SSG_01.jpg) (Hukoeu Cimhra, CC BY-SA 4.0),
+  [white hair, about 50](https://commons.wikimedia.org/wiki/File:1_Cheveux_blancs_white_hiars_female_circa_50_years_old.jpg) (Lamiot, CC BY-SA 4.0),
+  [afro-textured hair close up](https://commons.wikimedia.org/wiki/File:Afro-textured_hair_close-up.jpg) (Anna reg, CC BY-SA 3.0 AT).
+- A 1970s barber or salon manual: none found that can be read online under a free licence. To find: *Standard Textbook of Professional Barber
+  Styling* (Milady) in a library scan.
+- To find: wet hair, hair against low sun at 1 m, a strand-level close-up of each hair type, film of hair in motion.
+
+## Published work
+| Work | Used for |
+|---|---|
+| B. Karis, "Physically Based Hair Shading in Unreal", SIGGRAPH 2016 course, [slides](https://blog.selfshadow.com/publications/s2016-shading-course/karis/s2016_pbs_epic_hair.pdf). Read | the three paths of light (white surface highlight; tinted one after two passes; light through the strand), index 1.55, scattering as wrapped Lambert with absorption along the light's path through the hair, wider highlights for wide lights: `src/characters/hair/material.ts` |
+| S. Marschner et al., "Light Scattering from Human Hair Fibers", SIGGRAPH 2003, [page](https://graphics.stanford.edu/papers/hair/). Abstract read, tables not yet | where that model comes from; its measured angles are still to be compared with ours |
+| three.js r187, `NodeMaterial.setupDiffuseColor`. Read | why coverage lost its soft edges (alpha test and coverage together) |
+| "Anti-aliased Alpha Test", B. Golus, [forum copy](https://discussions.unity.com/t/anti-aliased-alpha-test-the-esoteric-alpha-to-coverage/674016). Known by title from a search, not read here | to read before Ultra's edges |
+| C. Wyman, "Hashed Alpha Testing", 2017, [paper](https://research.nvidia.com/sites/default/files/pubs/2017-02_Hashed-Alpha-Testing/Wyman2017Hashed.pdf). Not read yet | Ultra (temporal AA, no samples) |
