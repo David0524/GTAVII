@@ -56,7 +56,7 @@ const browser = await chromium.launch({ args: GPU
   ? ['--enable-unsafe-webgpu', '--enable-features=Vulkan', '--use-webgpu-adapter=swiftshader', '--use-vulkan=swiftshader', '--ignore-gpu-blocklist']
   : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const page = await browser.newPage({ viewport: { width: 192, height: 108 }, deviceScaleFactor: 1 });
-page.setDefaultTimeout(400_000);
+page.setDefaultTimeout(1_500_000);
 let log: string[] = [];
 page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') log.push(`${m.type()}: ${m.text().slice(0, 500)}`); });
 page.on('pageerror', (e) => log.push(`PAGEERROR ${e.message.slice(0, 500)}`));
@@ -72,9 +72,16 @@ try {
   await page.addStyleTag({ content: 'body *{visibility:hidden!important}canvas[data-shot]{visibility:visible!important}' });
   await page.evaluate(`__T74.renderer.domElement.setAttribute('data-shot','1')`);
   const frames = async (n: number) => { const k = await page.evaluate('__T74.drawnFrames') as number; await page.waitForFunction(`__T74.drawnFrames >= ${k + n}`, undefined, { polling: 100 }); };
+  // idle is not enough: asyncLinks stops counting a link after 15 s, and 9.4 leaves an object out while its shader waits for the build
+  // budget. So also: no pipeline still being made on WebGPU, and nothing put off, over several drawn frames in a row
   const settle = async (ms: number) => {
-    let ok = false; void page.evaluate('__T74.whenIdle()').then(() => { ok = true; }, () => undefined);
-    for (const end = Date.now() + ms; !ok && Date.now() < end;) await page.waitForTimeout(500);
+    const end = Date.now() + ms; let ok = false; void page.evaluate('__T74.whenIdle()').then(() => { ok = true; }, () => undefined);
+    while (!ok && Date.now() < end) await page.waitForTimeout(500);
+    for (let quiet = 0, last = -1; ok && quiet < 4;) {
+      if (Date.now() > end) return false;
+      const [f, busy] = await page.evaluate('[__T74.drawnFrames, (globalThis.__wgpu ? __wgpu.async.filter((x) => x[2] === -1).length : 0) + (__T74.builds?.skipped ?? 0)]') as [number, number];
+      if (busy) quiet = 0; else if (f !== last) quiet++; last = f; await page.waitForTimeout(300);
+    }
     return ok;
   };
   // the photographic sky loads its pair of pictures for the hour, then eases in by frame time: wait for it, or the hour is wrong
@@ -82,8 +89,8 @@ try {
   // baked light blends in over ~200 frames (a build without it has no `gi`): give it all its slices, and wait for the full blend
   const baked = () => page.waitForFunction('!__T74.gi || ((__T74.gi.slices = 9999), (__T74.gi.settled ?? (__T74.gi.mix === 1 && !__T74.gi.busy)) === true)', undefined, { polling: 200, timeout: 240_000 }).then(() => true, () => false);
   // what the page is doing, once a minute: a slow software GPU and a hang look the same from outside
-  setInterval(() => { void Promise.race([page.evaluate(`JSON.stringify({ frames: __T74.drawnFrames, idle: __T74.world.idle, chunks: __T74.world.stats, links: __T74.links?.stats?.pending ?? null, sky: __T74.atmosphere?.hdri?.amount.value, gi: __T74.gi ? [__T74.gi.mix, __T74.gi.busy] : null, gpu: globalThis.__wgpu ? [__wgpu.errorCount, __wgpu.failed.length, __wgpu.lost.length, __wgpu.async.filter((x) => x[2] === -1).length] : null })`), new Promise((r) => setTimeout(() => r('main thread busy for 30 s'), 30_000))]).then((x) => say(`  .. ${String(x).slice(0, 420)}`), () => undefined); }, 60_000);
-  if (!(await settle(300_000))) say('WARNING: the city never settled at the first spot');
+  setInterval(() => { void Promise.race([page.evaluate(`JSON.stringify({ frames: __T74.drawnFrames, putOff: __T74.builds?.skipped ?? null, idle: __T74.world.idle, chunks: __T74.world.stats, links: __T74.links?.stats?.pending ?? null, sky: __T74.atmosphere?.hdri?.amount.value, gi: __T74.gi ? [__T74.gi.mix, __T74.gi.busy] : null, gpu: globalThis.__wgpu ? [__wgpu.errorCount, __wgpu.failed.length, __wgpu.lost.length, __wgpu.async.filter((x) => x[2] === -1).length] : null })`), new Promise((r) => setTimeout(() => r('main thread busy for 30 s'), 30_000))]).then((x) => say(`  .. ${String(x).slice(0, 420)}`), () => undefined); }, 60_000);
+  if (!(await settle(GPU ? 1_500_000 : 300_000))) say('WARNING: the city never settled at the first spot');
   await page.waitForTimeout(8000); // people and cars are built after the city
   for (const st of states) {
     await page.evaluate(([t, w]) => { const T = (window as any).__T74; const [h, m] = t.split(':').map(Number); T.worldClock.weather = w; if (T.setTime) T.setTime(t); else T.worldClock.minutes = h * 60 + m; }, STATES[st]);
@@ -92,7 +99,7 @@ try {
       await page.evaluate((p) => (window as any).__T74.setCamera(...p), pose(sp));
       // small picture while the sky eases over, streaming catches up and shadows refresh
       await frames(st === states[0] || sp !== spots[0] ? 12 : 60);
-      const a = (await sky()) && (await settle(150_000)) && (await baked());
+      const a = (await sky()) && (await settle(GPU ? 900_000 : 150_000)) && (await baked());
       // counts on the small picture (they do not depend on its size), then only a few full-size frames: a WebGPU one takes ~24 s here
       await cdp.send('HeapProfiler.collectGarbage'); // else the heap figure counts garbage: one build read 468 or 391 MB
       const heapMB = Math.round((await cdp.send('Runtime.getHeapUsage')).usedSize / 1048576);
@@ -118,7 +125,7 @@ try {
       });
       await page.setViewportSize({ width: W, height: H });
       await page.waitForFunction('__T74.renderer.domElement.width > 192');
-      await frames(4); const b = await settle(90_000); await frames(2);
+      await frames(4); const b = await settle(GPU ? 900_000 : 90_000); await frames(2);
       Object.assign(info, { heapMB });
       if (GPU) {
         fs.writeFileSync(path.join(OUT, `${name}.png`), Buffer.from(await page.evaluate('__wgpu.readCanvas()') as string, 'base64'));
