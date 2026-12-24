@@ -46,6 +46,19 @@ draws, signals 12, lamps 11 to 14, ground 18 to 21.
 
 Drawn reflectance, dry (`tools/streets/albedo.ts`, six spots): asphalt 8.6 to 10.3%, sidewalk 26.9 to 30.6%, red/blue 1.05 to 1.09.
 
+Fifth at 23rd, High, WebGL2, 12:30, same three views before and after (`shots/streets/01_...`, `02_...`). Crowd and traffic differ between runs, so
+only the draws streets owns are compared:
+
+| view | furniture | poles and signals | ground, curbs, covers | sum |
+|---|---|---|---|---|
+| 0.5 m | 37 to 22 | 27 to 21 | 21 to 22 | 85 to 65 |
+| 1.7 m | 37 to 19 | 26 to 21 | 23 to 24 | 86 to 64 |
+| driving | 27 to 9 | 27 to 18 | 24 to 27 | 78 to 54 |
+
+WebGPU: no errors, no failed pipelines, no device loss in the one view taken. Not measured: Ultra, GPU time, main-thread time, load time.
+
+Known: in deep building shade the road is near black in the driving view, so its detail hardly shows. The reflectance is on target; the light there is not ours.
+
 ## Tools
 
 `tools/streets/shots.ts` real game pictures (WebGL2, `--gpu` WebGPU) · `lab-shot.ts` a look at the ground in seconds, not a game picture · `albedo.ts`
