@@ -60,4 +60,4 @@ sh = openness(tree, np.array([[r * math.cos(a), r * math.sin(a), .0004 + float(n
 PR = [(.95, 0), (.95, 0), (.95, 0), (.97, .03), (.9, 0), (.95, 0)]
 def parts(k):
     o = scene(k); right(o[0]); right(o[1], True); return join([arrays(q, (.75, .25, .25), tree, w, s) for q, (w, s) in zip(o, PR)])
-write_dish(f'{out}/coffee.bin', 'coffee', [parts(0), parts(1), parts(2)], 'counter', {})
+write_dish(f'{out}/coffee.bin', 'coffee', [parts(0), parts(1), parts(2)], '*', {})
