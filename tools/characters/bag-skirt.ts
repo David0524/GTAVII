@@ -19,7 +19,7 @@ const rd = (f: string) => { const b = fs.readFileSync(f); return b.buffer.slice(
 const body = new BodyModel(rd('public/characters/body.bin')), lib = new AnimLibrary(); lib.addContainer(rd('public/characters/anims.bin')); lib.addContainer(rd('public/characters/moves.bin')); registerAuthored(lib);
 const N = +opt('n', '24'), V = +opt('speed', '1.3'), DT = 1 / 60;
 const kits = new Map<string, Awaited<ReturnType<typeof loadGarmentData>>>();
-type Main = Awaited<ReturnType<typeof computeTemplate>>['lods'][0]['main'];
+type Main = { vertexCount: number; position: Float32Array; m1: ArrayLike<number>; slot: ArrayLike<number>; index: ArrayLike<number> & Iterable<number> };
 
 
 const rows: Record<string, unknown>[] = [];
