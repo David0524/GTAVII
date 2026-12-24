@@ -374,7 +374,7 @@ body:not(.touch) .u-teach { bottom: calc(18% + var(--safe-b)); }
 .wt-box span { position: absolute; left: 12px; top: -8px; white-space: nowrap; font: 700 10.5px var(--f-cond); letter-spacing: .14em; text-transform: uppercase; color: #ef7a64; text-shadow: var(--hud-shade); }
 .wt-box.calling i { animation: wt-pulse .8s ease-in-out infinite; }
 @keyframes wt-pulse { 50% { background: #d24a38; } }
-.u-witness .off span { display: none; }
+.u-witness .hid, .u-witness .mute span { display: none; }
 body.u-modal .u-hud .u-teach, body.u-modal .u-hud .u-ghost { display: none; }
 /* touch: the card sits left, under the route box and above the stick zone, clear of every button */
 body.touch .u-teach { left: calc(18px + var(--safe-l)); bottom: auto; top: 50%; transform: translate(0, 8px); max-width: min(360px, 40vw); }

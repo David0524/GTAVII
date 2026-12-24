@@ -165,6 +165,13 @@ export class WitnessMarks {
   update() {
     const ws = this.host.witnesses?.() ?? [];
     const seen = new Set<string>();
+    // where they are running to: one mark for each phone or radio car, the three nearest, a word only where it has room (eight
+    // witnesses wrote PAYPHONE over PAYPHONE), and nothing at the frame's edge: the minimap has those (a lone red square sat
+    // under the subtitles and said nothing)
+    const me = this.host.player(), taken = new Set<string>(), words: { x: number; y: number }[] = [], marked = new Set<string>();
+    for (const w of ws.filter((q) => q.to).sort((p, q) => Math.hypot(p.to!.x - me.x, p.to!.z - me.z) - Math.hypot(q.to!.x - me.x, q.to!.z - me.z))) {
+      const k = `${Math.round(w.to!.x)},${Math.round(w.to!.z)}`; if (taken.has(k) || taken.size >= 3) continue; taken.add(k); marked.add(w.id);
+    }
     for (const w of ws) {
       seen.add(w.id);
       let m = this.marks.get(w.id);
@@ -174,18 +181,18 @@ export class WitnessMarks {
         this.el.append(who, ...(box ? [box] : [])); m = { who, box }; this.marks.set(w.id, m);
       }
       this.place(m.who, w.x, w.y + 2.05, w.z);
-      if (m.box && w.to) { this.place(m.box, w.to.x, (w.to.y ?? w.y) + 1.6, w.to.z, true); m.box.classList.toggle('calling', w.state === 'calling'); }
+      if (m.box && w.to) {
+        const at = marked.has(w.id) ? this.place(m.box, w.to.x, (w.to.y ?? w.y) + 1.6, w.to.z) : null;
+        m.box.classList.toggle('hid', !at); if (at) { const room = !words.some((q) => Math.abs(q.x - at.x) < 110 && Math.abs(q.y - at.y) < 18); m.box.classList.toggle('mute', !room); if (room) words.push(at); }
+         m.box.classList.toggle('calling', w.state === 'calling'); }
     }
     for (const [id, m] of this.marks) if (!seen.has(id)) { m.who.remove(); m.box?.remove(); this.marks.delete(id); }
   }
-  /** Over the point when on screen; clamped to the frame edge (pointing at it) when not. */
-  private place(el: HTMLElement, x: number, y: number, z: number, edge = false) {
-    const p = this.host.project?.(x, y, z) ?? null;
-    const W = innerWidth, H = innerHeight, pad = 28;
-    if (p && p.x > pad && p.x < W - pad && p.y > pad && p.y < H - pad) { el.style.transform = `translate(${p.x}px, ${p.y}px)`; el.classList.remove('off'); return; }
-    if (!edge && !p) { el.classList.add('off'); el.style.transform = 'translate(-100px,-100px)'; return; }
-    const cx = W / 2, cy = H / 2, dx = (p?.x ?? cx) - cx, dy = (p?.y ?? H) - cy, k = Math.min((W / 2 - pad) / Math.abs(dx || 1), (H / 2 - pad) / Math.abs(dy || 1));
-    el.style.transform = `translate(${cx + dx * k}px, ${cy + dy * k}px)`; el.classList.add('off');
+  /** Over the point when it is on screen; else out of sight. */
+  private place(el: HTMLElement, x: number, y: number, z: number) {
+    const p = this.host.project?.(x, y, z) ?? null, pad = 28;
+    if (!p || p.x < pad || p.x > innerWidth - pad || p.y < pad || p.y > innerHeight - pad) { el.style.transform = 'translate(-100px,-100px)'; return null; }
+    el.style.transform = `translate(${p.x}px, ${p.y}px)`; return p;
   }
 }
 

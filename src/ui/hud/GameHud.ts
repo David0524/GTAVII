@@ -217,7 +217,7 @@ export class GameHud {
     setClass(this.el, 't-help', helpOn); setClass(this.el, 't-radio', this.radioT > 0);
 
     // heat: radio line on phase change, minimap stays up while there's any heat
-    if (heat.phase !== this.heatPhase) { this.heatPhase = heat.phase; const l = radioLine(heat); if (l) this.radio(l); }
+    if (heat.phase !== this.heatPhase) { this.heatPhase = heat.phase; const l = radioLine(heat, /delphine/i.test(String(p.lead))); if (l) this.radio(l); }
     if (heat.phase !== 'none') this.ping('minimap', 3);
     if (this.radioT > 0 && (this.radioT -= dt) <= 0) this.show('.u-radio', false);
     this.ambT = Math.max(0, this.ambT - dt);

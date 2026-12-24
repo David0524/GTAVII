@@ -113,6 +113,8 @@ body.touch .u-hud .t74-reveal .name { font-size: 16px !important; } body.touch .
 .u-hud .u-note { background: var(--gta-box) !important; border: 0 !important; border-left: 0 !important; border-radius: 0 !important; box-shadow: none !important; padding: 8px 12px !important; }
 .u-hud .u-note b { font: 600 12px var(--f-ui) !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--gta-yellow) !important; }
 .u-hud .u-turn { background: var(--gta-box) !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+/* no wider than the map it stands on: in a small window it ran over the start of the subtitle */
+body:not(.touch) .u-hud .u-turn { max-width: calc(var(--mm-r, 240px) - var(--gta-edge)) !important; box-sizing: border-box; overflow: hidden; text-overflow: ellipsis; }
 .u-hud .u-turn small { font: 600 11px var(--f-ui) !important; letter-spacing: 0 !important; text-transform: none !important; color: rgba(255,255,255,.7) !important; }
 body.touch .u-hud .u-radio, body.touch .u-hud .u-notes { bottom: auto !important; top: 30% !important; left: 50% !important; transform: translateX(-50%) !important; max-width: 46vw !important; }
 body.touch .u-hud .u-radio .line { font-size: 12.5px !important; }

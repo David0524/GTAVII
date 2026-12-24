@@ -40,3 +40,10 @@ test('the prompt is on screen the frame it is offered: no fade-in, the fade only
   const onPrompt = hides.flatMap((s) => s.split(',')).map((s) => s.trim()).filter((s) => /\.u-ctx[^\s]*$/.test(s));
   for (const sel of onPrompt) assert.ok(/body\.touch/.test(sel), `only touch hides the prompt itself: ${sel}`);
 });
+
+test("a car in reach is offered on its own key above the spot's other verb (M3: Delroy's cab said only \"Take cover\")", () => {
+  const h = { ...(hostOffering('cover', 'Take cover', null) as object), prompts: () => [['vehicle', 'Get in'], ['use', 'Take cover']] } as never;
+  const p = contextPromptFor(h, 'keyboard');
+  assert.equal(p?.label, 'Get in'); assert.equal(p?.key, 'vehicle'); assert.deepEqual(p?.also, { key: 'use', label: 'Take cover' });
+  assert.equal(contextPromptFor(h, 'touch')?.label, 'Take cover', 'the car has its own button on touch');
+});
