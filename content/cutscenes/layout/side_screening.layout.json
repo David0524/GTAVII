@@ -317,6 +317,11 @@
       "fStop": 2.8,
       "ease": "linear"
      }
+    ],
+    "sees": [
+     {
+      "actor": "cho"
+     }
     ]
    },
    "actors": {
@@ -525,6 +530,14 @@
       "focusM": 2.62,
       "fStop": 2.8,
       "ease": "linear"
+     }
+    ],
+    "sees": [
+     {
+      "actor": "lead"
+     },
+     {
+      "actor": "lou"
      }
     ]
    },
@@ -1694,6 +1707,11 @@
       "fStop": 2.8,
       "ease": "linear"
      }
+    ],
+    "sees": [
+     {
+      "actor": "cho"
+     }
     ]
    },
    "actors": {
@@ -2105,6 +2123,14 @@
       "fStop": 2.8,
       "ease": "linear"
      }
+    ],
+    "sees": [
+     {
+      "actor": "cho"
+     },
+     {
+      "actor": "lead"
+     }
     ]
    },
    "actors": {
@@ -2314,6 +2340,14 @@
       "focusM": 2.8,
       "fStop": 2.8,
       "ease": "linear"
+     }
+    ],
+    "sees": [
+     {
+      "actor": "lead"
+     },
+     {
+      "actor": "lou"
      }
     ]
    },

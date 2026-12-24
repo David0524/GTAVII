@@ -174,7 +174,7 @@ export interface BuiltInterior {
   sunBoxes?: number[];
   /** Ultra: the baked lightmap atlas, w x h texels at the origin of a LM_W x LM_H layer (uv2 is normalised to the layer):
    *  lamp light RGBM8 (range LM_RANGE) and window light R8 (sqrt-encoded, range LM_WIN) */
-  lightmap?: { w: number; h: number; rgbm: Uint8Array; win: Uint8Array; texel: number };
+  lightmap?: { w: number; h: number; rgbm: Uint8Array; win: Uint8Array; texel: number; /** rgbm and win hold compressed blocks (lightBlocks.ts) */ blocks?: boolean };
   /** debug builds only (BuildRequest.debug): prop AABBs and typed scale records for validate.ts */
   debug?: { contacts: [number, number, number, number, number, number][]; glass?: [number, number, number, number, number, number][]; records: { type: string; box: [number, number, number, number, number, number]; cell: number }[]; rails?: { a: [number, number, number]; b: [number, number, number]; cell: number }[] };
   id: string;
@@ -203,6 +203,8 @@ export interface BuiltInterior {
   volume: number; reverb: string;
   /** smoke/dust haze density per metre of view distance (0 = clear); the material fogs toward a lamp-lit haze colour */
   haze?: number;
+  /** a television that is on: the middle of its screen and where it faces (local x, y, z, nx, nz); it lights the room in time with its picture (High and Ultra) */
+  tv?: [number, number, number, number, number] | null;
   /** local AABB of everything */
   box: [number, number, number, number, number, number];
   stats: { verts: number; tris: number; genMs: number; bakeMs: number; cells: number; /** prop primitives per cell (art-pass density metric) */ props?: number[] };

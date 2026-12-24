@@ -15,7 +15,7 @@
 import RAPIER from './rapier';
 import * as THREE from 'three/webgpu';
 import { MODELS, MODEL_BY_ID } from './models';
-import { getAsset, hasAsset, requestAsset, variantOf, setHeroDensity, setVehicleCacheBudget, requestHeroModel, releaseIdleAssets, damageMorphBake } from './assets';
+import { getAsset, hasAsset, requestAsset, variantOf, setHeroDensity, setHeroPhoto, setVehicleCacheBudget, requestHeroModel, releaseIdleAssets, damageMorphBake } from './assets';
 import { morphProxy, disposeMorphProxies, hasDamageMorphs } from './gen/morphs';
 import { Vehicle, addFireLight, type VehicleInit } from './Vehicle';
 import type { VehicleSave } from './state';
@@ -23,7 +23,9 @@ import { TwoWheeler, type TwoWheelerSave } from './twowheel/TwoWheeler';
 import { BIKES, BIKE_BY_ID } from './twowheel/bikes';
 export type { TwoWheeler, TwoWheelerSave, CrashEvent } from './twowheel/TwoWheeler';
 export { BIKES } from './twowheel/bikes';
-import { TrafficRenderer, parkedLod0Near, SHADOW_ONLY_LAYER } from './traffic';
+import { TrafficRenderer, trafficMode, SHADOW_ONLY_LAYER } from './traffic';
+/** Moving-traffic LOD0 radius (m, sedan-sized); `?movr=40` widens it for LOD0-vs-LOD1 A/B boards at 25-35 m. */
+const MOVING_PROMO_R = typeof location !== 'undefined' ? Number(new URLSearchParams(location.search).get('movr') ?? 15) || 15 : 15;
 import { shardsFor } from './shards';
 import { PreparedSpawns } from './prepare';
 import { VendorProps } from './props/VendorProps';
@@ -71,7 +73,7 @@ import { FadeLOD } from './fadeLod';
 export function setVehicleViewCamera(camera: THREE.Camera) { FadeLOD.viewCamera = camera; }
 export { setLodCrossfade } from './gen/materials';
 export { setVehicleEnvironment, setVehicleEnvironmentIntensity } from './gen/materials';
-export { vehicleEnvironmentTexture } from './gen/reflectEnv';
+export { vehicleEnvironmentTexture, streetReady, setVehicleEnvironmentLamps, updateVehicleEnvironmentCenter, type VehLamp } from './gen/reflectEnv';
 
 export interface VehicleFactory {
   models: readonly { id: string; class: string; displayName: string }[];
@@ -85,6 +87,12 @@ export interface VehicleFactory {
   createVendorProps(world: RAPIER.World, scene: THREE.Object3D): VendorProps;
   /** Piano (tarp, block-and-tackle hoist), runaway garment rack, bulldog bundles, rope coil. */
   createStreetProps(world: RAPIER.World, scene: THREE.Object3D): StreetProps;
+  /**
+   * A new car on a showroom plinth (interiors' 'display_car' prop marker; Penn Station, NARA 556703): the 1974
+   * Chrysalis Tiverton hardtop coupe, gloss red by default, no dirt, wear or plates, lights off, no physics.
+   * `at` is the plinth top (the marker's y); dispose() when the cell unloads.
+   */
+  placeDisplayCar(scene: THREE.Object3D, at: { x: number; y: number; z: number }, yaw: number, opts?: { modelId?: string; paint?: number }): ReturnType<typeof createStaticCar>;
   /** A parked car as scenery (no physics): interiors' garage lift, set dressing. */
   createStaticCar(scene: THREE.Object3D, modelId: string, pose: { x: number; y: number; z: number; yaw: number }, opts?: StaticCarOptions): ReturnType<typeof createStaticCar>;
   /**
@@ -226,6 +234,8 @@ export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.
   const q = opts.quality;
   // ultra = the close-up tier: denser hero meshes (and the 2048² CC0 maps, picked by the first ultra material set)
   setHeroDensity(q === 'ultra' ? 2 : 1);
+  // ?vehphoto=0: the reference cars' plain hero mesh
+  setHeroPhoto((q === 'high' || q === 'ultra') && !(typeof location !== 'undefined' && /[?&]vehphoto=0/.test(location.search)));
   setVehicleCacheBudget(q);
   const make = (world: RAPIER.World, scene: THREE.Object3D, modelId: string, pose: { x: number; y: number; z: number; yaw: number }, variant = 0, init?: VehicleInit) => {
     const spec = MODEL_BY_ID.get(modelId);
@@ -265,11 +275,15 @@ export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.
     createVendorProps(world, scene) { return new VendorProps(world, scene, q); },
     createStreetProps(world, scene) { return new StreetProps(world, scene, q); },
     createStaticCar(scene, modelId, pose, opts = {}) { return createStaticCar(scene, modelId, pose, { quality: q, ...opts }); },
+    placeDisplayCar(scene, at, yaw, o = {}) {
+      return createStaticCar(scene, o.modelId ?? 'tiverton', { x: at.x, y: at.y, z: at.z, yaw }, { quality: q, onGround: true, showroom: true, paint: o.paint ?? 0x9e1a1a, variant: 1 });
+    },
     createTrafficRenderer(max, o = {}) {
       const r = new TrafficRenderer(max, q);
       // oversight P1 (sim High 20:50): close parked cars drew as LOD1 proxies; promotion was never turned on in the game
-      if (o.parked) r.lod0Near = parkedLod0Near(q);
-      if (o.parked) r.object.name = 'vehicle-parked'; // perf probes split parked from moving traffic by owner
+      Object.assign(r, trafficMode(q, o.parked));
+      if (r.moving) r.lod0Radius = MOVING_PROMO_R;
+      else r.object.name = 'vehicle-parked'; // perf probes split parked from moving traffic by owner
       return r;
     },
     spawnBike(world, scene, modelId, pose, variant = 0) {
@@ -314,7 +328,7 @@ export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.
       // Most important first, so whatever the budget cuts is the least likely to show:
       //   1. passenger models in both paints: the cabin, see-through glass and morphed LOD0 panels a car-enter shows
       //   2. one car per (class, paint) for the rest of the roster (same class and paint: the same programs)
-      //   3. bikes; 4. the parked LOD0 static cars (only drawn where an engine tier turns lod0Near on)
+      //   3. bikes; 4. the other static cars (the passenger ones go before 2 on the share tiers)
       // Past WARM_BUDGET_MS no new work starts; what was built is finished and returned.
       // No yields: the engine starts this provider first, and in the arrival pass a yield (setTimeout 0) came back
       // 11.5 s later behind the other providers' work, past the cap (PERF 09932958: 1 of 52 built, then aborted). So it
@@ -325,14 +339,21 @@ export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.
       let slot = 0;
       const at = () => { const k = slot++; return { x: (k % 8) * 7, y: 0.4, z: Math.floor(k / 8) * 9, yaw: 0 }; };
       const car = (m: (typeof MODELS)[number], v: number) => () => { try { cars.push(make(world, room, m.id, at(), v, { warm: true })); } catch (e) { console.warn('[vehicles] warmup', m.id, e); } };
-      for (const [id, v] of warmPlan(q)) { const m = MODEL_BY_ID.get(id); if (m) jobs.push(car(m, v)); }
+      // share tiers: the passenger static cars go right after the hero-warm models. Promoted traffic and parked cars draw
+      // them all the time, a truck's or a bike's set only when one is entered; at the end of the list the budget cut
+      // them (engine 9.4: static-car:tiverton linked 4 programs in play)
+      const statics0 = staticWarmPlan(q);
+      const staticJob = ([id, v]: [string, number], i: number) => () => {
+        try { statics.push(createStaticCar(room, id, { x: 70 + (i % 4) * 7, y: 0, z: Math.floor(i / 4) * 9, yaw: 0 }, { variant: v, quality: q, merged: true, onGround: true, share: true })); } catch (e) { console.warn('[vehicles] warmup static', id, e); }
+      };
+      const first = (id: string) => PASSENGER.has(MODEL_BY_ID.get(id)!.cls);
+      const plan = warmPlan(q), pushCars = (hero: boolean) => { for (const [id, v] of plan) { const m = MODEL_BY_ID.get(id); if (m && HERO_WARM.includes(id) === hero) jobs.push(car(m, v)); } };
+      if (statics0.length) { pushCars(true); statics0.forEach((s, i) => { if (first(s[0])) jobs.push(staticJob(s, i)); }); pushCars(false); }
+      else for (const [id, v] of plan) { const m = MODEL_BY_ID.get(id); if (m) jobs.push(car(m, v)); }
       BIKES.forEach((b, i) => jobs.push(() => { try { bikes.push(this.spawnBike(world, room, b.id, { x: -6, y: 0.4, z: i * 3, yaw: 0 }, 0)); } catch (e) { console.warn('[vehicles] warmup', b.id, e); } }));
       // parked cars promoted to LOD0 (TrafficRenderer.lod0Near) are merged static cars: their own programs (no morph
       // targets, see-through glass). Share tiers: one per shared structure (staticWarmPlan); else per model, both paints
-      const statics0 = staticWarmPlan(q);
-      statics0.forEach(([id, v], i) => jobs.push(() => {
-        try { statics.push(createStaticCar(room, id, { x: 70 + (i % 4) * 7, y: 0, z: Math.floor(i / 4) * 9, yaw: 0 }, { variant: v, quality: q, merged: true, onGround: true, share: true })); } catch (e) { console.warn('[vehicles] warmup static', id, e); }
-      }));
+      statics0.forEach((s, i) => { if (!first(s[0])) jobs.push(staticJob(s, i)); });
       const staticIds = new Set<string>(); // other tiers: by the parked classes' models
       if (!statics0.length) for (const vc of ['sedan', 'hardtop', 'compact', 'wagon', 'taxi', 'step_van', 'box_truck'] as const) for (let k = 0; k < 4; k++) {
         try { staticIds.add(this.resolve(vc, k).modelId); } catch { /* class not on this roster */ }

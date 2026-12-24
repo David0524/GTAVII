@@ -1,0 +1,63 @@
+From 9f7ebfafce96dc34d94d22233f269ada0c20abda Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 18:24:47 +0000
+Subject: [PATCH] The man of a chase can be tackled with the last breath
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01H4ZSJ9DrKEE8czNWzoqrDJ
+---
+ src/gameplay/index.ts               | 8 +++++---
+ src/gameplay/tests/movement.test.ts | 7 +++++++
+ 2 files changed, 12 insertions(+), 3 deletions(-)
+
+diff --git a/src/gameplay/index.ts b/src/gameplay/index.ts
+index d6ff42fbc..671077234 100644
+--- a/src/gameplay/index.ts
++++ b/src/gameplay/index.ts
+@@ -2426,7 +2426,7 @@ export class Gameplay {
+     if (this.story.talking && !this.fightOn(p)) return null;
+     for (const q of this.chaseTargets.keys()) { const a = this.ai.agents.get(q); if (a?.knockedOut && !this.restrained.has(q) && Math.hypot(a.pos[0] - p[0], a.pos[2] - p[2]) < 2) return { kind: 'restrain', label: 'Restrain', target: q }; }
+     if ([...this.restrained.values()].some((r) => !r.car)) for (const c of this.cars.cars.values()) if (Math.hypot(c.x - p[0], c.z - p[2]) < 3.5) return { kind: 'loadQuarry', label: 'In the car', target: c.id };
+-    { const t = this.tackleTarget(); if (t?.quarry && !this.restrained.has(t.id) && this.canMove('tackle').ok) return { kind: 'tackle', label: 'Tackle', target: t.id }; }
++    { const t = this.tackleTarget(); if (t?.quarry && !this.restrained.has(t.id) && this.canTackle(true).ok) return { kind: 'tackle', label: 'Tackle', target: t.id }; }
+     if (this.pc.carrying === 'body') {
+       for (const c of this.cars.cars.values()) if (Math.hypot(c.x - p[0], c.z - p[2]) < 3.5 && !this.bodies.inCar(c.id).length) return { kind: 'stowBody', label: 'Into the trunk', target: c.id };
+       return { kind: 'dropBody', label: 'Put down' };
+@@ -4246,8 +4246,7 @@ export class Gameplay {
+   tackle(): { hit: boolean; target: string | null; reason?: string } {
+     if (!this.player) return { hit: false, target: null, reason: 'no player' };
+     if (this.time < this.stumbleUntil) return { hit: false, target: null, reason: 'down' };
+-    const v = this.canMove('tackle'); if (!v.ok) return { hit: false, target: null, reason: v.reason };
+-    const t = this.tackleTarget();
++    const t = this.tackleTarget(), v = this.canTackle(!!t?.quarry); if (!v.ok) return { hit: false, target: null, reason: v.reason };
+     const st = this.inv.ensure(this.player.lead).stamina;
+     st.value = Math.max(0, st.value - STAMINA_COST.tackle); if (st.value <= 0) st.exhausted = true;
+     if (!t) { this.stumbleUntil = this.time + TACKLE.stumble; this.emit('tackle', { target: null, hit: false, quarry: false }); return { hit: false, target: null, reason: 'nobody in reach' }; }
+@@ -4431,6 +4430,9 @@ export class Gameplay {
+   }
+   /** May the player do this now? The engine asks before committing a traversal; the UI greys the button with `reason`. */
+   canMove(a: MoveAction) { return moveAllowed(a, this.moverState()); }
++  /** The man he has chased through half the district he can jump at with his last breath (a poorer jump, tackleChance): the prompt went away with his wind, and
++   *  whoever ran flat out behind him never got it back (mission play: M26 o8c, 350 m at his heels) */
++  private canTackle(quarry: boolean) { const s = this.moverState(); return moveAllowed('tackle', quarry ? { ...s, staminaValue: Math.max(s.staminaValue, STAMINA_COST.tackle) } : s); }
+   /** Speed, sway, turn, stop and stumble multipliers, plus the gait layer for characters. */
+   locomotion() { const st = this.player ? this.inv.ensure(this.player.lead).stamina : null; return moveLocomotion(this.moverState(), st ? st.value / st.max : 1); }
+   /**
+diff --git a/src/gameplay/tests/movement.test.ts b/src/gameplay/tests/movement.test.ts
+index 2a863c96b..1220c97a7 100644
+--- a/src/gameplay/tests/movement.test.ts
++++ b/src/gameplay/tests/movement.test.ts
+@@ -223,3 +223,10 @@ test('tackle reads the quarry\'s measured speed, not a guess from its AI state',
+   for (let i = 0; i < 40; i++) r.g.update(1 / 30);
+   assert.ok(r.g.measuredSpeed('runner')! < 0.5);
+ });
++
++test('out of breath he can still jump at the man he is after, and only at him', () => {
++  const r = rig(), g = r.g, st = g.inv.ensure('char.teddy_arce').stamina; g.spawnCombatant({ id: 'runner', faction: 'hood', squad: 'q', pos: [0, 0, -1.6], weapon: null, hp: 60 }); g.setContext({ speed: 6, sprinting: true });
++  st.value = 3; st.exhausted = true; assert.equal(g.canMove('tackle').ok, false); assert.equal(g.tackle().reason, 'out of breath', 'not at anybody');
++  g.setChaseTarget('runner', { lawful: true }); assert.equal(g.contextAction()?.kind, 'tackle'); assert.equal(g.tackle().target, 'runner');
++  g.setContext({ surrendered: true } as never); (g.pc as { surrendered: boolean }).surrendered = true; assert.notEqual(g.contextAction()?.kind, 'tackle', 'not with his hands up');
++});
+-- 
+2.43.0
+

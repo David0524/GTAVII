@@ -16,6 +16,8 @@ export interface ElevatorStop { y: number; label: string }
 export interface ElevatorBank { id: string; x: number; z: number; yaw: number; w: number; d: number; stops: ElevatorStop[] }
 
 export interface ElevatorDeps {
+  /** is there a floor under him where he stands now (absent: not asked) */
+  floor?: () => boolean;
   /** banks of the interior the player is in (world space) */
   banks(): readonly ElevatorBank[];
   player(): { x: number; y: number; z: number };
@@ -35,7 +37,7 @@ export interface ElevatorDeps {
 const STAND = 0.7; // m in front of the doors
 const REACH = 1.1; // m: how close to the stand point the prompt shows
 const FLOOR_Y = 1.0; // m: how far off a stop's level still counts as "at that stop"
-const T = { doors: 0.9, fadeOut: 0.45, perFloor: 0.4, rideMin: 1.2, rideMax: 4.0, arrive: 0.4, fadeIn: 0.5 };
+const T = { doors: 0.9, fadeOut: 0.45, perFloor: 0.4, rideMin: 1.2, rideMax: 4.0, arrive: 0.4, floorMax: 3, fadeIn: 0.5 };
 
 type Phase = { k: 'idle' } | { k: 'choosing'; t: number; n: number } | { k: 'closing'; t: number; bank: ElevatorBank; from: number; to: number }
   | { k: 'riding'; t: number; dur: number; bank: ElevatorBank; from: number; to: number } | { k: 'opening'; t: number };
@@ -146,7 +148,8 @@ export class Elevators {
         const at = f >= 1 ? p.bank.stops[p.to].label : String(Math.max(1, Math.round(y / 3.2) + 1));
         this.d.indicator(`${dir} ${at}`);
       }
-      if (p.t >= p.dur) { this.d.sound?.('ding'); this.phase = { k: 'opening', t: 0 }; }
+      // (a cold floor may still be loading: stay dark until there is something to stand on)
+      if (p.t >= p.dur && (p.t >= p.dur + T.floorMax || this.d.floor?.() !== false)) { this.d.sound?.('ding'); this.phase = { k: 'opening', t: 0 }; }
     } else if (p.k === 'opening') {
       p.t += dt;
       this.d.fade(Math.max(0, 1 - p.t / T.fadeIn));

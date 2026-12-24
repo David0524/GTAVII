@@ -82,8 +82,10 @@ test('v2 -> v3: a lead saved inside a room that has moved loads at its new door;
   assert.deepEqual(migrate({ ...raw, version: 3 }).party.characters[id].at, at, 'once only');
 });
 
-test('a new step of a job brings the next autosave forward, once, and only counts play', async () => {
-  const { SaveManager } = await import('../src/save/SaveManager.ts');
-  const m = new (SaveManager as unknown as new (s: unknown, p: unknown) => InstanceType<typeof SaveManager>)(new MemorySaveStore(), {}); let n = 0; m.autosave = async () => { n++; return null; };
-  m.tick(10); m.soon(); assert.equal(n, 0); m.tick(1); assert.equal(n, 0); m.tick(1.1); assert.equal(n, 1); m.tick(60); assert.equal(n, 1); m.tick(29); m.soon(); m.tick(1.1); assert.equal(n, 2, 'one already due is not put off');
+test('a new step of a job is saved after a second and a half of play, once, and the 90 s begin again', async () => {
+  const { SaveManager } = await import('../src/save/SaveManager.ts'), g = globalThis as Record<string, unknown>, was = { d: g.document, w: g.window }; g.document ??= { addEventListener() {} }; g.window ??= { addEventListener() {} };
+  try {
+    const m = await SaveManager.create({ label: () => '', snapshot: () => ({}) } as never), why: string[] = []; m.autosave = (async (r: string) => { why.push(r); return null; }) as never;
+    m.tick(80); m.soon(); m.tick(1); assert.deepEqual(why, []); m.tick(1); assert.deepEqual(why, ['step']); m.tick(80); assert.deepEqual(why, ['step']); m.tick(11); assert.deepEqual(why, ['step', 'interval']);
+  } finally { if (was.d === undefined) delete g.document; if (was.w === undefined) delete g.window; }
 });

@@ -178,6 +178,12 @@
       "fStop": 4,
       "ease": "linear"
      }
+    ],
+    "sees": [
+     {
+      "actor": "odessa",
+      "from": 1.2
+     }
     ]
    },
    "actors": {
@@ -456,6 +462,11 @@
       "fStop": 2.8,
       "ease": "linear"
      }
+    ],
+    "sees": [
+     {
+      "actor": "odessa"
+     }
     ]
    },
    "actors": {
@@ -602,6 +613,11 @@
       "focusM": 1.8,
       "fStop": 2.8,
       "ease": "linear"
+     }
+    ],
+    "sees": [
+     {
+      "actor": "bernard"
      }
     ]
    },
@@ -762,6 +778,11 @@
        0,
        0
       ]
+     }
+    ],
+    "sees": [
+     {
+      "actor": "teddy"
      }
     ]
    },

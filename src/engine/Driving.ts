@@ -232,7 +232,7 @@ export class Driving {
   /** a seat of a scene car, in the world (Character.setSeat with the hip point); null: no such car */
   scenePose(id: string, seat: 'driver' | 'passenger'): THREE.Matrix4 | null { const o = this.roleCars.get(SCENE + id); return o && this.cars.includes(o) ? seatFacing(o.v, seat) : null; }
   /** a cutscene with a car of its own: ours is not drawn beside it */
-  hideSceneCars(on: boolean) { for (const [r, o] of this.roleCars) if (r.startsWith(SCENE)) o.v.object.visible = !on; }
+  hideSceneCars(on: boolean) { for (const [r, o] of this.roleCars) if (r.startsWith(SCENE)) o.v.setDrawn(!on); }
   /** the player gets in beside the driver */
   ride(id: string): boolean {
     const o = this.roleCars.get(SCENE + id); if (!o || !this.cars.includes(o) || this.car) return false;

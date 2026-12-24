@@ -3,6 +3,19 @@
 One set for everybody who plays missions. Gameplay keeps it: send shared-code changes as small patches, do not commit here.
 A new set is a new row at the top; nothing is rebased, so `git merge origin/claude/gameplay-74-set` is enough.
 
+## Set 7, 24 December: engine 9.4.2 and everybody's newest work
+
+- Engine 9.4.2 (60d39b9a3) is in. Its headless-cast and seated-shot changes sit beside the talk camera; nothing of either was dropped.
+- On a telephone the caller's own face is in the picture. Nobody holds his fists up while he talks to a man who has not hit him yet.
+- Help cards are UI's new judge (`src/ui/lessons.ts`): one at a time, 20 s apart, danger first, never over a voice, with moments for all of narrative's cards. A new step takes the last step's card with it (`Judge.step`).
+- The game is saved within two seconds at every new step of a job. The gun goes away when a scene begins (`Gameplay.putAway`). Steps can put a zone's lights out (`power`).
+- Nobody in a fight steps onto a counter or a desk; nobody of a scene is walked into, and a change of lead sets nobody down inside somebody. A person is at a scene once only.
+- The driving camera stays out of vans, trucks and buses. A dialogue can run while following somebody. The man of a chase can be tackled with the last breath.
+- The goal line gives way at once to a spoken line. The day's paper, the credits and the page after the last October visit are UI's new ones.
+- Two versions of the same change arrived twice (saving at a step, staying off counters): mission play 3's are kept, with mission play 2's way round a blocked path.
+- From others: mission play 1 (ce217ab76), 2 (227594cb1), 3 (f1c267ae9), narrative e8b447345 (food talk), UI 794410f65, interiors 957e6ca07.
+- Known: `tests/layers.test.ts` (a shirt 11 mm through a suit), the phoned cab (sim), M23 o4 and the two faces in M14 o4 and M18 o10.
+
 ## Set 6, 24 December: after M4 passed on set 5
 
 - M4 is passed (docs/bot_runs/pl29_m4_set5). From that run: who speaks stays in sight until his body for the scene is there; cuts follow the speaker sooner; fighters keep a body's width apart.

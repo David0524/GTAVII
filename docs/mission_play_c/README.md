@@ -22,7 +22,7 @@ code. They are not a played game: no wounds, no spent ammunition, no side jobs. 
 | M23 | run 14 (set 5): reached the end, not passed. o3 and o8 skipped by the bot, Brannock beside her in o4, no train in o8, head cut off in o12. Chase in o6 works |
 | M24 | run 12 (set 5): reached the end, not passed. o3 skipped by the bot, fight in o5b lost twice, then skipped. The rest looks right |
 | M26 | played (run 1), not passed: 2 steps skipped, nobody in the picture after the switch in o6 |
-| M25 | on hold for the engine's car |
+| M25 | run 2 (set 5): start to end, no step skipped. Not passed: Kearney hidden behind his desk in o2 (gameplay's talk camera), the film's car without a body in its first two shots (UI). Rain not drawn |
 | M27 to M32 | not played yet |
 
 ## Found so far (24 Dec)
@@ -104,6 +104,12 @@ Runs are played on a checkout of set 2 with the patches below on top, not with t
 - Right now in M24: the walk down to the arches, o2 (img/m24_o2_arches_run12.jpg), the choice, o4, o7.
 - Wrong in M24: o5b lost twice: Nick is boxed in inside the dispatch booth, a driver stands on the counter (img/m24_o5b_on_the_counter_run12.jpg). o3 was jumped by the bot.
 - "Refuse" at the arches, quit and Continue in the middle: not played yet, in both.
+
+## M25 runs 2 and 3 (set 5), Low
+
+- Run 2: every step walked, the film watched to the end, first choice. img/m25_o2_kearney_hidden_run2.jpg, img/m25_film_car_without_body_run2.jpg, img/m25_film_right_run2.jpg.
+  A second car shadow and a red glow in the film's last shot (img/m25_film_shadow_beside_run2.jpg): the mission's own car, hidden without its shadow (c23).
+- Run 3: quit in o3, Continue: the job goes on, but from o1, 20 game minutes back. The game saved only every 90 s and as the page goes away (c24: at every step).
 
 ## Fights as the story writes them (24 December, tools/gameplay/missionFights.ts, open floor, no cover, 12 tries each; before set 5, whose rules changed them)
 
