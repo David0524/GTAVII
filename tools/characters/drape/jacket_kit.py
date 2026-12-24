@@ -157,6 +157,8 @@ arms_ = [o.ji[n] for n in o.ji if any(s in n for s in ('arm', 'hand', 'thumb', '
 kt = ktri_[~((kslot_[ktri_[:, 0]] == 1) & (kaw[ktri_].max(1) > 0.3))]; kv = np.unique(kt); kn = vnormals(kidle, kt); cov = np.zeros(len(kidle)); W2 = KU['w'].copy()
 BIB = UNDER == 'mh_nick_suit'
 mid_ = o.used[(abs(body[o.used][:, 0]) < 0.035) & (body[o.used][:, 2] > jp('spine_03')[2] + 0.02)]; tw = full(o.sj[mid_], o.sw[mid_]); tw[:, [o.ji[n] for n in o.ji if 'clav' in n or 'arm' in n or 'Head' in n or 'jaw' in n]] = 0; tw /= tw.sum(1, keepdims=True) + 1e-9; ty = body[mid_][:, 1]
+dl = cKDTree(x[loop]); LW = full(sj[loop], sw[loop] / 255.)
+def collar_w(p): d_, i_ = dl.query(p, k=12); g_ = 1 / (d_ + 0.004) ** 2; return (LW[i_] * g_[:, None]).sum(0) / g_.sum() # (the shirt's collar goes with the coat's neckline, whole: turned head, shrugged shoulders, arms forward)
 def shirt_front(p, w0, h):
     """the shirt front, its filling and the tie move as one with the breastbone, not with the collarbones (aiming tore the front); well under the coat with the coat; at the throat with the neck"""
     k_ = np.exp(-((ty - p[1]) / 0.025) ** 2) + 1e-9; w_ = (tw * k_[:, None]).sum(0) / k_.sum(); a = sm((p[1] - (hps - 0.075)) / 0.05); w_ = w_ * (1 - a) + w0 * a
@@ -168,12 +170,12 @@ for v in kv:
         dd, i = dh.query(kidle[v]); a = float(sm(1 - dd / 0.05)); W2[v] = W2[v] * (1 - a) + full(sj[[hemv[i]]], sw[[hemv[i]]] / 255.)[0] * a
     if BIB and kslot_[v] in (1, 5): W2[v] = shirt_front(kidle[v], W2[v], h if kslot_[v] == 1 else None); cov[v] = do.query(np.array(h[0]))[0] if h[0] is not None and kslot_[v] == 1 and kidle[v][1] < hps - 0.06 else 0; continue
     if not BIB and kslot_[v] == 1 and (h[0] is None or kidle[v][1] > hps - 0.06): # (the shirt beside the coat's edge goes with the edge: arms forward, it came out over it in tatters)
-        dd, i = do.query(kidle[v]); a = float(sm(1 - (dd - 0.012) / 0.05)); W2[v] = W2[v] * (1 - a) + full(sj[[opens[i]]], sw[[opens[i]]] / 255.)[0] * a; continue
+        dd, i = do.query(kidle[v]); a = float(sm(1 - (dd - 0.012) / 0.05)); w_ = W2[v] * (1 - a) + full(sj[[opens[i]]], sw[[opens[i]]] / 255.)[0] * a; a = float(sm((kidle[v][1] - (hps - 0.085)) / 0.05)); W2[v] = w_ * (1 - a) + collar_w(kidle[v]) * a; cov[v] = do.query(np.array(h[0]))[0] if h[0] is not None else 0; continue
     if h[0] is None or kslot_[v] == 5 or (kslot_[v] == 1 and kidle[v][1] > hps - 0.06): continue
     dd = do.query(np.array(h[0]))[0]; cov[v] = dd; a = sm(dd / FD + ADD); W2[v] = W2[v] * (1 - a) + coat_at(h) * a
 W2 /= W2.sum(1, keepdims=True); kt = kt[~(cov[kt] > np.where(np.isin(kslot_[kt[:, 0]], (2, 4)), 0.13 if cut['open'] or cut['rib'] else 0.075, 0.06)[:, None]).all(1)]; kv = np.unique(kt); kr = np.full(len(kidle), -1); kr[kv] = np.arange(len(kv)); kj, kw = top4(W2[kv]); kx = kidle[kv].copy()
 inside_ = cov[kv] > 0.004 # (a covered point sits at least 4 mm under the coat)
-Pt_ = np.concatenate([side_[k][0] for k in range(3)]); Nt_ = np.concatenate([side_[k][1] for k in range(3)]); i = cKDTree(Pt_).query(kx)[1]; dd = ((kx - Pt_[i]) * Nt_[i]).sum(1); gap = np.where(kslot_[kv] == 2, GAP, 0.010) * sm((cov[kv] + 0.005) / 0.02); mv = inside_ & (dd > -gap) & (dd < 0.03); kx[mv] -= ((dd + gap)[:, None] * Nt_[i])[mv]; print('pulled in', mv.sum())
+Pt_ = np.concatenate([side_[k][0] for k in range(3)]); Nt_ = np.concatenate([side_[k][1] for k in range(3)]); i = cKDTree(Pt_).query(kx)[1]; dd = ((kx - Pt_[i]) * Nt_[i]).sum(1); gap = np.where(kslot_[kv] == 2, GAP, np.where(kidle[kv][:, 1] > hps - 0.06, 0.004, 0.010)) * sm((cov[kv] + 0.005) / 0.02); mv = inside_ & (dd > -gap) & (dd < 0.03); kx[mv] -= ((dd + gap)[:, None] * Nt_[i])[mv]; print('pulled in', mv.sum())
 kuv, kfab, kvc = KU['uv'], KU['fab'], KU['vcol']
 # the shirt's cuffs, a finger's breadth out of the sleeves
 for k, s in ((3, 'l'), (4, 'r')) if cut['shirt_cuffs'] else ():
@@ -198,10 +200,15 @@ if TR: slum[2] = 0.5
 elif UNDER == 'mh_nick_suit': m_ = kslot_[kv] == 2; KV[m_] = np.clip(slum[2] * 0.97 * 255, 0, 255).round().astype(np.uint8)
 parts.append(dict(rest=unskin(idle, kx, kj, kw / 255.), tri=kr[kt], sj=kj, sw=kw, slot=kslot_[kv], fab=kfab[kv], piece=1, role=np.where(KU['role'][kv] == 1, 0, KU['role'][kv]), hung=np.where((kslot_[kv] == 2) & (cov[kv] > 0.012), 3, 2) if TR and cut['long'] else 2 if TR else 1, vcol=KV))
 meta = dict(id=KIT, kind='mh', source='own cut and drape (tools/characters/drape), shirt front and tie toigo_male_suit_3' if FILL and TR else 'own cut and drape (tools/characters/drape), shirt, tie and trousers toigo_male_suit_3' if FILL else 'own cut and drape (tools/characters/drape)', licence=g['licence'], tex=2048, maps=['c', 'n', 'r'], joints={}, slotLum=slum, pairs=[p[:2] for p in (g['scales'][0] if np.ndim(g['scales'][0][0]) else g['scales'])])
+aw_ = full(o.sj, o.sw)[:, arms_].sum(1)
 openv = np.concatenate([loop, E['e0_roll'], E['e1_roll'], E['e3_cuff'], E['e4_cuff']]); u = o.used; dc, ic = cKDTree(sewn).query(bodyS[u]); cv_ = cKDTree(sewn[np.concatenate([E['e3_cuff'], E['e4_cuff']])]).query(sewn)[0][ic]; inn = (dc < 0.06) & (cKDTree(sewn[openv]).query(sewn)[0][ic] > 0.03) & (cv_ > (0.03 if cut['shirt_cuffs'] else 0.075)); oh = np.fromfile(f'{d}/kit_hide.u16', 'u2'); out_ = np.unique(o.tri[~mk]); chest_ = np.setdiff1d(fv, out_) if FILL else fv; nv = np.unique(ktri_[kslot_[ktri_[:, 0]] == 1]); nv = nv[kidle[nv][:, 1] > hps - 0.03]; cN = kidle[nv]; az = np.arctan2(cN[:, 0], cN[:, 2] - jp('neck_01')[2]); bz = np.arctan2(body[u][:, 0], body[u][:, 2] - jp('neck_01')[2]); nh = []
 for i_, v_ in enumerate(u): # (the neck behind the shirt's collar: a thicker neck than this one came through it)
     if not (hps - 0.06 < body[v_][1] < hps + 0.09) or abs(body[v_][0]) > 0.10: continue
     m_ = abs((az - bz[i_] + np.pi) % (2 * np.pi) - np.pi) < 0.16
     if m_.sum() > 2 and cN[m_][:, 1].max() - 0.016 > body[v_][1] and np.linalg.norm(cN - body[v_], axis=1).min() < 0.03: nh.append(v_)
-hid = np.concatenate([u[inn], oh, chest_, np.array(nh, int)] + ([o.tr['hide']] if TR else [])); print('neck hidden', len(nh)); 
+st = np.concatenate([ktri_[kslot_[ktri_[:, 0]] == 1]]); bs = BVHTree.FromPolygons(kidle.tolist(), st.tolist()); bN = vnormals(body, o.tri) # (skin with the shirt over it, at the spot and 1 cm to every side)
+def shirted(p, n):
+    t1 = np.cross(n, [0, 1, 0.01]); t1 /= np.linalg.norm(t1) + 1e-9; t2 = np.cross(n, t1); return all((lambda h_: h_[0] is not None)(bs.ray_cast((p + a_ * t1 + b_ * t2 - n * 0.012).tolist(), n.tolist(), 0.045)) for a_, b_ in ((0, 0), (0.01, 0), (-0.01, 0), (0, 0.01), (0, -0.01)))
+und = [v_ for v_ in u if aw_[v_] < 0.3 and hps + BP[1] - 0.2 < body[v_][1] < hps + 0.06 and shirted(body[v_], bN[v_])]; print('skin under the shirt', len(und))
+hid = np.concatenate([np.array(und, int), u[inn], oh, chest_, np.array(nh, int)] + ([o.tr['hide']] if TR else [])); print('neck hidden', len(nh)); 
 write_kit(tmp, o, meta, parts, UV, hid); print('coat', len(parts[0]['tri']), 'extras', sum(len(p['tri']) for p in parts[1:-1]), 'under', len(kt)); np.savez(f'{tmp}/look.npz', x=np.concatenate([p['x'] for p in parts[:-2]]), tri=allt, top=float(z['top']))
