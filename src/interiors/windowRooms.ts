@@ -14,8 +14,9 @@
  * about one window in six (STYLE_GUIDE §3). No textures.
  */
 import * as THREE from 'three/webgpu';
-import { Fn, attribute, uniform, vec2, vec3, float, floor, fract, sin, abs, mix, step, smoothstep, max, min, dot, normalize, positionWorld, cameraPosition, normalWorld, time, select, clamp, If, cos, atan, fwidth, exp, texture } from 'three/tsl';
+import { Fn, attribute, vec2, vec3, float, floor, fract, sin, abs, mix, step, smoothstep, max, min, dot, normalize, positionWorld, cameraPosition, normalWorld, time, select, clamp, If, cos, atan, fwidth, exp, texture } from 'three/tsl';
 import { goodsAtlas, goodsAtlasScale, streetStrip, streetStripWidth, GOODS_CAT, GOODS_ROWS, HERO_CELLS, FALLBACK_KINDS } from './goodsAtlas';
+import { frameUniform } from '../render/frameUniform';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type N = any;
@@ -24,7 +25,7 @@ const h1 = Fn(([x]: [N]) => fract(sin(x.mul(91.345)).mul(47453.5453)));
 export interface WindowRoomUniforms { minutes: { value: number }; power: { value: number }; daylight: { value: number } }
 
 export function createWindowRoomMaterial(): { material: THREE.MeshBasicNodeMaterial; uniforms: WindowRoomUniforms } {
-  const minutes = uniform(20 * 60), power = uniform(1), daylight = uniform(0);
+  const minutes = frameUniform(20 * 60), power = frameUniform(1), daylight = frameUniform(0);
   const mat = new THREE.MeshBasicNodeMaterial();
   const wuv = attribute('wuv', 'vec2'), wtan = attribute('wtan', 'vec3'), wdat = attribute('wdat', 'vec4');
   const n0 = normalize(normalWorld), t0 = normalize(wtan);

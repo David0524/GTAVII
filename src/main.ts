@@ -12,6 +12,8 @@ import { pictureOut } from './ui/screens/PictureOut';
 import { installAsyncLinks } from './render/asyncLinks';
 import { installShadowDepthOnly, shadowDepthOnlyStats } from './render/shadowDepthOnly';
 import { installNodeBuildStats } from './render/nodeBuildStats';
+import { installLeanDraw } from './render/leanDraw';
+import { installRecordedDraws } from './render/recordedDraws';
 import { PRESETS } from './engine/quality';
 import { adapterFacts, benchVerdict, cacheKey, loadVerdict, median, pickTier, saveVerdict, SCALED_RES, to1080, ultraGates } from './engine/tier';
 import { World } from './world/World';
@@ -141,6 +143,10 @@ async function main() {
   const links = installAsyncLinks(renderer, linkMode === '0' ? 'off' : 'scoped');
   // opaque materials draw depth-only shadow programs (vehicles 9bc7a67e6, renderer-wide; ?shadowcolor: three's own)
   installShadowDepthOnly(renderer);
+  // 15x trials, off by default: ?lean=1 refreshes only what changed (render/leanDraw.ts), ?recorded=1 also replays the draw
+  // commands of settled objects (render/recordedDraws.ts). Both sit under anything that wraps _renderObjectDirect later
+  const lean = params.get('lean') === '1' || params.get('recorded') === '1' ? installLeanDraw(renderer, THREE.TSL) : null;
+  const recorded = lean && params.get('recorded') === '1' ? installRecordedDraws(renderer, lean) : null;
   const nodeBuilds = installNodeBuildStats(renderer);
   const frameState = frameStateGuard(renderer);
   // the Ultra ladder has its own rungs in front, so its remembered levels live under their own key (u1)
@@ -309,7 +315,7 @@ async function main() {
   sim?.load().then(() => afterTitle).then(() => {
     if (!sim) return;
     // the sim's signal heads replace the OSM poles: every lit head is one the cars obey
-    signals = new SignalHeads(sim.signalHeads()); scene.add(signals.root); furniture.signalGroup.visible = false;
+    signals = new SignalHeads(sim.signalHeads()); scene.add(signals.root); recorded?.add(signals.root); furniture.signalGroup.visible = false;
     sim.setObstacles([...furniture.obstacles(false), ...signals.obstacles()]);
     simReady = true; loadReport.mark('sim');
   }).catch((e) => console.warn('sim', e));
@@ -1103,6 +1109,7 @@ async function main() {
     setCamera: (x: number, y: number, z: number, yawDeg: number, pitchDeg = 0) => { setMode('photo'); fly.set(x, y, z, THREE.MathUtils.degToRad(yawDeg), THREE.MathUtils.degToRad(pitchDeg)); },
   };
   (window as unknown as { __T74: typeof debug }).__T74 = debug;
+  Object.assign(debug, { lean, recorded });
   // fixed-frame A/B boards: freeze the sim (agents hold their poses) and the film grain's per-frame pattern
   (debug as Record<string, unknown>).freeze = (on = true) => { simPaused = on; try { postfx?.setFilm({ grain: on ? 0 : 1 }); } catch { /* postfx not built yet */ } };
   // frame-loop errors caught per system (FrameGuard): a system that threw keeps the rest of the frame running, so the
@@ -1681,6 +1688,7 @@ async function main() {
   const elevDebug: ElevatorBank[] = [];
   let touchHost: ReturnType<typeof gameplayTouch> | undefined;
 
+  if (recorded) for (const o of [world.root, skyline, streetLights, parks.root, furniture.root, storefronts.root]) recorded.add(o);
   // ---------------------------------------------------------------- loop
   // frame-loop isolation (oversight P0): another stream's throw is logged (throttled) and the frame still renders
   let releaseT = 2, simCalDate = '';

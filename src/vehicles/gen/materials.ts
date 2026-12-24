@@ -1,9 +1,10 @@
 import * as THREE from 'three/webgpu';
-import { min, fwidth, normalView, uniform, mix, smoothstep, color, float, vec2, vec3, positionLocal, positionView, normalLocal, normalWorld, positionViewDirection, materialEmissive, mx_fractal_noise_float, mx_noise_float, mx_worley_noise_float, clamp, fract, abs, sin, time, step, atan, length, max, bumpMap, select, interleavedGradientNoise, screenCoordinate, triplanarTexture } from 'three/tsl';
+import { min, fwidth, normalView, mix, smoothstep, color, float, vec2, vec3, positionLocal, positionView, normalLocal, normalWorld, positionViewDirection, materialEmissive, mx_fractal_noise_float, mx_noise_float, mx_worley_noise_float, clamp, fract, abs, sin, time, step, atan, length, max, bumpMap, select, interleavedGradientNoise, screenCoordinate, triplanarTexture, uniform } from 'three/tsl';
 import { SLOTS, type Slot } from './builder';
 import { texture, texture3D, uv, attribute, Fn, If, vec4, materialReference, pmremTexture, reflectVector, pow } from 'three/tsl';
 import { neutralCavity, type CavityField } from './cavity';
 import { DMG_P, DMG_N } from './morphs';
+import { frameUniform } from '../../render/frameUniform';
 
 export type Quality = 'low' | 'medium' | 'high' | 'ultra';
 
@@ -524,7 +525,7 @@ export function setVehicleEnvironment(t: THREE.Texture | null) {
   vehEnv = t;
   for (const m of envMats.keys()) { m.envMap = t; m.needsUpdate = true; }
 }
-const lacquerK = uniform(1);
+const lacquerK = frameUniform(1);
 /**
  * The clearcoat's reflection without the clearcoat lighting model (Medium `?vehphys=fake`): the car panorama at the
  * lacquer's roughness, Schlick Fresnel (F0 0.04), times the lacquer weight; once per pixel, not per light. Point and
@@ -640,7 +641,7 @@ function vinylBuild(col: N, scanned: boolean) {
  * stronger toward window height (light falls off down into the footwells), fading at night.
  * Replace with the engine's probes when they land (setCabinDaylight(0) disables it).
  */
-const cabinDay = uniform(1);
+const cabinDay = frameUniform(1);
 export function setCabinDaylight(day: number) { (cabinDay as unknown as { value: number }).value = day; }
 /**
  * The cabin fill's per-car colour (a uniform, so every trim colour shares a program). Dark trims (a cab's black vinyl)
@@ -659,7 +660,7 @@ function cabinFillE(fill: N, strength: number): N {
 
 let NEUTRAL_CAV: THREE.Data3DTexture | undefined;
 /** Dev view: paint shows the cavity mask (red = recess, blue = open panel). */
-const cavDebug = uniform(0);
+const cavDebug = frameUniform(0);
 export function setCavityDebug(on: boolean) { (cavDebug as unknown as { value: number }).value = on ? 1 : 0; }
 /**
  * A/B flag `?vehphys=0`: Medium cars on Low's standard material model (no MeshPhysical clearcoat), for PERF's link

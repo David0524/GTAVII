@@ -10,12 +10,13 @@
  */
 import * as THREE from 'three/webgpu';
 import {
-  positionLocal, attribute, uniform, vec3, vec4, float, sin, cos, texture, uv, mix, dot, max, pow, normalize,
+  positionLocal, attribute, vec3, vec4, float, sin, cos, texture, uv, mix, dot, max, pow, normalize,
   cameraPosition, positionWorld, smoothstep, mx_noise_float, length, clamp, dFdx, dFdy, log2, normalMap, vec2, normalLocal, normalViewGeometry, positionView, cross, abs,
 } from 'three/tsl';
 import { SPECIES, type Species } from './gen/species';
 import { buildTree, unpackSkeleton, LOD0, LOD1, LOD0_FULL_BARK, type LodOpts, type MeshData, type SkeletonNode, type TreeMesh } from './gen/tree';
 import type { QualityName } from '../render/textureTiers';
+import { frameUniform } from '../render/frameUniform';
 
 /** Shared uniforms: time and wind come from Parks (parkUniforms) when hooked; sun is refreshed by TreeField. */
 /** A/B switches: ?vegquads full-quad leaf cards, ?vegbark=full the pre-15x LOD0 bark tubes */
@@ -25,13 +26,13 @@ function abOpts(o: LodOpts, lod: string): LodOpts {
   return { ...o, ...(q.includes('vegquads') ? { hullK: 0 as const } : {}), ...(lod === 'lod0' && q.includes('vegbark=full') ? LOD0_FULL_BARK : {}) };
 }
 export const vegUniforms = {
-  time: uniform(0), wind: uniform(1),
-  sunDir: uniform(new THREE.Vector3(0.3, 0.8, 0.2)), sunColor: uniform(new THREE.Color(1, 0.95, 0.85)),
+  time: frameUniform(0), wind: frameUniform(1),
+  sunDir: frameUniform(new THREE.Vector3(0.3, 0.8, 0.2)), sunColor: frameUniform(new THREE.Color(1, 0.95, 0.85)),
   /** global foliage multiplier (grade hook; June 1974 summer green) */
-  leafTint: uniform(new THREE.Color(1, 1, 1)),
+  leafTint: frameUniform(new THREE.Color(1, 1, 1)),
   /** tone matches across LODs, measured with tools/vegetation/deltae.py (?lod1tone=r,g,b / ?imptone=r,g,b to tune) */
-  lod1Tone: uniform(new THREE.Vector3(0.81, 0.8, 0)), // (saturation, gain): LOD1 has no crown self-shadow (proxies cast), so it reads lighter and more saturated
-  impTone: uniform(new THREE.Vector3(0.54, 1.15, 0)), // (saturation, gain): the bake is flat-lit leaf albedo; LOD1 at 150 m mixes in bark and shade
+  lod1Tone: frameUniform(new THREE.Vector3(0.81, 0.8, 0)), // (saturation, gain): LOD1 has no crown self-shadow (proxies cast), so it reads lighter and more saturated
+  impTone: frameUniform(new THREE.Vector3(0.54, 1.15, 0)), // (saturation, gain): the bake is flat-lit leaf albedo; LOD1 at 150 m mixes in bark and shade
 };
 
 if (typeof location !== 'undefined') for (const [k, u] of [['lod1tone', vegUniforms.lod1Tone], ['imptone', vegUniforms.impTone]] as const) {
