@@ -54,8 +54,8 @@ export class TeachCards {
     const inp = this.host.input, p = this.host.player(), c = contextPromptFor(this.host, inp.promptStyle), v = c?.kind ?? '';
     this.inHand += dt; this.calm += dt; this.still += dt; if (Math.abs(Math.atan2(Math.sin(p.yaw - this.yaw), Math.cos(p.yaw - this.yaw))) > 0.02) { this.still = 0; this.yaw = p.yaw; if (this.inHand > 1) this.judge.did('look'); }
     if (!p.inVehicle && p.speed > 0.6 && this.inHand > 0.5) { this.moved = true; this.judge.did('move'); }
-    if (inp.pressed('use')) { const did = ({ talk: 'talk', answerPhone: 'phone', usePhone: 'phone', payOff: 'bribe', surrender: 'surrender', subway: 'subway', cabIn: 'cab', pickUp: 'pick_up', photo: 'photo' } as Record<string, string>)[v] ?? (v === 'use' ? (/elevator/i.test(c!.label) ? 'elevator' : /^(shop|go in)/i.test(c!.label) ? 'shop' : /^(sleep|rest)/i.test(c!.label) ? 'sleep' : '') : ''); if (did) this.judge.did(did); }
-    for (const [a, verb] of [['map', 'map'], ['reload', 'reload'], ['crouch', 'crouch'], ['cover', 'cover'], ['melee', 'melee'], ['weaponSelect', 'weapons']] as const) if (inp.pressed(a)) this.judge.did(verb);
+    if (inp.went('use')) { const did = ({ talk: 'talk', answerPhone: 'phone', usePhone: 'phone', payOff: 'bribe', surrender: 'surrender', subway: 'subway', cabIn: 'cab', pickUp: 'pick_up', photo: 'photo' } as Record<string, string>)[v] ?? (v === 'use' ? (/elevator/i.test(c!.label) ? 'elevator' : /^(shop|go in)/i.test(c!.label) ? 'shop' : /^(sleep|rest)/i.test(c!.label) ? 'sleep' : '') : ''); if (did) this.judge.did(did); }
+    for (const [a, verb] of [['map', 'map'], ['reload', 'reload'], ['crouch', 'crouch'], ['cover', 'cover'], ['melee', 'melee'], ['weaponSelect', 'weapons']] as const) if (inp.went(a)) this.judge.did(verb);
     if (inp.isHeld('aim') && this.host.touch?.armed?.() !== false && !p.inVehicle) this.judge.did('lock_on');
     if (inp.isHeld('sprint') && p.speed > 3 && !p.inVehicle) this.judge.did('sprint');
     if (p.inVehicle !== this.wasIn) { this.judge.did(p.inVehicle ? 'enter_car' : 'exit'); this.wasIn = p.inVehicle; }
