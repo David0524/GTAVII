@@ -42,6 +42,13 @@ const STAGE: Record<string, { car?: [string, number, number, number]; people: [s
   park: { people: [['commuter', 42, 57.6, -87.2, 130], ['commuter', 77, 56.3, -87.6, 60]] },
 };
 Object.assign(SHOTS, {
+  // integration's six spots (tools/integration/six.ts on claude/integration-74), so boards compare
+  s_23rd: { label: 'W 23rd St, looking west', from: [-22, 1.7, -33], to: [-60, 5, -30] },
+  s_shops: { label: 'shopfronts, 200 Fifth', from: [-90, 1.7, -36], to: [-104, 2.2, -45.6] },
+  s_flatiron: { label: "Flatiron from the park's corner", from: [21, 1.6, -57], to: [7, 20, 0] },
+  s_park: { label: 'Madison Square Park, tree shade', from: [62, 1.7, -92], to: [20, 6, -60] },
+  s_avenue: { label: 'up Fifth Ave', from: [-20, 1.7, -70], to: [-14, 13, -230] },
+  s_above: { label: 'over the square', from: [30, 60, 40], to: [40, 0, -200] },
   edge: { label: 'car and people on the shadow line, Fifth Ave', from: [-13.6, 1.6, -25.4], to: [-18.4, 0.95, -19.4] },
   edge_low: { label: 'the same, 23rd St with a low sun', from: [-44.5, 1.6, -32.2], to: [-34, 1.2, -28.6] },
 });
