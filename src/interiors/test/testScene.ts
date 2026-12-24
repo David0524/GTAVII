@@ -39,6 +39,7 @@ import { validateBuilt } from '../validate';
 import { buildInterior } from '../build';
 import type { BuildingIdx, UnitRec } from '../indexFormat';
 import { useCompressedRooms } from '../runtime/roomTextures';
+import { startFineTextures, fineStats } from '../../render/fineTextures';
 import { createSunMaterial, createInteriorMaterial, createGlassMaterial, type InteriorLook, screenLook, dayLampLook, filmUniforms, houseLights, HOUSE_UP } from '../runtime/material';
 import { allocLightmap } from '../runtime/lightmaps';
 import { artCardTexture, slatCardTexture } from '../runtime/artCards';
@@ -51,7 +52,7 @@ export async function runInteriorsTest() {
   const params = new URLSearchParams(location.search);
   const quality = qualityFromUrl();
   const app = document.getElementById('app')!;
-  const { renderer, backend } = await createRenderer(app, quality.pixelRatio); useCompressedRooms(renderer);
+  const { renderer, backend } = await createRenderer(app, quality.pixelRatio); useCompressedRooms(renderer); startFineTextures(); // no menu here: the full maps at once
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.08, 30000);
   const onResize = () => { camera.aspect = innerWidth / innerHeight; camera.fov = +(new URLSearchParams(location.search).get('fov') ?? 0) || (camera.aspect > 2 ? 52 : 60); /* &fov=: a lens match (cutscene boards) */ camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); };
@@ -73,7 +74,7 @@ export async function runInteriorsTest() {
   document.body.appendChild(hud);
   document.getElementById('loading')?.remove();
   const frames = new FrameStats();
-  const debug: Record<string, unknown> = { backend, quality: quality.name, renderer, scene, camera, interiors, frames, ready: false };
+  const debug: Record<string, unknown> = { fine: fineStats, backend, quality: quality.name, renderer, scene, camera, interiors, frames, ready: false };
   (window as unknown as { __INT: typeof debug }).__INT = debug;
 
   // ------------------------------------------------------------------ ?shoprooms=1: exteriors' shop-glass room node, one bay per kind
