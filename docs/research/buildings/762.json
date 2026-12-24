@@ -1,0 +1,546 @@
+[
+ {
+  "lot": {
+   "1974": "1-762-1 and 1-762-2",
+   "today": "1-762-1"
+  },
+  "gameId": 268,
+  "address": "502-504 Ninth Avenue / 355-359 West 38th Street",
+  "name": "plant nursery yard",
+  "built": 2008,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "In the 1980s an open plant nursery yard; today's nine-story condominium dates from 2008",
+  "front": {
+   "ninthAvenue": "No building front. The 1980s photos show a chain-link and pipe fenced yard full of plants on lots 1 and 2, topped with coiled wire, a sign ending 'NURSERY', and a low white shed at the back.",
+   "windows": "none",
+   "cornice": "none",
+   "base": "Fenced yard with shelves of plants",
+   "architect": "Paul Golden and Israel Peles (2008 building)"
+  },
+  "sides": "Blank side wall of 506 and the walls of 500 and the rear houses show around it.",
+  "shops1974": [
+   {
+    "what": "Greenwich Nursery (the form places it at 506; the yard with the nursery sign is next door)",
+    "year": "1977; sign in the 1980s photo",
+    "source": "National Register form; 1980s tax photograph"
+   }
+  ],
+  "changes": "What stood here before the nursery, and when it came down, is not given.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00762/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 762 lot 1",
+    "date": "1983-88",
+    "shows": "Fenced corner yard and nursery sign",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00762/0002.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 762 lot 2",
+    "date": "1983-88",
+    "shows": "Plant yard at 504 with the white shed",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Paddy's Market Historic District, National Register form (draft of August 2021), text only",
+    "link": "https://www.clintonhousing.org/what-we-do/uploads/pdf/2021.08.25%20Paddy's%20Market%20NR%20with%20watermark.pdf",
+    "page": "18"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the lot was already an open nursery yard in summer 1974 (likely: nursery documented 1977, not proven for 1974)"
+  ],
+  "verdict": "should not exist",
+  "verdictWhy": "Game: a 10-story building of 2008 type on the corner. Real in the 1980s and by 1977 evidence: an open plant yard with a low shed."
+ },
+ {
+  "lot": {
+   "1974": "1-762-3",
+   "today": "1-762-3"
+  },
+  "gameId": 2799,
+  "address": "506 Ninth Avenue",
+  "name": null,
+  "built": 1892,
+  "demolished": null,
+  "heightM": 17.0,
+  "heightSource": "city footprint data, today",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Old-law tenement over stores",
+  "front": {
+   "ninthAvenue": "Red brick with stone, four bays of single windows, flat lintels and sills joined by stone bands. Fire escape up the middle. Five stories in the 1980s; the sixth is an addition of 2011-13.",
+   "windows": "Double-hung sash",
+   "cornice": "Pressed metal with festoons, dentils and scrolled blocks",
+   "base": "Orange-yellow awnings, a door, a roll-down gate",
+   "architect": "C.W. Clinton"
+  },
+  "sides": "Stands over the open yard at 502-504.",
+  "shops1974": [
+   {
+    "what": "Greenwich Nursery, in the building",
+    "year": "1977",
+    "source": "National Register form"
+   }
+  ],
+  "changes": "Rooftop story added 2011-13: leave it off.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00762/0003.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 762 lot 3",
+    "date": "1983-88",
+    "shows": "Upper floors and shopfronts",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Paddy's Market Historic District, National Register form (draft of August 2021), text only",
+    "link": "https://www.clintonhousing.org/what-we-do/uploads/pdf/2021.08.25%20Paddy's%20Market%20NR%20with%20watermark.pdf",
+    "page": "18"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Shops in 1974 (an Italian bakery and Horn Paint in 1940)"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "Game: one 15 m, 4-story, 4-bay block with no fire escape, covering what is 506 and 508. Real: 506 is 5 stories, 4 bays, fire escape; 508 beside it is 6 stories."
+ },
+ {
+  "lot": {
+   "1974": "1-762-4",
+   "today": "1-762-4"
+  },
+  "gameId": 2799,
+  "address": "508 Ninth Avenue",
+  "name": null,
+  "built": 1900,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 6,
+  "footprint": null,
+  "use": "Old-law tenement over a store ('Oregon'), twin of 510",
+  "front": {
+   "ninthAvenue": "Tan brick with stone and terra cotta, four bays. Curved and pointed pediments on floors 2 and 3, round-arched windows on floor 4, keystones above, heavy banding. Fire escape up the middle. Dark with soot in the 1980s.",
+   "windows": "Double-hung; arched on floor 4",
+   "cornice": "Large bracketed cornice with a panel reading OREGON",
+   "base": "Arched entrance porch on columns (moved to the north bay at some date; center originally), shops with orange awnings",
+   "architect": "G.F. Pelham"
+  },
+  "sides": "Party walls.",
+  "shops1974": [],
+  "changes": "The porch was moved from the center; the date is not given.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00762/0004.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 762 lot 4",
+    "date": "1983-88",
+    "shows": "Whole front, partly lost in glare",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Paddy's Market Historic District, National Register form (draft of August 2021), text only",
+    "link": "https://www.clintonhousing.org/what-we-do/uploads/pdf/2021.08.25%20Paddy's%20Market%20NR%20with%20watermark.pdf",
+    "page": "19"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Where the porch stood in 1974",
+   "Shops in 1974"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "Game: no spec of its own; it shares 506's 4-story block. Real: 6 stories, 4 bays, arched fourth floor, big cornice."
+ },
+ {
+  "lot": {
+   "1974": "1-762-5",
+   "today": "1-762-5"
+  },
+  "gameId": 2164,
+  "address": "510 Ninth Avenue",
+  "name": null,
+  "built": 1900,
+  "demolished": null,
+  "heightM": 21.4,
+  "heightSource": "city footprint data, today",
+  "storeys": 6,
+  "footprint": null,
+  "use": "Old-law tenement over stores ('Maine'), twin of 508",
+  "front": {
+   "ninthAvenue": "Same design as 508: tan brick, pedimented windows on floors 2 and 3, round arches on floor 4, engaged pilasters. Fire escape up the middle. Very dark in the 1980s photo.",
+   "windows": "Double-hung; arched on floor 4",
+   "cornice": "Large bracketed cornice with a panel reading MAINE",
+   "base": "Arched central porch on columns (form); shop signs and awnings in the 1980s, not legible",
+   "architect": "G.F. Pelham"
+  },
+  "sides": "Party walls.",
+  "shops1974": [],
+  "changes": "Most windows replaced, date unknown.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00762/0005.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 762 lot 5",
+    "date": "1983-88",
+    "shows": "Upper floors and part of the shops, very dark",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Paddy's Market Historic District, National Register form (draft of August 2021), text only",
+    "link": "https://www.clintonhousing.org/what-we-do/uploads/pdf/2021.08.25%20Paddy's%20Market%20NR%20with%20watermark.pdf",
+    "page": "19"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Shops in 1974 (Jimmie's Meat Market in 1940)"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Game: 5 stories, 3 bays, fire escape, plain parapet. Real: 6 stories, 4 bays, arched fourth floor, big cornice."
+ },
+ {
+  "lot": {
+   "1974": "1-762-73",
+   "today": "1-762-73"
+  },
+  "gameId": 3125,
+  "address": "516 Ninth Avenue",
+  "name": null,
+  "built": "between about 1844 and 1854",
+  "demolished": null,
+  "heightM": 12.1,
+  "heightSource": "city footprint data, today",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Pre-law tenement over a store",
+  "front": {
+   "ninthAvenue": "Red brick, three bays, projecting stone lintels and metal sills. Fire escape on the two north bays.",
+   "windows": "Double-hung sash, one opening per bay",
+   "cornice": "Wood: flat frieze, scrolled brackets, carved drops at the ends",
+   "base": "White sign 'MICHAEL'S MEAT MARKET', a red awning, a hanging sign at floor 2",
+   "architect": "not known"
+  },
+  "sides": "Party walls.",
+  "shops1974": [
+   {
+    "what": "Joe Esposito Pork Store",
+    "year": "in this location in 1971",
+    "source": "National Register form"
+   },
+   {
+    "what": "Michael's Meat Market (the sign in the photo)",
+    "year": "early 1980s to 2006",
+    "source": "National Register form; 1980s tax photograph"
+   }
+  ],
+  "changes": "Michael's sign is too late for 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00762/0073.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 762 lot 73",
+    "date": "1983-88",
+    "shows": "Whole front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Paddy's Market Historic District, National Register form (draft of August 2021), text only",
+    "link": "https://www.clintonhousing.org/what-we-do/uploads/pdf/2021.08.25%20Paddy's%20Market%20NR%20with%20watermark.pdf",
+    "page": "20"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether Joe Esposito's was still there in summer 1974 (likely, not proven)"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Game: 3 stories, 2 bays, no fire escape, plain parapet. Real: 4 stories, 3 bays, fire escape, wood cornice."
+ },
+ {
+  "lot": {
+   "1974": "1-762-72",
+   "today": "1-762-72"
+  },
+  "gameId": 2114,
+  "address": "518 Ninth Avenue",
+  "name": null,
+  "built": "between about 1844 and 1854",
+  "demolished": null,
+  "heightM": 12.1,
+  "heightSource": "city footprint data, today",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Pre-law tenement over a store",
+  "front": {
+   "ninthAvenue": "Red brick, three bays, stone lintels and sills. Fire escape with simple basket railings on the two north bays.",
+   "windows": "Double-hung sash, one opening per bay",
+   "cornice": "Wood: flat frieze, scrolled brackets, carved drops at the ends",
+   "base": "Red sign '518 DISCOUNT CORP, hardware, housewares'; a hanging sign at floor 2",
+   "architect": "not known"
+  },
+  "sides": "Party walls.",
+  "shops1974": [
+   {
+    "what": "518 Discount Corp., hardware and housewares",
+    "year": "1980s; 1974 not documented",
+    "source": "1980s tax photograph"
+   }
+  ],
+  "changes": "New storefront and windows, date unknown.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00762/0072.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 762 lot 72",
+    "date": "1983-88",
+    "shows": "Fire escape, sign and shop",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Paddy's Market Historic District, National Register form (draft of August 2021), text only",
+    "link": "https://www.clintonhousing.org/what-we-do/uploads/pdf/2021.08.25%20Paddy's%20Market%20NR%20with%20watermark.pdf",
+    "page": "21"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Tenant in 1974 (Liberty Fish Market in 1940)"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Game: 3 stories, 2 bays, no fire escape, painted brick. Real: 4 stories, 3 bays, fire escape, wood cornice."
+ },
+ {
+  "lot": {
+   "1974": "1-762-71",
+   "today": "1-762-71"
+  },
+  "gameId": 1461,
+  "address": "520 Ninth Avenue",
+  "name": null,
+  "built": "between about 1844 and 1854",
+  "demolished": null,
+  "heightM": 12.1,
+  "heightSource": "city footprint data, today",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Pre-law tenement over a store",
+  "front": {
+   "ninthAvenue": "Red brick, three bays, stone lintels and metal sills. Fire escape on the two north bays.",
+   "windows": "Double-hung sash, one opening per bay",
+   "cornice": "Wood: flat frieze, scrolled brackets, carved drops at the ends",
+   "base": "Dark green sign ending '...AINS MARKET' (first letters unclear), produce out front",
+   "architect": "not known"
+  },
+  "sides": "Party walls.",
+  "shops1974": [
+   {
+    "what": "A market ('...ains Market'), food shop with produce",
+    "year": "1980s; 1974 not documented",
+    "source": "1980s tax photograph"
+   }
+  ],
+  "changes": "New storefront and windows, date unknown.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00762/0071.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 762 lot 71",
+    "date": "1983-88",
+    "shows": "Fire escape, sign and shop",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Paddy's Market Historic District, National Register form (draft of August 2021), text only",
+    "link": "https://www.clintonhousing.org/what-we-do/uploads/pdf/2021.08.25%20Paddy's%20Market%20NR%20with%20watermark.pdf",
+    "page": "21"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Tenant in 1974 (Betty Lee Shoes in 1940)",
+   "Full name on the sign"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Game: 3 stories, 2 bays, no fire escape. Real: 4 stories, 3 bays, fire escape, wood cornice."
+ },
+ {
+  "lot": {
+   "1974": "1-762-70",
+   "today": "1-762-70"
+  },
+  "gameId": 2013,
+  "address": "522 Ninth Avenue / 356 West 39th Street",
+  "name": "Giovanna's Bakery",
+  "built": "between about 1844 and 1854",
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Corner pre-law tenement over a bakery",
+  "front": {
+   "ninthAvenue": "Brick, three bays of single windows, four stories in the 1980s photo. White lit sign boxes with red Coca-Cola roundels round the corner, one lettered 'ITALIAN ICES'.",
+   "west39th": "A nearly blank dark brick wall with a few small windows; pale painted base. Sign box near the corner.",
+   "windows": "Double-hung sash",
+   "cornice": "Dark, shallow; removed in 2009",
+   "base": "Shopfront at the corner",
+   "architect": "not known"
+  },
+  "sides": "Higher than 354 West 39th beside it.",
+  "shops1974": [
+   {
+    "what": "Giovanna's Bakery ('Italian ices' on the sign)",
+    "year": "1961 to 1988, so there in 1974",
+    "source": "National Register form"
+   }
+  ],
+  "changes": "Fifth story, penthouse and new facing added 2009: none of that belongs in 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00762/0070.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 762 lot 70",
+    "date": "1983-88",
+    "shows": "Corner, W 39th wall, and 352 and 354 West 39th",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Paddy's Market Historic District, National Register form (draft of August 2021), text only",
+    "link": "https://www.clintonhousing.org/what-we-do/uploads/pdf/2021.08.25%20Paddy's%20Market%20NR%20with%20watermark.pdf",
+    "page": "21"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Fire escape on the avenue front in 1974 (not clear in the photo)",
+   "Today's height is after the 2009 addition"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Game: 5 stories, 2 bays on the avenue, 5 on W 39th with a fire escape. Real: 4 stories, 3 bays, a mostly blank side wall."
+ },
+ {
+  "lot": {
+   "1974": "1-762-68",
+   "today": "1-762-68"
+  },
+  "gameId": 1293,
+  "address": "352 West 39th Street",
+  "name": null,
+  "built": "between about 1844 and 1854",
+  "demolished": null,
+  "heightM": 13.1,
+  "heightSource": "city footprint data, today",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Pre-law tenement with a store",
+  "front": {
+   "west39th": "Brick painted pale, three bays, molded brownstone lintels, simple sills. No fire escape shows on the front in the 1980s photo, although the form (2021) describes one on the two west bays.",
+   "windows": "Double-hung sash",
+   "cornice": "Wood with brackets, dark",
+   "base": "Tall first floor on brick piers: house door at the west, store with a dark awning; people at a stall on the sidewalk",
+   "architect": "not known"
+  },
+  "sides": "West side wall bare over the two-story 354.",
+  "shops1974": [],
+  "changes": "Painted by the 1980s.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00762/0068.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 762 lot 68",
+    "date": "1983-88",
+    "shows": "Whole front and west side wall",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Paddy's Market Historic District, National Register form (draft of August 2021), text only",
+    "link": "https://www.clintonhousing.org/what-we-do/uploads/pdf/2021.08.25%20Paddy's%20Market%20NR%20with%20watermark.pdf",
+    "page": "34"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether there was a front fire escape in 1974",
+   "Shop in 1974 (J. Robba panettoni and pastry in 1940)"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Game: 3 stories, 2 bays, buff. Real: 4 stories, 3 bays, painted brick, bracketed cornice."
+ },
+ {
+  "lot": {
+   "1974": "1-762-69",
+   "today": "1-762-69"
+  },
+  "gameId": 1695,
+  "address": "354 West 39th Street",
+  "name": null,
+  "built": "between about 1844 and 1854",
+  "demolished": null,
+  "heightM": 9.3,
+  "heightSource": "city footprint data, today",
+  "storeys": 2,
+  "footprint": null,
+  "use": "Two-story building with a store (upper floors removed about 1944)",
+  "front": {
+   "west39th": "Red brick, three windows upstairs with molded lintels, plain brick parapet with coping.",
+   "windows": "Double-hung sash",
+   "cornice": "none; brick parapet",
+   "base": "Store with a white sign (lettering not safely legible) and a house door at the side",
+   "architect": "not known; alteration ALT 732-44"
+  },
+  "sides": "A brick yard wall and a tree at one side.",
+  "shops1974": [],
+  "changes": "Cut from four stories to two about 1944.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00762/0069.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 762 lot 69",
+    "date": "1983-88",
+    "shows": "Whole front with sign",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Paddy's Market Historic District, National Register form (draft of August 2021), text only",
+    "link": "https://www.clintonhousing.org/what-we-do/uploads/pdf/2021.08.25%20Paddy's%20Market%20NR%20with%20watermark.pdf",
+    "page": "34"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Shop name in 1974 (C. Cicola, Italian provisions, in 1940)"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Game: 2 stories, 2 bays, painted brick. Real: 2 stories, 3 bays, red brick."
+ }
+]

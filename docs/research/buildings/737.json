@@ -1,0 +1,906 @@
+[
+ {
+  "lot": {
+   "1974": "1-737-31",
+   "today": "1-737-31"
+  },
+  "gameId": 879,
+  "address": "523 Ninth Avenue / 401-403 West 39th Street",
+  "name": "Vinnie's Fruit Market",
+  "built": "before 1854",
+  "demolished": null,
+  "heightM": 14.8,
+  "heightSource": "city footprint data, today",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Pre-law tenement over a fruit market",
+  "front": {
+   "ninthAvenue": "Before the rebuilding: tan-brown brick, four bays of plain single windows, flat lintels and sills.",
+   "west39th": "A long plain brick side, about eleven window bays, with one fire escape toward the west end; ground floor painted teal-green with small openings.",
+   "windows": "Double-hung sash",
+   "cornice": "Simple dark cornice running round the corner",
+   "base": "Red sign 'VINNIE'S ...' and a long white awning over the sidewalk produce stands",
+   "architect": "not known"
+  },
+  "sides": "Lower than 525 beside it.",
+  "shops1974": [
+   {
+    "what": "Vinnie's Fruit Market",
+    "year": "late 1950s to late 1980s, so there in 1974",
+    "source": "National Register form; 1980s tax photograph"
+   }
+  ],
+  "changes": "The present brick front, extra story, keystone lintels and metal top date from about 1985 or later: none belongs in 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00737/0031.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 737 lot 31",
+    "date": "1983-88",
+    "shows": "Corner with both fronts, awning and sign",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Paddy's Market Historic District, National Register form (draft of August 2021), text only",
+    "link": "https://www.clintonhousing.org/what-we-do/uploads/pdf/2021.08.25%20Paddy's%20Market%20NR%20with%20watermark.pdf",
+    "page": "25"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Today's footprint height is after the rebuilding"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Game: 4 stories with arched top windows, 3 bays on the avenue, 9 on W 39th (two specs, 879 and 3030), two fire escapes. Real: 4 stories, flat heads, 4 bays and about 11, one fire escape seen."
+ },
+ {
+  "lot": {
+   "1974": "1-737-32",
+   "today": "1-737-32"
+  },
+  "gameId": 157,
+  "address": "525 Ninth Avenue",
+  "name": null,
+  "built": "before 1854",
+  "demolished": null,
+  "heightM": 15.2,
+  "heightSource": "city footprint data, today",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement over a store",
+  "front": {
+   "ninthAvenue": "Tan brick, three bays, each window with a projecting flat hood; five stories in the 1980s photo. No fire escape can be made out, though the form describes one on the north side.",
+   "windows": "Double-hung sash",
+   "cornice": "Dark cornice",
+   "base": "White sign band and pale awning, a hanging sign at floor 2, plants or produce in front",
+   "architect": "not known"
+  },
+  "sides": "Rises above 523.",
+  "shops1974": [],
+  "changes": "The form says it was built as four stories and got a new front and an added story in the 1980s. The 1980s photo shows five stories with hoods that do not match the keystone lintels the form describes.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00737/0032.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 737 lot 32",
+    "date": "1983-88",
+    "shows": "Whole front, narrow view",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Paddy's Market Historic District, National Register form (draft of August 2021), text only",
+    "link": "https://www.clintonhousing.org/what-we-do/uploads/pdf/2021.08.25%20Paddy's%20Market%20NR%20with%20watermark.pdf",
+    "page": "26"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether it had four or five stories in 1974 (form and photo disagree)",
+   "Fire escape in 1974",
+   "Shop in 1974 (Victory Bar and Grill in 1937)"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Game: 4 stories, 2 bays, buff, plain parapet. Real in the 1980s: 5 stories, 3 bays, hooded windows, cornice."
+ },
+ {
+  "lot": {
+   "1974": "1-737-33",
+   "today": "1-737-33"
+  },
+  "gameId": 1751,
+  "address": "527 Ninth Avenue",
+  "name": "Central Fish Market",
+  "built": "between 1859 and 1867",
+  "demolished": null,
+  "heightM": 13.9,
+  "heightSource": "city footprint data, today",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Pre-law tenement over a store",
+  "front": {
+   "ninthAvenue": "Brick with coated stone trim, four bays, segmental lintels and sills on brackets (projecting hoods still there in the 1980s). Fire escape up the middle with a blank white board hung on it.",
+   "windows": "Double-hung sash, one per bay",
+   "cornice": "Pressed metal with scrolled brackets and foliage panels",
+   "base": "Sign 'CENTRAL FISH CO.', blue and white awnings; one square cast-iron pier at the south end",
+   "architect": "not known"
+  },
+  "sides": "Party walls.",
+  "shops1974": [
+   {
+    "what": "Central Fish Market",
+    "year": "1936 until the late 1990s, so there in 1974",
+    "source": "National Register form; 1980s tax photograph"
+   }
+  ],
+  "changes": "Lintel moldings shaved after the 1980s; keep them.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00737/0033.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 737 lot 33",
+    "date": "1983-88",
+    "shows": "Front from cornice to shop, at a slant",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Paddy's Market Historic District, National Register form (draft of August 2021), text only",
+    "link": "https://www.clintonhousing.org/what-we-do/uploads/pdf/2021.08.25%20Paddy's%20Market%20NR%20with%20watermark.pdf",
+    "page": "26"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Exact 1974 sign"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Game: 3 stories, 2 bays, no fire escape, painted. Real: 4 stories, 4 bays, fire escape, metal cornice."
+ },
+ {
+  "lot": {
+   "1974": "1-737-34",
+   "today": "1-737-34"
+  },
+  "gameId": 2567,
+  "address": "529 Ninth Avenue",
+  "name": "International Groceries",
+  "built": "between 1854 and 1859",
+  "demolished": null,
+  "heightM": 13.3,
+  "heightSource": "city footprint data, today",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Pre-law tenement over a store",
+  "front": {
+   "ninthAvenue": "Coated brick, pale in the 1980s, three bays, segmental-arched lintels, sills on brackets. Fire escape up the north side.",
+   "windows": "Double-hung sash, one per bay",
+   "cornice": "Pressed metal with single and paired brackets",
+   "base": "Dark blue sign ('International ... Groceries and Meat Market') and white awning, goods out on the sidewalk",
+   "architect": "not known"
+  },
+  "sides": "Party walls.",
+  "shops1974": [
+   {
+    "what": "International Groceries, Greek grocer and butcher",
+    "year": "late 1940s to 1998, so there in 1974",
+    "source": "National Register form; 1980s tax photograph"
+   }
+  ],
+  "changes": "Moldings at lintels removed later.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00737/0034.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 737 lot 34",
+    "date": "1983-88",
+    "shows": "Front from cornice to shop, at a slant",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Paddy's Market Historic District, National Register form (draft of August 2021), text only",
+    "link": "https://www.clintonhousing.org/what-we-do/uploads/pdf/2021.08.25%20Paddy's%20Market%20NR%20with%20watermark.pdf",
+    "page": "27"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Exact 1974 sign wording"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Game: 3 stories, 2 bays, no fire escape. Real: 4 stories, 3 bays, fire escape, metal cornice."
+ },
+ {
+  "lot": {
+   "1974": "1-737-35",
+   "today": "1-737-35"
+  },
+  "gameId": 1091,
+  "address": "531 Ninth Avenue",
+  "name": "Pop Harts Fruits",
+  "built": "between 1854 and 1859",
+  "demolished": null,
+  "heightM": 14.2,
+  "heightSource": "city footprint data, today",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Pre-law tenement over a store",
+  "front": {
+   "ninthAvenue": "Brick with coated trim, three bays, splayed lintels and flat sills with moldings still on. Fire escape up the north side; a large 'FRUIT MARKET' signboard at floor 2.",
+   "windows": "Double-hung sash, one per bay",
+   "cornice": "Pressed metal with geometric brackets and dentils, stepping out at the middle",
+   "base": "Sign and awning over produce",
+   "architect": "not known"
+  },
+  "sides": "Party walls.",
+  "shops1974": [
+   {
+    "what": "Pop Harts Fruits",
+    "year": "1940 until the late 1980s, so there in 1974",
+    "source": "National Register form"
+   },
+   {
+    "what": "'FRUIT MARKET' signboard",
+    "year": "1980s",
+    "source": "1980s tax photograph"
+   }
+  ],
+  "changes": "Moldings removed later.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00737/0035.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 737 lot 35",
+    "date": "1983-88",
+    "shows": "Front from cornice to shop, at a slant",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.vintag.es/2016/10/57-incredible-color-snapshots.html",
+    "archive": "photographer not named, shown by Vintage Everyday",
+    "callNumber": "caption: 9th Avenue and 40th Street, 1970",
+    "date": "1970 by the caption; clothes and cars look like the mid-1960s",
+    "shows": "The west side looking south from W 40th in color: red brick, fire escapes, dark green and tan awnings to the curb, fruit and vegetable stands, phone booth, signs for olive oil, grocery and meat market",
+    "rights": "not stated; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Paddy's Market Historic District, National Register form (draft of August 2021), text only",
+    "link": "https://www.clintonhousing.org/what-we-do/uploads/pdf/2021.08.25%20Paddy's%20Market%20NR%20with%20watermark.pdf",
+    "page": "27"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "Whether the floor-2 signboard was up in 1974",
+   "True date of the color street photo"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Game: 3 stories, 2 bays, arched top, fire escape. Real: 4 stories, 3 bays, flat heads, metal cornice."
+ },
+ {
+  "lot": {
+   "1974": "1-737-36",
+   "today": "1-737-36"
+  },
+  "gameId": 763,
+  "address": "533 Ninth Avenue",
+  "name": "F and L Meat Market",
+  "built": "between 1854 and 1859",
+  "demolished": null,
+  "heightM": 13.9,
+  "heightSource": "city footprint data, today",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Pre-law tenement over a store",
+  "front": {
+   "ninthAvenue": "Brick, three bays, splayed lintels; pointed pedimented hoods show in the 1980s below the top floor too. Fire escape on the two south bays, hung with signboards.",
+   "windows": "Double-hung sash, one per bay",
+   "cornice": "Pressed metal with single and paired brackets and recessed panels",
+   "base": "'MEAT MARKET' signboards, awning, one square cast-iron pier at the south end",
+   "architect": "not known"
+  },
+  "sides": "Party walls.",
+  "shops1974": [
+   {
+    "what": "F and L Meat Market",
+    "year": "1946 to the late 1980s, so there in 1974",
+    "source": "National Register form; 1980s tax photograph"
+   }
+  ],
+  "changes": "The form says the hoods on floors 2 and 3 were removed; the photo shows hoods below floor 4, so they were likely there in 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00737/0036.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 737 lot 36",
+    "date": "1983-88",
+    "shows": "Front from cornice to shop, at a slant",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.vintag.es/2016/10/57-incredible-color-snapshots.html",
+    "archive": "photographer not named, shown by Vintage Everyday",
+    "callNumber": "caption: 9th Avenue and 40th Street, 1970",
+    "date": "1970 by the caption; clothes and cars look like the mid-1960s",
+    "shows": "The west side looking south from W 40th in color: red brick, fire escapes, dark green and tan awnings to the curb, fruit and vegetable stands, phone booth, signs for olive oil, grocery and meat market",
+    "rights": "not stated; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Paddy's Market Historic District, National Register form (draft of August 2021), text only",
+    "link": "https://www.clintonhousing.org/what-we-do/uploads/pdf/2021.08.25%20Paddy's%20Market%20NR%20with%20watermark.pdf",
+    "page": "28"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "Which floors had pedimented hoods",
+   "True date of the color street photo"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Game: 3 stories, 2 bays, no fire escape. Real: 4 stories, 3 bays, fire escape, pedimented hoods, metal cornice."
+ },
+ {
+  "lot": {
+   "1974": "1-737-37",
+   "today": "1-737-37"
+  },
+  "gameId": 3123,
+  "address": "535 Ninth Avenue",
+  "name": null,
+  "built": "between 1854 and 1859",
+  "demolished": null,
+  "heightM": 13.9,
+  "heightSource": "city footprint data, today",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Pre-law tenement over a store",
+  "front": {
+   "ninthAvenue": "Red brick, three bays, flat brick lintels and sills, one of a row of three to 539. Fire escape on the two south bays.",
+   "windows": "Double-hung sash, one per bay",
+   "cornice": "Pressed metal with brackets and recessed panels",
+   "base": "Sign 'WEST AFRICAN GROCERY' and white awning",
+   "architect": "not known"
+  },
+  "sides": "Party walls.",
+  "shops1974": [
+   {
+    "what": "West African Grocery (the sign in the photo)",
+    "year": "early 1980s to early 2000s: too late for 1974",
+    "source": "National Register form; 1980s tax photograph"
+   }
+  ],
+  "changes": "Moldings removed, date unknown.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00737/0037.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 737 lot 37",
+    "date": "1983-88",
+    "shows": "Whole front with sign",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.vintag.es/2016/10/57-incredible-color-snapshots.html",
+    "archive": "photographer not named, shown by Vintage Everyday",
+    "callNumber": "caption: 9th Avenue and 40th Street, 1970",
+    "date": "1970 by the caption; clothes and cars look like the mid-1960s",
+    "shows": "The west side looking south from W 40th in color: red brick, fire escapes, dark green and tan awnings to the curb, fruit and vegetable stands, phone booth, signs for olive oil, grocery and meat market",
+    "rights": "not stated; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Paddy's Market Historic District, National Register form (draft of August 2021), text only",
+    "link": "https://www.clintonhousing.org/what-we-do/uploads/pdf/2021.08.25%20Paddy's%20Market%20NR%20with%20watermark.pdf",
+    "page": "28"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "Shop in 1974 (Fair Deal Dairy, and a fruit stand in front, in 1940)",
+   "True date of the color street photo"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Game: 3 stories, 2 bays, no fire escape, buff. Real: 4 stories, 3 bays, fire escape, red brick."
+ },
+ {
+  "lot": {
+   "1974": "1-737-38",
+   "today": "1-737-38"
+  },
+  "gameId": 1953,
+  "address": "537 Ninth Avenue",
+  "name": null,
+  "built": "between 1854 and 1859",
+  "demolished": null,
+  "heightM": 14.0,
+  "heightSource": "city footprint data, today",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Pre-law tenement over a store",
+  "front": {
+   "ninthAvenue": "Brick with sandstone, three bays, molded lintels. Fire escape on the two south bays.",
+   "windows": "Double-hung; four-over-four wood sash survive on floor 3 (form)",
+   "cornice": "Pressed metal with brackets and recessed panels",
+   "base": "Sign with the word 'Italian' (rest not legible), roll-down gate",
+   "architect": "not known"
+  },
+  "sides": "Party walls.",
+  "shops1974": [
+   {
+    "what": "A shop with 'Italian' in its sign",
+    "year": "1980s; 1974 not documented",
+    "source": "1980s tax photograph"
+   }
+  ],
+  "changes": "Storefront replaced, date unknown.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00737/0038.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 737 lot 38",
+    "date": "1983-88",
+    "shows": "Front and part of 539",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.vintag.es/2016/10/57-incredible-color-snapshots.html",
+    "archive": "photographer not named, shown by Vintage Everyday",
+    "callNumber": "caption: 9th Avenue and 40th Street, 1970",
+    "date": "1970 by the caption; clothes and cars look like the mid-1960s",
+    "shows": "The west side looking south from W 40th in color: red brick, fire escapes, dark green and tan awnings to the curb, fruit and vegetable stands, phone booth, signs for olive oil, grocery and meat market",
+    "rights": "not stated; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Paddy's Market Historic District, National Register form (draft of August 2021), text only",
+    "link": "https://www.clintonhousing.org/what-we-do/uploads/pdf/2021.08.25%20Paddy's%20Market%20NR%20with%20watermark.pdf",
+    "page": "29"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "Shop in 1974 (John Clifford, fancy groceries, in 1940)",
+   "True date of the color street photo"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Game: 3 stories, 2 bays, fire escape, plain parapet. Real: 4 stories, 3 bays, metal cornice."
+ },
+ {
+  "lot": {
+   "1974": "1-737-39",
+   "today": "1-737-39"
+  },
+  "gameId": 1415,
+  "address": "539 Ninth Avenue / 400 West 40th Street",
+  "name": null,
+  "built": "between 1854 and 1859",
+  "demolished": null,
+  "heightM": 14.0,
+  "heightSource": "city footprint data, today",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Corner pre-law tenement over a store",
+  "front": {
+   "ninthAvenue": "Brick with sandstone, three bays, molded lintels and sills. Looks pale or painted at the edge of the 1980s photo of 537.",
+   "west40th": "Five bays of single and paired windows; plain brick parapet.",
+   "windows": "Double-hung sash",
+   "cornice": "Pressed metal with brackets, on the avenue front only",
+   "base": "Store; W 40th first floor bricked and painted",
+   "architect": "not known"
+  },
+  "sides": "South wall joins 537.",
+  "shops1974": [],
+  "changes": "W 40th ground floor infilled, date unknown.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00737/0038.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 737 lot 38",
+    "date": "1983-88",
+    "shows": "A strip of 539 beside 537",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00737/0040.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 737 lot 40",
+    "date": "1983-88",
+    "shows": "A strip of the W 40th side left of 402",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.vintag.es/2016/10/57-incredible-color-snapshots.html",
+    "archive": "photographer not named, shown by Vintage Everyday",
+    "callNumber": "caption: 9th Avenue and 40th Street, 1970",
+    "date": "1970 by the caption; clothes and cars look like the mid-1960s",
+    "shows": "The west side looking south from W 40th in color: red brick, fire escapes, dark green and tan awnings to the curb, fruit and vegetable stands, phone booth, signs for olive oil, grocery and meat market",
+    "rights": "not stated; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Paddy's Market Historic District, National Register form (draft of August 2021), text only",
+    "link": "https://www.clintonhousing.org/what-we-do/uploads/pdf/2021.08.25%20Paddy's%20Market%20NR%20with%20watermark.pdf",
+    "page": "29"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "Shop in 1974 (linoleum and bedding in 1940)",
+   "No tax photograph under lot 39",
+   "True date of the color street photo"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Game: 3 stories, 2 bays on the avenue, 7 on W 40th. Real: 4 stories, 3 bays and 5."
+ },
+ {
+  "lot": {
+   "1974": "1-737-30",
+   "today": "1-737-30"
+  },
+  "gameId": 3902,
+  "address": "405 West 39th Street",
+  "name": null,
+  "built": "not known",
+  "demolished": 1978,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": null,
+  "footprint": null,
+  "use": "In 1974 an earlier building (demolished 1978); today a one-story building of 2009",
+  "front": {
+   "west39th": "No description or picture of the building that stood here in 1974. The 1980s photo shows an empty fenced gap.",
+   "windows": "not known",
+   "cornice": "not known",
+   "base": "not known",
+   "architect": "not known"
+  },
+  "sides": "In the 1980s the gap shows the side walls of the neighbors.",
+  "shops1974": [],
+  "changes": "The building of 1974 was demolished in 1978.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00737/0030.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 737 lot 30",
+    "date": "1983-88",
+    "shows": "The empty lot after demolition",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Paddy's Market Historic District, National Register form (draft of August 2021), text only",
+    "link": "https://www.clintonhousing.org/what-we-do/uploads/pdf/2021.08.25%20Paddy's%20Market%20NR%20with%20watermark.pdf",
+    "page": "36"
+   }
+  ],
+  "confidence": "D",
+  "openQuestions": [
+   "Height, design and use of the 1974 building"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "Game: a 4-story, 2-bay tenement with fire escape stands here. No record of what the real building looked like, so it cannot be judged."
+ },
+ {
+  "lot": {
+   "1974": "1-737-28",
+   "today": "1-737-28"
+  },
+  "gameId": 792,
+  "address": "407-409 West 39th Street",
+  "name": "Giordano at 409",
+  "built": "front 1871; rear buildings 1885-1890",
+  "demolished": null,
+  "heightM": 16.0,
+  "heightSource": "city footprint data, today",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Two identical tenements over stores, with rear buildings",
+  "front": {
+   "west39th": "Red brick with stone trim, painted (form). Two like fronts of four bays each, projecting molded lintels and sills with pendants, a fire escape up the middle of each. In the 1980s: a shop awning at one side and two arched doorway canopies under a pink front with a script sign (not legible).",
+   "windows": "Double-hung sash",
+   "cornice": "A dark bracketed cornice shows in the 1980s; the form says today's matching cornices were put up after 1980, so the 1974 cornice is not known",
+   "base": "Cast-iron piers; arched restaurant entrance",
+   "architect": "J.M. Forster"
+  },
+  "sides": "Two-story brick rear buildings, not seen from the street.",
+  "shops1974": [
+   {
+    "what": "Giordano, northern Italian restaurant, at 409",
+    "year": "1959 to 1993, so there in 1974",
+    "source": "National Register form, which quotes New York Times praise and cites Craig Claiborne's column of May 2, 1974 (article not seen)"
+   }
+  ],
+  "changes": "Ground floors partly bricked, date unknown.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00737/0028.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 737 lot 28",
+    "date": "1983-88",
+    "shows": "Both fronts from cornice to street",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Paddy's Market Historic District, National Register form (draft of August 2021), text only",
+    "link": "https://www.clintonhousing.org/what-we-do/uploads/pdf/2021.08.25%20Paddy's%20Market%20NR%20with%20watermark.pdf",
+    "page": "36"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Design of the 1974 cornice",
+   "The 1974 shop at 407 (bar and grill and meat market in 1940)",
+   "The form dates the Times praise of Giordano to 1968 but cites a column of 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Game: one spec only (407): 4 stories, 3 bays, arched top. Real: two buildings, 5 stories, 4 bays each. 409 has no spec in the data."
+ },
+ {
+  "lot": {
+   "1974": "1-737-27",
+   "today": "1-737-27"
+  },
+  "gameId": null,
+  "address": "411 West 39th Street",
+  "name": null,
+  "built": 1895,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Former stable; lumber company in 1940",
+  "front": {
+   "west39th": "Pale Roman brick with rough granite trim, three wide bays under round arches on floor 4, six small windows on floor 5 (1980s photo and form). Plain flat top in the 1980s.",
+   "windows": "Wide sash in the bays; six narrow on floor 5",
+   "cornice": "Plain in the photo; today's bracketed cornice is 2013",
+   "base": "Central cast-iron pier, brick piers, door openings",
+   "architect": "James W. Cole; builders Gillespie Bros."
+  },
+  "sides": "East side wall with windows toward the rear.",
+  "shops1974": [],
+  "changes": "Two-story rooftop addition and new cornice 2013: leave off. Fourth-floor brick replaced about 1940.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00737/0027.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 737 lot 27",
+    "date": "1983-88",
+    "shows": "Whole front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Paddy's Market Historic District, National Register form (draft of August 2021), text only",
+    "link": "https://www.clintonhousing.org/what-we-do/uploads/pdf/2021.08.25%20Paddy's%20Market%20NR%20with%20watermark.pdf",
+    "page": "37"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Occupant in 1974",
+   "Today's footprint height (24.3 m) includes the 2013 addition"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "No spec for this lot in the game data."
+ },
+ {
+  "lot": {
+   "1974": "1-737-40",
+   "today": "1-737-40"
+  },
+  "gameId": 1868,
+  "address": "402 West 40th Street",
+  "name": null,
+  "built": "between 1854 and 1859 (refaced 1939-40)",
+  "demolished": null,
+  "heightM": 7.4,
+  "heightSource": "city footprint data, today",
+  "storeys": 2,
+  "footprint": null,
+  "use": "Two-story building, once a funeral chapel",
+  "front": {
+   "west40th": "Tan Norman brick. Paired window in the middle of floor 1 between two doors; three windows upstairs, with small awnings in the 1980s; brick parapet stepped at the ends. A dark canopy over the entrance and a hanging sign in the 1980s.",
+   "windows": "Three upstairs",
+   "cornice": "none; stepped parapet with stone coping",
+   "base": "Canopied door",
+   "architect": "Depace and Juster"
+  },
+  "sides": "Low between 539 and 404.",
+  "shops1974": [
+   {
+    "what": "Centennial Funeral Home",
+    "year": "operated here after 1939; end date not given",
+    "source": "National Register form"
+   }
+  ],
+  "changes": "Cut from four stories to two in 1939.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00737/0040.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 737 lot 40",
+    "date": "1983-88",
+    "shows": "Whole front with canopy and sign",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Paddy's Market Historic District, National Register form (draft of August 2021), text only",
+    "link": "https://www.clintonhousing.org/what-we-do/uploads/pdf/2021.08.25%20Paddy's%20Market%20NR%20with%20watermark.pdf",
+    "page": "38"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Use in summer 1974",
+   "Wording on the hanging sign"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Game: 2 stories, 2 bays. Real: 2 stories, 3 upper windows, stepped parapet."
+ },
+ {
+  "lot": {
+   "1974": "1-737-41",
+   "today": "1-737-41"
+  },
+  "gameId": null,
+  "address": "404 West 40th Street",
+  "name": null,
+  "built": "between 1854 and 1859 (refaced about 1962)",
+  "demolished": null,
+  "heightM": 12.8,
+  "heightSource": "city footprint data, today",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Apartment house (refaced rowhouse)",
+  "front": {
+   "west40th": "Modern front: mixed red brick on floor 1 under a stone band, blue-glazed brick above, three window bays, plain brick parapet. Dark upper floors over a light base in the 1980s photo.",
+   "windows": "Plain sash with blue-brick soldier sills and lintels",
+   "cornice": "none; brick parapet",
+   "base": "Door and two windows",
+   "architect": "not known; alteration ALT 1306-58"
+  },
+  "sides": "Full-height rear extension.",
+  "shops1974": [],
+  "changes": "Refaced about 1962, so this is the 1974 look.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00737/0041.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 737 lot 41",
+    "date": "1983-88",
+    "shows": "Whole front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Paddy's Market Historic District, National Register form (draft of August 2021), text only",
+    "link": "https://www.clintonhousing.org/what-we-do/uploads/pdf/2021.08.25%20Paddy's%20Market%20NR%20with%20watermark.pdf",
+    "page": "39"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "No spec for this lot in the game data."
+ },
+ {
+  "lot": {
+   "1974": "1-737-42",
+   "today": "1-737-42"
+  },
+  "gameId": 1656,
+  "address": "406 West 40th Street",
+  "name": null,
+  "built": "between 1854 and 1859",
+  "demolished": null,
+  "heightM": 12.7,
+  "heightSource": "city footprint data, today",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Italianate rowhouse, rectory of St. Clemens Mary church",
+  "front": {
+   "west40th": "Red brick with sandstone, three bays, segmental-arched lintels, projecting sills. Parlor door made a window; smooth pale base.",
+   "windows": "Double-hung; arched heads",
+   "cornice": "Pressed metal with single and paired scrolled brackets",
+   "base": "Door with molded surround up a few steps; small arched door at the west; arched center window with a grille",
+   "architect": "not known"
+  },
+  "sides": "Against the church.",
+  "shops1974": [],
+  "changes": "Stoop removed 1938; floor-2 windows shortened between 1940 and 1950.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00737/0042.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 737 lot 42",
+    "date": "1983-88",
+    "shows": "Whole front with cornice",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Paddy's Market Historic District, National Register form (draft of August 2021), text only",
+    "link": "https://www.clintonhousing.org/what-we-do/uploads/pdf/2021.08.25%20Paddy's%20Market%20NR%20with%20watermark.pdf",
+    "page": "39"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Use of the house in summer 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Game: 3 stories, 2 bays, painted brick, no cornice. Real: 4 stories, 3 bays, arched windows, bracketed cornice. Match is by position."
+ },
+ {
+  "lot": {
+   "1974": "1-737-43",
+   "today": "1-737-43"
+  },
+  "gameId": null,
+  "address": "408-412 West 40th Street",
+  "name": "St. Clemens Mary Church (later Metro Baptist Church)",
+  "built": "1912-1913",
+  "demolished": null,
+  "heightM": 18.1,
+  "heightSource": "city footprint data, today",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Church with hall, school and sisters' house; parish closed by 1970",
+  "front": {
+   "west40th": "Tan brick with limestone, symmetrical Gothic Revival front: double stair to a central pointed doorway, two side doors, a very large pointed stained-glass window, a smaller pointed window in a crenelated gable. In the 1980s photo there is a tall tower stub with a pointed cap on the east and a small pinnacle on the west.",
+   "windows": "Pointed, square and lancet; stone mullions",
+   "cornice": "Stone string course and crenelated pediment",
+   "base": "Stairs to the sanctuary over a ground-floor hall",
+   "architect": "Frederick J. Schwartz"
+  },
+  "sides": "East side of seven bays along a ramp.",
+  "shops1974": [],
+  "changes": "West tower and part of the east tower removed, date not given. The parish was closed by 1970; Metro Baptist Church, begun in 1974, moved into this building only about 1984.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00737/0043.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 737 lot 43",
+    "date": "1983-88",
+    "shows": "Whole front with stairs and towers",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Paddy's Market Historic District, National Register form (draft of August 2021), text only",
+    "link": "https://www.clintonhousing.org/what-we-do/uploads/pdf/2021.08.25%20Paddy's%20Market%20NR%20with%20watermark.pdf",
+    "page": "40"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Use of the building in summer 1974",
+   "State of the towers in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "No spec for this lot in the game data."
+ }
+]

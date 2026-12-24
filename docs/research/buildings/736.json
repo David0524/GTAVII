@@ -1,0 +1,99 @@
+[
+ {
+  "lot": {
+   "1974": "1-736-39",
+   "today": "1-736-39"
+  },
+  "gameId": 2985,
+  "address": "406 West 39th Street",
+  "name": null,
+  "built": "front 1859-1867; rear frame house before 1854",
+  "demolished": null,
+  "heightM": 15.3,
+  "heightSource": "city footprint data, today",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Pre-law tenement with a two-story frame house behind",
+  "front": {
+   "west39th": "Brick, very dark in the 1980s photo (form: red, now painted), three bays with a column of small windows between the two east ones, molded lintels that show white, sills with pendants. The form's fire escape on the west side cannot be made out in the dark photo.",
+   "windows": "Double-hung sash",
+   "cornice": "Plain brick parapet in 2021 (the old cornice is gone); what stood in 1974 is not clear",
+   "base": "Form's brick infill at street level is called non-historic; 1974 state unknown",
+   "architect": "not known"
+  },
+  "sides": "West side open to a parking lot (pale wall in the photo). Frame house at the rear.",
+  "shops1974": [],
+  "changes": "Cornice removed, date unknown.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00736/0039.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 736 lot 39",
+    "date": "1983-88",
+    "shows": "Whole front and side, underexposed",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Paddy's Market Historic District, National Register form (draft of August 2021), text only",
+    "link": "https://www.clintonhousing.org/what-we-do/uploads/pdf/2021.08.25%20Paddy's%20Market%20NR%20with%20watermark.pdf",
+    "page": "35"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Ground floor and cornice in 1974",
+   "Tenant in 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Game: 4 stories, 2 bays, fire escape. Real: 5 stories, 3 bays plus a narrow window column."
+ },
+ {
+  "lot": {
+   "1974": "1-736-40",
+   "today": "1-736-40"
+  },
+  "gameId": null,
+  "address": "408 West 39th Street",
+  "name": null,
+  "built": 1890,
+  "demolished": null,
+  "heightM": 15.6,
+  "heightSource": "city footprint data, today",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Old-law tenement",
+  "front": {
+   "west39th": "Buff brick with sandstone and terra cotta over a rusticated stone first floor painted pale, four bays. Pedimented and starburst hoods on floors 2 and 3, round arches on floor 4, flat lintels on floor 5. Fire escape up the middle.",
+   "windows": "Double-hung; arched on floor 4",
+   "cornice": "Heavy geometric cornice with brackets",
+   "base": "Round-arched central portico on columns, a square window each side",
+   "architect": "George F. Pelham; mason J. Van Dolson"
+  },
+  "sides": "Side walls show over parking lots.",
+  "shops1974": [],
+  "changes": "Door and windows replaced, date unknown.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00736/0040.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 736 lot 40",
+    "date": "1983-88",
+    "shows": "Whole front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Paddy's Market Historic District, National Register form (draft of August 2021), text only",
+    "link": "https://www.clintonhousing.org/what-we-do/uploads/pdf/2021.08.25%20Paddy's%20Market%20NR%20with%20watermark.pdf",
+    "page": "35"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "No spec for this lot in the game data."
+ }
+]
