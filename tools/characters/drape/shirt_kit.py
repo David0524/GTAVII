@@ -71,7 +71,7 @@ li = loop[np.clip(np.searchsorted(ls, s), 0, len(loop) - 1)]; vcC = np.tile([0.4
 part(P, G, patch('collar', np.repeat(s / s[-1], R), np.tile(vC, NS)), np.repeat(li, R), 1, vc=vcC)
 # ---- buttons ----
 def disc(c, n, r, h, k=9): t = unit(np.cross(n, [0, 1., 0.1])); b = np.cross(n, t); a = np.arange(k) / k * 2 * np.pi; ring = np.cos(a)[:, None] * t + np.sin(a)[:, None] * b; P = np.concatenate([c + ring * r, c + ring * r * 0.92 + n * h, [c + n * h * 0.7]]); G = [q for i in range(k) for q in ((i, (i + 1) % k, k + i), ((i + 1) % k, k + (i + 1) % k, k + i), (k + i, k + (i + 1) % k, 2 * k))]; return P, np.array(G)
-mid = E['e0_mid']; yb = float(z['nd']) - float(z['opening']) - (0.013 if STY == 'khaki' else 0.002) - (0.10 if CLOSED else 0)
+mid = E['e0_mid']; yb = float(z['nd']) - float(z['opening']) - (0.013 if STY == 'khaki' else 0.007) - (0.10 if CLOSED else 0)
 while STY != 'tee':
     v = mid[np.argmin(abs(flat[mid][:, 1] - yb))]
     if x[v][1] < top + 0.035: break
@@ -146,7 +146,8 @@ else: # worn out: what the shirt covers of the trousers moves with it and stays 
         h_ = bv.ray_cast((kp[v] - kn[v] * 0.02).tolist(), kn[v].tolist(), 0.09); dd, j = dh.query(kp[v])
         if h_[0] is None: a_ = float(sm(1 - dd / 0.05)) if kp[v][1] < x[hemv].mean(0)[1] + 0.03 else 0; W2[i] = W2[i] * (1 - a_) + full(sj[[hemv[j]]], sw[[hemv[j]]] / 255.)[0] * a_; continue
         t_ = ltor[h_[2]]; a0, b0, c0_ = L['x'][t_]; M_ = np.linalg.lstsq(np.stack([b0 - a0, c0_ - a0], 1), np.array(h_[0]) - a0, rcond=None)[0]; m_ = np.clip([1 - M_.sum(), *M_], 0, 1); m_ /= m_.sum(); W2[i] = (full(sj[used[t_]], sw[used[t_]] / 255.) * m_[:, None]).sum(0); cov[i] = max(dd, 0.005)
-    kj, kw = top4(W2); i = kq.query(kp[kv])[1]; dd = ((kp[kv] - Pt_[i]) * Nt_[i]).sum(1); gap = 0.012 * sm((cov + 0.005) / 0.02); mv = (cov > 0.004) & (dd > -gap) & (dd < 0.03); kp[kv[mv]] -= ((dd + gap)[:, None] * Nt_[i])[mv]
+    kj, kw = top4(W2); i = kq.query(kp[kv])[1]; dd = ((kp[kv] - Pt_[i]) * Nt_[i]).sum(1); gap = 0.018 * sm((cov + 0.012) / 0.02); mv = (cov > 0.004) & (dd > -gap) & (dd < 0.03); kp[kv[mv]] -= ((dd + gap)[:, None] * Nt_[i])[mv]
+    dn_, j = dh.query(kp); lowr = (cov == 0) & (dn_ < 0.05); kp[lowr] -= (0.010 * sm(1 - dn_ / 0.05))[lowr, None] * kn[lowr] # (and eases out below the hem: a thigh coming forward poked through its edge)
 # ---- the maps: folds of the fine cloth, stitching and edges ----
 lo = parts[0]; nm, m = bake(np.asarray(uv), Wpx, Hpx, (x, nrm, tri), (L['x'], L['n'], L['tri'])) if False else (None, None)
 uvl = uv[used]; hiT, _b = raster(uv, tri, Wpx, Hpx); 

@@ -266,6 +266,45 @@
    ]
   },
   {
+   "id": "mh_h_polo",
+   "source": "own cut and drape (tools/characters/drape), trousers too",
+   "kind": "mh",
+   "licence": "own work of this project; no outside asset",
+   "bytes": 236676,
+   "tris": 5718,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
+  },
+  {
+   "id": "mh_h_tee",
+   "source": "own cut and drape (tools/characters/drape), trousers too",
+   "kind": "mh",
+   "licence": "own work of this project; no outside asset",
+   "bytes": 225308,
+   "tris": 5356,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
+  },
+  {
+   "id": "mh_h_shirt_out",
+   "source": "own cut and drape (tools/characters/drape), trousers too",
+   "kind": "mh",
+   "licence": "own work of this project; no outside asset",
+   "bytes": 245476,
+   "tris": 5964,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
+  },
+  {
    "id": "mh_h_shirt_tie",
    "source": "own cut and drape (tools/characters/drape), trousers too",
    "kind": "mh",
@@ -296,7 +335,7 @@
    "source": "own cut and drape (tools/characters/drape), trousers too",
    "kind": "mh",
    "licence": "own work of this project; no outside asset",
-   "bytes": 276308,
+   "bytes": 276304,
    "tris": 6637,
    "ktx2": [
     "c",
@@ -309,7 +348,7 @@
    "source": "own cut and drape (tools/characters/drape), trousers too",
    "kind": "mh",
    "licence": "own work of this project; no outside asset",
-   "bytes": 283784,
+   "bytes": 283788,
    "tris": 6834,
    "ktx2": [
     "c",
@@ -324,45 +363,6 @@
    "licence": "own work of this project; no outside asset",
    "bytes": 306656,
    "tris": 7501,
-   "ktx2": [
-    "c",
-    "n",
-    "r"
-   ]
-  },
-  {
-   "id": "mh_h_polo",
-   "source": "own cut and drape (tools/characters/drape), trousers too",
-   "kind": "mh",
-   "licence": "own work of this project; no outside asset",
-   "bytes": 236676,
-   "tris": 5718,
-   "ktx2": [
-    "c",
-    "n",
-    "r"
-   ]
-  },
-  {
-   "id": "mh_h_tee",
-   "source": "own cut and drape (tools/characters/drape), trousers too",
-   "kind": "mh",
-   "licence": "own work of this project; no outside asset",
-   "bytes": 225312,
-   "tris": 5356,
-   "ktx2": [
-    "c",
-    "n",
-    "r"
-   ]
-  },
-  {
-   "id": "mh_h_shirt_out",
-   "source": "own cut and drape (tools/characters/drape), trousers too",
-   "kind": "mh",
-   "licence": "own work of this project; no outside asset",
-   "bytes": 245476,
-   "tris": 5964,
    "ktx2": [
     "c",
     "n",
