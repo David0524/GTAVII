@@ -90,6 +90,17 @@ export function propsFromText(text: string): string[] {
 /** Reads a wardrobe sentence ("Short-sleeve dress shirt with sweat rings, clip-on tie, plaid sport coat over his arm") into an outfit. */
 /** strict: only the clothes the text names. Otherwise what it leaves out stays from the random draw: a jacket and tie on a man in an
  *  undershirt (the written people, persons.ts; the cast's sheets are still read the loose way). */
+/** the pair of glasses a sheet describes (everyone wore the same brown horn-rims) */
+export function glassesFrom(t: string): Outfit['glasses'] {
+  if (/sunglasses|shades|dark glasses/.test(t)) return { kind: 'aviator', frame: '#b08a3a', tint: 0.75, scale: 1.3 };
+  if (/tinted glasses/.test(t)) return { kind: 'aviator', frame: '#9a9a98', tint: 0.4, scale: 1.1 };
+  if (/cat-?eye (glasses|frames)/.test(t)) return { kind: 'catEye', frame: /red lipstick/.test(t) ? '#16110f' : '#4d1a22', tint: 0, scale: /red lipstick/.test(t) ? 1.12 : 0.95 };
+  if (/half-?glasses|half-?moon|reading glasses/.test(t)) return { kind: 'half', frame: /gold hoops/.test(t) ? '#b08a3a' : /half-/.test(t) ? '#9a9a98' : '#1c1816', tint: 0, scale: 1 };
+  if (/wire-?rim/.test(t)) return { kind: 'clear', frame: '#9a9a98', tint: 0, scale: 0.92 };
+  if (/black-?framed/.test(t)) return { kind: 'horn', frame: '#121112', tint: 0, scale: 0.95 };
+  if (/thick (lenses|glasses)/.test(t)) return { kind: 'horn', frame: '#2a2320', tint: 0, scale: 1.2 };
+  return /glasses|spectacles|bifocals|horn-?rims/.test(t) ? { kind: 'horn', frame: '#4a2a18', tint: 0, scale: 1.02 } : null;
+}
 export function outfitFromText(text: string, seed: number, female: boolean, age: number, strict = false): Outfit {
   // only explicit uniforms select a uniform preset ("cop oxfords" is a shoe, not a uniform)
   const o = generateOutfit(seed, { sex: female ? 0 : 1, age, wardrobe: /uniform/i.test(text) ? text : '' });
@@ -148,8 +159,7 @@ export function outfitFromText(text: string, seed: number, female: boolean, age:
     if (strict) { const [sole, heel] = shoe === 'platform' ? [0.045, 0.09] : shoe === 'pump' ? [0.01, 0.05] : shoe === 'sneaker' ? [0.022, 0.022] : [0.012, 0.022]; o.shoes = { ...o.shoes, sole, heel, shaft: undefined, strap: false, ...(shoe === 'sneaker' && !c ? { color: '#d8d2c4' } : {}) }; } }
   if (/gloves/.test(t) && !/work gloves|no gloves/.test(t)) o.gloves = colourNear(/glove/) ?? '#e4e0d6';
   { const bc = colourNear(/handbag|purse|pocketbook|\bbag\b/); if (bc) o.bagColor = bc; }
-  if (/sunglasses|shades|dark glasses/.test(t)) o.glasses = { kind: 'aviator', frame: '#b08a3a', tint: 0.75, scale: 1.3 };
-  else if (/glasses|spectacles|bifocals/.test(t)) o.glasses = { kind: 'horn', frame: '#4a2a18', tint: 0, scale: 1.0 };
+  o.glasses = glassesFrom(t) ?? o.glasses;
   return o;
 }
 
@@ -237,8 +247,7 @@ export function castBuild(e0: CastEntry): CharacterBuild {
   const sheetProps = propsFromText((e.visual?.props ?? []).join(', '));
   const faceGlasses = (o: Outfit) => {
     if (!o.uniform) o.props = [...new Set([...o.props, ...sheetProps])];
-    if (!o.glasses && /sunglasses|shades|dark glasses/.test(faceT)) o.glasses = { kind: 'aviator', frame: '#b08a3a', tint: 0.75, scale: 1.3 };
-    else if (!o.glasses && /glasses|spectacles|bifocals|wire-?rims|horn-?rims/.test(faceT)) o.glasses = { kind: 'horn', frame: '#4a2a18', tint: 0, scale: 1.0 };
+    o.glasses ??= glassesFrom(faceT);
     if (GLASSES_OFF.has(e.id)) o.glasses = null; // (on a chain, in the hair, or for reading: not on the nose)
     return o;
   };

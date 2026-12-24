@@ -810,6 +810,22 @@ export function* headMeshSteps(h: HeadAsset, fit: ReturnType<typeof fitHead>, sk
     }
   }
   const geo = new THREE.BufferGeometry(); if ((h.meta as { packed?: boolean }).packed) geo.userData.faceMoves = true;
+  // the lids' shadow on the eyeball (packed heads): dark under the upper lid's edge, a thin line over the lower one, deeper in the corners.
+  // Measured from each eye's own opening; without it the whites stood flat and bright. ?noeyeshade
+  if ((h.meta as { packed?: boolean }).packed && lmA.LEye && lmA.REye && !(typeof location !== 'undefined' && location.search.includes('noeyeshade'))) for (const k of ['LEye', 'REye']) {
+    const E = fit.map(lmA[k][0], lmA[k][1], lmA[k][2]), s = fit.s, B = 17, W = 0.017 * s, up = new Float32Array(B).fill(9), lo = new Float32Array(B).fill(-9);
+    const cell = (v: number) => (h.uv[v * 2] < 0.5 ? (h.uv[v * 2 + 1] > 0.5 ? 0 : h.uv[v * 2] < 0.25 && h.uv[v * 2 + 1] > 0.25 ? 1 : 2) : 2); // 0 face, 1 eyeball
+    for (let v = 0; v < n; v++) {
+      if (h.kind[v] || cell(v) !== 0) continue; const x = MP[v * 3] - E[0], y = MP[v * 3 + 1] - E[1]; if (Math.abs(x) > W || Math.abs(y) > 0.012 * s || MP[v * 3 + 2] < E[2]) continue;
+      const b = Math.round(((x / W + 1) / 2) * (B - 1)); if (y > 0.0005 * s) up[b] = Math.min(up[b], y); else lo[b] = Math.max(lo[b], y);
+    }
+    const at = (a: Float32Array, x: number, none: number) => { const f = ((x / W + 1) / 2) * (B - 1), i = Math.max(0, Math.min(B - 2, Math.floor(f))), t = f - i, p = Math.abs(a[i]) > 1 ? none : a[i], q = Math.abs(a[i + 1]) > 1 ? none : a[i + 1]; return p * (1 - t) + q * t; };
+    for (let v = 0; v < n; v++) {
+      if (h.kind[v] || cell(v) !== 1) continue; const x = MP[v * 3] - E[0], y = MP[v * 3 + 1] - E[1]; if (Math.abs(x) > W || Math.abs(y) > 0.02 * s) continue;
+      const u = Math.max(0, at(up, x, 0.004 * s) - y) / (0.0032 * s), d = Math.max(0, y - at(lo, x, -0.004 * s)) / (0.0016 * s), c = Math.max(0, Math.abs(x) / (0.0135 * s) - 0.55) / 0.45;
+      hage[v] = Math.min(0.8, 0.62 * Math.exp(-u * u) + 0.3 * Math.exp(-d * d) + 0.32 * Math.min(1, c * c));
+    }
+  }
   geo.setAttribute('hage', new THREE.BufferAttribute(hage, 1));
   geo.setAttribute('hfade', new THREE.BufferAttribute(fade, 1));
   geo.setAttribute('hedge', new THREE.BufferAttribute(edge, 1));
@@ -856,6 +872,20 @@ export function* headMeshSteps(h: HeadAsset, fit: ReturnType<typeof fitHead>, sk
   m.receiveShadow = !(typeof location !== 'undefined' && location.search.includes('hrecv0'));
   m.onBeforeRender = (r: any, scene: THREE.Object3D, camera: THREE.Camera) => { updateEyeLight(scene, r?.info?.render?.frame ?? 0); updateCatchLight(scene, camera, r?.info?.render?.frame ?? 0); };
   return m;
+}
+
+/**
+ * A common head's eyelashes: its only cards, dropped with the photo heads' hair cards for every written character, so no close-up had
+ * any. Their own small blended draw (in the head's dithered opaque one they broke into dots), on the head's own vertices: the lids'
+ * movement reaches them with no extra work. Call it once the head's buffers are packed. ?nolashes
+ */
+export function lashMesh(hm: THREE.SkinnedMesh, h: HeadAsset): THREE.SkinnedMesh | null {
+  if (!(h.meta as { packed?: boolean }).packed || !h.meta.cardIdx || !h.opacity || (typeof location !== 'undefined' && location.search.includes('nolashes'))) return null;
+  const g = new THREE.BufferGeometry(), a = hm.geometry.attributes; for (const k of ['position', 'normal', 'uv', 'skinIndex', 'skinWeight']) g.setAttribute(k, a[k] as THREE.BufferAttribute);
+  g.setIndex(new THREE.BufferAttribute(h.idx.slice(h.meta.skinIdx), 1)); g.boundingSphere = hm.geometry.boundingSphere;
+  const t = texture(h.opacity, uv()), m = new THREE.MeshStandardNodeMaterial({ side: THREE.DoubleSide, transparent: true, depthWrite: false, roughness: 0.55 });
+  m.colorNode = t.rgb.mul(0.7); m.opacityNode = t.a.mul(1.25).min(0.95); m.normalNode = normalView as any;
+  const r = new THREE.SkinnedMesh(g, m); r.name = 'lashes'; r.bind(hm.skeleton, hm.bindMatrix); r.frustumCulled = false; r.renderOrder = 1; return r;
 }
 
 /**
@@ -948,6 +978,13 @@ function headMaterial(h: HeadAsset, tint: [number, number, number], bodyLin: [nu
   if (packed && !(typeof location !== 'undefined' && location.search.includes('openmouth'))) {
     const row = step(0.25, uv().y).mul(step(uv().y, 0.5)), gum = row.mul(step(0.5, uv().x)).mul(step(uv().x, 0.75)), tooth = row.mul(step(0.25, uv().x)).mul(step(uv().x, 0.5));
     m.colorNode = (m.colorNode as any).mul(mix(vec3(1), vec3(0.2, 0.17, 0.17), gum)).mul(mix(float(1), float(0.72), tooth));
+    // where the lips meet they shade each other: that line stood lit from end to end, a bright thread across every closed mouth (the face
+    // cell's v 0.464 above, 0.397 below at the middle, together at the corners: ict_tex.py). ?litlips
+    if (!(typeof location !== 'undefined' && location.search.includes('litlips'))) {
+      const f = uv().mul(2).sub(vec2(0, 1)), xa = f.x.sub(0.5).abs(), cU = float(0.464).sub(smoothstep(0.02, 0.08, xa).mul(0.0085)), cL = float(0.3965).add(smoothstep(0.03, 0.092, xa).mul(0.06));
+      const meet = smoothstep(cU.add(0.009), cU.sub(0.001), f.y).mul(smoothstep(cL.sub(0.009), cL.add(0.001), f.y)).mul(smoothstep(0.1, 0.086, xa)).mul(step(uv().x, 0.5)).mul(step(0.5, uv().y));
+      m.colorNode = (m.colorNode as any).mul(mix(vec3(1), vec3(0.3, 0.2, 0.2), meet));
+    }
   }
   if (packed) { const c0 = m.colorNode as any, lum = dot(c0, vec3(0.2126, 0.7152, 0.0722)); m.colorNode = mix(c0, c0.mul(float(SCLERA_MAX).div(lum.max(SCLERA_MAX))), eyeP); }
   // packed heads' bottom edge: a screen-space dithered dissolve (hash threshold), so it works without MSAA (alpha-to-
