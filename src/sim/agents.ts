@@ -33,7 +33,7 @@ import { chaseCanTurn, chaseFollow, chaseTurn, endChase, startChase, type ChaseL
 import { fleeConnector, freeLaneSpot, nearestLane, ownLaneConnector, routeConnectorTo } from './police';
 
 /** a pursuer on foot: this long he makes for them without having seen them (s); and how he tires (after s, over s, to this much less) */
-const FIND_S = 25, TIRES = { from: 14, over: 10, by: 0.16 } as const;
+const FIND_S = 25, TIRES = { from: 10, over: 10, by: 0.16 } as const;
 export type AgentRole = 'quarry' | 'tail' | 'pursuer' | 'driver';
 export interface AgentSpec {
   /** the caller's handle; starting the same id again replaces it */

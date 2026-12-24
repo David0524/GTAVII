@@ -67,7 +67,7 @@ import { Seating, type Guest, type Table } from './economy/seating';
 import { Tells, type TellSubject } from './economy/tells';
 import { marketPlan, banquetPlan, roomRound, saboteurScene, specRoom, type MarketSpec, type PerkSpec, type DeferredSpec } from './data/sideAdapter';
 import { startRace, stepRace, type RaceState } from './missions/race';
-import { judgePhoto, type PhotoObjective } from './missions/photo';
+import { judgePhoto, type PhotoObjective, carBetween, type PhotoCar } from './missions/photo';
 import { Take, type ShotList } from './missions/stunt';
 import { PoliceMirror, simAgentPort, simPedNumber, type SimLike, type SimMemKind } from './integration/simAdapter';
 import type { CrimeKind as _CK } from './police/crime';
@@ -1342,7 +1342,7 @@ export class Gameplay {
   }
   private photoClear = (a: V3, b: V3) => { const d: V3 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], hit = this.world.ray(a, norm(d), Math.hypot(...d) - 0.4); return !hit || hit.material === 'glass'; };
   /** What is wrong with the picture he would take now; null: nothing. */
-  private photoMiss() { return this.photo && this.player ? judgePhoto(this.photo.o, this.player.aim(), (id) => this.photoFind(id), this.photoClear) : 'gone'; }
+  private photoMiss() { return this.photo && this.player ? judgePhoto(this.photo.o, this.player.aim(), (id) => this.photoFind(id), (a, b) => this.photoClear(a, b) && !carBetween(a, b, ((this.simLike as unknown as { vehicles?: PhotoCar[] } | null)?.vehicles) ?? [])) : 'gone'; }
   /** The shutter. True: that is the picture. A miss says why (notice photoMissed). */
   takePhoto(): boolean {
     if (!this.photo || !this.photoReady()) return false;
