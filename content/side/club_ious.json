@@ -38,6 +38,13 @@
       "to": "W 33rd St & 8th Ave",
       "item": "item.money_order",
       "radius": 15
+    },
+    {
+      "id": "o5",
+      "type": "dialogue",
+      "text": "Think of the sixth woman, at the mailbox",
+      "script": "dlg.side_club_ious_2",
+      "place": "W 33rd St & 8th Ave"
     }
   ],
   "fail": [],

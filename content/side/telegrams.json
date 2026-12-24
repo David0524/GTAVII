@@ -38,9 +38,16 @@
     {
       "id": "o5",
       "type": "goto",
-      "text": "Back before six, W 34th St",
+      "text": "Back to the office, W 34th St",
       "to": "W 34th St & 8th Ave",
       "radius": 20
+    },
+    {
+      "id": "o6",
+      "type": "dialogue",
+      "text": "Report to the telegraph clerk",
+      "script": "dlg.side_telegrams_2",
+      "place": "W 34th St & 8th Ave"
     }
   ],
   "fail": [],

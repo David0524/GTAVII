@@ -47,6 +47,13 @@
       "to": "loc.poole_shine",
       "item": "item.slips",
       "radius": 15
+    },
+    {
+      "id": "o6",
+      "type": "dialogue",
+      "text": "Talk to Earl at his stand",
+      "script": "dlg.side_numbers_runner_2",
+      "place": "loc.poole_shine"
     }
   ],
   "fail": [],

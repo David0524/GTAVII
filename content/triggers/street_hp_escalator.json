@@ -1,0 +1,28 @@
+{
+  "id": "trigger.street_hp_escalator",
+  "volume": {
+    "at": "W 34th St & Broadway",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "11:30",
+      "15:00"
+    ],
+    "weather": [
+      "any"
+    ]
+  },
+  "once": false,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_hp_escalator",
+      "at": "W 34th St & Broadway",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_tq_hose",
+  "context": "Two theater porters hosing the sidewalk.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.office_cleaner",
+      "emotion": "dry",
+      "text": "One shoe, again. How does a person go home in one shoe?",
+      "voice": "man",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.office_cleaner",
+      "emotion": "wry",
+      "text": "Same way he came. Just lower on the left.",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

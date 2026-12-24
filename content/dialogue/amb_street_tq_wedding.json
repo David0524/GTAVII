@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_tq_wedding",
+  "context": "A couple in good clothes, fanning themselves.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.cab_fare_tourist",
+      "emotion": "anxious",
+      "text": "Our curtain's at eight. Where do people eat around here?",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.cab_fare_tourist",
+      "emotion": "firm",
+      "text": "Where the waiters eat. Follow that waiter.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

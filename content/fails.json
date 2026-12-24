@@ -1643,6 +1643,44 @@
     }
    ]
   },
+  "mission.side_october_envelope#o2": {
+   "kind": "photo",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "char.rita_haines",
+     "emotion": "amused",
+     "text": "That's the ceiling, sugar. We're lower."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.claudette_bijou",
+     "emotion": "patient",
+     "text": "Everybody sit back down. She wants it right."
+    }
+   ]
+  },
+  "mission.side_october_envelope#o2n": {
+   "kind": "photo",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "char.claudette_bijou",
+     "emotion": "dry",
+     "text": "You got my elbow, Delphine. It's a good elbow."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.rita_haines",
+     "emotion": "warm",
+     "text": "Squeeze in, ladies. The bar can wait."
+    }
+   ]
+  },
   "mission.side_photo_night_desk#o3": {
    "kind": "photo",
    "fail": [

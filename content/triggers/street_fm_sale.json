@@ -1,0 +1,28 @@
+{
+  "id": "trigger.street_fm_sale",
+  "volume": {
+    "at": "5th Ave & W 38th St",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "10:00",
+      "17:30"
+    ],
+    "weather": [
+      "any"
+    ]
+  },
+  "once": false,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_fm_sale",
+      "at": "5th Ave & W 38th St",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

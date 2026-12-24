@@ -1,0 +1,24 @@
+{
+  "id": "dlg.side_october_corwin_open",
+  "context": "The Corwin lobby. Odessa in her chair, the other armchair free. Nick with a paper box.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.odessa_pruitt",
+      "emotion": "suspicious",
+      "text": "It's Tuesday, nobody died and nobody's suing. What do you want, Mr. Varelas?"
+    },
+    {
+      "id": "l2",
+      "speaker": "char.nick_varelas",
+      "emotion": "shy",
+      "text": "Nothing. I brought cookies."
+    },
+    {
+      "id": "l3",
+      "speaker": "char.odessa_pruitt",
+      "emotion": "dry",
+      "text": "…They're stale. Sit down."
+    }
+  ]
+}

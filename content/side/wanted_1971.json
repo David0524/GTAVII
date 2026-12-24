@@ -31,6 +31,13 @@
       "text": "The post office wall, W 33rd & 8th",
       "to": "W 33rd St & 8th Ave",
       "radius": 20
+    },
+    {
+      "id": "o5",
+      "type": "dialogue",
+      "text": "Look at the painted-over wall",
+      "script": "dlg.side_wanted_1971_3",
+      "place": "W 33rd St & 8th Ave"
     }
   ],
   "fail": [],

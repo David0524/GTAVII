@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_ms_actuary",
+  "context": "Two insurance people on a park bench.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.office_lunch_crowd",
+      "emotion": "factual",
+      "text": "On paper, a man your age has thirty-eight point six years left.",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.office_lunch_crowd",
+      "emotion": "alarmed",
+      "text": "I'm eating an egg salad sandwich.",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.office_lunch_crowd",
+      "emotion": "factual",
+      "text": "Thirty-eight point five.",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    }
+  ]
+}

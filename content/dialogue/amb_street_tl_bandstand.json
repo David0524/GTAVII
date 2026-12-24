@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_tl_bandstand",
+  "context": "Coat-check and waitress on their break, shoes off.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.club_hatcheck",
+      "emotion": "wry",
+      "text": "Ninety degrees. You know how many coats I checked? One. It was a dog.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.club_waitress",
+      "emotion": "curious",
+      "text": "What'd you give him?",
+      "voice": "woman",
+      "age": "adult",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.club_hatcheck",
+      "emotion": "wry",
+      "text": "Number forty. He tipped better than the hats.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    }
+  ]
+}
