@@ -59,6 +59,17 @@ WebGPU: no errors, no failed pipelines, no device loss in the one view taken. No
 
 Known: in deep building shade the road is near black in the driving view, so its detail hardly shows. The reflectance is on target; the light there is not ours.
 
+## After oversight's five notes (boards 03 and 04)
+
+Worn sidewalks (walked-in lane, soot, drips under the real air conditioners, stains, repairs in other grays, gum at doors and stops), three kinds of road
+patch, thin forked cracks part filled with tar, polished tracks and oil that read in shade, flat litter in the gutter (weather owns what the wind moves).
+Every piece now lies on the drawn mesh, which leaves the terrain function by 3 to 12 mm; `tests/streetDressing.test.ts` checks it.
+Reflectance after it: asphalt 8.1 to 10.4%, sidewalk 28.7 to 30.4%, red/blue 1.04 to 1.09. Texture slots, High WebGL2: ground 10 of 16, any other at most 12.
+Sim's check of the furniture: no jam at Herald Square, nothing in a lane; four spots leave about 1.1 m, people pass in single file.
+Bryant Park: 208 benches and 48 lamps in rows (`tools/streets/bryantPark.ts`), not yet seen in the game.
+
+Known: W 31st at 23:00 is nearly black between lamps. Not measured: GPU time, main-thread time, load time.
+
 ## Tools
 
 `tools/streets/shots.ts` real game pictures (WebGL2, `--gpu` WebGPU) · `lab-shot.ts` a look at the ground in seconds, not a game picture · `albedo.ts`
