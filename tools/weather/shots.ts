@@ -21,6 +21,7 @@ const VIEWS: Record<string, { at: V3; to: V3 }> = {
   herald: { at: [-331, 1.7, -912], to: [-331, 3, -945] },
   sky: { at: [-16, 1.7, -135], to: [2, 34, -5] },            // down Fifth to the Flatiron, open sky
   sunward: { at: [30, 75, -120], to: [-251, 248, 33] },       // from a roof towards the sun at 17:00 on June 21
+  over: { at: [30, 60, 40], to: [40, 0, -200] },                 // integration's 'above': over the square, lower
   above: { at: [30, 170, 60], to: [70, 0, -330] },            // over Madison Square, for cloud shadows
   // single manholes
   v36: { at: [-903, 1.7, -1040], to: [-903, 3, -1069] }, v31: { at: [-75, 1.7, -667], to: [-47, 3, -667] }, v30: { at: [-540, 1.7, -117], to: [-569, 3, -117] },

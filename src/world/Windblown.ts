@@ -30,12 +30,12 @@ export class Windblown {
   constructor(streets: readonly Street[], count: number, private signs: () => readonly PlannedSign[]) {
     for (const s of streets) if (s.w >= 7) for (let i = 0; i + 3 < s.p.length; i += 2) if (Math.hypot(s.p[i + 2] - s.p[i], s.p[i + 3] - s.p[i + 1]) > 20) this.segs.push(s.p[i], s.p[i + 1], s.p[i + 2], s.p[i + 3], s.w);
     // a half sheet, curled along its length
-    const pg = new THREE.PlaneGeometry(0.36, 0.28, 5, 3).rotateX(-Math.PI / 2), pp = pg.attributes.position; for (let i = 0; i < pp.count; i++) { const x = pp.getX(i) / 0.18, z = pp.getZ(i) / 0.14; pp.setY(i, 0.012 + 0.05 * x * x * (0.6 + 0.4 * z)); } pg.computeVertexNormals();
+    const pg = new THREE.PlaneGeometry(0.29, 0.23, 5, 3).rotateX(-Math.PI / 2), pp = pg.attributes.position; for (let i = 0; i < pp.count; i++) { const x = pp.getX(i) / 0.145, z = pp.getZ(i) / 0.115; pp.setY(i, 0.012 + 0.05 * x * x * (0.6 + 0.4 * z)); } pg.computeVertexNormals();
     const pm = new THREE.MeshStandardNodeMaterial({ roughness: 0.95, metalness: 0, side: THREE.DoubleSide });
     const ink: any = Fn(() => { // columns of grey type, a headline, a picture; no words
       const u: any = uv(), seed: any = float(instanceIndex as any).mul(0.37), col: any = fract(u.x.mul(4)), text: any = smoothstep(0.08, 0.14, col).mul(smoothstep(0.96, 0.9, col)).mul(step(0.45, fract(u.y.mul(34)))).mul(step(0.2, fract(sin(u.y.mul(34).floor().mul(12.9).add(u.x.mul(4).floor().mul(7.3)).add(seed)).mul(437.5))));
       const head: any = step(0.8, u.y).mul(step(0.35, fract(u.x.mul(9).add(seed)))).mul(step(u.y, 0.93)), pic: any = step(0.5, u.x).mul(step(u.x, 0.98)).mul(step(0.42, u.y)).mul(step(u.y, 0.74));
-      return mix(vec3(0.56, 0.53, 0.45), vec3(0.12, 0.12, 0.12), text.mul(0.42).mul(pic.oneMinus()).mul(step(u.y, 0.78)).add(head.mul(0.75)).add(pic.mul((mx_noise_float as any)(vec3(u.mul(9), seed)).mul(0.4).add(0.45))).clamp(0, 1));
+      return mix(vec3(0.34, 0.315, 0.26), vec3(0.09, 0.09, 0.09), text.mul(0.42).mul(pic.oneMinus()).mul(step(u.y, 0.78)).add(head.mul(0.75)).add(pic.mul((mx_noise_float as any)(vec3(u.mul(9), seed)).mul(0.4).add(0.45))).clamp(0, 1));
     })();
     pm.colorNode = ink; applyLampLight(pm, ink);
     this.paperMesh = new THREE.InstancedMesh(pg, pm, count); this.paperMesh.name = 'wind:papers'; this.paperMesh.frustumCulled = false; this.paperMesh.receiveShadow = true; this.paperMesh.count = 0;
