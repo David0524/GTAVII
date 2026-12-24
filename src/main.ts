@@ -1358,7 +1358,7 @@ async function main() {
     seat: (who) => { const q = carSeats.get(who), at = q ? driving?.scenePose(q.car, q.seat) : null; return at ? { at, clip: q!.seat === 'driver' ? 'drive' : 'sit' } : null; },
     street,
     phone: (x, z) => (gp?.g as unknown as { phones?: { nearest(x: number, z: number, r: number): { x: number; z: number } | null } } | undefined)?.phones?.nearest(x, z, 30) ?? null,
-    benches: () => parks.benches, lamps: () => outdoorLamps, crossing: (x, z) => !!sim?.nearestIntersections(x, z, 6, 1).length,
+    benches: () => parks.benches, lamps: () => outdoorLamps, dark: () => lightsOnLevel > 0.5, crossing: (x, z) => !!sim?.nearestIntersections(x, z, 6, 1).length,
   });
   /** the man a mission has the player chasing, for gameplay's tackle */
   const tackling: { id: string | null; hit: boolean } = { id: null, hit: false };

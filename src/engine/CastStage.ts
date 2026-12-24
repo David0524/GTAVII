@@ -52,7 +52,7 @@ export interface CastStageDeps {
   street?: StreetSpots;
   /** the parks' benches, and every lamp out of doors */
   benches?(): readonly { x: number; z: number }[];
-  lamps?(): readonly { x: number; z: number }[];
+  lamps?(): readonly { x: number; z: number }[]; /** the street lights are on */ dark?(): boolean;
   /** the middle of a street crossing */
   crossing?(x: number, z: number): boolean;
   /** the car seat he has been given (main's seatInCar), in the world; null: none */
@@ -84,6 +84,22 @@ export function sidewalkNear(d: Pick<CastStageDeps, 'ground' | 'road'>, x: numbe
 export function lampsNear(lamps: readonly { x: number; z: number }[], at: { x: number; z: number }, r = 26): { x: number; z: number }[] {
   return lamps.map((l) => ({ l, d: Math.hypot(l.x - at.x, l.z - at.z) })).filter((q) => q.d < r).sort((a, b) => a.d - b.d).map((q) => q.l);
 }
+
+/**
+ * Where somebody stands to talk under a street lamp at night (look critic): 2 to 4 m from under it, not straight below, for that blackens the eyes, and so that
+ * it lights his face from the front and one side, 30 to 60 degrees off the way he looks at `from`, who comes to him. `on`: the sidewalk there, or null.
+ */
+export function underLamp<T extends { x: number; z: number }>(lamp: { x: number; z: number }, from: { x: number; z: number }, on: (x: number, z: number) => T | null): T | null {
+  let best: T | null = null, top = Infinity;
+  for (const r of [2, 2.6, 3.2, 3.8]) for (let k = 0; k < 16; k++) {
+    const q = on(lamp.x + Math.sin(k * Math.PI / 8) * r, lamp.z + Math.cos(k * Math.PI / 8) * r); if (!q) continue;
+    const off = Math.abs(Math.atan2(Math.sin(Math.atan2(from.x - q.x, from.z - q.z) - Math.atan2(lamp.x - q.x, lamp.z - q.z)), Math.cos(Math.atan2(from.x - q.x, from.z - q.z) - Math.atan2(lamp.x - q.x, lamp.z - q.z)))) * 180 / Math.PI;
+    const bad = Math.max(0, 30 - off, off - 60) + r * 0.5; if (bad < top) { top = bad; best = q; }
+  }
+  return best && top < 40 ? best : null;
+}
+/** a place he is tied to by content: the lamp does not draw him away from it */
+const TIED = /\b(door|doorway|shop|store|stoop|booth|desk|bench|stool|counter|platform)\b/i;
 
 /** the bench a scene is told to be at ('beside a west terrace bench'): one near the place and, first of all, near a lamp, so that he is seen at night */
 export function benchNear(benches: readonly { x: number; z: number }[], lamps: readonly { x: number; z: number }[], at: { x: number; z: number }, r = 36): { x: number; z: number; lamp: { x: number; z: number } | null } | null {
@@ -192,7 +208,9 @@ export function createCastStage(d0: CastStageDeps) {
     // 'at his stand', 'under the streetlight': in the light of the nearest lamp, a step off its post (Earl Poole was a voice out of the dark behind a mailbox)
     // (the light hangs over the roadway: the nearest free sidewalk to it. A post in the middle of the crossing, as at 42nd & 7th, has none: the next lamp)
     const lit = !atBench && s.actors.some((a) => LIT.test(a.person.spot ?? '')) ? lampsNear(d.lamps?.() ?? [], s.at).map((post) => [1, 1.6, 2.3, 3, 3.8].map((r) => Array.from({ length: 16 }, (_, k) => on(post.x + Math.sin(k * Math.PI / 8) * r, post.z + Math.cos(k * Math.PI / 8) * r)).find((q): q is V3 => !!q && !d.street?.taken(q))).find((q) => q)).find((q) => q) : null;
-    const c = stays ? { x: stays.x, y: stays.y, z: stays.z } : lit ? { ...lit } : (beside && sidewalkNear(d, beside.x, beside.z)) ?? sidewalkNear(d, s.at.x, s.at.z, d.crossing?.(s.at.x, s.at.z) ? OFF_CORNER : 0, pl); if (!c) return false;
+    // at night people stop to talk where there is light (Earl, Navarro and Delphine were 15 to 20 m from the nearest lamp, black faces: M3, M9)
+    const bright = !atBench && d.dark?.() && s.actors.every((a) => !!a.person.spot && !TIED.test(a.person.spot)) ? lampsNear(d.lamps?.() ?? [], s.at).map((l) => underLamp(l, pl, (x, z) => { const q = on(x, z); return q && !d.street?.taken(q) ? q : null; })).find((q) => q) ?? null : null;
+    const c = stays ? { x: stays.x, y: stays.y, z: stays.z } : bright ? { ...bright } : lit ? { ...lit } : (beside && sidewalkNear(d, beside.x, beside.z)) ?? sidewalkNear(d, s.at.x, s.at.z, d.crossing?.(s.at.x, s.at.z) ? OFF_CORNER : 0, pl); if (!c) return false;
     // (who is still here from another scene counts too, where he stands now: M6, Tina was put inside Brannock)
     const had: { x: number; z: number }[] = [...actors].filter((a) => a.ch && !a.scene.room && (a.at || a.scene !== s)).map((a) => (a.scene === s ? a.at! : a.ch!.object.position)), free = (q: V3 | null): q is V3 => !!q && !d.street?.taken(q) && had.every((o) => Math.hypot(o.x - q.x, o.z - q.z) > 0.75);
     // a step and a half from one to the next: the driver and Mr. Baek argued across two and a half metres
