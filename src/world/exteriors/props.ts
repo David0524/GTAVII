@@ -44,15 +44,10 @@ export function newsstand(k: Kit, lod: 0 | 1 | 2) {
   k.col = G; k.grime = 0.75; k.strip('paint', [[x0, H - 0.05, z1 + 0.55], [x1, H - 0.05, z1 + 0.55]], [[x0, H - 0.38, z1 + 1.15], [x1, H - 0.38, z1 + 1.15]], true);
   k.strip('paint', [[x0, H - 0.05, z1 + 0.55], [x1, H - 0.05, z1 + 0.55]], [[x0, H - 0.38, z1 + 1.15], [x1, H - 0.38, z1 + 1.15]]);
   if (lod < 2) { k.col = PAINT.steel; k.grime = 0.6; k.bar('paint', [x0 + 0.1, CT + 0.05, z1 + 0.22], [x0 + 0.1, H - 0.36, z1 + 1.1], 0.025); k.bar('paint', [x1 - 0.1, CT + 0.05, z1 + 0.22], [x1 - 0.1, H - 0.36, z1 + 1.1], 0.025); }
-  // magazines (papers atlas, 4×4): clipped up
-  const mag = (mx: number, my: number, mz: number, side: -1 | 0 | 1, t: number, w = 0.26, h = 0.34) => {
-    const [u0, v0] = tile(8 + (t % 8));
-    k.rgb = [1, 1, 1];
-    if (side === 0) { k.uvMap = (sx, y) => [u0 + ((sx - mx) / w) * 0.25, v0 + ((y - my) / h) * 0.25]; k.poly('papers', [[mx, my, mz], [mx + w, my, mz], [mx + w, my + h, mz], [mx, my + h, mz]], [0, 0, 1]); }
-    else { const z = mz; k.uvMap = (_s, y, d) => [u0 + ((side > 0 ? (z + w - d) : (d - z)) / w) * 0.25, v0 + ((y - my) / h) * 0.25];
-      if (side > 0) k.poly('papers', [[mx, my, z + w], [mx, my, z], [mx, my + h, z], [mx, my + h, z + w]], [1, 0, 0]); else k.poly('papers', [[mx, my, z], [mx, my, z + w], [mx, my + h, z + w], [mx, my + h, z]], [-1, 0, 0]); }
-    k.rgb = null; k.uvMap = null;
-  };
+  // magazines: 24 titles in the papers atlas, dealt so that no title lies beside itself; `clear` in a plastic sleeve a little larger than the cover
+  type P3 = [number, number, number]; const cover = (t: number): [number, number, number, number] => { const c = (t * 7) % 24; return [(c % 8) * 128 + 1, 513 + Math.floor(c / 8) * 170, (c % 8) * 128 + 127, 681 + Math.floor(c / 8) * 170]; };
+  const mag = (mx: number, my: number, mz: number, t: number, w = 0.24, h = 0.32) => { if (lod === 0 && t % 6 === 1) { k.rgb = [0.62, 0.65, 0.66]; k.poly('roofkit', [[mx - 0.007, my - 0.007, mz - 0.001], [mx + w + 0.007, my - 0.007, mz - 0.001], [mx + w + 0.007, my + h + 0.014, mz - 0.001], [mx - 0.007, my + h + 0.014, mz - 0.001]], [0, 0, 1]); k.rgb = null; }
+    print(k, [[mx, my, mz], [mx + w, my, mz], [mx + w, my + h, mz], [mx, my + h, mz]], [0, 0, 1], cover(t), 1); };
   // papers: stacks on the counter (each top shows a folded front page), a steel weight bar on each
   const stacks = lod === 2 ? 3 : 7;
   for (let i = 0; i < stacks; i++) {
@@ -63,12 +58,12 @@ export function newsstand(k: Kit, lod: 0 | 1 | 2) {
     k.col = null; k.rgb = [1, 1, 1]; k.uvMap = (s2, _y, d) => [u0 + ((s2 - sx) / (ex - sx)) * 0.25, v0 + ((z1 + 0.24 - d) / 0.36) * 0.25];
     k.poly('papers', [[sx, CT + 0.05 + h, z1 + 0.24], [ex, CT + 0.05 + h, z1 + 0.24], [ex, CT + 0.05 + h, z1 - 0.12], [sx, CT + 0.05 + h, z1 - 0.12]], [0, 1, 0]);
     k.rgb = null; k.uvMap = null;
-    if (lod === 0) { k.col = PAINT.steel; k.grime = 0.5; k.bar('paint', [sx + 0.02, CT + 0.07 + h, z1 + 0.06], [ex - 0.02, CT + 0.07 + h, z1 + 0.06], 0.025); }
+    if (lod === 0) { k.col = [0.075, 0.066, 0.06]; k.grime = 0.8; const wx = (sx + ex) / 2 + ((i % 3) - 1) * 0.03, wy = CT + 0.05 + h; k.box('paint', wx - 0.055, wx + 0.055, wy, wy + 0.028, z1 + 0.03, z1 + 0.075, ['bottom']); k.box('paint', wx - 0.02, wx + 0.02, wy + 0.028, wy + 0.045, z1 + 0.04, z1 + 0.065, ['bottom']); /* an iron weight */ }
   }
   if (lod < 2) {
     let t = 0;
     // inside: the back wall in rows; the vendor's slot (stool, cash box, change dish)
-    for (let r = 0; r < 3; r++) for (let c = 0; c < 8; c++) mag(x0 + 0.1 + c * 0.3, CT + 0.12 + r * 0.36, z0 + 0.06, 0, t++);
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 13; c++) mag(x0 + 0.08 + c * 0.183 + (r % 2) * 0.03, CT + 0.78 - r * 0.29, z0 + 0.06 + r * 0.02 + (c % 2) * 0.006, t++); // racked, each row over the foot of the one above
     k.col = [0.15, 0.1, 0.07]; k.grime = 0.6; k.lathe('paint', [0.5, 0.06, -0.15], UP, [[0.17, 0.62], [0.17, 0.66]], 10, [true, true]); k.bar('paint', [0.5, 0.06, -0.15], [0.5, 0.62, -0.15], 0.05);
     k.col = [0.2, 0.22, 0.2]; k.box('paint', -0.75, -0.45, CT + 0.05, CT + 0.17, z1 - 0.45, z1 - 0.25, []);
     // the side shutters, hinged at the front corners and swung open, their inner faces hung with magazines
@@ -80,23 +75,30 @@ export function newsstand(k: Kit, lod: 0 | 1 | 2) {
       k.strip('paint', bot, top); k.strip('paint', bot, top, true);
       // magazines on the face that looks forward and out
       const nx = -(ez - z1) / sw * sx, nz = (ex - hx) / sw * sx; void nx; void nz;
-      for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
-        const f0 = 0.04 + c * 0.25, f1 = f0 + 0.22, yy = y0 + 0.08 + r * 0.38;
-        const P = (f: number, y: number): [number, number, number] => [hx + (ex - hx) * f + sx * 0.0, y, z1 + (ez - z1) * f + 0.012];
-        const [u0, v0] = tile(8 + ((t++) % 8)); k.rgb = [1, 1, 1];
-        k.uvMap = (s2, y) => [u0 + ((sx > 0 ? (s2 - P(f0, 0)[0]) : (s2 - P(f1, 0)[0])) / Math.abs(P(f1, 0)[0] - P(f0, 0)[0])) * 0.25, v0 + ((y - yy) / 0.34) * 0.25];
-        const q = sx > 0 ? [P(f0, yy), P(f1, yy), P(f1, yy + 0.34), P(f0, yy + 0.34)] : [P(f1, yy), P(f0, yy), P(f0, yy + 0.34), P(f1, yy + 0.34)];
-        k.poly('papers', q, [0, 0, 1]); k.rgb = null; k.uvMap = null;
+      for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) {
+        const f0 = 0.03 + c * 0.235 + (r % 2) * 0.02, f1 = f0 + 0.28, yy = y1 - 0.42 - r * 0.33, o = 0.006 + (c % 2) * 0.006 + r * 0.004, P = (f: number, y: number): P3 => [hx + (ex - hx) * f, y, z1 + (ez - z1) * f + o];
+        print(k, sx > 0 ? [P(f0, yy), P(f1, yy), P(f1, yy + 0.36), P(f0, yy + 0.36)] : [P(f1, yy), P(f0, yy), P(f0, yy + 0.36), P(f1, yy + 0.36)], [0, 0, 1], cover(t++), 1);
       }
     }
     // a line of magazines hung on clips across the opening
     k.col = PAINT.steel; k.grime = 0.5; k.bar('paint', [x0 + 0.05, H - 0.2, z1 - 0.02], [x1 - 0.05, H - 0.2, z1 - 0.02], 0.008);
-    for (let c = 0; c < 8; c++) { const mx = x0 + 0.12 + c * 0.3; mag(mx, H - 0.56, z1 - 0.01, 0, t++, 0.24, 0.32); if (lod === 0) { k.col = [0.6, 0.5, 0.35]; k.box('paint', mx + 0.1, mx + 0.14, H - 0.25, H - 0.17, z1 - 0.03, z1 + 0.005, []); } }
+    for (let c = 0; c < 8; c++) { const mx = x0 + 0.12 + c * 0.3; mag(mx, H - 0.56, z1 - 0.01, t++); if (lod === 0) { k.col = [0.6, 0.5, 0.35]; k.box('paint', mx + 0.1, mx + 0.14, H - 0.25, H - 0.17, z1 - 0.03, z1 + 0.005, []); } }
     // tin signs on the outside: back and both sides
     plate(k, 9, x0 + 0.5, 0.5, 1.0, 1.5, z0 - 0.03, -1);
     // bills pasted over one another on the back and both sides, the last ones torn; the city's permit plate riveted by the back's edge
     pasted(k, (s, y, o) => [-s, y, z0 - 0.016 - o], [0, 0, -1], W, lod === 0 ? 13 : 9, 1); pasted(k, (s, y, o) => [x1 + 0.016 + o, y, -s], [1, 0, 0], D, lod === 0 ? 7 : 5, 2); pasted(k, (s, y, o) => [x0 - 0.016 - o, y, s], [-1, 0, 0], D, lod === 0 ? 7 : 5, 3);
     print(k, [[-0.93, 1.9, z0 - 0.02], [-1.19, 1.9, z0 - 0.02], [-1.19, 2.03, z0 - 0.02], [-0.93, 2.03, z0 - 0.02]], [0, 0, -1], [864, 272, 1024, 352], 0.8);
+    // front pages hung over the counter's front, headline out
+    for (let i = 0; i < 6; i++) { const a = x0 + 0.1 + i * 0.41, q = (i * 3 + 1) % 4; print(k, [[a, 0.5, z1 + 0.024], [a + 0.37, 0.5, z1 + 0.024], [a + 0.37, 0.865, z1 + 0.024], [a, 0.865, z1 + 0.024]], [0, 0, 1], [q * 256 + 1, 1, q * 256 + 255, 253], 0.86); }
+    // on the counter's back half: candy, gum and cigars in their open boxes, the change dish, a transistor radio with its aerial out
+    k.col = Gd; k.grime = 0.8; for (const [a, b] of [[-1.2, -0.2], [0.29, 1.12]]) k.box('paint', a, b, CT + 0.05, CT + 0.17, z1 - 0.31, z1 - 0.135, ['bottom']); // a step to show them over the papers
+    const y = CT + 0.17, zb = z1 - 0.145, goods: [number, number, P3, P3[]][] = [[-1.18, 0.2, [0.3, 0.05, 0.04], [[0.5, 0.36, 0.06], [0.42, 0.07, 0.05]]], [-0.95, 0.2, [0.05, 0.1, 0.26], [[0.55, 0.53, 0.48], [0.1, 0.3, 0.42]]], [-0.72, 0.18, [0.45, 0.33, 0.06], [[0.1, 0.32, 0.12], [0.5, 0.48, 0.42]]], [0.62, 0.24, [0.22, 0.12, 0.05], [[0.12, 0.062, 0.03], [0.14, 0.075, 0.036]]], [0.9, 0.2, [0.5, 0.47, 0.4], [[0.4, 0.06, 0.12], [0.06, 0.16, 0.34]]]];
+    for (const [gx, gw, box, bars] of goods) { k.grime = 0.9; k.col = box; k.box('roofkit', gx, gx + gw, y, y + 0.035, zb - 0.13, zb, ['bottom']); k.strip('roofkit', [[gx, y + 0.035, zb - 0.13], [gx + gw, y + 0.035, zb - 0.13]], [[gx, y + 0.14, zb - 0.16], [gx + gw, y + 0.14, zb - 0.16]]); const n = lod === 0 ? 6 : 1, s = (gw - 0.02) / n; for (let i = 0; i < n; i++) { k.col = bars[i % 2]; k.box('roofkit', gx + 0.01 + i * s, gx + 0.006 + (i + 1) * s, y + 0.035, y + 0.05 + (i % 3) * 0.004, zb - 0.12, zb - 0.008, ['bottom']); } }
+    k.col = [0.3, 0.31, 0.31]; k.lathe('paint', [0.4, y, zb - 0.02], UP, [[0.05, 0], [0.085, 0.018], [0.08, 0.018], [0.045, 0.004]], lod === 0 ? 14 : 8, [false, true]); if (lod === 0) { k.col = [0.34, 0.33, 0.3]; for (let i = 0; i < 7; i++) { const a = i * 2.4, r = 0.012 + i * 0.005; k.lathe('paint', [0.4 + Math.cos(a) * r, y + 0.005 + (i % 3) * 0.002, zb - 0.02 + Math.sin(a) * r], UP, [[0.011, 0], [0.011, 0.002]], 7, [false, true]); } }
+    { const a = -0.42, b = -0.24, z = zb - 0.1; k.col = [0.4, 0.37, 0.3]; k.box('roofkit', a, b, y, y + 0.115, z - 0.045, z, ['bottom']); k.col = [0.035, 0.035, 0.035]; k.box('roofkit', a + 0.01, a + 0.105, y + 0.012, y + 0.103, z, z + 0.002, ['back']); k.col = [0.55, 0.53, 0.45]; k.box('roofkit', a + 0.115, b - 0.01, y + 0.07, y + 0.1, z, z + 0.002, ['back']); k.col = [0.3, 0.05, 0.04]; k.lathe('roofkit', [b - 0.035, y + 0.036, z], [0, 0, 1], [[0.018, 0], [0.018, 0.012]], 9, [false, true]); k.col = PAINT.steel; k.bar('paint', [a + 0.015, y + 0.11, z - 0.03], [a - 0.13, y + 0.42, z - 0.05], 0.004); }
+    // forty thousand elbows: the counter's lip rubbed through to bare metal, in runs that thin out at both ends
+    for (let i = 0; i < (lod === 0 ? 11 : 4); i++) { const f = (n: number) => Math.abs(Math.sin(i * 12.9 + n * 4.1) * 43758.5) % 1, n = lod === 0 ? 11 : 4, a = x0 + (i / n) * W + f(1) * 0.1, l = 0.08 + f(2) * 0.16, zf = z1 + 0.2812, t = CT + 0.0505, m = 0.17 + f(3) * 0.07, e = Math.min(x1 + 0.02, a + l);
+      k.col = [m, m * 0.98, m * 0.94]; k.grime = 1; k.poly('paint', [[a, t - 0.003, zf], [a + l * 0.3, t - 0.006 - f(4) * 0.014, zf], [a + l * 0.65, t - 0.005 - f(5) * 0.018, zf], [e, t - 0.002, zf], [e - l * 0.1, t, zf], [a + l * 0.1, t, zf]], [0, 0, 1]); k.poly('paint', [[a + l * 0.1, t, zf], [e - l * 0.1, t, zf], [a + l * 0.7, t, zf - 0.012 - f(6) * 0.03], [a + l * 0.35, t, zf - 0.01 - f(7) * 0.02]], [0, 1, 0]); }
     // the seller's lamp: a bulb in a tin shade on its cord from the awning. What prints at full white here hangs in its light (nodes.ts, standLamp)
     k.col = [0.03, 0.03, 0.03]; k.bar('paint', [0.15, H - 0.05, z1 + 0.18], [0.15, H - 0.24, z1 + 0.18], 0.008); k.col = [0.05, 0.13, 0.08]; k.lathe('paint', [0.15, H - 0.33, z1 + 0.18], UP, [[0.13, 0], [0.11, 0.03], [0.04, 0.09], [0.025, 0.11]], lod === 0 ? 16 : 9, [false, true]);
     for (const a of [0, Math.PI / 2]) { const c = Math.cos(a) * 0.032, s = Math.sin(a) * 0.032, q: [number, number, number][] = [[0.15 - c, H - 0.37, z1 + 0.18 - s], [0.15 + c, H - 0.37, z1 + 0.18 + s], [0.15 + c, H - 0.3, z1 + 0.18 + s], [0.15 - c, H - 0.3, z1 + 0.18 - s]]; print(k, q, [s, 0, c], [968, 456, 1016, 504], 1); print(k, [q[1], q[0], q[3], q[2]], [-s, 0, -c], [968, 456, 1016, 504], 1); }

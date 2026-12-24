@@ -1,8 +1,8 @@
 """Newsstand print atlas (1024x1024, painted at twice that): front pages, wall posters, magazine covers for the 1974 newsstand.
   row 0        four folded front pages (256 each): the game's parody mastheads, headlines from content/newspapers.json
   row 1        six wall bills (144 x 224 each, left to right, from x 0), then x 864: the city's permit plate (160 x 80), a bulb (64 x 64 at 960, 448)
-  rows 2, 3    eight magazine covers (256 each; hung 0.26 x 0.34 m, so drawn tall and squeezed)
-Titles are invented generics. The photographs are the game's own pictures (shots/), printed in dots. Fonts: DejaVu, FreeFont, Liberation.
+  from y 512   24 magazine covers, 128 x 170 each, eight across and three down
+Titles are invented generics. The photographs are the game's own pictures of its streets, cars and horses (shots/), printed in dots; no portraits. Fonts: DejaVu, FreeFont, Liberation.
 The covers' half of the picture is lit by the seller's lamp after dusk (nodes.ts, `standLamp`).
   python3 -I tools/exteriors/papers.py  ->  public/textures/exteriors/signs/papers.png, then npx tsx tools/exteriors/atlasKtx2.ts"""
 import json, os
@@ -48,17 +48,16 @@ def broadsheet(k, name, head):
     for c in range(4): t = y + (166 if c in (1, 2) else 8); lines(d, 16 + c * 122, t, 112, (505 - t) // 8, 8, (112, 107, 96), 3)
     return im
 def cover(title, k, paper, ink, art, says, price='50c', strip=None):
-    W, H = 520, 680; im = Image.new('RGB', (W, H), paper); art(im); d = ImageDraw.Draw(im)
-    if strip: d.rectangle([0, 0, W, 132], fill=strip)
-    word(im, title, k, 18, 24, W - 36, 92, ink, (20, 18, 18) if not strip else None)
-    d.text((22, 122 if not strip else 136), 'JULY 1974', font=font('sans', 17), fill=ink); d.text((W - 66, 122 if not strip else 136), price.replace('c', '\u00a2'), font=font('sans', 24), fill=ink)
-    for x, y, s, z, col in says:
-        for i, l in enumerate(s.split('/')): d.text((x + 2, y + i * z * 1.05 + 2), l, font=font('sans', z), fill=(20, 18, 18)); d.text((x, y + i * z * 1.05), l, font=font('sans', z), fill=col)
-    a = np.asarray(im, float); y, x = np.mgrid[0:H, 0:W]; a *= (1 - 0.18 * np.exp(-x / 9.0) - 0.10 * (np.abs(x - 26) < 2))[..., None]; return Image.fromarray(np.clip(a * 0.9 + 10, 0, 255).astype('uint8')).resize((512, 512), Image.LANCZOS)
+    W, H = 512, 680; im = Image.new('RGB', (W, H), paper); art(im); d = ImageDraw.Draw(im)
+    if strip: d.rectangle([0, 0, W, 138], fill=strip)
+    word(im, title, k, 16, 18, W - 32, 100, ink, (20, 18, 18) if not strip else None); d.text((W - 92, 138 if strip else 122), price.replace('c', '\u00a2'), font=font('sans', 38), fill=ink if strip != ink else WHITE)
+    for x, y, t, z, col in says:
+        for i, l in enumerate(t.split('/')): d.text((x + 3, y + i * z * 1.05 + 3), l, font=font('sans', z), fill=(20, 18, 18)); d.text((x, y + i * z * 1.05), l, font=font('sans', z), fill=col)
+    a = np.asarray(im, float); y, x = np.mgrid[0:H, 0:W]; a *= (1 - 0.2 * np.exp(-x / 9.0) - 0.10 * (np.abs(x - 26) < 2))[..., None]; return Image.fromarray(np.clip(a * 0.9 + 10, 0, 255).astype('uint8')).resize((256, 340), Image.LANCZOS)
 def pic(path, box, **o): return lambda im: im.paste(photo(path, box, *im.size, **o), (0, 0))
 WHITE, YEL, RED = (240, 235, 220), (240, 205, 70), (196, 44, 34)
 def tv(im):
-    d = ImageDraw.Draw(im); d.rounded_rectangle([50, 230, 470, 560], 24, fill=(92, 58, 34)); d.rounded_rectangle([72, 252, 372, 538], 40, fill=(20, 20, 22)); im.paste(photo('characters/47_ict_pool.jpg', (1440, 0, 1680, 250), 270, 256, 1.5, 0.2, 1.1, ((24, 34, 50), (190, 215, 235))), (87, 267))
+    d = ImageDraw.Draw(im); d.rounded_rectangle([50, 230, 470, 560], 24, fill=(92, 58, 34)); d.rounded_rectangle([72, 252, 372, 538], 40, fill=(20, 20, 22)); [d.rectangle([92 + i * 37, 272, 128 + i * 37, 518], fill=c) for i, c in enumerate([(200, 200, 196), (190, 180, 40), (50, 170, 180), (50, 150, 60), (170, 50, 150), (180, 44, 40), (40, 50, 150)])]
     for y in (290, 370): d.ellipse([392, y, 450, y + 58], fill=(196, 188, 168)); d.line([421, y + 29, 421, y + 5], fill=(40, 38, 36), width=5)
     for i in range(7): d.line([394, 452 + i * 12, 450, 452 + i * 12], fill=(40, 28, 20), width=4)
     d.line([240, 230, 160, 160], fill=(170, 168, 160), width=5); d.line([270, 230, 370, 165], fill=(170, 168, 160), width=5)
@@ -76,19 +75,55 @@ def pie(im):
     d.ellipse([60, 200, 470, 580], fill=(196, 196, 190)); d.ellipse([78, 214, 452, 562], fill=(150, 88, 34)); d.ellipse([106, 240, 424, 536], fill=(110, 26, 30)); c = Image.new('L', im.size, 0); e = ImageDraw.Draw(c); e.ellipse([98, 232, 432, 544], fill=255); g = Image.new('L', im.size, 0); h = ImageDraw.Draw(g)
     for i in range(-3, 4): h.line([265 + i * 54 - 160, 230, 265 + i * 54 + 160, 550], fill=255, width=22); h.line([265 + i * 54 + 160, 230, 265 + i * 54 - 160, 550], fill=255, width=22)
     im.paste(Image.new('RGB', im.size, (206, 150, 72)), (0, 0), Image.fromarray(np.minimum(np.asarray(c), np.asarray(g))))
+def ball(im): d = ImageDraw.Draw(im); d.ellipse([80, 190, 432, 542], fill=(226, 220, 204)); [d.arc([80 + x, 170, 432 + x, 562], a, b, fill=RED, width=7) for x, a, b in ((-230, -48, 48), (230, 132, 228))]; [d.line([238 - 40 * abs(np.cos(t)) - 24, 366 + 150 * np.sin(t), 238 - 40 * abs(np.cos(t)) + 0, 366 + 150 * np.sin(t) + 8], fill=RED, width=4) for t in np.linspace(-1.2, 1.2, 0)]
+def curtain(im): v = np.asarray(im, float); x = np.arange(512); f = (0.62 + 0.38 * np.sin(x * 0.16 + 0.9 * np.sin(x * 0.02)))[None, :, None]; im.paste(Image.fromarray((v * f).astype('uint8'))); d = ImageDraw.Draw(im); d.polygon([(256, 200), (140, 690), (372, 690)], fill=(236, 214, 150)); star(d, 256, 330, 84, YEL)
+def star(d, x, y, r, c, n=5): d.polygon([(x + np.sin(i * np.pi / n) * (r if i % 2 == 0 else r * 0.42), y - np.cos(i * np.pi / n) * (r if i % 2 == 0 else r * 0.42)) for i in range(2 * n)], fill=c)
+def key(im): d = ImageDraw.Draw(im); d.polygon([(256, 150), (20, 690), (492, 690)], fill=(150, 40, 34)); d.ellipse([176, 240, 316, 380], outline=(222, 190, 90), width=30); d.line([246, 376, 246, 600], fill=(222, 190, 90), width=28); [d.line([246, y, 316, y], fill=(222, 190, 90), width=24) for y in (536, 588)]
+def grid(im): d = ImageDraw.Draw(im); [d.rectangle([40 + i * 54, 160 + j * 54, 92 + i * 54, 212 + j * 54], fill=(24, 24, 24) if (i * 7 + j * 3 + i * j) % 5 == 0 else (236, 232, 220)) for i in range(8) for j in range(8)]
+def saturn(im): d = ImageDraw.Draw(im); [d.point((int(x), int(y)), fill=WHITE) or d.ellipse([x, y, x + 5, y + 5], fill=WHITE) for x, y in rng.integers(0, 680, (60, 2)) if x < 500]; d.ellipse([146, 250, 366, 470], fill=(216, 160, 84)); d.arc([50, 300, 462, 420], -28, 208, fill=(236, 206, 150), width=16)
+def fish(im): d = ImageDraw.Draw(im); d.polygon([(400, 380), (480, 300), (480, 460)], fill=(150, 160, 120)); d.ellipse([50, 280, 430, 480], fill=(176, 184, 140)); d.ellipse([50, 380, 430, 480], fill=(214, 206, 176)); d.ellipse([96, 340, 126, 370], fill=(24, 24, 24)); [d.ellipse([x, y, x + 14, y + 14], fill=(170, 70, 60)) for x, y in zip(range(160, 400, 24), [330, 350, 320, 345, 360, 325, 350, 335, 360, 340])]
+def knit(im): d = ImageDraw.Draw(im); cs = [(196, 90, 44), (226, 200, 150), (110, 60, 40), (90, 130, 110)]; [d.line([(x, 170 + j * 34 + (22 if (x // 32) % 2 else 0)) for x in range(-16, 560, 32)], fill=cs[j % 4], width=24) for j in range(16)]
+def chess(im): d = ImageDraw.Draw(im); [d.rectangle([i * 64, 170 + j * 64, i * 64 + 64, 234 + j * 64], fill=(210, 196, 160) if (i + j) % 2 else (70, 46, 34)) for i in range(8) for j in range(8)]; d.ellipse([196, 270, 316, 390], fill=(20, 20, 20)); d.polygon([(256, 340), (170, 610), (342, 610)], fill=(20, 20, 20)); d.rectangle([150, 590, 362, 640], fill=(20, 20, 20))
+def record(im): d = ImageDraw.Draw(im); [d.ellipse([256 - r, 390 - r, 256 + r, 390 + r], fill=c) for r, c in ((220, (18, 18, 20)), (200, (30, 30, 32)), (180, (18, 18, 20)), (150, (32, 32, 34)), (120, (18, 18, 20)), (78, (214, 120, 40)), (10, (18, 18, 20)))]
+def coins(im): d = ImageDraw.Draw(im); [(d.ellipse([x, y, x + 130, y + 44], fill=(196, 156, 60)), d.ellipse([x + 5, y - 6, x + 125, y + 34], fill=(226, 190, 90))) for x, n in ((60, 3), (200, 6), (340, 10)) for y in range(560, 560 - n * 30, -30)]
+def sail(im): d = ImageDraw.Draw(im); d.rectangle([0, 470, 512, 680], fill=(30, 80, 110)); d.polygon([(250, 170), (250, 480), (90, 480)], fill=WHITE); d.polygon([(266, 220), (266, 480), (400, 480)], fill=(206, 80, 50)); d.polygon([(80, 492), (430, 492), (380, 550), (130, 550)], fill=(90, 50, 30))
+def atom(im):
+    d = ImageDraw.Draw(im)
+    for a in (0, 1.05, 2.1): t = np.linspace(0, 6.3, 80); x, y = 200 * np.cos(t), 70 * np.sin(t); d.line([(256 + p * np.cos(a) - q * np.sin(a), 390 + p * np.sin(a) + q * np.cos(a)) for p, q in zip(x, y)], fill=(236, 214, 120), width=9)
+    d.ellipse([222, 356, 290, 424], fill=RED)
+def flower(im): d = ImageDraw.Draw(im); d.line([256, 400, 256, 690], fill=(60, 110, 50), width=20); [d.ellipse([256 + 130 * np.cos(t) - 40, 360 + 130 * np.sin(t) - 40, 256 + 130 * np.cos(t) + 40, 360 + 130 * np.sin(t) + 40], fill=(232, 180, 40)) for t in np.linspace(0, 6.283, 17)]; d.ellipse([166, 270, 346, 450], fill=(80, 48, 26))
+def truck(im): d = ImageDraw.Draw(im); d.rectangle([0, 520, 512, 680], fill=(120, 84, 50)); d.rectangle([30, 250, 330, 500], fill=(214, 208, 192)); [d.line([x, 256, x, 496], fill=(150, 146, 134), width=5) for x in range(60, 330, 34)]; d.polygon([(340, 330), (430, 330), (484, 410), (484, 500), (340, 500)], fill=(40, 84, 60)); d.polygon([(366, 346), (420, 346), (456, 404), (366, 404)], fill=(40, 48, 56)); [(d.ellipse([x, 460, x + 88, 548], fill=(22, 22, 22)), d.ellipse([x + 26, 486, x + 62, 522], fill=(170, 168, 160))) for x in (70, 190, 380)]
+def shoe(im): d = ImageDraw.Draw(im); d.arc([116, 180, 396, 560], 140, 400, fill=(196, 190, 176), width=58); [d.ellipse([256 + 112 * np.cos(t) - 8, 370 + 162 * np.sin(t) - 8, 256 + 112 * np.cos(t) + 8, 370 + 162 * np.sin(t) + 8], fill=(40, 28, 20)) for t in (2.75, 3.3, 3.9, 5.5, 6.1, 6.7)]
+N = (22, 40, 74); T = lambda s, c=WHITE, y=560, z=52: [(24, y, s, z, c)]
 covers = [
-    cover('SNAPSHOT', 'sans', (120, 30, 28), WHITE, pic('characters/47_ict_pool.jpg', (1365, 0, 1695, 355), bright=1.35), [(24, 520, 'THE MAN WHO/SAID NO', 40, WHITE), (24, 620, 'Pictures of a hot summer', 24, YEL)], '40c', (170, 34, 30)),
-    cover('SCREEN GOSSIP', 'black', (40, 70, 140), YEL, pic('characters/23_hair_women.jpg', (440, 165, 610, 390), bright=1.25, sat=1.3), [(24, 500, '"I NEVER/LEFT HIM"', 42, WHITE), (24, 610, 'Who wept at the pier', 25, YEL)]),
-    cover('BALLPARK & RING', 'slant', (30, 100, 56), WHITE, pic('characters/47_ict_pool.jpg', (690, 440, 1010, 760), bright=1.15), [(24, 540, 'TEN ROUNDS,/NO QUARTER', 42, YEL)], '60c'),
-    cover('HOME & HEARTH', 'serif', (222, 212, 186), (150, 40, 34), pie, [(24, 596, 'A PIE FOR THE FOURTH', 34, WHITE)], '35c', (226, 216, 190)),
-    cover('CAR & ROAD', 'slant', (54, 54, 58), YEL, pic('vehicles/turntable_bancroft.jpg', (930, 470, 1470, 880), bright=1.35), [(24, 520, '18 FEET OF CAR,/9 MILES A GALLON', 38, WHITE), (24, 616, 'We drive it anyway', 25, YEL)], '75c'),
-    cover('TV GLUED', 'black', (176, 56, 100), WHITE, tv, [(60, 590, 'WHAT TO WATCH/WHEN IT IS TOO HOT', 34, YEL)], '15c'),
-    cover('TRUE PRECINCT', 'serif', (90, 22, 22), YEL, pic('characters/board_148_stitch_gate.jpg', (0, 1092, 398, 1408), mono=((18, 14, 16), (226, 196, 150)), bright=0.95, con=1.4), [(24, 500, 'THE BODY/IN ROOM 9', 46, WHITE), (24, 612, 'He kept the key', 26, YEL)], '50c'),
-    cover('POPULAR GADGETS', 'sans', (32, 112, 130), WHITE, radio, [(24, 606, 'BUILD IT IN A WEEKEND', 34, YEL)], '60c'),
+    cover('SNAPSHOT', 'sans', (120, 30, 28), WHITE, pic(*STREETS[2], bright=1.5, sat=1.4), T('HOT TOWN'), '40c', (170, 34, 30)),
+    cover('SCREEN GOSSIP', 'black', (130, 26, 54), YEL, curtain, T('WHO LEFT EARLY?', WHITE, 590, 44)),
+    cover('BALLPARK', 'slant', (30, 100, 56), WHITE, ball, T('LONG SEASON', YEL, 580), '60c'),
+    cover('HOME & HEARTH', 'serif', (222, 212, 186), (150, 40, 34), pie, T('PIE FOR THE 4TH', WHITE, 596, 48), '35c', (226, 216, 190)),
+    cover('CAR & ROAD', 'slant', (54, 54, 58), YEL, pic('vehicles/turntable_bancroft.jpg', (930, 470, 1470, 880), bright=1.35), T('9 MILES/A GALLON'), '75c'),
+    cover('TV GLUED', 'black', (176, 56, 100), WHITE, tv, T('RERUNS!', YEL, 590, 60), '15c'),
+    cover('TRUE PRECINCT', 'serif', (52, 16, 18), YEL, key, T('ROOM 9', WHITE, 610)),
+    cover('GADGETS', 'sans', (32, 112, 130), WHITE, radio, T('BUILD IT', YEL, 606), '60c'),
+    cover('TRUCK & HAUL', 'slant', (206, 170, 96), (40, 60, 44), truck, T('55 IS SLOW', (40, 60, 44), 590), '75c'),
+    cover('TWO WHEELS', 'slant', (190, 80, 30), WHITE, pic('vehicles/bikes.jpg', (0, 0, 460, 330), bright=1.25, sat=1.3), T('RIDE EAST', YEL)),
+    cover('PADDOCK', 'serif', (90, 60, 36), WHITE, shoe, T('SURE THINGS', YEL, 600), '75c'),
+    cover('FIRE & RESCUE', 'sans', (150, 30, 24), WHITE, pic('vehicles/turntable_ladder.jpg', (0, 0, 800, 450), bright=1.3, sat=1.3), T('LADDER 24', YEL)),
+    cover('CROSSWORDS', 'sans', (224, 180, 60), (30, 30, 34), grid, T('100 NEW', (30, 30, 34), 604), '25c'),
+    cover('STARGAZER', 'serif', (52, 30, 84), YEL, saturn, T('BLAME SATURN', WHITE, 580, 48)),
+    cover('ROD & CREEL', 'serif', (44, 98, 96), WHITE, fish, T('THIS BIG', YEL, 560, 64), '60c'),
+    cover('STITCH', 'black', (232, 222, 200), (120, 50, 34), knit, [], '35c', (232, 222, 200)),
+    cover('CITY LIVING', 'sans', N, WHITE, pic(*STREETS[3], bright=1.7, sat=1.5), T('LOFTS: $90', YEL), '75c'),
+    cover('CHESS', 'serif', (60, 80, 60), WHITE, chess, [], '75c', (44, 66, 50)),
+    cover('JAZZ NOTES', 'slant', (26, 74, 120), YEL, record, [], '$1'),
+    cover('MONEY TALK', 'serif', (40, 82, 60), WHITE, coins, T('IT SHRANK', YEL, 190, 60), '75c'),
+    cover('SAILS', 'slant', (140, 184, 200), N, sail, T('JULY WIND', WHITE, 590), '$1'),
+    cover('SCIENCE NOW', 'sans', (24, 28, 52), WHITE, atom, T('HOW HOT?', YEL, 590), '75c'),
+    cover('GARDEN GATE', 'serif', (150, 184, 150), (70, 40, 26), flower, [], '35c'),
+    cover('CAB DRIVER', 'black', (30, 30, 32), YEL, pic('vehicles/turntable_bancroft.jpg', (0, 0, 800, 450), bright=1.3, sat=1.3), T('MEN, METERS', WHITE, 590, 46), '40c'),
 ]
 pages = [tabloid(0, heads[0]), broadsheet(1, 'The Manhattan Tomes', heads[4]), tabloid(3, heads[2]), broadsheet(2, 'Manhattan Evening Dispatch', heads[5])]
 for i, p in enumerate(pages): img.paste(p, (i * 512, 0))
-for i, p in enumerate(covers): img.paste(p, ((i % 4) * 512, 1024 + (i // 4) * 512))
+for i, p in enumerate(covers): img.paste(p, ((i % 8) * 256, 1024 + (i // 8) * 340))
 # bills: 288 x 448, two inks on cheap stock, creased, rained on, one corner lost to the next man's paste
 def bill(paper, rows, art=None):
     im = Image.new('RGB', (288, 448), paper); d = ImageDraw.Draw(im)
@@ -98,7 +133,8 @@ def bill(paper, rows, art=None):
     a *= (0.80 + 0.26 * n)[..., None]; a = a * 0.86 + np.array([150, 138, 112]) * 0.14
     for c in (rng.integers(60, 220), rng.integers(230, 400)): a *= (1 - 0.22 * np.exp(-np.abs((y - c) + 0.05 * (x - 144)) / 2.0))[..., None]
     run = np.exp(-((x - rng.integers(40, 250)) / 14.0) ** 2) * np.clip((y - 120) / 330, 0, 1); a *= (1 - 0.35 * run)[..., None]; return Image.fromarray(np.clip(a, 0, 255).astype('uint8'))
-def two(im, d): im.paste(photo('characters/47_ict_pool.jpg', (690, 440, 1010, 760), 124, 150, 1.0, 0, 1.4, ((30, 26, 26), (226, 206, 150)), 0.25), (14, 150)); im.paste(photo('characters/47_ict_pool.jpg', (690, 0, 1010, 350), 124, 150, 1.6, 0, 1.4, ((30, 26, 26), (226, 206, 150)), 0.25), (150, 150))
+def two(im, d): # a pair of gloves on their laces
+    for x, f in ((44, 1), (156, -1)): d.ellipse([x, 170, x + 88, 268], fill=(160, 34, 28)); d.ellipse([x + (58 if f > 0 else -10), 206, x + (98 if f > 0 else 30), 262], fill=(130, 26, 22)); d.rectangle([x + 14, 254, x + 74, 298], fill=(190, 60, 44)); d.line([x + 44, 172, 144, 146], fill=(40, 34, 30), width=5)
 def disc(im, d): [d.ellipse([144 - r, 200 - r, 144 + r, 200 + r], outline=(236, 214, 70), width=5) for r in range(14, 92, 14)]
 def house(im, d): im.paste(photo(*STREETS[1], 256, 130, 1.8, 0, 1.4, ((26, 40, 34), (206, 214, 180)), 0.2), (16, 178))
 DK = (34, 30, 30); bills = [
