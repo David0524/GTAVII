@@ -16,15 +16,31 @@
       "id": "o1",
       "type": "dialogue",
       "text": "A milliner's shriek",
-      "script": "dlg.enc_hat_wind_1"
+      "script": "dlg.enc_hat_wind_1",
+      "place": "W 39th St & 6th Ave"
     },
     {
       "id": "o2",
-      "type": "follow",
-      "text": "Chase the hat down 39th",
-      "target": "prop.sample_hat",
-      "keepWithinM": 25,
-      "note": "Gusts carry it 3–8 m every few seconds: a cab roof, an awning, a pushcart. It never leaves the block."
+      "type": "goto",
+      "text": "It blew south. Try the cart on 38th",
+      "to": "W 38th St & 6th Ave, NW corner",
+      "radius": 8,
+      "note": "The hat is never seen flying (nothing draws that): it came down on a food cart a block south."
+    },
+    {
+      "id": "o2b",
+      "type": "dialogue",
+      "text": "The man at the cart",
+      "script": "dlg.enc_hat_wind_3",
+      "onComplete": {
+        "items": [
+          "item.sample_hat"
+        ]
+      },
+      "offstage": [
+        "npc.cart_vendor"
+      ],
+      "place": "W 38th St & 6th Ave, NW corner"
     },
     {
       "id": "o3",
@@ -37,8 +53,9 @@
     {
       "id": "o4",
       "type": "dialogue",
-      "text": "Not a crease",
-      "script": "dlg.enc_hat_wind_2"
+      "text": "Give the milliner her hat",
+      "script": "dlg.enc_hat_wind_2",
+      "place": "W 39th St & 6th Ave"
     }
   ],
   "fail": [],
@@ -52,10 +69,9 @@
   },
   "where": "Millinery showrooms, W 38th–39th St",
   "systems": [
-    "wind",
-    "traffic"
+    "street vendors"
   ],
-  "mobile": "The hat waits on each landing spot for 4 s; grab is a context button.",
+  "mobile": "One short walk and back; no timer.",
   "rank": 76,
   "slice": false,
   "durationMin": 2,
@@ -63,7 +79,8 @@
   "systemic": true,
   "stranger": true,
   "archetypes": [
-    "npc.milliner"
+    "npc.milliner",
+    "npc.cart_vendor"
   ],
   "density": {
     "fills": "6th Ave 37th–40th, the west side of Bryant Park",

@@ -1,0 +1,103 @@
+From 5935110727099944675ff6f1271729e8019c31e9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 15:30:37 +0000
+Subject: [PATCH] Story gap: what UI needs for a "later that week" card; tails
+ that do not mind being followed use sim's oblivious
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01H4ZSJ7ih6pW16fwcDhuHtD
+---
+ src/engine/MissionAgents.ts   |  2 +-
+ src/main.ts                   |  2 ++
+ src/mission/MissionRuntime.ts | 17 +++++++++++++++++
+ src/shared/uiHost.ts          |  4 ++++
+ tests/storyWalk.test.ts       |  7 +++++++
+ 5 files changed, 31 insertions(+), 1 deletion(-)
+
+diff --git a/src/engine/MissionAgents.ts b/src/engine/MissionAgents.ts
+index 5697c15b..2320b656 100644
+--- a/src/engine/MissionAgents.ts
++++ b/src/engine/MissionAgents.ts
+@@ -23,7 +23,7 @@ export function createMissionAgents(sim: AgentSim | null, vclass: (role: string)
+       if (who) { sim.stopAgent!(`${ID}${n}`, 'remove'); held(who, null); }
+       who = s.who; failed = gone = false; n++; // a new handle each time: a late word about the last one is not about this one
+       const role = s.who.startsWith('vehicle_role.');
+-      sim.startAgent!({ id: `${ID}${n}`, role: s.role, body: s.body, x: s.x, z: s.z, route: s.route, noticeM: s.noticeM === 0 ? 0.01 : s.noticeM, // 0 reads as "default" to a sim that uses ||
++      sim.startAgent!({ id: `${ID}${n}`, role: s.role, body: s.body, x: s.x, z: s.z, route: s.route, ...(s.noticeM === 0 ? { oblivious: true, noticeM: 0.01 } : { noticeM: s.noticeM }), // oblivious: sim cd626033 on; the tiny reach is for one before it
+         ...(s.body === 'car' ? { vclass: role ? vclass(s.who) : /cab/.test(s.who) ? 'taxi' : /truck/.test(s.who) ? 'truck' : 'sedan' } : { cast: s.who }) });
+     },
+     state() { if (!who) return null; if (failed) return 'failed'; return gone ? null : view(); },
+diff --git a/src/main.ts b/src/main.ts
+index 3f839557..2d96fde1 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -1307,6 +1307,8 @@ async function main() {
+       return g ? { view: () => g.custodyView() as never, release: (how: string, by?: string) => g.release(how, by) } : undefined;
+     },
+     // Retry (request 20): gameplay's mid-objective save first (put the player back there), else the scripted checkpoint
++    storyGap: () => missions?.storyGap() ?? null,
++    skipToStory: () => { const g = missions?.storyGap(); if (g) { worldClock.date = g.date; worldClock.minutes = g.minutes; } },
+     skipObjective: () => {
+       if (!missions?.canSkip) return;
+       (gp?.g as unknown as { retryCheckpoint?(): boolean } | undefined)?.retryCheckpoint?.();
+diff --git a/src/mission/MissionRuntime.ts b/src/mission/MissionRuntime.ts
+index ca43219f..f2efccfc 100644
+--- a/src/mission/MissionRuntime.ts
++++ b/src/mission/MissionRuntime.ts
+@@ -345,6 +345,23 @@ export class MissionRuntime {
+     return true;
+   }
+ 
++  /**
++   * Nothing of the story can be done today, only from a later day: that day, and the job that opens on it (the earliest).
++   * Null while a story job runs or any is open today, at whatever hour.
++   */
++  storyGap(): { date: string; minutes: number; mission: string } | null {
++    if (this.active) return null;
++    const today = this.host.clock().date, st = this.host.state(); let best: { date: string; minutes: number; mission: string } | null = null;
++    for (const m of this.missions.values()) {
++      if (!isMain(m) || isDone(st.missions[m.id])) continue;
++      const r = m.requires ?? {}, from = r.dateRange?.[0];
++      if (!this.requirementsMet({ ...m, requires: { ...r, dateRange: undefined, timeWindow: undefined } })) continue;
++      if (!from || from <= today) return null;
++      if (!best || from < best.date) best = { date: from, minutes: r.timeWindow ? hm(r.timeWindow[0]) : 9 * 60, mission: m.id };
++    }
++    return best;
++  }
++
+   /** The date the calendar may not pass (worldClock.nextPinnedDate): the earliest last day of a story job still to do. */
+   pinnedDate(): string | null {
+     const st = this.host.state(); let d: string | null = null;
+diff --git a/src/shared/uiHost.ts b/src/shared/uiHost.ts
+index 1b51f19f..8726a668 100644
+--- a/src/shared/uiHost.ts
++++ b/src/shared/uiHost.ts
+@@ -334,6 +334,10 @@ export interface UiHost {
+   retryCheckpoint?(): void;
+   /** missionEnd's `canSkip`: restore as Retry does, then carry on from the objective after the one that kept failing. */
+   skipObjective?(): void;
++  /** the player is ahead of the story: nothing of it is open before `date` (YYYY-MM-DD). Null: something is, or a job is on */
++  storyGap?(): { date: string; minutes: number; mission: string } | null;
++  /** "Later that week": move the calendar on to that day, to when the next job opens. Does nothing without a gap. */
++  skipToStory?(): void;
+   /** Distance along a ray to the first wall, floor or building (static world only, not people or cars); null if clear.
+    *  Cinematics pull the camera in front of whatever stands between it and the subject. */
+   cameraRay?(o: [number, number, number], dir: [number, number, number], max: number): number | null;
+diff --git a/tests/storyWalk.test.ts b/tests/storyWalk.test.ts
+index 8ff8833a..85dde2dc 100644
+--- a/tests/storyWalk.test.ts
++++ b/tests/storyWalk.test.ts
+@@ -104,3 +104,10 @@ test('along the way each lead is paid his own share and gets what the story give
+   assert.equal(w.pay.get('char.delphine_moore')! - base('char.delphine_moore'), MAIN.flatMap((m) => ((m.rewards ?? {}) as R).moneyIf ?? []).filter((x) => x.lead === 'char.delphine_moore' && w.st.flags[x.flag]).reduce((n, x) => n + x.money, 0) * 100);
+   for (const it of ['item.revolver_service', 'item.print_wurtz_nick', 'item.corwin_master_keys']) assert.ok(w.items.includes(it), it);
+ });
++
++test('a player ahead of the calendar is offered the day the story goes on, and it does go on then', () => {
++  const st: NarrativeState = { act: 1, flags: {}, missions: { 'mission.dusk_on_broadway': 'done', 'mission.night_desk': 'done' }, relationships: {} }, clock = { minutes: 600, date: '1974-06-22' };
++  const rt = new MissionRuntime({ player: () => ({ x: 1e6, z: 1e6, lead: 'char.teddy_arce', inCar: false, interior: null }), clock: () => clock, state: () => st } as unknown as MissionHost, places, new Map(MAIN.map((m) => [m.id, structuredClone(m)])), interiors, recs);
++  const g = rt.storyGap(); assert.ok(g && g.date > clock.date, JSON.stringify(g)); clock.date = g.date; clock.minutes = g.minutes; assert.equal(rt.status(g.mission), 'available'); assert.equal(rt.storyGap(), null, 'open today: nothing to skip');
++  clock.minutes = 0; assert.equal(rt.storyGap(), null, 'open later the same day: still nothing to skip');
++});
+-- 
+2.43.0
+

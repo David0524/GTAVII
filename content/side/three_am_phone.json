@@ -22,13 +22,15 @@
       "id": "o2",
       "type": "wait",
       "text": "Wait for the three o'clock ring",
-      "seconds": 30
+      "seconds": 30,
+      "place": "W 33rd St & 8th Ave"
     },
     {
       "id": "o3",
       "type": "dialogue",
       "text": "The caller's first tip",
-      "script": "dlg.side_three_am_phone_1"
+      "script": "dlg.side_three_am_phone_1",
+      "place": "W 33rd St & 8th Ave"
     },
     {
       "id": "o4",
@@ -42,7 +44,15 @@
       "type": "photo",
       "text": "Photograph what the caller named",
       "subject": "npc.carrier_muscle",
-      "minScreenFraction": 0.05
+      "minScreenFraction": 0.05,
+      "at": "W 36th St & 9th Ave, SW corner"
+    },
+    {
+      "id": "o6",
+      "type": "dialogue",
+      "text": "Answer the payphone, 36th & Ninth",
+      "script": "dlg.side_three_am_phone_2",
+      "place": "W 36th St & 9th Ave, SW corner"
     }
   ],
   "fail": [],

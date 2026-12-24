@@ -32,6 +32,9 @@
     "dateRange": [
       "1974-07-26",
       "1974-07-26"
+    ],
+    "missionsDone": [
+      "mission.the_lease"
     ]
   },
   "start": {
@@ -43,14 +46,16 @@
     {
       "id": "o1",
       "type": "dialogue",
-      "text": "The plan, in the dark office",
-      "script": "dlg.m18_plan"
+      "text": "Go over the plan with Eleni, the office",
+      "script": "dlg.m18_plan",
+      "marker": "interior.varelas_office"
     },
     {
       "id": "o2",
       "type": "enter_vehicle",
       "text": "Bring the truck around, W 30th St",
-      "vehicle": "vehicle_role.box_truck"
+      "vehicle": "vehicle_role.box_truck",
+      "place": "loc.varelas_loft"
     },
     {
       "id": "o3",
@@ -72,15 +77,17 @@
     {
       "id": "o4",
       "type": "switch_to",
-      "text": "(Teddy)",
+      "text": "Switch to Teddy",
       "character": "char.teddy_arce",
-      "cut": "transition"
+      "cut": "transition",
+      "at": "loc.varelas_loft"
     },
     {
       "id": "o5",
       "type": "dialogue",
-      "text": "Collection night. Something's wrong.",
-      "script": "dlg.m18_teddy"
+      "text": "Talk to Brannock on the loading dock",
+      "script": "dlg.m18_teddy",
+      "place": "loc.varelas_loft"
     },
     {
       "id": "o6",
@@ -93,7 +100,7 @@
         }
       ],
       "nonLethalAllowed": true,
-      "text": "Villalba's men hijack the bales truck",
+      "text": "Fight Villalba's men off the truck",
       "weapons": [
         "item.revolver_service"
       ],
@@ -101,14 +108,31 @@
         "box trucks",
         "loading dock"
       ],
-      "note": "Converted from the tail (20-min cap). Teddy defends the truck he was sent to collect from. Cops among the targets are ordinary killable police (heat only)."
+      "note": "Converted from the tail (20-min cap). Teddy defends the truck he was sent to collect from. Cops among the targets are ordinary killable police (heat only).",
+      "place": "loc.varelas_loft"
+    },
+    {
+      "id": "o6b",
+      "type": "dialogue",
+      "text": "Talk to Yiannis on the dock",
+      "script": "dlg.m18_after",
+      "requireNoHeat": true,
+      "place": "loc.varelas_loft"
     },
     {
       "id": "o7",
       "type": "switch_to",
-      "text": "(Delphine)",
+      "text": "Switch to Delphine",
       "character": "char.delphine_moore",
-      "cut": "transition"
+      "cut": "transition",
+      "at": "loc.varelas_loft"
+    },
+    {
+      "id": "o7b",
+      "type": "dialogue",
+      "text": "See who's feeding Wurtz",
+      "script": "dlg.m18_delphine",
+      "place": "loc.varelas_loft"
     },
     {
       "id": "o8",
@@ -122,21 +146,39 @@
         "items": [
           "item.print_wurtz_nick"
         ]
-      }
+      },
+      "at": "loc.varelas_loft"
     },
     {
       "id": "o9",
       "type": "switch_to",
-      "text": "(Nick)",
+      "text": "Switch to Nick",
       "character": "char.nick_varelas",
-      "cut": "hard"
+      "cut": "hard",
+      "at": "interior.varelas_vault"
     },
     {
       "id": "o10",
       "type": "dialogue",
-      "text": "Yiannis has counted the vault",
+      "text": "Talk to Yiannis in the vault",
       "script": "dlg.m18_count",
-      "requireNoHeat": true
+      "requireNoHeat": true,
+      "marker": "interior.varelas_vault"
+    },
+    {
+      "id": "o10a",
+      "type": "goto",
+      "text": "Down to the loading dock",
+      "to": "loc.varelas_loft",
+      "radius": 15
+    },
+    {
+      "id": "o10b",
+      "type": "dialogue",
+      "text": "Talk to Miss Moore by the dock door",
+      "script": "dlg.m18_negatives",
+      "requireNoHeat": true,
+      "place": "loc.varelas_loft"
     }
   ],
   "fail": [
@@ -170,7 +212,7 @@
     "o10"
   ],
   "rewards": {
-    "money": 33500,
+    "money": 27500,
     "setFlags": [
       "flag.vault_claim_paid"
     ],
@@ -183,11 +225,11 @@
       "char.delphine_moore/char.nick_varelas": 0
     },
     "moneyByLead": {
-      "char.nick_varelas": 25000,
+      "char.nick_varelas": 19000,
       "char.teddy_arce": 5000,
       "char.delphine_moore": 3500
     },
-    "payNote": "THE HEIST. Nick's insurance claim on the 'missing' coats; Teddy's cut as the collector who saw it; Delphine's price for the negatives."
+    "payNote": "THE HEIST. Nick's $25,000 insurance claim on the 'missing' coats, less the $6,000 he owes from M15; Teddy's cut as the collector who saw it; Nick buys Delphine's negatives. She keeps the prints."
   },
   "npcs": [
     "char.eleni_varelas",

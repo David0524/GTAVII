@@ -1,3 +1,4 @@
+import { GONE } from '../src/interiors/indexFormat';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -8,7 +9,7 @@ const idx = JSON.parse(readFileSync('public/data/interiors/index.json', 'utf8'))
 const signs = planStorefrontSigns(idx);
 
 test('every shop unit wide enough gets a sign with text, none blank (no empty sign slots)', () => {
-  const shops = idx.b.flatMap((b: unknown[]) => (b[14] as number[][]).filter((u) => KIND_SIGNS[idx.kinds[u[0]]] && u[4] >= 2.6));
+  const shops = idx.b.flatMap((b: unknown[]) => (b[14] as number[][]).filter((u) => !(u[11] & GONE) && KIND_SIGNS[idx.kinds[u[0]]] && u[4] >= 2.6));
   assert.equal(signs.length, shops.length);
   assert.ok(signs.length > 3000, `${signs.length} signs`);
   for (const s of signs) assert.ok(s.text.trim().length >= 3 && s.text.length <= 26, `text "${s.text}"`);
@@ -17,7 +18,7 @@ test('every shop unit wide enough gets a sign with text, none blank (no empty si
 
 test('signs sit on the fascia above the storefront glass, within their unit, facing the street', () => {
   let i = 0;
-  for (const b of idx.b as unknown[][]) for (const u of b[14] as number[][]) {
+  for (const b of idx.b as unknown[][]) for (const u of b[14] as number[][]) { if (u[11] & GONE) continue; // filled by a story room
     if (!KIND_SIGNS[idx.kinds[u[0]]] || u[4] < 2.6) continue;
     const s = signs[i++], fh = b[7] as number, winTop = Math.min(groundCeiling(fh) - 0.35, 2.9);
     assert.ok(s.y - s.h / 2 >= u[9] + winTop, 'above the glass');

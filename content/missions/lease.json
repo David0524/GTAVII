@@ -26,6 +26,9 @@
     "dateRange": [
       "1974-08-31",
       "1974-08-31"
+    ],
+    "missionsDone": [
+      "mission.the_ledger"
     ]
   },
   "start": {
@@ -37,8 +40,9 @@
     {
       "id": "o1",
       "type": "dialogue",
-      "text": "Claudette wants a full count",
-      "script": "dlg.m31_count"
+      "text": "Talk to Claudette at the back table",
+      "script": "dlg.m31_count",
+      "marker": "interior.arden_lobby"
     },
     {
       "id": "o2",
@@ -61,25 +65,40 @@
         }
       ],
       "nonLethalAllowed": true,
-      "text": "Lonnie's last try: him and two more",
+      "text": "Fight off Lonnie and his two men",
       "weapons": [
         "item.straight_razor"
       ],
-      "note": "His last try is his biggest (Act 3 curve). Nonlethal is allowed. Cops among the targets are ordinary killable police (heat only)."
+      "note": "His last try is his biggest (Act 3 curve). Nonlethal is allowed. Cops among the targets are ordinary killable police (heat only).",
+      "place": "loc.beauty_shop"
     },
     {
       "id": "o3",
       "type": "dialogue",
-      "text": "Keys, or no keys",
+      "text": "See if the shop is yours",
       "script": "dlg.m31_lease",
-      "requireNoHeat": true
+      "requireNoHeat": true,
+      "place": "loc.beauty_shop"
+    },
+    {
+      "id": "o3b",
+      "type": "goto",
+      "text": "Hanyang House, W 32nd St",
+      "to": "W 32nd St, 5th Ave–Broadway, north side",
+      "radius": 15,
+      "when": {
+        "notFlag": "flag.delphine_shop"
+      }
     },
     {
       "id": "o4",
       "type": "dialogue",
-      "text": "Hanyang House back room",
+      "text": "Talk to Mi-sook in the back room",
       "script": "dlg.m31_kye",
-      "if": "!flag.delphine_shop"
+      "when": {
+        "notFlag": "flag.delphine_shop"
+      },
+      "marker": "interior.hanyang_house"
     }
   ],
   "fail": [

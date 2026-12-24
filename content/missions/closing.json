@@ -26,6 +26,9 @@
     "dateRange": [
       "1974-08-30",
       "1974-08-30"
+    ],
+    "missionsDone": [
+      "mission.the_ledger"
     ]
   },
   "start": {
@@ -37,8 +40,9 @@
     {
       "id": "o1",
       "type": "dialogue",
-      "text": "Eleni, packed or not",
-      "script": "dlg.m30_eleni"
+      "text": "Talk to Eleni by the office door",
+      "script": "dlg.m30_eleni",
+      "marker": "interior.varelas_office"
     },
     {
       "id": "o2",
@@ -50,8 +54,9 @@
     {
       "id": "o3",
       "type": "dialogue",
-      "text": "The deed, if you'll sign it",
-      "script": "dlg.m30_baeks"
+      "text": "Sign the deed at the Baeks', or don't",
+      "script": "dlg.m30_baeks",
+      "place": "loc.baek_wholesale"
     },
     {
       "id": "o4",
@@ -70,8 +75,9 @@
     {
       "id": "o6",
       "type": "dialogue",
-      "text": "Odessa's lobby chair",
-      "script": "dlg.m30_odessa"
+      "text": "Talk to Mrs. Pruitt in her lobby chair",
+      "script": "dlg.m30_odessa",
+      "place": "interior.corwin_lobby"
     }
   ],
   "fail": [

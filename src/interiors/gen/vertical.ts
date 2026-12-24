@@ -119,7 +119,13 @@ function roofTop(c: GenCtx, L: CoreLayout, stairCell: number) {
   // bulkhead cell (indoor), its door to the roof
   const bc = k.cell('bulkhead', [L.x0, y - 0.3, L.zs, L.x1, y + bh, L.ze], L.floors);
   const doorW = 0.9, dx = (L.x0 + L.x1) / 2 - doorW / 2;
-  k.room(L.x0, L.zs, L.x1, L.ze, y, y + bh, { floor: M.concrete, wall: M.brickPainted, ceiling: M.ceilingPlaster }, { z0: [{ s0: dx - L.x0, s1: dx - L.x0 + doorW, y0: y, y1: y + 2.05, depth: 0.25 }] }, { collide: true });
+  // the floor stops where the well starts: it was one slab over the whole compartment, and since floors are solid (10 Dec) it
+  // shut every stair in the city off from its roof. A pipe rail guards the open side
+  { const zf = L.zs + L.landing, e = 0.06, rail = (ax: number, az: number, bx: number, bz: number) => { for (const h of [0.5, 0.95]) k.tube([ax, y + h, az], [bx, y + h, bz], 0.02, M.paintGrey, 6); for (const [px, pz] of [[ax, az], [bx, bz]]) k.tube([px, y, pz], [px, y + 0.95, pz], 0.02, M.paintGrey, 6);
+      k.collider({ c: [(ax + bx) / 2, y + 0.5, (az + bz) / 2], h: [Math.max(0.02, Math.abs(bx - ax) / 2), 0.5, Math.max(0.02, Math.abs(bz - az) / 2)], yaw: 0, cover: true }); };
+    k.floor(L.x0 - e, L.zs - e, L.x1 + e, zf, y, M.concrete); rail(L.x0, zf - 0.03, L.x0 + L.flightW - 0.04, zf - 0.03);
+}
+  k.room(L.x0, L.zs, L.x1, L.ze, y, y + bh, { wall: M.brickPainted, ceiling: M.ceilingPlaster }, { z0: [{ s0: dx - L.x0, s1: dx - L.x0 + doorW, y0: y, y1: y + 2.05, depth: 0.25 }] }, { collide: true });
   k.portalFloor(stairCell, bc, L.x0, L.zs + L.landing, L.x1, L.ze, y);
   k.portalRect(bc, -1, dx, L.zs, dx + doorW, L.zs, y, y + 2.05);
   k.door(`${c.unit.id}:roof`, dx, y, L.zs - 0.05, doorW, 2.05, 0, -1, { cellA: bc, cellB: -1, mat: tint(M.steel, '#5a5a52'), locked: r.chance(0.15) });
@@ -127,7 +133,7 @@ function roofTop(c: GenCtx, L: CoreLayout, stairCell: number) {
   // outdoor roof cell: bulkhead exterior + dressing
   const oc = k.cell('roof', [L.x0 - 12, y - 0.5, -2, L.x1 + 12, y + 12, L.ze + 14], L.floors, true);
   const ext = tint(M.brick, '#5a3a2a'), t = 0.25;
-  k.box(L.x0 - t, y - 0.05, L.zs - t, L.x1 + t, y + bh + 0.1, L.ze + t, ext, { faces: 0b111011 /* no bottom */, occlude: false });
+  k.box(L.x0 - t, y - 0.05, L.zs - t, L.x1 + t, y + bh + 0.1, L.ze + t, ext, { faces: 0b101011 /* no bottom, no front (drawn below, with the door cut in it) */, occlude: false });
   k.box(L.x0 - t - 0.05, y + bh + 0.1, L.zs - t - 0.05, L.x1 + t + 0.05, y + bh + 0.22, L.ze + t + 0.05, M.tar, { occlude: false });
   // the bulkhead exterior box's front face covers the door opening: cut it by drawing the front wall separately
   k.wall(L.x1 + t, L.zs - t, L.x0 - t, L.zs - t, y - 0.05, y + bh + 0.1, ext, 1, [{ s0: L.x1 + t - (dx + doorW), s1: L.x1 + t - dx, y0: y, y1: y + 2.05 }], { collide: false });
@@ -152,7 +158,7 @@ function roofTop(c: GenCtx, L: CoreLayout, stairCell: number) {
   // dressing on the tar: chimney stack, TV antennas, vent pipes, a pigeon coop, beach chairs, clothesline, water tank
   const spots = [[-3.5, 1.5], [3.0, 2.5], [-2.5, 6.5], [4.5, 7.0], [0.5, 9.0], [-5.0, 4.0]].map(([ox, oz]) => [L.x0 + ox, L.zs + oz]);
   const clearOf = (x: number, z: number) => !k.roofKeepOut.some(([a, b, cc, d]) => x > a - 1.8 && x < cc + 1.8 && z > b - 1.8 && z < d + 1.8);
-  const inRoof = (x: number, z: number) => (!c.ring || pointInRing(c.ring, x, z)) && clearOf(x, z);
+  const inRoof = (x: number, z: number) => (!c.ring || pointInRing(c.ring, x, z)) && clearOf(x, z) && !(x > L.x0 - 0.8 && x < L.x1 + 0.8 && z > L.zs - 1.6 && z < L.ze + 0.7);   // nothing inside the stairhead (a chimney stood in the well) or before its door
   const [chx, chz] = spots.find(([x, z]) => inRoof(x, z)) ?? [L.x0 - 1, L.zs + 1];
   if (clearOf(chx, chz)) k.box(chx - 0.5, y, chz - 0.35, chx + 0.5, y + 1.3, chz + 0.35, ext, { collide: true });
   for (let a = 0; a < fr.int(1, 3); a++) { const [x, z] = spots[(a + 1) % spots.length]; if (!inRoof(x, z)) continue; k.cyl(x, y, z, 0.02, 3.2, M.steel, 4, { top: false }); for (let b = 0; b < 5; b++) k.box(x - 0.6 + b * 0.05, y + 2.4 + b * 0.15, z - 0.01, x + 0.6 - b * 0.05, y + 2.42 + b * 0.15, z + 0.01, M.steel, { occlude: false }); }
@@ -352,10 +358,10 @@ function loftFloor(c: GenCtx, rc: [number, number, number, number], y0: number, 
     const ss = { x, z, yaw: Math.PI };
     k.box(x - 0.55, y0, z - 0.3, x + 0.55, y0 + 0.74, z + 0.3, M.woodLight, { collide: 'cover', faces: 0b111000 | 0b000011, occlude: false });
     void ss; k.at(y0, () => P.sewingMachine(k, { x, z, yaw: Math.PI }));
-    if (r.chance(0.35)) k.slot('garment_worker', x, y0, z + 0.65, 0);
+    if (r.chance(0.35)) k.slot('garment_worker', x, y0, z + 0.65, Math.PI);
     k.light(x, y0 + 1.15, z, [1, 0.85, 0.65], 0.25, 'bulb');
   }
-  if (mode !== 'sewing') { const len = Math.min(D - 3, 9); k.at(y0, () => P.cuttingTable(k, { x: rc[0] + W * (mode === 'mixed' ? 0.62 : 0.3), z: rc[1] + 1.5, yaw: -Math.PI / 2 }, len)); k.slot('cutter', rc[0] + W * 0.62 + 1.0, y0, rc[1] + 3, Math.PI / 2); }
+  if (mode !== 'sewing') { const len = Math.min(D - 3, 9); k.at(y0, () => P.cuttingTable(k, { x: rc[0] + W * (mode === 'mixed' ? 0.62 : 0.3), z: rc[1] + 1.5, yaw: -Math.PI / 2 }, len)); k.slot('cutter', rc[0] + W * 0.62 + 1.0, y0, rc[1] + 3, -Math.PI / 2); }
   for (let q = 0; q < r.int(2, 6); q++) { const f2 = { x: rc[0] + r.range(1, W - 2.5), z: rc[3] - r.range(0.8, 2.5), yaw: r.pick([0, Math.PI / 2]) }; k.at(y0, () => P.rollingRack(k, f2, 1.5)); }
   k.at(y0, () => P.payphone(k, { x: wallX + (side === 'x0' ? -0.02 : 0.02), z: dz + 1.6, yaw: side === 'x0' ? Math.PI / 2 : -Math.PI / 2 }));
   // freight elevator gate (decorative) and a time clock by the door
@@ -377,7 +383,7 @@ export function genApartmentLobby(c: GenCtx) {
   P.elevatorDoors(k, { x: (L.x0 + L.x1) / 2, z: L.ze - 0.02, yaw: 0 }, Math.min(1.1, L.x1 - L.x0 - 1));
   P.mailboxes(k, { x: L.x1 - 0.02, z: WALL_T + 1.2, yaw: Math.PI / 2 }, 6, 4);
   P.mirror(k, { x: L.x0 + 0.02, z: (WALL_T + L.ze) / 2, yaw: -Math.PI / 2 }, 1.2, 1.4, 0.8);
-  if (u.w > 4) { P.armchair(k, { x: L.x0 + 0.6, z: L.ze - 2.2, yaw: -Math.PI / 2 }, r.pick([M.vinylGreen, M.fabricCamel])); k.slot('doorman', L.x1 - 0.7, 0, WALL_T + 1.8, Math.PI / 2); }
+  if (u.w > 4) { P.armchair(k, { x: L.x0 + 0.6, z: L.ze - 2.2, yaw: -Math.PI / 2 }, r.pick([M.vinylGreen, M.fabricCamel])); k.slot('doorman', L.x1 - 0.7, 0, WALL_T + 1.8, -Math.PI / 2); }
   for (let z = WALL_T + 1.5; z < L.ze - 1; z += 2.5) P.globeLight(k, (L.x0 + L.x1) / 2, z, H, 1.8);
   k.marker('hide', L.x0 + 0.4, 0, L.ze - 0.5, 'stair door alcove');
 }
@@ -388,7 +394,7 @@ export { coreFacade };
  * Fire-stair tower (office and hotel lobbies): a stair compartment at the back corner, entered from the
  * lobby through a door, rising through every floor (locked floor doors) to a roof bulkhead.
  */
-export function stairTower(c: GenCtx, L: CoreLayout, lobbyCell: number, open: number[] = []): number[] {
+export function stairTower(c: GenCtx, L: CoreLayout, lobbyCell: number, open: number[] = [], lobbyFace?: Mat): number[] {
   const cells: number[] = [];
   const { k, unit: u } = c;
   const fw = L.flightW, half = L.fh / 2, zBackL = L.zs + L.landing + L.run;
@@ -400,10 +406,14 @@ export function stairTower(c: GenCtx, L: CoreLayout, lobbyCell: number, open: nu
     const cell = k.cell(`fire_stair${f}`, [L.x0, y0, L.zs, L.x1, y0 + L.fh, L.ze], f);
     const dx0 = L.x0 + 0.2, dx1 = dx0 + 0.9;
     // front wall (toward the lobby / floor) with the stair door, both faces
-    k.wall(L.x1, L.zs, L.x0, L.zs, y0, y0 + L.fh, wall, 1, [{ s0: L.x1 - dx1, s1: L.x1 - dx0, y0, y1: y0 + 2.1, depth: 0.15 }]);
+    k.wall(L.x0, L.zs, L.x1, L.zs, y0, y0 + L.fh, wall, 1, [{ s0: dx0 - L.x0, s1: dx1 - L.x0, y0, y1: y0 + 2.1, depth: 0.15 }]);   // facing the climber (it ran the other way: from the stair every floor showed the street)
     // the face toward the floor beyond: only where a floor is built to see it from (a locked floor has no hall behind its door;
     // the climb itself goes through the compartment, which stays whole)
-    if (f === 0 || open.includes(f)) k.wall(L.x0, L.zs - 0.15, L.x1, L.zs - 0.15, y0, y0 + L.fh, f === 0 ? M.marble : wall, -1, [{ s0: dx0 - L.x0, s1: dx1 - L.x0, y0, y1: y0 + 2.1 }], { collide: false });
+    if (f === 0) k.use(lobbyCell);   // the face the lobby sees takes the lobby's light (from the stair's cell it stayed dark)
+    { const top = f === 0 && k.cells[lobbyCell] ? k.cells[lobbyCell].box[4] : 0;   // a lobby taller than one flight: carry the front up to its ceiling (the strip above showed the sky)
+      if (top > y0 + L.fh + 0.02 && !open.includes(1)) k.wall(L.x0, L.zs - 0.15, L.x1, L.zs - 0.15, y0 + L.fh, top, lobbyFace ?? M.marble, -1, [], { collide: false }); }
+    if (f === 0 || open.includes(f)) k.wall(L.x0, L.zs - 0.15, L.x1, L.zs - 0.15, y0, y0 + L.fh, f === 0 ? (lobbyFace ?? M.marble) : wall, -1, [{ s0: dx0 - L.x0, s1: dx1 - L.x0, y0, y1: y0 + 2.1 }], { collide: false });
+    k.use(cell);
     k.wall(L.x1, L.zs, L.x1, L.ze, y0, y0 + L.fh, wall, 1);
     k.wall(L.x0, L.ze, L.x0, L.zs, y0, y0 + L.fh, wall, 1);
     k.wall(L.x1, L.ze, L.x0, L.ze, y0, y0 + L.fh, wall, 1);
@@ -433,7 +443,7 @@ export function shipLadder(c: GenCtx, backCell: number, H: number) {
   const { k, unit: u } = c;
   const [hx0, hz0, hx1, hz1] = shopRoofHatch(u);
   const roofY = Math.max(H + 0.5, c.b.top - u.y);
-  const n = Math.max(2, Math.ceil(roofY / 2.05)); const rise = roofY / n;
+  const n = Math.max(3, Math.ceil(roofY / 2.05) | 1), rise = roofY / n;   // an odd number of flights: the last one lands at the front, by the hut's door
   const lane = (hx1 - hx0) / 2, land = 0.55, runL = hz1 - hz0 - 2 * land;
   k.use(backCell);
   let prevCell = backCell;
@@ -441,14 +451,19 @@ export function shipLadder(c: GenCtx, backCell: number, H: number) {
     const y0 = q * rise; const a = q % 2 === 0;
     if (q > 0) {
       const cell = k.cell(`ladder${q}`, [hx0, y0 - 0.2, hz0, hx1, y0 + rise, hz1], q);
-      k.wall(hx1, hz0, hx1, hz1, y0 - 0.2, y0 + rise, M.brickPainted, 1); k.wall(hx0, hz1, hx0, hz0, y0 - 0.2, y0 + rise, M.brickPainted, 1);
-      k.wall(hx0, hz0, hx1, hz0, y0 - 0.2, y0 + rise, M.brickPainted, 1); k.wall(hx1, hz1, hx0, hz1, y0 - 0.2, y0 + rise, M.brickPainted, 1);
+      const yb = q === 1 ? Math.max(2.1, y0 - 0.2) : y0 - 0.2;   // the shaft's walls start over the heads of those walking to its foot
+      k.wall(hx1, hz0, hx1, hz1, yb, y0 + rise, M.brickPainted, 1); k.wall(hx0, hz1, hx0, hz0, yb, y0 + rise, M.brickPainted, 1);
+      k.wall(hx0, hz0, hx1, hz0, yb, y0 + rise, M.brickPainted, 1); k.wall(hx1, hz1, hx0, hz1, yb, y0 + rise, M.brickPainted, 1);
       k.portalFloor(prevCell, cell, hx0, hz0, hx1, hz1, y0); prevCell = cell;
     }
-    // landing at the start end, flight to the other end
-    if (a) { k.box(hx0, y0 - 0.12, hz1 - land, hx1, y0, hz1, M.steel, { collide: q > 0 }); k.stair(hx1, hz1 - land, 0, -1, lane, y0, y0 + rise, M.steel, { run: runL / Math.max(2, Math.round(rise / 0.19)), stringer: M.paintGrey, rail: 'left', railMat: M.steel, soffit: null }); }
-    else { k.box(hx0, y0 - 0.12, hz0, hx1, y0, hz0 + land, M.steel, { collide: true }); k.stair(hx0 + lane, hz0 + land, 0, 1, lane, y0, y0 + rise, M.steel, { run: runL / Math.max(2, Math.round(rise / 0.19)), stringer: M.paintGrey, rail: 'left', railMat: M.steel, soffit: null }); }
+    // landing at the start end, flight to the other end (the up-right lane ran from hx1 outward: the first flight stood in the party wall)
+    if (a) { k.box(hx0, y0 - 0.12, hz1 - land, hx1, y0, hz1, M.steel, { collide: q > 0 }); k.stair(hx1 - lane, hz1 - land, 0, -1, lane, y0, y0 + rise, M.steel, { run: runL / Math.max(2, Math.round(rise / 0.19)), stringer: M.paintGrey, rail: 'none', soffit: null }); }
+    else { k.box(hx0, y0 - 0.12, hz0, hx1, y0, hz0 + land, M.steel, { collide: true }); k.stair(hx0 + lane, hz0 + land, 0, 1, lane, y0, y0 + rise, M.steel, { run: runL / Math.max(2, Math.round(rise / 0.19)), stringer: M.paintGrey, rail: 'none', soffit: null }); }
   }
+  // the handrail between the lanes stops short of the landings (0.55 m deep: a rail to their edge left no room to turn), and
+  // is drawn only
+  for (let q = 0; q < n; q++) { const xm = (hx0 + hx1) / 2 + (q % 2 ? -0.02 : 0.02), za = q % 2 ? hz0 + land : hz1 - land, zb2 = q % 2 ? hz1 - land : hz0 + land, at = (t: number, h: number): [number, number, number] => [xm, q * rise + rise * t + h, za + (zb2 - za) * t];
+    k.tube(at(0.25, 0.9), at(0.8, 0.9), 0.018, M.steel, 6); for (const t of [0.25, 0.8]) k.tube(at(t, 0), at(t, 0.9), 0.014, M.steel, 6); }
   // tiny bulkhead hut over the hatch, reusing the roof dressing
   const L: CoreLayout = { x0: hx0, x1: hx1, zs: hz0, ze: hz1, landing: land, run: runL, flightW: lane, floors: Math.max(1, c.b.floors), fh: roofY / Math.max(1, c.b.floors), roofY, vest: 0, stairs: true, roof: true };
   roofTop(c, L, prevCell);

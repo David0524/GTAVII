@@ -26,14 +26,24 @@
     "dateRange": [
       "1974-08-14",
       "1974-08-14"
+    ],
+    "missionsDone": [
+      "mission.the_address"
     ]
   },
   "start": {
     "type": "talk",
-    "who": "char.ruth_calloway",
-    "at": "loc.herald_sq_store"
+    "who": "char.eleni_varelas",
+    "at": "loc.varelas_loft"
   },
   "objectives": [
+    {
+      "id": "o0",
+      "type": "dialogue",
+      "text": "Talk to Eleni outside the loft",
+      "script": "dlg.m24_message",
+      "place": "loc.varelas_loft"
+    },
     {
       "id": "o1",
       "type": "enter_interior",
@@ -45,13 +55,19 @@
       "id": "o1b",
       "type": "enter_interior",
       "text": "Face the tile, the whispering arches",
-      "marker": "interior.gc_whispering_gallery"
+      "marker": "interior.gc_whispering_gallery",
+      "at": "interior.grand_central_concourse"
     },
     {
       "id": "o2",
       "type": "dialogue",
-      "text": "She has an offer. It expires.",
-      "script": "dlg.m24_calloway"
+      "text": "Hear Calloway's offer at the arches",
+      "script": "dlg.m24_calloway",
+      "seats": {
+        "char.nick_varelas": "whisper_a",
+        "char.ruth_calloway": "whisper_b"
+      },
+      "marker": "interior.gc_whispering_gallery"
     },
     {
       "id": "o3",
@@ -62,14 +78,19 @@
     {
       "id": "o4",
       "type": "dialogue",
-      "text": "Augie's selling. To whom?",
-      "script": "dlg.m24_augie"
+      "text": "Talk to Augie at the dispatch booth",
+      "script": "dlg.m24_augie",
+      "place": "interior.carriers_garage"
     },
     {
       "id": "o5",
       "type": "dialogue",
-      "text": "Villalba, on the radio, too calm",
-      "script": "dlg.m24_villalba"
+      "text": "Listen to Villalba on Augie's radio",
+      "script": "dlg.m24_villalba",
+      "offstage": [
+        "char.hector_villalba"
+      ],
+      "place": "interior.carriers_garage"
     },
     {
       "id": "o5b",
@@ -82,7 +103,7 @@
         }
       ],
       "nonLethalAllowed": true,
-      "text": "Villalba's drivers ambush the booth",
+      "text": "Fight off Villalba's drivers",
       "cover": [
         "truck bays",
         "fuel drums"
@@ -91,7 +112,8 @@
       "midCheckpoint": {
         "atProgress": 0.5,
         "at": "half of Villalba's drivers down"
-      }
+      },
+      "place": "interior.carriers_garage"
     },
     {
       "id": "o6",
@@ -104,6 +126,14 @@
         "pursuers": "radio cars: they heard the shooting",
         "note": "Act 3 curve: the drive home is a getaway."
       }
+    },
+    {
+      "id": "o7",
+      "type": "dialogue",
+      "text": "Talk to Eleni at the street door",
+      "script": "dlg.m24_eleni",
+      "requireNoHeat": true,
+      "place": "loc.varelas_loft"
     }
   ],
   "fail": [
@@ -135,7 +165,7 @@
     "moneyByLead": {
       "char.nick_varelas": 8000
     },
-    "payNote": "Calloway's deal and Augie's buy-out of the trucking contract."
+    "payNote": "Augie gives back what he skimmed off Nick's coats."
   },
   "npcs": [
     "char.ruth_calloway",
