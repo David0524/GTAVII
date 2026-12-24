@@ -84,7 +84,7 @@ DIALOGUE_MARKER = {
     ("the_ledger", "o2"): _COR, ("closing", "o1"): "interior.varelas_office", ("lease", "o1"): _ARD,
     ("yes", "o2b"): "interior.carmen_apartment", ("yes", "o3"): "interior.carmen_apartment",
     ("surcharge", "o1"): "interior.feld_loft",
-    ("lease", "o4"): "interior.hanyang_house", ("shoebox", "o10"): "interior.hanyang_house",
+    ("lease", "o4"): "interior.hanyang_house", ("lease", "o5"): "interior.hanyang_house", ("shoebox", "o10"): "interior.hanyang_house",
     ("flip", "o2"): "interior.gc_whispering_gallery", ("whispering_corner", "o6"): "interior.gc_whispering_gallery",
 }
 # Scenes added in the player read-through (23 Dec): (mission, before this objective) -> objective.

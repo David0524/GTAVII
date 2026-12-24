@@ -40,7 +40,7 @@ Approved by oversight on 24 December. The mission lines, stories 1, 2, 4 and 6, 
 | 28 The March | – | none; the street's own carts are there anyway | – |
 | 29 The Ledger | the Iron Gate, if Lisle gets the book | Lisle, who never takes dessert, orders the cheesecake. That is how we know he has won. | Words (one branch) |
 | 30 Closing | – | Mrs. Pruitt has a plate of red rice for the landlord who finally came inside. She refused crullers in M2; now she is the one who feeds. | Prop, words |
-| 31 The Vote | Hanyang House, no food | **Sit and eat with Mi-sook** after the talk, in both outcomes. She serves the scorched rice from the bottom of the pot, which is for family. | **Step** (ask missions 3) |
+| 31 The Vote | Hanyang House, no food | **Sit and eat with Mi-sook** after the talk. She serves the scorched rice from the bottom of the pot, which is for family. If Delphine won the shop, Mi-sook brings the pot there. | **Step** |
 | 32 Labor Day | tuna on rye; stale cookies; Carl hates fish | One pretzel, torn three ways, next to eighteen thousand dollars. | Prop |
 
 Totals: 8 keep, 13 props or words, 1 step. The prop scenes need the food models and, in films, one hand movement each.
@@ -161,6 +161,5 @@ One proud dish in each district, in `content/food.json`. Nobody marks it on the 
 
 ## 9. Still open
 
-- M31's new step: waiting for missions 3.
 - Stories 5 and 3, then 7 and 8.
 - Regulars wait for Gameplay's visit count.
