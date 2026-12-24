@@ -51,10 +51,10 @@ function order(s: number, round: boolean, proj: number, fluted = false) {
 }
 /** the awning over a door: a quarter dome of dark canvas on hoops, a scalloped edge (Landmarks photograph of the Fifth Avenue doors) */
 function canopy(c: number, w: number, d0: number) {
-  const n = L === 2 ? 4 : L ? 14 : 20, m = L === 2 ? 2 : 5, r = w / 2, y0 = 3.55, h = 2.0, out = 2.3, M: MatKey = L === 2 ? 'paint' : 'awning', at = (i: number, j: number): V3 => { const u = Math.PI * (1 - i / n), v = (j / m) * (Math.PI / 2); return [c + r * Math.cos(u) * Math.cos(v), y0 + h * Math.sin(v), d0 + out * Math.sin(u) * Math.cos(v)]; };
+  const n = L === 2 ? 4 : L ? 12 : 20, m = L === 2 ? 2 : L ? 4 : 5, r = w / 2, y0 = 3.55, h = 2.0, out = 2.3, M: MatKey = L === 2 ? 'paint' : 'awning', at = (i: number, j: number): V3 => { const u = Math.PI * (1 - i / n), v = (j / m) * (Math.PI / 2); return [c + r * Math.cos(u) * Math.cos(v), y0 + h * Math.sin(v), d0 + out * Math.sin(u) * Math.cos(v)]; };
   K.rgb = [0.022, 0.06, 0.033]; K.uvMap = () => [0.08, 0.2];
-  for (let j = 0; j < m; j++) { const A = Array.from({ length: n + 1 }, (_, i) => at(i, j)), B = Array.from({ length: n + 1 }, (_, i) => at(i, j + 1)); K.strip(M, A, B); if (L < 2) K.strip(M, B, A); }
-  const e = Array.from({ length: n + 1 }, (_, i) => at(i, 0)); K.strip(M, e.map((q, i) => [q[0], q[1] - (i % 2 ? 0.3 : 0.2), q[2]] as V3), e); if (L < 2) K.strip(M, e, e.map((q, i) => [q[0], q[1] - (i % 2 ? 0.3 : 0.2), q[2]] as V3)); K.rgb = null; K.uvMap = null;
+  for (let j = 0; j < m; j++) { const A = Array.from({ length: n + 1 }, (_, i) => at(i, j)), B = Array.from({ length: n + 1 }, (_, i) => at(i, j + 1)); K.strip(M, A, B); } // (the awning cloth draws both its sides)
+  const e = Array.from({ length: n + 1 }, (_, i) => at(i, 0)); K.strip(M, e.map((q, i) => [q[0], q[1] - (i % 2 ? 0.3 : 0.2), q[2]] as V3), e); K.rgb = null; K.uvMap = null;
 }
 
 interface Side { a: P2; b: P2; bays: number; /** projecting entrance bays */ portico: [number, number] | null; doors: number[]; /** bays with show windows (the rest: windows behind a grille over a stone panel) */ show: (i: number) => boolean; round: boolean; /** tower over these bays */ tower: [number, number] | null; brick?: boolean }
