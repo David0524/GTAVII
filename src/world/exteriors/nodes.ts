@@ -360,7 +360,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const newsp: N = step(0.985, ck);
     const paperC: N = vec3(0.55, 0.53, 0.48).mul(step(0.5, fract(py.mul(9).add(step(0.5, fract(px.mul(2.2))).mul(0.5)))).mul(0.18).add(0.72)).mul(litW.mul(warm).mul(0.25));
     const cover: N = max(max(net.mul(0.7), inCurt), max(newsp, inBlind)), coverC: N = mix(mix(mix(vec3(0.6, 0.59, 0.55), curtC, inCurt), vec3(0.5, 0.48, 0.42), newsp), blindC, inBlind).mul(behind);
-    if (!isShop) interior = mix(mix(mix(mix(interior.mul(mix(float(0.14), float(1), ctx.lightsOn)), netC, net.mul(0.7)), curtE, inCurt), paperC, newsp), blindE, inBlind);
+    if (!isShop) interior = mix(mix(mix(mix(interior.mul(mix(float(0.09), float(1), ctx.lightsOn)), netC, net.mul(0.7)), curtE, inCurt), paperC, newsp), blindE, inBlind);
     // Fresnel reflection: sky above the horizon (dusk violet → night blue with the lights wave), dark street below
     const cosT: N = clamp(vz.negate(), 0, 1);
     const F: N = float(0.04).add(float(0.96).mul(pow(float(1).sub(cosT), 5)));
@@ -373,7 +373,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
       const pane: N = floor(seed.mul(997)).mul(2).add(step(paneH.mul(0.52), py)), M = mirror(positionWorld.y.sub(8), pane);
       // by day one pane in five leans the way that shows it the open sky, sharp-edged against the roofs opposite; the others hold dark house fronts and street
       const flash: N = step(hash(pane.mul(3).add(21)), 0.2).mul(M.open), day: N = float(1).sub(ctx.lightsOn);
-      refl = mix(mix(M.low.mul(0.55).add(M.sky.mul(M.open).mul(0.1)), M.sky.mul(4.4), flash), refl, ctx.lightsOn);
+      refl = mix(mix(M.low.mul(0.38).add(M.sky.mul(M.open).mul(0.1)), M.sky.mul(4.4), flash), refl, ctx.lightsOn);
       m.aoNode = mix(float(1), max(flash, cover), day); // (the scene's own sky reflection only where the pane shows sky; a dark pane was lifted to gray by it)
       // the pane itself leans, up to a degree and a half, and old drawn glass bellies: sun and sky in it (the scene's own reflections) land differently in each
       const tl = (k: number): N => hash(pane.mul(3).add(k)).sub(0.5).mul(0.05), bel: N = sin(py.mul(3.1).add(pane)).mul(0.006);
@@ -389,7 +389,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     // shops: shopRoomNode already carries the glass reflection (the street mirrored, fresnel-weighted): no second layer,
     // and a lighter dirt film so it reads (oversight: the day reflection was missing on the shop glass)
     const glassOut: N = isShop ? interior : mix(interior, refl, F.mul(2).div(F.add(1))); // two faces of glass: 8% head-on
-    m.emissiveNode = mix(glassOut, vec3(0.03, 0.03, 0.028).mul(Eamb.x.mul(10).add(lit.mul(0.6))), isShop ? dirt.mul(0.5) : dirt).mul(isShop ? cav.mul(0.5).add(0.5) : cav);
+    m.emissiveNode = mix(glassOut, vec3(0.03, 0.03, 0.028).mul(Eamb.x.mul(10).add(lit.mul(0.6))), dirt.mul(isShop ? float(0.5) : mix(float(0.4), float(1), ctx.lightsOn))).mul(isShop ? cav.mul(0.5).add(0.5) : cav);
     if (!isShop) {
       // painted over: a washroom, a stockroom, a floor nobody rents; the lower sash more often than both. House paint on glass, brushed, in the wall's own light
       const pk: N = fract(seed.mul(83.1)), over: N = step(pk, 0.05).mul(max(step(py, paneH.mul(0.52)), step(pk, 0.015))).mul(step(0.01, paneH));
