@@ -46,8 +46,8 @@ export async function runReactionsTest(seed = 1974): Promise<{ fail: string[]; r
   }
   { // a punch
     const { s, C, at, who, run, near } = await start(); s.emit({ type: 'punch', pedId: who.id, x: at.x, z: at.z, byPlayer: true });
-    const seen: string[] = []; let stared = 0; run(12, () => { const d = doing(who); if (seen.at(-1) !== d) seen.push(d); stared = Math.max(stared, near(13).filter((p: any) => p !== who && ['stare', 'back_off', 'shout'].includes(doing(p))).length); });
-    report.punch = { seen, stared, shaken: Math.round(who.shakenT - C.t), memory: who.memKind, grudge: who.grudge };
+    const seen: string[] = []; let stared = 0, stepped = false; run(12, () => { stepped ||= C.peds.some((p: any) => p.rk === 'help' && p.state === 'act'); const d = doing(who); if (seen.at(-1) !== d) seen.push(d); stared = Math.max(stared, near(13).filter((p: any) => p !== who && ['stare', 'back_off', 'shout'].includes(doing(p))).length); });
+    report.punch = { seen, stared, stepped, shaken: Math.round(who.shakenT - C.t), memory: who.memKind, grudge: who.grudge };
     check(seen[0] === 'hit' && seen.includes('hold_face') && seen.length >= 4, `reactions: someone punched did ${seen.join(', ')}`);
     check(stared >= 2, `reactions: ${stared} people looked at a punch`); check(who.shakenT - C.t > 120 && who.memKind === 'assault', 'reactions: someone punched forgot it at once');
   }
