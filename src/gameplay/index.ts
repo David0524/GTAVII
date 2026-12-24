@@ -424,6 +424,8 @@ export class Gameplay {
       for (const r of this.policeSys.reports) if (r.perp === a) r.perp = b;
       for (const f of this.policeSys.onFile) if (f.perp === a) f.perp = b;
       for (const w of this.witnesses.list.values()) if (w.perp === a) w.perp = b;
+      for (const d of this.bodies.list.values()) if (d.killer === a) d.killer = b; // found an hour later, it was still his (M17: Nick was hunted for Delphine's razor)
+      for (const d of this.pendingDiscoveries) if (d.perp === a) d.perp = b;
     }
   }
   bindSim(sim: SimBinding) {
