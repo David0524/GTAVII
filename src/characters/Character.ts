@@ -35,7 +35,8 @@ import { LEAD_WALK, carries } from './anim/walks';
 import type { AnimLibrary } from './anim/AnimLibrary';
 import { hideSkinUnderSteps, OLD_SKIN_HIDE } from './build/skinHide';
 import { rigSkirt, seatSkirt, OLD_SKIRT, type SkirtRig } from './build/skirtRig';
-import { twoBoneIK, KNEE_SOFT, lookAt as ikLookAt, alignToNormal, setFootWorld, OLD_ALIGN, worldPos } from './anim/IK';
+import type { ClimbPose } from './anim/Ladder';
+import { twoBoneIK, rotateWorld, KNEE_SOFT, lookAt as ikLookAt, alignToNormal, setFootWorld, OLD_ALIGN, worldPos } from './anim/IK';
 import { JOINT_INDEX as JI } from './rig';
 import { WeaponRig, handProp, aimBroom, type HandPropKind, type CoverState, type WeaponState } from './weaponRig';
 import type { WeaponKind } from './build/weapons';
@@ -73,6 +74,7 @@ const _ikT: Record<'l' | 'r', FootTarget> = { l: { pos: new THREE.Vector3(), n: 
 const _ikTargets: Record<'l' | 'r', FootTarget | null> = { l: null, r: null }, _ikErrs: Record<'l' | 'r', number> = { l: 0, r: 0 };
 /** how fast (m/s) a stretched leg lets go of the spot its foot has left */
 const GIVE_WAY = 0.75;
+const [_ca, _cb, _cc, _cd, _ce, _cf, _cg, _cl, _ct] = Array.from({ length: 9 }, () => new THREE.Vector3()), [_cq, _cq2, _cq3, _cq4] = Array.from({ length: 4 }, () => new THREE.Quaternion()), _cm = new THREE.Matrix4(), _cm2 = new THREE.Matrix4();
 const _fp = new THREE.Vector3(), _knee = new THREE.Vector3();
 const stepDur = (r: number) => Math.max(0.18, Math.min(0.36, 0.36 - 0.026 * Math.abs(r)));
 const OLD_MARKS = typeof location !== 'undefined' && location.search.includes('oldmarks');
@@ -834,6 +836,46 @@ export class Character {
   blockImpact() { void this.animator.play('block_impact', { blendIn: 0.04 }).catch(() => {}); }
   stop() { this.animator.stop(); }
   lookAt(target: THREE.Vector3 | null) { this.lookTarget = target ? target.clone() : null; this.animator.glances = !target; }
+  /**
+   * On a ladder (anim/Ladder.ts, LadderClimb.at()): call it every frame before update; null when off it. The body goes where the climb says
+   * and its hands and feet onto the rungs; while `free` grows it becomes the ordinary standing body again.
+   */
+  setClimb(p: ClimbPose | null) {
+    if (p && !this.climb) { this.resetFootLocks(); void this.play('ladder_hold', { loop: true, hold: true, blendIn: 0.25 }).catch(() => {}); this.climbing = true; }
+    if (this.climbing && (!p || p.free > 0.05)) { this.climbing = false; this.animator.stop('full'); }
+    else if (p && !this.climbing && p.free <= 0.05) { this.climbing = true; void this.play('ladder_hold', { loop: true, hold: true, blendIn: 0.25 }).catch(() => {}); }
+    if (!p && this.climb) { this.resetFootLocks(); this.loco = { ...this.loco, heading: this.climb.yaw }; }
+    this.climb = p;
+  }
+  /** the shoulders over the soles (m): LadderClimb takes it to choose which rungs are in reach */
+  get shoulderHeight() { const J = this.asm.joints, i = JI.upperarm_l * 3 + 1; return J[i]; }
+  private climb: ClimbPose | null = null; private climbing = false;
+  private climbLimbs() {
+    const C = this.climb!, on = 1 - C.free, J = this.asm.joints, yaw = _cq.setFromAxisAngle(_v.set(0, 1, 0), this.yaw), fwd = _cf.set(0, 0, 1).applyQuaternion(yaw), left = _cl.set(1, 0, 0).applyQuaternion(yaw);
+    const turn = (j: number, ax: THREE.Vector3, a: number) => rotateWorld(this.bones[j], _cq2.setFromAxisAngle(ax, a * on));
+    for (const [j, k] of [[JI.spine_01, 0.45], [JI.spine_02, 0.35], [JI.spine_03, 0.2]] as const) { turn(j, left, C.lean * k); turn(j, _up, C.twist * k); turn(j, fwd, C.tip * k); }
+    turn(JI.neck_01, left, -C.lean * 0.75); turn(JI.neck_01, _up, -C.twist * 0.7);
+    for (const s of ['l', 'r'] as const) {
+      const x = s === 'l' ? 1 : -1, F = C.feet[s], H = C.hands[s], j = (n: string, o: THREE.Vector3) => { const i = JI[`${n}_${s}`] * 3; return o.set(J[i], J[i + 1], J[i + 2]); };
+      const wf = F.w * on, wh = H.w * on;
+      if (wf > 0.01) {
+        // the ball of the foot on the rung, the toes a little up, the knee bent outward past the rails
+        const thigh = this.bones[JI[`thigh_${s}`]], calf = this.bones[JI[`calf_${s}`]], foot = this.bones[JI[`foot_${s}`]], q = _cq2.setFromAxisAngle(_v.set(0, 1, 0), this.yaw + x * 0.14).multiply(_cq3.setFromAxisAngle(_v.set(1, 0, 0), -0.1));
+        const ball = j('ball', _ca), sole = ball.y, off = ball.sub(j('foot', _cb)).applyQuaternion(q), at = _ct.copy(F.p); at.y += sole; at.sub(off);
+        twoBoneIK(thigh, calf, foot, at, worldPos(calf, _cb).addScaledVector(fwd, 0.5).addScaledVector(left, x * 0.32), wf, KNEE_SOFT);
+        const p = foot.parent!.getWorldQuaternion(_cq4).invert(); foot.quaternion.slerp(p.multiply(q), wf); foot.updateMatrixWorld(true);
+      }
+      if (wh > 0.01) {
+        // the fingers over the rung from below, the palm to the ladder
+        const up = this.bones[JI[`upperarm_${s}`]], lo = this.bones[JI[`lowerarm_${s}`]], hand = this.bones[JI[`hand_${s}`]], along = j('middle_01', _ca).sub(j('hand', _cb)).normalize(), kn = j('index_01', _cb).sub(j('pinky_01', _cc)), palm = _cc.crossVectors(along, kn).normalize(); if (palm.x * x > 0) palm.negate();
+        const A = _cd.copy(_up).multiplyScalar(0.82).addScaledVector(fwd, 0.57), B = _ce.copy(fwd).multiplyScalar(0.82).addScaledVector(_up, -0.57);
+        _cm.makeBasis(along, palm, _cb.crossVectors(along, palm)); _cm2.makeBasis(A, B, _cg.crossVectors(A, B)); const q = _cq2.setFromRotationMatrix(_cm2.multiply(_cm.transpose()));
+        const at = _ct.copy(H.p).addScaledVector(A, -0.088).addScaledVector(B, -0.028);
+        twoBoneIK(up, lo, hand, at, worldPos(lo, _cg).addScaledVector(left, x * 0.35).addScaledVector(_up, -0.5).addScaledVector(fwd, -0.15), wh, 0.006);
+        const p = hand.parent!.getWorldQuaternion(_cq4).invert(); hand.quaternion.slerp(p.multiply(q), wh); hand.updateMatrixWorld(true);
+      }
+    }
+  }
   /** Hand IK target in world space; weight blends from the animated hand (0) to the target (1). */
   setHandTarget(side: 'l' | 'r', target: THREE.Vector3 | null, weight = 1) { this.handTargets[side] = target ? target.clone() : null; this.handW[side] = weight; }
   /**
@@ -1057,6 +1099,9 @@ export class Character {
       }
       this.yaw = new THREE.Euler().setFromQuaternion(this.object.quaternion, 'YXZ').y;
       this.animator.setLocomotion({ velocity: [0, 0, 0], grounded: true, heading: this.yaw, mode: 'walk' }, dt);
+    } else if (this.climb) {
+      this.object.position.copy(this.climb.root); this.yaw = this.climb.yaw; this.object.rotation.set(0, this.yaw, 0); this.stepOff = this.stepVel = 0;
+      this.animator.setLocomotion({ velocity: [0, 0, 0], grounded: true, heading: this.yaw, mode: 'walk' }, dt);
     } else {
       // turn towards the requested heading (smoothed; fast when running)
       const wob = this.animator.drunk ? this.animator.drunk * (Math.sin(this.clock * 1.3) * 0.28 + Math.sin(this.clock * 0.41) * 0.18) : 0;
@@ -1076,7 +1121,7 @@ export class Character {
     // (engine: feet 0.61 m up, kneeling at spawn)
     { const p = this.object.position; if (this.lastRootPos && Math.sqrt((p.x - this.lastRootPos.x) ** 2 + (p.y - this.lastRootPos.y) ** 2 + (p.z - this.lastRootPos.z) ** 2) > 1) this.resetFootLocks(); (this.lastRootPos ??= new THREE.Vector3()).copy(p); }
     const rootY = this.object.position.y;
-    if (this.lastRootY !== null && this.loco.grounded && !this.seat && !this.ride && this.stepSmoothing) {
+    if (this.lastRootY !== null && this.loco.grounded && !this.seat && !this.ride && !this.climb && this.stepSmoothing) {
       const dy = rootY - this.lastRootY;
       if (Math.abs(dy) > 0.02 && Math.abs(dy) < 0.45) {
         this.stepOff -= dy;
@@ -1115,6 +1160,7 @@ export class Character {
     }
     // procedural layers
     if (this.ride) this.rideFrame(dt);
+    else if (this.climb) this.climbLimbs();
     else if (!this.seat && this.sitBlend < 0.5) this.footIK(dt); // seated: the clip places the feet (IK planted them back under the hips)
     this.floorFeet(dt);
     this.wrig?.update(dt);

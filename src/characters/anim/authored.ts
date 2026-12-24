@@ -907,6 +907,8 @@ function traversalClips(R: Record<string, Euler>): ClipDef[] {
       { t: 0.5, j: { ...grip, spine_01: [6, 0, 0], neck_01: [-12, 0, 0], upperarm_l: [-120, -5, 12], upperarm_r: [-165, 5, -12], lowerarm_l: [0, 70, 0], lowerarm_r: [0, -20, 0], thigh_l: [-70, 0, -4], calf_l: [95, 0, 0], thigh_r: [-25, 0, 4], calf_r: [40, 0, 0] } },
       { t: 1, j: { ...grip, spine_01: [6, 0, 0], neck_01: [-12, 0, 0], upperarm_l: [-165, -5, 12], upperarm_r: [-120, 5, -12], lowerarm_l: [0, 20, 0], lowerarm_r: [0, -70, 0], thigh_l: [-25, 0, -4], calf_l: [40, 0, 0], thigh_r: [-70, 0, 4], calf_r: [95, 0, 0] } },
     ] },
+    // the body between the rungs: hands and feet are solved onto them (Character.setClimb); the legs hang so where there is none
+    { name: 'ladder_hold', duration: 1, loop: true, base: R, speed: 0, keys: [0, 1].map((t) => ({ t, j: { ...grip, neck_01: [-6, 0, 0] as Euler, upperarm_l: [-125, -5, 12] as Euler, upperarm_r: [-125, 5, -12] as Euler, lowerarm_l: [0, 50, 0] as Euler, lowerarm_r: [0, -50, 0] as Euler, thigh_l: [-14, 0, -4] as Euler, calf_l: [26, 0, 0] as Euler, thigh_r: [-8, 0, 4] as Euler, calf_r: [18, 0, 0] as Euler, foot_l: [18, 0, 0] as Euler, foot_r: [18, 0, 0] as Euler } })) },
     // fire-escape drop ladder: jump, catch the bottom rung with both hands, pull it down
     { name: 'ladder_pull', duration: 1, loop: false, base: R, keys: [
       { t: 0, j: { thigh_l: [-40, 0, 0], calf_l: [70, 0, 0], thigh_r: [-40, 0, 0], calf_r: [70, 0, 0], upperarm_l: [-60, -5, 10], upperarm_r: [-60, 5, -10] }, pelvis: [0, -0.12, 0] },
