@@ -22,7 +22,7 @@
     {
       "id": "o2",
       "type": "wait",
-      "text": "Keep watch while Augie paints",
+      "text": "Keep watch while he paints",
       "seconds": 20,
       "watch": {
         "event": "a radio car turns onto 25th",

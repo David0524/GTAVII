@@ -47,14 +47,14 @@
     {
       "id": "o1",
       "type": "enter_interior",
-      "text": "Calloway, under the Grand Central clock",
+      "text": "Meet Calloway: Grand Central's clock",
       "marker": "interior.grand_central_concourse",
       "note": "Set piece: noon rush. Calloway won't be seen with Nick, so she walks him down to the whispering arches. They stand in opposite corners, faces to the tile, and the deal crosses the arch in whispers while commuters stream between them."
     },
     {
       "id": "o1b",
       "type": "enter_interior",
-      "text": "Face the tile, the whispering arches",
+      "text": "Go to the station's whispering arches",
       "marker": "interior.gc_whispering_gallery",
       "at": "interior.grand_central_concourse"
     },

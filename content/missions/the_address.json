@@ -87,7 +87,7 @@
       "radius": 20,
       "passenger": "char.tina_mercado",
       "vehicle": "vehicle_role.cab",
-      "text": "Getaway: drive Tina to 39th & Eighth",
+      "text": "Lose any tail. Tina to 39th & Eighth",
       "getaway": {
         "startHeat": 1,
         "pursuers": "Lonnie's crew, on foot then in a car",

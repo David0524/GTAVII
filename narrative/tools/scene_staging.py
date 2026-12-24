@@ -95,6 +95,7 @@ ROWS = """
 20 o0 | loc.varelas_loft | eleni_varelas: by the street door with a note, stand
 20 o3 | interior.lisle_office | howard_lisle: slot:conference_lisle, sit; augie_lomax: slot:conference_lomax, sit, faces howard_lisle; dennis_wurtz: slot:conference_wurtz, sit, faces howard_lisle
 20 o4 | interior.lisle_office | marjorie_kell: slot:marjorie, sit
+20 o5a | interior.iron_gate | npc.chop_house_waiter: beside Nick's table with the empty plate, stand
 20 o6 | W 36th St & 7th Ave | -
 21 o1 | interior.corwin_lobby | bernard_ostrow: at the lobby table, sit
 21 o3 | loc.lisle_office | marjorie_kell: by the street door in her coat, stand
@@ -137,6 +138,7 @@ ROWS = """
 30 o3 | loc.baek_wholesale | jung_ho_baek: in his shop doorway, stand; mi_sook_baek: beside him with a pen, stand
 30 o6 | interior.corwin_lobby | odessa_pruitt: slot:resident_lobby, sit
 31 o1 | interior.arden_lobby | claudette_bijou: at the back table, sit; rita_haines: slot:bartender_rita, stand; tina_mercado: at the back table, sit
+31 o2a | loc.beauty_shop | lonnie_gage: in the shop doorway, stand; npc.lonnie_crew: two men beside him, stand; claudette_bijou: comes round the corner behind the player with the club's women, stand, faces lonnie_gage
 31 o3 | loc.beauty_shop | -
 31 o4 | interior.hanyang_house | mi_sook_baek: across the back-room table, sit
 32 o0 | interior.varelas_office | eleni_varelas: in the office doorway, stand

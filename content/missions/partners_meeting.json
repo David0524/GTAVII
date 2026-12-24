@@ -82,6 +82,13 @@
       "marker": "interior.iron_gate"
     },
     {
+      "id": "o5a",
+      "type": "dialogue",
+      "text": "Ask the waiter for the check",
+      "script": "dlg.m20_waiter",
+      "place": "interior.iron_gate"
+    },
+    {
       "id": "o5b",
       "type": "chase",
       "target": "npc.plainclothes",
@@ -156,7 +163,8 @@
     "char.hector_villalba"
   ],
   "archetypes": [
-    "npc.office_lunch_crowd"
+    "npc.office_lunch_crowd",
+    "npc.chop_house_waiter"
   ],
   "vehicles": [
     "vehicle_role.nick_sedan"

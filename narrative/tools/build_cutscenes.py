@@ -75,9 +75,9 @@ CUTS = [
   "logline": "Dusk on Broadway again. Three people at the Flatiron's prow, and whoever is facing which way.",
   "shots": [
    shot("s1", "establishing aerial (crane down)", 35, "the same crane as cut.m01_opening s1, mirrored", "Madison Sq Park at Labor Day dusk; the lights coming on", "", ["Visual rhyme with the opening"], 8, audio=["holiday quiet", "a single cab horn"]),
-   shot("s2", "wide", 28, "static", "The prow; Nick's sedan parked on the sidewalk; Delphine arriving on foot", "", ["l1–l2"], 7, dlg=["dlg.m32_prow#l1", "dlg.m32_prow#l2", "dlg.m32_prow#l2b", "dlg.m32_prow#l2c"]),
+   shot("s2", "wide", 28, "static", "The prow; Nick's sedan parked on the sidewalk; Delphine arriving on foot", "", ["l1–l2"], 7, dlg=["dlg.m32_prow#l1", "dlg.m32_prow#l2", "dlg.m32_prow#l2b", "dlg.m32_prow#l2c", "dlg.m32_prow#l2d"]),
    shot("s3", "close", 85, "static", "Teddy, where he stood in the first shot of the game", "", ["l3a/l3b/l3c/l3d by ending"], 5,
-        dlg=["dlg.m32_prow#l3a", "dlg.m32_prow#l3b", "dlg.m32_prow#l3c", "dlg.m32_prow#l3d", "dlg.m32_prow#l3e", "dlg.m32_prow#l3f", "dlg.m32_prow#l3g", "dlg.m32_prow#l3h", "dlg.m32_prow#l3i"]),
+        dlg=["dlg.m32_prow#l2wa", "dlg.m32_prow#l2wb", "dlg.m32_prow#l2wc", "dlg.m32_prow#l2wd", "dlg.m32_prow#l3a", "dlg.m32_prow#l3b", "dlg.m32_prow#l3c", "dlg.m32_prow#l3d", "dlg.m32_prow#l3e", "dlg.m32_prow#l3f", "dlg.m32_prow#l3g", "dlg.m32_prow#l3h", "dlg.m32_prow#l3i"]),
    shot("s4", "two-shot", 50, "static", "Delphine and Nick", "", ["l4a/l4b/l4c and l5a/l5b/l5c by resolution"], 8,
         dlg=["dlg.m32_prow#l4a", "dlg.m32_prow#l4b", "dlg.m32_prow#l4c", "dlg.m32_prow#l4d", "dlg.m32_prow#l5a", "dlg.m32_prow#l5b", "dlg.m32_prow#l5c", "dlg.m32_prow#l6a", "dlg.m32_prow#l6b"]),
    shot("s5", "medium", 40, "slow push", "Teddy, the line from the opening", "", ["l3: 'the dogs know me by name' (echoes M1 l1)"], 4, dlg=["dlg.m32_prow#l3"]),
