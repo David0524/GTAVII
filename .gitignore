@@ -60,3 +60,7 @@ shots/gfxreal/
 shots/cover/
 shots/cardbusy/
 shots/perf/
+
+# tools/load/first.ts (build step)
+*.first.ktx2
+/public/textures/first.json

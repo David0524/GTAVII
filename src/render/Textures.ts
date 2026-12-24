@@ -12,6 +12,8 @@
 import * as THREE from 'three/webgpu';
 
 import { tierOrder, type QualityName, type TextureKind } from './textureTiers';
+import { queueFine } from './fineTextures';
+export { startFineTextures, fineSettled, fineStats } from './fineTextures';
 export { TIER_FOR_QUALITY, pickTier, tierOrder, gpuBytes, type QualityName, type TextureKind } from './textureTiers';
 
 type KTX2LoaderT = import('three/examples/jsm/loaders/KTX2Loader.js').KTX2Loader;
@@ -36,6 +38,12 @@ export function ktx2Loader(renderer: THREE.Renderer): Promise<KTX2LoaderT> {
 
 /** 'ktx2:<parent dir>/<file>' from a texture URL (query and BASE_URL dropped) */
 export function ktx2Name(url: string): string { const p = url.split('?')[0].split('/').filter(Boolean); return 'ktx2:' + p.slice(-2).join('/'); }
+
+/** textures/first.json (tools/load/first.ts, build step): every texture's kind, tiers and first-file size in one request. */
+type Listed = { k: TextureKind; t: number[]; f?: number };
+let listP: Promise<Record<string, Listed> | null> | null = null;
+const list = () => listP ??= typeof location !== 'undefined' && /[?&]firsttex=0/.test(location.search) ? Promise.resolve(null)
+  : fetch(`${import.meta.env.BASE_URL}textures/first.json`).then((r) => (r.ok && /json/.test(r.headers.get('content-type') ?? '') ? r.json() : null)).catch(() => null);
 
 const metaCache = new Map<string, Promise<{ kind: TextureKind; tiers: number[] } | null>>();
 const meta = (base: string) => metaCache.get(base) ?? metaCache.set(base, fetch(`${base}.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null)).get(base)!;
@@ -78,9 +86,39 @@ function applyCap(base: string, t: THREE.Texture) {
   c.name = (c.name || ktx2Name(base)) + `@${keep[0].width}`;
 }
 
-export async function loadTexture(renderer: THREE.Renderer, base: string, o: { quality: QualityName; kind?: TextureKind; fallbackExt?: string[]; /** false: a source that is never drawn (MaterialLibrary's array layers): keep its CPU data, no GPU copy */ upload?: boolean }): Promise<THREE.Texture> {
+/** the street's own surfaces first, then what stands on it */
+const FINE_ORDER = ['textures/exteriors/', 'vegetation/', 'vehicles/', 'characters/'];
+const fineQueued = new WeakSet<THREE.Texture>();
+const lowPriority = (url: string) => fetch(url, { priority: 'low' } as RequestInit).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.arrayBuffer(); });
+/** unpack a KTX2 file fetched at low priority */
+export async function fetchKtx2Late(l: KTX2LoaderT, url: string): Promise<THREE.CompressedTexture> {
+  const buf = await lowPriority(url);
+  return new Promise((res, rej) => { void (l as unknown as { parse(b: ArrayBuffer, ok: (t: THREE.CompressedTexture) => void, no: (e: unknown) => void): void }).parse(buf, res, rej); });
+}
+function fineLater(renderer: THREE.Renderer, l: KTX2LoaderT, t: THREE.Texture, url: string, order: number) {
+  if (fineQueued.has(t)) return; fineQueued.add(t); // callers of one file share its texture
+  let gone = false; const onGone = () => { gone = true; }; t.addEventListener('dispose', onGone);
+  queueFine({ url, order: order < 0 ? 99 : order, load: async () => {
+    if (gone) return () => undefined;
+    const full = await fetchKtx2Late(l, url);
+    return () => {
+      t.removeEventListener('dispose', onGone);
+      if (gone) return; // its owner let it go meanwhile
+      const c = t as THREE.CompressedTexture;
+      // another size is another GPU texture: free the first one, then this version is created afresh and rebound (same
+      // object, same format, so no material or pipeline changes)
+      t.dispose();
+      c.mipmaps = full.mipmaps; c.image = { width: full.image.width, height: full.image.height } as never; c.format = full.format;
+      releaseAfterUpload(t); t.needsUpdate = true;
+      (renderer as unknown as { initTexture?(t: THREE.Texture): void }).initTexture?.(t);
+    };
+  } });
+}
+
+export async function loadTexture(renderer: THREE.Renderer, base: string, o: { quality: QualityName; kind?: TextureKind; fallbackExt?: string[]; /** true: the tier's own file at once, no small one first */ full?: boolean; /** with full: behind everything else (low network priority) */ late?: boolean; /** false: a source that is never drawn (MaterialLibrary's array layers): keep its CPU data, no GPU copy */ upload?: boolean }): Promise<THREE.Texture> {
   const url = /^(https?:)?\//.test(base) ? base : `${import.meta.env.BASE_URL}${base}`;
-  const m = await meta(url), kind = m?.kind ?? o.kind ?? 'color';
+  const L = (await list())?.[url.startsWith(import.meta.env.BASE_URL) ? url.slice(import.meta.env.BASE_URL.length) : url];
+  const m = L ? { kind: L.k, tiers: L.t } : await meta(url), kind = m?.kind ?? o.kind ?? 'color';
   const finish = (t: THREE.Texture) => {
     applyCap(base, t);
     t.colorSpace = kind === 'color' ? THREE.SRGBColorSpace : THREE.NoColorSpace;
@@ -103,8 +141,18 @@ export async function loadTexture(renderer: THREE.Renderer, base: string, o: { q
   };
   if (m) {
     const l = await ktx2Loader(renderer);
+    const want = tierOrder(m.tiers, o.quality)[0], low = !!cap && cap.prefixes.some((p) => base.startsWith(p)) && !cap.except.some((p) => base.startsWith(p));
+    // the small first file now, the tier's own later into the same texture (fineTextures.ts); a tier no larger than the
+    // first file, or capped to it (Low), is done with the first alone
+    if (L?.f && o.full !== true && want > L.f) {
+      try {
+        const t = finish(await l.loadAsync(`${url}.first.ktx2`));
+        if (!(low && cap!.px <= L.f) && o.upload !== false) fineLater(renderer, l, t, `${url}.${want}.ktx2`, FINE_ORDER.findIndex((p) => base.startsWith(p)));
+        return t;
+      } catch { /* the tier itself, below */ }
+    }
     for (const tier of tierOrder(m.tiers, o.quality)) {
-      try { return finish(await l.loadAsync(`${url}.${tier}.ktx2`)); } catch { /* next tier down */ }
+      try { return finish(await (o.late ? fetchKtx2Late(l, `${url}.${tier}.ktx2`) : l.loadAsync(`${url}.${tier}.ktx2`))); } catch { /* next tier down */ }
     }
   }
   for (const ext of o.fallbackExt ?? ['webp', 'png', 'jpg']) {

@@ -16,6 +16,7 @@ import { texture, uniform, select } from 'three/tsl';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Node = any;
 import { loadTexture, type QualityName } from './Textures';
+import { queueFine } from './fineTextures';
 
 export interface MaterialSetInfo { id: string; tile: number; source: string; use: string; /** mean linear albedo (for detail-ratio shading) */ mean?: [number, number, number] }
 export interface MaterialSet { albedo: THREE.Texture; normal: THREE.Texture; orm: THREE.Texture; tile: number; mean: [number, number, number] }
@@ -76,15 +77,18 @@ function create(renderer: THREE.Renderer, quality: QualityName) {
   const index = () => indexP ??= fetch(`${import.meta.env.BASE_URL}${base}/index.json`).then((r) => r.json())
     .then((j: { sets: MaterialSetInfo[] }) => new Map(j.sets.map((s) => [s.id, s])));
   const sets = new Map<string, Promise<MaterialSet>>();
-  const set = (id: string) => sets.get(id) ?? sets.set(id, (async () => {
+  /** full: the tier's own files; else the small first ones where they exist (tools/load/first.ts) */
+  const set = (id: string, full = true, late = false) => sets.get(id + full) ?? sets.set(id + full, (async () => {
     const info = (await index()).get(id);
     if (!info) throw new Error(`material set ${id} is not in ${base}/index.json`);
-    const [albedo, normal, orm] = await Promise.all((['albedo', 'normal', 'orm'] as Map3[]).map((m) => loadTexture(renderer, `${base}/${id}/${m}`, { quality, upload: false })));
+    const [albedo, normal, orm] = await Promise.all((['albedo', 'normal', 'orm'] as Map3[]).map((m) => loadTexture(renderer, `${base}/${id}/${m}`, { quality, upload: false, full, late })));
     // normal/ORM are capped at 1K (repo policy) while albedo goes to 2K: arrays need one size per map, which holds.
     return { albedo, normal, orm, tile: info.tile, mean: info.mean ?? [0.5, 0.5, 0.5] };
-  })()).get(id)!;
-  const array = async (ids: string[]): Promise<MaterialArray> => {
-    const all = await Promise.all(ids.map(set));
+  })()).get(id + full)!;
+  /** late: behind everything else, one set after the other */
+  const array = async (ids: string[], full = true, late = false): Promise<MaterialArray> => {
+    if (late) for (const id of ids) await set(id, full, true);
+    const all = await Promise.all(ids.map((id) => set(id, full, late)));
     const out: MaterialArray = {
       albedo: dropMipsAfterUpload(assembleArray(all.map((s) => s.albedo))), normal: dropMipsAfterUpload(assembleArray(all.map((s) => s.normal))),
       orm: dropMipsAfterUpload(assembleArray(all.map((s) => s.orm))), ids, tiles: all.map((s) => s.tile), means: all.map((s) => s.mean),
@@ -95,11 +99,11 @@ function create(renderer: THREE.Renderer, quality: QualityName) {
     // perf (High heap, PERF 2026-12-10): the per-set layers were cached with their CPU mip chains (~35 MB) after being
     // copied into the arrays. Nothing draws a layer, so forget them; a later array asking for the same set refetches it
     // (HTTP cache). ?keepcpu keeps them.
-    if (!keepCpu()) for (const id of ids) { sets.delete(id); }
+    if (!keepCpu()) for (const id of ids) { sets.delete(id + full); }
     if (!keepCpu()) for (const s of all) for (const t of [s.albedo, s.normal, s.orm]) { (t as THREE.CompressedTexture).mipmaps = [] as never; t.dispose(); }
     return out;
   };
-  return { index, set, array };
+  return { index, set, array, quality };
 }
 
 /** 1×1×n placeholder array: lets a material compile before the real array arrives. */
@@ -141,9 +145,14 @@ export function pbrArrayLayer(ids: string[]) {
       return t as unknown as Node;
     },
     async load(lib: ReturnType<typeof materialLibrary>) {
-      const a = await lib.array(ids);
-      for (const m of made) m.node.value = a[m.map];
-      lowLevel.value = Math.max(0, a.levels - 5);
+      const use = (a: MaterialArray) => { for (const m of made) m.node.value = a[m.map]; lowLevel.value = Math.max(0, a.levels - 5); };
+      const a = await lib.array(ids, false);
+      use(a);
+      // the full arrays later, in place of the first ones (fineTextures.ts); same format and layers, only more mips
+      if (lib.quality !== 'low') queueFine({ url: `materials/${ids.join('+')}`, order: -1, load: async () => {
+        const b = await lib.array(ids, true, true);
+        return () => { if (b.levels <= a.levels) { for (const t of [b.albedo, b.normal, b.orm]) t.dispose(); return; } use(b); for (const t of [a.albedo, a.normal, a.orm]) t.dispose(); };
+      } });
       a.tiles.forEach((t, i) => { tiles[i].value = t; });
       a.means.forEach((m, i) => means[i].value.set(m[0], m[1], m[2]));
       ready.value = 1;

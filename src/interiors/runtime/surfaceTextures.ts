@@ -10,6 +10,8 @@
  * because the interior material is unlit (baked light).
  */
 import * as THREE from 'three/webgpu';
+import { queueFine } from '../../render/fineTextures';
+import { loadSlot, type SlotJob, type SlotLayers } from './surfacePack';
 import baseManifest from '../props/textures.json';
 import ultraManifest from '../props/texturesUltra.json';
 
@@ -36,17 +38,27 @@ export function useUltraSlots() {
   if (SLOTS.length !== N) { N = SLOTS.length; S = -1; meanTex.image = { data: new Uint8Array(N * 4).fill(128), width: N, height: 1 } as never; meanTex.needsUpdate = true; }
 }
 
-async function pixels(url: string, S: number): Promise<Uint8ClampedArray | null> {
+/** the packing worker, made at the first load and let go once every slot has its full size */
+let worker: Worker | null = null, jobs = 0; const waiting = new Map<number, (r: SlotLayers | null) => void>();
+function slot(job: Omit<SlotJob, 'id'>, late: boolean): Promise<SlotLayers | null> {
+  const id = ++jobs, here = () => loadSlot({ ...job, id }, late);
+  if (typeof Worker === 'undefined') return here();
   try {
-    const r = await fetch(url); if (!r.ok) return null; const bm = await createImageBitmap(await r.blob());
-    const cv = new OffscreenCanvas(S, S), cx = cv.getContext('2d')!; cx.drawImage(bm, 0, 0, S, S);
-    return cx.getImageData(0, 0, S, S).data;
-  } catch { return null; }
+    if (!worker) {
+      worker = new Worker(new URL('./surfaceWorker.ts', import.meta.url), { type: 'module' });
+      worker.onmessage = (ev: MessageEvent<{ id: number; r: SlotLayers | null }>) => { const f = waiting.get(ev.data.id); waiting.delete(ev.data.id); f?.(ev.data.r); };
+      worker.onerror = () => { const w = [...waiting.values()]; waiting.clear(); worker = null; for (const f of w) f(null); };
+    }
+    // (urls are made absolute: a worker resolves them against its own script)
+    return new Promise((res) => { waiting.set(id, res); worker!.postMessage({ ...job, urls: job.urls.map((u) => u && new URL(u, location.href).href), id, late }); });
+  } catch { return here(); }
 }
 /**
- * Load every slot into the arrays (browser main thread). Safe to call more than once; the first call picks the size:
- * 1024 (desktop High/Ultra) or 512 (Low/Medium, phones). Files follow the engine library layout (albedo, normal GL,
- * orm R=AO G=rough B=metal); the interim detail array packs normal.xy, AO and roughness for the unlit material.
+ * Load every slot into the arrays. Safe to call more than once; the first call picks the size: 1024 (desktop High/Ultra)
+ * or 512 (Low/Medium, phones). Files follow the engine library layout (albedo, normal GL, orm R=AO G=rough B=metal); the
+ * interim detail array packs normal.xy, AO and roughness for the unlit material (surfacePack.ts, in a worker).
+ * At 1024 the 512 files fill the arrays first (5 MB instead of 18), and the 1024 ones take their place slot by slot once
+ * the engine lets full textures come (render/fineTextures.ts), one slot's two layers a frame.
  */
 let loading: Promise<void> | null = null;
 export function loadSurfaceTextures(base: string, size: 256 | 512 | 1024 = 512): Promise<void> {
@@ -56,26 +68,38 @@ export function loadSurfaceTextures(base: string, size: 256 | 512 | 1024 = 512):
     albedoArray.image = { data: new Uint8Array(S * S * N * 4).fill(128), width: S, height: S, depth: N } as never;
     detailArray.image = { data: new Uint8Array(S * S * N * 4).fill(128), width: S, height: S, depth: N } as never;
   }
+  const px = S, layer = px * px * 4;
+  const urls = (name: string, tier: string) => {
+    const e = (manifest as Record<string, { files: Record<string, string> | string[] }>)[name];
+    const files = (Array.isArray(e.files) ? Object.fromEntries(e.files.map((f) => [f.replace(/\.\w+$/, '').split('/').pop()!, f])) : e.files) as Record<string, string>;
+    return ['albedo', 'normal', 'orm'].map((k) => (files[k] ? `${base}textures/interiors/${name}/${tier}${files[k].split('/').pop()}` : null)) as SlotJob['urls'];
+  };
+  const put = (k: number, r: SlotLayers) => {
+    if (r.albedo) (albedoArray.image.data as Uint8Array).set(r.albedo, k * layer);
+    (detailArray.image.data as Uint8Array).set(r.detail, k * layer);
+    (meanTex.image.data as Uint8Array).set([...r.mean, 255], k * 4);
+  };
+  // perf memory round (10 Dec): drop the CPU copy once the GPU has it and nothing re-uploads these arrays any more
+  const up = new Set<THREE.Texture>(); let last = false;
+  for (const t of [albedoArray, detailArray]) t.onUpdate = () => { up.add(t); if (last) { (t.image as { data: Uint8Array | null }).data = null; t.onUpdate = null; } };
+  const release = () => { last = true; worker?.terminate(); worker = null; };
   loading = (async () => {
-    const A = albedoArray.image.data as Uint8Array, D = detailArray.image.data as Uint8Array, Mn = meanTex.image.data as Uint8Array;
-    await Promise.all(SLOTS.map(async (slot, layer) => {
-      const e = (manifest as Record<string, { files: Record<string, string> | string[] }>)[slot];
-      const files = Array.isArray(e.files) ? Object.fromEntries(e.files.map((f) => [f.replace(/\.\w+$/, '').split('/').pop()!, f])) : e.files;
-      const tier = S <= 512 ? '512/' : '';   // 256 (phones) downsamples the 512 files
-      const path = (k: string) => { const f = (files as Record<string, string>)[k]; return f ? `${base}textures/interiors/${slot}/${tier}${f.split('/').pop()}` : null; };
-      const [al, nm, om] = await Promise.all(['albedo', 'normal', 'orm'].map((k) => (path(k) ? pixels(path(k)!, S) : Promise.resolve(null))));
-      const ao = om, ro = om;
-      const off = layer * S * S * 4; let r = 0, g = 0, b = 0;
-      for (let i = 0; i < S * S; i++) {
-        const o = off + i * 4, p = i * 4;
-        if (al) { A[o] = al[p]; A[o + 1] = al[p + 1]; A[o + 2] = al[p + 2]; r += al[p]; g += al[p + 1]; b += al[p + 2]; }
-        D[o] = nm ? nm[p] : 128; D[o + 1] = nm ? nm[p + 1] : 128; D[o + 2] = ao ? ao[p] : 255; D[o + 3] = ro ? ro[p + 1] : 180;   // orm: R = AO, G = roughness
-      }
-      const n = S * S; Mn[layer * 4] = Math.round(r / n); Mn[layer * 4 + 1] = Math.round(g / n); Mn[layer * 4 + 2] = Math.round(b / n); Mn[layer * 4 + 3] = 255;
-    }));
+    await Promise.all(SLOTS.map(async (name, k) => { const r = await slot({ size: px, urls: urls(name, '512/') }, false); if (r) put(k, r); }));   // 256 (phones) downsamples the 512 files
+    if (px <= 512) release();
     albedoArray.needsUpdate = true; detailArray.needsUpdate = true; meanTex.needsUpdate = true; texturesReady = true;
-    // perf memory round (10 Dec): drop the CPU copy once the GPU has it; nothing re-uploads these arrays after the load
-    for (const t of [albedoArray, detailArray]) t.onUpdate = () => { (t.image as { data: Uint8Array | null }).data = null; t.onUpdate = null; };
+    if (px <= 512) return;
+    let left = SLOTS.length;
+    SLOTS.forEach((name, k) => queueFine({ url: `textures/interiors/${name}`, order: 50, load: async () => {
+      const r = await slot({ size: px, urls: urls(name, '') }, true);
+      return () => {
+        if (r) put(k, r);
+        if (--left === 0) release();
+        // an array not on the GPU yet goes up whole at its first draw: a layer update then would leave the others empty.
+        // The last slot always updates, so the CPU copy is let go even if its files failed
+        if (r || last) for (const t of [albedoArray, detailArray]) if (up.has(t)) { t.addLayerUpdate(k); t.needsUpdate = true; }
+        if (r) meanTex.needsUpdate = true;
+      };
+    } }));
   })();
   return loading;
 }

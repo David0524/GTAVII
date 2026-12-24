@@ -41,10 +41,14 @@ try {
   const at = (n: string) => { const m = marks.find(([k]) => k === n); return m ? origin + m[1] : Infinity; };
   const cuts: [string, number][] = [['title', at('title-ready')], ['menu', at('new-game')], ['card', at('cutscene')], ['opening', at('playable')], ['after', Infinity]];
   const phase = (h: Hit) => cuts.find(([, t]) => (h.t1 || Date.now()) <= t)![0];
-  const rows = srv.hits.map((h) => ({ ...h, t0: h.t0 - origin, t1: (h.t1 || Date.now()) - origin, phase: phase(h) }));
   const shot = OUT.replace(/\.json$/, '.png'); await page.screenshot({ path: shot, timeout: 120_000 }).catch((e) => errors.push('shot ' + String(e).slice(0, 80)));
+  // the background stream: a tier file whose small first file exists (textures/first.json), and rooms' 1024 maps after their 512 ones
+  const firsts = fs.existsSync(path.join(DIST, 'textures/first.json')) ? JSON.parse(fs.readFileSync(path.join(DIST, 'textures/first.json'), 'utf8')) as Record<string, { f?: number }> : null;
+  const got = new Set(srv.hits.map((h) => h.path));
+  const behind = (r: Hit) => { const m = /^\/(.+)\.\d+\.ktx2$/.exec(r.path); return m ? !!firsts?.[m[1]]?.f : /^\/textures\/interiors\/[^/]+\/\w+\.jpg$/.test(r.path) && got.has(r.path.replace(/([^/]+)$/, '512/$1')); };
+  const rows = srv.hits.map((h) => ({ ...h, t0: h.t0 - origin, t1: (h.t1 || Date.now()) - origin, phase: phase(h), behind: behind(h) }));
   fs.writeFileSync(OUT, JSON.stringify({ quality: Q, asked: BACK, backend, mbit: MBIT, nav: nav - origin, marks, rows, errors }));
   const sum: Record<string, number> = {}; for (const r of rows) sum[r.phase] = (sum[r.phase] ?? 0) + r.wire;
-  console.log(JSON.stringify({ quality: Q, backend, mbit: MBIT, titleS: +((at('title-ready') - origin) / 1000).toFixed(1), clickToPlayS: +((at('playable') - at('new-game')) / 1000).toFixed(1), MB: Object.fromEntries(Object.entries(sum).map(([k, v]) => [k, +(v / 1e6).toFixed(1)])), firstControlMB: +(rows.filter((r) => r.phase !== 'after').reduce((s, r) => s + r.wire, 0) / 1e6).toFixed(1), requests: rows.length, notFound: rows.filter((r) => r.status === 404).length, errors: errors.length }));
+  console.log(JSON.stringify({ quality: Q, backend, mbit: MBIT, titleS: +((at('title-ready') - origin) / 1000).toFixed(1), clickToPlayS: +((at('playable') - at('new-game')) / 1000).toFixed(1), MB: Object.fromEntries(Object.entries(sum).map(([k, v]) => [k, +(v / 1e6).toFixed(1)])), waitedMB: +(rows.filter((r) => r.phase !== 'after' && !r.behind).reduce((s, r) => s + r.wire, 0) / 1e6).toFixed(1), firstControlMB: +(rows.filter((r) => r.phase !== 'after').reduce((s, r) => s + r.wire, 0) / 1e6).toFixed(1), requests: rows.length, notFound: rows.filter((r) => r.status === 404).length, errors: errors.length }));
 } catch (e) { code = 1; console.error('FAILED', e, errors.slice(0, 5)); fs.writeFileSync(OUT + '.failed', JSON.stringify({ rows: srv.hits, errors })); }
 await browser.close(); srv.stop(); fs.rmSync(profile, { recursive: true, force: true }); process.exit(code);

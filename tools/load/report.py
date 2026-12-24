@@ -8,12 +8,12 @@ G = [(r'^/textures/interiors', 'interiors: surface textures'), (r'^/models/inter
   (r'^/content', 'content'), (r'^/assets/.*\.js$', 'code'), (r'^/assets/.*\.(jpg|png|webp)$', 'bundled images'), (r'.*', 'page, fonts, other')]
 def group(p): return next(g for r, g in G if re.search(r, p))
 rows = [r for r in d['rows'] if r['phase'] != 'after']; ph = ['title', 'menu', 'card', 'opening']
-t = collections.defaultdict(lambda: collections.Counter()); c = collections.Counter()
-for r in rows: g = group(r['path']); t[g][r['phase']] += r['wire']; c[g] += 1
+t = collections.defaultdict(lambda: collections.Counter()); c = collections.Counter(); b = collections.Counter()
+for r in rows: g = group(r['path']); t[g][r['phase']] += r['wire']; c[g] += 1; b[g] += r['wire'] if r.get('behind') else 0
 tot = lambda g: sum(t[g].values())
-print(f"{d['quality']} {d['backend']} {d['mbit']} Mbit: {sum(map(tot, t))/1e6:.1f} MB, {len(rows)} requests to first control\n")
-print('| what | files | MB | to title | in menu | card | opening |\n|---|---|---|---|---|---|---|')
-for g in sorted(t, key=tot, reverse=True): print(f"| {g} | {c[g]} | {tot(g)/1e6:.2f} | " + ' | '.join(f"{t[g][p]/1e6:.2f}" for p in ph) + ' |')
+print(f"{d['quality']} {d['backend']} {d['mbit']} Mbit: {sum(map(tot, t))/1e6:.1f} MB, {len(rows)} requests to first control; {sum(b.values())/1e6:.1f} MB of it streamed behind, {(sum(map(tot, t))-sum(b.values()))/1e6:.1f} MB waited for\n")
+print('| what | files | MB | of it behind | to title | in menu | card | opening |\n|---|---|---|---|---|---|---|---|')
+for g in sorted(t, key=tot, reverse=True): print(f"| {g} | {c[g]} | {tot(g)/1e6:.2f} | {b[g]/1e6:.2f} | " + ' | '.join(f"{t[g][p]/1e6:.2f}" for p in ph) + ' |')
 seen = collections.defaultdict(list)
 for r in rows: seen[r['path']].append(r)
 dup = {p: v for p, v in seen.items() if len(v) > 1 and sum(x['wire'] for x in v[1:]) > 0}
