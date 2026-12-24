@@ -31,14 +31,16 @@
       "beats": [
         "l1–l2",
         "l2c",
-        "l2b"
+        "l2b",
+        "l2d"
       ],
-      "durationSec": 15.5,
+      "durationSec": 20.5,
       "dialogue": [
         "dlg.m32_prow#l1",
         "dlg.m32_prow#l2",
         "dlg.m32_prow#l2b",
-        "dlg.m32_prow#l2c"
+        "dlg.m32_prow#l2c",
+        "dlg.m32_prow#l2d"
       ],
       "cutOn": "lineEnd",
       "performance": [
@@ -66,6 +68,7 @@
       "framing": "Teddy, where he stood in the first shot of the game",
       "blocking": "",
       "beats": [
+        "l2wa/l2wb/l2wc/l2wd by ending (what became of Wurtz)",
         "l3a/l3b/l3c/l3d by ending",
         "l3i",
         "l3h",
@@ -73,8 +76,12 @@
         "l3f",
         "l3e"
       ],
-      "durationSec": 10.2,
+      "durationSec": 14.7,
       "dialogue": [
+        "dlg.m32_prow#l2wa",
+        "dlg.m32_prow#l2wb",
+        "dlg.m32_prow#l2wc",
+        "dlg.m32_prow#l2wd",
         "dlg.m32_prow#l3a",
         "dlg.m32_prow#l3b",
         "dlg.m32_prow#l3c",
@@ -390,6 +397,31 @@
     "dlg.m32_prow#l6b": [
       "Carl's been talking to Calloway two weeks.",
       "She ran out of tape."
+    ],
+    "dlg.m32_prow#l2d": [
+      "Brannock's men think the film's in locker four-eighteen.",
+      "I left them a photo.",
+      "Of them."
+    ],
+    "dlg.m32_prow#l2wa": [
+      "Calloway picked up Wurtz an hour ago.",
+      "He asked for his lawyer.",
+      "It's Lisle."
+    ],
+    "dlg.m32_prow#l2wb": [
+      "Wurtz bought every paper on Eighth Avenue tonight.",
+      "They printed more."
+    ],
+    "dlg.m32_prow#l2wc": [
+      "Wurtz is parked across Fifth.",
+      "He tipped his hat to me.",
+      "I didn't like it."
+    ],
+    "dlg.m32_prow#l2wd": [
+      "Wurtz walks.",
+      "No book, no case.",
+      "That's what the fire cost.",
+      "I know it."
     ]
   },
   "shootingNote": "Shooting script (narrative): cutOn, performance (face, eyes, body, lipSync) and pre-broken subtitles (at most 42 chars and 2 lines per card; a line over 84 chars becomes two cards: lines 1-2, then 3-4). RDR2 tempo: hold 0.6-1.2 s after a line; one breath shot per scene."

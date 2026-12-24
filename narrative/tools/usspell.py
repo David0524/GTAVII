@@ -43,7 +43,7 @@ WORDS = {
 # "dialogue" is the word in our own field names and docs; as player-facing text it is fine either way, so allow it.
 ALLOW = {"dialogue"}
 KEYS = {"text", "name", "title", "line", "lines", "livery", "joke", "tip", "tips", "label", "hiding", "short", "sign", "signs",
-        "headline", "headlines", "caption", "body", "copy", "slogan", "reward", "subtitle", "subtitles", "choices", "items",
+        "headline", "headlines", "subhead", "caption", "body", "copy", "slogan", "reward", "subtitle", "subtitles", "choices", "items",
         "menu", "hint", "hints", "toast", "objective", "lineText"}
 SKIP_FILES = {"radio.json"}
 # A British word followed by "St"/"Street" is a real street name (Centre Street, home of the criminal court): allowed.

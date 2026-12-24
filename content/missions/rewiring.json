@@ -56,10 +56,17 @@
       "requireNoHeat": true
     },
     {
+      "id": "o3",
+      "type": "dialogue",
+      "text": "Make Gus turn the power back on",
+      "script": "dlg.m19_gus",
+      "marker": "interior.corwin_basement"
+    },
+    {
       "id": "o2b",
       "type": "enter_interior",
       "marker": "interior.corwin_elevator_shaft",
-      "text": "Climb the Corwin's dead elevator shaft",
+      "text": "Climb the shaft to the machine room",
       "traversal": [
         {
           "move": "ladder",
@@ -90,13 +97,6 @@
       },
       "note": "No enemies. Heat, dark and the building's breathing; the grief stays quiet. Power returns, too late for Mr. Hollis.",
       "requireNoHeat": true
-    },
-    {
-      "id": "o3",
-      "type": "dialogue",
-      "text": "Ask Gus who threw the switch",
-      "script": "dlg.m19_gus",
-      "marker": "interior.corwin_basement"
     },
     {
       "id": "o4",

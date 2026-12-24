@@ -129,7 +129,7 @@
     {
       "id": "o7b",
       "type": "dialogue",
-      "text": "Carl. With Lisle.",
+      "text": "See who Lisle came to meet",
       "script": "dlg.m05_mayhew",
       "place": "loc.hotel_pennsylvania"
     },

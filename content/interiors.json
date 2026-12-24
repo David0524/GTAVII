@@ -288,6 +288,7 @@
     },
     {
       "id": "interior.beauty_shop",
+      "streetNumber": 221,
       "address": "W 37th St, 7th–8th Aves, north side",
       "facade": "street",
       "name": "Closed beauty shop",
@@ -303,6 +304,7 @@
     },
     {
       "id": "interior.feld_loft",
+      "streetNumber": 240,
       "address": "W 37th St, 7th–8th Aves, south side (9th floor)",
       "facade": "street",
       "name": "Feld Frocks, 9th-floor loft",
