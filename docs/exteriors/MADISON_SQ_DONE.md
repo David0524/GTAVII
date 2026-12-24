@@ -37,7 +37,7 @@ Every camera stands on a sidewalk, a crossing or a path. The sim runs; nothing i
 
 | View | Where (x, z), time | Waits for |
 |---|---|---|
-| Flatiron prow at golden hour | 8, -62 at 19:20 shows its shaded side: trying the west side of Fifth (-31, -58) at 18:20 | 1, 7 |
+| Flatiron prow at golden hour | -31, -58, 18:20 (`goldw`): the evening sun is on its Fifth Avenue side. From 8, -62 at 19:20 it is all shade | 1, 7 |
 | 23rd St shops at night with neon | -90, -41.8, 21:50 | 5 (the pawnshop is the nearest window) |
 | Wet street after rain | -22, -33, 18:00 rain | the wet street is in integration's build; not judged by exteriors yet |
 | Under the plane trees at noon | 62, -92, 12:00 | 1; the lawn and bark are new in integration's build, not judged yet |
