@@ -194,7 +194,7 @@ requests on 2026-12-24, and I did not work around that.
 | Source | Date | License | What was taken |
 |---|---|---|---|
 | City "Building Historic" footprints, https://data.cityofnewyork.us/resource/ipkp-snf6 (lots 4, 85, 86, 87) | surveyed before demolition in 2016 and 2017 | city open data | Outlines; heights 60, 41, 62 and 76 ft; build years 1949 (281), 1915 (279), 1910 (277) |
-| City filings, https://data.cityofnewyork.us/resource/ic3t-wcy2 (same block) | 1991 to 2020 | city open data | Storeys: 281 three, 279 five, 277 six, 275 five, 273 four; heights |
+| City filings, https://data.cityofnewyork.us/resource/ic3t-wcy2 (same block) | 1991 to 2020 | city open data | Stories: 281 three, 279 five, 277 six, 275 five, 273 four; heights |
 | 1980s color tax photographs, Municipal Archives, https://80snyc.bdon.org/photos/1/00859/ 0003, 0004, 0085, 0086, 0087, 0088 (.jpg) | 1980s | study only | Every front: materials, colors, bays, windows, and floor lines (perspective fitted to evenly spaced sills) |
 
 **Confidence C** (one side of 1974 only). **Guessed, not in the photographs:** the head of 279, the middle of 281's E 30th St ground floor, all backs and roofs, the shops of 1974 (plain trades are used, not the names in the pictures).

@@ -1,7 +1,7 @@
 /**
  * 277, 279 and 281 Fifth Avenue, the southeast corner of E 30th St, as they stood from 1949 until the tower of 2017 took their place.
- *  281 (1949, 3 storeys, 12.5 m): streamlined, pale wall, two ribbon windows round a rounded corner, a restaurant and delicatessen below;
- *  279 (1915, 5 storeys, 18.9 m): a dark metal front, nearly all glass; 277 (1910, 6 storeys, 23.1 m): a white frame round a metal bay window, arches below.
+ *  281 (1949, 3 stories, 12.5 m): streamlined, pale wall, two ribbon windows round a rounded corner, a restaurant and delicatessen below;
+ *  279 (1915, 5 stories, 18.9 m): a dark metal front, nearly all glass; 277 (1910, 6 stories, 23.1 m): a white frame round a metal bay window, arches below.
  * Outlines, heights and years: the city's footprints of demolished buildings (BUILDING_HISTORIC, block 859, lots 85 to 87). Looks: the city's color
  * tax photographs of the 1980s, lots 85 to 87. Shop names are plain trades: those of 1974 are not known. Not in those pictures, so guessed: the top
  * edge of 279, the middle of 281's E 30th St ground floor, all backs and roofs.

@@ -1,7 +1,7 @@
 /**
  * The Empire State Building as it stood in the summer of 1974.
  *
- * Sources, for content only: the Landmarks Preservation Commission's report LP-2000 (1981): storeys, setbacks, the bays of every face, the
+ * Sources, for content only: the Landmarks Preservation Commission's report LP-2000 (1981): stories, setbacks, the bays of every face, the
  * base, canopies, mast; heights and outlines of every step from the USGS laser survey (tools/exteriors/lidar_heights.py), which agree with
  * the published 320 m (86th floor) and 381 m (mast). The antenna is the one of 1950, 448.7 m to its tip (it was shortened in 1985).
  * The floodlights were off from November 1973 to July 1974 (fuel shortage): by night the tower is its own windows, the two observatories
@@ -22,7 +22,7 @@ import { farOnly } from '../farKit'; import { BRONZE, STEEL as NICKEL, drum as t
 type P2 = [number, number]; type V3 = [number, number, number]; type Lod = 0 | 1 | 2;
 type Side = 'E' | 'W' | 'N' | 'S';
 /** one step: outline, roof height, and how many windows each strip of each side holds, from the wall's left end as you look at it */
-interface Step { x0: number; x1: number; z0: number; z1: number; h: number; bays?: Partial<Record<Side, string>>; /** big metal caps on these strips */ crown?: boolean; /** the strips stop two storeys short of the top */ small?: boolean }
+interface Step { x0: number; x1: number; z0: number; z1: number; h: number; bays?: Partial<Record<Side, string>>; /** big metal caps on these strips */ crown?: boolean; /** the strips stop two stories short of the top */ small?: boolean }
 
 const CX = -101.45, CZ = -860.3;
 /** the lot on three streets (the map's own outline) */
@@ -46,7 +46,7 @@ const STEPS: Step[] = [
   { x0: -124, x1: REC0, z0: -874.7, z1: -845.9, h: 313, bays: { W: '12221', N: '22', S: '22' } , small: true },
   { x0: -122.9, x1: -79.8, z0: -873.6, z1: -847, h: 320 },
 ];
-/** the floors: [from, to, storeys] (the 6th floor stands on the base) */
+/** the floors: [from, to, stories] (the 6th floor stands on the base) */
 const LEVELS: [number, number, number][] = [[22.4, 77, 16], [77, 92, 4], [92, 112, 5], [112, 264, 42], [264, 297, 9], [297, 313, 4]];
 const FLOORS: { y: number; h: number }[] = LEVELS.flatMap(([a, b, n]) => Array.from({ length: n }, (_, i) => ({ y: a + ((b - a) * i) / n, h: (b - a) / n })));
 
@@ -205,7 +205,7 @@ export const SHOP_FOOT = (['E', 'N', 'S'] as const).flatMap((s): [P2, P2, number
   const [a, b] = ends(BASE, s), len = Math.hypot(b[0] - a[0], b[1] - a[1]), at = (q: number): P2 => [a[0] + ((b[0] - a[0]) * q) / len, a[1] + ((b[1] - a[1]) * q) / len], out: [P2, P2, number][] = []; let from: number | null = null, to = 0;
   for (const q of layout(s, len)) { if (q.k === 'door') { if (from !== null) out.push([at(from), at(to), OUT + 0.12]); from = null; } else { from ??= q.a; to = q.b; } } if (from !== null) out.push([at(from), at(to), OUT + 0.12]); return out;
 });
-/** a tall opening of three storeys: stone jambs, panes, spandrels, steel edges */
+/** a tall opening of three stories: stone jambs, panes, spandrels, steel edges */
 function tall(h: Hole, depth: number, n: number, floors: number) {
   const D = L === 2 ? 0 : -depth, w = h.s1 - h.s0, g = K.grime;
   if (L < 2) { K.col = null; K.poly(LIME, [[h.s0, h.y0, 0], [h.s0, h.y0, D - 0.02], [h.s0, h.y1, D - 0.02], [h.s0, h.y1, 0]], [1, 0, 0], [0.75, 0.45, 0.45, 0.75]); K.poly(LIME, [[h.s1, h.y0, D - 0.02], [h.s1, h.y0, 0], [h.s1, h.y1, 0], [h.s1, h.y1, D - 0.02]], [-1, 0, 0], [0.45, 0.75, 0.75, 0.45]);
