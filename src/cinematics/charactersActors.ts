@@ -40,6 +40,8 @@ export const EXTRAS = [
   man('npc.ice_house_worker:0', 44, '#8A5A3C', 'Short black hair', '#1C1814', 'White undershirt, brown trousers, black rubber apron, flat cap'),
   man('npc.ice_house_worker:1', 31, '#C99A78', 'Short brown hair', '#4A3626', 'Blue work shirt with rolled sleeves, tan trousers'),
   man('npc.prentiss_mover:0', 36, '#D2A183', 'Short brown hair', '#5A4430', 'Tan work shirt with rolled sleeves, brown trousers'),
+  man('npc.park_sleeper:0', 58, '#B98A67', 'Gray hair', '#8A857C', 'Brown suit jacket, white undershirt, charcoal trousers'),
+  man('npc.park_sleeper:1', 47, '#8A5A3C', 'Short black hair', '#1C1814', 'Olive work jacket, tan trousers, flat cap'),
   man('npc.prentiss_mover:1', 29, '#B98A67', 'Black curly hair', '#1C1814', 'Green work shirt with rolled sleeves, charcoal trousers'),
 ];
 /** the nth part of that kind in a scene */

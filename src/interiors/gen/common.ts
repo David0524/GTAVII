@@ -74,7 +74,7 @@ export function goodsStrips(k: Kit, f: { x: number; z: number; yaw: number }, le
     const nSeg = Math.max(1, Math.ceil((len - 0.04) / (o.from !== undefined ? 1.25 : 2.5))), segW = (len - 0.04) / nSeg;
     for (let sg = 0; sg < nSeg; sg++) {
       const [cx, cz] = P.toWorld(f, 0.02 + segW * (sg + 0.5), o.d * 0.82); const far = o.from !== undefined && cz < o.from;   // real goods stand here when the player is near: the card is their distance level
-      k.artSlot('packaging', cx, y + ch / 2, cz, segW - 0.01, ch, nx, nz, undefined, undefined, `int.shelf.goods_row${o.row}`); { const a = k.art[k.art.length - 1]; if (a) a.text = /^b\d+s\d+/.test(o.seed) ? `v${(l * 5 + sg * 3) % 7}` : `${o.seed}:${l}:${sg}`; if (a && far) a.when = { lod: 'far' }; }   // slice shops share seven paintings a row (atlas space)
+      k.artSlot('packaging', cx, y + ch / 2, cz, segW - 0.01, ch, nx, nz, undefined, undefined, `int.shelf.goods_row${o.row}`); { const a = k.art[k.art.length - 1]; if (a) a.text = /^b\d+[su]?\d*/.test(o.seed) ? `v${(l * 5 + sg * 3) % 7}` : `${o.seed}:${l}:${sg}`; if (a && far) a.when = { lod: 'far' }; }   // slice shops share seven paintings a row (atlas space)
     }
     for (let x = 0.15; x < len - 0.1; x += 0.36) {
       const [tx, tz] = P.toWorld(f, x, -0.004), hv = Math.sin(x * 31.7 + l * 7.3 + f.x) * 43758.5; const v = hv - Math.floor(hv);
@@ -170,15 +170,17 @@ export function shopShell(c: GenCtx, kind: InteriorKind, o: { back?: number | fa
     k.portalRect(main, -1, s0, 0.06, s1, 0.06, sill, winTop);
     // display bed (raised platform behind the glass), with a low back screen on older fronts
     const bedD = r.range(0.8, 1.2);
-    k.box(s0, 0, WALL_T, s1, sill, WALL_T + bedD, c.era === 'modern' ? M.carpetRed : M.planks, { collide: true });
-    k.box(s0, sill, WALL_T + bedD - 0.03, s1, sill + 0.01, WALL_T + bedD, M.woodDark, { occlude: false });
+    // the bed keeps out of the way in: a show window beside a flush door in the same bay ran up to its frame
+    const e0 = recess > 0 || s0 > dt ? Math.max(s0, recess > 0 ? s0 : dt + dw / 2 + 0.36) : s0, e1 = recess > 0 || s1 < dt ? Math.min(s1, recess > 0 ? s1 : dt - dw / 2 - 0.36) : s1;
+    if (e1 - e0 > 0.2) k.box(e0, 0, WALL_T, e1, sill, WALL_T + bedD, c.era === 'modern' ? M.carpetRed : M.planks, { collide: true });
+    k.box(e0, sill, WALL_T + bedD - 0.03, e1, sill + 0.01, WALL_T + bedD, M.woodDark, { occlude: false });
     if (theirs) continue;
     // transom bars and a mullion every ~1.5 m
     const nm = Math.floor((s1 - s0) / 1.6);
     for (let m = 1; m <= nm; m++) { const x = s0 + ((s1 - s0) * m) / (nm + 1); k.box(x - 0.025, sill, 0.04, x + 0.025, winTop, 0.09, frame, { occlude: false }); }
     if (winTop < H - 0.6 && c.era !== 'modern') k.box(s0, winTop - 0.55, 0.04, s1, winTop - 0.5, 0.09, frame, { occlude: false });
   }
-  if (recess === 0 && winTop - doorH > 0.4) {
+  if (!theirs && recess === 0 && winTop - doorH > 0.4) {   // (over exteriors' doors the light and its bar are theirs too)
     k.box(a0, doorH + 0.08, 0.06, a1, winTop, 0.075, M.glass, { glass: true, occlude: false });
     k.box(a0, doorH, 0.04, a1, doorH + 0.08, WALL_T, frame, { occlude: false });
   }

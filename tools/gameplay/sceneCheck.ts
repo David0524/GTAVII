@@ -20,8 +20,10 @@ import * as THREE from 'three/webgpu';
 
 const W = process.cwd(), imp = (f: string) => import(pathToFileURL(path.join(W, f)).href), read = (f: string) => JSON.parse(fs.readFileSync(path.join(W, f), 'utf8'));
 const { decodeIndex } = await imp('src/interiors/indexFormat.ts'), { buildInterior } = await imp('src/interiors/build.ts'), { HERO_CHILDREN } = await imp('src/interiors/heroChildren.ts');
-const { createCastStage } = await imp('src/engine/CastStage.ts'), { frameSide } = await imp('src/engine/sceneFrame.ts'), { peopleFor, speakersOf } = await imp('src/mission/staging.ts');
+const { createCastStage } = await imp('src/engine/CastStage.ts'), { frameSide } = await imp('src/engine/sceneFrame.ts'), { talkShot } = await imp('src/engine/talkShot.ts'), { peopleFor, speakersOf } = await imp('src/mission/staging.ts');
 type V = { x: number; y: number; z: number };
+/** lines looked at, he and the lead in turn from every spot, and those with the speaker's face to be seen */
+const FACES = { lines: 0, seen: 0 };
 interface Cell { name: string; unit?: string; variant?: unknown; outdoor?: boolean; box: number[] }
 interface Slot extends V { role: string; yaw: number; pose?: string; seat?: number; booth?: boolean }
 interface Room { cells: Cell[]; slots: Slot[]; doors: V[]; ray(x: number, y: number, z: number, dx: number, dy: number, dz: number, len: number): number | null }
@@ -87,11 +89,11 @@ async function check(m: { id: string; number?: number; start: { type: string; wh
   const target = (o.room ? R.cells.filter((c) => !c.variant && (c.name === o.room || c.unit === o.room)) : R.cells.filter((c) => !c.variant && own(c))).sort((a, b) => area(b) - area(a))[0]; if (!target) { bad('nobody', `no cell ${o.room ?? place}`); return done(); }
   // as in play: he is at the street door when they are placed; for a room that waits for him, somewhere on its bare floor
   let here = false, pl: V = R.doors[0] ?? mid(target);
-  const bodies = new Map<string, { object: THREE.Object3D; seat: boolean }>(), stage = createCastStage({
+  const bodies = new Map<string, { object: THREE.Object3D; seat: boolean; yaw?: number }>(), stage = createCastStage({
     ready: () => true, player: () => pl, inside: () => here, road: () => -1e3, ground: (x: number, z: number, y0: number) => floor(x, z, y0),
     slots: (_r: string, cell?: string) => R.slots.filter((s) => (cell ? cellAt(R, { ...s, y: s.y + 0.1 })?.name === cell : inRoom(s))), cellSpot: (_r: string, cell: string) => { const c = R.cells.find((q) => !q.variant && q.name === cell); return c ? mid(c) : null; }, streetDoors: () => R.doors.filter(inRoom),
     clear: (a: V, b: V) => { const dx = b.x - a.x, dz = b.z - a.z, L = Math.hypot(dx, dz) || 1; return R.ray(a.x, a.y + 0.9, a.z, dx / L, 0, dz / L, L + 0.35) === null && R.ray(b.x, b.y + 1, b.z, 0, -1, 0, 1.4) !== null; },
-    spawn: async (who: string) => { const b = { object: new THREE.Object3D(), seat: false }; bodies.set(who, b); return { object: b.object, setDowned() {}, setLocomotion() {}, teleport() {}, update() {}, dispose() {}, act() {}, lookAt() {}, setSeat: (q: unknown) => { b.seat = !!q; } }; }, bind: () => ({ down: false, release() {} }),
+    spawn: async (who: string) => { const b = { object: new THREE.Object3D(), seat: false }; bodies.set(who, b); return { object: b.object, setDowned() {}, setLocomotion() {}, teleport() {}, update() {}, dispose() {}, act() {}, lookAt() {}, setSeat: (q: THREE.Matrix4 | null) => { b.seat = !!q; (b as { yaw?: number }).yaw = q ? Math.atan2(q.elements[8], q.elements[10]) : undefined; } }; }, bind: () => ({ down: false, release() {} }),
   });
   const tick = async () => { for (let k = 0; k < 4; k++) { stage.update(0.1); await new Promise((r) => setImmediate(r)); } };
   if (atDesk) { here = true; const q = stage.deskSpot(place) as V | null; if (!q) bad('apart', 'no open floor in front of a desk'); else say(`${m.id} ${o.id}: at the desk ${q.x.toFixed(1)}, ${q.z.toFixed(1)}`); return done(); }
@@ -119,6 +121,9 @@ async function check(m: { id: string; number?: number; start: { type: string; wh
     const best = Math.min(...spots.map((s) => s.far)); if (best > 3.25) { const s = spots.find((q) => q.far === best)!; const w = there.reduce((a, b) => (Math.hypot(b.q.x - s.q.x, b.q.z - s.q.z) > Math.hypot(a.q.x - s.q.x, a.q.z - s.q.z) ? b : a)); bad('apart', `at best ${best.toFixed(1)} m from ${n(w.who)}`); }
     // (a short arm is a close-up of him, the lead left out of it: the camera's own shortest is 0.6 m)
     for (const a of there) { if (booth(a.q)) continue; const from = spots.filter((s) => Math.hypot(a.q.x - s.q.x, a.q.z - s.q.z) <= Math.max(3, best)); if (!from.length) continue; const ok = from.filter((s) => { const g = frameSide(R.ray, s.q, a.q, 0); return g.clear && g.arm >= 0.6; }).length; if (ok / from.length < 0.5) bad('lens', `${n(a.who)} is well in the picture from ${ok} of ${from.length} spots`); }
+    // every line: who speaks, he or the lead, with his face to be seen (engine/talkShot)
+    for (const a of there) { if (booth(a.q)) continue; const from = spots.filter((s) => Math.hypot(a.q.x - s.q.x, a.q.z - s.q.z) <= 3.2); if (!from.length) continue; const him = { ...a.q, head: a.seat ? 1.15 : 1.6, yaw: bodies.get(a.who)?.yaw }, rest = there.filter((b) => b !== a).map((b, i) => ({ ...b.q, id: -1 - i, head: b.seat ? 1.15 : 1.6 })); let ok = 0;
+      for (const s of from) { const me = { ...s.q, head: 1.6 }, q = talkShot(R.ray, him, me, 1, rest), back = talkShot(R.ray, me, him, q ? -q.side : -1, rest); FACES.lines += 2; if (q) { ok++; FACES.seen++; } if (back) FACES.seen++; } if (ok / from.length < 0.8) bad('face', `${n(a.who)} speaks and his face is to be seen from ${ok} of ${from.length} spots`); }
   }
   done();
 }
@@ -129,7 +134,7 @@ for (const m of [...(what !== 'side' ? list('missions') : []), ...(what !== 'mai
 }
 for (const f of faults) console.log(`${f.mission} ${f.step} [${f.kind}] ${f.room.replace(/interior\./g, '')}: ${f.what}`);
 const kinds = new Map<string, number>(); for (const f of faults) kinds.set(f.kind, (kinds.get(f.kind) ?? 0) + 1);
-console.log(`\n${scenes} indoor scenes with people, ${clean} without a fault, ${scenes - clean} with one. Faults: ${[...kinds].map(([k, v]) => `${k} ${v}`).join(', ') || 'none'}`);
+console.log(`\n${scenes} indoor scenes with people, ${clean} without a fault, ${scenes - clean} with one. Faults: ${[...kinds].map(([k, v]) => `${k} ${v}`).join(', ') || 'none'}`); console.log(`The speaker's face is to be seen in ${(100 * FACES.seen / Math.max(1, FACES.lines)).toFixed(1)}% of ${FACES.lines} lines (every speaker and the lead, from every spot he could stand on)`);
 console.log(standIn ? `with the neighbours' walls: ${intruding} of their boxes stand in the ${rooms.size} story rooms` : 'WITHOUT the neighbours: this tree has no tools/interiors/neighbors.ts');
 if (process.argv[3]) fs.writeFileSync(process.argv[3], JSON.stringify(faults, null, 1));
 if (process.argv[4]) {

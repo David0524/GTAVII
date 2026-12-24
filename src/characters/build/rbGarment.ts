@@ -177,6 +177,9 @@ export function garmentMaterial(g: GarmentAsset) {
       mm.roughnessNode = (g.maps.r ? texture(g.maps.r, uvNode()).g : float(0.85)).mul(rf).clamp(0.25, 1);
       mm.sheenNode = vec3(sel(5).mul(0.3).add(sel(0).mul(0.08)));
       mm.sheenRoughnessNode = float(0.45);
+      // woven cloth throws back about a third of what a smooth surface does (its fibres scatter it): at a plastic's full share the draped
+      // trousers had white streaks down the leg in sunlight. Polyester keeps most of it; belts and buttons (slot 4) all. ?oldclothspec
+      if (!(typeof location !== 'undefined' && location.search.includes('oldclothspec'))) mm.specularIntensityNode = mix(mix(float(0.32), float(0.8), sel(5)), float(1), smoothstep(0.5, 0, abs(pk.z.sub(4))));
       // colour from the outfit: fabric colour × (texel luminance / its slot's mean), in display space, so
       // folds, seams and weave survive any recolour; gcol.a = 0 keeps the texture (patterned ties)
       // colour from the outfit (per-vertex, shaded by the kit's own low-frequency luminance; see garmentMesh);

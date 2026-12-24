@@ -357,7 +357,7 @@ export function planShoes(model: BodyModel, shape: BodyShape, F: Fields, outfit:
 function buildShoe(f: Foot, s: ShoesDesc, st: Style, lod: number, ground: number): Sub {
   const L = Math.min(3, lod), NU = [24, 12, 7, 4][L], NH = [7, 4, 3, 2][L];
   const detail = lod <= 1;
-  const upperFab = { color: s.color, color2: s.color2, pattern: 'solid' as const, scale: 0.02, rough: st.upperKind === KIND.cloth ? 0.85 : s.kind === 'pump' && s.color === '#151314' ? 0.2 : 0.4, sheen: st.upperKind === KIND.cloth ? 0.15 : 0, fade: s.wear * 0.4, dirt: s.wear * 0.7 };
+  const upperFab = { color: s.color, color2: s.color2, pattern: 'solid' as const, scale: 0.02, rough: st.upperKind === KIND.cloth ? 0.85 : s.kind === 'pump' && s.color === '#151314' ? 0.2 : 0.47 + Math.min(0.15, s.wear * 0.2), sheen: st.upperKind === KIND.cloth ? 0.15 : 0, fade: s.wear * 0.4, dirt: s.wear * 0.7 };
   const mUpper = fabricMat(upperFab, st.upperKind);
   const soleCol = st.soleKind === KIND.rubber ? s.color2 : s.kind === 'clog' ? '#8a6440' : s.kind === 'platform' ? s.color2 : '#2a2018';
   const mSole = fabricMat({ color: soleCol, color2: soleCol, pattern: 'solid', scale: 0.02, rough: st.soleKind === KIND.rubber ? 0.8 : 0.55, sheen: 0, fade: 0, dirt: Math.min(1, s.wear + 0.3) }, st.soleKind === KIND.rubber ? KIND.rubber : KIND.leather);

@@ -19,7 +19,7 @@ import { formatReady } from '../../src/characters/format.ts';
 THREE.TextureLoader.prototype.load = function () { return new THREE.Texture(); } as any;
 await formatReady();
 const rd = (f: string) => { const b = fs.readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
-const body = new BodyModel(rd('public/characters/body.bin')); const lib = new AnimLibrary(); lib.addContainer(rd('public/characters/anims.bin')); registerAuthored(lib);
+const body = new BodyModel(rd('public/characters/body.bin')); const lib = new AnimLibrary(); lib.addContainer(rd('public/characters/anims.bin')); lib.addContainer(rd('public/characters/moves.bin')); registerAuthored(lib);
 
 /**
  * Arm pose solver for authored clips: finds upperarm + lowerarm Euler angles (the authored-clip convention, on top of

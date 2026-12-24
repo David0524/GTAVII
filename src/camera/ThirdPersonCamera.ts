@@ -127,6 +127,9 @@ export class ThirdPersonCamera {
   /** rotation still to turn (rad), seconds since the last look input */
   /** how much of the shoulder offset is used, -1..1, and where that is going (SLIDE) */
   private slide = 1; private slideTo = 1; private slideT = 0;
+  /** a talk's own shot (engine/talkShot): the lens stands there and looks at the speaker; null: behind the player as ever */
+  shot: { eye: { x: number; y: number; z: number }; at: { x: number; y: number; z: number }; fov: number } | null = null;
+  private shotFov: number | null = null;
   private swing = 0; private swingT = 0; private lookedT = 9;
   /** seconds since the player last moved the camera */
   get sinceLooked() { return this.lookedT; }
@@ -348,6 +351,8 @@ export class ThirdPersonCamera {
     // at 40.4,-43.6: lens held at y 0.33 with the lead on the landing at -2.5). Below grade the arm's collider cast keeps
     // the lens out of the slab and walls.
     if (feet.y > heightAt(feet.x, feet.z) - BELOW_GRADE) pos.y = Math.max(pos.y, heightAt(pos.x, pos.z) + 0.35);
+    if (this.shot) { this.camera.position.set(this.shot.eye.x, this.shot.eye.y, this.shot.eye.z); this.camera.lookAt(this.shot.at.x, this.shot.at.y, this.shot.at.z); if (this.camera.fov !== this.shot.fov) { this.shotFov ??= this.camera.fov; this.camera.fov = this.shot.fov; this.camera.updateProjectionMatrix(); } return; }
+    if (this.shotFov !== null) { this.camera.fov = this.shotFov; this.shotFov = null; this.camera.updateProjectionMatrix(); }
     this.camera.position.copy(pos);
     if (this.lensT > 0) {
       this.lensT -= dt;

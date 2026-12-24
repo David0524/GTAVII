@@ -8,7 +8,7 @@
  * Street names are normalised ("W 31st St" = "West 31st Street", "7th Ave" = "7th Avenue").
  */
 export interface StreetRec { n: string; p: number[] }
-export interface PlaceRec { id: string; name: string; at: string; between?: [string, string]; side?: string; kind?: string; discovery?: { via?: string[]; mission?: string; hiddenUntilIntroduced?: boolean; notify?: 'silent' | 'toast' } }
+export interface PlaceRec { id: string; name: string; at: string; between?: [string, string]; side?: string; kind?: string; /** the shop that is this place, if it is not named like it (loc.baek_wholesale is interior.seoul_star) */ interior?: string; discovery?: { via?: string[]; mission?: string; hiddenUntilIntroduced?: boolean; notify?: 'silent' | 'toast' } }
 export interface Resolved { x: number; z: number; name: string }
 
 export function normStreet(s: string): string {

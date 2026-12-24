@@ -229,7 +229,7 @@ test('close up to the counter and facing it: the gunman gets open floor to one s
 test('Mr. Hollis in his door beside the movers: their swings at Teddy do not kill him, and those of Teddy pass him by; whom the job protects can be hurt', () => {
   const beaten = (protect?: string) => { const r = rig(), at: [number, number, number] = [0.5, 0, -0.6]; r.g.bindCast('char.walter_hollis', { pos: () => at, yaw: () => 0 }); const hp = () => r.g.healthSys.state('char.walter_hollis')?.hp ?? 0, full = hp();
     r.g.beginCombatObjective({ id: 'o4b', mode: protect ? 'defend' : 'melee', ...(protect ? { protect, durationSec: 40 } : {}), targets: [{ archetype: 'npc.prentiss_mover', count: 2 }] }, [0, 0, 0]);
-    for (let i = 0; i < 30; i++) { r.g.healthSys.heal('player', 100); r.g.meleeAttack('light'); r.step(0.6); } return full - hp(); };
+    for (let i = 0; i < 40; i++) { r.g.healthSys.heal('player', 100); if (!protect) r.g.meleeAttack('light'); /* (he only stands there: beaten, the two would not get to Mr. Hollis) */ r.step(0.6); } return full - hp(); };
   assert.equal(beaten(), 0); assert.ok(beaten('char.walter_hollis') > 0, 'the one to protect is in danger');
 });
 test('two of them take turns, and the first fights of the story can be won by one who is slow to begin', () => {
@@ -313,8 +313,7 @@ test('upstairs fights stay upstairs: movers on the Corwin 11th floor keep its he
   r.step(5);
   for (const a of r.g.ai.agents.values()) assert.ok(Math.abs(a.pos[1] - 46) < 0.3, `on the 11th floor, got y ${a.pos[1].toFixed(2)}`);
   let hits = 0; r.g.on('melee', (e: any) => { if (e.kind === 'hit' && e.attacker === 'player') hits++; });
-  const a = [...r.g.ai.agents.values()][0]; a.pos[0] = 0; a.pos[2] = -1.2;
-  r.g.meleeAttack('light'); r.step(0.6);
+  for (let i = 0; i < 12 && !hits; i++) { for (const a of r.g.ai.agents.values()) { const L = Math.hypot(a.pos[0], a.pos[2]); if (L < 1.7) { r.dir[0] = a.pos[0] / L; r.dir[2] = a.pos[2] / L; } } r.g.healthSys.heal('player', 100); r.g.meleeAttack('light'); r.step(0.6); } // (they circle and take turns: he turns to whoever is near)
   assert.ok(hits >= 1, 'and a punch lands on the same floor');
 });
 
@@ -351,12 +350,12 @@ test("a fight of the first act can be won with bare fists and lost by standing t
   assert.ok(!idle.won && idle.t > 12 && idle.t < 45, `he lasts ${idle.t.toFixed(1)} s with his hands in his pockets`); assert.ok(idleHard.t < idle.t * 0.7); assert.ok(easy.won && easy.low > 40, 'fists win'); assert.ok(!hard.won || hard.low < easy.low);
 });
 
-test('a firefight of the story is not begun with an empty gun: loaded, two loads to spare, and what he has more of stays', () => {
+test('a firefight of the story is not begun with an empty gun: loaded, three loads to spare, and what he has more of stays', () => {
   const r = rig('char.teddy_arce', { armed: false }), inv = () => r.g.inv.ensure('char.teddy_arce'), hud = () => r.g.hud()!;
   r.g.beginCombatObjective({ id: 'a', mode: 'firefight', weapons: ['weapon.service'], targets: [{ archetype: 'npc.stickup_man', count: 1 }] } as never, [6, 0, 0]);
-  assert.equal(hud().loaded, 6); assert.equal(hud().reserve, 12);
+  assert.equal(hud().loaded, 6); assert.equal(hud().reserve, 18);
   inv().loaded.set('weapon.service', 1); r.g.inv.give('char.teddy_arce', 'item.ammo_38', 20); r.g.beginCombatObjective({ id: 'b', mode: 'firefight', weapons: ['weapon.service'], targets: [{ archetype: 'npc.stickup_man', count: 1 }] } as never, [6, 0, 0]);
-  assert.equal(hud().loaded, 6); assert.equal(hud().reserve, 32);
+  assert.equal(hud().loaded, 6); assert.equal(hud().reserve, 38);
 });
 
 test('men with marked places start there (M2\'s movers by the armchair); on top of the player, or on another floor, they do not', () => {

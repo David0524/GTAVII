@@ -38,7 +38,7 @@ export function genCorwin(c: GenCtx) {
   const L = towerLayout(u, c.b);
   const x0 = PARTY, x1 = u.w - PARTY, zl = L.zs - 0.15;
   const lobby = k.cell('corwin_lobby', [x0, 0, WALL_T, x1, H, zl], 0);
-  k.fillOf(lobby, 0.1); const artStart = k.art.length;   // photoreal pass (ref NARA 552647): dim between the pools, the desk lamp and the bowls carry the room
+  k.fillOf(lobby, 0.1, 3); const artStart = k.art.length;   // photoreal pass (ref NARA 552647): dim between the pools, the desk lamp and the bowls carry the room
   coreFacade(c, lobby, { ...L, fh: H }, LOBBY_WALL, tint(M.chrome, '#8a7a5a'), M.woodDark, true);
   k.room(x0, WALL_T, x1, zl, 0, H, { floor: tint(M.hexWhite, '#c9bfa6'), wall: LOBBY_WALL, ceiling: tint(M.tin, '#a0957d', { wear: 1.6 }), wallZ1: LOBBY_WALL }, {}, { skip: ['z0', 'z1'] });
   // back wall left of the stair tower (the tower draws its own front)
@@ -173,10 +173,14 @@ export function genCorwin(c: GenCtx) {
   k.marker('register', cx + 0.3, 1.1, cz1 - 0.6, 'cash drawer');
   k.marker('payphone', cx + 0.2, 1.1, cz0 + 0.6, 'desk phone');
   // floor: terrazzo border with a patterned carpet field, worn through on the traffic line
-  k.box(x0 + 0.5, 0.004, WALL_T + 0.6, cx - 0.6, 0.012, zl - 0.5, tint(M.carpetRed, '#6a3a2c', { wear: 0.5 }), { occlude: false });
-  // threadbare path through the pattern: same carpet, faded toward the backing, worn hardest at the door and the desk
-  k.box(u.door.t - 0.55, 0.0125, WALL_T + 0.6, u.door.t + 0.55, 0.0135, zl - 0.5, tint(M.carpetRed, '#9a7a62', { wear: 1 }), { occlude: false });
-  k.box(u.door.t + 0.55, 0.0125, cz0 + 0.6, cx - 0.6, 0.0135, cz1 - 0.6, tint(M.carpetRed, '#8a6a54', { wear: 1 }), { occlude: false });
+  // one surface: the path from the door to the elevators is worn into the pattern (carpet variant 2: u = 0 on the path)
+  k.quad([x0 + 0.5, 0.006, WALL_T + 0.6], [cx - x0 - 1.1, 0, 0], [0, 0, zl - WALL_T - 1.1], [0, 1, 0], { ...tint(M.carpetRed, '#6a3a2c', { wear: 0.5 }), p: 2.5 } as Mat, { uv0: [x0 + 0.5 - u.door.t, 0] });
+  wornLane(k, u.door.t + 0.2, (cz0 + cz1) / 2, cx - 0.5, (cz0 + cz1) / 2, 1.3, 0.0062);
+  // the border: two courses of black mosaic, one along the wall, one along the carpet; the carpet's bound edge, trodden dark, with dirt in the joint
+  if (!k.low) { const BLK = tint(M.hexWhite, '#2e2a26', { wear: 0.8 }), BIND = tint(M.carpetRed, '#3a1d16', { wear: 0.9 }), X0 = x0 + 0.5, X1 = cx - 0.6, Z0 = WALL_T + 0.6, Z1 = zl - 0.5, up: [number, number, number] = [0, 1, 0], strip = (ax: number, az: number, bx: number, bz: number, y: number, m: Mat) => k.quad([ax, y, az], [bx - ax, 0, 0], [0, 0, bz - az], up, m);
+    for (const [ax, az, bx, bz] of [[x0 + 0.1, Z0 - 0.3, x0 + 0.17, Z1 + 0.3], [cx - 0.3, Z0 - 0.3, cx - 0.23, Z1 + 0.3], [x0 + 0.17, Z1 + 0.23, cx - 0.3, Z1 + 0.3], [X0 - 0.11, Z0, X0 - 0.06, Z1], [X1 + 0.06, Z0, X1 + 0.11, Z1]]) strip(ax, az, bx, bz, 0.0016, BLK);
+    for (const [ax, bx] of [[X0 - 0.004, X0 + 0.035], [X1 - 0.035, X1 + 0.004]]) strip(ax, Z0, bx, Z1, 0.0075, BIND); for (const [az, bz] of [[Z0 - 0.004, Z0 + 0.035], [Z1 - 0.035, Z1 + 0.004]]) strip(X0, az, X1, bz, 0.0075, BIND);
+    wornLane(k, X1 + 0.12, WALL_T + 0.8, X1 + 0.12, zl - 0.7, 0.34, 0.0026); wornLane(k, X0 - 0.1, WALL_T + 1.2, X0 - 0.1, zl - 1.0, 0.24, 0.0026); }
   // skirting and a dado rail all round the lobby (period plasterwork; the reference's wall bands)
   for (const [ax, az, bx, bz, nx, nz] of [[x0, WALL_T, x0, zl, 1, 0], [x0, zl, L.x0 - 0.15, zl, 0, -1], [cx - 0.15, zl, cx - 0.15, WALL_T, -1, 0]] as number[][]) {
     k.baseboard(ax, az, bx, bz, nx, nz, M.woodDark, 0.2);
@@ -192,6 +196,14 @@ export function genCorwin(c: GenCtx) {
     for (const [ax, az] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) { const xa = colX + (ax ? ax * 0.283 : -0.27), xb = colX + (ax ? ax * 0.287 : 0.27), za = z + (az ? az * 0.283 : -0.27), zb = z + (az ? az * 0.287 : 0.27);
       k.box(Math.min(xa, xb), 0.2, Math.min(za, zb), Math.max(xa, xb), 0.42, Math.max(za, zb), tint(LOBBY_WALL, '#8d8067'), { occlude: false }); }
     k.box(colX - 0.28, 0, z - 0.28, colX + 0.28, H, z + 0.28, LOBBY_WALL, { collide: 'cover' }); k.box(colX - 0.3, 0, z - 0.3, colX + 0.3, 0.2, z + 0.3, M.woodDark, { occlude: false }); k.box(colX - 0.2845, 0.2, z - 0.2845, colX + 0.2845, 1.1, z + 0.2845, tint(M.paintBrown, '#5c3026'), { occlude: false }); k.box(colX - 0.292, 1.1, z - 0.292, colX + 0.292, 1.125, z + 0.292, tint(M.woodDark, '#2a170e'), { occlude: false }); }
+  // the first column, the one you walk in on: a switch on its conduit, the tenants' notice, tape left from older ones, and forty years of
+  // luggage and shoulders at hip height
+  if (!k.low) { const zf = WALL_T + 2.4 - 0.28, BR = tint(M.chrome, '#8f7a4c'), PIPE = tint(LOBBY_WALL, '#a99e86'), xs = colX - 0.15;
+    k.tube([xs, 1.36, zf - 0.012], [xs, H, zf - 0.012], 0.0095, PIPE, 8); for (const y of [1.7, 2.6, 3.5]) k.box(xs - 0.022, y, zf - 0.016, xs + 0.022, y + 0.018, zf, PIPE, { occlude: false });
+    k.bbox(xs, 1.3, zf - 0.013, 0.04, 0.062, 0.013, 0, PIPE, 0.005, { occlude: false }); k.bbox(xs, 1.3, zf - 0.028, 0.035, 0.057, 0.003, 0, BR, 0.002, { occlude: false }); for (const [y, m] of [[1.322, M.black], [1.278, tint(M.enamelWhite, '#d8cfb4')]] as [number, Mat][]) k.tube([xs, y, zf - 0.03], [xs, y, zf - 0.036], 0.009, m, 10);
+    S70.paper(k, 'corwin.notice_30days', colX + 0.1, 1.62, zf, 0, -1); for (const [x, y, w, a2] of [[colX + 0.02, 1.9, 0.035, 0.3], [colX + 0.2, 1.93, 0.03, -0.5], [colX - 0.02, 1.52, 0.028, 1.2]]) k.quad([x, y, zf - 0.0012], [w * Math.cos(a2), w * Math.sin(a2), 0], [-0.013 * Math.sin(a2), 0.013 * Math.cos(a2), 0], [0, 0, -1], tint(M.paper, '#a58a55'));
+    for (let q = 0; q < 26; q++) { const h = (n: number) => { const v = Math.sin(q * 12.9 + n * 78.2) * 43758.5; return v - Math.floor(v); }, side = q % 3, y = 0.55 + h(1) * 0.75, l = 0.03 + h(2) * 0.13, t = 0.0016 + h(3) * 0.004, u = -0.25 + h(4) * (0.5 - l), dy = (h(5) - 0.5) * 0.03, c = y > 1.13 ? tint(LOBBY_WALL, h(6) < 0.6 ? '#7d7059' : '#c9bfa8') : tint(M.paintBrown, h(6) < 0.55 ? '#8a5a48' : '#3a1d17'), o = y > 1.13 ? 0.2812 : 0.2858, zc = WALL_T + 2.4;   // scrapes: pale where the paint went, dark where rubber stayed
+      if (side === 0) k.quad([colX + u, y, zc - o], [l, dy, 0], [0, t, 0], [0, 0, -1], c); else { const sx = side === 1 ? 1 : -1; k.quad([colX + sx * o, y, zc + u], [0, dy, l], [0, t, 0], [sx, 0, 0], c); } } }
   // sofas + lamp tables along the left wall, framed pictures above (art slots), one empty hook
   for (let q = 0; q < 2; q++) {
     const z = WALL_T + 2.4 + q * 2.6; if (z > zl - 1.4) break;
@@ -208,7 +220,7 @@ export function genCorwin(c: GenCtx) {
     } else S70.shadeLamp(k, x0 + 0.35, 0.6, z + 1.27, tint(M.porcelain, q ? '#4e5a48' : '#7a3a26'), q === 0 ? 1 : 0.35, q === 0 ? 1.25 : 0.35, { flicker: q === 1 ? 1 : 0 });
     if (q === 0 && !k.low) S70.framed(k, x0 + 0.002, 1.85, z, 0.84, 0.66, 1, 0);
     else if (q === 0) { k.box(x0 + 0.01, 1.5, z - 0.4, x0 + 0.04, 2.2, z + 0.4, tint(M.wood, '#8a6a3a'), { occlude: false }); k.box(x0 + 0.04, 1.56, z - 0.34, x0 + 0.045, 2.14, z + 0.34, tint(M.fabricOlive, '#7a8a6a'), { occlude: false }); k.artSlot('photo', x0 + 0.046, 1.85, z, 0.68, 0.58, 1, 0, undefined, undefined, 'int.corwin_lobby_picture'); }
-    else if (!k.low) { k.quad([x0 + 0.003, 1.5, z + 0.33], [0, 0, -0.66], [0, 0.54, 0], [1, 0, 0], tint(LOBBY_WALL, '#c6bca6')); k.tube([x0, 2.07, z], [x0 + 0.02, 2.08, z], 0.0025, M.steel, 5); S70.paper(k, 'corwin.notice_chairs', x0, 1.72, z + 0.02, 1, 0); }   // the ghost of a picture, its nail, a house notice on it
+    else if (!k.low) { k.tube([x0, 2.07, z], [x0 + 0.02, 2.08, z], 0.0025, M.steel, 5); S70.paper(k, 'corwin.notice_chairs', x0, 1.72, z + 0.02, 1, 0); }   // the ghost of a picture, its nail, a house notice on it
     else k.box(x0 + 0.01, 1.55, z - 0.3, x0 + 0.015, 2.1, z + 0.3, tint(LOBBY_WALL, '#ccc3ae'), { occlude: false }); // paler patch where a picture hung
   }
   // photoreal pass step 3 (ref NARA 552647: the old man at the scarred table under the notices): a square oak table against
@@ -224,16 +236,16 @@ export function genCorwin(c: GenCtx) {
     k.cyl(tx + 0.18, 0.76, tz + 0.2, 0.04, 0.09, tint(M.enamelWhite, '#e8e0d0'), 10);   // coffee cup
     for (let q = 0; q < 3; q++) k.obox(tx - 0.1 + q * 0.03, 0.772 + q * 0.006, tz + 0.05 - q * 0.02, 0.15, 0.003, 0.2, 0.2 + q * 0.35, tint(M.newsprint, ['#d8d0bc', '#cfc6b0', '#e0d8c4'][q]));   // v2: the day's papers, read and dropped
     const chair = (cx2: number, cz2: number, fx: number, fz: number) => {
-      k.box(cx2 - 0.21, 0.43, cz2 - 0.21, cx2 + 0.21, 0.46, cz2 + 0.21, CH, { collide: 'cover' });
-      for (const [a, b] of [[-0.18, -0.18], [0.18, -0.18], [-0.18, 0.18], [0.18, 0.18]]) k.box(cx2 + a - 0.018, 0, cz2 + b - 0.018, cx2 + a + 0.018, 0.43, cz2 + b + 0.018, CH, { occlude: false });
+      k.bbox(cx2, 0.445, cz2, 0.21, 0.015, 0.21, 0, CH, 0.009, { collide: 'cover' });
+      for (const [a, b] of [[-0.18, -0.18], [0.18, -0.18], [-0.18, 0.18], [0.18, 0.18]]) k.cyl(cx2 + a, 0, cz2 + b, 0.013, 0.43, CH, 9, { r1: 0.02, occlude: false });
       const bx = cx2 - fx * 0.2, bz = cz2 - fz * 0.2, px = Math.abs(fz), pz = Math.abs(fx);   // the back, opposite the facing
-      for (const s2 of [-0.18, -0.06, 0.06, 0.18]) k.box(bx + px * s2 - 0.012, 0.46, bz + pz * s2 - 0.012, bx + px * s2 + 0.012, 0.9, bz + pz * s2 + 0.012, CH, { occlude: false });
-      k.box(bx - px * 0.21 - 0.02, 0.88, bz - pz * 0.21 - 0.02, bx + px * 0.21 + 0.02, 0.94, bz + pz * 0.21 + 0.02, CH, { occlude: false });
+      for (const s2 of [-0.18, -0.06, 0.06, 0.18]) k.cyl(bx + px * s2, 0.46, bz + pz * s2, 0.011, 0.44, CH, 8, { occlude: false });
+      k.bbox(bx, 0.91, bz, px * 0.21 + 0.016, 0.032, pz * 0.21 + 0.016, 0, CH, 0.01, { occlude: false });
     };
     // v3 (ref 552647: the one strong pool is the lit table): a green enamel pendant low over it, its tight pool on the top
     k.cyl(tx, 1.86, tz, 0.006, H - 1.86, M.black, 4, { top: false }); k.cyl(tx, 1.7, tz, 0.26, 0.16, tint(M.enamelWhite, '#2e5a3a'), 16, { r1: 0.05 });
     k.cyl(tx, 1.69, tz, 0.24, 0.006, tint(M.bulb, '#ffe0a8', { e: 1.6 }), 16);
-    k.light(tx, 1.62, tz, P.TUNGSTEN, 4.0, 'shade', undefined, 3, true);
+    k.light(tx, 1.62, tz, P.TUNGSTEN, 1.9, 'shade', undefined, 3, true);
     chair(tx + 0.62, tz, -1, 0); chair(tx, tz - 0.68, 0, 1);
     k.slot('resident_tenant', tx + 0.62, 0, tz, -Math.PI / 2, { pose: 'sit', seat: 0.46, tag: 'reading', prio: 2 });
     // step 4: the residents' cork board over the table (ref 552647's papered wall): a framed board, notices pinned askew
@@ -265,6 +277,16 @@ export function genCorwin(c: GenCtx) {
     P.tableRadio(k, cx - 0.25, 1.05, (cz0 + cz1) / 2 + 0.5, Math.PI / 2);
   });
   k.marker('wait', x0 + 0.5, 0.42, WALL_T + 2.8, 'lobby sofa');
+  // what a residential hotel's lobby gathers (oversight, 24 Dec): keys behind the desk, a cigarette machine, papers, ash stands, bags waiting for a
+  // cab, prints on the long wall, caps on the columns. Local rolls only: the kit's streams end where they began
+  if (!k.low) { const wr = k.wr as unknown as { s: number }, s0 = wr.s, face = cx - 0.15;
+    S70.keyRack(k, { x: x1 - 0.004, z: cz1 + 0.62, yaw: Math.PI / 2 }, 1.2, 9, 6);
+    P.cigaretteMachine(k, { x: face - 0.29, z: zl - 3.1, yaw: Math.PI / 2 }); S70.ashStand(k, face - 0.2, zl - 3.62);
+    S70.newsRack(k, { x: face - 0.2, z: cz1 + 2.75, yaw: Math.PI / 2 }); S70.ashStand(k, x0 + 1.9, WALL_T + 1.18);
+    S70.suitcase(k, { x: face - 0.17, z: cz1 + 0.55, yaw: Math.PI / 2 + 0.06 }, 0.62, 0.42, 0.18, undefined, { straps: true }); S70.suitcase(k, { x: face - 0.36, z: cz1 + 0.62, yaw: Math.PI / 2 - 0.12 }, 0.48, 0.33, 0.15, tint(M.vinylBrown, '#2f3a3c', { p: 1 }));
+    for (const [z, y, w, h] of [[zl - 4.25, 1.85, 0.5, 0.62], [zl - 2.0, 1.95, 0.62, 0.48]]) S70.framed(k, face - 0.002, y, z, w, h, -1, 0);
+    for (const z of [WALL_T + 2.4, WALL_T + 5.6]) if (z < zl - 1) for (const [y0, y1, e] of [[H - 0.34, H - 0.31, 0.3], [H - 0.16, H - 0.09, 0.31], [H - 0.09, H, 0.345]]) k.bbox(colX, (y0 + y1) / 2, z, e, (y1 - y0) / 2, e, 0, LOBBY_WALL, 0.008, { occlude: false });
+    wr.s = s0; }
   { const ux = colX, uz = WALL_T + 4.0, UB = tint(M.steel, '#4a4840');   // v2: a dented steel sand urn: flared foot, body, a chrome bowl of grey sand and butts
     k.cyl(ux, 0, uz, 0.19, 0.04, UB, 16, { collide: true }); k.cyl(ux, 0.04, uz, 0.15, 0.6, UB, 16, { r1: 0.13 }); k.cyl(ux + 0.12, 0.3, uz + 0.04, 0.035, 0.12, tint(M.steel, '#3a3830'), 8);
     k.cyl(ux, 0.64, uz, 0.17, 0.05, tint(M.chrome, '#a8a498'), 16, { r1: 0.15 }); k.cyl(ux, 0.68, uz, 0.15, 0.008, tint(M.concrete, '#7a766a'), 16);
@@ -274,6 +296,7 @@ export function genCorwin(c: GenCtx) {
   // between the basement door (x0 + 0.45 to 1.4) and the elevator's frame
   const mx = x0 + 1.5, cols = Math.max(4, Math.min(12, Math.floor((ex - 0.72 - 0.06 - mx) / 0.14)));
   P.mailboxes(k, { x: mx, z: zl - 0.02, yaw: 0 }, cols, 6);
+  k.slot('corwin_mailboxes', mx + cols * 0.07, 0, zl - 0.7, 0); k.slot('corwin_elevator', ex, 0, zl - 0.85, 0);   // scenes only (M2, M7): at his box, waiting for the car
   FS.fsPostcard(k, mx + 0.095 + (cols - 3) * 0.14, 1.04 + 4 * 0.16 + 0.02, zl - 0.025);   // foreshadow: Hollis's postcard, box 11B
   FS.fsDeskRequests(k, cx - 0.14, 1.06, (cz0 + cz1) / 2);   // foreshadow: the desk bell and the room list on the blotter
   P.wallClock(k, mx + cols * 0.07 + 0.03, 2.75, zl - 0.02, 0, -1);
@@ -414,6 +437,7 @@ function corridor(c: GenCtx, L: ReturnType<typeof towerLayout>, stairCell: numbe
       k.at(y0, () => {
         if (kind === 0) P.radiator(k, { x: gx, z: wz + side * 0.12, yaw }, Math.min(1.0, g1 - g0 - 0.2));
         else if (kind === 2) { k.box(gx - 0.3, 1.0, Math.min(fz, fz + side * 0.2), gx + 0.3, 1.8, Math.max(fz, fz + side * 0.2), tint(M.paintRed, '#a82a20'), { occlude: false }); k.box(gx - 0.26, 1.04, Math.min(wz + side * 0.22, wz + side * 0.225), gx + 0.26, 1.76, Math.max(wz + side * 0.22, wz + side * 0.225), tint(M.glass, '#c8d0c8'), { glass: true, occlude: false }); k.tube([gx, 1.4, wz + side * 0.05], [gx, 1.4, wz + side * 0.18], 0.2, tint(M.paintRed, '#c8b890'), 14); }
+        else if (kind === 3 && !k.low) S70.extinguisher(k, { x: gx, z: wz, yaw });
         else if (kind === 3) { k.cyl(gx, 0.85, wz + side * 0.1, 0.08, 0.48, tint(M.paintRed, '#b02018'), 10); k.cyl(gx, 1.33, wz + side * 0.1, 0.03, 0.08, M.black, 6); k.box(gx - 0.05, 1.1, Math.min(fz, fz + side * 0.02), gx + 0.05, 1.2, Math.max(fz, fz + side * 0.02), M.steel, { occlude: false }); }
         else if (kind === 4) { k.cyl(gx, 0, wz + side * 0.25, 0.13, 0.04, M.steel, 10); k.cyl(gx, 0.04, wz + side * 0.25, 0.04, 0.6, M.steel, 8); k.cyl(gx, 0.64, wz + side * 0.25, 0.14, 0.05, M.steel, 12, { r1: 0.11 }); }
         else if (kind === 5) P.foldingChair(k, { x: gx, z: wz + side * 0.35, yaw });
@@ -633,7 +657,7 @@ function teddy(k: Kit, rc: [number, number, number, number], y0: number, win?: {
   { const up: [number, number, number] = [0, 1, 0], za = z0 + 0.8, zb = z0 + 0.25 + bedL - 0.06, pitch = k.low ? 0.16 : 0.08;
     for (let x = x0 + 0.13; x < x0 + 0.98; x += pitch) { k.quad([x, y0 + 0.5605, za], [0.014, 0, 0], [0, 0, zb - za], up, tint(M.fabricOlive, '#fbf2dc'), { tess: 0.6 }); k.quad([x + pitch / 2, y0 + 0.5603, za], [0.01, 0, 0], [0, 0, zb - za], up, tint(M.fabricOlive, '#b8ab8c'), { tess: 0.6 }); }
     k.quad([x0 + 0.4, y0 + 0.6515, z0 + 0.36], [0.3, 0, 0], [0, 0, 0.22], up, tint(M.enamelWhite, '#a89c80'), { tess: 99 }); }
-  k.lampDayOf(k.cur, 0.06, { tint: [0.55, 0.78, 1.5], amb: 0.038 }).fillOf(k.cur, 0.55, 7);   // morning: a cool, flat airshaft daylight (oversight: ~60-70% of the night's brightness, no pool)   // his lamps are off by day (the airshaft light only); at night the fringed lamp is the key and the rest falls dark   // the sheet turned back over the army blanket, a pillow
+  k.lampDayOf(k.cur, 0.06, { tint: [0.97, 1, 1.05] }).fillOf(k.cur, 0.55, 7);   // morning: a cool, flat airshaft daylight (oversight: ~60-70% of the night's brightness, no pool)   // his lamps are off by day (the airshaft light only); at night the fringed lamp is the key and the rest falls dark   // the sheet turned back over the army blanket, a pillow
   // army footlocker as a table, with the nightstick inside (act 1)
   const fx = x0 + 1.6, fz = z1 - 0.9;
   k.box(fx - 0.45, y0, fz - 0.25, fx + 0.45, y0 + 0.42, fz + 0.25, tint(M.paintDarkGreen, '#3a4a32'), { collide: 'cover' });

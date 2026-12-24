@@ -24,9 +24,10 @@ const W = process.cwd(), imp = (f: string) => import(pathToFileURL(path.join(W, 
 const bin = (f: string) => { const b = fs.readFileSync(path.join(W, 'public/data', f)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer; };
 const { Physics } = await imp('src/physics/Physics.ts'), { readChunk } = await imp('src/shared/chunkFormat.ts'), { buildChunk } = await imp('src/world/meshBuilder.ts'), { setTerrainData, heightAt } = await imp('src/shared/terrain.ts');
 const { setOpeningsIndex, edgeOpenings, unitDoorNear, unitFloorsIn } = await imp('src/world/openings.ts'), { decodeIndex, unitDoor } = await imp('src/interiors/indexFormat.ts'), { HERO_CHILDREN } = await imp('src/interiors/heroChildren.ts');
-const { createCastStage } = await imp('src/engine/CastStage.ts'), { frameSide } = await imp('src/engine/sceneFrame.ts'), { peopleFor, speakersOf } = await imp('src/mission/staging.ts'), { placeStreetLights, lampsOf } = await imp('src/world/StreetLights.ts');
+const { createCastStage } = await imp('src/engine/CastStage.ts'), { frameSide } = await imp('src/engine/sceneFrame.ts'), { talkShot } = await imp('src/engine/talkShot.ts'), { peopleFor, speakersOf } = await imp('src/mission/staging.ts'), { placeStreetLights, lampsOf } = await imp('src/world/StreetLights.ts');
 const { Places } = await imp('src/mission/places.ts'), { MissionRuntime, leadAt } = await imp('src/mission/MissionRuntime.ts'), { Simulation } = await imp('src/sim/index.ts'), { subwayStairBoxes } = await imp('src/world/StreetFurniture.ts');
 type V = { x: number; y: number; z: number };
+const FACES = { lines: 0, seen: 0 };
 interface Person { who: string; pose?: string; spot?: string }
 interface Obj { id: string; type: string; text?: string; script?: string; marker?: string; at?: string; to?: string; place?: string; voice?: string; offstage?: string[]; target?: string; character?: string }
 interface Def { id: string; number?: number; lead?: string; objectives: Obj[] }
@@ -95,7 +96,8 @@ async function check(m: Def, o: Obj, i: number, st: { place?: string; mode?: str
       const far = Math.min(...there.map((a) => Math.hypot(a.q.x - at.x, a.q.z - at.z))); if (far > (people.some((p) => /\bbench\b/i.test(p.spot ?? '')) ? 38 : sim.nearestIntersections(at.x, at.z, 6, 1).length ? 32 : 20)) bad.add(`far|${Math.round(far)} m from ${at.name}`);
       const from: V[] = []; for (const a of there.slice(0, 1)) for (const r of [1.4, 2, 2.6]) for (let k = 0; k < 16; k++) { const x = a.q.x + Math.sin(k * Math.PI / 8) * r, z = a.q.z + Math.cos(k * Math.PI / 8) * r, y = ground(x, z, a.q.y + 1.8), s = { x, y: y ?? 0, z }; if (y === null || Math.abs(y - a.q.y) > 0.35 || thingAt(s) || carAt(s, cars) || there.some((b) => Math.hypot(b.q.x - x, b.q.z - z) < 0.6)) continue; from.push(s); }
       if (!from.length) bad.add(`apart|nowhere to stand within 3 m of ${n(there[0].p.who)}`);
-      else for (const a of there) { const near = from.filter((s) => Math.hypot(s.x - a.q.x, s.z - a.q.z) <= 3.5); if (!near.length) continue; const ok = near.filter((s) => { const g = frameSide(ray, s, a.q, 0); return g.clear && g.arm >= 0.6; }).length; if (ok / near.length < 0.5) bad.add(`lens|${n(a.p.who)} is mostly out of the picture`); }
+      else for (const a of there) { const near = from.filter((s) => Math.hypot(s.x - a.q.x, s.z - a.q.z) <= 3.5); if (!near.length) continue; const ok = near.filter((s) => { const g = frameSide(ray, s, a.q, 0); return g.clear && g.arm >= 0.6; }).length; if (ok / near.length < 0.5) bad.add(`lens|${n(a.p.who)} is mostly out of the picture`);
+        const rest = there.filter((b) => b !== a).map((b, i) => ({ ...b.q, id: -1 - i })); let seen = 0; for (const s of near) { const him = { ...a.q, head: 1.6 }, me = { ...s, head: 1.6 }, q = talkShot(ray, him, me, 1, rest), back = talkShot(ray, me, him, q ? -q.side : -1, rest); FACES.lines += 2; if (q) { seen++; FACES.seen++; } if (back) FACES.seen++; } if (seen / near.length < 0.8) bad.add(`face|${n(a.p.who)} speaks and his face is to be seen from ${Math.round(100 * seen / near.length)}% of the spots`); }
     }
     for (const b of bad) mine.set(b, (mine.get(b) ?? 0) + 1);
   }
@@ -107,7 +109,7 @@ const list = (d: string): Def[] => fs.readdirSync(path.join(W, 'content', d)).fi
 for (const m of [...(what !== 'side' ? list('missions') : []), ...(what !== 'main' ? list('side') : [])].sort((a, b) => (a.number ?? 99) - (b.number ?? 99))) for (const [i, o] of m.objectives.entries()) if (o.type === 'dialogue') await check(m, o, i, staging.get(`${m.id}#${o.id}`) ?? null, leadAt(m, i) ?? m.lead ?? 'char.teddy_arce');
 for (const f of faults) console.log(`${f.mission} ${f.step} [${f.kind}] ${f.place}: ${f.what}`);
 const kinds = new Map<string, number>(); for (const f of faults) kinds.set(f.kind, (kinds.get(f.kind) ?? 0) + 1);
-console.log(`\n${scenes} scenes in the street, ${clean} without a fault, ${scenes - clean} with one. Faults: ${[...kinds].map(([k, v]) => `${k} ${v}`).join(', ') || 'none'}`);
+console.log(`\n${scenes} scenes in the street, ${clean} without a fault, ${scenes - clean} with one. Faults: ${[...kinds].map(([k, v]) => `${k} ${v}`).join(', ') || 'none'}`); console.log(`The speaker's face is to be seen in ${(100 * FACES.seen / Math.max(1, FACES.lines)).toFixed(1)}% of ${FACES.lines} lines (passers-by not in it)`);
 if (process.argv[3]) fs.writeFileSync(process.argv[3], JSON.stringify(faults, null, 1));
 if (process.argv[4]) {
   const key = (f: Fault) => `${f.mission} ${f.step} ${f.kind}`, known = new Set((JSON.parse(fs.readFileSync(process.argv[4], 'utf8')) as Fault[]).map(key)), now = new Set(faults.map(key)), worse = [...now].filter((k) => !known.has(k)), better = [...known].filter((k) => !now.has(k));

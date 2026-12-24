@@ -27,8 +27,14 @@ export interface CombatObjective {
   /** how hard the story means it to be: the pause between a man's blows (s, from and to) and what they do to the player */ level?: FightLevel;
 }
 export type FightLevel = 'easy' | 'normal' | 'hard';
-/** M2's two movers knocked a man out in under six seconds; the first act leaves openings, the last does not. No level: as anybody fights in the street. */
-export const FIGHT: Record<FightLevel, { pause: [number, number]; damage: number; /** seconds the rest of them wait after one has swung: they take turns */ turn: number }> = { easy: { pause: [1.8, 2.9], damage: 0.45, turn: 1.4 }, normal: { pause: [0.8, 1.5], damage: 0.65, turn: 0.9 }, hard: { pause: [0.2, 0.6], damage: 0.8, turn: 0.6 } };
+/** One of them strikes at a time, however many they are; the others keep their distance and go round him. `pause`: seconds from one blow of theirs to the
+ *  next; `damage`: of a blow, `shot`: of a bullet, on the player; `wild`: seconds at the start in which their shots go wide. A man who does nothing against two with
+ *  bare fists is down after 10 to 12 s on 'normal' (oversight, 24 Dec; it was 3): tests/fightPace.test.ts. No level, a fight in the street: 'normal'. */
+export const FIGHT: Record<FightLevel, { pause: [number, number]; damage: number; shot: number; wild: number; /** bare fists, his and theirs: five or so clean blows and a man is down (it took 35, M4) */ fists: number }> = { easy: { pause: [1.9, 2.8], damage: 0.7, shot: 0.3, wild: 4, fists: 2.1 }, normal: { pause: [1.3, 2], damage: 0.8, shot: 0.36, wild: 3.5, fists: 1.9 }, hard: { pause: [0.9, 1.4], damage: 1, shot: 0.4, wild: 3, fists: 1.7 } };
+/** a knife in one of their hands does this much more than its plain damage: it ends a fight in half the time that fists take */
+export const BLADE = 1.6;
+/** nobody of theirs can hurt him for this long after a fight, or a Retry, begins (s) */
+export const FAIR_START_S = 1.2;
 export interface Archetype { faction: Faction; gun: string | null; melee: string; hp: number; ammo?: number }
 
 /** What narrative's archetypes fight with, until narrative's archetype data carries it (asked 2026-12-02). */

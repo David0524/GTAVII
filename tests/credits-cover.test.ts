@@ -20,7 +20,7 @@ const walk = (dir: string): string[] => (fs.existsSync(path.join(root, dir)) ? f
 test('every shipped file has a credit line, or a row that says it is ours', () => {
   const rows = C.covers.files.map((r) => ({ ...r, rx: new RegExp(`^(?:${r.path})`) })), missing = new Set<string>();
   for (const f of walk('public')) {
-    if (path.basename(f).startsWith('.')) continue;
+    if (path.basename(f).startsWith('.') || f.startsWith('public/content/')) continue; // (a build's copy of content/, not in git)
     const row = rows.find((r) => r.rx.test(f));
     if (!row) missing.add(`${f}: no row in COVER (narrative/tools/credits.py)`);
     else if (!credited(row.line)) missing.add(`${f}: no credit line says "${row.line}"`);

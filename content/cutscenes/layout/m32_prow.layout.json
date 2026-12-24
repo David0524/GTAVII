@@ -525,6 +525,136 @@
     }
    }
   },
+  "s4t": {
+   "camera": {
+    "free": true,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -1.5,
+       1.77,
+       -22.3
+      ],
+      "look": [
+       -2.15,
+       1.73,
+       -19.4
+      ],
+      "lensMm": 60,
+      "focusM": 2.95,
+      "fStop": 2.8
+     },
+     {
+      "t": 8.6,
+      "pos": [
+       -1.55,
+       1.76,
+       -22.1
+      ],
+      "look": [
+       -2.15,
+       1.72,
+       -19.4
+      ],
+      "lensMm": 60,
+      "focusM": 2.75,
+      "fStop": 2.8,
+      "ease": "linear"
+     },
+     {
+      "t": 10.2,
+      "pos": [
+       -2.5,
+       1.75,
+       -27.6
+      ],
+      "look": [
+       -3.7,
+       1.49,
+       -21
+      ],
+      "lensMm": 38,
+      "focusM": 6.2,
+      "fStop": 4,
+      "ease": "inOut"
+     },
+     {
+      "t": 15,
+      "pos": [
+       -2.5,
+       1.75,
+       -27.4
+      ],
+      "look": [
+       -3.7,
+       1.49,
+       -21
+      ],
+      "lensMm": 38,
+      "focusM": 6,
+      "fStop": 4,
+      "ease": "linear"
+     }
+    ]
+   },
+   "actors": {
+    "teddy": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -2.15,
+       "z": -19.4,
+       "heading": 1.09
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "lips": "auto"
+    },
+    "nick": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -5.6,
+       "z": -21.2,
+       "heading": -2.05
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "lips": "auto"
+    },
+    "delphine": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -4.4,
+       "z": -22.6,
+       "heading": 2.43
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "lips": "auto"
+    }
+   }
+  },
   "s5": {
    "camera": {
     "keys": [
@@ -1088,5 +1218,6 @@
     }
    }
   }
- }
+ },
+ "_todo": "s4t: a stand-in, s3's camera on Teddy, until UI stages it"
 }

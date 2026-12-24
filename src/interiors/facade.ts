@@ -91,5 +91,6 @@ function sliceOpenings(sl: NonNullable<ReturnType<typeof sliceUnit>>, H: number)
       if (q1 - d1 - 0.12 >= 0.6) out.push({ s0: d1 + 0.12, s1: q1, y0: 0.55, y1: top, kind: 'window' });
     } else out.push({ s0: q0, s1: q1, y0: 0.55, y1: top, kind: 'window' });
   }
-  return out.sort((p, q) => p.s0 - q.s0);
+  const W = sl.s1 - sl.s0; if (sl.def.span) for (const o of out) if (o.kind === 'window') { o.s0 = Math.max(o.s0, 0.25); o.s1 = Math.min(o.s1, W - 0.25); }   // a neighbor's hall took a little of the bay
+  return out.filter((o) => o.s1 - o.s0 > 0.3).sort((p, q) => p.s0 - q.s0);
 }
