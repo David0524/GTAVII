@@ -113,6 +113,7 @@ lie in the folder before that: what is not listed is never fetched.
 | w23 | `{"id":"w23","box":[-440,-284,-136,80]}` | same tree | 2.34 / 0.23 MB |
 | times42 | `{"id":"times42","box":[-712,-1676,-424,-1328]}` | same tree | 2.50 / 0.22 MB |
 | timesnorth | `{"id":"timesnorth","box":[-720,-1868,-488,-1676]}` | same tree | 1.25 / 0.12 MB |
+| w28 | `{"id":"w28","box":[-440,-552,-136,-284]}` | same tree | 2.19 / 0.20 MB |
 
 ## What a probe says (T74GI5, 2026-12-24)
 E(n) = a + b·n + c (n.y² - 1/3) + d (n.x² - n.z²). The first two terms alone left everything that looks up in a street 30 to 34% too dark, pavement, road, shoulders,
