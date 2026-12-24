@@ -1,0 +1,20 @@
+# Building research tools
+
+| Command | Does |
+|---|---|
+| `npm ci && npx tsx tools/research/lot.ts 859` | One block: tax lots today, every building in the city's records (standing or demolished) with outline, year, height and demolition year, the game buildings on the same ground, filings, landmark records, photograph links. Add lot numbers for only those lots, `--json` for data. The first run loads all records for both areas (about 20 MB, `data/raw/research/`), later runs are offline. |
+| `... lot.ts 859 --photos` | Also fetches the 1980s photographs into `data/raw/research/photos/<block>/`, one at a time. Reference only: never commit them. |
+| `python3 tools/research/sheet.py 859` | Contact sheets of those photographs, to look at. |
+
+## What to know before trusting it
+- **`1974: yes / no / ?` is the records' word only.** Check it against a photograph before calling it a find.
+- **Demolished buildings are only listed if they went in 1996 or later.** A building lost between 1974 and 1995 is not in
+  the city's footprints. Signs of one: a modern building of 1975 to 1995, an empty lot, or a 1980s photograph that shows
+  something else than the records.
+- City years such as 1900, 1910, 1920 and 1925 are often estimates.
+- The 1980s photographs are filed under the lot numbers of that time. A tower's lot (75xx) has none: use the old lots
+  (they show up as demolished buildings and in the demolition filings).
+- **1940s.nyc shuts out AI agents, Claude by name, in its robots.txt.** Do not fetch from it, under any name. The city's
+  own archive site (nycrecords.access.preservica.com) answered 403. For about 1940 use other archives, or leave the
+  link for a person to open.
+- The city's building information site (BIS) also refuses us (403); its filings since about 1989 are in the tool.
