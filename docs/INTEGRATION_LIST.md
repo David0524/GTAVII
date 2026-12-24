@@ -32,9 +32,19 @@ Houses 64, 1344, 2631, 2653 (Eighth Ave, south of the middle of W 40th): Garment
 | madison | 759d4f8f2 | yes, new format |
 | corwin | 63c6c54c4 | no; merged locally with the Tenderloin fronts |
 
-## The stack (in the build since 12-24, 18:14 UTC; for pictures only, not a base until the WebGPU run and the timing are in)
+## The stack (in the build since 12-24, 18:14 UTC; 029681ec6: A BASE since 18:35 UTC, WebGPU High and Low passed)
 
 W 33rd and its lanes (streets f76f126ba), baked light 4ef575e6 + 759d4f8f2, room light 682f65fac, engine 9.4.2 (60d39b9a3), clear air, UI's opening layout (d993dd5f6, that file only).
+
+## Low against 9.4, step by step (timing chat, software renderer, walk route; goal: within 5%)
+
+| step | commit | frame against 9.4 | main thread against 9.4 | against the step before |
+|---|---|---|---|---|
+| the stack | 029681ec6 | +32.2% (24.9 to 37.8) | +51.4% (33.1 to 70.6) | frame +0.6%, main thread -8.6%, draws -8% |
+
+Optimizations go in as soon as they come, ahead of new content. High is not measured yet.
+Start on High, WebGL2 (loading chat): 132.7 MB before first control (goal 25), 760 MB of textures (limit 700). No build with new areas goes to players before
+loading's patch is in.
 
 ## Waiting, not tied to an area
 
