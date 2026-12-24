@@ -186,7 +186,7 @@ function keyed(c: Choreo): Out {
   for (let f = 0; f < n; f++) pq[f * 3 + 2] = Math.round((F.pel[f].z - R.rest[JI.pelvis].z) * 1e4);
   for (const s of ['l', 'r'] as const) for (let i = 0; i < n;) { if (!F.down[s][i]) { i++; continue; } let e = i; while (e < n && F.down[s][e]) e++; ival[s].push([i / n, e / n]); i = e; }
   console.log(c.name.padEnd(16), `${c.duration.toFixed(2)}s keyed, knee max ${(kneeMax * 57.3).toFixed(0)}, reach ${(short * 100).toFixed(1)} cm (${c.note})`);
-  return { info: { name: c.name, src: 'keyed by hand', duration: c.duration, frames: n, fps, loop: !!c.loop, speed: 0, travel: [0, 0, 0], contacts: ival, natural: true, ...(c.events ? { events: c.events } : {}) }, rot, pel: pq };
+  return { info: { name: c.name, src: 'keyed by hand', duration: c.duration, frames: n, fps, loop: !!c.loop, speed: 0, travel: [0, 0, 0], contacts: ival, natural: true, ...(c.events ? { events: c.events } : {}), ...(c.mask ? { upper: true } : {}) }, rot, pel: pq };
 }
 /**
  * A first step: from standing still to the strike of a foot at walking pace. Stored with the way gone at each frame (`dist`), so the game

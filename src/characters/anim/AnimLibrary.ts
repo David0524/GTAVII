@@ -17,7 +17,7 @@ export interface ClipInfo {
   /** Captured walks: strides in the loop (each starts at the left heel's strike), and that the clip stands upright as it is. */
   cycles?: number; natural?: boolean;
   /** 'held': the hands are kept somewhere (pockets, behind the back, folded, on a stick) */
-  arms?: string; body?: boolean;
+  arms?: string; body?: boolean; /** made for the upper body: played by its own name it lies over the legs' own business */ upper?: boolean;
   /** A first step: the way gone (m, on the neutral body) at each frame. */
   dist?: number[];
 }
