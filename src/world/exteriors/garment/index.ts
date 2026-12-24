@@ -170,8 +170,8 @@ for (const [run, ids] of Object.entries(GARMENT_ROWS)) {
   }
   // a long row in stretches of about 45 m: each takes its own distance step (no more draws: engine merges all fronts by material)
   let k = 0, from = 0, part: string[] = []; const mid = (id: string) => { const b = AREA_BUILDINGS[id].bbox; return [(b[0] + b[1]) / 2, (b[2] + b[3]) / 2]; };
-  row.forEach((id, i) => { const [x, z] = mid(id), [x0, z0] = mid(row[from]); if (part.length && AREA_BUILDINGS[id].gameId !== AREA_BUILDINGS[row[i - 1]].gameId && Math.hypot(x - x0, z - z0) > 32) { AREA_GROUPS[k ? `${run}_${k}` : run] = part; k++; part = []; from = i; } part.push(id); });
-  if (part.length) AREA_GROUPS[k ? `${run}_${k}` : run] = part;
+  row.forEach((id, i) => { const [x, z] = mid(id), [x0, z0] = mid(row[from]); if (part.length > 1 && AREA_BUILDINGS[id].gameId !== AREA_BUILDINGS[row[i - 1]].gameId && Math.hypot(x - x0, z - z0) > 32) { AREA_GROUPS[k ? `${run}_${k}` : run] = part; k++; part = []; from = i; } part.push(id); });
+  if (part.length === 1 && k) AREA_GROUPS[k > 1 ? `${run}_${k - 1}` : run].push(...part); else if (part.length) AREA_GROUPS[k ? `${run}_${k}` : run] = part;
 }
 for (const p of ARDEN) AREA_BUILDINGS[p.id] = p;
 AREA_GROUPS.g_arden_wing = ARDEN.map((p) => p.id);
