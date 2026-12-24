@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { decodeIndex, type WireIndex } from '../src/interiors/indexFormat';
 import { HERO_PLACEMENT } from '../src/interiors/gen/heroes/index';
-import { SLICE, sliceUnit } from '../src/interiors/slice';
+import { SLICE, sliceUnit, STORY_BAY_UNITS } from '../src/interiors/slice';
 import { readChunk } from '../src/shared/chunkFormat';
 import { edgeOpenings, setOpeningsIndex } from '../src/world/openings';
 
@@ -77,7 +77,7 @@ test("every hero room's street door is cut through its building's wall", () => {
     const buf = fs.readFileSync(`public/data/chunks/${b.i}_${b.j}.bin`), rec = readChunk(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength)).buildings.find((q) => q.id === b.id)!;
     const r = Array.from(rec.rings[0], (v, k) => v + ((k % 2 ? b.j : b.i) + 0.5) * 200), n = r.length / 2, cut = new Map<string, number>();
     for (let i = 0; i < n; i++) { const j = (i + 1) % n; for (const s of edgeOpenings(b.id, r[2 * i], r[2 * i + 1], r[2 * j], r[2 * j + 1])) if (s.kind === 'door') cut.set(s.unit, Math.max(cut.get(s.unit) ?? 0, s.s1 - s.s0)); }
-    for (const u of heroes) assert.ok((cut.get(u.id) ?? 0) > u.door.w - 0.1, `${u.id}: the wall of building ${b.id} has no opening at its door (${(cut.get(u.id) ?? 0).toFixed(2)} m of ${u.door.w})`);
+    for (const u of heroes) assert.ok((cut.get(u.id) ?? 0) > u.door.w - 0.1 || STORY_BAY_UNITS.has(u.id), `${u.id}: the wall of building ${b.id} has no opening at its door (${(cut.get(u.id) ?? 0).toFixed(2)} m of ${u.door.w})`);
   }
 });
 

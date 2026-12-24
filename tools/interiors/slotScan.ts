@@ -23,7 +23,7 @@ for (const [kind, L] of per) for (const { b, u } of L.filter((_, i) => i % Math.
   const ring = rec ? Array.from(rec.rings[0], (v, k) => v + ((k % 2 ? b.j : b.i) + 0.5) * 200) : null;
   const B = buildInterior({ unit: u, building: b, quality: 'high', ring, street: '', debug: true }); built++;
   const hit = (d: string) => { const k = `${kind} | ${d}`; out.set(k, (out.get(k) ?? 0) + 1); };
-  for (const i of validateBuilt(B, { unit: u, building: b })) if (i.kind === 'slot' && /floats|\(sit\)|\(lie\)/.test(i.detail) && !SKIP.test(i.detail)) hit(i.detail.replace(/\d+\.\d+/g, (m) => (+m).toFixed(1)));
+  for (const i of validateBuilt(B, { unit: u, building: b })) if (i.kind === 'slot' && /floats|\(sit\)|\(lie\)|inside a collider|outside every cell/.test(i.detail) && !SKIP.test(i.detail)) hit(i.detail.replace(/\d+\.\d+/g, (m) => (+m).toFixed(1)));
   for (const s of B.slots) {
     seen++; const fx = Math.sin(s.yaw), fz = Math.cos(s.yaw);
     const c = B.cells.filter((q) => !q.variant && s.x > q.box[0] && s.x < q.box[3] && s.z > q.box[2] && s.z < q.box[5] && s.y > q.box[1] - 0.3 && s.y < q.box[4]).sort((p, q) => (p.box[3] - p.box[0]) * (p.box[5] - p.box[2]) - (q.box[3] - q.box[0]) * (q.box[5] - q.box[2]))[0]; if (!c) continue;
