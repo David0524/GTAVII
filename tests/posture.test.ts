@@ -15,3 +15,16 @@ test('upright standing and walking, shoulders where the body has them, arms swin
   }
   console.log(`${walks} walkers, ${kinds.size} walks, ${up} upright`); assert.deepEqual(bad, []); assert.ok(up / walks >= 0.9, `${up} of ${walks} upright`); assert.ok(kinds.size >= 6, [...kinds].join(' '));
 });
+
+test('nobody walks on bent knees: straight at the strike, giving a little under the weight, nearly straight as the hips pass over', () => {
+  const bad: string[] = []; let n = 0;
+  for (const v of ['1.0', '1.35']) {
+    const out = execFileSync('npx', ['tsx', 'tools/characters/stance.ts', '--seeds', Array.from({ length: 24 }, (_, i) => i + 1).join(','), '--speed', v, '--json'], { encoding: 'utf8', maxBuffer: 1 << 26 });
+    for (const r of JSON.parse(out.slice(out.indexOf('['))) as Record<string, number & string>[]) {
+      const slow = /old|shuffle|cane|limp/.test(r.walk); n++;
+      for (const [k, hi] of [['strike', slow ? 30 : 20], ['weight', slow ? 40 : 30], ['under', slow ? 35 : 27], ['least', slow ? 25 : 20]] as const) if (!(r[k] <= hi)) bad.push(`${r.who} ${r.leg}, ${r.walk} at ${v}: ${k} ${r[k]}, wanted at most ${hi}`);
+      if (!(r.swing >= (slow ? 25 : 45) && r.swing <= 80)) bad.push(`${r.who} ${r.leg}, ${r.walk} at ${v}: swing ${r.swing}`);
+    }
+  }
+  console.log(`${n} legs`); assert.deepEqual(bad, []);
+});

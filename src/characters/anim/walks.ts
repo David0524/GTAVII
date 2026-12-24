@@ -28,7 +28,6 @@ const WALKS: Record<string, (p: Personality) => number> = {
   walk_pockets: (p) => 0.35 * man(p) * (1 - old(p)),
   walk_handsback: (p) => (p.age > 50 ? 0.2 * man(p) : 0),
   walk_heavy: (p) => 3 * big(p),
-  walk_jaunty: (p) => (p.skirt || p.age > 30 ? 0 : 0.25), // (its high knee comes through a narrow skirt)
   walk_old: (p) => 4 * old(p),
   walk_shuffle: (p) => 1.2 * old(p),
   // (walk_cane_r needs a cane in the hand: it is asked for by name, never drawn)
@@ -65,7 +64,7 @@ export function walkFromWords(words: string): string {
   if (is(/heavy|plod|rolling|bow-legged/)) return 'walk_heavy';
   if (is(/shuffl|flat-footed/)) return 'walk_shuffle';
   if (is(/stiff/)) return 'walk_reserved';
-  if (is(/bounc|springy/)) return 'walk_jaunty';
+  if (is(/bounc|springy/)) return 'walk_man_b';
   if (is(/jitter|nervous/)) return 'walk_reserved';
   if (is(/long|graceful|upright|purposeful/)) return 'walk_proud';
   if (is(/impatient|rapid|fast|brisk|quick|eager/)) return 'walk_man_b';

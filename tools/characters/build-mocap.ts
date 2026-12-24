@@ -22,7 +22,6 @@ export interface Spec {
   /** the hands are held somewhere (pockets, behind the back, on a stick): not free, swinging arms */ arms?: string;
   /** how he carries himself: see carry() */ carry?: Carriage;
   /** an ACCAD walk, not a run */ walk?: boolean;
-  /** the hips this much higher (m): some styles were played on bent knees */ tall?: number;
   /** trunk and arms from this style over the legs of `style` */ upper?: string;
   /** only these frames of the ACCAD take */ from?: number; to?: number;
   /** an ACCAD take instead of a style (run straight ahead), and the take that shows the same performer standing */ accad?: string; stand?: string;
@@ -48,6 +47,34 @@ export function contacts(T: Take, s: 'l' | 'r', run = false): boolean[] {
   return on;
 }
 const strikes = (on: boolean[]) => on.flatMap((v, f) => (f && v && !on[f - 1] ? [f] : []));
+/**
+ * What a leg stands on. Skeletons are fitted to markers, each foot a few degrees and each ankle a centimetre or two off, and performers in a studio walk low: left alone the standing
+ * knee was bent 17 to 47 degrees. The flat foot is made flat, and the hips ride as high as the knee asks for; where a leg would be too short for that they come down in an arc, as people's do.
+ */
+function stand(L: Loop, knee: number): string {
+  const { W, pel, ank } = L, n = W.length, med = (a: number[]) => { const b = [...a].sort((p, q) => p - q); return b.length ? b[b.length >> 1] : 0; }, hip = (s: 'l' | 'r', f: number) => pel[f].clone().add(R.off[JI[`thigh_${s}`]].clone().applyQuaternion(W[f][JI.pelvis]));
+  const says: string[] = [], over = { l: [] as number[], r: [] as number[] };
+  for (const s of ['l', 'r'] as const) {
+    const fo = JI[`foot_${s}`], ba = JI[`ball_${s}`], o = R.off[ba], pitch = (v: THREE.Vector3) => Math.atan2(v.y, Math.hypot(v.x, v.z)); for (let f = 0; f < n; f++) { const z = ank[s][f].z - hip(s, f).z; if (L.on[s][f] && z < 0.12 && z > -0.08) over[s].push(f); }
+    const tip = med(over[s].map((f) => pitch(o.clone().applyQuaternion(W[f][fo])) - pitch(o))), up = med(over[s].map((f) => ank[s][f].y)) - R.rest[fo].y;
+    for (let f = 0; f < n; f++) { const v = o.clone().applyQuaternion(W[f][fo]), ax = new THREE.Vector3(v.z, 0, -v.x).normalize(), fix = new THREE.Quaternion().setFromAxisAngle(ax, tip); W[f][fo].premultiply(fix); W[f][ba].premultiply(fix); ank[s][f].y -= up; }
+    says.push(`${s} ${(tip * 57.3).toFixed(0)} deg ${(up * 100).toFixed(1)} cm`);
+  }
+  // the height at which a leg bent by `deg` reaches from this ankle to its hip
+  const high = (s: 'l' | 'r', f: number, deg: number) => { const a = R.off[JI[`calf_${s}`]].length(), b = R.off[JI[`foot_${s}`]].length(), h = hip(s, f), d2 = a * a + b * b + 2 * a * b * Math.cos((deg * Math.PI) / 180), x = ank[s][f].x - h.x, z = ank[s][f].z - h.z; return ank[s][f].y + Math.sqrt(Math.max(0.01, d2 - x * x - z * z)) - h.y; };
+  const each = { l: med(over.l.map((f) => high('l', f, knee))), r: med(over.r.map((f) => high('r', f, knee))) }; // (a pelvis fitted a degree askew leaves one leg longer: each side has its own height, passed over while both feet are down)
+  const g = [-3, -2, -1, 0, 1, 2, 3].map((k) => Math.exp(-(k * k) / 3)), sum = g.reduce((p, q) => p + q, 0), round = (y: number[]) => y.map((_, f) => g.reduce((q, w, k) => q + w * y[(f + k - 3 + n) % n], 0) / sum);
+  const lift = round(round(pel.map((_, f) => { const a = Math.abs(ank.l[f].z - hip('l', f).z) + (L.on.l[f] ? 0 : 1), b = Math.abs(ank.r[f].z - hip('r', f).z) + (L.on.r[f] ? 0 : 1); return each.l + (each.r - each.l) * ease(0.5 + (a - b) * 2); })));
+  // the foot behind comes up over its ball before the hips go down for it, by 3 cm at most: held flat, it had the other leg land on a bent knee
+  for (const [s, o] of [['l', 'r'], ['r', 'l']] as const) {
+    const up = round(pel.map((_, f) => { const z = ank[s][f].z - hip(s, f).z; return L.on[s][f] && z < 0 ? Math.max(0, Math.min(0.03, Math.min(lift[f], high(o, f, 6)) - high(s, f, 5))) * ease((-z - 0.05) / 0.12) : 0; }));
+    up.forEach((u, f) => { if (u < 1e-4) return; const fo = JI[`foot_${s}`], b = R.off[JI[`ball_${s}`]], v = b.clone().applyQuaternion(W[f][fo]), fix = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(v.z, 0, -v.x).normalize(), Math.asin(Math.min(0.5, u / b.length()))), w = v.clone().applyQuaternion(fix); W[f][fo].premultiply(fix); ank[s][f].add(v).sub(w); });
+  }
+  const top = pel.map((_, f) => Math.min(high('l', f, 4), high('r', f, 4))), soft = 0.008;
+  // (a soft lesser of the two, then rounded off over a few frames: hips never turn a corner)
+  const z = round(top.map((t, f) => -soft * Math.log(Math.exp(-lift[f] / soft) + Math.exp(-t / soft)))); pel.forEach((p, f) => { p.y += z[f]; });
+  return `, feet leveled ${says.join(' ')}, hips ${(Math.min(...z) * 100).toFixed(1)} to ${(Math.max(...z) * 100).toFixed(1)} cm`;
+}
 /** quaternion parts in steps of 1/4096 (0.03 degrees): the last bits are noise and cost half the download */
 const fine = (x: number) => Math.max(-32767, Math.min(32767, Math.round(x * 4096) * 8));
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -130,7 +157,7 @@ function wear(L: Loop, U: Loop) {
  * of trunk, head and arms is ours, set to what people measure (docs/refs/movement-technique.md): the filmed movement goes on around it.
  * lean: the trunk forward of its standing line (deg); neck, gaze: neck and face forward and down; keep: how much of the performer's own mean stance stays; arc: the upper arm's swing, end to end (deg).
  */
-interface Carriage { lean: number; pelvis?: number; neck?: number; gaze?: number; keep?: number; arc?: number; /** where a free arm hangs on average, forward of vertical */ hang?: number; held?: boolean }
+interface Carriage { lean: number; pelvis?: number; neck?: number; gaze?: number; keep?: number; arc?: number; /** where a free arm hangs on average, forward of vertical */ hang?: number; held?: boolean; /** the bend of the knee somebody stands on, as the hips pass over the foot (deg; people 5 to 12, old and lame more) */ knee?: number }
 const XAX = new THREE.Vector3(1, 0, 0), turnX = (deg: number) => new THREE.Quaternion().setFromAxisAngle(XAX, (deg * Math.PI) / 180);
 function carry(W: THREE.Quaternion[][], c: Carriage) {
   const I = new THREE.Quaternion(), keep = c.keep ?? 0.12, mean = (j: number) => { const q = meanQ(W.map((w) => w[j])); if (q.w < 0) q.set(-q.x, -q.y, -q.z, -q.w); return q; };
@@ -266,6 +293,7 @@ function rise(name: string, who: string, stand: string, lie: [string, number, nu
 }
 function finish(spec: Spec, L: Loop): Out {
   const { W, pel, ank, m, N, v } = L, n = m * N, dist = v * n, speed = v * FPS;
+  const stood = spec.carry ? stand(L, spec.carry.knee ?? 9) : '';
   // clean feet: while the ankle rests it stays on one spot of the ground (the root moves over it at the clip's speed)
   const ival: Record<'l' | 'r', [number, number][]> = { l: [], r: [] }; let slid = 0, slidN = 0;
   for (const s of ['l', 'r'] as const) {
@@ -286,8 +314,8 @@ function finish(spec: Spec, L: Loop): Out {
       i += len;
     }
   }
-  if (spec.tall) for (const p of pel) p.y += spec.tall;
   const { rot, pq, kneeMax, short } = encode(W, pel, ank, true);
+  L.note += stood;
   const dur = n / FPS, spm = (2 * N) / dur * 60;
   console.log(spec.name.padEnd(16), `${dur.toFixed(2)}s ${speed.toFixed(2)} m/s ${spm.toFixed(0)} steps/min, stride ${(dist / N).toFixed(2)} m, ${L.note}, foot slide before cleaning ${(slid / Math.max(1, slidN) * 100).toFixed(1)} cm/s, knee max ${(kneeMax * 57.3).toFixed(0)}, reach ${(short * 100).toFixed(1)} cm, contacts l${ival.l.length} r${ival.r.length}`);
   return { info: { name: spec.name, src: `${L.src}${spec.upper ? `, upper body ${spec.upper}` : ''}`, duration: dur, frames: n, fps: FPS, loop: true, speed: +speed.toFixed(3), travel: [0, 0, +dist.toFixed(3)], contacts: ival, cycles: N, natural: true, ...(spec.arms ? { arms: spec.arms } : {}) }, rot, pel: pq };

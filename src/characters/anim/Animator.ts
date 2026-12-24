@@ -772,7 +772,7 @@ export class Animator {
     const lift = ci === this.run ? Math.min(1, Math.pow(k, 1.6)) : Math.sqrt(k), m = this.lib.mean(ci), ka = Math.min(1.35, Math.max(0.5, k)) * this.armSwing;
     for (let i = 0; i < WARP_ARMS.length; i++) extrapolate(m.q, p.q, WARP_ARMS[i], ka);
     if (!this.restJoints || Math.abs(k - 1) < 0.01) return;
-    this.fkLegs(p); const z0 = this.restPelvis[2]; let drop = 0;
+    this.fkLegs(p); const z0 = this.restPelvis[2]; let drop = 0, rise = 1;
     for (let i = 0; i < 2; i++) {
       const th = i ? JI.thigh_r : JI.thigh_l, ca = i ? JI.calf_r : JI.calf_l, fo = i ? JI.foot_r : JI.foot_l, T = FT[i], rest = this.restJoints[fo * 3 + 1];
       T[0] = FP[fo * 3]; T[1] = FP[fo * 3 + 1]; T[2] = z0 + (FP[fo * 3 + 2] - z0) * k; if (T[1] > rest) T[1] = rest + (T[1] - rest) * lift;
@@ -782,8 +782,10 @@ export class Animator {
       // the foot behind comes up on its toes before the hips go down for it
       if (need > 0 && dz < 0) { const up = 0.07 * this.legScale * (1 - Math.exp(-need / (0.07 * this.legScale))); T[1] += up; need -= up; }
       drop = Math.max(drop, need);
+      // on a shorter step the hips dip less: as high as either leg, bent as filmed, now carries them (kept at the long step's dip, the knee was bent 25 degrees on landing)
+      const hy = FP[th * 3 + 1] - FP[fo * 3 + 1], ez = FP[fo * 3 + 2] - FP[th * 3 + 2]; rise = Math.min(rise, T[1] + Math.sqrt(Math.max(0.01, hy * hy + ez * ez - dz * dz)) - FP[th * 3 + 1]);
     }
-    p.pelvis[1] -= drop;
+    p.pelvis[1] += k < 1 && ci !== this.run && drop <= 0 ? Math.max(0, rise) : -drop;
     for (let i = 0; i < 2; i++) this.placeFoot(p, i ? 'r' : 'l', FT[i]);
   }
   /** Solves a leg so that its ankle is at T[0..2] with the foot turned as T[3..6] (body frame); the knee bends in its own plane. */

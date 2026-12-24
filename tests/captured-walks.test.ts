@@ -36,7 +36,7 @@ test('the leads and the cast walk as their sheets say', async () => {
   for (const id of Object.keys(LEAD_WALK)) assert.ok(HEROES[id], `no lead ${id}`);
   const b = fs.readFileSync('public/characters/moves.bin'), lib = new AnimLibrary(); lib.addContainer(b.buffer.slice(b.byteOffset, b.byteOffset + b.length) as ArrayBuffer);
   for (const [words, walk] of [['A heavy, rolling walk', 'walk_heavy'], ['A slow shuffle in canvas shoes', 'walk_shuffle'], ['A swaggering roll', 'walk_proud'], ['A long, graceful stride', 'walk_proud'], ['A brisk, tidy step', 'walk_man_b'], ['A steady, unhurried walk', 'walk_neutral']]) assert.equal(walkFromWords(words), walk, words);
-  for (const w of [...Object.values(LEAD_WALK), 'walk_cane_r', 'walk_limp_l', 'walk_heavy', 'walk_jaunty', 'walk_reserved', 'walk_handsback', 'walk_man_a', 'walk_woman_a']) assert.ok(lib.byName.has(w), w);
+  for (const w of [...Object.values(LEAD_WALK), 'walk_cane_r', 'walk_limp_l', 'walk_heavy', 'walk_reserved', 'walk_handsback', 'walk_man_a', 'walk_woman_a']) assert.ok(lib.byName.has(w), w);
 });
 
 test('people talk and listen on captured takes once the ambient pack is there, and without it on the keyed ones', async () => {
