@@ -1,5 +1,5 @@
 {
-  "_note": "Built by narrative/tools/build_sign_packs.py; edit there. Every name is invented. W 42nd St, 7th to 8th Aves. Films are for marquees and one-sheets; nothing explicit, posters show no nudity. The six existing titles (Hot Asphalt, The Brass Fist of Canal Street, Blood Moon Over Bayonne, Switchyard, Pier Seventeen, Night Rate) stay. `houses`: eight more theaters. `marqueeMessages`: the player's choice at the end of side.marquee_letters (`choice` is the menu text; empty `rows` = a blank board). Never put PIER SEVENTEEN on the Velvet Moon before side_screening.",
+  "_note": "Built by narrative/tools/build_sign_packs.py; edit there. Every name is invented. W 42nd St, 7th to 8th Aves. Films are for marquees and one-sheets; nothing explicit, posters show no nudity. The six existing titles (Hot Asphalt, The Brass Fist of Canal Street, Blood Moon Over Bayonne, Switchyard, Pier Seventeen, Night Rate) stay. `houses`: nine more theaters. `marqueeMessages`: the player's choice at the end of side.marquee_letters (`choice` is the menu text; empty `rows` = a blank board). Never put PIER SEVENTEEN on the Velvet Moon before side_screening.",
   "films": [
     {
       "id": "film.fist_of_the_paper_tiger",
@@ -245,6 +245,27 @@
       "posterLine": "The doctor is out. Way out.",
       "genre": "adult",
       "theater": "house.glee"
+    },
+    {
+      "id": "film.the_wrong_robe",
+      "title": "THE WRONG ROBE",
+      "posterLine": "It was hanging there.",
+      "genre": "adult",
+      "theater": "house.boudoir"
+    },
+    {
+      "id": "film.room_with_a_draft",
+      "title": "ROOM WITH A DRAFT",
+      "posterLine": "Somebody should shut that.",
+      "genre": "adult",
+      "theater": "house.boudoir"
+    },
+    {
+      "id": "film.the_landlady_knows",
+      "title": "THE LANDLADY KNOWS",
+      "posterLine": "She always knew.",
+      "genre": "adult",
+      "theater": "house.boudoir"
     }
   ],
   "blockSign": {
@@ -253,7 +274,7 @@
     "where": "east side wall of the New Rotterdam, 214 W 42nd St",
     "text": [
       "42ND STREET",
-      "13 THEATERS",
+      "14 THEATERS",
       "100 FISTS",
       "NO WAITING",
       "NO SLEEPING"
@@ -308,6 +329,12 @@
       "name": "The Glee 42nd",
       "sign": "GLEE 42ND",
       "where": "south side, nos. 244 to 248, one double marquee with the Rococo Burlesk; text only, no pictures"
+    },
+    {
+      "id": "house.boudoir",
+      "name": "The Boudoir",
+      "sign": "BOUDOIR",
+      "where": "north side, no. 249 (4 stories, arched windows; white on a black band); text only, no pictures"
     }
   ],
   "marquees": [
@@ -427,6 +454,15 @@
         "HOUSE CALLS ONLY"
       ],
       "board": "ADULTS ONLY · NO REFUNDS"
+    },
+    {
+      "theater": "house.boudoir",
+      "face": [
+        "THE WRONG ROBE",
+        "ROOM WITH A DRAFT",
+        "THE LANDLADY KNOWS"
+      ],
+      "board": "ADULTS ONLY · MIND THE STEP"
     }
   ],
   "marqueeMessages": [
@@ -514,6 +550,12 @@
       "name": "Arnold Cummerbund",
       "sign": "ARNOLD CUMMERBUND & CO.",
       "note": "still open in summer 1974 on the lower floors, a public library branch above; window card: OLDEST STORE IN TOWN. ASK THE CARPET"
+    },
+    {
+      "real": "Hotel Dixie, 241 W 42nd St and W 43rd St",
+      "name": "Hotel Dicey",
+      "sign": "HOTEL DICEY",
+      "note": "brand.hotel_dicey; small sign over the 42nd St entrance, name in lights on the roof of the tower on 43rd"
     },
     {
       "real": "Horn and Hardart, W 42nd St",
@@ -751,6 +793,76 @@
       "window": [
         "THIS OFFICE IS CLOSED",
         "THE MONEY LEFT FIRST"
+      ]
+    },
+    {
+      "id": "shopsign.muddles",
+      "name": "Muddle's",
+      "kind": "sporting goods",
+      "sign": "MUDDLE'S · SPORTING GOODS",
+      "window": [
+        "ARMY SURPLUS",
+        "IT'S IN HERE SOMEWHERE"
+      ]
+    },
+    {
+      "id": "shopsign.singed_steak",
+      "name": "Singed Steak",
+      "kind": "grill",
+      "sign": "PEP-UP COLA · SINGED STEAK",
+      "window": [
+        "STEAK, POTATO, ROLL $1.79",
+        "ALL THREE ARE BROWN"
+      ]
+    },
+    {
+      "id": "shopsign.plain_brown_books",
+      "name": "Plain Brown Books",
+      "kind": "bookshop",
+      "sign": "PLAIN BROWN BOOKS",
+      "window": [
+        "WE WRAP EVERYTHING",
+        "EVEN THE COOKBOOKS"
+      ]
+    },
+    {
+      "id": "shopsign.overexposed",
+      "name": "Overexposed Cameras",
+      "kind": "camera shop",
+      "sign": "OVEREXPOSED · CAMERAS",
+      "window": [
+        "FILM · FLASHBULBS",
+        "LAST PRICE IS NOT THE LAST PRICE"
+      ]
+    },
+    {
+      "id": "shopsign.west_soochow",
+      "name": "West Soochow",
+      "kind": "restaurant and bar",
+      "sign": "WEST SOOCHOW · CHOW MEIN",
+      "window": [
+        "CHINESE-AMERICAN · COCKTAILS",
+        "ONE FROM A, TWO FROM THE BAR"
+      ]
+    },
+    {
+      "id": "shopsign.nudnicks",
+      "name": "Nudnick's",
+      "kind": "orange drink stand",
+      "sign": "NUDNICK'S · ORANGE DRINK",
+      "window": [
+        "FRANKS 35¢",
+        "STILL HERE?"
+      ]
+    },
+    {
+      "id": "shopsign.whelmed",
+      "name": "Whelmed Drugs",
+      "kind": "drugstore",
+      "sign": "WHELMED DRUGS",
+      "window": [
+        "PRESCRIPTIONS · SUNDRIES",
+        "NEITHER OVER NOR UNDER"
       ]
     },
     {
