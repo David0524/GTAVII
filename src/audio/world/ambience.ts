@@ -96,6 +96,8 @@ export class Ambience {
   private simGust = { until: -1, k: 0 }; private simGusts = false; private gustKick = false; private benches = new Map<number, { x: number; z: number }>();
   bindSim(sim: { on(type: string, cb: (e: any) => void): void }) {
     this.sim = sim as typeof this.sim;
+    // Sim's pigeons (sim/wildlife.ts): everyone in the flock goes up at once.
+    sim.on('flockStartle', (e: { x: number; z: number; count?: number }) => { const l = this.env.vm.listener.position; if (typeof e?.x === 'number' && hyp(e.x - l[0], e.z - l[2]) < 60) this.flock([e.x, gh(e.x, e.z) + 0.1, e.z], e.count ?? 8); else this.flocksSeen = true; });
     sim.on('windGust', (e: { strength?: number; seconds?: number }) => { this.simGusts = true; this.simGust = { until: this.env.ctx.currentTime + Math.max(1, e.seconds ?? 4), k: Math.max(0, Math.min(1, e.strength ?? 0.7)) }; this.gustKick = true; this.stats.events.simGust = (this.stats.events.simGust ?? 0) + 1; });
     sim.on('benchSit', (e: { id: number; x: number; z: number }) => { this.benches.set(e.id, { x: e.x, z: e.z }); });
     sim.on('benchLeave', (e: { id: number }) => { this.benches.delete(e.id); });

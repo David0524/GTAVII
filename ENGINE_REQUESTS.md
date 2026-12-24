@@ -519,6 +519,12 @@ Oversight asked that interiors use the engine's probe and lightmap path, not a p
 - **Open umbrellas in the crowd:** `audio.followUmbrellas((x, z, r) => [{ x, y, z }, ...])`, the open ones within r metres (canopy height). Rain patters on the nearest as it passes. `audio.umbrella(open, at)` when one opens or shuts nearby.
 - **Until then:** silent, and nothing breaks.
 
+## From audio: 34. Theatre fronts and the flower market
+- **Nothing needed for racks, hand trucks and pigeons:** audio reads sim's `racks()` and `flockStartle` through `bindSim`.
+- **Theatre fronts (exteriors, 42nd Street and Times Square):** `audio.setMarquees([{ x, y, z, chase }], (minutes) => lit)`: one entry a front, `y` over the ground, `chase` where the bulbs run. From the same list the light bake uses.
+- **Flower market (streets):** `audio.setMarket({ rows: [[-592, -438.2, -345, -438.2], [-592, -421.9, -345, -421.9]], open: marketOpen })`, with `marketOpen` from `src/world/streets/flowerKit.ts`. It is only heard where people stand at the stalls.
+- **Where:** `src/engine/AudioGlue.ts`, after `audio.load()` resolves. Before that: silent, nothing breaks.
+
 ## From vehicles: 26. Kerb placement for long vehicles (buses, box trucks): `placeRole` takes a car slot
 - **Bug (oversight, gameplay-visible):** `Driving.placeRole('board', 'bus', x, z, 'ct40')` near Madison Sq took the nearest parked-car slot (a ~5 m slot on Broadway's diagonal kerb). The 12.2 m CT-40 then sat across the kerb and over the sidewalk (board shots/vehicles/bus_madison_sq.jpg, 15:00 row). Box trucks (6.5–8 m) do the same in tight rows.
 - **Ask**, in `src/engine/Driving.ts` (engine's file; vehicles doesn't touch it):

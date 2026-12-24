@@ -83,10 +83,12 @@ export async function render(id: string, o: { quality?: QualityName; seconds?: n
   for (let k = 0; k < 900; k++) sim.update(0.1, { x: st.x, z: st.z }, sc.clock.minutes / 60); // warm up 90 s
   if (o.occupants) (sim as unknown as { occupants: unknown }).occupants = o.occupants.map(([role, a, r, speed], i) => ({ id: 9000 + i, role, x: st.x + st.dx * a - st.dz * r, z: st.z + st.dz * a + st.dx * r, y: heightAt(st.x, st.z) + 0.2, speed }));
   // Racks and hand trucks rolling by, a lit theatre front, the flower market along the street (as sim, exteriors and streets give them).
+  if (o.racks || o.marquee || o.market !== undefined) await Promise.all(['trade', 'movement'].map((g) => { sys.debug.bank.wanted.add(g); return sys.debug.bank.loadGroup(g); })); // offline time outruns a load
   if (o.racks) (sim as unknown as { racks: () => unknown }).racks = () => o.racks!.map(([kind, a0, r, v, stop], i) => { const a = a0 + v * Math.min(ctx.currentTime, stop ?? 1e9); return { id: 700 + i, kind, x: st.x + st.dx * a - st.dz * r, z: st.z + st.dz * a + st.dx * r, yaw: 0, ped: 1 }; });
   if (o.marquee) sys.setMarquees([{ x: st.x + st.dx * o.marquee[0] - st.dz * 4, y: 4, z: st.z + st.dz * o.marquee[0] + st.dx * 4, chase: o.marquee[1] !== 0 }], (m) => m >= 18 * 60 || m < 2 * 60);
-  if (o.market !== undefined) { sys.setMarket({ rows: [[st.x - st.dx * 60 - st.dz * 3, st.z - st.dz * 60 + st.dx * 3, st.x + st.dx * 60 - st.dz * 3, st.z + st.dz * 60 + st.dx * 3]], open: (m) => m >= 240 && m < 570 }); const n = o.market; Object.defineProperty(sim, 'peds', { get: () => Array.from({ length: n }, (_, i) => ({ id: 800 + i, archetype: 'npc.commuter', x: st.x - st.dz * 3 + st.dx * (i - n / 2), y: 0.15, z: st.z + st.dx * 3 + st.dz * (i - n / 2), yaw: 0, speed: 0, state: 'stand', variant: i })) }); }
+  if (o.market !== undefined) { sys.setMarket({ rows: [[st.x - st.dx * 60 - st.dz * 3, st.z - st.dz * 60 + st.dx * 3, st.x + st.dx * 60 - st.dz * 3, st.z + st.dz * 60 + st.dx * 3]], open: (m) => m >= 240 && m < 570 }); }
   sys.bindSim(sim);
+  if (o.market !== undefined) { const n = o.market; (sys as unknown as { trade: { bindSim(x: unknown): void } }).trade.bindSim({ peds: Array.from({ length: n }, (_, i) => ({ x: st.x - st.dz * 3 + st.dx * (i - n / 2), z: st.z + st.dx * 3 + st.dz * (i - n / 2) })) }); }
   // Vendors: sim-owned types arrive through the mock sim's events and views (the same path as the real sim,
   // src/sim/vendors.ts); the ice-cream truck, which the sim doesn't own, through the direct handle.
   const truck = new Map<string, ReturnType<typeof sys.vendor>>(); const pushing = new Set<string>();
