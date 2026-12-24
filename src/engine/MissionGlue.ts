@@ -35,7 +35,7 @@ export interface MissionGlueDeps {
   player: () => { x: number; z: number; lead: string; inCar: boolean; interior: string | null; vehicleId?: string | null };
   /** ground height at a world point (combat-objective anchors) */
   groundY?: (x: number, z: number) => number;
-  clock: () => { minutes: number; date: string; weather?: string };
+  clock: () => { minutes: number; date: string; weather?: string }; setClock?: MissionHost['setClock'];
   state: () => NarrativeState;
   setObjective: (o: { text: string; target?: { x: number; z: number; label?: string }; mission?: string; hint?: string; teach?: string[] } | null) => void;
   addMoney: (cents: number) => void;
@@ -106,7 +106,7 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
   const pieces = Object.values(sideFiles).filter((m) => m?.id && Array.isArray(m.objectives) && m.start?.type === 'system');
   const interiors = Object.values(interiorsFile)[0]?.interiors ?? [];
   const host: MissionHost = {
-    player: d.player, clock: d.clock, state: d.state,
+    player: d.player, clock: d.clock, setClock: d.setClock, state: d.state,
     loadDialogue: async (id) => { const k = `/content/dialogue/${id.replace(/^dlg\./, '')}.json`; return dialogueFiles[k] ? await dialogueFiles[k]() : null; },
     say: async (line, script) => {
       const secs = readingTime(line.text ?? '');
