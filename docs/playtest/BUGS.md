@@ -7,6 +7,7 @@ Builds played: engine `654e2fa9`, then integration `4667a0b3` with the patches h
 |---|---|---|---|---|
 | B00 | **Quit during Mission 1, press Continue, and the story is over.** No objective, no Mayhew, no marker; nothing brings it back | 2/2: engine `654e2fa9` + UI patches, and integration `639c6cc7` | engine + gameplay | patched; the broken save itself was opened in the patched build and the mission came back |
 | B17 | **On keyboard, mouse or pad nobody can ever hold a gun**, and no bandage can be used on any device. The wheel shows the gun as "Drawn"; he keeps bare hands | gun 2/2; bandage: Pockets has no button for it | engine, UI, gameplay | patched `e52cb57a`; shots fired in play on keyboard and mouse (WebGL2 and WebGPU) and on a simulated pad (WebGL2); gauze used |
+| B21 | **Die far from a hospital and you wake inside the sidewalk, sometimes for good.** The view is from under the street; he is falling on the spot, and W and Space do nothing. Only a reload gets him out | unpatched: sank 4/5 wakes after dying at the Corwin, 860 m away; stuck for good 2/5 | engine | patched `98796cbf`; seen fixed 3/3, he walks off |
 | B19 | **Mission 2's fight starts while the screen is black.** The elevator put him upstairs at the start of the ride; the two movers beat a frozen man in the dark. 60 health, 17 left when the picture came back, dead 11 seconds later | 2/2 | engine | patched `7497cce3`; seen fixed 1/1: all 60 health with the picture back, first blow about 2 s later |
 | B18 | **Lose a street fight near a hospital and you wake beside the same man, still swinging.** He was knocked out at the hospital door again and again, billed each time; Retry leads back to him | 1 game, 4 deaths in a row there | gameplay | patched `e66db185`; seen fixed 1/1 (gone the moment he goes down), test |
 | B09 | **The first scene of the game is broken to look at.** The camera flies down into a park tree and the screen is all leaves; the medal close-up shows Teddy's belt; Mayhew's first line is over a headless back with his face hidden | 5/5 runs for the tree (Low and High), close-ups 4/4; also on 9.4. The torn shirt is Low only | cinematics, vegetation, characters | open |
@@ -50,10 +51,12 @@ Builds played: engine `654e2fa9`, then integration `4667a0b3` with the patches h
 - He can walk about while the opening cutscene plays: with W held he moved 3.6 m and began play in the road. Engine.
 - A phoned cab stops 56 m away round the corner and nothing says where it is. Gameplay, UI, sim.
 
-- Waking at the hospital, the first picture is from under the street (feet seen from below), and the mover on the eleventh floor finishes his line ("Stairs are that way, pal") outside the hospital. Engine, audio.
+- The mover on the eleventh floor finishes his line ("Stairs are that way, pal") outside the hospital. Audio, missions.
 - With the gun up there is no crosshair or dot on any device. UI.
 - Three shots in the Corwin lobby and nobody there reacts; two of the guests stand on the sofa. Sim, interiors. `img/B17_pad_and_webgpu.jpg`
-- Another tab in front pauses the game and the clock stops; the paused map lays itself out again at 520x900, 1600x500 and 640x360 (1 run). Good, nothing to fix. Play itself after a resize is still to be looked at.
+- Another tab in front pauses the game and the clock stops; the paused map lays itself out again at 520x900, 1600x500 and 640x360 (1 run). Good, nothing to fix. Resizing during play is right too, at 520x900, 1600x500 and back (`img/P_resize_in_play.jpg`).
+- Rain, looked at with a save changed by hand to rain (integration `374d4226`, a build for pictures only, WebGL2 Medium, 9:11 PM): rain at 0.65 and 12,000 drops drawn, yet none can be seen in a 960x540 picture; the sky stays clear and purple; nobody has an umbrella or hurries. 1 run. Weather, sim.
+- Sound: street and footsteps have signal while playing, and pausing suspends the sound. Nothing can be heard on this machine: the output has a guard that mutes it when frames come too slowly. Mute and the volume sliders are not tested.
 - Gauze used at full health is gone for nothing. Gameplay.
 
 ## Says it, does it
@@ -73,6 +76,7 @@ Every item he carries in Mission 1, every button pressed with the mouse (build: 
 From the data, not tried in play: cruller, ham on a roll, candy bar, chewing gum, cigar, wine and rye are sold but are plain objects that cannot be eaten or drunk. Aspirin ("steadies aim"), cigarettes, ice and the newspaper are used up for no effect by gameplay's `use()`; the patch gives them no "Use it" button.
 
 ## Steps
+- **B21** Continue in Mission 2, ride to 11, lose the fight, Carry on, hold W. `respawnAt` in `main.ts` moved him before the street there had its colliders; a load already waits for them, now this does too. The mid-mission retry (`retryCheckpoint` in `main.ts`) has the same gap in the code; not seen in play.
 - **B19** Continue in Mission 2 at "Go into Hotel Corwin, 11th floor", stand at the elevator, E, 11, touch nothing. `Elevators.ts` moved him when the ride began; now 0.4 s before it ends. Test in `tests/elevators.test.ts`.
 - **B18** Outside Tenth Avenue Hospital hold E at one man until he swings, do not fight back, Carry on. A brawl ends at 25 m, and the hospital was nearer. `img/B18_hospital_again.jpg`.
 - **B17** `main.ts` host `act` had no `equip` and answered "Not in the game yet"; `use` did not exist. Gameplay's `equip()` and `use()` were ready.
