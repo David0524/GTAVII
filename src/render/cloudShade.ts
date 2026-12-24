@@ -52,10 +52,11 @@ export function attachCloudShade(sun: THREE.DirectionalLight, perBlock = false):
     return c.add(flashLight as any); // lightning borrows this light and its shadows
   })();
 }
-let shown = 0, overEye = 0;
+let shown = 0, overEye = 0, over: Clouds = 'clear';
 /** per frame, after Atmosphere.update(): `k` 0..1 how much of this sky is out (0 under overcast) */
 export function updateCloudShade(sun: THREE.DirectionalLight, dir: THREE.Vector3, clouds: Clouds, k: number, dt: number, wind: THREE.Vector2, eye: THREE.Vector3): number {
   (light.value as THREE.Color).copy(sun.color).multiplyScalar(sun.intensity);
+  if (clouds !== over) { if (shown > 0) k = 0; else over = clouds; } clouds = over; // one pattern goes before the next comes
   const s = CLOUD_SHADE[clouds]; shown += (s.depth * k - shown) * Math.min(1, dt / 4); if (shown < 1e-3) shown = 0;
   depth.value = dir.y > 0.05 ? shown : 0; soft.value = clouds === 'high' ? 0.7 : 0.16; edge.value = edgeFor(s.cover); sunAt.value.copy(dir);
   (slide.value as THREE.Vector2).x -= wind.x * dt * 9; (slide.value as THREE.Vector2).y -= wind.y * dt * 9; // aloft it blows ~9 m/s

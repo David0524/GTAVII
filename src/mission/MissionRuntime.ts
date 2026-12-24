@@ -21,7 +21,7 @@ import { CarryOnGuard } from '../gameplay/integration/carryOn';
 
 export interface MissionDef {
   id: string; title: string; number?: number; act?: number; playAs?: string; giver?: string;
-  requires?: { flags?: string[]; notFlags?: string[]; act?: number; timeWindow?: [string, string]; dateRange?: [string, string] };
+  requires?: { flags?: string[]; notFlags?: string[]; act?: number; timeWindow?: [string, string]; dateRange?: [string, string]; /** the weathers it may play in; 'any' or none: all */ weather?: string[] };
   start: { type: 'talk' | 'auto' | 'enter_interior'; who?: string; at?: string; marker?: string };
   /** side pieces (content/side): no `start`; they begin on walking up to `where` (normalized by normalizeSide) */
   kind?: string; where?: string; leads?: string[]; acts?: number[];

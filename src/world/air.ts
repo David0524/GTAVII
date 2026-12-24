@@ -22,8 +22,8 @@ const bump = (x: number, c: number, w: number) => Math.exp(-(((x - c) / w) ** 2)
 /** The air's extinction per metre: a wall at distance d keeps exp(-d * haze) of its contrast. In the street: a clean
  *  noon 1.3e-4; the rush hours 3.1e-4, a seventh gone at 500 m; a hot smoggy day 2.6e-4 more; just after rain 1.1e-4; in the usual
  *  rain (0.7) 3.8e-4, in a cloudburst 1.1e-3 (measured: 0.16 R^0.74 per km, so 3 and 13 mm/h). (Halved 2026-12-24: the haze is brighter than a wall in shade, so a wall loses about three times what this says.) */
-export function hazeAt(minutes: number, wet: number, rain: number, hot = 0): number {
-  const h = minutes / 60, dry = 1.3e-4 + 1.8e-4 * Math.min(1, bump(h, 8.4, 1.4) + bump(h, 17.8, 1.9)) + 1.2e-4 * bump(h, 5.8, 1.5) + 2.6e-4 * hot;
+export function hazeAt(minutes: number, wet: number, rain: number, hot = 0, seen: number | null = null): number {
+  const h = minutes / 60, dry = seen ?? 1.3e-4 + 1.8e-4 * Math.min(1, bump(h, 8.4, 1.4) + bump(h, 17.8, 1.9)) + 1.2e-4 * bump(h, 5.8, 1.5) + 2.6e-4 * hot;
   const washed = Math.min(1, wet / 0.5), air = dry + (1.1e-4 - dry) * washed * washed * (3 - 2 * washed);
   return air + (1.1e-3 - air) * Math.pow(Math.min(1, rain), 3.6);
 }
