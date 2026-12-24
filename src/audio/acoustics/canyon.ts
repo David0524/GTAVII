@@ -80,6 +80,9 @@ export class CanyonAnalyzer {
     // a few bounces. 0.35 is an empirical scale toward published street-canyon RTs (~0.8-2.5 s).
     let rt60 = Math.max(0.35, Math.min(2.6, (0.161 * V) / A * 0.35));
     let wet = Math.pow(1 - openness, 1.3) * Math.min(0.9, Math.max(0.08, hEff / (W + hEff))) * 0.42 + 0.03;
+    // The sky over the street is where the sound goes, so the build-up falls with the street's width (energy ~ 1 / W): a
+    // side street 20 m across is the reference, an avenue of 31 m is 2 dB quieter (echo-check).
+    wet *= Math.max(0.6, Math.min(1.25, Math.sqrt(20 / Math.max(6, W))));
     const park = g.inPark(x, z);
     const wide = ns ? ns.street.w >= 17 || /Avenue|Broadway/.test(ns.street.n) : false;
     let near = Infinity;
