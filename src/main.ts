@@ -2173,6 +2173,8 @@ async function main() {
       // (playtest: Continue in the Corwin). 4 s of game time at most (a save made in mid-air has no floor)
       const landed = landY === null || physics.ray(player.pos.x, landY + 0.9, player.pos.z, 0, -1, 0, 1.4, player.collider) !== null || (ready && (landT += dt) > 4);
       if ((ready && landed) || lost) {
+        // saved under the street, with no floor there (a save from when he could sink into it): on top of it, or he is stuck in the ground for good
+        const g = player.pos, sunk = landY !== null && landT > 4 && !interiors?.inside(g.x, g.y, g.z) && g.y < surfaceAt(g.x, g.z) - 0.4; if (sunk) { player.teleport(g.x, surfaceAt(g.x, g.z) + 0.02, g.z, player.heading); orbit.snap(player.pos, player.heading); }
         player.active = true; landY = null;
         // feet up to knee-deep in the floor (an old save, a teleport to the terrain's height): the controller lifts him 2 mm a step, so put him on it
         const P = player.pos, d = physics.ray(P.x, P.y + 1, P.z, 0, -1, 0, 1, player.collider), up = d === null ? 0 : 1 - d; if (up > 0.02 && up < 0.5) player.teleport(P.x, P.y + up, P.z, player.heading);
@@ -2329,6 +2331,7 @@ async function main() {
         insideT = 0.2;
         const ins = interiors.inside(f.x, f.y, f.z), k = ins?.kind ?? null, key = ins ? `${k}|${ins.interiorId}|${/^interior\./.test(ins.cell) ? ins.cell : ''}` : null;
         insideWhere = ins ? { ids: [ins.interiorId, ins.unit, ins.cell], units: unitsByBuild.get(ins.interiorId) ?? [] } : undefined;
+        if (gp) { const P = /subway_platform$/.test(ins?.cell ?? '') ? '' : ins?.cell === 'interior.penn_ind_platform' ? 'eighth' : null; gp.g.onPlatform = P === null ? null : { line: P }; if (gp.g.pc.indoors !== (mode === 'onfoot' && k !== null)) gp.g.setContext({ indoors: mode === 'onfoot' && k !== null }); } // nobody hails a cab from a platform
         if (key !== insideKey) { insideKey = key; insideKind = k; audioGlue?.interior(k, ins?.roomVolume, ins && /^interior\./.test(ins.cell) ? ins.cell : ins?.interiorId); } // audio 18: id per hero; a child room (Velvet Moon auditorium, Corwin basement) is its cell
       }
     }

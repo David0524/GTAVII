@@ -84,6 +84,7 @@ test('all nine side pieces that wait for a job come up with it and can be finish
     const { rt, st, w, failed } = world(UNLOCKS); if (m.acts && !m.acts.includes(2)) st.act = m.acts[0]; for (const f of (m as { requires?: { flags?: string[] } }).requires?.flags ?? []) st.flags[f] = true;
     for (const a of JOBS) (st.visits ??= {})[a.id] = 3; for (const i of m.objectives.map((o) => o.item)) if (i) w.items.add(i);
     for (const o of PIECES) if (o !== m) st.missions[o.id] = 'done';
+    for (const f of (m.requires as { flags?: string[] } | undefined)?.flags ?? []) st.flags[f] = true; // what the story has to have brought first (Marked Money: the wire)
     assert.equal(await play(rt, st, w, m.id), null, m.id); assert.equal(st.missions[m.id], 'done'); assert.deepEqual(failed, []);
   }
 });
