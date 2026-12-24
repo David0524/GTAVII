@@ -39,6 +39,7 @@ const PLACES: Record<string, { x: number; y?: number; z: number; heading: number
 };
 if (arg('places', '')) Object.assign(PLACES, JSON.parse(fs.readFileSync(arg('places', ''), 'utf8')));
 let cur = '';
+let snapTo = ''; await page.exposeFunction('snap', async (k: string) => { const f = `${snapTo}_${k}.png`; if (GPU) fs.writeFileSync(f, Buffer.from(await page.evaluate(() => (window as any).__wgpu.readCanvas()) as string, 'base64')); else await page.screenshot({ path: f, timeout: 300000 }); });
 async function shot(o: any) {
   const P = { ...PLACES[o.place ?? 'noon'], ...(o.at ?? {}) }, key = JSON.stringify(P), res: any[] = [];
   if (key !== cur) {
@@ -50,6 +51,7 @@ async function shot(o: any) {
     }, P as any); cur = key; log(`place ${o.place}`);
   }
   for (const id of o.cast as string[]) {
+    snapTo = `${o.out ?? 'face'}_${id.replace('char.', '')}`;
     const t = Date.now(), r = await page.evaluate(async ({ P, id, o }) => {
       const W = window as any, T = W.T, A = T.host.actors, THREE = T.THREE, n = 'face';
       const pose = { x: P.x, y: P.y, z: P.z, heading: P.heading };
@@ -61,6 +63,7 @@ async function shot(o: any) {
       if (o.look !== 'none') { const v = new THREE.Vector3(cx, cy, cz); let f = { root: pose, clips: [{ clip: o.clip ?? 'idle_relaxed', time: 0, weight: 1, layer: 'full', loop: true }], look: { at: v.toArray(), weight: 1 }, ik: {}, expr: o.expr ?? {}, visemes: o.visemes ?? {}, props: [], blinks: o.blinks ?? false }; A.perform(n, f); }
       const fov = o.fov ?? (2 * Math.atan(0.21 / d) * 180) / Math.PI; W.__fov = fov; T.camera.updateProjectionMatrix();
       T.setCamera(cx, cy, cz, (a * 180) / Math.PI + 180, -(Math.atan2(o.rise ?? 0, D) * 180) / Math.PI); await W.links(); await W.frames(o.frames ?? 14);
+      if (o.series) { for (const [k, visemes, expr] of o.series) { A.perform(n, { root: pose, clips: [{ clip: o.clip ?? 'idle_relaxed', time: 0, weight: 1, layer: 'full', loop: true }], look: { at: [cx, cy, cz], weight: 1 }, ik: {}, expr, visemes, props: [], blinks: false }); W.__live = true; for (let i = 0; i < 25; i++) A.update(0.03); await W.frames(3); W.__live = false; await W.frames(2); await (window as any).snap(k); } return { id, series: o.series.length, face: [...(function* () { let r: any; T.scene.traverse((m: any) => { if (m.isSkinnedMesh && m.geometry.userData.faceMoves) r = m; }); yield r?.geometry.attributes.position.count; })()] }; }
       if (o.look !== 'none') { W.__live = !!o.live; await W.frames(o.hold ?? 3); }
       const box: any = { tris: 0, draws: 0, tex: {} }; const root = T.scene; root.traverse((m: any) => { if (m.isMesh && m.name) { /* counted by /eval when needed */ } });
       return { id, head: h.map((v) => +v.toFixed(2)), fov: +fov.toFixed(1), info: { tris: T.renderer.info.render.triangles, draws: T.renderer.info.render.drawCalls }, box };

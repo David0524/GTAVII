@@ -18,3 +18,24 @@ Ten most-seen by scenes, missions and lines: Teddy, Delphine, Nick, Odessa, Mayh
 - `tools/faces/rig.ts`: the real game kept open, portraits on request (WebGL2 about 30-75 s a face, WebGPU about 5 min here).
 - `tools/faces/build-shapes.ts`: ICT expression shapes -> `public/characters/rb/face_shapes.bin`.
 - `tools/faces/wgpuProbe.js`: copy of tools/perf/wgpuProbe.js on claude/perf-74.
+
+## F2: skin colour (`shots/faces/board_F2_skin_colour.jpg`)
+Cause: the sheets' skin hexes (skin in a bright picture) were used as reflectance. `face/skinTone.ts` `skinAlbedo()` converts once,
+about the colour chart's two skin patches (L* 66 and 38). `?sheettone` = before. Heads take the new tone through `tintFor` (range
+0.45-2.6), on skin only: the tint had coloured eyes and teeth. Open: Teddy's Rocketbox face is more orange than his tone.
+
+## Speech and expression (`src/characters/face/`)
+- `FaceRig.ts`: the shared ICT shapes added into a head's own positions and normals on the CPU; no new shaders. ICT heads only.
+- `FaceActor.ts`: time constants, blinks (about every 4 s), small eye movements, lids that follow the eyes, breath.
+- `shapes.ts`: the contract's 15 visemes and 17 expressions. `Character.setFace()`, called by `charactersActors.perform`. `?noface`.
+- Seen in the game as held poses (Mayhew, Delphine): aa E O U FF PP SS, smile, brow_furrow, fear, blink. No spoken line filmed yet.
+- Teddy and Nick (Rocketbox) do not move their faces yet.
+
+## Haircuts (`face/groom.ts`, `tools/faces/build-grooms.ts`)
+Locks grown on ICT's scalp and stored against it, so a cut lands on every identity with its hairline. 14 cuts, brows, moustaches,
+beard, sideburns; `face/cuts.ts` says who wears what. `?oldcuts` = before. 9-49k triangles close up; no far version yet.
+In progress: seen on the preview page (`tools/faces/preview_server.ts`), only Delphine's in the game.
+
+## Lips
+The face map's lips lie at v 0.35-0.51 (measured); `ict_tex.py` had painted them about 0.431, inside the mouth. Fixed there; maps are
+repainted with `bake-ict.ts <name> --texonly`, then `head-ktx2.ts <ids>` (the game loads the KTX2 copies).

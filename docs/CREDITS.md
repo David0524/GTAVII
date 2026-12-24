@@ -43,3 +43,5 @@ bark comes from scans. All of these are CC0, so no credit is required; we credit
 | Litter drift: dried leaves | ambientCG "LeafSet030" | ambientCG | CC0 |
 | Litter drift: torn cardboard | ambientCG "CardboardSet001" | ambientCG | CC0 |
 | Litter drift: newspaper and paper scraps | ambientCG "Paper001", "Paper002", "Paper003", "Paper005" | ambientCG | CC0 |
+
+Faces: speech, expression and eyelid shapes (`public/characters/rb/face_shapes.bin`) from ICT-FaceKit Light, USC ICT, MIT (notice in `public/characters/rb/LICENSE-ICT-FaceKit.md`). Haircuts, brows and beards (`public/characters/hair/`, `hair_groom.png`): our own, grown on that mesh. Skin detail in the head maps: MakeHuman system skins, CC0.

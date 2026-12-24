@@ -77,6 +77,7 @@ export function charactersActors(chars: CharacterFactoryLike, scene: THREE.Objec
       let la = f.look.at && f.look.weight > 0.2 ? f.look.at : null;
       if (la) { const h = f.root.heading, dx = la[0] - f.root.x, dz = la[2] - f.root.z, L = Math.hypot(dx, dz); if (L > 0.05 && (-Math.sin(h) * dx - Math.cos(h) * dz) / L < Math.cos((110 * Math.PI) / 180)) la = null; }
       a.ch.lookAt(la ? v.set(la[0], la[1], la[2]) : null);
+      (a.ch as unknown as { setFace?(f: { visemes: Record<string, number>; expr: Record<string, number>; blinks: boolean }): void }).setFace?.({ visemes: f.visemes, expr: f.expr, blinks: f.blinks });
       for (const side of ['l', 'r'] as const) { const k = f.ik[`hand_${side}`]; a.ch.setHandTarget(side, k ? new THREE.Vector3(...k.at) : null, k?.weight ?? 0); }
       // hand props (characters b68bdb1b attachProp): re-attach only when the set changes; attach '' / null = the prop's usual bone
       const pk = JSON.stringify(f.props);
