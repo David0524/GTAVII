@@ -108,7 +108,7 @@ function curbs(data: ChunkData, half: number, hf: HeightFn, ox: number, oz: numb
   return { position: new Float32Array(p), normal: new Float32Array(nn), color: new Float32Array(0), index: new Uint32Array(idx), facade: new Float32Array(f) };
 }
 
-const IRON: RGB = [1, 0.95, 0.9], TAR: RGB = [0.42, 0.42, 0.42];
+const IRON: RGB = [1, 0.95, 0.9], TAR: RGB = [0.44, 0.42, 0.405];
 /** subways under the avenues in 1974 whose vents open in the sidewalk */
 const SUBWAY = /^(Broadway|6th Avenue|7th Avenue|8th Avenue|Lexington Avenue|Park Avenue South)$/;
 
@@ -131,7 +131,7 @@ export function buildDressing(data: ChunkData, size: number, hf: HeightFn, ox: n
   for (const v of o.vents ?? []) { const x = v.x - ox, z = v.z - oz; if (mine(x, z)) { D.stamp(x, z, 1, 0, 0.84, 0.84, LIFT + 0.004, IRON, LAYER.vented, 0.55); put('manhole', x, z, 0.6); } }
   for (const s of segs) {
     const nx = -s.uz, nz = s.ux, R = seq(strHash(`${s.st.n ?? ''}|${Math.round(s.ax + ox)}|${Math.round(s.az + oz)}`)), S = strHash(s.st.n ?? ''), at = (t: number, off: number): V2 => [s.ax + s.ux * t + nx * off, s.az + s.uz * t + nz * off];
-    const lane = s.st.w / Math.max(2, Math.round(s.st.w / 3.5)), tone = (): RGB => { const v = R() < 0.55 ? 0.24 + R() * 0.1 : 0.34 + R() * 0.12; return [v * 1.02, v, v * 0.975]; };
+    const lane = s.st.w / Math.max(2, Math.round(s.st.w / 3.5)), tone = (): RGB => { const v = R() < 0.55 ? 0.24 + R() * 0.1 : 0.34 + R() * 0.12; return [v * 1.045, v, v * 0.955]; };
     const other = (t: number, off: number, m: number) => { const [x, z] = at(t, off); return road(x, z, s.st.n)[0] > -m; }; // in or by a crossing
     // the picture's own middle tone is 0.30, so a patch at 0.3 is asphalt's 9%
     // utility runs keep to their own line along a street, so the covers stand in rows

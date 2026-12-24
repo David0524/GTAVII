@@ -88,10 +88,10 @@ export function createGroundMaterial(): GroundMaterial {
 
   // ---- cracks and spots
   const crackUV: any = select(onRoad, vec2(x.sub(z.mul(0.2)), z.add(x.mul(0.2))).div(5.3), fq.mul(FLAG).div(4.1).add(vec2(h1, h2).mul(7)));
-  const feat: any = det.sample(crackUV, FEATURES).toVar(), spots: any = det.sample(rq.div(2.3), FEATURES).b.toVar();
+  const feat: any = det.sample(crackUV, FEATURES).toVar(), spots: any = det.sample(rq.div(1.7), FEATURES).b.toVar();
   const net: any = feat.r.mul(smoothstep(0.55, 0.68, big.b.mul(0.45).add(mid.r.mul(0.55)))), broken: any = B(h1.mul(h2).greaterThan(0.62));
   const crack: any = (clamp as any)((select as any)(isRoad, max(net, (feat.g as any).mul(smoothstep(0.42, 0.55, big.r) as any)).mul(float(1).sub(bare) as any), select(isLot, net, max(feat.g, feat.r.mul(0.7)).mul(broken).mul(isWalk))), 0, 1).toVar();
-  const gum: any = spots.mul(isWalk).mul(smoothstep(0.36, 0.6, mid.g)).toVar();
+  const gum: any = smoothstep(0.25, 0.7, spots).mul(0.45).add(spots.mul(0.4)).mul(isWalk).mul(smoothstep(0.42, 0.66, mid.g)).toVar();
 
   // ---- dry color. Mid tones are the baked light's too (tools/gi/scene.mts GROUND): asphalt 8.3%, sidewalk 29.7%
   const roadTone: any = mix(float(1.08), float(0.82), smoothA).mul(float(0.86).add(big.r.mul(0.28))).mul(float(0.9).add(n2.mul(0.2)));
