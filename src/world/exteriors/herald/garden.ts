@@ -54,8 +54,8 @@ function gardenFar(k: Kit, oy: number, t: FacadeTools) {
 }
 /** the lobby ring behind the street floor's glass, one wedge a bay half: terrazzo, a back wall in the arena's orange and brown with its gates to
  *  the escalators, posters between them, light troughs in the ceiling. Baked light (stage.ts), seen through clear glass */
-function concourse(k: Kit, L: number, i: number, per: number, N: number) {
-  const B = -6.6, F = -0.76, y0 = 0.02, y1 = 5.16, T2 = Math.tan(Math.PI / N), a = (d: number) => -d * T2 - 0.02, b = (d: number) => L + d * T2 + 0.02, st = new Stagecraft(k, { s0: -9, s1: L + 9, y0, y1, d0: F, d1: B }), c = L / 2, bay = Math.floor(i / per), left = i % per === 0;
+function concourse(k: Kit, L: number, i: number, per: number, N: number, ends: [boolean, boolean]) {
+  const B = -6.6, F = -0.71, y0 = 0.02, y1 = 5.215, T2 = Math.tan(Math.PI / N), a = (d: number) => -d * T2 - 0.02, b = (d: number) => L + d * T2 + 0.02, st = new Stagecraft(k, { s0: -9, s1: L + 9, y0, y1, d0: F, d1: B }), c = L / 2, bay = Math.floor(i / per), left = i % per === 0;
   st.fill = 0.42; st.spots.push({ p: [c, y1 + 1.2, -2.6], to: [c, 0, -2.6], e: 6 }, { p: [c, y1 - 0.3, -3.4], to: [c, 2.4, B], e: 6 });
   const quad = (d0: number, d1: number, y: number, up: number, col: V3) => { const q: V3[] = [[a(d0), y, d0], [b(d0), y, d0], [b(d1), y, d1], [a(d1), y, d1]]; st.face(up > 0 ? q : [...q].reverse(), [0, up, 0], col); };
   const Z = [F, -2.2, -3.7, -5.2, B]; for (let q = 0; q < 4; q++) quad(Z[q], Z[q + 1], y0, 1, q % 2 ? [0.42, 0.38, 0.32] : [0.36, 0.32, 0.27]);
@@ -73,6 +73,8 @@ function concourse(k: Kit, L: number, i: number, per: number, N: number) {
     const P: V3[] = [[0.6, 0.52, 0.36], [0.1, 0.2, 0.34], [0.55, 0.1, 0.06], [0.16, 0.3, 0.2]], n = Math.floor(rnd() * 4); for (const e of [0, 1]) { const m = A + W * (0.27 + e * 0.46), col = P[(n + e) % 4]; wall(m - 0.5, m + 0.5, 1.15, 2.75, [0.1, 0.09, 0.08], B + 0.02); wall(m - 0.44, m + 0.44, 1.21, 2.69, col, B + 0.03); wall(m - 0.34, m + 0.34, 2.2, 2.45, [0.66, 0.62, 0.5], B + 0.035); wall(m - 0.3, m + 0.3, 1.4, 1.95, [col[0] * 0.4, col[1] * 0.4, col[2] * 0.4], B + 0.035); }
     if (rnd() < 0.5) st.block(c - 1, c + 1, 0.38, 0.5, B + 0.3, B + 0.75, [0.3, 0.17, 0.08]); else { st.block(c - 0.15, c + 0.15, y0, 0.75, B + 0.3, B + 0.6, [0.5, 0.48, 0.44]); }
   }
+  // where the ring stops at a stair block: an end wall, or the street showed through the last panes
+  for (const e of [0, 1]) if (ends[e]) for (let q = 0; q < 3; q++) { const h0 = y0 + (q * (y1 - y0)) / 3, h1 = y0 + ((q + 1) * (y1 - y0)) / 3, x = e ? b : a, w: V3[] = [[x(B), h0, B], [x(F), h0, F], [x(F), h1, F], [x(B), h1, B]]; st.face(e ? w : [...w].reverse(), [e ? -1 : 1, 0, 0.001], q === 2 ? [0.6, 0.54, 0.43] : [0.24, 0.15, 0.09]); }
   // the doors' and windows' bronze frames in the glass line
   paint([0.1, 0.08, 0.055], 1); k.box(CONC, 0, L, 2.45, 2.57, -0.74, -0.62, ['back', 'left', 'right']); for (const e of [0.25, 0.5, 0.75]) k.box(CONC, L * e - 0.035, L * e + 0.035, 0.55, 5.2, -0.74, -0.62, ['back', 'top', 'bottom']);
 }
@@ -80,13 +82,14 @@ function garden(k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools, part?: 'dist
   if (part === 'distant') { gardenFar(k, oy, t); return; }
   begin(k, lod, t, 4187); const per = lod === 2 ? 1 : 2, N = 30 * per, at = (i: number, r = DRUM.r): P2 => { const a = (-i / N) * Math.PI * 2; return [DRUM.x + Math.cos(a) * r, DRUM.z + Math.sin(a) * r]; };
   const GAP = 1.3, DEEP = -1.1, Y0 = 6.4, Y1 = 41.2, UNDER = 43, ROW = (Y1 - Y0) / 9; // the recess is 2.6 m wide
+  const lowAt = (i: number) => { const { fr, L } = t.frameFor(at((i + N) % N), at(((i + N) % N) + 1), oy), f = k.f; k.f = fr; const v = Math.min(...[0.3, 0.7].map((q) => { const p = k.w(L * q, 0, 0.6); return over(p[0], p[2]); })) > 0; k.f = f; return v; };
   for (let i = 0; i < N; i++) {
     const { fr, L } = t.frameFor(at(i), at(i + 1), oy); k.f = fr; const low = Math.min(...[0.3, 0.7].map((q) => { const p = k.w(L * q, 0, 0.6); return over(p[0], p[2]); })), foot = low > 0 ? low - 0.3 : FOOT;
     if (!low) { // the street floor: dark glass between piers, set back under the first ring
       const c = L / 2; paint(SHADE, 0.55); k.wall(CONC, 0, L, FOOT, 0.6, lod === 2 ? 0 : -0.7); if (lod === 2) { k.resetState(); const tone: V3 = Math.floor(i / per) % 3 === 1 ? [0.2, 0.15, 0.1] : [0.5, 0.2, 0.05]; for (const [h0, h1, col] of [[0.6, 3.4, tone], [3.4, 5.26, [0.42, 0.38, 0.31]]] as [number, number, V3][]) k.lit('globe', [[-0.03, h0, 0], [L + 0.03, h0, 0], [L + 0.03, h1, 0], [-0.03, h1, 0]], [[0, 0, 1], [0, 0, 1], [0, 0, 1], [0, 0, 1]], [col, col, col, col]); }
       else { k.rgb = t.shopRGB(true, rnd(), c, 13, 4.6); k.rgb[0] += 2; k.uvMap = (s, y) => [s - c, y - 0.6]; k.wall('clearglass', -0.03, L + 0.03, 0.6, 5.26, -0.7); k.rgb = null; k.uvMap = null; }
-      if (lod < 2) concourse(k, L, i, per, N);
-      if (lod < 2) { paint(SHADE, 0.45); k.poly(CONC, [[-0.03, 5.195, -0.74], [L + 0.03, 5.195, -0.74], [L + 0.03, 5.195, 0.05], [-0.03, 5.195, 0.05]].reverse() as V3[], [0, -1, 0]); if (i % per === 0) { paint(TAN, 0.7); k.box(CONC, -0.45, 0.45, FOOT, 5.3, -0.75, 0.1, ['back', 'top', 'bottom'], 0.9, 0.5); } }
+      if (lod < 2) concourse(k, L, i, per, N, [lowAt(i - 1), lowAt(i + 1)]);
+      if (lod < 2) { paint(SHADE, 0.45); k.poly(CONC, [[-0.03, 5.195, -0.74], [L + 0.03, 5.195, -0.74], [L + 0.03, 5.195, 0.05], [-0.03, 5.195, 0.05]], [0, -1, 0]); if (i % per === 0) { paint(TAN, 0.7); k.box(CONC, -0.45, 0.45, FOOT, 5.3, -0.75, 0.1, ['back', 'top', 'bottom'], 0.9, 0.5); } }
       paint(SHADE, 0.9); k.box(CONC, -0.025, L + 0.025, 5.2, 6.4, 0, 0.35, ['back', 'left', 'right'], 1, 0.6);
     }
     if (!low) { // after dusk the lobby lights the plaza: one unbroken pool right round, each piece widening as it goes out
