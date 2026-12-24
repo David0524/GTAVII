@@ -24,11 +24,19 @@ The GPU holds ONE fine volume of fixed size that follows the player, and later o
 
 Why not a texture per block: each pixel would have to choose, and at a border read two; and blocks differ in size.
 
-## When the player moves
-- The window moves in steps (32 m or so). The worker fills the new window, it goes up a few slices a frame into a SECOND
-  texture, then origin and texture switch together in one frame. In the overlap both hold the same light, so nothing shows.
-- Two textures: about 2 x the window. At today's 320 x 364 m that is 43 MB, too much. A 256 x 256 m window is about
-  12 MB, so 24 MB for the pair. To be checked: 128 m of detail around the player must be enough.
+## When the player moves: one texture that wraps round
+(First plan: a second texture and a switch. Dropped: three does not rebind a plain material's textures while its mesh stands
+still, the trap that kept the far skyline on noon light; and it needs twice the memory.)
+- A probe's place in the texture depends only on its place in the WORLD: index modulo the window's size, in x and z. When the
+  window moves 32 m, everything still inside it stays where it is; only the strip that came in is written, over the strip
+  that left. Nothing in view changes.
+- Hardware filtering across the wrap needs one extra column and row: a copy of the first after the last.
+- While a strip is going up, the box the shader trusts (a per-frame uniform) is the overlap of old and new; it grows when
+  the strip is complete. The usual fade at the box's edge covers it.
+- All blocks must share one lattice: street probes at n + 0.5 m, wall probes at 4n + 2 m, so block edges fall on multiples of
+  4 m. Madison's already do.
+- Window size: 256 x 256 m on the street is about 10 MB, one texture. To be checked: 128 m of detail around the player must
+  be enough.
 - Blocks load when their box is within ~150 m, and are dropped beyond ~300 m.
 
 ## Memory, the open problem
@@ -40,13 +48,13 @@ worker memory; four such blocks would not fit on a small machine. Options, to be
 
 ## Steps
 1. Boot from the coarse file, blend to the fine one. **Built** (`BakedLight.loadFine`, `?gifine=0` shows the coarse light).
-2. Movable window over one block: origin as a uniform, second texture, switch. Test: walk and drive across Madison, compare
+2. Movable window over one block: wrapped addressing, strips, the trusted box as a uniform. Test: walk and drive across Madison, compare
    pictures before and after a step; they must not differ.
 3. Several blocks: a list of blocks with their boxes, load and drop by distance. Then Hotel Corwin.
 4. `city.bin`, and the fade to it in place of the analytic fill.
 
 ## Checks before it counts as done
-- Pictures either side of a window step and of a block border: no visible difference.
+- Pictures either side of a window step (the wrap seam included) and of a block border: no visible difference.
 - Longest main-thread stall from an upload (today 14 slices a frame).
 - Worker memory with two blocks loaded.
 - A car at top speed: the window must keep ahead of it, else the coarse light shows, which has to look acceptable.
