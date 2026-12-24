@@ -3,7 +3,7 @@
  * travertine and dark glass, its front sweeping out to the sidewalk), the old Aeolian Hall, the Salmon Tower, 500 Fifth Avenue; and the glass bank of
  * 1954 at Fifth and 43rd. The stepped towers come from the mass kit on the game's own outlines.
  */
-import type { BuildingSpec, FacadeTools } from '../facade';
+import type { BuildingSpec, FacadeTools, FloorSpec } from '../facade';
 import type { Kit, MatKey } from '../kit';
 import { letters } from '../props';
 import { begin, paint, rnd } from '../herald/mercys';
@@ -12,13 +12,15 @@ import { AEOLIAN, FIVE_HUNDRED, SALMON, SIXTH_CORNER } from './towerParts';
 import type { Lod, P2, V3 } from './theater';
 
 const LS: MatKey = 'limestone_smooth', R: MatKey = 'roofkit';
+/** the storeys over the shops: a tall arched one, then paired windows in carved frames */
+const base = (mat: MatKey, arched: number, h: number, n: number): FloorSpec[] => [{ kind: 'arched', h: arched, mat, trim: LS, w: 2.2, sill: 0.5, head: arched - 0.6, courseAbove: 0.4 }, ...Array.from({ length: n }, (_, i): FloorSpec => ({ kind: 'paired', h, mat, trim: LS, w: 1.05, sill: 0.8, head: h - 0.7, ...(i === n - 1 ? { courseAbove: 0.35 } : {}) }))];
 const TOWERS = [
-  tower({ id: 'fifth500', name: '500 Fifth Avenue', address: '500 Fifth Avenue', parts: FIVE_HUNDRED, gameId: 4624, storey: 3.65, bay: 2.75, wall: LS, tint: [0.74, 0.71, 0.64], seed: 500, fronts: [
+  tower({ id: 'fifth500', name: '500 Fifth Avenue', address: '500 Fifth Avenue', parts: FIVE_HUNDRED, gameId: 4624, storey: 3.65, bay: 2.75, wall: LS, tint: [0.74, 0.71, 0.64], seed: 500, base: base(LS, 5.3, 3.65, 3), fronts: [
     [-100.9, -1564.2, -38.2, -1564.3, [[2.46, 1.6, 13], [27.6, 0.95, 15], [34.4, 1.6, 13], [41.4, 0.95, 2]]], [-38.2, -1564.3, -38.3, -1594.6, [[5.96, 0.95, 4], [15, 0.95, 4]]]] }),
-  tower({ id: 'salmon', name: 'Salmon Tower', address: '11 West 42nd Street', parts: SALMON, gameId: 5094, storey: 3.7, bay: 2.95, wall: LS, tint: [0.68, 0.64, 0.56], seed: 11, fronts: [
+  tower({ id: 'salmon', name: 'Salmon Tower', address: '11 West 42nd Street', parts: SALMON, gameId: 5094, storey: 3.7, bay: 2.95, wall: LS, tint: [0.68, 0.64, 0.56], seed: 11, base: base('limestone', 5.5, 3.7, 3), fronts: [
     [-159.9, -1564, -100.9, -1564.2, [[5.07, 0.95, 2], [13.4, 0.95, 11], [19.8, 0.95, 12], [26.3, 0.95, 17], [30.9, 1.6, 13], [35.1, 0.95, 2], [45.6, 0.95, 17], [54, 0.95, 12]]]] }),
-  tower({ id: 'aeolian', name: 'Aeolian Building', address: '33 West 42nd Street', parts: AEOLIAN, gameId: 2648, storey: 4.1, bay: 2.9, wall: LS, tint: [0.8, 0.77, 0.7], seed: 33, fronts: [[-183.7, -1564.8, -160.5, -1564.8, [[4.2, 0.95, 5], [11.6, 1.6, 13], [18.6, 0.95, 12]]]] }),
-  tower({ id: 'sixth_corner', name: '1100 Sixth Avenue', address: '1100 Avenue of the Americas', parts: SIXTH_CORNER, gameId: 4240, storey: 4.05, bay: 3.3, wall: 'brick', tint: [0.8, 0.98, 1.1], seed: 1100, fronts: [
+  tower({ id: 'aeolian', name: 'Aeolian Building', address: '33 West 42nd Street', parts: AEOLIAN, gameId: 2648, storey: 4.1, bay: 2.9, wall: LS, tint: [0.8, 0.77, 0.7], seed: 33, base: base(LS, 6.7, 4.1, 2), fronts: [[-183.7, -1564.8, -160.5, -1564.8, [[4.2, 0.95, 5], [11.6, 1.6, 13], [18.6, 0.95, 12]]]] }),
+  tower({ id: 'sixth_corner', name: '1100 Sixth Avenue', address: '1100 Avenue of the Americas', parts: SIXTH_CORNER, gameId: 4240, storey: 4.05, bay: 3.3, wall: 'brick', tint: [0.8, 0.98, 1.1], seed: 1100, base: base(LS, 5, 4.05, 1), fronts: [
     [-318.5, -1594.3, -318.4, -1563.9, [[26.6, 0.95, 1], [16.1, 0.95, 10], [11.4, 0.95, 8], [3.8, 0.95, 5]]], [-318.4, -1563.9, -255, -1563.9, [[7, 0.95, 6], [13.9, 0.95, 11], [18.6, 0.95, 7], [29.7, 0.95, 2], [43.4, 1.6, 13], [53.2, 0.95, 14], [60, 0.95, 3]]]] }),
 ];
 
