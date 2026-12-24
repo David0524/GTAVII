@@ -745,10 +745,24 @@ export class MissionRuntime {
     if (a.said !== room) { a.said = room; const name = this.interiorsById.get(room)?.name; this.host.objective({ text: goInto(name), target: { x: at.x, z: at.z, label: name }, mission: a.def.id }); }
     return true;
   }
+  /** the very room (interiors' cell) that the next step in this building names, if one of the two after this one does */
+  private roomNext(a: NonNullable<MissionRuntime['active']>, room: string): string | undefined {
+    for (const q of a.def.objectives.slice(a.idx + 1, a.idx + 4)) { if ((q.marker ?? q.place ?? q.at) !== room) return undefined; if (q.room && (!q.if || this.host.state().flags[q.if])) return q.room; }
+    return undefined;
+  }
+  /** That room is on another floor: up (or down) first, and the words and the marker say so; given ten minutes of trying, it goes on all the same. (M21:
+   *  "Into Lisle's office, 11th floor" was over in the street lobby, where the ledger was copied and the guards came) */
+  private otherFloor(a: NonNullable<MissionRuntime['active']>, room: string, cell: string | undefined, p: ReturnType<MissionHost['player']>, dt: number): boolean {
+    const at = cell ? this.host.cellSpot?.(room, cell) as { x: number; y?: number; z: number } | null | undefined : null; if (!at || at.y === undefined || p.y === undefined || Math.abs(at.y - p.y) < 2.5 || (a.heldT = (a.heldT ?? 0) + dt) > 600) return false;
+    const up = at.y > p.y, said = `${room}#${up ? 'up' : 'down'}`; if (a.said !== said) { a.said = said; const name = this.interiorsById.get(room)?.name; this.host.objective({ text: goInto(name).replace(/^Go into/, up ? 'Go up to' : 'Go down to').replace(/^Go (in|inside)$/, up ? 'Go up' : 'Go down'), target: { x: at.x, z: at.z, label: name }, mission: a.def.id }); }
+    return true;
+  }
   /** On the right floor but not in the very room the step names (Mr. Hollis's 1112, not the corridor): the marker is on whoever waits in it.
    *  A minute and a half of that and it plays: a cell this build calls something else must not stop the story. */
   private roomsApart(a: NonNullable<MissionRuntime['active']>, o: Objective, p: ReturnType<MissionHost['player']>, dt: number): boolean {
-    const cell = p.where?.ids[2]; if (!o.room || !cell || cell === o.room || p.where!.ids.includes(o.room) || (a.heldT = (a.heldT ?? 0) + dt) > 90) return false;
+    const cell = p.where?.ids[2], home = this.roomHere(a.def, a.idx); if (!o.room || !cell || cell === o.room || p.where!.ids.includes(o.room)) return false;
+    if (home && this.otherFloor(a, home, o.room, p, dt)) return true;
+    if ( (a.heldT = (a.heldT ?? 0) + dt) > 90) return false;
     if (a.said !== o.room) { a.said = o.room; const w = this.staged?.key === `${a.def.id}#${a.idx}` ? [...this.staged.who].map((x) => ({ x, at: this.host.stagedAt?.(x) })).find((q) => q.at) : undefined; this.host.objective({ text: o.text ?? '', target: w?.at ? { x: w.at.x, z: w.at.z, label: this.host.nameOf?.(w.x) } : this.host.cellSpot?.(this.roomHere(a.def, a.idx) ?? '', o.room) ?? undefined, mission: a.def.id }); }
     return true;
   }
@@ -1107,7 +1121,7 @@ export class MissionRuntime {
     switch (o.type) {
       case 'goto': done = near(o.radius ?? 15); break;
       // the room the step names, not also the building it is in: the front door of Grand Central was "the whispering arches" (M24 o1b), the Arden's lobby its boiler room
-      case 'enter_interior': { const room = [o.to, o.marker, o.at].find((r) => r?.startsWith('interior.')); done = room ? this.inInterior(room, p) : this.inAnyInterior([o.to, o.marker, o.at], p); break; }
+      case 'enter_interior': { const room = [o.to, o.marker, o.at].find((r) => r?.startsWith('interior.')); done = room ? this.inInterior(room, p) && !this.otherFloor(a, room, this.roomNext(a, room), p, dt) : this.inAnyInterior([o.to, o.marker, o.at], p); break; }
       case 'wait':
         if (!a.asked && this.outside(a, o, p, dt)) return; // waiting at the desk is done at the desk
         if (!o.until && o.seconds) { done = this.waited(a, o, p, dt); break; }

@@ -1255,9 +1255,11 @@ export class Gameplay {
     };
   }
   // ------------------------------------------------------------------ photo objectives (missions/photo.ts)
-  private photo: { o: PhotoObjective & { spottedM?: number }; state: 'pending' | 'taken' | 'spotted'; seenT: number } | null = null;
+  private photo: { o: PhotoObjective & { spottedM?: number }; state: 'pending' | 'taken' | 'spotted'; seenT: number; /** seconds since it began, and whether he has been out of the man's reach since */ t?: number; off?: boolean } | null = null;
   /** seconds a subject has to look at the photographer from too close before he knows */
   static PHOTO_SPOT_S = 1.2;
+  /** beside the place the man comes to: this long to get out of his reach (s) */
+  static PHOTO_LEAVE_S = 20;
   /** A photo objective begins: true once its people are in the world (bindCast). `spottedM`: closer than this, face to face, he notices. */
   beginPhoto(o: PhotoObjective & { spottedM?: number }): boolean {
     if (!o.place && [o.subject, o.with].some((id) => id && !this.photoFind(id))) return false;
@@ -1289,7 +1291,9 @@ export class Gameplay {
     const s = this.cast.get(P.o.subject), p = this.player.position(); if (!s) return;
     const q = s.pos(), dx = p[0] - q[0], dz = p[2] - q[2], d = Math.hypot(dx, dz), y = s.yaw();
     const sees = d < P.o.spottedM && (-Math.sin(y) * dx - Math.cos(y) * dz) / (d || 1) > 0.3 && this.photoClear([q[0], q[1] + 1.6, q[2]], [p[0], p[1] + 1.5, p[2]]);
-    P.seenT = sees ? P.seenT + dt : 0; if (P.seenT >= Gameplay.PHOTO_SPOT_S) P.state = 'spotted';
+    // he comes to where the player stands talking (Wurtz to Ricky's bench, M13): time to step away before it counts
+    P.t = (P.t ?? 0) + dt; if (d > P.o.spottedM) P.off = true;
+    P.seenT = sees && (P.off || P.t > Gameplay.PHOTO_LEAVE_S) ? P.seenT + dt : 0; if (P.seenT >= Gameplay.PHOTO_SPOT_S) P.state = 'spotted';
   }
   private pedPruneT = 1;
   /**
