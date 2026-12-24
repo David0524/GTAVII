@@ -1,3 +1,4 @@
 {
-  "madison": { "box": [-136, 184, -284, 80], "what": "Madison Square, the Flatiron, 23rd St" }
+  "madison": { "box": [-136, 184, -284, 80], "what": "Madison Square, the Flatiron, 23rd St" },
+  "corwin": { "box": [-440, -120, -808, -552], "what": "Hotel Corwin, W 31st St between Sixth Ave and Broadway; bake once its fronts settle" }
 }

@@ -126,11 +126,10 @@ export class ExteriorHeroes {
   constructor(private host: HeroHost) {
     this.worker = new Worker(new URL('./heroWorker.ts', import.meta.url), { type: 'module' });
     this.worker.onmessage = (ev: MessageEvent<HeroResult>) => { void this.onResult(ev.data); };
-    const terrainUrl = new URL(`${host.base}terrain.bin`, location.href).href;
     // the materials (and their textures) start loading now, not when the first hero's arrays arrive: a hero's chunk
     // draws its lod1 shell until the hero is installed (World), so the wait is visible as lower detail
     for (const key of Object.keys(EXT_MATS) as MatKey[]) if (!(host.lod === 2 && key === 'roadgrime')) void this.material(key).catch(() => undefined);
-    this.worker.postMessage({ kind: 'road', lod: host.lod, terrainUrl, streetsUrl: new URL(`${host.base}streets.json`, location.href).href, bbox: ROAD_BBOX } satisfies HeroJob);
+    // streets (2026-12-24): the covers, patches and gutters round Madison Square now come with every chunk (world/streets/dressing.ts), so the slice's own road dressing is not asked for
     void this.placeFronts().catch((e) => console.warn('exteriors fronts', e));
   }
 

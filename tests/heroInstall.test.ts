@@ -105,3 +105,12 @@ test('light pools: off by day, on at night, also in a set that has just taken ov
   assert.equal(t.sets().length, 1); assert.equal(part(t.sets()[0], 'spill').visible, true);
   light.value = 0; t.step(); assert.equal(part(t.sets()[0], 'spill').visible, false); light.value = 1; t.step(); assert.equal(part(t.sets()[0], 'spill').visible, true);
 });
+
+test('a building behind the camera is not drawn, and comes back when the camera turns to it', async () => {
+  const t = setup(false); t.h.chunkFull('c', [A]); reply(result(A)); await soon();
+  const b = (t.h as unknown as { boxOf(id: string): number[] }).boxOf(A), x = b[1] + 40, z = (b[2] + b[3]) / 2, eye = new THREE.PerspectiveCamera(); // 40 m east of it
+  const look = (dx: number) => { eye.position.set(x, 2, z); eye.lookAt(x + dx, 2, z); eye.updateMatrixWorld(); t.h.update(() => true, { x, z }, eye); };
+  look(-1); assert.equal(runs(t.sets()[0]), 3, 'in front');
+  look(1); assert.equal(runs(t.sets()[0]), 0, 'behind');
+  look(-1); assert.equal(runs(t.sets()[0]), 3, 'in front again');
+});

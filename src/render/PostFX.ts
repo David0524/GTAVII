@@ -80,6 +80,7 @@ export class PostFX {
   /** wet-street reflections (High, Ultra; null below): no pass and one compare while it is dry */
   readonly wet: WetReflectionNode | null = null;
   /** street steam: no pass and one compare unless a vent is near and in view */
+  private hot = true;
   readonly steam: SteamNode;
   /** what the graph was built with (auto-quality turns glow off and on) */
   readonly glow = { bloom: false, halation: false };
@@ -114,6 +115,7 @@ export class PostFX {
     }
     if (q.ssr) this.wet = new WetReflectionNode(this.scenePass.getTextureNode('output'), this.scenePass.getTextureNode('depth'), camera as THREE.PerspectiveCamera);
     wetU.ssr.value = this.wet ? 1 : 0;
+    this.hot = q.name !== 'low'; // no boiling air on Low: not in its shader at all
     this.steam = new SteamNode(this.scenePass.getTextureNode('depth'), camera as THREE.PerspectiveCamera, q.name === 'low' ? 0.25 : 0.5, q.name === 'low' ? 16 : q.name === 'medium' ? 12 : 16);
     this.build(q.bloom, q.halation);
   }
@@ -164,7 +166,7 @@ export class PostFX {
     if (this.ultra && this.ultraOn.traa) color = traa(color, this.scenePass.getTextureNode('depth'), this.scenePass.getTextureNode('velocity'), this.camera);
     // (the scene pass's alpha is the wet ground's mask, so nothing past this point may use it)
     let hdr: any = this.wet ? this.wet.resolve(color) : vec4(vec4(color).rgb, 1);
-    { const src = color.getTextureNode ? color.getTextureNode() : color; hdr = shimmer(hdr, src, this.scenePass.getTextureNode('depth'), this.camera as THREE.PerspectiveCamera); } // hot asphalt
+    if (this.hot) { const src = color.getTextureNode ? color.getTextureNode() : color; hdr = shimmer(hdr, src, this.scenePass.getTextureNode('depth'), this.camera as THREE.PerspectiveCamera); } // hot asphalt
     hdr = this.steam.over(hdr);
     // Clamp what feeds bloom/halation: the sun disc is enormous in HDR and would otherwise flood the whole
     // frame when looking toward the sunset. Lamps, neon and windows (~1-4) still bloom fully.
