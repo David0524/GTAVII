@@ -157,6 +157,60 @@ const lyre: Draw = (k, lod, t, len) => {
   blade(k, { s: len - 1.25, y0: 7.0, y1: 16.6, d0: 0.7, d1: 2.2, text: B.blade, tube: TUBE.red, enamel: [0.14, 0.015, 0.015], trim: [0.42, 0.3, 0.12], top: 'step' }, lod);
 };
 
+// ---------------------------------------------------------------- the New Rotterdam, 214 W 42nd (the New Amsterdam, 1903): a slim tall front, its carved arch gone green and grey
+const rotterdam: Draw = (k, lod, t, len) => {
+  const B = BILLS.rotterdam, H = 38.2, y1 = 5.1, y2 = 11.6, yc = 35.6, c = len / 2, green: V3 = [0.09, 0.13, 0.1];
+  entrance(k, { s0: 0.5, s1: len - 0.5, top: 3.75, pairs: 2, back: 1.9, clad: [0.06, 0.1, 0.08], metal: [0.34, 0.26, 0.12], seeds: [12, 4, 19], titles: B.lines, over: B.over }, lod, t);
+  paint(null, 0.78); k.wall(LS, 0, 0.5, FOOT, G); k.wall(LS, len - 0.5, len, FOOT, G); k.wall(LS, 0.5, len - 0.5, 3.75, G); paint(null, 0.9); band(LS, len, G, y1, 0.25);
+  const a: Group = { c, w: 4.0, n: 3, y0: y1 + 0.6, y1: y2 - 0.45, arch: true }; paint(null, 0.92); storey(LS, len, y1, y2, [a], 0.5, { lit: 0.6, mull: LS, sill: LS });
+  if (lod < 2) { const r0 = 2.0, ys = a.y1 - r0, N = lod ? 12 : 22, ring = (q: number, d: number) => Array.from({ length: N + 1 }, (_, j) => { const h = Math.PI * (1 - j / N); return [c + q * Math.cos(h), ys + q * Math.sin(h), d] as V3; }); paint(green, 1); k.strip('roofkit', ring(r0, 0.12), ring(r0 + 0.32, 0.12)); k.strip('roofkit', ring(r0 + 0.32, 0), ring(r0 + 0.32, 0.12), true);
+    for (let j = 0; j < 9; j++) { const h = Math.PI * (0.06 + (0.88 * j) / 8), x = c + (r0 + 0.16) * Math.cos(h), y = ys + (r0 + 0.16) * Math.sin(h); paint(j % 3 ? green : [0.3, 0.26, 0.2], 0.9); k.lathe('roofkit', [x, y, 0.12], [0, 0, 1], [[0.15, 0], [0.08, 0.07], [0, 0.08]], lod ? 6 : 10, [false, false]); } } // leaves and flowers, modelled in glazed clay
+  paint(null, 0.9); band(LS, len, y2, y2 + 0.5, 0.3);
+  const n = 6, y0 = y2 + 0.5, fh = (yc - y0) / n; for (let f = 0; f < n; f++) { const y = y0 + f * fh, top = f === n - 1, gs = [c - 1.45, c + 1.45].map((q): Group => ({ c: q, w: 1.9, n: 2, y0: y + 0.9, y1: y + fh - 0.7, arch: top })); paint(null, 0.92); storey(LS, len, y, y + fh, gs, 0.26, { lit: 0.3, sill: LS }); runs(k, clear(0.1, len - 0.1, gs), y + fh, 2.6, 0.6, lod); if (lod < 2 && f % 2) { paint(null, 0.9); k.box(LS, 0, len, y + fh - 0.16, y + fh + 0.06, 0, 0.1, ['back'], 0.95, 0.5); } }
+  paint(null, 0.95); band(LS, len, yc, H - 0.5, 0.8, { dent: 0.35 }); paint(green, 0.9); k.box('roofkit', -0.05, len + 0.05, H - 0.5, H, -0.5, 0.2, ['bottom', 'back']);
+  marquee(k, { s0: 0.15, s1: len - 0.15, out: 3.6, nose: len - 0.3, y: 3.65, board: 1.3, lines: B.lines, name: B.name, tube: TUBE.gold, enamel: [0.02, 0.05, 0.03], trim: [0.4, 0.3, 0.12] }, lod, t);
+  blade(k, { s: c, y0: 12.4, y1: 27.6, d0: 0.75, d1: 2.3, text: B.blade, tube: TUBE.gold, enamel: [0.02, 0.05, 0.03], trim: [0.4, 0.3, 0.12], top: 'step' }, lod);
+};
+
+// ---------------------------------------------------------------- the Palisade, 254 W 42nd (the Anco, 1904): its carved front hacked flat and painted over
+const palisade: Draw = (k, lod, t, len) => {
+  const B = BILLS.palisade, M: MatKey = 'brick_paint', H = 18, y1 = 5.1, y2 = 10.4, y3 = 14.6, e0 = 7.8, e1 = 16.7, cs = even(0.8, len - 0.8, 6);
+  entrance(k, { s0: e0, s1: e1, top: 3.75, pairs: 3, back: 1.9, clad: [0.14, 0.02, 0.02], metal: [0.42, 0.42, 0.41], seeds: [15, 8, 23], titles: B.lines, over: B.over, boxOffice: true }, lod, t);
+  shops(k, t, len, [0.4, 4.0, e0 - 0.28], [6, 12], 0.44, 0); shops(k, t, len, [e1 + 0.28, len - 0.4], [15], 0.9, 1); shopSign(k, 0.7, 3.72, G, SS.deuce_donut, 'opal', [0.25, 0.05, 0.1], [0.28, 0.16, 0.2], lod); shopSign(k, e1 + 0.6, len - 0.7, G, SS.empire_skeeball, 'neon', TUBE.red, [0.02, 0.03, 0.08], lod);
+  paint(null, 0.8); k.wall(M, 0, 0.13, FOOT, G); k.wall(M, len - 0.13, len, FOOT, G); k.wall(M, e0, e1, 3.75, G); paint(null, 0.85); k.box(M, 0, len, G, y1, 0, 0.1, ['back'], 0.9, 0.6);
+  // the windows bricked up or painted shut, pale scars where the pilasters and pediments were
+  const g2 = cs.filter((_, i) => i !== 2 && i !== 3).map((c): Group => ({ c, w: 1.6, n: 1, y0: y1 + 1.2, y1: y2 - 1.0 })), g3 = cs.map((c): Group => ({ c, w: 1.4, n: 1, y0: y2 + 0.9, y1: y3 - 0.9 })); paint(null, 0.95); storey(M, len, y1, y2, g2, 0.2, { lit: 0.1, blinds: 1, sill: M }); paint(null, 0.95); storey(M, len, y2, y3, g3, 0.2, { lit: 0.15, blinds: 1, sill: M }); paint(null, 0.95); k.wall(M, 0, len, y3, H); k.box('stone', -0.02, len + 0.02, H - 0.25, H, -0.4, 0.12, ['bottom', 'back']);
+  if (lod < 2) { const scar = (a: number, b: number, y: number, z: number) => { const v = 1.0 + rnd() * 0.35; paint([3.4 * v, 3.1 * v, 3.6 * v], 0.8); k.wall('brick_paint', a, b, y, z, 0.008); }; for (let q = 0; q <= 6; q++) { const c = q === 0 ? 0.42 : q === 6 ? len - 0.42 : (cs[q - 1] + cs[q]) / 2; scar(c - 0.24, c + 0.24, y1 + 0.3 + rnd() * 0.8, y3 - rnd() * 0.5); } scar(0.1, len - 0.1, y3 + 0.2, y3 + 0.62); }
+  runs(k, clear(0.2, len - 0.2, g3), y3, 5, 0.9, lod); runs(k, [[0.3, len - 0.3]], H - 0.25, 2.6, 0.7, lod); paint(null, 1); wash(k, [[e0 + 0.4, e1 - 0.4]], 6.4, 9.6, 0.02, 0.35, lod);
+  marquee(k, { s0: 7.0, s1: 17.5 - 0.2, out: 3.6, nose: 1.5, y: 3.65, board: 1.45, lines: B.lines, name: B.name, tube: TUBE.white, enamel: [0.13, 0.015, 0.015], trim: [0.44, 0.44, 0.42] }, lod, t);
+  blade(k, { s: 12.2, y0: 7.2, y1: 17, d0: 0.7, d1: 2.2, text: B.blade, tube: TUBE.red, enamel: [0.03, 0.03, 0.035], trim: [0.44, 0.44, 0.42] }, lod);
+};
+
+// ---------------------------------------------------------------- the Ballyhoo, corner of 42nd and Seventh (the Rialto of 1935): streamlined, bands of glass and enamel round the curve
+const CURVE: P2[] = [[-663.3, -1568.18], [-645.36, -1568.14], [-644.68, -1567], [-641.6, -1565.16], [-638.14, -1564.25], [-634.56, -1564.35], [-631.98, -1565.08], [-628.88, -1566.87], [-626.96, -1568.75], [-625.09, -1571.8], [-624.15, -1575.26], [-624.1, -1577.95], [-624.91, -1581.44], [-626.67, -1584.57], [-626.67, -1587.61]];
+const ballyhoo: Draw = (k, lod, t, len, i) => {
+  const B = BILLS.ballyhoo, H = 18.7, CREAM: V3 = [0.5, 0.46, 0.38], BLACK: V3 = [0.03, 0.03, 0.033], STEEL: V3 = [0.42, 0.42, 0.42], main = i === 0, e = 0.03, e0 = 5.4, e1 = 13.9;
+  if (main) {
+    entrance(k, { s0: e0, s1: e1, top: 3.75, pairs: 3, back: 1.9, clad: BLACK, metal: STEEL, seeds: [1, 14, 27], titles: B.lines, over: B.over, boxOffice: true }, lod, t);
+    shops(k, t, len, [0.4, e0 - 0.28], [12], 0.5, 0); shops(k, t, len, [e1 + 0.28, len - 0.35], [23], 0.7, 0); shopSign(k, 0.7, e0 - 0.6, G, SS.photo_booth_row, 'neon', TUBE.green, [0.04, 0.02, 0.05], lod); shopSign(k, e1 + 0.6, len - 0.65, G, SS.spindle_hole, 'opal', INK, [0.05, 0.09, 0.14], lod);
+    paint(CREAM, 0.8); k.wall('paint', 0, 0.13, FOOT, G); k.wall('paint', len - 0.08, len, FOOT, G); k.wall('paint', e0, e1, 3.75, G);
+  } else { // the curve: one long shop window, facet by facet
+    paint(BLACK, 1); k.wall('paint', 0, len, FOOT, 0.55); const kindId = 6; k.rgb = t.shopRGB(true, 0.37, len / 2, kindId, 3.0); k.uvMap = (s, y) => [s - len / 2, y - 0.55]; k.wall('shopglass', 0, len, 0.55, 3.55); k.rgb = null; k.uvMap = null; paint(BLACK, 1); k.wall('paint', 0, len, 3.55, G);
+    if (lod < 2) { paint(STEEL, 0.9); k.box('roofkit', -e, len + e, 0.5, 0.58, 0, 0.05, ['back', 'left', 'right']); k.box('roofkit', -e, len + e, 3.5, 3.58, 0, 0.05, ['back', 'left', 'right']); k.box('roofkit', -0.05, 0.05, 0.55, 3.55, 0, 0.05, ['back', 'top', 'bottom']); }
+    paint(TUBE.red, 1); k.wall('globe', 0, len, 3.78, 3.83, 0.03); paint(TUBE.gold, 1); k.wall('globe', 0, len, 4.34, 4.39, 0.03);
+    k.rgb = [0.8, len / 2, 0]; k.uvMap = (s, _y, d) => [s - len / 2, d]; t.pavePool(k, -0.3, len + 0.3, 0.02, 3.4); k.rgb = null; k.uvMap = null;
+  }
+  // three storeys of ribbon windows between enamel bands with steel lines
+  const fh = (H - 1.6 - G) / 3; for (let f = 0; f < 3; f++) { const y = G + f * fh, w0 = y + 1.45, w1 = y + fh - 0.35, n = Math.max(1, Math.round(len / 1.7)); paint(CREAM, 0.95); k.wall('paint', 0, len, y, w0, 0, [0.75, 0.75, 1, 1]); k.wall('paint', 0, len, w1, y + fh);
+    for (let q = 0; q < n; q++) { const a = (q * len) / n, b = ((q + 1) * len) / n, m = (a + b) / 2; k.rgb = t.glassRGB(rnd() < 0.35, rnd(), (b - a) / 2, rnd() < 0.4 ? 0.5 + rnd() : 99, w1 - w0); k.uvMap = (s, v) => [s - m, v - w0]; k.wall('glass', a, b, w0, w1); k.rgb = null; k.uvMap = null; if (lod < 2) { paint(BLACK, 1); k.box('paint', a - 0.04, a + 0.04, w0, w1, 0, 0.06, ['back', 'top', 'bottom']); } }
+    if (lod < 2) { paint(STEEL, 0.95); for (const v of [w0 - 0.07, w1, y + 0.55, y + 0.75]) k.box('roofkit', -e, len + e, v, v + 0.07, 0, 0.08, ['back', 'left', 'right'], 1, 0.6); } }
+  paint(CREAM, 0.95); k.wall('paint', 0, len, H - 1.6, H); paint(BLACK, 1); k.wall('paint', 0, len, H - 1.2, H - 0.45, 0.01); paint(STEEL, 1); k.box('roofkit', -e, len + e, H - 0.12, H, -0.35, 0.12, ['bottom', 'back', 'left', 'right']); runs(k, [[0, len]], H - 1.6, 3, 0.4, lod);
+  if (main) {
+    marquee(k, { s0: 5.2, s1: 14.0, out: 3.8, nose: 8.8, y: 3.65, board: 1.5, lines: B.lines, name: B.name, tube: TUBE.red, enamel: BLACK, trim: STEEL }, lod, t);
+    blade(k, { s: 16.4, y0: 7.2, y1: 18.2, d0: 0.7, d1: 2.4, text: B.blade, tube: TUBE.red, enamel: BLACK, trim: STEEL, top: 'step' }, lod);
+  }
+};
+
 const LIME: BuildingSpec['tint'] = { limestone_smooth: [0.78, 0.77, 0.74] };
 export const HOUSES: House[] = [
   { id: 'moon', name: 'The Velvet Moon', address: '229 West 42nd Street', gameId: 3839, h: 26, seed: 229, draw: moon, tint: { brick: [0.86, 0.9, 0.92], terracotta_buff: [0.82, 0.77, 0.68], shopfront: [0.7, 0.5, 0.45] }, faces: [[[-745.87, -1564.42], [-739.51, -1564.41]], [[-739.33, -1565.79], [-722.72, -1565.75]]], casts: [[1, 3.9, 12.7, 2.6]],
@@ -166,6 +220,9 @@ export const HOUSES: House[] = [
   { id: 'house207', name: 'The Little Valor', address: '207 West 42nd Street', gameId: 782, h: 21.1, seed: 207, draw: victory, tint: { brownstone: [1.35, 1.5, 1.6] }, faces: [[[-684.4, -1564.27], [-663.31, -1564.22]]], casts: [[0, 6, 15.1, 2.6]], lots: [[-663.31, -1564.22, -663.31, -1568.18, 0], [-663.31, -1568.18, -663.32, -1587.82, 18.7]] },
   { id: 'pharaoh', name: 'The Pharaoh', address: '226 West 42nd Street', gameId: 796, h: 22.2, seed: 226, draw: pharaoh, tint: { limestone_smooth: [0.72, 0.66, 0.55] }, faces: [[[-726.14, -1533.68], [-756.54, -1533.62]]], casts: [[0, 2.1, 13.3, 2.6]], lots: [[-726.14, -1474.3, -726.14, -1533.68, 4.7]] },
   { id: 'lyre', name: 'The Gilded Lyre', address: '236 West 42nd Street', gameId: 795, h: 21.5, seed: 236, draw: lyre, tint: { terracotta_buff: [0.95, 0.88, 0.76] }, faces: [[[-756.54, -1533.62], [-771.74, -1533.59]]], casts: [[0, 2, 13.2, 2.6]] },
+  { id: 'rotterdam', name: 'The New Rotterdam', address: '214 West 42nd Street', gameId: 3239, h: 38.2, seed: 214, draw: rotterdam, tint: { limestone_smooth: [0.7, 0.71, 0.66] }, faces: [[[-670.2, -1534.97], [-676.64, -1534.57]]], casts: [[0, 0.15, 6.3, 3.6]], lots: [[-676.64, -1534.57, -676.49, -1506.07, 12.7], [-670.17, -1528.05, -670.2, -1534.97, 0]] },
+  { id: 'palisade', name: 'The Palisade', address: '254 West 42nd Street', gameId: 813, h: 18, seed: 254, draw: palisade, tint: { brick_paint: [3.6, 3.2, 3.4] }, faces: [[[-802.12, -1529.47], [-826.59, -1529.42]]], casts: [[0, 7, 17.3, 2.6]], lots: [[-826.59, -1529.42, -826.46, -1503.61, 0]] },
+  { id: 'ballyhoo', name: 'The Ballyhoo', address: '1481 Broadway', gameId: 1971, h: 18.7, seed: 1481, draw: ballyhoo, tint: { shopfront: [0.5, 0.5, 0.6] }, faces: CURVE.slice(0, -1).map((a, i): [P2, P2] => [a, CURVE[i + 1]]), casts: [[0, 5.2, 14, 3.8]], lots: [[-626.67, -1587.61, -663.31, -1587.61, 0]] },
 ];
 export const DEUCE: Record<string, BuildingSpec> = Object.fromEntries(HOUSES.map((q) => [q.id, house(q)]));
 export const DEUCE_GROUPS: Record<string, string[]> = Object.fromEntries(HOUSES.map((q) => [q.id, [q.id]]));
