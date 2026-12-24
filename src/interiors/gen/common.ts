@@ -170,8 +170,10 @@ export function shopShell(c: GenCtx, kind: InteriorKind, o: { back?: number | fa
     k.portalRect(main, -1, s0, 0.06, s1, 0.06, sill, winTop);
     // display bed (raised platform behind the glass), with a low back screen on older fronts
     const bedD = r.range(0.8, 1.2);
-    k.box(s0, 0, WALL_T, s1, sill, WALL_T + bedD, c.era === 'modern' ? M.carpetRed : M.planks, { collide: true });
-    k.box(s0, sill, WALL_T + bedD - 0.03, s1, sill + 0.01, WALL_T + bedD, M.woodDark, { occlude: false });
+    // the bed keeps out of the way in: a show window beside a flush door in the same bay ran up to its frame
+    const e0 = recess > 0 || s0 > dt ? Math.max(s0, recess > 0 ? s0 : dt + dw / 2 + 0.36) : s0, e1 = recess > 0 || s1 < dt ? Math.min(s1, recess > 0 ? s1 : dt - dw / 2 - 0.36) : s1;
+    if (e1 - e0 > 0.2) k.box(e0, 0, WALL_T, e1, sill, WALL_T + bedD, c.era === 'modern' ? M.carpetRed : M.planks, { collide: true });
+    k.box(e0, sill, WALL_T + bedD - 0.03, e1, sill + 0.01, WALL_T + bedD, M.woodDark, { occlude: false });
     if (theirs) continue;
     // transom bars and a mullion every ~1.5 m
     const nm = Math.floor((s1 - s0) / 1.6);

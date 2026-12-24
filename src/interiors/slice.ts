@@ -11,6 +11,7 @@
  * (a corner) and to = n runs it to the b end. Unit frames follow our index convention (u reversed from the face's a->b,
  * inward normal on the left), so a unit's origin is the face point at its far edge (the larger s).
  */
+import liveBays from './liveBays.json';
 export interface SliceFace { a: [number, number]; b: [number, number]; margin: number; bay: number; street: string; /** pier centres measured by exteriors (docs/exteriors/row_bays.json), for fronts not on an even bay */ edges?: number[]; /** top of the glass and of the door leaf over the pavement (m) */ head?: number; doorH?: number }
 export interface SliceUnit {
   id: string;
@@ -23,6 +24,10 @@ export interface SliceUnit {
   door: number;
   /** door leaf width (m): 1.0 single, 1.6 double */
   doorW?: number;
+  /** the room's ends along the face where they are not its bays' piers: a hall wider than its bay (liveBays.json) */
+  span?: [number, number];
+  /** the door's middle along the face, where it is not the middle of its bay (liveBays.json) */
+  doorS?: number;
   /** depth cap (m) behind the front */
   depth?: number;
   /** bays on other faces whose glass looks into this unit (a corner shop's side windows; no door) */
@@ -113,6 +118,11 @@ function row(building: number, a: [number, number], b: [number, number], edges: 
     units: [{ id: `b${building}s1`, face: 0, ...span(1 - st), kind: shop, door: 1 - st }, { id: `b${building}s2`, face: 0, ...span(st), kind: stair, door: st }] };
 }
 
+/** The shops behind exteriors' other new fronts, fitted to their bays and doors by tools/interiors/fitBays.ts from docs/exteriors/*_bays.json.
+ *  Written in the merge that brings those fronts in; empty before. */
+const SLICE_OWN = new Set(Object.keys(SLICE));
+for (const [id, h] of Object.entries(liveBays as unknown as Record<string, SliceHero>)) if (!SLICE[id]) SLICE[id] = h;
+
 const len = (f: SliceFace) => Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]);
 /** Pier centres along a face (s from its a end): n + 1 values. */
 export function bayEdges(f: SliceFace): number[] {
@@ -121,7 +131,8 @@ export function bayEdges(f: SliceFace): number[] {
   return Array.from({ length: n + 1 }, (_, i) => f.margin + i * bw);
 }
 /** A unit's span [s0, s1] along its face. */
-export function unitSpan(f: SliceFace, u: { from: number; to: number }): [number, number] {
+export function unitSpan(f: SliceFace, u: { from: number; to: number; span?: [number, number] }): [number, number] {
+  if (u.span) return u.span;
   const e = bayEdges(f), n = e.length - 1;
   return [u.from < 0 ? 0 : e[u.from], u.to >= n ? len(f) : e[u.to + 1]];
 }
@@ -143,21 +154,21 @@ const STORY_BAYS: Record<string, Record<number, [number, string, number, number]
 export const STORY_BAY_UNITS = new Set(Object.values(STORY_BAYS).flatMap((f) => Object.values(f).flatMap((q) => q.map((b) => b[1]))));
 export function sliceBays(hero: string, face: number): SliceBay[] {
   const story = STORY_BAYS[hero]?.[face];
-  if (story) { const out: SliceBay[] = Array.from({ length: Math.max(...story.map((q) => q[0])) + 1 }, () => ({ unit: null, door: null })); for (const [bay, unit, s, w] of story) out[bay] = { unit, door: { s, w, h: 2.25 } }; return out; }
-  const h = SLICE[hero], f = h?.faces[face]; if (!f) return [];
+  const h = SLICE[hero], f = h?.faces[face], put = (out: SliceBay[]) => { for (const [bay, unit, s, w] of story ?? []) if (!f || !/^b\d/.test(unit)) out[bay] = { unit, door: { s, w, h: 2.25 } }; return out; };
+  if (!f) return story ? put(Array.from({ length: Math.max(...story.map((q) => q[0])) + 1 }, () => ({ unit: null, door: null }))) : [];
   const e = bayEdges(f), out: SliceBay[] = e.slice(0, -1).map(() => ({ unit: null, door: null }));
   for (const u of h.units) {
     const mark = (fi: number, a: number, b: number, door: boolean) => {
       if (fi !== face) return;
       for (let i = Math.max(0, a); i <= Math.min(out.length - 1, b); i++) {
         out[i].unit = u.id;
-        if (door && i === u.door) { const w = u.doorW ?? 1.0; out[i].door = { s: (e[i] + e[i + 1]) / 2, w, h: f.doorH ?? (w > 1.2 ? 2.6 : 2.3) }; }
+        if (door && i === u.door) { const w = u.doorW ?? 1.0; out[i].door = { s: u.doorS ?? (e[i] + e[i + 1]) / 2, w, h: f.doorH ?? (w > 1.2 ? 2.6 : 2.3) }; }
       }
     };
     mark(u.face, u.from, u.to, true);
     for (const s of u.sees ?? []) mark(s.face, s.from, s.to, false);
   }
-  return out;
+  return put(out);
 }
 /** A slice unit's frame and bays in its own frontage coordinate (0..w from the unit origin): pier centres and the door. */
 export interface SliceLocal { hero: string; def: SliceUnit; face: SliceFace; s0: number; s1: number; piers: number[]; doorS: number; doorW: number }
@@ -167,18 +178,19 @@ for (const [hero, h] of Object.entries(SLICE)) for (const def of h.units) {
   const f = h.faces[def.face], [s0, s1] = unitSpan(f, def), e = bayEdges(f);
   // local coordinate runs from the unit origin (face s1) back toward s0
   const piers = e.filter((s) => s > s0 + 0.05 && s < s1 - 0.05).map((s) => +(s1 - s).toFixed(3)).sort((p, q) => p - q);
-  const L = len(f), tx = (f.b[0] - f.a[0]) / L, tz = (f.b[1] - f.a[1]) / L, rec: SliceLocal = { hero, def, face: f, s0, s1, piers, doorS: +(s1 - (e[def.door] + e[def.door + 1]) / 2).toFixed(3), doorW: def.doorW ?? 1.0 };
+  const L = len(f), tx = (f.b[0] - f.a[0]) / L, tz = (f.b[1] - f.a[1]) / L, rec: SliceLocal = { hero, def, face: f, s0, s1, piers, doorS: +(s1 - (def.doorS ?? (e[def.door] + e[def.door + 1]) / 2)).toFixed(3), doorW: def.doorW ?? 1.0 };
   byId.set(def.id, rec); byKey.set(key(f.a[0] + tx * s1, f.a[1] + tz * s1, s1 - s0), rec);
 }
 /** The index stores no ids for generated units (decode numbers them by position), so a slice unit is found by its id
  *  (heroes) or else by its origin and width. */
 export function sliceUnit(u: { id: string; ox: number; oz: number; w: number }): SliceLocal | undefined { return byId.get(u.id) ?? byKey.get(key(u.ox, u.oz, u.w)); }
 /** Building ids the slice lays out (buildIndex replaces their units on the listed faces). */
-export const SLICE_BUILDINGS = new Map(Object.entries(SLICE).map(([hero, h]) => [h.building, hero]));
+export const SLICE_BUILDINGS = new Map(Object.entries(SLICE).filter(([hero]) => SLICE_OWN.has(hero)).map(([hero, h]) => [h.building, hero]));
 
 /** Narrowest and shallowest room each detailed shop fits in (gen/sliceHero.ts, rowShops.ts, rowShops2.ts), measured over the whole index */
 export const FULL_SHOPS: Record<string, [number, number]> = { beauty: [3.6, 9], pawn: [3.6, 9], bodega: [3.6, 9], deli: [3.6, 6], liquor: [3.4, 2.9], newsstand: [3.4, 4], hardware: [3.6, 9], shoe_repair: [3.6, 9], coffee_shop: [3.6, 9], clothing: [4.2, 9], barber: [3.7, 9] };
 /** Does this shop get the detailed version of its kind? All of them where the room is big enough; the slice's own always */
-export const fullShop = (u: { id: string; kind: string; w: number; d: number }) => { if (/^b\d+s\d+$/.test(u.id)) return true; const m = FULL_SHOPS[u.kind]; return !!m && u.w >= m[0] && u.d >= m[1]; };
+const OWN_IDS = new Set([...SLICE_OWN].flatMap((h) => SLICE[h].units.map((u) => u.id)));
+export const fullShop = (u: { id: string; kind: string; w: number; d: number }) => { if (OWN_IDS.has(u.id)) return true; const m = FULL_SHOPS[u.kind]; return !!m && u.w >= m[0] && u.d >= m[1]; };
 /** clothing stores and barbers are built whole (rowShops2.ts) and dress their own windows; a slice shop too small for that keeps the plain layout */
 export const wholeShop = (u: { id: string; kind: string; w: number; d: number }) => { const m = FULL_SHOPS[u.kind]; return (u.kind === 'clothing' || u.kind === 'barber') && u.w >= m[0] && u.d >= m[1]; };
