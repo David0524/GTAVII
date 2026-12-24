@@ -1,0 +1,262 @@
+{
+ "intro": "Fifth to Park Avenue, E 40th to E 41st St: 19 entries (18 records and one corner block the records do not list), 18 of them seen in photographs. **At the NE corner of Fifth and E 40th the game has an invented 5-storey tenement where an office block of about 11 storeys stood**; at No. 3 East 40th the photograph shows a tall construction fence with a white wall behind it, and whether anything stood on that lot (the game's stand-in 2475) cannot be told.",
+ "checkedBy": "a helper; the research lead checked the corners, the wrong and missing buildings that have a photograph, and at least a tenth of the rest",
+ "worst": [
+  1,
+  143,
+  60
+ ],
+ "seen": {
+  "1": {
+   "address": "461-469 Fifth Avenue, NE corner of E 40th St",
+   "storeys": 11,
+   "use": "offices, shops",
+   "front": "Large light masonry corner block: regular rows of single windows on both fronts, the top two storeys drawn together in tall round-headed arches under a projecting cornice, a plain stone band and shop fronts at the bottom.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "The game has an invented 5-storey tenement of 18.7 m on this corner. A big light masonry office block of about 11 storeys stood here.",
+   "noRecord": true,
+   "gameIds": [
+    1590
+   ],
+   "open": [
+    "The city records list only the 1988 building on this lot.",
+    "11 storeys counted at a slant, so about; height is estimated from that.",
+    "The outline is assumed."
+   ],
+   "outline": [
+    [
+     -7.7,
+     -1423.1
+    ],
+    [
+     20.5,
+     -1423.4
+    ],
+    [
+     20.5,
+     -1395.5
+    ],
+    [
+     -7.7,
+     -1395.4
+    ]
+   ],
+   "outlineFrom": "ASSUMED: the main part of today's lot"
+  },
+  "8#1": {
+   "address": "7 East 40th Street",
+   "storeys": 18,
+   "use": "offices, shops",
+   "front": "Light stone or terracotta tower front with narrow bays of single and paired windows and ornament near the top, above a two-storey dark shop base with a large upper window.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "bins": [
+    "1081143"
+   ],
+   "open": [
+    "Storeys not counted exactly."
+   ]
+  },
+  "8#2": {
+   "address": "7 East 40th Street, low part west of the tower",
+   "storeys": 3,
+   "use": "not known",
+   "front": null,
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "bins": [
+    "1081144"
+   ],
+   "photos1980s": false,
+   "open": [
+    "The photograph of the lot shows the tower; this low part cannot be told apart from the walls beside it."
+   ]
+  },
+  "11": {
+   "address": "13 East 40th Street",
+   "storeys": 6,
+   "use": "house converted to offices or shop",
+   "front": "Narrow light stone house, 3 bays: shop floor, a tall wide dark second-floor window, two floors of double-hung windows with a small iron balcony, a low attic floor under a deep projecting tiled roof edge.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Five window levels are visible; the records say 6 (the tall window may be two floors)."
+   ]
+  },
+  "12": {
+   "address": "15-17 East 40th Street",
+   "storeys": 12,
+   "use": "offices",
+   "front": "Light stone front with single and paired windows in regular rows, a band of round-arched windows under the cornice; two-storey dark base with long office windows.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Tax record says altered 2013."
+   ]
+  },
+  "14": {
+   "address": "284 Madison Avenue, NW corner of E 40th St",
+   "storeys": 23,
+   "use": "offices, shops",
+   "front": "Slim tower with a dark brick shaft of closely set windows on a light stone base of about five storeys with tall piers and arched openings at the street.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Storeys not counted to the top."
+   ]
+  },
+  "16": {
+   "address": "290 Madison Avenue",
+   "storeys": 6,
+   "use": "offices, shops",
+   "front": "Postwar front of light stone or brick in five continuous ribbon-window bands, shop floor with wide glass and awnings; no cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "1980s signs on the shop awnings, not readable for certain."
+   ]
+  },
+  "23": {
+   "address": "285-293 Madison Avenue, NE corner of E 40th St",
+   "storeys": 25,
+   "use": "offices, shops",
+   "front": "Light stone base of about four storeys with shops, above it a tall dark brick shaft filled with a tight grid of windows, stepping in near the top.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Storeys not counted to the top.",
+    "Tax record says altered 2013: today's front may not be the one photographed."
+   ]
+  },
+  "27": {
+   "address": "100 Park Avenue, west side between E 40th and E 41st Sts",
+   "storeys": 36,
+   "use": "offices, bank at the corner",
+   "front": "Only the base is seen: ground floor of tall dark glass between square light stone piers under a broad light band; above it upright strips of metal windows between light piers.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The tower is not in the photograph.",
+    "1980s sign: Chemical Bank.",
+    "From general knowledge, not checked: the tower was re-clad in the 2000s."
+   ]
+  },
+  "44": {
+   "address": "50-54 East 41st Street",
+   "storeys": 14,
+   "use": "club house",
+   "front": "Gray stone Beaux-Arts front: rusticated lower floors with red awnings and flags, richly framed tall windows, a heavy cornice part way up and more floors above to a second cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "name": "Chemists' Club",
+   "built": "1910",
+   "builtSource": "city footprint record",
+   "open": [
+    "The top of the building is not in the photograph; storeys not counted.",
+    "Tax record says altered 1999 and 2023."
+   ]
+  },
+  "50": {
+   "address": "295-297 Madison Avenue, SE corner of E 41st St",
+   "storeys": 45,
+   "use": "offices",
+   "front": "Skyscraper with a stone base of tall round-arched openings and columns under two cornice bands, above it a dark brick shaft with light corner piers, stepping back higher up.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "name": "Lefcourt Colonial Building",
+   "open": [
+    "The photograph is very dark and shows only the lower third or so."
+   ]
+  },
+  "59": {
+   "address": "292-298 Madison Avenue, SW corner of E 41st St",
+   "storeys": 24,
+   "use": "offices, shops",
+   "front": "Corner tower: stone base of tall arches under a cornice, brown brick shaft with light piers and regular windows, a second cornice, then ornate light terracotta top storeys with a parapet; dark shop fronts.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Storeys not counted exactly.",
+    "Tax record says altered 1990."
+   ]
+  },
+  "60": {
+   "address": "22 East 41st Street",
+   "storeys": "4 by the tax record (game 5); at least 4 seen",
+   "use": "shop, floors above",
+   "front": "Narrow white front, 3 bays of wide grouped windows with small panes, awnings at the second floor, wood-and-brass colored shop front.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The top of the front is cut off: there may be a floor above the cornice."
+   ]
+  },
+  "61": {
+   "address": "18 East 41st Street",
+   "storeys": 22,
+   "use": "offices",
+   "front": "White terracotta neo-Gothic tower: narrow continuous piers with small windows between them running up the whole shaft, a base of tall glazed bays.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1912-1914",
+   "builtSource": "landmark database (LPC)"
+  },
+  "63": {
+   "address": "16 East 41st Street",
+   "storeys": 6,
+   "use": "club or restaurant below, offices",
+   "front": "Light stone front, 3 bays: a dark stone lower part with three tall round arches and a striped canopy at the door, a cornice, upper floors of single double-hung windows, a second cornice and a small top floor.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Floor count depends on counting the arched base as two."
+   ]
+  },
+  "64": {
+   "address": "8-14 East 41st Street",
+   "storeys": 17,
+   "use": "offices, shops",
+   "front": "Stone base with tall upright piers and dark bays under a cornice, above it a plain light brick slab with regular rows of single windows, set back towards the top.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Tax record says altered 1983."
+   ]
+  },
+  "66": {
+   "address": "8 East 41st Street",
+   "storeys": 8,
+   "use": "offices",
+   "front": "Narrow light stone front with a wide metal window of four lights on each upper floor, over a tall dark stone door surround two storeys high.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Tax record says altered 2000."
+   ]
+  },
+  "69": {
+   "address": "473-477 Fifth Avenue, SE corner of E 41st St",
+   "storeys": 23,
+   "use": "offices, shops",
+   "front": "Dark brown brick tower with a grid of paired single windows and setbacks, on a light stone base of four storeys with a row of round-arched windows at the fourth floor; shops and awnings below.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Tax record says altered 1965 and 2017: whether the 1965 work shows here is not known."
+   ]
+  },
+  "143": {
+   "address": "56 East 41st Street",
+   "storeys": 4,
+   "use": "shop, apartments or offices above",
+   "front": "Very narrow dark painted brick house, 3 bays of double-hung windows with a black fire escape, no cornice; shop with a dark signboard.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The game has 5 floors; 4 are counted.",
+    "Tax record says altered 1995."
+   ]
+  }
+ }
+}

@@ -1,0 +1,766 @@
+[
+ {
+  "lot": "1-01279-0001",
+  "lotToday": null,
+  "bin": [
+   "1035366"
+  ],
+  "gameId": [
+   4436,
+   4437,
+   4452,
+   4438,
+   4439
+  ],
+  "address": "531 Fifth Avenue, NE corner of E 44th St",
+  "name": null,
+  "built": 1927,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 119.7,
+  "storeys": 36,
+  "footprint": "as in the game",
+  "use": "offices, shops",
+  "front": "Setback tower: light stone base of about four storeys with small square windows and a band of narrow openings under a cornice, above it a tan brick shaft with regular windows, stepping back to a slender light upper tower.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01279/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1279 lot 1",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Storeys not counted; the top is faint."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01279-0006",
+  "lotToday": null,
+  "bin": [
+   "1035367"
+  ],
+  "gameId": [
+   962
+  ],
+  "address": "3 East 44th Street",
+  "name": null,
+  "built": 1940,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 23.6,
+  "storeys": 6,
+  "footprint": "as in the game",
+  "use": "offices, garage or service entrance below",
+  "front": "Narrow dark brown brick front with one wide metal window in several lights on each floor over stone sills; a roll-down shutter at street level.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01279/0006.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1279 lot 6",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The top and the ground floor are partly cut off or hidden by a truck."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01279-0007",
+  "lotToday": [
+   7501
+  ],
+  "bin": [
+   "1035368"
+  ],
+  "gameId": [
+   216
+  ],
+  "address": "5 East 44th Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2009,
+  "heightM": 23.2,
+  "storeys": 6,
+  "footprint": [
+   {
+    "bin": "1035368",
+    "areaM2": 334,
+    "outline": [
+     [
+      52.6,
+      -1754.9
+     ],
+     [
+      56,
+      -1754.9
+     ],
+     [
+      56,
+      -1746.4
+     ],
+     [
+      56.1,
+      -1744.7
+     ],
+     [
+      50.4,
+      -1744.7
+     ],
+     [
+      50.5,
+      -1725.7
+     ],
+     [
+      50.5,
+      -1724.3
+     ],
+     [
+      41.4,
+      -1724.3
+     ],
+     [
+      41.4,
+      -1742.4
+     ],
+     [
+      41.3,
+      -1754.9
+     ],
+     [
+      52.6,
+      -1754.9
+     ]
+    ]
+   }
+  ],
+  "use": "shops, floors above",
+  "front": "Probably the tan brick house on the left of the photograph: shop front, two floors with wide awning windows, two floors of three windows each under a light cornice line, and a set back top floor.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01279/0007.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1279 lot 7",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The photograph shows two buildings; the one on the right is white, taller, with a round-arched doorway and canopy. That the tan one is No. 5 follows from the record's height, not from the caption.",
+   "A demolition filing of 2007 reads '27 st 64 ft', which looks wrong.",
+   "The record has no year of building; standing in 1974 is taken from the 1980s photograph."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented 12-storey loft of 43.2 m. The house here was 23.2 m, about six storeys."
+ },
+ {
+  "lot": "1-01279-0009",
+  "lotToday": null,
+  "bin": [
+   "1035369"
+  ],
+  "gameId": [
+   2885
+  ],
+  "address": "7 East 44th Street",
+  "name": null,
+  "built": 1927,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 64.8,
+  "storeys": 18,
+  "footprint": "as in the game",
+  "use": "offices",
+  "front": "Dark brick slab with vertical bays of paired windows between piers, on a light stone base of about three storeys with a tall round-arched doorway at the east side.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01279/0009.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1279 lot 9",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The photograph is dark. Storeys not counted exactly."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01279-0017",
+  "lotToday": null,
+  "bin": [
+   "1035370"
+  ],
+  "gameId": [
+   4454,
+   4455
+  ],
+  "address": "346 Madison Avenue, NW corner of E 44th St",
+  "name": null,
+  "built": 1915,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 54.1,
+  "storeys": 11,
+  "footprint": "as in the game",
+  "use": "store, offices",
+  "front": "Light stone base of about four storeys with single windows and columns at the entrance, a brown brick shaft with regular paired windows, and ornate light top storeys.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01279/0017.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1279 lot 17",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "About 11 or 12 floors can be made out; records say 11.",
+   "Tax record says altered 1989."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01279-0023",
+  "lotToday": null,
+  "bin": [
+   "1035376"
+  ],
+  "gameId": [],
+  "address": "347 Madison Avenue, SE corner of E 45th St",
+  "name": null,
+  "built": 1960,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": 2022,
+  "heightM": 81.7,
+  "storeys": 20,
+  "footprint": [
+   {
+    "bin": "1035376",
+    "areaM2": 1413,
+    "outline": [
+     [
+      181.4,
+      -1785.4
+     ],
+     [
+      181.4,
+      -1755.1
+     ],
+     [
+      181.4,
+      -1753.8
+     ],
+     [
+      174.2,
+      -1753.8
+     ],
+     [
+      174.2,
+      -1747.2
+     ],
+     [
+      143.2,
+      -1747.3
+     ],
+     [
+      143.2,
+      -1753.8
+     ],
+     [
+      143.3,
+      -1785.6
+     ],
+     [
+      143.5,
+      -1785.6
+     ],
+     [
+      167.9,
+      -1785.5
+     ],
+     [
+      181.4,
+      -1785.4
+     ]
+    ]
+   }
+  ],
+  "use": "offices, shops",
+  "front": "Light stone base of about five storeys with wide windows between piers and a cornice, above it a tan brick tower with small single windows in regular rows.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01279/0048.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1279 lot 48",
+    "date": "c. 1982-1987",
+    "shows": "347 Madison from the corner",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The record's year 1960 does not fit the look of the building.",
+   "The demolition filing says 20 storeys, 200 ft (61 m); the record gives 81.7 m.",
+   "Photograph captioned as old lot 48, now part of lot 23."
+  ],
+  "verdict": "missing",
+  "why": "The game has nothing here. A corner office tower of about 20 storeys (record 81.7 m) stood here until about 2022."
+ },
+ {
+  "lot": "1-01279-0023",
+  "lotToday": null,
+  "bin": [
+   "1035371"
+  ],
+  "gameId": [],
+  "address": "343-345 Madison Avenue",
+  "name": null,
+  "built": 1921,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": 2023,
+  "heightM": 56.4,
+  "storeys": "about 16 seen",
+  "footprint": [
+   {
+    "bin": "1035371",
+    "areaM2": 437,
+    "outline": [
+     [
+      174.2,
+      -1747.2
+     ],
+     [
+      174.2,
+      -1743.2
+     ],
+     [
+      170.7,
+      -1743.3
+     ],
+     [
+      170.7,
+      -1731.8
+     ],
+     [
+      143.2,
+      -1731.9
+     ],
+     [
+      143.2,
+      -1747.3
+     ],
+     [
+      174.2,
+      -1747.2
+     ]
+    ]
+   }
+  ],
+  "use": "offices, shops",
+  "front": "Dark brick shaft with close rows of windows over a light stone base of about four storeys, narrower than the corner buildings; shop fronts and signs below.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01279/0023.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1279 lot 23",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Storeys are counted at a slant: about 16.",
+   "1980s signs at the base, not readable."
+  ],
+  "verdict": "missing",
+  "why": "The game has nothing here. A mid-block office building of 56.4 m stood here until about 2023."
+ },
+ {
+  "lot": "1-01279-0023",
+  "lotToday": null,
+  "bin": [
+   "1035372"
+  ],
+  "gameId": [],
+  "address": "341 Madison Avenue, NE corner of E 44th St",
+  "name": null,
+  "built": 1926,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": 2023,
+  "heightM": 72.2,
+  "storeys": 19,
+  "footprint": [
+   {
+    "bin": "1035372",
+    "areaM2": 266,
+    "outline": [
+     [
+      170.7,
+      -1731.8
+     ],
+     [
+      174.1,
+      -1731.7
+     ],
+     [
+      174.1,
+      -1723.1
+     ],
+     [
+      143.2,
+      -1723.3
+     ],
+     [
+      143.2,
+      -1731.9
+     ],
+     [
+      170.7,
+      -1731.8
+     ]
+    ]
+   }
+  ],
+  "use": "offices, bank or shops",
+  "front": "Narrow on Madison, long on 44th Street: light stone base of about five storeys with tall windows and a cornice, above it a tan brick shaft with single windows.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01279/0024.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1279 lot 24",
+    "date": "c. 1982-1987",
+    "shows": "341 Madison from the corner",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The demolition filing says 19 storeys, 200 ft (61 m); the record gives 72.2 m.",
+   "Storeys not counted."
+  ],
+  "verdict": "missing",
+  "why": "The game has nothing here. A corner office tower of 19 storeys (record 72.2 m) stood here until about 2023."
+ },
+ {
+  "lot": "1-01279-0025",
+  "lotToday": null,
+  "bin": [],
+  "gameId": [],
+  "address": "47 East 44th Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 6,
+  "footprint": "not known",
+  "use": "bar or club below, floors above",
+  "front": "Narrow dark brick or brownstone house, 3 bays: a low front with a door and barred window, a floor of three windows with signs, then three floors of double-hung windows.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01279/0025.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1279 lot 25",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The city records list no building for this lot; outline and height are not known.",
+   "The top edge is cut off: 6 levels seen.",
+   "1980s signs on the lower floors, not readable."
+  ],
+  "verdict": "missing",
+  "why": "The game has nothing here. A narrow house of about six storeys stood between the Madison Avenue buildings and the Yale Club."
+ },
+ {
+  "lot": "1-01279-0028",
+  "lotToday": null,
+  "bin": [
+   "1035374"
+  ],
+  "gameId": [
+   3421
+  ],
+  "address": "50 Vanderbilt Avenue, NW corner of E 44th St",
+  "name": "Yale Club of New York City",
+  "built": "1913-1915",
+  "builtSource": "landmark database (LPC)",
+  "demolished": null,
+  "heightM": 95.2,
+  "storeys": 22,
+  "footprint": "as in the game",
+  "use": "club house",
+  "front": "Light stone base of several storeys with round-arched windows at the street and tall windows above a cornice, a plain tall shaft of single windows in light brick or stone, and a top with a deep cornice.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01279/0028.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1279 lot 28",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Storeys not counted."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01279-0045",
+  "lotToday": null,
+  "bin": [
+   "1035375"
+  ],
+  "gameId": [
+   2573
+  ],
+  "address": "52 Vanderbilt Avenue, SW corner of E 45th St",
+  "name": null,
+  "built": 1916,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 84.8,
+  "storeys": 20,
+  "footprint": "as in the game",
+  "use": "offices, shops",
+  "front": "Light stone base of about seven storeys with regular single and paired windows under a cornice with a band of attic windows, then a tall light shaft rising above.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01279/0045.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1279 lot 45",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The top is not in the photograph."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01279-0057",
+  "lotToday": null,
+  "bin": [
+   "1035377"
+  ],
+  "gameId": [
+   5463,
+   5464,
+   5474
+  ],
+  "address": "352 Madison Avenue, SW corner of E 45th St",
+  "name": null,
+  "built": 1922,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 89.6,
+  "storeys": 25,
+  "footprint": "as in the game",
+  "use": "offices, shops",
+  "front": "Dark brick setback tower on a light stone base of tall piers and large dark windows, with two storeys of small windows in a light band above the base.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01279/0057.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1279 lot 57",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The game treats this as a 1963 building; the photograph shows a prewar brick tower.",
+   "Tax record says altered 2001: today's front is probably not this one.",
+   "Storeys not counted."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01279-0063",
+  "lotToday": null,
+  "bin": [
+   "1035378"
+  ],
+  "gameId": [
+   1757
+  ],
+  "address": "10 East 45th Street",
+  "name": null,
+  "built": 1930,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 16.5,
+  "storeys": 4,
+  "footprint": "as in the game",
+  "use": "institution or shop",
+  "front": "Low light stone front: three very tall windows divided by fine glazing bars, a plain attic with a round medallion in the middle and slot openings, a small pedimented doorway between two wide openings.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01279/0063.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1279 lot 63",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The game has 5 floors at 16.5 m; the front reads as about 4."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01279-0065",
+  "lotToday": null,
+  "bin": [
+   "1035379"
+  ],
+  "gameId": [
+   1788
+  ],
+  "address": "6-8 East 45th Street",
+  "name": null,
+  "built": 1932,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 75.6,
+  "storeys": 19,
+  "footprint": "as in the game",
+  "use": "offices",
+  "front": "Light gray masonry slab with vertical rows of single windows between flat piers; dark lower floors.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01279/0065.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1279 lot 65",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The photograph is dim: base and top cannot be read.",
+   "Tax record says altered 1987."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01279-0069",
+  "lotToday": null,
+  "bin": [
+   "1035380"
+  ],
+  "gameId": [
+   2744
+  ],
+  "address": "545 Fifth Avenue, SE corner of E 45th St",
+  "name": null,
+  "built": 1930,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 53,
+  "storeys": 13,
+  "footprint": "as in the game",
+  "use": "offices, shops",
+  "front": "Light stone or terracotta block with a rounded corner, many small single and paired windows and a projecting cornice; two-storey base of shops with dark fronts.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01279/0069.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1279 lot 69",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Tax record says altered 1985."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ }
+]

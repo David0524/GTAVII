@@ -1,0 +1,151 @@
+{
+ "intro": "E 26th to E 27th St, Fifth Avenue to Park Avenue South: 7 entries for the 7 buildings standing in 1974. 4 are seen in 1980s photographs (two of them only in a neighbor's picture) and 3 rest on the records; none is missing or a wrong building, and No. 21 East 26th is too tall in the game.",
+ "checkedBy": "a helper; the research lead checked the corners, the wrong and missing buildings that have a photograph, and at least a tenth of the rest",
+ "worst": [
+  7504
+ ],
+ "seen": {
+  "9": {
+   "address": "11-13 East 26th Street (6-8 East 27th Street)",
+   "storeys": 21,
+   "use": "offices, lofts",
+   "front": null,
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "built": "1912-1913",
+   "builtSource": "LPC landmark record",
+   "photos1980s": false,
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00856/0009.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 856 lot 9",
+     "date": "c. 1982-1987",
+     "shows": "view along E 26th St; this building cannot be picked out",
+     "rights": "City of New York; reference only"
+    }
+   ],
+   "open": [
+    "The photograph captioned lot 9 looks along the street past several tall fronts and a tree; which of them is this building is not certain. 21 storeys is from the record.",
+    "LPC record: neo-Gothic, limestone; architects Rouse & Goldstone."
+   ]
+  },
+  "24": {
+   "address": "51 Madison Avenue, whole block from E 26th to E 27th St, Madison Ave to Park Ave South",
+   "name": "New York Life Insurance Company Building",
+   "storeys": 34,
+   "use": "insurance company offices",
+   "front": "Huge neo-Gothic setback tower of granite-clad stone, reading gray to dull olive: a base with a row of tall round arches along Madison Avenue, several storeys of grouped windows above, then receding setbacks to a central tower with narrow vertical window strips between piers.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1926-1928",
+   "builtSource": "LPC landmark record (Cass Gilbert)",
+   "open": [
+    "34 storeys is from the record; it cannot be counted in the photograph.",
+    "The pyramid roof on top is not visible (leaves and the edge of the picture); no color for it from this photograph.",
+    "2011 alteration year in the record: what was changed is not known. The tall tower parts in the game are real.",
+    "The E 26th, E 27th and Park Avenue South fronts are not photographed."
+   ]
+  },
+  "58": {
+   "address": "54-60 Madison Avenue (23-25 East 26th Street, 18-20 East 27th Street), SW corner of E 27th St",
+   "name": "Neptune Building",
+   "storeys": 12,
+   "use": "offices, lofts",
+   "front": "Light gray stone corner loft: a three-storey base with tall shop windows, a floor of wide segment-arched windows and one of triple windows, then a cornice; a shaft of paired double-hung windows between continuous piers; a richly carved top of arched window groups and keystones under a toothed cornice.",
+   "sides": "The E 27th St face is long and continues the same scheme.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1909-1910",
+   "builtSource": "LPC landmark record (Maynicke & Franke)",
+   "open": [
+    "About 12 storeys counted in the photograph; records give 12.5 to 13.",
+    "A dark roof structure stands at the far end of the Madison Avenue side.",
+    "The E 26th St front is not photographed. 2015 and 2017 alteration years: later changes possible."
+   ]
+  },
+  "7501": {
+   "address": "50 Madison Avenue, NW corner of E 26th St",
+   "storeys": 11,
+   "use": "not known",
+   "front": null,
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "built": "1910",
+   "photos1980s": false,
+   "open": [
+    "No photograph (condominium lot; old lot not found on disk). Storeys from the record.",
+    "2004 alteration in the record: the front in 1974 may have differed from today."
+   ]
+  },
+  "7502": {
+   "address": "213-231 Fifth Avenue (1-9 East 26th Street, 2-4 East 27th Street), whole Fifth Ave front from E 26th to E 27th St",
+   "name": "Brunswick Building",
+   "storeys": 13,
+   "use": "offices, showrooms",
+   "front": null,
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "built": "1906-1907",
+   "builtSource": "LPC landmark record (Kimball & Donnell)",
+   "photos1980s": false,
+   "open": [
+    "No photograph (condominium lot; old lot not found on disk). Storeys from the record.",
+    "LPC record: Beaux-Arts, limestone on a steel frame."
+   ]
+  },
+  "7503": {
+   "address": "15-19 East 26th Street (10-14 East 27th Street)",
+   "name": "Madison Square Building",
+   "storeys": 20,
+   "use": "offices, lofts",
+   "front": "E 27th St side: tall tower of tan-brown brick with rows of windows and light stone vertical strips, and a dark projecting cornice near the top.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1910-1912",
+   "builtSource": "LPC landmark record (Maynicke & Franke)",
+   "photos1980s": false,
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00856/0058.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 856 lot 58",
+     "date": "c. 1982-1987",
+     "shows": "upper part of the E 27th St side, behind the Neptune Building at the right",
+     "rights": "City of New York; reference only"
+    }
+   ],
+   "open": [
+    "No photograph of its own (condominium lot); only the upper part of the E 27th St side is seen in the lot 58 photograph. The E 26th St front is not seen.",
+    "20 storeys is from the record. A 2005 filing raises the height from 240 to 260 ft at 20 storeys; the game has 84.6 m: check the height."
+   ]
+  },
+  "7504": {
+   "address": "21 East 26th Street (16 East 27th Street)",
+   "storeys": 5,
+   "use": "not known",
+   "front": "Low white stone front between tall neighbors: tall flat pilasters framing long vertical windows over the base, rows of small windows above, and a parapet with small raised points.",
+   "confidence": "C",
+   "verdict": "wrong front",
+   "heightM": 16.8,
+   "built": "1924",
+   "builtSource": "LPC landmark record (Treanor & Fatio)",
+   "photos1980s": false,
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00856/0009.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 856 lot 9",
+     "date": "c. 1982-1987",
+     "shows": "the low white front on the north side of E 26th St",
+     "rights": "City of New York; reference only"
+    }
+   ],
+   "why": "A 2011 filing (signed off) raised this building from 5 storeys, 55 ft, to 6 storeys, 75 ft; the game has 8 floors and 25.3 m, the raised state. In 1974 it was 5 storeys, about 16.8 m.",
+   "open": [
+    "Identified in the lot 9 photograph by elimination, as the only low building in that row; the ground floor is hidden by buses.",
+    "Records differ: tax record 6 floors, game 8, filing 5 before the addition."
+   ]
+  }
+ }
+}

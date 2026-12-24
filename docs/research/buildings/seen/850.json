@@ -1,0 +1,510 @@
+{
+ "intro": "Fifth Avenue and Broadway to Park Avenue South, E 21st to E 22nd St: 34 entries for what stood there in 1974. 31 are seen in 1980s photographs (four of them only at the edge of a neighbor's picture), 3 rest on the records alone; none is missing or a wrong building, and No. 41 East 21st is too tall in the game.",
+ "checkedBy": "a helper; the research lead checked the corners, the wrong and missing buildings that have a photograph, and at least a tenth of the rest",
+ "worst": [
+  28,
+  75,
+  10,
+  56,
+  16,
+  4
+ ],
+ "seen": {
+  "1": {
+   "address": "149-151 Fifth Avenue (923 Broadway), NE corner of E 21st St",
+   "storeys": 16,
+   "use": "offices and lofts, shops below",
+   "front": "Tall corner loft of light limestone and buff brick: a three-storey base of wide piers with large windows under a cornice, a ten-storey shaft of closely spaced windows, a three-storey top with pilasters and a projecting cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "name": "Bradish Johnson Building",
+   "built": "1917-1918",
+   "builtSource": "LPC Ladies' Mile district report"
+  },
+  "4": {
+   "address": "153-157 Fifth Avenue",
+   "storeys": 6,
+   "use": "offices, shop below",
+   "front": "Beaux-Arts front of light limestone: ground storey with a wide shop, four storeys with a projecting bay at each side and three central bays of tall windows between pilasters and columns, a cornice, then a dark mansard with a central stone dormer.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "name": "Scribner Building",
+   "built": "1893-1894",
+   "builtSource": "LPC Ladies' Mile district report",
+   "open": [
+    "The game has 7 floors at 31.3 m; the report gives six storeys, which fits the photograph.",
+    "Report: pierced stone balcony and carved ornament; not sharp in the photograph. A truck hides part of the ground floor."
+   ]
+  },
+  "10": {
+   "address": "927 Broadway",
+   "storeys": 5,
+   "use": "shop on two floors, lofts above",
+   "front": "Narrow red-brown brick front: three upper storeys of three round-arched windows each, with arched brick hoods, under a dark bracketed cornice; a two-storey dark glazed shop front with a wide sign.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "about 1857-1858",
+   "builtSource": "LPC Ladies' Mile district report",
+   "open": [
+    "The game has 6 floors at 19.3 m; the photograph and report show 5 storeys.",
+    "1980s sign: 'H. Bender & Sons' (first letters read from the lot 11 photograph, 'DER & SONS')."
+   ]
+  },
+  "11#1": {
+   "address": "929 Broadway",
+   "storeys": 3,
+   "use": "shop below, lofts",
+   "front": "Light painted brick house: a second-storey row of three joined show windows under a small cornice, three square-headed windows with stone lintels on the third floor, a bracketed cornice; one shop sign band runs across this and the next two houses, with a tall vertical sign.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "bins": [
+    "1080765"
+   ],
+   "built": "about 1846",
+   "builtSource": "LPC Ladies' Mile district report",
+   "open": [
+    "1980s signs: 'Gordon Novelty Co.' on the band and a vertical 'Gordon' sign, across Nos. 929-933.",
+    "Footprint record 1080765 is taken to be No. 929: assumed from the positions of the three footprint records; check which record is which house."
+   ]
+  },
+  "11#2": {
+   "address": "931 Broadway",
+   "storeys": 3,
+   "use": "shop below, lofts",
+   "front": "Light painted brick house: rows of three joined, wood-framed show windows on both the second and third floors, flat panels between them, a toothed metal cornice; shop front shared with its neighbors.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "bins": [
+    "1080766"
+   ],
+   "built": "about 1846",
+   "builtSource": "LPC Ladies' Mile district report",
+   "open": [
+    "Footprint record 1080766 is taken to be No. 931: assumed from the positions of the three footprint records; check which record is which house.",
+    "The vertical sign hides part of the front."
+   ]
+  },
+  "11#3": {
+   "address": "933 Broadway",
+   "storeys": 3,
+   "use": "shop below, lofts",
+   "front": "Light painted brick house: a second-floor row of three windows with sign boards under a heavy projecting cornice, three square-headed windows with molded lintels on the third floor, a bracketed cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "bins": [
+    "1080767"
+   ],
+   "built": "about 1846",
+   "builtSource": "LPC Ladies' Mile district report",
+   "open": [
+    "Footprint record 1080767 is taken to be No. 933: assumed from the positions of the three footprint records; check which record is which house."
+   ]
+  },
+  "12": {
+   "address": "928-930 Broadway (17 East 21st Street)",
+   "storeys": 12,
+   "use": "lofts, offices, shop below",
+   "front": "Narrow tall loft front of brick and limestone: a three-storey rusticated base, a seven-storey shaft of two groups of three windows between three piers, a cornice and a two-storey crown; the top has no cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1909-1910",
+   "builtSource": "LPC Ladies' Mile district report",
+   "open": [
+    "Only the Broadway front is seen; the 20 ft wing to E 21st St is not photographed. A truck hides the ground floor."
+   ]
+  },
+  "14": {
+   "address": "924-926 Broadway",
+   "storeys": 4,
+   "use": "shops below, floors above",
+   "front": "Two houses joined behind one flat front: three upper storeys with a wide four-part metal window over each half, fire escape platforms, a thin band at the top; a glass shop front with awning. The front is in deep shadow in the photograph and looks dark.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "about 1854, front about 1950",
+   "builtSource": "LPC Ladies' Mile district report",
+   "open": [
+    "Report: upper brick covered with metal panels, front perhaps of 1950; color not readable in the photograph."
+   ]
+  },
+  "16": {
+   "address": "922 Broadway, NE corner of E 21st St",
+   "storeys": 5,
+   "use": "shops below, floors above",
+   "front": "Old corner house of dark brick: three storeys of square-headed windows with stone lintels, a cornice, and a fifth floor in a slate mansard with pedimented dormers; fire escapes; modern glass shop front with a cornice over it.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "about 1854",
+   "builtSource": "LPC Ladies' Mile district report",
+   "open": [
+    "The photograph (the same view as lot 14) is dark; bay count and color not readable. Game 6 floors, photograph and report 5 storeys.",
+    "Report: three bays on Broadway, long side on E 21st St with cast-iron pilasters at the east end."
+   ]
+  },
+  "18": {
+   "address": "19 East 21st Street",
+   "storeys": 6,
+   "use": "shop below, apartments above",
+   "front": "Light brick front of 4 windows across between brick piers, five upper storeys of square-headed windows, a black fire escape down the two middle windows, a flat parapet; shop front with a doorway framed in stone at one side.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1847, altered 1966",
+   "builtSource": "LPC Ladies' Mile district report",
+   "open": [
+    "Sixth storey added 1966 (report), so it was there in 1974."
+   ]
+  },
+  "19": {
+   "address": "21 East 21st Street",
+   "storeys": 6,
+   "use": "apartments",
+   "front": "Queen Anne house of red brick with light stone bands, two bays: a three-storey curved-looking oriel with three windows per floor in the western bay, paired windows in the eastern bay, a steep gable and a sloped roof with a dormer on top; high stoop and basement.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1878",
+   "builtSource": "LPC Ladies' Mile district report",
+   "open": [
+    "Report: carved stone ornament at the door and cornice of the oriel; too small to see in the photograph."
+   ]
+  },
+  "22": {
+   "address": "27 East 21st Street",
+   "storeys": 10,
+   "use": "lofts, offices",
+   "front": "Very narrow Beaux-Arts loft of brick and limestone: two-storey rusticated stone base with columns and an arched middle window, a five-storey shaft of three bays of paired windows between thin piers (reads dark), a top of rows of small arched windows with dormers.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1902-1903",
+   "builtSource": "LPC Ladies' Mile district report"
+  },
+  "23": {
+   "address": "29 East 21st Street",
+   "storeys": 5,
+   "use": "lofts, shop below",
+   "front": "Small brick loft with stone trim, 4 windows across on four upper floors, brick piers and pilasters, stone bands, a plain parapet without cornice; dark ground floor under a wide cornice band.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1905",
+   "builtSource": "LPC Ladies' Mile district report"
+  },
+  "24": {
+   "address": "31 East 21st Street",
+   "storeys": 5,
+   "use": "apartments",
+   "front": "Plain flat front of buff brick: two bays of paired square-headed metal windows on four upper floors, an air conditioner or vent under each, a thin stone coping; low door and barred windows at the street.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1851, new front 1958",
+   "builtSource": "LPC Ladies' Mile district report"
+  },
+  "25#1": {
+   "address": "33-35 East 21st Street",
+   "storeys": 10,
+   "use": "lofts, offices",
+   "front": "Loft of light terracotta and brick, five bays: two-storey base, a six-storey shaft with the middle three bays slightly set back, a cornice and a two-storey top with a deep projecting cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "bins": [
+    "1080768"
+   ],
+   "name": "Wick Building",
+   "built": "1905-1906",
+   "builtSource": "LPC Ladies' Mile district report",
+   "open": [
+    "Seen steeply from the west together with Nos. 37-39; the line between the two is hard to follow."
+   ]
+  },
+  "25#2": {
+   "address": "37-39 East 21st Street",
+   "storeys": 10,
+   "use": "lofts, offices",
+   "front": "Light stone loft of three wide bays: two-storey base, a shaft with groups of three windows between rusticated piers, cornices dividing it, and a two-storey arcaded top under a projecting cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "bins": [
+    "1080769"
+   ],
+   "name": "Mercantile Building",
+   "built": "1902-1903",
+   "builtSource": "LPC Ladies' Mile district report",
+   "open": [
+    "Seen at a sharp angle; the arches of the top are not clear."
+   ]
+  },
+  "28": {
+   "address": "41 East 21st Street",
+   "storeys": 5,
+   "use": "commercial",
+   "front": "Dark front in deep shadow: a flat wall with rows of small square windows; material and color not readable.",
+   "confidence": "C",
+   "verdict": "wrong front",
+   "heightM": 18.3,
+   "why": "The game has 9 floors and 26.4 m, which includes a storey added in 2019; before that the building was 5 storeys, 60 ft (18.3 m).",
+   "open": [
+    "Records disagree: the tax record has 5 floors, the game 9 floors in 26.4 m. A 2019 filing (signed off) raised 5 storeys, 60 ft, to 6 storeys, 70 ft.",
+    "The photograph is too dark to count storeys or bays with certainty."
+   ]
+  },
+  "39": {
+   "address": "268 Park Avenue South, NW corner of E 21st St",
+   "storeys": 13,
+   "use": "offices, lofts, shops below",
+   "front": "Corner loft block: a light stone base of about three storeys with large openings, above it a shaft of olive-tan brick with a tight regular grid of small windows on both faces and a band near the top; flat top.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1927",
+   "open": [
+    "Storey count of 13 agrees with the record but the upper floors are hard to separate.",
+    "The tall white tower behind it in the photograph is the 1986 building at 278 Park Avenue South, which was not there in 1974."
+   ]
+  },
+  "55": {
+   "address": "34 East 22nd Street",
+   "storeys": 5,
+   "use": "apartments over a garage",
+   "front": "Light stucco house with dark window frames and a dark cornice, 3 bays of double-hung windows on four upper floors, the top ones small; a one-storey projecting front with a wide garage door.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "1964 alteration year in the record: the garage front was probably already there in 1974, not proven."
+   ]
+  },
+  "56": {
+   "address": "32 East 22nd Street",
+   "storeys": 5,
+   "use": "apartments, business below",
+   "front": "Painted gray-tan house, 3 bays of double-hung windows on the top three floors, dark cornice; the two lower floors have a dark front with a red rounded canopy over the entrance.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The game has 6 floors at 19 m; the photograph shows 5 storeys."
+   ]
+  },
+  "57": {
+   "address": "30 East 22nd Street",
+   "storeys": 6,
+   "use": "apartments",
+   "front": "Plain buff brick front, 4 windows across on five upper floors, no cornice, flat parapet; arched doorway with a dark awning at the left, a small tree in front.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "58": {
+   "address": "28 East 22nd Street",
+   "storeys": 9,
+   "use": "lofts or apartments",
+   "front": "Narrow loft of light gray banded stone or terracotta at the sides with one wide bay of dark grouped windows and dark spandrels in the middle; dark two-storey base.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "A tree hides part of the front; 9 storeys agrees with the record, the count is approximate."
+   ]
+  },
+  "59": {
+   "address": "26 East 22nd Street",
+   "storeys": 9,
+   "use": "lofts or apartments",
+   "front": "Gray-brown loft with dark rows of grouped windows under dark spandrel bands, a row of arched windows on the top floor under a cornice; dark base of two storeys with wide windows.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "A red awning of a neighbor hides the right edge of the lower floors."
+   ]
+  },
+  "61": {
+   "address": "22 East 22nd Street",
+   "storeys": 5,
+   "use": "apartments",
+   "front": "Dark brown brick front with double-hung windows, the middle ones in a group of three, and a parapet with small raised blocks instead of a cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "A tree and a fire truck hide the lower floors; storeys cannot be counted, 5 is the record."
+   ]
+  },
+  "62": {
+   "address": "20 East 22nd Street",
+   "storeys": 6,
+   "use": "apartments",
+   "front": "Brown brick front with rows of windows under a flat light coping; low entrance with an orange-brown awning.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "A tree hides most of the front; 6 storeys is from the record and fits the height against the neighbors."
+   ]
+  },
+  "63": {
+   "address": "18 East 22nd Street",
+   "storeys": 5,
+   "use": "not known",
+   "front": "Gray front with wide rows of windows and dark projecting cornices, one of them at the roof; lower floors behind a tree.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "A tree hides the lower floors; bays not countable."
+   ]
+  },
+  "64": {
+   "address": "12 East 22nd Street",
+   "storeys": 12,
+   "use": "lofts, offices",
+   "front": "Large dark brown-gray brick loft with a regular grid of windows on eleven upper floors and a small cornice at the top; canopy at the entrance.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The rounded white canopy and lettering in front may belong to a business on the ground floor; 1980s sign not legible."
+   ]
+  },
+  "75": {
+   "address": "935-939 Broadway (159-161 Fifth Avenue), SE corner of E 22nd St",
+   "storeys": 6,
+   "use": "offices and lofts, shops below",
+   "front": "Italianate store of stone (report: brownstone, here reads light in the sun): windows with triangular and arched pediments on the second and third floors, shelf lintels above; cast-iron columns around the shop fronts.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "name": "Mortimer Building",
+   "built": "1861-1862",
+   "builtSource": "LPC Ladies' Mile district report",
+   "photos1980s": false,
+   "sides": "Report: three similar fronts, 5 bays each on Broadway and Fifth Avenue, 9 bays on E 22nd St, projecting end pavilions, clocks on the second floor near the E 22nd St corners.",
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00850/0011.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 850 lot 11",
+     "date": "c. 1982-1987",
+     "shows": "south end of the Broadway front, at the right edge",
+     "rights": "City of New York; reference only"
+    },
+    {
+     "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+     "archive": "NYC Landmarks Preservation Commission, LP-1609",
+     "callNumber": "LP-1609",
+     "date": "1989",
+     "shows": "description of the three fronts, pages 144-145",
+     "rights": "City report; reference only"
+    }
+   ],
+   "open": [
+    "Only the southern part and lower four floors on Broadway are seen, at the edge of the lot 11 photograph; the photograph of lot 75 is not on disk. Upper floors, Fifth Avenue and E 22nd St fronts follow the report: round-arched fifth floor, sixth floor added 1919, cornice.",
+    "The game has 9 floors at 27.6 m; the report gives 6 storeys."
+   ]
+  },
+  "7501": {
+   "address": "23-25 East 21st Street",
+   "storeys": 10,
+   "use": "lofts, offices",
+   "front": "Light limestone and brick loft of four bays: rusticated stone piers with horizontal joints in the end bays, square-headed windows, a brick ninth floor and an arched top floor under a cornice (the top is from the report).",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1903-1904",
+   "builtSource": "LPC Ladies' Mile district report",
+   "photos1980s": false,
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00850/0019.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 850 lot 19",
+     "date": "c. 1982-1987",
+     "shows": "lower front at the right edge",
+     "rights": "City of New York; reference only"
+    },
+    {
+     "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+     "archive": "NYC Landmarks Preservation Commission, LP-1609",
+     "callNumber": "LP-1609",
+     "date": "1989",
+     "shows": "description of the front",
+     "rights": "City report; reference only"
+    }
+   ],
+   "open": [
+    "No photograph of its own (condominium lot, old lot 20); only the lower part is seen at the edge of the lot 19 photograph.",
+    "Report gives 10 storeys, lot.ts 11 floors."
+   ]
+  },
+  "7502": {
+   "address": "932 Broadway, SE corner of E 22nd St",
+   "storeys": 5,
+   "use": "not known",
+   "front": null,
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "built": "1900",
+   "builtSource": "tax lot record (estimate)",
+   "open": [
+    "No photograph (condominium lot; old lot not found on disk). Storeys from the record."
+   ]
+  },
+  "7504": {
+   "address": "24 East 22nd Street",
+   "storeys": 8,
+   "use": "lofts or apartments",
+   "front": "Red-brown brick loft with rows of windows, light stone trim over them, and a heavy greenish cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00850/0059.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 850 lot 59",
+     "date": "c. 1982-1987",
+     "shows": "upper floors at the right",
+     "rights": "City of New York; reference only"
+    }
+   ],
+   "open": [
+    "No photograph of its own (condominium lot); seen obliquely at the right of the lot 59 photograph. 8 storeys from the record; the lower floors are hidden."
+   ]
+  },
+  "7505": {
+   "address": "10 East 22nd Street",
+   "storeys": 5,
+   "use": "not known",
+   "front": "Low light-colored front next to the taller loft at No. 12, with a blue banner on it.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00850/0064.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 850 lot 64",
+     "date": "c. 1982-1987",
+     "shows": "sliver of the front at the right",
+     "rights": "City of New York; reference only"
+    }
+   ],
+   "open": [
+    "No photograph of its own (condominium lot); only a sharply angled sliver in the lot 64 photograph. 5 storeys from the record."
+   ]
+  },
+  "7506": {
+   "address": "49 East 21st Street",
+   "storeys": 12,
+   "use": "not known",
+   "front": null,
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "open": [
+    "No photograph (condominium lot; old lot not found on disk). Storeys from the record.",
+    "1979 alteration year in the record: state of the front in 1974 unknown."
+   ]
+  },
+  "7507": {
+   "address": "36 East 22nd Street",
+   "storeys": 9,
+   "use": "not known",
+   "front": null,
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "built": "1901",
+   "builtSource": "tax lot record (estimate)",
+   "open": [
+    "No photograph (condominium lot; old lot not found on disk). Storeys from the record."
+   ]
+  }
+ }
+}

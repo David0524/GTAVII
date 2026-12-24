@@ -1,0 +1,310 @@
+[
+ {
+  "lot": "1-01258-0001",
+  "lotToday": null,
+  "bin": [
+   "1034195"
+  ],
+  "gameId": [
+   4240,
+   4239
+  ],
+  "address": "47-65 West 42nd Street, NE corner of Sixth Avenue",
+  "name": null,
+  "built": 1906,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 61.3,
+  "storeys": 15,
+  "footprint": "as in the game",
+  "use": "offices",
+  "front": "As photographed: a flat glass curtain wall in a fine light metal grid over the whole 42nd Street front, with a darker side face on Sixth Avenue and a flat top. The ground floor is not seen.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01258/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1258 lot 1",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "DO NOT copy the glass front for 1974.",
+   "The glass front agrees with the alteration of 1980 on record, so it is later than 1974 and should not be built for 1974; the earlier front of this 1906 building is not seen.",
+   "Floors cannot be counted surely from the glass grid; 15 is the record's number."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01258-0009",
+  "lotToday": null,
+  "bin": [
+   "1034196"
+  ],
+  "gameId": [
+   4290,
+   4289,
+   4288
+  ],
+  "address": "1114 Sixth Avenue (41 West 42nd Street), the tower running from W 42nd to W 43rd St",
+  "name": null,
+  "built": 1971,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 191,
+  "storeys": "47 (tax record; the game has 64 floors at 192 m; not countable)",
+  "footprint": "as in the game",
+  "use": "offices",
+  "front": "Very tall slab of light stone and dark glass in thin, even horizontal and vertical bands, flat top; the face on the street sweeps outward toward the bottom.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01258/0009.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1258 lot 9",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The lot 9 photograph is narrow, hazy at the top and black at the foot; the curved base is only partly clear.",
+   "The game has 64 floors; the tax record says 47. Height (191 m) agrees."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01258-0009",
+  "lotToday": null,
+  "bin": [
+   "1089022"
+  ],
+  "gameId": [
+   3814
+  ],
+  "address": "Small building on lot 9 near W 43rd St and Sixth Avenue",
+  "name": null,
+  "built": 1971,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 6.1,
+  "storeys": "2 (records; not seen)",
+  "footprint": "as in the game",
+  "use": "not known",
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [],
+  "confidence": "D",
+  "openQuestions": [
+   "The small 6 m footprint cannot be made out in the photograph."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01258-0018",
+  "lotToday": null,
+  "bin": [
+   "1034197"
+  ],
+  "gameId": [
+   2648
+  ],
+  "address": "29 West 42nd Street",
+  "name": null,
+  "built": 1912,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 89,
+  "storeys": "17 (records; the photograph agrees roughly)",
+  "footprint": "as in the game",
+  "use": "offices, shops below",
+  "front": "Narrow tall front of light stone or terra cotta, about 5 windows wide between continuous slim piers, over a base of about three storeys with wide windows; two ornamented top stages with a projecting cornice band.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01258/0018.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1258 lot 18",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Alterations of 1981 and 1997 are on record; the lower floors may differ from 1974."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01258-0021",
+  "lotToday": null,
+  "bin": [
+   "1034198"
+  ],
+  "gameId": [
+   5090,
+   5091
+  ],
+  "address": "11 West 42nd Street",
+  "name": null,
+  "built": 1926,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 115.2,
+  "storeys": 33,
+  "footprint": "as in the game",
+  "use": "offices, shops below",
+  "front": "Large light masonry office block with a dense, regular grid of windows, stepping back toward the top, with a carved or arched entrance at street level.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01258/0021.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1258 lot 21",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Seen through bare trees from Bryant Park side of the street; storeys not countable, 33 is the record's number."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01258-0034",
+  "lotToday": null,
+  "bin": [
+   "1034199"
+  ],
+  "gameId": [],
+  "address": "500 Fifth Avenue, NW corner of W 42nd St",
+  "name": "500 Fifth Avenue",
+  "built": "1929-1931",
+  "builtSource": "landmark record (LPC), Shreve, Lamb & Harmon",
+  "demolished": null,
+  "heightM": 214.8,
+  "storeys": 58,
+  "footprint": "as in the game",
+  "use": "offices, shops below",
+  "front": "Art Deco tower of light buff stone and brick with continuous vertical window strips: broad lower blocks stepping back in several stages to a slim shaft with a rounded-looking top.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01258/0034.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1258 lot 34",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Storeys are the record's; the photograph shows the tower from far off and the street front only in part."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01258-0040",
+  "lotToday": null,
+  "bin": [
+   "1034200"
+  ],
+  "gameId": [
+   1820
+  ],
+  "address": "510 Fifth Avenue, SW corner of W 43rd St (Manufacturers Trust Company Building)",
+  "name": "Manufacturers Trust Company Building",
+  "built": "1953-1954",
+  "builtSource": "landmark record (LPC), Skidmore, Owings & Merrill",
+  "demolished": null,
+  "heightM": 23.4,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "bank",
+  "front": "Low glass box on both streets: full curtain wall of clear glass in thin bright metal frames, a very tall glazed lower level with an open interior, upper floors behind, and a set-back top floor under a flat roof.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01258/0040.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1258 lot 40",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The game has 8 floors at 23.4 m; the photograph shows about 4 glazed levels and a set-back top floor."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01258-0042",
+  "lotToday": null,
+  "bin": [
+   "1034201"
+  ],
+  "gameId": [
+   124
+  ],
+  "address": "4 West 43rd Street",
+  "name": null,
+  "built": 1900,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 32.6,
+  "storeys": 7,
+  "footprint": "as in the game",
+  "use": "not certain (club or institution)",
+  "front": "Long masonry front in a Renaissance style: banded stone base of two storeys with a central doorway under a small hood, rows of regular windows with stone surrounds above, and a heavy cornice.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01258/0042.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1258 lot 42",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Seen at a steep angle; bays not counted."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ }
+]

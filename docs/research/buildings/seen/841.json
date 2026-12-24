@@ -1,0 +1,479 @@
+{
+ "intro": "W 39th to W 40th St, Sixth to Fifth Avenue, facing Bryant Park: 31 records. **The game has the 1980s glass tower (122 m) around the Knox Building.** It also has one invented house where 14 and 16-22 West 40th stood, and another over 1050-1052 Sixth Avenue.",
+ "checkedBy": "a helper; the research lead checked the corners, the wrong and missing buildings that have a photograph, and at least a tenth of the rest",
+ "worst": [
+  49,
+  60,
+  58,
+  91
+ ],
+ "seen": {
+  "1": {
+   "address": "1040 Sixth Avenue, NE corner of W 39th St",
+   "storeys": 23,
+   "use": "offices, shops below",
+   "front": "Tall dark brown brick tower with a dense grid of small windows and setbacks near the top, on a light stone base of about three storeys with wide windows; shop fronts below.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "A 1979 alteration is on record; the light base may be of that date or earlier."
+   ]
+  },
+  "8": {
+   "address": "51 West 39th Street",
+   "storeys": 16,
+   "use": "offices and lofts, shops below",
+   "front": "Tall masonry loft tower with continuous slim piers and dark windows, setbacks at the top, on a light stone base of about three storeys with square windows, an arched doorway and a darker section beside it.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Storeys are the record's; the photograph shows at least as many."
+   ]
+  },
+  "12": {
+   "address": "49 West 39th Street",
+   "storeys": 5,
+   "use": "shop, floors above",
+   "front": "Light gray stone front, 3 bays: two lower upper floors of tall dark windows between flat stone piers, two top floors with three small double-hung windows each and a thin iron rail between them; flat top; dark ground floor.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "An alteration of 1985 is on record; the caption number is not fully legible."
+   ]
+  },
+  "13": {
+   "address": "47 West 39th Street",
+   "storeys": 1,
+   "use": "shop",
+   "front": "Low shop building: a tall light sign panel above a white signboard with a red edge and a white awning, dark shop front below; flat top.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "1980s sign: a script name, perhaps Jean's (not fully legible)."
+   ]
+  },
+  "14": {
+   "address": "45 West 39th Street",
+   "storeys": "5 (records; the dark photograph shows about 5-6)",
+   "use": "shop, floors above",
+   "front": "Dark brick front with plain rows of windows; the left side shows a brown front with shallow projecting bays in the neighbor's photograph.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "In deep shadow; bays, cornice and ground floor cannot be made out.",
+    "Which dark mass in the two photographs is this front is not fully certain."
+   ]
+  },
+  "15": {
+   "address": "43 West 39th Street",
+   "storeys": 5,
+   "use": "restaurant or shop, floors above",
+   "front": "Front of three upper floors, 3 bays, with a light stone grid around dark windows and a small cornice; below it a white second-floor band with arched openings, and a dark green awning over the ground floor.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "1980s sign on the awning: a script name, partly legible (perhaps Charlie's)."
+   ]
+  },
+  "18": {
+   "address": "35-37 West 39th Street (Haskins & Sells Building)",
+   "storeys": 12,
+   "use": "offices",
+   "front": "White terra cotta Renaissance Revival front, 3 bays: a base of three tall arches, an ornamented transition floor, a shaft of paired windows between slim piers, and a decorated top (washed out).",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "name": "Haskins & Sells Building",
+   "built": "1912",
+   "builtSource": "landmark record (LPC), Frederick C. Zobel"
+  },
+  "20": {
+   "address": "25 West 39th Street",
+   "storeys": "16 (tax record; the game has 20; not countable)",
+   "use": "offices and lofts",
+   "front": "Tall dark masonry block with continuous piers and narrow windows, seen at a steep angle; a classical rusticated base with a heavy cornice shows at the edge of the neighbor's photograph.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The photograph is cut to a narrow strip and very dark; storeys and bays cannot be counted.",
+    "Whether the rusticated base at the left of the lot 21 photograph belongs to this building is not certain."
+   ]
+  },
+  "21": {
+   "address": "West 39th Street, between Nos. 25 and 21 (the records give 32 West 40th Street for lot 21)",
+   "storeys": 5,
+   "use": "shop, floors above",
+   "front": "Tan brick front, about 2-3 bays of small double-hung windows with plain lintels on the upper floors, flat top; dark shop front under a broad dark band.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The tax record's address is on W 40th St, but the footprint and the caption put this front on W 39th St."
+   ]
+  },
+  "26": {
+   "address": "21 West 39th Street",
+   "storeys": 6,
+   "use": "offices or showrooms",
+   "front": "Very narrow front, 1 bay: full-width dark glass on every floor with metal floor bands, framed by two slim light strips up to a flat light top.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "An alteration of 1984 is on record; this glass front may be later than 1974."
+   ]
+  },
+  "27": {
+   "address": "15 West 39th Street",
+   "storeys": "16 (records; the photograph agrees roughly)",
+   "use": "offices and lofts, shops below",
+   "front": "Tall tan brick tower with slim piers and a grid of small windows, stepping back near the top, on a light stone base of two or three storeys with wide windows.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "An alteration of 2013 is on record."
+   ]
+  },
+  "31": {
+   "address": "1 West 39th Street",
+   "storeys": "12 (records; the photograph shows many more, about 16 or more)",
+   "use": "offices and lofts, shops below",
+   "front": "Large dark brick and stone block with a tight grid of windows between piers, a base of about three storeys with a light band course, and a plain brick side wall to the west.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Height: the records and the game give 12 storeys and 52 m, but the photograph shows a building about as tall as its 16-storey western neighbor. Check before using.",
+    "A 1982 alteration is on record."
+   ]
+  },
+  "49#1": {
+   "address": "452 Fifth Avenue, SW corner of W 40th St (Knox Building)",
+   "storeys": "10 (landmark report 1980: eight and a two-storey mansard); tax record 12",
+   "use": "offices, bank or shop below",
+   "front": "Beaux-Arts. Rusticated limestone up to the 6th storey on Fifth Avenue; on W 40th buff brick laid like rusticated stone above the 2nd, stone corner strips. Large plate glass windows at the street; simple cornice above the ground floor; bold cornice on huge brackets with garlands above the 6th, its railing gone; 7th and 8th storeys as one, with brick piers and lion heads; second cornice; two-storey mansard with rich dormers, three large plain triple windows behind the small ones, crest of torches and eagles.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "name": "Knox Building",
+   "built": "1901-1902",
+   "builtSource": "landmark record (LPC), John H. Duncan",
+   "bins": [
+    "1016047"
+   ],
+   "open": [
+    "The street-level bank front of 1965 is described but not seen in a picture of the 1970s."
+   ],
+   "changes": "1964-1965 made a bank (Republic National Bank): mezzanine out, large glass panes in, three ornamented piers on W 40th replaced by plain rusticated ones.",
+   "extraPhotos": [
+    {
+     "link": "https://s-media.nyc.gov/agencies/lpc/lp/1091.pdf",
+     "archive": "NYC Landmarks Preservation Commission, LP-1091",
+     "callNumber": "LP-1091",
+     "date": "1980",
+     "shows": "description of both fronts six years after 1974",
+     "rights": "City report; reference only"
+    }
+   ]
+  },
+  "49#2": {
+   "address": "Glass tower around the Knox Building, Fifth Avenue and W 39th to W 40th St",
+   "storeys": "29 to 30",
+   "use": "offices",
+   "front": "In the 1980s photograph a new tall glass tower with a curved, finely striped face stands here behind the Knox Building. The buildings of 1974 are not shown.",
+   "confidence": "B",
+   "verdict": "should not exist",
+   "why": "The game has the 122 m glass tower of the 1980s here (games 4241 to 4248 and 4251), because the city data give it the year of the Knox Building beside it. It was begun in 1980 and finished in 1985. In 1974 the Kress store stood at the W 39th St corner, with two smaller buildings between it and the Knox Building.",
+   "bins": [
+    "1016046"
+   ],
+   "gameIds": [
+    4246,
+    4247,
+    4248,
+    4241,
+    4251,
+    4242,
+    4243,
+    4244,
+    4245
+   ],
+   "open": [
+    "Heights and outlines of the buildings of 1974 are not known; they covered this ground."
+   ],
+   "built": "1980-1985",
+   "builtSource": "published history of 452 Fifth Avenue; the city record's 1902 belongs to the Knox Building",
+   "extraPhotos": [
+    {
+     "link": "https://en.wikipedia.org/wiki/452_Fifth_Avenue",
+     "archive": "Wikipedia (summary of the sources it cites)",
+     "callNumber": "-",
+     "date": "read 2026",
+     "shows": "years of the tower, what stood before",
+     "rights": "text only"
+    }
+   ]
+  },
+  "54": {
+   "address": "8 West 40th Street",
+   "storeys": 23,
+   "use": "offices, shops below",
+   "front": "Narrow tall tower: a dark front with horizontal window bands and a smooth light vertical strip, stepping back at the top, over a base with a light stone frame around tall windows.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The records give an alteration in 1987; the front seen may not be that of 1974."
+   ]
+  },
+  "57": {
+   "address": "12 West 40th Street",
+   "storeys": 3,
+   "use": "conference centre",
+   "front": "Plain light limestone front, 4 bays: two upper floors of small windows cut straight into the stone, flat top; tall ground floor with a wide dark entrance, a canopy and a dark name board.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "1980s sign: ... CONFERENCE CENTER (first words not legible)."
+   ]
+  },
+  "58": {
+   "address": "14 West 40th Street",
+   "storeys": 6,
+   "use": "lofts, shop below",
+   "front": "Narrow light stone loft front, 3 bays: five upper floors of dark windows between flat piers with sill bands, a stepped and ornamented parapet; dark shop front under a stone band.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "The game has one invented 5-storey tenement over this and the next lot. This was a narrow 6-storey light stone loft of about 18 m.",
+   "noRecord": true,
+   "gameIds": [
+    3392
+   ],
+   "heightM": 18.3,
+   "open": [
+    "Not in the records' building list; a 1991 demolition filing gives 6 storeys, 60 ft.",
+    "The game building here is one invented block over the later lot 7501."
+   ]
+  },
+  "60": {
+   "address": "16-22 West 40th Street (lot 60)",
+   "storeys": "more than 10 (scaffolded; not countable)",
+   "use": "offices or lofts, under repair",
+   "front": "A tall masonry building covered in scaffolding and sidewalk sheds, with a dark side wall; beside it on the east a light loft of about 7 storeys with full-width multi-pane windows.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "The game has one invented 5-storey tenement of 19 m here. The photograph shows much taller buildings: a loft of about 7 storeys and a tall scaffolded block.",
+   "noRecord": true,
+   "gameIds": [
+    3392
+   ],
+   "open": [
+    "Not in the records' building list, and no storey or height record.",
+    "Whether lot 60 held the scaffolded building, the 7-storey loft, or both is not certain."
+   ]
+  },
+  "66": {
+   "address": "28 West 40th Street",
+   "storeys": 5,
+   "use": "house converted to shops and offices",
+   "front": "Narrow red-brown brick and brownstone house front with a projecting bay over the lower floors, rows of windows above and a cornice with a small top floor; a sidewalk shed with signs covers the ground floor.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Records: 4.5 storeys, altered 1983."
+   ]
+  },
+  "69": {
+   "address": "30-32 West 40th Street (Engineers' Club Building)",
+   "storeys": 12,
+   "use": "club",
+   "front": "Renaissance Revival front, 3 bays: white marble lower floors with tall arched windows, a red brick shaft with light stone trim above, and a decorated top with a deep cornice; dark side wall to the east.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "name": "Engineers' Club Building",
+   "built": "1905-1907",
+   "builtSource": "landmark record (LPC), Whitfield & King"
+  },
+  "70": {
+   "address": "36 West 40th Street",
+   "storeys": "6 (records; the photograph agrees roughly)",
+   "use": "flats or offices",
+   "front": "Dark brown brick front with regular square windows and a black fire escape; flat top; a sidewalk shed hides the ground floor.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "An alteration of 1981 is on record; the game has 7 floors."
+   ]
+  },
+  "71": {
+   "address": "38-40 West 40th Street (American Radiator Building)",
+   "storeys": 23,
+   "use": "offices",
+   "front": "Black brick neo-Gothic tower with rows of small windows, rising from a wider lower block with a dark base of tall openings; setbacks toward the top.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "name": "American Radiator Building",
+   "built": "1923-1924",
+   "builtSource": "landmark record (LPC), Raymond Hood",
+   "open": [
+    "The gilt ornament and the crown cannot be made out in this photograph."
+   ]
+  },
+  "75": {
+   "address": "39th Street front of 50 West 40th Street (lot 75, running through the block)",
+   "storeys": 5,
+   "use": "not certain",
+   "front": "The front taken to be this one, at the edge of the neighbor's photograph, is dark with wide ribbon windows on tall floors.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00841/0018.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 841 lot 18 (neighbor)",
+     "date": "c. 1982-1987",
+     "shows": "the dark front at the left of the picture",
+     "rights": "City of New York; reference only"
+    }
+   ],
+   "open": [
+    "No photograph of its own, and the W 40th St front is not seen.",
+    "The identification rests on position (next west of 35-37 West 39th): check."
+   ]
+  },
+  "80": {
+   "address": "54 West 40th Street",
+   "storeys": 11,
+   "use": "hotel or club, shop below",
+   "front": "Light stone and terra cotta front with a banded rusticated base of tall openings, a grid of paired windows above; flags over the entrance and a hanging sign.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "An alteration of 2012 is on record.",
+    "1980s hanging signs not legible."
+   ]
+  },
+  "81": {
+   "address": "60 West 40th Street",
+   "storeys": "16 (records; the dark photograph agrees roughly)",
+   "use": "offices and lofts",
+   "front": "Tall dark brick block with a close, regular grid of windows, over a light stone base of about three storeys.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "In shadow and behind bare park trees; bays not counted."
+   ]
+  },
+  "85": {
+   "address": "70 West 40th Street",
+   "storeys": 16,
+   "use": "offices and lofts, shops below",
+   "front": "Tall dark brick shaft with a regular grid of wide windows, a small top stage, over a white base of about three storeys.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "An alteration of 1988 is on record."
+   ]
+  },
+  "89": {
+   "address": "80 West 40th Street, SE corner of Sixth Avenue (Bryant Park Studios)",
+   "storeys": "about 11 (photograph; tax record 10, the game 14)",
+   "use": "studios and offices, shops below",
+   "front": "Beaux-Arts corner building of tan brick and light terra cotta: banded stone base with arched openings, large studio windows between piers, band cornices and a steep top stage.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "name": "Bryant Park Studios",
+   "built": "1900-1901",
+   "builtSource": "landmark record (LPC), Charles A. Rich",
+   "open": [
+    "The game has 14 floors at 52 m; the photograph shows about 11."
+   ]
+  },
+  "91#1": {
+   "address": "1052 Sixth Avenue",
+   "storeys": 5,
+   "use": "hardware shop, floors above",
+   "front": "Light painted masonry front, 3 bays: a top floor of small square-headed windows, two floors of arched windows with hood mouldings, a wide shop window on the second floor and a hardware shop below; flat top.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "The game has one invented tenement over Nos. 1050 and 1052. No. 1052 was a narrow 5-storey house of about 17 m with arched windows (demolition filing: 5 storeys, 55 ft).",
+   "bins": [
+    "1080747"
+   ],
+   "open": [
+    "1980s sign: CENTRAL HARDWARE."
+   ]
+  },
+  "91#2": {
+   "address": "1050 Sixth Avenue",
+   "storeys": 4,
+   "use": "shops, floors above",
+   "front": "Light painted front, 2-3 bays of plain double-hung windows under a bracketed cornice; wide second-floor window and an awning over the shop. Only part shows at the right of the photograph.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "The game has one invented 5-storey tenement over Nos. 1050 and 1052. No. 1050 was a separate house of 4 storeys with a bracketed cornice, lower than its neighbor.",
+   "bins": [
+    "1080746"
+   ],
+   "heightM": 14.5,
+   "open": [
+    "Seen only in part."
+   ]
+  },
+  "7502": {
+   "address": "24 West 40th Street",
+   "storeys": "17 (records; the top is not seen)",
+   "use": "offices or lofts",
+   "front": "Tall light masonry building with a grid of large windows, seen in part beside the neighbor's front.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00841/0066.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 841 lot 66 (neighbor)",
+     "date": "c. 1982-1987",
+     "shows": "part of the front at the left",
+     "rights": "City of New York; reference only"
+    },
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00841/0060.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 841 lot 60 (neighbor)",
+     "date": "c. 1982-1987",
+     "shows": "possibly behind the scaffolding",
+     "rights": "City of New York; reference only"
+    }
+   ],
+   "open": [
+    "No photograph of its own (condominium lot).",
+    "Seen only in part; the scaffolded building in the lot 60 photograph may be this one."
+   ]
+  },
+  "49#3": {
+   "address": "Fifth Avenue, NW corner of W 39th St",
+   "name": "S. H. Kress store",
+   "storeys": "8, two more added at some time (published history; not checked)",
+   "use": "department store until 1977",
+   "front": "Art Deco: granite walls, glass at the street; at the opening black marble panels, carved limestone crests and brass doors.",
+   "built": "mid-1930s",
+   "builtSource": "published history of 452 Fifth Avenue",
+   "confidence": "D",
+   "verdict": "missing",
+   "why": "Where the game has the later glass tower, the big Kress store stood in 1974, still open. It closed in 1977 and was replaced by the tower.",
+   "noRecord": true,
+   "photos1980s": false,
+   "noMass": "Outline and height not known.",
+   "extraPhotos": [
+    {
+     "link": "https://en.wikipedia.org/wiki/452_Fifth_Avenue",
+     "archive": "Wikipedia (summary of the sources it cites)",
+     "callNumber": "-",
+     "date": "read 2026",
+     "shows": "description of the Kress store",
+     "rights": "text only"
+    }
+   ],
+   "open": [
+    "A picture, the height and the outline are needed.",
+    "Two smaller buildings stood between Kress and the Knox Building (published history): nothing known about them."
+   ]
+  }
+ }
+}

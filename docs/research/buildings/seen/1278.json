@@ -1,0 +1,138 @@
+{
+ "intro": "Fifth to Vanderbilt Avenue, E 43rd to E 44th St: 9 records. **333 Madison was the Biltmore Hotel in 1974**; the game has the block as rebuilt in 1981-1984.",
+ "checkedBy": "a helper; the research lead checked the corners, the wrong and missing buildings that have a photograph, and at least a tenth of the rest",
+ "worst": [
+  20
+ ],
+ "seen": {
+  "1": {
+   "address": "521 Fifth Avenue, NE corner of E 43rd St",
+   "storeys": 38,
+   "use": "offices, shops",
+   "front": "Light brick setback skyscraper: base of about four storeys with wide windows between stone piers, shaft of small paired windows, many setbacks near the top and a slender upper tower.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Storeys not counted.",
+    "Tax record says altered 2019: the lower floors today may differ."
+   ]
+  },
+  "8": {
+   "address": "3 East 43rd Street",
+   "storeys": 7,
+   "use": "institution (city record: civic)",
+   "front": "Light stone front: two round-arched doorways with blue canopies in a rusticated base, above it three very tall dark window strips between piers with a narrow column of small windows each side, a top floor with oval windows.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Floors behind the tall window strips make the count uncertain (about 7 to 8 levels)."
+   ]
+  },
+  "14": {
+   "address": "340 Madison Avenue, west side between E 43rd and E 44th Sts",
+   "storeys": 22,
+   "use": "offices, shops",
+   "front": "Big light masonry block: base of about five storeys with large windows between piers under a cornice, shaft of regular small paired windows, setbacks at the top; shop fronts all along.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "A filing of 2003 raised it from 21 to 22 storeys (230 to 285 ft) and the front was rebuilt then; the game's 81.8 m and the record's 81.7 m may be before or after: check.",
+    "In 1974 it had 21 storeys by that filing."
+   ]
+  },
+  "20": {
+   "address": "333-335 Madison Avenue, whole block E 43rd to E 44th St, Madison to Vanderbilt Avenue",
+   "storeys": "23 to 26 (sources differ)",
+   "use": "hotel, shops at the street since 1924",
+   "front": "Hotel of 1913 by Warren & Wetmore: granite at the street, limestone and brick on the lower storeys, long brick shaft, light terracotta crown above the 21st storey. The lowest four storeys fill the whole block; above them a U with its light court open to the east, to Vanderbilt Avenue and Grand Central. Main entrance on E 43rd St.",
+   "confidence": "D",
+   "verdict": "wrong front",
+   "open": [
+    "No photograph of the 1970s yet.",
+    "Upper storeys may have changed in the 1950s, when rooms were added on the top floor."
+   ],
+   "name": "Biltmore Hotel",
+   "built": "1913",
+   "builtSource": "published history of the hotel; city record 1914",
+   "heightM": 93,
+   "why": "In 1974 this was the Biltmore Hotel. It was closed in August 1981, stripped to its steel and reopened in 1984 as an office tower in brown granite, with the open side of the U closed. The game must show a brick and stone hotel, open to the east above the fourth storey, not today's closed block.",
+   "photos1980s": false,
+   "extraPhotos": [
+    {
+     "link": "https://en.wikipedia.org/wiki/New_York_Biltmore_Hotel",
+     "archive": "Wikipedia (summary of the sources it cites)",
+     "callNumber": "-",
+     "date": "read 2026",
+     "shows": "description and rebuilding",
+     "rights": "text only"
+    },
+    {
+     "link": "https://80snyc.bdon.org/photos/1/01278/0020.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 1278 lot 20",
+     "date": "c. 1983-1987",
+     "shows": "only the rebuilt dark granite and glass building: do not use for 1974",
+     "rights": "City of New York; reference only"
+    }
+   ]
+  },
+  "62": {
+   "address": "14 East 44th Street",
+   "storeys": 6,
+   "use": "shop, floors above",
+   "front": "Narrow ornate light stone front, 3 bays: shop with a sign band, wide second-floor windows, a floor of three round arches with a clock in the middle one, a balustraded cornice, then two floors of hooded windows.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The tax record says 5 storeys, the game has 6; the top edge is partly cut off.",
+    "1980s sign: Chipp."
+   ]
+  },
+  "63": {
+   "address": "12 East 44th Street",
+   "storeys": "8 by the records; 7 levels counted",
+   "use": "offices",
+   "front": "Narrow light stone front: a big arched opening at the ground, above it a regular stack of three-part windows, one group to each floor.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The top of the front is partly cut off."
+   ]
+  },
+  "64": {
+   "address": "10 East 44th Street",
+   "storeys": 8,
+   "use": "offices, shop",
+   "front": "Narrow light stone front framing one very tall arched window filled with dark metal glazing over several floors, small windows in the top storey; dark stone shop front.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "1980s sign on the shop, not certain: Thomas."
+   ]
+  },
+  "65": {
+   "address": "6-8 East 44th Street",
+   "storeys": "about 11 counted; 14 by the records",
+   "use": "offices or club",
+   "front": "Brown brick front: tall light stone base with broad piers and a cornice, above it rows of windows, single at the sides and grouped in threes in the middle, up to a light top cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Fewer floors can be counted (about 11) than the record's 14.",
+    "Tax record says altered 1989."
+   ]
+  },
+  "69": {
+   "address": "529 Fifth Avenue, SE corner of E 44th St",
+   "storeys": 19,
+   "use": "offices, bank at the base",
+   "front": "Postwar office block: a close grid of light metal and dark glass over a two-storey base, stepping back in several tiers at the top.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Tax record says altered 2016: today's front may not be the one photographed.",
+    "1980s bank sign over the base, not readable for certain."
+   ]
+  }
+ }
+}

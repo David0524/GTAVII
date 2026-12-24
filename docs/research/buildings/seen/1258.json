@@ -1,0 +1,115 @@
+{
+ "intro": "W 42nd to W 43rd St, Sixth to Fifth Avenue: 8 entries, 7 seen in their own 1980s photographs and one small 2-storey footprint on lot 9 not seen. No game building here is invented; the main caution is that 47-65 West 42nd shows a glass front of 1980, later than the game's year.",
+ "checkedBy": "a helper; the research lead checked the corners, the wrong and missing buildings that have a photograph, and at least a tenth of the rest",
+ "worst": [
+  1,
+  9,
+  40
+ ],
+ "seen": {
+  "1": {
+   "address": "47-65 West 42nd Street, NE corner of Sixth Avenue",
+   "storeys": 15,
+   "use": "offices",
+   "front": "As photographed: a flat glass curtain wall in a fine light metal grid over the whole 42nd Street front, with a darker side face on Sixth Avenue and a flat top. The ground floor is not seen.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "DO NOT copy the glass front for 1974.",
+    "The glass front agrees with the alteration of 1980 on record, so it is later than 1974 and should not be built for 1974; the earlier front of this 1906 building is not seen.",
+    "Floors cannot be counted surely from the glass grid; 15 is the record's number."
+   ]
+  },
+  "9#1": {
+   "address": "1114 Sixth Avenue (41 West 42nd Street), the tower running from W 42nd to W 43rd St",
+   "storeys": "47 (tax record; the game has 64 floors at 192 m; not countable)",
+   "use": "offices",
+   "front": "Very tall slab of light stone and dark glass in thin, even horizontal and vertical bands, flat top; the face on the street sweeps outward toward the bottom.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "bins": [
+    "1034196"
+   ],
+   "open": [
+    "The lot 9 photograph is narrow, hazy at the top and black at the foot; the curved base is only partly clear.",
+    "The game has 64 floors; the tax record says 47. Height (191 m) agrees."
+   ]
+  },
+  "9#2": {
+   "address": "Small building on lot 9 near W 43rd St and Sixth Avenue",
+   "storeys": "2 (records; not seen)",
+   "use": "not known",
+   "front": null,
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "bins": [
+    "1089022"
+   ],
+   "photos1980s": false,
+   "open": [
+    "The small 6 m footprint cannot be made out in the photograph."
+   ]
+  },
+  "18": {
+   "address": "29 West 42nd Street",
+   "storeys": "17 (records; the photograph agrees roughly)",
+   "use": "offices, shops below",
+   "front": "Narrow tall front of light stone or terra cotta, about 5 windows wide between continuous slim piers, over a base of about three storeys with wide windows; two ornamented top stages with a projecting cornice band.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Alterations of 1981 and 1997 are on record; the lower floors may differ from 1974."
+   ]
+  },
+  "21": {
+   "address": "11 West 42nd Street",
+   "storeys": 33,
+   "use": "offices, shops below",
+   "front": "Large light masonry office block with a dense, regular grid of windows, stepping back toward the top, with a carved or arched entrance at street level.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Seen through bare trees from Bryant Park side of the street; storeys not countable, 33 is the record's number."
+   ]
+  },
+  "34": {
+   "address": "500 Fifth Avenue, NW corner of W 42nd St",
+   "storeys": 58,
+   "use": "offices, shops below",
+   "front": "Art Deco tower of light buff stone and brick with continuous vertical window strips: broad lower blocks stepping back in several stages to a slim shaft with a rounded-looking top.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "name": "500 Fifth Avenue",
+   "built": "1929-1931",
+   "builtSource": "landmark record (LPC), Shreve, Lamb & Harmon",
+   "open": [
+    "Storeys are the record's; the photograph shows the tower from far off and the street front only in part."
+   ]
+  },
+  "40": {
+   "address": "510 Fifth Avenue, SW corner of W 43rd St (Manufacturers Trust Company Building)",
+   "storeys": 5,
+   "use": "bank",
+   "front": "Low glass box on both streets: full curtain wall of clear glass in thin bright metal frames, a very tall glazed lower level with an open interior, upper floors behind, and a set-back top floor under a flat roof.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "name": "Manufacturers Trust Company Building",
+   "built": "1953-1954",
+   "builtSource": "landmark record (LPC), Skidmore, Owings & Merrill",
+   "open": [
+    "The game has 8 floors at 23.4 m; the photograph shows about 4 glazed levels and a set-back top floor."
+   ]
+  },
+  "42": {
+   "address": "4 West 43rd Street",
+   "storeys": 7,
+   "use": "not certain (club or institution)",
+   "front": "Long masonry front in a Renaissance style: banded stone base of two storeys with a central doorway under a small hood, rows of regular windows with stone surrounds above, and a heavy cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Seen at a steep angle; bays not counted."
+   ]
+  }
+ }
+}

@@ -1,0 +1,163 @@
+{
+ "note": "Block 841: what stood there in 1974 instead of the invented buildings. Metres above the sidewalk, rings in world x, z. \"replaces\" lists every game building on the same ground. \"remove\" lists game buildings to take away; \"certain\" false means the lot is known to be open only from a 1980s photograph, and 1974 is not proven.",
+ "source": "docs/research/buildings/841.json",
+ "remove": [
+  {
+   "id": 4241,
+   "certain": true,
+   "why": "The game has the 122 m glass tower of the 1980s here (games 4241 to 4248 and 4251), because the city data give it the year of the Knox Building beside it. It was begun in 1980 and finished in 1985. In 1974 the Kress store stood at the W 39th St corner, with two smaller buildings between it and the Knox Building."
+  },
+  {
+   "id": 4242,
+   "certain": true,
+   "why": "The game has the 122 m glass tower of the 1980s here (games 4241 to 4248 and 4251), because the city data give it the year of the Knox Building beside it. It was begun in 1980 and finished in 1985. In 1974 the Kress store stood at the W 39th St corner, with two smaller buildings between it and the Knox Building."
+  },
+  {
+   "id": 4243,
+   "certain": true,
+   "why": "The game has the 122 m glass tower of the 1980s here (games 4241 to 4248 and 4251), because the city data give it the year of the Knox Building beside it. It was begun in 1980 and finished in 1985. In 1974 the Kress store stood at the W 39th St corner, with two smaller buildings between it and the Knox Building."
+  },
+  {
+   "id": 4244,
+   "certain": true,
+   "why": "The game has the 122 m glass tower of the 1980s here (games 4241 to 4248 and 4251), because the city data give it the year of the Knox Building beside it. It was begun in 1980 and finished in 1985. In 1974 the Kress store stood at the W 39th St corner, with two smaller buildings between it and the Knox Building."
+  },
+  {
+   "id": 4245,
+   "certain": true,
+   "why": "The game has the 122 m glass tower of the 1980s here (games 4241 to 4248 and 4251), because the city data give it the year of the Knox Building beside it. It was begun in 1980 and finished in 1985. In 1974 the Kress store stood at the W 39th St corner, with two smaller buildings between it and the Knox Building."
+  },
+  {
+   "id": 4246,
+   "certain": true,
+   "why": "The game has the 122 m glass tower of the 1980s here (games 4241 to 4248 and 4251), because the city data give it the year of the Knox Building beside it. It was begun in 1980 and finished in 1985. In 1974 the Kress store stood at the W 39th St corner, with two smaller buildings between it and the Knox Building."
+  },
+  {
+   "id": 4247,
+   "certain": true,
+   "why": "The game has the 122 m glass tower of the 1980s here (games 4241 to 4248 and 4251), because the city data give it the year of the Knox Building beside it. It was begun in 1980 and finished in 1985. In 1974 the Kress store stood at the W 39th St corner, with two smaller buildings between it and the Knox Building."
+  },
+  {
+   "id": 4248,
+   "certain": true,
+   "why": "The game has the 122 m glass tower of the 1980s here (games 4241 to 4248 and 4251), because the city data give it the year of the Knox Building beside it. It was begun in 1980 and finished in 1985. In 1974 the Kress store stood at the W 39th St corner, with two smaller buildings between it and the Knox Building."
+  },
+  {
+   "id": 4251,
+   "certain": true,
+   "why": "The game has the 122 m glass tower of the 1980s here (games 4241 to 4248 and 4251), because the city data give it the year of the Knox Building beside it. It was begun in 1980 and finished in 1985. In 1974 the Kress store stood at the W 39th St corner, with two smaller buildings between it and the Knox Building."
+  }
+ ],
+ "buildings": [
+  {
+   "building": 3941,
+   "new": false,
+   "replaces": [
+    3941
+   ],
+   "lot": "841/91",
+   "name": null,
+   "address": "1052 Sixth Avenue",
+   "built": 1900,
+   "storeys": 5,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 17.1,
+     "ring": [
+      [
+       -288.2,
+       -1358.8
+      ],
+      [
+       -288.2,
+       -1353.1
+      ],
+      [
+       -311.6,
+       -1353
+      ],
+      [
+       -318.4,
+       -1353
+      ],
+      [
+       -318.4,
+       -1358.7
+      ],
+      [
+       -314.4,
+       -1358.7
+      ],
+      [
+       -288.2,
+       -1358.8
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900104,
+   "new": true,
+   "replaces": [
+    3941
+   ],
+   "lot": "841/91",
+   "name": null,
+   "address": "1050 Sixth Avenue",
+   "built": 1900,
+   "storeys": 4,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 14.5,
+     "ring": [
+      [
+       -288.2,
+       -1353.1
+      ],
+      [
+       -288.1,
+       -1349.4
+      ],
+      [
+       -288.1,
+       -1346.5
+      ],
+      [
+       -308,
+       -1346.5
+      ],
+      [
+       -318.3,
+       -1346.4
+      ],
+      [
+       -318.4,
+       -1353
+      ],
+      [
+       -311.6,
+       -1353
+      ],
+      [
+       -288.2,
+       -1353.1
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

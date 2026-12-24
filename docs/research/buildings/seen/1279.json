@@ -1,0 +1,229 @@
+{
+ "intro": "Fifth to Vanderbilt Avenue, E 44th to E 45th St: 15 entries (14 records and one house the records do not list). **The game has nothing on the east side of Madison, where three office towers and a narrow house stood, and an invented 12-storey loft stands at No. 5 East 44th.**",
+ "checkedBy": "a helper; the research lead checked the corners, the wrong and missing buildings that have a photograph, and at least a tenth of the rest",
+ "worst": [
+  23,
+  7,
+  25
+ ],
+ "seen": {
+  "1": {
+   "address": "531 Fifth Avenue, NE corner of E 44th St",
+   "storeys": 36,
+   "use": "offices, shops",
+   "front": "Setback tower: light stone base of about four storeys with small square windows and a band of narrow openings under a cornice, above it a tan brick shaft with regular windows, stepping back to a slender light upper tower.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Storeys not counted; the top is faint."
+   ]
+  },
+  "6": {
+   "address": "3 East 44th Street",
+   "storeys": 6,
+   "use": "offices, garage or service entrance below",
+   "front": "Narrow dark brown brick front with one wide metal window in several lights on each floor over stone sills; a roll-down shutter at street level.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The top and the ground floor are partly cut off or hidden by a truck."
+   ]
+  },
+  "7": {
+   "address": "5 East 44th Street",
+   "storeys": 6,
+   "use": "shops, floors above",
+   "front": "Probably the tan brick house on the left of the photograph: shop front, two floors with wide awning windows, two floors of three windows each under a light cornice line, and a set back top floor.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "The game has an invented 12-storey loft of 43.2 m. The house here was 23.2 m, about six storeys.",
+   "open": [
+    "The photograph shows two buildings; the one on the right is white, taller, with a round-arched doorway and canopy. That the tan one is No. 5 follows from the record's height, not from the caption.",
+    "A demolition filing of 2007 reads '27 st 64 ft', which looks wrong.",
+    "The record has no year of building; standing in 1974 is taken from the 1980s photograph."
+   ]
+  },
+  "9": {
+   "address": "7 East 44th Street",
+   "storeys": 18,
+   "use": "offices",
+   "front": "Dark brick slab with vertical bays of paired windows between piers, on a light stone base of about three storeys with a tall round-arched doorway at the east side.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The photograph is dark. Storeys not counted exactly."
+   ]
+  },
+  "17": {
+   "address": "346 Madison Avenue, NW corner of E 44th St",
+   "storeys": 11,
+   "use": "store, offices",
+   "front": "Light stone base of about four storeys with single windows and columns at the entrance, a brown brick shaft with regular paired windows, and ornate light top storeys.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "About 11 or 12 floors can be made out; records say 11.",
+    "Tax record says altered 1989."
+   ]
+  },
+  "23#1": {
+   "address": "347 Madison Avenue, SE corner of E 45th St",
+   "storeys": 20,
+   "use": "offices, shops",
+   "front": "Light stone base of about five storeys with wide windows between piers and a cornice, above it a tan brick tower with small single windows in regular rows.",
+   "confidence": "C",
+   "verdict": "missing",
+   "why": "The game has nothing here. A corner office tower of about 20 storeys (record 81.7 m) stood here until about 2022.",
+   "bins": [
+    "1035376"
+   ],
+   "photos1980s": false,
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/01279/0048.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 1279 lot 48",
+     "date": "c. 1982-1987",
+     "shows": "347 Madison from the corner",
+     "rights": "City of New York; reference only"
+    }
+   ],
+   "open": [
+    "The record's year 1960 does not fit the look of the building.",
+    "The demolition filing says 20 storeys, 200 ft (61 m); the record gives 81.7 m.",
+    "Photograph captioned as old lot 48, now part of lot 23."
+   ]
+  },
+  "23#2": {
+   "address": "343-345 Madison Avenue",
+   "storeys": "about 16 seen",
+   "use": "offices, shops",
+   "front": "Dark brick shaft with close rows of windows over a light stone base of about four storeys, narrower than the corner buildings; shop fronts and signs below.",
+   "confidence": "C",
+   "verdict": "missing",
+   "why": "The game has nothing here. A mid-block office building of 56.4 m stood here until about 2023.",
+   "bins": [
+    "1035371"
+   ],
+   "shows": "street front, color",
+   "open": [
+    "Storeys are counted at a slant: about 16.",
+    "1980s signs at the base, not readable."
+   ]
+  },
+  "23#3": {
+   "address": "341 Madison Avenue, NE corner of E 44th St",
+   "storeys": 19,
+   "use": "offices, bank or shops",
+   "front": "Narrow on Madison, long on 44th Street: light stone base of about five storeys with tall windows and a cornice, above it a tan brick shaft with single windows.",
+   "confidence": "C",
+   "verdict": "missing",
+   "why": "The game has nothing here. A corner office tower of 19 storeys (record 72.2 m) stood here until about 2023.",
+   "bins": [
+    "1035372"
+   ],
+   "photos1980s": false,
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/01279/0024.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 1279 lot 24",
+     "date": "c. 1982-1987",
+     "shows": "341 Madison from the corner",
+     "rights": "City of New York; reference only"
+    }
+   ],
+   "open": [
+    "The demolition filing says 19 storeys, 200 ft (61 m); the record gives 72.2 m.",
+    "Storeys not counted."
+   ]
+  },
+  "25": {
+   "address": "47 East 44th Street",
+   "storeys": 6,
+   "use": "bar or club below, floors above",
+   "front": "Narrow dark brick or brownstone house, 3 bays: a low front with a door and barred window, a floor of three windows with signs, then three floors of double-hung windows.",
+   "confidence": "C",
+   "verdict": "missing",
+   "why": "The game has nothing here. A narrow house of about six storeys stood between the Madison Avenue buildings and the Yale Club.",
+   "noRecord": true,
+   "open": [
+    "The city records list no building for this lot; outline and height are not known.",
+    "The top edge is cut off: 6 levels seen.",
+    "1980s signs on the lower floors, not readable."
+   ]
+  },
+  "28": {
+   "address": "50 Vanderbilt Avenue, NW corner of E 44th St",
+   "storeys": 22,
+   "use": "club house",
+   "front": "Light stone base of several storeys with round-arched windows at the street and tall windows above a cornice, a plain tall shaft of single windows in light brick or stone, and a top with a deep cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "name": "Yale Club of New York City",
+   "built": "1913-1915",
+   "builtSource": "landmark database (LPC)",
+   "open": [
+    "Storeys not counted."
+   ]
+  },
+  "45": {
+   "address": "52 Vanderbilt Avenue, SW corner of E 45th St",
+   "storeys": 20,
+   "use": "offices, shops",
+   "front": "Light stone base of about seven storeys with regular single and paired windows under a cornice with a band of attic windows, then a tall light shaft rising above.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The top is not in the photograph."
+   ]
+  },
+  "57": {
+   "address": "352 Madison Avenue, SW corner of E 45th St",
+   "storeys": 25,
+   "use": "offices, shops",
+   "front": "Dark brick setback tower on a light stone base of tall piers and large dark windows, with two storeys of small windows in a light band above the base.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The game treats this as a 1963 building; the photograph shows a prewar brick tower.",
+    "Tax record says altered 2001: today's front is probably not this one.",
+    "Storeys not counted."
+   ]
+  },
+  "63": {
+   "address": "10 East 45th Street",
+   "storeys": 4,
+   "use": "institution or shop",
+   "front": "Low light stone front: three very tall windows divided by fine glazing bars, a plain attic with a round medallion in the middle and slot openings, a small pedimented doorway between two wide openings.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The game has 5 floors at 16.5 m; the front reads as about 4."
+   ]
+  },
+  "65": {
+   "address": "6-8 East 45th Street",
+   "storeys": 19,
+   "use": "offices",
+   "front": "Light gray masonry slab with vertical rows of single windows between flat piers; dark lower floors.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The photograph is dim: base and top cannot be read.",
+    "Tax record says altered 1987."
+   ]
+  },
+  "69": {
+   "address": "545 Fifth Avenue, SE corner of E 45th St",
+   "storeys": 13,
+   "use": "offices, shops",
+   "front": "Light stone or terracotta block with a rounded corner, many small single and paired windows and a projecting cornice; two-storey base of shops with dark fronts.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Tax record says altered 1985."
+   ]
+  }
+ }
+}

@@ -1,0 +1,765 @@
+[
+ {
+  "lot": "1-01275-0001",
+  "lotToday": [
+   1
+  ],
+  "bin": [],
+  "gameId": [
+   1590
+  ],
+  "address": "461-469 Fifth Avenue, NE corner of E 40th St",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 11,
+  "footprint": [
+   {
+    "areaM2": null,
+    "outline": [
+     [
+      -7.7,
+      -1423.1
+     ],
+     [
+      20.5,
+      -1423.4
+     ],
+     [
+      20.5,
+      -1395.5
+     ],
+     [
+      -7.7,
+      -1395.4
+     ]
+    ],
+    "from": "ASSUMED: the main part of today's lot"
+   }
+  ],
+  "use": "offices, shops",
+  "front": "Large light masonry corner block: regular rows of single windows on both fronts, the top two storeys drawn together in tall round-headed arches under a projecting cornice, a plain stone band and shop fronts at the bottom.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01275/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1275 lot 1",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The city records list only the 1988 building on this lot.",
+   "11 storeys counted at a slant, so about; height is estimated from that.",
+   "The outline is assumed."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented 5-storey tenement of 18.7 m on this corner. A big light masonry office block of about 11 storeys stood here."
+ },
+ {
+  "lot": "1-01275-0008",
+  "lotToday": null,
+  "bin": [
+   "1081143"
+  ],
+  "gameId": [
+   1470
+  ],
+  "address": "7 East 40th Street",
+  "name": null,
+  "built": 1913,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 69.2,
+  "storeys": 18,
+  "footprint": "as in the game",
+  "use": "offices, shops",
+  "front": "Light stone or terracotta tower front with narrow bays of single and paired windows and ornament near the top, above a two-storey dark shop base with a large upper window.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01275/0008.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1275 lot 8",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Storeys not counted exactly."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01275-0008",
+  "lotToday": null,
+  "bin": [
+   "1081144"
+  ],
+  "gameId": [
+   1644
+  ],
+  "address": "7 East 40th Street, low part west of the tower",
+  "name": null,
+  "built": 1913,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 12.2,
+  "storeys": 3,
+  "footprint": "as in the game",
+  "use": "not known",
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [],
+  "confidence": "D",
+  "openQuestions": [
+   "The photograph of the lot shows the tower; this low part cannot be told apart from the walls beside it."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01275-0011",
+  "lotToday": null,
+  "bin": [
+   "1035314"
+  ],
+  "gameId": [
+   3158
+  ],
+  "address": "13 East 40th Street",
+  "name": null,
+  "built": 1915,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 21.5,
+  "storeys": 6,
+  "footprint": "as in the game",
+  "use": "house converted to offices or shop",
+  "front": "Narrow light stone house, 3 bays: shop floor, a tall wide dark second-floor window, two floors of double-hung windows with a small iron balcony, a low attic floor under a deep projecting tiled roof edge.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01275/0011.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1275 lot 11",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Five window levels are visible; the records say 6 (the tall window may be two floors)."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01275-0012",
+  "lotToday": null,
+  "bin": [
+   "1035315"
+  ],
+  "gameId": [
+   1141
+  ],
+  "address": "15-17 East 40th Street",
+  "name": null,
+  "built": 1913,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 46.5,
+  "storeys": 12,
+  "footprint": "as in the game",
+  "use": "offices",
+  "front": "Light stone front with single and paired windows in regular rows, a band of round-arched windows under the cornice; two-storey dark base with long office windows.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01275/0012.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1275 lot 12",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Tax record says altered 2013."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01275-0014",
+  "lotToday": null,
+  "bin": [
+   "1035316"
+  ],
+  "gameId": [
+   2550
+  ],
+  "address": "284 Madison Avenue, NW corner of E 40th St",
+  "name": null,
+  "built": 1918,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 89.6,
+  "storeys": 23,
+  "footprint": "as in the game",
+  "use": "offices, shops",
+  "front": "Slim tower with a dark brick shaft of closely set windows on a light stone base of about five storeys with tall piers and arched openings at the street.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01275/0014.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1275 lot 14",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Storeys not counted to the top."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01275-0016",
+  "lotToday": null,
+  "bin": [
+   "1035317"
+  ],
+  "gameId": [
+   1708
+  ],
+  "address": "290 Madison Avenue",
+  "name": null,
+  "built": 1951,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 22.7,
+  "storeys": 6,
+  "footprint": "as in the game",
+  "use": "offices, shops",
+  "front": "Postwar front of light stone or brick in five continuous ribbon-window bands, shop floor with wide glass and awnings; no cornice.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01275/0016.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1275 lot 16",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s signs on the shop awnings, not readable for certain."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01275-0023",
+  "lotToday": null,
+  "bin": [
+   "1035318"
+  ],
+  "gameId": [
+   1805
+  ],
+  "address": "285-293 Madison Avenue, NE corner of E 40th St",
+  "name": null,
+  "built": 1926,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 102.6,
+  "storeys": 25,
+  "footprint": "as in the game",
+  "use": "offices, shops",
+  "front": "Light stone base of about four storeys with shops, above it a tall dark brick shaft filled with a tight grid of windows, stepping in near the top.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01275/0023.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1275 lot 23",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Storeys not counted to the top.",
+   "Tax record says altered 2013: today's front may not be the one photographed."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01275-0027",
+  "lotToday": null,
+  "bin": [
+   "1035319"
+  ],
+  "gameId": [
+   4529,
+   4531
+  ],
+  "address": "100 Park Avenue, west side between E 40th and E 41st Sts",
+  "name": null,
+  "built": 1950,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 145.2,
+  "storeys": 36,
+  "footprint": "as in the game",
+  "use": "offices, bank at the corner",
+  "front": "Only the base is seen: ground floor of tall dark glass between square light stone piers under a broad light band; above it upright strips of metal windows between light piers.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01275/0027.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1275 lot 27",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The tower is not in the photograph.",
+   "1980s sign: Chemical Bank.",
+   "From general knowledge, not checked: the tower was re-clad in the 2000s."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01275-0044",
+  "lotToday": null,
+  "bin": [
+   "1035320"
+  ],
+  "gameId": [
+   1819
+  ],
+  "address": "50-54 East 41st Street",
+  "name": "Chemists' Club",
+  "built": "1910",
+  "builtSource": "city footprint record",
+  "demolished": null,
+  "heightM": 63.4,
+  "storeys": 14,
+  "footprint": "as in the game",
+  "use": "club house",
+  "front": "Gray stone Beaux-Arts front: rusticated lower floors with red awnings and flags, richly framed tall windows, a heavy cornice part way up and more floors above to a second cornice.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01275/0044.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1275 lot 44",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The top of the building is not in the photograph; storeys not counted.",
+   "Tax record says altered 1999 and 2023."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01275-0050",
+  "lotToday": null,
+  "bin": [
+   "1035321"
+  ],
+  "gameId": [
+   4421,
+   5712
+  ],
+  "address": "295-297 Madison Avenue, SE corner of E 41st St",
+  "name": "Lefcourt Colonial Building",
+  "built": 1929,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 164.1,
+  "storeys": 45,
+  "footprint": "as in the game",
+  "use": "offices",
+  "front": "Skyscraper with a stone base of tall round-arched openings and columns under two cornice bands, above it a dark brick shaft with light corner piers, stepping back higher up.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01275/0050.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1275 lot 50",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The photograph is very dark and shows only the lower third or so."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01275-0059",
+  "lotToday": null,
+  "bin": [
+   "1035322"
+  ],
+  "gameId": [
+   3047
+  ],
+  "address": "292-298 Madison Avenue, SW corner of E 41st St",
+  "name": null,
+  "built": 1923,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 103,
+  "storeys": 24,
+  "footprint": "as in the game",
+  "use": "offices, shops",
+  "front": "Corner tower: stone base of tall arches under a cornice, brown brick shaft with light piers and regular windows, a second cornice, then ornate light terracotta top storeys with a parapet; dark shop fronts.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01275/0059.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1275 lot 59",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Storeys not counted exactly.",
+   "Tax record says altered 1990."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01275-0060",
+  "lotToday": null,
+  "bin": [
+   "1035323"
+  ],
+  "gameId": [
+   41
+  ],
+  "address": "22 East 41st Street",
+  "name": null,
+  "built": 1920,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 15.4,
+  "storeys": "4 by the tax record (game 5); at least 4 seen",
+  "footprint": "as in the game",
+  "use": "shop, floors above",
+  "front": "Narrow white front, 3 bays of wide grouped windows with small panes, awnings at the second floor, wood-and-brass colored shop front.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01275/0060.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1275 lot 60",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The top of the front is cut off: there may be a floor above the cornice."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01275-0061",
+  "lotToday": null,
+  "bin": [
+   "1035324"
+  ],
+  "gameId": [
+   3711
+  ],
+  "address": "18 East 41st Street",
+  "name": null,
+  "built": "1912-1914",
+  "builtSource": "landmark database (LPC)",
+  "demolished": null,
+  "heightM": 81.1,
+  "storeys": 22,
+  "footprint": "as in the game",
+  "use": "offices",
+  "front": "White terracotta neo-Gothic tower: narrow continuous piers with small windows between them running up the whole shaft, a base of tall glazed bays.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01275/0061.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1275 lot 61",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01275-0063",
+  "lotToday": null,
+  "bin": [
+   "1035325"
+  ],
+  "gameId": [
+   601
+  ],
+  "address": "16 East 41st Street",
+  "name": null,
+  "built": 1920,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 23.5,
+  "storeys": 6,
+  "footprint": "as in the game",
+  "use": "club or restaurant below, offices",
+  "front": "Light stone front, 3 bays: a dark stone lower part with three tall round arches and a striped canopy at the door, a cornice, upper floors of single double-hung windows, a second cornice and a small top floor.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01275/0063.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1275 lot 63",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Floor count depends on counting the arched base as two."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01275-0064",
+  "lotToday": null,
+  "bin": [
+   "1035326"
+  ],
+  "gameId": [
+   2886
+  ],
+  "address": "8-14 East 41st Street",
+  "name": null,
+  "built": 1926,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 68.9,
+  "storeys": 17,
+  "footprint": "as in the game",
+  "use": "offices, shops",
+  "front": "Stone base with tall upright piers and dark bays under a cornice, above it a plain light brick slab with regular rows of single windows, set back towards the top.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01275/0064.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1275 lot 64",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Tax record says altered 1983."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01275-0066",
+  "lotToday": null,
+  "bin": [
+   "1035327"
+  ],
+  "gameId": [
+   1421
+  ],
+  "address": "8 East 41st Street",
+  "name": null,
+  "built": 1921,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 26.9,
+  "storeys": 8,
+  "footprint": "as in the game",
+  "use": "offices",
+  "front": "Narrow light stone front with a wide metal window of four lights on each upper floor, over a tall dark stone door surround two storeys high.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01275/0066.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1275 lot 66",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Tax record says altered 2000."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01275-0069",
+  "lotToday": null,
+  "bin": [
+   "1035328"
+  ],
+  "gameId": [
+   5143
+  ],
+  "address": "473-477 Fifth Avenue, SE corner of E 41st St",
+  "name": null,
+  "built": 1925,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 92.7,
+  "storeys": 23,
+  "footprint": "as in the game",
+  "use": "offices, shops",
+  "front": "Dark brown brick tower with a grid of paired single windows and setbacks, on a light stone base of four storeys with a row of round-arched windows at the fourth floor; shops and awnings below.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01275/0069.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1275 lot 69",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Tax record says altered 1965 and 2017: whether the 1965 work shows here is not known."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01275-0143",
+  "lotToday": null,
+  "bin": [
+   "1035329"
+  ],
+  "gameId": [
+   772
+  ],
+  "address": "56 East 41st Street",
+  "name": null,
+  "built": 1910,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 15.3,
+  "storeys": 4,
+  "footprint": "as in the game",
+  "use": "shop, apartments or offices above",
+  "front": "Very narrow dark painted brick house, 3 bays of double-hung windows with a black fire escape, no cornice; shop with a dark signboard.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01275/0143.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1275 lot 143",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The game has 5 floors; 4 are counted.",
+   "Tax record says altered 1995."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ }
+]

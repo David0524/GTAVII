@@ -1,0 +1,224 @@
+{
+ "intro": "W 33rd to W 34th St, Sixth to Fifth Avenue, with the Empire State Building on the Fifth Avenue end: 12 entries, 8 from their own 1980s photograph, 3 from neighbors' photographs (56 rear wing, 63 rear front, Hotel McAlpin) and one open parking lot where the game has an invented loft. Lot 61 (32 West 34th, a low shop with billboards) is recorded as built in 1978 and is left out; the game has an invented 1-storey building (1991) there, and what stood in 1974 is not known.",
+ "checkedBy": "a helper; the research lead checked the corners, the wrong and missing buildings that have a photograph, and at least a tenth of the rest",
+ "worst": [
+  15,
+  56,
+  67,
+  65
+ ],
+ "seen": {
+  "9": {
+   "address": "49 West 33rd Street",
+   "storeys": 4,
+   "use": "bank below, offices above",
+   "front": "Tan brick front with three upper floors, each one full-width strip of metal ribbon windows between plain brick bands; flat top with no cornice. A broad dark green sign band over a glazed ground floor with a horizontal metal grille.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "1980s sign: KOREA EXCHANGE BANK. The caption of the photograph reads ...51 West 33.",
+    "The records give an alteration on lot 11 but none here; whether this modern-looking front was there in 1974 is not proven."
+   ]
+  },
+  "11": {
+   "address": "43-47 West 33rd Street",
+   "storeys": 6,
+   "use": "offices and lofts",
+   "front": "White terra cotta or light stone loft front, 3 wide bays between tall piers, five upper floors of large metal-framed windows with ornamented spandrels, a decorated top floor and a heavy projecting cornice. The ground floor is hidden by a truck; plain dark side wall above the western neighbor.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "A 1983 alteration is on record; the ground floor cannot be seen."
+   ]
+  },
+  "15": {
+   "address": "35-39 West 33rd Street",
+   "storeys": 0,
+   "use": "parking lot",
+   "front": "Open surface parking lot full of cars, with a gray painted brick wall at the back, a brown brick rear face behind it and tall rough blank side walls of the neighbors on both sides.",
+   "confidence": "C",
+   "verdict": "should not exist",
+   "why": "The game has an invented 10-storey cast-iron loft of 36 m here. The photograph shows an open parking lot.",
+   "noRecord": true,
+   "gameIds": [
+    42
+   ],
+   "open": [
+    "Open parking in the 1980s photograph. Whether it was already open in the summer of 1974 is not proven.",
+    "The city records show only the 2002 tower here."
+   ]
+  },
+  "41": {
+   "address": "338-350 Fifth Avenue, W 33rd to W 34th St (Empire State Building)",
+   "storeys": 102,
+   "use": "offices, shops at street level",
+   "front": "Light gray limestone and metal Art Deco: a five-storey base with a regular grid of windows between flat piers, a plain parapet, shop fronts under a dark sign band, and a tall narrow recessed entrance with a dark window strip in the middle of the Fifth Avenue front. The tower rises set back behind the base, with continuous vertical piers and window strips.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "name": "Empire State Building",
+   "built": "1929-1931",
+   "builtSource": "landmark record (LPC), Shreve, Lamb & Harmon",
+   "open": [
+    "The photograph shows only the base and the lower tower from the corner of W 33rd St; the 102 storeys are the record's.",
+    "1980s flags on poles by the entrance."
+   ]
+  },
+  "56#1": {
+   "address": "22-26 West 34th Street",
+   "storeys": "6 (records; the photograph shows about 4-5)",
+   "use": "offices or lofts",
+   "front": "Dark building with a large blank brick side wall and a narrow front with rows of wide dark windows and plain dark spandrels; flat top. Very dark; no ornament or shop front can be made out.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "bins": [
+    "1083636",
+    "1083635"
+   ],
+   "open": [
+    "The photograph (caption ...6 West 34) is hard to place: it shows a blank side wall with cars at its foot beside the front, and it may not show this lot's 34th Street front.",
+    "The records give two footprints on the 34th Street side (both 6 floors); only one front is seen. In the photograph of lot 61 a tall, plain, light gray side wall stands where this building's west side should be."
+   ]
+  },
+  "56#2": {
+   "address": "West 33rd Street wing of 22-26 West 34th Street (lot 56)",
+   "storeys": "4 (records; not countable)",
+   "use": "not visible",
+   "front": "Only a tall, rough, gray blank side wall is seen, beside the parking lot to the west; the 33rd Street front is not seen.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "bins": [
+    "1083634"
+   ],
+   "photos1980s": false,
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00835/0015.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 835 lot 15 (neighbor)",
+     "date": "c. 1982-1987",
+     "shows": "rough side wall at the right of the parking lot",
+     "rights": "City of New York; reference only"
+    }
+   ],
+   "open": [
+    "No photograph of its front. The wall seen in the lot 15 photograph is taken to be this wing from its position: check.",
+    "The wall runs out of the top of the frame, which may be more than the 16.9 m on record."
+   ]
+  },
+  "63#1": {
+   "address": "36 West 34th Street",
+   "storeys": 5,
+   "use": "shoe store, floors above",
+   "front": "Very narrow front, 1 bay between two light masonry strips: upper floors fully glazed with dark metal frames and heavy dark floor bands, a small roof stage with ornamental ironwork on top; signboard and shop front below.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "bins": [
+    "1083637"
+   ],
+   "open": [
+    "1980s sign: a shoe store (name not fully legible)."
+   ]
+  },
+  "63#2": {
+   "address": "West 33rd Street front of lot 63, east of 43-47 West 33rd",
+   "storeys": "5 (records; not countable)",
+   "use": "not visible",
+   "front": "Seen only in part: a narrow dark front with some ornament at the edge of the neighbor's photograph, and a light gray painted blank side wall facing the parking lot, with a small dark ground-floor front.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "bins": [
+    "1086750"
+   ],
+   "photos1980s": false,
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00835/0011.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 835 lot 11 (neighbor)",
+     "date": "c. 1982-1987",
+     "shows": "sliver of the front at the right edge",
+     "rights": "City of New York; reference only"
+    },
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00835/0015.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 835 lot 15 (neighbor)",
+     "date": "c. 1982-1987",
+     "shows": "side wall at the left of the parking lot",
+     "rights": "City of New York; reference only"
+    }
+   ],
+   "open": [
+    "No photograph of its own; position taken from the neighbors' photographs.",
+    "The dark ground-floor front beside the parking lot may be a parking booth."
+   ]
+  },
+  "64": {
+   "address": "38 West 34th Street",
+   "storeys": 5,
+   "use": "shoe store, floors above",
+   "front": "Narrow front covered from the second floor to the roof by plain dark panels with white sign lettering, no windows visible; awning and shop front below; flat top higher than the neighbors.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "1980s signs: DeLuche (partly legible), FOOT SAVER, SHOES.",
+    "What the panels cover, and whether they were there in 1974, is not known (alteration 1987 on record)."
+   ]
+  },
+  "65": {
+   "address": "40-42 West 34th Street",
+   "storeys": "4 (records; three tall levels show)",
+   "use": "shops, floors above",
+   "front": "Brown-gray stone front, 3 bays: two tall upper levels of large metal-framed multi-pane windows with dark spandrels, a plain attic band with lettering and a flat top; shop fronts under a light band.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The game has 7 floors at 21.9 m; the photograph shows shop plus two double-height levels, the tax record 4 floors.",
+    "An alteration of 2008 is on record."
+   ]
+  },
+  "67": {
+   "address": "44 West 34th Street",
+   "storeys": "4 (photograph; records 6)",
+   "use": "shop, floors above",
+   "front": "Narrow ornate front, 3 bays: a top floor of three tall arched windows between slim columns under a cornice, a sign floor, a floor with a wide projecting window band, and a shop below.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The tax record says 6 floors and the game has 6 at 19.4 m; four levels show in the photograph, at about the height of the neighbor to the east."
+   ]
+  },
+  "7501": {
+   "address": "50 West 34th Street, Sixth Avenue end of the block from W 33rd to W 34th St (Herald Towers, the former Hotel McAlpin)",
+   "storeys": "26 (records; the top is not seen)",
+   "use": "hotel or flats, shops below",
+   "front": "Seen only in part: white rusticated stone lower floors with tall arched windows under dark awnings, a band cornice, rows of small windows above and a dark brick shaft higher up.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "name": "Hotel McAlpin",
+   "photos1980s": false,
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00835/0067.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 835 lot 67 (neighbor)",
+     "date": "c. 1982-1987",
+     "shows": "lower floors of the W 34th Street front at the right",
+     "rights": "City of New York; reference only"
+    },
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00835/0009.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 835 lot 9 (neighbor)",
+     "date": "c. 1982-1987",
+     "shows": "sliver of the W 33rd Street front at the left edge",
+     "rights": "City of New York; reference only"
+    }
+   ],
+   "open": [
+    "No photograph of its own (condominium lot); only the lower floors are seen at the edge of the neighbors' photographs.",
+    "The Sixth Avenue front is not seen."
+   ]
+  }
+ }
+}

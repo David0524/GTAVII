@@ -1,0 +1,663 @@
+[
+ {
+  "lot": "1-00869-0020",
+  "lotToday": null,
+  "bin": [
+   "1017589"
+  ],
+  "gameId": [
+   643
+  ],
+  "address": "271 Madison Avenue",
+  "name": null,
+  "built": 1927,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 78.4,
+  "storeys": 21,
+  "footprint": "as in the game",
+  "use": "offices",
+  "front": "Tall slab with setbacks: the south side wall above the low neighbours is light brick with a regular grid of small single windows; the Madison front, seen edge on and in shadow, is darker and steps back with fire escapes near the top.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00869/0020.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 869 lot 20",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Storeys not counted: upper floors and Madison front are only seen at a slant.",
+   "The ground floor and Madison front detail cannot be read."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00869-0022",
+  "lotToday": null,
+  "bin": [
+   "1017590"
+  ],
+  "gameId": [
+   1223
+  ],
+  "address": "267 Madison Avenue",
+  "name": null,
+  "built": 1925,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 10.4,
+  "storeys": 2,
+  "footprint": "as in the game",
+  "use": "shop, floor above",
+  "front": "Narrow two-storey front in light stone, one wide opening with a rounded-corner arch framed in dark red-brown, a window band upstairs behind it, plain flat parapet; dark shop front with a signboard.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00869/0022.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 869 lot 22",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s signs: red sign in the upper window and a long light signboard over the shop, not readable."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00869-0024",
+  "lotToday": null,
+  "bin": [
+   "1017591"
+  ],
+  "gameId": [
+   1677
+  ],
+  "address": "265 Madison Avenue, NE corner of E 39th St",
+  "name": null,
+  "built": 1949,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 18.8,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "shops, offices above",
+  "front": "Tan brick corner block: on Madison continuous ribbon windows with plain brick bands between them; on 39th Street single windows with a black fire escape; flat roof without cornice, shops at the sidewalk.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00869/0024.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 869 lot 24",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00869-0025",
+  "lotToday": [
+   25
+  ],
+  "bin": [
+   "1017592"
+  ],
+  "gameId": [
+   3405
+  ],
+  "address": "23 East 39th Street",
+  "name": null,
+  "built": 1925,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": 2014,
+  "heightM": 21,
+  "storeys": 5,
+  "footprint": [
+   {
+    "bin": "1017592",
+    "areaM2": 176,
+    "outline": [
+     [
+      181.9,
+      -1335.8
+     ],
+     [
+      182,
+      -1320
+     ],
+     [
+      174.2,
+      -1320
+     ],
+     [
+      174.2,
+      -1326.7
+     ],
+     [
+      174.2,
+      -1327.1
+     ],
+     [
+      174.1,
+      -1333.5
+     ],
+     [
+      174.1,
+      -1339.3
+     ],
+     [
+      174.1,
+      -1344.4
+     ],
+     [
+      176.3,
+      -1344.4
+     ],
+     [
+      176.3,
+      -1346.6
+     ],
+     [
+      178.9,
+      -1346.6
+     ],
+     [
+      179.4,
+      -1346.6
+     ],
+     [
+      179.5,
+      -1335.8
+     ],
+     [
+      181.9,
+      -1335.8
+     ]
+    ]
+   }
+  ],
+  "use": "house",
+  "front": "Old brick or brownstone house of dark brown color, 3 bays of double-hung windows, tall round-headed windows on the first floor, a dark mansard roof with three dormers; a high stoop with railings on the left and a basement entrance below.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00869/0025.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 869 lot 25",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The record's year 1925 does not fit the look of the house; it is probably older.",
+   "Is the mansard the fifth storey? Counted here as parlor floor, three floors and mansard above a basement.",
+   "The lot now holds a 2020 building (same BIN); this entry is the house gone in 2014."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented 5-storey tenement of 18.7 m. The real building, 21 m, was a narrow house with a stoop and a dark mansard with three dormers."
+ },
+ {
+  "lot": "1-00869-0026",
+  "lotToday": null,
+  "bin": [
+   "1017593"
+  ],
+  "gameId": [
+   2500
+  ],
+  "address": "25 East 39th Street",
+  "name": null,
+  "built": 1967,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 21.2,
+  "storeys": "6 in the photograph (5 in the records)",
+  "footprint": "as in the game",
+  "use": "offices (city record: civic)",
+  "front": "Modern light front of metal or stone spandrels and wide glass in three panes per floor, no cornice; dark glazed ground floor with a flagpole and small tree before it.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00869/0026.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 869 lot 26",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Five window rows above the ground floor are visible, records say 5 storeys in all.",
+   "Tax record says altered 1983: the front may date from then."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00869-0027",
+  "lotToday": null,
+  "bin": [
+   "1017594"
+  ],
+  "gameId": [
+   1871
+  ],
+  "address": "27-29 East 39th Street",
+  "name": null,
+  "built": 1946,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 18,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "offices or institution",
+  "front": "Stone front of five storeys: second floor with a row of round-arched windows in darker weathered stone, three floors of square double-hung windows above, carved band under the flat parapet; a narrow plain bay at the west side and a low light stone door frame by the sidewalk.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00869/0027.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 869 lot 27",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The ground floor is hidden behind cars."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00869-0034",
+  "lotToday": null,
+  "bin": [
+   "1017595"
+  ],
+  "gameId": [
+   4532,
+   4543
+  ],
+  "address": "90 Park Avenue, west side between E 39th and E 40th Sts",
+  "name": null,
+  "built": 1963,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 156.1,
+  "storeys": "41 by the tax record; not counted",
+  "footprint": "as in the game",
+  "use": "offices",
+  "front": "Dark glass and metal tower: a lower block of continuous horizontal window bands at the street, with the tall shaft of fine dark grid rising set back above it.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00869/0034.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 869 lot 34",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The game has up to 52 storeys, the tax record 41; heights agree with the record's 156 m.",
+   "Tax record says altered 2014: the tower was re-clad after this photograph, so today's front is not the one of 1974."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00869-0049",
+  "lotToday": null,
+  "bin": [
+   "1017596"
+  ],
+  "gameId": [
+   2340
+  ],
+  "address": "30-32 East 40th Street",
+  "name": null,
+  "built": 1927,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 40.3,
+  "storeys": "about 13; game has 11",
+  "footprint": "as in the game",
+  "use": "apartments or hotel rooms above, not certain",
+  "front": "Dark brown brick slab with close rows of paired and single double-hung windows, many with air conditioners, a lighter pier strip at the west edge; two-storey base of light stone with a cornice band.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00869/0049.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 869 lot 49",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Storeys are hard to count: 12 or 13 (tax record 13, game 11).",
+   "Tax record says altered 1986."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00869-0054",
+  "lotToday": null,
+  "bin": [
+   "1017597"
+  ],
+  "gameId": [
+   1374
+  ],
+  "address": "275 Madison Avenue, SE corner of E 40th St",
+  "name": "275 Madison Avenue Building",
+  "built": "1930-1931",
+  "builtSource": "landmark database (LPC)",
+  "demolished": null,
+  "heightM": 155.2,
+  "storeys": 43,
+  "footprint": "as in the game",
+  "use": "offices",
+  "front": "Art Deco setback skyscraper: white brick shaft with continuous dark vertical window strips between light piers, many stepped setbacks and a slender upper tower; dark base (black granite by the landmark record).",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00869/0054.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 869 lot 54",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The photograph is very dark: the base and ornament cannot be read.",
+   "Tax record says altered 2014."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00869-0058",
+  "lotToday": null,
+  "bin": [
+   "1017598"
+  ],
+  "gameId": [
+   1519
+  ],
+  "address": "274-276 Madison Avenue",
+  "name": null,
+  "built": 1927,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 78.7,
+  "storeys": 19,
+  "footprint": "as in the game",
+  "use": "offices, shop below",
+  "front": "Light stone or terracotta front with strong continuous vertical piers and narrow bays of windows running to the top; the lowest three or four storeys are dark with large windows, shop at the sidewalk.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00869/0058.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 869 lot 58",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Storeys not counted to the top.",
+   "Was the dark lower front there in 1974?"
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00869-0061",
+  "lotToday": null,
+  "bin": [
+   "1017599"
+  ],
+  "gameId": [
+   587
+  ],
+  "address": "278 Madison Avenue, SW corner of E 40th St",
+  "name": null,
+  "built": 1930,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 47.8,
+  "storeys": "14 by the records; not counted",
+  "footprint": "as in the game",
+  "use": "offices",
+  "front": "Partly seen at the right edge of No. 274's photograph: dark horizontal window bands between lighter brown bands.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00869/0058.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 869 lot 58",
+    "date": "c. 1982-1987",
+    "shows": "a narrow strip of the next building north, at the right edge",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "No photograph of lot 61; that the strip is No. 278 follows from its place, not from a caption.",
+   "Tax record says altered 1988."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00869-0064",
+  "lotToday": null,
+  "bin": [
+   "1017600"
+  ],
+  "gameId": [
+   996
+  ],
+  "address": "16-18 East 40th Street",
+  "name": null,
+  "built": 1911,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 46.7,
+  "storeys": 12,
+  "footprint": "as in the game",
+  "use": "offices",
+  "front": "Masonry front with plain piers at the sides framing a wide dark glazed middle section, small windows in the outer bays, a decorated top storey; base lost in shadow.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00869/0064.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 869 lot 64",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The photograph is very dark: color, bays and base are uncertain.",
+   "Storeys not counted."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00869-0066",
+  "lotToday": null,
+  "bin": [
+   "1017601"
+  ],
+  "gameId": [
+   4665
+  ],
+  "address": "10-14 East 40th Street",
+  "name": null,
+  "built": 1928,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 188.6,
+  "storeys": "48 by the records; tower not in the photograph",
+  "footprint": "as in the game",
+  "use": "offices, shops",
+  "front": "Lower floors only: tan brick with grouped double-hung windows above a three-storey stone base of tall piers, dark metal and glass between them and a moulded cornice.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00869/0066.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 869 lot 66",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The upper tower of this record is not visible.",
+   "Tax record says altered 2008."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00869-0074",
+  "lotToday": null,
+  "bin": [
+   "1017602"
+  ],
+  "gameId": [
+   3843
+  ],
+  "address": "453-457 Fifth Avenue, SE corner of E 40th St",
+  "name": null,
+  "built": 1915,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 31.1,
+  "storeys": "6 (records today: 7)",
+  "footprint": "as in the game",
+  "use": "store or offices, shops",
+  "front": "Gray-beige stone block: two-storey base with tall piers, large windows and dark shop fronts under a cornice band; four floors above of windows grouped in threes and fours; a dark projecting cornice. Long side along 40th Street.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00869/0074.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 869 lot 74",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "A filing of 2017 raised it from 6 to 7 storeys (100 to 135 ft): in 1974 it had 6; the game has 7 floors at 31.1 m, which fits the old height.",
+   "1980s shop sign at the corner, not readable for certain."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00869-7502",
+  "lotToday": null,
+  "bin": [
+   "1017588"
+  ],
+  "gameId": [
+   2060
+  ],
+  "address": "270 Madison Avenue, NW corner of E 39th St",
+  "name": null,
+  "built": 1923,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 68.7,
+  "storeys": "19 by the records; not counted",
+  "footprint": "as in the game",
+  "use": "offices",
+  "front": "Partly seen at the left edge of No. 274's photograph: light masonry with piers, single windows and round arches near the top.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00869/0058.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 869 lot 58",
+    "date": "c. 1982-1987",
+    "shows": "the next building south, at the left edge",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Condominium lot, no photograph of its own; that the building on the left is No. 270 follows from its place, not from a caption."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ }
+]

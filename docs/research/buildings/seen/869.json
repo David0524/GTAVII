@@ -1,0 +1,213 @@
+{
+ "intro": "Fifth to Park Avenue, E 39th to E 40th St: 15 records of 1974, 13 of them with their own photograph. **One invented building, at No. 23 East 39th, stands where a narrow house with a mansard roof stood**; the other masses agree in the main, with open questions on storeys at Nos. 25 East 39th, 30 East 40th and 453 Fifth.",
+ "checkedBy": "a helper; the research lead checked the corners, the wrong and missing buildings that have a photograph, and at least a tenth of the rest",
+ "worst": [
+  25,
+  26,
+  49,
+  74,
+  34
+ ],
+ "seen": {
+  "20": {
+   "address": "271 Madison Avenue",
+   "storeys": 21,
+   "use": "offices",
+   "front": "Tall slab with setbacks: the south side wall above the low neighbours is light brick with a regular grid of small single windows; the Madison front, seen edge on and in shadow, is darker and steps back with fire escapes near the top.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Storeys not counted: upper floors and Madison front are only seen at a slant.",
+    "The ground floor and Madison front detail cannot be read."
+   ]
+  },
+  "22": {
+   "address": "267 Madison Avenue",
+   "storeys": 2,
+   "use": "shop, floor above",
+   "front": "Narrow two-storey front in light stone, one wide opening with a rounded-corner arch framed in dark red-brown, a window band upstairs behind it, plain flat parapet; dark shop front with a signboard.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "1980s signs: red sign in the upper window and a long light signboard over the shop, not readable."
+   ]
+  },
+  "24": {
+   "address": "265 Madison Avenue, NE corner of E 39th St",
+   "storeys": 5,
+   "use": "shops, offices above",
+   "front": "Tan brick corner block: on Madison continuous ribbon windows with plain brick bands between them; on 39th Street single windows with a black fire escape; flat roof without cornice, shops at the sidewalk.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "25": {
+   "address": "23 East 39th Street",
+   "storeys": 5,
+   "use": "house",
+   "front": "Old brick or brownstone house of dark brown color, 3 bays of double-hung windows, tall round-headed windows on the first floor, a dark mansard roof with three dormers; a high stoop with railings on the left and a basement entrance below.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "The game has an invented 5-storey tenement of 18.7 m. The real building, 21 m, was a narrow house with a stoop and a dark mansard with three dormers.",
+   "open": [
+    "The record's year 1925 does not fit the look of the house; it is probably older.",
+    "Is the mansard the fifth storey? Counted here as parlor floor, three floors and mansard above a basement.",
+    "The lot now holds a 2020 building (same BIN); this entry is the house gone in 2014."
+   ]
+  },
+  "26": {
+   "address": "25 East 39th Street",
+   "storeys": "6 in the photograph (5 in the records)",
+   "use": "offices (city record: civic)",
+   "front": "Modern light front of metal or stone spandrels and wide glass in three panes per floor, no cornice; dark glazed ground floor with a flagpole and small tree before it.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Five window rows above the ground floor are visible, records say 5 storeys in all.",
+    "Tax record says altered 1983: the front may date from then."
+   ]
+  },
+  "27": {
+   "address": "27-29 East 39th Street",
+   "storeys": 5,
+   "use": "offices or institution",
+   "front": "Stone front of five storeys: second floor with a row of round-arched windows in darker weathered stone, three floors of square double-hung windows above, carved band under the flat parapet; a narrow plain bay at the west side and a low light stone door frame by the sidewalk.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The ground floor is hidden behind cars."
+   ]
+  },
+  "34": {
+   "address": "90 Park Avenue, west side between E 39th and E 40th Sts",
+   "storeys": "41 by the tax record; not counted",
+   "use": "offices",
+   "front": "Dark glass and metal tower: a lower block of continuous horizontal window bands at the street, with the tall shaft of fine dark grid rising set back above it.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The game has up to 52 storeys, the tax record 41; heights agree with the record's 156 m.",
+    "Tax record says altered 2014: the tower was re-clad after this photograph, so today's front is not the one of 1974."
+   ]
+  },
+  "49": {
+   "address": "30-32 East 40th Street",
+   "storeys": "about 13; game has 11",
+   "use": "apartments or hotel rooms above, not certain",
+   "front": "Dark brown brick slab with close rows of paired and single double-hung windows, many with air conditioners, a lighter pier strip at the west edge; two-storey base of light stone with a cornice band.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Storeys are hard to count: 12 or 13 (tax record 13, game 11).",
+    "Tax record says altered 1986."
+   ]
+  },
+  "54": {
+   "address": "275 Madison Avenue, SE corner of E 40th St",
+   "storeys": 43,
+   "use": "offices",
+   "front": "Art Deco setback skyscraper: white brick shaft with continuous dark vertical window strips between light piers, many stepped setbacks and a slender upper tower; dark base (black granite by the landmark record).",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "name": "275 Madison Avenue Building",
+   "built": "1930-1931",
+   "builtSource": "landmark database (LPC)",
+   "open": [
+    "The photograph is very dark: the base and ornament cannot be read.",
+    "Tax record says altered 2014."
+   ]
+  },
+  "58": {
+   "address": "274-276 Madison Avenue",
+   "storeys": 19,
+   "use": "offices, shop below",
+   "front": "Light stone or terracotta front with strong continuous vertical piers and narrow bays of windows running to the top; the lowest three or four storeys are dark with large windows, shop at the sidewalk.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Storeys not counted to the top.",
+    "Was the dark lower front there in 1974?"
+   ]
+  },
+  "61": {
+   "address": "278 Madison Avenue, SW corner of E 40th St",
+   "storeys": "14 by the records; not counted",
+   "use": "offices",
+   "front": "Partly seen at the right edge of No. 274's photograph: dark horizontal window bands between lighter brown bands.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00869/0058.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 869 lot 58",
+     "date": "c. 1982-1987",
+     "shows": "a narrow strip of the next building north, at the right edge",
+     "rights": "City of New York; reference only"
+    }
+   ],
+   "open": [
+    "No photograph of lot 61; that the strip is No. 278 follows from its place, not from a caption.",
+    "Tax record says altered 1988."
+   ]
+  },
+  "64": {
+   "address": "16-18 East 40th Street",
+   "storeys": 12,
+   "use": "offices",
+   "front": "Masonry front with plain piers at the sides framing a wide dark glazed middle section, small windows in the outer bays, a decorated top storey; base lost in shadow.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The photograph is very dark: color, bays and base are uncertain.",
+    "Storeys not counted."
+   ]
+  },
+  "66": {
+   "address": "10-14 East 40th Street",
+   "storeys": "48 by the records; tower not in the photograph",
+   "use": "offices, shops",
+   "front": "Lower floors only: tan brick with grouped double-hung windows above a three-storey stone base of tall piers, dark metal and glass between them and a moulded cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The upper tower of this record is not visible.",
+    "Tax record says altered 2008."
+   ]
+  },
+  "74": {
+   "address": "453-457 Fifth Avenue, SE corner of E 40th St",
+   "storeys": "6 (records today: 7)",
+   "use": "store or offices, shops",
+   "front": "Gray-beige stone block: two-storey base with tall piers, large windows and dark shop fronts under a cornice band; four floors above of windows grouped in threes and fours; a dark projecting cornice. Long side along 40th Street.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "A filing of 2017 raised it from 6 to 7 storeys (100 to 135 ft): in 1974 it had 6; the game has 7 floors at 31.1 m, which fits the old height.",
+    "1980s shop sign at the corner, not readable for certain."
+   ]
+  },
+  "7502": {
+   "address": "270 Madison Avenue, NW corner of E 39th St",
+   "storeys": "19 by the records; not counted",
+   "use": "offices",
+   "front": "Partly seen at the left edge of No. 274's photograph: light masonry with piers, single windows and round arches near the top.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00869/0058.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 869 lot 58",
+     "date": "c. 1982-1987",
+     "shows": "the next building south, at the left edge",
+     "rights": "City of New York; reference only"
+    }
+   ],
+   "open": [
+    "Condominium lot, no photograph of its own; that the building on the left is No. 270 follows from its place, not from a caption."
+   ]
+  }
+ }
+}
