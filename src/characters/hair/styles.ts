@@ -27,7 +27,23 @@ const partRoots = (p: Part, n: number) => ({ n, soft: true, rim: true, tiles: [5
 /** the haze of single hairs every head carries against the light: short, sparse, standing a few mm off the surface */
 const haze = (n: number, h: [number, number], len: [number, number] = [16, 30]) => ({ n, soft: true, faint: true, tiles: [4], len, w: [11, 17] as [number, number], h, segs: 4, jit: 0.55, tuck: -0.25, past: 6, depth: [0.9, 1] as [number, number], where: (s: Spot) => smooth(4, 14, s.inside) });
 
-export type StyleId = 'parted' | 'combover' | 'perm' | 'crop' | 'back' | 'fringe';
+/** tight coils cropped close (`h`: height, 1 = about 9 mm). In photographs no curl stands alone on the forehead: the mass comes to the line,
+ *  small coils break its edge up, and the tone under it is gone within a centimetre */
+const coils = (o: { line: Style['line']; front: number; h: number }): Style => ({
+  line: o.line, front: o.front, shine: 0.25, coil: 1, cap: () => 0.95, capH: 0.7, tone: [-2, 17],
+  flow: (s) => mad(away(s.d, [CROWN]), [field(s.d, 9, 31), field(s.d, 9, 37), field(s.d, 9, 41)], 1.1),
+  vol: (s) => o.h * (0.35 + 0.65 * smooth(-45, 45, s.up) * smooth(0, 18, s.inside)), len: (s) => (0.6 + 0.4 * o.h) * (0.5 + 0.5 * smooth(-50, 40, s.up) * smooth(0, 16, s.inside)),
+  layers: [
+    { n: 900, tiles: [8, 9], len: [16, 24], w: [10, 14], h: [2, 5], segs: 2, jit: 0.9, depth: [0.1, 0.45], past: 2, core: true, where: (s) => smooth(12, 20, s.inside) },
+    { n: 1750, tiles: [8, 9, 10, 10], len: [11, 17], w: [9, 13], h: [4, 8], segs: 2, jit: 1.4, stand: 0.55, depth: [0.45, 0.95], core: true, where: (s) => smooth(11, 20, s.inside) },
+    { n: 1000, tiles: [10, 11], len: [12, 18], w: [10, 14], h: [6, 9], segs: 2, jit: 1.6, stand: 0.62, depth: [0.85, 1], where: (s) => smooth(14, 26, s.inside) },
+    { n: 700, soft: true, tiles: [11], len: [10, 16], w: [11, 16], h: [8, 11], segs: 2, jit: 1.6, stand: 0.7, depth: [0.9, 1], where: (s) => smooth(6, 14, s.inside) },
+    // the edge: small coils, close together and strong from half a centimetre in
+    { n: 9000, soft: true, rim: true, tiles: [15], len: [8, 13], w: [8, 13], h: [1.2, 5], segs: 2, jit: 1.5, past: 1, edge: 0, depth: [0.5, 0.9], where: (s) => smooth(1, 9, s.inside) * smooth(34, 24, s.inside) },
+  ],
+});
+
+export type StyleId = 'parted' | 'combover' | 'perm' | 'crop' | 'cropman' | 'back' | 'fringe';
 export const STYLES: Record<StyleId, () => Style> = {
   // the early-seventies man's cut: thick, side-parted, a soft wave across the forehead, over the tops of the ears, to the collar
   parted: () => {
@@ -72,20 +88,9 @@ export const STYLES: Record<StyleId, () => Style> = {
     ],
   }),
   // natural hair cropped close: a felt of tight coils, tapered over the ears and at the nape
-  crop: () => ({
-    line: HAIRLINES.natural, front: -8, shine: 0.25, coil: 1, cap: () => 1, capH: 0.7,
-    flow: (s) => mad(away(s.d, [CROWN]), [field(s.d, 9, 31), field(s.d, 9, 37), field(s.d, 9, 41)], 1.1),
-    vol: (s) => 0.35 + 0.65 * smooth(-45, 45, s.up) * smooth(0, 18, s.inside), len: (s) => 0.5 + 0.5 * smooth(-50, 40, s.up) * smooth(0, 16, s.inside),
-    layers: [
-      { n: 900, tiles: [8, 9], len: [16, 24], w: [10, 14], h: [2, 5], segs: 2, jit: 0.9, depth: [0.1, 0.45], past: 2, core: true, where: (s) => smooth(18, 27, s.inside) },
-      { n: 1750, tiles: [8, 9, 10, 10], len: [11, 17], w: [9, 13], h: [4, 8], segs: 2, jit: 1.4, stand: 0.55, depth: [0.45, 0.95], core: true, where: (s) => smooth(20, 30, s.inside) },
-      { n: 1000, tiles: [10, 11], len: [12, 18], w: [10, 14], h: [6, 9], segs: 2, jit: 1.6, stand: 0.62, depth: [0.85, 1], where: (s) => smooth(20, 32, s.inside) },
-      { n: 700, soft: true, tiles: [11], len: [10, 16], w: [11, 16], h: [8, 11], segs: 2, jit: 1.6, stand: 0.7, depth: [0.9, 1], where: (s) => smooth(6, 14, s.inside) },
-      edge(1500, [4, 8]),
-      // small loose coils between the single hairs and the felt
-      { n: 6000, soft: true, rim: true, tiles: [15], len: [10, 15], w: [10, 15], h: [1.2, 4.5], segs: 2, jit: 1.5, past: 6, edge: 4, depth: [0.5, 0.9], where: (s) => smooth(-4, 12, s.inside) * smooth(46, 34, s.inside) },
-    ],
-  }),
+  crop: () => coils({ line: HAIRLINES.natural, front: -8, h: 1 }),
+  // the same on a man, cut shorter, the temples a little back
+  cropman: () => coils({ line: HAIRLINES.man, front: -5, h: 0.72 }),
   // thick hair combed straight back with tonic
   back: () => ({
     sway: 4, line: HAIRLINES.man, front: -4, shine: 0.75, coil: 0, cap: () => 0.96,

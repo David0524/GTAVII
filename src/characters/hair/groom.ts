@@ -31,7 +31,7 @@ export interface Style {
   /** comb direction at a spot (any vector: it is laid onto the scalp) */ flow: (s: Spot, sc: Scalp) => V3;
   /** where the haircut's own edge is, mm inside it, if not the hairline (a bald crown's rim) */ bound?: (s: Spot) => number;
   /** height multiplier over the head */ vol?: (s: Spot) => number; /** length multiplier */ len?: (s: Spot) => number;
-  /** scalp tone's cover, 0..1 */ cap: (s: Spot) => number; capH?: number;
+  /** scalp tone's cover, 0..1 */ cap: (s: Spot) => number; capH?: number; /** the tone starts and is full this far inside the edge, mm */ tone?: [number, number];
   part?: Part; layers: Layer[]; /** 0 dry .. 1 pomade */ shine: number; /** 0 straight .. 1 tight coil: the highlight breaks up */ coil: number; /** how far the tips may trail the head, mm */ sway?: number;
 }
 export interface Groom {
@@ -63,7 +63,7 @@ export function* groomSteps(sc: Scalp, st: Style, o: { seed: number; detail?: nu
     const E = detail > 0.5 ? 36 : speck ? 6 : far ? 11 : 16, R = detail > 0.5 ? 60 : speck ? 10 : far ? 18 : 28, id = new Int32Array((E + 1) * (R + 1)).fill(-1), cov: number[] = [];
     for (let e = 0; e <= E; e++) for (let a = 0; a <= R; a++) {
       const el = Math.PI / 2 - (e / E) * 2.62, az = (a / R) * 2 * Math.PI, d: V3 = [Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)], s = spot(d);
-      const cv = s.inside > (far ? -8 : -4) ? clamp(st.cap(s)) * (far ? smooth(-7, 5, s.inside) : 1 - (1 - smooth(1 + 3 * field(d, 14, 3), 31 + 3 * field(d, 22, 5), st.bound ? Math.min(s.inside, st.bound(s)) : s.inside)) ** 2) : 0;
+      const cv = s.inside > (far ? -8 : -4) ? clamp(st.cap(s)) * (far ? smooth(-7, 5, s.inside) : 1 - (1 - smooth((st.tone?.[0] ?? 1) + 3 * field(d, 14, 3), (st.tone?.[1] ?? 31) + 3 * field(d, 22, 5), st.bound ? Math.min(s.inside, st.bound(s)) : s.inside)) ** 2) : 0;
       cov[e * (R + 1) + a] = cv; if (s.inside < -14) continue;
       id[e * (R + 1) + a] = P.length / 3; const p = sc.point(d, ((st.capH ?? 0.9) + hi * 1.05 * (st.vol?.(s) ?? 1)) * mm), n = sc.normal(d), f = norm(mad(st.flow(s, sc), n, -dot(st.flow(s, sc), n)));
       P.push(...p); Nn.push(...n); T.push(...f); { const pt = !far && st.part && d[1] > 0 ? toPart(d, st.part) : null; UV.push(pt ? clamp(0.5 + pt.mm / 100) : 1, pt ? pt.along : 0); } A.push(cv, 0, 0.5, 1);
@@ -81,6 +81,7 @@ export function* groomSteps(sc: Scalp, st: Style, o: { seed: number; detail?: nu
       const y = 1 - (k + rnd()) / n * 1.82, rr = Math.sqrt(Math.max(0, 1 - y * y)), g = k * 2.399963 + turn; const j = 1.6 / Math.sqrt(n);
       const d0 = norm([Math.cos(g) * rr + (rnd() - 0.5) * j, y + (rnd() - 0.5) * j, Math.sin(g) * rr + (rnd() - 0.5) * j]), s = spot(d0); s.rnd = rnd();
       if (s.inside < -(L.edge ?? 0) + 2.2 * field(d0, 16, 7) || (L.where && rnd() > L.where(s))) continue;
+      if (L.stand && sc.r(d0, true) - sc.r(d0) > 4 * mm) continue; // (behind an ear: hair that stands up would come through it)
       const len = rg(L.len) * (st.len?.(s) ?? 1), H = rg(L.h) * (st.vol?.(s) ?? 1), edge0 = st.bound ? Math.min(s.inside, st.bound(s)) : s.inside,
         // locks grow narrower toward the edge: no block of hair starts there
         w = rg(L.w) * wide * mm * (L.soft ? 1 : 0.42 + 0.58 * smooth(6, 26, edge0)), tile = L.tiles[Math.floor(rnd() * L.tiles.length)], cr = rnd(), dep = rg(L.depth ?? [0.5, 1]);
@@ -102,7 +103,10 @@ export function* groomSteps(sc: Scalp, st: Style, o: { seed: number; detail?: nu
         }
         pts.push(p);
       }
-      if (pts.length < 3) continue; nor.push(nor[nor.length - 1]); tan.push(tan[tan.length - 1]);
+      if (pts.length < 3) continue;
+      // hair bends in curves: the steps of the path are rounded off (locks that cross the ear and drop off its lobe twice more)
+      if (stand <= 0) for (let it = L.over ? 3 : 1; it > 0; it--) { let a = pts[0]; for (let i = 1; i < pts.length; i++) { const b = pts[i], c = i + 1 < pts.length ? pts[i + 1] : ([2 * b[0] - a[0], 2 * b[1] - a[1], 2 * b[2] - a[2]] as V3); pts[i] = [(a[0] + 2 * b[0] + c[0]) / 4, (a[1] + 2 * b[1] + c[1]) / 4, (a[2] + 2 * b[2] + c[2]) / 4]; a = b; } }
+      nor.push(nor[nor.length - 1]); tan.push(tan[tan.length - 1]);
       const M = pts.length, base = P.length / 3, roll = (rnd() - 0.5) * 0.7, col = tile % 8, row = tile >> 3, flip = rnd() < 0.5;
       // the cropped tiles are short strands all over: a short card takes a piece in proportion, not the whole length squeezed
       const span = tile >= 14 ? clamp(len * mm / w / 4, 0.05, 1) : 1, v0 = (1 - span) * rnd();

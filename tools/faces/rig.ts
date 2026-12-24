@@ -88,9 +88,10 @@ async function film(o: { i: number; t: number; dt: number; file: string; shake?:
       let hair: any; ch.object.traverse((m: any) => { if (m.name === 'hairGroom') hair = m; }); const bone = hair.skeleton.bones.find((b: any) => /head/i.test(b.name)); ch.object.updateMatrixWorld(true);
       const up = new T.THREE.Vector3(0, 1, 0).applyQuaternion(bone.parent.getWorldQuaternion(new T.THREE.Quaternion()).invert()); bone.quaternion.premultiply(new T.THREE.Quaternion().setFromAxisAngle(up, a)); ch.object.updateMatrixWorld(true);
       const ca = yaw + 0.3; W.__fov = 18; T.camera.updateProjectionMatrix(); T.setCamera(x + F.dir[0] * 0.08 + Math.sin(ca) * 1.3, hy + 0.07, z + F.dir[1] * 0.08 + Math.cos(ca) * 1.3, (ca * 180) / Math.PI, 0); await W.frames(1);
-      // how far the tips are from where the head alone would carry them, mm (the vertex shader's own sum, over the top layers' tips)
-      const L = hair.userData.hair, P = hair.geometry.attributes.position, H = hair.geometry.attributes.hA, p = new T.THREE.Vector3(), all: number[] = []; if (o.still) { L.sway.set(0, 0, 0); L.turn.set(0, 0, 0); }
-      for (let v = 0; v < P.count; v += 3) { if (H.getX(v) < 0.95 || H.getW(v) > 0.12) continue; hair.getVertexPosition(v, p); const d = L.turn.clone().cross(p.sub(L.pivot)).add(L.sway).multiplyScalar(H.getY(v) * 0.75 + 0.25); all.push(d.length() * 1000); }
+      // how far the tips are from where the head alone would carry them, mm
+      // (the vertex shader's sum for a tip on the top layer, 11 cm from the middle of the head, at eight places round it)
+      const L = hair.userData.hair, p = new T.THREE.Vector3(), all: number[] = []; if (o.still) { L.sway.set(0, 0, 0); L.turn.set(0, 0, 0); }
+      for (let v = 0; v < 8; v++) { const g = (v / 8) * 6.283; p.set(Math.sin(g) * 0.11, 0.08, Math.cos(g) * 0.11); all.push(L.turn.clone().cross(p).add(L.sway).length() * 1000); }
       all.sort((q, w) => q - w); return { deg: +((a * 180) / Math.PI).toFixed(1), mid: +(all[all.length >> 1] ?? 0).toFixed(1), max: +(all[all.length - 1] ?? 0).toFixed(1), visible: hair.visible };
     }
     const gone = t < 4 ? V * t : V * (4 + Math.min(0.5, t - 4) * (1 - Math.min(0.5, t - 4))), v = t < 4 ? V : Math.max(0, V * (1 - (t - 4) / 0.5));
