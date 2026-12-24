@@ -49,10 +49,11 @@ export function carTalk(ray: Ray, c: P, at: P): P | null {
 const NEAR_SPEAKER = 4.6;
 /** Where the camera looks when he has been set down somewhere (out of an elevator: a wall or the car's doors at his back): the way he faces, or as
  *  little off it as gives the lens room to have him in the picture. */
-export function arrivalYaw(ray: Ray, p: P, heading: number): number {
+/** `reach`: how far behind him the lens will hang (m) */
+export function arrivalYaw(ray: Ray, p: P, heading: number, reach = 3): number {
   let best = heading, top = -1;
   for (const k of [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.57, -1.57, 2, -2, 2.6, -2.6]) {
-    const y = heading + k, arm = Math.min(...[-0.12, 0, 0.12].map((o) => ray(p.x, p.y + 1.45, p.z, Math.sin(y + o), 0.05, Math.cos(y + o), 3) ?? 3)), score = arm - Math.abs(k) * 0.35 - (arm > 1.2 ? Math.min(1, beside(ray, p, y, arm)) : 1.2);
+    const y = heading + k, arm = Math.min(...[-0.12, 0, 0.12].map((o) => ray(p.x, p.y + 1.45, p.z, Math.sin(y + o), 0.05, Math.cos(y + o), reach) ?? reach)), score = Math.min(3, arm) - Math.abs(k) * 0.35 - (arm > 1.2 ? Math.min(1, beside(ray, p, y, arm)) : 1.2);
     if (score > top + 0.05) { top = score; best = y; }
   }
   return best;

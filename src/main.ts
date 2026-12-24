@@ -2118,7 +2118,7 @@ async function main() {
     if (ui.state === 'play' && lastUiState !== 'play' && lastUiState !== null) orbit.armLens(); // the view is ours again: check its framing
     // where the film will hand over: the lens of play is put there now, so that a last shot can land on it (a post stood in the first picture of the game)
     if (ui.state === 'cutscene' && mode === 'onfoot' && !driving?.driving && physics.readyAround(player.pos.x, player.pos.z, world.manifest.chunkSize)) {
-      const key = `${player.pos.x.toFixed(1)},${player.pos.z.toFixed(1)},${player.heading.toFixed(1)}`; if (key !== handOver) { handOver = key; orbit.snap(player.pos, arrivalYaw(aroundHim, player.pos, player.heading)); orbit.update(1 / 60, player.pos, { ...player.loco(), aiming: false }); }
+      const key = `${player.pos.x.toFixed(1)},${player.pos.z.toFixed(1)},${player.heading.toFixed(1)}`; if (key !== handOver) { handOver = key; orbit.snap(player.pos, arrivalYaw(aroundHim, player.pos, player.heading, orbit.distance)); orbit.update(1 / 60, player.pos, { ...player.loco(), aiming: false }); }
     } else if (ui.state !== 'cutscene') handOver = '';
     if (ui.state !== lastUiState) loadReport.mark(`ui:${ui.state}`); // phase timeline (oversight: title → card → opening → control)
     lastUiState = ui.state;

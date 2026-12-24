@@ -37,6 +37,7 @@ test('out of the elevator into a corridor: the lens looks along it, not from ins
   const arm = doors(0, 0, 0, Math.sin(y), 0, Math.cos(y), 3) ?? 3; assert.ok(arm > 1.7, `arm ${arm} at ${y.toFixed(2)}`); assert.ok(Math.abs(y) < 2.1);
   assert.equal(arrivalYaw(rays([]), O, 0.7), 0.7, 'in the open: the way he faces');
   const post = rays([[-1.3, 1.6, -0.5, 2.4]]), q = arrivalYaw(post, O, 0); assert.ok(Math.abs(q) > 0.1 && Math.abs(q) < 1.3, `a column beside the lens: turned ${q}`);
+  const far = rays([[-1.7, 3.2, -0.9, 4.2]]); assert.equal(arrivalYaw(far, O, 0), 0); assert.ok(Math.abs(arrivalYaw(far, O, 0, 5)) > 0.1, 'and one beside a lens five metres back (the Flatiron, the first picture of the game)');
 });
 
 test('somebody speaks to him in his car: the camera has the speaker in clear sight, near enough to know him, and the car is not in between', async () => {
