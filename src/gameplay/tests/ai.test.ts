@@ -91,6 +91,6 @@ test('a squadmate pushing him sideways does not put him on top of the desk; a st
   const r = rig(), ai = r.g.ai as unknown as { agents: Map<string, { pos: [number, number, number] }>; moveTo(a: unknown, g: [number, number], v: number, dt: number, c: unknown): boolean };
   for (const [id, z] of [['a', 0.2], ['b', -0.3]] as const) r.g.spawnCombatant({ id, faction: 'hood', squad: 's', pos: [0, 0, z], weapon: null });
   const a = ai.agents.get('a')!, b = ai.agents.get('b')!, walk = (top: (x: number, z: number) => number) => { let high = 0; for (let i = 0; i < 40; i++) { b.pos[0] = a.pos[0]; ai.moveTo(a, [6, 0.2], 3, 0.05, { world: { ray: (o: number[]) => { const h = top(o[0], o[2]); return h <= o[1] ? { t: o[1] - h } : null; }, ground: () => 0 } }); high = Math.max(high, a.pos[1]); } return high; };
-  assert.equal(walk((x, z) => (z > 0.3 && z < 1.6 ? 0.78 : 0)), 0); assert.ok(a.pos[0] > 5, `and he gets along it: ${a.pos}`);
+  assert.equal(walk((_x, z) => (z > 0.3 && z < 1.6 ? 0.78 : 0)), 0); assert.ok(a.pos[0] > 5, `and he gets along it: ${a.pos}`);
   a.pos[0] = 0; a.pos[2] = 0.2; assert.ok(walk((x) => Math.max(0, Math.min(8, Math.floor(x / 0.3))) * 0.17) > 1.2, 'eight steps up');
 });
