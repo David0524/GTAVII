@@ -105,6 +105,11 @@ export class PauseHub {
     if (this.input.pressed('tabPrev')) this.cycle(-1);
     if (this.input.pressed('tabNext')) this.cycle(1);
     if (this.input.pressed('pause')) { this.hide(); return; }
+    // the key that opened a screen closes it again; from another tab it goes there (GTA's M). Not on the title's short menu
+    if (!this.only) for (const [action, tab] of [['map', 'map'], ['inventory', 'pockets']] as const) if (this.input.pressed(action)) {
+      if (this.active === tab) { this.hide(); return; }
+      this.select(tab); break;
+    }
     const t = this.tabs.find((x) => x.id === this.active);
     t?.update?.(dt);
     if (this.nav.update(dt) === 'back' && !t?.back?.()) this.hide();

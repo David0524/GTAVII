@@ -40,16 +40,18 @@ const TOUCH_COPY: Record<string, string> = {
 };
 /** Pads and keys: the same beats, the control named by its prompt glyph where it helps. */
 const PAD_COPY: Record<string, string> = {
-  sprint: 'Hold Sprint to run.',
-  talk: 'Press Use to talk.',
-  alt_talk: 'Hold Use to mouth off.',
-  melee: 'Press Melee to punch.',
-  heavy: 'Hold Melee for a heavy blow.',
+  move: '{move} to walk.',
+  look: '{look} to look around.',
+  sprint: 'Hold {sprint} to run.',
+  talk: 'Press {use} to talk.',
+  alt_talk: 'Hold {use} to mouth off.',
+  melee: 'Press {melee} to punch.',
+  heavy: 'Hold {melee} for a heavy blow.',
   lock_on: 'Aim to lock on. Then Fire.',
-  cover: 'Press Cover by a wall or a car.',
-  enter_car: 'Press Use by the door to get in.',
+  cover: 'Press {cover} by a wall or a car.',
+  enter_car: 'Press {vehicle} by the door to get in.',
   drive: 'Squeeze to drive.',
-  crouch: 'Press Crouch to stay out of sight.',
+  crouch: 'Press {crouch} to stay out of sight.',
   photo: 'Free camera to frame him, then hold the shutter.',
 };
 /** Earlier names for the same verbs (UI d96c056f), kept so either spelling works. */
@@ -94,11 +96,19 @@ export class TeachCards {
     this.queue.push(e);
   }
 
+  /** "{use}" → the key or button the player has for it now, so the card never names a control he can't find. */
+  private named(text: string) {
+    const inp = this.host.input, pad = inp.activeDevice !== 'kbm';
+    return text.replace(/\{(\w+)\}/g, (_m, a: string) => a === 'move' ? (pad ? 'Left stick' : 'W A S D') : a === 'look' ? (pad ? 'Right stick' : 'Move the mouse')
+      : inp.glyph(a as Parameters<typeof inp.glyph>[0], pad ? 'pad' : 'mouse') ?? a.charAt(0).toUpperCase() + a.slice(1));
+  }
+
   private open(e: UiEvents['teach']) {
     const touch = this.host.input.activeDevice === 'touch';
     const v = ALIAS[e.verb] ?? e.verb;
     const aside = TOUCH_COPY[v]?.split('\n')[1];
-    const text = e.text ?? (touch ? TOUCH_COPY[v] : PAD_COPY[v] ? `${PAD_COPY[v]}${aside ? `\n${aside}` : ''}` : TOUCH_COPY[v]);
+    const copy = e.text ?? (touch ? TOUCH_COPY[v] : PAD_COPY[v] ? `${PAD_COPY[v]}${aside ? `\n${aside}` : ''}` : TOUCH_COPY[v]);
+    const text = copy && this.named(copy);
     if (!text) return;
     this.last.set(e.verb, performance.now());
     if (!e.verb.startsWith('say:')) { const s = this.seen.get(); s[e.verb] = (s[e.verb] ?? 0) + 1; this.seen.set(s); }
