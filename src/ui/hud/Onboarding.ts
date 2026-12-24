@@ -70,7 +70,7 @@ function store<T>(key: string, init: T): { get(): T; set(v: T): void } {
 
 export class TeachCards {
   readonly el = document.createElement('div');
-  private cur: { verb: string; t: number; hold: number } | null = null;
+  private cur: { verb: string; t: number; hold: number; step?: boolean } | null = null;
   private queue: UiEvents['teach'][] = [];
   private talkT = 0;
   private last = new Map<string, number>();
@@ -82,6 +82,11 @@ export class TeachCards {
     host.on('choices', () => { this.talkT = Math.max(this.talkT, 4); });
   }
 
+  /** The step has changed: what the last one taught is dropped, not kept (the card about waiting stood there while a man held up the desk) */
+  stepOver(next: readonly string[]) {
+    const old = (e: { verb: string }) => (e as { step?: boolean }).step === true && !next.includes(e.verb);
+    this.queue = this.queue.filter((q) => !old(q)); if (this.cur?.step && !next.includes(this.cur.verb)) this.close();
+  }
   /** Queue a verb (also the objective's `teach` field, through GameHud). */
   push(e: UiEvents['teach']) { this.teach(e); }
   /** A plain line in the help box (the objective's period hint): queued like a verb, never counted. */
@@ -115,7 +120,7 @@ export class TeachCards {
     if (!text) return;
     this.last.set(e.verb, performance.now());
     if (!e.verb.startsWith('say:')) { const s = this.seen.get(); s[e.verb] = (s[e.verb] ?? 0) + 1; this.seen.set(s); }
-    this.cur = { verb: e.verb, t: 0, hold: (e as { seconds?: number }).seconds ?? HOLD_S };
+    this.cur = { verb: e.verb, t: 0, hold: (e as { seconds?: number }).seconds ?? HOLD_S, step: (e as { step?: boolean }).step };
     const [l1, l2] = text.split('\n');
     this.el.innerHTML = `<p>${esc(l1)}${l2 ? `<small>${esc(l2)}</small>` : ''}</p>`;
     this.el.classList.add('on');

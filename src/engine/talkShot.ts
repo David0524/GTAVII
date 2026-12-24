@@ -38,6 +38,8 @@ export function talkShot(ray: Ray, s: Talker, l: Talker, side: 1 | -1, crowd: re
   const tall = l.y + l.head - s.y - s.head, cut = (q: P) => { if (tall < 0.25) return false; const vx = s.x - q.x, vz = s.z - q.z, wx = l.x - q.x, wz = l.z - q.z, W = Math.hypot(wx, wz) || 1; return Math.abs(wrap(Math.atan2(wx, wz) - Math.atan2(vx, vz))) < 0.62 && (tall + 0.12) / W > 0.3; };
   for (const sg of [side, -side as 1 | -1]) {
     const turned = sg === side ? 0 : 1.2;
+    // he stands over her chair: from above his shoulder down to her, wide enough of him to see past (M1, Mrs. Pruitt and Teddy without his head)
+    if (tall >= 0.25 && D > 0.3 && D < 2) for (const [b, o] of [[0.75, 0.75], [0.6, 0.85], [0.95, 0.85], [0.5, 1], [1.2, 1]]) cand.push({ q: { x: l.x + ux * b + uz * o * sg, y: l.y + l.head + 0.08, z: l.z + uz * b - ux * o * sg }, over: true, side: sg, cost: turned + 0.1 + Math.abs(b - 0.75) * 0.5 });
     if (D > 0.7 && D < 2.75) for (const [b, o] of [[0.75, 0.5], [0.95, 0.62], [0.55, 0.45], [1.2, 0.75], [0.6, 0.8]]) if (D + b <= FAR && D + b >= NEAR) cand.push({ q: { x: l.x + ux * b + uz * o * sg, y: l.y + Math.max(l.head + 0.06, s.head + (s.y - l.y) - 0.1), z: l.z + uz * b - ux * o * sg }, over: true, side: sg, cost: turned + Math.abs(b - 0.75) * 0.5 });
     // him alone: from beside the line to the other, or straight on to the way he faces
     for (const base of [Math.atan2(ux, uz), facing]) for (const [a, r] of [[0.5, 1.9], [0.5, 1.6], [0.8, 1.8], [0.25, 1.8], [0.8, 1.45], [0.5, 2.5], [1.1, 1.7]]) { const y = base + a * sg; cand.push({ q: { x: s.x + Math.sin(y) * r, y: s.y + s.head + 0.02, z: s.z + Math.cos(y) * r }, over: false, side: sg, cost: turned + 0.9 + (cut({ x: s.x + Math.sin(y) * r, y: s.y + s.head, z: s.z + Math.cos(y) * r }) ? 0.7 : 0) + Math.abs(a - 0.5) * 0.4 + Math.abs(r - 1.9) * 0.3 + (base === facing ? 0.05 : 0) }); }
@@ -46,7 +48,7 @@ export function talkShot(ray: Ray, s: Talker, l: Talker, side: 1 | -1, crowd: re
   for (const c of cand) {
     if (c.cost >= bc) break; const own = crowd.filter((q) => q.id < 0), others = crowd.filter((q) => q.id >= 0);
     const blocks = (q: P & { head?: number }, r: number) => inTheWay(q, c.q, s, r);
-    if (own.some((q) => blocks(q, 0.34)) || (!c.over && blocks(l, 0.3)) || !room(ray, c.q) || !faceSeen(ray, s, c.q, facing)) continue;
+    if (own.some((q) => blocks(q, 0.34)) || ((!c.over || tall >= 0.25) && blocks(l, 0.3)) || !room(ray, c.q) || !faceSeen(ray, s, c.q, facing)) continue;
     const hide = others.filter((q) => blocks(q, 0.42) || Math.hypot(q.x - c.q.x, q.z - c.q.z) < 0.6).map((q) => q.id), cost = c.cost + hide.length * 0.35; if (cost >= bc) continue;
     bc = cost; const d = Math.hypot(c.q.x - s.x, c.q.z - s.z), a = c.over ? 0.1 : 0.04; // a hand's breadth towards the other: he looks into the picture
     best = { eye: c.q, at: { x: s.x + ux * a * d, y: face.y - (c.over ? 0.1 : 0.08), z: s.z + uz * a * d }, fov: c.over ? 40 : 36, over: c.over, side: c.side, hide };

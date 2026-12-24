@@ -35,3 +35,7 @@ test('one sits and one stands: never him alone with the other’s headless body 
   const q = talkShot(open, sits, stands, 1)!; assert.ok(q); const vx = -q.eye.x, vz = -q.eye.z, wx = stands.x - q.eye.x, wz = stands.z - q.eye.z, off = Math.abs(Math.atan2(wx * vz - wz * vx, wx * vx + wz * vz));
   assert.ok(q.over || off > 0.6 || (1.72 - q.eye.y) / Math.hypot(wx, wz) < 0.32, JSON.stringify(q)); assert.ok(talkShot(open, { ...sits, yaw: 2.6 }, stands, 1), 'turned away on his chair: his head comes round');
 });
+test('he stands over her chair at arm\'s length: seen past his shoulder from above it, her face clear of him', () => {
+  const her: Talker = { x: 0, y: 0, z: 0, head: 1.12, yaw: 0 }, him: Talker = { x: 0.1, y: 0, z: 0.7, head: 1.6 }, q = talkShot(open, her, him, 1)!; assert.ok(q.over && q.eye.y > 1.6, JSON.stringify(q)); assert.ok(faceSeen(open, her, q.eye, 0));
+  const t = ((him.x - q.eye.x) * -q.eye.x + (him.z - q.eye.z) * -q.eye.z) / (q.eye.x ** 2 + q.eye.z ** 2); assert.ok(Math.hypot(q.eye.x * (1 - t) - him.x, q.eye.z * (1 - t) - him.z) > 0.28, 'he is not before her');
+});

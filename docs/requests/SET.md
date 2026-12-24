@@ -14,11 +14,15 @@ A new set is a new row at the top; nothing is rebased, so `git merge origin/clau
 - Help cards use narrative's words (`content/ui/lessons.json`); bleeding, an empty gun and cover are taught when they matter.
 - The police look for what each lead really wears, by act. An officer who sees him strike the first blow of a story fight calls it an assault.
 - The street talks the next day about jobs done and about his deeds (`content/next_day.json`, `src/gameplay/meta/cityAnswers.ts`): two passers-by, from the next morning, for three days.
+- People in the story's rooms talk to each other while he looks about (`content/room_talk.json`, `src/engine/RoomTalk.ts`).
+- Overheard talks have a place again. The engine gave audio `{x, y, z}` where it takes `[x, y, z]`, behind a cast; the real type is used now.
 - For sim: `street(e)` is called for shots, blows and drawn guns, if the simulation has it (`src/engine/streetSees.ts`).
 - From others: mission play 1 (91bba4529), 2 (1ef928c62) and 3 (47e533cab), narrative 1c3078d7a, interiors, UI, and playtest's 98796cbf (nobody wakes inside the sidewalk).
 - Known: a phoned cab often does not come (`tests/cabLive.test.ts`, with sim).
 
-CHECKS_HERE
+Checked: typecheck clean; suite 1179 of 1181 (interiorsReach and neck-seam not run). The two: the 11 mm shirt fault from set 5, and sim's cab, marked to do. After that run came the shot
+from above his shoulder down to a seated speaker, and help cards that go with their step; their own tests or the typecheck pass. Scenes: rooms 127 of 130 without a fault (new: M23 o4, Brannock
+is 7.6 m away at best), street 143 of 151. In the browser: M1 up to the lobby (docs to follow); most of the list above has not been seen there yet.
 
 ## Set 5, 24 December: the talk camera, fights that take turns, nobody hurt behind a black screen
 
