@@ -16,7 +16,7 @@
  * Bounce layers keep a per channel (sqrt coded against the layer's own peak) and one b direction for the luminance, coded
  * as b/a: 6 bytes a probe unpacked. In the file every channel is transform coded (codec.ts), then the lot is deflated.
  */
-export const GI_MAGIC = 'T74GI1';
+export const GI_MAGIC = 'T74GI2';
 export interface GiGrid {
   /** world position of probe (0,0,0), metres */
   origin: [number, number, number];
@@ -35,11 +35,17 @@ export interface GiHeader {
   layers: { name: string; peak: number }[];
 }
 export const SKY_BYTES = 4, LAYER_BYTES = 6;
-/** (steps of 1 and 1.6 mostly stored ray noise: 7.27 MB for an rms error of 1.5%, against 4.77 MB at 1.7%) */
-/** quantizer budgets (in 1/255) per channel: [a, bx, by, bz] of the sky, [r, g, b, bx, by, bz] of a layer */
-export const QUANT = { sky: [1.5, 3, 3, 3], layer: [2.4, 2.4, 2.4, 6, 6, 6] };
+/** (finer steps mostly stored ray noise: Madison 3.61 MB as it is, rms error 1.7%; 7.27 MB with plain RGB and steps of 1 and 1.6, 1.5%) */
+/** quantizer budgets (in 1/255) per channel: [a, bx, by, bz] of the sky, [r - g, g, b - g, bx, by, bz] of a layer */
+export const QUANT = { sky: [1.5, 3, 3, 3], layer: [1.6, 2.4, 1.6, 6, 6, 6] };
 /** a layer whose brightest probe is dim (dawn's sun) gets coarser steps in proportion: its light is lost in the sky's anyway */
 export const quantOf = (l: { peak: number }) => { const k = Math.min(6, Math.max(1, 0.1 / l.peak)); return QUANT.layer.map((q) => q * k); };
+/**
+ * In the file a layer's red and blue are kept as their distance from green. Each channel is rounded on its own there, and with
+ * plain RGB that turned dim lamp- and shop-lit pavement pink and green in patches; now green's rounding moves all three.
+ */
+export const toDiff = (u: Uint8Array) => { for (let o = 0; o < u.length; o += LAYER_BYTES) for (const c of [0, 2]) u[o + c] = Math.min(255, Math.max(0, u[o + c] - u[o + 1] + 128)); return u; };
+export const fromDiff = (u: Uint8Array) => { for (let o = 0; o < u.length; o += LAYER_BYTES) for (const c of [0, 2]) u[o + c] = Math.min(255, Math.max(0, u[o + c] + u[o + 1] - 128)); return u; };
 /** a bit per probe, in probe order */
 export const packBits = (m: Uint8Array) => { const o = new Uint8Array(Math.ceil(m.length / 8)); m.forEach((v, i) => { if (v) o[i >> 3] |= 1 << (i & 7); }); return o; };
 export const probeCount = (g: GiGrid) => g.dims[0] * g.dims[1] * g.dims[2];

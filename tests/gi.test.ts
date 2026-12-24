@@ -1,12 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { decodeChannel, encodeChannel } from '../src/render/gi/codec';
-import { encodeLayer, encodeSky, LAYER_BYTES, packBits, probeCount, SKY_BYTES, sunBlend, type GiHeader } from '../src/render/gi/format';
+import { fromDiff, toDiff, encodeLayer, encodeSky, LAYER_BYTES, packBits, probeCount, SKY_BYTES, sunBlend, type GiHeader } from '../src/render/gi/format';
 import { adaptStops, atlasOf, relight, sampleAtlas, spread, type GiLight, type GiRecords } from '../src/render/gi/relight';
 import { buildBvh, Tracer } from '../tools/gi/bvh';
 import { makeTable, surfelLookup } from '../tools/gi/surfels';
 
-const H = (keys = [600, 900]): GiHeader => ({ magic: 'T74GI1', block: 't', seed: 1, date: '1974-06-21', sunKeys: keys, grids: [{ origin: [0, 0, 0], cell: [1, 1, 1], dims: [5, 3, 6] }, { origin: [0, 3, 0], cell: [4, 4, 4], dims: [2, 2, 2] }], layers: [{ name: 'skyB', peak: 0.2 }, { name: 'sun0', peak: 0.4 }, { name: 'sun1', peak: 0.4 }, { name: 'lamps', peak: 1 }] });
+const H = (keys = [600, 900]): GiHeader => ({ magic: 'T74GI2', block: 't', seed: 1, date: '1974-06-21', sunKeys: keys, grids: [{ origin: [0, 0, 0], cell: [1, 1, 1], dims: [5, 3, 6] }, { origin: [0, 3, 0], cell: [4, 4, 4], dims: [2, 2, 2] }], layers: [{ name: 'skyB', peak: 0.2 }, { name: 'sun0', peak: 0.4 }, { name: 'sun1', peak: 0.4 }, { name: 'lamps', peak: 1 }] });
 /** every probe the same: open sky from above (a = b.y = 0.5), sun0 bounce from below, sun1 from +x */
 function flat(h: GiHeader, seen = 1): GiRecords {
   return h.grids.map((g) => {
@@ -87,4 +87,8 @@ test('the coarse boot light spreads over the fine texture: same level, shut-in p
   const l = L({ fill: [90, 90, 90], ground: [90, 90, 90] }); relight(c, r, ac, l, t); const m = spread(c.grids, ac, t, r.map((x) => x.mask), f.grids, af, o);
   for (const p of [[0.9, 0.3, 0.2], [2.2, 1.4, 3.1], [3.9, 1.9, 4.6]]) { const up = sampleAtlas(f, af, o, 0, p, [0, 1, 0]); [1, 1.2, 1.5].forEach((v, e) => near(up[e], v, v * 0.06, `at ${p}`)); }
   assert.equal(m[0].length, Math.ceil((9 * 5 * 11) / 8)); assert.ok(m[0][0] & 1);
+});
+test('red and blue stored against green come back exactly, for any lamp colour; rounding green keeps the hue', () => {
+  const u = new Uint8Array([255, 190, 114, 1, 2, 3, 20, 24, 22, 4, 5, 6]), v = fromDiff(toDiff(u.slice())); assert.deepEqual([...v], [...u]);
+  const d = toDiff(u.slice()); d[7] += 2; const w = fromDiff(d); assert.deepEqual([w[6] - w[7], w[8] - w[7]], [-4, -2]);
 });

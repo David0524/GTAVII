@@ -1,7 +1,7 @@
 /// <reference lib="webworker" />
 /** Holds the unpacked bake (off the main heap) and mixes the current light on request. */
 import { decodeChannel } from './codec';
-import { LAYER_BYTES, probeCount, QUANT, quantOf, readHeader, SKY_BYTES, type GiHeader } from './format';
+import { fromDiff, LAYER_BYTES, probeCount, QUANT, quantOf, readHeader, SKY_BYTES, type GiHeader } from './format';
 import { atlasOf, relight, spread, type GiAtlas, type GiLight, type GiRecords } from './relight';
 
 /** 'load' twice: the coarse boot file, then the fine one. `mix`: how far the light has gone from coarse to fine (1: fine alone; the coarse data is dropped) */
@@ -21,7 +21,7 @@ self.onmessage = async (ev: MessageEvent<GiRequest>) => {
       let o = 0;
       const rec: GiRecords = header.grids.map((g) => {
         const n = probeCount(g), take = (stride: number, q: number[]) => { const r = new Uint8Array(n * stride); q.forEach((s, c) => { o = decodeChannel(g.dims, raw, o, s, r, stride, c); }); return r; }, mask = raw.slice(o, o += Math.ceil(n / 8));
-        return { mask, sky: take(SKY_BYTES, QUANT.sky), layers: header.layers.map((l) => take(LAYER_BYTES, quantOf(l))) };
+        return { mask, sky: take(SKY_BYTES, QUANT.sky), layers: header.layers.map((l) => fromDiff(take(LAYER_BYTES, quantOf(l)))) };
       });
       if (o !== raw.length) throw new Error(`light volume: ${raw.length} bytes, expected ${o}`);
       const b: Bake = { head: header, at: atlasOf(header.grids), rec }; let masks = rec.map((r) => r.mask);
