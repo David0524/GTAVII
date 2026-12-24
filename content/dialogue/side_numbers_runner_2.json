@@ -1,0 +1,12 @@
+{
+  "id": "dlg.side_numbers_runner_2",
+  "context": "Earl's stand; the slips are in.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.earl_poole",
+      "emotion": "slow",
+      "text": "All here, and no news. That's a perfect day. Sit. One shoe's worse than the other."
+    }
+  ]
+}

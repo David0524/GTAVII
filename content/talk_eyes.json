@@ -1569,6 +1569,12 @@
     "l2": "player"
    }
   },
+  "dlg.enc_wrong_bag_3": {
+   "to": {
+    "l1": "player",
+    "l2": "player"
+   }
+  },
   "dlg.ev_cart_fire_after": {
    "to": {
     "l1": "player"
@@ -2795,6 +2801,7 @@
   },
   "dlg.m28_operators": {
    "to": {
+    "l0": "self",
     "l1": "char.delphine_moore",
     "l2": "char.delphine_moore",
     "l3": "char.carmen_arce",
@@ -2812,6 +2819,11 @@
     "l_leave": "char.odessa_pruitt",
     "l_leave2": "char.nick_varelas",
     "l_end": "all"
+   }
+  },
+  "dlg.m28_sign": {
+   "to": {
+    "l1": "self"
    }
   },
   "dlg.m28_walk_a": {
@@ -3257,6 +3269,12 @@
     "l2": "npc.hotel_bellhop"
    }
   },
+  "dlg.side_buyers_banquet_4": {
+   "to": {
+    "l1": "char.nick_varelas",
+    "l2": "char.eleni_varelas"
+   }
+  },
   "dlg.side_cardiac_fare_1": {
    "to": {
     "l1": "npc.cab_fare_businessman",
@@ -3320,7 +3338,18 @@
     "l2": "npc.club_waitress"
    }
   },
+  "dlg.side_club_crisis_3": {
+   "to": {
+    "l1": "player"
+   }
+  },
   "dlg.side_club_ious_1": {
+   "to": {
+    "l1": "self",
+    "l2": "self"
+   }
+  },
+  "dlg.side_club_ious_2": {
    "to": {
     "l1": "self",
     "l2": "self"
@@ -3574,6 +3603,11 @@
     "l2": "player"
    }
   },
+  "dlg.side_numbers_runner_2": {
+   "to": {
+    "l1": "player"
+   }
+  },
   "dlg.side_october_corwin_open": {
    "to": {
     "l1": "char.nick_varelas",
@@ -3691,6 +3725,11 @@
    }
   },
   "dlg.side_own_business_2": {
+   "to": {
+    "l1": "player"
+   }
+  },
+  "dlg.side_own_business_3": {
    "to": {
     "l1": "player"
    }
@@ -3929,6 +3968,11 @@
     "l2": "player"
    }
   },
+  "dlg.side_telegrams_2": {
+   "to": {
+    "l1": "player"
+   }
+  },
   "dlg.side_the_lost_husband_1": {
    "to": {
     "l1": "player",
@@ -3957,6 +4001,12 @@
    "to": {
     "l1": "player",
     "l2": "player"
+   }
+  },
+  "dlg.side_ticker_2": {
+   "to": {
+    "l1": "char.delphine_moore",
+    "l2": "npc.ticker_editor"
    }
   },
   "dlg.side_vendor_tipsters_1": {
@@ -3994,6 +4044,11 @@
    }
   },
   "dlg.side_wanted_1971_2": {
+   "to": {
+    "l1": "self"
+   }
+  },
+  "dlg.side_wanted_1971_3": {
    "to": {
     "l1": "self"
    }

@@ -1,0 +1,18 @@
+{
+  "id": "dlg.side_buyers_banquet_4",
+  "context": "The ballroom, Kallis's man gone (Nick).",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.eleni_varelas",
+      "emotion": "dry",
+      "text": "Nobody noticed. That's the best thing anybody can say about a party."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.nick_varelas",
+      "emotion": "dry",
+      "text": "Ohio noticed. Ohio liked the salt."
+    }
+  ]
+}

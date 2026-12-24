@@ -85,6 +85,7 @@ street = {"_note": "Graffiti tags (invented writers; real 1970s writers' tags av
    {"act": 2, "text": "WALTER HOLLIS 1900–1974 SHIPMATE", "where": "Corwin lobby window, hand-painted", "requires": {"all": ["flag.hollis_dead"]}},
    {"act": 3, "text": "WHO OWNS THE TENDERLOIN?", "where": "Stencils from Broadway to 8th Ave"},
    {"act": 3, "text": "WE STAYED UP", "where": "Corwin bedsheet banner", "requires": {"all": ["flag.arson_stopped"]}},
+   {"act": 3, "text": "THE CORWIN IS OUR HOME", "where": "Bedsheet banner carried by two marchers, Broadway and W 32nd St (M28)", "note": "House paint on a hotel bedsheet, two poles. Nick reads it in M28 o5b: it must be readable from the NW corner of W 32nd & 6th."},
    {"act": 3, "text": "FELD OWES US", "where": "W 37th St loft door", "requires": {"all": ["flag.feld_left"]}, "note": "Painted by the operators."},
    {"act": "epilogue", "text": "CORWIN STAYS", "where": "Corwin facade banner", "requires": {"any": ["flag.corwin_to_council", "flag.corwin_kept"]}},
    {"act": "epilogue", "text": "FOR CONVERSION — LUXURY RESIDENCES", "where": "Hoardings on the Corwin", "requires": {"all": ["flag.corwin_sold_on"]}},

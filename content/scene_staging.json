@@ -2369,6 +2369,17 @@
     {
       "mission": "mission.the_march",
       "number": 28,
+      "objective": "o5b",
+      "script": "dlg.m28_sign",
+      "lead": "char.nick_varelas",
+      "place": "W 32nd St & 6th Ave",
+      "mode": "voice",
+      "people": [],
+      "placeNotEntered": true
+    },
+    {
+      "mission": "mission.the_march",
+      "number": 28,
       "objective": "o7",
       "script": "dlg.m28_owner",
       "lead": "char.nick_varelas",

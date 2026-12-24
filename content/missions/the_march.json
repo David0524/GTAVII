@@ -112,6 +112,14 @@
       "at": "W 32nd St & 6th Ave, NW corner"
     },
     {
+      "id": "o5b",
+      "type": "dialogue",
+      "text": "Watch the marchers go by",
+      "script": "dlg.m28_sign",
+      "note": "Two marchers cross in front of him with the bedsheet THE CORWIN IS OUR HOME (street_text). The line starts as it becomes readable.",
+      "place": "W 32nd St & 6th Ave"
+    },
+    {
       "id": "o6",
       "type": "goto",
       "text": "Herald Square. Walk to Odessa.",

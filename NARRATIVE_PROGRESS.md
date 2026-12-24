@@ -4,7 +4,7 @@
 - `content/district_life.json` (`narrative/tools/district_life.py`): who is on the street in six districts at 7, 12, 18, 22 and 2, on a weekday, a Saturday and a Sunday. Sources carry single facts only; **every number is an estimate**.
 - 60 overheard talks, ten per district (`narrative/tools/build_district_talks.py`). New key `days` in a trigger's `when`; a build that does not read it plays the talk any day.
 - `content/barks/daily_change.json` (`narrative/tools/build_daily_change.py`): 27 kinds of shop and vendor, two lines each for morning, sold out, rain, blackout. No code reads it yet, no voices yet.
-- `narrative/STRANGER_READ_M3_M14.md`: where M3 to M14 are unclear to a newcomer, or have two talks in a row, with the shortest fix. Bot records exist for M3, M13 and M14 only. Written in: M5's shorter tail, M12 o3b, Earl's line in M13. `narrative/STRANGER_READ_M15_M32.md`: the same for M15 to M32 and the side jobs (records for M17 and M18 only).
+- `narrative/STRANGER_READ_M3_M14.md`: where M3 to M14 are unclear to a newcomer, or have two talks in a row, with the shortest fix. Bot records exist for M3, M13 and M14 only. Written in: M5's shorter tail, M12 o3b, Earl's line in M13. `narrative/STRANGER_READ_M15_M32.md`: the same for M15 to M32 and the side jobs (records for M17 and M18 only). Written in from it: why Delphine and Nick come to the march (M28), and a last word for nine side jobs.
 
 ## Credits, closing page, proofread (24 Dec)
 - `content/talk_eyes.json` (`narrative/tools/talk_eyes.py`): whom each of the 1,720 spoken lines is said to, for the talk camera. A new talk with three or more people fails the check until its listeners are written.

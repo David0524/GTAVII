@@ -42,7 +42,7 @@ m26_false_alarm: all firefighter all teddy teddy phone delphine
 m26_rumour: teddy teddy teddy manny all
 m27_wurtz_club: delphine delphine dennis delphine dennis delphine dennis delphine rita
 m28_lobby: teddy teddy teddy teddy all
-m28_operators: delphine delphine carmen delphine
+m28_operators: self delphine delphine carmen delphine
 m28_owner: odessa nick odessa nick odessa nick odessa nick all
 m28_walk_b: all teddy teddy teddy teddy odessa
 m29_handover: teddy ruth teddy teddy odessa nora odessa all teddy howard teddy gus teddy

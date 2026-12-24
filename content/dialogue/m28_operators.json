@@ -3,6 +3,12 @@
   "context": "M28 o4. (Delphine.) 34th & Seventh. The garment operators turn the corner with a union banner.",
   "lines": [
     {
+      "id": "l0",
+      "speaker": "char.delphine_moore",
+      "emotion": "inner",
+      "text": "The building's Teddy's fight. I came for the women nobody paid. I want every face."
+    },
+    {
       "id": "l1",
       "speaker": "char.mei_lin_chow",
       "emotion": "flat",
