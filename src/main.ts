@@ -1954,12 +1954,12 @@ async function main() {
   };
   /** a talk on foot is cut like a film's: over the shoulder of who listens to the face of who speaks (engine/talkShot) */
   const cuts = createTalkCuts(), unseen = new Set<unknown>(); let unseenT = 0;
-  const talkerFor = (who: string): Talker | null => who === '@lead' ? talkerOf(body) : castStage.talker(who) ?? (() => { const c = companions.find((q) => q.ch.object.name.startsWith(`character:${who}:`)); if (c) return talkerOf(c.ch); const p = whereIs(who); return p && { ...p, head: 1.6 }; })();
+  const talkerFor = (who: string): Talker | null => who === '@lead' ? talkerOf(body) : who === '@phone' ? (() => { const q = call.at ?? atDesk(); return q && { x: q.x, y: player.pos.y, z: q.z, head: 1.5 }; })() : castStage.talker(who) ?? (() => { const c = companions.find((q) => q.ch.object.name.startsWith(`character:${who}:`)); if (c) return talkerOf(c.ch); const p = whereIs(who); return p && { ...p, head: 1.6 }; })();
   const cutTalk = (dt: number) => {
-    const lead = party.activeId, o = missions?.active?.def.objectives[missions.active.idx], on = !!missions?.scenePartner && !driving?.driving && !call.at && !o?.voice && uiRef.ui?.state === 'play' && mode === 'onfoot' && Math.hypot(player.vel.x, player.vel.z) <= 0.6, me = (w: string | null | undefined) => (w && w === lead ? '@lead' : w ?? null);
+    const lead = party.activeId, o = missions?.active?.def.objectives[missions.active.idx], /* alone on a telephone: his own face, all through the call (in M2 the desk phone was a picture of the desk) */ phone = !missions?.scenePartner && !!missions?.active?.busy && !!missions.speaker && !!(call.at ?? atDesk()), on = (phone || (!!missions?.scenePartner && !call.at && !o?.voice)) && !driving?.driving && uiRef.ui?.state === 'play' && mode === 'onfoot' && Math.hypot(player.vel.x, player.vel.z) <= 0.6, me = (w: string | null | undefined) => (w && w === lead ? '@lead' : w ?? null);
     castStage.talk(on && missions!.speaker && lead ? { by: missions!.speaker, to: missions!.listener === 'player' ? lead : missions!.listener, lead } : null);
     if (!on) { cuts.off(); orbit.shot = null; unseen.clear(); return; }
-    const by = me(missions!.speaker) ?? (cuts.who || null), said = missions!.listener, there = said && said !== 'self' ? me(said) : null, to = there && there !== by && (there === '@lead' || castStage.talker(there)) ? there : by === '@lead' ? missions!.scenePartner : '@lead', about: unknown[] = [];
+    if (phone && player.guided) return; const by = phone ? '@lead' : me(missions!.speaker) ?? (cuts.who || null), said = missions!.listener, there = said && said !== 'self' ? me(said) : null, to = phone ? '@phone' : there && there !== by && (there === '@lead' || castStage.talker(there)) ? there : by === '@lead' ? missions!.scenePartner : '@lead', about: unknown[] = [];
     const near = (q: { x: number; y: number; z: number }) => Math.abs(q.y - player.pos.y) < 2 && Math.hypot(q.x - player.pos.x, q.z - player.pos.z) < 9;
     const people = () => { about.length = 0; const out: { x: number; y: number; z: number; id: number; head?: number }[] = []; if (sim) for (const list of [sim.peds, sim.occupants] as readonly (readonly { x: number; y: number; z: number }[])[]) for (const p of list) if (near(p) && !castStage.takes(p.x, p.y, p.z)) { out.push({ x: p.x, y: p.y, z: p.z, id: about.length }); about.push(p); }
       let k = -1; for (const b of castStage.bodies()) if (b.who !== by && b.who !== to && near(b.at)) out.push({ x: b.at.x, y: b.at.y, z: b.at.z, id: k-- }); for (const c of companions) { const n = c.ch.object.name; if (!(by && n.startsWith(`character:${by}:`)) && !(to && n.startsWith(`character:${to}:`))) { const q = c.ch.object.position; out.push({ x: q.x, y: q.y, z: q.z, id: k-- }); } } return out; };
@@ -2240,7 +2240,7 @@ async function main() {
           if (w !== heldWeapon) { heldWeapon = w; ch.setHeldWeapon(w && !/fists/.test(w) ? w : null); (body as unknown as { holdClub?(k: string | null): void }).holdClub?.(clubOf(w)); }
           ch.setAim!(aimingNow, aimingNow ? orbit.pitch : 0);
           if (playing && !frozen && !elevFrozen) {
-            (body as unknown as { setGuard?(on: boolean): void }).setGuard?.(!!gp.g.inFight && !clubGun(heldWeapon) && !aimingNow);
+            (body as unknown as { setGuard?(on: boolean): void }).setGuard?.(!!gp.g.inFight && !missions?.active?.busy && !clubGun(heldWeapon) && !aimingNow);
             loadingShown = showReload(ch as never, gp.g.currentGun(), loadingShown);
           }
         }
