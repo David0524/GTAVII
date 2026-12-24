@@ -34,6 +34,9 @@ S = {"tar_beach": {"o5": "W 35th St & 9th Ave"},    # side pieces: the room behi
     "practice_chair": dict.fromkeys(("o3", "o3b", "o4"), "interior.moss_barbers"), "projectionist": {"o5": "interior.velvet_moon_auditorium"},
     "skip_board": {"o2": "interior.abend_bail", "o4": "interior.corner_pocket", "o5": "W 41st St & 8th Ave"}, "stuck_elevator": dict.fromkeys(("o2", "o4", "o5"), "interior.fifth_ave_tower"),
     "the_lost_husband": dict.fromkeys(("o4", "o6"), "interior.velvet_moon_auditorium"),
+    "october_reunion": {"o1": "interior.corwin_lobby", "o1s": "loc.corwin_hotel", "o2": "here", "o3": "here"},
+    "october_envelope": {"o1": "interior.beauty_shop", "o1n": "interior.arden_lobby", "o3": "here"},
+    "october_desk": {"o1": "interior.varelas_office", "o1s": "interior.varelas_office", "o3": "interior.corwin_lobby", "o3s": "loc.corwin_hotel", "o4s": "here"},
     "wanted_1971": dict.fromkeys(("o1", "o3"), "interior.station_house_desk"),
 }
 OVER = {(f"mission.{k}", o): p for k, v in M.items() for o, p in v.items()}

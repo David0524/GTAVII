@@ -28,7 +28,7 @@ BRANDS = [
 MENUS = {
  "hot_dog": [("Frank", "35¢"), ("Frank with kraut or onions", "40¢"), ("Soda", "25¢"), ("Knish", "40¢")],
  "pretzel_knish": [("Hot pretzel", "25¢"), ("Two pretzels", "45¢"), ("Potato knish", "40¢"), ("Kasha knish", "45¢")],
- "italian_ice": [("Small ice", "25¢"), ("Large ice", "40¢"), ("Rainbow (three flavours)", "50¢")],
+ "italian_ice": [("Small ice", "25¢"), ("Large ice", "40¢"), ("Rainbow (three flavors)", "50¢")],
  "nut_roaster": [("Cashews, bag", "75¢"), ("Peanuts, bag", "50¢"), ("Almonds, bag", "75¢")],
  "coffee_cart": [("Coffee", "20¢"), ("Buttered roll", "15¢"), ("Danish", "30¢"), ("Tea", "15¢")],
  "fruit_stand": [("Apple", "15¢"), ("Peach", "20¢"), ("Banana", "10¢"), ("Bag of cherries", "60¢")],
@@ -62,7 +62,7 @@ pool_lines = [
  ("pretzel", "calling", "Knishes! Potato, kasha! Hot like your mother made!"),
  ("pretzel", "wry", "A pretzel's a meal if you believe in yourself."),
  ("ice", "calling", "Ices! Lemon ice! Cherry! Cold, cold, cold!"),
- ("ice", "cheerful", "Rainbow's fifty cents. Three flavours, one heat wave."),
+ ("ice", "cheerful", "Rainbow's fifty cents. Three flavors, one heat wave."),
  ("nuts", "calling", "Hot nuts! Honey roasted! Smell that? That's free!"),
  ("nuts", "wry", "Cashews, seventy-five. Peanuts, fifty. The smell, on the house."),
  ("coffee", "brisk", "Coffee, regular! Roll and butter! Keep it moving!"),

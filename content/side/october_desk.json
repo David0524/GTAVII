@@ -1,0 +1,107 @@
+{
+  "id": "mission.side_october_desk",
+  "kind": "side",
+  "title": "The Heavy One",
+  "number": null,
+  "leads": [
+    "char.nick_varelas"
+  ],
+  "acts": [
+    3
+  ],
+  "requires": {
+    "flags": [
+      "flag.epilogue_started"
+    ],
+    "missionsDone": [
+      "mission.labor_day"
+    ]
+  },
+  "objectives": [
+    {
+      "id": "o1",
+      "type": "dialogue",
+      "text": "Talk to Eleni at her desk",
+      "script": "dlg.side_october_desk",
+      "when": {
+        "notFlag": "flag.corwin_sold_on"
+      },
+      "place": "interior.varelas_office"
+    },
+    {
+      "id": "o1s",
+      "type": "dialogue",
+      "text": "Sit down at Eleni's desk",
+      "script": "dlg.side_october_desk_alone",
+      "when": {
+        "flag": "flag.corwin_sold_on"
+      },
+      "place": "interior.varelas_office"
+    },
+    {
+      "id": "o2",
+      "type": "goto",
+      "text": "Walk to the Corwin, W 31st St",
+      "to": "loc.corwin_hotel",
+      "radius": 15
+    },
+    {
+      "id": "o3",
+      "type": "dialogue",
+      "text": "Bring Mrs. Pruitt the cookies",
+      "script": "dlg.side_october_corwin_open",
+      "when": {
+        "notFlag": "flag.corwin_sold_on"
+      },
+      "place": "interior.corwin_lobby"
+    },
+    {
+      "id": "o3s",
+      "type": "dialogue",
+      "text": "Talk to Mrs. Pruitt on the sidewalk",
+      "script": "dlg.side_october_corwin_sold",
+      "when": {
+        "flag": "flag.corwin_sold_on"
+      },
+      "place": "loc.corwin_hotel"
+    },
+    {
+      "id": "o4s",
+      "type": "wait",
+      "text": "Carry boxes to the truck",
+      "seconds": 20,
+      "note": "Walking pace, one box in his arms, down the steps and back. No dialogue. Fade on the third box.",
+      "when": {
+        "flag": "flag.corwin_sold_on"
+      },
+      "place": "here"
+    }
+  ],
+  "fail": [],
+  "checkpoints": [],
+  "rewards": {
+    "text": "None",
+    "money": 0,
+    "payNote": "A visit: no pay.",
+    "setFlags": [
+      "flag.october_nick"
+    ]
+  },
+  "where": "The Varelas office, then the Corwin",
+  "systems": [
+    "flags",
+    "dialogue variants"
+  ],
+  "mobile": "No timers. No fail.",
+  "rank": 103,
+  "slice": false,
+  "twist": "Nick goes back to the hotel he owned, with nothing to sell.",
+  "durationMin": 3,
+  "heat": 0,
+  "discoveryNotify": "map",
+  "start": {
+    "type": "auto",
+    "at": "W 30th St & 7th Ave"
+  },
+  "note": "Shown on the map as soon as October begins, unlike other side pieces. Credits roll after the last of the three (flags october_teddy, october_delphine, october_nick)."
+}

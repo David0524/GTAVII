@@ -1,0 +1,84 @@
+{
+  "id": "mission.side_october_reunion",
+  "kind": "side",
+  "title": "The Reunion",
+  "number": null,
+  "leads": [
+    "char.teddy_arce"
+  ],
+  "acts": [
+    3
+  ],
+  "requires": {
+    "flags": [
+      "flag.epilogue_started"
+    ],
+    "missionsDone": [
+      "mission.labor_day"
+    ]
+  },
+  "objectives": [
+    {
+      "id": "o1",
+      "type": "dialogue",
+      "text": "Meet Walter's shipmates in the lobby",
+      "script": "dlg.side_october_reunion",
+      "when": {
+        "notFlag": "flag.corwin_sold_on"
+      },
+      "place": "interior.corwin_lobby"
+    },
+    {
+      "id": "o1s",
+      "type": "dialogue",
+      "text": "Meet Walter's shipmates on the sidewalk",
+      "script": "dlg.side_october_reunion",
+      "when": {
+        "flag": "flag.corwin_sold_on"
+      },
+      "place": "loc.corwin_hotel"
+    },
+    {
+      "id": "o2",
+      "type": "wait",
+      "text": "Listen to the ballgame with them",
+      "seconds": 20,
+      "note": "Nobody speaks. The radio, the fan, one cough. The player may sit.",
+      "place": "here"
+    },
+    {
+      "id": "o3",
+      "type": "dialogue",
+      "text": "Say goodnight to them",
+      "script": "dlg.side_october_reunion_end",
+      "place": "here"
+    }
+  ],
+  "fail": [],
+  "checkpoints": [],
+  "rewards": {
+    "text": "Hollis's radio",
+    "money": 0,
+    "payNote": "A visit: no pay.",
+    "setFlags": [
+      "flag.october_teddy"
+    ]
+  },
+  "where": "The Corwin, W 31st St",
+  "systems": [
+    "flags",
+    "dialogue variants"
+  ],
+  "mobile": "No timers. No fail.",
+  "rank": 101,
+  "slice": false,
+  "twist": "Hollis's old shipmates hold their October reunion where he lived. They ask Teddy how he died.",
+  "durationMin": 3,
+  "heat": 0,
+  "discoveryNotify": "map",
+  "start": {
+    "type": "auto",
+    "at": "W 31st St & Broadway"
+  },
+  "note": "Shown on the map as soon as October begins, unlike other side pieces. Credits roll after the last of the three (flags october_teddy, october_delphine, october_nick)."
+}

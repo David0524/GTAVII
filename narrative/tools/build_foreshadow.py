@@ -17,7 +17,7 @@ F = {
  "photo_night_desk": [("bark", "Near any newsstand", None, "audio", "Ticker pays ten bucks a picture if you beat the press car. My cousin bought a TV.")],
  "hack_turns": [("sign", "Penn hack stand", "A taxi dispatcher's chalkboard: 'DRIVERS WANTED · DAY OR NIGHT'", "engine", None)],
  "hack_license": [("sign", "Hack bureau door", "'HACK LICENSES · FORMS 1–7 · BRING EVERYTHING'", "interiors", None)],
- "hollis_postcards": [("prop", "The Corwin lobby, Hollis's mailbox", "A postcard of a foreign harbour sticking out of mailbox 11B", "interiors", None)],
+ "hollis_postcards": [("prop", "The Corwin lobby, Hollis's mailbox", "A postcard of a foreign harbor sticking out of mailbox 11B", "interiors", None)],
  "the_lost_husband": [("sign", "W 42nd St marquees", "A Velvet Moon one-sheet for an old crime picture: the bit player's face is in the corner", "engine", None),
                       ("bark", "Kafeneio, W 30s", None, "audio", "Mrs. Cho swears she saw her husband at the pictures. Ten years dead. Poor thing.")],
  "weather_prophet": [("prop", "Herald Square", "A sandwich board: 'THE LIGHTS GO OUT THURSDAY. ASK ME WHERE.'", "engine", None)],

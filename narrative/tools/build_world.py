@@ -189,7 +189,7 @@ week(11, "1974-08-30", "1974-09-02", DS, "HEAT WAVE BREAKS", "A quiet end to a l
 week(11, "1974-08-30", "1974-09-02", DS, "HOTELS SOLD FOR 'CONVERSION'", "Investors close on Broadway portfolio",
      ["Tenants given thirty days", "Boiler fire at W 31st St hotel, no injuries", "Labor Day traffic"], requires={"all": ["flag.ledger_burned"]})
 week(12, "1974-10-01", "1974-10-01", TK, "CITY FACES $1.5 BILLION GAP", "Mayor's plan: cuts, freezes, and 'shared sacrifice'",
-     ["Furs back in season on 30th St", "Corwin Hotel: see page 3", "Subway fare 'safe through winter'"], real=["the budget gap reported from Oct 1974 [S3]"])
+     ["Furs back in season on 30th St", "Hotel Corwin: see page 3", "Subway fare 'safe through winter'"], real=["the budget gap reported from Oct 1974 [S3]"])
 # ---- 26 Nov rework: combat-era stories and the economy page (street number from the track handle, results, classifieds)
 COMBAT_NEWS = {1: "Night clerk foils stick-up at W 31st St hotel (M1)", 2: "Shots on Eighth Ave on the Fourth; two men flee into Penn Station (M9)",
                3: "Dawn brawl among the palms on 28th St (M10)", 4: "Robbers routed at a fur vault on 30th St (M14)",

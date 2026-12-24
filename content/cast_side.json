@@ -1,4 +1,43 @@
 {
   "_note": "Recurring side-quest givers (N4b). Service-tier sheets. Names checked only for famous namesakes. Givers with full sheets are in content/cast/side.json (build_cast_side.py).",
-  "characters": []
+  "characters": [
+    {
+      "id": "char.cornelius_ames",
+      "tier": "service",
+      "name": "Cornelius Ames",
+      "age": 76,
+      "role": "Retired bosun; sailed with Walter Hollis and wrote him letters",
+      "at": "The Corwin, October only",
+      "schedule": "per side-quest spec",
+      "speech": {
+        "samples": [
+          "Bosun, thirty-one years. I still count heads.",
+          "Walt cooked. We complained. That's a ship.",
+          "It was his turn to pick the place."
+        ]
+      },
+      "visual": "Navy blazer with one button replaced, a cap he takes off indoors, a cane he denies needing",
+      "edges": [],
+      "note": "He writes the letter in dlg.act_desk_letter. The Reunion (October)."
+    },
+    {
+      "id": "char.axel_lindgren",
+      "tier": "service",
+      "name": "Axel Lindgren",
+      "age": 73,
+      "role": "Retired deckhand; the bosun's friend and the other half of the reunion",
+      "at": "The Corwin, October only",
+      "schedule": "per side-quest spec",
+      "speech": {
+        "samples": [
+          "Nine of us in 'sixty-eight.",
+          "He's the bosun. I just carry the sandwiches.",
+          "We always lose this one."
+        ]
+      },
+      "visual": "Tall, stooped, a good brown jacket too wide for him now, hands scarred by rope",
+      "edges": [],
+      "note": "The Reunion (October)."
+    }
+  ]
 }

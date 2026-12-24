@@ -94,6 +94,42 @@
    "priority": 2
   },
   {
+   "file": "content/fails.json",
+   "id": "f1",
+   "at": "own.mission.side_october_envelope#o2.fail[0]",
+   "emotion": "amused",
+   "speaker": "char.rita_haines",
+   "text": "That's the ceiling, sugar. We're lower.",
+   "priority": 2
+  },
+  {
+   "file": "content/fails.json",
+   "id": "r1",
+   "at": "own.mission.side_october_envelope#o2.retry[0]",
+   "emotion": "patient",
+   "speaker": "char.claudette_bijou",
+   "text": "Everybody sit back down. She wants it right.",
+   "priority": 2
+  },
+  {
+   "file": "content/fails.json",
+   "id": "f1",
+   "at": "own.mission.side_october_envelope#o2n.fail[0]",
+   "emotion": "dry",
+   "speaker": "char.claudette_bijou",
+   "text": "You got my elbow, Delphine. It's a good elbow.",
+   "priority": 2
+  },
+  {
+   "file": "content/fails.json",
+   "id": "r1",
+   "at": "own.mission.side_october_envelope#o2n.retry[0]",
+   "emotion": "warm",
+   "speaker": "char.rita_haines",
+   "text": "Squeeze in, ladies. The bar can wait.",
+   "priority": 2
+  },
+  {
    "file": "content/dialogue/m29_inventory.json",
    "id": "l2f",
    "at": "lines[5]",
@@ -101,6 +137,61 @@
    "speaker": "char.bernard_ostrow",
    "text": "Exhibit: Mr. Poole's little book. Thirty years of badge numbers. He wants it back.",
    "priority": 3
+  },
+  {
+   "file": "content/dialogue/m30_odessa.json",
+   "id": "l_sellk",
+   "at": "lines[8]",
+   "emotion": "cold",
+   "speaker": "char.odessa_pruitt",
+   "text": "Your friend promised us forever. How long is that, in your trade?",
+   "priority": 3
+  },
+  {
+   "file": "content/dialogue/m31_lease.json",
+   "id": "l0b",
+   "at": "lines[1]",
+   "emotion": "steady",
+   "speaker": "char.delphine_moore",
+   "text": "I've got a question, not an answer. Hands up. Rita counts. I won't look.",
+   "priority": 3
+  },
+  {
+   "file": "content/dialogue/m31_lease.json",
+   "id": "l_shop_n",
+   "at": "lines[3]",
+   "emotion": "warm",
+   "speaker": "char.rita_haines",
+   "text": "Fourteen for the shop, sugar. Six want to see the sink work first.",
+   "priority": 3
+  },
+  {
+   "file": "content/dialogue/m31_lease.json",
+   "id": "l_club_n",
+   "at": "lines[6]",
+   "emotion": "dry",
+   "speaker": "char.rita_haines",
+   "text": "Seventeen say wait. Three want their hair done today.",
+   "priority": 3
+  },
+  {
+   "file": "content/dialogue/m31_lease.json",
+   "id": "l_kye_n",
+   "at": "lines[8]",
+   "emotion": "warm",
+   "speaker": "char.rita_haines",
+   "text": "Fifteen for one pot. Five want to meet the pot.",
+   "priority": 3
+  },
+  {
+   "file": "content/dialogue/m31_lease.json",
+   "id": "l_end",
+   "at": "lines[10]",
+   "emotion": "inner",
+   "speaker": "char.delphine_moore",
+   "text": "I asked, and they answered. I would have done it alone, once.",
+   "priority": 3,
+   "pace": 0.93
   },
   {
    "file": "content/dialogue/m31_twenty.json",
@@ -140,18 +231,29 @@
    "priority": 3
   },
   {
-   "file": "content/dialogue/m32_prow.json",
-   "id": "l2d",
-   "at": "lines[4]",
-   "emotion": "dry",
-   "speaker": "char.delphine_moore",
-   "text": "Brannock's men think the film's in locker four-eighteen. I left them a photo. Of them.",
-   "priority": 3
+   "file": "content/dialogue/m32_call.json",
+   "id": "l4n",
+   "at": "lines[6]",
+   "emotion": "quiet",
+   "speaker": "char.nick_varelas",
+   "text": "I'll bring the good car to the station.",
+   "priority": 3,
+   "pace": 0.93
+  },
+  {
+   "file": "content/dialogue/m32_call.json",
+   "id": "l4e",
+   "at": "lines[7]",
+   "emotion": "gentle",
+   "speaker": "char.eleni_varelas",
+   "text": "Don't. You'd be early, for once.",
+   "priority": 3,
+   "pace": 0.93
   },
   {
    "file": "content/dialogue/m32_prow.json",
    "id": "l2wa",
-   "at": "lines[5]",
+   "at": "lines[3]",
    "emotion": "dry",
    "speaker": "char.teddy_arce",
    "text": "Calloway picked up Wurtz an hour ago. He asked for his lawyer. It's Lisle.",
@@ -159,31 +261,60 @@
   },
   {
    "file": "content/dialogue/m32_prow.json",
-   "id": "l2wb",
-   "at": "lines[6]",
-   "emotion": "dry",
-   "speaker": "char.teddy_arce",
-   "text": "Wurtz bought every paper on Eighth Avenue tonight. They printed more.",
-   "priority": 3
-  },
-  {
-   "file": "content/dialogue/m32_prow.json",
-   "id": "l2wc",
-   "at": "lines[7]",
-   "emotion": "cold",
-   "speaker": "char.teddy_arce",
-   "text": "Wurtz is parked across Fifth. He tipped his hat to me. I didn't like it.",
-   "priority": 3
-  },
-  {
-   "file": "content/dialogue/m32_prow.json",
    "id": "l2wd",
-   "at": "lines[8]",
+   "at": "lines[4]",
    "emotion": "tired",
    "speaker": "char.teddy_arce",
    "text": "Wurtz walks. No book, no case. That's what the fire cost. I know it.",
    "priority": 3,
    "pace": 0.93
+  },
+  {
+   "file": "content/dialogue/m32_prow.json",
+   "id": "l5ta",
+   "at": "lines[19]",
+   "emotion": "quiet",
+   "speaker": "char.teddy_arce",
+   "text": "Two hundred people. I used to count them to fall asleep.",
+   "priority": 3,
+   "pace": 0.93
+  },
+  {
+   "file": "content/dialogue/m32_prow.json",
+   "id": "l5tb",
+   "at": "lines[20]",
+   "emotion": "dry",
+   "speaker": "char.teddy_arce",
+   "text": "You'll hear about the hot water. From all of them. Listen to all of them.",
+   "priority": 3
+  },
+  {
+   "file": "content/dialogue/m32_prow.json",
+   "id": "l5tc",
+   "at": "lines[21]",
+   "emotion": "quiet",
+   "speaker": "char.teddy_arce",
+   "text": "October first. Somebody should be at the desk when the movers come.",
+   "priority": 3,
+   "pace": 0.93
+  },
+  {
+   "file": "content/dialogue/m32_prow.json",
+   "id": "l5td",
+   "at": "lines[22]",
+   "emotion": "cold",
+   "speaker": "char.teddy_arce",
+   "text": "I told Lisle forever. You sold it to him for forty thousand.",
+   "priority": 3
+  },
+  {
+   "file": "content/dialogue/m32_prow.json",
+   "id": "l7a",
+   "at": "lines[26]",
+   "emotion": "decided",
+   "speaker": "char.teddy_arce",
+   "text": "Walk with me. Downtown. Calloway's got a room for me till the trial.",
+   "priority": 3
   },
   {
    "file": "content/dialogue/m11_marcus.json",
@@ -2268,6 +2399,448 @@
    "speaker": "npc.deuce_crowd",
    "text": "He ran and left his roll. Seven hundred. Monte's about who's standing next to you.",
    "priority": 5
+  },
+  {
+   "file": "content/dialogue/side_october_corwin_open.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "suspicious",
+   "speaker": "char.odessa_pruitt",
+   "text": "It's Tuesday, nobody died and nobody's suing. What do you want, Mr. Varelas?",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/side_october_corwin_open.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "shy",
+   "speaker": "char.nick_varelas",
+   "text": "Nothing. I brought cookies.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/side_october_corwin_open.json",
+   "id": "l3",
+   "at": "lines[2]",
+   "emotion": "dry",
+   "speaker": "char.odessa_pruitt",
+   "text": "…They're stale. Sit down.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/side_october_corwin_sold.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "ashamed",
+   "speaker": "char.nick_varelas",
+   "text": "I said I'd be here, Mrs. Pruitt.",
+   "priority": 5,
+   "pace": 0.93
+  },
+  {
+   "file": "content/dialogue/side_october_corwin_sold.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "level",
+   "speaker": "char.odessa_pruitt",
+   "text": "You did say. Most don't come. Don't just stand there looking sorry. Pick up a box.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/side_october_corwin_sold.json",
+   "id": "l3",
+   "at": "lines[2]",
+   "emotion": "quiet",
+   "speaker": "char.nick_varelas",
+   "text": "Which one?",
+   "priority": 5,
+   "pace": 0.93
+  },
+  {
+   "file": "content/dialogue/side_october_corwin_sold.json",
+   "id": "l4",
+   "at": "lines[3]",
+   "emotion": "level",
+   "speaker": "char.odessa_pruitt",
+   "text": "The heavy one, Mr. Varelas.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/side_october_desk.json",
+   "id": "l1a",
+   "at": "lines[0]",
+   "emotion": "dry",
+   "speaker": "char.eleni_varelas",
+   "text": "The Housing Council wrote. They framed the dollar and sent a picture of it.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/side_october_desk.json",
+   "id": "l2a",
+   "at": "lines[1]",
+   "emotion": "wry",
+   "speaker": "char.nick_varelas",
+   "text": "Best price I ever got. Don't tell Kallis.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/side_october_desk.json",
+   "id": "l1b",
+   "at": "lines[2]",
+   "emotion": "dry",
+   "speaker": "char.eleni_varelas",
+   "text": "Eleven complaints from the Corwin. All hot water. All signed, in ink.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/side_october_desk.json",
+   "id": "l2b",
+   "at": "lines[3]",
+   "emotion": "thoughtful",
+   "speaker": "char.nick_varelas",
+   "text": "Nine-oh-four has a bad hip. Do that one first. …Why are you looking at me?",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/side_october_desk.json",
+   "id": "l3",
+   "at": "lines[4]",
+   "emotion": "warm",
+   "speaker": "char.eleni_varelas",
+   "text": "You know who lives there, Nikos. In June you didn't know anybody lived there.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/side_october_desk.json",
+   "id": "l4",
+   "at": "lines[5]",
+   "emotion": "dry",
+   "speaker": "char.eleni_varelas",
+   "text": "Go. Take the cookies. The fresh ones. She'll say they're stale.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/side_october_desk_alone.json",
+   "id": "l1s",
+   "at": "lines[0]",
+   "emotion": "inner",
+   "speaker": "char.nick_varelas",
+   "text": "Forty thousand in. The bank paid, the firm open. I added it twice. It's right.",
+   "priority": 5,
+   "pace": 0.93
+  },
+  {
+   "file": "content/dialogue/side_october_desk_alone.json",
+   "id": "l2s",
+   "at": "lines[1]",
+   "emotion": "quiet",
+   "speaker": "char.nick_varelas",
+   "text": "The seven sticks. All those years she hit it twice, and I never asked what the noise was.",
+   "priority": 5,
+   "pace": 0.93
+  },
+  {
+   "file": "content/dialogue/side_october_desk_alone.json",
+   "id": "l3s",
+   "at": "lines[2]",
+   "emotion": "tired",
+   "speaker": "char.nick_varelas",
+   "text": "October first. I told them I'd stand there. So I'll stand there.",
+   "priority": 5,
+   "pace": 0.93
+  },
+  {
+   "file": "content/dialogue/side_october_envelope.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "firm",
+   "speaker": "char.claudette_bijou",
+   "text": "Sit down, Delphine. Tonight you don't count. We counted.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/side_october_envelope.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "warm",
+   "speaker": "char.rita_haines",
+   "text": "Twenty women. Fifty-five dollars apiece. Do the sum, sugar.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/side_october_envelope.json",
+   "id": "l3",
+   "at": "lines[2]",
+   "emotion": "low",
+   "speaker": "char.delphine_moore",
+   "text": "Eleven hundred.",
+   "priority": 5,
+   "pace": 0.93
+  },
+  {
+   "file": "content/dialogue/side_october_envelope.json",
+   "id": "l4a",
+   "at": "lines[3]",
+   "emotion": "gentle",
+   "speaker": "char.claudette_bijou",
+   "text": "You put your own in to fill that hole. You thought nobody saw. We're women. We saw.",
+   "priority": 5,
+   "pace": 0.93
+  },
+  {
+   "file": "content/dialogue/side_october_envelope.json",
+   "id": "l4b",
+   "at": "lines[4]",
+   "emotion": "gentle",
+   "speaker": "char.claudette_bijou",
+   "text": "There was a hole in the box. Now there isn't. Nobody's name goes next to it.",
+   "priority": 5,
+   "pace": 0.93
+  },
+  {
+   "file": "content/dialogue/side_october_envelope.json",
+   "id": "l5",
+   "at": "lines[5]",
+   "emotion": "tight",
+   "speaker": "char.delphine_moore",
+   "text": "I'll write it down. I'll pay it back by the spring.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/side_october_envelope.json",
+   "id": "l6",
+   "at": "lines[6]",
+   "emotion": "fond",
+   "speaker": "char.rita_haines",
+   "text": "You write one word of this in that book and I'll break the pencil.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/side_october_envelope.json",
+   "id": "l_y",
+   "at": "lines[8]",
+   "emotion": "quiet",
+   "speaker": "char.delphine_moore",
+   "text": "…Thank you. Is that all I say? I never got this far before.",
+   "priority": 5,
+   "pace": 0.93
+  },
+  {
+   "file": "content/dialogue/side_october_envelope.json",
+   "id": "l_y2",
+   "at": "lines[9]",
+   "emotion": "warm",
+   "speaker": "char.rita_haines",
+   "text": "That's all of it, sugar. That's the whole trick.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/side_october_envelope.json",
+   "id": "l_p",
+   "at": "lines[10]",
+   "emotion": "steady",
+   "speaker": "char.delphine_moore",
+   "text": "Then it sits in the box for whoever's short next. And nobody asks her why.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/side_october_envelope.json",
+   "id": "l_p2",
+   "at": "lines[11]",
+   "emotion": "pleased",
+   "speaker": "char.claudette_bijou",
+   "text": "That's still you giving. But I'll allow it. Next time you take.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/side_october_envelope.json",
+   "id": "l7",
+   "at": "lines[12]",
+   "emotion": "bright",
+   "speaker": "char.claudette_bijou",
+   "text": "Now get your camera. You've got a picture of every cop on Eighth and none of us.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/side_october_envelope_end.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "inner",
+   "speaker": "char.delphine_moore",
+   "text": "Twenty women, laughing. First picture all year nobody has to hide.",
+   "priority": 5,
+   "pace": 0.93
+  },
+  {
+   "file": "content/dialogue/side_october_reunion.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "courtly",
+   "speaker": "char.cornelius_ames",
+   "text": "Mrs. Pruitt wrote us about Walt. We came anyhow. It was his turn to pick the place.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/side_october_reunion.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "dry",
+   "speaker": "char.axel_lindgren",
+   "text": "Nine of us in 'sixty-eight. Two this year. We saved him a chair out of habit.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/side_october_reunion.json",
+   "id": "l3a",
+   "at": "lines[2]",
+   "emotion": "quiet",
+   "speaker": "char.odessa_pruitt",
+   "text": "His chair's by the radio. Nobody sits in it. Tonight you two can fight over it.",
+   "priority": 5,
+   "pace": 0.93
+  },
+  {
+   "file": "content/dialogue/side_october_reunion.json",
+   "id": "l3b",
+   "at": "lines[3]",
+   "emotion": "steady",
+   "speaker": "char.odessa_pruitt",
+   "text": "They want the lobby empty by six. So the chair came outside. So did the radio.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/side_october_reunion.json",
+   "id": "l4",
+   "at": "lines[4]",
+   "emotion": "low",
+   "speaker": "char.cornelius_ames",
+   "text": "You're the one who found him, son. So I'll ask you. Did Walt suffer?",
+   "priority": 5,
+   "pace": 0.93
+  },
+  {
+   "file": "content/dialogue/side_october_reunion.json",
+   "id": "l_t",
+   "at": "lines[6]",
+   "emotion": "quiet",
+   "speaker": "char.teddy_arce",
+   "text": "It was hot, and dark, and he was by himself. I got there late.",
+   "priority": 5,
+   "pace": 0.93
+  },
+  {
+   "file": "content/dialogue/side_october_reunion.json",
+   "id": "l_t2",
+   "at": "lines[7]",
+   "emotion": "moved",
+   "speaker": "char.cornelius_ames",
+   "text": "Thank you. Everybody else said 'peaceful.' Walt was never peaceful a day in his life.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/side_october_reunion.json",
+   "id": "l_k",
+   "at": "lines[8]",
+   "emotion": "gentle",
+   "speaker": "char.teddy_arce",
+   "text": "In his sleep. Window open. He had the ballgame on.",
+   "priority": 5,
+   "pace": 0.93
+  },
+  {
+   "file": "content/dialogue/side_october_reunion.json",
+   "id": "l_k2",
+   "at": "lines[9]",
+   "emotion": "tender",
+   "speaker": "char.axel_lindgren",
+   "text": "He wrote us that window was stuck. …Thank you, son. That's a good one.",
+   "priority": 5,
+   "pace": 0.88
+  },
+  {
+   "file": "content/dialogue/side_october_reunion.json",
+   "id": "l5",
+   "at": "lines[10]",
+   "emotion": "warm",
+   "speaker": "char.cornelius_ames",
+   "text": "He wrote about you. A night man who read him his mail. Slow, like it mattered.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/side_october_reunion.json",
+   "id": "l6a",
+   "at": "lines[11]",
+   "emotion": "cold",
+   "speaker": "char.odessa_pruitt",
+   "text": "He does other reading now. Sit down anyway, Mr. Arce. For Walter.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/side_october_reunion.json",
+   "id": "l6b",
+   "at": "lines[12]",
+   "emotion": "quiet",
+   "speaker": "char.teddy_arce",
+   "text": "I've got an hour. There's a car across the street that counts it.",
+   "priority": 5,
+   "pace": 0.93
+  },
+  {
+   "file": "content/dialogue/side_october_reunion.json",
+   "id": "l6c",
+   "at": "lines[13]",
+   "emotion": "warm",
+   "speaker": "char.teddy_arce",
+   "text": "I still read slow.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/side_october_reunion.json",
+   "id": "l7",
+   "at": "lines[14]",
+   "emotion": "dry",
+   "speaker": "char.axel_lindgren",
+   "text": "Turn it up. They're in Milwaukee. Extra innings. We always lose this one.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/side_october_reunion_end.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "dry",
+   "speaker": "char.cornelius_ames",
+   "text": "Lost by one. Same time next year. Whoever's left picks the place.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/side_october_reunion_end.json",
+   "id": "l2a",
+   "at": "lines[1]",
+   "emotion": "gentle",
+   "speaker": "char.odessa_pruitt",
+   "text": "The radio's yours, Mr. Arce. It stays right here. But it's yours.",
+   "priority": 5,
+   "pace": 0.93
+  },
+  {
+   "file": "content/dialogue/side_october_reunion_end.json",
+   "id": "l2b",
+   "at": "lines[2]",
+   "emotion": "gentle",
+   "speaker": "char.odessa_pruitt",
+   "text": "Take the radio, Mr. Arce. I won't have it go in a box.",
+   "priority": 5,
+   "pace": 0.93
+  },
+  {
+   "file": "content/dialogue/side_october_reunion_end.json",
+   "id": "l3",
+   "at": "lines[3]",
+   "emotion": "inner",
+   "speaker": "char.teddy_arce",
+   "text": "He wanted to make it to October. He was only a chair short.",
+   "priority": 5,
+   "pace": 0.93
   },
   {
    "file": "content/dialogue/side_otb_tips_2.json",
@@ -7097,6 +7670,36 @@
    "id": "l4",
    "speaker": "char.teddy_arce",
    "text": "Broadway's closed till one. Let's use it."
+  },
+  {
+   "file": "content/dialogue/m31_lease.json",
+   "id": "l_end",
+   "speaker": "char.delphine_moore",
+   "text": "The women voted. I didn't decide for them. That's the rule that matters."
+  },
+  {
+   "file": "content/dialogue/m32_prow.json",
+   "id": "l2",
+   "speaker": "char.nick_varelas",
+   "text": "I parked on the sidewalk. A ticket? Good. For once I'd like to pay what I owe."
+  },
+  {
+   "file": "content/dialogue/m32_prow.json",
+   "id": "l3a",
+   "speaker": "char.teddy_arce",
+   "text": "Calloway is moving me somewhere safe till the trial. Months. The desk will miss me."
+  },
+  {
+   "file": "content/dialogue/m32_prow.json",
+   "id": "l3d",
+   "speaker": "char.teddy_arce",
+   "text": "It's ashes. Nobody gets the Tenderloin. Not even me."
+  },
+  {
+   "file": "content/dialogue/m32_prow.json",
+   "id": "l7a",
+   "speaker": "char.teddy_arce",
+   "text": "Walk with me. Downtown, this time."
   },
   {
    "file": "content/dialogue/side_bulldog_scoop_2.json",
