@@ -2004,6 +2004,7 @@ async function main() {
     if (!now) { unseen.clear(); return; } if (now !== was) { unseen.clear(); unseenT = 0; }
     if ((unseenT -= dt) <= 0) { unseenT = 0.2; const s = by ? talkerFor(by) : null; if (s) for (const p of people()) if (p.id >= 0 && (inTheWay(p, now.eye, s, 0.42) || Math.hypot(p.x - now.eye.x, p.z - now.eye.z) < 0.6)) unseen.add(about[p.id]); } // who walks through the picture
   };
+  (debug as Record<string, unknown>).talkCut = () => ({ speaker: missions?.speaker ?? null, listener: missions?.listener ?? null, partner: missions?.scenePartner ?? null, on: cuts.who, shot: !!orbit.shot, looked: orbit.sinceLooked });
   const frameSpeaker = (dt: number) => {
     onCall(dt); frameFromCar(); cutTalk(dt);
     const who = missions?.scenePartner, seen = who ? null : glance && (glance.left -= dt) > 0 ? glance : call.at ?? atDesk() ?? toPhotograph(); orbit.talking = false; if ((!who && !seen) || driving?.driving || uiRef.ui?.state !== 'play' || mode !== 'onfoot' || Math.hypot(player.vel.x, player.vel.z) > 0.6) return;
