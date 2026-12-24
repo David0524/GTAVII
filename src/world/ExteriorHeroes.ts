@@ -90,9 +90,9 @@ const MILE_ON = typeof location !== 'undefined' && new URLSearchParams(location.
 
 /** Shadows come from three light casters a hero (heroWorker HeroCast), not from its walls: 600 k triangles for sixty fronts were cast into every
  *  cascade. The houses (not the whole row) within CAST_NEAR cast their window reliefs and real ironwork too, the others simplified fire escapes. ?heroshadow=full: the old way (A/B) */
-const LIGHT_CAST = MERGE && (typeof location === 'undefined' || new URLSearchParams(location.search).get('heroshadow') !== 'full'), CAST_NEAR = 26, CAST_FAR = 30;
+const LIGHT_CAST = MERGE && (typeof location === 'undefined' || new URLSearchParams(location.search).get('heroshadow') !== 'full'), CAST_NEAR = 26, CAST_FAR = 30, /** fire escapes and awnings cast no farther than this: a district full of them was half of all caster triangles */ CAST_FINE = 120;
 /** a caster whose parts (houses) come and go with the distance: index runs [start, count, x0, x1, z0, z1] */
-interface ByPart { mesh: THREE.Mesh; full: Uint32Array; parts: Float32Array; on: Uint8Array; /** cast the parts near the camera, or the others */ want: 'near' | 'far' }
+interface ByPart { mesh: THREE.Mesh; full: Uint32Array; parts: Float32Array; on: Uint8Array; /** cast the parts near the camera, the others up to CAST_FINE, or both (the far cascades' own layer) */ want: 'near' | 'far' | 'all' }
 
 const AWAY = typeof location === 'undefined' || new URLSearchParams(location.search).get('heroaway') !== '0'; // (?heroaway=0: A/B)
 const DRAW_BEHIND = typeof location !== 'undefined' && new URLSearchParams(location.search).get('herobehind') === '1';
@@ -465,7 +465,7 @@ export class ExteriorHeroes {
       if (!a) continue;
       const m = this.caster(a, k === 'near' ? [NEAR_LAYER] : k === 'iron' ? [FAR_LAYER] : [NEAR_LAYER, FAR_LAYER]); group.add(m);
       // (with one layer for every cascade a house casts either its real ironwork or the simple one)
-      if (a.parts && (k === 'near' || NEAR_LAYER === undefined)) byPart.push(this.byPart(m, a, k === 'near' ? 'near' : 'far'));
+      if (a.parts && k !== 'stand') byPart.push(this.byPart(m, a, k === 'near' ? 'near' : NEAR_LAYER === undefined ? 'far' : 'all'));
     }
     return { group, byPart };
   }
@@ -473,12 +473,12 @@ export class ExteriorHeroes {
   private writeParts(c: ByPart, cam: { x: number; z: number }, on: number, off: number) {
     const P = c.parts, n = c.on.length; let moved = false;
     for (let i = 0; i < n; i++) {
-      const o = i * 6, d = Math.hypot(Math.max(P[o + 2] - cam.x, 0, cam.x - P[o + 3]), Math.max(P[o + 4] - cam.z, 0, cam.z - P[o + 5])), now = d < (c.on[i] === 1 ? off : on) ? 1 : 0;
+      const o = i * 6, d = Math.hypot(Math.max(P[o + 2] - cam.x, 0, cam.x - P[o + 3]), Math.max(P[o + 4] - cam.z, 0, cam.z - P[o + 5])), now = d < (c.on[i] === 1 ? off : on) ? 1 : d > CAST_FINE + (c.on[i] === 2 ? 0 : 8) ? 2 : 0;
       if (now !== c.on[i]) { c.on[i] = now; moved = true; }
     }
     if (!moved) return;
     const ix = c.mesh.geometry.index!, out = ix.array as Uint32Array; let k = 0;
-    for (let i = 0; i < n; i++) if ((c.on[i] === 1) === (c.want === 'near')) { out.set(c.full.subarray(P[i * 6], P[i * 6] + P[i * 6 + 1]), k); k += P[i * 6 + 1]; }
+    for (let i = 0; i < n; i++) if (c.want === 'near' ? c.on[i] === 1 : c.want === 'far' ? c.on[i] === 0 : c.on[i] < 2) { out.set(c.full.subarray(P[i * 6], P[i * 6] + P[i * 6 + 1]), k); k += P[i * 6 + 1]; }
     ix.needsUpdate = true; c.mesh.geometry.setDrawRange(0, k); c.mesh.visible = k > 0;
   }
 
