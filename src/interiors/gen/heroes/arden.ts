@@ -31,7 +31,7 @@ const CLEAN = tint(M.wallpaper, '#7d5b4e');   // the paper as it was, where a pi
 export function genArden(c: GenCtx) {
   const { k, unit: u } = c;
   const H = 3.8;
-  k.haze = 0.02; // cigarette smoke: the far wall softens and the lamp pools bloom in the haze
+  k.haze = 0.032; // cigarette smoke: the far wall softens and the lamp pools bloom in the haze
   const L = towerLayout(u, c.b);
   const x0 = PARTY, zl = L.zs - 0.15;
   const lobby = k.cell('arden_lobby', [x0, 0, WALL_T, u.w - PARTY, H, zl], 0);
@@ -177,7 +177,7 @@ export function genArden(c: GenCtx) {
     // a jar of pickled eggs, a cigar box; a snack clip strip hung at the bar end
     const bx = barX - 0.18, GL = tint(M.glass, '#c8d0c8');
     k.box(bx - 0.14, 1.05, bz0 + 2.2, bx + 0.14, 1.056, bz0 + 2.75, tint(M.black, '#1a1a16'), { occlude: false });
-    for (let row = 0; row < 3; row++) for (let q = 0; q < 3 - row; q++) k.cyl(bx, 1.056 + row * 0.095, bz0 + 2.31 + q * 0.085 + row * 0.042, 0.036, 0.095, GL, 10, { r1: 0.03 });
+    for (let row = 0; row < 3; row++) for (let q = 0; q < 3 - row; q++) k.cyl(bx, 1.056 + row * 0.095, bz0 + 2.31 + q * 0.085 + row * 0.042, 0.036, 0.095, GL, 14, { r1: 0.03, glass: true });
     k.cyl(bx, 1.05, bz0 + 0.55, 0.09, 0.26, tint(M.glass, '#c8c4a0'), 14); k.cyl(bx, 1.31, bz0 + 0.55, 0.095, 0.03, tint(M.chrome, '#b8b098'), 14);
     for (let q = 0; q < 6; q++) k.cyl(bx + Math.cos(q * 1.1) * 0.045, 1.07 + (q % 3) * 0.06, bz0 + 0.55 + Math.sin(q * 1.1) * 0.045, 0.026, 0.05, tint(M.enamelWhite, '#e8e0c8'), 8);   // the eggs in their brine
     G.bb(k, { x: bx, z: bz0 + 1.25, yaw: 0.2 }, -0.11, 1.05, -0.08, 0.11, 1.11, 0.08, tint(M.wood, '#8a5a2a'), 0.006);
@@ -192,6 +192,12 @@ export function genArden(c: GenCtx) {
       k.box(xa, 0.14, zl - 0.02, xb, 1.0, zl, W2, { occlude: false }); k.box(xa, 0, zl - 0.03, xb, 0.15, zl, R2, { occlude: false }); k.box(xa, 1.0, zl - 0.045, xb, 1.06, zl, R2, { occlude: false });
     }
   }
+  // what the drinkers have in front of them: a highball, a beer in its glass with the bottle beside it, a shot, each on a coaster
+  if (!k.low) { let q = 0; for (let z = bz0 + 0.4; z < bz1 - 0.2; z += 0.75, q++) { const x = barX + 0.06, zz = z + 0.1 - (q % 2) * 0.17, y = 1.05, GL = tint(M.glass, '#dfe8e4'), BEER = tint(M.vinylBrown, '#c98a2c', { p: 0 }), RYE = tint(M.vinylBrown, '#8a4a16', { p: 0 });
+      k.cyl(x, y, zz, 0.047, 0.002, tint(M.paper, q % 2 ? '#b9a27a' : '#8e3b2c'), 16);
+      if (q % 3 === 1) { k.cyl(x, y + 0.002, zz, 0.03, 0.15, GL, 14, { glass: true, r1: 0.036 }); k.cyl(x, y + 0.006, zz, 0.0275, 0.1, BEER, 14, { r1: 0.031 }); k.cyl(x, y + 0.106, zz, 0.031, 0.014, tint(M.enamelWhite, '#e9dfc6'), 14); D.bottle(k, x - 0.1, y, zz + 0.09, 0.23, 0.03, tint(M.glass, '#5a3416')); }
+      else if (q % 3 === 0) { k.cyl(x, y + 0.002, zz, 0.031, 0.125, GL, 14, { glass: true, r1: 0.034 }); k.cyl(x, y + 0.006, zz, 0.0285, 0.075, RYE, 14, { r1: 0.03 }); for (let c = 0; c < 2; c++) k.obox(x + (c ? 0.009 : -0.01), y + 0.086, zz + (c ? 0.008 : -0.006), 0.0105, 0.0105, 0.0105, c + 0.4, tint(M.glass, '#dfe6e6'), { occlude: false }); k.tube([x + 0.02, y + 0.02, zz], [x - 0.024, y + 0.17, zz + 0.01], 0.0022, tint(M.enamelWhite, '#c8463a'), 5); }
+      else { k.cyl(x, y + 0.002, zz, 0.021, 0.062, GL, 12, { glass: true, r1: 0.026 }); k.cyl(x, y + 0.008, zz, 0.0185, 0.034, RYE, 12, { r1: 0.021 }); } } }
   // the way everybody walks (door to the bar, along the stools, back to the stair door), and what was spilled at the bar
   if (!k.low) { wornLane(k, u.door.t, WALL_T + 0.6, barX + 1.35, bz0 + 1.6, 0.9, 0.002, [0.34, 0.27, 0.22]); wornLane(k, barX + 1.3, bz0 + 0.3, barX + 1.3, bz1 + 0.9, 0.95, 0.002, [0.34, 0.27, 0.22]); wornLane(k, barX + 1.5, bz1 + 0.4, L.x0 + 0.4, zl - 0.5, 0.8, 0.002, [0.34, 0.27, 0.22]);
     for (const [px, pz, R] of [[barX + 0.92, bz0 + 1.75, 0.13], [barX + 1.02, bz1 - 0.9, 0.17]]) k.quad([px - R, 0.004, pz - R], [2 * R, 0, 0], [0, 0, 2 * R], [0, 1, 0], { c: [1, 1, 1], pat: Pat.Puddle, p: R, wear: 0 } as Mat, { glass: true, tess: 99, uv0: [-R, -R] }); }
