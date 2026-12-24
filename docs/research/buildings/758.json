@@ -16,7 +16,7 @@
   "front": {
    "base": "Four stories of pale smooth stone. Seven tall window bays of two floors, with metal panels between the floors; carved Art Deco panels, a flagpole on a carved bracket in the middle, a row of small windows under stone blocks at the fourth floor, a stepped ledge above.",
    "marquee": "A long flat marquee on chains with a patterned metal edge over the Eighth Avenue entrance (seen in 1930).",
-   "shaft": "Plain light brick; single sash in even rows, slim brick piers. On Eighth one deep, wide light court splits the front into two corner towers from the fourth floor up; two such courts on each side street.",
+   "shaft": "Plain warm tan brick, the stone only slightly lighter; single sash in even rows, slim brick piers. On Eighth one deep, wide light court splits the front into two corner towers from the fourth floor up; two such courts on each side street.",
    "top": "The corner towers step back again and again to a broad central tower; every step ends in a pale carved parapet."
   },
   "sides": null,
@@ -38,6 +38,14 @@
     "date": "1930",
     "shows": "The Eighth Avenue base and marquee, straight on, sharp",
     "rights": "rights as stated by the library, not checked; study only"
+   },
+   {
+    "link": "https://esd.ny.gov/sites/default/files/PSACLUIP-FEIS-08-Historic.pdf#page=28",
+    "archive": "Penn Station area environmental review, 2022",
+    "callNumber": "Figure 8-9",
+    "date": "about 2020 to 2022",
+    "shows": "Color view from Eighth: tan brick, dark light court, base in tan stone",
+    "rights": "not stated; study only"
    },
    {
     "link": "https://80snyc.bdon.org/photos/1/00758/0037.jpg",
@@ -66,6 +74,13 @@
   ],
   "verdict": "wrong front",
   "verdictWhy": "The game runs one striped orange-tan wall down to a one-story shop front. Real: a four-story pale stone base with tall windows, then light brick, and a deep court in the middle of Eighth Avenue that the game shows only as a shallow groove.",
+  "today": {
+   "wall": "warm tan brick",
+   "trim": "slightly lighter tan stone base and parapets",
+   "note": "cleaned: darker in 1974",
+   "seenIn": "Figure 8-9",
+   "light": "sun and shade, one picture"
+  },
   "grade": 2,
   "visibility": null
  },
@@ -171,6 +186,14 @@
   "changes": null,
   "photos": [
    {
+    "link": "https://esd.ny.gov/sites/default/files/PSACLUIP-FEIS-08-Historic.pdf#page=31",
+    "archive": "Penn Station area environmental review, 2022",
+    "callNumber": "Figure 8-11",
+    "date": "about 2020 to 2022",
+    "shows": "Color view: brown brick over a gray stone base",
+    "rights": "not stated; study only"
+   },
+   {
     "link": "https://80snyc.bdon.org/photos/1/00758/0028.jpg",
     "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
     "callNumber": "Manhattan block 758 lot 28",
@@ -194,15 +217,21 @@
     "page": "8-20"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "Canopy and signs in 1974"
   ],
   "verdict": "wrong front",
   "verdictWhy": "The game draws an ordinary limestone loft with 10 bays and 11 stories. Real: a mostly blank brown brick wall over a stone base with arches.",
+  "today": {
+   "wall": "mid brown brick",
+   "trim": "light gray stone base and window frames",
+   "note": null,
+   "seenIn": "Figure 8-11",
+   "light": "sun and shade, one picture"
+  },
   "grade": 2,
-  "visibility": null,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer. The modern covering itself may be later."
+  "visibility": null
  },
  {
   "lot": {

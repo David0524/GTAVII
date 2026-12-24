@@ -25,7 +25,16 @@
   "sides": "Party wall with 452.",
   "shops1974": [],
   "changes": "Cut from three stories to one in 1974 (ALT 309-74; the number shows an application filed in 1974, not when work finished).",
-  "photos": [],
+  "photos": [
+   {
+    "link": "https://www.clintonhousing.org/what-we-do/uploads/pdf/2021.08.25%20Paddy's%20Market%20NR%20with%20watermark.pdf#page=68",
+    "archive": "Paddy's Market National Register form (draft 2021), photographs",
+    "callNumber": "Image 2, page 68",
+    "date": "2020 or 2021",
+    "shows": "Corner of W 35th: 450 to 456",
+    "rights": "not stated; study only"
+   }
+  ],
   "records": [
    {
     "what": "Paddy's Market Historic District, National Register form (draft of August 2021), text only",
@@ -41,7 +50,14 @@
   "verdict": "ok",
   "verdictWhy": "Game: one low building, 3.9 m, on the corner. Real after the 1974 cut: one story. If the work was not yet done by summer it should be three stories.",
   "grade": null,
-  "visibility": null
+  "visibility": null,
+  "today": {
+   "wall": "gray render and tile over one story",
+   "trim": "none",
+   "note": "Modern shop box; nothing old shows.",
+   "seenIn": "Image 2, page 68",
+   "light": "overcast day"
+  }
  },
  {
   "lot": {
@@ -76,6 +92,14 @@
     "date": "1983-88",
     "shows": "Far right of the view: upper floors, small and blurred",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.clintonhousing.org/what-we-do/uploads/pdf/2021.08.25%20Paddy's%20Market%20NR%20with%20watermark.pdf#page=68",
+    "archive": "Paddy's Market National Register form (draft 2021), photographs",
+    "callNumber": "Image 2, page 68",
+    "date": "2020 or 2021",
+    "shows": "Corner of W 35th: 450 to 456",
+    "rights": "not stated; study only"
    }
   ],
   "records": [
@@ -85,7 +109,7 @@
     "page": "7"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "Shop in 1974 (a wholesale fish market, House of Freda, in 1940)",
    "Brick color in the 1970s"
@@ -94,7 +118,15 @@
   "verdictWhy": "Game: 4 stories, 3 bays, fire escape. Real: 5 stories, 3 bays, fire escape and a metal cornice.",
   "grade": 2,
   "visibility": null,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "today": {
+   "wall": "dark red brick",
+   "trim": "cream painted window trim, green metal cornice with big brackets",
+   "note": null,
+   "seenIn": "Image 2, page 68",
+   "light": "overcast day"
+  },
+  "raised": "Still standing; the 1980s photo and the 2021 photo agree on stories, windows and cornice."
  },
  {
   "lot": {
@@ -129,6 +161,14 @@
     "date": "1983-88",
     "shows": "Far right of the view: upper floors with fire escape, small and blurred",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.clintonhousing.org/what-we-do/uploads/pdf/2021.08.25%20Paddy's%20Market%20NR%20with%20watermark.pdf#page=68",
+    "archive": "Paddy's Market National Register form (draft 2021), photographs",
+    "callNumber": "Image 2, page 68",
+    "date": "2020 or 2021",
+    "shows": "Corner of W 35th: 450 to 456",
+    "rights": "not stated; study only"
    }
   ],
   "records": [
@@ -138,7 +178,7 @@
     "page": "7"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "Shops in 1974 (a barber in 1940)"
   ],
@@ -146,7 +186,15 @@
   "verdictWhy": "Game: 5 stories, 3 bays, fire escape, plain parapet. Real: 5 stories, 4 bays, fire escape, a large stepped metal cornice.",
   "grade": 2,
   "visibility": null,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "today": {
+   "wall": "dark red brick",
+   "trim": "cream trim, green stepped metal cornice",
+   "note": null,
+   "seenIn": "Image 2, page 68",
+   "light": "overcast day"
+  },
+  "raised": "Still standing; the 1980s photo and the 2021 photo agree on stories, windows and cornice."
  },
  {
   "lot": {
@@ -181,6 +229,14 @@
     "date": "1983-88",
     "shows": "Right of the view: front and blank north wall over 458",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.clintonhousing.org/what-we-do/uploads/pdf/2021.08.25%20Paddy's%20Market%20NR%20with%20watermark.pdf#page=68",
+    "archive": "Paddy's Market National Register form (draft 2021), photographs",
+    "callNumber": "Image 2, page 68",
+    "date": "2020 or 2021",
+    "shows": "Corner of W 35th: 450 to 456",
+    "rights": "not stated; study only"
    }
   ],
   "records": [
@@ -190,7 +246,7 @@
     "page": "8"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "Shop in 1974 (New York Meat Market sign and for-rent signs in 1940)"
   ],
@@ -198,7 +254,15 @@
   "verdictWhy": "Game: 4 stories, 3 bays, fire escape, plain parapet. Real: 5 stories, 4 bays, a large stepped cornice.",
   "grade": 2,
   "visibility": null,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "today": {
+   "wall": "dark red brick",
+   "trim": "cream trim, green stepped metal cornice",
+   "note": null,
+   "seenIn": "Image 2, page 68",
+   "light": "overcast day"
+  },
+  "raised": "Still standing; the 1980s photo and the 2021 photo agree on stories, windows and cornice."
  },
  {
   "lot": {
@@ -285,6 +349,14 @@
     "date": "1983-88",
     "shows": "The whole front at a distance",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.clintonhousing.org/what-we-do/uploads/pdf/2021.08.25%20Paddy's%20Market%20NR%20with%20watermark.pdf#page=69",
+    "archive": "Paddy's Market National Register form (draft 2021), photographs",
+    "callNumber": "Image 3, page 69",
+    "date": "2020 or 2021",
+    "shows": "Corner of W 36th: 464, 462, 460 and south",
+    "rights": "not stated; study only"
    }
   ],
   "records": [
@@ -303,7 +375,14 @@
   "verdictWhy": "Game: 3 stories, 2 bays, plain parapet. Real: 4 stories, 3 bays, a bracketed metal cornice.",
   "grade": 2,
   "visibility": null,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "today": {
+   "wall": "red-brown brick",
+   "trim": "dark cornice; mostly behind a tree",
+   "note": "White paint of the 1980s is gone.",
+   "seenIn": "Image 3, page 69",
+   "light": "overcast day"
+  }
  },
  {
   "lot": {
@@ -338,6 +417,14 @@
     "date": "1983-88",
     "shows": "Upper floors, right of 464",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.clintonhousing.org/what-we-do/uploads/pdf/2021.08.25%20Paddy's%20Market%20NR%20with%20watermark.pdf#page=69",
+    "archive": "Paddy's Market National Register form (draft 2021), photographs",
+    "callNumber": "Image 3, page 69",
+    "date": "2020 or 2021",
+    "shows": "Corner of W 36th: 464, 462, 460 and south",
+    "rights": "not stated; study only"
    }
   ],
   "records": [
@@ -347,7 +434,7 @@
     "page": "9"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "Shop in 1974 (A. Cardana and Sons, Italian bakery, in 1937)"
   ],
@@ -355,7 +442,15 @@
   "verdictWhy": "Game: 5 stories, 2 bays, fire escape. Real: 5 stories, 4 bays, no fire escape on the front, limestone trim and a stoop.",
   "grade": 2,
   "visibility": null,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "today": {
+   "wall": "dark red paint over brick",
+   "trim": "cream limestone frames round the windows, green cornice",
+   "note": null,
+   "seenIn": "Image 3, page 69",
+   "light": "overcast day"
+  },
+  "raised": "Still standing; the 1980s photo and the 2021 photo agree on stories, windows and cornice."
  },
  {
   "lot": {
@@ -397,6 +492,14 @@
     "date": "1983-88",
     "shows": "The best view in this group: the whole W 36th side and the Ninth Avenue front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.clintonhousing.org/what-we-do/uploads/pdf/2021.08.25%20Paddy's%20Market%20NR%20with%20watermark.pdf#page=69",
+    "archive": "Paddy's Market National Register form (draft 2021), photographs",
+    "callNumber": "Image 3, page 69",
+    "date": "2020 or 2021",
+    "shows": "Corner of W 36th: 464, 462, 460 and south",
+    "rights": "not stated; study only"
    }
   ],
   "records": [
@@ -406,7 +509,7 @@
     "page": "10"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "Corner and W 36th tenants in 1974 (a clothier and Steve and Al's Luncheonette in 1940)",
    "The form says the three 'western' bays on Ninth Avenue are grouped; on this front that must mean the northern ones"
@@ -415,7 +518,15 @@
   "verdictWhy": "Game: 5 stories, 3 bays on the avenue, 8 on W 36th, no fire escape, plain parapet. Real: 5 stories, 4 and 7 bays, fire escape on the avenue, bracketed cornice.",
   "grade": 2,
   "visibility": null,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "today": {
+   "wall": "dark red paint over brick",
+   "trim": "cream limestone frames and quoins, green bracketed cornice with an open parapet above it",
+   "note": "In the 1980s bare brown brick: use that, not the red paint.",
+   "seenIn": "Image 3, page 69",
+   "light": "overcast day"
+  },
+  "raised": "Still standing; the 1980s photo and the 2021 photo agree on stories, windows and cornice."
  },
  {
   "lot": {
@@ -450,6 +561,14 @@
     "date": "1983-88",
     "shows": "The whole front from the stoop to the cornice",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.clintonhousing.org/what-we-do/uploads/pdf/2021.08.25%20Paddy's%20Market%20NR%20with%20watermark.pdf#page=67",
+    "archive": "Paddy's Market National Register form (draft 2021), photographs",
+    "callNumber": "Image 1, page 67",
+    "date": "2020 or 2021",
+    "shows": "W 35th north side, 369-371 and 367, straight on",
+    "rights": "not stated; study only"
    }
   ],
   "records": [
@@ -459,7 +578,7 @@
     "page": "30"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "Basement tenants in 1974"
   ],
@@ -467,7 +586,15 @@
   "verdictWhy": "Game: 4 stories, 2 bays, no fire escape, plain parapet. Real: 5 stories, 4 bays, fire escape, stepped cornice, brownstone.",
   "grade": 2,
   "visibility": null,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "today": {
+   "wall": "dark brown stone, sooty",
+   "trim": "the same stone; dark stepped cornice",
+   "note": null,
+   "seenIn": "Image 1, page 67",
+   "light": "overcast day"
+  },
+  "raised": "Still standing; the 1980s photo and the 2021 photo agree on stories, windows and cornice."
  },
  {
   "lot": {
@@ -494,7 +621,16 @@
   "sides": "West side wall coated, with some windows.",
   "shops1974": [],
   "changes": "1938-39: houses joined, stoops removed, shops added.",
-  "photos": [],
+  "photos": [
+   {
+    "link": "https://www.clintonhousing.org/what-we-do/uploads/pdf/2021.08.25%20Paddy's%20Market%20NR%20with%20watermark.pdf#page=67",
+    "archive": "Paddy's Market National Register form (draft 2021), photographs",
+    "callNumber": "Image 1, page 67",
+    "date": "2020 or 2021",
+    "shows": "W 35th north side, 369-371 and 367, straight on",
+    "rights": "not stated; study only"
+   }
+  ],
   "records": [
    {
     "what": "Paddy's Market Historic District, National Register form (draft of August 2021), text only",
@@ -510,7 +646,14 @@
   "verdict": "wrong front",
   "verdictWhy": "Game: 3 stories, 4 bays, plain parapet. Real (form): 4 stories, 6 bays in two houses, dentiled cornice.",
   "grade": 2,
-  "visibility": null
+  "visibility": null,
+  "today": {
+   "wall": "orange-red brick, unpainted",
+   "trim": "blue-green painted lintels, sills and toothed cornice",
+   "note": "Second house from the left keeps wide paired windows.",
+   "seenIn": "Image 1, page 67",
+   "light": "overcast day"
+  }
  },
  {
   "lot": {

@@ -16,7 +16,7 @@
   "front": {
    "base": "Limestone, four stories: tall square-headed window bays of two floors between flat pilasters, a row of small square windows over each, then a frieze, then one more story of small windows under a ledge. No arches.",
    "portico": "In the middle of Seventh Avenue a slightly forward block with six Ionic columns, a balustrade over it. Three window bays on each side of it.",
-   "shaft": "Dark reddish brown brick, plain, single windows evenly spaced; at the lowest brick floor every window has a stone frame with a small pediment.",
+   "shaft": "Gray-tan brick, plain, single windows evenly spaced; at the lowest brick floor every window has a stone frame with a small pediment.",
    "crown": "Two pale stories with pilasters under a deep cornice; the wings stand open to W 32nd."
   },
   "sides": "Four wings with light courts to W 32nd St.",
@@ -30,6 +30,14 @@
     "date": "1983-88",
     "shows": "Front from the north-west across the plaza: base, portico, brick shaft",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://esd.ny.gov/sites/default/files/PSACLUIP-FEIS-08-Historic.pdf#page=21",
+    "archive": "Penn Station area environmental review, 2022",
+    "callNumber": "Figure 8-6",
+    "date": "about 2020 to 2022",
+    "shows": "Color view from Seventh and W 32nd: cream limestone base and portico, gray-tan brick shaft",
+    "rights": "not stated; study only"
    },
    {
     "link": "https://www.oldnyc.org/#709747f-a",
@@ -66,6 +74,13 @@
   ],
   "verdict": "wrong front",
   "verdictWhy": "The base in the game has round-arched windows and heavy rusticated blocks. Real: square-headed two-story window bays between pilasters. The marquee and frieze read Hotel Pennsylvania; in 1974 the house was The Statler Hilton, so narrative should decide the name.",
+  "today": {
+   "wall": "gray-tan brick",
+   "trim": "cream-yellow limestone base, portico and crown",
+   "note": "demolished since",
+   "seenIn": "Figure 8-6",
+   "light": "sun and shade, one picture"
+  },
   "grade": 2,
   "visibility": null
  }

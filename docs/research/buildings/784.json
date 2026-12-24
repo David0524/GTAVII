@@ -94,6 +94,13 @@
   "openQuestions": [],
   "verdict": "ok",
   "verdictWhy": "Shape agrees. The 1977 color photo shows a pinkish tan wall; the game's is gray-buff.",
+  "today": {
+   "wall": "pinkish tan brick",
+   "trim": "gray-white bands at the setbacks, pale base",
+   "note": null,
+   "seenIn": "Figure 8-10",
+   "light": "sun and shade, one picture"
+  },
   "grade": 3,
   "visibility": null
  },
@@ -448,6 +455,14 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://esd.ny.gov/sites/default/files/PSACLUIP-FEIS-08-Historic.pdf#page=28",
+    "archive": "Penn Station area environmental review, 2022",
+    "callNumber": "Figure 8-9",
+    "date": "about 2020 to 2022",
+    "shows": "Color view: very dark brown brick, pale stone base with a carved edge",
+    "rights": "not stated; study only"
    }
   ],
   "records": [
@@ -457,13 +472,19 @@
     "page": "8-19"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [],
   "verdict": "wrong front",
   "verdictWhy": "23 stories and 13 bays in the game, close enough. The game's wall is all pale limestone; real: dark brick above a stone base.",
+  "today": {
+   "wall": "very dark brown brick",
+   "trim": "pale stone base",
+   "note": null,
+   "seenIn": "Figure 8-9",
+   "light": "sun and shade, one picture"
+  },
   "grade": 2,
-  "visibility": null,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "visibility": null
  },
  {
   "lot": {

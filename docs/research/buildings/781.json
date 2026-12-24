@@ -21,8 +21,16 @@
   },
   "sides": null,
   "shops1974": [],
-  "changes": "Work approved in August 1989 changed the ways in and the escalators. The gray concrete blocks round the drum today are not in either 1980s photo, so they are later.",
+  "changes": "Work approved in August 1989 changed the ways in. The low pale stone tier along Eighth Avenue and the low glass link behind it stand there today and are not in either 1980s photo, so they are later. The tall dark glass bays are in the 1980s photos and still there.",
   "photos": [
+   {
+    "link": "https://esd.ny.gov/sites/default/files/PSACLUIP-FEIS-08-Historic.pdf#page=26",
+    "archive": "Penn Station area environmental review, 2022",
+    "callNumber": "Figure 8-8",
+    "date": "about 2020 to 2022",
+    "shows": "The Garden from Eighth and W 31st in color: brown panels, tall dark glass bay; the low tier at the left is later",
+    "rights": "not stated; study only"
+   },
    {
     "link": "https://80snyc.bdon.org/photos/1/00781/0001.jpg",
     "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
@@ -52,17 +60,23 @@
     "page": "8-18"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "No photo of 1968 to 1979 found that could be opened; Getty lists one of November 19, 1975",
    "What the Eighth Avenue marquee of 1974 looked like (the one seen in newer photos was permitted in 1997)",
    "The two glass bays on the east side have not been seen"
   ],
-  "verdict": "wrong building",
-  "verdictWhy": "The game puts gray concrete blocks and a lower gray tier (ids 4188 to 4198, 23 to 45 m high) round the drum. Taken from today's survey, they hide the drum on Eighth. The 1980s photos show the bare brown drum with dark glass bays there.",
-  "grade": 1,
-  "visibility": null,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws the escalator towers round the drum (4190 to 4198) as gray concrete; they are bays of dark glass. It also draws a low gray tier on Eighth (4188, 4189, 23 and 27 m) that is later than the 1980s photos and has to go.",
+  "today": {
+   "wall": "golden to mid brown ribbed panels",
+   "trim": "paler tan strips between them, pale ring, near-black glass bays",
+   "note": "overcast day",
+   "seenIn": "Figure 8-8",
+   "light": "sun and shade, one picture"
+  },
+  "grade": 2,
+  "visibility": null
  },
  {
   "lot": {

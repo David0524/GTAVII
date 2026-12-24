@@ -39,6 +39,14 @@
     "date": "1983-88",
     "shows": "Corner with both fronts, awning and sign",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.clintonhousing.org/what-we-do/uploads/pdf/2021.08.25%20Paddy's%20Market%20NR%20with%20watermark.pdf#page=79",
+    "archive": "Paddy's Market National Register form (draft 2021), photographs",
+    "callNumber": "Image 13, page 79",
+    "date": "2020 or 2021",
+    "shows": "West side, 539 to 523",
+    "rights": "not stated; study only"
    }
   ],
   "records": [
@@ -48,7 +56,7 @@
     "page": "25"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "Today's footprint height is after the rebuilding"
   ],
@@ -56,7 +64,15 @@
   "verdictWhy": "Game: 4 stories with arched top windows, 3 bays on the avenue, 9 on W 39th (two specs, 879 and 3030), two fire escapes. Real: 4 stories, flat heads, 4 bays and about 11, one fire escape seen.",
   "grade": 2,
   "visibility": null,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "today": {
+   "wall": "brown-red brick",
+   "trim": "gray lintels, dark cornice",
+   "note": null,
+   "seenIn": "Image 13, page 79",
+   "light": "overcast day"
+  },
+  "raised": "Still standing; the 1980s photo and the 2021 photo agree on stories, windows and cornice."
  },
  {
   "lot": {
@@ -91,6 +107,14 @@
     "date": "1983-88",
     "shows": "Whole front, narrow view",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.clintonhousing.org/what-we-do/uploads/pdf/2021.08.25%20Paddy's%20Market%20NR%20with%20watermark.pdf#page=79",
+    "archive": "Paddy's Market National Register form (draft 2021), photographs",
+    "callNumber": "Image 13, page 79",
+    "date": "2020 or 2021",
+    "shows": "West side, 539 to 523",
+    "rights": "not stated; study only"
    }
   ],
   "records": [
@@ -110,7 +134,14 @@
   "verdictWhy": "Game: 4 stories, 2 bays, buff, plain parapet. Real in the 1980s: 5 stories, 3 bays, hooded windows, cornice.",
   "grade": 2,
   "visibility": null,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "today": {
+   "wall": "new red-brown brick",
+   "trim": "new stone lintels with keystones",
+   "note": "Rebuilt in the 1980s: use the 1980s photo only.",
+   "seenIn": "Image 13, page 79",
+   "light": "overcast day"
+  }
  },
  {
   "lot": {
@@ -151,6 +182,14 @@
     "date": "1983-88",
     "shows": "Front from cornice to shop, at a slant",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.clintonhousing.org/what-we-do/uploads/pdf/2021.08.25%20Paddy's%20Market%20NR%20with%20watermark.pdf#page=79",
+    "archive": "Paddy's Market National Register form (draft 2021), photographs",
+    "callNumber": "Image 13, page 79",
+    "date": "2020 or 2021",
+    "shows": "West side, 539 to 523",
+    "rights": "not stated; study only"
    }
   ],
   "records": [
@@ -160,7 +199,7 @@
     "page": "26"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "Exact 1974 sign"
   ],
@@ -168,7 +207,15 @@
   "verdictWhy": "Game: 3 stories, 2 bays, no fire escape, painted. Real: 4 stories, 4 bays, fire escape, metal cornice.",
   "grade": 2,
   "visibility": null,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "today": {
+   "wall": "yellow-tan and brown brick",
+   "trim": "dark cornice",
+   "note": null,
+   "seenIn": "Image 13, page 79",
+   "light": "overcast day"
+  },
+  "raised": "Still standing; the 1980s photo and the 2021 photo agree on stories, windows and cornice."
  },
  {
   "lot": {
@@ -209,6 +256,14 @@
     "date": "1983-88",
     "shows": "Front from cornice to shop, at a slant",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.clintonhousing.org/what-we-do/uploads/pdf/2021.08.25%20Paddy's%20Market%20NR%20with%20watermark.pdf#page=79",
+    "archive": "Paddy's Market National Register form (draft 2021), photographs",
+    "callNumber": "Image 13, page 79",
+    "date": "2020 or 2021",
+    "shows": "West side, 539 to 523",
+    "rights": "not stated; study only"
    }
   ],
   "records": [
@@ -218,7 +273,7 @@
     "page": "27"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "Exact 1974 sign wording"
   ],
@@ -226,7 +281,15 @@
   "verdictWhy": "Game: 3 stories, 2 bays, no fire escape. Real: 4 stories, 3 bays, fire escape, metal cornice.",
   "grade": 2,
   "visibility": null,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "today": {
+   "wall": "yellow-tan paint over brick",
+   "trim": "white lintels",
+   "note": null,
+   "seenIn": "Image 13, page 79",
+   "light": "overcast day"
+  },
+  "raised": "Still standing; the 1980s photo and the 2021 photo agree on stories, windows and cornice."
  },
  {
   "lot": {
@@ -280,6 +343,14 @@
     "date": "1970 by the caption; clothes and cars look like the mid-1960s",
     "shows": "The west side looking south from W 40th in color: red brick, fire escapes, dark green and tan awnings to the curb, fruit and vegetable stands, phone booth, signs for olive oil, grocery and meat market",
     "rights": "not stated; study only"
+   },
+   {
+    "link": "https://www.clintonhousing.org/what-we-do/uploads/pdf/2021.08.25%20Paddy's%20Market%20NR%20with%20watermark.pdf#page=79",
+    "archive": "Paddy's Market National Register form (draft 2021), photographs",
+    "callNumber": "Image 13, page 79",
+    "date": "2020 or 2021",
+    "shows": "West side, 539 to 523",
+    "rights": "not stated; study only"
    }
   ],
   "records": [
@@ -297,7 +368,14 @@
   "verdict": "wrong front",
   "verdictWhy": "Game: 3 stories, 2 bays, arched top, fire escape. Real: 4 stories, 3 bays, flat heads, metal cornice.",
   "grade": 2,
-  "visibility": null
+  "visibility": null,
+  "today": {
+   "wall": "dark red brick",
+   "trim": "white lintels, black cornice",
+   "note": null,
+   "seenIn": "Image 13, page 79",
+   "light": "overcast day"
+  }
  },
  {
   "lot": {
@@ -346,6 +424,14 @@
     "date": "1970 by the caption; clothes and cars look like the mid-1960s",
     "shows": "The west side looking south from W 40th in color: red brick, fire escapes, dark green and tan awnings to the curb, fruit and vegetable stands, phone booth, signs for olive oil, grocery and meat market",
     "rights": "not stated; study only"
+   },
+   {
+    "link": "https://www.clintonhousing.org/what-we-do/uploads/pdf/2021.08.25%20Paddy's%20Market%20NR%20with%20watermark.pdf#page=79",
+    "archive": "Paddy's Market National Register form (draft 2021), photographs",
+    "callNumber": "Image 13, page 79",
+    "date": "2020 or 2021",
+    "shows": "West side, 539 to 523",
+    "rights": "not stated; study only"
    }
   ],
   "records": [
@@ -363,7 +449,14 @@
   "verdict": "wrong front",
   "verdictWhy": "Game: 3 stories, 2 bays, no fire escape. Real: 4 stories, 3 bays, fire escape, pedimented hoods, metal cornice.",
   "grade": 2,
-  "visibility": null
+  "visibility": null,
+  "today": {
+   "wall": "dark red brick",
+   "trim": "pedimented white hoods, black cornice",
+   "note": null,
+   "seenIn": "Image 13, page 79",
+   "light": "overcast day"
+  }
  },
  {
   "lot": {
@@ -412,6 +505,14 @@
     "date": "1970 by the caption; clothes and cars look like the mid-1960s",
     "shows": "The west side looking south from W 40th in color: red brick, fire escapes, dark green and tan awnings to the curb, fruit and vegetable stands, phone booth, signs for olive oil, grocery and meat market",
     "rights": "not stated; study only"
+   },
+   {
+    "link": "https://www.clintonhousing.org/what-we-do/uploads/pdf/2021.08.25%20Paddy's%20Market%20NR%20with%20watermark.pdf#page=79",
+    "archive": "Paddy's Market National Register form (draft 2021), photographs",
+    "callNumber": "Image 13, page 79",
+    "date": "2020 or 2021",
+    "shows": "West side, 539 to 523",
+    "rights": "not stated; study only"
    }
   ],
   "records": [
@@ -429,7 +530,14 @@
   "verdict": "wrong front",
   "verdictWhy": "Game: 3 stories, 2 bays, no fire escape, buff. Real: 4 stories, 3 bays, fire escape, red brick.",
   "grade": 2,
-  "visibility": null
+  "visibility": null,
+  "today": {
+   "wall": "dark red brick",
+   "trim": "white lintels, black cornice",
+   "note": null,
+   "seenIn": "Image 13, page 79",
+   "light": "overcast day"
+  }
  },
  {
   "lot": {
@@ -478,6 +586,14 @@
     "date": "1970 by the caption; clothes and cars look like the mid-1960s",
     "shows": "The west side looking south from W 40th in color: red brick, fire escapes, dark green and tan awnings to the curb, fruit and vegetable stands, phone booth, signs for olive oil, grocery and meat market",
     "rights": "not stated; study only"
+   },
+   {
+    "link": "https://www.clintonhousing.org/what-we-do/uploads/pdf/2021.08.25%20Paddy's%20Market%20NR%20with%20watermark.pdf#page=79",
+    "archive": "Paddy's Market National Register form (draft 2021), photographs",
+    "callNumber": "Image 13, page 79",
+    "date": "2020 or 2021",
+    "shows": "West side, 539 to 523",
+    "rights": "not stated; study only"
    }
   ],
   "records": [
@@ -495,7 +611,14 @@
   "verdict": "wrong front",
   "verdictWhy": "Game: 3 stories, 2 bays, fire escape, plain parapet. Real: 4 stories, 3 bays, metal cornice.",
   "grade": 2,
-  "visibility": null
+  "visibility": null,
+  "today": {
+   "wall": "dark red paint over brick",
+   "trim": "black toothed cornice",
+   "note": null,
+   "seenIn": "Image 13, page 79",
+   "light": "overcast day"
+  }
  },
  {
   "lot": {
@@ -547,6 +670,14 @@
     "date": "1970 by the caption; clothes and cars look like the mid-1960s",
     "shows": "The west side looking south from W 40th in color: red brick, fire escapes, dark green and tan awnings to the curb, fruit and vegetable stands, phone booth, signs for olive oil, grocery and meat market",
     "rights": "not stated; study only"
+   },
+   {
+    "link": "https://www.clintonhousing.org/what-we-do/uploads/pdf/2021.08.25%20Paddy's%20Market%20NR%20with%20watermark.pdf#page=79",
+    "archive": "Paddy's Market National Register form (draft 2021), photographs",
+    "callNumber": "Image 13, page 79",
+    "date": "2020 or 2021",
+    "shows": "West side, 539 to 523",
+    "rights": "not stated; study only"
    }
   ],
   "records": [
@@ -565,7 +696,14 @@
   "verdict": "wrong front",
   "verdictWhy": "Game: 3 stories, 2 bays on the avenue, 7 on W 40th. Real: 4 stories, 3 bays and 5.",
   "grade": 2,
-  "visibility": null
+  "visibility": null,
+  "today": {
+   "wall": "orange-red brick",
+   "trim": "gray-brown lintels and sills, gray cornice",
+   "note": null,
+   "seenIn": "Image 13, page 79",
+   "light": "overcast day"
+  }
  },
  {
   "lot": {

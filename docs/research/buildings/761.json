@@ -39,6 +39,14 @@
     "date": "1983-88",
     "shows": "The whole W 37th side, the corner, part of the Ninth Avenue front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.clintonhousing.org/what-we-do/uploads/pdf/2021.08.25%20Paddy's%20Market%20NR%20with%20watermark.pdf#page=72",
+    "archive": "Paddy's Market National Register form (draft 2021), photographs",
+    "callNumber": "Image 6, page 72",
+    "date": "2020 or 2021",
+    "shows": "484 to 500 from the corner of W 37th",
+    "rights": "not stated; study only"
    }
   ],
   "records": [
@@ -48,7 +56,7 @@
     "page": "14-15"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "Corner shop tenant in 1974",
    "Whether the second-floor picture window was there in 1974"
@@ -57,7 +65,15 @@
   "verdictWhy": "The game draws a gray limestone loft: 2 bays of paired windows, no fire escape, a plain parapet. Real: a red brick tenement, 4 bays, fire escapes on both streets, a metal cornice. Year in our data 1920, really 1886.",
   "grade": 2,
   "visibility": null,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "today": {
+   "wall": "orange-red brick",
+   "trim": "brown sandstone bands and quoins, dark brown bracketed cornice with swags",
+   "note": "The bands were painted pale in the 1980s. What color they were in 1974 is open: sandstone brown is the original.",
+   "seenIn": "Image 6, page 72",
+   "light": "overcast day"
+  },
+  "raised": "Still standing; the 1980s photo and the 2021 photo agree on stories, windows and cornice."
  },
  {
   "lot": {
@@ -98,6 +114,14 @@
     "date": "1983-88",
     "shows": "Whole front with both shops",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.clintonhousing.org/what-we-do/uploads/pdf/2021.08.25%20Paddy's%20Market%20NR%20with%20watermark.pdf#page=72",
+    "archive": "Paddy's Market National Register form (draft 2021), photographs",
+    "callNumber": "Image 6, page 72",
+    "date": "2020 or 2021",
+    "shows": "484 to 500 from the corner of W 37th",
+    "rights": "not stated; study only"
    }
   ],
   "records": [
@@ -112,7 +136,7 @@
     "page": "96"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "Tenant of the second shop in 1974"
   ],
@@ -120,7 +144,15 @@
   "verdictWhy": "The game draws 2 bays, no fire escape, a plain parapet. Real: 4 bays, fire escape, metal cornice, and it must match 484 beside it. Year in our data 1940, really 1886.",
   "grade": 2,
   "visibility": null,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "today": {
+   "wall": "orange-red brick",
+   "trim": "brown sandstone, some of it painted olive; the same dark brown cornice",
+   "note": "As 484.",
+   "seenIn": "Image 6, page 72",
+   "light": "overcast day"
+  },
+  "raised": "Still standing; the 1980s photo and the 2021 photo agree on stories, windows and cornice."
  },
  {
   "lot": {
@@ -169,6 +201,14 @@
     "date": "1932",
     "shows": "The row looking south from W 38th under the elevated line: 500, the old frame house at 498, 496 with its heavy cornice, then 494, 492 and 488 as one long light front of five stories",
     "rights": "rights as stated by the library, not checked; study only"
+   },
+   {
+    "link": "https://www.clintonhousing.org/what-we-do/uploads/pdf/2021.08.25%20Paddy's%20Market%20NR%20with%20watermark.pdf#page=72",
+    "archive": "Paddy's Market National Register form (draft 2021), photographs",
+    "callNumber": "Image 6, page 72",
+    "date": "2020 or 2021",
+    "shows": "484 to 500 from the corner of W 37th",
+    "rights": "not stated; study only"
    }
   ],
   "records": [
@@ -186,7 +226,14 @@
   "verdict": "wrong front",
   "verdictWhy": "The game draws 4 stories, 3 bays and an arched top floor in sooty brick. Real: 5 stories, 4 bays, flat window heads, pale paint, one shop the full width.",
   "grade": 2,
-  "visibility": null
+  "visibility": null,
+  "today": {
+   "wall": "dark red brick",
+   "trim": "red-brown trim, black bracketed cornice; dark red cast-iron shop front",
+   "note": null,
+   "seenIn": "Image 6, page 72",
+   "light": "overcast day"
+  }
  },
  {
   "lot": {
@@ -240,6 +287,14 @@
     "date": "1932",
     "shows": "The row looking south from W 38th under the elevated line: 500, the old frame house at 498, 496 with its heavy cornice, then 494, 492 and 488 as one long light front of five stories",
     "rights": "rights as stated by the library, not checked; study only"
+   },
+   {
+    "link": "https://www.clintonhousing.org/what-we-do/uploads/pdf/2021.08.25%20Paddy's%20Market%20NR%20with%20watermark.pdf#page=72",
+    "archive": "Paddy's Market National Register form (draft 2021), photographs",
+    "callNumber": "Image 6, page 72",
+    "date": "2020 or 2021",
+    "shows": "484 to 500 from the corner of W 37th",
+    "rights": "not stated; study only"
    }
   ],
   "records": [
@@ -257,7 +312,14 @@
   "verdict": "wrong front",
   "verdictWhy": "The game draws one house 14.7 m wide with 6 bays, 4 stories and an arched top floor. Real: two houses, 4 bays each, 5 stories, flat window heads, two fire escapes.",
   "grade": 2,
-  "visibility": null
+  "visibility": null,
+  "today": {
+   "wall": "dark red brick, both houses",
+   "trim": "red-brown trim, black cornices",
+   "note": "The cream paint of the 1980s on 492 is gone.",
+   "seenIn": "Image 6, page 72",
+   "light": "overcast day"
+  }
  },
  {
   "lot": {
@@ -428,6 +490,14 @@
     "date": "1932",
     "shows": "The row looking south from W 38th under the elevated line: 500, the old frame house at 498, 496 with its heavy cornice, then 494, 492 and 488 as one long light front of five stories",
     "rights": "rights as stated by the library, not checked; study only"
+   },
+   {
+    "link": "https://www.clintonhousing.org/what-we-do/uploads/pdf/2021.08.25%20Paddy's%20Market%20NR%20with%20watermark.pdf#page=72",
+    "archive": "Paddy's Market National Register form (draft 2021), photographs",
+    "callNumber": "Image 6, page 72",
+    "date": "2020 or 2021",
+    "shows": "484 to 500 from the corner of W 37th",
+    "rights": "not stated; study only"
    }
   ],
   "records": [
@@ -444,6 +514,13 @@
   "verdict": "wrong front",
   "verdictWhy": "The game draws 4 stories, 10 bays and no fire escape on W 38th, 2 bays on the avenue, plain windows with an arched top floor. Real: 5 stories, 14 bays with three fire escapes on W 38th, 4 bays on the avenue, a curved hood over every window.",
   "grade": 2,
-  "visibility": null
+  "visibility": null,
+  "today": {
+   "wall": "gray paint, far off in the picture",
+   "trim": "dark cornice",
+   "note": null,
+   "seenIn": "Image 6, page 72",
+   "light": "overcast day"
+  }
  }
 ]
