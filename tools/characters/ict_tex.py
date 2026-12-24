@@ -189,10 +189,12 @@ oldL = None; old = float(job.get('old') or 0)
 if old > .05:
     eL_, eR_ = np.array(job['eyes']['L'][:3]), np.array(job['eyes']['R'][:3]); mx_ = (eL_[0] + eR_[0]) / 2; ey_ = (eL_[1] + eR_[1]) / 2; X_ = p[:, 0] - mx_; Y_ = p[:, 1] - ey_; m_ = np.abs(X_); half = abs(eL_[0] - eR_[0]) / 2
     ro = np.random.default_rng(int(rng_seed) * 17 + 3); G = lambda d, w: np.exp(-(d / w) ** 2); wob = (fbm(p + 21, 45, 2) - .5); L_ = np.zeros(N); brk = lambda f, o: np.clip(1.9 * vnoise(p * f + o) - .25, 0, 1); front = ss(0, .012, p[:, 2] - eL_[2])
-    for i_ in range(4):
-        y0_ = .034 + .0095 * i_ + ro.uniform(-.0016, .0016); wv2 = .0045 * np.cos(X_ / .021 + ro.uniform(-.5, .5)) * (.5 + .5 * ro.random()) + .007 * wob
-        L_ += ro.uniform(.45, 1) * G(Y_ - y0_ - wv2, .0009) * ss(.05, .026, m_ + .012 * wob) * brk(38, i_ * 9)
-    for s_ in (-1, 1): L_ += ro.uniform(.4, .95) * G(X_ - s_ * (.0085 + .05 * np.clip(Y_ - .012, 0, 1)) - .003 * wob, .0009) * ss(.008, .013, Y_) * ss(.034, .024, Y_)
+    fh_, fw_, fp_, wp_ = ro.uniform(.45, 1.1), ro.uniform(.2, 1.1), ro.uniform(-1.3, 1.3), ro.uniform(.015, .03)      # (how much this one raises the brows, and frowns)
+    for i_ in range(int(ro.integers(2, 6))):
+        y0_ = .033 + .0088 * i_ + ro.uniform(-.0025, .0025); wv2 = .0045 * np.cos(X_ / wp_ + fp_ + ro.uniform(-.4, .4)) * (.4 + .6 * ro.random()) + .011 * wob
+        L_ += fh_ * ro.uniform(.45, 1) * G(Y_ - y0_ - wv2, .0009) * ss(.05, .026, np.abs(X_ - ro.uniform(-.008, .008)) + .012 * wob) * brk(38, i_ * 9)
+    for s_ in (-1, 1):
+        x0_, top_, tilt_ = ro.uniform(.006, .011), ro.uniform(.02, .033), ro.uniform(-.15, .3); L_ += fw_ * ro.uniform(.2, .95) * G(X_ - s_ * (x0_ + tilt_ * np.clip(Y_ - .012, 0, 1) - 9 * np.clip(Y_ - .012, 0, 1) ** 2) - .008 * wob, .0011) * ss(.008, .014, Y_) * ss(top_, top_ - .011, Y_)
     lat_ = m_ - half; r_ = np.hypot(lat_ - .009, Y_ + .001); an = np.arctan2(Y_ + .001 + .003 * wob, lat_ - .009); side_ = np.where(X_ > 0, 0, 5.)
     for i_ in range(4):
         a0 = -.72 + .42 * i_ + .1 * np.sin(side_ + i_ * 2.1); L_ += (.55 + .4 * np.sin(side_ + i_ * 1.7) ** 2) * G(r_ * (an - a0 + .12 * np.sin(r_ * 260 + i_)), .0008) * ss(.007, .011, r_) * ss(.034 - .003 * i_, .016, r_) * (lat_ > .004)

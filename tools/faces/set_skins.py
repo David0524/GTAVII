@@ -22,5 +22,12 @@ for k, c in {'teddy_ict_a': 0.15, 'nick_ict_a': 0.137, 'delphine': 0.137, 'cast_
 for k, (n, u) in {'eleni_varelas': (1.5, 1.5), 'mei_lin_chow': (1.4, 1.3), 'marjorie_kell': (1.2, 1.1), 'odessa_pruitt': (1.8, 1.7), 'albertine_cho': (1.8, 1.7), 'myrna_pelletier': (1.6, 1.5), 'rita_haines': (1.0, 1.0)}.items():
     L['cast_' + k]['sculpt'] = {**(L['cast_' + k].get('sculpt') or {}), 'naso': n, 'undereye': u}
 L['teddy_ict_a']['sculpt'] = {**L['teddy_ict_a']['sculpt'], 'neck': 0.3, 'naso': 0.3, 'undereye': 0.5}; L['teddy_ict_a']['stubble'] = 0.65
+# the years each has by the cast sheet, in form and lines (bake-ict.ts and ict_tex.py 'old': 0 at 30, 1 at about 65)
+AGE = dict(marjorie_kell=44, mi_sook_baek=38, mei_lin_chow=45, albertine_cho=68, odessa_pruitt=67, carl_mayhew=46, howard_lisle=52, ruth_calloway=38, augie_lomax=58, eleni_varelas=48, jung_ho_baek=41, walter_hollis=74,
+           bernard_ostrow=69, gus_wilkie=55, pat_kearney=57, jimmy_brannock=33, sam_feld=63, lonnie_gage=38, rita_haines=44, claudette_bijou=33, nora_finch=35, ricky_vail=25, gordon_whitlock=55, harold_cho=43,
+           pier17_detective=40, lou_ferraro=66, myrna_pelletier=61, marty_fence=55, janos_tibor=63, augustus_kitt=58, ezekiel_barber=72, otto_krause=64, ignatz_hallisey=71, walter_feeney=63)
+for k, y in AGE.items(): L['cast_' + k]['sculpt'] = {**(L['cast_' + k].get('sculpt') or {}), 'old': round(min(1.25, max(.3 if 'cast_' + k in WOMEN else .22, (y - 30) / 34)), 2)}
+for k, o, n in (('claudette_bijou', .6, .9), ('nora_finch', .7, 1.0), ('ruth_calloway', .45, .7)): L['cast_' + k]['sculpt'].update(old=o, naso=n, undereye=n)       # (round cheeks, smooth skin: they read years too young without)
+L['nick_ict_a']['sculpt'] = {**(L['nick_ict_a'].get('sculpt') or {}), 'old': .4}
 out = json.dumps(L, indent=ind, ensure_ascii=False)
 open(F + '.new', 'w').write(out); os.replace(F + '.new', F)
