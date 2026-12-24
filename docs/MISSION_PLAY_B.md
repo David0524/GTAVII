@@ -25,6 +25,11 @@ player stands 0.47 m up (on furniture, it seems) and the opponent on the floor. 
 | `engine/CastStage.ts` | people in a street scene turn to the player as he comes up | not yet |
 | `engine/CastStage.ts`, `world/Parks.ts`, `main.ts` | a scene whose `spot` names a bench is at a park bench near a lamp | not yet |
 | `mission/MissionRuntime.ts` | a wait for an hour that is up to six hours past is over at once, not a day long (M26 by its hours) | not yet |
+| `mission/MissionRuntime.ts` pinnedDate | a story job of the night (M13, M15, M18, M22 by their hours) was shut from midnight to the next evening | yes: q13h before, q13i after |
+| `main.ts` frameSpeaker | the lead turns to whom he talks with again (the line stood behind a comment) | yes |
+| `engine/sceneFrame.ts` | the camera shows the speaker from the side of its own shoulder | not yet |
+| `main.ts`, `CastStage.leadSpot` | a lead switched to in a room stands in it | not yet |
+| `interiors/runtime/Interiors.ts` | a locked inner door opens for the job that needs the room, and from inside | not yet |
 
 On Low no lamp lights a person (`LAMP_SPOT_BUDGET.low` is 0), so night scenes are looked at on Medium.
 
@@ -33,7 +38,21 @@ On Low no lamp lights a person (`LAMP_SPOT_BUDGET.low` is 0), so night scenes ar
 | Mission | State |
 |---|---|
 | M13 Contact Prints | Played to the end in one run without a jump (q13b), NOT passed: see below |
-| M14 to M22 | not played yet |
+| M14 Cold Room | Played to the end with 3 jumps (q14h), NOT passed: the vault could not be entered on foot |
+| M17 The Lease | Played to the end in one run without a jump (q17a), a lost fight and Retry in it; NOT passed: speakers behind the lead, Nick put on the sidewalk |
+| M15, M16, M18 to M22 | not played yet |
+
+### M17, run q17a (docs/bot_runs/q17a_m17, Low)
+
+Right: the film of o4, six of six shots; Retry after the lost fight (same step, place and money); the change of lead does not sink.
+Wrong: o0 and o2, Tina and the rental agent straight behind Delphine for the whole talk; o5, Nick stands out on W 30th St a second after he sat at his desk; o6, Eleni on the
+loading dock with her face to a wall; o7 says "Drive Miss Moore", there is no car and nobody with him. The first three are changed (450981de), not yet seen; o7 is with narrative.
+
+### M14, run q14h (docs/bot_runs/q14h_m14, Low)
+
+o3: the vault's door is locked and nothing opened it (changed in 450981de, not yet seen). Its pictures in the racks (o4 to o4c) come from the bot's jump and say nothing.
+o0: a side job, wanted_1971, begins by itself on the way and Mayhew is not there until it is over (asked of gameplay). o2: Kallis with his back to Teddy (asked of interiors).
+After the fight in the vault the police look for a homicide for 169 game seconds (asked of gameplay).
 
 ### M13, run q13b (docs/bot_runs/q13b_m13, Low, WebGL)
 
