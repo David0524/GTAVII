@@ -12,7 +12,8 @@ import { letters } from '../props';
 import { farOnly } from '../farKit';
 import { noRelief, pen } from './windows';
 
-type V3 = [number, number, number]; type P2 = [number, number]; type Lod = 0 | 1 | 2;
+type V3 = [number, number, number]; const mul = (c: V3, k: number): V3 => [c[0] * k, c[1] * k, c[2] * k];
+type P2 = [number, number]; type Lod = 0 | 1 | 2;
 const LIME: MatKey = 'limestone_smooth', E = 25.95, X1 = -4.46, X2 = -5.16, N = -578.56, Z1 = -570.87, Z2 = -563.47, Z3 = -556.34, R = 1.5, H1 = 12.5, H2 = 18.9, H3 = 23.1;
 const WALL: V3 = [0.92, 0.86, 0.7], METAL: V3 = [0.045, 0.047, 0.045], BRONZE: V3 = [0.09, 0.07, 0.045], ALU: V3 = [0.34, 0.35, 0.34], SILL: V3 = [0.16, 0.25, 0.24], WHITE: V3 = [1.12, 1.1, 1.02], RED: V3 = [0.36, 0.03, 0.025], CLOTH: V3 = [0.5, 0.47, 0.38], BRICK: V3 = [0.75, 0.78, 0.8], INK: V3 = [0.03, 0.03, 0.03];
 let K: Kit, T: FacadeTools, L: Lod, oy = 0, n0 = 1;
@@ -30,8 +31,9 @@ export const pave = (s: number) => { const p = K.w(s, 0, 1.4), g = T.groundAt(p[
 
 /** a shop front between a and b: foot, panes, a door at `door` set back 0.5 m */
 export function shop(a: number, b: number, top: number, door: number | null, kind: number, foot: V3, frame: V3) {
-  const y0 = 0.62, D = L === 2 ? 0 : -0.1, m = (a + b) / 2, hw = (b - a) / 2, seed = rnd(), f = door === null ? 0 : pave(door);
-  const part = (p: number, q: number) => { if (q - p < 0.1) return; paint(foot, 0.9); K.wall(P(), p, q, -0.8, y0, D + 0.02); goods(p, q, y0, top, D, kind, seed, m, hw); if (L === 2) return; paint(frame, 1); K.box(P(), p, q, y0 - 0.02, y0 + 0.08, D, D + 0.09, ['back']); K.box(P(), p, q, top - 0.09, top, D, D + 0.08, ['back']); const n = Math.max(1, Math.round((q - p) / 2.3)); for (let i = 0; i <= n; i++) { const x = p + ((q - p) * i) / n; K.box(P(), x - 0.04, x + 0.04, y0, top, D, D + 0.08, ['back']); } };
+  const y0 = 0.62, D = L === 2 ? 0 : -0.1, B0 = door === null ? D : -0.65, m = (a + b) / 2, hw = (b - a) / 2, seed = rnd(), f = door === null ? 0 : pave(door);
+  const part = (p: number, q: number) => { if (q - p < 0.1) { if (q > p) { paint(frame, 0.8); K.wall(P(), p, q, -0.8, top, D); } return; } paint(foot, 0.9); K.wall(P(), p, q, -0.8, y0, D + 0.02); goods(p, q, y0, top, D, kind, seed, m, hw); if (L === 2) return; paint(frame, 1); K.box(P(), p, q, y0 - 0.02, y0 + 0.08, D, D + 0.09, ['back']); K.box(P(), p, q, top - 0.09, top, D, D + 0.08, ['back']); const n = Math.max(1, Math.round((q - p) / 2.3)); for (let i = 0; i <= n; i++) { const x = p + ((q - p) * i) / n; K.box(P(), x - 0.04, x + 0.04, y0, top, D, D + 0.08, ['back']); } };
+  if (L < 2) { paint(frame, 0.55); K.poly(P(), [[a, -0.8, 0.02], [a, -0.8, D], [a, top, D], [a, top, 0.02]], [1, 0, 0]); K.poly(P(), [[b, -0.8, D], [b, -0.8, 0.02], [b, top, 0.02], [b, top, D]], [-1, 0, 0]); K.poly(P(), [[a, top, 0.02], [a, top, B0], [b, top, B0], [b, top, 0.02]], [0, -1, 0], 0.4); }
   if (door === null || L === 2) { part(a, b); return; }
   const d0 = door - 0.55, d1 = door + 0.55, B = -0.65, h = f + 2.25; part(a, d0); part(d1, b); goods(d0, d1, h + 0.1, top, D, kind, seed, m, hw);
   for (const [x, q] of [[d0, 1], [d1, -1]]) { paint(foot, 0.6); const w: V3[] = [[x, -0.8, D + 0.02], [x, -0.8, B], [x, top, B], [x, top, D + 0.02]]; K.poly(P(), q > 0 ? w : w.reverse(), [q, 0, 0], 0.6); }
@@ -47,8 +49,14 @@ export function awning(a: number, b: number, y: number, out: number, c: V3, edge
 // ---------------------------------------------------------------- No. 281, the corner
 /** the wall's line in plan, seen from the street left to right: E 30th St, the round corner, Fifth */
 function outline(): { a: P2; b: P2; k: 'n' | 'r' | 'w'; s: number }[] {
-  const n = L === 2 ? 3 : L ? 6 : 12, arc = Array.from({ length: n + 1 }, (_, i): P2 => { const t = (i / n) * (Math.PI / 2); return [X1 + R - R * Math.sin(t), N + R - R * Math.cos(t)]; }), out: ReturnType<typeof outline> = [{ a: [E, N], b: arc[0], k: 'n', s: 0 }];
+  const n = L === 2 ? 3 : L ? 8 : 16, arc = Array.from({ length: n + 1 }, (_, i): P2 => { const t = (i / n) * (Math.PI / 2); return [X1 + R - R * Math.sin(t), N + R - R * Math.cos(t)]; }), out: ReturnType<typeof outline> = [{ a: [E, N], b: arc[0], k: 'n', s: 0 }];
   for (let i = 0; i < n; i++) out.push({ a: arc[i], b: arc[i + 1], k: 'r', s: i / n }); out.push({ a: arc[n], b: [X1, Z1], k: 'w', s: 0 }); return out;
+}
+/** a band of the round corner from y0 to y1, `d` in or out of the wall, shaded as one smooth curve; glass gets its pane's own coordinates */
+function round(m: MatKey, y0: number, y1: number, d: number, c: V3) {
+  const n = L === 2 ? 3 : L ? 8 : 16, h = Math.SQRT1_2, f0 = K.f, cx = X1 + R, cz = N + R, r = R + d; K.f = { ...f0, ox: cx, oz: cz, oy: oy + y0, tx: -h, tz: h, nx: -h, nz: -h }; // (the frame looks out along the diagonal, its foot at y0)
+  const at = (i: number): [number, number] => { const t = ((i / n) * 2 - 1) * (Math.PI / 4); return [Math.sin(t), Math.cos(t)]; };
+  for (let i = 0; i < n; i++) { const [a, b] = at(i), [p, q] = at(i + 1); K.lit(m, [[a * r, 0, b * r], [p * r, 0, q * r], [p * r, y1 - y0, q * r], [a * r, y1 - y0, b * r]], [[a, 0, b], [p, 0, q], [p, 0, q], [a, 0, b]], [c, c, c, c]); } K.f = f0;
 }
 const BAND: [number, number][] = [[5.15, 7.2], [8.75, 10.7]], SIGN = 3.45;
 function no281() {
@@ -56,12 +64,13 @@ function no281() {
   for (const q of outline()) {
     const len = face(q.a, q.b), n = q.k === 'n', w0 = n ? 3.1 : 0, w1 = q.k === 'w' ? len - 0.4 : len; paint(WALL, 0.95);
     // the bands of wall, the ribbons between them
-    let y = SIGN; for (const [y0, y1] of BAND) { K.wall(LIME, 0, len, y, y0); if (n) K.wall(LIME, 0, w0, y0, y1); if (q.k === 'w') K.wall(LIME, w1, len, y0, y1); y = y1; } K.wall(LIME, 0, len, y, H1);
+    const wall = (y0: number, y1: number) => { if (q.k !== 'r') K.wall(LIME, 0, len, y0, y1); else if (q.s === 0) round(LIME, y0, y1, 0, mul(WALL, 0.95)); };
+    let y = SIGN; for (const [y0, y1] of BAND) { wall(y, y0); if (n) K.wall(LIME, 0, w0, y0, y1); if (q.k === 'w') K.wall(LIME, w1, len, y0, y1); y = y1; } wall(y, H1);
     for (const [y0, y1] of BAND) {
       const xs: number[] = q.k === 'r' ? [0, len] : n ? Array.from({ length: 15 }, (_, i) => w0 + ((w1 - w0) * [0, 1.6, 2.6, 3.6, 5.4, 6.4, 8.2, 9.2, 11, 12, 13.8, 14.8, 16.6, 17.6, 19.6][i]) / 19.6) : [0, 1.35, 3.6, w1];
       if (L < 2) { paint(WALL, 0.45); K.poly(LIME, [[w0, y1, 0], [w0, y1, D], [w1, y1, D], [w1, y1, 0]], [0, -1, 0]); if (n) K.poly(LIME, [[w0, y0, 0], [w0, y0, D], [w0, y1, D], [w0, y1, 0]], [1, 0, 0]); if (q.k === 'w') K.poly(LIME, [[w1, y0, D], [w1, y0, 0], [w1, y1, 0], [w1, y1, D]], [-1, 0, 0]); }
       // (the round panes are one bent sheet with a curtain drawn behind it)
-      if (q.k === 'r') { K.rgb = T.glassRGB(y0 > 8 && false, y0 > 8 ? 0.61 : 0.27, len / 2, y0 > 8 ? 0.02 : 99, y1 - y0); K.uvMap = (s, v) => [s - len / 2, v - y0]; K.wall('glass', 0, len, y0, y1, D); K.rgb = null; K.uvMap = null; } else for (let i = 0; i + 1 < xs.length; i++) pane(xs[i], xs[i + 1], y0, y1, D, 0.25);
+      if (q.k === 'r') { if (q.s === 0) round('glass', y0, y1, D, T.glassRGB(false, y0 > 8 ? 0.61 : 0.27, R * Math.SQRT1_2, y0 > 8 ? 0.02 : 99, y1 - y0)); } else for (let i = 0; i + 1 < xs.length; i++) pane(xs[i], xs[i + 1], y0, y1, D, 0.25);
       paint(SILL, 1); K.box(P(), w0, w1, y0 - 0.05, y0 + 0.03, D, 0.05, ['back', 'left', 'right', ...(L === 2 ? ['top', 'bottom'] : [])]); if (L === 2) continue; paint(BRONZE, 1); K.box(P(), w0, w1, y1 - 0.06, y1, D, D + 0.06, ['back', 'left', 'right']);
       if (q.k !== 'r') { xs.forEach((x, i) => { K.box(P(), x - 0.045, x + 0.045, y0, y1, D, D + 0.07, ['back', 'top', 'bottom']); if (xs[i + 1] && xs[i + 1] - x < 1.75) for (const v of [0.34, 0.67]) K.box(P(), x, xs[i + 1], y0 + (y1 - y0) * v - 0.02, y0 + (y1 - y0) * v + 0.02, D, D + 0.05, ['back', 'left', 'right']); }); } else if (q.s === 0) K.box(P(), -0.03, 0.06, y0, y1, D, D + 0.07, ['back', 'top', 'bottom']);
     }

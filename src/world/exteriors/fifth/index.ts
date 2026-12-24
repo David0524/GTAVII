@@ -12,7 +12,7 @@ import { FIFTH271 } from './fifth271';
 import { FIFTH277 } from './fifth277';
 
 export const AREA_BUILDINGS: Record<string, BuildingSpec> = { empire: EMPIRE, fifth277: FIFTH277, ...Object.fromEntries(FIFTH271.map((s) => [s.id, s])), ...Object.fromEntries(STORE.map((s) => [s.id, s])) };
-export const AREA_GROUPS: Record<string, string[]> = { empire: ['empire'], fifth277: ['fifth277'], fifth271: FIFTH271.map((s) => s.id), ...Object.fromEntries(STORE.map((s) => [s.id, [s.id]])) };
+export const AREA_GROUPS: Record<string, string[]> = { empire: ['empire'], fifth277: ['fifth277'], ...Object.fromEntries(FIFTH271.map((s) => [s.id, [s.id]])), ...Object.fromEntries(STORE.map((s) => [s.id, [s.id]])) };
 
 /** the kit's red brick as it comes, brown, plum, liver-gray, tan by turns, so a block is not one color */
 const BRICK: [number, number, number][] = [[0.95, 0.9, 0.88], [0.7, 0.84, 0.86], [0.62, 0.66, 0.78], [0.86, 1.02, 1.1], [0.52, 0.64, 0.74], [0.84, 0.76, 0.78]];

@@ -4,7 +4,7 @@ import { readChunk } from '../src/shared/chunkFormat'; import { buildChunk } fro
 setTerrainData(fs.readFileSync('public/data/terrain.bin').buffer as ArrayBuffer); const S = 200;
 for (const c of heroCuts().filter((q) => q.polys)) test(c.id, () => {
   const id = HERO_BUILDINGS[HERO_GROUPS[c.id][0]].gameId; let seen = 0;
-  for (let i = -7; i <= -2; i++) for (let j = -8; j <= -5; j++) { const data = readChunk(fs.readFileSync(`public/data/chunks/${i}_${j}.bin`).buffer as ArrayBuffer); if (!data.buildings.some((b) => b.id === id)) continue; const ox = (i + .5) * S, oz = (j + .5) * S;
+  for (let i = -7; i <= 0; i++) for (let j = -8; j <= -3; j++) { const file = fs.readFileSync(`public/data/chunks/${i}_${j}.bin`), data = readChunk(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength) as ArrayBuffer); /* (small files share one buffer) */ if (!data.buildings.some((b) => b.id === id)) continue; const ox = (i + .5) * S, oz = (j + .5) * S;
     const mk = (keep: (b: any) => boolean) => buildChunk({ ...data, buildings: data.buildings.filter(keep) }, S, (x, z) => heightAt(ox + x, oz + z), ox, { oz } as any).buildings;
     const polys = c.polys!.map((p) => ({ h: p.h, ring: p.ring.map((v, k) => v - (k % 2 ? oz : ox)) })), up = (m: any, r: number[]) => { let n = 0; for (let t = 0; t < r.length; t += 3) { const [a, b, d] = [r[t], r[t + 1], r[t + 2]].map((q) => [m.position[q * 3], m.position[q * 3 + 2]]); if (Math.abs((b[0] - a[0]) * (d[1] - a[1]) - (d[0] - a[0]) * (b[1] - a[1])) > 2) n++; } return n; };
     const own = mk((b) => b.id === id), others = mk((b) => b.id !== id), a = cutPolys(own, polys), o = cutPolys(others, polys);
