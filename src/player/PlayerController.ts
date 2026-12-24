@@ -50,7 +50,8 @@ export class PlayerController {
   private prev = { x: 0, y: 0, z: 0 };
   readonly vel = { x: 0, y: 0, z: 0 };
   heading = 0; // yaw: 0 = facing -Z
-  grounded = false;
+  /** true until a physics step says otherwise: a player waiting for its ground stood there in the falling pose */
+  grounded = true;
   mode: LocoMode = 'run';
   private airTime = 0;
   private climb: { t: number; dur: number; from: [number, number, number]; to: [number, number, number] } | null = null;
