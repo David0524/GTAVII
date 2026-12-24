@@ -17,7 +17,7 @@ export interface ClipInfo {
   /** Captured walks: strides in the loop (each starts at the left heel's strike), and that the clip stands upright as it is. */
   cycles?: number; natural?: boolean;
   /** 'held': the hands are kept somewhere (pockets, behind the back, folded, on a stick) */
-  arms?: string;
+  arms?: string; body?: boolean;
   /** A first step: the way gone (m, on the neutral body) at each frame. */
   dist?: number[];
 }
@@ -47,8 +47,10 @@ export interface Clip {
 
 function clipOf(c: Container, info: ClipInfo, i: number): Clip {
   const rot = c.blobs.get(`rot_${i}`) as Int16Array, pel = c.blobs.get(`pel_${i}`)!;
-  if (!c.meta.joints) return { info, rot, pelvis: pel as Float32Array, mask: null };
-  const joints = Uint8Array.from((c.meta.joints as string[]).map((n) => JOINT_INDEX[n]));
+  // (a pack may hold both: clips of the whole rig, and body-only ones marked `body`)
+  const list = (c.meta.joints ?? (info.body ? c.meta.bodyJoints : null)) as string[] | null;
+  if (!list) return { info, rot, pelvis: pel as Float32Array, mask: null };
+  const joints = Uint8Array.from(list.map((n) => JOINT_INDEX[n]));
   return { info, rot, pelvis: Float32Array.from(pel as Int16Array, (v) => v * 1e-4), mask: null, joints, pelvisRelative: true };
 }
 

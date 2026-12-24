@@ -149,14 +149,22 @@ const STAND: Record<string, string> = {
   m_calm_1: 'm-idle-neutral-01', m_calm_2: 'm-idle-breathe-02', m_calm_3: 'm-idle-neutral-02', m_look_1: 'm-idle-look-around-01', m_look_2: 'm-idle-look-around-03', m_dust: 'm-idle-dust-01', m_scratch: 'm-idle-scratch-head-01', m_face: 'm-idle-touch-face-02', m_neck: 'm-idle-roll-head-01',
   f_calm_1: 'f-idle-neutral-02', f_calm_2: 'f-idle-breathe-02', f_calm_3: 'f-idle-neutral-01', f_look_1: 'f-idle-look-around-01', f_look_2: 'f-idle-look-around-03', f_dust: 'f-idle-dust-01', f_hair: 'f-idle-touch-hair-01', f_face: 'f-idle-touch-face-01', f_neck: 'f-idle-roll-head-01',
 };
-function standing(name: string, file: string): Out {
-  const fps = 15, RB = new Retargeter(rest, MAP_BIPED), b = glbTake(fs.readFileSync(path.join(BOX, `${file}.glb`)), fps), T = RB.take(b, RB.calibrateAt(b, 0)), n = T.frames;
+/** Talking and listening, by mood: the ambient pack (played over whatever the legs do). The library's "sad" takes are copies of others, so there is none. */
+const TALK: Record<string, string> = {
+  talk_m_neutral_1: 'm-gestic-talk-neutral-01', talk_m_neutral_2: 'm-gestic-talk-neutral-02', talk_m_neutral_3: 'm-gestic-talk-neutral-03', talk_m_warm_1: 'm-gestic-talk-relaxed-01', talk_m_warm_2: 'm-gestic-talk-relaxed-02', talk_m_wry_1: 'm-gestic-talk-cool', talk_m_happy_1: 'm-gestic-talk-excited-01', talk_m_nervous_1: 'm-gestic-talk-nervous-01', talk_m_angry_1: 'm-idle-angry-02', listen_m_1: 'm-gestic-listen-neutral-01', listen_m_2: 'm-gestic-listen-relaxed-01',
+  talk_f_neutral_1: 'f-gestic-talk-neutral-01', talk_f_neutral_2: 'f-gestic-talk-neutral-02', talk_f_neutral_3: 'f-gestic-talk-neutral-03', talk_f_warm_1: 'f-gestic-talk-relaxed-01', talk_f_warm_2: 'f-gestic-talk-relaxed-02', talk_f_wry_1: 'f-gestic-talk-self-assured-01', talk_f_happy_1: 'f-gestic-talk-excited-01', talk_f_nervous_1: 'f-gestic-talk-nervous-01', talk_f_angry_1: 'f-gestic-talk-angry-01', listen_f_1: 'f-gestic-listen-neutral-01', listen_f_2: 'f-gestic-listen-neutral-02',
+};
+function standing(name: string, file: string, loop = false): Out {
+  const fps = 15, RB = new Retargeter(rest, MAP_BIPED), whole = fs.readFileSync(path.join(BOX, `${file}.glb`)), b = loop ? glbTake(whole, fps, 1.5, 16.5) : glbTake(whole, fps), base = loop ? glbTake(whole, fps, 0, 0.2) : b, T = RB.take(b, RB.calibrateAt(base, 0)), n = loop ? T.frames - fps : T.frames;
   // turned to the front and set on the spot by the first frame
   const a = T.ankle.l[0], c = T.ankle.r[0], face = new THREE.Vector3(0, 0, 1).applyQuaternion(T.world[0][JI.pelvis]), dir = Math.atan2(face.x, face.z), un = new THREE.Quaternion().setFromAxisAngle(YAX, -dir), mx = (a.x + c.x) / 2, mz = (a.z + c.z) / 2, z0 = R.rest[JI.foot_l].z;
   const at = (p: THREE.Vector3) => { const x = p.x - mx, z = p.z - mz; return new THREE.Vector3(x * Math.cos(dir) - z * Math.sin(dir), p.y, x * Math.sin(dir) + z * Math.cos(dir) + z0); };
   const W = T.world.map((w) => { const q = w.map((x) => un.clone().multiply(x)); q[0].identity(); return q; }), pel = T.pelvis.map(at), ank = { l: T.ankle.l.map(at), r: T.ankle.r.map(at) };
   for (const p of [...ank.l, ...ank.r]) p.x *= name.includes('_m_') ? 0.78 : 0.95; // (an actor's wide stance, brought in)
   for (const s of ['l', 'r'] as const) { const k = ank[s][0].clone(); let far = 0; for (const p of ank[s]) far = Math.max(far, p.distanceTo(k)); if (far < 0.035) ank[s] = ank[s].map(() => k.clone()); }
+  // a loop: its last second runs into its first
+  if (loop) for (let i = 0; i < fps; i++) { const k = ease((i + 1) / (fps + 1)); W[i] = W[n + i].map((q, j) => q.clone().slerp(W[i][j], k)); pel[i].lerpVectors(pel[n + i], pel[i].clone(), k); for (const s of ['l', 'r'] as const) ank[s][i].lerpVectors(ank[s][n + i], ank[s][i].clone(), k); }
+  if (loop) { W.length = n; pel.length = n; }
   // the stance squared: ankles side by side, both feet turned out alike (which foot leads, and how far, the game gives each person)
   for (const s of ['l', 'r'] as const) {
     const o = R.off[JI[`ball_${s}`]], v0 = o.clone().applyQuaternion(W[0][JI[`foot_${s}`]]), fix = new THREE.Quaternion().setFromAxisAngle(YAX, (s === 'l' ? 0.12 : -0.12) - Math.atan2(v0.x, v0.z)); // (the game's own stance adds 2 to 7 degrees)
@@ -166,7 +174,7 @@ function standing(name: string, file: string): Out {
   // (the first step's and the walks' pelvis is stored from the root, not from the rest place fore and aft)
   for (let f = 0; f < n; f++) pq[f * 3 + 2] = Math.round((pel[f].z - R.rest[JI.pelvis].z) * 1e4);
   console.log(name.padEnd(16), `${((n - 1) / fps).toFixed(1)}s standing, reach ${(short * 100).toFixed(1)} cm, ankles ${((ank.l[0].x - ank.r[0].x) * 100).toFixed(0)} cm apart, left ${((ank.l[0].z - ank.r[0].z) * 100).toFixed(0)} cm ahead, feet turned out ${(['l', 'r'] as const).map((s) => { const v = R.off[JI[`ball_${s}`]].clone().applyQuaternion(W[0][JI[`foot_${s}`]]); return ((Math.atan2(v.x, v.z) * 57.3) * (s === 'l' ? 1 : -1)).toFixed(0); }).join(' and ')}`);
-  return { info: { name, src: `Rocketbox ${file}`, duration: (n - 1) / fps, frames: n, fps, loop: false, speed: 0, travel: [0, 0, 0], contacts: { l: [[0, 1]], r: [[0, 1]] }, natural: true }, rot, pel: pq };
+  return { info: { name, src: `Rocketbox ${file}`, duration: (loop ? n : n - 1) / fps, frames: n, fps, loop, speed: 0, travel: [0, 0, 0], contacts: { l: [[0, 1]], r: [[0, 1]] }, natural: true }, rot, pel: pq };
 }
 /**
  * A first step: from standing still to the strike of a foot at walking pace. Stored with the way gone at each frame (`dist`), so the game
@@ -221,6 +229,15 @@ function finish(spec: Spec, L: Loop): Out {
   return { info: { name: spec.name, src: `${L.src}${spec.upper ? `, upper body ${spec.upper}` : ''}`, duration: dur, frames: n, fps: FPS, loop: true, speed: +speed.toFixed(3), travel: [0, 0, +dist.toFixed(3)], contacts: ival, cycles: N, natural: true, ...(spec.arms ? { arms: spec.arms } : {}) }, rot, pel: pq };
 }
 
+/** --talk: puts the talking and listening takes into the ambient pack, and stores the pack's older clips in 12-bit steps like the walks */
+if (args.includes('--talk')) {
+  const file = path.join(OUT, 'anims_ambient.bin'), raw = fs.readFileSync(file), old = readContainer(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length) as ArrayBuffer), blobs: Record<string, ArrayBufferView> = {}, filters: Record<string, BlobFilter> = {}, infos: Record<string, unknown>[] = [];
+  const put = (info: Record<string, unknown>, rot: Int16Array, pel: ArrayBufferView, st: number) => { const i = infos.length; infos.push(info); blobs[`rot_${i}`] = rot; filters[`rot_${i}`] = { kind: 'delta', stride: st * 4, seg: rot.length }; blobs[`pel_${i}`] = pel; if (pel instanceof Int16Array) filters[`pel_${i}`] = { kind: 'delta', stride: 3, seg: pel.length }; };
+  (old.meta.clips as { name: string }[]).forEach((c, i) => { if (!/^(talk|listen)_/.test(c.name)) put(c as never, (old.blobs.get(`rot_${i}`) as Int16Array).map((v) => Math.max(-32767, Math.min(32767, Math.round(v / 8) * 8))), old.blobs.get(`pel_${i}`)!, NUM_JOINTS); });
+  for (const [n, f] of Object.entries(TALK)) { const c = standing(n, f, true); put({ ...c.info, body: true }, c.rot, c.pel, BODY_JOINTS.length); }
+  const bin = writeContainer({ ...old.meta, packed: true, clips: infos, bodyJoints: BODY_JOINTS.map((j) => JOINTS[j].name), source: 'Microsoft Rocketbox (MIT), retargeted' }, blobs, filters), zlib = await import('node:zlib');
+  console.log(`ambient: ${infos.length} clips, ${bin.length} bytes, brotli ${zlib.brotliCompressSync(bin).length} (before ${raw.length}, ${zlib.brotliCompressSync(raw).length})`); if (!args.includes('--dry')) fs.writeFileSync(file, bin); process.exit(0);
+}
 const nid = read('Neutral', 'ID'), cal: Calib = R.calibrate(nid, 0, nid.frames), clips: Out[] = [], bvh = (f: string, from = 0, to = Infinity) => parseBvh(fs.readFileSync(path.join(ACCAD, `${f}.bvh`), 'utf8'), from, to),
   loop = (s: Spec) => { if (!s.accad) return strides(s, R.take(read(s.style, s.take ?? 'FW'), cal)); const RA = new Retargeter(rest, MAP_ACCAD); return strides(s, RA.take(bvh(s.accad, s.from, s.to), RA.calibrateAt(bvh(s.stand!), 5))); }, plain = loop(SPECS[0]), mean = plain.W[0].map((_, j) => meanQ(plain.W.map((w) => w[j])));
 for (const s of SPECS) if ((!s.accad || ACCAD) && (!only || only.split(',').includes(s.name))) { const L = loop(s); if (s.upper) wear(L, loop({ ...s, style: s.upper })); temper(L, s, mean); clips.push(finish(s, L)); }
