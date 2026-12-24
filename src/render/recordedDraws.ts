@@ -17,17 +17,18 @@ import type { LeanDraw } from './leanDraw';
 type Any = any;
 
 interface Rec { dyn: Any; ctx: Any; ro: Any; object: Any; entry: Entry; material: Any; matV: number; over: Any; geometry: Any; count: number; inst: number; start: number; range: number; receive: boolean; lights: Any; pipeline: Any; gpu: Any; groups: Any[]; attrs: Any; buffers: Any[]; dispose: number; bundle: Any; info: number[]; dead: boolean; z: number; order: number }
-interface Entry { object: Any; node: number; group: Any; recs: Map<Any, Rec> }
-interface Flat { root: Any; dirty: boolean; nodes: Any[]; parent: number[]; vis: Uint8Array; entries: Entry[]; other: { object: Any; node: number; group: Any }[] }
+interface Entry { object: Any; node: number; group: Any; recs: Map<Any, Rec>; seen: number }
+interface Flat { root: Any; dirty: boolean; nodes: Any[]; parent: number[]; vis: Uint8Array; /** last seen position, quaternion, scale and a sample of the world matrix */ trs: Float64Array; moved: Uint8Array; /** 1: has its own updateMatrixWorld (skinned mesh, camera); 2: below such a node */ own: Uint8Array; entries: Entry[]; other: { object: Any; node: number; group: Any }[] }
 
-export interface RecordedDraws { on: boolean; stats: { replayed: number; normal: number; recorded: number; late: number }; why: Record<string, number> | null; add(root: THREE.Object3D): void; off(): void }
+export interface RecordedDraws { on: boolean; /** take every top-level object of a scene drawn with it, not only those added */ all: boolean; /** flat matrix updates */ matrices: boolean; stats: { replayed: number; normal: number; recorded: number; late: number }; why: Record<string, number> | null; add(root: THREE.Object3D): void; off(): void }
 
 const RECORD_PER_FRAME = 24;
 
 export function installRecordedDraws(renderer: Any, lean: LeanDraw): RecordedDraws {
   const R = renderer, B = R.backend, gpu = B.isWebGPUBackend === true;
-  const flats = new Map<Any, Flat>(), entryOf = new WeakMap<Any, Entry>();
-  const D: RecordedDraws = { on: true, stats: { replayed: 0, normal: 0, recorded: 0, late: 0 }, why: null, add: (root) => { if (!flats.has(root)) flats.set(root, { root, dirty: true, nodes: [], parent: [], vis: new Uint8Array(0), entries: [], other: [] }); }, off: () => undefined };
+  const flats = new WeakMap<Any, Flat>(), entryOf = new WeakMap<Any, Entry>();
+  const D: RecordedDraws = { on: true, all: true, matrices: true, stats: { replayed: 0, normal: 0, recorded: 0, late: 0 }, why: null, add: (root) => { if (flats.has(root)) return; const f: Flat = { root, dirty: true, nodes: [], parent: [], vis: new Uint8Array(0), trs: new Float64Array(0), moved: new Uint8Array(0), own: new Uint8Array(0), entries: [], other: [] }; flats.set(root, f);
+    if ((root as Any).updateMatrixWorld === plain) root.updateMatrixWorld = function (force?: boolean) { if (!D.on || !D.matrices) return plain.call(this, force); if (f.dirty) build(f); matrices(f, force === true); }; }, off: () => undefined };
   const no = (k: string) => { if (D.why) D.why[k] = (D.why[k] ?? 0) + 1; return false; };
   let budget = 0, frame = -1;
 
@@ -37,14 +38,35 @@ export function installRecordedDraws(renderer: Any, lean: LeanDraw): RecordedDra
     for (const n of f.nodes) { n.removeEventListener('childadded', onTree); n.removeEventListener('childremoved', onTree); }
     f.nodes = []; f.parent = []; f.entries = []; f.other = [];
     const walk = (o: Any, up: number, group: Any) => {
-      if (o.isLight || o.isLOD || o.isSprite || o.isSkinnedMesh || o.isBatchedMesh || o.isClippingGroup || o.isBundleGroup || o.isLineLoop || o.occlusionTest) { f.other.push({ object: o, node: up, group }); return; }
+      if (o.isLight || o.isLOD || o.isSprite || o.isBatchedMesh || o.isClippingGroup || o.isBundleGroup || o.isLineLoop || o.occlusionTest) { f.other.push({ object: o, node: up, group }); return; }
       const ix = f.nodes.length; f.nodes.push(o); f.parent.push(up); mark.set(o, f);
       o.addEventListener('childadded', onTree); o.addEventListener('childremoved', onTree);
       if (o.isGroup) group = o;
-      if (o.isMesh || o.isLine || o.isPoints) { let e = entryOf.get(o); if (!e) entryOf.set(o, e = { object: o, node: ix, group, recs: new Map() }); e.node = ix; e.group = group; f.entries.push(e); }
+      if (o.isMesh || o.isLine || o.isPoints) { let e = entryOf.get(o); if (!e) entryOf.set(o, e = { object: o, node: ix, group, recs: new Map(), seen: 0 }); e.node = ix; e.group = group; f.entries.push(e); }
       for (const c of o.children) walk(c, ix, group);
     };
-    walk(f.root, -1, null); f.vis = new Uint8Array(f.nodes.length); f.dirty = false;
+    walk(f.root, -1, null); const n = f.nodes.length; f.vis = new Uint8Array(n); f.moved = new Uint8Array(n); f.trs = new Float64Array(n * 14).fill(NaN); f.own = new Uint8Array(n); f.dirty = false;
+    for (let i = 0; i < n; i++) f.own[i] = f.parent[i] >= 0 && f.own[f.parent[i]] ? 2 : f.nodes[i] !== f.root && f.nodes[i].updateMatrixWorld !== plain ? 1 : 0;
+  };
+  /** three's updateMatrixWorld for a flattened tree: same results, but a node whose position, rotation, scale and parent
+   *  are as last frame keeps its matrices. The world-matrix sample catches code that moved a node and put it back. */
+  const plain = THREE.Object3D.prototype.updateMatrixWorld;
+  const matrices = (f: Flat, force: boolean) => {
+    const { nodes, parent, trs, moved, own } = f, top = f.root.parent;
+    for (let i = 0, k = 0; i < nodes.length; i++, k += 14) {
+      const o = nodes[i], up = parent[i] < 0 ? force : moved[parent[i]] === 1;
+      if (own[i] === 2) continue;
+      if (own[i] === 1) { o.updateMatrixWorld(up); continue; }
+      const p = o.position, q = o.quaternion, s = o.scale, e = o.matrixWorld.elements; let ch = up || o.matrixWorldNeedsUpdate;
+      if (!ch && o.matrixAutoUpdate) ch = trs[k] !== p.x || trs[k + 1] !== p.y || trs[k + 2] !== p.z || trs[k + 3] !== q._x || trs[k + 4] !== q._y || trs[k + 5] !== q._z || trs[k + 6] !== q._w || trs[k + 7] !== s.x || trs[k + 8] !== s.y || trs[k + 9] !== s.z || o.pivot !== null;
+      if (!ch) ch = trs[k + 10] !== e[0] || trs[k + 11] !== e[12] || trs[k + 12] !== e[13] || trs[k + 13] !== e[14];
+      moved[i] = ch ? 1 : 0; if (!ch) continue;
+      if (o.matrixAutoUpdate) o.updateMatrix();
+      if (o.matrixWorldAutoUpdate === true) { const P = parent[i] < 0 ? top : nodes[parent[i]]; if (P) o.matrixWorld.multiplyMatrices(P.matrixWorld, o.matrix); else o.matrixWorld.copy(o.matrix); }
+      o.matrixWorldNeedsUpdate = false;
+      trs[k] = p.x; trs[k + 1] = p.y; trs[k + 2] = p.z; trs[k + 3] = q._x; trs[k + 4] = q._y; trs[k + 5] = q._z; trs[k + 6] = q._w; trs[k + 7] = s.x; trs[k + 8] = s.y; trs[k + 9] = s.z; trs[k + 10] = e[0]; trs[k + 11] = e[12]; trs[k + 12] = e[13]; trs[k + 13] = e[14];
+    }
+    for (const x of f.other) x.object.updateMatrixWorld(x.node < 0 ? force : moved[x.node] === 1);
   };
 
   const instances = (o: Any, g: Any) => (g.isInstancedBufferGeometry === true ? g.instanceCount : o.count ?? 1);
@@ -63,7 +85,8 @@ export function installRecordedDraws(renderer: Any, lean: LeanDraw): RecordedDra
     override beginRenderList(list: Any) { const ctx = R._currentRenderContext; if (ctx) { (ctx.lane ??= []).length = 0; } super.beginRenderList(list); }
     override project(object: Any, camera: Any, groupOrder: number, list: Any, clip: Any) {
       if (object.isScene) this.scene = object;
-      const f = D.on && lean.on && (this as Any)._bundleDepth === 0 && !camera.isArrayCamera ? flats.get(object) : undefined;
+      let f = D.on && lean.on && (this as Any)._bundleDepth === 0 && !camera.isArrayCamera ? flats.get(object) : undefined;
+      if (!f && D.on && D.all && lean.on && object.parent !== null && object.parent === this.scene && !camera.isArrayCamera && !(object.isLight || object.isCamera || object.isSprite || object.isLOD)) { D.add(object); f = flats.get(object); }
       if (!f) return base.project.call(this, object, camera, groupOrder, list, clip);
       if (f.dirty) build(f);
       const { nodes, parent, vis, entries } = f, ctx = R._currentRenderContext, lane: Rec[] = ctx.lane, over = this.scene?.overrideMaterial ?? null, shadow = over?.isShadowPassMaterial === true, frustum = (this as Any)._frustum, P = (this as Any)._projScreenMatrix, layers = camera.layers;
@@ -100,6 +123,7 @@ export function installRecordedDraws(renderer: Any, lean: LeanDraw): RecordedDra
     if (over === null && m !== ro.material) return skip('material');
     if (Object.hasOwn(o, 'onBeforeRender') || Object.hasOwn(o, 'onAfterRender') || ro.clippingContext?.unionClippingCount > 0) return skip('callback');
     if (e.recs.has(over ?? ctx)) return skip('has a record');
+    if (++e.seen < 4) return skip('new'); // one-off renders and passers-by are not worth a record
     const f = R.info.frame; if (f !== frame) { frame = f; budget = RECORD_PER_FRAME; } if (budget-- <= 0) return skip('budget');
     const g = o.geometry, info: number[] = [], A = R._attributes, G = ro.getBindings(); let bundle: Any = null;
     const note = { update: (_o: Any, n: number, k: number) => { info.push(n, k); } };
