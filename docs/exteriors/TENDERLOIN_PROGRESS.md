@@ -66,4 +66,12 @@ minutes and 21 frames, and the picture shows the old blocks. How long that takes
 3. Fifth Avenue's old generic blocks stand in the views east until exteriors 6's fronts are merged.
 4. A plain brown box stands on the W 28th St sidewalk (`w28`); it is not a front, its owner is not known yet.
 5. 58 of 313 heights disagree with the laser survey; 21 are listed for engine.
-6. No Ultra picture, no rain picture.
+6. Ultra and rain: see board 4.
+
+## Board 4, rain and Ultra (Dec 24): `shots/exteriors/tenderloin/board4_rain_ultra.jpg`
+
+On KIT 1.3. High 154k to 228k exteriors triangles, casters 16k to 19k (limit 18k: the Corwin's door in the rain is 1k over). Ultra 222k and 251k (limit 325k), casters 16k and
+20k. The 426k read on board 3 was the counter: it had both merged sets for a moment (seen again at exactly double, then steady).
+
+**Still wrong:** the first 300 meters need fuller shop windows, handwritten signs, dirt at the wall's foot and raised doors with real steps. Rain and Ultra have only been seen in
+WebGL2. Not in `claude/integration-74` yet, so the game's own pictures of Broadway still show the old blocks.
