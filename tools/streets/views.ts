@@ -7,6 +7,11 @@ export const VIEWS: Record<string, { at: V3; to: V3 }> = {
   mad_gutter: { at: [-25, 0.5, -42.5], to: [-26.7, 0.05, -48] },  // the west curb of Fifth and its catch basin
   mad_flags: { at: [-28, 1.7, -40.5], to: [-31, 0, -52] },        // the sidewalk before the shops
   mad_cover: { at: [-23.5, 1.25, -34], to: [-20.5, 0, -47] },     // turning into Fifth
+  mad_wall: { at: [-29, 1.7, -58], to: [-31.5, 0, -68] },         // along the shop fronts on Fifth
+  w31_walk: { at: [-428, 1.7, -673.2], to: [-440, 0, -674.6] },   // the south sidewalk
+  w31_road: { at: [-404, 1.25, -666.4], to: [-440, 0, -666.4] },
+  her_road: { at: [-331, 1.25, -800], to: [-329, 0, -850] },
+  her_walk: { at: [-317.5, 1.7, -836], to: [-317.5, 0, -850] },
   her_curb: { at: [-318.5, 0.5, -850], to: [-324, 0.05, -866] },
   her_eye: { at: [-316, 1.7, -872], to: [-327, 0, -890] },
   her_drive: { at: [-326, 1.25, -790], to: [-328.4, 0.6, -850] },

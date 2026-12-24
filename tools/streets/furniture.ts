@@ -2,7 +2,7 @@
  *    npx tsx tools/streets/furniture.ts          lists it
  *    npx tsx tools/streets/furniture.ts --write  moves it back to its curb in public/data/furniture.json, order kept (gameplay ids are indices)
  *  Run after tools/pipeline/build.ts, which writes the file from scratch. */
-import fs from 'node:fs'; import { GroundKind, readChunk } from '../../src/shared/chunkFormat';
+import fs from 'node:fs'; import { placeStreetLights } from '../../src/world/StreetLights'; import { GroundKind, readChunk } from '../../src/shared/chunkFormat';
 const F = 'public/data/furniture.json', furn = JSON.parse(fs.readFileSync(F, 'utf8')) as { items: [string, number, number, number][]; signals: number[][]; signs: [number, number, number, string, string][] };
 const world = JSON.parse(fs.readFileSync('public/data/world.json', 'utf8')), S = world.chunkSize as number;
 const inRing = (x: number, z: number, r: ArrayLike<number>) => { let s = false; for (let i = 0, n = r.length / 2, j = n - 1; i < n; j = i++) { const a = r[2 * i + 1], b = r[2 * j + 1]; if (a > z !== b > z && x < ((r[2 * j] - r[2 * i]) * (z - a)) / (b - a) + r[2 * i]) s = !s; } return s; };
@@ -27,5 +27,18 @@ for (const s of spots) {
   if (process.argv.includes('--list') || !best) console.log(s.id, s.x, s.z, on(s.x, s.z), best ? `-> ${best.map((v) => v.toFixed(2))}` : 'no room');
   if (best) { moved++; s.x = +best[0].toFixed(2); s.z = +best[1].toFixed(2); s.set(s.x, s.z); }
 }
+// room to walk: sidewalk left between the piece and the wall, straight away from the curb (m)
+const room = (x: number, z: number, r: number) => { let dir = -1, near = 9; for (let a = 0; a < 32; a++) for (let d = 0.1; d < Math.min(near, 5); d += 0.1) if (on(x + d * Math.cos(a * Math.PI / 16), z + d * Math.sin(a * Math.PI / 16)) === 'road') { near = d; dir = a; break; } if (dir < 0) return 9; const c = -Math.cos(dir * Math.PI / 16), q = -Math.sin(dir * Math.PI / 16); let d = r; while (d < 9 && on(x + c * d, z + q * d) === 'walk') d += 0.05; return d - r; };
+// the poles that other files place: lamps (streets.json) and the sim's signal heads are not in this file, so sim's list of jams names them
+const LAMPS = placeStreetLights(JSON.parse(fs.readFileSync('public/data/streets.json', 'utf8')));
+const WIDE = new Set(['payphone', 'newsstand', 'mailbox', 'trash', 'callbox']), jams = [{ x: -390.7, z: -999.1, r: 3.2 }, { x: 23.8, z: 47.3, r: 0.4 }, { x: -581.8, z: -358, r: 0.4 }, { x: -581.9, z: -830.6, r: 0.4 }, { x: -531.7, z: -1392.6, r: 0.4 }]; let tight = 0, eased = 0;
+for (const s of spots) {
+  const r = R[s.t] ?? 0.3; if (!WIDE.has(s.t) && s.t !== 'hydrant') continue; const jam = jams.find((j) => Math.hypot(j.x - s.x, j.z - s.z) < j.r), w = room(s.x, s.z, r); if (!jam && w >= 1.2) continue; tight++;
+  let best: [number, number] | null = null; const far = s.t === 'hydrant' ? 25 : 40;
+  for (let d = 0.3; d < far && !best; d += 0.3) for (let a = 0; a < 48; a++) { const x = s.x + d * Math.cos(a * Math.PI / 24), z = s.z + d * Math.sin(a * Math.PI / 24); if (!foot(x, z, r + 0.25) || foot(x, z, r + 1.1) || jams.some((j) => Math.hypot(j.x - x, j.z - z) < j.r + 2) || room(x, z, r) < 1.5 || spots.some((o) => o !== s && Math.hypot(o.x - x, o.z - z) < r + (R[o.t] ?? 0.3) + 1.5) || LAMPS.some((o) => Math.hypot(o.x - x, o.z - z) < r + 1.4)) continue; best = [x, z]; break; }
+  if (process.argv.includes('--list') || jam) console.log(s.id, s.x, s.z, `${w.toFixed(2)} m left`, best ? `-> ${best.map((v) => v.toFixed(2))}, ${room(best[0], best[1], r).toFixed(2)} m` : 'stays');
+  if (best) { eased++; s.x = +best[0].toFixed(2); s.z = +best[1].toFixed(2); s.set(s.x, s.z); }
+}
+console.log(`${tight} with under 1.2 m to walk past (or in a jam sim found), ${eased} moved to where 1.5 m is left`);
 console.log(`${spots.length} pieces, ${bad} not wholly on a sidewalk, ${moved} can move`, count);
 if (process.argv.includes('--write')) fs.writeFileSync(F, JSON.stringify(furn));

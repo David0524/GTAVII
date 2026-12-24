@@ -294,7 +294,7 @@ async function main() {
   const furniture = new StreetFurniture(quality);
   await furniture.load(base + 'furniture.json').catch((e) => console.warn('furniture', e));
   // curbstones, covers, patches and cellar doors come with the chunks; they keep clear of whatever stands on the sidewalk
-  if (params.get('dress') !== '0') world.dressStreets(streets, [...furniture.obstacles(true), ...poleObstacles(placeStreetLights(streets), furniture.signPosts()).map((p) => ({ ...p, r: 0.3 })), ...parkSpots]);
+  if (params.get('dress') !== '0') world.dressStreets(streets, [...furniture.obstacles(true), ...poleObstacles(placeStreetLights(streets), furniture.signPosts()).map((p) => ({ ...p, r: 0.3 })), ...parkSpots], furniture.marks());
   scene.add(furniture.root);
   // exteriors request 7: exteriors' street prop kits replace the primitive furniture (instanced per type, kit LOD and
   // material; the shared exteriors materials), once their materials resolve; ?propkits=0 keeps the primitives

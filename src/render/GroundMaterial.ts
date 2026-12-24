@@ -54,8 +54,8 @@ export function createGroundMaterial(): GroundMaterial {
   const inLane: any = abs(fract(kerb.div(laneW)).sub(0.5)).mul(laneW); // 0 mid-lane .. half a lane at the line
   const wander: any = mid.g.sub(0.5).mul(0.5);
   const travel: any = smoothstep(2.6, 3.4, kerb).mul(inside).mul(B(isRoad)); // not the parking lane
-  const track: any = smoothstep(0.42, 0.1, abs(inLane.add(wander.mul(0.3)).sub(0.78))).mul(travel).toVar();
-  const oil: any = smoothstep(0.55, 0.05, inLane.add(wander.mul(0.6))).mul(smoothstep(0.3, 0.62, mid.b.mul(0.6).add(low.g.mul(0.4)))).mul(travel);
+  const track: any = smoothstep(0.5, 0.12, abs(inLane.add(wander.mul(0.3)).sub(0.78))).mul(travel).toVar();
+  const oil: any = smoothstep(0.6, 0.05, inLane.add(wander.mul(0.6))).mul(smoothstep(0.24, 0.6, mid.b.mul(0.6).add(low.g.mul(0.4)))).mul(travel);
   const drips: any = smoothstep(0.63, 0.72, low.b.mul(0.65).add(mid.a.mul(0.35))).mul(smoothstep(2.9, 2.2, kerb)).mul(B(isRoad)); // under the parked cars
   const gutter: any = smoothstep(0.62, 0.0, kerb.add(low.g.sub(0.5).mul(0.9))).mul(inside).mul(B(isRoad)).toVar();
   // where the asphalt has worn through to the old Belgian block: a few worn places, more in the tracks
@@ -68,7 +68,7 @@ export function createGroundMaterial(): GroundMaterial {
   const fd: any = abs(fract(fq).sub(0.5)).mul(FLAG).negate().add(FLAG / 2), jd: any = min(fd.x, fd.y); // meters to the nearest joint
   const line = (d: any, w: number): any => clamp(float(w / 2).sub(d).div(max(px, 0.002)).add(0.5), 0, 1).mul(min(float(w).div(max(px, 0.002)), 1)); // a line of width w that thins out instead of flickering
   const joint: any = line(jd, 0.016).toVar(), trowel: any = smoothstep(0.075, 0.055, jd).mul(fine); // a tooled joint and the smooth band the edger left beside it
-  const age: any = select(h1.lessThan(0.07), float(1.2), select(h1.greaterThan(0.93), float(0.8), float(1))).mul(float(1).add(h2.sub(0.5).mul(0.13))).mul(float(1).add(run.sub(0.5).mul(0.12)));
+  const age: any = select(h1.lessThan(0.09), float(1.22), select(h1.greaterThan(0.9), float(0.74), float(1))).mul(float(1).add(h2.sub(0.5).mul(0.2))).mul(float(1).add(run.sub(0.5).mul(0.12)));
   const isWalk: any = B(k.greaterThan(0.5).and(k.lessThan(1.5)).or(k.greaterThan(3.5).and(k.lessThan(4.5)))).toVar();
 
 
@@ -91,16 +91,18 @@ export function createGroundMaterial(): GroundMaterial {
   const feat: any = det.sample(crackUV, FEATURES).toVar(), spots: any = det.sample(rq.div(1.7), FEATURES).b.toVar();
   const net: any = feat.r.mul(smoothstep(0.55, 0.68, big.b.mul(0.45).add(mid.r.mul(0.55)))), broken: any = B(h1.mul(h2).greaterThan(0.62));
   const crack: any = (clamp as any)((select as any)(isRoad, max(net, (feat.g as any).mul(smoothstep(0.42, 0.55, big.r) as any)).mul(float(1).sub(bare) as any), select(isLot, net, max(feat.g, feat.r.mul(0.7)).mul(broken).mul(isWalk))), 0, 1).toVar();
-  const gum: any = smoothstep(0.25, 0.7, spots).mul(0.45).add(spots.mul(0.4)).mul(isWalk).mul(smoothstep(0.42, 0.66, mid.g)).toVar();
+  const gum: any = smoothstep(0.25, 0.7, spots).mul(0.45).add(spots.mul(0.4)).mul(isWalk).mul(smoothstep(0.56, 0.78, mid.g)).mul(0.8).toVar(); // the thick of it lies at doors and stops, as pictures
 
   // ---- dry color. Mid tones are the baked light's too (tools/gi/scene.mts GROUND): asphalt 8.3%, sidewalk 29.7%
   const roadTone: any = mix(float(1.08), float(0.82), smoothA).mul(float(0.86).add(big.r.mul(0.28))).mul(float(0.9).add(n2.mul(0.2)));
-  const asphalt: any = mix(vec3(0.0845, 0.0835, 0.0815).mul(roadTone).mul(float(1).add(track.mul(0.13))), vec3(0.118, 0.117, 0.114), bare.mul(0.8))
-    .mul(float(1).sub(oil.mul(0.42))).mul(float(1).sub(drips.mul(0.4)))
+  const asphalt: any = mix(vec3(0.0845, 0.0835, 0.0815).mul(roadTone).mul(float(1).add(track.mul(0.42))), vec3(0.118, 0.117, 0.114), bare.mul(0.8))
+    .mul(float(1).sub(oil.mul(0.62))).mul(float(1).sub(drips.mul(0.4)))
     .mul((mix(vec3(1), mix(vec3(0.61, 0.6, 0.575), vec3(1.23, 1.2, 1.14), smoothstep(0.5, 0.75, low.a)), gutter) as any)).toVar();
-  const dirt: any = smoothstep(0.5, 0.8, n2.mul(0.6).add(low.g.mul(0.4))).mul(0.3).add(smoothstep(0.56, 0.8, n4).mul(0.12));
-  const kerbWear: any = smoothstep(-0.7, -0.1, kerb).mul(inside).mul(0.14);
-  const concrete: any = vec3(0.402, 0.396, 0.383).mul(age).mul(float(1).sub(dirt)).mul(float(1).sub(kerbWear)).mul(float(1).add(trowel.mul(0.05))).mul(float(1).sub(joint.mul(0.68))).mul(float(1).sub(gum.mul(0.62)));
+  const dirt: any = smoothstep(0.5, 0.8, n2.mul(0.6).add(low.g.mul(0.4))).mul(0.44).add(smoothstep(0.52, 0.76, n4).mul(0.2));
+  // where everybody walks: a darker, smoother lane down the middle of the sidewalk, wandering a little
+  const trod: any = smoothstep(-1.0, -1.8, kerb.add(mid.a.sub(0.5).mul(1.6))).mul(smoothstep(-4.4, -2.9, kerb.add(mid.a.sub(0.5).mul(1.6)))).mul(inside).mul(isWalk).mul(float(0.55).add(mid.g.mul(0.9))).toVar();
+  const kerbWear: any = smoothstep(-0.7, -0.1, kerb).mul(inside).mul(0.26);
+  const concrete: any = vec3(0.452, 0.446, 0.432).mul(age).mul(float(1).sub(dirt)).mul(float(1).sub(kerbWear)).mul(float(1).sub(trod.mul(0.3))).mul(float(1).add(trowel.mul(0.05))).mul(float(1).sub(joint.mul(0.68))).mul(float(1).sub(gum.mul(0.62)));
   const lot: any = vec3(0.04, 0.038, 0.036).mul(float(1).sub(smoothstep(0.5, 0.75, n2).mul(0.5)));
   const park: any = mix(vec3(0.05, 0.065, 0.022), vec3(0.08, 0.065, 0.04), smoothstep(0.42, 0.6, big.r)); // olive grass / worn dirt
   // curbstones (world/streets/dressing.ts): granite, each its own gray, or concrete with a steel nose; rubbed at the nose, stained
@@ -109,7 +111,8 @@ export function createGroundMaterial(): GroundMaterial {
   const tone: any = fract(fac.w.abs()), scrape: any = smoothstep(0.5, 0.62, low.r.mul(0.5).add(height.mul(0.5))).mul(nose);
   const iron: any = steel.mul(smoothstep(0.055, 0.05, abs(fac.z.sub(CURB_TOP + 0.012)))).toVar();
   const granite: any = vec3(0.2, 0.196, 0.189).mul(float(0.82).add(tone.mul(0.36))).mul(float(0.8).add(low.r.mul(0.4))).mul(float(1).add(scrape.mul(0.35))).mul(float(1).sub(face.mul(low.g.mul(0.35).add(0.32)))).mul(float(1).sub(line(fract(fac.y.div(10)).mul(10), 0.018).mul(0.6)));
-  const curb: any = select(isStone, mix(mix(granite, concrete.mul(0.8).mul(float(1).sub(face.mul(0.45))), steel), mix(vec3(0.088, 0.078, 0.07), vec3(0.16, 0.156, 0.15), scrape), iron), vec3(0.178, 0.17, 0.16).mul(float(0.75).add(low.r.mul(0.5))));
+  const cement: any = B(isStone.and(tone.greaterThan(0.95))); // broken out and poured
+  const curb: any = select(isStone, mix(mix(mix(granite, vec3(0.33, 0.325, 0.31).mul(float(0.8).add(low.r.mul(0.4))).mul(float(1).sub(face.mul(0.3))), cement), concrete.mul(0.8).mul(float(1).sub(face.mul(0.45))), steel), mix(vec3(0.088, 0.078, 0.07), vec3(0.16, 0.156, 0.15), scrape), iron), vec3(0.178, 0.17, 0.16).mul(float(0.75).add(low.r.mul(0.5))));
   // paint: thin, scuffed to the stones where tires cross it, cracked with the road
   const keep: any = smoothstep(-0.12, 0.22, float(0.7).sub(height.mul(0.5)).sub(low.r.mul(0.42)).sub(track.mul(0.3)).sub(mid.g.sub(0.5).mul(1.1))).mul(float(1).sub(crack)).mul(0.9);
   const paintCol: any = select(k.greaterThan(20.5), vec3(0.42, 0.29, 0.07), vec3(0.44, 0.425, 0.39)).mul(float(0.72).add(n4.mul(0.45)));
@@ -119,7 +122,7 @@ export function createGroundMaterial(): GroundMaterial {
   const dips: any = n2.sub(0.5).mul(0.035).add(n4.sub(0.5).mul(0.012));
   m.relief = {
     low: select(onRoad, float(0.022).sub(clamp(kerb, 0, 9).mul(0.011)).add(dips).add(track.mul(0.004)).add(bare.mul(0.012)), dips.mul(0.5).sub(0.004).sub(kerb.negate().max(0).mul(0.004)).add(h2.sub(0.5).mul(0.008)).add(joint.mul(0.003))),
-    porosity: select(isPaint, float(0.3), select(isCurb, float(0.35), select(onRoad, mix(float(1), float(0.72), smoothA), mix(float(0.85), float(0.6), trowel)))),
+    porosity: select(isPaint, float(0.3), select(isCurb, float(0.35), select(onRoad, mix(float(1), float(0.72), smoothA), mix(float(0.77), float(0.6), trowel)))),
   };
   // ---- water (render/wetness.ts): porous asphalt and concrete darken, granite and paint much less. Park ground stays out
   // of the shine (grass and dirt drink it), but it does darken
@@ -130,7 +133,7 @@ export function createGroundMaterial(): GroundMaterial {
   m.colorNode = col.mul(mix(float(1), drunk, water.x)).mul(float(1).sub(water.y.mul(0.2)))
     .mul(mix(float(1), clamp(d.r.mul(3).sub(0.65), 0.25, 1.05), near.mul(water.x).mul(select(onRoad, float(0.8), float(0.35))))); // wet stone: the gaps between the stones go near black, the stones keep their tone
   // polished stone in the tracks, slick oil, a smooth trowelled edge; open asphalt and old concrete stay matt
-  const dryRough: any = clamp(select(onRoad, float(0.93).sub(smoothA.mul(0.07)).sub(track.mul(0.09)).sub(oil.mul(0.2)).sub(bare.mul(0.12)), select(isCurb, float(0.82).sub(iron.mul(0.25)).sub(nose.mul(0.1)), float(0.92).sub(trowel.mul(0.08)).sub(gum.mul(0.15)))).add(height.sub(0.5).mul(-0.12)), 0.5, 1);
+  const dryRough: any = clamp(select(onRoad, float(0.93).sub(smoothA.mul(0.07)).sub(track.mul(0.09)).sub(oil.mul(0.2)).sub(bare.mul(0.12)), select(isCurb, float(0.82).sub(iron.mul(0.25)).sub(nose.mul(0.1)), float(0.92).sub(trowel.mul(0.08)).sub(trod.mul(0.08)).sub(gum.mul(0.15)))).add(height.sub(0.5).mul(-0.12)), 0.5, 1);
   // direct light only (sun, lamp spots, headlights); the mirror image comes from the reflection pass
   // where the pass draws the mirror image there is no direct highlight as well: a water film has a sharp one (the lamp's own
   // picture), and a broad one only greys the asphalt back to its dry tone

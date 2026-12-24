@@ -17,6 +17,8 @@ try {
   const p = await b.newPage({ viewport: { width: 192, height: 108 }, deviceScaleFactor: 1 }); p.setDefaultTimeout(400_000);
   const log: string[] = []; p.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !/404|deprecat|GPU stall/i.test(m.text())) log.push(m.text().slice(0, 500)); }); p.on('pageerror', (e) => log.push('PAGEERROR ' + e.message.slice(0, 400)));
   await p.addInitScript('globalThis.__name = (f) => f;');
+  // texture slots a fragment shader asks for, by a mark in its text: the ground's 1.524 m flags, the decals' plate frame
+  if (!gpu) await p.addInitScript(() => { const seen: Record<string, number> = ((globalThis as never as { __slots: Record<string, number> }).__slots = {}), o = WebGL2RenderingContext.prototype.shaderSource; WebGL2RenderingContext.prototype.shaderSource = function (sh, src) { if (this.getShaderParameter(sh, this.SHADER_TYPE) === this.FRAGMENT_SHADER) { const n = (src.match(/uniform\s+(highp|mediump|lowp)?\s*[iu]?sampler\w+/g) ?? []).length, k = src.includes('1.524') ? 'ground' : 'any other'; seen[k] = Math.max(seen[k] ?? 0, n); } return o.call(this, sh, src); }; });
   if (gpu) await p.addInitScript({ path: 'tools/streets/wgpuProbe.js' });
   const states = list.split(',');
   const [v0, t0, w0] = states[0].split('@');
@@ -44,7 +46,8 @@ try {
     if (gpu) fs.writeFileSync(`${out}/${name}.png`, Buffer.from(await p.evaluate('window.__wgpu.readCanvas()') as string, 'base64'));
     else await p.screenshot({ path: `${out}/${name}.png` });
     const wg = gpu ? await p.evaluate('({ errors: __wgpu.errorCount, first: __wgpu.errors.slice(0, 3), failed: __wgpu.failed.map((f) => f.label + ": " + f.message).slice(0, 3), lost: __wgpu.lost })') : null;
-    fs.writeFileSync(`${out}/${name}.json`, JSON.stringify({ st, tier, backend: gpu ? 'webgpu' : 'webgl2', pose: poseOf(view), size: [W, H], ...info, wgpu: wg, log: log.splice(0).slice(0, 20) }, null, 1));
+    const slots = gpu ? null : await p.evaluate('window.__slots'); if (!i && slots) console.log('texture slots, most in one fragment shader:', JSON.stringify(slots));
+    fs.writeFileSync(`${out}/${name}.json`, JSON.stringify({ st, slots, tier, backend: gpu ? 'webgpu' : 'webgl2', pose: poseOf(view), size: [W, H], ...info, wgpu: wg, log: log.splice(0).slice(0, 20) }, null, 1));
     await p.setViewportSize({ width: 192, height: 108 });
     console.log(at(), name, `draws ${info.drawsPerFrame} tris ${info.triangles}`, wg ? JSON.stringify(wg).slice(0, 300) : '');
   }

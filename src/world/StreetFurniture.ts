@@ -236,6 +236,9 @@ export class StreetFurniture {
     return out;
   }
 
+  /** what leaves its mark on the sidewalk: hydrants run rust, bus stops collect gum */
+  marks(): { x: number; z: number; kind: 'hydrant' | 'busstop' }[] { return (this.data?.items ?? []).flatMap(([type, x, z]) => (type === 'hydrant' || type === 'busstop' ? [{ x, z, kind: type as 'hydrant' | 'busstop' }] : [])); }
+
   /** where the name-sign poles stand */
   signPosts(): { x: number; z: number }[] { return (this.data?.signs ?? []).map(([x, z]) => ({ x, z })); }
 

@@ -8,7 +8,7 @@ import { createFacadeMaterial } from '../render/FacadeMaterial';
 import { createGroundMaterial } from '../render/GroundMaterial';
 import { additiveLight } from '../render/additive';
 import { createStreetDecalMaterial } from '../render/streetDecals';
-import type { Avoid, Dressing, DressStreet } from './streets/dressing';
+import type { Avoid, Dressing, DressStreet, Mark } from './streets/dressing';
 import { loadReport } from '../engine/debug/LoadReport';
 import { streetLightUniforms } from './StreetLights';
 import { facadeUniforms } from '../render/FacadeMaterial';
@@ -89,7 +89,7 @@ export class World {
   /** covers, patches, cellar doors: everything flat that lies on the ground (world/streets/dressing.ts) */
   readonly streetDecalMat = createStreetDecalMaterial(this.groundMat.detail);
   /** Curbstones and street decals, from now on for every chunk. Call before the first update. */
-  dressStreets(streets: DressStreet[], avoid: Avoid[]) { for (const w of this.workers) w.postMessage({ dress: { streets, avoid } }); }
+  dressStreets(streets: DressStreet[], avoid: Avoid[], marks: Mark[] = []) { for (const w of this.workers) w.postMessage({ dress: { streets, avoid, marks } }); }
   readonly propMat = new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.8, metalness: 0.05 });
   /** Storefront spill on the sidewalk: additive, warm, radial falloff from the door; on with the street lights. */
   readonly spillMat = (() => {
