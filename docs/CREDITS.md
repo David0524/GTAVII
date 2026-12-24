@@ -50,3 +50,14 @@ bark comes from scans. All of these are CC0, so no credit is required; we credit
 | Ivy on park rails and lamp bases | ambientCG "LeafSet017" | ambientCG | CC0 |
 
 Faces: speech, expression and eyelid shapes (`public/characters/rb/face_shapes.bin`) from ICT-FaceKit Light, USC ICT, MIT (notice in `public/characters/rb/LICENSE-ICT-FaceKit.md`). Haircuts, brows and beards (`public/characters/hair/`, `hair_groom.png`): our own, grown on that mesh. Skin detail in the head maps: MakeHuman system skins, CC0.
+
+## Food (src/food, public/food)
+
+Made from scans of real food, changed by us (plates removed, recolored, thinned, baked). Details: docs/food/SCANS.md.
+
+| Dish | Source | Author | License |
+|---|---|---|---|
+| Pastrami on rye | "Michael's Deli Reuben Sandwich" (sketchfab.com/3d-models/michaels-deli-reuben-sandwich-3cdb5b9a81b24cc18e414166b955d79c) | michaelkanyongolo | CC-BY 4.0 (creativecommons.org/licenses/by/4.0) |
+| Rye toast on the eggs plate | "Sliced Bread" (sketchfab.com, model 5e8f3d6175d24aab97266f0cad5f1b7f) | SmallpolyArt | CC-BY 4.0 |
+
+Eggs, home fries and all plates are our own.
