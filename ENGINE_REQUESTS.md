@@ -285,12 +285,12 @@ Chase and evade objectives now carry `traversal`: an ordered list of beats `{mov
 | marker | move | where | used by |
 |---|---|---|---|
 | `tv.8th_38_sidewalk` | crowd_push | 8th Ave & W 38th St, the Saturday-night sidewalk | mission.back_stairs |
-| `tv.w38_alley_cans` | vault | a garbage-can row at the alley mouth, W 38th St | mission.back_stairs |
-| `tv.arden_fe_ladder` | drop_ladder | the Arden's rear fire escape: jump and pull the counterweighted ladder down | mission.back_stairs |
-| `tv.arden_fe_stairs` | fire_escape | the Arden's fire escape, four landings up, past lit windows (an argument; a baby; a radio) | mission.back_stairs |
-| `tv.w38_airshaft_gap` | roof_jump | the Arden's parapet to the lower walk-up next door, over a 2 m air shaft | mission.back_stairs |
-| `tv.w38_watertank` | climb | a water-tank platform, to break line of sight | mission.back_stairs |
-| `tv.arden_bulkhead` | hang_drop | into the back stairwell bulkhead: the Arden's back stairs | mission.back_stairs |
+| `tv.w39_shaft_cans` | vault | the garbage cans at the mouth of the 2 m shaft beside the Arden's rear wing, W 39th St | mission.back_stairs |
+| `tv.arden_fe_ladder` | drop_ladder | the fire escape on the Arden's five-floor rear wing, W 39th St: jump and pull the counterweighted ladder down | mission.back_stairs |
+| `tv.arden_fe_stairs` | fire_escape | the wing's fire escape, four landings up, past lit windows (an argument; a baby; a radio) | mission.back_stairs |
+| `tv.w39_shaft_gap` | roof_jump | the wing's roof west to the slightly lower roof next door, over the 2 m shaft | mission.back_stairs |
+| `tv.w39_watertank` | climb | a water-tank platform on that same low roof, to break line of sight | mission.back_stairs |
+| `tv.w39_bulkhead` | hang_drop | into that building's stair bulkhead; its stairs come out on W 39th, a few doors from the Arden's service door | mission.back_stairs |
 | `tv.8th_34_cab` | car_hood | a double-parked Checker cab on Eighth Ave at 34th | mission.independence_day |
 | `tv.8th_33_newsstand` | vault | a shuttered newsstand counter at 33rd & Eighth | mission.independence_day |
 | `tv.psg_sidewalk_shed` | scaffold | a sidewalk shed on the Eighth Ave side of the Penn Square Garden block: up and along the plank deck | mission.independence_day |
