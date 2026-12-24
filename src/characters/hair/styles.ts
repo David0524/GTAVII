@@ -49,7 +49,7 @@ export const STYLES: Record<StyleId, () => Style> = {
   parted: () => {
     const p: Part = { x: 0.4, back: -0.2 }, lift = (s: Spot) => { const t = toPart(s.d, p); return 0.35 + 0.65 * smooth(2, 34, Math.abs(t.mm)) * (t.mm > 0 ? 1 : 0.75) * (1 - 0.3 * smooth(-0.1, -0.5, s.d[2])); };
     return {
-      part: p, sway: 17, line: HAIRLINES.man, front: -7, shine: 0.32, coil: 0.08, cap: () => 0.97, flow: fromPart(p),
+      part: p, sway: 17, line: HAIRLINES.man, front: -7, shine: 0.2, coil: 0.08, cap: () => 0.97, flow: fromPart(p),
       vol: (s) => (0.3 + 0.7 * smooth(0, 20, s.inside)) * (0.25 + 0.75 * (s.up > 40 ? lift(s) : 1)) * (0.6 + 0.4 * smooth(-60, 50, s.up)) * (1 - 0.6 * smooth(70, 88, s.az) * smooth(124, 108, s.az) * smooth(40, 5, s.up)), len: (s) => 0.55 + 0.45 * smooth(-70, 30, s.up),
       layers: [
         { n: 440, tiles: [0, 1], len: [50, 75], w: [12, 17], h: [2, 6], segs: 3, jit: 0.14, depth: [0.05, 0.4], where: (s) => smooth(5, 15, s.inside) * (1 - burn(s)), over: true, core: true },
@@ -75,7 +75,7 @@ export const STYLES: Record<StyleId, () => Style> = {
   },
   // a short permanent, brushed off the face: curls set all over, fullest at the crown and sides
   perm: () => ({
-    sway: 9, line: HAIRLINES.woman, shine: 0.4, coil: 0.35, front: -5, cap: () => 0.97,
+    sway: 9, line: HAIRLINES.woman, shine: 0.24, coil: 0.35, front: -5, cap: () => 0.97,
     flow: (s) => mix(away(s.d, [norm([0, 0.42, 1])]), DOWN, 0.15 + 0.55 * smooth(70, 130, s.az) * smooth(60, 0, s.up)),
     vol: (s) => (0.6 + 0.4 * smooth(0, 16, s.inside)) * (0.72 + 0.5 * smooth(-60, 60, s.up)), len: (s) => 0.7 + 0.3 * smooth(-40, 50, s.up),
     layers: [
@@ -93,7 +93,7 @@ export const STYLES: Record<StyleId, () => Style> = {
   cropman: () => coils({ line: HAIRLINES.man, front: -5, h: 0.72 }),
   // thick hair combed straight back with tonic
   back: () => ({
-    sway: 4, line: HAIRLINES.man, front: -4, shine: 0.75, coil: 0, cap: () => 0.96,
+    sway: 4, line: HAIRLINES.man, front: -4, shine: 0.4, coil: 0, cap: () => 0.96,
     flow: (s) => mix(mix(away(s.d, [norm([0, 0.2, 1])]), DOWN, 0.1 + 0.45 * smooth(75, 150, s.az) * smooth(70, -20, s.up)), DOWN, burn(s)),
     vol: (s) => (0.18 + 0.82 * smooth(0, 26, s.inside)) * (0.35 + 0.65 * smooth(-30, 60, s.up)), len: (s) => 0.4 + 0.6 * smooth(-60, 40, s.up),
     layers: [

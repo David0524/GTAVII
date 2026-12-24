@@ -77,7 +77,8 @@ export function* hairMeshSteps(head: HeadSurface, sheet: HairSheet, o: HairOpts)
   const angle = (a: THREE.Quaternion, b: THREE.Quaternion, out: THREE.Vector3) => { dq.copy(a).multiply(ax2.copy(b).invert()); if (dq.w < 0) dq.set(-dq.x, -dq.y, -dq.z, -dq.w); const h = Math.hypot(dq.x, dq.y, dq.z), k = h > 1e-7 ? (2 * Math.atan2(h, dq.w)) / h : 2; return out.set(dq.x * k, dq.y * k, dq.z * k); }, ax2 = new THREE.Quaternion();
   const view = (renderer: unknown, camera: THREE.Camera) => {
     const cam = camera as THREE.PerspectiveCamera; if (!cam.isPerspectiveCamera) return; // (shadow cameras)
-    const t = clock(), dt = Math.min(0.05, t - t0); if (dt < 0.002) return;
+    const t = clock(); if (t < t0) t0 = -1; // (the film's clock starts over)
+    const dt = Math.min(0.05, t - t0); if (dt < 0.002) return;
     now.setFromMatrixPosition(bone.matrixWorld);
     const h = (renderer as { domElement?: HTMLCanvasElement }).domElement?.height || 1080, mpp = (now.distanceTo(f.setFromMatrixPosition(cam.matrixWorld)) * 2 * Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2)) / (h * (cam.zoom || 1));
     if (!only) { const want = mpp < SWITCH[0] ? 0 : mpp < SWITCH[1] ? 1 : mpp < SWITCH[2] ? 2 : 3, edge = SWITCH[want > level ? want - 1 : want]; if (want !== level && Math.abs(mpp - edge) > edge * 0.08) { level = want; show(); } }
@@ -86,10 +87,10 @@ export function* hairMeshSteps(head: HeadSurface, sheet: HairSheet, o: HairOpts)
     if (t0 < 0 || t - t0 > 0.4 || lag.distanceTo(now) > 0.5) { lag.copy(now); vel.set(0, 0, 0); qL.copy(qN); om.set(0, 0, 0); }
     else for (let k = 0; k < 4; k++) { const s = dt / 4; f.copy(now).sub(lag).multiplyScalar(420).addScaledVector(vel, -16); vel.addScaledVector(f, s); lag.addScaledVector(vel, s);
       angle(qN, qL, er); om.addScaledVector(er, TK * s).addScaledVector(om, -TC * s); const w = om.length() * s; if (w > 1e-6) qL.premultiply(dq.setFromAxisAngle(ax.copy(om).normalize(), w)); }
-    t0 = t; f.copy(lag).sub(now).multiplyScalar(0.35); const l = f.length(); if (l > max) f.multiplyScalar(max / l);
-    look.sway.copy(f).transformDirection(inv.copy(meshes[0].matrixWorld).invert()).multiplyScalar(Math.min(l, max));
+    t0 = t; f.copy(lag).sub(now).multiplyScalar(0.35); const l = max * Math.tanh(f.length() / max); // (it eases into the cut's own limit, no stop)
+    look.sway.copy(f).transformDirection(inv.copy(meshes[0].matrixWorld).invert()).multiplyScalar(l);
     // the hair is behind the head by `er`: that arc, at 10 cm from the neck's axis, no longer than the cut allows
-    angle(qL, qN, er); const arc = er.length() * 0.1; if (arc > max) er.multiplyScalar(max / arc);
+    angle(qL, qN, er); const arc = er.length() * 0.1; if (arc > 1e-6) er.multiplyScalar((max * Math.tanh(arc / max)) / arc);
     const e1 = er.length(); look.turn.copy(er); if (e1 > 1e-6) look.turn.transformDirection(inv).multiplyScalar(e1); look.pivot.copy(now).applyMatrix4(inv);
   };
   return { meshes: [...meshes, ...caster], view };

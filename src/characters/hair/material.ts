@@ -84,7 +84,7 @@ export function groomMaterial(): THREE.MeshPhysicalNodeMaterial {
   // strand against strand at the size the eye gets it: photographs keep a lighter hair beside a darker one down to the pixel (silver is
   // bright hairs over dark ones), where the atlas has averaged to a flat clump. Streaks along the card about two pixels wide,
   // in steps of two so they stay put; they fade where a whole head is a few pixels
-  const texel = fwidth(uv().x).mul(1024), step2 = exp2(floor(log2(max(texel.mul(2.2), 1.5)).add(0.5))), streak = mx_noise_float(vec3(uv().x.mul(1024).div(step2), uv().y.mul(9), rnd.mul(37))).mul(1.5).clamp(-1, 1).mul(smoothstep(24, 6, texel)) as N;
+  const texel = fwidth(uv().x).mul(1024), step2 = exp2(floor(log2(max(texel.mul(1.5), 1.5)).add(0.5))), streak = mx_noise_float(vec3(uv().x.mul(1024).div(step2), uv().y.mul(9), rnd.mul(37))).mul(1.5).clamp(-1, 1).mul(smoothstep(24, 6, texel)) as N;
   const tone = t.r.add(streak.mul(0.3)).clamp(0, 1.2), under = t.g.add(streak.mul(0.16)).clamp(0, 1);
   // ---- cover. Strands thinner than a pixel average out in the mips: the cut-off falls with them so far hair keeps its mass
   // a lock near the edge doesn't start as a block: over its first half only its strongest strands show, then the rest join them
