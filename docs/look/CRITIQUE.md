@@ -165,6 +165,31 @@ and feet. **Cause:** one noise threshold for every object (`src/world/exteriors/
 
 59% of the picture is pure black, and the lawn has no detail at all. Someone standing there would see paths and trunks.
 
+## Why a clear day looked dusty (2026-12-24)
+
+The owner asked. Hotel McAlpin and W 23rd St at 17:00, High, WebGL2, one frozen view, one switch at a time. Values are 0 to 255.
+
+| Switched | McAlpin: darkest 1% / 5% | McAlpin: brightest 1% | W 23rd: darkest 1% / 5% | W 23rd: brightest 1% |
+|---|---|---|---|---|
+| nothing (haze about 2.8e-4 a meter) | 37 / 56 | 189 | 20 / 38 | 229 |
+| haze at 1.2e-4 | 32 / 53 | 189 | 14 / 28 | 229 |
+| 1.2e-4, no shade lift | 20 / 45 | 189 | 6 / 17 | 229 |
+| 1.2e-4, no bloom | not run | not run | 14 / 28 | 229 |
+| 1.2e-4, hue kept | 33 / 53 | 191 | 15 / 29 | 229 |
+| 1.2e-4, real white | 32 / 55 | 206 | 14 / 28 | 255 |
+| 1.2e-4, no soot | not run | not run | 14 / 29 | 229 |
+
+Six clear-day street photographs: darkest 5% at 0 to 23 (one at 50), brightest 1% at 242 to 252. Their makers may have edited them: a range, not a target.
+The exposure switch did nothing in this test (cause not checked), so there is no number for it. The McAlpin's block has no baked light; Madison Square has.
+
+- **Far veil: the haze.** Weather halved it again (5b12e1c91).
+- **Near veil: the tone curve.** It bleaches whatever is bright (calculated: stone lit 1 : 0.73 : 0.45 leaves it 1 : 0.83 : 0.64) and ended a sunlit white sheet at 222.
+- **Milky blacks: the shade lift** raised black along with shade.
+- Bloom and soot: next to nothing.
+
+Cure: `patches/true-color.patch` (against a462222ca, draft until nine views have passed). Before and after: `dust_mcalpin_1700.jpg`, `evening_1910.jpg`.
+Cost: a few instructions in the pass that already runs, HDR look only; no pass, no texture. Not measured on a graphics card.
+
 ## Daytime light numbers, settled
 
 Measured on integration 867c1bf6, 13:00, clear, `?look=hdr&gi=1`, High, WebGL2, one frozen street, the same pixels in every picture.
