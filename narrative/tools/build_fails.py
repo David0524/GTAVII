@@ -233,6 +233,9 @@ R npc.cart_vendor scared: He's got a friend this time. Watch the friend.
 side_coop_thief o2
 F npc.stickup_man winded: Go home! It's a pigeon! It's one pigeon!
 R char.ignatz_hallisey urgent: He's got my champion in a shoebox! Down Eighth! Again!
+side_night_owl_special o3
+F npc.cab_driver dry: You lost a man in that hat?
+R npc.cab_driver helpful: He's walking up Ninth. Look for the hat, not the man.
 side_ev_bike_snatch o1
 F npc.bike_snatcher giddy: Ten speeds! You only got two!
 R npc.bike_snatcher cocky: You again? Get a bike! Not this one!

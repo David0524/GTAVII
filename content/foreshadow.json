@@ -27,6 +27,38 @@
       "what": "A few pigeons wear bright leg bands; photo mode highlights them"
     },
     {
+      "quest": "mission.side_last_pan_roast",
+      "state": "before",
+      "kind": "prop",
+      "where": "Grand Central, lower level",
+      "owner": "interiors",
+      "what": "A hand-lettered closing sign taped over the Oyster Room's menu"
+    },
+    {
+      "quest": "mission.side_buckwheat",
+      "state": "before",
+      "kind": "prop",
+      "where": "W 32nd St & Broadway",
+      "owner": "interiors",
+      "what": "Empty spaghetti boxes stacked by Hanyang House's kitchen door"
+    },
+    {
+      "quest": "mission.side_the_pot",
+      "state": "before",
+      "kind": "prop",
+      "where": "The Corwin lobby",
+      "owner": "interiors",
+      "what": "A round clean mark on the desk where a hot pot stood"
+    },
+    {
+      "quest": "mission.side_night_owl_special",
+      "state": "before",
+      "kind": "prop",
+      "where": "W 23rd St & 9th Ave",
+      "owner": "engine",
+      "what": "A card in the Penny Lantern's window: SPECIAL, with the rest scratched out"
+    },
+    {
       "quest": "mission.side_coop_thief",
       "state": "before",
       "kind": "prop",
@@ -773,5 +805,9 @@
       "what": "A framed print of the freight train on the High Line (int.fs_high_line_after)"
     }
   ],
-  "uncovered": []
+  "uncovered": [
+    "october_desk",
+    "october_envelope",
+    "october_reunion"
+  ]
 }

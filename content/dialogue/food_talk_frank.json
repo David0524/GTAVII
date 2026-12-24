@@ -1,0 +1,20 @@
+{
+  "id": "dlg.food_talk_frank",
+  "context": "W 34th St & 7th Ave. Two people pass, talking about food.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.shopper",
+      "emotion": "outraged",
+      "text": "Forty cents for a frank with kraut. My first apartment had less in it."
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.shopper",
+      "emotion": "dry",
+      "text": "It was cheaper, too."
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "id": "dlg.food_tip_sausage",
+  "context": "W 38th St & 9th Ave. Two people talk about lunch; the player can hear where it is.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.truck_driver",
+      "emotion": "certain",
+      "text": "Pork store on Fortieth. Sausage and peppers. Stand up, lean forward."
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.truck_driver",
+      "emotion": "doubtful",
+      "text": "Why lean forward?"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.truck_driver",
+      "emotion": "certain",
+      "text": "You'll know by the second bite."
+    }
+  ]
+}

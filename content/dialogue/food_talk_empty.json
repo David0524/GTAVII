@@ -1,0 +1,20 @@
+{
+  "id": "dlg.food_talk_empty",
+  "context": "W 42nd St & 8th Ave. Two people pass, talking about food.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.arcade_patron",
+      "emotion": "firm",
+      "text": "Never eat in a place that's empty."
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.arcade_patron",
+      "emotion": "dry",
+      "text": "It's four in the morning."
+    }
+  ]
+}
