@@ -185,7 +185,8 @@ if job.get('freckles'):
     fk = ss(0.72, 0.84, vnoise(p * 420 + 3)) * (0.4 + 0.6 * vnoise(p * 60)) * np.clip(bloodM * 1.6, 0, 1); col *= 1 - (float(job['freckles']) * fk)[:, None] * np.array([0.25, 0.42, 0.5])[None]
 if SK_:
     # deep skin: redness shows less, light and dark marks as much
-    wv_ = SK_['wide']; wl_ = (wv_ @ np.array([.3, .6, .1]))[:, None]; wd = wl_ * (1.5 - .5 * fair) + (wv_ - wl_) * np.array([1, .8, .7]) * (0.2 + 0.8 * fair); col = col * np.exp(np.clip(wd, -.5, .4) + np.clip(SK_['hi'], -.9, .6) * (1 - 0.0 * lipM[:, None]) * (1 - .5 * hairM[:, None]))
+    wv_ = SK_['wide']; wl_ = (wv_ @ np.array([.3, .6, .1]))[:, None]; wd = wl_ * (1.5 - .5 * fair) + (wv_ - wl_) * np.array([1, .8, .7]) * (0.2 + 0.8 * fair); hv_ = SK_['hi']; hl2 = (hv_ @ np.array([.3, .6, .1]))[:, None]; hv_ = hl2 + (hv_ - hl2) * (.35 + .65 * fair)   # (a fair skin's red and violet flecks do not show through a deep one)
+    col = col * np.exp(np.clip(wd, -.5, .4) + np.clip(hv_, -.9, .6) * (1 - 0.0 * lipM[:, None]) * (1 - .5 * hairM[:, None]))
     lipC = lipC * np.exp(np.clip(SK_['hi'], -.5, .4))
 col = col * (1 - lipM[:, None]) + lipC * lipM[:, None]
 # brows: strands along the arc
