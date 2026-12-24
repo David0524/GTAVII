@@ -2,13 +2,14 @@
  *  sun lights gets it (streets, walls, people, cars) with no pass and no texture. No clouds: one compare. */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import * as THREE from 'three/webgpu';
-import { Fn, If, float, mix, positionWorld, sin, smoothstep, uniform, vec2, vec3 } from 'three/tsl';
+import { Fn, If, cameraPosition, clamp, dot, float, max, min, mix, mx_noise_float, positionWorld, sin, smoothstep, uniform, vec2, vec3, vec4 } from 'three/tsl';
 import { CLOUD_SHADE, type Clouds } from '../world/air';
 
 /** how far the clouds have drifted (m): a rig may move it */
 export const slide = uniform(new THREE.Vector2());
 const light = uniform(new THREE.Color()), depth = uniform(0), edge = uniform(0), slant = uniform(new THREE.Vector2());
-const SOFT = 0.16;
+/** how wide an edge is in the pattern: a cumulus' passes in about three seconds, thin high cloud has hardly any */
+const soft = uniform(0.16);
 /** the pattern, about -1..1, patches 100 to 500 m across: folded sines, so that the CPU gets the same number as the GPU */
 const cover = (px: any, py: any, s: (v: any) => any): any => {
   const cpu = typeof px === 'number', add = (...v: any[]): any => v.reduce((a, b) => (cpu ? a + b : a.add(b))), mul = (a: any, b: any): any => (cpu ? a * b : a.mul(b));
@@ -18,7 +19,21 @@ const cover = (px: any, py: any, s: (v: any) => any): any => {
   return add(mul(mul(s(wx), s(wy)), 0.5), mul(s(add(mul(wx, 0.61), mul(wy, 0.37), 1.9)), 0.28), mul(mul(s(add(mul(wx, 1.9), mul(wy, -0.8))), s(add(mul(wy, 2.3), mul(wx, 0.5), 0.6))), 0.2), mul(mul(s(add(mul(wx, 4.1), mul(wy, 1.3))), s(add(mul(wy, 4.7), mul(wx, -1.1)))), 0.09));
 };
 /** where the pattern passes `share` of the ground (its quantiles, measured) */
-const edgeFor = (share: number) => 0.094 - (share - 0.38) * 0.92 - SOFT / 2;
+const edgeFor = (share: number) => 0.094 - (share - 0.38) * 0.92 - soft.value / 2;
+const sunAt = uniform(new THREE.Vector3(0, 1, 0)), DECK = 900;
+/** The clouds of this same pattern as they stand in the sky round the sun, seen from the camera along `d`: when the street goes dark, this is
+ *  what slid over the sun. x how much of the sky behind they hide, y what light comes through, z how much sun disc is left, w their relief.
+ *  They fade into the photographed sky some 25 degrees away from the sun. */
+export const cloudAtSun = (d: any): any => Fn(() => {
+  const out: any = vec4(0, 1, 1, 0.5).toVar(), near: any = smoothstep(0.9, 0.985, dot(d, sunAt as any)).mul(smoothstep(0.1, 0.22, (sunAt as any).y)).mul(smoothstep(0.06, 0.16, d.y)).toVar();
+  If((depth as any).greaterThan(0.001).and(near.greaterThan(0.001)), () => {
+    const g: any = cameraPosition.xz.add(d.xz.div(max(d.y, 0.06)).sub(slant as any).mul(DECK)).sub(vec2(slant as any).mul(cameraPosition.y)).add(slide as any).toVar();
+    let ragged: any = float(0); ([[95, 0.45], [43, 0.28], [19, 0.16], [8.5, 0.09], [4, 0.05]] as const).forEach(([l, a], k) => { ragged = ragged.add((mx_noise_float as any)(g.div(l).add(k * 7.3)).mul(a)); });
+    const f: any = ragged.toVar(), t: any = cover(g.x, g.y, sin).sub(edge as any).div(soft as any).toVar(), thick: any = max(t.add(f.mul(2.2)), 0).mul(min((depth as any).mul(1.15), 1)).mul(1.1).toVar();
+    out.assign((vec4 as any)(float(1).sub(thick.mul(-2.2).exp()).mul(near), thick.mul(-1.6).exp(), max(t, 0).mul(-4).exp().mul(near).add(near.oneMinus()), clamp(f.mul(1.3).add(0.5), 0, 1)));
+  });
+  return out;
+})();
 /** 0..1 how much of the direct sun the clouds take over the block round the camera, averaged over some seconds: for the baked bounce */
 export const blockShade = { value: 0 };
 /** call once, before anything is compiled */
@@ -28,7 +43,7 @@ export function attachCloudShade(sun: THREE.DirectionalLight): void {
     If(depth.greaterThan(0.001), () => {
       const P: any = positionWorld, q: any = P.xz.sub(vec2(slant as any).mul(P.y)).add(slide as any); // along the sun's rays, so a wall and its street agree
       const n: any = cover(q.x, q.y, sin);
-      c.mulAssign(mix(float(1), float(1).sub(depth), smoothstep(edge as any, (edge as any).add(SOFT), n)));
+      c.mulAssign(mix(float(1), float(1).sub(depth), smoothstep(edge as any, (edge as any).add(soft as any), n)));
     });
     return c;
   })();
@@ -38,12 +53,12 @@ let shown = 0;
 export function updateCloudShade(sun: THREE.DirectionalLight, dir: THREE.Vector3, clouds: Clouds, k: number, dt: number, wind: THREE.Vector2, eye: THREE.Vector3): number {
   (light.value as THREE.Color).copy(sun.color).multiplyScalar(sun.intensity);
   const s = CLOUD_SHADE[clouds]; shown += (s.depth * k - shown) * Math.min(1, dt / 4); if (shown < 1e-3) shown = 0;
-  depth.value = dir.y > 0.05 ? shown : 0; edge.value = edgeFor(s.cover);
+  depth.value = dir.y > 0.05 ? shown : 0; soft.value = clouds === 'high' ? 0.7 : 0.16; edge.value = edgeFor(s.cover); sunAt.value.copy(dir);
   (slide.value as THREE.Vector2).x -= wind.x * dt * 9; (slide.value as THREE.Vector2).y -= wind.y * dt * 9; // aloft it blows ~9 m/s
   (slant.value as THREE.Vector2).set(dir.x, dir.z).divideScalar(Math.max(0.12, dir.y));
   let sum = 0;
   if (depth.value > 0) for (let i = 0; i < 9; i++) {
-    const n = cover(eye.x + ((i % 3) - 1) * 45 + (slide.value as THREE.Vector2).x, eye.z + (Math.floor(i / 3) - 1) * 45 + (slide.value as THREE.Vector2).y, Math.sin), t = Math.min(1, Math.max(0, (n - edge.value) / SOFT));
+    const n = cover(eye.x + ((i % 3) - 1) * 45 + (slide.value as THREE.Vector2).x, eye.z + (Math.floor(i / 3) - 1) * 45 + (slide.value as THREE.Vector2).y, Math.sin), t = Math.min(1, Math.max(0, (n - edge.value) / soft.value));
     sum += (depth.value * t * t * (3 - 2 * t)) / 9;
   }
   blockShade.value += (sum - blockShade.value) * Math.min(1, dt / 8);

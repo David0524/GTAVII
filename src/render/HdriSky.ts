@@ -13,8 +13,9 @@
  * The same sphere is what Atmosphere.updateEnvironment captures into the PMREM, so reflections and IBL follow it.
  */
 import * as THREE from 'three/webgpu';
-import { uniform, texture, positionLocal, normalize, vec2, vec3, float, atan, acos, clamp, mix, smoothstep, max, dot, pow, PI } from 'three/tsl';
+import { uniform, texture, positionLocal, normalize, vec2, vec3, float, atan, acos, clamp, mix, smoothstep, max, min, dot, pow, PI } from 'three/tsl';
 import { hazeTint } from './haze';
+import { cloudAtSun } from './cloudShade';
 
 interface Keyframe { id: string; file: string; scale: number; mean: number[]; horizon: number[]; sun: { found: boolean; u: number } }
 interface SetEntry { id: string; el: number; side: 'am' | 'pm' | 'any' }
@@ -28,6 +29,8 @@ export class HdriSky {
   readonly mesh: THREE.Mesh;
   /** 0 = analytic sky only, 1 = photograph only (eased in as textures arrive) */
   readonly amount = uniform(0);
+  /** the brightest a cloud before the sun gets in its middle, in the sky's own units (its aureole is far brighter) */
+  readonly cloudLight = uniform(1);
   private readonly gainA = uniform(1);
   private readonly gainB = uniform(1);
   private readonly offA = uniform(0);
@@ -99,7 +102,11 @@ export class HdriSky {
     const cosT = dot(d, normalize(vec3(this.sunDir)));
     const disc = smoothstep(0.99998, 0.999992, cosT);
     const glow = pow(max(cosT, 0.0), 2000.0).mul(0.04);
-    return { rgb: seen ? col.add(vec3(this.sunDisc as any).mul(disc.add(glow))) : col, band };
+    if (!seen) return { rgb: col, band };
+    // the cloud that shades the street stands before the sun, lit through where it is thin
+    const cl: any = cloudAtSun(d).toVar(), L: any = min(dot(col, vec3(0.2126, 0.7152, 0.0722)), this.cloudLight as any), glare: any = smoothstep(0.93, 1, cosT).pow(2);
+    const cloud = vec3(0.975, 0.99, 1.01).mul(L).mul(cl.w.mul(0.3).add(0.52).add(cl.y.mul(glare.mul(1.5).add(0.55))));
+    return { rgb: mix(col, cloud, cl.x.mul(band.oneMinus())).add(vec3(this.sunDisc as any).mul(disc.add(glow)).mul(cl.z)), band };
   }
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   private nodeA: any; private nodeB: any; private none: THREE.Texture;
@@ -149,6 +156,7 @@ export class HdriSky {
     const ka = ix.keyframes[a.id], kb = ix.keyframes[b.id];
     const ga = target / Math.max(1e-6, lum(ka.mean)), gb = target / Math.max(1e-6, lum(kb.mean));
     this.gainA.value = ga * ka.scale; this.gainB.value = gb * kb.scale; this.t.value = t;
+    this.cloudLight.value = target * 1.5;
     // rotate: sample column = our direction's column - our sun's column + the photograph's sun column
     const su = sunAzPhi / (Math.PI * 2);
     this.offA.value = (ka.sun.found ? ka.sun.u : DEFAULT_SUN_U) - su;

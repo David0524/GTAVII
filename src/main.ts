@@ -89,7 +89,7 @@ import { wetWall } from './render/wetSurfaces';
 import { RainShelter } from './render/RainShelter';
 import { StreetGlow } from './render/streetGlow';
 import { Steam } from './render/Steam';
-import { attachCloudShade, slide as cloudSlide, updateCloudShade } from './render/cloudShade';
+import { attachCloudShade, blockShade, slide as cloudSlide, updateCloudShade } from './render/cloudShade';
 import { cloudCover, cloudsFor, hazeAt, mistAt, type Clouds } from './world/air';
 import { attachHaze, updateHaze } from './render/haze';
 import { mirrorSky } from './render/WetReflections';
@@ -1810,7 +1810,7 @@ async function main() {
     setStreetLightsOn(light.lightsOn);
     guard.run('lamp spots', () => lampSpots.update(dt, camera.position, light.lightsOn));
     updateStreetLightShadows(streetLights, camera.position);
-    renderer.toneMappingExposure = light.exposure * expMul;
+    renderer.toneMappingExposure = light.exposure * expMul * (1 + 0.4 * blockShade.value); // the eye opens slowly in a cloud's shadow (half a stop; it settles over ~8 s)
     { const f = mode === 'onfoot' ? body.object.position : camera.position; atmosphere.followFocus(f.x, f.y, f.z); }
     postUniforms.bloomStrength.value = 0.12 + 0.38 * light.lightsOn;
     postfx?.setTimeOfDay(light.night, light.blueHour);
