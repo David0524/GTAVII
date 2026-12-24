@@ -2790,3 +2790,30 @@ traffic that flows.
 - **Memory.** A comment in the middle of a line had switched off the code after it: a block forgot what was last done there and when (found by gameplay).
 
 **vs GTA V / VI / RDR2:** all from memory, not measured. In GTA V people jammed at an obstacle tend to push on the spot or turn back; ours find the way round. Its cabs have no off-duty state that I know of. Where they still lead: turning sideways to squeeze by is a position here, not yet an animation.
+
+## Traffic moves better, and nobody walks on the spot
+
+- **Avenues at 17:30** (150 vehicles, own measurement, cars within reach of the camera): 2.4 → 3.7 mph overall, 7th Avenue 4.2.
+  With 70 vehicles 2.5 → 4.8. Target: 7.1 mph (Midtown, 1971). **Not there yet.** Cars across per hour of green with a queue
+  waiting, 7th Avenue around 42nd St: 336 → about 550, where a real lane manages some 1,800.
+- **What held them up:** a truck or bus going straight on stopped the lanes on both sides of it, as if it were turning; a car waited
+  for room beyond the junction although the one ahead was already rolling; people stepped off the curb against the light in front of
+  cars that were about to get green; and people were turned round out of sight at each end of a crosswalk, so they went to and fro
+  across the avenue for minutes.
+- **Still in the way:** Fifth and Broadway near W 23rd run into the edge of the map (four lanes into one), so they will stay slow;
+  on 7th it is queues beyond the junction, people in front of turning cars, and red (44% of the time).
+- **Walking on the spot:** 2.9% of walkers moved their legs without getting anywhere (stuck behind someone standing); now 0.3%.
+  In the gate as `onTheSpot` (limit 1%).
+- **A bus came down on a man crossing.** Whenever someone far off was removed, the list of who is where was wrong for the rest of
+  that step, so new cars and people were placed without seeing who was there. An old fault, now fixed.
+- **Police:** a patrol car coming back from the wrong side of the road looks beside it first (it swung into a cab).
+- **Chases:** a chase car shut in at a light no longer rocks to and fro behind the cars; it leans on the horn until they let it out.
+- **Forgiven means said:** someone who forgives the player tells them, also when others were talking at that moment.
+
+**vs GTA V / VI / RDR2:** from memory, not measured. GTA V's traffic flows more freely than ours because there is far less of it and
+hardly anyone on its crosswalks; ours is denser and slower than the real avenue. Behind them: flow. Ahead: people and cars that
+really wait for one another at the corner.
+
+**State of the test gate for this push (work in progress):** seeds 7 and 23 pass. Seed 1974 fails two mission-car checks: a chase car
+entering a junction beside a cab jumps to and fro and overlaps it by 1.1 m (an older fault, not from this push), and the man being
+tailed is held 8.6 s by people planted in his way (limit 8). Both are next.

@@ -63,6 +63,8 @@ export interface Ped {
   regular?: string;
   /** seconds stalled in a knot of walkers (peds.ts: squeeze past after 6 s) */
   jamT: number;
+  /** ground really covered lately, m/s along the way (walk); where the last step began */
+  got: number; wx: number; wz: number;
   /** until when they may walk outside the walking strip, along the kerb (squeezing past something that fills it) */
   wideT: number;
   /** set by other modules (park bench, walkDirections, doors, incidents): declared so every ped has one shape */
