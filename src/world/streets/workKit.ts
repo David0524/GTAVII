@@ -21,20 +21,20 @@ export function stack(k: Kit, lod: 0 | 1 | 2, seed = 0) {
   k.col = null; k.grime = 1;
 }
 
-/** burlap bales, two on the ground and one across them, each with two turns of rope */
+/** burlap bales, two on the ground and one across them: stuffed blocks with soft corners, drawn in under two turns of rope */
 export function bales(k: Kit, lod: 0 | 1 | 2, seed = 0) {
-  const n = 2 + (seed % 2), one = (x: number, y: number, w: number, t: number, d: number, c: number) => {
+  const n = 2 + (seed % 2), one = (x: number, y: number, w: number, t: number, d: number, c: number, q: number) => {
     k.col = [0.2 * c, 0.15 * c, 0.09 * c]; k.grime = 1;
-    const e = 0.05; // the edges pulled round by the rope
-    k.box('roofkit', x - w, x + w, y + e, y + t - e, -d, d, lod === 2 ? ['bottom'] : ['top', 'bottom'], 1, 0.7);
-    if (lod === 2) { k.box('roofkit', x - w + e, x + w - e, y, y + t, -d + e, d - e, ['bottom'], 1, 0.7); return; }
-    for (const s of [-1, 1]) k.poly('roofkit', [[x - w, y + t - e, s * d], [x + w, y + t - e, s * d], [x + w - e, y + t, s * (d - e)], [x - w + e, y + t, s * (d - e)]], [0, 0.7, s * 0.7]);
-    for (const s of [-1, 1]) k.poly('roofkit', [[x + s * w, y + t - e, -d], [x + s * w, y + t - e, d], [x + s * (w - e), y + t, d - e], [x + s * (w - e), y + t, -d + e]], [s * 0.7, 0.7, 0]);
-    k.poly('roofkit', [[x - w + e, y + t, d - e], [x + w - e, y + t, d - e], [x + w - e, y + t, -d + e], [x - w + e, y + t, -d + e]], [0, 1, 0]);
-    k.box('roofkit', x - w + e, x + w - e, y, y + e, -d + e, d - e, ['top', 'bottom'], 0.7, 0.6);
-    k.col = [0.27, 0.21, 0.13]; for (const q of [-0.5, 0.48]) k.box('roofkit', x + q * w - 0.009, x + q * w + 0.009, y + 0.01, y + t + 0.008, -d - 0.008, d + 0.008, ['bottom'], 1, 0.8);
+    if (lod === 2) { k.box('roofkit', x - w, x + w, y, y + t, -d, d, ['bottom'], 1, 0.7); return; }
+    // round the bale's long axis (x): a squared-off ring, smaller toward the ends, pinched at the ropes, lumpy with what is in it
+    const soft = (v: number) => Math.sign(v) * Math.pow(Math.abs(v), 0.45), rope = [-0.46, 0.44];
+    k.heightGrime = (h) => 0.68 + 0.32 * Math.min(1, Math.max(0, (h - y) / t) * 2.2);
+    k.skin('roofkit', (u, v) => { const s = v * 2 - 1, a = -u * Math.PI * 2, end = Math.pow(1 - Math.pow(Math.abs(s), 7), 0.4), pinch = 1 - 0.075 * rope.reduce((m, r) => m + Math.exp(-(((s - r) / 0.09) ** 2)), 0), lump = 1 + 0.028 * Math.sin(a * 3 + q) * Math.cos(s * 4 + q) + 0.02 * Math.sin(a * 5 + s * 9 + q * 2), R = end * pinch * lump;
+      return [x + s * w, Math.max(y, y + t / 2 + (t / 2) * soft(Math.cos(a)) * R), d * soft(Math.sin(a)) * R]; }, lod === 0 ? 16 : 12, lod === 0 ? 11 : 8);
+    k.heightGrime = null; k.col = [0.29, 0.225, 0.14];
+    for (const r of rope) { const at = (a: number): [number, number, number] => [x + r * w, Math.max(y + 0.006, y + t / 2 + (t / 2) * soft(Math.cos(a)) * 1.0 + 0.004), d * soft(Math.sin(a)) + Math.sign(Math.sin(a)) * 0.004], m = lod === 0 ? 8 : 6; for (let i = 0; i < m; i++) { const a = -2.09 + (4.18 * i) / m; k.bar('roofkit', at(a), at(a + 4.18 / m), 0.018); } }
   };
-  one(-0.43, 0, 0.35, 0.44, 0.235, 0.85); one(0.41, 0, 0.37, 0.36, 0.21, 1.2); if (n > 2) one(-0.2, 0.44, 0.36, 0.37, 0.2, 1.02);
+  one(-0.43, 0, 0.36, 0.44, 0.235, 0.85, seed + 1); one(0.41, 0, 0.375, 0.37, 0.21, 1.2, seed + 3.3); if (n > 2) one(-0.2, 0.42, 0.365, 0.37, 0.2, 1.02, seed + 5.1);
   k.col = null; k.grime = 1;
 }
 

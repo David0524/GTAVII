@@ -18,7 +18,9 @@ test('goods by the doors stand on the ground, inside the footprint they were pla
       assert.ok(y0 >= -0.001 && y0 < 0.03, `${t} ${seed} step ${l} foot ${y0}`); assert.ok(y1 < 1.45, `${t} top ${y1}`);
       assert.ok(Math.max(-x0, x1) <= WORK[t].half + 0.08, `${t} ${seed} width ${x0} ${x1}`); assert.ok(z0 >= -WORK[t].deep / 2 - 0.06 && z1 <= WORK[t].deep / 2 + 0.06, `${t} ${seed} depth ${z0} ${z1}`);
     }
-    assert.ok(n[0] >= n[1] && n[1] >= n[2] && n[0] < 900 && n[2] <= 220, `${t} ${n}`); assert.deepEqual(Object.keys(foldFar(t, make(t, 2, 0))), ['paint']);
+    assert.ok(n[0] >= n[1] && n[1] >= n[2] && n[0] < 1500 && n[1] < 960 && n[2] <= 220, `${t} ${n}`);
+    // every face looks the way its normals say: a skin wound the wrong way shows its inside
+    for (const q of Object.values(make(t, 1, seed))) { const P = q!.position, N = q!.normal; let bad = 0; for (let i = 0; i < q!.index.length; i += 3) { const [a, b, c] = [q!.index[i] * 3, q!.index[i + 1] * 3, q!.index[i + 2] * 3], u = [0, 1, 2].map((e) => P[b + e] - P[a + e]), v = [0, 1, 2].map((e) => P[c + e] - P[a + e]), g = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; if (Math.hypot(...g) > 1e-7 && g[0] * N[a] + g[1] * N[a + 1] + g[2] * N[a + 2] < 0) bad++; } assert.ok(bad < q!.index.length / 3 * 0.04, `${t} ${seed}: ${bad} faces against their normals`); } assert.deepEqual(Object.keys(foldFar(t, make(t, 2, 0))), ['paint']);
   }
 });
 
