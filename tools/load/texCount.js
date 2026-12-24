@@ -9,7 +9,7 @@
     const bound = new WeakMap(), bt = G.bindTexture, del = G.deleteTexture;
     G.bindTexture = function (t, x) { const m = bound.get(this) ?? {}; m[t] = x; bound.set(this, m); return bt.call(this, t, x); };
     // compressed: DXT1 / ETC2 RGB 8 bytes a 4x4 block, the rest 16; plain formats by their bytes a pixel
-    const px = (f) => { const c8 = [0x83f0, 0x83f1, 0x8c4c, 0x8c4d, 0x9274, 0x9275, 0x8d64], c16 = [0x83f2, 0x83f3, 0x8c4e, 0x8c4f, 0x8e8c, 0x8e8d, 0x93b0, 0x93d0, 0x9278, 0x9279]; if (c8.includes(f)) return [4, 8]; if (c16.includes(f)) return [4, 16];
+    const px = (f) => { const c8 = [0x8dbb, 0x8dbc, 0x83f0, 0x83f1, 0x8c4c, 0x8c4d, 0x9274, 0x9275, 0x8d64], c16 = [0x8dbd, 0x8dbe, 0x83f2, 0x83f3, 0x8c4e, 0x8c4f, 0x8e8c, 0x8e8d, 0x93b0, 0x93d0, 0x9278, 0x9279]; if (c8.includes(f)) return [4, 8]; if (c16.includes(f)) return [4, 16];
       return [1, { 0x8229: 1, 0x822b: 2, 0x822d: 2, 0x881a: 8, 0x8814: 16, 0x822e: 4, 0x822f: 4 }[f] ?? 4]; };
     for (const [n, three] of [['texStorage2D', false], ['texStorage3D', true]]) { const o = G[n]; G[n] = function (t, l, f, w, h, d) { const [k, b] = px(f); add(bound.get(this)?.[t], mips(w, h, three ? d : t === 0x8513 ? 6 : 1, l, k, b), `${w}x${h}x${three ? d : 1} 0x${f.toString(16)}`); return o.apply(this, arguments); }; }
     G.deleteTexture = function (x) { if (live.delete(x)) T.freed++; return del.call(this, x); };
