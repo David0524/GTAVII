@@ -70,6 +70,13 @@
       "place": "8th Ave & W 38th St"
     },
     {
+      "id": "o3a",
+      "type": "dialogue",
+      "text": "Face Lonnie, Eighth & 38th",
+      "script": "dlg.m08_stairwell",
+      "place": "8th Ave & W 38th St"
+    },
+    {
       "id": "o3b",
       "type": "combat",
       "mode": "melee",
