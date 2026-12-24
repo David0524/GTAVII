@@ -7,6 +7,8 @@ Frame time here is nearly all pixels, so main thread is always given beside it. 
 
 | Step | Commit against | Frame | Range | Main thread | Range | Over 5%? |
 |---|---|---|---|---|---|---|
+| 029681ec6: W 33rd, baked light format, room light, 9.4.2, clear air | 029681ec6 / a462222ca | +0.6% | -2.9 to 2.8 | -8.6% | -15.1 to 2.3 | no |
+| **Everything since 9.4** | 029681ec6 / 2dc7a0e1 | **+32.2%** | 24.9 to 37.8 | **+51.4%** (about 15 -> 25 ms) | 33.1 to 70.6 | |
 | Weather (merge also holds vegetation and lamp work) | 8191bb40 / 077727c1 | +12.3% | 10.9 to 14.9 | +23.5% (10.3 -> 12.4 ms) | 19.0 to 27.3 | yes |
 | Weather, repeat | 8191bb40 / 077727c1 | +13.4% | 11.4 to 16.5 | about +27% | | yes |
 | Vehicles, run 1 | a70061cd / fb39ee99 | +8.5% | 4.5 to 17.5 | -13.2% | -15.8 to -5.4 | yes, not yet split |
