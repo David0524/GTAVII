@@ -22,6 +22,8 @@ export const VIEWS: Record<string, { at: V3; to: V3 }> = {
   w28_close: { at: [-585, 1.65, -436.4], to: [-588.5, 0.4, -438.8] },  // pails from two meters
   deuce: { at: [-690, 1.7, -1535.6], to: [-702, 0.5, -1537] },        // 42nd between Seventh and Eighth, the dirtiest block
   eighth: { at: [-869.5, 1.7, -1420], to: [-870.5, 0.5, -1431] },     // Eighth Avenue by the bus terminal
+  can_23: { at: [-91.7, 1.55, -43.0], to: [-93.9, 0.45, -40.5] },        // an ash can at the curb, W 23rd
+  cartons_23: { at: [-86.6, 1.55, -43.2], to: [-84.5, 0.3, -40.5] },     // cartons put out, W 23rd
   worth_south: { at: [-31, 1.7, -153], to: [-6, 6, -40] },           // from Worth Square south over the crossing to the Flatiron
   park_west: { at: [6, 1.7, -119], to: [-22, 4, -60] },              // the same from the park's west walk
   msg_north: { at: [-806, 1.7, -827.5], to: [-788, 1.2, -809] },      // Madison Square Garden's plaza, before the 33rd Street marquee
