@@ -113,3 +113,73 @@ It would save an estimated 0.6-1.1 ms and touches every place gameplay asks the 
 
 ### Drawing in a worker: written option, no trial now
 **Trigger:** draw preparation is still above half the frame on real desktops after the steps above, and a real-card profile shows the main thread, not the card, holding the frame back. **Cost:** every system that writes the scene needs a message layer, and input reaches the screen about one frame later (E).
+
+## 5. The route to 15x, version 1 (15X, 12-24)
+**The target is 15 times lighter with no visible loss.** This page says how far each measure gets and where the sum ends today. **M** measured, **E** my estimate, **U** unknown. Estimates are for planning; none may be quoted as a result.
+
+### Fixed baseline
+Build 6d3aa28f, High, Madison Square start, by day. Every later figure is compared with this one.
+
+| column | baseline | target (1/15) | today | factor today |
+|---|---|---|---|---|
+| main thread, ms a frame (WebGPU, on foot, GPU work dropped) | 18.9 M | 1.3 | about 13.8 with the replay (E: 19.1 M x 0.72 M) | 1.4x |
+| graphics work, ms a frame (software renderer, WebGL2, 640x360) | 1,672 M | 111 | 986 M on 6037f1df, one unpaired run each | 1.7x |
+| page memory after a collection | 868 MB M | 58 MB | not re-measured on 9.4 | U |
+| download to first play | 131 MB M | 9 MB | 124 MB M | 1.06x |
+
+No real graphics card has been measured, so the graphics column can rank measures but not promise frame times.
+
+### What the measurements of 12-24 changed
+- **Replay on 9.4 (c63c3cb7): loop 34.7 -> 24.9 ms, -28%,** six interleaved pairs, all lower, on a slower machine state than before; pictures match (RECORDED_DRAWS.md).
+- **One more static object costs about 16 us without the replay and about 2 us with it** (M, 0 to 450 added objects, three rounds, noisy). So on WebGPU, merging 300 static objects saves about 0.6 ms (E), not the 3-5 ms this page assumed. On the main thread, merging the city is no longer the big lever; it may still help the graphics card and WebGL2.
+- **Where drawing time goes with the replay on** (M, timed per draw, raw ms of a 24.5 ms loop): scene walk, matrices and pass set-up 6.1; crowd 3.7; parks 2.4; parked cars 2.2; detailed fronts 1.8; traffic 1.3; city chunks 1.1 for 213 draws; street furniture 0.8; named people 0.8. Logic is about 6 on top. **What costs is what changes every frame, not what stands still.**
+
+### Main thread (in baseline ms)
+| measure | now | after | proven? | risk |
+|---|---|---|---|---|
+| replay settled draws | 19.1 | 13.8 | M, pictures M in 8 view/backend cases | low; needs long play |
+| send only what changed: car, tree and crowd tables (about 2 MB a frame for cars, M) | cars, parks, fronts 4.4 | 1.0 | E | low after an audit of every writer |
+| people: poses computed on the card, far people posed less often | draws and bodies 3.5 | 1.0 | E | medium: near people must stay every frame |
+| scene walk by street tile, fewer passes | 3.4 | 0.8 | E | low |
+| static rest (chunks, furniture) | 1.0 | 0.3 | E | low |
+| logic: distance checks, 10-20 Hz where unseen, grid lookup | 2.7 | 1.8 | E, part merged, not timed | low to medium |
+| **sum** | **13.8** (parts add to about 15) | **about 4.9: 4x** | E | |
+| drawing in its own worker, on top | 4.9 | about 2.5 on the main thread, as much again beside it: 7-8x for this thread, no less total work | E, desk study only | high: every scene writer changes; one frame more delay |
+
+### Graphics card (factors on the software figure)
+| measure | alone | proven? | risk to the picture |
+|---|---|---|---|
+| 9.4 work so far | 1.7x | M, unpaired | none reported |
+| draw at two thirds of the width and height, rebuild over time | about 1.7x after its own cost | E | highest: shimmer, softness. Only if it can't be told apart in motion |
+| halation skipped: 28 -> 16 passes | U, small | passes M | none |
+| distant blocks as flat pictures, simpler lamp posts (1.0 M of 4 M triangles, M) | about 1.3x | E | medium: visible switching |
+| crowd: cheaper bodies beyond a few metres | about 1.1x (crowd is a quarter, M on an older build) | E | low to medium |
+| shadows cached, only movers redrawn | up to 1.1x on High (5-12% M), 1.4x on Ultra (32% M) | E | medium: stepping edges |
+| hidden streets skipped by baked sight lines | U; helps vertices more than pixels | U | low if conservative |
+| baked light in place of live lights | U; may cost more per pixel than it saves (its owner's warning) | U | it is chosen for looks |
+| city culled in compute, indirect draws | near 1x for the main thread now that a static object costs 2 us; for the card U | E | low |
+| **combined** (1.7 x 1.7 x 1.3 x 1.1 x 1.1) | **about 4.5x** | E | |
+
+### Memory and download
+- **Download: 131 -> 30-40 MB to first play, 3-4x (E),** by loading only the first streets and fetching the rest while playing. Low already starts on 29 MB (M), with smaller textures. The loading chat owns this.
+- **Memory: perhaps 1.5-2x (E):** BC1 textures (-65 MB, E), districts unloaded behind the player, no second copy of meshes in the page. 58 MB is less than the engine, physics and one district need today.
+
+### Where the sum ends
+| column | reachable with what is listed | gap to 15x |
+|---|---|---|
+| main thread | 4x; 7-8x with drawing in a worker | 2-4x |
+| graphics | about 4.5x | about 3x |
+| download | 3-4x | about 4x |
+| memory | 1.5-2x | about 8x |
+
+**15x is not in sight on any column with the measures listed.** What would have to be true to close the gap:
+- **Main thread:** logic at or below about 1 ms, so simulation, crowd and gameplay choices off this thread too, and drawing in a worker. That is a rebuild of how the game's parts talk to each other, not tuning.
+- **Graphics:** about half as many shaded pixels again (screen-space reuse from frame to frame), or a much cheaper surface shader that looks the same. Neither is designed. A real-card profile must come first: it may show a single pass that dominates.
+- **Download and memory:** a different way to store the city, for example textures made on the player's machine from small recipes.
+
+### Order of work
+1. Prove the replay: 30 minutes of play, interiors, Ultra, PERF's own run.
+2. Changed-data-only for cars, parks and crowd: the largest cheap step.
+3. Scene walk by tile.
+4. Real-card profile (asked of the user). It decides the graphics order.
+5. Prototypes side by side: poses on the card; two-thirds resolution with rebuilding, judged in motion.
