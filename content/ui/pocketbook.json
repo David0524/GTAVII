@@ -1657,7 +1657,7 @@
       ],
       "mission": "mission.side_caption",
       "title": "Caption Wanted",
-      "note": "A hotel bar off W 44th St",
+      "note": "A hotel bar off W 43rd St",
       "side": true,
       "when": {
         "sideFound": "mission.side_caption"
@@ -1898,7 +1898,7 @@
       ],
       "mission": "mission.side_ev_no_radio",
       "title": "No Radio",
-      "note": "W 25th St & 10th Ave",
+      "note": "W 25th St & 9th Ave",
       "side": true,
       "when": {
         "sideFound": "mission.side_ev_no_radio"
@@ -2092,7 +2092,7 @@
       ],
       "mission": "mission.side_high_line",
       "title": "Freight on the High Line",
-      "note": "The elevated freight line (the High Line) over W 30th St at 10th Ave",
+      "note": "The elevated freight line (the High Line) over W 30th St at 10th Ave, seen from the end of the block",
       "side": true,
       "when": {
         "sideFound": "mission.side_high_line"
@@ -2638,7 +2638,7 @@
       ],
       "mission": "mission.side_runaway_cab",
       "title": "Nobody at the Wheel",
-      "note": "A fleet cab garage, W 33rd St near 10th Ave",
+      "note": "A fleet cab garage, W 33rd St near 9th Ave",
       "side": true,
       "when": {
         "sideFound": "mission.side_runaway_cab"
@@ -2959,7 +2959,7 @@
       ],
       "mission": "mission.side_wrong_bag",
       "title": "Wrong Bag",
-      "note": "A laundromat, W 22nd St & 10th Ave",
+      "note": "A laundromat, W 22nd St & 9th Ave",
       "side": true,
       "when": {
         "sideFound": "mission.side_wrong_bag"

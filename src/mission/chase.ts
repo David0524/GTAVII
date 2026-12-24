@@ -21,8 +21,8 @@ export interface Chase { kind: ChaseKind; spec: AgentSpec; dest: Pt | null; safe
 // shake: he runs 5.4 m/s and the player 6; from 18 m he had one who read "Lose him" first after six seconds (M5 o8, mission play)
 const START = { catch: 12, tail: 18, shake: 28, shakeCar: 45, race: 12 } as const;
 /** An escape on foot, how fast he runs by the job's difficulty (m/s). The player does 6 for the 5 to 9 s his wind lasts and 3.4 after that; one who ran
- *  5.4 without ever tiring had everybody within twenty seconds (tools/gameplay/escapeProbe.ts) */
-export const ESCAPE_RUN: Record<'easy' | 'normal' | 'hard', number> = { easy: 4.2, normal: 4.6, hard: 5 };
+ *  5.4 without ever tiring had everybody within twenty seconds (tools/gameplay/escapeProbe.ts); 4.6 had one who weaves between parked cars (M5 run 9) */
+export const ESCAPE_RUN: Record<'easy' | 'normal' | 'hard', number> = { easy: 4.1, normal: 4.4, hard: 4.9 };
 /** a safe place this near at the start is shut to him, until he has got this far from it */
 const SHUT_M = 35, REOPEN_M = 60;
 /** an escape on foot: this near for CHASE.caughtSec and they have him */
@@ -43,7 +43,10 @@ export function planChase(o: ChaseObjective, at: Pt, where: (ref?: string) => Pt
   const car = kind === 'race' || who.startsWith('vehicle_role.') || (kind === 'shake' && !!o.vehicleAllowed);
   // he starts on the side he is heading for (a pursuer: on the side the player is coming from)
   const open = kind === 'shake' ? (o.safeZones ?? []).map((r) => where(r)).find((q): q is Pt => !!q && Math.hypot(q.x - at.x, q.z - at.z) > SHUT_M) : undefined; // never between him and the refuge he is to run to
-  const to = open ?? route[0] ?? after, L = to ? Math.hypot(to.x - at.x, to.z - at.z) : 0, dir = to && L > 1 ? { x: (to.x - at.x) / L, z: (to.z - at.z) / L } : { x: 0, z: 1 };
+  // the way there begins with the corner content names, not with the straight line through the houses: behind him on that (M11: Lonnie came out of the
+  // side street she had to run past, or stood round its corner and had lost her before she moved)
+  const lead = kind === 'shake' && mid && Math.hypot(mid.x - at.x, mid.z - at.z) > 15 ? mid : undefined;
+  const to = lead ?? open ?? route[0] ?? after, L = to ? Math.hypot(to.x - at.x, to.z - at.z) : 0, dir = to && L > 1 ? { x: (to.x - at.x) / L, z: (to.z - at.z) / L } : { x: 0, z: 1 };
   const off = kind === 'shake' ? -(car ? START.shakeCar : START.shake) : START[kind];
   return { kind, dest, safe: (o.safeZones ?? []).map((r) => where(r)).filter((p): p is Pt => !!p),
     spec: { who, ...(kind === 'race' ? { race: true } : {}), body: car ? 'car' : 'foot', role: kind === 'catch' ? 'quarry' : kind === 'shake' ? 'pursuer' : car ? 'driver' : 'tail', x: at.x + dir.x * off, z: at.z + dir.z * off, ...(route.length && kind !== 'shake' ? { route } : {}), ...(kind === 'tail' && !car ? { noticeM: minds ? o.avoidSpottedM ?? 9 : 0 } : {}) } };

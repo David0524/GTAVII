@@ -1,7 +1,7 @@
 {
   "id": "trigger.enc_wrong_bag",
   "volume": {
-    "at": "W 22nd St & 10th Ave",
+    "at": "W 22nd St & 9th Ave",
     "radius": 60
   },
   "when": {

@@ -20,6 +20,7 @@ LINES = [
 T, D, N = "char.teddy_arce", "char.delphine_moore", "char.nick_varelas"
 TIPS = [
  ("char.delroy_tate", "Avenues go one way, Mac. Learn which before a bus teaches you.", None),
+ ("char.delroy_tate", "The street signs are honest. Mostly.", None),
  ("char.delroy_tate", "Red light on Eighth at four a.m. is a suggestion. Cops don't think so.", None),
  ("char.delroy_tate", "Cab's empty with the roof light on. Light off, I'm working. Off duty, I'm lying.", None),
  ("char.odessa_pruitt", "In August, you walk on the shade side, and you carry water. No arguments.", None),

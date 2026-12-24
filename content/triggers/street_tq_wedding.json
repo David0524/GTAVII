@@ -1,7 +1,7 @@
 {
   "id": "trigger.street_tq_wedding",
   "volume": {
-    "at": "W 44th St & 8th Ave",
+    "at": "W 43rd St & 8th Ave",
     "radius": 12
   },
   "when": {
@@ -21,7 +21,7 @@
     {
       "type": "overhear",
       "script": "dlg.amb_street_tq_wedding",
-      "at": "W 44th St & 8th Ave",
+      "at": "W 43rd St & 8th Ave",
       "radius": 12,
       "falloff": "soft"
     }

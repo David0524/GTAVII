@@ -153,3 +153,11 @@ test('melee: grapple then shove into a wall slams', () => {
   assert.ok(d.m.grappleAction('a', 'shove', [0, -1]));
   assert.ok(d.ev.includes('slam') && d.ev.includes('knockdown'));
 });
+
+test('driven into the wall: the wall costs a lead a third of what it costs anybody else, and nothing behind his guard', () => {
+  const blow = (who: 'a' | 'b', guard = false) => {
+    const wall = new BoxWorld([{ id: 'wall', c: [0, 1.5, who === 'a' ? 0.9 : -1.9], h: [3, 1.5, 0.2], yaw: 0, material: 'brick' }]), d = duel(wall), from = who === 'a' ? 'b' : 'a'; let wallHit = 0; d.m.on('slam', (e: { damage: number }) => { wallHit = e.damage; });
+    if (guard) d.m.block(who, true); d.run(0.3); assert.ok(d.m.attack(from, 'heavy')); d.run(1); assert.ok(d.hits.length > 0, 'it landed'); return wallHit;
+  };
+  const lead = blow('a'), other = blow('b'); assert.ok(other > 0); assert.ok(Math.abs(lead * 3 - other) < 0.01, `${lead} and ${other}`); assert.equal(blow('a', true), 0);
+});

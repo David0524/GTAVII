@@ -1,0 +1,141 @@
+From c599bf96bcba7fd91b4effd154b5ffeadab09409 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 18:44:23 +0000
+Subject: [PATCH] A talk can seat the lead: staging's lead_slot (M31 o5, sit
+ and eat with Mi-sook)
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01H4ZSJ9DrKEE8czNWzoqrDJ
+---
+ content/scene_staging.json    |  1 +
+ src/engine/CastStage.ts       |  5 +++++
+ src/main.ts                   | 20 ++++++++++++++++----
+ src/mission/MissionRuntime.ts |  2 ++
+ src/mission/staging.ts        |  1 +
+ tests/castStage.test.ts       |  8 ++++++++
+ 6 files changed, 33 insertions(+), 4 deletions(-)
+
+diff --git a/content/scene_staging.json b/content/scene_staging.json
+index e11f888b0..4abca66d5 100644
+--- a/content/scene_staging.json
++++ b/content/scene_staging.json
+@@ -2690,6 +2690,7 @@
+       "lead": "char.delphine_moore",
+       "place": "interior.hanyang_house",
+       "mode": "live",
++      "lead_slot": "kye_guest",
+       "people": [
+         {
+           "who": "char.mi_sook_baek",
+diff --git a/src/engine/CastStage.ts b/src/engine/CastStage.ts
+index afa8dc2c4..5ca3ff11a 100644
+--- a/src/engine/CastStage.ts
++++ b/src/engine/CastStage.ts
+@@ -283,6 +283,11 @@ export function createCastStage(d0: CastStageDeps) {
+       const slots = d.slots(room), first = who.replace(/^(char|npc)\./, '').split('_')[0], q = slots.find((s) => s.role.split('_')[0] === first) ?? slots.find((s) => !/^(resident_stoop|sunbather|sleeper|vehicle_)/.test(s.role)); if (!q) return null;
+       const by = roomSpots(d, q, null, slots.filter((s) => s !== q), 1, true, [0.7, 0.9, 1.2, 1.6, 2, 2.5])[0]; return by ? { ...by, yaw: q.yaw } : null;
+     },
++    /** The seat of that name in the room he is in, for the lead, if he stands near enough to sit down on it (4 m, his floor). Null: no such seat, or somebody has it. */
++    leadSeat(room: string, role: string): (V3 & { yaw: number; seat: number }) | null {
++      const pl = d.player(), q = d.inside(room) ? d.slots(room).find((s) => s.role === role && s.pose === 'sit' && s.seat !== undefined && Math.abs(s.y - pl.y) < 1 && Math.hypot(s.x - pl.x, s.z - pl.z) < 4) : undefined;
++      return q && ![...actors].some((a) => a.at && !a.ending && Math.abs(a.at.y - q.y) < 1 && Math.hypot(a.at.x - q.x, a.at.z - q.z) < 0.5) ? { x: q.x, y: q.y, z: q.z, yaw: q.yaw, seat: q.seat! } : null;
++    },
+     /** whoever belongs to a scene that is over goes at once: the picture is black (Yiannis stood on behind Delphine, his back to her, minutes after he had
+      *  talked with Teddy and in another lead's scene) */
+     sweep() { for (const a of [...actors]) if (a.ending) leave(a); },
+diff --git a/src/main.ts b/src/main.ts
+index 396c4cd24..330cd98a5 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -1968,15 +1968,27 @@ async function main() {
+     if (!now) { unseen.clear(); return; } if (now !== was) { unseen.clear(); unseenT = 0; }
+     if ((unseenT -= dt) <= 0) { unseenT = 0.2; const s = by ? talkerFor(by) : null; if (s) for (const p of people()) if (p.id >= 0 && (inTheWay(p, now.eye, s, 0.42) || Math.hypot(p.x - now.eye.x, p.z - now.eye.z) < 0.6)) unseen.add(about[p.id]); } // who walks through the picture
+   };
++  /** "Sit and eat with Mi-sook": he sits for that talk (staging's `lead_slot`), and stands again where he stood before it */
++  const chair = { key: '', at: null as { x: number; y: number; z: number; yaw: number; seat: number } | null, from: null as { x: number; y: number; z: number } | null };
++  const sitLead = () => {
++    const a = missions?.active, o = a?.def.objectives[a.idx], role = o && a!.busy && o.type === 'dialogue' && missions!.scenePartner && !driving?.driving && mode === 'onfoot' && uiRef.ui?.state !== 'cutscene' ? missions!.stagingNow?.lead_slot : undefined, room = role ? missions!.roomWanted : null, key = role && room ? `${a!.def.id}#${a!.idx}` : '';
++    const body3 = body as unknown as { setSeat?(m: THREE.Matrix4 | null, o?: { hip?: boolean; clip?: string }): void };
++    if (key !== chair.key) {
++      chair.key = key; if (chair.at) { body3.setSeat?.(null); const f = chair.from!; player.teleport(f.x, f.y, f.z, player.heading); }
++      chair.at = key ? castStage.leadSeat(room!, role!) : null; chair.from = chair.at ? { x: player.pos.x, y: player.pos.y, z: player.pos.z } : null;
++      if (chair.at) { const q = chair.at; body3.setSeat?.(new THREE.Matrix4().makeRotationY(q.yaw).setPosition(q.x, q.y + q.seat, q.z), { hip: true, clip: 'sit' }); }
++    }
++    if (chair.at) player.teleport(chair.at.x, chair.at.y, chair.at.z, chair.at.yaw + Math.PI); // (a player's heading looks down -z, a seat's yaw down +z)
++  };
+   const frameSpeaker = (dt: number) => {
+-    onCall(dt); frameFromCar(); cutTalk(dt);
++    onCall(dt); sitLead(); frameFromCar(); cutTalk(dt);
+     const who = missions?.scenePartner, seen = who ? null : glance && (glance.left -= dt) > 0 ? glance : call.at ?? atDesk() ?? toPhotograph(); orbit.talking = false; if ((!who && !seen) || driving?.driving || uiRef.ui?.state !== 'play' || mode !== 'onfoot' || Math.hypot(player.vel.x, player.vel.z) > 0.6) return;
+     const at = seen ?? whereIs(who!); if (!at) return;
+     const dx = at.x - player.pos.x, dz = at.z - player.pos.z, L = Math.hypot(dx, dz); if (L < (at === call.at ? 0.2 : 0.5) || L > 25 || Math.abs(at.y - player.pos.y) > 3) return;
+     const to = Math.atan2(-dx, -dz), turn = (from: number, want: number, rate: number) => { const d = Math.atan2(Math.sin(want - from), Math.cos(want - from)); return from + Math.max(-rate * dt, Math.min(rate * dt, d * Math.min(1, dt * 4))); };
+     orbit.talking = L < (insideWhere ? 12 : 7); // (a talk in the street begins from 6.5 m)
+     // (in a room across it too: Dwayne spoke from six metres off, and Teddy was a head behind a bolt of cloth)
+-    player.heading = turn(player.heading, to, 3); // (it stood behind that comment, on its line, and nobody turned to whom he talked with)
++    if (!chair.at) player.heading = turn(player.heading, to, 3); // (it stood behind that comment, on its line, and nobody turned to whom he talked with)
+     // whoever speaks is straight behind the lead's back: round to him at once, not when the player has let go of the camera for two seconds (M13: Ricky's
+     // whole first line came out of Delphine's coat)
+     const covered = L > 1.5 && Math.abs(Math.atan2(Math.sin(to - orbit.yaw), Math.cos(to - orbit.yaw))) < 0.16;
+@@ -2203,7 +2215,7 @@ async function main() {
+       const inCar = !!driving?.driving;
+       if (tackleAct && (tackleAct.t -= wdt) <= 0) { const a = tackleAct; tackleAct = null; a.play(a.name); }
+       player.people = (gp?.g as unknown as { inTheWay?(): { x: number; z: number }[] } | undefined)?.inTheWay?.() ?? []; // the men of a fight are not air
+-      physics.update(wdt, (h) => { if (!frozen && !elevFrozen && !inCar) player.fixedUpdate(h, ui.state === 'play' ? input : HANDS_OFF, orbit.yaw, jumpLatch); jumpLatch = false; driving?.fixed(h); }); // (keys held on the title or under the loading card walked him 10 m off his mark, unseen)
++      physics.update(wdt, (h) => { if (!frozen && !elevFrozen && !inCar && !chair.at) player.fixedUpdate(h, ui.state === 'play' ? input : HANDS_OFF, orbit.yaw, jumpLatch); jumpLatch = false; driving?.fixed(h); }); // (keys held on the title or under the loading card walked him 10 m off his mark, unseen)
+       const rp = player.renderPos(physics.alpha);
+       if (!inCar) { body.object.position.set(rp.x, rp.y, rp.z); body.setLocomotion(bodyLoco()); }
+       guard.run('vehicles', () => driving?.update(wdt, light.night, director.gameplay as THREE.PerspectiveCamera));
+@@ -2437,7 +2449,7 @@ async function main() {
+     guard.run('ground items', () => groundItems?.update());
+     guard.run('burden', () => carryLoad(playing ? dt : 0));
+     if (gp && mode === 'onfoot' && (body as unknown as { setCover?: unknown }).setCover) applyCover(body as never, (gp.g as unknown as { coverState(): GameplayCover | null }).coverState());
+-    if (crowd && sim && simReady) guard.run('crowd', () => { (crowd as { setCamera?(c: THREE.Camera): void }).setCamera?.(camera); { const hid = combatants?.hiddenPeds, own = castPeds?.hiddenPeds; crowdFeed.length = 0; for (const a of sim.occupants) if (!castStage.takes(a.x, a.y, a.z)) crowdFeed.push(a as never); for (const a of sim.peds) if (!own?.has(a.id)) crowdFeed.push(a); /* occupants first: the renderer's per-LOD overflow drops the tail, so a burst sheds street walkers (sim ee4a8492) */ const all = crowdFeed; crowd!.setAgents((cutSet || hid?.size || unseen.size ? all.filter((p) => !unseen.has(p) && !(cutSet && inCutSet(p.x, p.z, settledPed(p as { pose?: string; booth?: boolean }))) && !hid?.has(p.id as number)) : all) as typeof sim.peds); } crowd!.update?.(wdt, camera); }); // the director's camera renders play and cutscenes
++    if (crowd && sim && simReady) guard.run('crowd', () => { (crowd as { setCamera?(c: THREE.Camera): void }).setCamera?.(camera); { const hid = combatants?.hiddenPeds, own = castPeds?.hiddenPeds; crowdFeed.length = 0; for (const a of sim.occupants) if (!castStage.takes(a.x, a.y, a.z) && !(chair.at && Math.abs(chair.at.y - a.y) < 1.2 && Math.hypot(chair.at.x - a.x, chair.at.z - a.z) < 0.6)) crowdFeed.push(a as never); for (const a of sim.peds) if (!own?.has(a.id)) crowdFeed.push(a); /* occupants first: the renderer's per-LOD overflow drops the tail, so a burst sheds street walkers (sim ee4a8492) */ const all = crowdFeed; crowd!.setAgents((cutSet || hid?.size || unseen.size ? all.filter((p) => !unseen.has(p) && !(cutSet && inCutSet(p.x, p.z, settledPed(p as { pose?: string; booth?: boolean }))) && !hid?.has(p.id as number)) : all) as typeof sim.peds); } crowd!.update?.(wdt, camera); }); // the director's camera renders play and cutscenes
+     prof.mark('combat bodies+fx+crowd');
+     checkSize(); // no layout read per frame: DPR only, plus a 2 s off-frame size probe
+     // A menu over the game (pause hub, shop, any modal) holds the last frame instead of re-rendering the
+diff --git a/src/mission/MissionRuntime.ts b/src/mission/MissionRuntime.ts
+index ae478dc53..bae3b4149 100644
+--- a/src/mission/MissionRuntime.ts
++++ b/src/mission/MissionRuntime.ts
+@@ -908,6 +908,8 @@ export class MissionRuntime {
+   /** The room the running job needs the player in now: its door stays open to him whatever the hour. */
+   /** the very room in that building the step, or the one he goes in for, is played in */
+   get cellWanted(): string | null { const a = this.active, o = a ? this.current() : null, e = o?.type === 'enter_interior' ? [o.to, o.marker, o.at].find((r) => r?.startsWith('interior.')) : undefined; return o?.room ?? (a && e ? this.roomNext(a, e) ?? null : null); }
++  /** narrative's staging of the step he is at */
++  get stagingNow(): SceneStaging | null { const a = this.active, o = a ? this.current() : null; return a && o?.type === 'dialogue' ? this.host.staging?.(a.def.id, o.id) ?? null : null; }
+   get roomWanted(): string | null { const a = this.active, o = a ? this.current() : null; if (!a || !o) return null; const e = o.type === 'enter_interior' ? o.marker ?? o.to ?? o.at : null; return e?.startsWith('interior.') ? e : this.roomHere(a.def, a.idx); }
+   /** how hard its chases and its fights are */
+   private levelOf(m: MissionDef): 'easy' | 'normal' | 'hard' { const n = m.number; return n === undefined || m.kind === 'side' ? (m.acts?.includes(1) ? 'easy' : 'normal') : n <= 9 ? 'easy' : n >= 24 ? 'hard' : 'normal'; }
+diff --git a/src/mission/staging.ts b/src/mission/staging.ts
+index b716a4b5f..5bb10c2cb 100644
+--- a/src/mission/staging.ts
++++ b/src/mission/staging.ts
+@@ -6,6 +6,7 @@ import { lineIf, linePlays, type WalkLine, type WalkState } from './dialogueWalk
+ 
+ export interface StagePerson { who: string; /** the room's own place for them (interiors' slot role) */ slot?: string; /** where, in words */ spot?: string; pose?: string; /** 'player', someone else in the scene, or a thing */ faces?: string; if?: string }
+ export interface SceneStaging { mission: string; objective: string; place?: string; /** voice: a telephone or a radio, nobody to see */ mode?: string; people?: StagePerson[]; offstage?: string[];
++  /** the room's place the lead takes for the talk, if it is a seat: "Sit and eat with Mi-sook" (interiors' slot role) */ lead_slot?: string;
+   /** the lead watches them from this far off (m) and does not come up to them: a stakeout */ watch?: number;
+   /** a car that stands at the kerb there, and who sits in it; it stays until the job is over */ car?: { vclass?: string; model?: string; /** '#2f4a35' */ paint?: string; seats?: Record<string, 'driver' | 'passenger'> } }
+ 
+diff --git a/tests/castStage.test.ts b/tests/castStage.test.ts
+index af0feae12..03f01c6f9 100644
+--- a/tests/castStage.test.ts
++++ b/tests/castStage.test.ts
+@@ -211,3 +211,11 @@ test('his next scene is in another corner of the room: he is seen where he was u
+   const go = s.stage([{ who: 'char.sam' }], { x: 0, z: 0 }, 'interior.r'); await tick(); assert.ok(s.where('char.sam')); s.stage([{ who: 'char.sam' }], { x: 20, z: 0 }, 'interior.r'); go(); await tick(); assert.ok(s.where('char.sam'), 'still there'); assert.equal(gone, 0);
+   slow!(null); await tick(); assert.ok(s.where('char.sam')); assert.equal(gone, 1, 'and only one of him in the end');
+ });
++
++test('the lead has a seat in a scene that names one: near it, on his floor, and nobody of the scene on it', async () => {
++  const r = rig([{ role: 'host', x: 52, y: 1, z: 3, yaw: 1, pose: 'sit', seat: 0.45 }, { role: 'guest', x: 53.7, y: 1, z: 3, yaw: -1, pose: 'sit', seat: 0.46 }, { role: 'bar', x: 52, y: 1, z: 5, yaw: 0 }]);
++  Object.assign(r.player, { x: 53, y: 1, z: 4 }); r.w.built = true; assert.equal(r.s.leadSeat('interior.r', 'guest'), null, 'not in the room'); r.w.inside = true;
++  assert.deepEqual(r.s.leadSeat('interior.r', 'guest'), { x: 53.7, y: 1, z: 3, yaw: -1, seat: 0.46 }); assert.equal(r.s.leadSeat('interior.r', 'bar'), null, 'no seat');
++  r.s.stage([{ who: 'char.a', slot: 'host', pose: 'sit' }], { x: 50, z: 0 }, 'interior.r'); await r.tick(); assert.equal(r.s.leadSeat('interior.r', 'host'), null, 'taken'); assert.ok(r.s.leadSeat('interior.r', 'guest'));
++  r.player.y = 5; assert.equal(r.s.leadSeat('interior.r', 'guest'), null, 'a floor up'); r.player.y = 1; r.player.x = 60; assert.equal(r.s.leadSeat('interior.r', 'guest'), null, 'across the room');
++});
+-- 
+2.43.0
+

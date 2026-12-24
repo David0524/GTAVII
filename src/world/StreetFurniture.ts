@@ -10,6 +10,7 @@
  *  - call boxes (red), payphone booths, hydrants, mailboxes, parking meters, newsstands, wire trash baskets,
  *    bus-stop poles: simple period forms, vertex-coloured, no brands.
  */
+import { newsstandBoxes } from './newsstandBoxes';
 import * as THREE from 'three/webgpu';
 import { attribute, float, mix, vec3, fract, step, uniform, uv, texture, vec2, select, frontFacing } from 'three/tsl';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
@@ -209,6 +210,8 @@ export class StreetFurniture {
     return out;
   }
 
+  /** The newsstands as solid boxes (Physics.addStatic). */
+  kiosks() { return newsstandBoxes((this.data?.items ?? []) as [string, number, number, number][], (x, z) => heightAt(x, z) + CURB_HEIGHT); }
   /** The OSM-placed poles (clock-driven lenses): hidden once the sim's SignalHeads take over. */
   readonly signalGroup = new THREE.Group();
   private buildSignals() {

@@ -20,8 +20,8 @@ code. They are not a played game: no wounds, no spent ammunition, no side jobs. 
 | Mission | State |
 |---|---|
 | M23 | run 14 (set 5): reached the end, not passed. o3 and o8 skipped by the bot, Brannock beside her in o4, no train in o8, head cut off in o12. Chase in o6 works |
-| M24 | run 12 (set 5): reached the end, not passed. o3 skipped by the bot, fight in o5b lost twice, then skipped. The rest looks right |
-| M26 | played (run 1), not passed: 2 steps skipped, nobody in the picture after the switch in o6 |
+| M24 | runs 13 and 15 (set 5): every step up to the fight o5b walked, the fight lost; won 3 times of 4 when started from o4. Not passed. "Refuse" and quit not played |
+| M26 | run 5 (set 6): o1 to o8b walked, o8c on the second try, o9 stuck (police stay on him). Not passed; c27 and c28 made for it, not yet seen |
 | M25 | run 2 (set 5): start to end, no step skipped. Not passed: Kearney hidden behind his desk in o2 (gameplay's talk camera), the film's car without a body in its first two shots (UI). Rain not drawn |
 | M27 to M32 | not played yet |
 
@@ -110,6 +110,15 @@ Runs are played on a checkout of set 2 with the patches below on top, not with t
 - Run 2: every step walked, the film watched to the end, first choice. img/m25_o2_kearney_hidden_run2.jpg, img/m25_film_car_without_body_run2.jpg, img/m25_film_right_run2.jpg.
   A second car shadow and a red glow in the film's last shot (img/m25_film_shadow_beside_run2.jpg): the mission's own car, hidden without its shadow (c23).
 - Run 3: quit in o3, Continue: the job goes on, but from o1, 20 game minutes back. The game saved only every 90 s and as the page goes away (c24: at every step).
+
+## M24 runs 13 to 15 and three tries of its fight (set 5), M26 runs 4 and 5 (set 6), Low
+
+- M24 13, 15: every step up to the fight o5b walked. o5b (three drivers, tire irons, hard; Nick with fists) lost by the bot in both, also after Retry; Retry itself put him back to the step each time.
+- The fight alone, from o4, with a bot that strikes at once and never blocks: won with 22 health left, won with 26, lost (one overhead swing to the head took 56 of 110). Run 14, also from o4: won with 50.
+- **Nobody could block or dodge in the game**: only gameplay's test scene called `g.block()` and `g.dodge()`. The guard is the aim button now (c29, tested, not yet seen); the dodge is with gameplay.
+- "Refuse" at the arches, and quit and Continue in the middle: not played yet.
+- M26 5: o1 to o8b walked, the tail held for 249 m. o8c: first try no "Tackle" (Teddy out of breath, c27), caught on the second. o9: could not be finished, the police stayed on him
+  because the revolver the step had drawn stayed in his hand (c28). c27 and c28 not yet seen. In o8 the man wears no tan jacket and carries no gas cans (characters).
 
 ## Fights as the story writes them (24 December, tools/gameplay/missionFights.ts, open floor, no cover, 12 tries each; before set 5, whose rules changed them)
 

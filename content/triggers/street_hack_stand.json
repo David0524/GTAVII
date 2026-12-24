@@ -1,7 +1,7 @@
 {
   "id": "trigger.street_hack_stand",
   "volume": {
-    "at": "W 44th St & Broadway",
+    "at": "W 43rd St & Broadway",
     "radius": 12
   },
   "when": {
@@ -21,7 +21,7 @@
     {
       "type": "overhear",
       "script": "dlg.amb_street_hack_stand",
-      "at": "W 44th St & Broadway",
+      "at": "W 43rd St & Broadway",
       "radius": 12,
       "falloff": "soft"
     }

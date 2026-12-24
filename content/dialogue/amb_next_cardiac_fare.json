@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_next_cardiac_fare",
+  "context": "The day after 'Pennington, Fast'. Two people on the street.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.stoop_wife",
+      "emotion": "plain",
+      "text": "That cab went by here on two wheels. Heart attack in the back.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.cab_driver",
+      "emotion": "plain",
+      "text": "Did he make it?",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.stoop_wife",
+      "emotion": "plain",
+      "text": "He's sitting up. He says it was indigestion.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    }
+  ]
+}

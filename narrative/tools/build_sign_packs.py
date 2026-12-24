@@ -216,7 +216,7 @@ SHERIFF OF PARAMUS|The law ends at the mall.|western|new_rotterdam
 WIDOW OF WEEHAWKEN|She buried three husbands. The fourth is digging.|horror|daphne
 SEVEN FISTS OVER HOBOKEN|One ferry. Seven fists. No refunds.|kung fu|cormorant
 THING IN THE GOWANUS|They dumped it there in '38. It remembers.|monster|cormorant
-ONE-LUNG BOXER OF NYACK|He can't breathe. Neither will they.|kung fu|spare
+ONE-LUNG BOXER OF NYACK|He can't breathe. Neither will they.|kung fu|equality
 THE 37TH BUCKET|Thirty-six buckets made him strong. This one's personal.|kung fu|madrigal
 DRAGON MEETS DENTIST|Open wide. Fight dirty.|kung fu|madrigal
 THE CRAWLING LAUNDRY|You left it too long.|monster|daphne
@@ -238,6 +238,11 @@ THE GIANT CLAM|It opened. Brooklyn closed.|monster|palisade
 MANTIS KNEE COBRA ELBOW|Two masters. Four joints. One bus station.|kung fu|cormorant
 ACCOUNTANT WITH ONE FIST|He was good with figures. He broke most of them.|kung fu|palisade
 MOTORCYCLE WIDOWS|They got the insurance. They bought the bikes.|biker|ballyhoo
+BULLETS DON'T TIP|He waited tables. Then he quit waiting.|action|equality
+NO PARKING ON SUNDAY|They towed the wrong man's car.|action|equality
+THE NIGHT PLUMBER|He charges by the hour. He is very slow.|adult|glee
+OVERTIME AT THE OFFICE|Nobody files anything.|adult|glee
+HOUSE CALLS ONLY|The doctor is out. Way out.|adult|glee
 '''
 # theater | marquee face (at most 24 characters a row: capitals, digits, ' & - . only) | small board
 MARQUEES = '''
@@ -252,8 +257,10 @@ madrigal|THE BRASS FIST/THE 37TH BUCKET/DRAGON MEETS DENTIST|3 KUNG FU HITS · C
 daphne|BLOOD MOON OVER BAYONNE/WIDOW OF WEEHAWKEN/THE CRAWLING LAUNDRY|3 HORROR HITS · NURSE ON DUTY
 new_rotterdam|SHERIFF OF PARAMUS/TURNPIKE NUNS/THE TOLL COLLECTOR|BALCONY OPEN · MOSTLY
 palisade|THE GIANT CLAM/BRAIN WON'T MOVE OUT/ACCOUNTANT WITH ONE FIST|3 FEATURES · SLEEP AT OWN RISK
+equality|ONE-LUNG BOXER OF NYACK/BULLETS DON'T TIP/NO PARKING ON SUNDAY|SECOND RUN · SAME BULLETS
+glee|THE NIGHT PLUMBER/OVERTIME AT THE OFFICE/HOUSE CALLS ONLY|ADULTS ONLY · NO REFUNDS
 '''
-# six more houses: id | name | sign | where
+# eight more houses: id | name | sign | where
 HOUSES = '''
 ballyhoo|The Ballyhoo|BALLYHOO|north side, corner of 7th Ave (plain 1930s front)
 little_valor|The Little Valor|LITTLE VALOR|north side, no. 207 (narrow)
@@ -261,6 +268,8 @@ madrigal|The Madrigal|MADRIGAL|north side, no. 213 (narrow)
 daphne|The Daphne|DAPHNE|north side, nos. 215 to 223, sharing the limestone front with The Cormorant
 new_rotterdam|The New Rotterdam|NEW ROTTERDAM|south side, no. 214 (grand 1903 house)
 palisade|The Palisade|PALISADE|south side, no. 254, near 8th Ave
+equality|The Equality|EQUALITY|south side, no. 234 (one bay, a gabled picture board over the marquee)
+glee|The Glee 42nd|GLEE 42ND|south side, nos. 244 to 248, one double marquee with the Rococo Burlesk; text only, no pictures
 '''
 # side.marquee_letters: the message the player picks | menu text | rows
 MESSAGES = '''
@@ -300,6 +309,11 @@ ritmo_discos|Discos Ritmo Alto|record shop|DISCOS RITMO ALTO · SALSA|LO ÚLTIMO
 scratch_n_save|Scratch 'n' Save|record shop|SCRATCH 'N' SAVE · USED RECORDS|LPs $1.50/B SIDES ARE NOBODY'S FAULT
 spindle_hole|The Spindle|record shop|THE SPINDLE · 8-TRACKS · TAPES|8-TRACKS $4.95/THEY CLICK. THEY ALL CLICK
 hotel_fennimont|Hotel Fennimont|hotel|HOTEL FENNIMONT · ROOMS|WEEKLY RATES/HOURLY REGRETS
+hobarts_museum|Hobart's Museum|museum|HOBART'S MUSEUM · WONDERS BELOW|THE FLEAS HAVE RETIRED/THE SIGN HAS NOT
+rococo_burlesk|Rococo Burlesk|burlesque house|ROCOCO BURLESK · 5 SHOWS DAILY|LIVE ON STAGE/THE BAND IS ON TAPE
+teletrack_42nd|Teletrack, 42nd Street|betting office|TELETRACK · 42ND ST BRANCH|HORSES BY WIRE/REGRETS IN PERSON
+back_issue_books|Back Issue Books|bookshop|BACK ISSUE BOOKS · MAGAZINES|BROWSING 50¢/MEANING TO IS FREE
+frugal_savings|Frugal Savings Bank|closed bank|FRUGAL SAVINGS BANK|THIS OFFICE IS CLOSED/THE MONEY LEFT FIRST
 gristlocks_grill|Gristlock's Grill|grill|GRISTLOCK'S GRILL · STEAKS|SIRLOIN $2.95/KNIFE ON REQUEST
 '''
 # id | room | kind | where | w x h m | lines | when | hand
@@ -626,7 +640,7 @@ OUT = {
  'signs_fifth.json': dict(_note=NOTE + 'Fifth and Madison Aves and E 31st St. `sign` is the name over the shop, 16 characters or fewer; `window` is a small card in the window. The department store from Fifth to Madison, 34th to 35th, is B. Alderman & Co. (brands.json).', shops=fifth),
  'signs_tenderloin.json': dict(_note=NOTE + 'W 27th to W 33rd. `storefront` goes over the window; `wallSign` is painted high on brick, first line largest. style: wall (fresh paint), ghost (faded, 1920s to 1940s), awning, neon. Exact building is the exteriors team\'s choice within `block` (avenues; streets for Broadway). Joke lines are small print.', shops=shops),
  'signs_garment.json': dict(_note=NOTE + 'W 35th to W 40th, 6th to 9th Aves. Same fields as signs_tenderloin.json. Upper-floor houses go on windows, door directories and walls. The wall sign\'s last line is the sign painter\'s joke; set it small. `repeat`: a plain neighborhood shop that may stand more than once, at least three blocks from its twin; `block` is empty, `street` is an area, and the exteriors of other districts may use it too. `windowCards`: its trade in window_cards.json.', shops=garment),
- 'signs_deuce.json': dict(_note=NOTE + 'W 42nd St, 7th to 8th Aves. Films are for marquees and one-sheets; nothing explicit, posters show no nudity. The six existing titles (Hot Asphalt, The Brass Fist of Canal Street, Blood Moon Over Bayonne, Switchyard, Pier Seventeen, Night Rate) stay. `houses`: six more theaters. `marqueeMessages`: the player\'s choice at the end of side.marquee_letters (`choice` is the menu text; empty `rows` = a blank board). Never put PIER SEVENTEEN on the Velvet Moon before side_screening.', films=films, blockSign=BLOCK, houses=houses, marquees=marq, marqueeMessages=messages, buildings=stores, storefronts=deuce),
+ 'signs_deuce.json': dict(_note=NOTE + 'W 42nd St, 7th to 8th Aves. Films are for marquees and one-sheets; nothing explicit, posters show no nudity. The six existing titles (Hot Asphalt, The Brass Fist of Canal Street, Blood Moon Over Bayonne, Switchyard, Pier Seventeen, Night Rate) stay. `houses`: eight more theaters. `marqueeMessages`: the player\'s choice at the end of side.marquee_letters (`choice` is the menu text; empty `rows` = a blank board). Never put PIER SEVENTEEN on the Velvet Moon before side_screening.', films=films, blockSign=BLOCK, houses=houses, marquees=marq, marqueeMessages=messages, buildings=stores, storefronts=deuce),
  'room_papers.json': dict(_note=NOTE + 'Papers for the Corwin and the other story rooms: notices, racing forms and newspaper inside pages. A front page belongs to newspapers.json; the inside pages here fit any issue. Finished art in assets/prompts/sources/interiors.json keeps its own text; these add to it. `when`: mission window, or always. `hand`: who wrote it or how it is printed. Korean lines need a native reader before release. Prices are 1974 estimates.', papers=papers),
 }
 err = []

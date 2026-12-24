@@ -572,6 +572,13 @@
     "l2": "npc.office_cleaner"
    }
   },
+  "dlg.amb_next_cardiac_fare": {
+   "to": {
+    "l1": "npc.cab_driver",
+    "l2": "npc.stoop_wife",
+    "l3": "npc.cab_driver"
+   }
+  },
   "dlg.amb_next_cold_room": {
    "to": {
     "l1": "npc.night_watchman",
@@ -602,6 +609,13 @@
     "l1": "npc.passerby_witness",
     "l2": "npc.sro_resident",
     "l3": "npc.passerby_witness"
+   }
+  },
+  "dlg.amb_next_eleven_minutes": {
+   "to": {
+    "l1": "npc.shopper",
+    "l2": "npc.garment_cutter",
+    "l3": "npc.shopper"
    }
   },
   "dlg.amb_next_exposure": {
@@ -643,6 +657,14 @@
     "l2": "other"
    }
   },
+  "dlg.amb_next_four_pianos": {
+   "to": {
+    "l1": "npc.stoop_husband",
+    "l2": "npc.stoop_wife",
+    "l3": "npc.stoop_husband",
+    "l4": "npc.stoop_wife"
+   }
+  },
   "dlg.amb_next_hack": {
    "to": {
     "l1": "other",
@@ -669,6 +691,13 @@
     "l2": "npc.passerby_witness"
    }
   },
+  "dlg.amb_next_mayonnaise": {
+   "to": {
+    "l1": "npc.shopper",
+    "l2": "npc.garment_cutter",
+    "l3": "npc.shopper"
+   }
+  },
   "dlg.amb_next_officer_1": {
    "to": {
     "l1": "npc.stoop_husband",
@@ -680,6 +709,13 @@
     "l1": "npc.passerby_witness",
     "l2": "npc.cab_driver",
     "l3": "npc.passerby_witness"
+   }
+  },
+  "dlg.amb_next_projectionist": {
+   "to": {
+    "l1": "npc.evening_commuter",
+    "l2": "npc.deuce_crowd",
+    "l3": "npc.evening_commuter"
    }
   },
   "dlg.amb_next_rewiring": {
@@ -746,6 +782,13 @@
     "l1": "other",
     "l2": "other",
     "l3": "other"
+   }
+  },
+  "dlg.amb_next_two_sides": {
+   "to": {
+    "l1": "npc.stoop_husband",
+    "l2": "npc.chelsea_stoop",
+    "l3": "npc.stoop_husband"
    }
   },
   "dlg.amb_street_arcade_boarded": {
@@ -1180,6 +1223,192 @@
    "to": {
     "l1": "other",
     "l2": "other"
+   }
+  },
+  "dlg.amb_street_lost_aldermans": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_lost_automat": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_lost_booth": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_lost_cloth": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_lost_cutdown": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_lost_doublebill": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_lost_elevator": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_lost_flowers": {
+   "to": {
+    "l1": "npc.flower_truck_driver",
+    "l2": "npc.florist_wholesaler"
+   }
+  },
+  "dlg.amb_street_lost_freight": {
+   "to": {
+    "l1": "npc.truck_driver",
+    "l2": "npc.rail_buff",
+    "l3": "npc.truck_driver"
+   }
+  },
+  "dlg.amb_street_lost_fumbels": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_lost_furs": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_lost_highway": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_lost_hotel": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_lost_jobs": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_lost_liner": {
+   "to": {
+    "l1": "npc.holiday_stroller",
+    "l2": "npc.cab_fare_tourist",
+    "l3": "npc.holiday_stroller"
+   }
+  },
+  "dlg.amb_street_lost_lot": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_lost_magazines": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_lost_model": {
+   "to": {
+    "l1": "npc.garment_cutter",
+    "l2": "npc.office_lunch_crowd",
+    "l3": "npc.garment_cutter"
+   }
+  },
+  "dlg.amb_street_lost_operator": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_lost_printers": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_lost_quiet": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_lost_rooms": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_lost_sausage": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_lost_snapshots": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_lost_tokens": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_lost_towers": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_lost_wire": {
+   "to": {
+    "l1": "npc.office_lunch_crowd",
+    "l2": "npc.evening_commuter",
+    "l3": "npc.office_lunch_crowd"
+   }
+  },
+  "dlg.amb_street_lost_yorkroom": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
    }
   },
   "dlg.amb_street_ms_actuary": {
@@ -1804,6 +2033,12 @@
    }
   },
   "dlg.food_talk_pan": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.food_talk_porterhouse": {
    "to": {
     "l1": "other",
     "l2": "other"
@@ -3484,6 +3719,13 @@
     "l2": "npc.night_reader"
    }
   },
+  "dlg.room_corwin_lobby_carried": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
   "dlg.room_corwin_lobby_crossword": {
    "to": {
     "l1": "npc.sro_resident",
@@ -3587,6 +3829,14 @@
    "to": {
     "l1": "npc.wholesaler",
     "l2": "npc.importer"
+   }
+  },
+  "dlg.room_shamrock_rail_knock": {
+   "to": {
+    "l1": "npc.barman",
+    "l2": "npc.hotel_bar_regular",
+    "l3": "npc.barman",
+    "l4": "npc.hotel_bar_regular"
    }
   },
   "dlg.side_brownout_relief_1": {
@@ -3762,7 +4012,8 @@
   "dlg.side_collections_marked_2": {
    "to": {
     "l1": "char.teddy_arce",
-    "l2": "char.anna_moretti"
+    "l2": "char.anna_moretti",
+    "l3": "char.teddy_arce"
    }
   },
   "dlg.side_collections_marked_3": {
@@ -3780,23 +4031,27 @@
   "dlg.side_corner_pocket_1": {
    "to": {
     "l1": "npc.hotel_bar_regular",
-    "l2": "npc.arcade_patron"
+    "l2": "npc.arcade_patron",
+    "l3": "npc.arcade_patron"
    }
   },
   "dlg.side_corner_pocket_2": {
    "to": {
-    "l1": "player"
+    "l1": "npc.hotel_bar_regular",
+    "l2": "npc.arcade_patron"
    }
   },
   "dlg.side_desk_requests_1": {
    "to": {
     "l1": "char.teddy_arce",
+    "l1b": "char.teddy_arce",
     "l2": "npc.sro_resident"
    }
   },
   "dlg.side_desk_requests_2": {
    "to": {
-    "l1": "player"
+    "l1": "player",
+    "l2": "player"
    }
   },
   "dlg.side_eleven_minutes_1": {
@@ -3830,7 +4085,8 @@
   "dlg.side_fence_wants_1": {
    "to": {
     "l1": "player",
-    "l2": "player"
+    "l2": "player",
+    "l3": "player"
    }
   },
   "dlg.side_fence_wants_2": {
@@ -3982,7 +4238,9 @@
   },
   "dlg.side_last_train_1": {
    "to": {
-    "l1": "player"
+    "l1": "player",
+    "l2": "player",
+    "l3": "player"
    }
   },
   "dlg.side_last_train_2": {
@@ -4110,11 +4368,14 @@
   "dlg.side_numbers_runner_1": {
    "to": {
     "l1": "player",
+    "l1b": "player",
     "l2": "player"
    }
   },
   "dlg.side_numbers_runner_2": {
    "to": {
+    "l0a": "player",
+    "l0b": "player",
     "l1": "player"
    }
   },
@@ -4468,11 +4729,14 @@
   "dlg.side_stunt_1": {
    "to": {
     "l1": "player",
+    "l1b": "player",
     "l2": "player"
    }
   },
   "dlg.side_stunt_2": {
    "to": {
+    "l0a": "player",
+    "l0b": "player",
     "l1": "player"
    }
   },
@@ -4508,11 +4772,15 @@
   "dlg.side_telegrams_1": {
    "to": {
     "l1": "player",
-    "l2": "player"
+    "l2": "player",
+    "l3": "player"
    }
   },
   "dlg.side_telegrams_2": {
    "to": {
+    "l0a": "player",
+    "l0b": "player",
+    "l0c": "player",
     "l1": "player"
    }
   },
@@ -4576,12 +4844,14 @@
   "dlg.side_ticker_1": {
    "to": {
     "l1": "player",
-    "l2": "player"
+    "l2": "player",
+    "l3": "player"
    }
   },
   "dlg.side_ticker_2": {
    "to": {
     "l1": "char.delphine_moore",
+    "l1b": "char.delphine_moore",
     "l2": "npc.ticker_editor"
    }
   },

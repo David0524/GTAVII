@@ -32,13 +32,13 @@ async function walk(o: { ending: number; pick: number; idleDays?: number; start?
     player: () => p, clock: () => ({ minutes: worldClock.minutes, date: worldClock.date }), state: () => st, loadDialogue: async (id) => { script = id; return lines(id); }, say: async () => { advance(1); },
     choose: async (_t, c) => { const k = Math.min(script === 'dlg.m29_choice' ? o.ending : o.pick, c.length - 1); return String(c[k].disabled ? c.findIndex((x) => !x.disabled) : k); },
     objective: () => {}, notify: () => {}, discover: () => {}, missionEnd: (e) => { if (e.result === 'failed') out.stuck ??= `failed: ${e.reason}`; }, addMoney: () => {}, money: () => 1e7, payLead: (l, c) => out.pay.set(l, (out.pay.get(l) ?? 0) + c), giveItem: (i) => { out.items.push(i); return true; },
-    waitTo: (t) => { const m = +t.slice(0, 2) * 60 + +t.slice(3); advance((m - worldClock.minutes + 1440) % 1440); }, setDate: (d) => { worldClock.date = d; }, switchLead: async (lead) => { p.lead = lead; out.leads.push(lead); return true; },
+    waitTo: (t) => { const m = +t.slice(0, 2) * 60 + +t.slice(3); advance((m - worldClock.minutes + 1440) % 1440); }, setDate: (d) => { if (d > worldClock.date) worldClock.date = d; }, switchLead: async (lead) => { p.lead = lead; out.leads.push(lead); return true; },
     placeMissionVehicle: (r) => r, missionVehicle: () => ({ x: p.x, z: p.z, state: 'ok' }), combatBegin: () => true, combatState: () => ({ done: true, failed: null }), witnessBegin: () => true, witnessOutcome: () => 'stopped', systemBegin: () => true, systemState: () => ({ done: true, failed: null }),
   };
   const warn = console.warn; console.warn = () => {};
   try {
     const rt = new MissionRuntime(host, places, new Map(MAIN.map((m) => [m.id, structuredClone(m)])), interiors, recs);
-    const pass = (minutes: number) => { worldClock.nextPinnedDate = rt.pinnedDate(); advance(minutes); };
+    const pass = (minutes: number) => advance(minutes);
     const go = (ref?: string) => { const w = ref ? rt.resolve(ref) : null; if (w) { p.x = w.x; p.z = w.z; } p.interior = null; p.where = undefined; if (ref?.startsWith('interior.')) { p.interior = 'hero'; p.where = { ids: [ref], units: [] }; } };
     worldClock.date = o.date ?? '1974-06-21'; setTime('20:15');
     for (let guard = 0; guard < MAIN.length + 5; guard++) {
@@ -60,6 +60,7 @@ async function walk(o: { ending: number; pick: number; idleDays?: number; start?
         }
         if (!['dialogue', 'enter_interior', 'switch_to', 'enter_vehicle'].includes(x.type) && !(x.type === 'wait' && x.until)) { const at = x.route ? x.route[a.leg ?? 0] : x.to ?? x.at ?? x.marker ?? x.herd?.to; if (at) go(at); }
         const told = (a as { said?: string }).said; if (told?.startsWith('interior.') && !p.where?.ids.includes(told)) { p.inCar = false; go(told); } // "Go into the Corwin": he does
+        rt.useDone(); // "throw the main switch": he does
         rt.update(0.5); pass(0.25); await turn();
       }
       if (rt.active) { out.stuck = `${m.id} ${rt.active.def.objectives[rt.active.idx].id} (${rt.active.def.objectives[rt.active.idx].type}) never finishes`; break; }
@@ -67,7 +68,7 @@ async function walk(o: { ending: number; pick: number; idleDays?: number; start?
       out.order.push(m.id); void clockDate;
       if (o.idleDays) pass(o.idleDays * 1440);
     }
-  } finally { console.warn = warn; worldClock.nextPinnedDate = null; }
+  } finally { console.warn = warn; }
   return out;
 }
 
@@ -86,7 +87,7 @@ test('every ending: all 32 main missions begin and finish, in order', async () =
   }
 });
 
-test('days of idling between missions lose nothing: the calendar waits for the story', async () => {
+test('days of idling between missions lose nothing: the calendar runs on, and the story\'s jobs wait', async () => {
   for (const idleDays of [3, 40]) { const w = await walk({ ending: 2, pick: 0, idleDays }); assert.equal(w.stuck, null, `${idleDays} idle days`); assert.equal(w.order.length, 32); }
 });
 

@@ -2228,8 +2228,31 @@
         {
           "who": "char.bernard_ostrow",
           "spot": "on the sidewalk barefoot with a typewriter",
+          "pose": "fold_arms",
+          "faces": "player",
+          "carries": [
+            "typewriter"
+          ]
+        },
+        {
+          "who": "char.walter_hollis",
+          "spot": "on the sidewalk in his undershirt",
           "pose": "stand",
-          "faces": "player"
+          "faces": "player",
+          "carries": [
+            "table_radio",
+            "hot_plate"
+          ]
+        },
+        {
+          "who": "npc.sro_resident",
+          "spot": "on the sidewalk",
+          "pose": "stand",
+          "faces": "player",
+          "carries": [
+            "birdcage",
+            "suit_hanger"
+          ]
         }
       ],
       "placeNotEntered": true,
@@ -2704,6 +2727,7 @@
       "lead": "char.delphine_moore",
       "place": "interior.hanyang_house",
       "mode": "live",
+      "lead_slot": "kye_guest",
       "people": [
         {
           "who": "char.mi_sook_baek",
@@ -2712,8 +2736,7 @@
           "faces": "player"
         }
       ],
-      "placeNotEntered": true,
-      "lead_slot": "kye_guest"
+      "placeNotEntered": true
     },
     {
       "mission": "mission.labor_day",

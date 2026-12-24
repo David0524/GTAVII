@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_lost_wire",
+  "context": "Strangers with a transistor radio, the day a man walked between the towers.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.evening_commuter",
+      "emotion": "amazed",
+      "text": "A fella walked across. On a wire. Between the towers. I was on the ferry. I saw a dot.",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.office_lunch_crowd",
+      "emotion": "practical",
+      "text": "What did he want?",
+      "voice": "woman",
+      "age": "adult",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.evening_commuter",
+      "emotion": "amazed",
+      "text": "That's it. Nothing. He lay down on it. Forty-five minutes and he wanted nothing.",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    }
+  ]
+}

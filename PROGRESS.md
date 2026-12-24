@@ -917,3 +917,11 @@ head, interiors 4e643776. 9F bed: not reproducible on current code (inside → r
 - **Cars no longer blink out as they come near.** The detailed double took a passing car's place after a set number of frames, whether or not the build budget had let it be built: a shadow without a car until its turn came, 20 frames and more here. It now waits until it has been drawn whole (`staged` in buildBudget.ts). A checker had reported cars missing on 9.4.2 and engine put it down to the checker: that was wrong.
 - **Two patches of the 15x series** (4ea8d3b67): shop plugs upload only when they change (0001), seven savings in game logic (0004, fitted to the crowd's new near ring). 0002 waits for its pictures, 0003 (replay, off by default) for 0002.
 - Tests: 652, 650 pass, 0 fail, 2 TODO.
+
+## 9.4.4 (2026-12-24): the light step, behind `?look=hdr`
+- **Day:** sun half as strong again, exposure at high sun 1.8 times as wide, deep shade lifted before the tone curve (0.7, knee 0.03), contrast 1.1, saturation 1.25. **Bloom 0.05**, only what the eye itself scatters. Mercury lamps in their true color.
+- The film's passes (grade, grain, vignette, halation) are not built at all in this look. Glow is one chain for bloom and halation (`src/render/glow.ts`).
+- Switches for boards: `?noon= ?lift= ?sun= ?contrast=`.
+- Pictures: `shots/hdr_light_day.jpg` (13:00, High, WebGL2; film left, HDR right). Honest: the film look at 1 PM reads as dusk; the HDR one as day. Fronts in full shade under a dark cornice are still near black.
+- **Film stays the default** until the look critic picks. **Open:** no good night picture (a bus stood in front of the camera), WebGPU not looked at, eye adaptation and the critic's `true-color.patch` need the baked light and weather's haze from the integration branch.
+- Tests: 656, 654 pass, 0 fail, 2 TODO.

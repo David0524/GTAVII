@@ -9,6 +9,12 @@
       "text": "You beat the press car! Page four. How do you spell your name?"
     },
     {
+      "id": "l1b",
+      "speaker": "npc.ticker_editor",
+      "emotion": "rapid",
+      "text": "The parrot goes to page nine. They'll be sore downstairs. They liked the parrot."
+    },
+    {
       "id": "l2",
       "speaker": "char.delphine_moore",
       "emotion": "dry",

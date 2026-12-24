@@ -204,8 +204,8 @@ s("dlg.side_three_am_phone_2", "A payphone on the corner of W 36th & 9th rings w
   ("npc.office_cleaner", "tired", "(Payphone) Go to bed. One of us should."))
 s("dlg.side_locksmith_2", "Inside the flat (Teddy).", (T, "inner", "Three locks inside the bedroom door. Not to keep people out. To keep something in."), (T, "inner", "A box of letters. Not mine to read. Hers."))
 s("dlg.side_lost_tourists_1", "A couple from Ohio with a folded map, Herald Square.", ("npc.cab_fare_tourist", "lost", "Excuse me! The Empire State Building? The map says it's here. Here is very big."),
-  ch(("Two blocks up, east side of Fifth.", "l_r"), ("Look up.", "l_u"), ("Take the subway. Any one.", "l_w")),
-  {"id": "l_r", "speaker": "npc.cab_fare_tourist", "emotion": "happy", "text": "Two blocks up, east side of Fifth. Thank you! New Yorkers are nice!", "goto": "l_e"},
+  ch(("Two long blocks that way, on Fifth.", "l_r"), ("Look up.", "l_u"), ("Take the subway. Any one.", "l_w")),
+  {"id": "l_r", "speaker": "npc.cab_fare_tourist", "emotion": "happy", "text": "Two long blocks. Thank you! New Yorkers are nice!", "goto": "l_e"},
   {"id": "l_u", "speaker": "npc.cab_fare_tourist", "emotion": "startled", "text": "Oh! Oh, there it is. It's right there. I feel foolish. Thank you.", "goto": "l_e"},
   {"id": "l_w", "speaker": "npc.cab_fare_tourist", "emotion": "doubtful", "text": "Any one? Okay… we'll write to the paper about this.", "goto": "l_e"},
   {"id": "l_e", "speaker": "npc.cab_fare_tourist", "emotion": "warm", "text": "Norman, say thank you to the nice… person."})

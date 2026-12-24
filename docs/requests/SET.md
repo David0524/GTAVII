@@ -3,6 +3,19 @@
 One set for everybody who plays missions. Gameplay keeps it: send shared-code changes as small patches, do not commit here.
 A new set is a new row at the top; nothing is rebased, so `git merge origin/claude/gameplay-74-set` is enough.
 
+## Set 8, 25 December: enemies who hurt, a guard, police who come in
+
+- **Fights (playtest B24).** Nobody is afraid without a reason, and nobody is frightened by his own shots: the muggers went behind a parked car and back for three minutes, the stick-up man gave up after a slap. A hold-up ends by itself in M1 too (35 s, 20 s elsewhere; blows at the air shorten it). Nobody fires through a partner. `tests/fightsHurt.test.ts`: every fight of M1 to M4 and of the small jobs, a player who does nothing, at 60, 20, 10 and 5 frames a second.
+- **Guard and step aside.** Without a gun the aim button is the guard (mission play 3), jump in a fist fight is a step out of the way, and there is a help card for both. Until now nobody could block in the game. The wall costs a lead a third of a slam.
+- **Police** come in by the street door of the place they were told about, look about, go up to him or leave; no case goes cold before that.
+- **Clock and calendar always run on.** The story's jobs wait for the player; `worldClock.nextPinnedDate` is gone.
+- **M1:** Mayhew stops when the player leaves the walk, says four lines and goes on alone (`stray`). The first picture of the game is clear of the column. No vendor on the first ground.
+- **Talks:** light on the speaker's face in play too (the films' lights); who sits is seen from standing height, over what is on the desk; the lens stays on his side of shop glass (playtest); a voice on the telephone is nobody in the room, so the caller's own face is shown; cuts run by the real clock.
+- **Street:** the sim's people react (its 8f3c1a3ca, f1acd60db, b2e3cbbe0, 4917aca63), the phoned cab comes, and the dispatcher says when none can. Two bystanders talk about it afterwards (`content/after_talk.json`). Running into people is one complaint, not an assault. `lanes.bin` is rebuilt from this set's own streets.
+- A drive is saved too. Random events can have a day or a range of days (`when.date`, `when.dateRange`).
+- From others: mission play 1 (a051958b0: the car camera from 5 m up, since set 7, is mended), 2 (09816235a), 3 (171332835), narrative 2f4e24070, UI 4fa0a02cf (not yet its merge of integration, 238dc180d and later), interiors fc295417f, engine 96d9fc5e6, playtest 86f12065d.
+- Checked: 1329 of 1330 tests (left: the shirt 11 mm through a suit), 138 of 141 rooms and 161 of 170 street scenes without a fault. Not yet played.
+
 ## Set 7, 24 December: engine 9.4.2 and everybody's newest work
 
 - Engine 9.4.2 (60d39b9a3) is in. Its headless-cast and seated-shot changes sit beside the talk camera; nothing of either was dropped.

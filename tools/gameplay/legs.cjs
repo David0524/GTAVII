@@ -93,7 +93,7 @@ module.exports = function legs({ p, ev, sleep, gameT, tap, draw, stopped = null,
     const w = await walkTo({ x: bank.x, z: bank.z }, { radius: 0.7, budget: 90, run: false, route: false }); if (!w.ok) return { ok: false, why: `elevator doors: ${w.why}` };
     for (let i = 0; i < 6 && !(await ev(() => window.__T74.elevators?.prompt?.() ?? null)); i++) await sleep(500);
     await tap('KeyE'); await sleep(1200);
-    if (bank.n > 2) { const ok = await ev((l) => { const b = [...document.querySelectorAll('.u-choices .ch-btn')].find((x) => x.textContent.trim().replace(/^\d+\.?\s*/, '') === l || x.textContent.trim().endsWith(l)); if (b) b.click(); return !!b; }, bank.label); if (!ok) return { ok: false, why: `floor ${bank.label} not offered` }; }
+    if (bank.n > 2) { let ok = false; for (let k = 0; k < 16 && !ok; k++) { if (k) await sleep(700); ok = await ev((l) => { const b = [...document.querySelectorAll('.u-choices .ch-btn')].find((x) => x.textContent.trim().replace(/^\d+\.?\s*/, '') === l || x.textContent.trim().endsWith(l)); if (b) b.click(); return !!b; }, bank.label); } if (!ok) return { ok: false, why: `floor ${bank.label} not offered` }; }
     for (let k = 0; k < 40; k++) { await sleep(500); if (Math.abs((await where()).y - bank.toY) < 1.2 && !(await ev(() => !!window.__T74.elevators?.busy))) return { ok: true, note: `elevator to ${bank.label}; ` }; }
     return { ok: false, why: 'the elevator did not arrive' };
   };
@@ -224,7 +224,7 @@ module.exports = function legs({ p, ev, sleep, gameT, tap, draw, stopped = null,
   /** A fist fight: up to the nearest of them and V until nobody is standing. */
   const aim = () => ev(() => { Object.assign(window.__pilot, { on: true, target: window.__foe, radius: 0.1, moved: 0, done: false, turnUntil: 0, side: 1, useRoute: false, pts: null, street: null }); });
   const fight = async ({ budget = 150, stop, snap } = {}) => {
-    await install(); await draw(false); const g0 = await gameT(); let blows = 0, shots = 0, seen = false, held = false, hp = null, dud = 0, gunOff = false;
+    await install(); await draw(false); const g0 = await gameT(); let blows = 0, shots = 0, guards = 0, seen = false, held = false, hp = null, dud = 0, gunOff = false;
     // every blow and shot that lands, both ways, with who stood where: a lost fight says why
     await ev(() => { const g = window.__T74.gameplay.g, F = (window.__blows = { t0: g.time, list: [] }), xyz = (q) => q.map((v) => v.toFixed(1)).join(','), Q = window.__T74.player.pos; F.list.push(`start: he ${xyz([Q.x, Q.y, Q.z])} health ${Math.round(g.hud().hp)}; ${[...g.ai.agents.values()].filter((a) => a.alive).map((a) => `${a.id.split('.').slice(-2).join('.')} ${xyz(a.pos)} ${a.gun?.def?.id ?? a.melee ?? ''}`).join('; ')}`); if (window.__blowsOn) return; window.__blowsOn = true; const at = (id) => { const a = g.ai.agents.get(id), P = window.__T74.player.pos; return a ? `${Math.hypot(a.pos[0] - P.x, a.pos[2] - P.z).toFixed(1)}m${(a.pos[1] - P.y).toFixed(1)}up` : ''; };
       g.on('hit', (e) => { const L = window.__blows, me = e.target === 'player'; if (L.list.length < 80) L.list.push(`${(g.time - L.t0).toFixed(1)} ${me ? `<- ${Math.round(e.damage)} ${e.region ?? ''}${e.blocked ? ' blocked' : ''} ${at(e.shooter)}` : `-> ${Math.round(e.damage)}${e.killed ? ' OUT' : ''} ${at(e.target)}`}`); }); });
@@ -233,11 +233,13 @@ module.exports = function legs({ p, ev, sleep, gameT, tap, draw, stopped = null,
     // The buttons go to the game's own canvas, the biggest: the first one in the page is the map's, and 352 pulls of the trigger never fired a round (M21)
     const btn = (type, button) => ev(([t, b]) => { const c = [...document.querySelectorAll('canvas')].sort((u, v) => v.clientWidth * v.clientHeight - u.clientWidth * u.clientHeight)[0]; c.dispatchEvent(new MouseEvent(t, { button: b, bubbles: true, cancelable: true })); }, [type, button]);
     const mouse = async (on) => { if (on === held) return; held = on; if (on) { await ev(() => { const c = [...document.querySelectorAll('canvas')].sort((u, v) => v.clientWidth * v.clientHeight - u.clientWidth * u.clientHeight)[0]; Object.defineProperty(document, 'pointerLockElement', { configurable: true, get: () => c }); }); await btn('mousedown', 2); } else { await btn('mouseup', 0); await btn('mouseup', 2); await ev(() => { delete document.pointerLockElement; }); } };
-    const done = async (r) => ({ ...r, s: Math.round((await gameT()) - g0), blows, shots, hp, log: await ev(() => window.__blows?.list.join(' | ')) });
+    const done = async (r) => ({ ...r, s: Math.round((await gameT()) - g0), blows, shots, guards, hp, log: await ev(() => window.__blows?.list.join(' | ')) });
     try { while ((await gameT()) - g0 < budget) {
       if (await stop()) { await mouse(false); const away = await putAway(); return done({ ok: true, away }); }
       const q = await ev(() => { const T = window.__T74, f = window.__foe(), P = T.player.pos, h = T.gameplay.g.hud(); if (!f) return { d: null, hp: Math.round(h.hp) }; const dx = f.x - P.x, dz = f.z - P.z, d = Math.hypot(dx, dz) || 1e-6, L = Math.hypot(d, f.y - P.y); return { d, hp: Math.round(h.hp), gun: h.loaded !== null, loaded: h.loaded ?? 0, reserve: h.reserve ?? 0, busy: !!h.reloading, sees: d < 3 || T.physics.ray(P.x, P.y + 1.5, P.z, dx / L, (f.y - P.y) / L, dz / L, Math.max(0.1, L - 1.2), T.player.collider) === null }; });
-      if (!q || q.__err) continue; hp = q.hp; const d = q.d; if (d === null) { await sleep(300); continue; }
+      if (!q || q.__err) continue; hp = q.hp; const d = q.d;
+      // a big swing on its way: the guard up till it has come, as anybody would who sees it (a man winds up 0.7 s)
+      if (!q.gun && d !== null && d < 2.6 && (await ev(() => { const g = window.__T74.gameplay.g, P = window.__T74.player.pos; for (const a of g.ai.agents.values()) { const f = g.melee.fighters.get(a.id); if (a.alive && f && f.state === 'windup' && f.attack === 'heavy' && Math.hypot(a.pos[0] - P.x, a.pos[2] - P.z) < 2.6) return true; } return false; })) === true) { await aim(); await mouse(true); guards++; await sleep(650); await mouse(false); continue; } if (d === null) { await sleep(300); continue; }
       if (snap && !seen && blows + shots >= 2) { seen = true; await snap(); continue; } // when it is on: nobody stands still for his picture with two men on him
       if (q.gun && !gunOff && q.loaded + q.reserve > 0) {
         if (q.busy) { await sleep(300); continue; } if (!q.loaded) { await mouse(false); await tap('KeyR'); await sleep(400); continue; }

@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_lost_cloth",
+  "context": "Two cutters looking up at the lofts.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.garment_cutter",
+      "emotion": "enjoying it",
+      "text": "Buttons on two, zippers on four, a pleater on six. You could come out of here dressed.",
+      "voice": "man",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.garment_cutter",
+      "emotion": "dry",
+      "text": "I went in for lunch once. I came out with a lining.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

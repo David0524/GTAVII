@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_lost_yorkroom",
+  "context": "Two salesmen outside the old hotel on the corner.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.garment_cutter",
+      "emotion": "practical",
+      "text": "You take a room, the bed goes out, forty coats go in. That's a showroom.",
+      "voice": "man",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.garment_cutter",
+      "emotion": "puzzled",
+      "text": "So where do you sleep?",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.garment_cutter",
+      "emotion": "content",
+      "text": "On a thirty-eight regular.",
+      "voice": "man",
+      "age": "older",
+      "part": "a"
+    }
+  ]
+}

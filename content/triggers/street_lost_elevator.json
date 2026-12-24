@@ -1,0 +1,29 @@
+{
+  "id": "trigger.street_lost_elevator",
+  "volume": {
+    "at": "5th Ave & W 34th St",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "17:00",
+      "18:30"
+    ],
+    "weather": [
+      "any"
+    ],
+    "days": "weekday"
+  },
+  "once": false,
+  "cooldownMin": 1440,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_lost_elevator",
+      "at": "5th Ave & W 34th St",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

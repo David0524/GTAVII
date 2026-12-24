@@ -1,0 +1,29 @@
+{
+  "id": "trigger.street_lost_yorkroom",
+  "volume": {
+    "at": "W 36th St & 7th Ave",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "17:30",
+      "20:00"
+    ],
+    "weather": [
+      "any"
+    ],
+    "days": "weekday"
+  },
+  "once": false,
+  "cooldownMin": 1440,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_lost_yorkroom",
+      "at": "W 36th St & 7th Ave",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

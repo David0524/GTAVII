@@ -461,13 +461,15 @@ export class Driving {
   /** who speaks to the player in his car, and from where the camera shows him (engine/sceneFrame carTalk); null: behind the car as ever */
   talk: { from: { x: number; y: number; z: number }; to: { x: number; y: number; z: number } } | null = null;
   private sizes = new WeakMap<object, { top: number; half: number }>();
-  /** how high and how long (half) he is, measured once on the body that is drawn */
+  /** how high and how long (half) he is, measured once on his solid body */
   private sizeOf(v: Vehicle) {
     let s = this.sizes.get(v); if (s) return s;
-    const box = new THREE.Box3(), b = new THREE.Box3(), inv = v.object.matrixWorld.clone().invert(), m = new THREE.Matrix4();
-    v.object.traverse((o) => { const g = (o as THREE.Mesh).geometry; if (!(o as THREE.Mesh).isMesh || !g || !o.visible) return; if (!g.boundingBox) g.computeBoundingBox(); if (g.boundingBox && !g.boundingBox.isEmpty()) box.union(b.copy(g.boundingBox).applyMatrix4(m.multiplyMatrices(inv, o.matrixWorld))); });
-    const spec = MODEL_BY_ID.get((v as unknown as { modelId?: string }).modelId ?? ''), ok = !box.isEmpty() && box.max.y < 6 && box.max.z < 9;
-    s = { top: Math.max(1.4, ok ? box.max.y : 0), half: Math.max(2, ok ? box.max.z : 0, (spec?.L ?? 0) / 2) }; if (ok) this.sizes.set(v, s); return s;
+    // from what is solid of him, not from what is drawn: since a car is one mesh (vehicles 353bc314) its bounds are far larger than the car, and the
+    // cab was driven looking down on its own roof from 5 m (M3 run 9)
+    let top = 0, half = 0; const solid = (v as unknown as { physics?: { colliders?: RAPIER.Collider[] } }).physics?.colliders ?? [], H = v.body.translation().y - v.object.position.y;
+    for (const c of solid) { const h = c.halfExtents?.(), t = c.translationWrtParent?.(); if (h && t) { top = Math.max(top, t.y + h.y + H); half = Math.max(half, Math.abs(t.z) + h.z); } }
+    const spec = MODEL_BY_ID.get((v as unknown as { modelId?: string }).modelId ?? ''), ok = top > 1 && top < 5 && half < 9;
+    s = { top: Math.max(1.4, ok ? top : 0), half: Math.max(2, ok ? half : 0, (spec?.L ?? 0) / 2) }; if (ok) this.sizes.set(v, s); return s;
   }
   private chase(dt: number, cam: THREE.PerspectiveCamera, v = this.car!.v) {
     const p = v.object.position;

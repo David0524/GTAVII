@@ -12,7 +12,10 @@ import { hiddenSpawn } from './state';
 import type { Ped, SimCore } from './state';
 
 /** One house, in the format of exteriors' content/exteriors/marquees.json (extra fields are ignored): the marquee over x0..x1 of the wall at wallZ; the line starts at the booth, or without one at line.x, and runs along the wall toward line.dir. */
-export interface Marquee { id: string; x0: number; x1: number; wallZ: number; side: 'north' | 'south'; booth: { x: number } | null; doors: { x: number }[]; line: { x: number; dir: '+x' | '-x' } }
+export interface Marquee { id: string; x0: number; x1: number; wallZ: number; side: 'north' | 'south'; booth: { x: number } | null; doors: { x: number }[]; line: { x: number; dir: '+x' | '-x' };
+  /** a line straight out from the wall (a ticket window on the street) and others at places of their own, instead of the marquee's; yaw 0 faces north */
+  at?: { x: number; z: number; yaw: number; act: string; line: number }[];
+  /** how busy at this minute (0: nobody); without it the movie houses' evening */ busy?: (minute: number) => number }
 /** exteriors 4's file as of d532ede5 (setMarquees takes a newer one) */
 export const MARQUEES: Marquee[] = [
   { id: 'house.ballyhoo', x0: -658.1, x1: -649.3, wallZ: -1568.16, side: 'north', booth: { x: -653.65 }, doors: [{ x: -655.62 }, { x: -653.65 }, { x: -651.68 }], line: { x: -653.65, dir: '+x' } },
@@ -26,6 +29,17 @@ export const MARQUEES: Marquee[] = [
   { id: 'house.gilded_lyre', x0: -769.74, x1: -758.54, wallZ: -1533.61, side: 'south', booth: { x: -764.14 }, doors: [{ x: -762.17 }, { x: -764.14 }, { x: -766.11 }], line: { x: -764.14, dir: '-x' } },
   { id: 'house.palisade', x0: -819.42, x1: -809.12, wallZ: -1529.45, side: 'south', booth: { x: -814.37 }, doors: [{ x: -812.4 }, { x: -814.37 }, { x: -816.34 }], line: { x: -814.37, dir: '-x' } },
 ];
+/** The Garden's street windows (exteriors 2): a customer at each, three to five behind them out toward the curb, a program
+ *  seller, scalpers at the edges. Busiest before the bell, 18:30-20:15; after 22:00 nobody. */
+const gardenBusy = (m: number) => (m < 17 * 60 || m >= 22 * 60 ? 0 : m < 18.5 * 60 ? 0.5 : m < 20.25 * 60 ? 1 : m < 21 * 60 ? 0.4 : 0.2);
+const gardenSide = (n: string, windows: number[], z: number, out: 1 | -1, seller: [number, number], scalpZ: number): Marquee[] => {
+  const toWall = out < 0 ? Math.PI : 0, away = out < 0 ? 0 : Math.PI, wallZ = z - out * 0.6; // (out -1: the line runs north, on W 33rd)
+  return [...windows.map((x, k): Marquee => ({ id: `garden.${n}.${k}`, x0: x - 0.5, x1: x + 0.5, wallZ, side: out > 0 ? 'north' : 'south', booth: null, doors: [], line: { x, dir: '+x' }, busy: gardenBusy,
+    at: Array.from({ length: 6 }, (_, i) => ({ x: x + (i ? (k % 2 ? -0.3 : 0.3) + ((i * 7 + k * 3) % 5 - 2) * 0.04 : 0), z: z + out * i * 0.84, yaw: toWall, act: 'queue', line: i })) })),
+  { id: `garden.${n}.sellers`, x0: seller[0] - 0.5, x1: seller[0] + 0.5, wallZ, side: out > 0 ? 'north' : 'south', booth: null, doors: [], line: { x: seller[0], dir: '+x' }, busy: gardenBusy,
+    at: [{ x: seller[0], z: seller[1], yaw: away, act: 'waitSomeone', line: -1 }, { x: -775, z: scalpZ, yaw: toWall, act: 'waitSomeone', line: -1 }, { x: -802, z: scalpZ, yaw: toWall, act: 'waitSomeone', line: -1 }] }];
+};
+export const GARDEN: Marquee[] = [...gardenSide('w33', [-781.7, -782.7, -794.9, -795.9], -810.4, -1, [-791.7, -813.3], -818), ...gardenSide('w31', [-781.7, -782.7, -794.9, -795.9], -678.4, 1, [-785.9, -675.5], -671)];
 const FROM = 18 * 60, TO = 2 * 60, R = 95, LINE = 0.8;
 interface Spot { x: number; z: number; yaw: number; act: string; /** place in the line (0: at the booth), or -1 */ line: number; /** the one they talk to (spot index) */ pair: number; ped: number; until: number; /** nobody new before */ free: number }
 interface House { m: Marquee; out: 1 | -1; edge: number; spots: Spot[]; want: number; serveT: number }
@@ -34,8 +48,8 @@ const tmp = [0, 0, 0, 0];
 export class Marquees {
   private houses: House[] | null = null; private next = 0; served = 0;
   private held = new Set<number>();
-  constructor(private S: SimCore, private list: Marquee[] = MARQUEES) { S.standing = this.held; }
-  set(list: Marquee[]) { this.clear(); this.list = list; this.houses = null; }
+  constructor(private S: SimCore, private list: Marquee[] = [...MARQUEES, ...GARDEN]) { S.standing = this.held; }
+  set(list: Marquee[]) { this.clear(); this.list = [...list, ...GARDEN]; this.houses = null; }
   has(id: number): boolean { return this.held.has(id); }
   get standing(): { id: string; line: number; about: number }[] {
     return (this.houses ?? []).map((h) => { let line = 0, about = 0; for (const s of h.spots) if (this.there(s)) { if (s.line >= 0) line++; else about++; } return { id: h.m.id, line, about }; });
@@ -60,6 +74,10 @@ export class Marquees {
         H.spots.push({ x: px, z: pz, yaw: atWall === (o > 0) ? Math.PI : 0, act, line, pair, ped: -1, until: 0, free: 0 }); // (yaw pi faces +z: from the north wall to the street)
         return H.spots.length - 1;
       };
+      if (m.at) {
+        for (const q of m.at) if (!inSolid(S, q.x, q.z)) H.spots.push({ ...q, pair: -1, ped: -1, until: 0, free: 0 }); else if (q.line >= 0) break;
+        if (H.spots.length) out.push(H); continue;
+      }
       // the line: the first at the booth and the others past the way in; without a booth all of it from line.x on
       const dir = m.line.dir === '+x' ? 1 : -1, end = dir > 0 ? m.x1 : m.x0, x1 = m.booth ? end + dir * 0.4 : m.line.x + dir * 1.2;
       for (let i = 0; i < 8; i++) { const k = put(i === 0 && m.booth ? m.booth.x : x1 + dir * (m.booth ? i - 1 : i) * LINE, true, 'queue', i); if (k < 0) break; H.spots[k].yaw = i === 0 && m.booth ? (o > 0 ? 0 : Math.PI) : dir > 0 ? Math.PI / 2 : -Math.PI / 2; }
@@ -81,13 +99,13 @@ export class Marquees {
 
   step() {
     const S = this.S; if (S.t < this.next) return; this.next = S.t + 0.25;
-    const open = S.minute >= FROM || S.minute < TO;
+    const open = S.minute >= 17 * 60 || S.minute < TO;
     if (!open && !this.held.size) return;
     if (!this.houses) { if (!this.list.some((m) => hyp((m.x0 + m.x1) / 2 - S.focus.x, m.wallZ - S.focus.z) < R + 60)) return; this.houses = this.build(); }
     const scale = Math.min(1, S.maxPeds / 400), first = S.t < 3, h = S.minute < TO ? S.minute + 1440 : S.minute;
-    const busy = h < 19 * 60 ? 0.65 : h < 23.5 * 60 ? 1 : h < 25 * 60 ? 0.75 : 0.5; let hires = first ? 200 : 2;
+    const evening = h < 19 * 60 ? 0.65 : h < 23.5 * 60 ? 1 : h < 25 * 60 ? 0.75 : 0.5; let hires = first ? 200 : 2;
     for (const H of this.houses) {
-      const d = hyp((H.m.x0 + H.m.x1) / 2 - S.focus.x, H.m.wallZ - S.focus.z), on = open && d < R;
+      const d = hyp((H.m.x0 + H.m.x1) / 2 - S.focus.x, H.m.wallZ - S.focus.z), busy = H.m.busy ? H.m.busy(S.minute) : S.minute >= FROM || S.minute < TO ? evening : 0, on = busy > 0 && d < R;
       // how long the line is just now: 4 to 8, another every ten minutes
       const len = Math.round((4 + ((Math.floor(h / 10) * 7 + H.m.id.length * 3) % 5)) * busy * Math.max(0.6, scale));
       let k = -1;
@@ -133,8 +151,9 @@ export class Marquees {
     for (let i = 0; i + 1 < L.length; i++) if (L[i].ped < 0 && L[i + 1].ped >= 0 && this.there(L[i + 1])) { const p = this.ped(L[i + 1])!; L[i].ped = p.id; L[i].free = 0; L[i + 1].ped = -1; L[i + 1].free = S.t + 3; goFree(p, L[i].x, L[i].z, 'marquee'); return; } // (one steps up at a time)
     if (!this.there(L[0])) { H.serveT = S.t + 14 + (H.m.id.length * 5 + Math.floor(S.t)) % 26; return; }
     if (S.t < H.serveT || L[1]?.ped < 0) return;
-    const p = this.ped(L[0])!; this.held.delete(p.id); L[0].ped = -1; this.served++;
+    const p = this.ped(L[0])!; this.held.delete(p.id); L[0].ped = -1; this.served++; H.serveT = S.t + 14 + (H.m.id.length * 5 + Math.floor(S.t)) % 26; // (the next one takes as long: a short line steps up faster than that)
     S.emit('ticketSold', { id: p.id, house: H.m.id, x: p.x, z: p.z });
+    if (!H.m.doors.length) { reproject(S, p, 3); p.state = 'walk'; p.actName = ''; p.faceYaw = undefined; return; } // (a window on the street: off with the ticket)
     let door = H.m.doors[0]; for (const d of H.m.doors) if (Math.abs(d.x - p.x) < Math.abs(door.x - p.x)) door = d;
     goFree(p, door.x, H.m.wallZ + H.out * 0.3, 'enterDoor');
   }

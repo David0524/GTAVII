@@ -32,13 +32,13 @@ test('a wait for an hour: asked before it, over at once when he comes late, stil
   }
 });
 
-test('a night job stays open past midnight: the calendar held on its date does not shut it until the next evening', async () => {
+test('a night job stays open past midnight and opens again every evening until it is done; the calendar runs on', async () => {
   const { worldClock, advance } = await import('../src/world/Clock'); const was = { ...worldClock }, def = { id: 'n', title: 'N', number: 13, start: { type: 'talk' }, requires: { dateRange: ['1974-07-17', '1974-07-17'], timeWindow: ['22:00', '03:00'] }, objectives: [] } as unknown as MissionDef, st = { act: 2, flags: {}, missions: {} as Record<string, string>, relationships: {} };
   const rt = new MissionRuntime({ player: () => ({ x: 0, z: 0, lead: 'a' }), clock: () => ({ minutes: worldClock.minutes, date: worldClock.date }), state: () => st } as unknown as MissionHost, new Places([] as never, new Map(), new Map()), new Map([['n', def]]), [], new Map());
   try {
-    Object.assign(worldClock, { date: '1974-07-17', minutes: 23 * 60 + 30, paused: false }); const pass = (m: number) => { worldClock.nextPinnedDate = rt.pinnedDate(); advance(m); };
+    Object.assign(worldClock, { date: '1974-07-17', minutes: 23 * 60 + 30, paused: false }); const pass = (m: number) => advance(m);
     assert.equal(rt.status('n'), 'available'); pass(72); assert.equal(worldClock.date, '1974-07-18'); assert.equal(rt.status('n'), 'available', 'at 0:42'); pass(180); assert.equal(rt.status('n'), 'locked', 'after three'); pass(19 * 60); assert.equal(rt.status('n'), 'available', 'the next evening');
-    pass(24 * 60); assert.equal(worldClock.date, '1974-07-18', 'and the calendar still waits for it'); assert.equal(rt.pinnedDate(false), '1974-07-17', 'the day he is told');
+    pass(24 * 60); assert.equal(worldClock.date, '1974-07-19', 'no day comes twice'); assert.equal(rt.status('n'), 'available', 'and another evening on'); assert.equal(rt.pinnedDate(), '1974-07-17', 'the day the story names');
   } finally { Object.assign(worldClock, was); }
 });
 

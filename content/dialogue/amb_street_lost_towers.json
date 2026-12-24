@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_lost_towers",
+  "context": "Two neighbors looking down the avenue.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.chelsea_resident",
+      "emotion": "grudging",
+      "text": "Two of them. Like the box the city came in, and they left it standing.",
+      "voice": "woman",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.chelsea_resident",
+      "emotion": "caught",
+      "text": "Look now, though. When the sun gets on them.",
+      "voice": "man",
+      "age": "older",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.chelsea_resident",
+      "emotion": "softer",
+      "text": "I'm looking. Don't tell my sister.",
+      "voice": "woman",
+      "age": "older",
+      "part": "a"
+    }
+  ]
+}

@@ -38,6 +38,8 @@ export interface ShaftSpec { from: [number, number, number]; dir: [number, numbe
 export interface PowerState { area: string; state: 'on' | 'dim' | 'off' }
 
 import { lightInVolume, softLimit, type PersonLight } from './peopleLight';
+import { camPanes, frontPanes } from './camGlass';
+import { GROUPS } from '../../shared/physicsGroups';
 import { pickCell, WantList, type CellLike } from './locate';
 const STREAM_IN = 30, STREAM_OUT = 48, MAX_LIVE = 24;
 /** storefront LOD: prop models draw within this distance (m) of a unit's door; ?propnear= overrides (A/B boards) */
@@ -53,6 +55,8 @@ interface Live {
   colliders: RAPIER.Collider[] | null;
   /** colliders still to create (perf 10 Dec: installMsMax 29 ms, a big interior made 800 Rapier cuboids in one frame) */
   colQueue?: number[];
+  /** the window panes the camera stays on his side of (camGlass.ts); gone once their collider is made */
+  panes?: Float32Array;
   requestedAt: number; readyAt: number;
 }
 
@@ -313,14 +317,15 @@ export class Interiors {
   }
   /** World floor points just inside each street door (0.6 m in from the closed leaf's middle): where served customers
    *  walk out and arrivals walk in (sim occupancy). */
-  streetDoors(interiorId: string): { id: string; x: number; y: number; z: number }[] {
+  /** `out`: a step outside it; `into`: the way in, level (unit) */
+  streetDoors(interiorId: string): { id: string; x: number; y: number; z: number; out: { x: number; z: number }; into: { x: number; z: number } }[] {
     const L = this.live.get(interiorId); if (!L) return [];
     return L.built.doors.filter((d) => d.street).map((d) => {
       const mx = d.hinge[0] + Math.cos(d.yaw) * d.w / 2, mz = d.hinge[2] - Math.sin(d.yaw) * d.w / 2;
       let nx = Math.sin(d.yaw), nz = Math.cos(d.yaw);   // perpendicular to the leaf; point it into the door's interior cell
       const c = L.built.cells[d.cellA]; if (c && ((c.box[0] + c.box[3]) / 2 - mx) * nx + ((c.box[2] + c.box[5]) / 2 - mz) * nz < 0) { nx = -nx; nz = -nz; }
       const v = new THREE.Vector3(mx + nx * 0.6, d.hinge[1], mz + nz * 0.6).applyMatrix4(L.matrix);
-      return { id: d.id, x: v.x, y: v.y, z: v.z };
+      const w = new THREE.Vector3(mx - nx * 0.9, d.hinge[1], mz - nz * 0.9).applyMatrix4(L.matrix); return { id: d.id, x: v.x, y: v.y, z: v.z, out: { x: w.x, z: w.z }, into: { x: (v.x - w.x) / 1.5, z: (v.z - w.z) / 1.5 } };
     });
   }
   /** World state for story decor (content/foreshadow.json): the engine/mission runtime installs this. */
@@ -576,7 +581,9 @@ export class Interiors {
     const mat = this.mat;
     const geomU = (m: MeshArrays) => geom(m, ultraMat);
     const tagLm = (o: THREE.Object3D) => { o.userData.lmLayer = lmLayer; return o; };
-    const glassByLook = new Map<InteriorLook, CellOut[]>();
+    const glassByLook = new Map<InteriorLook, CellOut[]>(), own = camPanes(built.cells.map((c) => (c.variant ? null : c.glass)));   // read before the meshes let go of their arrays
+    const street = built.doors.filter((d) => d.street && Math.abs(d.hinge[2]) < 1.6).map((d) => { const a = d.hinge[0], b = a + Math.cos(d.yaw) * d.w; return [Math.min(a, b) - 0.05, Math.max(a, b) + 0.05, d.h] as const; });
+    const front = street.length && e.u.kind !== 'hero' ? frontPanes(built.box, street) : null, panes = front ? new Float32Array([...own, ...front]) : own;
     const cells = built.cells.map((c) => {
       const dw = c.darkWhen ?? (c.variant ? built.cells[c.variant.of]?.darkWhen : undefined);
       const cl = dw ? darkLook(look, () => this.variantOn(dw.when), dw.spill) : c.lampDay !== undefined ? dayLampLook(c.screenLit ? scrLook : look, c.lampDay, c) : c.screenLit ? scrLook : look;
@@ -690,7 +697,7 @@ export class Interiors {
       group.userData.shaftsDispose = disp;
     }
     this.object.add(group); group.updateMatrixWorld(true);
-    const L: Live = { id, unit: e.u, b: e.b, built, group, matrix: m, inv: m.clone().invert(), cells, doors, look, colliders: null, requestedAt, readyAt: performance.now() };
+    const L: Live = { id, unit: e.u, b: e.b, built, group, matrix: m, inv: m.clone().invert(), cells, doors, look, colliders: null, panes, requestedAt, readyAt: performance.now() };
     this.live.set(id, L);
     if (this.world) this.makeColliders(L, this.world, 4);
     for (const cb of this.onBuilt) cb(id, built);
@@ -737,6 +744,11 @@ export class Interiors {
       const all = L.built.colliders.map((_, i) => i), flat = (i: number) => { const c = L.built.colliders[i]; return c.pitch || c.h[1] <= 0.12; };
       L.colQueue = [...all.filter(flat), ...all.filter((i) => !flat(i))].reverse();   // popped from the end: floors first
     }
+    if (L.panes?.length) {
+      const v = L.panes, p = new THREE.Vector3(); for (let k = 0; k < v.length; k += 3) p.fromArray(v, k).applyMatrix4(L.matrix).toArray(v, k);
+      out.push(world.createCollider(RAPIER.ColliderDesc.trimesh(v, Uint32Array.from({ length: v.length / 3 }, (_, k) => k)).setCollisionGroups(GROUPS.glass)));
+    }
+    L.panes = undefined;
     const t0 = performance.now();
     while (L.colQueue.length && performance.now() - t0 < budgetMs) {
       const c = L.built.colliders[L.colQueue.pop()!];
