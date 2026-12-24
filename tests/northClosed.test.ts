@@ -1,0 +1,21 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { gaps } from '../tools/exteriors/closed';
+import { buildHeroBuilding } from '../src/world/exteriors/facade';
+import { HERO_BUILDINGS } from '../src/world/exteriors/buildings';
+import { DEUCE } from '../src/world/exteriors/north/deuce';
+import { EXT_MATS } from '../src/world/exteriors/materials';
+import type { Arrays, MatKey } from '../src/world/exteriors/kit';
+
+test('the movie houses are closed: a ray from the street always meets something solid', () => {
+  for (const id of Object.keys(DEUCE)) for (const lod of [0, 1] as const) for (const g of gaps(id, lod, [[0, 0], [2.5, 0], [-1, 1.5]]))
+    assert.ok(g.m2 < 0.01, `${id} LOD${lod} face ${g.face}: ${g.m2.toFixed(3)} m2 open along ${g.dir} near ${g.at.join(' ')}`);
+});
+test('no one-sided triangle is wound against its normal (it would be invisible from the street)', () => {
+  for (const id of Object.keys(DEUCE)) for (const lod of [0, 1, 2] as const) {
+    const A = buildHeroBuilding(HERO_BUILDINGS[id], 0, { lod, night: true, seed: 7 }).kit.finish();
+    for (const [m, a] of Object.entries(A) as [MatKey, Arrays][]) { if (EXT_MATS[m].doubleSide || m === 'pavespill') continue; const P = a.position, N = a.normal, I = a.index;
+      for (let i = 0; i < I.length; i += 3) { const [x, y, z] = [I[i] * 3, I[i + 1] * 3, I[i + 2] * 3], u = [0, 1, 2].map((j) => P[y + j] - P[x + j]), v = [0, 1, 2].map((j) => P[z + j] - P[x + j]), c = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...c);
+        if (l > 1e-6) assert.ok((c[0] * N[x] + c[1] * N[x + 1] + c[2] * N[x + 2]) / l > -0.05, `${id} LOD${lod} ${m} near ${[0, 1, 2].map((j) => P[x + j].toFixed(1)).join(', ')}`); } }
+  }
+});

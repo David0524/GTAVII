@@ -606,8 +606,8 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
 }
 
 /** What a landmark's own builder (BuildingSpec.build) borrows from the grammar */
-export interface FacadeTools { wallWithHoles: typeof wallWithHoles; glassRGB: typeof glassRGB; shopRGB: typeof shopRGB; pavePool: typeof pavePool; groundAt: typeof groundAt; frameFor: (a: [number, number], b: [number, number], oy: number) => { fr: Frame; L: number } }
-const TOOLS: FacadeTools = { wallWithHoles, glassRGB, shopRGB, pavePool, groundAt, frameFor: (a, b, oy) => frameFor({ a, b, kind: 'street' }, oy) };
+export interface FacadeTools { wallWithHoles: typeof wallWithHoles; glassRGB: typeof glassRGB; shopRGB: typeof shopRGB; pavePool: typeof pavePool; groundAt: typeof groundAt; /** a run of shop bays (pier centres in m) in the current frame */ shopFloor: typeof shopFloor; frameFor: (a: [number, number], b: [number, number], oy: number) => { fr: Frame; L: number } }
+const TOOLS: FacadeTools = { wallWithHoles, glassRGB, shopRGB, pavePool, groundAt, shopFloor, frameFor: (a, b, oy) => frameFor({ a, b, kind: 'street' }, oy) };
 
 /** A lot-line wall as New York leaves them: common brick, a coping, a few odd windows, a soil pipe, a firm's old sign. */
 function lotWall(k: Kit, spec: BuildingSpec, w: NonNullable<BuildingSpec['lots']>[number], n: number) {
@@ -661,7 +661,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
   k.tint = spec.tint ?? null; HEADS = spec.heads ?? 'frame';
   if (spec.lot) { buildFireSite(k, oy, LOD); return { kit: k, holes: 0 }; }
   if (spec.mass) { buildMasses(k, spec, oy); k.resetState(); return { kit: k, holes: 0 }; }
-  if (spec.build) { spec.build(k, oy, LOD, TOOLS); k.resetState(); if (opts.shadowProxy) spec.proxy?.(k, oy, TOOLS); return { kit: k, holes: 0 }; }
+  if (spec.build) { spec.build(k, oy, LOD, TOOLS); k.resetState(); (spec.lots ?? []).forEach((w, n) => { k.f = frameFor({ a: w.a, b: w.b, kind: 'party' }, oy).fr; lotWall(k, spec, w, n); }); k.resetState(); if (opts.shadowProxy) spec.proxy?.(k, oy, TOOLS); return { kit: k, holes: 0 }; }
   let rnd = (opts.seed ?? 1) >>> 0;
   const rand = () => { rnd = (Math.imul(rnd ^ (rnd >>> 15), 0x2c1b3c6d) + 0x9e3779b9) >>> 0; return rnd / 4294967296; };
   const floorsTop = spec.floors.reduce((a, f) => a + f.h, 0);

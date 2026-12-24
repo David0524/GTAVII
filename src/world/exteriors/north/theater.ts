@@ -1,0 +1,185 @@
+/**
+ * What a 42nd Street movie house hangs on its front in 1974: a marquee with a lit letter board on every side and bulbs along its edges and
+ * underneath, a blade sign up the wall, glazed doors between poster cases. Signs light themselves (the 'globe' set comes up with the street lamps);
+ * nothing here is a light object. The board's words are data (north/bills.ts), so a story can change them.
+ *
+ * Local frame as everywhere in the kit: s along the wall, y up, d out over the sidewalk.
+ */
+import type { FacadeTools } from '../facade';
+import type { Kit, MatKey } from '../kit';
+import { paint, rnd } from '../herald/mercys';
+import { strokes, strokeWidth } from '../herald/strokes';
+
+export type P2 = [number, number]; export type V3 = [number, number, number]; export type Lod = 0 | 1 | 2;
+
+/** colors as drawn: enamel and paint are reflectances; tubes, bulbs and opal glass are what the lit part gives off */
+export const BULB: V3 = [1.35, 1.02, 0.56], DEAD: V3 = [0.2, 0.18, 0.15], OPAL: V3 = [0.92, 0.84, 0.66], INK: V3 = [0.02, 0.018, 0.018], RED_LETTER: V3 = [0.3, 0.018, 0.012];
+export const TUBE = { red: [1.5, 0.12, 0.05] as V3, pink: [1.4, 0.2, 0.5] as V3, blue: [0.16, 0.42, 1.5] as V3, green: [0.12, 1.15, 0.34] as V3, gold: [1.45, 0.72, 0.1] as V3, white: [1.1, 1.05, 0.95] as V3 };
+
+/** run `fn` in a frame along P → Q of the present one (s, d), its normal to the outside when the outline is walked with s */
+export function along(k: Kit, P: P2, Q: P2, fn: (len: number) => void) {
+  const f = k.f, ds = Q[0] - P[0], dd = Q[1] - P[1], len = Math.hypot(ds, dd), tx = (f.tx * ds + f.nx * dd) / len, tz = (f.tz * ds + f.nz * dd) / len;
+  k.f = { ox: f.ox + f.tx * P[0] + f.nx * P[1], oy: f.oy, oz: f.oz + f.tz * P[0] + f.nz * P[1], tx, tz, nx: -tz, nz: tx }; fn(len); k.f = f;
+}
+/** a line of stroke letters centred on s; `jit` hangs each line a little off true */
+export function say(k: Kit, m: MatKey, text: string, s: number, y: number, d: number, h: number, pen: number, squeeze = 1) {
+  const x0 = s - (strokeWidth(text, h) * squeeze) / 2; strokes(text, h, pen, (q) => k.poly(m, q.map(([u, v]) => [x0 + u * squeeze, y + v, d] as V3), [0, 0, 1]));
+}
+const hex = (c: number, y: number, r: number): P2[] => [0, 1, 2, 3, 4, 5].map((j) => [c + r * Math.cos((j * Math.PI) / 3), y + r * Math.sin((j * Math.PI) / 3)]);
+/** a row of bulbs from s0 to s1; one in fifteen is dead */
+export function bulbs(k: Kit, s0: number, s1: number, y: number, d: number, step: number, r: number, lod: Lod) {
+  if (lod === 2) { paint([BULB[0] * 0.55, BULB[1] * 0.55, BULB[2] * 0.55], 1); k.wall('globe', s0, s1, y - r * 0.8, y + r * 0.8, d); return; }
+  const n = Math.max(1, Math.round((s1 - s0) / step)), q = (s1 - s0) / n;
+  for (let i = 0; i < n; i++) { const c = s0 + (i + 0.5) * q, g = 0.85 + rnd() * 0.3; paint(rnd() < 0.066 ? DEAD : BULB, g);
+    if (lod === 0) { const p = hex(c, y, r).map(([u, v]) => [u, v, d] as V3), o: V3 = [c, y, d + r * 0.9]; for (let j = 0; j < 6; j++) k.poly('globe', [p[j], p[(j + 1) % 6], o], [0, 0, 1]); }
+    else k.poly('globe', hex(c, y, r).map(([u, v]) => [u, v, d] as V3), [0, 0, 1]); }
+}
+/** warm light the signs throw on the masonry: one soft additive strip per stretch of wall clear of windows, strongest at `from` */
+export function wash(k: Kit, gaps: P2[], from: number, to: number, d: number, power: number, lod: Lod) {
+  if (lod === 2) return; const H = Math.abs(to - from), y0 = Math.min(from, to), y1 = Math.max(from, to);
+  k.rgb = [power, 1, 1]; k.uvMap = (_s, y) => [0, 0.1 + (Math.abs(y - from) / H) * 0.34];
+  for (const [a, b] of gaps) if (b - a > 0.1) { const n = 3; for (let i = 0; i < n; i++) k.wall('halo', a, b, y0 + ((y1 - y0) * i) / n, y0 + ((y1 - y0) * (i + 1)) / n, d); }
+  k.rgb = null; k.uvMap = null;
+}
+
+export interface Marquee {
+  s0: number; s1: number; /** how far it reaches over the sidewalk */ out: number; /** width of its front edge: as wide as the marquee makes a box, narrower a wedge */ nose: number;
+  y: number; /** letter board height */ board: number; lines: string[]; /** the house's name on the crest; '' leaves the crest dark */ name: string; tube: V3; enamel: V3; trim: V3; /** a second board on the front of a wedge */ front?: string[];
+}
+/** the marquee; returns its underside for baked lighting */
+export function marquee(k: Kit, M: Marquee, lod: Lod, t: FacadeTools) {
+  const c = (M.s0 + M.s1) / 2, y0 = M.y, yb = y0 + 0.34, yt = yb + M.board, y1 = yt + 0.3, plan: P2[] = [[M.s0, 0], [c - M.nose / 2, M.out], [c + M.nose / 2, M.out], [M.s1, 0]];
+  if (Math.abs(M.nose - (M.s1 - M.s0)) < 0.2) { plan[1][0] = M.s0; plan[2][0] = M.s1; }
+  // underside: a pressed-metal ceiling full of bulbs, the metal round them lit by them
+  const at = (q: number, e: number): P2 => { const l = [plan[0][0] + (plan[1][0] - plan[0][0]) * e, M.out * e], r = [plan[3][0] + (plan[2][0] - plan[3][0]) * e, M.out * e]; return [l[0] + (r[0] - l[0]) * q, l[1]]; };
+  paint([0.34, 0.25, 0.135], 1); k.poly('globe', [...plan].reverse().map(([s, d]) => [s, y0 + 0.05, d] as V3), [0, -1, 0]);
+  if (lod < 2) { const st = lod ? 0.62 : 0.46, rows = Math.max(2, Math.round((M.out - 0.3) / st)); for (let j = 0; j < rows; j++) { const e = (j + 0.5) / rows, a = at(0, e)[0], b = at(1, e)[0], n = Math.max(1, Math.round((b - a) / st));
+    for (let i = 0; i < n; i++) { const s = a + ((i + 0.5) * (b - a)) / n, d = M.out * e, r = 0.05; paint(rnd() < 0.09 ? DEAD : BULB, 1); k.poly('globe', hex(s, d, r).map(([u, v]) => [u, y0 + 0.02, v] as V3), [0, -1, 0]); } } }
+  // the roof of the box, tarred and dirty
+  paint(null, 0.55); k.poly('roof', [...plan].map(([s, d]) => [s, y1, d] as V3), [0, 1, 0]);
+  const sides = plan.slice(0, -1).map((p, i) => [p, plan[i + 1]] as [P2, P2]);
+  sides.forEach(([p, q], i) => along(k, p, q, (len) => {
+    const nose = i === 1, dark = 0.9;
+    paint(M.enamel, dark); k.wall('paint', 0, len, y0, yb, 0, [0.7, 0.7, 0.95, 0.95]); k.wall('paint', 0, len, yt, y1, 0);
+    bulbs(k, 0.05, len - 0.05, y0 + 0.17, 0.02, lod ? 0.3 : 0.24, 0.05, lod); bulbs(k, 0.05, len - 0.05, yt + 0.15, 0.02, lod ? 0.3 : 0.24, 0.05, lod);
+    // the board: opal glass over tubes that have aged apart
+    const text = nose ? (M.front ?? (M.nose > 3 ? M.lines : [])) : M.lines, e0 = 0.16, e1 = len - 0.16;
+    if (e1 - e0 < 0.5) return;
+    paint(M.trim, 0.9); k.wall('roofkit', 0, e0, yb, yt, 0.012); k.wall('roofkit', e1, len, yb, yt, 0.012);
+    const cells = lod === 2 ? 1 : Math.max(1, Math.round((e1 - e0) / 1.5)); for (let j = 0; j < cells; j++) { const a = e0 + ((e1 - e0) * j) / cells, b = e0 + ((e1 - e0) * (j + 1)) / cells, v = rnd() < 0.08 ? 0.4 : 0.8 + rnd() * 0.2, m = (yb + yt) / 2;
+      paint([OPAL[0] * v, OPAL[1] * v, OPAL[2] * v], 1); if (lod === 2) k.wall('globe', a, b, yb, yt, 0); else { k.wall('globe', a, b, yb, m, 0, [0.72, 0.72, 1, 1]); k.wall('globe', a, b, m, yt, 0, [1, 1, 0.72, 0.72]); } }
+    if (lod === 2) { paint(INK, 1); text.forEach((_, j) => { const row = M.board / text.length, y = yt - (j + 1) * row + row * 0.3; k.wall('roofkit', e0 + len * 0.08, e1 - len * 0.08, y, y + row * 0.3, 0.01); }); return; }
+    const row = M.board / Math.max(1, text.length); text.forEach((l, j) => {
+      const h = row * 0.62, y = yt - (j + 1) * row + row * 0.19, w = strokeWidth(l, h), room = e1 - e0 - 0.24, z = Math.min(1, room / w); paint(j === 1 ? RED_LETTER : INK, 1);
+      say(k, 'roofkit', l, len / 2 + (rnd() - 0.5) * Math.max(0, room - w * z) * 0.25, y + (rnd() - 0.5) * 0.03, 0.02, h, h * 0.19, z); // letters clipped on a rail
+      paint([0.12, 0.115, 0.1], 1); k.wall('roofkit', e0, e1, y - 0.035, y - 0.02, 0.01); });
+  }));
+  // the crest: the house's name in tubes on a stepped panel over the front edge, a panel on each long side of a wedge
+  const crest = (len: number, w: number, h: number) => { const a = len / 2 - w / 2, b = len / 2 + w / 2; paint(M.enamel, 1);
+    k.box('paint', a, b, y1, y1 + h, -0.28, 0, ['bottom'], 1, 0.8); if (lod < 2) { paint(M.trim, 1); k.box('roofkit', a - 0.06, b + 0.06, y1 + h, y1 + h + 0.07, -0.32, 0.05, []); k.box('roofkit', a - 0.06, a, y1, y1 + h, -0.28, 0.05, ['bottom']); k.box('roofkit', b, b + 0.06, y1, y1 + h, -0.28, 0.05, ['bottom']); }
+    if (!M.name) return; const hh = h * 0.56, z = Math.min(1, (w - 0.3) / strokeWidth(M.name, hh)); paint(M.tube, 1); if (lod === 2) { k.wall('globe', a + 0.2, b - 0.2, y1 + h * 0.35, y1 + h * 0.62, 0.01); return; }
+    say(k, 'globe', M.name, len / 2, y1 + h * 0.22, 0.05, hh, 0.05, z); if (lod === 0) { paint([0.5, 0.48, 0.42], 1); say(k, 'roofkit', M.name, len / 2, y1 + h * 0.22, 0.012, hh, 0.11, z); } };
+  if (M.nose > 3) along(k, plan[1], plan[2], (len) => crest(len, Math.min(len, 7.5), 0.95)); else { along(k, plan[0], plan[1], (len) => crest(len, len * 0.86, 0.85)); along(k, plan[2], plan[3], (len) => crest(len, len * 0.86, 0.85)); }
+  // hung from the wall on rods
+  if (lod < 2) { paint(null, 0.6); for (const q of [0.12, 0.5, 0.88]) { const s = M.s0 + (M.s1 - M.s0) * q; k.bar('iron', [s, y1, M.out * 0.55], [s, y1 + 2.5, 0.02], 0.045); } }
+  // its light on the sidewalk
+  k.rgb = [1.5, (M.s1 - M.s0) / 2 - 0.6, 0]; k.uvMap = (s, _y, d) => [s - c, 0.35 + d * 0.42]; t.pavePool(k, M.s0 - 2.4, M.s1 + 2.4, 0.02, 5.6); k.rgb = null; k.uvMap = null; paint(null, 1);
+}
+
+export interface Blade { s: number; y0: number; y1: number; /** first and last distance from the wall */ d0: number; d1: number; text: string; tube: V3; enamel: V3; trim: V3; top?: 'moon' | 'step' | 'sun' }
+/** a sign up the wall, read from both ways along the street */
+export function blade(k: Kit, B: Blade, lod: Lod) {
+  const f = k.f, half = 0.2, w = B.d1 - B.d0, H = B.y1 - B.y0; 
+  for (const sd of [1, -1]) {
+    // the side facing +s runs from its outer edge back to the wall; the other the other way (readable from both)
+    const s = B.s + sd * half, o = sd > 0 ? B.d1 : B.d0;
+    k.f = { ...f, ox: f.ox + f.tx * s + f.nx * o, oz: f.oz + f.tz * s + f.nz * o, tx: -sd * f.nx, tz: -sd * f.nz, nx: sd * f.tx, nz: sd * f.tz };
+    paint(B.enamel, 0.95); k.wall('paint', 0, w, B.y0, B.y1, 0, [0.7, 0.7, 1, 1]); paint(B.trim, 0.9); for (const [a, b, c, e] of [[0, w, B.y0, B.y0 + 0.09], [0, w, B.y1 - 0.09, B.y1], [0, 0.09, B.y0, B.y1], [w - 0.09, w, B.y0, B.y1]]) k.wall('roofkit', a, b, c, e, 0.01);
+    const n = B.text.length, top = B.y1 - 0.45, h = (H - 0.8) / Math.max(1, n), lh = Math.min(h * 0.8, w * 1.05), z = Math.min(1, (w - 0.62) / (lh * 0.67));
+    paint(B.tube, 1); if (lod === 2) { if (n) k.wall('globe', w * 0.38, w * 0.62, B.y0 + 0.6, B.y1 - 0.6, 0.012); }
+    else [...B.text].forEach((c, i) => { if (c !== ' ') say(k, 'globe', c, w / 2, top - (i + 1) * h + (h - lh) / 2, 0.03, lh, 0.125, z); });
+    if (lod < 2) for (const e of [0.17, w - 0.17]) { const m = Math.max(2, Math.round(H / (lod ? 0.55 : 0.4))); for (let i = 0; i < m; i++) { const y = B.y0 + ((i + 0.5) * H) / m, r = 0.05; paint(rnd() < 0.07 ? DEAD : BULB, 0.9); k.poly('globe', [[e - r, y, 0.025], [e, y - r, 0.025], [e + r, y, 0.025], [e, y + r, 0.025]], [0, 0, 1]); } }
+    if (B.top === 'moon') { // a crescent, horns to the street
+      const R = w * 0.55, cx = w / 2, cy = B.y1 + R * 1.05, N = lod === 2 ? 5 : lod ? 10 : 18, dir = sd > 0 ? -1 : 1, al = 0.864, be = 1.253, ri = 0.8, off = 0.4;
+      const arc = (q: number, x0: number, a0: number) => Array.from({ length: N + 1 }, (_, i) => { const h = a0 + (2 * (Math.PI - a0) * i) / N; return [cx + dir * R * (x0 + q * Math.cos(h)), cy + R * q * Math.sin(h), 0.02] as V3; }), a = arc(1, 0, al), b = arc(ri, off, be);
+      paint([1.25, 1.02, 0.55], 1); for (let i = 0; i < N; i++) { const q = [a[i], a[i + 1], b[i + 1], b[i]], ar = q.reduce((n, v, j) => { const e = q[(j + 1) % 4]; return n + v[0] * e[1] - e[0] * v[1]; }, 0); k.poly('globe', ar >= 0 ? q : q.reverse(), [0, 0, 1]); }
+    } else if (B.top === 'step') { paint(B.enamel, 1); k.wall('paint', w * 0.18, w * 0.82, B.y1, B.y1 + 0.5, 0); k.wall('paint', w * 0.34, w * 0.66, B.y1 + 0.5, B.y1 + 0.95, 0); paint(B.tube, 1); if (lod < 2) for (const q of [0.24, 0.62]) k.wall('globe', w * 0.4 - q * 0.1, w * 0.6 + q * 0.1, B.y1 + q, B.y1 + q + 0.05, 0.02); }
+    else if (B.top === 'sun') { const N = lod === 2 ? 5 : 11, cx = w / 2; paint(B.tube, 1); for (let i = 0; i < N; i++) { const th = (Math.PI * (i + 0.5)) / N, u: P2 = [Math.cos(th), Math.sin(th)], v: P2 = [-u[1] * 0.045, u[0] * 0.045]; k.poly('globe', [[cx + u[0] * 0.3 - v[0], B.y1 + u[1] * 0.3 - v[1], 0.02], [cx + u[0] * w * 0.6 - v[0], B.y1 + u[1] * w * 0.6 - v[1], 0.02], [cx + u[0] * w * 0.6 + v[0], B.y1 + u[1] * w * 0.6 + v[1], 0.02], [cx + u[0] * 0.3 + v[0], B.y1 + u[1] * 0.3 + v[1], 0.02]] as V3[], [0, 0, 1]); } }
+  }
+  k.f = f; paint(B.enamel, 0.85); k.box('paint', B.s - half, B.s + half, B.y0, B.y1, B.d0, B.d1, ['left', 'right'], 0.9, 0.6);
+  if (lod < 2) { bulbsUp(k, B, lod); paint(null, 0.7); for (let y = B.y0 + 0.8; y < B.y1; y += 3.2) { k.bar('iron', [B.s, y, 0], [B.s, y, B.d0 + 0.05], 0.09); k.bar('iron', [B.s - 1.5, y + 1.1, 0], [B.s, y, B.d0 + (B.d1 - B.d0) * 0.6], 0.03); k.bar('iron', [B.s + 1.5, y + 1.1, 0], [B.s, y, B.d0 + (B.d1 - B.d0) * 0.6], 0.03); } }
+  paint(null, 1);
+}
+function bulbsUp(k: Kit, B: Blade, lod: Lod) { const st = lod ? 0.55 : 0.4, n = Math.round((B.y1 - B.y0) / st); for (let i = 0; i < n; i++) { paint(rnd() < 0.07 ? DEAD : BULB, 0.9); const y = B.y0 + ((i + 0.5) * (B.y1 - B.y0)) / n, r = 0.055; k.poly('globe', [[B.s - r, y, B.d1 + 0.02], [B.s, y - r, B.d1 + 0.02], [B.s + r, y, B.d1 + 0.02], [B.s, y + r, B.d1 + 0.02]], [0, 0, 1]); } }
+
+// ---------------------------------------------------------------- one-sheets
+const SHEETS: [V3, V3, V3, V3][] = [ // sky top, sky bottom, figure, title
+  [[0.5, 0.05, 0.03], [0.8, 0.42, 0.06], [0.03, 0.015, 0.015], [0.85, 0.78, 0.55]], [[0.03, 0.05, 0.14], [0.12, 0.28, 0.42], [0.012, 0.014, 0.03], [0.85, 0.65, 0.1]], [[0.72, 0.6, 0.12], [0.75, 0.68, 0.5], [0.1, 0.02, 0.015], [0.5, 0.03, 0.02]],
+  [[0.05, 0.16, 0.08], [0.5, 0.55, 0.2], [0.02, 0.03, 0.02], [0.85, 0.82, 0.7]], [[0.12, 0.02, 0.1], [0.6, 0.12, 0.2], [0.02, 0.01, 0.02], [0.85, 0.8, 0.3]], [[0.7, 0.68, 0.6], [0.55, 0.52, 0.42], [0.04, 0.04, 0.05], [0.45, 0.05, 0.03]],
+];
+const disc = (k: Kit, m: MatKey, cx: number, cy: number, r: number, d: number, n: number) => k.poly(m, Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2; return [cx + r * Math.cos(a), cy + r * Math.sin(a), d] as V3; }), [0, 0, 1]);
+/** a printed sheet in shapes: a two-tone sky, one picture, the title, a line of credits; lit from inside its case */
+export function sheet(k: Kit, s0: number, s1: number, y0: number, y1: number, d: number, seed: number, title: string, lod: Lod, m: MatKey = 'globe') {
+  const p = SHEETS[seed % SHEETS.length], w = s1 - s0, h = y1 - y0, c = (s0 + s1) / 2, g = 0.62, col = (v: V3, q = 1) => paint([v[0] * g * q, v[1] * g * q, v[2] * g * q], 1), ym = y0 + h * 0.3;
+  col([0.8, 0.77, 0.68]); k.wall(m, s0, s1, y0, y1, d); const a = s0 + w * 0.05, b = s1 - w * 0.05;
+  col(p[1]); k.wall(m, a, b, ym, ym + h * 0.3, d + 0.003); col([(p[0][0] + p[1][0]) / 2, (p[0][1] + p[1][1]) / 2, (p[0][2] + p[1][2]) / 2]); k.wall(m, a, b, ym + h * 0.3, ym + h * 0.48, d + 0.003); col(p[0]); k.wall(m, a, b, ym + h * 0.48, y1 - h * 0.03, d + 0.003);
+  if (lod === 2) return; const e = d + 0.006, F = (q: number[][]) => k.poly(m, q.map(([u, v]) => [c + u * w, ym + v * h, e + 0.003] as V3), [0, 0, 1]);
+  const kind = Math.floor(seed / SHEETS.length) % 5; col(p[3], 0.9); disc(k, m, c + w * (kind % 2 ? 0.18 : -0.05), ym + h * 0.44, w * 0.24, e, lod ? 8 : 16); col(p[2]);
+  if (kind === 0) { F([[-0.1, 0], [0.12, 0], [0.09, 0.28], [-0.08, 0.28]]); F([[-0.17, 0.28], [0.16, 0.26], [0.19, 0.42], [-0.16, 0.44]]); for (let i = 0; i < 4; i++) F([[-0.16 + i * 0.085, 0.42], [-0.085 + i * 0.085, 0.42], [-0.085 + i * 0.085, 0.485], [-0.16 + i * 0.085, 0.485]]); } // a raised fist
+  else if (kind === 1) { const T = [0.2, 0.34, 0.26, 0.42, 0.3, 0.16, 0.24]; T.forEach((v, i) => F([[-0.45 + i * 0.128, 0], [-0.33 + i * 0.128, 0], [-0.33 + i * 0.128, v], [-0.45 + i * 0.128, v]])); } // rooftops
+  else if (kind === 2) { F([[-0.06, 0.2], [0.09, 0.2], [0.11, 0.38], [-0.04, 0.39]]); disc(k, m, c + w * 0.05, ym + h * 0.43, w * 0.065, e + 0.003, 7); F([[-0.06, 0.21], [-0.2, 0.02], [-0.12, 0.01], [0.03, 0.2]]); F([[0.01, 0.2], [0.17, 0.0], [0.25, 0.02], [0.09, 0.22]]); F([[0.09, 0.36], [0.3, 0.3], [0.31, 0.33], [0.1, 0.39]]); } // a man running
+  else if (kind === 3) { F([[-0.4, 0.05], [0.4, 0.05], [0.38, 0.16], [-0.4, 0.15]]); F([[-0.24, 0.15], [0.22, 0.15], [0.12, 0.25], [-0.16, 0.25]]); disc(k, m, c - w * 0.24, ym + h * 0.055, w * 0.085, e + 0.003, 8); disc(k, m, c + w * 0.25, ym + h * 0.055, w * 0.085, e + 0.003, 8); } // a car
+  else { for (const q of [-0.2, 0.2]) F([[q - 0.15, 0.24], [q, 0.18], [q + 0.15, 0.24], [q, 0.3]]); F([[-0.44, 0], [0.44, 0], [0.3, 0.12], [-0.3, 0.12]]); } // eyes over a shadow
+  col(p[2]); const words = title.split(' '), rows: string[] = []; for (const q of words) { const l = rows[rows.length - 1]; if (l && (l + ' ' + q).length <= 13) rows[rows.length - 1] = `${l} ${q}`; else rows.push(q); }
+  const H = Math.min(0.1 * h, (0.22 * h) / Math.max(1, rows.length)); rows.forEach((r, i) => { const z = Math.min(1, (w * 0.84) / strokeWidth(r, H * 0.8)); say(k, m, r, c, ym - (i + 1) * H - 0.01 * h, d + 0.004, H * 0.8, H * 0.13, z); });
+  if (lod === 0) for (let i = 0; i < 2; i++) k.wall(m, a + w * 0.08 * (i + 1), b - w * 0.08 * (i + 1), y0 + h * (0.035 - i * 0.017), y0 + h * (0.044 - i * 0.017), d + 0.004);
+}
+/** a glazed poster case on a wall: metal frame, the sheet inside, a crack or two of dirt */
+export function posterCase(k: Kit, c: number, w: number, y0: number, y1: number, d: number, seed: number, title: string, metal: V3, lod: Lod) {
+  paint(metal, 0.95); if (lod === 2) { sheet(k, c - w / 2, c + w / 2, y0, y1, d + 0.03, seed, title, lod); return; }
+  for (const [a, b, e, f] of [[c - w / 2 - 0.07, c + w / 2 + 0.07, y1, y1 + 0.09], [c - w / 2 - 0.07, c + w / 2 + 0.07, y0 - 0.07, y0], [c - w / 2 - 0.07, c - w / 2, y0, y1], [c + w / 2, c + w / 2 + 0.07, y0, y1]]) k.box('roofkit', a, b, e, f, d, d + 0.09, ['back']);
+  sheet(k, c - w / 2, c + w / 2, y0, y1, d + 0.02, seed, title, lod);
+}
+
+export interface Entrance { s0: number; s1: number; top: number; /** pairs of doors */ pairs: number; /** how far the doors stand back; 0.35 keeps them on the wall for a live lobby behind */ back: number; clad: V3; metal: V3; seeds: number[]; titles: string[]; /** words on the lit strip over the doors */ over: string; boxOffice?: boolean }
+/** glazed doors between poster cases, in a porch clad with polished slabs, all under the marquee's light */
+export function entrance(k: Kit, E: Entrance, lod: Lod, t: FacadeTools) {
+  const D = lod === 2 ? 0.01 : -E.back, dw = 1.75, mull = 0.22, doorsW = E.pairs * dw + (E.pairs - 1) * mull, d0 = (E.s0 + E.s1) / 2 - doorsW / 2, d1 = d0 + doorsW, hd = 2.35, POL: MatKey = 'sash', deep = E.back > 1;
+  if (lod < 2) {
+    // the porch: sides, ceiling, terrazzo
+    paint(E.clad, 0.9); k.poly(POL, [[E.s0, -0.9, 0], [E.s0, -0.9, D - 0.02], [E.s0, E.top + 0.03, D - 0.02], [E.s0, E.top + 0.03, 0]], [1, 0, 0], [0.8, 0.5, 0.5, 0.8]); k.poly(POL, [[E.s1, -0.9, D - 0.02], [E.s1, -0.9, 0], [E.s1, E.top + 0.03, 0], [E.s1, E.top + 0.03, D - 0.02]], [-1, 0, 0], [0.5, 0.8, 0.8, 0.5]);
+    paint([0.4, 0.3, 0.17], 1); k.poly('globe', [[E.s0, E.top, 0], [E.s0, E.top, D], [E.s1, E.top, D], [E.s1, E.top, 0]], [0, -1, 0]);
+    paint([0.3, 0.27, 0.23], 0.8); k.poly('roofkit', [[E.s0, 0.04, 0.02], [E.s1, 0.04, 0.02], [E.s1, 0.04, D], [E.s0, 0.04, D]], [0, 1, 0]); paint([0.3, 0.27, 0.23], 0.5); k.wall('roofkit', E.s0, E.s1, -0.9, 0.04, 0.02);
+  }
+  // the wall the doors stand in, slab by slab
+  const slab = (a: number, b: number, y0: number, y1: number) => { if (b - a < 0.02) return; const n = lod === 2 ? 1 : Math.max(1, Math.round((b - a) / 1.1)); for (let i = 0; i < n; i++) { const v = 0.85 + rnd() * 0.3, p = a + ((b - a) * i) / n, q = a + ((b - a) * (i + 1)) / n, j = lod < 2 ? 0.006 : 0; paint([E.clad[0] * v, E.clad[1] * v, E.clad[2] * v], 1); k.wall(POL, p + j, q - j, y0, y1, D, [0.7, 0.7, 1, 1]); if (j) { paint([0.03, 0.028, 0.026], 1); k.wall(POL, p - 0.001, q + 0.001, y0, y1, D - 0.004); } } };
+  slab(E.s0, d0, -0.9, E.top + 0.03); slab(d1, E.s1, -0.9, E.top + 0.03); if (lod < 2) { paint([0.1, 0.09, 0.08], 1); k.wall(POL, d0, d1, -0.9, 0.06, D); }
+  // lit strip with its words, over the doors
+  const o0 = hd + 0.42, o1 = Math.min(E.top - 0.1, o0 + 0.62); paint([0.75, 0.12, 0.05], 0.55); slab(d0, d1, hd + 0.1, E.top + 0.03); paint([0.62, 0.5, 0.3], 1); k.wall('globe', d0 + 0.1, d1 - 0.1, o0, o1, D + 0.03); if (lod < 2) { paint(RED_LETTER, 1); const h = (o1 - o0) * 0.56; say(k, 'roofkit', E.over, (d0 + d1) / 2, o0 + (o1 - o0) * 0.22, D + 0.045, h, h * 0.15, Math.min(1, (doorsW - 0.5) / strokeWidth(E.over, h))); }
+  for (let i = 0; i < E.pairs; i++) {
+    const a = d0 + i * (dw + mull), b = a + dw, m = (a + b) / 2;
+    if (i) { paint(E.metal, 0.9); if (lod === 2) k.wall('roofkit', a - mull, a, 0, hd + 0.1, D); else k.box('roofkit', a - mull - 0.02, a + 0.02, -0.1, hd + 0.13, D - 0.05, D + 0.1, ['back', 'bottom']); }
+    k.rgb = t.shopRGB(true, rnd(), dw / 2, 13, hd - 0.1); k.uvMap = (s, y) => [s - m, y - 0.1]; k.wall('shopglass', a - 0.04, b + 0.04, 0, hd + 0.14, D - (lod < 2 ? 0.02 : 0)); k.rgb = null; k.uvMap = null;
+    if (lod < 2) { paint(E.metal, 0.95); for (const [l0, l1] of [[a, m], [m, b]]) { for (const [p, r, e, f] of [[l0, l0 + 0.07, 0, hd], [l1 - 0.07, l1, 0, hd], [l0, l1, 0.04, 0.3], [l0, l1, hd - 0.1, hd + 0.1]]) k.box('roofkit', p, r, e, f, D - 0.02, D + 0.03, lod ? ['back', 'top', 'bottom', 'left', 'right'] : ['back']); k.box('roofkit', l0 + 0.1, l1 - 0.1, 1.0, 1.07, D + 0.03, D + 0.08, ['back']); } }
+  }
+  // cases either side of the doors, and down the porch
+  const side = (d0 - E.s0) / 2, cw = Math.min(0.95, side * 2 - 0.3); if (cw > 0.5) { posterCase(k, E.s0 + side, cw, 0.75, 0.75 + cw * 1.5, D, E.seeds[0], E.titles[0] ?? '', E.metal, lod); posterCase(k, E.s1 - side, cw, 0.75, 0.75 + cw * 1.5, D, E.seeds[1], E.titles[1] ?? '', E.metal, lod); }
+  if (deep && lod < 2) { const f = k.f; k.f = { ...f, ox: f.ox + f.tx * E.s0, oz: f.oz + f.tz * E.s0, tx: -f.nx, tz: -f.nz, nx: f.tx, nz: f.tz }; posterCase(k, -(-E.back) / 2, 0.9, 0.75, 2.1, 0.01, E.seeds[2] ?? 4, E.titles[2] ?? '', E.metal, lod); k.f = { ...f, ox: f.ox + f.tx * E.s1 - f.nx * E.back, oz: f.oz + f.tz * E.s1 - f.nz * E.back, tx: f.nx, tz: f.nz, nx: -f.tx, nz: -f.tz }; posterCase(k, E.back / 2, 0.9, 0.75, 2.1, 0.01, (E.seeds[2] ?? 4) + 7, E.titles[0] ?? '', E.metal, lod); k.f = f; }
+  if (E.boxOffice) booth(k, (E.s0 + E.s1) / 2, Math.min(-0.1, D + 1.1), E, lod, t); paint(null, 1);
+}
+/** a glass box office on the sidewalk line: a rounded front, a lit ceiling, the price */
+function booth(k: Kit, c: number, d: number, E: Entrance, lod: Lod, t: FacadeTools) {
+  const r = 0.75, N = lod === 2 ? 2 : lod ? 4 : 8, pts: P2[] = Array.from({ length: N + 1 }, (_, i) => { const a = Math.PI * (1 - i / N); return [c + r * Math.cos(a), d + r * 0.8 * Math.sin(a)]; }); pts.unshift([c - r, d - 0.8]); pts.push([c + r, d - 0.8]);
+  for (let i = 0; i + 1 < pts.length; i++) along(k, pts[i], pts[i + 1], (len) => { paint(E.clad, 1); k.wall('sash', 0, len, 0, 1.05, 0, [0.6, 0.6, 1, 1]); k.rgb = t.shopRGB(true, 0.3, len / 2, 13, 1.2); k.uvMap = (s, y) => [s - len / 2, y - 1.05]; k.wall('shopglass', 0, len, 1.05, 2.15, 0); k.rgb = null; k.uvMap = null; paint(E.metal, 1); k.wall('roofkit', 0, len, 2.15, 2.6, 0); if (lod < 2) { k.wall('roofkit', 0, len, 1.0, 1.07, 0.02); k.wall('roofkit', 0, 0.03, 1.05, 2.15, 0.015); } });
+  paint(E.metal, 0.6); k.poly('roofkit', pts.map(([s, e]) => [s, 2.6, e] as V3), [0, 1, 0]);
+}
+
+/** a lit box sign over a shop bay: enamel with tubes, or opal glass with painted letters */
+export function shopSign(k: Kit, a: number, b: number, top: number, text: readonly [string, string], look: 'neon' | 'opal', col: V3, field: V3, lod: Lod) {
+  const y0 = top - 0.98, y1 = top - 0.06, c = (a + b) / 2, w = b - a - 0.3, d = 0.4; paint(field, 0.9); k.box('paint', a, b, y0, y1, 0.1, d, ['back'], 1, 0.7);
+  if (look === 'opal') { paint([OPAL[0] * 0.9, OPAL[1] * 0.9, OPAL[2] * 0.95], 1); k.wall('globe', a + 0.06, b - 0.06, y0 + 0.06, y1 - 0.06, d + 0.01); }
+  const m: MatKey = look === 'neon' ? 'globe' : 'roofkit'; paint(col, 1); if (lod === 2) { k.wall(m, c - w * 0.4, c + w * 0.4, y0 + 0.42, y0 + 0.66, d + 0.02); return; }
+  const h = 0.4; say(k, m, text[0], c, y0 + 0.4, d + 0.025, h, look === 'neon' ? 0.05 : 0.085, Math.min(1, w / strokeWidth(text[0], h))); if (text[1]) say(k, m, text[1], c, y0 + 0.14, d + 0.025, 0.17, look === 'neon' ? 0.025 : 0.035, Math.min(1, w / strokeWidth(text[1], 0.17)));
+  if (look === 'neon') for (const y of [y0 + 0.07, y1 - 0.09]) k.wall('globe', a + 0.08, b - 0.08, y, y + 0.03, d + 0.02);
+  paint(null, 1);
+}

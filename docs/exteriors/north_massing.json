@@ -1,0 +1,7 @@
+{
+ "note": "Heights on 42nd Street that the map has wrong for 1974. Same fields as herald_massing.json; a building without 'parts' keeps its outline and only changes its height. 'top' is metres above the building's ground.",
+ "buildings": [
+  { "building": 3839, "name": "The Velvet Moon, 229 W 42nd (the Selwyn)", "now": "54.6 m", "top": 26, "source": "The Selwyn Building was six storeys (press accounts of its 1997 collapse; New 42nd Street's history)" },
+  { "building": 795, "name": "The Gilded Lyre, 236 W 42nd (the Empire, 1912)", "now": "32.7 m, a generated stand-in", "top": 21.5, "source": "Theater front of four storeys' height; estimated, no measured source yet" }
+ ]
+}

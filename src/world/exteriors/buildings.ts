@@ -9,6 +9,7 @@ import { MET_NORTH } from './metlife';
 import { rowSpec, type RowPrev } from './rowKit';
 import { LOT_RING } from './lot';
 import { AREA_BUILDINGS, AREA_GROUPS } from './herald';
+import { NORTH_BUILDINGS, NORTH_GROUPS } from './north';
 
 export const HERO_BUILDINGS: Record<string, BuildingSpec> = {
   /** Western Union Telegraph Building, 186 Fifth Ave (SW corner of 5th Ave and 23rd St), Henry J. Hardenbergh, 1883–84.
@@ -197,6 +198,8 @@ HERO_BUILDINGS.lot2814 = { id: 'lot2814', name: 'E 23rd St fire site', address: 
 
 /** Herald Square and Penn (./herald): another area's own data, in the same lists */
 Object.assign(HERO_BUILDINGS, AREA_BUILDINGS);
+/** 42nd Street, Bryant Park, Grand Central, upper Fifth Avenue (./north) */
+Object.assign(HERO_BUILDINGS, NORTH_BUILDINGS);
 
 /** Met Life on the square's east side: the north building; the south block (rebuilt plain in the 1950s) with the 1909 tower; and 41 Madison,
  *  bronze glass, brand new in 1974 (mass.ts). `roof` is the outline the shell cut and the base height go by. */
@@ -213,7 +216,7 @@ landmark('mad41', '41 Madison Avenue', '41 Madison Avenue', 4223, [154.3, 211.1,
 
 /** Buildings installed together (one shell collapse, one base height). The prow shop (FLAT_CC) waits for its own
  *  footprint pass: with the nose override the tower now covers the lot's tip. */
-export const HERO_GROUPS: Record<string, string[]> = { wu186: ['wu186'], flatiron: ['flatiron', 'flatiron_ph'], f200: ['f200'], b1107: ['b1107'], w23_669: ['w23_669'], lot2814: ['lot2814'], metnorth: ['metnorth'], metsouth: ['metsouth'], mad41: ['mad41'], ...Object.fromEntries(Object.entries(ROWS).map(([k, ids]) => [k, ids.map((id) => `row${id}`)])), ...AREA_GROUPS };
+export const HERO_GROUPS: Record<string, string[]> = { wu186: ['wu186'], flatiron: ['flatiron', 'flatiron_ph'], f200: ['f200'], b1107: ['b1107'], w23_669: ['w23_669'], lot2814: ['lot2814'], metnorth: ['metnorth'], metsouth: ['metsouth'], mad41: ['mad41'], ...Object.fromEntries(Object.entries(ROWS).map(([k, ids]) => [k, ids.map((id) => `row${id}`)])), ...AREA_GROUPS, ...NORTH_GROUPS };
 void FLAT_CC;
 
 /** LiDAR shell height (m above the road) of each replaced building, to find its base from the streamed shell. */
