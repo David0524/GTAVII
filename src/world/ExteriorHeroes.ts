@@ -100,7 +100,7 @@ const DRAW_BEHIND = typeof location !== 'undefined' && new URLSearchParams(locat
 /** additive light pools (window glow on the wall, shop light on the pavement): black until dusk, so not drawn by day */
 const POOLS = new Set<string>(['spill', 'pavespill']);
 
-interface Installed { behind?: boolean; /** its street fronts, [x, z, nx, nz] of each */ fronts?: number[][]; mile?: Partial<Record<MatKey, Arrays>>; mileShown?: boolean; /** the light casters that are written by the part (nearCasters) */ byPart?: ByPart[]; /** frames spent waiting for its programs; undefined once installed */ pending?: number; /** what it drew as last frame (rev) */ was?: number; /** Ultra's close-up: complete, and frames waited */ nearReady?: boolean; /** its LOD0, waiting for or standing in the shared close-up set */ nearArrays?: Partial<Record<MatKey, Arrays>> | null; far?: Partial<Record<MatKey, Arrays>>; farShown?: boolean; nearShown?: boolean; nearBuilding?: boolean; box?: Rect; arrays?: Partial<Record<MatKey, Arrays>>; id: string; group: THREE.Group | null; chunks: Set<string>; building: boolean; gone: boolean }
+interface Installed { behind?: boolean; /** its height (m) and whether it is near enough to cast */ tall?: number; casts?: boolean; /** its street fronts, [x, z, nx, nz] of each */ fronts?: number[][]; mile?: Partial<Record<MatKey, Arrays>>; mileShown?: boolean; /** the light casters that are written by the part (nearCasters) */ byPart?: ByPart[]; /** frames spent waiting for its programs; undefined once installed */ pending?: number; /** what it drew as last frame (rev) */ was?: number; /** Ultra's close-up: complete, and frames waited */ nearReady?: boolean; /** its LOD0, waiting for or standing in the shared close-up set */ nearArrays?: Partial<Record<MatKey, Arrays>> | null; far?: Partial<Record<MatKey, Arrays>>; farShown?: boolean; nearShown?: boolean; nearBuilding?: boolean; box?: Rect; arrays?: Partial<Record<MatKey, Arrays>>; id: string; group: THREE.Group | null; chunks: Set<string>; building: boolean; gone: boolean }
 
 const anyLod0 = (chunks: ReadonlySet<string>, lod0: (key: string) => boolean) => { for (const k of chunks) if (lod0(k)) return true; return false; };
 const startsWith = (a: Uint32Array, b: Uint32Array) => { for (let i = 0; i < b.length; i++) if (a[i] !== b[i]) return false; return true; };
@@ -252,7 +252,13 @@ export class ExteriorHeroes {
       // a house whose every street front faces away stands on the next street, behind the block: its far version (the side walls are in it) from 25 m
       const back = AWAY && d > 25 && (h.fronts ??= this.frontsOf(h.id)).length > 0 && h.fronts.every(([x, z, nx, nz]) => (cam.x - x) * nx + (cam.z - z) * nz < (h.farShown ? 0.5 : -0.5));
       h.farShown = !!h.far && !h.mileShown && (back || d > (h.farShown ? FAR_OFF : FAR_ON));
-      if (LIGHT_CAST) { for (const c of h.byPart ?? []) this.writeParts(c, cam, CAST_NEAR, CAST_FAR); }
+      if (LIGHT_CAST) {
+        // a shadow reaches about four times the building's height with the sun 14 degrees up; a front farther off than that casts nothing one can see
+        h.tall ??= Math.max(...(HERO_GROUPS[h.id] ?? [h.id]).map((q) => { const s = HERO_BUILDINGS[q]; return (s.base ?? 0) + (s.lift ?? 0) + Math.max(s.roofH, ...(s.mass?.masses.map((m) => m.h) ?? [0])); }));
+        const reach = 120 + 4 * h.tall; h.casts = d < (h.casts === false ? reach : reach + 25);
+        for (const o of h.group.children) if (o.userData.whole) o.visible = h.casts;
+        for (const c of h.byPart ?? []) { this.writeParts(c, cam, CAST_NEAR, CAST_FAR); if (!h.casts) c.mesh.visible = false; else c.mesh.visible = c.mesh.geometry.drawRange.count > 0; }
+      }
       else { const now = h.mileShown ? 2 : h.farShown ? 1 : 0; for (const o of h.group.children) o.visible = (o.userData.far ?? 0) === now; }
       if (this.host.lod !== 0) continue;
       if (d < NEAR_ON && !h.nearArrays && !h.nearBuilding) { h.nearBuilding = true; this.post(h.id, 0, true); }
@@ -466,7 +472,7 @@ export class ExteriorHeroes {
       const m = this.caster(a, k === 'near' ? [NEAR_LAYER] : k === 'iron' ? [FAR_LAYER] : [NEAR_LAYER, FAR_LAYER]); group.add(m);
       // (with one layer for every cascade a house casts either its real ironwork or the simple one. The stand-in always casts: without it the sun came
       // through every window of the houses within 26 m)
-      if (a.parts && (k === 'near' || (k === 'iron' && NEAR_LAYER === undefined))) byPart.push(this.byPart(m, a, k === 'near' ? 'near' : 'far'));
+      if (a.parts && (k === 'near' || (k === 'iron' && NEAR_LAYER === undefined))) byPart.push(this.byPart(m, a, k === 'near' ? 'near' : 'far')); else m.userData.whole = true;
     }
     return { group, byPart };
   }

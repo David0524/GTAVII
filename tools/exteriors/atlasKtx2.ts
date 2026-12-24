@@ -22,7 +22,7 @@ const ATLASES: Record<string, 'uastc' | 'etc1s'> = {
   signs2: 'uastc', wallads: 'uastc', propsigns: 'uastc', fascia: 'uastc', winsigns: 'uastc', neon: 'uastc', upperletters: 'uastc', lettering: 'uastc',
   subwaygraf: 'etc1s', papers: 'etc1s',
 };
-const TIERS = [512, 1024];
+const TIERS = [512, 1024], LARGE: Record<string, number[]> = { winsigns: [2048] }; // (144 cards: at 1024 a card a step away was 85 pixels)
 
 function decode(src: string, size: number) {
   const raw = path.join(TMP, 'atlas.raw');
@@ -43,7 +43,7 @@ for (const [name, codec] of Object.entries(ATLASES)) {
   const src = path.join(DIR, `${name}.png`);
   if (!fs.existsSync(src)) { console.warn('missing', src); continue; }
   const meta = { kind: 'color', codec, tiers: [] as number[], bytes: {} as Record<number, number>, gpuBytes: {} as Record<number, number>, src: path.relative(ROOT, src), size: [0, 0] };
-  for (const t of TIERS) {
+  for (const t of [...TIERS, ...(LARGE[name] ?? [])]) {
     const img = decode(src, t); meta.size = [img.srcW, img.srcH];
     if (t > Math.max(img.srcW, img.srcH) && t !== TIERS[0]) continue;
     const file = path.join(DIR, `${name}.${t}.ktx2`);

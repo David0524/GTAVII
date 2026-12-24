@@ -681,11 +681,11 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
         // painted sheet metal: the set's big chips every 1.5 m read as one blotch stamped on every fascia; sound paint (the set's average)
         // nearly everywhere, the chipped texture only in a few worn places
         const sound: N = texture(maps.albedo, uvT).level(float(12)).rgb.mul(K3(def.tint ?? [1, 1, 1]));
-        worn = smoothstep(0.7, 0.84, wn(vec2(hz.mul(0.9).add(31), y.mul(1.3)))).toVar();
+        worn = smoothstep(0.78, 0.9, wn(vec2(hz.mul(0.9).add(31), y.mul(1.3)))).toVar();
         alb = mix(sound.mul(wn(vec2(hz.mul(9), y.mul(9))).mul(0.12).add(0.94)), alb, worn); }
       const blot: N = wn(vec2(hz.mul(0.22), y.mul(0.3))).mul(0.6).add(wn(vec2(hz.mul(0.7), y.mul(0.9))).mul(0.4));
-      const streaks: N = wn(vec2(hz.mul(2.2), y.mul(0.07))).sub(0.5);
-      const storey: N = hash(floor(y.div(3.4)).add(floor(hz.mul(0.05)).mul(13.0))).sub(0.5);
+      const streaks: N = wn(vec2(hz.mul(2.2), y.mul(0.07))).sub(0.5).mul(smoothstep(110, 45, positionWorld.sub(cameraPosition).length()));
+      const storey: N = wn(vec2(hz.mul(0.06), y.div(3.4))).sub(0.5); // (soft: hard steps every storey and every 20 m crossed the streaks into a weave on tall blank walls)
       const wf: N = float(1).add(blot.sub(0.5).mul(-0.5)).add(streaks.mul(0.32)).add(storey.mul(0.22));
       alb = alb.mul(mix(float(1), clamp(wf, 0.5, 1.35), K(def.weather)));
       // soot settles in patches and takes the colour with it: the same wall runs from its own red to a grey-brown

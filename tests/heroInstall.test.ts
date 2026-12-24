@@ -15,6 +15,7 @@ const { ExteriorHeroes } = await import('../src/world/ExteriorHeroes');
 const { HERO_GROUPS } = await import('../src/world/exteriors/buildings');
 const [A, B] = Object.keys(HERO_GROUPS);
 
+const tri = () => ({ position: new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0]), normal: new Float32Array(9), uv: new Float32Array(6), color: new Float32Array(9).fill(1), index: new Uint32Array([0, 1, 2]) });
 const arrays = () => ({ brick: { position: new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0]), normal: new Float32Array(9), uv: new Float32Array(6), color: new Float32Array(9).fill(1), index: new Uint32Array([0, 1, 2]) } });
 const result = (id: string, detail = false) => ({ ok: true, kind: 'hero', id, detail, arrays: arrays(), stats: { tris: 1, ms: 1, oy: 0 } });
 const soon = async () => { for (let i = 0; i < 12; i++) await new Promise((r) => setTimeout(r, 5)); };
@@ -82,6 +83,38 @@ test("Ultra's close-up replaces the building only once it is complete", async ()
   t.step({ x: cam.x + 500, z: cam.z }); assert.equal(t.sets()[0].children[0].visible, true);
 });
 
+const part = (g: THREE.Object3D, key: string) => g.children.find((o) => o.userData.key === key) as THREE.Mesh;
+test('nothing is uploaded again while nothing changes, and one building switching sends only its own materials', async () => {
+  const t = setup(false); let show = true;
+  t.h.chunkFull('c', [A]); reply({ ...result(A), arrays: { brick: tri() } }); t.h.chunkFull('d', [B]); reply({ ...result(B), arrays: { stone: tri() } }); await soon();
+  const step = () => t.h.update((k) => k === 'c' || show, { x: 1e4, z: 1e4 }); step();
+  const set = t.sets()[0], brick = part(set, 'brick').geometry.index!, stone = part(set, 'stone').geometry.index!, v0 = [brick.version, stone.version];
+  for (let i = 0; i < 5; i++) step();
+  assert.deepEqual([brick.version, stone.version], v0);
+  show = false; step(); assert.equal(part(set, 'stone').visible, false); assert.equal(brick.version, v0[0]);
+  show = true; step(); assert.equal(part(set, 'stone').visible, true); assert.equal(part(set, 'stone').geometry.drawRange.count, 3); assert.equal(brick.version, v0[0], 'the other building was left alone');
+});
+
+test('light pools: off by day, on at night, also in a set that has just taken over', async () => {
+  const t = setup(true), light = (t.h as unknown as { host: { lightsOn: { value: number } } }).host.lightsOn; light.value = 1;
+  t.h.chunkFull('c', [A]); reply({ ...result(A), arrays: { brick: tri(), spill: tri() } }); await soon(); t.step(); t.whole.add(t.sets()[0]); t.step(); await soon(); t.step();
+  assert.equal(part(t.sets()[0], 'spill').visible, true);
+  t.h.chunkFull('d', [B]); reply({ ...result(B), arrays: { brick: tri(), spill: tri() } }); await soon(); t.step();
+  assert.equal(part(t.sets()[1], 'spill').visible, false, 'not twice while both sets stand');
+  t.whole.add(t.sets()[1]); t.step(); await soon(); t.step();
+  assert.equal(t.sets().length, 1); assert.equal(part(t.sets()[0], 'spill').visible, true);
+  light.value = 0; t.step(); assert.equal(part(t.sets()[0], 'spill').visible, false); light.value = 1; t.step(); assert.equal(part(t.sets()[0], 'spill').visible, true);
+});
+
+test('a building behind the camera is not drawn, and comes back when the camera turns to it', async () => {
+  const t = setup(false); t.h.chunkFull('c', [A]); reply(result(A)); await soon();
+  const b = (t.h as unknown as { boxOf(id: string): number[] }).boxOf(A), x = b[1] + 40, z = (b[2] + b[3]) / 2, eye = new THREE.PerspectiveCamera(); // 40 m east of it
+  const look = (dx: number) => { eye.position.set(x, 2, z); eye.lookAt(x + dx, 2, z); eye.updateMatrixWorld(); t.h.update(() => true, { x, z }, eye); };
+  look(-1); assert.equal(runs(t.sets()[0]), 3, 'in front');
+  look(1); assert.equal(runs(t.sets()[0]), 0, 'behind');
+  look(-1); assert.equal(runs(t.sets()[0]), 3, 'in front again');
+});
+
 test("Ultra's close-ups share one draw per material, and the set before stands until the next is complete", async () => {
   const t = setup(true, 0), mid = (id: string) => { const b = t.h.cuts.find((c) => c.id === id)!.detailRects[0]; return { x: (b[0] + b[1]) / 2, z: (b[2] + b[3]) / 2 }; };
   const cam = mid(A), C = Object.keys(HERO_GROUPS).filter((id) => id !== A).sort((p, q) => Math.hypot(mid(p).x - cam.x, mid(p).z - cam.z) - Math.hypot(mid(q).x - cam.x, mid(q).z - cam.z))[0];
@@ -93,10 +126,13 @@ test("Ultra's close-ups share one draw per material, and the set before stands u
   assert.equal(near().length, 1, 'one set'); assert.equal(near()[0].children.length, 1, 'one draw for both'); assert.equal(runs(near()[0]), 6);
 });
 
-test('the closed stand-in casts at any distance; real ironwork takes over from the simple one up close', async () => {
+const SPLIT = 'SHADOW_NEAR_LAYER' in (await import('../src/render/warmup'));
+test('the closed stand-in casts at any distance a shadow can reach from; real ironwork takes over from the simple one up close', async () => {
   const t = setup(true), b = t.h.cuts.find((c) => c.id === A)!.detailRects[0], one = () => ({ position: new Float32Array([b[0], 0, b[2], b[1], 0, b[2], b[0], 9, b[3]]), index: new Uint32Array([0, 1, 2]), parts: new Float32Array([0, 3, b[0], b[1], b[2], b[3]]) });
   t.h.chunkFull('c', [A]); reply({ ...result(A), cast: { stand: one(), iron: one(), near: one() } }); await soon(); t.step(); t.whole.add(t.sets()[0]); t.step(); await soon();
   const g = t.parent.children.find((o) => o.name === `exteriors_${A}`)!, casts = () => (g.children as THREE.Mesh[]).map((m) => m.visible && m.geometry.drawRange.count > 0);
-  t.step({ x: b[0], z: b[2] }); assert.deepEqual(casts(), [true, false, true], 'close: stand-in and real ironwork');
+  t.step({ x: b[0], z: b[2] }); assert.deepEqual(casts(), [true, SPLIT, true], 'close: stand-in and real ironwork (with engine\'s split shadow layers the simple one stays, for the farther cascades)');
   t.step({ x: b[0] - 60, z: b[2] }); assert.deepEqual(casts(), [true, true, false], 'farther off: stand-in and simple ironwork');
+  t.step({ x: b[0] - 1500, z: b[2] }); assert.deepEqual(casts(), [false, false, false], 'out of reach of any shadow: nothing');
+  t.step({ x: b[0] - 60, z: b[2] }); assert.deepEqual(casts(), [true, true, false], 'and back');
 });
