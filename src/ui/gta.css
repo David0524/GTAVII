@@ -51,6 +51,8 @@ body.touch .u-hud .u-teach p { font-size: 13.5px !important; }
   background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; transition: opacity .3s, bottom .2s !important;
 }
 .u-hud .u-objective.under-sub { bottom: calc(7% + var(--safe-b) + 2.9em) !important; }
+/* a spoken line takes the place at once: fading out under it, the goal made both unreadable (M21, dinner) */
+body.u-subon .u-hud .u-objective { opacity: 0 !important; transition: none !important; }
 .u-hud .u-objective .lbl, .u-hud .u-objective .dist, .u-hud .u-objective .hint { display: none !important; }
 .u-hud .u-objective .txt { font: 500 clamp(16px, 1.3vw, 24px)/1.32 var(--f-ui) !important; letter-spacing: 0 !important; color: #fff !important; text-shadow: var(--gta-outline) !important; margin: 0 !important; }
 .u-hud .u-objective .txt b { color: var(--gta-yellow); font-weight: 600; }
