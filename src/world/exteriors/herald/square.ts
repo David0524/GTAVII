@@ -7,7 +7,7 @@ import type { BuildingSpec, FaceSpec, FacadeTools, FloorSpec } from '../facade';
 import { facesFromRing } from '../facade';
 import type { Kit, MatKey } from '../kit';
 import { letters } from '../props';
-import { begin, mid, paint, rnd, showWindows, spread, type Front } from './mercys';
+import { begin, paint, rnd, showWindows, spread, type Front } from './mercys';
 
 type P2 = [number, number]; type V3 = [number, number, number]; type Lod = 0 | 1 | 2;
 const bboxOf = (p: P2[]): BuildingSpec['bbox'] => [Math.min(...p.map((v) => v[0])), Math.max(...p.map((v) => v[0])), Math.min(...p.map((v) => v[1])), Math.max(...p.map((v) => v[1]))];
@@ -17,7 +17,7 @@ function narrow(k: Kit, mat: MatKey, text: string, s: number, y: number, d: numb
 }
 
 // ---------------------------------------------------------------- Krumpette's
-const NAVY: V3 = [0.022, 0.035, 0.11], CREAMY: V3 = [0.66, 0.6, 0.45], VEIN: V3 = [1.08, 1.12, 1.24], SMOKE: V3 = [0.075, 0.07, 0.066], ORANGE: V3 = [0.62, 0.2, 0.03];
+const NAVY: V3 = [0.022, 0.035, 0.11], CREAMY: V3 = [0.66, 0.6, 0.45], VEIN: V3 = [1.08, 1.12, 1.24], SMOKE: V3 = [0.075, 0.07, 0.066];
 const KP: P2[] = [[-391.94, -832.09], [-349.58, -832.1], [-346.09, -834.58], [-346.21, -861.96], [-348.17, -872.22], [-354.31, -888.33], [-359.87, -892.57], [-380.21, -892.17]];
 const KFRONT: Front = { top: 4.3, band: 4.4, name: null, letter: NAVY, h: 0.5, canopy: "KRUMPETTE'S", store: 'krumpettes' };
 const K_TOP = 41.6;
@@ -29,8 +29,6 @@ function krumpettes(i: number) {
     // the cream sign band that runs round the whole store, its name on the long fronts
     paint(CREAMY, 1); k.box('roofkit', -0.05, len + 0.05, 4.4, 6.7, 0, 0.35, ['back'], 1, 0.8);
     if (len > 9) { paint(NAVY, 1); narrow(k, 'roofkit', "KRUMPETTE'S", len / 2, 5.0, 0.36, 1.35, 0.06, lod ? 2 : 0, 0.55, 0.12); paint(NAVY, 0.9); if (len > 19) for (const q of [0.5 - 8.2 / len, 0.5 + 8.2 / len]) narrow(k, 'roofkit', 'SIX FLOORS OF LESS', len * q, 5.4, 0.36, 0.42, 0.02, 2, 0.6); }
-    // paper sale banners inside the glass
-    if (lod < 2) bays.forEach((q, j) => { if ((j + i) % 3 !== 1) return; const p = k.w(mid(q), 0, 0.5), g0 = t.groundAt(p[0], p[2]), g = g0 === null ? 0 : g0 + 0.15 - oy, w = 2.7, y = g + 2.45; paint([0.7, 0.67, 0.6], 1); k.wall('globe', mid(q) - w / 2, mid(q) + w / 2, y, y + 0.72, -0.17); paint(ORANGE, 1); narrow(k, 'globe', 'A LITTLE STALE', mid(q), y + 0.4, -0.169, 0.2, 0.002, 2, 0.8); narrow(k, 'globe', 'HALF THE PRICE', mid(q), y + 0.1, -0.169, 0.2, 0.002, 2, 0.8); });
     // the refacing: marble strips the height of the building, smoked glass and dark spandrels set back between them
     const n = Math.max(1, Math.round(len / 3.3)), m = len / n, fw = m * 0.42, floors = 8, h = (K_TOP - 2.6 - 6.7) / floors, D = lod === 2 ? 0 : -0.35;
     for (let q = 0; q < n; q++) {
