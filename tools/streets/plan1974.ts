@@ -55,6 +55,16 @@ export const PATCHES: Record<string, Patch> = {
       { n: 'Vanderbilt Avenue', c: 'unclassified', w: 10, o: 1, p: [219.8, -1547.5, 219.9, -1641.5] },
     ],
   },
+  // Herald Square before 2009: Broadway from W 35th past the park's west side over W 34th, across Sixth 30 m south of it, along the slanted house front to W 33rd.
+  // Curbs and the park's south tip after the aerial of 1996 (SEEN there; GUESSED the same in 1974)
+  herald: {
+    flat: [[[[-353.4, -951], [-340, -951], [-339.6, -922], [-347, -922]]]], pave: [[[[-353.4, -951], [-340, -951], [-339, -918], [-352, -918]]]],
+    streets: [
+      { n: 'Broadway', c: 'secondary', w: 15, o: 1, p: [-379.6, -993.5, -360.8, -950, -343.1, -909.5] },
+      { n: 'Broadway', c: 'secondary', w: 15, o: 1, p: [-343.1, -909.5, -328.4, -879.4], bare: true }, { n: 'Broadway', c: 'secondary', w: 13, o: 1, p: [-328.4, -879.4, -320.4, -855, -309.5, -830.3], bare: true },
+    ],
+    dashes: [[[-321.6, -873], [-314.6, -852], [-308.5, -839]]], lines: [-837.1, -834.1].map((z) => ({ w: 0.3, at: [[-318, z], [-305.8 + (z + 837.1) * 0.4, z]] as P[] })),
+  },
   // Times Square's east side, 44th to 45th: today's center line runs Broadway into the houses. East curb traced from the aerial of 1996 (cars stand along it);
   // GUESSED: that it was the same in 1974. The strip between it and the house line is sidewalk, about 8 m.
   timessq: {
