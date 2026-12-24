@@ -729,7 +729,7 @@ export class Character {
   }
   /** test metrics (scene=weapons) */
   weaponDebug() { return this.wrig?.debug() ?? null; }
-  play(action: string, opts?: { loop?: boolean; blendIn?: number; speed?: number }): Promise<void> { return this.animator.play(action, opts); }
+  play(action: string, opts?: Parameters<Animator['play']>[1]): Promise<void> { return this.animator.play(action, opts); }
   /** A looping act (hands_up, flag_down, cower, phone, ...) until stopAct; errors (an unknown act) are logged, not thrown. */
   act(name: string) { void this.animator.play(name, { loop: true, blendIn: 0.2 }).catch((e) => console.warn(e)); }
   /** Ends the act if it's still the one playing on its layer. */
@@ -785,10 +785,34 @@ export class Character {
    * height 0.873 m, scaled to this body) lands on it. Without it, the pose is the root itself (the
    * engine's original contract: root dropped 0.38 m under the seat).
    */
-  setSeat(pose: THREE.Matrix4 | null, opts: { hip?: boolean; clip?: string } = {}) {
+  setSeat(pose: THREE.Matrix4 | null, opts: { hip?: boolean; clip?: string; loop?: boolean; blendIn?: number; speed?: number } = {}) {
+    // getting in through a door: remember where the body stood, for the moment in which it goes from there to the clip (any other seat is taken at once)
+    const moving = /^(car|cab)_/.test(opts.clip ?? '');
+    if (pose && !this.seat) this.seatFrom = !moving ? null : { p: this.object.position.clone(), yaw: this.yaw };
     this.seat = pose ? pose.clone() : null;
     this.seatHip = !!opts.hip;
-    if (pose) void this.play(opts.clip ?? 'drive', { loop: true }); else { this.animator.stop('full'); this.setWheel(null); }
+    if (!pose) { if (!/^(car|cab)_exit/.test(this.seatClip)) this.seatLast = null; this.seatClip = ''; this.animator.stop('full'); this.setWheel(null); return; }
+    // called every frame with the car's seat: the clip starts once, not again each frame (it never got past its first frames)
+    const clip = opts.clip ?? 'drive'; if (clip === this.seatClip && this.animator.playing('full') === clip) return;
+    const was = this.seatClip; this.seatClip = clip; void this.play(clip, { loop: opts.loop ?? !/^(car|cab)_/.test(clip), hold: true, over: !!was, blendIn: opts.blendIn, speed: opts.speed }).catch(() => {});
+  }
+  private seatClip = '';
+  private seatFrom: { p: THREE.Vector3; yaw: number } | null = null;
+  /** what seatRoot last wrote and what stood there before (an owner that places the body only once must not see it creep) */
+  private seatPut: THREE.Vector3 | null = null; private seatPut0: THREE.Vector3 | null = null;
+  private seatLast: { p: THREE.Vector3; yaw: number } | null = null;
+  /**
+   * Getting in and out: a seat clip carries the hips a metre from the root, so while it fades in or out the root goes with it. The hips are
+   * put where the fade between "standing there" and "the clip here" has them; without it the body swings out and back.
+   */
+  private seatRoot(px: number, pz: number) {
+    const last = this.seatLast, a = this.seat ? this.seatFrom : last && { p: this.seatPut?.equals(this.object.position) ? this.seatPut0! : this.object.position.clone(), yaw: this.yaw }, b = this.seat ? { p: this.object.position, yaw: this.yaw } : last; if (!a || !b) return;
+    const w = Math.min(1, this.animator.fullWeight); if (this.seat && w > 0.995) this.seatFrom = null; if (!this.seat && w < 0.01) { this.object.position.copy(a.p); this.seatLast = this.seatPut = null; return; }
+    let d = b.yaw - a.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); const yaw = a.yaw + d * w, rot = (t: number, x = px, z = pz) => [x * Math.cos(t) + z * Math.sin(t), -x * Math.sin(t) + z * Math.cos(t)];
+    // the standing body's share of the hips keeps its own facing, the clip's share the seat's
+    const ox = this.animator.ownPelvis[0] * (1 - w), oz = this.animator.ownPelvis[2] * (1 - w), O = rot(a.yaw, ox, oz), C = rot(b.yaw, px - ox, pz - oz), S = [O[0] + C[0], O[1] + C[1]], N = rot(yaw);
+    if (this.seat) this.seatLast = { p: b.p.clone(), yaw: b.yaw };
+    const x = a.p.x + (b.p.x - a.p.x) * w + S[0] - N[0], y = a.p.y + (b.p.y - a.p.y) * w, z = a.p.z + (b.p.z - a.p.z) * w + S[1] - N[1]; this.object.position.set(x, y, z); this.object.rotation.set(0, yaw, 0); if (!this.seat) { this.seatPut0 = a.p; this.seatPut = this.object.position.clone(); }
   }
   private seatHip = false;
   /**
@@ -1010,6 +1034,7 @@ export class Character {
     // contract, tests/seated.test.ts), the spine reclines against the back, the neck and head come back to upright
     const px = pose.pelvis[0] + (this.restPelvis[0] - pose.pelvis[0]) * this.sitBlend, pz = pose.pelvis[2] + (this.restPelvis[2] - SIT_BACK - pose.pelvis[2]) * this.sitBlend;
     this.bones[JI.pelvis].position.set(px, pose.pelvis[1] + this.asm.lift * 0 + this.pelvisDrop + this.stepOff, pz);
+    if (this.seat ? this.seatFrom : this.seatLast) this.seatRoot(px, pz); else if (this.seat) (this.seatLast ??= { p: new THREE.Vector3(), yaw: 0 }).p.copy(this.object.position), this.seatLast.yaw = this.yaw;
     this.object.updateMatrixWorld(true);
     if (this.sitBlend > 0.01) {
       const ax = new THREE.Vector3(1, 0, 0).applyQuaternion(this.object.getWorldQuaternion(new THREE.Quaternion())), q = new THREE.Quaternion(), pq = new THREE.Quaternion();

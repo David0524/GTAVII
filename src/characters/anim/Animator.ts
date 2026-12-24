@@ -16,7 +16,7 @@ const OLD_TURN = typeof location !== 'undefined' && location.search.includes('ol
 export interface AnimEvent { type: 'footstep' | 'contact' | 'hail'; foot?: 'l' | 'r'; data?: any; speed?: number }
 export interface Personality { stride: number; swing: number; bounce: number; slump: number; age: number; heat: number; formal: boolean; /** extra arm abduction (radians) so arms clear wide hips and heavy bodies */ girth?: number; /** how this person stands: a number of their own; shift: changes legs now and then (not in a baked loop) */ rest?: { seed: number; shift: boolean }; sex?: 'm' | 'f'; /** in a skirt or a dress: shorter, quicker steps */ skirt?: boolean; /** their own cruising speed (m/s, the sim's PedView.pace) */ pace?: number }
 
-interface Action { clip: number; t: number; w: number; target: number; loop: boolean; layer: 'full' | 'upper'; resolve?: () => void; done?: boolean; speed: number; name: string; /** stays on under its successor until that has faded in */ linger?: boolean }
+interface Action { clip: number; t: number; w: number; target: number; loop: boolean; layer: 'full' | 'upper'; resolve?: () => void; done?: boolean; speed: number; name: string; /** stays on under its successor until that has faded in */ hold?: boolean; linger?: boolean }
 
 /** Public action names → clips and layers. UAL clip names are accepted directly as well. */
 /** spine pitch-back per gait (radians, split over spine_01/02/03), calibrated with tools/characters/posture.ts */
@@ -236,16 +236,17 @@ export class Animator {
     const S = this.p.sex ?? 'm', mood = name === 'argue' ? 'angry' : MOOD[name.slice(5)] ?? name.slice(5), L = (m: string) => [1, 2, 3].map((k) => this.lib.byName.get(name === 'listen' ? `listen_${S}_${k}` : `talk_${S}_${m}_${k}`) ?? 0).filter((i) => i > 0), have = L(mood), use = have.length ? have : L('neutral');
     return use.length ? use[Math.floor(this.roll() * use.length)] : 0;
   }
-  play(name: string, opts: { loop?: boolean; blendIn?: number; speed?: number } = {}): Promise<void> {
+  /** hold: stays on its last frame until replaced or stopped. over: the action before stays until this one covers it (seat to seat, with no standing body between). */
+  play(name: string, opts: { loop?: boolean; blendIn?: number; speed?: number; hold?: boolean; over?: boolean } = {}): Promise<void> {
     const said = this.spoken(name); if (said) { for (const a of this.actions) if (a.layer === 'upper') { a.target = 0; a.done = true; a.resolve?.(); a.resolve = undefined; } return new Promise<void>((resolve) => { this.actions.push({ name, clip: said, t: this.roll() * 10, w: 0, target: 1, loop: opts.loop ?? true, layer: 'upper', resolve, speed: opts.speed ?? 1, blendIn: opts.blendIn ?? 0.4 } as Action); }); }
     const emo = name.startsWith('talk:') ? (this.lib.byName.has(name) ? name : 'talk:neutral') : null;
     const def = emo ? { clip: emo, layer: 'upper' as const, loop: true } : ACTIONS[name] ?? (this.lib.byName.has(name) ? { clip: name, layer: this.lib.clips[this.lib.get(name)].mask || this.lib.clips[this.lib.get(name)].info.upper ? 'upper' as const : 'full' as const, loop: /_Loop$/.test(name) || (!!this.lib.clips[this.lib.get(name)].info.upper && this.lib.clips[this.lib.get(name)].info.loop) } : null); // (a clip masked to the upper body plays over the walk or idle: Mayhew's wave replaced his walk)
     if (!def) return Promise.reject(new Error(`characters: unknown action ${name}`));
     // replace any action on the same layer
-    for (const a of this.actions) if (a.layer === def.layer) { if (def.layer === 'full' && a.target > 0 && GROUND.test(a.name) && GROUND.test(name)) a.linger = true; a.target = 0; a.done = true; a.resolve?.(); a.resolve = undefined; }
+    for (const a of this.actions) if (a.layer === def.layer) { if (def.layer === 'full' && a.target > 0 && (opts.over || (GROUND.test(a.name) && GROUND.test(name)))) a.linger = true; a.target = 0; a.done = true; a.resolve?.(); a.resolve = undefined; }
     return new Promise<void>((resolve) => {
       const a: Action = { name, clip: this.lib.get(def.clip), t: 0, w: 0, target: 1, loop: opts.loop ?? def.loop ?? false, layer: def.layer, resolve, speed: opts.speed ?? 1 };
-      (a as any).blendIn = opts.blendIn ?? 0.25;
+      (a as any).blendIn = opts.blendIn ?? 0.25; a.hold = opts.hold;
       this.actions.push(a);
       if (a.loop) { /* looping actions resolve when replaced or stopped */ }
     });
@@ -253,6 +254,10 @@ export class Animator {
   stop(layer?: 'full' | 'upper') { for (const a of this.actions) if (!layer || a.layer === layer) { a.target = 0; a.done = true; a.resolve?.(); a.resolve = undefined; } }
   /** the action currently playing (fading in or held) on a layer, or null */
   playing(layer: 'full' | 'upper') { for (let i = this.actions.length - 1; i >= 0; i--) { const a = this.actions[i]; if (a.layer === layer && a.target > 0) return a.name; } return null; }
+  /** the hips of the standing or walking body, before any action */
+  readonly ownPelvis = [0, 0, 0];
+  /** how far the full-body actions cover the standing or walking body (0..1) */
+  get fullWeight() { let r = 1; for (const a of this.actions) if (a.layer === 'full') r *= 1 - Math.min(1, a.w); return 1 - r; }
   /** falling, lying or getting up (GROUND) */
   grounding = false;
   get busy() { return this.actions.some((a) => a.target > 0 && a.layer === 'full'); }
@@ -422,6 +427,7 @@ export class Animator {
 
     // --- actions --------------------------------------------------------------------------------
     this.marksW += ((this.marks ? 1 : 0) - this.marksW) * Math.min(1, dt * 10);
+    for (let k = 0; k < 3; k++) this.ownPelvis[k] = out.pelvis[k];
     let follow: { from: Action; name: string } | null = null;
     for (const a of this.actions) {
       const clip = lib.clips[a.clip];
@@ -430,7 +436,7 @@ export class Animator {
       a.w += (a.target - a.w) * Math.min(1, dt / Math.max(0.05, blendIn) * 2.5);
       const prevT = a.t;
       a.t += dt * a.speed;
-      if (!a.loop && !a.linger && a.t >= clip.info.duration - 0.2 && a.target > 0) { const next = ACTIONS[a.name]?.then; if (next) { a.linger = true; follow = { from: a, name: next }; } else a.target = 0; }
+      if (!a.loop && !a.linger && !a.hold && a.t >= clip.info.duration - 0.2 && a.target > 0) { const next = ACTIONS[a.name]?.then; if (next) { a.linger = true; follow = { from: a, name: next }; } else a.target = 0; }
       if (!a.loop && a.t >= clip.info.duration && !a.done) { a.done = true; a.resolve?.(); a.resolve = undefined; }
       for (const e of clip.info.events ?? NO_EVENTS) {
         const tt = a.loop ? a.t % clip.info.duration : a.t, pt = a.loop ? prevT % clip.info.duration : prevT;

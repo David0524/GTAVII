@@ -18,6 +18,38 @@ const enter = (T: number, seat: Omit<PoseKey, 't'>): PoseKey[] => [
   { t: 0.78 * T, hips: [0.03, -0.375, -0.28], hipTurn: [-6, 10, 2], chest: [12, -4, 3], head: [8, -4, 0] },
   { ...seat, t: T },
 ];
+/**
+ * Into the driver's seat from the street, the door opened and shut by hand (engine/CarDoor.ts moves the door at the same times: opens at 0.3 s, shuts from 1.4).
+ * He stands behind the handle, clear of the door's swing (hinge 0.27 m ahead of the root and 0.62 out, door 1.05 m long), facing the car.
+ */
+const DRIVER_IN: PoseKey[] = [
+  { t: 0, hips: [1.12, -0.005, -0.83], hipTurn: [0, -88, 0], chest: [2, 0, 0], head: [6, 6, 0], l: { at: [1.2, -0.7], yaw: -78 }, r: { at: [1.0, -0.93], yaw: -96 }, lh: 'hang', rh: 'hang' },
+  { t: 0.24, hips: [1.08, -0.025, -0.82], hipTurn: [3, -86, 0], chest: [8, -6, 2], head: [14, 8, 0], lh: { at: [0.73, 0.84, -0.66], elbow: [0.4, -0.9, 0.1] } },
+  { t: 0.36, l: { at: [1.2, -0.7], yaw: -78 }, lh: { at: [0.8, 0.85, -0.66], elbow: [0.4, -0.9, 0.1] } },
+  { t: 0.52, hips: [1.1, -0.02, -0.74], hipTurn: [2, -74, 0], chest: [4, 8, 0], head: [10, -4, 0], lh: { at: [1.16, 0.92, -0.5], elbow: [0.7, -0.7, -0.1] } },
+  { t: 0.62, l: { at: [1.0, -0.34], yaw: -34 }, r: { at: [1.0, -0.93], yaw: -96 }, rh: 'hang' },
+  { t: 0.76, hips: [0.93, -0.05, -0.5], hipTurn: [6, -44, 2], chest: [12, -6, 6], head: [14, -10, 4], lh: { at: [1.2, 1.06, -0.16], elbow: [0.7, -0.7, -0.2] } },
+  { t: 1.04, hips: [0.56, -0.16, -0.38], hipTurn: [12, -16, 8], chest: [27, -8, 12], head: [18, -10, 8], r: { at: [0.02, 0.1], up: 0.1, yaw: -8 }, rh: { at: [0.06, 0.92, 0.12], elbow: [-0.6, -0.7, -0.4] } },
+  { t: 1.18, l: { at: [1.0, -0.34], yaw: -30 }, lh: { at: [1.06, 1.05, -0.08], elbow: [0.7, -0.7, -0.2] } },
+  { t: 1.26, hips: [0.22, -0.32, -0.31], hipTurn: [6, 4, 6], chest: [25, -6, 7], head: [16, -8, 4], r: { at: [-0.08, 0.13], up: 0.06, yaw: -4 } },
+  { t: 1.44, hips: [0.03, -0.375, -0.28], hipTurn: [-5, 8, 1], chest: [10, 8, -8], head: [6, 14, -2], r: { at: [-0.18, 0.13], up: 0.02, yaw: -4 }, lh: { at: [0.72, 0.86, 0.0], elbow: [0.6, -0.8, -0.2] }, rh: { at: [-0.1, 0.84, 0.06], elbow: [-0.6, -0.8, -0.3] } },
+  { t: 1.56, l: { at: [0.21, 0.1], up: 0.02, yaw: 6 } },
+  { t: 1.72, hips: [0, -0.375, -0.28], hipTurn: [-8, 2, 0], chest: [6, 5, -4], head: [4, 4, 0], lh: { at: [0.46, 0.82, -0.06], elbow: [0.6, -0.8, -0.3] } },
+  { ...SEAT, t: 1.95 },
+];
+/** Out again: the latch, the door pushed, the near foot down first, up and out over it with the head low, the door sent shut with the hand. Ends where DRIVER_IN begins, turned away from the car. */
+const DRIVER_OUT: PoseKey[] = [
+  { ...SEAT, t: 0 },
+  { t: 0.16, hips: [0, -0.375, -0.28], hipTurn: [-6, 4, 0], chest: [6, 10, -4], head: [8, 22, 0], l: { at: [0.19, 0.12], up: 0.02, yaw: 4 }, r: { at: [-0.2, 0.12], up: 0.02, yaw: -4 }, lh: { at: [0.52, 0.8, -0.04], elbow: [0.6, -0.8, -0.3] }, rh: { at: [-0.13, 0.82, 0.05], elbow: [-0.6, -0.8, -0.3] } },
+  { t: 0.42, hips: [0.08, -0.37, -0.29], hipTurn: [0, 30, -2], chest: [16, 10, -8], head: [8, 18, 0], lh: { at: [0.86, 0.92, 0.02], elbow: [0.6, -0.8, -0.3] } },
+  { t: 0.58, l: { at: [0.86, -0.26], yaw: 48 }, r: { at: [-0.2, 0.12], up: 0.05, yaw: 0 } },
+  { t: 0.74, hips: [0.44, -0.24, -0.33], hipTurn: [12, 40, -6], chest: [30, 6, -8], head: [6, 8, 0], lh: { at: [1.04, 1.02, -0.02], elbow: [0.6, -0.8, -0.3] }, rh: { at: [0.1, 0.76, -0.2], elbow: [-0.6, -0.6, -0.6] } },
+  { t: 0.96, hips: [0.8, -0.07, -0.42], hipTurn: [6, 50, 0], chest: [16, 2, -2], head: [2, 4, 0], lh: { at: [1.2, 1.06, -0.1], elbow: [0.6, -0.8, -0.3] } },
+  { t: 1.06, l: { at: [0.86, -0.26], yaw: 48 }, r: { at: [0.94, -0.64], yaw: 50 } },
+  { t: 1.2, hips: [1.0, -0.02, -0.62], hipTurn: [2, 58, 0], chest: [4, -6, 0], head: [2, -10, 0], lh: { at: [1.3, 1.0, -0.3], elbow: [0.6, -0.8, -0.3] }, rh: 'hang' },
+  { t: 1.36, l: { at: [1.17, -0.76], yaw: 62 } },
+  { t: 1.45, hips: [1.12, -0.005, -0.83], hipTurn: [0, 60, 0], chest: [0, 0, 0], head: [0, 0, 0], l: { at: [1.17, -0.76], yaw: 66 }, r: { at: [1.04, -0.92], yaw: 52 }, lh: 'hang', rh: 'hang' },
+];
 const back = (keys: PoseKey[], T: number): PoseKey[] => keys.map((k) => ({ ...k, t: +(T - k.t).toFixed(4) })).reverse();
 const mirror = (keys: PoseKey[]): PoseKey[] => keys.map((k) => {
   const f = (x?: PoseKey['l']) => x && { ...x, at: [-x.at[0], x.at[1]] as [number, number], yaw: x.yaw === undefined ? undefined : -x.yaw }, h = (x?: PoseKey['lh']): PoseKey['lh'] => (x === undefined || x === 'hang' ? x : { at: [-x.at[0], x.at[1], x.at[2]], elbow: x.elbow && [-x.elbow[0], x.elbow[1], x.elbow[2]], turn: x.turn && -x.turn }), a = (v?: [number, number, number]) => v && [v[0], -v[1], -v[2]] as [number, number, number];
@@ -51,10 +83,10 @@ const GESTURES: Choreo[] = [
 
 export const KEYED: Choreo[] = [
   ...GESTURES,
-  { name: 'car_enter_l', duration: 1.2, step: 0.2, keys: enter(1.2, SEAT), note: 'driver, door on the left' },
-  { name: 'car_enter_r', duration: 1.2, step: 0.2, keys: mirror(enter(1.2, SEAT)), note: 'front seat, door on the right' },
-  { name: 'car_exit_l', duration: 1.2, step: 0.2, keys: back(enter(1.2, SEAT), 1.2), note: 'out again, left' },
-  { name: 'car_exit_r', duration: 1.2, step: 0.2, keys: back(mirror(enter(1.2, SEAT)), 1.2), note: 'out again, right' },
+  { name: 'car_enter_l', duration: 1.95, step: 0.14, keys: DRIVER_IN, note: 'driver, door on the left' },
+  { name: 'car_enter_r', duration: 1.95, step: 0.14, keys: mirror(DRIVER_IN), note: 'front seat, door on the right' },
+  { name: 'car_exit_l', duration: 1.45, step: 0.14, keys: DRIVER_OUT, note: 'out again, left' },
+  { name: 'car_exit_r', duration: 1.45, step: 0.14, keys: mirror(DRIVER_OUT), note: 'out again, right' },
   { name: 'cab_enter_l', duration: 1.6, step: 0.2, keys: enter(1.6, REAR), note: 'rear seat, door on the left' },
   { name: 'cab_enter_r', duration: 1.6, step: 0.2, keys: mirror(enter(1.6, REAR)), note: 'rear seat, door on the right' },
   { name: 'cab_exit_l', duration: 1.5, step: 0.2, keys: back(enter(1.5, REAR), 1.5), note: 'rear seat, out to the left' },
