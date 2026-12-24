@@ -41,3 +41,11 @@ test('a night job stays open past midnight: the calendar held on its date does n
     pass(24 * 60); assert.equal(worldClock.date, '1974-07-18', 'and the calendar still waits for it'); assert.equal(rt.pinnedDate(false), '1974-07-17', 'the day he is told');
   } finally { Object.assign(worldClock, was); }
 });
+
+test('nothing begins by itself while he is asked to try again, and Retry drops what did', () => {
+  const mk = (id: string, x: object) => ({ id, title: id, start: { type: 'auto' }, objectives: [{ id: 'o1', type: 'wait', seconds: 90, text: 'a' }], ...x }) as unknown as MissionDef, story = mk('m', { number: 13, start: { type: 'talk' } }), side = mk('s', { kind: 'side' });
+  const host = { player: () => ({ x: 0, y: 0, z: 0, lead: 'a', inCar: false, interior: null }), clock: () => ({ minutes: 1, date: '1974-07-17' }), state: () => ({ act: 2, flags: {}, missions: {}, relationships: {} }), objective() {}, notify() {}, discover() {}, addMoney() {}, missionEnd() {} } as unknown as MissionHost;
+  const rt = new MissionRuntime(host, new Places([] as never, new Map(), new Map()), new Map([['m', story], ['s', side]]), [], new Map()), fail = () => (rt as unknown as { fail(r: string): void }).fail('Spotted');
+  rt.begin(story); fail(); assert.equal(rt.beginTriggered('s'), false, 'the card is up'); assert.ok(rt.retry()); assert.equal(rt.active?.def.id, 'm');
+  fail(); rt.begin(side); assert.ok(rt.retry(), 'a small job was on'); assert.equal(rt.active?.def.id, 'm'); fail(); for (let t = 0; t < 26; t++) rt.update(1); assert.ok(rt.beginTriggered('s'), 'later the street is itself again');
+});

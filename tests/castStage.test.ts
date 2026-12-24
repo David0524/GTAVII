@@ -129,3 +129,9 @@ test('a scene at a bench takes the lit one, not the nearest in the dark', () => 
   const benches = [{ x: 10, z: 0 }, { x: 24, z: 0 }, { x: 60, z: 0 }], lamps = [{ x: 27, z: 0 }, { x: 61, z: 0 }];
   assert.equal(benchNear(benches, lamps, { x: 0, z: 0 })?.x, 24); assert.equal(benchNear(benches, [], { x: 0, z: 0 })?.x, 10); assert.equal(benchNear(benches, lamps, { x: 200, z: 0 }), null);
 });
+
+test('who joins somebody still standing there from the scene before comes to him, and the two face each other', async () => {
+  const r = rig(); Object.assign(r.player, { x: 0, z: 20 }); r.s.stage([{ who: 'char.a', faces: 'player' }], { x: 0, z: 0 }, null); await r.tick(); const a = r.bodies.get('char.a')!.o.position;
+  r.s.stage([{ who: 'char.b', faces: 'char.a' }, { who: 'char.a', faces: 'char.b' }], { x: 0, z: 3 }, null); await r.tick(40); const b = r.bodies.get('char.b')!.o.position; assert.ok(Math.hypot(a.x - b.x, a.z - b.z) < 4, `${Math.hypot(a.x - b.x, a.z - b.z)} m`);
+  const o = r.bodies.get('char.a')!.o, w = Math.atan2(b.x - a.x, b.z - a.z) - o.rotation.y; assert.ok(Math.abs(Math.atan2(Math.sin(w), Math.cos(w))) < 0.6, `a faces b, off by ${w}`);
+});
