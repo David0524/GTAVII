@@ -167,6 +167,8 @@ export class Kit {
   readonly stealth: StealthOut = { posts: [], patrols: [], zones: [] };
   /** haze density for BuiltInterior.haze (bars, boiler rooms, lofts with lint) */
   haze = 0;
+  /** record lightmap charts on every tier (BuildRequest.charts) */
+  charts = false;
   readonly models: ModelOut[] = [];
   /**
    * Working elevator (engine src/engine/Elevators.ts, request 5): a mover with its cab mesh (local to the shaft centre,
@@ -241,7 +243,7 @@ export class Kit {
   // ------------------------------------------------------------ cells
   cell(name: string, box: CellOut['box'], level = 0, outdoor = false): number {
     const id = this.cells.length;
-    const opaque = new MeshB(), glass = new MeshB(); opaque.grade = glass.grade = this.grade; if (this.ultra) opaque.charts = [];
+    const opaque = new MeshB(), glass = new MeshB(); opaque.grade = glass.grade = this.grade; if (this.ultra || this.charts) opaque.charts = [];
     this.cells.push({ id, name, level, box, opaque, glass, outdoor });
     this.cur = id; return id;
   }
@@ -272,7 +274,7 @@ export class Kit {
    */
   variant(id: string, when: VariantWhen, fn: () => void) {
     const parent = this.cur, pc = this.cells[parent];
-    const vid = this.cells.length, opaque = new MeshB(), glass = new MeshB(); opaque.grade = glass.grade = this.grade; if (this.ultra) opaque.charts = [];
+    const vid = this.cells.length, opaque = new MeshB(), glass = new MeshB(); opaque.grade = glass.grade = this.grade; if (this.ultra || this.charts) opaque.charts = [];
     this.cells.push({ id: vid, name: `variant:${id}`, level: pc.level, box: pc.box, opaque, glass, variant: { id, of: parent, when } });
     this.cur = vid; this.noCollide = true;
     try { fn(); } finally { this.cur = parent; this.noCollide = false; }
