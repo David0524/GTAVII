@@ -68,7 +68,7 @@ const MC_BASE: P2[] = [[-255.63, -893.1], [-316.52, -893.01], [-315.55, -870.86]
 /** the shaft's outline with its two light courts open to Broadway, reversed so that its walls face out */
 const MC_SHAFT: P2[] = ([[-255.11, -889.76], [-255.05, -877.64], [-263.16, -877.56], [-263.01, -861.8], [-254.97, -861.88], [-254.95, -851.8], [-264.85, -852.39], [-264.71, -847.08], [-254.89, -847.14], [-254.83, -832.3], [-300.34, -832.23], [-306.29, -847.66], [-278.06, -847.43], [-278.27, -854.37], [-308.74, -853.98], [-314.9, -869.94], [-278.36, -870.08], [-278.49, -876.37], [-315.91, -876.25], [-315.97, -892.27], [-255.12, -892.42]] as P2[]);
 const outward = (r: P2[]): P2[] => { let a = 0; r.forEach((p, i) => { const q = r[(i + 1) % r.length]; a += p[0] * q[1] - q[0] * p[1]; }); return a > 0 ? [...r].reverse() : r; };
-const MC_TINT: BuildingSpec['tint'] = { acunit: [0.42, 0.41, 0.39] /* forty summers of soot */, brick: [0.98, 1.16, 0.98] /* orange brick, forty summers of soot: about 14% */, terracotta_buff: [0.74, 0.76, 0.84], limestone: [0.84, 0.82, 0.78], limestone_smooth: [0.82, 0.8, 0.76], stone: [0.95, 1.05, 1.2], shopfront: [0.7, 0.6, 0.5] };
+const MC_TINT: BuildingSpec['tint'] = { acunit: [0.42, 0.41, 0.39] /* forty summers of soot */, brick: [0.93, 0.98, 0.84] /* orange brick, forty summers of soot: about 14% */, terracotta_buff: [0.74, 0.76, 0.84], limestone: [0.84, 0.82, 0.78], limestone_smooth: [0.82, 0.8, 0.76], stone: [0.95, 1.05, 1.2], shopfront: [0.7, 0.6, 0.5] };
 const mcDoors: Record<number, { s: number; w: number; kindId?: number }[]> = { 0: [{ s: 4.3, w: 0.95, kindId: 9 }, { s: 12.9, w: 0.95, kindId: 11 }, { s: 27.56, w: 1.6, kindId: 13 }, { s: 41.3, w: 0.95, kindId: 4 }, { s: 45.5, w: 0.95, kindId: 6 }, { s: 54.2, w: 0.95, kindId: 11 }], 1: [{ s: 6.9, w: 0.95, kindId: 11 }, { s: 11.8, w: 0.95, kindId: 1 }], 2: [{ s: 3, w: 0.95, kindId: 11 }, { s: 11, w: 0.95, kindId: 1 }, { s: 20.8, w: 0.95, kindId: 6 }] };
 /** the shop storey's bays on W 34th St. (4.22 m); two of them are the hotel's own entrance (lobby.ts) */
 const SHOP_W = (60.89 - 1.814) / 14, ENT0 = 0.907 + 5 * SHOP_W + 0.28, ENT1 = 0.907 + 7 * SHOP_W - 0.28, ENTC = (ENT0 + ENT1) / 2;
@@ -94,7 +94,7 @@ const TERRA: MatKey = 'terracotta_buff';
  *  (nodes.ts: ck, fab, kind, bright), the windows of the 1949 photograph */
 const HOTEL_SEEDS = (() => { const fr = (v: number) => v - Math.floor(v), dark: number[] = [], lit: number[] = [];
   for (let i = 1; i < 2000; i++) { const s = i / 2000, ck = fr(s * 7.3) * 0.75 + 0.25, fab = fr(s * 13.7), kind = fr(s * 37.13), drapes = ck > 0.47 && ck < 0.63 && fab > 0.62 && fab < 0.83, net = ck > 0.8 && ck < 0.88;
-    if (!drapes && !net) continue; dark.push(s); if ((kind < 0.6 || (kind > 0.9 && i % 5 === 0)) && fr(s * 91.7) > 0.55) lit.push(s); } return { dark, lit }; })();
+    if (!drapes && !net) continue; dark.push(s); if ((kind < 0.6 || (kind > 0.9 && i % 5 === 0)) && fr(s * 91.7) > 0.68) lit.push(s); } return { dark, lit }; })();
 const hotelSeed = (on: boolean) => { const p = on ? HOTEL_SEEDS.lit : HOTEL_SEEDS.dark; return p[Math.floor(rnd() * p.length)]; };
 /** window groups of one wall: single and paired sashes by turns, a single at each corner (Library of Congress ppmsca 70777) */
 const mcBays = (len: number) => { let n = Math.max(1, Math.round((len - 1.4) / 4.1)); if (n > 2 && n % 2 === 0) n -= 1; const m = len > 12 ? 0.9 : 0.4, w = (len - 2 * m) / n; return Array.from({ length: n }, (_, i) => ({ c: m + (i + 0.5) * w, n: n > 1 && i % 2 ? 2 : 1, w })); };
@@ -116,7 +116,7 @@ function mcalpinShaftBuild(k: Kit, oy: number, lod: Lod, t: FacadeTools, part?: 
     paint(null, 0.95); let gs = hole(0.85, FL - 0.65, 1.1); storey('limestone_smooth', len, -0.3, FL, gs, 0.24, { lit: 0.4, blinds: 0.4, seed: hotelSeed }); sills(gs, 'limestone_smooth', false);
     if (front) { paint(null, 1); k.box('limestone_smooth', -0.12, len + 0.12, FL - 0.35, FL, 0, 0.2, ['back'], 1, 0.4); }
     for (let q = 0; q < 15; q++) {
-      const y0 = Y_BRICK + q * FL, high = 14.2 + y0 > 25; k.resetState(); gs = hole(y0 + 0.85, y0 + 2.9, 1.08); paint(null, 0.95); storey('brick', len, y0, y0 + FL, gs, 0.2, { lit: 0.46, blinds: 0.42, seed: hotelSeed, mull: 'brick' }); sills(gs, 'stone', high);
+      const y0 = Y_BRICK + q * FL, high = 14.2 + y0 > 25; k.resetState(); gs = hole(y0 + 0.85, y0 + 2.9, 1.08); paint(null, 0.95); storey('brick', len, y0, y0 + FL, gs, 0.2, { lit: 0.62, blinds: 0.42, seed: hotelSeed, mull: 'brick' }); sills(gs, 'stone', high);
       if (l === 2) continue;
       for (const g of gs) {
         const a = g.c - g.w / 2 - 0.38, b = g.c + g.w / 2 + 0.38, c = g.y0 - 0.3, d = g.y1 + 0.32;
@@ -140,7 +140,7 @@ function mcalpinShaftBuild(k: Kit, oy: number, lod: Lod, t: FacadeTools, part?: 
       // three storeys of windows behind the arch, molded spandrels between them, a pier up the middle
       const st = (ys + r * 0.15 - ya0) / 3; let on = false;
       for (let q = 0; q < 3; q++) { const y0 = ya0 + q * st + (q ? 0.94 : -0.01), y1 = ya0 + (q + 1) * st - (q === 2 ? r * 0.15 - 0.01 : -0.01);
-        for (const e of [0, 1]) { const p0 = s0 + e * r, p1 = p0 + r, c = (p0 + p1) / 2; on = rnd() < 0.46; k.rgb = t.glassRGB(on, hotelSeed(on), r / 2, rnd() < 0.4 ? (y1 - y0) * (0.4 + rnd() * 0.5) : 99, y1 - y0); k.uvMap = (s, y) => [s - c, y - y0]; k.wall('glass', p0 - 0.01, p1 + 0.01, y0, y1, -D + 0.005); k.rgb = null; k.uvMap = null; }
+        for (const e of [0, 1]) { const p0 = s0 + e * r, p1 = p0 + r, c = (p0 + p1) / 2; on = rnd() < 0.6; k.rgb = t.glassRGB(on, hotelSeed(on), r / 2, rnd() < 0.4 ? (y1 - y0) * (0.4 + rnd() * 0.5) : 99, y1 - y0); k.uvMap = (s, y) => [s - c, y - y0]; k.wall('glass', p0 - 0.01, p1 + 0.01, y0, y1, -D + 0.005); k.rgb = null; k.uvMap = null; }
         if (q) { paint(null, 0.8); if (l === 2) k.wall(TERRA, s0, s1, y0 - 0.95, y0, 0.012); else { k.box(TERRA, s0, s1, y0 - 0.95, y0, -D, -D + 0.16, ['back', 'left', 'right'], 0.9, 0.45); paint(null, 0.55); for (const e of [0, 1]) k.wall(TERRA, s0 + e * r + 0.28, s0 + (e + 1) * r - 0.28, y0 - 0.75, y0 - 0.22, -D + 0.166); } } }
       k.rgb = t.glassRGB(on, hotelSeed(on), r, 99, r); k.uvMap = (s, y) => [s - b.c, y - ys]; k.strip('glass', base, l === 2 ? arc.map(([x, y]): V3 => [x, y, 0.02]) : rear); k.rgb = null; k.uvMap = null;
       paint(null, 0.85); if (l < 2) k.box(TERRA, b.c - 0.14, b.c + 0.14, ya0, ya1 + 0.04, -D, -D + 0.24, ['back', 'top', 'bottom']);
