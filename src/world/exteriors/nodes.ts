@@ -419,8 +419,16 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     // instancing multiplies a per-instance `flash` (the alarm box during a call) into the glow; 1 when absent
     const g = new THREE.MeshStandardNodeMaterial({ side });
     const flash: N = ctx.flash ?? float(1);
-    g.colorNode = vc.mul(0.6); g.roughnessNode = K(def.roughness ?? 0.15); g.metalnessNode = float(0);
-    g.emissiveNode = vc.mul(mix(float(0.04), float(0.75), ctx.lightsOn)).mul(flash); // kept under ~1 so the night iris and bloom keep the glass colour (green read white at 1.6)
+    g.colorNode = vc.mul(0.6); g.metalnessNode = float(0);
+    g.roughnessNode = mix(K(def.roughness ?? 0.15), float(0.9), step(normalWorld.y, -0.7)); // a lit panel facing down (a marquee's underside) is dusty painted metal: as glass it mirrored a white glare at noon
+    // sign bulbs that chase: uv.y over 1000 marks a bulb, uv.x is its place in the row; every fourth is bright and the wave steps along
+    // (the rest of the globes keep uv in metres, far below the mark, and burn steadily)
+    const step4: N = fract(floor(uv().x.add(0.5)).mul(0.25).sub(floor(T.time.mul(5)).mul(0.25))), chase: N = mix(float(1), mix(float(0.5), float(1.35), step(0.7, step4)), step(1000, uv().y).mul(step(uv().y, 2000)));
+    // uv.y over 2000 marks a neon tube: switched off by day it is grey glass, whatever colour its gas burns
+    // uv.y over 3000: the transformer is going (over 4000: the painted letter behind such a tube, which keeps its paint by day). The sign is out for a third of every 3.7 s, on the same wave as interiors' red wash in Teddy's room
+    const fail: N = mix(float(1), mix(float(0.1), float(1), smoothstep(-0.55, -0.45, sin(T.time.mul(1.7)))), step(3000, uv().y));
+    const tube: N = step(2000, uv().y).mul(step(uv().y, 4000)); g.colorNode = mix(vc.mul(0.6), vec3(0.3, 0.3, 0.29), tube);
+    g.emissiveNode = vc.mul(mix(mix(float(0.04), float(0), tube), float(0.75), ctx.lightsOn)).mul(flash).mul(chase).mul(fail); // kept under ~1 so the night iris and bloom keep the glass colour (green read white at 1.6)
     return g;
   }
   if (def.kind === 'nosing') {

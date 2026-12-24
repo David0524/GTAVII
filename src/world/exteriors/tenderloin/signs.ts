@@ -7,8 +7,8 @@ import type { Kit } from '../kit';
 type P2 = [number, number]; type V3 = [number, number, number];
 const set = (t: string) => t.replace(/·/g, '-').replace(/,/g, '');
 /** one line centred on s, its feet at y, squeezed to fit `max` */
-export function line(k: Kit, text: string, s: number, y: number, d: number, h: number, max: number, pen: number) {
-  const T = set(text), w = strokeWidth(T, h), q = Math.min(1, max / w); strokes(T, h, h * pen, (c) => k.poly('roofkit', c.map(([u, v]) => [s + (u - w / 2) * q, y + v, d] as V3), [0, 0, 1]));
+export function line(k: Kit, text: string, s: number, y: number, d: number, h: number, max: number, pen: number, mat: 'roofkit' | 'globe' = 'roofkit') {
+  const T = set(text), w = strokeWidth(T, h), q = Math.min(1, max / w); strokes(T, h, h * pen, (c) => k.poly(mat, c.map(([u, v]) => [s + (u - w / 2) * q, y + v, d] as V3), [0, 0, 1]));
 }
 export interface WallSign { /** the wall, as a face: a to b with the street on its outer side */ a: P2; b: P2; /** the sign's box on it */ s: number; y: number; w: number; h: number; lines: string[]; style: 'wall' | 'ghost' | 'board'; ground: V3; ink: V3; /** how far its face stands from the wall (a board over projecting piers) */ out?: number }
 export function drawSign(k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools, g: WallSign) {

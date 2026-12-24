@@ -40,19 +40,27 @@ function extras(k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools) {
   // quoined strips that set off the pavilions: pairs of rusticated piers up the marble
   for (const [a, b, at] of [[W0, W1, [0.38, 5.2, 11.9, 18.6, 25.2, 30.0]], [E1, N0, [0.38, 5.9, 11.2, 23.9, 29.2, 34.8]]] as [P2, P2, number[]][]) {
     const q = t.frameFor(a, b, oy); k.f = q.fr; k.resetState();
-    for (const s0 of at) { const s = Math.min(q.L - 0.36, s0); if (lod === 2) { k.grime = 0.8; k.wall(MARBLE, s - 0.3, s + 0.3, F[0], WALL_H, 0.02); continue; } for (let y = F[0]; y < WALL_H - 0.2; y += 0.62) { k.grime = 0.84; k.box(MARBLE, s - 0.34, s + 0.34, y, y + 0.56, 0, 0.09, ['back', 'top']); } }
+    for (const s0 of at) { const s = Math.min(q.L - 0.36, s0); if (lod === 2) { k.grime = 0.8; k.wall(MARBLE, s - 0.3, s + 0.3, F[0], WALL_H, 0.02); continue; } for (let y = F[0]; y < WALL_H - 0.2; y += 0.62) { k.grime = 0.84; k.box(MARBLE, s - 0.34, s + 0.34, y, y + 0.56, 0, 0.17, ['back', 'top']); } }
+  }
+  // the pavilions stand forward: an entablature over each storey of theirs, columns between their windows on the first two, a pediment at the middle
+  for (const [a, b, spans] of [[W0, W1, [[0.05, 5.55, 2, 0], [11.55, 18.95, 3, 1], [24.85, 30.35, 2, 0]]], [E1, N0, [[0.05, 6.25, 2, 0], [10.85, 24.25, 5, 1], [28.85, 35.1, 2, 0]]]] as [P2, P2, number[][]][]) {
+    const q = t.frameFor(a, b, oy); k.f = q.fr; k.resetState(); let y = F[0];
+    for (let i = 1; i < F.length; i++) { for (const [s0, s1, n, mid] of spans) {
+      const e1 = Math.min(q.L, s1); k.grime = 0.88; k.box(MARBLE, s0, e1, y + F[i] - 0.42, y + F[i], 0, 0.42, ['back'], 1, 0.45); k.box(MARBLE, s0, e1, y, y + 0.34, 0, 0.3, ['back', 'bottom']);
+      if (lod < 2 && i < 3) for (let c = 0; c <= n; c++) { const s = s0 + 0.55 + ((e1 - s0 - 1.1) * c) / n; k.cyl(MARBLE, s, 0.22, y + 0.34, y + F[i] - 0.42, 0.17, 0.14, 7, [false, false]); }
+      if (mid && i === 2) { const m = (s0 + e1) / 2, w = 1.9, y2 = y + F[i]; k.poly(MARBLE, [[m - w, y2, 0.4], [m + w, y2, 0.4], [m, y2 + 0.85, 0.4]], [0, 0, 1]); k.strip(MARBLE, [[m - w, y2, 0], [m, y2 + 0.85, 0]], [[m - w, y2, 0.4], [m, y2 + 0.85, 0.4]], true); k.strip(MARBLE, [[m, y2 + 0.85, 0], [m + w, y2, 0]], [[m, y2 + 0.85, 0.4], [m + w, y2, 0.4]], true); }
+    } y += F[i]; }
   }
   // the towers: one on the corner, one over the middle of each front
   const yT = WALL_H + CORN; tower(k, oy, lod, t, W0, W1, 0.1, 5.2, yT, MANS + 2.4); tower(k, oy, lod, t, W0, W1, 11.9, 18.6, yT, MANS + 1.6); tower(k, oy, lod, t, E1, N0, 11.2, 23.9, yT, MANS + 1.0);
-  // THE GRAND, a painted sheet-metal blade on each front, and an importer's big flat letters over the corner shop
+  // THE GRAND, a painted sheet-metal blade on each front, and a small board over the lobby door
   for (const [a, b, s] of [[W0, W1, 11.5], [E1, N0, 23.4]] as [P2, P2, number][]) {
     const q = t.frameFor(a, b, oy), y0 = 8.2, y1 = 19.4, d0 = 0.5, d1 = 1.75, f = q.fr; k.f = f; k.resetState(); k.col = [0.3, 0.035, 0.03]; k.box('roofkit', s - 0.12, s + 0.12, y0, y1, d0, d1, ['left', 'right'], 0.95, 0.8);
     for (const e of [-1, 1]) { const dd = e > 0 ? d1 : d0; k.f = { ox: f.ox + f.tx * (s + e * 0.12) + f.nx * dd, oy: f.oy, oz: f.oz + f.tz * (s + e * 0.12) + f.nz * dd, tx: -e * f.nx, tz: -e * f.nz, nx: e * f.tx, nz: e * f.tz }; k.col = [0.3, 0.035, 0.03]; k.grime = 0.9; k.wall('roofkit', 0, d1 - d0, y0, y1, 0); k.col = [0.6, 0.55, 0.44]; k.grime = 1; [...'THE GRAND'].forEach((c, i) => { if (c !== ' ') line(k, c, (d1 - d0) / 2, y1 - 1.2 - i * 1.18, 0.012, 0.85, 1, 0.2); }); }
     k.f = f; k.resetState(); if (lod < 2) for (const y of [y0 + 1, (y0 + y1) / 2, y1 - 1]) { k.grime = 0.7; k.bar('iron', [s, y, 0], [s, y, d0], 0.07); k.bar('iron', [s - 0.9, y + 0.8, 0], [s, y, d1 * 0.8], 0.03); k.bar('iron', [s + 0.9, y + 0.8, 0], [s, y, d1 * 0.8], 0.03); }
   }
   const NAVY: [number, number, number] = [0.03, 0.04, 0.1], BONE: [number, number, number] = [0.52, 0.5, 0.42];
-  drawSign(k, oy, lod, t, { a: E1, b: N0, s: 27.5, y: 4.42, w: 5.6, h: 0.98, lines: ['TRANSIENT · WEEKLY'], style: 'board', ground: NAVY, ink: BONE });
-  drawSign(k, oy, lod, t, { a: W0, b: W1, s: 3.6, y: 4.42, w: 6.4, h: 1.0, lines: ['IMPORTERS'], style: 'board', ground: BONE, ink: [0.26, 0.03, 0.025] });
+  drawSign(k, oy, lod, t, { a: E1, b: N0, s: 6.4, y: 4.95, w: 3.4, h: 0.55, lines: ['TRANSIENT · WEEKLY'], style: 'board', ground: NAVY, ink: BONE });
   k.resetState(); roofOf(k, RING.map(([x, z]) => [-211 + (x + 211) * 0.88, -642 + (z + 642) * 0.88]), oy + TOP - 0.4);
 }
 const none = { floors: [{ kind: 'single', h: 0.1 }] as FloorSpec[], cornice: { h: 0, proj: 0 }, reveal: 0, faces: [] as FaceSpec[] };
