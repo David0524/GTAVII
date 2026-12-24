@@ -59,7 +59,10 @@
    "The two glass bays on the east side have not been seen"
   ],
   "verdict": "wrong building",
-  "verdictWhy": "The game puts gray concrete blocks and a lower gray tier (ids 4188 to 4198, 23 to 45 m high) round the drum. Taken from today's survey, they hide the drum on Eighth. The 1980s photos show the bare brown drum with dark glass bays there."
+  "verdictWhy": "The game puts gray concrete blocks and a lower gray tier (ids 4188 to 4198, 23 to 45 m high) round the drum. Taken from today's survey, they hide the drum on Eighth. The 1980s photos show the bare brown drum with dark glass bays there.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
  {
   "lot": {
@@ -113,6 +116,9 @@
    "Whether the plaza looked the same in 1974 (it is original by its look, not proven)"
   ],
   "verdict": "wrong front",
-  "verdictWhy": "The game draws a row of lit shop windows at the foot and a brick house beside the tower (425, 'terracotta', 3 stories). Real: steps, planters and dark glass between tall piers."
+  "verdictWhy": "The game draws a row of lit shop windows at the foot and a brick house beside the tower (425, 'terracotta', 3 stories). Real: steps, planters and dark glass between tall piers.",
+  "grade": 2,
+  "visibility": 0.057,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  }
 ]

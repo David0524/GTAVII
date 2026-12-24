@@ -32,8 +32,11 @@
   "records": [],
   "confidence": "C",
   "openQuestions": [],
-  "verdict": "ok",
-  "verdictWhy": "14 stories, 3 bays on the avenue. The wall should be tan brick, not limestone."
+  "verdict": "wrong front",
+  "verdictWhy": "14 stories, 3 bays on the avenue. The wall should be tan brick, not limestone.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
  {
   "lot": {
@@ -71,7 +74,10 @@
    "Whether the covering was already there in summer 1974"
   ],
   "verdict": "wrong front",
-  "verdictWhy": "Three stories as in the game. The game draws two plain brick shops; the right one had a blank white modern front."
+  "verdictWhy": "Three stories as in the game. The game draws two plain brick shops; the right one had a blank white modern front.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer. The modern covering itself may be later."
  },
  {
   "lot": {
@@ -109,7 +115,10 @@
    "Tenant in 1974"
   ],
   "verdict": "wrong front",
-  "verdictWhy": "The game draws painted brick. City data date the building to 1972, so a new front fits 1974."
+  "verdictWhy": "The game draws painted brick. City data date the building to 1972, so a new front fits 1974.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
  {
   "lot": {
@@ -147,7 +156,10 @@
    "Whether the covering was already there in summer 1974"
   ],
   "verdict": "wrong front",
-  "verdictWhy": "The game draws buff terracotta with 2 windows. The 1980s front is glass and white panels; its date is unknown."
+  "verdictWhy": "The game draws buff terracotta with 2 windows. The 1980s front is glass and white panels; its date is unknown.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer. The modern covering itself may be later."
  },
  {
   "lot": {
@@ -185,7 +197,10 @@
    "Building's name and year: it was replaced in 2002"
   ],
   "verdict": "wrong front",
-  "verdictWhy": "Story count fits the game. The game draws nine single windows a floor in plain brick under a parapet. Real: wide grouped windows and a cornice."
+  "verdictWhy": "Story count fits the game. The game draws nine single windows a floor in plain brick under a parapet. Real: wide grouped windows and a cornice.",
+  "grade": 2,
+  "visibility": 0.07,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
  {
   "lot": {
@@ -221,7 +236,10 @@
   "confidence": "C",
   "openQuestions": [],
   "verdict": "wrong front",
-  "verdictWhy": "The game draws three wide loft bays in brick. Real: many small framed windows."
+  "verdictWhy": "The game draws three wide loft bays in brick. Real: many small framed windows.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
  {
   "lot": {
@@ -257,7 +275,10 @@
   "confidence": "C",
   "openQuestions": [],
   "verdict": "wrong front",
-  "verdictWhy": "The game draws painted brick with separate windows. Real: a 1954 front of close upright fins."
+  "verdictWhy": "The game draws painted brick with separate windows. Real: a 1954 front of close upright fins.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
  {
   "lot": {
@@ -270,7 +291,7 @@
   "built": "1920 (city tax record, not checked)",
   "demolished": null,
   "heightM": null,
-  "storeys": 5,
+  "storeys": "5 (city tax record; the covering hides the floors)",
   "footprint": null,
   "use": "Store",
   "front": {
@@ -295,7 +316,10 @@
    "Whether the covering was already there in summer 1974"
   ],
   "verdict": "wrong front",
-  "verdictWhy": "The game draws an old brick front with a fire escape. Real: a blank tiled modern front."
+  "verdictWhy": "The game draws an old brick front with a fire escape. Real: a blank tiled modern front.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer. The modern covering itself may be later."
  },
  {
   "lot": {
@@ -308,7 +332,7 @@
   "built": "1910 (city tax record, not checked)",
   "demolished": null,
   "heightM": null,
-  "storeys": 6,
+  "storeys": "6 (city tax record; the covering hides the floors)",
   "footprint": null,
   "use": "Store",
   "front": {
@@ -333,7 +357,10 @@
    "Whether the covering was already there in summer 1974"
   ],
   "verdict": "wrong front",
-  "verdictWhy": "The game draws brick with a fire escape. Real: a metal screen."
+  "verdictWhy": "The game draws brick with a fire escape. Real: a metal screen.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer. The modern covering itself may be later."
  },
  {
   "lot": {
@@ -346,7 +373,7 @@
   "built": "1900 (city tax record, not checked)",
   "demolished": null,
   "heightM": null,
-  "storeys": 5,
+  "storeys": "5 (city tax record; the covering hides the floors)",
   "footprint": null,
   "use": "Store",
   "front": {
@@ -371,7 +398,10 @@
    "Was A.S. Beck still here in 1974"
   ],
   "verdict": "wrong front",
-  "verdictWhy": "The game draws painted brick with a fire escape. Real: a blank panel front. The A.S. Beck letters look older than the 1980s sign, so that store may well be the one of 1974."
+  "verdictWhy": "The game draws painted brick with a fire escape. Real: a blank panel front. The A.S. Beck letters look older than the 1980s sign, so that store may well be the one of 1974.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer. The modern covering itself may be later."
  },
  {
   "lot": {
@@ -388,7 +418,7 @@
   "footprint": null,
   "use": "Stores",
   "front": {
-   "west34th": "Four floors of green glass bands between pale upright metal strips, six wide bays, sign bands below."
+   "west34th": "Bands of green glass between pale upright metal strips, about five wide bays, sign bands below."
   },
   "sides": null,
   "shops1974": [],
@@ -407,7 +437,10 @@
   "confidence": "C",
   "openQuestions": [],
   "verdict": "wrong front",
-  "verdictWhy": "The game draws a limestone loft. Real: a 1960 glass and metal front."
+  "verdictWhy": "The game draws a limestone loft. Real: a 1960 glass and metal front.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
  {
   "lot": {
@@ -420,7 +453,7 @@
   "built": "1910 (city tax record, not checked)",
   "demolished": null,
   "heightM": null,
-  "storeys": 4,
+  "storeys": "4 (city tax record; the covering hides the floors)",
   "footprint": null,
   "use": "Store",
   "front": {
@@ -445,7 +478,10 @@
    "Whether the covering was already there in summer 1974"
   ],
   "verdict": "wrong front",
-  "verdictWhy": "The game draws an old house with a fire escape. Real: a blank modern front."
+  "verdictWhy": "The game draws an old house with a fire escape. Real: a blank modern front.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer. The modern covering itself may be later."
  },
  {
   "lot": {
@@ -481,7 +517,10 @@
   "confidence": "C",
   "openQuestions": [],
   "verdict": "wrong front",
-  "verdictWhy": "The game draws 4 stories with a fire escape on the front. Real: 5 stories, no fire escape."
+  "verdictWhy": "The game draws 4 stories with a fire escape on the front. Real: 5 stories, no fire escape.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
  {
   "lot": {
@@ -516,8 +555,11 @@
   "records": [],
   "confidence": "C",
   "openQuestions": [],
-  "verdict": "ok",
-  "verdictWhy": "Old bracketed house in both. The game has 4 stories, the real one 5."
+  "verdict": "wrong front",
+  "verdictWhy": "Old bracketed house in both. The game has 4 stories, the real one 5.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
  {
   "lot": {
@@ -555,7 +597,10 @@
    "Whether the covering was already there in summer 1974"
   ],
   "verdict": "wrong front",
-  "verdictWhy": "The game draws 2 plain bays and a fire escape. Real: three arched top windows, no fire escape, a covered middle."
+  "verdictWhy": "The game draws 2 plain bays and a fire escape. Real: three arched top windows, no fire escape, a covered middle.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer. The modern covering itself may be later."
  },
  {
   "lot": {
@@ -568,7 +613,7 @@
   "built": "1920 (city tax record, not checked)",
   "demolished": null,
   "heightM": null,
-  "storeys": 5,
+  "storeys": "5 (city tax record; the covering hides the floors)",
   "footprint": null,
   "use": "Store",
   "front": {
@@ -593,7 +638,10 @@
    "Whether the covering was already there in summer 1974"
   ],
   "verdict": "wrong front",
-  "verdictWhy": "The game draws windows in buff terracotta. Real: a blank brick wall."
+  "verdictWhy": "The game draws windows in buff terracotta. Real: a blank brick wall.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer. The modern covering itself may be later."
  },
  {
   "lot": {
@@ -631,7 +679,10 @@
    "Width: today's lot is wider than the 1980s front"
   ],
   "verdict": "wrong front",
-  "verdictWhy": "The game draws a limestone loft of 4 bays. Real: a painted old house, 3 windows wide."
+  "verdictWhy": "The game draws a limestone loft of 4 bays. Real: a painted old house, 3 windows wide.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
  {
   "lot": {
@@ -667,7 +718,10 @@
   "confidence": "C",
   "openQuestions": [],
   "verdict": "wrong front",
-  "verdictWhy": "Height fits. The game draws red brick; real: pale horizontal bands with strip windows."
+  "verdictWhy": "Height fits. The game draws red brick; real: pale horizontal bands with strip windows.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
  {
   "lot": {
@@ -705,7 +759,10 @@
    "Was the bar there in 1974"
   ],
   "verdict": "ok",
-  "verdictWhy": "Low bar building; the game has 2 stories, the photo shows one with a tall sign board."
+  "verdictWhy": "Low bar building; the game has 2 stories, the photo shows one with a tall sign board.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
  {
   "lot": {
@@ -743,6 +800,9 @@
    "When the bar opened"
   ],
   "verdict": "ok",
-  "verdictWhy": "Low bar building in both. The Blarney Rock is said to go back to 1969; I have not checked that."
+  "verdictWhy": "Low bar building in both. The Blarney Rock is said to go back to 1969; I have not checked that.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  }
 ]

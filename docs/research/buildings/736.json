@@ -47,7 +47,10 @@
    "Tenant in 1974"
   ],
   "verdict": "wrong front",
-  "verdictWhy": "Game: 4 stories, 2 bays, fire escape. Real: 5 stories, 3 bays plus a narrow window column."
+  "verdictWhy": "Game: 4 stories, 2 bays, fire escape. Real: 5 stories, 3 bays plus a narrow window column.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
  {
   "lot": {
@@ -94,6 +97,9 @@
   "confidence": "C",
   "openQuestions": [],
   "verdict": "not compared",
-  "verdictWhy": "No spec for this lot in the game data."
+  "verdictWhy": "No spec for this lot in the game data.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  }
 ]

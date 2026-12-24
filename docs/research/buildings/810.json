@@ -62,7 +62,9 @@
    "Letters on the marquee: read in part only"
   ],
   "verdict": "wrong front",
-  "verdictWhy": "The game draws gray stone for two floors, then red brick with separate windows in threes on every floor. The 1977 color photo shows gray stone piers from the street to the top with dark strips between them, and a base one floor taller."
+  "verdictWhy": "The game draws gray stone for two floors, then red brick with separate windows in threes on every floor. The 1977 color photo shows gray stone piers from the street to the top with dark strips between them, and a base one floor taller.",
+  "grade": 2,
+  "visibility": null
  },
  {
   "lot": {
@@ -100,6 +102,9 @@
    "Tenants in 1974 (grocery and cigars in the 1980s)"
   ],
   "verdict": "ok",
-  "verdictWhy": "Two stories, painted, as in the game."
+  "verdictWhy": "Two stories, painted, as in the game.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  }
 ]

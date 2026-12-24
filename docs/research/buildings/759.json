@@ -39,7 +39,9 @@
    "Corner tenant in 1974 (a bar and grill in 1940)"
   ],
   "verdict": "ok",
-  "verdictWhy": "Game: one low building, 3.9 m, on the corner. Real after the 1974 cut: one story. If the work was not yet done by summer it should be three stories."
+  "verdictWhy": "Game: one low building, 3.9 m, on the corner. Real after the 1974 cut: one story. If the work was not yet done by summer it should be three stories.",
+  "grade": null,
+  "visibility": null
  },
  {
   "lot": {
@@ -89,7 +91,10 @@
    "Brick color in the 1970s"
   ],
   "verdict": "wrong front",
-  "verdictWhy": "Game: 4 stories, 3 bays, fire escape. Real: 5 stories, 3 bays, fire escape and a metal cornice."
+  "verdictWhy": "Game: 4 stories, 3 bays, fire escape. Real: 5 stories, 3 bays, fire escape and a metal cornice.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
  {
   "lot": {
@@ -138,7 +143,10 @@
    "Shops in 1974 (a barber in 1940)"
   ],
   "verdict": "wrong front",
-  "verdictWhy": "Game: 5 stories, 3 bays, fire escape, plain parapet. Real: 5 stories, 4 bays, fire escape, a large stepped metal cornice."
+  "verdictWhy": "Game: 5 stories, 3 bays, fire escape, plain parapet. Real: 5 stories, 4 bays, fire escape, a large stepped metal cornice.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
  {
   "lot": {
@@ -187,7 +195,10 @@
    "Shop in 1974 (New York Meat Market sign and for-rent signs in 1940)"
   ],
   "verdict": "wrong front",
-  "verdictWhy": "Game: 4 stories, 3 bays, fire escape, plain parapet. Real: 5 stories, 4 bays, a large stepped cornice."
+  "verdictWhy": "Game: 4 stories, 3 bays, fire escape, plain parapet. Real: 5 stories, 4 bays, a large stepped cornice.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
  {
   "lot": {
@@ -236,7 +247,10 @@
    "Shop and sign in 1974 (New Yorker Meat Market in 1940)"
   ],
   "verdict": "ok",
-  "verdictWhy": "Game: one low building, 5 m, 2 bays. Real: one story, one shop."
+  "verdictWhy": "Game: one low building, 5 m, 2 bays. Real: one story, one shop.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
  {
   "lot": {
@@ -286,7 +300,10 @@
    "Shop in 1974 (a loan office and a men's suit store in 1940)"
   ],
   "verdict": "wrong front",
-  "verdictWhy": "Game: 3 stories, 2 bays, plain parapet. Real: 4 stories, 3 bays, a bracketed metal cornice."
+  "verdictWhy": "Game: 3 stories, 2 bays, plain parapet. Real: 4 stories, 3 bays, a bracketed metal cornice.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
  {
   "lot": {
@@ -335,7 +352,10 @@
    "Shop in 1974 (A. Cardana and Sons, Italian bakery, in 1937)"
   ],
   "verdict": "wrong front",
-  "verdictWhy": "Game: 5 stories, 2 bays, fire escape. Real: 5 stories, 4 bays, no fire escape on the front, limestone trim and a stoop."
+  "verdictWhy": "Game: 5 stories, 2 bays, fire escape. Real: 5 stories, 4 bays, no fire escape on the front, limestone trim and a stoop.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
  {
   "lot": {
@@ -392,7 +412,10 @@
    "The form says the three 'western' bays on Ninth Avenue are grouped; on this front that must mean the northern ones"
   ],
   "verdict": "wrong front",
-  "verdictWhy": "Game: 5 stories, 3 bays on the avenue, 8 on W 36th, no fire escape, plain parapet. Real: 5 stories, 4 and 7 bays, fire escape on the avenue, bracketed cornice."
+  "verdictWhy": "Game: 5 stories, 3 bays on the avenue, 8 on W 36th, no fire escape, plain parapet. Real: 5 stories, 4 and 7 bays, fire escape on the avenue, bracketed cornice.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
  {
   "lot": {
@@ -441,7 +464,10 @@
    "Basement tenants in 1974"
   ],
   "verdict": "wrong front",
-  "verdictWhy": "Game: 4 stories, 2 bays, no fire escape, plain parapet. Real: 5 stories, 4 bays, fire escape, stepped cornice, brownstone."
+  "verdictWhy": "Game: 4 stories, 2 bays, no fire escape, plain parapet. Real: 5 stories, 4 bays, fire escape, stepped cornice, brownstone.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
  {
   "lot": {
@@ -482,7 +508,9 @@
    "Tenants in 1974"
   ],
   "verdict": "wrong front",
-  "verdictWhy": "Game: 3 stories, 4 bays, plain parapet. Real (form): 4 stories, 6 bays in two houses, dentiled cornice."
+  "verdictWhy": "Game: 3 stories, 4 bays, plain parapet. Real (form): 4 stories, 6 bays in two houses, dentiled cornice.",
+  "grade": 2,
+  "visibility": null
  },
  {
   "lot": {
@@ -531,6 +559,9 @@
    "Store tenant in 1974"
   ],
   "verdict": "wrong front",
-  "verdictWhy": "Game: 4 stories, 3 bays, fire escape. Real: 5 stories, 3 bays, fire escape, stoop and limestone trim."
+  "verdictWhy": "Game: 4 stories, 3 bays, fire escape. Real: 5 stories, 3 bays, fire escape, stoop and limestone trim.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  }
 ]

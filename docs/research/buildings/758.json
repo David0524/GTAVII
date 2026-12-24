@@ -65,7 +65,9 @@
    "Boarded or lit entrance in 1974"
   ],
   "verdict": "wrong front",
-  "verdictWhy": "The game runs one striped orange-tan wall down to a one-story shop front. Real: a four-story pale stone base with tall windows, then light brick, and a deep court in the middle of Eighth Avenue that the game shows only as a shallow groove."
+  "verdictWhy": "The game runs one striped orange-tan wall down to a one-story shop front. Real: a four-story pale stone base with tall windows, then light brick, and a deep court in the middle of Eighth Avenue that the game shows only as a shallow groove.",
+  "grade": 2,
+  "visibility": null
  },
  {
   "lot": {
@@ -103,7 +105,10 @@
    "Tenants in 1974"
   ],
   "verdict": "wrong front",
-  "verdictWhy": "Shape is right (two stories). The game's wall is buff terracotta, the real one dark brown brick."
+  "verdictWhy": "Shape is right (two stories). The game's wall is buff terracotta, the real one dark brown brick.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
  {
   "lot": {
@@ -139,7 +144,10 @@
   "confidence": "C",
   "openQuestions": [],
   "verdict": "wrong front",
-  "verdictWhy": "The game draws three stories of painted brick with 7 to 10 window bays. Real: a white four-story open parking garage."
+  "verdictWhy": "The game draws three stories of painted brick with 7 to 10 window bays. Real: a white four-story open parking garage.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
  {
   "lot": {
@@ -191,7 +199,10 @@
    "Canopy and signs in 1974"
   ],
   "verdict": "wrong front",
-  "verdictWhy": "The game draws an ordinary limestone loft with 10 bays and 11 stories. Real: a mostly blank brown brick wall over a stone base with arches."
+  "verdictWhy": "The game draws an ordinary limestone loft with 10 bays and 11 stories. Real: a mostly blank brown brick wall over a stone base with arches.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer. The modern covering itself may be later."
  },
  {
   "lot": {
@@ -226,7 +237,10 @@
   "records": [],
   "confidence": "C",
   "openQuestions": [],
-  "verdict": "ok",
-  "verdictWhy": "19 stories and even bays in the game; wall should be tan brick above the base, not limestone."
+  "verdict": "wrong front",
+  "verdictWhy": "19 stories and even bays in the game; wall should be tan brick above the base, not limestone.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  }
 ]

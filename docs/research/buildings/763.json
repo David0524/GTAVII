@@ -54,7 +54,10 @@
    "When it was painted"
   ],
   "verdict": "wrong front",
-  "verdictWhy": "Game: 3 stories, 2 bays on the avenue, no fire escape. Real: 4 stories, 3 bays, fire escape, bracketed wood cornice."
+  "verdictWhy": "Game: 3 stories, 2 bays on the avenue, no fire escape. Real: 4 stories, 3 bays, fire escape, bracketed wood cornice.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
  {
   "lot": {
@@ -116,7 +119,10 @@
    "The form puts the fire escape on the north bay of both 524 and 526 and says they connect, which cannot be; the photo shows it on the south bay of 526"
   ],
   "verdict": "wrong front",
-  "verdictWhy": "Game: 3 stories, 2 bays, fire escape. Real: 4 stories, 3 bays, wood cornice."
+  "verdictWhy": "Game: 3 stories, 2 bays, fire escape. Real: 4 stories, 3 bays, wood cornice.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
  {
   "lot": {
@@ -171,7 +177,10 @@
    "Shop in 1974 (C. Spina Victory pastry shop in 1937)"
   ],
   "verdict": "wrong front",
-  "verdictWhy": "Game: 3 stories, 2 bays, no fire escape, buff. Real: 4 stories, 3 bays, fire escape, metal cornice."
+  "verdictWhy": "Game: 3 stories, 2 bays, no fire escape, buff. Real: 4 stories, 3 bays, fire escape, metal cornice.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
  {
   "lot": {
@@ -226,7 +235,10 @@
    "Shop in 1974 (New World's Food Market, fruit and vegetables, in 1940)"
   ],
   "verdict": "wrong front",
-  "verdictWhy": "Game: 3 stories, 2 bays, no fire escape. Real: 4 stories, 3 bays, fire escape, metal cornice."
+  "verdictWhy": "Game: 3 stories, 2 bays, no fire escape. Real: 4 stories, 3 bays, fire escape, metal cornice.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
  {
   "lot": {
@@ -286,7 +298,10 @@
    "Which shops were there in 1974"
   ],
   "verdict": "wrong front",
-  "verdictWhy": "Game: 4 stories, 2 bays, fire escape, plain parapet. Real: 5 stories, 4 bays, fire escape on the middle bays, corbelled metal cornice."
+  "verdictWhy": "Game: 4 stories, 2 bays, fire escape, plain parapet. Real: 5 stories, 4 bays, fire escape on the middle bays, corbelled metal cornice.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
  {
   "lot": {
@@ -341,7 +356,10 @@
    "Shop in 1974 (Pioneer Market or Pane's Sorrento Latticini in 1940)"
   ],
   "verdict": "wrong front",
-  "verdictWhy": "Game: 4 stories, 2 bays, fire escape, plain parapet. Real: 5 stories, 4 bays, fire escape on the middle bays, corbelled metal cornice."
+  "verdictWhy": "Game: 4 stories, 2 bays, fire escape, plain parapet. Real: 5 stories, 4 bays, fire escape on the middle bays, corbelled metal cornice.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
  {
   "lot": {
@@ -390,7 +408,10 @@
    "Shop in 1974 (The Poultry King in 1940)"
   ],
   "verdict": "wrong front",
-  "verdictWhy": "Game: 4 stories, 2 bays, no fire escape, plain parapet. Real: 5 stories, 4 bays, fire escape on the middle bays, corbelled metal cornice."
+  "verdictWhy": "Game: 4 stories, 2 bays, no fire escape, plain parapet. Real: 5 stories, 4 bays, fire escape on the middle bays, corbelled metal cornice.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
  {
   "lot": {
@@ -447,7 +468,10 @@
    "The billboard and signs are 1980s and may not be 1974"
   ],
   "verdict": "ok",
-  "verdictWhy": "Game: one low block of 3.3 m on the corner. Real: one story of shops."
+  "verdictWhy": "Game: one low block of 3.3 m on the corner. Real: one story of shops.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
  {
   "lot": {
@@ -497,6 +521,9 @@
    "Ground floor in 1974"
   ],
   "verdict": "wrong front",
-  "verdictWhy": "Game: 6 stories, 4 even bays, fire escape. Real: 6 stories, one great arched bay holding two groups of three windows, arcaded top floor."
+  "verdictWhy": "Game: 6 stories, 4 even bays, fire escape. Real: 6 stories, one great arched bay holding two groups of three windows, arcaded top floor.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  }
 ]

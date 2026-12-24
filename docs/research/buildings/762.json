@@ -60,7 +60,10 @@
    "Whether the lot was already an open nursery yard in summer 1974 (likely: nursery documented 1977, not proven for 1974)"
   ],
   "verdict": "should not exist",
-  "verdictWhy": "Game: a 10-story building of 2008 type on the corner. Real in the 1980s and by 1977 evidence: an open plant yard with a low shed."
+  "verdictWhy": "Game: a 10-story building of 2008 type on the corner. Real in the 1980s and by 1977 evidence: an open plant yard with a low shed.",
+  "grade": 1,
+  "visibility": 0.08,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
  {
   "lot": {
@@ -115,7 +118,10 @@
    "Shops in 1974 (an Italian bakery and Horn Paint in 1940)"
   ],
   "verdict": "wrong building",
-  "verdictWhy": "Game: one 15 m, 4-story, 4-bay block with no fire escape, covering what is 506 and 508. Real: 506 is 5 stories, 4 bays, fire escape; 508 beside it is 6 stories."
+  "verdictWhy": "Game: one 15 m, 4-story, 4-bay block with no fire escape, covering what is 506 and 508. Real: 506 is 5 stories, 4 bays, fire escape; 508 beside it is 6 stories.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer. The modern covering itself may be later."
  },
  {
   "lot": {
@@ -165,7 +171,10 @@
    "Shops in 1974"
   ],
   "verdict": "wrong building",
-  "verdictWhy": "Game: no spec of its own; it shares 506's 4-story block. Real: 6 stories, 4 bays, arched fourth floor, big cornice."
+  "verdictWhy": "Game: no spec of its own; it shares 506's 4-story block. Real: 6 stories, 4 bays, arched fourth floor, big cornice.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
  {
   "lot": {
@@ -214,7 +223,10 @@
    "Shops in 1974 (Jimmie's Meat Market in 1940)"
   ],
   "verdict": "wrong front",
-  "verdictWhy": "Game: 5 stories, 3 bays, fire escape, plain parapet. Real: 6 stories, 4 bays, arched fourth floor, big cornice."
+  "verdictWhy": "Game: 5 stories, 3 bays, fire escape, plain parapet. Real: 6 stories, 4 bays, arched fourth floor, big cornice.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
  {
   "lot": {
@@ -274,7 +286,10 @@
    "Whether Joe Esposito's was still there in summer 1974 (likely, not proven)"
   ],
   "verdict": "wrong front",
-  "verdictWhy": "Game: 3 stories, 2 bays, no fire escape, plain parapet. Real: 4 stories, 3 bays, fire escape, wood cornice."
+  "verdictWhy": "Game: 3 stories, 2 bays, no fire escape, plain parapet. Real: 4 stories, 3 bays, fire escape, wood cornice.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
  {
   "lot": {
@@ -329,7 +344,10 @@
    "Tenant in 1974 (Liberty Fish Market in 1940)"
   ],
   "verdict": "wrong front",
-  "verdictWhy": "Game: 3 stories, 2 bays, no fire escape, painted brick. Real: 4 stories, 3 bays, fire escape, wood cornice."
+  "verdictWhy": "Game: 3 stories, 2 bays, no fire escape, painted brick. Real: 4 stories, 3 bays, fire escape, wood cornice.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
  {
   "lot": {
@@ -385,7 +403,10 @@
    "Full name on the sign"
   ],
   "verdict": "wrong front",
-  "verdictWhy": "Game: 3 stories, 2 bays, no fire escape. Real: 4 stories, 3 bays, fire escape, wood cornice."
+  "verdictWhy": "Game: 3 stories, 2 bays, no fire escape. Real: 4 stories, 3 bays, fire escape, wood cornice.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
  {
   "lot": {
@@ -442,7 +463,10 @@
    "Today's height is after the 2009 addition"
   ],
   "verdict": "wrong front",
-  "verdictWhy": "Game: 5 stories, 2 bays on the avenue, 5 on W 39th with a fire escape. Real: 4 stories, 3 bays, a mostly blank side wall."
+  "verdictWhy": "Game: 5 stories, 2 bays on the avenue, 5 on W 39th with a fire escape. Real: 4 stories, 3 bays, a mostly blank side wall.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer. The modern covering itself may be later."
  },
  {
   "lot": {
@@ -492,7 +516,10 @@
    "Shop in 1974 (J. Robba panettoni and pastry in 1940)"
   ],
   "verdict": "wrong front",
-  "verdictWhy": "Game: 3 stories, 2 bays, buff. Real: 4 stories, 3 bays, painted brick, bracketed cornice."
+  "verdictWhy": "Game: 3 stories, 2 bays, buff. Real: 4 stories, 3 bays, painted brick, bracketed cornice.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
  {
   "lot": {
@@ -541,6 +568,9 @@
    "Shop name in 1974 (C. Cicola, Italian provisions, in 1940)"
   ],
   "verdict": "wrong front",
-  "verdictWhy": "Game: 2 stories, 2 bays, painted brick. Real: 2 stories, 3 bays, red brick."
+  "verdictWhy": "Game: 2 stories, 2 bays, painted brick. Real: 2 stories, 3 bays, red brick.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  }
 ]

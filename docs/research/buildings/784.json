@@ -41,7 +41,9 @@
   "confidence": "A",
   "openQuestions": [],
   "verdict": "wrong front",
-  "verdictWhy": "The game draws 5 stories of red brick with small single windows (6 bays) and a fire escape. Real: a pale stone store front with wide windows. The 1977 photo shows the same low corner."
+  "verdictWhy": "The game draws 5 stories of red brick with small single windows (6 bays) and a fire escape. Real: a pale stone store front with wide windows. The 1977 photo shows the same low corner.",
+  "grade": 2,
+  "visibility": null
  },
  {
   "lot": {
@@ -91,7 +93,9 @@
   "confidence": "A",
   "openQuestions": [],
   "verdict": "ok",
-  "verdictWhy": "Shape agrees. The 1977 color photo shows a pinkish tan wall; the game's is gray-buff."
+  "verdictWhy": "Shape agrees. The 1977 color photo shows a pinkish tan wall; the game's is gray-buff.",
+  "grade": 3,
+  "visibility": null
  },
  {
   "lot": {
@@ -104,11 +108,11 @@
   "built": "1920 (city tax record, not checked)",
   "demolished": null,
   "heightM": null,
-  "storeys": 4,
+  "storeys": 2,
   "footprint": null,
   "use": "Shop",
   "front": {
-   "seventhAvenue": "Low building, a wide sign across the upper floor, delicatessen below."
+   "seventhAvenue": "Two low stories: one row of windows over the shop, a wide sign board above it reaching past the roof, delicatessen below."
   },
   "sides": null,
   "shops1974": [],
@@ -125,11 +129,12 @@
   ],
   "records": [],
   "confidence": "C",
-  "openQuestions": [
-   "Story count"
-  ],
+  "openQuestions": [],
   "verdict": "ok",
-  "verdictWhy": "Low shop in both."
+  "verdictWhy": "Two stories in both; the big sign board is missing.",
+  "grade": 3,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
  {
   "lot": {
@@ -167,7 +172,10 @@
    "Whether the covering was already there in summer 1974"
   ],
   "verdict": "wrong front",
-  "verdictWhy": "The game draws a two-story buff front with small windows. Real: three stories of show windows."
+  "verdictWhy": "The game draws a two-story buff front with small windows. Real: three stories of show windows.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer. The modern covering itself may be later."
  },
  {
   "lot": {
@@ -205,7 +213,9 @@
    "What stood here in 1974: look for a photo from the New Yorker side"
   ],
   "verdict": "wrong building",
-  "verdictWhy": "The game has an 11-story limestone building here, a stand-in from an empty lot in today's data. The frame in the photo is low, and its low neighbors were older stores."
+  "verdictWhy": "The game has an 11-story limestone building here, a stand-in from an empty lot in today's data. The frame in the photo is low, and its low neighbors were older stores.",
+  "grade": 1,
+  "visibility": 0.069
  },
  {
   "lot": {
@@ -243,7 +253,10 @@
    "Whether the covering was already there in summer 1974"
   ],
   "verdict": "wrong building",
-  "verdictWhy": "The game has a five-story brick house with a fire escape, invented for an empty lot."
+  "verdictWhy": "The game has a five-story brick house with a fire escape, invented for an empty lot.",
+  "grade": 1,
+  "visibility": 0.032,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer. The modern covering itself may be later."
  },
  {
   "lot": {
@@ -281,7 +294,10 @@
    "Whether the covering was already there in summer 1974"
   ],
   "verdict": "wrong building",
-  "verdictWhy": "The game has a four-story brick house with a fire escape. Real: a wide blank two-story store."
+  "verdictWhy": "The game has a four-story brick house with a fire escape. Real: a wide blank two-story store.",
+  "grade": 1,
+  "visibility": 0.045,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer. The modern covering itself may be later."
  },
  {
   "lot": {
@@ -319,7 +335,10 @@
    "Exact widths: needs a street view of the 1970s"
   ],
   "verdict": "wrong building",
-  "verdictWhy": "The game has one 10-story limestone loft across the lot. Real: at least two older, lower buildings."
+  "verdictWhy": "The game has one 10-story limestone loft across the lot. Real: at least two older, lower buildings.",
+  "grade": 1,
+  "visibility": 0.08,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
  {
   "lot": {
@@ -355,7 +374,10 @@
   "confidence": "C",
   "openQuestions": [],
   "verdict": "wrong front",
-  "verdictWhy": "Height about right. The game draws a narrow brick house with 2 windows and a fire escape. Real: one wide group of windows per floor."
+  "verdictWhy": "Height about right. The game draws a narrow brick house with 2 windows and a fire escape. Real: one wide group of windows per floor.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
  {
   "lot": {
@@ -393,7 +415,10 @@
    "Whether the covering was already there in summer 1974"
   ],
   "verdict": "wrong building",
-  "verdictWhy": "The game has an 8-story stand-in. Real: a low store of about three stories."
+  "verdictWhy": "The game has an 8-story stand-in. Real: a low store of about three stories.",
+  "grade": 1,
+  "visibility": 0.032,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer. The modern covering itself may be later."
  },
  {
   "lot": {
@@ -435,7 +460,10 @@
   "confidence": "C",
   "openQuestions": [],
   "verdict": "wrong front",
-  "verdictWhy": "23 stories and 13 bays in the game, close enough. The game's wall is all pale limestone; real: dark brick above a stone base."
+  "verdictWhy": "23 stories and 13 bays in the game, close enough. The game's wall is all pale limestone; real: dark brick above a stone base.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
  {
   "lot": {
@@ -473,7 +501,10 @@
    "Which house belongs to which lot"
   ],
   "verdict": "wrong front",
-  "verdictWhy": "The game draws sooty brick with nine windows across. Real: a narrow white front."
+  "verdictWhy": "The game draws sooty brick with nine windows across. Real: a narrow white front.",
+  "grade": 2,
+  "visibility": 0.048,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
  {
   "lot": {
@@ -511,7 +542,10 @@
    "The photo shows several houses; not sorted out"
   ],
   "verdict": "not compared",
-  "verdictWhy": null
+  "verdictWhy": null,
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
  {
   "lot": {
@@ -547,7 +581,10 @@
   "confidence": "C",
   "openQuestions": [],
   "verdict": "wrong front",
-  "verdictWhy": "The game has a four-story brick building with 9 windows. Real: a long low white one. A sewing machine dealer fits the trade of the street."
+  "verdictWhy": "The game has a four-story brick building with 9 windows. Real: a long low white one. A sewing machine dealer fits the trade of the street.",
+  "grade": 2,
+  "visibility": 0.016,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
  {
   "lot": {
@@ -583,7 +620,10 @@
   "confidence": "C",
   "openQuestions": [],
   "verdict": "wrong front",
-  "verdictWhy": "24 stories in the game: right. The wall is limestone in the game, dark brick in the photo."
+  "verdictWhy": "24 stories in the game: right. The wall is limestone in the game, dark brick in the photo.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
  {
   "lot": {
@@ -629,7 +669,9 @@
    "What stood here in summer 1974, just before the restaurant of about 1975"
   ],
   "verdict": "wrong building",
-  "verdictWhy": "The game has a 12-story building here. The site was one story high in 1946 and again in the 1980s."
+  "verdictWhy": "The game has a 12-story building here. The site was one story high in 1946 and again in the 1980s.",
+  "grade": 1,
+  "visibility": 0.059
  },
  {
   "lot": {
@@ -665,7 +707,10 @@
   "confidence": "C",
   "openQuestions": [],
   "verdict": "ok",
-  "verdictWhy": "Setbacks and height agree. Check that brick starts at about the fourth floor, over a stone base."
+  "verdictWhy": "Setbacks and height agree. Check that brick starts at about the fourth floor, over a stone base.",
+  "grade": 3,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
  {
   "lot": {
@@ -701,7 +746,10 @@
   "confidence": "C",
   "openQuestions": [],
   "verdict": "wrong front",
-  "verdictWhy": "Setbacks and height agree. The game's street wall is all stone; real: brick from about the fourth floor."
+  "verdictWhy": "Setbacks and height agree. The game's street wall is all stone; real: brick from about the fourth floor.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
  {
   "lot": {
@@ -737,7 +785,10 @@
   "confidence": "C",
   "openQuestions": [],
   "verdict": "ok",
-  "verdictWhy": "Setbacks and height agree. Check that brick starts at about the fourth floor, over a stone base."
+  "verdictWhy": "Setbacks and height agree. Check that brick starts at about the fourth floor, over a stone base.",
+  "grade": 3,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
  {
   "lot": {
@@ -773,7 +824,10 @@
   "confidence": "C",
   "openQuestions": [],
   "verdict": "ok",
-  "verdictWhy": "Setbacks and height agree. Check that brick starts at about the fourth floor, over a stone base."
+  "verdictWhy": "Setbacks and height agree. Check that brick starts at about the fourth floor, over a stone base.",
+  "grade": 3,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
  {
   "lot": {
@@ -809,7 +863,10 @@
   "confidence": "C",
   "openQuestions": [],
   "verdict": "ok",
-  "verdictWhy": "Setbacks and height agree. Check that brick starts at about the fourth floor, over a stone base."
+  "verdictWhy": "Setbacks and height agree. Check that brick starts at about the fourth floor, over a stone base.",
+  "grade": 3,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
  {
   "lot": {
@@ -845,7 +902,10 @@
   "confidence": "C",
   "openQuestions": [],
   "verdict": "wrong front",
-  "verdictWhy": "Setbacks and height agree. The game's street wall is all stone; real: brick from about the fourth floor."
+  "verdictWhy": "Setbacks and height agree. The game's street wall is all stone; real: brick from about the fourth floor.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
  {
   "lot": {
@@ -881,6 +941,9 @@
   "confidence": "C",
   "openQuestions": [],
   "verdict": "wrong building",
-  "verdictWhy": "The game has a 24-story tower only 6.4 m wide. Real: a narrow old house with a fire escape."
+  "verdictWhy": "The game has a 24-story tower only 6.4 m wide. Real: a narrow old house with a fire escape.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  }
 ]

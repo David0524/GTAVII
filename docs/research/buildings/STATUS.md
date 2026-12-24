@@ -9,7 +9,7 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 | [736](736.md) | Ninth to Tenth Avenue, W 38th to W 39th: two houses on W 39th | 2 | 0 | 0 | 2 | 0 | 0 | 1 | 0 |
 | [737](737.md) | Ninth to Tenth Avenue, W 39th to W 40th: Ninth Avenue front, W 39th and W 40th near it | 16 | 0 | 5 | 10 | 1 | 0 | 12 | 0 |
 | [755](755.md) | Eighth to Ninth Avenue, W 31st to W 33rd: whole block | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
-| [758](758.md) | Eighth to Ninth Avenue, W 34th to W 35th: Eighth, Ninth and part of W 34th | 5 | 0 | 1 | 4 | 0 | 0 | 4 | 0 |
+| [758](758.md) | Eighth to Ninth Avenue, W 34th to W 35th: Eighth, Ninth and part of W 34th | 5 | 0 | 1 | 4 | 0 | 0 | 5 | 0 |
 | [759](759.md) | Ninth to Eighth Avenue, W 35th to W 36th: Ninth Avenue front | 11 | 0 | 0 | 9 | 2 | 0 | 9 | 0 |
 | [760](760.md) | Ninth to Eighth Avenue, W 36th to W 37th: Ninth Avenue front | 10 | 0 | 0 | 10 | 0 | 0 | 9 | 0 |
 | [761](761.md) | Ninth to Eighth Avenue, W 37th to W 38th: Ninth Avenue front | 7 | 0 | 4 | 3 | 0 | 0 | 6 | 0 |
@@ -19,11 +19,12 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 | [783](783.md) | Seventh to Eighth Avenue, W 33rd to W 34th: whole block, one corner in part | 3 | 0 | 0 | 3 | 0 | 0 | 2 | 0 |
 | [784](784.md) | Seventh to Eighth Avenue, W 34th to W 35th: whole block, a few lots open | 23 | 2 | 1 | 19 | 0 | 1 | 16 | 0 |
 | [808](808.md) | Sixth to Seventh Avenue, W 32nd to W 33rd: the hotel | 1 | 0 | 1 | 0 | 0 | 0 | 1 | 0 |
-| [809](809.md) | Sixth to Seventh Avenue, W 33rd to W 34th: Seventh, W 34th, part of W 33rd | 20 | 0 | 0 | 20 | 0 | 0 | 16 | 0 |
+| [809](809.md) | Sixth to Seventh Avenue, W 33rd to W 34th: Seventh, W 34th, part of W 33rd | 20 | 0 | 0 | 20 | 0 | 0 | 18 | 0 |
 | [810](810.md) | Broadway to Seventh Avenue, W 34th to W 35th: Seventh Avenue side | 2 | 1 | 0 | 1 | 0 | 0 | 1 | 0 |
-| **All** | | **122** | 3 | 13 | 102 | 3 | 1 | 97 | 0 |
+| **All** | | **122** | 3 | 13 | 102 | 3 | 1 | 100 | 0 |
 
 ## Checked by the lead
 
 Blocks 755, 758, 761, 781, 783, 784, 808, 809 and 810: written by the lead from the pictures.
 Blocks 736, 737, 759, 760, 762 and 763: collected by a helper; the lead compared 13 of 58 records with the photos, corners included, and found no error.
+Random check of ten C records against the photos, 2026-12-24: nine held; one (458 Seventh Avenue) had four stories from the tax record where the photo shows two. All other story counts on W 34th were then checked again.

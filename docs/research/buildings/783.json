@@ -56,7 +56,10 @@
    "Tone of the bands in daylight"
   ],
   "verdict": "ok",
-  "verdictWhy": "Shape and dark glass agree. Check the lighter bands on the lower steps."
+  "verdictWhy": "Shape and dark glass agree. Check the lighter bands on the lower steps.",
+  "grade": 3,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
  {
   "lot": {
@@ -94,7 +97,10 @@
    "Bank's name in 1974"
   ],
   "verdict": "wrong front",
-  "verdictWhy": "The game draws a two-story brick building with shops and a pawnbroker's LOANS sign. Real: a white-edged modern glass pavilion of 1967."
+  "verdictWhy": "The game draws a two-story brick building with shops and a pawnbroker's LOANS sign. Real: a white-edged modern glass pavilion of 1967.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
  {
   "lot": {
@@ -132,6 +138,9 @@
    "Seventh Avenue side not seen"
   ],
   "verdict": "wrong front",
-  "verdictWhy": "The game has two stories in buff terracotta (155) and a five-story painted brick house with a fire escape (479). The photo shows one modern low block."
+  "verdictWhy": "The game has two stories in buff terracotta (155) and a five-story painted brick house with a fire escape (479). The photo shows one modern low block.",
+  "grade": 2,
+  "visibility": 0.024,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  }
 ]
