@@ -1,11 +1,15 @@
 # Playtest bugs, worst for a player first
 
-Build played: engine `654e2fa9`, seed 1974, WebGL2 Low, 960x540 unless said. Software rendering: speed is never reported here.
+Builds played: engine `654e2fa9`, then integration `4667a0b3` with the patches here (now merged with 9.4, `c469a213`), seed 1974, WebGL2 Low, 960x540 unless said. Software rendering: speed is never reported here.
 "Seen" = times seen / times tried. Patches are on `claude/playtest-74`.
 
 | # | What a player meets | Seen | Owner | State |
 |---|---|---|---|---|
 | B00 | **Quit during Mission 1, press Continue, and the story is over.** No objective, no Mayhew, no marker; nothing brings it back | 2/2: engine `654e2fa9` + UI patches, and integration `639c6cc7` | engine + gameplay | patched; the broken save itself was opened in the patched build and the mission came back |
+| B09 | **The first scene of the game is broken to look at.** The camera flies down into a park tree and the screen is all leaves; the medal close-up shows Teddy's belt; Mayhew's first line is over a headless back with his face hidden | tree 3/3, close-ups 2/2, Low; 9.4 and High being checked | cinematics, vegetation, characters | open |
+| B10 | **Die or get arrested and wake in the road, or outside the city.** Both hospitals and the Gramercy station house are bad points; the hospital nearest to the start is 87 m outside the playable area | car hit 3/4 loads at the west hospital; the east one from map data | engine, gameplay | patched `7577a1cb`, test; not yet died in the patched build |
+| B11 | **Continue indoors puts you inside the floor or through it** | 4/5 loads wrong (1 fell through) | engine | patched `7577a1cb`, right 4/4 |
+| B12 | The evening sky gets about 4 times brighter from 8:30 to 9:03 PM, then goes dark | 2 games | weather | reported |
 | B08 | **There are no taxis in Manhattan.** 20 cab drivers, all in ordinary cars. The payphone's "Radio cab dispatcher" takes 10¢, says "Cab on its way.", and nothing comes; the next try is refused for an hour | 0 cabs in 4 of 4 checks over 20 min; call failed 1/1 | sim | patched `314a2b2d` ; seen fixed in play: 23 of 63 vehicles are cabs. The phone call is still to be tried again |
 | B01 | Title menu and logo read straight through Settings and Saves; labels sit on top of each other | 4/4 opens, 2 runs; still there after 14 s | UI | patched, seen fixed |
 | B02 | An Xbox pad gets PlayStation symbols (✕ ○ OPTIONS, L1/R1) | 1/1 run, and certain from the code | engine (input) | patched, seen fixed |
@@ -20,7 +24,6 @@ Build played: engine `654e2fa9`, seed 1974, WebGL2 Low, 960x540 unless said. Sof
 - "Press E to talk." and "E Take cover" show while driving. UI, gameplay.
 - Mayhew follows the stolen car on foot during Mission 1 and does not get in. `img/P_drive_companion_on_foot.jpg`. Gameplay.
 - A woman punched in the street runs, then is strolling again within seconds about 5 m away; the woman next to her does not react. Sim, gameplay.
-- The evening sky gets brighter after sunset: 36/33/43 at 8:30 PM, 112/102/130 at 8:40 PM and 144/125/153 at 9:03 PM (dark by about 9:30), same camera, standing still (it had been darkening from 8:15 to 8:20). `img/P_sky_815_903.jpg`. Weather, engine.
 - Mayhew stands behind the cigar store's window while Teddy is on the sidewalk 2 m away: he may walk through glass and walls when he follows. `img/P_mayhew_behind_glass.jpg`. Gameplay, sim.
 - F9 is quick load (UI) and also the developer overlay (engine). From the code, not pressed yet.
 
@@ -30,9 +33,16 @@ Build played: engine `654e2fa9`, seed 1974, WebGL2 Low, 960x540 unless said. Sof
 - The simulation lists a 23rd St subway entrance at (-4, 5) where the street has none; people may walk into a wall there. Sim, exteriors.
 - On the payphone list, picking "Radio cab dispatcher" opens "Send a cab" but the highlight jumps back to the first row. UI.
 
+- He can walk about while the opening cutscene plays: with W held he moved 3.6 m and began play in the road. Engine.
+- A phoned cab stops 56 m away round the corner and nothing says where it is. Gameplay, UI, sim.
+
 ## Steps
+- **B09** New game, touch nothing. Shot numbers are from `content/cutscenes/m01_opening.json`. s1 at 6.5 to 8.5 s: in the tree. s4 (scripted: his hand on the medal through the shirt): his belt, with the shirt cutting through the trousers. s5 (scripted: over his shoulder, Mayhew's grin): Teddy's back from belt to neck, Mayhew hidden from the chest up. `img/B09_opening_low.jpg`.
+- **B10** `src/gameplay/outcomes.ts` HOSPITALS, `src/gameplay/data/defaults.ts` stations. Fix in `src/main.ts` respawnAt and `sidewalkSpot` in `src/sim/index.ts`; test `tests/respawnSpots.test.ts`.
+- **B11** `main.ts` gave control back once the street's colliders were ready; the room's floor comes later. Repeat with `tools/playtest/continueTrace.cjs`.
+- **B12** Sky patch, clear, June 21: 83/86/96 at 8:15, 36/33/43 at 8:30, 112/102/130 at 8:40, 144/125/153 at 9:03. `img/P_sky_815_903.jpg`.
 - **B08** Payphone outside the Flatiron on Fifth (-4, -1) → Radio cab dispatcher → Send a cab. `content/npc_archetypes/cab_driver.json` gives the prop `"cab (vehicle_role.cab)"`; `src/sim/archetypes.ts` accepted only an exact `"cab"` and fell back to `car`. Test: `tests/cabDrivers.test.ts`. Also wrong: gameplay ignores `hailCab()` returning false for this call (`src/gameplay/index.ts:723`), so with no free cab nearby the caller is still told one is coming. `img/B08_cab_on_its_way.jpg`.
-- **B00** New game, skip the scene, Esc → System → Saves → Slot 1 → Save, reload the page, Continue. The save says M1 is `active`; `MissionRuntime` only begins `available` missions and nothing resumes an active one. By the code autosaves carry the same state (every 90 s and on leaving), but only a manual save was tried. Fix: `src/mission/MissionRuntime.ts` (`capture`, `loaded`, `resumeSaved`) and a `mission` save section in `src/main.ts`; test `tests/missionSaved.test.ts`. A main mission resumes at its saved objective, or from the top for an older save. The walk also goes on at the corner it had reached (`0f0af53a`). A sweep that saves and continues at every step of M1 and M2 is running (`tools/playtest/saveHook.cjs`, `saveSweep.cjs`); until it reports, late saves are unproven. Pictures: `img/B00_*`.
+- **B00** New game, skip the scene, Esc → System → Saves → Slot 1 → Save, reload the page, Continue. The save says M1 is `active`; `MissionRuntime` only begins `available` missions and nothing resumes an active one. By the code autosaves carry the same state (every 90 s and on leaving), but only a manual save was tried. Fix: `src/mission/MissionRuntime.ts` (`capture`, `loaded`, `resumeSaved`) and a `mission` save section in `src/main.ts`; test `tests/missionSaved.test.ts`. A main mission resumes at its saved objective, or from the top for an older save. The walk also goes on at the corner it had reached (`0f0af53a`). Sweep (`tools/playtest/saveHook.cjs`, `saveSweep.cjs`): 31 saves over M1 and M2 up to the eleventh-floor fight, mid-fight included; all come back right except B10 and B11. Not covered: saves in a car, M2's last steps. Pictures: `img/B00_*`.
 - **B01** Title → Settings (or Profiles & saves). The hub is a 34–62% dark sheet and nothing hides the title below it. Fix: `src/ui/theme.css`. Pictures: `img/B01_settings_before.jpg`, `img/B01_settings_after.jpg`.
 - **B02** Connect a pad whose id is "Xbox Wireless Controller (… Vendor: 045e …)" (simulated here, no real pad tried). `padFamily` matched "wireless controller" as PlayStation before it looked for Xbox. Fix: `src/input/Gamepad.ts`. Picture: `img/B02_xbox_pad_shows_playstation.jpg`.
 - **B03** In play press M, then M again. Fix: `src/ui/screens/PauseHub.ts`.
