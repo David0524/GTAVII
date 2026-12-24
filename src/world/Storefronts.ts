@@ -34,6 +34,8 @@ export class Storefronts {
   }
 
   get count() { return this.signs.length; }
+  /** every planned sign (render/streetGlow.ts: what a wet street reflects from outside the frame) */
+  get list(): readonly PlannedSign[] { return this.signs; }
   get drawn() { return this.mesh?.count ?? 0; }
 
   async load(url: string) {

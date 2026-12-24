@@ -1,0 +1,168 @@
+/**
+ * Reflections on wet ground (weather, 2026-12-23): High and Ultra.
+ *
+ * The ground is the only reflector, and it is level, so this needs no normal or roughness target: the ground material
+ * writes how mirror-like it is into the scene pass's spare alpha (1 = not wet), and the surface is "up" plus the drops'
+ * ripples. Whatever is drawn over the ground (people, cars, decals) restores alpha 1 by itself.
+ *   trace      half resolution, wet pixels only: a screen-space march to the ray's exit from the screen (24 steps, 4
+ *              bisections). A ray that finds nothing takes the picture where it leaves the frame (sky, or the wall
+ *              going on upwards), and the sky's horizon colour if something nearer stands there; the shops and lamps
+ *              out there come from a short list (render/streetGlow.ts).
+ *   resolve    in the post graph, wet pixels only: a vertical blur (mips) that grows with the film's roughness (wet asphalt
+ *              smears lights into streaks towards the viewer), then Fresnel over the shaded ground.
+ * Dry: no pass is drawn and the resolve is one uniform compare.
+ */
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import * as THREE from 'three/webgpu';
+import {
+  Break, Fn, If, Loop, abs, clamp, dot, float, getViewPosition, int, max, min, mix, mx_noise_vec3, normalize, passTexture, reflect,
+  select, smoothstep, uniform, uv, vec2, vec3, vec4,
+} from 'three/tsl';
+import { offscreenGlow } from './streetGlow';
+import { rippleSlope, waterFresnel, wetU } from './wetness';
+
+const STEPS = 24, REFINE = 4, TAPS = 9;
+const quad = /*@__PURE__*/ new (THREE.QuadMesh as any)(), size = /*@__PURE__*/ new THREE.Vector2();
+let state: any;
+
+/** how mirror-like (0 film .. 1 standing water) and how covered the ground is, from the mask it wrote */
+export const FILM_MASK = 0.35;
+const sharpOf = (m: any): any => smoothstep(FILM_MASK, 0.95, m);
+const coverOf = (m: any): any => smoothstep(0.0, FILM_MASK * 0.9, m);
+
+/** the sky along a world direction, as rgb and how much of it is up: set by main before the post graph is built */
+export const mirrorSky: { at: ((d: any) => { rgb: any; amount: any }) | null } = { at: null };
+const Base = THREE.Node as any, NodeMaterial = THREE.NodeMaterial as any;
+export class WetReflectionNode extends Base {
+  static get type() { return 'WetReflectionNode'; }
+  readonly target = new THREE.RenderTarget(1, 1, { depthBuffer: false, type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter });
+  scale = 0.5;
+  /** passes drawn so far (tests: it must stand still on a dry street) */
+  passes = 0;
+  private mat: any = new NodeMaterial();
+  private proj: any; private projInv: any; private view: any; private camWorld: any; private near: any;
+  private out: any;
+  /** the graph is rebuilt per output pass, the trace material once */
+  constructor(private color: any, private depth: any, private camera: THREE.PerspectiveCamera) {
+    super('vec4');
+    this.updateBeforeType = 'frame';
+    this.target.texture.name = 'WetReflections';
+    this.proj = uniform(camera.projectionMatrix); this.projInv = uniform(camera.projectionMatrixInverse);
+    this.view = uniform(camera.matrixWorldInverse); this.camWorld = uniform(camera.matrixWorld); this.near = uniform(camera.near);
+    this.out = passTexture(this as any, this.target.texture);
+    this.mat.name = 'WetReflections.Trace';
+  }
+  setSize(w: number, h: number) { this.target.setSize(Math.max(1, Math.round(w * this.scale)), Math.max(1, Math.round(h * this.scale))); }
+
+  updateBefore(frame: any) {
+    if (wetU.wet.value <= 0.001 || wetU.ssr.value < 0.5) return;
+    const { renderer } = frame;
+    renderer.getDrawingBufferSize(size); this.setSize(size.x, size.y); this.near.value = this.camera.near;
+    state = THREE.RendererUtils.resetRendererState(renderer, state);
+    quad.material = this.mat; quad.name = 'Wet street [ Reflections ]';
+    renderer.setClearColor(0x000000, 0); renderer.setRenderTarget(this.target); quad.render(renderer); this.passes++;
+    THREE.RendererUtils.restoreRendererState(renderer, state);
+  }
+
+  private worldOf(viewPos: any) { return this.camWorld.mul(vec4(viewPos, 1)).xyz; }
+
+  setup(builder: any) {
+    const { color, depth, proj, projInv, view } = this;
+    const zAt = (p: any): any => getViewPosition(p, depth.sample(p).r, projInv).z;
+    const isSky = (p: any): any => depth.sample(p).r.greaterThanEqual(0.9999999);
+    this.mat.fragmentNode = Fn(() => {
+      const p: any = uv(), m: any = float(1).sub(color.sample(p).a).toVar(), out: any = vec4(0).toVar();
+      If(m.greaterThan(0.02), () => {
+        const P: any = getViewPosition(p, depth.sample(p).r, projInv).toVar(), W: any = this.worldOf(P).toVar();
+        const dist: any = P.length();
+        const rip: any = vec2(0).toVar();
+        If(wetU.rain.greaterThan(0.01).and(m.greaterThan(FILM_MASK)).and(dist.lessThan(30)), () => {
+          rip.assign(rippleSlope(W.xz, wetU.time, wetU.rain).mul(sharpOf(m)).mul(smoothstep(30, 8, dist)));
+        });
+        // no road is flat: a slow roll that bends the picture, and the film riding over the grit (standing water levels both)
+        const roll: any = (mx_noise_vec3 as any)(vec3(W.x.mul(0.8), W.z.mul(0.8), 4.2)).xy.mul(0.008).add((mx_noise_vec3 as any)(vec3(W.x.mul(6), W.z.mul(6), 1.7)).xy.mul(0.012).mul(smoothstep(35, 6, dist)));
+        rip.addAssign(roll.mul(float(1).sub(sharpOf(m).mul(0.55))));
+        const N: any = normalize(view.mul(vec4(rip.x, 1, rip.y, 0)).xyz), V: any = P.div(dist);
+        const R: any = reflect(V, N).toVar();
+        // the ray's far end, kept in front of the camera; then its track in clip space, cut where it leaves the screen
+        const L: any = select(R.z.greaterThan(-1e-4), min(float(600), P.z.negate().sub(this.near.mul(2)).max(0).div(max(R.z, 1e-4))), float(600));
+        const E: any = P.add(R.mul(L));
+        const h0: any = proj.mul(vec4(P, 1)), h1: any = proj.mul(vec4(E, 1));
+        const toUv = (h: any): any => { const s: any = h.xy.div(h.w).mul(0.5).add(0.5); return vec2(s.x, s.y.oneMinus()); };
+        const a: any = toUv(h0).toVar(), dUv: any = toUv(h1).sub(a).toVar();
+        const lim = (o: any, d: any): any => select(abs(d).lessThan(1e-5), float(1), max(o.negate().div(d), o.oneMinus().div(d)));
+        const tEnd: any = clamp(min(lim(a.x, dUv.x), lim(a.y, dUv.y)), 0, 1).mul(0.998).toVar();
+        const k0: any = float(1).div(P.z), k1: any = float(1).div(E.z);
+        const rayZ = (t: any): any => float(1).div(mix(k0, k1, t));
+        const prev: any = float(0).toVar(), t: any = float(0).toVar(), hit: any = float(0).toVar(), prevZ: any = P.z.toVar();
+        Loop({ start: int(0), end: int(STEPS), type: 'int', condition: '<' }, ({ i }: any) => {
+          // finer near the foot of the reflection, where cars and people meet the ground
+          const s: any = float(i).add(0.85).div(STEPS); t.assign(tEnd.mul(min(s.mul(s).mul(0.5).add(s.mul(0.5)), 1)));
+          const q: any = a.add(dUv.mul(t)), rz: any = rayZ(t).toVar(), sz: any = zAt(q).toVar();
+          If(sz.greaterThan(rz).and(sz.sub(rz).lessThan(max(abs(rz.sub(prevZ)).mul(1.5), 0.9).add(abs(rz).mul(0.02)))), () => { hit.assign(1); Break(); });
+          prev.assign(t); prevZ.assign(rz);
+        });
+        If(hit.greaterThan(0.5), () => {
+          const lo: any = prev.toVar(), hi: any = t.toVar();
+          Loop({ start: int(0), end: int(REFINE), type: 'int', condition: '<' }, () => {
+            const mid: any = lo.add(hi).mul(0.5).toVar();
+            If(zAt(a.add(dUv.mul(mid))).greaterThan(rayZ(mid)), () => { hi.assign(mid); }).Else(() => { lo.assign(mid); });
+          });
+          t.assign(hi);
+        }).Else(() => { t.assign(tEnd); });
+        const q: any = clamp(a.add(dUv.mul(t)), 0.001, 0.999).toVar();
+        const behind: any = hit.greaterThan(0.5).or(isSky(q)).or(zAt(q).lessThan(rayZ(t).add(4)));
+        const c: any = select(behind, color.sample(q).rgb, vec3(wetU.sky as any).mul(0.45)).toVar();
+        // open sky: looked up along the mirrored ray, not taken from the frame's edge, so the street has the clouds that are really there
+        const dirW: any = normalize(this.camWorld.mul(vec4(R, 0)).xyz).toVar();
+        if (mirrorSky.at) { const s = mirrorSky.at(dirW); If(hit.lessThan(0.5).and(isSky(q)), () => { c.assign(mix(c, s.rgb, s.amount)); }); }
+        // left the screen: the shops and lamps it would have met out there
+        If(hit.lessThan(0.5), () => {
+          const g: any = offscreenGlow(W, dirW).toVar();
+          c.assign(select(behind, c, mix(c, vec3(wetU.sky as any).mul(0.1), g.a))); // a wall there, not sky
+          c.assign(max(c, g.rgb));
+        });
+        out.assign(vec4(min(c, vec3(12)), 1));
+      });
+      return out;
+    })().context(builder.getSharedContext());
+    this.mat.needsUpdate = true;
+    return this.out;
+  }
+
+  /** the shaded picture with the wet ground's reflections laid over it. `hdr`: the picture to lay them on */
+  resolve(hdr: any): any {
+    const { color, depth, projInv } = this;
+    return Fn(() => {
+      const c: any = vec3(hdr.rgb).toVar(), p: any = uv();
+      If(wetU.wet.greaterThan(0.001).and(wetU.ssr.greaterThan(0.5)), () => {
+        const m: any = float(1).sub(color.sample(p).a).toVar();
+        If(m.greaterThan(0.02), () => {
+          const P: any = getViewPosition(p, depth.sample(p).r, projInv), dir: any = normalize(this.camWorld.mul(vec4(P, 0)).xyz);
+          const sharp: any = sharpOf(m), rough: any = mix(float(0.42), float(0.03), sharp);
+          // wide taps read a coarser mip instead of dithering: small bright signs smear smoothly, with no pattern
+          // (far standing water is never flat: its mirror softens and weakens towards the grazing angle)
+          const graze: any = smoothstep(0.24, 0.05, dir.y.negate()).toVar(), reach: any = mix(float(0.16), mix(float(0.0015), float(0.035), graze), sharp), lod: any = mix(float(2.6), graze.mul(1.8), sharp.sqrt());
+          // looking down the smear is round, along the street it is a thin vertical streak
+          const wide: any = clamp(dir.y.mul(dir.y).mul(1.6), 0.07, 0.9);
+          const sum: any = vec4(0).toVar();
+          for (let i = -TAPS; i <= TAPS; i++) {
+            // (the smear runs further towards the viewer than away: these taps look up the street more than down)
+            // (tap spacing ~ one texel of that mip, or a lamp breaks into blobs)
+            const f = i / TAPS, g = Math.exp(-2.2 * f * f), o: any = (vec2 as any)(reach.mul(wide).mul(0.7 * Math.sin(i * 2.4)), reach.mul(f - 0.3));
+            // (not .level(): a pass texture's clone drops its uv, r187, and every tap would read the same point)
+            const tap: any = this.out.sample(p.add(o)); tap.levelNode = lod;
+            sum.addAssign(tap.mul(g));
+          }
+          const raw: any = sum.rgb.div(max(sum.a, 1e-3)).toVar(), L: any = dot(raw, vec3(0.2126, 0.7152, 0.0722));
+          // next to the film's smear a mirror of the sky round the sun is a white cut-out: its brightest part is held down
+          const refl: any = raw.mul(mix(float(1), float(1).div(L.mul(0.3).add(1)), sharp)), F: any = waterFresnel(dir.y.negate(), rough).mul(coverOf(m)).mul(smoothstep(0, 0.05, sum.a)).mul(mix(float(1), float(0.55), sharp.mul(graze)));
+          c.assign(mix(c, refl, F));
+        });
+      });
+      return vec4(c, 1);
+    })();
+  }
+  dispose() { this.target.dispose(); this.mat.dispose(); }
+}
+void dot;

@@ -24,6 +24,7 @@ import { SHADOW_ONLY_LAYER } from '../render/warmup';
 import type { HeroCut, Rect } from './heroCut';
 import type { HeroJob, HeroResult } from './heroWorker';
 import { loadReport } from '../engine/debug/LoadReport';
+import { WALLS, wetWall } from '../render/wetSurfaces';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export interface HeroHost {
@@ -277,7 +278,8 @@ export class ExteriorHeroes {
       p = (async () => {
         const maps = def.png ? { albedo: await (extAtlas(def, (b) => this.host.loadTexture(b)) ?? (async () => { const t = await new THREE.TextureLoader().loadAsync(`${import.meta.env.BASE_URL}${def.png}`); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; })()), normal: null, orm: null }
           : def.set ? await (async () => { const [albedo, normal, orm] = await Promise.all([tex(`${def.set}/albedo`), tex(`${def.set}/normal`), tex(`${def.set}/orm`)]); return { albedo, normal, orm }; })() : null;
-        return buildExtMaterial(THREE, def, maps, this.ctx({})) as THREE.Material;
+        const m = buildExtMaterial(THREE, def, maps, this.ctx({})) as THREE.Material;
+        return WALLS[key] ? wetWall(m, { ...WALLS[key], glow: true }) : m; // rain on the fronts (weather)
       })();
       this.mats.set(key, p);
     }
@@ -305,7 +307,7 @@ export class ExteriorHeroes {
       group.add(mesh);
     }
     if (!road && !casters) for (const o of group.children as THREE.Mesh[]) { if (solidCaster(o.material as THREE.Material)) o.castShadow = false; } // the per-hero casters cast
-    if (!road && casters) for (const c of mergeCasters(group.children as THREE.Mesh[], (g, m) => new THREE.Mesh(g, m))) { c.name = 'ext_caster'; group.add(c); }
+    if (!road && casters) for (const c of mergeCasters(group.children as THREE.Mesh[], (g, m) => new THREE.Mesh(g, m), true)) { c.name = 'ext_caster'; group.add(c); }
     return group;
   }
 
