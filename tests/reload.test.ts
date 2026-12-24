@@ -32,3 +32,18 @@ test('revolver: open, eject, rounds, close; loose rounds can stop early; aiming 
     console.log(`${name}: ${got.map((g) => `${g.s} ${g.t.toFixed(2)}`).join(', ')}; left hand ${(far * 100).toFixed(0)} cm away, up to ${fast.toFixed(1)} m/s`);
   }
 });
+test('a shot goes through the body: the chest gives a little after the gun, more for a shotgun, over in a third of a second', async () => {
+  await formatReady(); const rd = (f: string) => { const b = fs.readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length) as ArrayBuffer; };
+  const body = new BodyModel(rd('public/characters/body.bin')), lib = new AnimLibrary(); lib.addContainer(rd('public/characters/anims.bin')); lib.addContainer(rd('public/characters/moves.bin')); registerAuthored(lib); const dt = 1 / 60, back: number[] = [];
+  for (const gun of ['weapon.revolver_service', 'weapon.shotgun_pump']) {
+    // the same man twice, one of them shooting: a standing body sways by itself
+    const track = [false, true].map((shoot) => {
+      const ch = new Character(body, lib, { seed: 7, hero: 'char.teddy_arce' }, { lod: 3, build: HEROES['char.teddy_arce']() }); ch.setGround(() => ({ y: 0 })); ch.setHeldWeapon(gun);
+      const go = () => { ch.setLocomotion({ velocity: [0, 0, 0], grounded: true, heading: 0, mode: 'walk' }); ch.update(dt); }, at = (n: string) => { ch.object.updateMatrixWorld(true); return (ch as any).bones[(JI as any)[n]].getWorldPosition(new THREE.Vector3()) as THREE.Vector3; };
+      for (let i = 0; i < 110; i++) go(); ch.setAim(true, 0); for (let i = 0; i < 50; i++) go(); if (shoot) assert.ok(ch.fire()); return Array.from({ length: 30 }, () => { go(); return { s: at('spine_03').lerp(at('neck_01'), 0.5), h: at('Head') }; });
+    });
+    const d = track[0].map((a, i) => a.s.z - track[1][i].s.z), head = Math.max(...track[0].map((a, i) => a.h.distanceTo(track[1][i].h))), far = Math.max(...d), when = (d.indexOf(far) + 1) * dt, end = d.at(-1)!;
+    console.log(`${gun}: chest ${(far * 1000).toFixed(0)} mm back at ${when.toFixed(2)} s, ${(end * 1000).toFixed(1)} mm at 0.5 s, head ${(head * 1000).toFixed(0)} mm`); back.push(far); assert.ok(when > 0.03 && when < 0.15, `${gun}: at ${when}`); assert.ok(Math.abs(end) < 0.003, `${gun}: ${end}`);
+  }
+  assert.ok(back[0] > 0.002 && back[0] < 0.02 && back[1] > 1.5 * back[0], String(back));
+});
