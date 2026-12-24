@@ -15,6 +15,8 @@
   "use": "Department store",
   "front": {
    "base": "Light gray stone. Above the shop floor, giant square piers stand well forward; between them each bay is filled for two floors by tall narrow windows with thin stone mullions, then a cross piece with a small carved scroll, then one more floor of windows set deep in shadow. A strong plain ledge closes it at the fourth floor.",
+   "bays": "Seventh Avenue: seven wide bays, each three or four windows across, between two narrow end strips with one small window per floor. W 34th: four such bays between narrow strips, then the older 1920s part in darker brick.",
+   "steps": "The wide bays rise six floors to a ledge, then three or four more to a carved edge; above that the pale stone steps back twice, with small paired windows.",
    "upper": "Above the ledge slim pale piers rise unbroken to the top with dark recessed strips of windows and dark metal panels between them. The whole front reads gray and vertical. No red brick.",
    "corner": "The end bay at W 34th is a plain stone pavilion with one small window per floor.",
    "street": "Show windows; flat metal marquee over the avenue entrance with the store's name in standing letters; canopies along W 34th; flagpoles."
@@ -30,6 +32,14 @@
     "date": "1977",
     "shows": "Color view up Seventh from W 34th: Macy's whole Seventh Avenue side at the right, the lofts to Times Square",
     "rights": "photographer's copyright; study only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#1507651-a",
+    "archive": "New York Public Library, Milstein Division, shown by OldNYC",
+    "callNumber": "1507651-a",
+    "date": "1931, by its banner for the new addition; the library gives no date",
+    "shows": "The whole new building from Seventh and W 34th, sharp, every floor can be counted",
+    "rights": "rights as stated by the library, not checked; study only"
    },
    {
     "link": "https://80snyc.bdon.org/photos/1/00810/0001.jpg",
@@ -49,7 +59,6 @@
   ],
   "confidence": "A",
   "openQuestions": [
-   "Number of bays on Seventh: about eight are visible, the north end is cut off",
    "Letters on the marquee: read in part only"
   ],
   "verdict": "wrong front",

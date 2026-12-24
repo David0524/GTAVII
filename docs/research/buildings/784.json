@@ -1,0 +1,886 @@
+[
+ {
+  "lot": {
+   "1974": "1-784-39",
+   "today": "1-784-39"
+  },
+  "gameId": 2134,
+  "address": "442-444 Seventh Avenue, corner of W 34th",
+  "name": null,
+  "built": "1930 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Store",
+  "front": {
+   "both": "Four stories of smooth pale stone, large plain window groups set between flat piers, no ornament to speak of."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00784/0039.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 784 lot 39",
+    "date": "1983-88",
+    "shows": "Corner",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.vintag.es/2015/02/50-amazing-color-photographs-of-new.html",
+    "archive": "Laura Knight, shown by Vintage Everyday",
+    "callNumber": "caption: 34th Street and 7th Avenue facing North, 1977",
+    "date": "1977",
+    "shows": "Color view up Seventh from W 34th: Macy's whole Seventh Avenue side at the right, the lofts to Times Square",
+    "rights": "photographer's copyright; study only"
+   }
+  ],
+  "records": [],
+  "confidence": "A",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws 5 stories of red brick with small single windows (6 bays) and a fire escape. Real: a pale stone store front with wide windows. The 1977 photo shows the same low corner."
+ },
+ {
+  "lot": {
+   "1974": "1-784-41",
+   "today": "1-784-41"
+  },
+  "gameId": 4731,
+  "address": "446-456 Seventh Avenue",
+  "name": "Nelson Tower",
+  "built": 1931,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 45,
+  "footprint": null,
+  "use": "Offices, showrooms",
+  "front": {
+   "all": "Tall narrow pinkish-tan brick tower over a high base, cut-out corners, repeated setbacks, colored panels between the floors, windows in upright strips of two and three."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00784/0041.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 784 lot 41",
+    "date": "1983-88",
+    "shows": "Base and shaft",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.vintag.es/2015/02/50-amazing-color-photographs-of-new.html",
+    "archive": "Laura Knight, shown by Vintage Everyday",
+    "callNumber": "caption: 34th Street and 7th Avenue facing North, 1977",
+    "date": "1977",
+    "shows": "Color view up Seventh from W 34th: Macy's whole Seventh Avenue side at the right, the lofts to Times Square",
+    "rights": "photographer's copyright; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Penn Station area environmental review (Empire State Development, 2022), chapter 8, historic resources",
+    "link": "https://esd.ny.gov/sites/default/files/PSACLUIP-FEIS-08-Historic.pdf",
+    "page": "8-19"
+   }
+  ],
+  "confidence": "A",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "Shape agrees. The 1977 color photo shows a pinkish tan wall; the game's is gray-buff."
+ },
+ {
+  "lot": {
+   "1974": "1-784-47",
+   "today": "1-784-47"
+  },
+  "gameId": 806,
+  "address": "458 Seventh Avenue",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Shop",
+  "front": {
+   "seventhAvenue": "Low building, a wide sign across the upper floor, delicatessen below."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Shop signs in the 1980s photo: delicatessen.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00784/0047.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 784 lot 47",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Story count"
+  ],
+  "verdict": "ok",
+  "verdictWhy": "Low shop in both."
+ },
+ {
+  "lot": {
+   "1974": "1-784-48",
+   "today": "1-784-48"
+  },
+  "gameId": 3196,
+  "address": "460 Seventh Avenue, corner of W 35th",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 3,
+  "footprint": null,
+  "use": "Shops",
+  "front": {
+   "both": "Three stories, broad show windows on every floor in white bands, awning and signs."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00784/0048.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 784 lot 48",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the covering was already there in summer 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws a two-story buff front with small windows. Real: three stories of show windows."
+ },
+ {
+  "lot": {
+   "1974": "1-784-1",
+   "today": "1-784-1"
+  },
+  "gameId": "4128, part",
+  "address": "480-484 Eighth Avenue, corner of W 34th",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "about 3",
+  "footprint": null,
+  "use": "Store",
+  "front": {
+   "both": "In the 1980s the corner was being rebuilt: only a three-story steel frame stood there."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00784/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 784 lot 1",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "E",
+  "openQuestions": [
+   "What stood here in 1974: look for a photo from the New Yorker side"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The game has an 11-story limestone building here, a stand-in from an empty lot in today's data. The frame in the photo is low, and its low neighbors were older stores."
+ },
+ {
+  "lot": {
+   "1974": "1-784-7",
+   "today": "1-784-7"
+  },
+  "gameId": 4127,
+  "address": "265 West 34th Street",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 2,
+  "footprint": null,
+  "use": "Store",
+  "front": {
+   "west34th": "Two-story store with a flat blue panel over the shop."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Shop signs in the 1980s photo: Everyone's.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00784/0007.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 784 lot 7",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the covering was already there in summer 1974"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The game has a five-story brick house with a fire escape, invented for an empty lot."
+ },
+ {
+  "lot": {
+   "1974": "1-784-8",
+   "today": "1-784-8"
+  },
+  "gameId": 2626,
+  "address": "261-263 West 34th Street",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 2,
+  "footprint": null,
+  "use": "Store",
+  "front": {
+   "west34th": "Two stories, blank cream wall with big red letters over open shop windows."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Shop signs in the 1980s photo: The Bag Man.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00784/0008.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 784 lot 8",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the covering was already there in summer 1974"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The game has a four-story brick house with a fire escape. Real: a wide blank two-story store."
+ },
+ {
+  "lot": {
+   "1974": "1-784-12",
+   "today": "1-784-12"
+  },
+  "gameId": 4126,
+  "address": "255-257 West 34th Street",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 6,
+  "footprint": null,
+  "use": "Lofts and stores",
+  "front": {
+   "west34th": "Two old lofts side by side: a white one of six stories with wide windows, a tan one of four beside it; the photo cuts off the rest."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Shop signs in the 1980s photo: Conway next door.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00784/0012.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 784 lot 12",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Exact widths: needs a street view of the 1970s"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The game has one 10-story limestone loft across the lot. Real: at least two older, lower buildings."
+ },
+ {
+  "lot": {
+   "1974": "1-784-15",
+   "today": "1-784-15"
+  },
+  "gameId": 2350,
+  "address": "249 West 34th Street",
+  "name": null,
+  "built": "1925 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 7,
+  "footprint": null,
+  "use": "Lofts",
+  "front": {
+   "west34th": "Narrow seven-story gray loft, broad window groups between slim piers, a plain top."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00784/0015.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 784 lot 15",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "Height about right. The game draws a narrow brick house with 2 windows and a fire escape. Real: one wide group of windows per floor."
+ },
+ {
+  "lot": {
+   "1974": "1-784-17",
+   "today": "1-784-17"
+  },
+  "gameId": "4129, part",
+  "address": "245-247 West 34th Street",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 3,
+  "footprint": null,
+  "use": "Store",
+  "front": {
+   "west34th": "Low building with a stepped brick gable, a wide window strip, a white sign band across the shop."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Shop signs in the 1980s photo: Conway.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00784/0017.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 784 lot 17",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the covering was already there in summer 1974"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The game has an 8-story stand-in. Real: a low store of about three stories."
+ },
+ {
+  "lot": {
+   "1974": "1-784-19",
+   "today": "1-784-19"
+  },
+  "gameId": 1689,
+  "address": "225-241 West 34th Street",
+  "name": "Pennsylvania Building",
+  "built": 1925,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 22,
+  "footprint": null,
+  "use": "Offices, banks at street level",
+  "front": {
+   "west34th": "Dark brown brick mass over a three-story carved stone base with a big arched entrance; small paired windows; arched loggias near the top; corbelled ledges at the setbacks."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00784/0019.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 784 lot 19",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Penn Station area environmental review (Empire State Development, 2022), chapter 8, historic resources",
+    "link": "https://esd.ny.gov/sites/default/files/PSACLUIP-FEIS-08-Historic.pdf",
+    "page": "8-19"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "23 stories and 13 bays in the game, close enough. The game's wall is all pale limestone; real: dark brick above a stone base."
+ },
+ {
+  "lot": {
+   "1974": "1-784-28",
+   "today": "1-784-28"
+  },
+  "gameId": 454,
+  "address": "223 West 34th Street",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Stores",
+  "front": {
+   "west34th": "White four-story front with wide windows and a neon-like yellow sign, a taller old house with a fire escape beside it."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00784/0028.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 784 lot 28",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Which house belongs to which lot"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws sooty brick with nine windows across. Real: a narrow white front."
+ },
+ {
+  "lot": {
+   "1974": "1-784-34",
+   "today": "1-784-34"
+  },
+  "gameId": 1518,
+  "address": "211 West 34th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "3 to 4",
+  "footprint": null,
+  "use": "Shops",
+  "front": {
+   "west34th": "White front with broad window groups and tall piers beside a gap; a yellow wine shop sign."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Shop signs in the 1980s photo: wines.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00784/0034.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 784 lot 34",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "The photo shows several houses; not sorted out"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": null
+ },
+ {
+  "lot": {
+   "1974": "1-784-54",
+   "today": "1-784-54"
+  },
+  "gameId": "338, part",
+  "address": "218-222 West 35th Street",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 2,
+  "footprint": null,
+  "use": "Machine dealers",
+  "front": {
+   "west35th": "Two stories, white painted brick, wide windows upstairs, sign bands below."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Shop signs in the 1980s photo: sewing machine exchange.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00784/0054.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 784 lot 54",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "The game has a four-story brick building with 9 windows. Real: a long low white one. A sewing machine dealer fits the trade of the street."
+ },
+ {
+  "lot": {
+   "1974": "1-784-77",
+   "today": "1-784-77"
+  },
+  "gameId": 2237,
+  "address": "494-496 Eighth Avenue, corner of W 35th",
+  "name": null,
+  "built": "1928 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 23,
+  "footprint": null,
+  "use": "Lofts",
+  "front": {
+   "all": "Slim dark brick tower, upright strips of windows, setbacks at the top, stone at the lowest floors."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00784/0077.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 784 lot 77",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "24 stories in the game: right. The wall is limestone in the game, dark brick in the photo."
+ },
+ {
+  "lot": {
+   "1974": "1-784-80",
+   "today": "1-784-80"
+  },
+  "gameId": 61,
+  "address": "490-492 Eighth Avenue",
+  "name": null,
+  "built": "before 1946, rebuilt about 1975",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 1,
+  "footprint": null,
+  "use": "Bar and restaurant in 1946",
+  "front": {
+   "eighthAvenue": "In December 1946 one story: a black glass bar front with neon signs the full width, under a tall blank stucco wall. In the 1980s a one-story hamburger restaurant under a billboard."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Shop signs in the 1980s photo: hamburger chain.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00784/0080.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 784 lot 80",
+    "date": "1983-88",
+    "shows": "The site",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#1558082",
+    "archive": "New York Public Library, Milstein Division, shown by OldNYC",
+    "callNumber": "1558082",
+    "date": "1946-12-10",
+    "shows": "The bar front, straight on, sharp",
+    "rights": "rights as stated by the library, not checked; study only"
+   }
+  ],
+  "records": [],
+  "confidence": "B",
+  "openQuestions": [
+   "What stood here in summer 1974, just before the restaurant of about 1975"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The game has a 12-story building here. The site was one story high in 1946 and again in the 1980s."
+ },
+ {
+  "lot": {
+   "1974": "1-784-51",
+   "today": "1-784-51"
+  },
+  "gameId": 2635,
+  "address": "212 West 35th Street",
+  "name": null,
+  "built": "1924 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 16,
+  "footprint": null,
+  "use": "Garment lofts",
+  "front": {
+   "west35th": "Pale brick, wide window groups, stone base with a carved top."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00784/0051.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 784 lot 51",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "Setbacks and height agree. Check that brick starts at about the fourth floor, over a stone base."
+ },
+ {
+  "lot": {
+   "1974": "1-784-60",
+   "today": "1-784-60"
+  },
+  "gameId": 2828,
+  "address": "224 West 35th Street",
+  "name": null,
+  "built": "1924 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 17,
+  "footprint": null,
+  "use": "Garment lofts",
+  "front": {
+   "west35th": "Tan brick, tight rows of windows, a high stone base."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00784/0060.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 784 lot 60",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "Setbacks and height agree. The game's street wall is all stone; real: brick from about the fourth floor."
+ },
+ {
+  "lot": {
+   "1974": "1-784-64",
+   "today": "1-784-64"
+  },
+  "gameId": 3020,
+  "address": "240 West 35th Street",
+  "name": null,
+  "built": "1924 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 17,
+  "footprint": null,
+  "use": "Garment lofts",
+  "front": {
+   "west35th": "Brick with a white stone base of three floors, wide show windows on the second."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00784/0064.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 784 lot 64",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "Setbacks and height agree. Check that brick starts at about the fourth floor, over a stone base."
+ },
+ {
+  "lot": {
+   "1974": "1-784-68",
+   "today": "1-784-68"
+  },
+  "gameId": 933,
+  "address": "248 West 35th Street",
+  "name": null,
+  "built": "1925 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 16,
+  "footprint": null,
+  "use": "Garment lofts",
+  "front": {
+   "west35th": "Brick piers over a stone base with strong ledges."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00784/0068.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 784 lot 68",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "Setbacks and height agree. Check that brick starts at about the fourth floor, over a stone base."
+ },
+ {
+  "lot": {
+   "1974": "1-784-71",
+   "today": "1-784-71"
+  },
+  "gameId": 2725,
+  "address": "254 West 35th Street",
+  "name": null,
+  "built": "1924 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 16,
+  "footprint": null,
+  "use": "Garment lofts",
+  "front": {
+   "west35th": "Brick piers over a stone base with strong ledges."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00784/0071.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 784 lot 71",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "Setbacks and height agree. Check that brick starts at about the fourth floor, over a stone base."
+ },
+ {
+  "lot": {
+   "1974": "1-784-74",
+   "today": "1-784-74"
+  },
+  "gameId": 2059,
+  "address": "260 West 35th Street",
+  "name": null,
+  "built": "1924 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 14,
+  "footprint": null,
+  "use": "Garment lofts",
+  "front": {
+   "west35th": "Brick piers over a white stone base."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00784/0074.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 784 lot 74",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "Setbacks and height agree. The game's street wall is all stone; real: brick from about the fourth floor."
+ },
+ {
+  "lot": {
+   "1974": "1-784-50",
+   "today": "1-784-50"
+  },
+  "gameId": 2899,
+  "address": "210 West 35th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "5 or 6",
+  "footprint": null,
+  "use": "Rooms over a shop",
+  "front": {
+   "west35th": "Narrow pale house, fire escape with slanted ladders down the whole front, a bracketed sign, an awning."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00784/0050.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 784 lot 50",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong building",
+  "verdictWhy": "The game has a 24-story tower only 6.4 m wide. Real: a narrow old house with a fire escape."
+ }
+]

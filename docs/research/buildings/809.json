@@ -1,0 +1,748 @@
+[
+ {
+  "lot": {
+   "1974": "1-809-1",
+   "today": "1-809-1"
+  },
+  "gameId": 3505,
+  "address": "421-423 Seventh Avenue, corner of W 33rd",
+  "name": null,
+  "built": "1926 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 14,
+  "footprint": null,
+  "use": "Offices over shops",
+  "front": {
+   "all": "Narrow tan brick tower, wide windows in even bays with thin brick piers, plain top, nearly every window with an air conditioner in the 1980s."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00809/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 809 lot 1",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "14 stories, 3 bays on the avenue. The wall should be tan brick, not limestone."
+ },
+ {
+  "lot": {
+   "1974": "1-809-3",
+   "today": "1-809-3"
+  },
+  "gameId": "3066, 2000",
+  "address": "425-427 Seventh Avenue",
+  "name": null,
+  "built": "1924 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 3,
+  "footprint": null,
+  "use": "Two small shops",
+  "front": {
+   "seventhAvenue": "Two narrow houses of three stories: the right one behind a flat white panel front with a crown sign, the left one dark with small windows."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Shop signs in the 1980s photo: hamburger chain.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00809/0003.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 809 lot 3",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the covering was already there in summer 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Three stories as in the game. The game draws two plain brick shops; the right one had a blank white modern front."
+ },
+ {
+  "lot": {
+   "1974": "1-809-5",
+   "today": "1-809-5"
+  },
+  "gameId": 2401,
+  "address": "429 Seventh Avenue",
+  "name": null,
+  "built": "1972 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 3,
+  "footprint": null,
+  "use": "Restaurant",
+  "front": {
+   "seventhAvenue": "Dark modern front with a large red sign and yellow arches in the 1980s."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Shop signs in the 1980s photo: hamburger chain.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00809/0005.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 809 lot 5",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Tenant in 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws painted brick. City data date the building to 1972, so a new front fits 1974."
+ },
+ {
+  "lot": {
+   "1974": "1-809-82",
+   "today": "1-809-82"
+  },
+  "gameId": 1521,
+  "address": "431 Seventh Avenue",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 3,
+  "footprint": null,
+  "use": "Shop",
+  "front": {
+   "seventhAvenue": "Glass and white panel front, tall, modern."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00809/0082.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 809 lot 82",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the covering was already there in summer 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws buff terracotta with 2 windows. The 1980s front is glass and white panels; its date is unknown."
+ },
+ {
+  "lot": {
+   "1974": "1-809-80",
+   "today": "1-809-80"
+  },
+  "gameId": 2598,
+  "address": "433-435 Seventh Avenue, corner of W 34th",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 6,
+  "footprint": null,
+  "use": "Lofts over shops",
+  "front": {
+   "seventhAvenue": "Dark loft with large grouped windows between slim piers, a deep cornice, a tall upright sign running over three floors, a yellow sign band over the shops."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Shop signs in the 1980s photo: yellow band, upright sign not readable.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00809/0080.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 809 lot 80",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Building's name and year: it was replaced in 2002"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Story count fits the game. The game draws nine single windows a floor in plain brick under a parapet. Real: wide grouped windows and a cornice."
+ },
+ {
+  "lot": {
+   "1974": "1-809-49",
+   "today": "1-809-49"
+  },
+  "gameId": 2148,
+  "address": "108-110 West 34th Street",
+  "name": null,
+  "built": "1903 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 12,
+  "footprint": null,
+  "use": "Lofts over a shop",
+  "front": {
+   "west34th": "Tall narrow building, single windows with stone frames in tight rows, richer at the bottom floors."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Shop signs in the 1980s photo: Record City.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00809/0049.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 809 lot 49",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws three wide loft bays in brick. Real: many small framed windows."
+ },
+ {
+  "lot": {
+   "1974": "1-809-53",
+   "today": "1-809-53"
+  },
+  "gameId": "5326 to 5339",
+  "address": "112-122 West 34th Street",
+  "name": null,
+  "built": "1954 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 25,
+  "footprint": null,
+  "use": "Offices over a store",
+  "front": {
+   "west34th": "Modern slab on a wide low part: closely set upright metal or stone fins over dark glass, a blank pale band above the shop windows."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00809/0053.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 809 lot 53",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws painted brick with separate windows. Real: a 1954 front of close upright fins."
+ },
+ {
+  "lot": {
+   "1974": "1-809-59",
+   "today": "1-809-59"
+  },
+  "gameId": 3065,
+  "address": "124 West 34th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Store",
+  "front": {
+   "west34th": "Blank wall of pale square tiles from the third floor up, one strip of windows under it, a sign panel, open shop."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00809/0059.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 809 lot 59",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the covering was already there in summer 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws an old brick front with a fire escape. Real: a blank tiled modern front."
+ },
+ {
+  "lot": {
+   "1974": "1-809-60",
+   "today": "1-809-60"
+  },
+  "gameId": 2938,
+  "address": "126 West 34th Street",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 6,
+  "footprint": null,
+  "use": "Store",
+  "front": {
+   "west34th": "Upright ribbed pale metal screen over all upper floors in a plain frame, a wide white sign band."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Shop signs in the 1980s photo: Simco (shoes).",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00809/0060.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 809 lot 60",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the covering was already there in summer 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws brick with a fire escape. Real: a metal screen."
+ },
+ {
+  "lot": {
+   "1974": "1-809-61",
+   "today": "1-809-61"
+  },
+  "gameId": 603,
+  "address": "128 West 34th Street",
+  "name": null,
+  "built": "1900 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Store",
+  "front": {
+   "west34th": "Pale square panels with a grid of thin joints, ghost letters of an older sign at the top, a black sign band."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Shop signs in the 1980s photo: Miracle; ghost sign A.S. Beck (shoes).",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00809/0061.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 809 lot 61",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Was A.S. Beck still here in 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws painted brick with a fire escape. Real: a blank panel front. The A.S. Beck letters look older than the 1980s sign, so that store may well be the one of 1974."
+ },
+ {
+  "lot": {
+   "1974": "1-809-62",
+   "today": "1-809-62"
+  },
+  "gameId": 547,
+  "address": "130-132 West 34th Street",
+  "name": null,
+  "built": "1960 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Stores",
+  "front": {
+   "west34th": "Four floors of green glass bands between pale upright metal strips, six wide bays, sign bands below."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Shop signs in the 1980s photo: several small shops.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00809/0062.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 809 lot 62",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws a limestone loft. Real: a 1960 glass and metal front."
+ },
+ {
+  "lot": {
+   "1974": "1-809-64",
+   "today": "1-809-64"
+  },
+  "gameId": 2462,
+  "address": "134 West 34th Street",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Store",
+  "front": {
+   "west34th": "Upright white metal ribs at the top, blank gray brick below, a purple and white sign."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Shop signs in the 1980s photo: Thom McAn (shoes).",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00809/0064.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 809 lot 64",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the covering was already there in summer 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws an old house with a fire escape. Real: a blank modern front."
+ },
+ {
+  "lot": {
+   "1974": "1-809-65",
+   "today": "1-809-65"
+  },
+  "gameId": 1323,
+  "address": "136 West 34th Street",
+  "name": null,
+  "built": "1902 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Store, rooms above",
+  "front": {
+   "west34th": "Pink painted brick, three windows a floor, curved heads on the third and fourth floors with heavy sills, small windows at the top."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Shop signs in the 1980s photo: wigs, pizza.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00809/0065.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 809 lot 65",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws 4 stories with a fire escape on the front. Real: 5 stories, no fire escape."
+ },
+ {
+  "lot": {
+   "1974": "1-809-66",
+   "today": "1-809-66"
+  },
+  "gameId": 610,
+  "address": "138 West 34th Street",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Store, rooms above",
+  "front": {
+   "west34th": "Dark old front with heavy window heads and a deep bracketed cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Shop signs in the 1980s photo: red shop front.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00809/0066.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 809 lot 66",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "Old bracketed house in both. The game has 4 stories, the real one 5."
+ },
+ {
+  "lot": {
+   "1974": "1-809-67",
+   "today": "1-809-67"
+  },
+  "gameId": 2529,
+  "address": "140 West 34th Street",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Stores",
+  "front": {
+   "west34th": "Old top floor with three arched windows under a dark cornice; the floors below hidden by a painted board."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Shop signs in the 1980s photo: Jou Jou, Topaz.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00809/0067.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 809 lot 67",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the covering was already there in summer 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws 2 plain bays and a fire escape. Real: three arched top windows, no fire escape, a covered middle."
+ },
+ {
+  "lot": {
+   "1974": "1-809-68",
+   "today": "1-809-68"
+  },
+  "gameId": 1572,
+  "address": "142 West 34th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Store",
+  "front": {
+   "west34th": "Blank tan brick wall over a two-story glass shop front, big slanted letters on the wall."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Shop signs in the 1980s photo: Jack's.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00809/0068.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 809 lot 68",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the covering was already there in summer 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws windows in buff terracotta. Real: a blank brick wall."
+ },
+ {
+  "lot": {
+   "1974": "1-809-69",
+   "today": "1-809-69"
+  },
+  "gameId": 1958,
+  "address": "144 West 34th Street",
+  "name": null,
+  "built": "1900 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Store, rooms above",
+  "front": {
+   "west34th": "Gray painted brick, three windows a floor, a red sign band."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Shop signs in the 1980s photo: Chinese food.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00809/0069.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 809 lot 69",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Width: today's lot is wider than the 1980s front"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws a limestone loft of 4 bays. Real: a painted old house, 3 windows wide."
+ },
+ {
+  "lot": {
+   "1974": "1-809-73",
+   "today": "1-809-73"
+  },
+  "gameId": 1607,
+  "address": "152-154 West 34th Street",
+  "name": null,
+  "built": "1930 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 3,
+  "footprint": null,
+  "use": "Stores",
+  "front": {
+   "west34th": "Three stories: pale smooth bands and long groups of windows, 1930s look."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Shop signs in the 1980s photo: card and gift shop.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00809/0073.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 809 lot 73",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "Height fits. The game draws red brick; real: pale horizontal bands with strip windows."
+ },
+ {
+  "lot": {
+   "1974": "1-809-16",
+   "today": "1-809-16"
+  },
+  "gameId": 2102,
+  "address": "139 West 33rd Street",
+  "name": null,
+  "built": "1932 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 1,
+  "footprint": null,
+  "use": "Bar",
+  "front": {
+   "west33rd": "One low bar front: big painted board, white awning, dark door."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Shop signs in the 1980s photo: Treaty Stone Bar.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00809/0016.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 809 lot 16",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Was the bar there in 1974"
+  ],
+  "verdict": "ok",
+  "verdictWhy": "Low bar building; the game has 2 stories, the photo shows one with a tall sign board."
+ },
+ {
+  "lot": {
+   "1974": "1-809-17",
+   "today": "1-809-17"
+  },
+  "gameId": 1320,
+  "address": "137 West 33rd Street",
+  "name": null,
+  "built": "1932 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 1,
+  "footprint": null,
+  "use": "Bar",
+  "front": {
+   "west33rd": "Low bar front with a green and white board the full width over brown stonework, a small canopy over the door."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Shop signs in the 1980s photo: Blarney Rock.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00809/0017.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 809 lot 17",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "When the bar opened"
+  ],
+  "verdict": "ok",
+  "verdictWhy": "Low bar building in both. The Blarney Rock is said to go back to 1969; I have not checked that."
+ }
+]

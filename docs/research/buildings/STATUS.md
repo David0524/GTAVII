@@ -11,9 +11,11 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 | [761](761.md) | Ninth to Eighth Avenue, W 37th to W 38th: Ninth Avenue front | 7 | 0 | 4 | 3 | 0 | 0 | 6 | 0 |
 | [781](781.md) | Seventh to Eighth Avenue, W 31st to W 33rd: whole block | 2 | 0 | 0 | 2 | 0 | 0 | 2 | 0 |
 | [783](783.md) | Seventh to Eighth Avenue, W 33rd to W 34th: whole block, one corner in part | 3 | 0 | 0 | 3 | 0 | 0 | 2 | 0 |
+| [784](784.md) | Seventh to Eighth Avenue, W 34th to W 35th: whole block, a few lots open | 23 | 2 | 1 | 19 | 0 | 1 | 16 | 0 |
 | [808](808.md) | Sixth to Seventh Avenue, W 32nd to W 33rd: the hotel | 1 | 0 | 1 | 0 | 0 | 0 | 1 | 0 |
+| [809](809.md) | Sixth to Seventh Avenue, W 33rd to W 34th: Seventh, W 34th, part of W 33rd | 20 | 0 | 0 | 20 | 0 | 0 | 16 | 0 |
 | [810](810.md) | Broadway to Seventh Avenue, W 34th to W 35th: Seventh Avenue side | 2 | 1 | 0 | 1 | 0 | 0 | 1 | 0 |
-| **All** | | **21** | 1 | 7 | 13 | 0 | 0 | 16 | 0 |
+| **All** | | **64** | 3 | 8 | 52 | 0 | 1 | 48 | 0 |
 
 ## Checked by the lead
 
