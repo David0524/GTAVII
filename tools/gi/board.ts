@@ -30,6 +30,7 @@ const SHOTS: Record<string, { label: string; from: number[]; to: number[] }> = {
   wide: { label: 'Flatiron from 23rd St', from: [9, 1.7, -52], to: [3, 20, 0] },
   canyon: { label: 'W 23rd St, looking west', from: [-30, 1.7, -30], to: [-110, 9, -27] },
   crossing: { label: '23rd St at Fifth, looking east with the low sun behind', from: [-52, 1.7, -33], to: [40, 9, -29] },
+  sunset: { label: 'W 23rd St into the sunset', from: [-16, 1.7, -31], to: [-90, 12, -31] },
   park: { label: 'Madison Square Park, under the trees', from: [62, 1.65, -92], to: [30, 4, -62] },
   broadway: { label: 'Broadway & 23rd, looking east', from: [20, 1.7, -24], to: [70, 6, -34] },
 };
