@@ -84,7 +84,7 @@
 
 - **21 first** hydrant_cook: a slow walk, face up
 - **36 first** tower_quarters: one finger
-- **40 first** dress_form: a slow turn holding a form, the stop, the pin
+- **40 first** dress_form: a slow turn with a form on a caster stand that rolls (one hand at its waist, one at its shoulder, never lifted), the stop, the pin
 - **4** eagle_pat: a pat in stride
 - **6** rack_dance: pushing with a side step
 - **8** frayed_cuff: the cuff

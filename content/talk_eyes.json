@@ -1939,6 +1939,12 @@
     "l2": "other"
    }
   },
+  "dlg.food_talk_porterhouse": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
   "dlg.food_talk_soup": {
    "to": {
     "l1": "other",

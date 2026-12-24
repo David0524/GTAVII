@@ -1,7 +1,7 @@
 {
   "id": "trigger.street_tq_smoke",
   "volume": {
-    "at": "W 44th St & Broadway",
+    "at": "W 42nd St & Broadway",
     "radius": 12
   },
   "when": {
@@ -20,7 +20,7 @@
     {
       "type": "overhear",
       "script": "dlg.amb_street_tq_smoke",
-      "at": "W 44th St & Broadway",
+      "at": "W 42nd St & Broadway",
       "radius": 12,
       "falloff": "soft"
     }

@@ -51,7 +51,7 @@ Totals: 8 keep, 13 props or words, 1 step. The prop scenes need the food models 
 |---|---|---|---|---|
 | **Teddy** | whatever is hot, standing up; always pays | free coffee, now that it's too late | eggs, badly | the coffee he took in 1971 |
 | **Delphine** | coffee and pie at the Royal, 4 a.m., back to the wall | anything a man sends over | for the club on Sundays | what everyone owes for lunch, to the nickel |
-| **Nick** | steak, corner table, on account | to look at the bill | nothing since 1950 | being hungry under his first shop's table |
+| **Nick** | porterhouse for two, for one, corner table, on account | to look at the bill | nothing since 1950 | being hungry under his first shop's table |
 | Carmen | nothing; she brings her own | "I already ate" | rice, pernil | who came back for seconds |
 | Eleni | keeps the August fast | restaurant fish | beans, Sunday lamb | every meal Nick missed |
 | Mrs. Pruitt | tea | a landlord's crullers | Savannah red rice | thirty years of hotel leftovers |
@@ -104,14 +104,14 @@ Short reviews, for the newspaper:
 - **Hanyang House.** "Order the cold noodles in August and forgive the city. The small dishes are free and keep coming. Your critic asked for a fork and was given one, with sympathy."
 - **The Penny Lantern.** "The special was brown on Tuesday and brown on Thursday. Open all night, which is the nicest thing one can say, and it is not a small thing."
 - **The Concourse Oyster Room.** "Half the tables empty, the pan roast as good as ever. Go this month." (July only)
-- **The Iron Gate.** "The steak is excellent. So is everyone's memory of who paid for it."
+- **The Iron Gate.** "The porterhouse for two is excellent. So is everyone's memory of who paid for it."
 
 ## 6. For the Food chat: dishes by screen time
 
 1. Coffee: china cup, paper cup, tin cup, small Greek cup
 2. Tuna on rye: whole, half, plate pushed away
 3. Frank with kraut; pretzel, whole and torn in three
-4. Steak dinner; cheesecake, whole slice and half eaten
+4. Porterhouse for two, carved and laid back against the bone; cheesecake, whole slice and half eaten
 5. Rice pot: full, half, scraped down to the crust
 6. Pie slice: untouched and finished
 7. Fried eggs, fresh and cold

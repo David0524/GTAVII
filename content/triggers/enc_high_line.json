@@ -1,7 +1,7 @@
 {
   "id": "trigger.enc_high_line",
   "volume": {
-    "at": "W 30th St & 10th Ave",
+    "at": "W 30th St & 9th Ave",
     "radius": 60
   },
   "when": {
