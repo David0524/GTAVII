@@ -67,7 +67,7 @@ await page.addInitScript(() => {
   document.addEventListener('DOMContentLoaded', () => new MutationObserver((l) => { C.dom += l.length; }).observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true }));
 });
 const cdp = await page.context().newCDPSession(page);
-const proc = () => { const o: Record<string, number> = {}; for (const l of execSync('ps -eo rss=,args=', { encoding: 'utf8' }).split('\n')) { const m = l.trim().match(/^(\d+)\s+(.*)$/); if (!m || !m[2].includes('chrome-headless-shell')) continue; const t = m[2].match(/--type=([\w-]+)/)?.[1] ?? 'browser'; o[t] = (o[t] ?? 0) + Math.round(+m[1] / 1024); } return o; };
+const proc = () => { const o: Record<string, number> = {}; for (const l of execSync('ps -eo rss=,args=', { encoding: 'utf8' }).split('\n')) { const m = l.trim().match(/^(\d+)\s+(.*)$/); if (!m || !/pw-browsers\/.*(chrome|chromium)/.test(m[2])) continue; const t = m[2].match(/--type=([\w-]+)/)?.[1] ?? 'browser'; o[t] = (o[t] ?? 0) + Math.round(+m[1] / 1024); } return o; };
 const rows: any[] = (meta.rows = []) as any[];
 try {
   await page.goto(`http://localhost:${PORT}/?${WEBGL ? 'webgl=1&' : ''}quality=${QUALITY}&seed=1974&time=13:58&title=0&autoq=0&adaptive=0${QS ? '&' + QS.replace(/^&/, '') : ''}`, { waitUntil: 'domcontentloaded' });
