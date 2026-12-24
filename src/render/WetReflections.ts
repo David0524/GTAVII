@@ -141,7 +141,8 @@ export class WetReflectionNode extends Base {
           const P: any = getViewPosition(p, depth.sample(p).r, projInv), dir: any = normalize(this.camWorld.mul(vec4(P, 0)).xyz);
           const sharp: any = sharpOf(m), rough: any = mix(float(0.42), float(0.03), sharp);
           // wide taps read a coarser mip instead of dithering: small bright signs smear smoothly, with no pattern
-          const reach: any = mix(float(0.16), float(0.0012), sharp), lod: any = mix(float(2.6), float(0), sharp.sqrt());
+          // (far standing water is never flat: its mirror softens and weakens towards the grazing angle)
+          const graze: any = smoothstep(0.24, 0.05, dir.y.negate()).toVar(), reach: any = mix(float(0.16), mix(float(0.0015), float(0.035), graze), sharp), lod: any = mix(float(2.6), graze.mul(1.8), sharp.sqrt());
           // looking down the smear is round, along the street it is a thin vertical streak
           const wide: any = clamp(dir.y.mul(dir.y).mul(1.6), 0.07, 0.9);
           const sum: any = vec4(0).toVar();
@@ -153,7 +154,9 @@ export class WetReflectionNode extends Base {
             const tap: any = this.out.sample(p.add(o)); tap.levelNode = lod;
             sum.addAssign(tap.mul(g));
           }
-          const refl: any = sum.rgb.div(max(sum.a, 1e-3)), F: any = waterFresnel(dir.y.negate(), rough).mul(coverOf(m)).mul(smoothstep(0, 0.05, sum.a));
+          const raw: any = sum.rgb.div(max(sum.a, 1e-3)).toVar(), L: any = dot(raw, vec3(0.2126, 0.7152, 0.0722));
+          // next to the film's smear a mirror of the sky round the sun is a white cut-out: its brightest part is held down
+          const refl: any = raw.mul(mix(float(1), float(1).div(L.mul(0.3).add(1)), sharp)), F: any = waterFresnel(dir.y.negate(), rough).mul(coverOf(m)).mul(smoothstep(0, 0.05, sum.a)).mul(mix(float(1), float(0.55), sharp.mul(graze)));
           c.assign(mix(c, refl, F));
         });
       });
