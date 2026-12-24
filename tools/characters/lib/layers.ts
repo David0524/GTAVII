@@ -18,7 +18,6 @@ import { loadGarmentData } from '../../../src/characters/build/rbGarment';
 import { generateAppearance, dutyFit } from '../../../src/characters/body/appearance';
 import { generateOutfit } from '../../../src/characters/wardrobe/outfit';
 import { kitFor } from '../../../src/characters/wardrobe/kits';
-import { castBuild } from '../../../src/characters/cast';
 import { HEROES } from '../../../src/characters/heroes';
 
 /** a cast member (char.gus_wilkie, char.carl_mayhew@act3) from the test page's sheets */
@@ -29,7 +28,7 @@ function castMember(w: string) {
 let body: BodyModel, lib: AnimLibrary; const kits = new Map<string, Awaited<ReturnType<typeof loadGarmentData>>>();
 const NAME: Record<number, string> = { 0: 'skin', 1: 'shirt', 2: 'trousers', 3: 'jacket' };
 export async function init(fs: { readFileSync(f: string): Buffer }) {
-  FS = fs; if (body) return; THREE.TextureLoader.prototype.load = function () { return new THREE.Texture(); } as never; await formatReady();
+  if (body) return; THREE.TextureLoader.prototype.load = function () { return new THREE.Texture(); } as never; await formatReady();
   const rd = (f: string) => { const b = fs.readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length) as ArrayBuffer; };
   body = new BodyModel(rd('public/characters/body.bin')); lib = new AnimLibrary(); lib.addContainer(rd('public/characters/anims.bin')); registerAuthored(lib);
 }
@@ -52,6 +51,7 @@ export async function layers(who: number | string, lod = 1): Promise<{ who: stri
   }
   // (the armpits: skin and cloth fold together there between arm and ribs, out of sight)
   const pits = [JI.upperarm_l, JI.upperarm_r].map((j) => [asm.joints[j * 3], asm.joints[j * 3 + 1] + asm.lift - 0.06, asm.joints[j * 3 + 2]]);
+  const hipY = asm.joints[JI.thigh_l * 3 + 1] + asm.lift;
   const cov: { v: number; i: number; u: number; w: number; out: number }[] = [];
   for (const v of used) {
     if (P[v * 3 + 1] > headY || (layer[v] === 0 && pits.some((q) => Math.hypot(P[v * 3] - q[0], P[v * 3 + 1] - q[1], P[v * 3 + 2] - q[2]) < 0.13))) continue; const O = [P[v * 3], P[v * 3 + 1], P[v * 3 + 2]], D = [N[v * 3], N[v * 3 + 1], N[v * 3 + 2]]; let best = 0.04, hit: (typeof cov)[number] | null = null; const seen = new Set<number>();
@@ -63,6 +63,9 @@ export async function layers(who: number | string, lod = 1): Promise<{ who: stri
       const q = [s[1] * e1[2] - s[2] * e1[1], s[2] * e1[0] - s[0] * e1[2], s[0] * e1[1] - s[1] * e1[0]], w = (D[0] * q[0] + D[1] * q[1] + D[2] * q[2]) / det; if (w < 0 || u + w > 1) continue;
       const d = (e2[0] * q[0] + e2[1] * q[1] + e2[2] * q[2]) / det; if (d > 0 && d < best) { best = d; const f = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]]; hit = { v, i, u, w, out: Math.sign(f[0] * D[0] + f[1] * D[1] + f[2] * D[2]) || 1 }; /* (which way the triangle's winding faces: turned-in edges are reversed) */ }
     }
+    // (a leg under a swinging skirt has no spot of its own on it: the hem goes one way, the shin the other, and the distance to that spot says
+    // nothing. Legs through skirts are tests/walk-gait.test.ts, ray by ray over a stride: tools/characters/skirt-poke.ts)
+    if (hit && layer[v] === 0 && o.bottom.kind === 'skirt' && P[v * 3 + 1] < hipY) hit = null;
     if (hit) cov.push(hit);
   }
   const c = new Character(body, lib, (typeof who === 'string' ? { seed: 1, ...(HEROES[who] ? { hero: who } : {}) } : { seed: who }) as never, { lod: 3, ...(typeof who === 'string' ? { build: HEROES[who]?.() ?? castMember(who) } : {}) } as never), bones = (c as unknown as { bones: THREE.Bone[] }).bones, out: Through[] = [];

@@ -19,7 +19,7 @@ const OVER = 0.06, BEHIND = 0.05, SIDE = 0.02;
  *  shoulder and armpit sink into it here and there, and it read as holes) */
 export function hideSkinUnder(main: GeoArrays, joints: Float32Array, tint = false) { const g = hideSkinUnderSteps(main, joints, undefined, tint); for (;;) { const r = g.next(); if (r.done) return r.value; } }
 /** kit: cloth drawn as a mesh of its own (the leads and the cast), its positions lifted by `lift` to stand with main's */
-export function* hideSkinUnderSteps(main: GeoArrays, joints: Float32Array, kit?: { pos: Float32Array; nrm: Float32Array; idx: ArrayLike<number>; lift: number; /** its bone weights (0..1), for the skin under it */ sj?: ArrayLike<number>; sw?: ArrayLike<number>; /** leave the legs alone below this height: a skirt swings clear of them */ minY?: number }, tint = false): Generator<void, { dropped: number; tucked: number }> {
+export function* hideSkinUnderSteps(main: GeoArrays, joints: Float32Array, kit?: { pos: Float32Array; nrm: Float32Array; idx: ArrayLike<number>; lift: number; /** its bone weights (0..1), for the skin under it */ sj?: ArrayLike<number>; sw?: ArrayLike<number>; /** leave the legs alone below this height: a skirt swings clear of them */ minY?: number; /** a woman's draped kit */ openNeck?: boolean }, tint = false): Generator<void, { dropped: number; tucked: number }> {
   const n = main.vertexCount, I = main.index, cell = 0.05; let P = main.position, N = main.normal, t0 = performance.now();
   if (kit) { const m = kit.pos.length; P = new Float32Array(n * 3 + m); P.set(main.position); P.set(kit.pos, n * 3); for (let i = n * 3 + 1; i < P.length; i += 3) P[i] += kit.lift; N = new Float32Array(n * 3 + m); N.set(main.normal); N.set(kit.nrm, n * 3); }
   const cloth: number[] = [], grid = new Map<number, number[]>();
@@ -65,7 +65,7 @@ export function* hideSkinUnderSteps(main: GeoArrays, joints: Float32Array, kit?:
       // two directions across the normal: level, and the one square to it
       const h = Math.sqrt(dx * dx + dz * dz), ax = h > 0.1 ? dz / h : 1, az = h > 0.1 ? -dx / h : 0, bx = dy * az, by = dz * ax - dx * az, bz = -dy * ax;
 let c = 0; for (const [sx, sy, sz] of [[ax, 0, az], [-ax, 0, -az], [bx, by, bz], [-bx, -by, -bz]]) if (over(x + sx * SIDE, y + sy * SIDE, z + sz * SIDE, dx, dy, dz)) c++;
-      ok = low ? c >= 3 : c === 4; coverAt = c0; if (hits && c === 4) hits[v] = h0; // (coloured only well inside the cloth: by a strap or a neckline it bled onto bare skin)
+      ok = low && !(kit?.openNeck && y > neckY - 0.2) ? c >= 3 : c === 4; if (ok && kit?.openNeck && y > neckY - 0.2) for (const [sx, sy, sz] of [[ax, 0, az], [-ax, 0, -az], [bx, by, bz], [-bx, -by, -bz]]) if (!over(x + sx * SIDE * 2, y + sy * SIDE * 2, z + sz * SIDE * 2, dx, dy, dz)) ok = false; /* (round an open neckline a wider margin: its cut skin edge showed inside the opening) */ coverAt = c0; if (hits && c === 4) hits[v] = h0; // (coloured only well inside the cloth: by a strap or a neckline it bled onto bare skin)
     }
     if (ok) cover.set(v, coverAt!); under[v] = ok ? 1 : 0; return ok;
   };

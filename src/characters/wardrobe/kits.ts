@@ -56,11 +56,29 @@ export function hungKit(o: Outfit, sex: number): KitChoice | null {
     const k = o.outer.kind, id = k === 'suitJacket' || k === 'sportCoat' || k === 'leisureJacket' ? (o.tie ? 'mh_nick_navy' : 'mh_h_sportcoat') : k === 'windbreaker' || k === 'workJacket' || k === 'leather' ? 'mh_h_blouson' : k === 'cardigan' ? 'mh_h_cardigan' : k === 'smock' ? 'mh_h_smock' : k === 'trench' || k === 'raincoat' || k === 'overcoat' ? 'mh_h_overcoat' : null;
     if (id) return { id, keep: [], style: id === 'mh_h_blouson' || id === 'mh_h_cardigan' ? {} : { skirt: /smock|overcoat/.test(id) ? 0 : 1 } }; // (a long coat goes with the thighs: on the skirt bones it hung straight down through a seated man's legs)
   }
+  if (sex < 0.5 && !o.uniform) return hungWomen(o);
   return null;
+}
+/** knits and tops cut close stay on their own kits; blouses, day dresses and plain dresses are draped (tools/characters/drape/women.py) */
+function hungWomen(o: Outfit): KitChoice | null {
+  const kit = (id: string, skirt = 1): KitChoice => ({ id, keep: [], style: skirt ? { skirt } : {} });
+  // ?hungw=<kit>: every woman in it (fit on many builds)
+  const want = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('hungw') : null; if (want) return kit(want, /slacks/.test(want) ? 0 : 1);
+  const outer = o.outer?.kind, legs = o.bottom.kind === 'trousers' || o.bottom.kind === 'jeans', skirted = o.dress || o.bottom.kind === 'skirt';
+  if (outer === 'trench' || outer === 'raincoat' || outer === 'overcoat') return kit(legs && !o.dress ? 'mh_h_wcoat_slacks' : 'mh_h_wcoat');
+  if (outer === 'smock') return kit(legs && !o.dress ? 'mh_h_wsmock_slacks' : 'mh_h_wsmock');
+  if (outer === 'cardigan' && skirted) return kit(o.dress ? 'mh_h_cardigan_dress' : 'mh_h_cardigan_skirt');
+  if ((outer === 'suitJacket' || outer === 'sportCoat' || outer === 'leisureJacket') && skirted) return kit('mh_h_wsuit');
+  if (outer) return null;
+  if (o.dress) return o.top.kind === 'dressShirt' || o.top.collar === 'spread' ? kit('mh_h_shirtwaist') : kit('mh_h_shift');
+  if (!['blouse', 'dressShirt', 'printShirt', 'workShirt', 'shell'].includes(o.top.kind)) return null;
+  if (o.bottom.kind === 'skirt') return kit('mh_h_blouse_skirt');
+  return o.bottom.kind === 'trousers' || o.bottom.kind === 'jeans' ? kit('mh_h_blouse_slacks', 0) : null;
 }
 
 export function kitFor(o: Outfit, sex: number, seed: number): KitChoice | null {
   if (o.uniform) return uniformKit(o, sex); // the rest keep their own construction (badges, belts) until their kits exist
+  const hung = hungKit(o, sex); if (hung) return hung; // (street people wear the draped clothes too)
   const male = sex >= 0.5, outer = o.outer?.kind ?? null, OLD = typeof location !== 'undefined' && location.search.includes('oldcut'), flare = { flare: OLD ? 0.03 : o.bottom.flare }; // (the trousers' own cut)
   if (male) {
     if (outer === 'suitJacket') return { id: seed % 3 === 0 ? 'mh_teddy_suit' : 'mh_nick_suit', keep: [], style: { ...flare, lapel: 1.6, vDepth: 0.03, collarPoint: 0.018 } };

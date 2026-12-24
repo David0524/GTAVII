@@ -524,7 +524,7 @@ export function torsoRadius(ctx: GarmentCtx, neckOnly = false, src?: Map<number,
   };
   return { at, center: [cx, cz] as [number, number] };
 }
-const torsoSkin = (ctx: GarmentCtx, yy: number, outJ: number[], outW: number[]) => {
+export const torsoSkin = (ctx: GarmentCtx, yy: number, outJ: number[], outW: number[]) => {
   const J = ctx.shape.joints;
   const levels: [number, number][] = [[JI.pelvis, J[JI.pelvis * 3 + 1]], [JI.spine_01, J[JI.spine_01 * 3 + 1]], [JI.spine_02, J[JI.spine_02 * 3 + 1]], [JI.spine_03, J[JI.spine_03 * 3 + 1]], [JI.neck_01, J[JI.neck_01 * 3 + 1]]];
   let i = 0; while (i < levels.length - 2 && yy > levels[i + 1][1]) i++;

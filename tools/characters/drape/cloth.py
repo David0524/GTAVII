@@ -68,12 +68,13 @@ class Cloth:
         for q in np.unique(o.panel):
             m = np.where(o.panel == q)[0]; k = cKDTree(o.flat[m])
             for a in np.arange(8) / 8 * np.pi: d, i = k.query(o.flat[m] + r * np.array([np.cos(a), np.sin(a)])); ok = d < o.edge * 0.7; E.append(np.c_[m[ok], m[i[ok]]])
-        E = np.concatenate(E); r_ = np.random.default_rng(2).permutation(len(E)); E = E[r_]; o.E = np.concatenate([o.E, E]); o.L = np.r_[o.L, np.linalg.norm(o.flat[E[:, 0]] - o.flat[E[:, 1]], axis=1)]; o.al = np.r_[o.al, -np.maximum(soft[E[:, 0]], soft[E[:, 1]])]
+        E = np.concatenate(E); E = E[np.maximum(soft[E[:, 0]], soft[E[:, 1]]) < 1]; r_ = np.random.default_rng(2).permutation(len(E)); E = E[r_]; o.E = np.concatenate([o.E, E]); o.L = np.r_[o.L, np.linalg.norm(o.flat[E[:, 0]] - o.flat[E[:, 1]], axis=1)]; o.al = np.r_[o.al, -np.maximum(soft[E[:, 0]], soft[E[:, 1]])]
     def run(o, sec, body, g=-9.81, sew=None, fric=0.35, selfc=True, damp=2.0, sub=20, comp=1.0, fps=60, vmax=2.0, log=None):
         """body(t in 0..1) -> (points, normals, clearance per point)"""
         F = max(1, round(sec * fps)); dt = 1 / fps / sub
         for f in range(F):
             t = (f + 1) / F; P, N, C = body(t); k = cKDTree(P); d, i = k.query(o.x, k=1, workers=-1)
+            if getattr(o, 'shy', None) and o.shy[0].any(): m, a = o.shy; ok = np.where(~a)[0]; i[m] = ok[cKDTree(P[ok]).query(o.x[m], workers=-1)[1]] # (a skirt does not feel the hands beside it)
             if sew: o.sr = o.sr0 * max(0, 1 - t * sew)
             sp = np.zeros((0, 2), int); sd = np.zeros(0)
             if selfc:

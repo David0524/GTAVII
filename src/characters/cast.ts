@@ -4,7 +4,7 @@
  * (heightCm, skinHex, hairHex); build, hair and per-act wardrobe text are read with a small
  * keyword parser on top of the 1974 generators. The three leads have hand-tuned builds in heroes.ts.
  */
-import { kitFor, hungKit } from './wardrobe/kits';
+import { kitFor } from './wardrobe/kits';
 import { generateAppearance, MIN_STATURE, type FacialHair, type HairStyle } from './body/appearance';
 import { generateOutfit, type Fabric, type Outfit, type OuterKind, type TopKind, type HatKind, type ShoeKind } from './wardrobe/outfit';
 import { CLOTH, LEATHER } from './wardrobe/palette';
@@ -25,6 +25,7 @@ export interface CastEntry {
 }
 
 const COLOURS: [RegExp, string][] = [
+  [/(bright|hot|shocking) pink/, '#cf5a8a'],
   [/navy|midnight/, CLOTH.navy], [/charcoal/, CLOTH.charcoal], [/black/, CLOTH.black], [/white|ivory/, CLOTH.white], [/cream|off-white|eggshell/, CLOTH.cream],
   [/grey|gray/, CLOTH.suitGrey], [/tan|beige|camel|khaki/, CLOTH.khaki], [/brown|chocolate/, CLOTH.suitBrown], [/rust/, CLOTH.rust], [/oxblood|maroon|burgundy|wine/, CLOTH.oxblood],
   [/red/, CLOTH.red70], [/pink/, CLOTH.pinkPantsuit], [/mustard|gold|yellow/, CLOTH.mustard], [/orange/, CLOTH.orange70], [/olive|army/, CLOTH.olive], [/green/, CLOTH.forest],
@@ -91,7 +92,8 @@ export function propsFromText(text: string): string[] {
 export function outfitFromText(text: string, seed: number, female: boolean, age: number, strict = false): Outfit {
   // only explicit uniforms select a uniform preset ("cop oxfords" is a shoe, not a uniform)
   const o = generateOutfit(seed, { sex: female ? 0 : 1, age, wardrobe: /uniform/i.test(text) ? text : '' });
-  const t = text.toLowerCase();
+  // (two outfits in one line, 'by day; ... after work': the first is the one she is met in)
+  const t = (female && /by day;/i.test(text) ? text.split(';')[0] : text).toLowerCase();
   // a sheet wears the glasses and hat it names, not the generator's random ones (Delroy got horn-rims nobody wrote)
   if (!o.uniform) { o.glasses = null; o.hat = null; o.props = propsFromText(t); }
   const clauses = t.split(/[,;]| and | over | with |: /);
@@ -99,7 +101,7 @@ export function outfitFromText(text: string, seed: number, female: boolean, age:
   // tops
   // the first garment named is the visible top ("shirt over an undershirt" → shirt)
   const TOPS: [RegExp, TopKind][] = [[/blouse/, 'blouse'], [/t-shirt|\btee\b/, 'tee'], [/undershirt|tank top/, 'tank'], [/turtleneck/, 'turtleneck'], [/polo|knit shirt/, 'knitPolo'],
-    [/sweater/, 'sweater'], [/work shirt|chambray/, 'workShirt'], [/(?<!under)shirt/, 'dressShirt'], [/\bshell\b/, 'shell']];
+    [/sweater/, 'sweater'], [/work shirt|chambray/, 'workShirt'], [/(?<!under)shirt/, 'dressShirt'], [/\bshell\b/, 'shell'], ...(female ? [[/wrap top|\btop\b/, 'blouse']] as [RegExp, TopKind][] : [])];
   let topKind: TopKind | null = null, at = Infinity;
   for (const [r, k] of TOPS) { const m = r.exec(t); if (m && m.index < at) { at = m.index; topKind = k; } }
   if (topKind) { o.top.kind = topKind; const c = colourNear(/shirt|blouse|tee|top|sweater|shell|turtleneck/); if (c) o.top.fabric = fab(c); }
@@ -111,13 +113,16 @@ export function outfitFromText(text: string, seed: number, female: boolean, age:
   if (/untucked/.test(t)) o.top.tucked = false;
   if (/sweat ring|sweat-stained|sweat/.test(t)) o.sweat = 1.6;
   // bottoms / dresses
-  if (/\bdress(es)?\b(?! shirt)|shirtwaist|house ?dress|sheath|wrap dress|shift|frock/.test(t)) { o.dress = true; o.bottom.kind = 'skirt'; o.bottom.length = /midi|calf/.test(t) ? 0.15 : 0; const c = colourNear(/dress/); if (c) o.top.fabric = o.bottom.fabric = fab(c); }
+  if (/\bdress(es)?\b(?! shirt)|shirtwaist|house ?dress|sheath|wrap dress|shift|frock/.test(t) || (female && /maid's uniform/.test(t))) { o.dress = true; o.bottom.kind = 'skirt'; o.bottom.length = /midi|calf/.test(t) ? 0.15 : 0; const c = colourNear(female ? /dress|sheath|uniform/ : /dress/); if (c) o.top.fabric = o.bottom.fabric = fab(c); }
   else if (/jeans|denim/.test(t)) { o.bottom.kind = 'jeans'; o.bottom.fabric = fab(CLOTH.denim70, { pattern: 'denim', scale: 0.0035, rough: 0.9 }); }
   else if (/skirt/.test(t)) { o.bottom.kind = 'skirt'; o.bottom.length = /mini|short/.test(t) ? -0.1 : /midi|long/.test(t) ? 0.15 : 0; const c = colourNear(/skirt/); if (c) o.bottom.fabric = fab(c); }
   else if (/slacks|trousers|pants|flares|bell/.test(t)) { o.bottom.kind = 'trousers'; const c = colourNear(/slacks|trousers|pants|flares/); if (c) o.bottom.fabric = fab(c, { sheen: /poly/.test(t) ? 0.3 : 0 }); if (/flare|bell/.test(t)) o.bottom.flare = 0.06; }
   // trousers named on the sheet over a random draw that was a dress: full length, and no dress (Nora's kept a skirt's length, so
   // under her coat nothing was drawn between the hem and the shins)
   if ((o.bottom.kind === 'trousers' || o.bottom.kind === 'jeans') && (o.dress || o.bottom.length < 1.9)) { o.dress = false; if (o.bottom.length < 1.9) o.bottom.length = 2.1; o.bottom.flare = Math.min(o.bottom.flare, 0.05); }
+  // a woman's suit is a jacket and skirt unless it is a pantsuit, whose colour the slacks take
+  if (female && !strict && !o.uniform && /\bsuit\b/.test(t) && !/slacks|trousers|pants|jeans/.test(t)) { o.dress = false; o.bottom.kind = 'skirt'; o.bottom.length = 0; if (!topKind) o.top.kind = 'blouse'; }
+  if (female && /pantsuit/.test(t)) { o.dress = false; o.bottom.kind = 'trousers'; o.bottom.length = 2.1; o.bottom.fabric = fab(colourNear(/pantsuit/) ?? (/dark/.test(t) ? CLOTH.charcoal : o.bottom.fabric.color)); }
   // outer layer
   const outer: OuterKind | null = /trench/.test(t) ? 'trench' : /raincoat/.test(t) ? 'raincoat' : /overcoat|topcoat|\b(good|wool|winter|cloth|long|camel) coat\b/.test(t) ? 'overcoat' : /windbreaker/.test(t) ? 'windbreaker' : /leather jacket/.test(t) ? 'leather' : /(denim|army|army-surplus|field|work) jacket/.test(t) ? 'workJacket' : /shop ?coat/.test(t) ? 'smock' : /car coat/.test(t) ? 'sportCoat' : /(waiter|porter)'s jacket/.test(t) ? 'suitJacket' :
     /cardigan/.test(t) ? 'cardigan' : /smock|apron/.test(t) ? 'smock' : /sport ?coat|blazer/.test(t) ? 'sportCoat' : /leisure suit/.test(t) ? 'leisureJacket' : /suit|jacket/.test(t) ? 'suitJacket' : /vest/.test(t) ? 'vest' : null;
@@ -128,7 +133,8 @@ export function outfitFromText(text: string, seed: number, female: boolean, age:
     o.outer = { kind: outer, length: outer === 'trench' || outer === 'overcoat' || outer === 'raincoat' ? 0.6 : outer === 'smock' ? 0.4 : outer === 'windbreaker' || outer === 'cardigan' ? 0.1 : 0.27,
       lapel: /suit|sport|blazer|trench|overcoat|raincoat|leisure/.test(outer.toLowerCase()) || outer === 'suitJacket' ? 0.105 : 0, open: /open|unbuttoned/.test(t) ? 1 : 0.4, sleeve: 1.97, belted: /belted/.test(t), fabric: fab(c, { pattern: pattern as Fabric['pattern'], scale: pattern === 'plaid' ? 0.09 : 0.012, color2: pattern !== 'solid' ? CLOTH.rust : undefined }) };
     if ((outer === 'suitJacket' || outer === 'leisureJacket') && /suit/.test(t)) o.bottom.fabric = { ...o.outer.fabric };
-  } else if (carried || /no jacket/.test(t)) o.outer = null;
+    if (female && outer === 'raincoat' && !colourNear(/coat/)) o.outer.fabric = fab(CLOTH.khaki);
+  } else if (carried || /no jacket/.test(t) || (female && !o.uniform)) o.outer = null; // (a jacket nobody wrote hid Eleni's sheath)
   // a man's sheet that names his shirt and no coat means no coat (the draw put jackets and ties over a polo, a guayabera, coveralls)
   else if (!female && !o.uniform && (topKind || /guayabera|coveralls|overalls|waistcoat/.test(t))) { o.outer = null; if (!/\btie\b/.test(t)) o.tie = null; }
   if (/guayabera/.test(t)) { o.top.kind = 'dressShirt'; o.top.sleeve = 0.45; o.top.tucked = false; o.top.fabric = fab(colourNear(/guayabera/) ?? CLOTH.cream); }
@@ -179,7 +185,7 @@ function finishCast(o: Outfit, seed: number, text: string): Outfit {
   o.bottom.fabric = { ...o.bottom.fabric, color: cloth(o.bottom.fabric.color) };
   if (o.dress) o.top.fabric = o.bottom.fabric;
   if (o.outer && o.outer.fabric.color === CLOTH.charcoal && !/charcoal|grey|gray|black/.test(text.toLowerCase())) o.outer = { ...o.outer, fabric: { ...o.outer.fabric, ...seededJacket(seed) } };
-  if (o.dress && o.bottom.fabric.pattern === 'solid' && !/plain|solid/.test(text.toLowerCase())) {
+  if (o.dress && o.bottom.fabric.pattern === 'solid' && !/plain|solid|sheath|tailored|uniform|(black|dark) dress/.test(text.toLowerCase())) {
     const r = ((seed * 2654435761) >>> 0) / 4294967296, base = o.bottom.fabric.color;
     o.top.fabric = o.bottom.fabric = { ...o.bottom.fabric, pattern: r < 0.55 ? 'floral' : 'geometric', color2: shade(base, lumOf(base) > 0.55 ? 0.6 : 1.5) };
   }
@@ -288,7 +294,7 @@ export function castBuild(e0: CastEntry): CharacterBuild {
     // in the palette's second colour, a skin-like beige that read as a bare chest under Albertine's open coat (board 110d)
     const clauses = (visualText ?? '').toLowerCase().split(/,|;| over | under | with | and /);
     const named = (re: RegExp) => { for (const c of clauses) if (re.test(c)) return { c: colourIn(c), print: /\bprint|floral|flowered/.test(c) }; return null; };
-    const dn = outfit.dress ? named(/\bdress\b/) : null;
+    const dn = outfit.dress ? named(female ? /\bdress\b|maid's uniform/ : /\bdress\b/) : null;
     if (dn?.c) { outfit.bottom.fabric = { ...outfit.bottom.fabric, color: dn.c, ...(dn.print ? { pattern: 'floral' as const, color2: cloth('#d8d2c4'), scale: 0.012 } : {}) }; outfit.top.fabric = outfit.bottom.fabric; }
     const on = outfit.outer ? named(/coat|jacket|cardigan|blazer/) : null;
     if (on?.c && outfit.outer) outfit.outer.fabric = { ...outfit.outer.fabric, color: on.c };
@@ -308,7 +314,7 @@ export function castBuild(e0: CastEntry): CharacterBuild {
   sets.default = () => outfit;
   // close-up cast: each set on the modelled garment kit that fits it (colours from the sheet), else our pieces
   const sex = female ? 0 : 1;
-  const onKit = (o: Outfit) => { if (o.modelled === undefined) { const k = hungKit(o, sex) ?? kitFor(o, sex, seed); o.modelled = k ? { id: k.id, keep: k.keep, style: k.style } : null; }
+  const onKit = (o: Outfit) => { if (o.modelled === undefined) { const k = kitFor(o, sex, seed); o.modelled = k ? { id: k.id, keep: k.keep, style: k.style } : null; }
     // (a boot's shaft stays under the trousers: it came through the shin of the hung ones)
     if (o.modelled && /^mh_(h_|teddy_khaki|nick_navy)/.test(o.modelled.id) && sex && (o.shoes.kind === 'boot' || o.shoes.kind === 'workBoot')) o.shoes = { ...o.shoes, shaft: Math.max(1.9, o.shoes.shaft ?? 0) };
     return o; };

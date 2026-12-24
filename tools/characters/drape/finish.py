@@ -87,10 +87,12 @@ def save_maps(id, col, nrm, rough, size=None):
     col, rough = box(col), box(rough); nrm = box(nrm); nrm = nrm / np.linalg.norm(nrm, axis=2, keepdims=True)
     P = f'{ROOT}/public/characters/rbg/{id}'; f = lambda a: Image.fromarray(np.clip(np.round(a[::-1] * 255), 0, 255).astype(np.uint8)) # (v up)
     f(col).save(P + '_c.webp', quality=92, method=6); f(nrm * 0.5 + 0.5).save(P + '_n.webp', quality=96, method=6); f(np.repeat(rough[..., None], 3, 2)).save(P + '_r.webp', quality=88, method=6)
-def write_kit(tmp, o, meta, parts, uv, hide):
+def write_kit(tmp, o, meta, parts, uv, hide, bind=None):
     """parts: dicts with rest (lifted), sj, sw, tri, slot, fab, piece, role, hung, vcol; uv 0..1 per vertex, concatenated"""
     os.makedirs(tmp, exist_ok=True); cat = lambda k: np.concatenate([np.broadcast_to(p[k], (len(p['rest']),) + np.shape(p[k])[1:]) if np.ndim(p[k]) else np.full(len(p['rest']), p[k]) for p in parts]); rest = cat('rest') - [0, o.meta['lift'], 0]
-    B = o.pos - [0, o.meta['lift'], 0]; T, W, _ = closest(B, o.tri, rest); ref = o.tri[T]; off = rest - (W[:, :, None] * B[ref]).sum(1); b = 0; I = []
+    B = o.pos - [0, o.meta['lift'], 0]; T, W, _ = closest(B, o.tri, rest); ref = o.tri[T]
+    if bind: m, r_, w_ = bind(rest, B); ref[m] = r_; W[m] = w_ # (points bound to other body vertices than the nearest triangle's)
+    off = rest - (W[:, :, None] * B[ref]).sum(1); b = 0; I = []
     for p in parts: I.append(p['tri'] + b); b += len(p['rest'])
     s = [[int(a), int(c)] for a, c in meta.pop('pairs')]; meta['scales'] = [[[a, c, float(abs(B[a][k] - B[c][k]))] for k, (a, c) in enumerate(s)]] * (int(max(p['piece'] for p in parts)) + 1)
     F = lambda n, a, t: np.ascontiguousarray(a).astype(t).tofile(f'{tmp}/{n}')
