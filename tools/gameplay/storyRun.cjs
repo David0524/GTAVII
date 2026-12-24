@@ -336,14 +336,17 @@ const memory = () => { try { return Math.round(mine().reduce((a, r) => a + r.mb,
                 const v = T.missions.host.agentState?.(), P = T.player.pos; if (!v || v === 'failed') return; const e = trail[trail.length - 1]; if (!e || Math.hypot(e.x - v.x, e.z - v.z) > 1.5) trail.push({ x: v.x, z: v.z });
                 if (last) F.path += Math.hypot(P.x - last.x, P.z - last.z); last = { x: P.x, z: P.z }; F.min = Math.min(F.min, v.distance);
                 let t = trail[0]; for (let i = trail.length - 1; i >= 0; i--) { const q = trail[i], dx = q.x - P.x, dz = q.z - P.z, L = Math.hypot(dx, dz) || 1; if (L < 1 || T.physics.ray(P.x, P.y + 0.6, P.z, dx / L, 0, dz / L, L, T.player.collider) === null) { t = q; trail.splice(0, i); break; } }
+                F.t = { x: t.x, z: t.z, open: t === trail[trail.length - 1] };
                 if (!F.watch) T.orbit.yaw = Math.atan2(-(t.x - P.x), -(t.z - P.z)); }; window.__fair.watch = T.missions.active?.chase?.kind === 'tail'; f(); });
               const g1 = await gameT(), w1 = Date.now(); await draw(false); if (kind === 'catch') { await p.keyboard.down('ShiftLeft'); await p.keyboard.down('KeyW'); }
               // a tail: W while he is more than 15 m off, let go under 12. Else flat out
               while (!(await left()) && (await gameT()) - g1 < (kind === 'tail' ? 900 : 90) && Date.now() - w1 < 1500000) {
                 if (kind !== 'tail') { await sleep(800); continue; }
                 // (by the legs' own way-finding: round a peddler's stand and through people, as anybody would; in a straight line he hung on the stand and lost Dwayne)
-                const q = await ev(() => { const s = window.__T74.missions.host.agentState?.(); return s && s !== 'failed' ? { x: s.x, z: s.z, d: s.distance } : null; });
-                if (q && !q.__err && q.d > 15) await L.walkTo({ x: q.x, z: q.z }, { radius: 12, budget: 5, run: q.d > 26, route: false, stop: left }); await sleep(250); }
+                const q = await ev(() => { const s = window.__T74.missions.host.agentState?.(); return s && s !== 'failed' ? { x: s.x, z: s.z, d: s.distance, t: window.__fair?.t ?? null } : null; });
+                // out of straight reach (round a corner) he goes where the other has walked, not at him through the building: M5's Lisle was lost at Herald Square
+                const by = q && !q.__err && q.d > 15 ? (q.t && !q.t.open ? { at: { x: q.t.x, z: q.t.z }, radius: 1.2 } : { at: { x: q.x, z: q.z }, radius: 12 }) : null;
+                if (by) await L.walkTo(by.at, { radius: by.radius, budget: 5, run: q.d > 26, route: false, stop: left }); await sleep(250); }
               await p.keyboard.up('KeyW'); await p.keyboard.up('ShiftLeft'); const F = await ev(() => { window.__fair.on = false; return { path: Math.round(window.__fair.path), min: +window.__fair.min.toFixed(1) }; });
               notes += `${kind === 'tail' ? 'WALKED behind him with W' : 'RAN after him with W and Shift'}: ${F?.path} m in ${((await gameT()) - g1).toFixed(0)} game s, nearest ${F?.min} m; ${(await left()) ? ((await state()).mission === id ? (kind === 'tail' ? 'FOLLOWED to the end without a jump' : 'CAUGHT without a jump') : 'he GOT AWAY or saw it') : 'not over'}; `; if ((await left()) && (await state()).mission !== id) ok = false; // (the job failed with it: that is no PASS)
             }
