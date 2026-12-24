@@ -1,0 +1,485 @@
+From 392fe12512efe84f75864a4ce2bac49c4291fda7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 11:43:29 +0000
+Subject: [PATCH 2/4] Clock, sun, night and wind uniforms go into the shared
+ render group
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01H4ZSJ52TcBDp8z541BmvaN
+---
+ src/characters/render/materials.ts    |  9 +++++----
+ src/characters/render/skinLighting.ts | 17 +++++++++--------
+ src/interiors/runtime/material.ts     |  5 +++--
+ src/interiors/windowRooms.ts          |  5 +++--
+ src/render/FacadeMaterial.ts          | 19 ++++++++++---------
+ src/render/GroundMaterial.ts          |  5 +++--
+ src/render/frameUniform.ts            |  8 ++++++++
+ src/render/lampLight.ts               | 11 ++++++-----
+ src/vegetation/TreeKit.ts             | 13 +++++++------
+ src/vehicles/gen/materials.ts         |  7 ++++---
+ src/vehicles/lighting.ts              |  5 +++--
+ src/world/Parks.ts                    |  5 +++--
+ src/world/SignalHeads.ts              |  5 +++--
+ src/world/Storefronts.ts              |  5 +++--
+ src/world/StreetFurniture.ts          |  5 +++--
+ src/world/StreetLights.ts             |  5 +++--
+ 16 files changed, 76 insertions(+), 53 deletions(-)
+ create mode 100644 src/render/frameUniform.ts
+
+diff --git a/src/characters/render/materials.ts b/src/characters/render/materials.ts
+index c01d8cb78..aea5add00 100644
+--- a/src/characters/render/materials.ts
++++ b/src/characters/render/materials.ts
+@@ -13,16 +13,17 @@ import { SkinNodeMaterial, catchDir, catchSize } from './skinLighting';
+ import { HairNodeMaterial } from './hairLighting';
+ import { eyeIsland, eyeColour } from '../heads/eyeUV';
+ import {
+-  attribute, positionGeometry, normalGeometry, texture, float, vec2, vec3, mix, smoothstep, step, fract, abs, sin, cos, Fn, If, uniform,
++  attribute, positionGeometry, normalGeometry, texture, float, vec2, vec3, mix, smoothstep, step, fract, abs, sin, cos, Fn, If,
+   mx_noise_float, mx_worley_noise_float, bumpMap, max, min, floor, dot, length, clamp, atan, pow, normalize, normalMap, normalView, fwidth, positionViewDirection, log2,
+   dFdx, dFdy, positionView, cameraViewMatrix, reflect, vec4, sqrt, normalViewGeometry, cross, sign, modelViewMatrix, tangentLocal,
+ } from 'three/tsl';
++import { frameUniform } from '../../render/frameUniform';
+ 
+ /** Global character look controls (heat drives sweat; set by the engine's weather/time). */
+ export const charUniforms = {
+-  heat: uniform(0.7),
+-  wetness: uniform(0),
+-  time: uniform(0),
++  heat: frameUniform(0.7),
++  wetness: frameUniform(0),
++  time: frameUniform(0),
+ };
+ 
+ const KIND = { skin: 0, cloth: 1, leather: 2, eye: 3, teeth: 4, lens: 5, metal: 6, hosiery: 8, paper: 9, rubber: 10 };
+diff --git a/src/characters/render/skinLighting.ts b/src/characters/render/skinLighting.ts
+index 099009ca4..26227a365 100644
+--- a/src/characters/render/skinLighting.ts
++++ b/src/characters/render/skinLighting.ts
+@@ -13,12 +13,13 @@
+ import * as THREE from 'three/webgpu';
+ import {
+   BRDF_GGX, BRDF_Lambert, F_Schlick, float, vec3, mix, normalView, normalViewGeometry, normalWorldGeometry, positionWorld,
+-  positionViewDirection, diffuseContribution, smoothstep, roughness, specularColor, specularColorBlended, specularF90, fwidth, length, mrt, vec4, uniform, output,
++  positionViewDirection, diffuseContribution, smoothstep, roughness, specularColor, specularColorBlended, specularF90, fwidth, length, mrt, vec4, output,
+ } from 'three/tsl';
++import { frameUniform } from '../../render/frameUniform';
+ 
+ /** 1 while the screen-space SSS pass (skinSSS.ts) runs: the analytic wrap then only covers what the blur can't
+  *  (sub-pixel scattering on distant faces), so the two don't scatter twice */
+-export const skinPost = uniform(0);
++export const skinPost = frameUniform(0);
+ /** ?noskinlight: the stock model on skin (A/B for the skin terms) */
+ /** red channel's share of the geometric normal (0.7 before 2026-12-03: the low-poly lip crease glowed red; the SSS pass softens red properly) */
+ const SKIN_NR = 0.1;
+@@ -107,18 +108,18 @@ class SkinLightingModel extends (THREE as any).PhysicalLightingModel {
+ 
+ /** The scene's sky-fill level (0..~1), set per frame by rocketbox.updateEyeLight: 1 by day and under the studio set,
+  *  ~0.07 at night. The eye fill and the skin's night sheen scale with it. */
+-export const eyeLight = uniform(1);
++export const eyeLight = frameUniform(1);
+ /** ?nightrim0: no sky-fill sheen on skin (A/B) */
+ const NIGHT_RIM = !(typeof location !== 'undefined' && location.search.includes('nightrim0'));
+ /** The catch-light's window (view space), set per frame by updateCatchLight: its centre direction, its half-extent across and up
+  *  (radians, about; wider than tall), and a strength scale (a tight sun window is brighter than a broad sky one). */
+-export const catchDir = uniform(new THREE.Vector3(-0.16, 0.11, 0.98).normalize());
+-export const catchSize = uniform(new THREE.Vector2(0.07, 0.045));
+-export const catchGain = uniform(1);
++export const catchDir = frameUniform(new THREE.Vector3(-0.16, 0.11, 0.98).normalize());
++export const catchSize = frameUniform(new THREE.Vector2(0.07, 0.045));
++export const catchGain = frameUniform(1);
+ /** the dominant directional light, view space, unclamped, and its colour x intensity (hair highlights: build/mhHair.ts);
+  *  a default key up and to the left when the scene has none */
+-export const keyDirView = uniform(new THREE.Vector3(-0.35, 0.75, 0.55).normalize());
+-export const keyColour = uniform(new THREE.Color(1, 0.97, 0.92));
++export const keyDirView = frameUniform(new THREE.Vector3(-0.35, 0.75, 0.55).normalize());
++export const keyColour = frameUniform(new THREE.Color(1, 0.97, 0.92));
+ const sunsOf = new WeakMap<THREE.Object3D, THREE.DirectionalLight[]>();
+ let catchFrame = -1;
+ const _l = new THREE.Vector3(), _u = new THREE.Vector3(), _t = new THREE.Vector3();
+diff --git a/src/interiors/runtime/material.ts b/src/interiors/runtime/material.ts
+index d0eb32a0b..bd72ca28e 100644
+--- a/src/interiors/runtime/material.ts
++++ b/src/interiors/runtime/material.ts
+@@ -20,6 +20,7 @@ import {
+ import { albedoArray, detailArray, meanTex, slotIndex, SLOTS, loadSurfaceTextures, useUltraSlots } from './surfaceTextures';
+ import { lmTextures } from './lightmaps';
+ import { LM_RANGE, LM_WIN } from '../bake';
++import { frameUniform } from '../../render/frameUniform';
+ 
+ /** Per-object uniforms read from object.userData.interior (set by the streamer). */
+ export interface InteriorLook { /** 0 night .. 1 day (drives CellOut.lampDay) */ day?: number; lampPower: number; lampTint: THREE.Color; window: THREE.Color; ambient: number; flicker: number; haze?: number;
+@@ -63,10 +64,10 @@ const lines = Fn(([f, w]: [N, N]) => {
+ const filmBlank = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); filmBlank.needsUpdate = true;
+ const filmTexNodes: N[] = [];   // every compiled sampler of the screen source (one per material build)
+ let filmSrc: THREE.Texture = filmBlank;
+-export const filmUniforms = { mix: uniform(0), shot: uniform(-1), play: uniform(1) };
++export const filmUniforms = { mix: frameUniform(0), shot: frameUniform(-1), play: frameUniform(1) };
+ /** Viewer adaptation (exteriors board 5d: lit rooms read as pale boxes from the bright street): 1 while the camera is inside an
+  *  interior or at night, down to ~0.45 when looking in from the daytime street. Interiors.update eases it. */
+-export const viewAdapt = uniform(1);
++export const viewAdapt = frameUniform(1);
+ /** The look a screen-lit cell renders with: the interior's look, except the window colour is the screen's cool spill times
+  *  the projector state (the cell has no windows; its window channel holds the baked screen spill). */
+ const SCREEN_SPILL = new THREE.Color(0.9, 0.97, 1.13);
+diff --git a/src/interiors/windowRooms.ts b/src/interiors/windowRooms.ts
+index cf78710b6..e453c7695 100644
+--- a/src/interiors/windowRooms.ts
++++ b/src/interiors/windowRooms.ts
+@@ -14,8 +14,9 @@
+  * about one window in six (STYLE_GUIDE §3). No textures.
+  */
+ import * as THREE from 'three/webgpu';
+-import { Fn, attribute, uniform, vec2, vec3, float, floor, fract, sin, abs, mix, step, smoothstep, max, min, dot, normalize, positionWorld, cameraPosition, normalWorld, time, select, clamp, If, cos, atan, fwidth, exp, texture } from 'three/tsl';
++import { Fn, attribute, vec2, vec3, float, floor, fract, sin, abs, mix, step, smoothstep, max, min, dot, normalize, positionWorld, cameraPosition, normalWorld, time, select, clamp, If, cos, atan, fwidth, exp, texture } from 'three/tsl';
+ import { goodsAtlas, goodsAtlasScale, streetStrip, streetStripWidth, GOODS_CAT, GOODS_ROWS, HERO_CELLS, FALLBACK_KINDS } from './goodsAtlas';
++import { frameUniform } from '../render/frameUniform';
+ 
+ // eslint-disable-next-line @typescript-eslint/no-explicit-any
+ type N = any;
+@@ -24,7 +25,7 @@ const h1 = Fn(([x]: [N]) => fract(sin(x.mul(91.345)).mul(47453.5453)));
+ export interface WindowRoomUniforms { minutes: { value: number }; power: { value: number }; daylight: { value: number } }
+ 
+ export function createWindowRoomMaterial(): { material: THREE.MeshBasicNodeMaterial; uniforms: WindowRoomUniforms } {
+-  const minutes = uniform(20 * 60), power = uniform(1), daylight = uniform(0);
++  const minutes = frameUniform(20 * 60), power = frameUniform(1), daylight = frameUniform(0);
+   const mat = new THREE.MeshBasicNodeMaterial();
+   const wuv = attribute('wuv', 'vec2'), wtan = attribute('wtan', 'vec3'), wdat = attribute('wdat', 'vec4');
+   const n0 = normalize(normalWorld), t0 = normalize(wtan);
+diff --git a/src/render/FacadeMaterial.ts b/src/render/FacadeMaterial.ts
+index 877de1d08..dd0322a1e 100644
+--- a/src/render/FacadeMaterial.ts
++++ b/src/render/FacadeMaterial.ts
+@@ -18,10 +18,11 @@
+ import * as THREE from 'three/webgpu';
+ import {
+   attribute, uv, vec2, vec3, float, fract, floor, step, smoothstep, mix, hash, mx_noise_float,
+-  normalWorld, uniform, select, vertexColor, clamp, max, min, fwidth, abs, sin, positionWorld, cameraPosition, dot, normalize, length,
++  normalWorld, select, vertexColor, clamp, max, min, fwidth, abs, sin, positionWorld, cameraPosition, dot, normalize, length,
+   cross, dFdx, dFdy, sign, transformNormalToView, normalView,
+ } from 'three/tsl';
+ import { pbrArrayLayer } from './MaterialLibrary';
++import { frameUniform } from './frameUniform';
+ 
+ /** Material-library layers on facades (PBR step 2): 0 brick, 1 brownstone, 2 glazed terracotta, 3 cast iron, 4 tar roof. */
+ export const FACADE_SETS = ['brick_tenement', 'brownstone', 'terracotta_glazed', 'cast_iron_painted', 'tar_roof'];
+@@ -29,21 +30,21 @@ export type FacadeMaterial = THREE.MeshStandardNodeMaterial & { pbr: ReturnType<
+ 
+ export const facadeUniforms = {
+   /** 0 = full day, 1 = deep night (drives lit windows). */
+-  night: uniform(0),
++  night: frameUniform(0),
+   /** Real seconds, for subtle flicker (TVs). */
+-  time: uniform(0),
++  time: frameUniform(0),
+   /** Game clock minutes since midnight (interiors Tier C: room by hour). */
+-  minutes: uniform(0),
++  minutes: frameUniform(0),
+   /** Area power 0 (blackout) / 0.45 (brownout) / 1 (normal); per-area masks come with N2. */
+-  areaPower: uniform(1),
++  areaPower: frameUniform(1),
+   /** Painted ground-floor storefront glow. 0 once facades are cut: plugs and interiors light the shops. */
+-  storeScale: uniform(1),
++  storeScale: frameUniform(1),
+   /** Global scale on window emission (exposure tuning / debugging). */
+-  litScale: uniform(0.5),
++  litScale: frameUniform(0.5),
+   /** Radians per drawing-buffer pixel (2 tan(fov/2) / height): rotation-invariant window LOD. Set on resize. */
+-  pixelAngle: uniform(0.0015),
++  pixelAngle: frameUniform(0.0015),
+   /** Canyon occlusion strength (0 = off). */
+-  aoStrength: uniform(0.5), // 0.8 left shaded canyon walls near-black from street level (iPhone noon report)
++  aoStrength: frameUniform(0.5), // 0.8 left shaded canyon walls near-black from street level (iPhone noon report)
+ };
+ 
+ export function createFacadeMaterial(): FacadeMaterial {
+diff --git a/src/render/GroundMaterial.ts b/src/render/GroundMaterial.ts
+index ca7406b63..cd786e159 100644
+--- a/src/render/GroundMaterial.ts
++++ b/src/render/GroundMaterial.ts
+@@ -8,8 +8,9 @@
+  */
+ /* eslint-disable @typescript-eslint/no-explicit-any */
+ import * as THREE from 'three/webgpu';
+-import { attribute, positionWorld, vec3, vec2, float, fract, smoothstep, mix, select, mx_noise_float, fwidth, min, abs, max, clamp, dot, normalize, transformNormalToView, normalView, uniform } from 'three/tsl';
++import { attribute, positionWorld, vec3, vec2, float, fract, smoothstep, mix, select, mx_noise_float, fwidth, min, abs, max, clamp, dot, normalize, transformNormalToView, normalView,  } from 'three/tsl';
+ import { pbrArrayLayer } from './MaterialLibrary';
++import { frameUniform } from './frameUniform';
+ 
+ /** Material-library layers the ground samples (PBR step 2): 0 road asphalt, 1 sidewalk concrete. */
+ export const GROUND_SETS = ['asphalt_road', 'sidewalk'];
+@@ -29,7 +30,7 @@ export type GroundMaterial = THREE.MeshStandardNodeMaterial & { pbr: ReturnType<
+  * floor read as pale blue-white asphalt with the lamp pools lost in it (oversight, rear_open_street 3cbf742f). main
+  * sets it from Atmosphere each frame. The lamp field (emissive) and the real lamp spots are direct light: untouched.
+  */
+-export const groundSkyView = uniform(1);
++export const groundSkyView = frameUniform(1);
+ 
+ export function createGroundMaterial(): GroundMaterial {
+   const m = new THREE.MeshStandardNodeMaterial() as GroundMaterial;
+diff --git a/src/render/frameUniform.ts b/src/render/frameUniform.ts
+new file mode 100644
+index 000000000..08400ff6e
+--- /dev/null
++++ b/src/render/frameUniform.ts
+@@ -0,0 +1,8 @@
++import { uniform, renderGroup } from 'three/tsl';
++
++/**
++ * A uniform the whole frame shares (clock, sun, night, wind). three puts a plain uniform() into every object's own
++ * buffer, so one clock tick rewrites the buffer of every object whose material reads it (~160 a frame on High). In the
++ * render group it is written once per pass. Only for values set between renders, never per object.
++ */
++export const frameUniform = ((...a: Parameters<typeof uniform>) => uniform(...a).setGroup(renderGroup)) as typeof uniform;
+diff --git a/src/render/lampLight.ts b/src/render/lampLight.ts
+index aeba1364c..845c87328 100644
+--- a/src/render/lampLight.ts
++++ b/src/render/lampLight.ts
+@@ -13,24 +13,25 @@
+  * with the same per-fixture jitter as its lens. Cost: 9 texel fetches per fragment, whatever the lamp count.
+  */
+ import * as THREE from 'three/webgpu';
+-import { Fn, If, clamp, dot, float, floor, max, mix, normalWorld, positionWorld, smoothstep, sqrt, step, textureLoad, uniform, vec2, vec3, ivec2, normalize } from 'three/tsl';
++import { Fn, If, clamp, dot, float, floor, max, mix, normalWorld, positionWorld, smoothstep, sqrt, step, textureLoad, vec2, vec3, ivec2, normalize, uniform } from 'three/tsl';
+ import { INCANDESCENT_GAIN, INCANDESCENT_RANGE, LAMP_RANGE, LAMP_ROW, LAMP_SLOTS, type LampGrid } from '../world/lampField';
++import { frameUniform } from './frameUniform';
+ 
+ /** colours (linear), the 1974 mix: mercury vapour (blue-green white) on most streets, sodium on converted avenues */
+ // Mercury is pre-cooled against the warm night grade and warm pavement: (0.66, 0.9, 0.84) measured B/R 0.76, G/R 0.90 on
+ // the ground (cream, not mercury). This keeps the same luminance (0.84) and reads blue-green white after the grade.
+ export const MERCURY_RGB = new THREE.Color(0.49, 0.93, 0.98);
+-const mercuryU = uniform(MERCURY_RGB); // the same Color object: the HDR look (render/look.ts) changes it in place
++const mercuryU = frameUniform(MERCURY_RGB); // the same Color object: the HDR look (render/look.ts) changes it in place
+ export const SODIUM_RGB = new THREE.Color(1.0, 0.56, 0.2);
+ export const INCANDESCENT_RGB = new THREE.Color(1.0, 0.72, 0.42);
+ 
+ export const lampUniforms = {
+   /** the dusk wave, 0..1 (Atmosphere's lightsOn) */
+-  on: uniform(0),
++  on: frameUniform(0),
+   /** intensity scale: E under a head at 8.3 m ≈ intensity / 69 */
+-  intensity: uniform(520),
++  intensity: frameUniform(520),
+   /** 1 on, 0 skips the whole field (a coherent branch, so the texel fetches really go): ?bench=1's ablation */
+-  enabled: uniform(1),
++  enabled: frameUniform(1),
+   /** lamps that hold a real SpotLight (lampSpots.ts), -1 empty, and how far each is faded out of the field */
+   exclId: [uniform(new THREE.Vector4(-1, -1, -1, -1)), uniform(new THREE.Vector4(-1, -1, -1, -1))],
+   exclFade: [uniform(new THREE.Vector4(0, 0, 0, 0)), uniform(new THREE.Vector4(0, 0, 0, 0))],
+diff --git a/src/vegetation/TreeKit.ts b/src/vegetation/TreeKit.ts
+index ae7753f00..fb23a14a9 100644
+--- a/src/vegetation/TreeKit.ts
++++ b/src/vegetation/TreeKit.ts
+@@ -10,12 +10,13 @@
+  */
+ import * as THREE from 'three/webgpu';
+ import {
+-  positionLocal, attribute, uniform, vec3, vec4, float, sin, cos, texture, uv, mix, dot, max, pow, normalize,
++  positionLocal, attribute, vec3, vec4, float, sin, cos, texture, uv, mix, dot, max, pow, normalize,
+   cameraPosition, positionWorld, smoothstep, mx_noise_float, length, clamp, dFdx, dFdy, log2, normalMap, vec2, normalLocal, normalViewGeometry, positionView, cross, abs,
+ } from 'three/tsl';
+ import { SPECIES, type Species } from './gen/species';
+ import { buildTree, unpackSkeleton, LOD0, LOD1, LOD0_FULL_BARK, type LodOpts, type MeshData, type SkeletonNode, type TreeMesh } from './gen/tree';
+ import type { QualityName } from '../render/textureTiers';
++import { frameUniform } from '../render/frameUniform';
+ 
+ /** Shared uniforms: time and wind come from Parks (parkUniforms) when hooked; sun is refreshed by TreeField. */
+ /** A/B switches: ?vegquads full-quad leaf cards, ?vegbark=full the pre-15x LOD0 bark tubes */
+@@ -25,13 +26,13 @@ function abOpts(o: LodOpts, lod: string): LodOpts {
+   return { ...o, ...(q.includes('vegquads') ? { hullK: 0 as const } : {}), ...(lod === 'lod0' && q.includes('vegbark=full') ? LOD0_FULL_BARK : {}) };
+ }
+ export const vegUniforms = {
+-  time: uniform(0), wind: uniform(1),
+-  sunDir: uniform(new THREE.Vector3(0.3, 0.8, 0.2)), sunColor: uniform(new THREE.Color(1, 0.95, 0.85)),
++  time: frameUniform(0), wind: frameUniform(1),
++  sunDir: frameUniform(new THREE.Vector3(0.3, 0.8, 0.2)), sunColor: frameUniform(new THREE.Color(1, 0.95, 0.85)),
+   /** global foliage multiplier (grade hook; June 1974 summer green) */
+-  leafTint: uniform(new THREE.Color(1, 1, 1)),
++  leafTint: frameUniform(new THREE.Color(1, 1, 1)),
+   /** tone matches across LODs, measured with tools/vegetation/deltae.py (?lod1tone=r,g,b / ?imptone=r,g,b to tune) */
+-  lod1Tone: uniform(new THREE.Vector3(0.81, 0.8, 0)), // (saturation, gain): LOD1 has no crown self-shadow (proxies cast), so it reads lighter and more saturated
+-  impTone: uniform(new THREE.Vector3(0.54, 1.15, 0)), // (saturation, gain): the bake is flat-lit leaf albedo; LOD1 at 150 m mixes in bark and shade
++  lod1Tone: frameUniform(new THREE.Vector3(0.81, 0.8, 0)), // (saturation, gain): LOD1 has no crown self-shadow (proxies cast), so it reads lighter and more saturated
++  impTone: frameUniform(new THREE.Vector3(0.54, 1.15, 0)), // (saturation, gain): the bake is flat-lit leaf albedo; LOD1 at 150 m mixes in bark and shade
+ };
+ 
+ if (typeof location !== 'undefined') for (const [k, u] of [['lod1tone', vegUniforms.lod1Tone], ['imptone', vegUniforms.impTone]] as const) {
+diff --git a/src/vehicles/gen/materials.ts b/src/vehicles/gen/materials.ts
+index 8b2007fd1..822adb97a 100644
+--- a/src/vehicles/gen/materials.ts
++++ b/src/vehicles/gen/materials.ts
+@@ -5,6 +5,7 @@ import { SLOTS, type Slot } from './builder';
+ import { texture, texture3D, uv, attribute, Fn, If, vec4, materialReference, pmremTexture, reflectVector, pow } from 'three/tsl';
+ import { neutralCavity, type CavityField } from './cavity';
+ import { DMG_P, DMG_N } from './morphs';
++import { frameUniform } from '../../render/frameUniform';
+ 
+ export type Quality = 'low' | 'medium' | 'high' | 'ultra';
+ 
+@@ -525,7 +526,7 @@ export function setVehicleEnvironment(t: THREE.Texture | null) {
+   vehEnv = t;
+   for (const m of envMats.keys()) { m.envMap = t; m.needsUpdate = true; }
+ }
+-const lacquerK = uniform(1);
++const lacquerK = frameUniform(1);
+ /**
+  * The clearcoat's reflection without the clearcoat lighting model (Medium `?vehphys=fake`): the car panorama at the
+  * lacquer's roughness, Schlick Fresnel (F0 0.04), times the lacquer weight; once per pixel, not per light. Point and
+@@ -641,7 +642,7 @@ function vinylBuild(col: N, scanned: boolean) {
+  * stronger toward window height (light falls off down into the footwells), fading at night.
+  * Replace with the engine's probes when they land (setCabinDaylight(0) disables it).
+  */
+-const cabinDay = uniform(1);
++const cabinDay = frameUniform(1);
+ export function setCabinDaylight(day: number) { (cabinDay as unknown as { value: number }).value = day; }
+ /**
+  * The cabin fill's per-car colour (a uniform, so every trim colour shares a program). Dark trims (a cab's black vinyl)
+@@ -660,7 +661,7 @@ function cabinFillE(fill: N, strength: number): N {
+ 
+ let NEUTRAL_CAV: THREE.Data3DTexture | undefined;
+ /** Dev view: paint shows the cavity mask (red = recess, blue = open panel). */
+-const cavDebug = uniform(0);
++const cavDebug = frameUniform(0);
+ export function setCavityDebug(on: boolean) { (cavDebug as unknown as { value: number }).value = on ? 1 : 0; }
+ /**
+  * A/B flag `?vehphys=0`: Medium cars on Low's standard material model (no MeshPhysical clearcoat), for PERF's link
+diff --git a/src/vehicles/lighting.ts b/src/vehicles/lighting.ts
+index 1a9968265..01bf838a0 100644
+--- a/src/vehicles/lighting.ts
++++ b/src/vehicles/lighting.ts
+@@ -1,6 +1,7 @@
+ import * as THREE from 'three/webgpu';
+ import { setCabinDaylight, type Quality } from './gen/materials';
+-import { texture, uv, uniform, positionWorld, mx_noise_float, mx_fractal_noise_float, smoothstep, float, vec3, vec2, sin, time } from 'three/tsl';
++import { texture, uv, positionWorld, mx_noise_float, mx_fractal_noise_float, smoothstep, float, vec3, vec2, sin, time, uniform } from 'three/tsl';
++import { frameUniform } from '../render/frameUniform';
+ 
+ /**
+  * Ground contact and car light, the two things VISUAL_BAR.md rejects vehicles for:
+@@ -370,7 +371,7 @@ function streakMaterial(hex: number) {
+   return m;
+ }
+ /** Bias for the procedural dry-patch mask: 0 = typical wet street, +0.5 = soaked (no dry patches), -0.5 = drying. */
+-const wetBias = uniform(0);
++const wetBias = frameUniform(0);
+ export function setStreakWetBias(b: number) { (wetBias as unknown as { value: number }).value = b; }
+ export function streakMaterials() {
+   if (!streakMats) streakMats = { head: streakMaterial(0xffe2b0), tail: streakMaterial(0x9a1408), brake: streakMaterial(0xff2810) };
+diff --git a/src/world/Parks.ts b/src/world/Parks.ts
+index 08911ceab..0e36947b2 100644
+--- a/src/world/Parks.ts
++++ b/src/world/Parks.ts
+@@ -11,14 +11,15 @@
+  * Instances are re-sorted by distance twice a second (a few thousand items: microseconds).
+  */
+ import * as THREE from 'three/webgpu';
+-import { positionLocal, uniform, vec3, float, sin, instanceIndex, hash, mx_noise_float, positionWorld, mix, fract, uv, step, attribute, fwidth, smoothstep } from 'three/tsl';
++import { positionLocal, vec3, float, sin, instanceIndex, hash, mx_noise_float, positionWorld, mix, fract, uv, step, attribute, fwidth, smoothstep } from 'three/tsl';
+ import { heightAt, CURB_HEIGHT } from '../shared/terrain';
+ import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+ import { streetLightUniforms } from './StreetLights';
+ import type { QualitySettings } from '../engine/quality';
++import { frameUniform } from '../render/frameUniform';
+ 
+ interface ParksData { trees: number[][]; benches: number[][]; lamps: number[][]; rails: number[][] }
+-export const parkUniforms = { time: uniform(0), wind: uniform(1) };
++export const parkUniforms = { time: frameUniform(0), wind: frameUniform(1) };
+ 
+ function lumpCanopy(lumps: number): THREE.BufferGeometry {
+   // unit canopy (radius ~1, base at y=0): a cluster of low-poly lumps, merged
+diff --git a/src/world/SignalHeads.ts b/src/world/SignalHeads.ts
+index c4303314f..58e93c182 100644
+--- a/src/world/SignalHeads.ts
++++ b/src/world/SignalHeads.ts
+@@ -11,12 +11,13 @@
+  * re-uploaded only when some state changed.
+  */
+ import * as THREE from 'three/webgpu';
+-import { attribute, vec3, float, select, uniform, fract } from 'three/tsl';
++import { attribute, vec3, float, select, fract } from 'three/tsl';
+ import { heightAt, CURB_HEIGHT } from '../shared/terrain';
+ import type { SignalHead } from '../sim';
++import { frameUniform } from '../render/frameUniform';
+ 
+ const POLE_GREEN = new THREE.Color(0.1, 0.13, 0.1), HOUSING = new THREE.Color(0.13, 0.15, 0.09);
+-export const signalUniforms = { time: uniform(0) };
++export const signalUniforms = { time: frameUniform(0) };
+ 
+ type FNode = THREE.Node<'float'>;
+ type SNode = THREE.Node<'float'>;
+diff --git a/src/world/Storefronts.ts b/src/world/Storefronts.ts
+index ea57a54d2..2a59d3842 100644
+--- a/src/world/Storefronts.ts
++++ b/src/world/Storefronts.ts
+@@ -7,11 +7,12 @@
+  * painted boards (unlit), neon letters on a dark backing (glow at night), lightboxes (the panel glows, letters dark).
+  */
+ import * as THREE from 'three/webgpu';
+-import { attribute, float, max, mix, step, texture, uniform, uv, vec2, vec3, min } from 'three/tsl';
++import { attribute, float, max, mix, step, texture, uv, vec2, vec3, min } from 'three/tsl';
+ import { MAX_SIGN_TEXTS, planStorefrontSigns, type PlannedSign, type WireIndexLike } from './storefrontText';
+ import { heroSlots, seatHeroSigns } from './heroSigns';
++import { frameUniform } from '../render/frameUniform';
+ 
+-export const storefrontUniforms = { night: uniform(0) };
++export const storefrontUniforms = { night: frameUniform(0) };
+ 
+ const COLS = 4;
+ 
+diff --git a/src/world/StreetFurniture.ts b/src/world/StreetFurniture.ts
+index 0d44bba07..39c045938 100644
+--- a/src/world/StreetFurniture.ts
++++ b/src/world/StreetFurniture.ts
+@@ -11,7 +11,7 @@
+  *    bus-stop poles: simple period forms, vertex-coloured, no brands.
+  */
+ import * as THREE from 'three/webgpu';
+-import { attribute, float, mix, vec3, fract, step, uniform, uv, texture, vec2, select, frontFacing } from 'three/tsl';
++import { attribute, float, mix, vec3, fract, step, uv, texture, vec2, select, frontFacing } from 'three/tsl';
+ import { heightAt, CURB_HEIGHT } from '../shared/terrain';
+ import type { QualitySettings } from '../engine/quality';
+ import { Kit, frame, type MatKey } from './exteriors/kit';
+@@ -19,6 +19,7 @@ import { PROP_BUILDERS, SLICE_SUBWAYS, STAIR, setSubwayCut } from './exteriors/p
+ import { instancedBufferAttribute } from 'three/tsl';
+ import { twoColourMask } from './twoColourMask';
+ import { mergeCasters } from '../render/shadowCaster';
++import { frameUniform } from '../render/frameUniform';
+ 
+ /** A fixed box collider: centre, half extents, yaw about +y then pitch about the box's own x. */
+ export interface StaticBox { x: number; y: number; z: number; hx: number; hy: number; hz: number; yaw: number; pitch: number }
+@@ -59,7 +60,7 @@ const KIT_NEAR = 35;
+ const seedOf = (type: string, i: number) => { const s = SEEDS[type]; return s ? s[((i * 2654435761) >>> 0) % s.length] : 0; };
+ 
+ interface FurnitureData { items: [string, number, number, number][]; signals: number[][]; signs: [number, number, number, string, string][] }
+-export const furnitureUniforms = { time: uniform(0) };
++export const furnitureUniforms = { time: frameUniform(0) };
+ 
+ type Part = [THREE.BufferGeometry, [number, number, number]];
+ const box = (w: number, h: number, d: number, x: number, y: number, z: number) => new THREE.BoxGeometry(w, h, d).translate(x, y, z);
+diff --git a/src/world/StreetLights.ts b/src/world/StreetLights.ts
+index d5945ab5b..c2e4434bb 100644
+--- a/src/world/StreetLights.ts
++++ b/src/world/StreetLights.ts
+@@ -13,7 +13,7 @@
+  * Three draw calls. Fixtures switch on in a wave at dusk (per-fixture jitter, shared with the field).
+  */
+ import * as THREE from 'three/webgpu';
+-import { attribute, cameraProjectionMatrix, cameraViewMatrix, exp, float, length, positionGeometry, smoothstep, uniform, uv, vec2, vec4, vec3, max, clamp } from 'three/tsl';
++import { attribute, cameraProjectionMatrix, cameraViewMatrix, exp, float, length, positionGeometry, smoothstep, uv, vec2, vec4, vec3, max, clamp } from 'three/tsl';
+ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+ import type { StreetRec } from '../ui/Minimap';
+ import { heightAt, CURB_HEIGHT } from '../shared/terrain';
+@@ -21,8 +21,9 @@ import { inModelled } from '../shared/geo';
+ import type { Lamp } from './lampField';
+ import { MERCURY_RGB, SODIUM_RGB, lampUniforms } from '../render/lampLight';
+ import { SHADOW_ONLY_LAYER } from '../render/warmup';
++import { frameUniform } from '../render/frameUniform';
+ 
+-export const streetLightUniforms = { lightsOn: uniform(0) };
++export const streetLightUniforms = { lightsOn: frameUniform(0) };
+ 
+ const AVENUE = /Avenue|Broadway|^(East|West) (14|23|34|42)(st|nd|rd|th) Street/;
+ /** share of the avenues already converted to sodium by 1974 (whole avenues, by name) */
+-- 
+2.43.0
+

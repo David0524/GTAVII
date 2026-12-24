@@ -1,0 +1,782 @@
+From 0e20e66dccb0fcbd781ec62c6f1adfa6176e934c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 11:44:13 +0000
+Subject: [PATCH 3/4] Trial, off by default: refresh only what changed
+ (?lean=1) and replay finished draws (?recorded=1)
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01H4ZSJ52TcBDp8z541BmvaN
+---
+ docs/perf/RECORDED_DRAWS.md |  51 ++++++++
+ src/main.ts                 |  13 +-
+ src/render/leanDraw.ts      | 212 +++++++++++++++++++++++++++++++++
+ src/render/recordedDraws.ts | 228 ++++++++++++++++++++++++++++++++++++
+ tests/flatMatrices.test.ts  |  30 +++++
+ tests/laneLists.test.ts     |  40 +++++++
+ tests/leanInternals.test.ts |  46 ++++++++
+ tests/sharedList.test.ts    |  45 +++++++
+ 8 files changed, 664 insertions(+), 1 deletion(-)
+ create mode 100644 docs/perf/RECORDED_DRAWS.md
+ create mode 100644 src/render/leanDraw.ts
+ create mode 100644 src/render/recordedDraws.ts
+ create mode 100644 tests/flatMatrices.test.ts
+ create mode 100644 tests/laneLists.test.ts
+ create mode 100644 tests/leanInternals.test.ts
+ create mode 100644 tests/sharedList.test.ts
+
+diff --git a/docs/perf/RECORDED_DRAWS.md b/docs/perf/RECORDED_DRAWS.md
+new file mode 100644
+index 000000000..6a0ef0bca
+--- /dev/null
++++ b/docs/perf/RECORDED_DRAWS.md
+@@ -0,0 +1,51 @@
++# Recorded draws: one page for engine's review
++
++**Status: trial, off by default.** First exact pictures match on WebGPU at noon; night, rain, interiors, WebGL2 and long play are not done. Engine has reviewed the approach (12-24): go on as a trial, not the default.
++
++| switch | effect |
++|---|---|
++| `?lean=1` | refresh only what changed (src/render/leanDraw.ts) |
++| `?recorded=1` | the above, plus replayed draws and flat matrix updates (src/render/recordedDraws.ts) |
++
++## Why
++On foot on High, every draw takes three's full refresh: about 690 draws and 47,000 node updates a frame. three's "nothing changed" check gives up on any material with a node graph.
++
++Measured at bab88684 (WebGPU, GPU work dropped, five interleaved pairs in one page): render 21.4 -> 16.0 ms, loop 29.4 -> 23.4 ms, buffer writes about 2,790 -> 930 a frame. That covered static systems only.
++
++At 8a791a8a, with cars, the matrix pass and engine's safety rules, 8 interleaved pairs: render 14.7 -> 10.0 ms, loop 19.5 -> 14.3 ms (every pair lower), writes about 2,800 -> 960, 457 of 655 draws replayed. Replaying people (draw callbacks) came later and is not timed.
++
++Pictures, WebGPU, noon, four views, loop stopped, sun, fog and lamps changed between views, build 19f6289a's parent line before the safety rules: two views identical; in the other two on/off differs by 16-18 and 67-80 pixels where two off pictures differ by 15 and 72.
++
++## How
++1. **Shared values once a pass.** Camera, lights, fog, cascades and clocks are evaluated once per pass, then compared with the last pass. A change marks every object that uses them for an update.
++2. **Own values by comparison.** World matrix, material values, geometry versions, textures and instance table are compared with what was last sent. Equal means no work. Nothing is flagged static by hand.
++3. **One recorded command per opaque draw** (WebGPU: a render bundle of one draw), replayed at the object's own place in three's sorted list. Culling stays per object and the drawing order is three's own: replaying everything first changed scattered pixels where two surfaces share a depth (WebGPU, night, aerial view: 549 of 57,600). See-through objects always take three's normal path. On WebGL2 the same list calls `backend.draw`.
++4. **Before each replay** the material, its version, geometry, counts, pipeline, bind groups and buffers are compared. Any difference: normal path that frame, then a new record.
++5. **Matrices** are recomputed only for nodes whose position, rotation, scale or parent changed.
++
++## What it replaces in three, at run time (no file in node_modules is changed)
++`renderer._renderObjectDirect`, `renderer._renderObjects`, `renderer.drawingPipeline` (three's own hook), `bindingUtils.updateBinding`, `attributes.update`, and `updateMatrixWorld` on the scene's top-level objects.
++
++## Safeguards
++- It installs only on three r187 with every function it needs present; otherwise three's path stays, with a console warning.
++- `tests/leanInternals.test.ts` holds the hashes of the 20 three files it depends on and fails if one changes.
++- If preparing or replaying a draw throws, that draw and all later ones go the normal way and the feature stays off for the session, with one warning. This path has not been exercised yet.
++- `tests/flatMatrices.test.ts`: world matrices equal three's bit for bit over 1,500 random steps.
++
++## From engine's review
++- **People and detailed buildings replay whole or not at all**, so a part still waiting for its shader never leaves a body without a head. Buildings also need `builds.shown(root)` once 9.4's build budget is merged: **not wired yet**.
++- **Material flags** (side, blending, depth, alpha) are compared at every replay.
++- **`DynamicDrawUsage` data goes up only when its version moved**, unlike in three. Every writer named in the review was read: all set `needsUpdate` (traffic.ts through `upload()`), so nothing relies on three's constant re-sending. `lean.audit` hashes arrays to catch one that doesn't. `lean.trustVersions = false` restores three's rule.
++- A unit falls back as a whole only for a part that has not been drawn with its present material and geometry, so a see-through pane no longer sends a whole building the slow way.
++
++## Always on, whatever the switch
++- Clock, sun, night and wind uniforms sit in three's shared render group (src/render/frameUniform.ts). This changes shader source, so shader keys change.
++- Shop plugs no longer use `DynamicDrawUsage` (World.ts); `applyPlug` sets `needsUpdate`.
++
++## Questions for engine
++1. `buildBudget` wraps `_renderObjectDirect`. It must be installed after this. Can an object that was drawn once be held back again later? A replay would still draw it.
++2. Does anything change a material's `side`, `blending` or depth flags without `needsUpdate`? One object per material is checked each pass, not all.
++3. Does anything write a buffer attribute without `needsUpdate`? It would no longer reach the card.
++
++## Still to prove
++Exact pictures with a moving camera, rain, night, interiors, glass, shadows, and objects appearing, vanishing or changing material; 30 minutes of play for stale draws and memory; WebGL2; PERF's independent before and after.
+diff --git a/src/main.ts b/src/main.ts
+index b254e2fce..210c79287 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -13,6 +13,8 @@ import { pictureOut } from './ui/screens/PictureOut';
+ import { installAsyncLinks } from './render/asyncLinks';
+ import { installShadowDepthOnly, shadowDepthOnlyStats } from './render/shadowDepthOnly';
+ import { installNodeBuildStats } from './render/nodeBuildStats';
++import { installLeanDraw, leanFault } from './render/leanDraw';
++import { installRecordedDraws } from './render/recordedDraws';
+ import { PRESETS } from './engine/quality';
+ import { adapterFacts, benchVerdict, cacheKey, loadVerdict, median, pickTier, saveVerdict, SCALED_RES, to1080, ultraGates } from './engine/tier';
+ import { World } from './world/World';
+@@ -142,6 +144,12 @@ async function main() {
+   const links = installAsyncLinks(renderer, linkMode === '0' ? 'off' : 'scoped');
+   // opaque materials draw depth-only shadow programs (vehicles 9bc7a67e6, renderer-wide; ?shadowcolor: three's own)
+   installShadowDepthOnly(renderer);
++  // 15x trials, off by default: ?lean=1 refreshes only what changed (render/leanDraw.ts), ?recorded=1 also replays the draw
++  // commands of settled objects (render/recordedDraws.ts). Both sit under anything that wraps _renderObjectDirect later
++  const wantLean = params.get('lean') === '1' || params.get('recorded') === '1', noLean = wantLean ? leanFault(renderer, THREE.REVISION) : null;
++  if (noLean) console.warn('[lean] not installed:', noLean);
++  const lean = wantLean && !noLean ? installLeanDraw(renderer, THREE.TSL) : null;
++  const recorded = lean && params.get('recorded') === '1' ? installRecordedDraws(renderer, lean) : null;
+   const nodeBuilds = installNodeBuildStats(renderer);
+   const frameState = frameStateGuard(renderer);
+   // the Ultra ladder has its own rungs in front, so its remembered levels live under their own key (u1)
+@@ -166,6 +174,7 @@ async function main() {
+   let leadRoot: THREE.Object3D | null = null; // set each frame: the budget never puts the player off
+   const isLead = (o: THREE.Object3D | null) => { for (; o; o = o.parent) if (o === leadRoot) return true; return false; };
+   const builds = installBuildBudget(renderer, params.get('buildbudget') !== '0', undefined, (o) => (o.parent?.name === 'crowd' && !(o as THREE.Mesh & { isSkinnedMesh?: boolean }).isSkinnedMesh) || (!!leadRoot && isLead(o)), camera); // new shaders built per frame
++  if (recorded) recorded.shown = (g) => builds.shown(g);
+   links.setFocus(camera.position); // queued links go nearest-first from the main camera
+   setVehicleViewCamera(camera); // vehicles' fade LOD switches by the render camera (not shadow or reflection passes)
+   const atmosphere = new Atmosphere(scene);
+@@ -313,7 +322,7 @@ async function main() {
+   sim?.load().then(() => afterTitle).then(() => {
+     if (!sim) return;
+     // the sim's signal heads replace the OSM poles: every lit head is one the cars obey
+-    signals = new SignalHeads(sim.signalHeads()); scene.add(signals.root); furniture.signalGroup.visible = false;
++    signals = new SignalHeads(sim.signalHeads()); scene.add(signals.root); recorded?.add(signals.root); furniture.signalGroup.visible = false;
+     sim.setObstacles([...furniture.obstacles(false), ...signals.obstacles()]);
+     simReady = true; loadReport.mark('sim');
+   }).catch((e) => console.warn('sim', e));
+@@ -1107,6 +1116,7 @@ async function main() {
+     setCamera: (x: number, y: number, z: number, yawDeg: number, pitchDeg = 0) => { setMode('photo'); fly.set(x, y, z, THREE.MathUtils.degToRad(yawDeg), THREE.MathUtils.degToRad(pitchDeg)); },
+   };
+   (window as unknown as { __T74: typeof debug }).__T74 = debug;
++  Object.assign(debug, { lean, recorded });
+   // fixed-frame A/B boards: freeze the sim (agents hold their poses) and the film grain's per-frame pattern
+   (debug as Record<string, unknown>).freeze = (on = true) => { simPaused = on; try { postfx?.setFilm({ grain: on ? 0 : 1 }); } catch { /* postfx not built yet */ } };
+   // frame-loop errors caught per system (FrameGuard): a system that threw keeps the rest of the frame running, so the
+@@ -1689,6 +1699,7 @@ async function main() {
+   const elevDebug: ElevatorBank[] = [];
+   let touchHost: ReturnType<typeof gameplayTouch> | undefined;
+ 
++  if (recorded) for (const o of [world.root, skyline, streetLights, parks.root, furniture.root, storefronts.root]) recorded.add(o);
+   // ---------------------------------------------------------------- loop
+   // frame-loop isolation (oversight P0): another stream's throw is logged (throttled) and the frame still renders
+   let releaseT = 2, simCalDate = '';
+diff --git a/src/render/leanDraw.ts b/src/render/leanDraw.ts
+new file mode 100644
+index 000000000..5652932b4
+--- /dev/null
++++ b/src/render/leanDraw.ts
+@@ -0,0 +1,212 @@
++/**
++ * Lean refresh: three r187 re-runs every update node, attribute check and binding compare of every object in every
++ * pass, because its "nothing changed" test gives up on any material with a node graph (all of ours). In play on High
++ * that is ~690 full refreshes and ~47,000 node updates a frame for values that are nearly all shared or unchanged.
++ *
++ * Here the first object of each shader variant (node builder state) in a render gets three's own full refresh. That
++ * evaluates every value the variant shares: camera, lights, fog, cascades, plain uniform() values. Those are compared
++ * with the last render's (not assumed static); any change moves the variant's epoch and every object using it takes
++ * the full refresh again. Every other object then only looks at what is its own:
++ *   none:    epoch, world matrix, material values, geometry versions, textures and instance table all as last sent
++ *   medium:  something of its own changed (or cannot be known: bones, custom per-object callbacks): only the
++ *            per-object nodes and the object's own bind groups are updated
++ * Nothing is flagged by hand and nothing is assumed static. ?lean=0 keeps three's path.
++ *
++ * Also: a uniform buffer with several changed ranges goes up in one write instead of one per range, and an attribute
++ * goes up only when its version moved (three re-sends DynamicDrawUsage attributes at every draw whatever the version).
++ */
++/* eslint-disable @typescript-eslint/no-explicit-any */
++type Any = any;
++
++export interface LeanDraw { on: boolean; /** false: DynamicDrawUsage data goes up at every draw, as in three. True since 12-24: every DynamicDrawUsage writer in src was read (all set needsUpdate) and audit() found none that doesn't */ trustVersions: boolean;
++  /** set to a Map to look for arrays that changed while their version did not: name -> times */ audit: Map<string, number> | null;
++  stats: { full: number; medium: number; none: number; epochs: number }; why: Record<string, number> | null; verify: ((ro: Any) => void) | null; off(): void;
++  /** updates a render object's values; true = its updateAfter nodes must run */
++  prepare(ro: Any): boolean;
++  /** a fault: say so once and hand every later draw back to three */
++  fail(e: unknown): void; fault: string | null; drawn: ((ro: Any, scene: Any) => void) | null }
++
++interface Lean {
++  render: number; epoch: number; noneOk: boolean; after: boolean;
++  own: Any[]; shared: Any[]; before: Any[]; beforeShared: Any[]; mat: string[][]; globals: Any[] | null; snap: (number | number[] | Float32Array | null | unknown)[];
++}
++interface Rec { state: Any; epoch: number; dispose: number; m: Float64Array; mat: unknown[]; attrs: Any[]; geo: number; tex: Any[]; groups: Any[]; inst: number; count: number; colorV: number; dynamic: boolean }
++
++const read = (o: Any, path: string[]) => { for (let i = 0; i < path.length; i++) o = o?.[path[i]]; return o; };
++/** a comparable copy of a uniform value; textures and other objects compare by identity */
++const copy = (v: Any): unknown => v === null || typeof v !== 'object' ? v : v.isTexture ? v : v.elements ? v.elements.slice() : v.isColor ? [v.r, v.g, v.b] : typeof v.toArray === 'function' ? v.toArray() : ArrayBuffer.isView(v) ? (v as Any).slice() : v;
++const same = (a: Any, v: Any): boolean => {
++  if (v === null || typeof v !== 'object') return Object.is(a, v);
++  if (v.isTexture) return a === v;
++  if (a === null || typeof a !== 'object') return false;
++  if (v.isColor) return a[0] === v.r && a[1] === v.g && a[2] === v.b;
++  const e = v.elements ?? (ArrayBuffer.isView(v) ? v : null);
++  if (e) { if (a.length !== e.length) return false; for (let i = 0; i < e.length; i++) if (a[i] !== e[i]) return false; return true; }
++  if (v.isVector2) return a[0] === v.x && a[1] === v.y;
++  if (v.isVector3) return a[0] === v.x && a[1] === v.y && a[2] === v.z;
++  if (v.isVector4 || v.isQuaternion) return a[0] === v.x && a[1] === v.y && a[2] === v.z && a[3] === v.w;
++  if (typeof v.toArray === 'function') { const b = v.toArray(); for (let i = 0; i < b.length; i++) if (a[i] !== b[i]) return false; return true; }
++  return a === v;
++};
++const isDynamic = (a: Any): boolean => (a.isInterleavedBufferAttribute ? a.data.usage : a.usage) === 35048;
++const versionOf = (a: Any): number => (a.isInterleavedBufferAttribute ? a.data.version : a.version);
++
++/** the three release these overrides were written against (tests/leanInternals.test.ts holds the source files' hashes) */
++export const LEAN_REVISION = '187';
++/** null when three is not the release, or lacks a function, that the overrides replace: three's own path stays */
++export function leanFault(R: Any, revision: string): string | null {
++  if (revision !== LEAN_REVISION) return `three r${revision}, written for r${LEAN_REVISION}`;
++  const need: [string, Any, string[]][] = [['renderer', R, ['_renderObjectDirect', '_renderScene', '_renderObjects']], ['objects', R._objects, ['get']], ['nodes', R._nodes, ['getNodeFrameForRender', 'updateBefore', 'updateAfter']], ['bindings', R._bindings, ['_update', 'getForRender', 'updateForRender']], ['geometries', R._geometries, ['updateForRender']], ['pipelines', R._pipelines, ['updateForRender', 'isReady']], ['attributes', R._attributes, ['update', 'has', 'get']], ['backend', R.backend, ['draw', 'beginRender', 'get']]];
++  for (const [n, o, fs] of need) for (const f of fs) if (typeof o?.[f] !== 'function') return `three has no ${n}.${f}`;
++  if (R.backend.isWebGPUBackend) for (const f of ['beginBundle', 'finishBundle']) if (typeof R.backend[f] !== 'function') return `three has no backend.${f}`;
++  return null;
++}
++
++export function installLeanDraw(renderer: Any, TSL: Any): LeanDraw {
++  const R = renderer, L: LeanDraw = { on: true, trustVersions: true, audit: null, stats: { full: 0, medium: 0, none: 0, epochs: 0 }, why: null, verify: null, off: () => undefined, prepare: () => true, fault: null, fail: (e) => { if (L.fault === null) { L.fault = String((e as Error)?.stack ?? e).slice(0, 600); console.warn('[lean] off after a fault, three draws everything:', e); } L.on = false; }, drawn: null };
++  const matrixNodes = new Set<Any>([TSL.modelNormalMatrix, TSL.modelWorldMatrixInverse].filter(Boolean));
++  const leanOf = new WeakMap<Any, Lean>(), recOf = new WeakMap<Any, Rec>();
++
++  /** three reads material values (colour, map, opacity) through one shared node each, which keeps the last material it looked
++   *  at. A shader build takes the texture's kind from there. three refreshes the node at every draw, we don't, so a build
++   *  could see another material's texture and leave out the sampler (WGSL error in the 30-minute run, a tail lamp's map):
++   *  point the nodes at the material the shader is for. Draws are unaffected: they compare texture by texture.
++   *  compileAsync builds in slices with frames drawn in between, which move the nodes on: point them back at every resume */
++  const materialRefs = new Set<Any>();
++  const forBuild = (ro: Any) => { for (const n of materialRefs) { const v = read(ro.material, n.properties); if (v !== undefined && v !== null) { n.reference = ro.material; n.updateValue(); } } };
++  const nm = R._nodes, build = nm.getForRender;
++  if (typeof build === 'function') nm.getForRender = function (ro: Any, pause: Any = null, ...r: Any[]) {
++    if (!L.on || !ro?.material || this.get(ro).nodeBuilderState !== undefined) return build.call(this, ro, pause, ...r);
++    forBuild(ro); return build.call(this, ro, pause === null ? null : async (...a: Any[]) => { const v = await pause(...a); forBuild(ro); return v; }, ...r);
++  };
++
++  const classify = (state: Any): Lean => {
++    const S: Lean = { render: -1, epoch: 0, noneOk: true, after: state.updateAfterNodes.length > 0, own: [], shared: [], before: [], beforeShared: [], mat: [], globals: null, snap: [] };
++    for (const n of state.updateNodes) {
++      if (n.isMaterialReferenceNode && n.material === null) materialRefs.add(n);
++      const type = n.getUpdateType();
++      if (n.constructor.type === 'UniformGroupNode') { if (type !== 'object') S.shared.push(n); continue; }
++      if (type !== 'object') { if (n.object === null && 'properties' in n && !('renderer' in n)) S.own.push(n); else S.shared.push(n); continue; }
++      if (n.isMaterialReferenceNode) { if (n.material === null) { S.own.push(n); S.mat.push(n.properties); } else S.shared.push(n); }
++      else if ('properties' in n && 'reference' in n) { if (n.object === null && !('renderer' in n)) { S.own.push(n); S.noneOk = false; } else S.shared.push(n); }
++      else if (n.constructor.type === 'ModelNode') { S.own.push(n); if (n.scope !== 'worldMatrix') S.noneOk = false; }
++      else if (n.constructor.type === 'UniformArrayNode' && n.groupNode?.name === 'render') S.shared.push(n);
++      else { S.own.push(n); if (!matrixNodes.has(n)) S.noneOk = false; }
++    }
++    for (const n of state.updateBeforeNodes) if (n.getUpdateBeforeType() === 'object') { S.before.push(n); S.noneOk = false; } else S.beforeShared.push(n);
++    for (const n of state.updateAfterNodes) if (n.getUpdateAfterType() === 'object') S.noneOk = false;
++    return S;
++  };
++  /** values in the variant's per-object groups that no per-object node writes: shared by every object that uses it */
++  const globalsOf = (S: Lean, ro: Any): Any[] => {
++    const own = new Set<Any>(); for (const n of S.own) { own.add(n); if (n.node) own.add(n.node); if (n.uniformNode) own.add(n.uniformNode); }
++    const out: Any[] = [];
++    for (const g of ro.getBindings()) for (const b of g.bindings) {
++      if (b.groupNode?.shared === true) continue;
++      if (b.isNodeUniformsGroup) { for (const u of b.uniforms) if (!own.has(u.nodeUniform.node)) out.push(u.nodeUniform); }
++      else if (b.isUniformBuffer) { if (!own.has(b.nodeUniform?.node) && !instanceTable(b, ro.object)) { if (b.byteLength <= 8192 && b.nodeUniform) out.push(b.nodeUniform); else S.noneOk = false; } }
++      else if (b.isStorageBuffer || b.store === true || b.texture?.isStorageTexture) S.noneOk = false;
++    }
++    return out;
++  };
++  const instanceTable = (b: Any, o: Any) => o.isInstancedMesh === true && b.nodeUniform?.value === o.instanceMatrix?.array;
++
++  /** after the first full refresh of a variant in a render: did any shared value move? */
++  const checkEpoch = (S: Lean, ro: Any) => {
++    if (S.globals === null) { S.globals = globalsOf(S, ro); S.snap = S.globals.map((u) => copy(u.value)); S.epoch++; return; }
++    let moved = false; const G = S.globals, P = S.snap;
++    for (let i = 0; i < G.length; i++) { const v = G[i].value; if (!same(P[i], v)) { P[i] = copy(v); moved = true; if (L.why) { const n = G[i].node, k = `epoch ${G[i].name} ${G[i].type} ${n?.constructor?.type ?? n?.constructor?.name} g=${n?.groupNode?.name} upd=${n?.getUpdateType?.()} mat=${ro.material.type}:${ro.material.name} obj=${ro.object.name} v=${JSON.stringify(v?.toArray?.() ?? v)?.slice(0, 60)}`; L.why[k] = (L.why[k] ?? 0) + 1; } } }
++    if (moved) { S.epoch++; L.stats.epochs++; }
++  };
++  const geoVersion = (ro: Any, attrs: Any[]) => { let v = 0; for (let i = 0; i < attrs.length; i++) v += versionOf(attrs[i]); const ix = ro.getIndex(); return ix ? v + ix.version : v; };
++
++  const record = (ro: Any, state: Any, S: Lean) => {
++    let r = recOf.get(ro); const o = ro.object, attrs = ro.getAttributes(), groups = ro.getBindings();
++    if (!r || r.groups !== groups || r.state !== state) {
++      const tex: Any[] = []; for (const g of groups) for (const b of g.bindings) if ((b.isSampledTexture || b.isSampler) && b.groupNode?.shared !== true) tex.push(b);
++      r = { state, epoch: 0, dispose: 0, m: new Float64Array(16), mat: [], attrs, geo: 0, tex, groups, inst: -1, count: 0, colorV: -1, dynamic: false }; recOf.set(ro, r);
++    }
++    r.epoch = S.epoch; r.dispose = R._attributes.disposeVersion; r.m.set(o.matrixWorld.elements); r.attrs = attrs; r.geo = geoVersion(ro, attrs); r.dynamic = attrs.some(isDynamic) || (o.isInstancedMesh === true && (isDynamic(o.instanceMatrix) || (o.instanceColor && isDynamic(o.instanceColor))));
++    for (let i = 0; i < S.mat.length; i++) { const v = read(ro.material, S.mat[i]); if (!same(r.mat[i], v) || r.mat.length <= i) r.mat[i] = copy(v); }
++    if (o.isInstancedMesh) { r.inst = o.instanceMatrix.version; r.count = o.count; r.colorV = o.instanceColor ? o.instanceColor.version : -1; }
++  };
++  const seen = new WeakMap<Any, [number, number]>();
++  /** an array that changed although its version did not would be missed once versions are trusted */
++  const audit = (ro: Any) => {
++    const o = ro.object, look = (n: string, a: Any) => {
++      const q = a?.isInterleavedBufferAttribute ? a.data : a, arr = q?.array; if (!arr?.length) return;
++      const w = new Uint32Array(arr.buffer, arr.byteOffset, arr.byteLength >> 2); let h = w.length; for (let i = 0; i < w.length; i++) h = Math.imul(h ^ w[i], 16777619);
++      const p = seen.get(q); if (p && p[0] === q.version && p[1] !== h) { let t = o; while (t.parent && !t.parent.isScene) t = t.parent; const k = `${t.name}/${o.name}:${n}`; L.audit!.set(k, (L.audit!.get(k) ?? 0) + 1); } seen.set(q, [q.version, h]);
++    };
++    for (const k in o.geometry.attributes) look(k, o.geometry.attributes[k]); if (o.isInstancedMesh) { look('instanceMatrix', o.instanceMatrix); look('instanceColor', o.instanceColor); }
++  };
++  const why = (k: string) => { if (L.why) L.why[k] = (L.why[k] ?? 0) + 1; return false; };
++  const unchanged = (ro: Any, r: Rec, S: Lean): boolean => {
++    if (!S.noneOk) return why('own unknown: ' + ro.material.type + ':' + ro.object.name.slice(0, 20) + (ro.object.isSkinnedMesh ? ' skinned' : ''));
++    if (L.audit) audit(ro);
++    if (r.dynamic && !L.trustVersions) return why('dynamic data');
++    const o = ro.object, e = o.matrixWorld.elements, m = r.m;
++    for (let i = 12; i < 16; i++) if (m[i] !== e[i]) return why('moved');
++    for (let i = 0; i < 12; i++) if (m[i] !== e[i]) return why('moved');
++    if (ro.getAttributes() === r.attrs && r.dispose !== R._attributes.disposeVersion) { // something was disposed: is it one of ours?
++      const A = R._attributes, ix = ro.getIndex(); for (const b of ro.getVertexBuffers()) if (!A.has(b)) return why('attribute disposed'); if (ix && !A.has(ix)) return why('attribute disposed'); r.dispose = A.disposeVersion;
++    }
++    if (ro.getAttributes() !== r.attrs || geoVersion(ro, r.attrs) !== r.geo) return why('geometry ' + ro.object.name.slice(0, 30) + ':' + ro.material.type);
++    for (let i = 0; i < S.mat.length; i++) if (!same(r.mat[i], read(ro.material, S.mat[i]))) return why('material value');
++    if (o.isInstancedMesh && (o.instanceMatrix.version !== r.inst || o.count > r.count || (o.instanceColor ? o.instanceColor.version : -1) !== r.colorV)) return why('instances');
++    for (let i = 0; i < r.tex.length; i++) { const b = r.tex[i], t = b.textureNode ? b.textureNode.value : b.texture; if (t !== b.texture || b.version !== t.version) return why('texture'); }
++    return true;
++  };
++
++  const proto = Object.getPrototypeOf(R)._renderObjectDirect as (...a: Any[]) => void;
++  /** bring one render object's values up to date; false = nothing of its own changed */
++  const prepare = (ro: Any): boolean => {
++    const nodes = R._nodes, bindings = R._bindings, state = ro.getNodeBuilderState(), render = nodes.nodeFrame.renderId, G = ro.getBindings();
++    let S = leanOf.get(state); if (!S) leanOf.set(state, S = classify(state));
++    const r = recOf.get(ro), fresh = r === undefined || r.state !== state || r.groups !== G;
++    if (S.render !== render) {
++      // shared work of this variant, each node and group once a render however many variants use it. `lr`: last render id
++      if (S.beforeShared.length) { const f = nodes.getNodeFrameForRender(ro); for (const n of S.beforeShared) f.updateBeforeNode(n); }
++      const frame = nodes.getNodeFrameForRender(ro), Q = S.shared;
++      for (let i = 0; i < Q.length; i++) { const n = Q[i]; if (n.lr !== render) { n.lr = render; frame.updateNode(n); } }
++      S.render = render; checkEpoch(S, ro);
++    }
++    if (fresh) bindings.getForRender(ro); // creates the buffers and bind groups of an object never drawn
++    for (let i = 0; i < G.length; i++) { const g = G[i]; if (g.lr !== render && g.bindings[0]?.groupNode?.shared === true) { g.lr = render; bindings._update(g, G); } }
++    if (!fresh && (r.epoch === S.epoch ? unchanged(ro, r, S) : why('epoch'))) { L.stats.none++; if (L.verify) L.verify(ro); return S.after; }
++    const frame = nodes.getNodeFrameForRender(ro);
++    if (S.before.length) { for (const n of S.before) frame.updateBeforeNode(n); nodes.getNodeFrameForRender(ro); }
++    if (fresh || r.dispose !== R._attributes.disposeVersion || ro.getAttributes() !== r.attrs || (r.dynamic && !L.trustVersions) || geoVersion(ro, r.attrs) !== r.geo) R._geometries.updateForRender(ro);
++    for (const n of S.own) frame.updateNode(n);
++    if (fresh) { bindings.updateForRender(ro); L.stats.full++; } else { L.stats.medium++; for (const g of G) if (g.bindings[0]?.groupNode?.shared !== true) bindings._update(g, G); }
++    record(ro, state, S);
++    return true;
++  };
++  L.prepare = prepare;
++  const direct = function (this: Any, object: Any, material: Any, scene: Any, camera: Any, lightsNode: Any, group: Any, clip: Any, passId: Any) {
++    if (!L.on || this._currentRenderBundle !== null) return proto.call(this, object, material, scene, camera, lightsNode, group, clip, passId);
++    const ro = this._objects.get(object, material, scene, camera, lightsNode, this._currentRenderContext, clip, passId);
++    ro.drawRange = object.geometry.drawRange; ro.group = group;
++    let after = true;
++    try { after = prepare(ro); } catch (e) { L.fail(e); this._nodes.updateBefore(ro); this._geometries.updateForRender(ro); this._nodes.updateForRender(ro); this._bindings.updateForRender(ro); } // this very draw takes three's full refresh
++    this._pipelines.updateForRender(ro);
++    if (this._pipelines.isReady(ro)) { this.backend.draw(ro, this.info); if (after) this._nodes.updateAfter(ro); L.drawn?.(ro, scene); }
++  };
++  R._renderObjectDirect = direct;
++
++  // one write per uniform buffer: small buffers go up from the first to the last changed value
++  const bu = R.backend.bindingUtils, ub = bu?.updateBinding;
++  if (bu && R.backend.isWebGPUBackend) bu.updateBinding = function (b: Any) {
++    const q = b.updateRanges;
++    if (L.on && b.isNodeUniformsGroup && q.length > 1 && b.byteLength <= 16384) { const a = q[0].start, z = q[q.length - 1]; b.clearUpdateRanges(); b.addUpdateRange(a, z.start + z.count - a); }
++    return ub.call(this, b);
++  };
++  // an attribute goes up when its version moved
++  const at = R._attributes, au = at.update;
++  at.update = function (a: Any, type: Any) {
++    if (L.on && L.trustVersions && a.usage === 35048) { const q = a.isInterleavedBufferAttribute ? a.data : a, d = this.has(q) ? this.get(q) : undefined; if (d && d.version !== undefined && d.version >= q.version) return; }
++    return au.call(this, a, type);
++  };
++  L.off = () => { delete R._renderObjectDirect; if (bu) delete bu.updateBinding; if (typeof build === 'function') nm.getForRender = build; delete at.update; };
++  return L;
++}
+diff --git a/src/render/recordedDraws.ts b/src/render/recordedDraws.ts
+new file mode 100644
+index 000000000..328b09a64
+--- /dev/null
++++ b/src/render/recordedDraws.ts
+@@ -0,0 +1,228 @@
++/**
++ * Recorded draws: an opaque object that has been drawn keeps its finished draw command (WebGPU: a render bundle of one
++ * draw) and later frames replay it, without three's scene walk, render-object lookup, sort and encoding for it.
++ *
++ * Why one bundle per draw and not three's BundleGroup: culling stays per object, a turning camera re-records nothing, and
++ * each replay runs at the object's own place in three's sorted list. (three replays its bundles in finishRender, after the
++ * transparent objects, which painted opaque walls over shop glass; and at equal depth the last draw wins.) The bundle only holds the command: matrices, materials and instance
++ * tables live in buffers that LeanDraw.prepare keeps current every frame, by value. Anything the command itself depends
++ * on (material, geometry, counts, pipeline, bind groups, buffers) is compared before each replay; on any difference the
++ * object goes through three's normal path that frame and is recorded again.
++ *
++ * On WebGL2 there are no bundles: the same list calls backend.draw directly. ?recorded=0 turns it off.
++ */
++/* eslint-disable @typescript-eslint/no-explicit-any */
++import * as THREE from 'three/webgpu';
++import type { LeanDraw } from './leanDraw';
++type Any = any;
++
++interface Rec { /** face side the pass's shared override material had for this object */ side: number; flags: Any[]; dyn: Any; ctx: Any; ro: Any; object: Any; entry: Entry; material: Any; matV: number; over: Any; geometry: Any; count: number; inst: number; start: number; range: number; receive: boolean; lights: Any; pipeline: Any; gpu: Any; groups: Any[]; attrs: Any; buffers: Any[]; dispose: number; bundle: Any; info: number[]; dead: boolean }
++interface Entry { object: Any; node: number; group: Any; recs: Map<Any, Rec>; /** what this part was last really drawn with, by pass: its shader is built */ drew: Map<Any, { m: Any; v: number; g: Any }>; /** the spheres the cached bounds came from, and values that tell if one was recomputed in place */ cull: Any; sort: Any; cr: number; cx: number; sr: number; sx: number; seen: number; /** the person or detailed building this part belongs to: drawn whole or not at all */ unit: Unit | null }
++interface Unit { root: Any; pass: number; broken: boolean }
++interface Flat { root: Any; dirty: boolean; nodes: Any[]; parent: number[]; vis: Uint8Array; /** last seen position, quaternion, scale and a sample of the world matrix */ trs: Float64Array; moved: Uint8Array; /** 1: has its own updateMatrixWorld (skinned mesh, camera); 2: below such a node */ own: Uint8Array; /** goes up when a node's world matrix is recomputed */ stamp: Uint32Array; /** per entry: world bounds for culling (x y z r), world centre for sorting (x y z) */ box: Float64Array; /** per entry: the stamp the bounds were made at, 0 = none */ at: Uint32Array; entries: Entry[]; other: { object: Any; node: number; group: Any }[] }
++
++export interface RecordedDraws { on: boolean; /** take every top-level object of a scene drawn with it, not only those added */ all: boolean; /** flat matrix updates */ matrices: boolean; /** engine's build budget: has this held-back building been shown whole? */ shown: (root: THREE.Object3D) => boolean; stats: { replayed: number; normal: number; recorded: number; late: number }; why: Record<string, number> | null; add(root: THREE.Object3D): void; off(): void }
++
++const RECORD_PER_FRAME = 24;
++const NO_CALL = THREE.Object3D.prototype as Any;
++
++export function installRecordedDraws(renderer: Any, lean: LeanDraw): RecordedDraws {
++  const R = renderer, B = R.backend, gpu = B.isWebGPUBackend === true;
++  const flats = new WeakMap<Any, Flat>(), entryOf = new WeakMap<Any, Entry>();
++  const D: RecordedDraws = { on: true, all: true, matrices: true, shown: () => true, stats: { replayed: 0, normal: 0, recorded: 0, late: 0 }, why: null, add: (root) => { if (flats.has(root)) return; const f: Flat = { root, dirty: true, nodes: [], parent: [], vis: new Uint8Array(0), trs: new Float64Array(0), moved: new Uint8Array(0), own: new Uint8Array(0), stamp: new Uint32Array(0), box: new Float64Array(0), at: new Uint32Array(0), entries: [], other: [] }; flats.set(root, f);
++    if ((root as Any).updateMatrixWorld === plain) root.updateMatrixWorld = function (force?: boolean) { if (!D.on || !D.matrices) return plain.call(this, force); if (f.dirty) build(f); matrices(f, force === true); }; }, off: () => undefined };
++  const no = (k: string) => { if (D.why) D.why[k] = (D.why[k] ?? 0) + 1; return false; };
++  let budget = 0, frame = -1, passes = 0;
++
++  const mark = new WeakMap<Any, Flat>();
++  const onTree = (e: Any) => { const f = mark.get(e.target); if (f) f.dirty = true; };
++  const build = (f: Flat) => {
++    for (const n of f.nodes) { n.removeEventListener('childadded', onTree); n.removeEventListener('childremoved', onTree); }
++    f.nodes = []; f.parent = []; f.entries = []; f.other = [];
++    const walk = (o: Any, up: number, group: Any, unit: Unit | null) => {
++      if (!unit && (o.name?.startsWith?.('character:') || o.userData?.whole)) unit = { root: o, pass: -1, broken: false };
++      if (o.isLight || o.isLOD || o.isSprite || o.isBatchedMesh || o.isClippingGroup || o.isBundleGroup || o.isLineLoop || o.occlusionTest) { f.other.push({ object: o, node: up, group }); return; }
++      const ix = f.nodes.length; f.nodes.push(o); f.parent.push(up); mark.set(o, f);
++      o.addEventListener('childadded', onTree); o.addEventListener('childremoved', onTree);
++      if (o.isGroup) group = o;
++      if (o.isMesh || o.isLine || o.isPoints) { let e = entryOf.get(o); if (!e) entryOf.set(o, e = { object: o, node: ix, group, recs: new Map(), drew: new Map(), cull: null, sort: null, cr: 0, cx: 0, sr: 0, sx: 0, seen: 0, unit: null }); e.node = ix; e.group = group; e.unit = unit; f.entries.push(e); }
++      for (const c of o.children) walk(c, ix, group, unit);
++    };
++    walk(f.root, -1, null, null); const n = f.nodes.length; f.vis = new Uint8Array(n); f.moved = new Uint8Array(n); f.trs = new Float64Array(n * 14).fill(NaN); f.own = new Uint8Array(n); f.stamp = new Uint32Array(n).fill(1); f.box = new Float64Array(f.entries.length * 7); f.at = new Uint32Array(f.entries.length); f.dirty = false;
++    for (let i = 0; i < n; i++) f.own[i] = f.parent[i] >= 0 && f.own[f.parent[i]] ? 2 : f.nodes[i] !== f.root && f.nodes[i].updateMatrixWorld !== plain ? 1 : 0;
++  };
++  /** three's updateMatrixWorld for a flattened tree: same results, but a node whose position, rotation, scale and parent
++   *  are as last frame keeps its matrices. The world-matrix sample catches code that moved a node and put it back. */
++  const plain = THREE.Object3D.prototype.updateMatrixWorld;
++  const matrices = (f: Flat, force: boolean) => {
++    const { nodes, parent, trs, moved, own } = f, top = f.root.parent;
++    for (let i = 0, k = 0; i < nodes.length; i++, k += 14) {
++      const o = nodes[i], up = parent[i] < 0 ? force : moved[parent[i]] === 1;
++      if (own[i] === 2) continue;
++      if (own[i] === 1) { o.updateMatrixWorld(up); continue; } // (its bounds are made afresh every pass)
++      const p = o.position, q = o.quaternion, s = o.scale, e = o.matrixWorld.elements; let ch = up || o.matrixWorldNeedsUpdate;
++      if (!ch && o.matrixAutoUpdate) ch = trs[k] !== p.x || trs[k + 1] !== p.y || trs[k + 2] !== p.z || trs[k + 3] !== q._x || trs[k + 4] !== q._y || trs[k + 5] !== q._z || trs[k + 6] !== q._w || trs[k + 7] !== s.x || trs[k + 8] !== s.y || trs[k + 9] !== s.z || o.pivot !== null;
++      if (!ch) ch = trs[k + 10] !== e[0] || trs[k + 11] !== e[12] || trs[k + 12] !== e[13] || trs[k + 13] !== e[14];
++      moved[i] = ch ? 1 : 0; if (!ch) continue; f.stamp[i]++;
++      if (o.matrixAutoUpdate) o.updateMatrix();
++      if (o.matrixWorldAutoUpdate === true) { const P = parent[i] < 0 ? top : nodes[parent[i]]; if (P) o.matrixWorld.multiplyMatrices(P.matrixWorld, o.matrix); else o.matrixWorld.copy(o.matrix); }
++      o.matrixWorldNeedsUpdate = false;
++      trs[k] = p.x; trs[k + 1] = p.y; trs[k + 2] = p.z; trs[k + 3] = q._x; trs[k + 4] = q._y; trs[k + 5] = q._z; trs[k + 6] = q._w; trs[k + 7] = s.x; trs[k + 8] = s.y; trs[k + 9] = s.z; trs[k + 10] = e[0]; trs[k + 11] = e[12]; trs[k + 12] = e[13]; trs[k + 13] = e[14];
++    }
++    for (const x of f.other) x.object.updateMatrixWorld(x.node < 0 ? force : moved[x.node] === 1);
++  };
++
++  /** pipeline state three only re-reads when an object is prepared: compared at every replay, so no needsUpdate is needed */
++  const flags = (m: Any): Any[] => [m.side, m.shadowSide, m.blending, m.depthTest, m.depthWrite, m.depthFunc, m.colorWrite, m.alphaTest, m.alphaToCoverage, m.polygonOffset, m.polygonOffsetFactor, m.polygonOffsetUnits, m.premultipliedAlpha, m.transparent, m.stencilWrite, m.wireframe];
++  const sameFlags = (f: Any[], m: Any) => f[0] === m.side && f[1] === m.shadowSide && f[2] === m.blending && f[3] === m.depthTest && f[4] === m.depthWrite && f[5] === m.depthFunc && f[6] === m.colorWrite && f[7] === m.alphaTest && f[8] === m.alphaToCoverage && f[9] === m.polygonOffset && f[10] === m.polygonOffsetFactor && f[11] === m.polygonOffsetUnits && f[12] === m.premultipliedAlpha && f[13] === m.transparent && f[14] === m.stencilWrite && f[15] === m.wireframe;
++  const instances = (o: Any, g: Any) => (g.isInstancedBufferGeometry === true ? g.instanceCount : o.count ?? 1);
++  const valid = (r: Rec, o: Any, over: Any): boolean => {
++    const g = o.geometry;
++    if (r.dead || o.material !== r.material || r.material.version !== r.matV) return no('material');
++    if (!sameFlags(r.flags, r.material)) return no('material flags');
++    if (g !== r.geometry || instances(o, g) !== r.inst || g.drawRange.start !== r.start || g.drawRange.count !== r.range) return no('geometry');
++    if (r.over !== over || (over === null && r.receive !== o.receiveShadow)) return no('pass'); // depth-only draws clear receiveShadow while they draw
++    for (const k in r.attrs) if (g.attributes[k] !== r.attrs[k]) return no('attributes');
++    return true;
++  };
++
++  const base = THREE.StandardDrawingPipeline.prototype as Any, _v = new THREE.Vector4(), _s = new THREE.Sphere(), _planes = new Float64Array(24), PLAIN_CULL = (THREE.Mesh.prototype as Any).intersectsFrustum;
++  class Lane extends THREE.StandardDrawingPipeline {
++    scene: Any = null;
++    /** three's own list and order; items are pooled, so the tag is always written */
++    override pushRenderItem(list: Any, object: Any, geometry: Any, material: Any, order: number, z: number, group: Any, clip: Any, rec: Rec | null = null) {
++      const n = list.opaque.length, t = list.transparent.length; (base.pushRenderItem as Any).call(this, list, object, geometry, material, order, z, group, clip);
++      if (list.opaque.length > n) list.opaque[n].rec = rec; else if (list.transparent.length > t) list.transparent[t].rec = null;
++    }
++    override project(object: Any, camera: Any, groupOrder: number, list: Any, clip: Any) {
++      if (object.isScene) this.scene = object;
++      let f = D.on && lean.on && (this as Any)._bundleDepth === 0 && !camera.isArrayCamera ? flats.get(object) : undefined;
++      if (!f && D.on && D.all && lean.on && object.parent !== null && object.parent === this.scene && !camera.isArrayCamera && !(object.isLight || object.isCamera || object.isSprite || object.isLOD)) { D.add(object); f = flats.get(object); }
++      if (!f) return base.project.call(this, object, camera, groupOrder, list, clip);
++      if (f.dirty) build(f);
++      const { nodes, parent, vis, entries } = f, ctx = R._currentRenderContext, over = this.scene?.overrideMaterial ?? null, shadow = over?.isShadowPassMaterial === true, frustum = (this as Any)._frustum, P = (this as Any)._projScreenMatrix, layers = camera.layers;
++      for (let i = 0; i < nodes.length; i++) vis[i] = nodes[i].visible && (parent[i] < 0 || vis[parent[i]]) ? 1 : 0;
++      // a group's renderOrder only counts when the group itself is on the camera's layers, as in three
++      const orderOf = (g: Any) => (g && g.layers.test(layers) ? g.renderOrder : 0);
++      for (const x of f.other) if (x.node < 0 || vis[x.node]) base.project.call(this, x.object, camera, x.group ? orderOf(x.group) : groupOrder, list, clip);
++      const { own, stamp, box, at } = f, E = P.elements, F = _planes; for (let i = 0; i < 6; i++) { const q = frustum.planes[i], n = q.normal; F[i * 4] = n.x; F[i * 4 + 1] = n.y; F[i * 4 + 2] = n.z; F[i * 4 + 3] = q.constant; }
++      const pass = ++passes, mine = list.opaque.length;
++      for (let i = 0; i < entries.length; i++) {
++        const e = entries[i], o = e.object, unit = e.unit; if (unit && unit.pass !== pass) { unit.pass = pass; unit.broken = false; }
++        if (vis[e.node] === 0 || !o.layers.test(layers)) continue;
++        if (shadow && !o.castShadow) continue; // three's shadow pass skips these at draw time
++        const m = o.material, g = o.geometry, order = e.group ? orderOf(e.group) : groupOrder, k = i * 7;
++        if (o.intersectsFrustum !== PLAIN_CULL) { // its own culling rule: ask it, as three does
++          if (o.frustumCulled && !o.intersectsFrustum(frustum)) continue;
++          if (g.boundingSphere === null) g.computeBoundingSphere();
++          _v.copy(g.boundingSphere.center as Any).applyMatrix4(o.matrixWorld).applyMatrix4(P);
++        } else {
++          // world bounds are kept until the object's matrix or its spheres change; the sums are three's, term for term
++          let cs = o.boundingSphere; if (cs === null && o.frustumCulled) { o.computeBoundingSphere(); cs = o.boundingSphere; }
++          if (g.boundingSphere === null) g.computeBoundingSphere();
++          const ss = g.boundingSphere; if (!cs) cs = ss;
++          const st = own[e.node] === 0 && D.matrices ? stamp[e.node] : 0;
++          if (st === 0 || at[i] !== st || e.cull !== cs || e.cr !== cs.radius || e.cx !== cs.center.x || e.sort !== ss || e.sr !== ss.radius || e.sx !== ss.center.x) {
++            _s.copy(cs).applyMatrix4(o.matrixWorld); box[k] = _s.center.x; box[k + 1] = _s.center.y; box[k + 2] = _s.center.z; box[k + 3] = _s.radius;
++            _v.copy(ss.center).applyMatrix4(o.matrixWorld); box[k + 4] = _v.x; box[k + 5] = _v.y; box[k + 6] = _v.z; // (world matrices are affine: w stays 1)
++            at[i] = st; e.cull = cs; e.cr = cs.radius; e.cx = cs.center.x; e.sort = ss; e.sr = ss.radius; e.sx = ss.center.x;
++          }
++          if (o.frustumCulled) {
++            const x = box[k], y = box[k + 1], z = box[k + 2], nr = -box[k + 3];
++            if (F[0] * x + F[1] * y + F[2] * z + F[3] < nr || F[4] * x + F[5] * y + F[6] * z + F[7] < nr || F[8] * x + F[9] * y + F[10] * z + F[11] < nr || F[12] * x + F[13] * y + F[14] * z + F[15] < nr || F[16] * x + F[17] * y + F[18] * z + F[19] < nr || F[20] * x + F[21] * y + F[22] * z + F[23] < nr) continue;
++          }
++          _v.z = E[2] * box[k + 4] + E[6] * box[k + 5] + E[10] * box[k + 6] + E[14] * 1;
++        }
++        if (Array.isArray(m)) { if (unit) unit.broken = true; for (const q of g.groups) { const gm = m[q.materialIndex]; if (gm?.visible) (this as Any).pushRenderItem(list, o, g, gm, order, _v.z, q, clip); } continue; }
++        if (!m.visible) continue;
++        const r = e.recs.get(over ?? ctx);
++        if (r !== undefined) { if (r.ctx === ctx && valid(r, o, over)) { this.pushRenderItem(list, o, g, m, order, _v.z, null, clip, r); continue; } e.recs.delete(over ?? ctx); }
++        D.stats.normal++;
++        if (unit) { const w = e.drew.get(over ?? ctx); if (w === undefined || w.m !== m || w.v !== m.version || w.g !== g) unit.broken = true; } // a see-through part that has been drawn is no reason to hold the rest
++        (this as Any).pushRenderItem(list, o, g, m, order, _v.z, null, clip);
++      }
++      // engine's build budget leaves a person out whole while any part waits for its shader: replaying the other parts
++      // would show a body without a head. One part on the normal path sends the whole unit there
++      const Q = list.opaque; for (let i = mine; i < Q.length; i++) if (Q[i].rec?.entry.unit?.broken) { Q[i].rec = null; D.stats.normal++; }
++    }
++  }
++
++  /** a normally drawn object: keep its command */
++  lean.drawn = (ro, scene) => {
++    const o = ro.object, e = entryOf.get(o); if (e === undefined || !D.on) return;
++    const m = o.material, ctx = ro.context, over = scene.overrideMaterial ?? null;
++    if (e.unit) { const w = e.drew.get(over ?? ctx); if (w) { w.m = m; w.v = m.version; w.g = o.geometry; } else e.drew.set(over ?? ctx, { m, v: m.version, g: o.geometry }); }
++    const skip = (k: string) => { if (D.why) { const n = `normal: ${k} ${o.name}`; D.why[n] = (D.why[n] ?? 0) + 1; } };
++    if (Array.isArray(m) || ro.group || m.transparent || m.transmission > 0 || m.transmissionNode || m.backdropNode || m.stencilWrite || m.blending === THREE.CustomBlending) return skip(m.transparent ? 'see-through' : 'kind');
++    if (over !== null && over !== ro.material) return skip('own material in an override pass');
++    if (over === null && m !== ro.material) return skip('material');
++    if (Object.hasOwn(o, 'onBeforeShadow') || Object.hasOwn(o, 'onAfterShadow') || ro.clippingContext?.unionClippingCount > 0) return skip('callback'); // draw callbacks are called by the replay, shadow ones are not
++    if (e.recs.has(over ?? ctx)) return skip('has a record');
++    if (e.unit?.root.userData.whole && !D.shown(e.unit.root)) return skip('building held back');
++    if (++e.seen < 4) return skip('new'); // one-off renders and passers-by are not worth a record
++    const f = R.info.frame; if (f !== frame) { frame = f; budget = RECORD_PER_FRAME; } if (budget-- <= 0) return skip('budget');
++    const g = o.geometry, info: number[] = [], A = R._attributes, G = ro.getBindings(); let bundle: Any = null;
++    const note = { update: (_o: Any, n: number, k: number) => { info.push(n, k); } };
++    if (gpu) { const key = {}; B.beginBundle(ctx); try { B.draw(ro, note); } finally { B.finishBundle(ctx, key); } bundle = B.get(key).bundleGPU; if (!info.length) return; }
++    const attrs: Any = {}; for (const k in g.attributes) attrs[k] = g.attributes[k];
++    const r: Rec = { side: ro.material.side, flags: flags(m), dyn: over !== null ? R.contextNode.id : ro.getDynamicCacheKey(), ctx, ro, object: o, entry: e, material: m, matV: m.version, over, geometry: g, count: 0, inst: instances(o, g), start: g.drawRange.start, range: g.drawRange.count, receive: o.receiveShadow, lights: ro.lightsNode, pipeline: ro.pipeline, gpu: B.get(ro.pipeline).pipeline, groups: G.map((x: Any) => B.get(x).group), attrs, buffers: [...ro.getVertexBuffers(), ro.getIndex()].map((a: Any) => (a ? B.get(a).buffer : null)), dispose: A.disposeVersion, bundle, info, dead: false };
++    const od = ro.onDispose; ro.onDispose = () => { r.dead = true; no('disposed'); if (e.recs.get(over ?? ctx) === r) e.recs.delete(over ?? ctx); od?.(); };
++    e.recs.set(over ?? ctx, r); D.stats.recorded++; if (D.why) no(`rec ctx${e.recs.size}`);
++  };
++
++  const usable = (r: Rec, lights: Any): boolean => {
++    const ro = r.ro, G = ro.getBindings();
++    if (r.dead || ro.lightsNode !== lights) return no('lights');
++    if (ro.pipeline !== r.pipeline) return no('pipeline');
++    for (let i = 0; i < G.length; i++) if (B.get(G[i]).group !== r.groups[i]) return no('bind group');
++    if (r.dispose !== R._attributes.disposeVersion) { const V = [...ro.getVertexBuffers(), ro.getIndex()]; for (let i = 0; i < V.length; i++) if (V[i] && (!R._attributes.has(V[i]) || B.get(V[i]).buffer !== r.buffers[i])) return no('buffer'); r.dispose = R._attributes.disposeVersion; }
++    return true;
++  };
++  /** one record at its place in the pass; false = it must go three's way */
++  const replay = (r: Rec, out: Any[], lights: Any, scene: Any, camera: Any, render: number): boolean => {
++    const ro = r.ro, o = r.object, st = ro.getNodeBuilderState(), m = r.material; ro.camera = camera;
++    // per variant and per material once a render: light setup, fog or environment changed; blending, side, depth flags changed
++    if (r.over === null && st.lrKey !== render) { st.lrKey = render; st.lrDyn = ro.getDynamicCacheKey(); }
++    if (r.over !== null ? R.contextNode.id !== r.dyn : r.dyn !== st.lrDyn && r.dyn !== ro.getDynamicCacheKey()) return no('variant');
++    if (r.dead || ro.lightsNode !== lights) return no('lights');
++    // where three calls them: before the object's values are read, and once it is in the pass
++    if (o.onBeforeRender !== NO_CALL.onBeforeRender) o.onBeforeRender(R, scene, camera, r.geometry, m, null);
++    const after = lean.prepare(ro);
++    if (r.over === null && m.lr !== render) { m.lr = render; R._pipelines.updateForRender(ro); }
++    if (!usable(r, lights)) return false;
++    if (gpu) { out.push(r.bundle); for (let k = 0; k < r.info.length; k += 2) R.info.update(o, r.info[k], r.info[k + 1]); }
++    // WebGL2 reads face side from the material as it draws, and a shadow pass's one material is set per object: a bundle has it built in
++    else if (r.over === null) B.draw(ro, R.info);
++    else { const x = r.over, side = x.side, tr = x.transparent; x.side = r.side; x.transparent = false; B.draw(ro, R.info); x.side = side; x.transparent = tr; }
++    if (after) R._nodes.updateAfter(ro);
++    if (o.onAfterRender !== NO_CALL.onAfterRender) o.onAfterRender(R, scene, camera, r.geometry, m, null);
++    return true;
++  };
++  const prev = R.drawingPipeline, objects = R._renderObjects as (...a: Any[]) => void;
++  R.drawingPipeline = new Lane();
++  /** three's loop over a sorted list, with neighbouring records replayed together. The order is three's own: surfaces at
++   *  the same depth are decided by who draws last, so replaying everything first changed pixels */
++  R._renderObjects = function (list: Any[], camera: Any, scene: Any, lights: Any, passId: Any = null) {
++    const off = !D.on || !lean.on || passId !== null || this._currentRenderBundle !== null || this._handleObjectFunction !== this._renderObjectDirect; // compileAsync has its own function
++    if (off) { objects.call(this, list, camera, scene, lights, passId); return; }
++    const ctx = this._currentRenderContext, render = this._nodes.nodeFrame.renderId, out: Any[] = [];
++    const flush = () => { if (!out.length) return; const d = B.get(ctx); d.currentPass.executeBundles(out); d.currentSets = { attributes: {}, bindingGroups: [], pipeline: null, index: null }; out.length = 0; }; // replay clears the pass's bindings
++    // three hands passes with the same scene and camera (Ultra's normals pre-pass, inside the colour pass) one list and
++    // re-fills its items while we walk them: keep this pass's records, and never replay one made for another pass
++    const recs: (Rec | null)[] = new Array(list.length); for (let i = 0; i < list.length; i++) { const q = list[i].rec; recs[i] = q && q.object === list[i].object && q.ctx === ctx ? q : null; } // (the sky goes into a pooled item without a tag of its own)
++    let bad: Set<Unit> | null = null; // before anything draws: a part that lost its record takes its whole person along
++    for (const rec of recs) if (rec?.entry.unit && (rec.dead || rec.ro.lightsNode !== lights || rec.ro.pipeline !== rec.pipeline)) (bad ??= new Set()).add(rec.entry.unit);
++    for (let i = 0; i < list.length; i++) {
++      const it = list[i], q = recs[i] ?? null, r: Rec | null = q?.object === it.object ? q : null;
++      let done = false;
++      if (r && lean.on && !(bad && r.entry.unit && bad.has(r.entry.unit))) try { done = replay(r, out, lights, scene, camera, render); } catch (e) { lean.fail(e); }
++      if (done) { D.stats.replayed++; continue; }
++      if (r) { r.entry.recs.delete(r.over ?? ctx); D.stats.late++; }
++      flush();
++      this._currentRenderObjectFunction(it.object, scene, camera, it.geometry, it.material, it.group, lights, it.clippingContext, passId);
++    }
++    flush();
++  };
++  D.off = () => { D.on = false; lean.drawn = null; delete R._renderObjects; R.drawingPipeline = prev; };
++  return D;
++}
+diff --git a/tests/flatMatrices.test.ts b/tests/flatMatrices.test.ts
+new file mode 100644
+index 000000000..7b8907f31
+--- /dev/null
++++ b/tests/flatMatrices.test.ts
+@@ -0,0 +1,30 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import * as THREE from 'three/webgpu';
++import { installRecordedDraws } from '../src/render/recordedDraws';
++
++/** The lane's flat matrix pass must give three's own world matrices, bit for bit, whatever the tree does. */
++test('flat matrix updates equal updateMatrixWorld', () => {
++  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, pick = (n: number) => Math.floor(rnd() * n);
++  const make = () => { const root = new THREE.Group(), all: THREE.Object3D[] = [root]; return { root, all }; };
++  const a = make(), b = make(), sa = new THREE.Scene(), sb = new THREE.Scene(); sa.add(a.root); sb.add(b.root);
++  const fake = { backend: { beginRender() { /* */ } }, drawingPipeline: null, info: { frame: 0 } };
++  const D = installRecordedDraws(fake, { on: true, drawn: null } as never); D.add(a.root);
++  const both = (f: (t: typeof a) => void) => { const s = seed; f(a); seed = s; f(b); };
++  const kinds = [() => new THREE.Group(), () => new THREE.Mesh(), () => new THREE.Object3D(), () => new THREE.PointLight(), () => new THREE.PerspectiveCamera(), () => new THREE.SkinnedMesh()];
++  for (let step = 0; step < 1500; step++) {
++    both((t) => {
++      const k = pick(12), o = t.all[pick(t.all.length)];
++      if (k < 3 && t.all.length < 160) { const c = kinds[pick(kinds.length)](); c.position.set(rnd(), rnd(), rnd()); o.add(c); t.all.push(c); }
++      else if (k < 6) o.position.x += rnd();
++      else if (k === 6) o.rotation.y = rnd();
++      else if (k === 7) o.scale.setScalar(0.5 + rnd());
++      else if (k === 8) { o.matrixAutoUpdate = !o.matrixAutoUpdate; o.matrix.makeTranslation(rnd(), 0, 0); o.matrixWorldNeedsUpdate = true; }
++      else if (k === 9) { const x = o.position.x; o.position.x += 3; o.updateMatrixWorld(true); o.position.x = x; } // moved and put back
++      else if (k === 10) { const p = t.all[pick(t.all.length)]; let up: THREE.Object3D | null = p; while (up && up !== o) up = up.parent; if (!up && o !== t.root) p.add(o); } // reparent
++      else o.updateWorldMatrix(true, false);
++    });
++    sa.updateMatrixWorld(); sb.updateMatrixWorld();
++    for (let i = 0; i < a.all.length; i++) assert.deepEqual(a.all[i].matrixWorld.elements, b.all[i].matrixWorld.elements, `step ${step}, object ${i} ${a.all[i].type}`);
++  }
++});
+diff --git a/tests/laneLists.test.ts b/tests/laneLists.test.ts
+new file mode 100644
+index 000000000..c4f61d990
+--- /dev/null
++++ b/tests/laneLists.test.ts
+@@ -0,0 +1,40 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import * as THREE from 'three/webgpu';
++import { installRecordedDraws } from '../src/render/recordedDraws';
++
++/** The lane's scene walk must fill three's lists exactly as three's own walk does: same objects, order values and depths. */
++test('scene walk with kept bounds equals the standard drawing pipeline', () => {
++  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, pick = (n: number) => Math.floor(rnd() * n);
++  type Row = [number, number, number, number, number];
++  const list = () => { const rows: Row[] = []; const l = { opaque: [] as object[], transparent: [] as object[], rows, begin() { /* */ }, finish() { /* */ }, pushLight() { /* */ },
++    push(o: THREE.Object3D, _g: unknown, m: THREE.Material, order: number, z: number) { rows.push([o.id, m.id, order, o.renderOrder, z]); (m.transparent ? l.transparent : l.opaque).push({}); } }; return l; };
++  const scene = new THREE.Scene(), all: THREE.Object3D[] = [], mats = [new THREE.MeshBasicMaterial(), new THREE.MeshBasicMaterial({ transparent: true }), new THREE.MeshBasicMaterial({ visible: false })];
++  const R = { backend: { beginRender() { /* */ } }, drawingPipeline: null as unknown, info: { frame: 0 }, sortObjects: true, _currentRenderContext: {} };
++  const D = installRecordedDraws(R, { on: true, drawn: null } as never), lane = R.drawingPipeline as InstanceType<typeof THREE.StandardDrawingPipeline>, std = new THREE.StandardDrawingPipeline();
++  for (const p of [lane, std]) p.renderer = R as never; void D;
++  const geos = [new THREE.BoxGeometry(1, 2, 1), new THREE.SphereGeometry(0.7), new THREE.PlaneGeometry(3, 1).translate(2, 0, 0)];
++  const cam = new THREE.PerspectiveCamera(60, 1.7, 0.1, 60); let total = 0, culled = 0;
++  for (let step = 0; step < 900; step++) {
++    const k = pick(14), o = all[pick(Math.max(1, all.length))];
++    if (k < 4 && all.length < 220) {
++      const g = geos[pick(3)], m = mats[pick(8) < 6 ? 0 : pick(3)], kind = pick(8);
++      const c: THREE.Object3D = kind === 0 ? new THREE.Group() : kind === 1 ? new THREE.InstancedMesh(g, m, 3) : kind === 2 ? new THREE.Mesh(g, [m]) : new THREE.Mesh(g, m);
++      if (c instanceof THREE.InstancedMesh) for (let i = 0; i < 3; i++) c.setMatrixAt(i, new THREE.Matrix4().makeTranslation(rnd() * 5, 0, 0));
++      if (kind === 0) c.renderOrder = pick(3); if (kind === 5) c.frustumCulled = false;
++      c.position.set(rnd() * 80 - 40, rnd() * 10 - 5, rnd() * 80 - 40); c.scale.setScalar(0.3 + rnd() * 2);
++      (o && pick(3) === 0 ? o : scene).add(c); all.push(c);
++    } else if (o) {
++      if (k < 6) o.position.x += rnd() * 4 - 2; else if (k === 6) o.rotation.set(rnd(), rnd(), 0); else if (k === 7) o.visible = !o.visible;
++      else if (k === 8) o.renderOrder = pick(3); else if (k === 9 && o instanceof THREE.Mesh) o.geometry = geos[pick(3)]; else if (k === 10) o.layers.set(pick(5) ? 0 : 3);
++      else if (k === 11 && o instanceof THREE.InstancedMesh) { o.setMatrixAt(0, new THREE.Matrix4().makeTranslation(rnd() * 20, 0, 0)); o.computeBoundingSphere(); }
++      else if (k === 12) { const g = geos[pick(3)]; g.boundingSphere = null; } else if (k === 13) o.frustumCulled = !o.frustumCulled;
++    }
++    cam.position.set(rnd() * 20 - 10, 2, rnd() * 20 - 10); cam.rotation.y = rnd() * 6; cam.updateMatrixWorld(true);
++    scene.updateMatrixWorld(); const out = [lane, std].map((p) => { const l = list(); p.begin(cam, {} as never); p.beginRenderList(l as never); p.project(scene, cam, 0, l as never, null as never); return l.rows; });
++    const key = (r: Row) => r.slice(0, 3).join(); // three sorts afterwards, ties by id: the filling order does not matter
++    for (const r of out) r.sort((x, y) => (key(x) < key(y) ? -1 : 1));
++    assert.deepEqual(out[0], out[1], `step ${step}`); total += out[1].length; culled += all.length - out[1].length;
++  }
++  assert.ok(total > 5000 && culled > 5000, `both drawn and culled objects were tested (${total}, ${culled})`);
++});
+diff --git a/tests/leanInternals.test.ts b/tests/leanInternals.test.ts
+new file mode 100644
+index 000000000..98e068dba
+--- /dev/null
++++ b/tests/leanInternals.test.ts
+@@ -0,0 +1,46 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createHash } from 'node:crypto';
++import { readFileSync } from 'node:fs';
++import { REVISION } from 'three/webgpu';
++import { LEAN_REVISION, leanFault } from '../src/render/leanDraw';
++
++/**
++ * src/render/leanDraw.ts and recordedDraws.ts replace some of three's internals at run time. They were written against
++ * these exact files. If this fails, three changed: re-read the named file against the overrides, repeat the exact picture
++ * comparison (docs/perf/RECORDED_DRAWS.md), and only then update the hash.
++ */
++const FILES: Record<string, string> = {
++  'renderers/common/Renderer.js': '4750ca9783cbb27c',
++  'renderers/common/RenderObject.js': 'd4ccf0f7456f97bd',
++  'renderers/common/RenderObjects.js': '54db3ca382d92c8f',
++  'renderers/common/RenderList.js': 'adcc5ece6ea07d11',
++  'renderers/common/StandardDrawingPipeline.js': 'afd0d3790b5b2fd4',
++  'renderers/common/Bindings.js': '96e8a398f5d05216',
++  'renderers/common/Attributes.js': '439a777d474a29de',
++  'renderers/common/Geometries.js': '6ec2aee73d876e97',
++  'renderers/common/Pipelines.js': '8e0211c2bb075ac3',
++  'renderers/common/UniformsGroup.js': '188f4e64e693ccfa',
++  'renderers/common/nodes/NodeManager.js': '26c79ce18dc58403',
++  'renderers/common/nodes/NodeBuilderState.js': '81c047a34d080b22',
++  'nodes/core/NodeFrame.js': '4048e1d55a262f3d',
++  'nodes/core/UniformNode.js': '76cd5f198a7392d8',
++  'nodes/accessors/ReferenceNode.js': 'd648b95d996960bd',
++  'nodes/accessors/MaterialReferenceNode.js': 'c9ea1771ddc8db6b',
++  'nodes/accessors/ModelNode.js': '98fdeb4ea5315a08',
++  'renderers/webgpu/WebGPUBackend.js': 'f854f39a7c74e7d2',
++  'renderers/webgpu/utils/WebGPUBindingUtils.js': '672012285ccdc7b7',
++  'core/Object3D.js': '5cd0ab0914f006ad',
++};
++test('three is the release the draw overrides were written for', () => {
++  assert.equal(REVISION, LEAN_REVISION);
++  const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { dependencies: Record<string, string> };
++  assert.match(pkg.dependencies.three, /^\d+\.\d+\.\d+$/, 'three must stay pinned to one exact version');
++});
++for (const [f, h] of Object.entries(FILES)) test(`three/${f} is unchanged`, () => {
++  assert.equal(createHash('sha256').update(readFileSync(new URL(`../node_modules/three/src/${f}`, import.meta.url))).digest('hex').slice(0, 16), h);
++});
++test('another release or a missing function keeps three\'s own path', () => {
++  assert.match(leanFault({}, '188') ?? '', /r188/);
++  assert.match(leanFault({}, LEAN_REVISION) ?? '', /renderer\._renderObjectDirect/);
++});
+diff --git a/tests/sharedList.test.ts b/tests/sharedList.test.ts
+new file mode 100644
+index 000000000..7056a9254
+--- /dev/null
++++ b/tests/sharedList.test.ts
+@@ -0,0 +1,45 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import * as THREE from 'three/webgpu';
++import { installRecordedDraws } from '../src/render/recordedDraws';
++
++/**
++ * Ultra draws the scene twice a frame with one scene and camera: a normals pre-pass runs inside the colour pass, and three
++ * gives both the same render list, re-filling its items while the outer pass still walks them. A command recorded for one
++ * pass must never be replayed in the other (their targets differ: WebGPU refuses the whole pass).
++ */
++/* eslint-disable @typescript-eslint/no-explicit-any */
++test('passes that share one render list replay only their own commands', () => {
++  const data = new WeakMap<object, any>(), get = (o: any) => { let d = data.get(o); if (!d) data.set(o, (d = {})); return d; };
++  const ctxs = { colour: { name: 'colour' } as any, normals: { name: 'normals' } as any }, ran: Record<string, number> = { colour: 0, normals: 0 }, normal: Record<string, number> = { colour: 0, normals: 0 };
++  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(60, 1, 0.1, 100), mat = new THREE.MeshBasicMaterial();
++  for (let i = 0; i < 12; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(), mat); m.position.set(i - 6, 0, -20); m.name = `m${i}`; scene.add(m); }
++  let recording: any = null, renderId = 0; const ros = new Map<string, any>(), pipeline = {}, state = {};
++  const R: any = {
++    info: { frame: 0, update() { /* */ } }, sortObjects: true, opaque: true, contextNode: { id: 1 }, _currentRenderBundle: null, _nodes: { nodeFrame: { renderId: 0 }, updateAfter() { /* */ } },
++    _attributes: { disposeVersion: 0, has: () => true }, _pipelines: { updateForRender() { /* */ } }, _renderObjectDirect() { /* */ }, _renderObjects() { throw new Error('the lane is off'); },
++    backend: { isWebGPUBackend: true, get, beginBundle(c: any) { recording = c; }, finishBundle(c: any, key: any) { assert.equal(recording, c); get(key).bundleGPU = { for: c.name }; recording = null; }, draw(ro: any, info: any) { info.update(ro.object, 36, 1); } },
++  };
++  R._handleObjectFunction = R._renderObjectDirect;
++  let nested: (() => void) | null = null;
++  const lean: any = { on: true, drawn: null, fail: (e: unknown) => { throw e; }, prepare: () => { const f = nested; nested = null; f?.(); return false; } };
++  const D = installRecordedDraws(R, lean), lane = R.drawingPipeline; lane.renderer = R;
++  const list: any = { items: [] as any[], n: 0, opaque: [] as any[], transparent: [] as any[], lightsNode: {}, begin() { this.n = 0; this.opaque.length = 0; this.transparent.length = 0; }, finish() { /* */ }, pushLight() { /* */ },
++    push(object: any, geometry: any, material: any, groupOrder: number, z: number, group: any, clippingContext: any) { const it = (this.items[this.n++] ??= {}); Object.assign(it, { object, geometry, material, groupOrder, z, group, clippingContext }); this.opaque.push(it); } };
++  const pass = (ctx: any, inner: (() => void) | null) => {
++    const was = [R._currentRenderContext, R._nodes.nodeFrame.renderId, R._currentRenderObjectFunction]; R._currentRenderContext = ctx; R._nodes.nodeFrame.renderId = ++renderId;
++    get(ctx).currentPass = { executeBundles(b: any[]) { for (const x of b) { assert.equal(x.for, ctx.name, 'a command from the other pass'); ran[ctx.name]++; } } };
++    lane.begin(cam, ctx); lane.beginRenderList(list); lane.project(scene, cam, 0, list, null); lane.finishRenderList(list);
++    R._currentRenderObjectFunction = (o: any) => {
++      const f = nested; nested = null; f?.(); normal[ctx.name]++;
++      const k = `${ctx.name}/${o.name}`, bind: any[] = [], ro = ros.get(k) ?? { object: o, material: mat, context: ctx, pipeline, lightsNode: list.lightsNode, group: null, clippingContext: null, getBindings: () => bind, getVertexBuffers: () => [], getIndex: () => null, getDynamicCacheKey: () => 1, getNodeBuilderState: () => state }; ros.set(k, ro);
++      lean.drawn(ro, scene);
++    };
++    nested = inner; R._renderObjects(list.opaque, cam, scene, list.lightsNode); nested = null;
++    [R._currentRenderContext, R._nodes.nodeFrame.renderId, R._currentRenderObjectFunction] = was;
++  };
++  cam.updateMatrixWorld(); scene.updateMatrixWorld();
++  for (let f = 0; f < 12; f++) { R.info.frame++; pass(ctxs.colour, () => pass(ctxs.normals, null)); }
++  assert.equal(D.stats.late, 0); assert.ok(ran.colour >= 60 && ran.normals >= 60, `both passes replayed (${ran.colour}, ${ran.normals})`);
++  assert.equal(ran.colour + normal.colour, 144, 'every object drawn in every colour pass'); assert.equal(ran.normals + normal.normals, 144, 'and in every pre-pass');
++});
+-- 
+2.43.0
+

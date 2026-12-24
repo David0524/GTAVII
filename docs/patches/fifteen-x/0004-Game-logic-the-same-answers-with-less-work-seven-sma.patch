@@ -1,0 +1,1076 @@
+From c709cd9134cd317428285b29c8d66074761a1713 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 12:19:41 +0000
+Subject: [PATCH 4/4] Game logic: the same answers with less work (seven small
+ savings, each tested against the old code)
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01H4ZSJ52TcBDp8z541BmvaN
+---
+ src/characters/crowd/CrowdRenderer.ts  | 25 +++++---
+ src/engine/viewRect.ts                 | 32 +++++++++
+ src/gameplay/health/Health.ts          |  4 ++
+ src/gameplay/index.ts                  | 26 +++++---
+ src/gameplay/integration/simAdapter.ts |  3 +
+ src/gameplay/police/ports.ts           |  4 ++
+ src/interiors/runtime/Interiors.ts     | 23 +++----
+ src/interiors/runtime/locate.ts        | 23 +++++++
+ src/main.ts                            |  5 +-
+ src/sim/index.ts                       |  6 +-
+ src/sim/network.ts                     | 28 +++++++-
+ src/sim/signals.ts                     | 67 +++++++++++++++----
+ tests/perfCrowdAgents.test.ts          | 88 +++++++++++++++++++++++++
+ tests/perfGreetable.test.ts            | 43 +++++++++++++
+ tests/perfHealth.test.ts               | 66 +++++++++++++++++++
+ tests/perfInteriorsWant.test.ts        | 89 ++++++++++++++++++++++++++
+ tests/perfSignals.test.ts              | 84 ++++++++++++++++++++++++
+ tests/perfTackle.test.ts               | 79 +++++++++++++++++++++++
+ tests/viewRect.test.ts                 | 26 ++++++++
+ 19 files changed, 675 insertions(+), 46 deletions(-)
+ create mode 100644 src/engine/viewRect.ts
+ create mode 100644 tests/perfCrowdAgents.test.ts
+ create mode 100644 tests/perfGreetable.test.ts
+ create mode 100644 tests/perfHealth.test.ts
+ create mode 100644 tests/perfInteriorsWant.test.ts
+ create mode 100644 tests/perfSignals.test.ts
+ create mode 100644 tests/perfTackle.test.ts
+ create mode 100644 tests/viewRect.test.ts
+
+diff --git a/src/characters/crowd/CrowdRenderer.ts b/src/characters/crowd/CrowdRenderer.ts
+index a950bbaed..7dfc4bb87 100644
+--- a/src/characters/crowd/CrowdRenderer.ts
++++ b/src/characters/crowd/CrowdRenderer.ts
+@@ -491,9 +491,9 @@ export class CrowdRenderer {
+     // variety: no two near peds within 20 m in the same outfit. The build seed came from the sim's variant alone, and
+     // two peds sharing a variant stood side by side in identical striped shirts (UI cutscene board 1)
+     const taken = new Set<string>();
+-    for (const [id, s] of this.agents) {
++    for (const s of this.agents.values()) {
+       if (s === st || !s.outfitSig || !(s.near || s.pending)) continue;
+-      const o = this.lastPos.get(id); if (o && Math.hypot(o[0] - a.x, o[1] - a.z) > 20) continue;
++      if (Math.hypot(s.lastX - a.x, s.lastZ - a.z) > 20) continue;
+       taken.add(s.outfitSig);
+     }
+     let seed = hash2(a.variant, 0xc0ffee), sig = CrowdRenderer.outfitSig(seed, a.archetype);
+@@ -575,7 +575,8 @@ export class CrowdRenderer {
+     this.stats.nearBuilds++;
+   }
+ 
+-  private lastPos = new Map<number, [number, number]>();
++  /** this frame's state per list entry (one agents lookup per agent per frame) */
++  private readonly frameStates: AgentState[] = [];
+   private readonly cp = new THREE.Vector3();
+   private readonly frustum = new THREE.Frustum();
+   private readonly pv = new THREE.Matrix4();
+@@ -654,6 +655,7 @@ export class CrowdRenderer {
+     // nearest agents get full characters
+     const nearCands = this.nearCands; nearCands.length = 0;
+     const sphere = this.sphere;
++    const states = this.frameStates; states.length = 0;
+     for (const a of list) {
+       let st = this.agents.get(a.id);
+       // the template this agent is meant to wear, chosen over the whole PLAN (stable while the pool fills from the worker);
+@@ -675,7 +677,7 @@ export class CrowdRenderer {
+       st.frame = frame;
+       if (dt > 0) { const k = Math.min(1, dt * 6); st.vx += ((a.x - st.lastX) / dt - st.vx) * k; st.vz += ((a.z - st.lastZ) / dt - st.vz) * k; }
+       st.lastX = a.x; st.lastZ = a.z;
+-      { const lp = this.lastPos.get(a.id); if (lp) { lp[0] = a.x; lp[1] = a.z; } else this.lastPos.set(a.id, [a.x, a.z]); }
++      states.push(st);
+       const d = cam ? Math.hypot(a.x - cp.x, a.z - cp.z) : 0;
+       st.d = d;
+       if (d <= this.q.nearR) nearCands.push(st);
+@@ -684,8 +686,9 @@ export class CrowdRenderer {
+     // (sorted in place, by distance; ties keep list order as before. Per-frame Set and candidate objects gone: setAgents p95)
+     nearCands.sort((x, y) => x.d! - y.d!);
+     for (let k = 0; k < Math.min(this.q.near, nearCands.length); k++) nearCands[k].nearFrame = frame;
++    let li = 0;
+     for (const a of list) {
+-      const st = this.agents.get(a.id)!;
++      const st = states[li++];
+       const T = this.templates[st.tpl];
+       const d = st.d!, isNear = st.nearFrame === frame;
+       // one frustum test per agent (it ran twice for every agent not culled by distance)
+@@ -776,12 +779,18 @@ export class CrowdRenderer {
+       l.mesh.visible = l.count > 0;
+       if (l.count) { draws++; tris += l.tris * l.count; if (l === t.lods[0]) midTris += l.tris * l.count; else farTris += l.tris * l.count; for (const at of l.attrs) { at.needsUpdate = true; at.clearUpdateRanges(); at.addUpdateRange(0, l.count * 4); } }
+     }
+-    for (const [id, st] of this.agents) if (st.frame !== frame) { st.near?.dispose(); this.agents.delete(id); this.lastPos.delete(id); }
++    states.length = 0; // (don't hold on to agents that leave)
+     const instDraws = draws; let nearDraws = 0, nearTris = 0, shadowDraws = 0;
+     for (const t of ready) for (const l of t.lods) if (l.count && l.mesh.castShadow) shadowDraws++;
+-    for (const st of this.agents.values()) if (st.near) { draws += st.near.stats.draws; tris += st.near.stats.tris; nearDraws += st.near.stats.draws; nearTris += st.near.stats.tris; }
++    // one walk: forget the agents that left the list, count the near ring's draws, triangles and heads. (Counted here, not on
++    // demand: a worker reply between two frames changes the near ring, and readers must see the frame's numbers)
+     const heads: Record<string, number> = {};
+-    for (const s of this.agents.values()) if (s.near) { const k = s.headId ? (s.headId.startsWith('ict_') ? 'ict' : 'rocketbox') : 'ours'; heads[k] = (heads[k] ?? 0) + 1; }
++    for (const [id, st] of this.agents) {
++      if (st.frame !== frame) { st.near?.dispose(); this.agents.delete(id); continue; }
++      if (!st.near) continue;
++      const ns = st.near.stats; draws += ns.draws; tris += ns.tris; nearDraws += ns.draws; nearTris += ns.tris;
++      const k = st.headId ? (st.headId.startsWith('ict_') ? 'ict' : 'rocketbox') : 'ours'; heads[k] = (heads[k] ?? 0) + 1;
++    }
+     Object.assign(this.stats, { cpuMs: performance.now() - t0, near, mid, far, culled, draws, tris, nearHeads: heads, instDraws, nearDraws, nearTris, shadowDraws, midTris, farTris, simplified: this.simplified, nearMs, p1Ms: tP1 - t0, p2Ms: tP2 - tP1, p3Ms: performance.now() - tP2 });
+   }
+ 
+diff --git a/src/engine/viewRect.ts b/src/engine/viewRect.ts
+new file mode 100644
+index 000000000..e7674376d
+--- /dev/null
++++ b/src/engine/viewRect.ts
+@@ -0,0 +1,32 @@
++/**
++ * The 3D view's on-screen rect without a layout read per call (UI projects several world points a frame, between its own
++ * DOM writes: each getBoundingClientRect there forced a fresh layout).
++ *
++ * Kept until something can have moved it: window or visual viewport resize or scroll, rotation, fullscreen, the canvas's
++ * own size, a class or style change on the body, #app or the canvas, or `invalidate()`. The rect includes transforms, and
++ * a menu scales the view behind it (theme.css body.u-menu .t74-view, eased over .28 s), so while a menu is up or anything
++ * is animating on the canvas it is read live, as before.
++ */
++export interface ViewRect { get(): { left: number; top: number; width: number; height: number }; invalidate(): void }
++export function viewRect(view: HTMLElement): ViewRect {
++  let kept: DOMRect | null = null;
++  const invalidate = () => { kept = null; };
++  const on = { capture: true, passive: true } as const;
++  for (const e of ['resize', 'scroll', 'orientationchange'] as const) window.addEventListener(e, invalidate, on);
++  document.addEventListener('fullscreenchange', invalidate, on);
++  for (const e of ['resize', 'scroll'] as const) window.visualViewport?.addEventListener(e, invalidate);
++  new ResizeObserver(invalidate).observe(view);
++  const mo = new MutationObserver(invalidate);
++  for (const el of [document.documentElement, document.body, view.parentElement, view]) if (el) mo.observe(el, { attributes: true, attributeFilter: ['class', 'style'] });
++  return {
++    invalidate,
++    get() {
++      const menu = document.body.classList.contains('u-menu'); // (asked each call: the observer reports after this task)
++      if (kept && !menu) return kept;
++      const r = view.getBoundingClientRect();
++      // getAnimations is read after the rect: that read is what starts the transition when the menu has just closed
++      kept = !menu && r.width > 0 && view.getAnimations?.().length === 0 ? r : null;
++      return r;
++    },
++  };
++}
+diff --git a/src/gameplay/health/Health.ts b/src/gameplay/health/Health.ts
+index 5c9ea2e33..9f394ba4c 100644
+--- a/src/gameplay/health/Health.ts
++++ b/src/gameplay/health/Health.ts
+@@ -152,6 +152,10 @@ export class HealthSystem extends Emitter<HealthEvents> {
+     for (const s of this.states.values()) {
+       if (s.dead) continue;
+       s.sinceDamage += dt;
++      // unhurt (nearly everyone on the street): every step below would leave them as they are
++      const w = s.wear;
++      if (s.hp === s.maxHp && s.penalty === 0 && s.regenCeiling <= 1 && !s.bleeds.length && !(s.burning > 0) && !(s.penaltyT > 0)
++        && !(w.head > 0 || w.torso > 0 || w.arm_l > 0 || w.arm_r > 0 || w.leg_l > 0 || w.leg_r > 0)) continue;
+       // bleeding
+       if (s.bleeds.length) {
+         for (const b of s.bleeds) b.age += dt;
+diff --git a/src/gameplay/index.ts b/src/gameplay/index.ts
+index 121a20739..e99ddc566 100644
+--- a/src/gameplay/index.ts
++++ b/src/gameplay/index.ts
+@@ -1126,7 +1126,7 @@ export class Gameplay {
+     if (p.child) { this.childPeds.add(p.id); return; }
+     this.healthSys.register(p.id, { maxHp: 70 });
+     const port = this.port;
+-    this.actors.set(p.id, { id: p.id, kind: 'ped', team: 'civilian', pos: () => { const q = port.ped(p.id); return q ? [q.x, q.y, q.z] : [p.x, p.y, p.z]; }, yaw: () => port.ped(p.id)?.yaw ?? 0, stance: () => 'stand' });
++    this.actors.set(p.id, { id: p.id, kind: 'ped', team: 'civilian', pos: () => { const q = port.at ? port.at(p.id) : port.ped(p.id); return q ? [q.x, q.y, q.z] : [p.x, p.y, p.z]; }, yaw: () => (port.at ? port.at(p.id) : port.ped(p.id))?.yaw ?? 0, stance: () => 'stand' });
+     this.melee.add(p.id, { pos: [p.x, p.y, p.z], yaw: p.yaw, weapon: this.reg.weapon('weapon.fists'), profile: { damage: 0.6, speed: 0.8, parryWindow: 0, dodgeIframes: 0, npc: true }, team: 'civilian' });
+   }
+ 
+@@ -2879,10 +2879,15 @@ export class Gameplay {
+     if (this.time - this.crowdCache.at >= 0.25 || this.crowdCache.at < 0) { this.crowdCache.v = this.crowdAt(this.player.position()); this.crowdCache.at = this.time; }
+     return this.crowdCache.v;
+   }
++  /** Living peds closer than r metres. */
++  private pedsWithin(x: number, z: number, r: number) {
++    if (this.port.countNear) return this.port.countNear(x, z, r);
++    let n = 0; for (const q of this.port.peds()) if (q.alive && Math.hypot(q.x - x, q.z - z) < r) n++;
++    return n;
++  }
+   crowdAt(pos: V3) {
+     if (!this.player) return 0;
+-    let n = 0; for (const q of this.port.peds()) if (q.alive && Math.hypot(q.x - pos[0], q.z - pos[2]) < 6) n++;
+-    return Math.min(1, n / 4) * (this.reg.lead(this.player.lead).crowdCover ?? 0.3);
++    return Math.min(1, this.pedsWithin(pos[0], pos[2], 6) / 4) * (this.reg.lead(this.player.lead).crowdCover ?? 0.3);
+   }
+   /** the car a shooter sits in (his rounds leave through it): the player's and his passenger gunner's */
+   private vehicleOfShooter(s: string): string | null {
+@@ -3551,8 +3556,11 @@ export class Gameplay {
+     const p = this.player.position(), peds = (this.simLike ?? (this.sim as unknown as SimLike | undefined))?.peds ?? [];
+     let best: (typeof peds)[number] | null = null, bd = r;
+     for (const q of peds) {
+-      if (this.childPeds.has(`ped:${q.id}`) || this.brawls.has(`brawl:${q.id}`) || ['dead', 'flee', 'down', 'cower', 'angry', 'fight'].includes(q.state)) continue;
+-      const d = Math.hypot(q.x - p[0], q.z - p[2]); if (d < bd) { bd = d; best = q; }
++      // distance first: the street is a few hundred peds and this runs every frame; the id strings are built only for the few in reach
++      const d = Math.hypot(q.x - p[0], q.z - p[2]); if (!(d < bd)) continue;
++      const s = q.state;
++      if (s === 'dead' || s === 'flee' || s === 'down' || s === 'cower' || s === 'angry' || s === 'fight' || this.childPeds.has(`ped:${q.id}`) || this.brawls.has(`brawl:${q.id}`)) continue;
++      bd = d; best = q;
+     }
+     return best;
+   }
+@@ -3828,11 +3836,12 @@ export class Gameplay {
+     let best: { id: string; dist: number; quarry: boolean } | null = null;
+     for (const a of this.actors.values()) {
+       if (a.id === this.player.id || a.kind === 'player') continue;
+-      const h = this.healthSys.state(a.id); if (!h || h.dead) continue;
+-      if (this.ai.agents.get(a.id)?.knockedOut || this.restrained.has(a.id)) continue;
++      // distance first: nearly every actor is out of reach, so the health and restraint lookups run for the few that aren't
+       const q = a.pos(), dx = q[0] - p[0], dz = q[2] - p[2], d = Math.hypot(dx, dz);
+       const ct = this.chaseTargets.get(a.id);
+       if (d > (ct ? Math.max(reach, ct.catchDistanceM) : reach)) continue;
++      const h = this.healthSys.state(a.id); if (!h || h.dead) continue;
++      if (this.ai.agents.get(a.id)?.knockedOut || this.restrained.has(a.id)) continue;
+       // facing: forward is (-sin yaw, -cos yaw)
+       const ang = Math.acos(Math.max(-1, Math.min(1, (-Math.sin(yaw) * dx - Math.cos(yaw) * dz) / Math.max(1e-6, d))));
+       if (ang > cone && d > 0.8) continue;
+@@ -3958,8 +3967,7 @@ export class Gameplay {
+   // ------------------------------------------------------------------ bodies
+   /** How long until passers-by find a body here (crowd within 25 m, light, indoors). */
+   private bodyDelay(x: number, z: number, indoors = false) {
+-    let n = 0; for (const q of this.port.peds()) if (q.alive && Math.hypot(q.x - x, q.z - z) < 25) n++;
+-    return discoveryDelay(Math.min(1, n / 8), this.light(x, z), indoors);
++    return discoveryDelay(Math.min(1, this.pedsWithin(x, z, 25) / 8), this.light(x, z), indoors);
+   }
+   private updateBodies() {
+     const carried = this.bodies.carried();
+diff --git a/src/gameplay/integration/simAdapter.ts b/src/gameplay/integration/simAdapter.ts
+index 5c9541f05..635ad4cec 100644
+--- a/src/gameplay/integration/simAdapter.ts
++++ b/src/gameplay/integration/simAdapter.ts
+@@ -93,6 +93,9 @@ export function simAgentPort(sim: SimLike): AgentPort {
+     // an id → ped map, rebuilt when the sim's array changes or every 50 ms: actor pos() calls this per ped per frame,
+     // and a linear find made aim targets and melee O(actors × peds)
+     ped: (id) => { const n = pedId(id); const p = byId().get(n); return p ? snap(p) : undefined; },
++    // position-only reads (actor pos()/yaw() run per ped per frame): the live view itself, no snapshot or id string
++    at: (id) => byId().get(pedId(id)),
++    countNear: (x, z, r) => { let n = 0; for (const p of sim.peds) if (p.state !== 'dead' && Math.hypot(p.x - x, p.z - z) < r) n++; return n; },
+     command: (id, c: AgentCommand) => {
+       const n = pedId(id);
+       switch (c.type) {
+diff --git a/src/gameplay/police/ports.ts b/src/gameplay/police/ports.ts
+index 667f80692..7068b4c76 100644
+--- a/src/gameplay/police/ports.ts
++++ b/src/gameplay/police/ports.ts
+@@ -15,6 +15,10 @@ export type AgentCommand =
+ export interface AgentPort {
+   peds(): Iterable<PedSnapshot>;
+   ped(id: string): PedSnapshot | undefined;
++  /** Where a ped is, without a snapshot: read it at once and don't keep or write it (it may be the sim's own live view). */
++  at?(id: string): Readonly<{ x: number; y: number; z: number; yaw: number }> | undefined;
++  /** How many living peds are closer than r metres (flat distance), without snapshots. */
++  countNear?(x: number, z: number, r: number): number;
+   command(id: string, c: AgentCommand): void;
+ }
+ 
+diff --git a/src/interiors/runtime/Interiors.ts b/src/interiors/runtime/Interiors.ts
+index 63fc15fcd..56d1d2ab3 100644
+--- a/src/interiors/runtime/Interiors.ts
++++ b/src/interiors/runtime/Interiors.ts
+@@ -35,7 +35,7 @@ export interface InteriorsOpts { quality: Quality; content: { interiors: unknown
+ export interface ShaftSpec { from: [number, number, number]; dir: [number, number, number]; length: number; box: { w: number; h: number }; color: [number, number, number]; density: number; sunGated: boolean; gate: () => number }
+ export interface PowerState { area: string; state: 'on' | 'dim' | 'off' }
+ 
+-import { pickCell, streamRank, type CellLike } from './locate';
++import { pickCell, WantList, type CellLike } from './locate';
+ const STREAM_IN = 30, STREAM_OUT = 48, MAX_LIVE = 24;
+ /** storefront LOD: prop models draw within this distance (m) of a unit's door; ?propnear= overrides (A/B boards) */
+ const PROP_NEAR = Number(globalThis.location ? new URLSearchParams(globalThis.location.search).get('propnear') ?? 20 : 20) || 20;
+@@ -60,6 +60,7 @@ export class Interiors {
+   index!: IndexFile;
+   private units = new Map<string, { b: BuildingIdx; u: UnitRec }>();
+   private byChunk = new Map<number, { b: BuildingIdx; u: UnitRec }[]>();
++  private readonly wanted = new WantList((i, j) => this.byChunk.get(ckey(i, j)), STREAM_IN);
+   private doorCache = new Map<number, DoorRec[]>();
+   private facadeByChunk = new Map<number, BuildingIdx[]>();
+   private live = new Map<string, Live>();
+@@ -106,6 +107,7 @@ export class Interiors {
+       const ci = Math.floor((u.ox + u.ux * u.door.t) / 200), cj = Math.floor((u.oz + u.uz * u.door.t) / 200);
+       const key = ckey(ci, cj); (this.byChunk.get(key) ?? this.byChunk.set(key, []).get(key)!).push({ b, u });
+     }
++    this.wanted.reset(); // (updates may have run since the index landed, before the chunks were filled)
+     const n = Math.max(1, Math.min(this.opts.workers ?? (this.opts.quality === 'low' ? 1 : 2), (navigator.hardwareConcurrency || 4) - 1));
+     for (let k = 0; k < n; k++) {
+       const wk = new Worker(new URL('../worker.ts', import.meta.url), { type: 'module' });
+@@ -147,20 +149,15 @@ export class Interiors {
+     this.clockMin = clock.minutes;
+     const now = performance.now();
+     // 1. stream: units whose door is within STREAM_IN of the player (nearby chunks only)
+-    const ci = Math.floor(player.x / 200), cj = Math.floor(player.z / 200);
+-    const want: { id: string; d: number }[] = [];
+-    for (let a = ci - 1; a <= ci + 1; a++) for (let c = cj - 1; c <= cj + 1; c++) for (const { b, u } of this.byChunk.get(ckey(a, c)) ?? []) {
+-      const dx = u.ox + u.ux * u.door.t - player.x, dz = u.oz + u.uz * u.door.t - player.z;
+-      const d = streamRank(u, b, player, Math.hypot(dx, dz));   // the unit the player stands in first; storeys that can't hold them out
+-      if (d < STREAM_IN) want.push({ id: u.id, d });
+-    }
+-    want.sort((p, q) => p.d - q.d);
+-    for (const w of want.slice(0, MAX_LIVE)) if (!this.live.has(w.id) && !this.pending.has(w.id) && !this.queue.includes(w.id)) this.queue.push(w.id);
++    const want = this.wanted.at(player);
++    for (let k = 0; k < want.length && k < MAX_LIVE; k++) { const w = want[k]; if (!this.live.has(w.id) && !this.pending.has(w.id) && !this.queue.includes(w.id)) this.queue.push(w.id); }
+     // drop queued items that went out of range (ensure()'d ones stay, first), keep nearest first
+     for (const [id, until] of this.ensured) if (until < now) this.ensured.delete(id);
+-    const rank = new Map<string, number>(); for (const w of want) rank.set(w.id, w.d);
+-    for (const id of this.ensured.keys()) if (!this.live.has(id)) rank.set(id, -1);
+-    this.queue = this.queue.filter((id) => rank.has(id)).sort((p, q) => rank.get(p)! - rank.get(q)!);
++    if (this.queue.length) {
++      const rank = new Map<string, number>(); for (const w of want) rank.set(w.id, w.d);
++      for (const id of this.ensured.keys()) if (!this.live.has(id)) rank.set(id, -1);
++      this.queue = this.queue.filter((id) => rank.has(id)).sort((p, q) => rank.get(p)! - rank.get(q)!);
++    }
+     this.pump();
+     // 2. unload far ones (never the one we're in)
+     const inside = this.inside(player.x, player.y, player.z);
+diff --git a/src/interiors/runtime/locate.ts b/src/interiors/runtime/locate.ts
+index 4eef1878f..2c1db9203 100644
+--- a/src/interiors/runtime/locate.ts
++++ b/src/interiors/runtime/locate.ts
+@@ -42,6 +42,29 @@ export function streamRank(u: UnitRec, b: { fh: number; top: number }, p: { x: n
+   if (inY && inFootprint(u, p.x, p.z)) return -1;
+   return inY ? doorDist : doorDist + 100;
+ }
++export interface Placed { b: { fh: number; top: number }; u: UnitRec }
++/**
++ * Units within `range` of the player by streamRank, nearest first, from the player's 200 m chunk and its neighbours.
++ * The answer depends on the player's exact position and on what `unitsAt` holds for those chunks (fixed once the index has
++ * loaded: call `reset` when it is filled), so while the player stands still the last list is returned: read-only.
++ */
++export class WantList {
++  private x = NaN; private y = NaN; private z = NaN; private list: readonly { id: string; d: number }[] = [];
++  constructor(private readonly unitsAt: (i: number, j: number) => readonly Placed[] | undefined, private readonly range: number) {}
++  reset() { this.x = NaN; }
++  at(p: { x: number; y: number; z: number }): readonly { id: string; d: number }[] {
++    if (p.x === this.x && p.y === this.y && p.z === this.z) return this.list; // (NaN never matches: worked out afresh)
++    const ci = Math.floor(p.x / 200), cj = Math.floor(p.z / 200), want: { id: string; d: number }[] = [];
++    for (let a = ci - 1; a <= ci + 1; a++) for (let c = cj - 1; c <= cj + 1; c++) for (const { b, u } of this.unitsAt(a, c) ?? []) {
++      const dx = u.ox + u.ux * u.door.t - p.x, dz = u.oz + u.uz * u.door.t - p.z;
++      const d = streamRank(u, b, p, Math.hypot(dx, dz));   // the unit the player stands in first; storeys that can't hold them out
++      if (d < this.range) want.push({ id: u.id, d });
++    }
++    want.sort((q, r) => q.d - r.d);
++    this.x = p.x; this.y = p.y; this.z = p.z; this.list = want;
++    return want;
++  }
++}
+ export interface CellLike { name: string; box: number[]; variant?: unknown; unit?: string }
+ /**
+  * Pick the cell containing a local point: never a variant (it duplicates its parent's volume), and when cells or
+diff --git a/src/main.ts b/src/main.ts
+index 210c79287..0395ce33f 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -6,6 +6,7 @@ import type { UiHost, StreetRec } from './shared/uiHost';
+ import { Emitter, type UiEvents } from './shared/uiEvents';
+ import { installVertexBufferGuard } from './render/vertexBuffers';
+ import { createRenderer, webglForced } from './engine/renderer';
++import { viewRect } from './engine/viewRect';
+ import { frameStateGuard } from './render/frameState';
+ import { installBuildBudget } from './render/buildBudget';
+ import { applyLoss, type LossPhase } from './engine/graphicsLoss';
+@@ -945,7 +946,9 @@ async function main() {
+     graphicsLost(`webgpu device lost (${i.reason})`);
+   });
+   let lastW = 0, lastH = 0, lastDpr = 0, lastFov = -1;
++  const viewBox = viewRect(view); // where the view is on screen (host.project)
+   const onResize = (force = false) => {
++    viewBox.invalidate();
+     const w = view.clientWidth || window.innerWidth, h = view.clientHeight || window.innerHeight;
+     const dpr = window.devicePixelRatio || 1, fov = settings.get('fov');
+     if (!force && w === lastW && h === lastH && dpr === lastDpr && fov === lastFov) return;
+@@ -1428,7 +1431,7 @@ async function main() {
+     get actors() { return chars ? (cineActors ??= charactersActors(chars as never, scene, { ground: surfaceAt })) : undefined; },
+     project: (x, y, z) => {
+       const v = new THREE.Vector3(x, y, z).project(camera); if (v.z > 1) return null;
+-      const r = view.getBoundingClientRect(); return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height };
++      const r = viewBox.get(); return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height };
+     },
+     // touch combat (UI TouchLayout reads it each frame): gameplay's verbs through UI's adapter once gameplay is up
+     // + crouch (UI 3e4291cd): the Crouch button shows in a stealth context or while crouched; photo waits for a photo objective
+diff --git a/src/sim/index.ts b/src/sim/index.ts
+index f2c207df0..69b5814fe 100644
+--- a/src/sim/index.ts
++++ b/src/sim/index.ts
+@@ -9,7 +9,7 @@ import { Rng, sampleAt, projectOnPoly, hyp, empty } from './geom';
+ import type { TrafficVehicleView } from '../shared/traffic';
+ import { heightAt, CURB_HEIGHT, loadTerrain, terrainLoaded } from '../shared/terrain';
+ import { edgeDistance } from '../shared/bounds';
+-import { buildSignalHeads, writeSignalStates, type SignalHead } from './signals';
++import { buildSignalHeads, SignalWriter, type SignalHead } from './signals';
+ export { SignalState, type SignalHead } from './signals';
+ import { JuncFlag, LinkKind, SpotKind, type LaneGraph, readLaneGraph } from './laneFormat';
+ import { AgentGrid, GQ, Network, Sig } from './network';
+@@ -586,6 +586,7 @@ export class Simulation {
+ 
+   // ---------------------------------------------------------------- traffic-signal heads (engine props)
+   private heads: SignalHead[] | null = null;
++  private signalWriter: SignalWriter | null = null;
+   /**
+    * Static list of signal heads to place (call after load): one vehicle head per signalised approach and a
+    * pedestrian WALK/DON'T WALK head at each crosswalk end. Use this, not the OSM POIs: it includes the
+@@ -595,7 +596,8 @@ export class Simulation {
+   /** Per-frame states, one byte per head (SignalState: 0 dark, 1 red, 2 yellow, 3 green, 4 DON'T WALK, 5 flashing, 6 WALK). */
+   signalStates(out?: Uint8Array): Uint8Array {
+     const h = this.signalHeads(); const o = out && out.length >= h.length ? out : new Uint8Array(h.length);
+-    writeSignalStates(this.core.net, h as SignalHead[], this.core.t, o); return o;
++    if (this.signalWriter?.net !== this.core.net) this.signalWriter = new SignalWriter(this.core.net, h);
++    this.signalWriter.write(this.core.t, o); return o;
+   }
+ 
+   // ---------------------------------------------------------------- street graph queries
+diff --git a/src/sim/network.ts b/src/sim/network.ts
+index 0f0fbc194..9344d2fa6 100644
+--- a/src/sim/network.ts
++++ b/src/sim/network.ts
+@@ -6,6 +6,14 @@ import { JuncFlag, LinkKind, RoadFlag, WalkKind, type LaneGraph } from './laneFo
+ 
+ export const enum Sig { Green = 0, Yellow = 1, Red = 2, None = 3 }
+ 
++/** A set of junctions that counts its changes, so a reader can tell cheaply that nothing changed. */
++export class DarkSet extends Set<number> {
++  version = 0;
++  override add(j: number) { if (!this.has(j)) this.version++; return super.add(j); }
++  override delete(j: number) { const had = super.delete(j); if (had) this.version++; return had; }
++  override clear() { if (this.size) this.version++; super.clear(); }
++}
++
+ export class Network {
+   readonly cum: Float32Array[];
+   readonly len: Float32Array;
+@@ -118,7 +126,7 @@ export class Network {
+   sidewalksNear(x: number, z: number, r: number, out: Set<number>) { cellsAround(this.walkCells, x, z, r, 25, out); return out; }
+ 
+   /** Junctions whose signals are unpowered (brownout): treated as all-way stops. */
+-  readonly dark = new Set<number>();
++  readonly dark = new DarkSet();
+   isSignal(j: number) { return j >= 0 && (this.g.junctions[j].flags & JuncFlag.Signal) !== 0 && !this.dark.has(j); }
+   /** Has signal hardware (even if currently dark from a brownout). */
+   isSignalled(j: number) { return j >= 0 && (this.g.junctions[j].flags & JuncFlag.Signal) !== 0; }
+@@ -134,6 +142,24 @@ export class Network {
+     if (d >= p.green && d < p.green + p.yellow) return Sig.Yellow;
+     return Sig.Red;
+   }
++  /**
++   * How long (s) phaseState and timeToGreen's green / not green for this phase, and `timeToGreen >= need`, keep the answers
++   * they give at t: time left in the cycle to the nearest of the instants where one of them can change. 0 when t is within
++   * `eps` of one (either side: rounding decides there) or the timing isn't finite. With no `need`, only the state's instants.
++   */
++  steadyFor(j: number, phase: number, t: number, eps: number, need?: number): number {
++    const J = this.g.junctions[j], c = J.cycle, p = J.phases[phase], st = this.phaseStart[j][phase];
++    const tau = (((t - J.offset) % c) + c) % c;
++    let left = Infinity;
++    for (let k = 0; k < (need === undefined ? 4 : 5); k++) {
++      // the cycle's wrap, green on, yellow on, red on, and the last moment with `need` seconds to go
++      const at = k === 0 ? 0 : k === 1 ? st : k === 2 ? st + p.green : k === 3 ? st + p.green + p.yellow : st - need!;
++      const d = (((at - tau) % c) + c) % c;
++      if (!(d > eps && d < c - eps)) return 0;
++      if (d < left) left = d;
++    }
++    return left;
++  }
+   /** Seconds until this phase next turns green (0 if green now). */
+   timeToGreen(j: number, phase: number, t: number): number {
+     const J = this.g.junctions[j];
+diff --git a/src/sim/signals.ts b/src/sim/signals.ts
+index 054c7a0cb..9f8295fa2 100644
+--- a/src/sim/signals.ts
++++ b/src/sim/signals.ts
+@@ -7,7 +7,7 @@
+  *
+  *  - `signalHeads()` is static (call once after load): one vehicle head per signalised approach arm and
+  *    one pedestrian head at each end of each signalised crosswalk.
+- *  - `signalStates(out)` fills a Uint8Array, one byte per head, each frame (pure function of sim time,
++ *  - `signalStates(out)` fills a Uint8Array, one byte per head, each frame (a function of sim time only,
+  *    so it can't drift from what the cars do). Brownouts (`setSignalPower`) read as dark.
+  */
+ import { hyp } from './geom';
+@@ -87,16 +87,59 @@ export function buildSignalHeads(net: Network): SignalHead[] {
+   return out;
+ }
+ 
+-export function writeSignalStates(net: Network, heads: SignalHead[], t: number, out: Uint8Array) {
+-  const g = net.g;
+-  for (const h of heads) {
+-    if (!net.isSignal(h.junction)) { out[h.index] = SignalState.Dark; continue; }
+-    const ph = g.junctions[h.junction].arms[h.arm].phase;
+-    const s = net.phaseState(h.junction, ph, t);
+-    if (h.kind === 'vehicle') { out[h.index] = s === Sig.Green ? SignalState.Green : s === Sig.Yellow ? SignalState.Yellow : SignalState.Red; continue; }
+-    if (s !== Sig.Red) { out[h.index] = SignalState.DontWalk; continue; }
+-    const cw = net.crosswalkOfJunctionArm.get(h.junction * 16 + h.arm)!;
+-    const cross = net.walkLen[cw] / PED_SPEED;
+-    out[h.index] = net.timeToGreen(h.junction, ph, t) >= cross + 2 ? SignalState.Walk : SignalState.DontWalkFlash;
++function headState(net: Network, h: SignalHead, t: number): SignalState {
++  if (!net.isSignal(h.junction)) return SignalState.Dark;
++  const ph = net.g.junctions[h.junction].arms[h.arm].phase;
++  const s = net.phaseState(h.junction, ph, t);
++  if (h.kind === 'vehicle') return s === Sig.Green ? SignalState.Green : s === Sig.Yellow ? SignalState.Yellow : SignalState.Red;
++  if (s !== Sig.Red) return SignalState.DontWalk;
++  return net.timeToGreen(h.junction, ph, t) >= clearance(net, h) ? SignalState.Walk : SignalState.DontWalkFlash;
++}
++/** seconds to green a walker needs to start across: the crossing plus 2 s */
++const clearance = (net: Network, h: SignalHead) => net.walkLen[net.crosswalkOfJunctionArm.get(h.junction * 16 + h.arm)!] / PED_SPEED + 2;
++
++/**
++ * Writes the state of every head, one byte each at its index. Between two changes of a junction's lights its heads keep
++ * their bytes, so each junction is worked out again only when its next change is due, when a brownout changes the dark
++ * set, or when time goes back. Around a change (within EPS, where rounding decides which side t falls on) it is worked
++ * out every call, so the bytes are always those of a full pass.
++ */
++export class SignalWriter {
++  private readonly state: Uint8Array;
++  private readonly groups: { heads: SignalHead[]; until: number }[] = [];
++  private t = NaN; private version = -1;
++  /** the earliest `until` of all groups */
++  private due = -Infinity;
++  constructor(readonly net: Network, heads: readonly SignalHead[]) {
++    const byJ = new Map<number, SignalHead[]>(); let n = 0;
++    for (const h of heads) { n = Math.max(n, h.index + 1); const l = byJ.get(h.junction); if (l) l.push(h); else byJ.set(h.junction, [h]); }
++    this.state = new Uint8Array(n);
++    for (const hs of byJ.values()) this.groups.push({ heads: hs, until: -Infinity });
++  }
++  /** `out` holds at least one byte per head. */
++  write(t: number, out: Uint8Array) {
++    const net = this.net, version = net.dark.version;
++    const all = version !== this.version || !(t >= this.t);
++    if (all || !(t < this.due)) {
++      const eps = Math.max(1e-6, Math.abs(t) * 1e-12);
++      let due = Infinity;
++      for (const g of this.groups) {
++        if (all || !(t < g.until)) this.refresh(g, t, eps);
++        if (!(g.until >= due)) due = g.until;
++      }
++      this.due = due; this.version = version;
++    }
++    this.t = t;
++    out.set(this.state);
++  }
++  private refresh(g: { heads: SignalHead[]; until: number }, t: number, eps: number) {
++    const net = this.net; let left = Infinity;
++    for (const h of g.heads) {
++      this.state[h.index] = headState(net, h, t);
++      if (!net.isSignal(h.junction)) continue; // dark until the dark set changes
++      const ph = net.g.junctions[h.junction].arms[h.arm].phase; if (ph < 0) continue; // no phase: never changes
++      left = Math.min(left, net.steadyFor(h.junction, ph, t, eps, h.kind === 'ped' ? clearance(net, h) : undefined));
++    }
++    g.until = left > 0 ? t + left - eps : t;
+   }
+ }
+diff --git a/tests/perfCrowdAgents.test.ts b/tests/perfCrowdAgents.test.ts
+new file mode 100644
+index 000000000..d95e7c947
+--- /dev/null
++++ b/tests/perfCrowdAgents.test.ts
+@@ -0,0 +1,88 @@
++/**
++ * CrowdRenderer.setAgents keeps each agent's position and near-ring numbers beside its state (no second lookup, no separate
++ * position map, one stats walk). Runs the real setAgents over a churning crowd with stand-in templates, characters and
++ * worker, and checks what it reports and requests against the original separate walks and position map.
++ */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import * as THREE from 'three/webgpu';
++import { CrowdRenderer } from '../src/characters/crowd/CrowdRenderer';
++import { hash2 } from '../src/characters/util/rng';
++
++const rand = (seed: number) => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
++const ARCH = ['npc.commuter', 'npc.beat_cop', 'worker_handcart', 'vendor', 'npc.tourist'];
++const KINDS = ['general', 'police', 'worker', 'vendor', 'general'];
++
++export function crowd(Cls: any) {
++  const log: string[] = [], posted: any[] = [];
++  const clip = (name: string, speed: number, k: number) => ({ name, speed, cycle: 1 + k * 0.1, frames: 10 + k });
++  const templates = Array.from({ length: 10 }, (_, index) => {
++    const clips = [clip('idle', 0, 1), clip('walk', 1.4, 2), clip('walk_slow', 0.9, 3), clip('run', 3.5, 4), clip('talk', 0, 5)];
++    const lod = (tris: number) => ({ mesh: { visible: false, castShadow: tris > 2000 }, geo: { instanceCount: 0 }, attrs: [0, 1, 2, 3].map(() => new THREE.InstancedBufferAttribute(new Float32Array(400), 4)), count: 0, tris });
++    return { index, kind: KINDS[index % 5], bucket: `${KINDS[index % 5]}|m`, clips, frameBase: index * 100, clipOff: [0, 10, 20, 30, 40], clipIdx: new Map(clips.map((c, i) => [c.name, i])), lods: [lod(3000), lod(300)], outfit: {}, height: 1.7 };
++  });
++  const r = Object.assign(Object.create(Cls.prototype), {
++    templates, toBuild: [], warmMeshes: [], realDrawn: false, lastT: 0, clock: 0, atlasData: new Uint16Array(0), tplInFlight: 0, bumped: new Set(),
++    stats: { templatesReady: 10, nearBuilds: 0, overflow: 0, nearLod0: 0 }, readyN: -1, ready: [], byFamily: new Map(), byArch: new Map(), farSet: new Map(), midSet: new Map(), simplified: 0,
++    cp: new THREE.Vector3(), frustum: new THREE.Frustum(), pv: new THREE.Matrix4(), sphere: new THREE.Sphere(new THREE.Vector3(), 1.2), cartM: new THREE.Matrix4(), frameNo: 0, nearCands: [], frameStates: [], lastPos: new Map(),
++    agents: new Map(), planCache: new Map(ARCH.map((a, i) => [a, [i, i + 5]])), plan: [], planArch: [], yawOff: Math.PI, max: 100,
++    q: { near: 6, nearR: 11, midR: 40, farR: 130, occLod0: 2 }, nearLod: 1, nearPool: new Map(), workerReady: true, worker: { postMessage: (m: any) => posted.push(m) }, heads: null,
++    carts: new THREE.InstancedMesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial(), 12),
++  });
++  r.setCamera(new THREE.PerspectiveCamera(60, 1.7, 0.1, 500));
++  return { r, log, posted };
++}
++/** what the worker's replies do between frames: pending agents get their character, with its own draw and triangle counts */
++export function land(c: ReturnType<typeof crowd>, id: number) {
++  const st = c.r.agents.get(id); if (!st?.pending) return;
++  st.pending = false; const l = (s: string) => c.log.push(`${id} ${s}`);
++  st.headId = [null, 'ict_3', 'rb_2'][id % 3];
++  st.near = { object: new THREE.Object3D(), stats: { draws: 1 + (id % 3), tris: 5000 + id }, setLocomotion: (o: any) => l(JSON.stringify(o)), animator: { play: (a: string) => { l(`play ${a}`); return Promise.resolve(); }, stop: () => l('stop') }, holdProp: (p: any) => l(`prop ${p}`), setDrunk: () => {}, update: (dt: number) => l(`update ${dt}`), dispose: () => l('dispose') };
++}
++/** a street that walks, streams in and out, and now and then teleports or lists an id twice */
++export function street(seed: number) {
++  const R = rand(seed), peds: any[] = []; let next = 1;
++  return { R, step() {
++    for (let i = peds.length - 1; i >= 0; i--) if (R() < 0.02) peds.splice(i, 1);
++    while (peds.length < 70) { const k = next++, a = Math.floor(R() * 5); peds.push({ id: k, archetype: ARCH[a], variant: Math.floor(R() * 12), x: (R() - 0.5) * 60, y: 0, z: (R() - 0.5) * 60, yaw: R() * 6, speed: R() * 3, state: ['walk', 'talk', 'idle', 'drunk'][k % 4], carry: k % 7 === 0 ? 'coffee' : undefined }); }
++    for (const p of peds) { p.x += (R() - 0.5) * 0.4; p.z += (R() - 0.5) * 0.4; if (R() < 0.005) p.x += 30; }
++    const list = [...peds]; if (R() < 0.1) list.push({ ...peds[3], x: peds[3].x + 1 });
++    return list;
++  } };
++}
++
++test('setAgents reports and requests what the original walks did', () => {
++  const realNow = performance.now; let clock = 1000; performance.now = () => (clock += 0.01);
++  try {
++    const c = crowd(CrowdRenderer), s = street(3), lastPos = new Map<number, [number, number]>();
++    let nearSeen = 0, requests = 0, varied = 0;
++    for (let f = 0; f < 600; f++) {
++      clock += 16; const list = s.step(), cam = c.r.camera; cam.position.set(Math.sin(f / 90) * 12, 1.7, Math.cos(f / 70) * 12); cam.rotation.y = f / 60;
++      const before = new Set(c.r.agents.keys()); c.log.length = 0; c.posted.length = 0;
++      c.r.setAgents(list);
++      // the position map
++      for (const a of list) lastPos.set(a.id, [a.x, a.z]);
++      const live = new Set(list.map((a) => a.id));
++      for (const id of [...lastPos.keys()]) if (!live.has(id)) lastPos.delete(id);
++      assert.deepEqual([...c.r.agents].map(([id, st]: any) => [id, st.lastX, st.lastZ]), [...c.r.agents.keys()].map((id: any) => [id, ...lastPos.get(id)!]));
++      assert.deepEqual(new Set(c.r.agents.keys()), live, 'agents that left the list are forgotten');
++      for (const id of before) if (!live.has(id)) assert.ok(!c.r.agents.has(id));
++      // the original walks
++      let draws = c.r.stats.instDraws, tris = c.r.stats.midTris + c.r.stats.farTris, nearDraws = 0, nearTris = 0; const heads: Record<string, number> = {};
++      for (const st of c.r.agents.values()) if (st.near) { draws += st.near.stats.draws; tris += st.near.stats.tris; nearDraws += st.near.stats.draws; nearTris += st.near.stats.tris; }
++      for (const st of c.r.agents.values()) if (st.near) { const k = st.headId ? (st.headId.startsWith('ict_') ? 'ict' : 'rocketbox') : 'ours'; heads[k] = (heads[k] ?? 0) + 1; }
++      const S = c.r.stats; assert.deepEqual({ draws: S.draws, tris: S.tris, nearDraws: S.nearDraws, nearTris: S.nearTris, heads: Object.entries(S.nearHeads) }, { draws, tris, nearDraws, nearTris, heads: Object.entries(heads) });
++      nearSeen += nearDraws;
++      // each near build's seed is one of the variety rule's picks for its variant (which one depends on the outfits within 20 m)
++      const batch = new Map(c.posted.filter((m) => m.type === 'build' && m.lod === 1).map((m) => [m.id, m]));
++      for (const m of batch.values()) {
++        requests++; const st = c.r.agents.get(m.id), at = list.find((a) => a.id === m.id)!;
++        assert.equal(m.seed, st.seed);
++        const tries = [0, 1, 2, 3, 4, 5].map((k) => hash2(at.variant, 0xc0ffee + k * 7919)), k = tries.indexOf(m.seed);
++        assert.ok(k >= 0); if (k > 0) varied++;
++      }
++      for (const id of [...c.r.agents.keys()]) if (s.R() < 0.3) land(c, id as number);
++    }
++    assert.ok(nearSeen > 100 && requests > 50 && varied > 0, `near ring exercised (${nearSeen}, ${requests}, ${varied})`);
++  } finally { performance.now = realNow; }
++});
+diff --git a/tests/perfGreetable.test.ts b/tests/perfGreetable.test.ts
+new file mode 100644
+index 000000000..0112a8fa9
+--- /dev/null
++++ b/tests/perfGreetable.test.ts
+@@ -0,0 +1,43 @@
++/** nearestGreetable tests distance before eligibility: the pick must be the ped the original order of tests picked. */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { Gameplay } from '../src/gameplay/index';
++import { Rng } from '../src/gameplay/core/rng';
++
++const STATES = ['walk', 'walk', 'idle', 'talk', 'dead', 'flee', 'down', 'cower', 'angry', 'fight', 'act:watch'];
++
++/** the original loop, verbatim */
++function reference(g: any, r = 2.5) {
++  const p = g.player.position(), peds = g.simLike?.peds ?? g.sim?.peds ?? [];
++  let best: any = null, bd = r;
++  for (const q of peds) {
++    if (g.childPeds.has(`ped:${q.id}`) || g.brawls.has(`brawl:${q.id}`) || ['dead', 'flee', 'down', 'cower', 'angry', 'fight'].includes(q.state)) continue;
++    const d = Math.hypot(q.x - p[0], q.z - p[2]); if (d < bd) { bd = d; best = q; }
++  }
++  return best;
++}
++
++test('nearestGreetable picks the same ped as the original on random streets', () => {
++  const g = new Gameplay({ quality: 'high', content: { items: null, shops: null, weapons: null } }) as any;
++  const pos: [number, number, number] = [0, 0, 0], rng = new Rng(11);
++  assert.equal(g.nearestGreetable(), null, 'no player');
++  g.bindPlayer({ id: 'player', lead: 'char.teddy_arce', position: () => pos, aim: () => ({ origin: [0, 1.5, 0], dir: [0, 0, -1] }) });
++  assert.equal(g.nearestGreetable(), null, 'no sim');
++  const sim = { peds: [] as any[], on() {}, emit() {}, setGoal() { return true; } };
++  g.bindSim(sim);
++  let hits = 0, skippedCloser = 0;
++  for (let k = 0; k < 4000; k++) {
++    pos[0] = rng.range(-3, 3); pos[2] = rng.range(-3, 3);
++    // some on a coarse grid (exact ties), some with a broken position
++    const grid = k % 3 === 0;
++    sim.peds = Array.from({ length: Math.floor(rng.range(0, 40)) }, (_, i) => ({ id: i, x: grid ? Math.round(rng.range(-3, 3)) : rng.range(-6, 6), y: 0, z: rng.chance(0.01) ? NaN : grid ? Math.round(rng.range(-3, 3)) : rng.range(-6, 6), state: STATES[Math.floor(rng.range(0, STATES.length))] }));
++    if (grid) { pos[0] = Math.round(pos[0]); pos[2] = Math.round(pos[2]); }
++    g.childPeds.clear(); g.brawls.clear();
++    for (const q of sim.peds) { if (rng.chance(0.08)) g.childPeds.add(`ped:${q.id}`); if (rng.chance(0.08)) g.brawls.set(`brawl:${q.id}`, {}); }
++    const r = k % 5 === 0 ? rng.range(0, 8) : undefined;
++    const want = reference(g, r), got = g.nearestGreetable(r);
++    assert.ok(got === want, `street ${k}: ped ${got?.id} for ${want?.id}`);
++    if (want) { hits++; const d = Math.hypot(want.x - pos[0], want.z - pos[2]); if (sim.peds.some((q) => Math.hypot(q.x - pos[0], q.z - pos[2]) < d)) skippedCloser++; }
++  }
++  assert.ok(hits > 1000 && skippedCloser > 200, `the streets exercised the filters (${hits}, ${skippedCloser})`);
++});
+diff --git a/tests/perfHealth.test.ts b/tests/perfHealth.test.ts
+new file mode 100644
+index 000000000..8b726ad80
+--- /dev/null
++++ b/tests/perfHealth.test.ts
+@@ -0,0 +1,66 @@
++/** HealthSystem.update passes over the unhurt early: states, clock and events must be exactly the original loop's. */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { HealthSystem, REGIONS, BLEED_FLOOR, CLOT_MINOR, REGEN_DELAY, REGEN_RATE, NATURAL_RECOVERY, type DamageInput } from '../src/gameplay/health/Health';
++import { Rng } from '../src/gameplay/core/rng';
++
++const FIRE_DPS = 8;
++/** the original update, verbatim */
++class Original extends HealthSystem {
++  override update(dt: number) {
++    const self = this as any;
++    this.time += dt;
++    for (const s of this.states.values()) {
++      if (s.dead) continue;
++      s.sinceDamage += dt;
++      if (s.bleeds.length) {
++        for (const b of s.bleeds) b.age += dt;
++        s.bleeds = s.bleeds.filter((b) => !(b.minor && b.age > CLOT_MINOR));
++        const loss = this.bleedRate(s) * dt;
++        const floor = s.isPlayer ? s.maxHp * BLEED_FLOOR : 0;
++        if (s.hp > floor) s.hp = Math.max(floor, s.hp - loss);
++        if (s.hp <= 0) { self.kill(s, 'bullet'); continue; }
++      }
++      if (s.burning > 0) {
++        s.burning -= dt;
++        s.hp = Math.max(0, s.hp - FIRE_DPS * dt); s.sinceDamage = 0;
++        if (s.hp <= 0) { self.kill(s, 'fire'); continue; }
++      }
++      if (s.penaltyT > 0) { s.penaltyT -= dt; if (s.penaltyT <= 0) s.penalty = 0; }
++      if (s.hp > this.effMax(s)) s.hp = this.effMax(s);
++      const ceil = this.effMax(s) * s.regenCeiling;
++      if (s.sinceDamage > REGEN_DELAY && s.bleeds.length === 0 && s.hp < ceil) s.hp = Math.min(ceil, s.hp + REGEN_RATE * dt);
++      for (const r of REGIONS) if (s.wear[r] > 0) s.wear[r] = Math.max(0, s.wear[r] - NATURAL_RECOVERY * dt);
++    }
++  }
++}
++
++test('an hour of random harm and treatment: identical states and events', () => {
++  const rng = new Rng(21), pair = [new Original(), new HealthSystem()], logs: string[][] = [[], []];
++  pair.forEach((h, i) => { for (const k of ['damaged', 'injured', 'died', 'bleeding', 'healed'] as const) h.on(k, (e) => logs[i].push(k + JSON.stringify(e))); });
++  const both = (f: (h: HealthSystem) => void) => pair.forEach(f);
++  const pick = <T,>(a: readonly T[]) => a[Math.floor(rng.range(0, a.length))];
++  let n = 0, unhurt = 0, hurt = 0; const ids: string[] = [];
++  const spawn = () => { const id = `p${n++}`, o = { maxHp: pick([70, 100, 110, 33.3]), isPlayer: rng.chance(0.1), regenCeiling: pick([undefined, 0.6, 1, 1.2, 0]), armor: rng.chance(0.2) ? 40 : 0 }; ids.push(id); both((h) => h.register(id, o)); };
++  for (let i = 0; i < 40; i++) spawn();
++  for (let f = 0; f < 60000; f++) {
++    if (rng.chance(0.05)) {
++      const id = pick(ids), op = Math.floor(rng.range(0, 12)), x = rng.range(0, 1);
++      const d: DamageInput = { type: pick(['bullet', 'melee', 'impact', 'fire', 'fall'] as const), amount: x * 30, region: pick([...REGIONS, undefined]), ...(rng.chance(0.2) ? { bleed: 0.4 } : {}), ...(rng.chance(0.2) ? { downAt: 1 } : {}) };
++      if (op < 4) both((h) => h.damage(id, d));
++      else if (op === 4) both((h) => h.treat(id, { stopBleeding: true, wearRelief: x, heal: 30, extinguish: true }));
++      else if (op === 5) both((h) => h.restore(id, x < 0.7 ? 1 : x));
++      else if (op === 6) both((h) => h.penalize(id, x * 0.4, x * 40));
++      else if (op === 7) both((h) => h.clearPenalty(id));
++      else if (op === 8) both((h) => h.heal(id, x * 200));
++      else if (op === 9) both((h) => h.deserialize(id, h.serialize(id)));
++      // code elsewhere writes the state directly
++      else if (op === 10) both((h) => { const s = h.state(id)!; if (x < 0.3) s.wear.leg_l = x; else if (x < 0.5) s.burning = x; else if (x < 0.7) s.maxHp *= 1.1; else if (x < 0.8) s.hp = s.maxHp + 5; else s.penalty = 0.1; });
++      else { ids.splice(ids.indexOf(id), 1); both((h) => h.remove(id)); spawn(); }
++    }
++    const dt = rng.chance(0.01) ? 0 : rng.range(0.004, 0.1); both((h) => h.update(dt));
++    if (f % 10 === 0) { assert.deepStrictEqual([...pair[1].states], [...pair[0].states], `frame ${f}`); for (const s of pair[1].states.values()) if (s.hp === s.maxHp) unhurt++; else hurt++; }
++  }
++  assert.equal(pair[1].time, pair[0].time); assert.deepStrictEqual(logs[1], logs[0]);
++  assert.ok(unhurt > 10000 && hurt > 10000 && logs[0].length > 1000, `${unhurt} unhurt, ${hurt} hurt, ${logs[0].length} events`);
++});
+diff --git a/tests/perfInteriorsWant.test.ts b/tests/perfInteriorsWant.test.ts
+new file mode 100644
+index 000000000..efa7184f0
+--- /dev/null
++++ b/tests/perfInteriorsWant.test.ts
+@@ -0,0 +1,89 @@
++/**
++ * Interiors.update keeps the ranked list of wanted units while the player stands still, and ranks the queue only when it
++ * holds something. The list, and the build queue it feeds, must be what the original per-frame code made (real index).
++ */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import { decodeIndex, type WireIndex } from '../src/interiors/indexFormat';
++import { streamRank, WantList } from '../src/interiors/runtime/locate';
++import { Interiors } from '../src/interiors/runtime/Interiors';
++import { Rng } from '../src/gameplay/core/rng';
++
++const STREAM_IN = 30, MAX_LIVE = 24;
++const idx = decodeIndex(JSON.parse(fs.readFileSync('public/data/interiors/index.json', 'utf8')) as WireIndex, () => undefined);
++const ckey = (i: number, j: number) => (i + 512) * 1024 + (j + 512);
++const fill = () => {
++  const m = new Map<number, any[]>();
++  for (const b of idx.buildings) for (const u of b.units) { const k = ckey(Math.floor((u.ox + u.ux * u.door.t) / 200), Math.floor((u.oz + u.uz * u.door.t) / 200)); (m.get(k) ?? m.set(k, []).get(k)!).push({ b, u }); }
++  return m;
++};
++/** the original ranking, verbatim */
++function reference(byChunk: Map<number, any[]>, player: { x: number; y: number; z: number }) {
++  const ci = Math.floor(player.x / 200), cj = Math.floor(player.z / 200);
++  const want: { id: string; d: number }[] = [];
++  for (let a = ci - 1; a <= ci + 1; a++) for (let c = cj - 1; c <= cj + 1; c++) for (const { b, u } of byChunk.get(ckey(a, c)) ?? []) {
++    const dx = u.ox + u.ux * u.door.t - player.x, dz = u.oz + u.uz * u.door.t - player.z;
++    const d = streamRank(u, b, player, Math.hypot(dx, dz));
++    if (d < STREAM_IN) want.push({ id: u.id, d });
++  }
++  want.sort((p, q) => p.d - q.d);
++  return want;
++}
++const doors = idx.buildings.flatMap((b) => b.units.map((u) => ({ x: u.ox + u.ux * u.door.t, y: u.y, z: u.oz + u.uz * u.door.t })));
++/** a player who walks, stops, climbs, and is put down elsewhere; one object, moved in place as the engine's is */
++function walker(seed: number) {
++  const rng = new Rng(seed), p = { x: 0, y: 0, z: 0 };
++  return { p, rng, step() {
++    const r = rng.range(0, 1);
++    if (r < 0.03) Object.assign(p, doors[Math.floor(rng.range(0, doors.length))]);
++    else if (r < 0.45) { p.x += rng.range(-1, 1); p.z += rng.range(-1, 1); }
++    else if (r < 0.5) p.y += rng.range(-4, 6);
++    else if (r < 0.502) p.x = NaN;
++    if (Number.isNaN(p.x) && rng.chance(0.5)) p.x = 0;
++  } };
++}
++
++test('the wanted list equals a fresh ranking on every frame of a walk, and is kept only while standing still', () => {
++  const m = fill(), w = walker(2), list = new WantList((i, j) => m.get(ckey(i, j)), STREAM_IN); let same = 0, some = 0, last: unknown = null;
++  for (let f = 0; f < 6000; f++) { w.step(); const got = list.at(w.p); assert.deepStrictEqual(got, reference(m, w.p), `frame ${f}`); if (got === last) same++; if (got.length) some++; last = got; }
++  assert.ok(same > 1500 && some > 3000, `${same} kept, ${some} non-empty`);
++});
++
++test('units that arrive after the first update (index before chunks) are seen by a player who never moved', () => {
++  const m = new Map<number, any[]>(), list = new WantList((i, j) => m.get(ckey(i, j)), STREAM_IN), p = { ...doors[100] };
++  assert.equal(list.at(p).length, 0);
++  for (const [k, v] of fill()) m.set(k, v);
++  list.reset(); assert.deepStrictEqual(list.at(p), reference(m, p)); assert.ok(list.at(p).length > 0);
++});
++
++test('Interiors.update: the build queue matches the original, frame by frame, with workers, unloads and ensured units', () => {
++  const byChunk = fill(), w = walker(9), rng = w.rng, ids = idx.buildings.flatMap((b) => b.units.map((u) => u.id));
++  const units = new Map(idx.buildings.flatMap((b) => b.units.map((u) => [u.id, u] as const)));
++  let atPump: string[] = [];
++  const I = Object.assign(Object.create(Interiors.prototype), {
++    index: idx, byChunk, wanted: new WantList((i, j) => byChunk.get(ckey(i, j)), STREAM_IN), live: new Map(), pending: new Map(), queue: [] as string[], ensured: new Map(), stats: {}, camera: null,
++    pump() { atPump = [...this.queue]; }, inside: () => null, insideBox: () => false, tickInterior() {}, unload(L: any) { this.live.delete(L.id); },
++  });
++  let busy = 0;
++  for (let f = 0; f < 5000; f++) {
++    w.step();
++    // a cutscene asks for a unit somewhere else; now and then its minute is up
++    if (rng.chance(0.02)) { const id = ids[Math.floor(rng.range(0, ids.length))]; I.ensured.set(id, performance.now() + (rng.chance(0.3) ? -1 : 60000)); if (!I.live.has(id) && !I.pending.has(id) && !I.queue.includes(id)) I.queue.unshift(id); }
++    if (rng.chance(0.02)) I.ensured.clear();
++    // the original block, on copies
++    let queue = [...I.queue]; const ensured = new Map<string, number>(I.ensured), want = reference(byChunk, w.p), now = performance.now();
++    for (const x of want.slice(0, MAX_LIVE)) if (!I.live.has(x.id) && !I.pending.has(x.id) && !queue.includes(x.id)) queue.push(x.id);
++    for (const [id, until] of ensured) if (until < now) ensured.delete(id);
++    const rank = new Map<string, number>(); for (const x of want) rank.set(x.id, x.d);
++    for (const id of ensured.keys()) if (!I.live.has(id)) rank.set(id, -1);
++    queue = queue.filter((id) => rank.has(id)).sort((p, q) => rank.get(p)! - rank.get(q)!);
++    I.update(1 / 60, w.p, { minutes: 720, date: '' });
++    assert.deepStrictEqual(atPump, queue, `frame ${f}`); assert.deepStrictEqual([...I.ensured.keys()], [...ensured.keys()]);
++    if (queue.length) busy++;
++    // the workers take the front of the queue, and hand back a unit a while later
++    if (I.queue.length && rng.chance(0.4)) I.pending.set(I.queue.shift(), {});
++    if (I.pending.size && rng.chance(0.4)) { const id = [...I.pending.keys()][0]; I.pending.delete(id); I.live.set(id, { id, unit: units.get(id) }); }
++  }
++  assert.ok(busy > 500 && busy < 4900, `the queue was busy for ${busy} frames`);
++});
+diff --git a/tests/perfSignals.test.ts b/tests/perfSignals.test.ts
+new file mode 100644
+index 000000000..37efddc24
+--- /dev/null
++++ b/tests/perfSignals.test.ts
+@@ -0,0 +1,84 @@
++/**
++ * SignalWriter works a junction out again only when its lights are due to change; the bytes must be those of the original
++ * full pass at every instant, on the real lane graph, through brownouts, jumps in time and instants at the very edge of a change.
++ */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import { readLaneGraph } from '../src/sim/laneFormat';
++import { Network, PED_SPEED, DarkSet } from '../src/sim/network';
++import { buildSignalHeads, SignalWriter, type SignalHead } from '../src/sim/signals';
++import { Rng } from '../src/gameplay/core/rng';
++
++const buf = fs.readFileSync('public/data/lanes.bin');
++const net = new Network(readLaneGraph(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength)));
++const heads = buildSignalHeads(net);
++const signalled = [...new Set(heads.map((h) => h.junction))];
++
++/** the original writeSignalStates, verbatim (Sig: 0 green, 1 yellow, 2 red; SignalState as numbers) */
++function reference(heads: SignalHead[], t: number, out: Uint8Array) {
++  const g = net.g;
++  for (const h of heads) {
++    if (!net.isSignal(h.junction)) { out[h.index] = 0; continue; }
++    const ph = g.junctions[h.junction].arms[h.arm].phase;
++    const s = net.phaseState(h.junction, ph, t);
++    if (h.kind === 'vehicle') { out[h.index] = s === 0 ? 3 : s === 1 ? 2 : 1; continue; }
++    if (s !== 2) { out[h.index] = 4; continue; }
++    const cw = net.crosswalkOfJunctionArm.get(h.junction * 16 + h.arm)!;
++    const cross = net.walkLen[cw] / PED_SPEED;
++    out[h.index] = net.timeToGreen(h.junction, ph, t) >= cross + 2 ? 6 : 5;
++  }
++}
++const want = new Uint8Array(heads.length), seen = new Set<number>();
++let got = new Uint8Array(heads.length);
++function check(w: SignalWriter, t: number, note = '') {
++  reference(heads, t, want); w.write(t, got);
++  if (Buffer.compare(want, got) !== 0) { const i = want.findIndex((v, k) => v !== got[k]); assert.fail(`${note} t=${t}: head ${i} (${heads[i].kind}, junction ${heads[i].junction}) is ${got[i]}, was ${want[i]}`); }
++  for (const v of want) seen.add(v);
++}
++
++test('every fixed step of 15 simulated minutes, accumulated as the sim does', () => {
++  net.dark.clear(); const w = new SignalWriter(net, heads); let t = 0;
++  for (let i = 0; i < 27000; i++) { t += 1 / 30; check(w, t); if (i % 3 === 0) check(w, t, 'same time again'); }
++});
++
++test('six simulated days at uneven steps, with brownouts, clock jumps and fresh or scribbled buffers', () => {
++  const rng = new Rng(4), w = new SignalWriter(net, heads); let t = 0;
++  for (let i = 0; i < 20000; i++) {
++    t += rng.chance(0.02) ? rng.range(0, 3600) : rng.chance(0.2) ? 0 : rng.range(0, 1);
++    if (rng.chance(0.002)) t = Math.max(0, t - rng.range(0, 3600));
++    if (rng.chance(0.01)) for (let k = 0; k < 5; k++) { const j = signalled[Math.floor(rng.range(0, signalled.length))]; if (rng.chance(0.5)) net.dark.add(j); else net.dark.delete(j); }
++    // one out, another in: the same number dark
++    if (rng.chance(0.005) && net.dark.size) { const j = [...net.dark][0]; net.dark.delete(j); net.dark.add(signalled[Math.floor(rng.range(0, signalled.length))]); }
++    if (rng.chance(0.001)) net.dark.clear();
++    if (rng.chance(0.001)) for (const j of signalled) net.dark.add(j);
++    if (rng.chance(0.05)) got = new Uint8Array(heads.length); else if (rng.chance(0.05)) got.fill(9);
++    check(w, t);
++  }
++  assert.ok(t > 6 * 86400, `${t} s covered`); net.dark.clear();
++});
++
++test('at and around every change of every junction', () => {
++  net.dark.clear(); const w = new SignalWriter(net, heads), rng = new Rng(6);
++  const edges = new Set<number>();
++  for (const h of heads) {
++    const J = net.g.junctions[h.junction], n = J.arms[h.arm].phase; let st = 0; for (let k = 0; k < n; k++) st += J.phases[k].green + J.phases[k].yellow + J.phases[k].allRed;
++    const p = J.phases[n], cross = h.kind === 'ped' ? net.walkLen[net.crosswalkOfJunctionArm.get(h.junction * 16 + h.arm)!] / PED_SPEED + 2 : 0;
++    for (const e of [0, st, st + p.green, st + p.green + p.yellow, st - cross]) edges.add((((J.offset + e) % J.cycle) + J.cycle) % J.cycle + J.cycle * Math.floor(rng.range(0, 4)) );
++  }
++  const times: number[] = []; for (const e of edges) for (const d of [-0.02, -1e-5, -1e-6, -1e-9, -1e-13, 0, 1e-13, 1e-9, 1e-6, 1e-5, 0.02]) times.push(e + d);
++  times.sort((a, b) => a - b); const step = Math.max(1, Math.floor(times.length / 30000));
++  for (let i = 0; i < times.length; i += step) check(w, times[i], 'edge');
++  for (const base of [90 * 1111, 90 * 11111]) for (let i = 0; i < times.length; i += step * 7) check(w, base + times[i], 'late edge');
++  assert.deepEqual([...seen].sort(), [0, 1, 2, 3, 4, 5, 6], 'every state occurred');
++});
++
++test('between changes the junctions are left alone', () => {
++  const w = new SignalWriter(net, heads); let calls = 0; const real = net.phaseState;
++  net.phaseState = function (...a) { calls++; return real.apply(this, a); };
++  try { let t = 100; w.write(t, got); assert.ok(calls >= heads.length); calls = 0; for (let i = 0; i < 300; i++) w.write((t += 1 / 30), got); assert.ok(calls < heads.length * 30, `${calls} of ${heads.length * 300}`); } finally { delete (net as any).phaseState; }
++});
++
++test('DarkSet is a Set that counts changes only', () => {
++  const s = new DarkSet(), v = () => s.version; s.add(1); const a = v(); s.add(1); s.delete(2); assert.equal(v(), a); s.delete(1); assert.equal(v(), a + 1); s.clear(); assert.equal(v(), a + 1); s.add(3).add(4); s.clear(); assert.equal(s.size, 0); assert.equal(v(), a + 4);
++});
+diff --git a/tests/perfTackle.test.ts b/tests/perfTackle.test.ts
+new file mode 100644
+index 000000000..9b4d3bf39
+--- /dev/null
++++ b/tests/perfTackle.test.ts
+@@ -0,0 +1,79 @@
++/**
++ * tackleTarget tests distance before health, and position-only ped reads skip the snapshot (AgentPort.at / countNear).
++ * Both must answer exactly as the original code did.
++ */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { Gameplay } from '../src/gameplay/index';
++import { Rng } from '../src/gameplay/core/rng';
++import { simAgentPort } from '../src/gameplay/integration/simAdapter';
++import { TACKLE } from '../src/gameplay/player/movement';
++
++const yawOf = (d: number[]) => Math.atan2(-d[0], -d[2]);
++
++/** the original loop, verbatim */
++function reference(g: any) {
++  const p = g.player.position(), yaw = yawOf(g.player.aim().dir), touch = g.pc.device === 'touch';
++  const reach = touch ? TACKLE.touchReach : TACKLE.reach, cone = ((touch ? TACKLE.touchConeDeg : TACKLE.coneDeg) / 2) * Math.PI / 180;
++  let best: { id: string; dist: number; quarry: boolean } | null = null;
++  for (const a of g.actors.values()) {
++    if (a.id === g.player.id || a.kind === 'player') continue;
++    const h = g.healthSys.state(a.id); if (!h || h.dead) continue;
++    if (g.ai.agents.get(a.id)?.knockedOut || g.restrained.has(a.id)) continue;
++    const q = a.pos(), dx = q[0] - p[0], dz = q[2] - p[2], d = Math.hypot(dx, dz);
++    const ct = g.chaseTargets.get(a.id);
++    if (d > (ct ? Math.max(reach, ct.catchDistanceM) : reach)) continue;
++    const ang = Math.acos(Math.max(-1, Math.min(1, (-Math.sin(yaw) * dx - Math.cos(yaw) * dz) / Math.max(1e-6, d))));
++    if (ang > cone && d > 0.8) continue;
++    const cand = { id: a.id, dist: d, quarry: !!ct };
++    if (!best || (cand.quarry && !best.quarry) || (cand.quarry === best.quarry && d < best.dist)) best = cand;
++  }
++  return best;
++}
++const simOf = (peds: any[]) => ({ peds, on() {}, emit() {}, setGoal() { return true; } });
++const ped = (id: number, rng: Rng, r: number) => ({ id, archetype: 'npc.commuter', x: rng.range(-r, r), y: rng.range(0, 3), z: rng.range(-r, r), yaw: rng.range(-3, 3), speed: 0, state: rng.chance(0.1) ? 'dead' : 'walk', variant: id, nerve: 0.5 });
++
++test('tackleTarget picks the same target as the original on random crowds', () => {
++  const g = new Gameplay({ quality: 'high', content: { items: null, shops: null, weapons: null } }) as any;
++  const pos = [0, 0, 0], dir = [0, 0, -1], rng = new Rng(5);
++  g.bindPlayer({ id: 'player', lead: 'char.teddy_arce', position: () => pos, aim: () => ({ origin: [0, 1.5, 0], dir }) });
++  const sim = simOf([]); g.bindSim(sim);
++  let hits = 0, quarries = 0;
++  for (let k = 0; k < 3000; k++) {
++    for (const id of [...g.actors.keys()]) if (id !== 'player') { g.actors.delete(id); g.healthSys.remove(id); g.melee.remove(id); }
++    g.restrained.clear(); g.ai.agents.clear(); g.chaseTargets.clear();
++    sim.peds = Array.from({ length: Math.floor(rng.range(0, 30)) }, (_, i) => ped(i, rng, 4));
++    for (const q of g.port.peds()) g.ensurePed(q);
++    for (const q of sim.peds) {
++      const id = `ped:${q.id}`;
++      if (rng.chance(0.1)) g.healthSys.damage(id, { amount: 500, type: 'melee' });
++      if (rng.chance(0.05)) g.healthSys.remove(id);
++      if (rng.chance(0.05)) g.restrained.set(id, { car: null });
++      if (rng.chance(0.15)) g.ai.agents.set(id, { id, knockedOut: rng.chance(0.5), pos: [q.x, q.y, q.z] });
++      if (rng.chance(0.1)) g.setChaseTarget(id, { catchDistanceM: rng.range(0.5, 6) });
++    }
++    if (rng.chance(0.3)) sim.peds = sim.peds.slice(0, -3); // actors whose ped has gone: the last known spot
++    g.pc.device = rng.chance(0.5) ? 'touch' : 'mouse';
++    const a = rng.range(-Math.PI, Math.PI); dir[0] = Math.sin(a); dir[2] = Math.cos(a); pos[0] = rng.range(-1, 1); pos[2] = rng.range(-1, 1);
++    const want = reference(g); assert.deepStrictEqual(g.tackleTarget(), want, `crowd ${k}`);
++    if (want) { hits++; if (want.quarry) quarries++; }
++  }
++  assert.ok(hits > 500 && quarries > 100, `targets found (${hits}, ${quarries} quarries)`);
++});
++
++test('AgentPort.at and countNear answer as the snapshots do', () => {
++  const rng = new Rng(8), sim = simOf([]) as any, port = simAgentPort(sim);
++  for (let k = 0; k < 500; k++) {
++    sim.peds = Array.from({ length: Math.floor(rng.range(0, 60)) }, (_, i) => ped(i * 3, rng, 30));
++    for (let n = 0; n < 60; n++) for (const id of [`ped:${n}`, `${n}`]) {
++      const s = port.ped(id), v = port.at!(id);
++      assert.deepStrictEqual(v && [v.x, v.y, v.z, v.yaw], s && [s.x, s.y, s.z, s.yaw]);
++    }
++    assert.equal(port.at!('mira'), port.ped('mira'));
++    for (const r of [6, 25]) {
++      const x = rng.range(-20, 20), z = rng.range(-20, 20);
++      let n = 0; for (const q of port.peds()) if (q.alive && Math.hypot(q.x - x, q.z - z) < r) n++;
++      assert.equal(port.countNear!(x, z, r), n);
++    }
++  }
++});
+diff --git a/tests/viewRect.test.ts b/tests/viewRect.test.ts
+new file mode 100644
+index 000000000..496b624f2
+--- /dev/null
++++ b/tests/viewRect.test.ts
+@@ -0,0 +1,26 @@
++/** host.project's cached view rect: one layout read while nothing moves, and never a stale rect around a menu's scale. */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { viewRect } from '../src/engine/viewRect';
++
++test('the rect is kept while still, dropped on every signal, and read live under a menu and while it eases back', () => {
++  const G = globalThis as any, keep = ['window', 'document', 'ResizeObserver', 'MutationObserver'].map((k) => [k, Object.getOwnPropertyDescriptor(G, k)] as const);
++  const set = (k: string, v: unknown) => Object.defineProperty(G, k, { value: v, configurable: true, writable: true });
++  try {
++    let reads = 0, rect = { left: 0, top: 0, width: 800, height: 400 }, animations = 0, menu = false; const observed: (() => void)[] = [];
++    const vv = new EventTarget(), win = Object.assign(new EventTarget(), { visualViewport: vv }), doc = Object.assign(new EventTarget(), { documentElement: {}, body: { classList: { contains: (c: string) => c === 'u-menu' && menu } } });
++    class Obs { constructor(cb: () => void) { observed.push(cb); } observe() {} }
++    set('window', win); set('document', doc); set('ResizeObserver', Obs); set('MutationObserver', Obs);
++    const view = { parentElement: {}, getBoundingClientRect: () => { reads++; return { ...rect }; }, getAnimations: () => Array(animations).fill({}) };
++    const v = viewRect(view as never), live = (n: number, note: string) => { const r0 = reads; for (let i = 0; i < 3; i++) assert.deepEqual(v.get(), rect, note); assert.equal(reads - r0, n, `${note}: ${reads - r0} reads`); };
++    live(1, 'first'); live(0, 'still');
++    const signals: [string, () => void][] = [['resize', () => win.dispatchEvent(new Event('resize'))], ['scroll', () => win.dispatchEvent(new Event('scroll'))], ['rotate', () => win.dispatchEvent(new Event('orientationchange'))],
++      ['fullscreen', () => doc.dispatchEvent(new Event('fullscreenchange'))], ['pinch', () => vv.dispatchEvent(new Event('resize'))], ['pan', () => vv.dispatchEvent(new Event('scroll'))], ['canvas size', () => observed[0]()], ['class or style', () => observed[1]()], ['asked', () => v.invalidate()]];
++    for (const [n, fire] of signals) { rect = { ...rect, left: rect.left + 1, width: rect.width + 2 }; fire(); live(1, n); live(0, `${n}, still`); }
++    // a menu opens (the observer hasn't reported yet), scales the view, closes, and the view eases back
++    const plain = rect; menu = true; rect = { left: -16, top: -8, width: 832, height: 416 }; live(3, 'menu');
++    menu = false; animations = 1; live(3, 'easing back'); rect = { left: -8, top: -4, width: 816, height: 408 }; live(3, 'halfway');
++    animations = 0; rect = plain; live(1, 'settled'); live(0, 'still again');
++    rect = { left: 0, top: 0, width: 0, height: 0 }; v.invalidate(); live(3, 'not laid out yet');
++  } finally { for (const [k, d] of keep) if (d) Object.defineProperty(G, k, d); else delete G[k]; }
++});
+-- 
+2.43.0
+
