@@ -142,17 +142,11 @@ export function addTank(g: TankSink, s: TankSpec, y0: number) {
   };
   under(yb, r);
 
-  // steel hoops: whole bands on the near tanks; elsewhere one triangle per facet, thick at every other corner
-  // (where the lugs are) and thin between them, which reads as the same line from the distances these are seen at
-  const hoops = s.detail === 0 ? 6 : s.detail === 1 ? 5 : 4, rh = r + 0.025, hw = s.detail === 0 ? 0.035 : 0.04;
+  // steel hoops: whole bands, fewer on the higher roofs, closer together toward the bottom
+  const hoops = s.detail === 0 ? 6 : 4, rh = r + 0.025, hw = 0.035;
   for (let q = 0; q < hoops; q++) {
-    const y = yb + 0.16 + (q / (hoops - 1)) ** 1.45 * (s.h - 0.45);
-    for (let i = s.detail === 0 ? 0 : q & 1; i < seg; i += s.detail === 0 ? 1 : 2) {
-      const P = (j: number, dy: number) => v(cos(j) * rh, y + dy, sin(j) * rh, cos(j), 0, sin(j), HOOP);
-      if (s.detail === 0) { quad(P(i + 1, -hw), P(i, -hw), P(i, hw), P(i + 1, hw)); continue; }
-      const lo = P(i, -hw), hi = P(i, hw), next = P(i + 1, -hw), last = P(i - 1, -hw);
-      g.idx.push(lo, hi, next, hi, lo, last);
-    }
+    const y = yb + 0.16 + (q / (hoops - 1)) ** 1.45 * (s.h - 0.45), P = (j: number, dy: number) => v(cos(j) * rh, y + dy, sin(j) * rh, cos(j), 0, sin(j), HOOP);
+    for (let i = 0; i < seg; i++) quad(P(i + 1, -hw), P(i, -hw), P(i, hw), P(i + 1, hw));
   }
 
   // the roof: a low cone with a small overhang, closed underneath

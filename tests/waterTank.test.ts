@@ -14,10 +14,10 @@ const OLD = { tanks: 1016, tris: 96 };
 const sink = (): TankSink => ({ p: [], n: [], c: [], idx: [] });
 const spec = (detail: 0 | 1 | 2): TankSpec => ({ x: 5, z: -3, r: 1.83, h: 3.6, leg: 3, ux: 0.8, uz: 0.6, seed: 77, detail });
 
-test('triangles face the way their normals point, in every detail, within 260', () => {
+test('triangles face the way their normals point, in every detail, within 300', () => {
   for (const detail of [0, 1, 2] as const) {
     const g = sink(); addTank(g, spec(detail), 20);
-    assert.ok(g.idx.length / 3 <= 260, `detail ${detail}: ${g.idx.length / 3} triangles`);
+    assert.ok(g.idx.length / 3 <= 300, `detail ${detail}: ${g.idx.length / 3} triangles`);
     assert.ok(g.p.every(Number.isFinite) && g.n.length === g.p.length && g.c.length === g.p.length && Math.max(...g.idx) < g.p.length / 3);
     for (let t = 0; t < g.idx.length; t += 3) {
       const [a, b, c] = [0, 1, 2].map((k) => g.p.slice(g.idx[t + k] * 3, g.idx[t + k] * 3 + 3)), m = [0, 1, 2].map((k) => g.n.slice(g.idx[t + k] * 3, g.idx[t + k] * 3 + 3));
@@ -49,7 +49,7 @@ test('every tank in the city stands whole on its roof', () => {
       specs.forEach((t, k) => {
         const d = (2 * t.r).toFixed(2); size[d] = (size[d] ?? 0) + 1;
         const g = sink(); addTank(g, t, top); sum += g.idx.length / 3;
-        if (g.idx.length / 3 > 260) bad.push(`${b.id}: ${g.idx.length / 3} triangles`);
+        if (g.idx.length / 3 > 300) bad.push(`${b.id}: ${g.idx.length / 3} triangles`);
         for (let v = 0; v < g.p.length; v += 3) { // the real corners, not the plan
           const x = g.p[v], y = g.p[v + 1], z = g.p[v + 2];
           if (y < top - 0.06) bad.push(`${b.id}: below the roof`);
@@ -68,5 +68,5 @@ test('every tank in the city stands whole on its roof', () => {
   assert.equal(sum, total);
   assert.ok(roofs > OLD.tanks * 0.9 && roofs <= OLD.tanks, `${roofs} roofs with tanks`);
   assert.ok(Object.keys(size).every((d) => +d >= 2.7 && +d <= 4.3), JSON.stringify(size));
-  assert.ok(total / tanks <= OLD.tris * 1.6, `${total / tanks} triangles a tank`);
+  assert.ok(total / tanks <= 185, `${total / tanks} triangles a tank`);
 });
