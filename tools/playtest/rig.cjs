@@ -21,7 +21,8 @@ fs.mkdirSync(OUT, { recursive: true });
   args.push('--enable-precise-memory-info', '--autoplay-policy=user-gesture-required');
   const o = { viewport: { width: VIEW[0], height: VIEW[1] }, deviceScaleFactor: Number(process.env.DPR ?? 1) };
   // a persistent profile, so a closed and reopened tab still has its saves
-  const ctx = await chromium.launchPersistentContext(process.env.PROFILE ?? path.join(OUT, 'profile'), { args, ...o });
+  // channel 'chromium': the default headless shell floods a page that has the mouse locked with mouse events (found by PERF)
+  const ctx = await chromium.launchPersistentContext(process.env.PROFILE ?? path.join(OUT, 'profile'), { channel: 'chromium', args, ...o });
   const p = ctx.pages()[0] ?? await ctx.newPage(), cdp = await ctx.newCDPSession(p), t0 = Date.now(), errs = [];
   const note = (k, t) => { const e = `[${((Date.now() - t0) / 1000).toFixed(0)}s] ${k}: ${String(t).slice(0, 400)}`; errs.push(e); fs.appendFileSync(path.join(OUT, 'console.log'), e + '\n'); };
   p.on('pageerror', (e) => note('pageerror', e.stack ?? e.message)); p.on('crash', () => note('CRASH', 'the tab died'));
