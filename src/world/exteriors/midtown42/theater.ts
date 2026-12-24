@@ -213,7 +213,7 @@ function booth(k: Kit, c: number, d: number, E: Entrance, lod: Lod, t: FacadeToo
 
 /** a lit box sign over a shop bay: enamel with tubes, or opal glass with painted letters */
 export function shopSign(k: Kit, a: number, b: number, top: number, text: readonly [string, string], look: 'neon' | 'opal', col: V3, field: V3, lod: Lod) {
-  const y0 = top - 0.98, y1 = top - 0.06, c = (a + b) / 2, w = b - a - 0.3, d = 0.4; paint(field, 0.9); k.box('paint', a, b, y0, y1, 0.1, d, ['back'], 1, 0.7);
+  const y0 = top - 0.98, y1 = top - 0.06, c = (a + b) / 2, w = b - a - 0.3, d = 0.4; paint(field, 0.9); k.box('paint', a, b, y0, y1, 0.1, d, ['back', 'bottom'], 1, 0.7); k.poly('roofkit', [[a, y0, 0.1], [b, y0, 0.1], [b, y0, d], [a, y0, d]], [0, -1, 0], 0.5);
   if (look === 'opal') { paint([OPAL[0] * 0.9, OPAL[1] * 0.9, OPAL[2] * 0.95], 1); k.wall('globe', a + 0.06, b - 0.06, y0 + 0.06, y1 - 0.06, d + 0.01); }
   glow(k, [c, (y0 + y1) / 2, d + 0.03], [(b - a) / 2, 0, 0], [0, (y1 - y0) / 2, 0], [0, 0, 1], look === 'opal' ? OPAL : col, look === 'opal' ? 0.6 : 0.35);
   const m: MatKey = look === 'neon' ? 'globe' : 'roofkit'; paint(col, 1); if (lod === 2) { k.wall(m, c - w * 0.4, c + w * 0.4, y0 + 0.42, y0 + 0.66, d + 0.02); return; }
