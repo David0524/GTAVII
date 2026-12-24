@@ -24,6 +24,8 @@ Vehicle switches turned OFF on 3cc15850, change in frame time: ?vehmerge=0 +1.0%
 Weather split (8191bb40, switch on against off): cloud shadow +3.9% (3.0 to 4.9), haze +2.1% (0.9 to 3.8), steam and wind together nothing measurable (-1.9 to 2.2). All four together +7.4% (5.1 to 8.9).
 With all four off the step still costs +6.6% (3.7 to 8.7) over 077727c1. That part is not switchable: vegetation, street lamps, wet street, eye adaptation are the candidates. Not separated yet.
 
+Vehicles' new code against fb39ee99, standing at W 23rd, Herald Square and Fifth (5 to 22 cars within 60 m): frame +4.4% (3.3 to 5.6), main thread -18.7% (-21.5 to -15.2). Densest view (Fifth, about 20 cars): +13% by day, +8% by night. One visit a side.
+
 Standing views of 029681ec6 (W 23rd, Herald Square, Fifth; one visit a side): equal to a462222ca where the same things were in view, never slower. Three of the six views read 22 to 39% cheaper but the street life differed (288 draws against 233), so that is not a finding. Standing, main thread is about equal to 9.4 (12.3 against 13.3 ms): the +51% appears while moving.
 
 ## Is the tool right?
