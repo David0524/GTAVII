@@ -3,6 +3,19 @@
 One set for everybody who plays missions. Gameplay keeps it: send shared-code changes as small patches, do not commit here.
 A new set is a new row at the top; nothing is rebased, so `git merge origin/claude/gameplay-74-set` is enough.
 
+## Set 4b, 24 December: from playing M4 on set 4
+
+- Bare fists knock a man out and do not kill him: no homicide after M14's vault fight, nor in M1 and M4.
+- Clubs, irons and knives are to be seen in the hand, Teddy's too; nobody fights with his briefcase.
+- Staging in the street: people stand a step and a half apart; "on the corner" is a few steps down the block, not among those waiting for the light; who stays for the
+  next scene takes its pose; who is not in it walks away. So scenes at a crossing are up to 10 m from where they were.
+- Subway ("Subway, 35¢" at an entrance), cabs from the street ("Hail a cab" at the curb, "Get in the back") and by telephone, on UI's screen. Not while somebody of the story is with him.
+- No loop of the rules can go on for ever: tests/loopsEnd.test.ts.
+- tools/gameplay/eyes.cjs photographs, beside the bot, what the player's camera does not turn to.
+
+Checked: 1082 of 1082 tests (interiorsReach and neck-seam not run), tsc, street scenes 137 of 138 (M25 o4). M4 was played on set 4 (docs/bot_runs/pl26_m4_set4), not yet with these changes.
+**Not seen in the browser:** everything in this row.
+
 ## Set 4, 24 December: engine's new base and everybody's fixes
 
 | Part | From |
@@ -90,22 +103,3 @@ Not checked: no mission has been played to its end in the browser on this set ye
 
 One set for everybody who plays missions. Gameplay keeps it: send shared-code changes as small patches, do not commit here.
 A new set is a new row at the top; nothing is rebased, so `git merge origin/claude/gameplay-74-set` is enough.
-
-## Set 1, 24 December: patches to 84
-
-| Part | Commit |
-|---|---|
-| engine | 70fa1d27 |
-| UI and cinematics | a42eeb91 |
-| interiors | 72b2f5e0, with docs/interiors/engine_wall_cuts.patch applied |
-| crowd | c3077b8a (58416a8b7 is withdrawn, not in here) |
-| sim | 750b1cd0 |
-| narrative | the merge 003c4e92 of the mission play session |
-| gameplay | patches to 84 (docs/requests/gameplay.md) |
-| story bot | the mission play session's, at b112dba4 |
-
-New since a368d8d9: interiors 72b2f5e0 with the wall cuts, patch 83 (a tail ends in sight), patch 84 (the man followed is there once; one companion after a Retry).
-
-Checked on this set: 985 tests, 983 pass, 0 fail (interiorsReach.test.ts not run); tsc clean; it builds. Indoor scenes 124 of 124 without a fault, street scenes 133 of 135
-(M25 o4: no car for Mayhew yet, engine builds it; M26 o7: Gus Wilkie out of the picture from one side). No building wall in any of the 35 story rooms.
-Not checked: no mission has been played to its end in the browser on this set yet.
