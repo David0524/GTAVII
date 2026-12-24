@@ -122,7 +122,7 @@ export function createGroundMaterial(): GroundMaterial {
   const dips: any = n2.sub(0.5).mul(0.035).add(n4.sub(0.5).mul(0.012));
   m.relief = {
     low: select(onRoad, float(0.022).sub(clamp(kerb, 0, 9).mul(0.011)).add(dips).add(track.mul(0.004)).add(bare.mul(0.012)), dips.mul(0.5).sub(0.004).sub(kerb.negate().max(0).mul(0.004)).add(h2.sub(0.5).mul(0.008)).add(joint.mul(0.003))),
-    porosity: select(isPaint, float(0.3), select(isCurb, float(0.35), select(onRoad, mix(float(1), float(0.72), smoothA), mix(float(0.85), float(0.6), trowel)))),
+    porosity: select(isPaint, float(0.3), select(isCurb, float(0.35), select(onRoad, mix(float(1), float(0.72), smoothA), mix(float(0.77), float(0.6), trowel)))),
   };
   // ---- water (render/wetness.ts): porous asphalt and concrete darken, granite and paint much less. Park ground stays out
   // of the shine (grass and dirt drink it), but it does darken
