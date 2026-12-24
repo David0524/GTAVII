@@ -140,6 +140,9 @@ function openDoors(s: number, w: number, g: number, top: number, clad: V3, m: Ma
 }
 /** the lunch counter's way in (interiors' room in the Broadway front, bay 4, center 27.127 m along): on once that room is in the game */
 const LUNCH_OPEN = false;
+/** Mercy's three windows dressed in full, by front length and bay, with the scene each shows: the evening window by the Broadway corner, the
+ *  roof beach and the trip either side of the 34th Street entrance nearest the square */
+const BEST: Record<string, number> = { '54:2': 3, '121:19': 0, '121:17': 2 };
 /** what one store's street floor says and how high it stands */
 export interface Front { top: number; band: number; name: string | null; glyphs?: typeof GLYPHS_SLAB; letter: V3; h: number; canopy: string; store?: 'krumpettes' }
 const OURS: Front = { top: Y.shop, band: Y.second, name: "MERCY'S", glyphs: GLYPHS_SLAB, letter: GILT, h: 0.62, canopy: "MERCY'S · HERALD SQUARE" };
@@ -161,7 +164,7 @@ export function showWindows(fr: Frame, len: number, bays: P2[], entrances: Map<n
     paint(tone(), 0.95); K.wall(m, a, b, y1, m === POLISH ? C0 : S.top); paint(dirty, 1); K.wall(m, a, b, FOOT, y0, 0, [0.55, 0.55, 1, 1]);
     if (L < 2) {
       paint(BRONZE, 0.7); K.poly('roofkit', [[a, y0, d], [a, y0, 0], [b, y0, 0], [b, y0, d]], [0, 1, 0]); K.poly('roofkit', [[a, y1, 0], [a, y1, d], [b, y1, d], [b, y1, 0]], [0, -1, 0]); K.poly('roofkit', [[a, y0, 0], [a, y0, d], [a, y1, d], [a, y1, 0]], [1, 0, 0]); K.poly('roofkit', [[b, y0, d], [b, y0, 0], [b, y1, 0], [b, y1, d]], [-1, 0, 0]);
-      paint(null, 1); windowSet({ k: K, s0: a, s1: b, y0, y1, d0: d - 0.02, d1: SET_BACK, lod: L, pick: (i * 7 + Math.round(len)) % 15, store: S.store }); paint(null, 1);
+      const best = S === OURS ? BEST[`${Math.floor(len)}:${i}`] : undefined; paint(null, 1); windowSet({ k: K, s0: a, s1: b, y0, y1, d0: d - 0.02, d1: best === undefined ? SET_BACK : -2.05, lod: L, pick: best ?? (i * 7 + Math.round(len)) % 15, store: S.store, fine: best !== undefined }); paint(null, 1);
     }
     K.rgb = T.shopRGB(true, rnd(), (b - a) / 2, 5, y1 - y0); K.uvMap = (s, y) => [s - mid, y - y0]; { const x = L === 2 ? 0.04 : 0; K.wall(L === 2 ? 'shopglass' : 'clearglass', a - x, b + x, y0 - x, y1 + x, L === 2 ? 0.015 : d + 0.005); } K.rgb = null; K.uvMap = null;
     if (L < 2) {

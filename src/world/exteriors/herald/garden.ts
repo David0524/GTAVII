@@ -84,7 +84,7 @@ function marquee(k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools, mid: number
   const line = (text: string, s: number, y: number, hh: number, d: number, col: V3) => { const w = strokeWidth(text, hh); k.col = col; strokes(text, hh, hh * 0.17, (q) => k.poly('globe', q.map(([u, v]) => [s - w / 2 + u, y + v, d] as V3), [0, 0, 1])); };
   const board = (len: number) => { paint(BOARD, 1); k.wall('globe', 0.25, len - 0.25, a + 0.25, b - 0.25, 0.012); if (lod < 2) { paint(BRZ, 1); for (let y = a + 0.95; y < b - 0.4; y += 0.7) k.wall(CONC, 0.25, len - 0.25, y - 0.012, y + 0.012, 0.018); } };
   k.f = { ...fr, ox: fr.ox + fr.nx * out, oz: fr.oz + fr.nz * out }; board(L);
-  if (lod < 2) { line('SUMMER HORSE SHOW', c, b - 1.32, 0.8, 0.03, INK); line('ALL WEEK', c * 0.55, a + 0.42, 0.62, 0.03, [0.4, 0.03, 0.02]); line('BOXING MONDAY', c * 1.42, a + 0.42, 0.62, 0.03, INK); }
+  if (lod < 2) { line('SUMMER HORSE SHOW', c, b - 1.32, 0.8, 0.03, INK); line('ALL WEEK', c * 0.55, a + 0.42, 0.62, 0.03, [0.4, 0.03, 0.02]); line('BOXING FRIDAYS', c * 1.42, a + 0.42, 0.62, 0.03, INK); }
   for (const sd of [0, 1]) { // the two ends
     const o = k.f, s0 = sd ? L : 0; k.f = { ...fr, ox: fr.ox + fr.tx * s0 + fr.nx * (sd ? out : 0), oz: fr.oz + fr.tz * s0 + fr.nz * (sd ? out : 0), tx: sd ? -fr.nx : fr.nx, tz: sd ? -fr.nz : fr.nz, nx: sd ? fr.tx : -fr.tx, nz: sd ? fr.tz : -fr.tz }; board(out); if (lod < 2) { line('HORSE SHOW', out / 2, b - 1.3, 0.55, 0.03, INK); line('ALL WEEK', out / 2, a + 0.45, 0.5, 0.03, INK); } k.f = o;
   }
@@ -105,7 +105,7 @@ function marquee(k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools, mid: number
     BILLS.forEach(([x, z, col], i) => {
       const w = mid - (i < 2 ? i - 2 : i - 1) * (Math.PI / 18), q = 1 / DRUM.r, f = t.frameFor(e(w + q), e(w - q), oy); k.f = f.fr; const s = f.L / 2, r = 0.7, at = k.w(s, 0, 0.6), gr = t.groundAt(at[0], at[2]), y = (gr === null ? 0 : gr + 0.15 - oy) + 0.95, d = 0.2; // on the pier's face
       paint(BRZ, 1); k.box(CONC, s - r - 0.08, s + r + 0.08, y - 0.08, y + 2.18, d - 0.2, d, ['back']); paint([0.62, 0.58, 0.48], 1); k.wall('globe', s - r, s + r, y, y + 2.1, d + 0.01); paint(col, 1); k.wall('globe', s - r, s + r, y + 1.55, y + 2.1, d + 0.015);
-      const fit = (tx: string, hh: number) => Math.min(hh, (hh * (2 * r - 0.16)) / strokeWidth(tx, hh)); line('BOXING', s, y + 1.67, fit('BOXING', 0.3), d + 0.03, [0.7, 0.66, 0.56]); line(x, s, y + 1.1, fit(x, 0.3), d + 0.03, INK); line('VS', s, y + 0.8, 0.16, d + 0.03, col); line(z, s, y + 0.4, fit(z, 0.3), d + 0.03, INK); line('MONDAY 8 PM', s, y + 0.12, 0.13, d + 0.03, INK);
+      const fit = (tx: string, hh: number) => Math.min(hh, (hh * (2 * r - 0.16)) / strokeWidth(tx, hh)); line('BOXING', s, y + 1.67, fit('BOXING', 0.3), d + 0.03, [0.7, 0.66, 0.56]); line(x, s, y + 1.1, fit(x, 0.3), d + 0.03, INK); line('VS', s, y + 0.8, 0.16, d + 0.03, col); line(z, s, y + 0.4, fit(z, 0.3), d + 0.03, INK); line('FRIDAYS 8 PM', s, y + 0.12, 0.13, d + 0.03, INK);
     });
   }
 }

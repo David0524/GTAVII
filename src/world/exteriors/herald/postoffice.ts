@@ -11,7 +11,7 @@ import { begin, paint, rnd } from './mercys';
 import { POST_RINGS } from './postRings';
 
 type P2 = [number, number]; type V3 = [number, number, number]; type Lod = 0 | 1 | 2;
-const S: MatKey = 'limestone_smooth', R: MatKey = 'sash', STONE: V3 = [0.8, 0.78, 0.74], DARK: V3 = [0.56, 0.53, 0.49], ROUND: V3 = [2.1, 2.55, 3.3], ROUND_DARK: V3 = [1.45, 1.7, 2.15], BRONZE: V3 = [0.1, 0.085, 0.055];
+const S: MatKey = 'limestone_smooth', R: MatKey = 'sash', STONE: V3 = [0.8, 0.78, 0.74], DARK: V3 = [0.56, 0.53, 0.49], ROUND: V3 = [2.25, 2.45, 2.75], ROUND_DARK: V3 = [1.55, 1.66, 1.82], BRONZE: V3 = [0.1, 0.085, 0.055];
 /** along the front from 31st (s = 0) to 33rd: pavilion, colonnade, pavilion [s0, s1, how far it stands out] */
 const A: P2 = [-909.25, -685.2], B: P2 = [-909.25, -803.2], PAV: [number, number, number][] = [[1.9, 14.5, 0.75], [103.7, 115.7, 0.55]], COL: P2 = [14.5, 101.6];
 /** heights over the sidewalk: the portico's floor, the columns' foot and top, the entablature, the attic */
@@ -51,7 +51,7 @@ function front(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
   for (const [a, b, out] of PAV) {
     const c = (a + b) / 2, r = 1.9, ny0 = F + 1, ny1 = 13.6; paint(STONE, 0.9); k.f = { ...fr, ox: fr.ox + fr.nx * out, oz: fr.oz + fr.nz * out };
     k.wall('limestone', a, b, FOOT, F, 0, [0.6, 0.6, 0.85, 0.85]); t.wallWithHoles(k, S, a, b, F, C1, lod === 2 ? [] : [{ s0: c - r, s1: c + r, y0: ny0, y1: ny1, arch: true }]);
-    if (lod < 2) { paint(STONE, 0.6); const M = 10, arc = (d: number): V3[] => [[c - r, ny0, d], ...Array.from({ length: M + 1 }, (_, i): V3 => [c - r * Math.cos((i / M) * Math.PI), ny1 + r * Math.sin((i / M) * Math.PI), d]), [c + r, ny0, d]]; k.strip(S, arc(0), arc(-1.3)); k.strip(S, arc(-1.3).slice(0, M + 3), arc(-1.3).map(([x]) => [x, ny0, -1.3] as V3)); k.poly(S, [[c - r, ny0, -1.3], [c - r, ny0, 0], [c + r, ny0, 0], [c + r, ny0, -1.3]], [0, 1, 0]); paint(STONE, 0.5); k.wall(S, c - r, c + r, ny0, ny1 + r, -1.3); tall(k, t, lod, c, 2.2, ny0 + 0.7, ny1 - 0.4, -1.29); }
+    if (lod < 2) { paint(STONE, 0.6); const M = 10, arc = (d: number): V3[] => [[c - r, ny0, d], ...Array.from({ length: M + 1 }, (_, i): V3 => [c - r * Math.cos((i / M) * Math.PI), ny1 + r * Math.sin((i / M) * Math.PI), d]), [c + r, ny0, d]]; k.strip(S, arc(-1.3), arc(0)); k.poly(S, [[c - r, ny0, -1.3], [c - r, ny0, 0], [c + r, ny0, 0], [c + r, ny0, -1.3]], [0, 1, 0]); paint(STONE, 0.5); k.wall(S, c - r, c + r, ny0, ny1 + r, -1.3); tall(k, t, lod, c, 2.2, ny0 + 0.7, ny1 - 0.4, -1.29); }
     else { paint(DARK, 0.5); k.wall(S, c - r, c + r, ny0, ny1 + r * 0.7, 0.02); }
     paint(STONE, 0.95); for (const q of [a + 0.95, a + 3.1, b - 3.1, b - 0.95]) { k.box(S, q - 0.7, q + 0.7, F, C1, 0, 0.35, ['back', 'top', 'bottom'], 1, 0.8); if (lod < 2) { k.box(S, q - 0.85, q + 0.85, C1 - 1.6, C1, 0, 0.55, ['back', 'top'], 0.9, 0.6); k.box(S, q - 0.85, q + 0.85, F, F + 0.6, 0, 0.5, ['back', 'bottom']); } }
     paint(STONE, 0.8); k.poly(S, [[a, FOOT, 0], [a, FOOT, -out], [a, C1, -out], [a, C1, 0]].reverse() as V3[], [-1, 0, 0]); k.poly(S, [[b, FOOT, 0], [b, FOOT, -out], [b, C1, -out], [b, C1, 0]], [1, 0, 0]); k.f = fr;
