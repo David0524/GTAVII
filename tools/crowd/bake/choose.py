@@ -6,12 +6,13 @@ A new bake with other outfits must be judged again. choose.py <judge.json ...> <
 import collections, json, sys
 J = {int(k): v for f in sys.argv[1:-1] for k, v in json.load(open(f)).items()}
 EYE = {  # looked at front and side, one by one
- 'not clearly adult at a glance': [8, 34, 44, 82, 87, 89, 96, 99, 147, 154, 194, 211, 240, 247,
+ 'not clearly adult at a glance': [8, 34, 44, 436, 82, 87, 89, 96, 99, 147, 154, 194, 211, 240, 247,
    # small in a short dress, or with a ponytail or shorts: a girl at a glance, whatever her age
    9, 97, # (seen in the street from behind)
    104, 116, 335, 374, 380, 435, # (from behind: ponytail and a short skirt, or small in a plain white dress)
    69, 71, 129, 184, 249, 269, 272, 277, 284, 286, 320, 326, 329, 333, 376, 395, 396, 397, 405, 424, 427, 433, 443, 452],
- 'torn hem: the shirt and the skirt or trousers cut through each other': [108, 343, 432], # (108 seen in the street, all measured for it)
+ 'the jacket pattern turns to speckle': [101],
+ 'torn hem: the shirt and the skirt or trousers cut through each other': [108, 198, 343, 392, 419, 432], # (108 seen in the street, all measured for it)
  'all in white (whites are to be rare)': [132],
  'face another colour than the arms': [138],
  'stripes swirl': [29, 41, 176, 205],

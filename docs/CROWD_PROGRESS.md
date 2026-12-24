@@ -330,6 +330,8 @@ Not checked yet: Medium and Low with the switch on, a real graphics card, hitche
 - **Slits at the neck** (median 3.3 cm2 seen through from the worst side, worst 16) and **gaps in short sleeves**, through the chest to the other side. The bake keeps only what is seen from outside, and simplifying draws the open edges back. `cores.py` puts plain tubes of the person's own skin or cloth inside neck, upper arms and chest (60 to 170 triangles): median 0.6.
 - **Hats without side walls or brim** (25, 114, probably the peaks of caps). The rule that leaves spectacles out of the mesh took every hat triangle that starts at eye height. Now all three corners must be at the eyes and within the width of the face.
 
-All 172 are being baked again with this. The people in 58416a8b7 still have these faults.
+All 172 baked again with this and looked at from front, side and back, as the game's meshes: hats, caps, necks and sleeves are whole. Five more left out (198, 392, 419 torn hems, 436 a broken belt line and could read young, 101 a speckled jacket): **167 people**, 53 of them in the game's files. The people in 58416a8b7 still have the old faults.
+
+The probe now also takes the picture without the crowd and lists whoever shows with the old bodies and not with the new.
 
 **To do, from sim 4de0c3f82 (not merged yet):** draw `PedView.umbrella`; look at `act:readPaper/smoke/lean/waitSomeone/talk/shelter` in the street (does `lean_wall` leave a gap to the building?); an innocent person picks the dropped bag up again. Sim filmed the tackle on 3cd80cd5e: drop, slide, lying and getting up look right. Corner (-7.7, -43.8) is a queue at a long red: measure two minutes after loading.
