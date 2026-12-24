@@ -56,7 +56,7 @@ module.exports = function legs({ p, ev, sleep, gameT, tap, draw }) {
     try {
       while ((await gameT()) - g0 < budget && Date.now() - w0 < budget * 4000) {
         await sleep(400); if (stop && await stop()) return { ok: true, early: true, path: Math.round((await ev(() => window.__pilot.path)) ?? 0), s: Math.round((await gameT()) - g0) };
-        S = await ev(() => { const A = window.__pilot; return { done: A.done, d: A.d, path: A.path, moved: A.moved, people: (() => { const T = window.__T74, P = T.player.pos, y = T.orbit.yaw, fx = -Math.sin(y), fz = -Math.cos(y); for (const q of T.sim?.peds ?? []) { const dx = q.x - P.x, dz = q.z - P.z, a = dx * fx + dz * fz; if (a > -0.5 && a < 7 && Math.abs(dx * fz - dz * fx) < 1.4) return true; } return false; })() }; }); if (process.env.BOT_TRACE && Date.now() - tr > 5000) { tr = Date.now(); console.log('  trace', JSON.stringify(await ev(() => { const A = window.__pilot, P = window.__T74.player.pos; return [+P.x.toFixed(0), +P.y.toFixed(1), +P.z.toFixed(0), 'to', +A.d.toFixed(0), 'path', +A.path.toFixed(0), 'side', A.street?.walk ?? 0, 'piece', A.street?.at ?? '-', A.pts ? 'way' : '', 'aim', (A.q ?? []).map((v) => +v.toFixed(0)), 'route', (window.__T74.ui?.model?.route?.pts ?? []).slice(0, 14).map((v) => +v.toFixed(0))]; }))); } if (S.done) return { ok: true, path: Math.round(S.path), s: Math.round((await gameT()) - g0) };
+        S = await ev(() => { const A = window.__pilot; return { done: A.done, d: A.d, path: A.path, moved: A.moved, people: (() => { const T = window.__T74, P = T.player.pos, y = T.orbit.yaw, fx = -Math.sin(y), fz = -Math.cos(y); for (const q of T.sim?.peds ?? []) { const dx = q.x - P.x, dz = q.z - P.z, a = dx * fx + dz * fz; if (a > -0.5 && a < 11 && Math.abs(dx * fz - dz * fx) < 2) return true; } return false; })() }; }); if (process.env.BOT_TRACE && Date.now() - tr > 5000) { tr = Date.now(); console.log('  trace', JSON.stringify(await ev(() => { const A = window.__pilot, P = window.__T74.player.pos; return [+P.x.toFixed(0), +P.y.toFixed(1), +P.z.toFixed(0), 'to', +A.d.toFixed(0), 'path', +A.path.toFixed(0), 'side', A.street?.walk ?? 0, 'piece', A.street?.at ?? '-', A.pts ? 'way' : '', 'aim', (A.q ?? []).map((v) => +v.toFixed(0)), 'route', (window.__T74.ui?.model?.route?.pts ?? []).slice(0, 14).map((v) => +v.toFixed(0))]; }))); } if (S.done) return { ok: true, path: Math.round(S.path), s: Math.round((await gameT()) - g0) };
         const far = run && S.d > 18 && !S.people; /* nobody runs people over: ten reports of assault on the way to Delroy */ if (far !== shift) { shift = far; await p.keyboard[far ? 'down' : 'up']('ShiftLeft'); }
         const g = await gameT(); if (g - tG > 3) { if (S.moved < 0.8) { stuck++; const way = await ev((k) => { const A = window.__pilot; A.turn = (k % 2 ? 1 : -1) * (1.7 + 0.3 * (k % 4)); A.turnUntil = window.__T74.gameplay.g.time + 1 + 0.5 * (k % 4); A.side = k % 2 ? 1 : -1; if (A.pts || A.d < 17 || A.arrived) { A.pts = A.way(A.target, A.radius); A.nearT = 0; } else A.street = null; if (A.pts && k % 3) A.turnUntil = 0; return !!A.pts; }, stuck); if (way !== true) await tap('Space'); if (stuck > 14) return { ok: false, why: `stuck ${S.d.toFixed(1)} m short`, path: Math.round(S.path) }; } await ev(() => { window.__pilot.moved = 0; }); tG = g; }
       }
@@ -148,6 +148,32 @@ module.exports = function legs({ p, ev, sleep, gameT, tap, draw }) {
     } return { ok: false, why: `${S?.d?.toFixed(0)} m short`, path: Math.round(path) }; } finally { for (const k of [...held]) await set(k, false); }
   };
 
+  /** A whole drive with the player's own keys (BOT_KEYS): W, A, D and S along the route the HUD draws, at up to 10 m/s, slower for corners, and he stops
+   *  behind what stands before him. Not a good driver: no traffic lights, no overtaking. It shows whether a person can do it, timers and traffic included. */
+  const driveKeys = async (t, { radius = 12, budget = 600, stop = null } = {}) => {
+    const g0 = await gameT(), w0 = Date.now(), held = new Set(); let S = null, x0 = null, path = 0, still = 0, backs = 0, tr = 0, lastG = g0; const hits0 = await ev(() => { const v = window.__T74.driving?.car?.v; return v ? { ...v.components } : null; });
+    const set = async (k, on) => { if (on === held.has(k)) return; await p.keyboard[on ? 'down' : 'up'](k); held[on ? 'add' : 'delete'](k); };
+    const all = async (w, a, d, s) => { await set('KeyW', w); await set('KeyA', a); await set('KeyD', d); await set('KeyS', s); };
+    try { while ((await gameT()) - g0 < budget && Date.now() - w0 < budget * 6000) {
+      if (stop && await stop()) return { ok: true, early: true, path: Math.round(path), s: Math.round((await gameT()) - g0), backs };
+      S = await ev((q) => { const T = window.__T74, v = T.driving?.car?.v; if (!v) return null; const o = v.object.position, y = new T.THREE.Euler().setFromQuaternion(v.object.quaternion, 'YXZ').y, fx = -Math.sin(y), fz = -Math.cos(y), rx = Math.cos(y), rz = -Math.sin(y), sp = Math.abs(v.speed), r = T.ui?.model?.route?.pts;
+        // the point of the route some way ahead of the nearest one on it
+        let aim = [q.x, q.z], far = [q.x, q.z]; if (r && r.length >= 4) { let bi = 0, bt = 0, bd = 1e9; for (let i = 0; i + 3 < r.length; i += 2) { const dx = r[i + 2] - r[i], dz = r[i + 3] - r[i + 1], u = Math.max(0, Math.min(1, ((o.x - r[i]) * dx + (o.z - r[i + 1]) * dz) / (dx * dx + dz * dz || 1e-9))), d = Math.hypot(r[i] + dx * u - o.x, r[i + 1] + dz * u - o.z); if (d < bd) { bd = d; bi = i; bt = u; } }
+          const at = (m) => { for (let i = bi, u = bt; i + 3 < r.length; i += 2, u = 0) { const dx = r[i + 2] - r[i], dz = r[i + 3] - r[i + 1], L = Math.hypot(dx, dz), rest = L * (1 - u); if (rest >= m) { const w = u + m / (L || 1e-9); return [r[i] + dx * w, r[i + 1] + dz * w]; } m -= rest; } return [r[r.length - 2], r[r.length - 1]]; }; aim = at(7 + sp * 0.7); far = at(16 + sp * 1.6); }
+        const ang = (w) => { const dx = w[0] - o.x, dz = w[1] - o.z; return Math.atan2(rx * dx + rz * dz, fx * dx + fz * dz); };
+        let gap = 1e9; for (const c of [...(T.sim?.vehicles ?? []), ...(T.sim?.peds ?? [])]) { const dx = c.x - o.x, dz = c.z - o.z, a = dx * fx + dz * fz, b = Math.abs(dx * rx + dz * rz); if (a > 1 && a < 30 && b < 1.9) gap = Math.min(gap, a - 4.6); }
+        return { x: o.x, z: o.z, d: Math.hypot(q.x - o.x, q.z - o.z), v: v.speed, turn: ang(aim), bend: ang(far), gap }; }, t);
+      if (!S || S.__err) { if (S?.__err) continue; return { ok: false, why: 'not in a car', path: Math.round(path) }; } if (x0) { const m = Math.hypot(S.x - x0.x, S.z - x0.z); if (m < 30) path += m; } x0 = S;
+      if (process.env.BOT_TRACE && Date.now() - tr > 10000) { tr = Date.now(); console.log('  trace drive', JSON.stringify({ keys: 1, gs: Math.round((await gameT()) - g0), at: [Math.round(S.x), Math.round(S.z)], left: Math.round(S.d), path: Math.round(path), v: +S.v.toFixed(1), gap: S.gap < 99 ? Math.round(S.gap) : null })); }
+      if (S.d < radius) { await all(false, false, false, S.v > 0.8); if (S.v <= 0.8) return { ok: true, path: Math.round(path), s: Math.round((await gameT()) - g0), backs }; await sleep(100); continue; }
+      const g = await gameT(); if (Math.abs(S.v) < 0.4) still += g - lastG; else still = 0; lastG = g;
+      if (still > (S.gap < 4 ? 25 : 5)) { still = 0; if (++backs > 12) return { ok: false, why: `stuck ${S.d.toFixed(0)} m short`, path: Math.round(path) }; const left = S.turn > 0; const b0 = await gameT(); await all(false, left, !left, true); while ((await gameT()) - b0 < 2.2) await sleep(150); await all(false, false, false, false); continue; } // back out, the wheel the other way
+      const want = Math.abs(S.turn) > 0.9 ? 2.5 : Math.abs(S.bend) > 0.45 ? 4.5 : Math.min(10, S.d / 3), v = Math.min(want, Math.max(0, (S.gap - 2) * 0.7));
+      await all(S.v < v - 0.3, S.turn < -0.07, S.turn > 0.07, S.v > v + 1.2 || (v < 0.3 && S.v > 0.4)); await sleep(80);
+    } return { ok: false, why: `${S?.d?.toFixed(0)} m short after ${budget} game s`, path: Math.round(path) }; }
+    finally { for (const k of [...held]) await set(k, false); const h = await ev(() => { const v = window.__T74.driving?.car?.v; return v ? { ...v.components } : null; }); if (h && hits0) console.log('  trace drive end', JSON.stringify({ before: hits0, after: h })); }
+  };
+
   /** A fist fight: up to the nearest of them and V until nobody is standing. */
   const aim = () => ev(() => { Object.assign(window.__pilot, { on: true, target: window.__foe, radius: 0.1, moved: 0, done: false, turnUntil: 0, side: 1, useRoute: false, pts: null, street: null }); });
   const fight = async ({ budget = 150, stop, snap } = {}) => {
@@ -157,5 +183,5 @@ module.exports = function legs({ p, ev, sleep, gameT, tap, draw }) {
       if (snap && !seen && d < 3) { seen = true; await aim(); await snap(); continue; } // face to face: what the player sees as it starts
       if (d > 2.2) { await ev(() => { const f = window.__foe(); if (f) window.__near = f; }); const f = await ev(() => window.__near); if (f) await walkTo({ x: f.x, z: f.z }, { radius: 1.4, budget: 6, run: false, route: false, stop }); await aim(); } else if (d > 1.5) { await p.keyboard.down('KeyW'); await sleep(Math.min(700, d * 180)); await p.keyboard.up('KeyW'); } else { await tap('KeyV'); blows++; await sleep(250); } } return { ok: false, why: `not over after ${budget} game s and ${blows} blows` }; } finally { await p.keyboard.up('KeyW'); await ev(() => { window.__pilot.on = false; }); }
   };
-  return { install, walkTo, goIn, goOut, ride, drive, creep, fight, where, inRoom, roomPoint, bareIn };
+  return { install, walkTo, goIn, goOut, ride, drive, driveKeys, creep, fight, where, inRoom, roomPoint, bareIn };
 };

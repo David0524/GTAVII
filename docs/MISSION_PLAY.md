@@ -33,4 +33,4 @@ Gameplay took this and made the way to a mission's start walked too (55031563). 
 
 | Mission | State |
 |---|---|
-| M3 Hack | no verdict. Run 4 (`docs/bot_runs/m03_r4`, board `shots/missions/m03_r4_board.jpg`): no jump from Madison Square to o7; race won, runaway caught; then the bot jumped back to the cab and it was wrecked twice. Not seen: the way back, the payout |
+| M3 Hack | **played through, not passed.** Run 5 (`docs/bot_runs/m03_r5`, board `shots/missions/m03_r5_board.jpg`): start to payout in one run, no jump, race lost; race won in run 4. Open: the speaker is not seen at o5, o6c and o8 (camera, gameplay); Navarro not in uniform (characters); no "Get in" prompt at the cab and a hint with the wrong key (UI); Delroy's hair through his cap. Not done: a failure with Retry looked at closely, quit and Continue |

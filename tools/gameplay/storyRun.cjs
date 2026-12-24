@@ -8,6 +8,7 @@
  * Out: story.md (a row a step), story.json, NN_*.jpg, diag in every row (errors, memory per process).
  * BOT_PLAY=1: it plays. Walks, goes in by the doors, takes the elevator, is driven by the sim's debug driver and fights with its fists
  * (legs.cjs); what it cannot do is jumped and counted. A mission is then PLAYED, PLAYED WITH n SKIPPED STEPS, or FAILED.
+ * BOT_KEYS=o3,o7: in these steps he drives himself, with W, A, S and D, not the sim's driver.
  * BOT_QUIT=o4: the page is closed in that step, opened again, and he goes on with Continue on the title (a mission passes only if that works).
  * BOT_DRAW_MS (5000): how often a frame is drawn while he travels (1e9: never).
  * BOT_PICK=2: at every choice the second open answer (or the last there is), for the other branches.
@@ -31,14 +32,16 @@ const mine = () => { const kids = new Map(), rows = []; for (const l of execSync
 const memory = () => { try { return Math.round(mine().reduce((a, r) => a + r.mb, 0)); } catch { return null; } };
 
 (async () => {
-  const srv = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { cwd: W, stdio: 'ignore', detached: true });
+  const srv = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { cwd: W, stdio: ['ignore', 'ignore', 'pipe'], detached: true }); let srvSaid = ''; srv.stderr.on('data', (d) => { srvSaid = (srvSaid + d).slice(-600); }); srv.on('exit', (c) => { if (c) { console.log(`[0s] FAIL no web server for ${W}: ${srvSaid.replace(/\s+/g, ' ').slice(0, 300)} (one preview a folder: a second run needs its own copy)`); process.exit(1); } });
   const kill = () => { try { process.kill(-srv.pid); } catch {} }; process.on('exit', kill);
   const BASE = `http://localhost:${PORT}/`;
   for (let i = 0; i < 90; i++) { try { if ((await fetch(BASE)).ok) break; } catch {} await new Promise((r) => setTimeout(r, 1000)); }
-  const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  // the full browser, headless: Playwright's small headless shell floods a page whose mouse is locked with 115,000 mouse events a second (perf, 24 Dec); it was slow and grew to gigabytes
+  const browser = await chromium.launch({ channel: process.env.BOT_SHELL ? undefined : 'chromium', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const p = await browser.newPage({ viewport: { width: 1280, height: 720 } }), cdp = await p.context().newCDPSession(p);
   let errs = []; p.on('pageerror', (e) => errs.push(`page: ${e.message.slice(0, 200)}`)); p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text().slice(0, 200)); else if (/^\[(mission|stage|agents|combat|characters)\]|^characters/.test(m.text())) errs.push(`warn ${m.text().slice(0, 200)}`); if (m.type() === 'warning' || m.type() === 'error') fs.appendFileSync(path.join(OUT, 'console.txt'), `[${Math.round(process.uptime())}s] ${m.type()} ${m.text().slice(0, 400).replace(/\n/g, ' ')}\n`); });
   const t0 = Date.now(), el = () => Math.round((Date.now() - t0) / 1000), deadline = t0 + Number(CAP) * 60000, sleep = (ms) => p.waitForTimeout(ms);
+  p.on('response', (r) => { if (r.status() >= 400) fs.appendFileSync(path.join(OUT, 'console.txt'), `[${Math.round(process.uptime())}s] missing ${r.status()} ${r.url().replace(BASE, '/')}\n`); });
   // a page that does not answer is asked, by the debugger, what it is doing (frozen.txt, and the log), and a run that eats the machine's memory
   // is ended while it can still say so: M3's first run froze at Penn Station, was killed at 14 GB, and its log said nothing
   const dbg = await p.context().newCDPSession(p); await dbg.send('Debugger.enable').catch(() => {}); let heard = Date.now(), dogT = null, told = 0, cutOff = false;
@@ -144,7 +147,7 @@ const memory = () => { try { return Math.round(mine().reduce((a, r) => a + r.mb,
     if (PLAY) {
       const w = await L.where(); let r, how = '';
       if (room) { r = await L.goIn(room, { stop: null }); how = 'WALKED in'; }
-      else if (w.car) { r = await L.drive({ x: at[0], z: at[1] }, { radius: Math.max(5, radius - 3), stop }); how = 'AI-DRIVEN'; }
+      else if (w.car) { const keys = (process.env.BOT_KEYS ?? '').split(',').includes((await state()).id); r = await L[keys ? 'driveKeys' : 'drive']({ x: at[0], z: at[1] }, { radius: Math.max(5, radius - 3), stop }); how = keys ? `DRIVEN with the keys (backed out ${r.backs ?? 0} times)` : 'AI-DRIVEN'; }
       else { r = w.in ? await L.goOut() : { ok: true }; if (r.ok) r = await L.walkTo({ x: at[0], z: at[1] }, { radius: Math.max(2, radius - 4), stop, run }); how = 'WALKED'; }
       if (r.ok) return `${how} ${r.path ?? 0} m in ${r.s ?? 0} game s; ${r.note ?? ''}`;
       const j = await jump(at, room, off); return `SKIPPED the way there (${r.why}${r.path ? `, after ${r.path} m` : ''}), JUMPED${room ? ` (${j})` : ''}; `;
@@ -190,7 +193,7 @@ const memory = () => { try { return Math.round(mine().reduce((a, r) => a + r.mb,
         // the game's own way to the next job: the card "The next job is on Saturday", and its button. The bot turned the clock behind it before
         let card = ''; if (PLAY && num > Number(FROM)) { const up = () => ev(() => { const m = document.querySelector('.u-gap'), b = m && getComputedStyle(m).display !== 'none' ? [...m.querySelectorAll('.ts-btns button')][0] : null, q = b?.getBoundingClientRect(); return q && q.width ? { x: q.x + q.width / 2, y: q.y + q.height / 2, text: m.textContent.replace(/\s+/g, ' ').trim().slice(0, 140) } : null; });
           await draw(true); let c = null; for (let i = 0; i < 40 && !c; i++) { await sleep(1000); c = await up(); if (c?.__err) c = null; } if (c) { await shot(`M${num} the way to it`); const d0 = await ev(() => window.__T74.worldClock.date); await draw(true); await p.mouse.click(c.x, c.y); for (let i = 0; i < 30 && (await ev(() => window.__T74.worldClock.date)) === d0; i++) await sleep(500); await sleep(5000); card = (await ev(() => window.__T74.worldClock.date)) !== d0 ? `by the card "${c.text}", Go there now; ` : 'the card did not take him there; '; } else card = 'no card led him to it; '; await draw(false); }
-        const r = await ev((mid) => { const T = window.__T74, m = T.missions, d = m.missions.get(mid), q = d.requires ?? {}, st = m.host.state(), t0 = `${T.worldClock.date} ${Math.floor(T.worldClock.minutes / 60)}:${String(Math.floor(T.worldClock.minutes % 60)).padStart(2, '0')}`; const earlier = [...m.missions.values()].filter((x) => x.kind !== 'side' && x.number < d.number && !String(st.missions[x.id] ?? '').startsWith('done')).map((x) => x.number); for (const x of m.missions.values()) if (x.kind !== 'side' && x.number < d.number) st.missions[x.id] ??= 'done', st.missions[x.id] = 'done';
+        const r = await ev((mid) => { const T = window.__T74, m = T.missions, d = m.missions.get(mid), q = d.requires ?? {}, st = m.host.state(), t0 = `${T.worldClock.date} ${Math.floor(T.worldClock.minutes / 60)}:${String(Math.floor(T.worldClock.minutes % 60)).padStart(2, '0')}`; const earlier = [...m.missions.values()].filter((x) => x.kind !== 'side' && x.number < d.number && !String(st.missions[x.id] ?? '').startsWith('done')).map((x) => x.number); for (const x of [...m.missions.values()].filter((q) => q.kind !== 'side' && q.number < d.number).sort((u, v) => u.number - v.number)) { if (String(st.missions[x.id] ?? '').startsWith('done')) continue; st.missions[x.id] = 'done'; if (x.rewards) m.payOut(x.rewards); } /* with what each of them leaves: pay, things, flags, the act (M5 stayed locked: M2 sells the Corwin). What a chosen answer sets is not in it: startSaves.cjs has that */
           if (m.status(mid) !== 'available' && m.active?.def.id !== mid) { if (q.dateRange && T.worldClock.date < q.dateRange[0]) T.worldClock.date = q.dateRange[0]; if (q.timeWindow) { const [h, mm] = q.timeWindow[0].split(':').map(Number); T.worldClock.minutes = h * 60 + mm + 5; } }
           const lead = d.playAs && T.party.activeId !== d.playAs ? d.playAs : null; const at = m.where(d.start.at ?? d.start.marker); return { t0, t1: `${T.worldClock.date} ${Math.floor(T.worldClock.minutes / 60)}:${String(Math.floor(T.worldClock.minutes % 60)).padStart(2, '0')}`, rigged: earlier, date: T.worldClock.date, status: m.status(mid), lead, at: at ? [at.x, at.z] : null, type: d.start.type, who: d.start.who ?? null, room: d.start.type === 'enter_interior' ? d.start.marker : null, act: st.act }; }, id);
         if (r.lead) { const sw = await ev((l) => window.__T74.missions.host.switchLead(l, null, 'hard').then((v) => v), r.lead); await step(`M${num} play as ${r.lead.slice(5)}`, sw === true && (await state()).lead === r.lead, 'as the lead picker does'); }
@@ -205,7 +208,7 @@ const memory = () => { try { return Math.round(mine().reduce((a, r) => a + r.mb,
           await sleep(1500); await modals(); const o = (await state()).mission;
           if (o && o !== id) { talked += `${o} had begun instead (dropped by the bot); `; await ev(() => window.__T74.missions.abandon()); if (r.type === 'talk') await ev((mid) => window.__T74.missions.talk(mid), id); }
         }
-        s = await state(); await step(`M${num} ${id.slice(8)} begins`, s.mission === id, `${talked}${r.status}, act ${r.act}, ${r.date}${r.rigged.length ? `; NOT played before it: ${r.rigged}` : ''}`);
+        s = await state(); await step(`M${num} ${id.slice(8)} begins`, s.mission === id, `${talked}${r.status}, act ${r.act}, ${r.date}${r.rigged.length ? `; NOT played before it, closed with their pay, things and flags: ${r.rigged}` : ''}`);
         if (s.mission !== id) continue;
       }
       // BOT_AT=o4: begin at that step (for finding a fault; such a run proves nothing about the steps before it and is marked)
