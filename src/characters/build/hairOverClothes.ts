@@ -38,8 +38,8 @@ export function* hairOverClothesSteps(worn: THREE.SkinnedMesh[], hair: THREE.Ski
       if ((v & 1023) === 0 && performance.now() - t0 > SLICE_MS) { yield; t0 = performance.now(); }
       p.fromBufferAttribute(P, v).applyMatrix4(M); if (p.y > yTop - CELL) continue;
       const behind = p.z < neck[2] + 0.01, z = at(behind ? B : F, p.x, p.y); if (!Number.isFinite(z)) continue;
-      // (strands keep a little of their own depth, so locks still lie over one another; eased in at the collar)
-      const ease = Math.min(1, (yTop - p.y) / 0.05), want = behind ? z - GAP - 0.004 * (v % 5) / 4 : z + GAP + 0.004 * (v % 5) / 4, d = (want - p.z) * ease; if ((behind ? d >= 0 : d <= 0) || Math.abs(d) > 0.16) continue;
+      // (what lay deeper stays under what lay further out, so locks still lie over one another; eased in at the collar)
+      const ease = Math.min(1, (yTop - p.y) / 0.05), deep = Math.min(1, Math.abs(z - p.z) / 0.08), off = GAP + 0.007 * (1 - deep), want = behind ? z - off : z + off, d = (want - p.z) * ease; if ((behind ? d >= 0 : d <= 0) || Math.abs(d) > 0.16) continue;
       p.z += d; p.applyMatrix4(R); P.setXYZ(v, p.x, p.y, p.z); moved++; any = true;
     }
     if (any) P.needsUpdate = true;
