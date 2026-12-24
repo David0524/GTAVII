@@ -14,6 +14,7 @@
  "objective.noFail",
  "objective.nonLethalAllowed",
  "objective.onLose",
+ "objective.indoors",
  "objective.overheard",
  "objective.pace",
  "objective.phases",
