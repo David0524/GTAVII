@@ -76,3 +76,10 @@ Before frustum culling. "Room left" is what the 300k limit leaves for named buil
 2. Seventh Avenue corner and the towers.
 3. Grand Central, the hotel, the viaduct.
 4. Library, Bryant Park's wall. 5. Fifth Avenue. 6. Eighth Avenue and west.
+
+## Changes to shared tests (for integration to check)
+- `tests/heroCut.test.ts`, new buildings: ids marked `new` in north_massing.json have no old shell, so their lot must be empty in the map instead.
+- `tests/heroCut.test.ts`, `mass` towers: at least 2 shell triangles cut instead of 2 per face. This is looser, for every area; `heroShellLeft.test.ts` still looks for old walls left standing.
+- `tests/heroCut.test.ts`, parts without faces (signs hung on another building): skipped.
+- `tests/heroCut.test.ts`, `SEATED`: Lordling & Tailor, the telephone tower and its wing, 1515 Broadway and row 947 stand on slopes; their base is measured against the sidewalk in the middle of their door face, within 15 cm, instead of the outline's mean ground.
+- `tests/heroShellLeft.test.ts`, `KNOWN`: 4249, 795, 3839 and 813, each with its reason there.
