@@ -24,7 +24,7 @@ export function tradeWindows(id: string, of: BuildingSpec, firms: string[]): Bui
   return { id, name: 'trade in the windows', address: of.address, gameId: of.gameId, bbox: of.bbox, collapse: 'faces', floors: [{ kind: 'single', h: 0.1 }], cornice: { h: 0, proj: 0 }, roofH: 1, reveal: 0, faces: [], blades: [], seat: of.seat ?? of.faces.flatMap((q) => [q.a, q.b]),
     proxy: () => { /* behind glass: casts nothing */ },
     build: (k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools) => {
-      if (lod === 2) return; const D = -of.reveal + 0.016; let named = 0;
+      if (lod === 2) return; const D = -of.reveal + 0.016; let named = 0; const step = lod ? 0.13 : 0.085; // (High hangs fewer, wider dresses)
       faces.forEach((f, fi) => {
         const { fr, L } = t.frameFor(f.a, f.b, oy); k.f = fr; const rnd = (i: number, j: number) => { const v = Math.sin((of.gameId + fi * 31) * 0.731 + i * 12.9898 + j * 78.233) * 43758.5453; return v - Math.floor(v); };
         for (let fl = 1; fl <= Math.min(4, of.floors.length - 2); fl++) {
@@ -35,17 +35,17 @@ export function tradeWindows(id: string, of: BuildingSpec, firms: string[]): Bui
             const quad = (a: number, b: number, y0: number, y1: number, col: V3, d = D) => { k.col = d > D + 0.0035 ? col : behind(col); k.wall('roofkit', Math.max(w.s0 + 0.05, a), Math.min(w.s1 - 0.05, b), y0, y1, d); };
             if (tubes) for (const dy of W > 1.6 ? [0.2, 0.34] : [0.24]) { const x = rnd(i, fl + 9) * 0.1; quad(w.s0 + 0.12 + x, w.s1 - 0.12, w.y1 - dy - 0.035, w.y1 - dy, [1.25, 1.35, 1.3]); /* (a tube is bright even by day) */ }
             if (q < 0.1 && firms.length && named < 6 && W > 0.85) { // the firm on the glass, gold leaf edged in black
-              const [a, ...rest] = firms[(fl + fi + named) % firms.length].split(/ (?=\S+$)/), y = w.y0 + H * 0.3, h = Math.min(0.2, W * 0.13); k.col = [0.03, 0.028, 0.025]; line(k, a, c + 0.008, y - 0.008, D, h, W - 0.24); k.col = GOLD; line(k, a, c, y, D + 0.003, h, W - 0.24); if (rest.length) line(k, rest.join(' '), c, y - h * 1.15, D + 0.003, h * 0.62, W - 0.3); named++; return;
+              const [a, ...rest] = firms[(fl + fi + named) % firms.length].split(/ (?=\S+$)/), y = w.y0 + H * 0.3, h = Math.min(0.2, W * 0.13); if (lod === 0) { k.col = [0.03, 0.028, 0.025]; line(k, a, c + 0.008, y - 0.008, D, h, W - 0.24); } k.col = GOLD; line(k, a, c, y, D + 0.003, h, W - 0.24); if (rest.length) line(k, rest.join(' '), c, y - h * 1.15, D + 0.003, h * 0.62, W - 0.3); named++; return;
             }
             if (cutters && q < 0.6) { // bolts, ends out: hexagons in two or three rows on the sill
               const r = 0.085 + rnd(i, 4) * 0.02, n = Math.floor((W - 0.16) / (2 * r)), rows = 1 + Math.floor(rnd(i, 5) * 3);
-              for (let y = 0; y < rows; y++) for (let j = 0; j < n - y; j++) { if (rnd(i * 9 + j, fl + y) < 0.12 * (y + 1)) continue; const cx = w.s0 + 0.08 + r + (j + y / 2) * 2 * r, cy = w.y0 + 0.05 + r + y * r * 1.73; k.col = behind(CLOTH[Math.floor(rnd(i * 7 + j, fl * 3 + y) * CLOTH.length)]); k.poly('roofkit', Array.from({ length: 6 }, (_, a): V3 => [cx + Math.cos((a * Math.PI) / 3) * r * 0.96, cy + Math.sin((a * Math.PI) / 3) * r * 0.96, D]), [0, 0, 1]); quad(cx - 0.018, cx + 0.018, cy - 0.018, cy + 0.018, [0.42, 0.33, 0.2], D + 0.003); }
+              for (let y = 0; y < rows; y++) for (let j = 0; j < n - y; j++) { if (rnd(i * 9 + j, fl + y) < 0.12 * (y + 1)) continue; const cx = w.s0 + 0.08 + r + (j + y / 2) * 2 * r, cy = w.y0 + 0.05 + r + y * r * 1.73; k.col = behind(CLOTH[Math.floor(rnd(i * 7 + j, fl * 3 + y) * CLOTH.length)]); k.poly('roofkit', Array.from({ length: 6 }, (_, a): V3 => [cx + Math.cos((a * Math.PI) / 3) * r * 0.96, cy + Math.sin((a * Math.PI) / 3) * r * 0.96, D]), [0, 0, 1]); if (lod === 0) quad(cx - 0.018, cx + 0.018, cy - 0.018, cy + 0.018, [0.42, 0.33, 0.2], D + 0.003); }
             } else if (show && q < 0.34) { // a dress form on its stand
               const x = c + (rnd(i, 6) - 0.5) * (W - 0.7), y = w.y0 + 0.02, P: [number, number][] = [[-0.2, 0.5], [0.2, 0.5], [0.12, 0.8], [0.17, 1.02], [0.16, 1.16], [0.05, 1.22], [0.045, 1.3], [-0.045, 1.3], [-0.05, 1.22], [-0.16, 1.16], [-0.17, 1.02], [-0.12, 0.8]]; const S = Math.min(1, (H - 0.45) / 1.3); if (S < 0.6) return;
               const col: V3 = rnd(i, 7) < 0.5 ? [0.42, 0.36, 0.27] : CLOTH[Math.floor(rnd(i, 8) * CLOTH.length)]; quad(x - 0.015, x + 0.015, y, y + 0.52 * S, [0.06, 0.05, 0.045]); k.col = behind(col); for (let a = 0; a < 5; a++) { const A = P[a + 1], B = P[a + 2], C = P[(11 - a) % 12], E = P[(12 - a) % 12]; k.poly('roofkit', [A, B, C, E].map(([u, v]): V3 => [x + u * S, y + v * S, D]), [0, 0, 1]); }
             } else if (show && q < 0.66) { // dresses on a rail
-              const y1 = w.y0 + Math.min(H - 0.5, 1.45), n = Math.floor((W - 0.2) / 0.085), one = CLOTH[Math.floor(rnd(fl, i + 11) * CLOTH.length)]; quad(w.s0, w.s1, y1 + 0.05, y1 + 0.075, [0.3, 0.3, 0.29]);
-              for (let j = 0; j < n; j++) { const v = 0.75 + rnd(j, i) * 0.4, x = w.s0 + 0.1 + j * 0.085; if (rnd(j, i + 5) < 0.12) continue; quad(x, x + 0.074, y1 - 0.75 - rnd(j, i + 3) * 0.3, y1 + 0.03, [one[0] * v, one[1] * v, one[2] * v]); }
+              const y1 = w.y0 + Math.min(H - 0.5, 1.45), n = Math.floor((W - 0.2) / step), one = CLOTH[Math.floor(rnd(fl, i + 11) * CLOTH.length)]; quad(w.s0, w.s1, y1 + 0.05, y1 + 0.075, [0.3, 0.3, 0.29]);
+              for (let j = 0; j < n; j++) { const v = 0.75 + rnd(j, i) * 0.4, x = w.s0 + 0.1 + j * step; if (rnd(j, i + 5) < 0.12) continue; quad(x, x + step - 0.011, y1 - 0.75 - rnd(j, i + 3) * 0.3, y1 + 0.03, [one[0] * v, one[1] * v, one[2] * v]); }
             }
             if (cutters && rnd(i, fl + 20) < 0.09) { // the pressers' steam: an iron pipe through a tin pane, up the wall
               const x = w.s1 - 0.22; quad(x - 0.17, x + 0.17, w.y1 - 0.5, w.y1 - 0.12, [0.2, 0.2, 0.19], D + 0.004); k.col = null; k.grime = 1.4; k.bar('iron', [x, w.y1 - 0.31, D], [x, w.y1 - 0.31, 0.2], 0.09); k.bar('iron', [x, w.y1 - 0.35, 0.2], [x, w.y1 + 0.85, 0.2], 0.09); }
