@@ -101,7 +101,8 @@ function card(g: Stage, C: Card) {
   const words = C.copy.split(' '); let cut = 1; for (let i = 1; i < words.length; i++) if (words.slice(0, i).join(' ').length <= C.copy.length / 2 + 2) cut = i;
   line(C.title, 0.8, 0.1, HEAD); const lead = C.prices[0]; if (kr) { const m = lead.lastIndexOf(' '); line(lead.slice(0, m), 0.66, 0.06, INK); line(lead.slice(m + 1), 0.42, 0.18, INK); } else line(lead, 0.6, 0.06, INK);
   if (!lod && !kr) C.prices.slice(1).forEach((t, i) => line(t, 0.48 - i * 0.11, 0.06, INK));
-  line(words.slice(0, cut).join(' '), kr ? 0.24 : 0.2, 0.055, INK); line(words.slice(cut).join(' '), kr ? 0.13 : 0.09, 0.055, INK);
+  // the joke is told once a street; a scene's other windows give only the price
+  if (kr || g.fine || pick < 5) { line(words.slice(0, cut).join(' '), kr ? 0.24 : 0.2, 0.055, INK); line(words.slice(cut).join(' '), kr ? 0.13 : 0.09, 0.055, INK); }
   if (!kr) { k.col = [0.45, 0.03, 0.02]; k.poly(M, [at(cw - 0.16, 0.92, 0.004), at(cw - 0.06, 0.92, 0.004), at(cw - 0.03, 0.945, 0.004), at(cw - 0.06, 0.97, 0.004), at(cw - 0.16, 0.97, 0.004)], up, 1); k.col = null; } // the little price ticket
   // spotlight cans along the head of the glass, their lenses lit
   const ns = Math.max(2, Math.round(w / 1.2)); for (let i = 0; i < ns; i++) { const c = s0 + ((i + 0.5) * w) / ns, e = d0 - 0.28; k.col = [0.05, 0.05, 0.05]; k.box(M, c - 0.06, c + 0.06, top - 0.2, top, e - 0.06, e + 0.06, ['top', 'bottom'], 0.9, 0.6); q([[c - 0.05, top - 0.2, e - 0.05], [c + 0.05, top - 0.2, e - 0.05], [c + 0.05, top - 0.2, e + 0.05], [c - 0.05, top - 0.2, e + 0.05]], [0, -1, 0], [1.3, 1.15, 0.85], [1, 1, 1, 1]); }
