@@ -26,7 +26,7 @@ export function createStreetDecalMaterial(detail: ReturnType<typeof groundDetail
   const p: any = positionWorld, px: any = fwidth(p.x).add(fwidth(p.z)), near: any = smoothstep(0.16, 0.03, px).mul(detail.ready), stony: any = kind.z;
   const g: any = detail.sample(vec2(p.x, p.z.negate()).div(LAYER_TILE[ASPHALT_TIGHT]), float(ASPHALT_TIGHT)).toVar();
   const metal: any = kind.y, soak: any = smoothstep(0, 0.6, wetU.wet);
-  m.colorNode = vec3(vertexColor() as any).mul(t.r.mul(t.r)).mul(mix(float(1), g.r.mul(2), near.mul(stony).mul(0.7))).mul(mix(float(1), mix(float(0.55), float(0.85), metal.mul(2).min(1)), soak));
+  m.colorNode = vec3(vertexColor() as any).mul(t.r.mul(t.r)).mul(mix(float(1), g.r.mul(2), near.mul(stony).mul(0.7))).mul(mix(float(1), mix(float(0.4), float(0.85), metal.mul(2).min(1)), soak));
   m.opacityNode = t.a;
   // the picture's frame: u along (cos, sin) in x/z, v a quarter turn on
   const n: any = t.gb.mul(2).sub(1).toVar(), fl: any = g.yz.mul(2).sub(1).mul(near).mul(stony).mul(0.7);
