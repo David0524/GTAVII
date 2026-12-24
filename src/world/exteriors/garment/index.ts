@@ -40,7 +40,8 @@ const WALLS: { id: number; near: [number, number]; y: number; w: number; h: numb
   { id: 2840, near: [-623, -1347], y: 37, w: 19, h: 14, at: 0.36, lines: ['DUCHESS OF CANARSIE', 'ROBES · HOUSECOATS'], ground: [0.16, 0.04, 0.035], ink: [0.56, 0.52, 0.42], faded: true },
 ];
 /** street doors of the story rooms, where interiors built them (1f8221b0): building -> [x, z, width]. They win over the index's shop doors in their way */
-const STORY_DOORS: Record<number, [number, number, number][]> = { 294: [[-760.58, -1140.92, 1.6]], 2842: [[-708.9, -1159.29, 1.6], [-714.1, -1159.29, 0.95]], 1896: [[-671.9, -1080.74, 1.6]] };
+const STORY_DOORS: Record<number, [number, number, number][]> = { 294: [[-760.58, -1140.92, 1.6]], 2842: [[-708.9, -1159.29, 1.6], [-714.1, -1159.29, 0.95]], 1896: [[-671.9, -1080.74, 1.6]],
+  3131: [[-865.72, -1174.03, 1.6]], 2180: [[-911.84, -1237.6, 1.6]], 2730: [[-912.04, -1297.78, 1.6]] };
 /** No. 221 W 37th: the closed beauty shop, 5 m wide beside the hotel stair. Papered over until the lease, no name on it */
 const BEAUTY = { id: 2842, shop: [-711.4, -706.4] as const };
 function withStory(f0: RowFront): RowFront {
@@ -79,7 +80,7 @@ function trade(id: number, parts: BuildingSpec[]): BuildingSpec | null {
   return boards.length + walls.length ? signs(`gs${id}`, ground ?? parts[0], boards, walls) : null;
 }
 /** built so far (streets in ./rows.ts); the rest stays engine's shell until its board is judged */
-const READY = /^g_(sev|w37._78)/;
+const READY = /^g_(sev|ei|w37._78)/;
 export const AREA_BUILDINGS: Record<string, BuildingSpec> = {}, AREA_GROUPS: Record<string, string[]> = {};
 for (const [run, ids] of Object.entries(GARMENT_ROWS)) {
   if (!READY.test(run)) continue; let prev: RowPrev | undefined, last: { manner: number; brick: number } | undefined; const row: string[] = [];
