@@ -22,7 +22,7 @@ let fails = 0; const fail = (m: string) => { fails++; console.log(`  FAIL: ${m}`
 try {
   const page = await browser.newPage({ viewport: { width: 320, height: 180 } }); page.setDefaultTimeout(600_000);
   await page.addInitScript('globalThis.__name = (f) => f;'); page.on('pageerror', (e) => fail(`page error: ${e.message.slice(0, 200)}`));
-  await page.goto(`http://localhost:${PORT}/?webgl=1&quality=low&time=12:30&weather=rain&storm=1&at=${process.env.AT ?? '-20,-60,0'}`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`http://localhost:${PORT}/?webgl=1&quality=low&time=12:30&weather=rain&storm=1&at=${process.env.AT ?? '-873,-900,0'}`, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => (window as any).__T74); await page.evaluate(() => Promise.race([(window as any).__T74.whenIdle(), new Promise((r) => setTimeout(r, 120_000))]));
   await page.mouse.click(160, 90); await page.waitForFunction(() => (window as any).__T74.audio?.stats.state === 'running' && (window as any).__T74.audio.debug.ambience, null, { polling: 500 });
   // SwiftShader draws a rainy street at under one frame a second: from here on nothing is drawn but the rain-shelter map (a
@@ -45,10 +45,10 @@ try {
   const c = await page.evaluate(async () => {
     const T = (window as any).__T74, A = T.audio, w = (ms: number) => new Promise((r) => setTimeout(r, ms)), out: any = { awning: null, tried: 0, none: 0, heights: {} };
     const read = async (x: number, z: number) => { const y = T.surfaceAt(x, z); T.player.teleport(x, y + 0.05, z, 0); await w(5000); return { y, amount: A.coverTarget, kind: A.debug.env.coverKind, eased: A.debug.env.cover }; };
-    // a shop street west of Eighth Avenue; the map follows a while after the streets there have loaded
-    const start = { ...T.player.pos }, sx = -836, sz = -892; T.player.teleport(sx, T.surfaceAt(sx, sz) + 0.05, sz, 0); await w(25_000);
-    for (let r = 0.5; r < 40 && !out.awning; r += 0.5) for (let k = 0; k < 32 && !out.awning; k++) {
-      const x = sx + r * Math.cos(k * Math.PI / 16), z = sz + r * Math.sin(k * Math.PI / 16), t = await T.shelter.canopyTops(T.renderer, x, z); out.tried++; if (!t) { out.none++; continue; }
+    // round the start, a block west of Eighth Avenue: with drawing off, the streets of another place would never show
+    const start = { ...T.player.pos }, sx = start.x, sz = start.z;
+    for (let r = 0.5; r < 60 && !out.awning; r += 0.5) for (let k = 0; k < 96 && !out.awning; k++) {
+      const x = sx + r * Math.cos(k * Math.PI / 48), z = sz + r * Math.sin(k * Math.PI / 48), t = await T.shelter.canopyTops(T.renderer, x, z); out.tried++; if (!t) { out.none++; continue; }
       const y = T.surfaceAt(x, z), h = Math.min(...t) - y, b = h < -50 ? 'nothing' : h < 0.5 ? 'ground' : String(Math.round(h)); out.heights[b] = (out.heights[b] ?? 0) + 1;
       if (h > 2.2 && h < 3.9 && T.physics.ray(x, y + 1, z, 1, 0, 0, 0.35) === null && T.physics.ray(x, y + 1, z, -1, 0, 0, 0.35) === null && T.physics.ray(x, y + 2, z, 0, -1, 0, 1.2) === null) { const got = await read(x, z); if (Math.hypot(T.player.pos.x - x, T.player.pos.z - z) < 0.5) out.awning = { x, z, h, feet: T.player.pos.y - got.y, ...got }; }
     }
