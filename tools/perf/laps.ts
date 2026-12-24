@@ -67,6 +67,8 @@ try {
   await page.waitForFunction(() => (window as any).__T74?.interiors, undefined, { timeout: 300_000 });
   await ev(() => Promise.race([(window as any).__T74.whenIdle(), new Promise((r) => setTimeout(r, 180_000))]), undefined, 200);
   await page.waitForTimeout(45_000); if (!REAL) await ev(() => { (window as any).__nogpu = true; });
+  // --skipdraw: as mission play's bot does while it walks and drives: the game goes on, no frame is drawn
+  if (process.argv.includes('--skipdraw')) console.log('drawing skipped: ' + await ev(() => { const T = (window as any).__T74; if (!T.postfx) return 'NO POSTFX, nothing skipped'; T.postfx.render = () => {}; return 'postfx.render'; }));
   await ev(([x, z]: number[]) => (window as any).__T74.setCamera(x, 1.75, z, 0, -2), PTS[0]); await page.waitForTimeout(15_000); await count('before'); if (SNAPS.includes(0)) await snap('lap0');
   const len = PTS.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - PTS[i][0], p[1] - PTS[i][1]), 0), secs = len / SPEED; prog(`lap ${Math.round(len)} m, ${Math.round(secs)} s`);
   for (let lap = 1; lap <= LAPS; lap++) {
