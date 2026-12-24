@@ -118,5 +118,19 @@ The first four lines are lights: 60% of all updates in both builds, and 56% of w
 
 At the start, day and night, nearly all of it was there by 6d3aa28f (+9 and +10 ms); at Herald Square only +3 of +10 ms was, and the rest came by cc603453. 6d3aa28f is the first 13 hours after 9.3.4's base (291 commits: shared car materials, street furniture and park kits, facade detail). The build budget and everything after 6037f1df are cleared.
 
+### Traffic buffers on 9.4.1: 17% less main thread on High (12-24)
+vehicles' patch 096f8ade (docs/batch/9.4.1-instances/instances-on-be4d3a18.patch) on be4d3a18, on against `?vehinst=0` in one build, WebGL2, loop ms, GPU work left out:
+
+| | off | on | means |
+|---|---|---|---|
+| High, start 14:00 | 45.0 / 49.0 | 40.6 / 37.6 | -7.9, -17% |
+| High, start 22:00 | 46.1 / 52.1 | 41.9 / 39.4 | -8.5, -17% |
+| High, Herald Sq | 30.3 (one run; the other had 175 more draws) | 24.2 / 24.7 | -5.9, -19% |
+| Low, start 14:00 | 14.8 | 13.3 | -10% |
+| Low, start 22:00 | 18.1 | 15.1 | -17% |
+| Low, Herald Sq | 11.7 | 9.4 | -20% |
+
+Sent to the GPU: High 2.9-3.3 -> 1.0 MB a frame, Low 0.9-1.4 -> 0.35 MB. Recommended to engine. Not measured: WebGPU, a real graphics card. Pictures were checked by vehicles on their test lot only.
+
 ### Texture memory over a long roam (gate added by oversight, 12-24)
 15X reported 437 -> 1,104 MB over a 30-minute roam through seven places; not checked here yet. Test: `tools/perf/texroam.ts`, seven places and back to the first, 30 minutes, every live texture listed once a minute with the scene branch that uses it, or as "held" when nothing in the scene does. Pass: after coming back, no more than 10% above the first visit, and never above 700 MB on High.
