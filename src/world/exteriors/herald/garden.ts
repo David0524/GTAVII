@@ -3,6 +3,8 @@
  * lower tiers on Eighth. Two Penn Plaza (1968): 29 storeys of concrete piers and dark glass over the Garden's lobby.
  * The drum's size and place: the laser survey (rim 46 m over the sidewalk); the blocks: the game's own footprints (gardenBlocks.ts).
  */
+import { farOnly } from '../farKit';
+import { farFlat, farTri } from './farFlat';
 import type { BuildingSpec, FacadeTools } from '../facade';
 import type { Kit, MatKey } from '../kit';
 import { earclip } from '../mass';
@@ -34,7 +36,23 @@ const inDrum = (x: number, z: number) => Math.hypot(x - DRUM.x, z - DRUM.z) < DR
 /** the highest neighbouring roof at a point (0: open ground) */
 export const over = (x: number, z: number, but?: P2[]) => Math.max(inDrum(x, z) ? DRUM.rim : 0, ...GARDEN_BLOCKS.map(([h, r]) => (r !== but && inRing(r, x, z) ? h : 0)));
 
-function garden(k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools) {
+/** past 260 m: thirty brown bays and their pale recesses, the street floor, the ring, the roof, the blocks as plain walls */
+function gardenFar(k: Kit, oy: number, t: FacadeTools) {
+  farOnly(k, TAN); const N = 30, at = (i: number, r = DRUM.r): P2 => { const a = (-i / N) * Math.PI * 2; return [DRUM.x + Math.cos(a) * r, DRUM.z + Math.sin(a) * r]; }, flat = (c: V3, a: number, b: number, y0: number, y1: number, d: number) => { k.col = c; k.grime = 0.95; k.wall(CONC, a, b, y0, y1, d); };
+  for (let i = 0; i < N; i++) {
+    const { fr, L } = t.frameFor(at(i), at(i + 1), oy); k.f = fr; k.resetState(); const q = k.w(L / 2, 0, 0.6), low = over(q[0], q[2]), a = at(i), b = at(i + 1);
+    farTri(k, [[DRUM.x, oy + DRUM.roof - 3, DRUM.z], [a[0], oy + DRUM.rim, a[1]], [b[0], oy + DRUM.rim, b[1]]]); flat(CAPST, -0.05, L + 0.05, 43, DRUM.rim, 0.7); if (low >= 41) continue;
+    if (!low) { flat(SHADE, 0, L, FOOT, 5.2, 0); flat(TAN, 0, L, 5.2, 6.4, 0.05); } const y0 = low ? low - 0.3 : 6.4;
+    flat(TAN, 0, 1.3, y0, 41.2, 0); flat(BROWN, 1.3, L - 1.3, y0, 41.2, 0); flat(TAN, L - 1.3, L, y0, 41.2, 0); flat(JOINT, 0, L, 41.2, 43, 0);
+  }
+  for (const [h, r] of GARDEN_BLOCKS) {
+    r.forEach((a, i) => { const { fr, L } = t.frameFor(a, r[(i + 1) % r.length], oy); if (L < 0.05) return; k.f = fr; k.resetState(); const q = k.w(L / 2, 0, 0.35), low = over(q[0], q[2], r); if (low < h - 0.1) flat(TAN, 0, L, low > 0 ? low - 0.3 : FOOT, h + 0.5, 0); });
+    farFlat(k, r, oy + h);
+  }
+  k.resetState();
+}
+function garden(k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools, part?: 'distant' | 'flood') {
+  if (part === 'distant') { gardenFar(k, oy, t); return; }
   begin(k, lod, t, 4187); const per = lod === 2 ? 1 : 2, N = 30 * per, at = (i: number, r = DRUM.r): P2 => { const a = (-i / N) * Math.PI * 2; return [DRUM.x + Math.cos(a) * r, DRUM.z + Math.sin(a) * r]; };
   const GAP = 1.3, DEEP = -1.1, Y0 = 6.4, Y1 = 41.2, UNDER = 43, ROW = (Y1 - Y0) / 9; // the recess is 2.6 m wide
   for (let i = 0; i < N; i++) {
@@ -130,5 +148,5 @@ function gardenShadow(k: Kit, oy: number, t: FacadeTools) {
 const all: P2[] = [...GARDEN_BLOCKS.flatMap(([, r]) => r), [DRUM.x - DRUM.r, DRUM.z], [DRUM.x + DRUM.r, DRUM.z], [DRUM.x, DRUM.z - DRUM.r], [DRUM.x, DRUM.z + DRUM.r]];
 export const GARDEN: BuildingSpec = {
   id: 'garden', name: 'Madison Square Garden', address: '4 Pennsylvania Plaza', gameId: 4187, bbox: [Math.min(...all.map((p) => p[0])), Math.max(...all.map((p) => p[0])), Math.min(...all.map((p) => p[1])), Math.max(...all.map((p) => p[1]))],
-  ownSigns: true, floors: [{ kind: 'single', h: 42 }], cornice: { h: 0, proj: 0 }, roofH: DRUM.rim, reveal: 0, faces: [], seat: all.slice(-4), build: garden, proxy: gardenShadow,
+  ownSigns: true, floors: [{ kind: 'single', h: 42 }], cornice: { h: 0, proj: 0 }, roofH: DRUM.rim, reveal: 0, faces: [], seat: all.slice(-4), ownFar: true, build: garden, proxy: gardenShadow,
 };

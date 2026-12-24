@@ -10,6 +10,8 @@
  *   stands back behind it.
  *   West, 1924 to 1931: plain grey stone base, red brick to the 13th floor, grey-painted brick on the steps above. 35th St is the back.
  */
+import { farOnly } from '../farKit';
+import { farFlat } from './farFlat';
 import type { BuildingSpec, FacadeTools, Hole } from '../facade';
 import type { Frame, Kit, MatKey } from '../kit';
 import { letters, lettersWidth } from '../props';
@@ -375,6 +377,15 @@ function steps(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
     paint(null, 0.8); k.worldPoly('roof', [[x0, oy + y1 - 0.02, z1], [x1, oy + y1 - 0.02, z1], [x1, oy + y1 - 0.02, z0], [x0, oy + y1 - 0.02, z0]], [0, 1, 0]);
   });
 }
+/** the steps past 260 m: plain pale walls with their windows drawn in the shader, the two lift shafts, the roofs */
+function stepsFar(k: Kit, oy: number, t: FacadeTools) {
+  const wall: V3 = [0.33, 0.3, 0.26], far = farOnly(k, wall);
+  STEPS.forEach(([x0, x1, z0, z1, y0, y1], j) => {
+    const F: [P2, P2][] = [[[x0, z1], [x1, z1]], [[x1, z1], [x1, z0]], [[x1, z0], [x0, z0]], [[x0, z0], [x0, z1]]], rows = Math.max(1, Math.round((y1 - y0) / 4.1));
+    F.forEach((q, fi) => { const { fr, L } = t.frameFor(q[0], q[1], oy); k.f = fr; k.resetState(); k.col = wall; k.grime = 0.9; far.windows(1, L - 1, y0, y1, rows, Math.max(1, Math.round((L - 2) / 2.9)), false); k.wall('stone', 0, 1, y0, y1, 0); k.wall('stone', L - 1, L, y0, y1, 0); if (fi === 1 && j > 0 && j < 3) for (const c of [L * 0.3, L * 0.7]) k.box('stone', c - 4, c + 4, y0, y1, 0, 0.5, ['back', 'bottom']); });
+    farFlat(k, [[x0, z1], [x1, z1], [x1, z0], [x0, z0]], oy + y1);
+  });
+}
 const shaft = (len: number, s: number) => Math.abs(s - len * 0.3) < 5 || Math.abs(s - len * 0.7) < 5;
 /** the 1910 storey behind the balustrade, and the lit roof sign over Herald Square */
 export const ATTIC: P2[] = [[-506, -926.8], [-388.2, -926.6], [-388.4, -932.1], [-376.6, -935.8], [-394.6, -980.2], [-506, -979.8]];
@@ -450,7 +461,7 @@ export const MERCYS: Record<string, BuildingSpec> = Object.fromEntries([
   part('mercys_7th', [P7], (k, oy, lod, t) => west(k, oy, lod, t, P7, [2, 6], 701), 1948, 46.1, 61.5),
   part('mercys_35e', PN, (k, oy, lod, t) => PN.forEach((q, i) => back35(k, oy, lod, t, q, { top: Y.rail, floors: E35, seed: 351 + i, crown: true }))),
   part('mercys_35w', [P35W, ...PNOTCH], (k, oy, lod, t) => [P35W, ...PNOTCH].forEach((q, i) => back35(k, oy, lod, t, q, { top: 61.5, floors: [Y.third, ...WEST.slice(0, -1), 61.4], seed: 361 + i, crown: false })), 1948, 46.1, 61.5),
-  part('mercys_steps', stepFaces, (k, oy, lod, t) => steps(k, oy, lod === 1 ? 2 : lod, t) /* 60 m up and more: the far version is enough at High */, 1948, 0.12),
+  { ...part('mercys_steps', stepFaces, (k, oy, lod, t, p) => (p === 'distant' ? stepsFar(k, oy, t) : steps(k, oy, lod === 1 ? 2 : lod, t)) /* 60 m up and more: the far version is enough at High */, 1948, 0.12), ownFar: true },
   part('mercys_attic', ATTIC.slice(0, -1).map((a, i): [P2, P2] => [a, ATTIC[i + 1]]), attic, 1948, 0.12, 59.5),
   { ...part('mercys_sign', [HB, H34], cornerSign, 2519, 0.12, 22.5), seat: undefined },
   { // its street storeys, from the grammar
