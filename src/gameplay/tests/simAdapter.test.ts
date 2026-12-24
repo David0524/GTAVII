@@ -513,3 +513,8 @@ test("sim's PIT (policeRam) on the player's car goes through the takedown rules;
   assert.equal(notes.length, 1); assert.equal(notes[0].how, 'pit'); assert.equal(notes[0].byPlayer, false);
   assert.equal((g as any).mirror.supportsRam, true);
 });
+
+test('the phoned cab is late: he is told once, after two minutes, and it still comes', () => {
+  const { sim, g, ev } = serviceRig(); assert.ok(g.hailCab()); for (let t = 0; t < 119; t++) g.update(1); assert.ok(!ev.some((e) => e.kind === 'late')); for (let t = 0; t < 30; t++) g.update(1); assert.equal(ev.filter((e) => e.kind === 'late').length, 1);
+  sim.fire('cabReady', { cabId: 42, x: 3, z: 0 }); assert.equal(ev.at(-1).kind, 'ready');
+});

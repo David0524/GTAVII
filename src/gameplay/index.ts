@@ -877,7 +877,7 @@ export class Gameplay {
       case 'cab':
         out.called = this.hailCab(); if (out.called) { this.emit('notice', { kind: 'cabCalled', driver: e.driver, etaMin: e.etaMin }); break; }
         // none free: 'Cab on its way.' was a lie, and it kept the dime (playtest)
-        out.line = 'Every car we have is out. Try the street.'; if (r.cents) { this.inv.addMoney(x.lead, r.cents, 'phone refund'); this.emit('notice', { kind: 'coinReturn', cents: r.cents }); (r as { cents: number }).cents = 0; } this.phoneDir.lastCall.delete(`${contactId}#${label}`);
+        out.line = this.phoneDir.content.noAnswer?.noCabs ?? 'Every car we have is out. Try the street.'; if (r.cents) { this.inv.addMoney(x.lead, r.cents, 'phone refund'); this.emit('notice', { kind: 'coinReturn', cents: r.cents }); (r as { cents: number }).cents = 0; } this.phoneDir.lastCall.delete(`${contactId}#${label}`);
         break;
       case 'vehicle': this.emit('notice', { kind: 'vehicleSummon', vehicle: e.vehicle, etaMin: e.etaMin, by: who }); break;
       case 'favor':
@@ -2192,7 +2192,7 @@ export class Gameplay {
     const k = Math.min(1, dt * 3); m.vx += ((p[0] - m.x) / dt - m.vx) * k; m.vz += ((p[2] - m.z) / dt - m.vz) * k; m.x = p[0]; m.z = p[2];
   }
   /** The cab the player called or is riding: board point for the meter, destination. */
-  cab: { id: number; state: 'called' | 'ready' | 'riding'; kerb?: [number, number]; from?: [number, number]; dest?: [number, number] } | null = null;
+  cab: { id: number; state: 'called' | 'ready' | 'riding'; kerb?: [number, number]; from?: [number, number]; dest?: [number, number]; /** when he called; whether he has been told that it is late */ since?: number; late?: boolean } | null = null;
   private bindSimServices(sim: SimLike) {
     // engines for fires; an ambulance for a shooting or a stabbing once someone has called it in
     this.fire.on('engines', (e: any) => sim.dispatch?.('fire', e.at[0], e.at[1]));
@@ -2245,7 +2245,7 @@ export class Gameplay {
     if (!this.player || !this.simLike?.callCab || this.cab) return false;
     const p = this.player.position(); const id = this.simLike.callCab(p[0], p[2]);
     if (id < 0) return false;
-    this.cab = { id, state: 'called' }; this.emit('cab', { kind: 'called', cabId: id }); return true;
+    this.cab = { id, state: 'called', since: this.time }; this.emit('cab', { kind: 'called', cabId: id }); return true;
   }
   /** Get in and give the address. The meter runs from here; the fare is paid on arrival. */
   boardCab(x: number, z: number) {
@@ -2769,7 +2769,7 @@ export class Gameplay {
     }
     const tt0 = now(); this.timings.worldMs = tt0 - wt0;
     this.trackMotion(dt); this.mirror?.update();
-    this.updateBodies(); this.updateTackles(); this.updateEscorts(dt); this.updateBrawls(); this.updateStreetVendors(); this.updateStealth(dt); this.updateRace(); this.updateTells(dt); this.updateTake(dt); this.payDeferred();
+    this.updateBodies(); this.updateTackles(); this.updateEscorts(dt); this.updateBrawls(); this.updateCab(); this.updateStreetVendors(); this.updateStealth(dt); this.updateRace(); this.updateTells(dt); this.updateTake(dt); this.payDeferred();
     const clear = this.heatClear();
     if (clear && !this.wasClear) this.emit('cleared', { at: this.time });
     this.wasClear = clear;
@@ -4184,6 +4184,8 @@ export class Gameplay {
     this.emit('notice', { kind: 'brawl', id, pedId, reason });
     return true;
   }
+  /** the phoned cab: past two minutes he is told that it is stuck, once (sim: 14 of 200 calls, when nothing moves) */
+  private updateCab() { const c = this.cab; if (c?.state === 'called' && !c.late && this.time - (c.since ?? this.time) > 120) { c.late = true; this.emit('cab', { kind: 'late', cabId: c.id }); } }
   private updateBrawls() {
     const sim = this.simLike; if (!sim || !this.player) return;
     const p = this.player.position();
