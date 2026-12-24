@@ -35,7 +35,8 @@ Pictures, WebGPU, noon, four views, loop stopped, sun, fog and lamps changed bet
 ## From engine's review
 - **People and detailed buildings replay whole or not at all**, so a part still waiting for its shader never leaves a body without a head. Buildings also need `builds.shown(root)` once 9.4's build budget is merged: **not wired yet**.
 - **Material flags** (side, blending, depth, alpha) are compared at every replay.
-- **`DynamicDrawUsage` data goes up at every draw, as in three.** `lean.audit` lists arrays that change without a new version: none in 40 frames standing in the street. Driving, gunfire, skid marks and the call-box flash are not audited yet; `lean.trustVersions` stays false until they are.
+- **`DynamicDrawUsage` data goes up only when its version moved**, unlike in three. Every writer named in the review was read: all set `needsUpdate` (traffic.ts through `upload()`), so nothing relies on three's constant re-sending. `lean.audit` hashes arrays to catch one that doesn't. `lean.trustVersions = false` restores three's rule.
+- A unit falls back as a whole only for a part that has not been drawn with its present material and geometry, so a see-through pane no longer sends a whole building the slow way.
 
 ## Always on, whatever the switch
 - Clock, sun, night and wind uniforms sit in three's shared render group (src/render/frameUniform.ts). This changes shader source, so shader keys change.

@@ -18,7 +18,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Any = any;
 
-export interface LeanDraw { on: boolean; /** false: DynamicDrawUsage data goes up at every draw, as in three. True once audit() has cleared every writer */ trustVersions: boolean;
+export interface LeanDraw { on: boolean; /** false: DynamicDrawUsage data goes up at every draw, as in three. True since 12-24: every DynamicDrawUsage writer in src was read (all set needsUpdate) and audit() found none that doesn't */ trustVersions: boolean;
   /** set to a Map to look for arrays that changed while their version did not: name -> times */ audit: Map<string, number> | null;
   stats: { full: number; medium: number; none: number; epochs: number }; why: Record<string, number> | null; verify: ((ro: Any) => void) | null; off(): void;
   /** updates a render object's values; true = its updateAfter nodes must run */
@@ -63,7 +63,7 @@ export function leanFault(R: Any, revision: string): string | null {
 }
 
 export function installLeanDraw(renderer: Any, TSL: Any): LeanDraw {
-  const R = renderer, L: LeanDraw = { on: true, trustVersions: false, audit: null, stats: { full: 0, medium: 0, none: 0, epochs: 0 }, why: null, verify: null, off: () => undefined, prepare: () => true, fault: null, fail: (e) => { if (L.fault === null) { L.fault = String((e as Error)?.stack ?? e).slice(0, 600); console.warn('[lean] off after a fault, three draws everything:', e); } L.on = false; }, drawn: null };
+  const R = renderer, L: LeanDraw = { on: true, trustVersions: true, audit: null, stats: { full: 0, medium: 0, none: 0, epochs: 0 }, why: null, verify: null, off: () => undefined, prepare: () => true, fault: null, fail: (e) => { if (L.fault === null) { L.fault = String((e as Error)?.stack ?? e).slice(0, 600); console.warn('[lean] off after a fault, three draws everything:', e); } L.on = false; }, drawn: null };
   const matrixNodes = new Set<Any>([TSL.modelNormalMatrix, TSL.modelWorldMatrixInverse].filter(Boolean));
   const leanOf = new WeakMap<Any, Lean>(), recOf = new WeakMap<Any, Rec>();
 

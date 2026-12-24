@@ -17,7 +17,7 @@ import type { LeanDraw } from './leanDraw';
 type Any = any;
 
 interface Rec { /** face side the pass's shared override material had for this object */ side: number; flags: Any[]; dyn: Any; ctx: Any; ro: Any; object: Any; entry: Entry; material: Any; matV: number; over: Any; geometry: Any; count: number; inst: number; start: number; range: number; receive: boolean; lights: Any; pipeline: Any; gpu: Any; groups: Any[]; attrs: Any; buffers: Any[]; dispose: number; bundle: Any; info: number[]; dead: boolean }
-interface Entry { object: Any; node: number; group: Any; recs: Map<Any, Rec>; seen: number; /** the person or detailed building this part belongs to: drawn whole or not at all */ unit: Unit | null }
+interface Entry { object: Any; node: number; group: Any; recs: Map<Any, Rec>; /** what this part was last really drawn with, by pass: its shader is built */ drew: Map<Any, { m: Any; v: number; g: Any }>; seen: number; /** the person or detailed building this part belongs to: drawn whole or not at all */ unit: Unit | null }
 interface Unit { root: Any; pass: number; broken: boolean }
 interface Flat { root: Any; dirty: boolean; nodes: Any[]; parent: number[]; vis: Uint8Array; /** last seen position, quaternion, scale and a sample of the world matrix */ trs: Float64Array; moved: Uint8Array; /** 1: has its own updateMatrixWorld (skinned mesh, camera); 2: below such a node */ own: Uint8Array; entries: Entry[]; other: { object: Any; node: number; group: Any }[] }
 
@@ -45,7 +45,7 @@ export function installRecordedDraws(renderer: Any, lean: LeanDraw): RecordedDra
       const ix = f.nodes.length; f.nodes.push(o); f.parent.push(up); mark.set(o, f);
       o.addEventListener('childadded', onTree); o.addEventListener('childremoved', onTree);
       if (o.isGroup) group = o;
-      if (o.isMesh || o.isLine || o.isPoints) { let e = entryOf.get(o); if (!e) entryOf.set(o, e = { object: o, node: ix, group, recs: new Map(), seen: 0, unit: null }); e.node = ix; e.group = group; e.unit = unit; f.entries.push(e); }
+      if (o.isMesh || o.isLine || o.isPoints) { let e = entryOf.get(o); if (!e) entryOf.set(o, e = { object: o, node: ix, group, recs: new Map(), drew: new Map(), seen: 0, unit: null }); e.node = ix; e.group = group; e.unit = unit; f.entries.push(e); }
       for (const c of o.children) walk(c, ix, group, unit);
     };
     walk(f.root, -1, null, null); const n = f.nodes.length; f.vis = new Uint8Array(n); f.moved = new Uint8Array(n); f.trs = new Float64Array(n * 14).fill(NaN); f.own = new Uint8Array(n); f.dirty = false;
@@ -118,7 +118,8 @@ export function installRecordedDraws(renderer: Any, lean: LeanDraw): RecordedDra
         if (!m.visible) continue;
         const r = e.recs.get(over ?? ctx);
         if (r !== undefined) { if (r.ctx === ctx && valid(r, o, over)) { this.pushRenderItem(list, o, g, m, order, _v.z, null, clip, r); continue; } e.recs.delete(over ?? ctx); }
-        D.stats.normal++; if (unit) unit.broken = true;
+        D.stats.normal++;
+        if (unit) { const w = e.drew.get(over ?? ctx); if (w === undefined || w.m !== m || w.v !== m.version || w.g !== g) unit.broken = true; } // a see-through part that has been drawn is no reason to hold the rest
         (this as Any).pushRenderItem(list, o, g, m, order, _v.z, null, clip);
       }
       // engine's build budget leaves a person out whole while any part waits for its shader: replaying the other parts
@@ -131,6 +132,7 @@ export function installRecordedDraws(renderer: Any, lean: LeanDraw): RecordedDra
   lean.drawn = (ro, scene) => {
     const o = ro.object, e = entryOf.get(o); if (e === undefined || !D.on) return;
     const m = o.material, ctx = ro.context, over = scene.overrideMaterial ?? null;
+    if (e.unit) { const w = e.drew.get(over ?? ctx); if (w) { w.m = m; w.v = m.version; w.g = o.geometry; } else e.drew.set(over ?? ctx, { m, v: m.version, g: o.geometry }); }
     const skip = (k: string) => { if (D.why) { const n = `normal: ${k} ${o.name}`; D.why[n] = (D.why[n] ?? 0) + 1; } };
     if (Array.isArray(m) || ro.group || m.transparent || m.transmission > 0 || m.transmissionNode || m.backdropNode || m.stencilWrite || m.blending === THREE.CustomBlending) return skip(m.transparent ? 'see-through' : 'kind');
     if (over !== null && over !== ro.material) return skip('own material in an override pass');
