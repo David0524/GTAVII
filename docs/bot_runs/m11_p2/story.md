@@ -1,0 +1,11 @@
+Story run: missions 11 to 11, seed 1974. Jumps, clock changes and rigged fights are the bot's; see the script's header.
+
+| t (s) | step | result | notes | errors | MB |
+|---|---|---|---|---|---|
+| 97 | New Game to play | PASS | debug handles {"missions":true,"player":true,"party":true,"driving":true,"interiors":true,"gameplay":true,"sim":true,"physics":true,"orbit":true,"worldClock":true} | Failed to load resource: the server responded with a status of 404 (Not Found); Failed to load resource: the server responded with a status of 404 (Not Found); warn characters: cine spawn of npc.park_sleeper:0 before preloadCine resolved: Low detail | 3007 |
+| 107 | M11 play as delphine_moore | PASS | as the lead picker does |  | 3002 |
+| 242 | M11 tax_day begins | PASS | CLOCK set by the bot, 1974-06-21 20:16 to 1974-07-10 12:05; JUMPED to -890,-1330 (BOT_NEAR); waypoint on the map; to its start: WALKED 17 m in 4 game s; char.rita_haines NOT in the world; WALKED up to him, 7 m; context hailCab; NO TALK offered: {"screen":"play","me":[-881.6,-1307.5],"giver":{"x":-881.2,"z":-1306.4,"really":null},"nearest":["activity.payphone_calls",25],"active":null,"clock":"1974-07-10 13:00","status":"available","saved":null,"act":2,"lead":"char.delphine_moore","health":null}; begun by missions.talk (bot) ; available, act 2, 1974-07-10; NOT played before it, closed with their pay, things and flags: 8,5,1,10,3,9,2,4,6,7 |  | 3293 |
+| 260 | M11.o6 started here | PASS | JUMPED: BOT_AT, not a played mission |  | 3240 |
+| 363 | M11.o6 deliver: Lose any tail. Money to the Arden | PASS | to interior.arden_back_stairs: WALKED in 323 m in 84 game s; in by the door ("Go in"); HUD "Hide it with Marcus" [87 game s] |  | 3583 |
+| 394 | M11.o7 dialogue: Hide it with Marcus | PASS | spoken to on the way there; HUD "Hide it with Marcus"; WALKED in 0 m in 0 game s; already in it; char.marcus_teague 0.7 m; room arden_trunk_room (interior.arden_back_stairs): 14 m2, 3 places, 0 m above the street;  [19 game s] |  | 3333 |
+| 399 | M11 tax_day ends | PASS | PLAYED WITH 2 SKIPPED STEPS (its start, M11.o6); the clock was set by the bot at its start; before anyone has looked at the pictures; {"status":"done","act":2} |  | 3393 |

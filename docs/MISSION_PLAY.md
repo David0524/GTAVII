@@ -35,7 +35,7 @@ Gameplay took this and made the way to a mission's start walked too (55031563). 
 
 | Mission | Verdict | What is wrong or missing | Record |
 |---|---|---|---|
-| M3 Hack | plays through, **not passed** | Run 9: all steps; the bot parked 23 m from a 20 m circle and was helped on (its fault, fixed). Navarro faces the cab now. Every car was driven from 5 m up (since set 7, fixed), Delroy spoke behind the rolling cab (fixed); both not yet seen | run 9, `m03_r9`; run 11 plays |
+| M3 Hack | logic complete, **not passed** | Run 11: every step without help, no Retry, the race won; the cab is framed right again, Navarro and Delroy look at the driver and fill the picture (seen). Faces nearly black at night: set 8 brings light on who speaks, to be seen in run 12 on Medium | run 11, `m03_r11`; run 12 plays |
 | M5 Contact Sheet | plays through, **not passed** | Run 10: every step, no help, no Retry; the hotel photograph shows both men, the escape is 354 m and 84 s. Lisle at lunch hardly visible (interiors); visual pass on Medium to come | run 10, `m05_r10` |
 | M6 The Club | plays through, **not passed** | Run 3 with the second answer: every step, no help, no Retry, her wound bandaged. Pictures: the camera stands inside a wall for all of Marcus's talk (o7, gameplay told); the black box in the first shot (UI told). Quit still to play | run 3, `m06_r3` |
 | M7 Yes | plays through, **not passed** | Run 2 with the second answer: every step in one run, no jump, no Retry. Vic is seen and lit now. Pictures: Mayhew is not in the shot of his own first line (cutscene s2, UI told); a box of cards hides Kearney while he talks (gameplay told), his hair is speckled (hair told). Third answer, quit and Retry still to play | run 2, `m07_r2` |
@@ -51,12 +51,12 @@ A pass: one full run without help, all answers, a failure with Retry, quit and C
 
 | Mission | Full run without help | All answers | Failure and Retry | Quit and Continue | Pictures on Medium |
 |---|---|---|---|---|---|
-| M3 | run 8 | none to choose | yes | run 7 | open |
+| M3 | runs 8 and 11 | none to choose | yes | run 7 | open, run 12 |
 | M5 | run 10 | none to choose | run 9 | run 8 | open |
 | M6 | run 3 | runs 1 and 3 | run 2 | open | open |
 | M7 | run 2 | 1 and 2; 3 open | open | open | open |
 | M9 | runs 2 and 3 | runs 2 and 3 | run 3 | run 3 | open |
 | M10 | open (one Retry) | open | run 5 | open | open |
-| M11 | open | none to choose | run 2 | open | open |
+| M11 | open; the escape and the Arden's door are right in part runs | none to choose | run 2 | open | open |
 | M12 | run 3 | runs 2 and 3 | run 2 | open | open |
 | M8 | waits for the solid roof and the ladders | | | | |
