@@ -3,6 +3,16 @@
 One set for everybody who plays missions. Gameplay keeps it: send shared-code changes as small patches, do not commit here.
 A new set is a new row at the top; nothing is rebased, so `git merge origin/claude/gameplay-74-set` is enough.
 
+## Set 3b, 24 December: a repair, take it over sets 2 and 3
+
+- **gameplay's own fault in sets 2 and 3:** a comment written into the middle of a line had switched off the line that turns Teddy to the person he talks to. Put back.
+- The same slip in two other places, found by the new tests/swallowed.test.ts: sim's src/sim/memory.ts (`m.last` and `m.lastT` were never stored) and
+  src/audio/index.ts (one statistic only).
+- A talk's camera prefers a side from which the speaker is seen from shoulder to shoulder and Teddy down to the waist, among the sides that are clear.
+
+Checked: 1013 tests without interiorsReach and neck-seam (neither was run), 1011 pass, the same 2 fail as in set 3 (M31's film). tsc clean. Indoor scenes 125 of 125,
+street 135 of 137. Not seen in the browser yet: set 3's build was used for the run of M4.
+
 ## Set 3, 24 December
 
 Base parts: narrative 9be346e1c (nobody under 25; new order in M19, M31, M11), interiors 1f8221b0, sim 42c21ccf; engine 70fa1d27, UI a42eeb91 and crowd c3077b8a as before.
