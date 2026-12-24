@@ -558,16 +558,26 @@ function freightBay(k: Kit, a: number, b: number, h: number, i: number, pierMat:
   k.grime = 0.7; for (const [p, q] of [[a - 0.12, a + 0.012], [b - 0.012, b + 0.12]]) k.box('iron', p, q, y0, y0 + 1.25, 0.1, 0.135, ['back', 'bottom']); // corner guards
   k.grime = 0.6;
 }
+/** How far a shop bay's own pavement (or the shop's own floor) lies above or below its building's base, once that is more than the kit's sills,
+ *  bulkheads and thresholds can take up (0 within 40 cm): a long front on a hill steps its shops down the street, its fascia stays level */
+export function baySeat(k: Kit, a: number, b: number, h: number, own: number | null = null): number {
+  if (own === null && !terrainLoaded()) return 0; const m = (a + b) / 2;
+  const d = own ?? heightAt(k.f.ox + k.f.tx * m + k.f.nx * 0.15, k.f.oz + k.f.tz * m + k.f.nz * 0.15) + 0.15 - k.f.oy; return Math.abs(d) > 0.4 && Math.abs(d) < 2 ? Math.min(d, Math.max(0, h - 4.1)) : 0; // (uphill only as far as a whole door still fits under the fascia)
+}
+/** the foot of a pier: half a metre down, or as deep under its pavement where the street falls away */
+const footAt = (k: Kit, s: number): number => { if (!terrainLoaded()) return -0.5; const d = heightAt(k.f.ox + k.f.tx * s + k.f.nx * 0.1, k.f.oz + k.f.tz * s + k.f.nz * 0.1) + 0.15 - k.f.oy; return d < -0.35 && d > -2 ? d - 0.3 : -0.5; };
 function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey = 'brick_paint', entries: BayEntry[] | null = null, clear = false, salt = 0, phase = 0, floors: (number | null)[] | null = null) {
   const pier = 0.55, glassD = -0.35;
   const edges = bays, tint0 = k.tint, shop = (i: number) => { if (ENAMELS) k.tint = { ...tint0, shopfront: ENAMELS[Math.floor((i + phase) / 2) % ENAMELS.length] }; };
+  const level = k.f, tall = h;
   for (let i = 0; i < edges.length; i++) {
-    shop(i);
+    shop(i); k.f = level; h = tall;
     const s = edges[i];
-    k.grime = 0.7; k.box(pierMat, s - pier / 2, s + pier / 2, -0.5, h - 1.0, 0, 0.12, ['back'], 0.92, 0.68); // painted-over piers, dirtiest at kick height
+    k.grime = 0.7; k.box(pierMat, s - pier / 2, s + pier / 2, footAt(k, s), h - 1.0, 0, 0.12, ['back'], 0.92, 0.68); // painted-over piers, dirtiest at kick height
     if (i + 1 >= edges.length) break;
     const a = s + pier / 2, b = edges[i + 1] - pier / 2;
     if (FREIGHT.includes(i)) { freightBay(k, a, b, h, i, pierMat); continue; }
+    const seat = baySeat(k, a, b, h, floors?.[i] ?? null); if (seat) { k.f = { ...level, oy: level.oy + seat }; h = tall - seat; } // (all below is measured from this shop's own floor)
     // a painted fascia board over most bays (sign-writer's enamel: fascia atlas, 8 boards; every tier, it reads far)
     const fk = entries?.[i]?.kindId ?? 0, fRows = fk ? FASCIA_BY_KIND[fk] ?? [] : [0, 2, 3, 4, 5, 6, 7]; // (row 1, Chock Full o' Nerves, hangs once on the block: CHAIN)
     const board = entries?.[i]?.board;
@@ -603,9 +613,9 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
     const walk = (q: number) => heightAt(k.f.ox + k.f.tx * q + k.f.nx * 0.15, k.f.oz + k.f.tz * q + k.f.nz * 0.15) + 0.15 - k.f.oy; // the sidewalk before this bay
     // (a door keeps its shop's floor; under a show window, or with no unit behind, level with the higher end of the sidewalk, or the pavement
     // comes up through it in bright slivers)
-    const own = floors?.[i] ?? null, high = terrainLoaded() ? Math.max(walk(a), walk(b)) : 0, thr = Math.max(-0.45, Math.min(0.5, own === null ? high : Ed ? own : Math.max(own, high))) + 0.015;
+    const at = floors?.[i] ?? null, own = at === null ? null : at - seat, high = terrainLoaded() ? Math.max(walk(a), walk(b)) : 0, thr = Math.max(-0.45, Math.min(0.5, own === null ? high : Ed ? own : Math.max(own, high))) + 0.015;
     if (Ed && thr < 0) { k.grime = 0.5; k.box('sash', Ed.s - Ed.w / 2 - 0.06, Ed.s + Ed.w / 2 + 0.06, thr - 0.05, 0.01, glassD - 0.03, glassD + 0.03, []); k.grime = 0.6; }
-    k.box('stone', a, b, -0.9, thr, glassD - 0.06, 0.02, ['back', 'bottom', 'left', 'right'], 0.55, 0.45);
+    k.box('stone', a, b, -0.9 - Math.max(0, seat), thr, glassD - 0.06, 0.02, ['back', 'bottom', 'left', 'right'], 0.55, 0.45);
     // plate glass + transom; mullion in wide bays. A bay with an interiors unit behind gets clear glass (their room shows);
     // a door bay gets a door leaf + transom in place of the bulkhead and lower glass.
     const E = entries?.[i] ?? null, unit = !!E?.unit, door = E?.door ?? null;
@@ -704,14 +714,15 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
       }
     }
   }
+  k.f = level; h = tall;
   // a brass Siamese standpipe connection on the first pier (FDNY: two hose inlets on a Y body, chained caps), LOD0/1
   if (LOD < 2 && edges.length > 1) {
-    const sx = edges[0] + 0.55, B: [number, number, number] = [0.5, 0.38, 0.16];
+    const sx = edges[0] + 0.55, sy = baySeat(k, sx, sx, h), B: [number, number, number] = [0.5, 0.38, 0.16];
     k.col = B; k.grime = 0.7;
-    k.lathe('paint', [sx, 0.35, 0.12], [0, 0, 1], [[0.07, 0], [0.07, 0.06], [0.09, 0.08], [0.09, 0.12]], 10, [false, false]); // wall flange and body
+    k.lathe('paint', [sx, sy + 0.35, 0.12], [0, 0, 1], [[0.07, 0], [0.07, 0.06], [0.09, 0.08], [0.09, 0.12]], 10, [false, false]); // wall flange and body
     for (const dx of [-1, 1]) {
       const dir: [number, number, number] = [dx * 0.5, 0.25, 0.83]; const l = Math.hypot(...dir), u: [number, number, number] = [dir[0] / l, dir[1] / l, dir[2] / l];
-      k.lathe('paint', [sx, 0.38, 0.22], u, [[0.05, 0], [0.05, 0.14], [0.065, 0.15], [0.065, 0.2], [0.03, 0.21]], 10, [false, true]);
+      k.lathe('paint', [sx, sy + 0.38, 0.22], u, [[0.05, 0], [0.05, 0.14], [0.065, 0.15], [0.065, 0.2], [0.03, 0.21]], 10, [false, true]);
     }
     k.col = null; k.grime = 1;
   }
@@ -724,8 +735,8 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
 }
 
 /** What a landmark's own builder (BuildingSpec.build) borrows from the grammar */
-export interface FacadeTools { wallWithHoles: typeof wallWithHoles; glassRGB: typeof glassRGB; shopRGB: typeof shopRGB; pavePool: typeof pavePool; groundAt: typeof groundAt; /** a run of shop bays (pier centres in m) in the current frame */ shopFloor: typeof shopFloor; frameFor: (a: [number, number], b: [number, number], oy: number) => { fr: Frame; L: number } }
-const TOOLS: FacadeTools = { wallWithHoles, glassRGB, shopRGB, pavePool, groundAt, shopFloor, frameFor: (a, b, oy) => frameFor({ a, b, kind: 'street' }, oy) };
+export interface FacadeTools { wallWithHoles: typeof wallWithHoles; glassRGB: typeof glassRGB; shopRGB: typeof shopRGB; pavePool: typeof pavePool; groundAt: typeof groundAt; baySeat: typeof baySeat; /** a run of shop bays (pier centres in m) in the current frame */ shopFloor: typeof shopFloor; frameFor: (a: [number, number], b: [number, number], oy: number) => { fr: Frame; L: number } }
+const TOOLS: FacadeTools = { wallWithHoles, glassRGB, shopRGB, pavePool, groundAt, baySeat, shopFloor, frameFor: (a, b, oy) => frameFor({ a, b, kind: 'street' }, oy) };
 
 /** A lot-line wall as New York leaves them: common brick, a coping, a few odd windows, a soil pipe, a firm's old sign. */
 export function lotWall(k: Kit, spec: BuildingSpec, w: NonNullable<BuildingSpec['lots']>[number], n: number) {
@@ -819,7 +830,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
     }
   }
   for (const face of spec.faces) {
-    SASH_TO = spec.sashTo ?? 11; OWN_BOARDS = !!spec.ownBoards;
+    SASH_TO = (spec.sashTo ?? 11) - (spec.base ?? 0) - (spec.lift ?? 0); /* (over the street: a setback's floors count from its own foot) */ OWN_BOARDS = !!spec.ownBoards;
     k.resetState();
     LOD = Math.max(lod0, spec.minLod ?? 0, face.minLod ?? 0) as 0 | 1 | 2;
     const { fr, L } = frameFor(face, oy); k.f = fr;
@@ -905,7 +916,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
         QUIET = face.quiet ?? null; ENAMELS = spec.enamels ?? null; FREIGHT = face.freight ?? []; NAMED = face.named ?? []; OPEN = face.freightOpen ?? [];
         shopFloor(k, L, edgesS, f.h, f.mat ?? 'brick_paint', ents0 || face.doors ? ents : ents.map((e) => ({ ...e, unit: null, door: null })), opts.clearGlass ?? true, salt, spec.phase ?? 0, BAY_FLOORS[`${spec.id}:${fI}`]?.map((v) => (v === null ? null : v - oy)) ?? null);
         // brick returns at the face ends beside the outer piers
-        k.grime = 0.75; k.wall('brick_paint', 0, edgesS[0] - 0.265, -0.5, f.h, 0, [0.72, 0.72, 0.9, 0.9]); k.wall('brick_paint', edgesS[nS] + 0.265, L, -0.5, f.h, 0, [0.72, 0.72, 0.9, 0.9]);
+        k.grime = 0.75; k.wall('brick_paint', 0, edgesS[0] - 0.265, footAt(k, 0), f.h, 0, [0.72, 0.72, 0.9, 0.9]); k.wall('brick_paint', edgesS[nS] + 0.265, L, footAt(k, L), f.h, 0, [0.72, 0.72, 0.9, 0.9]);
         continue;
       }
       const hs: Hole[] = [];

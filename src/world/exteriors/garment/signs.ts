@@ -46,10 +46,10 @@ export function signs(id: string, of: BuildingSpec, boards: FloorSign[], walls: 
 }
 /** a closed shop: brown paper taped over the inside of the window and the door's glass, FOR LEASE soaped across it */
 export function papered(id: string, of: BuildingSpec, f: FaceSpec, bay: number, edges: number[]): BuildingSpec {
-  const h = of.floors[0].h, a = edges[bay] + 0.29, b = edges[bay + 1] - 0.29, door = f.doors?.find((d) => d.s > a && d.s < b), D = -0.335;
+  const a = edges[bay] + 0.29, b = edges[bay + 1] - 0.29, door = f.doors?.find((d) => d.s > a && d.s < b), D = -0.335;
   return { id, name: 'papered shop window', address: of.address, gameId: of.gameId, bbox: of.bbox, collapse: 'faces', floors: [{ kind: 'single', h: 0.1 }], cornice: { h: 0, proj: 0 }, roofH: 1, reveal: 0, faces: [], blades: [], seat: of.seat ?? of.faces.flatMap((q) => [q.a, q.b]),
     build: (k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools) => {
-      k.f = t.frameFor(f.a, f.b, oy).fr; k.resetState(); const top = h - 1.78, d0 = door ? door.s - door.w / 2 - 0.05 : b, d1 = door ? door.s + door.w / 2 + 0.05 : b, d = lod === 2 ? 0.03 : D;
+      k.f = t.frameFor(f.a, f.b, oy).fr; k.resetState(); const lift = t.baySeat(k, a, b, of.floors[0].h), h = of.floors[0].h - lift; k.f = { ...k.f, oy: k.f.oy + lift }; const top = h - 1.78, d0 = door ? door.s - door.w / 2 - 0.05 : b, d1 = door ? door.s + door.w / 2 + 0.05 : b, d = lod === 2 ? 0.03 : D;
       const sheet = (s0: number, s1: number, y0: number, y1: number) => { const n = Math.max(1, Math.round((s1 - s0) / 0.9)), w = (s1 - s0) / n; for (let i = 0; i < n; i++) { const q = wear(i, Math.round(s0 * 3), 7), v = 0.8 + q * 0.25; k.col = [0.33 * v, 0.235 * v, 0.14 * v]; k.wall('roofkit', Math.max(s0, s0 + i * w - 0.03), Math.min(s1, s0 + (i + 1) * w + 0.03), y0, y1 - (lod < 2 ? (1 - q) * 0.12 : 0), d + (i % 2) * 0.004, [0.85, 0.95, 1, 0.9]); } };
       const spans = [[a, Math.min(d0, b)], [d1, b]].filter(([p, q]) => q - p > 0.35); for (const [p, q] of spans) sheet(p, q, 0.56, top); if (door && lod < 2) for (const m of door.w > 1.3 ? [-1, 1] : [0]) { const w = door.w > 1.3 ? door.w / 2 : door.w, c = door.s + (m * w) / 2; sheet(c - w / 2 + 0.1, c + w / 2 - 0.1, 0.9, 2.14); }
       const wide = spans.sort((p, q) => q[1] - q[0] - (p[1] - p[0]))[0]; if (wide && lod < 2) { k.col = [0.6, 0.6, 0.57]; const m = (wide[0] + wide[1]) / 2, w = wide[1] - wide[0] - 0.3; line(k, 'FOR', m, 1.75, D + 0.012, 0.36, w); line(k, 'LEASE', m, 1.25, D + 0.012, 0.36, w); }

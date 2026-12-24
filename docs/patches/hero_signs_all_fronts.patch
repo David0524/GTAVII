@@ -1,0 +1,19 @@
+diff --git a/src/world/heroSigns.ts b/src/world/heroSigns.ts
+index 933eed4ee..ec3ed9cc5 100644
+--- a/src/world/heroSigns.ts
++++ b/src/world/heroSigns.ts
+@@ -25,10 +25,11 @@ export function seatHeroSigns(signs: PlannedSign[], heroes: HeroSlots[]): { sign
+   let seated = 0, dropped = 0;
+   const used = new Set<SignSlot>();
+   for (const s of signs) {
+-    const h = heroes.find((hh) => hh.slots.length && s.x >= hh.bbox[0] - 1 && s.x <= hh.bbox[1] + 1 && s.z >= hh.bbox[2] - 1 && s.z <= hh.bbox[3] + 1);
+-    if (!h) { out.push(s); continue; }
++    // (every front whose box holds it: a through-block building has one front a side, and the next lot's box reaches a metre over)
++    const near = heroes.filter((hh) => hh.slots.length && s.x >= hh.bbox[0] - 1 && s.x <= hh.bbox[1] + 1 && s.z >= hh.bbox[2] - 1 && s.z <= hh.bbox[3] + 1);
++    if (!near.length) { out.push(s); continue; }
+     let best: SignSlot | null = null, bd = REACH;
+-    for (const sl of h.slots) {
++    for (const h of near) for (const sl of h.slots) {
+       if (used.has(sl)) continue;
+       const nx = Math.sin(sl.yaw), nz = Math.cos(sl.yaw);
+       if (nx * s.ox + nz * s.oz < 0.7) continue; // a face looking another way
