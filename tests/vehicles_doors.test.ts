@@ -23,3 +23,16 @@ test('every seat has a way in, with the handle on its own door and the hinge ahe
     }
   }
 });
+
+test('a coach opens its front door: two leaves that turn inward together, one doorway for driver and riders', () => {
+  const s = MODELS.find((m) => m.cls === 'bus')!, { g, d: data } = of(s);
+  assert.equal(g.doors.length, 2);
+  assert.ok(data.every((d) => d.kind === 'folding' && d.side === 'right'));
+  const o = data[0].opening;
+  assert.ok(o.z1 - o.z0 > 1 && o.top - o.sill > 1.7, 'wide and tall enough to climb in');
+  // both leaves stand inside the skin when open
+  for (const d of g.doors) {
+    const p = d.geo.getAttribute('position'), c = Math.cos(d.turn!), n = Math.sin(d.turn!);
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i) - d.hinge[0], z = p.getZ(i) - d.hinge[2]; assert.ok(d.hinge[0] + x * c + z * n < d.hinge[0] + 0.06); }
+  }
+});

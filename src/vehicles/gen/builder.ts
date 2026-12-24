@@ -369,6 +369,19 @@ export function angleWeightedNormals(g: THREE.BufferGeometry) {
  * whose test passes (cx, cy, cz, material index), else stays in `rest`. Outputs are compact
  * geometries with their own vertices, the same groups (material slots) and attributes.
  */
+/** Moves the triangles `pick` chooses to another slot, in place (new index and groups; the vertices stay). */
+export function reslot(g: THREE.BufferGeometry, to: Slot, pick: (cx: number, cy: number, cz: number, slot: number) => boolean) {
+  const pos = g.getAttribute('position'), idx = g.index!, by = new Map<number, number[]>(), t = SLOTS.indexOf(to);
+  for (const grp of g.groups) for (let k = grp.start; k < grp.start + grp.count; k += 3) {
+    const a = idx.getX(k), b = idx.getX(k + 1), c = idx.getX(k + 2), s = grp.materialIndex ?? 0;
+    const o = pick((pos.getX(a) + pos.getX(b) + pos.getX(c)) / 3, (pos.getY(a) + pos.getY(b) + pos.getY(c)) / 3, (pos.getZ(a) + pos.getZ(b) + pos.getZ(c)) / 3, s) ? t : s;
+    let l = by.get(o); if (!l) by.set(o, (l = [])); l.push(a, b, c);
+  }
+  const ix: number[] = []; g.clearGroups();
+  for (const s of [...by.keys()].sort((x, y) => x - y)) { const l = by.get(s)!; g.addGroup(ix.length, l.length, s); for (const v of l) ix.push(v); }
+  g.setIndex(ix);
+}
+
 export function extractRegions(g: THREE.BufferGeometry, tests: ((cx: number, cy: number, cz: number, slot: number) => boolean)[]): { rest: THREE.BufferGeometry; parts: THREE.BufferGeometry[] } {
   const pos = g.getAttribute('position'), idx = g.index!;
   const buckets: Map<number, number[]>[] = [new Map(), ...tests.map(() => new Map<number, number[]>())]; // per output: slot -> indices

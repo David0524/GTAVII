@@ -20,7 +20,7 @@ import { seesInside, PASSENGER, WHEEL_UP, CAR_FLOOR } from './gen/body';
 import { FadeLOD } from './fadeLod';
 import { OneMesh, VEH_ONE } from './oneMesh';
 import { SignSheet, signsOf } from './signSheet';
-import { DOOR_SWING, doorData, onDoor, type DoorData, type P3 } from './doors';
+import { doorData, doorTurn, onDoor, type DoorData, type P3 } from './doors';
 import { shardsFor } from './shards';
 import { shadowBake, floorLift, groundPlane, shadowMaterial, headPoolGeometry, rearPoolGeometry, groundLightMats, groundLightLevel, streakMaterials, streakGeometry, wetAt, type LightCandidate, type Lightable } from './lighting';
 import { CLASS_MODELS, PROPOSED_CLASS_MODELS } from './registry';
@@ -430,7 +430,7 @@ export class Vehicle implements Lightable {
       pivot.add(mesh); lod0.add(pivot);
       const name = `door${i}`;
       this.parts[name] = { mesh, holder: pivot, body: null, sag: 0 };
-      this.doors.push({ name, side: d.side, z0: d.z0, z1: d.z1, pivot, angle: 0, vel: 0, target: 0 });
+      this.doors.push({ name, side: d.side, z0: d.z0, z1: d.z1, turn: doorTurn(d), pair: d.turn !== undefined, pivot, angle: 0, vel: 0, target: 0 });
     });
     this.applyModVisuals();
     // ---- wear: a mismatched replacement panel (primer or another car's colour) and old dings
@@ -1824,7 +1824,7 @@ export class Vehicle implements Lightable {
   }
   private parts: Record<string, { mesh: THREE.Mesh; holder: THREE.Object3D; body: RAPIER.RigidBody | null; sag: number } | undefined> = {};
   /** Doors (LOD0 passenger cars): open amount 0..1 (1 = ~70°), animated toward `target`. */
-  private doors: { name: string; side: 1 | -1; z0: number; z1: number; pivot: THREE.Group; angle: number; vel: number; target: number }[] = [];
+  private doors: { name: string; side: 1 | -1; z0: number; z1: number; turn: number; pair: boolean; pivot: THREE.Group; angle: number; vel: number; target: number }[] = [];
   private prevVel = new THREE.Vector3();
   private lid: { pivot: THREE.Group; angle: number; vel: number; target: number } | null = null;
   private scuffs!: THREE.InstancedMesh;
@@ -1882,7 +1882,7 @@ export class Vehicle implements Lightable {
   }
   // ---- doors: the engine's enter / exit / carjack animations drive these
   private doorFor(seat: SeatId) {
-    const sl = this.seatLocal(seat), side = sl.x < 0 ? -1 : 1;
+    const sl = this.seatLocal(seat), side = sl.x < 0 && !this.doors[0]?.pair ? -1 : 1; // (a coach has its one door on the right)
     let best: (typeof this.doors)[number] | null = null, bd = Infinity;
     for (const d of this.doors) if (d.side === side && !this.components.detached?.includes(d.name)) {
       const dz = sl.z < d.z0 ? d.z0 - sl.z : sl.z > d.z1 ? sl.z - d.z1 : 0;
@@ -1895,6 +1895,7 @@ export class Vehicle implements Lightable {
     const d = this.doorFor(seat);
     if (!d) return false;
     d.target = Math.max(0, Math.min(1, open));
+    if (d.pair) for (const o of this.doors) o.target = d.target; // a coach's two leaves
     return true;
   }
   private _doorData: DoorData[] | null = null;
@@ -1997,7 +1998,7 @@ export class Vehicle implements Lightable {
         d.angle += (d.target - d.angle) * k;
         d.vel = 0;
       }
-      d.pivot.rotation.y = d.side * d.angle * DOOR_SWING;
+      d.pivot.rotation.y = d.angle * d.turn;
     }
     const lid = this.lid;
     if (lid && !this.components.detached?.includes('trunk')) {

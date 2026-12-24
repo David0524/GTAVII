@@ -8,7 +8,7 @@ import { createMaterialSet, sharesMaterials, type Quality } from './gen/material
 import { bindTex, sharedPlateMaterial } from './gen/objTex';
 import { wearShape } from './wearShape';
 import { fixedMeshes, VEH_ONE } from './oneMesh';
-import { DOOR_SWING } from './doors';
+import { doorTurn } from './doors';
 import { SignSheet, signsOf } from './signSheet';
 import { buildDecals } from './gen/decals';
 import { drawPlate } from './gen/decals';
@@ -82,9 +82,14 @@ export function createStaticCar(scene: THREE.Object3D, modelId: string, pose: { 
     // lettering on a door rides on that door
     const pivots = g.doors.map((d) => { const p = new THREE.Group(); p.position.set(...d.hinge); car.add(p); return p; });
     return { ...finish(scene, root, car, spec, g, v, pose, o, mats, own, pivots), steer: f.steer, door: (side: 1 | -1, rear: boolean, open: number) => {
+      if (g.doors[0]?.turn !== undefined) { // a coach's front door: both leaves
+        if (side < 0 || rear) return false;
+        g.doors.forEach((d, i) => { const a = open * doorTurn(d); f.door(i, a); pivots[i].rotation.y = a; });
+        return true;
+      }
       const i = g.doors.map((d, k) => ({ d, k })).filter((x) => x.d.side === side).sort((a, b) => a.d.z0 - b.d.z0)[rear ? 1 : 0]?.k;
       if (i === undefined) return false;
-      const a = side * open * DOOR_SWING; f.door(i, a); pivots[i].rotation.y = a; return true;
+      const a = open * doorTurn(g.doors[i]); f.door(i, a); pivots[i].rotation.y = a; return true;
     } };
   }
   if (o.merged) {

@@ -13,7 +13,7 @@ The numbers are measured on the modeled car, so read them from the code; the tab
 | Same without a Vehicle | `doorData(spec, asset.lod0)`, `onDoor(data, point, open)` |
 
 - **Angle:** `open * maxOpen` radians, `maxOpen` = 1.22 (70 degrees). The hinge is the door's front edge; the rear edge swings out.
-- **kind:** `hinged`; `open` = a doorway without a door (the walk-in `walkin` and the mail van `courier`, whose driver sits on the right); `none` = the bus, whose folding door isn't modeled yet.
+- **kind:** `hinged`; `open` = a doorway without a door (the walk-in `walkin` and the mail van `courier`, whose driver sits on the right); `folding` = the bus's front door: two leaves that turn inward together, 1.5 rad each. The driver and the riders all use it, up steps at 0.45, 0.66 and 0.87 m, so `setDoor` with any seat, `carDoor` with `front_r`, moves both leaves. `handle` is the pole beside the steps, `pull` the push bar on the front leaf, and `maxOpen` is negative (inward). The bus's center door stays shut.
 - **What moves with a door** (12-24): skin, card, armrest, pull, crank, window glass and its frame, lock knob, mirror, lettering. The rear doors of the four-door cars are now 0.71 to 0.97 m long and follow the wheel arch; before, they were 0.38 to 0.58 m and ended ahead of the seat.
 - **Traffic:** `trafficRenderer.carDoor({ vehicle, door: 'rear_r' | 'rear_l' | 'front_r' | 'front_l', duration })` opens a door on a moving traffic car, holds it and shuts it within `duration` seconds (out in the first quarter, back in the last). It takes the sim's `carDoor` event as it is. The car must be drawn in full detail (the nearest few, about 22 m); the event moves it up in that queue. Farther off nothing shows. No extra draw.
 - **Known wrong:** on `pumper` and `ladder` the seat is about 1 m ahead of the door. Both cabs are due to be rebuilt.
@@ -36,7 +36,8 @@ The numbers are measured on the modeled car, so read them from the code; the tab
 | homestead | rearLeft | hinged | -0.99, 0.58, 0.70 | -1.01, 0.79, 1.46 | 0.70, 1.62 | 0.30 / 1.36 | -0.38, 0.55, 1.40 | -0.48, 0.33, 0.98 / -0.28, 0.33, 0.98 |
 | fareway | driver | hinged | -0.98, 0.58, -0.54 | -0.99, 0.79, 0.45 | -0.54, 0.61 | 0.31 / 1.39 | -0.38, 0.58, 0.38 | -0.51, 0.34, -0.10 / -0.30, 0.34, -0.10 |
 | fareway | rearLeft | hinged | -0.98, 0.58, 0.61 | -1.00, 0.79, 1.21 | 0.61, 1.46 | 0.31 / 1.39 | -0.38, 0.58, 1.33 | -0.48, 0.34, 0.91 / -0.28, 0.34, 0.91 |
-| ct40 | driver | none | -1.29, 0.87, -5.40 | -1.30, 1.25, -4.56 | -5.40, -4.40 | 0.42 / 2.89 | -0.75, 1.55, -4.85 | -0.88, 0.47, -5.40 / -0.67, 0.47, -5.40 |
+| ct40 | driver | folding | 1.29, 1.47, -5.32 | 0.68, 1.35, -4.20 | -5.33, -4.25 | 0.45 / 2.50 | -0.75, 1.55, -4.85 | -0.85, 0.87, -5.35 / -0.65, 0.87, -5.35 |
+| ct40 | passenger | folding | 1.29, 1.47, -5.32 | 0.68, 1.35, -4.20 | -5.33, -4.25 | 0.45 / 2.50 | 0.60, 1.50, -2.50 | 0.50, 0.87, -3.00 / 0.70, 0.87, -3.00 |
 | b60 | driver | hinged | -1.08, 1.17, -1.86 | -1.09, 1.55, -1.09 | -1.86, -0.93 | 0.72 / 2.36 | -0.48, 1.62, -1.55 | -0.61, 0.78, -2.10 / -0.40, 0.78, -2.10 |
 | walkin | driver | open | -1.13, 0.90, -1.45 | -1.14, 1.18, -0.93 | -1.45, -0.77 | 0.55 / 2.69 | -0.55, 1.40, -1.00 | -0.68, 0.85, -1.55 / -0.47, 0.85, -1.55 |
 | b80 | driver | hinged | -1.08, 1.17, -1.69 | -1.09, 1.55, -0.94 | -1.69, -0.78 | 0.72 / 2.36 | -0.48, 1.62, -1.55 | -0.61, 0.78, -2.10 / -0.40, 0.78, -2.10 |

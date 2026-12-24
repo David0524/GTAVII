@@ -1,7 +1,7 @@
 import { skinPanel } from './boxSkin';
 import * as THREE from 'three/webgpu';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { GeoBuilder, SLOTS, extractRegions, splitAtPlanes, type CutPlane, withInnerSkin, type Slot, type V3, clamp, lerp, pw, smooth } from './builder';
+import { GeoBuilder, SLOTS, extractRegions, reslot, splitAtPlanes, type CutPlane, withInnerSkin, type Slot, type V3, clamp, lerp, pw, smooth } from './builder';
 import { bumperProfile, photoDetails, photoPress, photoSide, photoTop, PHOTO_SEAM } from './photo';
 import { type ModelSpec, type GlassKind, type CargoSpec, sMid } from './spec';
 
@@ -62,7 +62,13 @@ export interface GenOptions {
 }
 
 /** A door cut out of the body: side, z span, hinge point (body space), its own geometry. */
-export interface DoorPart { side: 1 | -1; z0: number; z1: number; hinge: V3; geo: THREE.BufferGeometry }
+export interface DoorPart {
+  side: 1 | -1; z0: number; z1: number; hinge: V3; geo: THREE.BufferGeometry;
+  /** Radians about the hinge at fully open, signed; a hinged car door leaves it out (side x DOOR_SWING). A coach's two leaves turn inward. */
+  turn?: number;
+}
+/** A coach's front doorway along the body (s), and the heights of its first step, second step and cab floor. */
+export const COACH_DOOR = { s0: 0.46, s1: 1.56, step: 0.45, step2: 0.66, floor: 0.87, well: 0.58, turn: 1.5 };
 
 /** Body cross-section run indices: right side, top, left side, underside. */
 interface Section { s: number; side: V3[]; top: V3[]; under: [V3, V3] }
@@ -316,7 +322,6 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
     if (lod === 1 && doorSeams.some((sd) => Math.abs(s - sd) < 0.0045)) return 'shut'; // the seam cell
     if (ph && (doorSeams.some((sd) => Math.abs(s - sd) < 0.0041) || (Math.abs(y - rockY) < 0.0051 && s > doorSeams[0] && s < doorSeams[doorSeams.length - 1]))) return 'grille';
     if (m.wood && s > m.wood.s0 && s < m.wood.s1 && y > m.wood.y0 && y < m.wood.y1) return 'wood';
-    if (m.stripe && y > m.stripe[0] && y < m.stripe[1]) return 'paint2';
     if (m.twoTone?.(s, y)) return 'paint2';
     return 'paint';
   };
@@ -738,7 +743,7 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
       const yr = m.beltY + 0.2, sr = lerp(gh.sA0, gh.sA1, 0.18);
       decals.push({ kind: 'route', pos: [halfW(sr) * 0.55, yr, Z(sr) + 0.12], normal: [0, 0, -1], w: 0.42, h: 0.26 });
       // seated riders: an opaque interior card inside each side's window run (the side glass is see-through on a coach)
-      const w0 = gh.sA1 + 1.1, w1 = gh.sC1 - 0.4, yc = lerp(m.beltY, gh.roofY, 0.42), hc = (gh.roofY - m.beltY) * 0.86;
+      const w0 = gh.sA1 + 1.24, w1 = gh.sC1 - 0.4, yc = lerp(m.beltY, gh.roofY, 0.42), hc = (gh.roofY - m.beltY) * 0.86;
       // and behind the windscreen: the driver, the fare box and the aisle running back (one card, 1.6 m in)
       const sCab = gh.sA1 + 1.6, yCab0 = m.beltY - 0.45, yCab1 = gh.roofY - 0.06;
       decals.push({ kind: 'busCab', pos: [0, (yCab0 + yCab1) / 2, Z(sCab)], normal: [0, 0, -1], w: gh.roofHalfW * 2 * 0.98, h: yCab1 - yCab0 });
@@ -749,7 +754,8 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
       // two-leaf glazed doors (front and centre): aluminium frames, upper and lower glass with a
       // mid-rail, rubber centre seal, a dark step well; the leaves reach the side-window line
       const yTop = m.beltY + (m.gh.roofY - m.beltY) * (m.gh.winV[1] - 0.02), yBot = m.sillY - 0.08;
-      for (const [s0, s1] of [[0.22, 1.38], [6.3, 7.4]] as const) {
+      for (const [s0, s1] of [[COACH_DOOR.s0, COACH_DOOR.s1], [6.3, 7.4]] as const) {
+        if (lod === 0 && s0 < 1) { coachEntry(b, m, Z, halfW, yTop); continue; } // up close the front door opens
         const x = halfW((s0 + s1) / 2) + 0.012;
         b.box('under', x - 0.01, (yBot + yTop) / 2, Z((s0 + s1) / 2), 0.012, yTop - yBot + 0.04, s1 - s0 + 0.04); // opening recess
         const leaf = (s1 - s0) / 2;
@@ -921,8 +927,24 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
     }
   }
   let body = b.build();
+  if (m.stripe) { // a belt stripe cut straight along the side: laid out by the panel's grid, it ran up and down over the wheel arches
+    const [y0, y1] = m.stripe, paint = SLOTS.indexOf('paint'), zA = Z(0.42), zB = Z(L - 0.3), cut = splitAtPlanes(body, [{ axis: 1, v: y0 }, { axis: 1, v: y1 }, { axis: 2, v: zA }, { axis: 2, v: zB }]);
+    body.dispose(); body = cut;
+    reslot(body, 'paint2', (cx, cy, cz, slot) => slot === paint && cy > y0 && cy < y1 && cz > zA && cz < zB && Math.abs(cx) > m.W * 0.4);
+  }
+  const coachDoors: DoorPart[] = [];
+  if (lod === 0 && m.extras.includes('busDoor')) {
+    const { s0, s1 } = COACH_DOOR, z0 = Z(s0), z1 = Z(s1), yTop = m.beltY + (m.gh.roofY - m.beltY) * (m.gh.winV[1] - 0.02);
+    const skin = new Set((['paint', 'paint2', 'roof', 'vinyl', 'chrome', 'trim', 'shut', 'glass', 'glassF', 'glassB', 'glassL', 'glassR'] as Slot[]).map((k) => SLOTS.indexOf(k)));
+    const cut = splitAtPlanes(body, [{ axis: 2, v: z0 }, { axis: 2, v: z1 }, { axis: 1, v: yTop }, { axis: 0, v: 1.02 }, { axis: 2, v: Z(m.gh.sA1 + 1.6) }]);
+    body.dispose();
+    const x = extractRegions(cut, [(cx, cy, cz, slot) => skin.has(slot) && (cx > 1.02 && cy < yTop && cz > z0 && cz < z1
+      || slot === SLOTS.indexOf('paint') && Math.abs(cy - m.beltY) < 0.03 && Math.abs(cx) < 1.02 && cz > Z(0.3) && cz < Z(m.gh.sA1 + 1.6))]); // and the lower body's lid, which lay across the cab at the belt
+    cut.dispose(); x.parts[0].dispose(); body = x.rest;
+    coachDoors.push(...coachLeaves(Z, halfW, yTop));
+  }
   // ---------------------------------------------------------------- doors: cut out of the body (LOD0 passenger cars)
-  const doors: DoorPart[] = [];
+  const doors: DoorPart[] = [...coachDoors];
   if (lod === 0 && (PASSENGER.has(m.cls) || truckCabDoors) && doorSeams.length >= 2) {
     const gh2 = m.gh;
     const hwCab = truckCabDoors ? halfW((doorSeams[0] + doorSeams[1]) / 2) * 0.86 : halfW((gh2.sA0 + gh2.sC0) / 2) - gh2.beltInset - 0.06;
@@ -1132,6 +1154,58 @@ export function stepRange(m: ModelSpec): [number, number] | null {
   const g = m.gh, i = g.bands.findIndex((x) => x.k === 'door');
   return i < 0 || !m.extras.includes('stepDoor') ? null : [lerp(g.sA0, g.sC0, g.bands[i].u), lerp(g.sA0, g.sC0, g.bands[i + 1]?.u ?? 1)];
 }
+/** Behind a coach's front door: the step well, the cab floor, the inside of the front end and the rails to climb by. */
+function coachEntry(b: GeoBuilder, m: ModelSpec, Z: (s: number) => number, halfW: (s: number) => number, yTop: number) {
+  const { s0, s1, step, step2, floor, well } = COACH_DOOR, sm = (s0 + s1) / 2, len = s1 - s0, x = halfW(sm) - 0.01, xi = x - well;
+  const f0 = 0.34, f1 = m.gh.sA1 + 1.6, roof = m.gh.roofY - 0.07; // the cab, back to the picture of the aisle
+  const slab = (slot: Slot, xa: number, xb: number, y: number, sa: number, sb: number, h = 0.03) => b.box(slot, (xa + xb) / 2, y - h / 2, Z((sa + sb) / 2), xb - xa, h, sb - sa);
+  slab('rubber', xi, x, step, s0, s1);
+  slab('rubber', xi, x - 0.29, step2, s0 + 0.08, s1 - 0.08);                    // clear of the leaves, which stand at the well's ends
+  for (const [y, xn] of [[step, x], [step2, x - 0.29], [floor, xi]] as const) b.box('satin', xn - 0.012, y + 0.001, Z(sm), 0.03, 0.014, len - (y === step ? 0 : 0.16)); // worn nosings
+  b.box('interior', x - 0.3, (step + step2) / 2, Z(sm), 0.012, step2 - step, len - 0.16);
+  b.box('interior', xi - 0.006, (step + floor) / 2, Z(sm), 0.012, floor - step, len);
+  for (const s of [s0 - 0.012, s1 + 0.012]) b.box('interior', (x + xi) / 2, (step + floor) / 2, Z(s), well, floor - step, 0.02);
+  slab('rubber', -x + 0.03, xi, floor, f0, f1); slab('rubber', xi, x - 0.02, floor, f0, s0); slab('rubber', xi, x - 0.02, floor, s1, f1);
+  b.box('interior', -x + 0.05, (floor + m.beltY) / 2, Z((f0 + f1) / 2), 0.03, m.beltY - floor, f1 - f0);
+  b.box('interior', 0, (floor + m.beltY) / 2, Z(f0), halfW(f0) * 2 - 0.12, m.beltY - floor, 0.03);
+  b.box('white', 0, roof, Z((f0 + f1) / 2), m.gh.roofHalfW * 2 - 0.12, 0.02, f1 - f0);
+  // the driver's place: a pedestal seat, the big flat wheel on its column, the fare box by the steps
+  const [dx, hy, dz] = m.seats.driver, cy = hy - 0.05;
+  b.box('satin', dx, (floor + cy - 0.1) / 2, dz, 0.16, cy - 0.1 - floor, 0.2);
+  b.box('seat', dx, cy - 0.05, dz - 0.02, 0.48, 0.1, 0.46); b.box('seat', dx, cy + 0.3, dz + 0.24, 0.46, 0.56, 0.09, 0, -0.14);
+  const tilt = 0.5, wy = cy + 0.2, wz = dz - 0.5, M = (y: number) => new THREE.Matrix4().makeTranslation(dx, wy, wz).multiply(new THREE.Matrix4().makeRotationX(-Math.PI / 2 + tilt)).multiply(new THREE.Matrix4().makeTranslation(0, 0, y));
+  b.add('trim', new THREE.TorusGeometry(0.255, 0.014, 8, 36), M(0)); b.add('trim', new THREE.CylinderGeometry(0.05, 0.05, 0.03, 12).rotateX(Math.PI / 2), M(-0.03));
+  for (const a of [0.3, Math.PI - 0.3, -Math.PI / 2]) b.add('trim', new THREE.BoxGeometry(0.25, 0.022, 0.012).translate(0.125, 0, 0), M(-0.015).multiply(new THREE.Matrix4().makeRotationZ(a)));
+  b.add('trim', new THREE.CylinderGeometry(0.03, 0.035, wy - floor, 10).translate(0, -(wy - floor) / 2, 0), new THREE.Matrix4().makeTranslation(dx, wy - 0.03, wz).multiply(new THREE.Matrix4().makeRotationX(0.35)));
+  b.box('satin', xi - 0.14, floor + 0.42, Z(s0 + 0.12), 0.2, 0.84, 0.2); b.box('glass', xi - 0.14, floor + 0.93, Z(s0 + 0.12), 0.16, 0.18, 0.16); b.box('chrome', xi - 0.14, floor + 1.03, Z(s0 + 0.12), 0.19, 0.025, 0.19);
+  // the frame round the hole in the side
+  const xf = halfW(sm);
+  for (const s of [s0 - 0.022, s1 + 0.022]) b.box('chrome', xf - 0.005, (step + yTop) / 2, Z(s), 0.05, yTop - step + 0.06, 0.044);
+  b.box('chrome', xf - 0.005, yTop + 0.022, Z(sm), 0.05, 0.044, len + 0.088);
+  b.box('rubber', xf - 0.02, step - 0.035, Z(sm), 0.05, 0.04, len);
+  // a pole from floor to roof at the well's inner back corner, a rail across the top of the steps, a panel behind them
+  const pole = (px: number, s: number, ya: number, yb: number) => b.add('chrome', new THREE.CylinderGeometry(0.016, 0.016, yb - ya, 10), new THREE.Matrix4().makeTranslation(px, (ya + yb) / 2, Z(s)));
+  pole(xi - 0.03, s1 + 0.05, floor, roof); pole(xi - 0.03, s0 - 0.03, floor, floor + 0.85);
+  b.box('satin', (xi + x) / 2 - 0.02, floor + 0.36, Z(s1 + 0.05), well - 0.04, 0.72, 0.018);
+  b.box('chrome', (xi + x) / 2 - 0.02, floor + 0.74, Z(s1 + 0.05), well - 0.04, 0.03, 0.03);
+}
+/** The front door's two glazed leaves, each hung at its outer edge: they turn inward and stand at the ends of the step well. */
+function coachLeaves(Z: (s: number) => number, halfW: (s: number) => number, yTop: number): DoorPart[] {
+  const { s0, s1, step, turn } = COACH_DOOR, x = halfW((s0 + s1) / 2) - 0.004, half = (s1 - s0) / 2, yB = step + 0.012, yT = yTop - 0.008;
+  return [0, 1].map((k): DoorPart => {
+    const b = new GeoBuilder(), a0 = s0 + k * half + 0.006, a1 = s0 + (k + 1) * half - 0.006, zc = Z((a0 + a1) / 2), w = a1 - a0, mid = lerp(yB, yT, 0.42);
+    const bar = (y: number, h: number, z: number, d: number) => b.box('chrome', x, y, z, 0.034, h, d);
+    bar(yT - 0.03, 0.06, zc, w); bar(yB + 0.05, 0.1, zc, w); bar(mid, 0.05, zc, w);
+    bar((yB + yT) / 2, yT - yB, Z(a0) + 0.022, 0.044); bar((yB + yT) / 2, yT - yB, Z(a1) - 0.022, 0.044);
+    b.box('glass', x, (mid + yT) / 2 - 0.0175, zc, 0.008, yT - mid - 0.085, w - 0.088);
+    b.box('glass', x, (yB + mid) / 2 + 0.0375, zc, 0.008, mid - yB - 0.125, w - 0.088);
+    b.box('rubber', x, (yB + yT) / 2, Z(k ? a0 : a1), 0.028, yT - yB, 0.02);                 // the soft edge where the leaves meet
+    b.box('chrome', x - 0.05, lerp(yB, yT, 0.42) + 0.06, zc, 0.02, 0.025, w - 0.12);         // push bar inside
+    const hz = Z(k ? a1 : a0) + (k ? -0.012 : 0.012);
+    return { side: 1, z0: Z(a0), z1: Z(a1), hinge: [x, (yB + yT) / 2, hz], geo: b.build(), turn: k ? turn : -turn };
+  });
+}
+
 /** What shows through a walk-in's open doorways: the step, floor, bulkhead, dash, wheel and seats. Both levels: moving traffic shows it too. */
 function stepCab(b: GeoBuilder, m: ModelSpec, Z: (s: number) => number, halfW: (s: number) => number, [d0, d1]: [number, number], lod: 0 | 1) {
   const g = m.gh, d = m.seats.driver, sm = (d0 + d1) / 2, hw = halfW(sm) - 0.03, top = g.roofY - 0.06;
