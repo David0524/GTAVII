@@ -354,3 +354,7 @@ The probe now also takes the picture without the crowd and lists whoever shows w
 ## The dropped bag is fetched (2026-12-24, with sim 42c21ccf0; tested in neither together yet)
 
 `CrowdRenderer.onBag` tells the sim once where what was dropped lies (near: when it lies still; mid ring: 1.3 m ahead, only if that person carries something). While `PedView.dropped` is on the sim walks them back; `act:pickUp` plays the new clip `pick_up` (1.6 s, the fist to 21 cm off the ground), then the bag is in the hand again. If they run off, it stays on the ground.
+
+## Folds in the pictures (2026-12-24, in the bake tool, for the next bake)
+
+The bake can paint how much sky each fold of the full-detail cloth sees into the picture (`folds` in `page.ts`, no memory, no cost). Lit and next to the full-detail person at 5 and 10 m: the baked bodies already match him, because **the full-detail street clothes are as flat as ours**. At strength 1 the folds overshoot and look shiny; 0.5 is the default. The real gain has to come from characters' new cloth, which this then carries past the near ring.

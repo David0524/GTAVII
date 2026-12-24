@@ -31,8 +31,8 @@ async function build(seed: number, archetype: string) {
   return { ch, g, app, o, headId: id };
 }
 
-async function view(yaw: number, cx: [number, number, number], half: [number, number], px: [number, number], S = 3) {
-  const rt = new THREE.RenderTarget(px[0] * S, px[1] * S, { type: THREE.UnsignedByteType, colorSpace: THREE.SRGBColorSpace });
+async function view(yaw: number, cx: [number, number, number], half: [number, number], px: [number, number], S = 3, data = false) {
+  const rt = new THREE.RenderTarget(px[0] * S, px[1] * S, { type: THREE.UnsignedByteType, colorSpace: data ? THREE.NoColorSpace : THREE.SRGBColorSpace });
   Object.assign(cam, { left: -half[0], right: half[0], top: half[1], bottom: -half[1] }); cam.updateProjectionMatrix();
   cam.position.set(cx[0] + Math.sin(yaw) * 3, cx[1], cx[2] + Math.cos(yaw) * 3); cam.lookAt(...cx);
   renderer.setRenderTarget(rt); renderer.setClearColor(0, 0); await renderer.renderAsync(scene, cam);
@@ -87,6 +87,7 @@ async function atlas(views: View[], root: THREE.Object3D, show: (carry: number) 
     // thin curly hair covers half a texel here and half there: the mask is the local maximum, so it reads as one mass
     for (let y = 0; y < R; y++) for (let x = 0; x < W; x++) { let m = 0, t = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const c = cov[Math.min(R - 1, Math.max(0, y + j)) * W + Math.min(W - 1, Math.max(0, x + i))]; m = Math.max(m, c); t += c; } im.data[((v.rect[1] + y) * AW + v.rect[0] + x) * 4 + 3] = Math.min(255, 255 * 1.6 * (m + t / 9) / 2); } }
   undo.forEach((f) => f());
+  if (Q.get('folds') !== '0') await folds(im, views, root, +(Q.get('folds') ?? 0.5));
   // two opaque files: a PNG with alpha drops the colour where the alpha is 0
   const rgb = new ImageData(new Uint8ClampedArray(im.data), AW, AH), c2 = new OffscreenCanvas(AW, AH), mk = new ImageData(AW, AH); for (let k = 0; k < im.data.length; k += 4) { rgb.data[k + 3] = mk.data[k + 3] = 255; mk.data[k] = mk.data[k + 1] = mk.data[k + 2] = im.data[k + 3]; }
   x.putImageData(rgb, 0, 0); c2.getContext('2d')!.putImageData(mk, 0, 0); return { c, c2, im };
@@ -105,8 +106,26 @@ async function persp(root: THREE.Object3D, dist: number, yaw: number, H: number)
 /** draws the person's own surface colour, unlit: each material's colour and opacity nodes on a basic material. Returns the undo. */
 function unlit(root: THREE.Object3D) {
   const undo: (() => void)[] = [];
-  root.traverse((o: any) => { if (!o.isMesh || Array.isArray(o.material)) return; const m = o.material, b = new THREE.MeshBasicNodeMaterial({ side: m.side, transparent: m.transparent, alphaTest: m.alphaTest, alphaToCoverage: m.alphaToCoverage, depthWrite: m.depthWrite, map: m.map, color: m.color, vertexColors: m.vertexColors, opacity: m.opacity }); b.colorNode = m.colorNode; b.opacityNode = m.opacityNode; b.alphaTestNode = m.alphaTestNode; b.positionNode = m.positionNode; b.fog = false; o.material = b; undo.push(() => { o.material = m; b.dispose(); }); });
+  root.traverse((o: any) => { if (!o.isMesh || Array.isArray(o.material)) return; const m = o.material, b = new THREE.MeshBasicNodeMaterial({ side: m.side, transparent: m.transparent, alphaTest: m.alphaTest, alphaToCoverage: m.alphaToCoverage, depthWrite: m.depthWrite, map: m.map, color: m.color, vertexColors: m.vertexColors, opacity: m.opacity }); b.userData.src = m; b.colorNode = m.colorNode; b.opacityNode = m.opacityNode; b.alphaTestNode = m.alphaTestNode; b.positionNode = m.positionNode; b.fog = false; o.material = b; undo.push(() => { o.material = m; b.dispose(); }); });
   return () => undo.forEach((f) => f());
+}
+
+/** Folds: how much of an open sky each spot of the cloth sees tilted as it is, against the same spot smoothed over 7 cm. Painted into the body
+ *  pictures' colour (folds are what tells cloth from cardboard past the full-detail ring; the simplified mesh has none). The whole keeps its brightness */
+async function folds(im: ImageData, views: View[], root: THREE.Object3D, amount: number) {
+  const undo: (() => void)[] = [];
+  root.traverse((o: any) => { if (!o.isMesh || Array.isArray(o.material)) return; const cur = o.material, m = cur.userData.src ?? cur, b = new THREE.MeshBasicNodeMaterial({ side: m.side, transparent: m.transparent, alphaTest: m.alphaTest }); b.colorNode = ((m.normalNode ?? normalView) as any).normalize().mul(0.5).add(0.5); b.opacityNode = m.opacityNode; b.positionNode = m.positionNode; o.material = b; undo.push(() => { o.material = cur; b.dispose(); }); });
+  // the sky: brighter overhead than at the horizon, a little back from the pavement
+  const sky = (x: number, y: number, z: number) => { let t = 0; for (const [ly, r, w] of [[1, 0, 1.4], [0.75, 0.66, 1.1], [0.3, 0.95, 0.8], [-0.6, 0.8, 0.22]]) for (let k = 0; k < 6; k++) { const a = k / 3 * Math.PI, d = x * r * Math.sin(a) + y * ly + z * r * Math.cos(a); if (d > 0) t += d * w; } return t; };
+  const lin = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4), srgb = (v: number) => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055);
+  for (const v of views) {
+    if (v.head || v.carry) continue; const [X, Y, W, H] = v.rect, d = (await view(v.yaw, v.cx, v.half, [W, H], 3, true)).getContext('2d')!.getImageData(0, 0, W, H).data, N = new Float32Array(W * H * 3), ok = new Uint8Array(W * H), facing = new Float32Array(W * H), c = Math.cos(v.yaw), s = Math.sin(v.yaw);
+    for (let k = 0; k < W * H; k++) { if (d[k * 4 + 3] < 250) continue; const n = [0, 1, 2].map((q) => d[k * 4 + q] / 127.5 - 1), l = Math.hypot(n[0], n[1], n[2]); if (l < 0.5) continue; ok[k] = 1; { const f = Math.min(1, Math.max(0, (n[2] / l - 0.2) / 0.35)); facing[k] = f * f * (3 - 2 * f); } /* toward the outline it fades: the next picture takes over there */ N[k * 3] = (n[0] * c + n[2] * s) / l; N[k * 3 + 1] = n[1] / l; N[k * 3 + 2] = (n[2] * c - n[0] * s) / l; }
+    const R0 = 9, G = Array.from({ length: R0 * 2 + 1 }, (_, i) => Math.exp(-(((i - R0) / 4) ** 2) / 2)), blur = (src: Float32Array, dx: number, dy: number) => { const o = new Float32Array(src.length); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (!ok[y * W + x]) continue; for (let i = -R0; i <= R0; i++) { const a = x + i * dx, b = y + i * dy; if (a < 0 || b < 0 || a >= W || b >= H || !ok[b * W + a]) continue; for (let q = 0; q < 3; q++) o[(y * W + x) * 3 + q] += src[(b * W + a) * 3 + q] * G[i + R0]; } } return o; }, M = blur(blur(N, 1, 0), 0, 1), g = new Float32Array(W * H); let t = 0, n = 0;
+    for (let k = 0; k < W * H; k++) { if (!ok[k]) continue; const l = Math.hypot(M[k * 3], M[k * 3 + 1], M[k * 3 + 2]) || 1; g[k] = Math.log(Math.min(1.5, Math.max(0.5, sky(N[k * 3], N[k * 3 + 1], N[k * 3 + 2]) / sky(M[k * 3] / l, M[k * 3 + 1] / l, M[k * 3 + 2] / l)))); t += g[k]; n++; }
+    for (let k = 0; k < W * H; k++) if (ok[k]) { const f = Math.exp((g[k] - t / n) * amount * facing[k]), o = ((Y + Math.floor(k / W)) * AW + X + (k % W)) * 4; for (let q = 0; q < 3; q++) im.data[o + q] = Math.round(255 * Math.min(1, srgb(lin(im.data[o + q] / 255) * f))); }
+  }
+  undo.forEach((f) => f());
 }
 
 /** scales the head pictures' linear brightness: skin by one factor, hair (their alpha) by another */
