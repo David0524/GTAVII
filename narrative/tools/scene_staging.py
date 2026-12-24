@@ -146,7 +146,9 @@ ROWS = """
 31 o1 | interior.arden_lobby | tina_mercado: slot:tina_table, sit; claudette_bijou: at the back table, sit; rita_haines: slot:bartender_rita, stand
 31 o2a | loc.beauty_shop | lonnie_gage: in the shop doorway, stand; npc.lonnie_crew: two men beside him, stand; claudette_bijou: comes round the corner behind the player with the club's women, stand, faces lonnie_gage
 31 o3 | loc.beauty_shop | rita_haines: on a folding chair in the front row with a pencil, sit, faces the player
-31 o4 | interior.hanyang_house | mi_sook_baek: across the back-room table, sit
+31 o4 | interior.hanyang_house | mi_sook_baek: slot:mi_sook_baek, sit
+31 o5 | interior.hanyang_house | mi_sook_baek: slot:mi_sook_baek, sit
+31 o3s | loc.beauty_shop | mi_sook_baek: in the shop doorway with a covered pot, stand
 32 o0 | interior.varelas_office | eleni_varelas: slot:eleni_desk, stand
 32 o8 | loc.flatiron_prow | delphine_moore: at the prow railing, lean, faces Broadway; nick_varelas: beside delphine_moore, stand, faces Broadway
 """

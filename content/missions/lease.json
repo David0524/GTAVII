@@ -84,6 +84,16 @@
       "place": "loc.beauty_shop"
     },
     {
+      "id": "o3s",
+      "type": "dialogue",
+      "text": "See what Mi-sook brought to the shop",
+      "script": "dlg.m31_rice_shop",
+      "when": {
+        "flag": "flag.delphine_shop"
+      },
+      "place": "loc.beauty_shop"
+    },
+    {
       "id": "o3b",
       "type": "goto",
       "text": "Hanyang House, W 32nd St",
@@ -98,6 +108,16 @@
       "type": "dialogue",
       "text": "Talk to Mi-sook in the back room",
       "script": "dlg.m31_kye",
+      "when": {
+        "notFlag": "flag.delphine_shop"
+      },
+      "marker": "interior.hanyang_house"
+    },
+    {
+      "id": "o5",
+      "type": "dialogue",
+      "text": "Sit and eat with Mi-sook",
+      "script": "dlg.m31_rice",
       "when": {
         "notFlag": "flag.delphine_shop"
       },

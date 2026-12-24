@@ -3288,6 +3288,22 @@
     "l_end": "char.rita_haines"
    }
   },
+  "dlg.m31_rice": {
+   "to": {
+    "l1": "char.delphine_moore",
+    "l2": "char.mi_sook_baek",
+    "l3": "char.delphine_moore",
+    "l4": "char.mi_sook_baek"
+   }
+  },
+  "dlg.m31_rice_shop": {
+   "to": {
+    "l1": "char.delphine_moore",
+    "l2": "char.mi_sook_baek",
+    "l3": "char.delphine_moore",
+    "l4": "char.mi_sook_baek"
+   }
+  },
   "dlg.m31_twenty": {
    "to": {
     "l1": "char.delphine_moore",
