@@ -42,6 +42,9 @@
 
 `record.py` also writes `masses/<block>.json`: real outlines and heights of the wrong and missing buildings, in the form the exteriors
 kit takes. Then run `npx tsx tools/research/masscheck.ts <block>`: it finds masses that overlap each other or a kept building.
+The list `remove` in a masses file names game buildings to take away. `certain: false` means the lot is known to be open only from a
+1980s photograph. `npx tsx tools/research/toohigh.ts` lists kept buildings whose game parts stand much higher than the measured roof:
+that is how the 2020s tower on 1 Madison Avenue was found.
 
 **A trap:** a footprint "demolished 2007" with no year can be a shop built in 1990. Compare the storeys in the filings and in the
 photograph with it (block 995, W 42nd St). Lots known only from a filing are fetched too.

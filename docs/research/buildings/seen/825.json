@@ -162,33 +162,54 @@
    ]
   },
   "31#1": {
-   "address": "200 Fifth Avenue (the whole block front from West 23rd to West 24th Street)",
-   "storeys": "15 (records)",
-   "use": "offices and showrooms",
-   "front": "Very large pale stone and brick block: heavy rusticated base of about three storeys, a long plain shaft with regular rows of single windows, a top stage of tall round arches under a deep bracketed cornice.",
+   "address": "200 Fifth Avenue, Broadway and Fifth, W 23rd to W 24th St",
+   "name": "Fifth Avenue Building (International Toy Center)",
+   "storeys": 14,
+   "use": "toy showrooms, shops",
+   "built": "1908-1909",
+   "builtSource": "Ladies' Mile report LP-1609",
+   "front": "Light limestone. Two-storey base: simple flat pilasters two storeys high between the shop fronts; on Fifth three middle bays stand forward, with granite half-columns framing the arched entrance; second storey with three metal windows per bay between small columns. Nine-storey shaft of paired one-over-one windows, corners with quoins except on the 3rd and 11th storeys. Three-storey top: piers and round arches over every bay, windows in threes, the 14th-storey window inside the arch; cornice with dentils and brackets, balustrade above. W 23rd: 11 bays, no projection; W 24th: 13 bays.",
+   "sides": "West wall: plain brick with limestone returns.",
+   "changes": "1934: some windows on W 24th replaced. By 1989 all shop fronts on Fifth and the entrance doors were newer; several old projecting shop fronts survived on W 23rd and seven on W 24th. The sidewalk clock of 1909 stands in front on Fifth.",
    "confidence": "C",
    "verdict": "mass ok, front not compared",
-   "bins": [
-    "1015583"
+   "photos1980s": false,
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00825/0031.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 825 lot 31",
+     "date": "c. 1982-1987",
+     "shows": "W 23rd St and Fifth Avenue fronts in full sun, sharp",
+     "rights": "City of New York; reference only"
+    },
+    {
+     "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+     "archive": "NYC Landmarks Preservation Commission, LP-1609",
+     "callNumber": "LP-1609",
+     "date": "1989",
+     "shows": "description of every front, pages 312 to 316",
+     "rights": "City report; reference only"
+    }
    ],
-   "name": "Fifth Avenue Building (Toy Center)",
-   "built": "1908-1909",
-   "builtSource": "LPC Ladies' Mile district report (1989)"
+   "open": [
+    "Shop fronts and signs of 1974."
+   ]
   },
   "31#2": {
-   "address": "Footbridge over West 24th Street, from 200 Fifth Avenue to 1107 Broadway",
+   "address": "Footbridge over West 24th Street at the ninth storey, 200 Fifth Avenue to 1107 Broadway",
    "storeys": 1,
    "use": "closed footbridge between the two toy buildings",
    "front": "Closed bridge high above the street, dark band with windows; seen at the left edge of the 1980s photograph of 1107 Broadway.",
-   "confidence": "D",
+   "confidence": "B",
    "verdict": "missing",
    "photos1980s": false,
    "bins": [
     "1000000"
    ],
-   "why": "The game has nothing over W 24th Street. A closed footbridge joined the two toy buildings in the 1980s.",
+   "why": "The game has nothing over W 24th Street. An enclosed footbridge at the ninth storey has joined the two toy buildings since 1968.",
    "open": [
-    "Year built and storey it joins: not found. In 1974 likely, not proven."
+    "Width and underside height: not in the records; ninth storey."
    ],
    "noMass": "a bridge, not a building: its underside is high above the street",
    "extraPhotos": [
@@ -199,8 +220,18 @@
      "date": "c. 1982-1987",
      "shows": "bridge at the left edge",
      "rights": "City of New York; reference only"
+    },
+    {
+     "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+     "archive": "NYC Landmarks Preservation Commission, LP-1609",
+     "callNumber": "LP-1609",
+     "date": "1989",
+     "shows": "alteration record and mention in the description of W 24th St",
+     "rights": "City report; reference only"
     }
-   ]
+   ],
+   "built": "1968",
+   "builtSource": "alteration 1132-1968, quoted in LP-1609 (\"Enclosed pedestrian bridge connected to building to north at ninth floor\")"
   },
   "52": {
    "address": "6 West 24th Street",

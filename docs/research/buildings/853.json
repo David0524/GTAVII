@@ -1,0 +1,106 @@
+[
+ {
+  "lot": "1-00853-0001",
+  "lotToday": null,
+  "bin": [
+   "1016741"
+  ],
+  "gameId": [
+   4217,
+   4218
+  ],
+  "address": "1 Madison Avenue, SE corner of E 24th St (tower)",
+  "name": "Metropolitan Life tower",
+  "built": "1907-1909, rebuilt outside 1960-1964",
+  "builtSource": "landmark report LP-1530",
+  "demolished": null,
+  "heightM": 213.4,
+  "storeys": 50,
+  "footprint": "as in the game",
+  "use": "offices",
+  "front": "Smooth ashlar limestone since 1960-1964, nearly all old ornament gone. Two-storey base: light gray polished granite plinth 5 ft high, three tall plate glass show windows on Madison in stainless steel; on E 24th a granite door frame between two of them. Shaft: three bays of triple windows between plain corners, reflecting single panes in stainless steel frames, projecting sills only every second storey. Four clocks over the 25th to 27th storeys: dials almost 27 ft wide, white and turquoise mosaic, copper-edged numbers 4 ft high, marble wreaths and shells around them (the only old ornament left). Three-storey arcade of five plain arches a side, set-back block, marble pyramid with a raised lattice and rows of hooded dormers, viewing platform, octagonal cupola with angled columns, dome and top in gold anodized aluminum, lantern 700 ft above the sidewalk.",
+  "sides": "Bells on the 46th storey. At night until midnight the upper parts were floodlit, clock hands and numbers glowed (1989 report).",
+  "shops1974": [],
+  "changes": "None recorded between 1964 and 1989.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00853/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 853 lot 1",
+    "date": "c. 1982-1987",
+    "shows": "tower and part of the north building from the park",
+    "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1530.pdf",
+    "archive": "NYC Landmarks Preservation Commission, LP-1530",
+    "callNumber": "LP-1530",
+    "date": "1989",
+    "shows": "full description and 19 plates of 1989",
+    "rights": "City report; reference only"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "Compare the game tower with the plates: no old ornament except at the clocks and in the spire."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00853-0002",
+  "lotToday": null,
+  "bin": [
+   "1088749"
+  ],
+  "gameId": [
+   4651,
+   4652,
+   4657
+  ],
+  "address": "1 Madison Avenue, E 23rd to E 24th St (home office)",
+  "name": "Metropolitan Life home office, south building",
+  "built": "1950s, planned with the tower's rebuilding",
+  "builtSource": "landmark report LP-1530; the tax record's 1932 is wrong for this front",
+  "demolished": null,
+  "heightM": 45.7,
+  "storeys": "14 (filing), steps back at the 10th, 11th and 13th",
+  "footprint": "as in the game",
+  "use": "offices",
+  "front": "Smooth light limestone block with a light gray polished granite plinth and base windows like the tower's; plain wall, regular windows, no ornament, three steps back near the top.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1530.pdf",
+    "archive": "NYC Landmarks Preservation Commission, LP-1530",
+    "callNumber": "LP-1530",
+    "date": "1989",
+    "shows": "description of the new building beside the tower; plates 4 to 6",
+    "rights": "City report; reference only"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00853/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 853 lot 1",
+    "date": "c. 1982-1987",
+    "shows": "a strip of it right of the tower",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "No full view of the E 23rd St front found yet."
+  ],
+  "verdict": "wrong front",
+  "why": "The game has five masses of 119 to 142 m on this block (games 4653 to 4656 and 4658). They are the office tower put on top in the 2020s. By the city filing of 2019 the building had 14 storeys and 150 ft (45.7 m) before that. Keep only the low parts (4651, 4652, 4657: 36 to 48 m).",
+  "removeIds": [
+   4653,
+   4654,
+   4655,
+   4656,
+   4658
+  ]
+ }
+]

@@ -10,17 +10,17 @@
   ],
   "address": "173-185 Fifth Avenue (945-953 Broadway), the wedge between Fifth Avenue, Broadway, E 22nd and E 23rd Streets",
   "name": "Flatiron Building",
-  "built": "1902-1903",
-  "builtSource": "landmark building database (LPC)",
+  "built": "1902-1903, penthouse 1905",
+  "builtSource": "Ladies' Mile report LP-1609",
   "demolished": null,
   "heightM": 91.5,
-  "storeys": "21 (records; too small in the photograph to count exactly)",
+  "storeys": 21,
   "footprint": "as in the game",
   "use": "offices, shops below",
-  "front": "The Flatiron Building: a thin wedge with a narrow rounded prow, light stone base and tan ornamented shaft with close rows of single windows and shallow curved oriel stacks on the long side, a row of tall arches near the top and a heavy projecting cornice.",
+  "front": "Three-storey limestone base with smooth and rough-textured bands; terracotta and buff brick above. 18 windows on Fifth. Fourth storey richly ornamented under a cornice with roundels; 5th and 6th plainer, then a Greek key frieze; 7th to 14th buff brick with three projecting bays of three windows each, in terracotta; 16th with arched windows and a cornice; 17th with lion heads; 18th and 19th under nine two-storey arches; 20th between stylized triglyphs, bracketed cornice, balustrade. Prow 6 ft wide: one window between two narrow ones. Corners on E 22nd with curved glass.",
   "sides": null,
   "shops1974": [],
-  "changes": null,
+  "changes": "One-storey metal and glass extension at the prow since 1902; shop windows set back 1912.",
   "photos": [
    {
     "link": "https://80snyc.bdon.org/photos/1/00851/0001.jpg",
@@ -29,10 +29,21 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "archive": "NYC Landmarks Preservation Commission, LP-1609",
+    "callNumber": "LP-1609",
+    "date": "1989",
+    "shows": "description of every front, pages 295 to 299",
+    "rights": "City report; reference only"
    }
   ],
   "confidence": "C",
-  "openQuestions": [],
+  "openQuestions": [
+   "Shop fronts and signs of 1974.",
+   "Soot: the report does not say when it was cleaned."
+  ],
   "verdict": "mass ok, front not compared",
   "why": null
  },

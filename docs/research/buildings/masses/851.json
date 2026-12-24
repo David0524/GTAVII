@@ -1,6 +1,7 @@
 {
- "note": "Block 851: what stood there in 1974 instead of the invented buildings. Metres above the sidewalk, rings in world x, z. \"replaces\" lists every game building on the same ground.",
+ "note": "Block 851: what stood there in 1974 instead of the invented buildings. Metres above the sidewalk, rings in world x, z. \"replaces\" lists every game building on the same ground. \"remove\" lists game buildings that stood there neither in this nor in another form.",
  "source": "docs/research/buildings/851.json",
+ "remove": [],
  "buildings": [
   {
    "building": 3972,

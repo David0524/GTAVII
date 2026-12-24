@@ -1,0 +1,77 @@
+{
+ "intro": "Madison to Park Avenue South, E 25th to E 26th St: 6 records, seen in 1980s photographs. Masses agree with the records.",
+ "checkedBy": "the research lead, all 6 photographs",
+ "worst": [],
+ "seen": {
+  "1": {
+   "address": "27 Madison Avenue, NE corner of E 25th St",
+   "storeys": 3,
+   "use": "courthouse",
+   "front": "White marble Beaux-Arts courthouse: six tall Corinthian columns under a pediment on E 25th, four on Madison, windows with small pediments between; attic with a row of statues on the parapet and seated figures at the steps; plainer annex of light stone to the north on Madison.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "name": "Appellate Division Courthouse",
+   "built": "1899",
+   "builtSource": "city record",
+   "open": [
+    "Which column counts are exact: check against a larger picture."
+   ]
+  },
+  "16": {
+   "address": "53-59 East 25th Street",
+   "storeys": 16,
+   "use": "offices",
+   "front": "Dark, in shade; a tall narrow loft. No detail readable.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The photograph is almost black."
+   ]
+  },
+  "17": {
+   "address": "344-348 Park Avenue South, NW corner of E 25th St",
+   "storeys": 3,
+   "use": "bank",
+   "front": "Low light stone palazzo: three storeys, five bays on the avenue and about eight on E 25th, tall ground-floor windows and two doors with pediments, windows with flat heads, cornice and parapet with open panels.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The game has 5 storeys, the tax record 4, the photograph 3 (19 m)."
+   ]
+  },
+  "20": {
+   "address": "350 Park Avenue South",
+   "storeys": 4,
+   "use": "restaurant, floors above",
+   "front": "Narrow dark stone front in ornate style, one wide window a storey, red awning.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Dark picture."
+   ]
+  },
+  "24": {
+   "address": "354-360 Park Avenue South, SW corner of E 26th St",
+   "storeys": 21,
+   "use": "offices",
+   "front": "Light tan block with a close regular grid of windows, banded stone base of about four storeys with tall openings.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "37": {
+   "address": "35-41 Madison Avenue, SE corner of E 26th St",
+   "storeys": 42,
+   "use": "offices",
+   "front": "Plain dark glass and metal slab without setbacks, dark from top to bottom.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "name": "41 Madison Avenue",
+   "built": "about 1971-1974",
+   "builtSource": "tax record 1971",
+   "open": [
+    "Finished by summer 1974? The record gives only the year.",
+    "The game has 59 storeys in 176 m, the tax record 43 in 167 m."
+   ]
+  }
+ }
+}
