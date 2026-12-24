@@ -18,7 +18,7 @@ import {
   atan, sign,
 } from 'three/tsl';
 import { albedoArray, detailArray, meanTex, slotIndex, SLOTS, loadSurfaceTextures, useUltraSlots } from './surfaceTextures';
-import { lmTextures } from './lightmaps';
+import { lightBlocks, lmTextures } from './lightmaps';
 import { LM_RANGE, LM_WIN } from '../bake';
 
 /** Per-object uniforms read from object.userData.interior (set by the streamer). */
@@ -641,7 +641,7 @@ export function createInteriorMaterial(o: { texSize?: 256 | 512 | 1024; ultra?: 
     const uv2 = attribute('uv2', 'vec2'), lay = uniform(-1).onObjectUpdate(({ object }) => (object?.userData.lmLayer as number | undefined) ?? -1);
     const { lamp: lmLamp, win: lmWin } = lmTextures();
     const L = texture(lmLamp, uv2).depth(max(lay, float(0))), Wq = texture(lmWin, uv2).depth(max(lay, float(0))), Wn = Wq.r;
-    const lm = vec4(L.rgb.mul(L.a).mul(LM_RANGE), Wn.mul(Wn).mul(LM_WIN));
+    const lm = vec4(lightBlocks() ? L.rgb : L.rgb.mul(L.a).mul(LM_RANGE), Wn.mul(Wn).mul(LM_WIN));
     along = select(lay.greaterThanEqual(0).and(uv2.x.greaterThanEqual(0)), Wq.gb.mul(2).sub(1), vec2(0));
     light = select(lay.greaterThanEqual(0).and(uv2.x.greaterThanEqual(0)), lm, lightAttr);
   }

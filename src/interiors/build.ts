@@ -41,6 +41,8 @@ export interface BuildRequest {
   /** Ultra streaming (perf 10 Dec): bake the vertex light at High cost and leave the lightmap to a follow-up job
    *  (buildInteriorDeferred), so the interior goes live at High latency and its atlas arrives after */
   deferLightmap?: boolean;
+  /** the card reads compressed light maps: the worker sends blocks (lightBlocks.ts) */
+  lightBlocks?: boolean;
 }
 /** The deferred Ultra lightmap: run to completion (it yields after every chart), then the atlas and each cell's uv2. */
 export type LightmapJob = Generator<void, { lightmap: Lightmap; uv2: (Float32Array | null)[] } | null, void>;

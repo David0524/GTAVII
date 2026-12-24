@@ -174,7 +174,7 @@ export interface BuiltInterior {
   sunBoxes?: number[];
   /** Ultra: the baked lightmap atlas, w x h texels at the origin of a LM_W x LM_H layer (uv2 is normalised to the layer):
    *  lamp light RGBM8 (range LM_RANGE) and window light R8 (sqrt-encoded, range LM_WIN) */
-  lightmap?: { w: number; h: number; rgbm: Uint8Array; win: Uint8Array; texel: number };
+  lightmap?: { w: number; h: number; rgbm: Uint8Array; win: Uint8Array; texel: number; /** rgbm and win hold compressed blocks (lightBlocks.ts) */ blocks?: boolean };
   /** debug builds only (BuildRequest.debug): prop AABBs and typed scale records for validate.ts */
   debug?: { contacts: [number, number, number, number, number, number][]; glass?: [number, number, number, number, number, number][]; records: { type: string; box: [number, number, number, number, number, number]; cell: number }[]; rails?: { a: [number, number, number]; b: [number, number, number]; cell: number }[] };
   id: string;
