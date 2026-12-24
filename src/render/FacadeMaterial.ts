@@ -55,7 +55,7 @@ export function createFacadeMaterial(): FacadeMaterial {
   // (4.0 can arrive as 3.9999998 at some pixels, depending on the view), so integers are rounded and the
   // seed is quantised before anything compares or hashes them. Unrounded, style.equal(4) and the hashed
   // window id flipped per pixel as the camera moved: the "window lights bug out" report (2026-11-26).
-  const style = floor(fac.x.add(0.5)), cond = floor(fac.y.add(0.5)), floorH = fac.z;
+  const style = floor(fac.x.add(0.5)), condRaw = floor(fac.y.add(0.5)), beside = condRaw.greaterThan(7.5) /* meshBuilder BESIDE_SHOP */, cond = select(beside, condRaw.sub(8), condRaw), floorH = fac.z;
   const seedQ = floor(fac.w.mul(65521).add(0.5)); // exact integer 0..65521 per building
   const seed = seedQ.div(65521); // for continuous noise offsets
   const st = uv();
@@ -161,8 +161,8 @@ export function createFacadeMaterial(): FacadeMaterial {
   const sIn = fu.sub(0.07).div(0.86), sTop = floorH.mul(0.82), sBar = floorH.mul(0.64), sKind = hash(seedQ.toUint().mul(2654435761).add(bayIdx.max(0).toUint().mul(97)).add(313)), sTone = hash(seedQ.toUint().add(409));
   const inStore = groundFloor.and(hasStore);
   const gate = inStore.and(sKind.lessThan(0.4)), washed = inStore.and(sKind.greaterThan(0.86));
-  const fine = smoothstep(0.03, 0.012, fwidth(v)); // the gate's ribs, 9 cm each, gone before they shimmer
-  const ribs = mix(float(0.86), select(fract(v.div(0.09)).lessThan(0.3), float(0.62), float(0.98)), fine);
+  const fine = smoothstep(0.03, 0.012, fwidth(v)); // the gate's ribs, 7.5 cm each, gone before they shimmer
+  const ribs = mix(float(0.86), select(fract(v.div(0.075)).lessThan(0.25), float(0.74), float(0.97)), fine);
   const gateCol = mix(vec3(0.2, 0.2, 0.19), mix(vec3(0.1, 0.16, 0.13), vec3(0.24, 0.13, 0.09), step(0.5, sTone)), step(0.45, rnd)).mul(ribs).mul(mix(float(0.72), float(1), smoothstep(0.3, 1.6, v)));
   const goods = hash(seedQ.toUint().mul(31).add(floor(u.div(0.42)).max(0).toUint().mul(131)).add(5)), stack = v.lessThan(goods.mul(1.0).add(0.75)); // things in the window, no two of a height
   const goodsCol = mix(mix(vec3(0.3, 0.09, 0.06), vec3(0.09, 0.14, 0.2), step(0.4, goods)), vec3(0.34, 0.3, 0.2), step(0.7, goods)).mul(0.6);
@@ -172,7 +172,8 @@ export function createFacadeMaterial(): FacadeMaterial {
   const frameHere = sideM.lessThan(fw).or(abs(v.sub(sBar)).lessThan(0.045)).or(v.greaterThan(sTop.sub(0.06))).or(v.lessThan(0.53)).or(mullion.and(gate.not()));
   const frameCol = mix(mix(vec3(0.06, 0.09, 0.075), vec3(0.1, 0.05, 0.035), step(0.35, sTone)), vec3(0.24, 0.235, 0.22), step(0.75, sTone)); // dark green or oxblood enamel, or dull aluminum
   const pane = select(washed, washCol, showCol);
-  const storeCol = mix(select(gate.and(v.lessThan(sBar)), gateCol, select(frameHere, frameCol, select(v.greaterThan(sBar), vec3(0.09, 0.088, 0.08), pane))), vec3(0.1, 0.095, 0.085), lodFade);
+  const wood = frameCol.mul(select(abs(v.sub(sBar)).lessThan(0.02).or(abs(v.sub(0.75)).lessThan(0.015)), float(0.6), float(0.92))); // beside a real shop's window: painted boards, a joint at the transom and over the base
+  const storeCol = mix(select(beside, wood, select(gate.and(v.lessThan(sBar)), gateCol, select(frameHere, frameCol, select(v.greaterThan(sBar), vec3(0.09, 0.088, 0.08), pane)))), vec3(0.1, 0.095, 0.085), lodFade);
   const shadeCol = mix(vec3(0.62, 0.55, 0.42), vec3(0.4, 0.36, 0.3), rnd);
   const boarded = cond.lessThan(0.5).and(rnd3.lessThan(0.45)).or(cond.lessThan(1.5).and(rnd3.lessThan(0.06)));
   const boardCol = vec3(0.32, 0.27, 0.2).mul(mx_noise_float(vec3(u.mul(4), v.mul(0.5), seed)).mul(0.2).add(0.8));
@@ -193,7 +194,7 @@ export function createFacadeMaterial(): FacadeMaterial {
   const curtain = resid.and(rnd4.greaterThan(0.6)).and(rnd4.lessThan(0.78));
   const folds = abs(sin(fu.mul(28))).mul(0.4).add(0.6);
   const lampCol = select(tv, vec3(0.42, 0.55, 1.0).mul(flicker), select(fluor, vec3(0.8, 0.93, 0.8), select(curtain, vec3(1.0, 0.6, 0.36).mul(folds), vec3(1.0, 0.8, 0.55))));
-  const storeLit = groundFloor.and(hasStore).and(facadeUniforms.night.greaterThan(0.15)).and(rnd.lessThan(0.7)).and(gate.not()).and(frameHere.not());
+  const storeLit = groundFloor.and(hasStore).and(facadeUniforms.night.greaterThan(0.15)).and(rnd.lessThan(0.7)).and(gate.not()).and(frameHere.not()).and(beside.not());
   // Emission is modest: the Phase 3 post stack (filmic tonemap + bloom/halation) supplies the glow.
   // Lit windows are not flat panels: brightness varies per room (lamp wattage, distance), light falls off from
   // the ceiling lamp toward the sill, a drawn shade glows dimmer and warmer, storefronts are dimmer behind displays.
@@ -233,7 +234,7 @@ export function createFacadeMaterial(): FacadeMaterial {
   const color = select(isRoof, tar, mix(mix(wallSill, glassCol, winMask), revealCol, reveal));
   m.colorNode = color;
   const wallRough = mix(float(0.9), clamp(pOrm.g, 0.35, 1.0), pw.mul(0.85));
-  m.roughnessNode = select(isRoof, mix(float(0.95), pOrm.g, pw.mul(0.6)), mix(wallRough, select(boarded.or(shadeHere).or(gate).or(inStore.and(frameHere)), float(0.7), float(0.12)), winMask));
+  m.roughnessNode = select(isRoof, mix(float(0.95), pOrm.g, pw.mul(0.6)), mix(wallRough, select(boarded.or(shadeHere).or(gate).or(inStore.and(frameHere.or(beside))), float(0.7), float(0.12)), winMask));
   m.metalnessNode = spandrel.mul(0.6);
   m.emissiveNode = select(isRoof, vec3(0), emissiveWin.mul(winMask).mul(float(1).sub(reveal)).mul(facadeUniforms.litScale));
   // ---------------------------------------------------------------- baked canyon occlusion (indirect light only)

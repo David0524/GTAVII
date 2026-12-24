@@ -136,6 +136,11 @@ function wallPiece(b: Builder, x0: number, z0: number, ex: number, ez: number, s
   b.idx.push(v, v + 3, v + 2, v, v + 2, v + 1);
 }
 
+/** the width of a window bay by facade style, as FacadeMaterial.ts draws it */
+const BAY: Record<number, number> = { 1: 2.6, 2: 3.3, 3: 3.3, 6: 1.9, 9: 1.55, 10: 1.8, 11: 2.4 };
+/** added to a wall's condition where a real shop is cut into the bay: what is left of the bay beside its window is woodwork, not another shopfront */
+export const BESIDE_SHOP = 8;
+
 function extrude(b: Builder, rec: BuildingRec, col: RGB, roofCol: RGB, hf: HeightFn, cond = 2, cut?: Cut) {
   // Heights are relative to the ground under the footprint: walls start below its lowest point
   // (no gaps on slopes), roofs sit at mean ground + height.
@@ -164,14 +169,17 @@ function extrude(b: Builder, rec: BuildingRec, col: RGB, roofCol: RGB, hf: Heigh
       if (spans.length && cut) {
         // split the wall around the openings (render and collider share this mesh: doors become walkable)
         const ex = dx / L, ez = dz / L;
-        const cuts = [...new Set([0, L, ...spans.flatMap((q) => [q.s0, q.s1])])].sort((p, q) => p - q);
+        const bay = BAY[rec.style] ?? 2.45, whole = spans.map((q): [number, number] => [Math.max(0, Math.floor((along + q.s0) / bay) * bay - along), Math.min(L, Math.ceil((along + q.s1) / bay) * bay - along)]); // the bays each opening touches
+        const cuts = [...new Set([0, L, ...spans.flatMap((q) => [q.s0, q.s1]), ...whole.flat()])].sort((p, q) => p - q);
         for (let c = 1; c < cuts.length; c++) {
           const sa = cuts[c - 1], sb = cuts[c], mid = (sa + sb) / 2;
           const holes = spans.filter((q) => q.s0 <= mid && q.s1 >= mid).map((q) => [Math.max(bottom, q.y0), Math.min(top, q.y1)] as [number, number]).sort((p, q) => p[0] - q[0]);
+          b.curFac = [rec.style, cond + (whole.some(([w0, w1]) => w0 <= mid && w1 >= mid) ? BESIDE_SHOP : 0), floorH, seed];
           let y = bottom;
           for (const [h0, h1] of holes) { if (h0 > y) wallPiece(b, x0, z0, ex, ez, sa, sb, y, h0, gAvg, along, nx, nz, col); y = Math.max(y, h1); }
           wallPiece(b, x0, z0, ex, ez, sa, sb, y, top, gAvg, along, nx, nz, col);
         }
+        b.curFac = [rec.style, cond, floorH, seed];
         // steps up to any door whose sill is above the sidewalk (gameplay's M1 blocker: the Corwin's lobby floor is
         // 0.82 m up and the opening started there). props.ts's door builder draws and collides them (risers <= 0.3 m).
         for (const q of spans) if (q.kind === 'door') {
