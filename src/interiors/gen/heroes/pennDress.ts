@@ -51,10 +51,10 @@ export function wallGrime(k: Kit, ax: number, az: number, bx: number, bz: number
 }
 /** A worn walking lane on a floor (glass-pass shader decal, no hard edges): from (ax,az) to (bx,bz), w wide, at floor y. */
 let laneY = 0.0012;
-export function wornLane(k: Kit, ax: number, az: number, bx: number, bz: number, w: number, y: number) {
+export function wornLane(k: Kit, ax: number, az: number, bx: number, bz: number, w: number, y: number, /** the dust's own color, for a floor darker than it */ c: [number, number, number] = [1, 1, 1]) {
   const dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz); if (L < 0.1) return;
   const px = (-dz / L) * w, pz = (dx / L) * w;
-  k.quad([ax - px / 2, y + laneY, az - pz / 2], [dx, 0, dz], [px, 0, pz], [0, 1, 0], { c: [1, 1, 1], pat: Pat.Wear, p: w / 2, wear: 0, e: L } as Mat, { glass: true, tess: 99, uv0: [0, -w / 2] });
+  k.quad([ax - px / 2, y + laneY, az - pz / 2], [dx, 0, dz], [px, 0, pz], [0, 1, 0], { c, pat: Pat.Wear, p: w / 2, wear: 0, e: L } as Mat, { glass: true, tess: 99, uv0: [0, -w / 2] });
   laneY = laneY > 0.004 ? 0.0012 : laneY + 0.0004;
 }
 /** A standing suitcase or a duffel beside a bench (floor y 0 inside k.at). */

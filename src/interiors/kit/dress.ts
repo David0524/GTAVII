@@ -19,8 +19,8 @@ const GLASS_COLS: Mat[] = [tint(M.glass, '#3a5a2a'), tint(M.glass, '#5a3a1a'), t
 // ---------------------------------------------------------------- bar
 const LABELS = ['#ded2b0', '#d8c9a0', '#cfc6b2', '#b8432e', '#2f3e2c', '#d9b25a', '#e6dfcc', '#7a2320'].map((c) => tint(M.paper, c)), SEAL = ['#8a2a20', '#b8923e', '#2c2a28', '#3e5a3a'].map((c) => tint(M.paper, c));
 /** One bottle (lofted body, shoulder, neck, cap) standing at (x,y,z). */
-export function bottle(k: Kit, x: number, y: number, z: number, h = 0.3, r = 0.04, mat?: Mat, kind = 0) {
-  const m0 = mat ?? k.wr.pick(GLASS_COLS), seg = k.low ? 5 : 12, m: Mat = k.low ? m0 : { ...m0, pat: Pat.Bottle, p: 0 };
+export function bottle(k: Kit, x: number, y: number, z: number, h = 0.3, r = 0.04, mat?: Mat, kind = 0, /** sides on High */ sides = 12) {
+  const m0 = mat ?? k.wr.pick(GLASS_COLS), seg = k.low ? 5 : sides, m: Mat = k.low ? m0 : { ...m0, pat: Pat.Bottle, p: 0 };
   const ring = (rr: number, yy: number): V3[] => Array.from({ length: seg }, (_, i) => { const a = (i / seg) * Math.PI * 2; return [x + Math.cos(a) * rr, yy, z - Math.sin(a) * rr] as V3; });
   // a paper label round the body, a colored band across it, a seal on the neck; which ones is a hash of where it stands
   if (!k.low) { const hv = Math.sin(x * 91.7 + y * 37.3 + z * 63.1) * 9187.3, u = hv - Math.floor(hv), [hh, rr, top] = kind === 1 ? [h * 0.72, r * 1.25, 0.66] : kind === 2 ? [h * 1.2, r * 0.78, 0.47] : kind === 3 ? [h, r * 1.09, 0.5] : [h, r, 0.58];

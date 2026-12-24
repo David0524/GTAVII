@@ -831,3 +831,10 @@ Gyms are good. Pool halls are weak.
 - The Museum of the City of New York, Brooklyn Public Library, NYPL, MoMA and Cornell refuse automated access. Their records above were seen in search results only.
 - The most useful things to open by hand: the Racioppo pictures at Brooklyn Public Library (types 1, 7, 10), the full NYU sets behind the cover frames (types 4, 14, 15), the Zakariasen slides at NYPL (type 3), and the McHale's Bar panorama at NYPL (type 1).
 - Measurements marked "estimate" are ours, from looking at pictures. Everything else has a source, but the 1991 Time-Saver Standards is later than 1974 and some of its figures come from tables whose drawings could not be read.
+
+## Hotel McAlpin, main lobby (W 34th St at Broadway), for gen/heroes/mcalpin.ts
+
+Facts used, content only; no picture of the lobby with a usable license was found, and none of its state in 1974.
+- https://en.wikipedia.org/wiki/Hotel_McAlpin (CC BY-SA text, read 24 Dec): three stories high, 64 x 96 ft, 50 ft tall; marble and Caen stone, Italian Renaissance; entrances on Broadway, W 33rd and W 34th Streets, the main one on W 34th; 16 marble columns, 12 light golden veined, 4 lighter; an arcade with 8 painted lunettes by T. Gilbert White; a gallery 17 ft up with tapestries by Albert Herter in blue and ocher; three red and gold chandeliers; a marble desk behind a bronze rail on the west side for cashier, room clerk, key clerk, information; leather seats, marble pedestals, vases; chess championships held in the hotel around 1974.
+- https://daytoninmanhattan.blogspot.com/2011/08/1912-mcalpin-hotel-broadway-and-34th.html (Tom Miller, text only): the lunettes showed jewels as female figures; modernized in the early fifties; about 30 old residents stayed when it closed in 1976.
+- Ours, not documented: floor, colors of the walls, column spacing, the shops' places, all wear, the fluorescent desk light, seats of 1950s vinyl, the television, the painted figures themselves.
