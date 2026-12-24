@@ -1,0 +1,19 @@
+import { test } from 'node:test'; import assert from 'node:assert/strict';
+import { HERO_BUILDINGS } from '../src/world/exteriors/buildings'; import { buildHeroBuilding } from '../src/world/exteriors/facade'; import { EXT_MATS } from '../src/world/exteriors/materials'; import type { MatKey } from '../src/world/exteriors/kit';
+
+// eyes on both streets: a ray that meets the back of a wall (not drawn) must meet a front within 2 m of it, or one sees into the building
+const NOT = new Set<string>(['streak', 'pavespill', 'shadow', 'relief']), EYES: [number, number, number][] = [[-33, 1.7, -592], [-33, 1.7, -566], [-20, 1.7, -559], [-9, 1.7, -590], [12, 1.7, -593], [24, 1.7, -592], [-9, 1.7, -581], [-8.5, 1.7, -569]];
+for (const lod of [0, 1, 2] as const) test(`no ray gets into 277 to 281 Fifth, step ${lod}`, () => {
+  const A = buildHeroBuilding(HERO_BUILDINGS.fifth277, 0, { night: true, seed: 7, clearGlass: true, lod }).kit.finish(), T: { p: number[]; two: boolean }[] = [];
+  for (const [k, a] of Object.entries(A)) if (!NOT.has(k)) for (let i = 0; i < a!.index.length; i += 3) T.push({ two: !!EXT_MATS[k as MatKey].doubleSide, p: [0, 1, 2].flatMap((j) => { const v = a!.index[i + j] * 3; return [a!.position[v], a!.position[v + 1], a!.position[v + 2]]; }) });
+  let through = 0, rays = 0; const at: string[] = [];
+  EYES.forEach(([ex, ey, ez], e) => { const cx = 8, cy = 9, cz = -567, l = Math.hypot(cx - ex, cy - ey, cz - ez), f = [(cx - ex) / l, (cy - ey) / l, (cz - ez) / l], rl = Math.hypot(f[0], f[2]), r = [-f[2] / rl, 0, f[0] / rl], u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]], W = 520, H = 400, q = 0.9;
+    const F = new Float32Array(W * H).fill(1e9), B = new Float32Array(W * H).fill(1e9);
+    for (const t of T) { const p: number[][] = []; for (let j = 0; j < 9; j += 3) { const d = [t.p[j] - ex, t.p[j + 1] - ey, t.p[j + 2] - ez], z = d[0] * f[0] + d[1] * f[1] + d[2] * f[2]; if (z < 0.3) break; p.push([((d[0] * r[0] + d[1] * r[1] + d[2] * r[2]) / z / q / 2 + 0.5) * W, ((d[0] * u[0] + d[1] * u[1] + d[2] * u[2]) / z / q / 2 + 0.5) * H, 1 / z]); } if (p.length < 3) continue;
+      const [a, b, c] = p, ar = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]); if (Math.abs(ar) < 1e-7) continue; const Q = ar > 0 || t.two ? F : B;
+      for (let y = Math.max(0, Math.ceil(Math.min(a[1], b[1], c[1]) - 0.5)); y < H && y + 0.5 <= Math.max(a[1], b[1], c[1]); y++) for (let x = Math.max(0, Math.ceil(Math.min(a[0], b[0], c[0]) - 0.5)); x < W && x + 0.5 <= Math.max(a[0], b[0], c[0]); x++) {
+        const w1 = ((x + 0.5 - a[0]) * (c[1] - a[1]) - (y + 0.5 - a[1]) * (c[0] - a[0])) / ar, w2 = ((b[0] - a[0]) * (y + 0.5 - a[1]) - (b[1] - a[1]) * (x + 0.5 - a[0])) / ar; if (w1 < -1e-4 || w2 < -1e-4 || w1 + w2 > 1.0001) continue; const z = 1 / (a[2] + (b[2] - a[2]) * w1 + (c[2] - a[2]) * w2), n = y * W + x; if (z < Q[n]) Q[n] = z; } }
+    for (let n = 0; n < W * H; n++) if (B[n] < 1e9 || F[n] < 1e9) { rays++; if (B[n] < F[n] - 2) { const z = B[n], X = ((n % W) + 0.5) / W * 2 * q - q, Y = (Math.floor(n / W) + 0.5) / H * 2 * q - q, w = [0, 1, 2].map((i) => [ex, ey, ez][i] + z * (f[i] + r[i] * X + u[i] * Y)); if (w[1] < 0.35) continue; /* (below the pavement of a sloping street) */ through++; if (through % 40 === 1 && at.length < 14) at.push(`eye ${e}: ${w.map((v) => v.toFixed(1)).join(' ')}`); } } });
+  // (the far step's awnings are one-sided: a few rays from right under them meet their backs)
+  assert.ok(rays > 100000, `${rays} rays`); assert.ok(through < rays * (lod === 2 ? 3e-3 : 3e-4), `${through} of ${rays} see in: ${at.join(' | ')}`);
+});

@@ -3,7 +3,7 @@
  * cream card with the goods and the price and nothing else: the store does not need a sign), and the Empire State's lobby as the Fifth Avenue
  * doors show it. Light is baked into the vertex colors (../stage), so none of it costs a lamp, a texture or a program.
  */
-import type { Kit } from '../kit';
+import type { Kit, MatKey } from '../kit';
 import { FINISH, Stagecraft, mannequin, mul, type Figure, type Outfit, type Pose, type Post, type V3 } from '../stage';
 import { letters } from '../props';
 
@@ -30,11 +30,11 @@ const CARDS: Record<Theme, [string, string]> = { garden: ['COTTON SUNDRESS', '$3
 const PEN: Record<string, [number, number][][]> = {
   $: [[[1, 1.3], [0.75, 1.5], [0.25, 1.5], [0, 1.2], [0.2, 0.9], [0.8, 0.7], [1, 0.4], [0.75, 0.1], [0.25, 0.1], [0, 0.3]], [[0.5, 1.75], [0.5, -0.15]]],
   '0': [[[0.3, 0], [0, 0.4], [0, 1.2], [0.3, 1.6], [0.7, 1.6], [1, 1.2], [1, 0.4], [0.7, 0], [0.3, 0]]], '1': [[[0.2, 1.25], [0.55, 1.6], [0.55, 0]]], '2': [[[0, 1.25], [0.25, 1.6], [0.75, 1.6], [1, 1.2], [0, 0], [1, 0]]],
-  '3': [[[0, 1.6], [1, 1.6], [0.45, 0.95], [0.85, 0.85], [1, 0.45], [0.7, 0], [0.25, 0], [0, 0.25]]], '4': [[[0.75, 0], [0.75, 1.6], [0, 0.5], [1, 0.5]]], '5': [[[0.95, 1.6], [0.1, 1.6], [0, 0.9], [0.65, 1], [1, 0.6], [0.8, 0.1], [0.3, 0], [0, 0.2]]], '9': [[[1, 1], [0.7, 0.7], [0.25, 0.75], [0, 1.15], [0.25, 1.6], [0.75, 1.6], [1, 1.2], [0.8, 0.3], [0.4, 0]]],
+  '3': [[[0, 1.6], [1, 1.6], [0.45, 0.95], [0.85, 0.85], [1, 0.45], [0.7, 0], [0.25, 0], [0, 0.25]]], '4': [[[0.75, 0], [0.75, 1.6], [0, 0.5], [1, 0.5]]], '5': [[[0.95, 1.6], [0.1, 1.6], [0, 0.9], [0.65, 1], [1, 0.6], [0.8, 0.1], [0.3, 0], [0, 0.2]]], '7': [[[0, 1.6], [1, 1.6], [0.35, 0]]], '8': [[[0.5, 0.85], [0.05, 1.2], [0.25, 1.6], [0.75, 1.6], [0.95, 1.2], [0.5, 0.85], [0, 0.4], [0.25, 0], [0.75, 0], [1, 0.4], [0.5, 0.85]]], '9': [[[1, 1], [0.7, 0.7], [0.25, 0.75], [0, 1.15], [0.25, 1.6], [0.75, 1.6], [1, 1.2], [0.8, 0.3], [0.4, 0]]],
 };
-function pen(k: Kit, text: string, c: number, y: number, z: number, h: number) {
+export function pen(k: Kit, text: string, c: number, y: number, z: number, h: number, m: MatKey = 'globe') {
   const q = h / 1.6, adv = 1.45 * q, x0 = c - (text.length * adv - 0.45 * q) / 2, r = 0.09 * h;
-  [...text].forEach((ch, i) => { for (const line of PEN[ch] ?? []) for (let j = 0; j + 1 < line.length; j++) { const a = [x0 + i * adv + line[j][0] * q, y + line[j][1] * q], b = [x0 + i * adv + line[j + 1][0] * q, y + line[j + 1][1] * q], l = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = ((b[0] - a[0]) / l) * r * 0.5, uy = ((b[1] - a[1]) / l) * r * 0.5; k.poly('globe', [[a[0] - ux + uy, a[1] - uy - ux, z], [b[0] + ux + uy, b[1] + uy - ux, z], [b[0] + ux - uy, b[1] + uy + ux, z], [a[0] - ux - uy, a[1] - uy + ux, z]], [0, 0, 1]); } });
+  [...text].forEach((ch, i) => { for (const line of PEN[ch] ?? []) for (let j = 0; j + 1 < line.length; j++) { const a = [x0 + i * adv + line[j][0] * q, y + line[j][1] * q], b = [x0 + i * adv + line[j + 1][0] * q, y + line[j + 1][1] * q], l = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = ((b[0] - a[0]) / l) * r * 0.5, uy = ((b[1] - a[1]) / l) * r * 0.5; k.poly(m, [[a[0] - ux + uy, a[1] - uy - ux, z], [b[0] + ux + uy, b[1] + uy - ux, z], [b[0] + ux - uy, b[1] + uy + ux, z], [a[0] - ux - uy, a[1] - uy + ux, z]], [0, 0, 1]); } });
 }
 
 export interface Show { k: Kit; s0: number; s1: number; y0: number; y1: number; /** just behind the glass, and the back wall (both negative) */ d0: number; d1: number; lod: 0 | 1 | 2; pick: number }

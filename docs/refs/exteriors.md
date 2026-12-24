@@ -189,6 +189,16 @@ Other leads and notes (not counted):
 **Missing:** a modern, high-quality daylight photograph of the base and shop fronts from the street. Wikimedia Commons and Openverse both refused this address for too many
 requests on 2026-12-24, and I did not work around that.
 
+### 277, 279 and 281 Fifth Avenue, southeast corner of E 30th St
+| Source | Date | License | What was taken |
+|---|---|---|---|
+| City "Building Historic" footprints, https://data.cityofnewyork.us/resource/ipkp-snf6 (block 859, lots 85, 86, 87) | surveyed before demolition in 2016 | city open data | Outlines; heights 41, 62 and 76 ft; build years 1949, 1915, 1910 |
+| City demolition filings, https://data.cityofnewyork.us/resource/ic3t-wcy2 (same lots) | 2014 and 2015 | city open data | 3, 5 and 6 storeys |
+| 1980s tax photographs, Municipal Archives, via https://80s.nyc (1/00859/0085 to 0088) | 1980s | study only | All three standing: 281's pale wall, ribbon windows round the corner, delicatessen and awnings; how far 279 and 277 stand out |
+| 1940s tax photographs, Municipal Archives, via https://1940s.nyc (nynyma_rec0040_1_00859_0086 and _0087) | about 1940 | study only | 279's metal front and cornice, 277's terracotta frame, bay, columns and modillions; the corner lot empty behind a fence |
+
+**Not known:** the shops of 1974 (plain trades are used, not the names in the photographs), and any photograph from 1974 itself.
+
 ### Department store, 355 to 371 Fifth (B. Altman in life)
 | Source | Date | License | What was taken |
 |---|---|---|---|
