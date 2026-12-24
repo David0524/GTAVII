@@ -11,7 +11,7 @@
  *    bus-stop poles: simple period forms, vertex-coloured, no brands.
  */
 import * as THREE from 'three/webgpu';
-import { attribute, float, mix, vec3, fract, step, uniform, uv, texture, vec2, select, frontFacing } from 'three/tsl';
+import { attribute, float, mix, vec3, fract, step, uv, texture, vec2, select, frontFacing } from 'three/tsl';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import type { QualitySettings } from '../engine/quality';
 import { Kit, frame, type MatKey } from './exteriors/kit';
@@ -19,6 +19,7 @@ import { PROP_BUILDERS, SLICE_SUBWAYS, STAIR, setSubwayCut } from './exteriors/p
 import { instancedBufferAttribute } from 'three/tsl';
 import { twoColourMask } from './twoColourMask';
 import { mergeCasters } from '../render/shadowCaster';
+import { frameUniform } from '../render/frameUniform';
 
 /** A fixed box collider: centre, half extents, yaw about +y then pitch about the box's own x. */
 export interface StaticBox { x: number; y: number; z: number; hx: number; hy: number; hz: number; yaw: number; pitch: number }
@@ -59,7 +60,7 @@ const KIT_NEAR = 35;
 const seedOf = (type: string, i: number) => { const s = SEEDS[type]; return s ? s[((i * 2654435761) >>> 0) % s.length] : 0; };
 
 interface FurnitureData { items: [string, number, number, number][]; signals: number[][]; signs: [number, number, number, string, string][] }
-export const furnitureUniforms = { time: uniform(0) };
+export const furnitureUniforms = { time: frameUniform(0) };
 
 type Part = [THREE.BufferGeometry, [number, number, number]];
 const box = (w: number, h: number, d: number, x: number, y: number, z: number) => new THREE.BoxGeometry(w, h, d).translate(x, y, z);

@@ -13,24 +13,25 @@
  * with the same per-fixture jitter as its lens. Cost: 9 texel fetches per fragment, whatever the lamp count.
  */
 import * as THREE from 'three/webgpu';
-import { Fn, If, clamp, dot, float, floor, max, mix, normalWorld, positionWorld, smoothstep, sqrt, step, textureLoad, uniform, vec2, vec3, ivec2, normalize } from 'three/tsl';
+import { Fn, If, clamp, dot, float, floor, max, mix, normalWorld, positionWorld, smoothstep, sqrt, step, textureLoad, vec2, vec3, ivec2, normalize, uniform } from 'three/tsl';
 import { INCANDESCENT_GAIN, INCANDESCENT_RANGE, LAMP_RANGE, LAMP_ROW, LAMP_SLOTS, type LampGrid } from '../world/lampField';
+import { frameUniform } from './frameUniform';
 
 /** colours (linear), the 1974 mix: mercury vapour (blue-green white) on most streets, sodium on converted avenues */
 // Mercury is pre-cooled against the warm night grade and warm pavement: (0.66, 0.9, 0.84) measured B/R 0.76, G/R 0.90 on
 // the ground (cream, not mercury). This keeps the same luminance (0.84) and reads blue-green white after the grade.
 export const MERCURY_RGB = new THREE.Color(0.49, 0.93, 0.98);
-const mercuryU = uniform(MERCURY_RGB); // the same Color object: the HDR look (render/look.ts) changes it in place
+const mercuryU = frameUniform(MERCURY_RGB); // the same Color object: the HDR look (render/look.ts) changes it in place
 export const SODIUM_RGB = new THREE.Color(1.0, 0.56, 0.2);
 export const INCANDESCENT_RGB = new THREE.Color(1.0, 0.72, 0.42);
 
 export const lampUniforms = {
   /** the dusk wave, 0..1 (Atmosphere's lightsOn) */
-  on: uniform(0),
+  on: frameUniform(0),
   /** intensity scale: E under a head at 8.3 m ≈ intensity / 69 */
-  intensity: uniform(520),
+  intensity: frameUniform(520),
   /** 1 on, 0 skips the whole field (a coherent branch, so the texel fetches really go): ?bench=1's ablation */
-  enabled: uniform(1),
+  enabled: frameUniform(1),
   /** lamps that hold a real SpotLight (lampSpots.ts), -1 empty, and how far each is faded out of the field */
   exclId: [uniform(new THREE.Vector4(-1, -1, -1, -1)), uniform(new THREE.Vector4(-1, -1, -1, -1))],
   exclFade: [uniform(new THREE.Vector4(0, 0, 0, 0)), uniform(new THREE.Vector4(0, 0, 0, 0))],
