@@ -110,6 +110,27 @@ async function main() {
   const gpuReport = async () => { if (!wgpu) return; const r = await page.evaluate(() => { const w = (window as any).__wgpu; return { errors: w.errorCount, first: w.errors.slice(0, 4), failed: w.failed.map((f: any) => `${f.label}: ${f.message.slice(0, 260)}`), lost: w.lost, stage: w.interStage }; }); console.log('WEBGPU', JSON.stringify(r)); };
   // --acts: the real game's street held still, and four of its people directed: near and at 20-30 m, one knocked down running and one
   // walking; a near one looks at the camera and away. The crowd's clock is stepped by hand (1/30 s), a picture at each listed moment
+  // --line acts | jobs: a frozen street with a row of people doing each thing 5.5 m from the camera and again 13 m away, or with everyone who has a job; pictures half a second apart
+  if (args.includes('--line')) {
+    const what = arg('line', 'acts');
+    await page.waitForFunction(() => { const c = (window as any).__crowd; if (c.toBuild.length) c.buildTemplates(6); c.joinPool(); return c.stats.templatesReady >= c.plan.length && c.stats.bakedReady >= c.poolIdx.size && c.poolIdx.size > 0; }, null, { polling: 100, timeout: 900000 });
+    const who = await page.evaluate(async (what) => {
+      const w = window as any, T = w.__T74, c = w.__crowd, sa = Object.getPrototypeOf(c).setAgents; let list: any[] = [];
+      c.setAgents = (l: any[]) => { list = l.map((a) => ({ ...a })); return sa.call(c, l); }; for (let k = 0; k < 600 && !list.length; k++) await new Promise((q) => setTimeout(q, 50));
+      T.freeze(true); c.setAgents = () => {}; for (const e of document.body.querySelectorAll('*')) if (!e.querySelector('canvas') && e.tagName !== 'CANVAS' && e.tagName !== 'SCRIPT') (e as HTMLElement).style.visibility = 'hidden';
+      const e = c.camera.matrixWorld.elements, n = Math.hypot(e[8], e[10]), F = [-e[8] / n, -e[10] / n], R = [-F[1], F[0]], P = [e[12], e[14]], face = Math.atan2(-F[0], -F[1]) + c.yawOff, cast: any[] = [], base = list.find((a) => /commuter|shopper/.test(a.archetype)) ?? list[0];
+      const put = (d: number, s: number, o: any) => { const x = P[0] + F[0] * d + R[0] * s, z = P[1] + F[1] * d + R[1] * s, g = c.getGround()?.(x, z, 1); cast.push({ ...base, id: 900000 + cast.length, variant: 7919 * (cast.length + 3), x, z, y: typeof g === 'number' ? g : g?.y ?? base.y, yaw: face + 0.5, speed: 0, state: 'idle', carry: '', umbrella: false, lookX: NaN, lookZ: NaN, pose: undefined, ...o }); };
+      const ACTS: any[] = [{ umbrella: true }, { umbrella: true, speed: 1.3, state: 'walk' }, { state: 'act:smoke' }, { state: 'walk', speed: 1.2, carry: 'coffee' }, { state: 'walk', speed: 1.2, carry: 'frank' }, { state: 'act:talk' }, { state: 'hail' }, { state: 'act:pickUp' }];
+      if (what === 'jobs') { c.pool.people.filter((p: any) => p.job).forEach((p: any, k: number) => put(k < 9 ? 6.5 : 10.5, k < 9 ? (k - 4) * 0.85 : (k - 14.5) * 1.05, { archetype: p.job })); }
+      else for (const [d, w1] of [[5.5, 0.95], [13, 1.9]]) ACTS.forEach((o, k) => put(d, (k - 3.5) * w1, o));
+      const keep = list.filter((a) => Math.hypot(a.x - P[0], a.z - P[1]) > 20); w.__line = { step: (secs: number) => { for (let k = 0; k < Math.round(secs * 30); k++) { c.lastT = performance.now() - 1000 / 30; sa.call(c, [...keep, ...cast]); } } }; w.__line.step(0.1);
+      return cast.map((a) => ({ id: a.id, arch: a.archetype, state: a.state, person: c.personOf(c.agents.get(a.id).tpl)?.i, job: c.personOf(c.agents.get(a.id).tpl)?.job }));
+    }, what);
+    console.log(what, JSON.stringify(who));
+    for (let k = 0; k < 240; k++) { const n = await page.evaluate(() => { const w = window as any, c = w.__crowd; w.__line.step(1 / 30); return [...c.agents.values()].filter((s: any) => s.pending).length; }); if (!n && k > 20) break; await page.waitForTimeout(250); }
+    for (let k = 0; k < 6; k++) { await page.evaluate(() => (window as any).__line.step(0.4)); const f0 = await page.evaluate(() => (window as any).__T74.drawnFrames); await page.waitForFunction((q) => (window as any).__T74.drawnFrames >= q, f0 + 2, { polling: 100, timeout: 600000 }); await snap(path.join(out, `${quality}_${what}${k}.png`)); console.log(what, k, el()); if (what === 'jobs' && k === 1) break; }
+    console.log(await page.evaluate(() => JSON.stringify((window as any).__crowd.stats))); console.log(logs.filter((l) => !/GL Driver|deprec|renamed|removed/.test(l)).slice(0, 8).join('\n')); await browser.close(); process.exit(0);
+  }
   if (args.includes('--acts')) {
     await page.waitForFunction(() => { const c = (window as any).__crowd; if (c.toBuild.length) c.buildTemplates(6); c.joinPool(); return c.stats.templatesReady >= c.plan.length && c.stats.bakedReady >= c.poolIdx.size && c.poolIdx.size > 0; }, null, { polling: 100, timeout: 500000 });
     const info = await page.evaluate(async () => {
