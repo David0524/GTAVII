@@ -32,7 +32,7 @@ function blade(k: Kit, t: FacadeTools, oy: number, lod: Lod, a: P2, b: P2, s: nu
 // ---------------------------------------------------------------- Gilsey House
 const GA: P2 = [-185.69, -536.27], GB: P2 = [-179.86, -521.29], GC: P2 = [-176.33, -517.93], GD: P2 = [-161.8, -517.79], GE: P2 = [-156.33, -520.1], GF: P2 = [-134.12, -520.14], GG: P2 = [-134.26, -546.94], GH: P2 = [-161.91, -546.89], GI: P2 = [-176.31, -536.29];
 const GR: P2[] = [GA, GB, GC, GD, GE, GF, GG, GH, GI], GH_: number[] = [4.9, 4.3, 4.2, 4.1, 3.9], G_WALL = GH_.reduce((a, b) => a + b, 0), G_CORN = 1.3, G_MAN = 8.8, G_TOP = G_WALL + G_CORN + G_MAN;
-const RUST: V3 = [0.145, 0.105, 0.08], G_TINT: BuildingSpec['tint'] = { paint: RUST, slate: [0.75, 0.72, 0.72], stone: [0.4, 0.4, 0.42], shopfront: [0.6, 0.5, 0.45], brick: [0.55, 0.66, 0.78], brick_paint: [0.75, 0.62, 0.6] };
+const RUST: V3 = [0.108, 0.082, 0.066], G_TINT: BuildingSpec['tint'] = { paint: RUST, slate: [0.75, 0.72, 0.72], stone: [0.4, 0.4, 0.42], shopfront: [0.6, 0.5, 0.45], brick: [0.55, 0.66, 0.78], brick_paint: [0.75, 0.62, 0.6] };
 const gilsey: BuildingSpec = {
   id: 'tl_gilsey', name: 'Gilsey House', address: '1200 Broadway', gameId: 3313, bbox: boxOf(GR), seat: GR, tint: G_TINT, heads: 'hood', crown: 'bracket', blades: [], phase: 1, reveal: 0.36,
   floors: [{ kind: 'shop', h: GH_[0], mat: 'brick_paint', trim: 'paint', courseAbove: 0.35 }, ...[1, 2, 3].map((i): FloorSpec => ({ kind: 'single', h: GH_[i], mat: 'paint', trim: 'paint', w: 2.5, sill: 0.6, head: GH_[i] - 0.95, surround: false })), { kind: 'arched', h: GH_[4], mat: 'paint', trim: 'paint', w: 2.2, sill: 0.55, head: GH_[4] - 0.45, surround: false }],
