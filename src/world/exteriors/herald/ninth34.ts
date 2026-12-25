@@ -18,7 +18,7 @@ const ledge = ({ k, L, lod }: C, y: number, h: number, p: number, c: V3, m: MatK
 const small = (cs: number[], w: number, y0: number, y1: number, arch = false): Group[] => cs.map((c) => ({ c, w, n: 1, y0, y1, arch }));
 
 /** letters one under another on both sides of a box standing out from the wall at `s`, from `a` up to `z` */
-function upright({ k }: C, s: number, a: number, z: number, text: string, box: V3, panel: V3, ink: V3, h: number) {
+export function upright({ k }: C, s: number, a: number, z: number, text: string, box: V3, panel: V3, ink: V3, h: number) {
   paint(box, 1); k.box('roofkit', s - 0.16, s + 0.16, a, z, 0.3, 1.9, [], 1, 0.75); const st = (z - a - 0.3) / text.length;
   for (const sd of [1, -1]) { const p = k.w(s + sd * 0.165, 0, sd > 0 ? 1.9 : 0.3), keep = k.f; k.f = { ox: p[0], oy: keep.oy, oz: p[2], tx: -sd * keep.nx, tz: -sd * keep.nz, nx: sd * keep.tx, nz: sd * keep.tz }; [...text].forEach((ch, i) => { const y = z - 0.15 - (i + 1) * st; paint(panel, 1); k.wall('roofkit', 0.12, 1.48, y + 0.06, y + st - 0.06, 0.006); paint(ink, 1); letters(k, 'roofkit', ch, 0.8, y + (st - h) / 2, 0.012, h, 0.03, 2); }); k.f = keep; }
 }
