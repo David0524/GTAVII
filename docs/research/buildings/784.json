@@ -1123,10 +1123,17 @@
   "use": "Hotel over shops",
   "front": {
    "west34th": "White painted hotel, two equal halves side by side. Round-headed windows with small keystones on the second floor from the top, square ones elsewhere, small windows between; two black fire escapes; a cornice with the hotel's name in gold letters on the frieze under it; stone corner blocks at the east edge.",
-   "sign": "Tall upright HOTEL sign in the middle; HOTEL again in letters over the shops."
+   "sign": "Tall upright HOTEL sign in the middle; HOTEL again in letters over the shops.",
+   "west34th, street level, 1977": "A long flat-topped cloth canopy from the door to the curb with a scalloped edge, the hotel's name and PERMANENT TRANSIENT in white on it. At the west a nut and candy shop with a striped awning, a row of bare bulbs and open bins; over the canopy a big black board with a seafood restaurant's name in white; above it a hanging white board of a steak house; an upright hotel sign.",
+   "wall": "Yellow brick on an advertising card mailed in 1959 (a drawing, so not proof of the tone); white paint in the 1980s. Which it was in 1974 is open."
   },
   "sides": "Bare east side wall with a painted advertisement, seen over a low black bar front at 213.",
-  "shops1974": [],
+  "shops1974": [
+   {
+    "what": "Seafood restaurant, nut and candy shop, steak house next door",
+    "year": "1977 photo"
+   }
+  ],
   "changes": null,
   "photos": [
    {
@@ -1144,18 +1151,34 @@
     "date": "1983-88",
     "shows": "West end",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.flickr.com/photos/117199927@N03/29447578843",
+    "archive": "Flickr, Jack Falat",
+    "callNumber": "29447578843",
+    "date": "1977 (title)",
+    "shows": "Street level of the hotel, looking along the north side of W 34th",
+    "rights": "all rights reserved; study only"
+   },
+   {
+    "link": "https://www.flickr.com/photos/hollywoodplace/4869719933",
+    "archive": "Flickr, Cardboard America",
+    "callNumber": "4869719933",
+    "date": "card mailed 1959",
+    "shows": "Drawing of the hotel: seven stories, yellow brick, name on the roof",
+    "rights": "all rights reserved; study only"
    }
   ],
   "records": [],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "Name and paint in 1974"
+   "Name and paint in 1974",
+   "White or yellow in 1974."
   ],
   "verdict": "wrong building",
   "verdictWhy": "The map has a 22.2 m house (455) and an invented block of 50.2 m (456). City records give two halves of 15 m each, 23.2 m high.",
   "grade": 1,
-  "visibility": 0.047,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "visibility": 0.047
  },
  {
   "lot": {

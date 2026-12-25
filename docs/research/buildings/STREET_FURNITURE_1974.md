@@ -22,11 +22,17 @@ For the streets chat. Every picture was opened and looked at, small (400 to 1024
 - A second set lower on the pole at the corner.
 - **Pedestrian signals:** wide yellow boxes, about twice as wide as high, dark face with a grid, on the corner pole at a little above head height, two on one pole facing the two crossings (A, B, G).
 
+- **Lit, about 1979** ([photo](https://www.flickr.com/photos/20909064@N05/4141251563), Shilpot): DONT WALK in two lines, no apostrophe, orange-red letters on black, seen through a fine grid; two boxes at right angles on one dark pole. The word signs were in use from the late 1950s to 1999, so this holds for 1974.
+
 **One-way signs** (A, B, D, G, H)
 - Long black board with a white arrow that fills it, black words ONE WAY inside the arrow. High on the signal or lamp pole, above the pedestrian signals. Two on one pole at a crossing of two one-way streets (D).
 
 **Street name signs** (D)
 - **Yellow board with black letters, April 1974,** on the pole at the corner, below a parking or closing sign and above the one-way signs. Narrow, about as long as the one-way sign. This is the dated picture streets.md was missing.
+
+- BROADWAY, about 1979, yellow with black letters, held at one end by the signal pole, a one-way sign and yellow pedestrian signal below it ([photo with a newsstand](https://www.flickr.com/photos/20909064@N05/4141252841)). So the yellow signs of April 1974 still hung then.
+
+**Newsstand** (same photo, about 1979): dark green wooden stand, one large flap of green-painted boards propped up as a roof, paint peeling; tabloids clipped up in rows with clothes pins, one waist-high pile of thick newspapers on a shelf outside, customers leaning in.
 
 **Parking and other signs** (D, H)
 - White boards with red or green letters and arrows, two above each other on a thin dark pole of their own at the curb (H). Red board with close white text at eye height on the corner pole (D).
@@ -59,4 +65,4 @@ For the streets chat. Every picture was opened and looked at, small (400 to 1024
 **How they stand together** (B): along five meters of curb hydrant, phone booth, trash basket at the foot of the signal pole, then the crossing. All within one meter of the curb; the walking space behind stays free.
 
 ## Still weak
-- Meter head in 1974, sharp. Mail box in color, dated. Pedestrian signal lit, dated. Name signs at our own corners.
+- Meter head in 1974, sharp. Mail box in color, dated. Name signs at our own corners.
