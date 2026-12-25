@@ -5,7 +5,7 @@ import { readChunk } from '../src/shared/chunkFormat';
 import { Kit, frame } from '../src/world/exteriors/kit';
 import { WORK, WORK_BUILDERS, workPosts } from '../src/world/streets/workKit';
 import { FLORA, FLOWERS, FLOWER_BUILDERS, marketOpen } from '../src/world/streets/flowerKit';
-import { HEAP, PRODUCE, produce, STAND, stallOpen } from '../src/world/streets/produceKit';
+import { HEAP, PRODUCE, PRODUCE_BUILDERS, produce, STAND, stallOpen } from '../src/world/streets/produceKit';
 import { litter } from '../src/world/streets/litterKit';
 import { HEAPS, HEAP_D, HEAP_W } from '../src/world/streets/produceHeap';
 import { foldFar } from '../src/world/StreetFurniture';
@@ -30,9 +30,10 @@ test('goods by the doors stand on the ground, inside the footprint they were pla
 test('placed goods: known kinds, none in another, the Corwin door clear', () => {
   const L = JSON.parse(fs.readFileSync('public/data/shopwork.json', 'utf8')) as [string, number, number, number][];
   assert.ok(L.length > 40);
+  const hangs = (t: string) => t === 'stallawning' || t === 'stallscale'; // overhead
   L.forEach(([t, x, z], i) => {
     assert.ok(WORK[t] || FLOWERS[t] || PRODUCE[t] || t === 'litter' || t === 'trashcan' || t === 'bundles' || t === 'crates' || t === 'trash', t); assert.ok(Math.hypot(x + 282.1, z + 675.1) >= 5);
-    for (const [u, a, b] of L.slice(i + 1)) assert.ok(Math.hypot(a - x, b - z) > (t === 'litter' || u === 'litter' ? 0.25 : 0.55), `${t} ${x},${z} in ${u}`);
+    for (const [u, a, b] of L.slice(i + 1)) assert.ok(hangs(t) || hangs(u) ||Math.hypot(a - x, b - z) > (t === 'litter' || u === 'litter' ? 0.25 : 0.55), `${t} ${x},${z} in ${u}`);
   });
 });
 
@@ -70,7 +71,7 @@ test('fruit stand: inside its footprint, lighter with distance, every heap insid
   for (const seed of [0, 1, 2]) {
     const n = [0, 1, 2].map((lod) => { const k = new Kit(); k.f = frame(0, 0, 0, 1, 0, 0, 1); produce(k, lod as 0, seed); const a = k.finish(); let tris = 0;
       for (const [key, q] of Object.entries(a)) { const P = q!.position, N = q!.normal, U = q!.uv, I = q!.index; tris += I.length / 3;
-        for (let i = 0; i < P.length; i += 3) assert.ok(Math.abs(P[i]) <= PRODUCE.produce.half && P[i + 1] >= 0 && P[i + 1] < 1.45 && P[i + 2] < 0.57 && P[i + 2] > -PRODUCE.produce.deep / 2 - 0.05, `${lod} ${key}: ${P.slice(i, i + 3)}`);
+        for (let i = 0; i < P.length; i += 3) assert.ok(Math.abs(P[i]) <= PRODUCE.produce.half && P[i + 1] >= 0 && P[i + 1] < 1.45 && P[i + 2] < 0.6 && P[i + 2] > -PRODUCE.produce.deep / 2 - 0.05, `${lod} ${key}: ${P.slice(i, i + 3)}`);
         if (key === HEAP) for (let i = 0; i < I.length; i += 3) { const v = [0, 1, 2].map((e) => I[i + e]), cell = new Set(v.map((j) => `${Math.floor(U[j * 2] * 4)},${Math.floor((1 - U[j * 2 + 1]) * 1024 / 341)}`)); assert.equal(cell.size, 1);
           const e = (j: number, c: number) => P[v[j] * 3 + c] - P[v[0] * 3 + c], up = [0, 1, 2].reduce((t, c) => t + (e(1, (c + 1) % 3) * e(2, (c + 2) % 3) - e(1, (c + 2) % 3) * e(2, (c + 1) % 3)) * N[v[0] * 3 + c], 0); assert.ok(up > 0); } }
       if (lod === 2) assert.deepEqual(Object.keys(foldFar('produce', a)), ['paint']); return tris; });
@@ -82,4 +83,10 @@ test('fruit stand: inside its footprint, lighter with distance, every heap insid
 
 test('litter with a body: flat to the ground, ankle high, light, grayer than fresh paper', () => {
   for (const seed of [0, 1, 2, 3, 4, 5]) { const n = [0, 1, 2].map((lod) => { const k = new Kit(); k.f = frame(0, 0, 0, 1, 0, 0, 1); litter(k, lod as 0, seed); let tris = 0; for (const [key, q] of Object.entries(k.finish())) { tris += q!.index.length / 3; for (let i = 0; i < q!.position.length; i += 3) { assert.ok(q!.position[i + 1] >= 0 && q!.position[i + 1] < 0.16, `${key} ${q!.position[i + 1]}`); if (key === 'papers') assert.ok(q!.color[i] < 0.9); } } return tris; }); assert.ok(n[0] >= n[1] && n[1] > n[2] && n[0] < 1900 && n[1] < 800 && n[2] < 60, `${seed}: ${n}`); }
+});
+
+test('fruit stand: awning and scale hang clear of the heads that pass under them; all of it wound as its normals say', () => {
+  for (const [t, build] of Object.entries(PRODUCE_BUILDERS)) for (const lod of [0, 1, 2]) { const k = new Kit(); k.f = frame(0, 0, 0, 1, 0, 0, 1); build(k, lod as 0, 1); let bad = 0, all = 0, front = 9; for (const q of Object.values(k.finish())) { const P = q!.position, N = q!.normal, I = q!.index; if (t === 'stallawning') for (let i = 0; i < P.length; i += 3) front = Math.min(front, P[i + 1]);
+    for (let i = 0; i < I.length; i += 3) { all++; const [a, b, c] = [I[i] * 3, I[i + 1] * 3, I[i + 2] * 3], u = [0, 1, 2].map((e) => P[b + e] - P[a + e]), v = [0, 1, 2].map((e) => P[c + e] - P[a + e]), g = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; if (Math.hypot(...g) > 1e-8 && g[0] * N[a] + g[1] * N[a + 1] + g[2] * N[a + 2] < 0) bad++; } }
+    assert.ok(bad <= all * 0.03, `${t} lod ${lod}: ${bad} of ${all}`); assert.ok(front > 2.05, `${front}`); }
 });

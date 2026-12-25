@@ -89,7 +89,7 @@ export interface KitMaterials { lod: 0 | 1 | 2; /** how close High draws the ful
  *  when its seed and its distance band match. */
 interface KitDraw { type: string; /** -1: one model at every distance */ lod: number; /** drawn within this many meters */ reach?: number; seed: number; mesh: THREE.InstancedMesh; flash?: THREE.InstancedBufferAttribute; casters?: THREE.InstancedMesh[] }
 /** Seeded builders and the seeds kept (exteriors: the meter's VIOLATION dial is seed % 6 === 0, so keep 0). */
-const SEEDS: Record<string, number[]> = { meter: [0, 1, 2, 3], trashcan: [0, 1, 2, 3, 4, 5], bags: [0, 1], cartons: [0, 1, 2, 3], stack: [0, 1, 2, 3], handtruck: [0, 1], cardboard: [0, 1], flowerpails: [0, 1, 2], flowercurb: [0, 1, 2], flowerbench: [0, 1], flowerplants: [0, 1], flowerboxes: [0, 1], produce: [0, 1, 2], litter: [0, 1, 2, 3, 4, 5], /* 1: three open stalls in a row (streets/phoneStalls.ts says where) */ payphone: [0, 1] };
+const SEEDS: Record<string, number[]> = { meter: [0, 1, 2, 3], trashcan: [0, 1, 2, 3, 4, 5], bags: [0, 1], cartons: [0, 1, 2, 3], stack: [0, 1, 2, 3], handtruck: [0, 1], cardboard: [0, 1], flowerpails: [0, 1, 2], flowercurb: [0, 1, 2], flowerbench: [0, 1], flowerplants: [0, 1], flowerboxes: [0, 1], produce: [0, 1, 2, 3, 4], litter: [0, 1, 2, 3, 4, 5], /* 1: three open stalls in a row (streets/phoneStalls.ts says where) */ payphone: [0, 1] };
 /** what is put out at the curb (tools/streets/curbTrash.ts): foot radius for the walkers, and it draws within TRASH_R */
 const TRASH: Record<string, number> = { trashcan: 0.29, bags: 0.4, cartons: 0.45, crates: 0.3, bundles: 0.2, ...Object.fromEntries([...Object.entries(WORK), ...Object.entries(FLOWERS), ...Object.entries(PRODUCE), ...Object.entries(LITTER)].map(([t, w]) => [t, w.r])) }, TRASH_R = 130;
 const PROP_BUILDERS: Record<string, (k: Kit, lod: 0 | 1 | 2, seed?: number) => void> = { ...PROPS, ...WORK_BUILDERS, ...FLOWER_BUILDERS, ...PRODUCE_BUILDERS, ...LITTER_BUILDERS, payphone: (k: Kit, lod: 0 | 1 | 2, seed = 0) => (seed ? phoneStalls(k, lod) : PROPS.payphone(k, lod)) };
@@ -281,7 +281,7 @@ export class StreetFurniture {
     // a newsstand is 2.7 m by 1.9: two circles along it, not one of its length, which shut the sidewalk beside it
     for (const [type, x, z, yaw] of this.data?.items ?? []) if (type === 'newsstand') for (const d of [-0.55, 0.55]) out.push({ x: x + Math.cos(yaw) * d, z: z - Math.sin(yaw) * d, r: 1 });
       else if (type === 'payphone' && isStalls(x, z)) for (const d of [-1, 0, 1]) out.push({ x: x + Math.cos(yaw) * d * (STALLS_HALF - 0.4), z: z - Math.sin(yaw) * d * (STALLS_HALF - 0.4), r: 0.5 });
-      else if (PRODUCE[type]) { if (includeSignals || !this.away(type)) for (const d of [-0.5, 0.5]) out.push({ x: x + Math.cos(yaw) * d, z: z - Math.sin(yaw) * d, r: R[type] }); }
+      else if (type === 'produce') { if (includeSignals || !this.away(type)) for (const d of [-0.5, 0.5]) out.push({ x: x + Math.cos(yaw) * d, z: z - Math.sin(yaw) * d, r: R[type] }); }
       else if (R[type] && (includeSignals || !this.away(type))) /* the ground's dressing asks once, for everything that will ever stand there */ out.push({ x, z, r: R[type] });
     if (includeSignals) for (const s of this.data?.signals ?? []) out.push({ x: s[0], z: s[1], r: 0.2 });
     // the 23rd St BMT entrances (exteriors SLICE_SUBWAYS, 1.7 × 4.6 m railed wells): five circles r 1.0 along each, every corner of the rect inside one (sim saw corner clips with three)
