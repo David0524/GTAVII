@@ -5,16 +5,15 @@ import { shopEdges, type BuildingSpec, type FaceSpec } from '../facade';
 import type { V3 } from './roofs';
 import { rowSpec, type RowPrev } from '../rowKit';
 import { CORWIN, CORWIN_GROUPS } from './corwin';
-import { TENDERLOIN_FRONTS } from './fronts';
+import { FRONTS as TENDERLOIN_FRONTS, RETURNS, ROWS as TENDERLOIN_ROWS } from './map';
 import type { RowFront } from '../rowFronts';
 import { GRAND, GRAND_GROUPS } from './grand';
 import { eyeLevelPart } from './eyeLevel';
 import { DESCRIBED, describe } from './described';
 import { dressShops } from './shops';
 import { NAMES } from './names';
-import { TENDERLOIN_ROWS } from './rows';
-import { RETURNS } from './returns';
 import { WALK, WALK_GROUPS } from './walk';
+import { PANELS, panelPart } from './panels';
 import { MARTINGALE, MARTINGALE_GROUPS } from './martingale';
 import { setbackSpecs, type SetbackStyle } from '../setback';
 import { TENDERLOIN_SETBACKS } from './setbacks';
@@ -72,14 +71,14 @@ function entrances(spec: BuildingSpec) {
     f.doors = f.doors.filter((d) => d.w < 5).map((d) => (d.w >= 1.5 && !d.kindId ? { ...d, kindId: SALON[spec.gameId ?? 0] ?? HALL } : d)); }
 }
 /** the three setback towers of the 1920s (Seventh Avenue at W 31st and at W 28th, Sixth at W 31st), each one house in place of the map's stack of footprints */
-const STYLE: Record<number, SetbackStyle> = { 5163: { manner: 3, wall: 'terracotta_buff', baseFloors: 3 }, 5603: { manner: 0, wall: 'brick', brick: 1, baseFloors: 2 }, 5155: { manner: 2, wall: 'brick', brick: 3, baseFloors: 2 } };
+const STYLE: Record<number, SetbackStyle> = { 5163: { manner: 3, wall: 'terracotta_buff', baseFloors: 3 }, 5603: { manner: 0, wall: 'brick', brick: 1, baseFloors: 5 }, 5155: { manner: 2, wall: 'brick', brick: 3, baseFloors: 2 } };
 const STACKED = new Set(TENDERLOIN_SETBACKS.flatMap((q) => q.parts));
 for (const d of TENDERLOIN_SETBACKS) {
   const own = TENDERLOIN_FRONTS.filter((q) => d.parts.includes(q.id)), front: RowFront = { ...own.find((q) => q.id === d.id)!, faces: own.flatMap((q) => q.faces) }, { specs } = setbackSpecs(d, front, STYLE[d.id]);
   for (const p of specs) { AREA_BUILDINGS[p.id] = p; entrances(p); if (d.id === 5155) p.tint = { ...p.tint, brick: [1.1, 1.28, 1.22] }; /* tan brick: seen behind 1261 Broadway in its 2026 photograph */ } AREA_GROUPS[`t_sb${d.id}`] = specs.map((p) => p.id);
 }
 /** houses that touch no street: only their bare side walls show, over the roofs in front of them */
-const INNER = [4043];
+const INNER = [4043].filter((id) => TENDERLOIN_FRONTS.some((q) => q.id === id));
 for (const id of INNER) {
   const f = TENDERLOIN_FRONTS.find((q) => q.id === id)!, r = rowSpec(f).spec, xs = f.lots.flatMap((q) => [q[0], q[2]]), zs = f.lots.flatMap((q) => [q[1], q[3]]);
   AREA_BUILDINGS[`tl${id}_walls`] = { ...r, id: `tl${id}_walls`, faces: [], floors: [{ kind: 'single', h: 0.1 }], cornice: { h: 0, proj: 0 }, piers: undefined, seat: f.lots.map((q) => [q[0], q[1]]), roof: f.lots.map((q) => [q[0], q[1]]), cut: { ring: f.lots.flatMap((q) => [q[0], q[1]]), h: f.h }, bbox: [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)] }; AREA_GROUPS[`t_in${id}`] = [`tl${id}_walls`];
@@ -105,7 +104,10 @@ for (const [run, list] of Object.entries(TENDERLOIN_ROWS)) {
   for (const { id, spec, i } of built) { const fill = i ? [] : (spec.lots ?? []).filter((w) => w.fill); if (!fill.length) continue; const xs = fill.flatMap((w) => [w.a[0], w.b[0]]), zs = fill.flatMap((w) => [w.a[1], w.b[1]]), pid = `tl${id}_filler`;
     AREA_BUILDINGS[pid] = { id: pid, name: 'filler walls', address: '', gameId: id, bbox: [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)], collapse: 'faces', floors: [{ kind: 'single', h: 0.1 }], cornice: { h: 0, proj: 0 }, roofH: spec.roofH, reveal: 0, ownSigns: true, seat: AREA_BUILDINGS[`tl${id}_${i}`].seat, faces: fill.map((w) => ({ a: w.a, b: w.b, kind: 'street' as const })), ownFar: true, build: () => {}, proxy: () => {} }; ids.push(pid); }
   for (const { id, spec, i } of built) { const p = eyeLevelPart(`tl${id}_${i}_eye`, spec, spec.faces[i], i ? [] : (spec.lots ?? []).filter((w) => w.fill), SHOP_BOARDS.get(`tl${id}_${i}`) ?? []); if (p) { p.seat = AREA_BUILDINGS[`tl${id}_${i}`].seat; AREA_BUILDINGS[p.id] = p; ids.push(p.id); } }
+  for (const { id, spec, i } of built) if (PANELS[id] && (i === 0 || !built.some((q) => q.id === id && q.i === 0)) && !AREA_BUILDINGS[`tl${id}_panels`]) { const p = panelPart(`tl${id}_panels`, spec, id); AREA_BUILDINGS[p.id] = p; ids.push(p.id); }
   const hung = boardsFor(run, built), g = SIGNS[run] ?? (hung.length ? { gameId: built[0].id, list: hung } : undefined); if (g) { const p = signPart(`${run}_signs`, whole.get(g.gameId)!.faces.flatMap((q) => [q.a, q.b]), g.gameId, g.list); AREA_BUILDINGS[p.id] = p; ids.push(p.id); }
   const ad = ADS[run]; if (ad) { const p = signPart(`${run}_ad`, whole.get(ad.gameId)!.faces.flatMap((q) => [q.a, q.b]), ad.gameId, ad.list); AREA_BUILDINGS[p.id] = p; ids.push(p.id); }
   AREA_GROUPS[run] = ids;
 }
+/** bays over whose window the board of the shop next door would be seated (tools/exteriors/shopnames.ts): they carry none */
+for (const [id, face, bay] of [['tl_1250', 0, 2], ['tl_grand', 1, 0], ['tl_martingale', 3, 1], ['sb5163_g_25_0', 1, 8], ['tl3452_1', 0, 1]] as [string, number, number][]) { const f = AREA_BUILDINGS[id]?.faces[face]; if (f) f.named = [...(f.named ?? []), bay]; }

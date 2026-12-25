@@ -178,7 +178,7 @@ export const DESCRIBED: Record<number, Described> = {
   // W 29th to W 30th, Sixth to Seventh (805)
   1529: { up: 3, n: 8, wall: 'tan', crown: 'parapet', heads: 'brick' }, 1355: { up: 3, n: 4, wall: 'cream', p: 0.95, crown: 'bracket', trim: 'dark', heads: 'lintel', fe: [1] },
   1506: { up: 2, n: 1, wall: 'creamstone', k: 'triple', p: 1.6, crown: 'parapet' },
-  2483: LOFT(4, 11, 'buffgray', { at: BASE('stone') }), 3024: LOFT(5, 11, 'tan', { at: BASE('stone') }), 3086: LOFT(6, 11, 'buffgray', { at: BASE('graystone') }), 1299: LOFT(7, 11, 'redbrown', { crown: 'parapet', at: BASE('stone') }),
+  2483: LOFT(4, 11, 'buffgray', { at: BASE('stone') }), 3024: LOFT(5, 11, 'tan', { at: BASE('stone') }), 3086: LOFT(6, 11, 'buffgray', { at: BASE('graystone') }), 1299: LOFT(7, 11, 'tan', { crown: 'parapet', at: BASE('stone') }),
   1555: { up: 6, n: 3, wall: 'dark', k: 'paired', p: 0.8, crown: 'corbel' },
   2704: { up: 5, n: 6, wall: 'cream', p: 1.35, crown: 'bracket', trim: 'dark', heads: 'lintel', fe: [4] },
   1348: LOFT(9, 19, 'tan', { crown: 'parapet', at: BASE('stone') }), 3955: LOFT(6, 17, 'redbrown', { crown: 'parapet', k: 'triple', p: 0.9 }),
@@ -213,11 +213,20 @@ export const DESCRIBED: Record<number, Described> = {
   2373: { up: 4, n: 1, wall: 'stone', k: 'triple', p: 1.6, crown: 'corbel' },
   2307: { up: 4, n: 3, wall: 'marble', p: 0.6, crown: 'corbel', at: { 1: { belt: 0.34 }, [-1]: { k: 'arched', p: 0.7 } } }, 2354: { up: 4, n: 3, wall: 'tan', p: 0.7, crown: 'parapet' },
   1396: LOFT(8, 15, 'redbrown', { at: BASE('graystone') }), 1699: { up: 3, n: 2, wall: 'graypaint', k: 'arched', crown: 'bracket', trim: 'light', heads: 'brick' },
+  // Seventh Avenue, W 28th to W 32nd: the big ones (landmark notes of building research 2, confidence B) and the last small ones
+  2525: LOFT(15, 24, 'buffgray', { k: 'single', p: 2.4, piers: undefined, crown: 'corbel', at: { 1: { wall: 'stone', k: 'arched', p: 1.5, sill: 0.4 }, 2: { wall: 'stone', belt: 0.46 }, 12: { belt: 0.36 }, 20: { belt: 0.36 } } }),
+  3853: LOFT(14, 16, 'brown', { p: 0.9, crown: 'parapet', at: { 1: { wall: 'stone', k: 'triple', p: 0.7 }, 2: { wall: 'stone', k: 'triple', p: 0.7, belt: 0.46 }, 3: { wall: 'stone', belt: 0.4 }, [-2]: { wall: 'stone' }, [-3]: { wall: 'stone' } } }),
+  2070: { up: 3, n: 2, wall: 'dark', k: 'triple', p: 0.9, crown: 'parapet' }, 1744: { up: 3, n: 3, wall: 'cream', crown: 'bracket', trim: 'dark', heads: 'lintel' },
+  2528: { up: 5, n: 7, wall: 'stone', p: 0.95, crown: 'bracket', trim: 'dark', piers: true }, 2772: { up: 4, n: 4, wall: 'red', k: 'arched', p: 1.0, crown: 'bracket', trim: 'dark', heads: 'brick', fe: [1] },
+  3737: { up: 3, n: 6, wall: 'red', k: 'paired', p: 1.6, crown: 'parapet', heads: 'lintel', stone: 1.6, at: { 1: { wall: 'granite', k: 'arched', p: 2.2, belt: 0.46 } } },
   // lots whose building was another one: these wait until the map has the height (`h`), then rowdata.ts gives them their new faces
   4097: { h: 16.2, up: 4, n: 2, wall: 'buffgray', k: 'triple', p: 0.6, crown: 'parapet' }, 900034: { h: 22.3, up: 5, n: 2, wall: 'brown', k: 'triple', p: 1.2, belt: 0.24, crown: 'corbel' },
   4114: { h: 40.5, up: 10, n: 6, wall: 'red', k: 'paired', p: 0.9, belt: 0.36, crown: 'corbel', stone: 1.6, at: { [-1]: { k: 'arched', p: 1.4 } } }, 4099: LOFT(9, 11, 'dark', { h: 36.6, k: 'single', p: 1.8, piers: undefined }),
   4098: { h: 15.2, up: 4, n: 2, wall: 'white', k: 'triple', p: 0.25, crown: 'parapet' }, 4044: { h: 4.6, up: 0, wall: 'graystone' }, 3499: { h: 4, up: 0, wall: 'brown' },
   4100: { h: 12.2, up: 3, n: 5, wall: 'tan', k: 'triple', p: 0.8, crown: 'parapet' }, 336: { h: 11.6, up: 3, n: 1, wall: 'graystone', k: 'triple', p: 1.0, crown: 'parapet' },
+  920025: { h: 8, up: 1, n: 1, wall: 'darkgreen', k: 'triple', p: 1.6, crown: 'bracket', trim: 'green' }, 920026: { h: 8, up: 1, n: 1, wall: 'cream', k: 'triple', p: 1.2, sill: 0.8, head: 1.2, crown: 'parapet' },
+  920046: { h: 9.8, up: 1, n: 1, wall: 'metal', k: 'triple', p: 2.4, crown: 'parapet' }, 920050: { h: 23.5, up: 6, n: 2, wall: 'stone', k: 'triple', p: 1.0, crown: 'corbel', piers: true }, 920051: { h: 11.5, up: 2, n: 2, wall: 'darkpaint', k: 'triple', p: 0.6, crown: 'bracket', trim: 'dark' },
+  920052: { h: 25.5, up: 6, n: 4, wall: 'graystone', k: 'triple', p: 0.12, sill: 1.2, crown: 'parapet' }, 920053: { h: 8, up: 0, wall: 'graypaint', crown: 'parapet' }, 4042: { h: 21.3, up: 0, wall: 'graypaint', crown: 'parapet' } /* (both: panels.ts) */, 900033: { h: 16.2, up: 4, n: 2, wall: 'brown', crown: 'bracket', trim: 'dark', heads: 'lintel' },
   420: { h: 21.3, up: 5, n: 3, wall: 'marble', k: 'triple', p: 1.0, crown: 'corbel', piers: true }, 1438: { h: 22.7, up: 6, n: 7, wall: 'graystone', k: 'triple', p: 0.9, crown: 'corbel', piers: true },
 };
 

@@ -40,7 +40,7 @@ const main: BuildingSpec = { ...base('tl_corwin', 'Hotel Corwin'), bbox: box(SEA
   faces: [
     // W 31st: the pawnbroker, a shut store, the lobby, two show windows let to the corner drugstore
     { a: A, b: B, kind: 'street', bay: 2.45, margin: 1.97, marginB: 1.32, hipB: true, shopEdges: [0.3, 6.36, 11.12, 19.12, 24.5, 29.94], doors: [{ s: 0.92, w: 0.95, kindId: 14 }, { s: DOOR, w: 1.6, kindId: 13 }] },
-    { a: C, b: E, kind: 'street', bay: 2.45, margin: 1.565, hipA: true, shopEdges: [0.3, 5.28], doors: [{ s: 4.4, w: 0.95, kindId: 10 }] },
+    { a: C, b: E, kind: 'street', bay: 2.45, margin: 1.565, hipA: true, shopEdges: [0.3, 5.28], named: [0] /* (the laundry's own bay: the candy store's board of the next room hung here) */, doors: [{ s: 4.4, w: 0.95, kindId: 10 }] },
   ],
   lots: [{ a: [-315.46, -681.43], b: [-310.52, -681.44], from: 13.6, plain: true }, { a: [-310.52, -681.44], b: [-297.29, -681.45], from: 13.6, plain: true }, { a: [-297.29, -681.45], b: A, from: 13.6 }, { a: D, b: [-315.53, -699.11], from: 14.5 }],
 };
