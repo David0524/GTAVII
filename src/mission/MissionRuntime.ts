@@ -646,7 +646,7 @@ export class MissionRuntime {
    *  spot as a main mission's giver would start before the player could talk; main missions win there). */
   /** a place out of doors, and he is right over it, floors up (or down in the cellar): not there yet. Nick was at the loading dock on the twentieth floor (M27) */
   private floorsOver(o: Objective, p: ReturnType<MissionHost['player']>): boolean {
-    const y = p.interior && p.y !== undefined && !(o.to ?? o.at ?? '').startsWith('interior.') ? this.host.streetY?.() : undefined; return y !== undefined && y < 1e8 && Math.abs(p.y! - y) > 3.5;
+    const y = p.interior && p.y !== undefined && !(o.to ?? o.at ?? o.marker ?? '').startsWith('interior.') ? this.host.streetY?.() : undefined; return y !== undefined && y < 1e8 && Math.abs(p.y! - y) > 3.5;
   }
   /** a main job of this lead whose man waits within `r` m of here */
   waitsHere(r = 25): boolean { const p = this.host.player(); return !(this.active && isMain(this.active.def)) && this.mainTalkNear(p, r); }
@@ -1322,7 +1322,7 @@ export class MissionRuntime {
       }
       return;
     }
-    const tgt = this.where(o.to ?? o.at ?? o.marker), near = (r: number) => !!tgt && Math.hypot(tgt.x - p.x, tgt.z - p.z) < r;
+    const tgt = this.where(o.to ?? o.at ?? o.marker), near = (r: number) => !!tgt && Math.hypot(tgt.x - p.x, tgt.z - p.z) < r && !this.floorsOver(o, p);
     let done = false;
     if (isSystemic(o)) {
       if (!this.sysLive && (!a.sysTried || (this.host.systemBegin && a.t < SPAWN_GIVE_UP_S && this.retryDue(a)))) { a.sysTried = true; this.sysLive = !!this.host.systemBegin?.(o, this.systemPlaces(o)); }
@@ -1341,7 +1341,7 @@ export class MissionRuntime {
     if (o.type === 'photo' && this.host.photoBegin && o.subject) { this.photograph(a, o, p); return; }
     if (!this.inLegCar(a, o, p)) return;
     switch (o.type) {
-      case 'goto': done = near(o.radius ?? 15) && !this.floorsOver(o, p); break;
+      case 'goto': done = near(o.radius ?? 15); break;
       // the room the step names, not also the building it is in: the front door of Grand Central was "the whispering arches" (M24 o1b), the Arden's lobby its boiler room
       case 'enter_interior': { if (o.use) { done = !!a.used; break; } const room = [o.to, o.marker, o.at].find((r) => r?.startsWith('interior.')); done = room ? this.inInterior(room, p) && !this.otherFloor(a, room, this.roomNext(a, room), p, dt) : this.inAnyInterior([o.to, o.marker, o.at], p); break; }
       case 'wait':
