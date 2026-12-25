@@ -38,6 +38,8 @@ section; a save from before it existed settles from its `world.weather`.
 - **Shared values in a shader come first.** three writes a value again in every branch that asks for it. `V()` and `inOrder()` in GroundMaterial.ts
   put them all on top. `tools/weather/cost.ts <dist> <tier> <folder>` writes out what the materials really became.
 - **34th Street sunset.** July 11 to 14, about 20:17 to 20:20, the sun stands at the west end of the street. Clear on all four evenings in the record.
+- **Low sun.** From about 40 minutes before sunset the sun is up to four times stronger than the day's level curve gives (`lowSun` in skyModel.ts, `?lowsun=0`), and dry
+  asphalt is a little smoother (`grazeGloss`), so there is a gold band down the street. HDR look only. Pictures: `shots/weather/low_sun.jpg`.
 - **Shelter.** The static city from straight above in 64 m tiles, 3 x 3 round the camera, two maps (all roofs for the drops, only what
   hangs below 9 m for the ground). A tile is drawn once and again only if the city under it changed; at most one tile and one map every
   6 frames.
