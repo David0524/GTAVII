@@ -1730,7 +1730,7 @@
       "people": [
         {
           "who": "npc.chop_house_waiter",
-          "slot": "nick_guest",
+          "spot": "standing beside the booth",
           "pose": "stand",
           "faces": "player"
         }

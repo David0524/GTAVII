@@ -3,6 +3,20 @@
 Branch `claude/mission-play-74-b`, on the set of `claude/mission-play-74` a368d8d9 (see MISSION_PLAY.md). "Passed" means one single run with no skipped step, no
 jump, and every picture looked at and right.
 
+## Christmas Day runs (sets 8 and 9 with the fixes of this branch)
+
+The bot now photographs every spoken line in the page itself (`line_*.jpg`, `lines.jsonl` in a run's folder) and draws all through films and talks.
+
+| Mission | Run | Verdict |
+|---|---|---|
+| M17 | d17 (b5ca14fbb), docs/bot_runs/m17_d17 | Passed: 17 of 17 steps, no jump; quit and Continue in o7. Every picture looked at; both people in all six film shots. Retry was seen in an earlier run (a17), not in this one. Small: Tina's first line plays while Delphine is still walking up, from behind; Delphine's head tilts in one line (characters) |
+| M14 | c14, d14 | Not yet: the lens stood in Yiannis's head after the fight (fixed, seen right in d14); Yiannis behind Teddy's head in o4 (moved, not yet seen); d14 could not find its way out of the vault |
+| M16 | c16 | Pictures right, both choices seen; the tail could not lose him by his standing still (rule changed, not yet seen) |
+| M20 | d20 | Film complete, the call shows his face; the waiter sat in a booth (changed, not yet seen); a lost chase not yet seen |
+| M15 | c15 | Not yet: nobody sold the ice, no ice truck stood there, the car was gone after Retry (all changed, not yet seen) |
+| M18 | c18 | Not yet: Brannock inside the house wall, Delphine not to be seen at the dock door, Nick and Wurtz not to be made out at the sedan |
+| M19 | c19 | Not yet: cellar stair and Gus's cot shut the way to the shaft (changed; the walk down is seen, the climb not yet) |
+
 ## Where a run begins
 
 `docs/bot_saves/before_M<n>_<wire|burned>.json`, made by `tools/gameplay/startSaves.cjs`. The missions before are NOT PLAYED in them: each was closed by the game's own
