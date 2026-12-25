@@ -13,7 +13,7 @@ export interface WrittenPerson { seed: number; sex: 0 | 1; /** the ages the text
 const F = 0, M = 1;
 export const ONE: Record<string, WrittenPerson> = {
   fit_model: { seed: 47269, sex: F, age: [27, 27] }, club_newcomer: { seed: 430, sex: F, age: [27, 29] },
-  fare_runner: { seed: 5020, sex: M, age: [30, 48], wear: 'white short-sleeve shirt, grey trousers, worn oxfords' },
+  fare_runner: { seed: 5038, sex: M, age: [30, 48], wear: 'white short-sleeve shirt, grey trousers, worn oxfords' },
   lisle_driver: { seed: 5072, sex: M, age: [32, 45], wear: 'charcoal suit, white shirt, black tie, black oxfords' },
   kallis_driver: { seed: 5138, sex: M, age: [30, 50], wear: 'black suit, white shirt, no tie, sunglasses, black loafers' },
   hired_firebug: { seed: 5176, sex: M, age: [30, 50], wear: 'navy work shirt, brown trousers, newsboy cap, work boots' },

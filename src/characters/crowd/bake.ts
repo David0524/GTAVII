@@ -31,6 +31,7 @@ export const CROWD_SET: { name: string; kind: 'idle' | 'move' | 'action'; speed?
   { name: 'smoke', kind: 'action', action: 'smoke', seconds: 7, fps: 10 },
   { name: 'read', kind: 'action', action: 'read_paper', seconds: 6, fps: 10 },
   { name: 'sit', kind: 'action', action: 'seat', seconds: 8, fps: 4 }, // on a chair or a bench, each their own way (anim/seated.ts)
+  { name: 'sit_high', kind: 'action', action: 'seat_6', seconds: 8, fps: 3 }, // on a stool at a counter (anim/seated.ts)
   { name: 'stoop', kind: 'action', action: 'sit_stoop', seconds: 6, fps: 4 },
   { name: 'lean', kind: 'action', action: 'lean_wall', seconds: 6, fps: 8 },
   { name: 'hail', kind: 'action', action: 'hail_cab', seconds: 2.6, fps: 15 },
@@ -99,7 +100,7 @@ export interface Baked { data: Float32Array; clips: BakeClip[]; frames: number }
 /** Baked for every template: idles, locomotion, talk, cower and the knock-down chain. The other actions are spread over
  * templates (bakeTemplate `subset`): baking every clip for every template needed ~1300 atlas frames each, so 60 templates
  * overflowed the 32k-frame atlas (oversight: 12 templates for 247 peds read as clones). */
-export const CORE_CLIPS = new Set(['idle', 'look', 'idle_heat', 'walk_slow', 'walk', 'walk_brisk', 'run', 'sprint', 'talk', 'cower', 'flinch', 'hands_up', 'walk_back', 'stumble', 'fall', 'down', 'get_up', 'fall_run', 'down_prone', 'get_up_prone', 'lie_bed', 'sit', 'stoop', 'walk_umb', 'idle_umb', 'pick_up']); // (sit: templates without it drew seated people standing in their chairs, half the Hotel Corwin's lobby: gameplay)
+export const CORE_CLIPS = new Set(['idle', 'look', 'idle_heat', 'walk_slow', 'walk', 'walk_brisk', 'run', 'sprint', 'talk', 'cower', 'flinch', 'hands_up', 'walk_back', 'stumble', 'fall', 'down', 'get_up', 'fall_run', 'down_prone', 'get_up_prone', 'lie_bed', 'sit', 'sit_high', 'stoop', 'walk_umb', 'idle_umb', 'pick_up']); // (sit: templates without it drew seated people standing in their chairs, half the Hotel Corwin's lobby: gameplay)
 /** the filmed stands a baked person takes for idle and look; null: none loaded (the keyed idle stays) */
 const standOf = (lib: AnimLibrary, sex: string | undefined, look: boolean, n: number): string | null => {
   const l = lib.clips.map((c) => c.info.name).filter((k) => k.startsWith(`stand_${sex ?? 'm'}_${look ? 'look' : 'calm'}`)); return l.length ? l[((Math.imul(n + 1, 0x9e3779b1) >>> 8) & 0xffff) % l.length] : null;

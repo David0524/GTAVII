@@ -6,7 +6,7 @@ import { BodyModel } from '../src/characters/body/BodyModel';
 import { AnimLibrary } from '../src/characters/anim/AnimLibrary';
 import { registerAuthored } from '../src/characters/anim/authored';
 import { Animator } from '../src/characters/anim/Animator';
-import { SEATS, SEAT_H, seatOf } from '../src/characters/anim/seated';
+import { SEATS, SEAT_H, seatOf, STOOL_WAY } from '../src/characters/anim/seated';
 import { generateAppearance } from '../src/characters/body/appearance';
 import { formatReady } from '../src/characters/format';
 import { stateAction } from '../src/characters/crowd/CrowdRenderer';
@@ -29,7 +29,7 @@ test('every way of sitting, on forty bodies', async () => {
       const foot = at(`foot_${s}`)[1] - R[JI[`foot_${s}`] * 3 + 1], raised = (SEATS[k] as any)[s].up ?? 0;
       assert.ok(Math.abs(foot - raised * (a.stature / 1.76)) < 0.04, `${tag}: foot ${s} ${(foot * 100).toFixed(1)} cm off the floor`);
       const th = at(`thigh_${s}`), ca = at(`calf_${s}`), fo = at(`foot_${s}`), c = (d(th, ca) ** 2 + d(ca, fo) ** 2 - d(th, fo) ** 2) / (2 * d(th, ca) * d(ca, fo)), bend = 180 - Math.acos(c) * 180 / Math.PI; assert.ok(bend > 25 && bend < 125, `${tag}: knee ${s} bent ${bend.toFixed(0)}`);
-      assert.ok(ca[1] > 0.38 && ca[2] > th[2] + 0.2, `${tag}: knee ${s}`);
+      assert.ok(ca[1] > (k === STOOL_WAY ? 0.3 : 0.38) && ca[2] > th[2] + 0.2, `${tag}: knee ${s}`);
       const h = at(`hand_${s}`); assert.ok(h[1] > th[1] + (k === 2 ? -0.08 : 0.02) && h[1] < 1, `${tag}: hand ${s} at ${h[1].toFixed(2)}`);
     }
   }

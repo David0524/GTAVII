@@ -70,7 +70,7 @@ import { mhHairFor, mhHairsLoaded, requestMhHair, NPC_MH_HAIR } from '../build/h
 import { type ArchetypeRegistry } from '../archetypes';
 import { personSeed, writtenPerson, KIND } from '../persons';
 import { gazeAngle, gazeStep } from './gaze';
-import { seatLift } from '../anim/seated';
+import { highSeat, seatLift, STOOL_WAY } from '../anim/seated';
 import { castRoom, FACE_R, farthest, otherClothes, roomRole, twinsSoon } from './casting';
 import { adultSeed, YOUNG_HEADS } from '../body/adult';
 import { knockedDown, onTheirFront, RUN_FALL } from './fall';
@@ -131,7 +131,7 @@ export function stateAction(kind: string, a: AgentView): { crowd: string; near: 
     if (!moving && /monte_dealer/.test(arch)) return { crowd: 'deal', near: 'deal_cards' };
   }
   // on a chair or a bench: the person's own way of sitting (the near name is completed from the template: does())
-  if (a.pose === 'sit' && !bump && /^(bench|idle|act:sitstoop)$/.test(s)) return { crowd: 'sit', near: 'seat' };
+  if (a.pose === 'sit' && !bump && /^(bench|idle|act:sitstoop)$/.test(s)) return highSeat(a) ? { crowd: 'sit_high', near: `seat_${STOOL_WAY}` } : { crowd: 'sit', near: 'seat' };
   // in bed (occupancy pose 'lie': its state is 'down'): the bed pose, not knocked down on the pavement
   if (a.pose === 'lie' && (/^down/.test(s) || s === 'idle')) return { crowd: 'lie_bed', near: 'lie_bed' };
   // bumps (sim MOVEMENT states): these win over everything else
@@ -170,7 +170,7 @@ export function stateAction(kind: string, a: AgentView): { crowd: string; near: 
 /** What someone with a bag in the right hand does: nobody smokes or hails with a briefcase before their face (they stand); under an umbrella, eating
  *  or drinking the bag is put away (`tuck`) */
 const RIGHT_BAG = new Set(['briefcase', 'shoppingBag', 'paperBag', 'umbrella', 'envelope', 'book', 'lunchPail', 'lunchBag', 'rolledPaper', 'parcel']);
-export const withBag = (crowd: string | undefined, bag: boolean): 'no' | 'tuck' | null => (!bag || !crowd ? null : /^(smoke|hail)$/.test(crowd) ? 'no' : /^(walk_umb|idle_umb|walk_eat|walk_sip|sit|stoop)$/.test(crowd) ? 'tuck' : null);
+export const withBag = (crowd: string | undefined, bag: boolean): 'no' | 'tuck' | null => (!bag || !crowd ? null : /^(smoke|hail)$/.test(crowd) ? 'no' : /^(walk_umb|idle_umb|walk_eat|walk_sip|sit|sit_high|stoop)$/.test(crowd) ? 'tuck' : null);
 
 interface Template {
   /** the baked mid body (bakedPool.ts), also in lods */ baked?: Template['lods'][number]; /** its shape in the batch (crowdBatch.ts) */ shape?: number; /** the baked body holds something */ holds?: boolean; /** in the right hand: a bag */ bag?: boolean; /** its body in the shadow batch, and how much taller or shorter it is */ shadow?: number; shadowScale?: number;
@@ -234,7 +234,7 @@ const BEFORE_PLAY = 24;
 const MORE_PEOPLE = { low: 0, medium: 44, high: 76, ultra: 114 } as const, // 74, 120 and 167 in all (oversight: nobody twice within 25 m, 2026-12-25)
    PEOPLE = qn('crowdpeople', 0);
 /** columns of ATLAS_ROWS frames for so many bodies: about 810 frames each (their own captured walk, the core clips, a share of the rest) */
-export const atlasCols = (bodies: number) => Math.ceil((bodies * 900) / ATLAS_ROWS) + 1;
+export const atlasCols = (bodies: number) => Math.ceil((bodies * 930) / ATLAS_ROWS) + 1;
 /** two copies of one baked person are kept this far apart when the pool allows (m) */
 
 const NEAR_TIMEOUT_MS = qn('neartimeout', 20) * 1000, OLD_NEAR_ID = typeof location !== 'undefined' && location.search.includes('oldnearid');
@@ -1179,7 +1179,7 @@ export class CrowdRenderer {
     }
     let i = idx(name);
     // an action this template didn't bake (CORE_CLIPS + a share of the rest): the nearest it has
-    if (i < 0) { const sub: Record<string, string> = { flinch: 'cower', hands_up: 'idle', crouch: 'cower', hold_face: 'idle', walk_back: 'walk_slow', dive: 'stumble', point: 'talk', kneel: 'cower', gawk: 'idle', smoke: 'idle_heat', read: 'idle', sit: 'idle', lean: 'idle', hail: 'talk', rubberneck: 'idle', watch: 'idle', queue: 'idle', wave_off: 'talk', argue: 'talk', shove: 'talk', details: 'talk', cooloff: 'idle_heat' }; i = idx(sub[name] ?? (name.startsWith('walk') ? 'walk_slow' : 'idle')); }
+    if (i < 0) { const sub: Record<string, string> = { flinch: 'cower', hands_up: 'idle', crouch: 'cower', hold_face: 'idle', walk_back: 'walk_slow', dive: 'stumble', point: 'talk', kneel: 'cower', gawk: 'idle', smoke: 'idle_heat', read: 'idle', sit: 'idle', sit_high: 'sit', lean: 'idle', hail: 'talk', rubberneck: 'idle', watch: 'idle', queue: 'idle', wave_off: 'talk', argue: 'talk', shove: 'talk', details: 'talk', cooloff: 'idle_heat' }; i = idx(sub[name] ?? (name.startsWith('walk') ? 'walk_slow' : 'idle')); }
     if (i !== st.clip) { st.clip = i; if (!T.clips[i].loop) st.phase = 0; else if (T.clips[i].speed === 0) st.phase = (hash2(a.id, i) % 100) / 100; }
     return i >= 0 ? i : 0;
   }

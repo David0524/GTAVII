@@ -13,7 +13,7 @@ export const SEAT_H = 0.46;
 /** the hip joint above the seat, for a body 1.76 m tall: the thigh's own flesh */
 const FLESH = 0.095;
 interface Foot { /** outward, forward of the hips (m, for 1.76 m), toes outward (deg), heel up (m) */ x: number; z: number; yaw: number; up?: number; pitch?: number; /** the knee: outward of straight ahead */ knee: number; raise?: number }
-interface Hand { /** on: which thigh ('own' | 'other' | 'lap'), how far to the knee, above it, outward */ on: 'own' | 'lap' | 'knee' | 'crossed'; k: number; up: number; x: number; elbow: number }
+interface Hand { /** on: which thigh ('own' | 'other' | 'lap'), how far to the knee, above it, outward; 'table': k forward of the root and `up` above the seat, metres for everybody (the counter does not grow with them) */ on: 'own' | 'lap' | 'knee' | 'crossed' | 'table'; k: number; up: number; x: number; elbow: number }
 export interface SeatPose { name: string; hips: number; l: Foot; r: Foot; hl: Hand; hr: Hand; spine: E; twist?: number; neck: E }
 export const SEATS: SeatPose[] = [
   { name: 'hands on the thighs', hips: 0, spine: [3, 0, 0], neck: [-2, 0, 0], l: { x: 0.12, z: 0.42, yaw: 8, knee: 0.10 }, r: { x: 0.12, z: 0.40, yaw: 8, knee: 0.10 }, hl: { on: 'own', k: 0.72, up: 0.135, x: 0.01, elbow: 0.5 }, hr: { on: 'own', k: 0.64, up: 0.135, x: 0.01, elbow: 0.5 } },
@@ -22,9 +22,15 @@ export const SEATS: SeatPose[] = [
   { name: 'back in the seat, legs out', hips: 0.07, spine: [-11, 0, 0], neck: [10, 0, 0], l: { x: 0.10, z: 0.62, yaw: 16, pitch: -16, knee: 0.10 }, r: { x: 0.13, z: 0.50, yaw: 14, knee: 0.13 }, hl: { on: 'own', k: 0.50, up: 0.14, x: 0.02, elbow: 0.8 }, hr: { on: 'own', k: 0.60, up: 0.135, x: 0.01, elbow: 0.7 } },
   { name: 'one leg over the other', hips: 0.01, spine: [2, 0, 3], neck: [0, 0, -3], l: { x: 0.06, z: 0.41, yaw: 6, knee: 0.06 }, r: { x: -0.15, z: 0.55, yaw: -10, up: 0.17, pitch: 22, knee: -0.045, raise: 0.125 }, hl: { on: 'crossed', k: 0.86, up: 0.12, x: 0.05, elbow: 0.6 }, hr: { on: 'crossed', k: 0.74, up: 0.14, x: 0.03, elbow: 0.6 } },
   { name: 'turned to one side', hips: 0, spine: [4, 6, 0], neck: [0, 14, 0], l: { x: 0.15, z: 0.44, yaw: 20, knee: 0.15 }, r: { x: 0.08, z: 0.33, yaw: 2, up: 0.02, pitch: 12, knee: 0.08 }, hl: { on: 'own', k: 0.82, up: 0.125, x: 0.01, elbow: 0.6 }, hr: { on: 'own', k: 0.62, up: 0.14, x: -0.02, elbow: 0.7 } },
+  // on a high stool at a counter (interiors: seats of 0.72 and 0.78 m, tops 0.28 above them, their edge 0.14 to 0.2 m ahead): the forearms on it, the feet on the rail
+  { name: 'at a counter', hips: 0.05, spine: [13, 0, 0], neck: [-9, 0, 0], l: { x: 0.10, z: 0.33, yaw: 10, up: -0.10, knee: 0.13 }, r: { x: 0.11, z: 0.27, yaw: 12, up: -0.13, pitch: 14, knee: 0.14 }, hl: { on: 'table', k: 0.36, up: 0.325, x: 0.09, elbow: 1 }, hr: { on: 'table', k: 0.33, up: 0.325, x: 0.12, elbow: 1 } },
 ];
+/** the ways of sitting on a chair or a bench; the one after them is for a high stool */
+export const CHAIR_WAYS = 6, STOOL_WAY = 6;
+/** a seat this high has a counter in front of it */
+export const highSeat = (a: { pose?: string; seat?: number }) => a.pose === 'sit' && (a.seat ?? 0) > 0.66;
 /** a person sits the same way every time: which one, by their seed. In a skirt: ankles crossed or one leg over the other */
-export const seatOf = (seed: number, skirt = false) => { const h = Math.imul(seed ^ 0x5ea7, 0x9e3779b1) >>> 8; return skirt ? (h & 1 ? 1 : 4) : h % SEATS.length; };
+export const seatOf = (seed: number, skirt = false) => { const h = Math.imul(seed ^ 0x5ea7, 0x9e3779b1) >>> 8; return skirt ? (h & 1 ? 1 : 4) : h % CHAIR_WAYS; };
 /** how much higher or lower than the clips someone sits (AgentView.seat, the seat's top above the ground under them) */
 export const seatLift = (a: { pose?: string; seat?: number }) => (a.pose === 'sit' && a.seat ? Math.max(-0.12, Math.min(0.4, a.seat - SEAT_H)) : 0);
 
@@ -65,11 +71,12 @@ export function sitDown(q: Float32Array, pelvis: Float32Array, rest: Float32Arra
   for (const s of ['l', 'r'] as const) {
     const H = S[s === 'l' ? 'hl' : 'hr'], o = Math.sign(R(`thigh_${s}`)[0]) || 1, up = JI[`upperarm_${s}`], lo = JI[`lowerarm_${s}`], ha = JI[`hand_${s}`], t = H.on === 'crossed' ? 'r' : s, on = add(hips[t], sub(knees[t], hips[t]), H.k);
     const wrist: V = [(H.on === 'lap' || H.on === 'knee' ? 0 : on[0]) + o * H.x * size, on[1] + H.up * size, on[2] - (H.on === 'knee' ? 0 : 0.05 * size)], sh = X[up];
+    if (H.on === 'table') { wrist[0] = o * H.x * size; wrist[1] = SEAT_H + H.up; wrist[2] = H.k; }
     if (H.on === 'lap') wrist[0] = o * H.x * size + o * 0.05 * size;
-    const r = down(up, lo, ha, wrist, [sh[0] + o * H.elbow * 0.35, sh[1] - 0.5, sh[2] - 0.12]);
+    const r = down(up, lo, ha, wrist, H.on === 'table' ? [sh[0] + o * 0.5, sh[1] - 0.42, sh[2] + 0.02] : [sh[0] + o * H.elbow * 0.35, sh[1] - 0.5, sh[2] - 0.12]);
     // the hand lies on what is under it: along the forearm, brought level, the palm down (or in, when the hands hold each other)
     const mid = R(`middle_01_${s}`), hr = R(`hand_${s}`), fwd0 = unit(sub(mid, hr)), th0 = unit(sub(R(`index_01_${s}`), R(`pinky_01_${s}`))), fore = unit(sub(r.end, r.mid)), leg = unit(sub(knees[t], hips[t]));
-    const inn = H.on === 'lap' || H.on === 'knee', want: V = unit(inn ? [-o * 0.75, -0.28, 0.6] : [leg[0] * 0.8 - o * 0.1, leg[1] * 0.8 - 0.12, leg[2]]), fd = unit(add(want, fore, 0.55)), q1 = between(fwd0, fd), t1 = rot(q1, th0), tw: V = inn ? [0, 0.8, 0.6] : [-o, 0, 0], n = unit(add(tw, fd, -dot(tw, fd))), c = unit(add(t1, fd, -dot(t1, fd))), ang = Math.atan2(dot(cross(c, n), fd), dot(c, n));
+    const inn = H.on === 'lap' || H.on === 'knee', want: V = unit(H.on === 'table' ? [-o * 0.5, -0.06, 0.85] : inn ? [-o * 0.75, -0.28, 0.6] : [leg[0] * 0.8 - o * 0.1, leg[1] * 0.8 - 0.12, leg[2]]), fd = unit(add(want, fore, 0.55)), q1 = between(fwd0, fd), t1 = rot(q1, th0), tw: V = inn ? [0, 0.8, 0.6] : [-o, 0, 0], n = unit(add(tw, fd, -dot(tw, fd))), c = unit(add(t1, fd, -dot(t1, fd))), ang = Math.atan2(dot(cross(c, n), fd), dot(c, n));
     // (the forearm turns over with the hand: half of the twist)
     set(lo, mul(axis(fore, ang * 0.5), W[lo])); set(ha, mul(axis(fd, ang), q1));
   }
