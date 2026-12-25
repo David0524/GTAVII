@@ -18,7 +18,7 @@ await page.goto(`${base}/?${GPU ? '' : 'webgl=1&'}quality=high&fresh=1&title=0&h
 await page.waitForFunction('window.__T74 && window.__T74.drawnFrames > 0');
 const quiet = async (what: string) => { // tiles in, no set waiting, nothing put off, no program linking, 6 drawn frames in a row
   let n = 0, last = -1; const end = Date.now() + 900_000;
-  while (n < 6 && Date.now() < end) { const [f, busy] = await page.evaluate('[__T74.drawnFrames, !__T74.world.idle || !!__T74.world.heroes.next || (__T74.builds?.skipped ?? 0) > 0 || (__T74.links?.stats?.pending ?? 0) > 0 || (globalThis.__T74.world.heroes.nextBuild ? true : false)]') as [number, boolean]; if (busy) n = 0; else if (f !== last) n++; last = f; await page.waitForTimeout(200); }
+  while (n < 6 && Date.now() < end) { const [f, busy] = await page.evaluate('[__T74.drawnFrames, !__T74.world.idle || (!!__T74.world.heroes.next && [...__T74.world.heroes.heroes.values()].some((h) => h.pending !== undefined)) || (__T74.builds?.skipped ?? 0) > 0 || (__T74.links?.stats?.pending ?? 0) > 0 || (globalThis.__T74.world.heroes.nextBuild ? true : false)]') as [number, boolean]; if (busy) n = 0; else if (f !== last) n++; last = f; await page.waitForTimeout(200); }
   say(`${what}: ${n >= 6 ? 'quiet' : 'NEVER QUIET'}, ${await page.evaluate('(() => { const H = __T74.world.heroes, M = H.merged; return `${H.heroIds.size} fronts in, set drawn complete: ${M && __T74.builds.shown(M.group)}, meshes in view ${M ? M.group.children.filter((o) => o.visible && o.geometry.drawRange.count > 0).length : 0} of ${M ? M.group.children.length : 0}`; })()')}`);
 };
 const go = (p: number[]) => page.evaluate((q) => (window as any).__T74.setCamera(...q), p);
@@ -39,5 +39,17 @@ if (!spot) { say('no installed front out of view: nothing to look at'); process.
   await page.evaluate((p) => (window as any).__T74.setCamera(p[0], p[1], p[2], p[3] + 180, p[4]), spot); await quiet('turned away'); tell('turned back', await look(spot.slice(0, 5), 12));
   if (flash) process.exitCode = 1;
 }
+// the street that was left: are its fronts back, and if not, what does each missing one wait for?
+const back = async (what: string) => { await go(W33); await quiet(`${what}: W 33rd`); const f0 = await page.evaluate('__T74.drawnFrames') as number; await go(W23);
+  const MISS = `(() => { const T = __T74, H = T.world.heroes, c = T.camera.position; return [...H.heroes.values()].filter((h) => { const b = h.box ?? H.boxOf(h.id); return Math.hypot(Math.max(b[0] - c.x, 0, c.x - b[1]), Math.max(b[2] - c.z, 0, c.z - b[3])) < 120 && !H.heroIds.has(h.id); }).map((h) => ({ id: h.id, group: !!h.group, arrays: !!h.arrays, pending: h.pending ?? null, building: h.building, gone: h.gone, chunks: [...h.chunks].join(' ') })); })()`;
+  await page.waitForFunction(`__T74.drawnFrames > ${f0 + 5} && __T74.world.idle`); for (let i = 0; i < 40; i++) { const m = await page.evaluate(MISS) as unknown[], f = await page.evaluate('__T74.drawnFrames') as number; if (!m.length || i % 8 === 0 || i === 39) say(`${what}: ${m.length} near fronts missing ${f - f0} frames after the return ${JSON.stringify(m.slice(0, 6))} ${JSON.stringify(await page.evaluate('(() => { const H = __T74.world.heroes, N = H.next; return { next: N ? [N.ids.size, N.frames, __T74.builds.shown(N.set.group)] : null, queued: !!H.nextBuild, put: __T74.builds.skipped, links: __T74.links?.stats?.pending }; })()'))}`); if (!m.length) return; await page.waitForTimeout(4000); }
+  // still not in: which parts of the waiting set does the renderer meet, and which are never ready?
+  say(`${what}: the waiting set's parts [met, ready, drawn count, order]: ${await page.evaluate(async () => { const T = (window as any).__T74, H = T.world.heroes, P = T.renderer._pipelines, is = P.isReady, dir = T.renderer._renderObjectDirect, g = H.next?.set.group; if (!g) return 'none waits';
+    const met = new Map<string, number[]>(), at = (o: any) => { if (o.parent !== g) return null; const k = o.userData.key + (o.name ? `(${o.name})` : ''); let v = met.get(k); if (!v) met.set(k, (v = [0, 0, 0, o.geometry.drawRange.count])); return v; };
+    P.isReady = function (ro: any) { const ok = is.call(P, ro), v = at(ro.object); if (v) { v[1]++; if (ok) v[2]++; } return ok; }; const all = T.renderer._handleObjectFunction === dir; const w = function (this: any, ...a: any[]) { const v = at(a[0]); if (v) v[0]++; return dir.apply(this, a); }; T.renderer._renderObjectDirect = w; if (all) T.renderer._handleObjectFunction = w;
+    const f = T.drawnFrames; while (T.drawnFrames < f + 6) await new Promise((r) => requestAnimationFrame(r)); P.isReady = is; T.renderer._renderObjectDirect = dir; if (all) T.renderer._handleObjectFunction = dir;
+    return JSON.stringify({ whole: g.userData.whole, visible: g.visible, never: g.children.filter((o: any) => o.visible && o.geometry.drawRange.count > 0 && !met.has(o.userData.key + (o.name ? `(${o.name})` : ''))).map((o: any) => o.userData.key), met: Object.fromEntries(met) }); })}`);
+  process.exitCode = 1; };
+await back('return 1'); await back('return 2');
 const ran = await page.evaluate('__T74.backend'); say(`backend ${ran}`); if (ran !== (GPU ? 'webgpu' : 'webgl2')) { say('FAIL: wrong backend'); process.exitCode = 1; }
 await browser.close(); srv.close();

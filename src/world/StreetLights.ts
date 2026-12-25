@@ -23,6 +23,8 @@ import { MERCURY_RGB, SODIUM_RGB, lampUniforms } from '../render/lampLight';
 import { additiveLight } from '../render/additive';
 import { buildLampPole, HEAD_OUT, HEAD_Y } from './streets/poleKit';
 import { PoleSet, poleMatrices } from './streets/poleSet';
+import { FIELDS } from './streets/roadFields';
+import { islandDistance } from './streets/islands';
 
 export const streetLightUniforms = { lightsOn: uniform(0) };
 
@@ -40,9 +42,9 @@ const placed = new WeakMap<StreetRec[], StreetLightPole[]>();
 export function placeStreetLights(streets: StreetRec[]): StreetLightPole[] {
   const had = placed.get(streets); if (had) return had;
   const pts: StreetLightPole[] = [];
-  const segs = streets.filter((s) => !(s as StreetRec & { g?: number }).g).flatMap((s) => Array.from({ length: s.p.length / 2 - 1 }, (_, i) => ({ ax: s.p[2 * i], az: s.p[2 * i + 1], dx: s.p[2 * i + 2] - s.p[2 * i], dz: s.p[2 * i + 3] - s.p[2 * i + 1], h: s.w / 2 })));
+  const segs = [...streets.filter((s) => !(s as StreetRec & { g?: number }).g), ...FIELDS].flatMap((s) => Array.from({ length: s.p.length / 2 - 1 }, (_, i) => ({ ax: s.p[2 * i], az: s.p[2 * i + 1], dx: s.p[2 * i + 2] - s.p[2 * i], dz: s.p[2 * i + 3] - s.p[2 * i + 1], h: s.w / 2 })));
   /** meters to the nearest roadway's edge, below 0 on it; anything past 5 m is 5 */
-  const curb = (x: number, z: number) => { let d = 5; for (const q of segs) { const R = q.h + 5; if (x < Math.min(q.ax, q.ax + q.dx) - R || x > Math.max(q.ax, q.ax + q.dx) + R || z < Math.min(q.az, q.az + q.dz) - R || z > Math.max(q.az, q.az + q.dz) + R) continue; const t = Math.min(1, Math.max(0, ((x - q.ax) * q.dx + (z - q.az) * q.dz) / (q.dx * q.dx + q.dz * q.dz || 1))); d = Math.min(d, Math.hypot(x - q.ax - q.dx * t, z - q.az - q.dz * t) - q.h); } return d; };
+  const edge = (x: number, z: number, list: typeof segs) => { let d = 5; for (const q of list) { const R = q.h + 5; if (x < Math.min(q.ax, q.ax + q.dx) - R || x > Math.max(q.ax, q.ax + q.dx) + R || z < Math.min(q.az, q.az + q.dz) - R || z > Math.max(q.az, q.az + q.dz) + R) continue; const t = Math.min(1, Math.max(0, ((x - q.ax) * q.dx + (z - q.az) * q.dz) / (q.dx * q.dx + q.dz * q.dz || 1))); d = Math.min(d, Math.hypot(x - q.ax - q.dx * t, z - q.az - q.dz * t) - q.h); } return d; }, fields = segs.length - FIELDS.reduce((n, f) => n + f.p.length / 2 - 1, 0), plain = segs.slice(0, fields), road = (x: number, z: number) => edge(x, z, plain), curb = (x: number, z: number) => Math.max(edge(x, z, segs), -islandDistance(x, z));
   for (const s of streets) {
     if (!s.n || (s as StreetRec & { g?: number }).g) continue; // no lamps on the viaduct or in tunnels (Park Ave bug)
     const avenue = AVENUE.test(s.n);
@@ -59,8 +61,11 @@ export function placeStreetLights(streets: StreetRec[]): StreetLightPole[] {
         if (curb(x, z) < 0.25) {
           // out of the crossing and 2.6 m on, past the corner's own signal and sign; free along those meters means it is back at its curb
           const free = (m: number) => curb(x + ux * m, z + uz * m) > 0.45, to = [1, -1].flatMap((g) => { for (let m = 1; m < 24; m += 0.5) if (free(m * g)) return free((m + 2.6) * g) ? [(m + 2.6) * g] : []; return []; }).sort((a, b) => Math.abs(a) - Math.abs(b)).find((m) => pts.every((q) => Math.hypot(q.x - x - ux * m, q.z - z - uz * m) > 4));
-          if (to === undefined) { side = -side; carry = t + spacing - L; continue; } // a street that lies wholly in a wider one's roadway
-          x += ux * to; z += uz * to;
+          // on open asphalt beside its own street (streets/roadFields.ts): straight out to where that ends
+          const out = to === undefined && FIELDS.length && road(x, z) >= 0.25 ? Array.from({ length: 80 }, (_, i) => 0.5 + i * 0.5).find((m) => curb(x + nx * side * m, z + nz * side * m) > 0.5 && pts.every((q) => Math.hypot(q.x - x - nx * side * m, q.z - z - nz * side * m) > 12)) : undefined;
+          if (out !== undefined) { x += nx * side * out; z += nz * side * out; }
+          else if (to === undefined) { side = -side; carry = t + spacing - L; continue; } // a street that lies wholly in a wider one's roadway
+          else { x += ux * to; z += uz * to; }
         }
         // arm points back over the roadway
         pts.push({ x, y: heightAt(x, z) + CURB_HEIGHT, z, yaw: Math.atan2(nx * side, nz * side), sodium });

@@ -1,0 +1,69 @@
+# The Tenderloin's fronts: progress
+
+## Board 1, the Corwin's block (Dec 24): `shots/exteriors/tenderloin/corwin_block.jpg`
+
+Shot in the running game on High, in a local build: engine 654e2fa9, `exteriors_heroes.patch`, this branch's exteriors, and one line in `slice.ts` that
+opens the lobby bay (interiors has been asked for it). The sim runs; only the HUD is hidden.
+
+**Built:** Hotel Corwin (after 1261 Broadway, which really stands there), 1250 Broadway, the old Grand Hotel and the loft beside it, 24 more
+row-kit fronts on W 31st, Broadway and Sixth, painted signs with narrative's names.
+
+**Checked:** no gaps at any detail level in the named buildings, one of 6 cm² in a row front (954, Ultra only). On KIT 1: `exteriorsClosed` and
+`drawnKeys` pass, and so do `heroCut` and `heroSigns` in an engine tree with the fronts patch (111 of 111). WebGPU: 3 pictures, no errors, no lost device.
+The board was shot before KIT 1; two views shot again since look the same.
+
+**For the merge:** `npx tsx tools/interiors/shopsOff.ts 3975` (interiors' tool), in the same merge that brings these fronts in, not before. Shared-file
+changes for the first chat are in `docs/patches/kit_from_tenderloin.patch`, against KIT 1.
+
+**Still wrong**
+1. Weight: 207k to 213k exteriors triangles in the two views shot on KIT 1, with this block and Madison Square in (289k to 296k on the board, which also had Herald Square); 183k to 188k shadow casters against a target of 3k. See the plan.
+2. Interiors' generated shopfronts stand inside my shop windows, so doors and frames show twice. They have the bay table.
+3. The Corwin's smooth stone is lumpy up close; the texture is shared with the other areas.
+4. The Grand's front reads too even: its pavilions need more depth, and its two flat signs (IMPORTERS, TRANSIENT · WEEKLY) crowd the shop signs below.
+5. The neon doesn't blink. The glow material has no per-sign flicker; the light inside Teddy's room does blink.
+6. The street is too clean for the place: no hand trucks, crates or bales yet.
+7. Far buildings on Sixth and north on Broadway are still the game's plain blocks.
+8. Collision and the far view keep the old shapes of 1250 Broadway and the Grand (`ENGINE_REQUEST_MASSING_TENDERLOIN.md`).
+9. Ultra hasn't been looked at. No golden-hour picture on WebGPU.
+
+## Board 2, the opening walk (Dec 24): `shots/exteriors/tenderloin/opening_walk.jpg`
+
+**Built:** Gilsey House, Hotel Breslin, the Johnston and Baudouine buildings, and the row fronts from W 27th to W 31st with the ends of the side
+streets: 58 row buildings and 7 named ones in this area so far.
+
+**Checked:** kit tests pass (closed 2, warm-up 1), no ray gets through the round corners. Hero tests passed 184 of 184 before the last small change to
+the round corners' windows. WebGPU: 2 pictures, no errors, no lost device.
+
+**Still wrong**
+1. Weight on High: 298k to 336k exteriors triangles in these views, without Herald Square in the build; 270k to 305k shadow casters. The loader changes are the first chat's.
+2. Gilsey House is simplified: single wide windows where the real ones are in three parts, and no paired columns.
+3. The Johnston's dome and the Baudouine's temple can hardly be seen from the sidewalk below them.
+4. Shut roll-down gates look blue and blotchy in the shade (shared material).
+5. The Corwin's three notes still stand: lumpy stone, the Grand's front, no blinking neon.
+6. No hand trucks, crates or bales. No Ultra picture.
+
+## Board 3, the whole district (Dec 24): `shots/exteriors/tenderloin/board3.jpg`
+
+**Built:** all fronts of W 27th to W 33rd between Fifth and Seventh except Fifth Avenue's own (exteriors 6). On KIT 1.2.
+- Gilsey House after its 1970s photograph (LP-1039): paired columns, three-part windows. It stays very dark because the photograph shows it so.
+- Three setback towers of the 1920s in place of 39 stacked blocks; building 4043, which touches no street, in brick.
+- Behind the Corwin's door stands its own lobby. Hotel, church and union-hall doors show an entrance hall, never shelves (`tests/tenderloinDoors.test.ts`).
+- Narrative's painted ads: Kodger Color, Unanimous Cigars, Fumbels. Steel freight doors on 23 and more fronts, with loading bays for sim.
+- Faults found and closed: the game's old wall showing through 43 filler walls, slits of sky at corners, wall ads buried in the brick.
+
+**Weight on High:** 143k to 248k exteriors triangles a view (limit 300k), casters 37k to 41k (limit 3k as first written; KIT 1.2's light casters). One picture
+read 426k, the same view 220k and 222k in other runs: probably the old and new merged set together for a moment, not proven.
+
+**Checked:** hero tests 662, closed 3, doors 1, draw keys 1, old walls 1, all passing. `tests/heraldClosed.test.ts` fails here because Herald Square is not switched on in this
+branch. WebGPU: 2 pictures, no errors, no lost device. They need `buildbudget=0` on this machine: with the budget on, 148 of 149 fronts were still waiting after three
+minutes and 21 frames, and the picture shows the old blocks. How long that takes on a real graphics card has not been measured.
+
+**Still wrong**
+1. Eye level is still thin for the first 300 meters. Added after the board: bells and mail slots beside entrance halls, pasted bills on blank walls and some piers
+   (`eyeLevel.ts`, 58k triangles for the whole district). Missing: a newsstand (asked of streets) and fuller wholesalers' windows (rattan, wigs, notions; interiors'
+   goods). Streets' cartons and flowers are not in this build.
+2. The three towers and most row fronts are the kit's grammar over measured outlines, not portraits; no photographs of them have been looked at.
+3. Fifth Avenue's old generic blocks stand in the views east until exteriors 6's fronts are merged.
+4. A plain brown box stands on the W 28th St sidewalk (`w28`); it is not a front, its owner is not known yet.
+5. 58 of 313 heights disagree with the laser survey; 21 are listed for engine.
+6. No Ultra picture, no rain picture.

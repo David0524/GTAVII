@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { decodeChannel, encodeChannel } from '../src/render/gi/codec';
 import { groundAt, groundCode, groundOf, packGround, unpackGround, fromDiff, toDiff, encodeLayer, encodeSky, LAYER_BYTES, packBits, probeCount, SKY_BYTES, sunBlend, type GiHeader } from '../src/render/gi/format';
-import { BACK, atlasOf, relight, sampleAtlas, spread, writeGround, type GiLight, type GiRecords } from '../src/render/gi/relight';
+import { BACK, atlasOf, pack, relight, unpackE, sampleAtlas, spread, writeGround, type GiLight, type GiRecords } from '../src/render/gi/relight';
 import { buildBvh, Tracer } from '../tools/gi/bvh';
 import { makeTable, surfelLookup } from '../tools/gi/surfels';
 
@@ -93,4 +93,11 @@ test('grids stand on the ground: heights survive the file to 1/16 m, the texture
 test('relight reports the sun share a cloud can take: none at night, all of it with the sky off, in between by day', () => {
   const h = H(), at = atlasOf(h.grids), go = (o: Partial<GiLight>) => relight(h, flat(h), at, L(o), new Uint8Array(at.width * at.height * at.depth * 4));
   assert.equal(go({}), 0); near(go({ sky: [0, 0, 0], sun: [3, 3, 3] }), 1, 1e-6); near(go({ sun: [3, 3, 3] }), 0.3 / (0.6 + 0.3), 0.02);
+});
+test('one curvature for three colours: the dim underside keeps its colour, the bright top takes the error', () => {
+  // blue sky from above, a little warm light from below: up 0.7/0.8/0.95, down 0.10/0.10/0.10, sides without curvature of their own
+  const up = [0.7, 0.8, 0.95], down = [0.1, 0.1, 0.1], a = [0.33, 0.4, 0.42], b = Array(9).fill(0), C = [0, 0, 0], t = Array(12).fill(0);
+  for (let e = 0; e < 3; e++) { b[e * 3 + 1] = (up[e] - down[e]) / 2; C[e] = ((up[e] + down[e]) / 2 - a[e]) * 1.5; }
+  pack(a, b, C, 0, 0.5, t); const q = t.map((v) => Math.floor(v) / 255), U = unpackE(q, [0, 1, 0]), D = unpackE(q, [0, -1, 0]);
+  near(D[0] / D[2], 1, 0.12); near(U[0] / U[2], 0.7 / 0.95, 0.08);
 });
