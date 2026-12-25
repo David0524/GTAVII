@@ -27,7 +27,7 @@ for (const c of world.chunks as { key: string; i: number; j: number }[]) {
       const kinds = home ? ['trashcan', 'trashcan', 'bags', 'trashcan', 'bags', 'bundles'] : loft ? ['cartons', 'cartons', 'bundles', 'bags', 'crates', 'trashcan'] : ['trashcan', 'bags', 'cartons', 'bags', 'crates', 'bundles', 'cartons'];
       for (let s = 2 + R() * 6; s < L - 1.5; s += (quiet ? 24 : 9) + R() * (quiet ? 40 : 17)) {
         // out from the wall to the curb
-        let w = 0; const wx = x0 + ux * s, wz = z0 + uz * s; for (let t = 1; t < 9; t += 0.1) if (road(wx + nx * t, wz + nz * t)[0] > 0) { w = t; break; } if (w < 2.9) { R(); continue; }
+        let w = 0; const wx = x0 + ux * s, wz = z0 + uz * s; for (let t = 1; t < 17; t += 0.1) if (road(wx + nx * t, wz + nz * t)[0] > 0) { w = t; break; } if (w < 2.9) { R(); continue; }
         const [, tx, tz] = road(wx + nx * w, wz + nz * w); if (Math.abs(tx * ux + tz * uz) < 0.85) continue;
         const count = 1 + Math.floor(R() * R() * 6.5); let at = 0;
         for (let i = 0; i < count; i++) {
@@ -40,7 +40,7 @@ for (const c of world.chunks as { key: string; i: number; j: number }[]) {
   }
 }
 // where sim saw people stuck behind it (24 Dec)
-const AWAY = [[-276.99, -715.81], [-277.22, -716.74], [-277.72, -717.68], [-267.69, -694.36]], /* the Flatiron's picture is taken here (exteriors 1) */ OPEN = [[-28.8, -60], [-28.8, -74]], clear = out.filter((q) => onWalk(q[1], q[2]) && !OPEN.some(([x, z]) => Math.hypot(q[1] - x, q[2] - z) < 3.6) && !AWAY.some(([x, z]) => Math.hypot(q[1] - x, q[2] - z) < 0.3));
+const AWAY = [[-276.99, -715.81], [-277.22, -716.74], [-277.72, -717.68], [-267.69, -694.36]], /* the Flatiron's picture is taken here (exteriors 1) */ OPEN = [[-28.8, -60], [-28.8, -74], [-28.6, -83.5]], clear = out.filter((q) => onWalk(q[1], q[2]) && !OPEN.some(([x, z]) => Math.hypot(q[1] - x, q[2] - z) < 3.6) && !AWAY.some(([x, z]) => Math.hypot(q[1] - x, q[2] - z) < 0.3));
 // two walls can share a stretch of curb: keep the first
 const seen = new Map<string, [number, number, number][]>(), keep = clear.filter(([t, x, z]) => { const f = FOOT[t], a = Math.floor(x / 2), b = Math.floor(z / 2); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const [p, q, g] of seen.get(`${a + i},${b + j}`) ?? []) if (Math.hypot(p - x, q - z) < f + g) return false; const k = `${a},${b}`; (seen.get(k) ?? seen.set(k, []).get(k)!).push([x, z, f]); return true; });
 fs.writeFileSync('public/data/curbtrash.json', JSON.stringify(keep));

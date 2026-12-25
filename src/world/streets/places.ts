@@ -6,11 +6,15 @@
  *   worn     a big paved field in x0..x1, z0..z1: squares poured again in another gray, cracks filled with tar, old gum everywhere, butts, a truck's tracks
  *   stains   spills and trodden gum round a point, thick in the middle, `n` of them within rx by rz
  */
-export type Place = { kind: 'worn'; x0: number; z0: number; x1: number; z1: number; /** 1 a plaza; 2 to 3 a block nobody sweeps: more papers and gum, spills all along, no trucks */ filth?: number } | { kind: 'damp'; ax: number; az: number; bx: number; bz: number; w: number; n: number } | { kind: 'foot'; x: number; z: number; r: number } | { kind: 'line'; ax: number; az: number; bx: number; bz: number } | { kind: 'stains'; x: number; z: number; rx: number; rz: number; n: number };
+export type Place = /** private ground laid in slabs of its own: a ring x, z, …; slab size, reflectance; the border course along the lot line */ { kind: 'slabs'; ring: number[]; step: number; tone: number; border: number[] } | { kind: 'worn'; x0: number; z0: number; x1: number; z1: number; /** 1 a plaza; 2 to 3 a block nobody sweeps: more papers and gum, spills all along, no trucks */ filth?: number } | { kind: 'damp'; ax: number; az: number; bx: number; bz: number; w: number; n: number } | { kind: 'foot'; x: number; z: number; r: number } | { kind: 'line'; ax: number; az: number; bx: number; bz: number } | { kind: 'stains'; x: number; z: number; rx: number; rz: number; n: number };
 /** x0, x1, z0, z1: the Garden's ticket booths and program stands */
 export const KEEP: [number, number, number, number][] = [[-797, -794, -811, -807], [-783.5, -781, -811, -807], [-797, -794, -682, -678], [-783.5, -781, -682, -678], [-792.4, -791, -814.3, -813.8], [-786.6, -785.2, -675, -674.5]];
 /** Madison Square Garden (exteriors 2, 24 Dec): the drum, its two marquees and the sawhorses before them */
 export const PLACES: Place[] = [
+  // 1411 Broadway (1968), W 39th to W 40th: a bare plaza on both avenues, big dark slabs square to the building, not to the slanted street. SEEN: the zoning plan and a photograph
+  // of about 1990 (docs/refs/streets.md). The beds, trees, kiosk and statues on today's map came from 1984 on
+  { kind: 'slabs', ring: [-529.6, -1375.8, -524.6, -1375.8, -508.2, -1315.8, -529.9, -1315.8], step: 1.52, tone: 0.17, border: [-524.6, -1375.8, -508.2, -1315.8] },
+  { kind: 'slabs', ring: [-592.4, -1375.9, -578.9, -1375.9, -578.9, -1315.9, -592.4, -1315.9], step: 1.52, tone: 0.17, border: [-592.4, -1315.9, -592.4, -1375.9] },
   { kind: 'worn', x0: -866, z0: -818.5, x1: -618, z1: -806 }, { kind: 'worn', x0: -866, z0: -682, x1: -618, z1: -671.5 }, { kind: 'worn', x0: -718, z0: -806, x1: -692, z1: -682 }, { kind: 'worn', x0: -636, z0: -806, x1: -616, z1: -682 },
   { kind: 'foot', x: -788.8, z: -744.4, r: 64.4 },
   { kind: 'stains', x: -788.8, z: -813, rx: 24, rz: 10, n: 150 }, { kind: 'stains', x: -788.8, z: -675.6, rx: 20, rz: 7, n: 110 },

@@ -62,6 +62,8 @@ export function deliveryRate(minute: number): number {
   if (minute >= 19 * 60 && minute < 21 * 60 + 30) return 0.04;
   return 0;
 }
+/** nobody unloading anywhere near: on a working day there's always one somewhere */
+export function noDeliveries(S: SimCore): boolean { return list(S).length === 0; }
 export function deliveryCap(S: SimCore): number { return S.maxVehicles <= 110 ? 3 : 8; }
 
 const tmp = [0, 0, 0, 0];
@@ -107,7 +109,7 @@ export function tryDelivery(S: SimCore, v: Vehicle, L: Link): boolean {
   for (const i of storefronts(S, L.owner)) {
     if (S.spotOwner[i] >= 0) continue;
     const q = net.g.spots[i];
-    if (hyp(q.x - v.x, q.z - v.z) > 80) continue;
+    if (hyp(q.x - v.x, q.z - v.z) > 80 || hyp(q.x - S.focus.x, q.z - S.focus.z) > S.ringV[1]) continue; // (further out it's removed before it gets there)
     const pr = projectOnPolyQ(L.pts, q.x, q.z), s = pr.s;
     if (s < v.s + 20 || s > v.s + 70 || s < 15 || s > len - 18) continue;
     // kerb side, across the parking lane: +lat (placeVehicle's sign) from the lane's centre line
@@ -152,8 +154,9 @@ function release(S: SimCore, d: Delivery, i: number) {
   list(S).splice(i, 1);
 }
 function freeDriver(S: SimCore, p: Ped) {
-  p.deliverV = undefined; p.roadLeg = false; p.carry = undefined; p.carryUntil = undefined;
+  const road = p.onRoad; p.deliverV = undefined; p.roadLeg = false; p.carry = undefined; p.carryUntil = undefined;
   if (p.alive && (p.state === 'free' || p.state === 'deliver')) { // (abandoned mid-trip: back to the sidewalk, on foot)
+    if (road) { p.roadLeg = true; p.speed = 2.4; } // (still out in the road: quickly, and drivers see him there. stepFree ends it on the sidewalk)
     p.state = 'free'; p.tx = p.kx ?? p.x; p.tz = p.kz ?? p.z; p.then = 'attach'; p.toEdge = p.edge; p.toS = projectOnPolyQ(S.net.g.walkEdges[p.edge].pts, p.tx, p.tz).s;
   }
 }
@@ -190,7 +193,7 @@ export function stepDeliveries(S: SimCore, dt: number) {
       waypoints(S, d);
       const camD = hyp(v.x - S.focus.x, v.z - S.focus.z);
       let driverArch = driverArchOf.get(S); if (driverArch === undefined) { driverArch = S.reg.list.find((a) => a.def.id === 'npc.delivery_driver') ?? null; driverArchOf.set(S, driverArch); }
-      const p = camD < DRIVER_R && driverArch && S.peds.length < S.maxPeds + 4 ? spawnPedNear(S, d.tgx, d.tgz, driverArch, 25) : null;
+      const p = camD < DRIVER_R && driverArch && S.peds.length < S.maxPeds + 10 ? spawnPedNear(S, d.tgx, d.tgz, driverArch, 25) : null;
       if (!p) { d.phase = 9; v.dwell = Math.min(v.dwell, 30 + S.rng.next() * 60); continue; }
       p.x = p.px = d.tgx; p.z = p.pz = d.tgz; p.y = 0; p.onRoad = true; p.speed = 1.0 + S.rng.next() * 0.2;
       p.deliverV = v.id; p.kx = d.kx; p.kz = d.kz; p.carry = DRIVER_CARRY.loaded; p.carryUntil = Infinity; // (not a shopping bag: it doesn't run out)
@@ -208,6 +211,15 @@ export function stepDeliveries(S: SimCore, dt: number) {
   }
 }
 
+/** traffic.ts: an ambulance is stuck behind the truck. The driver drops what he's doing, runs to the cab and pulls off. False: no driver at work here. */
+export function hurryDriver(S: SimCore, v: Vehicle): boolean {
+  const d = list(S).find((r) => r.v === v); if (!d || !d.ped || (d.phase !== 2 && d.phase !== 3)) return false;
+  const p = d.ped; if (p.speed > 2) return true; // (on his way)
+  p.speed = 2.6; d.trips = 0; p.timer = 0;
+  if (d.leg === 0 && p.onRoad || d.leg === 3) { d.leg = 4; d.phase = 3; p.carry = undefined; goTo(p, d.cx, d.cz, true); }
+  else if (d.leg === 1 || d.leg === 0) { d.leg = 2; p.carry = DRIVER_CARRY.empty; goTo(p, d.kx, d.kz, false); }
+  return true;
+}
 /** stepFree reached a way point (then === 'deliver') */
 export function driverArrived(S: SimCore, p: Ped) {
   const d = list(S).find((r) => r.ped === p); if (!d) { p.deliverV = undefined; p.roadLeg = false; p.state = 'free'; p.then = 'attach'; p.tx = p.x; p.tz = p.z; p.toEdge = p.edge; p.toS = p.s; return; }

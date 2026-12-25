@@ -4,14 +4,14 @@
  *          are hazier than roofs. Its mean colour and level are Atmosphere's (scene.fog.color); by the angle to the sun it goes from
  *          `away` (cool, dim) to `toward` (warm, bright), both read from the sky photographs of the hour (tools/textures/skyRim.py).
  *   mist   a knee-high layer over warm wet asphalt, only in the first minutes after rain.
- * No pass, no varying (it works from the view position three's own fog already reads). The far edge of the world still closes at 3800 m.
+ * No pass; High and Medium work per pixel from the view position three's own fog already reads, Low per vertex. The far edge of the world still closes at 3800 m.
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import * as THREE from 'three/webgpu';
 import { flashLight, shelfK } from './flash';
 import { FOG_PARKS } from '../world/air';
 import { sunTint } from '../world/skyModel';
-import { Fn, If, abs, cameraPosition, cameraWorldMatrix, dot, float, fog, max, min, mix, mx_noise_float, normalize, positionView, select, smoothstep, uniform, vec3, vec4 } from 'three/tsl';
+import { Fn, If, abs, cameraPosition, cameraWorldMatrix, dot, float, fog, max, min, mix, mx_noise_float, normalize, positionView, select, smoothstep, uniform, varying, vec3, vec4 } from 'three/tsl';
 
 const color = uniform(new THREE.Color()), thick = uniform(2.2e-4), sun = uniform(new THREE.Vector3(1, 0, 0)), away = uniform(new THREE.Color(1, 1, 1)), toward = uniform(new THREE.Color(1, 1, 1)), aloft = uniform(1), shaded = uniform(0), sunView = uniform(new THREE.Vector3(1, 0, 0)), mist = uniform(0), floor = uniform(0), parkK = uniform(0), eyeUp = uniform(1.7), parkBox = uniform(new THREE.Vector4(0, -269, 126, -47)), time = uniform(0);
 /** the haze thins to 1/e of its street part over this height, metres */
@@ -28,16 +28,18 @@ export const hazeTint = (d: any, dist: any = null): any => {
 export const lightLeft: { node: any } = { node: null };
 /** once, before anything is compiled. `ground` false (Low): no dawn fog and no mist in the shaders at all */
 export function attachHaze(scene: THREE.Scene, ground = true): void {
-  if (!ground) { // Low: the same haze without its fall with height, from what is at hand in view space: no matrix, no second exponential
-    const V: any = positionView, d2: any = dot(V, V), dist: any = d2.sqrt().toVar(), far: any = d2.div(2700 * 2700), far2: any = far.mul(far), left: any = dist.mul(thick as any).add(far2.mul(far2)).negate().exp().toVar(); // (the 8th power closes the far end)
-    const s: any = dot(V, sunView as any).div(max(dist, 1e-3)).mul(0.5).add(0.5), s2: any = s.mul(s); lightLeft.node = left;
-    (scene as any).fogNode = fog(vec3(color as any).mul(mix(vec3(away as any), vec3(toward as any), s2.mul(s2))), left.oneMinus()); return;
+  if (!ground) { // Low: the same haze without its fall with height, worked out at the corners of each surface: a pixel only mixes it in.
+    // (over the length of a wall or a street tile the haze grows as good as evenly; the far closure is the 8th power of the distance)
+    const V: any = positionView, d2: any = dot(V, V), dist: any = d2.sqrt(), far: any = d2.div(2700 * 2700), far2: any = far.mul(far), left: any = dist.mul(thick as any).add(far2.mul(far2)).negate().exp();
+    const s: any = dot(V, sunView as any).div(max(dist, 1e-3)).mul(0.5).add(0.5), s2: any = s.mul(s);
+    const all: any = varying(vec4(vec3(color as any).mul(mix(vec3(away as any), vec3(toward as any), s2.mul(s2))), left), 'v_haze'); lightLeft.node = all.a;
+    (scene as any).fogNode = fog(all.rgb, all.a.oneMinus()); return;
   }
   const V: any = positionView, dist: any = V.length().toVar(), D: any = cameraWorldMatrix.mul(vec4(V, 0)).xyz.div(max(dist, 1e-3)).toVar(), y: any = D.y.mul(dist).add(cameraPosition.y).sub(floor as any);
   const air: any = max(float(1).sub(dist.mul(thick as any).mul(mix(aloft as any, float(1), max(y.add(eyeUp as any), 0).div(-2 * FALL).exp())).negate().exp()), smoothstep(2600, 3800, dist));
-  const low: any = !ground ? float(0) : (mist as any).mul(y.max(0).div(-0.7).exp()).mul(float(1).sub(min(dist, float(1.4).div(max(abs(D.y), 1e-3))).div(-45).exp())); // (from above the way through it is short)
+  const low: any = (mist as any).mul(y.max(0).div(-0.7).exp()).mul(float(1).sub(min(dist, float(1.4).div(max(abs(D.y), 1e-3))).div(-45).exp())); // (from above the way through it is short)
   // ground fog lies in the nearest park: the way through it, thinning with height (three samples), whatever stands behind
-  const bank: any = !ground ? float(1) : Fn(() => {
+  const bank: any = Fn(() => {
     const thru: any = float(1).toVar();
     If((parkK as any).greaterThan(0.001), () => {
       const E: any = cameraPosition, inv = (v: any): any => float(1).div(select(abs(v).lessThan(1e-4), float(1e-4), v)), B: any = parkBox;

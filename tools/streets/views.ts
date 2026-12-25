@@ -25,6 +25,15 @@ export const VIEWS: Record<string, { at: V3; to: V3 }> = {
   can_23: { at: [-91.7, 1.55, -43.0], to: [-93.9, 0.45, -40.5] },        // an ash can at the curb, W 23rd
   cartons_23: { at: [-86.6, 1.55, -43.2], to: [-84.5, 0.3, -40.5] },     // cartons put out, W 23rd
   stand_bway: { at: [-236.2, 1.7, -655], to: [-232.6, 1.1, -646.5] },  // the newsstand on Broadway below W 31st
+  pershing: { at: [270.5, 1.7, -1458], to: [277.5, 3.5, -1530] },         // Park Avenue's west side road beside the viaduct, from E 41st to Grand Central
+  vanderbilt: { at: [213.2, 1.7, -1551], to: [220.6, 2.5, -1610] },      // Vanderbilt Avenue from E 42nd
+  stand_open: { at: [-230.5, 1.65, -648.9], to: [-232.6, 1.3, -646.6] }, // its open side, from the shop fronts
+  vander_drive: { at: [221.5, 1.5, -1552], to: [220, 1.4, -1610] },      // driving up Vanderbilt
+  pershing_n: { at: [298, 1.5, -1549], to: [298.6, 1.2, -1480] },         // down the east side road from E 42nd
+  corwin_e: { at: [-279, 1.7, -672.9], to: [-263, 0.2, -673.2] },       // out of the Corwin's door, toward Broadway
+  corwin_w: { at: [-285.5, 1.7, -672.9], to: [-302, 0.2, -673.2] },     // the same, toward Sixth
+  plaza_1411: { at: [-511.5, 1.7, -1319], to: [-524, 0.4, -1340] },     // 1411 Broadway's plaza from its corner on W 39th
+  bway_31: { at: [-240, 1.7, -650], to: [-215, 0.6, -590] },         // down Broadway from W 31st, along the straight curb
   worth_south: { at: [-31, 1.7, -153], to: [-6, 6, -40] },           // from Worth Square south over the crossing to the Flatiron
   park_west: { at: [6, 1.7, -119], to: [-22, 4, -60] },              // the same from the park's west walk
   msg_north: { at: [-806, 1.7, -827.5], to: [-788, 1.2, -809] },      // Madison Square Garden's plaza, before the 33rd Street marquee

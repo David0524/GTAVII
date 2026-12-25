@@ -89,7 +89,7 @@ import { groundSkyView } from './render/GroundMaterial';
 import { wetU, WetMap } from './render/wetness';
 import { weather, updateWeather, saveWeather, loadWeather, weatherParams, type WeatherSave } from './world/weather';
 import { Rain } from './world/Rain';
-import { wetWall } from './render/wetSurfaces';
+import { evenRain, updateWetSurfaces, wetWall } from './render/wetSurfaces';
 import { RainShelter } from './render/RainShelter';
 import { StreetGlow } from './render/streetGlow';
 import { Steam } from './render/Steam';
@@ -156,6 +156,7 @@ async function main() {
   const tier = pickTier({ url: params.get('quality'), preset: presetSetting, coarse, gatesFail: facts ? ultraGates(facts) : null, cached: facts && params.get('tierbench') !== '1' ? loadVerdict(tierKey) : null });
   if (params.get('tierbench') === '1' && tier.name === 'ultra') tier.bench = true; // ?tierbench=1: re-run the benchmark
   const quality = { ...PRESETS[tier.name] };
+  evenRain.on = params.has('wetlite') ? params.get('wetlite') !== '0' : quality.name === 'low'; // before any material is made
   // 9.4 gate (Low textures): exteriors' facade sets, the PBR material sets (2D and MaterialLibrary arrays) and vegetation's
   // maps load their 512 files at 256 on Low; sign lettering stays 512 (set before any load starts)
   if (quality.name === 'low' && params.get('texcap') !== '0') setTextureCap(256, ['textures/exteriors/', 'textures/materials/', 'textures/streets/cover_', 'vegetation/'], ['textures/exteriors/signs/']);
@@ -281,7 +282,7 @@ async function main() {
   { const d = params.get('wetdark')?.split(',').map(Number); if (d && d.length === 2 && d.every((v) => v > 0 && v <= 1)) wetU.dark.value.set(d[0], d[1]); }
   const lampSpots = new LampSpots(scene, streetLights.userData.lamps, Number(params.get('lampspots') ?? LAMP_SPOT_BUDGET[quality.name as keyof typeof LAMP_SPOT_BUDGET] ?? 0));
   wetWall(world.buildingMat, { drink: 0.52, gloss: 0.15, runs: false }); // before the lamps: their light on it darkens too
-  for (const m of [world.groundMat, world.streetDecalMat, world.buildingMat, world.propMat]) applyLampLight(m as unknown as THREE.MeshStandardNodeMaterial, m === world.propMat ? vertexColor() : undefined);
+  for (const m of [world.groundMat, world.groundDry, world.streetDecalMat, world.buildingMat, world.propMat]) applyLampLight(m as unknown as THREE.MeshStandardNodeMaterial, m === world.propMat ? vertexColor() : undefined);
   // exteriors hero-block hook (oversight 9.4): the slice's hero buildings replace their shells on every tier, at the
   // tier's LOD (Ultra 0, High/Medium 1, Low 2), plus the slice's road dressing; ?heroes=0 keeps the plain shells
   // interiors 9.4 (fba7a6f8): the shop-window goods atlas and street strip at 512 on Low / phones. Set here, before the
@@ -308,7 +309,7 @@ async function main() {
     const xh = world.heroes;
     // the flower market's drawn heads and leaves are streets' own material; everything else is exteriors'
     let flora: Promise<THREE.Material> | null = null, iron: Promise<THREE.Material> | null = null; // painted and galvanized metal too: its rust is streets' own
-    void furniture.useKits({ lod: xh.lod, material: (k) => (k === FLORA ? (flora ??= floraMaterial(renderer, quality.name as never)) : k === 'paint' ? (iron ??= Promise.resolve(ironPaint())) : xh.material(k)), materialWith: (k, f) => xh.materialWith(k, f) }).then((r) => {
+    void furniture.useKits({ lod: xh.lod, close: params.has('nearprops') ? Number(params.get('nearprops')) || 0 : undefined /* ?nearprops=<m>: how close High draws the full model of street furniture; 0 as before 24 December */, material: (k) => (k === FLORA ? (flora ??= floraMaterial(renderer, quality.name as never)) : k === 'paint' ? (iron ??= Promise.resolve(ironPaint())) : xh.material(k)), materialWith: (k, f) => xh.materialWith(k, f) }).then((r) => {
       if (!r) return;
       loadReport.mark(`prop kits: ${r.types.length} types, ${r.draws} draws, ${r.tris} tris per set`);
       // their programs (instanced, per material) in the shared warm passes: one piece in each draw
@@ -1025,6 +1026,8 @@ async function main() {
   // lifted black, the p98~0.9 roll-off), leaving ACES + sRGB. The default is unchanged until the user decides
   if (params.get('lookgrade') === '0') postUniforms.gradeAmount.value = 0;
   // ?look=hdr (agx tone curve) | hdr-neutral: the whole period look off (render/look.ts); switchable live: __T74.setLook
+  /** an object's programs for the frame's own render context, built away from the frame */
+  const compileInFrame = (o: THREE.Object3D): Promise<unknown> => { if (postfx) return postfx.compileForFrame(renderer, o, camera, scene); const v = o.visible; o.visible = true; try { return (renderer as unknown as { compileAsync(o: THREE.Object3D, c: THREE.Camera, s?: THREE.Scene): Promise<void> }).compileAsync(o, camera, scene).catch(() => undefined); } finally { o.visible = v; } };
   const setLook = (n: LookName) => { if (postfx) applyLook(n, postfx, atmosphere); };
   if (isLook(params.get('look'))) setLook(params.get('look') as LookName);
   // ?bench=1: on-device A/B of each cost suspect (see engine/debug/Bench.ts); results go into the perf report
@@ -1848,6 +1851,8 @@ async function main() {
       if (storm.flash > 0) { const c = wetU.sky.value as THREE.Color, f = storm.flash * 0.8; c.r += 0.78 * f; c.g += 0.86 * f; c.b += f; } // drops, steam and the street's own sheen catch it
       if (wet > 0) { wetU.time.value = (wetU.time.value + dt) % 600; }
       wetMap.update(camera.position.x, camera.position.z, frameCount < 2); // the dry ground reads it too
+      updateWetSurfaces(wet);
+      world.ground.update(world.root, scene, wet, atmosphere.overcast, frameCount < 2, (o) => compileInFrame(o));
       if (wet > 0 && frameCount > 1) shelter.update(renderer, camera.position, (x, z, r) => world.stamp(x, z, r));
       if (wet > 0 && wetU.ssr.value > 0) streetGlow.update(dt, camera, storefronts.list, lightsOnLevel, light.lightsOn);
       rain.update(rainOutside, wetU.sky.value as THREE.Color, 0.8);

@@ -113,6 +113,12 @@ Cartons (`cartonKit.ts`): stencils drawn as strokes on the board as it is folded
 A newsstand on Broadway below W 31st.
 High drew the middle model of every piece of furniture even at arm's length; it now draws the full one within 12 m (`KIT_CLOSE`), Ultra within 24 m as before, Low never.
 
+Newsstand covers (`covers` in `papers.py`): narrative's 12 take the places of Ballpark, Stargazer, Rod & Creel, Home & Hearth, Car & Road, TV Glued, True Precinct,
+Gadgets, Money Talk, City Living, Screen Gossip and Atoms & You when they arrive; the other 12 stay. No people on any of them.
+Newsstand: bills pasted on the back and sides (some torn), the city's permit plate, front pages and magazine covers printed from the game's own pictures
+(`tools/exteriors/papers.py`), stacks turned to the customer, a lamp whose light falls on what hangs there after dusk. Same texture size, no new draw.
+Cost of High's full models, street furniture at four crossings: 0 to 2,062 triangles more, no draw more (`furnitureCost.ts`; `?nearprops=0` turns it off).
+
 ## Tools
 
 `tools/streets/shots.ts` real game pictures (WebGL2, `--gpu` WebGPU) · `lab-shot.ts` a look at the ground in seconds, not a game picture · `albedo.ts`

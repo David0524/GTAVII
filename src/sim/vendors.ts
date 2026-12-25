@@ -16,7 +16,7 @@
  *    Simulation.vendorCommand / vendorNotice. Adults only.
  */
 import { inWindow, parseTime, type ArchetypeRt } from './archetypes';
-import { sampleAt, hyp } from './geom';
+import { sampleAt, hyp, projectOnPoly } from './geom';
 import { SpotKind, WalkKind } from './laneFormat';
 import type { SimCore, Ped } from './state';
 import { SPOT_FURNITURE } from './state';
@@ -24,6 +24,7 @@ import { despawnPed, spawnPedNear } from './peds';
 
 /** vendors that are always at one place (oversight's Madison Square slice): nearest spot of that kind within r m */
 const PINS: { x: number; z: number; r: number; spot: SpotKind; kind: VendorKind }[] = [
+  { x: -347, z: -1244, r: 6, spot: SpotKind.Storefront, kind: 'hot_dog' }, // W 38th & 6th, NW corner (gameplay: side_hat_wind's hat lands on it)
   { x: 25, z: -32, r: 45, spot: SpotKind.Subway, kind: 'newsstand' }, // 23rd St BMT, Broadway / 5th Ave / 23rd
   { x: 1.3, z: -17.8, r: 6, spot: SpotKind.Storefront, kind: 'shoeshine' }, // the Flatiron's prow, by the cigar store (regulars.ts: reg.shine_prow)
 ];
@@ -182,6 +183,14 @@ export class Vendors {
     return this.pins.has(spot);
   }
 
+  /** nobody sets up where people couldn't get by behind him: on a narrow side street the cart and the vendor filled the whole strip, and the corner behind them jammed */
+  private roomToPass(spot: number, k: VendorKind): boolean {
+    const def = VENDOR_KINDS[k]; if (k === 'monte' || k === 'newsstand' || def.kerbside) return true; // (a game that folds up; a fixed stand; a van in the parking lane)
+    const net = this.S.net, e = net.g.spots[spot].edge, E = net.g.walkEdges[e]; if (!E) return true;
+    const pathOff = Math.max(1.0, Math.min(2.4, net.g.roads[E.owner].sidewalk * 0.42)), kl = Math.max(0, pathOff - 0.8); // (as in create)
+    return (E.side > 0 ? net.walkHi[e] : -net.walkLo[e]) + kl - 1 - 0.3 >= 0.6;
+  }
+
   private scan() {
     const S = this.S, f = S.focus, g = S.net.g, R = S.ringP[1];
     // drop vendors far away (they carry on off-screen; we just stop simulating them)
@@ -190,7 +199,7 @@ export class Vendors {
     for (let i = 0; i < g.spots.length; i++) {
       const sp = g.spots[i];
       if (Math.abs(sp.x - f.x) > R || Math.abs(sp.z - f.z) > R || hyp(sp.x - f.x, sp.z - f.z) > R) continue;
-      const k = this.kindFor(i); if (!k) continue;
+      const k = this.kindFor(i); if (!k || !this.roomToPass(i, k)) continue;
       const id = `vendor:${i}`;
       const cl = this.closed.get(i);
       if (cl !== undefined && S.t < cl) continue;
@@ -431,6 +440,16 @@ export class Vendors {
     });
   }
 
+  /** Straight there along the pavement? (one sidewalk can bend round a building's corner: they'd walk through it) */
+  private straightTo(q: Ped, to: [number, number]): boolean {
+    const net = this.S.net, E = net.g.walkEdges[q.edge];
+    for (const k of [0.25, 0.5, 0.75]) {
+      const x = q.x + (to[0] - q.x) * k, z = q.z + (to[1] - q.z) * k, pr = projectOnPoly(E.pts, x, z), wall = pr.side === E.side;
+      if (wall && pr.d > (E.side > 0 ? net.walkHi[q.edge] : -net.walkLo[q.edge]) + 0.25) return false;
+    }
+    return true;
+  }
+
   /** Ambient passers-by join queues (lunch and dawn rushes); monte draws a small crowd. */
   private customers(dt: number) {
     const S = this.S, h = S.minute / 60;
@@ -445,6 +464,7 @@ export class Vendors {
         if (!q || !q.alive || q.vendor || q.goal || q.cop2 || q.state !== 'walk' || (q.buyCd ?? 0) > S.t || q.onRoad || q.edge !== v.edge) return; // same stretch of sidewalk (no cutting corners)
         if (!['walker', 'commuter', 'loiterer', 'worker'].includes(q.arch.behaviour)) return;
         if (!S.rng.chance(v.def.pull * rush * dt * 2)) return;
+        if (!this.straightTo(q, this.queueSlot(v, v.queue.length))) return;
         q.buyCd = S.t + 300; q.vendor = v.id;
         v.queue.push(q);
         const [x, z] = this.queueSlot(v, v.queue.length - 1);

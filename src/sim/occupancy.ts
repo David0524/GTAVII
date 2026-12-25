@@ -19,6 +19,8 @@
  * looking); staff with `walk` make rounds (a nurse visiting the bays) and come back.
  */
 import { empty } from './geom';
+import type { OtherGun } from './react';
+import { roomArchetype, roomFraction } from './districts';
 
 export type OccPose = 'stand' | 'sit' | 'lie' | 'lean' | 'queue';
 /** One slot in world space. yaw: FACING = (sin yaw, cos yaw), the interiors convention. */
@@ -40,6 +42,7 @@ export interface OccupantView {
   booth: boolean;
   /** seated: seat height above y (y stays the floor: the seated clip's root) */
   seat?: number;
+  /** just startled: an upper-body flinch for 0.6 s */ startled?: boolean;
 }
 export type OccTier = 'low' | 'medium' | 'high';
 export const OCC_BUDGET: Record<OccTier, number> = { low: 10, medium: 20, high: 40 };
@@ -47,15 +50,29 @@ export const OCC_BUDGET: Record<OccTier, number> = { low: 10, medium: 20, high: 
 /** what a traveller holds (characters' carry ids; a suitcase id is asked of characters: the briefcase stands in) */
 const TRAVELER_BAGS = ['briefcase', 'newspaper', 'briefcase', ''];
 const ID_BASE = 0x40000000; // (street peds count up from 1: no clash)
+/** counted in content/district_life.json `rooms` */
+const NEW_ROLES = ['customer_wait', 'npc.gc_commuter', 'npc.gc_redcap', 'info_clerk', 'shoeshine', 'penn_porter', 'hotel_guest', 'banquet_guest', 'bellhop', 'vendor', 'elevator_starter'];
 /** roles with no staff_/public_/resident_ prefix that are still generic people (older interiors roles) */
 const GENERIC = new Set(['shopkeeper', 'barber', 'customer_chair', 'customer', 'soda_jerk', 'resident', 'clerk', 'bartender', 'waiter', 'cook', 'patron', 'diner',
   // the Madison Square slice (interiors' madison.ts): the Toy Center lobby's guard and its passing buyers / commuters,
   // the cigar store's browsers at the magazine rack
   'guard', 'commuter', 'browser', 'buyer', 'visitor',
   // Penn concourse (interiors' M09 slots): travellers on the benches and in the LIRR line, the ticket clerks serving it
-  'traveler', 'ticket_clerk']);
+  'traveler', 'ticket_clerk', 'sleeper',
+  // the ordinary shops, lobbies and halls (interiors 42e2ead2): who works there...
+  'counterman', 'beautician', 'waitress', 'desk_clerk', 'salesman', 'cashier', 'concession', 'cobbler', 'tailor', 'attendant', 'rack_man',
+  'cigar_stand', 'doorman', 'starter', 'dispatcher', 'mechanic', 'priest', 'speaker', 'trainer',
+  // ...and who comes in (named people, nick_desk, eleni_desk, augustus_kitt, stay out: story characters)
+  'customer_counter', 'customer_booth', 'parishioner', 'moviegoer', 'pool_player', 'member', 'guest_lounge', 'boxer', 'lobby_wait',
+  // betting parlour, subway booth, garment shop, stoops and roofs (interiors 9d8b0f4c). (bondsman and the carmen_ slots: story characters)
+  'mutuel_clerk', 'token_clerk', 'lobby_desk', 'cutter', 'receiving_clerk', 'bettor', 'resident_stoop', 'waiting', 'messenger', 'pigeon_keeper', 'sunbather',
+  // the Feld loft's sewing floor (interiors 0eb50053): some 20 of 23 machines worked, a presser beside the cutter
+  'garment_worker', 'presser',
+  // Grand Central, Penn, the barber shops, the Pennsylvania's ballroom, the tower on Fifth (interiors 2, c56d2d61c): hours and
+  // numbers are narrative's (districts.ts)
+  ...NEW_ROLES]);
 /** generic roles that are the public (filled by the hour), not staff (always there on shift) */
-const GENERIC_PUBLIC = /customer|patron|diner|commuter|browser|buyer|visitor|traveler/;
+const GENERIC_PUBLIC = /customer|patron|diner|commuter|browser|buyer|visitor|traveler|sleeper|parishioner|moviegoer|pool_player|member|guest_lounge|boxer|lobby_wait|bettor|resident_stoop|waiting|messenger|pigeon_keeper|sunbather|garment_worker|hotel_guest|banquet_guest/; // (sewing machine operators: counted by the budget, a few machines empty)
 /** never people: vehicles, the ambulance at the kerb (gameplay/sim traffic places those) */
 const NOT_PEOPLE = /^(vehicle_|ambulance)/;
 /** words that would describe a child: such a role is never filled (adults only) */
@@ -72,7 +89,19 @@ const hhmm = (s: string) => { const [h, m] = s.split(':').map(Number); return h 
 /** Opening hours for roles the slot gives none: a cinema's house staff work its showings; the round-the-clock places
  *  (precinct, ER, hotel desk) are staffed all night. */
 const DEFAULT_HOURS: [RegExp, [string, string]][] = [
-  [/^staff_(cashier|concession|usher|projectionist)$/, ['12:00', '01:00']],
+  [/^(staff_)?(cashier|concession|usher|projectionist|moviegoer)$/, ['12:00', '01:00']],
+  [/^(beautician|salesman|cobbler|tailor)$/, ['08:00', '19:00']],
+  [/^(starter|cigar_stand|lobby_wait|mechanic)$/, ['07:00', '19:00']],
+  [/^(trainer|boxer)$/, ['10:00', '21:00']],
+  [/^(rack_man|pool_player)$/, ['11:00', '03:00']],
+  [/^(priest|parishioner)$/, ['06:30', '20:00']],
+  [/^(cutter|receiving_clerk)$/, ['08:00', '18:00']],
+  [/^(garment_worker|presser)$/, ['08:00', '17:30']],
+  [/^(lobby_desk|messenger)$/, ['07:00', '19:00']],
+  [/^(bettor|mutuel_clerk|resident_stoop)$/, ['10:00', '23:00']],
+  [/^pigeon_keeper$/, ['06:00', '10:00']],
+  [/^sunbather$/, ['11:00', '16:00']], // (and never in the rain: `wet`)
+  [/^(speaker|member)$/, ['18:30', '22:00']], // (the local's evening meeting)
 ];
 export const hoursOf = (s: OccSlot): [string, string] | undefined => s.hours ?? DEFAULT_HOURS.find(([re]) => re.test(s.role))?.[1];
 export function inHours(hours: [string, string] | undefined, minute: number): boolean {
@@ -113,8 +142,9 @@ const isStaff = (role: string) => /^staff_/.test(role) || GENERIC_RESIDENT.test(
  * the evening, 30% at 4 am; the bank queue 55% at lunch and 70% on a Friday (payday), 30% otherwise; the precinct busiest
  * at night; the cinema by its showings; bars in the evening.
  */
-export function fillFraction(role: string, minute: number, weekday: number): number {
+export function fillFraction(role: string, minute: number, weekday: number, interior?: string): number {
   const h = (((minute % 1440) + 1440) % 1440) / 60, night = h >= 20 || h < 4;
+  if (NEW_ROLES.includes(role) || (role === 'commuter' && interior === 'interior.penn_station_concourse')) { const f = roomFraction(role, minute, weekday, interior); if (f !== undefined) return f; }
   switch (role) {
     case 'public_patient_waiting': return h < 6 ? 0.3 : h < 12 ? 0.4 : h < 18 ? 0.5 : h < 24 ? 0.65 : 0.4; // (evenings: the peak, never every chair)
     case 'public_patient_bed': return 0.65;
@@ -133,14 +163,28 @@ export function fillFraction(role: string, minute: number, weekday: number): num
     case 'commuter': case 'buyer': case 'visitor': return h >= 11.5 && h < 14 ? 0.5 : h >= 9 && h < 18 ? 0.35 : 0.1;
     // Penn's waiting room by the hour: rush hours busy, late night a few seated and sleeping (22:40 in M09), never empty
     case 'traveler': return h >= 7 && h < 9.5 || h >= 16.5 && h < 19 ? 0.65 : h >= 6 && h < 22 ? 0.45 : 0.3;
+    case 'sleeper': return 1; // (Penn's waiting-row benches, the slot's own hours 23:00-05:30: oversight's brief has them there every night)
     case 'public_audience': return h >= 19 ? 0.35 : h >= 17 ? 0.2 : h >= 13 ? 0.12 : h < 1 ? 0.15 : 0;
+    case 'customer_counter': return h >= 11.5 && h < 14 ? 0.65 : h >= 7 && h < 9.5 || h >= 17 && h < 23 ? 0.5 : h >= 6 ? 0.3 : 0.12;
+    case 'customer_booth': return h >= 11.5 && h < 14 || h >= 18 && h < 21 ? 0.6 : h >= 7 ? 0.35 : 0.1;
+    case 'pool_player': return h >= 19 || h < 1 ? 0.55 : h >= 15 ? 0.4 : 0.2;
+    case 'boxer': return h >= 16 ? 0.7 : 0.4;
+    case 'member': return 0.65;
+    case 'parishioner': return weekday === 0 && h >= 8 && h < 12.5 ? 0.7 : 0.12; // (Sunday Mass; otherwise one or two in the pews)
+    case 'pigeon_keeper': return 0.7;
+    case 'resident_stoop': return h >= 17 ? 0.6 : 0.35;
+    case 'moviegoer': return h >= 19 ? 0.4 : 0.2;
+    case 'garment_worker': return 0.87; // (piecework: nearly every machine, the shift's own hours)
+    case 'guest_lounge': return h >= 7 && h < 23 ? 0.4 : 0.1;
     default: return 0.4;
   }
 }
 /** Adult archetype for a role: uniformed police roles wear the beat cop's uniform; everyone else gets an
  *  occupant archetype the crowd renderer can give its own templates ('npc.occupant.<role>'), general clothes until it does. */
 export function archetypeFor(role: string): string {
+  if (NEW_ROLES.includes(role)) return roomArchetype(role) ?? `npc.occupant.${role}`;
   if (role === 'traveler') return 'npc.commuter'; // (interiors: the commuter with luggage)
+  if (role === 'sleeper') return 'npc.loiterer'; // (stretched out on a bench overnight: the worn street clothes)
   if (/^staff_(desk_sergeant|officer_desk|holding_guard|property_clerk)$/.test(role)) return 'npc.beat_cop';
   return `npc.occupant.${role}`;
 }
@@ -153,14 +197,18 @@ interface Person {
   via?: [number, number];
   /** queue: the order place they're at now (shuffles down as the head is served); -1 = at a window */
   order: number; window?: string; shown: boolean; leaveWhenHidden: boolean;
+  /** a scare (a shot, a gun, a punch): its beat, when it ends, what it's from; running for the door */
+  scare: '' | 'flinch' | 'down' | 'up' | 'hit' | 'stare' | 'back' | 'help'; scareT: number; sx: number; sz: number; run: boolean; startT: number; nerve: number; /** went up to two who were fighting: not again before this */ helpT: number;
 }
 interface Line { id: string; places: OccSlot[]; servers: OccSlot[]; t: number; busy: Map<string, number>; target: number }
-interface Hero { id: string; exits: { x: number; z: number }[]; slots: OccSlot[]; byId: Map<string, OccSlot>; people: Map<string, Person>; lines: Map<string, Line>; hourKey: number }
+interface Hero { id: string; exits: { x: number; z: number }[]; slots: OccSlot[]; byId: Map<string, OccSlot>; people: Map<string, Person>; lines: Map<string, Line>; hourKey: number; /** nobody new, and the lines stand still, until then */ quietT: number; /** a fight in here: blows in the last while, when the last one landed, who has called for help */ blows: number; blowT: number; called: boolean }
 
 export class InteriorOccupancy {
   private heroes = new Map<string, Hero>();
   private t = 0;
   tier: OccTier = 'low';
+  /** it's raining: nobody sunbathes */
+  wet = false;
   readonly views: OccupantView[] = [];
   constructor(private seed: number) {}
 
@@ -171,10 +219,131 @@ export class InteriorOccupancy {
     const lines = new Map<string, Line>();
     for (const s of slots) if (s.line) { const L: Line = lines.get(s.line) ?? { id: s.line, places: [], servers: [], t: 0, busy: new Map(), target: 0 }; L.places.push(s); lines.set(s.line, L); }
     for (const L of lines.values()) { L.places.sort((a, b) => (a.order ?? 0) - (b.order ?? 0)); L.servers = slots.filter((s) => s.serves === L.id); }
-    this.heroes.set(interior, { id: interior, exits, slots, byId, people: new Map(), lines, hourKey: -1 });
+    this.heroes.set(interior, { id: interior, exits, slots, byId, people: new Map(), lines, hourKey: -1, quietT: -1, blows: 0, blowT: -1e9, called: false });
   }
   /** A named resident's slot now (see residentSlot), in the hero's world-space slots; null if not shown or out. */
   residentAt(interior: string, role: string, minute: number): OccSlot | null { const H = this.heroes.get(interior); return H ? residentSlot(H.slots, role, minute) : null; }
+  // ------------------------------------------------------------------ people react (react.ts is the street's half)
+  /** someone ran out of a street door (x, z), away from (fx, fz) */
+  onFled: ((x: number, z: number, fx: number, fz: number, archetype: string) => void) | null = null;
+  /** `pedReacts` for audio and narrative */
+  onReact: ((id: number, act: string, cause: string, x: number, z: number, archetype: string) => void) | null = null;
+  private gun = { drawn: false, aiming: false, yaw: 0 };
+  readonly reacted = { flinched: 0, ran: 0, hid: 0, froze: 0, hit: 0, stared: 0, helped: 0, called: 0 };
+  /** guns in other people's hands (react.ts keeps the list) */
+  others: ReadonlyMap<string, OtherGun> | null = null;
+  /** is (x, z) in one of the rooms shown: within reach of someone's place there, on that floor? */
+  inside(x: number, z: number, y?: number): boolean {
+    for (const H of this.heroes.values()) for (const s of H.slots) if (Math.hypot(s.x - x, s.z - z) < 5 && (y === undefined || Math.abs(s.y - y) < 2.5)) return true;
+    return false;
+  }
+  private fright(p: Person, scare: Person['scare'], secs: number, x: number, z: number) { p.scare = scare; p.scareT = this.t + secs; p.sx = x; p.sz = z; p.speed = 0; if (scare !== 'back') p.via = undefined; }
+  private face(p: Person) { p.yaw = Math.atan2(-(p.sx - p.x), -(p.sz - p.z)); }
+  /** A shot at (x, z): everyone in the building who hears it starts, then hides, freezes or runs for the street. */
+  shot(x: number, z: number, y: number | undefined, inside: boolean) {
+    for (const H of this.heroes.values()) {
+      let heard = false, screams = 0;
+      for (const p of H.people.values()) {
+        const d = Math.hypot(p.x - x, p.z - z) + (y === undefined ? 0 : Math.abs(p.y - y) * 2); if (d > (inside ? 60 : 30)) continue;
+        heard = true; if (this.t - p.startT > 0.8) { p.startT = this.t; this.reacted.flinched++; }
+        if (p.slot.pose === 'lie') continue;
+        if (p.run) continue;
+        if (p.scare === 'down' || p.scare === 'up') { p.scareT += 4; continue; }
+        if (p.nerve < 0.45 && screams < 2 && p.shown && d < 25) { screams++; this.onReact?.(p.id, 'scream', 'shot', p.x, p.z, archetypeFor(p.slot.role)); }
+        this.fright(p, inside ? 'flinch' : 'stare', inside ? 0.35 + 0.4 * u01(hash(p.variant, Math.floor(this.t * 5))) : 2 + 3 * p.nerve, x, z);
+      }
+      if (heard && inside) H.quietT = this.t + 100;
+    }
+  }
+  /** One of them was hit by someone at (x, z). */
+  punch(id: number, x: number, z: number): boolean {
+    for (const H of this.heroes.values()) for (const p of H.people.values()) if (p.id === id) {
+      this.reacted.hit++; p.startT = this.t; this.fright(p, 'hit', 2.2, x, z); this.face(p); H.quietT = Math.max(H.quietT, this.t + 40);
+      this.onReact?.(p.id, p.nerve > 0.5 ? 'shout' : 'gasp', 'punch', p.x, p.z, archetypeFor(p.slot.role));
+      this.fight(x, z, p.y, p.x, p.z, p.id);
+      return true;
+    }
+    return false;
+  }
+  /**
+   * A blow landed: (x, z) is where one of the two stands, (x2, z2) the other. Everyone near looks up; the timid ones close by
+   * get out of the way or out of the door, more of them with every blow; the steadiest one standing goes up to the two and
+   * talks; whoever runs the place calls for help at the second blow.
+   */
+  fight(x: number, z: number, y: number | undefined, x2 = x, z2 = z, victim = -1) {
+    const mx = (x + x2) / 2, mz = (z + z2) / 2;
+    for (const H of this.heroes.values()) {
+      let near = false, shouted = false, help: Person | null = null, hb = 0.55, staff: Person | null = null, sd = 25;
+      for (const q of H.people.values()) {
+        const d = Math.hypot(q.x - mx, q.z - mz); if (q.id === victim || d > 25 || (y !== undefined && Math.abs(q.y - y) > 2)) continue;
+        near = true; if (q.slot.pose === 'lie' || q.run || q.leaveWhenHidden) continue;
+        if (isStaff(q.slot.role) && d < sd && q.scare !== 'down' && q.scare !== 'up') { sd = d; staff = q; }
+        if (d > 12) continue;
+        if (d < 5) q.startT = this.t;
+        if (q.scare === 'stare') { q.scareT = Math.max(q.scareT, this.t + 2 + 2 * q.nerve); q.sx = mx; q.sz = mz; }
+        else if (q.scare) continue;
+        else { this.reacted.stared++; this.fright(q, 'stare', 3 + 5 * q.nerve, mx, mz); if (!shouted && q.nerve > 0.5 && this.t - H.blowT > 4) { shouted = true; this.onReact?.(q.id, 'shout', 'punch', q.x, q.z, archetypeFor(q.slot.role)); } }
+        // too close: those with little nerve go, the first blow frightens the few, the fourth all but the bold
+        if (d < 6 && q.nerve < 0.15 + 0.12 * Math.min(4, H.blows) && !isStaff(q.slot.role) && this.exitFrom(H, q, mx, mz)) { this.reacted.ran++; q.scare = ''; q.sx = mx; q.sz = mz; this.leave(H, q); q.run = true; continue; }
+        if (d > 1.6 && d < 7 && q.slot.pose !== 'sit' && !q.slot.booth && !(isStaff(q.slot.role) && q.slot.serves) && this.t > q.helpT && q.nerve > hb) { hb = q.nerve; help = q; }
+      }
+      if (!near) continue;
+      H.blows = this.t - H.blowT > 25 ? 1 : H.blows + 1; if (H.blows === 1) H.called = false; H.blowT = this.t; H.quietT = Math.max(H.quietT, this.t + 40);
+      const h = help as Person | null, s = staff as Person | null;
+      if (h && ![...H.people.values()].some((q) => q.scare === 'help')) {
+        const d = Math.hypot(h.x - mx, h.z - mz), k = 1.25 / d; h.helpT = this.t + 40; this.reacted.helped++;
+        this.fright(h, 'help', d / 1.4 + 6, mx, mz); h.tx = mx + (h.x - mx) * k; h.tz = mz + (h.z - mz) * k; h.ty = h.y; h.next = undefined;
+      }
+      if (s && H.blows >= 2 && !H.called) { H.called = true; this.reacted.called++; this.onReact?.(s.id, 'callHelp', 'punch', s.x, s.z, archetypeFor(s.slot.role)); }
+    }
+  }
+  /** is there a street door to run to that isn't past the trouble? */
+  private exitFrom(H: Hero, p: Person, x: number, z: number): boolean { return H.exits.some((e) => Math.hypot(e.x - p.x, e.z - p.z) < 22 && Math.hypot(e.x - x, e.z - z) > 3); }
+  setGun(drawn: boolean, aiming: boolean, yaw?: number) { this.gun.drawn = drawn; this.gun.aiming = aiming; if (Number.isFinite(yaw)) this.gun.yaw = yaw!; }
+  private gunStep(H: Hero, gun: { aiming: boolean; yaw: number }, cam: { x: number; y?: number; z: number } | null) {
+    if (!cam) return; const fx = -Math.sin(gun.yaw), fz = -Math.cos(gun.yaw);
+    for (const p of H.people.values()) {
+      if (p.run || p.slot.pose === 'lie' || (cam.y !== undefined && Math.abs(cam.y - p.y) > 3.5)) continue;
+      const dx = p.x - cam.x, dz = p.z - cam.z, d = Math.hypot(dx, dz); if (d > 16 || d < 0.2) continue;
+      const aimed = gun.aiming && (dx * fx + dz * fz) / d > (d < 4 ? 0.9 : 0.98);
+      if (aimed && p.scare === 'up') { p.scareT = Math.max(p.scareT, this.t + 1.5); continue; }
+      if (p.scare) continue;
+      const sees = (Math.sin(p.yaw) * dx + Math.cos(p.yaw) * dz) / d > 0; if (!aimed && !sees) continue;
+      if (H.quietT < this.t + 40) H.quietT = this.t + 60;
+      p.startT = this.t; this.reacted.froze++; this.fright(p, 'up', aimed ? 3 : 1.5 + 2 * u01(hash(p.variant, 31)), cam.x, cam.z); this.face(p); this.onReact?.(p.id, 'gasp', 'gun', p.x, p.z, archetypeFor(p.slot.role));
+    }
+  }
+  /** True while they're busy being scared (no rounds, no queue). */
+  private scared(H: Hero, p: Person, dt: number): boolean {
+    p.speed = 0;
+    if (this.t < p.scareT) {
+      if (p.scare === 'help') { // up to the two of them, a hand out, and talks
+        const dx = (p.tx ?? p.x) - p.x, dz = (p.tz ?? p.z) - p.z, d = Math.hypot(dx, dz);
+        if (d > 0.08) { const st = Math.min(d, 1.4 * dt); p.x += dx / d * st; p.z += dz / d * st; p.yaw = Math.atan2(-dx, -dz); p.speed = 1.4; p.state = 'walk'; }
+        else { p.tx = p.tz = undefined; this.face(p); p.state = 'act:argue'; }
+        return true;
+      }
+      if (p.scare === 'flinch') p.state = 'act:flinch';
+      else if (p.scare === 'down') p.state = 'act:cower';
+      else if (p.scare === 'up') { p.state = 'act:hands_up'; this.face(p); }
+      else if (p.scare === 'hit') p.state = p.scareT - this.t > 1.7 ? 'act:hit' : 'act:hold_face';
+      else { p.state = p.slot.pose === 'sit' ? poseState(p.slot) : 'act:stare'; if (p.slot.pose !== 'sit') this.face(p); }
+      return true;
+    }
+    const was = p.scare; p.scare = '';
+    if (was === 'help') p.tx = p.tz = undefined;
+    if (was === 'stare' || was === 'help') { this.back(p); return false; }
+    const near = this.exitFrom(H, p, p.sx, p.sz), staff = isStaff(p.slot.role);
+    // whoever runs the place gets down behind it; the rest make for the street if there's a door near and the gun isn't in it
+    if (was !== 'down' && was !== 'hit' && (staff || !near || (p.nerve < 0.35 && Math.hypot(p.x - p.sx, p.z - p.sz) > 3))) { this.reacted.hid++; this.fright(p, 'down', (staff ? 14 : 8) + 14 * u01(hash(p.variant, 41)), p.sx, p.sz); return true; }
+    if (near && (!staff || was === 'hit')) { this.reacted.ran++; this.leave(H, p); p.run = true; return false; }
+    this.back(p); void dt; return false;
+  }
+  /** back to what they were at */
+  private back(p: Person) {
+    p.state = p.order >= 0 ? 'queue' : poseState(p.slot);
+    if (p.tx === undefined && p.order < 0 && !p.window) { p.yaw = p.slot.yaw + Math.PI; p.tx = p.slot.x; p.tz = p.slot.z; p.ty = p.slot.y; p.next = 'home'; }
+  }
   /** Its rooms streamed out: everyone inside goes. */
   hide(interior: string) { this.heroes.delete(interior); }
   shown(): string[] { return [...this.heroes.keys()]; }
@@ -188,14 +357,16 @@ export class InteriorOccupancy {
     empty(this.views);
     for (const H of this.heroes.values()) {
       const hourKey = Math.floor(minute / 60);
-      if (hourKey !== H.hourKey) { H.hourKey = hourKey; this.refill(H, minute, weekday, cam); }
-      this.stepLines(H, dt, cam);
-      for (const p of H.people.values()) this.move(H, p, dt, cam);
+      if (hourKey !== H.hourKey && this.t > H.quietT) { H.hourKey = hourKey; this.refill(H, minute, weekday, cam); }
+      if (this.t > H.quietT) this.stepLines(H, dt, cam);
+      if (this.gun.drawn) this.gunStep(H, this.gun, cam);
+      if (this.others) for (const o of this.others.values()) this.gunStep(H, o, o);
+      for (const p of H.people.values()) if (!p.scare || !this.scared(H, p, dt)) this.move(H, p, dt, cam);
       this.pick(H, cam);
       for (const p of H.people.values()) if (p.shown) {
         const s = p.slot;
         this.views.push({ id: p.id, archetype: archetypeFor(s.role), variant: p.variant, x: p.x, y: p.y, z: p.z, yaw: p.yaw, speed: p.speed, state: p.state, carry: s.role === 'traveler' ? TRAVELER_BAGS[strHash(s.id) % TRAVELER_BAGS.length] : '',
-          interior: H.id, slot: s.id, role: s.role, pose: s.pose ?? 'stand', tag: s.tag ?? '', booth: !!s.booth, order: p.order, seat: s.seat });
+          interior: H.id, slot: s.id, role: s.role, pose: s.pose ?? 'stand', tag: s.tag ?? '', booth: !!s.booth, order: p.order, seat: s.seat, startled: this.t - p.startT < 0.6 });
       }
     }
   }
@@ -209,16 +380,21 @@ export class InteriorOccupancy {
     // staff and generic people first (servers decide whether a line is open)
     for (const s of H.slots) {
       if (!isPersonRole(s.role) || s.line) continue;
-      if (!inHours(hoursOf(s), minute)) continue;
+      if (!inHours(hoursOf(s), minute) || (this.wet && s.role === 'sunbather')) continue;
+      if (isStaff(s.role) && NEW_ROLES.includes(s.role) && u01(hash(sh(s), shift + 7)) >= fillFraction(s.role, minute, weekday, H.id)) continue; // (as many windows open, porters about, as the hour wants)
       if (isStaff(s.role)) { want.set(s.id, hash(sh(s), shift) & 0xffffff); continue; }
       if (s.role === 'public_relative') continue; // (after the beds)
-      if (u01(hash(sh(s), hourKey * 7 + 1)) < fillFraction(s.role, minute, weekday)) want.set(s.id, hash(sh(s), hourKey) & 0xffffff);
+      if (u01(hash(sh(s), hourKey * 7 + 1)) < fillFraction(s.role, minute, weekday, H.id)) want.set(s.id, hash(sh(s), hourKey) & 0xffffff);
     }
     // relatives stand beside occupied beds only (relative k is laid beside bed k)
     for (const s of H.slots) if (s.role === 'public_relative' && inHours(hoursOf(s), minute)) {
       const k = s.id.slice(s.id.lastIndexOf(':') + 1), bed = s.id.replace(/public_relative:\d+$/, `public_patient_bed:${k}`);
-      if ((!H.byId.has(bed) || want.has(bed)) && u01(hash(sh(s), hourKey * 7 + 1)) < fillFraction(s.role, minute, weekday)) want.set(s.id, hash(sh(s), hourKey) & 0xffffff);
+      if ((!H.byId.has(bed) || want.has(bed)) && u01(hash(sh(s), hourKey * 7 + 1)) < fillFraction(s.role, minute, weekday, H.id)) want.set(s.id, hash(sh(s), hourKey) & 0xffffff);
     }
+    // two slots on one spot (8 rooming houses have the stoop's on the desk clerk's): one person, whoever works there first
+    { const kept: OccSlot[] = [];
+      for (const staff of [true, false]) for (const s of H.slots) { if (!want.has(s.id) || isStaff(s.role) !== staff) continue;
+        if (kept.some((q) => Math.abs(q.y - s.y) < 1 && Math.hypot(q.x - s.x, q.z - s.z) < 0.35)) want.delete(s.id); else kept.push(s); } }
     // queues keep their own people across the hour (they move up and get served): the hour sets how long the line
     // should be, newcomers join at the back out of sight; a line with no server on duty empties
     for (const L of H.lines.values()) {
@@ -242,7 +418,7 @@ export class InteriorOccupancy {
     }
   }
   private person(s: OccSlot, variant: number): Person {
-    const p: Person = { id: ID_BASE + (strHash(s.id) % 0x3fffffff), slot: s, variant, x: s.x, y: s.y, z: s.z, yaw: s.yaw + Math.PI, speed: 0, state: poseState(s), dwell: 10 + 25 * u01(hash(variant, 3)), order: s.order ?? -1, shown: false, leaveWhenHidden: false };
+    const p: Person = { id: ID_BASE + (strHash(s.id) % 0x3fffffff), slot: s, variant, x: s.x, y: s.y, z: s.z, yaw: s.yaw + Math.PI, speed: 0, state: poseState(s), dwell: 10 + 25 * u01(hash(variant, 3)), order: s.order ?? -1, shown: false, leaveWhenHidden: false, scare: '', scareT: 0, sx: 0, sz: 0, run: false, helpT: -1e9, startT: -1e9, nerve: u01(hash(variant, 17)) };
     return p;
   }
 
@@ -309,7 +485,7 @@ export class InteriorOccupancy {
     if (p.leaveWhenHidden && (!cam || !visible(p, cam))) { for (const [k, q] of H.people) if (q === p) H.people.delete(k); return; }
     if (p.tx !== undefined && p.tz !== undefined) {
       const gx = p.via ? p.via[0] : p.tx, gz = p.via ? p.via[1] : p.tz;
-      const dx = gx - p.x, dz = gz - p.z, d = Math.hypot(dx, dz), v = p.next === 'slot' ? 0.7 : 1.1;
+      const dx = gx - p.x, dz = gz - p.z, d = Math.hypot(dx, dz), v = p.run ? 3.6 : p.next === 'slot' ? 0.7 : 1.1;
       if (p.via && d < 0.15) { p.via = undefined; return; }
       if (d > 0.05) {
         let mx = dx / d, mz = dz / d, lat = 0, blocked = false;
@@ -321,16 +497,16 @@ export class InteriorOccupancy {
           if (r > R || r < 1e-3) continue;
           const ahead = rx * mx + rz * mz, side = rx * -mz + rz * mx;
           if (ahead > -0.1) lat -= Math.sign(side || (p.id < q.id ? 1 : -1)) * (R - r) * 2.2;
-          if (ahead > 0 && ahead < 0.5 && Math.abs(side) < 0.3 && Math.hypot(gx - q.x, gz - q.z) < 0.45) blocked = true;
+          if (!p.run && ahead > 0 && ahead < 0.5 && Math.abs(side) < 0.3 && Math.hypot(gx - q.x, gz - q.z) < 0.45) blocked = true;
         }
         if (blocked) { p.speed = 0; p.state = 'idle'; return; }
         const nx = mx - mz * lat, nz = mz + mx * lat, nl = Math.hypot(nx, nz) || 1; mx = nx / nl; mz = nz / nl;
         const st = Math.min(d, v * dt); p.x += mx * st; p.z += mz * st; p.y = p.ty ?? p.y;
-        p.yaw = Math.atan2(-mx, -mz); p.speed = v; p.state = 'walk'; return;
+        p.yaw = Math.atan2(-mx, -mz); p.speed = v; p.state = p.run ? 'flee' : 'walk'; return;
       }
       p.x = p.tx; p.z = p.tz; p.tx = p.tz = undefined; p.speed = 0;
       const s = p.slot;
-      if (p.next === 'out') { for (const [k, q] of H.people) if (q === p) H.people.delete(k); return; }
+      if (p.next === 'out') { if (p.run) this.onFled?.(p.x, p.z, p.sx, p.sz, archetypeFor(s.role)); for (const [k, q] of H.people) if (q === p) H.people.delete(k); return; }
       if (p.next === 'served') { const w = H.byId.get(p.window!); if (w) p.yaw = w.yaw; p.state = 'idle'; const L = H.lines.get(s.line!); if (L) L.busy.set(p.window!, this.t + 60 + 120 * u01(hash(p.variant, Math.floor(this.t)))); }
       else if (p.next === 'slot') { const pl = H.lines.get(s.line!)?.places[p.order]; p.yaw = (pl?.yaw ?? s.yaw) + Math.PI; p.state = 'queue'; }
       else if (p.next === 'dwell') { p.state = 'idle'; p.dwell = 8 + 12 * u01(hash(p.variant, Math.floor(this.t))); }
@@ -373,7 +549,9 @@ export class InteriorOccupancy {
       if (cam && cam.dx !== undefined && cam.dz !== undefined && d > 0.5 && ((p.x - cam.x) * cam.dx + (p.z - cam.z) * cam.dz) / d < 0.2) d *= 1.8; // behind or beside the camera
       if (pr === 3) d += 8;
       if (p.shown) d *= 0.85; // (hysteresis: no swapping as the camera turns)
-      score.set(p, pr === 1 ? -1e6 + d : d);
+      // (whoever runs the place, where the slot gives no priority: a pool hall's rack man before its twentieth player)
+      const keeper = p.slot.prio === undefined && GENERIC.has(p.slot.role) && isStaff(p.slot.role);
+      score.set(p, pr === 1 ? -1e6 + d : keeper ? -1e5 + d : d);
     }
     // a queue reads from its head: nobody at place k is shown without the places before it
     const byLine = new Map<string, Person[]>();

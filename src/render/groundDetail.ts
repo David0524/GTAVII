@@ -16,7 +16,7 @@ export const ASPHALT_OPEN = 0, ASPHALT_TIGHT = 1, CONCRETE = 2, BLOCK = 3, FEATU
 /** meters a repeat, by surface layer */
 export const LAYER_TILE = [1.1, 1.3, 1.25, 2.35];
 
-export function groundDetail() {
+export function groundDetail(lite = false) {
   const data = new Uint8Array(4 * GROUND_LAYERS.length).fill(128); for (const l of [FEATURES]) data.fill(0, l * 4, l * 4 + 4);
   const blank = new THREE.DataArrayTexture(data, 1, 1, GROUND_LAYERS.length); blank.needsUpdate = true; blank.name = 'groundDetail:blank';
   const made: { value: THREE.Texture }[] = [], ready = uniform(0);
@@ -25,7 +25,7 @@ export function groundDetail() {
     sample(uvNode: any, layer: any): any { const t = (texture(blank, uvNode) as any).depth(layer); made.push(t); return t; },
     async load(renderer: THREE.Renderer, quality: QualityName) {
       const layers = await Promise.all(GROUND_LAYERS.map((id) => loadTexture(renderer, `textures/streets/${id}`, { quality, upload: false })));
-      const a = assembleArray(layers); a.colorSpace = THREE.NoColorSpace; a.name = `groundDetail[${layers.length}]`; a.anisotropy = quality === 'low' ? 2 : 8;
+      const a = assembleArray(layers); a.colorSpace = THREE.NoColorSpace; a.name = `groundDetail[${layers.length}]`; a.anisotropy = lite ? 1 : quality === 'low' ? 2 : 8; // each step doubles every read of it
       if (!(typeof location !== 'undefined' && location.search.includes('keepcpu'))) {
         a.onUpdate = () => { (a as THREE.CompressedTexture).mipmaps = [] as never; a.onUpdate = null; };
         for (const t of layers) { (t as THREE.CompressedTexture).mipmaps = [] as never; t.dispose(); }

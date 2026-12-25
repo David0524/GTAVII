@@ -30,6 +30,7 @@ Source of truth for the sim workstream (brief: `docs/briefs/SIM_BRIEF.md`). Read
 | Parked cars on every kerb | **Done**: `parkedCars(x, z, r)` (static, rule-aware, deterministic per place and day); traffic uses only the gaps; test asserts no vehicle ever touches a parked car |
 | Street graph queries | `nearestIntersections(x, z, radius, max?)`: real junctions (2+ named streets) nearest first, with street names, signal flag and approach yaws (gameplay chokepoints) |
 | Wildlife: pigeons and rats | **Done (first pass)**: `sim.wildlife: WildlifeView[]`, flocks/swarms near the focus only (LOD), driven by `npc.pigeon_flock` / `npc.rat_swarm` (behaviour `critter`) |
+| Mission agents: quarry, tail, pursuer, driver (`startAgent`, `agentStates`, `stopAgent`) | **First pass**: on foot and by car; see the last section |
 | Debug view `?sim=1` (`src/sim/debug/SimDebugView.ts`), one guarded line in `src/main.ts` | **Done** |
 | Headless 10-minute deterministic test (`npm run test:sim`) | **Passing** (report: `docs/sim_test_report.json`) |
 | Playwright screenshots (`npm run build && npm run shots:sim -- --webgl`) | **Done** (`shots/sim/`) |
@@ -2204,6 +2205,8 @@ Synthetic check: the M09 layout's slot counts, 60 s of occupancy at each time.
 
 Diners and browsers keep the default 40% fill within their hours.
 
+**Sleepers** (interiors 4cdf42c1): the role 'sleeper' (pose 'lie', tag 'sleeper', 23:00–05:30) fills every night on the two waiting-row benches (interiors made them prio 1, b032c1e5: both always there, Low included; it was 60%), wearing the loiterer's worn street clothes. At 03:00 the check shows 1 sleeper on Low and 2 on High. At 23:40 on Low the 10-person budget is used up first, so the bench stays empty.
+
 - The occupancy test and seeds 1974, 7 and 23 PASS.
 
 **vs GTA V / VI / RDR2:** RDR2's station waiting rooms seat a few travellers with luggage at night and a crowd in the day. GTA V's interiors are mostly empty. Penn now does the RDR2 thing, filled by the hour.
@@ -2220,20 +2223,686 @@ Oversight: extras froze in cutscenes (engine ran sim.update only in 'play'); eng
   - Nobody spawns on them.
 - **lens** `{ax, az, bx, bz, half}[]`: the camera corridor as capsules.
   - Ambient walkers in it leave at the start, and nobody spawns or steps out of a shop into it.
-  - Walkers turn back 3 m short of it.
+  - Walkers never about-turn in a frame (oversight: that's the robotic tell). Checking every metre up to 5 m ahead, a walker who meets the corridor:
+    - with a corner before it and a way on from there that stays out of the shot, walks on and takes that way (chooseNext weighs shot-bound ways at −50);
+    - otherwise stops short with a look in the shop window beside them (solo, hands free, a storefront within 3 m) or a look about (1.4–3.2 s), and turns back over the last 0.9 s of it.
+  - Stepping back onto the sidewalk facing away from the way on ('free' → 'walk'), a solo walker goes the way they face and a group member turns over 0.6 s. This is cutscene-only for now: in play it shifts the shared rng stream and two unrelated checks flipped (police response 56 s on seed 23, a ram overlap on 1974). The normal-play snap is a separate follow-up.
   - Crossers on the roadway and cars are left alone (traffic through the background of a shot is life).
 - Never touched: cast (castId), goal-driven people (companions, followers, escorts), police, regulars and vendors.
 
 New headless check `cutscene`, run each gate. Madison Sq at 15:00: a lens laid across the busiest sidewalk within 40 m, a mark beside it with a cast actor on it, the player 90 m away, 60 s.
 
-| seed | in the lens | on the mark | cast moved | settled kept after 60 s |
-|---|---|---|---|---|
-| 1974 | 0 | 0 | 0 | 140 / 147 |
-| 7 | 0 | 0 | 0 | 152 / 155 |
-| 23 | 0 | 0 | 0 | 181 / 183 |
+| seed | in the lens | on the mark | cast moved | about-turns in one step near the shot | stop-and-turns (window / look) | settled kept after 60 s |
+|---|---|---|---|---|---|---|
+| 1974 | 0 | 0 | 0 | 0 | 17 (0 / 17) | 141 / 147 |
+| 7 | 0 | 0 | 0 | 0 | 28 (0 / 28) | 151 / 155 |
+| 23 | 0 | 0 | 0 | 0 | 34 (1 / 33) | 181 / 183 |
+
+A first version looked only at the point 3 m ahead, and a 3 m-thick corridor slipped between samples; per-metre sampling fixed it. The check now fails on any about-turn in one step near the shot, and if nobody stops and turns.
 
 With the turn-back switched off, the same run had 418 samples in the lens on seed 7, so the check bites.
 
 - Seeds 1974, 7 and 23 PASS. Det hash (seed 7) b80645f0.
 
 **vs GTA V / VI / RDR2:** GTA V and RDR2 freeze or clear the ambient world for most cutscenes and fade it back after. Their bigger scripted scenes hand-place extras and suppress ambient peds in the camera's frustum. Ours keeps the real crowd going round the anchor and steers it off the marks and out of the lens, which is the frustum suppression without a clear-out.
+
+## Robust chaotic checks; walkers never snap round in play
+
+Oversight: make the police-response and ram checks robust to random-stream shifts without loosening their intent, then land the 180° snap fix in play.
+
+**Checks made robust:**
+- **Police response:** each of the four scenes now runs over three seeds (the test seed, +101, +202). The median first unit must meet the target (40 s off-peak, 60 s rush) and no run may take over twice it. One seed's single value had swung from 40 to 56 s with an unrelated walker change, which measured luck, not dispatch. Medians now run 9–18 s; the worst single run is 27.9 s.
+- **Ram (PIT):** 12 chases instead of 6, so 14–21 ram attempts instead of 8–12. Overlap samples per attempt must be ≤ 0.1, and there must be at least one contact. Now: 1/14, 0/20 and 0/21.
+- **Wrong-way pursuit** (also chaotic; it flipped on seed 23): oversight preferred more chases to a wider band. It now runs 12 chases instead of 6, with a 6% band (was 5%) on the mean gap with wrong-way runs against the legal-only mean. Now 162 vs 173, 168 vs 163 and 161 vs 180 m, with 4–6 wrong-way runs per seed. The section takes 35 s of the test's ~290 s, adding about 17 s.
+
+**No snap turns in play:**
+- Walkers turn to the way on at up to 7 rad/s (half a turn in 0.45 s) instead of in a frame. That covers leaving a shop window, a stop, or stepping back onto the sidewalk.
+- Window shoppers turn to the glass the same way.
+- A solo walker stepping back onto the sidewalk facing away goes the way they face; a group member turns over 0.6 s. This is now in play, not just cutscenes.
+- New check `playTurns`: Madison Sq at 14:00, 80 s, every walker within 40 m in view. About 60,000 samples per seed and 0 half-turns in one step. Without the rate limit, the same run on seed 1974 had 2.
+- **setCutsceneLens(lens)** (engine's ask): moves the lens corridor within a shot (dolly, crane) and removes nobody.
+
+- Seeds 1974, 7 and 23 PASS. Det hash (seed 7) a763d7aa.
+
+**vs GTA V / VI / RDR2:** RDR2's people turn with real foot-planted turns and never snap; GTA V's ambient peds often pivot on the spot in a frame. Ours now turn at a human rate everywhere. The next step to RDR2 is a turn-in-place clip from characters, so the feet step through it.
+
+**PedView.turnTo** (characters' ask, for their turn-in-place 6ce8c49bb): an optional field carrying the heading a ped's turn ends on. It covers walkers turning to the way on, turning to a shop window and turning back short of a cutscene shot, and equals yaw when the ped isn't turning. It is packed on the worker path too (PF 6 → 7). Seeds 1974, 7 and 23 PASS; the worker view error is still 7.5e-5 m.
+
+**Prototype: 20 Hz step on Low** (perf's 15× lever 4; not adopted, oversight to decide). There is a new opt-in `SimOptions.simHz` (default 30, unchanged) and `SIM_HZ=20` for the gate.
+- **Saving:** Low goes from 0.353 to 0.285 ms/frame, 19% rather than 33%, because view writes stay per frame.
+- **Gate at 20 Hz:** real defects:
+  - Low morning cars hit parked cars (15–16; 0 at 30 Hz);
+  - corner tight pairs up about 50%;
+  - ram bystander overlaps 2/17.
+- Not to be enabled without sub-stepped kerb clearance and 30 Hz crowd separation.
+- At 30 Hz, seeds 1974, 7 and 23 PASS with det hash a763d7aa, unchanged.
+- Oversight dropped 20 Hz (quality loss).
+
+## 15× levers 2 and (c): one hidden class per agent; off-screen walker cut measured and left off
+
+**Lever 2 (allocation):** one fix, the big one.
+- Several ped fields (lodN/lodT, goHold, faceYaw, cutTurn, yawGoal, the delivery driver's deliverV/kx/kz/roadLeg) and vehicle lodN/lodT/_chain were added after spawn, in whatever order a ped's life set them.
+- Each order is a new V8 hidden class. Over a minute the hot loops (writePedViews, crowdAround, walk, separatePeds, stepPeds) saw more than 4 and went megamorphic, and every number read through a megamorphic load is boxed.
+- They are now declared in newPed / the vehicle literal, with values that mean the same (0 where the code tests truthiness or uses `?? 0`, undefined where it tests undefined). Peds now have 1 hidden class (was 4 live, many over time); vehicles have 1.
+- Logic is unchanged.
+
+| Node, Madison Sq walk, 60 fps loop | before | after |
+|---|---|---|
+| High ms/frame | 0.70–0.75 | 0.40–0.41 |
+| Low ms/frame | 0.353–0.355 | 0.187–0.193 |
+| writePedViews per call (478 peds) | 0.245 ms, 107 KB | 0.023 ms, 2.4 KB |
+| sampled allocation, 60 s High | 1376 MB | 183 MB (7.5× less) |
+
+The cutscene and turn work had quietly regressed the sim from the 0.414 ms 15×-pass figure to about 0.72. That regression is gone, and High is back at the 15×-pass figure.
+
+**Lever 3 (off-screen tick LOD):** nothing new. The existing tiers stay: off-screen walkers step every 2nd (under 70 m) or 3rd step, and nothing near or crowded is LOD'd. Wider tiers failed the spacing gate in the 15× pass (patch kept out of the tree). With lever 2, the remaining per-ped cost no longer justifies another try.
+
+**Lever (c): Low's off-screen walker cut.** It is in the tree behind `SimOptions.offscreenCut` (0..0.9, default 0 = off) and `Simulation.setOffscreenCut(f)` (the kill switch; also on RemoteSimulation).
+- How it works:
+  - The cut zone is out of view, more than 40 m off, and not in the cone the camera is turning toward (its turn rate times 1 s).
+  - Walkers there count as 1/(1−cut) in the spawner's band caps, the hour's target and the cull, so the zone thins and nothing else should change.
+  - Within 40 m all round, a whip-turn always finds a full street.
+- Proof (`npx tsx tools/sim/offcut.ts --cut 0.5` → docs/perf/offcut_proof.json, seed 1974, Low preset, same rig):
+  - In frustum within 60 m, 5 frames 3 s apart, median off → on:
+    - rush hour: 23rd St 53 → 58, Madison 45 → 40;
+    - night: 23rd St 41 → 41, Madison 30 → 22.
+  - 360° pan at 60 and 180 °/s: people appearing in view within 50 m who weren't in the sim a frame before: 0 → 0 (one case 0 → 1).
+  - CPU: Low 0.143 → 0.136 ms/frame (5%). Off-screen walkers already step at LOD 2–3, and at rush hour Low's pool sits at its 240 cap either way.
+- Guard: the gate now checks agentShapes. One key order for peds and one for vehicles across the whole 90 s playTurns run, or FAIL.
+- Verdict: it **fails** oversight's "in-view density unchanged" bar. Walkers entering the view come from the thinned sides, so night Madison drops 27%. It saves 5%. It stays off. Recommend not enabling it.
+
+**vs GTA V / VI / RDR2:**
+- GTA V and RDR2 cut off-screen population hard on consoles and refill on turn, and the thinning shows when you swing the camera at night.
+- We keep the full street, and the sim costs about 0.2 ms a frame on Low (Node) without it.
+- GTA VI's dense crowds will need the same honesty: thin only where nobody can ever see, or not at all.
+
+## Mission agents: someone to chase, follow or shake off (gameplay request 31)
+
+31 objectives (chase, tail, escape) used to finish by themselves after 3 s because nobody was there. `src/sim/agents.ts`
+puts one person or one car on the street per agent. The sim moves and measures; gameplay decides caught, lost or shaken.
+
+```ts
+sim.startAgent({ id: 'o6b', role: 'quarry', body: 'foot', x, z, cast: 'npc.fare_runner', route: [{ x, z }] }); // same id again: replaces
+sim.agentStates        // {id, role, body, agentId, x, z, yaw, speed, distance, visible, unseenS, closeS, cornered, notice, state}
+sim.setAgentSight(id, true | false | null)            // gameplay's raycast instead of the street-level sight test
+sim.stopAgent(id, 'remove' | 'ambient' | 'hold')
+// event missionAgent {id, what: 'failed' (+ reason) | 'cornered' | 'noticed' | 'lost' | 'arrived' | 'gone'}
+```
+
+| Role | On foot | By car |
+|---|---|---|
+| quarry | Plans over the sidewalks to corners he reaches before you do. 6.3 m/s for ~6 s, then 4.4 with stops for breath at 2.7 (the player sprints at 6.0 for ~9 s, runs at 3.4); after 35 s he wears down. Crosses through traffic when every car can still stop. `route`: where he'd rather head | Takes the turn that ends furthest from you three blocks on, keeps to the side where it can pass a queue, runs lights when the junction is clear, never leaves the map |
+| tail (`oblivious`: never suspects) | Walks `route`, looks back now and then. Too close (9 m) or stared at: suspicion rises, then `noticed`, and he runs | Same by car (14 m) |
+| pursuer | After you while he sees you, then to where you went, then gives up (`loseS`, 12 s) | Same (25 s). Sits on your tail 9-15 m back. No siren, no ramming, no wrong-way runs |
+| driver | - | An ordinary car on a route (a rival cab). `ghost` needs `enableDebugDriver(true)`: it stands in for the player's cab in the test bot |
+
+A chase car stuck more than 5 s loses the cars in front of it, but only ones the camera can't see. The debug driver
+does the same after 15 s with no such limit, so it must stay out of the game.
+
+**Checked** (`npx tsx tools/sim/agents.ts --seed N`; the foot part is in the gate as `missionAgents`): seeds 1974, 7, 23, 5, 11, 8 pm.
+- hack o6b: started 7 m downtown of a player at 42nd & 8th and left alone, he runs down Eighth and passes within 7-56 m of 38th St.
+- With gameplay's own mission runner, hack o6b plays start to finish headless (gameplay, on c06539af). Their catches at a 12 m
+  head start were 13-45 s; the 13 s ones were him stopping at the 41st St kerb for traffic. He now looks a few strides before
+  the kerb and turns without stopping. Same chase, seven seeds, catch times by head start:
+
+  | Head start | Caught after (s) |
+  |---|---|
+  | 8 m | 18-44 |
+  | 12 m (what gameplay ships) | 31-46 |
+  | 16 m | 44-65 |
+  | 22 m | 58-80 |
+- One agent adds one person, draws no random number until it starts, and gives the same chase twice for the same seed.
+- CPU per agent per step: foot quarry 0.008 ms, foot pursuer 0.003 ms, car quarry 0.004 ms (Node; the agent's own planning).
+- Car quarry: 421-725 m in 90 s, no collisions. The debug driver took 217-379 s from 23rd & 7th to 34th & 6th.
+
+**Not good enough yet**
+- A car quarry can still sit up to 15 s at a full red in evening traffic.
+- On seed 11 the pursuing car was shaken by traffic alone after 60 s, before the player did anything clever.
+- Pursuers on foot don't cut you off as a team, and cars don't make U-turns.
+- Sight is street-level: it knows building lines, not parked trucks or parks. Gameplay's raycast should override it.
+
+**vs GTA V / VI / RDR2:** GTA V's fleeing targets mostly follow recorded paths, so they look great once and the same every
+time. Ours picks its way through the live street, so no two seeds match, at the price of less stage-managed moments. RDR2 is
+still ahead on the body language of a chase: stumbles, glances back, shoves. Those need clips from characters.
+
+## Ordinary shops and halls get their people (interiors 42e2ead2)
+
+28 roles interiors lays in everyday units were never filled, so a bodega had nobody behind the counter. They are now:
+19 who work there (counterman, beautician, waitress, desk clerk, priest...) and 9 who come in (stools, booths, pews, pool
+tables, union hall...). The slots carry no hours, so each has a sensible default: the union local meets 18:30-22:00, shops
+keep shop hours, the church fills for Sunday Mass. Named characters' slots stay empty for the real character. Whoever runs
+the place is drawn before the customers when a tier's budget is short. Slot heights are used exactly as laid (diner and bar
+stools are raised on purpose).
+
+**Checked** in the gate (`occupancy`): 60 real units, two of each kind, at four times of the week on Low and High: staff at
+their posts in hours and gone out of them, nobody inside anybody, budgets kept. Not yet seen on screen with real characters.
+
+**vs GTA V / VI / RDR2:** most of GTA V's shopfronts are painted shut. RDR2's shopkeepers work: they sweep, stock and look
+up when you come in. Ours are at their posts at the right hours, but they only stand there; that needs work clips.
+
+## Trucks reach the shop they're delivering to (on engine d75fddfd)
+
+About half the delivery trucks that picked a shop never stopped there. A truck slowing for its own stop counted as stuck
+behind something, changed lanes to get round it and drove past. Buses and cabs had the same rule. Trucks also picked shops
+further out than the sim keeps vehicles. Six seeds, 6 minutes each at Madison Square, 10:00:
+
+| | Picked a shop | Got there |
+|---|---|---|
+| Before | 35 | 19 |
+| After | 22 | 21 (the other was in a fender-bender) |
+
+**vs GTA V / VI / RDR2:** GTA V's vans mostly just drive about. Ours stop at a shop, and a driver carries the boxes in. RDR2's
+wagon loading is still better animated than our carton on the shoulder.
+
+## Mission cars: a chase, not a queue
+
+On the merged data the car tests passed on 2 of 5 seeds. The cars spent the chase in 8 pm traffic. Changes, all only while a
+mission car is running:
+
+- **Half the usual traffic** while a car chase (or the debug driver) is on. Cars the camera can't see go first, nearest the
+  chase; none go in view, and no buses, cabs with a fare or service trucks. Back to normal when it ends.
+- **A pursuer stays in the lane of the car it's behind** and turns where it turns. It used to plan its own way and change lanes
+  just as the player turned off.
+- **No crossing to another lane** for a street its own lane already leads to.
+
+| `tools/sim/agents.ts` with cars | Before | After |
+|---|---|---|
+| Seeds passing | 2 of 5 | 11 of 12 (all five of 1974, 7, 23, 5, 11) |
+| Debug driver, 23rd & 7th to 34th & 6th | 306-420 s (one never arrived) | 174-264 s |
+| Fleeing car in 90 s | 324-496 m | 395-510 m |
+
+The failure (seed 99): the pursuer waits at a crosswalk for people and the player gets away. A new check measures whether a
+mission car's body reaches into another car: never, on all 12. The fleeing car can still stand up to 16 s at lights. These car
+tests are run by hand, not in the gate. Tried and taken out: overtaking across the centre line (rarely possible, and it cut in
+on other cars).
+
+**The rival cab** (hack o4, `race: true`): a driver racing the player drives harder when behind, through a red when nothing's
+coming, and eases off when well ahead. A scripted player from 23rd & 7th to 34th & 6th, five seeds:
+
+| Player | Player there | Rival before | Rival now |
+|---|---|---|---|
+| Quick (9 m/s, no stops) | 127 s | 175-274 s | 132-179 s |
+| Slow (6 m/s, no stops) | 190 s | 195-207 s | 193-197 s |
+
+So a player who keeps moving wins, with the rival at most 200 m off. One who stops loses.
+
+**vs GTA V / VI / RDR2:** GTA V also thins traffic in missions, and its drivers weave, mount kerbs and ram. Ours obey lights and
+lanes, so a chase is slower and tamer than theirs.
+
+## Eleven more roles, and a hot-dog cart at 38th & 6th
+
+Betting parlour, token booth, garment shop, stoops and roofs get their people (interiors 9d8b0f4c, whose shops now carry
+their own opening hours). Sunbathers stay in when it rains. Story characters' slots, the bondsman's and Carmen's rooms among
+them, stay empty for the real person. If two slots share a spot, only one is filled. A hot-dog cart with its vendor is always
+at the NW corner of W 38th & 6th in its hours (about 10:00-22:00) for gameplay's side_hat_wind.
+
+**vs GTA V / VI / RDR2:** GTA V has few people on roofs and stoops. Ours are there by the hour, but they stand or sit still.
+
+## Chases worth watching
+
+`src/sim/chasedrive.ts`. A mission car that's fleeing, hunting or racing leaves the lane rules and drives the whole width of
+the street. Ten times a second it predicts where every car and person near it will be over the next 2.6 s, tries every line
+across the road, and takes the one with the most room and speed. It works for `quarry` and `pursuer` by car, and for drivers
+with `race: true`. No random numbers are drawn from the city, so the same seed gives the same chase.
+
+- **Driving:** weaves between lanes, uses the oncoming side of a two-way street, lifts off and looks at a red and then goes, cuts
+  right turns over the kerb when nobody stands there (at 8 pm somebody nearly always does), scrapes along parked cars.
+- **Shut in:** backs up and swings out in a three-point turn, or leans on the horn. The drivers in front then go on the red if the
+  junction lets them, and cross traffic brakes for them.
+- **Mistakes the player can use:** runs wide, brakes too late, stalls (1.3 to 2.2 s).
+- **Everyone else:** drivers it bears down on honk and swerve, people in its way jump clear, and a car that hits it stops dead
+  and knocks it aside. It stops rather than drive into anyone.
+- **City rule kept:** it never takes a one-way street the wrong way. That stays with police siren pursuits.
+
+```ts
+sim.startAgent({ id, role: 'quarry', body: 'car', x, z, level: 'easy' | 'normal' | 'hard', temper: 0.6 }) // temper 0..1: how reckless
+// event chaseMoment {id, what, x, z}: oncoming, red, nearMiss, nearMissBus, scrape, crash, kerb, brakes, reverse, wide, late, stall
+```
+
+Eight seeds, 90 s from 34th & 6th at 8 pm, chased by a scripted car at up to 15 m/s:
+
+| | easy | normal | hard |
+|---|---|---|---|
+| Top speed | 16 m/s | 19 m/s | 23 m/s |
+| Driven in 90 s | 659-1101 m | 894-1263 m | 692-1408 m |
+| Seconds within 9 m of the player | 37-53 | 14-46 | 0-44 |
+| Longest stand | 3.7 s | 5.8 s | 2.9 s; 43 s once, boxed in at a red |
+
+Before this it drove 395-510 m and stood up to 16 s.
+
+**Pursuer:** stays 8-10 m off a player's tail and takes the corner the player takes, even a few metres into the junction. At a
+crosswalk with people on it, it slows, uses the horn and goes when they've cleared. Seed 99, where it used to give up there, passes.
+**Rival cab:** a player averaging 9 m/s beats it narrowly on all six seeds. One averaging 6 m/s usually doesn't.
+
+**Checks:** the car tests are in the gate, on six seeds (each of its three runs covers two): 1974, 5, 7, 11, 23, 99. They also check the
+three levels, that the same seed repeats, that no chase is dull, and that no body reaches more than 0.3 m into another.
+
+**Halving the traffic isn't visible.** 24 chase starts on Madison and 7th Ave (3 pm and 8 pm, 10 s each, player's camera), every
+vanished car checked against the building footprints: 94 went with a clear line to the camera, against 135 in the same views with
+no chase. Those listed under 220 m were 170-215 m off: the ordinary edge of the simulated traffic. Filmed in the browser on
+Madison: `docs/sim_chase_strip.jpg`.
+
+Fixed on the way: a second simulation in the same process turned its first people round by degrees instead of placing them, so
+the same seed drifted apart. It no longer does.
+
+**vs GTA V / VI / RDR2:** This is GTA V's kind of chase now: weaving, oncoming lanes, reds, near misses and mistakes. GTA V's cars still have more:
+they ram, spin, take damage and lose parts, and send street furniture flying. Ours don't knock over trash cans, and a crash is a
+stop and a shove, with no wreck.
+
+## Tails that get there, and the tackle
+
+Gameplay found M4 stuck: Dwayne walked up to the player and stood there for good. Five faults, in `src/sim/agents.ts` and the walking code:
+
+- **Wrong way round:** the route planner stopped at the nearer end of the destination block and ignored the walk along it. M4 o2 is now
+  about 370 m (was 540-830 m). Pursuers use the same planner.
+- **Stuck behind the player:** people always stepped to one side of someone in their way, even with no room there. They now take the
+  side that has room, which applies to everyone on the street. A tail held up for over a second shoulders through, then tries the other side, then squeezes past.
+- **Vanishing:** for one step after each look over his shoulder he had no orders, so he could be thinned out with the crowd, or hail a
+  cab and leave in it. Mission people are now exempt from both.
+- **Slow:** he walks at 1.55 m/s (was 1.4), about 1.28 m/s with the kerb waits (was about 1.05). Planning his way again every 8 s also
+  restarted his patience at the kerb, so one run stood 168 s. He now keeps his place, and after 10 s goes in the first gap.
+- **Spotted from too far:** outside his notice distance he only reacts to someone running, or someone straight in front of him for over 3 s.
+  Someone standing still more than 4 m away doesn't alarm him, so the player can stop and blend in.
+
+**Tackle:** `setGoal(ped, { act: 'tackled' })` puts anyone on the ground for 4 s, then he gets up. A mission's man then stays where he fell,
+state `cornered`, event `missionAgent {what: 'tackled'}`, and `stopAgent(id, 'hold')` straight after doesn't stand him up early.
+
+Checked: 18 tails (3 routes, 6 seeds) all arrive; gameplay's `tailLive` test passes on all six story tails. In the gate: a tail with someone
+planted in front of him every 12 s, and the tackle.
+
+**vs GTA V / RDR2:** tailing works as in GTA V, with a longer leash and a way to blend in. A tackled man goes down with a fixed
+animation; both of their games use physics for the fall, and he doesn't struggle or try to crawl off.
+
+## The cab chase (hack o6b)
+
+He was caught 3-7 s after the player jumped out of the cab. Now it's 63-71 s on foot, on six seeds, against a scripted player who sprints at
+6 m/s until his stamina goes. What changed in `src/sim/agents.ts`:
+
+- **He looks further:** crosstown blocks are 250 m and he only planned 170 m ahead, so with traffic at a crossing he had nowhere to go and stopped.
+- **He isn't cut off:** a turn counts against him if the player could cut the corner, and so does any way that runs past the player.
+- **Away first:** with someone at his heels, where the mission sends him matters less than getting clear.
+- **No dithering:** he keeps to his choice while he rounds a corner.
+- **A car drawing level:** he stops short and doubles back, and the car has to turn round (event `missionAgent {what: 'doubledBack'}`).
+- **Fresh legs:** 13 s of sprint when the player gets out (was 9).
+
+In the gate: he must last 8 s on foot and be catchable.
+
+**vs GTA V / RDR2:** the length is right for a foot chase in GTA V. Theirs has more in it: fences, alleys, shoved bystanders, a stumble. Ours is
+mostly one long run down a crosstown block, and it goes much the same way on every seed. That's the next thing to improve.
+
+**Shut in at a light:** the runner's car could stand for 43-47 s with a way out in front of it. It had decided to back up, its tail touched a cab
+as it steered, and it kept trying. Now it backs up straight when steering won't fit, and gives up at once if that fails too. Over 24 chases
+(8 seeds, 3 levels) the longest total standing time is 3.7 s.
+
+## The street notices how you look
+
+Narrative wrote 222 lines for people reacting to the player: police after them, bad driving, a beating, good clothes. The sim now decides who says one
+and when; audio already picks the line and goes through a whole pool before repeating.
+
+- **Wiring:** `sim.setPlayerLook(look, quiet)`, called when either changes or once a second. `look` is `wanted | bad_driving | bruised | sharp` or null.
+  Remarks come out as `pedGreets` with that context and `look: true`, so audio needs no change.
+- **Who:** someone within 5 m, looking towards the player, with nothing of their own to say about them (no grudge, nothing they saw). Each person has one
+  chance in four, then says nothing for 45 s. Policemen never remark on a wanted man.
+- **How often:** one at a time. At least 12 s apart when wanted, 30 s after bad driving, 45 s when beaten up, 2 min for clothes. Walking for three
+  minutes at Herald Square or 42nd & 7th gave 3-10, 1-4, 3 and 2 remarks.
+- **Scenes:** with `quiet` on, nobody on the street says anything, ordinary greetings included.
+- **Shops:** gameplay's `src/engine/ShopTalk.ts` does this indoors, from the people the sim places there.
+
+In the gate: distance, facing, spacing, silence in scenes, and that remarks do come.
+
+**vs RDR2 / GTA V:** RDR2's townspeople comment on blood, dirt and clothes, and GTA V's on damage and outfits, so the four subjects match theirs. RDR2 also
+lets you answer back to that very line, and reacts to more: weather on your clothes, what you carry, the smell. Our regular lines are three a
+pool per subject, so a long night will repeat them.
+
+## Room between people at the corners
+
+Street crowd's pictures at 23rd & 5th showed knots of 13 people within 2 m. Oversight's aim: no two walkers under 0.6 m, centre to centre, except couples,
+and people waiting at the kerb in two or three loose rows. What was wrong, in `src/sim/peds.ts`:
+
+- **Everyone went through one point.** Each corner has a single node by the kerb. People now step onto a crosswalk, off it, and round the corner of the
+  block from where they stand.
+- **Paths crossed on the crosswalk.** Stepping on put people on the opposite side from where they stood (a wrong sign).
+- **Crosswalks were too narrow:** 2.4 m, though they are painted 3 m apart.
+- **Waiting people blocked the pavement.** They now line the kerb up to three deep, about 0.8 m apart, and leave the building side free.
+- **Walkers keep 0.62 m** (was 0.5), except couples, and anyone stuck in a crush for 1.5 s, who squeezes by at 0.5 m.
+
+Eight runs before and after (six seeds, 14:00 and 17:30, 500 people):
+
+| | 14:00 before | 14:00 now | 17:30 before | 17:30 now |
+|---|---|---|---|---|
+| Sidewalk walkers under 0.6 m from anyone | 12.4% | 8.2% | 19.0% | 11.0% |
+| Walkers under 0.6 m from another walker | 2.8% | 3.2% | 6.3% | 4.3% |
+| Average walking speed | 1.09 m/s | 1.05 m/s | 1.04 m/s | 1.03 m/s |
+
+So passing people who stand is clearly better, and rush hour is better. **The aim isn't fully met:** 3-4% of walkers still get closer, mostly in a brief squeeze at
+a corner, and the largest knots are about as big as before. Fewer people per light would be the next step.
+
+**vs GTA V / RDR2:** GTA V's pavements hold far fewer people, so they rarely bunch. Ours are denser, as Manhattan should be, but a rush-hour corner still looks tighter
+than either game.
+
+**Two missions had to follow.** With people keeping more room, a man being tailed could be held for 10 s when the player stood right on a corner (seeds 1974 and 23;
+the limit is 8). After 3 s he now really squeezes past: he and the people beside him accept 0.28 m, and he may step half a metre outside the usual path at the corner.
+The longest hold on six seeds is 7.2 s, most are 3-4 s. The easy car chase came out with only three events on two seeds (the minimum is four), so easy
+drivers now try something every 8 s instead of 11. Their top speed is unchanged.
+
+## Where people look, and who is together
+
+`PedView` now has `lookX`/`lookZ` (world position, NaN when they look at nothing in particular) and `groupId` (0 when alone). Someone who greets the player or
+remarks on them looks at them for 2.5 s. People walking together share a `groupId` and take turns looking at each other, a few seconds in every eleven.
+Both come from the clock and the ids, so the sim's random draws, and every seed's street, stay the same.
+
+**vs RDR2 / GTA V:** RDR2's people turn their heads to you as they greet you, and companions look at each other as they talk. The sim now gives the renderer what it needs for both;
+it isn't on screen until street crowd turns the heads.
+
+## The packed corner, spread out
+
+Oversight asked for the same number of people, spread out, and for a new measure: walkers whose body overlaps another's (under 0.45 m) for more than half a
+second, under 1%. What was wrong at 23rd & 5th:
+
+- **People creeping in a jam never joined those waiting for the light.** They pressed into each other through the whole red. Anyone held up for 2 s now waits with
+  the rest. This was the main cause of the big knots.
+- **A narrow sidewalk was blocked by those waiting.** They now stand one deep there, leaving room for two to pass.
+- **Nobody avoided a sidewalk or a corner until it was packed.** People now choose emptier ones sooner, and new people aren't put on full ones.
+
+Six runs before and after (three seeds, 14:00 and 17:30, within 60 m):
+
+| | before | now |
+|---|---|---|
+| Biggest knot (within 2 m), average | 18.9 people | 13.8 |
+| Biggest knot, worst moment | 35 | 26 |
+| Walking speed | 1.09 m/s | 1.13 m/s |
+| Walkers overlapping someone | 0.00-0.08% | 0.00-0.15% |
+
+The number of people out is the same (three runs counted: 436-500 in all, before and now), with about a tenth fewer of them within 60 m of the corner. On the
+crosswalks people use the full width and 64-73% keep right. The gate now checks the overlap (limit 1%).
+
+**vs GTA V / RDR2:** neither has corners this busy. Ours still bunch at the lights, as real ones do, and a knot of 20 or more still happens at times.
+
+A row of people waiting could now hold up someone chasing the player on foot (seed 99: he hung back at 2.7 m), so he shoulders through them. The mission checks pass
+on eight of nine seeds. On seed 2024 the cab-chase runner was caught after 5 s, because he turned across the player's path at the first corner (fixed below).
+
+The gate also caught an older flaw: someone stepping round the back of a truck stopped on the crosswalk could be put back on the crosswalk in a single step, under the
+truck as it moved off. They now walk back.
+
+## A tackled runner is carried on by his run
+
+Someone brought down at a run used to stop dead. Their speed now falls evenly to zero over 0.6 s (1.5 m at 5 m/s), straight ahead, heading fixed until they are up.
+Walls and kerbs end the slide, and so do cars on the roadway. The same goes for anyone the player knocks down on the sidewalk while they run. In 2,522 random
+tackles nobody left the pavement; two ended up overlapping a stopped or creeping car. The gate checks the distance, that he lies still afterwards, and that he doesn't turn.
+
+**vs GTA V / RDR2:** both use a physics ragdoll, which reacts to everything it hits. Ours is one filmed fall with the right momentum: good for a clean tackle on a sidewalk,
+plainer when someone is knocked into something.
+
+## The runner doesn't cut across you
+
+On some seeds the cab-chase runner was caught within 3-8 s of the player jumping out: he turned across their path at the first corner. Now:
+
+- **He looks along the first 45 m of each way out** and works out how near someone running straight at him would get. A way that swings back in front of them loses to any
+  that doesn't; if every way is bad, he takes the widest gap.
+- **Boxed in, he also considers the long crosstown blocks.** He used to see only the next 170 m, so with traffic on the crossing ahead his one idea was to turn back.
+- **People give way to someone sprinting.** He used to share every shove equally with those waiting at the corner, and it held him to about 2 m/s.
+
+Caught after, on 69 seeds: 63 s at the soonest, 80 s at the latest (before, three of the first 30 seeds were under 8 s). The gate's limit is now 30 s (was 8). The test's player runs straight at him; one who
+reads the street and cuts corners will do better.
+
+**vs GTA V / RDR2:** their runners mostly follow a set route. Ours picks his way by where you are, so it differs every time.
+
+## Cars steer
+
+Cars used to slide sideways with the nose straight ahead, both changing lanes and at the kerb.
+
+- **The body points where it's going**, in the views only; the sim's own heading is still the lane's.
+- **A lane change takes about 27 m of driving** (it was a fixed 2.2 s, even standing still), and is finished by the stop line. A car starts one only with room to roll across.
+- **Cabs come in to the kerb while still rolling** and stop with the wheels by it, or beside the parked cars where there's no gap. They used to stop in the lane, then slide 2 m.
+- Two older flaws came up and are fixed: cars leaving the same lane to opposite sides didn't see each other, and a car changing lanes at the edge of the map stood still for a moment.
+
+| | before | now |
+|---|---|---|
+| Moving more than 5 degrees off the nose (cars above 2 m/s) | 13-15% of the time | about 1% |
+| Sideways slides while stopped at the kerb (5 minutes) | about 1,100 steps | 0 |
+| Steepest angle in a lane change, typical | 0 | 11 degrees |
+
+Still open: in thick traffic a car can be caught halfway across by the queue and stand over two lanes. After 8 s held like that it still eases over without rolling.
+
+**vs GTA V:** its cars have real front-wheel steering and suspension. Ours follow the path and turn the body to match, which looks right from the sidewalk; the front wheels
+themselves don't turn yet.
+
+## A cart that shut the sidewalk
+
+Gameplay's M26 tail stopped arriving. Replayed from the Hotel Corwin along W 31st by Broadway, he failed 11 times in 12 at busy hours. A hot-dog cart and the man behind it filled the whole
+1.5 m walking strip on that side street, and everyone behind them stood there for good, ordinary walkers too. It could happen before, but the packed-corner change made it far more
+common. Vendors now set up only where there's room to pass behind them (about one stall in forty was somewhere too narrow). He now arrives in every replay (18 on the final code, in 225-282 s). If a crowd
+still stops a tailed man for 12 s within 25 m of a point on his route, that counts as reaching it. The gate walks this route on every seed.
+
+**vs RDR2:** its tails are scripted walks through a crowd that is kept clear of them. Ours goes through the same street as everyone else, so the street itself has to work.
+
+## Room to change lanes, and ambulances
+
+- **A car starts a lane change only with room on the other side:** 14 m behind a slow car, 9 m otherwise. Held up for 6 s or more before a turn it must make, its own length and a metre will do.
+- **Drivers let a siren through better.** A cab pulling in to the kerb leaves the gutter free. Drivers near a siren move over at once. If the unit is stuck, the car boxed in ahead of it may
+  change lanes, and a double-parked driver runs back and pulls off.
+
+First unit to an off-peak call by the Flatiron, 60 runs or more each: 65 s at worst before the cars learned to steer, 34 s now; the average is about 18 s in both.
+
+Still open: in thick traffic about 2-3% of car time is spent stopped partway across, and a car held like that for 8 s still eases over without rolling (roughly 0.4% of car time).
+
+**vs GTA V:** its traffic mostly stops dead for sirens. Here drivers make room by where they are, as New York drivers do.
+
+## Reasons to be somewhere
+
+Before this, 60-94% of the people within 60 m were simply walking through, and 1-4% had stopped for a reason of their own. `src/sim/linger.ts` gives some of the same people one (nobody is added):
+
+- **At the wall:** reading the paper (`act:readPaper`, mostly mornings), smoking (`act:smoke`), leaning and watching the street (`act:lean`).
+- **Waiting for someone** (`act:waitSomeone`), and quite often someone comes: a walker heading their way stops, the two talk (`act:talk`), and they walk on together. Others give up and leave alone.
+- **How many:** 5% at night, 8% in the morning rush, 14% at lunch, 15% in the evening. In view they walk over to the wall; out of view they are simply there.
+- **Where not:** a sidewalk with less than 2 m to walk on, a doorway, a cutscene's shot, within 8 m of an active mission marker.
+
+The crowd renderer already draws all of these by name.
+
+**In the rain** (`setRain(0..1)`, eased by weather): people without an umbrella walk faster and a few jog; some stand in by the shopfronts (`act:shelter`) and go when it eases. Three people in five own
+an umbrella and put it up at their own point (`PedView.umbrella`). Cars drive up to 18% slower. Not done: standing exactly under the awnings (that needs their positions).
+
+**vs RDR2 / GTA V:** RDR2's townspeople each have a day, and GTA V places its loiterers by hand. Ours are passers-by who stop, so it works on every block in the city, but nobody has a whole day of their own yet.
+
+## Smaller things in the same step
+
+- **People hailing a cab stay at the kerb.** Passers-by nudged them inward and they never stepped back, so two or three could wall off a side street. Held-up walkers on W 22nd: 3.1% to 0.7%.
+- **A delivery driver** with an ambulance stuck behind his truck now runs to the cab and pulls off. Before, the truck could leave without him, and the ambulance hit him in the road.
+- **Customers no longer cut through a building's corner** to join a cart's queue.
+- **Feld loft** (interiors): `garment_worker` and `presser`, 08:00-17:30, 18 to 21 of 23 machines worked; within the cap on phones.
+- **`setKerbBlocks`** for things standing in a parking lane (weather's steam stacks): no parking and no pulling in within 4 m.
+- **E 23rd's fenced lot** (building 2814): no doorways, window shopping or deliveries there.
+
+## One minute of 23rd St, filmed
+
+From the south sidewalk at eye height, 14:00, high quality. Cars pull up in line, wait out the red and move off in order; a truck, a bus and an ice-cream truck pass or stop as they should. In the logged
+positions no car within 45 m moved more than 11 degrees off its nose. No cab pulled in to the kerb during that minute, so that move has only been checked in numbers.
+
+## A block that dislikes you shows it (and the tackle, filmed)
+
+- **Talk rate.** An ordinary passer-by speaks one time in twelve (8%), whether the block likes the player, dislikes him or he looks
+  wanted, hurt, dressed up or has just driven badly. Never more than two voices near the player within 4 s. Someone who saw the player
+  do harm speaks at once if it was in the last 20 s, afterwards one time in four.
+- **What the others do.** On a disliked block, or when the player is wanted, people coming his way look, three in four step aside
+  (a metre and a half), and a few cross the street in mid-block well before they meet. Each person once a minute. In 5.5 minutes up and
+  down 23rd: 74-116 looked, 57-94 stepped aside, 0-3 crossed; 11-25 lines in all.
+- **Bumps.** Brushing past someone used to count against the player with the whole block and everyone within 8 m, so an ordinary walk
+  through a rush-hour crowd ended at a reputation of -7 to -22. Now only the person bumped minds. Knocking someone down still counts.
+- **The tackle with a bag, filmed** (browser, small time steps): the bag falls and stays where it lands, she slides, lies flat, gets
+  up. A passer-by no longer stops right up against someone on the ground. She walks off without her bag: open, with crowd.
+- **Seen in the pictures of people standing about:** act names reach the bodies near the camera, but there is no newspaper in the
+  reader's hands yet (crowd), and `lean` leans on air: the walking strip ends 0.3 m or more short of the wall.
+
+**vs GTA V / VI / RDR2:** GTA V's passers-by insult you at random whatever you did; RDR2's remember, and step aside or lower their
+eyes. This is now nearer RDR2: most reactions are seen, few are spoken. Still behind RDR2: no one greets by name, and no one tells
+the next person what you did.
+
+## The game's own people, and real cabs
+
+- **The game had no moving cabs.** `content/npc_archetypes/cab_driver.json` replaces my cab driver and names his prop "cab
+  (vehicle_role.cab)"; the reader wanted exactly "cab", so every cabbie drove a plain car (exteriors found it too). Props are now
+  matched by word ("box truck" gives a truck), and what a game file leaves out stays the built-in's (pace, patience, hailing, vehicle,
+  a driver's share of the traffic).
+- **The gate runs with the game's 110 people files.** Until now it only ever used the built-ins, so crowd figures above this section
+  come from a slightly different crowd. New check: cabs are 12% or more of the traffic at 23rd St and at least three stop in 4 minutes.
+- **Share of moving vehicles that are cabs** (seed 7): 29-41% by day and evening, 42-66% at 4 am, when the total falls from about 130
+  to 60. Never seen moving on their own: bicycles, motorcycles, patrol cars. Trucks are too many on W 23rd at 23:00 (24%).
+- **A bag knocked out of someone's hand** (`sim.bagDropped(pedId, x, z)` from the renderer): back on their feet they step over and
+  pick it up (`act:pickUp`, 1.6 s, then `pedPickedUp`); someone running or on a job leaves it (`pedLeftBag`). `PedView.dropped`.
+- **The 45 ms frame at the first ambulance is 12 ms:** parking slots' unchanging part is worked out a street a step, ahead of time.
+  The street is identical with and without it.
+- **Smaller:** always a delivery somewhere near on a working day; a stray dog keeps off the roadway at corners; `lean` is gone (they
+  leaned on air); rain clothes only in rain.
+
+**vs GTA V / VI / RDR2:** cabs stopping for hailers, blocking a lane and leaving is what makes GTA V's streets feel used; we had it built
+and switched off by a file. Still behind: no patrol cars passing by, no cyclists.
+
+## Getting into a cab, racks in the Garment District, 42nd St at night
+
+- **People get in and out of cabs.** On film the fare stood beside the cab for 7 seconds and was gone. Now they step over to the
+  curbside rear door, round the parked cars through a real gap in the row, get in (1.6 s), and the cab pulls out; people paying get
+  out the same way and walk off. `carDoor {vehicle, door, ped, act, duration, x, z}` is the cue for the door. Cabs look for a free
+  piece of curb within 11 m before stopping in the lane.
+- **Racks and hand trucks** (`src/sim/freight.ts`, `sim.setLoadingBays(bays)`, `sim.racks()`): from one freight entrance to another,
+  07:00-18:00, not on Sundays. A bay's `load` may also be `cartons` (Broadway's wholesale houses, a few closing up till 21:45) or
+  `flowers` (from 04:00). On W 37th a rack has a person's body in it 1-8% of the time by seed. Nothing draws them yet.
+- **42nd St in the evening** (`src/sim/marquees.ts`, 18:00-02:00): ticket lines of up to 8 and people about under nine marquees, some
+  75 of them at once, on top of the street's own; `ticketSold`.
+- **Patrolmen:** 15-17 stood within sight of W 23rd and of 42nd St; now 1-4, and none placed within 70 m of another (exteriors 3 saw
+  them in its pictures).
+- **Hydrants** are the ones that are drawn (970 of 970; before, 11 of the sim's own 883 matched). **Subway:** a station with drawn
+  stairs uses only those.
+- **A chase car that froze.** With the player close behind as it took a new block, it counted the player's car as standing in front
+  of it, and stood for 57 s. Now at most 5 s over five seeds.
+- **Real numbers** next to ours, with sources: docs/refs/behavior.md. The worst difference: traffic averages 2.8 mph where Midtown
+  managed about 7 in 1971. Cars roll at a normal speed but too few get across on each green. Three quick remedies made no difference
+  and are not in; it is the next big piece of traffic work.
+
+**vs GTA V / VI / RDR2:** GTA V's passengers get into cabs through a door that opens; ours reach the door and get in, but until
+vehicles opens it they go through it closed. Porters with a job from door to door are closer to RDR2's working towns. Behind all three:
+traffic that flows.
+
+### In the same push: a pinched sidewalk comes apart, cabs go off duty
+
+- **Pinched sidewalk (gameplay's mission 4, W 37th & 7th).** A newsstand 3 m across filled the walking strip and two streams stood before it for good: 22-30 people held over 10 s, the longest 258 s. Now people turn sideways after 3 s (couples too) and after 4 s go by along the curb, never over it. Same newsstand, seeds 1974, 7 and 23: longest hold 3.8-4.0 s, 20-32 people through in 160 s, nobody in the road. In the test gate as `pinch` (limit 10 s).
+- **Off-duty cabs** (`VehicleLights.OffDuty = 256`; the lamps are by VEHICLES). About one empty cab in ten, one in three from 15:30 to 17:00 while the day men hand over to the night men, one in five from 01:00 to 05:30. They stop for nobody. These shares are chosen, not taken from a source.
+- **Chases.** A driver could draw "takes the corner wide" with no corner coming, and then nothing happened for 7 s; now it misses a gear instead. A chased car no longer freezes when the player is right behind it as it enters a new block.
+- **Memory.** A comment in the middle of a line had switched off the code after it: a block forgot what was last done there and when (found by gameplay).
+
+**vs GTA V / VI / RDR2:** all from memory, not measured. In GTA V people jammed at an obstacle tend to push on the spot or turn back; ours find the way round. Its cabs have no off-duty state that I know of. Where they still lead: turning sideways to squeeze by is a position here, not yet an animation.
+
+## Traffic moves better, and nobody walks on the spot
+
+- **Avenues at 17:30** (150 vehicles, own measurement, cars within reach of the camera): 2.4 → 3.7 mph overall, 7th Avenue 4.2.
+  With 70 vehicles 2.5 → 4.8. Target: 7.1 mph (Midtown, 1971). **Not there yet.** Cars across per hour of green with a queue
+  waiting, 7th Avenue around 42nd St: 336 → about 550, where a real lane manages some 1,800.
+- **What held them up:** a truck or bus going straight on stopped the lanes on both sides of it, as if it were turning; a car waited
+  for room beyond the junction although the one ahead was already rolling; people stepped off the curb against the light in front of
+  cars that were about to get green; and people were turned round out of sight at each end of a crosswalk, so they went to and fro
+  across the avenue for minutes.
+- **Still in the way:** Fifth and Broadway near W 23rd run into the edge of the map (four lanes into one), so they will stay slow;
+  on 7th it is queues beyond the junction, people in front of turning cars, and red (44% of the time).
+- **Walking on the spot:** 2.9% of walkers moved their legs without getting anywhere (stuck behind someone standing); now 0.3%.
+  In the gate as `onTheSpot` (limit 1%).
+- **A bus came down on a man crossing.** Whenever someone far off was removed, the list of who is where was wrong for the rest of
+  that step, so new cars and people were placed without seeing who was there. An old fault, now fixed.
+- **Police:** a patrol car coming back from the wrong side of the road looks beside it first (it swung into a cab).
+- **Chases:** a chase car shut in at a light no longer rocks to and fro behind the cars; it leans on the horn until they let it out.
+- **Forgiven means said:** someone who forgives the player tells them, also when others were talking at that moment.
+
+**vs GTA V / VI / RDR2:** from memory, not measured. GTA V's traffic flows more freely than ours because there is far less of it and
+hardly anyone on its crosswalks; ours is denser and slower than the real avenue. Behind them: flow. Ahead: people and cars that
+really wait for one another at the corner.
+
+**State of the test gate for this push (work in progress):** seeds 7 and 23 pass. Seed 1974 fails two mission-car checks: a chase car
+entering a junction beside a cab jumps to and fro and overlaps it by 1.1 m (an older fault, not from this push), and the man being
+tailed is held 8.6 s by people planted in his way (limit 8). Both are next.
+
+## People react (24 Dec 2026)
+
+Playtest fired three shots in a hotel lobby and nobody moved. Now the street and the rooms answer (`src/sim/react.ts`,
+`src/sim/occupancy.ts`; test `npx tsx tools/sim/reactions.ts --seed N`, in the gate as `reactions`). Seeds 7, 23 and 1974:
+
+| What happens | What people do | Measured |
+|---|---|---|
+| A shot | Everybody who hears it starts at once; close by they duck, freeze with their hands up or run, farther off they look and leave. Drivers brake or put their foot down. Walkers turn back at the edge of the place; later a few stop and stare. | 15, 40 and 25 people within 25 m: nobody stands or strolls on. After 60 s 0, 0 and 2 are left; people are back after 3.5 min |
+| A punch | The person hit holds their face, then shouts, backs off, runs or squares up; shaken for 5 minutes, walks faster, tells someone, remembers the player. | 7 to 16 bystanders stop and stare; in 4 of 5 runs one of them walked up and talked |
+| A drawn gun | Whoever sees it backs off and goes. Whoever it points at puts their hands up, for as long as it points at them. | hands up 5.2 s for 5 s of aiming |
+| A car on the sidewalk | They jump aside, stare after it, one yells. | 33 of 36 people in its path got out of it, **3 did not** |
+| Someone on the ground | Up to seven gather, one kneels. Three in ten only look and walk on. | nobody stands on them |
+| A shot indoors | The room starts, ducks or runs for the door and comes out on the street. | six rooms, 4 to 33 people each: nobody carries on |
+
+Words are narrative's (contexts shot, punch, gun, bad_driving, body), spoken through `pedGreets`; `pedReacts` carries the voice.
+
+The body movements are by movement (claude/movement-74), under the names used here; they are not merged on this branch yet;
+until then people here show the nearest pose there is. Not filmed yet either. The times above are chosen by
+judgment, not taken from footage.
+
+**vs GTA V / VI / RDR2:** from memory, not measured. GTA V's people scatter just as fast, but the street fills up again as soon as you
+look away and nobody remembers; ours keeps away for a minute or two, and people come back in ones and twos. RDR2 is ahead in the bodies: its people
+have a movement for every one of these moments, ours do not yet.
+
+### In the same push
+
+- **The packed corner at Herald Square.** People in line at the curb squeezed into the back of whoever stood in front. Only the first
+  in line squeezes through now, slower when someone is right at their nose.
+- **Cabs** look for a gap at the curb with room to swing in behind it, not one with a parked car close behind.
+- **A sidewalk to wake on** (`sidewalkSpot`) is always inside the playable city, and every bus stop but one has its sign again.
+- **`street(e)`**: the engine's word for what the street sees (gameplay's `streetSees.ts`).
+- **Lane builder:** junctions wider than their streets can have their corners, crosswalks and stop lines set by hand (`WIDE`), and a
+  street can say it has no room for parking (`np: 1`). Tried on the plan for Madison Square: people cross from W 24th by Worth Square
+  to the park, signal poles stand on sidewalks, each channel beside the islands has two lanes. Today's map comes out unchanged.
+- **The test itself:** the steering check now runs until it has seen seven cab stops (up to 700 s) and the fender-bender is staged if
+  none happens by itself in two minutes. The limits are unchanged.
+
+## A cab called by phone (24 Dec 2026)
+
+Playtest and gameplay: two of five called cabs never came, the others took about two and a half minutes. Goal: at a curb within two
+minutes in nine of ten calls, otherwise an honest no on the phone. Measured with `npx tsx tools/sim/cabs.ts --seed N`: ten places,
+five hours of the day, four seeds, the caller looking up and down the street.
+
+| | Before | Now |
+|---|---|---|
+| At a curb within two minutes | 0 of 5 (gameplay's test) | **188 of 200 (94%)** |
+| Usual wait | about 2.5 to 4 min | about 40 s |
+| Late (over two minutes) | 5 of 5 | 12 of 200; 1 of them had not come after four |
+| Waits for the caller | 90 s | 90 s, then `cabGaveUp`; another can be called |
+
+- **What was wrong:** the cab was sent to the caller's block, not to a lane by the curb; it changed out of the curb lane for its next
+  turn just before it stopped; and after one missed stop it forgot who had called.
+- **How it comes now:** the nearest free cab that can really get there, else one from round the corner, out of the caller's sight. It
+  picks any curb the caller can walk to (within 45 m), their own first, and gets the lights and the queues into the estimate.
+  Held up where nobody sees it, it comes by a quicker way.
+- **An honest no:** `callCab` returns -1 when no cab could be there in about three minutes. None of the 200 calls needed it; before the
+  slower cab was allowed to set out, a call at the Corwin at 17:30 got a no in about 7% of all seconds.
+- **Still late:** where the queue for the light doesn't move for minutes (Madison Square, W 34th at Fifth). That is the traffic itself.
+
+**vs GTA V / VI / RDR2:** from memory, not measured. GTA V's called cab also comes within a minute or so and appears out of sight;
+ours has to get through real queues and lights, and so is sometimes late, as cabs are.
+
+### In the same push
+
+- **A bystander steps in.** On security cameras somebody does in about nine of ten street conflicts (docs/refs/behavior.md); ours only
+  stared. Now the steadiest one near goes up to the two, talks, and then has a word with the one who was hit.
+- **Horns:** a row of cars no longer blares one after another at the same person in the road; one blast in four seconds.
+
+## Pershing Square and Vanderbilt Avenue drive (24 Dec 2026)
+
+`lanes.bin` and `busstops.json` rebuilt on streets' new corners (f5ab3ee14). The old lanes tool would have dropped Park Avenue's east side
+road and E 42nd St westbound from Lexington to Madison: a chain of blocks that starts at the edge of the map was pruned block by block.
+It now keeps a chain when cars can drive from the edge into the network (`enter()` in tools/pipeline/lanes.ts).
+
+| Cars in five minutes, seed 7 | Noon | 17:30 |
+|---|---|---|
+| Vanderbilt, 42nd to 43rd | 15 | 28 |
+| Park's west side road | 20 | 24 |
+| Park's east side road | 10 | 9 |
+| E 42nd St | 76 | 80 |
+
+- **Someone on the ground:** the ring round them keeps its places when people push from behind (one ended up standing on the man), and
+  if nobody has knelt after ten seconds the boldest of those standing there does.
+- **The test** of cabs stopping at 23rd St watches for twelve minutes instead of four, at the same required rate (three in four minutes):
+  the same street gave 2 in one four-minute stretch and 24 in twelve minutes.
+
+**vs GTA V / VI / RDR2:** nothing new to compare: these streets now simply carry traffic like the others. From memory, GTA V's bystanders
+film or call for help beside a body; ours gather and one kneels, which fits 1974.
