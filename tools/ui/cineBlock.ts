@@ -215,10 +215,11 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
    * the sidewalk is z -424.4..-415.6. The palms wall the shopfront; the cameras live on the street side, looking south.
    */
   m10_five_am: () => {
-    const shop: XZ = [-466.6, -415.6], teddyC: Mark = { at: [-465.3, -418.8], second: true }, midC: XZ = [-465.95, -418.6]; // for the money and the palm he has stepped up to her: at his first mark (3.5 m off) no two-shot holds both
-    const anna: Mark = { at: [-466.6, -418.4] }, teddy: Mark = { at: [-463.2, -419.4], second: true };
+    // on the sidewalk of 132 W 28th: house front at z -421.6 (x -467.0 to -459.2), curb at -424.5, so three meters: plants along both, the path between
+    const shop: XZ = [-463.9, -422.0], teddyC: Mark = { at: [-462.7, -423.3], second: true }, midC: XZ = [-463.35, -423.15]; // for the money and the palm he has stepped up to her: at his first mark (3.5 m off) no two-shot holds both
+    const anna: Mark = { at: [-464.0, -423.0] }, teddy: Mark = { at: [-460.6, -423.2], second: true };
     // the truck at the kerb (prop at -472.6, -423.9, long axis east-west): its east wheel faces the sidewalk at z -423.0
-    const tyre: XZ = [-470.86, -423.14]; // seen in the game
+    const tyre: XZ = [-470.26, -425.24]; // seen in the game
     const S = -1 as const; // street side: the palms and the shopfront behind them
     const g = groundY(anna);
     const A = (extra: Record<string, unknown> = {}) => actor(anna, teddy, 'idle_relaxed', 'teddy', extra);
@@ -227,21 +228,20 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
     // hosing the palms: hands low toward the shopfront, eyes on the work
     const hosing = { props: [{ t: 0, prop: 'hose_nozzle', attach: 'hand_r' }], ik: [{ t: 0, chain: 'hand_r', at: [r2(anna.at[0] - 0.2), r2(g + 0.85), r2(anna.at[1] + 0.55)], blend: 0 }, { t: 0, chain: 'hand_l', at: [r2(anna.at[0] - 0.05), r2(g + 0.95), r2(anna.at[1] + 0.4)], blend: 0 }], look: [{ t: 0, at: [r2(anna.at[0] + 0.9), r2(g + 0.45), r2(anna.at[1] + 0.25)], blend: 0 }] }; // eyes on the hose in front of her: a look at the palms (90° off) turned her face from the street-side lens
     const letGo = { props: [{ t: 0, prop: 'hose_nozzle', attach: 'hand_r' }] /* kinked, still in her hand */, ik: [{ t: 0, chain: 'hand_r', at: null, blend: 0.3 }, { t: 0, chain: 'hand_l', at: null, blend: 0.3 }], look: [{ t: 0, at: { actor: 'teddy' }, blend: 0.3 }] };
-    // the lot between two buildings that Moretti sells from: palms wall it off, buckets of gladiolus before them, the hose through the gap and the stone wet where she works
+    // Moretti & Sons sells from the sidewalk: palms and ferns along the house wall either side of the door, more at the curb, buckets of gladiolus, the hose out of the door and the stone wet where she works
     const P = (kind: string, x: number, z: number, state: string, heading = 0) => ({ kind, at: { x, y: r2(g), z }, state, heading });
-    const palms = [[-472.2, -416.6, 2.0], [-471.0, -416.2, 2.4], [-469.9, -416.7, 1.8], [-468.8, -416.1, 2.5], [-467.7, -416.5, 2.1], [-465.2, -416.4, 2.3], [-464.1, -416.0, 2.6], [-463.0, -416.6, 1.9], [-461.9, -416.2, 2.4], [-461.0, -417.4, 2.1], [-460.8, -418.6, 2.5], [-460.9, -419.8, 1.9],
-      [-471.6, -415.0, 2.8], [-469.3, -414.9, 2.7], [-466.9, -414.6, 2.9], [-464.7, -414.7, 2.8], [-462.3, -414.8, 2.7]].map(([x, z, h]) => P('prop:palm', x, z, String(h), r2(x * 1.7)));
-    const buckets = [[-469.4, -417.6, '#b8324a'], [-468.95, -417.45, '#e8dcc8'], [-468.4, -417.65, '#d98a3a'], [-464.9, -417.35, '#c8506a'], [-464.4, -417.55, '#e8dcc8'], [-463.9, -417.4, '#7a3a78'], [-463.3, -417.6, '#b8324a'], [-461.8, -418.1, '#e0b83a']].map(([x, z, c]) => P('prop:flower_bucket', x as number, z as number, c as string, (x as number) * 2));
-    const market = [...palms, ...buckets, P('prop:hose', -466.25, -417.95, ''), P('fx:wet', -465.6, -418.7, '3.8'), P('fx:wet', -470.7, -422.6, '2.2') /* the water pooling under the rim */];
+    const palms = [[-466.7, -422.05, 2.0], [-465.8, -422.0, 2.3], [-465.05, -422.1, 1.7], [-462.6, -422.05, 1.9], [-461.8, -422.0, 2.4], [-460.9, -422.1, 2.0], [-460.0, -422.0, 2.3], [-459.2, -422.05, 1.8], /* the curb */ [-467.6, -424.15, 1.9], [-466.7, -424.2, 2.2], [-458.9, -424.15, 2.1], [-458.0, -424.2, 1.8]].map(([x, z, h]) => P('prop:palm', x, z, String(h), r2(x * 1.7)));
+    const buckets = [[-465.45, -422.55, '#b8324a'], [-465.0, -422.6, '#e8dcc8'], [-462.75, -422.55, '#d98a3a'], [-462.3, -422.6, '#c8506a'], [-461.85, -422.5, '#e8dcc8'], [-460.4, -422.55, '#7a3a78'], [-459.7, -424.2, '#b8324a'], [-466.0, -424.2, '#e0b83a']].map(([x, z, c]) => P('prop:flower_bucket', x as number, z as number, c as string, (x as number) * 2));
+    const market = [...palms, ...buckets, P('prop:hose', -463.75, -422.75, '', 0), P('fx:wet', -463.4, -423.1, '3.6'), P('fx:wet', -470.2, -424.9, '2.0') /* the water pooling under the rim */];
     return {
       film: { grade: 'dawn', exposureEV: 0.7 }, anchor: { x: shop[0], z: shop[1] },
-      props: [{ kind: 'delivery_truck', at: { x: -472.6, z: -423.9 }, heading: r2(Math.PI / 2), state: 'flat' }, ...market],
+      props: [{ kind: 'delivery_truck', at: { x: -472.0, z: -426.0 }, heading: r2(Math.PI / 2), state: 'flat' }, ...market],
       cast: { anna: { cast: 'char.anna_moretti', height: 1.66, after: 'ambient' }, teddy: { cast: 'char.teddy_arce', height: 1.78 } },
       shots: {
         // opens on a cut (the act card): from past the truck, the palms walling the sidewalk; Teddy walks in from Sixth
-        s1: { camera: { keys: [{ t: 0, pos: [-469.9, r2(g + 2.0), -421.9], look: [-462.6, r2(g + 1.15), -420.0], lensMm: 28, focusM: 22, fStop: 4 },
-          { t: 6, pos: [-469.4, r2(g + 1.75), -421.7], look: [-463.6, r2(g + 1.2), -419.4], lensMm: 28, focusM: 4.5, fStop: 4, ease: 'linear' }] },
-          actors: { anna: A(hosing), teddy: { keys: [{ t: 0, x: -456.8, z: -422.3, heading: r2(facing([-456.8, -422.3], [-460.5, -422.3])) }, { t: 2.7, x: -460.5, z: -422.3, heading: r2(facing([-460.5, -422.3], teddy.at)) }, { t: 5.6, x: teddy.at[0], z: teddy.at[1], heading: r2(facing(teddy.at, anna.at)) }], clips: [{ t: 0, clip: 'Walk_Loop', loop: true }, { t: 5.4, clip: 'idle_relaxed', blend: 0.4, loop: true }] } },
+        s1: { camera: { keys: [{ t: 0, pos: [-468.3, r2(g + 1.95), -423.7], look: [-459.5, r2(g + 1.15), -423.0], lensMm: 28, focusM: 12, fStop: 4 },
+          { t: 6, pos: [-467.5, r2(g + 1.72), -423.65], look: [-460.4, r2(g + 1.2), -423.1], lensMm: 28, focusM: 5, fStop: 4, ease: 'linear' }] },
+          actors: { anna: A(hosing), teddy: { keys: [{ t: 0, x: -453.6, z: -423.3, heading: r2(facing([-453.6, -423.3], teddy.at)) }, { t: 5.6, x: teddy.at[0], z: teddy.at[1], heading: r2(facing(teddy.at, anna.at)) }], clips: [{ t: 0, clip: 'Walk_Loop', loop: true }, { t: 5.4, clip: 'idle_relaxed', blend: 0.4, loop: true }] } },
           cards: [{ t: 0.4, text: 'Monday, July 8, 1974 · W 28th St', style: 'lower', seconds: 3.4 }] },
         // Moretti hosing, sleeves rolled, not looking up
         s2: { camera: { keys: shot('medium', anna, teddy, S, 40, 5.5) }, actors: { anna: A(hosing), teddy: T() } },
@@ -254,7 +254,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
           actors: { anna: A(letGo), teddy: T() } },
         // the choice: Teddy frame-right, the palms behind him
         // hand-placed 40° off the line: the solver's choice angle put Anna's head in the near frame
-        s6: { camera: { keys: [{ t: 0, pos: [-464.75, r2(g + 1.62), -420.75], look: [teddy.at[0], r2(g + 1.62), teddy.at[1]], lensMm: 85, focusM: 2.05, fStop: 2.8 }, { t: 6, pos: [-464.7, r2(g + 1.62), -420.7], look: [teddy.at[0], r2(g + 1.62), teddy.at[1]], lensMm: 85, focusM: 2.0, fStop: 2.8, ease: 'linear' }] }, actors: { anna: A(letGo), teddy: T({ expr: [{ t: 0, name: 'brow_furrow', w: 0.25, blend: 0 }] }) } },
+        s6: { camera: { keys: [{ t: 0, pos: [-462.15, r2(g + 1.62), -424.55], look: [teddy.at[0], r2(g + 1.62), teddy.at[1]], lensMm: 85, focusM: 2.05, fStop: 2.8 }, { t: 6, pos: [-462.1, r2(g + 1.62), -424.5], look: [teddy.at[0], r2(g + 1.62), teddy.at[1]], lensMm: 85, focusM: 2.0, fStop: 2.8, ease: 'linear' }] }, actors: { anna: A(letGo), teddy: T({ expr: [{ t: 0, name: 'brow_furrow', w: 0.25, blend: 0 }] }) } },
         // "take it": his hand out, she slaps the bills into it, then the hose back on at his shoes
         s7a: { camera: { keys: shot('medium', { at: midC }, teddyC, S, 40, 8.1, { cover: 2.3, height: 1.45 }).map((q) => ({ ...q, look: [r2(q.look[0] - 0.55), q.look[1], r2(q.look[2] + 0.06)] as V3 })) },
           actors: { anna: A({ ...letGo, props: [{ t: 0, prop: 'bills', attach: 'hand_r' }, { t: 2.6, prop: 'bills', attach: null }], ik: [{ t: 1.2, chain: 'hand_r', at: [r2(midC[0]), r2(g + 1.05), r2(midC[1])], blend: 0.25 }, { t: 2.4, chain: 'hand_r', at: null, blend: 0.3 }], expr: [{ t: 0, name: 'jaw_clench', w: 0.4, blend: 0.2 }] }),
