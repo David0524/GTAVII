@@ -11,8 +11,9 @@
  */
 import { balconet, deepCornice, giantPier, giantSash, type DeepCornice } from './crown';
 import { towerFoot, type FootSpec } from './towerFoot';
+import { goldAt, goldTile, paintWall, posterRow, wallArtAt, type WallArt } from './wallArt';
 import { shopGroups, shopStyles, type Facing, type ShopStyle } from './shopStyle';
-import { kindOfSign } from './trades';
+import { EMPTY, kindOfSign } from './trades';
 import { FALLBACK_KINDS, GOODS_CAT } from '../../interiors/shopKinds';
 import sliceBays from '../../../public/data/interiors/slice_bays.json';
 import { Kit, frame, type Frame, type MatKey } from './kit';
@@ -109,7 +110,7 @@ export interface BuildingSpec {
   billboard?: { face: number; s: number; w: number };
   /** bare lot-line walls over the neighbours' roofs, and the front's own short returns (`fill`): not faces, so no index moves. They stand
    *  5 cm off engine's shell, which keeps the roof and closes the back */
-  lots?: { a: [number, number]; b: [number, number]; from: number; /** its own top, where that isn't the roof (a penthouse) */ to?: number; fill?: boolean; /** a sign of its own covers it: no windows, no stock ad */ plain?: boolean }[];
+  lots?: { a: [number, number]; b: [number, number]; from: number; /** its own top, where that isn't the roof (a penthouse) */ to?: number; fill?: boolean; /** a sign of its own covers it: no windows, no stock ad */ plain?: boolean; /** this painted ad on it (wallArt.ts), not one by lot */ ad?: WallArt }[];
   /** a painted wall ad on a party wall (face index) */
   wallAd?: { face: number };
   /** the whole building never builds finer than this LOD (massing passes outside the eight) */
@@ -314,12 +315,12 @@ export function opening(k: Kit, h: Hole, depth: number, wallMat: MatKey, win: Wi
   k.rgb = null; k.uvMap = null;
   // (no glow on the wall round a lit window: a room doesn't light its own outside wall; it read as a frame drawn on the brick)
   // gold-leaf loft lettering (a firm's name and trade) on ~1 in 16 upper-floor windows, floors 2–6; picked from the
-  // window seed so the rest of the dressing is unchanged (upperletters atlas, 2 × 4 tiles of 2:1)
+  // window seed so the rest of the dressing is unchanged (upperletters atlas: wallArt.ts)
   if (G < 2 && !h.arch && win.floor !== undefined && win.floor >= 1 && win.floor <= 5 && !ac && fract(win.seed * 97.3) < 0.06 && (!life || (life.cover < COVER.paper && life.form < FORM.aluminum))) {
-    const e = Math.floor(fract(win.seed * 31.7) * 8), lw = Math.min(0.95, (h.s1 - h.s0) - 2 * ft - 0.06), lh = lw / 2;
-    const ly0 = gy0 + Math.max(0.08, (mid - gy0 - lw / 2) / 2), lx0 = cx - lw / 2, u0 = (e % 2) * 0.5, v0 = 1 - (Math.floor(e / 2) + 1) * 0.25;
+    const e = goldAt(fract(win.seed * 3170.7)), lw = Math.min(e < 32 ? 0.95 : 1.3, (h.s1 - h.s0) - 2 * ft - 0.06), lh = lw / 2, G4 = goldTile(e);
+    const ly0 = gy0 + Math.max(0.08, (mid - gy0 - lw / 2) / 2), lx0 = cx - lw / 2;
     if (lw > 0.4 && ly0 + lh < top - ft) {
-      k.rgb = [1, 1, 1]; k.uvMap = (s2, y) => [u0 + ((s2 - lx0) / lw) * 0.5, v0 + ((y - ly0) / lh) * 0.25];
+      k.rgb = [1, 1, 1]; k.uvMap = (s2, y) => [G4[0] + ((s2 - lx0) / lw) * G4[2], G4[1] + ((y - ly0) / lh) * G4[3]];
       k.wall('upperletters', lx0, lx0 + lw, ly0, ly0 + lh, fd - fz - 0.006); k.rgb = null; k.uvMap = null;
     }
   }
@@ -808,6 +809,7 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
       pavePool(k, a - 2.2, b + 2.2, 0.02, 3.4);
       k.rgb = null; k.uvMap = null;
     }
+    if (!gated && LOD < 2 && E?.kindId === EMPTY && !unit) { const e = door ? Math.max(wa, door.s + door.w / 2 + 0.15) : wa; if (wb - e > 1.4) posterRow(k, e + 0.05, wb - 0.05, 0.95, i * 7 + Math.round(L * 3), undefined, glassD + 0.01); } // a shop to let: pasted over
     // hand-lettered cards taped inside the glass at eye level (winsigns atlas, 4 × 4), one or two a bay, clear of the door
     if (!gated && !painted && !quiet && LOD < 2 && (i * 7 + Math.round(L * 5)) % 5 !== 4) {
       const cards = (i + Math.round(L)) % 3 === 0 ? 2 : 1;
@@ -910,8 +912,8 @@ export function lotWall(k: Kit, spec: BuildingSpec, w: NonNullable<BuildingSpec[
   k.grime = 0.75; k.box(h(1) < 0.5 ? 'stone' : 'terracotta', -0.05, L + 0.05, top, top + 0.16, -0.3, 0.05, ['back'], 0.9, 0.5);
   if (L < 4 || H < 3.5 || w.plain) return;
   // the painted sign first: windows keep off it
-  const ad = L > 9 && H > 7 && h(2) < (w.from > 0 ? 0.6 : 0.2), aw = Math.min(L - 1.6, 13, (H - 2) * 1.9), ah = aw / 2, a0 = h(3) < 0.5 ? 0.8 : L - 0.8 - aw, ay = top - 1.1 - ah;
-  if (ad) { const e = Math.floor(h(4) * 8); k.rgb = [1, 1, 1]; k.uvMap = (s, y) => [((e % 2) + (s - a0) / aw) / 2, 1 - (Math.floor(e / 2) + 1 - (y - ay) / ah) / 4]; k.wall('ghostad', a0, a0 + aw, ay, ay + ah, 0.012); k.rgb = null; k.uvMap = null; }
+  const ad = L > 9 && H > 7 && (w.ad !== undefined || h(2) < (w.from > 0 ? 0.6 : 0.2)), aw = Math.min(L - 1.6, 13, (H - 2) * 1.9), ah = aw / 2, a0 = h(3) < 0.5 ? 0.8 : L - 0.8 - aw, ay = top - 1.1 - ah;
+  if (ad) paintWall(k, w.ad ?? wallArtAt(h(4)), a0, ay, aw, 0.012);
   // odd windows in columns that line up with nothing: many on a court, a few over a neighbour's roof (the city could brick them up)
   const court = w.from <= 0, step = court ? 3.4 : 5.5, cols = Math.max(1, Math.floor((L - 1.5) / step)), m0 = (L - (cols - 1) * step) / 2;
   for (let c = 0; c < cols; c++) {
@@ -1000,8 +1002,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
       k.grime = 0.8; k.box('stone', 0, L, spec.roofH, spec.roofH + 0.25, -0.35, 0.04, ['back']);
       if (spec.wallAd && spec.wallAd.face === spec.faces.indexOf(face) && LOD < 2) {
         const aw = Math.min(L - 0.6, 9), ah = aw / 2, a0 = (L - aw) / 2, y0a = Math.max((face.from ?? 0) + 1.2, spec.roofH - ah - 2.5);
-        k.rgb = [1, 1, 1]; k.uvMap = (s2, y) => [((s2 - a0) / aw) * 0.5, 0.75 + ((y - y0a) / ah) * 0.25];
-        k.wall('ghostad', a0, a0 + aw, y0a, y0a + ah, 0.01); k.rgb = null; k.uvMap = null;
+        paintWall(k, 'shuffler', a0, y0a, aw, 0.01);
       }
       continue;
     }

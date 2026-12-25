@@ -463,6 +463,15 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     return hm;
   }
   if (def.kind === 'lettering' && maps) {
+    if (/wallads/.test(def.png ?? '')) { // paint and paper on a wall (wallArt.ts): uv is the wall's own meters, vertex red and green the place on the sheet, blue 0 for paint, 1 and more for a poster
+      const pm = new THREE.MeshStandardNodeMaterial({ transparent: true, depthWrite: false, side: THREE.FrontSide }); pm.polygonOffset = true; pm.polygonOffsetFactor = -2; pm.polygonOffsetUnits = -2;
+      const a: N = texture(maps.albedo, vc.xy), paint: N = step(vc.z, 0.5), q: N = uv().div(vec2(0.215, 0.0725)), row: N = floor(q.y), bx: N = q.x.add(row.mul(0.5)), cy: N = fract(q.y).sub(0.5), cx: N = fract(bx).sub(0.5);
+      // the sooty brick's own courses under the paint: joints that lost it, a tone for every brick, the edges' relief; gone where a course is under two pixels
+      const near: N = smoothstep(0.55, 0.2, fwidthSafe(T, q.y)).mul(paint), joint: N = max(smoothstep(0.38, 0.46, abs(cy)), smoothstep(0.455, 0.485, abs(cx))).mul(near), tone: N = fract(sin(row.mul(12.99).add(floor(bx).mul(78.23))).mul(4375.85));
+      const lost: N = step(0.93, tone).mul(near).mul(0.6);
+      pm.colorNode = a.rgb.mul(mix(float(1), tone.mul(0.22).add(0.89), near)).mul(joint.mul(-0.5).add(1)); pm.opacityNode = a.a.mul(joint.mul(-0.45).add(1)).mul(lost.mul(-1).add(1));
+      pm.normalNode = T.transformNormalToView(normalize(T.normalLocal.add(vec3(0, T.sign(cy).mul(joint).mul(0.45), 0)))); pm.metalnessNode = float(0); pm.roughnessNode = float(0.9); pm.emissiveNode = pm.colorNode.mul(ctx.lampE); return pm;
+    }
     const t: N = texture(maps.albedo, uv());
     const lm = new THREE.MeshStandardNodeMaterial({ transparent: true, depthWrite: false, side: THREE.FrontSide });
     lm.polygonOffset = true; lm.polygonOffsetFactor = -2; lm.polygonOffsetUnits = -2;
