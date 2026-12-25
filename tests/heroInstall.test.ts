@@ -133,4 +133,38 @@ test('the closed stand-in casts at any distance; real ironwork takes over from t
   const g = t.parent.children.find((o) => o.name === `exteriors_${A}`)!, casts = () => (g.children as THREE.Mesh[]).map((m) => m.visible && m.geometry.drawRange.count > 0);
   t.step({ x: b[0], z: b[2] }); assert.deepEqual(casts(), [true, split, true], 'close: stand-in and real ironwork (with engine\'s split layers the simple one stays too: only the farther cascades see it)');
   t.step({ x: b[0] - 60, z: b[2] }); assert.deepEqual(casts(), [true, true, false], 'farther off: stand-in and simple ironwork');
+  t.step({ x: b[0] - 130, z: b[2] }); assert.deepEqual(casts(), [true, false, false], 'past 110 m: the stand-in alone');
+  t.step({ x: b[0] - 60, z: b[2] }); assert.deepEqual(casts(), [true, true, false], 'and back');
+});
+
+test('a set with nothing in view does not hold up the fronts that come back', async () => {
+  // the player leaves A's street, B stays installed but out of sight, and returns: nothing of the set in between is ever drawn, so the budget never calls it complete
+  const t = setup(true), [near] = [new Set(['c'])], budget = () => { for (const s of t.sets()) if (s.visible && (s.children as THREE.Mesh[]).some((m) => m.visible && m.geometry.drawRange.count > 0)) t.whole.add(s); };
+  const frame = async (n: number) => { for (let i = 0; i < n; i++) { t.h.update((k) => near.has(k), { x: 1e4, z: 1e4 }); budget(); await soon(); } };
+  near.add('d'); t.h.chunkFull('c', [A]); reply(result(A)); await soon(); t.h.chunkFull('d', [B]); reply(result(B)); await frame(6);
+  assert.deepEqual([...t.h.heroIds].sort(), [A, B].sort(), 'both stand');
+  near.clear(); t.h.chunkGone('c'); await frame(3); assert.deepEqual([...t.h.heroIds], [B]);
+  near.add('c'); t.h.chunkFull('c', [A]); reply(result(A)); await frame(8);
+  assert.ok(t.h.heroIds.has(A), 'back within a few frames, not after the 600 a stuck set may take'); assert.equal(t.sets().length, 1);
+});
+
+test('after a street is left, the drawn set stands until the new one has been seen whole', async () => {
+  const t = setup(true), near = new Set(['c', 'd']), frame = async (n: number) => { for (let i = 0; i < n; i++) { t.h.update((k) => near.has(k), { x: 1e4, z: 1e4 }); await soon(); } };
+  t.h.chunkFull('c', [A]); reply(result(A)); await soon(); t.h.chunkFull('d', [B]); reply(result(B)); await frame(2);
+  for (let i = 0; i < 3; i++) { for (const s of t.sets()) t.whole.add(s); await frame(2); }
+  const old = t.sets()[0]; assert.equal(t.sets().length, 1); assert.equal(runs(old), 6);
+  near.clear(); t.h.chunkGone('c'); for (let i = 0; i < 650; i++) t.h.update(() => false, { x: 1e4, z: 1e4 }); await frame(1); // longer than any limit
+  assert.ok(t.sets().includes(old), 'nobody has seen the new set: the old one is not thrown away');
+  near.add('d'); await frame(1); assert.equal(runs(old), 3, 'B is drawn by the old set at once'); assert.equal(t.sets().length, 2);
+  t.whole.add(t.sets().find((s) => s !== old)!); await frame(2); assert.equal(t.sets().length, 1); assert.notEqual(t.sets()[0], old); assert.equal(runs(t.sets()[0]), 3);
+});
+
+test('a set without anybody new gives way at once, also while part of it is in view', async () => {
+  const t = setup(true), near = new Set(['c', 'd']), frame = async (n: number) => { for (let i = 0; i < n; i++) { t.h.update((k) => near.has(k), { x: 1e4, z: 1e4 }); await soon(); } };
+  t.h.chunkFull('c', [A]); reply(result(A)); await soon(); t.h.chunkFull('d', [B]); reply(result(B)); await frame(2);
+  for (let i = 0; i < 3; i++) { for (const s of t.sets()) t.whole.add(s); await frame(2); }
+  const old = t.sets()[0]; near.delete('c'); t.h.chunkGone('c'); await frame(3); assert.equal(t.sets().length, 2, 'the set without A waits, and B is in view');
+  near.add('c'); t.h.chunkFull('c', [A]); reply(result(A)); await frame(4);
+  const last = t.sets().find((s) => s !== old)!; assert.equal(t.sets().length, 2); assert.equal(runs(last), 6, 'the waiting set is now the one with A in it'); assert.ok(t.sets().includes(old));
+  t.whole.add(last); await frame(2); assert.deepEqual([...t.h.heroIds].sort(), [A, B].sort()); assert.equal(t.sets().length, 1);
 });

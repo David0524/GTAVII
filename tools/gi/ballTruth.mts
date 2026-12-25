@@ -31,6 +31,8 @@ const night = process.argv.includes('--night'), J = (f: string) => JSON.parse(fs
 const TINT = [[0.73, 0.87, 0.83], [1, 0.56, 0.2], [1, 0.72, 0.42]];
 const lamps = night ? [...lampsOf(placeStreetLights(J('streets.json'))), ...(J('parks.json').lamps as number[][]).map(([x, z]) => ({ x, y: heightAt(x, z) + CURB_HEIGHT + 3.85, z, ax: 0, az: 0, kind: 2 }))] : [];
 const hidden = (P: number[], d: number[], l: number) => tr.closest(P[0], P[1], P[2], d[0], d[1], d[2], l, true) >= 0;
+// how far a window or sign is followed, squared: the rule in worker.mts
+const reach2 = glows.map((w) => { const A = 4 * Math.hypot(w.u[1] * w.v[2] - w.u[2] * w.v[1], w.u[2] * w.v[0] - w.u[0] * w.v[2], w.u[0] * w.v[1] - w.u[1] * w.v[0]); return Math.min(90, 15 * Math.max(1, Math.sqrt((A * Y(w.rgb)) / 3))) ** 2; });
 /** light of lamps and windows on a surface point (one random point of each window); `own`: windows only */
 function artificial(P: number[], n: number[], own: boolean): number[] {
   const E = [0, 0, 0];
@@ -39,10 +41,10 @@ function artificial(P: number[], n: number[], own: boolean): number[] {
     const ct = Math.max(u[1], 0), D = park ? (0.5 + 0.5 * ct * ct) * 0.1 : (0.05 + 0.95 * ct * ct) * ramp(-0.08, 0.3, u[1]), h = Math.hypot(v[0], v[2]) || 1, A = 1 + ((-v[0] / h) * l.ax + (-v[2] / h) * l.az) * 0.6 * (1 - ct), W = (1 - (d / R) ** 4) ** 2; if (hidden(P, u, d - 0.45)) continue;
     for (let k = 0; k < 3; k++) E[k] += (170 * TINT[l.kind][k] * D * A * c * W) / d2;
   }
-  for (const w of glows) {
-    const s2 = rnd() * 2 - 1, t = rnd() * 2 - 1, q = [w.x + w.u[0] * s2 + w.v[0] * t + w.n[0] * 0.08, w.y + w.u[1] * s2 + w.v[1] * t + w.n[1] * 0.08, w.z + w.u[2] * s2 + w.v[2] * t + w.n[2] * 0.08], v = q.map((e, k) => e - P[k]), d2 = v[0] ** 2 + v[1] ** 2 + v[2] ** 2; if (d2 > 225 || d2 < 1e-4) continue;
+  for (let i = 0; i < glows.length; i++) { const w = glows[i], R2 = reach2[i];
+    const s2 = rnd() * 2 - 1, t = rnd() * 2 - 1, q = [w.x + w.u[0] * s2 + w.v[0] * t + w.n[0] * 0.08, w.y + w.u[1] * s2 + w.v[1] * t + w.n[1] * 0.08, w.z + w.u[2] * s2 + w.v[2] * t + w.n[2] * 0.08], v = q.map((e, k) => e - P[k]), d2 = v[0] ** 2 + v[1] ** 2 + v[2] ** 2; if (d2 > R2 || d2 < 1e-4) continue;
     const d = Math.sqrt(d2), u = v.map((e) => e / d), c = n[0] * u[0] + n[1] * u[1] + n[2] * u[2], cw = -(w.n[0] * u[0] + w.n[1] * u[1] + w.n[2] * u[2]); if (c <= 0 || cw <= 0 || hidden(P, u, d - 0.02)) continue;
-    const area = 4 * Math.hypot(w.u[1] * w.v[2] - w.u[2] * w.v[1], w.u[2] * w.v[0] - w.u[0] * w.v[2], w.u[0] * w.v[1] - w.u[1] * w.v[0]), f = (1 - d2 / 225) ** 2; for (let k = 0; k < 3; k++) E[k] += (2 * w.rgb[k] * area * c * cw * f) / Math.max(0.09, d2);
+    const area = 4 * Math.hypot(w.u[1] * w.v[2] - w.u[2] * w.v[1], w.u[2] * w.v[0] - w.u[0] * w.v[2], w.u[0] * w.v[1] - w.u[1] * w.v[0]), f = (1 - d2 / R2) ** 2; for (let k = 0; k < 3; k++) E[k] += (2 * w.rgb[k] * area * c * cw * f) / Math.max(0.09, d2);
   }
   return E;
 }

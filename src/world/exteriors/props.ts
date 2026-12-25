@@ -11,6 +11,7 @@
  *   mailbox    the domed street collection box on legs, painted (1971 postal blue), a pull-down chute
  * Printed matter is an atlas (tools/exteriors/papers.py, the game's parody mastheads and headlines).
  */
+import { trashcan } from '../streets/canKit';
 import { Kit, frame, type MatKey } from './kit';
 import { AREA_CLUTTER } from './areaClutter';
 import { SLICE_CLUTTER } from './curbClutter';
@@ -490,21 +491,8 @@ export function stairClearance(x: number, z: number): number {
   return best;
 }
 
-/** The galvanized steel garbage can of the 1970s curb: ribbed, two side handles, a domed lid (sometimes off, leaning). */
-export function trashcan(k: Kit, lod: 0 | 1 | 2, seed = 0) {
-  const seg = lod === 2 ? 6 : lod === 1 ? 18 : 22, G: [number, number, number] = [0.42, 0.43, 0.41];
-  k.col = G; k.grime = 0.7;
-  const prof: [number, number][] = [[0.24, 0], [0.25, 0.02]];
-  if (lod < 2) for (const y of [0.18, 0.38, 0.58]) prof.push([0.25, y - 0.02], [0.26, y], [0.25, y + 0.02]);
-  prof.push([0.27, 0.74], [0.275, 0.76]);
-  k.lathe('paint', [0, 0, 0], UP, prof, seg, [true, false]);
-  const lidOff = seed % 4 === 1;
-  if (lidOff) { k.lathe('paint', [0.38, 0, 0.1], [0.8, 0.6, 0], [[0.29, 0], [0.29, 0.03], [0.22, 0.07], [0.04, 0.1]], seg, [true, true]); }
-  else k.lathe('paint', [0, 0.76, 0], UP, lod === 2 ? [[0.29, 0], [0.04, 0.1]] : [[0.29, 0], [0.29, 0.03], [0.22, 0.07], [0.04, 0.1]], seg, [lod < 2, true]);
-  if (lod === 0) { for (const sx of [-1, 1]) k.bar('paint', [sx * 0.27, 0.62, -0.05], [sx * 0.27, 0.62, 0.05], 0.02); k.bar('paint', [-0.04, lidOff ? 0 : 0.88, 0], [0.04, lidOff ? 0 : 0.88, 0], 0.02); }
-  if (lidOff && lod < 2) { k.col = [0.03, 0.03, 0.03]; k.grime = 1; k.lathe('paint', [0, 0.7, 0], UP, [[0.25, 0], [0.18, 0.12], [0.02, 0.16]], seg, [false, false]); } // a bag bulging out
-  k.col = null; k.grime = 1;
-}
+/** the galvanized can: streets/canKit.ts */
+export { trashcan };
 
 /** Black plastic garbage bags heaped at the curb (2 to 4): slack, folded, sagging on their own weight, the neck twisted and tied. */
 export function bags(k: Kit, lod: 0 | 1 | 2, seed = 0) {
