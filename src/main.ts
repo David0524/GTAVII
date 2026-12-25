@@ -1527,7 +1527,7 @@ async function main() {
           const c = st.corridor[0], L = cineSimLast;
           if (!L || Math.hypot(c[0] - L.cx, c[2] - L.cz) > 2 || st.center.x !== L.ax || st.center.z !== L.az) {
             const r = st.markRadius ?? 3.5;
-            sim.setCutscene({ anchor: { x: st.center.x, z: st.center.z }, marks: (st.marks ?? []).map((m) => ({ x: m.x, z: m.z, r })), lens: [{ ax: c[0], az: c[2], bx: st.corridor[1][0], bz: st.corridor[1][2], half: CINESIM_LENS_HALF }] });
+            sim.setCutscene({ anchor: { x: st.center.x, z: st.center.z }, marks: (st.marks ?? []).map((m) => ({ x: m.x, z: m.z, r })), lens: [{ ax: c[0], az: c[2], bx: st.corridor[1][0], bz: st.corridor[1][2], half: CINESIM_LENS_HALF }, ...(st.landing ? [{ ax: st.landing[0][0], az: st.landing[0][2], bx: st.landing[1][0], bz: st.landing[1][2], half: 1.7 }] : [])] });
           }
           cineSimLast = { cx: c[0], cz: c[2], ax: st.center.x, az: st.center.z };
         }

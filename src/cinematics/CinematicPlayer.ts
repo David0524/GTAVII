@@ -532,7 +532,10 @@ export class CinematicPlayer {
         const a = this.scene?.anchor ?? { x: pose.look[0], z: pose.look[2] }, r = this.scene?.setRadius;
         const byMarks = r !== undefined || !!this.scene?.interior;
         const marks = byMarks && this.tl ? this.tl.actorIds.map((id) => this.tl!.actor(id, this.t)).filter((m): m is NonNullable<typeof m> => !!m).map((m) => ({ x: m.x, z: m.z })) : undefined;
-        this.host.cutsceneSet({ center: { x: a.x, z: a.z }, radius: 12, corridor: [[cam.position.x, cam.position.y, cam.position.z], pose.look], ...(byMarks ? { crowd: 'marks' as const, marks, markRadius: r ?? 3.5 } : {}) });
+        // the last shot lands in the lens of play: the street behind the lead is cleared for it on the same cut (a crowd at the light stood between him and the player's first look)
+        const lead = shot.camera?.toGameplay && si === this.tl!.shots.length - 1 ? Object.entries(this.scene?.cast ?? {}).find(([, c]) => c.after === 'player')?.[0] : undefined, l = lead ? tl.actor(lead, tl.duration) : null;
+        const landing: [V3, V3] | undefined = l ? [[l.x + Math.sin(l.heading) * 5.4, 0, l.z + Math.cos(l.heading) * 5.4], [l.x - Math.sin(l.heading) * 1.5, 0, l.z - Math.cos(l.heading) * 1.5]] : undefined;
+        this.host.cutsceneSet({ ...(landing ? { landing } : {}), center: { x: a.x, z: a.z }, radius: 12, corridor: [[cam.position.x, cam.position.y, cam.position.z], pose.look], ...(byMarks ? { crowd: 'marks' as const, marks, markRadius: r ?? 3.5 } : {}) });
       }
       cam.up.set(0, 1, 0); cam.lookAt(pose.look[0], pose.look[1], pose.look[2]);
       if (pose.roll) cam.rotateZ((pose.roll * Math.PI) / 180);
