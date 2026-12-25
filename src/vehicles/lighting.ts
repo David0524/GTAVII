@@ -29,7 +29,9 @@ export function floorLift(m: { cargo?: readonly { y0: number }[] }): number | un
 const hidden = (x: number, a: number, h: number) => 0.5 * ((a - x) / Math.hypot(a - x, h) + (a + x) / Math.hypot(a + x, h));
 
 /** Contact-shadow texture for a footprint (cached by key). Alpha only; drawn black. */
-export function shadowBake(key: string, f: Footprint): ShadowBake {
+export function shadowBake(key: string, f: Footprint): ShadowBake { const it = shadowBakeSteps(key, f); for (;;) { const r = it.next(); if (r.done) return r.value; } }
+/** The same, a few rows a step. */
+export function* shadowBakeSteps(key: string, f: Footprint): Generator<void, ShadowBake> {
   let b = bakes.get(key);
   if (b) return b;
   const len = f.maxZ - f.minZ;
@@ -40,7 +42,7 @@ export function shadowBake(key: string, f: Footprint): ShadowBake {
   // rounded-rect footprint to the sills: near black under the car, a quick edge where the sill hangs 20 cm over the
   // road, then a faint wide skirt
   const hx = f.halfW * 0.94, hz = len * 0.44, rr = Math.min(0.5, f.halfW * 0.5);
-  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+  for (let j = 0; j < H; j++) { if (j % 24 === 23) yield; for (let i = 0; i < W; i++) {
     const x = ((i + 0.5) / W - 0.5) * w, z = cz + (0.5 - (j + 0.5) / H) * l;
     const qx = Math.abs(x) - (hx - rr), qz = Math.abs(z - cz) - (hz - rr);
     const d = Math.hypot(Math.max(qx, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qz), 0) - rr;
@@ -53,13 +55,14 @@ export function shadowBake(key: string, f: Footprint): ShadowBake {
     // tyres: black where the tread meets the road, the edge a couple of centimetres wide, then a short halo
     for (const wh of f.wheels) {
       const dx = (x - wh.x) / (wh.w * 0.5 + 0.12), dz = (z - wh.z) / (wh.r * 0.55 + 0.1);
+      if (Math.abs(dx) > 1.4 || Math.abs(dz) > 1.4) continue; // out of its halo
       const e = Math.hypot(dx, dz);
       const core = Math.max(Math.abs(x - wh.x) - wh.w * 0.42, Math.abs(z - wh.z) - wh.r * 0.24);
       a = Math.max(a, 0.75 * (1 - sstep(0.4, 1.4, e)), 1 - sstep(-0.03, 0.06, core));
     }
     const k = (j * W + i) * 4;
     data[k] = data[k + 1] = data[k + 2] = 255; data[k + 3] = Math.round(a * 255);
-  }
+  } }
   const tex = new THREE.DataTexture(data, W, H, THREE.RGBAFormat);
   tex.magFilter = THREE.LinearFilter; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.generateMipmaps = true;
   tex.needsUpdate = true;

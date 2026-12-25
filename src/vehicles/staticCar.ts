@@ -4,7 +4,7 @@ import { getAsset, variantOf, oldDents, type Variant } from './assets';
 import { initialState } from './state';
 import type { GeneratedModel } from './gen/body';
 import type { ModelSpec } from './gen/spec';
-import { createMaterialSet, sharesMaterials, type Quality } from './gen/materials';
+import { createMaterialSetSteps, type MaterialSet, sharesMaterials, type Quality } from './gen/materials';
 import { bindTex, sharedPlateMaterial } from './gen/objTex';
 import { wearShape } from './wearShape';
 import { fixedMeshes, VEH_ONE } from './oneMesh';
@@ -79,7 +79,8 @@ export function* staticCarSteps(scene: THREE.Object3D, modelId: string, pose: { 
   const setOpts = o.showroom || o.paint !== undefined
     ? { ...base, paint: o.paint ?? base.paint, metallic: o.showroom ? true : base.metallic, wear: o.showroom ? { ...base.wear, age: 0, rust: 0 } : base.wear }
     : base;
-  const mats = createMaterialSet(o.quality ?? 'high', { ...setOpts, share: o.share && !o.showroom && o.paint === undefined });
+  yield;
+  const mats = yield* createMaterialSetSteps(o.quality ?? 'high', { ...setOpts, share: o.share && !o.showroom && o.paint === undefined });
   yield;
   const root = new THREE.Group();
   root.name = `static-car:${modelId}`;
@@ -180,7 +181,7 @@ function undamaged(g: THREE.BufferGeometry): THREE.BufferGeometry {
   plain.set(g, p); return p;
 }
 
-function* finish(scene: THREE.Object3D, root: THREE.Group, car: THREE.Group, spec: ModelSpec, g: GeneratedModel, v: Variant, pose: { x: number; y: number; z: number; yaw: number }, o: StaticCarOptions, mats: ReturnType<typeof createMaterialSet>, own: { dispose(): void }[], pivots: THREE.Group[] = []) {
+function* finish(scene: THREE.Object3D, root: THREE.Group, car: THREE.Group, spec: ModelSpec, g: GeneratedModel, v: Variant, pose: { x: number; y: number; z: number; yaw: number }, o: StaticCarOptions, mats: MaterialSet, own: { dispose(): void }[], pivots: THREE.Group[] = []) {
   // lettering and plates
   const shared = !!o.share && sharesMaterials(o.quality ?? 'high');
   const sheeted = shared && !!o.merged && VEH_ONE;

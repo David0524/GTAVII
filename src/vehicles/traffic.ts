@@ -18,8 +18,8 @@ import { resolve } from './registry';
 import { VehicleLights, type TrafficInstance } from '../shared/traffic';
 import { Fn, If, property, uniform, texture, vec2, attribute, interleavedGradientNoise, screenCoordinate, mix, smoothstep, step, float, vec3, vec4, clamp, positionLocal, normalLocal, normalView, sin, mx_noise_float, positionView, positionViewDirection, pow, reflectVector, select } from 'three/tsl';
 import { onGround } from './groundQuad';
-import { shadowBake, floorLift, groundPlane, shadowMaterial, headPoolGeometry, groundLightMats, groundLightLevel, headPoolQuad, rearPoolQuad, type Footprint, type LightCandidate } from './lighting';
-import { CarInstances, VEH_INST, shareCorners, carP, carN, carPosition } from './carInstances';
+import { shadowBakeSteps, floorLift, groundPlane, shadowMaterial, headPoolGeometry, groundLightMats, groundLightLevel, headPoolQuad, rearPoolQuad, type Footprint, type LightCandidate } from './lighting';
+import { CarInstances, VEH_INST, shareCornersSteps, carP, carN, carPosition } from './carInstances';
 import { TrafficDecals, VEH_DECAL, shadowSlot, type Quad, type ShadowSlot } from './trafficDecals';
 
 /**
@@ -31,14 +31,14 @@ import { TrafficDecals, VEH_DECAL, shadowSlot, type Quad, type ShadowSlot } from
 /** The fixed mesh's surface per vertex ('kind'): 0 matte trim, 1 glass, 2 chrome, 3 wood panel, 4 second paint, 5 grille, 6 rubber and underside. */
 const KIND: Partial<Record<Slot, number>> = { glass: 1, glassF: 1, glassB: 1, glassL: 1, glassR: 1, chrome: 2, wood: 3, grille: 5, rubber: 6, under: 6 };
 interface SplitOpts { paint2?: number; roofColor?: ModelSpec['roofColor']; signWhite: boolean }
-function splitForInstancing(spec: SplitOpts, g: THREE.BufferGeometry) {
+function* splitForInstancing(spec: SplitOpts, g: THREE.BufferGeometry) {
   const pos = g.getAttribute('position'), nrm = g.getAttribute('normal'), uvA = g.getAttribute('uv');
   const idx = g.index!;
   const lampUv: number[] = []; // lamps keep their uv: a radial lens coordinate on the round lenses' caps
   const lampUvs: Partial<Record<'tail' | 'head' | 'sign', number[]>> = {};
   const out = { paint: [] as number[], fixed: [] as number[], fixedCol: [] as number[], fixedKind: [] as number[], fixedUv: [] as number[], tail: [] as number[], head: [] as number[], sign: [] as number[], vinyl: [] as number[] };
   const roofFixed = typeof spec.roofColor === 'number' ? spec.roofColor : spec.roofColor === 'paint2' ? spec.paint2 ?? 0xffffff : null;
-  const c = new THREE.Color();
+  const c = new THREE.Color(); let seen = 0;
   const push = (arr: number[], i: number) => arr.push(pos.getX(i), pos.getY(i), pos.getZ(i), nrm.getX(i), nrm.getY(i), nrm.getZ(i));
   for (const grp of g.groups) {
     const slot = SLOTS[grp.materialIndex!] as Slot;
@@ -56,6 +56,7 @@ function splitForInstancing(spec: SplitOpts, g: THREE.BufferGeometry) {
     }
     if (col !== null) c.setHex(col); // setHex already gives linear: converting again drew LOD1's wood, chrome and second paint ~3-7x too dark
     for (let k = grp.start; k < grp.start + grp.count; k++) {
+      if (++seen % 8192 === 0) yield;
       const i = idx.getX(k);
       push(out[target], i);
       if (target === 'fixed') { out.fixedCol.push(c.r, c.g, c.b); out.fixedKind.push(kind); out.fixedUv.push(uvA && kind === 6 ? uvA.getX(i) : -1, uvA && kind === 6 ? uvA.getY(i) : -1); }
@@ -64,10 +65,10 @@ function splitForInstancing(spec: SplitOpts, g: THREE.BufferGeometry) {
   }
   const mk = (a: number[], col?: number[]) => {
     const geo = new THREE.BufferGeometry();
-    const p: number[] = [], n: number[] = [];
-    for (let i = 0; i < a.length; i += 6) { p.push(a[i], a[i + 1], a[i + 2]); n.push(a[i + 3], a[i + 4], a[i + 5]); }
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
-    geo.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3));
+    const m = a.length / 6, p = new Float32Array(m * 3), n = new Float32Array(m * 3);
+    for (let i = 0; i < m; i++) for (let k = 0; k < 3; k++) { p[i * 3 + k] = a[i * 6 + k]; n[i * 3 + k] = a[i * 6 + 3 + k]; }
+    geo.setAttribute('position', new THREE.BufferAttribute(p, 3));
+    geo.setAttribute('normal', new THREE.BufferAttribute(n, 3));
     if (col) geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
     return geo;
   };
@@ -80,12 +81,15 @@ function splitForInstancing(spec: SplitOpts, g: THREE.BufferGeometry) {
     geo.setAttribute('part', new THREE.Float32BufferAttribute(part, 1));
     return geo;
   };
+  yield;
   const fixed = mk(out.fixed, out.fixedCol);
   lampUv.push(...(lampUvs.tail ?? []), ...(lampUvs.head ?? []), ...(lampUvs.sign ?? []));
   fixed.setAttribute('kind', new THREE.Float32BufferAttribute(out.fixedKind, 1));
   fixed.setAttribute('tireUV', new THREE.Float32BufferAttribute(out.fixedUv, 2)); // liveryUV folds it into 'livUV'
+  yield;
   const lamps = merged([out.tail, out.head, out.sign]);
   lamps.setAttribute('uv', new THREE.Float32BufferAttribute(lampUv, 2));
+  yield;
   return { body: merged([out.paint, out.vinyl]), fixed, lamps };
 }
 
@@ -105,7 +109,7 @@ function bikeGeometry(b: BikeSpec): THREE.BufferGeometry {
 const TIRE_UV = 10, GLASS_UV = 40, BUS_UV = 100; // 'livUV' offsets: a tire's plane, a passenger car's glass (both clear of a livery's 0..1)
 const posKey = (p: { getX(i: number): number; getY(i: number): number; getZ(i: number): number }, i: number) => `${p.getX(i)},${p.getY(i)},${p.getZ(i)}`;
 /** Body + wheels merged into one geometry so a whole car is three instanced draws. */
-function withWheels(spec: ModelSpec, lod: 1 | 2): THREE.BufferGeometry {
+function* withWheels(spec: ModelSpec, lod: 1 | 2): Generator<void, THREE.BufferGeometry> {
   // models that come with vinyl roofs carry the vinyl panel; cars without one get it painted (per instance)
   const vinyl = spec.vinylChance > 0 ? (spec.cls === 'coupe' ? 'landau' : 'full') : 'none';
   const a = getAsset(spec, { vinyl, whitewall: false, wheelStyle: spec.wheelStyle });
@@ -124,11 +128,12 @@ function withWheels(spec: ModelSpec, lod: 1 | 2): THREE.BufferGeometry {
     for (let i = 0; i < wp.count; i++) { wu[i * 2] = TIRE_UV + wp.getY(i) / spec.wheelR; wu[i * 2 + 1] = TIRE_UV + wp.getZ(i) / spec.wheelR; }
     wg.setAttribute('uv', new THREE.BufferAttribute(wu, 2));
     wg.translate(w.x, w.y, w.z);
+    yield;
     if (w.dual) { const w2 = wg.clone(); w2.translate(-w.side * (spec.tireW + 0.04), 0, 0); parts.push(w2); }
     if (w.front) { const p = wg.getAttribute('position'), code = steerCode(w.x, w.z); for (let i = 0; i < p.count; i++) steer.set(posKey(p, i), code); }
     parts.push(wg);
   }
-  const out = mergeGrouped(parts); out.userData.steer = steer;
+  yield; const out = mergeGrouped(parts); out.userData.steer = steer;
   return out;
 }
 /** Merge indexed geometries keeping material groups (same slot indices). */
@@ -311,7 +316,7 @@ export class TrafficRenderer {
       }
       this.dims.set(modelId, { minZ: fp.minZ, maxZ: fp.maxZ, halfW: fp.halfW, headY });
       yield;
-      const bake = shadowBake('traffic:' + modelId, fp);
+      const bake = yield* shadowBakeSteps('traffic:' + modelId, fp);
       // share tiers: one shadow material for every model (each mesh samples its own bake), so a model first seen in
       // play (a carjack's replacement) builds nothing; else one per model
       let smat: THREE.Material | null = null;
@@ -326,10 +331,10 @@ export class TrafficRenderer {
       const door = spec ? rearDoorQuad(spec) : null;
       yield;
       const mk = function* (this: TrafficRenderer, lodLevel: 1 | 2, far?: ModelBatch): Generator<void, ModelBatch> {
-        const whole = spec ? withWheels(spec, lodLevel) : null, steer = whole?.userData.steer as Map<string, number> | undefined; yield;
+        const whole = spec ? yield* withWheels(spec, lodLevel) : null, steer = whole?.userData.steer as Map<string, number> | undefined; yield;
         const parts = spec
-          ? splitForInstancing({ paint2: spec.paint2, roofColor: spec.roofColor, signWhite: spec.cls !== 'icecream' && (spec.cls === 'taxi' || !!getAsset(spec, { vinyl: 'none', whitewall: false, wheelStyle: spec.wheelStyle }).lod1.beacon) }, whole!)
-          : splitForInstancing({ paint2: bike!.paint2, signWhite: !!bike!.police }, bikeGeometry(bike!));
+          ? yield* splitForInstancing({ paint2: spec.paint2, roofColor: spec.roofColor, signWhite: spec.cls !== 'icecream' && (spec.cls === 'taxi' || !!getAsset(spec, { vinyl: 'none', whitewall: false, wheelStyle: spec.wheelStyle }).lod1.beacon) }, whole!)
+          : yield* splitForInstancing({ paint2: bike!.paint2, signWhite: !!bike!.police }, bikeGeometry(bike!));
         yield;
         liveryUV(parts.fixed, spec);
         if (lodLevel === 1 && spec?.cls === 'taxi') parts.fixed = withCabDecals(parts.fixed, getAsset(spec, { vinyl: 'none', whitewall: false, wheelStyle: spec.wheelStyle }).lod0.decals);
@@ -338,8 +343,8 @@ export class TrafficRenderer {
           boxAttr(parts.lamps, spec);
           const add = (m: CarInstances, name: string) => { m.name = name; m.castShadow = false; this.object.add(m); return m; };
           yield;
-          const all = mergeSegs(parts.body, parts.fixed, parts.lamps, steer); yield;
-          const geo = shareCorners(all); yield;
+          const all = yield* mergeSegs(parts.body, parts.fixed, parts.lamps, steer); yield;
+          const geo = yield* shareCornersSteps(all); yield;
           const body = add(new CarInstances(geo, this.mats.merged!, this.maxInstances,
             [['instPaint', 4], ['instVinyl', 4], ['instWear', 4], ['instTail', 4], ['instHead', 4], ['instFade', 1]]), 'traffic-paint');
           body.castShadow = lodLevel === 1; body.receiveShadow = false;
@@ -349,8 +354,8 @@ export class TrafficRenderer {
           let casters: ModelBatch['casters'];
           if (far && spec && LOD2_CAST) {
             yield;
-            const mkC = (g: THREE.BufferGeometry, name: string) => { const c = add(new CarInstances(positionsOnly([g]), casterMaterial(), this.maxInstances, [['instFade', 1]]), name); c.castShadow = true; c.layers.set(SHADOW_ONLY_LAYER); return c; };
-            casters = { near: mkC(body.geometry, 'traffic-caster-near'), far: mkC(far.body.geometry, 'traffic-caster'), nn: 0, nf: 0 };
+            const cap = this.maxInstances, mkC = function* (g: THREE.BufferGeometry, name: string): Generator<void, CarInstances> { const c = add(new CarInstances(yield* positionsOnly([g]), casterMaterial(), cap, [['instFade', 1]]), name); c.castShadow = true; c.layers.set(SHADOW_ONLY_LAYER); return c; };
+            casters = { near: yield* mkC(body.geometry, 'traffic-caster-near'), far: yield* mkC(far.body.geometry, 'traffic-caster'), nn: 0, nf: 0 };
             body.castShadow = false;
           }
           return { body, fixed: body, lamps: body, att, shadow: null, pool: null, brake: null, tailGlow: null, quad, meshes: [body], n: 0, np: 0, nb: 0, nt: 0, rear, nr: 0, casters } as unknown as ModelBatch;
@@ -368,7 +373,7 @@ export class TrafficRenderer {
         // PERF 15x L1: one mesh and one draw for body, trim and lamps (vertex 'seg' picks the look); ?vehmerge=0 three
         const merged = this.mats.merged;
         if (merged) boxAttr(parts.lamps, spec);
-        const body = merged ? im(shareCorners(mergeSegs(parts.body, parts.fixed, parts.lamps)), merged, false) : im(parts.body, this.mats.paint, false);
+        const body = merged ? im(yield* shareCornersSteps(yield* mergeSegs(parts.body, parts.fixed, parts.lamps)), merged, false) : im(parts.body, this.mats.paint, false);
         const fixed = merged ? body : im(parts.fixed, this.mats.fixed, false), lamps = merged ? body : im(parts.lamps, this.mats.lamp, false);
         const n4 = merged ? 4 : 3;
         const ia = (m: THREE.InstancedMesh, name: string) => { const x = new THREE.InstancedBufferAttribute(new Float32Array(this.maxInstances * n4), n4); x.setUsage(THREE.DynamicDrawUsage); m.geometry.setAttribute(name, x); return x; };
@@ -391,16 +396,16 @@ export class TrafficRenderer {
         // the LOD1 meshes no longer cast. Off: ?vehcast=lod1.
         let casters: ModelBatch['casters'];
         if (far && spec && LOD2_CAST && body.castShadow) {
-          const mkC = (geos: THREE.BufferGeometry[], name: string) => {
-            const c = new THREE.InstancedMesh(positionsOnly(geos), casterMaterial(), this.maxInstances);
-            const fa = new THREE.InstancedBufferAttribute(new Float32Array(this.maxInstances).fill(1), 1); fa.setUsage(THREE.DynamicDrawUsage);
+          const self = this, mkC = function* (geos: THREE.BufferGeometry[], name: string): Generator<void, THREE.InstancedMesh> {
+            const c = new THREE.InstancedMesh(yield* positionsOnly(geos), casterMaterial(), self.maxInstances);
+            const fa = new THREE.InstancedBufferAttribute(new Float32Array(self.maxInstances).fill(1), 1); fa.setUsage(THREE.DynamicDrawUsage);
             c.geometry.setAttribute('instFade', fa);
             c.count = 0; c.frustumCulled = false; c.castShadow = true; c.receiveShadow = false;
             c.layers.set(SHADOW_ONLY_LAYER); c.name = name;
-            this.object.add(c); return c;
+            self.object.add(c); return c;
           };
           const g = (b: { body: THREE.InstancedMesh; fixed: THREE.InstancedMesh }) => b.fixed === b.body ? [b.body.geometry] : [b.body.geometry, b.fixed.geometry];
-          casters = { near: mkC(g({ body, fixed }), 'traffic-caster-near'), far: mkC(g(far), 'traffic-caster'), nn: 0, nf: 0 };
+          casters = { near: yield* mkC(g({ body, fixed }), 'traffic-caster-near'), far: yield* mkC(g(far), 'traffic-caster'), nn: 0, nf: 0 };
           body.castShadow = fixed.castShadow = false;
         }
         return { body, fixed, lamps, att, shadow, pool, brake, tailGlow, quad, meshes: [...(merged ? [body] : [body, fixed, lamps]), ...(shadow ? [shadow] : [])], n: 0, np: 0, nb: 0, nt: 0, rear, nr: 0, casters };
@@ -904,25 +909,28 @@ function mergedLook(halfAtlas: boolean, movingU: any, mirrored = false, lean = f
   return m;
 }
 /** Concatenates the split parts (non-indexed) into one geometry with a per-vertex 'seg', filling missing attributes. */
-function mergeSegs(body: THREE.BufferGeometry, fixed: THREE.BufferGeometry, lamps: THREE.BufferGeometry, steer?: Map<string, number>): THREE.BufferGeometry {
+function* mergeSegs(body: THREE.BufferGeometry, fixed: THREE.BufferGeometry, lamps: THREE.BufferGeometry, steer?: Map<string, number>): Generator<void, THREE.BufferGeometry> {
   const gs = [body, fixed, lamps], out = new THREE.BufferGeometry();
   const n = gs.reduce((a, g) => a + g.getAttribute('position').count, 0);
   const made = (name: string, size: number) => { const a = new Float32Array(n * size); out.setAttribute(name, new THREE.BufferAttribute(a, size)); return a; };
   const pos = made('position', 3), nrm = made('normal', 3), col = made('color', 3), kps = made('kps', 4), lvb = made('lvb', 4);
+  // only the front wheels' corners are in `steer`: ask for those alone (a text key each)
+  let z0 = Infinity, z1 = -Infinity; if (steer) for (const k of steer.keys()) { const z = +k.slice(k.lastIndexOf(',') + 1); if (z < z0) z0 = z; if (z > z1) z1 = z; }
   let at = 0;
-  gs.forEach((g, seg) => {
-    const arr = (name: string) => g.getAttribute(name)?.array as Float32Array | undefined;
+  for (let seg = 0; seg < gs.length; seg++) {
+    const g = gs[seg], arr = (name: string) => g.getAttribute(name)?.array as Float32Array | undefined;
     const P = g.getAttribute('position'), C = arr('color'), K = arr('kind'), R = arr('part'), U = arr('uv'), L = arr('livUV'), V = arr('vbox');
     pos.set(P.array as Float32Array, at * 3); nrm.set(arr('normal')!, at * 3); if (C) col.set(C, at * 3); else if (!U) col.fill(1, at * 3, (at + P.count) * 3);
     for (let i = 0; i < P.count; i++) {
+      if (i % 6144 === 6143) yield;
       const o = at + i;
       if (!C && U) { col[o * 3] = U[i * 2]; col[o * 3 + 1] = U[i * 2 + 1]; }
       // w: a front wheel's kingpin (carInstances steerCode)
-      kps[o * 4] = K ? K[i] : -1; kps[o * 4 + 1] = R ? R[i] : 0; kps[o * 4 + 2] = seg; kps[o * 4 + 3] = steer?.size ? steer.get(posKey(P, i)) ?? 0 : 0;
+      kps[o * 4] = K ? K[i] : -1; kps[o * 4 + 1] = R ? R[i] : 0; kps[o * 4 + 2] = seg; kps[o * 4 + 3] = steer?.size && P.getZ(i) >= z0 && P.getZ(i) <= z1 ? steer.get(posKey(P, i)) ?? 0 : 0;
       lvb[o * 4] = L ? L[i * 2] : -1; lvb[o * 4 + 1] = L ? L[i * 2 + 1] : -1; lvb[o * 4 + 2] = V ? V[i * 2] : 0; lvb[o * 4 + 3] = V ? V[i * 2 + 1] : 0;
     }
     at += P.count;
-  });
+  }
   return out;
 }
 /** Screen-door dissolve driven by the per-instance 'instFade' attribute (stays in the opaque pass). */
@@ -1020,7 +1028,7 @@ function casterMaterial() {
   return casterMat;
 }
 /** One position-only geometry from several (indexed or not): a shadow caster needs nothing else. */
-function positionsOnly(geos: THREE.BufferGeometry[]): THREE.BufferGeometry {
+function* positionsOnly(geos: THREE.BufferGeometry[]): Generator<void, THREE.BufferGeometry> {
   let nv = 0, ni = 0;
   for (const g of geos) { const n = g.getAttribute('position').count; nv += n; ni += g.index ? g.index.count : n; }
   const pos = new Float32Array(nv * 3), idx = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni);
@@ -1033,10 +1041,11 @@ function positionsOnly(geos: THREE.BufferGeometry[]): THREE.BufferGeometry {
   }
   const out = new THREE.BufferGeometry();
   out.setAttribute('position', new THREE.BufferAttribute(pos, 3)); out.setIndex(new THREE.BufferAttribute(idx, 1));
-  return shareCorners(out.index ? out.toNonIndexed() : out);
+  yield;
+  return yield* shareCornersSteps(out.index ? out.toNonIndexed() : out);
 }
 /** Nothing a car needs as it comes near takes more of one frame than this (ms), a step in hand finished. `?vehsteps=0`: all at once. */
-const STEP_MS = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehsteps') === '0' ? Infinity : 2; } catch { return 2; } })();
+const STEP_MS = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehsteps') === '0' ? Infinity : 1.5; } catch { return 1.5; } })();
 /** Runs `it` for `ms`; true at its end. */
 function runFor(it: Generator<void, unknown>, ms: number): boolean { const t0 = performance.now(); do { if (it.next().done) return true; } while (performance.now() - t0 < ms); return false; }
 const PARKED_PROMO = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('parkedpromo') === '1'; } catch { return false; } })();

@@ -46,14 +46,17 @@ const VEH_INDEX = (() => { try { return new URLSearchParams(globalThis.location?
  * The same triangles with their equal corners shared (every attribute the same, bit for bit), so the graphics card works
  * a corner out once and not for each triangle at it. Same picture.
  */
-export function shareCorners(g: THREE.BufferGeometry): THREE.BufferGeometry {
+export function shareCorners(g: THREE.BufferGeometry): THREE.BufferGeometry { const it = shareCornersSteps(g); for (;;) { const r = it.next(); if (r.done) return r.value; } }
+/** The same, some corners a step. */
+export function* shareCornersSteps(g: THREE.BufferGeometry): Generator<void, THREE.BufferGeometry> {
   if (!VEH_INDEX || g.index) return g;
   const n = g.getAttribute('position').count, atts = Object.entries(g.attributes) as [string, THREE.BufferAttribute][];
   const stride = atts.reduce((a, [, x]) => a + x.itemSize, 0), all = new Float32Array(n * stride), bits = new Uint32Array(all.buffer);
   let o = 0;
-  for (const [, x] of atts) { for (let i = 0; i < n; i++) for (let k = 0; k < x.itemSize; k++) all[i * stride + o + k] = x.array[i * x.itemSize + k] + 0; o += x.itemSize; } // (+ 0: no minus zero)
+  for (const [, x] of atts) { for (let i = 0; i < n; i++) for (let k = 0; k < x.itemSize; k++) all[i * stride + o + k] = x.array[i * x.itemSize + k] + 0; o += x.itemSize; yield; } // (+ 0: no minus zero)
   const cap = 1 << Math.ceil(Math.log2(Math.max(4, n * 2))), table = new Int32Array(cap).fill(-1), keep: number[] = [], idx = new Uint32Array(n);
   for (let i = 0; i < n; i++) {
+    if (i % 4096 === 4095) yield;
     let h = 2166136261; const a = i * stride;
     for (let k = 0; k < stride; k++) { h = Math.imul(h ^ bits[a + k], 16777619); h ^= h >>> 15; }
     for (let s = h & (cap - 1); ; s = (s + 1) & (cap - 1)) {
@@ -67,7 +70,7 @@ export function shareCorners(g: THREE.BufferGeometry): THREE.BufferGeometry {
   for (const [name, x] of atts) {
     const arr = new Float32Array(keep.length * x.itemSize);
     keep.forEach((v, j) => { for (let k = 0; k < x.itemSize; k++) arr[j * x.itemSize + k] = x.array[v * x.itemSize + k] + 0; });
-    out.setAttribute(name, new THREE.BufferAttribute(arr, x.itemSize));
+    out.setAttribute(name, new THREE.BufferAttribute(arr, x.itemSize)); yield;
   }
   out.setIndex(new THREE.BufferAttribute(keep.length > 65535 ? idx : Uint16Array.from(idx), 1));
   return out;

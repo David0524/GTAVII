@@ -825,7 +825,8 @@ const MEDIUM_STD_CLASS = VEHPHYS === 'std' || VEHPHYS === 'fake';
 const MEDIUM_FAKE = VEHPHYS === 'fake';
 /** A paint's own values (makePaint leaves them on userData). */
 interface PaintVals { base: N; metK: N; metal: N; rough0: N; coat: N }
-function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint' | 'paint2' | number; metallic: boolean; vinyl: number; dirt: number; seat?: number; interior?: number; seeThroughGlass?: boolean; wear?: WearOptions; cabin?: CabinWear }): BuiltSet {
+/** In steps, about a millisecond each (createMaterialSetSteps); `buildSet` in one go. */
+function* buildSetSteps(q: Quality, o: { paint: number; paint2?: number; roof: 'paint' | 'paint2' | number; metallic: boolean; vinyl: number; dirt: number; seat?: number; interior?: number; seeThroughGlass?: boolean; wear?: WearOptions; cabin?: CabinWear }): Generator<void, BuiltSet> {
   if (q === 'low') crossfade = false; // phones: no always-on discard
   // light trims (cream, white vinyl) clip in sun: cap the albedo near 0.75 so the grain and seams hold
   if (o.seat !== undefined) {
@@ -1254,6 +1255,7 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
     owned.push(glass);
     return glass;
   };
+  yield;
   const panes = {
     front: { cracked: fu(0), broken: fu(0), hit: v3u() }, rear: { cracked: fu(0), broken: fu(0), hit: v3u() },
     left: { cracked: fu(0), broken: fu(0), hit: v3u() }, right: { cracked: fu(0), broken: fu(0), hit: v3u() },
@@ -1261,6 +1263,7 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
   const glass = makeGlass(u.cracked, fu(0));
   const see = o.seeThroughGlass ?? false;
   const glassF = makeGlass(panes.front.cracked, panes.front.broken, see, { hit: panes.front.hit, laminated: true }, true), glassB = makeGlass(panes.rear.cracked, panes.rear.broken, see, { hit: panes.rear.hit, laminated: true });
+  yield;
   const glassL = makeGlass(panes.left.cracked, panes.left.broken, see, { hit: panes.left.hit, laminated: false }), glassR = makeGlass(panes.right.cracked, panes.right.broken, see, { hit: panes.right.hit, laminated: false });
   // lamp intensities are per car (brake lights, dash): a uniform each, the material's own emissiveIntensity stays 1
   const lampK = new Map<THREE.Material, N>();
@@ -1450,6 +1453,7 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
   // all draw with one program (a texture's identity is not part of it)
   if (gauge.map) for (const m of [taillamp, indicator, reverse, needle, dome, meter]) if (!m.map) { m.map = whiteFace(); m.emissiveMap = m.map; }
 
+  yield;
   // chrome per car: polish swirl and pitting as shared, plus water spots and road film by the car's
   // dirt (heaviest low on the bumpers) and rust freckles in the plating on old cars
   let chrome: THREE.Material = s.chrome!;
@@ -1518,6 +1522,7 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
     const lowW: N = smoothstep(float(0.15), float(-0.3), pw.y); // wheel space: y is up from the hub
     return { col: mix(color(0xe0ddd4), color(0x5e4e3c), clamp((u.dirt as N).mul(float(0.55).add(lowW.mul(0.7)).add(nW.mul(0.5))), 0, 0.9)), rough: float(0.7), metal: float(0) };
   } : null;
+  yield;
   const trimOuts = [shutOut, seatOut, webOut, imOut, wwOut, tyOut].filter((f): f is () => UberOut => !!f);
   const trimMats = uberMaterials(trimOuts, { emissive: q !== 'low' });
   for (const m of trimMats) { withLodMask(m); owned.push(m); }
@@ -1624,8 +1629,10 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
     }
     return { mats, bins, looks };
   };
+  yield;
   const mismatch = rec ? withDamage(makePaint(0x808080, false)) : null;
   named(mismatch, 'mismatch');
+  yield;
   const joined = joinSet();
   return {
     array, bySlot, u, panes, mismatch, joined, joinedFar,
@@ -1645,7 +1652,13 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
   };
 }
 
-type SetOptions = Parameters<typeof buildSet>[1];
+type SetOptions = Parameters<typeof buildSetSteps>[1];
+function runAll<T>(it: Generator<void, T>): T { for (;;) { const r = it.next(); if (r.done) return r.value; } }
+const buildSet = (q: Quality, o: SetOptions) => runAll(buildSetSteps(q, o));
+/** `it` with every step in record mode `r`, and other cars free to build between its steps. */
+function* recorded<T>(it: Generator<void, T>, r: Rec): Generator<void, T> {
+  for (;;) { let n: IteratorResult<void, T>; const was = rec; rec = r; try { n = it.next(); } finally { rec = was; } if (n.done) return n.value; yield; }
+}
 /**
  * Tiers whose cars share material sets (per-car values, cavity textures included, are per-object slots). Every tier
  * shares; `?vehshare=0` turns it off (a set per car, the old High/Ultra path) for an A/B.
@@ -1667,16 +1680,16 @@ const matSig = (b: BuiltSet) => [...b.array, ...b.wheelArray].map((m) => `${m.ty
  * same material instances, so a new car costs no node builds; its values (paint, dirt, wear, damage, glass, lamps)
  * live in its own store (bind) and reach the shared uniforms per drawn object. Without `share` it is one set per car.
  */
-export function createMaterialSet(q: Quality, o: SetOptions & { share?: boolean }): MaterialSet {
-  if (!o.share || !SHARE_TIERS.has(q)) return buildSet(q, o);
+export function createMaterialSet(q: Quality, o: SetOptions & { share?: boolean }): MaterialSet { return runAll(createMaterialSetSteps(q, o)); }
+export function* createMaterialSetSteps(q: Quality, o: SetOptions & { share?: boolean }): Generator<void, MaterialSet> {
+  if (!o.share || !SHARE_TIERS.has(q)) return yield* buildSetSteps(q, o);
   const key = shareKey(q, o), hit = SHARED.get(key);
   // build in record mode: every per-car value gets its slot (the cached set's node for that slot on a hit)
   const r: Rec = { vals: [], nodes: hit?.nodes ?? null, made: [], sig: [] };
-  rec = r;
-  let fresh: BuiltSet;
-  try { fresh = buildSet(q, o); } finally { rec = null; }
+  const fresh: BuiltSet = yield* recorded(buildSetSteps(q, o), r);
+  yield;
   const sig = `${r.sig.join(',')}|${matSig(fresh)}`;
-  let base = hit;
+  let base = hit ?? SHARED.get(key); // (another car of this structure may have finished meanwhile)
   if (!base) {
     base = { set: fresh, nodes: r.made, sig, slot: new Map(r.made.map((n, i) => [n, i])) };
     SHARED.set(key, base);
