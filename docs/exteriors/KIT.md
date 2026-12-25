@@ -77,6 +77,19 @@ Other clear panes fade to the stocked room between 32 and 45 m, because interior
 - **Polished metal at a door:** `bronze` (no texture; the vertex color is the metal's own). One more draw where it appears, folded into `shopfront` on Low.
 - **One sheet of show-window glass:** `glassRGB` with height 0 draws no sash.
 
+## Towers at the street, cornices, balconies (KIT 1.5)
+
+- `face.foot = { kind, mat?, bay?, stone? }` puts something other than shops at the foot of one front (towerFoot.ts). The first floor stays `kind: 'shop'`; its `h` may be 5 to 12 m.
+  `columns` (a bank's hall: round columns 95 cm deep, tall bronze windows; give it 8 m or more), `arcade` (round arches; 6 m or more), `granite` (`stone: GRANITE.black|red|gray`,
+  bronze doors 1.5 m back), `glass` (1960s lobby 3 m back behind square columns). Doors stand at `face.doors`, else in the middle. They cannot be entered: a front with a
+  real room keeps its shops. `rowSpec` uses arcade, granite or glass by itself on a tower's or slab's front over 12 m wide that has no street door in interiors' index.
+- `cornice.deep = { pitch, rail?, bay? }` with `proj` 0.8 to 2 m and `h` 2 to 4 m: brackets, dentils, a lip, on request a balustrade `rail` m high (crown.ts). It miters round corners.
+  Two lofts of three have one from `rowSpec`.
+- `floor.balcony`: a small balcony under each window. `floor.arch`: round heads on a pair. `floor.giant`: an arch through two storeys. `piers` may be a list; `order` gives them base and capital, `every: 2` skips lines.
+- `spec.onRoof(k, y, lod, shadow)`: what stands on a part's roof. Anything seen from the air (the opening) wants it.
+- recorded.ts: `RECORDED[id]` lays a front's record over what the kit drew by lot. Look at it with `CAM=x,y,z,tx,ty,tz npx tsx tools/exteriors/wall/wall.ts <out> 60 front:<id>~<part>`.
+- The shop's window follows, in this order: a live room, the door's kind, the words on its sign (`dress[i].trade`), interiors' index, a made-up trade.
+
 ## The story's signs (KIT 1.4)
 
 `src/world/exteriors/storySigns.ts` hangs the owner's sign pictures. You own the building, so you hang its sign; the sheet and the functions are shared.
@@ -109,7 +122,7 @@ from `faces` and `roofH`, and the tower is gone. Its builder is then called with
 - **near**: the window reveals, the real ironwork and the awnings, for houses within about 28 m of the camera, house by house. `iron` and `relief` go in by themselves.
   Anything thin of yours that should throw a shadow up close goes in the material `iron`.
 
-A front stops casting once the camera is 145 m + 4 x its height from its box, and starts again at 120 m + 4 x its height (KIT 1.4), whichever way the camera looks.
+A front casts while the camera is within 110 m + the length of its shadow of its box (its height / tan of the sun's elevation, at most 4 x its height), and stops 25 m farther out (KIT 1.5), whichever way the camera looks.
 
 `?heroshadow=full` is the old way, to compare. If engine exports
 `SHADOW_NEAR_LAYER` and `SHADOW_FAR_LAYER` from render/warmup, `near` goes only into the nearest cascade and `iron` only into the others; without them all
