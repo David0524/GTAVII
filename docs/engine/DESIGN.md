@@ -10,7 +10,7 @@ December 25, 2026, for oversight's yes. Nothing is built yet. **T** = tested her
 |---|---|---|
 | Seen and tested here, no graphics card | yes: Electron 45 runs our kind of page with WebGPU here (T) | yes: software Vulkan 1.4 with ray queries and mesh shaders runs here (T) |
 | Ray-traced light | with our own tree in a compute shader, on every card (T). No access to a card's ray hardware today; proposals for it are being discussed (gpuweb 11054, 11055) (D) | hardware rays today, "experimental" in wgpu (T, D) |
-| What survives | everything. 908 files stay; 97 with shader code are replaced one by one | the rules survive; 231 files that build shapes with three.js, and the whole menu and HUD (web pages), need a bridge or a rewrite |
+| What survives | everything. Of 908 source files, 97 hold shader code; those are replaced one by one | the rules survive; 231 files that build shapes with three.js, and the whole menu and HUD (web pages), need a bridge or a rewrite |
 | Playable after each step | yes, old and new can share one graphics device (three accepts ours) (D) | not until most of it exists |
 | Steam | Windows build is an ordinary 159 MB shell plus the game. The Steam overlay is known to need a special switch; WebGPU starts with it (T), the overlay itself is not tested | an ordinary program |
 | Main risk | the browser's limits: 10 storage buffers a shader, no free indexing of textures (experimental in Chromium) | two worlds, two languages, months without a playable game |
@@ -39,7 +39,7 @@ Proof is always the same: look critic's `jam_night`, old and new as files A and 
 
 | Step | New | Uses what exists | Look critic's gain |
 |---|---|---|---|
-| **1** | Lamps with shadows. Our module gets its place beside three on one device; all lamp light on the world comes from it. Today it passes through one file (`lampLight.ts`), so there is one place to switch | lamp field, exteriors' closed shadow shells, plan for cached shadows (SHADOW_CACHE.md) | (a), the largest |
+| **1** | Lamps with shadows. Our module gets its place beside three on one device. The world's materials already share one lamp function (`lampLight.ts`), so they switch in one place; cars and people get their lamps apart (`lampSpots.ts`) and move over in the same step | lamp field, exteriors' closed shadow shells, plan for cached shadows (SHADOW_CACHE.md) | (a), the largest |
 | 2 | Shop windows, signs, headlights as real lights on the same scale | shop and sign data, headlight patch | (b) |
 | 3 | Tree and patches: mirrors in glass, paint, wet road; contact shade | today's trial | (c), (d) |
 | 4 | Bounced light through the links, day and night | baked light's sampling and block streaming, kept as the fallback | shade |
