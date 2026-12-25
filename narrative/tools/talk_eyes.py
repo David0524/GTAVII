@@ -19,8 +19,8 @@ m06_payout_table: delphine all all delphine tina delphine tina
 m06_the_tax: delphine delphine delphine jimmy jimmy delphine delphine delphine
 m07_dinner_sideways: teddy teddy carmen all teddy carmen all
 m07_notices: teddy teddy teddy vic teddy
-m08_rita: delphine delphine rita rita jimmy delphine jimmy delphine delphine
-m08_spotted: delphine jimmy self delphine
+m08_rita: delphine delphine rita rita jimmy delphine jimmy delphine rita delphine delphine
+m08_spotted: delphine jimmy self delphine lonnie
 m09_ambush: self self all teddy delphine
 m09_earl: teddy teddy earl teddy teddy teddy
 m10_baek: teddy teddy teddy jung teddy teddy
@@ -41,8 +41,8 @@ side_night_owl_special_2: player player player player player
 side_buckwheat_3: player player self mi noh mi
 m19_heat: teddy teddy teddy teddy
 m19_wake: teddy teddy teddy all all all vic all
-m20_meeting: all howard all howard howard dennis nick
-m21_bernard: teddy teddy bernard bernard
+m20_meeting: all howard all howard howard dennis nick nick
+m21_bernard: teddy teddy teddy bernard bernard
 m22_crowd: delphine rita phone rita delphine
 m22_lobby_deals: nick nick nick nick nora self
 m22_lobby_radio: all all teddy teddy teddy

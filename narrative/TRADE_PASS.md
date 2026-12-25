@@ -1,6 +1,6 @@
 # The Times Square trade: where it is felt, where it is only mentioned
 
-A read of M1 to M32, the strip's and 42nd Street's talk, and the street people's schedules, December 25. Nothing here has been written into the game yet: the lines are proposals.
+A read of M1 to M32, the strip's and 42nd Street's talk, and the street people's schedules, December 25. Written into the game since: proposals 1, 2, 5, 6 and 7 (words) and the card of 3 as a prop. Later, once police and shops work: the rest of 3, 4 and 8. Point 9 is now content/strip_hours.json.
 
 **Rule, unchanged:** nothing sexual and no nudity on screen, everybody clearly adult (25 or older, most of the women on the strip 33 or older), no leering camera, nobody's work is the joke. What we show is the work around the work: money, feet, weather, danger, police, friends.
 
@@ -58,7 +58,7 @@ If Delphine gives Wurtz nothing: from Friday, August 23, a wagon stands on Eight
 Nick: *"My agent says you work on Eighth Avenue."* Delphine: *"I do. Your agent knows the way."* Two lines, straight to his face, before "Twenty women. Five dollars a week."
 
 ### 7. One tenant at the Corwin
-M1, Odessa in the lobby: *"Miss Gloria on nine works nights. She pays Fridays and holds the door. That's a tenant."* She walks out through the lobby at 8 p.m. and in at 5 a.m., says good night both times, and stands on the lobby stairs at the wake in M19. A woman of about 45 in a good raincoat.
+M1, Odessa in the lobby: *"Miss Opal on nine works Eighth Avenue, nights. Pays Fridays, holds the door. Good tenant."* She walks out through the lobby at 8 p.m. and in at 5 a.m., says good night both times, and stands on the lobby stairs at the wake in M19. A woman of about 45 in a good raincoat.
 - **Needs:** one line, one lobby figure with hours (interiors, sim).
 
 ### 8. Twelve new lines for the strip, six for 42nd Street

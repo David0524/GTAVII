@@ -915,6 +915,25 @@
       "hand": "typed"
     },
     {
+      "id": "paper.arden.car_list",
+      "room": "interior.arden_lobby",
+      "kind": "handwritten card",
+      "where": "behind the bar, beside the register",
+      "sizeM": [
+        0.13,
+        0.2
+      ],
+      "text": [
+        "DON'T GET IN",
+        "BLUE SEDAN, JERSEY, SMILES",
+        "GREEN WAGON, NO BACK HANDLES",
+        "TAN COUPE, SAYS HE'S A COP",
+        "ASK RITA"
+      ],
+      "when": "always",
+      "hand": "many hands, two pens"
+    },
+    {
       "id": "paper.arden.prices",
       "room": "interior.arden_lobby",
       "kind": "bar prices",
