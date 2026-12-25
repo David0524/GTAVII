@@ -24,4 +24,5 @@ It may be called before the room is loaded. The old plate stays until the new on
 | `coffee`, `setting`, `setting_wide`, `ketchup` | one so far | with counter, royal, grill, deli |
 
 To look at any of them: the room page with `&dish=pie,6.5,0.75,2.5,0` (several with `;`). `?food=0` turns food off in the game.
+Does everything stand on something, with nothing in its way (all rooms, half a minute; run it after a room changes): `npx tsx tools/food/stands.ts`.
 Free table tops in a room: `npx tsx tools/food/tops.ts interior.royal_cafeteria`. Pictures: `tools/food/shots.mjs`, `tools/food/gameShots.mjs`.
