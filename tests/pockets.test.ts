@@ -24,3 +24,12 @@ test('waiting on the corner: hands in the pockets, the medal between two fingers
     assert.ok(fast < 2.2, `${who}: a hand at ${fast.toFixed(1)} m/s at ${when.toFixed(1)} s`); c.dispose();
   }
 });
+test('counting on the fingers: the thumb meets all four tips, one after the other, and the left hand stays out of it', async () => {
+  const make = await setup();
+  for (const who of ['char.delphine_moore', 5]) {
+    const c = make(who), go = () => { c.setLocomotion({ velocity: [0, 0, 0], grounded: true, heading: 0, mode: 'walk' }); c.update(1 / HZ); c.object.updateMatrixWorld(true); }; for (let i = 0; i < 90; i++) go(); const A = c.animator, seen: string[] = [], best: Record<string, number> = {}; assert.ok(A.habit('habit_count'));
+    const tip = (f: string) => { const a = c.jointWorld(`${f}_02_r`).clone(), b = c.jointWorld(`${f}_03_r`).clone(); return b.clone().add(b.clone().sub(a).multiplyScalar(0.85)); };
+    for (let i = 0; i < 3 * HZ; i++) { go(); const t = tip('thumb'); for (const f of ['index', 'middle', 'ring', 'pinky']) { const d = t.distanceTo(tip(f)); best[f] = Math.min(best[f] ?? 9, d); if (d < 0.02 && !seen.includes(f)) seen.push(f); } }
+    assert.deepEqual(seen, ['index', 'middle', 'ring', 'pinky'], `${who}: ${JSON.stringify(best)}`); assert.ok(c.jointWorld('hand_l').distanceTo(c.jointWorld('hand_r').clone()) > 0.25); c.dispose();
+  }
+});

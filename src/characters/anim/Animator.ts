@@ -4,6 +4,7 @@
  * actions (full body / upper body), posture additives (heat slump, age stoop, breathing) and
  * lean into acceleration and turns. Root motion is never used: position belongs to the engine.
  */
+import { touchTips, type Touching } from './fingers';
 import { JOINTS, JOINT_INDEX as JI, NUM_JOINTS } from '../rig';
 import { AnimLibrary, Pose, clearAcc, normalizePose, type Clip } from './AnimLibrary';
 import { MASKS, handShape } from './authored';
@@ -348,14 +349,23 @@ export class Animator {
   /** the habit that comes by itself now and then (walks.ts LEAD_HABITS), and the one going on */
   ownHabit = ''; private tic: { clip: number; t: number; name: string; w: number } | null = null; private ticIn = 9;
   /** a small habit of the arms, over standing, listening or talking (habit_cuff, habit_ring, habit_bracelet, habit_medal) */
-  habit(name: string) { const i = this.lib.byName.get(name); if (i === undefined || this.p.carry) return false; this.tic = { clip: i, t: 0, name, w: 0 }; return true; }
+  habit(name: string) { if (name === 'habit_count') { if (this.p.carry && this.p.carry !== 'bag') return false; this.tic = { clip: -1, t: 0, name, w: 0 }; return true; } const i = this.lib.byName.get(name); if (i === undefined || this.p.carry) return false; this.tic = { clip: i, t: 0, name, w: 0 }; return true; }
   /** 0..1: the right hand is at the left wrist (cuff, bracelet) or at its fingers (ring); Character brings it there on the body there is */
   touch(): { w: number; along: number } { const T = this.tic, at = T && TOUCH[T.name]; return at ? { w: T.w * sm(at[0] - 0.35, at[0], T.t) * (1 - sm(at[1], at[1] + 0.4, T.t)), along: at[2] } : { w: 0, along: 0 }; }
   private tics(out: Pose, dt: number, moveW: number) {
     let busy = moveW > 0.05 || !this.grounded || this.gun.readyW > 0.05 || this.gun.aimW > 0.05; for (const a of this.actions) if (a.w > 0.05 && a.target > 0 && !(a.said && a.said.l < 0.1 && a.said.r < 0.1)) busy = true;
     if (!this.tic) { if (this.ownHabit && !busy && (this.ticIn -= dt) < 0) { this.ticIn = 28 + 45 * this.roll(); this.habit(this.ownHabit); } return; }
-    const T = this.tic, d = this.lib.clips[T.clip].info.duration; T.t += dt; T.w += ((busy ? 0 : 1) - T.w) * Math.min(1, dt * 6); if (T.t >= d || (busy && T.w < 0.02 && T.t > 0.5)) { this.tic = null; return; }
+    const T = this.tic, d = T.clip < 0 ? COUNT[0] + 4 * COUNT[1] + 0.3 : this.lib.clips[T.clip].info.duration; T.t += dt; T.w += ((busy ? 0 : 1) - T.w) * Math.min(1, dt * 6); if (T.t >= d || (busy && T.w < 0.02 && T.t > 0.5)) { this.tic = null; return; }
+    if (T.clip < 0) return; // (fingers only: counting)
     const p = this.sampleAbs(T.clip, T.t), k = T.w * sm(0, 0.45, T.t) * (1 - sm(d - 0.55, d, T.t)); if (T.name !== 'habit_medal') blendInto(out, p, k, ARM_MASK.l); blendInto(out, p, k, ARM_MASK.r); // (eyes and head go on with the other person: a habit is not looked at)
+  }
+  /** Delphine counts: the thumb goes to one fingertip of the right hand after the other, low at her side, her eyes elsewhere */
+  private tips: Touching[] | null = null;
+  private counting(out: Pose) {
+    const T = this.tic; if (T?.name !== 'habit_count' || !this.restJoints || T.w < 0.01) return; this.tips ??= touchTips(this.restJoints, 'r');
+    const to = (e: [number, [number, number, number, number]][], w: number) => { for (const [j, q] of e) { const o = j * 4, a = out.q, s = a[o] * q[0] + a[o + 1] * q[1] + a[o + 2] * q[2] + a[o + 3] * q[3] < 0 ? -1 : 1; let l = 0; for (let k = 0; k < 4; k++) { a[o + k] += (s * q[k] - a[o + k]) * w; l += a[o + k] ** 2; } l = 1 / Math.sqrt(l || 1); for (let k = 0; k < 4; k++) a[o + k] *= l; } };
+    const d = COUNT[0] + 4 * COUNT[1]; rotLocal(out, JI.lowerarm_r, -0.3 * T.w * sm(0, 0.4, T.t) * (1 - sm(d - 0.15, d + 0.3, T.t)), 0, 0); // (the hand a little forward, clear of the hip)
+    this.tips.forEach((p, i) => { const t = T.t - COUNT[0] - i * COUNT[1], w = T.w * sm(-0.3, -0.04, t); to(p.finger, w * (1 - sm(0.1, 0.36, t))); if (t > -0.3) to(p.thumb, w * (1 - (i === 3 ? sm(0.12, 0.45, t) : 0))); });
   }
   /** drawing breath: before somebody begins to speak the chest and the shoulders rise, and the hands wait */
   private inhale = 9;
@@ -633,6 +643,7 @@ export class Animator {
     // (filmed talkers wore no gloves for the fingers: theirs are flat and spread; ours stay half closed)
     let hw = handFree ? 0 : 0.9; for (const a of this.actions) if (a.said) hw = Math.max(hw, 0.74 * Math.min(1, a.w));
     if (hw > 0) blendInto(out, this.handPose, hw, FINGER_MASK);
+    this.counting(out);
     // a free hand hangs a little toward its palm while walking (captured hands are flat gloves: ours stood back 5 to 12 degrees)
     { let free = moveW * (1 - Math.max(this.gun.readyW, this.gun.aimW)); for (const a of this.actions) free *= 1 - Math.min(1, a.w); const h = free * WRIST_IN / 2; if (h > 0.002 && this.walk >= 0) for (const s of ['l', 'r'] as const) if (this.hands[s] === 'relaxed') { const a = this.wrist[s], j = s === 'l' ? JI.hand_l : JI.hand_r, n = Math.sin(h); QI[0] = a[0] * n; QI[1] = a[1] * n; QI[2] = a[2] * n; QI[3] = Math.cos(h); mulQ(QC, out.q, j * 4, QI, 0); for (let c = 0; c < 4; c++) out.q[j * 4 + c] = QC[c]; } }
     // fists while he fights (not for a shove), and round a bar
@@ -1061,6 +1072,8 @@ const legLen = (th: number, ca: number, fo: number) => dist3(th, ca) + dist3(ca,
 /** how far the fingers close up beside the middle one, and how far a free wrist hangs toward the palm (rad) */
 /** things that take an arm (tools/characters/moves-wonders.ts) */
 const HOLDS: Record<string, { clip: string; s: 'l' | 'r' }> = { jacket: { clip: 'hold_jacket', s: 'l' }, cup: { clip: 'hold_cup', s: 'r' } };
+/** counting on the fingertips: the first touch comes after, then one every (s) */
+const COUNT = [0.4, 0.44];
 const TOUCH: Record<string, [number, number, number]> = { habit_cuff: [0.8, 1.9, 0.025], habit_ring: [0.8, 3, -0.085], habit_bracelet: [0.8, 2.8, 0.01] };
 const SAID_ARMS = [JI.upperarm_l, JI.lowerarm_l, JI.upperarm_r, JI.lowerarm_r];
 const ARMS = (s: 'l' | 'r') => { const m = new Uint8Array(NUM_JOINTS); JOINTS.forEach((_, i) => { let k: number = i; while (k > 0 && k !== JI[`clavicle_${s}`]) k = JOINTS[k].parent; if (k === JI[`clavicle_${s}`]) m[i] = 255; }); return m; };

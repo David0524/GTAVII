@@ -88,4 +88,4 @@ export const LEAD_RESTS: Record<string, string[]> = { 'char.nick_varelas': ['res
 
 /** the leads' habits (content/cast/leads.json): the first comes by itself while they stand or listen; any can be asked for by name, `Animator.habit`. Nick's ring and Delphine's bracelet mean
  *  a lie: they never come by themselves, a scene has to ask for them */
-export const LEAD_HABITS: Record<string, string> = { 'char.nick_varelas': 'habit_cuff', 'char.teddy_arce': 'habit_medal' };
+export const LEAD_HABITS: Record<string, string> = { 'char.nick_varelas': 'habit_cuff', 'char.teddy_arce': 'habit_medal', 'char.delphine_moore': 'habit_count' };
