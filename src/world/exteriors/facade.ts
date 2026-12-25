@@ -314,6 +314,8 @@ export function opening(k: Kit, h: Hole, depth: number, wallMat: MatKey, win: Wi
     // (no two alike: a smaller or bigger make, pushed to one side, sticking out more or less, sagging on its bracket)
     const u1 = fract(win.seed * 47.9), u2 = fract(win.seed * 71.3), aw = 0.27 + u1 * 0.07, ax = cx + (u2 - 0.5) * Math.max(0, h.s1 - h.s0 - 2 * ft - 2 * aw) * 0.9, out = G === 0 ? 0.32 : 0.2 + fract(win.seed * 19.7) * 0.22;
     const a0 = ax - aw, a1 = ax + aw, y0 = h.y0 + 0.04, y1 = mid - 0.03 - (G === 0 ? 0 : u1 < 0.4 ? 0.07 : 0);
+    // makes: beige, white, wood-brown front, gray steel, one gone yellow
+    if (life) { const mk = fract(win.seed * 113.7), g2 = 0.8 + 0.3 * fract(win.seed * 29.9); k.col = (mk < 0.35 ? [1, 1, 1] : mk < 0.55 ? [1.25, 1.28, 1.36] : mk < 0.7 ? [0.5, 0.42, 0.36] : mk < 0.87 ? [0.68, 0.72, 0.8] : [1.05, 0.9, 0.62]).map((v) => v * g2) as [number, number, number]; }
     k.grime = 0.8; k.box('acunit', a0, a1, y0, y1, fd - 0.05, out, ['back'], 0.9, 0.6); // (with its top at every distance: from a roof across the street it stood open like a bracket)
     if (G === 0) {
       k.grime = 0.45; for (let yy = y0 + 0.06; yy < y1 - 0.05; yy += 0.13) k.box('acunit', a0 + 0.04, a1 - 0.04, yy, yy + 0.016, 0.32, 0.335, ['back', 'bottom', 'left', 'right']); // louvres: front and top faces only (hero budget)
@@ -323,6 +325,7 @@ export function opening(k: Kit, h: Hole, depth: number, wallMat: MatKey, win: Wi
     // condensate drip: a dark wet run down the wall from under the cabinet (rust-brown, narrow)
     if (G < 2) { const dL = Math.min(h.y0 - 0.15 - floorY0, 0.7 + fract(win.seed * 7.7) * 0.9), d0 = ax - 0.18, d1 = ax + 0.18, yd = h.y0 - 0.1;
       if (dL > 0.3) { k.rgb = [1.0, d1 - d0, fract(win.seed * 3.7) + (life?.rust ? 8 : 0)]; k.uvMap = (s, y) => [(s - d0) / (d1 - d0), (yd - y) / dL]; k.wall('streak', d0, d1, yd - dL, yd, 0.007); k.rgb = null; k.uvMap = null; } }
+    k.col = wasCol;
   } else if (G < 2 && !HIGH && !h.arch && win.floor !== undefined && win.floor >= 1 && fract(win.seed * 53.1) < 0.06) {
     // a box fan wedged in the lower sash: square frame, a wire grille disc, the hub
     const fs = Math.min(0.5, (h.s1 - h.s0) - 2 * ft - 0.04), f0 = cx - fs / 2, fy0 = h.y0 + ft + 0.02;
