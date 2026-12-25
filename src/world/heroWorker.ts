@@ -17,7 +17,7 @@ import { heroBaseY } from './heroBase';
 export type HeroJob =
   | { kind: 'hero'; id: string; lod: 0 | 1 | 2; terrainUrl: string; seed: number; /** Ultra's close-up build of a hero already standing at LOD1 */ detail?: boolean; /** also build the LOD2 drawn past ExteriorHeroes' FAR_ON */ far?: boolean; /** and the few quads drawn past MILE_ON (exteriors far.ts) */ mile?: boolean; /** and the light shadow casters */ cast?: boolean }
   | { kind: 'road'; lod: 0 | 1 | 2; terrainUrl: string; streetsUrl: string; bbox: [number, number, number, number] };
-/** a caster: positions only. stand = the closed shell, always; iron = simplified fire escapes, for houses farther off; near = window reliefs and the real ironwork */
+/** a caster: positions only. stand = the closed shell, always; iron = simplified fire escapes and the awnings, for houses farther off (not past CAST_FINE); near = window reliefs, the real ironwork and the awnings */
 export interface CastArrays { position: Float32Array; index: Uint32Array; /** six numbers a part: index start, index count, x0, x1, z0, z1 */ parts?: Float32Array }
 export interface HeroCast { stand?: CastArrays; iron?: CastArrays; near?: CastArrays }
 export type HeroResult =
