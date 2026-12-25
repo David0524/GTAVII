@@ -10,7 +10,7 @@ The bot now photographs every spoken line in the page itself (`line_*.jpg`, `lin
 | Mission | Run | Verdict |
 |---|---|---|
 | M17 | d17 (b5ca14fbb), docs/bot_runs/m17_d17 | Passed: 17 of 17 steps, no jump; quit and Continue in o7. Every picture looked at; both people in all six film shots. Retry was seen in an earlier run (a17), not in this one. Small: Tina's first line plays while Delphine is still walking up, from behind; Delphine's head tilts in one line (characters) |
-| M14 | c14, d14 | Not yet: the lens stood in Yiannis's head after the fight (fixed, seen right in d14); Yiannis behind Teddy's head in o4 (moved, not yet seen); d14 could not find its way out of the vault |
+| M14 | f14 (set of a99adf6fd without the chase change), docs/bot_runs/m14_f14 | Passed: 13 of 13 steps, no jump; quit and Continue in o5; every picture looked at. Retry after the lost fight seen in d14. Who is down lies there without his gun |
 | M16 | c16 | Pictures right, both choices seen; the tail could not lose him by his standing still (rule changed, not yet seen) |
 | M20 | d20 | Film complete, the call shows his face; the waiter sat in a booth (changed, not yet seen); a lost chase not yet seen |
 | M15 | c15 | Not yet: nobody sold the ice, no ice truck stood there, the car was gone after Retry (all changed, not yet seen) |
