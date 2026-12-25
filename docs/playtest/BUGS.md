@@ -15,12 +15,13 @@ Builds played: engine `654e2fa9`, then integration `4667a0b3` with the patches h
 | B10 | **Die or get arrested and wake in the road, or outside the city.** Both hospitals and the Gramercy station house are bad points; the hospital nearest to the start is 87 m outside the playable area | car hit 3/4 loads at the west hospital; the east one from map data | engine, gameplay | patched `7577a1cb`, test; seen fixed: he woke on the sidewalk after every death since |
 | B11 | **Continue indoors puts you inside the floor or through it** | 4/5 loads wrong (1 fell through) | engine | patched `7577a1cb`, right 4/4 |
 | B13 | **Get arrested in a mission and there is no Retry.** The mission fails; the way out offers only "Carry on". Mission 1 then starts again only the next evening at 8:15 PM, about 43 real minutes away, and nothing says so | 1/1, and certain from the code | UI | patched `291e5abb`, seen fixed: arrest, bail, Retry, back on the walk with Mayhew |
-| B26 | **The police never come.** Wanted at "Searching", described on the radio down to his slacks, standing on the spot: nobody arrests him. The case is dropped after about an hour on the clock | set 8 `1aebe37ae`: 3 places, about 65, 55 and 35 clock minutes; spotted twice for 3 s and "lost" while he stood still; a beat cop 1 m away saw him hit a man and walked on; in the Corwin lobby 0 police cars in the loaded streets and the nearest cop 165 m off. Two arrests on older builds that morning | gameplay, sim | open |
+| B26 | **The police never come.** Wanted at "Searching", described on the radio down to his slacks, standing on the spot: nobody arrests him. The case is dropped after about an hour on the clock | set 8 `1aebe37ae`: 3 places, about 65, 55 and 35 clock minutes; spotted twice for 3 s and "lost" while he stood still; a beat cop 1 m away saw him hit a man and walked on; in the Corwin lobby 0 police cars in the loaded streets and the nearest cop 165 m off. Two arrests on older builds that morning | gameplay, sim | on gameplay `4a7e1f99a` (without sim's `0603b5b5b`) the police come: 4 arrests on foot of 4 waits, see "Police, 25 December". Still to see: in a car, a side street at night, a lobby, a shop, ten innocent minutes on the move |
 | B14 | **11 of the 21 working shops have their door in the middle of a crossing**, 9 to 10 m from the kerb; 8 have no counter indoors either; no shop serves during a mission | door list and street map; stood at two: Krause Hardware and the Penny Lantern, no prompt at either (a mission or a side job was on) | engine, interiors | reported |
 | B15 | On a second visit to a shop, Enter walks you out: the focus stays on Leave from last time while the first item looks chosen. With the mouse buying works | 2/2 repeat visits | UI | patched `2f2ed1fc`, not yet seen fixed (first retest spoiled by the mouse resting on Leave) |
 | B16 | **A quick tap of Tab, the weapon wheel, opens the map**, and after a longer hold the mouse no longer turns the view until you click | short taps 2/2, long hold: map 0/1, mouse left free 1/1 | UI, engine (input) | patched `833418cf`, seen fixed: 5 taps from 0.15 to 1.2 s, never the map, the mouse still turns the view |
 | B12 | The evening sky gets about 4 times brighter from 8:30 to 9:03 PM, then goes dark | 2 games | weather | reported |
 | B27 | **Times Square is not Times Square.** No billboards, marquees, cinemas or neon; brick offices, a wide empty road and a luncheonette. 42nd Street between Seventh and Eighth has no cinema either | walked through at dawn on Low (`dcde3ebf5`), looked at on High at dusk through a held camera (`5b1ace231`, `look=hdr&gi=1`) | exteriors, streets | open |
+| B28 | **After a booking the mouse is dead.** Out of the precinct he walks but cannot turn until the player clicks, and nothing says so. The custody card makes way for "The next morning." and forgets it took the mouse | 1/1 measured before (2 chases failed on it), after the patch it turns 1/1 | UI | patched `006cb89c4` (on `4a7e1f99a`) |
 | B20 | **It never rains.** Every new game starts clear and nothing changes the weather after that: only a new game, a loaded save and the test address `?weather=` set it. The rain, the wet streets and seven street scenes written for rain are never met, and the missions set in rain (Shoebox, The Car) start dry | the code on engine `619a1846` and integration `374d4226`; clear in every game so far | engine, weather | weather `5b12e1c91` plays the real summer of 1974; not yet seen in play |
 | B22 | **The camera leaves the room he is in, and stands inside newsstands.** Shop windows and the 77 sidewalk newsstands had no colliders; he could walk through a newsstand too | same spot in an office lobby: outside in 6/6 looks; rays through both Flatiron newsstands hit nothing | engine (camera), interiors | patched, one commit on integration + set 5; lobby 0/6, candy store 0/6, newsstand 0/24 and solid from four sides |
 | B23 | **The cigar store by the start cannot be entered.** The door opens, then he stops on the threshold: the building's own wall mesh stands about 0.6 m behind the door | newest integration `ced196e9` + set 5: 3 visits, 0 got in; the other 8 street doors loaded there are clear. The older build let him in | exteriors, interiors | fixed by interiors `df272c33e`, seen: he walks in, the camera with him (1/1) |
@@ -33,6 +34,26 @@ Builds played: engine `654e2fa9`, then integration `4667a0b3` with the patches h
 | B05 | At 960x540 the direction box over the minimap covers the start of the subtitle: "ayhew: Walk with me" | 3/3 pictures with both up | UI | open |
 | B06 | Settings that do nothing are offered with "Takes effect in a later update" (Sprint, Aim, Hold delay, Tap assist…) | 2/2 | UI | open; hide them until they work |
 | B07 | Settings from the title shows $40.00, a street, a clock and "Esc Resume" before any game exists | 4/4 | UI | open, small |
+
+## Police, 25 December (gameplay `4a7e1f99a`, seed 1974, Low; seconds are seconds of play)
+
+| Case | What happened |
+|---|---|
+| Killed a man by the hospital, W 30th and Ninth, then stood still | radio description after 12 s, a car after about 55 s, two officers get out 38 m off, walk over, booked 72 s after the killing |
+| Stood there already wanted (2 tries) | a beat cop passing within about 10 m knows him, "Spotted", booked about 13 s later, both times |
+| One blow, only passers-by about, beat cop 47 m off | called in after 42 s, a beat cop spots him, "Hands up", booked 86 s after the blow; a car had stopped 77 m away |
+| One blow 7 m from a beat cop, then ran | reported the same second, "Pursuit", lost behind the block, a second cop finds him, a roadblock, lost again in the plaza by Penn Station, search called off by radio. A good chase |
+| Pulled a driver out of a car and stayed in it | reported, two cars stop and two officers get out, "Spotted", a beat cop at 10 m when the run was cut off: no result |
+| One blow on E 25th Street after midnight | seen by somebody; the run was cut off 10 s later: no result |
+| Did nothing for 7.5 minutes (most of it in a doorway) | nobody bothered him, police 6 to 100 m away |
+
+Not right yet:
+- The radio says "over the fence" and "he's up on the roofs" while he runs along a flat street (1 chase, both lines).
+- The bill for killing a man is $120 or a night in the tank; "Priors: None". One blow is $25 to $55.
+- "Hands up" was offered in 1 of 4 arrests; in the others the prompt was "Pay off" until the card came.
+- With four choices the booking card is taller than a 540-line window and its top is cut off.
+- An innocent walker's health went 100, 97, 93 with no blow and no message (once in each of 2 walks); cause not found.
+- The stolen car seems to have rolled from 33rd to 32nd Street with no key pressed (1 try, to be repeated).
 
 ## Fights in numbers (oversight's rule: a passive player against two men lasts 10 to 12 s, one attacker at a time, a clear wind-up)
 | Fight | Build | First hit | Passive player lasts | Clean hits a man takes |
@@ -54,6 +75,9 @@ Builds played: engine `654e2fa9`, then integration `4667a0b3` with the patches h
 - The next train at four in the morning is 19 minutes off, and the arrival is a white station sign in the dark.
 - "Car three, responding. If the car starts." and, dropping the case, "Complainant isn't sure what she saw."
 - Two people cower and a third runs for the payphone when he hits someone.
+
+- A closed beauty parlor at ten at night: wigs on stands, a price list, a wall clock, "Closed. Opens 9 a.m."
+- He walked through the open door of the hat shop, and Teddy came in after him.
 
 ## Free roam, 25 December: a visitor with nothing to do
 Two walks after Mission 2, WebGL2 Low, Sunday June 23 1974. First 4:42 to 8:37 AM on `dcde3ebf5`: Eighth Avenue from 35th to 42nd, Times Square, Broadway to 35th, 1.8 km. Then 8:24 to about 10:05 AM on `5b1ace231` with `look=hdr&gi=1`: Herald Square, 34th, Fifth Avenue to 31st, 0.7 km. Together 45 minutes at the machine, which was about 11 minutes of play.
