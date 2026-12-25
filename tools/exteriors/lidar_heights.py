@@ -10,7 +10,7 @@ def get(p):
         except Exception as e: err=e
     raise err
 m=json.loads(get('ept.json')); b=m['bounds']; print('srs',m['srs'].get('horizontal'),'span',m['span'],'points',m['points'],'type',m['dataType'])
-X0,X1,Z0,Z1=-960,-200,-1010,-590
+X0,X1,Z0,Z1=[int(v) for v in (sys.argv[3].split(",") if len(sys.argv)>3 else "-960,-200,-1010,-590".split(","))]
 import subprocess
 cor=json.loads(subprocess.check_output(['npx','tsx','-e',f"import {{unproject}} from './src/shared/geo';console.log(JSON.stringify([[{X0},{Z0}],[{X1},{Z0}],[{X1},{Z1}],[{X0},{Z1}]].map(p=>unproject(p[0],p[1]))))"]).decode())
 T=Transformer.from_crs(4326,3857,always_xy=True); c=np.array([T.transform(*p) for p in cor]); src=np.array([[X0,Z0],[X1,Z0],[X1,Z1],[X0,Z1]],float)
@@ -33,7 +33,7 @@ while st:
     d,i,j,l=map(int,k.split('-'))
     if d<DMAX: st+= [f'{d+1}-{2*i+a}-{2*j+e}-{2*l+f}' for a in(0,1) for e in(0,1) for f in(0,1)]
 print('nodes',len(keys),'points',sum(n for _,n in keys)); 
-if len(sys.argv)>2: sys.exit()
+if len(sys.argv)==3: sys.exit()
 W,D=X1-X0,Z1-Z0; top=np.full((D,W),-1e9); low=np.full((D,W),1e9)
 def load(k):
     p=laspy.read(io.BytesIO(get(f'ept-data/{k[0]}.laz'))); g=np.c_[np.asarray(p.x)-c[0][0],np.asarray(p.y)-c[0][1],np.ones(len(p.x))]@A
