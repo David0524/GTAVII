@@ -9,9 +9,9 @@ Updated with every push. "Newest" is the newest commit on the owner's branch whe
 |---|---|---|---|---|---|---|
 | 0 | Madison Square, W 23rd | exteriors-madison-sq | a83d04358 | yes, KIT 1.3 (454bda82e) | | newer work waits for KIT 1.4; clash in tests/heroInstall.test.ts |
 | 1 | Tenderloin, W 27th to W 33rd, Fifth to Seventh | exteriors-tenderloin-74 | 02e4d2bf3 | yes | 920 + 11 pass | newer ground floors on the branch wait for the kit owner |
-| 2 | Herald Square, W 34th, Penn | exteriors-herald-74 | 54c91de22 | no; merged locally with crown, lobby and rooms | 843 of 849 + 371 pass; the 4 since fixed | one test red on the merged tree: a gap in a facade. Open with engine: collision shapes, Post Office step colliders |
-| 3 | Garment District, W 35th to W 40th | exteriors-garment-74 | ced963e63 | no | 3682 pass, 0 fail | its turn after Herald; the four houses at W 40th are in it; engine said yes to both patches |
-| 4 | Fifth and Madison from W 27th, Empire State | exteriors-fifth-74 | 271dc10c7 | no | 812 + 371 pass, 0 fail | after KIT 1.4; engine said yes to landmark_far.patch and stand_out.patch; shopsOff 4369 unless the rooms commit did it |
+| 2 | Herald Square, W 34th, Penn | exteriors-herald-74 | 3b34e2609 | no; merged locally with all rooms | front tests pass; full suite not since 1d7c9d01e | waits for KIT 1.4's brick, or goes without. Open with engine: old collision above ten lowered buildings, Post Office steps |
+| 3 | Garment District, W 35th to W 40th | exteriors-garment-74 | 104fdd2f8 | no; merged locally on Herald | 3689 pass, 0 fail | its turn after Herald |
+| 4 | Fifth and Madison from W 27th, Empire State | exteriors-fifth-74 | 271dc10c7 + two patches of 3e696ab34 | no; merged locally, goes BEFORE Herald | 812 + 371 pass, 0 fail | tests and pictures; the 277 corner stays out |
 | 5 | 42nd St, Bryant Park, Fifth above 35th | exteriors-42nd-74 | e1bd12ffa | no | not given yet | after Fifth; engine: yes except FacadeMaterial.ts and meshBuilder.ts, which need Low within +2% |
 
 Houses 64, 1344, 2631, 2653 (Eighth Ave, south of the middle of W 40th): built by Garment since ced963e63; 42nd has taken them out. Six on Seventh Ave (577, 1744, 2070, 2525, 3853, 5163): Herald's; Tenderloin's versions go off with Herald's step.
@@ -41,6 +41,12 @@ W 33rd and its lanes (streets f76f126ba), baked light 4ef575e6 + 759d4f8f2, room
 Tenderloin f22b843f1 + 02e4d2bf3 with the Corwin's baked light, hair cb6fda181, faces e179ee8be, streets 76bd4a608. Fixes: fronts and curbs missing for up to
 600 frames after leaving a street and returning (in every build since KIT 1.2: now back within about 60 frames), start-up error in traffic, fire-escape shadows past 110 m.
 
+## The 9.4.3 step (12-25; for pictures only until both graphics systems and timing are in)
+
+Engine 9.4.3 (421f10356), loading 7086c3e65 + ce329b842's opening wait, neck fix 8e61998eb, skyline and streets past the edge (exteriors 4, ?fringe=0), cigar store
+door 13d09da82, ?story=0 for pictures. Fix: a tile waiting for its fronts keeps its real ground (High on WebGPU began on black). Build with `npm run build` or
+`build:fast`: a bare `vite build` leaves out loading's first files.
+
 ## Low against 9.4, step by step (timing chat, software renderer, walk route; goal: within 5%)
 
 | step | commit | frame against 9.4 | main thread against 9.4 | against the step before |
@@ -60,12 +66,10 @@ loading's patch is in.
 | sim (traffic and people), with its lanes and bus stops | b2e3cbbe0 | after Herald, before characters; main thread to be timed on its own against 9.4 |
 | characters, then new walks (one step after sim) | characters-74, movement-74 e2de8f818 or later | one green sha with the neck fix 46b16141c; heavy walk switched off |
 | crowd release | not named | after the walks; the owner names a sha |
-| full weather branch: clear air, summer of 1974, storms, dusk | 8dea903c6 | its own step; Low timing first; four clashes and one line in main.ts for the missions' host |
-| near streets ready before the opening | loading 93721177d | engine said yes: with 9.4.3 |
-| engine 9.4.3 (near cars no longer vanish, 15X's first savings, area power) | 421f10356 | next step |
-| engine 9.4.4 (light step) | 96d9fc5e6 | after 9.4.3 |
-| neck fix alone | 8e61998eb | next step; Mi-sook's neck tone test is red in the build |
-| look critic's light patch | not named | the owner names a sha |
+| full weather branch: clear air, summer of 1974, storms, dusk, wet street | 984d5b93d | its own step; Low timing first; WebGPU for the wet street not seen |
+| vegetation: soft path edges, puddles, merged park draws | 225538de | after weather (puddles) and sim with streets' ground |
+| engine 9.4.4 (light step) | 96d9fc5e6 | after the light patch |
+| light patch, cheaper bus riders, car paint in shade | 96cb494c9, 0fe79c055, 78153b1f7 | merged locally, tests next |
 
 ## For everyone who tests on WebGPU without a graphics card
 

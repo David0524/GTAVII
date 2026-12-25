@@ -539,7 +539,7 @@ export class CrowdRenderer {
   private farthestCopy(a: AgentView, all: number[], k0: number): number {
     // a kind with a sex and an age range takes only pool people who fit it (any, if none does: the near ring then builds its own)
     const fit = KIND[a.archetype.replace(/^npc\./, '')] ? all.filter((i) => this.fits(a.archetype, this.personOf(i))) : all, ids = fit.length ? fit : all;
-    const others = function* (this: CrowdRenderer) { for (const [id, s] of this.agents) { const p = this.lastPos.get(id); if (p && s.want !== undefined && id !== a.id) yield { x: p[0], z: p[1], y: s.y ?? a.y, want: s.want, vx: s.vx, vz: s.vz }; } }, me = this.agents.get(a.id), v = this.walkOf(a, me);
+    const others = function* (this: CrowdRenderer) { for (const [id, s] of this.agents) { if (s.want !== undefined && id !== a.id) yield { x: s.lastX, z: s.lastZ, y: s.y ?? a.y, want: s.want, vx: s.vx, vz: s.vz }; } }, me = this.agents.get(a.id), v = this.walkOf(a, me);
     return farthest(ids, k0, a.x, a.y, a.z, others.call(this), (i) => this.personOf(i)?.headId, v[0], v[1]);
   }
   private dyeCache = new Map<number, Dye[]>();
@@ -739,9 +739,9 @@ export class CrowdRenderer {
     // variety: no two near peds within 20 m in the same outfit. The build seed came from the sim's variant alone, and
     // two peds sharing a variant stood side by side in identical striped shirts (UI cutscene board 1)
     const taken = new Set<string>();
-    for (const [id, s] of this.agents) {
+    for (const s of this.agents.values()) {
       if (s === st || !s.outfitSig || !(s.near || s.pending)) continue;
-      const o = this.lastPos.get(id); if (o && Math.hypot(o[0] - a.x, o[1] - a.z) > 20) continue;
+      if (Math.hypot(s.lastX - a.x, s.lastZ - a.z) > 20) continue;
       taken.add(s.outfitSig);
     }
     // a pool person is the same person in every ring: their seed, archetype and head, whatever the sim's variant
@@ -840,7 +840,8 @@ export class CrowdRenderer {
     this.stats.nearBuilds++;
   }
 
-  private lastPos = new Map<number, [number, number]>();
+  /** this frame's state per list entry (one agents lookup per agent per frame) */
+  private readonly frameStates: AgentState[] = [];
   private readonly cp = new THREE.Vector3();
   private readonly frustum = new THREE.Frustum();
   private readonly pv = new THREE.Matrix4();
@@ -962,6 +963,7 @@ export class CrowdRenderer {
     // nearest agents get full characters
     const nearCands = this.nearCands; nearCands.length = 0;
     const sphere = this.sphere;
+    const states = this.frameStates; states.length = 0;
     for (const a of list) {
       let st = this.agents.get(a.id);
       // the template this agent is meant to wear, chosen over the whole PLAN (stable while the pool fills from the worker);
@@ -990,7 +992,7 @@ export class CrowdRenderer {
       st.simState = a.state;
       if (dt > 0) { const k = Math.min(1, dt * 6); st.vx += ((a.x - st.lastX) / dt - st.vx) * k; st.vz += ((a.z - st.lastZ) / dt - st.vz) * k; }
       st.lastX = a.x; st.lastZ = a.z; st.y = a.y; if (a.umbrella) this.umbrellaIds.add(a.id); else this.umbrellaIds.delete(a.id);
-      { const lp = this.lastPos.get(a.id); if (lp) { lp[0] = a.x; lp[1] = a.z; } else this.lastPos.set(a.id, [a.x, a.z]); }
+      states.push(st);
       const d = cam ? Math.hypot(a.x - cp.x, a.z - cp.z) : 0;
       st.d = d;
       if (d <= this.q.nearR) nearCands.push(st); else st.slot = st.keep = false;
@@ -1011,8 +1013,9 @@ export class CrowdRenderer {
       if (!this.fastTurn) pickNear(nearCands as unknown as NearCand[], this.q.near, NEAR_SPARE >= 0 ? NEAR_SPARE : this.q.spare);
       for (const st of nearCands) { st.held = !!st.slot; if (st.slot) { st.nearFrame = frame; st.heldAt = now; st.since ??= now; } else { st.since = undefined; if (st.keep) st.keepFrame = frame; } }
     }
+    let li = 0;
     for (const a of list) {
-      const st = this.agents.get(a.id)!;
+      const st = states[li++];
       const T = this.templates[st.tpl];
       const d = st.d!, isNear = st.nearFrame === frame;
       // one frustum test per agent (it ran twice for every agent not culled by distance)
@@ -1132,12 +1135,18 @@ export class CrowdRenderer {
     }
     if (this.batch) { this.batch.commit(); const b = this.batch.drawn; if (b.people) { draws++; tris += b.tris; midTris += b.tris; } this.stats.batchShapes = b.shapes; }
     if (this.shadowBatch) { this.shadowBatch.commit(); if (!this.shadowOn) this.shadowBatch.visible = false; this.batch!.castShadow = !this.shadowOn; this.stats.shadowShapes = this.shadowBatch.drawn.shapes; this.stats.shadowTris = this.shadowBatch.drawn.tris; }
-    for (const [id, st] of this.agents) if (st.frame !== frame) { st.near?.dispose(); this.agents.delete(id); this.lastPos.delete(id); this.umbrellaIds.delete(id); }
+    states.length = 0; // (don't hold on to agents that leave)
     const instDraws = draws; let nearDraws = 0, nearTris = 0, shadowDraws = 0;
     for (const t of ready) for (const l of t.lods) if (l.count && l.mesh.castShadow) shadowDraws++;
-    for (const st of this.agents.values()) if (st.near && st.nearFrame === frame) { draws += st.near.stats.draws; tris += st.near.stats.tris; nearDraws += st.near.stats.draws; nearTris += st.near.stats.tris; }
+    // one walk: forget the agents that left the list, count the near ring's draws, triangles and heads. (Counted here, not on
+    // demand: a worker reply between two frames changes the near ring, and readers must see the frame's numbers)
     const heads: Record<string, number> = {};
-    for (const s of this.agents.values()) if (s.near) { const k = s.headId ? (s.headId.startsWith('ict_') ? 'ict' : 'rocketbox') : 'ours'; heads[k] = (heads[k] ?? 0) + 1; }
+    for (const [id, st] of this.agents) {
+      if (st.frame !== frame) { st.near?.dispose(); this.agents.delete(id); this.umbrellaIds.delete(id); continue; }
+      if (!st.near) continue;
+      if (st.nearFrame === frame) { const ns = st.near.stats; draws += ns.draws; tris += ns.tris; nearDraws += ns.draws; nearTris += ns.tris; } // (a spare body, kept hidden, draws nothing)
+      const k = st.headId ? (st.headId.startsWith('ict_') ? 'ict' : 'rocketbox') : 'ours'; heads[k] = (heads[k] ?? 0) + 1;
+    }
     this.profMark?.('crowd:upload');
     Object.assign(this.stats, { cpuMs: performance.now() - t0, near, nearShown: shown, nearKept: kept, mid, far, culled, draws, tris, nearHeads: heads, instDraws, nearDraws, nearTris, shadowDraws, midTris, farTris, simplified: this.simplified, nearMs, p1Ms: tP1 - t0, p2Ms: tP2 - tP1, p3Ms: performance.now() - tP2 });
   }
