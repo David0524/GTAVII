@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_week_muggers",
+  "context": "Two people coming from a new picture about a man with a gun.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.deuce_crowd",
+      "emotion": "worked up",
+      "text": "So this fella walks around the park at night and shoots muggers.",
+      "voice": "male",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.deuce_crowd",
+      "emotion": "dry",
+      "text": "In the picture, or on the way here?",
+      "voice": "female",
+      "age": "adult",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.deuce_crowd",
+      "emotion": "thoughtful",
+      "text": "People clapped. I didn't know where to look.",
+      "voice": "male",
+      "age": "adult",
+      "part": "a"
+    }
+  ]
+}

@@ -82,9 +82,9 @@
 
 ### movement (16)
 
-- **21 first** hydrant_cook: a slow walk, face up
-- **36 first** tower_quarters: one finger
-- **40 first** dress_form: a slow turn with a form on a caster stand that rolls (one hand at its waist, one at its shoulder, never lifted), the stop, the pin
+- **21 first** hydrant_cook: a slow walk, face up (spray_face_up, then wipe_face once)
+- **36 first** tower_quarters: a tap on the knee for each stroke of the hour (count_bell)
+- **40 first** dress_form: a slow turn with a form on a caster stand that rolls (one hand at its waist, one at its shoulder, never lifted), the stop, the pin (form_waltz, form_pin)
 - **4** eagle_pat: a pat in stride
 - **6** rack_dance: pushing with a side step
 - **8** frayed_cuff: the cuff
@@ -188,7 +188,7 @@ Bold number: among the first eleven. ♪: can start with sound alone.
 | 33 | W 31st St, Broadway-6th Ave | 20:20-21:40 | dry | two residents, 70s | Two old men, one pocket radio, one earpiece, heads together. One groans a moment before the other. | nothing but the groans | 3 d | invented |
 | 34 | W 43rd St & 8th Ave | 19:35-19:50 | dry | six dancers, 25-45 | Six in full feathers at a stage door, coats over them, arguing about rent. | the lines, a bell, the door “Three hundred and ten, and the tub's in the kitchen. / Is it a nice tub? / It's a nice kitchen.” | 6 d | invented |
 | 35 | W 42nd St, 7th-8th Aves | 20:15-20:45 | any | usher, 40s | A marquee lights row by row. One bulb stays dark; the usher taps the frame with a broom, and it lights. | relays; one tap | 4 d | invented |
-| **36** ♪ | Madison Square, a bench | every quarter hour, 21:00-02:00 | clear | bench regular, 60s | The insurance tower plays its few notes over an empty park, and the lantern on top flashes the time. A man counts along with one finger. | four bells, a few notes; the hour after | 1 d | documented, not confirmed for 1974 |
+| **36** ♪ | Madison Square, a bench | every quarter hour, 21:00-02:00 | clear | bench regular, 60s | The insurance tower plays its few notes over an empty park, and the lantern on top flashes the time. A man counts along on his knee. | four bells, a few notes; the hour after | 1 d | documented, not confirmed for 1974 |
 | 37 | 5th Ave & W 41st St | 22:50-23:20 | dry | office cleaner, 50s | On the library steps, shoes beside her, a cleaner reads one page of a thick book, marks it, and goes for the bus. | a page | 3 d | invented |
 | 38 | 7th Ave & W 32nd St | 01:00-02:30 | any | two cabbies, 40s and 60s | Two cabs nose to tail, driver to driver, sharing a thermos across the open windows. | cups, low talk without words | 3 d | invented |
 | 39 | 34th St station, 6th Ave, platform | 23:40-00:40 | any | two strangers, 30s-50s | Two people who have just met dance to somebody else's radio until the train comes. They take different trains. | a small radio, music of our own; the train over it | 9 d | invented |

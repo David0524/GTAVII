@@ -21,6 +21,12 @@
       "text": "I called and asked. Nobody suspects a man with manners."
     },
     {
+      "id": "l3b",
+      "speaker": "char.bernard_ostrow",
+      "emotion": "grave",
+      "text": "Your locks are good, Mr. Arce. A lock doesn't stop a lawyer. A photograph might."
+    },
+    {
       "id": "l4",
       "speaker": "char.bernard_ostrow",
       "emotion": "dry",

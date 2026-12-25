@@ -89,7 +89,8 @@ S("dlg.m03_delroy", "M3 o1. Penn Station cab line, Seventh Ave side. Delroy lean
   (DEL, "teaching", "Rules. Sixth goes up, Seventh comes down, Broadway does what it wants."),
   (DEL, "teaching", "Twenty-Third, Thirty-Fourth, Forty-Second, two-way. Everything else, read the arrows."),
   (DEL, "easy", "Wrong way, the fare yells and the tip dies. Right way, you're a genius."),
-  (T, "warm", "Go eat. A man offered me easy money Friday. I'd rather drive."))
+  (T, "warm", "Go eat. A man offered me easy money Friday. I'd rather drive."),
+  (T, "low", "And I owe the hardware store for a floor of locks. By this Friday."))
 S("dlg.m03_navarro", "M3 o5. Herald Square. Ptl. Navarro steps off the curb and waves the cab down.",
   (NAV, "surprised", "Teddy? In a cab? You can't drive a cab, you don't have a hack license."),
   (T, "dry", "I'm parking it, Luis. Very slowly."),
@@ -100,7 +101,7 @@ S("dlg.m03_navarro", "M3 o5. Herald Square. Ptl. Navarro steps off the curb and 
 S("dlg.m03_payout", "M3 o8. Back at the cab line. Delroy counts the meter money on the fender.",
   (DEL, "easy", "Three fares, no dents, and the lady from Chelsea tipped a dollar? You're hired."),
   (DEL, "easy", "That's half my week's meter. I ate ribs, you earned it. Cab don't sleep, neither do you."),
-  (T, "warm", "Thanks, Delroy."),
+  (T, "warm", "Thanks, Delroy. That's half my locks."),
   (DEL, "wry", "Hey. Saw Carl Mayhew at the stand Friday. Asking who drives nights. Funny, huh?"))
 # ------------------------------------------------------------------ M4 Surcharge
 S("dlg.m04_feld", "M4 o1. Feld Frocks, 9th floor, W 37th St. Machines roaring. Carmen waves from row three.",
@@ -108,6 +109,7 @@ S("dlg.m04_feld", "M4 o1. Feld Frocks, 9th floor, W 37th St. Machines roaring. C
   (T, "flat", "Why didn't the truck come?"),
   (FEL, "weary", "The Carriers own every truck. Now it's a surcharge. My grandfather paid the czar less."),
   (FEL, "weary", "My buyers leave today. I miss them, I lose the season. Two deliveries, four hundred."),
+  {"id": "l4b", "speaker": T, "emotion": "decided", "text": "Four hundred pays off my locks. Where are the racks?"},
   (DWA, "cocky", "Mister, I push forty racks a day. You ain't fast, you're in my way."),
   (CAR, "proud", "That's my son! Be nice to him, Dwayne, he used to be police."),
   (DWA, "cocky", "Used to be. Okay. Keep up, used-to-be."))
@@ -291,7 +293,10 @@ S("dlg.m01_stickup_after", "M1 o8. After the stick-up and the witness run (o7b).
 S("dlg.m02_movers_after", "M2 o4c. The 11th-floor corridor after Prentiss's two 'movers' have been thrown down the stairs.",
   (HOL, "cheerful", "Shipmate! Two of 'em! Like the old days in Marseille!"),
   (T, "breathless", "They said they were moving your furniture, Mr. Hollis."),
-  (HOL, "cheerful", "My furniture is a chair and a radio. I'm keeping both."))
+  (HOL, "cheerful", "My furniture is a chair and a radio. I'm keeping both."),
+  (T, "low", "They walked right in. Everybody on eleven gets a new lock, Mr. Hollis."),
+  (HOL, "cheerful", "Who's paying for that, shipmate?"),
+  (T, "dry", "Krause's Hardware. On credit. I've got till Friday."))
 S("dlg.m03_fare", "M3 o6. The last fare, in the back of Delroy's cab, going up Eighth. It plays while Teddy drives.",
   ("npc.fare_runner", "friendly", "Eighth? At this hour? Tenth. The lights are timed."),
   (T, "dry", "You drive one of these?"),
@@ -326,6 +331,7 @@ S("dlg.m05_bernard", "M5 o0. Outside the Corwin, mid-morning. Bernard has a came
   (BER, "dry", "H. Lisle, counsel, has an office at Fifth and Thirty-Sixth. He eats at twelve-forty."),
   (T, "flat", "How do you know when he eats?"),
   (BER, "wry", "I called and asked. Nobody suspects a man with manners."),
+  {"id": "l3b", "speaker": BER, "emotion": "grave", "text": "Your locks are good, Mr. Arce. A lock doesn't stop a lawyer. A photograph might."},
   (BER, "dry", "My brother's wedding camera. The Dispatch pays five hundred for the right two faces."),
   (BER, "grave", "We know who bought us. Go see who he eats with."))
 S("dlg.m05_follow", "M5 o6, past half way, 34th & Seventh. Teddy behind Lisle. It plays while they walk. Teddy's inner voice.",
