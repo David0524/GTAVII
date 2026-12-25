@@ -1,0 +1,63 @@
+{
+ "note": "Block 751: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"ready\": false means: do not take the old building out yet. \"open\" lists cases that need a person or another source.",
+ "source": "docs/research/buildings/751.json",
+ "buildings": [
+  {
+   "building": 920037,
+   "new": true,
+   "replaces": [],
+   "lot": "751/20",
+   "name": "Shop building of Penn South (supermarket in later years)",
+   "address": "335 Eighth Avenue, corner of W 26th",
+   "built": "1960 (city footprint record)",
+   "storeys": "2, very tall; no windows upstairs",
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "measured by eye in the 2023 photos: about",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 14,
+     "ring": [
+      [
+       -893,
+       -327.1
+      ],
+      [
+       -960.2,
+       -327.1
+      ],
+      [
+       -957.1,
+       -302.2
+      ],
+      [
+       -953.4,
+       -302.2
+      ],
+      [
+       -953.4,
+       -287
+      ],
+      [
+       -936.3,
+       -285.1
+      ],
+      [
+       -892.9,
+       -285.1
+      ],
+      [
+       -893,
+       -327.1
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  }
+ ],
+ "open": []
+}

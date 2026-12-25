@@ -57,6 +57,10 @@ import { createCastStage, type StageBody } from './engine/CastStage';
 import { streetSpots } from './engine/streetSpot';
 import { ShopTalk, type Bark, type Look } from './engine/ShopTalk';
 import { isDimNight } from './mission/activities';
+import { paperFor, type NewsPage } from './engine/DailyPaper';
+import { drawNumber } from './gameplay/economy/gambling';
+import { NUMBER_MAX_STAKE } from './gameplay/economy';
+import NEWS_JSON from '../content/newspapers.json';
 import { HERO_CHILDREN } from './interiors/heroChildren';
 import { createMissionAgents } from './engine/MissionAgents';
 import { createGunplayFx, gunplayLights } from './engine/GunplayFx';
@@ -106,6 +110,7 @@ import { applyLook, DEFAULT_LOOK, isLook, type LookName } from './render/look';
 import { warmLead } from './engine/warmLead';
 import { HOLD_MS, NEAR_M, NearStreet, streetLine } from './engine/nearStreet';
 import { JumpCover } from './engine/jumpCover';
+import { CityEdge, laneSpot, type Spot } from './engine/cityEdge';
 import { Simulation, type ArchetypeDef } from './sim';
 import { createCharacterFactory, prefetchCharacterAssets, type CharacterFactory } from './characters';
 import { MODEL_BY_ID } from './vehicles/models';
@@ -547,6 +552,20 @@ async function main() {
     const m = Math.floor(worldClock.minutes), h = Math.floor(m / 60) % 24, at = host.location();
     return { hour: `${((h + 11) % 12) + 1}:${String(m % 60).padStart(2, '0')} ${h < 12 ? 'A.M.' : 'P.M.'}`, place: at.crossing || at.district || 'Manhattan' };
   });
+  // the end of the walkable city, and the net under falling cars (engine/cityEdge.ts; ?edge=0: off, for looking at the streets beyond)
+  const cityEdge = new CityEdge(), edgeOn = params.get('edge') !== '0';
+  const cityEdgeFrame = (dt: number) => {
+    const inCar = !!driving?.driving; if (!edgeOn || (!inCar && !player.active)) return;
+    const P = player.pos, why = cityEdge.frame({ x: P.x, y: P.y, z: P.z, yaw: player.heading }, heightAt(P.x, P.z), inCar ? driving!.upright : player.grounded, inCar, dt);
+    if (!why || (inCar && !driving!.car && why !== 'fall')) return; // (beside somebody who drives, it is his way)
+    if (why === 'say') { const text = cityEdge.words(); uiEvents.emit('subtitle', { speaker: party.active.displayName, text, channel: 'scene', seconds: 3 }); return; }
+    const clear = (r: number) => (s: Spot) => !sim?.vehicles.some((v) => Math.hypot(v.x - s.x, v.z - s.z) < r) && !driving?.cars.some((c) => c !== driving!.car && Math.hypot(c.v.object.position.x - s.x, c.v.object.position.z - s.z) < r);
+    const lane = () => (sim?.network ? laneSpot(sim.network, P.x, P.z, why === 'turn', clear(inCar ? 8 : 4)) : null), trail = () => cityEdge.back(P, why, clear(inCar ? 7 : 2.5));
+    const to = inCar && why === 'turn' ? lane() ?? trail() : trail() ?? lane();
+    console.info(`[edge] ${why} at ${P.x.toFixed(0)}, ${P.z.toFixed(0)}${to ? ` -> ${to.x.toFixed(0)}, ${to.z.toFixed(0)}` : ': nowhere to go back to'}`);
+    if (!to) return;
+    if (inCar) driving!.putBack(to); else { player.teleport(to.x, surfaceAt(to.x, to.z) + 0.05, to.z, to.yaw); orbit.snap(player.pos, player.heading); }
+  };
   const nearStreet = new NearStreet({ scene, camera, budget: builds, at: () => player.pos, coming: () => { const p = player.pos, n = world.progressNear(p.x, p.z, NEAR_M); return [...(n.ready < n.total ? ['blocks still loading'] : []), ...world.shellsNear(p.x, p.z, NEAR_M)]; }, holdMs: nearHold, frames: () => drawnFrames,
     people: () => [...(body instanceof StandInBody ? [] : [body.object]), ...(prebuilt?.bodies() ?? []).map((b) => b.object)] });
   nearStreet.stillHidden = (o) => o === body.object || !!prebuilt?.bodies().some((b) => b.object === o);
@@ -1497,7 +1516,11 @@ async function main() {
       }
       return { id, name: d.name, kind: (kindMap[d.kind] ?? d.kind) as never, keeper: sc?.keeper ?? '', greeting: sc?.greeting ?? '', items, open };
     },
-    newspaper: () => null, businesses: () => [], completion: () => [], achievements: () => [],
+    newspaper: () => (gp ? paperFor(worldClock, {
+      pages: NEWS_JSON.pages as unknown as NewsPage[], nameOf: (id) => (Array.isArray(BIZ_JSON) ? BIZ_JSON : BIZ_JSON?.businesses ?? []).find((b) => b.id === id)?.name ?? 'The Daily Ticker',
+      flag: (id) => !!(narrativeState.flags as Record<string, unknown>)[id], number: (day) => drawNumber(gp!.g.clock.clock.day + day, gp!.g.economy.numberSeed),
+    }) : null),
+    businesses: () => [], completion: () => [], achievements: () => [],
     stats: () => [{ group: 'Time', label: 'Play time', value: `${Math.floor(performance.now() / 60000)} min this session` }],
     act: (a) => {
       if (a.kind === 'switchLead') {
@@ -1530,6 +1553,20 @@ async function main() {
       // the weapon wheel and Pockets (playtest: a gun could be won and never held; gauze could not be put on). `equip` names the item, null is bare hands
       if (a.kind === 'equip' && gp) { const w = a.item ? gp.g.reg.items.get(a.item)?.weapon : 'weapon.fists'; return w && gp.g.equip(w) ? { ok: true } : { ok: false, text: 'Not possible' }; }
       if (a.kind === 'use' && gp) return gp.g.usable(a.item) && gp.g.use(a.item) ? { ok: true } : { ok: false, text: 'Not possible' };
+      // the number (the slip beside the paper): a runner takes it, and it pays 600 to 1 when the day is over
+      if (a.kind === 'betNumber' && gp) {
+        const cents = Math.round(a.stake * 100), said = cents < 100 ? `${cents}¢` : `$${cents / 100}`;
+        if (gp.g.economy.placeNumber(party.activeId, Number(a.digits), cents)) return { ok: true, text: `${said} on ${a.digits}. The number comes out at midnight.` };
+        return { ok: false, text: gp.g.inv.ensure(party.activeId).money < cents ? "You don't have it on you" : `He won't take more than $${NUMBER_MAX_STAKE / 100} a day off you` };
+      }
+      // a gun put down lies there and can be picked up again; anything else is gone
+      if (a.kind === 'drop' && gp) {
+        const w = gp.g.reg.items.get(a.item)?.weapon, held = w && gp.g.pc.weapon === w;
+        if (!gp.g.inv.take(party.activeId, a.item)) return { ok: false, text: 'Not possible' };
+        if (held) gp.g.equip('weapon.fists');
+        if (w) gp.g.droppedGuns.push({ id: `drop.lead.${w}.${Math.round(performance.now())}`, weapon: w, x: player.pos.x, z: player.pos.z, faction: 'hood' });
+        return { ok: true };
+      }
       return { ok: false, text: 'Not in the game yet' };
     },
     // gameplay 1ae804a9 (request 30, never a silent no): the bed's reason in the world's words, and when it will pass
@@ -2067,6 +2104,8 @@ async function main() {
     physics.pump(spawnWait ? 8 : 4);
     // put back on an upstairs floor: held until that floor is built (at most 20 s of play; then he goes to the street door, never through the building)
     if (floorWait && !player.active) { floorWait.t += dt; const P = player.pos, there = physics.ray(P.x, floorWait.y + 0.9, P.z, 0, -1, 0, 1.6, player.collider) !== null; if (there) floorWait = null; else if (floorWait.t > 20) { console.warn('[retry] no floor where the step began; at street level'); floorWait = null; player.teleport(P.x, heightAt(P.x, P.z) + SIDEWALK_H, P.z, player.heading); placeAt(); } } else floorWait = null;
+    if (playing && ui.state === 'play' && mode === 'onfoot' && !insideKind && !elevFrozen && !floorWait && !cover.on) cityEdgeFrame(wdt);
+    if (driving) driving.held = cover.on;
     if (cover.frame(player.pos, ui.state)) { nearStreet.end(); nearStreet.begin(); if (!driving?.driving) player.active = false; }
     if (cover.on) cover.progress(nearStreet.progress());
     // carried there in a car: nothing holds him, only the picture waits
