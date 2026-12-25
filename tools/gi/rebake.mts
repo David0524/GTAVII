@@ -3,7 +3,7 @@
  *   npx tsx tools/gi/rebake.mts --ids 5652,457,2598:7 [--dry]          ids of the map's buildings; `:7` = it was 7 m high before, so its shadow moves too
  *   npx tsx tools/gi/rebake.mts --ids @changed.txt                      the same from a file (any separators)
  *   npx tsx tools/gi/rebake.mts --since <commit>                        every house of the map that is new, gone, redrawn or higher or lower than in that commit (the one the light
- *                                                                       was baked on); --ids adds the detailed fronts, which the map doesn't know
+ *                                                                       was baked on), or between two: a..b; --ids adds the detailed fronts, which the map doesn't know
  *   npx tsx tools/gi/rebake.mts --blocks herald,penn                    these blocks, whatever changed
  *   --all: blocks that have no light yet as well (else only those with a file in public/data/gi)
  * A block is affected when a changed building stands within 40 m of it (its colour and shape in the light thrown back), or within the reach of the shadow it gained
@@ -57,7 +57,7 @@ if (process.argv[1]?.endsWith('rebake.mts')) {
   else {
     const raw = arg('ids'), text = raw.startsWith('@') ? fs.readFileSync(raw.slice(1), 'utf8') : raw, since = arg('since'), list = text.split(/[^\d:.]+/).filter(Boolean).map((t) => t.split(':').map(Number)); if (!list.length && !since) throw new Error('needs --ids, --since or --blocks (see the top of this file)');
     const all = await buildings(), gone = list.filter(([id]) => !all.has(id)).map(([id]) => id), changes = list.filter(([id]) => all.has(id)).map(([id, was]) => { const b = all.get(id)!; return { id, box: b.box, dh: was === undefined ? 0 : b.h - was }; });
-    if (since) { const d = differences(await buildings(since), await buildings('', true)); console.log(`${d.length} houses differ from ${since}`); changes.push(...d); }
+    if (since) { const d = differences(await buildings(since.split('..')[0]), await buildings(since.split('..')[1] ?? '', true)); console.log(`${d.length} houses differ from ${since}`); changes.push(...d); }
     if (gone.length) console.log(`NOT ON THE MAP: ${gone.join(', ')} (taken down? then name a neighbour, or the block with --blocks)`);
     const hit = affected(blocks, changes), out = changes.filter((c) => ![...hit.values()].some((h) => h.ids.includes(c.id))); if (out.length) console.log(`in no baked block's reach: ${out.map((c) => c.id).join(', ')}`);
     work = hit;

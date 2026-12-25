@@ -42,7 +42,7 @@ const BLEND: [number, number] = [6.6, 7.9];
 class GiLightSource extends THREE.Light { constructor(readonly gi: BakedLight) { super(0xffffff, 1); this.name = 'baked-light'; } }
 
 /**
- * People and vehicles get lamp light from the few real spots round the camera alone (render/lampSpots.ts); two blocks on they stood dark in a lit pool. They read
+ * People, vehicles and the lamp posts get lamp light from the few real spots round the camera alone (render/lampSpots.ts); two blocks on they stood dark in a lit pool. They read
  * the same field the street does: a lamp that holds a spot is faded out of it by as much as the spot is in, so nothing counts twice. Nine reads, at night only.
  */
 const underLamps = (o: THREE.Object3D | null | undefined): boolean => { for (let q = o; q; q = q.parent) if ((q as THREE.SkinnedMesh).isSkinnedMesh || q.name === 'crowd' || q.name === 'vehicle-traffic' || q.name === 'vehicle-parked' || q.userData.underLamps) return true; return false; };
@@ -60,7 +60,7 @@ class GiLightNode extends THREE.AnalyticLightNode<GiLightSource> {
       const E: N = gi.irradiance(reflectVector).toVar(), scale = (v: N, k: N) => { if (!v) return; const add = v.addAssign.bind(v); v.addAssign = (x: N) => add(x.mul(k)); };
       c.irradiance.addAssign(E.xyz); scale(c.iblIrradiance, (float(1) as N).sub(gi.weight(viewWorld()))); scale(c.radiance, E.w); scale(c.lightingModel?.clearcoatRadiance, E.w);
     } else c.irradiance.addAssign(gi.irradiance());
-    if (gi.lampPeople && hasLampField() && underLamps(builder.object)) c.irradiance.addAssign(gi.lampsOnPeople());
+    if (gi.lampPeople && hasLampField() && (underLamps(builder.object) || builder.material?.name === 'streetPoles')) c.irradiance.addAssign(gi.lampsOnPeople());
     return undefined;
   }
 }
