@@ -43,7 +43,6 @@ import type { ClimbPose } from './anim/Ladder';
 import { twoBoneIK, rotateWorld, KNEE_SOFT, lookAt as ikLookAt, alignToNormal, setFootWorld, OLD_ALIGN, worldPos } from './anim/IK';
 import { strapOver } from './build/strapOver';
 import { clearCollar } from './build/collarClear';
-import { snapRim } from './heads/rimSnap';
 import { FaceActor, type FaceInput } from './face/FaceActor';
 import { restOf } from './face/rest';
 import { FaceRig, loadFaceShapes, readyShapes } from './face/FaceRig';
