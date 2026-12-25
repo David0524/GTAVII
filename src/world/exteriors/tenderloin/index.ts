@@ -20,6 +20,7 @@ import { TENDERLOIN_SETBACKS } from './setbacks';
 import { BAY_KINDS } from '../bayFloors';
 import { signPart, type WallSign } from './signs';
 import { HIGHLINE, HIGHLINE_GROUPS } from './highline';
+import { LOT1241, LOT_SIGNS } from './lot1241';
 import { TOWER1250, TOWER1250_GROUPS } from './tower1250';
 
 /** seventy years of soot fell unevenly: the kit's red brick as it comes, plum, brown, liver-gray, near-black by turns, so a block isn't one color */
@@ -28,7 +29,8 @@ const BRICK: [number, number, number][] = [[0.95, 0.9, 0.88], [0.62, 0.66, 0.78]
 const FACES: Record<number, RowFront['faces']> = { 2989: [[-285.23, -657.27, -291.37, -657.27, [[3.07, 0.95, 11]]]] };
 const LOTS: Record<number, BuildingSpec['lots']> = { 2140: [{ a: [-206.87, -626.87], b: [-220.36, -626.8], from: 24.6 }] };
 /** walls that carry a sign from narrative's list instead of the kit's stock ad: building -> wall index in its lots */
-const PLAIN: Record<number, number[]> = { 3978: [0], 365: [3], 2425: [4], 2182: [5] };
+const LOT_OPEN = !TENDERLOIN_FRONTS.some((q) => q.id === 3978); // (map.ts)
+const PLAIN: Record<number, number[]> = { 3978: [0], 3975: LOT_OPEN ? [4] : [], 365: [3], 2425: [4], 2182: [5] };
 const SIGNS: Record<string, { gameId: number; list: WallSign[] }> = {
   t_w31s_b6a: { gameId: 3978, list: [
     { a: [-285.58, -656.98], b: [-285.29, -637.94], s: 8.6, y: 13, w: 14, h: 9.5, lines: ['DRIZZLEMAN', 'UMBRELLAS · CANES', 'PRAY FOR US'], style: 'ghost', ground: [0.3, 0.29, 0.25], ink: [0.05, 0.05, 0.07] },
@@ -38,6 +40,10 @@ const SIGNS: Record<string, { gameId: number; list: WallSign[] }> = {
   t_bwayw_31: { gameId: 1361, list: [{ a: [-275.79, -705.78], b: [-282.79, -723.39], s: 9.4, y: 8.3, w: 14, h: 1.05, lines: ['SHADY SAM SUNGLASSES'], style: 'board', ground: [0.55, 0.38, 0.05], ink: [0.03, 0.03, 0.035] }] },
   t_bwaye_30: { gameId: 2140, list: [{ a: [-221.05, -626.84], b: [-209.63, -597.05], s: 15.5, y: 8.4, w: 19, h: 1.1, lines: ['MADIGAN DOLLS WHOLESALE'], style: 'board', ground: [0.05, 0.075, 0.13], ink: [0.58, 0.55, 0.47] }] },
 };
+if (LOT_OPEN) { // the houses that carried these three are a parking lot (lot1241.ts)
+  delete SIGNS.t_w31s_b6a; SIGNS.t_bwayw_30 = { gameId: 3975, list: LOT_SIGNS };
+  SIGNS.t_w32s_b6a = { gameId: 1215, list: [{ a: [-287.66, -735.65], b: [-315.66, -735.64], s: 8, y: 7.4, w: 11.5, h: 0.95, lines: ['MADAME ORLANDA WIGS'], style: 'board', ground: [0.23, 0.05, 0.1], ink: [0.58, 0.52, 0.42] }] };
+}
 /** narrative's painted wall ads (content/wall_ads.json), each on a blank wall that stands clear of its neighbor */
 const ADS: Record<string, { gameId: number; list: WallSign[] }> = {
   t_w30s_b6b: { gameId: 365, list: [{ a: [-239.4, -519.41], b: [-239.4, -573.89], s: 42.5, y: 25.6, w: 19, h: 15, lines: ['KODGER COLOR', 'LOOKS BETTER THAN IT WAS'], style: 'wall', ground: [0.42, 0.29, 0.05], ink: [0.33, 0.035, 0.025], snapshot: true }] },
@@ -46,8 +52,8 @@ const ADS: Record<string, { gameId: number; list: WallSign[] }> = {
 };
 /** Fifth Avenue's own fronts are the sixth exteriors chat's (738, 1508 and 2740 stay here, their side-street fronts) */
 const READY = /^t_(?!fifth|w2[789][ns]_5b|w3[0123][ns]_5b)/, NOT_MINE = new Set([152, 434, 444, 645, 1368, 1390, 1482, 2068, 2460, 3704, 4910]);
-export const AREA_BUILDINGS: Record<string, BuildingSpec> = Object.fromEntries([...CORWIN, ...TOWER1250, ...GRAND, ...WALK, ...MARTINGALE, ...HIGHLINE].map((s) => [s.id, s]));
-export const AREA_GROUPS: Record<string, string[]> = { ...CORWIN_GROUPS, ...TOWER1250_GROUPS, ...GRAND_GROUPS, ...WALK_GROUPS, ...MARTINGALE_GROUPS, ...HIGHLINE_GROUPS };
+export const AREA_BUILDINGS: Record<string, BuildingSpec> = Object.fromEntries([...CORWIN, ...TOWER1250, ...GRAND, ...WALK, ...MARTINGALE, ...HIGHLINE, ...(LOT_OPEN ? [LOT1241] : [])].map((s) => [s.id, s]));
+export const AREA_GROUPS: Record<string, string[]> = { ...CORWIN_GROUPS, ...TOWER1250_GROUPS, ...GRAND_GROUPS, ...WALK_GROUPS, ...MARTINGALE_GROUPS, ...HIGHLINE_GROUPS, ...(LOT_OPEN ? { t_lot1241: ['tl_lot1241'] } : {}) };
 /** the trades' boards over the second floor: narrative's names in turn along a block, on about every other house, then plain trades as those blocks had */
 const PLAIN_TRADES: Record<string, string[]> = { w28_67: ['CUT FLOWERS', 'PLANTS · FERNS', 'FLORISTS SUPPLIES', 'ROSES', 'WREATHS · RIBBON'], w27_67: ['PALMS · PLANTS', 'CUT FLOWERS'], w30_67: ['FURS', 'RAW SKINS', 'FUR STORAGE'], w29_67: ['FURS', 'FUR TRIMMINGS', 'LININGS'], w29_b6: ['WIGS', 'IMPORTS'], w30_b6: ['NOVELTIES', 'TOYS · GIFTS'], w32_b6: ['HANDBAGS', 'JEWELRY'] };
 const BOARDS: [V3, V3][] = [[[0.5, 0.47, 0.38], [0.05, 0.09, 0.05]], [[0.05, 0.1, 0.07], [0.58, 0.52, 0.38]], [[0.26, 0.05, 0.04], [0.58, 0.54, 0.44]], [[0.045, 0.06, 0.11], [0.56, 0.54, 0.48]], [[0.52, 0.4, 0.1], [0.05, 0.045, 0.04]], [[0.45, 0.45, 0.43], [0.3, 0.04, 0.035]]];

@@ -37,7 +37,7 @@ function girder(k: Kit, a: P2, b: P2, oy: number, plain: boolean, n0: number, ha
 }
 const run = (k: Kit, oy: number, plain: boolean) => { for (const { p, half, stone } of RUNS) for (let i = 0; i + 1 < p.length; i++) girder(k, p[i], p[i + 1], oy, plain, i, half, stone); };
 export const HIGHLINE: BuildingSpec[] = [{
-  id: 'tl_highline', name: 'Freight viaduct at Tenth Avenue', address: 'W 30th St west of Tenth', gameId: 940001 /* no building of the map: tests/heroCut.test.ts holds its ground to be empty */, bbox: [-1600, -1396, -612, -440], collapse: 'faces', floors: [{ kind: 'single', h: 0.1 }] as FloorSpec[], cornice: { h: 0, proj: 0 }, roofH: TOP, reveal: 0,
+  id: 'tl_highline', name: 'Freight viaduct at Tenth Avenue', address: 'W 30th St west of Tenth', gameId: 990001 /* no building of the map: tests/heroCut.test.ts holds its ground to be empty */, bbox: [-1600, -1396, -612, -440], collapse: 'faces', floors: [{ kind: 'single', h: 0.1 }] as FloorSpec[], cornice: { h: 0, proj: 0 }, roofH: TOP, reveal: 0,
   faces: [{ a: [-1478, -468], b: [-1478, -500], kind: 'street' }] /* under the deck, on empty ground: it cuts nothing, it only makes the loader's map tile name the viaduct */, blades: [], ownSigns: true, ownFar: true, seat: [[-1427, -587.5], [-1478, -587.5]], build: (k, oy, lod, _t, part) => run(k, oy, lod === 2 || !!part),
   proxy: (k, oy) => { for (const { p, half } of RUNS) for (let i = 0; i + 1 < p.length; i++) { const [a, b] = [p[i], p[i + 1]], L = Math.hypot(b[0] - a[0], b[1] - a[1]), tx = (b[0] - a[0]) / L, tz = (b[1] - a[1]) / L; k.f = { ox: a[0], oy, oz: a[1], tx, tz, nx: -tz, nz: tx }; k.box('shadow', 0, L, UNDER, DECK, -half, half, ['left', 'right']); } },
 }];
