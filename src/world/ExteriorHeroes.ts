@@ -103,6 +103,9 @@ const DRAW_BEHIND = typeof location !== 'undefined' && new URLSearchParams(locat
 /** additive light pools (window glow on the wall, shop light on the pavement): black until dusk, so not drawn by day */
 const POOLS = new Set<string>(['spill', 'pavespill']);
 
+/** The Empire State's floodlights were off for the fuel shortage from November 1973 and burned again from dusk on July 3, 1974 (narrative's
+ *  content/landmarks.json; the day itself rests on one secondary source). date: YYYY-MM-DD, minutes since midnight: the small hours of the 3rd are dark */
+export const floodlitOn = (date: string, minutes: number): boolean => date > '1974-07-03' || (date === '1974-07-03' && minutes % 1440 >= 720);
 const FLOOD_ON = typeof location !== 'undefined' && new URLSearchParams(location.search).get('flood') === '1';
 
 interface Installed { behind?: boolean; /** its street fronts, [x, z, nx, nz] of each */ fronts?: number[][]; mile?: Partial<Record<MatKey, Arrays>>; mileShown?: boolean; /** the light casters that are written by the part (nearCasters) */ byPart?: ByPart[]; /** frames spent waiting for its programs; undefined once installed */ pending?: number; /** what it drew as last frame (rev) */ was?: number; /** Ultra's close-up: complete, and frames waited */ nearReady?: boolean; /** its LOD0, waiting for or standing in the shared close-up set */ nearArrays?: Partial<Record<MatKey, Arrays>> | null; far?: Partial<Record<MatKey, Arrays>>; farShown?: boolean; nearShown?: boolean; nearBuilding?: boolean; box?: Rect; arrays?: Partial<Record<MatKey, Arrays>>; id: string; group: THREE.Group | null; chunks: Set<string>; building: boolean; gone: boolean }

@@ -16,3 +16,8 @@ for (const c of far) test(`${c.id}: far shell cut, light version instead`, () =>
   const n = HERO_GROUPS[c.id].reduce((q, p) => q + Object.values(buildHeroBuilding(HERO_BUILDINGS[p], 0, { lod: 2, part: 'distant' }).kit.finish()).reduce((m, v) => m + v!.index.length / 3, 0), 0);
   assert.ok(n > 100 && n < 6000, `${n} triangles`);
 });
+
+test("the Empire State's floodlights: dark through the night of July 2, 1974, lit from dusk on the 3rd", async () => {
+  const { floodlitOn } = await import('../src/world/ExteriorHeroes');
+  for (const [d, m, on] of [['1974-06-21', 1300, false], ['1974-07-02', 1430, false], ['1974-07-03', 120, false], ['1974-07-03', 1235, true], ['1974-07-04', 60, true], ['1974-10-01', 1200, true]] as const) assert.equal(floodlitOn(d, m), on, `${d} ${m}`);
+});
