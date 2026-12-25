@@ -94,10 +94,10 @@ let glowTex: THREE.DataTexture | null = null;
  * car's width close in and opens ahead; two lamp hot spots merge a few metres out.
  * Texture space: u across (quad POOL_W m wide), v from the bumper (0) to 16 m ahead (1).
  */
-const POOL_W = 8;
+const POOL_W = 12;
 export function headPoolTexture(): THREE.DataTexture {
   if (poolTex) return poolTex;
-  const W = 64, H = 128, data = new Uint8Array(W * H * 4);
+  const W = 96, H = 128, data = new Uint8Array(W * H * 4);
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
     const u = (i + 0.5) / W - 0.5, v = (j + 0.5) / H;
     const x = u * POOL_W, z = v * 16 + 0.6; // metres from a point just behind the bumper
@@ -108,13 +108,15 @@ export function headPoolTexture(): THREE.DataTexture {
     // the spill opens from the car's own width, a point 2.6 m behind the bumper, and starts at its feet: from a point
     // at the bumper it lit nothing for the first 4 m, and a car at the curb seemed to throw no light
     const ang = Math.atan2(Math.abs(xs), z + 2.6);
-    const cone = 1 - sstep(0.12, 0.6, ang);
-    const radial = sstep(2.2, 5, z) * 1.25 * (1 - sstep(5, 14.5, r)) / (1 + (r / 9) ** 2);
+    // a sealed beam has no edge at its side: a core as wide as the car's own path, and a weak wide spill (seen from the side, a cone that
+    // ended within a meter was a line on the road)
+    const cone = 0.82 * Math.exp(-((ang / 0.3) ** 2)) + 0.18 * (1 - sstep(0.3, 1.15, ang));
+    const radial = sstep(1.6, 5.6, z) * 1.25 * (1 - sstep(5, 14.5, r)) / (1 + (r / 9) ** 2);
     let hot = 0;
     for (const lx of [-0.6, 0.8]) { const rh = Math.hypot((xs - lx) * 2.2, z - 4.2); hot += Math.exp(-((rh / 3.2) ** 2)) * 0.35; }
     // fades across the whole half width: a fade over the last half meter only drew the quad's side as a straight line
     const edge = (1 - sstep(0.08, 0.5, Math.abs(u))) * (1 - sstep(0.8, 1, v));
-    const a = (1 - Math.exp(-1.7 * (radial * cone + hot * cone * 0.6 * sstep(2.2, 5, z)))) * edge; // soft shoulder, no clipped plateau
+    const a = (1 - Math.exp(-1.7 * (radial * cone + hot * cone * 0.6 * sstep(1.6, 5.6, z)))) * edge; // soft shoulder, no clipped plateau
     const k = (j * W + i) * 4;
     data[k] = data[k + 1] = data[k + 2] = Math.round(a * 255); data[k + 3] = 255;
   }
@@ -205,7 +207,7 @@ export function headPoolGeometry(minZ: number, halfW: number): THREE.BufferGeome
   const q = headPoolQuad(minZ, halfW);
   return groundPlane(q.w, q.l, q.cz);
 }
-export function headPoolQuad(minZ: number, halfW: number) { const l = 16; return { w: Math.max(5.5, halfW * 2 * 4), l, cz: minZ - l / 2 + 0.2 }; }
+export function headPoolQuad(minZ: number, halfW: number) { const l = 16; return { w: Math.max(8.25, halfW * 2 * 6), l, cz: minZ - l / 2 + 0.2 }; }
 
 // ------------------------------------------------------------------ real lights
 /** Anything that can borrow a real light from the pool. Positions/dirs in world space. */
@@ -363,7 +365,7 @@ export class CarLightPool {
 // ------------------------------------------------------------------ shared ground-light materials
 let gl: { head: THREE.MeshBasicNodeMaterial; brake: THREE.MeshBasicNodeMaterial; tail: THREE.MeshBasicNodeMaterial; night: number } | null = null;
 /** At full night the pool's hot spot multiplies the road by 1 + 2.2: lit asphalt, not a painted sheet. */
-const HEAD_POOL_GAIN = 1;
+const HEAD_POOL_GAIN = 0.85;
 const HEAD_COL = new THREE.Color(0xffe6b8), BRAKE_COL = new THREE.Color(0xff2810), TAIL_COL = new THREE.Color(0xb01808);
 /** Shared additive materials for the cheap pools; scaled by setGroundLightLevel(night). */
 export function groundLightMats() {
