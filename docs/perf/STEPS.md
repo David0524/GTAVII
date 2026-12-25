@@ -1,5 +1,35 @@
 # What each step of the visual work costs
 
+**CLOSED 12-25-2026, 19:05 UTC.** The game moves to Unreal Engine 5 (docs/UNREAL.md on claude/awesome-keller-i9tmmu); the browser build is frozen at c96fa64fc and its timing ends here. Nothing below says how the game will run in Unreal: it is software rendering in a browser and only compares browser builds with each other.
+
+## State of every figure at the end
+| Figure | State |
+|---|---|
+| High, 044040817 against 9.4, look we ship: frame +21.6% (16.8 to 40.8), main thread +36% (33 to 44); film look +14.2% / +24.2% | Best total for High. Fronts seen complete at the two W 23rd views, not looked at in the park, on Fifth, or in 9.4 |
+| High, W 23rd (17, -52): the vehicles are the largest cost, their merged shader about 0.5 s of 3.3 s in software | Stands (029681ec6, 044040817). The repeat on 9bcaf1b92 was cut off without a reading |
+| High, 029681ec6 at W 23rd +43.8%; not anisotropy, not the ground shader at (17, -52) | Stands |
+| High, baked light on against off: +10.0% / 2.6 ms (5b1ace231), +11.2% / 2.5 ms (15b9e197f); HDR look alone nothing measurable | One build against itself; fronts not looked at |
+| Low, 9bcaf1b92: HDR look with baked light +21.5%, without +1.8% (-0.3 to 2.9) | One build against itself, has the fix for the fronts; fronts not looked at |
+| Low, walk against 9.4: 044040817 +25.5% and +20.5% | Stands, 9.4's own fronts not looked at |
+| Low, walk against 9.4: 9bcaf1b92 +27.3%, 5b1ace231 +15.4%, dcde3ebf5 +45.9%; houses step; edge streets | Unconfirmed |
+| Low, 7e2461348, and with it the Fifth step on Low | **VOID** |
+| The Corwin on Low (+22%, +29%, +11.5%; PERF's +22.4%) | **VOID** |
+| Low, vehicles' newest 5e32dfb48 +2.0% (0.2 to 5.4); weather's merge +12.3% / +13.4%; the merge list of 12-24 | Fronts not looked at. These trees hold the older, smaller sets of fronts |
+| Low, main thread +51% against 9.4 | True for the fast walk only; at a player's speed the typical frame equals 9.4 |
+
+**Never measured:** a real graphics card, WebGPU, Medium, Ultra, High while walking, c96fa64fc (the frozen build), which steps brought High's +24 / +36% main thread, what in baked light costs the 2.5 ms, overdraw (the count in parts.ts does not work), rain.
+
+Raw readings of every run: `docs/perf/timing-runs/raw.tar.gz` (hide.py and an.py there made the tables). Tools: `tools/timing/pair.ts`, `tools/timing/parts.ts`.
+
+## What to keep for measuring in Unreal
+1. Prove the tool first: the same build twice, and a known extra load that must show.
+2. Take turns between builds on one machine; never compare runs from different sessions.
+3. Give the range and the worst frames beside the typical frame.
+4. Check that the scene is complete before AND after the clock runs, and that both sides draw the same things. That check came too late here and cost several results.
+5. Stand where the step changed something, and visit each place several times: who happens to drive past changes a frame by 30%.
+6. Walk at a player's speed. A camera that jumps measures loading.
+
+
 WebGL2, software rendering (no graphics card): these numbers compare builds, they are not frame rates. Tool: `tools/timing/pair.ts`, builds alternating on one machine, same camera poses. All frame figures are typical frames (medians). "Range" is a 95% range from resampling the frames; it does not cover differences between runs. The same build against itself has differed by up to 2.5%, so steps under about 3% are not certain.
 Frame time here is nearly all pixels, so main thread is always given beside it. Limit on Low: +5% frame time a step; goal: within 5% of 9.4.
 
