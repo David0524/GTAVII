@@ -1,0 +1,132 @@
+{
+ "note": "Block 736: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"ready\": false means: do not take the old building out yet. \"open\" lists cases that need a person or another source.",
+ "source": "docs/research/buildings/736.json",
+ "buildings": [
+  {
+   "building": 920096,
+   "new": true,
+   "replaces": [
+    3443
+   ],
+   "lot": "736/33",
+   "name": null,
+   "address": "511 Ninth Avenue",
+   "built": "not known",
+   "storeys": 3,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "stories x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 11.5,
+     "ring": [
+      [
+       -1189.7,
+       -1252.6
+      ],
+      [
+       -1201.3,
+       -1252.7
+      ],
+      [
+       -1201.3,
+       -1260.2
+      ],
+      [
+       -1183.5,
+       -1260.1
+      ],
+      [
+       -1170.1,
+       -1260
+      ],
+      [
+       -1170.1,
+       -1252.6
+      ],
+      [
+       -1189.7,
+       -1252.6
+      ]
+     ]
+    }
+   ],
+   "ready": false,
+   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 3443: about 243 of 451 m2"
+  },
+  {
+   "building": 920097,
+   "new": true,
+   "replaces": [
+    3443
+   ],
+   "lot": "736/34",
+   "name": null,
+   "address": "513 Ninth Avenue",
+   "built": "not known",
+   "storeys": 3,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "stories x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 11.5,
+     "ring": [
+      [
+       -1170.7,
+       -1260
+      ],
+      [
+       -1185.2,
+       -1260.1
+      ],
+      [
+       -1185.2,
+       -1264.2
+      ],
+      [
+       -1184.9,
+       -1266
+      ],
+      [
+       -1170.4,
+       -1264.6
+      ],
+      [
+       -1170.6,
+       -1262.4
+      ],
+      [
+       -1170.7,
+       -1260
+      ]
+     ]
+    }
+   ],
+   "ready": false,
+   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 3443: about 243 of 451 m2"
+  }
+ ],
+ "open": [
+  {
+   "address": "515 Ninth Avenue",
+   "building": [
+    3442
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  },
+  {
+   "address": "517 Ninth Avenue",
+   "building": [
+    3442
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  }
+ ]
+}

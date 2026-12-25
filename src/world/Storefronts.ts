@@ -7,12 +7,13 @@
  * painted boards (unlit), neon letters on a dark backing (glow at night), lightboxes (the panel glows, letters dark).
  */
 import * as THREE from 'three/webgpu';
-import { attribute, float, max, mix, step, texture, uniform, uv, vec2, vec3, min } from 'three/tsl';
+import { attribute, float, max, mix, step, texture, uv, vec2, vec3, min } from 'three/tsl';
 import { MAX_SIGN_TEXTS, planStorefrontSigns, type PlannedSign, type WireIndexLike } from './storefrontText';
 import { heroSlots, seatHeroSigns } from './heroSigns';
 import { powerAt } from './PowerGrid';
+import { frameUniform } from '../render/frameUniform';
 
-export const storefrontUniforms = { night: uniform(0) };
+export const storefrontUniforms = { night: frameUniform(0) };
 
 const COLS = 4;
 

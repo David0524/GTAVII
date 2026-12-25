@@ -1,0 +1,67 @@
+{
+ "note": "Block 722: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"ready\": false means: do not take the old building out yet. \"open\" lists cases that need a person or another source.",
+ "source": "docs/research/buildings/722.json",
+ "buildings": [
+  {
+   "building": 920101,
+   "new": true,
+   "replaces": [
+    1086
+   ],
+   "lot": "722/73",
+   "name": null,
+   "address": "462 West 25th Street",
+   "built": "1970 (city tax record, not checked)",
+   "storeys": 1,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "stories x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 4.5,
+     "ring": [
+      [
+       -1387.4,
+       -184.9
+      ],
+      [
+       -1387.4,
+       -172.9
+      ],
+      [
+       -1393,
+       -172.9
+      ],
+      [
+       -1393.1,
+       -178.8
+      ],
+      [
+       -1393.1,
+       -184.9
+      ],
+      [
+       -1387.4,
+       -184.9
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  }
+ ],
+ "open": [
+  {
+   "address": "430 West 25th Street",
+   "building": [
+    3524,
+    3525,
+    3526
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  }
+ ]
+}

@@ -1,0 +1,21 @@
+{"note": "Shapes the exteriors chats asked for in messages of 25 Dec 2026, by hand. 940001 and up: houses in no research file. 'accept': research entries taken though their height is an estimate. 'hold': groups that wait for a yes, with whose.",
+ "accept": {"900031": "oversight and exteriors 6: 262 Fifth with the estimate of 15.5 m"},
+ "hold": {"416": "exteriors 4 has a front on 416", "3845": "exteriors 4 has fronts on 3845 and 3846", "2598": "exteriors 2 has a front on 2598", "61": "exteriors 2 has a front on 61"},
+ "buildings": [
+{"building": 4190, "remove": true, "why": "Madison Square Garden's side pieces: open plaza (exteriors 2, a guess for 4190 to 4192)"},
+{"building": 4191, "remove": true},
+{"building": 4192, "remove": true},
+{"building": 4196, "remove": true, "roomStays": "the Penn concourse below the plaza (m09) keeps its places", "why": "open plaza in photographs of the 1980s"},
+{"building": 4197, "remove": true},
+{"building": 42, "remove": true, "why": "35-39 W 33rd: a parking lot in a photograph of the 1980s; not proven for 1974"},
+{"building": 3978, "remove": true, "why": "1241-1251 Broadway: open ground (oversight's decision, by way of exteriors 3)"},
+{"building": 3979, "remove": true},
+{"building": 3980, "remove": true},
+{"building": 479, "top": 9, "floors": 2},
+{"building": 4129, "top": 12.5, "floors": 3},
+{"building": 626, "parts": [{"id": "west", "keepsId": true, "top": 45.7, "floors": 12, "ring": [[-204.3, -923.81], [-211.23, -923.79], [-211.26, -927.49], [-211.42, -953.58], [-204.3, -953.6]]}]},
+{"building": 940002, "add": true, "like": 626, "address": "W 34th St, between 626 and 112", "parts": [{"id": "body", "keepsId": true, "top": 19.8, "floors": 5, "ring": [[-188.8, -923.86], [-204.3, -923.81], [-204.3, -953.6], [-188.8, -953.64]]}]},
+{"building": 112, "parts": [{"id": "body", "keepsId": true, "top": 18.9, "floors": 5, "ring": [[-173.31, -923.91], [-188.8, -923.86], [-188.8, -953.64], [-181.44, -953.67], [-181.4, -947.41], [-173.46, -947.31]]}]},
+{"building": 1055, "remove": true},
+{"building": 940001, "add": true, "like": 34, "address": "420 Fifth Avenue, corner of W 38th St (all assumed, exteriors 6)", "parts": [{"id": "body", "keepsId": true, "top": 39, "floors": 9, "year": 1906, "ring": [[-37.2, -1175], [-59.2, -1175], [-59.2, -1219.6], [-40.2, -1219.6], [-38.1, -1218.7], [-37.2, -1216.6]]}]}
+]}

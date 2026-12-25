@@ -11,12 +11,13 @@
  * re-uploaded only when some state changed.
  */
 import * as THREE from 'three/webgpu';
-import { attribute, vec3, float, select, uniform, fract } from 'three/tsl';
+import { attribute, vec3, float, select, fract } from 'three/tsl';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import type { SignalHead } from '../sim';
+import { frameUniform } from '../render/frameUniform';
 
 const POLE_GREEN = new THREE.Color(0.1, 0.13, 0.1), HOUSING = new THREE.Color(0.13, 0.15, 0.09);
-export const signalUniforms = { time: uniform(0) };
+export const signalUniforms = { time: frameUniform(0) };
 
 type FNode = THREE.Node<'float'>;
 type SNode = THREE.Node<'float'>;

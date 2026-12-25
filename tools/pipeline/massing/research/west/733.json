@@ -1,7 +1,60 @@
 {
  "note": "Block 733: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"ready\": false means: do not take the old building out yet. \"open\" lists cases that need a person or another source.",
  "source": "docs/research/buildings/733.json",
- "buildings": [],
+ "buildings": [
+  {
+   "building": 920124,
+   "new": true,
+   "replaces": [],
+   "lot": "733/7",
+   "name": null,
+   "address": "West 35th Street, old lot 7 (number cut off in the caption)",
+   "built": "not known",
+   "storeys": 5,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "stories x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 18.5,
+     "ring": [
+      [
+       -1414,
+       -1039.2
+      ],
+      [
+       -1413.8,
+       -1046.8
+      ],
+      [
+       -1406,
+       -1046.6
+      ],
+      [
+       -1406.2,
+       -1039.1
+      ],
+      [
+       -1406.3,
+       -1031.7
+      ],
+      [
+       -1414.1,
+       -1031.8
+      ],
+      [
+       -1414,
+       -1039.2
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  }
+ ],
  "open": [
   {
    "address": "About 419-423 West 35th Street (old lots 23 and 24; house numbers not on the captions)",
@@ -45,6 +98,16 @@
    "building": 198,
    "address": "442 West 36th Street",
    "why": "open ground or car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  },
+  {
+   "address": "464 Tenth Avenue, corner of W 36th (the city list gives 452)",
+   "building": null,
+   "why": "no single outline in the city records for this house; place it by its house number"
+  },
+  {
+   "address": "462 Tenth Avenue",
+   "building": null,
+   "why": "no single outline in the city records for this house; place it by its house number"
   }
  ]
 }
