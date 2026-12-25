@@ -98,6 +98,9 @@ export const PATCHES: Record<string, Patch> = {
     wipe: [[[[-598.2, -1786], [-598.2, -1729], [-583, -1729], [-583, -1786]]]], dashes: [[[-601.5, -1776], [-599.8, -1754], [-594.5, -1732]]],
     lines: [{ w: 0.3, at: [[-598.6, -1783.2], [-598, -1783.2]] }, { w: 0.3, at: [[-598.6, -1780], [-597.5, -1780]] }],
   },
+  // its curb by W 44th 1 m further out, onto the roadway's edge, and the crosswalks cut to it
+  timessq_corner: { streets: [], close: [[[[-590.6, -1741.3], [-586.6, -1722.8], [-585.9, -1719.5], [-584, -1719.5], [-584, -1741.3]]]], wipe: [box(-593.2, -1726.3, -592.2, -1722.4), box(-598.7, -1784, -597.9, -1779.5)],
+    lines: [{ w: 0.3, at: [[-600.2, -1725.3], [-587.6, -1726.2]] }, { w: 0.3, at: [[-600.1, -1722.3], [-587, -1723.3]] }] },
   // The crosswalk over the mouth of W 24th at Broadway, which the Madison patch forgot. GUESSED: two plain lines like all the others
   madison24: { streets: [], wipe: [box(-43, -121, -39, -111.2)], lines: [-42.4, -39.4].map((x) => ({ w: 0.3, at: [[x, -121.1], [x, -111.1]] as P[] })) },
   // Madison Square as it was before 2008. Curbs traced from the city's aerial photo of 1996, laid over this map by its coordinates (Worth Square's lawn falls
