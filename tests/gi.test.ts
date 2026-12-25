@@ -7,6 +7,7 @@ import { buildBvh, Tracer } from '../tools/gi/bvh';
 import { makeTable, surfelLookup } from '../tools/gi/surfels';
 import { splice, unbake } from '../tools/gi/patch.mts';
 import { encodeFile } from '../tools/gi/encode.mts';
+import { affected } from '../tools/gi/rebake.mts';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -115,4 +116,8 @@ test('a shipped light file taken apart and written again is the same light; a pa
   const Z = A.h.layers.length * 3, M = (A.h.layers.length + 1) * 2, N = nh.grids.reduce((s, g) => s + probeCount(g), 0), n = { sky: new Float32Array(N * 4).fill(9), a: new Float32Array(N * Z).fill(9), b: new Float32Array(N * Z), c: new Float32Array(N * M), seen: new Uint8Array(N).fill(1), ground: new Uint8Array(64) };
   const O = unbake(rd(src)).r; splice(A.h, O, nh, n, 8); const g = A.h.grids[0], at = (i: number, k: number) => ((k * g.dims[1] + 2) * g.dims[0] + i) * 4;
   assert.equal(O.sky[at(7, 12)], A.r.sky[at(7, 12)]); assert.equal(O.sky[at(12, 12)], 9); if (A.r.seen[at(8, 12) / 4]) assert.ok(O.sky[at(8, 12)] < 9 && O.sky[at(8, 12)] > A.r.sky[at(8, 12)]);
+});
+test('rebake: a changed front touches the blocks beside it, a changed height those its shadow reaches', () => {
+  const B = { a: [0, 100, 0, 100], b: [200, 300, 0, 100] } as Record<string, [number, number, number, number]>, at = (x: number, dh = 0) => [...affected(B, [{ id: 1, box: [x, x + 10, 40, 50], dh }]).keys()];
+  assert.deepEqual(at(50), ['a']); assert.deepEqual(at(130), ['a']); assert.deepEqual(at(145), []); assert.deepEqual(at(145, 20), ['a', 'b']); assert.deepEqual(at(50, 100), ['a', 'b']); assert.deepEqual(at(30, -300), ['a']);
 });
