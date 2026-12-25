@@ -13,7 +13,7 @@ import { releaseAfterUpload } from '../render/releaseTexture';
 import { fastTangentsSteps } from '../render/tangents';
 import { SLICE_MS, runToEnd } from '../slice';
 import * as THREE from 'three/webgpu';
-import { mx_noise_float, positionGeometry, vec4, frontFacing, screenCoordinate, fract, sin, step, texture, uv, attribute, float, vec2, vec3, normalMap, normalView, positionViewDirection, reflect, pow, max, mix, dot, smoothstep, parallaxUV } from 'three/tsl';
+import { mx_noise_float, positionGeometry, varying, vec4, frontFacing, screenCoordinate, fract, sin, step, texture, uv, attribute, float, vec2, vec3, normalMap, normalView, positionViewDirection, reflect, pow, max, mix, dot, smoothstep, parallaxUV } from 'three/tsl';
 import { SkinNodeMaterial, catchDir, catchSize, updateCatchLight } from '../render/skinLighting';
 import { readContainer, formatReady } from '../format';
 import type { GeoArrays } from '../build/MeshBuilder';
@@ -953,7 +953,9 @@ function headMaterial(h: HeadAsset, onBody: boolean, spread: boolean, bare = fal
   // ICT heads pack roughness (r), cavity (g) and skin weight (b) into the card texture's RGB on
   // the non-card texels (stored sRGB-encoded so the sampled linear value is the datum)
   const packed = !!(h.meta as { packed?: boolean }).packed;
-  const kind = attribute('hkind', 'float');
+  // kind, neck fade, bottom edge, age folds: one value passed to the pixels, not four (WebGPU gives 16 in all; with the bare scalp's there were 17)
+  const HV: any = varying(vec4(attribute('hkind', 'float'), attribute('hfade', 'float'), attribute('hedge', 'float'), attribute('hage', 'float')));
+  const kind = HV.x;
   const isCard = kind.greaterThan(0.5);
   // ICT eyes: the iris sits ~2.5 mm behind the cornea; parallax shifts it against the corneal
   // dome as the view turns (eye texels: packed roughness < 0.1; the eye atlas cell is centred at
@@ -964,11 +966,11 @@ function headMaterial(h: HeadAsset, onBody: boolean, spread: boolean, bare = fal
   const farU = own('far', 0), skinU = own('skin', new THREE.Vector3(0.45, 0.3, 0.22));
   const tc0 = ownTexture('c', h.color, uvC), tn = ownTexture('n', h.normal);
   // bare scalp: the head's own mean skin tone, mottled like the rest of it, where the crop was painted
-  const bareW: any = bare ? smoothstep(0.15, 0.85, attribute('hbare', 'float')).mul(float(1).sub(step(0.5, attribute('hkind', 'float')))) : float(0);
+  const bareW: any = bare ? smoothstep(0.15, 0.85, attribute('hbare', 'float')).mul(float(1).sub(step(0.5, HV.x))) : float(0);
   const tc: any = bare ? vec4(mix(tc0.rgb, own('scalp', new THREE.Vector3(0.45, 0.3, 0.22)).mul(mx_noise_float(positionGeometry.mul(60)).mul(0.07).add(mx_noise_float(positionGeometry.mul(420)).mul(0.05)).add(1)), bareW), tc0.a) : tc0;
   const to = ownTexture('o', h.opacity ?? h.color);
   const tintU = own('tint', new THREE.Color(1, 1, 1)), neckU = own('neck', new THREE.Vector3());
-  const fadeW = attribute('hfade', 'float').mul(onBody ? 1 : 0);
+  const fadeW = HV.y.mul(onBody ? 1 : 0);
   // keep the texture's fine detail (luminance ratio) while the colour moves to the body tone
   const eyeW = packed ? float(0) : eyeIsland(uv());
   const EYEDBG = typeof location !== 'undefined' && location.search.includes('eyedbg');
@@ -976,11 +978,11 @@ function headMaterial(h: HeadAsset, onBody: boolean, spread: boolean, bare = fal
   // oversight on board 185). The photo's own differences (sockets, jaw, cheeks, ears) are spread wider about the tone. ?oldbrick
   const ratio: any = tc.rgb.add(0.004).div(skinU.add(0.004)).clamp(0.08, 1.3); // (grey brows keep their grey)
   const tinted = spread ? pow(ratio, vec3(farU.mul(0.8).add(1), farU.add(1), farU.add(1))).mul(own('tone', new THREE.Vector3(0.3, 0.2, 0.15))) : packed ? mix(tc.rgb, tc.rgb.mul(tintU), to.b) : tc.rgb.mul(tintU); // (packed: the skin only; the tint coloured the teeth and the eyes)
-  const skinC: any = mix(tinted, EYEDBG ? vec3(1, 0, 1) : eyeColour(tc.rgb, uv()), eyeW).mul(packedH ? float(1).sub(attribute('hage', 'float')) : float(1)); // (age folds: the crease's shade, headMeshSteps)
+  const skinC: any = mix(tinted, EYEDBG ? vec3(1, 0, 1) : eyeColour(tc.rgb, uv()), eyeW).mul(packedH ? float(1).sub(HV.w) : float(1)); // (age folds: the crease's shade, headMeshSteps)
   const neckV = neckU;
   const neckC = neckV.mul(dot(skinC, vec3(0.3, 0.6, 0.1)).div(dot(neckV, vec3(0.3, 0.6, 0.1)).add(1e-4)).clamp(0.6, 1.4));
   // at the seam itself the body colour wins outright (luminance too), so the edge disappears
-  const seamC = mix(neckC, neckV, smoothstep(0.55, 1, attribute('hfade', 'float')));
+  const seamC = mix(neckC, neckV, smoothstep(0.55, 1, HV.y));
   const cavity: any = packed ? (bare ? mix(to.g, float(1), bareW) : to.g) : float(1);
   // hair painted onto a Rocketbox scalp (no ICT packing): texels much darker than the head's own
   // measured skin colour. Lit as hair, not skin: rough, no subsurface, a fine strand break-up (the
@@ -997,7 +999,7 @@ function headMaterial(h: HeadAsset, onBody: boolean, spread: boolean, bare = fal
   // ?ictdbg=eye: the ICT eye texels in magenta (are the eyeballs drawn, and where)
   if (typeof location !== 'undefined' && location.search.includes('ictdbg=eye') && packed) m.colorNode = mix(m.colorNode as any, vec3(1, 0, 1), smoothstep(0.12, 0.08, to.r));
   // ?neckdbg: the head's mesh in red, fading to blue with its edge dissolve (hedge): which draw a neck fragment belongs to
-  if (typeof location !== 'undefined' && location.search.includes('neckdbg')) m.colorNode = mix(vec3(0, 0, 1), vec3(1, 0, 1), attribute('hedge', 'float')) as any; // (magenta, not red: a red shirt read as the head in the stitch gate)
+  if (typeof location !== 'undefined' && location.search.includes('neckdbg')) m.colorNode = mix(vec3(0, 0, 1), vec3(1, 0, 1), HV.z) as any; // (magenta, not red: a red shirt read as the head in the stitch gate)
   // ?headlike: the head shaded like the body (no normal map, full skin weight): which term makes the seam band differ
   if (typeof location !== 'undefined' && location.search.includes('nrmview')) { (m as any).outputNode = vec4(normalView.mul(0.5).add(0.5), 1); }
   if (typeof location !== 'undefined' && location.search.includes('headlike')) { m.normalNode = normalView as any; m.skinWeightNode = isCard.select(float(0), float(1)); }
@@ -1008,7 +1010,7 @@ function headMaterial(h: HeadAsset, onBody: boolean, spread: boolean, bare = fal
   // ...never in the neck band (hfade: 1 at the head's bottom edge, 0 from 65 mm up). The neck's lowest rows lie past the painted
   // maps, where roughness reads 0: they were shaded as eyeballs (capped luminance, no skin lighting), the dark strip with a
   // saw-tooth top above every ICT seam (boards 157, 161, 162; ?ictdbg=eye paints it). ?eyeneck
-  const inBand = packed && !(typeof location !== 'undefined' && location.search.includes('eyeneck')) ? attribute('hfade', 'float') : float(0);
+  const inBand = packed && !(typeof location !== 'undefined' && location.search.includes('eyeneck')) ? HV.y : float(0);
   const eyeP = packed ? smoothstep(0.12, 0.08, to.r).mul(float(1).sub(smoothstep(0.05, 0.5, inBand))) : float(0);
   m.skinWeightNode = isCard.select(float(0), packed ? mix(bare ? mix(to.b, float(1), bareW) : to.b, float(1), smoothstep(0.85, 0.99, inBand)).mul(float(1).sub(eyeP)) : float(1).sub(hairM).mul(float(1).sub(eyeW)));
   // inside the mouth it is dark: the lips shade the gums, the tongue's place and, less, the teeth (the maps' lower middle cells; lit
@@ -1029,7 +1031,7 @@ function headMaterial(h: HeadAsset, onBody: boolean, spread: boolean, bare = fal
   // packed heads' bottom edge: a screen-space dithered dissolve (hash threshold), so it works without MSAA (alpha-to-
   // coverage alone cut hard at the alpha test in software and non-MSAA paths). Only headMesh builds packed heads (hedge).
   const dith = fract(sin(dot(screenCoordinate.xy, vec2(12.9898, 78.233))).mul(43758.5453));
-  m.opacityNode = isCard.select(h.opacity ? to.a : float(1), packed ? (EDGE_DITHER ? step(dith, smoothstep(0, 1, attribute('hedge', 'float'))) : smoothstep(0, 1, attribute('hedge', 'float'))) : float(1));
+  m.opacityNode = isCard.select(h.opacity ? to.a : float(1), packed ? (EDGE_DITHER ? step(dith, smoothstep(0, 1, HV.z)) : smoothstep(0, 1, HV.z)) : float(1));
   // the smooth fade blends (the dither read as stubble over the darker neck under it): packed heads draw in the
   // transparent pass, still writing depth (one mesh: no sorting between its parts that matters at this fade)
   if (packed && !EDGE_DITHER) { m.transparent = true; m.depthWrite = true; }
@@ -1041,7 +1043,7 @@ function headMaterial(h: HeadAsset, onBody: boolean, spread: boolean, bare = fal
   // colour. With matched albedo (?flatskin) the head's edge still read lighter than our neck under it: its specular
   // (board 146 follow-up). ?oldseamrough: the ICT roughness to the edge
   const OLD_SEAM_ROUGH = typeof location !== 'undefined' && location.search.includes('oldseamrough');
-  m.roughnessNode = isCard.select(float(0.65), packed ? (OLD_SEAM_ROUGH || !onBody ? to.r : mix(bare ? mix(to.r, float(0.5), bareW) : to.r, float(0.64), smoothstep(0, 1, attribute('hfade', 'float')))) : mix(mix(mix(float(0.5), float(0.8), hairM), float(0.12), eyeW), float(0.7), attribute('hfade', 'float').mul(0.85)));
+  m.roughnessNode = isCard.select(float(0.65), packed ? (OLD_SEAM_ROUGH || !onBody ? to.r : mix(bare ? mix(to.r, float(0.5), bareW) : to.r, float(0.64), smoothstep(0, 1, HV.y))) : mix(mix(mix(float(0.5), float(0.8), hairM), float(0.12), eyeW), float(0.7), HV.y.mul(0.85)));
   // warm transmission through ears and nose, like our own skin shader; none on the cards
   // scaled by the skin's own colour, so darker skin doesn't glow orange
   m.thicknessColorNode = isCard.select(vec3(0), skinC.mul(cavity).mul(vec3(1.1, 0.45, 0.3))); // (without the cavity the nostrils glowed from inside)
@@ -1051,7 +1053,7 @@ function headMaterial(h: HeadAsset, onBody: boolean, spread: boolean, bare = fal
   if (!(typeof location !== 'undefined' && location.search.includes('oldskinspec'))) {
     // (dark skin takes less, or its grazing shine turns it ashen: materials.ts DEEP_SKIN)
     const sp = own('spec', 0.62);
-    m.specularIntensityNode = isCard.select(float(1), packed ? mix(sp.mul(cavity), float(0.4).mul(float(1).sub(attribute('hage', 'float'))), eyeP) : sp); // (the lids and lashes stand between an eyeball and most of what it would mirror: unshaded, the whites shone with the sunlit street)
+    m.specularIntensityNode = isCard.select(float(1), packed ? mix(sp.mul(cavity), float(0.4).mul(float(1).sub(HV.w)), eyeP) : sp); // (the lids and lashes stand between an eyeball and most of what it would mirror: unshaded, the whites shone with the sunlit street)
   }
   // eye light (ICT corneas): a small catchlight from a soft source just above and left of the camera, as a film eye
   // light. Without an environment to reflect (the theatre at night) dark irises in narrowed lids read as empty sockets
