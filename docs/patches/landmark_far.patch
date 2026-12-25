@@ -1,20 +1,29 @@
 diff --git a/src/main.ts b/src/main.ts
-index dbcc18802..cd0d0d9d0 100644
+index 1f37fd5ab..345adb713 100644
 --- a/src/main.ts
 +++ b/src/main.ts
-@@ -660,6 +660,7 @@ async function main() {
- 
-   // ---------------------------------------------------------------- saves (local profiles; cloud later)
+@@ -53,7 +53,7 @@ const TRIGGER_FILES = Object.values(import.meta.glob('/content/triggers/*.json',
+ import { nearestRest, isHome, CANT_REST, hoursUntil, bindSkips, fadeThrough, type RestSpot } from './engine/Rest';
+ import { castEntries, speakerName } from './cinematics/content';
+ import { startFineTextures, fineStats, onNearFine, setFineBusy, loadTexture, setTextureCap } from './render/Textures';
+-import { ExteriorHeroes } from './world/ExteriorHeroes';
++import { ExteriorHeroes, floodlitOn } from './world/ExteriorHeroes';
+ import { lightShaft } from './render/lightShaft';
+ import { materialLibrary } from './render/MaterialLibrary';
+ import { lightPropsByVolume } from './render/irradianceVolume';
+@@ -748,6 +748,7 @@ async function main() {
+   /** the act gameplay was last told (random events, the phone): follows missions and loaded saves */
+   let storyAct = 1;
    let narrativeState: SaveData['narrative'] = { act: 1, flags: {}, missions: {}, relationships: {} };
-+  if (world.heroes) world.heroes.floodlit = () => !!(narrativeState.flags as Record<string, unknown>)['flag.act2_started']; // the Empire State's floodlights: dark since November 1973, on again in the first days of July 1974
++  if (world.heroes) world.heroes.floodlit = () => floodlitOn(worldClock.date, worldClock.minutes); // the Empire State's floodlights
    let streetLabel = '';
    const storeActiveLead = () => { const a = party.active; a.at = { x: player.pos.x, y: player.pos.y, z: player.pos.z, heading: player.heading }; };
    registerSection<WeatherSave | null>({ name: 'weather', version: 1, migrations: {}, empty: () => null });
 diff --git a/src/world/ExteriorHeroes.ts b/src/world/ExteriorHeroes.ts
-index 1b4bc4f34..5871e045b 100644
+index 34c3a233a..3250d0a7b 100644
 --- a/src/world/ExteriorHeroes.ts
 +++ b/src/world/ExteriorHeroes.ts
-@@ -69,7 +69,7 @@ export function heroCuts(): HeroCut[] {
+@@ -70,7 +70,7 @@ export function heroCuts(): HeroCut[] {
      const polys = parts.flatMap((p) => HERO_BUILDINGS[p].cut ?? []);
      // bare side walls: the shell's own fire escapes there stay behind otherwise. Over a neighbour's roof the strip is thinner, to spare his front
      const side = parts.flatMap((p) => HERO_BUILDINGS[p].lots ?? []).filter((w) => !w.fill && Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) > 3).map((w): Rect => { const g = w.from ? 1.4 : 1.6; return [Math.min(w.a[0], w.b[0]) - g, Math.max(w.a[0], w.b[0]) + g, Math.min(w.a[1], w.b[1]) - g, Math.max(w.a[1], w.b[1]) + g]; });
@@ -23,16 +32,19 @@ index 1b4bc4f34..5871e045b 100644
    }
    return out;
  }
-@@ -100,6 +100,8 @@ const DRAW_BEHIND = typeof location !== 'undefined' && new URLSearchParams(locat
+@@ -103,6 +103,11 @@ const DRAW_BEHIND = typeof location !== 'undefined' && new URLSearchParams(locat
  /** additive light pools (window glow on the wall, shop light on the pavement): black until dusk, so not drawn by day */
  const POOLS = new Set<string>(['spill', 'pavespill']);
  
++/** The Empire State's floodlights were off for the fuel shortage from November 1973 and burned again from dusk on July 3, 1974 (narrative's
++ *  content/landmarks.json; the day itself rests on one secondary source). date: YYYY-MM-DD, minutes since midnight: the small hours of the 3rd are dark */
++export const floodlitOn = (date: string, minutes: number): boolean => date > '1974-07-03' || (date === '1974-07-03' && minutes % 1440 >= 720);
 +const FLOOD_ON = typeof location !== 'undefined' && new URLSearchParams(location.search).get('flood') === '1';
 +
  interface Installed { behind?: boolean; /** its street fronts, [x, z, nx, nz] of each */ fronts?: number[][]; mile?: Partial<Record<MatKey, Arrays>>; mileShown?: boolean; /** the light casters that are written by the part (nearCasters) */ byPart?: ByPart[]; /** frames spent waiting for its programs; undefined once installed */ pending?: number; /** what it drew as last frame (rev) */ was?: number; /** Ultra's close-up: complete, and frames waited */ nearReady?: boolean; /** its LOD0, waiting for or standing in the shared close-up set */ nearArrays?: Partial<Record<MatKey, Arrays>> | null; far?: Partial<Record<MatKey, Arrays>>; farShown?: boolean; nearShown?: boolean; nearBuilding?: boolean; box?: Rect; arrays?: Partial<Record<MatKey, Arrays>>; id: string; group: THREE.Group | null; chunks: Set<string>; building: boolean; gone: boolean }
  
  const anyLod0 = (chunks: ReadonlySet<string>, lod0: (key: string) => boolean) => { for (const k of chunks) if (lod0(k)) return true; return false; };
-@@ -126,6 +128,10 @@ export class ExteriorHeroes {
+@@ -129,6 +134,10 @@ export class ExteriorHeroes {
    private next: { set: MergedSet; ids: Set<string>; frames: number; done(): void } | null = null;
    private building: Promise<void> = Promise.resolve(); private nextBuild: Promise<void> | null = null; private frame = 0;
    stats = { built: 0, tris: 0, failed: 0 };
@@ -43,7 +55,7 @@ index 1b4bc4f34..5871e045b 100644
  
    constructor(private host: HeroHost) {
      this.worker = new Worker(new URL('./heroWorker.ts', import.meta.url), { type: 'module' });
-@@ -133,6 +139,7 @@ export class ExteriorHeroes {
+@@ -136,6 +145,7 @@ export class ExteriorHeroes {
      // the materials (and their textures) start loading now, not when the first hero's arrays arrive: a hero's chunk
      // draws its lod1 shell until the hero is installed (World), so the wait is visible as lower detail
      for (const key of Object.keys(EXT_MATS) as MatKey[]) if (!(host.lod === 2 && key === 'roadgrime')) void this.material(key).catch(() => undefined);
@@ -51,7 +63,7 @@ index 1b4bc4f34..5871e045b 100644
      void this.placeFronts().catch((e) => console.warn('exteriors fronts', e));
    }
  
-@@ -206,6 +213,8 @@ export class ExteriorHeroes {
+@@ -209,6 +219,8 @@ export class ExteriorHeroes {
        this.heroIds.add(h.id); this.changed();
      }
      for (const f of this.fronts) f.group.visible = lod0(f.key) && (!cam || Math.hypot(Math.max(f.box.min.x - cam.x, 0, cam.x - f.box.max.x), Math.max(f.box.min.z - cam.z, 0, cam.z - f.box.max.z)) < f.far);
@@ -60,7 +72,7 @@ index 1b4bc4f34..5871e045b 100644
      if (cam) this.updateNear(cam);
      for (const h of this.heroes.values()) { const now = (h.group?.visible ? 1 : 0) | (h.farShown ? 2 : 0) | (h.nearShown ? 4 : 0) | (h.pending !== undefined ? 8 : 0) | (h.arrays ? 16 : 0) | (h.nearReady ? 32 : 0) | (h.mileShown ? 64 : 0) | (h.behind ? 128 : 0); if (now !== h.was) { h.was = now; this.rev++; this.poolsDirty = true; } }
      this.showMerged();
-@@ -484,13 +493,14 @@ export class ExteriorHeroes {
+@@ -495,13 +507,14 @@ export class ExteriorHeroes {
    }
  
    private async onResult(r: HeroResult) {
@@ -98,7 +110,7 @@ index fd7fa0e57..43dc0c801 100644
    mesh.props = cutNear(cutMesh(mesh.props, detailRects).m, outlines, 1.2); // (shell awnings stand 1.4 m out: a faces-only cut left them hanging on the new front)
    mesh.plugs = cutMesh(mesh.plugs, rects).m; // plugUnits keep their vertex starts: vertices are untouched
 diff --git a/src/world/heroWorker.ts b/src/world/heroWorker.ts
-index 5b559dd0a..fc995b8df 100644
+index 387ff6caf..8353f7f42 100644
 --- a/src/world/heroWorker.ts
 +++ b/src/world/heroWorker.ts
 @@ -15,14 +15,14 @@ import { loadTerrain, heightAt } from '../shared/terrain';
@@ -155,10 +167,10 @@ index 33a2b36e8..ca1f9c03c 100644
    assert.equal(again.shell, null, `${id}: a second cut finds nothing left`);
 diff --git a/tests/landmarkFar.test.ts b/tests/landmarkFar.test.ts
 new file mode 100644
-index 000000000..ce0edf875
+index 000000000..a54632c5f
 --- /dev/null
 +++ b/tests/landmarkFar.test.ts
-@@ -0,0 +1,18 @@
+@@ -0,0 +1,23 @@
 +import { test } from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
 +import { readChunk } from '../src/shared/chunkFormat'; import { buildChunk } from '../src/world/meshBuilder'; import { applyHeroCuts } from '../src/world/heroCut'; import { heroCuts } from '../src/world/ExteriorHeroes';
 +import { HERO_BUILDINGS, HERO_GROUPS } from '../src/world/exteriors/buildings'; import { buildHeroBuilding } from '../src/world/exteriors/facade'; import { setTerrainData, heightAt } from '../src/shared/terrain';
@@ -176,4 +188,9 @@ index 000000000..ce0edf875
 +  assert.equal(none.buildingsLod1.index.length / 3 - a.buildingsLod1.index.length / 3 - inside(none), 0, 'nothing of a neighbor went with it');
 +  const n = HERO_GROUPS[c.id].reduce((q, p) => q + Object.values(buildHeroBuilding(HERO_BUILDINGS[p], 0, { lod: 2, part: 'distant' }).kit.finish()).reduce((m, v) => m + v!.index.length / 3, 0), 0);
 +  assert.ok(n > 100 && n < 6000, `${n} triangles`);
++});
++
++test("the Empire State's floodlights: dark through the night of July 2, 1974, lit from dusk on the 3rd", async () => {
++  const { floodlitOn } = await import('../src/world/ExteriorHeroes');
++  for (const [d, m, on] of [['1974-06-21', 1300, false], ['1974-07-02', 1430, false], ['1974-07-03', 120, false], ['1974-07-03', 1235, true], ['1974-07-04', 60, true], ['1974-10-01', 1200, true]] as const) assert.equal(floodlitOn(d, m), on, `${d} ${m}`);
 +});
