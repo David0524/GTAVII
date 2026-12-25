@@ -18,7 +18,7 @@ export const TUBE = { red: [1.5, 0.12, 0.05] as V3, pink: [1.4, 0.2, 0.5] as V3,
 
 /** a lit rectangle for the light bake: centre, half width and half depth as vectors, the way it shines (world), color times strength on the shop
  *  windows' scale (a lit shop window is 1) */
-export interface SignLight { x: number; y: number; z: number; u: V3; v: V3; n: V3; rgb: V3 }
+export interface SignLight { x: number; y: number; z: number; u: V3; v: V3; n: V3; rgb: V3; /** a painted board under lamps on arms: the bake lets them spill onto the wall above it */ flood?: boolean }
 let lights: SignLight[] | null = null;
 /** the signs' light while `fn` builds them, so the list can't drift from what is drawn */
 export function collectLights(fn: () => void): SignLight[] { const o: SignLight[] = []; lights = o; try { fn(); } finally { lights = null; } return o; }
@@ -28,8 +28,8 @@ let plans: HousePlan[] | null = null;
 export function collectPlans(fn: () => void): HousePlan[] { const o: HousePlan[] = []; plans = o; try { fn(); } finally { plans = null; } return o; }
 const flat = (k: Kit, s: number, d: number): P2 => { const p = k.w(s, 0, d); return [p[0], p[2]]; };
 /** note a rectangle given in the present frame (s, y, d); it is moved 3 cm out along its normal, clear of its own bulbs and letters */
-export function glow(k: Kit, c: V3, u: V3, v: V3, n: V3, col: V3, strength: number) {
-  if (!lights) return; const w = k.w(c[0] + n[0] * 0.03, c[1] + n[1] * 0.03, c[2] + n[2] * 0.03), m = Math.max(...col); lights.push({ x: w[0], y: w[1], z: w[2], u: k.wd(...u), v: k.wd(...v), n: k.wd(...n), rgb: col.map((q) => (q / m) * strength) as V3 });
+export function glow(k: Kit, c: V3, u: V3, v: V3, n: V3, col: V3, strength: number, flood = false) {
+  if (!lights) return; const w = k.w(c[0] + n[0] * 0.03, c[1] + n[1] * 0.03, c[2] + n[2] * 0.03), m = Math.max(...col); lights.push({ x: w[0], y: w[1], z: w[2], u: k.wd(...u), v: k.wd(...v), n: k.wd(...n), rgb: col.map((q) => (q / m) * strength) as V3, ...(flood ? { flood } : {}) });
 }
 
 /** run `fn` in a frame along P → Q of the present one (s, d), its normal to the outside when the outline is walked with s */
@@ -76,7 +76,7 @@ export interface Marquee {
 export function marquee(k: Kit, M: Marquee, lod: Lod, t: FacadeTools) {
   const c = (M.s0 + M.s1) / 2, y0 = M.y, yb = y0 + 0.34, yt = yb + M.board, y1 = yt + 0.3, plan: P2[] = [[M.s0, 0], [c - M.nose / 2, M.out], [c + M.nose / 2, M.out], [M.s1, 0]];
   if (Math.abs(M.nose - (M.s1 - M.s0)) < 0.2) { plan[1][0] = M.s0; plan[2][0] = M.s1; }
-  glow(k, [c, y0, M.out / 2], [(M.s1 - M.s0 + M.nose) / 4, 0, 0], [0, 0, M.out / 2], [0, -1, 0], [1, 0.76, 0.42], M.bright ?? 1.5);
+  glow(k, [c, y0, M.out / 2], [(M.s1 - M.s0 + M.nose) / 4, 0, 0], [0, 0, M.out / 2], [0, -1, 0], [1, 0.76, 0.42], M.bright ?? 3.2); // (hundreds of bare bulbs close together over the sidewalk: the brightest ground in the city, three lit shop windows' worth)
   { const p = plans?.find((q) => !q.marquee); if (p) { p.name = M.name; p.marquee = { a: flat(k, M.s0, 0), b: flat(k, M.s1, 0), out: M.out }; } } // (a front draws its entrances first, then its marquees, in the same order)
   // underside: a pressed-metal ceiling full of bulbs, the metal round them lit by them
   const at = (q: number, e: number): P2 => { const l = [plan[0][0] + (plan[1][0] - plan[0][0]) * e, M.out * e], r = [plan[3][0] + (plan[2][0] - plan[3][0]) * e, M.out * e]; return [l[0] + (r[0] - l[0]) * q, l[1]]; };
@@ -93,7 +93,7 @@ export function marquee(k: Kit, M: Marquee, lod: Lod, t: FacadeTools) {
     // the board: opal glass over tubes that have aged apart
     const text = nose ? (M.front ?? (M.nose > 3 ? M.lines : [])) : M.lines, e0 = 0.16, e1 = len - 0.16;
     if (e1 - e0 < 0.5) return;
-    glow(k, [len / 2, (yb + yt) / 2, 0], [(e1 - e0) / 2, 0, 0], [0, (yt - yb) / 2, 0], [0, 0, 1], OPAL, 0.7);
+    glow(k, [len / 2, (yb + yt) / 2, 0], [(e1 - e0) / 2, 0, 0], [0, (yt - yb) / 2, 0], [0, 0, 1], OPAL, 1.1);
     paint(M.trim, 0.9); k.wall('roofkit', 0, e0, yb, yt, 0.012); k.wall('roofkit', e1, len, yb, yt, 0.012);
     const cells = lod === 2 ? 1 : Math.max(1, Math.round((e1 - e0) / 1.5)); for (let j = 0; j < cells; j++) { const a = e0 + ((e1 - e0) * j) / cells, b = e0 + ((e1 - e0) * (j + 1)) / cells, v = rnd() < 0.08 ? 0.4 : 0.8 + rnd() * 0.2, m = (yb + yt) / 2;
       paint([OPAL[0] * v, OPAL[1] * v, OPAL[2] * v], 1); if (lod === 2) k.wall('globe', a, b, yb, yt, 0); else { k.wall('globe', a, b, yb, m, 0, [0.72, 0.72, 1, 1]); k.wall('globe', a, b, m, yt, 0, [1, 1, 0.72, 0.72]); } }
@@ -113,7 +113,7 @@ export function marquee(k: Kit, M: Marquee, lod: Lod, t: FacadeTools) {
   // its light on the sidewalk
   // three pools of different width laid over each other, or the light would stop at a line beside the marquee
   const half = (M.s1 - M.s0) / 2, CURB = M.curb ?? 6.3, far = CURB + 4.2;
-  for (const [g, p] of (lod === 2 ? [[half, 1.7]] : [[Math.max(0.3, half - 1.9), 0.62], [half - 0.3, 0.6], [half + 1.5, 0.5]]) as P2[]) {
+  for (const [g, p] of (lod === 2 ? [[half, 2.6]] : [[Math.max(0.3, half - 1.9), 0.95], [half - 0.3, 0.95], [half + 1.5, 0.8]]) as P2[]) {
     const e = g + 3.1; k.rgb = [p, g, 0]; k.uvMap = (s, _y, d) => [Math.abs(s - c), 0.35 + (d * 3) / far]; /* (unsigned: across the middle strip it never reaches 0, where the shader lays a window bar's shadow) */ t.pavePool(k, c - e, c + e, 0.02, CURB); // the sidewalk, then the roadway 15 cm lower, cars standing in it
     for (let i = 0; i < 3; i++) { const a = c - e + (2 * e * i) / 3, b = a + (2 * e) / 3, y = (s: number, d: number) => { const q = k.w(s, 0, d), h = t.groundAt(q[0], q[2]); return h === null ? -0.13 : Math.max(-1, Math.min(0.8, h + 0.03 - q[1])); }; k.poly('pavespill', [[a, y(a, CURB), CURB], [a, y(a, far), far], [b, y(b, far), far], [b, y(b, CURB), CURB]], [0, 1, 0]); }
   }
@@ -128,11 +128,11 @@ export function blade(k: Kit, B: Blade, lod: Lod) {
     // the side facing +s runs from its outer edge back to the wall; the other the other way (readable from both)
     const s = B.s + sd * half, o = sd > 0 ? B.d1 : B.d0;
     k.f = { ...f, ox: f.ox + f.tx * s + f.nx * o, oz: f.oz + f.tz * s + f.nz * o, tx: -sd * f.nx, tz: -sd * f.nz, nx: sd * f.tx, nz: sd * f.tz };
-    glow(k, [w / 2, (B.y0 + B.y1) / 2, 0], [w / 2, 0, 0], [0, H / 2, 0], [0, 0, 1], B.tube, 0.3); // (tubes on dark enamel: a third of the face shines)
+    glow(k, [w / 2, (B.y0 + B.y1) / 2, 0], [w / 2, 0, 0], [0, H / 2, 0], [0, 0, 1], B.tube, 0.5); // (tubes on dark enamel: a third of the face shines)
     paint(B.enamel, 0.95); k.wall('paint', 0, w, B.y0, B.y1, 0, [0.7, 0.7, 1, 1]); paint(B.trim, 0.9); for (const [a, b, c, e] of [[0, w, B.y0, B.y0 + 0.09], [0, w, B.y1 - 0.09, B.y1], [0, 0.09, B.y0, B.y1], [w - 0.09, w, B.y0, B.y1]]) k.wall('roofkit', a, b, c, e, 0.01);
-    const n = B.text.length, top = B.y1 - 0.45, h = (H - 0.8) / Math.max(1, n), lh = Math.min(h * 0.8, w * 1.05), z = Math.min(1, (w - 0.62) / (lh * 0.67));
+    const word = [...B.text].filter((c) => c !== "'"), quote = B.text.indexOf("'") - 1 /* an apostrophe hangs at its letter's shoulder and takes no place of its own */, n = word.length, room = (H - 0.8) / Math.max(1, n), lh = Math.min(room * 0.84, (w - 0.5) / 0.5), h = Math.min(room, lh * 1.2), z = Math.min(1.12, (w - 0.5) / (lh * 0.67)), top = B.y1 - 0.4 - ((room - h) * n) / 2; // letters fill the board's width and stand close, the word in the middle of its height
     paint(B.tube, 1); if (lod === 2) { if (n) k.wall('globe', w * 0.38, w * 0.62, B.y0 + 0.6, B.y1 - 0.6, 0.012); }
-    else [...B.text].forEach((c, i) => { if (c !== ' ') say(k, 'globe', c, w / 2, top - (i + 1) * h + (h - lh) / 2, 0.03, lh, 0.125, z); });
+    else word.forEach((c, i) => { if (c === ' ') return; const y = top - (i + 1) * h + (h - lh) / 2, m = Math.max(...B.tube); paint(B.tube.map((q) => 0.05 + (q / m) * 0.3) as V3, 1); say(k, 'globe', c, w / 2, y, 0.02, lh, Math.min(0.34, lh * 0.24), z); paint(B.tube, 1); say(k, 'globe', c, w / 2, y, 0.035, lh, Math.min(0.15, lh * 0.12), z); if (i === quote) { const q = Math.min(w - 0.32, w / 2 + lh * z * 0.42); k.poly('globe', [[q - 0.05, y + lh * 0.72, 0.035], [q + 0.03, y + lh * 0.72, 0.035], [q + 0.08, y + lh * 1.02, 0.035], [q - 0.04, y + lh * 1.02, 0.035]], [0, 0, 1]); } }); // (a painted letter in the tubes' own light, the tube along its middle)
     if (lod < 2) for (const e of [0.17, w - 0.17]) { const m = Math.max(2, Math.round(H / (lod ? 0.55 : 0.4))); for (let i = 0; i < m; i++) { const y = B.y0 + ((i + 0.5) * H) / m, r = 0.05; paint(rnd() < 0.07 ? DEAD : BULB, 0.9); k.poly('globe', [[e - r, y, 0.025], [e, y - r, 0.025], [e + r, y, 0.025], [e, y + r, 0.025]], [0, 0, 1]); } }
     if (B.top === 'moon') { // a crescent, horns to the street
       const R = w * 0.55, cx = w / 2, cy = B.y1 + R * 1.05, N = lod === 2 ? 5 : lod ? 10 : 18, dir = sd > 0 ? -1 : 1, al = 0.864, be = 1.253, ri = 0.8, off = 0.4;
