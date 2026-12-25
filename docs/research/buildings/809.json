@@ -66,12 +66,21 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#1558473",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "1558473",
+    "date": "June 1951",
+    "shows": "Low wide pair beside the tower",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [],
   "confidence": "C",
   "openQuestions": [
-   "Whether the covering was already there in summer 1974"
+   "Whether the covering was already there in summer 1974",
+   "In 1951 one wide dark front of about three stories with two pale upright piers, one flat roof; taken as this pair from its place in the row."
   ],
   "verdict": "wrong front",
   "verdictWhy": "Three stories as in the game. The game draws two plain brick shops; the right one had a blank white modern front.",
@@ -107,12 +116,21 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#1558473",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "1558473",
+    "date": "June 1951",
+    "shows": "White front of three stories with a taller curved top",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [],
   "confidence": "C",
   "openQuestions": [
-   "Tenant in 1974"
+   "Tenant in 1974",
+   "In 1951 a white front of three stories with two wide window groups and a raised top; taken as this house from its place in the row."
   ],
   "verdict": "wrong front",
   "verdictWhy": "The game draws painted brick. City data date the building to 1972, so a new front fits 1974.",
@@ -148,12 +166,21 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#1558473",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "1558473",
+    "date": "June 1951",
+    "shows": "Third house from the left in the row on Seventh: small brick house of three low stories",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [],
   "confidence": "C",
   "openQuestions": [
-   "Whether the covering was already there in summer 1974"
+   "Whether the covering was already there in summer 1974",
+   "In 1951 a plain narrow brick house of about three stories, two windows a floor, with a tall upright sign: the glass and white front is later, year not known."
   ],
   "verdict": "wrong front",
   "verdictWhy": "The game draws buff terracotta with 2 windows. The 1980s front is glass and white panels; its date is unknown.",
@@ -176,7 +203,10 @@
   "footprint": null,
   "use": "Lofts over shops",
   "front": {
-   "seventhAvenue": "Dark loft with large grouped windows between slim piers, a deep cornice, a tall upright sign running over three floors, a yellow sign band over the shops."
+   "seventhAvenue": "Dark loft with large grouped windows between slim piers, a deep cornice, a tall upright sign running over three floors, a yellow sign band over the shops.",
+   "shape, 1951": "An L: it wraps round the low corner house and comes out on W 34th with one narrow bay. Flat roof with three roof lights.",
+   "seventhAvenue, 1951": "Three bays of grouped dark windows, the middle one widest, between four pale piers that run from the shop floor to the roof edge; about five rows of windows over the shops.",
+   "west34th, 1951": "One bay of the same dark windows with a pale pier at the corner house."
   },
   "sides": null,
   "shops1974": [],
@@ -189,16 +219,25 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#1558473",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "1558473",
+    "date": "June 1951",
+    "shows": "From high up at Seventh and W 34th, looking southeast: roof, both fronts and the corner house",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "Building's name and year: it was replaced in 2002",
-   "Corrected: an earlier version of this record put it on the corner of W 34th"
+   "Corrected: an earlier version of this record put it on the corner of W 34th",
+   "Widths and the arm on W 34th are worked out from the one 1951 picture, good to about 2 m; the total height is still 6 stories x 3.5 m + 1 m."
   ],
   "verdict": "wrong front",
-  "verdictWhy": "Story count fits. The game makes one building (2598) of this and the corner house 439: nine single windows a floor in plain brick under a parapet. Real: wide grouped windows between slim piers and a cornice, and north of it a low white house on the corner.",
+  "verdictWhy": "Story count fits. The game makes one building (2598) of this and the corner house 439: nine single windows a floor in plain brick under a parapet. Real: wide grouped windows between slim piers and a cornice, and north of it a low white house on the corner. It is also L-shaped, with an arm to W 34th.",
   "grade": 2,
   "visibility": 0.07,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
@@ -840,7 +879,8 @@
   "footprint": null,
   "use": "Shop; restaurant in the 1980s",
   "front": {
-   "corner": "Low white painted corner house. In the 1980s the upper walls were a painted advertisement with a few windows left in it, over a dark sign band round the corner."
+   "corner": "Low white painted corner house. In the 1980s the upper walls were a painted advertisement with a few windows left in it, over a dark sign band round the corner.",
+   "1951": "Low box, about 12 m along W 34th and 8 m along Seventh, about two thirds as high as the loft behind it. No windows: smooth sign wall with a slanted script name toward W 34th, upright ribs toward Seventh, over a dark and a pale sign band and the shops."
   },
   "sides": null,
   "shops1974": [],
@@ -853,13 +893,22 @@
     "date": "1983-88",
     "shows": "The corner",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#1558473",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "1558473",
+    "date": "June 1951",
+    "shows": "The corner house from above",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "Width on the avenue",
-   "The painted advertisement is of the 1980s"
+   "The painted advertisement is of the 1980s",
+   "Shape agrees in 1951 and the 1980s; whether the wall had windows in 1974 (none in 1951, a few in the 1980s) is not known.",
+   "Size worked out from the one 1951 picture, good to about 2 m."
   ],
   "verdict": "wrong building",
   "verdictWhy": "The game runs the six-story loft next door (2598, 22.2 m) right up to the corner. Real: a low white house stood on it.",
@@ -1188,7 +1237,8 @@
   "footprint": null,
   "use": "Lofts over shops",
   "front": {
-   "west34th": "Tall narrow-looking loft of brown brick: about eight even rows of windows with stone sills over a two-story shop front, a dark cornice; its east side is a high bare pale wall that shows far down the street."
+   "west34th": "Tall narrow-looking loft of brown brick: about eight even rows of windows with stone sills over a two-story shop front, a dark cornice; its east side is a high bare pale wall that shows far down the street.",
+   "west side, 1951": "Bare wall with a painted fur advertisement above the loft next door, a few windows farther back, then a deep recess; chimney and a very large roof tank behind."
   },
   "sides": null,
   "shops1974": [],
@@ -1201,10 +1251,18 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#1558473",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "1558473",
+    "date": "June 1951",
+    "shows": "Front, bare west wall and roof",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "Stories counted at a steep angle, good to about one"
   ],

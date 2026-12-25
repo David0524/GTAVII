@@ -17,7 +17,8 @@
   "front": {
    "all": "Very large beige concrete building. Its long walls slope inward toward the top (about 20 degrees), with long horizontal bands of windows in the upright parts.",
    "west31st": "A high, mostly blank concrete base with loading bays along W 31st and an upper part carried out over the Dyer Avenue ramp.",
-   "sign": "A vertical PARK sign in the 1980s photo."
+   "sign": "A vertical PARK sign in the 1980s photo.",
+   "model, received March 1968": "Upright faces with about fifteen rows of windows between closed stair towers at the corners; the other faces lean outward toward the foot. A row of deep slanted brackets under the upper part."
   },
   "sides": null,
   "shops1974": [],
@@ -46,6 +47,14 @@
     "date": "1983-88",
     "shows": "Sloped wall and long face",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#710533f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "710533f-a",
+    "date": "received March 1968",
+    "shows": "Picture of a model or drawing, before it was built",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [
@@ -65,7 +74,8 @@
   "confidence": "C",
   "openQuestions": [
    "15 or 16 stories (not counted in the photos)",
-   "The map's tallest part is 71 m against about 80 m in the listing"
+   "The map's tallest part is 71 m against about 80 m in the listing",
+   "The 1968 picture is the design, not the finished building."
   ],
   "verdict": "not compared",
   "verdictWhy": "The map has this building as parts up to 71 m (ids 4935 to 4950), without fronts of its own yet. Sources give 15 or 16 stories and about 80 m.",

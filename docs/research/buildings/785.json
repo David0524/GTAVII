@@ -235,7 +235,8 @@
   "use": "Lofts over shops",
   "front": {
    "eighthAvenue": "Pale stone base (shop floor, a floor of large glass, a floor of small paired windows), then a dark brick shaft with regular windows, a pale cornice band near the top.",
-   "west35th": "Same design."
+   "west35th": "Same design.",
+   "eighthAvenue, 1948": "The same: pale base of three stories, dark brick shaft with paired windows, pale band and heavy cornice at the top. An upright sign as high as the shaft hung on the avenue front; not seen in the 1980s."
   },
   "sides": null,
   "shops1974": [],
@@ -248,10 +249,26 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#1507675-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "1507675-a",
+    "date": "9 October 1948",
+    "shows": "Corner of W 35th, whole building",
+    "rights": "New York Public Library; link only, for study"
+   },
+   {
+    "link": "https://www.oldnyc.org/#1507677-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "1507677-a",
+    "date": "9 October 1948",
+    "shows": "From the north: bare side wall over a two-story corner shop at W 36th",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [],
   "verdict": "ok",
   "verdictWhy": "The game draws 12 stories of brick on a pale base with a cornice; this matches. The photo suggests 12 or 13.",

@@ -77,7 +77,7 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 | [781](781.md) | Seventh to Eighth Avenue, W 31st to W 33rd: whole block | 3 | 0 | 1 | 1 | 0 | 1 | 2 | 0 |
 | [783](783.md) | Seventh to Eighth Avenue, W 33rd to W 34th: whole block, one corner in part | 3 | 0 | 0 | 3 | 0 | 0 | 2 | 0 |
 | [784](784.md) | Seventh to Eighth Avenue, W 34th to W 35th: whole block, a few lots open | 31 | 3 | 3 | 25 | 0 | 0 | 22 | 0 |
-| [785](785.md) | Seventh to Eighth Avenue, W 35th to W 36th: whole block | 18 | 0 | 3 | 15 | 0 | 0 | 6 | 0 |
+| [785](785.md) | Seventh to Eighth Avenue, W 35th to W 36th: whole block | 18 | 0 | 4 | 14 | 0 | 0 | 6 | 0 |
 | [786](786.md) | Seventh to Eighth Avenue, W 36th to W 37th: whole block | 16 | 2 | 0 | 14 | 0 | 0 | 6 | 0 |
 | [787](787.md) | Seventh to Eighth Avenue, W 37th to W 38th: whole block | 17 | 0 | 3 | 14 | 0 | 0 | 5 | 0 |
 | [788](788.md) | Seventh to Eighth Avenue, W 38th to W 39th: whole block | 25 | 0 | 2 | 21 | 0 | 2 | 8 | 0 |
@@ -95,7 +95,7 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 | [806](806.md) | Sixth to Seventh Avenue, W 30th to W 31st: whole block | 23 | 0 | 4 | 19 | 0 | 0 | 18 | 0 |
 | [807](807.md) | Sixth to Seventh Avenue, W 31st to W 32nd: whole block | 19 | 0 | 6 | 12 | 1 | 0 | 16 | 0 |
 | [808](808.md) | Sixth to Seventh Avenue, W 32nd to W 33rd: whole block | 2 | 1 | 1 | 0 | 0 | 0 | 2 | 0 |
-| [809](809.md) | Sixth to Seventh Avenue, W 33rd to W 34th: nearly the whole block | 28 | 2 | 1 | 25 | 0 | 0 | 21 | 0 |
+| [809](809.md) | Sixth to Seventh Avenue, W 33rd to W 34th: nearly the whole block | 28 | 2 | 4 | 22 | 0 | 0 | 21 | 0 |
 | [810](810.md) | Broadway to Seventh Avenue, W 34th to W 35th: whole block | 4 | 4 | 0 | 0 | 0 | 0 | 1 | 0 |
 | [811](811.md) | Broadway to Seventh Avenue, W 35th to W 36th: whole block | 14 | 0 | 3 | 11 | 0 | 0 | 6 | 0 |
 | [812](812.md) | Sixth to Seventh Avenue, W 36th to W 37th: whole block | 19 | 0 | 7 | 8 | 3 | 1 | 9 | 0 |
@@ -105,7 +105,7 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 | [829](829.md) | Broadway to Sixth Avenue, W 27th to W 28th: Broadway to Sixth Avenue | 26 | 0 | 12 | 14 | 0 | 0 | 19 | 0 |
 | [993](993.md) | Sixth to Seventh Avenue, W 40th to W 41st: whole block | 13 | 0 | 1 | 12 | 0 | 0 | 2 | 0 |
 | [999](999.md) | East side of Broadway and Seventh Avenue, W 46th to W 47th: avenue fronts | 4 | 3 | 1 | 0 | 0 | 0 | 0 | 0 |
-| **All** | | **2152** | 77 | 281 | 1690 | 71 | 33 | 728 | 0 |
+| **All** | | **2152** | 77 | 285 | 1686 | 71 | 33 | 728 | 0 |
 
 ## Checked by the lead
 
