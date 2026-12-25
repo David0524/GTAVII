@@ -29,6 +29,8 @@ export interface Real {
   also?: Real; h?: number; /** the shop floor's height, where one front stands over several of the map's buildings */ shopH?: number; lots?: BuildingSpec['lots'];
   /** the building is lower than the map has it: its own sides and back, from the ground, and the map's shell cut away */
   box?: { x0: number; x1: number; z0: number; z1: number; street: 'n' | 's' | 'w' }; cut?: BuildingSpec['cut'];
+  /** no shops at street level: the front is drawn from the ground up */
+  noShop?: boolean;
 }
 const PLAIN = { h: 0.3, proj: 0.1, frieze: 'brick_paint', corbel: 'brick_paint', cap: 'paint' } as BuildingSpec['cornice'];
 /** true reflectances on the shared sets */
@@ -43,7 +45,7 @@ export function sides({ x0, x1, z0, z1, street }: NonNullable<Real['box']>): Non
 /** a row front as two parts: its shop floor as it was (interiors' rooms stand behind it), and everything over it from the photograph */
 export function split(s0: BuildingSpec, d: Real, suffix = '_up'): BuildingSpec[] {
   const s = d.shopH && s0.floors[0].kind === 'shop' ? { ...s0, floors: [{ ...s0.floors[0], h: d.shopH }, ...s0.floors.slice(1)] } : s0;
-  const ground = s.floors[0].kind === 'shop', lift0 = s.lift ?? 0, sh = ground ? s.floors[0].h + 0.3 : 0, H = d.h ?? s.roofH - sh, lots = d.box ? sides(d.box) : s.lots ?? [];
+  const ground = s.floors[0].kind === 'shop' && !d.noShop, lift0 = s.lift ?? 0, sh = ground ? s.floors[0].h + 0.3 : 0, H = d.h ?? s.roofH - sh, lots = d.box ? sides(d.box) : s.lots ?? [];
   const upFaces = d.faces ?? s.faces.filter((f) => f.kind === 'street').map((f) => ({ a: f.a, b: f.b }));
   const up: BuildingSpec = { ...s, id: ground ? s.id + suffix : s.id, lift: lift0 + sh, floors: [{ kind: 'single', h: H }], cornice: { h: 0, proj: 0 }, roofH: H, piers: undefined, roof: undefined, blades: [], tint: { ...s.tint, paint: [0.17, 0.155, 0.13] /* window posts: old dark paint, not the row kit's cornice colors */, stone: [1, 1.04, 1.1] /* sills and copings: gray stone, not each house's own tone */, ...d.tint },
     lots: d.lots ?? lots.filter((w) => !w.fill).map((w) => ({ ...w, from: Math.max(0, w.from - sh) })), faces: upFaces.map((f) => ({ a: f.a, b: f.b, kind: 'street' as const })), ownFar: true,
@@ -57,7 +59,7 @@ export function split(s0: BuildingSpec, d: Real, suffix = '_up'): BuildingSpec[]
       k.resetState();
     },
     proxy: (k, oy, t) => { upFaces.forEach((f) => { const { fr, L } = t.frameFor(f.a, f.b, oy), h = H; k.f = fr; k.wall('shadow', 0, L, -0.4, h, -0.3); if (d.out) k.box('shadow', 0, L, h - 0.7, h - 0.1, -0.35, d.out - 0.06, ['back']); }); for (const r of d.roofs ?? []) k.worldPoly('shadow', r.r.map(([x, z]) => [x, oy + r.h - 0.4, z] as V3), [0, 1, 0]); } };
-  if (!ground) return [up]; if (suffix !== '_up') return [up];
+  if (!ground) return [d.cut ? { ...up, cut: d.cut } : up]; if (suffix !== '_up') return [up];
   const base: BuildingSpec = { ...s, floors: [s.floors[0]], cornice: PLAIN, crown: 'corbel', roofH: sh, piers: undefined, roof: undefined, lots: lots.filter((w) => w.fill || w.from < sh - 0.7), faces: [...s.faces.map((f) => ({ ...f, fireEscape: undefined })), ...(d.shops ?? [])] };
   if (d.cut) base.cut = d.cut;
   return [base, up, ...(d.also ? split(s, d.also, '_low') : [])];

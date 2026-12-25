@@ -5,6 +5,7 @@ import type { MatKey } from '../kit';
 import { massWalls, type Mass } from '../mass';
 import { ENAMEL, rowSpec, type RowPrev } from '../rowKit';
 import { bank1784, newYorkerBase, NORTH34, NY_BASE } from './north34';
+import { NINTH34 } from './ninth34';
 import { split } from './real34';
 import { BACK_112, NELSON, NEW_YORKER, W33_130, type TowerPart } from './towerParts';
 import { STEPS } from './w34';
@@ -49,5 +50,6 @@ const towers = [
 const nyFronts = [[-954.53, -922.72, -894.93, -922.79], [-894.93, -922.79, -895.2, -982.84], [-895.2, -982.84, -954.53, -982.79]].map(([a, b, c, d]) => ({ a: [a, b] as P2, b: [c, d] as P2, kind: 'street' as const }));
 const NYT = towers.find((t) => t[0].id === 'newyorker')!, nyBase: BuildingSpec = { ...NYT[1], id: 'newyorker_base', name: 'Hotel New Yorker, stone base', lift: SHOP, floors: [{ kind: 'single', h: 13.8 }], cornice: { h: 0, proj: 0 }, roofH: NY_BASE, reveal: 0.42, tint: { ...NYT[1].tint, paint: [0.13, 0.12, 0.1] as V3 }, faces: nyFronts, blades: [], ownFar: true, build: newYorkerBase(nyFronts),
   proxy: (k, oy, t) => { for (const { a, b } of nyFronts) { const { fr, L } = t.frameFor(a, b, oy); k.f = fr; k.box('shadow', -0.6, L + 0.6, 12.4, 13.8, -0.3, 0.6, []); } } };
-export const WEST: Record<string, BuildingSpec> = Object.fromEntries([...rows.flatMap((r) => (NORTH34[r.gameId!] ? split(r, NORTH34[r.gameId!]) : r.gameId === 1784 ? [bank1784(r)] : [r])), ...towers.flat(), nyBase].map((s) => [s.id, s]));
+const REAL = { ...NORTH34, ...NINTH34 };
+export const WEST: Record<string, BuildingSpec> = Object.fromEntries([...rows.flatMap((r) => (REAL[r.gameId!] ? split(r, REAL[r.gameId!]) : r.gameId === 1784 ? [bank1784(r)] : [r])), ...towers.flat(), nyBase].map((s) => [s.id, s]));
 export const WEST_GROUPS: Record<string, string[]> = { ...Object.fromEntries(Object.entries(ROW).map(([k, ids]) => [k, ids.flatMap((id) => [`row${id}`, `row${id}_up`, `row${id}_low`]).filter((id) => WEST[id])])), ...Object.fromEntries(towers.map(([a, b]) => [a.id, [a.id, b.id, ...(a.id === 'newyorker' ? ['newyorker_base'] : [])]])) };
