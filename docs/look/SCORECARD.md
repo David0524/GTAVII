@@ -1,47 +1,49 @@
 # Scorecard
 
-**Build: `claude/integration-74` at 4043e00dc plus `patches/light.patch`**, `?look=hdr&gi=1`, High, WebGL2, all 24 spots, 24 December 2026.
-Before: e6944e2c, same spots. The bar and the six checks are in `docs/briefs/PHOTOREAL_STANDARD.md` on `claude/awesome-keller-i9tmmu`.
+**Build: `claude/integration-74` at 044040817 plus `patches/low-cloud`, `dark-values`, `medium-shadows` and `headlight-pools`**, High, WebGL2, all 24 spots, 25 December 2026.
+Before: 4043e00dc plus the light patch, 24 December. The bar and the six checks are in `docs/briefs/PHOTOREAL_STANDARD.md` on `claude/awesome-keller-i9tmmu`.
+Photographs beside each view, with lists: `docs/research/buildings/LOOK_PHOTOS.md` on `claude/building-research-74-west`.
 
-**By spot, out of 24: 0 pass, 18 partly, 6 fail, 0 not judged** (before: 0, 13, 11, 0).
-**By kind of thing, out of 20: 0 pass, 12 partly, 7 fail, 1 not judged** (before: 0, 8, 11, 1).
-The two counts differ because one picture shows many kinds of things.
+**By spot, out of 24: 0 pass, 18 partly, 6 fail, 0 not judged** (before: 0, 18, 6, 0). No spot changed its verdict. What got better is inside "partly": things stand on the ground, dark places are readable, cars no longer bleach under cloud.
+**By kind of thing, out of 20: 0 pass, 12 partly, 7 fail, 1 not judged** (before: 0, 12, 7, 1).
 
-- Closest to a pass: shops_night, shops_noon, park_noon. What fails: people, rooms, traffic cars, the horse.
-- Checks 5 (motion) and 6 (budget) are not judged for any kind, so no kind can pass yet. The movement chat's step sheet looks right in stills; it is not in this build.
-- WebGPU: one frame, street_noon, on the build before this one. Ultra, Medium and Low: not looked at.
+- **Nearest to a pass: Fifth and W 23rd from the crossing, dusk and night** (`jam_dusk`, `jam_night`; found on 25 December, not one of the 24). Three worst giveaways: the empty white corner shop (interiors),
+  the flat arched window and the row of identical fronts (exteriors 1), headlamps weaker than a shop sign (vehicles). Of the 24: shops_night, then shops_noon and park_noon.
+- What fails is the same six: faces and clothes close up (3 spots), two rooms, the horse. New faces, clothes and rooms exist but are not in this build.
+- Checks 5 (motion) and 6 (budget) are not judged for any kind, so no kind can pass yet.
+- Also looked at, a few pictures each: Low (cloud, sun, dusk, rain, night) and Medium (cloud, noon, 19:10). WebGPU: one frame on an earlier build. Ultra: not looked at.
 - **partly**: right path, named faults open. **fail**: would be spotted at once as computer-made.
 
-Pictures: [spots 1 to 12](spots_4043e00dc_1.jpg), [spots 13 to 24](spots_4043e00dc_2.jpg), [the five worst giveaways](worst_five.jpg).
+Pictures: [spots 1 to 12](spots_044040817_1.jpg), [spots 13 to 24](spots_044040817_2.jpg).
 
 ## By spot
 
 | Spot | Verdict | Why |
 |---|---|---|
-| street_noon | **partly** | light, sky, sidewalk right; one front repeated, plain cloth |
-| shops_noon | **partly** | closest to a pass by day: ground, trash can, goods behind the glass; window walls stamped out |
-| wall_close | **partly** | goods can be seen now; open doors stand in front of the glass, in no opening |
-| ground_close | **partly** | sidewalk, curb, truck cab good; the man in front has a slab of beard and a plaster suit |
-| taxi_shade | **partly** | shade right; taxi paint like cardboard, bus windows blind |
-| props_close | **partly** | rust confetti gone, mailbox good; all magazines show the same black egg |
-| face_shade | **fail** | eyes without light, face like putty, puffed sleeves |
-| park_noon | **partly** | close to a pass: trunks, leaves, paving; crowns still a little cut-out |
-| diner_day | **fail** | a hall with bare walls, two guests, nothing on the tables |
-| herald_noon | **partly** | street good; car glass is a flat gray sheet |
-| avenue_noon | **partly** | depth and trees good; people in one tight knot, single-color clothes |
-| rain_night | **partly** | dark and wet, windows good; lamp streak like chalk, plain cars |
-| shops_night | **partly** | the best of the set: neon, sidewalk, depth; cars and one walker plain |
-| park_night | **partly** | no longer black, lit city behind; one lamp lights almost nothing |
-| bar_night | **fail** | bricks too large, gray runner, blank white tables and bottles |
-| truck_golden | **partly** | light like life; tail lamps are flat red bars |
-| flatiron_golden | **partly** | sky and distance good; the big wall is one stamp repeated |
-| face_sun | **fail** | hair in torn patches, blouse and trousers as painted shells |
-| pair | **fail** | dark face black in shade, both dressed in single-piece shells |
-| car_sun | **partly** | the sedan holds; crossing walkers stiff in cloth |
-| horse | **fail** | gray body like frosted glass, black strip of a tail |
-| crowd | **partly** | sidewalk and light good, two women believable at 6 m; a door stands loose before the window, bus windows flat |
-| street_rain | **partly** | wet road convincing, clouds hold; clothes without folds |
-| dusk | **partly** | sky and windows good; a blank beige panel fills a car window |
+| street_noon | **partly** | light, road, sidewalk right; one front repeated; a bald head with hollow glasses close by |
+| shops_noon | **partly** | trash can and shop bases now stand on the ground; one empty window wall repeated, glass too clean |
+| wall_close | **partly** | neon in the windows is a squiggle, a loose door stands before the glass |
+| ground_close | **partly** | sidewalk, curb, shadow under trucks good; red truck cab plain, twice the same beside each other |
+| taxi_shade | **partly** | shade and ground right; taxi paint still like cardboard, no street in it |
+| props_close | **partly** | mailbox good, people cast shadows; every magazine shows the same oval |
+| face_shade | **fail** | eyes without light, putty skin, puffed sleeves, suit without seams |
+| park_noon | **partly** | close: trunks, paving, light spots; leaves are one middle green, none lit from behind |
+| diner_day | **fail** | a high bare hall, lit evenly; guests sat too low (fixed by crowd, not in this build) |
+| herald_noon | **partly** | varied fronts at last, fire escapes good; windshields flat gray, brass knobs float beside a door |
+| avenue_noon | **partly** | depth and trees good; people in one knot, shirts all in one plain color |
+| rain_night | **partly** | wet road and dark street convincing; a green-white glow on a bus, lamp streak like chalk |
+| shops_night | **partly** | neon, sidewalk light, depth; all shops open in the same warm white |
+| park_night | **partly** | dark as it should be and readable since the lift; foreground empty |
+| bar_night | **fail** | blank white tables and bottles, gray runner, bricks too large, lamps too dim |
+| truck_golden | **partly** | the best light of the set; near car a plain model with flat red tail lamps, sunlit wall without joints |
+| flatiron_golden | **partly** | sky and distance good; the long wall is still one stamp |
+| face_sun | **fail** | hair in patches, dots lie flat on a shell, trousers and blouse in one |
+| pair | **fail** | both dressed in shells; faces readable in shade now, still without shine |
+| car_sun | **partly** | sedan stands on its shadow, holds at 4 m; paint without a clear reflection |
+| horse | **fail** | gray body with a glow at the rim, black strip of a tail |
+| crowd | **partly** | spacing better, light good; door stands open into nothing, same shirt cut on all |
+| street_rain | **partly** | wet road, haze and clouds good; no umbrellas, dry clothes |
+| dusk | **partly** | sky and windows good; near taxi roof lit like a lamp shade, car interiors blank |
 
 ## By kind of thing
 
@@ -67,6 +69,12 @@ Pictures: [spots 1 to 12](spots_4043e00dc_1.jpg), [spots 13 to 24](spots_4043e00
 | Animals | **fail** | fail | ? | ? | ? | horse | horse like frosted glass; pigeons are there now, not judged close up | no |
 | Effects (steam) | **partly** | fail | partly | partly | ? | street_noon, street_rain | comes from a proper orange pipe now; a little too even | no |
 | Movement | **?** | ? | ? | ? | ? | none | no film yet, four are asked for | footage list by the movement chat |
+
+## Two questions that were open
+
+- **Shade under people:** it was there and too weak to see. Reshaped (patches/low-cloud), people now stand on the ground in shade, under cloud, and on Low and Medium in the sun too.
+- **Reflections:** shop glass mirrors made-up blocks, the same everywhere; cars mirror the street's walls without windows. Good enough at 20 m, a giveaway at 5 m. The price for real street pictures is in
+  `docs/perf/STREET_PANORAMAS.md` (15X): cheap, but only once the light no longer changes. Wet ground passes in still pictures; with a moving camera it is not judged.
 
 ## Newer work seen only outside this build
 

@@ -1,28 +1,23 @@
 diff --git a/src/vehicles/lighting.ts b/src/vehicles/lighting.ts
-index 768afaef5..fa460ae06 100644
+index a245ce656..48bd989f3 100644
 --- a/src/vehicles/lighting.ts
 +++ b/src/vehicles/lighting.ts
-@@ -104,15 +104,15 @@ export function headPoolTexture(): THREE.DataTexture {
-     // further on that side, so the cone axis skews ~4 deg right and the right half is longer
-     const xs = x - z * 0.07, kerb = x > 0 ? 0.82 : 1;
-     const r = Math.hypot(xs * 1.6, z * kerb); // a little narrower than round
--    // the spill opens from the car's own width, a point 2.6 m behind the bumper, and starts at its feet: from a point
--    // at the bumper it lit nothing for the first 4 m, and a car at the curb seemed to throw no light
-+    // the spill opens from the car's own width, a point 2.6 m behind the bumper; the low beam meets the road some 3 m
-+    // ahead of it, and right under the bumper it is dark
+@@ -109,12 +109,12 @@ export function headPoolTexture(): THREE.DataTexture {
+     // at the bumper it lit nothing for the first 4 m, and a car at the curb seemed to throw no light
      const ang = Math.atan2(Math.abs(xs), z + 2.6);
-     const cone = 1 - sstep(0.24, 0.52, ang);
+     const cone = 1 - sstep(0.12, 0.6, ang);
 -    const radial = sstep(0.6, 2.4, z) * 1.25 * (1 - sstep(5, 14.5, r)) / (1 + (r / 9) ** 2);
 +    const radial = sstep(2.2, 5, z) * 1.25 * (1 - sstep(5, 14.5, r)) / (1 + (r / 9) ** 2);
      let hot = 0;
      for (const lx of [-0.6, 0.8]) { const rh = Math.hypot((xs - lx) * 2.2, z - 4.2); hot += Math.exp(-((rh / 3.2) ** 2)) * 0.35; }
-     const edge = (1 - sstep(0.42, 0.5, Math.abs(u))) * (1 - sstep(0.92, 1, v)); // safety: zero at the quad's edges
+     // fades across the whole half width: a fade over the last half meter only drew the quad's side as a straight line
+     const edge = (1 - sstep(0.08, 0.5, Math.abs(u))) * (1 - sstep(0.8, 1, v));
 -    const a = (1 - Math.exp(-1.7 * (radial * cone + hot * cone * 0.6 * sstep(0.6, 2.4, z)))) * edge; // soft shoulder, no clipped plateau
 +    const a = (1 - Math.exp(-1.7 * (radial * cone + hot * cone * 0.6 * sstep(2.2, 5, z)))) * edge; // soft shoulder, no clipped plateau
      const k = (j * W + i) * 4;
      data[k] = data[k + 1] = data[k + 2] = Math.round(a * 255); data[k + 3] = 255;
    }
-@@ -173,11 +173,8 @@ export function additiveMaterial(tex: THREE.Texture, col: number): THREE.MeshBas
+@@ -175,11 +175,8 @@ export function additiveMaterial(tex: THREE.Texture, col: number): THREE.MeshBas
    }))));
  }
  /**
@@ -36,32 +31,29 @@ index 768afaef5..fa460ae06 100644
   */
  export function lightingPoolMaterial(tex: THREE.Texture): THREE.MeshBasicNodeMaterial {
    const m = new THREE.MeshBasicNodeMaterial({
-@@ -188,7 +185,7 @@ export function lightingPoolMaterial(tex: THREE.Texture): THREE.MeshBasicNodeMat
+@@ -190,7 +187,7 @@ export function lightingPoolMaterial(tex: THREE.Texture): THREE.MeshBasicNodeMat
    // the color through its own reference: three's materialColor is a vec4 with the map already in it
    const gain: any = materialReference('color', 'color'); // eslint-disable-line @typescript-eslint/no-explicit-any
    m.colorNode = gain.mul(k).mul(ROAD_ADD);
 -  m.opacityNode = k.mul(gain.r).add(1);
-+  m.opacityNode = k.mul(gain.r).mul(PAINT_SHARE).add(1); // pools overlap in traffic: a gain on the road multiplied with every car (three made it 33 times brighter, white as snow). Light adds up
++  m.opacityNode = k.mul(gain.r).mul(PAINT_SHARE).add(1); // a gain on the road multiplied with every car: three pools made it 33 times brighter, white as snow
    m.blendEquation = THREE.AddEquation; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.SrcAlphaFactor;
    m.blendEquationAlpha = THREE.AddEquation; m.blendSrcAlpha = THREE.ZeroFactor; m.blendDstAlpha = THREE.OneFactor;
    // haze: both the light added (color) and the gain on the road (alpha, 1 = none) fade with the air in front
-@@ -197,8 +194,13 @@ export function lightingPoolMaterial(tex: THREE.Texture): THREE.MeshBasicNodeMat
+@@ -199,8 +196,10 @@ export function lightingPoolMaterial(tex: THREE.Texture): THREE.MeshBasicNodeMat
    (m as any).setupFog = (_b: any, out: any) => { const k: any = lightLeft.node, o: any = vec4(out); return k ? vec4(o.rgb.mul(k), o.a.sub(1).mul(k).add(1)) : out; };
    return onGround(m);
  }
 -/** Bare asphalt's share of the beam, in scene light per unit of pool gain. */
 -const ROAD_ADD = 0.012;
-+/**
-+ * A low beam's light on the road where it is strongest: 0.6 in the scene's units, a quarter of what the road gets under a street lamp (2.5,
-+ * lampLight.ts) and what the real spots of the nearest cars give (CarLightPool). Times asphalt's 0.09 / pi.
-+ */
++/** A low beam's light on the road where it is strongest: 0.6 in the scene's units, a quarter of what the road gets under a street lamp (lampLight.ts), times asphalt's 0.09 / pi */
 +const ROAD_ADD = 0.6 * 0.09 / Math.PI;
 +/** what is paler than asphalt (paint, steel plates) gives back a little more */
 +const PAINT_SHARE = 0.12;
  /** Head pool geometry, local to the car: starts at the front bumper (minZ), runs 16 m ahead. */
  export function headPoolGeometry(minZ: number, halfW: number): THREE.BufferGeometry {
    const q = headPoolQuad(minZ, halfW);
-@@ -361,7 +363,7 @@ export class CarLightPool {
+@@ -364,7 +363,7 @@ export class CarLightPool {
  // ------------------------------------------------------------------ shared ground-light materials
  let gl: { head: THREE.MeshBasicNodeMaterial; brake: THREE.MeshBasicNodeMaterial; tail: THREE.MeshBasicNodeMaterial; night: number } | null = null;
  /** At full night the pool's hot spot multiplies the road by 1 + 2.2: lit asphalt, not a painted sheet. */
@@ -70,7 +62,7 @@ index 768afaef5..fa460ae06 100644
  const HEAD_COL = new THREE.Color(0xffe6b8), BRAKE_COL = new THREE.Color(0xff2810), TAIL_COL = new THREE.Color(0xb01808);
  /** Shared additive materials for the cheap pools; scaled by setGroundLightLevel(night). */
  export function groundLightMats() {
-@@ -377,7 +379,7 @@ export function setGroundLightLevel(night: number) {
+@@ -380,7 +379,7 @@ export function setGroundLightLevel(night: number) {
    if (m.night === night) return;
    m.night = night;
    setCabinDaylight(1 - night * 0.85);
