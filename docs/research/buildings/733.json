@@ -1,0 +1,1058 @@
+[
+ {
+  "lot": {
+   "1974": "1-733-31",
+   "today": "1-733-31"
+  },
+  "gameId": null,
+  "address": "451 Ninth Avenue, west side, W 35th to W 36th",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Parking lot",
+  "front": {
+   "all": "No building on the Ninth Avenue frontage: cars parked in rows, poles at the sidewalk. Behind, the white painted side wall of the tenements on W 36th."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "In 1927 and 1940 photos old houses stood at 451 and 453 at the W 35th corner (OldNYC 710384f); they were gone by the 1980s. When is unknown.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00733/0031.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 733 lot 31",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the lot was already cleared in summer 1974: the photo is from the 1980s"
+  ],
+  "verdict": "ok",
+  "verdictWhy": "The map has nothing on this lot, and the 1980s photo shows only a parking lot.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-733-30",
+   "today": "1-733-30"
+  },
+  "gameId": null,
+  "address": "407 West 35th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Parking lot",
+  "front": {
+   "all": "Open lot full of parked cars."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "A two-story frame house at 407 was photographed in 1932 (OldNYC 712254f-a).",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00733/0030.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 733 lot 30",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the lot was already cleared in summer 1974: the photo is from the 1980s"
+  ],
+  "verdict": "ok",
+  "verdictWhy": "The map has nothing here and the 1980s photo shows a parking lot.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-733-28",
+   "today": "1-733-30"
+  },
+  "gameId": null,
+  "address": "411 West 35th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Empty lot with trees",
+  "front": {
+   "all": "No building at the street line; trees behind a low fence, and the backs of tenements beyond."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00733/0028.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 733 lot 28",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the lot was already cleared in summer 1974: the photo is from the 1980s",
+   "Which of today's lots old lot 28 falls in (20 or 23)"
+  ],
+  "verdict": "ok",
+  "verdictWhy": "The map has nothing here.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-733-25",
+   "today": "1-733-23"
+  },
+  "gameId": null,
+  "address": "417 West 35th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Parking lot",
+  "front": {
+   "all": "Open lot with a gate, a small booth and parked cars, between brick walls."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00733/0025.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 733 lot 25",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the lot was already cleared in summer 1974: the photo is from the 1980s"
+  ],
+  "verdict": "ok",
+  "verdictWhy": "The map has nothing at the street line here.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-733-23",
+   "today": "1-733-23"
+  },
+  "gameId": "3408, 3407",
+  "address": "About 419-423 West 35th Street (old lots 23 and 24; house numbers not on the captions)",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Loft building over closed ground-floor bays",
+  "front": {
+   "west35th": "Dark red brick loft, five stories: a ground floor with roll-down gates under a metal shelf, then four floors of closely spaced tall windows with arched heads, one opening per bay, about 8 bays. Heavy bracketed cornice. One fire escape with stairs near the middle. The window openings look blanked or shuttered in the 1980s."
+  },
+  "sides": "West side: a bare painted party wall with old chimneys.",
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00733/0023.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 733 lot 23",
+    "date": "1983-88",
+    "shows": "Front from the west, side wall",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00733/0024.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 733 lot 24",
+    "date": "1983-88",
+    "shows": "Front from the east",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the photos of lots 23 and 24 show one building or a matched pair",
+   "The exact bay count",
+   "The city footprint records have no outline for it"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has stand-ins 3408 (39.7 m, 11 stories) and 3407 (29.2 m, 8 stories) here. The 1980s photos show a five-story red brick loft.",
+  "grade": 1,
+  "visibility": 0.084,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-733-47",
+   "today": "1-733-23"
+  },
+  "gameId": 3406,
+  "address": "West 36th Street, south side, corner of the Dyer Avenue tunnel approach (old lot 47)",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Parking lot",
+  "front": {
+   "all": "Parked cars and trees beside the tunnel approach; no building."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00733/0047.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 733 lot 47",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the lot was already cleared in summer 1974: the photo is from the 1980s"
+  ],
+  "verdict": "should not exist",
+  "verdictWhy": "The map has stand-in 3406, 43.2 m and 12 stories, here. The 1980s photo shows open parking.",
+  "grade": 1,
+  "visibility": 0.087,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-733-8",
+   "today": "1-733-8"
+  },
+  "gameId": "387, 386, 384, 385, 388",
+  "address": "453 West 35th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Parking lot",
+  "front": {
+   "all": "A parking lot open to the sidewalk, running back to the backs of low buildings on W 36th."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00733/0008.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 733 lot 8",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the lot was already cleared in summer 1974: the photo is from the 1980s",
+   "How far the parking lot ran toward W 36th under today's large lot"
+  ],
+  "verdict": "should not exist",
+  "verdictWhy": "The map has stand-ins 387 (18.7 m), 386 (29.2 m), 384, 385 and 388 on this ground. The 1980s photos show a parking lot.",
+  "grade": 1,
+  "visibility": 0.017,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-733-58",
+   "today": "1-733-8"
+  },
+  "gameId": null,
+  "address": "445 West 35th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Parking lot",
+  "front": {
+   "all": "Parking lot with an attendant's booth, open toward the tunnel approach; a tall brick party wall on the east."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00733/0058.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 733 lot 58",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the lot was already cleared in summer 1974: the photo is from the 1980s"
+  ],
+  "verdict": "ok",
+  "verdictWhy": "Nothing has to stand here; the stand-ins nearby are covered in the record for 453.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-733-5",
+   "today": "1-733-5"
+  },
+  "gameId": "1451, 1947, 1669",
+  "address": "455 West 35th Street",
+  "name": null,
+  "built": "1905 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 16.9,
+  "heightSource": "city footprint record",
+  "storeys": null,
+  "footprint": null,
+  "use": "Row house or tenement",
+  "front": {
+   "all": "Only the edge shows, at the left of the photo of 453: red brick with white window frames and a flat lintel, over a brownstone basement with an iron railing. Story count not countable."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00733/0008.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 733 lot 8",
+    "date": "1983-88",
+    "shows": "Edge of the house, from the lot next door",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "No 1980s photo of the lot itself"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 16.9, 16.7 and 15 m here, without a front of its own yet. The city records give five stories for the three buildings on this lot.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-733-17",
+   "today": "1-733-17"
+  },
+  "gameId": null,
+  "address": "West 35th Street at Dyer Avenue",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Lincoln Tunnel approach roadway",
+  "front": {
+   "all": "Open roadway to the tunnel with lamp posts and traffic; no building."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Cleared for Dyer Avenue about 1935 (OldNYC 712259f).",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00733/0017.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 733 lot 17",
+    "date": "1983-88",
+    "shows": "Roadway",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712259f-a",
+    "archive": "NYPL Photographic Views of New York City, shown by OldNYC",
+    "callNumber": "712259f-a",
+    "date": "1935",
+    "shows": "Dyer Avenue under construction",
+    "rights": "NYPL collection; study only, rights not checked"
+   }
+  ],
+  "records": [],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "The map has nothing here.",
+  "grade": null,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-733-43",
+   "today": "1-733-43"
+  },
+  "gameId": 2392,
+  "address": "408 West 36th Street",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 17.0,
+  "heightSource": "city footprint record",
+  "storeys": 6,
+  "footprint": null,
+  "use": "Tenement",
+  "front": {
+   "all": "Dark brick tenement with a fire escape. Its long east side wall is painted white with small windows, facing the parking lots toward Ninth Avenue."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00733/0043.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 733 lot 43",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Story count is from the city tax record; the dark front cannot be counted"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.0 m here, without a front of its own yet. Height fits six stories.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-733-44",
+   "today": "1-733-44"
+  },
+  "gameId": 678,
+  "address": "410 West 36th Street",
+  "name": null,
+  "built": "1900 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 17.5,
+  "heightSource": "city footprint record",
+  "storeys": 6,
+  "footprint": null,
+  "use": "Tenement",
+  "front": {
+   "all": "Pale painted brick tenement, six stories, four bays of single windows with flat lintels, black fire escape up the middle, dark bracketed cornice with a raised center. House door at ground level."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00733/0044.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 733 lot 44",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "The tax record says five stories; six are counted in the photo."
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.5 m here, without a front of its own yet. The photo shows 6 stories.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-733-45",
+   "today": "1-733-45"
+  },
+  "gameId": 1596,
+  "address": "412 West 36th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 17.9,
+  "heightSource": "city footprint record",
+  "storeys": 6,
+  "footprint": null,
+  "use": "Tenement",
+  "front": {
+   "all": "Pale painted tenement, six stories, four bays, pale fire escape up the middle. A timber sidewalk shed covers the ground floor in the 1980s."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00733/0045.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 733 lot 45",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "A rear building of 10.7 m is also recorded."
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.9 m here, without a front of its own yet. The photo shows 6 stories.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-733-46",
+   "today": "1-733-46"
+  },
+  "gameId": 2424,
+  "address": "414 West 36th Street",
+  "name": null,
+  "built": "1900 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 19.4,
+  "heightSource": "city footprint record",
+  "storeys": 6,
+  "footprint": null,
+  "use": "Tenement",
+  "front": {
+   "all": "Six stories: ground floor and second floor faced smooth in a pale color, four floors of dark gray brick above with bands, four bays, fire escape on the middle, plain flat top."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00733/0046.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 733 lot 46",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 19.4 m here, without a front of its own yet. The photo shows 6 stories.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-733-59",
+   "today": "1-733-59"
+  },
+  "gameId": 4028,
+  "address": "440 West 36th Street",
+  "name": null,
+  "built": "1900 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 19.8,
+  "heightSource": "city footprint record",
+  "storeys": 6,
+  "footprint": null,
+  "use": "Tenement",
+  "front": {
+   "all": "Narrow six-story tenement in very dark brick over a white painted ground floor with three openings; three bays on floor 2 and four bays on floors 3 to 6, low cornice. No fire escape on the front."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00733/0059.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 733 lot 59",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 19.8 m here, without a front of its own yet. The photo shows 6 stories.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-733-65",
+   "today": "1-733-65"
+  },
+  "gameId": 2793,
+  "address": "452 West 36th Street",
+  "name": null,
+  "built": "1900 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 16.8,
+  "heightSource": "city footprint record",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement",
+  "front": {
+   "all": "Gray painted brick tenement, five stories, four bays, fire escape up the middle, bracketed cornice; a smooth base with a round-headed door."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00733/0065.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 733 lot 65",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 16.8 m here, without a front of its own yet. The photo shows 5 stories.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-733-66",
+   "today": "1-733-66"
+  },
+  "gameId": 885,
+  "address": "454 West 36th Street",
+  "name": null,
+  "built": "1900 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 17.2,
+  "heightSource": "city footprint record",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement",
+  "front": {
+   "all": "Gray brown brick tenement, five stories, four bays, fire escape up the middle, bracketed cornice with a raised center."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00733/0066.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 733 lot 66",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.2 m here, without a front of its own yet. The photo shows 5 stories.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-733-55",
+   "today": "1-733-55"
+  },
+  "gameId": null,
+  "address": "430-32 West 36th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Lincoln Tunnel approach",
+  "front": {
+   "all": "Low concrete retaining walls and guard rails of the tunnel approach; no building."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "The church of St. Clare (434-438) and a firehouse stood here in photos of 1925 to 1938 (OldNYC 712360f, 712365f). Gone by the 1980s.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00733/0055.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 733 lot 55",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "The year the church and firehouse were cleared; the tunnel's third tube was built in the 1950s, not checked for this lot"
+  ],
+  "verdict": "ok",
+  "verdictWhy": "The map has nothing here.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-733-56",
+   "today": "1-733-56"
+  },
+  "gameId": null,
+  "address": "434-38 West 36th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Lincoln Tunnel approach",
+  "front": {
+   "all": "Low concrete retaining walls and guard rails of the tunnel approach; no building."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "The church of St. Clare (434-438) and a firehouse stood here in photos of 1925 to 1938 (OldNYC 712360f, 712365f). Gone by the 1980s.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00733/0056.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 733 lot 56",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "The year the church and firehouse were cleared; the tunnel's third tube was built in the 1950s, not checked for this lot"
+  ],
+  "verdict": "ok",
+  "verdictWhy": "The map has nothing here.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-733-60",
+   "today": "1-733-60"
+  },
+  "gameId": 198,
+  "address": "442 West 36th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Parking lot",
+  "front": {
+   "all": "A narrow lot full of parked cars between blank party walls."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00733/0060.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 733 lot 60",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the lot was already cleared in summer 1974: the photo is from the 1980s"
+  ],
+  "verdict": "should not exist",
+  "verdictWhy": "The map has stand-in 198, 43.2 m and 12 stories. The 1980s photo shows a parking lot; the present building is from 1999.",
+  "grade": 1,
+  "visibility": 0.006,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-733-61",
+   "today": "1-733-61"
+  },
+  "gameId": 1004,
+  "address": "444 West 36th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 12.6,
+  "heightSource": "city footprint record",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Former stable or workshop with a garage door",
+  "front": {
+   "all": "Painted pale gray brick: bracketed cornice, a top floor of three square-headed windows, a floor of three tall arched windows, a wide two-tier window of small panes over a garage door."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00733/0061.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 733 lot 61",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712364f-a",
+    "archive": "NYPL Photographic Views of New York City, shown by OldNYC",
+    "callNumber": "712364f-a",
+    "date": "1927",
+    "shows": "444 (left), 446 and 448",
+    "rights": "NYPL collection; study only, rights not checked"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712365f-a",
+    "archive": "NYPL Photographic Views of New York City, shown by OldNYC",
+    "callNumber": "712365f-a",
+    "date": "1938",
+    "shows": "444-448 and the church, from the east",
+    "rights": "NYPL collection; study only, rights not checked"
+   }
+  ],
+  "records": [],
+  "confidence": "B",
+  "openQuestions": [
+   "Whether the small-pane part counts as one floor or two"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 12.6 m here, without a front of its own yet. About four stories; the tax record says three.",
+  "grade": null,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-733-62",
+   "today": "1-733-62"
+  },
+  "gameId": 966,
+  "address": "446 West 36th Street",
+  "name": null,
+  "built": "1887 (text of the 1927 photograph)",
+  "demolished": null,
+  "heightM": 9.3,
+  "heightSource": "city footprint record",
+  "storeys": 3,
+  "footprint": null,
+  "use": "Former German Lutheran chapel (built as a stable); business with a sign in the 1980s",
+  "front": {
+   "all": "Gabled brick front painted gray: a pointed gable with a small finial block, three round-arched windows under it, a plain band and a ground floor with a door and a long sign."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "A long sign over the ground floor in the 1980s; the lower front was plastered over after 1938.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00733/0062.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 733 lot 62",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712364f-a",
+    "archive": "NYPL Photographic Views of New York City, shown by OldNYC",
+    "callNumber": "712364f-a",
+    "date": "1927",
+    "shows": "The chapel front, ground floor still with stable doors",
+    "rights": "NYPL collection; study only, rights not checked"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712365f-a",
+    "archive": "NYPL Photographic Views of New York City, shown by OldNYC",
+    "callNumber": "712365f-a",
+    "date": "1938",
+    "shows": "444-448 and the church, from the east",
+    "rights": "NYPL collection; study only, rights not checked"
+   }
+  ],
+  "records": [],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 9.3 m here, without a front of its own yet. The height fits the gabled front.",
+  "grade": null,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-733-63",
+   "today": "1-733-63"
+  },
+  "gameId": "1961, 2309",
+  "address": "448 West 36th Street",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 9.9,
+  "heightSource": "city footprint record",
+  "storeys": 3,
+  "footprint": null,
+  "use": "Small house over a garage and shop",
+  "front": {
+   "all": "Gray painted brick house, three stories: two upper floors of three windows each with flat lintels, a ground floor with a garage door, a window and a door; low cornice with a roof railing."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00733/0063.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 733 lot 63",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712364f-a",
+    "archive": "NYPL Photographic Views of New York City, shown by OldNYC",
+    "callNumber": "712364f-a",
+    "date": "1927",
+    "shows": "448 at the right",
+    "rights": "NYPL collection; study only, rights not checked"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712365f-a",
+    "archive": "NYPL Photographic Views of New York City, shown by OldNYC",
+    "callNumber": "712365f-a",
+    "date": "1938",
+    "shows": "444-448 and the church, from the east",
+    "rights": "NYPL collection; study only, rights not checked"
+   }
+  ],
+  "records": [],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 9.9 m here, without a front of its own yet. The photo shows three stories; a one-story rear part of 5.9 m is also in the map.",
+  "grade": null,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-733-64",
+   "today": "1-733-64"
+  },
+  "gameId": 1766,
+  "address": "450 West 36th Street",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 4.1,
+  "heightSource": "city footprint record",
+  "storeys": 1,
+  "footprint": null,
+  "use": "Garage or workshop",
+  "front": {
+   "all": "One tall story: a deep plain yellow brick parapet over two wide openings."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00733/0064.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 733 lot 64",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 4.1 m here, without a front of its own yet. In the photo it looks taller than 4 m, about two thirds as high as the three-story house next door.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ }
+]

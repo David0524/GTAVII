@@ -352,5 +352,43 @@
   "grade": null,
   "visibility": null,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1032-1",
+   "today": "1-1032-1"
+  },
+  "gameId": 984,
+  "address": "566 Ninth Avenue, corner of W 41st",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": "not known",
+  "footprint": null,
+  "use": "not known",
+  "front": "Not seen for 1974. In the 1980s a concrete building of the bus terminal, dated 1979 by the city.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01032/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1032 lot 1",
+    "date": "1983-88",
+    "shows": "The building of 1979",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "E",
+  "openQuestions": [
+   "What stood here before 1979: most likely another house of the row, or already cleared"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has an invented block of 50.2 m here. No record of anything so tall; its neighbors on the avenue are four-story houses of about 13 m.",
+  "grade": 1,
+  "visibility": 0.067
  }
 ]

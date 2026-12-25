@@ -1,0 +1,49 @@
+[
+ {
+  "lot": {
+   "1974": "1-726-1",
+   "today": "1-726-1"
+  },
+  "gameId": "3885, 3886, 3887, 3888, 3889, 3890, 3891, 3892, 3893, 3894, 3895",
+  "address": "314-328 Tenth Avenue and the whole block, W 28th to W 29th",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Vehicle and trailer yard",
+  "front": {
+   "all": "No buildings: a fenced yard full of trailers and trucks, with the Penn South towers seen beyond."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00726/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 726 lot 1",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "No. 7 Subway Extension / Hudson Yards FGEIS, chapter 9",
+    "says": "The Morgan mail facility block to the north was built 1933 over rail yards; in 1992 a three-story annex was built on the full block to the south"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "What exactly covered the block in summer 1974 (truck yard, rail yard or both); the photo is from the 1980s"
+  ],
+  "verdict": "should not exist",
+  "verdictWhy": "The map has eleven stand-ins of 4.7 to 46.7 m (3885 to 3895). The 1980s photo shows an open truck yard, and the study says the postal annex of 1992 was built on the full block.",
+  "grade": 1,
+  "visibility": 0.122,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ }
+]

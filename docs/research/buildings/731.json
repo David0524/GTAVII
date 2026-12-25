@@ -1,0 +1,726 @@
+[
+ {
+  "lot": {
+   "1974": "1-731-39",
+   "today": "1-731-39"
+  },
+  "gameId": 4061,
+  "address": "411 Ninth Avenue, northwest corner of W 33rd",
+  "name": "Later known as the Cheyenne Diner",
+  "built": "1940 (Paramount Diners)",
+  "demolished": null,
+  "heightM": 3.7,
+  "heightSource": "city footprint record",
+  "storeys": 1,
+  "footprint": null,
+  "use": "Diner",
+  "front": {
+   "all": "One-story stainless steel diner shaped like a railroad car, windows over striped porcelain enamel panels, a rounded corner, a streamlined cornice and large separate neon letters DINER above. It runs far back along W 33rd."
+  },
+  "sides": null,
+  "shops1974": [
+   {
+    "what": "Diner",
+    "year": "built 1940, still there in 2004; name in 1974 not checked",
+    "source": "Hudson Yards FGEIS"
+   }
+  ],
+  "changes": "Removed in the 2000s.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00731/0039.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 731 lot 39",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "No. 7 Subway Extension / Hudson Yards FGEIS, chapter 9",
+    "says": "Built by Paramount Diners in 1940, stainless steel with porcelain panels, neon lettering, corner entrance with glass block"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has stand-in 4061, 29.2 m and 8 stories. The photo and the study show a one-story diner of 1940.",
+  "grade": 1,
+  "visibility": 0.048,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-731-40",
+   "today": "1-731-40"
+  },
+  "gameId": 4095,
+  "address": "413 Ninth Avenue",
+  "name": null,
+  "built": null,
+  "demolished": 2023,
+  "heightM": 12.5,
+  "heightSource": "city footprint record",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Shop with rooms above",
+  "front": {
+   "all": "Pale painted brick tenement, four stories, several bays, fire escape, a tall vertical sign at the corner of the front, shops below."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "The shop signs in the photo are of the 1980s.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00731/0040.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 731 lot 40",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Which city outline belongs to which house number"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has stand-in 4095, 22.2 m and 6 stories, over 413 to 421. The photo shows 4 stories.",
+  "grade": 1,
+  "visibility": 0.085,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-731-41",
+   "today": "1-731-40"
+  },
+  "gameId": 4095,
+  "address": "415-417 Ninth Avenue",
+  "name": null,
+  "built": null,
+  "demolished": 2023,
+  "heightM": 11.9,
+  "heightSource": "city footprint record",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Shop with rooms above",
+  "front": {
+   "all": "Pale painted brick tenement, four stories, fire escape on the middle, plain lintels, shops with sign band below."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "The shop signs in the photo are of the 1980s.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00731/0041.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 731 lot 41",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Which city outline belongs to which house number"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has stand-in 4095, 22.2 m and 6 stories, over 413 to 421. The photo shows 4 stories.",
+  "grade": 1,
+  "visibility": 0.085,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-731-43",
+   "today": "1-731-40"
+  },
+  "gameId": 4095,
+  "address": "419 Ninth Avenue",
+  "name": null,
+  "built": null,
+  "demolished": 2023,
+  "heightM": 11.6,
+  "heightSource": "city footprint record",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Shop with rooms above",
+  "front": {
+   "all": "Red brick house, four stories, three bays of windows with pale lintels, dark cornice, a hardware and paint store below."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "The shop signs in the photo are of the 1980s.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00731/0043.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 731 lot 43",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Which city outline belongs to which house number"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has stand-in 4095, 22.2 m and 6 stories, over 413 to 421. The photo shows 4 stories.",
+  "grade": 1,
+  "visibility": 0.085,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-731-44",
+   "today": "1-731-40"
+  },
+  "gameId": 4095,
+  "address": "421 Ninth Avenue",
+  "name": null,
+  "built": null,
+  "demolished": 2023,
+  "heightM": 7.3,
+  "heightSource": "city footprint record",
+  "storeys": 2,
+  "footprint": null,
+  "use": "Shop with rooms above",
+  "front": {
+   "all": "Two-story building: a wide window band upstairs between pale panel bands, a shop with an awning below."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "The shop signs in the photo are of the 1980s.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00731/0044.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 731 lot 44",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Which city outline belongs to which house number"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has stand-in 4095, 22.2 m and 6 stories, over 413 to 421. The photo shows 2 stories.",
+  "grade": 1,
+  "visibility": 0.085,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-731-48",
+   "today": "1-731-48"
+  },
+  "gameId": 1185,
+  "address": "423-431 Ninth Avenue, southwest corner of W 34th",
+  "name": null,
+  "built": "1960 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 4.1,
+  "heightSource": "city footprint record",
+  "storeys": 1,
+  "footprint": null,
+  "use": "One-story row of shops",
+  "front": {
+   "ninthAvenue": "One low story, flat parapet, a row of small storefronts each with its own sign band and awning.",
+   "west34th": "Returns along the street."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s signs: a restaurant and a pizza shop.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00731/0048.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 731 lot 48",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "The map's front 1185 is one story of 4.1 m, as in the photo.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-731-50",
+   "today": "1-731-50"
+  },
+  "gameId": 299,
+  "address": "408 West 34th Street",
+  "name": null,
+  "built": "1960 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 24.7,
+  "heightSource": "city footprint record",
+  "storeys": 7,
+  "footprint": null,
+  "use": "Apartment house",
+  "front": {
+   "all": "Plain gray tan brick apartment house of seven stories, seven window bays with a narrow one in the middle, paired dark sash, two black fire escapes, a pale band above the second floor, flat top without cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00731/0050.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 731 lot 50",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 24.7 m here, without a front of its own yet. Seven stories fit.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-731-54",
+   "today": "1-731-54"
+  },
+  "gameId": "4847, 4848, 4845, 4846, 5733, 5734",
+  "address": "414-422 West 34th Street and 409-429 West 33rd Street, St. Michael's Church",
+  "name": "St. Michael's Roman Catholic Church",
+  "built": "1905-06",
+  "demolished": null,
+  "heightM": 26.6,
+  "heightSource": "city footprint record",
+  "storeys": null,
+  "footprint": null,
+  "use": "Roman Catholic church with rectory, school and convent",
+  "front": {
+   "west34th": "Church of rock-faced pale stone: a tall gable with a small rose window, three tall round-arched windows over three arched doors, lower gabled wings at both sides.",
+   "west33rd": "Brick school (six stories), convent (five) and vestry (three) with stone trim and dormers, from the study's text."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00731/0054.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 731 lot 54",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "No. 7 Subway Extension / Hudson Yards FGEIS, chapter 9",
+    "says": "Built 1905-06 by the Pennsylvania Railroad to replace the church on W 31st; Napoleon LeBrun and Sons"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 26.6 m here, without a front of its own yet. It has the church in several parts.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-731-58",
+   "today": "1-731-58"
+  },
+  "gameId": 2339,
+  "address": "424 West 34th Street, St. Michael's rectory",
+  "name": null,
+  "built": "1905-06",
+  "demolished": null,
+  "heightM": 20.3,
+  "heightSource": "city footprint record",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Church rectory",
+  "front": {
+   "all": "Five stories with the top one in a steep slate roof with three stone dormers; dark brick over a pale stone ground floor with an arched doorway up a stoop; stone window hoods and a corbelled cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00731/0058.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 731 lot 58",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "No. 7 Subway Extension / Hudson Yards FGEIS, chapter 9",
+    "says": "Five-story brick rectory, part of the 1905-06 church complex"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 20.3 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-731-60",
+   "today": "1-731-60"
+  },
+  "gameId": 151,
+  "address": "430-432 West 34th Street",
+  "name": null,
+  "built": "1963 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 45.3,
+  "heightSource": "city footprint record",
+  "storeys": 17,
+  "footprint": null,
+  "use": "Apartment house",
+  "front": {
+   "all": "Tall white brick apartment block of the 1960s: wide dark windows in regular bays with an air conditioner sleeve under each, a darker two-story base, set back at the top."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00731/0060.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 731 lot 60",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Exact story count (tax record 17; blurred photo)"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 45.3 m here, without a front of its own yet. The height looks a little low for about 16 or 17 stories.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-731-65",
+   "today": "1-731-65"
+  },
+  "gameId": 144,
+  "address": "440-444 West 34th Street",
+  "name": null,
+  "built": "1928 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 61.7,
+  "heightSource": "city footprint record",
+  "storeys": 16,
+  "footprint": null,
+  "use": "Apartment house",
+  "front": {
+   "all": "Brick apartment tower over a three-story base with pale stone trim and an entrance canopy; regular paired windows, a stone band near the top and a cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00731/0065.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 731 lot 65",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 61.7 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-731-70",
+   "today": "1-731-7501"
+  },
+  "gameId": 2507,
+  "address": "446 West 34th Street",
+  "name": null,
+  "built": "1968 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 15.6,
+  "heightSource": "city footprint record",
+  "storeys": null,
+  "footprint": null,
+  "use": "Narrow building beside the tunnel approach",
+  "front": {
+   "all": "Narrow building with a long bare side wall toward the approach; floors not countable."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00731/0070.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 731 lot 70",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Story count: tax record 4",
+   "The front cannot be judged from this angle"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 15.6 m here, without a front of its own yet. City outline 15.6 m.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-731-72",
+   "today": "1-731-72"
+  },
+  "gameId": null,
+  "address": "448-458 West 34th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Lincoln Tunnel approach",
+  "front": {
+   "all": "A concrete retaining wall and sidewalk over the approach; no building. Behind stand the Master Printers Building and the 455 side towers."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00731/0072.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 731 lot 72",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "The map has nothing here.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-731-22",
+   "today": "1-731-22"
+  },
+  "gameId": null,
+  "address": "431 West 33rd Street and west of it",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Parking lot",
+  "front": {
+   "all": "Open parking lot full of cars, with the backs of the 34th Street buildings behind."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00731/0022.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 731 lot 22",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the lot was already cleared in summer 1974: the photo is from the 1980s"
+  ],
+  "verdict": "ok",
+  "verdictWhy": "The map has nothing here.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-731-164",
+   "today": "1-731-164"
+  },
+  "gameId": null,
+  "address": "West 34th Street, very narrow strip lot",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Strip of no width; no building of its own",
+  "front": {
+   "all": "The photo shows the neighboring towers, not a building on this lot."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00731/0164.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 731 lot 164",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "A tax strip a few centimeters wide beside 430 West 34th; nothing to build.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-731-1",
+   "today": "1-731-1"
+  },
+  "gameId": "4951, 4952, 4953, 4954, 4955, 4956, 4957, 4958, 4959, 4960, 4961",
+  "address": "460-478 West 34th Street / 406-416 Tenth Avenue, Master Printers Building",
+  "name": "Master Printers Building",
+  "built": "1926-27",
+  "demolished": null,
+  "heightM": 81.7,
+  "heightSource": "city footprint record",
+  "storeys": 18,
+  "footprint": null,
+  "use": "Printing loft building",
+  "front": {
+   "all": "Very large gray concrete loft filling the Tenth Avenue end of the block: thin concrete piers and wide bays of industrial metal windows, sheer for 13 floors, then setbacks above 13, 15 and 17; tall windows and a stone-framed entrance at the base on W 34th.",
+   "east": "Rises without setbacks over the tunnel approach."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00731/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 731 lot 1",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "No. 7 Subway Extension / Hudson Yards FGEIS, chapter 9",
+    "says": "18 stories, concrete, Parker and Sheaffer; four-over-four industrial metal windows"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "18 stories is from the study; the city tax record says 19"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of up to 89 m here, without a front of its own yet. It is built as setback parts.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-731-53",
+   "today": "1-731-53"
+  },
+  "gameId": null,
+  "address": "417-429 West 33rd Street (today lot 53), school and convent of St. Michael's",
+  "name": null,
+  "built": "1905-06",
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": null,
+  "footprint": null,
+  "use": "Parish school and convent",
+  "front": {
+   "all": "No 1980s photo of this lot. The study describes a six-story brick school (421-429) and a five-story convent (417) with stone trim and dormers."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [],
+  "records": [
+   {
+    "source": "No. 7 Subway Extension / Hudson Yards FGEIS, chapter 9",
+    "says": "Convent at 417 and school at 421-429 West 33rd Street, part of the 1905-06 complex"
+   }
+  ],
+  "confidence": "D",
+  "openQuestions": [
+   "Story count; no photo seen",
+   "The city outline of the whole church lot (26.6 m) reaches this ground"
+  ],
+  "verdict": "missing",
+  "verdictWhy": "The study has a six-story school and a five-story convent of the 1905-06 church complex here; the map has nothing from about x -1285 to -1242 behind the 34th Street buildings.",
+  "grade": 1,
+  "visibility": null
+ }
+]

@@ -1,0 +1,352 @@
+[
+ {
+  "lot": {
+   "1974": "1-728-42",
+   "today": "1-728-42"
+  },
+  "gameId": 3155,
+  "address": "406-430 West 31st Street",
+  "name": null,
+  "built": 1914,
+  "demolished": null,
+  "heightM": 75.2,
+  "heightSource": "city footprint record",
+  "storeys": 15,
+  "footprint": null,
+  "use": "Printing loft building",
+  "front": {
+   "west31st": "Very wide (about 75 m) tan brick loft on a three-story rusticated stone base; thin brick piers, many regular windows, terra cotta pilasters and panels on the top three floors, a cornice above floor 12.",
+   "east": "Blank brick side wall with windows only toward the front, over a low white base.",
+   "south": "The same window grid in common brick over the tunnel ramps."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00728/0042.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 728 lot 42",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "No. 7 Subway Extension / Hudson Yards FGEIS, chapter 9",
+    "says": "15 stories, 250 ft wide, 1914, Edward L. Larkin"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "15 stories (study) or 16 (tax record); not counted floor by floor"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 75.2 m here, without a front of its own yet. A 15-story loft would be expected to be lower than that.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-728-60",
+   "today": "1-728-60"
+  },
+  "gameId": 1844,
+  "address": "442-454 West 31st Street",
+  "name": null,
+  "built": "1918 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 12,
+  "footprint": null,
+  "use": "Loft building",
+  "front": {
+   "west31st": "Pale concrete or stone frame with tall thin piers, wide dark windows filling each bay, flat spandrels; a slightly different top two floors. About twelve stories."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00728/0060.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 728 lot 60",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "city footprint record",
+    "says": "4.7 m today; does not match the 1980s photo"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Story count is approximate (blurred photo; tax record 12)",
+   "When it was cut down or replaced"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The map has a building of 4.7 m (1 story) here. The 1980s photo shows a loft of about twelve stories.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-728-55",
+   "today": "1-728-55"
+  },
+  "gameId": 66,
+  "address": "432-434 West 31st Street",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 11.6,
+  "heightSource": "city footprint record",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Small tenement with a ground-floor shop front",
+  "front": {
+   "all": "Narrow pale painted brick house: ground floor shop front and door, three floors of three windows each, black fire escape up the front, dark bracketed cornice. Bare side wall to the east, parking beyond."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00728/0055.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 728 lot 55",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 11.6 m here, without a front of its own yet. The photo shows four stories, so 11.6 m is a little low.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-728-34",
+   "today": "1-728-34"
+  },
+  "gameId": null,
+  "address": "Ninth Avenue, northwest corner of W 30th",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Parking lot",
+  "front": {
+   "all": "Open parking lot with a few trees, running back to the side wall of the lofts."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00728/0034.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 728 lot 34",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the lot was already cleared in summer 1974: the photo is from the 1980s"
+  ],
+  "verdict": "ok",
+  "verdictWhy": "The map has nothing here and the photo shows a parking lot.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-728-1",
+   "today": "1-728-1"
+  },
+  "gameId": null,
+  "address": "354 Tenth Avenue side, W 30th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Bus parking beside the tunnel approach",
+  "front": {
+   "all": "Open ground with buses parked, trees behind; no building."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00728/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 728 lot 1",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the lot was already cleared in summer 1974: the photo is from the 1980s",
+   "How the ground was split between ramps and parking"
+  ],
+  "verdict": "ok",
+  "verdictWhy": "The map has nothing here.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-728-7501",
+   "today": "1-728-7501"
+  },
+  "gameId": 2811,
+  "address": "365 Ninth Avenue, southwest corner of W 31st",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Open lot / parking",
+  "front": {
+   "all": "No building shows east of the loft at 406 West 31st; parking against its blank wall."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00728/0042.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 728 lot 42",
+    "date": "1983-88",
+    "shows": "The open ground beside the loft",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the lot was already cleared in summer 1974: the photo is from the 1980s",
+   "No 1980s photo of this lot itself"
+  ],
+  "verdict": "should not exist",
+  "verdictWhy": "The map has stand-in 2811, 22.2 m and 6 stories. The 1980s photo of the loft next door shows open ground, and the present building dates from 1992.",
+  "grade": 1,
+  "visibility": 0.132,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-728-4",
+   "today": "1-728-69"
+  },
+  "gameId": 4096,
+  "address": "356 Tenth Avenue",
+  "name": null,
+  "built": "1900 (city tax record, not checked)",
+  "demolished": 2004,
+  "heightM": 16.5,
+  "heightSource": "city footprint record",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Narrow tenement with a shop",
+  "front": {
+   "all": "Narrow dark brick tenement: shop front with shutters and a sign, four floors of four windows, fire escape on the middle, cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00728/0004.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 728 lot 4",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "That the 16.5 m city outline is this house"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has stand-in 4096, 36.2 m and 10 stories, over this ground. The photo shows a narrow five-story house.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-728-69",
+   "today": "1-728-69"
+  },
+  "gameId": 4096,
+  "address": "358-366 Tenth Avenue, southeast corner of W 31st",
+  "name": null,
+  "built": null,
+  "demolished": 2004,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 2,
+  "footprint": null,
+  "use": "Low commercial building",
+  "front": {
+   "all": "Two-story tan brick building with a few windows upstairs, large shop windows and a garage door; a diner car stands in front on the side street."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00728/0069.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 728 lot 69",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the lot was already built in summer 1974: the photo is from the 1980s",
+   "Whether the diner beside it was already there"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has stand-in 4096, 36.2 m and 10 stories. The photo shows two stories.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ }
+]

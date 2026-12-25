@@ -1,0 +1,448 @@
+[
+ {
+  "lot": {
+   "1974": "1-732-36",
+   "today": "1-732-7501"
+  },
+  "gameId": "4359, 4360, 4361",
+  "address": "433-447 Ninth Avenue (today 441), W 34th to W 35th",
+  "name": null,
+  "built": "1962 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 39.7,
+  "heightSource": "city footprint record",
+  "storeys": null,
+  "footprint": null,
+  "use": "Large office or public service building",
+  "front": {
+   "all": "Wide pale building with continuous ribbon windows right around each floor between flat spandrel bands, stepped back toward the top; taller shop or lobby glazing at the ground."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00732/0036.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 732 lot 36",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Story count: the photo cuts off the top; the map data has 13, today's tax record 26 after later work",
+   "The occupant in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 39.7 m here, without a front of its own yet. City outline 39.7 m; no drawn front to compare.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-732-25",
+   "today": "1-732-7502"
+  },
+  "gameId": 1690,
+  "address": "419 West 34th Street, Webster Apartments",
+  "name": "Webster Apartments",
+  "built": "1922-23",
+  "demolished": null,
+  "heightM": 52.1,
+  "heightSource": "city footprint record",
+  "storeys": 14,
+  "footprint": null,
+  "use": "Residence hotel for working women",
+  "front": {
+   "all": "Red brick building in a U shape: a three-story base with pale stone trim and a columned stone entrance, above it two wings around a deep light court, regular single windows, a pilastered top two floors."
+  },
+  "sides": null,
+  "shops1974": [
+   {
+    "what": "Webster Apartments, residence for working women",
+    "year": "opened 1923, described as such in 2004",
+    "source": "Hudson Yards FGEIS"
+   }
+  ],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00732/0025.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 732 lot 25",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "No. 7 Subway Extension / Hudson Yards FGEIS, chapter 9",
+    "says": "14 stories, Parish and Schroeder, 360 bedrooms, neo-Georgian"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 52.1 m here, without a front of its own yet. Height fits 13 or 14 stories.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-732-16",
+   "today": "1-732-16"
+  },
+  "gameId": 24,
+  "address": "433 West 34th Street",
+  "name": null,
+  "built": "1930 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 67.9,
+  "heightSource": "city footprint record",
+  "storeys": 20,
+  "footprint": null,
+  "use": "Apartment house or loft",
+  "front": {
+   "all": "No 1980s photo of this lot found."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [],
+  "records": [],
+  "confidence": "D",
+  "openQuestions": [
+   "Story count is from the city tax record; front not seen"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 67.9 m here, without a front of its own yet. City outline 67.9 m.",
+  "grade": null,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-732-7",
+   "today": "1-732-7"
+  },
+  "gameId": 543,
+  "address": "455-459 West 34th Street",
+  "name": null,
+  "built": "1929 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 49.9,
+  "heightSource": "city footprint record",
+  "storeys": 16,
+  "footprint": null,
+  "use": "Apartment house",
+  "front": {
+   "all": "Tall dark brick apartment tower, many regular windows, plain flat top; entrance with an awning; a pale side wall to the east."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00732/0007.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 732 lot 7",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Story count is the tax record; about 16 rows in the blurred photo"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 49.9 m here, without a front of its own yet. City outline 49.9 m.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-732-1",
+   "today": "1-732-1"
+  },
+  "gameId": 362,
+  "address": "461-469 West 34th Street, corner of Tenth Avenue",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 1,
+  "footprint": null,
+  "use": "Gas station",
+  "front": {
+   "all": "An Amoco gas station: a flat canopy over pumps, a low kiosk, a tall round sign; open to both streets."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00732/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 732 lot 1",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the lot was already a gas station in summer 1974: the photo is from the 1980s"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has stand-in 362, 22.2 m and 6 stories. The 1980s photo shows a gas station.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-732-11",
+   "today": "1-732-11"
+  },
+  "gameId": null,
+  "address": "West 34th Street at the Dyer Avenue approach",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Lincoln Tunnel approach",
+  "front": {
+   "all": "A low parapet wall over the sunken approach; no building."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00732/0011.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 732 lot 11",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "The map has nothing here.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-732-21",
+   "today": "1-732-21"
+  },
+  "gameId": null,
+  "address": "West 34th Street at Dyer Avenue",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Roadway",
+  "front": {
+   "all": "Dyer Avenue and its traffic; no building."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00732/0021.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 732 lot 21",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "The map has nothing here.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-732-50",
+   "today": "1-732-50"
+  },
+  "gameId": 4106,
+  "address": "West 35th Street, west of the Ninth Avenue building",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Fenced yard",
+  "front": {
+   "all": "A paved yard or ball court behind a tall chain link fence and a brick wall; no building."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00732/0050.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 732 lot 50",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the lot was already cleared in summer 1974: the photo is from the 1980s"
+  ],
+  "verdict": "should not exist",
+  "verdictWhy": "The map has stand-in 4106, 18.7 m. The 1980s photo shows a fenced open yard.",
+  "grade": 1,
+  "visibility": 0.069,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-732-58",
+   "today": "1-732-58"
+  },
+  "gameId": 2971,
+  "address": "444 West 35th Street, at Dyer Avenue",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Parking lot with a billboard",
+  "front": {
+   "all": "Parking lot behind a brick wall, a parking sign and a large billboard on a pole at the corner."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "The billboard advertiser in the photo is of the 1980s.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00732/0058.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 732 lot 58",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the lot was already cleared in summer 1974: the photo is from the 1980s"
+  ],
+  "verdict": "should not exist",
+  "verdictWhy": "The map has stand-in 2971, 32.7 m and 9 stories. The photo shows parking; the present tower is from 1989.",
+  "grade": 1,
+  "visibility": 0.036,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-732-68",
+   "today": "1-732-68"
+  },
+  "gameId": "2604, 2893, 1668",
+  "address": "454-458 West 35th Street",
+  "name": null,
+  "built": "1900 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 20.0,
+  "heightSource": "city footprint record",
+  "storeys": 6,
+  "footprint": null,
+  "use": "Tenement",
+  "front": {
+   "all": "Six-story dark brick tenement with a fire escape and a plain cornice; a long side wall painted white with small windows toward the east."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00732/0068.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 732 lot 68",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 18 and 20 m here, without a front of its own yet. Six stories fit.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-732-69",
+   "today": "1-732-69"
+  },
+  "gameId": 43,
+  "address": "460 West 35th Street",
+  "name": null,
+  "built": "1940 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 8.5,
+  "heightSource": "city footprint record",
+  "storeys": 2,
+  "footprint": null,
+  "use": "Low commercial building",
+  "front": {
+   "all": "No 1980s photo found."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [],
+  "records": [],
+  "confidence": "D",
+  "openQuestions": [
+   "Story count is from the city tax record; front not seen"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 8.5 m here, without a front of its own yet. City outline 8.5 m.",
+  "grade": null,
+  "visibility": null
+ }
+]

@@ -1,0 +1,220 @@
+[
+ {
+  "lot": {
+   "1974": "1-729-7507",
+   "today": "1-729-7507"
+  },
+  "gameId": "4935, 4936, 4938, 4939, 4941, 4942, 4943, 4944, 4945, 4946, 4947, 4948, 4949, 4950",
+  "address": "450 West 33rd Street, the whole Tenth Avenue end of the block, Westyard Distribution Center",
+  "name": "Westyard Distribution Center",
+  "built": "1969 (some sources 1970)",
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 16,
+  "footprint": null,
+  "use": "Warehouse and office block built over the rail yard, with garage",
+  "front": {
+   "all": "Very large beige concrete building. Its long walls slope inward toward the top (about 20 degrees), with long horizontal bands of windows in the upright parts.",
+   "west31st": "A high, mostly blank concrete base with loading bays along W 31st and an upper part carried out over the Dyer Avenue ramp.",
+   "sign": "A vertical PARK sign in the 1980s photo."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Refaced and renamed Five Manhattan West in the 2010s.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00729/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 729 lot 1",
+    "date": "1983-88",
+    "shows": "West 31st side and loading bays",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00729/0015.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 729 lot 15",
+    "date": "1983-88",
+    "shows": "West 31st side over the ramp",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00729/0050.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 729 lot 50",
+    "date": "1983-88",
+    "shows": "Sloped wall and long face",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "No. 7 Subway Extension / Hudson Yards FGEIS, chapter 9",
+    "says": "Massive 15-story concrete building over part of the Penn Station rail yard, early 1970s"
+   },
+   {
+    "source": "https://en.wikipedia.org/wiki/5_Manhattan_West",
+    "says": "16 stories, sloped walls, opened 1969, Davis Brody"
+   },
+   {
+    "source": "https://www.skyscrapercenter.com/building/westyard-distribution-center/16306",
+    "says": "15 floors, 79.9 m"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "15 or 16 stories (not counted in the photos)",
+   "The map's tallest part is 71 m against about 80 m in the listing"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has this building as parts up to 71 m (ids 4935 to 4950), without fronts of its own yet. Sources give 15 or 16 stories and about 80 m.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-729-163",
+   "today": "1-729-163"
+  },
+  "gameId": 310,
+  "address": "424-438 West 33rd Street",
+  "name": null,
+  "built": "1912-13",
+  "demolished": null,
+  "heightM": 58.8,
+  "heightSource": "city footprint record",
+  "storeys": 12,
+  "footprint": null,
+  "use": "Printing loft building",
+  "front": {
+   "west33rd": "Tan brick loft with a two-story rusticated stone base with pilasters; piers and bays of three-light windows, recessed brick spandrels, terra cotta belt course, brackets and cornice at the top floors.",
+   "south": "Same piers and bays in common brick, facing the open rail yard.",
+   "sides": "Tall blank brick side wall with small windows only near the top; parking signs at its foot."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00729/0163.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 729 lot 163",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "No. 7 Subway Extension / Hudson Yards FGEIS, chapter 9",
+    "says": "12-story printing loft, 1912-13, Paul Hunter; stores on the ground floor"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The study says 12 stories, the city tax record 13; not countable in the photo"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 58.8 m here, without a front of its own yet. Height fits 12 or 13 stories.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-729-7502",
+   "today": "1-729-7502"
+  },
+  "gameId": "3388, 3389, 3501, 3502, 3543, 3544, 3545, 3546, 3547, 4038, 4039, 4040",
+  "address": "Ninth to Tenth Avenues, W 31st to W 33rd: the open rail cut and its edges (today lots 7502, 7504, 7505, 7506)",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Open cut with the Pennsylvania Station tracks; parking and tunnel approach ramps beside it",
+  "front": {
+   "all": "No buildings: the sunken railroad yard west of Ninth Avenue, the Dyer Avenue ramps, and ground-level parking around the loft at 424 West 33rd."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00729/0015.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 729 lot 15",
+    "date": "1983-88",
+    "shows": "Ramp along West 31st",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00729/0163.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 729 lot 163",
+    "date": "1983-88",
+    "shows": "424 West 33rd and parking",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "No. 7 Subway Extension / Hudson Yards FGEIS, chapter 9",
+    "says": "The site of the old St. Michael's church between W 31st and W 32nd just west of Ninth is the open cut; 424 West 33rd was surrounded by a parking lot"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The exact edges of the open cut, parking and any small structures in summer 1974, mainly along Ninth Avenue and W 33rd"
+  ],
+  "verdict": "should not exist",
+  "verdictWhy": "The map has stand-ins of 8 to 43 m here (3388, 3389, 3501, 3502, 3543 to 3547, 4038 to 4040). The study puts the open rail yard here and no record shows buildings.",
+  "grade": 1,
+  "visibility": 0.078,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-729-15",
+   "today": "1-729-15"
+  },
+  "gameId": null,
+  "address": "West 31st Street approach ramp along the Westyard building (today lot 15)",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Tunnel approach ramp",
+  "front": {
+   "all": "A walled roadway beside the Westyard building; no building of its own."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00729/0015.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 729 lot 15",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "The tax lot has no frontage to speak of; the roadway carries no building.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ }
+]

@@ -1,0 +1,561 @@
+[
+ {
+  "lot": {
+   "1974": "1-734-37",
+   "today": "1-734-37"
+  },
+  "gameId": "3871, 3870, 3869, 3872",
+  "address": "477-483 Ninth Avenue, southwest corner of W 37th (today 400 West 37th)",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 1,
+  "footprint": null,
+  "use": "Drive-in style fast-food restaurant with its own parking lot",
+  "front": {
+   "all": "One low story: stone-faced base, wide windows, a deep sloping shingle roof with a sign, set back from the avenue behind a driveway."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "In a 1927 photo 469 to 483 Ninth Avenue is a full row of buildings of about five stories (OldNYC 710387f).",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00734/0037.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 734 lot 37",
+    "date": "1983-88",
+    "shows": "Restaurant from Ninth Avenue",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#710387f-a",
+    "archive": "NYPL Photographic Views of New York City, shown by OldNYC",
+    "callNumber": "710387f-a",
+    "date": "1927",
+    "shows": "469 to 483 Ninth Avenue before clearing",
+    "rights": "NYPL collection; study only, rights not checked"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "When the old row came down and when the restaurant was built: if after summer 1974, the old buildings or an empty lot belong instead"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has stand-ins 3869 to 3872 with fronts, 18.7 to 39.7 m tall lofts and tenements. The 1980s photo shows a one-story restaurant.",
+  "grade": 1,
+  "visibility": 0.083,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-734-30",
+   "today": "1-734-30"
+  },
+  "gameId": null,
+  "address": "469-475 Ninth Avenue, northwest corner of W 36th",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Parking lot",
+  "front": {
+   "all": "Open lot full of parked cars."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00734/0030.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 734 lot 30",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the lot was already cleared in summer 1974: the photo is from the 1980s"
+  ],
+  "verdict": "ok",
+  "verdictWhy": "The map has nothing at the center of this lot and the 1980s photo shows parking.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-734-18",
+   "today": "1-734-18"
+  },
+  "gameId": null,
+  "address": "West 36th Street at Dyer Avenue",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Lincoln Tunnel approach",
+  "front": {
+   "all": "Roadway, ramp walls and the tunnel approach; a tall sign board at the left edge. No building."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00734/0018.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 734 lot 18",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "The map has nothing here.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-734-6",
+   "today": "1-734-6"
+  },
+  "gameId": 1806,
+  "address": "451 West 36th Street",
+  "name": null,
+  "built": "1900 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 17.5,
+  "heightSource": "city footprint record",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement",
+  "front": {
+   "all": "Five-story tan brick tenement over a raised basement, four bays, stone lintels on each window, black fire escape on the two middle bays, dark bracketed cornice with a raised center."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00734/0006.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 734 lot 6",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.5 m here, without a front of its own yet. The photo shows 5 stories.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-734-8",
+   "today": "1-734-8"
+  },
+  "gameId": 918,
+  "address": "447 West 36th Street",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 22.8,
+  "heightSource": "city footprint record",
+  "storeys": 6,
+  "footprint": null,
+  "use": "Tenement",
+  "front": {
+   "all": "Six-story dark brick tenement with round-headed windows, fire escape up the front, over a pale painted ground floor with a garage door and an awning frame."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00734/0008.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 734 lot 8",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 22.8 m here, without a front of its own yet. The photo shows 6 stories.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-734-9",
+   "today": "1-734-9"
+  },
+  "gameId": 1652,
+  "address": "445 West 36th Street",
+  "name": null,
+  "built": "1900 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 18.5,
+  "heightSource": "city footprint record",
+  "storeys": 6,
+  "footprint": null,
+  "use": "Tenement",
+  "front": {
+   "all": "Six-story pale painted tenement, four bays, fire escape on the middle, plain dark cornice, ground floor windows and door."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00734/0009.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 734 lot 9",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 18.5 m here, without a front of its own yet. The photo shows 6 stories.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-734-13",
+   "today": "1-734-13"
+  },
+  "gameId": 2714,
+  "address": "437 West 36th Street",
+  "name": null,
+  "built": "1900 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 19.0,
+  "heightSource": "city footprint record",
+  "storeys": 6,
+  "footprint": null,
+  "use": "Tenement",
+  "front": {
+   "all": "Six-story tenement: pale painted two lowest floors, gray brown brick above, four bays, fire escape on the two middle bays, heavy bracketed cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00734/0013.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 734 lot 13",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 19.0 m here, without a front of its own yet. The photo shows 6 stories.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-734-7",
+   "today": "1-734-7"
+  },
+  "gameId": 742,
+  "address": "449 West 36th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 1,
+  "footprint": null,
+  "use": "Garage",
+  "front": {
+   "all": "One tall story: pale painted front with a large roll-down door, two narrow tall windows and a small door; flat top. A tall party wall behind."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00734/0007.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 734 lot 7",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 4.7 m here, without a front of its own yet. The photo shows a one-story garage with a tall front, perhaps a little higher than 4.7 m.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-734-10",
+   "today": "1-734-10"
+  },
+  "gameId": 4105,
+  "address": "439-443 West 36th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": 2023,
+  "heightM": 7.6,
+  "heightSource": "city footprint record",
+  "storeys": 2,
+  "footprint": null,
+  "use": "Garage or stable building",
+  "front": {
+   "all": "Wide two-story dark brick building: a row of square windows above several garage doors, plain low parapet, a small hanging sign."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00734/0010.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 734 lot 10",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has stand-in 4105, 15.2 m and 4 stories. The photo and the city footprint record (7.6 m) show a two-story building.",
+  "grade": 1,
+  "visibility": 0.001,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-734-52",
+   "today": "1-734-52"
+  },
+  "gameId": 4103,
+  "address": "432 West 37th Street",
+  "name": null,
+  "built": null,
+  "demolished": 2024,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Garage and workshop building",
+  "front": {
+   "all": "Four-story tan brick: two wide garage doors and two small doors on the ground floor, three floors of four windows with stone sills, plain parapet raised at the east end."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "A Thomas Garage sign hung on it in the 1930 photo.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00734/0052.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 734 lot 52",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712434f-a",
+    "archive": "NYPL Photographic Views of New York City, shown by OldNYC",
+    "callNumber": "712434f-a",
+    "date": "1930",
+    "shows": "432 to 456 West 37th",
+    "rights": "NYPL collection; study only, rights not checked"
+   }
+  ],
+  "records": [],
+  "confidence": "B",
+  "openQuestions": [
+   "Which of the city outlines on this lot (8.8 m or 21.3 m) is this building"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has stand-in 4103, 18.7 m and 5 stories, a tenement. Photos of 1930 and the 1980s show a four-story tan brick garage building.",
+  "grade": 1,
+  "visibility": 0.059
+ },
+ {
+  "lot": {
+   "1974": "1-734-55",
+   "today": "1-734-52"
+  },
+  "gameId": 4103,
+  "address": "434-436 West 37th Street",
+  "name": null,
+  "built": null,
+  "demolished": 2024,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Former police station, listed as the New York County Jail in 1930",
+  "front": {
+   "all": "Stone or brick institutional front with a wide center gable above the cornice, tall windows in several bays and an arched door."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00734/0055.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 734 lot 55",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712434f-a",
+    "archive": "NYPL Photographic Views of New York City, shown by OldNYC",
+    "callNumber": "712434f-a",
+    "date": "1930",
+    "shows": "The gabled front, beside the Underhill Building",
+    "rights": "NYPL collection; study only, rights not checked"
+   }
+  ],
+  "records": [],
+  "confidence": "B",
+  "openQuestions": [
+   "Its use in 1974",
+   "Whether it is four or five stories: a truck hides the ground floor in the 1980s photo"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has stand-in 4103, a plain 18.7 m tenement, on part of this ground. Photos of 1930 and the 1980s show a gabled former police station.",
+  "grade": 1,
+  "visibility": 0.059
+ },
+ {
+  "lot": {
+   "1974": "1-734-7501",
+   "today": "1-734-7501"
+  },
+  "gameId": 1540,
+  "address": "438-448 West 37th Street, Underhill Building",
+  "name": "Underhill Building",
+  "built": "1915 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 57,
+  "heightSource": "city footprint record",
+  "storeys": 13,
+  "footprint": null,
+  "use": "Loft building",
+  "front": {
+   "all": "Tall pale brick loft building, many bays of windows in a regular grid, an arched entrance and a taller ground floor. Seen only at an angle in the 1980s photo of number 436."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00734/0055.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 734 lot 55",
+    "date": "1983-88",
+    "shows": "East end and entrance, at the right edge",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712434f-a",
+    "archive": "NYPL Photographic Views of New York City, shown by OldNYC",
+    "callNumber": "712434f-a",
+    "date": "1930",
+    "shows": "The building behind 434-436",
+    "rights": "NYPL collection; study only, rights not checked"
+   }
+  ],
+  "records": [],
+  "confidence": "B",
+  "openQuestions": [
+   "Story count is from the city tax record (the 1930 text says 12)",
+   "Front detail and color need a better photo"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 57 m here, without a front of its own yet. Height fits a tall loft.",
+  "grade": null,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-734-6",
+   "today": "1-734-7502"
+  },
+  "gameId": null,
+  "address": "450 West 37th Street",
+  "name": null,
+  "built": null,
+  "demolished": 2001,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": null,
+  "footprint": null,
+  "use": "Unknown",
+  "front": {
+   "all": "No photo found."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [],
+  "records": [
+   {
+    "source": "city footprint record",
+    "says": "Building on this ground, about 709 square meters, demolished 2001"
+   }
+  ],
+  "confidence": "D",
+  "openQuestions": [
+   "What stood here: height, use and date",
+   "Whether it already stood in 1974"
+  ],
+  "verdict": "missing",
+  "verdictWhy": "The city records have a building of about 709 square meters here until 2001 (height not recorded); the map has nothing.",
+  "grade": 1,
+  "visibility": null
+ }
+]

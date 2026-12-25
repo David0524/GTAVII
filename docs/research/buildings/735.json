@@ -1,0 +1,768 @@
+[
+ {
+  "lot": {
+   "1974": "1-735-31",
+   "today": "1-735-31"
+  },
+  "gameId": "188, 264",
+  "address": "485 Ninth Avenue, the two northern buildings toward W 38th",
+  "name": null,
+  "built": "1900 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 16.8,
+  "heightSource": "city footprint record",
+  "storeys": null,
+  "footprint": null,
+  "use": "Tenements over shops",
+  "front": {
+   "all": "No 1980s photo found. The map's fronts show four floors."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [],
+  "records": [
+   {
+    "source": "city footprint record",
+    "says": "Two buildings of 16.8 m, still standing"
+   }
+  ],
+  "confidence": "D",
+  "openQuestions": [
+   "Story count: the tax record says 5, the map fronts have 4; not countable without a photo"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has fronts 188 and 264 here, 16.8 m, matching the city outlines. No photo to compare them with.",
+  "grade": null,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-735-31",
+   "today": "1-735-31"
+  },
+  "gameId": null,
+  "address": "485 Ninth Avenue, northwest corner of W 37th (four buildings demolished 2016)",
+  "name": null,
+  "built": "1900 (city tax record, not checked)",
+  "demolished": 2016,
+  "heightM": 16.8,
+  "heightSource": "city footprint record",
+  "storeys": null,
+  "footprint": null,
+  "use": "Tenements",
+  "front": {
+   "all": "No 1980s photo found."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [],
+  "records": [
+   {
+    "source": "city footprint record",
+    "says": "Four buildings of 16.8 m, about 111, 112, 88 and 88 square meters, x -1190 to -1170, z -1182 to -1159, demolished 2016"
+   }
+  ],
+  "confidence": "D",
+  "openQuestions": [
+   "Story count and fronts"
+  ],
+  "verdict": "missing",
+  "verdictWhy": "The city records have four buildings of 16.8 m here until 2016, standing in 1974; the map has nothing.",
+  "grade": 1,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-735-30",
+   "today": "1-735-31"
+  },
+  "gameId": null,
+  "address": "407 West 37th Street (house number partly covered on the caption)",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement with shops",
+  "front": {
+   "all": "Five-story gray brown brick tenement: a ground floor with closed roll-down gates, four floors above, fire escape on the front, dark cornice; a bare side wall on the east."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00735/0030.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 735 lot 30",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "The exact position and house number",
+   "Which of today's lots it falls in"
+  ],
+  "verdict": "missing",
+  "verdictWhy": "The 1980s photo shows a five-story tenement west of the Ninth Avenue corner; the map has nothing near it.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-735-22",
+   "today": "1-735-22"
+  },
+  "gameId": null,
+  "address": "409-421 West 37th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Lincoln Tunnel approach",
+  "front": {
+   "all": "Roadway and a long low wall; no building."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00735/0022.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 735 lot 22",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "The map has nothing here.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-735-18",
+   "today": "1-735-18"
+  },
+  "gameId": null,
+  "address": "West 37th Street (today's lot 18)",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "No building at the street line",
+  "front": {
+   "all": "A long dark sloping wall with pale stripes and timber in the foreground; it reads as a ramp or retaining wall."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00735/0018.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 735 lot 18",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "What the dark structure is: the photo is unclear"
+  ],
+  "verdict": "ok",
+  "verdictWhy": "The map has nothing here.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-735-17",
+   "today": "1-735-17"
+  },
+  "gameId": 3969,
+  "address": "About 431 West 37th Street",
+  "name": null,
+  "built": null,
+  "demolished": 2008,
+  "heightM": 14.9,
+  "heightSource": "city footprint record",
+  "storeys": 3,
+  "footprint": null,
+  "use": "Loft or warehouse with a loading door",
+  "front": {
+   "all": "Three-story brick building: a ground floor loading door under a small hood, two upper floors of four windows, plain cornice, a long bare side wall to the west."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00735/0017.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 735 lot 17",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has stand-in 3969, 4.7 m and 1 story, on this ground. The photo shows three stories; the city record gives 14.9 m.",
+  "grade": 1,
+  "visibility": 0.005,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-735-13",
+   "today": "1-735-17"
+  },
+  "gameId": "3968, 3969",
+  "address": "433-439 West 37th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Parking lot",
+  "front": {
+   "all": "Fenced parking lot running back toward W 38th, between party walls."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00735/0013.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 735 lot 13",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the lot was already cleared in summer 1974: the photo is from the 1980s"
+  ],
+  "verdict": "should not exist",
+  "verdictWhy": "The map has stand-ins 3968 (18.7 m) and 3969 here. The 1980s photo shows parking.",
+  "grade": 1,
+  "visibility": 0.033,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-735-12",
+   "today": "1-735-7501"
+  },
+  "gameId": 886,
+  "address": "441 West 37th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 2,
+  "footprint": null,
+  "use": "Auto repair shop",
+  "front": {
+   "all": "Two-story commercial front: a plain parapet band, a second floor with wide dark openings, a long repair sign over the ground floor doors."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00735/0012.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 735 lot 12",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "The city record on today's lot (36.6 m) does not match the 1980s photo; likely the newer building"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has stand-in 886, 50.2 m and 14 stories. The 1980s photo shows a two-story auto repair building.",
+  "grade": 1,
+  "visibility": 0.026,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-735-8",
+   "today": "1-735-8"
+  },
+  "gameId": 2226,
+  "address": "449 West 37th Street",
+  "name": null,
+  "built": "1900 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 16.7,
+  "heightSource": "city footprint record",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement",
+  "front": {
+   "all": "Five-story brick tenement, pale painted ground floor with tall windows and a stoop, fire escape balconies on every upper floor."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00735/0008.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 735 lot 8",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 16.7 m here, without a front of its own yet. The photo shows 5 stories.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-735-9",
+   "today": "1-735-9"
+  },
+  "gameId": 1143,
+  "address": "447 West 37th Street",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 17.3,
+  "heightSource": "city footprint record",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement",
+  "front": {
+   "all": "Five-story brick tenement, the twin of 449: pale ground floor with a center door and stoop, fire escapes above."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00735/0009.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 735 lot 9",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.3 m here, without a front of its own yet. The photo shows 5 stories.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-735-10",
+   "today": "1-735-10"
+  },
+  "gameId": 2179,
+  "address": "445 West 37th Street",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 16.7,
+  "heightSource": "city footprint record",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement",
+  "front": {
+   "all": "Five-story brick tenement, four bays, wide fire escape balconies on floors 2 to 5, door up a short stoop."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00735/0010.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 735 lot 10",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 16.7 m here, without a front of its own yet. The photo shows 5 stories.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-735-11",
+   "today": "1-735-11"
+  },
+  "gameId": 2057,
+  "address": "443 West 37th Street",
+  "name": null,
+  "built": "1900 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 14.6,
+  "heightSource": "city footprint record",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement",
+  "front": {
+   "all": "Four floors of dark brick over a raised basement, high stoop to the door, four bays, fire escape on the right half, bracketed cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00735/0011.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 735 lot 11",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Five stories counts the raised basement; the tax record says 4"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 14.6 m here, without a front of its own yet. Height fits five floors counting the raised basement.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-735-57",
+   "today": "1-735-57"
+  },
+  "gameId": 1353,
+  "address": "432 West 38th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 14.8,
+  "heightSource": "city footprint record",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement",
+  "front": {
+   "all": "Five-story red brick tenement, four bays with dark lintels, fire escape up the middle, painted ground floor, dark cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00735/0057.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 735 lot 57",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 14.8 m here, without a front of its own yet. The photo shows 5 stories.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-735-58",
+   "today": "1-735-58"
+  },
+  "gameId": 2622,
+  "address": "434 West 38th Street",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 15.2,
+  "heightSource": "city footprint record",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement",
+  "front": {
+   "all": "Five-story pale gray tenement, four bays, fire escape on the right, ground floor with two shop windows and a door, bracketed cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00735/0058.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 735 lot 58",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 15.2 m here, without a front of its own yet. The photo shows 5 stories.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-735-59",
+   "today": "1-735-59"
+  },
+  "gameId": 4112,
+  "address": "436 West 38th Street",
+  "name": null,
+  "built": null,
+  "demolished": 2013,
+  "heightM": 7.3,
+  "heightSource": "city footprint record",
+  "storeys": 3,
+  "footprint": null,
+  "use": "Small tenement",
+  "front": {
+   "all": "Three-story yellow gray brick house: two upper floors of three windows, a heavy old cornice, a painted ground floor with two doors."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00735/0059.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 735 lot 59",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "The city outline height (7.3 m) is low for three stories"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has stand-in 4112, 36.2 m and 10 stories. The 1980s photo shows three stories.",
+  "grade": 1,
+  "visibility": 0.014,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-735-60",
+   "today": "1-735-60"
+  },
+  "gameId": 4104,
+  "address": "438 West 38th Street",
+  "name": null,
+  "built": null,
+  "demolished": 2013,
+  "heightM": 16.2,
+  "heightSource": "city footprint record",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement",
+  "front": {
+   "all": "Five-story red brick tenement, fire escape up the middle, dark cornice, ground floor painted over."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00735/0060.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 735 lot 60",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has stand-in 4104, 29.2 m and 8 stories. The photo shows five stories; the city record gives 16.2 m.",
+  "grade": 1,
+  "visibility": 0.003,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-735-61",
+   "today": "1-735-61"
+  },
+  "gameId": 3062,
+  "address": "440-442 West 38th Street",
+  "name": null,
+  "built": "1936 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 15.3,
+  "heightSource": "city footprint record",
+  "storeys": 2,
+  "footprint": null,
+  "use": "Firehouse",
+  "front": {
+   "all": "Gray brick firehouse with stepped vertical piers rising above the roof line, a wide upper floor of six windows, two red-framed engine doors with carved lettering over them, a flagpole."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00735/0061.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 735 lot 61",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 15.3 m here, without a front of its own yet. Two tall stories.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-735-63",
+   "today": "1-735-63"
+  },
+  "gameId": 2718,
+  "address": "446 West 38th Street",
+  "name": null,
+  "built": "1900 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 29.6,
+  "heightSource": "city footprint record",
+  "storeys": 6,
+  "footprint": null,
+  "use": "Tenement",
+  "front": {
+   "all": "Narrow red brick tenement with arched windows, fire escape, a tall ornamented cornice with a small center gable, white painted ground floor with an arched door."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00735/0063.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 735 lot 63",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Story count: 5 or 6 in the blurred photo, the tax record says 7"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 29.6 m here, without a front of its own yet. The photo seems to show fewer floors than 29.6 m suggests (about six).",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-735-7502",
+   "today": "1-735-7502"
+  },
+  "gameId": 4079,
+  "address": "402 West 38th Street, southwest corner of Ninth Avenue",
+  "name": null,
+  "built": null,
+  "demolished": 2017,
+  "heightM": 16.8,
+  "heightSource": "city footprint record",
+  "storeys": null,
+  "footprint": null,
+  "use": "Unknown; tenement at the avenue",
+  "front": {
+   "all": "No 1980s photo found."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [],
+  "records": [
+   {
+    "source": "city footprint record",
+    "says": "One building of 16.8 m, about 92 square meters, demolished 2017"
+   }
+  ],
+  "confidence": "D",
+  "openQuestions": [
+   "What covered the rest of this lot in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a front (4079, 18.7 m) here. The city records have a 16.8 m building on part of the ground until 2017; no photo to compare.",
+  "grade": null,
+  "visibility": 0.108
+ }
+]
