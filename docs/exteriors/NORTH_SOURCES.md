@@ -191,3 +191,6 @@ Outlines of 1974 that replace the map's own are in `src/shared/chunkFormat.ts` (
 | 1514-1530 Broadway (1440) | 997.json, 80snyc.bdon.org/photos/1/00997/0001.jpg | cream panels, big dark letters, dark band | that the panels were up in 1974 |
 | 229 W 42nd (3839) | 1014.json, 80snyc.bdon.org/photos/1/01014/0017.jpg | white terracotta, 21.3 m, five windows a floor, balustrade | carving simplified |
 New ids follow building research's numbers (920xxx west, 900xxx east).
+
+### W 45th to W 46th, Broadway to the Piccadilly (1017.json; past the player's line)
+Known: the block-long billboard over both Broadway houses with shop signs under it and a marquee at W 46th (photograph of 1978); brick fronts with three tall windows (Bijou, Morosco), the glazed diamond wall at 210 W 46th, the pale flats beside it. Guessed: what the billboard showed in 1974, all of the Piccadilly's tower (no picture found), widths.

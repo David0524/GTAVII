@@ -5,9 +5,10 @@
  */
 import { facesFromRing, type BuildingSpec } from './facade';
 import { ROW_FRONTS } from './rowFronts';
+import { FOOTBRIDGE } from './footbridge';
 import { MET_NORTH } from './metlife';
 import { AREA_BUILDINGS, AREA_GROUPS } from './areas';
-import { rowSpec, type RowPrev } from './rowKit';
+import { ENAMEL, rowSpec, type RowPrev } from './rowKit';
 import { LOT_RING } from './lot';
 
 export const HERO_BUILDINGS: Record<string, BuildingSpec> = {
@@ -122,22 +123,21 @@ HERO_BUILDINGS.f200 = {
   ],
 };
 
-/** 1107 Broadway (Toy Center North; the block between 24th and 25th west of Broadway), game id 4354, LiDAR 68 m.
- *  Outside the eight, a MASSING pass only (oversight: it frames the canonical wedge shot): limestone base, a smooth
- *  limestone shaft with piers, an arcaded top and cornice. Facade grammar PLAUSIBLE; street fronts only. */
+/** 1107 Broadway (Toy Center North; the block between 24th and 25th west of Broadway), game ids 4354 and 4355. After the city's photograph of about 1985
+ *  (docs/research 826): a light, nearly white block of 16 storeys, 66.4 m, regular windows in flat walls, a plain flat top without a cornice, wide show
+ *  windows between broad piers on the second and third storeys. The eight storeys over it are of 2012 to 2015. */
 HERO_BUILDINGS.b1107 = {
   id: 'b1107', name: '1107 Broadway', address: '1107 Broadway', gameId: 4354,
   bbox: [-106.4, -51, -169.3, -126.5], collapse: 'faces', minLod: 1,
+  tint: { limestone: [1.42, 1.44, 1.44], limestone_smooth: [1.42, 1.44, 1.44] },
   floors: [
-    { kind: 'shop', h: 5.0, mat: 'limestone', courseAbove: 0.3 },
-    { kind: 'paired', h: 4.0, mat: 'limestone', w: 1.0, sill: 0.8, head: 3.2, courseAbove: 0.4, trim: 'limestone_smooth' },
-    ...Array.from({ length: 13 }, (_, i) => ({ kind: 'paired' as const, h: 3.8, mat: 'limestone_smooth' as const, w: 0.95, sill: 0.75, head: 3.05, ...(i === 12 ? { courseAbove: 0.35 } : {}) })),
-    { kind: 'arched', h: 4.0, mat: 'limestone_smooth', w: 1.3, sill: 0.7, head: 3.5 },
-    { kind: 'single', h: 3.4, mat: 'limestone_smooth', w: 0.85, sill: 0.8, head: 2.6 },
+    { kind: 'shop', h: 5.0, mat: 'limestone_smooth', courseAbove: 0.3, trim: 'limestone_smooth' },
+    { kind: 'triple', h: 4.3, mat: 'limestone_smooth', trim: 'limestone_smooth', surround: false, w: 0.9, sill: 0.6, head: 3.7 },
+    { kind: 'triple', h: 4.3, mat: 'limestone_smooth', trim: 'limestone_smooth', surround: false, w: 0.9, sill: 0.6, head: 3.6, courseAbove: 0.3 },
+    ...Array.from({ length: 13 }, () => ({ kind: 'paired' as const, h: 4.0, mat: 'limestone_smooth' as const, trim: 'limestone_smooth' as const, surround: false, w: 1.15, sill: 0.95, head: 3.2 })),
   ],
-  cornice: { h: 2.0, proj: 1.0, frieze: 'limestone_smooth', corbel: 'limestone_smooth', cap: 'stone' },
-  roofH: 67.8, reveal: 0.24,
-  piers: { fromFloor: 2, toFloor: 14, mat: 'limestone_smooth', w: 0.36, proj: 0.08 },
+  cornice: { h: 0.8, proj: 0.1, frieze: 'limestone_smooth', corbel: 'limestone_smooth', cap: 'limestone_smooth' },
+  roofH: 66.4, reveal: 0.24,
   faces: [
     { a: [-106.32, -126.49], b: [-54.16, -126.52], kind: 'street', bay: 3.7, margin: 0.9 },
     { a: [-54.16, -126.52], b: [-51.0, -131.47], kind: 'street', bay: 2.8, margin: 0.4 },
@@ -145,6 +145,7 @@ HERO_BUILDINGS.b1107 = {
     { a: [-67.06, -169.3], b: [-99.66, -169.28], kind: 'street', bay: 3.7, margin: 0.9 },
   ],
 };
+HERO_BUILDINGS.bridge24 = FOOTBRIDGE;
 
 /** The five-storey walk-up west of the Western Union on 23rd St (game id 669; 1859 by PLUTO, 21 m LiDAR), in frame on the
  *  slice's key views (oversight 17 Dec: the generic shell beside the heroes broke the bar). No period photo of this lot is
@@ -192,6 +193,9 @@ for (const ids of Object.values(ROWS)) {
   for (const id of ids) { const f = ROW_FRONTS.find((q) => q.id === id)!; const r = rowSpec(f, prev); prev = r; HERO_BUILDINGS[r.spec.id] = r.spec; }
 }
 
+// every shop of the big corner buildings paints its own front (they all shared one dark green, with the same chips)
+for (const [id, order] of [['wu186', [0, 5, 2, 4]], ['flatiron', [3, 4, 5, 0, 2]], ['f200', [0, 2, 3, 5, 4, 1]], ['b1107', [4, 0, 5, 3]]] as [string, number[]][]) HERO_BUILDINGS[id].enamels = order.map((i) => ENAMEL[i]);
+
 /** The 1966 fire site: an empty lot in 1974 (lot.ts). The stand-in building's drawn shell is cut by its footprint box */
 HERO_BUILDINGS.lot2814 = { id: 'lot2814', name: 'E 23rd St fire site', address: '', gameId: 2814, bbox: [47.1, 95.2, -15.1, 15.36], floors: [{ kind: 'single', h: 0.1 }], cornice: { h: 0, proj: 0 }, roofH: 0.1, reveal: 0, faces: [], roof: LOT_RING.slice(0, -1), lot: 'firesite' };
 
@@ -202,8 +206,11 @@ const landmark = (id: string, name: string, address: string, gameId: number, b: 
   HERO_BUILDINGS[id] = { id, name, address, gameId, bbox: b, floors: [{ kind: 'single', h: 0.1 }], cornice: { h: 0, proj: 0 }, roofH: Math.max(...mass!.masses.map((m) => m.h)), reveal: 0, faces: [], roof: rect(...b), mass };
 };
 landmark('metnorth', 'Megapolitan Life, north building', '11 Madison Avenue', 4693, [148.5, 277, -184.6, -125.2], { storey: 3.9, bay: 3.3, seed: 11, masses: MET_NORTH.map(([h, ring]) => ({ h, ring, kind: 'deco' })) });
-landmark('metsouth', 'Megapolitan Life Tower and south building', '1 Madison Avenue', 4211, [148.7, 278.3, -106.8, -46.4], { storey: 3.95, bay: 3.5, seed: 5, masses: [
-  { h: 52, kind: 'office', ring: [[149, -83.9], [174.7, -84.1], [174.5, -106.6], [277.9, -106.6], [278.1, -46.7], [149.2, -46.5]] },
+landmark('metsouth', 'Megapolitan Life Tower and south building', '1 Madison Avenue', 4211, [148.7, 278.3, -106.8, -46.4], { storey: 3.26, bay: 3.5, seed: 5, masses: [
+  // the south block of the 1950s: 14 storeys, 45.7 m, in three steps (research 853; the outlines of the steps are the map's, tools/exteriors/mapHeights.ts)
+  { h: 35.9, kind: 'office', ring: [[149, -83.9], [174.7, -84.1], [174.5, -106.6], [277.9, -106.6], [278.1, -46.7], [149.2, -46.5]] },
+  { h: 39.15, kind: 'office', ring: [[149, -83.9], [174.7, -84.1], [174.5, -100.1], [251.5, -100.5], [251.4, -106.6], [277.9, -106.6], [278.1, -46.7], [248.8, -46.6], [248.8, -51.6], [178.4, -51.3], [178.4, -46.6], [149.2, -46.5]] },
+  { h: 45.7, kind: 'office', ring: [[174.95, -57.45], [272.37, -57.6], [272.34, -77.76], [268.18, -77.75], [267.75, -91.68], [245.5, -91.66], [245.48, -98.98], [174.7, -98.71]] },
   { h: 142, kind: 'campanile', storey: 3.75, bay: 2.65, ring: [[174.5, -106.6], [174.7, -84.1], [149, -83.9], [148.8, -106.4]] },
 ] });
 landmark('mad41', '41 Madison Avenue', '41 Madison Avenue', 4223, [154.3, 211.1, -252.7, -233.5], { storey: 4.1, bay: 1.55, seed: 41, masses: [{ h: 170, kind: 'curtain', ring: [[154.6, -252.4], [210.8, -252.5], [210.9, -233.7], [154.6, -233.6]] }, { h: 176, kind: 'curtain', ring: [[166, -249.5], [198, -249.5], [198, -236.5], [166, -236.5]] }] });
@@ -213,7 +220,7 @@ Object.assign(HERO_BUILDINGS, AREA_BUILDINGS);
 
 /** Buildings installed together (one shell collapse, one base height). The prow shop (FLAT_CC) waits for its own
  *  footprint pass: with the nose override the tower now covers the lot's tip. */
-export const HERO_GROUPS: Record<string, string[]> = { wu186: ['wu186'], flatiron: ['flatiron', 'flatiron_ph'], f200: ['f200'], b1107: ['b1107'], w23_669: ['w23_669'], lot2814: ['lot2814'], metnorth: ['metnorth'], metsouth: ['metsouth'], mad41: ['mad41'], ...Object.fromEntries(Object.entries(ROWS).map(([k, ids]) => [k, ids.map((id) => `row${id}`)])), ...AREA_GROUPS };
+export const HERO_GROUPS: Record<string, string[]> = { wu186: ['wu186'], flatiron: ['flatiron', 'flatiron_ph'], f200: ['f200'], b1107: ['b1107', 'bridge24'], w23_669: ['w23_669'], lot2814: ['lot2814'], metnorth: ['metnorth'], metsouth: ['metsouth'], mad41: ['mad41'], ...Object.fromEntries(Object.entries(ROWS).map(([k, ids]) => [k, ids.map((id) => `row${id}`)])), ...AREA_GROUPS };
 void FLAT_CC;
 
 /** LiDAR shell height (m above the road) of each replaced building, to find its base from the streamed shell. */

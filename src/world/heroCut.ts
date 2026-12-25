@@ -8,11 +8,12 @@
  * Rects are world-space AABBs [x0, x1, z0, z1]; a triangle is cut when all three corners are inside one rect.
  */
 import type { ChunkMeshes, MeshArrays } from './meshBuilder';
+import { CHUNK_SIZE } from '../shared/geo';
 
 export type Rect = [number, number, number, number];
 /** an outline of any shape (x, z, x, z …) whose whole shell goes, walls and roofs, up to height h */
 export interface CutPoly { ring: number[]; h: number }
-export interface HeroCut { id: string; rects: Rect[]; detailRects: Rect[]; polys?: CutPoly[] }
+export interface HeroCut { id: string; rects: Rect[]; detailRects: Rect[]; polys?: CutPoly[]; /** a hero past the modelled city, which touches no chunk: it belongs to the chunk round this point (BuildingSpec.host) */ host?: [number, number] }
 /** the shell triangles a cut removed, for physics only */
 export interface CutShell { position: Float32Array; index: Uint32Array }
 
@@ -80,7 +81,7 @@ export function applyHeroCuts(mesh: ChunkMeshes, cuts: HeroCut[], ox: number, oz
   // only the cuts that touch this chunk's box (the chunk meshes are chunk-local, roughly within +-chunkSize/2)
   const bb = (m: MeshArrays) => { let x0 = S2, x1 = -S2, z0 = S2, z1 = -S2; for (let k = 0; k < m.position.length; k += 3) { const x = m.position[k], z = m.position[k + 2]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (z < z0) z0 = z; if (z > z1) z1 = z; } return [x0, x1, z0, z1] as Rect; };
   const box = bb(mesh.buildings), hits = (r: Rect) => r[1] > box[0] && r[0] < box[1] && r[3] > box[2] && r[2] < box[3];
-  const mine = cuts.filter((c) => c.rects.some((r) => hits(local(r))) || c.detailRects.some((r) => hits(local(r))));
+  const mine = cuts.filter((c) => (c.host && Math.abs(c.host[0] - ox) < CHUNK_SIZE / 2 && Math.abs(c.host[1] - oz) < CHUNK_SIZE / 2) || c.rects.some((r) => hits(local(r))) || c.detailRects.some((r) => hits(local(r))));
   if (!mine.length) return { heroes: [], shell: null };
   const rects = mine.flatMap((c) => c.rects.map(local)), detailRects = mine.flatMap((c) => c.detailRects.map(local));
   const c = cutPolys(mesh.buildings, mine.flatMap((q) => (q.polys ?? []).map((p) => ({ h: p.h, ring: p.ring.map((v, i) => v - (i % 2 ? oz : ox)) }))));

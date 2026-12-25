@@ -39,8 +39,10 @@ const chunkOf = (gameId: number, [x0, x1, z0, z1]: number[]) => {
   return null;
 };
 /** new buildings on lots the map has empty (docs/exteriors/north_massing.json, "new"): no record and no shell to cut */
-const NEW = new Map(['north_massing', 'timessq_massing'].flatMap((f) => (JSON.parse(fs.readFileSync(`docs/exteriors/${f}.json`, 'utf8')) as { buildings: { building: number; new?: boolean; replaces?: number[] }[] }).buildings).filter((b) => b.new).map((b) => [b.building, b.replaces ?? []] as [number, number[]])); // (and the old stand-ins it takes the place of, which another front of the block cuts away)
+const NEW = new Set(['north_massing', 'timessq_massing'].flatMap((f) => (JSON.parse(fs.existsSync(`docs/exteriors/${f}.json`) ? fs.readFileSync(`docs/exteriors/${f}.json`, 'utf8') : '{"buildings":[]}') as { buildings: { building: number; new?: boolean }[] }).buildings).filter((b) => b.new).map((b) => b.building));
 const inRing = (r: ArrayLike<number>, x: number, z: number) => { let c = false; for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) if (r[i + 1] > z !== r[j + 1] > z && x < ((r[j] - r[i]) * (z - r[i + 1])) / (r[j + 1] - r[i + 1]) + r[i]) c = !c; return c; };
+/** masses whose shell goes as a whole: held to the full count */
+const WHOLE = new Set(['metnorth', 'metsouth', 'mad41']);
 /** fronts on a slope, seated level with the street their doors are on instead of on the outline's mean: checked against that sidewalk, in the
  *  middle of the face named here (the street slopes along it) */
 const SEATED: Record<string, [[number, number], [number, number]]> = {
@@ -53,7 +55,7 @@ for (const [id, parts] of Object.entries(HERO_GROUPS)) for (const part of parts.
     const x = (spec.bbox[0] + spec.bbox[1]) / 2, z = (spec.bbox[2] + spec.bbox[3]) / 2;
     if (!inModelled(x, z)) { assert.ok(onTimesSquare(x, z, 1, 1), `${part}: past the modelled city, the made-up blocks keep off its ground`); return; } // (Fringe.ts)
     const c = chunkAt(x, z);
-    assert.ok(!c.data.buildings.some((b) => b.id === spec.gameId || inRing(b.rings[0], x - c.ox, z - c.oz) && !(NEW.get(spec.gameId)!.includes(b.id) && Object.values(HERO_BUILDINGS).some((h) => h.gameId === b.id && h.cut))), `${part}: its lot is empty in the map`); return;
+    assert.ok(!c.data.buildings.some((b) => b.id === spec.gameId || inRing(b.rings[0], x - c.ox, z - c.oz)), `${part}: its lot is empty in the map`); return;
   }
   if (!spec.faces.length && parts[0] !== part) return; // a sign hung on another building's front: nothing of its own to cut
   const at = chunkOf(spec.gameId, spec.seat ? boxOf(spec.seat) : spec.bbox); // (one face of a block-wide store: its record lies with the whole outline)
@@ -66,7 +68,7 @@ for (const [id, parts] of Object.entries(HERO_GROUPS)) for (const part of parts.
   assert.deepEqual(r.heroes, [id]);
   // (a side of a building whose main group cuts the whole shell by its outline finds little left to cut)
   const outlined = Object.entries(HERO_GROUPS).some(([o, ps]) => o !== id && ps.some((q) => HERO_BUILDINGS[q].cut && HERO_BUILDINGS[q].gameId === spec.gameId));
-  assert.ok(outlined || r.shell && tris(r.shell) >= (spec.mass ? 2 /* (its steps and set-back towers are not walls of the shell; heroShellLeft.test.ts looks for what is left) */ : spec.collapse === 'faces' ? 2 * spec.faces.length : 20), `${id}: cut shell ${r.shell ? tris(r.shell) : 0} tris`); // 'faces': the street walls only, one quad each at least
+  assert.ok(outlined || r.shell && tris(r.shell) >= (spec.mass && !WHOLE.has(part) ? 2 /* (its steps and set-back towers are not walls of the shell; heroShellLeft.test.ts looks for what is left) */ : spec.collapse === 'faces' ? 2 * spec.faces.length : 20), `${id}: cut shell ${r.shell ? tris(r.shell) : 0} tris`); // 'faces': the street walls only, one quad each at least
   assert.equal(tris(plain.buildings) - tris(m.buildings), r.shell ? tris(r.shell) : 0, 'every cut building triangle goes to physics');
   assert.equal(tris(m.buildingsLod1), tris(plain.buildingsLod1), 'the lod1 shell (the far LOD) is untouched');
   // nothing of the cut shell is left inside the rects (all three corners inside)

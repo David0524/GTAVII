@@ -1,6 +1,9 @@
 import { RoomPeople, ROOM_PEOPLE } from './characters/render/roomPeople';
 import { personLight } from './interiors/runtime/peopleLight';
 let roomPeople: RoomPeople | null = null;
+import { HERO_BUILDINGS, HERO_GROUPS } from './world/exteriors/buildings';
+import { NearEscapes } from './world/exteriors/escapeParts';
+import { AirShot } from './world/AirShot';
 import { charactersActors } from './cinematics/charactersActors';
 import * as THREE from 'three/webgpu';
 import './ui/theme.css';
@@ -54,7 +57,7 @@ const TRIGGER_FILES = Object.values(import.meta.glob('/content/triggers/*.json',
 import { nearestRest, isHome, CANT_REST, hoursUntil, bindSkips, fadeThrough, type RestSpot } from './engine/Rest';
 import { castEntries, speakerName } from './cinematics/content';
 import { startFineTextures, fineStats, onNearFine, setFineBusy, loadTexture, setTextureCap } from './render/Textures';
-import { ExteriorHeroes } from './world/ExteriorHeroes';
+import { ExteriorHeroes, updateTower } from './world/ExteriorHeroes';
 import { lightShaft } from './render/lightShaft';
 import { materialLibrary } from './render/MaterialLibrary';
 import { lightPropsByVolume } from './render/irradianceVolume';
@@ -331,6 +334,10 @@ async function main() {
     loadTexture: (b) => loadTexture(renderer, b, { quality: quality.name as never }),
     lampE: world.propMat.emissiveNode, lampAt: (n) => lampIrradiance(n).mul(1 / Math.PI), lightsOn: lampUniforms.on, parent: world.root, base, shown: (g) => builds.shown(g),
   });
+  /** a cutscene's view from the air draws the fronts whole (High and Ultra; ?airshot=0) */
+  const airShot = (quality.name === 'high' || quality.name === 'ultra') && params.get('airshot') !== '0' ? new AirShot() : null;
+  /** the kit's fire escapes as something to stand on within 60 m; escapes.ladders is what movement climbs (?escapes=0) */
+  const escapes = world.heroes && params.get('escapes') !== '0' ? new NearEscapes(HERO_BUILDINGS, HERO_GROUPS, (b) => physics.addBoxes(b), (x, z) => heightAt(x, z) + CURB_HEIGHT) : null;
   if (world.heroes) { const xh = world.heroes; registerWarmup('exteriors', (g, ctx) => xh.warm(g, ctx.signal)); }
   const parks = new Parks(quality);
   await parks.load(base + 'parks.json', renderer).catch((e) => console.warn('parks', e));
@@ -2199,7 +2206,7 @@ async function main() {
       updateCloudShade(atmosphere.sun, atmosphere.lightDir, clouds, 1 - atmosphere.overcast, dt, rain.wind.value as THREE.Vector2, camera.position); atmosphere.cloudCover = cloudCover(clouds, atmosphere.overcast); // baked lighting reads it
     });
     facadeUniforms.night.value = nightOverride ?? light.night;
-    facadeUniforms.minutes.value = worldClock.minutes;
+    facadeUniforms.minutes.value = worldClock.minutes; updateTower(worldClock.minutes, dt);
     parks.update(dt, camera.position, camera);
     if (furniture.setTime(worldClock.minutes)) tellWalkers(); // the flower market comes and goes
     furniture.update(dt, camera.position);
@@ -2361,6 +2368,8 @@ async function main() {
     prof.mark('player+physics+gameplay');
     director.update(dt);
     // a cutscene streams the world around its camera (the scene may be away from where the player stands)
+    escapes?.update(body.object.position.x, body.object.position.z, dt, () => world.heroes!.standing());
+    if (airShot) world.heroes?.fullIn(airShot.view(ui.state === 'cutscene', camera, heightAt(camera.position.x, camera.position.z), dt));
     fringe?.update(camera.position);
     world.update(mode === 'onfoot' && ui.state !== 'cutscene' ? body.object.position : camera.position, camera);
     // drop chunk vertex arrays three.js keeps after upload (World.releaseUploaded; ~250 MB at minute 1 on Low)

@@ -1,4 +1,4 @@
-# The exteriors kit: how six chats build on one copy
+# The exteriors kit: how seven chats build on one copy
 
 Owner: exteriors (Madison Square), branch `claude/exteriors-madison-sq`. Build on the newest commit whose message starts with **KIT**.
 
@@ -6,12 +6,13 @@ Owner: exteriors (Madison Square), branch `claude/exteriors-madison-sq`. Build o
 
 | Chat | Branch | Area | Folder |
 |---|---|---|---|
-| exteriors | claude/exteriors-madison-sq | Madison Square, up to the W 27th St roadway (z -351) | `src/world/exteriors/` |
+| exteriors | claude/exteriors-madison-sq | Madison Square, up to the W 27th St roadway (z -351), west up to the houses that front on Sixth Avenue | `src/world/exteriors/` |
 | exteriors 2 | claude/exteriors-herald-74 | Herald Square, W 34th St, Penn | `herald/` |
 | exteriors 3 | claude/exteriors-tenderloin-74 | W 27th to W 33rd St | `tenderloin/` |
 | exteriors 4 | claude/exteriors-42nd-74 | 42nd St, Bryant Park, Fifth above 35th | `midtown42/` |
 | exteriors 5 | claude/exteriors-garment-74 | Garment District, W 35th to W 40th, Sixth to Ninth | `garment/` |
 | exteriors 6 | claude/exteriors-fifth-74 | Fifth 27th to 35th, Empire State, Madison Ave | `fifth/` |
+| exteriors 7 | claude/exteriors-chelsea-74 | Sixth Avenue, both sides, W 21st to W 27th, corner houses with their side street fronts, and everything west of it | `chelsea/` |
 
 Ground, street furniture, trash and roof water tanks belong to the streets chat (claude/streets-74).
 
@@ -21,6 +22,10 @@ Ground, street furniture, trash and roof water tanks belong to the streets chat 
 2. In `areas.ts` uncomment the two lines under your heading. Touch no other line there. Two fronts with one id throw at load.
 3. Row fronts: `npx tsx tools/exteriors/rowdata.ts <ids> <out file> <export name>`, then `rowSpec(front, previous)` in street order.
 4. Landmarks: `mass` (stacked footprints, `mass.ts`) or `build` (your own builder, with `FacadeTools`).
+
+At a seam between two areas the party wall or gap belongs to whoever builds the taller house.
+
+No new hand-made front on a lot that docs/research/buildings/SUSPECTS.md (claude/building-research-74) lists, until the lot has its record.
 
 ## Change a shared file
 
@@ -36,7 +41,7 @@ streets' (cff5b0ace or later must be in the build).
 
 | Distance | Drawn | Built by |
 |---|---|---|
-| under 35 m, Ultra only | every sash and bracket (LOD0) | `buildHeroBuilding`, lod 0 |
+| under 26 m, Ultra only (`?heronear=35` to compare) | every sash and bracket (LOD0); real sashes to 11 m up (`sashTo`), plain crowns from 25 m up | `buildHeroBuilding`, lod 0 |
 | to 90 m | LOD1 | lod 1 |
 | 90 to 260 m | flat windows that still light up (LOD2) | lod 2 |
 | past 260 m | a few quads in one material for the whole city (`farwall`) | `far.ts` from the same spec |
@@ -44,10 +49,46 @@ streets' (cff5b0ace or later must be in the build).
 `?heromile=0` turns the last one off, `?heromerge=0` all merging. Fronts behind the camera are left out (`?herobehind=1` draws them), and a front that
 turns every street face away draws its LOD2 from 25 m (`?heroaway=0`).
 
+For a staged shot from afar: `heroes.fullIn(frustum)` draws every front in that view whole at any distance, `fullIn(null)` gives the distances back. Only at a cut,
+only on High and Ultra (the opening: +0.43 million triangles, no more draws).
+
 ## Shop storeys
 
 `enamels` (each shop its own paint), `quiet`, `trade` (every bay one kind), `shopKind` (the same, but doors keep theirs), `freight` (steel doors; `freightOpen`: open on a hall), `named` (the bay has its own painted name), `lots[].plain`, `lit` (lit
 windows by storey), `marginB`, `mansard.open`, `cut` (an outline of any shape), `seat`.
+
+**Window cards** (KIT 1.4): `content/window_cards.json` is narrative's list; `tools/exteriors/winsigns.py` draws 144 of them (12 x 12 on a 2048 sheet)
+and writes `windowCards.ts`. `cardAt()` in facade.ts picks by shop kind and by place along the street, so a building never shows one card twice.
+To change a card, change the JSON and run the tool; do not edit the sheet or `windowCards.ts`.
+
+**A room built into the front** (a lobby, a dressed window) shows through at any distance if its pane's red is raised by 2: `k.rgb = t.shopRGB(...); k.rgb[0] += 2`.
+Other clear panes fade to the stocked room between 32 and 45 m, because interiors' rooms are not there yet.
+
+- **Shop windows follow the trade.** A bay nobody names (no door, no index, no `shopKind`, `trade` or `dress`) gets a trade without food, never its neighbor's display.
+  Give a real food shop its kind, or it won't show food. `floor(seed * 8)` is the display's version, another for each shop of a kind along a front.
+- **A door with a room behind it needs free depth.** The player collides with the map's own wall, not with your front. Where your 1974 front
+  stands off the map's line, the old wall can stay behind the door. `tests/exteriorsDoorDepth.test.ts` looks 2 m in behind every such door; a story room's
+  stretch is left out by `npx tsx tools/interiors/bakeCuts.ts` (run it again when a front or room moves).
+- **Polished metal at a door:** `bronze` (no texture; the vertex color is the metal's own). One more draw where it appears, folded into `shopfront` on Low.
+- **One sheet of show-window glass:** `glassRGB` with height 0 draws no sash.
+
+## The story's signs (KIT 1.4)
+
+`src/world/exteriors/storySigns.ts` hangs the owner's sign pictures. You own the building, so you hang its sign; the sheet and the functions are shared.
+- `storyBoard(k, id, s, y, w, lod)`: a name board over a shop front. `storyMarquee(...)`: a canopy; it returns the empty board, for the film's title in your own letters.
+- `storyBlade(k, id, s, y, h, lod)`: out from the wall, both sides. `storyGlass(k, id, s, y, w, d, lod)`: painted on a pane.
+- Size by width (blades by height); the picture's own proportions give the rest (`storyAspect(id)`). Set `k.f` to the face first. Leave the fascia's own board out there.
+- Bulbs, tubes and lit faces shine after dark and go out with the power. One more draw for the front that has one; on Low only the board's body in the sign's color.
+- See them all: `npx tsx tools/exteriors/wall/wall.ts <folder> 36 signs` (NIGHT=1 for the night). New pictures: `tools/exteriors/storysigns.py`, then `atlasKtx2.ts`.
+
+## Walls and glass from afar (KIT 1.4)
+
+- Brick and stone don't fade to a flat average. Past 22 m the wall is laid piece by piece in the shader (`grain`, `grainAmp`, `mean` in materials.ts), with a real
+  wall's measured spread. `blocks` draws the joints of terra cotta and smooth limestone. Give a tone with `tint`, not with a texture of your own.
+- Panes come in three kinds: bare and near black, a shade or curtain lit by the scene, one in five flashing sky. Pass every window its own seed.
+- **Blackouts:** `ctx.power` (engine's `powerAt()`, 1 on, 0 off). The kit's windows, shops, neon, marquees, lettering, light pools and `globe` lamps follow it. A light you
+  make in a material of your own must be multiplied by `ctx.power` too. One lit window in four keeps a candle.
+- Judge a wall on the bench first: `npx tsx tools/exteriors/wall/wall.ts <folder> 40,80,150 <material>` (`NIGHT=1`, `POWER=0`), then in the game.
 
 ## Shadows
 
@@ -55,13 +96,15 @@ A front does not cast from its walls. The worker asks the kit for three light ca
 
 - **stand** (always): walls 0.5 m behind the face, cornice, mansard, roof, side walls and awnings. Rows and `floors` specs get it by themselves
   (`shadowProxy` in facade.ts), `mass` specs from `massShadow`. A `build` spec must bring `proxy`: a few boxes in the material `shadow`. Without one it
-  casts from its `far.ts` walls, which is safe but has no cornice.
+  casts from its `far.ts` walls, which is safe but has no cornice. So does a `proxy` that draws nothing: a sign part with an empty one casts every letter.
 
 **A `build` whose outline is not its street faces** (a tower over a store, a terminal) needs `ownFar: true` (or `distant`): past 260 m far.ts otherwise makes it
 from `faces` and `roofH`, and the tower is gone. Its builder is then called with `part = 'distant'`; `farKit.ts` draws in the shared material.
-- **iron**: simplified fire escapes, for houses farther than about 28 m.
-- **near**: the window reveals and the real ironwork, for houses within about 28 m of the camera, house by house. `iron` and `relief` go in by themselves.
+- **iron**: simplified fire escapes and the awnings, for houses farther than about 28 m and no farther than 110 (back at 100).
+- **near**: the window reveals, the real ironwork and the awnings, for houses within about 28 m of the camera, house by house. `iron` and `relief` go in by themselves.
   Anything thin of yours that should throw a shadow up close goes in the material `iron`.
+
+A front stops casting once the camera is 145 m + 4 x its height from its box, and starts again at 120 m + 4 x its height (KIT 1.4), whichever way the camera looks.
 
 `?heroshadow=full` is the old way, to compare. If engine exports
 `SHADOW_NEAR_LAYER` and `SHADOW_FAR_LAYER` from render/warmup, `near` goes only into the nearest cascade and `iron` only into the others; without them all
@@ -79,4 +122,14 @@ of it stays on `SHADOW_ONLY_LAYER`.
 ## Marks on lamp glass (`globe`, uv.y)
 
 1000 a bulb that chases (uv.x = its place in the row) · 2000 a neon tube, gray glass by day · 3000 a sign that blacks out · 4000 a panel of bulbs with a rolling picture ·
-5000 one of two drawings lit by turns (uv.x 0 or 1) · 6000 a tube whose transformer is failing · 7000 the painted letter behind it. Take the next free thousand and add it here.
+5000 one of two drawings lit by turns (uv.x 0 or 1) · 6000 a tube whose transformer is failing · 7000 the painted letter behind it · 8000 the Met Life lantern (flashes the time). Take the next free thousand and add it here.
+
+## Heights of the map
+
+`npx tsx tools/exteriors/mapHeights.ts` sets the 1974 height and storeys of a building in the finished map (far version, collision, minimap) and in the interiors' index.
+Add your building with its source to the table there. It never changes an outline and never takes a building away.
+
+## Fire escapes
+
+`fireEscape` in a face spec is all it takes: drawing, collision and ladders come from one `escapeLayout`. The loader's `NearEscapes` adds the boxes within 60 m of the player and
+lists the ladders for movement. No awning is drawn under a drop ladder. A front with its own `build` draws no kit escape and gets no collision from it.

@@ -4,6 +4,7 @@
  */
 import type { BuildingSpec } from '../facade';
 import type { MatKey } from '../kit';
+import { inModelled } from '../../../shared/geo';
 import { tower, type Tower } from '../herald/west';
 import type { P2, V3 } from '../midtown42/theater';
 
@@ -16,11 +17,7 @@ const box = (x0: number, x1: number, zn: number, zs: number): P2[] => [[x0, zn],
 interface H { id: string; name: string; address: string; game: number; parts: [number, P2[]][]; fronts: F[]; wall: MatKey; tint: V3; storey?: number; bay?: number; seed: number; extra?: Partial<Tower> }
 const LIST: H[] = [
   // Loew's State, 1921: sixteen storeys, the lower seven the full lot
-  { id: 'ts_state', name: "Loew's State building", address: '1540 Broadway', game: 920201, parts: [[32, box(-594.7, -557, -1857.8, -1803)], [64, box(-594, -574, -1857, -1804)]], fronts: [face([-594.7, -1857.8], [-594.7, -1803]), face([-594.7, -1803], [-557, -1803]), face([-557, -1857.8], [-594.7, -1857.8])], wall: STONE, tint: [0.78, 0.75, 0.69], storey: 3.75, bay: 3.05, seed: 1540 },
-  // the closed Astor and the Victoria: low, pale, all but hidden by one board
-  { id: 'ts_astor', name: 'Astor Theatre', address: '1537 Broadway', game: 920113, parts: [[22, [[-633, -1803.4], [-638.4, -1833.7], [-659.9, -1833.7], [-659.9, -1803.4]]]], fronts: [face([-659.9, -1803.4], [-633, -1803.4]), face([-633, -1803.4], [-638.4, -1833.7])], wall: STONE, tint: [0.72, 0.71, 0.69], seed: 1537 },
-  { id: 'ts_victoria', name: 'Victoria Theatre', address: '1547 Broadway', game: 920114, parts: [[22, [[-638.4, -1833.7], [-643.8, -1862.9], [-675, -1862.9], [-675, -1833.7]]]], fronts: [face([-638.4, -1833.7], [-643.8, -1862.9]), face([-643.8, -1862.9], [-675, -1862.9])], wall: PALE, tint: [0.85, 0.82, 0.76], seed: 1547 },
-  { id: 'ts_piccadilly', name: 'Hotel Piccadilly', address: '227 West 45th Street', game: 920119, parts: [[82, box(-742, -716, -1833, -1803.4)]], fronts: [face([-742, -1803.4], [-716, -1803.4])], wall: BRICK, tint: [1.0, 1.05, 1.0], storey: 3.1, bay: 2.7, seed: 227 },
+  { id: 'ts_state', name: "Loew's State building", address: '1540 Broadway', game: 920201, parts: [[32, box(-594.7, -557, -1863.6, -1803)], [64, box(-594, -574, -1863, -1804)]], fronts: [face([-594.7, -1863.6], [-594.7, -1803]), face([-594.7, -1803], [-557, -1803]), face([-557, -1863.6], [-594.7, -1863.6])], wall: STONE, tint: [0.78, 0.75, 0.69], storey: 3.75, bay: 3.05, seed: 1540 },
   // Seventh Avenue, east side, W 46th to 47th
   { id: 'ts_1552', name: '1552 Broadway', address: '1552 Broadway', game: 920203, parts: [[15.5, box(-593.5, -563, -1890.5, -1882.5)]], fronts: [face([-593.5, -1890.5], [-593.5, -1882.5]), face([-593.5, -1882.5], [-563, -1882.5])], wall: STONE, tint: [0.82, 0.79, 0.73], seed: 1552 },
   { id: 'ts_1560', name: '1560 Broadway', address: '1560 Broadway', game: 920204, parts: [[62, box(-593.5, -563, -1908, -1890.5)]], fronts: [face([-593.5, -1908], [-593.5, -1890.5])], wall: PALE, tint: [0.72, 0.66, 0.55], storey: 3.6, bay: 2.8, seed: 1560 },
@@ -37,6 +34,8 @@ const LIST: H[] = [
   { id: 'ts_1600', name: '1600 Broadway', address: '1600 Broadway', game: 920208, parts: [[44, [[-664, -2039], [-680, -2101], [-623, -2101], [-623, -2039]]]], fronts: [face([-664, -2039], [-623, -2039]), face([-680, -2101], [-664, -2039]), face([-623, -2039], [-623, -2101])], wall: BRICK, tint: [0.42, 0.42, 0.42], storey: 4.1, bay: 3.6, seed: 1600 },
   { id: 'ts_1633', name: 'Dark slab on W 50th Street', address: '1633 Broadway', game: 920213, parts: [[204, box(-800, -738, -2262, -2198)]], fronts: [face([-800, -2198], [-738, -2198])], wall: STONE, tint: [0.2, 0.2, 0.21], storey: 4.1, bay: 2.6, seed: 1633, extra: { kind: 'curtain', deep: false } },
 ];
+/** what stands past the modelled city (z < -1874) comes with the last chunk on Seventh Avenue */
+const HOST: [number, number] = [-605, -1850];
 const specs = LIST.map((h) => ({ h, s: tower({ id: h.id, name: h.name, address: h.address, gameId: h.game, parts: h.parts.map(([top, ring], i) => [i ? 0 : h.game, top, ring]), storey: h.storey ?? 3.7, bay: h.bay ?? 2.9, wall: h.wall, tint: h.tint, seed: h.seed, deep: true, fronts: h.fronts, ...h.extra }) }));
-export const HOUSES: Record<string, BuildingSpec> = Object.fromEntries(specs.flatMap(({ s }) => s.map((q) => [q.id, { ...q, keepFar: true }])));
+export const HOUSES: Record<string, BuildingSpec> = Object.fromEntries(specs.flatMap(({ s }) => s.map((q) => [q.id, { ...q, keepFar: true, ...(inModelled(q.bbox[0], q.bbox[3]) ? {} : { host: HOST }) }])));
 export const HOUSE_GROUPS: Record<string, string[]> = Object.fromEntries(specs.map(({ h, s }) => [h.id, s.map((q) => q.id)]));

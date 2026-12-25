@@ -16,7 +16,7 @@ import { bulbs, glow, marquee, say, INK, RED_LETTER, TUBE, type Lod, type P2, ty
 const G: MatKey = 'globe', R: MatKey = 'roofkit';
 const WHITE: V3 = [0.86, 0.85, 0.8], CREAM: V3 = [0.8, 0.74, 0.6], BLACK: V3 = [0.02, 0.02, 0.022], IRON: V3 = [0.075, 0.07, 0.065], RED: V3 = [0.5, 0.03, 0.025], ROSE: V3 = [1.4, 0.42, 0.5], AMBER: V3 = [1.45, 0.66, 0.16];
 type Draw = (k: Kit, L: number, lod: Lod, t: FacadeTools) => void;
-interface Sign { id: string; group: string; game: number; name: string; a: P2; b: P2; y: [number, number]; draw: Draw; /** metres it stands before the line a-b */ out?: number }
+interface Sign { id: string; group: string; game: number; name: string; a: P2; b: P2; y: [number, number]; draw: Draw; /** where the house stands on a slope: the sidewalk the sign is measured from */ seat?: P2[] }
 
 /** a painted or lit field with its emitter */
 const field = (k: Kit, x0: number, x1: number, y0: number, y1: number, d: number, c: V3, lit: number) => { k.uvMap = () => [0, 0]; const n = Math.max(1, Math.round((x1 - x0) / 6)), m = Math.max(1, Math.round((y1 - y0) / 5)); for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = x0 + ((x1 - x0) * i) / n, b = x0 + ((x1 - x0) * (i + 1)) / n, p = y0 + ((y1 - y0) * j) / m, q = y0 + ((y1 - y0) * (j + 1)) / m, v = 0.9 + 0.1 * Math.sin(i * 2.7 + j * 1.9 + x0); flat(k, 0, 0, [[a, p], [b, p], [b, q], [a, q]], d, [c[0] * v, c[1] * v, c[2] * v]); } k.uvMap = null; glow(k, [(x0 + x1) / 2, (y0 + y1) / 2, d + 0.1], [(x1 - x0) / 2, 0, 0], [0, (y1 - y0) / 2, 0], [0, 0, 1], c.map((q) => q + 0.03) as V3, lit, true); };
@@ -85,13 +85,14 @@ const palace: Draw = (k, L, lod, t) => { marquee(k, { s0: 0.6, s1: L - 0.6, out:
 const yawnson: Draw = (k, L, lod) => { const a = L - 21, b = L - 0.4; field(k, a, b, 5.4, 9, 0.6, CREAM, 0.8); rim(k, a, b, 5.4, 9, 0.5, 0.18, RED); line(k, "HOWARD YAWNSON'S", (a + b) / 2, 6.9, 1.5, b - a - 1.4, 'chrome', [0.55, 0.06, 0.03], lod, 0.7); line(k, 'ONE FLAVOR, MANY COLORS', (a + b) / 2, 5.8, 0.7, b - a - 3, 'gothic', [0.55, 0.06, 0.03], lod, 0.7); };
 void frame; void say; void INK; void RED_LETTER;
 
+const BWAY: P2[] = [[-633, -1806], [-638.2, -1833.8]];
 const LIST: Sign[] = [
   { id: 'ts_sign_north', group: 'ts_north', game: 920207, name: "North end: Castaway, Cola-Coma, Seagrump's", a: [-644, -1962.5], b: [-619.5, -1962.5], y: [7, 48], draw: northEnd },
   { id: 'ts_sign_mono', group: 'ts_1600', game: 920208, name: 'Mono', a: [-664, -2039], b: [-623, -2039], y: [44, 54.5], draw: mono },
-  { id: 'ts_sign_bridge', group: 'ts_astor', game: 920113, name: 'The Bridge That Left Town', a: [-633, -1803.4], b: [-643.8, -1862.9], y: [7.5, 23], draw: bridge },
-  { id: 'ts_sign_badge', group: 'ts_astor', game: 920113, name: 'Badge in His Boot', a: [-659.9, -1803.4], b: [-633, -1803.4], y: [8, 22.6], draw: badge },
-  { id: 'ts_sign_marquees', group: 'ts_astor', game: 920113, name: 'Flea market, Victoria', a: [-633, -1803.4], b: [-643.8, -1862.9], y: [3.7, 6.3], draw: marquees },
-  { id: 'ts_sign_state', group: 'ts_state', game: 920201, name: 'State', a: [-594.7, -1857.8], b: [-594.7, -1803], y: [4, 7], draw: state },
+  { id: 'ts_sign_bridge', group: 'victoria1547', game: 920114, seat: BWAY, name: 'The Bridge That Left Town', a: [-633, -1803.4], b: [-643.8, -1862.9], y: [7.5, 23], draw: bridge },
+  { id: 'ts_sign_badge', group: 'astor1537', game: 920113, seat: BWAY, name: 'Badge in His Boot', a: [-659.9, -1803.4], b: [-633, -1803.4], y: [8, 22.6], draw: badge },
+  { id: 'ts_sign_marquees', group: 'victoria1547', game: 920114, seat: BWAY, name: 'Flea market, Victoria', a: [-633, -1803.4], b: [-643.8, -1862.9], y: [3.7, 6.3], draw: marquees },
+  { id: 'ts_sign_state', group: 'ts_state', game: 920201, name: 'State', a: [-594.7, -1863.6], b: [-594.7, -1803], y: [4, 7], draw: state },
   { id: 'ts_sign_gold', group: 'ts_1552', game: 920203, name: 'Gold Squeal', a: [-594.5, -1893], b: [-582.5, -1882.8], y: [15.5, 36], draw: champagne },
   { id: 'ts_sign_tardex', group: 'ts_1552', game: 920203, name: 'Tardex', a: [-593.5, -1890.5], b: [-593.5, -1882.5], y: [7, 19.6], draw: clock },
   ...([[[-671.9, -1726.7], [-671.9, -1778.1]], [[-705.4, -1726.7], [-671.9, -1726.7]], [[-671.9, -1778.1], [-705.4, -1778.1]], [[-705.4, -1778.1], [-705.4, -1726.7]]] as [P2, P2][]).map(([a, b], i): Sign => ({ id: `ts_sign_grudges${i}`, group: 'astor1515', game: 4256, name: "Grudge's", a, b, y: [205, 212.5], draw: grudges })),
@@ -105,5 +106,5 @@ const LIST: Sign[] = [
 export const SIGN_IDS: [string, string][] = LIST.map((s) => [s.group, s.id]);
 /** the signs as parts of the houses they hang on: seated on the house's own ground */
 export const signs = (house: (group: string) => BuildingSpec | undefined): Record<string, BuildingSpec> => Object.fromEntries(LIST.flatMap((S): [string, BuildingSpec][] => { const h = house(S.group); if (!h) return [];
-  return [[S.id, { id: S.id, name: S.name, address: h.address, gameId: S.game, bbox: h.bbox, collapse: 'faces', floors: [{ kind: 'single', h: 0.1 }], cornice: { h: 0, proj: 0 }, roofH: S.y[1], reveal: 0, seat: h.seat ?? h.faces.map((f) => f.a), faces: [], keepFar: true,
+  return [[S.id, { id: S.id, name: S.name, address: h.address, gameId: S.game, bbox: h.bbox, collapse: 'faces', floors: [{ kind: 'single', h: 0.1 }], cornice: { h: 0, proj: 0 }, roofH: S.y[1], reveal: 0, seat: S.seat ?? h.seat ?? h.faces.map((f) => f.a), faces: [], keepFar: true,
     build: (k, oy, lod, t) => { begin(k, lod, t, S.game + S.id.length); const { fr, L } = t.frameFor(S.a, S.b, oy); k.f = fr; S.draw(k, L, lod, t); k.uvMap = null; paint(null, 1); k.resetState(); }, proxy: plate(S.a, S.b, S.y[0], S.y[1]) }]]; }));

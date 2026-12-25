@@ -42,6 +42,8 @@ Found by search, not opened yet: more Times Square views in [Category:Times Squa
 | Plate glass by day | Fresnel's equations, n = 1.52, two faces: 8% straight on, about 16% at 60 degrees, about 40% at 75 | physics | strength of the reflection in shop glass and windows (KIT 1.2) |
 | Rust on painted steel | [Coatings World on edges](https://www.coatingsworld.com/issues/2019-05-01/view_technical-papers/powder-coating-advances-for-edge-corrosion-protection): paint pulls back from sharp edges as it dries and fails there first | study | chips at edges and feet only (KIT 1.2) |
 | Limestone | wanted: modern close photographs of dressed and rusticated limestone in sun and shade | | |
+| Brick from across a square | [Poly Haven, rotes_rathaus](https://polyhaven.com/a/rotes_rathaus) (Berlin; distance judged by eye at about 100 m; opened 2026-12-24) | CC0 | plain wall, brightness spread: 16% from pixel to pixel, 14, 12 and 10% averaged over 2, 4 and 8 pixels (the hotel's end wall beside it); tone drifts over meters; dirt lies under sills and ledges |
+| Panes in old houses by day | [Poly Haven, tears_of_steel_bridge](https://polyhaven.com/a/tears_of_steel_bridge) (Amsterdam; opened 2026-12-24) | CC0 | most panes darker than the wall, trees and sky in some; shades and curtains at uneven heights |
 | Soot streaks, brick joints | wanted: modern close photographs | | |
 | Shop windows at noon and in shade | wanted: modern photographs of old shopfronts, straight on and at a slant | | |
 
