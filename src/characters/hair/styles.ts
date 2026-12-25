@@ -81,7 +81,7 @@ const setCurls = (h: number, r: [number, number], shine: number, smoothK = 0): S
   ],
 });
 
-export type StyleId = 'parted' | 'combover' | 'perm' | 'crop' | 'cropman' | 'back' | 'fringe' | 'side' | 'crew' | 'pomp' | 'collar' | 'afro' | 'curls' | 'set' | 'bouffant' | 'bob' | 'long' | 'wig' | 'shag' | 'chignon' | 'bun' | 'tail';
+export type StyleId = 'parted' | 'combover' | 'perm' | 'crop' | 'cropman' | 'back' | 'fringe' | 'side' | 'barber' | 'crew' | 'pomp' | 'collar' | 'afro' | 'curls' | 'set' | 'bouffant' | 'bob' | 'long' | 'wig' | 'shag' | 'chignon' | 'bun' | 'tail';
 export const STYLES: Record<StyleId, () => Style> = {
   // the early-seventies man's cut: thick, side-parted, a soft wave across the forehead, over the tops of the ears, to the collar
   parted: () => {
@@ -170,6 +170,12 @@ export const STYLES: Record<StyleId, () => Style> = {
       ],
     };
   },
+  // an older man's barber cut of 1974: parted at the side, the top long enough to lie across and back, flat, with a little tonic
+  barber: () => { const b = STYLES.side(), p: Part = { x: 0.44, back: -0.25 }, top = (s: Spot) => smooth(10, 58, s.up); return { ...b, part: p, sway: 7, shine: 0.42, front: -4, flow: fromPart(p, 0.95), len: (s) => 0.3 + 1.05 * top(s),
+    vol: (s) => (0.25 + 0.75 * smooth(0, 24, s.inside)) * (0.24 + 0.7 * top(s) * (0.45 + 0.55 * smooth(2, 26, Math.abs(toPart(s.d, p).mm)))),
+    layers: [...b.layers.filter((l) => !l.soft && l.where).map((l) => ({ ...l, jit: 0.1, tuck: 0.75 })),
+      { n: 170, soft: true, tiles: [4], len: [50, 85], w: [11, 16], h: [7, 10.5], segs: 6, jit: 0.34, tuck: 0.6, past: 4, depth: [0.9, 1], where: (s) => smooth(14, 26, s.inside) * (1 - burn(s)) },
+      partRoots(p, 3400), sideburns(2700, [9, 14]), edge(3700, [7, 15]), fill(3000, [14, 24]), haze(170, [5, 9], [12, 22]), flyaways(8, [6, 9], [35, 55])] }; },
   // a crew cut: standing up on top, clipped round the sides
   crew: () => ({
     line: HAIRLINES.man, front: -2, shine: 0.15, coil: 0.12, cap: (s) => 0.72 + 0.2 * smooth(20, 60, s.up), tone: [0, 22],

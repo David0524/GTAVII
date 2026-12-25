@@ -60,7 +60,7 @@ const CAST: Record<string, HairSheet> = {
   'char.mei_lin_chow': { style: 'bob', color: '#141010', grey: 0.02 },
   'char.myrna_pelletier': { style: 'bouffant', color: '#d8cba4' },
   // (measured on a portrait: iron grey is a fifth as bright as the skin beside it, its dark hairs a twentieth, its light ones over half)
-  'char.nick_varelas': { style: 'back', color: '#26221f', grey: 0.53, temples: 0.25, greyColor: '#8f8a85' },
+  'char.nick_varelas': { style: 'barber', color: '#26221f', grey: 0.44, temples: 0.42, greyColor: '#98938d' },
   // the lead's: an early-seventies cut, thick and dark with a wave, parted on his left, the tops of the ears covered
   'char.teddy_arce': { style: 'parted', color: '#1c1613', grey: 0.02, temples: 0.07, greyColor: '#8f8a84' },
   'char.carl_mayhew': { style: 'combover', color: '#8d7450', grey: 0.42, greyColor: '#b3aba0' },
@@ -127,7 +127,7 @@ function mesh2(m: THREE.SkinnedMesh, o: HairOpts): THREE.SkinnedMesh {
 
 /** builds in slices (slice.ts): the caller drives it a few ms a frame. One of the meshes shows at a time (`view`, before each draw) */
 export function* hairMeshSteps(head: HeadSurface, sheet: HairSheet, o: HairOpts): Generator<void, { meshes: THREE.SkinnedMesh[]; view: (renderer: unknown, camera: THREE.Camera) => void }> {
-  wantHairAtlas(); const sc = new Scalp(head); yield;
+  wantHairAtlas(); const sc = new Scalp(); yield* sc.measure(head); yield;
   const st = STYLES[sheet.style](); if (sheet.front) st.front = (st.front ?? 0) + sheet.front;
   const look: HairLook = { color: lin(sheet.color), greyColor: lin(sheet.greyColor ?? '#b4b0aa'), look: new THREE.Vector4(sheet.grey ?? 0, sheet.shine ?? st.shine, st.coil, sheet.temples ?? 0), sway: new THREE.Vector3(), turn: new THREE.Vector3(), pivot: new THREE.Vector3() };
   const only = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('hairlod') : null, meshes: THREE.SkinnedMesh[] = [];
