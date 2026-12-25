@@ -1,29 +1,39 @@
 /**
- * What happened in the street, for the people who are in it (oversight, 24 Dec: sim builds their reactions to shots, blows and drawn guns). One call for
- * each: a shot, a blow that landed, a gun in the player's hand or put away again. Who saw or heard it is for the sim to say; `at` is where it happened.
+ * What happened in the street, for the people who are in it: the sim builds their reactions (its shapes, 24 Dec). A shot, a blow that landed, the gun in the
+ * player's hand (four times a second while he aims), somebody who goes down and gets up again. Who saw or heard it is for the sim to say.
  */
 type V3 = readonly number[];
-export interface StreetSight {
-  kind: 'shot' | 'blow' | 'gunOut' | 'gunAway';
-  /** who did it: 'player', 'ped:<sim id>', 'obj.…' for the men of a job, a police unit's id */
-  by: string; byPlayer: boolean; x: number; y: number; z: number;
-  /** a shot: the way it went. `silent`: nothing to hear */
-  dir?: [number, number, number]; weapon?: string;
-  /** a blow, or a shot that hit somebody: whom, how it left him, and with what */
-  victim?: string; down?: boolean; killed?: boolean; armed?: boolean;
+export type StreetEvent =
+  | { type: 'gunfire'; x: number; y: number; z: number; byPlayer: boolean; indoors?: boolean }
+  /** x, z: where the one who strikes stands */
+  | { type: 'punch'; x: number; z: number; byPlayer: boolean; pedId?: number }
+  | { type: 'gun'; x: number; z: number; drawn: boolean; aiming: boolean; yaw: number }
+  /** pedId: a passer-by of the sim's; none for the men of a job. `seconds`: how long he will lie there at least */
+  | { type: 'personDown'; x: number; z: number; seconds: number; pedId?: number }
+  | { type: 'personUp'; pedId?: number; x: number; z: number };
+interface Game {
+  on(k: string, f: (e: never) => void): unknown; suspect(): { id: string; pos: V3 } | null; pc: { weapon: string; aiming: boolean }; reg: { weapon(id: string): { class: string } };
+  melee: { fighters: Map<string, { state: string }> }; actors: Map<string, { pos(): V3 }>;
 }
-interface Game { on(k: string, f: (e: never) => void): unknown; suspect(): { id: string; pos: V3; weaponDrawn?: boolean } | null; pc: { weapon: string }; reg: { weapon(id: string): { class: string } } }
-const p3 = (v: V3) => ({ x: v[0], y: v[1], z: v[2] });
+/** s between two looks at an aimed gun; a man knocked down by a blow; one who is shot or knocked out */
+const LOOK = 0.24, FLOORED = 2.5, OUT = 600;
+const pedOf = (id: string) => { const m = /^(?:ped|brawl):(\d+)$/.exec(id); return m ? { pedId: Number(m[1]) } : {}; };
 
-export function bindStreetSees(g: Game, tell: (e: StreetSight) => void) {
-  const me = () => g.suspect()?.id ?? 'player'; let out = false;
-  g.on('shot', ((e: { origin: V3; dir: [number, number, number]; weapon: string; shooter?: string; player?: boolean }) => { const by = e.shooter ?? me(); tell({ kind: 'shot', by, byPlayer: e.player ?? by === me(), ...p3(e.origin), dir: e.dir, weapon: e.weapon }); }) as never);
-  g.on('hit', ((e: { target?: string; shooter?: string; from: V3 | null; point?: V3; melee?: string; blocked?: boolean; killed?: boolean; downed?: boolean }) => {
-    const at = e.point ?? e.from; if (!e.target || !at || e.blocked) return; const by = e.shooter ?? me();
-    tell({ kind: e.melee ? 'blow' : 'shot', by, byPlayer: by === me(), ...p3(at), victim: e.target, down: !!e.downed || !!e.killed, killed: !!e.killed, armed: !e.melee });
+export function bindStreetSees(g: Game, tell: (e: StreetEvent) => void, indoors: () => boolean = () => false) {
+  const me = () => g.suspect()?.id ?? 'player', down = new Map<string, boolean>(); let out = false, aim = false, t = 0;
+  const falls = (id: string, seconds: number) => { const at = g.actors.get(id)?.pos(); if (!at || id === me() || (down.has(id) && seconds < OUT) || down.get(id)) return; down.set(id, seconds >= OUT); tell({ type: 'personDown', x: at[0], z: at[2], seconds, ...pedOf(id) }); };
+  g.on('shot', ((e: { origin: V3; shooter?: string; player?: boolean }) => { const by = e.shooter ?? me(); tell({ type: 'gunfire', x: e.origin[0], y: e.origin[1], z: e.origin[2], byPlayer: e.player ?? by === me(), ...(indoors() ? { indoors: true } : {}) }); }) as never);
+  g.on('hit', ((e: { target?: string; shooter?: string; from: V3 | null; melee?: string; blocked?: boolean; killed?: boolean; downed?: boolean }) => {
+    if (!e.target || e.blocked) return; const by = e.shooter ?? me(); if (e.melee && e.from) tell({ type: 'punch', x: e.from[0], z: e.from[2], byPlayer: by === me(), ...pedOf(e.target) });
+    if (e.killed || e.downed) falls(e.target, OUT);
   }) as never);
+  g.on('melee', ((e: { kind: string; id?: string }) => { if (e.kind === 'knockdown' && e.id) falls(e.id, FLOORED); }) as never);
   return {
-    /** every frame: a gun in his hand on the street is seen */
-    update() { const s = g.suspect(), gun = !!s && g.reg.weapon(g.pc.weapon).class !== 'melee'; if (!s || gun === out) return; out = gun; tell({ kind: gun ? 'gunOut' : 'gunAway', by: s.id, byPlayer: true, ...p3(s.pos), weapon: g.pc.weapon }); },
+    /** every frame */
+    update(dt: number, yaw: number) {
+      const s = g.suspect(), drawn = !!s && g.reg.weapon(g.pc.weapon).class !== 'melee', aiming = drawn && g.pc.aiming; t += dt;
+      if (s && (drawn !== out || aiming !== aim || (aiming && t >= LOOK))) { t = 0; out = drawn; aim = aiming; tell({ type: 'gun', x: s.pos[0], z: s.pos[2], drawn, aiming, yaw }); }
+      for (const [id, forGood] of down) { if (forGood) { if (!g.actors.has(id)) down.delete(id); continue; } const f = g.melee.fighters.get(id); if (f?.state === 'down') continue; down.delete(id); const at = g.actors.get(id)?.pos(); if (at) tell({ type: 'personUp', x: at[0], z: at[2], ...pedOf(id) }); }
+    },
   };
 }

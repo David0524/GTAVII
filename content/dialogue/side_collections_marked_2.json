@@ -13,6 +13,12 @@
       "speaker": "char.teddy_arce",
       "emotion": "quiet",
       "text": "Just the usual, Mrs. Moretti."
+    },
+    {
+      "id": "l3",
+      "speaker": "char.anna_moretti",
+      "emotion": "dry",
+      "text": "Then count it. Out loud. Nobody ever had the nerve to count it out loud."
     }
   ]
 }

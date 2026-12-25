@@ -30,7 +30,7 @@ o += [f"- **{g}:** {', '.join(sorted(n)).rstrip('.')}." for g, n in groups.items
 g, d, f, t = (J(f"signs_{x}.json") for x in ("garment", "deuce", "fifth", "tenderloin"))
 nm = lambda xs: ", ".join(sorted({x.get("name") or T(x.get("sign")) for x in xs}))
 sec = [("Garment District shops", g["shops"]), ("Fifth Avenue shops", f["shops"]), ("Shops from W 27th to W 33rd", t["shops"]), ("42nd Street shops", d["storefronts"]), ("42nd Street theaters", d["houses"])]
-o += ["", f"## 3. Shop signs and films ({sum(len(x) for _, x in sec) + len(d['films'])})", "", "Seen on storefronts only. Why they should be safe: made-up surnames, or jokes on a trade. The New Rotterdam and The Little Valor nod to two real theaters on the street. Checked in bulk against our own list of real marks, not one by one.", ""]
+o += ["", f"## 3. Shop signs and films ({sum(len(x) for _, x in sec) + len(d['films'])})", "", "Seen on storefronts only. Why they should be safe: made-up surnames, or jokes on a trade. The New Rotterdam, The Little Valor, The Equality and The Glee 42nd nod to four real theaters on the street. Checked in bulk against our own list of real marks, not one by one.", ""]
 o += [f"- **{k} ({len(x)}):** {nm(x)}." for k, x in sec]
 o += [f"- **Films ({len(d['films'])}):** {', '.join(sorted(T(x['title']) for x in d['films']))}."]
 real = [l["name"] for l in J("landmarks.json")["landmarks"] if l["name"] == l["real"]]

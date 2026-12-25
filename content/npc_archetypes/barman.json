@@ -1,0 +1,26 @@
+{
+  "id": "npc.barman",
+  "behaviour": "loiterer",
+  "palette": [
+    "#FFFFFF",
+    "#000000"
+  ],
+  "wardrobe": "Adult, 50s: white shirt, sleeves rolled, a black vest, a bar towel over one shoulder.",
+  "props": [],
+  "schedule": [
+    {
+      "from": "09:00",
+      "to": "20:00",
+      "area": "The Shamrock Rail, Eighth Ave",
+      "activity": "socialize"
+    }
+  ],
+  "density": {
+    "day": 0.0,
+    "night": 0.0
+  },
+  "barks": null,
+  "scripted": true,
+  "note": "Side-activity speaker (N5).",
+  "pronouns": "he"
+}

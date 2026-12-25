@@ -40,7 +40,7 @@ export interface MissionGlueDeps {
   setObjective: (o: { text: string; target?: { x: number; z: number; label?: string }; mission?: string; hint?: string; teach?: string[] } | null) => void;
   addMoney: (cents: number) => void;
   money?: () => number;
-  payLead?: MissionHost['payLead']; fightSpots?: MissionHost['fightSpots']; giveItem?: MissionHost['giveItem']; setDate?: MissionHost['setDate']; setWeather?: MissionHost['setWeather']; agents?: MissionAgents; stage?: MissionHost['stage']; inDoorway?: MissionHost['inDoorway']; inPicture?: MissionHost['inPicture']; putBack?: MissionHost['putBack']; /** the game is saved shortly */ saveSoon?: () => void; roomSlot?: MissionHost['roomSlot']; takeTo?: MissionHost['takeTo']; cellSpot?: MissionHost['cellSpot']; deskSpot?: MissionHost['deskSpot']; streetY?: MissionHost['streetY']; holdUpSpot?: MissionHost['holdUpSpot']; /** where one of the staged people stands */ staged?: (who: string) => { x: number; y: number; z: number } | null; hasItem?: MissionHost['hasItem']; room?: MissionHost['room']; wanted?: MissionHost['wanted']; switchLead?: MissionHost['switchLead'];
+  payLead?: MissionHost['payLead']; fightSpots?: MissionHost['fightSpots']; giveItem?: MissionHost['giveItem']; setDate?: MissionHost['setDate']; setWeather?: MissionHost['setWeather']; agents?: MissionAgents; stage?: MissionHost['stage']; power?: MissionHost['power']; inDoorway?: MissionHost['inDoorway']; inPicture?: MissionHost['inPicture']; putBack?: MissionHost['putBack']; /** the game is saved shortly */ saveSoon?: () => void; roomSlot?: MissionHost['roomSlot']; takeTo?: MissionHost['takeTo']; cellSpot?: MissionHost['cellSpot']; deskSpot?: MissionHost['deskSpot']; streetY?: MissionHost['streetY']; holdUpSpot?: MissionHost['holdUpSpot']; /** where one of the staged people stands */ staged?: (who: string) => { x: number; y: number; z: number } | null; hasItem?: MissionHost['hasItem']; room?: MissionHost['room']; wanted?: MissionHost['wanted']; switchLead?: MissionHost['switchLead'];
   /** play the cutscene that stands in for a dialogue objective (UI) */
   scene?: MissionHost['scene'];
   waitTo: (hhmm: string) => void;
@@ -61,6 +61,7 @@ export interface MissionGlueDeps {
   interiorStealth?: () => Parameters<typeof interiorWatcher>[0];
   /** sim handOff: a cast character as the player's companion; returns a release */
   companion?: (castId: string) => (() => void) | null;
+  companionStay?: MissionHost['companionStay'];
   /** request 29: a live sim ped near (x, z) to play a mission witness (the sim has no scripted spawn yet), by id */
   witnessPed?: (x: number, z: number) => string | null;
   /** spawn a cast character standing at x,z facing the street; returns a remover */
@@ -131,7 +132,7 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
     missionEnd: (e) => { horseBound = false; sys = null; d.ui.emit('missionEnd', { ...e, cash: e.cash === undefined ? undefined : e.cash / 100 }); }, // the runtime counts cents, the card dollars ("Your cut $38,000" for M3's $380)
     addMoney: d.addMoney, money: d.money, payLead: d.payLead, giveItem: d.giveItem, setDate: d.setDate, setWeather: d.setWeather, scene: d.scene, agentBegin: d.agents ? (sp) => d.agents!.begin(sp) : undefined, agentState: () => d.agents?.state() ?? null, agentEnd: (how) => d.agents?.end(how), agentWalk: (x, z) => d.agents?.walk(x, z) ?? false,
     saidTo: (script, line) => eyesFile?.scripts?.[script]?.to?.[line] ?? null,
-    stage: d.stage, staging: (m, o) => staging.get(`${m}#${o}`) ?? null,
+    stage: d.stage, power: d.power, staging: (m, o) => staging.get(`${m}#${o}`) ?? null,
     photoBegin: (o) => !!(d.gameplay() as unknown as PhotoApi | null)?.beginPhoto?.(o), photoState: () => (d.gameplay() as unknown as PhotoApi | null)?.photoState?.() ?? null, photoEnd: () => (d.gameplay() as unknown as PhotoApi | null)?.endPhoto?.(),
     wanted: d.wanted, switchLead: d.switchLead,
     sideRewards: (r) => { (d.gameplay() as unknown as { sideRewards?(r: unknown, where: (p: string) => { x: number; z: number; r: number } | null): void } | null)?.sideRewards?.(r, (p) => { const w = P.resolve(p); return w ? { x: w.x, z: w.z, r: 60 } : null; }); }, waitTo: d.waitTo,
@@ -146,6 +147,7 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
     },
     witnessOutcome: (key) => d.gameplay()?.missionWitnessOutcome?.(key) ?? null,
     witnessInfo: (key) => d.gameplay()?.missionWitnessInfo?.(key) ?? null,
+    companionStay: d.companionStay,
     companion: d.companion ? (castId) => d.companion!(castId) ?? (() => {}) : undefined,
     placeMissionVehicle: d.placeMissionVehicle, releaseMissionVehicle: d.releaseMissionVehicle, missionVehicle: d.missionVehicle, sceneCar: d.sceneCar, watchSpot: d.watchSpot, sceneCarGone: d.sceneCarGone, seatInCar: d.seatInCar, ride: d.ride,
     // a named giver on the street is the engine's cast; one in a room, or somebody without a name, is staged like a scene's people

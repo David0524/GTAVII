@@ -20,6 +20,8 @@ export function talkerOf(ch: { object: THREE.Object3D; jointWorld?(n: string, ou
   const o = ch.object.position; if (!ch.jointWorld) return { x: o.x, y: o.y, z: o.z, head: 1.6, yaw }; const l = ch.jointWorld('eye_l', eyeL), r = ch.jointWorld('eye_r', eyeR), y = (l.y + r.y) / 2;
   return { x: (l.x + r.x) / 2, y: o.y, z: (l.z + r.z) / 2, head: y - o.y > 0.2 && y - o.y < 2.2 ? y - o.y : 1.6, yaw };
 }
+/** how high his eyes are over the floor he is on, now: next to nothing for one who lies on it, and he hides nobody then */
+export function eyesOver(ch: { object: THREE.Object3D; jointWorld?(n: string, out?: THREE.Vector3): THREE.Vector3 }): number { const y = ch.jointWorld ? ch.jointWorld('eye_l', eyeL).y - ch.object.position.y : 1.6; return y > -0.5 && y < 2.2 ? Math.max(0.1, y) : 1.6; }
 export interface StageBody extends CastBody { update(dt: number): void; dispose(): void; act(name: string): void; stopAct?(name: string): void; attachProp?(id: string | null, bone?: string): unknown; lookAt(p: THREE.Vector3 | null): void; setSeat(m: THREE.Matrix4 | null, o?: { hip?: boolean; clip?: string }): void; /** a body keeps its own heading and writes it over object.rotation at every update: the way he faces goes in here */ setLocomotion(s: { velocity: [number, number, number]; grounded: boolean; heading: number; mode: 'walk' }): void; teleport(x: number, y: number, z: number, yaw?: number): void }
 export interface StageSlot { role: string; x: number; y: number; z: number; yaw: number; pose?: string; seat?: number; /** inside a kiosk whose solid part covers it */ booth?: boolean }
 export interface CastStageDeps {
@@ -270,9 +272,10 @@ export function createCastStage(d0: CastStageDeps) {
         // while somebody has the word: his eyes on whom he speaks to, everybody else's on him
         const eyes = (() => { const T = talk; if (!T || far > 14) return undefined; const at = (w: string | null): THREE.Vector3 | null => { if (!w) return null; if (w === T.lead) return look.set(pl.x, pl.y + 1.55, pl.z); for (const b of actors) if (b.who === w && b.ch && b !== a) { const q = b.ch.object.position; return look.set(q.x, q.y + (b.at?.seat !== undefined ? 1.15 : 1.55), q.z); } return null; }; return a.who === T.by ? (T.to === 'self' ? null : at(T.to) ?? at(T.lead)) : [...actors].some((b) => b.who === T.by && b.scene === a.scene) || T.by === T.lead ? at(T.by) ?? undefined : undefined; })();
         if (!a.cast?.down) a.ch.lookAt(eyes !== undefined ? eyes : (a.person.faces ?? 'player') === 'player' && far < 8 ? look.set(pl.x, pl.y + 1.55, pl.z) : null);
+        // (from the traffic lane it is 9 to 13 m: Navarro and Delroy spoke past the cab, M3)
         // he was placed facing the player when that was a street away: standing, he turns to him as he comes up (M13: Ricky talked to Delphine side-on)
         const other = (a.person.faces ?? 'player') !== 'player'; // (two who face each other: he who was here before turns as well)
-        if (!a.cast?.down && (other || far < 8) && a.at && a.at.seat === undefined && !a.at.wall && a.person.pose !== 'crouch' && (!other || !a.scene.room)) {
+        if (!a.cast?.down && (other || far < (talk ? 14 : 8)) && a.at && a.at.seat === undefined && !a.at.wall && a.person.pose !== 'crouch' && (!other || !a.scene.room)) {
           const y = a.yaw ?? a.ch.object.rotation.y, want = faceYaw(a); if (want !== null) { const off = Math.atan2(Math.sin(want - y), Math.cos(want - y)); if (a.turning || Math.abs(off) > 0.5) { a.turning = Math.abs(off) > 0.05; face(a, y + Math.sign(off) * Math.min(Math.abs(off), 2.5 * dt)); } }
         }
         if (far < 90) a.ch.update(dt);
@@ -284,13 +287,13 @@ export function createCastStage(d0: CastStageDeps) {
       const slots = d.slots(room), first = who.replace(/^(char|npc)\./, '').split('_')[0], q = slots.find((s) => s.role.split('_')[0] === first) ?? slots.find((s) => !/^(resident_stoop|sunbather|sleeper|vehicle_)/.test(s.role)); if (!q) return null;
       const by = roomSpots(d, q, null, slots.filter((s) => s !== q), 1, true, [0.7, 0.9, 1.2, 1.6, 2, 2.5])[0]; return by ? { ...by, yaw: q.yaw } : null;
     },
+    /** those who stand or sit within `r` m of a point, on its floor (Teddy stepped up on Bernard's chair, and on him, for a whole talk: M21) */
+    standing(p: V3, r: number): { x: number; z: number }[] { const out: { x: number; z: number }[] = []; for (const a of actors) if (a.ch && !a.at?.car && !a.cast?.down) { const q = a.ch.object.position; if (Math.abs(q.y - p.y) < 1.5 && Math.hypot(q.x - p.x, q.z - p.z) < r) out.push({ x: q.x, z: q.z }); } return out; },
     /** The seat of that name in the room he is in, for the lead, if he stands near enough to sit down on it (4 m, his floor). The nearest free one, when several have the name. Null: none. */
     leadSeat(room: string, role: string): (V3 & { yaw: number; seat: number }) | null {
       if (!d.inside(room)) return null; const pl = d.player(), far = (s: { x: number; z: number }) => Math.hypot(s.x - pl.x, s.z - pl.z), had = (s: V3) => [...actors].some((a) => a.at && !a.ending && Math.abs(a.at.y - s.y) < 1 && Math.hypot(a.at.x - s.x, a.at.z - s.z) < 0.5);
       const q = d.slots(room).filter((s) => s.role === role && s.pose === 'sit' && s.seat !== undefined && Math.abs(s.y - pl.y) < 1 && far(s) < 4 && !had(s)).sort((u, v) => far(u) - far(v))[0]; return q ? { x: q.x, y: q.y, z: q.z, yaw: q.yaw, seat: q.seat! } : null;
     },
-    /** those who stand within `r` m of a point, on its floor */
-    standing(p: V3, r: number): { x: number; z: number }[] { const out: { x: number; z: number }[] = []; for (const a of actors) if (a.ch && a.at?.seat === undefined && !a.at?.car && !a.cast?.down) { const q = a.ch.object.position; if (Math.abs(q.y - p.y) < 1.5 && Math.hypot(q.x - p.x, q.z - p.z) < r) out.push({ x: q.x, z: q.z }); } return out; },
     /** whoever belongs to a scene that is over goes at once: the picture is black (Yiannis stood on behind Delphine, his back to her, minutes after he had
      *  talked with Teddy and in another lead's scene) */
     sweep() { for (const a of [...actors]) if (a.ending) leave(a); },
@@ -312,7 +315,7 @@ export function createCastStage(d0: CastStageDeps) {
     /** who has the word now, and to whom: they look at each other (null: nobody) */
     talk(t: { by: string; to: string | null; lead: string } | null) { talk = t; },
     /** everybody of the scenes who is in the world */
-    bodies(): { who: string; at: V3 }[] { return [...actors].filter((a) => a.ch).map((a) => ({ who: a.who, at: a.ch!.object.position })); },
+    bodies(): { who: string; at: V3; ch: StageBody }[] { return [...actors].filter((a) => a.ch).map((a) => ({ who: a.who, at: a.ch!.object.position, ch: a.ch! })); },
     /** the places marked for the people of a fight: interiors name them after the men (mover_one, mover_two) */
     fightSpots: (room: string, archetypes: string[]): [number, number, number][] => { const n = archetypes.map((q) => /([a-z]+)$/.exec(q)?.[1]).filter(Boolean); return n.length ? d.slots(room).filter((s) => n.some((q) => new RegExp(`^${q}_(one|two|three|four)$`).test(s.role))).map((s) => [s.x, s.y, s.z]) : []; },
     holdUpSpot: (room: string, seen: ((q: V3) => boolean) | null = null) => (d.inside(room) ? holdUpSpot(d, seen, d.player(), d.streetDoors(room)[0] ?? null, d.slots(room)) : null),

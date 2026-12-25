@@ -58,6 +58,8 @@ export interface SimLike {
   reclaimPed?(pedId: number): void;
   /** A short act on a ped (e.g. 'shove'); false for dead or released peds. */
   pedAct?(pedId: number, act: string, duration?: number): boolean;
+  /** there (sim b2e3cbbe0): the people react by themselves to `punch`, `gun`, `gunfire`, `personDown` (emit), so no flight and no memory of a blow comes from here */
+  street?: unknown;
   /** Real lane-graph junctions (2+ named streets), nearest first; armYaw = each approach road's yaw pointing away. */
   nearestIntersections?(x: number, z: number, radius: number, max?: number): { id: string; x: number; z: number; dist: number; signal: boolean; streets: string[]; armYaw: number[] }[];
   /** Parking (sim): the rule at a kerb now, and registering a parked car for enforcement (ticketIssued / towDispatched / vehicleTowed). */
@@ -110,6 +112,9 @@ export function simAgentPort(sim: SimLike): AgentPort {
     // an id → ped map, rebuilt when the sim's array changes or every 50 ms: actor pos() calls this per ped per frame,
     // and a linear find made aim targets and melee O(actors × peds)
     ped: (id) => { const n = pedId(id); const p = byId().get(n); return p ? snap(p) : undefined; },
+    // position-only reads (actor pos()/yaw() run per ped per frame): the live view itself, no snapshot or id string
+    at: (id) => byId().get(pedId(id)),
+    countNear: (x, z, r) => { let n = 0; for (const p of sim.peds) if (p.state !== 'dead' && Math.hypot(p.x - x, p.z - z) < r) n++; return n; },
     command: (id, c: AgentCommand) => {
       const n = pedId(id);
       switch (c.type) {
@@ -163,11 +168,12 @@ export class PoliceMirror {
         if (id < 0) continue; // no room in the sim: gameplay keeps the unit abstract this frame
         this.agentOf.set(u.id, id);
       }
-      const goal = this.goalFor(u);
+      const v0 = u.inside ? views.get(id) : undefined;
+      const goal: SimPoliceGoal = u.inside ? { kind: 'goto', x: u.kind === 'foot' ? u.inside.door[0] : v0?.x ?? u.x, z: u.kind === 'foot' ? u.inside.door[1] : v0?.z ?? u.z, maxSpeed: u.kind === 'foot' ? 2 : 0.5 } : this.goalFor(u); // (he is in a room: what the sim has of him waits by the door)
       const key = JSON.stringify(goal);
       if (this.lastGoal.get(u.id) !== key) { sim.setPoliceGoal(id, goal); this.lastGoal.set(u.id, key); sim.setSiren?.(id, ['enroute', 'pursuit', 'approach'].includes(u.state) && u.kind !== 'foot'); }
       const v = views.get(id);
-      if (v) { u.x = v.x; u.z = v.z; u.yaw = v.yaw; u.speed = v.speed; }
+      if (v && (!u.inside || (u.inside.leg === 0 && u.kind === 'foot'))) { u.x = v.x; u.z = v.z; u.yaw = v.yaw; u.speed = v.speed; }
     }
     for (const [uid] of this.agentOf) if (!this.police.units.has(uid)) this.drop(uid);
   }

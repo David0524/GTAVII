@@ -35,12 +35,28 @@ Gameplay took this and made the way to a mission's start walked too (55031563). 
 
 | Mission | Verdict | What is wrong or missing | Record |
 |---|---|---|---|
-| M3 Hack | plays through, **not passed** | Played start to end in one run with quit and Continue in the race; race won and lost; Retry seen. Three looks open: the fare hidden behind Teddy at o6c, Delroy's gray hair through his cap, Navarro's pale trousers | run 7, `m03_r7` |
-| M5 Contact Sheet | plays through, **not passed** | Run 7: 15 of 15 steps, no jump, the escape won. Run 8: quit and Continue in the middle of the tail works. The hotel picture failed there: Lisle went round by three crossings instead of up to Mayhew (measured, fixed, tested in the real street, not yet seen). Lisle's lunch has no window counter | run 7, `m05_r7`; run 9 plays |
-| M6 The Club | plays through, **not passed** | Brannock without shoes, coat and car; Marcus not seen at the service door; Tina inside Brannock (fixed, not yet seen); second answer not played | run 1, `m06_r1` |
-| M7 Yes | plays through, **not passed** | Vic Prentiss (o1) and Kearney (o5) not seen while they talk; answers 2 and 3 not played | run 1, `m07_r1` |
+| M3 Hack | plays through, **not passed** | Run 9: all steps; the bot parked 23 m from a 20 m circle and was helped on (its fault, fixed). Navarro faces the cab now. Every car was driven from 5 m up (since set 7, fixed), Delroy spoke behind the rolling cab (fixed); both not yet seen | run 9, `m03_r9`; run 11 plays |
+| M5 Contact Sheet | plays through, **not passed** | Run 10: every step, no help, no Retry; the hotel photograph shows both men, the escape is 354 m and 84 s. Lisle at lunch hardly visible (interiors); visual pass on Medium to come | run 10, `m05_r10` |
+| M6 The Club | plays through, **not passed** | Run 3 with the second answer: every step, no help, no Retry, her wound bandaged. Pictures: the camera stands inside a wall for all of Marcus's talk (o7, gameplay told); the black box in the first shot (UI told). Quit still to play | run 3, `m06_r3` |
+| M7 Yes | plays through, **not passed** | Run 2 with the second answer: every step in one run, no jump, no Retry. Vic is seen and lit now. Pictures: Mayhew is not in the shot of his own first line (cutscene s2, UI told); a box of cards hides Kearney while he talks (gameplay told), his hair is speckled (hair told). Third answer, quit and Retry still to play | run 2, `m07_r2` |
 | M8 Back Stairs | not played | The roof chase cannot be climbed yet; list with engine and interiors since 24 Dec, 11:46 UTC | |
-| M9 Independence Day | plays through, **not passed** | Run 2: every step in one run, no jump, no Retry; the shootout is won with the gun. Pictures: faces nearly black in the night talks (o2, o7); Delphine hidden behind the booth's back (o4); Lonnie stood at Delphine's elbow in the scene she watches from afar (fixed, waits for content's `watch`, not yet seen); the last scene's card says 10:40 P.M. at 4:37 in the morning. Second answers, quit and Retry still to play | run 2, `m09_r2` |
-| M10 Five A.M. | **not passed** | Checked from the van on (run 4, not a full run): the van stands 2 m from where he needs it and the camera is behind it, not inside (both seen); lost brawl, Retry back at its start with the money as it was; to the end. Two Mrs. Baeks at the shop, and faces tiny when he talks out of the van (both fixed, not yet seen). A full run, and winning the race, still to play | run 3, `m10_r3`; `m10_r4_van` |
-| M11 Tax Day | plays through, **not passed** | A side job was in the way at the start; the escape (o4) was very short, 35 m | run 1, `m11_r1` |
-| M12 Lunch Counter | plays through, **not passed** | Run 2: all steps, with one Retry: Delphine was knocked out on the walk, cause unknown. Calloway's hair (hair chat); camera behind her while she speaks at the curb. The other answer not played | run 2, `m12_r2` |
+| M9 Independence Day | logic complete, **not passed** | Run 3: every step without help, second answers, quit and Continue in the tail, failed on purpose with Retry to the very spot; run 2 the first answers. Lonnie stands 14.5 m off now. Pictures: Teddy with a stranger's head in the last scene (characters told, 1 run of 8); dark faces at night (look critic) | run 3, `m09_r3` |
+| M10 Five A.M. | plays through, **not passed** | Run 5, whole: one Retry in the brawl; one Mrs. Baek, faces in the picture. Winning the race and quit still to play | run 5, `m10_r5` |
+| M11 Tax Day | **not passed** | Run 2: Lonnie caught her twice on the new long way to Seventh: he never tired, and began beside the way she had to run (both fixed: in the sim now 79 s over two long blocks, 15 to 25 m behind at first; standing still is still caught; not yet seen). Twice a Retry, back at its start. The rest played, pictures good: Bauer and Marcus in frame and lit | run 2, `m11_r2`; run 3 waits |
+| M12 Lunch Counter | plays through, **not passed** | Run 3 with the second answer: every step without help, no Retry; run 2 the first answer and a Retry. Ruth's hair (hair chat); quit still to play | run 3, `m12_r3` |
+
+## What a pass still needs (24 December, 23:00 UTC)
+
+A pass: one full run without help, all answers, a failure with Retry, quit and Continue, pictures right on Medium.
+
+| Mission | Full run without help | All answers | Failure and Retry | Quit and Continue | Pictures on Medium |
+|---|---|---|---|---|---|
+| M3 | run 8 | none to choose | yes | run 7 | open |
+| M5 | run 10 | none to choose | run 9 | run 8 | open |
+| M6 | run 3 | runs 1 and 3 | run 2 | open | open |
+| M7 | run 2 | 1 and 2; 3 open | open | open | open |
+| M9 | runs 2 and 3 | runs 2 and 3 | run 3 | run 3 | open |
+| M10 | open (one Retry) | open | run 5 | open | open |
+| M11 | open | none to choose | run 2 | open | open |
+| M12 | run 3 | runs 2 and 3 | run 2 | open | open |
+| M8 | waits for the solid roof and the ladders | | | | |

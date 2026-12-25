@@ -3,6 +3,18 @@
   "context": "Earl's stand; the slips are in.",
   "lines": [
     {
+      "id": "l0a",
+      "speaker": "char.earl_poole",
+      "emotion": "quiet",
+      "text": "Barber's on four-one-seven again. It was his brother's room at Bellevue. Nine years."
+    },
+    {
+      "id": "l0b",
+      "speaker": "char.earl_poole",
+      "emotion": "dry",
+      "text": "If it ever hits, I'm broke, and I'll be the first one to shake his hand."
+    },
+    {
       "id": "l1",
       "speaker": "char.earl_poole",
       "emotion": "slow",

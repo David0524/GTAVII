@@ -16,7 +16,7 @@ export const LESSON = new Map(LESSONS.map((l) => [l.verb, l]));
 /** Earlier names for the same things. */
 const ALIAS: Record<string, string> = { mouthOff: 'alt_talk', armed: 'lock_on', lock: 'lock_on' };
 export const nameOf = (verb: string) => ALIAS[verb] ?? verb;
-const DANGER = new Set(['witness', 'heat', 'wound', 'bribe', 'surrender', 'disarm']);
+const DANGER = new Set(['witness', 'heat', 'wound', 'bribe', 'surrender', 'disarm', 'guard']);
 /** in a car nothing about feet, on foot nothing about pedals; the rest go anywhere */
 const CAR_ONLY = new Set(['drive', 'exit']), ANYWHERE = new Set(['look', 'map', 'save', 'heat', 'witness', 'wound', 'lead', 'follow', 'bribe', 'surrender', 'wait']);
 export const GAP_S = 20, HOLD_S = 9, FRESH_S = 12, AGAIN_S = 600, MAX_TIMES = 3;

@@ -1,7 +1,7 @@
 {
   "id": "trigger.street_rain_offduty",
   "volume": {
-    "at": "W 45th St & 7th Ave",
+    "at": "W 43rd St & 7th Ave",
     "radius": 12
   },
   "when": {
@@ -20,7 +20,7 @@
     {
       "type": "overhear",
       "script": "dlg.amb_street_rain_offduty",
-      "at": "W 45th St & 7th Ave",
+      "at": "W 43rd St & 7th Ave",
       "radius": 12,
       "falloff": "soft"
     }

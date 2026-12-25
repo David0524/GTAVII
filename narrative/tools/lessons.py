@@ -12,12 +12,12 @@ look | 0 | the player has moved, and the view has not turned for 4 s | ui | Move
 talk | 1 | somebody to talk to is within reach, and no car | gameplay | Press {use} to talk. | = | Tap the button to talk. |
 sprint | 2 | 20 m walked without running | gameplay | Hold {sprint} to run. | = | Push to the rim to run. |
 alt_talk | 3 | a passer-by is within reach, no mission talk within 20 s | gameplay | Hold {use} to mouth off. | = | Hold the button to mouth off. | New Yorkers mouth back.
-map | 4 | the first walk ends, or 30 s without getting nearer the goal | gameplay | Press {map} for the map. | = | Tap the small map to open it. | The street signs are honest. Mostly.
+map | 4 | the first walk ends, or 30 s without getting nearer the goal | gameplay | Press {map} for the map. | = | Tap the small map to open it. | Streets cross avenues. Uptown counts higher.
 wait | 10 | a step waits for an hour | mission | Press {use} at the desk to wait. | = | Tap Wait to let the clock run. | Shops close. Streets change.
 melee | 11 | somebody hostile within 4 m | gameplay | Press {melee} to punch. | = | Tap to punch. |
 disarm | 12 | a gun is held on the player within 5 m | gameplay | Hold {melee}: a heavy blow frees the gun. | = | Hold to punch hard. It frees the gun. | Stagger them first.
 heavy | 12 | two light blows have landed | gameplay | Hold {melee} for a heavy blow. | = | Hold for a heavy blow. | It opens a guard.
-witness | 13 | a witness sets off for a call box | gameplay | A witness is running for the call box. | = | = | Lean on them, pay them, or let them call.
+witness | 13 | a witness sets off for a call box | gameplay | A witness is running for the police call box. | = | = | The red box on a post. Stop them or pay them.
 heat | 14 | the police are looking for the player for the first time | gameplay | Get out of their sight. Stay out. | = | = | Corners, doorways, a change of clothes.
 save | 15 | the first mission has ended and its card is gone | ui | The game saves itself as you go. | = | = | Your own copy: pause, System, Saves.
 wound | 16 | bleeding, and no fight for 3 s | gameplay | You're bleeding. Use the gauze: {inventory}. | = | You're bleeding. Use the gauze: Pockets. | No gauze? A hot plate at a diner does it.

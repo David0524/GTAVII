@@ -28,8 +28,8 @@
     {
       "id": "o3",
       "type": "goto",
-      "text": "Hit your mark, W 41st & Tenth",
-      "to": "W 41st St & 10th Ave",
+      "text": "Hit your mark, W 41st & Ninth",
+      "to": "W 41st St & 9th Ave",
       "radius": 8
     },
     {
@@ -37,7 +37,7 @@
       "type": "dialogue",
       "text": "Talk to the first A.D.",
       "script": "dlg.side_stunt_2",
-      "place": "W 41st St & 10th Ave"
+      "place": "W 41st St & 9th Ave"
     }
   ],
   "fail": [],

@@ -12,7 +12,7 @@
       "id": "c1",
       "choices": [
         {
-          "text": "Two blocks up, east side of Fifth.",
+          "text": "Two long blocks that way, on Fifth.",
           "goto": "l_r"
         },
         {
@@ -29,7 +29,7 @@
       "id": "l_r",
       "speaker": "npc.cab_fare_tourist",
       "emotion": "happy",
-      "text": "Two blocks up, east side of Fifth. Thank you! New Yorkers are nice!",
+      "text": "Two long blocks. Thank you! New Yorkers are nice!",
       "goto": "l_e"
     },
     {

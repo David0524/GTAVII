@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_lost_model",
+  "context": "A fitting model, forty, and a cutter on their lunch hour.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.office_lunch_crowd",
+      "emotion": "dry",
+      "text": "I've been a perfect ten since 'fifty-eight. They cut the whole line on me.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.garment_cutter",
+      "emotion": "alarmed",
+      "text": "Is that a second sandwich?",
+      "voice": "man",
+      "age": "older",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.office_lunch_crowd",
+      "emotion": "serene",
+      "text": "Eat, Sol. By Friday the whole country gets more room.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    }
+  ]
+}

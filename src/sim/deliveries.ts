@@ -193,7 +193,7 @@ export function stepDeliveries(S: SimCore, dt: number) {
       waypoints(S, d);
       const camD = hyp(v.x - S.focus.x, v.z - S.focus.z);
       let driverArch = driverArchOf.get(S); if (driverArch === undefined) { driverArch = S.reg.list.find((a) => a.def.id === 'npc.delivery_driver') ?? null; driverArchOf.set(S, driverArch); }
-      const p = camD < DRIVER_R && driverArch && S.peds.length < S.maxPeds + 4 ? spawnPedNear(S, d.tgx, d.tgz, driverArch, 25) : null;
+      const p = camD < DRIVER_R && driverArch && S.peds.length < S.maxPeds + 10 ? spawnPedNear(S, d.tgx, d.tgz, driverArch, 25) : null;
       if (!p) { d.phase = 9; v.dwell = Math.min(v.dwell, 30 + S.rng.next() * 60); continue; }
       p.x = p.px = d.tgx; p.z = p.pz = d.tgz; p.y = 0; p.onRoad = true; p.speed = 1.0 + S.rng.next() * 0.2;
       p.deliverV = v.id; p.kx = d.kx; p.kz = d.kz; p.carry = DRIVER_CARRY.loaded; p.carryUntil = Infinity; // (not a shopping bag: it doesn't run out)

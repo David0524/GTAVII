@@ -1,8 +1,9 @@
+import { along, wayLength, type LadderRun } from '../engine/ladders';
 import RAPIER from '../shared/rapier';
 import type { Physics } from '../physics/Physics';
 import type { Input } from '../input/Input';
 import { heightAt } from '../shared/terrain';
-import { GROUPS } from '../shared/physicsGroups';
+import { GROUPS, NOT_GLASS } from '../shared/physicsGroups';
 
 /**
  * Third-person on-foot controller: Rapier kinematic character controller on a capsule.
@@ -85,18 +86,19 @@ export class PlayerController {
 
   teleport(x: number, y: number, z: number, heading = this.heading) {
     Object.assign(this.pos, { x, y, z }); Object.assign(this.prev, this.pos); this.footDrop = 0;
-    this.vel.x = this.vel.y = this.vel.z = 0; this.heading = heading; this.climb = null; this.step = null; this.guide = null; this.rush = null; this.grounded = true; this.airTime = 0; this.rise = 0; this.run = 1e-3; this.pace = this.gives = 1;
+    this.vel.x = this.vel.y = this.vel.z = 0; this.heading = heading; this.climb = null; this.rungs = null; this.step = null; this.guide = null; this.rush = null; this.grounded = true; this.airTime = 0; this.rise = 0; this.run = 1e-3; this.pace = this.gives = 1;
     this.body.setTranslation({ x, y: y + FOOT_TO_CENTER, z }, true);
     this.body.setNextKinematicTranslation({ x, y: y + FOOT_TO_CENTER, z });
   }
 
   /** Step `dist` metres along gameplay's yaw (facing (-sin, -cos), as heading) over `dur` s, through the character
    *  controller so walls and bodies still stop it; turns to face that way. Melee lock-on: gameplay adc969d5. */
-  lunge(yaw: number, dist: number, dur = 0.2) {
+  /** `turn` false: a step to the side or back, his face still to the other (the dodge) */
+  lunge(yaw: number, dist: number, dur = 0.2, turn = true) {
     if (!(dist > 0) || this.climb) return;
-    const v = Math.min(dist, 1) / dur;
+    const v = Math.min(dist, turn ? 1 : 2.2) / dur;
     this.step = { vx: -Math.sin(yaw) * v, vz: -Math.cos(yaw) * v, t: dur };
-    this.heading = yaw; this.stats.lunges++;
+    if (turn) this.heading = yaw; this.stats.lunges++;
   }
 
   /** a tackle under way: at `v` to the man's back for `tIn` s, then what is left of it (`out` m/s) runs out over `tOut` s; the stick has no say */
@@ -123,6 +125,7 @@ export class PlayerController {
     Object.assign(this.prev, this.pos);
     if (!this.active) return;
     if (this.climb) { this.stepClimb(h); return; }
+    if (this.rungs) { this.stepLadder(h, input); return; }
 
     // desired planar velocity
     const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw), rx = Math.cos(camYaw), rz = -Math.sin(camYaw);
@@ -173,7 +176,7 @@ export class PlayerController {
     if (this.step) { const k = Math.min(h, this.step.t); sx = this.step.vx * k; sz = this.step.vz * k; if ((this.step.t -= h) <= 0) this.step = null; }
     let gx = want.x + sx, gz = want.z + sz;
     if (this.people.length) [gx, gz] = aroundPeople(this.pos.x, this.pos.z, gx, gz, this.people, 1.5 * h);
-    this.kcc.computeColliderMovement(this.collider, { x: gx, y: want.y, z: gz });
+    this.kcc.computeColliderMovement(this.collider, { x: gx, y: want.y, z: gz }, undefined, NOT_GLASS);
     const m = this.kcc.computedMovement();
     this.grounded = this.kcc.computedGrounded();
     // on a slope the capsule's round bottom touches uphill of its centre, so the point under the centre (pos) rides
@@ -247,6 +250,18 @@ export class PlayerController {
     this.pos.z = c.from[2] + (c.to[2] - c.from[2]) * ease(ux);
     this.body.setNextKinematicTranslation({ x: this.pos.x, y: this.pos.y + FOOT_TO_CENTER, z: this.pos.z });
     if (u >= 1) { this.climb = null; this.grounded = true; }
+  }
+
+  /** on a ladder (engine/ladders.ts): forward is up, back is down, let go and he hangs there */
+  private rungs: { run: LadderRun; s: number; len: number; still: boolean } | null = null;
+  climbLadder(run: LadderRun) { if (this.climb || this.rungs) return; this.guide = null; this.step = null; this.rush = null; this.crouched = false; this.rungs = { run, s: 0, len: wayLength(run.pts), still: false }; this.heading = run.yaw; this.vel.x = this.vel.y = this.vel.z = 0; }
+  get onLadder() { return this.rungs !== null; }
+  private stepLadder(h: number, input: Input) {
+    const r = this.rungs!, k = Math.abs(input.move.y) > 0.2 ? input.move.y : 0; r.still = !k;
+    r.s += k * (input.isHeld('sprint') ? 2 : 1.25) * h; const [x, y, z] = along(r.run.pts, Math.max(0, r.s));
+    Object.assign(this.pos, { x, y, z }); this.heading = r.run.yaw; this.grounded = true; this.airTime = 0;
+    this.body.setNextKinematicTranslation({ x, y: y + FOOT_TO_CENTER, z });
+    if (r.s >= r.len || (r.s < 0 && k < 0)) this.rungs = null;
   }
 
   get climbing() { return this.climb !== null; }

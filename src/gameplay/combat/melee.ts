@@ -39,6 +39,8 @@ export const MAX_LUNGE = 0.8;
 export const STAGGER = 0.6, HOLDUP_STAGGER = 1.4;
 const PARRY_STAGGER = 0.85, KNOCKDOWN = 1.3, POISE_MAX = 100, POISE_REGEN = 30, COUNTER_WINDOW = 0.9;
 
+/** what the wall adds to the blow that drives him into it; a lead takes a third of it: the wall and the blow together were two heavy blows in one frame, and he saw one */
+export const SLAM = 16, SLAM_LEAD = 1 / 3;
 export interface FighterProfile { damage: number; speed: number; parryWindow: number; dodgeIframes: number; npc: boolean }
 export interface Fighter {
   id: string; pos: V3; yaw: number; radius: number;
@@ -251,7 +253,7 @@ export class MeleeSystem extends Emitter<MeleeEvents> {
         // driven into what's behind them: a kick, a heavy, or the combo's finisher
         if (kind === 'kick' || kind === 'heavy' || finisher) {
           const s = this.surfaceBehind(t, fx / L, fz / L, kind === 'kick' ? 1.3 : COMBO.slamReach);
-          if (s) { const sd = 16 * f.profile.damage; this.emit('slam', { attacker: f.id, target: t.id, surface: s, damage: sd }); this.applyHit(f, t, 'heavy', sd, 'torso', [0, 0], false); }
+          if (s) { const sd = SLAM * f.profile.damage * (t.profile.npc ? 1 : SLAM_LEAD); this.emit('slam', { attacker: f.id, target: t.id, surface: s, damage: sd }); this.applyHit(f, t, 'heavy', sd, 'torso', [0, 0], false); }
         }
       }
       if (!multi) break;
