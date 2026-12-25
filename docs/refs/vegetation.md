@@ -38,7 +38,7 @@ Light and material only. None ships in the game; the CC BY one on our board is c
 Hexagonal asphalt blocks are documented for Central Park's edge, laid in the 1930s and 1940s ([Central Park Conservancy](https://www.centralparknyc.org/restoration/park-perimeter)). No source found yet for Madison Square's own paths, or for the blocks' color: ours are a neutral gray at about 13% reflectance.
 
 ## Missing
-- Any picture or account of the trees in Herald and Greeley Squares in the 1970s. NYC Parks and the 34th Street Partnership describe only the rebuilds (1940 and 1999), so our nine added planes are a guess.
+- A picture from the 1970s in which the trees of Herald and Greeley Squares can be counted. Research 2 found: Greeley Square in a color postcard of the 1950s and a slide of the 1960s (two rows, about five a side, three to four stories high, open paved middle); Herald Square with a tree each side of the clock monument (postcard) and full crowns on both sides of the path in the later 1980s. Layout seen, number for 1974 inferred, species unknown (we use planes).
 - Any source on Murray Hill's street trees or window boxes in the 1970s.
 - Modern photographs of honey locust and pin oak, and of plane and elm crowns at 15 m and 50 m, backlit and wet.
 - A source for pin oak and honey locust leaf size (ours are set from general knowledge: about 14 cm, and 20 cm compound leaves).
