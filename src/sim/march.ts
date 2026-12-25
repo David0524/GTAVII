@@ -34,6 +34,11 @@ export class March {
   get size() { return this.list.length; }
   /** how far along its way the head is, 0 to 1 */
   get progress() { const L = this.cum[this.cum.length - 1] - this.start; return this.running && L > 0 ? Math.max(0, Math.min(1, (this.s - this.start) / L)) : 0; }
+  /** For the sound of it, each frame if wanted: where its front and its tail are, how many they are, and how fast it goes (m/s; 0 while it stands or is gathered, then front and tail are both its middle). */
+  view(): { phase: 'off' | 'column' | 'gather'; front: { x: number; z: number }; tail: { x: number; z: number }; count: number; speed: number } {
+    const n = this.list.length, k = Math.min(7, n), mid = (a: number, b: number) => { let x = 0, z = 0; for (let i = a; i < b; i++) { x += this.list[i].p.x; z += this.list[i].p.z; } const c = Math.max(1, b - a); return { x: x / c, z: z / c }; };
+    const all = this.mode === 'gather'; return { phase: this.mode, front: all ? mid(0, n) : mid(0, k), tail: all ? mid(0, n) : mid(n - k, n), count: n, speed: this.mode === 'column' ? this.leadV : 0 };
+  }
   private rows() { return this.list.length ? this.list[this.list.length - 1].row + 1 : 0; }
 
   begin(o: MarchSpec): number {
@@ -55,7 +60,7 @@ export class March {
       this.at(s, l); const x = o4[0], z = o4[1], yaw = Math.atan2(-o4[2], -o4[3]) + (back ? Math.PI : 0), p = cop && spawnPedNear(S, x, z, cop, 60); if (!p) continue;
       p.scriptId = 'march'; p.state = 'external'; p.x = p.px = x; p.z = p.pz = z; p.y = 0; p.onRoad = true; p.yaw = p.pyaw = yaw; p.v = 0; this.cops.push(p);
     }
-    S.emit('march', { phase: 'start', peds: this.list.map((m) => m.p.id), front: this.list.filter((m) => m.row === 0).map((m) => m.p.id), x: this.pts[0], z: this.pts[1] });
+    S.emit('march', { phase: 'start', count: this.list.length, peds: this.list.map((m) => m.p.id), front: this.list.filter((m) => m.row === 0).map((m) => m.p.id), x: this.pts[0], z: this.pts[1] });
     return this.list.length;
   }
   /** Where its head is to be: the column keeps 3.5 m behind it. Call it every frame while someone leads. */

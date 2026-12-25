@@ -25,10 +25,21 @@ import { despawnPed, inCut, spawnPedNear } from './peds';
 /** and where none ever sets up: the first ground the player stands on (a cart stood between Teddy and Mayhew in the first picture of the game) */
 export const CLEAR: readonly { x: number; z: number; r: number }[] = [{ x: -2, z: -20, r: 9 }];
 /** vendors that are always at one place (oversight's Madison Square slice): nearest spot of that kind within r m */
-const PINS: { x: number; z: number; r: number; spot: SpotKind; kind: VendorKind }[] = [
+const PINS: { x: number; z: number; r: number; spot: SpotKind; kind: VendorKind; /** other hours than its kind keeps */ hours?: [string, string] }[] = [
   { x: -347, z: -1244, r: 6, spot: SpotKind.Storefront, kind: 'hot_dog' }, // W 38th & 6th, NW corner (gameplay: side_hat_wind's hat lands on it)
   { x: 25, z: -32, r: 45, spot: SpotKind.Subway, kind: 'newsstand' }, // 23rd St BMT, Broadway / 5th Ave / 23rd
   { x: 1.3, z: -17.8, r: 6, spot: SpotKind.Storefront, kind: 'shoeshine' }, // the Flatiron's prow, by the cigar store (regulars.ts: reg.shine_prow)
+  // Fifth Avenue, where the counters are few: coffee and rolls for the offices in the morning, franks from before lunch to the evening
+  { x: -31.7, z: -413.6, r: 5, spot: SpotKind.Storefront, kind: 'coffee_cart', hours: ['06:00', '11:00'] }, // W 28th
+  { x: -6.1, z: -607.5, r: 5, spot: SpotKind.Storefront, kind: 'coffee_cart', hours: ['06:00', '11:00'] }, // W 30th
+  { x: -32.1, z: -607.5, r: 5, spot: SpotKind.Storefront, kind: 'hot_dog', hours: ['10:30', '21:00'] },
+  { x: -6.9, z: -889.3, r: 5, spot: SpotKind.Storefront, kind: 'coffee_cart', hours: ['06:00', '11:00'] }, // W 34th
+  { x: -33.1, z: -934.6, r: 5, spot: SpotKind.Storefront, kind: 'hot_dog', hours: ['10:30', '21:00'] },
+  { x: -9, z: -1249.1, r: 5, spot: SpotKind.Storefront, kind: 'coffee_cart', hours: ['06:00', '11:00'] }, // W 38th
+  { x: -34.7, z: -1212.1, r: 5, spot: SpotKind.Storefront, kind: 'hot_dog', hours: ['10:30', '21:00'] },
+  { x: -36, z: -1433.9, r: 5, spot: SpotKind.Storefront, kind: 'hot_dog', hours: ['10:30', '21:00'] }, // the Library, beside its steps (the way up stays free)
+  { x: -35.7, z: -1507.1, r: 5, spot: SpotKind.Storefront, kind: 'pretzel_knish', hours: ['10:30', '20:00'] },
+  { x: -9.9, z: -1426.9, r: 5, spot: SpotKind.Storefront, kind: 'coffee_cart', hours: ['06:00', '11:00'] },
 ];
 export type VendorKind = 'coffee_van' | 'hot_dog' | 'pretzel_knish' | 'italian_ice' | 'nut_roaster' | 'coffee_cart' | 'fruit_stand' | 'flower_stand' | 'newsstand' | 'shoeshine' | 'peddler' | 'monte';
 
@@ -126,7 +137,7 @@ export class Vendors {
   obsDirty = false;
   sales = 0; scatters = 0; movedOn = 0; calls = 0;
 
-  private pins: Map<number, VendorKind> | null = null;
+  private pins: Map<number, VendorKind> | null = null; private pinHours = new Map<number, [string, string]>();
   constructor(private S: SimCore, private dayOf: () => number) {}
 
   private kindFor(spot: number): VendorKind | null {
@@ -159,7 +170,7 @@ export class Vendors {
   private trading(k: VendorKind, spot: number): boolean {
     const d = VENDOR_KINDS[k], S = this.S;
     const j = (hash(spot, this.dayOf() + 7) % 41) - 20; // ±20 min
-    if (!inWindow(S.minute, parseTime(d.hours[0]) + j, parseTime(d.hours[1]) + j)) return false;
+    const hours = this.pinHours.get(spot) ?? d.hours; if (!inWindow(S.minute, parseTime(hours[0]) + j, parseTime(hours[1]) + j)) return false;
     if (S.weather === 'rain' && d.rain === 'close') return false;
     return true;
   }
@@ -188,7 +199,7 @@ export class Vendors {
 
   /** a slice-pinned stall's spot (its own regular sets the cart out beside the spot: furniture never takes it) */
   pinned(spot: number): boolean {
-    if (!this.pins) { const S = this.S; this.pins = new Map(); for (const pin of PINS) { let best = -1, bd = pin.r; S.net.g.spots.forEach((q, i) => { if (q.kind !== pin.spot) return; const d = Math.hypot(q.x - pin.x, q.z - pin.z); if (d < bd) { bd = d; best = i; } }); if (best >= 0) this.pins.set(best, pin.kind); } }
+    if (!this.pins) { const S = this.S; this.pins = new Map(); for (const pin of PINS) { let best = -1, bd = pin.r; S.net.g.spots.forEach((q, i) => { if (q.kind !== pin.spot) return; const d = Math.hypot(q.x - pin.x, q.z - pin.z); if (d < bd) { bd = d; best = i; } }); if (best >= 0) { this.pins.set(best, pin.kind); if (pin.hours) this.pinHours.set(best, pin.hours); } } }
     return this.pins.has(spot);
   }
 

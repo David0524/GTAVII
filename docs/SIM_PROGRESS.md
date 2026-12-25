@@ -3010,3 +3010,24 @@ people stand up, back away, some join in. Ours has the stand-back and the one wh
   leaves out those hiding, because some are meant to stay.
 - **Vs GTA V / VI / RDR2:** GTA V's crowd screams and runs, its drivers floor it or leave the car. Ours do that and also hide, look back and return. Theirs is far
   better acted: more voices, more falls and stumbles, and we have only seen ours in a rough film of an earlier state.
+
+## A march up Broadway, and food on Fifth Avenue (25 Dec, evening)
+
+`sim.march` (src/sim/march.ts), built for M28 (23 August 1974, Broadway from W 31st to W 34th St):
+
+| call | what happens |
+|---|---|
+| `begin({route, abreast, count})` | the column stands behind the route's first point; at most 150 people with the full crowd, 40 on Low, in place of ordinary walkers |
+| `lead(x, z)` each frame | the front keeps 3.5 m behind that point; a jump of more than 25 m (a checkpoint) puts the column there |
+| `walk(speed)` | it walks by itself (for a scene that only sees it go by) |
+| `gather(x, z, r, yaw)` | a half circle around whoever speaks, 2.7 m away and more, facing them |
+| `view()` | front, tail, number and speed, for the sound |
+| `end()` | they walk off to the sidewalks as ordinary people, and the street opens |
+
+While it runs, its streets are closed and empty of cars and parked cars. Cross streets wait only while it goes by. Walkers don't step off the curb in front of it, and up to 45 stop to watch. Two officers walk nowhere: they stand behind its start, one stands at its end. They don't follow it yet.
+
+Test: `npx tsx tools/sim/march.ts --seed N [--low]`. A leader walks at 1.05 m/s, stops for 25 s and walks on, then the column gathers and breaks up. PASS on seeds 1974, 7, 23, 2, 3, 5, 9, 11 and on Low with 1974: no jumps, no cars among them, nobody walking through, 0.03% of neighbors closer than 0.42 m. Not seen in the game yet: signs, banner, drums and voices come from others, and nobody carries a sign so far.
+
+Fifth Avenue has ten fixed carts now: coffee and rolls 6:00-11:00 at W 28th, 30th, 34th, 38th and 41st, franks 10:30-21:00 at W 30th, 34th, 38th and beside the Library's steps, pretzels at the Library until 20:00.
+
+**vs GTA V / VI / RDR2.** GTA V has no marching crowd of this size that the player walks with; its protest scenes stand in place. RDR2's processions are small and scripted. What we don't have yet is what makes a march look like one: signs held up, a banner across the front, people who talk to each other while they walk.
