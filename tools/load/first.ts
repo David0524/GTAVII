@@ -19,6 +19,8 @@ import { read, write, type KTX2Container } from 'ktx-parse';
  *  two largest maps, whose first files are still 1024 and 512 (characters, 12-24). */
 export const FIRST: [string, number][] = [
   ['textures/exteriors/signs/', 512], // lettering
+  ['textures/streets/cover_', 128], // 22 of them, and the opening looks down from a roof while the full ones come
+  ['characters/rb/lead_teddy_ict_a_n', 1024], ['characters/rb/lead_teddy_ict_a_o', 1024], // his color map has its own rule (characters, 25 Dec)
   ['textures/exteriors/', 256], ['textures/materials/', 256], ['textures/streets/', 256], ['vegetation/tex/', 256], ['vehicles/ktx2/', 256], ['characters/rbh/', 512], ['characters/rbg/mh_teddy_khaki_n', 1024], ['characters/rbg/mh_h_shirt_tie_n', 512],
 ];
 
