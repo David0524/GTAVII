@@ -1,0 +1,234 @@
+{
+ "note": "Big doors round Herald Square and Penn Station for people who come, go and stand there. x, z: middle of the door on the building line, world meters. facing: outward, unit x, z. width in meters. Places and facings are computed from the built fronts (src/world/exteriors/herald), except Penn Station's, which is interiors' front point. Hours are a GUESS (no source looked up), except that the New Yorker was shut 1972 to 1976. The story's own rooms keep the hours in content/interiors.json.",
+ "doors": [
+  {
+   "building": "Mercy's",
+   "use": "department store",
+   "x": -382.1,
+   "z": -958.4,
+   "facing": [0.93, -0.36],
+   "width": 4.6,
+   "hours": ["09:45", "18:00"],
+   "note": "Broadway; doors stand 1.1 m back in a porch"
+  },
+  {
+   "building": "Mercy's",
+   "use": "department store",
+   "x": -390.7,
+   "z": -980.6,
+   "facing": [0.93, -0.36],
+   "width": 4.6,
+   "hours": ["09:45", "18:00"],
+   "note": "Broadway; doors stand 1.1 m back in a porch"
+  },
+  {
+   "building": "Mercy's",
+   "use": "department store",
+   "x": -479.9,
+   "z": -923.4,
+   "facing": [0, 1],
+   "width": 4.6,
+   "hours": ["09:45", "18:00"],
+   "note": "W 34th; doors stand 1.1 m back in a porch"
+  },
+  {
+   "building": "Mercy's",
+   "use": "department store",
+   "x": -445.5,
+   "z": -923.3,
+   "facing": [0, 1],
+   "width": 4.6,
+   "hours": ["09:45", "18:00"],
+   "note": "W 34th; doors stand 1.1 m back in a porch"
+  },
+  {
+   "building": "Mercy's",
+   "use": "department store",
+   "x": -399.6,
+   "z": -923.2,
+   "facing": [0, 1],
+   "width": 4.6,
+   "hours": ["09:45", "18:00"],
+   "note": "W 34th; doors stand 1.1 m back in a porch"
+  },
+  {
+   "building": "Mercy's",
+   "use": "department store",
+   "x": -554.1,
+   "z": -923.6,
+   "facing": [0, 1],
+   "width": 4.3,
+   "hours": ["09:45", "18:00"],
+   "note": "W 34th, new, west part; doors stand 1.1 m back in a porch"
+  },
+  {
+   "building": "Mercy's",
+   "use": "department store",
+   "x": -541.9,
+   "z": -923.6,
+   "facing": [0, 1],
+   "width": 4.6,
+   "hours": ["09:45", "18:00"],
+   "note": "W 34th, new, arch; doors stand 1.1 m back in a porch"
+  },
+  {
+   "building": "Mercy's",
+   "use": "department store",
+   "x": -531.9,
+   "z": -923.5,
+   "facing": [0, 1],
+   "width": 4.6,
+   "hours": ["09:45", "18:00"],
+   "note": "W 34th, new, arch; doors stand 1.1 m back in a porch"
+  },
+  {
+   "building": "Mercy's",
+   "use": "department store",
+   "x": -521.9,
+   "z": -923.5,
+   "facing": [0, 1],
+   "width": 4.6,
+   "hours": ["09:45", "18:00"],
+   "note": "W 34th, new, arch; doors stand 1.1 m back in a porch"
+  },
+  {
+   "building": "Mercy's",
+   "use": "department store",
+   "x": -590.7,
+   "z": -951.7,
+   "facing": [-1, 0],
+   "width": 4.6,
+   "hours": ["09:45", "18:00"],
+   "note": "Seventh, new; doors stand 1.1 m back in a porch"
+  },
+  {
+   "building": "Fumbels",
+   "use": "department store",
+   "x": -426.2,
+   "z": -753.6,
+   "facing": [0, 1],
+   "width": 1.9,
+   "hours": ["09:45", "18:00"],
+   "note": "under a canopy 7 m wide, 3.2 m deep"
+  },
+  {
+   "building": "Fumbels",
+   "use": "department store",
+   "x": -371.2,
+   "z": -753.7,
+   "facing": [0, 1],
+   "width": 1.9,
+   "hours": ["09:45", "18:00"],
+   "note": "under a canopy 7 m wide, 3.2 m deep"
+  },
+  {
+   "building": "Fumbels",
+   "use": "department store",
+   "x": -346.3,
+   "z": -784.1,
+   "facing": [1, 0],
+   "width": 1.9,
+   "hours": ["09:45", "18:00"],
+   "note": "under a canopy 7 m wide, 3.2 m deep"
+  },
+  {
+   "building": "Fumbels",
+   "use": "department store",
+   "x": -371.5,
+   "z": -814.5,
+   "facing": [0, -1],
+   "width": 1.9,
+   "hours": ["09:45", "18:00"],
+   "note": "under a canopy 7 m wide, 3.2 m deep"
+  },
+  {
+   "building": "Fumbels",
+   "use": "department store",
+   "x": -426.5,
+   "z": -814.4,
+   "facing": [0, -1],
+   "width": 1.9,
+   "hours": ["09:45", "18:00"],
+   "note": "under a canopy 7 m wide, 3.2 m deep"
+  },
+  {
+   "building": "Hotel McAlpin",
+   "use": "hotel",
+   "x": -273.6,
+   "z": -893.1,
+   "facing": [0, -1],
+   "width": 6.3,
+   "hours": ["00:00", "24:00"],
+   "note": "three pairs of doors under a canopy 7.8 m wide, 3.4 m deep; carpet 1.9 m wide out to 3.35 m; luggage cart at -276.7, -893.8"
+  },
+  {
+   "building": "Hotel Pennsylvania",
+   "use": "hotel",
+   "x": -586.7,
+   "z": -783.5,
+   "facing": [-1, 0],
+   "width": 1.6,
+   "hours": ["00:00", "24:00"],
+   "note": "between columns that stand out from the wall"
+  },
+  {
+   "building": "Hotel Pennsylvania",
+   "use": "staff entrance",
+   "x": -576.3,
+   "z": -814.3,
+   "facing": [0, -1],
+   "width": 1.0,
+   "hours": ["00:00", "24:00"],
+   "note": "W 33rd, 10 m from Seventh Avenue; no doorman"
+  },
+  {
+   "building": "Hotel New Yorker",
+   "use": "closed hotel",
+   "x": -895.1,
+   "z": -952.8,
+   "facing": [1, 0],
+   "width": 1.6,
+   "note": "the hotel is shut from April 1972 to 1976: no doorman, nobody going in, at most a watchman"
+  },
+  {
+   "building": "Two Penn Plaza",
+   "use": "office lobby",
+   "x": -644.8,
+   "z": -743.3,
+   "facing": [1, 0],
+   "width": 4.6,
+   "hours": ["07:00", "19:00"],
+   "note": "two revolving doors side by side; office workers, middles at z -745.6 and -741.0"
+  },
+  {
+   "building": "Madison Square Garden",
+   "use": "arena",
+   "x": -788.8,
+   "z": -808.8,
+   "facing": [0, -1],
+   "width": 18,
+   "hours": ["18:00", "23:00"],
+   "note": "under the marquee, W 33rd side; middle of a curved glass line"
+  },
+  {
+   "building": "Madison Square Garden",
+   "use": "arena",
+   "x": -788.8,
+   "z": -680.0,
+   "facing": [0, 1],
+   "width": 18,
+   "hours": ["18:00", "23:00"],
+   "note": "under the marquee, W 31st side; middle of a curved glass line"
+  },
+  {
+   "building": "Pennsylvania Station",
+   "use": "station",
+   "x": -863.1,
+   "z": -727.1,
+   "facing": [-1, 0],
+   "width": 3.2,
+   "hours": ["00:00", "24:00"],
+   "note": "Eighth Avenue; the place is interiors' front point for interior.penn_station_concourse"
+  }
+ ]
+}
