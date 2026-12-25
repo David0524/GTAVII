@@ -36,11 +36,11 @@ const base = (id: string, name: string): Omit<BuildingSpec, 'faces' | 'bbox'> =>
 });
 const box = (p: P2[]): BuildingSpec['bbox'] => [Math.min(...p.map((v) => v[0])), Math.max(...p.map((v) => v[0])), Math.min(...p.map((v) => v[1])), Math.max(...p.map((v) => v[1]))];
 
-const main: BuildingSpec = { ...base('tl_corwin', 'Hotel Corwin'), bbox: box(SEAT), seat: SEAT,
+const main: BuildingSpec = { ...base('tl_corwin', 'Hotel Corwin'), bbox: box([A, B, C, E]) /* (without the Broadway wing: its shop boards go to its own bays) */, seat: SEAT,
   faces: [
     // W 31st: the pawnbroker, a shut store, the lobby, two show windows let to the corner drugstore
     { a: A, b: B, kind: 'street', bay: 2.45, margin: 1.97, marginB: 1.32, hipB: true, shopEdges: [0.3, 6.36, 11.12, 19.12, 24.5, 29.94], doors: [{ s: 0.92, w: 0.95, kindId: 14 }, { s: DOOR, w: 1.6, kindId: 13 }] },
-    { a: C, b: E, kind: 'street', bay: 2.45, margin: 1.565, hipA: true, shopEdges: [0.3, 5.28], named: [0] /* (the laundry's own bay: the candy store's board of the next room hung here) */, doors: [{ s: 4.4, w: 0.95, kindId: 10 }] },
+    { a: C, b: E, kind: 'street', bay: 2.45, margin: 1.565, hipA: true, shopEdges: [0.3, 5.28], doors: [{ s: 4.4, w: 0.95, kindId: 10 }] },
   ],
   lots: [{ a: [-315.46, -681.43], b: [-310.52, -681.44], from: 13.6, plain: true }, { a: [-310.52, -681.44], b: [-297.29, -681.45], from: 13.6, plain: true }, { a: [-297.29, -681.45], b: A, from: 13.6 }, { a: D, b: [-315.53, -699.11], from: 14.5 }],
 };
@@ -135,7 +135,7 @@ function corwinSigns(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
   if (lod < 2) for (let y = y0 + 1; y < y1; y += 4.56) { k.grime = 0.75; k.bar('iron', [S, y, 0], [S, y, di], 0.09); for (const e of [-1.1, 1.1]) k.bar('iron', [S + e, y + 0.9, 0], [S, y, dq * 0.7], 0.03); }
   k.resetState();
 }
-const signs: BuildingSpec = { id: 'tl_corwin_signs', name: 'Hotel Corwin, signs', address: '1255 Broadway', gameId: 1385, bbox: main.bbox, collapse: 'faces', floors: [{ kind: 'single', h: 0.1 }], cornice: { h: 0, proj: 0 }, roofH: SIGN.y1, reveal: 0, seat: SEAT, ownSigns: true, faces: [{ a: C, b: D, kind: 'street' }] /* the whole front once more, for the shell cutter: the old wall is one triangle across both halves */, build: withFar(corwinSigns, 0.3), ownFar: true, proxy: shadowOf(corwinSigns, 0.8) };
+const signs: BuildingSpec = { id: 'tl_corwin_signs', name: 'Hotel Corwin, signs', address: '1255 Broadway', gameId: 1385, bbox: box(SEAT), collapse: 'faces', floors: [{ kind: 'single', h: 0.1 }], cornice: { h: 0, proj: 0 }, roofH: SIGN.y1, reveal: 0, seat: SEAT, ownSigns: true, faces: [{ a: C, b: D, kind: 'street' }] /* the whole front once more, for the shell cutter: the old wall is one triangle across both halves */, build: withFar(corwinSigns, 0.3), ownFar: true, proxy: shadowOf(corwinSigns, 0.8) };
 
 export const CORWIN: BuildingSpec[] = [main, corner, bway, signs, sixth];
 export const CORWIN_GROUPS: Record<string, string[]> = { tl_corwin: ['tl_corwin', 'tl_corwin_corner', 'tl_corwin_bway', 'tl_corwin_signs'], tl_corwin_6: ['tl_corwin_6'] };
