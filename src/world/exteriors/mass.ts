@@ -138,7 +138,7 @@ export function campanileTop(k: Kit, ring: P2[], y: number, oy: number, lod: 0 |
   const xs = ring.map((p) => p[0]), zs = ring.map((p) => p[1]), cx = (Math.min(...xs) + Math.max(...xs)) / 2, cz = (Math.min(...zs) + Math.max(...zs)) / 2, hx = (Math.max(...xs) - Math.min(...xs)) / 2, hz = (Math.max(...zs) - Math.min(...zs)) / 2;
   const sq = (i: number): { a: P2; b: P2 }[] => { const X = hx - i, Z = hz - i; return ([[[cx + X, cz + Z], [cx - X, cz + Z]], [[cx - X, cz + Z], [cx - X, cz - Z]], [[cx - X, cz - Z], [cx + X, cz - Z]], [[cx + X, cz - Z], [cx + X, cz + Z]]] as [P2, P2][]).map(([b, a]) => ({ a, b })); };
   const side = (f: { a: P2; b: P2 }) => { const q = frameFor({ ...f, kind: 'party' }, oy); k.resetState(); k.f = q.fr; return q.L; };
-  const y1 = y + 16, y2 = y1 + 36, i1 = 2.4, i2 = Math.min(hx, hz) - 2.6; // drum top, pyramid top
+  const y1 = y + 16, y2 = y1 + 32.5, i1 = 2.4, i2 = Math.min(hx, hz) - 4.3; // drum top, pyramid top
   for (const f of sq(i1)) { // the drum: tall paired windows between pilasters
     const L = side(f); k.grime = 0.95; k.wall(LIME, 0, L, y - 0.3, y1); const n = 5, bw = L / n;
     for (let c = 0; c < n; c++) for (let j = 0; j < 4; j++) { const s = (c + 0.5) * bw, yy = y + 0.9 + j * 3.75; k.rgb = glassRGB(fract(c * 0.37 + j * 0.61) < 0.12, fract(c * 0.71 + j * 0.23), 0.6, 99, 2.2); k.uvMap = (s2, v) => [s2 - s, v - yy]; k.wall('glass', s - 0.6, s + 0.6, yy, yy + 2.2, 0.012); k.rgb = null; k.uvMap = null; }
@@ -148,15 +148,18 @@ export function campanileTop(k: Kit, ring: P2[], y: number, oy: number, lod: 0 |
   sq(i1).forEach((f, e) => { // the pyramid, three rows of small dormers
     const g = sq(i2)[e], q = frameFor({ ...f, kind: 'party' }, oy), L = q.L, r = i2 - i1, M = Math.hypot(g.b[0] - g.a[0], g.b[1] - g.a[1]); k.resetState(); k.f = q.fr; k.grime = 0.85;
     k.strip(LIME, [[0, y1 + 0.5, 0], [L, y1 + 0.5, 0]], [[(L - M) / 2, y2, -r], [(L + M) / 2, y2, -r]]);
-    if (lod < 2) for (let row = 0; row < 4; row++) { const v = 0.08 + row * 0.2, yy = y1 + 0.5 + (y2 - y1) * v, d = -r * v, n = 4 - row; for (let c = 0; c < n; c++) { const s = L / 2 + (c - (n - 1) / 2) * 3.1; k.grime = 0.75; k.box(LIME, s - 0.6, s + 0.6, yy, yy + 2.1, d - 1.3, d + 0.35, ['back', 'bottom']); k.rgb = glassRGB(false, fract(c * 0.31 + row * 0.17), 0.4, 99, 1.4); k.uvMap = (s2, u) => [s2 - s, u - yy - 0.3]; k.wall('glass', s - 0.4, s + 0.4, yy + 0.3, yy + 1.7, d + 0.362); k.rgb = null; k.uvMap = null; } }
+    if (lod < 2) [5, 4, 4, 3, 2].forEach((n, row) => { const v = 0.05 + row * 0.185, yy = y1 + 0.5 + (y2 - y1) * v, d = -r * v, H = 2.7 - row * 0.15; for (let c = 0; c < n; c++) { const s = L / 2 + (c - (n - 1) / 2) * (3.6 - row * 0.12); // a stone dormer: its window dark and deep, a gable over it
+      k.grime = 0.9; k.box(LIME, s - 0.95, s + 0.95, yy, yy + H, d - 1.7, d + 0.5, ['back', 'bottom', 'top'], 1, 0.7); k.poly(LIME, [[s - 1.1, yy + H, d + 0.6], [s + 1.1, yy + H, d + 0.6], [s, yy + H + 1.0, d + 0.6]], [0, 0, 1]); for (const e of [-1, 1]) k.poly(LIME, e < 0 ? [[s - 1.1, yy + H, d - 1.9], [s - 1.1, yy + H, d + 0.6], [s, yy + H + 1.0, d + 0.6], [s, yy + H + 1.0, d - 2.1]] : [[s + 1.1, yy + H, d + 0.6], [s + 1.1, yy + H, d - 1.9], [s, yy + H + 1.0, d - 2.1], [s, yy + H + 1.0, d + 0.6]], [e * 0.67, 0.74, 0]);
+      k.col = [0.045, 0.045, 0.045]; k.grime = 1; k.wall('paint', s - 0.6, s + 0.6, yy + 0.35, yy + H - 0.25, d + 0.512); k.col = null; } });
   });
   // the cupola: an octagonal colonnade, a gilded dome and lantern, lit after dusk
   k.resetState(); k.f = frameFor({ a: [cx, cz], b: [cx + 1, cz], kind: 'party' }, oy).fr;
-  const seg = lod === 2 ? 8 : 16; k.grime = 0.9; k.cyl(LIME, 0, 0, y2 - 0.2, y2 + 1.2, 3.9, 3.9, 8); k.cyl(LIME, 0, 0, y2 + 1.2, y2 + 7.2, 1.9, 1.9, 8);
-  if (lod < 2) for (let i = 0; i < 8; i++) { const a = ((i + 0.5) / 8) * Math.PI * 2; k.cyl(LIME, Math.cos(a) * 3.1, Math.sin(a) * 3.1, y2 + 1.2, y2 + 7.2, 0.36, 0.3, 6); }
-  k.cyl(LIME, 0, 0, y2 + 7.2, y2 + 8.1, 3.8, 3.8, 8);
-  k.col = [0.72, 0.47, 0.13]; k.lathe('paint', [0, y2 + 8.1, 0], [0, 1, 0], [[3.3, 0], [3.1, 1.3], [2.5, 2.7], [1.5, 3.8], [0.9, 4.3], [0.9, 6.2], [1.1, 6.4], [0.5, 7.6], [0.08, 9.6]], seg, [false, true]); k.col = null;
-  k.col = [1, 0.82, 0.5]; k.uvMap = () => [0, 8000.5]; k.cyl('globe', 0, 0, y2 + 12.5, y2 + 14.2, 0.94, 0.94, 8); k.uvMap = null; k.col = null; // the lantern: flashes the time (towerSignal.ts)
+  const seg = lod === 2 ? 8 : 16, col = (n: number, R: number, r: number, a: number, b: number) => { if (lod < 2) for (let i = 0; i < n; i++) { const q = ((i + 0.5) / n) * Math.PI * 2; k.cyl(LIME, Math.cos(q) * R, Math.sin(q) * R, a, b, r, r * 0.88, 6, [false, false]); } };
+  k.grime = 0.9; k.box(LIME, -5.1, 5.1, y2 - 0.7, y2 + 0.3, -5.1, 5.1, [], 1, 0.5); k.box(LIME, -4.9, 4.9, y2 + 0.3, y2 + 1.3, -4.9, 4.9, ['bottom'], 1, 0.8); k.cyl(LIME, 0, 0, y2 + 1.3, y2 + 2.1, 4.2, 4.2, 8);
+  k.grime = 0.42; k.cyl(LIME, 0, 0, y2 + 2.1, y2 + 9, lod === 2 ? 3.5 : 2.5, lod === 2 ? 3.5 : 2.5, 8, [false, false]); k.grime = 0.92; col(8, 3.55, 0.52, y2 + 2.1, y2 + 9); k.cyl(LIME, 0, 0, y2 + 9, y2 + 10.3, 4.3, 4.5, 8, [true, true]);
+  k.col = [0.72, 0.47, 0.13]; k.lathe('paint', [0, y2 + 10.3, 0], [0, 1, 0], [[3.7, 0], [3.5, 1.1], [2.8, 2.3], [2.0, 3.0]], seg, [false, true]); k.col = null; k.cyl(LIME, 0, 0, y2 + 13.2, y2 + 13.9, 2.1, 2.1, 8); col(8, 1.62, 0.22, y2 + 13.9, y2 + 17.3); k.cyl(LIME, 0, 0, y2 + 17.3, y2 + 18, 2.1, 2.2, 8, [true, true]);
+  k.col = [0.72, 0.47, 0.13]; k.lathe('paint', [0, y2 + 18, 0], [0, 1, 0], [[1.75, 0], [1.5, 1.0], [0.7, 1.9], [0.36, 2.3], [0.46, 2.7], [0.2, 3.3], [0.05, 5.6]], seg, [false, true]); k.col = null;
+  k.col = [1, 0.82, 0.5]; k.uvMap = () => [0, 8000.5]; k.cyl('globe', 0, 0, y2 + 13.9, y2 + 17.2, 1.2, 1.2, 8); k.uvMap = null; k.col = null; // the lantern: flashes the time (towerSignal.ts)
 }
 
 /** a clock four storeys tall, plain-faced (content/brands.json: "the clock faces plain"). The hands tell the game's time: every vertex sits on
@@ -186,11 +189,12 @@ function blankWall(k: Kit, L: number, from: number, top: number, S: MassSpec, n:
 }
 /** on every side of the tower: the clock over the 25th to 27th floors, the arcaded loggia under the shaft's cornice */
 export function loggiaAndClock(k: Kit, L: number, top: number, lod: 0 | 1 | 2) {
-  clock(k, L / 2, 104, 4.05, lod);
-  const y = top - 13; k.grime = 0.8; k.box(LIME, -0.6, L + 0.6, y - 1.1, y, 0, 1.1, ['back'], 1, 0.5); // the balcony it stands on
-  k.grime = 0.55; k.wall(LIME, 0.4, L - 0.4, y, y + 9, 0.34); const c = 5, bw = (L - 2) / c;
-  for (let i = 0; i < c; i++) { const s0 = 1 + i * bw + 0.55, s1 = 1 + (i + 1) * bw - 0.55, r = (s1 - s0) / 2, sm = (s0 + s1) / 2; k.col = [0.2, 0.22, 0.28]; k.grime = 1; k.wall('sash', s0, s1, y, y + 6.2, 0.42); const N = 8; k.strip('sash', Array.from({ length: N + 1 }, (_, j) => [sm - r * Math.cos((j / N) * Math.PI), y + 6.2, 0.42] as [number, number, number]), Array.from({ length: N + 1 }, (_, j) => [sm - r * Math.cos((j / N) * Math.PI), y + 6.2 + r * Math.sin((j / N) * Math.PI), 0.42] as [number, number, number])); k.col = null; }
-  if (lod < 2) for (let i = 0; i <= c; i++) { const s = 1 + i * bw; k.grime = 0.95; k.box(LIME, s - 0.5, s + 0.5, y, y + 9, 0.34, 0.75, ['back', 'bottom']); }
+  clock(k, L / 2, 107.5, 4.05, lod);
+  const y = top - 18; k.grime = 0.8; k.box(LIME, -0.6, L + 0.6, y - 1.1, y, 0, 1.1, ['back'], 1, 0.5); // the balcony it stands on
+  k.grime = 0.55; k.wall(LIME, 0.4, L - 0.4, y, y + 13.6, 0.34); const c = 5, bw = (L - 2) / c;
+  for (let i = 0; i < c; i++) { const s0 = 1 + i * bw + 0.55, s1 = 1 + (i + 1) * bw - 0.55, r = (s1 - s0) / 2, sm = (s0 + s1) / 2; k.col = [0.2, 0.22, 0.28]; k.grime = 1; k.wall('sash', s0, s1, y + 0.9, y + 10, 0.42); const N = 8; k.strip('sash', Array.from({ length: N + 1 }, (_, j) => [sm - r * Math.cos((j / N) * Math.PI), y + 10, 0.42] as [number, number, number]), Array.from({ length: N + 1 }, (_, j) => [sm - r * Math.cos((j / N) * Math.PI), y + 10 + r * Math.sin((j / N) * Math.PI), 0.42] as [number, number, number])); k.col = null; }
+  if (lod < 2) for (let i = 0; i <= c; i++) { const s = 1 + i * bw; k.grime = 0.95; k.box(LIME, s - 0.5, s + 0.5, y, y + 13.6, 0.34, 0.8, ['back', 'bottom']); }
+  if (lod < 2) { k.col = [0.05, 0.05, 0.05]; k.grime = 1; for (let i = 0; i < c * 2; i++) { const s = 1 + (i + 0.5) * bw / 2; k.wall('paint', s - 0.5, s + 0.5, y + 14.9, y + 16.1, 0.02); } k.col = null; k.grime = 0.9; k.box(LIME, -0.2, L + 0.2, y + 13.6, y + 14.2, 0, 0.9, ['back'], 1, 0.5); } // a row of small square windows in the frieze
   k.grime = 0.85; k.box(LIME, -1, L + 1, top - 0.6, top + 0.7, 0, 1.3, ['back'], 1, 0.5);
 }
 
