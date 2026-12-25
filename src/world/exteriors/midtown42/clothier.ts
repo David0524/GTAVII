@@ -15,17 +15,17 @@ import { glow, TUBE, type Lod, type P2, type V3 } from './theater';
 
 const R: MatKey = 'roofkit', H = 18.7, G = 5, P0 = 6.1, P1 = 13.9, TAN: V3 = [0.33, 0.225, 0.125], OX: V3 = [0.075, 0.04, 0.034], TURQUOISE: V3 = [0.055, 0.32, 0.4], PALE: V3 = [0.4, 0.365, 0.36], NORTH = 18.6, DARK: V3 = [0.03, 0.03, 0.034];
 /** [from, to, doors: along the face, kind; the name's place along the face and its height; `plain`: the short corner pieces] */
-const FACES: { a: P2; b: P2; doors: P2[]; north?: boolean; name?: [number, number]; small?: [string, number][] }[] = [
+const FACES: { a: P2; b: P2; doors: P2[]; north?: boolean; /** what stands in each bay (interiors' numbers): the movie lobby, the five-and-ten under white tubes, cameras, the clothier */ shops?: number[]; name?: [number, number]; small?: [string, number][] }[] = [
   { a: [-519.09, -1784.89], b: [-587.51, -1784.9], doors: [[1.45, 0], [58.67, 15], [49.86, 2], [45.68, 14], [39.18, 21], [32.68, 15], [28.52, 12], [19.69, 2], [13.19, 4], [6.69, 2]], small: [["MEN'S WEAR", 58]] },
   { a: [-587.51, -1784.9], b: [-589.91, -1781.75], doors: [] },
-  { a: [-589.91, -1781.75], b: [-581.91, -1733.76], doors: [[44.6, 9], [36.49, 2], [31.51, 7], [17.15, 8], [9.04, 12], [7.19, 11]], north: true },
+  { a: [-589.91, -1781.75], b: [-581.91, -1733.76], doors: [[44.6, 9], [36.49, 2], [31.51, 7], [17.15, 8], [9.04, 12], [7.19, 11]], north: true, shops: [23, 13, 13, 13, 23, 23, 23, 22, 5, 5] },
   { a: [-581.91, -1733.76], b: [-573.86, -1723.95], doors: [[11.77, 1]] },
   { a: [-573.86, -1723.95], b: [-523.95, -1723.94], doors: [[48.99, 1], [37.43, 8], [25.88, 4], [20.8, 1], [12.48, 2]], name: [9, 2.6], small: [['TWO PAIRS OF PANTS', 24], ['ONE REGRET', 38]] },
   { a: [-513.39, -1784.89], b: [-519.09, -1784.89], doors: [[2.58, 4]] },
 ];
 function wall(k: Kit, t: FacadeTools, F: (typeof FACES)[number], len: number, lod: Lod) {
   const n = Math.max(1, Math.round(len / 5)), e = Array.from({ length: n + 1 }, (_, i) => 0.35 + ((len - 0.7) * i) / n);
-  if (len > 4.5) { t.shopFloor(k, len, e, G, 'brick_paint', e.slice(1).map((b, i) => { const d = F.doors.find((q) => q[0] >= e[i] && q[0] < b); return { unit: null, door: d ? { s: Math.min(b - 0.85, Math.max(e[i] + 0.85, d[0])), w: 0.95, h: 2.25 } : null, kindId: d?.[1] ?? 14 }; }), false, 0.6, 0, null); k.resetState(); paint(null, 0.8); k.wall('brick_paint', 0, 0.13, -1.2, G); k.wall('brick_paint', len - 0.13, len, -1.2, G); }
+  if (len > 4.5) { t.shopFloor(k, len, e, G, 'brick_paint', e.slice(1).map((b, i) => { const d = F.doors.find((q) => q[0] >= e[i] && q[0] < b); return { unit: null, door: d ? { s: Math.min(b - 0.85, Math.max(e[i] + 0.85, d[0])), w: 0.95, h: 2.25 } : null, kindId: F.shops ? F.shops[Math.min(i, F.shops.length - 1)] : d?.[1] || [5, 23, 7, 21, 6][(i * 3 + F.doors.length) % 5] }; }), false, 0.6, 0, null); k.resetState(); paint(null, 0.8); k.wall('brick_paint', 0, 0.13, -1.2, G); k.wall('brick_paint', len - 0.13, len, -1.2, G); }
   else { paint([0.05, 0.05, 0.05], 1); k.wall(R, 0, len, -1.2, G); }
   paint(PALE, 1); k.wall(R, 0, len, G, P0, 0); if (lod < 2) { paint([0.4, 0.4, 0.38], 1); k.box(R, -0.01, len + 0.01, P0 - 0.14, P0, 0, 0.16, ['back'], 1, 0.8); }
   // the skin: panels a shade apart from one another, a thin upright between each two, enamel along foot and head; the movie house's own wall has neither

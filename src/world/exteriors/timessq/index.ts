@@ -11,7 +11,9 @@ import { stateColumns } from './state';
 
 /** the signs hang on this area's houses, and on three of ../midtown42's */
 const SIGNS = signs((g) => HOUSES[g] ?? NEXT[g]);
-export const AREA_BUILDINGS: Record<string, BuildingSpec> = { ...HOUSES, ts_state_columns: stateColumns(HOUSES.ts_state), ts_1500_foot: foot1500(NEXT.broadway1500), ts_1515_front: front1515(NEXT.astor1515), ...SIGNS, ...BOOTHS, ...BRONZES };
+/** past the modelled city the data holds no house: such a front names none (engine's rule, goneFronts.ts: a front whose house is not in the data stays out) */
+const free = (all: Record<string, BuildingSpec>) => Object.fromEntries(Object.entries(all).map(([id, b]) => [id, b.host ? { ...b, gameId: 0 } : b]));
+export const AREA_BUILDINGS: Record<string, BuildingSpec> = free({ ...HOUSES, ts_state_columns: stateColumns(HOUSES.ts_state), ts_1500_foot: foot1500(NEXT.broadway1500), ts_1515_front: front1515(NEXT.astor1515), ...SIGNS, ...BOOTHS, ...BRONZES });
 const GROUPS: Record<string, string[]> = { ...HOUSE_GROUPS, ts_state: [...HOUSE_GROUPS.ts_state, 'ts_state_columns'], ...TO_TIMES_SQUARE, broadway1500: [...TO_TIMES_SQUARE.broadway1500, 'ts_1500_foot'], astor1515: [...TO_TIMES_SQUARE.astor1515, 'ts_1515_front'] };
 export const AREA_GROUPS: Record<string, string[]> = { recruiting: ['recruiting'], ticket_booth: ['ticket_booth'], duffy_statue: ['duffy_statue'], cohan_statue: ['cohan_statue'], ...Object.fromEntries(Object.entries(GROUPS).map(([g, ids]) => [g, [...ids, ...SIGN_IDS.filter(([q, id]) => q === g && SIGNS[id]).map(([, id]) => id)]])) };
 /** every lit sign for the light bake, as ../midtown42's signLights */
