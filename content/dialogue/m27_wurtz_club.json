@@ -66,7 +66,8 @@
       "id": "l_nothing",
       "speaker": "char.delphine_moore",
       "emotion": "cold",
-      "text": "I don't know any names, Lieutenant. I can't even work a toaster."
+      "text": "I don't know any names, Lieutenant. I can't even work a toaster.",
+      "tell": true
     },
     {
       "id": "l_nothing2",

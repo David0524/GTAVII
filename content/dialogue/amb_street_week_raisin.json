@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_week_raisin",
+  "context": "Two office workers on their way up to a show.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.office_lunch_crowd",
+      "emotion": "eager",
+      "text": "I've got two for Raisin. They gave it the prize for best musical.",
+      "voice": "female",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.office_lunch_crowd",
+      "emotion": "warm",
+      "text": "Bring a handkerchief. I called my mother from the lobby.",
+      "voice": "female",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

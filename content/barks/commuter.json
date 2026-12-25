@@ -11,7 +11,11 @@
     {
       "context": "greet",
       "emotion": "friendly",
-      "text": "Evening."
+      "text": "Evening.",
+      "hours": [
+        "17:00",
+        "04:30"
+      ]
     },
     {
       "context": "idle",
@@ -141,7 +145,11 @@
     {
       "context": "idle",
       "emotion": "wry",
-      "text": "Fight at the Garden tonight. Whole station smells like beer."
+      "text": "Fight at the Garden tonight. Whole station smells like beer.",
+      "hours": [
+        "16:00",
+        "04:30"
+      ]
     },
     {
       "context": "rain",
@@ -161,7 +169,11 @@
     {
       "context": "greet",
       "emotion": "tired",
-      "text": "Morning. Is the downtown running? Never mind. It's never running."
+      "text": "Morning. Is the downtown running? Never mind. It's never running.",
+      "hours": [
+        "04:30",
+        "12:00"
+      ]
     },
     {
       "context": "greet",
@@ -271,7 +283,11 @@
     {
       "context": "collision",
       "emotion": "hurt",
-      "text": "Ow! Same shin the turnstile got this morning!"
+      "text": "Ow! Same shin the turnstile got this morning!",
+      "hours": [
+        "08:00",
+        "19:00"
+      ]
     },
     {
       "context": "collision",
@@ -326,7 +342,11 @@
     {
       "context": "greet_known",
       "emotion": "tired",
-      "text": "Morning. Same train, same face. We should form a club."
+      "text": "Morning. Same train, same face. We should form a club.",
+      "hours": [
+        "04:30",
+        "12:00"
+      ]
     },
     {
       "context": "greet_known",

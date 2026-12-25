@@ -340,7 +340,7 @@
       "id": "interior.herald_sq_station",
       "address": "W 34th St & 6th Ave (Herald Square subway entrances)",
       "facade": "street",
-      "name": "34th St–Herald Square station (BMT Broadway / IND Sixth Ave)",
+      "name": "34th St–Herald Square station",
       "kind": "subway",
       "hours": [
         "00:00",
@@ -537,7 +537,7 @@
       "id": "interior.teletrack",
       "address": "8th Ave & W 37th St, west side",
       "facade": "street",
-      "name": "Eighth Avenue Teletrack (OTB parlor, invented)",
+      "name": "Eighth Avenue Teletrack",
       "kind": "shop",
       "hours": [
         "11:00",
@@ -627,7 +627,7 @@
       "id": "interior.taxi_bureau",
       "address": "W 33rd St, 6th–7th Aves, north side",
       "facade": "street",
-      "name": "Hack License Bureau (invented city office)",
+      "name": "Hack License Bureau",
       "kind": "office",
       "hours": [
         "09:00",
@@ -714,7 +714,7 @@
       "id": "interior.dukes_garage",
       "address": "W 36th St & 9th Ave, SW corner",
       "facade": "street",
-      "name": "The Dukes' garage (chop shop)",
+      "name": "The Dukes' garage",
       "kind": "garage",
       "hours": [
         "18:00",
@@ -731,7 +731,7 @@
       "id": "interior.telegraph_office",
       "address": "W 34th St, 7th–8th Aves, north side",
       "facade": "street",
-      "name": "Telegraph office (invented)",
+      "name": "Telegraph office",
       "kind": "office",
       "hours": [
         "07:00",

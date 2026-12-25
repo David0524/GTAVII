@@ -113,7 +113,7 @@ UPDATES = {
  ("howard_lisle", "n"): ("mission.partners_meeting", "His ledger has my name on every page. Never sign his paper again."),
  ("tina_mercado", "d"): ("mission.shoebox", "She told me everything at Hanyang House. Still my friend. Rule: forgive once."),
  ("ruth_calloway", "t"): ("mission.lunch_counter", "Made my choice at the counter. Can't take it back."),
- ("vic_prentiss", "t"): ("mission.fire_watch", "Kerosene, the back stairs, 3 a.m. We were awake. He wasn't ready."),
+ ("vic_prentiss", "t"): ("mission.fire_watch", "Two cans, Thirty-First Street, 3 a.m. We were awake. He wasn't ready."),
 }
 
 # Side cast, met through their side quest; any lead can find them. One note, written plainly enough for any hand.

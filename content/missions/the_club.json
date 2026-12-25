@@ -53,7 +53,7 @@
       "id": "o2",
       "type": "deliver",
       "item": "item.club_payout_claudette",
-      "to": "loc.hotel_pennsylvania",
+      "to": "loc.penn_staff_door",
       "text": "Pay Claudette, Hotel Pennsylvania",
       "note": "Staff entrance on W 33rd St. On foot down Eighth Ave.",
       "requireNoHeat": true,
@@ -67,7 +67,7 @@
       "type": "dialogue",
       "script": "dlg.m06_claudette",
       "text": "Hand Claudette her turn",
-      "place": "loc.hotel_pennsylvania"
+      "place": "loc.penn_staff_door"
     },
     {
       "id": "o4",
@@ -178,7 +178,7 @@
   "vehicles": [],
   "locations": [
     "loc.arden_hotel",
-    "loc.hotel_pennsylvania",
+    "loc.penn_staff_door",
     "8th Ave & W 38th St"
   ],
   "mobile": "Walking only, with no timers. The Brannock scene's choice ('Pay the fifty' or 'Pay, and read his badge') is untimed and both options pay. It teaches that Delphine's power is noticing. Large USE prompt for the handover.",

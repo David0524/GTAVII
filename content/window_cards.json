@@ -2816,6 +2816,49 @@
      "style": "marker",
      "stock": "white",
      "ink": "black"
+    },
+    {
+     "id": "card.furniture.5",
+     "lines": [
+      "AUGUST SALE",
+      "BEGINS IN JULY"
+     ],
+     "style": "print",
+     "stock": "white",
+     "ink": "black"
+    },
+    {
+     "id": "card.furniture.6",
+     "lines": [
+      "THIS SOFA",
+      "IS SOLD",
+      "PLEASE STAND"
+     ],
+     "style": "print",
+     "stock": "buff",
+     "ink": "black"
+    },
+    {
+     "id": "card.furniture.7",
+     "lines": [
+      "DELIVERY IN",
+      "SIX TO",
+      "SIXTEEN WEEKS"
+     ],
+     "style": "print",
+     "stock": "white",
+     "ink": "black"
+    },
+    {
+     "id": "card.furniture.8",
+     "lines": [
+      "RUGS",
+      "THIRD FLOOR",
+      "SHOES OPTIONAL"
+     ],
+     "style": "print",
+     "stock": "buff",
+     "ink": "blue"
     }
    ]
   },

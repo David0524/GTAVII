@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_week_grease",
+  "context": "Two garment workers at lunch.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.garment_cutter",
+      "emotion": "amused",
+      "text": "My sister's been to Grease four times.",
+      "voice": "female",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.garment_cutter",
+      "emotion": "puzzled",
+      "text": "Does it change?",
+      "voice": "male",
+      "age": "older",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.garment_cutter",
+      "emotion": "fond",
+      "text": "No. She does. She comes home singing.",
+      "voice": "female",
+      "age": "adult",
+      "part": "a"
+    }
+  ]
+}

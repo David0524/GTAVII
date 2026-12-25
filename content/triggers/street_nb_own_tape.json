@@ -1,0 +1,34 @@
+{
+  "id": "trigger.street_nb_own_tape",
+  "volume": {
+    "at": "W 39th St & 7th Ave",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "08:00",
+      "19:00"
+    ],
+    "weather": [
+      "clear",
+      "overcast",
+      "rain"
+    ],
+    "dateRange": [
+      "1974-08-06",
+      "1974-08-07"
+    ]
+  },
+  "once": true,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_nb_own_tape",
+      "at": "W 39th St & 7th Ave",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

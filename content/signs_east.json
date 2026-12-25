@@ -1,0 +1,1281 @@
+{
+ "_note": "Built by narrative/tools/build_east.py; edit there. Invented shops for the new houses east of Broadway. `sure`: assumed = our guess after the block's trade; later = the trade is seen on a photograph of the 1980s. None is proven for 1974. `sign` goes over the shop, `window` is one line in the window.",
+ "shops": [
+  {
+   "id": "shopsign.east_clasp_handle",
+   "builder": "exteriors 1",
+   "mapIds": [
+    3109
+   ],
+   "address": "168 Fifth Avenue",
+   "trade": "handbags, wholesale",
+   "sure": "assumed",
+   "sign": "CLASP & HANDLE",
+   "window": "NOTHING IN THEM YET",
+   "hours": [
+    "09:00",
+    "17:30"
+   ],
+   "days": "mon-fri"
+  },
+  {
+   "id": "shopsign.east_gag_order_novelty",
+   "builder": "exteriors 1",
+   "mapIds": [
+    2560
+   ],
+   "address": "1115 Broadway, W 25th St",
+   "trade": "novelties, wholesale",
+   "sure": "assumed",
+   "sign": "GAG ORDER NOVELTY",
+   "window": "TWELVE LAUGHS MINIMUM",
+   "hours": [
+    "09:00",
+    "17:30"
+   ],
+   "days": "mon-fri"
+  },
+  {
+   "id": "shopsign.east_the_showroom_smoke",
+   "builder": "exteriors 1",
+   "mapIds": [
+    4355
+   ],
+   "address": "1107 Broadway, W 24th St",
+   "trade": "cigars and papers, under the toy showrooms",
+   "sure": "assumed",
+   "sign": "THE SHOWROOM SMOKE",
+   "window": "FOR BUYERS WHO NEED A MINUTE",
+   "hours": [
+    "07:30",
+    "18:30"
+   ],
+   "days": "mon-fri"
+  },
+  {
+   "id": "shopsign.east_elbow_room_lunch",
+   "builder": "exteriors 1",
+   "mapIds": [
+    2852
+   ],
+   "address": "1141-1143 Broadway, W 26th St",
+   "trade": "luncheonette",
+   "sure": "assumed",
+   "sign": "ELBOW ROOM LUNCH",
+   "window": "FOURTEEN STOOLS. TWELVE ELBOWS",
+   "hours": [
+    "06:30",
+    "17:00"
+   ],
+   "days": "mon-sat",
+   "food": true
+  },
+  {
+   "id": "shopsign.east_blot_blotter",
+   "builder": "exteriors 1",
+   "mapIds": [
+    357
+   ],
+   "address": "20 East 23rd Street",
+   "trade": "stationery and artists' supplies",
+   "sure": "assumed",
+   "sign": "BLOT & BLOTTER",
+   "window": "INK · PENS · SECOND THOUGHTS",
+   "hours": [
+    "09:00",
+    "18:00"
+   ],
+   "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_chock_full_o_nerves",
+   "builder": "exteriors 1",
+   "mapIds": [
+    358
+   ],
+   "address": "22 East 23rd Street",
+   "trade": "coffee shop",
+   "sure": "later",
+   "sign": "CHOCK FULL O' NERVES",
+   "window": "COFFEE. SLEEP LATER",
+   "hours": [
+    "06:30",
+    "20:00"
+   ],
+   "days": "mon-sat",
+   "food": true
+  },
+  {
+   "id": "shopsign.east_hem_haw_tailors",
+   "builder": "exteriors 1",
+   "mapIds": [
+    245
+   ],
+   "address": "21 East 26th Street",
+   "trade": "tailor",
+   "sure": "assumed",
+   "sign": "HEM & HAW TAILORS",
+   "window": "HEMS TODAY · HAWS TOMORROW",
+   "hours": [
+    "08:30",
+    "18:00"
+   ],
+   "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_last_one_in_garage",
+   "builder": "exteriors 1",
+   "mapIds": [
+    2371
+   ],
+   "address": "16 West 21st Street",
+   "trade": "parking garage",
+   "sure": "assumed",
+   "sign": "LAST ONE IN GARAGE",
+   "window": "FIRST ONE OUT. SORRY",
+   "hours": [
+    "07:00",
+    "22:00"
+   ],
+   "days": "daily"
+  },
+  {
+   "id": "shopsign.east_drip_deferred",
+   "builder": "exteriors 1",
+   "mapIds": [
+    3825
+   ],
+   "address": "41 West 21st Street",
+   "trade": "plumber's shop",
+   "sure": "later",
+   "sign": "DRIP DEFERRED",
+   "window": "PLUMBING · WE'LL BE THERE TUESDAY",
+   "hours": [
+    "08:00",
+    "17:00"
+   ],
+   "days": "mon-fri"
+  },
+  {
+   "id": "shopsign.east_the_odd_yard",
+   "builder": "exteriors 1",
+   "mapIds": [
+    3587
+   ],
+   "address": "18 West 23rd Street",
+   "trade": "fabric remnants",
+   "sure": "assumed",
+   "sign": "THE ODD YARD",
+   "window": "ENDS OF BOLTS · ENDS OF ENDS",
+   "hours": [
+    "09:30",
+    "18:00"
+   ],
+   "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_left_shoe_first",
+   "builder": "exteriors 1",
+   "mapIds": [
+    987
+   ],
+   "address": "67 West 23rd Street (may still be a building site)",
+   "trade": "shoe repair",
+   "sure": "assumed",
+   "sign": "LEFT SHOE FIRST",
+   "window": "RIGHT ONE THURSDAY",
+   "hours": [
+    "08:00",
+    "18:00"
+   ],
+   "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_proof_reproof",
+   "builder": "exteriors 1",
+   "mapIds": [
+    3029
+   ],
+   "address": "41 East 21st Street",
+   "trade": "printer",
+   "sure": "assumed",
+   "sign": "PROOF & REPROOF",
+   "window": "TYPOS FIXED. SOME ADDED",
+   "hours": [
+    "08:30",
+    "17:00"
+   ],
+   "days": "mon-fri"
+  },
+  {
+   "id": "shopsign.east_the_dim_room",
+   "builder": "exteriors 1",
+   "mapIds": [
+    3972,
+    900052,
+    900053
+   ],
+   "address": "41-45 East 22nd Street",
+   "trade": "photographers' supplies",
+   "sure": "assumed",
+   "sign": "THE DIM ROOM",
+   "window": "FILM · PAPER · KNOCK FIRST",
+   "hours": [
+    "09:00",
+    "18:00"
+   ],
+   "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_wire_moss",
+   "builder": "exteriors 1",
+   "mapIds": [
+    900103
+   ],
+   "address": "48 West 27th Street",
+   "trade": "florists' supplies",
+   "sure": "assumed",
+   "sign": "WIRE & MOSS",
+   "window": "EVERYTHING BUT THE FLOWER",
+   "hours": [
+    "05:30",
+    "14:00"
+   ],
+   "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_better_one_or_two",
+   "builder": "exteriors 4",
+   "mapIds": [
+    2623
+   ],
+   "address": "14 East 39th Street",
+   "trade": "eyeglasses",
+   "sure": "assumed",
+   "sign": "BETTER ONE OR TWO",
+   "window": "EYES EXAMINED · TAKE YOUR TIME",
+   "hours": [
+    "09:00",
+    "18:00"
+   ],
+   "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_hot_sliced",
+   "builder": "exteriors 4",
+   "mapIds": [
+    115
+   ],
+   "address": "26 East 42nd Street",
+   "trade": "roast beef sandwiches",
+   "sure": "later",
+   "sign": "HOT & SLICED",
+   "window": "ROAST BEEF ON A ROLL $1.10",
+   "hours": [
+    "07:00",
+    "21:00"
+   ],
+   "days": "daily",
+   "food": true
+  },
+  {
+   "id": "shopsign.east_knot_too_tight",
+   "builder": "exteriors 4",
+   "mapIds": [
+    216
+   ],
+   "address": "5 East 44th Street",
+   "trade": "neckties",
+   "sure": "assumed",
+   "sign": "KNOT TOO TIGHT",
+   "window": "TIES $3 · KNOTS SHOWN FREE",
+   "hours": [
+    "09:30",
+    "18:00"
+   ],
+   "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_hold_my_calls",
+   "builder": "exteriors 4",
+   "mapIds": [
+    5002
+   ],
+   "address": "340 Madison Avenue, E 43rd St",
+   "trade": "luncheonette",
+   "sure": "assumed",
+   "sign": "HOLD MY CALLS",
+   "window": "LUNCH. WE SEND IT UP",
+   "hours": [
+    "06:30",
+    "18:00"
+   ],
+   "days": "mon-fri",
+   "food": true
+  },
+  {
+   "id": "shopsign.east_the_polite_sandwich",
+   "builder": "exteriors 4",
+   "mapIds": [
+    900088
+   ],
+   "address": "425-429 Fifth Avenue, E 38th St",
+   "trade": "sandwich shop",
+   "sure": "assumed",
+   "sign": "THE POLITE SANDWICH",
+   "window": "NO CRUSTS. NO COMMENTS",
+   "hours": [
+    "07:30",
+    "18:30"
+   ],
+   "days": "mon-sat",
+   "food": true
+  },
+  {
+   "id": "shopsign.east_wig_whisker",
+   "builder": "exteriors 4",
+   "mapIds": [
+    900072
+   ],
+   "address": "136 West 42nd Street",
+   "trade": "wigs and mustaches",
+   "sure": "assumed",
+   "sign": "WIG & WHISKER",
+   "window": "TRY IT ON. ASK A FRIEND",
+   "hours": [
+    "10:00",
+    "20:00"
+   ],
+   "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_cloud_nine_fifteen",
+   "builder": "exteriors 4",
+   "mapIds": [
+    900056
+   ],
+   "address": "516 Fifth Avenue, W 43rd St",
+   "trade": "travel agency",
+   "sure": "assumed",
+   "sign": "CLOUD NINE-FIFTEEN",
+   "window": "LEAVES AT 9:15, MORE OR LESS",
+   "hours": [
+    "09:00",
+    "17:30"
+   ],
+   "days": "mon-fri"
+  },
+  {
+   "id": "shopsign.east_almost_gold",
+   "builder": "exteriors 4",
+   "mapIds": [
+    900057
+   ],
+   "address": "518 Fifth Avenue",
+   "trade": "jewelry",
+   "sure": "assumed",
+   "sign": "ALMOST GOLD",
+   "window": "FILLED · PLATED · HONEST ABOUT IT",
+   "hours": [
+    "10:00",
+    "18:00"
+   ],
+   "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_tray_number_nine",
+   "builder": "exteriors 4",
+   "mapIds": [
+    900058
+   ],
+   "address": "520 Fifth Avenue",
+   "trade": "cafeteria",
+   "sure": "assumed",
+   "sign": "TRAY NUMBER NINE",
+   "window": "POINT. SLIDE. PAY",
+   "hours": [
+    "07:00",
+    "20:00"
+   ],
+   "days": "daily",
+   "food": true
+  },
+  {
+   "id": "shopsign.east_the_quiet_pipe",
+   "builder": "exteriors 4",
+   "mapIds": [
+    900054
+   ],
+   "address": "24 East 42nd Street",
+   "trade": "tobacconist",
+   "sure": "assumed",
+   "sign": "THE QUIET PIPE",
+   "window": "TOBACCO · LIGHTERS · PEACE",
+   "hours": [
+    "08:00",
+    "19:00"
+   ],
+   "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_seven_minute_lunch",
+   "builder": "exteriors 4",
+   "mapIds": [
+    900055
+   ],
+   "address": "22 East 42nd Street",
+   "trade": "lunch counter",
+   "sure": "later",
+   "sign": "SEVEN MINUTE LUNCH",
+   "window": "YOUR TRAIN'S AT 12:52",
+   "hours": [
+    "06:30",
+    "20:00"
+   ],
+   "days": "mon-sat",
+   "food": true
+  },
+  {
+   "id": "shopsign.east_commuters_headache",
+   "builder": "exteriors 4",
+   "mapIds": [
+    900007
+   ],
+   "address": "51 East 42nd Street, Vanderbilt Ave",
+   "trade": "drugstore",
+   "sure": "assumed",
+   "sign": "COMMUTER'S HEADACHE",
+   "window": "ASPIRIN · PAPERS · FILM",
+   "hours": [
+    "07:00",
+    "20:30"
+   ],
+   "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_a_little_off",
+   "builder": "exteriors 4",
+   "mapIds": [
+    900113
+   ],
+   "address": "7 West 44th Street",
+   "trade": "barber",
+   "sure": "assumed",
+   "sign": "A LITTLE OFF",
+   "window": "JUST THE SIDES. WE HEARD YOU",
+   "hours": [
+    "08:00",
+    "18:00"
+   ],
+   "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_the_early_curtain",
+   "builder": "exteriors 4",
+   "mapIds": [
+    900114
+   ],
+   "address": "8 West 45th Street",
+   "trade": "restaurant",
+   "sure": "later",
+   "sign": "THE EARLY CURTAIN",
+   "window": "DINNER AT FIVE · OUT BY EIGHT",
+   "hours": [
+    "11:30",
+    "22:00"
+   ],
+   "days": "mon-sat",
+   "food": true
+  },
+  {
+   "id": "shopsign.east_slightly_read",
+   "builder": "exteriors 4",
+   "mapIds": [
+    900115
+   ],
+   "address": "12 West 45th Street",
+   "trade": "secondhand books",
+   "sure": "assumed",
+   "sign": "SLIGHTLY READ",
+   "window": "SOME PAGES TURNED DOWN",
+   "hours": [
+    "10:00",
+    "18:30"
+   ],
+   "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_half_past_tweed",
+   "builder": "exteriors 4",
+   "mapIds": [
+    900117
+   ],
+   "address": "16 West 45th Street",
+   "trade": "men's jackets",
+   "sure": "later",
+   "sign": "HALF PAST TWEED",
+   "window": "JACKETS FOR AFTER LUNCH",
+   "hours": [
+    "09:30",
+    "18:00"
+   ],
+   "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_brief_case",
+   "builder": "exteriors 4",
+   "mapIds": [
+    900105
+   ],
+   "address": "347 Madison Avenue, E 45th St",
+   "trade": "briefcases",
+   "sure": "assumed",
+   "sign": "BRIEF & CASE",
+   "window": "LOCKS TWICE. OPENS ONCE",
+   "hours": [
+    "09:00",
+    "18:00"
+   ],
+   "days": "mon-fri"
+  },
+  {
+   "id": "shopsign.east_the_long_lunch",
+   "builder": "exteriors 4",
+   "mapIds": [
+    900106
+   ],
+   "address": "343-345 Madison Avenue",
+   "trade": "bar and grill",
+   "sure": "assumed",
+   "sign": "THE LONG LUNCH",
+   "window": "IT'S A MEETING IF SOMEBODY PAYS",
+   "hours": [
+    "11:30",
+    "23:00"
+   ],
+   "days": "mon-fri",
+   "food": true
+  },
+  {
+   "id": "shopsign.east_pennyweight_trust",
+   "builder": "exteriors 4",
+   "mapIds": [
+    900107
+   ],
+   "address": "341 Madison Avenue, E 44th St",
+   "trade": "bank branch",
+   "sure": "assumed",
+   "sign": "PENNYWEIGHT TRUST",
+   "window": "WE COUNT IT TWICE",
+   "hours": [
+    "09:00",
+    "15:00"
+   ],
+   "days": "mon-fri"
+  },
+  {
+   "id": "shopsign.east_solid_rye_deli",
+   "builder": "exteriors 4",
+   "mapIds": [],
+   "address": "Madison Avenue, a front without a sign",
+   "trade": "delicatessen",
+   "sure": "assumed",
+   "sign": "SOLID RYE DELI",
+   "window": "IT STANDS UP BY ITSELF",
+   "hours": [
+    "06:30",
+    "18:30"
+   ],
+   "days": "mon-fri",
+   "food": true
+  },
+  {
+   "id": "shopsign.east_thrift_vault",
+   "builder": "exteriors 6",
+   "mapIds": [
+    5619
+   ],
+   "address": "250-252 Fifth Avenue, W 28th St",
+   "trade": "bank",
+   "sure": "later",
+   "sign": "THRIFT & VAULT",
+   "window": "TEN TO THREE. DON'T RUN",
+   "hours": [
+    "10:00",
+    "15:00"
+   ],
+   "days": "mon-fri"
+  },
+  {
+   "id": "shopsign.east_the_bottom_cup",
+   "builder": "exteriors 6",
+   "mapIds": [
+    900032
+   ],
+   "address": "264 Fifth Avenue, W 29th St",
+   "trade": "coffee shop",
+   "sure": "assumed",
+   "sign": "THE BOTTOM CUP",
+   "window": "REFILLS TILL YOU SAY WHEN",
+   "hours": [
+    "06:30",
+    "19:00"
+   ],
+   "days": "mon-sat",
+   "food": true
+  },
+  {
+   "id": "shopsign.east_hospital_corners",
+   "builder": "exteriors 6",
+   "mapIds": [
+    3981
+   ],
+   "address": "292 Fifth Avenue",
+   "trade": "linens",
+   "sure": "assumed",
+   "sign": "HOSPITAL CORNERS",
+   "window": "SHEETS, FOLDED BY AN EXPERT",
+   "hours": [
+    "09:00",
+    "17:30"
+   ],
+   "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_brass_tact",
+   "builder": "exteriors 6",
+   "mapIds": [
+    900035
+   ],
+   "address": "294 Fifth Avenue",
+   "trade": "brassware",
+   "sure": "assumed",
+   "sign": "BRASS TACT",
+   "window": "CANDLESTICKS IN PAIRS, LIKE PEOPLE",
+   "hours": [
+    "09:00",
+    "17:30"
+   ],
+   "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_the_china_spaniel",
+   "builder": "exteriors 6",
+   "mapIds": [
+    900036
+   ],
+   "address": "296 Fifth Avenue",
+   "trade": "china figures",
+   "sure": "assumed",
+   "sign": "THE CHINA SPANIEL",
+   "window": "HE SITS. HE STAYS. $6",
+   "hours": [
+    "09:00",
+    "17:30"
+   ],
+   "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_the_leaning_slice",
+   "builder": "exteriors 6",
+   "mapIds": [
+    900038
+   ],
+   "address": "314 Fifth Avenue",
+   "trade": "pizza",
+   "sure": "later",
+   "sign": "THE LEANING SLICE",
+   "window": "SLICE 40¢ · EAT IT STANDING",
+   "hours": [
+    "10:00",
+    "21:00"
+   ],
+   "days": "daily",
+   "food": true
+  },
+  {
+   "id": "shopsign.east_the_dry_spell",
+   "builder": "exteriors 6",
+   "mapIds": [
+    2835
+   ],
+   "address": "321 Fifth Avenue",
+   "trade": "umbrellas",
+   "sure": "assumed",
+   "sign": "THE DRY SPELL",
+   "window": "BUY IT BEFORE IT RAINS",
+   "hours": [
+    "09:30",
+    "18:00"
+   ],
+   "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_the_combed_fringe",
+   "builder": "exteriors 6",
+   "mapIds": [
+    900068
+   ],
+   "address": "329 Fifth Avenue",
+   "trade": "Oriental rugs",
+   "sure": "assumed",
+   "sign": "THE COMBED FRINGE",
+   "window": "WE COMB THEM. EVERY MORNING",
+   "hours": [
+    "09:30",
+    "18:00"
+   ],
+   "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_look_up_gifts",
+   "builder": "exteriors 6",
+   "mapIds": [
+    4130
+   ],
+   "address": "335-339 Fifth Avenue, E 33rd St",
+   "trade": "souvenirs",
+   "sure": "assumed",
+   "sign": "LOOK UP GIFTS",
+   "window": "THE BUILDING, IN EIGHT SIZES",
+   "hours": [
+    "09:00",
+    "21:00"
+   ],
+   "days": "daily"
+  },
+  {
+   "id": "shopsign.east_the_spare_button",
+   "builder": "exteriors 6",
+   "mapIds": [
+    190
+   ],
+   "address": "1-3 East 35th Street",
+   "trade": "buttons and trimmings",
+   "sure": "assumed",
+   "sign": "THE SPARE BUTTON",
+   "window": "ONE MISSING? WE HAVE IT",
+   "hours": [
+    "09:00",
+    "17:30"
+   ],
+   "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_the_eleven_oclock",
+   "builder": "exteriors 6",
+   "mapIds": [
+    3137
+   ],
+   "address": "373 Fifth Avenue, E 35th St",
+   "trade": "coffee shop",
+   "sure": "assumed",
+   "sign": "THE ELEVEN O'CLOCK",
+   "window": "COFFEE 20¢ · SOMETHING WITH IT 35¢",
+   "hours": [
+    "06:30",
+    "19:00"
+   ],
+   "days": "mon-sat",
+   "food": true
+  },
+  {
+   "id": "shopsign.east_shades_straightened",
+   "builder": "exteriors 6",
+   "mapIds": [
+    4102
+   ],
+   "address": "6-8 East 37th Street",
+   "trade": "lamps",
+   "sure": "assumed",
+   "sign": "SHADES STRAIGHTENED",
+   "window": "WHILE YOU HOLD THE LAMP",
+   "hours": [
+    "09:30",
+    "18:00"
+   ],
+   "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_crate_of_bells",
+   "builder": "exteriors 6",
+   "mapIds": [
+    3947
+   ],
+   "address": "16-18 East 30th Street",
+   "trade": "giftware importer",
+   "sure": "assumed",
+   "sign": "CRATE OF BELLS",
+   "window": "TO THE TRADE · EVERY ONE RINGS",
+   "hours": [
+    "09:00",
+    "17:00"
+   ],
+   "days": "mon-fri"
+  },
+  {
+   "id": "shopsign.east_silver_platitudes",
+   "builder": "exteriors 6",
+   "mapIds": [
+    4080
+   ],
+   "address": "273 Fifth Avenue",
+   "trade": "silverplate",
+   "sure": "assumed",
+   "sign": "SILVER PLATITUDES",
+   "window": "TRAYS · CUPS · CONGRATULATIONS",
+   "hours": [
+    "09:30",
+    "17:30"
+   ],
+   "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_fluff_nap_towels",
+   "builder": "exteriors 6",
+   "mapIds": [
+    900005
+   ],
+   "address": "279 Fifth Avenue",
+   "trade": "towels",
+   "sure": "assumed",
+   "sign": "FLUFF & NAP TOWELS",
+   "window": "SOFTER ON ONE SIDE",
+   "hours": [
+    "09:00",
+    "17:30"
+   ],
+   "days": "mon-fri"
+  },
+  {
+   "id": "shopsign.east_salad_forks_only",
+   "builder": "exteriors 6",
+   "mapIds": [
+    900006
+   ],
+   "address": "277 Fifth Avenue",
+   "trade": "cutlery",
+   "sure": "assumed",
+   "sign": "SALAD FORKS ONLY",
+   "window": "KNIVES IN THE BACK. OF THE SHOP",
+   "hours": [
+    "09:00",
+    "17:30"
+   ],
+   "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_a_dozen_hankies",
+   "builder": "exteriors 6",
+   "mapIds": [
+    152
+   ],
+   "address": "285-299 Fifth Avenue",
+   "trade": "handkerchiefs",
+   "sure": "assumed",
+   "sign": "A DOZEN HANKIES",
+   "window": "SOLD DRY",
+   "hours": [
+    "09:00",
+    "17:30"
+   ],
+   "days": "mon-fri"
+  },
+  {
+   "id": "shopsign.east_threadbare_proud",
+   "builder": "exteriors 6",
+   "mapIds": [
+    4067
+   ],
+   "address": "9 East 30th Street",
+   "trade": "old Oriental rugs",
+   "sure": "later",
+   "sign": "THREADBARE & PROUD",
+   "window": "THEY'RE OLD. THAT'S THE PRICE",
+   "hours": [
+    "10:00",
+    "17:30"
+   ],
+   "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_the_extra_key",
+   "builder": "exteriors 6",
+   "mapIds": [
+    3516
+   ],
+   "address": "48 East 29th Street",
+   "trade": "locksmith",
+   "sure": "assumed",
+   "sign": "THE EXTRA KEY",
+   "window": "KEYS 35¢ · WE WON'T ASK",
+   "hours": [
+    "08:00",
+    "18:00"
+   ],
+   "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_soup_then_pie",
+   "builder": "exteriors 6",
+   "mapIds": [
+    900040
+   ],
+   "address": "46 East 29th Street",
+   "trade": "luncheonette",
+   "sure": "assumed",
+   "sign": "SOUP THEN PIE",
+   "window": "IN THAT ORDER",
+   "hours": [
+    "07:00",
+    "16:00"
+   ],
+   "days": "mon-fri",
+   "food": true
+  },
+  {
+   "id": "shopsign.east_the_small_sign_shop",
+   "builder": "exteriors 6",
+   "mapIds": [
+    900041
+   ],
+   "address": "44 East 29th Street",
+   "trade": "sign painter",
+   "sure": "later",
+   "sign": "THE SMALL SIGN SHOP",
+   "window": "WE MEANT TO MAKE OURS BIGGER",
+   "hours": [
+    "08:30",
+    "17:00"
+   ],
+   "days": "mon-fri"
+  },
+  {
+   "id": "shopsign.east_paid_in_full_stamps",
+   "builder": "exteriors 6",
+   "mapIds": [
+    900042
+   ],
+   "address": "36 East 29th Street",
+   "trade": "rubber stamps and seals",
+   "sure": "later",
+   "sign": "PAID IN FULL STAMPS",
+   "window": "ALSO: VOID · RUSH · SORRY",
+   "hours": [
+    "08:30",
+    "17:00"
+   ],
+   "days": "mon-fri"
+  },
+  {
+   "id": "shopsign.east_wall_to_almost_wall",
+   "builder": "exteriors 6",
+   "mapIds": [
+    900043
+   ],
+   "address": "34 East 29th Street",
+   "trade": "carpets",
+   "sure": "later",
+   "sign": "WALL TO ALMOST WALL",
+   "window": "REMNANTS, MEASURED TWICE",
+   "hours": [
+    "09:00",
+    "18:00"
+   ],
+   "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_hotel_tuckaway",
+   "builder": "exteriors 6",
+   "mapIds": [
+    900044
+   ],
+   "address": "30 East 29th Street",
+   "trade": "small hotel",
+   "sure": "later",
+   "sign": "HOTEL TUCKAWAY",
+   "window": "ROOMS · QUIET AFTER TEN",
+   "hours": [
+    "00:00",
+    "23:59"
+   ],
+   "days": "daily"
+  },
+  {
+   "id": "shopsign.east_desks_by_the_pound",
+   "builder": "exteriors 6",
+   "mapIds": [
+    3517
+   ],
+   "address": "414 Park Avenue South",
+   "trade": "used office furniture",
+   "sure": "assumed",
+   "sign": "DESKS BY THE POUND",
+   "window": "DRAWERS CHECKED FOR LETTERS",
+   "hours": [
+    "09:00",
+    "17:30"
+   ],
+   "days": "mon-fri"
+  },
+  {
+   "id": "shopsign.east_the_stuck_key",
+   "builder": "exteriors 6",
+   "mapIds": [
+    3518
+   ],
+   "address": "416 Park Avenue South",
+   "trade": "typewriter repairs",
+   "sure": "assumed",
+   "sign": "THE STUCK KEY",
+   "window": "TYPEWRITERS M NDED",
+   "hours": [
+    "08:30",
+    "17:30"
+   ],
+   "days": "mon-fri"
+  },
+  {
+   "id": "shopsign.east_paper_plate_deli",
+   "builder": "exteriors 6",
+   "mapIds": [
+    900039
+   ],
+   "address": "418 Park Avenue South",
+   "trade": "delicatessen",
+   "sure": "assumed",
+   "sign": "PAPER PLATE DELI",
+   "window": "HEAVY SANDWICH? TAKE TWO PLATES",
+   "hours": [
+    "06:30",
+    "18:00"
+   ],
+   "days": "mon-sat",
+   "food": true
+  },
+  {
+   "id": "shopsign.east_the_fourth_copy",
+   "builder": "exteriors 6",
+   "mapIds": [
+    3475
+   ],
+   "address": "110 Madison Avenue",
+   "trade": "copying and carbon supplies",
+   "sure": "assumed",
+   "sign": "THE FOURTH COPY",
+   "window": "YOU CAN NEARLY READ IT",
+   "hours": [
+    "08:30",
+    "17:30"
+   ],
+   "days": "mon-fri"
+  },
+  {
+   "id": "shopsign.east_the_wide_pickle",
+   "builder": "exteriors 6",
+   "mapIds": [
+    900047
+   ],
+   "address": "126 Madison Avenue",
+   "trade": "delicatessen",
+   "sure": "later",
+   "sign": "THE WIDE PICKLE",
+   "window": "HALF SOURS 10¢ · WHOLE ONES ARGUE",
+   "hours": [
+    "06:30",
+    "18:30"
+   ],
+   "days": "mon-sat",
+   "food": true
+  },
+  {
+   "id": "shopsign.east_the_tall_lamp",
+   "builder": "exteriors 6",
+   "mapIds": [
+    900048
+   ],
+   "address": "132 Madison Avenue, E 31st St",
+   "trade": "lighting showroom",
+   "sure": "assumed",
+   "sign": "THE TALL LAMP",
+   "window": "PLEASE MIND THE CORD",
+   "hours": [
+    "09:00",
+    "17:30"
+   ],
+   "days": "mon-fri"
+  },
+  {
+   "id": "shopsign.east_they_swivel",
+   "builder": "exteriors 6",
+   "mapIds": [
+    900060
+   ],
+   "address": "143 Madison Avenue",
+   "trade": "office chairs",
+   "sure": "assumed",
+   "sign": "THEY SWIVEL",
+   "window": "TRY ONE. NOT ALL DAY",
+   "hours": [
+    "09:00",
+    "17:30"
+   ],
+   "days": "mon-fri"
+  },
+  {
+   "id": "shopsign.east_look_natural_studio",
+   "builder": "exteriors 6",
+   "mapIds": [
+    319
+   ],
+   "address": "145 Madison Avenue",
+   "trade": "portrait studio",
+   "sure": "later",
+   "sign": "LOOK NATURAL STUDIO",
+   "window": "PASSPORTS · PORTRAITS · CHINS",
+   "hours": [
+    "09:30",
+    "17:30"
+   ],
+   "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_spring_forward_clocks",
+   "builder": "exteriors 6",
+   "mapIds": [
+    913
+   ],
+   "address": "32 East 32nd Street",
+   "trade": "clock repairs",
+   "sure": "assumed",
+   "sign": "SPRING FORWARD CLOCKS",
+   "window": "WE ALSO FALL BACK",
+   "hours": [
+    "09:00",
+    "17:00"
+   ],
+   "days": "mon-fri"
+  },
+  {
+   "id": "shopsign.east_hold_still_frames",
+   "builder": "exteriors 6",
+   "mapIds": [
+    900069
+   ],
+   "address": "21 East 33rd Street",
+   "trade": "picture frames",
+   "sure": "assumed",
+   "sign": "HOLD STILL FRAMES",
+   "window": "HANG IT STRAIGHT YOURSELF",
+   "hours": [
+    "09:30",
+    "18:00"
+   ],
+   "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_two_booths_left",
+   "builder": "exteriors 6",
+   "mapIds": [
+    900070
+   ],
+   "address": "172 Madison Avenue, E 33rd St",
+   "trade": "coffee shop",
+   "sure": "assumed",
+   "sign": "TWO BOOTHS LEFT",
+   "window": "ONE, IF YOU'RE ALONE",
+   "hours": [
+    "06:30",
+    "19:00"
+   ],
+   "days": "mon-sat",
+   "food": true
+  },
+  {
+   "id": "shopsign.east_not_for_lending",
+   "builder": "exteriors 6",
+   "mapIds": [
+    900071
+   ],
+   "address": "176 Madison Avenue",
+   "trade": "pens",
+   "sure": "assumed",
+   "sign": "NOT FOR LENDING",
+   "window": "FINE PENS · REPAIRS · REVENGE",
+   "hours": [
+    "09:30",
+    "17:30"
+   ],
+   "days": "mon-fri"
+  },
+  {
+   "id": "shopsign.east_corner_office_cigars",
+   "builder": "exteriors 6",
+   "mapIds": [
+    5268
+   ],
+   "address": "178 Madison Avenue, E 34th St",
+   "trade": "cigar stand",
+   "sure": "assumed",
+   "sign": "CORNER OFFICE CIGARS",
+   "window": "PROMOTED? TWO FOR 50¢",
+   "hours": [
+    "07:30",
+    "19:00"
+   ],
+   "days": "mon-fri"
+  },
+  {
+   "id": "shopsign.east_somebodys_birthday",
+   "builder": "exteriors 6",
+   "mapIds": [
+    3856
+   ],
+   "address": "47 East 34th Street",
+   "trade": "cards and gifts",
+   "sure": "later",
+   "sign": "SOMEBODY'S BIRTHDAY",
+   "window": "CARDS · GIFTS · LAST-MINUTE HELP",
+   "hours": [
+    "09:00",
+    "19:00"
+   ],
+   "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_the_other_aspirin",
+   "builder": "exteriors 6",
+   "mapIds": [
+    900084
+   ],
+   "address": "49 East 34th Street",
+   "trade": "drugstore",
+   "sure": "assumed",
+   "sign": "THE OTHER ASPIRIN",
+   "window": "WORKS ABOUT THE SAME",
+   "hours": [
+    "08:00",
+    "20:00"
+   ],
+   "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_the_small_teapot",
+   "builder": "exteriors 6",
+   "mapIds": [
+    900087
+   ],
+   "address": "218 Madison Avenue, E 36th St",
+   "trade": "tearoom",
+   "sure": "assumed",
+   "sign": "THE SMALL TEAPOT",
+   "window": "SANDWICHES CUT IN FOUR",
+   "hours": [
+    "08:00",
+    "17:00"
+   ],
+   "days": "mon-sat",
+   "food": true
+  }
+ ]
+}

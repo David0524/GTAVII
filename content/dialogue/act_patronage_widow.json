@@ -35,7 +35,8 @@
       "id": "l_promise",
       "speaker": "char.nick_varelas",
       "emotion": "evasive",
-      "text": "I'll talk to the union. And the bank. And God."
+      "text": "I'll talk to the union. And the bank. And God.",
+      "tell": true
     },
     {
       "id": "l_end",

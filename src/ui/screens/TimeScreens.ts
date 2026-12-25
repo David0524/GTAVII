@@ -4,6 +4,7 @@
  *  - SleepMenu: the bed (until morning / evening / an hour you pick) or, with no bed, just waiting an hour or two.
  * Both are plain modals: big buttons, nothing important bottom-right, usable by touch alone.
  */
+import { said } from '../said';
 import type { UiHost } from '../host/types';
 import type { Input } from '../../input/Input';
 import type { NavItem } from '../MenuNav';
@@ -101,7 +102,7 @@ export class SleepMenu extends Modal {
   private go(kind: 'sleep' | 'wait', until: string) {
     const r = this.host.act({ kind, until });
     this.hide();
-    if (r.text) this.onToast?.(r.text);
+    if (r.text) this.onToast?.(said(r.text));
     if (kind === 'sleep' && r.ok !== false) this.onSlept?.();
   }
 
@@ -143,7 +144,7 @@ export class SleepMenu extends Modal {
     notes.innerHTML = `${info.bed ? `<div class="ts-rest ${info.restQuality}"><span class="a-label">Tonight</span><b>${quality}</b></div>` : ''}
       ${!can && info.reason ? `<p class="ts-reason">${esc(info.reason)}</p>` : ''}
       ${info.note ? `<p class="ts-note">${esc(info.note)}</p>` : ''}
-      ${info.nextPinnedDate ? `<div class="ts-pin"><span>The story continues on</span><b>${esc(info.nextPinnedDate)}</b></div>` : ''}`;
+      ${info.nextPinnedDate ? `<div class="ts-pin"><span>The next job is on</span><b>${esc(new Date(`${info.nextPinnedDate}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' }))}</b></div>` : ''}`;
     items.push({ el: close, activate: () => this.hide() });
     this.setNav(items, keep);
   }

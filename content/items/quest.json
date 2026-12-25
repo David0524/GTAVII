@@ -3,11 +3,11 @@
   "items": [
     {
       "id": "item.film_reel",
-      "name": "Film reel (1947 picture)"
+      "name": "Film reel, 1947"
     },
     {
       "id": "item.sugar_cubes",
-      "name": "Sugar cubes (lunch-counter bowl)"
+      "name": "Lunch-counter sugar cubes"
     },
     {
       "id": "item.summons",
@@ -19,7 +19,7 @@
     },
     {
       "id": "item.strobe_case",
-      "name": "Steel strobe case (40 lb)"
+      "name": "Steel strobe case"
     },
     {
       "id": "item.sample_hat",
@@ -31,7 +31,7 @@
     },
     {
       "id": "item.side_of_beef",
-      "name": "Side of beef (200 lb)"
+      "name": "Side of beef"
     },
     {
       "id": "item.laundry_bag",
@@ -43,7 +43,7 @@
     },
     {
       "id": "item.shopping_bag",
-      "name": "A shopping bag (new shoes)"
+      "name": "A shopping bag with new shoes"
     },
     {
       "id": "item.car_radio",
@@ -59,7 +59,7 @@
     },
     {
       "id": "item.flower_order",
-      "name": "Flower order (Moretti)"
+      "name": "Moretti's flower order"
     },
     {
       "id": "item.garment_racks",
@@ -67,7 +67,7 @@
     },
     {
       "id": "item.ice_candles",
-      "name": "Ice and candles (brownout relief)"
+      "name": "Ice and candles"
     },
     {
       "id": "item.money_order",
@@ -75,7 +75,7 @@
     },
     {
       "id": "item.paper_bundle",
-      "name": "Newspaper bundle (bulldog edition)"
+      "name": "Bundle of bulldog editions"
     },
     {
       "id": "item.slips",
@@ -103,11 +103,11 @@
     },
     {
       "id": "item.vehicle",
-      "name": "A car on the Dukes' list (the car itself; Gameplay delivers vehicles)"
+      "name": "A car on the Dukes' list"
     },
     {
       "id": "item.wanted_goods",
-      "name": "Marty's want-list goods (radio, camera, fur)"
+      "name": "Goods from Marty's want list"
     },
     {
       "id": "item.water",
@@ -119,7 +119,7 @@
     },
     {
       "id": "item.buckwheat_flour",
-      "name": "Buckwheat flour (2 lb, dark)"
+      "name": "Two pounds of dark buckwheat flour"
     },
     {
       "id": "item.rice_pot",
@@ -131,7 +131,7 @@
     },
     {
       "id": "item.menus",
-      "name": "Bundle of menus (200)"
+      "name": "Bundle of 200 menus"
     },
     {
       "id": "item.lunch_bags",

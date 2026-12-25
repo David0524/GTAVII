@@ -28,7 +28,7 @@ export const parkedId = (x: number, z: number) => Math.round(x * 10) * 100003 + 
 
 type Quality = 'low' | 'medium' | 'high' | 'ultra';
 export interface ParkedRef { id: number; vclass: string; variant: number; x: number; z: number; yaw: number }
-interface Owned { v: Vehicle; vclass: string; detachAudio?: () => void; /** left by this lead when the story went over to another: kept where it stands for him */ keptFor?: string }
+interface Owned { v: Vehicle; vclass: string; detachAudio?: () => void; /** left by this lead when the story went over to another: kept where it stands for him */ keptFor?: string; /** where it last stood on the street */ stood?: { x: number; z: number; yaw: number } }
 
 export interface DrivingDeps {
   quality: Quality; physics: Physics; scene: THREE.Object3D; input: Input; player: PlayerController;
@@ -399,11 +399,32 @@ export class Driving {
     return door;
   }
 
+  /** behind a black picture (a jump): the car stands, whatever the player is holding */
+  held = false;
+  /** the car he is in stands or rolls on its wheels */
+  get upright() { const o = this.car ?? this.rides; return !!o && UP.set(0, 1, 0).applyQuaternion(o.v.object.quaternion).y > 0.6; }
+  /** The car he is in, put down somewhere else as it is: upright, standing, its engine as it was (engine/cityEdge.ts). */
+  putBack(s: { x: number; z: number; yaw: number }) {
+    const o = this.car ?? this.rides; if (!o) return;
+    o.v.setPose({ x: s.x, y: heightAt(s.x, s.z) + 0.3, z: s.z, yaw: s.yaw }); this.camInit = false;
+    this.d.player.teleport(s.x, heightAt(s.x, s.z) + 0.3, s.z, s.yaw);
+  }
+  /** Cars nobody sits in that fell through the street: a job's or a kept one goes back to where it stood, any other is gone. */
+  private catchFallen() {
+    for (let k = this.cars.length - 1; k >= 0; k--) {
+      const o = this.cars[k]; if (o === this.car || o === this.rides) continue;
+      const p = o.v.object.position, g = heightAt(p.x, p.z);
+      if (p.y > g - 5) { if (Math.abs(p.y - g) < 1.5) (o.stood ??= { x: 0, z: 0, yaw: 0 }, o.stood.x = p.x, o.stood.z = p.z, o.stood.yaw = o.v.object.rotation.y); continue; }
+      if (o.stood && (this.roleOf.has(o) || o.keptFor)) { o.v.setPose({ ...o.stood, y: heightAt(o.stood.x, o.stood.z) + 0.3 }); continue; }
+      console.warn(`[driving] ${o.v.id} fell through the street at ${p.x.toFixed(0)}, ${p.z.toFixed(0)}`); o.detachAudio?.(); o.v.dispose(); this.cars.splice(k, 1);
+    }
+  }
+
   /** Every fixed physics step (before world.step). */
   fixed(h: number) {
     const i = this.d.input;
     for (const o of this.cars) {
-      if (o === this.car) {
+      if (o === this.car && !this.held) {
         const raw = { throttle: i.gas, brake: i.brake, steer: i.move.x, handbrake: i.isHeld('jump') };
         o.v.setInput(i.activeDevice === 'kbm' ? raw : this.assist.apply(raw, o.v, h));
       } else o.v.setInput({ throttle: 0, brake: 1, steer: 0, handbrake: true });
@@ -434,6 +455,7 @@ export class Driving {
       this.chase(dt, cam);
     } else if (this.d.player.active) this.prepareNext(dt);
     updateHeroRing(this.cars.map((c) => c.v), cam.position, HERO_RING[this.d.quality]);
+    this.catchFallen();
     // cars left far behind go back to the pool
     for (let k = this.cars.length - 1; k >= 0; k--) {
       const c = this.cars[k]; if (c === this.car) continue;

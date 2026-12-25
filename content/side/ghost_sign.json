@@ -26,7 +26,7 @@
       "seconds": 20,
       "watch": {
         "event": "a radio car turns onto 25th",
-        "prompt": "whistle (context button)",
+        "prompt": "Whistle",
         "at": [
           6,
           13

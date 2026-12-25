@@ -6,7 +6,8 @@
       "id": "l1",
       "speaker": "char.nick_varelas",
       "emotion": "low",
-      "text": "Power's out until three. The compressors stop. We had a failure. Terrible failure."
+      "text": "Power's out until three. The compressors stop. We had a failure. Terrible failure.",
+      "tell": true
     },
     {
       "id": "l2",

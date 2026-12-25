@@ -257,6 +257,10 @@ body:not(.touch) .u-hud .t74-minimap:not([style*="width"]) { width: max(220px, 2
 .u-shop .pv-price { display: flex; align-items: baseline; gap: 14px; margin-top: 6px; }
 .u-shop .pv-price b { font: 700 40px/1 var(--f-voice); color: #fff; } .u-shop .pv-price em { font: 500 15px var(--f-ui); color: #ef6b5b; font-style: normal; }
 .u-shop .sh-cash { margin-top: 4px; }
+/* the price and the money are always on screen: the picture gives way */
+body:not(.touch) .u-shop .sh-keeper { max-height: calc(100vh / var(--menu-zoom, 1) - 150px); } body:not(.touch) .u-shop .sh-keeper > * { flex: none; }
+body:not(.touch) .u-shop .sh-keeper .sh-preview { display: flex; flex-direction: column; flex: 0 1 auto; min-height: 0; } body:not(.touch) .u-shop .sh-preview > * { flex: none; }
+body:not(.touch) .u-shop .sh-preview .pv-art { flex: 0 1 300px; min-height: 40px; } body:not(.touch) .u-shop .pv-art :is(img, svg) { width: auto; height: 100%; max-width: 100%; max-height: 300px; min-height: 0; }
 
 /* the car lot: the selected car is the hero; the list rows at Pockets size */
 .u-carlot .lot-row b { font-size: 18px !important; } .u-carlot .lot-row .car-sub { font-size: 14px !important; }

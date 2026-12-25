@@ -6,7 +6,11 @@
     {
       "context": "greet",
       "emotion": "flat",
-      "text": "Evening."
+      "text": "Evening.",
+      "hours": [
+        "17:00",
+        "04:30"
+      ]
     },
     {
       "context": "greet",
@@ -146,7 +150,11 @@
     {
       "context": "greet",
       "emotion": "friendly",
-      "text": "Morning, Mrs. Pruitt. Nice hat."
+      "text": "Morning, Mrs. Pruitt. Nice hat.",
+      "hours": [
+        "04:30",
+        "12:00"
+      ]
     },
     {
       "context": "idle",
@@ -360,7 +368,11 @@
     {
       "context": "sharp",
       "emotion": "respectful",
-      "text": "Evening. Watch your wallet around here. No, really."
+      "text": "Evening. Watch your wallet around here. No, really.",
+      "hours": [
+        "17:00",
+        "04:30"
+      ]
     },
     {
       "context": "sharp",

@@ -1,0 +1,28 @@
+{
+  "id": "trigger.street_nb_fan_or_window",
+  "volume": {
+    "at": "W 25th St & 9th Ave",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "20:00",
+      "23:30"
+    ],
+    "weather": [
+      "clear"
+    ]
+  },
+  "once": false,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_nb_fan_or_window",
+      "at": "W 25th St & 9th Ave",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

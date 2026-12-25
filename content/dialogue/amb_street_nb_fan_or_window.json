@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_nb_fan_or_window",
+  "context": "Two neighbors on a bench who should be in bed.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.penn_south_neighbor",
+      "emotion": "weary",
+      "text": "She wants the fan. I want the window.",
+      "voice": "male",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.penn_south_neighbor",
+      "emotion": "sympathetic",
+      "text": "So what do you do?",
+      "voice": "female",
+      "age": "adult",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.penn_south_neighbor",
+      "emotion": "resigned",
+      "text": "We lie there and discuss it.",
+      "voice": "male",
+      "age": "older",
+      "part": "a"
+    }
+  ]
+}

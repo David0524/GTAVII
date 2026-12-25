@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+"""The next picture round, Images003: assets/prompts/IMAGES003.md (runbook and prompts) and images003.json. At most 45, what players see most comes first.
+Eight painted boards for Times Square (exteriors 8), then the open rows of Images002 (narrative/tools/images002_rows.py), word for word.   --check"""
+import json, re, sys
+from pathlib import Path
+import build_images002 as I2
+OUT = I2.OUT; MAX = 45
+BOARD = ("Create the artwork of a huge hand-painted outdoor billboard of 1974: a studio photograph enlarged with the brush by a master sign painter.",
+         "Light and shade are modeled as in a photograph, but it is clearly paint: long visible brush strokes, slightly simplified shapes, soft edges. Every person is an invented adult well over 30, fully dressed, and looks like nobody: no actor, musician, politician or model, living or dead. Do not imitate any existing poster, record cover or advertisement.",
+         "Freshly painted, full-strength color, evenly lit, with no wear, stains or fading. Flat front view of the artwork only, filling the whole frame edge to edge: no billboard frame, street, wall, lamps, cast shadows or perspective. Everything in it is invented: no real brand, logo, product, person or work. NO TEXT AT ALL: no letters, numbers or anything that reads as writing.")
+ACC = ["no letters or numbers anywhere", "looks painted with a brush, not like a photograph and not like a flat cartoon", "any person is clearly an adult over 30, dressed, and doesn't look like anybody famous", "the quiet areas are really empty", "fills the frame; no billboard, street or frame around it", "clean and new, strong color"]
+B = """
+winceton | the Winceton sign, clothier's roof, W 44th St, 23 m high | 864x1536 | Head and shoulders of a man of about 45 against a near-black brown background: sandy hair graying at the sides, tired eyes, a plain blue work shirt. His mouth makes a small round O, as if to blow a smoke ring, but there is no smoke at all. He holds a cigarette in his raised right hand and looks slightly embarrassed. The top fifth and the bottom eighth are plain background.
+bridge | "The Bridge That Left Town", Broadway from W 45th to 46th St, 57 m wide | 1536x512 | Dusk in orange, brown and river blue. A steel suspension bridge has got up and walks off to the right along a river on its own bent steel legs; small 1970s cars cling to its deck, tiny grown-ups wave from the car windows. Painted in earnest, like a disaster picture. The bridge is in the right half; the left 45 percent is only evening sky and water. Keep everything that matters away from the top and bottom edges, which will be trimmed.
+gin | the Beefwaiter gin sign, clothier's roof, cut out along its edge | 1024x1365 | A clear, round-shouldered glass bottle with a tall neck and no label, tipped steeply, pours into a tall tumbler with three ice cubes. Painted glass with silver-gray highlights, on one plain flat mid-gray background, so that it can be cut out.
+badge | "Badge in His Boot", the portrait at the W 45th St corner, 15 m high | 1024x1365 | Black and white only. A heavy, clean-shaven, balding man of about 55 in a work jacket sits on a locker-room bench and pulls on an old boot. He glances up at us, caught, and the rim of a plain metal shield shows at the top of the boot. Hard light from one side. The bottom sixth is plain black.
+elevators | the Glass Elevators' record board, Seventh Ave & W 47th St, 20 m square | 1254x1254 | A rock guitarist of about 35 in a dark velvet shirt, bent low over an electric guitar of an invented shape. Long hair falls forward and hides the whole face. One amber light from behind, black background. The top eighth and the bottom eighth are plain black.
+tremont | "Mister Tremont", 1501 Broadway, 15 m wide | 1536x768 | A Black man of about 45 stands on a tenement roof at sunset with the city behind him: a long brown leather coat over a shirt and tie, bareheaded, calm, a thick receipt book under his arm. No weapon. He stands in the right third; the left 55 percent is only sky and low rooftops.
+willa | "Willa Storm Collects", the board and the posters by the doors | 1254x1254 | A woman of about 40 in a white trouser suit holds a telephone receiver out toward us like a verdict. Behind her large plain shapes in orange and purple. The top fifth is plain orange.
+zephyrtone | the Zephyrtone color television board | 1365x1024 | A woman singer of about 40 in a sequined green dress stands at a microphone in a television studio, big studio lights behind her. The colors are a little too strong and lean toward orange, as on a badly tuned color set.
+"""
+# the open rows of Images002: how often a player passes them, and who hangs them
+OPEN = {"every bus and subway car": "card.mercys card.cola_coma card.fleetshoe card.choose_manhattan card.corn_crunchies card.zephyrtone card.pep_up card.del_vista",
+        "big walls with a street address": "wall.marlbrawl wall.kallis wall.kodger wall.panamity wall.rhinegilt wall.ghoul wall.confused_edison",
+        "pasted up all over": "poster.fight_blank poster.conserve poster.operators_meeting poster.rock poster.soul poster.ice poster.block_party poster.open_call poster.horses poster.psychic poster.circus",
+        "42nd Street and the Velvet Moon": "poster.hot_asphalt poster.brass_fist poster.blood_moon poster.switchyard",
+        "newsstands": "cover.counter_stool cover.gotham_nights cover.cornice cover.screen_whispers",
+        "tables and counters": "menu.la_perla menu.diner_menu menu.royal_placemat"}
+
+
+def build():
+    E = []
+    for r in B.strip().splitlines():
+        i, use, px, look = [x.strip() for x in r.split(" | ")]
+        w, h = map(int, px.split("x"))
+        E.append({"id": f"board.{i}", "file": f"board_{i}.png", "kind": "board", "owner": "exteriors 8", "group": "Times Square's painted boards", "use": use, "ingest": f"art/boards/board_{i}", "size": px,
+                  "usedBy": "docs/exteriors/TIMESSQ_BOARD_ART.md, the Times Square sign sheet", "text": None,
+                  "prompt": " ".join((BOARD[0], look, *BOARD[1:], f"Image size {w} by {h} pixels ({'square' if w == h else 'wide' if w > h else 'upright'}).")), "accept": ACC})
+    old = {e["id"]: e for e in I2.build()}
+    for g, ids in OPEN.items():
+        for i in ids.split():
+            e = dict(old[i]); assert not e["usedBy"], f"{i} was already made"
+            e["group"] = g; e["usedBy"] = "src/vehicles/gen/busInterior.ts, card" if e["kind"] == "card" else f"{e['owner']}: {e['use']}"; E.append(e)
+    for n, e in enumerate(E, 1): e["n"] = n
+    return [{"n": e["n"], **{k: v for k, v in e.items() if k != "n"}} for e in E]
+
+
+def page(E):
+    run = I2.RUN.format(n=len(E)).replace("Images002", "Images003").replace("images002", "images003")
+    extra = ("**Order.** The most visible pictures come first, so stopping early is fine. Entries 1 to 8 carry no lettering at all: the game writes on them. "
+             "They should look painted with a brush, so don't reject visible strokes.\n\n")
+    a = "**When you can't go on.**"; assert run.count(a) == 1
+    L = [run.replace(a, extra + a)]; g = None
+    for e in E:
+        if e["group"] != g: g = e["group"]; L += [f"## {g[0].upper() + g[1:]}", ""]
+        L += [f"### {e['n']}. {e['id']}", f"- **file:** `{e['file']}`", f"- **size:** {e['size'].replace('x', ' × ')}", f"- **seen:** {e['use']}",
+              f"- **text:** {'`' + e['text'] + '`' if e['text'] else 'none'}", "- **accept:** " + "; ".join(e["accept"]), "- **prompt:**", "", "```text", e["prompt"], "```", ""]
+    return "\n".join(L)
+
+
+E = build(); bad = []
+if len(E) > MAX: bad.append(f"{len(E)} entries, at most {MAX}")
+if len({e["file"] for e in E}) != len(E): bad.append("a file name twice")
+for e in E:
+    w, h = map(int, e["size"].split("x"))
+    if max(w / h, h / w) > 3.01: bad.append(f"{e['id']}: wider than 3:1")
+    if re.search(r"\b(child|children|kid|kids|boy|girl|girls|soot|muted|weathered)\b", e["prompt"].replace(I2.STYLE, ""), re.I): bad.append(f"{e['id']}: word")
+if "DONE" in page(E) or "Images002" in page(E): bad.append("the page carries something of the last round")
+js = json.dumps({"_note": "Built by narrative/tools/build_images003.py. Release: Images003.", "entries": E}, ensure_ascii=False, indent=1) + "\n"
+for p, t in ((OUT / "IMAGES003.md", page(E)), (OUT / "images003.json", js)):
+    if "--check" in sys.argv: bad += [] if p.exists() and p.read_text() == t else [f"{p.name} is out of date"]
+    elif not bad: p.write_text(t)
+print(*bad, sep="\n"); left = [e["id"] for e in I2.build() if not e["usedBy"] and e["id"] not in {x["id"] for x in E}]
+print(f"images003: {len(E)} pictures; {len(left)} open rows wait for a later round: {' '.join(left)}; {len(bad)} faults"); sys.exit(bool(bad))

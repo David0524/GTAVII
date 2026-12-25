@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_nb_grace",
+  "context": "Minutes after the President's resignation speech.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.deuce_crowd",
+      "emotion": "quiet",
+      "text": "Sixteen minutes. And then he's not the President.",
+      "voice": "female",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.deuce_crowd",
+      "emotion": "correcting",
+      "text": "Tomorrow at noon.",
+      "voice": "male",
+      "age": "adult",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.deuce_crowd",
+      "emotion": "quiet",
+      "text": "My father took longer to say grace.",
+      "voice": "female",
+      "age": "older",
+      "part": "a"
+    }
+  ]
+}

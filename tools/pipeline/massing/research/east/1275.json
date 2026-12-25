@@ -1,0 +1,48 @@
+{
+ "note": "Block 1275: what stood there in 1974 instead of the invented buildings. Metres above the sidewalk, rings in world x, z. \"replaces\" lists every game building on the same ground. \"remove\" lists game buildings to take away; \"certain\" false means the lot is known to be open only from a 1980s photograph, and 1974 is not proven.",
+ "source": "docs/research/buildings/1275.json",
+ "remove": [],
+ "buildings": [
+  {
+   "building": 1590,
+   "new": false,
+   "replaces": [
+    1590
+   ],
+   "lot": "1275/1",
+   "name": null,
+   "address": "461-469 Fifth Avenue, NE corner of E 40th St",
+   "built": null,
+   "storeys": 11,
+   "confidence": "C",
+   "outlineFrom": "ASSUMED: the main part of today's lot",
+   "heightFrom": "storeys x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 39.5,
+     "ring": [
+      [
+       -7.7,
+       -1423.1
+      ],
+      [
+       20.5,
+       -1423.4
+      ],
+      [
+       20.5,
+       -1395.5
+      ],
+      [
+       -7.7,
+       -1395.4
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,346 @@
+{
+ "note": "Block 1013: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"ready\": false means: do not take the old building out yet. \"open\" lists cases that need a person or another source.",
+ "source": "docs/research/buildings/1013.json",
+ "buildings": [
+  {
+   "building": 920003,
+   "new": true,
+   "replaces": [
+    796,
+    797,
+    798
+   ],
+   "lot": "1013/45",
+   "name": "Harris Theater",
+   "address": "226 West 42nd Street",
+   "built": "1914",
+   "storeys": 5,
+   "confidence": "A",
+   "outlineFrom": "W 42nd: the 14 house numbers from 226 to 252 spread evenly over the known 86.7 m between the Candler Building and the Anco",
+   "heightFrom": "five stories in the photo",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 21,
+     "ring": [
+      [
+       -721.6,
+       -1533.6
+      ],
+      [
+       -715.4,
+       -1533.6
+      ],
+      [
+       -715.4,
+       -1474.2
+      ],
+      [
+       -721.6,
+       -1474.2
+      ],
+      [
+       -721.6,
+       -1533.6
+      ]
+     ]
+    }
+   ],
+   "ready": false,
+   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 796: about 406 of 1770 m2"
+  },
+  {
+   "building": 920004,
+   "new": true,
+   "replaces": [
+    796
+   ],
+   "lot": "1013/46",
+   "name": "Playland, with signs of Hubert's Museum",
+   "address": "228-232 West 42nd Street",
+   "built": null,
+   "storeys": "about 6 high, two rows of windows",
+   "confidence": "A",
+   "outlineFrom": "W 42nd: the 14 house numbers from 226 to 252 spread evenly over the known 86.7 m between the Candler Building and the Anco",
+   "heightFrom": "about as high as 226 in the photo",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 22,
+     "ring": [
+      [
+       -740.2,
+       -1533.6
+      ],
+      [
+       -721.6,
+       -1533.6
+      ],
+      [
+       -721.6,
+       -1503.5
+      ],
+      [
+       -740.2,
+       -1503.5
+      ],
+      [
+       -740.2,
+       -1533.6
+      ]
+     ]
+    }
+   ],
+   "ready": false,
+   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 796: about 406 of 1770 m2"
+  },
+  {
+   "building": 920005,
+   "new": true,
+   "replaces": [
+    796
+   ],
+   "lot": "1013/49",
+   "name": "Liberty Theater",
+   "address": "234 West 42nd Street",
+   "built": "1904",
+   "storeys": "about 5 high, one bay",
+   "confidence": "A",
+   "outlineFrom": "W 42nd: the 14 house numbers from 226 to 252 spread evenly over the known 86.7 m between the Candler Building and the Anco",
+   "heightFrom": "judged from the photo against its neighbors",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 17,
+     "ring": [
+      [
+       -746.4,
+       -1533.6
+      ],
+      [
+       -740.2,
+       -1533.6
+      ],
+      [
+       -740.2,
+       -1474.2
+      ],
+      [
+       -746.4,
+       -1474.2
+      ],
+      [
+       -746.4,
+       -1533.6
+      ]
+     ]
+    }
+   ],
+   "ready": false,
+   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 796: about 406 of 1770 m2"
+  },
+  {
+   "building": 920006,
+   "new": true,
+   "replaces": [
+    795
+   ],
+   "lot": "1013/50",
+   "name": "Empire Theater",
+   "address": "236-242 West 42nd Street",
+   "built": "1912",
+   "storeys": "about 4 high",
+   "confidence": "A",
+   "outlineFrom": "W 42nd: the 14 house numbers from 226 to 252 spread evenly over the known 86.7 m between the Candler Building and the Anco",
+   "heightFrom": "as now in the game: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 21.5,
+     "ring": [
+      [
+       -771.2,
+       -1533.6
+      ],
+      [
+       -746.4,
+       -1533.6
+      ],
+      [
+       -746.4,
+       -1474.2
+      ],
+      [
+       -771.2,
+       -1474.2
+      ],
+      [
+       -771.2,
+       -1533.6
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920007,
+   "new": true,
+   "replaces": [
+    794
+   ],
+   "lot": "1013/53",
+   "name": "Roxy Burlesk and Joy 42nd; betting office",
+   "address": "244-248 West 42nd Street",
+   "built": null,
+   "storeys": 6,
+   "confidence": "A",
+   "outlineFrom": "W 42nd: the 14 house numbers from 226 to 252 spread evenly over the known 86.7 m between the Candler Building and the Anco",
+   "heightFrom": "six stories x 3.7 m + parapet: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 24,
+     "ring": [
+      [
+       -789.8,
+       -1533.6
+      ],
+      [
+       -771.2,
+       -1533.6
+      ],
+      [
+       -771.2,
+       -1503.5
+      ],
+      [
+       -789.8,
+       -1503.5
+      ],
+      [
+       -789.8,
+       -1533.6
+      ]
+     ]
+    }
+   ],
+   "ready": false,
+   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 794: about 539 of 1439 m2"
+  },
+  {
+   "building": 920008,
+   "new": true,
+   "replaces": [
+    794
+   ],
+   "lot": "1013/55",
+   "name": null,
+   "address": "250-252 West 42nd Street",
+   "built": null,
+   "storeys": "2, dark",
+   "confidence": "B",
+   "outlineFrom": "W 42nd: the 14 house numbers from 226 to 252 spread evenly over the known 86.7 m between the Candler Building and the Anco",
+   "heightFrom": "two stories: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 9,
+     "ring": [
+      [
+       -802.1,
+       -1533.6
+      ],
+      [
+       -789.8,
+       -1533.6
+      ],
+      [
+       -789.8,
+       -1503.5
+      ],
+      [
+       -802.1,
+       -1503.5
+      ],
+      [
+       -802.1,
+       -1533.6
+      ]
+     ]
+    }
+   ],
+   "ready": false,
+   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 794: about 539 of 1439 m2"
+  },
+  {
+   "building": 920009,
+   "new": true,
+   "replaces": [
+    3962,
+    3963
+   ],
+   "lot": "1013/59",
+   "name": "Franklin Savings Bank, old building",
+   "address": "Southeast corner of Eighth Avenue and W 42nd",
+   "built": "1901, enlarged 1926",
+   "storeys": "1 tall hall, about 15 m or more",
+   "confidence": "B",
+   "outlineFrom": "the corner of the block by the avenue lines; depth assumed",
+   "heightFrom": "one tall hall in old photos: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 16,
+     "ring": [
+      [
+       -866,
+       -1533.1
+      ],
+      [
+       -835.2,
+       -1533.1
+      ],
+      [
+       -835.2,
+       -1509
+      ],
+      [
+       -866,
+       -1509
+      ],
+      [
+       -866,
+       -1533.1
+      ]
+     ]
+    }
+   ],
+   "ready": false,
+   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 3963: about 769 of 1303 m2"
+  }
+ ],
+ "open": [
+  {
+   "address": "592-594 Seventh Avenue, just south of W 42nd",
+   "building": [
+    416
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  }
+ ]
+}

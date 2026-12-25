@@ -63,7 +63,7 @@ enc("bench_mirror", "Mirror on the Next Bench", "E 24th St & Madison Ave", ["10:
       note="She flashes the board to the hustler every few moves; the compact glints. Auto-framing."),
     O("o3", "dialogue", "Show Sol the picture", script="dlg.enc_bench_mirror_2")],
     money=10, minutes=4, reward="$10 from Sol; a chess game at the park table any afternoon", archetypes=[SOL, SHL],
-    where="Madison Square Park chess tables (E 24th St side)", systems=["photo mode", "parks"],
+    where="Madison Square Park, the chess tables by E 24th St", systems=["photo mode", "parks"],
     fills="Madison Square Park, Madison Ave 22nd–27th", mobile="Photo with auto-framing; no timer.")
 
 # ---------------------------------------------------------------- 2. Appellate courthouse
@@ -97,7 +97,7 @@ enc("tin_birds", "Tin Birds on Thirty-First", "E 31st St & Madison Ave", ["11:00
     O("o3", "deliver", "Back in Mrs. Kwon's carton", item="item.tin_bird", to="E 31st St & Madison Ave", radius=6),
     O("o4", "dialogue", "Let the importer count them", script="dlg.enc_tin_birds_2")],
     money=8, minutes=3, reward="$8 and a tin bird for a lead's home", archetypes=[KWN],
-    where="Importers' storefronts, E 31st St (novelty wholesale, the early Korean shops on 32nd)",
+    where="Importers' storefronts, E 31st St",
     systems=["pickups (proposed `collect`)", "traffic"], fills="Madison Ave 29th–33rd",
     mobile="Birds are big and slow; pickups snap within 1.5 m.",
     note="`collect` is proposed to gameplay; until it exists, run o2 as a plain goto.")
@@ -150,7 +150,7 @@ L("dlg.enc_ghost_sign_2", "The wall is bright again: THOM'S SHOE POLISH · A SHI
 enc("ghost_sign", "Ghost Sign", "W 25th St & 6th Ave", ["21:00", "03:00"], [
     O("o1", "dialogue", "The painter on the rope stage", script="dlg.enc_ghost_sign_1"),
     O("o2", "wait", "Keep watch while he paints", seconds=20,
-      watch={"event": "a radio car turns onto 25th", "prompt": "whistle (context button)", "at": [6, 13],
+      watch={"event": "a radio car turns onto 25th", "prompt": "Whistle", "at": [6, 13],
              "onMissed": "Augie freezes on the rope; the car's spotlight sweeps past him. Comic, never a fail."}),
     O("o3", "dialogue", "Talk to the painter about the wall", script="dlg.enc_ghost_sign_2")],
     money=10, minutes=3, reward="$10, and the wall stays repainted for the rest of the game", archetypes=[AUG],
@@ -249,7 +249,7 @@ enc("high_line", "Freight on the High Line", "W 30th St & 9th Ave", ["07:00", "1
       note="Three boxcars and a caboose roll past at walking pace; weeds between the rails."),
     O("o4", "dialogue", "Show Mr. Pryce", script="dlg.enc_high_line_2")],
     money=10, minutes=4, reward="$10; the print hangs in the Corwin lobby afterwards", archetypes=[PRY],
-    where="The elevated freight line (the High Line) over W 30th St at 10th Ave, seen from the end of the block", systems=["photo mode"],
+    where="The High Line over W 30th St at 10th Ave, seen from the end of the block", systems=["photo mode"],
     fills="W 30th St, 9th–10th (west edge)", mobile="A short walk; the train is slow and big.",
     after={"what": "A framed print of the freight train behind the Corwin desk.", "owner": "interiors"},
     note="The High Line is a real place kept as itself (user: keep iconic real places). In 1974 it still carried the odd train.")
@@ -259,14 +259,14 @@ BEN = "npc.cab_mechanic"
 L("dlg.enc_runaway_cab_1", "After the cab is stopped. The night mechanic jogs up, wiping his hands.",
   (BEN, "winded", "Handbrake's been shot since Easter. I told 'em. Nobody listens to the night man."),
   (BEN, "sly", "Want a job? No? Then here's ten, and you never saw this. The fleet boss neither."))
-enc("runaway_cab", "Nobody at the Wheel", "W 33rd St & 9th Ave", ["18:00", "05:00"], [
+enc("runaway_cab", "Nobody at the Wheel", "W 35th St & 8th Ave", ["18:00", "05:00"], [
     O("o1", "enter_vehicle", "Jump in the rolling cab", vehicle="vehicle_role.cab",
       barks=[[BEN, "Stop that cab! There's nobody in it!"]],
-      note="An empty fleet cab rolls out of the garage and down W 33rd St at a jog, toward 9th Ave traffic."),
-    O("o2", "deliver", "Drive it back into the garage", to="W 33rd St & 9th Ave", radius=8),
+      note="An empty fleet cab, left at the curb by Eighth on a bad handbrake, rolls off with the traffic down W 35th St at a jog, toward its own garage."),
+    O("o2", "deliver", "Drive it back into the garage", to="loc.cab_garage", radius=8),
     O("o3", "dialogue", "Talk to the night mechanic", script="dlg.enc_runaway_cab_1")],
-    money=10, minutes=2, reward="$10", archetypes=[BEN], where="A fleet cab garage, W 33rd St near 9th Ave",
-    systems=["vehicles", "traffic"], fills="9th Ave 31st–34th",
+    money=10, minutes=2, reward="$10", archetypes=[BEN], where="A fleet cab garage, W 35th St between 8th & 9th Aves",
+    systems=["vehicles", "traffic"], fills="W 35th St, 8th–9th Aves",
     mobile="The cab rolls slower than a sprint and stops itself at the curb if you miss it.")
 
 # ---------------------------------------------------------------- 13. The doorman
@@ -296,7 +296,7 @@ L("dlg.enc_wrong_bag_1", "A laundromat at W 22nd St & 9th Ave. A big man holding
   (WAL, "aggrieved", "I got a bag of sequins and tights. Somewhere a dancer's got my bowling shirts."),
   (WAL, "pleading", "She went toward Twenty-Third. Red scarf. Please. League night's at eight."))
 L("dlg.enc_wrong_bag_2", "The W 23rd St bus stop. A dancer (adult) with a red scarf and the wrong bag.",
-  (DAN, "amused", "These are his? 'Tenth Avenue Pinbusters.' I was going to wear one to class."),
+  (DAN, "amused", "These are his? 'Tenth Avenue Pinbusters.' I was going to teach in one."),
   (DAN, "amused", "Tell him the sequins need cold water. And he's got great taste in shirts."))
 enc("wrong_bag", "Wrong Bag", "W 22nd St & 9th Ave", ["08:00", "22:00"], [
     O("o1", "dialogue", "The man with the sequins", script="dlg.enc_wrong_bag_1"),
@@ -333,11 +333,11 @@ ARCH = [
  (KWN, "Mrs. Kwon, novelty importer (50s): smock over a good blouse, a clipboard, packing tape."),
  (LIB, "Librarian (40s): cardigan, glasses on a chain, flat shoes made for running after all."),
  (ATL, "The atlas man (80): raincoat in July, a cane, an 1898 atlas held like a family Bible."),
- (RAE, "Rae, photo assistant (20s): light meter on a cord, gaffer tape on her wrist."),
+ (RAE, "Rae, photo assistant (35): light meter on a cord, gaffer tape on her wrist."),
  (LAZ, "Lazlo, fashion photographer (50s): silk scarf, a 35mm camera, contempt for clouds."),
  (AUG, "Augie, sign painter (70s): paint-spattered overalls, a mahl stick, a rope stage."),
  (DOM, "Mrs. Dombrowski, milliner (60s): pins in her lapel, a measuring tape round her neck."),
- (CAR, "Carla, fit model (27): a sample dress, one shoe, a garment-district pace."),
+ (CAR, "Carla, fit model (34): a sample dress, one shoe, a garment-district pace."),
  (FEL, "Felix, magazine cartoonist (50s): ink on his cuffs, a sketch pad, a rye on the bar."),
  (BUT, "Butcher (50s): white coat stained pink, a paper hat, forearms like hams."),
  (PRY, "Mr. Pryce, retired freight conductor (70s): railroad cap, bad knees, a box camera."),
@@ -345,13 +345,13 @@ ARCH = [
  (CLA, "Clarence, doorman (60s): braided cap, white gloves, a racing form in his pocket."),
  (VIS, "The 'plumber' (30s): clean coveralls, no toolbox, too friendly."),
  (WAL, "Walt (40s): big, gentle, a bag of somebody else's sequins."),
- (DAN, "A dancer (adult, 20s): red scarf, dance bag, leg warmers over her arm."),
+ (DAN, "A dancer and dance teacher (36): red scarf, dance bag, leg warmers over her arm."),
  (DES, "Desmond (30s): his good suit, a ring box with no ring in it, on his knees by a grate."),
 ]
 
 ITEMS = [("item.summons", "A summons in a manila envelope"), ("item.tin_bird", "Wind-up tin bird"),
-         ("item.strobe_case", "Steel strobe case (40 lb)"), ("item.sample_hat", "Milliner's sample hat"),
-         ("item.showroom_shoe", "A fit model's shoe"), ("item.side_of_beef", "Side of beef (200 lb)"),
+         ("item.strobe_case", "Steel strobe case"), ("item.sample_hat", "Milliner's sample hat"),
+         ("item.showroom_shoe", "A fit model's shoe"), ("item.side_of_beef", "Side of beef"),
          ("item.laundry_bag", "A bag of bowling shirts"), ("item.chewing_gum", "Pack of chewing gum")]
 
 # ---------------------------------------------------------------- Hollis's postcards: 20 placed (were "hidden" with no spots)

@@ -75,7 +75,7 @@ P = [
  ("brand.interstellar", "International Harvester", "Interstellar Harvester", "trucks", 0.7, "'Interstellar: hauling since before the moon landing.'",
   "Red grille badge, a star over a stalk of wheat, never the real 'IH' person-on-tractor mark.", "available"),
  # available for ambient use (period consumer brands), not yet placed
- ("brand.cola_coma", "Coca-Cola", "Cola-Coma", "soda", 0.75, "'Cola-Coma: wake up later.'", "Red disc, white flowing script, drawn fresh: a sleepy eye in the O.", "available"),
+ ("brand.cola_coma", "Coca-Cola", "Cola-Coma", "soda", 0.75, "'Cola-Coma: wake up later.'", "A red board or disc, cream block capitals drawn fresh, a sleepy eye in the O. Never a flowing script, a wave or ribbon, or the bottle's shape.", "available"),
  ("brand.tv_glued", "TV Guide", "TV Glued", "magazine (weekly TV listings)", 0.75, "'TV Glued: what's on, and why you're still on the couch.'",
   "Digest-size weekly, 25 cents. Logo is black rounded letters inside a drawn TV-screen outline on a mustard-yellow cover; never a red box logo, never a white-on-red nameplate.", "available"),
  ("brand.pep_up", "Pepsi-Cola", "Pep-Up Cola", "soda", 0.7, "'Pep-Up: sleep is for Tuesdays.'", "Orange-and-cream sunburst bottle cap with a white lightning stripe; clear glass bottle, orange painted label, 'EST. 1931'. Never red-white-blue, never a split circle, never a red bottle or a script logo (3 Dec trademark check).", "available"),
@@ -83,6 +83,25 @@ P = [
  ("brand.muddles", "Modell's", "Muddle's", "sporting goods and army surplus", 0.7, "'Muddle's: it's in here somewhere.'", "Red brush script on cream over the shop, a tall upright sign in plain capitals; a tangled fishing line under the name. Never the real lettering.", "available"),
  ("brand.whelmed", "Whelan Drug Stores", "Whelmed Drugs", "drugstore chain", 0.65, "'Whelmed: neither over nor under.'", "Green capitals on white glass, a mortar with a flat line across it.", "available"),
  ("brand.hotel_dicey", "Hotel Dixie (Carter from 1976)", "Hotel Dicey", "hotel, W 43rd St with a passage from 42nd", 0.7, "'Hotel Dicey: most rooms.'", "Open red capitals on a roof frame, HOTEL small, DICEY large; one bulb in five is out.", "available"),
+ ("brand.hotel_regional", "National Hotel (592 Seventh Ave)", "Hotel Regional", "hotel, Seventh Ave south of 42nd St", 0.7, "'Hotel Regional: it had bigger plans.'", "Faded pale paint on a bare brick wall: REGIONAL in an arc, HOTEL downward under it, a long arrow pointing down.", "available"),
+ ("brand.bland_clothes", "Bond Clothes", "Bland Clothes", "men's clothier, Times Square", 0.65, "'Two pairs of pants, one regret.'", "Five big dark capitals on cream panels; TWO PAIRS OF PANTS / ONE REGRET in small capitals on the W 44th St side.", "available"),
+ ("brand.winceton", "Winston", "Winceton", "cigarettes", 0.7, "'Winceton: somebody had to.'", "A painted man with his mouth in an O and nothing coming out; the ring machine has been broken for years. Black, mustard and cream. Never red and white bands, never a real pack.", "available"),
+ ("brand.seagrumps", "Seagram's", "Seagrump's Canadian", "Canadian whisky", 0.7, "'Seagrump's: north of sorry.'", "Dark green board, gold capitals, a moose in a bow tie looking away. Never a crest, a crown or a numeral.", "available"),
+ ("brand.beefwaiter", "Beefeater", "Beefwaiter Gin", "gin", 0.7, "'Beefwaiter: dry. No, drier.'", "A tired waiter in black tie with a tray and one glass. Never a guard, a red uniform or a tower.", "available"),
+ ("brand.johnny_loiter", "Johnnie Walker", "Johnny Loiter", "Scotch whisky", 0.7, "'Johnny Loiter: in no hurry.'", "A man in a brown raincoat leaning on a lamp post. Never a striding figure, top hat, cane, slanted label or square bottle.", "available"),
+ ("brand.blinkon", "Nikon", "Blinkon", "cameras", 0.7, "'Blinkon: you blinked.'", "A camera made of bulbs whose shutter closes at the wrong moment. Blue and white. Never yellow and black.", "available"),
+ ("brand.sanyawn", "Sanyo", "Sanyawn", "televisions and hi-fi", 0.75, "'Sanyawn: the late, late, late show.'", "Wide thin capitals in pale green; the A opens slowly like a yawn. Never the real lettering.", "available"),
+ ("brand.allegony", "Allegheny Airlines", "Allegony Airlines", "domestic airline", 0.75, "'Allegony: short hops, long faces.'", "Brown and sky blue, a small propeller plane one size too small for its board. Never a red wing or arrow.", "available"),
+ ("brand.air_frantic", "Air France", "Air Frantic", "foreign airline", 0.75, "'Air Frantic: Paris, eventually.'", "Lilac and cream, a clock with too many hands. Never a tricolor or a winged sea horse.", "available"),
+ ("brand.heavys", "Levi's", "Heavy's", "jeans", 0.7, "'Heavy's: they shrink, you don't.'", "Indigo board with orange stitching round the edge, a pair of jeans standing up by itself. Never a red tab, a batwing shape, two horses or a stitched pocket.", "available"),
+ ("brand.coppergroan", "Coppertone", "Coppergroan", "suntan lotion", 0.7, "'Coppergroan: you were warned.'", "A sunburned man of fifty in a deck chair, seen from behind, the white mark of his watch on his arm. Adults only. Never a child, never a dog.", "available"),
+ ("brand.tardex", "Timex", "Tardex", "wristwatches", 0.65, "'Tardex: late, but exactly.'", "A giant watch that runs eleven minutes slow. Black, cream and steel.", "available"),
+ ("brand.castaway_convertibles", "Castro Convertibles", "Castaway Convertibles", "sofa-bed showroom", 0.75, "'Castaway: company never leaves.'", "A sofa that opens with one adult still asleep in it; an island palm for the T. Adults only. Never a child opening the sofa.", "available"),
+ ("brand.howard_yawnson", "Howard Johnson's", "Howard Yawnson's", "family restaurant chain", 0.75, "'Howard Yawnson's: one flavor, many colors.'", "Tomato and cream, a sleepy weathercock on top. Never orange with turquoise, never a count of flavors, a cupola or a pie-man figure.", "available"),
+ ("brand.gold_squeal", "Gold Seal (New York State champagne)", "Gold Squeal", "pink New York champagne", 0.7, "'Gold Squeal: almost French.'", "Rose script tubes drawn fresh, a bottle and a saucer glass; the bubbles are bulbs and go down instead of up. Never a wax seal.", "available"),
+ ("brand.grudges", "W. T. Grant", "Grudge's", "dime store chain", 0.65, "'Grudge's: a nickel, if we must.'", "Plain lit capitals, warm white. Never the real lettering, never initials in front.", "available"),
+ ("brand.sheep_board", "The Wool Bureau", "Sheep Board of America", "wool makers' association", 0.6, "'It itches because it cares.'", "White capitals on black, one unamused sheep. Never a skein, a swirl or a striped ball.", "available"),
+ ("brand.mono", "Sony", "Mono", "radios and hi-fi", 0.7, "'Mono: stereo next year.'", "Four white capitals on black, plain and even, drawn fresh without serifs. Never the real slab letters.", "available"),
  ("brand.marlbrawl", "Marlboro", "Marlbrawl", "cigarettes", 0.75, "'Marlbrawl: smoke first, swing later.' A cowboy with a black eye.", "Red chevron 'roof' pack feel, drawn fresh with a lasso.", "available"),
  ("brand.ghoul", "Kool", "Ghoul Menthols", "cigarettes", 0.7, "'Ghoul: colder than you'll ever be.' The ad shows a pale man smiling.", "Green and white, a penguin replaced by a crow.", "available"),
  ("brand.shafter", "Schaefer beer", "Shuffler Beer", "beer", 0.75, "'Shuffler: walk it off.'", "Gold and red label; a stein instead of the real seal.", "available, revised (was Shafter: a sound-alike; brand pass 3 Dec)"),
@@ -139,6 +158,7 @@ def originals(have):
     biz = {b["id"]: b for b in J("businesses.json")["businesses"]}
     for b in biz.values(): add(b["name"], b["trade"], [b["id"]])
     for s in J("shops.json")["shops"]:
+        if s["id"].startswith("shop.city_"): continue  # kinds of shop, not names (city_shops.py)
         add(biz[s["biz"]]["name"] if s.get("biz") in biz else s["name"], s["type"], [s["id"]] + ([s["biz"]] if s.get("biz") else []))
     for b in J("vendors.json")["brands"]: add(b["name"], "street vendor", [], b["id"])
     # Penn newsstand mastheads (interiors 61427913/72697999, oversight check 17 Dec): invented 1974 magazines. Replaced as real

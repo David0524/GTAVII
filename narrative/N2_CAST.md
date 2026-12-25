@@ -32,7 +32,7 @@
 | `char.ray_bauer` | Ray Bauer | 44 | Operates three peep and game arcades on 42nd St and Eighth Ave and the bar concession at two Eighth Ave hotels | off map | 8, 11, 13, 22, 27 |
 | `char.eleni_varelas` | Eleni Varelas | 48 | Keeps the books at Varelas & Co. | The Varelas apartment building, Madison Ave & E 37th St | 16, 18, 20, 30 |
 | `char.jung_ho_baek` | Baek Jung-ho (“Mr. Baek”) | 41 | Co-owner with his wife of Seoul Star Imports, a wig and handbag wholesaler on W 29th St | off map | 4, 10, 16, 28, 30 |
-| `char.tina_mercado` | Tina Mercado | 26 | Works the Eighth Ave strip | Hotel Arden (and its lobby bar), W 39th St & 8th Ave | 6, 9, 11, 13, 23, 27, 31 |
+| `char.tina_mercado` | Tina Mercado | 34 | Works the Eighth Ave strip | Hotel Arden (and its lobby bar), W 39th St & 8th Ave | 6, 9, 11, 13, 23, 27, 31 |
 | `char.yiannis_doukas` | Yiannis Doukas | 44 | Head cutter at Varelas & Co. | off map | 15, 18, 28, 30 |
 
 ### Secondary characters (26)
@@ -245,7 +245,7 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
 | Ezekiel “Zeke” Moss | mentors | Tina Mercado | +2 |  |
 | Otto Krause | employs | Teodoro “Teddy” Arce | +1 |  |
 | Ignatz “The Commodore” Hallisey | knows | Nikos “Nick” Varelas | +1 |  |
-| Walter Feeney | knows | Nikos “Nick” Varelas | +1 |  |
+| Leonard Feeney | knows | Nikos “Nick” Varelas | +1 |  |
 
 ## Leads (playable)
 
@@ -347,9 +347,9 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
   - *Act 2:* The brownout exposes him. The bank calls, and he plans to fake a vault loss with the people he's been paying (M18). Learns his name is on the whole ledger (M20).
   - *Act 3:* Calloway offers him a deal (M24). Decides the Corwin's fate (M30): sell, keep, or sell it to the tenants as a co-op, like the union building where Carmen lives.
 - **Visual:** palette `#14213D` `#F2EEE3` `#8C8C8C` `#5C2A1E`. *Silhouette:* Short, barrel-chested, heavy shoulders; moves slowly, as if the room should wait for him.
-  *Wardrobe:* Summer-weight midnight-blue suits, ivory shirts with a monogram, wide silk ties, cordovan loafers. Jacket off and sleeves rolled in the vault. Never wears fur in summer (and makes the joke every time). *Props:* amber worry beads, gold signet ring, car keys on a silver fob, long black sedan of an invented make.
+  *Wardrobe:* Summer-weight midnight-blue suits, ivory shirts with a monogram, wide silk ties, cordovan loafers. Jacket off and sleeves rolled in the vault. Never wears fur in summer (and makes the joke every time). *Props:* amber worry beads, gold signet ring on the left little finger, car keys on a silver fob, long black sedan of an invented make.
 - **Appearance:** 168 cm; Short, barrel-chested, heavy shoulders, thickening waist; scarred, thick-fingered hands from nailing furs. *Skin:* Light olive, sun-weathered, ruddy at the neck when angry (`#C8A17E`). *Hair:* Thick iron-grey hair combed straight back with tonic; heavy dark eyebrows; clean-shaven (`#7A7570`). *Face:* Broad face, deep-set dark eyes, laugh lines that go hard when he stops smiling, a gold canine.
-  *Posture:* Chin up; stands in the middle of a room and lets people come to him; moves slowly. *Gait:* A slow, heavy, rolling walk; never hurries in public, and drives fast in private. *Mannerisms:* clicks amber worry beads; touches his signet ring before he lies; adjusts his cuffs before a negotiation; pats his pockets for car keys when nervous.
+  *Posture:* Chin up; stands in the middle of a room and lets people come to him; moves slowly. *Gait:* A slow, heavy, rolling walk; never hurries in public, and drives fast in private. *Mannerisms:* clicks amber worry beads; touches his signet ring before he lies (left little finger; the plain wedding band is on the right hand, the Greek way); adjusts his cuffs before a negotiation; pats his pockets for car keys when nervous.
 - **Wardrobe by act:**
   - *act1:* Not seen on screen (offstage)
   - *act2:* Midnight-blue summer suits, monogrammed ivory shirts, wide silk ties, cordovan loafers; M15 in a dinner jacket with the bow tie pulled loose and sleeves rolled in the vault
@@ -697,7 +697,7 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
 
 ### Tina Mercado  `char.tina_mercado`
 
-- **Age:** 26 (born 1948) · **Origin:** Mott Haven, the Bronx; Puerto Rican parents
+- **Age:** 34 (born 1940) · **Origin:** Mott Haven, the Bronx; Puerto Rican parents
 - **Occupation:** Works the Eighth Ave strip; Delphine's closest friend; wants to do hair
 - **Want:** Quit by Christmas and work the chair in Delphine's shop.
 - **Need:** Stop covering for family who don't cover for her.
@@ -721,7 +721,7 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
   - *Act 3:* Confesses (M23). Either chooses Delphine over Lonnie in M27, or runs. She survives in every ending.
 - **Visual:** palette `#FF69B4` `#FFD700` `#1E90FF` `#000000`. *Silhouette:* Small, quick and animated; high ponytail; big gold hoops.
   *Wardrobe:* Bright pink wrap top, denim flares, platform sandals, a denim jacket at dawn. *Props:* hairbrush in her purse, pocket radio, a magazine clipping of hairstyles.
-- **Appearance:** 155 cm; Petite and quick. *Skin:* Light tan with a warm undertone (`#C99A72`). *Hair:* Long dark-brown hair in a high ponytail (`#3A2418`). *Face:* A round, animated face, big gold hoops, a bruise under makeup that she won't explain (Act 1).
+- **Appearance:** 155 cm; Petite and quick. *Skin:* Light tan with a warm undertone (`#C99A72`). *Hair:* Long dark-brown hair in a high ponytail (`#3A2418`). *Face:* A round, animated face of thirty-four, laugh lines at the eyes, big gold hoops, a bruise under makeup that she won't explain (Act 1).
   *Posture:* Always moving; sits on counters. *Gait:* Quick, bouncy steps in platform sandals. *Mannerisms:* sings under her breath; nicknames everyone; brushes her hair when she's nervous; goes dead still when she's serious.
 - **Wardrobe by act:**
   - *act1:* Bright pink wrap top, denim flares, platform sandals
@@ -832,8 +832,8 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
 - **Haunts:** Public Library, Fifth Ave main branch, 5th Ave & W 41st St (Reading room, mornings); Hotel Corwin (SRO), W 31st St (Broadway–6th Ave) (Committee table in the lobby)
 - **Daily schedule (weekday):**
   - 22:00–07:00 · sleep · Hotel Corwin (SRO), W 31st St (Broadway–6th Ave)
-  - 07:00–09:00 · home · Hotel Corwin (SRO), W 31st St (Broadway–6th Ave)
-  - 09:00–13:00 · errand · Public Library, Fifth Ave main branch, 5th Ave & W 41st St
+  - 07:00–10:30 · home · Hotel Corwin (SRO), W 31st St (Broadway–6th Ave)
+  - 10:30–13:00 · errand · Public Library, Fifth Ave main branch, 5th Ave & W 41st St
   - 13:00–22:00 · socialize · Hotel Corwin (SRO), W 31st St (Broadway–6th Ave)
 - **Relationships:** Odessa Pruitt (committee, +2); Howard Lisle (recognises, -2)
 - **Arc:** Reads the vacate notices aloud in Act 1. In Act 2 he identifies Lisle's hand in the ledger copy. In Act 3 he's a witness if Branch B goes to the prosecutor.
@@ -1337,7 +1337,7 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
 - **Secret:** She's the one who decides. Jung-ho is the front.
 - **Speech:** Brief, sharp English; switches to Korean to end arguments.
   - “My husband talks. I count. Today we counted wrong.”
-  - “Kye is twelve families, one pot. Same as your friend's club, Miss Moore.”
+  - “Kye is twelve families, one pot. Same as your club, Miss Moore.”
   - “Protection from what? The only thing I fear is the landlord.”
 - **Home:** off map
 - **Haunts:** Seoul Star Imports (wigs, handbags), W 29th St (5th Ave–Broadway) (The back office)

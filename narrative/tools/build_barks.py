@@ -10,9 +10,15 @@ OUT.mkdir(parents=True, exist_ok=True)
 P = {}
 
 
+LEADS = {"Teddy": "char.teddy_arce", "Delphine": "char.delphine_moore", "Nick": "char.nick_varelas"}
+def bark(c, e, t):  # "(Teddy) …" names the speaker; the words on screen are without it
+    m = __import__("re").match(r"\((Teddy|Delphine|Nick)\) ", t)
+    return {"context": c, "emotion": e, "text": t[m.end():], "speaker": LEADS[m[1]]} if m else {"context": c, "emotion": e, "text": t}
+
+
 def pool(pid, core, note, *lines):
     P[pid] = {"id": pid, "core": core, "note": note,
-              "lines": [{"context": c, "emotion": e, "text": t} for c, e, t in lines]}
+              "lines": [bark(c, e, t) for c, e, t in lines]}
 
 
 pool("barks.traversal", False, "Lead lines on climbs, vaults, roof jumps and drops (route beats in chase/evade objectives; docs/briefs/MOVEMENT.md). context = lead.",

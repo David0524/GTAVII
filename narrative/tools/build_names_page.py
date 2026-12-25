@@ -12,6 +12,8 @@ FIRST = {  # narrative's own worry list: closest in look or sound, or in a trade
  "Chock Full o' Nerves": "shares its first three words with the real name", "Hoarder & Hart Automat": "same rhythm, one half nearly the same",
  "Cola-Coma": "the real word reversed; a famous mark", "Pep-Up Cola": "same first syllable, same product", "Marlbrawl": "same first syllable; tobacco",
  "TV Glued": "same first word, same product", "Harlan-Davies Motor Co.": "same shape of name, same product", "Mercy's": "rhymes, on the real store's own corner",
+ "Sanyawn": "same first four letters, same product", "Allegony Airlines": "sounds close, same trade", "Coppergroan": "same first word, same product",
+ "Howard Yawnson's": "same first name and rhythm, same trade", "Mono": "half the real letters, same product; also a common word", "Johnny Loiter": "near the same first name, same product", "Castaway Convertibles": "same second word, same product",
  "The Manhattan Tomes": "a live newspaper", "Choose Manhattan Bank": "shares 'Manhattan Bank' with the real name", "Confused Edison": "shares 'Edison'; a live utility",
  "New Yawk Life": "shares 'Life'; a live insurer", "Megapolitan Life": "shares 'politan Life'; a live insurer", "Trumpet Motorcycles": "same product, similar sound"}
 import string
@@ -30,10 +32,17 @@ o += [f"- **{g}:** {', '.join(sorted(n)).rstrip('.')}." for g, n in groups.items
 g, d, f, t = (J(f"signs_{x}.json") for x in ("garment", "deuce", "fifth", "tenderloin"))
 nm = lambda xs: ", ".join(sorted({x.get("name") or T(x.get("sign")) for x in xs}))
 sec = [("Garment District shops", g["shops"]), ("Fifth Avenue shops", f["shops"]), ("Shops from W 27th to W 33rd", t["shops"]), ("42nd Street shops", d["storefronts"]), ("42nd Street theaters", d["houses"])]
-o += ["", f"## 3. Shop signs and films ({sum(len(x) for _, x in sec) + len(d['films'])})", "", "Seen on storefronts only. Why they should be safe: made-up surnames, or jokes on a trade. The New Rotterdam, The Little Valor, The Equality and The Glee 42nd nod to four real theaters on the street. Checked in bulk against our own list of real marks, not one by one.", ""]
+q = J("signs_times_square.json"); two = q["signs"] + q["northOf43rd"]
+st = lambda *k: [{"name": T(x["text"][0])} for x in two if x["kind"] in k]
+sec += [("Times Square shops and signs", st("blade", "painted wall", "second floor window", "shop front", "street front")), ("Times Square theaters", st("theater"))]
+av = J("signs_avenues.json"); sec += [("Eighth and Ninth Avenue shops", av["shops"] + [{"name": T(av["cinema"]["name"])}])]
+sec += [("New houses east of Broadway", [x for x in J("signs_east.json")["shops"] if x["sign"] != "CHOCK FULL O' NERVES"])]
+sec += [("Old painted wall signs", [{"name": T(z[0])} for w in J("signs_walls.json")["walls"] for z in w["stack"] if z[0] != "LOFTS · STORES"])]
+tsf = [T(x["text"][0]) for x in two if x["kind"] in ("film", "film board")] + [T(" ".join(m)) for m in av["cinema"]["marquee"]]
+o += ["", f"## 3. Shop signs and films ({sum(len(x) for _, x in sec) + len(d['films']) + len(tsf)})", "", "Seen on storefronts only. Why they should be safe: made-up surnames, or jokes on a trade. The New Rotterdam, The Little Valor, The Equality and The Glee 42nd nod to four real theaters on the street. ▲ Food Unfair plays on the supermarket chain Food Fair: only two letters added, same trade; not searched, look at it before release. Checked in bulk against our own list of real marks, not one by one.", ""]
 o += [f"- **{k} ({len(x)}):** {nm(x)}." for k, x in sec]
-o += [f"- **Films ({len(d['films'])}):** {', '.join(sorted(T(x['title']) for x in d['films']))}."]
+o += [f"- **Films ({len(d['films']) + len(tsf)}):** {', '.join(sorted([T(x['title']) for x in d['films']] + tsf))}."]
 real = [l["name"] for l in J("landmarks.json")["landmarks"] if l["name"] == l["real"]]
-o += ["", "## 4. Real names we kept on purpose", "", f"Buildings and places, kept as part of the 1974 street: {', '.join(real)}, and Hotel Commodore. **Please check these too:** some owners license their building's name or picture, the Empire State Building and Madison Square Garden above all.", ""]
+o += ["", "## 4. Real names we kept on purpose", "", f"Buildings and places, kept as part of the 1974 street: {', '.join(real)}, and Hotel Commodore. Theaters and a hotel north of 43rd Street: {", ".join(x["name"] for x in q["realHouses"])} (DeMille and Helen Hayes are also names of real people; Shubert and Loew's are also companies, and the sign of the second reads only STATE). Titles of plays that really ran there, as plain facts: Raisin, Grease, Pippin, Good Evening, Lorelei, A Moon for the Misbegotten. **Please check these too:** some owners license their building's name or picture, the Empire State Building and Madison Square Garden above all.", ""]
 (R / "narrative" / "NAMES_FOR_COUNSEL.md").write_text("\n".join(o)); miss = set(FIRST) - {b["name"] for b in par}
-print(f"names page: {len(par)} parodies, {len(orig)} originals, {sum(len(x) for _, x in sec)} signs, {len(d['films'])} films; not found: {miss or 'none'}")
+print(f"names page: {len(par)} parodies, {len(orig)} originals, {sum(len(x) for _, x in sec)} signs, {len(d['films']) + len(tsf)} films; not found: {miss or 'none'}")

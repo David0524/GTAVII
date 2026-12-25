@@ -22,7 +22,7 @@
     },
     {
       "id": "cars.classifieds",
-      "name": "Classifieds (The Daily Ticker, Sundays)",
+      "name": "The Daily Ticker classifieds",
       "stock": "private sellers, $250–2,500",
       "listings": [
         {

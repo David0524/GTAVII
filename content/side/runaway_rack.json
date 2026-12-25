@@ -37,7 +37,7 @@
     "money": 0,
     "payNote": "A free suit instead of cash."
   },
-  "where": "W 37th St hill toward 9th Ave (terrain)",
+  "where": "The W 37th St hill toward 9th Ave",
   "systems": [
     "terrain",
     "physics"

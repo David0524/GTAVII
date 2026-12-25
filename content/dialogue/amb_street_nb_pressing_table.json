@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_nb_pressing_table",
+  "context": "Two workers out of a pressing room for five minutes.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.garment_cutter",
+      "emotion": "wilting",
+      "text": "It's a hundred and four by the pressing table. I try to think about February.",
+      "voice": "male",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.garment_cutter",
+      "emotion": "interested",
+      "text": "Does it help?",
+      "voice": "female",
+      "age": "older",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.garment_cutter",
+      "emotion": "defeated",
+      "text": "Then I remember the radiator.",
+      "voice": "male",
+      "age": "adult",
+      "part": "a"
+    }
+  ]
+}

@@ -56,7 +56,7 @@
     "money": 2000,
     "payNote": "A month's rent roll (Nick)."
   },
-  "where": "Nick's properties (the W 29th building, W 37th storefront, the Corwin)",
+  "where": "W 29th St, W 37th St, the Corwin",
   "systems": [
     "economy",
     "bribes",

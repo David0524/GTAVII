@@ -1,0 +1,197 @@
+{
+ "id": "companions",
+ "note": "Built by narrative/tools/companions.py; edit there. What somebody at the player's side says when the player goes the wrong way or hits people.",
+ "how": {
+  "wrong": "The player is at least 40 m farther from the goal (or from the next point of the route) than the closest they have been, and still moving away. Again only after another 40 m or 25 s. Stops the moment they turn round.",
+  "hit": "The player knocks down, strikes, robs or drives into somebody who did nothing, with the companion in sight. At most once in 12 s; three hits in a minute: the third line, then silence.",
+  "both": "Waits for a story line that is playing and never cuts one off. One shuffle bag per kind; the bag's first line is never the last one heard. Never in a fight or a chase the story started. In M22 a detour that puts distance between Tina and Lonnie's crew is not the wrong way: count `wrong` only when nobody follows.",
+  "cab": "npc.cab_fare: any fare in the player's cab, together with the pool barks.cab_fare. `hit` is a pedestrian or another car."
+ },
+ "lines": {
+  "mission.dusk_on_broadway#o2": {
+   "speaker": "char.carl_mayhew",
+   "wrong": [
+    {
+     "id": "w1",
+     "emotion": "wry",
+     "text": "Broadway's this way, kid. It's been this way since the Dutch."
+    },
+    {
+     "id": "w2",
+     "emotion": "patient",
+     "text": "Uptown. Like old times. We never got lost, we got paid."
+    },
+    {
+     "id": "w3",
+     "emotion": "dry",
+     "text": "You walk, I'll sweat here. Come back when you're done."
+    }
+   ],
+   "hit": [
+    {
+     "id": "h1",
+     "emotion": "low",
+     "text": "Easy. You need a badge for that, kid."
+    },
+    {
+     "id": "h2",
+     "emotion": "wry",
+     "text": "That one was a citizen. You used to be able to tell."
+    },
+    {
+     "id": "h3",
+     "emotion": "dry",
+     "text": "There he is. And they told me you'd gone soft."
+    }
+   ]
+  },
+  "mission.the_address#o6b": {
+   "speaker": "char.tina_mercado",
+   "wrong": [
+    {
+     "id": "w1",
+     "emotion": "quick",
+     "text": "Del. Thirty-Ninth is that way. My feet know it and they hate you."
+    },
+    {
+     "id": "w2",
+     "emotion": "wry",
+     "text": "Is this the scenic route? I've seen it. It's got Lonnie in it."
+    },
+    {
+     "id": "w3",
+     "emotion": "nervous",
+     "text": "Not to be rude, mami, but they're behind us and so is home."
+    }
+   ],
+   "hit": [
+    {
+     "id": "h1",
+     "emotion": "hissed",
+     "text": "Del! We're supposed to be nobody. Nobodies say excuse me."
+    },
+    {
+     "id": "h2",
+     "emotion": "wry",
+     "text": "That's a stranger. We're running from different people."
+    },
+    {
+     "id": "h3",
+     "emotion": "quick",
+     "text": "Sorry! She's sorry! We're both very sorry! Walk, walk."
+    }
+   ]
+  },
+  "mission.the_march#o2": {
+   "speaker": "char.odessa_pruitt",
+   "wrong": [
+    {
+     "id": "w1",
+     "emotion": "firm",
+     "text": "Uptown, Mr. Arce. The city gave us one street. I mean to use it."
+    },
+    {
+     "id": "w2",
+     "emotion": "dry",
+     "text": "I am sixty-seven years old. I do not walk any block twice."
+    },
+    {
+     "id": "w3",
+     "emotion": "patient",
+     "text": "They're following my hat, Mr. Arce. My hat is going to Herald Square."
+    }
+   ],
+   "hit": [
+    {
+     "id": "h1",
+     "emotion": "sharp",
+     "text": "Mr. Arce. You will apologize to that person."
+    },
+    {
+     "id": "h2",
+     "emotion": "steady",
+     "text": "They want us to push. So we don't push."
+    },
+    {
+     "id": "h3",
+     "emotion": "cold",
+     "text": "Not beside me. Not today."
+    }
+   ]
+  },
+  "npc.subway_rider": {
+   "speaker": "npc.subway_rider",
+   "wrong": [
+    {
+     "id": "w1",
+     "emotion": "tipsy",
+     "text": "That sign said something else. I read it with both eyes."
+    },
+    {
+     "id": "w2",
+     "emotion": "worried",
+     "text": "My cat gets fed at one. This isn't toward my cat."
+    },
+    {
+     "id": "w3",
+     "emotion": "polite",
+     "text": "Excuse me. Are we lost, or is it me?"
+    }
+   ],
+   "hit": [
+    {
+     "id": "h1",
+     "emotion": "shocked",
+     "text": "Oh! Sorry! We're sorry! Were we sorry?"
+    },
+    {
+     "id": "h2",
+     "emotion": "tipsy",
+     "text": "You bumped him. I felt it over here."
+    },
+    {
+     "id": "h3",
+     "emotion": "worried",
+     "text": "Could we get there without touching anybody?"
+    }
+   ]
+  },
+  "npc.cab_fare": {
+   "speaker": "npc.cab_fare",
+   "wrong": [
+    {
+     "id": "w1",
+     "emotion": "annoyed",
+     "text": "The numbers are going the wrong way. I can count, you know."
+    },
+    {
+     "id": "w2",
+     "emotion": "dry",
+     "text": "I said the address. You heard an adventure."
+    },
+    {
+     "id": "w3",
+     "emotion": "suspicious",
+     "text": "That's the same mailbox. I waved at it before."
+    }
+   ],
+   "hit": [
+    {
+     "id": "h1",
+     "emotion": "shouting",
+     "text": "That was a person! That was a whole person!"
+    },
+    {
+     "id": "h2",
+     "emotion": "faint",
+     "text": "I'll walk. I'll walk from here. I like walking."
+    },
+    {
+     "id": "h3",
+     "emotion": "shouting",
+     "text": "The brake! It's the other one! The other one!"
+    }
+   ]
+  }
+ }
+}

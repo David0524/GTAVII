@@ -301,6 +301,8 @@ export function createCastStage(d0: CastStageDeps) {
     somebodyAt(q: V3, r = 0.9) { for (const a of actors) { const p = a.ch && !a.ending ? a.ch.object.position : a.at; if (p && Math.abs(p.y - q.y) < 1.5 && Math.hypot(p.x - q.x, p.z - q.z) < r) return true; } return false; },
     /** where one of them stands; null: not in the world (yet) */
     where(who: string) { for (const a of actors) if (a.who === who && a.ch && (!a.ending || a.until)) { const p = a.ch.object.position; return { x: p.x, y: p.y, z: p.z }; } return null; },
+    /** the body itself, for a gesture of the story */
+    body(who: string): unknown { for (const a of actors) if (a.who === who && a.ch && (!a.ending || a.until)) return a.ch; return null; },
     /** his eyes and the way he faces, for the camera of a talk (engine/talkShot); who stands turns to whom he talks with, so only a seat fixes it */
     talker(who: string): Talker | null { for (const a of actors) if (a.who === who && a.ch && (!a.ending || a.until)) return talkerOf(a.ch, a.at?.seat !== undefined ? a.at.yaw : undefined); return null; },
     /** who has the word now, and to whom: they look at each other (null: nobody) */

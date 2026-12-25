@@ -289,7 +289,7 @@ GRUDGE = {
  "garment": ("Forget it. Help me with this rack and we're even.", "That's the last time. Hear me? The last time."),
  "marcher": ("Brother, we let it go. Walk with us.", "You don't learn, do you? Get out of our line."),
  "neighbor": ("Okay, okay. My mother says forgive. So, fine. Forgiven.", "Enough! On my stoop, in my face, every day? Enough!"),
- "office": ("I suppose everyone's entitled to one bad day. Good morning.", "I have had it with you. I am done being polite."),
+ "office": ("I suppose everyone's entitled to one bad day. Good day.", "I have had it with you. I am done being polite."),
  "park": ("Sit, sit. Old men don't hold grudges. Too tiring.", "You want trouble with an old man? Come here, then."),
  "plainclothes": ("Clean slate. Don't spend it all at once.", "I've been patient. Patience is over."),
  "service": ("Water under the bridge. What can I get you?", "That's it. I'm not taking it from you again."),

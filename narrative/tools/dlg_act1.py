@@ -89,7 +89,8 @@ S("dlg.m03_delroy", "M3 o1. Penn Station cab line, Seventh Ave side. Delroy lean
   (DEL, "teaching", "Rules. Sixth goes up, Seventh comes down, Broadway does what it wants."),
   (DEL, "teaching", "Twenty-Third, Thirty-Fourth, Forty-Second, two-way. Everything else, read the arrows."),
   (DEL, "easy", "Wrong way, the fare yells and the tip dies. Right way, you're a genius."),
-  (T, "warm", "Go eat. A man offered me easy money Friday. I'd rather drive."))
+  (T, "warm", "Go eat. A man offered me easy money Friday. I'd rather drive."),
+  (T, "low", "And I owe the hardware store for a floor of locks. By this Friday."))
 S("dlg.m03_navarro", "M3 o5. Herald Square. Ptl. Navarro steps off the curb and waves the cab down.",
   (NAV, "surprised", "Teddy? In a cab? You can't drive a cab, you don't have a hack license."),
   (T, "dry", "I'm parking it, Luis. Very slowly."),
@@ -100,7 +101,7 @@ S("dlg.m03_navarro", "M3 o5. Herald Square. Ptl. Navarro steps off the curb and 
 S("dlg.m03_payout", "M3 o8. Back at the cab line. Delroy counts the meter money on the fender.",
   (DEL, "easy", "Three fares, no dents, and the lady from Chelsea tipped a dollar? You're hired."),
   (DEL, "easy", "That's half my week's meter. I ate ribs, you earned it. Cab don't sleep, neither do you."),
-  (T, "warm", "Thanks, Delroy."),
+  (T, "warm", "Thanks, Delroy. That's half my locks."),
   (DEL, "wry", "Hey. Saw Carl Mayhew at the stand Friday. Asking who drives nights. Funny, huh?"))
 # ------------------------------------------------------------------ M4 Surcharge
 S("dlg.m04_feld", "M4 o1. Feld Frocks, 9th floor, W 37th St. Machines roaring. Carmen waves from row three.",
@@ -108,6 +109,7 @@ S("dlg.m04_feld", "M4 o1. Feld Frocks, 9th floor, W 37th St. Machines roaring. C
   (T, "flat", "Why didn't the truck come?"),
   (FEL, "weary", "The Carriers own every truck. Now it's a surcharge. My grandfather paid the czar less."),
   (FEL, "weary", "My buyers leave today. I miss them, I lose the season. Two deliveries, four hundred."),
+  {"id": "l4b", "speaker": T, "emotion": "decided", "text": "Four hundred pays off my locks. Where are the racks?"},
   (DWA, "cocky", "Mister, I push forty racks a day. You ain't fast, you're in my way."),
   (CAR, "proud", "That's my son! Be nice to him, Dwayne, he used to be police."),
   (DWA, "cocky", "Used to be. Okay. Keep up, used-to-be."))
@@ -154,7 +156,9 @@ S("dlg.m06_claudette", "M6 o3. Hotel Pennsylvania staff entrance, W 33rd St. Cla
   (D, "warm", "Ninety-eight. Tina's good for the two. Count it. I'd be insulted if you didn't."),
   (CLA, "formal", "I send forty dollars home each week. The club is how I keep the other ten."),
   (CLA, "formal", "Delphine, I trust your head. I don't trust your shoebox."),
-  (D, "dry", "Nobody trusts the shoebox. That's why it works."))
+  (D, "dry", "Nobody trusts the shoebox. That's why it works."),
+  (CLA, "curious", "And what do you want, Delphine? When it's your turn?"),
+  (D, "quiet", "A room with our name on the lease. A door that locks from our side."))
 S("dlg.m06_the_tax", "M6 o5. 8th Ave & W 38th St. Brannock's car at the curb, Lonnie leaning on it.",
   (LON, "smooth", "Del, baby. Sunday best. Jimmy wants a word about the new rates."),
   (BRA, "flat", "Tax is due, sweetheart. City's broke, didn't you hear?"),
@@ -291,7 +295,10 @@ S("dlg.m01_stickup_after", "M1 o8. After the stick-up and the witness run (o7b).
 S("dlg.m02_movers_after", "M2 o4c. The 11th-floor corridor after Prentiss's two 'movers' have been thrown down the stairs.",
   (HOL, "cheerful", "Shipmate! Two of 'em! Like the old days in Marseille!"),
   (T, "breathless", "They said they were moving your furniture, Mr. Hollis."),
-  (HOL, "cheerful", "My furniture is a chair and a radio. I'm keeping both."))
+  (HOL, "cheerful", "My furniture is a chair and a radio. I'm keeping both."),
+  (T, "low", "They walked right in. Everybody on eleven gets a new lock, Mr. Hollis."),
+  (HOL, "cheerful", "Who's paying for that, shipmate?"),
+  (T, "dry", "Krause's Hardware. On credit. I've got till Friday."))
 S("dlg.m03_fare", "M3 o6. The last fare, in the back of Delroy's cab, going up Eighth. It plays while Teddy drives.",
   ("npc.fare_runner", "friendly", "Eighth? At this hour? Tenth. The lights are timed."),
   (T, "dry", "You drive one of these?"),
@@ -310,7 +317,8 @@ S("dlg.m04_brawl_after", "M4 o5c. The Carriers' men are gone. Baek is down among
 S("dlg.m06_after_fight", "M6 o5c. W 38th St. Lonnie's boys are on the pavement. Delphine counts the envelope.",
   (D, "breathless", "Rule three: when they see you, you're already gone. Three and a half: unless they grab."),
   (TIN, "awed", "Del. You cut his sleeve off. His whole sleeve."),
-  (D, "brisk", "Four-fifty, still here. My whole week, after his fifty. Walk me back, Tina."))
+  {"id": "l2b", "speaker": D, "emotion": "cold", "text": "Fifty off each of us, every week. That's our room, Tina, going into his pocket."},
+  {"id": "l3", "speaker": D, "emotion": "brisk", "text": "Four-fifty, still here. My whole week, after his fifty. Walk me back, Tina."})
 S("dlg.m07_revolver", "M7 o8. The Shamrock Rail, after the yes. Mayhew slides a paper bag along the bar.",
   (MAY, "low", "Your old service piece. I kept it when they took your shield. Kept it oiled."),
   (T, "cold", "I gave that up, Carl."),
@@ -323,9 +331,15 @@ S("dlg.m08_stairwell", "M8 o3a. 8th & W 38th. Lonnie steps into her path, one ha
 
 # ---------------- PLAYER READ-THROUGH additions (23 Dec 2026): why the job starts, what the photograph means
 S("dlg.m05_bernard", "M5 o0. Outside the Corwin, mid-morning. Bernard has a camera around his neck and a plan.",
+  {"id": "l0", "speaker": BER, "emotion": "dry", "text": "Krause's man hung the last lock last night. The whole floor. Four hundred and eighty."},
+  {"id": "c0", "choices": [ch("Pay him: $480.", "l_paid", money=-48000, requires={"money": 48000}, disabledText="You need $480"),
+                           ch("Ask him to wait till tonight.", "l_owe", setFlags=["flag.locks_owed"])]},
+  {"id": "l_paid", "speaker": T, "emotion": "dry", "text": "Here. Have him count it. I did, twice.", "goto": "l1"},
+  {"id": "l_owe", "speaker": T, "emotion": "flat", "text": "Tell him tonight. I'm good for it.", "goto": "l1"},
   (BER, "dry", "H. Lisle, counsel, has an office at Fifth and Thirty-Sixth. He eats at twelve-forty."),
   (T, "flat", "How do you know when he eats?"),
   (BER, "wry", "I called and asked. Nobody suspects a man with manners."),
+  {"id": "l3b", "speaker": BER, "emotion": "grave", "text": "Your locks are good, Mr. Arce. A lock doesn't stop a lawyer. A photograph might."},
   (BER, "dry", "My brother's wedding camera. The Dispatch pays five hundred for the right two faces."),
   (BER, "grave", "We know who bought us. Go see who he eats with."))
 S("dlg.m05_follow", "M5 o6, past half way, 34th & Seventh. Teddy behind Lisle. It plays while they walk. Teddy's inner voice.",
@@ -340,7 +354,9 @@ S("dlg.m08_tina", "M8 o0. Outside the Arden, night. Tina, the bruise showing und
   (TIN, "low", "It wasn't the door, Del. I told Brannock fifty was too much. He disagreed."),
   (D, "cold", "Thank you, honey. That's all I needed to hear."),
   (TIN, "scared", "You can't hit a cop."),
-  (D, "brisk", "No. But I can take his picture. He'll be at his car, getting paid."))
+  (D, "brisk", "No. But I can take his picture. He'll be at his car, getting paid."),
+  (TIN, "doubtful", "And then what? Who do you show it to?"),
+  (D, "cold", "Him, first. A man with something to lose keeps his hands in his pockets."))
 
 for s in SCRIPTS:
     (OUT / f"{s['id'].split('.', 1)[1]}.json").write_text(json.dumps(s, ensure_ascii=False, indent=2) + "\n")

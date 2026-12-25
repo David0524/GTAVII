@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_nb_just_home",
+  "context": "The day after the Mets took three straight from Los Angeles.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.lunch_counter_regular",
+      "emotion": "glowing",
+      "text": "Three straight off Los Angeles!",
+      "voice": "male",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.lunch_counter_regular",
+      "emotion": "surprised",
+      "text": "So they're good again?",
+      "voice": "female",
+      "age": "older",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.lunch_counter_regular",
+      "emotion": "honest",
+      "text": "No. They had company, and they behaved.",
+      "voice": "male",
+      "age": "adult",
+      "part": "a"
+    }
+  ]
+}

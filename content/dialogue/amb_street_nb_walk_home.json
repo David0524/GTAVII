@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_nb_walk_home",
+  "context": "Windows open the length of the block, every set on the same program.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.chelsea_resident",
+      "emotion": "pleased",
+      "text": "I walked home from Seventh and didn't miss a word. Every window had it on.",
+      "voice": "male",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.chelsea_stoop",
+      "emotion": "eager",
+      "text": "So who did it?",
+      "voice": "female",
+      "age": "older",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.chelsea_resident",
+      "emotion": "casual",
+      "text": "The brother. Somewhere around Eighth.",
+      "voice": "male",
+      "age": "older",
+      "part": "a"
+    }
+  ]
+}

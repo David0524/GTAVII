@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_week_the_vote",
+  "context": "The Sunday after the committee's first vote. Two men over one newspaper.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.lunch_counter_regular",
+      "emotion": "reading",
+      "text": "Twenty-seven to eleven.",
+      "voice": "male",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.lunch_counter_regular",
+      "emotion": "hopeful",
+      "text": "The Mets?",
+      "voice": "male",
+      "age": "adult",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.lunch_counter_regular",
+      "emotion": "dry",
+      "text": "The President.",
+      "voice": "male",
+      "age": "older",
+      "part": "a"
+    }
+  ]
+}

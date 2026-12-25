@@ -3,6 +3,7 @@
  * (the real render when the host has carThumb, else the drawn profile), its plate and paint; the jobs as dense rows
  * (fitted ones marked), and the body shop's respray as square swatches with the quick or the quality job.
  */
+import { said } from '../said';
 import type { Input } from '../../input/Input';
 import type { UiHost } from '../../shared/uiHost';
 import { Modal } from './Modal';
@@ -36,9 +37,9 @@ export class Garage extends Modal {
         <div class="gr-tiers"><button data-t="quick" class="${this.tier === 'quick' ? 'on' : ''}">Quick job</button><button data-t="quality" class="${this.tier === 'quality' ? 'on' : ''}">Quality job</button>${price ? `<b class="a-num">${money(price)}</b>` : ''}</div>
         <div class="gr-sws">${PAINTS.map(([n, hex]) => `<button class="gr-sw${n.toLowerCase() === c.colour.toLowerCase() ? ' cur' : ''}" data-c="${esc(n)}"><i style="background:${hex}"></i><span>${esc(n)}</span></button>`).join('')}</div>
         ${this.msg ? `<p class="gr-msg">${esc(this.msg)}</p>` : ''}</section></div>`;
-    this.root.querySelectorAll<HTMLElement>('.gr-job:not(.done)').forEach((r) => items.push({ el: r, activate: () => { const res = G.install(c.id, r.dataset.id!); this.msg = res.text ?? (res.ok ? 'Done. She runs better already.' : 'Not today.'); this.render(true); } }));
+    this.root.querySelectorAll<HTMLElement>('.gr-job:not(.done)').forEach((r) => items.push({ el: r, activate: () => { const res = G.install(c.id, r.dataset.id!); this.msg = said(res.text) ?? (res.ok ? 'Done. She runs better already.' : 'Not today.'); this.render(true); } }));
     this.root.querySelectorAll<HTMLElement>('.gr-tiers button').forEach((b) => items.push({ el: b, activate: () => { this.tier = b.dataset.t as 'quick' | 'quality'; this.render(true); } }));
-    this.root.querySelectorAll<HTMLElement>('.gr-sw:not(.cur)').forEach((b) => items.push({ el: b, activate: () => { const res = G.respray(c.id, b.dataset.c!, this.tier); this.msg = res.text ?? (res.ok ? `${this.tier === 'quick' ? 'Ready tonight' : 'Ready in two days'}: ${b.dataset.c}.` : 'Not today.'); this.render(true); } }));
+    this.root.querySelectorAll<HTMLElement>('.gr-sw:not(.cur)').forEach((b) => items.push({ el: b, activate: () => { const res = G.respray(c.id, b.dataset.c!, this.tier); this.msg = said(res.text) ?? (res.ok ? `${this.tier === 'quick' ? 'Ready tonight' : 'Ready in two days'}: ${b.dataset.c}.` : 'Not today.'); this.render(true); } }));
     items.push({ el: this.root.querySelector('.gr-leave') as HTMLElement, activate: () => this.hide() });
     this.setNav(items, keep);
     hydrateCarArt(this.root, this.host);

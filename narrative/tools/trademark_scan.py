@@ -61,7 +61,7 @@ REAL_EXTRA = {w.strip() for w in EXTRA.replace("\n", "").split("|") if w.strip()
 PLACES = ["Empire State Building", "Madison Square Garden", "Hotel Pennsylvania", "Grand Central", "Flatiron",
           "Hotel Chelsea", "Pershing Square", "World Trade Center", "Penn Station", "Times Square", "Herald Square",
           "Lincoln Tunnel", "Queens-Midtown Tunnel", "Port Authority", "Ford Foundation", "Dodge City", "Shell game",
-          "shell casings", "seashell", "Columbia University", "Canon law", "Ivory Coast", "Paramount Building", "Rhinegilt Extra Dry"]
+          "shell casings", "seashell", "Columbia University", "Canon law", "Ivory Coast", "Paramount Building", "Plymouth Theater", "Rhinegilt Extra Dry"]
 
 
 # Strings that look like text but are keys the code matches on, with a US label shown to the player instead.

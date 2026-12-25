@@ -56,7 +56,7 @@
     "money": 2500,
     "payNote": "The tip's payout if you bet it (stake required)."
   },
-  "where": "Eighth Avenue Teletrack (invented OTB parlor)",
+  "where": "Eighth Avenue Teletrack",
   "systems": [
     "overheard dialogue",
     "betting",
@@ -72,7 +72,7 @@
     {
       "id": "mkt.otb_sixth",
       "kind": "race",
-      "title": "Sixth race, Aqueduct (Teletrack board)",
+      "title": "Sixth race, Aqueduct",
       "runners": [
         "Second Thoughts",
         "Ninth Avenue Lady",
@@ -91,7 +91,7 @@
     {
       "id": "mkt.otb_eighth",
       "kind": "race",
-      "title": "Eighth race, Belmont (Teletrack board)",
+      "title": "Eighth race, Belmont",
       "runners": [
         "Lucky Quarter",
         "Gilded Lyre",

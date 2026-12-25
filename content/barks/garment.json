@@ -6,7 +6,11 @@
     {
       "context": "greet",
       "emotion": "cocky",
-      "text": "Morning! Watch the rack, it bites."
+      "text": "Morning! Watch the rack, it bites.",
+      "hours": [
+        "04:30",
+        "12:00"
+      ]
     },
     {
       "context": "greet",
@@ -26,7 +30,11 @@
     {
       "context": "idle",
       "emotion": "proud",
-      "text": "Cut forty pieces this morning. Perfect. Nobody claps."
+      "text": "Cut forty pieces this morning. Perfect. Nobody claps.",
+      "hours": [
+        "08:00",
+        "19:00"
+      ]
     },
     {
       "context": "idle",
@@ -167,7 +175,11 @@
     {
       "context": "greet",
       "emotion": "wry",
-      "text": "Morning. Mind the hand truck. No brakes, no conscience."
+      "text": "Morning. Mind the hand truck. No brakes, no conscience.",
+      "hours": [
+        "04:30",
+        "12:00"
+      ]
     },
     {
       "context": "greet",

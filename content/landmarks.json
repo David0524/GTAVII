@@ -178,7 +178,7 @@
           "text": "EMPIRE STATE",
           "note": "Large letters high over the Fifth Ave entrance; the only name on the front. No rooftop name: the real tower has none either.",
           "animate": {
-            "night": "dark until flag.act2_started (the floodlights were off for the fuel shortage from Nov 1973 to early July 1974), floodlit after",
+            "night": "dark until the evening of 1974-07-03, by the calendar, not by a flag (the floodlights were off for the fuel shortage from Nov 1973 to early July 1974), floodlit after",
             "effect": "none"
           }
         },

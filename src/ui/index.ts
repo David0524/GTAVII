@@ -5,6 +5,7 @@
  * `ui.update(dt)` once a frame and reads `ui.state` to know when the world is frozen.
  * The lab (uilab.html) uses `createUi` with MockHost.
  */
+import { said } from './said';
 import { Garage } from './screens/Garage';
 import { ClothingStore } from './screens/ClothingStore';
 import { ElevatorDial } from './hud/ElevatorDial';
@@ -111,7 +112,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
   const mapScreen = new MapScreen(host, o.model, o.heroes ?? host.heroes);
   // the map's coarse tiles load a few seconds into the session, so the first pause shows the city, not a grey sheet
   setTimeout(() => (mapScreen.map as { prefetch?: () => void }).prefetch?.(), 4000);
-  const toast = (text: string) => {
+  const toast = (text: string) => { text = said(text);
     const t = el('div', 'u-toast'); t.textContent = text; document.body.appendChild(t);
     setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 450); }, 2600);
   };
@@ -284,11 +285,13 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
   const veil = (() => {
     const el = document.createElement('div'); el.className = 't74-veil'; document.body.appendChild(el);
     return {
-      cover: () => new Promise<void>((r) => { el.classList.add('on'); setTimeout(r, 480); }),
+      /** card: New game's comes up with the black, in one step with it: put in after the fade it waited for the page's next picture, 7 s of plain black on a
+       *  slow machine (loading's pictures, 25 Dec) */
+      cover: (card = false) => new Promise<void>((r) => { if (card) { el.innerHTML = cardHtml(BLANK_CARD, LOADING_LINES); el.classList.add('card'); } el.classList.add('on'); setTimeout(r, 480); }),
       /** The card, before anything is known: setting the game up holds the page for seconds, and black alone for three of them looks like a crash (loading, 25 Dec).
        *  Two drawn frames, so that its animations are with the compositor before the page stops; the words come with hold(). */
       async raise() {
-        el.innerHTML = cardHtml(BLANK_CARD, LOADING_LINES); el.classList.add('card');
+        if (!el.classList.contains('card')) { el.innerHTML = cardHtml(BLANK_CARD, LOADING_LINES); el.classList.add('card'); }
         await Promise.race([new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))), new Promise((r) => setTimeout(r, document.hidden ? 0 : 6000))]); // (0.4 s was less than one picture on a slow machine: the page stopped before the card had been painted; a hidden tab draws none)
       },
       /** A caption on the black for a breath: the time between two jobs. */
@@ -349,7 +352,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
       // one hand-off at a time (oversight 9.2: New game pressed again while the world stalled under the date card)
       if (starting) return; starting = true;
       try {
-      await veil.cover(); await veil.raise();
+      await veil.cover(true); await veil.raise();
       if (c.kind === 'continue') { const ok = await host.continueGame?.(); if (ok === false) { veil.lift(); toast('Could not load the last save'); return; } gap.woke(); /* a save made between jobs asks again */ host.actors?.release?.(); /* the opening's cast, loaded for a New game */ }
       else { extras.cutscenesSeen.clear(); await host.newGame?.(); }
       const prep = c.kind === 'new' && hasCutscene('m01_opening') ? Promise.race([cinema.prepare('m01_opening'), new Promise((r) => setTimeout(r, 15_000))]) : undefined;

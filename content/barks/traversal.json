@@ -51,7 +51,11 @@
     {
       "context": "delphine",
       "emotion": "dry",
-      "text": "Thirty-five cents for the train. Not tonight."
+      "text": "Thirty-five cents for the train. Not tonight.",
+      "hours": [
+        "16:00",
+        "04:30"
+      ]
     },
     {
       "context": "delphine",

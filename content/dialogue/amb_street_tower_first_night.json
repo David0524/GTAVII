@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_tower_first_night",
+  "context": "The first evening the Empire State's floodlights are on again: two people from the hotels stop on the sidewalk and look up.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.sro_resident",
+      "emotion": "quiet",
+      "text": "Look at that. They turned her back on.",
+      "voice": "woman",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.evening_commuter",
+      "emotion": "surprised",
+      "text": "Huh. I'd quit looking up.",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}
