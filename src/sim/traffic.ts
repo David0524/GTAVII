@@ -265,6 +265,7 @@ export function spawnVehicles(S: SimCore, budget: number, full: boolean) {
       const roadF = S.minute >= 7 * 60 && S.minute < 19 * 60 ? (net.isAvenue(L.owner) ? AVENUE_DAY : STREET_DAY) : 1;
       if (n >= m * rho * vw * 1.1 * roadF) continue;
     }
+    if (S.march && S.closedRoads.has(L.owner)) continue;
     if (S.densityHook && S.rng.next() > S.densityHook(tmp[0], tmp[1], 'vehicle')) continue;
     const road = net.g.roads[L.owner];
     const arch = S.reg.pick((a) => a.behaviour === 'driver' && (a.vehicle !== 'bus' || (road.flags & RoadFlag.BusRoute) !== 0), tmp[0], tmp[1], S.minute, S.rng.next());

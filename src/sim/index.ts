@@ -48,6 +48,7 @@ import { decodeIndex, unitDoor, type WireIndex } from '../interiors/indexFormat'
 import { Reactions } from './react';
 import { InteriorOccupancy, type OccSlot, type OccTier, type OccupantView } from './occupancy';
 export type { OccSlot, OccTier, OccupantView } from './occupancy';
+import { March } from './march';
 import { crewOut, officerOut, policeLeave, policePedTick, removePolice, setCopGoal, spawnPolice as spawnCop, type PoliceGoal, type PoliceView } from './police';
 export type { PoliceGoal, PoliceView } from './police';
 import { MissionAgents, type AgentSpec, type MissionAgentView } from './agents';
@@ -438,7 +439,7 @@ export class Simulation {
     this.incidents.step(h);
     lap('incidents');
     this.scenarios.step(h); this.scenes.step();
-    this.fares.step(); this.marquees.step(); this.linger.step(); this.freight.step(h);
+    this.fares.step(); this.marquees.step(); this.linger.step(); this.freight.step(h); S.march?.step(h);
     lap('scenarios');
     this.despawnFar();
     if (this.contactCd.size > 500) for (const [k, t] of this.contactCd) if (t < S.t) this.contactCd.delete(k);
@@ -589,6 +590,9 @@ export class Simulation {
   /** Test bot only: allows `ghost` drivers. */
   enableDebugDriver(on: boolean) { this.agents.debugDriver = on; }
   private agents!: MissionAgents;
+
+  /** A march up a street: `begin({route, abreast, count})`, then `lead(x, z)` every frame (or `walk(speed)`), `gather(x, z, r, yaw)`, `end()`. Event `march` {phase: start | gather | end}. */
+  get march(): March { return (this.core.march ??= new March(this.core)); }
 
   // ---------------------------------------------------------------- police (Gameplay keeps the decisions; the sim moves them)
   /** Spawn a police car on the nearest lane or a foot cop on the nearest sidewalk. Returns the police id (== agent id), or -1. */

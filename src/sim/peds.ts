@@ -1109,6 +1109,7 @@ function leaveCrosswalk(S: SimCore, p: Ped) {
 
 /** Could p step onto crosswalk `cw` now (the signal, an urgent errand, the traffic)? (arriveNode's test) */
 function mayCross(S: SimCore, p: Ped, cw: number): boolean {
+  if (S.march !== undefined && S.march.holds(cw)) return false;
   const net = S.net, N = net.g.walkEdges[cw];
   const crossT = net.walkLen[cw] / PED_SPEED; // (the Walk sign's own timing: people go when it shows Walk, slow walkers too)
   const sig = (net.g.junctions[N.owner].flags & JuncFlag.Signal) !== 0;
@@ -1137,6 +1138,7 @@ function arriveNode(S: SimCore, p: Ped) {
   // (a turn still remembered from before this crossing: walked straight back over it, again and again, against the light)
   if (E.kind === WalkKind.Crosswalk && net.walkAdj[node].length > 1) { if (p.crossNext === p.edge) p.crossNext = -1; if (p.turnTo === p.edge) p.turnNode = -1; }
   let next = -1;
+  if (S.march !== undefined && p.state === 'walk' && (p.crossNext ?? -1) >= 0 && S.march.holds(p.crossNext!)) p.crossNext = -1; // (a march came up as they stepped to the kerb)
   if ((p.crossNext ?? -1) >= 0 && net.walkAdj[node].some(([e]) => e === p.crossNext)) { next = p.crossNext!; p.crossNext = -1; } // walked up from the waiting crowd: straight onto that crosswalk
   else if (p.goal) {
     if (p.path.length && !net.walkAdj[node].some(([e]) => e === p.path[0])) replan(S, p, node);
@@ -1168,7 +1170,7 @@ function arriveNode(S: SimCore, p: Ped) {
     const crossT = net.walkLen[next] / PED_SPEED; // (the Walk sign's own timing: people go when it shows Walk, slow walkers too)
     const sig = (net.g.junctions[N.owner].flags & JuncFlag.Signal) !== 0;
     const walkSig = sig && (NQ[0] = crossT, net.walkAllowedQ(N.owner, N.arm, S));
-    if (p.goal?.dash ? dashClear(S, next) : (sig ? walkSig || !!p.goal?.urgent : true) && (PW[0] = 0, trafficClearForCrosswalk(S, next, walkSig))) { enterEdge(S, p, next, node); return; } // (mayCross)
+    if (!(p.state === 'walk' && S.march?.holds(next)) && (p.goal?.dash ? dashClear(S, next) : (sig ? walkSig || !!p.goal?.urgent : true) && (PW[0] = 0, trafficClearForCrosswalk(S, next, walkSig)))) { enterEdge(S, p, next, node); return; } // (mayCross)
     if (E.kind === WalkKind.Crosswalk) leaveCrosswalk(S, p);
     p.state = 'waitCross'; p.toEdge = next; p.timer = 0; p.v = 0;
     waitSlot(S, p, next, node);
@@ -1410,6 +1412,7 @@ function stepWaitCross(S: SimCore, p: Ped, every: number) {
   // someone on an urgent errand (sent by gameplay, a cop on a call) doesn't stand through a whole red: a few seconds,
   // then over when there's a clear gap (no car moving within 35 m on the approach, none turning across), as jaywalkers do
   if (!go && clear && sig && p.goal?.urgent && p.timer > 3 + (hash2(p.id, 331) % 4)) { go = true; p.jaywalking = true; S.stats.jaywalks++; S.emit('jaywalk', { id: p.id, x: p.x, z: p.z }); }
+  if (go && S.march !== undefined && S.march.holds(p.toEdge)) { go = false; p.jaywalking = false; } // (a march going by)
   const Ew = g.walkEdges[p.edge], toEnd = Ew && Ew.kind === WalkKind.Sidewalk ? (p.dir > 0 ? net.walkLen[p.edge] - p.s : p.s) : 0;
   // (a kerb crowd let go at once all closes in on the crosswalk's line at one point: whoever would land on someone there
   // goes a moment later, so they step off in a file, not through each other; a couple of seconds at most)
@@ -2142,14 +2145,14 @@ function goalSpeed(S: SimCore, p: Ped): number {
   return Math.max(0.8, Math.min(max, hyp(t.vx, t.vz)));
 }
 /** On the sidewalk here (and not out in the road). */
-function kerbside(S: SimCore, x: number, z: number): boolean {
+export function kerbside(S: SimCore, x: number, z: number): boolean {
   kbNear.clear(); S.net.sidewalksNear(x, z, 6, kbNear);
   for (const e of kbNear) { const E = S.net.g.walkEdges[e]; if (E.kind === WalkKind.Sidewalk && projectOnPoly(E.pts, x, z).d <= E.half + 0.2) return true; }
   return false;
 }
 const kbNear = new Set<number>();
 /** Between the curbs of a street here. */
-function roadway(S: SimCore, x: number, z: number): boolean {
+export function roadway(S: SimCore, x: number, z: number): boolean {
   kbNear.clear(); S.net.sidewalksNear(x, z, 9, kbNear);
   for (const e of kbNear) { const E = S.net.g.walkEdges[e]; if (E.kind !== WalkKind.Sidewalk) continue; const R = S.net.g.roads[E.owner]; if (R && projectOnPolyQ(R.pts, x, z).d < R.width / 2 + 0.2) return true; }
   return false;

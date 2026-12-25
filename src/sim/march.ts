@@ -1,0 +1,192 @@
+/**
+ * A march up a street (M28, 23 August 1974: Broadway from W 31st to W 34th St). A column of grown people walks behind a point the
+ * mission moves (`lead`), or on its own (`walk`), stops when it stops, and gathers in a loose half circle at the end (`gather`).
+ * The street is closed to cars and cleared of parked ones while it runs, the cross streets wait only while the column goes by,
+ * walkers stop at the curb to watch. The marchers count within the crowd's limit: they take ordinary walkers' places.
+ */
+import { cumLengths, hyp, projectOnPoly, sampleAt } from './geom';
+import { LinkKind, WalkKind } from './laneFormat';
+import type { Ped, SimCore } from './state';
+import { hiddenSpawn } from './state';
+import { despawnPed, goFree, inSolid, kerbside, roadway, spawnPedNear } from './peds';
+import { despawnVehicle } from './traffic';
+
+export interface MarchSpec {
+  /** the way it goes, start to end: a point at each corner is enough (it keeps to the middle of the street between them) */
+  route: { x: number; z: number }[];
+  /** side by side (default 7) and how many in all (default and most: 150 with the full crowd, 40 on Low) */
+  abreast?: number; count?: number;
+  /** who marches (default npc.marcher) */
+  archetype?: string;
+}
+interface Marcher { p: Ped; row: number; col: number; jit: number; s: number; l: number; v: number; /** gathering: where to, and when they set off */ tx: number; tz: number; go: number; there: boolean }
+/** ahead of the first row (m), between rows, side by side at the most, how fast they can go */
+const GAP = 3.5, ROW = 1.35, ABREAST_W = 1.05, TOP = 1.65, OWNER = -28;
+const o4 = [0, 0, 0, 0], h01 = (a: number, b: number) => { let h = Math.imul(a ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(b + 1, 0xc2b2ae35); h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d); h ^= h >>> 13; return (h >>> 0) / 4294967296; };
+
+export class March {
+  readonly list: Marcher[] = []; private cops: Ped[] = []; private watchers = new Set<number>();
+  private pts: Float32Array = new Float32Array(0); private cum: Float32Array = new Float32Array(0); private half = 5; private roads = new Set<number>();
+  private crossings: { edge: number; s: number }[] = []; private stops: { link: number; s: number; at: number; /** held from this far off (m) */ ahead: number }[] = []; private marchBlocks = 0;
+  private s = 0; private want = 0; private leadV = 0; private own = 0; private start = 0; private next = 0; private mode: 'off' | 'column' | 'gather' = 'off'; private cx = 0; private cz = 0;
+  constructor(private S: SimCore) {}
+  get running() { return this.mode !== 'off'; }
+  get size() { return this.list.length; }
+  /** how far along its way the head is, 0 to 1 */
+  get progress() { const L = this.cum[this.cum.length - 1] - this.start; return this.running && L > 0 ? Math.max(0, Math.min(1, (this.s - this.start) / L)) : 0; }
+  private rows() { return this.list.length ? this.list[this.list.length - 1].row + 1 : 0; }
+
+  begin(o: MarchSpec): number {
+    if (this.running) this.end(); const S = this.S, abreast = Math.max(2, Math.min(10, Math.round(o.abreast ?? 7) || 7)), cap = S.maxPeds <= 260 ? 40 : Math.min(150, Math.round(S.maxPeds * 0.3));
+    const n = Math.max(0, Math.min(cap, Number.isFinite(o.count) ? Math.round(o.count!) : cap)), arch = S.reg.list.find((a) => a.def.id === (o.archetype ?? 'npc.marcher')) ?? S.reg.list.find((a) => a.behaviour === 'walker');
+    const R = (o.route ?? []).filter((p) => Number.isFinite(p.x) && Number.isFinite(p.z)); if (R.length < 2 || !arch || !n) return 0;
+    this.lay(R, Math.ceil(n / abreast) * ROW + GAP + 4);
+    this.clear(); this.makeRoom(n);
+    const w = Math.min(ABREAST_W, (this.half * 2 - 1.6) / Math.max(1, abreast - 1));
+    for (let i = 0; i < n; i++) {
+      const row = Math.floor(i / abreast), col = i % abreast, inRow = Math.min(abreast, n - row * abreast), jit = h01(i, 3), s = this.s - GAP - row * ROW - (jit - 0.5) * 0.7, l = (col - (inRow - 1) / 2) * w + (h01(i, 5) - 0.5) * 0.35;
+      this.at(s, l); const x = o4[0], z = o4[1], p = spawnPedNear(S, x, z, arch, 60); if (!p) break;
+      p.scriptId = 'march'; p.state = 'external'; p.goal = null; p.x = p.px = x; p.z = p.pz = z; p.y = 0; p.onRoad = true; p.yaw = p.pyaw = Math.atan2(-o4[2], -o4[3]); p.v = 0;
+      this.list.push({ p, row, col, jit, s, l, v: 0, tx: x, tz: z, go: 0, there: false });
+    }
+    this.mode = 'column'; this.own = 0; this.leadV = 0; this.want = this.s;
+    // an officer or two at each end, their backs to it
+    const cop = S.reg.list.find((a) => a.def.id === 'npc.police_officer'); for (const [s, l, back] of [[Math.max(1, this.tail() - 9), -this.half * 0.45, 1], [Math.max(1, this.tail() - 9), this.half * 0.45, 1], [this.cum[this.cum.length - 1] - 1, this.half * 0.8, 0]]) {
+      this.at(s, l); const x = o4[0], z = o4[1], yaw = Math.atan2(-o4[2], -o4[3]) + (back ? Math.PI : 0), p = cop && spawnPedNear(S, x, z, cop, 60); if (!p) continue;
+      p.scriptId = 'march'; p.state = 'external'; p.x = p.px = x; p.z = p.pz = z; p.y = 0; p.onRoad = true; p.yaw = p.pyaw = yaw; p.v = 0; this.cops.push(p);
+    }
+    S.emit('march', { phase: 'start', peds: this.list.map((m) => m.p.id), front: this.list.filter((m) => m.row === 0).map((m) => m.p.id), x: this.pts[0], z: this.pts[1] });
+    return this.list.length;
+  }
+  /** Where its head is to be: the column keeps 3.5 m behind it. Call it every frame while someone leads. */
+  lead(x: number, z: number) {
+    if (this.mode !== 'column' || !Number.isFinite(x) || !Number.isFinite(z)) return; const s = projectOnPoly(this.pts, x, z).s;
+    if (Math.abs(s - this.want) > 25) { this.want = this.s = s; for (const m of this.list) { m.s = this.target(m); m.v = 0; this.put(m); } return; } // (a checkpoint: they are there already)
+    this.own = 0; if (s > this.want) this.want = s;
+  }
+  /** On its own up the street at this pace (m/s); 0 stops it. */
+  walk(speed: number) { this.own = Number.isFinite(speed) ? Math.max(0, Math.min(TOP, speed)) : 0; }
+  /** They come together around (x, z) in a loose half circle on the side `yaw` looks to (whoever speaks faces them), 2.6 m and more away. */
+  gather(x: number, z: number, r = 12, yaw?: number) {
+    if (this.mode === 'off' || !Number.isFinite(x) || !Number.isFinite(z)) return; const S = this.S, near = 2.7, far = Math.max(near + 3, Number.isFinite(r) ? r : 12);
+    if (yaw === undefined || !Number.isFinite(yaw)) { let mx = 0, mz = 0; for (const m of this.list) { mx += m.p.x - x; mz += m.p.z - z; } yaw = Math.atan2(-mx, -mz); }
+    const spots: [number, number, number][] = []; let k = 0;
+    for (let ring = 0; spots.length < this.list.length && ring < 24; ring++) {
+      const q = near + ring * 1.0; if (q > far && spots.length >= this.list.length * 0.6 && q > far + 6) break; const span = Math.min(2.6, 1.75 + ring * 0.06), m = Math.floor((2 * span * q) / 1.0);
+      for (let i = 0; i <= m; i++, k++) { const a = yaw - span + (2 * span * i) / Math.max(1, m) + (h01(k, 7) - 0.5) * (0.4 / q), d = q + (h01(k, 9) - 0.5) * 0.5, sx = x - Math.sin(a) * d, sz = z - Math.cos(a) * d; if (inSolid(S, sx, sz) || !(roadway(S, sx, sz) || kerbside(S, sx, sz))) continue; spots.push([sx, sz, ring]); }
+    }
+    const left = this.list.slice(), t = S.t;
+    for (const [sx, sz, ring] of spots) { if (!left.length) break; let b = 0, bd = Infinity; for (let i = 0; i < left.length; i++) { const d = hyp(left[i].p.x - sx, left[i].p.z - sz); if (d < bd) { bd = d; b = i; } } const m = left[b]; left[b] = left[left.length - 1]; left.pop(); m.tx = sx; m.tz = sz; m.go = t + ring * 0.25 + m.jit * 1.5; m.there = false; }
+    for (const m of left) { m.tx = m.p.x; m.tz = m.p.z; m.go = t; m.there = true; }
+    this.mode = 'gather'; this.cx = x; this.cz = z; S.emit('march', { phase: 'gather', x, z });
+  }
+  /** Over: they drift off onto the sidewalks as ordinary people, and the street opens again. */
+  end() {
+    if (this.mode === 'off') return; const S = this.S;
+    for (const p of [...this.list.map((m) => m.p), ...this.cops]) if (p.alive && p.scriptId === 'march') { p.scriptId = undefined; if (p.state === 'external') this.home(p); }
+    for (const id of this.watchers) { const p = S.pedById.get(id); if (p?.alive && p.state === 'act') p.timer = Math.min(p.timer, S.rng.range(1, 8)); }
+    this.list.length = 0; this.cops.length = 0; this.watchers.clear(); this.mode = 'off'; for (const r of this.roads) S.closedRoads.delete(r); this.roads.clear(); S.blocks = S.blocks.filter((b) => b.owner !== OWNER); this.marchBlocks = 0;
+    S.emit('march', { phase: 'end' });
+  }
+  private home(p: Ped) {
+    const S = this.S, net = S.net; let be = -1, bd = 60, bs = 0; for (const e of net.sidewalksNear(p.x, p.z, 60, new Set())) { if (net.g.walkEdges[e].kind !== WalkKind.Sidewalk) continue; const pr = projectOnPoly(net.g.walkEdges[e].pts, p.x, p.z); if (pr.d < bd) { bd = pr.d; be = e; bs = pr.s; } }
+    if (be < 0) { despawnPed(S, p); return; } sampleAt(net.g.walkEdges[be].pts, net.walkCum[be], bs, o4); p.edge = p.toEdge = be; p.s = p.toS = bs; p.speed = 0.9 + 0.5 * h01(p.id, 11); goFree(p, o4[0], o4[1], 'attach');
+  }
+
+  /** a parked car's place that has to be empty while it runs */
+  covers(x: number, z: number): boolean { return this.mode !== 'off' && projectOnPoly(this.pts, x, z).d < this.half + 0.6; }
+  /** a crosswalk the column is on or about to be: people wait for it to go by */
+  holds(edge: number): boolean { if (this.mode !== 'column') return false; for (const c of this.crossings) if (c.edge === edge) return c.s > this.tail() - 2 && c.s < this.s + 18; return false; }
+  private tail() { return this.s - GAP - this.rows() * ROW; }
+  private at(s: number, l: number) { sampleAt(this.pts, this.cum, Math.max(0, Math.min(this.cum[this.cum.length - 1], s)), o4); o4[0] -= o4[3] * l; o4[1] += o4[2] * l; }
+  /** Its way: down the middle of the streets it was given, begun far enough back for everybody to stand on it. */
+  private lay(R: { x: number; z: number }[], back: number) {
+    const net = this.S.net, out: number[] = []; let half = 9; const mid = (x: number, z: number, dx: number, dz: number): [number, number, number] | null => {
+      let best: [number, number, number] | null = null, bd = 15; for (let i = 0; i < net.g.roads.length; i++) { const Q = net.g.roads[i], pr = projectOnPoly(Q.pts, x, z); if (pr.d >= bd) continue; let cum = 0; for (let k = 2; k < Q.pts.length; k += 2) { const ax = Q.pts[k - 2], az = Q.pts[k - 1], ex = Q.pts[k] - ax, ez = Q.pts[k + 1] - az, L = hyp(ex, ez) || 1; if (pr.s <= cum + L + 1e-6) { if (Math.abs((ex * dx + ez * dz) / L) < 0.8) break; const t = Math.max(0, Math.min(1, (pr.s - cum) / L)); bd = pr.d; best = [ax + ex * t, az + ez * t, i]; break; } cum += L; } } return best; };
+    const d0 = hyp(R[1].x - R[0].x, R[1].z - R[0].z) || 1, P = [{ x: R[0].x - ((R[1].x - R[0].x) / d0) * back, z: R[0].z - ((R[1].z - R[0].z) / d0) * back }, ...R];
+    this.roads.clear();
+    for (let i = 1; i < P.length; i++) { const dx = P[i].x - P[i - 1].x, dz = P[i].z - P[i - 1].z, L = hyp(dx, dz); if (L < 0.5) continue; const n = Math.max(1, Math.ceil(L / 6)); for (let k = i === 1 ? 0 : 1; k <= n; k++) { const x = P[i - 1].x + (dx * k) / n, z = P[i - 1].z + (dz * k) / n, m = mid(x, z, dx / L, dz / L); if (m) { half = Math.min(half, net.g.roads[m[2]].width / 2); this.roads.add(m[2]); } out.push(m ? m[0] : x, m ? m[1] : z); } }
+    // (where one street's middle hands over to the next: no kink)
+    for (let pass = 0; pass < 3; pass++) for (let k = 2; k + 2 < out.length; k += 2) { out[k] = (out[k - 2] + 2 * out[k] + out[k + 2]) / 4; out[k + 1] = (out[k - 1] + 2 * out[k + 1] + out[k + 3]) / 4; }
+    this.pts = new Float32Array(out); this.cum = cumLengths(this.pts); this.half = Math.max(3.5, half); this.s = this.start = this.want = projectOnPoly(this.pts, R[0].x, R[0].z).s;
+    this.crossings.length = 0; this.stops.length = 0; const total = this.cum[this.cum.length - 1];
+    net.g.walkEdges.forEach((E, e) => { if (E.kind !== WalkKind.Crosswalk) return; const L = net.walkLen[e]; sampleAt(E.pts, net.walkCum[e], L / 2, o4); const pr = projectOnPoly(this.pts, o4[0], o4[1]); if (pr.d < this.half && pr.s > 1 && pr.s < total - 1) { const a = projectOnPoly(this.pts, E.pts[0], E.pts[1]).s, b = projectOnPoly(this.pts, E.pts[E.pts.length - 2], E.pts[E.pts.length - 1]).s; if (Math.abs(a - b) < L * 0.7) this.crossings.push({ edge: e, s: pr.s }); } });
+    // cars of the cross streets: held at their line, or short of the column where a street runs through its way, while it goes by; those that could only turn into its own street, all along
+    net.g.links.forEach((L, l) => {
+      if (L.kind !== LinkKind.Lane || this.roads.has(L.owner)) return; const len = net.len[l], J = net.g.junctions[L.endJ], pr = J && projectOnPoly(this.pts, J.x, J.z);
+      if (L.next.length && L.next.every((c) => this.roads.has(net.g.links[net.g.links[c].next[0]]?.owner))) { this.stops.push({ link: l, s: Math.max(0, len - 1.5), at: -1, ahead: 0 }); return; }
+      if (pr && pr.d < this.half + 6 && pr.s > 1 && pr.s < total - 1) { this.stops.push({ link: l, s: Math.max(0, len - 1.5), at: pr.s, ahead: 45 }); return; }
+      for (let s = 6; s < len; s += 2) { sampleAt(L.pts, net.cum[l], s, o4); if (Math.abs(o4[0] - this.pts[0]) > total + 20 || Math.abs(o4[1] - this.pts[1]) > total + 20) { s += 30; continue; } const q = projectOnPoly(this.pts, o4[0], o4[1]); if (q.d < this.half + 1 && q.s > 1 && q.s < total - 1) { this.stops.push({ link: l, s: s - 4, at: q.s, ahead: 110 /* (whoever waits for the light on its way has a whole cycle to get off it) */ }); break; } }
+    });
+  }
+  /** nothing on wheels in the way of it */
+  private clear() {
+    const S = this.S; for (const r of this.roads) S.closedRoads.set(r, Infinity);
+    for (const v of S.vehicles) if (v.alive && !v.cop && !v.ride && projectOnPoly(this.pts, v.x, v.z).d < this.half + 1.5) despawnVehicle(S, v);
+    for (const p of S.peds) if (p.alive && p.onRoad && !p.goal && !p.cop2 && !p.castId && !p.scriptId && p.state !== 'external' && p.state !== 'dead' && projectOnPoly(this.pts, p.x, p.z).d < this.half) despawnPed(S, p);
+  }
+  private makeRoom(n: number) {
+    const S = this.S, over = S.peds.length + n + 3 - S.maxPeds; if (over <= 0) return;
+    const L = S.peds.filter((p) => p.alive && (p.state === 'walk' || p.state === 'waitCross') && !p.goal && !p.cop && !p.cop2 && !p.castId && !p.scriptId && !p.regular && !p.vendor && p.deliverV === undefined).map((p) => ({ p, d: hyp(p.x - S.focus.x, p.z - S.focus.z) + (hiddenSpawn(S, p.x, p.z, 20) ? 1000 : 0) })).sort((a, b) => b.d - a.d);
+    for (let i = 0; i < over && i < L.length; i++) despawnPed(S, L[i].p);
+  }
+  private target(m: Marcher) { return this.s - GAP - m.row * ROW - (m.jit - 0.5) * 0.7; }
+  private put(m: Marcher) { this.at(m.s, m.l); const p = m.p; p.px = p.x = o4[0]; p.pz = p.z = o4[1]; p.yaw = p.pyaw = Math.atan2(-o4[2], -o4[3]); }
+
+  step(dt: number) {
+    if (this.mode === 'off') return; const S = this.S, total = this.cum[this.cum.length - 1];
+    if (S.t >= this.next) { this.next = S.t + 0.5; this.street(); }
+    if (this.own > 0) this.want = Math.min(total, this.want + this.own * dt);
+    const s0 = this.s; this.s = Math.min(this.want, this.s + TOP * dt); this.leadV += ((this.s - s0) / dt - this.leadV) * Math.min(1, dt * 2);
+    for (let i = this.list.length - 1; i >= 0; i--) { const m = this.list[i], p = m.p; if (!p.alive || p.state !== 'external') { if (p.alive) p.scriptId = undefined; this.list.splice(i, 1); } } // (knocked down, or taken over by the mission)
+    if (this.mode === 'column') this.column(dt); else this.crowd(dt);
+    for (const p of this.cops) if (p.alive && p.state === 'external') { p.px = p.x; p.pz = p.z; p.pyaw = p.yaw; p.lodN = 1; p.lodT = S.t; p.v = 0; }
+  }
+  private column(dt: number) {
+    const S = this.S;
+    for (const m of this.list) {
+      const p = m.p, err = this.target(m) - m.s; p.px = p.x; p.pz = p.z; p.pyaw = p.yaw; p.lodN = 1; p.lodT = S.t;
+      // each sets off a moment after the one in front, and stops a step sooner or later
+      let v = this.leadV > 0.15 || err > 0.35 + m.jit * 0.6 ? Math.max(0, Math.min(TOP, this.leadV + err * 0.55)) : 0; if (err < -0.25) v = Math.min(v, this.leadV * 0.6);
+      m.v += Math.max(-1.8 * dt, Math.min(1.1 * dt, v - m.v)); if (m.v < 0.06 && v === 0) m.v = 0; m.s += m.v * dt;
+      const sway = m.v > 0.2 ? Math.sin(S.t * (0.25 + 0.2 * m.jit) + m.row * 1.7 + m.col * 2.9) * 0.14 : 0; this.at(m.s, m.l + sway); const hx = o4[2], hz = o4[3]; let x = o4[0], z = o4[1];
+      [x, z] = this.giveWay(p, x, z);
+      const dx = x - p.x, dz = z - p.z, d = hyp(dx, dz), mx = Math.min(d, 1.9 * dt); if (d > 1e-4) { p.x += (dx / d) * mx; p.z += (dz / d) * mx; }
+      p.v = mx / dt; const near = m.v > 0.25 ? Math.atan2(-hx, -hz) : Math.atan2(-hx, -hz) + Math.sin(S.t * 0.11 * (1 + m.jit) + m.col * 2.1 + m.row) * 0.45; this.turn(p, near, dt);
+    }
+  }
+  private crowd(dt: number) {
+    const S = this.S; for (const m of this.list) {
+      const p = m.p; p.px = p.x; p.pz = p.z; p.pyaw = p.yaw; p.lodN = 1; p.lodT = S.t; let x = p.x, z = p.z, v = 0;
+      const dx = m.tx - p.x, dz = m.tz - p.z, d = hyp(dx, dz);
+      if (S.t >= m.go && d > (m.there ? 0.6 : 0.06)) {
+        m.there = false; let fx = dx / d, fz = dz / d; v = Math.min(1.25 + 0.3 * m.jit, 0.35 + d);
+        // round whoever stands in the middle, not past their nose
+        const ox = this.cx - p.x, oz = this.cz - p.z, al = ox * fx + oz * fz, si = ox * -fz + oz * fx; if (al > 0 && al < d && al < 6 && Math.abs(si) < 2.5) { const k = si > 0 ? -1 : 1, w = 1 - Math.max(0, al - 3) / 3; fx += -fz * k * w * 1.4; fz += dx / d * k * w * 1.4; const L = hyp(fx, fz) || 1; fx /= L; fz /= L; }
+        // and round each other
+        S.pGrid.query(p.x, p.z, 1, (i) => { const q = S.peds[i]; if (!q || q === p || !q.alive) return; const qx = p.x - q.x, qz = p.z - q.z, qd = hyp(qx, qz); if (qd > 0.02 && qd < 0.75) { const f = (0.75 - qd) * 1.6; fx += (qx / qd) * f; fz += (qz / qd) * f; } });
+        const L = Math.min(1, hyp(fx, fz)); x += fx * v * dt; z += fz * v * dt; v *= L; if (L > 0.3) this.turn(p, Math.atan2(-fx, -fz), dt);
+      } else { m.there = true; this.turn(p, Math.atan2(-(this.cx - p.x), -(this.cz - p.z)) + Math.sin(S.t * 0.09 * (1 + m.jit) + m.col) * 0.12, dt); }
+      const [gx, gz] = this.giveWay(p, x, z); p.v = Math.min(v || hyp(gx - p.x, gz - p.z) / dt, 1.9); p.x = gx; p.z = gz; const road = roadway(S, gx, gz); p.onRoad = road; p.y = road ? 0 : 0.15;
+    }
+  }
+  /** a step aside for the player and whoever walks with them */
+  private giveWay(p: Ped, x: number, z: number): [number, number] {
+    for (const a of this.S.actors) { if (a.kind !== 'player') continue; const dx = x - a.x, dz = z - a.z, d = hyp(dx, dz), r = a.radius + 0.55; if (d < r) { const k = r / (d || 1); x = a.x + (d ? dx : 1) * k; z = a.z + (d ? dz : 0) * k; } }
+    const dx = x - p.x, dz = z - p.z, d = hyp(dx, dz); return d > 0.07 ? [p.x + (dx / d) * 0.07, p.z + (dz / d) * 0.07] : [x, z];
+  }
+  private turn(p: Ped, to: number, dt: number) { const d = Math.atan2(Math.sin(to - p.yaw), Math.cos(to - p.yaw)); p.yaw += Math.max(-2.6 * dt, Math.min(2.6 * dt, d * Math.min(1, dt * 5))); }
+  /** twice a second: the cross streets, and the people at the curb */
+  private street() {
+    const S = this.S, t0 = this.tail(), col = this.mode === 'column', want: typeof this.stops = []; for (const q of this.stops) if (q.at < 0 || (q.at > t0 - 9 && q.at < this.s + q.ahead)) want.push(q);
+    if (want.length || this.marchBlocks) { S.blocks = S.blocks.filter((b) => b.owner !== OWNER); for (const q of want) S.blocks.push({ link: q.link, s: q.s, until: Infinity, owner: OWNER }); this.marchBlocks = want.length; }
+    for (const v of S.vehicles) if (v.alive && !v.cop && !v.ride && this.roads.has(S.net.g.links[v.link]?.owner) && hiddenSpawn(S, v.x, v.z, 15) && projectOnPoly(this.pts, v.x, v.z).d < this.half + 1) despawnVehicle(S, v);
+    for (const id of this.watchers) { const p = S.pedById.get(id); if (!p?.alive || p.state !== 'act') this.watchers.delete(id); }
+    if (!col || this.watchers.size >= Math.min(45, S.maxPeds * 0.12)) return;
+    let n = 0; for (const p of S.peds) {
+      if (!p.alive || p.state !== 'walk' || p.onRoad || S.net.g.walkEdges[p.edge]?.kind !== WalkKind.Sidewalk || p.goal || p.rk || p.vendor || p.castId || p.scriptId || p.cop || p.cop2 || p.carry || p.jaywalking || p.mate !== undefined) continue;
+      if ((p.id + Math.floor(S.t * 2)) % 6 || h01(p.id, 21) > 0.55) continue; const pr = projectOnPoly(this.pts, p.x, p.z); if (pr.d > this.half + 7 || pr.s < t0 - 4 || pr.s > this.s + 22) continue;
+      sampleAt(this.pts, this.cum, pr.s, o4); p.state = 'act'; p.actPrev = 'walk'; p.actName = 'look'; p.timer = S.rng.range(10, 55); p.v = 0; p.faceYaw = Math.atan2(-(o4[0] - p.x), -(o4[1] - p.z)); this.watchers.add(p.id); if (++n >= 3) break;
+    }
+  }
+}

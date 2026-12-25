@@ -224,6 +224,7 @@ export interface SimCore {
   parked?: { occupied(lane: number, s0: number, s1: number, side?: 1 | -1, parkedOnly?: boolean): boolean; nextAhead(lane: number, s: number, side: 1 | -1): number; near(x: number, z: number, r: number): { x: number; z: number; yaw: number; len: number; wid: number; kerbX: number; kerbZ: number; kerbOff: number }[] };
   /** threats reach the vendor layer too (vendors.ts) */
   onThreat?: (x: number, z: number, r: number) => void;
+  /** a march up a street (march.ts), while there is one */ march?: import('./march').March;
   /** people's reactions (react.ts) */ react?: import('./react').Reactions;
   /** a wind gust round a corner (park.ts: the Flatiron prow): walkers within r slow into it (dx, dz: the way it blows), k 0..1 */
   gust?: { x: number; z: number; r: number; dx: number; dz: number; k: number } | null;
