@@ -21,3 +21,7 @@ Places where only a barred or paid source has the answer. For a person with a br
 | One Times Square | Getty Images or Alamy, "Allied Chemical Tower" 1970 to 1976, any side; New York Times, October 1973 to March 1974 on Alex Parker's plans | Windows and bare marble, whether the four panels on top were blank in summer 1974 (a caption of 1 January 1975 calls it the "building with no name"), whether the news band ran |
 | 1015, 1501 Broadway | Any view of the Broadway front, 1970 to 1976 | Shops and boards where the arch had been |
 | Islands, W 43rd to W 46th | Any view from above, 1972 to 1975 | Number and length of the planters, place of the recruiting booth |
+
+## Vehicles
+
+[GM vehicle information kits](https://www.gm.com/heritage/archive/vehicle-information-kits), free: 1974 Chevrolet, Chevelle, Truck, G-Van. Wanted: overhangs, tread, tires, height. US design patents of 1970 to 1973 for sedans, wagon and step van, by owner. See VEHICLE_SIZES_1974.md.
