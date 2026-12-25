@@ -209,6 +209,14 @@ requests on 2026-12-24, and I did not work around that.
 
 **Confidence C.** The photographs show 296 with two window bays, not three. **Guessed:** the shops of 1974 (plain trades), 290's ground floor below its sign (behind a van), 292's and 296's ground floors (behind trucks), backs, roofs.
 
+### The Wilbraham, 282-284 Fifth Avenue, northwest corner of W 30th St (block 832, lot 39)
+| Source | Date | License | What was taken |
+|---|---|---|---|
+| Landmarks Preservation Commission, report LP-2153, https://s-media.nyc.gov/agencies/lpc/lp/2153.pdf | 2004 | city document; study only | Both fronts story by story: bays, columns, carved panels, windows, cornices, rough stone, mansard, dormers, chimneys, house door; story heights measured on its photographs |
+| 1980s color tax photograph, Municipal Archives, https://80snyc.bdon.org/photos/1/00832/0039.jpg | 1980s | study only | Nearly black with soot; dark red awnings over the shops |
+
+**Confidence C.** **Guessed:** shop signs of 1974 (plain trades), what filled the ground-floor openings on W 30th St (the report describes them in 2004), the slate on the mansard (the copper is undated), backs.
+
 ### Department store, 355 to 371 Fifth (B. Altman in life)
 | Source | Date | License | What was taken |
 |---|---|---|---|
