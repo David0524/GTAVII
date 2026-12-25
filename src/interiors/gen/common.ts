@@ -8,6 +8,7 @@ import { type Kit, type Opening, Rng } from '../kit/Kit';
 import { M, type Mat, tint } from '../kit/materials';
 import * as P from '../kit/props';
 import type { UnitRec } from '../indexFormat';
+import { fullShop, sliceUnit } from '../slice';
 import { KINDS, type InteriorKind } from '../catalog';
 import { facadeOpenings, groundCeiling, unitEra } from '../facade';
 import { shipLadder } from './vertical';
@@ -61,7 +62,28 @@ export function wallMatFor(c: GenCtx, kind: InteriorKind): Mat {
     default: return r.pick([M.plasterCream, M.plasterGreen, M.brickPainted, M.panelingLight, M.plasterYellow]);
   }
 }
-export function ceilingMatFor(c: GenCtx): Mat { if (c.k.grade >= 4) return c.era === 'modern' ? M.ceilingPlaster : M.tin; return c.era === 'modern' ? (c.k.wr.chance(0.6) ? M.acoustic : M.ceilingPlaster) : c.era === 'deco' ? M.ceilingPlaster : M.tin; }
+/** Goods strips on a run of shelves (oversight, slice sidewalk review: "untextured boxes"): on each level a card cut from
+ *  the painted, labelled goods atlas (row `row`) stands at the back of the shelf facing the aisle, at true scale, and a
+ *  row of paper price tags along the shelf edge. Local hash only (no shared-stream rolls). Levels as P.shelves draws them. */
+export function goodsStrips(k: Kit, f: { x: number; z: number; yaw: number }, len: number, o: { h: number; d: number; levels: number; row: number; seed: string; /** no cards nearer the front than this z: real goods stand there (sliceHero.ts realGoods) */ from?: number }) {
+  const nx = -Math.sin(f.yaw), nz = -Math.cos(f.yaw), lv = o.levels, step = (o.h - 0.25) / lv;
+  for (let l = 0; l < lv; l++) {
+    const y = 0.12 + l * step, ch = Math.min(0.5, step - 0.04);
+    if (ch < 0.12) continue;
+    // in runs of at most 2.5 m: one card per run keeps its texels (a 13 m strip was squeezed into a quarter atlas page)
+    const nSeg = Math.max(1, Math.ceil((len - 0.04) / (o.from !== undefined ? 1.25 : 2.5))), segW = (len - 0.04) / nSeg;
+    for (let sg = 0; sg < nSeg; sg++) {
+      const [cx, cz] = P.toWorld(f, 0.02 + segW * (sg + 0.5), o.d * 0.82); const far = o.from !== undefined && cz < o.from;   // real goods stand here when the player is near: the card is their distance level
+      k.artSlot('packaging', cx, y + ch / 2, cz, segW - 0.01, ch, nx, nz, undefined, undefined, `int.shelf.goods_row${o.row}`); { const a = k.art[k.art.length - 1]; if (a) a.text = /^b\d+[su]?\d*/.test(o.seed) ? `v${(l * 5 + sg * 3) % 7}` : `${o.seed}:${l}:${sg}`; if (a && far) a.when = { lod: 'far' }; }   // slice shops share seven paintings a row (atlas space)
+    }
+    for (let x = 0.15; x < len - 0.1; x += 0.36) {
+      const [tx, tz] = P.toWorld(f, x, -0.004), hv = Math.sin(x * 31.7 + l * 7.3 + f.x) * 43758.5; const v = hv - Math.floor(hv);
+      k.obox(tx, y - 0.04, tz, 0.022, 0.014, 0.002, f.yaw, tint(M.paper, v < 0.2 ? '#e8b030' : '#f0ece0'));
+    }
+  }
+}
+export function ceilingMatFor(c: GenCtx): Mat { return tint(ceilingBase(c), '#b4ac9c'); }   // slice sidewalk review: the shop ceiling was a blown-out white slab under the tubes
+function ceilingBase(c: GenCtx): Mat { if (c.k.grade >= 4) return c.era === 'modern' ? M.ceilingPlaster : M.tin; return c.era === 'modern' ? (c.k.wr.chance(0.6) ? M.acoustic : M.ceilingPlaster) : c.era === 'deco' ? M.ceilingPlaster : M.tin; }
 export function floorMatFor(c: GenCtx, kind: InteriorKind): Mat {
   const r = c.r;
   if (c.k.grade >= 4 && c.k.wr.chance(0.7)) return c.k.wr.pick([M.terrazzo, M.marble, M.carpetRed]);
@@ -107,7 +129,21 @@ export function shopShell(c: GenCtx, kind: InteriorKind, o: { back?: number | fa
   const { k, unit: u, r } = c, H = c.H;
   const W = u.w, D = u.d;
   const x0 = PARTY, x1 = W - PARTY, z0 = WALL_T, z1 = D - PARTY;
-  const wall = o.wall ?? wallMatFor(c, kind), floor = o.floor ?? floorMatFor(c, kind), ceil = o.ceil ?? ceilingMatFor(c);
+  let wall = o.wall ?? wallMatFor(c, kind), floor = o.floor ?? floorMatFor(c, kind); const ceil = o.ceil ?? ceilingMatFor(c);
+  // slice shopfronts (oversight, sidewalk review: "flat cream walls with even light, a hospital"): the viewer's exposure
+  // adapts to the room, so contrast has to come from albedo: walls a good shade darker, floors a little, as decades of smoke
+  // and mopping leave them (the lamps then pool and the corners fall away)
+  let ceilS = ceil;
+  if (fullShop(c.unit) && kind === 'pawn') wall = tint(M.plasterGreen, '#b0ab88', { wear: 0.9 });   // the old block pattern read as a game texture
+  if (fullShop(c.unit) && kind === 'beauty') wall = tint(M.plasterCream, '#dcc3a4', { wear: 0.75 });
+  if (fullShop(c.unit) && kind === 'bodega') wall = tint(M.plasterCream, '#cfc09a', { wear: 0.9 });   // painted plaster, decades of grime (the room's reference finish)
+  if (fullShop(c.unit)) {
+    // hero slice shops (oversight, live boards: "flat untextured colour; scuffed lino, pressed tin"): a period floor per kind and
+    // a pressed-tin ceiling, the walls and floors a shade down as before
+    if (!o.floor) floor = kind === 'beauty' || kind === 'barber' ? M.checkerBW : kind === 'pawn' ? M.planksWorn : kind === 'bodega' || kind === 'deli' ? tint(M.lino, '#a3907a', { wear: 0.8 }) : floor;
+    if (!o.ceil) ceilS = tint(M.tin, '#c8bea4', { wear: 0.85 });
+    wall = { ...wall, c: [wall.c[0] * 0.72, wall.c[1] * 0.68, wall.c[2] * 0.6] }; floor = { ...floor, c: [floor.c[0] * 0.85, floor.c[1] * 0.82, floor.c[2] * 0.78] };
+  }
   const backDepth = o.back === false ? 0 : (o.back ?? (D > 9 ? Math.min(4.5, D * 0.28) : 0));
   const zb = backDepth > 0 ? z1 - backDepth : z1; // partition line
   const main = k.cell('shop', [x0, 0, 0, x1, H, zb], 0);
@@ -123,24 +159,28 @@ export function shopShell(c: GenCtx, kind: InteriorKind, o: { back?: number | fa
   // facade inner wall, at z = WALL_T, visible from inside (side=1 for +x travel faces +z)
   k.wall(0, WALL_T, W, WALL_T, 0, H, wall, 1, ops.map((q) => ({ ...q, depth: 0 })));
   // reveals: through-wall jambs between z=0 and z=WALL_T (visible from the street and inside)
-  for (const q of ops) revealBox(k, q.s0, q.s1, q.y0, q.y1, frame, q.y0 > 0.01);
+  if (!sliceUnit(u)) for (const q of ops) revealBox(k, q.s0, q.s1, q.y0, q.y1, frame, q.y0 > 0.01);   // (exteriors' fronts bring their own reveals)
   // above-ceiling spandrel cap so you can't see into the wall from the street
   // glass + street portals
   const boarded = k.grade === 0 && k.wr.chance(0.55); // derelict storefronts: plywood over the display glass (DOCUMERICA street refs)
+  const theirs = !!sliceUnit(u);   // Madison Square fronts are exteriors' (slice.ts): the glass, mullions and transom bar are theirs, 0.35 m farther out
   for (const [s0, s1] of windows) {
     if (boarded) for (let x = s0; x < s1 - 0.05; x += 1.22) k.box(x, sill - 0.05, 0.08, Math.min(s1, x + 1.2), winTop + 0.05, 0.1, tint(M.planksWorn, '#8a7a5a'), { occlude: true, collide: true });
-    k.box(s0, sill, 0.06, s1, winTop, 0.075, M.glass, { glass: true, occlude: false });
+    if (!theirs) k.box(s0, sill, 0.06, s1, winTop, 0.075, M.glass, { glass: true, occlude: false });
     k.portalRect(main, -1, s0, 0.06, s1, 0.06, sill, winTop);
     // display bed (raised platform behind the glass), with a low back screen on older fronts
     const bedD = r.range(0.8, 1.2);
-    k.box(s0, 0, WALL_T, s1, sill, WALL_T + bedD, c.era === 'modern' ? M.carpetRed : M.planks, { collide: true });
-    k.box(s0, sill, WALL_T + bedD - 0.03, s1, sill + 0.01, WALL_T + bedD, M.woodDark, { occlude: false });
+    // the bed keeps out of the way in: a show window beside a flush door in the same bay ran up to its frame
+    const e0 = recess > 0 || s0 > dt ? Math.max(s0, recess > 0 ? s0 : dt + dw / 2 + 0.36) : s0, e1 = recess > 0 || s1 < dt ? Math.min(s1, recess > 0 ? s1 : dt - dw / 2 - 0.36) : s1;
+    if (e1 - e0 > 0.2) k.box(e0, 0, WALL_T, e1, sill, WALL_T + bedD, c.era === 'modern' ? M.carpetRed : M.planks, { collide: true });
+    k.box(e0, sill, WALL_T + bedD - 0.03, e1, sill + 0.01, WALL_T + bedD, M.woodDark, { occlude: false });
+    if (theirs) continue;
     // transom bars and a mullion every ~1.5 m
     const nm = Math.floor((s1 - s0) / 1.6);
     for (let m = 1; m <= nm; m++) { const x = s0 + ((s1 - s0) * m) / (nm + 1); k.box(x - 0.025, sill, 0.04, x + 0.025, winTop, 0.09, frame, { occlude: false }); }
     if (winTop < H - 0.6 && c.era !== 'modern') k.box(s0, winTop - 0.55, 0.04, s1, winTop - 0.5, 0.09, frame, { occlude: false });
   }
-  if (recess === 0 && winTop - doorH > 0.4) {
+  if (!theirs && recess === 0 && winTop - doorH > 0.4) {   // (over exteriors' doors the light and its bar are theirs too)
     k.box(a0, doorH + 0.08, 0.06, a1, winTop, 0.075, M.glass, { glass: true, occlude: false });
     k.box(a0, doorH, 0.04, a1, doorH + 0.08, WALL_T, frame, { occlude: false });
   }
@@ -174,14 +214,14 @@ export function shopShell(c: GenCtx, kind: InteriorKind, o: { back?: number | fa
   // room shell (facade wall built above)
   // architecture layer: pre-war shops get a dado (tile for food, beadboard or panelled wainscot elsewhere)
   const dado = c.era === 'modern' ? undefined : (['diner', 'deli', 'bakery', 'butcher', 'luncheonette', 'bar'] as string[]).includes(kind) ? (r.chance(0.5) ? M.subway : tint(M.hexWhite, '#d8d0bc')) : r.chance(0.75) ? (r.chance(0.5) ? M.paneling : tint(M.panelingLight, '#8a6a48')) : undefined;
-  k.room(x0, z0, x1, zb, 0, H, { floor, wall, ceiling: ceil }, {}, { skip: ['z0', ...(backDepth > 0 ? ['z1' as const] : [])], dado });
+  k.room(x0, z0, x1, zb, 0, H, { floor, wall, ceiling: ceilS }, {}, { skip: ['z0', ...(backDepth > 0 ? ['z1' as const] : [])], dado });
   // side walls between facade and z0 (wall thickness strip) closed by the party walls already
   k.floor(x0, 0.0, a0, z0, 0, floor); k.floor(a1, 0.0, x1, z0, 0, floor);
-  k.ceiling(x0, 0, x1, z0, H, ceil);
+  k.ceiling(x0, 0, x1, z0, H, ceilS);
   // (baseboards now come from room()'s architecture layer)
   let backCell: number | null = null, backDoorX: number | null = null;
   if (backDepth > 0) {
-    const bdx = r.chance(0.5) ? x0 + 0.5 : x1 - 1.4; backDoorX = bdx + 0.45;
+    const bdx = r.chance(0.5) || c.unit.roofAccess ? x0 + 0.5 : x1 - 1.4;   /* the roof stair has the right corner */ backDoorX = bdx + 0.45;
     const bop: Opening = { s0: x1 - (bdx + 0.9), s1: x1 - bdx, y0: 0, y1: 2.1, depth: 0.12 };
     // partition, visible both sides
     k.wall(x1, zb, x0, zb, 0, H, wall, 1, [bop]);
@@ -193,7 +233,7 @@ export function shopShell(c: GenCtx, kind: InteriorKind, o: { back?: number | fa
     k.door(`${u.id}:back`, bdx, 0, zb + 0.06, 0.9, 2.05, 0, 1, { cellA: main, cellB: backCell, locked: r.chance(0.35), mat: M.woodDark });
     k.use(main);
   }
-  return { cell: main, x0, x1, z0, z1: zb, H, doorX: dt, doorZ: doorZ + 1.4, windows, backCell, backDoorX, wall, floor, ceil };
+  return { cell: main, x0, x1, z0, z1: zb, H, doorX: dt, doorZ: doorZ + 1.4, windows, backCell, backDoorX, wall, floor, ceil: ceilS };
 }
 
 /** Through-wall reveal frame for an opening (z from 0 to WALL_T): jambs, head, optional sill. */
@@ -227,11 +267,26 @@ export function shopLights(c: GenCtx, s: ShopShell, o: { intensity?: number; kin
   }
 }
 
+/**
+ * A fitting `len` long along the back wall (from s.x0 + along) moved or cut so that it never stands across the back-room door;
+ * null when less than `min` is left. The shelves, coolers, benches and counters there covered one back door in five.
+ */
+export function backRun(s: ShopShell, along: number, len: number, min = 0.8): [number, number] | null {
+  if (s.backDoorX === null) return [along, len];
+  const a = s.backDoorX - 0.62 - s.x0, b = s.backDoorX + 0.62 - s.x0, W = s.x1 - s.x0;
+  if (along + len <= a || along >= b) return [along, len];
+  const left = a - 0.2, right = W - 0.2 - b, L = Math.min(len, Math.max(left, right)); if (L < min) return null;
+  return right >= left ? [b, L] : [Math.min(along, a - L), L];
+}
+/** How far short of the back wall a counter run along `side` stops, so its end doesn't close the back-room door. */
+export const backGap = (s: ShopShell, side: 'x0' | 'x1') => (s.backDoorX !== null && s.backDoorX > (s.x0 + s.x1) / 2 === (side === 'x1') ? 1.5 : 0);
+
 /** Fill a back room with storage clutter, a desk or a kitchen by kind. Returns nothing. */
 export function backRoom(c: GenCtx, s: ShopShell, style: 'storage' | 'kitchen' | 'office') {
   if (s.backCell === null) return;
   const { k, r } = c; k.use(s.backCell);
-  const b = k.cells[s.backCell].box; const x0 = b[0], x1 = b[3], z0 = b[2], z1 = b[5];
+  const b = k.cells[s.backCell].box; const x0 = b[0], z0 = b[2], z1 = b[5], X1 = b[3];
+  const x1 = c.unit.roofAccess && X1 - x0 > 3.9 ? X1 - 2.0 : X1;   // the ship's stair to the roof has the back right corner to itself (a stove stood on its foot)
   P.bareBulb(k, (x0 + x1) / 2, (z0 + z1) / 2, s.H, 1.4);
   if (style === 'kitchen') {
     P.counter(k, { x: x0 + 0.1, z: z1 - 0.7, yaw: 0 }, Math.min(3, x1 - x0 - 0.3), { top: M.steel, front: M.steel, h: 0.9, overhang: 0.02 });
@@ -249,9 +304,10 @@ export function backRoom(c: GenCtx, s: ShopShell, style: 'storage' | 'kitchen' |
   for (let x = x0 + 0.2; x < x1 - 0.6; x += r.range(0.5, 0.8)) {
     if (r.chance(0.35)) continue;
     let y = 0; const h = r.int(1, 4);
-    for (let q = 0; q < h; q++) { const hh = r.range(0.3, 0.45); k.box(x, y, z0 + 0.15, x + 0.48, y + hh, z0 + 0.6, tint(M.paper, r.pick(['#b8996a', '#a98a5a', '#c4a87a'])), { collide: q === 0 }); y += hh; }
+    const inDoor = s.backDoorX !== null && x + 0.48 > s.backDoorX - 0.8 && x < s.backDoorX + 0.8;   // never across the door it was carried through
+    for (let q = 0; q < h; q++) { const hh = r.range(0.3, 0.45); if (!inDoor) k.box(x, y, z0 + 0.15, x + 0.48, y + hh, z0 + 0.6, tint(M.paper, r.pick(['#b8996a', '#a98a5a', '#c4a87a'])), { collide: q === 0 }); y += hh; }
   }
-  k.marker('hide', (x0 + x1) / 2, 0, (z0 + z1) / 2, 'back room');
+  k.marker('hide', (x0 + X1) / 2, 0, (z0 + z1) / 2, 'back room');
   if (c.unit.roofAccess) shipLadder(c, s.backCell, s.H);
   k.use(s.cell);
 }
@@ -294,6 +350,10 @@ type R4 = [number, number, number, number];
  * Grow a rectangle [x0,z0,x1,z1] from `seed` inside the footprint, one 0.5 m strip at a time per side,
  * up to `max` extents, staying clear of `avoid` rects. With no footprint, the seed grows to `max`.
  */
+/** Calls fn for the (up to four) pieces of a floor left round a stairwell. One slab across the well is a lid nobody can climb through. */
+export function aroundWell(f: R4, w: R4, fn: (x0: number, z0: number, x1: number, z1: number) => void) {
+  for (const [a, b, p, q] of [[f[0], f[1], f[2], w[1]], [f[0], w[3], f[2], f[3]], [f[0], Math.max(f[1], w[1]), w[0], Math.min(f[3], w[3])], [w[2], Math.max(f[1], w[1]), f[2], Math.min(f[3], w[3])]]) if (p - a > 0.02 && q - b > 0.02) fn(a, b, p, q);
+}
 export function fitRect(ring: Float64Array | null, seed: R4, max: R4, avoid: R4[] = [], margin = 0.25): R4 {
   const r: R4 = [...seed];
   const ok = (x0: number, z0: number, x1: number, z1: number) => {

@@ -195,7 +195,6 @@ for (const ids of Object.values(ROWS)) {
 /** The 1966 fire site: an empty lot in 1974 (lot.ts). The stand-in building's drawn shell is cut by its footprint box */
 HERO_BUILDINGS.lot2814 = { id: 'lot2814', name: 'E 23rd St fire site', address: '', gameId: 2814, bbox: [47.1, 95.2, -15.1, 15.36], floors: [{ kind: 'single', h: 0.1 }], cornice: { h: 0, proj: 0 }, roofH: 0.1, reveal: 0, faces: [], roof: LOT_RING.slice(0, -1), lot: 'firesite' };
 
-
 /** Met Life on the square's east side: the north building; the south block (rebuilt plain in the 1950s) with the 1909 tower; and 41 Madison,
  *  bronze glass, brand new in 1974 (mass.ts). `roof` is the outline the shell cut and the base height go by. */
 const rect = (x0: number, x1: number, z0: number, z1: number): [number, number][] => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];

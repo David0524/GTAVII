@@ -30,6 +30,7 @@ bark comes from scans. All of these are CC0, so no credit is required; we credit
 | Used for | Source | Author | Licence |
 |---|---|---|---|
 | London plane leaves | ambientCG "LeafSet010" (ambientcg.com/a/LeafSet010) | ambientCG (Lennart Demes) | CC0 |
+| streets ground layers (public/textures/streets/0..3) | ambientCG "Asphalt015", "Asphalt031", "PavingStones070" (ambientcg.com); layers 4 and 5 and every cover_* picture are drawn by tools/streets/groundTextures.py and coverArt.py | ambientCG (Lennart Demes) | CC0 |
 | American elm leaves, privet hedges | ambientCG "LeafSet014" | ambientCG | CC0 |
 | Honey locust leaflets | ambientCG "LeafSet002" | ambientCG | CC0 |
 | Pin oak leaves | ambientCG "LeafSet016" | ambientCG | CC0 |
@@ -48,3 +49,5 @@ bark comes from scans. All of these are CC0, so no credit is required; we credit
 | Flower beds: marigold-like and vinca bedding plants | Poly Haven "flower_gazania", "periwinkle_plant" (texture scans) | Poly Haven | CC0 |
 | Ivy on park rails and lamp bases | ambientCG "LeafSet017" | ambientCG | CC0 |
 | Lettering of painted and neon signs, 42nd Street and Times Square | Anton, Alfa Slab One, Lobster, Yesteryear, Limelight, Bungee, Oleo Script (letter shapes, thinned to triangles) | their designers, named in docs/licenses/OFL-signs.txt | SIL OFL 1.1 |
+
+Faces: speech, expression and eyelid shapes (`public/characters/rb/face_shapes.bin`) from ICT-FaceKit Light, USC ICT, MIT (notice in `public/characters/rb/LICENSE-ICT-FaceKit.md`). Haircuts, brows and beards (`public/characters/hair/`, `hair_groom.png`): our own, grown on that mesh. Skin detail in the head maps: MakeHuman system skins, CC0. Skin colour variation, relief and shine on the cast's heads (`tools/faces/skins.py`): measured off the head textures of the Microsoft Rocketbox Avatar Library, Copyright (c) 2020 Microsoft, MIT, https://github.com/microsoft/Microsoft-Rocketbox.

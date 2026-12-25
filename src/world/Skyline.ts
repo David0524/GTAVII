@@ -1,6 +1,7 @@
 import * as THREE from 'three/webgpu';
 import * as TSL from 'three/tsl';
 import { facadeUniforms } from '../render/FacadeMaterial';
+import { powerAt } from './PowerGrid';
 
 /**
  * Distant skyline: every pre-1975 tower over 60 m outside the play region, plus the
@@ -33,11 +34,11 @@ export function towerMaterial(shops = false): THREE.Material {
   m.colorNode = m.colorNode.mul(float(1).add(sill.mul(0.28).add(course.mul(0.2)).sub(edge.mul(0.22)).mul(near)));
   m.roughnessNode = mix(float(0.9), float(0.25), win.mul(float(1).sub(far))); m.metalnessNode = float(0);
   const share: N = float(0.12), lit: N = mix(step(h, share), share, far), warm: N = mix(vec3(1, 0.74, 0.42), vec3(0.85, 0.95, 1), step(0.65, fract(h.mul(5.9))));
-  m.emissiveNode = warm.mul(win).mul(lit).mul(facadeUniforms.night.mul(facadeUniforms.areaPower)).mul(0.42);
+  m.emissiveNode = warm.mul(win).mul(lit).mul(facadeUniforms.night.mul(powerAt())).mul(0.42);
   if (shops) { const v: N = vec2(s.div(5.2).add(seed), y), sc: N = floor(v.x), sf: N = fract(v.x), sh: N = hash(sc.mul(3.7).add(seed.mul(53))), low: N = step(y, 4.6).mul(wall), pane: N = band(sf, float(0.07), float(0.93), fwidth(v.x)).mul(band(y, float(0.7), float(3.3), fwidth(y))).mul(low), sign: N = band(sf, float(0.05), float(0.95), fwidth(v.x)).mul(band(y, float(3.5), float(4.3), fwidth(y))).mul(low);
     const hue: N = fract(sh.mul(9.7)), tint: N = mix(mix(vec3(0.5, 0.06, 0.05), vec3(0.08, 0.12, 0.3), step(0.35, hue)), mix(vec3(0.06, 0.22, 0.12), vec3(0.55, 0.5, 0.36), step(0.8, hue)), step(0.6, hue)), open: N = step(sh, 0.62);
     m.colorNode = mix(mix(mix(m.colorNode, vec3(0.05, 0.07, 0.06), low), vec3(0.07, 0.07, 0.07), pane), tint, sign);
-    m.emissiveNode = m.emissiveNode.add(vec3(1, 0.8, 0.52).mul(pane).mul(open).mul(0.6).add(tint.add(0.05).mul(sign).mul(step(sh, 0.45)).mul(1.5)).mul(facadeUniforms.night).mul(facadeUniforms.areaPower)); }
+    m.emissiveNode = m.emissiveNode.add(vec3(1, 0.8, 0.52).mul(pane).mul(open).mul(0.6).add(tint.add(0.05).mul(sign).mul(step(sh, 0.45)).mul(1.5)).mul(facadeUniforms.night).mul(powerAt())); }
   return m;
 }
 

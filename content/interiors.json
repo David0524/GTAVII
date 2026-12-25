@@ -42,7 +42,7 @@
     },
     {
       "id": "interior.arden_lobby",
-      "address": "8th Ave & W 39th St, NE corner (door on W 39th)",
+      "address": "8th Ave & W 39th St, SW corner (door on W 39th)",
       "facade": "street",
       "name": "Hotel Arden",
       "kind": "bar",
@@ -59,7 +59,7 @@
     },
     {
       "id": "interior.arden_back_stairs",
-      "address": "8th Ave & W 39th St, NE corner (service door on W 39th)",
+      "address": "8th Ave & W 39th St, SW corner (service door on W 39th)",
       "facade": "street",
       "name": "Hotel Arden, back stairs",
       "kind": "sro",
@@ -98,13 +98,13 @@
       "name": "The Shamrock Rail",
       "kind": "bar",
       "hours": [
-        "11:00",
+        "05:00",
         "04:00"
       ]
     },
     {
       "id": "interior.royal_cafeteria",
-      "address": "8th Ave & W 40th St, west side",
+      "address": "8th Ave & W 41st St, west side",
       "facade": "avenue",
       "name": "Royal Cafeteria",
       "kind": "diner",
@@ -243,7 +243,7 @@
     },
     {
       "id": "interior.iron_gate",
-      "address": "W 36th St & 7th Ave, NE corner",
+      "address": "W 36th St & 7th Ave, NW corner (door on W 36th)",
       "facade": "avenue",
       "name": "The Iron Gate Chop House",
       "kind": "diner",
@@ -288,6 +288,7 @@
     },
     {
       "id": "interior.beauty_shop",
+      "streetNumber": 221,
       "address": "W 37th St, 7th–8th Aves, north side",
       "facade": "street",
       "name": "Closed beauty shop",
@@ -303,6 +304,7 @@
     },
     {
       "id": "interior.feld_loft",
+      "streetNumber": 240,
       "address": "W 37th St, 7th–8th Aves, south side (9th floor)",
       "facade": "street",
       "name": "Feld Frocks, 9th-floor loft",
@@ -515,7 +517,7 @@
     },
     {
       "id": "interior.corner_pocket",
-      "address": "W 41st St, 8th–9th Aves, south side (2nd floor)",
+      "address": "W 40th St, 8th–9th Aves, south side (2nd floor)",
       "facade": "street",
       "name": "Corner Pocket Billiards",
       "kind": "bar",
@@ -623,7 +625,7 @@
     },
     {
       "id": "interior.taxi_bureau",
-      "address": "W 33rd St, 6th–7th Aves, south side (3rd floor)",
+      "address": "W 33rd St, 6th–7th Aves, north side",
       "facade": "street",
       "name": "Hack License Bureau (invented city office)",
       "kind": "office",
@@ -692,7 +694,7 @@
     },
     {
       "id": "interior.ticker_bureau",
-      "address": "W 26th St & 7th Ave, NE corner (2nd floor)",
+      "address": "W 26th St & 7th Ave, NE corner",
       "facade": "street",
       "name": "The Daily Ticker midtown bureau",
       "kind": "office",
@@ -757,13 +759,13 @@
         "four-faced clock over the information booth",
         "departures board (split-flap)",
         "ticket windows",
-        "the Komodo Color Window (giant backlit photo display, east balcony)",
+        "the Kodger Color Window (giant backlit photo display, east balcony)",
         "benches",
         "redcaps' stand",
         "newsstands"
       ],
       "usedBy": "mission.flip (M24), side.whispering_corner, trigger.enc_platform_dip (concourse variant)",
-      "note": "Real public place; plain place name. The real photo display's brand is never used: ours is the Komodo Color Window.",
+      "note": "Real public place; plain place name. The real photo display's brand is never used: ours is the Kodger Color Window.",
       "tenants": [
         "biz.gc_trackside_news",
         "biz.gc_gate_shine",
@@ -855,7 +857,7 @@
     },
     {
       "id": "interior.corwin_elevator_shaft",
-      "address": "W 31st St (Hotel Corwin), basement to machine room",
+      "address": "W 31st St, Broadway–6th Ave, north side (basement to machine room)",
       "facade": "interior",
       "name": "Hotel Corwin: the dead elevator shaft",
       "kind": "shaft",
@@ -879,6 +881,66 @@
       ],
       "usedBy": "mission.rewiring (M19 o2b, variety pass 2 Dec)",
       "note": "Traversal set piece, no enemies: heat, dark, dust in the torch beam. Ties to the 'ELEVATOR OUT OF ORDER' lobby notice."
+    },
+    {
+      "id": "interior.seoul_star",
+      "address": "W 29th St, 5th Ave–Broadway, south side",
+      "facade": "street",
+      "name": "Seoul Star Imports",
+      "kind": "shop",
+      "hours": [
+        "08:00",
+        "19:00"
+      ],
+      "contains": [
+        "wig stands",
+        "handbag shelves",
+        "wholesale counter",
+        "Mr. Baek's calculator and receipt book",
+        "a framed drawing of a bridge in Seoul"
+      ],
+      "usedBy": "M4, M10, M16, M30; side.own_business",
+      "note": "Its story scenes play in the doorway (slots `baek_doorway, baek_inside_door`); the room behind is open to walk into. M10 comes before opening time: Mr. Baek has the door open early."
+    },
+    {
+      "id": "interior.kafeneio",
+      "address": "W 29th St & 8th Ave, NW corner",
+      "facade": "street",
+      "name": "Kafeneio Kastoria",
+      "kind": "cafe",
+      "hours": [
+        "07:00",
+        "24:00"
+      ],
+      "contains": [
+        "marble tables",
+        "tavli boards",
+        "coffee counter",
+        "furriers' notice board",
+        "old photographs"
+      ],
+      "usedBy": "M14",
+      "note": "Its story scenes play in the doorway (slots `mayhew_doorway`); the room behind is open to walk into."
+    },
+    {
+      "id": "interior.lucky_quarter",
+      "address": "W 42nd St & 8th Ave, SE corner",
+      "facade": "street",
+      "name": "Lucky Quarter Amusements",
+      "kind": "arcade",
+      "hours": [
+        "00:00",
+        "24:00"
+      ],
+      "contains": [
+        "pinball rows, most out of order",
+        "change booth",
+        "Bauer's office upstairs behind glass",
+        "Bauer's safe",
+        "the concession book"
+      ],
+      "usedBy": "M8, M11",
+      "note": "Its story scenes play in the doorway (slots `bauer_doorway`); the room behind is open to walk into. Boarded up and closed once flag.bauer_burned is set."
     }
   ]
 }

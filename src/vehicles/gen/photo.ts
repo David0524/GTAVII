@@ -13,7 +13,7 @@ export interface PhotoCtx {
   Z(s: number): number; halfW(s: number): number; topY(s: number): number; sideX(s: number, y: number): number;
   /** Windshield / backlight surface: xf -1..1 across, v 0..1 up. */
   screen(end: 'front' | 'back', xf: number, v: number): V3;
-  axles: { s: number }[]; archR: number; doorSeams: number[];
+  axles: { s: number }[]; archR: number; doorSeams: number[]; pullAt: (i: number, back: number, y: number) => number;
 }
 
 /** Round trim along a smooth path as one swept tube (joints share vertices, unlike GeoBuilder.tubePath's cylinders). */
@@ -90,10 +90,10 @@ function doorMirror({ b, m, Z, sideX }: PhotoCtx) {
 }
 
 /** Pull handles: a dished cup behind a chrome grip on two feet, and the lock barrel. */
-function handles({ b, m, Z, sideX, doorSeams }: PhotoCtx) {
+function handles({ b, m, Z, sideX, doorSeams, pullAt }: PhotoCtx) {
   const y = m.beltY - 0.1;
   for (const sx of [1, -1]) for (let i = 1; i < doorSeams.length; i++) {
-    const s = doorSeams[i] - 0.17, x = sideX(s, y);
+    const s = pullAt(i, 0.17, y - 0.03), x = sideX(s, y);
     b.rbox('grille', sx * (x + 0.001), y, Z(s), 0.005, 0.034, 0.135, 0.002);
     const g: V3[] = [[-0.088, 0.004], [-0.078, 0.02], [-0.05, 0.027], [0, 0.029], [0.05, 0.027], [0.078, 0.02], [0.088, 0.004]].map(([dz, o]) => [sx * (x + o), y + 0.006, Z(s) + dz]);
     const rows = g.map((p) => Array.from({ length: 10 }, (_, k) => { const a = (k / 10) * Math.PI * 2; return [p[0] + sx * Math.cos(a) * 0.0055, p[1] + Math.sin(a) * 0.0125, p[2]] as V3; }));
@@ -127,7 +127,8 @@ function lettering(b: GeoBuilder, word: string, h: number, pitch: number, at: (u
 function badges({ b, m, Z, halfW, topY, sideX, archR }: PhotoCtx) {
   const name = m.displayName.split(' ')[0].toUpperCase(), model = m.displayName.split(' ')[1].toUpperCase();
   const sB = m.sF + archR + 0.33, yB = 0.655;
-  for (const sx of [1, -1]) lettering(b, model, 0.03, 0.03, (u, v) => { const s = sB + (sx > 0 ? -u : u), y = yB + v; return [sx * (sideX(s, y) + 0.004), y, Z(s)]; });
+  // (a cab carries its fleet number there: two lines of small letters on one fender read as a smudge)
+  if (m.cls !== 'taxi') for (const sx of [1, -1]) lettering(b, model, 0.03, 0.03, (u, v) => { const s = sB + (sx > 0 ? -u : u), y = yB + v; return [sx * (sideX(s, y) + 0.004), y, Z(s)]; });
   // on the header panel above the grille
   lettering(b, name, 0.026, 0.05, (u, v) => { const y = topY(0) - 0.062 + v; return [-u, y, Z(m.noseRake * clamp((y - m.sillY) / (topY(0) - m.sillY), 0, 1)) - 0.004]; });
   for (const sx of [1, -1]) for (const [s, slot] of [[0.34, 'indicator'], [m.L - 0.3, 'taillamp']] as const) {

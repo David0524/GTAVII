@@ -26,6 +26,9 @@
     "dateRange": [
       "1974-07-19",
       "1974-07-19"
+    ],
+    "missionsDone": [
+      "mission.cold_room"
     ]
   },
   "start": {
@@ -38,14 +41,16 @@
     {
       "id": "o1",
       "type": "dialogue",
-      "text": "Trade dinner. The lights flicker.",
-      "script": "dlg.m15_ballroom"
+      "text": "Talk to Kallis at the head table",
+      "script": "dlg.m15_ballroom",
+      "marker": "interior.pennsylvania_ballroom"
     },
     {
       "id": "o2",
       "type": "enter_vehicle",
       "text": "Get to your car on Seventh Ave",
-      "vehicle": "vehicle_role.nick_sedan"
+      "vehicle": "vehicle_role.nick_sedan",
+      "place": "7th Ave & W 33rd St"
     },
     {
       "id": "o3",
@@ -57,8 +62,9 @@
     {
       "id": "o4",
       "type": "dialogue",
-      "text": "Yiannis: the compressors stopped",
-      "script": "dlg.m15_compressors"
+      "text": "Talk to Yiannis by the compressors",
+      "script": "dlg.m15_compressors",
+      "marker": "interior.varelas_vault"
     },
     {
       "id": "o5",
@@ -71,7 +77,8 @@
       "id": "o6",
       "type": "dialogue",
       "text": "Buy every block of ice they have",
-      "script": "dlg.m15_ice_house"
+      "script": "dlg.m15_ice_house",
+      "place": "W 37th St & 9th Ave"
     },
     {
       "id": "o6b",
@@ -84,9 +91,10 @@
         }
       ],
       "nonLethalAllowed": true,
-      "text": "Looters rush the ice truck in the dark",
+      "text": "Keep the looters off the ice truck",
       "protect": "vehicle_role.ice_truck",
-      "note": "Nick: poor shot. Hire the ice men as muscle (Payroll) or pay the looters off (bribe). Cops among the targets are ordinary killable police (heat only)."
+      "note": "Nick: poor shot. Hire the ice men as muscle (Payroll) or pay the looters off (bribe). Cops among the targets are ordinary killable police (heat only).",
+      "place": "W 37th St & 9th Ave"
     },
     {
       "id": "o7",
@@ -103,9 +111,10 @@
     {
       "id": "o8",
       "type": "dialogue",
-      "text": "A man at the door. He's collecting.",
+      "text": "Talk to the man at the dock door",
       "script": "dlg.m15_teddy_at_door",
-      "requireNoHeat": true
+      "requireNoHeat": true,
+      "place": "loc.varelas_loft"
     }
   ],
   "fail": [
@@ -145,13 +154,7 @@
       "char.nick_varelas/char.yiannis_doukas": 1,
       "char.nick_varelas/char.teddy_arce": 0
     },
-    "payNote": "Exception: Nick runs up a $6,000 debt for the ice trucks, the favours and Teddy's envelope. He is asset-rich and cash-poor (that's M16's squeeze). The debt is repaid automatically from his next income (M18).",
-    "debt": {
-      "lead": "char.nick_varelas",
-      "amount": 6000,
-      "owedTo": "the ice-house men and Wurtz's unit",
-      "repay": "automatic from the lead's next income; loan model per Gameplay"
-    }
+    "payNote": "Exception: Nick runs up a $6,000 debt for the ice trucks, the favours and Teddy's envelope. He is asset-rich and cash-poor (that's M16's squeeze). The debt comes out of his M18 pay."
   },
   "npcs": [
     "char.nick_varelas",

@@ -12,8 +12,9 @@ export const enum Btn { A = 0, B = 1, X = 2, Y = 3, LB = 4, RB = 5, LT = 6, RT =
 
 export function padFamily(id: string): PadFamily {
   const s = id.toLowerCase();
-  if (/054c|dualsense|dualshock|playstation|wireless controller|ps[345]/.test(s)) return 'playstation';
+  // Xbox first: its pads report "Xbox Wireless Controller", and a DualShock 4 just "Wireless Controller"
   if (/045e|xbox|xinput|microsoft/.test(s)) return 'xbox';
+  if (/054c|dualsense|dualshock|playstation|wireless controller|ps[345]/.test(s)) return 'playstation';
   return 'generic';
 }
 

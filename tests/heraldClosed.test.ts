@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { gaps } from '../tools/exteriors/closed';
 import { HERO_BUILDINGS } from '../src/world/exteriors/buildings';
 import { STEPS, ATTIC } from '../src/world/exteriors/herald/mercys';
+import { AREA_BUILDINGS } from '../src/world/exteriors/herald';
+Object.assign(HERO_BUILDINGS, AREA_BUILDINGS); // also while the area is not switched on in areas.ts
 
 /** a wall that starts in the air: the same builder, sunk so that the test's zero is that wall's foot */
 const sunk = (id: string, face: number, from: number, to: number) => {

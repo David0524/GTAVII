@@ -1,0 +1,570 @@
+diff --git a/src/characters/prebuild.ts b/src/characters/prebuild.ts
+index 4deed1d20..57528c0d6 100644
+--- a/src/characters/prebuild.ts
++++ b/src/characters/prebuild.ts
+@@ -32,6 +32,8 @@ export class PrebuildPool<B extends PrebuildBody> {
+   has(id: string) { return this.entries.has(id); }
+   tag(id: string) { return this.entries.get(id)?.tag; }
+   get size() { return this.entries.size; }
++  /** the bodies that have landed and are still nobody's */
++  bodies(): B[] { return [...this.entries.values()].flatMap((e) => (e.body ? [e.body] : [])); }
+   /** every pooled build has landed or failed */
+   get settled() { return [...this.entries.values()].every((e) => e.settled); }
+   /** ms since the first start() (the card's wall-clock cap reads this) */
+diff --git a/src/engine/jumpCover.ts b/src/engine/jumpCover.ts
+new file mode 100644
+index 000000000..95f1cb58d
+--- /dev/null
++++ b/src/engine/jumpCover.ts
+@@ -0,0 +1,39 @@
++/**
++ * Black over the picture while a jump across the city is not drawn yet (oversight 2026-12-24; exteriors 2 saw buildings with parts
++ * missing right after one). A save loaded in play, a retry, the hospital, the precinct and the subway all move the lead in one
++ * frame to streets whose shaders may never have been built. engine/nearStreet.ts holds him there, 5 s at most once the ground stands; this
++ * hides the street meanwhile. Longer than a beat (0.7 s) and UI's card comes up on the black: hour, place and the thin rule that moves.
++ * Its movement is CSS, so it goes on while the page is busy.
++ * New game and Continue have UI's own card for it. It borrows UI's veil (.t74-veil), so the warm passes run behind it too.
++ */
++/** farther than this between two frames is no walking, driving or lift */
++export const JUMP_M = 40;
++type Veil = { classList: { add(c: string): void; remove(c: string): void; contains(c: string): boolean }; style: { transition: string }; innerHTML: string; querySelector?(q: string): { style: { transform: string }; textContent: string | null } | null };
++const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
++
++export class JumpCover {
++  private last: { x: number; z: number } | null = null; private mine = false;
++  constructor(private veil: () => Veil | null, private enabled = true, private words: () => { hour: string; place: string } = () => ({ hour: '', place: '' })) {}
++  get on() { return this.mine; }
++  /** Once a frame, before it is drawn. True on the frame he turns up somewhere else in play: from there on it is black. A cutscene
++   *  covers its own cuts. Out of the title counts as a jump however near, unless UI's card is up (New game, Continue): a save loaded
++   *  from the title's list has none. */
++  frame(p: { x: number; z: number }, state: string): boolean {
++    if (state === 'title') { this.last = { x: Infinity, z: 0 }; return false; }
++    if (state === 'cutscene') { this.last = { x: p.x, z: p.z }; return false; }
++    if (state !== 'play') return false; // a menu: judged when play goes on
++    const was = this.last; this.last = { x: p.x, z: p.z };
++    if (!this.enabled || !was || Math.hypot(p.x - was.x, p.z - was.z) < JUMP_M) return false;
++    const v = this.veil(); if (!v || v.classList.contains('on')) return false;
++    const w = this.words();
++    v.innerHTML = `<div class="vl-card"><b class="vl-hour">${esc(w.hour)}</b><span class="vl-place">${esc(w.place)}</span><i class="vl-rule"><b></b><i></i></i></div>`;
++    v.style.transition = 'none'; v.classList.add('on'); v.classList.add('card'); return this.mine = true; // at once: a fade would show the street it hides
++  }
++  /** how much of the street is there, 0..1: the rule fills with it. Hour and corner are read again: they settle a moment after the jump */
++  progress(p: number) {
++    const v = this.mine ? this.veil() : null; if (!v?.querySelector) return; const w = this.words();
++    for (const [q, t] of [['.vl-hour', w.hour], ['.vl-place', w.place]]) { const e = v.querySelector(q); if (e && e.textContent !== t) e.textContent = t; }
++    const bar = v.querySelector('.vl-rule i'); if (bar) bar.style.transform = `scaleX(${Math.max(0.04, Math.min(1, p)).toFixed(3)})`;
++  }
++  lift() { if (!this.mine) return; this.mine = false; const v = this.veil(); if (v) { v.style.transition = ''; v.classList.remove('card'); v.classList.remove('on'); } }
++}
+diff --git a/src/engine/nearStreet.ts b/src/engine/nearStreet.ts
+new file mode 100644
+index 000000000..78a9c025e
+--- /dev/null
++++ b/src/engine/nearStreet.ts
+@@ -0,0 +1,86 @@
++/**
++ * Nobody is let go over a half-drawn street (oversight 2026-12-24): before the opening's card lifts, and before the player gets
++ * control after a load, a respawn or a fast trip, the ground, road, pavement, fronts and shop glass within 60 m, the lead and the
++ * scene's prebuilt people are built, linked and drawn once. Holds at most HOLD_MS beyond the gates there were before; what was
++ * still missing then is named in the load report. ?nearhold=<seconds> (0: off, as before).
++ *
++ * What stands behind the camera is never drawn, so its shader would first be built when the player turns round: while it
++ * holds, the near street is drawn whichever way the camera looks (frustum culling off), and hidden prebuilt people with it.
++ */
++import type * as THREE from 'three/webgpu';
++
++export const NEAR_M = 60, HOLD_MS = 5000;
++/** per tracked mesh: were all its materials drawn with a linked program in the last picture it was in? (render/buildBudget.ts) */
++export type Track = Map<object, { frame: number; ok: boolean }>;
++/** ground, road, pavement, fronts, shop windows, by the names their owners give them */
++const STREET = /^(ground|buildings|lod1|plugs|props|detail|ext_\w+|glass|storefrontSigns|farGround)$/;
++export interface NearHost {
++  scene: THREE.Object3D; camera: THREE.Camera; budget: { track?: Track | null };
++  /** where the player stands (or will) */ at(): { x: number; z: number };
++  /** the lead and the scene's people; hidden ones are shown while this holds */ people(): THREE.Object3D[];
++  /** what within NEAR_M has not arrived or still shows its plain shell, by name: it is on no list of meshes */ coming?(): string[];
++  now?(): number; holdMs?: number;
++}
++type Mesh = THREE.Mesh & { count?: number };
++
++/** one console line for a player's own machine (oversight 2026-12-24: is HOLD_MS enough on a real card?); fine: files of the nearest 15 m still coming, all, done */
++export function streetLine(why: string, n: NearStreet['last'], fine?: { nearLeft: number; queued: number; done: number }): string {
++  return `[near street] ${why}: ${n.drawn} of ${n.meshes} meshes within ${NEAR_M} m drawn, waited ${(n.heldMs / 1000).toFixed(1)} s${n.capped ? ` (gave up; missing ${n.missing.join(', ')})` : ''}${fine ? `; full textures: ${fine.nearLeft} of the nearest still to come, ${fine.done} of ${fine.queued} in place` : ''}`;
++}
++
++export class NearStreet {
++  /** the last hold: ms past the other gates, meshes asked for, and what was missing when it ended */
++  last = { heldMs: 0, meshes: 0, /** of them drawn with every program linked */ drawn: 0, missing: [] as string[], capped: false };
++  private track: Track | null = null; private culled: Mesh[] = []; private shown: THREE.Object3D[] = []; private since = 0; private listed = 0; private near: Mesh[] = [];
++  constructor(private h: NearHost) {}
++  private now() { return this.h.now?.() ?? performance.now(); }
++  get holding() { return !!this.track; }
++  private get cap() { return this.h.holdMs ?? HOLD_MS; }
++
++  /** from here on the near street is drawn whole (behind a card, or while the player waits) */
++  begin() { if (this.cap <= 0) return; if (this.track) { if (this.now() - this.listed > 250) this.list(); return; } this.track = this.h.budget.track = new Map(); this.since = 0; this.list(); }
++
++  private drawable(m: Mesh) {
++    const g = m.geometry; if (!m.isMesh || !g || m.count === 0 || !m.layers.test(this.h.camera.layers)) return false;
++    if (g.drawRange.count === 0 || (g.index ? g.index.count : g.attributes.position?.count ?? 0) === 0) return false;
++    if ([m.material].flat().every((x) => !x || x.visible === false)) return false;
++    for (let o: THREE.Object3D | null = m; o; o = o.parent) if (!o.visible) return false;
++    return true;
++  }
++  /** what stands near now: chunks and buildings still arrive while it holds */
++  private list() {
++    this.listed = this.now(); const { x, z } = this.h.at(), people = this.h.people(); this.near = [];
++    for (const p of people) if (!p.visible) { p.visible = true; this.shown.push(p); }
++    const add = (m: Mesh) => { if (!this.drawable(m)) return; this.near.push(m); if (!this.track!.has(m)) this.track!.set(m, { frame: -1, ok: false }); if (m.frustumCulled) { m.frustumCulled = false; this.culled.push(m); } };
++    for (const p of people) p.traverse((o) => add(o as Mesh));
++    this.h.scene.traverseVisible((o) => {
++      const m = o as Mesh; if (!m.isMesh || !STREET.test(m.name) || !m.geometry) return;
++      if (!m.geometry.boundingSphere) { if (!m.geometry.attributes.position?.array?.length) return; m.geometry.computeBoundingSphere(); }
++      const s = m.geometry.boundingSphere!, e = m.matrixWorld.elements, c = s.center, X = e[0] * c.x + e[4] * c.y + e[8] * c.z + e[12], Z = e[2] * c.x + e[6] * c.y + e[10] * c.z + e[14];
++      if (Math.hypot(X - x, Z - z) - s.radius * m.matrixWorld.getMaxScaleOnAxis() <= NEAR_M) add(m);
++    });
++  }
++  /** what is not there yet, one name a kind */
++  missing(): string[] {
++    const out = new Set<string>(); for (const m of this.near) if (!this.track?.get(m)?.ok && this.drawable(m)) { let n = m.name; for (let o: THREE.Object3D | null = m; o; o = o.parent) if (o.name.startsWith('character:')) n = o.name; out.add(n || 'unnamed'); }
++    for (const n of this.h.coming?.() ?? []) out.add(n);
++    return [...out];
++  }
++  /** how much of the near street is drawn, 0..1 */
++  progress() { return this.track && this.near.length ? this.near.filter((m) => this.track!.get(m)?.ok).length / this.near.length : 0; }
++  /** the other gates are open: is the street? True at the latest after holdMs. */
++  done(): boolean {
++    if (this.cap <= 0) return true;
++    this.begin(); const t = this.now(); if (!this.since) this.since = t;
++    const missing = this.missing(), heldMs = Math.round(t - this.since), capped = missing.length > 0 && heldMs >= this.cap;
++    // nothing listed at all: the world has not arrived, which is the other gates' business, not a reason to wait here
++    if (missing.length && !capped) return false;
++    this.last = { heldMs, meshes: this.near.length, drawn: this.near.filter((m) => this.track!.get(m)?.ok || !this.drawable(m)).length, missing, capped }; this.end(); return true;
++  }
++  /** culling and hidden people as they were; `keep` says which people are still nobody's (a taken one is on stage) */
++  end(keep: (o: THREE.Object3D) => boolean = this.stillHidden) {
++    if (!this.track) return; for (const m of this.culled) m.frustumCulled = true; for (const p of this.shown) if (keep(p)) p.visible = false;
++    this.culled = []; this.shown = []; this.near = []; this.track = this.h.budget.track = null; this.since = 0;
++  }
++  stillHidden: (o: THREE.Object3D) => boolean = () => true;
++}
+diff --git a/src/main.ts b/src/main.ts
+index 7beadba30..ba319c014 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -10,7 +10,7 @@ import { frameStateGuard } from './render/frameState';
+ import { installBuildBudget } from './render/buildBudget';
+ import { applyLoss, type LossPhase } from './engine/graphicsLoss';
+ import { pictureOut } from './ui/screens/PictureOut';
+-import { installAsyncLinks } from './render/asyncLinks';
++import { frameBudget, installAsyncLinks } from './render/asyncLinks';
+ import { installShadowDepthOnly, shadowDepthOnlyStats } from './render/shadowDepthOnly';
+ import { installNodeBuildStats } from './render/nodeBuildStats';
+ import { PRESETS } from './engine/quality';
+@@ -100,6 +100,8 @@ import { facadeUniforms } from './render/FacadeMaterial';
+ import { PostFX, postUniforms } from './render/PostFX';
+ import { applyLook, isLook, type LookName } from './render/look';
+ import { warmLead } from './engine/warmLead';
++import { HOLD_MS, NEAR_M, NearStreet, streetLine } from './engine/nearStreet';
++import { JumpCover } from './engine/jumpCover';
+ import { Simulation, type ArchetypeDef } from './sim';
+ import { createCharacterFactory, prefetchCharacterAssets, type CharacterFactory } from './characters';
+ import { MODEL_BY_ID } from './vehicles/models';
+@@ -177,6 +179,7 @@ async function main() {
+   let leadRoot: THREE.Object3D | null = null; // set each frame: the budget never puts the player off
+   const isLead = (o: THREE.Object3D | null) => { for (; o; o = o.parent) if (o === leadRoot) return true; return false; };
+   const builds = installBuildBudget(renderer, params.get('buildbudget') !== '0', undefined, (o) => (o.parent?.name === 'crowd' && !(o as THREE.Mesh & { isSkinnedMesh?: boolean }).isSkinnedMesh) || (!!leadRoot && isLead(o)), camera); // new shaders built per frame
++  links.first = builds.wanted; // what the card waits for links first (engine/nearStreet.ts)
+   links.setFocus(camera.position); // queued links go nearest-first from the main camera
+   setVehicleViewCamera(camera); // vehicles' fade LOD switches by the render camera (not shadow or reflection passes)
+   const atmosphere = new Atmosphere(scene);
+@@ -513,12 +516,25 @@ async function main() {
+   const ARRIVAL_WARM_CARD_MS = Number(params.get('warmcard') ?? 12) * 1000;
+   const castSeen = new Set<string>();
+   const castMark = (k: string, v: boolean) => { if (v && !castSeen.has(k)) { castSeen.add(k); loadReport.mark(`castReady:${k}`); } };
++  // nobody is let go over a half-drawn street (engine/nearStreet.ts; ?nearhold=<s>, 0 off)
++  const SCENE_M = 200; // how far a scene's first shot waits for fronts
++  const nearHold = params.has('nearhold') ? Number(params.get('nearhold')) * 1000 : HOLD_MS;
++  // black while a jump (a load in play, a retry, the hospital, the subway) is not drawn yet (engine/jumpCover.ts; ?jumpcover=0)
++  const cover = new JumpCover(() => document.querySelector<HTMLElement>('.t74-veil'), nearHold > 0 && params.get('jumpcover') !== '0', () => {
++    const m = Math.floor(worldClock.minutes), h = Math.floor(m / 60) % 24, at = host.location();
++    return { hour: `${((h + 11) % 12) + 1}:${String(m % 60).padStart(2, '0')} ${h < 12 ? 'A.M.' : 'P.M.'}`, place: at.crossing || at.district || 'Manhattan' };
++  });
++  const nearStreet = new NearStreet({ scene, camera, budget: builds, at: () => player.pos, coming: () => { const p = player.pos, n = world.progressNear(p.x, p.z, NEAR_M); return [...(n.ready < n.total ? ['blocks still loading'] : []), ...world.shellsNear(p.x, p.z, NEAR_M)]; }, holdMs: nearHold,
++    people: () => [...(body instanceof StandInBody ? [] : [body.object]), ...(prebuilt?.bodies() ?? []).map((b) => b.object)] });
++  nearStreet.stillHidden = (o) => o === body.object || !!prebuilt?.bodies().some((b) => b.object === o);
++  const nearMark = (why: string) => { const n = nearStreet.last; console.info(streetLine(why, n)); loadReport.mark(`near-street ${why}: ${n.capped ? `held ${(n.heldMs / 1000).toFixed(1)} s, still missing ${n.missing.join(', ')}` : `complete, ${n.meshes} meshes, held ${(n.heldMs / 1000).toFixed(1)} s`}`); };
++  let cardStreet = false; // the street's yes at the card stands while UI asks on (it may still wait for the opening's own cast)
+   const castReady = () => {
+     const built = !!chars && !(body instanceof StandInBody), lead = built && leadCompiled;
+     castMark('factory', !!chars); castMark('lead-built', built); castMark('lead-drawn', lead); castMark('cast-heads', castHeads);
+     const cr = (crowd as unknown as { readiness?(): { street: boolean; nearPending: number } } | null)?.readiness?.();
+     castMark('crowd', !crowd || !cr || (cr.street && cr.nearPending === 0));   // logged only: the crowd does not hold the card
+-    if (charsFailed) return { ready: true, progress: 1, failed: true };   // never hold the card on a factory that will not come
++    if (charsFailed) { nearStreet.end(); return { ready: true, progress: 1, failed: true }; }   // never hold the card on a factory that will not come
+     // the arrival warm pass runs behind the card once the lead is in (oversight 9.3: its hitch landed on the opening's
+     // first shot); the card lifts when it has drawn
+     if (lead && castHeads && vehiclesWarmRegistered && !warmedArrival && !warm && !warmPending) { warmedArrival = true; startWarm('arrival'); }
+@@ -539,7 +555,10 @@ async function main() {
+     // past the cap the card lifts with builds still running: they finish (sliced) after play starts
+     const preDone = !prebuilt || prebuilt.settled || prebuilt.sinceStart > PREBUILD_CARD_MS;
+     if (prebuilt?.size) castMark(prebuilt.settled ? 'cast-prebuilt' : `cast-prebuild capped at ${PREBUILD_CARD_MS / 1000} s`, preDone);
+-    const ready = lead && castHeads && preDone && ((arrivalWarmed && warmIdle && builds.skipped === 0) || warmCapped); // skipped: the street in view is still being built
++    if (lead && !cardStreet) nearStreet.begin(); // drawn whole from here, so that it is built while the other gates are still shut
++    const ready0 = lead && castHeads && preDone && ((arrivalWarmed && warmIdle && builds.skipped === 0) || warmCapped); // skipped: the street in view is still being built
++    if (!ready0) cardStreet = false; else if (!cardStreet && nearStreet.done()) { cardStreet = true; nearMark('at the card'); }
++    const ready = ready0 && cardStreet;
+     if (!castPollT0) castPollT0 = now;
+     if (ready) { castMark('ready', true); castWarmT0 = 0; } // the next hold (load, respawn) gets its own budget
+     else if (now - castLogT > 5000) {
+@@ -880,6 +899,7 @@ async function main() {
+       const respawnAt = (p: Spot, hours: number) => {
+         if (driving?.driving) { if (driving.car) driving.tryExit(true); else driving.getOut(); } // whatever the car is still doing: a polite exit is refused above a walking pace, and he came round in the street still at the wheel
+         player.teleport(p.x, heightAt(p.x, p.z) + SIDEWALK_H, p.z, p.heading ?? player.heading); orbit.snap(player.pos, p.heading ?? player.heading);
++        player.active = false; // let go again once the street there stands and is drawn (below), as after a load
+         if (hours > 0) advanceClock(hours * 60);
+       };
+       x.g.on('wasted', (e: { lead: string; hospital: Spot & { id?: string }; hoursLost: number; bill?: number; paid?: number; debt?: number; writtenOff?: number; lostCash?: number; ammoLost?: { id: string; qty: number }[]; checkpoint?: boolean; debtTotal?: number }) => {
+@@ -1136,7 +1156,7 @@ async function main() {
+   let hudT = 0, frameCount = 0, drawnFrames = 0, syncT = 0, titleReady = false, titleWarmT0 = 0, titleWarmFrame = 0, titleViewDrawn = false, heldFrames = 0, heldW = 0, heldH = 0;
+   const uiRef: { ui?: Awaited<ReturnType<typeof bootUi>> } = {};
+   const debug = {
+-    frameState: frameState.stats, builds, backend, quality: quality.name, get tier() { return { name: quality.name, why: tier.why, facts, bench: { ...tierBench, samples: tierBench.samples.length }, rung: autoq ? autoq.levels[autoq.level].name : null, passes: gpuPasses?.text() ?? null }; }, seed: runSeed, setLook, get standInSeen() { return standInSeen; }, castReady, postfx, registerWarmup, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, input, RAPIER, sim, get missions() { return missions; }, get shops() { return { doors: doorsOfShops(), spot: shopSpot }; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get host() { return host; }, get orbit() { return orbit; }, get frameGuard() { return guard; }, get contextLost() { return contextLost; }, get randomEvents() { return randomEvents; }, get rest() { return { spot: restSpot, atHome: restAtHome, busy: restBusy, prompt: elevPrompt }; }, worldClock, loadTexture: (base: string, q: 'low' | 'medium' | 'high' | 'ultra' = quality.name as never) => loadTexture(renderer, base, { quality: q }), get uiEvents() { return uiEvents; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, get combatants() { return combatants; }, get gunFx() { return gunFx; }, get carLights() { return carLights; }, get groundItems() { return groundItems; }, storefronts, lampUniforms, lampSpots, shadowWarm, links, nodeBuilds, shadowDepthOnly: shadowDepthOnlyStats, parkedModelW: (vc: string, v: number) => parkedModelW?.(vc, v), windowsNear: (x: number, z: number, r: number) => world.windowsNear(x, z, r), get cutHold() { return cutHold; }, get fly() { return fly; }, get crowd() { return crowd; }, atmosphere, vbGuard, prof, get autoq() { return autoq; }, director, THREE, get saves() { return saves; },
++    frameState: frameState.stats, builds, nearStreet, backend, quality: quality.name, get tier() { return { name: quality.name, why: tier.why, facts, bench: { ...tierBench, samples: tierBench.samples.length }, rung: autoq ? autoq.levels[autoq.level].name : null, passes: gpuPasses?.text() ?? null }; }, seed: runSeed, setLook, get standInSeen() { return standInSeen; }, castReady, postfx, registerWarmup, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, input, RAPIER, sim, get missions() { return missions; }, get shops() { return { doors: doorsOfShops(), spot: shopSpot }; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get host() { return host; }, get orbit() { return orbit; }, get frameGuard() { return guard; }, get contextLost() { return contextLost; }, get randomEvents() { return randomEvents; }, get rest() { return { spot: restSpot, atHome: restAtHome, busy: restBusy, prompt: elevPrompt }; }, worldClock, loadTexture: (base: string, q: 'low' | 'medium' | 'high' | 'ultra' = quality.name as never) => loadTexture(renderer, base, { quality: q }), get uiEvents() { return uiEvents; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, get combatants() { return combatants; }, get gunFx() { return gunFx; }, get carLights() { return carLights; }, get groundItems() { return groundItems; }, storefronts, lampUniforms, lampSpots, shadowWarm, links, nodeBuilds, shadowDepthOnly: shadowDepthOnlyStats, parkedModelW: (vc: string, v: number) => parkedModelW?.(vc, v), windowsNear: (x: number, z: number, r: number) => world.windowsNear(x, z, r), get cutHold() { return cutHold; }, get fly() { return fly; }, get crowd() { return crowd; }, atmosphere, vbGuard, prof, get autoq() { return autoq; }, director, THREE, get saves() { return saves; },
+     /** frames whose picture was drawn to the end: a rig waits for N more after moving the camera, then shoots */
+     get drawnFrames() { return drawnFrames; },
+     get mode() { return mode; }, setMode, companionLog, lines: lineLog, get screen() { return uiRef.ui?.state ?? 'loading'; }, get ui() { return uiRef.ui; },
+@@ -1343,8 +1363,10 @@ async function main() {
+     choiceSet: async (ref) => (missions?.active ? missions.choiceSet(ref) : null),
+     cutsceneCast: (ids) => castBodies.hide(ids),
+     // a cutscene holds its first frame behind black until the world round its camera is drawn (UI, oversight P1)
+-    sceneReady: () => world.idle && links.pending() === 0 && frameCount > 3,
+-    pendingLinks: () => links.pending(),
++    // a scene's first picture (the opening looks down from a roof): also what was left out of the last frame, and every front in the camera's
++    // detailed ring that still shows its plain shell. Each of those weighs more than the few programs the player's cinema lets pass
++    sceneReady: () => world.idle && links.pending() === 0 && builds.skipped === 0 && frameCount > 3 && !world.shellsNear(camera.position.x, camera.position.z, SCENE_M).length,
++    pendingLinks: () => links.pending() + builds.skipped + 11 * world.shellsNear(camera.position.x, camera.position.z, SCENE_M).length,
+     cutsceneSet: (st) => {
+       // cinesim (oversight, UI 715368da): the sim runs through cutscenes; it's told the set once per shot (the corridor's camera
+       // end jumping > 2 m in a frame, or a new anchor), so its clearing of marks and the lens happens on the cut, out of sight
+@@ -1987,17 +2009,23 @@ async function main() {
+     physics.pump(spawnWait ? 8 : 4);
+     // put back on an upstairs floor: held until that floor is built (at most 20 s of play; then he goes to the street door, never through the building)
+     if (floorWait && !player.active) { floorWait.t += dt; const P = player.pos, there = physics.ray(P.x, floorWait.y + 0.9, P.z, 0, -1, 0, 1.6, player.collider) !== null; if (there) floorWait = null; else if (floorWait.t > 20) { console.warn('[retry] no floor where the step began; at street level'); floorWait = null; player.teleport(P.x, heightAt(P.x, P.z) + SIDEWALK_H, P.z, player.heading); placeAt(); } } else floorWait = null;
++    if (cover.frame(player.pos, ui.state)) { nearStreet.end(); nearStreet.begin(); if (!driving?.driving) player.active = false; }
++    if (cover.on) cover.progress(nearStreet.progress());
++    // carried there in a car: nothing holds him, only the picture waits
++    if (cover.on && driving?.driving && ((physics.readyAround(player.pos.x, player.pos.z, world.manifest.chunkSize) && nearStreet.done()) || (streetWait += dt) > 30)) { nearMark('after a jump'); nearStreet.end(); cover.lift(); streetWait = 0; }
+     if (!player.active && !floorWait) {
+-      const ready = physics.readyAround(player.pos.x, player.pos.z, world.manifest.chunkSize);
++      // in play the street is also drawn first (a load, a respawn, a fast trip); in a car it streams in ahead as ever
++      const solid = physics.readyAround(player.pos.x, player.pos.z, world.manifest.chunkSize), wait = ui.state === 'play' && !driving?.driving, ready = solid && (!wait || nearStreet.done()); if (ready && wait) nearMark(cover.on ? 'after a jump' : 'before control');
+       // a chunk that never comes (a lost download) may not hold him for ever; only play counts, not a title on a slow line
+       if (ui.state === 'play' && !driving?.driving) streetWait += dt;
+       const lost = !ready && streetWait > 30; if (lost) console.warn('[player] the street did not load in 30 s; let go without it');
+       if (ready || lost) {
+-        player.active = true;
++        player.active = true; nearStreet.end(); cover.lift();
+         // feet up to knee-deep in the floor (an old save, a teleport to the terrain's height): the controller lifts him 2 mm a step, so put him on it
+         const P = player.pos, d = physics.ray(P.x, P.y + 1, P.z, 0, -1, 0, 1, player.collider), up = d === null ? 0 : 1 - d; if (up > 0.02 && up < 0.5) player.teleport(P.x, P.y + up, P.z, player.heading);
+       }
+-    } else streetWait = 0;
++    } else if (!cover.on) streetWait = 0;
++    if (cover.on && player.active && !driving?.driving) cover.lift(); // let go by someone else: never left in the dark
+     if (player.active && ui.state === 'play') { lossStage = 'play'; loadReport.mark('playable'); } // first frame with control (after any intro cutscene)
+ 
+     if (!playing && ui.state !== 'title' && ui.state !== 'cutscene') {
+@@ -2272,6 +2300,7 @@ async function main() {
+       };
+       leadRoot = body.object;
+       // in play the builds get 4 ms, or 15 % of a frame that is long anyway: a slow machine must not wait in frames
++      links.syncMs = frameBudget(rawDt * 1000, warmHidden());
+       try { shadowWarm.begin(); builds.frame(warmHidden() ? Math.max(12, renderBaseMs) : Math.min(300, Math.max(4, rawDt * 150)), () => frameState.draw(() => { if (linkMode !== 'hidden' || w || warmHidden()) links.run(draw); else draw(); })); drawnFrames++; }
+       finally {
+         shadowWarm.end();
+diff --git a/src/render/asyncLinks.ts b/src/render/asyncLinks.ts
+index 8f69d24d7..3c2ab0b62 100644
+--- a/src/render/asyncLinks.ts
++++ b/src/render/asyncLinks.ts
+@@ -27,6 +27,11 @@ export interface AsyncLinks {
+   pending(): number;
+   /** the point queued links are ordered by (nearest first); pass the main camera's position once, it is read live */
+   setFocus(p: THREE.Vector3): void;
++  /** what a frame may spend on synchronous links (no parallel compile). 6 ms suits a playable frame; behind a card, or where a frame takes a
++   *  second anyway, it is far too little: 80 programs of 14 ms each waited for more than a minute (24 Dec). frameBudget() sets it */
++  syncMs: number;
++  /** pipelines someone waits for (buildBudget.ts `wanted`, for engine/nearStreet.ts): next after the full-screen passes */
++  first: { has(o: object): boolean } | null;
+   stats: { started: number; done: number; queued: number; pending: number; stale: number; syncLinks: number; syncMsMax: number; syncMsTotal: number; slowest: { ms: number; mat: string; obj: string; frag: number }[]; errors: { mat: string; obj: string; msg: string }[]; /** the last 32 links as [ms, material @ object], for probes */ recent: [number, string][]; dropped: number; parallel: boolean | null; mode: 'off' | 'scoped' | 'all'; byMaterial: Record<string, number>; prioritised: number };
+ }
+ 
+@@ -41,6 +46,9 @@ const PARALLEL_PER_FRAME = 12;
+ const SYNC_BUDGET_MS = 6;
+ const STALE_MS = 15_000;
+ 
++/** the share of a frame that links may take: a quarter where nobody sees it, a tenth in play, never under 6 ms nor over 250 (50 in play) */
++export const frameBudget = (frameMs: number, hidden: boolean) => Math.max(SYNC_BUDGET_MS, Math.min(hidden ? 250 : 50, frameMs * (hidden ? 0.25 : 0.1)));
++
+ export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' | 'scoped' | 'all' = 'scoped'): AsyncLinks {
+   const backend = (renderer as unknown as { backend: Backend }).backend;
+   const stats: AsyncLinks['stats'] = { started: 0, done: 0, queued: 0, pending: 0, stale: 0, syncLinks: 0, syncMsMax: 0, syncMsTotal: 0, slowest: [], errors: [], dropped: 0, parallel: null, mode, byMaterial: {}, prioritised: 0, recent: [] };
+@@ -58,6 +66,7 @@ export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' |
+       return count();
+     },
+     setFocus: (p) => { focus = p; },
++    syncMs: SYNC_BUDGET_MS, first: null,
+     stats,
+   };
+   if (mode === 'off' || !backend || typeof backend.createRenderPipeline !== 'function') { stats.mode = 'off'; return links; }
+@@ -147,11 +156,12 @@ export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' |
+     for (let n = 0; o && n < 32; o = o.parent, n++) { const p = o.userData?.linkPriority; if (typeof p === 'number') return p; }
+     return 0;
+   };
+-  const rank = (ro: unknown) => {
++  const rank = (ro: unknown, pl?: object) => {
+     const o = (ro as { object?: THREE.Object3D & { geometry?: THREE.BufferGeometry } }).object;
+     if (!o) return 1e12;
+     // the full-screen passes before everything: without the last of them there is no picture at all (black for 50 frames behind 77 other links)
+     if ((o as { isQuadMesh?: boolean }).isQuadMesh) return -1e12;
++    if (pl && links.first?.has(pl)) return -1e10;
+     const pr = priority(o);
+     if (pr > 0) return -1e6 * pr;
+     if (o.frustumCulled === false) return -1;
+@@ -165,7 +175,7 @@ export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' |
+     return _v.setFromMatrixPosition(o.matrixWorld).distanceTo(focus);
+   };
+   function sortNearestFirst() {
+-    const keyed = queue.map((e, i) => ({ e, i, k: rank(e.ro) }));
++    const keyed = queue.map((e, i) => ({ e, i, k: rank(e.ro, e.pl) }));
+     keyed.sort((a, b) => a.k - b.k || a.i - b.i);
+     for (let i = 0; i < keyed.length; i++) queue[i] = keyed[i].e;
+   }
+@@ -176,7 +186,7 @@ export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' |
+       const t0 = performance.now();
+       if (queue.length > 1) sortNearestFirst();
+       for (let n = 0; queue.length; n++) {
+-        if (parallel() ? n >= PARALLEL_PER_FRAME : n > 0 && performance.now() - t0 >= SYNC_BUDGET_MS) break;
++        if (parallel() ? n >= PARALLEL_PER_FRAME : n > 0 && performance.now() - t0 >= links.syncMs) break;
+         issue(queue.shift()!);
+       }
+     } finally { draining = false; count(); }
+diff --git a/src/render/buildBudget.ts b/src/render/buildBudget.ts
+index d5d234992..6ad959f9f 100644
+--- a/src/render/buildBudget.ts
++++ b/src/render/buildBudget.ts
+@@ -36,10 +36,10 @@ type R = {
+   _bindings?: { get(ro: object): { initialized?: boolean }; delete(ro: object): unknown; deleteForRender(ro: object): void };
+   _nodes: { get(ro: RO): { nodeBuilderState?: unknown }; nodeBuilderCache: Map<unknown, unknown>; getForRenderCacheKey(ro: RO): unknown };
+ };
+-export interface BuildBudget { frame<T>(ms: number, f: () => T): T; /** builds put off in the last frame */ skipped: number; /** the objects the warm pass is drawing now, and how many of their builds were put off (the scene's own backlog must not hold a slice) */ watch: Set<unknown> | null; watchedSkipped: number; stats: { builds: number; deferred: number }; /** has everything under a `userData.whole` root (or a person) linked and been drawn together? */ shown(root: THREE.Object3D): boolean }
++export interface BuildBudget { /** programs a tracked mesh still waits for: asyncLinks.ts takes them first */ wanted: WeakSet<object>; frame<T>(ms: number, f: () => T): T; /** builds put off in the last frame */ skipped: number; /** meshes someone waits for (engine/nearStreet.ts): was each drawn with every program linked in the last picture it was in? */ track?: Map<object, { frame: number; ok: boolean }> | null; /** the objects the warm pass is drawing now, and how many of their builds were put off (the scene's own backlog must not hold a slice) */ watch: Set<unknown> | null; watchedSkipped: number; stats: { builds: number; deferred: number }; /** has everything under a `userData.whole` root (or a person) linked and been drawn together? */ shown(root: THREE.Object3D): boolean }
+ 
+ export function installBuildBudget(renderer: THREE.WebGPURenderer, on = true, now: () => number = () => performance.now(), drawNow: (o: THREE.Object3D) => boolean = () => false, view?: THREE.Camera): BuildBudget {
+-  const r = renderer as unknown as R, api: BuildBudget = { frame: (_ms, f) => f(), skipped: 0, watch: null, watchedSkipped: 0, stats: { builds: 0, deferred: 0 }, shown: () => true };
++  const r = renderer as unknown as R, api: BuildBudget = { frame: (_ms, f) => f(), skipped: 0, watch: null, watchedSkipped: 0, wanted: new WeakSet(), stats: { builds: 0, deferred: 0 }, shown: () => true };
+   if (!on || typeof r._renderObjectDirect !== 'function' || !r._nodes?.nodeBuilderCache || !r._objects) return api;
+   // An object disposed while its build was still put off never took its bindings. three releases them all the same: it
+   // builds the shader to find out which, then counts down the uniform group every object in the pass shares, and at zero
+@@ -89,6 +89,9 @@ export function installBuildBudget(renderer: THREE.WebGPURenderer, on = true, no
+     });
+     return all;
+   };
++  const linkedNow = P ? P.isReady.bind(P) : () => true;
++  /** one material of a tracked mesh, met in the picture */
++  const note = (o: object, ok: boolean) => { const s = api.track?.get(o); if (!s) return; s.ok = ok && (s.frame !== frameNo || s.ok); s.frame = frameNo; };
+   if (P) {
+     const isReady = P.isReady;
+     P.isReady = function (ro) {
+@@ -114,6 +117,13 @@ export function installBuildBudget(renderer: THREE.WebGPURenderer, on = true, no
+     if (sent.length) g.addEventListener('dispose', () => { for (const a of sent) if (A.has(a)) A.delete(a); }); // never built: three has no listener of its own yet
+   };
+   r._renderObjectDirect = function (...a) {
++    if (!api.track?.has(a[0] as object) || !active || (view && a[3] !== view)) return one(a);
++    // built during this call or before it, and its program linked by the end of it (three draws a linked one at once)
++    const ro = () => r._objects.get(a[0], a[1], a[2], a[3], a[4], r._currentRenderContext, a[6], a[7]) as Drawn, before = r._nodes.get(ro()).nodeBuilderState !== undefined;
++    one(a); const now = ro(), ok = linkedNow(now), pl = (now as { pipeline?: object }).pipeline; note(a[0] as object, before && ok);
++    if (!ok && pl) api.wanted.add(pl); // by program, not by mesh: the queue may know it under another block's name
++  };
++  const one = (a: unknown[]) => {
+     const o = a[0] as Hooked; args = a;
+     if (o.geometry && o.onAfterRender !== noAfter) uploadWhole(o.geometry);
+     if (!active || o.isQuadMesh || o.name.startsWith('Background') || drawNow(o)) return direct.apply(r, a);
+diff --git a/src/world/World.ts b/src/world/World.ts
+index 29c0e5ac6..59d1b5b6d 100644
+--- a/src/world/World.ts
++++ b/src/world/World.ts
+@@ -41,6 +41,8 @@ type ChunkState = {
+   full?: boolean;
+   /** a ready shell chunk re-requested from the worker to become full */
+   upgrading?: boolean;
++  /** stands as its plain shell although close, because a hero of its is not installed yet */
++  heroWait?: boolean;
+   /** exteriors heroes cut out of this chunk's lod0: it draws its (uncut) lod1 shell until they are installed */
+   heroCut?: string[];
+ };
+@@ -211,7 +213,7 @@ export class World {
+         // a chunk whose lod0 has heroes cut out keeps its lod1 shell (the building whole) until they are installed: no hole
+         // while a hero's textures load (25-60 s at boot on the flatiron board), none at all if one fails
+         const heroWait = target === 0 && !!c.heroCut?.length && !!this.heroes && c.heroCut.some((id) => !this.heroes!.heroIds.has(id));
+-        this.setLod(c, c.full ? (heroWait ? 1 : target) : target === 0 ? 1 : target);
++        c.heroWait = heroWait; this.setLod(c, c.full ? (heroWait ? 1 : target) : target === 0 ? 1 : target);
+         if (c.props) c.props.visible = d <= this.quality.propsRadius;
+         if (c.detail) for (let q = 0; q < 4; q++) { // quadrant boxes: 100 m, centred +-50 m from the chunk centre
+           const qx = c.cx + (q & 1 ? 50 : -50), qz = c.cz + (q & 2 ? 50 : -50);
+@@ -259,6 +261,18 @@ export class World {
+     return { ready, total };
+   }
+ 
++  /** What within r of (x,z) still shows a plain shell in place of what is wanted: 'a block' whose full version is on its way, and heroes by id that
++   *  are being built or wait for their programs. A shell counts as drawn, so a gate that asks only about drawn meshes lets it through. */
++  shellsNear(x: number, z: number, r: number): string[] {
++    const S = this.manifest.chunkSize, out = new Set<string>();
++    for (const c of this.chunks.values()) {
++      if (c.status !== 'ready' || Math.hypot(Math.max(Math.abs(x - c.cx) - S / 2, 0), Math.max(Math.abs(z - c.cz) - S / 2, 0)) > r) continue;
++      if (c.upgrading && !c.full) out.add('a block');
++      if (c.heroWait && c.full && this.heroes) for (const id of c.heroCut ?? []) if (!this.heroes.heroIds.has(id)) out.add(id);
++    }
++    return [...out];
++  }
++
+   private pump() {
+     for (let round = 0; round < World.IN_FLIGHT; round++) for (let k = 0; k < this.workers.length && this.queue.length; k++) {
+       if (this.busy[k] > round) continue;
+diff --git a/tests/asyncLinks.test.ts b/tests/asyncLinks.test.ts
+index 4d73f2f45..9786319cf 100644
+--- a/tests/asyncLinks.test.ts
++++ b/tests/asyncLinks.test.ts
+@@ -1,7 +1,7 @@
+ import { test } from 'node:test';
+ import assert from 'node:assert/strict';
+ import * as THREE from 'three/webgpu';
+-import { installAsyncLinks } from '../src/render/asyncLinks';
++import { frameBudget, installAsyncLinks } from '../src/render/asyncLinks';
+ 
+ // A fake backend: records the order pipelines are issued in.
+ function rig() {
+@@ -25,3 +25,13 @@ test('asyncLinks: nearest first; linkPriority on an ancestor goes ahead of every
+   assert.deepEqual(issued, ['post', 'heroHead', 'near', 'mid', 'far'], 'the full-screen pass first: without it there is no picture');
+   assert.equal(links.stats.prioritised, 1);
+ });
++
++test('asyncLinks: a program somebody waits for goes before trees and traffic that are never culled, whoever queued it', () => {
++  const { issued, links, backend, mesh } = rig(), road = {}, ros = [mesh('trees', 40), mesh('people', 30), mesh('otherBlock', 400), mesh('post', 0)].map((object, i) => ({ object, pipeline: i === 2 ? road : {} }));
++  ros[0].object.frustumCulled = false; ros[1].object.userData.linkPriority = 1; Object.assign(ros[3].object, { isQuadMesh: true }); links.first = new WeakSet([road]);
++  links.run(() => { for (const ro of ros) backend.createRenderPipeline(ro, null); }); links.run(() => undefined);
++  assert.deepEqual(issued, ['post', 'otherBlock', 'people', 'trees']);
++});
++test('asyncLinks: links get a share of the frame, more where nobody sees it', () => {
++  assert.equal(frameBudget(16, false), 6); assert.equal(frameBudget(1000, false), 50); assert.equal(frameBudget(16, true), 6); assert.equal(frameBudget(400, true), 100); assert.equal(frameBudget(5000, true), 250);
++});
+diff --git a/tests/jumpCover.test.ts b/tests/jumpCover.test.ts
+new file mode 100644
+index 000000000..3de3a0953
+--- /dev/null
++++ b/tests/jumpCover.test.ts
+@@ -0,0 +1,31 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { JumpCover } from '../src/engine/jumpCover';
++
++const rig = (enabled = true) => {
++  const c = new Set<string>(), v = { classList: { add: (k: string) => void c.add(k), remove: (k: string) => void c.delete(k), contains: (k: string) => c.has(k) }, style: { transition: '' }, innerHTML: '' };
++  return { v, up: () => c.has('on'), ui: (on: boolean) => { if (on) c.add('on'); else c.delete('on'); }, cover: new JumpCover(() => v, enabled, () => ({ hour: '8:15 P.M.', place: 'Bway <& 33rd' })) };
++};
++test('walking and driving never go black; a jump does at once, until it is lifted', () => {
++  const { v, up, cover } = rig(); for (let x = 0; x < 300; x += 3) assert.equal(cover.frame({ x, z: 0 }, 'play'), false);
++  assert.equal(cover.frame({ x: 900, z: 40 }, 'play'), true); assert.ok(up() && cover.on); assert.equal(v.style.transition, 'none'); assert.match(v.innerHTML, /8:15 P\.M\..*Bway &#60;&#38; 33rd.*vl-rule/); assert.ok(v.classList.contains('card'), 'a sign of life');
++  assert.equal(cover.frame({ x: 900, z: 40 }, 'play'), false, 'once a jump'); cover.lift(); assert.ok(!up() && !cover.on && !v.classList.contains('card')); assert.equal(v.style.transition, '');
++});
++test('a save loaded from the pause menu is judged when play goes on', () => {
++  const { up, cover } = rig(); cover.frame({ x: 0, z: 0 }, 'play'); cover.frame({ x: 0, z: 0 }, 'paused'); assert.equal(cover.frame({ x: 700, z: 0 }, 'paused'), false); assert.equal(up(), false);
++  assert.equal(cover.frame({ x: 700, z: 0 }, 'play'), true); assert.ok(up());
++});
++test('a cutscene covers its own cuts', () => {
++  const { up, cover } = rig(); cover.frame({ x: 0, z: 0 }, 'play'); cover.frame({ x: 800, z: 0 }, 'cutscene'); assert.equal(cover.frame({ x: 801, z: 0 }, 'play'), false); assert.equal(up(), false);
++});
++test("out of the title: UI's card stays UI's; a save from the list, which has none, is covered", () => {
++  const a = rig(); a.cover.frame({ x: 0, z: 0 }, 'title'); a.ui(true); assert.equal(a.cover.frame({ x: 0, z: 0 }, 'play'), false); a.cover.lift(); assert.ok(a.up(), 'not ours to lift');
++  const b = rig(); b.cover.frame({ x: 0, z: 0 }, 'title'); assert.equal(b.cover.frame({ x: 5, z: 0 }, 'play'), true);
++});
++test('?jumpcover=0', () => { const { up, cover } = rig(false); cover.frame({ x: 0, z: 0 }, 'play'); assert.equal(cover.frame({ x: 900, z: 0 }, 'play'), false); assert.equal(up(), false); });
++test('the card names the corner he arrived at, once that is known', () => {
++  let place = 'E 23rd St'; const parts: Record<string, { style: { transform: string }; textContent: string }> = Object.fromEntries(['.vl-hour', '.vl-place', '.vl-rule i'].map((q) => [q, { style: { transform: '' }, textContent: '' }]));
++  const { v } = rig(), cover = new JumpCover(() => Object.assign(v, { querySelector: (q: string) => parts[q] }), true, () => ({ hour: '8:15 P.M.', place }));
++  cover.frame({ x: 0, z: 0 }, 'play'); cover.frame({ x: 900, z: 0 }, 'play'); cover.progress(0.5); assert.equal(parts['.vl-place'].textContent, 'E 23rd St'); place = 'W 34th St'; cover.progress(0.6);
++  assert.equal(parts['.vl-place'].textContent, 'W 34th St'); assert.equal(parts['.vl-rule i'].style.transform, 'scaleX(0.600)');
++});
+diff --git a/tests/nearStreet.test.ts b/tests/nearStreet.test.ts
+new file mode 100644
+index 000000000..2bae64529
+--- /dev/null
++++ b/tests/nearStreet.test.ts
+@@ -0,0 +1,50 @@
++/** Nobody is let go over a half-drawn street: what counts as near, drawn whichever way the camera looks, a cap, and everything put back. */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import * as THREE from 'three/webgpu';
++import { HOLD_MS, NearStreet, streetLine, type Track } from '../src/engine/nearStreet';
++import { installBuildBudget } from '../src/render/buildBudget';
++
++const rig = (holdMs?: number, coming?: () => string[]) => {
++  let t = 1000; const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(), budget: { track?: Track | null } = {}, people: THREE.Object3D[] = [];
++  const mesh = (name: string, x: number, size = 2) => { const m = new THREE.Mesh(new THREE.BoxGeometry(size, 1, 1)); m.name = name; m.position.x = x; scene.add(m); m.updateMatrixWorld(true); return m; };
++  const near = new NearStreet({ scene, camera, budget, at: () => ({ x: 0, z: 0 }), people: () => people, now: () => t, holdMs, coming });
++  return { scene, budget, people, mesh, near, wait: (ms: number) => { t += ms; }, draw: (...ms: THREE.Object3D[]) => { for (const m of ms) { const s = budget.track?.get(m); if (s) s.ok = true; } } };
++};
++test('the street within 60 m holds; far, hidden, empty and other things do not', () => {
++  const r = rig(), road = r.mesh('ground', 10), front = r.mesh('ext_brick', 59), wide = r.mesh('buildings', 150, 200), far = r.mesh('ext_stone', 200), cat = r.mesh('cat', 1), off = r.mesh('plugs', 5), none = r.mesh('props', 5);
++  off.visible = false; none.geometry.setDrawRange(0, 0);
++  assert.equal(r.near.done(), false); assert.deepEqual(r.near.missing().sort(), ['buildings', 'ext_brick', 'ground']);
++  assert.ok([road, front, wide].every((m) => !m.frustumCulled)); assert.ok([far, cat].every((m) => m.frustumCulled));
++  r.draw(road, front); assert.equal(r.near.done(), false); r.draw(wide); assert.equal(r.near.done(), true);
++  assert.ok([road, front, wide].every((m) => m.frustumCulled)); assert.equal(r.budget.track, null); assert.equal(r.near.last.capped, false); assert.equal(r.near.last.meshes, 3); assert.equal(r.near.last.drawn, 3);
++});
++test('the hold ends after 5 s at most and names what was missing; the time counts from when the other gates open', () => {
++  const r = rig(), road = r.mesh('ground', 0); r.mesh('ext_iron', 3); r.near.begin(); r.wait(20_000); assert.equal(r.near.done(), false); r.draw(road);
++  r.wait(HOLD_MS - 1); assert.equal(r.near.done(), false); r.wait(1); assert.equal(r.near.done(), true); assert.deepEqual(r.near.last.missing, ['ext_iron']); assert.equal(r.near.last.capped, true); assert.ok(r.near.last.drawn < r.near.last.meshes); assert.match(streetLine('at the card', r.near.last, { nearLeft: 2, queued: 98, done: 5 }), /^\[near street\] at the card: \d+ of \d+ meshes .*missing ext_iron.*2 of the nearest still to come, 5 of 98/); assert.equal(r.near.last.heldMs, HOLD_MS);
++  assert.equal(r.near.done(), false, 'the next trip gets its own 5 s');
++});
++test('what arrives meanwhile is waited for too', () => {
++  const r = rig(), road = r.mesh('ground', 0); r.near.begin(); r.draw(road); r.wait(300); const hero = r.mesh('ext_glass', 8);
++  assert.equal(r.near.done(), false); r.draw(hero); assert.equal(r.near.done(), true);
++});
++test('blocks that have not arrived are waited for, though nothing of theirs is on the list', () => {
++  let left = ['blocks still loading', 'lm.flatiron']; const r = rig(undefined, () => left), road = r.mesh('ground', 0); r.near.begin(); r.draw(road); assert.equal(r.near.done(), false); assert.deepEqual(r.near.missing(), left);
++  left = []; assert.equal(r.near.done(), true);
++});
++test('hidden people are drawn meanwhile and hidden again, unless they went on stage', () => {
++  const r = rig(), who = ['character:char.mayhew', 'character:char.rita'].map((n) => { const g = new THREE.Group(); g.name = n; g.add(new THREE.Mesh(new THREE.BoxGeometry())); g.visible = false; r.scene.add(g); r.people.push(g); return g; });
++  assert.equal(r.near.done(), false); assert.deepEqual(r.near.missing(), who.map((g) => g.name)); assert.ok(who.every((g) => g.visible));
++  r.draw(who[0].children[0], who[1].children[0]); r.near.stillHidden = (o) => o !== who[1]; assert.equal(r.near.done(), true); assert.deepEqual(who.map((g) => g.visible), [false, true]);
++});
++test('?nearhold=0 never holds and touches nothing', () => { const r = rig(0), road = r.mesh('ground', 0); assert.equal(r.near.done(), true); assert.ok(road.frustumCulled); assert.equal(r.budget.track, undefined); });
++test('the build budget says when every material of a mesh is built and linked', () => {
++  const built = new Set<unknown>(), linked = new Set<unknown>(), mesh = new THREE.Mesh(new THREE.BoxGeometry()); let t = 0;
++  const r = { _currentRenderContext: {}, _objects: { get: (o: object, material: string) => ({ object: o, material, camera: null }) }, _pipelines: { isReady: (ro: { material: string }) => linked.has(ro.material) },
++    _nodes: { nodeBuilderCache: new Map(), get: (ro: { material: string }) => ({ nodeBuilderState: built.has(ro.material) ? {} : undefined }), getForRenderCacheKey: (ro: { material: string }) => ro.material },
++    _renderObjectDirect: (_: object, m: string) => { if (!built.has(m)) { t += 10; built.add(m); } }, _handleObjectFunction: null as unknown };
++  r._handleObjectFunction = r._renderObjectDirect;
++  const b = installBuildBudget(r as unknown as THREE.WebGPURenderer, true, () => t); const track: Track = b.track = new Map([[mesh, { frame: -1, ok: false }]]);
++  const frame = () => { b.frame(4, () => { for (const m of ['brick', 'glass']) (r._handleObjectFunction as (o: object, m: string) => void)(mesh, m); }); return track.get(mesh)!.ok; };
++  assert.equal(frame(), false); linked.add('brick'); assert.equal(frame(), false); assert.equal(frame(), false, 'glass is built, not linked'); linked.add('glass'); assert.equal(frame(), true);
++});
+diff --git a/tests/shellsNear.test.ts b/tests/shellsNear.test.ts
+new file mode 100644
+index 000000000..cba47b486
+--- /dev/null
++++ b/tests/shellsNear.test.ts
+@@ -0,0 +1,12 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { World } from '../src/world/World';
++
++test('what still shows its plain shell nearby: a block on its way to full, a hero not installed; not what is far, or not wanted yet', () => {
++  const chunk = (cx: number, o: object) => ({ key: `${cx}`, cx, cz: 0, status: 'ready', full: true, ...o });
++  const w = Object.create(World.prototype) as World; Object.assign(w, { manifest: { chunkSize: 200 }, heroes: { heroIds: new Set(['lm.done']) }, chunks: new Map(Object.entries({
++    a: chunk(0, { heroWait: true, heroCut: ['lm.done', 'lm.flatiron'] }), b: chunk(200, { full: false, upgrading: true }), far: chunk(800, { heroWait: true, heroCut: ['lm.far'] }), unasked: chunk(-200, { heroWait: false, heroCut: ['lm.later'] }), coming: chunk(0, { status: 'loading' }),
++  })) });
++  assert.deepEqual(w.shellsNear(50, 0, 60).sort(), ['a block', 'lm.flatiron']); assert.deepEqual(w.shellsNear(0, 0, 60), ['lm.flatiron']);
++  (w.heroes!.heroIds as Set<string>).add('lm.flatiron'); assert.deepEqual(w.shellsNear(0, 0, 60), []);
++});

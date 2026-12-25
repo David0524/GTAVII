@@ -200,6 +200,7 @@
       "side": "nw_corner",
       "invented": true,
       "kind": "cafe",
+      "interior": "interior.kafeneio",
       "discovery": {
         "via": [
           "tip"
@@ -252,7 +253,7 @@
       "id": "loc.arden_hotel",
       "name": "Hotel Arden (and its lobby bar)",
       "at": "W 39th St & 8th Ave",
-      "side": "ne_corner",
+      "side": "sw_corner",
       "invented": true,
       "kind": "sro",
       "discovery": {
@@ -268,7 +269,7 @@
     {
       "id": "loc.eighth_ave_cafeteria",
       "name": "Royal Cafeteria",
-      "at": "8th Ave & W 40th St",
+      "at": "8th Ave & W 41st St",
       "side": "west",
       "invented": true,
       "kind": "diner",
@@ -311,6 +312,7 @@
       "side": "se_corner",
       "invented": true,
       "kind": "shop",
+      "interior": "interior.lucky_quarter",
       "discovery": {
         "via": [
           "sight"
@@ -432,6 +434,7 @@
       "side": "south",
       "invented": true,
       "kind": "shop",
+      "interior": "interior.seoul_star",
       "discovery": {
         "via": [
           "mission"

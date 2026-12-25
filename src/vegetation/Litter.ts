@@ -18,6 +18,7 @@
 import * as THREE from 'three/webgpu';
 import { vec3, texture, attribute, vec4, float, smoothstep, positionWorld, cameraPosition, length, normalize, cameraViewMatrix, uv, sqrt, max, dot, positionLocal, mix, step, cross } from 'three/tsl';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
+import { soak } from './wet';
 import { applyLampLight } from '../render/lampLight';
 import type { QualityName } from '../render/textureTiers';
 
@@ -25,7 +26,7 @@ const CELL = 0.5; // one atlas cell = 0.5 m of ground
 const WIND = new THREE.Vector2(0.8, 0.6).normalize(); // prevailing summer wind: drifts pile on the lee side of posts
 const FADE: Record<QualityName, number> = { ultra: 90, high: 75, medium: 60, low: 45 };
 const DENSITY: Record<QualityName, number> = { ultra: 1, high: 1, medium: 0.75, low: 0.35 };
-const CELL_M = 64; // culling cell
+const CELL_M = 128; // culling cell (64 m made 12 draws in the park for 7k triangles)
 
 // deterministic per-rail random (mulberry32)
 const mul = (a: number) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -41,7 +42,7 @@ export class LitterDrift {
   private t = 0;
   constructor(private quality: QualityName) { this.root.name = 'vegetation:litter'; }
 
-  build(rails: number[][], tex: { albedo: THREE.Texture; nr: THREE.Texture }, lawnAt?: (x: number, z: number) => boolean, roadSides?: Uint8Array, edges: number[][] = [], pits: { x: number; z: number; state: string }[] = []) {
+  build(rails: number[][], tex: { albedo: THREE.Texture; nr: THREE.Texture }, lawnAt?: (x: number, z: number) => boolean, roadSides?: Uint8Array, edges: number[][] = [], pits: { x: number; z: number; state: string }[] = [], hedges: number[][] = []) {
     const buckets: Record<Kind, number[][]> = { drift: [], debris: [], speck: [], scrap: [], card: [], paper: [] };
     const dens = DENSITY[this.quality];
     rails.forEach(([ax, az, bx, bz], k) => {
@@ -111,6 +112,16 @@ export class LitterDrift {
       if (dens > 0.4) { put('speck', 1.8, 1, 1.6); put('scrap', 0.9, 0.9, 1.3); }
     }
 
+    // what the wind and the park's visitors leave in the foot of a hedge nobody rakes
+    for (const [ax, az, bx, bz] of hedges) {
+      const L = Math.hypot(bx - ax, bz - az), dx = (bx - ax) / L, dz = (bz - az) / L;
+      for (let s = 0.4; s < L; s += 0.55) for (const [kind, p, size] of [['paper', 0.3, 1], ['card', 0.13, 1], ['debris', 0.8, 1], ['scrap', dens > 0.4 ? 0.3 : 0, 0.9], ['speck', dens > 0.4 ? 0.3 : 0, 1]] as [Kind, number, number][]) {
+        if (pr() > p * dens) continue;
+        const t = (pr() < 0.5 ? -1 : 1) * (0.45 + pr() * pr() * 1.1), u = s + (pr() - 0.5) * 0.5, px = ax + dx * u - dz * t, pz = az + dz * u + dx * t;
+        buckets[kind].push([px, heightAt(px, pz) + CURB_HEIGHT + 0.05, pz, size * (0.85 + pr() * 0.3), pr() * Math.PI * 2, pr()]);
+      }
+    }
+
     type Buf = { pos: number[]; uvs: number[]; nrm: number[]; tan: number[]; ctr: number[]; idx: number[] };
     const low = this.quality === 'low';
     const bufs = new Map<string, Buf>();
@@ -156,7 +167,7 @@ export class LitterDrift {
     mat.normalNode = normalize(cameraViewMatrix.mul(vec4(nw, 0)).xyz);
     mat.roughnessNode = nr.b;
     // dead leaves and card in the atlas are ~0.07 linear, darker than real dry leaves (dark clumps, like droppings; x1.9 read as pale stones); paper is right
-    mat.colorNode = a.rgb.mul(mix(float(1.35), float(1), smoothstep(0.12, 0.26, dot(a.rgb, vec3(0.2126, 0.7152, 0.0722)))));
+    mat.colorNode = a.rgb.mul(mix(float(1.35), float(1), smoothstep(0.12, 0.26, dot(a.rgb, vec3(0.2126, 0.7152, 0.0722))))).mul(soak(0.6)); // paper and dead leaves drink
     const R = FADE[this.quality];
     mat.opacityNode = a.a.mul(smoothstep(R, R * 0.7, length(positionWorld.sub(cameraPosition))));
     if (this.quality === 'low') {

@@ -23,14 +23,16 @@
       "id": "o2",
       "type": "dialogue",
       "text": "She pays ten a week. To whom?",
-      "script": "dlg.side_cart_racket_1"
+      "script": "dlg.side_cart_racket_1",
+      "place": "W 23rd St & 8th Ave"
     },
     {
       "id": "o3",
       "type": "follow",
       "text": "Follow the collector down Eighth",
       "target": "npc.stickup_man",
-      "keepWithinM": 60
+      "keepWithinM": 60,
+      "to": "W 26th St & 8th Ave"
     },
     {
       "id": "o4",
@@ -43,14 +45,16 @@
           "count": 2
         }
       ],
-      "nonLethalAllowed": true
+      "nonLethalAllowed": true,
+      "place": "W 26th St & 8th Ave"
     },
     {
       "id": "o5",
       "type": "dialogue",
-      "text": "The collector has a face you know",
+      "text": "Question the collector",
       "script": "dlg.side_cart_racket_2",
-      "requireNoHeat": true
+      "requireNoHeat": true,
+      "place": "W 26th St & 8th Ave"
     },
     {
       "id": "o6",
@@ -63,7 +67,8 @@
       "id": "o7",
       "type": "dialogue",
       "text": "Tell her. Or don't.",
-      "script": "dlg.side_cart_racket_3"
+      "script": "dlg.side_cart_racket_3",
+      "place": "W 23rd St & 8th Ave"
     }
   ],
   "fail": [],
