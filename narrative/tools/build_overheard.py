@@ -178,7 +178,7 @@ X2 = [
    ("evening_commuter", "wry", "No. They just missed it.")], {"dateRange": ["1974-07-04", "1974-07-14"]}),
  ("tower_first_night", "W 31st St & Broadway", ["20:30", "01:00"], "The first evening the Empire State's floodlights are on again: two people from the hotels stop on the sidewalk and look up.",
   [("sro_resident", "quiet", "Look at that. They turned her back on."),
-   ("evening_commuter", "surprised", "Huh. I'd quit looking up.")], {"dateRange": ["1974-07-03", "1974-07-03"]}),
+   ("evening_commuter", "surprised", "Huh. I'd quit looking up.")], {"dateRange": ["1974-07-03", "1974-07-03"], "once": True}),
  ("tower_watchman", "W 33rd St & 5th Ave", NIGHT, "In the weeks after July 3: a watchman and an office cleaner under the lit tower.",
   [("night_watchman", "wry", "First night they lit it, the pigeons on seventy-two filed a complaint."),
    ("office_cleaner", "dry", "I do seventy-two. They were sleeping fine before.")], {"dateRange": ["1974-07-05", "1974-08-31"]}),
@@ -263,7 +263,7 @@ for key, at, when, ctx, lines, opt in X:
     d = {"id": f"dlg.amb_street_{key}", "context": ctx, "channel": "ambient", "priority": "ambient", "lines": out}
     (C / "dialogue" / f"amb_street_{key}.json").write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n")
     t = {"id": f"trigger.street_{key}", "volume": {"at": at, "radius": 12},
-         "when": {"flags": opt.get("flags", []), "time": when, "weather": opt.get("weather", ["clear", "overcast"]), **({"dateRange": opt["dateRange"]} if "dateRange" in opt else {})}, "once": False,
+         "when": {"flags": opt.get("flags", []), "time": when, "weather": opt.get("weather", ["clear", "overcast"]), **({"dateRange": opt["dateRange"]} if "dateRange" in opt else {})}, "once": opt.get("once", False),  # a day the calendar waits on (July 3, August 7) can repeat: once per game
          "cooldownMin": 720, "do": [{"type": "overhear", "script": f"dlg.amb_street_{key}", "at": at, "radius": 12, "falloff": "soft"}]}
     (C / "triggers" / f"street_{key}.json").write_text(json.dumps(t, ensure_ascii=False, indent=2) + "\n")
 print(f"overheard: {len(X)} exchanges, {sum(len(x[4]) for x in X)} lines")

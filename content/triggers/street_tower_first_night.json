@@ -19,7 +19,7 @@
       "1974-07-03"
     ]
   },
-  "once": false,
+  "once": true,
   "cooldownMin": 720,
   "do": [
     {
