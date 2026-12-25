@@ -9,6 +9,7 @@
 | `npx tsx tools/research/grew.ts` | Buildings that were raised after 1989, with the height before (`GREW.md`). `lot.ts` shows the same per block. |
 | `npx tsx tools/research/game_fronts.ts <area> > f.json`, then `python3 tools/research/compare_built.py <area>=f.json` | Built fronts against the records, worst first (run the first on the branch to be judged; then look at every photograph) |
 | `npx tsx tools/research/game_view.ts <dist> <views.json> <outDir>` | Pictures of the running game from the spot of a reference photograph; the eastern spots are in `views_east.json`, the results in `IN_GAME.md` (about three minutes a view; build the branch first with `npx vite build`). |
+| `python3 tools/research/walls.py <out.json> [--west=<folder>] [<area>=<fronts.json> ...]` | Wall family (white, tan, gray, red, brown, glass ...) of every recorded building against what the game draws (`WALLS.md`, `WALLS.json`). Needs `data/raw/research/model.json`: { id: style } of `gameBuildings()`. |
 | `python3 tools/research/oldnyc.py <x> <z>`, `commons.py find "..."`, `color.py` | Library photographs of 1900 to 1945 near a point; present-day photographs; wall color as a ratio to a known surface. |
 
 ## What to know before trusting it
