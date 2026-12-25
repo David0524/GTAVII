@@ -1439,7 +1439,7 @@
         },
         {
           "who": "char.yiannis_doukas",
-          "spot": "beside her with the lantern",
+          "slot": "beside_eleni",
           "pose": "stand",
           "faces": "player"
         }

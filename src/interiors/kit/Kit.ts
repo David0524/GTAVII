@@ -840,7 +840,9 @@ export class Kit {
           const s = (k + 0.5) * run, yy = y0 + (k + 1) * rh;
           this.box(rx + dirX * s - 0.015, yy, rz + dirZ * s - 0.015, rx + dirX * s + 0.015, yy + 0.86 - 0.5 * rh, rz + dirZ * s + 0.015, M.paintDarkGreen, { occlude: false, ...(this.low ? { faces: F.ALL & ~(F.PY | F.NY) } : {}) });   // Low: ends hidden by tread and rail
         }
-        this.addCol({ c: [x + dirX * L / 2 + px * (side ? w : 0), y0 + rise / 2 + 0.5, z + dirZ * L / 2 + pz * (side ? w : 0)], h: [0.03, 0.5, len / 2], yaw, pitch });
+        // the box leans with the flight, so its top corner stood 0.3 m out past the foot, into the way round the rail (the Corwin's cellar, M19): cut off there
+        const cut = 0.5 * rise / len, up = cut * rise / L;
+        this.addCol({ c: [x + dirX * (L + cut) / 2 + px * (side ? w : 0), y0 + (rise + up) / 2 + 0.5, z + dirZ * (L + cut) / 2 + pz * (side ? w : 0)], h: [0.03, 0.5, (len - Math.hypot(cut, up)) / 2], yaw, pitch });
       }
     }
     return { L, n, rh };
