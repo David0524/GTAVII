@@ -135,6 +135,12 @@ module.exports = function legs({ p, ev, sleep, gameT, tap, draw, stopped = null,
       let act = null; for (let i = 0; i < 8 && act !== 'door'; i++) { act = await ev(() => window.__T74.gameplay.g.contextAction()?.kind ?? null); if (act !== 'door') await sleep(500); }
       const label = await ev(() => window.__T74.gameplay.g.contextAction()?.label ?? null); await tap('KeyE'); for (let i = 0; i < 16 && !(await where()).in; i++) await sleep(500);
       if (!(await where()).in) { const inn = await ev((id) => window.__T74.interiors.streetDoors(id)[0] ?? null, parent); if (inn) await walkTo({ x: inn.x, z: inn.z }, { radius: 0.6, budget: 25, run: false, route: false }); }
+      // no prompt the first time (somebody in the doorway, a leaf still opening): a few steps back and at it again, as anybody would
+      for (let again = 0; again < 2 && !(await where()).in; again++) {
+        const P = await where(), back = { x: P.x + (P.x - door.x || 0.5) * 2, z: P.z + (P.z - door.z || 0.5) * 2 }; await walkTo(back, { radius: 1, budget: 10, run: false, route: false }); await walkTo(door, { radius: 0.8, budget: 30, run: false, route: false });
+        let a2 = null; for (let i = 0; i < 10 && a2?.kind !== 'door'; i++) { a2 = await ev(() => { const c = window.__T74.gameplay.g.contextAction(); return c ? { kind: c.kind, label: c.label } : null; }); if (a2?.kind !== 'door') await sleep(500); }
+        console.log(`  the door again: ${JSON.stringify(a2)} ${JSON.stringify(await where())}`); if (a2?.kind !== 'door') continue; await tap('KeyE'); for (let i = 0; i < 16 && !(await where()).in; i++) await sleep(500);
+      }
       // no door at all: an open stair down from the sidewalk (Herald Square, set 4). He walks on by himself
       if (!(await where()).in && label === null) { for (let i = 0; i < 20 && !(await roomPoint(ref)); i++) await sleep(1000); const q = await roomPoint(ref), g = q && await onFoot(q); if (g && !g.__err) { const w = await walkTo(g, { radius: 1.5, budget: 120, run: false, route: false, stop: () => inRoom(ref) }); path += w.path ?? 0; } }
       if (!(await where()).in) return { ok: false, why: `the door ("${label}") did not let him in`, path }; note += `in by the door ("${label}"); `;
