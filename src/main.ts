@@ -1849,7 +1849,7 @@ async function main() {
       clock: () => ({ minutes: worldClock.minutes, date: worldClock.date, weather: worldClock.weather }), setClock: (c) => { worldClock.date = c.date; worldClock.minutes = c.minutes; },
       state: () => narrativeState as never,
       setObjective: (o) => { objective = o; },
-      groundY: (x, z) => heightAt(x, z),
+      groundY: (x, z) => heightAt(x, z), sidewalk: (x, z) => sim?.sidewalkSpot(x, z, 12) ?? null,
       // one wallet (gameplay request 16): mission pay goes to gameplay's inventory, which every shop/bribe spends
       money: () => gp?.g.inv.ensure(party.activeId).money ?? 0,
       payLead,

@@ -35,6 +35,8 @@ export interface MissionGlueDeps {
   player: () => { x: number; z: number; lead: string; inCar: boolean; interior: string | null; vehicleId?: string | null };
   /** ground height at a world point (combat-objective anchors) */
   groundY?: (x: number, z: number) => number;
+  /** the nearest spot on a sidewalk (sim) */
+  sidewalk?: (x: number, z: number) => { x: number; z: number } | null;
   clock: () => { minutes: number; date: string; weather?: string }; setClock?: MissionHost['setClock'];
   state: () => NarrativeState;
   setObjective: (o: { text: string; target?: { x: number; z: number; label?: string }; mission?: string; hint?: string; teach?: string[] } | null) => void;
@@ -92,6 +94,15 @@ interface HorseApi {
 let horseBound = false, sys: 'herd' | 'soothe' | 'lead' | null = null;
 
 /** every dialogue script a mission names anywhere in its definition (dlg.<id>, with or without #line) */
+/** Men who wait for him at the very corner he arrives at stood in him, irons in their hands: 84 of health in five seconds (M10, Sixth & 38th). They come from
+ *  `OFF_HIM` m away: the other side of the corner, on the sidewalk where there is one at that distance. */
+export function offHim(p: { x: number; z: number }, at: { x: number; z: number }, sidewalk?: (x: number, z: number) => { x: number; z: number } | null): { x: number; z: number } {
+  const far = (q: { x: number; z: number }) => Math.hypot(q.x - p.x, q.z - p.z); if (far(at) >= OFF_HIM) return at;
+  const a0 = far(at) > 0.5 ? Math.atan2(at.x - p.x, at.z - p.z) : 0; let best: { x: number; z: number } | null = null, off = Infinity;
+  for (let k = 0; k < 12; k++) { const a = a0 + (k % 2 ? -1 : 1) * Math.ceil(k / 2) * Math.PI / 6, q = { x: p.x + Math.sin(a) * (OFF_HIM + 1.5), z: p.z + Math.cos(a) * (OFF_HIM + 1.5) }, w = sidewalk?.(q.x, q.z); if (w && far(w) >= OFF_HIM && far(w) < OFF_HIM * 2) { const c = far(w) + k * 0.3; if (c < off) { off = c; best = w; } } }
+  return best ?? { x: p.x + Math.sin(a0) * OFF_HIM, z: p.z + Math.cos(a0) * OFF_HIM };
+}
+const OFF_HIM = 8;
 export function dialogueIds(m: unknown): string[] {
   const out = new Set<string>();
   const walk = (v: unknown) => {
@@ -170,7 +181,8 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
     combatBegin: (o, at) => {
       const g = d.gameplay() as unknown as { beginCombatObjective?(o: unknown, a: [number, number, number], yaw?: number, exact?: boolean): string | null } | null;
       if (!g?.beginCombatObjective) return false;
-      const p = d.player(), ax = at?.x ?? p.x, az = at?.z ?? p.z;
+      const p = d.player(); if (at && at.y === undefined && !p.interior && o.mode !== 'takedown') at = offHim(p, at, d.sidewalk);
+      const ax = at?.x ?? p.x, az = at?.z ?? p.z;
       const yaw = at ? Math.atan2(-(p.x - ax), -(p.z - az)) : 0; // engine heading: forward = (-sin h, -cos h)
       return g.beginCombatObjective(o, [ax, at?.y ?? d.groundY?.(ax, az) ?? 0, az], yaw, at?.y !== undefined) !== null;
     },
