@@ -36,3 +36,6 @@ export const cardTex = (cv: HTMLCanvasElement, anisotropy = 4, name = ''): THREE
 
 /** the slots drawn on emitter pages (letters glow, the ground stays dark) */
 export const isLitSign = (art?: string) => !!art && /\.litsign(_|$)/.test(art);
+
+/** the plates the game letters itself (artCards.slatCardTexture draws on them) */
+export const BLANK_PLATES = ['int.gc.gate_plate_blank', 'int.gc.slat_blank', 'int.gc.slat_time_blank', 'int.gc.slat_track_blank'];
