@@ -1,7 +1,7 @@
 /**
  * Do people get the light they should? The light on six faces of a small thing (up, down, four sides) at points where nobody stands on a baked surface: the shipped
  * volume, read as the game reads it, against a brute-force path trace of the same scene (8 bounces, no surfels, no probes). (oversight, 2026-12-24: grey balls)
- *   npx tsx tools/gi/ballTruth.mts [--time 12:00] [--at "-10,1.6,0;62,1.2,-92"] [--paths 6000] [--night] [--dir 1,0,0] [--surfaces 80]      (y above the ground)
+ *   npx tsx tools/gi/ballTruth.mts [--time 12:00] [--at "-10,1.6,0;62,1.2,-92"] [--paths 6000] [--night] [--dir 1,0,0] [--surfaces 80 [--list]]      (y above the ground)
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -74,6 +74,7 @@ if (arg('surfaces', '')) {
     fillBoxes(src, placeAt(H[0], H[2]), { sky: night ? [0, 0, 0] : skyE, fill: [0, 0, 0], ground: [0, 0, 0], sun: night ? [0, 0, 0] : sunE, minutes: min, lamps: night ? 170 / 520 : 0, shops: night ? 2 : 0 } as never, tex);
     const P = H.map((v, c) => v + m[c] * 0.02), [a, b] = truth(P, m), g = Y(sampleBox(tex, BOXES.near, H[0] + m[0] * 0.55, up + m[1] * 0.55, H[2] + m[2] * 0.55, m)), roof = tr.closest(P[0] + m[0] * 0.05, P[1] + 0.02, P[2] + m[2] * 0.05, 0, 1, 0, 1e9) >= 0 && tr.t < 5; n++;
     (rows[`${m[1] > 0.7 ? 'ground, steps' : m[1] < -0.7 ? 'undersides' : 'upright'}, ${roof ? 'under a roof' : 'in the open'}`] ??= []).push([a + b, g]);
+    if (process.argv.includes('--list') && (g > 1.7 * (a + b) || g < 0.6 * (a + b)) && Math.abs(g - a - b) > (night ? 0.01 : 0.03)) console.log(`  ${H.map((v) => v.toFixed(2)).join(', ')}  ${up.toFixed(2)} m up, facing ${m.map((v) => v.toFixed(1)).join()}: trace ${(a + b).toFixed(3)}, game ${g.toFixed(3)}, roof ${roof ? tr.t.toFixed(1) : '-'}`);
   }
   console.log(`\n${arg('time', '12:00')}: light at ${n} random places people see, path trace against what the game reads`);
   for (const [k, v] of Object.entries(rows).sort()) { const q = v.map(([t, g]) => g / Math.max(t, 1e-3)).sort((c, d) => c - d), at = (s: number) => `${Math.round((q[Math.min(q.length - 1, Math.floor(q.length * s))] - 1) * 100)}%`, sum = (i: 0 | 1) => v.reduce((t, c) => t + c[i], 0) / v.length; console.log(`  ${k.padEnd(28)} ${String(v.length).padStart(3)}   trace ${sum(0).toFixed(3)}   game ${sum(1).toFixed(3)}   ${Math.round((sum(1) / sum(0) - 1) * 100)}%   each: a tenth below ${at(0.1)}, half below ${at(0.5)}, a tenth above ${at(0.9)}`); }
