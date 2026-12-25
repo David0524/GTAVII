@@ -1,0 +1,163 @@
+{
+  "id": "barks.door_calls",
+  "core": false,
+  "note": "Doormen and barkers outside adult movie houses (house: movie) and go-go bars (house: gogo), 42nd Street and Times Square. context pass: called to people walking by. refused: to somebody who keeps walking. Said to anybody, so no line guesses who the passer-by is. Nothing sexual. One call every 12 to 20 seconds per door.",
+  "lines": [
+    {
+      "context": "pass",
+      "house": "movie",
+      "emotion": "calling",
+      "text": "Air-conditioned, folks! You'll remember the air-conditioning!"
+    },
+    {
+      "context": "pass",
+      "house": "movie",
+      "emotion": "calling",
+      "text": "Show starts now! It always starts now!"
+    },
+    {
+      "context": "pass",
+      "house": "movie",
+      "emotion": "calling",
+      "text": "Three dollars! Stay till they wake you!"
+    },
+    {
+      "context": "pass",
+      "house": "movie",
+      "emotion": "calling",
+      "text": "Continuous from ten! Like the pigeons!"
+    },
+    {
+      "context": "pass",
+      "house": "movie",
+      "emotion": "calling",
+      "text": "Adults only! That's you! Congratulations!"
+    },
+    {
+      "context": "pass",
+      "house": "movie",
+      "emotion": "calling",
+      "text": "Best seat in town! It reclines! It's broken!"
+    },
+    {
+      "context": "pass",
+      "house": "movie",
+      "emotion": "calling",
+      "text": "New picture! New to us!"
+    },
+    {
+      "context": "pass",
+      "house": "movie",
+      "emotion": "calling",
+      "text": "Nobody knows you here! I don't know me here!"
+    },
+    {
+      "context": "pass",
+      "house": "movie",
+      "emotion": "calling",
+      "text": "Two pictures, one price, no plot! Step in!"
+    },
+    {
+      "context": "pass",
+      "house": "movie",
+      "emotion": "calling",
+      "text": "Seventy degrees inside! Seventy! Ask anybody!"
+    },
+    {
+      "context": "pass",
+      "house": "gogo",
+      "emotion": "calling",
+      "text": "No cover! No cover! It's the drinks that cover it!"
+    },
+    {
+      "context": "pass",
+      "house": "gogo",
+      "emotion": "calling",
+      "text": "They dance, you sit! That's the whole arrangement!"
+    },
+    {
+      "context": "pass",
+      "house": "gogo",
+      "emotion": "calling",
+      "text": "Two-drink minimum! The second one's worse!"
+    },
+    {
+      "context": "pass",
+      "house": "gogo",
+      "emotion": "calling",
+      "text": "Come in out of the heat! Bring your manners!"
+    },
+    {
+      "context": "pass",
+      "house": "gogo",
+      "emotion": "calling",
+      "text": "Cold beer! Warm band! It's a jukebox!"
+    },
+    {
+      "context": "pass",
+      "house": "gogo",
+      "emotion": "calling",
+      "text": "Dancing till four! I'm standing till four!"
+    },
+    {
+      "context": "pass",
+      "house": "gogo",
+      "emotion": "calling",
+      "text": "You look thirsty! Everybody on this block looks thirsty!"
+    },
+    {
+      "context": "pass",
+      "house": "gogo",
+      "emotion": "calling",
+      "text": "Hands on your glass, eyes up, everybody goes home happy!"
+    },
+    {
+      "context": "refused",
+      "house": "movie",
+      "emotion": "dry",
+      "text": "Okay. The heat's free."
+    },
+    {
+      "context": "refused",
+      "house": "movie",
+      "emotion": "dry",
+      "text": "You'll be back. It's going to rain."
+    },
+    {
+      "context": "refused",
+      "house": "movie",
+      "emotion": "dry",
+      "text": "Fine. I've seen it. You're not missing the plot."
+    },
+    {
+      "context": "refused",
+      "house": "movie",
+      "emotion": "dry",
+      "text": "Smart. Buy a sandwich."
+    },
+    {
+      "context": "refused",
+      "house": "gogo",
+      "emotion": "dry",
+      "text": "Good. Go home. Call your mother."
+    },
+    {
+      "context": "refused",
+      "house": "gogo",
+      "emotion": "dry",
+      "text": "No hard feelings. I say it four hundred times a night."
+    },
+    {
+      "context": "refused",
+      "house": "gogo",
+      "emotion": "dry",
+      "text": "You walk like you've got somewhere to be. Must be nice."
+    },
+    {
+      "context": "refused",
+      "house": "gogo",
+      "emotion": "dry",
+      "text": "One in fifty comes in. You're the other forty-nine."
+    }
+  ]
+}

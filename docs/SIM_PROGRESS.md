@@ -3040,3 +3040,15 @@ Fifth Avenue has ten fixed carts now: coffee and rolls 6:00-11:00 at W 28th, 30t
 - Where two streets start on top of each other behind a junction (Broadway and Fifth past 24th), a car standing across both starts now stops traffic on both.
 
 **vs GTA V / VI / RDR2** (from memory, not looked up): GTA V's Vinewood Boulevard at night has groups and queues, but they don't move up and go in. Ours do. What we still lack beside it: people of the place doing their jobs at the doors, which comes next (content/strip_hours.json).
+
+## Eighth Avenue and Times Square's corner by the hour (25 Dec, late)
+
+`src/sim/strip.ts`, from narrative's content/strip_hours.json (the rows with `step: 1`; our own schedule, not a source):
+- On Eighth from W 37th to 42nd St women stand in twos, talk, and stroll a few steps now and then: about eight of them at 21:30 on High, four on Low, fewer in the rain. After closing they walk toward the Royal Cafeteria at W 41st. One pair by the Arden at midday; nobody at 7:00.
+- Doormen at every second movie house on 42nd and at a go-go bar, and a barker, call to people going by (`pedGreets`, pool `barks.door_calls`, `house` movie or gogo, every 12 to 20 s). One man with handbills, two plainclothes cops at the curb, a man who sweeps before dawn.
+- Everyone is 25 or older and dressed for the street; nothing sexual is shown. Shots or a blow drive them off; the place is taken again later.
+- Not built: the sweeps, cashiers, the man on the ladder, sailors, dancers, Marcus.
+
+Test: `npx tsx tools/sim/strip.ts` (seven places and hours, four minutes each).
+
+**vs GTA V / VI / RDR2** (from memory): RDR2's Saint-Denis has people with a post and an hour; now this street does too. Still missing beside it: they don't yet talk back when the player speaks to one of them.
