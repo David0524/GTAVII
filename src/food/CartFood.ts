@@ -48,7 +48,7 @@ export class CartFood {
       let nearer = 0; for (const q of this.carts.values()) if (q.d < c.d) nearer++;
       if (!c.set) {
         if (c.d > LOAD || nearer >= CARTS || c.pause > 0) continue; this.relight(c);
-        const set = c.set = new FoodSet(CART_FOOD[c.prop], () => c.light, this.o); set.object.name = 'cart_food'; set.object.matrixAutoUpdate = false; if ((c.pane = caseOf(c.prop))) set.object.add(c.pane); this.scene.add(set.object);
+        const set = c.set = new FoodSet(CART_FOOD[c.prop], () => c.light, { ...this.o, outdoors: true }); set.object.name = 'cart_food'; set.object.matrixAutoUpdate = false; if ((c.pane = caseOf(c.prop))) set.object.add(c.pane); this.scene.add(set.object);
         set.ready.catch((err) => { console.warn('[food]', c.prop, err); if (c.set === set) { this.drop(c); c.pause = 20; } });
       } else if (c.d > DROP || nearer >= CARTS + 1) { this.drop(c); continue; }
       if ((c.age += dt) > 0.4) this.relight(c);

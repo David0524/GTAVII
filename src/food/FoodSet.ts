@@ -37,7 +37,7 @@ export class FoodSet {
   private mesh: THREE.Mesh | null = null; private shade: THREE.Mesh | null = null; private steps: number[]; private table = lightTable(); private dish: Dish[] = []; private sheet = ''; private gone = false; private lightAge = 1; private eye = new THREE.Vector3(); private tmp = new THREE.Vector3();
   ready: Promise<void>;
   /** `light` answers for a point in this set's own frame, in that frame's directions */
-  constructor(readonly placed: readonly Placed[], private light: (x: number, y: number, z: number) => DishLight | null, private o: { low?: boolean; /** in a hand: no shade on a table */ held?: boolean } = {}) {
+  constructor(readonly placed: readonly Placed[], private light: (x: number, y: number, z: number) => DishLight | null, private o: { low?: boolean; /** in a hand: no shade on a table */ held?: boolean; /** under the sky: the sun stays where the street's shadows say it is */ outdoors?: boolean } = {}) {
     if (placed.length > LIGHT_ROWS) throw new Error('food: too many dishes in one set'); this.object.name = 'food'; this.steps = placed.map(() => -1); this.ready = this.load();
   }
   private async load() {
@@ -47,7 +47,7 @@ export class FoodSet {
     this.dish = got; this.mesh = new THREE.Mesh(new THREE.BufferGeometry(), foodMaterial(tex, this.table, this.o)); this.mesh.name = 'food'; this.mesh.visible = false; this.mesh.matrixAutoUpdate = false; this.object.add(this.mesh, this.shade = shadows(this.placed, got)); this.shade.visible = false; this.readLight();
   }
   /** where the eaters of this table sit, seen from the plates: near zero when they sit all round; in a hand there is none */
-  private get eater(): [number, number] { const n = this.o.held ? 0 : 1 / Math.max(1, this.placed.length); return [this.placed.reduce((q, p) => q + Math.sin(p.yaw) * n, 0), this.placed.reduce((q, p) => q + Math.cos(p.yaw) * n, 0)]; }
+  private get eater(): [number, number] { const n = this.o.held || this.o.outdoors ? 0 : 1 / Math.max(1, this.placed.length); return [this.placed.reduce((q, p) => q + Math.sin(p.yaw) * n, 0), this.placed.reduce((q, p) => q + Math.cos(p.yaw) * n, 0)]; }
   private readLight() {
     const d = this.table.image.data as Float32Array; let ok = false;
     this.placed.forEach((p, i) => { const l = this.light(p.x, p.y + 0.12, p.z); if (!l) return; ok = true; const q = sideLight(shapeLight(l), this.eater), w = this.tmp.set(q.dir[0], q.dir[1], q.dir[2]).transformDirection(this.object.matrixWorld); [q.fillUp, q.fillDown, q.key, [w.x, w.y, w.z]].forEach((c, k) => d.set([c[0], c[1], c[2], 1], (i * 4 + k) * 4)); }); if (ok) { this.table.needsUpdate = true; this.leanShade(d); }
