@@ -30,5 +30,19 @@ def shop1():
     save(b*(1-m[...,None])+np.array([255,190,20.])*s*m[...,None],'out/shop1c.png')
 def mini1():
     b=L('out/mini1.png'); a=np.clip((b[...,0]-b[...,2]-35)/40,0,1)*np.clip((b[...,0]-190)/30,0,1); a=gaussian_filter(a,.6)[...,None]; save(b*(1-a)+np.array([255,190,20.])*a,'out/mini1c.png')
+def ground_dist(cam):
+    import json; c=json.load(open(cam)); V=np.array(c['view']).reshape(4,4).T; P=np.array(c['proj']).reshape(4,4).T; yy,xx=np.mgrid[0:1080,0:1920]
+    d=np.dstack([((xx+.5)/960-1)/P[0,0],(1-(yy+.5)/540)/P[1,1],-np.ones(xx.shape)])@V[:3,:3]   # rows of the view's rotation turn camera rays into world rays
+    dy=d[...,1]; t=np.where(dy<-1e-4,(c['p'][1]+.05)/np.maximum(-dy,1e-4),1e4); return t*np.hypot(d[...,0],d[...,2]), c['p'][0]+t*d[...,0], c['p'][2]+t*d[...,2]
+def paint(base,a,road,x,z,near=0,far=0,dist=None):
+    'old road paint: the asphalt shows through where wheels and years have been. base: picture with the test shape; road: the bare road where known'
+    rng=np.random.default_rng(4); N=1024; n=rng.normal(size=(N,N)); f1=gaussian_filter(n,1.1,mode='wrap'); f1/=f1.std(); f2=gaussian_filter(n[::-1],7,mode='wrap'); f2/=f2.std()
+    ix=(x*22).astype(int)%N; iz=(z*22).astype(int)%N; g=f1[iz,ix]*.55+f2[iz,ix]*.75; fade_n=np.clip(1.25-(dist if dist is not None else 30)/90.,.15,1)
+    wear=np.clip((g*fade_n-.75)/.55,0,1)*.8; lum=road.mean(-1); loc=lum/np.maximum(gaussian_filter(lum,9),1); lit=np.clip(gaussian_filter(lum,14)/105,.42,1.05)
+    k=(1-wear)*a
+    if dist is not None and far: k=k*np.clip((dist-near)/(far-near),0,1)
+    k=(k*.94)[...,None]; col=np.array([250,184,24.])*(lit*np.clip(loc,.72,1.15))[...,None]; return road*(1-k)+col*k
+def hud1w():
+    p=L('p1/hud.png'); b=L('p1/hud_mline.png'); a=pink(b,p); d,x,z=ground_dist('p1/hud_cam.json'); print('distance on the line',np.percentile(d[a>.5],[2,20,50,80])); out=paint(b,a,p,x,z,9,24,d); m=(a>0)[...,None]; save(np.where(m,out,p),'out/hud1w_bg.png')
 if __name__=='__main__':
     for n in sys.argv[1:]: globals()[n]()

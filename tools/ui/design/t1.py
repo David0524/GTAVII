@@ -9,7 +9,7 @@ fill=b.copy(); m=a>0
 from scipy.ndimage import binary_dilation, gaussian_filter
 mm=binary_dilation(m,iterations=3)
 rng=np.random.default_rng(1)
-for x in range(960,1920):
+for x in range(0,1920):
     ys=np.where(mm[:,x])[0]
     if not len(ys): continue
     runs=np.split(ys,np.where(np.diff(ys)>1)[0]+1)
@@ -20,8 +20,8 @@ cut=1010; w=np.clip((X-cut)/1.0,0,1)[...,None]   # hard hand-over, hidden under 
 keep=a[...,None]*(1-w)
 Y=np.array([255.,190,20])
 unk=np.where(mm[...,None],fill,b)
-light=gaussian_filter(b.mean(-1),25); L=np.clip(.86+.0*light,0,1)[...,None]
-out=unk*(1-keep)+Y*keep*1.0
+import comp
+yy,xx=np.mgrid[0:1080,0:1920]; out=comp.paint(b,keep[...,0],unk,xx/34.+yy/60.,yy/13.,dist=np.full(xx.shape,34.))
 Image.fromarray(np.clip(out,0,255).astype('uint8')).save('out/title1_bg.png')
 # where is the line at the hand-over?
 for x in (940,980,1000,1010,1050): ys=np.where(a[:,x]>.5)[0]; print(x,ys.min(),ys.max())

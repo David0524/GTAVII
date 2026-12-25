@@ -13,7 +13,18 @@ in the counter that loops round the plate you are choosing. Everything in Manhat
 Each lead could have their own color, since the subtitles already do that: Teddy gold, Delphine coral, Nick blue.
 
 **Weakness.** It needs discipline. If it also marks timers, warnings and tips it turns into decoration. Yellow is also the color of cabs and road paint,
-so in a chase the line on the street must step back. A long list (settings, saves) needs a calm version, which is not drawn yet.
+so in a chase the line on the street must step back. Long lists need the calm version drawn in the second round.
+
+**Second round** (the owner has not chosen yet; this only fills gaps in the likely one): [line2_board.jpg](line2_board.jpg).
+- **On the road** the line is old paint: asphalt, patches and the manhole show through, cars and people cover it, and it fades out between 24 and 9 m from the camera.
+  In a chase or a fight it is gone.
+- **Calm lists:** in settings the groups are stops and the rows are words and values with space between them. In saves every save is a stop on the summer.
+- **A fight:** little of the loop is left, the injuries stand in words beside it, and the police are a second, red line coming in from the other side with five stops and the game's
+  own words ("radio cars"). There are no stars: the game decided against them (`GameHud.ts`), and they are another game's sign.
+- **Phone:** the line runs round the dial of a payphone. Names, numbers and what you can say come from `content/ui/phone.json`.
+- **Controller:** the button letters replace the keys, and LB and RB move along the stops. PlayStation signs are not drawn.
+- **Size:** nothing under 24 px at 1080p, which is 16 px on a Steam Deck. Checked as a picture 1280 wide, not on a Deck.
+- **Samples:** the fight uses the same calm street picture, because no frame of a fight was taken. Save times and rounds are made up.
 
 ## 2. Lights On
 **Idea.** The interface is made of the city's own light. The menu is a theater marquee and the line you are on is the one that is lit. Health is a ring of bulbs
@@ -41,9 +52,9 @@ the letters it could belong to a good magazine rather than to this game. On the 
 - **New words that narrative has to approve:** "Hold: mouth off", "Back of a TV repair", "Coffee" and "0.4 mi up Broadway" are put together from existing texts.
 - **All at once:** the play screens show health, money and the hour together so that all can be judged. In the game health appears only when hurt and money only when it changes
   (`docs/ui/SCREENS.md`).
-- **Steam Deck:** at 1280 wide everything is two thirds the size. The smaller texts (20 to 24 px here) come out at 13 to 16 px, and the legal line at 11. They have to grow in the chosen direction.
-  The boards have not been looked at on a Deck.
-- **Not shown yet:** controller and touch, the phone layout, reduced motion, long lists.
+- **Steam Deck:** at 1280 wide everything is two thirds the size. The smaller texts (20 to 24 px here) come out at 13 to 16 px, and the legal line at 11. The second round
+  of The Line fixes this; directions 2 and 3 still have it.
+- **Not shown yet:** touch, reduced motion, PlayStation signs; for 2 and 3 also controller and long lists.
 
 ## Lettering
 All free licenses. League Spartan, Gloock, Galada and League Gothic are OFL; the reading text is TeX Gyre Heros, already in the game (GUST license).
