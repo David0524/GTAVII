@@ -17,7 +17,7 @@
 import type { BuildingSpec, FacadeTools, Hole } from '../facade';
 import { frame, type Kit, type MatKey } from '../kit';
 import { letters } from '../props';
-import { farOnly } from '../farKit'; import { BRONZE, METAL as POLISH, ceilingLight, frieze, marbleSide, medal } from './doorway'; import { STEEL as NICKEL, drum as turning, hall } from './lobby'; import { noRelief } from './windows';
+import { farOnly } from '../farKit'; import { BRONZE, METAL as POLISH, band, ceilingLight, granite, graniteSide, lattice, reeded } from './doorway'; import { CLEAR } from './fifth277'; import { STEEL as NICKEL, drum as turning, hall } from './lobby'; import { noRelief } from './windows';
 
 type P2 = [number, number]; type V3 = [number, number, number]; type Lod = 0 | 1 | 2;
 type Side = 'E' | 'W' | 'N' | 'S';
@@ -262,35 +262,38 @@ function eagle(c: number, y: number) {
 /** an entrance bay: stone surround standing proud, a tall window in three, doors, and on the side streets a metal canopy */
 function entrance(a: number, b: number, main: boolean) {
   const c = (a + b) / 2, hw = main ? 3.1 : 2.75, P = main ? 0.45 : 0.25, y1 = main ? 16.2 : 16.0, lo = main ? 5.9 : 6.6, F = paveAt(c - 1.5, c + 1.5);
-  const hole = { s0: c - hw, s1: c + hw, y0: lo, y1, arch: false }, rise = (main ? 4.3 : 3.6) - Math.min(0, F);
+  const hole = { s0: c - hw, s1: c + hw, y0: lo, y1, arch: false }, rise = (main ? 2.95 : 3.6) - Math.min(0, F);
   // the wall behind and the surround
   paint(null, 0.95); const door = { s0: c - hw, s1: c + hw, y0: -1.2, y1: rise + F, arch: false }, at = { s0: c - 1.75, s1: c + 1.75, y0: A0, y1: A1, arch: false };
   if (L === 2) { for (const [p, q, u, v] of [[a, c - hw, -1.2, TOP], [c + hw, b, -1.2, TOP], [c - hw, c + hw, rise + F, lo], [c - hw, c + hw, y1, A0], [c - hw, at.s0, A0, A1], [at.s1, c + hw, A0, A1], [c - hw, c + hw, A1, TOP]] as [number, number, number, number][]) K.wall(LIME, p, q, u, v); }
   else { T.wallWithHoles(K, LIME, a, b, -1.2, 5.6, [door]); T.wallWithHoles(K, LIME, a, b, 5.6, 17.3, [hole]); noRelief(K, () => T.wallWithHoles(K, LIME, a, b, 17.3, TOP, [at])); }
-  tall(hole, 0.5, 3, 3); tall(at, 0.35, 2, 1);
+  if (main && L < 2) { granite(K, c - hw, c + hw, rise + F, 5.25, 0.03, 3); granite(K, c - hw, c + hw, 5.62, lo, 0.03, 3); for (let i = 0, n = L ? 31 : 62; i < n; i++) { const w = (2 * hw) / n, x = c - hw + i * w; granite(K, x + w * 0.2, x + w * 0.8, 5.25, 5.62, 0.075); granite(K, x, x + w, 5.25, 5.62, 0.01); } // (black granite under the tall window, a row of short flutes in it)
+    paint(null, 0.55); K.poly(LIME, [[c - hw, lo, 0], [c - hw, lo, -0.4], [c - hw, y1, -0.4], [c - hw, y1, 0]], [1, 0, 0]); K.poly(LIME, [[c + hw, lo, -0.4], [c + hw, lo, 0], [c + hw, y1, 0], [c + hw, y1, -0.4]], [-1, 0, 0]); K.poly(LIME, [[c - hw, y1, 0], [c - hw, y1, -0.4], [c + hw, y1, -0.4], [c + hw, y1, 0]], [0, -1, 0]); granite(K, c - hw, c + hw, lo - 0.02, lo + 0.02, 0.03); K.poly('roofkit', [[c - hw, lo + 0.01, -0.4], [c - hw, lo + 0.01, 0.03], [c + hw, lo + 0.01, 0.03], [c + hw, lo + 0.01, -0.4]], [0, 1, 0], 0.1); lattice(K, c - hw, c + hw, lo, y1, -0.4, (p, q, u, v, d) => pane(p, q, u, v, d, rnd() < 0.1, rnd())); K.resetState(0.95); }
+  else tall(hole, 0.5, 3, 3);
+  tall(at, 0.35, 2, 1);
   if (L < 2) {
-    for (const q of [-1, 1]) { const x = c + q * (hw + (main ? 0.95 : 0.6)), w = main ? 1.5 : 0.9; paint(null, 0.98); K.box(LIME, x - w / 2, x + w / 2, -1.2, main ? 17.6 : 17.2, 0, P, ['back', 'bottom'], 1, 0.8); for (const r of [-0.27, 0, 0.27]) K.box(LIME, x + r * w - 0.09, x + r * w + 0.09, 1.2, main ? 17.0 : 16.6, P, P + 0.09, ['back'], 1, 0.75); if (main) eagle(x, 17.6); }
+    for (const q of [-1, 1]) { const x = c + q * (hw + (main ? 0.96 : 0.6)), w = main ? 1.86 : 0.9; if (main) { granite(K, q < 0 ? a : c + hw, q < 0 ? c - hw : b, -1.2, 5.95, 0.025); reeded(K, x, w, 5.95, 17.6, 0.5, L === 0); K.resetState(0.98); eagle(x, 17.6); continue; } paint(null, 0.98); K.box(LIME, x - w / 2, x + w / 2, -1.2, main ? 17.6 : 17.2, 0, P, ['back', 'bottom'], 1, 0.8); for (const r of [-0.27, 0, 0.27]) K.box(LIME, x + r * w - 0.09, x + r * w + 0.09, 1.2, main ? 17.0 : 16.6, P, P + 0.09, ['back'], 1, 0.75); if (main) eagle(x, 17.6); }
   }
   if (main && L < 2) { paint([0.33, 0.25, 0.12], 1); letters(K, 'roofkit', 'EMPIRE STATE', c, 21.15, 0, 0.92, 0.07, L, 0.22); }
   const dy = rise, f0 = K.f; K.f = { ...f0, oy: f0.oy + F }; // from here down everything stands on the pavement in front of the door
   // the doors, set back: two in the middle, a revolving door each side, light behind them
-  const D = L === 2 ? 0 : -1.5, room = (s0: number, s1: number, u: number, v: number, d: number) => { K.rgb = T.shopRGB(true, main ? 0.42 : 0.17, hw, 13, dy); K.uvMap = (s, y) => [s - c, y]; K.wall(main && L < 2 ? 'clearglass' : 'shopglass', s0, s1, u, v, d); K.rgb = null; K.uvMap = null; };
+  const D = L === 2 ? 0 : main ? -1.15 : -1.5, room = (s0: number, s1: number, u: number, v: number, d: number) => { K.rgb = T.shopRGB(true, main ? 0.42 : 0.17, hw, 13, dy); if (main && L < 2) K.rgb[0] += CLEAR; K.uvMap = (s, y) => [s - c, y]; K.wall(main && L < 2 ? 'clearglass' : 'shopglass', s0, s1, u, v, d); K.rgb = null; K.uvMap = null; };
   room(c - hw, c + hw, 0.04, dy, D); if (main && L < 2) { hall(K, c, D - 0.03, true); K.resetState(0.93); }
   if (L === 2) { paint(GRANITE); K.wall('roofkit', c - hw, c + hw, -1.2, 0.04, 0); }
   else {
-    const MARB: V3 = [0.24, 0.24, 0.24]; if (main) { marbleSide(K, c - hw, 1, D, dy, 3); marbleSide(K, c + hw, -1, D, dy, 11); } else { paint(MARB, 0.8);
+    const MARB: V3 = [0.24, 0.24, 0.24]; if (main) { graniteSide(K, c - hw, 1, D, dy); graniteSide(K, c + hw, -1, D, dy); band(K, c - hw - 0.22, c + hw + 0.22, 2.72, 3.4, 0.1); paint([0.66, 0.66, 0.64], 1); const g = (x: number, P: P2[]) => { for (let i = 0; i + 1 < P.length; i++) K.bar('roofkit', [c + x + P[i][0] * 0.19, 2.91 + P[i][1] * 0.3, 0.19], [c + x + P[i + 1][0] * 0.19, 2.91 + P[i + 1][1] * 0.3, 0.19], 0.045); }; g(-0.36, [[0, 1], [1, 1], [0.42, 0.58], [0.9, 0.45], [0.95, 0.2], [0.6, 0], [0, 0.08]]); g(-0.09, [[1, 1], [0.12, 1], [0.05, 0.55], [0.7, 0.6], [1, 0.32], [0.75, 0.02], [0, 0.06]]); g(0.18, [[0.5, 1], [0.95, 0.75], [0.95, 0.25], [0.5, 0], [0.05, 0.25], [0.05, 0.75], [0.5, 1]]); // (the house number, cut from bar)
+      } else { paint(MARB, 0.8);
     K.poly('roofkit', [[c - hw, -0.1, 0], [c - hw, -0.1, D], [c - hw, dy, D], [c - hw, dy, 0]], [1, 0, 0]); K.poly('roofkit', [[c + hw, -0.1, D], [c + hw, -0.1, 0], [c + hw, dy, 0], [c + hw, dy, D]], [-1, 0, 0]); } paint([0.55, 0.52, 0.45], 0.8); K.poly('roofkit', [[c - hw, dy, 0], [c - hw, dy, D], [c + hw, dy, D], [c + hw, dy, 0]], [0, -1, 0]);
     paint([0.24, 0.23, 0.22], 0.7); K.poly('roofkit', [[c - hw, 0.03, 0.3], [c + hw, 0.03, 0.3], [c + hw, 0.03, D], [c - hw, 0.03, D]], [0, 1, 0]); K.box('roofkit', c - hw, c + hw, -1.2, 0.03, 0, 0.3, ['back', 'bottom', 'top']);
     // two doors in the middle, a revolving door each side of them; metal panels over the heads, round medals on them, glass above
     const r = main ? 0.98 : 0.84, xc = main ? 2.02 : 1.82, M = main ? BRONZE : NICKEL, B: MatKey = main ? POLISH : 'roofkit', wing = c - 0.94, F0 = L === 0; for (const q of [-1, 1]) turning(K, T, c + q * xc, D, r, B, M, F0, 0.3 + ((c * 7 + q * 3 + 100) % 10) / 14);
     paint(M, 1); for (const [p, q] of [[-hw, -xc - r - 0.02], [-xc + r + 0.02, -0.98], [0.98, xc - r - 0.02], [xc + r + 0.02, hw]]) if (q > p) K.box(B, c + p, c + q, 0.03, 2.62, D, D + 0.1, ['back']);
-    K.box(B, c - hw, c + hw, 2.62, 2.72, D, D + 0.14, ['back']); paint(M, 0.75); K.wall('roofkit', c - hw, c + hw, 2.72, 3.42, D + 0.05); paint(M, 1.5); if (!main) for (let i = 0; i < 5; i++) for (let x = -hw + 0.02; x < hw - 0.1; x += F0 ? 0.28 : 0.56) { const w = F0 ? 0.28 : 0.56, y = 2.78 + i * 0.125; for (const [u, v] of [[0, 0.05], [w / 2, -0.05]]) K.poly('roofkit', [[c + x + u, y - v + 0.05, D + 0.056], [c + Math.min(hw, x + u + w / 2), y + v + 0.05, D + 0.056], [c + Math.min(hw, x + u + w / 2), y + v + 0.08, D + 0.056], [c + x + u, y - v + 0.08, D + 0.056]], [0, 0, 1]); }
-    if (main) { frieze(K, c - hw, c + hw, 2.74, 3.4, D + 0.052); medal(K, c - xc, 3.07, D + 0.075, 0.38, 'electricity', F0); medal(K, c, 3.07, D + 0.075, 0.38, 'masonry', F0); medal(K, c + xc, 3.07, D + 0.075, 0.38, 'heating', F0); }
-    paint(M, 1); K.box(B, c - hw, c + hw, 3.42, 3.52, D, D + 0.14, ['back']); for (const x of [-hw + 0.04, -hw / 3, hw / 3, hw - 0.04]) K.box(B, c + x - 0.04, c + x + 0.04, 3.52, dy, D, D + 0.08, ['back']);
+    K.box(B, c - hw, c + hw, 2.62, main ? 2.95 : 2.72, D, D + 0.14, ['back']); if (!main) { paint(M, 0.75); K.wall('roofkit', c - hw, c + hw, 2.72, 3.42, D + 0.05); paint(M, 1.5); for (let i = 0; i < 5; i++) for (let x = -hw + 0.02; x < hw - 0.1; x += F0 ? 0.28 : 0.56) { const w = F0 ? 0.28 : 0.56, y = 2.78 + i * 0.125; for (const [u, v] of [[0, 0.05], [w / 2, -0.05]]) K.poly('roofkit', [[c + x + u, y - v + 0.05, D + 0.056], [c + Math.min(hw, x + u + w / 2), y + v + 0.05, D + 0.056], [c + Math.min(hw, x + u + w / 2), y + v + 0.08, D + 0.056], [c + x + u, y - v + 0.08, D + 0.056]], [0, 0, 1]); }
+    paint(M, 1); K.box(B, c - hw, c + hw, 3.42, 3.52, D, D + 0.14, ['back']); for (const x of [-hw + 0.04, -hw / 3, hw / 3, hw - 0.04]) K.box(B, c + x - 0.04, c + x + 0.04, 3.52, dy, D, D + 0.08, ['back']); }
     for (const q of [0, 1]) { const a = wing + q * 0.94, b = a + 0.94; paint(M, 1); for (const [p, w] of [[a + 0.01, 0.1], [b - 0.11, 0.1]]) K.box(B, p, p + w, 0.05, 2.6, D + 0.01, D + 0.07, ['back']); K.box(B, a + 0.11, b - 0.11, 0.05, 0.4, D + 0.01, D + 0.07, ['back']); K.box(B, a + 0.11, b - 0.11, 2.44, 2.6, D + 0.01, D + 0.07, ['back']); paint(M, 0.55); K.box(B, a + 0.11, b - 0.11, 0.05, 0.3, D + 0.07, D + 0.078, ['back']);
       const h = q ? a + 0.17 : b - 0.17; paint([0.5, 0.36, 0.16], 1.1); K.bar(B, [h, 0.95, D + 0.14], [h, 1.55, D + 0.14], 0.04); for (const y of [1.0, 1.5]) K.bar(B, [h, y, D + 0.06], [h, y, D + 0.14], 0.03); }
     paint([0.42, 0.33, 0.18], 0.95); K.box('roofkit', wing, wing + 1.88, 0.03, 0.045, D - 0.02, D + 0.22, ['back', 'bottom']); paint([0.3, 0.28, 0.25], 0.9); K.poly('roofkit', [[wing + 0.25, 0.034, D + 1.3], [wing + 1.63, 0.034, D + 1.3], [wing + 1.5, 0.034, D + 0.25], [wing + 0.38, 0.034, D + 0.25]], [0, 1, 0]);
-    if (main) ceilingLight(K, c, dy, D / 2, 1.5, 0.34); else { paint([1, 0.82, 0.55]); K.box('globe', c - 0.7, c + 0.7, dy - 0.05, dy, D * 0.7, D * 0.3, ['top']); } // the lamp in the recess
+    if (main) ceilingLight(K, c, dy, D / 2 - 0.05, 1.5, 0.2); else { paint([1, 0.82, 0.55]); K.box('globe', c - 0.7, c + 0.7, dy - 0.05, dy, D * 0.7, D * 0.3, ['top']); } // the lamp in the recess
   }
   if (!main) { // the canopy: a tray of three metal bands with round corners, lit underneath
     const w = hw + 0.6, out = 2.7, y0 = 4.25, y2 = 5.35, r = 0.7, n = L === 2 ? 1 : 4, edge: P2[] = [[-w, 0], ...Array.from({ length: n + 1 }, (_, i) => { const t = (i / n) * Math.PI / 2; return [-w + r - r * Math.cos(t), out - r + r * Math.sin(t)] as P2; }), ...Array.from({ length: n + 1 }, (_, i) => { const t = (1 - i / n) * Math.PI / 2; return [w - r + r * Math.cos(t), out - r + r * Math.sin(t)] as P2; }), [w, 0]];

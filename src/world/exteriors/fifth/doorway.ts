@@ -1,8 +1,8 @@
 /**
- * The Empire State's main doorway: polished marble at the sides, the bronze panels over the doors with their three medallions, the light in the
- * ceiling. The city's report on the interior (LP-2001) names zig-zag metal panels and round medallions for the building trades (Electricity,
- * Masonry, Heating are three of them); how the figures look is our own modeling. Shapes are real relief: each vertex has its own normal, and a
- * part of the light from the street and from the lamp above is in the vertex colors, for in this deep shade nothing else would show them.
+ * The Empire State's main doorway after a present-day photograph (Wikimedia Commons, "EmpireStateBuilding20205thAvenueEntrance.jpg") and the city's
+ * reports LP-2000 and LP-2001: reeded piers, black polished granite up to the tall window's foot, a ribbed aluminum band over the doors with the house
+ * number, three tall lights of sea-green glass behind an aluminum lattice of diamonds. The zig-zag panels and trade medallions that LP-2001 names are
+ * inside, over the doors as one leaves: `frieze` and `medal` below model them for whoever builds that room. Sizes are measured on the photograph.
  */
 import type { Kit, MatKey } from '../kit';
 import { EXT_MATS } from '../materials';
@@ -16,20 +16,35 @@ export const BRONZE: V3 = REAL ? [0.62, 0.42, 0.22] : [0.22, 0.145, 0.07], BRIGH
 const RELIEF: MatKey = 'globe', FIELD: V3 = [0.27, 0.178, 0.085], EDGE: V3 = [0.62, 0.44, 0.22];
 const mul = (a: V3, k: number): V3 => [a[0] * k, a[1] * k, a[2] * k], mix = (a: V3, b: V3, t: number): V3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 const hash = (i: number, j: number) => { const v = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return v - Math.floor(v); };
-const noise = (x: number, y: number) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v); return (hash(i, j) * (1 - a) + hash(i + 1, j) * a) * (1 - b) + (hash(i, j + 1) * (1 - a) + hash(i + 1, j + 1) * a) * b; };
 
-/** a side of the recess in slabs of red marble flashed with gray, polished: at s, looking q (1 to the right), from the street (0) back to d, up to y1 */
-export function marbleSide(k: Kit, s: number, q: number, d: number, y1: number, seed: number) {
-  const RED: V3 = [0.2, 0.062, 0.05], DEEP: V3 = [0.085, 0.032, 0.03], GRAY: V3 = [0.34, 0.27, 0.25], n: V3 = [q, 0, 0], rows = [-0.1, 0.32, 1.72, 3.1, y1], face = (P: V3[], c: (p: V3) => V3) => { const f = q > 0 ? P : [...P].reverse(); k.lit('globe', f, f.map(() => n), f.map(c)); };
-  const light = (p: V3) => (0.72 + 0.4 * Math.max(0, 1 - p[2] / d)) * (0.86 + 0.2 * (p[1] / y1)); // the street in front, the lamp above
-  for (let r = 0; r + 1 < rows.length; r++) for (let c = 0; c < 2; c++) {
-    const a = (d * c) / 2, b = (d * (c + 1)) / 2, m = Math.max(2, Math.round((rows[r + 1] - rows[r]) / 0.09)), w = 9, flip = c ? -1 : 1, foot = r === 0; // (two halves of one block, opened like a book)
-    const col = (p: V3): V3 => { const u = Math.abs(p[2] - d / 2) * flip * flip, x = u * 3.4 + r * 7 + seed, y = p[1] * 2.4 + u * 2.6, v = noise(x * 1.3, y * 1.2) * 0.55 + noise(x * 3.1, y * 2.6) * 0.45; return mul(foot ? mul(DEEP, 0.7) : v > 0.5 ? mix(RED, GRAY, Math.min(0.55, (v - 0.5) * 2.2)) : mix(RED, DEEP, Math.min(1, (0.5 - v) * 3)), light(p)); };
-    for (let i = 0; i < w; i++) for (let j = 0; j < m; j++) { const d0 = a + ((b - a) * i) / w, d1 = a + ((b - a) * (i + 1)) / w, v0 = rows[r] + ((rows[r + 1] - rows[r]) * j) / m, v1 = rows[r] + ((rows[r + 1] - rows[r]) * (j + 1)) / m; face([[s, v0, d0], [s, v0, d1], [s, v1, d1], [s, v1, d0]], col); }
-    if (foot) continue; for (let i = 0; i < 8; i++) { // gray-white veins, mirrored over the middle joint
-      const h = (j: number) => hash(i * 3.7 + r * 17 + seed, j * 5.3); let u = h(1) * 0.7, y = rows[r] + 0.05 + h(2) * (rows[r + 1] - rows[r] - 0.1), t = 0.7 + h(3) * 0.9; for (let j = 0; j < 7; j++) { const l = 0.07 + h(j + 4) * 0.13, u1 = u + Math.cos(t) * l, w1 = y + Math.sin(t) * l, g = 0.0045 * Math.sin(((j + 0.5) / 7.5) * 3.1416) + 0.0012; if (u1 < 0.01 || u1 > Math.abs(d) / 2 - 0.01 || w1 > rows[r + 1] - 0.02) break; const z0 = d / 2 + (c ? -u : u), z1 = d / 2 + (c ? -u1 : u1), P: V3[] = [[s + q * 0.002, y, z0 - g], [s + q * 0.002, w1, z1 - g], [s + q * 0.002, w1, z1 + g], [s + q * 0.002, y, z0 + g]]; for (const W of [P, [...P].reverse()]) face(W, (p) => mul(h(20) > 0.4 ? [0.3, 0.19, 0.17] : [0.085, 0.034, 0.03], light(p))); u = u1; y = w1; t += (h(j + 12) - 0.5) * 1.1; } }
-  }
-  const joint: V3 = [0.035, 0.022, 0.02], e = s + q * 0.003; for (const y of rows.slice(1, -1)) face([[e, y - 0.004, 0], [e, y - 0.004, d], [e, y + 0.004, d], [e, y + 0.004, 0]], () => joint); face([[e, rows[1], d / 2 + 0.004], [e, rows[1], d / 2 - 0.004], [e, y1, d / 2 - 0.004], [e, y1, d / 2 + 0.004]], () => joint);
+const INK: V3 = [0.017, 0.017, 0.019], PALE: V3 = REAL ? [0.78, 0.79, 0.8] : [0.42, 0.42, 0.41];
+/** polished black granite in slabs with hairline joints: flat between a and b, from y0 to y1 at depth d */
+export function granite(k: Kit, a: number, b: number, y0: number, y1: number, d: number, slabs = 1, n: V3 = [0, 0, 1]) {
+  const w = (b - a) / slabs; for (let i = 0; i < slabs; i++) { const t = 0.85 + hash(i, a) * 0.4, P: V3[] = [[a + i * w, y0, d], [a + (i + 1) * w, y0, d], [a + (i + 1) * w, y1, d], [a + i * w, y1, d]]; k.lit('globe', P, P.map(() => n), P.map(() => mul(INK, t))); if (i) { const x = a + i * w, J: V3[] = [[x - 0.004, y0, d + 0.002], [x + 0.004, y0, d + 0.002], [x + 0.004, y1, d + 0.002], [x - 0.004, y1, d + 0.002]]; k.lit('globe', J, J.map(() => n), J.map(() => [0.05, 0.05, 0.053] as V3)); } }
+}
+/** a side of the recess, looking q */
+export function graniteSide(k: Kit, s: number, q: number, d: number, y1: number) { const P: V3[] = q > 0 ? [[s, -0.2, 0], [s, -0.2, d], [s, y1, d], [s, y1, 0]] : [[s, -0.2, d], [s, -0.2, 0], [s, y1, 0], [s, y1, d]]; k.lit('globe', P, P.map(() => [q, 0, 0] as V3), P.map(() => INK)); }
+/** a giant pier, bulging, cut into broad reeds with grooves between: granite to y = foot, limestone above */
+export function reeded(k: Kit, c: number, w: number, foot: number, top: number, out: number, fine: boolean) {
+  const R = 7, m = fine ? 5 : 3, prof: { s: number; d: number; nx: number; nd: number; g: number }[] = []; const bulge = (t: number) => out * Math.sqrt(Math.max(0, 1 - (0.93 * t) ** 2)); for (let r = 0; r < R; r++) for (let i = 0; i <= m; i++) { const u = i / m, t = ((r + 0.04 + u * 0.92) / R) * 2 - 1, reed = 0.055 * Math.sqrt(Math.max(0, 1 - (u * 2 - 1) ** 2)), base = bulge(t), dn = (bulge(t + 0.01) - bulge(t - 0.01)) / 0.02 / (w / 2), a = -dn * 0.9 + (u * 2 - 1) * 0.75, l = Math.hypot(a, 1); prof.push({ s: c + (t * w) / 2, d: base + reed, nx: a / l, nd: 1 / l, g: 0.62 + 0.42 * Math.sqrt(Math.max(0, 1 - (u * 2 - 1) ** 2)) }); }
+  for (const [mat, y0, y1, col, o] of [['globe', -1.2, foot, INK, 0.05], ['limestone_smooth', foot, top, [0.98, 0.98, 0.98], 0]] as [MatKey, number, number, V3, number][]) { const cut = mat === 'globe' ? [y0, 2.0, y1] : [y0, 9.4, 12.9, y1]; for (let j = 0; j + 1 < cut.length; j++) for (let i = 0; i + 1 < prof.length; i++) { const A = prof[i], B = prof[i + 1], P: V3[] = [[A.s, cut[j], A.d + o], [B.s, cut[j], B.d + o], [B.s, cut[j + 1], B.d + o], [A.s, cut[j + 1], A.d + o]]; k.lit(mat, P, [[A.nx, 0, A.nd], [B.nx, 0, B.nd], [B.nx, 0, B.nd], [A.nx, 0, A.nd]], [A, B, B, A].map((e) => mul(col, e.g * (mat === 'globe' ? 1 : 0.94 + hash(j, c) * 0.08)))); }
+    const cap = [prof[0], ...prof, prof[prof.length - 1]].map((e, i, L): V3 => [e.s, y1, i === 0 || i === L.length - 1 ? 0 : e.d + o]); k.lit(mat, [...cap].reverse(), cap.map((): V3 => [0, 1, 0]), cap.map(() => mul(col, 0.8)));
+    for (const [e, q] of [[prof[0], -1], [prof[prof.length - 1], 1]] as [typeof prof[0], number][]) { const P: V3[] = [[e.s, y0, 0], [e.s, y0, e.d + o], [e.s, y1, e.d + o], [e.s, y1, 0]]; k.lit(mat, q > 0 ? P.reverse() : P, P.map((): V3 => [q, 0, 0]), P.map(() => mul(col, 0.7))); } }
+}
+/** the ribbed aluminum band over the doors: five long ribs, a flat field for the number, short upright bars at the ends */
+export function band(k: Kit, a: number, b: number, y0: number, y1: number, d: number) {
+  const n = 6, h = (y1 - y0) / n; for (let i = 0; i < n; i++) { const u = y0 + i * h; for (const [p, q, z0, z1, ny, g] of [[u, u + h * 0.5, 0.02, 0.06, -0.5, 0.75], [u + h * 0.5, u + h, 0.06, 0.02, 0.6, 1.05]]) { const P: V3[] = [[a, p, d + z0], [b, p, d + z0], [b, q, d + z1], [a, q, d + z1]]; k.lit(METAL, P, P.map((): V3 => [0, ny, 0.8]), P.map(() => mul(PALE, g))); } }
+  k.col = PALE; k.grime = 0.7; k.box(METAL, a, b, y0, y0 + 0.012, 0, d + 0.02, ['back']); k.box(METAL, a, b, y1 - 0.012, y1 + 0.02, 0, d + 0.05, ['back']); for (const x of [a, b]) { const P: V3[] = [[x, y0, 0], [x, y0, d + 0.02], [x, y1, d + 0.02], [x, y1, 0]]; k.lit(METAL, x === b ? [...P].reverse() : P, P.map((): V3 => [x === a ? -1 : 1, 0, 0]), P.map(() => mul(PALE, 0.7))); } for (const s of [a + 0.1, a + 0.2, b - 0.23, b - 0.13]) k.box(METAL, s, s + 0.035, y0 - 0.08, y1 + 0.06, d, d + 0.1, ['back']); k.col = null;
+}
+/** the tall window: three lights of sea-green glass between black mullions, each behind an aluminum lattice; clear at the top, behind upright bars */
+export function lattice(k: Kit, a: number, b: number, y0: number, y1: number, d: number, pane: (p: number, q: number, u: number, v: number, d: number) => void) {
+  const mw = 0.34, w = (b - a - 2 * mw) / 3, CLEAR0 = y1 - 1.55, bar = (p: P2, q: P2, t: number) => k.bar(METAL, [p[0], p[1], d + 0.1], [q[0], q[1], d + 0.1], t);
+  for (const x of [a + w, a + 2 * w + mw]) { granite(k, x, x + mw, y0, y1, d + 0.2); for (const [e, q] of [[x, -1], [x + mw, 1]]) { const P: V3[] = [[e, y0, d], [e, y0, d + 0.2], [e, y1, d + 0.2], [e, y1, d]]; k.lit('globe', q > 0 ? [...P].reverse() : P, P.map((): V3 => [q, 0, 0]), P.map(() => INK)); } }
+  for (let i = 0; i < 3; i++) { const p = a + i * (w + mw), q = p + w, c = (p + q) / 2, e = 0.16; pane(p, q, CLEAR0, y1, d);
+    const G: V3[] = [[p, y0, d], [q, y0, d], [q, CLEAR0, d], [p, CLEAR0, d]]; k.lit('globe', G, G.map((): V3 => [0, 0, 1]), [[0.062, 0.105, 0.098], [0.062, 0.105, 0.098], [0.085, 0.135, 0.125], [0.085, 0.135, 0.125]]);
+    k.col = PALE; k.grime = 1; for (const x of [p + 0.03, q - 0.03]) k.box(METAL, x - 0.03, x + 0.03, y0, y1, d, d + 0.12, ['back', 'top', 'bottom']); for (const y of [y0, y0 + 0.36, CLEAR0]) k.box(METAL, p, q, y, y + 0.05, d + 0.06, d + 0.12, ['back']); for (const x of [p + e, p + e + 0.09, q - e, q - e - 0.09]) bar([x, y0], [x, CLEAR0], 0.026); for (let j = 1; j < 5; j++) bar([p + (w * j) / 5, CLEAR0], [p + (w * j) / 5, y1 - 0.05], 0.035);
+    // five diamonds, point over point, joined by short uprights
+    const lo = y0 + 0.38, H = (CLEAR0 + 0.3 - lo) / 5; for (let j = 0; j < 5; j++) { const u = lo + j * H, h = 0.55, x0 = p + 0.06, x1 = q - 0.06; for (const [v, s] of [[u + h, -1], [u + H - h, 1]]) { bar([x0, v], [c, v + s * h], 0.045); bar([x1, v], [c, v + s * h], 0.045); } } k.col = null; }
 }
 
 /** the band over the doors: zig-zag ridges with an upper side that takes the light and a lower side in shade, on fluted metal */

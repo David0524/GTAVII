@@ -9,6 +9,7 @@
 import type { BuildingSpec, FacadeTools } from '../facade';
 import type { Kit, MatKey } from '../kit';
 import { letters } from '../props';
+import { EXT_MATS } from '../materials';
 import { farOnly } from '../farKit';
 import { noRelief, pen } from './windows';
 
@@ -24,8 +25,14 @@ export function begin(k: Kit, t: FacadeTools, l: Lod, y: number, seed: number) {
 /** plain painted parts: the roof kit's flat color near by, 'paint' far off, where that set is not loaded */
 export const P = (): MatKey => (L === 2 ? 'paint' : 'roofkit');
 export const face = (a: P2, b: P2) => { const { fr, L: len } = T.frameFor(a, b, oy); K.f = fr; return len; };
-/** a window's glass: one single sheet, or with `sash` a double-hung pair (the shader draws its bars from the height it is given) */
-export const pane = (a: number, b: number, y0: number, y1: number, d: number, lit = 0.16, sash = false) => { const m = (a + b) / 2, h = y1 - y0; K.rgb = T.glassRGB(rnd() < lit, rnd(), (b - a) / 2, rnd() < 0.35 ? h * (0.3 + rnd() * 0.5) : 99, sash ? h : 0); K.uvMap = (s, y) => [s - m, y - y0]; K.wall('glass', a, b, y0, y1, d); K.rgb = null; K.uvMap = null; };
+const fr1 = (v: number) => v - Math.floor(v);
+/** the kit from 1.4 on lays smooth limestone in blocks and clears a built room with a raised red (KIT.md) */
+export const K14 = 'grain' in (EXT_MATS.brick as object), CLEAR = K14 ? 2 : 0;
+/** A pane's number, picked for a business house: the glass shader reads from it what hangs behind (nodes.ts). Offices and lofts have plain shades and
+ *  blinds in white, cream or gray, pale nets, or nothing; no colored drapes. `shaded`: one that does show its shade */
+const office = (shaded: boolean) => { let v = 0.31; for (let i = 0; i < 60; i++) { v = rnd(); const clad = fr1(v * 131.7) >= 0.565, ck = fr1(v * 7.3) * 0.75 + 0.25, bk = fr1(v * 3.1), pale = bk < 0.39 || (bk > 0.66 && bk < 0.84); if (fr1(v * 83.1) < 0.06 || ck > 0.98) continue; if (shaded ? clad && pale && ck < 0.44 : !clad || (ck > 0.79 && ck < 0.89) || (pale && ck < 0.44)) break; } return v; };
+/** a window's glass: one single sheet, or with `sash` a double-hung pair (the shader draws its bars from the height it is given); drop: the share of it a shade covers */
+export const pane = (a: number, b: number, y0: number, y1: number, d: number, lit = 0.16, sash = false, drop?: number) => { const m = (a + b) / 2, h = y1 - y0, on = rnd() < lit, dr = drop ?? (rnd() < 0.42 ? 0.18 + rnd() * 0.5 : 0); K.rgb = T.glassRGB(on, office(dr > 0), (b - a) / 2, dr ? h * (1 - dr) : 99, sash ? h : 0); K.uvMap = (s, y) => [s - m, y - y0]; K.wall('glass', a, b, y0, y1, d); K.rgb = null; K.uvMap = null; };
 export const goods = (a: number, b: number, y0: number, y1: number, d: number, kind: number, seed: number, c = (a + b) / 2, hw = (b - a) / 2) => { K.rgb = T.shopRGB(true, seed, hw, kind, y1 - 0.5); K.uvMap = (s, y) => [s - c, y - 0.5]; K.wall('shopglass', a, b, y0, y1, d); K.rgb = null; K.uvMap = null; };
 export const pool = (a: number, b: number) => { K.rgb = [0.9, (b - a) / 2 - 0.1, 0]; K.uvMap = (s, _y, d) => [s - (a + b) / 2, d]; T.pavePool(K, a - 1.6, b + 1.6, 0.02, 3.4); K.rgb = null; K.uvMap = null; };
 export const pave = (s: number) => { const p = K.w(s, 0, 1.4), g = T.groundAt(p[0], p[2]); return g === null ? 0 : Math.max(-0.6, Math.min(0.6, g + 0.15 - p[1])); };
@@ -114,11 +121,18 @@ function no279() {
   if (L < 2) { paint([0.05, 0.05, 0.06], 1); letters(K, 'roofkit', 'IMPORTED LINENS', len / 2, 3.12, 0.105, 0.4, 0.02, 2, 0.1); awning(a, b - 1.9, 2.8, 0.7, [0.55, 0.53, 0.47], [0.2, 0.02, 0.04]); }
 }
 
+/** a wall of stone blocks half a meter high, no two of quite the same tone, dirt over them as `w` says (1: clean) */
+function blocks(a: number, b: number, y0: number, y1: number, w: (s: number, y: number) => number, d = 0, tint: V3 = WHITE) {
+  const H = 0.5, W = 1.1; for (let r = Math.floor(y0 / H); r * H < y1 - 1e-3; r++) { const u = Math.max(y0, r * H), v = Math.min(y1, (r + 1) * H), off = r % 2 ? 0 : W / 2; for (let c = Math.floor((a - off) / W); c * W + off < b - 1e-3; c++) { const p = Math.max(a, c * W + off), q = Math.min(b, (c + 1) * W + off); if (q - p < 1e-3 || v - u < 1e-3) continue; const h = fr1(Math.sin(r * 127.1 + c * 311.7 + a * 7) * 43758.5), t = 0.9 + h * 0.15, warm = (fr1(h * 57) - 0.5) * 0.07, C: V3 = [tint[0] * t * (1 + warm), tint[1] * t, tint[2] * t * (1 - warm)], k = Math.max(1, Math.round((q - p) / 0.4)); for (let i = 0; i < k; i++) { const x0 = p + ((q - p) * i) / k, x1 = p + ((q - p) * (i + 1)) / k, P4: V3[] = [[x0, u, d], [x1, u, d], [x1, v, d], [x0, v, d]]; K.lit(LIME, P4, P4.map((): V3 => [0, 0, 1]), P4.map((e) => mul(C, Math.max(0.3, w(e[0], e[1]))))); }
+    if (!K14 && L === 0) { paint(tint, 0.62 * w(p, u)); K.wall(LIME, p, q, u, u + 0.012, d + 0.002); if (q < b - 0.05) K.wall(LIME, q - 0.006, q + 0.006, u, v, d + 0.002); } } }
+}
+
 // ---------------------------------------------------------------- No. 277, a white frame round a metal bay
 /** floor lines measured the same way: the first sill at 4.2 m, then one every 3.6 m; the frame closes at 18.6 m */
 function no277() {
   n0 = 277; const len = face([X2, Z2], [X2, Z3]), s0 = 1.0, s1 = len - 0.95, Y0 = 4.25, st = 3.6, Y1 = 17.1, HEAD = 18.6, D = L === 2 ? 0.01 : -0.62;
-  paint(WHITE, 0.95); K.wall(LIME, 0, s0, 3.95, Y1); K.wall(LIME, s1, len, 3.95, Y1); K.wall(LIME, s0, s1, 3.95, Y0); K.wall(LIME, 0, len, Y1, HEAD);
+  if (L === 2) { paint(WHITE, 0.88); K.wall(LIME, 0, s0, 3.95, Y1); K.wall(LIME, s1, len, 3.95, Y1); K.wall(LIME, s0, s1, 3.95, Y0); K.wall(LIME, 0, len, Y1, HEAD); }
+  else { const near = (s: number) => Math.min(Math.abs(s - s0), Math.abs(s - s1)), w = (s: number, y: number) => 1 - 0.3 * Math.exp(-(HEAD - 0.4 - y) / 0.55) - 0.2 * Math.exp(-near(s) / 0.16) - 0.16 * Math.exp(-(y - 4.0) / 0.35) - 0.05 * Math.sin(y * 0.55 + s); blocks(0, s0, 3.95, Y1, w); blocks(s1, len, 3.95, Y1, w); blocks(s0, s1, 3.95, Y0, w); blocks(0, len, Y1, HEAD, w); }
   if (L < 2) {
     K.poly(LIME, [[s0, Y0, 0], [s0, Y0, D], [s0, Y1, D], [s0, Y1, 0]], [1, 0, 0], [0.8, 0.45, 0.45, 0.8]); K.poly(LIME, [[s1, Y0, D], [s1, Y0, 0], [s1, Y1, 0], [s1, Y1, D]], [-1, 0, 0], [0.45, 0.8, 0.8, 0.45]); K.poly(LIME, [[s0, Y1, 0], [s0, Y1, D], [s1, Y1, D], [s1, Y1, 0]], [0, -1, 0], 0.4);
     // the frame is three plain steps, the outermost turning into the ledge at its head
@@ -126,13 +140,35 @@ function no277() {
     K.box(LIME, -0.02, len + 0.02, HEAD - 0.4, HEAD, 0, 0.24, ['back'], 1, 0.6); K.box(LIME, len / 2 - 0.2, len / 2 + 0.2, HEAD - 0.66, HEAD - 0.06, 0, 0.32, ['back'], 1, 0.7); // (a boss at the middle of the ledge)
     // rain runs: from under the ledge down both piers, from the frame's head, and below the lowest sill
     for (const [p, q] of [[0.05, 0.62], [len - 0.6, len - 0.05]] as P2[]) for (let i = 0; i < 4; i++) { const w = 0.16 + rnd() * 0.3, c = p + w / 2 + rnd() * (q - p - w), y = i < 2 ? HEAD - 0.42 : 6 + rnd() * 9; run(c, w, y, 1.6 + rnd() * 3, 0.007, 0.24 + rnd() * 0.24); } for (let i = 0; i < 5; i++) { const w = 0.3 + rnd() * 0.6; run(0.8 + rnd() * (len - 1.6), w, HEAD - 0.42, 0.5 + rnd() * 0.45, 0.007, 0.3 + rnd() * 0.2); }
-    paint(WHITE, 0.72); for (let y = Y0 + 0.4; y < Y1; y += 0.62) for (const [p, q] of [[0.02, s0 - 0.68], [s1 + 0.68, len - 0.02]] as P2[]) if (q - p > 0.1) K.wall(LIME, p, q, y, y + 0.025, 0.004); // (joints of the glazed blocks)
   }
-  const plan: P2[] = L === 2 ? [[s0, 0.01], [s1, 0.01]] : [[s0, D], [s0 + 1.15, -0.1], [s1 - 1.15, -0.1], [s1, D]], base = K.f;
-  for (let i = 0; i + 1 < plan.length; i++) {
-    const w = (q: P2): P2 => [base.ox + base.tx * q[0] + base.nx * q[1], base.oz + base.tz * q[0] + base.nz * q[1]], l = face(w(plan[i]), w(plan[i + 1])), n = L === 2 ? 3 : 1;
-    for (let f = 0; f < 4; f++) { const y0 = Y0 + f * st, g1 = y0 + 2.08, y1 = f < 3 ? y0 + st : Y1; for (let j = 0; j < n; j++) pane((l * j) / n, (l * (j + 1)) / n, y0, g1, 0, 0.18); paint(METAL, 1); K.wall(P(), 0, l, g1, y1); if (L === 2) continue;
-      paint(METAL, 1.3); K.box('roofkit', 0, l, y0 - 0.06, y0 + 0.06, 0, 0.19, ['back', 'left', 'right'], 1.25, 0.8); K.box('roofkit', 0, l, g1 - 0.04, g1 + 0.1, 0, 0.15, ['back', 'left', 'right'], 1.25, 0.7); if (f < 3) { K.box('roofkit', 0, l, y1 - 0.42, y1 - 0.3, 0, 0.09, ['back', 'left', 'right']); K.box('roofkit', 0.14, l - 0.14, g1 + 0.28, y1 - 0.56, 0, 0.055, ['back'], 1.2, 0.8); paint(METAL, 0.7); K.box('roofkit', 0.26, l - 0.26, g1 + 0.38, y1 - 0.66, 0.055, 0.062, ['back']); paint(METAL, 1.3); } for (const x of [0, l]) K.box('roofkit', x - 0.065, x + 0.065, y0, g1, -0.02, 0.09, ['back', 'top', 'bottom']); }
+  const base = K.f;
+  if (L === 2) for (let f = 0; f < 4; f++) { const y0 = Y0 + f * st, g1 = y0 + 2.08, y1 = f < 3 ? y0 + st : Y1; for (let j = 0; j < 3; j++) pane(s0 + ((s1 - s0) * j) / 3, s0 + ((s1 - s0) * (j + 1)) / 3, y0, g1, 0.012, 0.18); paint(METAL, 1); K.wall(P(), s0, s1, g1, y1, 0.012); }
+  else { // the bay in plan: a flat middle, and at each side a bent wing that runs back into the frame
+    const F0 = -0.08, W0 = 1.15, n = L ? 4 : 8, wing = Array.from({ length: n + 1 }, (_, i): P2 => { const t = i / n, a = (t * Math.PI) / 2; return [W0 * (0.45 * t + 0.55 * (1 - Math.cos(a))), D + (F0 - D) * (0.45 * t + 0.55 * Math.sin(a))]; }), left = wing.map(([x, d]): P2 => [s0 + x, d]), right = wing.map(([x, d]): P2 => [s1 - x, d]).reverse(), runs: P2[][] = [left, [left[n], right[0]], right];
+    /** one bent sheet from y0 to y1, `o` out of the bay's face, shaded as a smooth curve; a pane gets its own coordinates */
+    const sheet = (m: MatKey, Q: P2[], y0: number, y1: number, o: number, c: V3, top = 1) => { const a = Q[0], b = Q[Q.length - 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]), ex: P2 = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], ey: P2 = [-ex[1], ex[0]], mx: P2 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], k0 = K.f; // (local: s along the chord, d out of it)
+      K.f = { ...k0, ox: k0.ox + k0.tx * mx[0] + k0.nx * mx[1], oz: k0.oz + k0.tz * mx[0] + k0.nz * mx[1], oy: k0.oy + y0, tx: k0.tx * ex[0] + k0.nx * ex[1], tz: k0.tz * ex[0] + k0.nz * ex[1], nx: k0.tx * ey[0] + k0.nx * ey[1], nz: k0.tz * ey[0] + k0.nz * ey[1] };
+      const nn = Q.map((_, i): P2 => { const u = Q[Math.max(0, i - 1)], v = Q[Math.min(Q.length - 1, i + 1)], q = Math.hypot(v[0] - u[0], v[1] - u[1]); return [-(v[1] - u[1]) / q, (v[0] - u[0]) / q]; }), at = (i: number, y: number): V3 => { const x = Q[i][0] + nn[i][0] * o - mx[0], z = Q[i][1] + nn[i][1] * o - mx[1]; return [x * ex[0] + z * ex[1], y, x * ey[0] + z * ey[1]]; }, no = (i: number): V3 => [nn[i][0] * ex[0] + nn[i][1] * ex[1], 0, nn[i][0] * ey[0] + nn[i][1] * ey[1]];
+      for (let i = 0; i + 1 < Q.length; i++) K.lit(m, [at(i, 0), at(i + 1, 0), at(i + 1, y1 - y0), at(i, y1 - y0)], [no(i), no(i + 1), no(i + 1), no(i)], [c, c, mul(c, top), mul(c, top)]); K.f = k0; };
+    /** a ledge along the whole bay: its face, its top and its underside */
+    const ledge = (y0: number, y1: number, o: number, c: V3, g = 1) => { for (const Q of runs) { sheet('roofkit', Q, y0, y1, o, mul(c, g), 1.25); for (const [y, s] of [[y0, -1], [y1, 1]]) for (let i = 0; i + 1 < Q.length; i++) { const e = (q: P2, u: P2, v: P2): P2 => { const l = Math.hypot(v[0] - u[0], v[1] - u[1]); return [q[0] - ((v[1] - u[1]) / l) * o, q[1] + ((v[0] - u[0]) / l) * o]; }, u = Q[Math.max(0, i - 1)], w = Q[Math.min(Q.length - 1, i + 2)], p = e(Q[i], u, Q[i + 1]), q = e(Q[i + 1], Q[i], w), A: V3[] = [[Q[i][0], y, Q[i][1]], [Q[i + 1][0], y, Q[i + 1][1]], [q[0], y, q[1]], [p[0], y, p[1]]]; paint(c, s > 0 ? 1.5 : 0.35); K.poly('roofkit', s > 0 ? [...A].reverse() : A, [0, s, 0]); } } };
+    const worn = (f: number, i: number): V3 => { const t = 0.85 + fr1(Math.sin(f * 37.7 + i * 91.3) * 4375.5) * 0.5; return [METAL[0] * t * 1.25, METAL[1] * t * 1.32, METAL[2] * t * 1.25]; }; // (old green-black paint, each piece faded its own way)
+    // as photographed: pale shades drawn in the wings, stock on shelves in one wide window, a shade in the next
+    const hang: (number | 'stock')[][] = [[0, 0, 0.3], [0.94, 0.9, 0.4], [0.93, 'stock', 0.62], [0.9, 0.35, 0.95]];
+    for (let f = 0; f < 4; f++) {
+      const y0 = Y0 + f * st, g1 = y0 + 2.08, y1 = f < 3 ? y0 + st : Y1, B = y1 - g1;
+      runs.forEach((Q, r) => { const h = hang[f][r], l = Math.hypot(Q[Q.length - 1][0] - Q[0][0], Q[Q.length - 1][1] - Q[0][1]); if (h === 'stock') { goods(Q[0][0], Q[Q.length - 1][0], y0, g1, Q[0][1], 11, 0.37); return; } const dr = h as number; sheet('glass', Q, y0, g1, 0, T.glassRGB(rnd() < 0.18, office(dr > 0), l / 2, dr ? 2.08 * (1 - dr) : 99, 0)); });
+      runs.forEach((Q, r) => sheet('roofkit', Q, g1, y1, 0.03, worn(f, r), 0.7)); // the band, darker under the sill above
+      ledge(g1 - 0.05, g1 + 0.13, 0.17, worn(f, 5)); ledge(g1 + 0.13, g1 + 0.2, 0.1, worn(f, 6)); if (f < 3) { ledge(g1 + B * 0.45, g1 + B * 0.45 + 0.06, 0.075, worn(f, 7)); ledge(g1 + B * 0.62, g1 + B * 0.62 + 0.05, 0.065, worn(f, 8)); ledge(y1 - 0.2, y1 - 0.07, 0.13, worn(f, 9)); }
+      ledge(y0 - 0.07, y0 + 0.07, 0.21, worn(f, 10)); // the sill
+      // thick frames: a post at each corner of the bay, a thin inner frame round every pane
+      for (const [q, e] of [[left[0], 0.05], [left[n], 0], [right[0], 0], [right[n], -0.05]] as [P2, number][]) { paint(worn(f, 11), 1.1); K.box('roofkit', q[0] + e - 0.075, q[0] + e + 0.075, y0 + 0.05, g1, q[1] - 0.02, q[1] + 0.13, ['back', 'top', 'bottom']); paint(worn(f, 12), 1.5); K.box('roofkit', q[0] + e - 0.03, q[0] + e + 0.03, y0 + 0.05, g1, q[1] + 0.13, q[1] + 0.16, ['back', 'top', 'bottom']); }
+      for (const Q of runs) { sheet('roofkit', Q, y0 + 0.07, y0 + 0.14, 0.035, worn(f, 13)); sheet('roofkit', Q, g1 - 0.13, g1 - 0.05, 0.035, worn(f, 14), 0.4); }
+      for (const q of [left[n], right[0]]) { paint(worn(f, 11), 0.85); K.box('roofkit', q[0] - 0.05, q[0] + 0.05, g1, y1, q[1] - 0.05, q[1] + 0.045, ['back', 'top', 'bottom']); }
+      // rust runs from the ends of the ledges
+      for (let i = 0; i < 3; i++) { const w = 0.1 + rnd() * 0.2; run(left[n][0] + 0.3 + rnd() * (right[0][0] - left[n][0] - 0.6), w, y0 - 0.1, 0.4 + rnd() * 0.7, F0 + 0.036, 0.35); }
+    }
+    ledge(Y1 - 0.12, Y1, 0.1, worn(4, 1));
   }
   K.f = base; if (L < 2) { paint(METAL, 0.8); K.poly('roofkit', [[s0, Y0 + 0.01, 0], [s1, Y0 + 0.01, 0], [s1, Y0 + 0.01, D], [s0, Y0 + 0.01, D]], [0, 1, 0]); }
   // the top floor, set back over the ledge: three plain windows in a pale wall under a smooth panel
@@ -145,15 +181,39 @@ function no277() {
 const BACK = 1.2;
 /** 277's ground floor: a cream front with four round arches, the sign on the band over them */
 function arcade(len: number) {
-  const CREAM: V3 = [0.95, 0.92, 0.78], n = 4, m = 0.42, w = (len - 2 * m) / n, r = w / 2 - 0.15, y1 = 2.15, seed = rnd(), f = pave(m + w / 2), D = -0.32, top = y1 + r, H = 3.95; paint(CREAM, 0.95);
-  const hs = Array.from({ length: n }, (_, i) => { const c = m + (i + 0.5) * w; return { s0: c - r, s1: c + r, y0: i ? 0.5 : f + 0.02, y1, arch: true }; });
-  if (L === 2) { K.wall(LIME, 0, len, -0.8, H); hs.forEach((h) => goods(h.s0, h.s1, 0.5, top - 0.15, 0.015, 5, seed, len / 2, len / 2)); return; }
-  T.wallWithHoles(K, LIME, 0, len, -0.8, H, hs);
-  hs.forEach((h, i) => { const c = (h.s0 + h.s1) / 2, N = L ? 8 : 14, arc = (d: number): V3[] => Array.from({ length: N + 1 }, (_, q) => { const t = Math.PI * (1 - q / N); return [c + r * Math.cos(t), y1 + r * Math.sin(t), d]; });
-    paint(CREAM, 0.6); K.poly(LIME, [[h.s0, h.y0, 0], [h.s0, h.y0, D], [h.s0, y1, D], [h.s0, y1, 0]], [1, 0, 0]); K.poly(LIME, [[h.s1, h.y0, D], [h.s1, h.y0, 0], [h.s1, y1, 0], [h.s1, y1, D]], [-1, 0, 0]); K.poly(LIME, [[h.s0, h.y0, D], [h.s0, h.y0, 0], [h.s1, h.y0, 0], [h.s1, h.y0, D]], [0, 1, 0]); K.strip(LIME, arc(0), arc(D), true);
-    goods(h.s0, h.s1, h.y0, y1, D + 0.02, 5, seed, len / 2, len / 2); K.rgb = T.shopRGB(true, seed, len / 2, 5, y1 - 0.5); K.uvMap = (s, y) => [s - len / 2, y - 0.5]; const A = arc(D + 0.02); K.strip('shopglass', A.map((p) => [p[0], y1, p[2]] as V3), A); K.rgb = null; K.uvMap = null;
-    paint(BRONZE, 1); K.box('roofkit', h.s0, h.s1, y1 - 0.04, y1 + 0.04, D + 0.02, D + 0.09, ['back']); for (const x of [h.s0 + 0.04, h.s1 - 0.04]) K.box('roofkit', x - 0.04, x + 0.04, h.y0, y1, D + 0.02, D + 0.09, ['back']); if (!i) { K.box('roofkit', h.s0, h.s1, h.y0, h.y0 + 0.28, D + 0.02, D + 0.07, ['back']); K.box('roofkit', h.s1 - 0.2, h.s1 - 0.16, h.y0 + 0.9, h.y0 + 1.3, D + 0.07, D + 0.13, ['back']); } });
+  const CREAM: V3 = [0.95, 0.92, 0.78], DARK: V3 = [0.05, 0.04, 0.032], n = 4, m = 0.36, w = (len - 2 * m) / n, r = 0.56, y1 = 2.28, f = pave(m + w / 2), D = -0.34, top = y1 + r, H = 3.95, g = f + 0.02;
+  const hs = Array.from({ length: n }, (_, i) => { const c = m + (i + 0.5) * w; return { s0: c - r, s1: c + r, y0: i ? g + 0.24 : g, y1, arch: true }; });
+  if (L === 2) { paint(CREAM, 0.9); K.wall(LIME, 0, len, -0.8, H); hs.forEach((h) => goods(h.s0, h.s1, 0.3, top - 0.12, 0.015, 5, 0.4, len / 2, len / 2)); return; }
+  // the wall, dirtier toward the sidewalk where a hundred years of mops and shoulders have been
+  paint(CREAM, 0.93); T.wallWithHoles(K, LIME, 0, len, 0.95, H, hs.map((h) => ({ ...h, y0: 0.95 }))); const foot = [0, ...hs.flatMap((h) => [h.s0, h.s1]), len]; for (let i = 0; i < foot.length; i += 2) blocks(foot[i], foot[i + 1], -0.8, 0.95, (_s, y) => 0.4 + 0.53 * Math.max(0, Math.min(1, (y - f) / 0.95)) ** 0.6, 0, CREAM); hs.slice(1).forEach((h) => { paint(CREAM, 0.5); K.wall(LIME, h.s0, h.s1, -0.8, h.y0); }); { const h = hs[0]; paint([0.2, 0.19, 0.17], 0.8); K.wall('roofkit', h.s0, h.s1, -0.8, h.y0); }
+  for (let i = 0; i < 9; i++) { const c = 0.2 + rnd() * (len - 0.4), q = 0.12 + rnd() * 0.3; run(c, q, H - 0.12, 0.35 + rnd() * 0.6, 0.007, 0.3 + rnd() * 0.2); }
+  hs.forEach((h, i) => { const c = (h.s0 + h.s1) / 2, N = L ? 10 : 18, arc = (R: number, d: number): V3[] => Array.from({ length: N + 1 }, (_, q) => { const t = Math.PI * (1 - q / N); return [c + R * Math.cos(t), y1 + R * Math.sin(t), d]; });
+    paint(CREAM, 0.62); K.poly(LIME, [[h.s0, h.y0, 0], [h.s0, h.y0, D], [h.s0, y1, D], [h.s0, y1, 0]], [1, 0, 0]); K.poly(LIME, [[h.s1, h.y0, D], [h.s1, h.y0, 0], [h.s1, y1, 0], [h.s1, y1, D]], [-1, 0, 0]); K.poly(LIME, [[h.s0, h.y0, D], [h.s0, h.y0, 0], [h.s1, h.y0, 0], [h.s1, h.y0, D]], [0, 1, 0]); K.strip(LIME, arc(r, 0), arc(r, D), true);
+    // glass: one clear sheet below, the fan above; what is for sale stands behind it
+    const see = T.shopRGB(true, 0.42, r, 5, y1); see[0] += CLEAR; const y0 = i ? h.y0 : g; K.rgb = see; K.uvMap = (s, y) => [s - c, y - y0]; if (i) K.wall('clearglass', h.s0, h.s1, y0, y1, D + 0.02); else K.wall('clearglass', h.s0, h.s1, g + 0.4, y1, D + 0.02); const A = arc(r, D + 0.02); K.strip('clearglass', A.map((p) => [p[0], y1, p[2]] as V3), A); K.rgb = null; K.uvMap = null;
+    // a dark frame, the bar at the spring of the arch, five ribs of the fan
+    paint(DARK, 1.2); K.strip('roofkit', arc(r - 0.085, D + 0.1), arc(r, D + 0.1)); K.strip('roofkit', arc(r - 0.085, D + 0.02), arc(r - 0.085, D + 0.1), true); for (const [a, b] of [[h.s0, h.s0 + 0.08], [h.s1 - 0.08, h.s1]]) K.box('roofkit', a, b, y0, y1, D + 0.02, D + 0.1, ['back']); K.box('roofkit', h.s0, h.s1, y1 - 0.05, y1 + 0.05, D + 0.02, D + 0.13, ['back']); if (i) K.box('roofkit', h.s0, h.s1, y0, y0 + 0.09, D + 0.02, D + 0.1, ['back']); for (const t of [0.52, 1.05, 1.571, 2.09, 2.62]) K.bar('roofkit', [c + Math.cos(t) * 0.14, y1 + Math.sin(t) * 0.14, D + 0.05], [c + Math.cos(t) * (r - 0.06), y1 + Math.sin(t) * (r - 0.06), D + 0.05], 0.035); K.strip('roofkit', arc(0.1, D + 0.07), arc(0.16, D + 0.07));
+    if (!i) { paint(DARK, 1.3); K.box('roofkit', h.s0 + 0.08, h.s1 - 0.08, g, g + 0.4, D + 0.02, D + 0.09, ['back']); K.box('roofkit', c - 0.02, c + 0.02, g + 0.4, y1, D + 0.02, D + 0.08, ['back']); paint([0.45, 0.33, 0.15], 1.1); K.bar('roofkit', [h.s1 - 0.17, 0.95 + g, D + 0.16], [h.s1 - 0.17, 1.4 + g, D + 0.16], 0.035); }
+    display(c, i, h.y0, y1, D, r); });
   paint(BRONZE, 0.9); K.box('roofkit', -0.02, len + 0.02, H - 0.1, H + 0.12, 0, 0.3, ['back'], 1, 0.6); paint([0.2, 0.02, 0.06], 1); letters(K, 'roofkit', 'HOSIERY & GLOVES', len / 2, 3.36, 0.004, 0.36, 0.03, 2, 0.12);
+}
+/** What stands in the window of a stocking and glove shop, 1974: leg forms toe up, gloved hands on turned stands, flat boxes in stacks and on glass shelves.
+ *  Lit by its own strip light: the light is in the colors (lamp glass), so it glows after dusk and stays quiet by day */
+function display(c: number, i: number, y0: number, top: number, D: number, r: number) {
+  const G: MatKey = 'globe', back = D - 0.95, a = c - r - 0.16, b = c + r + 0.16, q = (P4: V3[], nn: V3, col: (p: V3) => V3) => K.lit(G, P4, P4.map(() => nn), P4.map(col)), LEG: V3[] = [[0.42, 0.26, 0.16], [0.3, 0.17, 0.1], [0.55, 0.42, 0.3], [0.06, 0.055, 0.06], [0.36, 0.06, 0.07], [0.2, 0.2, 0.22]], BOX: V3[] = [[0.62, 0.58, 0.46], [0.3, 0.05, 0.08], [0.5, 0.46, 0.4], [0.16, 0.2, 0.26], [0.55, 0.36, 0.34]];
+  const glow = (y: number) => 0.45 + 0.5 * Math.max(0, (y - y0) / (top + r - y0)), wall: V3 = [0.4, 0.33, 0.25], up = top + r + 0.05;
+  q([[a, y0, back], [b, y0, back], [b, up, back], [a, up, back]], [0, 0, 1], (p) => mul(wall, glow(p[1]))); q([[a, y0, D], [a, y0, back], [a, up, back], [a, up, D]], [1, 0, 0], (p) => mul(wall, 0.7 * glow(p[1]))); q([[b, y0, back], [b, y0, D], [b, up, D], [b, up, back]], [-1, 0, 0], (p) => mul(wall, 0.7 * glow(p[1]))); q([[a, up, back], [b, up, back], [b, up, D], [a, up, D]], [0, -1, 0], () => [0.5, 0.45, 0.34]); q([[a, y0 + 0.01, D], [b, y0 + 0.01, D], [b, y0 + 0.01, back], [a, y0 + 0.01, back]], [0, 1, 0], () => [0.2, 0.05, 0.065]);
+  const solid = (x0: number, x1: number, u: number, v: number, d0: number, d1: number, col: V3) => { const k = glow(v); q([[x0, u, d1], [x1, u, d1], [x1, v, d1], [x0, v, d1]], [0, 0, 1], () => mul(col, k * 0.85)); q([[x0, v, d1], [x1, v, d1], [x1, v, d0], [x0, v, d0]], [0, 1, 0], () => mul(col, k * 1.25)); q([[x0, u, d0], [x0, u, d1], [x0, v, d1], [x0, v, d0]], [-1, 0, 0], () => mul(col, k * 0.55)); q([[x1, u, d1], [x1, u, d0], [x1, v, d0], [x1, v, d1]], [1, 0, 0], () => mul(col, k * 0.55)); };
+  /** a turned or cast form: rings of radius r at points along a line */
+  const form = (R: [number, number, number, number][], col: V3, sides = L ? 8 : 14) => { const at = (k: number, j: number) => { const [x, y, z, e] = R[k], t = (j / sides) * 6.2832; return { p: [x + Math.cos(t) * e, y, z + Math.sin(t) * e] as V3, n: [Math.cos(t), 0.12, Math.sin(t)] as V3 }; }; for (let k = 0; k + 1 < R.length; k++) for (let j = 0; j < sides; j++) { const A = [at(k, j), at(k + 1, j), at(k + 1, j + 1), at(k, j + 1)]; K.lit(G, A.map((e) => e.p), A.map((e) => e.n), A.map((e) => mul(col, glow(e.p[1]) * (0.5 + 0.35 * e.n[2] + 0.28 * Math.max(0, e.n[0]))))); } };
+  const leg = (x: number, z: number, y: number, col: V3, s = 1) => { form([[x, y, z, 0.082], [x, y + 0.2 * s, z, 0.07], [x + 0.01, y + 0.33 * s, z + 0.012, 0.053], [x + 0.005, y + 0.45 * s, z, 0.06], [x, y + 0.56 * s, z - 0.008, 0.052], [x, y + 0.72 * s, z, 0.03], [x, y + 0.79 * s, z + 0.012, 0.036], [x, y + 0.85 * s, z + 0.055, 0.032], [x, y + 0.93 * s, z + 0.11, 0.026], [x, y + 0.98 * s, z + 0.135, 0.012]], col); form([[x, y - 0.035, z, 0.1], [x, y, z, 0.1], [x, y + 0.001, z, 0.001]], [0.3, 0.2, 0.1]); };
+  const hand = (x: number, z: number, y: number, col: V3) => { form([[x, y, z, 0.055], [x, y + 0.02, z, 0.055], [x, y + 0.03, z, 0.015], [x, y + 0.13, z, 0.015]], [0.35, 0.24, 0.12]); form([[x, y + 0.12, z, 0.043], [x, y + 0.2, z, 0.031], [x, y + 0.26, z, 0.034], [x, y + 0.34, z, 0.045], [x, y + 0.36, z, 0.03]], col); for (let k = 0; k < 4; k++) { const e = (k - 1.5) * 0.021; form([[x + e, y + 0.33, z, 0.0125], [x + e * 1.35, y + 0.4, z + 0.006, 0.0115], [x + e * 1.5, y + 0.43 + (k === 1 || k === 2 ? 0.014 : 0), z + 0.016, 0.006]], col, L ? 5 : 8); } form([[x + 0.04, y + 0.27, z, 0.013], [x + 0.066, y + 0.32, z + 0.01, 0.0125], [x + 0.074, y + 0.355, z + 0.018, 0.006]], col, L ? 5 : 8); };
+  const stack = (x: number, z: number, y: number, k: number, e: number) => { for (let j = 0; j < k; j++) { const o = (fr1(Math.sin(e * 7 + j * 3.1) * 91.7) - 0.5) * 0.03, col = BOX[(e + j * 2) % 5]; solid(x - 0.13 + o, x + 0.13 + o, y + j * 0.042, y + j * 0.042 + 0.037, z - 0.09, z + 0.09, col); } }, card = (x: number, z: number, y: number) => solid(x - 0.055, x + 0.055, y, y + 0.075, z - 0.004, z, [0.75, 0.72, 0.62]);
+  const shelf = (y: number) => { paint([0.3, 0.34, 0.33], 1); K.box('roofkit', c - r - 0.1, c + r + 0.1, y - 0.012, y, back + 0.05, back + 0.42, ['back']); }, z = D - 0.34, sh = back + 0.24;
+  if (!i) { for (let k = 0; k < 5; k++) { shelf(y0 + 0.5 + k * 0.42); for (let j = 0; j < 4; j++) stack(c - 0.42 + j * 0.28, sh, y0 + 0.5 + k * 0.42, 3 + ((j + k) % 4), j + k * 3); } return; } // (the door: the shelves inside)
+  const plinth = y0 + 0.28; solid(c - r - 0.1, c + r + 0.1, y0, plinth, D - 0.75, D - 0.12, [0.34, 0.07, 0.09]); shelf(1.62); shelf(2.05);
+  if (i === 2) { for (let k = 0; k < 4; k++) hand(c - 0.39 + k * 0.26, z + (k % 2) * 0.12, plinth, [[0.62, 0.58, 0.5], [0.07, 0.06, 0.06], [0.4, 0.2, 0.1], [0.45, 0.07, 0.09]][k] as V3); for (let k = 0; k < 3; k++) hand(c - 0.32 + k * 0.32, sh, 1.62, [[0.3, 0.17, 0.1], [0.6, 0.55, 0.46], [0.1, 0.12, 0.2]][k] as V3); for (let k = 0; k < 4; k++) stack(c - 0.42 + k * 0.28, sh, 2.05, 3 + (k % 3), k + 2); card(c - 0.13, z + 0.17, plinth); card(c + 0.3, z + 0.17, plinth); }
+  else { const o = i === 1 ? 0 : 3; for (let k = 0; k < 3; k++) leg(c - 0.33 + k * 0.33, z - (k % 2) * 0.12, plinth, LEG[(k + o) % 6], 0.98); for (let k = 0; k < 4; k++) { stack(c - 0.42 + k * 0.28, sh, 1.62, 3 + ((k + i) % 3), k + i); stack(c - 0.42 + k * 0.28, sh, 2.05, 4 - (k % 3), k + i * 2); } stack(c - 0.17, z + 0.15, plinth, 2, i); card(c + 0.17, z + 0.17, plinth); }
 }
 
 // ---------------------------------------------------------------- walls between neighbors, roofs, what stands on them
