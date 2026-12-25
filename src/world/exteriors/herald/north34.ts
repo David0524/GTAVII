@@ -22,7 +22,7 @@ const panel = (col: V3, word: string, ink: V3): Real => ({ far: () => ({ c: col 
   const { k, L, H, lod } = c; paint(col, 0.96); k.wall('paint', 0, L, 0, H, 0, [0.88, 0.88, 1, 1]);
   if (lod < 2) { paint([col[0] * 0.55, col[1] * 0.55, col[2] * 0.55], 1); const n = Math.max(3, Math.round(L / 1.2)); for (let i = 1; i < n; i++) k.wall('paint', (i * L) / n - 0.01, (i * L) / n + 0.01, 1.1, H - 0.1, 0.004); streaks(c, H - 0.1, 2.2, 0.008); }
   paint([0.08, 0.08, 0.08], 1); k.box('paint', 0, L, H - 0.14, H + 0.1, -0.3, 0.12, ['bottom'], 1, 0.6); for (const s of [0, L - 0.1]) k.box('paint', s, s + 0.1, 0, H - 0.14, 0, 0.1, ['back', 'top'], 1, 0.7);
-  if (L < 5) return; const h = Math.min(1.15, (1.15 * (L - 1.6)) / lettersWidth(word, 1.15, 0.12, GLYPHS_SLAB)); paint(ink, 1); letters(k, 'roofkit', word, L / 2, 1.35, 0.03, h, 0.16, lod ? 2 : 0, 0.12, GLYPHS_SLAB);
+  if (L < 5) return; const G = [...word].every((ch) => GLYPHS_SLAB[ch]) ? GLYPHS_SLAB : undefined /* (the slab set holds only a few letters) */, h = Math.min(1.15, (1.15 * (L - 1.6)) / lettersWidth(word, 1.15, 0.12, G)); paint(ink, 1); letters(k, 'roofkit', word, L / 2, 1.35, 0.03, h, 0.16, lod ? 2 : 0, 0.12, G);
 } });
 
 /** No. 255 (lot 12) and its neighbor to the east: two old lofts: a white one of six storeys, one long window group a floor; a tan one of four, three windows a floor over a glazed second floor */
