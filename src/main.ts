@@ -2099,9 +2099,10 @@ async function main() {
     const s = stoolBy([...own, ...set] as never as (MealSeat & { pose?: string })[], player.pos, (q) => { const n = by(q), pl = plateAt(q as MealSeat), f = inFrame(room, pl.x, q.y, pl.z, q.yaw); return !!sim && ([sim.peds, sim.occupants] as readonly (readonly { x: number; y: number; z: number }[])[]).some((l) => l.some(n)) || castStage.bodies().some((b) => n(b.at)) || !!f && (FOOD_PLACES[room] ?? []).some((d) => Math.hypot(d.x - f.x, d.z - f.z) < 0.4); });
     return s ? { seat: { x: s.x, y: s.y, z: s.z, yaw: s.yaw, seat: s.seat }, shop, room } : null;
   };
-  /** "You haven't touched your pie" (M11 o3): a whole slice before Tina at her window table. The standing plate there is the finished one of whoever sat opposite */
-  let pieOut = false; const tinasPie = () => { const a = missions?.active, on = a?.def.id === 'mission.tax_day' && ['o2', 'o3'].includes(a.def.objectives[a.idx]?.id ?? ''); if (on === pieOut || !roomFood) return; pieOut = on;
-    roomFood.place('interior.royal_cafeteria', 'm11', on ? [{ dish: 'pie', x: 6.52, y: 0.75, z: 4.44, yaw: Math.PI }, { dish: 'coffee', x: 6.3, y: 0.75, z: 4.5, yaw: 2.4 }] : null); };
+  /** "You haven't touched your pie" (M11 o3): a whole slice before Tina at her window table, and Delphine's own at hers (M9 o4). Both look toward -z; the
+   *  plates that always stand there are on the tables at their backs */
+  let pieOut = ''; const herPie = () => { const a = missions?.active, o = a?.def.objectives[a.idx]?.id ?? '', z = a?.def.id === 'mission.tax_day' && (o === 'o2' || o === 'o3') ? 3.7 : a?.def.id === 'mission.independence_day' && (o === 'o3' || o === 'o4') ? 1.85 : 0, key = z ? String(z) : '';
+    if (key === pieOut || !roomFood) return; pieOut = key; roomFood.place('interior.royal_cafeteria', 'story', z ? [{ dish: 'pie', x: 6.5, y: 0.75, z, yaw: 0 }, { dish: 'coffee', x: 6.27, y: 0.75, z: z - 0.08, yaw: 0.6 }] : null); };
   const dishes = (n: 0 | 1 | 2 | null) => { if (!mealAt || !roomFood) return; const p = inFrame(mealAt.room, mealPlate.x, mealPlate.y, mealPlate.z, mealPlate.yaw); if (!p) return;
     const c = Math.cos(p.yaw), s = Math.sin(p.yaw), off = (a: number, b: number) => ({ x: p.x + a * c + b * s, y: p.y, z: p.z - a * s + b * c }); // (a to the eater's right, b toward him)
     roomFood.place(mealAt.room, 'meal', n === null ? null : [{ dish: (['eggs', 'eggs_half', 'eggs_end'] as const)[n], x: p.x, y: p.y, z: p.z, yaw: p.yaw }, { dish: 'setting', ...off(0, 0.03), yaw: p.yaw }, { dish: 'coffee', ...off(0.23, -0.12), yaw: p.yaw + 0.5 }]); };
@@ -2161,7 +2162,11 @@ async function main() {
     const side = clear(0.6, nz, -nx, 1.2) >= clear(0.6, -nz, nx, 1.2) ? 1 : -1, back = Math.min(0.85, clear(0.6, nx, nz, 1.2) - 0.2), off = Math.min(0.75, clear(0.6, nz * side, -nx * side, 1.2) - 0.2);
     return { eye: { x: p.x + nx * back + nz * side * off, y: p.y + 0.35, z: p.z + nz * back - nx * side * off }, at: { x: p.x, y: p.y + 1.55, z: p.z }, fov: 72 };
   };
+  /** she speaks to herself about somebody she is about to photograph: her eyes, and the view, go to him ("There's my new collector" over an empty wall, M12) */
+  let regarded = ''; const regard = () => { const a = missions?.active, o = a?.def.objectives[a.idx], n = a?.def.objectives[a.idx + 1]; if (!a?.busy || o?.type !== 'dialogue' || n?.type !== 'photo' || !n.subject || missions!.scenePartner || mode !== 'onfoot') return;
+    const key = `${a.def.id}#${a.idx}`, q = key === regarded ? null : whereIs(n.with ?? n.subject) ?? whereIs(n.subject); if (!q || Math.hypot(q.x - player.pos.x, q.z - player.pos.z) > 25) return; regarded = key; glance = { x: q.x, y: q.y, z: q.z, left: 9 }; };
   const frameSpeaker = (dt: number) => {
+    regard();
     onCall(dt); sitLead(); frameFromCar(); cutTalk(dt); eatTick(dt); if (player.onLadder) { orbit.shot = climbShot(); return; }
     const who = missions?.scenePartner, seen = who ? null : glance && (glance.left -= dt) > 0 ? glance : call.at ?? atDesk() ?? toPhotograph(); orbit.talking = false; if ((!who && !seen) || driving?.driving || uiRef.ui?.state !== 'play' || mode !== 'onfoot' || Math.hypot(player.vel.x, player.vel.z) > 0.6) return;
     const at = seen ?? whereIs(who!); if (!at) return;
@@ -2563,7 +2568,7 @@ async function main() {
       const camIn = ui.state === 'cutscene' && cineInterior;
       const f = mode === 'onfoot' && !camIn ? player.pos : camera.position;
       guard.run('interiors', () => interiors!.update(dt, f, worldClock, camera));
-      guard.run('food', () => { tinasPie(); roomFood?.update(dt, camera.position); });
+      guard.run('food', () => { herPie(); roomFood?.update(dt, camera.position); });
       if (roomPeople) { const who = cuts.shot ? speakerBody(cuts.who) as { object?: THREE.Object3D; appearance?: { skin?: { tone?: string } } } | null : null; roomPeople.speaker = who?.object ? { of: who.object, lift: (l) => { liftSpeaker(l as never, skinOf(who.appearance?.skin?.tone), renderer.toneMappingExposure); } } : null; }
       if (ROOM_PEOPLE) guard.run('room people', () => (roomPeople ??= new RoomPeople(scene, (x, y, z, q) => interiors!.lightAt(x, y, z, q as never), personLight, (x, y, z) => interiors!.roomRound(x, y, z) as never)).update(camera, dt, performance.now() / 1000));   // ?roomlight: people take the room's own light
       interiors.colliders(physics.world);
