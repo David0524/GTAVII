@@ -943,6 +943,14 @@ head, interiors 4e643776. 9F bed: not reproducible on current code (inside → r
 - **One camera on foot:** mission play's look over a car that hides him (`src/camera/overCars.ts`), together with the arm that stops short of buses.
 - **Tests:** 770, 768 pass, 0 fail, 2 known TODO. **Not checked:** the fix on Low, Medium and High in integration's tree, night, rain; frame time.
 
+## 9.5.1 (2026-12-25): the street vendors' carts, no empty picture on a resize, a fairer wait for the street
+
+- **Carts:** hot dog, pretzel, ices, nut and coffee carts, newsstands, flower and fruit stands, shoeshine boxes and peddlers' cases stand on the street (`src/engine/vendorCarts.ts` runs vehicles' `VendorProps`; `?carts=0` off). Before, their owners sold from thin air. They exist near the player only (High 110 m), one new one a frame, never over ground that isn't solid yet. Hit by a car or a man running, a cart spills its goods.
+  - **Not right yet:** a cart knocked over on foot spills but stays upright (vehicles owns the tipping). A hot dog cart costs 21 draws, a flower stand up to 9. The keeper of a newsstand stands in front of it, not inside. The hot dog cart's steam is a thick white column.
+- **Empty picture:** setting a canvas's size empties it, and the browser's size observer reports after the drawing and before the picture is shown. All size changes now wait for the start of the next frame, and such a frame is always drawn, also behind a pause. This fits playtest's one empty picture on High; that it was the cause is not proven.
+- **The wait for the near street** never gives up before 12 pictures (60 s at the very most). For 60 pictures after giving up, builds get half of each picture's time instead of 15 %.
+- **Openings in the ground** past a chunk's edge count for a room's floor laid across it (interiors' patch, Grand Central's ticket offices).
+
 ## 9.5.0 (2026-12-25): real walls, third batch of houses
 
 - **1,502 recorded houses wear their real walls** (`src/shared/wallKinds.ts`, `tools/pipeline/massing/walls.ts`): 505 tan, 272 brown and 177 red brick, 204 pale and 159 gray stone, 92 with ribbon windows, 61 glass curtain walls, 32 white or gray brick; 208 with a pale stone base. From research's list of wall families, only its sure ones. Before, a plain house took its color from its style alone. `npm run data:walls` fills any tree's tiles.

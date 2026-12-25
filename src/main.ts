@@ -82,6 +82,7 @@ import { createAudio } from './engine/AudioGlue';
 import { createInteriors, type Interiors } from './interiors';
 import { useCompressedRooms } from './interiors/runtime/roomTextures';
 import { Driving, parkedId } from './engine/Driving';
+import { VendorCarts, CART_REACH, type VendorSim } from './engine/vendorCarts';
 import { createMissions } from './engine/MissionGlue';
 import { gameplayTouch } from './ui/touch/adapters';
 import type { MissionRuntime, SavedMission } from './mission/MissionRuntime';
@@ -393,7 +394,7 @@ async function main() {
   let randomT = 0;
   let parkedModelW: ((vclass: string, variant: number) => number | undefined) | null = null;
   // the arrival pass waits for vehicles' warm provider (vehicles 8b1ea442: all of its work behind the card)
-  let vehiclesWarmRegistered = !sim;
+  let vehiclesWarmRegistered = !sim, carts: VendorCarts | null = null; // carts: the street vendors' (?carts=0 leaves them out)
   if (sim) void afterTitle.then(async () => {
     const vf = createVehicleFactory({ quality: quality.name, renderer });
     parkedModelW = (vc, v) => { try { return MODEL_BY_ID.get(vf.resolve(vc as never, v).modelId)?.W; } catch { return undefined; } };
@@ -407,6 +408,9 @@ async function main() {
       seat: (m, passenger) => { (body as unknown as { setSeat?: (m: THREE.Matrix4 | null, o?: { hip?: boolean; clip?: string }) => void }).setSeat?.(m, { hip: true, ...(passenger ? { clip: 'sit' } : {}) }); },
       wheel: (w, steer) => { (body as unknown as { setWheel?: (w: unknown, s: number) => void }).setWheel?.(w, steer); },
     });
+    if (params.get('carts') !== '0') carts = new VendorCarts(vf.createVendorProps(physics.world, scene), sim as unknown as VendorSim, {
+      reach: CART_REACH[quality.name] ?? 125, ground: (x, z) => physics.ray(x, heightAt(x, z) + 0.75, z, 0, -1, 0, 1.5) !== null,
+      game: () => gp?.g ?? null });
     traffic = vf.createTrafficRenderer(quality.name === 'low' ? 100 : 160);
     scene.add(traffic.object);
     // vehicles 15070a6b8: nearest parked cars as LOD0 (oversight P1). Not on WebGL without KHR_parallel_shader_compile
@@ -940,6 +944,7 @@ async function main() {
       });
       x.g.on('money', (e: { lead: string; delta: number }) => uiEvents.emit('money', { lead: e.lead as never, delta: e.delta / 100, cash: cashOf(e.lead, 0) }));
       x.g.on('notice', (e: { kind: string; vendor?: string; menu?: { kind: string; regular?: boolean; refuses?: boolean; open?: boolean; goods: { id: string; name: string; cents: number }[] } | null }) => { if (e.kind === 'vendorMenu' && e.vendor && e.menu) uiEvents.emit('vendorMenu', { vendor: e.vendor, kind: e.menu.kind, regular: e.menu.regular, refuses: e.menu.refuses, open: e.menu.open, goods: e.menu.goods }); });
+      x.g.on('notice', (e: { kind: string; vendor?: string; by?: string }) => { if (e.kind === 'cartOverturned' && e.vendor) carts?.overturned(e.vendor, e.by ?? 'npc', player.pos); });
       // the phone (gameplay 01fb4e7a): a booth's 'Phone 10c' opens UI's dial; slips picked up at the desk or under the door
       x.g.on('notice', (e: { kind: string; where?: 'booth' | 'own'; how?: 'desk' | 'underDoor'; slips?: unknown[] }) => {
         if (e.kind === 'phoneOpen') { (x.g as unknown as { phoneOpen?(w: string, p?: string): void }).phoneOpen?.(e.where ?? 'booth', loc.crossing || undefined); uiRef.ui?.show('phone'); }
@@ -1069,16 +1074,22 @@ async function main() {
     renderer.setSize(w, h, false); // CSS owns the element size; this sets the drawing buffer + viewport
     facadeUniforms.pixelAngle.value = (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2)) / Math.max(1, h * renderer.getPixelRatio());
   };
-  window.addEventListener('resize', () => onResize());
-  window.addEventListener('orientationchange', () => onResize());
-  window.visualViewport?.addEventListener('resize', () => onResize());
+  // Setting a canvas's size empties it. Every change waits here for the start of the next frame, which draws at once: the
+  // size observer reports after a frame's drawing and before the browser shows it, so a resize there showed the page's
+  // background for one picture (playtest, 24 Dec: High, 2.3 s after control)
+  let sizeWish: { force: boolean; pr?: number } | null = null;
+  const wantSize = (force = false, pr?: number) => { sizeWish = { force: force || !!sizeWish?.force, pr: pr ?? sizeWish?.pr }; };
+  const applySize = () => { const w = sizeWish; if (!w) return false; sizeWish = null; if (w.pr !== undefined && w.pr !== renderer.getPixelRatio()) renderer.setPixelRatio(w.pr); onResize(w.force); return true; };
+  window.addEventListener('resize', () => wantSize());
+  window.addEventListener('orientationchange', () => wantSize());
+  window.visualViewport?.addEventListener('resize', () => wantSize());
   // The canvas's own layout size: fires on any change, whatever window events iOS does or doesn't send.
-  new ResizeObserver(() => onResize()).observe(view);
+  new ResizeObserver(() => wantSize()).observe(view);
   onResize(true);
   const adaptiveOn = params.get('adaptive') === '1' || (params.get('adaptive') !== '0' && matchMedia('(pointer: coarse)').matches);
   const basePr = renderer.getPixelRatio();
   const adaptive = adaptiveOn ? new AdaptiveResolution(basePr, basePr * 0.8, Math.max(basePr, Math.min(window.devicePixelRatio || 1, 2)), (pr) => {
-    renderer.setPixelRatio(pr); onResize(true); // also refreshes the drawing buffer size and the window-LOD pixel angle
+    wantSize(true, pr); // also refreshes the drawing buffer size and the window-LOD pixel angle
   }) : null;
   // Film-look post stack (bloom, halation, tonemap, 1974 grade, grain); ?post=0 renders raw.
   const postfx = params.get('post') === '0' ? null : new PostFX(renderer, scene, camera, quality, params.get('ultrapost') === '1');
@@ -1092,7 +1103,7 @@ async function main() {
   const benchFlags = { noPost: false, noDom: false, noResolve: false };
   let lastGpuMs: number | null = null;
   const domHide = document.createElement('style'); domHide.textContent = 'body > *:not(#app):not(.t74-bench) { visibility: hidden !important }';
-  const prFixed = (v: number) => ({ apply: () => { renderer.setPixelRatio(v); onResize(true); }, revert: () => { renderer.setPixelRatio(adaptive?.scale ?? basePr); onResize(true); } });
+  const prFixed = (v: number) => ({ apply: () => { wantSize(true, v); }, revert: () => { wantSize(true, adaptive?.scale ?? basePr); } });
   const hideMesh = (n: string) => ({ apply: () => { world.debugHide.add(n); }, revert: () => { world.clearDebugHide(); } });
   const hideObj = (o: THREE.Object3D) => ({ apply: () => { o.visible = false; }, revert: () => { o.visible = true; } });
   // ?bench=lamps: only the baseline and the lamp cases (streetlight round 2)
@@ -1160,11 +1171,11 @@ async function main() {
   let sizeProbeT = 0;
   const checkSize = () => {
     const now = performance.now();
-    if (!resizeQueued && now - sizeProbeT > 2000) { sizeProbeT = now; setTimeout(() => { if (view.clientWidth !== lastW || view.clientHeight !== lastH) onResize(); }, 0); }
+    if (!resizeQueued && now - sizeProbeT > 2000) { sizeProbeT = now; setTimeout(() => { if (view.clientWidth !== lastW || view.clientHeight !== lastH) wantSize(); }, 0); }
     if (resizeQueued || (window.devicePixelRatio || 1) === lastDpr) return; // sizes: the observer + window events + the 2 s probe
-    resizeQueued = true; setTimeout(() => { resizeQueued = false; onResize(); }, 0);
+    resizeQueued = true; setTimeout(() => { resizeQueued = false; wantSize(); }, 0);
   };
-  settings.subscribe((_s, k) => { if (k === 'fov') onResize(true); });
+  settings.subscribe((_s, k) => { if (k === 'fov') wantSize(true); });
 
   // ?time=HH:MM sets the clock (screenshot rig), ?timescale=0 freezes it; ?night= overrides window lighting.
   if (params.has('time')) setTime(params.get('time')!);
@@ -1187,7 +1198,7 @@ async function main() {
       crowdShadows = crowdSh;
     },
     glow: (on) => postfx?.setGlow(on),
-    resolution: (scale) => { if (!input.isTouch && !adaptive) { renderer.setPixelRatio(basePr * scale); onResize(true); } },
+    resolution: (scale) => { if (!input.isTouch && !adaptive) wantSize(true, basePr * scale); },
     // Ultra rungs (plan section 6): GTAO full/lite/off and TRAA via PostFX (a rebuild only when a pass turns on or off);
     // shadow maps resize in place (mapSize is a uniform and the targets follow it), cascades re-render next frame
     ultra: (u) => {
@@ -1205,7 +1216,7 @@ async function main() {
   // is the ceiling; AutoQuality's resolution rungs step below it. Phones keep AdaptiveResolution.
   function applyResCeiling() {
     const r = Math.max(0.5, Math.min(1, Number(settings.get('resolutionScale')) || 1)) * benchScale;
-    if (autoq) autoq.setResBase(r); else if (!input.isTouch && !adaptive) { renderer.setPixelRatio(basePr * r); onResize(true); }
+    if (autoq) autoq.setResBase(r); else if (!input.isTouch && !adaptive) wantSize(true, basePr * r);
   }
   applyVerdict(tier.verdict ?? null, 'cached benchmark');
   if (benchScale === 1 && Number(settings.get('resolutionScale') ?? 1) !== 1) applyResCeiling();
@@ -1215,7 +1226,7 @@ async function main() {
   let hudT = 0, frameCount = 0, drawnFrames = 0, syncT = 0, titleReady = false, titleWarmT0 = 0, titleWarmFrame = 0, titleViewDrawn = false, heldFrames = 0, heldW = 0, heldH = 0;
   const uiRef: { ui?: Awaited<ReturnType<typeof bootUi>> } = {};
   const debug = {
-    frameState: frameState.stats, builds, kept, shaderOutputs, power, fineTextures: fineStats, nearStreet, backend, quality: quality.name, get tier() { return { name: quality.name, why: tier.why, facts, bench: { ...tierBench, samples: tierBench.samples.length }, rung: autoq ? autoq.levels[autoq.level].name : null, passes: gpuPasses?.text() ?? null }; }, seed: runSeed, setLook, get standInSeen() { return standInSeen; }, castReady, postfx, registerWarmup, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, get uiHost() { return host; }, input, RAPIER, sim, get missions() { return missions; }, get shops() { return { doors: doorsOfShops(), spot: shopSpot }; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get host() { return host; }, get orbit() { return orbit; }, get frameGuard() { return guard; }, get contextLost() { return contextLost; }, get randomEvents() { return randomEvents; }, get rest() { return { spot: restSpot, atHome: restAtHome, busy: restBusy, prompt: elevPrompt }; }, worldClock, loadTexture: (base: string, q: 'low' | 'medium' | 'high' | 'ultra' = quality.name as never) => loadTexture(renderer, base, { quality: q }), get uiEvents() { return uiEvents; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, get combatants() { return combatants; }, get gunFx() { return gunFx; }, get carLights() { return carLights; }, get groundItems() { return groundItems; }, storefronts, lampUniforms, lampSpots, shadowWarm, links, nodeBuilds, shadowDepthOnly: shadowDepthOnlyStats, parkedModelW: (vc: string, v: number) => parkedModelW?.(vc, v), windowsNear: (x: number, z: number, r: number) => world.windowsNear(x, z, r), get cutHold() { return cutHold; }, get fly() { return fly; }, get crowd() { return crowd; }, atmosphere, vbGuard, prof, get autoq() { return autoq; }, director, THREE, get saves() { return saves; },
+    frameState: frameState.stats, builds, kept, shaderOutputs, get carts() { return carts; }, power, fineTextures: fineStats, nearStreet, backend, quality: quality.name, get tier() { return { name: quality.name, why: tier.why, facts, bench: { ...tierBench, samples: tierBench.samples.length }, rung: autoq ? autoq.levels[autoq.level].name : null, passes: gpuPasses?.text() ?? null }; }, seed: runSeed, setLook, get standInSeen() { return standInSeen; }, castReady, postfx, registerWarmup, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, get uiHost() { return host; }, input, RAPIER, sim, get missions() { return missions; }, get shops() { return { doors: doorsOfShops(), spot: shopSpot }; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get host() { return host; }, get orbit() { return orbit; }, get frameGuard() { return guard; }, get contextLost() { return contextLost; }, get randomEvents() { return randomEvents; }, get rest() { return { spot: restSpot, atHome: restAtHome, busy: restBusy, prompt: elevPrompt }; }, worldClock, loadTexture: (base: string, q: 'low' | 'medium' | 'high' | 'ultra' = quality.name as never) => loadTexture(renderer, base, { quality: q }), get uiEvents() { return uiEvents; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, get combatants() { return combatants; }, get gunFx() { return gunFx; }, get carLights() { return carLights; }, get groundItems() { return groundItems; }, storefronts, lampUniforms, lampSpots, shadowWarm, links, nodeBuilds, shadowDepthOnly: shadowDepthOnlyStats, parkedModelW: (vc: string, v: number) => parkedModelW?.(vc, v), windowsNear: (x: number, z: number, r: number) => world.windowsNear(x, z, r), get cutHold() { return cutHold; }, get fly() { return fly; }, get crowd() { return crowd; }, atmosphere, vbGuard, prof, get autoq() { return autoq; }, director, THREE, get saves() { return saves; },
     /** frames whose picture was drawn to the end: a rig waits for N more after moving the camera, then shoots */
     get drawnFrames() { return drawnFrames; },
     get mode() { return mode; }, setMode, companionLog, lines: lineLog, get screen() { return uiRef.ui?.state ?? 'loading'; }, get ui() { return uiRef.ui; },
@@ -2003,6 +2014,7 @@ async function main() {
     const rawDt = clock.getDelta(); loadReport.frame(rawDt * 1000); if (frameCount > 0) perfSamples.interval.push(rawDt * 1000);
     if (adaptive && !(bench && !bench.done) && frameCount > 0 && (ui.state === 'play' || titleReady) && world.idle) adaptive.update(rawDt * 1000, rawDt);
     if (autoq && !(bench && !bench.done) && frameCount > 0 && ui.state === 'play' && !ui.paused && !ui.hub.open && world.idle) autoq.update(rawDt * 1000, rawDt);
+    const resized = applySize(); // such a frame is drawn, also behind a pause
     if (crowd && crowdShadows !== crowdShadowsApplied) { crowdShadowsApplied = crowdShadows; crowd.object.traverse((o) => { if ((o as THREE.Mesh).isMesh) o.castShadow = crowdShadows; }); }
     const dt = Math.min(rawDt, 0.1);
     // world time (gameplay 7142b3db: the weapon wheel's slow-mo, stackable via g.setTimeScale): physics, sim, bodies,
@@ -2130,7 +2142,9 @@ async function main() {
     } else if (mode === 'onfoot') {
       const inCar = !!driving?.driving;
       player.people = (gp?.g as unknown as { inTheWay?(): { x: number; z: number }[] } | undefined)?.inTheWay?.() ?? []; // the men of a fight are not air
+      guard.run('vendor carts', () => carts?.sync(player.pos));
       physics.update(wdt, (h) => { if (!frozen && !elevFrozen && !inCar) player.fixedUpdate(h, input, orbit.yaw, jumpLatch); jumpLatch = false; driving?.fixed(h); });
+      guard.run('vendor carts', () => carts?.update(wdt));
       const rp = player.renderPos(physics.alpha);
       if (!inCar) { body.object.position.set(rp.x, rp.y, rp.z); body.setLocomotion(bodyLoco()); }
       guard.run('vehicles', () => driving?.update(wdt, light.night, director.gameplay as THREE.PerspectiveCamera));
@@ -2365,7 +2379,7 @@ async function main() {
     const vw = view.width, vh = view.height;
     // Battery on phones (engine): the title drift renders at 24 fps on touch devices.
     const capTitle = ui.state === 'title' && input.isTouch && frameCount > 3 && t - lastRenderT < 1000 / 24;
-    if (!gpuDead && !capTitle && (!hold || heldFrames < 2 || vw !== heldW || vh !== heldH)) { guard.run('render', () => {
+    if (!gpuDead && (!capTitle || resized) && (resized || !hold || heldFrames < 2 || vw !== heldW || vh !== heldH)) { guard.run('render', () => {
       // class warm-up frames (render/warmup.ts): one representative per mesh class drawn for real, then restored
       // oversight 9.3.1: a pass held in play (no veil) is not dropped: after 5 s held it draws one class at a time on
       // frames with headroom (every 4th frame), until the veil returns or it completes.
@@ -2400,7 +2414,7 @@ async function main() {
       leadRoot = body.object;
       // in play the builds get 4 ms, or 15 % of a frame that is long anyway: a slow machine must not wait in frames
       links.syncMs = frameBudget(rawDt * 1000, warmHidden());
-      try { shadowWarm.begin(); builds.frame(warmHidden() ? Math.max(12, renderBaseMs) : Math.min(300, Math.max(4, rawDt * 150)), () => frameState.draw(() => { if (linkMode !== 'hidden' || w || warmHidden()) links.run(draw); else draw(); })); drawnFrames++; }
+      try { shadowWarm.begin(); builds.frame(warmHidden() ? Math.max(12, renderBaseMs) : nearStreet.catchingUp ? Math.min(1500, Math.max(8, rawDt * 500)) : Math.min(300, Math.max(4, rawDt * 150)), () => frameState.draw(() => { if (linkMode !== 'hidden' || w || warmHidden()) links.run(draw); else draw(); })); drawnFrames++; }
       finally {
         shadowWarm.end();
         if (w) {

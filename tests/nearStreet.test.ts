@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three/webgpu';
-import { HOLD_MAX_MS, HOLD_MS, NearStreet, streetLine, type Track } from '../src/engine/nearStreet';
+import { CATCHUP_FRAMES, HOLD_LAST_MS, HOLD_MAX_MS, HOLD_MIN_FRAMES, HOLD_MS, NearStreet, streetLine, type Track } from '../src/engine/nearStreet';
 import { installBuildBudget } from '../src/render/buildBudget';
 
 const rig = (holdMs?: number, coming?: () => string[], frames?: () => number) => {
@@ -26,7 +26,9 @@ test('the hold ends after 5 s at most and names what was missing; the time count
 });
 test('few pictures in 5 s: it holds on for 40 of them, 20 s at most', () => {
   let n = 100; const slow = rig(undefined, undefined, () => n); slow.mesh('ground', 0); assert.equal(slow.near.done(), false); slow.wait(HOLD_MS); n += 6; assert.equal(slow.near.done(), false, '6 pictures'); slow.wait(3000); n += 34; assert.equal(slow.near.done(), true); assert.equal(slow.near.last.frames, 40);
-  const still = rig(undefined, undefined, () => n); still.mesh('ground', 0); still.near.done(); still.wait(HOLD_MAX_MS - 1); assert.equal(still.near.done(), false); still.wait(1); assert.equal(still.near.done(), true);
+  const still = rig(undefined, undefined, () => n); still.mesh('ground', 0); still.near.done(); still.wait(HOLD_MAX_MS + 1); assert.equal(still.near.done(), false, 'no picture yet'); n += HOLD_MIN_FRAMES; assert.equal(still.near.done(), true);
+  assert.equal(still.near.catchingUp, true); n += CATCHUP_FRAMES; assert.equal(still.near.catchingUp, false);
+  still.near.done(); still.wait(HOLD_LAST_MS - 1); assert.equal(still.near.done(), false); still.wait(1); assert.equal(still.near.done(), true, 'a minute at the very most');
 });
 test('what arrives meanwhile is waited for too', () => {
   const r = rig(), road = r.mesh('ground', 0); r.near.begin(); r.draw(road); r.wait(300); const hero = r.mesh('ext_glass', 8);
