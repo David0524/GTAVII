@@ -237,6 +237,14 @@ requests on 2026-12-24, and I did not work around that.
 
 **Confidence C for the look, D for the size.** Tenant in 1974: **probable**, W. & J. Sloane, furniture (no source gives the year it moved in); the game uses an invented name. **Assumed:** height 39 m from the stories in the photograph, 22 m on W 38th from its colonnade, 45 m on Fifth (a guess), the white cladding's date, the south end.
 
+### 314, 321, 329 and 335-339 Fifth Avenue (blocks 833, 862, 863)
+| Source | Date | License | What was taken |
+|---|---|---|---|
+| City color tax photographs: https://80snyc.bdon.org/photos/1/00833/0045.jpg (314), https://80snyc.bdon.org/photos/1/00862/0003.jpg (321), https://80snyc.bdon.org/photos/1/00862/0073.jpg (329), https://80snyc.bdon.org/photos/1/00863/0001.jpg (335-339) | c. 1982-1987 | city archive; study only | Fronts, floor levels, bays, arches, cornices, wall colors |
+| The research list on claude/building-research-74, NEW_HOUSES_EAST.md | 2026 | - | Outlines and heights; that a photograph of 1930 shows 335-339 the same (not opened by me) |
+
+**Confidence C, 335-339 B.** 321 looks about 3 m taller in its photograph than the 13.7 m on record; the record is kept, so its floors are lower than they were. **Assumed:** all shops and signs of 1974, the third bay of E 33rd and its shops, backs and roofs.
+
 ### Fifth Avenue from W 39th St to the Knox Building, west side (block 841, lot 49; gone about 1980)
 | Source | Date | License | What was taken |
 |---|---|---|---|
