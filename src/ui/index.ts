@@ -289,7 +289,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
        *  Two drawn frames, so that its animations are with the compositor before the page stops; the words come with hold(). */
       async raise() {
         el.innerHTML = cardHtml(BLANK_CARD, LOADING_LINES); el.classList.add('card');
-        await Promise.race([new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))), new Promise((r) => setTimeout(r, 400))]);
+        await Promise.race([new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))), new Promise((r) => setTimeout(r, document.hidden ? 0 : 6000))]); // (0.4 s was less than one picture on a slow machine: the page stopped before the card had been painted; a hidden tab draws none)
       },
       /** A caption on the black for a breath: the time between two jobs. */
       async say(top: string, big: string, under: string) {
