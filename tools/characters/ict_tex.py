@@ -95,16 +95,16 @@ browM = np.maximum(bL, bR) * isF
 # lips, where they are on this map (measured on the mesh, tools/faces: the closed lips meet at v 0.464 above and 0.397 below; what lies
 # between is inside the mouth). They were painted about 0.431, on the inside, so every head had lips the colour of its cheeks
 MV = 0.4313
-XC = 0.092
-xa = np.abs(u - 0.5); xl = xa / XC; inX = xl < 1; T_ = lambda *k: np.interp(xa, [0, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, XC], k)
-cU = T_(0.464, 0.4639, 0.4635, 0.462, 0.4605, 0.459, 0.4565, 0.4555, 0.461); cL = T_(0.3965, 0.3965, 0.397, 0.405, 0.415, 0.425, 0.435, 0.445, 0.457)
+XC = 0.108   # (the corner itself: they ended at 0.092, and the lower one's colour broke off steeply three quarters of the way out, like a tongue)
+xa = np.abs(u - 0.5); xl = xa / XC; inX = xl < 1; T_ = lambda *k: np.interp(xa, [0, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.092, 0.1, XC], k)
+cU = T_(0.464, 0.4639, 0.4635, 0.462, 0.4605, 0.459, 0.4565, 0.4555, 0.457, 0.452, 0.446); cL = T_(0.3965, 0.3965, 0.397, 0.405, 0.415, 0.425, 0.435, 0.445, 0.447, 0.447, 0.446)
 jit = 0.003 * (fbm(p, 900, 2) - 0.5)                               # the border is not a drawn line
 full = float(job.get('lipFull', 1.0))
-bU = cU + (T_(0.5075, 0.512, 0.511, 0.509, 0.5065, 0.503, 0.498, 0.490, 0.466) - cU) * full + jit
-bL = cL - (cL - T_(0.349, 0.350, 0.3515, 0.354, 0.359, 0.366, 0.378, 0.397, 0.452)) * full + jit
+bU = cU + (T_(0.5075, 0.512, 0.511, 0.509, 0.5065, 0.503, 0.498, 0.489, 0.472, 0.459, 0.446) - cU) * full + jit
+bL = cL - (cL - T_(0.349, 0.350, 0.3515, 0.354, 0.3575, 0.361, 0.366, 0.374, 0.390, 0.409, 0.438)) * full + jit
 lipU = ss(bU + 0.0036, bU - 0.0032, v) * (v > cU - 0.001); lipL = ss(bL - 0.0046, bL + 0.004, v) * (v < cL + 0.001)
 inner = (v <= cU) & (v >= cL)
-lipM = np.where(inner, 1.0, np.maximum(lipU, lipL)) * isF * inX
+lipM = np.where(inner, 1.0, np.maximum(lipU, lipL)) * isF * inX * (1 - .75 * ss(.074, .104, xa))   # (toward the corners the red fades into skin)
 dv = np.where(v > 0.43, v - cU, cL - v)                             # 0 where the lips meet, growing outward
 lipInner = np.where(inner, 1.0, np.exp(-(np.maximum(dv, 0) / 0.007) ** 2)) * lipM  # wet, pinker
 perioral = blob(u, v, 0.5, 0.43, 0.125, 0.115) * (1 - lipM) * isF
