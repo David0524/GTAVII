@@ -133,3 +133,5 @@ changes the sets over. Until then the new fronts and the plain shell are drawn t
 Low, test settings, frames the big set waited: 2 with the fix, still waiting after about 290 without it; an earlier run waited to the limit.
 
 `tools/perf/frontsready.ts` holds the check every picture or timing of a front must wait for from now on.
+
+The game's fault was found and fixed separately the same day (`builds.hold()`), and is in integration 9bcaf1b92; no patch from here is needed.
