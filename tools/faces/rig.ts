@@ -31,6 +31,12 @@ await page.evaluate(() => {
   W.__fov = 60; Object.defineProperty(T.camera, 'fov', { get: () => W.__fov, set() { /* the rig's lens, not the game's */ } });
   let last = performance.now(); const f = () => { const n = performance.now(); if (W.__live) T.host.actors.update(Math.min(0.05, (n - last) / 1000)); last = n; requestAnimationFrame(f); }; W.__live = true; f();
   W.frames = async (n: number, cap = 90000) => { const a = T.drawnFrames, t = performance.now(); while (T.drawnFrames < a + n && performance.now() - t < cap) await new Promise((r) => setTimeout(r, 30)); };
+  // the light has arrived: baked light loaded, blended in and not relighting, the eye adapted. Pictures taken a fixed number of frames after a
+  // change of hour or place caught it half way: faces far too dark, or lit in hard patches (Nick's board 1)
+  W.lit = async () => { const g = T.gi, t = performance.now(); let n = 0; if (!g?.stats) return 0; if (g.slices) g.slices = 999; // (all of a refill in one frame: here a frame takes seconds)
+    const ok = () => g.settled !== undefined ? g.settled || (!g.stats.ready && performance.now() - t > 20000) : !g.busy && !g.pending;
+    let run = 0; while (run < 3 && performance.now() - t < 240000) { await W.frames(1); n++; run = ok() ? run + 1 : 0; }
+    for (let i = 0; i < 2; i++) { if (g.evWant !== undefined) g.ev = g.evWant; await W.frames(1); } return { n, on: g.on?.value, mix: g.mix, ready: g.stats.ready, ev: +(g.ev ?? 0).toFixed(2) }; };
   W.links = async () => { const t = performance.now(); while (performance.now() - t < 120000 && (T.links?.pending?.() ?? 0)) await new Promise((r) => setTimeout(r, 100)); };
 });
 const PLACES: Record<string, { x: number; y?: number; z: number; heading: number; hour: number; interior?: string }> = {
@@ -70,11 +76,11 @@ async function shot(o: any) {
       const D = d + 0.08, cx = h[0] - Math.sin(a) * D, cz = h[2] - Math.cos(a) * D, cy = h[1] + up + (o.rise ?? 0);
       if (o.look !== 'none' && !seed) { const v = new THREE.Vector3(cx, cy, cz); let f = { root: pose, clips: [{ clip: o.clip ?? 'idle_relaxed', time: 0, weight: 1, layer: 'full', loop: true }], look: { at: v.toArray(), weight: 1 }, ik: {}, expr: o.expr ?? {}, visemes: o.visemes ?? {}, props: [], blinks: o.blinks ?? false }; A.perform(n, f); }
       const fov = o.fov ?? (2 * Math.atan(0.21 / d) * 180) / Math.PI; W.__fov = fov; T.camera.updateProjectionMatrix();
-      T.setCamera(cx, cy, cz, (a * 180) / Math.PI + 180, -(Math.atan2(o.rise ?? 0, D) * 180) / Math.PI); await W.links(); await W.frames(o.frames ?? 14);
+      T.setCamera(cx, cy, cz, (a * 180) / Math.PI + 180, -(Math.atan2(o.rise ?? 0, D) * 180) / Math.PI); await W.links(); await W.frames(o.frames ?? 14); const lit = await W.lit();
       if (o.series) { for (const [k, visemes, expr] of o.series) { A.perform(n, { root: pose, clips: [{ clip: o.clip ?? 'idle_relaxed', time: 0, weight: 1, layer: 'full', loop: true }], look: { at: [cx, cy, cz], weight: 1 }, ik: {}, expr, visemes, props: [], blinks: false }); W.__live = true; for (let i = 0; i < 25; i++) A.update(0.03); await W.frames(3); W.__live = false; await W.frames(2); await (window as any).snap(k); } return { id, series: o.series.length, face: [...(function* () { let r: any; T.scene.traverse((m: any) => { if (m.isSkinnedMesh && m.geometry.userData.faceMoves) r = m; }); yield r?.geometry.attributes.position.count; })()] }; }
       if (o.look !== 'none' && !seed) { W.__live = !!o.live; await W.frames(o.hold ?? 3); }
       const box: any = { tris: 0, draws: 0, tex: {} }; const root = T.scene; root.traverse((m: any) => { if (m.isMesh && m.name) { /* counted by /eval when needed */ } });
-      return { id, head: h.map((v) => +v.toFixed(2)), fov: +fov.toFixed(1), info: { tris: T.renderer.info.render.triangles, draws: T.renderer.info.render.drawCalls }, box };
+      return { id, lit, head: h.map((v) => +v.toFixed(2)), fov: +fov.toFixed(1), info: { tris: T.renderer.info.render.triangles, draws: T.renderer.info.render.drawCalls }, box };
     }, { P, id, o } as any);
     const f = `${o.out ?? 'face'}_${id.replace('char.', '')}.png`;
     if (GPU) fs.writeFileSync(f, Buffer.from(await page.evaluate(() => (window as any).__wgpu.readCanvas()) as string, 'base64')); else await page.screenshot({ path: f, timeout: 300000 });

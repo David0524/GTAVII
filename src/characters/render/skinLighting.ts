@@ -44,7 +44,7 @@ const ROOM_LIGHT = typeof location !== 'undefined' && location.search.includes('
 
 /** ?nosheen: without it; window.__sheen sets it live for a pair of pictures from one page */
 const SHEEN_K = !(typeof location !== 'undefined' && location.search.includes('nosheen'));
-export const sheenU: N = uniform(1); if (typeof window !== 'undefined') Object.defineProperty(window, '__sheen', { configurable: true, get: () => sheenU.value, set: (x: number) => { sheenU.value = x; } });
+export const sheenU: N = frameUniform(1); if (typeof window !== 'undefined') Object.defineProperty(window, '__sheen', { configurable: true, get: () => sheenU.value, set: (x: number) => { sheenU.value = x; } });
 class SkinLightingModel extends (THREE as any).PhysicalLightingModel {
   // the sky fill's sheen on skin: with no environment map (night streets, the close-up set) skin gets no indirect specular
   // at all, so deep skin, whose form reads through its sheen, went to black while the clothing next to it stayed lit

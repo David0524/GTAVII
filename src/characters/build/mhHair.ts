@@ -11,7 +11,7 @@ import { fastTangentsSteps } from '../render/tangents';
 import { packVertexBuffers } from '../render/meshes';
 import { SLICE_MS, runToEnd, tag } from '../slice';
 import * as THREE from 'three/webgpu';
-import { mx_noise_float, texture, uv, float, vec3, uniform, mix, dot, smoothstep, pow, max, normalize, cross, normalView, normalViewGeometry, positionViewDirection, attribute, abs, sqrt, bitangentView } from 'three/tsl';
+import { mx_noise_float, uv, float, vec3, uniform, mix, dot, smoothstep, pow, max, normalize, cross, normalView, normalViewGeometry, positionViewDirection, attribute, abs, sqrt, bitangentView } from 'three/tsl';
 import { GroomMaterial } from '../hair/material';
 /** ?oldmh: the authored hair's board-132 material (fixed light, flat colour, hard silhouette) */
 const OLD_MH = typeof location !== 'undefined' && location.search.includes('oldmh');
