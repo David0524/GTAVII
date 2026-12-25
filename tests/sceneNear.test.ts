@@ -174,3 +174,14 @@ test('at the end of a walk they finish their talk before the next step; and it d
   const a = make(); await a.run(10); assert.deepEqual(said, ['dlg.1'], 'one after the other'); assert.equal(a.rt.current()?.id, 'w'); open[0](); await a.run(3); assert.deepEqual(said, ['dlg.1', 'dlg.2']); assert.equal(a.rt.current()?.id, 'w'); open[1](); await a.run(2); assert.equal(a.rt.current()?.id, 'z');
   const b = make(); await b.run(60); assert.equal(b.rt.current()?.id, 'z');
 });
+
+test('a scene on the street does not begin from inside the house beside it; one in a room waits a moment for people who are on their way', async () => {
+  const st: NarrativeState = { act: 1, flags: {}, missions: {}, relationships: {} };
+  const make = (place: string | undefined, marker: string | undefined, at: { x: number; y: number; z: number } | null) => { const p = { x: 0, y: 0, z: 0, lead: 'char.teddy_arce', inCar: false, interior: 'hero' as string | null, where: { ids: ['interior.r', 'interior.r', 'hall'], units: ['interior.r'] } }, w = { said: 0, at };
+    const d2 = { ...def, objectives: [def.objectives[0], { id: 'a', type: 'dialogue', script: 'dlg.x', text: 'Talk', ...(place ? { place } : {}), ...(marker ? { marker } : {}) }, def.objectives[2]] } as unknown as MissionDef;
+    const host = { player: () => p, clock: () => ({ minutes: 1, date: '1974-08-22' }), state: () => st, objective() {}, notify() {}, discover() {}, addMoney() {}, missionEnd() {}, switchLead: async () => true, room: () => ({ x: 0, z: 0, exact: true }), loadDialogue: async () => ({ lines: [{ id: 'l1', speaker: 'char.w', text: 'x' }] }), say: async () => { w.said++; }, stage: () => () => {}, staging: () => ({ mission: 'm', objective: 'a', people: [{ who: 'char.w' }] }), stagedAt: () => w.at } as unknown as MissionHost;
+    const rt = new MissionRuntime(host, { resolve: () => ({ x: 9, z: 0 }), place: () => undefined } as never, new Map([['m', d2]]), [{ id: 'interior.r', address: 'x' }], new Map()); rt.begin(d2); return { p, w, run: async (s: number) => { for (let t = 0; t < s; t += 0.5) { rt.update(0.5); await new Promise((r) => setImmediate(r)); } } }; };
+  const dock = make('W 30th St & 7th Ave', undefined, { x: 9, y: 0, z: 0 }); await dock.run(15); assert.equal(dock.w.said, 0); dock.p.x = 7; dock.p.interior = null; await dock.run(2); assert.equal(dock.w.said, 1);
+  const room = make(undefined, 'interior.r', null); await room.run(6); assert.equal(room.w.said, 0, 'nobody there yet'); room.w.at = { x: 1, y: 0, z: 0 }; await room.run(2); assert.equal(room.w.said, 1);
+  const never = make(undefined, 'interior.r', null); await never.run(20); assert.equal(never.w.said, 1, 'never stuck');
+});
