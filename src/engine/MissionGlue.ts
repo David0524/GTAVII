@@ -30,6 +30,10 @@ const placesFile = import.meta.glob('/content/places.json', { eager: true, impor
 const interiorsFile = import.meta.glob('/content/interiors.json', { eager: true, import: 'default' }) as Record<string, { interiors: { id: string; address: string; kind?: string }[] }>;
 const dialogueFiles = import.meta.glob('/content/dialogue/*.json', { import: 'default' }) as Record<string, () => Promise<{ lines: DialogueLine[] }>>;
 
+/** the fuse of an answer: the line that asks, every answer to be read, and four seconds to make up his mind. (Of the line alone it was six seconds: "Pay him: $480." was
+ *  gone before both answers were read, M5) */
+export const choiceTime = (line: string, answers: readonly { text: string; disabled?: string }[]): number => readingTime(line) + answers.reduce((n, a) => n + readingTime(`${a.text} ${a.disabled ?? ''}`), 0) + 4;
+
 export interface MissionGlueDeps {
   streets: StreetRec[]; heroes: { id: string; name: string; x: number; z: number }[];
   ui: Emitter<UiEvents>;
@@ -130,7 +134,7 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
       if (line.pause && (clip === undefined || how === 'reading' || how === 'error')) await new Promise((r) => setTimeout(r, line.pause! * 1000)); // before whatever comes next: another line, the end of the job, its card
       d.lineSettled?.({ script, line: line.id, how, readingSecs: secs, clipSecs: clip });
     },
-    choose: (prompt, choices, last) => new Promise((resolve) => d.ui.emit('choices', { prompt, choices, resolve, speaker: last?.speaker ? speakerName(last.speaker) : undefined, line: last?.line, seconds: last?.line ? readingTime(last.line) : undefined })),
+    choose: (prompt, choices, last) => new Promise((resolve) => d.ui.emit('choices', { prompt, choices, resolve, speaker: last?.speaker ? speakerName(last.speaker) : undefined, line: last?.line, seconds: last?.line ? choiceTime(last.line, choices) : undefined })),
     askWait: (missionId, title, from, to) => new Promise((resolve) => d.ui.emit('waitPrompt', { mission: missionId, title, windowStart: from, windowEnd: to, resolve })),
     objective: (o) => { d.setObjective(o); d.ui.emit('objective', o); },
     notify: (text) => d.ui.emit('notify', { kind: 'toast', text }),

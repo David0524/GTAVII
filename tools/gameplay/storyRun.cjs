@@ -201,6 +201,8 @@ const memory = () => { try { return Math.round(mine().reduce((a, r) => a + r.mb,
   const face = (x, z) => ev(([X, Z]) => { const T = window.__T74, P = T.player.pos, o = T.orbit; if (!o) return false; o.yaw = Math.atan2(-(X - P.x), -(Z - P.z)); o.pitch = -0.02; return true; }, [x, z]);
 
   try {
+    // 'Relax timers' in the settings (answers never time out, nothing else): a picture takes this machine twenty seconds, and the last answer was taken for him
+    await p.addInitScript((k) => { try { localStorage.setItem(k, JSON.stringify({ ...JSON.parse(localStorage.getItem(k) ?? '{}'), skipTimers: true })); } catch { /* no storage */ } }, 't74.settings.v1');
     await p.goto(`${BASE}?webgl=1&quality=${process.env.BOT_QUALITY ?? 'low'}&dpr=${process.env.BOT_DPR ?? 0.5}&seed=${SEED}${process.env.BOT_URL ? `&${process.env.BOT_URL}` : ''}`, { timeout: 180000 });
     if (process.env.BOT_SAVE) { await p.waitForFunction(() => window.__T74?.host?.saves, null, { timeout: 600000, polling: 500 }); await p.evaluate((t) => window.__T74.host.saves.importToSlot(t, 'slot-1'), fs.readFileSync(process.env.BOT_SAVE, 'utf8')); await p.reload({ timeout: 180000 }); }
     await p.waitForFunction(() => window.__T74?.screen === 'title', null, { timeout: 600000, polling: 2000 });
