@@ -99,7 +99,7 @@ import { createCutsceneTrafficHold } from './engine/CutsceneTrafficHold';
 import { applyHit, applyCover, type GameplayCover } from './characters/gameplayHooks';
 import { createAudio } from './engine/AudioGlue';
 import { createInteriors, useLightBlocks, type Interiors } from './interiors';
-import { Driving, parkedId } from './engine/Driving';
+import { Driving, type SavedCar, parkedId } from './engine/Driving';
 import { createMissions } from './engine/MissionGlue';
 import { gameplayTouch } from './ui/touch/adapters';
 import type { MissionRuntime, SavedMission } from './mission/MissionRuntime';
@@ -751,6 +751,7 @@ async function main() {
   });
   // the running mission's objective; a save from before this section has none and starts its mission again
   saves.provideSection({ name: 'mission', capture: () => missions?.capture() ?? null, restore: (d) => { savedMission = d as SavedMission | null; missions?.loaded(savedMission); } });
+  let carBack: SavedCar | null = null; registerSection<SavedCar | null>({ name: 'car', version: 1, migrations: {}, empty: () => null }); saves.provideSection({ name: 'car', capture: () => driving?.captureCar() ?? carBack, restore: (d) => { carBack = d as SavedCar | null; } });
   registerSection<PowerSave>({ name: 'power', version: 1, migrations: {}, empty: () => ({ zones: [] }) }); // (older saves: the lights are on)
   saves.provideSection({ name: 'power', capture: () => power.capture(), restore: (d) => power.restore(d as PowerSave) });
   // ---------------------------------------------------------------- gameplay core (wiring step 6)
@@ -979,6 +980,7 @@ async function main() {
       // death and arrest in free roam too (gameplay request 23.1): respawn, the hours pass, the bill or the custody desk
       type Spot = { x: number; z: number; heading?: number; name?: string };
       const respawnAt = (p: Spot, hours: number) => {
+        player.crouched = false; (audioGlue?.audio as unknown as { hushLines?(): void } | undefined)?.hushLines?.(); // (he woke on his haunches, and the man who had beaten him talked on at the hospital door)
         if (driving?.driving) { if (driving.car) driving.tryExit(true); else driving.getOut(); } // whatever the car is still doing: a polite exit is refused above a walking pace, and he came round in the street still at the wheel
         // a place's point may lie in the roadway (both hospitals: a car hit him as he woke) or past the city's edge (the
         // Gramercy infirmary and station house): stand him on the nearest sidewalk (playtest)
@@ -2581,6 +2583,7 @@ async function main() {
       }
     }
     prof.mark('interiors');
+    if (carBack && driving && sim && simReady && playing && player.active && !missions?.active?.busy) { const c = carBack; carBack = null; guard.run('car back', () => { driving!.restoreCar(c); }); }
     if (missions && playing && !frozen) guard.run('missions', () => {
       missions!.update(dt); const w = missions!.roomWanted, unit = w ? HERO_CHILDREN[w] ?? w : null; if (interiors) { interiors.openFor = unit; interiors.openRoom = missions!.cellWanted ?? w; } if (gp?.g) gp.g.doorHeldOpen = unit;
       frameSpeaker(dt);

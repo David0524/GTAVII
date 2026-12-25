@@ -75,6 +75,9 @@ export function chaseEye(s: { top: number; half: number }, speed: number) {
   return { roof, up, back: Math.max(6.2, s.half + 3.6) + Math.min(2.5, speed * 0.06), look: Math.max(1.1, s.top * 0.6) };
 }
 
+export interface SavedCar { model: string; vclass: string; x: number; z: number; paint?: number; owner: string | null; stolenBy?: string }
+const LEFT = 'left_by_him';
+
 export class Driving {
   /** the car being driven, or null on foot */
   car: Owned | null = null;
@@ -229,6 +232,18 @@ export class Driving {
   sceneCar(id: string, vclass: string, x: number, z: number, o: { model?: string; yaw?: number; paint?: number } = {}): string | null { const v = this.placeRole(SCENE + id, vclass, x, z, o.model, o.yaw); if (v && o.paint !== undefined) this.roleCars.get(SCENE + id)?.v.respray(o.paint); return v; }
   sceneCarGone(id: string) { if (this.riding(id)) this.getOut(); this.releaseRole(SCENE + id); }
   private isScene(o: Owned) { return !!this.roleOf.get(o)?.startsWith(SCENE); }
+  /**
+   * For a save: the car he is driving, or has just left within `near` m. It comes back parked at the nearest free curb, whose it was and in its color (playtest, twice:
+   * quit at the wheel, back on foot, the car gone). A job's own car is the job's to bring back.
+   */
+  captureCar(near = 25): SavedCar | null {
+    const p = this.d.player.pos, o = this.car ?? this.cars.filter((q) => !this.roleOf.has(q) || this.roleOf.get(q) === LEFT).find((q) => Math.hypot(q.v.object.position.x - p.x, q.v.object.position.z - p.z) < near); if (!o || (this.roleOf.has(o) && this.roleOf.get(o) !== LEFT)) return null;
+    const q = o.v.object.position, rec = this.d.gameplay()?.cars.cars.get(o.v.id) as { owner?: string | null; stolenBy?: string } | undefined; return { model: o.v.modelId, vclass: o.vclass, x: q.x, z: q.z, paint: (o.v as unknown as { paint?: number }).paint, owner: rec?.owner ?? null, ...(rec?.stolenBy ? { stolenBy: rec.stolenBy } : {}) };
+  }
+  restoreCar(c: SavedCar): string | null {
+    if (!MODEL_BY_ID.has(c.model)) return null; const id = this.placeRole(LEFT, c.vclass, c.x, c.z, c.model); if (!id) return null; if (c.paint !== undefined) this.roleCars.get(LEFT)?.v.respray(c.paint);
+    const rec = this.d.gameplay()?.cars.cars.get(id) as { owner?: string | null; stolenBy?: string } | undefined; if (rec) { rec.owner = c.owner; if (c.stolenBy) rec.stolenBy = c.stolenBy; } return id;
+  }
   /** a seat of a scene car, in the world (Character.setSeat with the hip point); null: no such car */
   scenePose(id: string, seat: 'driver' | 'passenger'): THREE.Matrix4 | null { const o = this.roleCars.get(SCENE + id); return o && this.cars.includes(o) ? seatFacing(o.v, seat) : null; }
   /** a cutscene with a car of its own: ours is not drawn beside it */
