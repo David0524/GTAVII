@@ -53,7 +53,7 @@ export class HdriSky {
   /** 1: the sun stands near the horizon */
   readonly lowSun = uniform(0);
   /** the light the air round it scatters, added to the photograph */
-  readonly goldC = uniform(new THREE.Color(0, 0, 0)); goldK = 1.6; discK = 2.2;
+  readonly goldC = uniform(new THREE.Color(0, 0, 0)); goldK = 4; discK = 14;
   readonly ground = uniform(new THREE.Color(0.3, 0.22, 0.16));
   private index: Index | null = null;
   private loader = new THREE.TextureLoader();
@@ -211,8 +211,8 @@ export class HdriSky {
     const low = Math.min(1, Math.max(0, (sunEl - 0.5) / 9)); // near the horizon one can look into it: an orange disc, not a hole in the picture
     this.sunDisc.value.copy(sunColor).multiplyScalar((200 * low * low + this.discK / exposure) * vis);
     this.glareCap.value = (0.42 + 60 * Math.max(0, (sunEl - 6) / 10)) / exposure;
-    this.lowSun.value = this.curA ? Math.min(1, Math.max(0, (sunEl + 3) / 2.5)) : 0;
-    this.goldC.value.setRGB(1, 0.43, 0.09).multiplyScalar(this.goldK / exposure * (this.curA ? Math.min(1, Math.max(0, (sunEl + 5) / 5)) * Math.min(1, Math.max(0, (12 - sunEl) / 8)) : 0));
+    this.lowSun.value = this.curA ? Math.min(1, Math.max(0, (sunEl + 3) / 2.5)) * Math.min(1, Math.max(0, (11 - sunEl) / 6)) : 0;
+    this.goldC.value.setRGB(1, 0.43, 0.09).multiplyScalar(this.goldK / exposure * (this.curA ? Math.min(1, Math.max(0, (sunEl + 5) / 5)) * Math.min(1, Math.max(0, (7 - sunEl) / 5)) : 0));
     Object.assign(this.info, { a: this.curA, b: this.curB, t: +t.toFixed(3), gainA: +ga.toFixed(4), gainB: +gb.toFixed(4), target: +target.toFixed(5) });
   }
 }

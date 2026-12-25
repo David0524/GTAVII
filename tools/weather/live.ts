@@ -2,8 +2,10 @@
 import { chromium } from 'playwright'; import fs from 'node:fs'; import { serve } from './serve';
 const [dist, out, at, cam, tier, extra, ...sets] = process.argv.slice(2), { base, close } = await serve(dist); fs.mkdirSync(out, { recursive: true });
 const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 192, height: 108 } }); p.setDefaultTimeout(600_000);
-await p.addInitScript('globalThis.__name = (f) => f;'); p.on('pageerror', (e) => console.log('PAGEERROR', e.message.slice(0, 300)));
-await p.goto(`${base}/?webgl=1&quality=${tier}&fresh=1&title=0&hud=0&minimap=0&seed=1974&autoq=0&warm=0&look=hdr&timescale=0&time=12:00&cam=${cam}&${extra}`);
+await p.addInitScript('globalThis.__name = (f) => f;');
+await p.addInitScript(`setInterval(() => { const u = window.__T74 && window.__T74.ui; if (u && !u.quiet) { u.quiet = true; u.playCutscene = async () => true; } const m = window.__T74 && window.__T74.missions; if (m && !m.quiet) { m.quiet = true; m.begin = () => {}; m.beginTriggered = () => {}; } }, 10)`); // no story scene takes the camera away
+ p.on('pageerror', (e) => console.log('PAGEERROR', e.message.slice(0, 200), (e.stack ?? '').slice(0, 600)));
+await p.goto(`${base}/?webgl=1&quality=${tier}&fresh=1&title=0&hud=0&minimap=0&seed=1974&autoq=0&warm=0&look=hdr&timescale=0&clearhold=0&time=${at.split('@')[1]}&cam=${cam}&${extra}`);
 await p.waitForFunction('window.__T74 && window.__T74.drawnFrames > 0'); await p.evaluate('window.__T74.whenIdle()');
 await p.addStyleTag({ content: 'body *{visibility:hidden!important}canvas[data-shot]{visibility:visible!important}' }); await p.evaluate(`__T74.renderer.domElement.setAttribute('data-shot','1')`);
 const frames = async (n: number) => { const k = await p.evaluate('__T74.drawnFrames') as number; await p.waitForFunction(`__T74.drawnFrames >= ${k + n}`, undefined, { polling: 100 }); };

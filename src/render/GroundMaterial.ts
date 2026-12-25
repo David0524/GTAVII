@@ -29,6 +29,8 @@ export type GroundMaterial = THREE.MeshStandardNodeMaterial & { detail: ReturnTy
  * sets it from Atmosphere each frame. The lamp field (emissive) and the real lamp spots are direct light: untouched.
  */
 export const groundSkyView = frameUniform(1);
+/** 1; less while the sun stands near the horizon: at such a slant even dry asphalt throws its light on, a gold band down the street (weather) */
+export const grazeGloss = frameUniform(1);
 
 /** `water` false: the same ground without rain in its shader (dryGround.ts swaps the two). `detail`: share another version's textures */
 export function createGroundMaterial(lite = false, o: { water?: boolean; detail?: GroundMaterial['detail'] } = {}): GroundMaterial {
@@ -176,7 +178,7 @@ export function createGroundMaterial(lite = false, o: { water?: boolean; detail?
   const dryRough: any = clamp(select(onRoad, float(0.93).sub(smoothA.mul(0.07)).sub(track.mul(0.09)).sub(oil.mul(0.2)).sub(bare.mul(0.12)), select(isCurb, float(0.82).sub(iron.mul(0.25)).sub(nose.mul(0.1)), float(0.92).sub(trowel.mul(0.08)).sub(trod.mul(0.08)).sub(gum.mul(0.15)))).add(height.sub(0.5).mul(-0.12)), 0.5, 1);
   m.metalnessNode = iron.mul(0.25);
   if (o.water === false) {
-    m.colorNode = inOrder(col); m.roughnessNode = dryRough;
+    m.colorNode = inOrder(col); m.roughnessNode = dryRough.mul(grazeGloss);
     groundShape(float(1), float(1), h1, h2);
     return m;
   }
@@ -214,6 +216,6 @@ export function createGroundMaterial(lite = false, o: { water?: boolean; detail?
     });
     return g;
   })();
-  m.emissiveNode = skySheen(water, own, kerb).add(glint.mul(mix(wetU.glint as any, float(1), wetU.ssr))).mul(shine) as any;
+  m.emissiveNode = skySheen(water, own, kerb, smoothstep(0.3, 0.7, height.mul(0.55).add(bit.r.mul(0.45)))).add(glint.mul(mix(wetU.glint as any, float(1), wetU.ssr))).mul(shine) as any;
   return m;
 }

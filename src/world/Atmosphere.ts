@@ -2,7 +2,8 @@ import * as THREE from 'three/webgpu';
 import { SkyMesh } from 'three/addons/objects/SkyMesh.js';
 import { CachedCSM } from '../render/CachedCSM';
 import { HdriSky } from '../render/HdriSky';
-import { preetham, hemisphereMean, sunTint, clearSkyFill, duskSky } from './skyModel';
+import { preetham, hemisphereMean, sunTint, clearSkyFill, duskSky, lowSun } from './skyModel';
+const LOWSUN = typeof location === 'undefined' || !/[?&]lowsun=0/.test(location.search);
 import { uniform, positionLocal, normalize, vec3, mix, smoothstep, max, dot, float } from 'three/tsl';
 import { TRUE_NORTH } from '../shared/geo';
 import { worldClock, exactMinutes, sunPosition } from './Clock';
@@ -184,7 +185,7 @@ export class Atmosphere {
     lerpC(C(1.0, 0.95, 0.86), C(1.0, 0.62, 0.36), golden, this.sun.color);
     if (this.neutralFill) this.sun.color.setRGB(...sunTint(el)); // HDR look: warm from the air the light crosses, not a film cast
     if (moonUp > 0.5) this.sun.color.set(0.55, 0.62, 0.85);
-    this.sun.intensity = moonUp > 0.5 ? 0.12 * moonUp : 3.1 * this.sunK * day * (1 - 0.45 * golden);
+    this.sun.intensity = moonUp > 0.5 ? 0.12 * moonUp : 3.1 * this.sunK * day * (1 - 0.45 * golden) * (1 + (this.neutralFill && LOWSUN ? 3 * lowSun(el) : 0));
     // street bounce from the anti-sun side (moonlight bounces too little to matter): a lower sun lights more wall
     // area across the street (cos el), a higher one more pavement, which the slight upward tilt carries
     const hx = -this.sunDir.x, hz = -this.sunDir.z, hl = Math.hypot(hx, hz) || 1;

@@ -69,6 +69,10 @@ export function sunTint(el: number, out: [number, number, number] = [0, 0, 0]): 
   const [r, b] = daylightWhite(el); out[0] = r; out[1] = 0.95 * Math.exp(-0.075 * Math.max(0, m)); out[2] = 0.86 * b * Math.exp(-0.25 * Math.max(0, m)); return out;
 }
 
+/** 0..1 how near the clear sun stands to the horizon, still up: 1 from half a degree to 2.5, gone by 9. There its beam is still some three times the sky's light
+ *  on whatever faces it (about 2500 lux to 800), while the level curve of the day has it as good as set. ?lowsun=0 */
+export const lowSun = (el: number): number => { const r = (a: number, b: number) => { const t = Math.min(1, Math.max(0, (el - a) / (b - a))); return t * t * (3 - 2 * t); }; return r(-0.4, 0.5) * (1 - r(2.5, 9)); };
+
 /**
  * How bright the clear sky stands on screen (its mean, after exposure) from a low sun to night, and how far this curve holds (1: fully).
  * The analytic sky goes black at sunset, the twilight dome came up only after it and the exposure opens on top, so the evening went dark

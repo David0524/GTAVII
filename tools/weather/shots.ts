@@ -11,7 +11,8 @@ const VIEWS: Record<string, { at: V3; to: V3 }> = {
   '23rd': { at: [-22, 1.7, -33], to: [-60, 5, -30] },       // the finish line's wet-street view
   shops: { at: [-90, 1.7, -41.8], to: [-104, 2.2, -45.6] },
   down: { at: [-22, 1.7, -33], to: [-30, 0, -31] },         // the road a few metres ahead
-  awning: { at: [-128.5, 1.7, -41], to: [-134.6, 0.7, -45.2] },  // the canvas awning on W 23rd, and the sidewalk under it
+  awning: { at: [-128.5, 1.7, -41], to: [-134.6, 0.7, -45.2] },
+  awnings: { at: [-24, 1.7, -40.5], to: [-44, 3.6, -47.5] },  // the canvas awning on W 23rd, and the sidewalk under it
   lamp: { at: [-27, 1.7, -30], to: [-31, 0, -33] },          // steeply down at the road under the near lamp
   inside: { at: [-100, 1.7, -51], to: [-97, 1.4, -40] },     // in a shop on W 23rd, looking out
   fronts: { at: [-90, 1.7, -36], to: [-96, 3.2, -16] },      // the row houses on 23rd, across the street
@@ -65,6 +66,7 @@ const run = async (states: string[]) => {
   const [, time0, weather0, wet0] = states[0].split('@');
   await p.goto(`${base}/?${gpu ? '' : 'webgl=1&'}quality=${tier}&fresh=1&title=0&hud=0&minimap=0&time=${time0}&weather=${weather0 === 'storm' ? 'rain' : weather0}${wet0 ? `&wetness=${wet0}` : ''}&seed=1974&autoq=0&warm=0&look=hdr&gi=1&clearhold=0&cam=${poseOf(viewOf(states[0]))}${opt.q ? '&' + opt.q : ''}`);
   await p.waitForFunction('window.__T74'); console.log(at(), 'game up');
+  await p.evaluate(`window.__T74.worldClock.date = '${opt.date ?? '1974-06-20'}'`); // the day before the story: from June 21 its opening scene takes the camera after a while
   await p.addStyleTag({ content: 'body *{visibility:hidden!important}canvas[data-shot]{visibility:visible!important}' });
   await p.evaluate(`window.__T74.renderer.domElement.setAttribute('data-shot','1')`);
   let idle = false; void p.evaluate('window.__T74.whenIdle()').then(() => { idle = true; }, () => undefined);

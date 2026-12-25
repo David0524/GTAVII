@@ -39,7 +39,7 @@ export const wetU = {
   /** 1 while the reflection pass runs (High, Ultra); 0: the ground adds a plain sky sheen instead (Low, Medium) */
   ssr: frameUniform(0),
   /** without the pass: how strong the sky's and the lamps' own shine is drawn */
-  sheen: frameUniform(0.9), glint: frameUniform(2.4), glintRough: frameUniform(0.36), lane: frameUniform(0.6), shops: frameUniform(0.04),
+  sheen: frameUniform(0.9), glint: frameUniform(2.4), glintRough: frameUniform(0.36), lane: frameUniform(0.6), shops: frameUniform(0.07),
   /** the sky at the horizon, scene-linear: what an off-screen reflection falls back to */
   sky: frameUniform(new THREE.Color(0.2, 0.2, 0.22)),
   /** world xz of the wet map's corner */
@@ -92,7 +92,7 @@ export const waterFresnel = (cosV: any, rough: any): any => float(0.02).add(max(
 
 /** Low and Medium have no reflection pass. What makes a wet street look wet is still there: along the street the film mirrors the open sky, a pale
  *  lane down the middle that widens towards the feet; to both sides it mirrors the fronts and stays dark. `own`: the street map, `kerb`: its distance (m) */
-export function skySheen(water: any, own: any, kerb: any): any {
+export function skySheen(water: any, own: any, kerb: any, /** 0..1 the asphalt's grain: stones stand out of the film and break a lamp's streak */ grit: any): any {
   return Fn(() => {
     const c: any = vec3(0).toVar();
     If(wetU.wet.greaterThan(0.001).and(wetU.ssr.lessThan(0.5)), () => {
@@ -101,7 +101,7 @@ export function skySheen(water: any, own: any, kerb: any): any {
       const height: any = v.y.div(flat).mul(15).div(max(side, 0.02)), open: any = max(smoothstep(7, 42, height), smoothstep(-5, -5.8, kerb)); // where it meets them, metres up
       const seen: any = vec3(wetU.sky as any).mul(open.mul(0.86).add(0.14)).mul(wetU.sheen).toVar();
       If(lampUniforms.on.greaterThan(0.01), () => {
-        seen.addAssign(lampStreaks(v, flat).mul(wetU.lane));
+        seen.addAssign(lampStreaks(v, flat).mul(wetU.lane).mul(float(1.35).sub(grit.mul(1.05))));
         seen.addAssign(vec3(1, 0.72, 0.42).mul(smoothstep(5, 2.5, height)).mul(smoothstep(-0.2, 0.5, kerb)).mul(wetU.shops).mul(lampUniforms.on)); // to the sides the lit shops, up to their signs
       });
       c.assign(seen.mul(waterFresnel(v.y, mix(float(0.3), float(0.05), water.y))).mul(water.x.mul(water.z).add(water.y.mul(0.3))));
