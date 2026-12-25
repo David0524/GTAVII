@@ -7,5 +7,5 @@ export const FRONTS = `(() => { const T = window.__T74, W = T.world; let H = T._
   if (!H) for (const o of [W, ...Object.values(W)]) if (o && typeof o === 'object' && o.heroes instanceof Map && 'next' in o) { H = T.__fronts = o; break; }
   if (!H) return { found: false, ready: /[?&]heroes=0/.test(location.search) && !!W.idle }; // (?heroes=0: the plain block, nothing to wait for)
   const l = [...H.heroes.values()].filter((h) => !h.gone), wait = l.filter((h) => !h.group || h.pending !== undefined || (H.heroIds && !H.heroIds.has(h.id))).map((h) => h.id); // heroIds: its blocks have given up the plain building
-  return { found: true, fronts: l.length, waiting: wait, next: !!H.next, nextBuild: !!H.nextBuild, idle: !!W.idle, skipped: T.builds?.skipped ?? 0, links: T.links?.pending?.() ?? 0,
-    ready: l.length > 0 && !wait.length && !H.next && !H.nextBuild && !!W.idle && !(T.builds?.skipped > 0) && !(T.links?.pending?.() > 0) }; })()`;
+  return { found: true, fronts: l.length, waiting: wait, next: !!H.next, nextBuild: !!H.nextBuild, close: !!(H.closeNext || H.closeQueued), idle: !!W.idle, skipped: T.builds?.skipped ?? 0, links: T.links?.pending?.() ?? 0,
+    ready: l.length > 0 && !wait.length && !H.next && !H.nextBuild && !H.closeNext && !H.closeQueued && !!W.idle && !(T.builds?.skipped > 0) && !(T.links?.pending?.() > 0) }; })()`;

@@ -135,3 +135,17 @@ Low, test settings, frames the big set waited: 2 with the fix, still waiting aft
 `tools/perf/frontsready.ts` holds the check every picture or timing of a front must wait for from now on.
 
 The game's fault was found and fixed separately the same day (`builds.hold()`), and is in integration 9bcaf1b92; no patch from here is needed.
+
+## Valid figures for the fronts and the wall patch on Low (12-25, 19:15 UTC)
+
+Integration 9bcaf1b92 plus the wall patch, every front in at each camera (`frontsready.ts`), cameras (-256,-661, yaw 54.9) and (-245,-661, yaw 75),
+13:00 and 22:30, `pair.ts` interleaved, three rounds, software rendering. Against the same build with the old walls:
+
+| side | frame | day | night | draws |
+|---|---|---|---|---|
+| weathering from the texture, average read once a corner | -1.8% (-2.4 to -0.7) | -2.2% | -1.0% (-2.1 to +0.5) | same |
+| and the average ORM (Low only) | -2.1% (-3.1 to -0.5) | -2.8% | -0.3% (-2.8 to +4.7) | same |
+| no fronts at all (`?heroes=0`) | -2.1% (-2.9 to -0.4) | -1.3% | -2.7% | -3.8% |
+
+The fronts cost about 2% of the frame on Low, and about 2 ms (14%) on the main thread. The average ORM adds nothing measurable: dropped.
+High, the same cameras: -3.0% (-4.3 to -0.8), but not settled: 15 cars against 19, and one camera slower. A run with the wall filling the picture follows.

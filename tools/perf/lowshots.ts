@@ -1,4 +1,4 @@
-/** Same frozen views on Low with different switches, for before/after pictures. npx tsx tools/perf/lowshots.ts --dist=<dist> --out=<dir> --v='name=query;name=query' [--time=13:00] [--tier=high] [--views=graze|corwin] */
+/** Same frozen views on Low with different switches, for before/after pictures. npx tsx tools/perf/lowshots.ts --dist=<dist> --out=<dir> --v='name=query;name=query' [--time=13:00] [--tier=high] [--views=graze|corwin|wall] */
 import { FRONTS } from './frontsready'; import { chromium } from 'playwright'; import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path'; import { loadTerrain, heightAt } from '../../src/shared/terrain';
 const o = Object.fromEntries(process.argv.slice(2).map((a) => { const m = /^--([^=]+)=?([\s\S]*)$/.exec(a)!; return [m[1], m[2]]; })), D = path.resolve(o.dist); fs.mkdirSync(o.out, { recursive: true });
 const TY: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
@@ -10,6 +10,8 @@ const V: [string, number, number, number, number, number][] = [['avenue', -29, -
 if (o.views === 'graze') V.splice(0, V.length, ['road', -20, -140, 1.1, 0, -3], ['walk', -31, -110, 0.9, 0, -3], ['crossing', -29, -42, 1.2, -98, -4]);
 // the Tenderloin fronts at the Corwin: timing's two cameras, and a wall close to
 if (o.views === 'corwin') V.splice(0, V.length, ['corwin1', -256, -661, 1.7, 54.9, 4], ['corwin2', -245, -661, 1.7, 75, 4], ['facade', -256, -661, 1.7, 54.9, 28]);
+// the Corwin's wall on the side street, square on: limestone and brick, from 10 m and from 1.5 m
+if (o.views === 'wall') V.splice(0, V.length, ['stone10', -282, -665.1, 8, 0, 0], ['brick10', -282, -665.1, 22, 0, 0], ['stone1.5', -282, -673.6, 8, 0, 0], ['brick1.5', -282, -673.6, 22, 0, 0]);
 for (const v of o.v.split(';')) { const i = v.indexOf('='), name = v.slice(0, i), q = v.slice(i + 1);
   const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), pg = await b.newPage({ viewport: { width: 960, height: 540 }, deviceScaleFactor: 1 }); pg.setDefaultTimeout(600_000);
   await pg.addInitScript('globalThis.__name=(f)=>f;Element.prototype.requestPointerLock=function(){return Promise.resolve()};');
