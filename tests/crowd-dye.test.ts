@@ -14,7 +14,7 @@ const outfit = (p: (typeof pool)[0]) => generateOutfit(p.seed ^ 0x5bd1e995, { se
 test('nearly everybody has three more colours of clothes, each plainly another', () => {
   let three = 0, none = 0;
   for (const p of pool) {
-    const o = outfit(p), l = dyesOf(o, p.seed); if (l.length === 3) three++; if (!l.length) none++;
+    const o = outfit(p), l = dyesOf(o, p.seed, p.sex < 0.5); if (l.length === 3) three++; if (!l.length) none++;
     const looks = [o, ...l.map((d) => wearDye({ ...outfit(p) }, d))].map((q) => [linOf((q.outer ?? q.top).fabric.color), linOf(q.bottom.fabric.color)] as [RGB, RGB]);
     for (let a = 0; a < looks.length; a++) for (let b = a + 1; b < looks.length; b++) assert.ok(apart(looks[a][0], looks[b][0]) > 9 || apart(looks[a][1], looks[b][1]) > 9, `${p.seed}: ${a} and ${b} look alike`);
     for (const d of l) for (const g of [d.upper, d.lower]) if (g) assert.ok(g.every((v) => v > 0 && v <= GAIN_MAX), `${p.seed}: ${g}`);
@@ -23,7 +23,7 @@ test('nearly everybody has three more colours of clothes, each plainly another',
 });
 test('the factors survive the trip to the graphics card, and every ring shows one colour', () => {
   let worst = 0;
-  for (const p of pool) for (const d of dyesOf(outfit(p), p.seed)) {
+  for (const p of pool) for (const d of dyesOf(outfit(p), p.seed, p.sex < 0.5)) {
     const o = outfit(p), own = linOf((o.outer ?? o.top).fabric.color), near = wearDye({ ...o }, d), want = linOf((near.outer ?? near.top).fabric.color);
     const g = unpackGain(packGain(d.upper)); worst = Math.max(worst, apart(own.map((v, k) => v * g[k]) as RGB, want));
   }

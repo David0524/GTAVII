@@ -7,15 +7,33 @@
  * No three.js here: tools/crowd/castcheck.ts runs it over real rooms and streets.
  */
 import { generateOutfit } from '../wardrobe/outfit';
+import { generateAppearance } from '../body/appearance';
+import { apart, linOf } from '../wardrobe/dye';
 
 export interface Look { seed: number; archetype: string; sex: number; age: number; job?: string; headId?: string | null }
-interface Wear { suit: boolean; hat: boolean; skirt: boolean; carried: boolean; sunglasses: boolean }
+interface Wear { suit: boolean; hat: boolean; skirt: boolean; carried: boolean; sunglasses: boolean; /** a suit, an odd jacket */ jacket: 'suit' | 'sport' | null; jeans: boolean; /** under average weight */ slim: boolean }
 const worn = new Map<number, Wear>();
 export function wearOf(p: Look): Wear {
   let w = worn.get(p.seed); if (w) return w;
-  const o = generateOutfit(p.seed ^ 0x5bd1e995, { sex: p.sex, age: p.age, archetype: p.archetype }) as { outer?: { kind: string } | null; tie?: unknown; hat?: unknown; bottom: { kind: string }; props: string[]; glasses?: { tint: number } | null };
-  w = { suit: !!o.tie || /suitJacket|sportCoat|leisureJacket|trench|overcoat|raincoat/.test(o.outer?.kind ?? ''), hat: !!o.hat, skirt: o.bottom.kind === 'skirt', carried: o.props.length > 0, sunglasses: (o.glasses?.tint ?? 0) > 0.5 };
+  const o = generateOutfit(p.seed ^ 0x5bd1e995, { sex: p.sex, age: p.age, archetype: p.archetype }) as { outer?: { kind: string; fabric: { color: string } } | null; tie?: unknown; hat?: unknown; bottom: { kind: string; fabric: { color: string } }; props: string[]; glasses?: { tint: number } | null };
+  w = { suit: !!o.tie || /suitJacket|sportCoat|leisureJacket|trench|overcoat|raincoat/.test(o.outer?.kind ?? ''), hat: !!o.hat, skirt: o.bottom.kind === 'skirt', carried: o.props.length > 0, sunglasses: (o.glasses?.tint ?? 0) > 0.5, jeans: o.bottom.kind === 'jeans', slim: slim(p.seed),
+    jacket: !/suitJacket|sportCoat|leisureJacket/.test(o.outer?.kind ?? '') ? null : /suitJacket/.test(o.outer!.kind) && apart(linOf(o.outer!.fabric.color), linOf(o.bottom.fabric.color)) < 8 ? 'suit' : 'sport' };
   worn.set(p.seed, w); return w;
+}
+
+const slim = (seed: number) => ((generateAppearance(seed).body.macro as { weight?: number }).weight ?? 0.5) < 0.36;
+
+/** Midtown's office blocks (world metres): Madison to Lexington Avenue from 36th to 45th Street with Grand Central, Fifth to Madison from 40th up, and
+ *  the insurance towers on Madison Square */
+const OFFICES: [number, number, number, number][] = [[100, 460, -1810, -1060], [-40, 100, -1810, -1380], [110, 230, -215, -15]];
+/** the working day there: who walks by is an office worker (counted from film: docs/research/people/STREET_CLOTHES_1974.md) */
+export const officeTime = (x: number, z: number, hour: number) => hour >= 7.5 && hour < 19 && OFFICES.some(([x0, x1, z0, z1]) => x > x0 && x < x1 && z > z0 && z < z1);
+/** Of `ids`, those one passer-by of an office block may be: of ten six are men; half of those in suits, a tenth in an odd jacket, jeans rare; two in three women
+ *  in a dress or a skirt; hardly anyone slim. Fewer than `enough` who fit: the next wish is dropped */
+export function castOffice(ids: readonly number[], variant: number, all: readonly (Look | null)[], enough = 7): number[] {
+  const man = u(variant ^ 0x0ff1ce) < 0.62, k = u(variant ^ 0x51de), sex = ids.filter((i) => all[i] && (all[i]!.sex >= 0.5) === man), w = (i: number) => wearOf(all[i]!);
+  const dress = man ? (k < 0.52 ? (i: number) => w(i).jacket === 'suit' : k < 0.63 ? (i: number) => w(i).jacket === 'sport' : k < 0.94 ? (i: number) => !w(i).jacket && !w(i).jeans : () => true) : k < 0.66 ? (i: number) => w(i).skirt : k < 0.92 ? (i: number) => !w(i).skirt && !w(i).jeans : () => true;
+  for (const ok of [(i: number) => dress(i) && !w(i).slim, dress]) { const l = sex.filter(ok); if (l.length >= enough) return l; } return sex.length >= enough ? sex : [...ids];
 }
 
 /** who does this work: the share of women, the ages, and what they would not wear at it */
@@ -45,7 +63,7 @@ export function castRoom(role: string, variant: number, all: readonly (Look | nu
 }
 
 /** two copies of one person are kept this far apart when the pool allows, two people with one scanned face this far (m) */
-export const COPY_R = 60, FACE_R = 25, /** whoever is out of view and this near a copy of themselves becomes someone else */ TWIN_R = 45;
+export const WIDE_R = 26, COPY_R = 60, FACE_R = 25, /** whoever is out of view and this near a copy of themselves becomes someone else */ TWIN_R = 45;
 /** the same side of the same street counts as nearer than it is: walking down a block one passes everybody on it (oversight). The grid runs
  *  along x and z; a sidewalk is about 5 m wide, a block up to 270 m long */
 const LINE_W = 5, LINE_K = 0.4;
@@ -65,7 +83,7 @@ export function otherClothes(n: number, k0: number, copies: Iterable<{ c: number
 /** Of `ids`, from place `k0` on, the first with no copy within COPY_R of (x, y, z), else the one whose nearest copy is furthest away. Another
  *  storey does not count. The same scanned face within FACE_R counts as a copy nearer than it is.
  *  How far: how near the two come in the next 24 seconds as they walk now (copies 50 m apart met face to face) */
-export function farthest(ids: readonly number[], k0: number, x: number, y: number, z: number, placed: Iterable<Placed>, face: (i: number) => string | null | undefined, vx = 0, vz = 0): number {
+export function farthest(ids: readonly number[], k0: number, x: number, y: number, z: number, placed: Iterable<Placed>, face: (i: number) => string | null | undefined, vx = 0, vz = 0, /** when everyone in `ids` has a copy within WIDE_R: these too */ wide?: readonly number[]): number {
   const near = new Map<number, number>(), faces = new Map<string, number>();
   for (const p of placed) {
     if (Math.abs(p.y - y) > 2.6) continue; const dx = p.x - x, dz = p.z - z; const line = sameSide(dx, dz); if (!line && (Math.abs(dx) > COPY_R + 40 || Math.abs(dz) > COPY_R + 40)) continue;
@@ -73,6 +91,6 @@ export function farthest(ids: readonly number[], k0: number, x: number, y: numbe
     if (d < (near.get(p.want) ?? Infinity)) near.set(p.want, d); const h = face(p.want); if (h && d < (faces.get(h) ?? Infinity)) faces.set(h, d);
   }
   let best = ids[k0 % ids.length], bd = -1;
-  for (let k = 0; k < ids.length; k++) { const i = ids[(k0 + k) % ids.length], h = face(i), f = h ? faces.get(h) ?? Infinity : Infinity, d = Math.min(near.get(i) ?? Infinity, f < FACE_R ? (f * COPY_R) / FACE_R : Infinity); if (d > COPY_R) return i; if (d > bd) { bd = d; best = i; } }
+  for (const l of wide ? [ids, wide] : [ids]) { if (bd > WIDE_R) break; for (let k = 0; k < l.length; k++) { const i = l[(k0 + k) % l.length], h = face(i), f = h ? faces.get(h) ?? Infinity : Infinity, d = Math.min(near.get(i) ?? Infinity, f < FACE_R ? (f * COPY_R) / FACE_R : Infinity); if (d > COPY_R) return i; if (d > bd) { bd = d; best = i; } } }
   return best;
 }

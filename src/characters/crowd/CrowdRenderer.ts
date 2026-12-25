@@ -20,10 +20,10 @@ import { generateOutfit, type Outfit } from '../wardrobe/outfit';
 import type { Assembled } from '../build/assemble';
 import { crowdJoint } from '../rig';
 import { packVertexBuffers } from '../render/meshes';
-import { CROWD_INDEX, NB, CROWD_SET, type BakeClip } from './bake';
+import { CROWD_INDEX, NB, CROWD_SET, boneTexels, SKIRT_SLOTS, type BakeClip } from './bake';
 import { computeTemplate, templateKit, type TemplateSpec, type TemplateResult } from './templateBuild';
 import { apart, dyesOf, linOf, packGain, wearDye, type Dye, type RGB } from '../wardrobe/dye';
-import { crowdMaterial, ATLAS_ROWS, CROWD_PALETTE, FAR_CLOTH, PALETTE_ACCENTS } from './crowdMaterial';
+import { crowdMaterial, ATLAS_ROWS, BONE_TEXELS, CROWD_PALETTE, FAR_CLOTH, PALETTE_ACCENTS } from './crowdMaterial';
 import { occupantClass, OCCUPANT_CLASS_ROLE } from '../wardrobe/outfit';
 /** A palette index from a hash in [0,1): accents (the last PALETTE_ACCENTS) 5% in all, the rest even; not `avoid`. */
 export function paletteIndex(u: number, avoid = -1): number {
@@ -73,7 +73,7 @@ import { type ArchetypeRegistry } from '../archetypes';
 import { personSeed, writtenPerson, KIND } from '../persons';
 import { gazeAngle, gazeStep } from './gaze';
 import { seatLift, tableWay } from '../anim/seated';
-import { castRoom, FACE_R, farthest, otherClothes, roomRole, twinsSoon } from './casting';
+import { castOffice, castRoom, FACE_R, officeTime, farthest, otherClothes, roomRole, twinsSoon } from './casting';
 import { adultSeed, YOUNG_HEADS } from '../body/adult';
 import { knockedDown, onTheirFront, RUN_FALL } from './fall';
 import { releaseMesh, releaseObject } from '../render/release';
@@ -235,8 +235,8 @@ const NEAR_BY_DIST = typeof location !== 'undefined' && location.search.includes
 const BEFORE_PLAY = 24;
 const MORE_PEOPLE = { low: 0, medium: 44, high: 76, ultra: 114 } as const, // 74, 120 and 167 in all (oversight: nobody twice within 25 m, 2026-12-25)
    PEOPLE = qn('crowdpeople', 0);
-/** columns of ATLAS_ROWS frames for so many bodies: about 810 frames each (their own captured walk, the core clips, a share of the rest) */
-export const atlasCols = (bodies: number) => Math.ceil((bodies * 930) / ATLAS_ROWS) + 1;
+/** columns of ATLAS_ROWS frames for so many bodies: about 710 frames each (their own captured walk, the core clips, a share of the rest) */
+export const atlasCols = (bodies: number) => Math.ceil((bodies * 750) / ATLAS_ROWS) + 1;
 /** two copies of one baked person are kept this far apart when the pool allows (m) */
 
 const NEAR_TIMEOUT_MS = qn('neartimeout', 20) * 1000, OLD_NEAR_ID = typeof location !== 'undefined' && location.search.includes('oldnearid');
@@ -320,14 +320,13 @@ export class CrowdRenderer {
     this.registry = opts.archetypes ?? null;
     this.body = body; this.lib = lib; this.max = opts.max; this.getGround = opts.ground;
     this.q = QUALITY[opts.quality];
-    // atlas columns of 1024 frames sized to the tier's template pool (~720 frames per template with CORE_CLIPS + a share of
-    // the actions, 850 with headroom since the nine reactions came); 23 bones × 3 texels × 8 B per frame: low ~9.6 MB … ultra ~33 MB of half-float texture
+    // the walk table, sized to the tier's bodies: 23 bones x 2 texels x 8 B a frame. High, 120 people on the street: 54 MB
     const occN = Object.keys(OCCUPANT_CLASS_ROLE).length * (opts.quality === 'low' ? 1 : 2);
     const base = Math.round(this.q.templates * FAMILIES[3].share), pool = CROWD_BAKE && opts.quality !== 'low' && typeof Worker !== 'undefined', more = !pool ? 0 : PEOPLE ? Math.max(0, PEOPLE - base) : MORE_PEOPLE[opts.quality];
     this.poolWant = base + more;
     const cols = atlasCols(this.q.templates + occN + (pool ? more + JOBS_MAX : 0));
-    this.atlasData = new Uint16Array(cols * NB * 3 * ATLAS_ROWS * 4);
-    this.atlas = new THREE.DataTexture(this.atlasData, cols * NB * 3, ATLAS_ROWS, THREE.RGBAFormat, THREE.HalfFloatType);
+    this.atlasData = new Uint16Array(cols * NB * BONE_TEXELS * ATLAS_ROWS * 4);
+    this.atlas = new THREE.DataTexture(this.atlasData, cols * NB * BONE_TEXELS, ATLAS_ROWS, THREE.RGBAFormat, THREE.HalfFloatType);
     this.atlas.minFilter = this.atlas.magFilter = THREE.NearestFilter;
     this.material = roomLitCrowd(crowdMaterial(this.atlas));
     this.materialFar = roomLitCrowd(crowdMaterial(this.atlas, { far: !(typeof location !== 'undefined' && location.search.includes('farblend')) }));
@@ -418,14 +417,17 @@ export class CrowdRenderer {
       const jobs = (job?: string) => (job ? this.plan.map((_, i) => i).filter((i) => this.personOf(i)?.job === job) : []), own = jobs(a.archetype.startsWith('npc.') ? a.archetype : `npc.${a.archetype}`), usual = own.length ? own : jobs(FAMILY_JOB[fam]);
       // (nobody in a job's clothes plays anyone else)
       const plain = (l: number[]) => l.filter((i) => !this.personOf(i)?.job);
-      ids = usual.length ? usual : byA.length ? byA : plain(templatesOf(this.plan, fam));
+      // with the baked people everybody walking by may be any of them: held to those photographed as 'a shopper' half the street was the same thirty
+      const street = this.pool && fam === 'general' && !roomRole(a.archetype) ? plain(templatesOf(this.plan, 'general')).filter((i) => this.poolIdx.has(i)) : [];
+      ids = usual.length ? usual : street.length ? street : byA.length ? byA : plain(templatesOf(this.plan, fam));
       if (!ids.length) ids = plain(templatesOf(this.plan, 'general'));
       this.planCache.set(a.archetype, ids);
     }
     // people in a room fit what they do there (casting.ts); the classes in uniform have their own bodies above
     const role = this.pool && roomRole(a.archetype); if (role && !occupantClass(a.archetype) && !this.personOf(ids[0])?.job) { const l = castRoom(role, a.variant, this.looks ??= this.plan.map((_, i) => this.personOf(i))); if (l.length) ids = l; }
+    let wide: number[] | undefined; if (!role && this.pool && officeTime(a.x, a.z, this.hour) && /^(npc\.)?(commuter|gc_commuter|shopper|loiterer)$/.test(a.archetype)) { wide = ids; ids = castOffice(ids, a.variant, this.looks ??= this.plan.map((_, i) => this.personOf(i))); }
     const k0 = hash2(a.variant, 0x51) % ids.length;
-    return this.pool && ids.some((i) => this.poolIdx.has(i)) ? this.farthestCopy(a, ids, k0) : ids[k0];
+    return this.pool && ids.some((i) => this.poolIdx.has(i)) ? this.farthestCopy(a, ids, k0, wide) : ids[k0];
   }
 
   /** the baked people (?crowdbake=0: none), one per general template; null until pool.json is in */
@@ -462,7 +464,7 @@ export class CrowdRenderer {
       for (const st of this.agents.values()) st.want = undefined; // (who stands for whom is decided over the people who are there now)
       this.poolWait = false; // (the templates only need to know who they are)
       await pool.open(); this.poolHave.push(pool.next()!); this.materialBaked = roomLitCrowd(crowdMaterial(this.atlas, { baked: pool.texture! }));
-      if (this.batchOn) { const people = peopleTexture(this.max), sum = (f: 'verts' | 'tris') => pool.people.reduce((t, p) => t + p[f], 0); const U = [1, 2, 3, 4].map(umbrellaMesh); this.batch = new CrowdBatch(this.max, 3 + sum('verts') + U.reduce((t, u) => t + u.pos.length / 3, 0), 3 + sum('tris') * 3 + U.reduce((t, u) => t + u.idx.length, 0), crowdMaterial(this.atlas, { baked: pool.texture!, people }), people); this.batch.visible = false; this.batch.warm(); const ids = U.map((u) => this.batch!.addShape(u, 0)); this.umbrellas = CLOTHS.map((c) => ids[c - 1]); this.restFrame = this.atlasFrames++; { const e = new Float32Array(NB * 12); for (let j = 0; j < NB; j++) e[j * 12] = e[j * 12 + 5] = e[j * 12 + 10] = 1; this.writeAtlas(e, this.restFrame, 1); } this.object.add(this.batch); shadowWarm(this.batch); }
+      if (this.batchOn) { const people = peopleTexture(this.max), sum = (f: 'verts' | 'tris') => pool.people.reduce((t, p) => t + p[f], 0); const U = [1, 2, 3, 4].map(umbrellaMesh); this.batch = new CrowdBatch(this.max, 3 + sum('verts') + U.reduce((t, u) => t + u.pos.length / 3, 0), 3 + sum('tris') * 3 + U.reduce((t, u) => t + u.idx.length, 0), crowdMaterial(this.atlas, { baked: pool.texture!, people }), people); this.batch.visible = false; this.batch.warm(); const ids = U.map((u) => this.batch!.addShape(u, 0)); this.umbrellas = CLOTHS.map((c) => ids[c - 1]); this.restFrame = this.atlasFrames++; { const e = new Float32Array(NB * 12); for (let j = 0; j < NB; j++) e[j * 12] = e[j * 12 + 5] = e[j * 12 + 10] = 1; this.writeAtlas(e, this.restFrame, 1, false); } this.object.add(this.batch); shadowWarm(this.batch); }
       // everyone's shadow comes from a few simple bodies on the engine's shadow-only layer: a sixth of the triangles, six draws a pass
       if (this.batch && pool.shadows.length && !FULL_SHADOWS) {
         const people = peopleTexture(this.max), S = pool.shadows, b = (this.shadowBatch = new CrowdBatch(this.max, 3 + S.reduce((t, s) => t + s.body.verts, 0), 3 + S.reduce((t, s) => t + s.body.tris * 3, 0), crowdMaterial(this.atlas, { people, shadow: true }), people));
@@ -479,6 +481,7 @@ export class CrowdRenderer {
   private poolTpl: number[] = [];
   private poolHave: number[] = [];
   private skirts = new Map<number, TemplateResult['skirt']>();
+  /** the hour of the day (0..24), told by the game each frame */ hour = 12;
   private inPlay = !(typeof location !== 'undefined' && location.search.includes('crowdhold')); // (test pages never say it: main.ts holds and lets go)
   /** the player has not taken over yet: only the first BEFORE_PLAY people are fetched until beginPlay() */
   holdForPlay() { this.inPlay = false; }
@@ -538,17 +541,17 @@ export class CrowdRenderer {
   }
   /** Pool people have one look each: someone new takes the first person (from their own hash on) with no copy within COPY_R,
    *  else the one whose nearest copy is furthest away. Once per agent, when the renderer first sees it. */
-  private farthestCopy(a: AgentView, all: number[], k0: number): number {
+  private farthestCopy(a: AgentView, all: number[], k0: number, wide?: number[]): number {
     // a kind with a sex and an age range takes only pool people who fit it (any, if none does: the near ring then builds its own)
     const fit = KIND[a.archetype.replace(/^npc\./, '')] ? all.filter((i) => this.fits(a.archetype, this.personOf(i))) : all, ids = fit.length ? fit : all;
     const others = function* (this: CrowdRenderer) { for (const [id, s] of this.agents) { if (s.want !== undefined && id !== a.id) yield { x: s.lastX, z: s.lastZ, y: s.y ?? a.y, want: s.want, vx: s.vx, vz: s.vz }; } }, me = this.agents.get(a.id), v = this.walkOf(a, me);
-    return farthest(ids, k0, a.x, a.y, a.z, others.call(this), (i) => this.personOf(i)?.headId, v[0], v[1]);
+    return farthest(ids, k0, a.x, a.y, a.z, others.call(this), (i) => this.personOf(i)?.headId, v[0], v[1], wide);
   }
   private dyeCache = new Map<number, Dye[]>();
   /** the colours a pool person's clothes come in, their own first; only for people baked with the mask of their cloth */
   private dyesFor(i: number): Dye[] {
     let l = this.dyeCache.get(i); if (l) return l; const p = this.personOf(i);
-    l = p?.cloth && !p.job && DYES ? dyesOf(generateOutfit(p.seed ^ 0x5bd1e995, { sex: p.sex, age: p.age, archetype: p.archetype }), p.seed) : []; this.dyeCache.set(i, l); return l;
+    l = p?.cloth && !p.job && DYES ? dyesOf(generateOutfit(p.seed ^ 0x5bd1e995, { sex: p.sex, age: p.age, archetype: p.archetype }), p.seed, p.sex < 0.5) : []; this.dyeCache.set(i, l); return l;
   }
   /** copies of one person near each other wear different colours */
   private dress(a: AgentView, st: AgentState) {
@@ -620,7 +623,7 @@ export class CrowdRenderer {
     const arch = sp.arch ?? this.templateSpec(sp.i).arch;
     if (r.kit) this.stats.kitTemplates = (this.stats.kitTemplates ?? 0) + 1;
     const frameBase = this.atlasFrames;
-    this.writeAtlas(r.baked.data, frameBase, r.baked.frames);
+    this.writeAtlas(r.baked.data, frameBase, r.baked.frames, !!r.skirt);
     this.atlasFrames += r.baked.frames;
     const lods: Template['lods'] = sp.bare ? [0, 1].map(() => ({ mesh: new THREE.Mesh(NO_GEO, this.material), geo: NO_GEO, attrs: [], count: 0, tris: 0, freed: true })) : r.lods.map((a, k) => this.instancedLod(a as unknown as Assembled, k > 0 ? FAR_TRIS : MID_TRIS));
     this.simplified += (r as { simplified?: number }).simplified ?? 0;
@@ -646,19 +649,16 @@ export class CrowdRenderer {
     this.flushReady();
   }
 
-  private writeAtlas(data: Float32Array, frameBase: number, frames: number) {
+  private bone8 = new Float32Array(8);
+  private writeAtlas(data: Float32Array, frameBase: number, frames: number, skirt: boolean) {
     const W = this.atlas.image.width;
     const per = NB * 12;
     for (let f = 0; f < frames; f++) {
       const F = frameBase + f;
       const block = Math.floor(F / ATLAS_ROWS), row = F % ATLAS_ROWS;
-      if ((block + 1) * NB * 3 > W) { console.warn('characters: crowd atlas full'); return; }
-      for (let t = 0; t < NB * 3; t++) {
-        const x = block * NB * 3 + t;
-        const o = (row * W + x) * 4, s = f * per + t * 4;
-        if (!this.atlasData.length) return; // released (a template after the pool completed: not expected)
-        for (let c = 0; c < 4; c++) this.atlasData[o + c] = THREE.DataUtils.toHalfFloat(data[s + c]);
-      }
+      if ((block + 1) * NB * BONE_TEXELS > W) { console.warn('characters: crowd atlas full'); return; }
+      if (!this.atlasData.length) return; // released (a template after the pool completed: not expected)
+      for (let b = 0; b < NB; b++) { boneTexels(data, f * per + b * 12, this.bone8, skirt && SKIRT_SLOTS.has(b)); const o = (row * W + (block * NB + b) * BONE_TEXELS) * 4; for (let c = 0; c < 8; c++) this.atlasData[o + c] = THREE.DataUtils.toHalfFloat(this.bone8[c]); }
     }
     this.atlas.needsUpdate = true; this.atlasDrawn = false;
   }

@@ -4,7 +4,7 @@
  * for every crowd draw.
  */
 import * as THREE from 'three/webgpu';
-import { uniformArray, int as tint_int, attribute, Fn, float, vec3, vec4, ivec2, int, textureLoad, mix, cos, sin, dot, floor, mod, normalLocal, positionLocal, uniform, varying, transformNormalToView, texture, uv, batchIndirectIndex } from 'three/tsl';
+import { uniformArray, int as tint_int, attribute, Fn, float, vec3, ivec2, int, textureLoad, mix, cross, cos, sin, dot, floor, mod, normalLocal, positionLocal, uniform, varying, transformNormalToView, texture, uv, batchIndirectIndex } from 'three/tsl';
 import { surfaceNodes } from '../render/materials';
 import { NB } from './bake';
 import { EMPTY_HANDS, PEOPLE_ROW, PEOPLE_TEXELS } from './crowdBatch';
@@ -13,6 +13,8 @@ import { TINTS } from './umbrella';
 /** frames per column block of the walk atlas. A graphics card refuses a texture wider or taller than its limit (8192 is what every one can do),
  *  and with it every body in the crowd: tests/crowd-atlas.test.ts holds the largest tier under that */
 export const ATLAS_ROWS = 4096;
+/** a bone takes this many texels of the table: its turn and its place (three rows of a matrix took half as much again) */
+export const BONE_TEXELS = 2;
 /** Clothing colours of 1974 Manhattan (sRGB; three converts): muted earth tones, navy, denim, greys; the last four are
  * saturated accents, about a third quieter than the dye books' (oversight on board 190), picked 5% in all (CrowdRenderer.paletteIndex). */
 export const CROWD_PALETTE = ['#2c3a55', '#5a3e2b', '#a88a62', '#94825e', '#5b6034', '#7a4c36', '#d8ccb0', '#44597a', '#6e6c68', '#34322f', '#b0885a', '#6a2a2e', '#2f4a36', '#c4b494', '#556066', '#3e2a22',
@@ -33,11 +35,10 @@ export function crowdMaterial(atlas: THREE.DataTexture, opts: { far?: boolean; /
   // (the batch's bones are bytes, read as 0..1)
   const cj = (opts.people ? (attribute('cj', 'vec4') as any).mul(255).add(0.5).floor() : attribute('cj', 'vec4')) as any, cw = attribute('cw', 'vec4');
   const rows = float(ATLAS_ROWS);
-  const fetchRow = (frame: any, j: any, k: number) => {
-    const block = floor(frame.div(rows)), row = mod(frame, rows);
-    const x = block.mul(NB * 3).add(j.mul(3)).add(k);
-    return textureLoad(atlas, ivec2(int(x), int(row)));
-  };
+  /** a bone in a frame: how it turned (quaternion) and where it went */
+  const bone = (frame: any, j: any, k: number) => { const block = floor(frame.div(rows)), row = mod(frame, rows); return textureLoad(atlas, ivec2(int(block.mul(NB * BONE_TEXELS).add(j.mul(BONE_TEXELS)).add(k)), int(row))); };
+  const turn = (q: any, v: any) => { const t = cross(q.xyz, v).mul(2); return v.add(t.mul(q.w)).add(cross(q.xyz, t)); };
+  const squeeze = (n: any) => vec3(float(1).sub(mod(n, 16).div(20)), float(1).sub(mod(floor(n.div(16)), 16).div(20)), float(1).sub(floor(n.div(256)).div(8))); // (bake.ts unpackSqueeze)
   // the dyes on the two garments (wardrobe/dye.ts unpackGain); the picture's alpha says which garment is where. Only on what is photographed with the body
   const gain = (k: 'x' | 'y') => varying(Fn(() => {
     const n = (prow(2) as any)[k], z = (attribute('cl', 'vec4') as any).z, g = vec3(floor(n.div(65536)), mod(floor(n.div(256)), 256), mod(n, 256)).div(255);
@@ -45,18 +46,15 @@ export function crowdMaterial(atlas: THREE.DataTexture, opts: { far?: boolean; /
   })(), `vCrowdDye_${k}`) as any, dye = opts.baked && opts.people ? { upper: gain('x'), lower: gain('y') } : null;
   const vNormal = varying(vec3(0, 1, 0), 'vCrowdNormal');
   const skinned = Fn(() => {
-    const p = vec4(opts.shadow ? positionLocal.mul(iB.w) : positionLocal, 1);
-    const n = normalLocal;
+    const p = opts.shadow ? positionLocal.mul(iB.w) : positionLocal, n = normalLocal;
     const outP = vec3(0).toVar(), outN = vec3(0).toVar();
     const nInf = opts.far ? 2 : 4, wSum = opts.far ? cw.x.add(cw.y).max(1e-4) : float(1);
+    // far: the nearer of the two frames, unblended; else both, each posed in full and then mixed (turns mixed first would swing a bone that is far from the
+    // origin off its joint)
+    const frames = opts.far ? [[iB.z.greaterThan(0.5).select(iB.y, iB.x), float(1)]] : [[iB.x, float(1).sub(iB.z)], [iB.y, iB.z]];
     for (let i = 0; i < nInf; i++) {
       const j = (cj as any)[['x', 'y', 'z', 'w'][i]], w = (cw as any)[['x', 'y', 'z', 'w'][i]].div(wSum);
-      // far: the nearer of the two frames, unblended
-      const r0 = opts.far ? fetchRow(iB.z.greaterThan(0.5).select(iB.y, iB.x), j, 0) : mix(fetchRow(iB.x, j, 0), fetchRow(iB.y, j, 0), iB.z);
-      const r1 = opts.far ? fetchRow(iB.z.greaterThan(0.5).select(iB.y, iB.x), j, 1) : mix(fetchRow(iB.x, j, 1), fetchRow(iB.y, j, 1), iB.z);
-      const r2 = opts.far ? fetchRow(iB.z.greaterThan(0.5).select(iB.y, iB.x), j, 2) : mix(fetchRow(iB.x, j, 2), fetchRow(iB.y, j, 2), iB.z);
-      outP.addAssign(vec3(dot(r0, p), dot(r1, p), dot(r2, p)).mul(w));
-      outN.addAssign(vec3(dot(r0.xyz, n), dot(r1.xyz, n), dot(r2.xyz, n)).mul(w));
+      for (const [f, k] of frames as any[]) { const q = bone(f, j, 0).toVar(), at = bone(f, j, 1).toVar(), g = w.mul(k); outP.addAssign(turn(q, p.mul(squeeze(at.w))).add(at.xyz).mul(g)); if (!opts.shadow) outN.addAssign(turn(q, n).mul(g)); }
     }
     // instance transform: scale, yaw about +Y, translate
     const c = cos(iA.w), s = sin(iA.w);

@@ -21,23 +21,25 @@ const lab = (c: RGB): RGB => { const f = (t: number) => (t > 0.008856 ? Math.cbr
 export const apart = (a: RGB, b: RGB) => { const p = lab(a), q = lab(b); return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); };
 
 // 1974 cloth, as worn on Manhattan sidewalks: muted; no bright head-to-toe colours
-const NAVY = '#283148', CHARCOAL = '#3b3b3e', BROWN = '#4d392b', TAN = '#a8916a', GREY = '#75746f', OLIVE = '#55563a', SKY = '#a9bccd', CREAM = '#d2c6a6', WHITE = '#dedad0', DENIM = '#44597a', RUST = '#74412d', WINE = '#5e2c33', MUSTARD = '#a98540', SAGE = '#7c8f78', TEAL = '#45635f', ROSE = '#ac7a74', SLATE = '#5d6a75', BLACK = '#222224';
-const COAT = [NAVY, CHARCOAL, BROWN, TAN, GREY, OLIVE, SLATE, BLACK], SHIRT = [WHITE, SKY, CREAM, TAN, RUST, OLIVE, WINE, BROWN, SAGE, MUSTARD, GREY, SLATE, TEAL, NAVY];
-const DRESS = [NAVY, ROSE, TEAL, TAN, BROWN, SAGE, SKY, MUSTARD, CREAM, WINE, SLATE, OLIVE], LEGS = [NAVY, CHARCOAL, BROWN, TAN, GREY, OLIVE, DENIM, CREAM, SLATE, BLACK];
+const NAVY = '#283148', CHARCOAL = '#3b3b3e', BROWN = '#4d392b', TAN = '#a8916a', GREY = '#75746f', OLIVE = '#55563a', SKY = '#a9bccd', CREAM = '#d2c6a6', WHITE = '#dedad0', DENIM = '#44597a', RUST = '#74412d', WINE = '#5e2c33', MUSTARD = '#a98540', SAGE = '#7c8f78', TEAL = '#45635f', ROSE = '#ac7a74', SLATE = '#5d6a75', BLACK = '#222224', CORAL = '#a84a40', BLUE = '#3d5f94', LEAF = '#4c7350';
+const COAT = [NAVY, CHARCOAL, BROWN, TAN, GREY, OLIVE, SLATE, TAN, GREY, BLACK], SHIRT = [WHITE, SKY, CREAM, TAN, GREY, SLATE, BROWN, WHITE], LEGS = [NAVY, CHARCOAL, BROWN, TAN, GREY, OLIVE, DENIM, CREAM, SLATE, BLACK];
+/** the strong colours, and how many wear one above the waist: counted from film on midtown's office plazas (docs/research/people/STREET_CLOTHES_1974.md:
+ *  12% of the men, 29% of the women, prints aside). Men otherwise in dark, grey, tan, white and light blue */
+const STRONG_M = [RUST, WINE, MUSTARD, TEAL, OLIVE, SAGE, BLUE], STRONG_W = [CORAL, RUST, WINE, MUSTARD, TEAL, SAGE, ROSE, BLUE, LEAF], STRONG = { m: 0.17, w: 0.5 };
 
 const factor = (from: RGB, to: RGB): RGB => from.map((v, k) => to[k] / Math.max(v, 0.0015)) as RGB;
 const same = (a: Fabric, b: Fabric) => apart(linOf(a.color), linOf(b.color)) < 6;
 const suited = (o: Outfit) => !!o.outer && same(o.outer.fabric, o.bottom.fabric);
 
 /** the other colours this person's clothes come in: up to DYES_MAX, each plainly another colour than their own and than each other */
-export function dyesOf(o: Outfit, seed: number): Dye[] {
+export function dyesOf(o: Outfit, seed: number, woman = false): Dye[] {
   if (o.uniform) return [];
   const one = o.dress && !o.outer, suit = suited(o), upper = linOf((o.outer ?? o.top).fabric.color), lower = linOf(o.bottom.fabric.color), out: Dye[] = [], had: [RGB, RGB][] = [[upper, lower]];
   const reach = (from: RGB, l: string[]) => l.map((h) => linOf(h)).filter((t) => factor(from, t).every((g) => g <= GAIN_MAX) && apart(from, t) > 14);
-  const ups = reach(upper, one ? DRESS : o.outer ? COAT : SHIRT), lows = one || suit ? [] : reach(lower, LEGS); if (!ups.length && !lows.length) return [];
+  const plain = reach(upper, o.outer ? COAT : SHIRT), strong = o.outer && !woman ? [] : reach(upper, woman ? STRONG_W : STRONG_M), ups = [...plain, ...strong], lows = one || suit ? [] : reach(lower, LEGS); if (!ups.length && !lows.length) return [];
   const N = (ups.length || 1) * (lows.length + 1); let k = Math.imul(seed ^ 0x2545f491, 0x9e3779b1) >>> 0;
   for (let i = 0; i < N * 6 && out.length < DYES_MAX; i++) {
-    k = (Math.imul(k, 1664525) + 1013904223) >>> 0; const r = k >>> 8, u = ups.length ? ups[r % ups.length] : null, l = lows.length && (r >> 5) % 3 ? lows[(r >> 7) % lows.length] : null, U = u ?? upper, L = suit || one ? U : l ?? lower;
+    k = (Math.imul(k, 1664525) + 1013904223) >>> 0; const r = k >>> 8, /* (whoever finds no third colour so takes any) */ from = i > N * 3 ? (ups.length ? ups : undefined) : (((r >> 3) & 1023) / 1024 < STRONG[woman ? 'w' : 'm'] ? [strong, plain] : [plain, strong]).find((q) => q.length), u = from ? from[(r >> 13) % from.length] : null, l = lows.length && (r >> 5) % 3 ? lows[(r >> 7) % lows.length] : null, U = u ?? upper, L = suit || one ? U : l ?? lower;
     // the shirt and the trousers of one colour are a uniform or pyjamas; two dyes of one person differ in the larger garment
     if (!suit && !one && apart(U, L) < 16) continue; if (had.some(([a, b]) => apart(a, U) < 11 && apart(b, L) < 22)) continue;
     had.push([U, L]); out.push({ upper: u && factor(upper, u), lower: suit || one ? u && factor(upper, u) : l && factor(lower, l) });

@@ -5,7 +5,7 @@
  * jaw/eyes → head).
  */
 import { JOINTS, NUM_JOINTS, crowdJoint } from '../rig';
-import { bakeSkirt, type SkirtRig } from '../build/skirtRig';
+import { bakeSkirt, CROWD, type SkirtRig } from '../build/skirtRig';
 import { Animator, reactsOnce, type Personality } from '../anim/Animator';
 import type { AnimLibrary } from '../anim/AnimLibrary';
 
@@ -20,40 +20,40 @@ export interface BakeClip { name: string; frames: number; fps: number; loop: boo
 export const CROWD_SET: { name: string; kind: 'idle' | 'move' | 'action'; speed?: number; action?: string; seconds?: number; fps?: number; only?: string[]; overlay?: string; /** plays from its first frame to its last and stays there */ once?: boolean }[] = [
   { name: 'idle', kind: 'idle', seconds: 12, fps: 5 }, // a filmed stand, weight on one leg, each their own (standOf)
   { name: 'look', kind: 'idle', seconds: 4.5, fps: 6, once: true }, // a look along the street and back: begins and ends as idle begins
-  { name: 'idle_heat', kind: 'action', action: 'idle_heat', seconds: 5, fps: 10 },
+  { name: 'idle_heat', kind: 'action', action: 'idle_heat', seconds: 5, fps: 5 },
   { name: 'walk_slow', kind: 'move', speed: 0.8, fps: 24 },
   { name: 'walk', kind: 'move', speed: 1.3, fps: 24 },
   { name: 'walk_brisk', kind: 'move', speed: 1.75, fps: 24 },
-  { name: 'run', kind: 'move', speed: 3.6, fps: 24 },
-  { name: 'sprint', kind: 'move', speed: 6.0, fps: 24 },
-  { name: 'talk', kind: 'action', action: 'talk:neutral', seconds: 3.2, fps: 12 },
-  { name: 'argue', kind: 'action', action: 'argue', seconds: 2.4, fps: 15 },
-  { name: 'smoke', kind: 'action', action: 'smoke', seconds: 7, fps: 10 },
-  { name: 'read', kind: 'action', action: 'read_paper', seconds: 6, fps: 10 },
-  { name: 'sit', kind: 'action', action: 'seat', seconds: 8, fps: 4 }, // on a chair or a bench, each their own way (anim/seated.ts)
+  { name: 'run', kind: 'move', speed: 3.6, fps: 18 },
+  { name: 'sprint', kind: 'move', speed: 6.0, fps: 18 },
+  { name: 'talk', kind: 'action', action: 'talk:neutral', seconds: 3.2, fps: 8 },
+  { name: 'argue', kind: 'action', action: 'argue', seconds: 2.4, fps: 10 },
+  { name: 'smoke', kind: 'action', action: 'smoke', seconds: 7, fps: 6 },
+  { name: 'read', kind: 'action', action: 'read_paper', seconds: 6, fps: 5 },
+  { name: 'sit', kind: 'action', action: 'seat', seconds: 8, fps: 3 }, // on a chair or a bench, each their own way (anim/seated.ts)
   { name: 'sit_high', kind: 'action', action: 'seat_7', seconds: 8, fps: 3 }, // at a table or a counter (anim/seated.ts)
   { name: 'stoop', kind: 'action', action: 'sit_stoop', seconds: 6, fps: 4 },
-  { name: 'lean', kind: 'action', action: 'lean_wall', seconds: 6, fps: 8 },
-  { name: 'hail', kind: 'action', action: 'hail_cab', seconds: 2.6, fps: 15 },
+  { name: 'lean', kind: 'action', action: 'lean_wall', seconds: 6, fps: 4 },
+  { name: 'hail', kind: 'action', action: 'hail_cab', seconds: 2.6, fps: 10 },
   { name: 'cower', kind: 'action', action: 'cower', seconds: 2, fps: 12 },
   // bystanders' reactions (act:<name>, tools/characters/moves-react.ts)
   { name: 'flinch', kind: 'action', action: 'flinch', seconds: 1.1, fps: 14, once: true },
   { name: 'hands_up', kind: 'action', action: 'hands_up_still', seconds: 5, fps: 4 },
   { name: 'crouch', kind: 'action', action: 'duck', seconds: 6, fps: 5 },
   { name: 'hold_face', kind: 'action', action: 'hold_face', seconds: 4, fps: 4 },
-  { name: 'walk_back', kind: 'move', speed: -0.8, fps: 15, overlay: 'back_off' },
+  { name: 'walk_back', kind: 'move', speed: -0.8, fps: 10, overlay: 'back_off' },
   { name: 'dive', kind: 'action', action: 'dive_l', seconds: 1.3, fps: 14, once: true },
-  { name: 'point', kind: 'action', action: 'point', seconds: 4, fps: 6 },
+  { name: 'point', kind: 'action', action: 'point', seconds: 4, fps: 4 },
   { name: 'kneel', kind: 'action', action: 'kneel_by', seconds: 6, fps: 4 },
   { name: 'gawk', kind: 'action', action: 'gawk', seconds: 7, fps: 3 },
-  { name: 'rubberneck', kind: 'action', action: 'rubberneck', seconds: 4, fps: 10 },
+  { name: 'rubberneck', kind: 'action', action: 'rubberneck', seconds: 4, fps: 6 },
   { name: 'push', kind: 'move', speed: 1.3, fps: 24, overlay: 'push_rack' }, // a rolling rack or a cart: upright, the hands out (gameplay)
-  { name: 'wave_off', kind: 'action', action: 'wave_off', seconds: 2.4, fps: 15 },
+  { name: 'wave_off', kind: 'action', action: 'wave_off', seconds: 2.4, fps: 10 },
   // customers (any pedestrian): queue at a stall, lean in at the monte game, eat/drink on the go
-  { name: 'queue', kind: 'action', action: 'queue', seconds: 7, fps: 8 },
-  { name: 'watch', kind: 'action', action: 'watch', seconds: 4, fps: 10 },
-  { name: 'walk_eat', kind: 'move', speed: 1.2, fps: 20, overlay: 'eat_walk' },
-  { name: 'walk_sip', kind: 'move', speed: 1.2, fps: 20, overlay: 'sip_walk' },
+  { name: 'queue', kind: 'action', action: 'queue', seconds: 7, fps: 4 },
+  { name: 'watch', kind: 'action', action: 'watch', seconds: 4, fps: 5 },
+  { name: 'walk_eat', kind: 'move', speed: 1.2, fps: 16, overlay: 'eat_walk' },
+  { name: 'walk_sip', kind: 'move', speed: 1.2, fps: 16, overlay: 'sip_walk' },
   // under an open umbrella (umbrella.ts)
   { name: 'walk_umb', kind: 'move', speed: 1.3, fps: 14, overlay: 'umbrella' },
   { name: 'idle_umb', kind: 'action', action: 'umbrella', seconds: 4, fps: 1 },
@@ -67,19 +67,19 @@ export const CROWD_SET: { name: string; kind: 'idle' | 'move' | 'action'; speed?
   { name: 'get_up_prone', kind: 'action', action: 'get_up_prone', seconds: 2.3, fps: 8, once: true },
   // in bed (sim occupancy pose 'lie': ER and ward patients)
   { name: 'lie_bed', kind: 'action', action: 'lie_bed', seconds: 4, fps: 3 },
-  { name: 'get_up', kind: 'action', action: 'get_up', seconds: 2.4, fps: 9, once: true },
+  { name: 'get_up', kind: 'action', action: 'get_up', seconds: 2.4, fps: 8, once: true },
   // sim incidents (fender-bender acts) and ambient scenarios (act:<name>), drunk walkers
-  { name: 'inspect', kind: 'action', action: 'inspect', seconds: 4, fps: 8 },
-  { name: 'shove', kind: 'action', action: 'shove', seconds: 1.8, fps: 15 },
-  { name: 'details', kind: 'action', action: 'exchange_details', seconds: 4.5, fps: 8 },
-  { name: 'cards', kind: 'action', action: 'play_cards', seconds: 6, fps: 8 },
-  { name: 'cooloff', kind: 'action', action: 'cooloff', seconds: 2.4, fps: 15 },
-  { name: 'slumped', kind: 'action', action: 'slumped', seconds: 6, fps: 6 },
+  { name: 'inspect', kind: 'action', action: 'inspect', seconds: 4, fps: 5 },
+  { name: 'shove', kind: 'action', action: 'shove', seconds: 1.8, fps: 12 },
+  { name: 'details', kind: 'action', action: 'exchange_details', seconds: 4.5, fps: 5 },
+  { name: 'cards', kind: 'action', action: 'play_cards', seconds: 6, fps: 5 },
+  { name: 'cooloff', kind: 'action', action: 'cooloff', seconds: 2.4, fps: 10 },
+  { name: 'slumped', kind: 'action', action: 'slumped', seconds: 6, fps: 4 },
   { name: 'sweep', kind: 'action', action: 'sweep', seconds: 2.2, fps: 12 },
   { name: 'pick_up', kind: 'action', action: 'pick_up', seconds: 1.6, fps: 8, once: true },
-  { name: 'walk_drunk', kind: 'move', speed: 0.9, fps: 20, overlay: 'drunk_sway' },
+  { name: 'walk_drunk', kind: 'move', speed: 0.9, fps: 16, overlay: 'drunk_sway' },
   { name: 'toss', kind: 'action', action: 'toss_wrapper', seconds: 1.3, fps: 15, once: true },
-  { name: 'shine_customer', kind: 'action', action: 'shine_customer', seconds: 6, fps: 6 },
+  { name: 'shine_customer', kind: 'action', action: 'shine_customer', seconds: 6, fps: 4 },
   // street vendors' work (vendor templates only)
   { name: 'shuffle', kind: 'action', action: 'monte_shuffle', seconds: 1.6, fps: 15, only: ['vendor'] },
   { name: 'serve', kind: 'action', action: 'vendor_serve', seconds: 3, fps: 12, only: ['vendor'] },
@@ -151,7 +151,10 @@ export function bakeTemplate(lib: AnimLibrary, restJoints: Float32Array, p: Pers
       const sub = Math.max(1, Math.round(step / dt));
       for (let k = 0; k < sub; k++) { an.setLocomotion({ velocity: [0, 0, speed], grounded: true, heading: 0, mode: 'walk' }, step / sub); an.update(step / sub); }
     }
-    const mixInto = (to: Float32Array, from: Float32Array, k: number) => { for (let i = 0; i < to.length; i++) to[i] = from[i] + (to[i] - from[i]) * k; };
+    const mixInto = (to: Float32Array, from: Float32Array, k: number) => { for (let i = 0; i < to.length; i++) to[i] = from[i] + (to[i] - from[i]) * k; square(to); };
+    // two poses mixed shrink a little: each bone is made to turn only, about its own joint
+    const square = (m: Float32Array) => { for (let b = 0; b < NB; b++) { if (skirt && SKIRT_SLOTS.has(b)) continue; const s = b * 12, t = boneTexels(m, s, new Float32Array(8)), j = CROWD_JOINTS[b] * 3, J = [restJoints[j], restJoints[j + 1], restJoints[j + 2]], [x, y, z, w] = t; const r = [1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w), 2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w), 2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)];
+      for (let i = 0; i < 3; i++) { const at = m[s + i * 4] * J[0] + m[s + i * 4 + 1] * J[1] + m[s + i * 4 + 2] * J[2] + m[s + i * 4 + 3]; for (let c = 0; c < 3; c++) m[s + i * 4 + c] = r[i * 3 + c]; m[s + i * 4 + 3] = at - (r[i * 3] * J[0] + r[i * 3 + 1] * J[1] + r[i * 3 + 2] * J[2]); } } };
     if (tail) { for (let f = 0; f < tail; f++) mixInto(frames[first + f], frames[first + n + f], f / tail); frames.length = first + n; idle0 = frames[first]; }
     if (def.name === 'look' && idle0) for (let f = 0; f < SEAM; f++) { mixInto(frames[first + f], idle0, f / SEAM); mixInto(frames[first + n - 1 - f], idle0, f / SEAM); }
     clips.push({ name: def.name, frames: n, fps: n / seconds, loop: !def.once, speed, cycle: seconds });
@@ -206,4 +209,27 @@ function skinFrame(q: Float32Array, pelvis: Float32Array, restOff: Float32Array,
     }
   });
   return out;
+}
+
+/** how much a skirt's bone is shortened on its three axes (skirtRig.ts: a long skirt in a lap), as one whole number a half float holds exactly: 4, 4 and 3 bits. 0: not at all */
+const SQUEEZE = [[15, 20], [15, 20], [7, 8]] as const;
+export const packSqueeze = (x: number, y: number, z: number) => [x, y, z].reduce((n, v, k) => n + Math.min(SQUEEZE[k][0], Math.max(0, Math.round((1 - v) * SQUEEZE[k][1]))) * [1, 16, 256][k], 0);
+export const unpackSqueeze = (n: number): [number, number, number] => [1 - (n % 16) / 20, 1 - (Math.floor(n / 16) % 16) / 20, 1 - Math.floor(n / 256) / 8];
+/** the bones a skirt takes over in a body that wears one (skirtRig.ts CROWD) */
+export const SKIRT_SLOTS = new Set(CROWD.map(([j]) => CROWD_INDEX[j]));
+const CLOTH_AT = [0, 0.72, 0];
+/** a bone's three matrix rows (at `s` in `data`) as the walk table keeps them: its turn (quaternion), its place, and the squeeze. A third less memory, and the same
+ *  pose: bones only turn and move, but for the skirt's in a lap */
+export function boneTexels(data: ArrayLike<number>, s: number, out: Float32Array | number[] = [0, 0, 0, 0, 0, 0, 0, 0], /** a skirt's bone. (Elsewhere a short column is only two poses mixed) */ skirt = false) {
+  const c = [0, 1, 2].map((k) => [data[s + k], data[s + 4 + k], data[s + 8 + k]]), L = c.map((v) => Math.hypot(v[0], v[1], v[2]) || 1);
+  // the columns, squared up: the second against the first, the third from the two
+  const x = c[0].map((v) => v / L[0]), d = (x[0] * c[1][0] + x[1] * c[1][1] + x[2] * c[1][2]) / L[1]; let y = c[1].map((v, k) => v / L[1] - x[k] * d); const l = Math.hypot(y[0], y[1], y[2]) || 1; y = y.map((v) => v / l);
+  const z = [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]], t = x[0] + y[1] + z[2]; let q: number[];
+  if (t > 0) { const r = Math.sqrt(1 + t) * 2; q = [(y[2] - z[1]) / r, (z[0] - x[2]) / r, (x[1] - y[0]) / r, r / 4]; }
+  else if (x[0] > y[1] && x[0] > z[2]) { const r = Math.sqrt(1 + x[0] - y[1] - z[2]) * 2; q = [r / 4, (y[0] + x[1]) / r, (z[0] + x[2]) / r, (y[2] - z[1]) / r]; }
+  else if (y[1] > z[2]) { const r = Math.sqrt(1 + y[1] - x[0] - z[2]) * 2; q = [(y[0] + x[1]) / r, r / 4, (z[1] + y[2]) / r, (z[0] - x[2]) / r]; }
+  else { const r = Math.sqrt(1 + z[2] - x[0] - y[1]) * 2; q = [(z[0] + x[2]) / r, (z[1] + y[2]) / r, r / 4, (x[1] - y[0]) / r]; }
+  // a skirt's bone lies between the two thighs, and no turn alone is that when they part: it is right at the middle of its cloth, not at the ground under it
+  const sq = skirt && L.some((v) => v < 0.97) ? packSqueeze(L[0], L[1], L[2]) : 0, A = skirt ? CLOTH_AT : null, e = unpackSqueeze(sq), at = (k: number) => (A ? data[s + k * 4] * A[0] + data[s + k * 4 + 1] * A[1] + data[s + k * 4 + 2] * A[2] - (x[k] * A[0] * e[0] + y[k] * A[1] * e[1] + z[k] * A[2] * e[2]) : 0);
+  for (let k = 0; k < 4; k++) out[k] = q[k]; for (let k = 0; k < 3; k++) out[4 + k] = data[s + k * 4 + 3] + at(k); out[7] = sq; return out;
 }
