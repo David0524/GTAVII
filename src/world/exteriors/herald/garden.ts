@@ -33,9 +33,25 @@ function panels(k: Kit, L: number, y0: number, y1: number, tiers: number[], wide
 }
 const TALL = 20, NIGHT: V3 = [0.03, 0.031, 0.033], BAR: V3 = [0.075, 0.068, 0.058];
 /** a wall of the escalator bays: a glass strip a storey, thin bars every meter and a half up and across, a few storeys lit after dark */
+/** an escalator landing behind the dark glass, lit all day: a tan back wall, a trough of light, the escalator going up across it, people on it and at the rail.
+ *  That the towers held the escalators is from the photograph's own caption; what one saw through the glass: GUESS */
+function landing(k: Kit, L: number, y0: number, y1: number, f: number) {
+  const B = -2.4, F = -0.03, st = new Stagecraft(k, { s0: 0, s1: L, y0, y1, d0: F, d1: B }), H = y1 - y0; st.fill = 0.34; for (let s = 1.5; s < L; s += 3) st.spots.push({ p: [s, y1 - 0.05, -1.1], to: [s, y0, -1.6], e: 3.2 });
+  const at = (s0: number, s1: number, h0: number, h1: number, c: V3, d: number) => st.face([[s0, h0, d], [s1, h0, d], [s1, h1, d], [s0, h1, d]], [0, 0, 1], c), up = f % 2 ? 1 : -1;
+  for (let q = 0, n = Math.ceil(L / 2.4); q < n; q++) for (const e of [0, 1]) at((q * L) / n, ((q + 1) * L) / n, y0 + (e * H) / 2, y0 + ((e + 1) * H) / 2, e ? [0.5, 0.44, 0.34] : [0.42, 0.2, 0.08], B);
+  st.face([[0, y0 + 0.01, F], [L, y0 + 0.01, F], [L, y0 + 0.01, B], [0, y0 + 0.01, B]], [0, 1, 0], [0.3, 0.27, 0.23]); st.fill = 0.8; st.face([[0, y1 - 0.02, B], [L, y1 - 0.02, B], [L, y1 - 0.02, F], [0, y1 - 0.02, F]], [0, -1, 0], [0.4, 0.37, 0.32]); st.face([[0, y1 - 0.04, -1.5], [L, y1 - 0.04, -1.5], [L, y1 - 0.04, -1.15], [0, y1 - 0.04, -1.15]], [0, -1, 0], [1.3, 1.2, 1.0]); st.fill = 0.34;
+  st.face([[0, y0, F], [0, y0, B], [0, y1, B], [0, y1, F]], [1, 0, 0.001], [0.4, 0.34, 0.26]); st.face([[L, y0, B], [L, y0, F], [L, y1, F], [L, y1, B]], [-1, 0, 0.001], [0.4, 0.34, 0.26]);
+  // the escalator: a steel balustrade climbing across the back, its rubber rail
+  const x = (u: number) => (up > 0 ? 0.3 + u * (L - 0.6) : L - 0.3 - u * (L - 0.6)), y = (u: number) => y0 + 0.1 + u * (H - 0.6), slope = (a: number, b: number, c: V3, d: number) => { const q: V3[] = [[x(0), y(0) + a, d], [x(1), y(1) + a, d], [x(1), y(1) + b, d], [x(0), y(0) + b, d]]; st.face(up > 0 ? q : q.reverse(), [0, 0, 1], c); };
+  slope(-0.1, 0.85, [0.44, 0.42, 0.38], -1.7); slope(0.85, 0.93, [0.04, 0.04, 0.04], -1.69);
+  const COAT: V3[] = [[0.3, 0.07, 0.05], [0.09, 0.13, 0.26], [0.5, 0.42, 0.27], [0.13, 0.2, 0.12], [0.45, 0.24, 0.07], [0.52, 0.5, 0.46]], SKIN: V3[] = [[0.42, 0.27, 0.19], [0.16, 0.09, 0.06], [0.3, 0.18, 0.12]];
+  const figure = (s: number, foot: number, d: number) => { const h = 1.62 + rnd() * 0.2, c = COAT[Math.floor(rnd() * 6)], w = 0.2 + rnd() * 0.04; at(s - 0.13, s + 0.13, foot, foot + h * 0.48, [c[1] * 0.5, c[2] * 0.5, c[0] * 0.4], d); at(s - w, s + w, foot + h * 0.46, foot + h * 0.84, c, d + 0.01); const o = foot + h * 0.92, R = 0.105; st.face(Array.from({ length: 8 }, (_, i): V3 => [s + R * Math.cos((i * Math.PI) / 4), o + R * 1.25 * Math.sin((i * Math.PI) / 4), d + 0.01]), [0, 0, 1], SKIN[Math.floor(rnd() * 3)]); };
+  for (let u = 0.12 + rnd() * 0.1; u < 0.72; u += 0.14 + rnd() * 0.2) figure(x(u), y(u) + 0.05, -1.75); // (behind the balustrade: legs hidden)
+  for (let s = 0.8 + rnd(); s < L - 0.6; s += 1.3 + rnd() * 2.4) figure(s, y0, -0.6 - rnd() * 0.5);
+}
 function glassGrid(k: Kit, t: FacadeTools, L: number, y0: number, y1: number, lod: 0 | 1 | 2, lit: boolean[]) {
   const n = Math.max(1, Math.round((y1 - y0) / 4.2)), h = (y1 - y0) / n, m = Math.max(1, Math.round(L / 1.5)), b = L / m, wide = Math.max(1, Math.round(m / 4)), w = L / wide;
-  for (let f = 0; f < n; f++) { const y = y0 + f * h; paint(NIGHT, 1); k.wall('sash', 0, L, y, y + 0.7, 0); for (let i = 0; i < wide; i++) { const c = (i + 0.5) * w; k.rgb = t.glassRGB(lit[f % lit.length], ((f * 0.371 + 0.21) % 1) * 0.55, w / 2, 99, h); k.uvMap = (s, v) => [s - c, v - y - 0.7]; k.wall('glass', i * w, (i + 1) * w, y + 0.7, y + h, 0); k.rgb = null; k.uvMap = null; } }
+  for (let f = 0; f < n; f++) { const y = y0 + f * h; paint(NIGHT, 1); k.wall('sash', 0, L, y, y + 0.7, 0); if (lod < 2 && L > 4 && lit[f % lit.length]) { landing(k, L, y + 0.7, y + h, f); k.rgb = t.shopRGB(true, rnd(), L / 2, 13, h - 0.7); k.rgb[0] += 2; k.uvMap = (s, v) => [s - L / 2, v - y - 0.7]; k.wall('clearglass', 0, L, y + 0.7, y + h, 0); k.rgb = null; k.uvMap = null; continue; } for (let i = 0; i < wide; i++) { const c = (i + 0.5) * w; k.rgb = t.glassRGB(lit[f % lit.length], ((f * 0.371 + 0.21) % 1) * 0.55, w / 2, 99, h); k.uvMap = (s, v) => [s - c, v - y - 0.7]; k.wall('glass', i * w, (i + 1) * w, y + 0.7, y + h, 0); k.rgb = null; k.uvMap = null; } }
   if (lod === 2) return; paint(BAR, 1); const q = Math.round((y1 - y0) / 1.4); for (let i = 1; i < q; i++) { const y = y0 + (i * (y1 - y0)) / q; k.wall(CONC, 0, L, y - 0.035, y + 0.035, 0.03); }
   for (let i = 0; i <= m; i++) { const s = Math.min(L - 0.04, Math.max(0.04, i * b)); if (lod) k.wall(CONC, s - 0.04, s + 0.04, y0, y1, 0.04); else k.box(CONC, s - 0.04, s + 0.04, y0, y1, 0, 0.1, ['back', 'top', 'bottom'], 1, 0.8); }
 }
@@ -111,11 +127,14 @@ function garden(k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools, part?: 'dist
     const y0 = low ? foot : Y0, M = L * per, b0 = (i % per) * L, first = b0 === 0, last = i % per === per - 1, s0 = first ? GAP : 0, s1 = last ? L - GAP : L; if (y0 < Y1) {
       // the bay: units in rows, a thin dark joint at each, soot from the top
       const ys = [y0, ...Array.from({ length: 8 }, (_, q) => Y0 + (q + 1) * ROW).filter((y) => y > y0 + 0.5), Y1];
-      if (lod === 2) { paint(BROWN, 1.12); k.wall(CONC, s0, s1, y0, Y1, 0); } else for (let q = 0; q + 1 < ys.length; q++) { paint(cast(BROWN), 1); k.wall(CONC, s0, s1, ys[q], ys[q + 1], 0, q ? [1, 1, 1, 1] : [0.8, 0.8, 1, 1]); }
+      if (lod === 2) { paint(BROWN, 1.12); k.wall(CONC, s0, s1, y0, Y1, 0); } else for (let q = 0; q + 1 < ys.length; q++) { // each unit cast by itself: a tenth lighter or darker, some a little redder
+        const third = (M - 2 * GAP) / 3, cuts = [s0, ...[1, 2].map((e) => GAP + e * third - b0).filter((s) => s > s0 + 0.05 && s < s1 - 0.05), s1], hi = q > ys.length - 4 ? 1 - 0.05 * (q - ys.length + 4) : 1;
+        for (let e = 0; e + 1 < cuts.length; e++) { const u = Math.floor((b0 + (cuts[e] + cuts[e + 1]) / 2 - GAP) / third), g = Math.sin((Math.floor(i / per) * 3 + u) * 78.233 + q * 37.719) * 43758.5453, v = g - Math.floor(g); paint([BROWN[0] * (0.88 + v * 0.24), BROWN[1] * (0.89 + v * 0.22), BROWN[2] * (0.91 + v * 0.18)], hi); k.wall(CONC, cuts[e], cuts[e + 1], ys[q], ys[q + 1], 0, q ? [1, 1, 1, 1] : [0.8, 0.8, 1, 1]); }
+      }
       if (lod < 2) {
-        paint(JOINT, 0.8); for (const y of ys.slice(1, -1)) k.wall(CONC, s0, s1, y - 0.025, y + 0.025, 0.008);
+        paint(JOINT, 0.8); for (const y of ys.slice(1, -1)) k.wall(CONC, s0, s1, y - 0.035, y + 0.035, 0.008);
         const unit = (M - 2 * GAP) / 9; for (let q = 0; q <= 9; q++) { const s = GAP + q * unit - b0; if (s < -0.02 || s > L + 0.02 || (s > L - 0.02 && !last)) continue; const wide = q % 3 === 0, w = wide ? 0.17 : 0.05, e = q === 0 ? w : q === 9 ? -w : 0; paint(RIB, wide ? 1 : 0.9); k.box(CONC, s - w + e, s + w + e, y0, Y1, 0, wide ? 0.14 : 0.09, ['back', 'top', 'bottom'], 1, 0.75); }
-        wash(k, L, Y1 - 5 - rnd() * 6, Y1, 0.22 + rnd() * 0.2);
+        wash(k, L, Y1 - 7 - rnd() * 12, Y1, 0.5 + rnd() * 0.35);
       }
       paint(RIB, 0.7); if (first) k.poly(CONC, [[GAP, y0, DEEP], [GAP, y0, 0], [GAP, Y1, 0], [GAP, Y1, DEEP]], [-1, 0, 0]); if (last) k.poly(CONC, [[L - GAP, y0, DEEP], [L - GAP, y0, 0], [L - GAP, Y1, 0], [L - GAP, Y1, DEEP]].reverse() as V3[], [1, 0, 0]);
       k.poly(CONC, [[s0, Y1, DEEP], [s0, Y1, 0], [s1, Y1, 0], [s1, Y1, DEEP]], [0, 1, 0]);
@@ -146,8 +165,24 @@ function garden(k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools, part?: 'dist
   const text = 'MADISON SQUARE GARDEN', step = 1.95 / DRUM.r;
   for (const mid of [-Math.PI / 2, Math.PI / 2]) [...text].forEach((ch, i) => { if (ch === ' ') return; const a = mid - (i - (text.length - 1) / 2) * step, w = step / 2, e = (q: number): P2 => [DRUM.x + Math.cos(q) * (DRUM.r + 0.8), DRUM.z + Math.sin(q) * (DRUM.r + 0.8)], { fr, L } = t.frameFor(e(a + w), e(a - w), oy); k.f = fr; paint([0.72, 0.7, 0.64], 1); letters(k, 'globe', ch, L / 2, 43.1, 0, 2.1, 0.16, lod === 0 ? 1 : 2); });
   for (const mid of [-Math.PI / 2, Math.PI / 2]) marquee(k, oy, lod, t, mid);
-  plaza(k, oy, lod, t);
+  plaza(k, oy, lod, t); mall(k, oy, lod, t);
   paint(null, 1);
+}
+/** the covered mall between the drum and Two Penn, over the taxiway from 31st to 33rd: a low dark glass box of tall narrow panes between two white edges (the Two Pennsylvania
+ *  Plaza brochure at Columbia, doi 10.7916/D8KD3DQZ: its picture and plan, 56 m by the drum's axis; the picture is likely a model of the design). Its height over the road: GUESS */
+const MALL = { x0: -731.5, x1: -688.75, z0: -772.4, z1: -720.4, y0: 4.9, y1: 10.2 };
+function mall(k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools) {
+  const M = MALL, a = M.y0 + 0.75, b = M.y1 - 0.75;
+  for (const [p, q] of [[[M.x1, M.z0], [M.x0, M.z0]], [[M.x0, M.z1], [M.x1, M.z1]]] as [P2, P2][]) {
+    const { fr, L } = t.frameFor(p, q, oy); k.f = fr; k.resetState(); paint(CAPST, 1); k.box(CONC, 0, L, M.y0, a, 0, 0.35, ['back'], 1, 0.55); k.box(CONC, 0, L, b, M.y1, 0, 0.35, ['back'], 1, 0.55);
+    const n = Math.round(L / 1.45), w = L / n; if (lod === 2) { paint([0.05, 0.05, 0.053], 1); k.wall('sash', 0, L, a, b, 0); continue; }
+    for (let i = 0; i < n; i += 5) { const e = Math.min(n, i + 5), s0 = i * w, s1 = e * w, c = (s0 + s1) / 2; k.rgb = t.glassRGB(rnd() < 0.3, rnd(), (s1 - s0) / 2, 99, b - a); k.uvMap = (s, y) => [s - c, y - a]; k.wall('glass', s0, s1, a, b, 0); k.rgb = null; k.uvMap = null; }
+    paint([0.06, 0.055, 0.05], 1); for (let i = 0; i <= n; i++) k.box(CONC, i * w - 0.045, i * w + 0.045, a, b, 0, 0.12, ['back', 'top', 'bottom'], 1, 0.8);
+  }
+  k.resetState(); k.grime = 0.3; k.worldPoly(CONC, ([[M.x0, M.z0], [M.x0, M.z1], [M.x1, M.z1], [M.x1, M.z0]] as P2[]).map(([x, z]) => [x, oy + M.y1, z] as V3), [0, 1, 0]);
+  paint(SHADE, 0.6); k.worldPoly(CONC, ([[M.x0, M.z0], [M.x1, M.z0], [M.x1, M.z1], [M.x0, M.z1]] as P2[]).map(([x, z]) => [x, oy + M.y0, z] as V3), [0, -1, 0]);
+  if (lod < 2) { paint([1, 0.88, 0.66], 1); for (const x of [-719, -709, -699]) for (let z = M.z0 + 4; z < M.z1; z += 6) k.worldPoly('globe', ([[x - 0.35, z - 0.35], [x + 0.35, z - 0.35], [x + 0.35, z + 0.35], [x - 0.35, z + 0.35]] as P2[]).map(([u, v]) => [u, oy + M.y0 - 0.02, v] as V3), [0, -1, 0]); }
+  k.resetState();
 }
 /** what stands on the bare paving: the house behind Penn Station's doors on Eighth; from the city's photographs of 1983 to 1988 square lanterns on dark posts and a round metal vent
  *  4 m high near W 31st; benches, a hot dog wagon and a line behind rope at the box office side are ours: GUESS */
@@ -159,6 +194,12 @@ function plaza(k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools) {
     paint(POST, 1); k.box('roofkit', -0.07, 0.07, 0, 3.5, -0.07, 0.07, ['bottom'], 1, 0.8); k.box('roofkit', -0.3, 0.3, 4.02, 4.14, -0.3, 0.3, [], 1, 0.7); k.box('roofkit', -0.26, 0.26, 3.45, 3.52, -0.26, 0.26, [], 1, 0.7); paint([1, 0.88, 0.66], 1); k.box('globe', -0.22, 0.22, 3.52, 4.02, -0.22, 0.22, ['top', 'bottom']); });
   stand(-859, -692.5, 0, () => { paint([0.17, 0.165, 0.155], 0.9); k.lathe('roofkit', [0, -0.2, 0], [0, 1, 0], [[1.55, 0], [1.55, 4.0], [1.45, 4.1], [0, 4.1]], lod ? 14 : 26, [false, false]); paint([0.07, 0.068, 0.065], 1); for (const y of [1.3, 2.6, 3.75]) k.lathe('roofkit', [0, y, 0], [0, 1, 0], [[1.56, 0], [1.575, 0.03], [1.56, 0.06]], lod ? 14 : 26, [false, false]); });
   for (const [x, z, w] of [[-838, -678.5, 0.1], [-830, -677.5, 0.05], [-838, -809, 0.1], [-829, -811, 0]] as [number, number, number][]) stand(x, z, w, () => { paint([0.34, 0.315, 0.27], 0.9); for (const q of [-0.85, 0.85]) k.box('stone', q - 0.14, q + 0.14, 0, 0.4, -0.2, 0.2, ['bottom', 'top']); paint([0.2, 0.125, 0.07], 1); for (const d of [-0.18, 0, 0.18]) k.box('sash', -1.15, 1.15, 0.4, 0.46, d - 0.075, d + 0.075, []); });
+  // tubs of pebbled concrete, their planting dead or gone, used for ash and wrappers; wire baskets; paper on the ground: GUESS
+  const tub = (q: number) => () => { paint([0.33, 0.3, 0.255], 0.9); k.lathe('stone', [0, -0.1, 0], [0, 1, 0], [[0.62, 0], [0.8, 0.85], [0.8, 0.95], [0.66, 0.95], [0.64, 0.82]], lod ? 12 : 22, [false, false]); paint([0.07, 0.05, 0.035], 1); k.lathe('stone', [0, 0.7, 0], [0, 1, 0], [[0.65, 0], [0, 0.03]], lod ? 12 : 22, [false, false]);
+    if (!lod) for (let i = 0; i < 7; i++) { const a = i * 2.4 + q, r = 0.12 + ((i * 0.37 + q) % 0.42), x = r * Math.cos(a), z = r * Math.sin(a), w = 0.05 + (i % 3) * 0.03; paint(i % 3 ? [0.55, 0.52, 0.45] : [0.5, 0.09, 0.05], 1); k.poly('roofkit', [[x - w, 0.735, z - w * 0.7], [x - w * 0.8, 0.75, z + w * 0.7], [x + w, 0.76, z + w * 0.6], [x + w * 0.9, 0.74, z - w * 0.8]], [0, 1, 0]); }
+    if (!lod) { paint([0.13, 0.095, 0.06], 1); for (let i = 0; i < 9; i++) { const a = i * 0.7 + q; k.bar('roofkit', [0.3 * Math.cos(a), 0.7, 0.3 * Math.sin(a)], [0.5 * Math.cos(a + 0.4), 1.0 + ((i * 0.31) % 0.35), 0.5 * Math.sin(a + 0.4)], 0.012); } } };
+  ([[-849, -689], [-852.5, -694.5], [-822, -676.5], [-804, -673.8], [-786, -673.3], [-852, -794], [-847.5, -799], [-819, -812.5], [-803, -815], [-785, -815.5]] as P2[]).forEach(([x, z], i) => stand(x, z, i, tub(i * 1.7)));
+  if (!lod) for (let i = 0; i < 46; i++) { const a = i * 2.39996, south = i % 2, x = south ? -848 + ((i * 7.31) % 62) : -850 + ((i * 5.77) % 66), z = (south ? -811.5 : -676.5) + ((i * 3.17) % 4) - 2; stand(x, z, a, () => { const w = 0.07 + (i % 4) * 0.035; paint([[0.5, 0.47, 0.4], [0.6, 0.58, 0.52], [0.45, 0.3, 0.1], [0.42, 0.07, 0.05]][i % 4] as V3, 1); k.poly('roofkit', [[-w, 0.012, -w * 0.7], [-w, 0.03, w * 0.7], [w, 0.012, w * 0.7], [w, 0.022, -w * 0.7]], [0, 1, 0]); }); }
   // the wagon: a steel box on two wheels, its striped umbrella, a lid open on the rolls
   for (const [x, z, w] of [[-822, -811.5, 0.2], [-851, -696, 1.9]] as [number, number, number][]) stand(x, z, w, () => {
     paint([0.42, 0.42, 0.4], 0.9); k.box('roofkit', -0.75, 0.75, 0.42, 1.05, -0.38, 0.38, [], 1, 0.6); paint([0.5, 0.06, 0.04], 1); k.box('roofkit', -0.7, 0.7, 0.55, 0.92, 0.38, 0.392, ['back']); paint([0.62, 0.58, 0.46], 1); letters(k, 'roofkit', 'HOT DOGS', 0, 0.64, 0.396, 0.2, 0.004, 2, 0.12);
@@ -204,6 +245,7 @@ function marquee(k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools, mid: number
 function gardenShadow(k: Kit, oy: number, t: FacadeTools) {
   const N = 24, at = (i: number, r: number): P2 => { const a = (-i / N) * Math.PI * 2; return [DRUM.x + Math.cos(a) * r, DRUM.z + Math.sin(a) * r]; };
   for (let i = 0; i < N; i++) { const f = t.frameFor(at(i, DRUM.r - 1.4), at(i + 1, DRUM.r - 1.4), oy); k.f = f.fr; k.wall('shadow', 0, f.L, FOOT, DRUM.rim - 0.1); const p = at(i, DRUM.r - 1.4), q = at(i + 1, DRUM.r - 1.4); k.worldPoly('shadow', [[DRUM.x, oy + DRUM.roof - 3.1, DRUM.z], [p[0], oy + DRUM.roof - 0.1, p[1]], [q[0], oy + DRUM.roof - 0.1, q[1]]], [0, 1, 0]); }
+  for (const y of [MALL.y0 + 0.05, MALL.y1 - 0.05]) k.worldPoly('shadow', ([[MALL.x0, MALL.z0], [MALL.x0, MALL.z1], [MALL.x1, MALL.z1], [MALL.x1, MALL.z0]] as P2[]).map(([x, z]) => [x, oy + y, z] as V3), [0, 1, 0]);
   for (const [h, r] of GARDEN_BLOCKS) { r.forEach((a, i) => { const f = t.frameFor(a, r[(i + 1) % r.length], oy); if (f.L < 0.05) return; k.f = f.fr; const p = k.w(f.L / 2, 0, 0.35); if (over(p[0], p[2], r) >= h - 0.1) return; k.wall('shadow', 0, f.L, FOOT, h + 0.4, -0.12); }); for (const tr of earclip(r)) k.worldPoly('shadow', tr.map((i) => r[i]).map(([x, z]) => [x, oy + h - 0.06, z] as V3), [0, 1, 0]); }
 }
 const all: P2[] = [...GARDEN_BLOCKS.flatMap(([, r]) => r), ...GARDEN_EXTENT, [DRUM.x - DRUM.r, DRUM.z], [DRUM.x + DRUM.r, DRUM.z], [DRUM.x, DRUM.z - DRUM.r], [DRUM.x, DRUM.z + DRUM.r]];
