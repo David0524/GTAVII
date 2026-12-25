@@ -18,3 +18,7 @@ Two kinds, never mixed: what was there (1970s) and how it looks (modern photogra
 ## How it looks
 
 Scans of real food are listed with author, link and license in `docs/food/SCANS.md`; those shipped are also in `docs/CREDITS.md`.
+
+## Where food was sold west of Broadway, 1974
+
+By address and kind: `docs/research/buildings/SHOPS_1974.md` on `claude/building-research-74-west` (building research 2). Densest: Ninth Avenue, W 36th to W 41st (Italian bakery and cheese, hanging salami, pork butcher, fish, Greek grocery, sidewalk fruit stand 541 to 547). Also 209 W 38th kosher delicatessen, 515 Seventh a 450-seat cafeteria, 461 Seventh cigar store with egg creams. Real names there are for checking only; the game uses narrative's. Menus and prices are not researched.
