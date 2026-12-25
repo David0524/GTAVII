@@ -42,7 +42,7 @@ const inRing = (r: ArrayLike<number>, x: number, z: number) => { let c = false; 
 /** what never was a building of the map: the freight viaduct at Tenth Avenue, the parking lot at 1241 Broadway */
 NEW.add(990001); NEW.add(990002); // (engine numbers new houses 900000 to 940000 and up: these stay far from it)
 /** masses whose shell goes as a whole: held to the full count */
-const WHOLE = new Set(['metnorth', 'metsouth', 'mad41']);
+const WHOLE = new Set(['metnorth', 'metsouth', 'mad41', 'nylife']);
 /** fronts on a slope, seated level with the street their doors are on instead of on the outline's mean: checked against that sidewalk, in the
  *  middle of the face named here (the street slopes along it) */
 const SEATED: Record<string, [[number, number], [number, number]]> = {

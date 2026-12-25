@@ -54,3 +54,5 @@ Faces: speech, expression and eyelid shapes (`public/characters/rb/face_shapes.b
 Comparison pictures only (crops on `shots/exteriors/wall/` boards, not in the game): Poly Haven "rotes_rathaus" and "tears_of_steel_bridge" (polyhaven.com), CC0.
 
 Story signs (`public/textures/exteriors/signs/story.*`): the project owner's own sign pictures from `art/signs` and `art/landmarks`, cut and put on one sheet by `tools/exteriors/storysigns.py`.
+
+Painted walls, ghost signs, posters and the eight gold window signs (`public/textures/exteriors/signs/wallads.*`, `upperletters.*`): the project owner's own artwork (release Images002), aged and put on two sheets by `tools/exteriors/wallads.py` and `upperletters.py`.

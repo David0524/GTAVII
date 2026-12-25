@@ -9,7 +9,7 @@ import { FRONTS as TENDERLOIN_FRONTS, RETURNS, ROWS as TENDERLOIN_ROWS } from '.
 import type { RowFront } from '../rowFronts';
 import { GRAND, GRAND_GROUPS } from './grand';
 import { eyeLevelPart } from './eyeLevel';
-import { DESCRIBED, describe } from './described';
+import { DESCRIBED, describe, repaint } from './described';
 import { dressShops } from './shops';
 import { NAMES } from './names';
 import { WALK, WALK_GROUPS } from './walk';
@@ -21,7 +21,11 @@ import { BAY_KINDS } from '../bayFloors';
 import { signPart, type WallSign } from './signs';
 import { HIGHLINE, HIGHLINE_GROUPS } from './highline';
 import { CLINTON } from './clinton';
-import { FRAME340 } from './frame340';
+import { STFRANCIS, STFRANCIS_GROUPS } from './stfrancis';
+import { STATION } from './station';
+import { STACKS, stackPart } from './stacks';
+import { STRIPS, stripPart, strips } from './strips1158';
+import { FRAMES, FRAME_GROUPS } from './frame340';
 import { LOT1241, LOT_SIGNS } from './lot1241';
 import { TOWER1250, TOWER1250_GROUPS } from './tower1250';
 
@@ -31,7 +35,7 @@ const BRICK: [number, number, number][] = [[0.95, 0.9, 0.88], [0.62, 0.66, 0.78]
 const FACES: Record<number, RowFront['faces']> = { 2989: [[-285.23, -657.27, -291.37, -657.27, [[3.07, 0.95, 11]]]] };
 const LOTS: Record<number, BuildingSpec['lots']> = { 2140: [{ a: [-206.87, -626.87], b: [-220.36, -626.8], from: 24.6 }] };
 /** walls that carry a sign from narrative's list instead of the kit's stock ad: building -> wall index in its lots */
-const LOT_OPEN = !TENDERLOIN_FRONTS.some((q) => q.id === 3978); // (map.ts)
+export const LOT_OPEN = !TENDERLOIN_FRONTS.some((q) => q.id === 3978); // (map.ts)
 const PLAIN: Record<number, number[]> = { 3978: [0], 3975: LOT_OPEN ? [4] : [], 365: [3], 2425: [4], 2182: [5] };
 const SIGNS: Record<string, { gameId: number; list: WallSign[] }> = {
   t_w31s_b6a: { gameId: 3978, list: [
@@ -53,9 +57,9 @@ const ADS: Record<string, { gameId: number; list: WallSign[] }> = {
   t_w32s_67c: { gameId: 2182, list: [{ a: [-389.59, -708.87], b: [-389.68, -734.01], s: 20, y: 15, w: 9.2, h: 5, lines: ['FUMBELS', 'WE DROPPED THE PRICE'], style: 'ghost', ground: [0.11, 0.07, 0.055], ink: [0.55, 0.53, 0.47] }] },
 };
 /** Fifth Avenue's own fronts are the sixth exteriors chat's (738, 1508 and 2740 stay here, their side-street fronts) */
-const READY = /^t_(?!fifth|w2[789][ns]_5b|w3[0123][ns]_5b)/, NOT_MINE = new Set([152, 434, 444, 645, 1368, 1390, 1482, 2068, 2460, 3704, 4910]);
-export const AREA_BUILDINGS: Record<string, BuildingSpec> = Object.fromEntries([...CORWIN, ...TOWER1250, ...GRAND, ...WALK, ...MARTINGALE, ...HIGHLINE, FRAME340, ...(LOT_OPEN ? [LOT1241] : [])].map((s) => [s.id, s]));
-export const AREA_GROUPS: Record<string, string[]> = { ...CORWIN_GROUPS, ...TOWER1250_GROUPS, ...GRAND_GROUPS, ...WALK_GROUPS, ...MARTINGALE_GROUPS, ...HIGHLINE_GROUPS, t_frame340: ['tl_frame340'], ...(LOT_OPEN ? { t_lot1241: ['tl_lot1241'] } : {}) };
+const READY = /^t_(?!fifth|w3[0123][ns]_5b)/, /* (762, 500, 2680: stfrancis.ts, 3737: station.ts) */ NOT_MINE = new Set([3868, 762, 500, 2680, 3737, 152, 434, 444, 645, 1368, 1390, 1482, 2068, 2460, 3704, 4910]);
+export const AREA_BUILDINGS: Record<string, BuildingSpec> = Object.fromEntries([...CORWIN, ...TOWER1250, ...GRAND, ...WALK, ...MARTINGALE, ...HIGHLINE, ...FRAMES, STATION, ...STFRANCIS, ...(LOT_OPEN ? [LOT1241] : [])].map((s) => [s.id, s]));
+export const AREA_GROUPS: Record<string, string[]> = { ...CORWIN_GROUPS, ...TOWER1250_GROUPS, ...GRAND_GROUPS, ...WALK_GROUPS, ...MARTINGALE_GROUPS, ...HIGHLINE_GROUPS, ...FRAME_GROUPS, ...STFRANCIS_GROUPS, t_station30: ['tl_station30'], ...(LOT_OPEN ? { t_lot1241: ['tl_lot1241'] } : {}) };
 /** the trades' boards over the second floor: narrative's names in turn along a block, on about every other house, then plain trades as those blocks had */
 const PLAIN_TRADES: Record<string, string[]> = { w28_67: ['CUT FLOWERS', 'PLANTS · FERNS', 'FLORISTS SUPPLIES', 'ROSES', 'WREATHS · RIBBON'], w27_67: ['PALMS · PLANTS', 'CUT FLOWERS'], w30_67: ['FURS', 'RAW SKINS', 'FUR STORAGE'], w29_67: ['FURS', 'FUR TRIMMINGS', 'LININGS'], w29_b6: ['WIGS', 'IMPORTS'], w30_b6: ['NOVELTIES', 'TOYS · GIFTS'], w32_b6: ['HANDBAGS', 'JEWELRY'] };
 const BOARDS: [V3, V3][] = [[[0.5, 0.47, 0.38], [0.05, 0.09, 0.05]], [[0.05, 0.1, 0.07], [0.58, 0.52, 0.38]], [[0.26, 0.05, 0.04], [0.58, 0.54, 0.44]], [[0.045, 0.06, 0.11], [0.56, 0.54, 0.48]], [[0.52, 0.4, 0.1], [0.05, 0.045, 0.04]], [[0.45, 0.45, 0.43], [0.3, 0.04, 0.035]]];
@@ -100,7 +104,7 @@ for (const [run, list] of Object.entries(TENDERLOIN_ROWS)) {
   for (const [id, i] of list) {
     if (NOT_MINE.has(id) || STACKED.has(id)) continue;
     let spec = whole.get(id);
-    if (!spec) { const f0 = TENDERLOIN_FRONTS.find((q) => q.id === id)!, r = rowSpec(FACES[id] ? { ...f0, faces: FACES[id] } : f0, prev); r.spec.lots = [...(r.spec.lots ?? []).map((w, n) => (PLAIN[id]?.includes(n) ? { ...w, plain: true } : w)), ...(LOTS[id] ?? []), ...(RETURNS[id] ?? []).map((q) => ({ a: [q[0], q[1]] as [number, number], b: [q[2], q[3]] as [number, number], from: q[4], plain: true }))]; prev = r; if (r.spec.tint?.brick) r.spec.tint.brick = BRICK[(whole.size * 5 + id) % BRICK.length]; if (r.spec.tint?.terracotta_buff) r.spec.tint.terracotta_buff = r.spec.tint.terracotta_buff.map((v) => v * 1.16) as V3; /* (27% as it comes: a touch dark for buff glazed brick) */ describe(r.spec, id); entrances(r.spec); whole.set(id, (spec = r.spec)); }
+    if (!spec) { const f0 = TENDERLOIN_FRONTS.find((q) => q.id === id)!, r = rowSpec(FACES[id] ? { ...f0, faces: FACES[id] } : f0, prev); r.spec.lots = [...(r.spec.lots ?? []).map((w, n) => (PLAIN[id]?.includes(n) ? { ...w, plain: true } : w)), ...(LOTS[id] ?? []), ...(RETURNS[id] ?? []).map((q) => ({ a: [q[0], q[1]] as [number, number], b: [q[2], q[3]] as [number, number], from: q[4], plain: true }))]; prev = r; if (r.spec.tint?.brick) r.spec.tint.brick = BRICK[(whole.size * 5 + id) % BRICK.length]; if (r.spec.tint?.terracotta_buff) r.spec.tint.terracotta_buff = r.spec.tint.terracotta_buff.map((v) => v * 1.16) as V3; /* (27% as it comes: a touch dark for buff glazed brick) */ describe(r.spec, id); repaint(r.spec, id); if (STRIPS.has(id)) strips(r.spec); entrances(r.spec); whole.set(id, (spec = r.spec)); }
     const f = spec.faces[i], pid = `tl${id}_${i}`;
     // fire escapes the kit only guesses (no description): never three houses in a row, and none on a front under 5 m; a whole row of them is a pattern, and each casts a thousand triangles
     if (f.fireEscape && !DESCRIBED[id] && (escapes >= 2 || Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]) < 5)) delete f.fireEscape; escapes = f.fireEscape ? escapes + 1 : 0;
@@ -116,7 +120,9 @@ for (const [run, list] of Object.entries(TENDERLOIN_ROWS)) {
     AREA_BUILDINGS[pid] = { id: pid, name: 'filler walls', address: '', gameId: id, bbox: [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)], collapse: 'faces', floors: [{ kind: 'single', h: 0.1 }], cornice: { h: 0, proj: 0 }, roofH: spec.roofH, reveal: 0, ownSigns: true, seat: AREA_BUILDINGS[`tl${id}_${i}`].seat, faces: fill.map((w) => ({ a: w.a, b: w.b, kind: 'street' as const })), ownFar: true, build: () => {}, proxy: () => {} }; ids.push(pid); }
   for (const { id, spec, i } of built) { const p = eyeLevelPart(`tl${id}_${i}_eye`, spec, spec.faces[i], i ? [] : (spec.lots ?? []).filter((w) => w.fill), SHOP_BOARDS.get(`tl${id}_${i}`) ?? []); if (p) { p.seat = AREA_BUILDINGS[`tl${id}_${i}`].seat; AREA_BUILDINGS[p.id] = p; ids.push(p.id); } }
   for (const { id, spec, i } of built) if (PANELS[id] && (i === 0 || !built.some((q) => q.id === id && q.i === 0)) && !AREA_BUILDINGS[`tl${id}_panels`]) { const p = panelPart(`tl${id}_panels`, spec, id); AREA_BUILDINGS[p.id] = p; ids.push(p.id); }
+  for (const { id, spec, i } of built) if (STRIPS.has(id) && i === 0) { const p = stripPart(`tl${id}_strips`, spec, id); AREA_BUILDINGS[p.id] = p; ids.push(p.id); }
   const hung = boardsFor(run, built), g = SIGNS[run] ?? (hung.length ? { gameId: built[0].id, list: hung } : undefined); if (g) { const p = signPart(`${run}_signs`, whole.get(g.gameId)!.faces.flatMap((q) => [q.a, q.b]), g.gameId, g.list); AREA_BUILDINGS[p.id] = p; ids.push(p.id); }
+  for (const { id, spec, i } of built) if (i === 0) STACKS.forEach((q, n) => { if (q[0] !== id) return; const p = stackPart(id, spec, n); if (p) { AREA_BUILDINGS[p.id] = p; ids.push(p.id); } });
   const ad = ADS[run]; if (ad) { const p = signPart(`${run}_ad`, whole.get(ad.gameId)!.faces.flatMap((q) => [q.a, q.b]), ad.gameId, ad.list); AREA_BUILDINGS[p.id] = p; ids.push(p.id); }
   AREA_GROUPS[run] = ids;
 }

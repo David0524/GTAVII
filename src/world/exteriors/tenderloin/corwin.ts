@@ -10,6 +10,7 @@ import type { BuildingSpec, FacadeTools, FloorSpec } from '../facade';
 import type { Kit, MatKey } from '../kit';
 import { letters } from '../props';
 import { corniceMitre, shadowOf, withFar } from './roofs';
+import { strokes, strokeWidth } from '../herald/strokes';
 import { drawSign, line } from './signs';
 
 type P2 = [number, number]; type V3 = [number, number, number]; type Lod = 0 | 1 | 2;
@@ -22,16 +23,18 @@ const LIME: MatKey = 'limestone_smooth', H = 4.56, SHOP_H = 4.36; // the walls' 
 export const DOOR = 15.12;
 const TINT: BuildingSpec['tint'] = { brick: [0.76, 0.5, 0.56], limestone: [0.82, 0.77, 0.68], limestone_smooth: [0.86, 0.81, 0.72], stone: [0.95, 1.02, 1.12], terracotta_buff: [0.74, 0.68, 0.6], shopfront: [0.62, 0.5, 0.5], paint: [0.06, 0.135, 0.115], acunit: [0.62, 0.6, 0.56] };
 
+/** Broadway's windows are wide: scaled off the photograph of 1261 Broadway against the front's 22.3 m (W 31st keeps interiors' openings) */
+const ONE = 1.7, TWO = 1.6;
 const G = { h: H, sill: 1.37, head: 3.83 };
 const floors: FloorSpec[] = [
   { kind: 'shop', h: SHOP_H, mat: 'stone', trim: LIME, courseAbove: 0.3 },
-  { ...G, kind: 'single', mat: 'limestone', trim: LIME, w: 1.3, sill: 1.1, surround: false }, { ...G, kind: 'single', mat: 'limestone', trim: LIME, w: 1.3, surround: false, courseAbove: 0.5 },
+  { ...G, kind: 'single', mat: 'limestone', trim: LIME, w: 1.55, sill: 1.1, surround: false }, { ...G, kind: 'single', mat: 'limestone', trim: LIME, w: 1.55, surround: false, courseAbove: 0.5 },
   ...Array.from({ length: 6 }, (_, i): FloorSpec => ({ ...G, kind: 'single', mat: 'brick', trim: i === 5 ? LIME : 'stone', w: 1.225, ...(i === 5 ? { courseAbove: 0.45 } : {}) })),
   { ...G, kind: 'single', mat: 'brick', trim: LIME, w: 1.225, panels: true }, { ...G, kind: 'single', mat: 'brick', trim: LIME, w: 1.225 },
 ];
-const pale = floors.map((f): FloorSpec => (f.kind === 'shop' ? f : { ...f, mat: 'limestone', trim: LIME, surround: false, w: 1.3 }));
+const pale = floors.map((f, i): FloorSpec => (f.kind === 'shop' ? f : { ...f, mat: i > 2 ? LIME : 'limestone', trim: LIME, surround: false, w: 1.3 }));
 const base = (id: string, name: string): Omit<BuildingSpec, 'faces' | 'bbox'> => ({
-  id, name, address: '1255 Broadway', gameId: 1385, collapse: 'faces', floors, heads: 'lintel', crown: 'bracket', reveal: 0.24, roofH: SHOP_H + H * 10, tint: TINT, blades: [], phase: 1,
+  id, name, address: '1255 Broadway', gameId: 1385, collapse: 'faces', floors, heads: 'lintel', crown: 'bracket', reveal: 0.24, roofH: SHOP_H + H * 10, tint: TINT, blades: [], phase: 1, wash: 0.4,
   cornice: { h: 1.9, proj: 1.35 },
 });
 const box = (p: P2[]): BuildingSpec['bbox'] => [Math.min(...p.map((v) => v[0])), Math.max(...p.map((v) => v[0])), Math.min(...p.map((v) => v[1])), Math.max(...p.map((v) => v[1]))];
@@ -40,13 +43,13 @@ const main: BuildingSpec = { ...base('tl_corwin', 'Hotel Corwin'), bbox: box([A,
   faces: [
     // W 31st: the pawnbroker, a shut store, the lobby, two show windows let to the corner drugstore
     { a: A, b: B, kind: 'street', bay: 2.45, margin: 1.97, marginB: 1.32, hipB: true, shopEdges: [0.3, 6.36, 11.12, 19.12, 24.5, 29.94], doors: [{ s: 0.92, w: 0.95, kindId: 14 }, { s: DOOR, w: 1.6, kindId: 13 }] },
-    { a: C, b: E, kind: 'street', bay: 2.45, margin: 1.565, hipA: true, shopEdges: [0.3, 5.28], doors: [{ s: 4.4, w: 0.95, kindId: 10 }] },
+    { a: C, b: E, kind: 'street', bay: 2.45, margin: 1.565, w: ONE, hipA: true, shopEdges: [0.3, 5.28], doors: [{ s: 4.4, w: 0.95, kindId: 10 }] },
   ],
   lots: [{ a: [-315.46, -681.43], b: [-310.52, -681.44], from: 13.6, plain: true }, { a: [-310.52, -681.44], b: [-297.29, -681.45], from: 13.6, plain: true }, { a: [-297.29, -681.45], b: A, from: 13.6 }, { a: D, b: [-315.53, -699.11], from: 14.5 }],
 };
 /** Broadway beyond the first window: three close pairs, after the photograph of 1261 Broadway */
 const bway: BuildingSpec = { ...base('tl_corwin_bway', 'Hotel Corwin, Broadway'), bbox: box([E, D]), seat: SEAT, phase: 2, floors: floors.map((f) => (f.kind === 'shop' ? f : { ...f, kind: 'paired' as const })),
-  faces: [{ a: E, b: D, kind: 'street', bay: 5.55, margin: 0.05, hipB: true, shopEdges: [0.28, 5.58, 11.17, 16.45], doors: [{ s: 2.79, w: 0.95, kindId: 12 }, { s: 10.24, w: 0.95, kindId: 1 }, { s: 13.96, w: 0.95, kindId: 6 }] }] }; // (no fire escape: the photograph shows none on this front)
+  faces: [{ a: E, b: D, kind: 'street', bay: 5.55, margin: 0.05, w: TWO, gap: 0.32, hipB: true, shopEdges: [0.28, 5.58, 11.17, 16.45], doors: [{ s: 2.79, w: 0.95, kindId: 12 }, { s: 10.24, w: 0.95, kindId: 1 }, { s: 13.96, w: 0.95, kindId: 6 }] }] }; // (no fire escape: the photograph shows none on this front)
 /** the corner, one window wide, pale stone from foot to top */
 const corner: BuildingSpec = { ...base('tl_corwin_corner', 'Hotel Corwin, corner'), bbox: box([B, C]), seat: SEAT, phase: 0, floors: pale, faces: [{ a: B, b: C, kind: 'street', bay: 2.45, margin: 0.72, hipA: true, hipB: true, shopEdges: [0.3, 3.6], doors: [] }] };
 /** the narrow back front on Sixth, a hero of its own: another street */
@@ -62,16 +65,16 @@ export const SIGN = { s: 1.97 + 2.45 * 9, y0: 12.6, y1: 40.6, in: 0.45, out: 2.3
 
 /** what the photograph of 1261 Broadway shows on the walls: splayed lintels with keystones on the brick, a second strip of quoins past the first window, ledges on brackets, slim columns
  *  between the paired windows and oval cartouches on the stone. `at`: the window centers in the current frame, `pairs`: the middles of the pairs */
-function ornaments(k: Kit, lod: Lod, at: number[], pairs: number[], ovals: number[], strip: number | null) {
+function ornaments(k: Kit, lod: Lod, at: number[], pairs: number[], ovals: number[], strip: number | null, hw = 0.7, out = 0.16) {
   k.resetState(); const floor = (i: number) => SHOP_H + (i - 1) * H, PALE: MatKey = LIME;
   for (let i = 3; i <= 10; i++) { const y = floor(i) + 3.83; k.grime = 0.92; for (const s of at) {
-    k.poly(PALE, [[s - 0.7, y, 0.075], [s + 0.7, y, 0.075], [s + 0.86, y + 0.42, 0.075], [s - 0.86, y + 0.42, 0.075]], [0, 0, 1], [0.8, 0.8, 1, 1]); if (lod === 2) continue;
-    for (const e of [-1, 1]) k.poly(PALE, e < 0 ? [[s - 0.7, y, 0], [s - 0.7, y, 0.075], [s - 0.86, y + 0.42, 0.075], [s - 0.86, y + 0.42, 0]] : [[s + 0.7, y, 0.075], [s + 0.7, y, 0], [s + 0.86, y + 0.42, 0], [s + 0.86, y + 0.42, 0.075]], [e, 0, 0], 0.7);
-    k.poly(PALE, [[s - 0.7, y, 0], [s + 0.7, y, 0], [s + 0.7, y, 0.075], [s - 0.7, y, 0.075]], [0, -1, 0], 0.45); k.poly(PALE, [[s - 0.12, y - 0.05, 0.13], [s + 0.12, y - 0.05, 0.13], [s + 0.2, y + 0.54, 0.13], [s - 0.2, y + 0.54, 0.13]], [0, 0, 1], [0.75, 0.75, 1, 1]);
+    k.poly(PALE, [[s - hw, y, 0.075], [s + hw, y, 0.075], [s + hw + out, y + 0.42, 0.075], [s - hw - out, y + 0.42, 0.075]], [0, 0, 1], [0.8, 0.8, 1, 1]); if (lod === 2) continue;
+    for (const e of [-1, 1]) k.poly(PALE, e < 0 ? [[s - hw, y, 0], [s - hw, y, 0.075], [s - hw - out, y + 0.42, 0.075], [s - hw - out, y + 0.42, 0]] : [[s + hw, y, 0.075], [s + hw, y, 0], [s + hw + out, y + 0.42, 0], [s + hw + out, y + 0.42, 0.075]], [e, 0, 0], 0.7);
+    k.poly(PALE, [[s - hw, y, 0], [s + hw, y, 0], [s + hw, y, 0.075], [s - hw, y, 0.075]], [0, -1, 0], 0.45); k.poly(PALE, [[s - 0.12, y - 0.05, 0.13], [s + 0.12, y - 0.05, 0.13], [s + 0.2, y + 0.54, 0.13], [s - 0.2, y + 0.54, 0.13]], [0, 0, 1], [0.75, 0.75, 1, 1]);
     for (const e of [-1, 1]) k.poly(PALE, e < 0 ? [[s - 0.12, y - 0.05, 0.07], [s - 0.12, y - 0.05, 0.13], [s - 0.2, y + 0.54, 0.13], [s - 0.2, y + 0.54, 0.07]] : [[s + 0.12, y - 0.05, 0.13], [s + 0.12, y - 0.05, 0.07], [s + 0.2, y + 0.54, 0.07], [s + 0.2, y + 0.54, 0.13]], [e, 0, 0], 0.7); } }
   if (strip !== null) for (let y = floor(3), i = 0; y < floor(11) - 0.1; y += H / (lod === 2 ? 4 : 7), i++) { const w = i % 2 ? 0.42 : 0.29, h = H / (lod === 2 ? 4 : 7) - (lod === 2 ? 0 : 0.035); k.grime = 0.85 + ((i * 5) % 7) * 0.02; if (lod === 2) k.wall(PALE, strip - w, strip + w, y, y + h, 0.012); else k.box(PALE, strip - w, strip + w, y, y + h, 0, 0.05, ['back', 'top']); }
   if (lod === 2) return;
-  const half = pairs.length ? 1.62 : 0.92, sills = pairs.length ? pairs : at; // the third floor's ledges, on two brackets each
+  const half = pairs.length ? 0.32 + TWO : hw + 0.22, sills = pairs.length ? pairs : at; // the third floor's ledges, on two brackets each
   for (const s of sills) { const y = floor(2) + 1.37; k.grime = 0.85; k.box(PALE, s - half, s + half, y - 0.2, y - 0.02, 0, 0.3, ['back'], 1, 0.45); for (const e of [-1, 1]) k.box(PALE, s + e * (half - 0.22) - 0.1, s + e * (half - 0.22) + 0.1, y - 0.62, y - 0.2, 0, 0.2, ['back', 'top'], 0.85, 0.5); }
   for (const s of pairs) for (const i of [1, 2]) { const y0 = floor(i) + (i === 1 ? 1.1 : 1.37), y1 = floor(i) + 3.83; k.grime = 0.95; k.box(PALE, s - 0.17, s + 0.17, y0, y0 + 0.3, 0, 0.2, ['back', 'bottom']); k.cyl(PALE, s, 0.07, y0 + 0.3, y1 - 0.42, 0.115, 0.1, 8, [false, false]); k.box(PALE, s - 0.19, s + 0.19, y1 - 0.42, y1, 0, 0.22, ['back'], 1, 0.6); }
   for (const s of ovals) { const y = floor(3) - 0.98, el = (rx: number, ry: number, d: number): V3[] => Array.from({ length: 13 }, (_, i) => { const a = (i / 12) * Math.PI * 2; return [s + Math.cos(a) * rx, y + Math.sin(a) * ry, d]; });
@@ -111,8 +114,8 @@ function corwinSigns(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
     for (const e of ends) for (let y = y2, i = 0; y < SHOP_H + 10 * H - 0.1; y += H / (lod === 2 ? 4 : 7), i++) { const w = i % 2 ? 0.95 : 0.62, h = H / (lod === 2 ? 4 : 7) - (lod === 2 ? 0 : 0.035); k.grime = 0.85 + ((i * 7) % 5) * 0.03; const c0 = e ? L - w : 0; if (lod === 2) k.wall(LIME, c0, c0 + w, y, y + h, 0.012); else k.box(LIME, c0, c0 + w, y, y + h, 0, 0.05, ['back', 'top', e ? 'right' : 'left']); }
   }
   { const W31 = Array.from({ length: 11 }, (_, i) => 1.97 + 2.45 * (i + 0.5)); k.f = t.frameFor(A, B, oy).fr; ornaments(k, lod, W31, [], [3.195 + 2.45 * 1.5 - 1.225, ...[4, 6, 8].map((i) => 1.97 + 2.45 * i), 28.92 - 2.45], 1.97 + 2.45 * 10);
-    k.f = t.frameFor(C, E, oy).fr; ornaments(k, lod, [2.79], [], [0.62], SPLIT - 0.32);
-    const P = [0, 1, 2].map((i) => 0.05 + 5.55 * (i + 0.5)); k.f = t.frameFor(E, D, oy).fr; ornaments(k, lod, P.flatMap((c) => [c - 0.8225, c + 0.8225]), P, [0.05, 5.6, 11.15, 16.3], null); k.f = fr; }
+    k.f = t.frameFor(C, E, oy).fr; ornaments(k, lod, [2.79], [], [0.62], SPLIT - 0.32, ONE / 2 + 0.08);
+    const P = [0, 1, 2].map((i) => 0.05 + 5.55 * (i + 0.5)); k.f = t.frameFor(E, D, oy).fr; ornaments(k, lod, P.flatMap((c) => [c - 0.16 - TWO / 2, c + 0.16 + TWO / 2]), P, [0.05, 5.6, 11.15, 16.3], null, TWO / 2 + 0.05, 0.1); k.f = fr; }
   // the cornice turns its corners in sharp mitres, on a row of block brackets a meter apart whose ends catch the light
   const GREEN = TINT!.paint!, yC = SHOP_H + 10 * H, yb = yC + 1.9 * 0.62; corniceMitre(k, oy, [A, B, C], yC, 1.9, 1.35, GREEN); corniceMitre(k, oy, [B, C, D], yC, 1.9, 1.35, GREEN);
   if (lod < 2) for (const [a, b] of [[A, B], [B, C], [C, D]] as [P2, P2][]) { const q = t.frameFor(a, b, oy), n = Math.max(3, Math.round(q.L / 1.05)); k.f = q.fr; k.resetState();
@@ -129,7 +132,7 @@ function corwinSigns(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
     for (const [a, b, c, d, on] of [[0.07, w - 0.07, y1 - 0.12, y1 - 0.07, 1], [0.07, 0.12, y0 + 6.5, y1 - 0.07, 1], [w - 0.12, w - 0.07, y0 + 6.5, y1 - 0.07, 1], [0.07, 0.12, y0 + 0.07, y0 + 6.5, 0], [w - 0.12, w - 0.07, y0 + 0.07, y0 + 6.5, 0], [0.07, w - 0.07, y0 + 0.07, y0 + 0.12, 0]]) { paint(on ? RED : DEAD, 1); if (on) k.uvMap = () => [0, 6500]; k.wall(on ? 'globe' : 'roofkit', a, b, c, d, 0.03); k.uvMap = null; }
     // painted sheet-metal letters, the neon standing off them; the dead three have lost most of their glass
     WORD.forEach(([ch, on], i) => { const y = y1 - 0.45 - (i + 1) * pitch + (pitch - lh) / 2; if (ch === ' ') return; paint(on ? [0.62, 0.05, 0.028] : DEAD, 1); if (on) k.uvMap = () => [0, 7500]; letters(k, on ? 'globe' : 'roofkit', ch, w / 2, y, 0.02, lh, 0.05, lod ? 2 : 0); k.uvMap = null;
-      if (on) { paint([1.25, 0.3, 0.16], 1); k.uvMap = () => [0, 6500]; line(k, ch, w / 2, y + 0.06, 0.1, lh - 0.12, w, 0.1, 'globe'); k.uvMap = null; } });
+      if (on) { paint([1.25, 0.3, 0.16], 1); k.uvMap = () => [0, 6500]; if (ch === 'W') { const h = lh - 0.12, W = strokeWidth('W', h); strokes('W', h, h * 0.1, (c) => k.poly('globe', c.map(([u, v]) => [w / 2 + (u - W / 2) * 1.5, y + 0.06 + v, 0.1] as V3), [0, 0, 1])); } else line(k, ch, w / 2, y + 0.06, 0.1, lh - 0.12, w, 0.1, 'globe'); k.uvMap = null; } });
   }
   k.f = fr; k.resetState();
   if (lod < 2) for (let y = y0 + 1; y < y1; y += 4.56) { k.grime = 0.75; k.bar('iron', [S, y, 0], [S, y, di], 0.09); for (const e of [-1.1, 1.1]) k.bar('iron', [S + e, y + 0.9, 0], [S, y, dq * 0.7], 0.03); }

@@ -42,7 +42,7 @@ export function stripsWall(k: Kit, L: number, from: number, top: number, kind: '
 /** The clock tower's shaft after the 1960s: solid corners, on every side three groups of three windows let in between two slim piers, gray panels between the floors and
  *  a stone sill under every second one (the photographs of 1976). From `y0` to the frieze under the loggia; the wall over that is plain. */
 export function towerShaft(k: Kit, L: number, y0: number, top: number, st: number, seed: number, n: number) {
-  const h = (q: number) => fract(Math.sin(seed * 5.31 + n * 7.7 + q * 3.917) * 43758.5), corner = 4.2, pier = 1.35, W = (L - 2 * corner - 2 * pier) / 3, f0 = Math.ceil((y0 + 0.6) / st), f1 = Math.floor((top - 17) / st), lo = f0 * st, hi = f1 * st, d = LOD === 2 ? 0.01 : -0.4;
+  const h = (q: number) => fract(Math.sin(seed * 5.31 + n * 7.7 + q * 3.917) * 43758.5), corner = 4.2, pier = 1.35, W = (L - 2 * corner - 2 * pier) / 3, f0 = Math.ceil((y0 + 0.6) / st), f1 = Math.floor((top - 20) / st), lo = f0 * st, hi = f1 * st, d = LOD === 2 ? 0.01 : -0.4;
   k.resetState(1); k.wall(LIME, 0, L, y0, lo); k.wall(LIME, 0, L, hi, top); const a0 = (g: number) => corner + g * (W + pier);
   for (let g = 0; g <= 3; g++) k.wall(LIME, g ? a0(g - 1) + W : 0, g < 3 ? a0(g) : L, lo, hi);
   for (let g = 0; g < 3; g++) {

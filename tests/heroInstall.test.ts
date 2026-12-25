@@ -19,9 +19,9 @@ const tri = () => ({ position: new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0]), no
 const arrays = () => ({ brick: { position: new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0]), normal: new Float32Array(9), uv: new Float32Array(6), color: new Float32Array(9).fill(1), index: new Uint32Array([0, 1, 2]) } });
 const result = (id: string, detail = false) => ({ ok: true, kind: 'hero', id, detail, arrays: arrays(), stats: { tris: 1, ms: 1, oy: 0 } });
 const soon = async () => { for (let i = 0; i < 12; i++) await new Promise((r) => setTimeout(r, 5)); };
-function setup(budget: boolean, lod: 0 | 1 = 1) {
+function setup(budget: boolean, lod: 0 | 1 | 2 = 1, more: object = {}) {
   const parent = new THREE.Group(), whole = new Set<THREE.Object3D>(), changes: string[][] = [];
-  const h = new ExteriorHeroes({ lod, parent, base: '/data/', loadTexture: async () => new THREE.Texture(), lightsOn: uniform(1), lampE: vec3(0), ...(budget ? { shown: (g: THREE.Object3D) => whole.has(g) } : {}) } as never);
+  const h = new ExteriorHeroes({ lod, parent, base: '/data/', loadTexture: async () => new THREE.Texture(), lightsOn: uniform(1), lampE: vec3(0), ...more, ...(budget ? { shown: (g: THREE.Object3D) => whole.has(g) } : {}) } as never);
   h.onHeroesChanged.add((ids) => changes.push([...ids]));
   // World: a chunk stays a plain shell (not lod0) until its hero is installed
   const step = (cam = { x: 1e4, z: 1e4 }) => h.update(() => true, cam);
@@ -179,4 +179,10 @@ test('fullIn: a front in the given view is drawn whole at any distance, the othe
   t.h.fullIn(look(a[0])); t.step(cam); assert.equal(st(A), false, 'in the view: whole');
   t.h.fullIn(look(cam.x + 50)); t.step(cam); assert.equal(st(A), true, 'out of the view: as before');
   t.h.fullIn(look(a[0])); t.step(cam); t.h.fullIn(null); t.step(cam); assert.equal(st(A), true, 'given back');
+});
+
+test('a tier without shadows builds nothing to cast one', async () => {
+  const count = async (shadows: boolean) => { const t = setup(true, 2, { shadows }); jobs.length = 0; t.h.chunkFull('c', [A]); const cast = (jobs.find((j) => j.kind === 'hero') as { cast?: boolean } | undefined)?.cast; reply(result(A)); await soon(); t.step(); t.whole.add(t.sets()[0]); t.step(); await soon(); t.step();
+    let n = 0, casting = 0; t.parent.traverse((o) => { if (o.name === 'ext_caster') n++; if (o.castShadow) casting++; }); assert.deepEqual([...t.h.heroIds], [A]); return { cast, n, casting }; };
+  assert.deepEqual(await count(false), { cast: false, n: 0, casting: 0 }); const on = await count(true); assert.equal(on.cast, true); assert.ok(on.n > 0, JSON.stringify(on));
 });

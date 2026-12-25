@@ -278,7 +278,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
       const bk: N = fract(seed.mul(3.1));
       const blindC: N = mix(mix(mix(vec3(0.72, 0.66, 0.52), vec3(0.25, 0.34, 0.22), step(0.4, bk)), mix(vec3(0.8, 0.79, 0.74), vec3(0.42, 0.3, 0.19), step(0.85, bk)), step(0.65, bk)), mix(pick(FABRIC, L.color), vec3(0.3, 0.24, 0.16), is(L.cover, 8)), L.on);
       const blindE: N = blindC.mul(lit.mul(ctx.lightsOn).mul(temp).mul(0.1).add(vec3(0.035, 0.035, 0.035).mul(float(1).sub(ctx.lightsOn.mul(0.85)))));
-      pane = mix(pane, blindE, inBlind); m.colorNode = mix(m.colorNode, blindC.mul(0.7), inBlind.mul(L.on)); // (lit by the street like the frame: by day a shade was as dark as the glass)
+      pane = mix(pane, blindE, inBlind); m.colorNode = mix(m.colorNode, mix(vec3(dot(blindC, vec3(0.3, 0.59, 0.11))), blindC, 0.55).mul(0.62), inBlind.mul(L.on)); // (lit by the street like the frame: by day a shade was as dark as the glass; muted, for no reflection lies over it here)
     }
     if (!isShopS) { const L = readLife(), hN: N = mix(floor(vc.b).div(20), L.H, L.on), sm: N = max(sashMask(uv().x, uv().y, L.halfW, hN, L.raise.mul(hN).mul(L.on), railOf(L)), bars(L, uv().x, uv().y, hN)), sc: N = mix(sashColour(seed), pick(SASHES, L.paint), L.on); m.colorNode = mix(m.colorNode, sc, sm); pane = pane.mul(float(1).sub(sm)); }
     m.emissiveNode = mix(pane, sky, F);
@@ -464,6 +464,15 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     return hm;
   }
   if (def.kind === 'lettering' && maps) {
+    if (/wallads/.test(def.png ?? '')) { // paint and paper on a wall (wallArt.ts): uv is the wall's own meters, vertex red and green the place on the sheet, blue 0 for paint, 1 and more for a poster
+      const pm = new THREE.MeshStandardNodeMaterial({ transparent: true, depthWrite: false, side: THREE.FrontSide }); pm.polygonOffset = true; pm.polygonOffsetFactor = -2; pm.polygonOffsetUnits = -2;
+      const a: N = texture(maps.albedo, vc.xy), paint: N = step(vc.z, 0.5), q: N = uv().div(vec2(0.215, 0.0725)), row: N = floor(q.y), bx: N = q.x.add(row.mul(0.5)), cy: N = fract(q.y).sub(0.5), cx: N = fract(bx).sub(0.5);
+      // the sooty brick's own courses under the paint: joints that lost it, a tone for every brick, the edges' relief; gone where a course is under two pixels
+      const near: N = smoothstep(0.55, 0.2, fwidthSafe(T, q.y)).mul(paint), joint: N = max(smoothstep(0.38, 0.46, abs(cy)), smoothstep(0.455, 0.485, abs(cx))).mul(near), tone: N = fract(sin(row.mul(12.99).add(floor(bx).mul(78.23))).mul(4375.85));
+      const lost: N = step(0.93, tone).mul(near).mul(0.6);
+      pm.colorNode = a.rgb.mul(mix(float(1), tone.mul(0.22).add(0.89), near)).mul(joint.mul(-0.5).add(1)); pm.opacityNode = a.a.mul(joint.mul(-0.45).add(1)).mul(lost.mul(-1).add(1));
+      pm.normalNode = T.transformNormalToView(normalize(T.normalLocal.add(vec3(0, T.sign(cy).mul(joint).mul(0.45), 0)))); pm.metalnessNode = float(0); pm.roughnessNode = float(0.9); pm.emissiveNode = pm.colorNode.mul(ctx.lampE); return pm;
+    }
     const t: N = texture(maps.albedo, uv());
     const lm = new THREE.MeshStandardNodeMaterial({ transparent: true, depthWrite: false, side: THREE.FrontSide });
     lm.polygonOffset = true; lm.polygonOffsetFactor = -2; lm.polygonOffsetUnits = -2;

@@ -1,0 +1,78 @@
+/**
+ * The deep cornices of the 1890s to 1920s, which close a building against the sky: a molded band, brackets under a slab that stands 0.8 to 2 m out, a curved lip,
+ * on some a balustrade over it. And the giant arches two storeys high that go under them. After the Park Service's photographs of the Flatiron, 1979.
+ */
+import { frame, type Kit, type MatKey } from './kit';
+import { watertank, roofvent } from './props';
+export interface DeepCornice { /** between bracket centers, m */ pitch?: number; /** a balustrade this high on the lip, a pedestal every `bay` m */ rail?: number; bay?: number }
+/** `y` its foot, `h` its height without the balustrade; `e0`, `e1` how much farther the lip runs than the wall at either end (a miter) */
+export function deepCornice(k: Kit, L: number, y: number, h: number, proj: number, e0: number, e1: number, M: MatKey, o: DeepCornice, lod: 0 | 1 | 2, short = false) {
+  const at = (q: number) => y + h * q, part = (q: number): [number, number] => [-e0 * q, L + e1 * q], slab0 = at(0.6), slab1 = at(0.78), [a, b] = part(1), [f0, f1] = part(0.12 / proj);
+  k.grime = 0.85; k.box(M, f0, f1, y, at(0.13), 0, 0.12, ['back'], 1, 0.6); k.grime = 0.72; k.wall(M, 0, L, at(0.13), slab0, 0.02, [0.8, 0.8, 0.5, 0.5]);
+  // the slab, its underside in its own shade, the lip
+  k.grime = 0.95; k.box(M, a, b, slab0, slab1, 0, proj, ['back', 'bottom'], 1, 0.8); k.poly(M, [[0, slab0, 0], [L, slab0, 0], [b, slab0, proj], [a, slab0, proj]], [0, -1, 0], [0.3, 0.3, 0.42, 0.42]);
+  const lip = 0.16 * proj, x0 = -e0 * (1 + lip / proj), x1 = L + e1 * (1 + lip / proj);
+  k.grime = 0.9; k.poly(M, [[a, slab1, proj], [b, slab1, proj], [x1, at(1), proj + lip], [x0, at(1), proj + lip]], [0, -0.35, 0.94]); k.grime = 0.8; k.poly(M, [[x0, at(1), proj + lip], [x1, at(1), proj + lip], [L, at(1), 0], [0, at(1), 0]], [0, 1, 0]);
+  if (lod < 2) {
+    const n = short ? 1 : Math.max(1, Math.round(L / (o.pitch ?? 1.15))), w = short ? Math.min(0.26, L * 0.5) : 0.34;
+    for (let i = 0; i < n; i++) { const s = ((i + 0.5) * L) / n; k.grime = 0.72; k.box(M, s - w / 2, s + w / 2, at(0.42), slab0, 0.02, proj * 0.82, ['back', 'top'], 0.9, 0.5); k.box(M, s - w / 2, s + w / 2, at(0.2), at(0.42), 0.02, proj * 0.36, ['back', 'top'], 0.8, 0.55); }
+    if (!short) for (let s = 0.2; s < L - 0.2; s += lod ? 0.8 : 0.4) { k.grime = 0.85; k.box(M, s, s + (lod ? 0.4 : 0.2), at(0.145), at(0.2), 0.02, 0.16, ['back', 'top'], 1, 0.6); } // dentils
+  }
+  if (o.rail) {
+    const d1 = proj * 0.86, d0 = d1 - 0.42, t = at(1), H = o.rail, q0 = -e0 * (d1 / proj), q1 = L + e1 * (d1 / proj), N = short ? 0 : Math.max(1, Math.round(L / (o.bay ?? 5)));
+    k.grime = 0.92; k.box(M, q0, q1, t, t + H * 0.2, d0, d1, ['bottom'], 1, 0.8); k.box(M, q0, q1, t + H * 0.8, t + H, d0 - 0.04, d1 + 0.05, [], 1, 0.7);
+    if (short) k.box(M, q0, q1, t + H * 0.2, t + H * 0.8, d0 + 0.04, d1 - 0.04, ['top', 'bottom'], 0.95, 0.85);
+    else {
+      for (let i = 0; i <= N; i++) { const s = Math.min(q1 - 0.5, Math.max(q0 + 0.5, q0 + ((q1 - q0) * i) / N)); k.box(M, s - 0.5, s + 0.5, t + H * 0.2, t + H + 0.06, d0 - 0.06, d1 + 0.08, ['bottom'], 1, 0.85); }
+      if (lod === 2) { k.grime = 0.5; k.box(M, q0, q1, t + H * 0.2, t + H * 0.8, d1 - 0.3, d1 - 0.1, ['top', 'bottom', 'left', 'right'], 0.5, 0.5); } // (from afar the balusters are a gray band)
+      else for (let i = 0; i < N; i++) { const s0 = q0 + ((q1 - q0) * i) / N + 0.6, s1 = q0 + ((q1 - q0) * (i + 1)) / N - 0.6, c = Math.max(1, Math.round((s1 - s0) / 0.4)); for (let j = 0; j < c; j++) { const s = s0 + ((j + 0.5) * (s1 - s0)) / c; k.grime = 0.85; k.box(M, s - 0.1, s + 0.1, t + H * 0.2, t + H * 0.8, d1 - 0.3, d1 - 0.1, ['top', 'bottom'], 0.9, 0.75); } }
+    }
+  }
+  k.grime = 1;
+}
+/** between giant arches: a pilaster with a capital, a round medallion and a cartouche under it. `s` its middle, `w` its width */
+export function giantPier(k: Kit, s: number, w: number, y0: number, y1: number, M: MatKey, lod: 0 | 1 | 2) {
+  const H = y1 - y0, d = 0.24; k.grime = 0.95; k.box(M, s - w / 2, s + w / 2, y0, y1, 0, d, ['back', 'top', 'bottom'], 1, 0.85); if (lod === 2) return;
+  k.grime = 0.9; k.box(M, s - w / 2 - 0.1, s + w / 2 + 0.1, y1 - H * 0.07, y1, 0, d + 0.12, ['back', 'top'], 1, 0.5); k.box(M, s - w / 2 - 0.06, s + w / 2 + 0.06, y0, y0 + H * 0.05, 0, d + 0.08, ['back', 'bottom'], 1, 0.7);
+  k.grime = 0.8; k.lathe(M, [s, y0 + H * 0.66, d], [0, 0, 1], [[w * 0.36, 0], [w * 0.36, 0.07], [w * 0.27, 0.1], [w * 0.24, 0.05], [w * 0.1, 0.12]], lod ? 10 : 16, [false, true]);
+  k.box(M, s - w * 0.26, s + w * 0.26, y0 + H * 0.2, y0 + H * 0.46, d, d + 0.08, ['back'], 0.95, 0.6); k.box(M, s - w * 0.14, s + w * 0.14, y0 + H * 0.12, y0 + H * 0.2, d, d + 0.06, ['back'], 0.9, 0.6);
+}
+/** the metalwork of a giant arch: two mullions and a dark panel where the floor between its two storeys is */
+export function giantSash(k: Kit, s0: number, s1: number, y0: number, spring: number, d: number, lod: 0 | 1 | 2) {
+  const w = s1 - s0, m = (y0 + spring) / 2 + 0.35, r = w / 2; k.col = [0.05, 0.05, 0.048]; k.grime = 0.95;
+  k.wall('paint', s0, s1, m - 0.55, m + 0.55, d); k.wall('paint', s0, s1, spring - 0.09, spring + 0.09, d + 0.01);
+  for (const q of [1 / 3, 2 / 3]) { const s = s0 + w * q, h = spring + Math.sqrt(Math.max(0, r * r - (s - (s0 + r)) ** 2)) - 0.02; if (lod < 2) k.box('paint', s - 0.06, s + 0.06, y0, h, d - 0.02, d + 0.05, ['back', 'top', 'bottom']); else k.wall('paint', s - 0.06, s + 0.06, y0, h, d + 0.01); }
+  k.col = null; k.grime = 1;
+}
+
+/** What stands on the Flatiron's roof, seen from the air in the opening's first picture: three sawtooth skylights over the studios of the penthouse, the elevators'
+ *  machine room with the water tank beside it, a stair head toward the prow, vents, patches in the tar. `y` the big roof, `top` the penthouse's own height */
+export function flatironRoof(k: Kit, y: number, top: number, lod: 0 | 1 | 2, shadow: boolean) {
+  const M: MatKey = lod === 2 ? 'paint' : 'roofkit', at = (x: number, h: number, z: number) => { k.f = frame(x, y + h, z, 1, 0, 0, 1); }, tar: [number, number, number] = [0.06, 0.057, 0.054], wall: [number, number, number] = [0.36, 0.32, 0.26];
+  const house = (x: number, h: number, z: number, w: number, d: number, H: number) => { at(x, h, z); k.col = wall; k.grime = 0.85; k.box(M, -w / 2, w / 2, 0, H, -d / 2, d / 2, ['bottom', 'top'], 1, 0.75); k.col = tar; k.box(M, -w / 2 - 0.12, w / 2 + 0.12, H, H + 0.16, -d / 2 - 0.12, d / 2 + 0.12, [], 1, 1); if (shadow) k.box('shadow', -w / 2, w / 2, 0, H + 0.16, -d / 2, d / 2, ['bottom']); };
+  house(9.6, top, 36, 11, 6.5, 3.2); house(1.2, 0, -1.5, 2.8, 3.4, 2.5);
+  for (const z of [9.5, 14.5, 19.5]) { // steep glass to the north, a tarred slope to the south
+    const w = 3.2 + (z - 9.5) * 0.36, x = 2.35 + (z - 9.5) * 0.2; at(x, top, z); k.grime = 0.9;
+    k.col = [0.2, 0.235, 0.24]; k.poly(M, [[w / 2, 0, -0.9], [-w / 2, 0, -0.9], [-w / 2, 1.5, -0.1], [w / 2, 1.5, -0.1]], [0, 0.47, -0.88]); k.col = tar; k.poly(M, [[-w / 2, 0, 2], [w / 2, 0, 2], [w / 2, 1.5, -0.1], [-w / 2, 1.5, -0.1]], [0, 0.81, 0.58]);
+    k.col = wall; for (const q of [-1, 1]) k.poly(M, q < 0 ? [[-w / 2, 0, -0.9], [-w / 2, 0, 2], [-w / 2, 1.5, -0.1]] : [[w / 2, 0, 2], [w / 2, 0, -0.9], [w / 2, 1.5, -0.1]], [q, 0, 0]);
+    if (lod < 2) { k.col = [0.1, 0.11, 0.1]; const n = Math.round(w / 0.8); for (let i = 0; i <= n; i++) { const s = -w / 2 + (i * w) / n; k.bar(M, [s, 0.03, -0.92], [s, 1.52, -0.12], 0.05); } }
+  }
+  at(8, top, 27.5); if (lod < 2) watertank(k, lod, 1, { r: 2.3, legH: 3.4, tankH: 4 });
+  else { k.col = [0.13, 0.12, 0.11]; k.box(M, -1.4, 1.4, 0, 3.4, -1.4, 1.4, ['bottom'], 0.5, 0.5); k.col = [0.26, 0.2, 0.14]; k.lathe(M, [0, 3.4, 0], [0, 1, 0], [[2.3, 0], [2.3, 4]], 8, [true, false]); k.col = [0.18, 0.14, 0.1]; k.lathe(M, [0, 7.4, 0], [0, 1, 0], [[2.45, 0], [0.08, 1.4]], 8, [true, false]); }
+  if (shadow) { at(8, top, 27.5); k.box('shadow', -1.7, 1.7, 3.2, 8, -1.7, 1.7, ['bottom']); }
+  if (lod < 2) {
+    [[-1.9, 12], [-2, 27], [15.5, 32], [11.2, 19], [5.6, 2.5], [21, 43]].forEach(([x, z], i) => { at(x, 0, z); roofvent(k, lod, i); });
+    [[0.6, 2, 3.4, 2.2], [-2.1, 19, 1.8, 5], [-2, 36, 1.7, 3.2], [12.2, 23, 2, 4.4], [9, 43.2, 5, 1.8]].forEach(([x, z, w, d], i) => { at(x, 0.02, z); k.col = i % 2 ? [0.035, 0.033, 0.032] : [0.1, 0.096, 0.09]; k.poly(M, [[-w / 2, 0, d / 2], [w / 2, 0, d / 2], [w / 2, 0, -d / 2], [-w / 2, 0, -d / 2]], [0, 1, 0]); });
+  }
+  k.col = null; k.grime = 1;
+}
+/** a small balcony under a window: a slab on two scrolled brackets, a rail of iron bars */
+export function balconet(k: Kit, s0: number, s1: number, y: number, M: MatKey, lod: 0 | 1 | 2) {
+  const a = s0 - 0.28, b = s1 + 0.28, D = 0.7; k.grime = 0.9; k.box(M, a, b, y - 0.24, y, 0, D, ['back'], 1, 0.45); k.col = [0.045, 0.045, 0.045];
+  if (lod === 2) { k.box('paint', a + 0.04, b - 0.04, y + 0.78, y + 0.86, D - 0.1, D - 0.04, ['back']); k.col = null; return; }
+  k.col = null; for (const s of [a + 0.24, b - 0.24]) { k.grime = 0.75; k.box(M, s - 0.11, s + 0.11, y - 0.52, y - 0.24, 0, D * 0.72, ['back', 'top'], 0.9, 0.5); k.box(M, s - 0.1, s + 0.1, y - 0.85, y - 0.52, 0, D * 0.32, ['back', 'top'], 0.85, 0.5); }
+  k.col = [0.045, 0.045, 0.045]; k.grime = 1; const p = [a + 0.05, b - 0.05], d = D - 0.07; k.box('paint', p[0], p[1], y + 0.82, y + 0.87, d - 0.03, d + 0.03); for (const s of p) k.box('paint', s - 0.025, s + 0.025, y + 0.82, y + 0.87, 0, d, ['back', 'front']);
+  const n = Math.max(3, Math.round((p[1] - p[0]) / (lod ? 0.3 : 0.15))), t = lod ? 0.03 : 0.022; for (let i = 0; i <= n; i++) { const s = p[0] + ((p[1] - p[0]) * i) / n; k.box('paint', s - t / 2, s + t / 2, y, y + 0.82, d - t / 2, d + t / 2, ['back', 'top', 'bottom']); }
+  if (!lod) for (const s of p) for (const q of [0.2, 0.4]) k.box('paint', s - t / 2, s + t / 2, y, y + 0.82, q - t / 2, q + t / 2, ['top', 'bottom']);
+  k.col = null;
+}
