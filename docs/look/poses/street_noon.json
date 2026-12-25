@@ -1,0 +1,27 @@
+{
+ "name": "street_noon",
+ "label": "W 23rd St, looking west",
+ "tier": "high",
+ "backend": "webgl2",
+ "settled": true,
+ "at": {
+  "y0": -0.11970921955108582,
+  "yaw": 103.44861505168652,
+  "pitch": 2.3977795738326564,
+  "unit": null
+ },
+ "clock": 780,
+ "weather": "clear",
+ "rain": 0,
+ "wet": 0,
+ "sun": 72.68696236689566,
+ "exposure": 1.296,
+ "gi": {
+  "mix": 1
+ },
+ "draws": 470,
+ "tris": 2826085,
+ "frameErrors": 0,
+ "gpu": null,
+ "log": []
+}

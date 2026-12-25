@@ -1,0 +1,27 @@
+{
+ "name": "car_sun",
+ "label": "a parked car at 4 m, sun",
+ "tier": "high",
+ "backend": "webgl2",
+ "settled": true,
+ "at": {
+  "y0": -0.15653002912139757,
+  "yaw": 133.60281897270363,
+  "pitch": -9.065251436737451,
+  "unit": null
+ },
+ "clock": 840,
+ "weather": "clear",
+ "rain": 0,
+ "wet": 0,
+ "sun": 68.30019869891483,
+ "exposure": 1.296,
+ "gi": {
+  "mix": 1
+ },
+ "draws": 621,
+ "tris": 2777347,
+ "frameErrors": 0,
+ "gpu": null,
+ "log": []
+}

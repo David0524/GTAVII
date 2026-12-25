@@ -1,0 +1,27 @@
+{
+ "name": "avenue_noon",
+ "label": "up Fifth, long distance",
+ "tier": "high",
+ "backend": "webgl2",
+ "settled": true,
+ "at": {
+  "y0": -0.20293798828124976,
+  "yaw": -3.9328962722305385,
+  "pitch": 4.158579337195453,
+  "unit": null
+ },
+ "clock": 660,
+ "weather": "clear",
+ "rain": 0,
+ "wet": 0,
+ "sun": 59.910881626092596,
+ "exposure": 1.296,
+ "gi": {
+  "mix": 1
+ },
+ "draws": 578,
+ "tris": 3230220,
+ "frameErrors": 0,
+ "gpu": null,
+ "log": []
+}

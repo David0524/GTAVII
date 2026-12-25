@@ -1,0 +1,27 @@
+{
+ "name": "park_noon",
+ "label": "Madison Square Park under the trees",
+ "tier": "high",
+ "backend": "webgl2",
+ "settled": true,
+ "at": {
+  "y0": -0.17000002384185792,
+  "yaw": 127.30394827798344,
+  "pitch": 2.547260241915964,
+  "unit": null
+ },
+ "clock": 780,
+ "weather": "clear",
+ "rain": 0,
+ "wet": 0,
+ "sun": 72.68696236689566,
+ "exposure": 1.296,
+ "gi": {
+  "mix": 1
+ },
+ "draws": 407,
+ "tris": 2517579,
+ "frameErrors": 0,
+ "gpu": null,
+ "log": []
+}

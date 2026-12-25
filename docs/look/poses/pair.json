@@ -1,0 +1,27 @@
+{
+ "name": "pair",
+ "label": "two people at 3 m",
+ "tier": "high",
+ "backend": "webgl2",
+ "settled": true,
+ "at": {
+  "y0": -0.17851339864730792,
+  "yaw": -28.07248693585298,
+  "pitch": -9.292799033622694,
+  "unit": null
+ },
+ "clock": 900,
+ "weather": "clear",
+ "rain": 0,
+ "wet": 0,
+ "sun": 59.08897715727398,
+ "exposure": 1.4380020357999272,
+ "gi": {
+  "mix": 1
+ },
+ "draws": 531,
+ "tris": 3281696,
+ "frameErrors": 0,
+ "gpu": null,
+ "log": []
+}

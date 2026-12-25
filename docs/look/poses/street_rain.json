@@ -1,0 +1,27 @@
+{
+ "name": "street_rain",
+ "label": "W 23rd St, rain",
+ "tier": "high",
+ "backend": "webgl2",
+ "settled": true,
+ "at": {
+  "y0": -0.11970921955108582,
+  "yaw": 103.44861505168652,
+  "pitch": 2.3977795738326564,
+  "unit": null
+ },
+ "clock": 900,
+ "weather": "rain",
+ "rain": 0.7,
+ "wet": 1,
+ "sun": 59.08897715727398,
+ "exposure": 8.603166957001955,
+ "gi": {
+  "mix": 1
+ },
+ "draws": 516,
+ "tris": 2860906,
+ "frameErrors": 0,
+ "gpu": null,
+ "log": []
+}

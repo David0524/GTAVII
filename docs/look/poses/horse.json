@@ -1,0 +1,27 @@
+{
+ "name": "horse",
+ "label": "a horse at 3 m, Madison Square",
+ "tier": "high",
+ "backend": "webgl2",
+ "settled": true,
+ "at": {
+  "y0": -0.16890121898651128,
+  "yaw": 42.709389957361516,
+  "pitch": -7.265335270527956,
+  "unit": null
+ },
+ "clock": 960,
+ "weather": "clear",
+ "rain": 0,
+ "wet": 0,
+ "sun": 48.248360082274246,
+ "exposure": 1.296,
+ "gi": {
+  "mix": 1
+ },
+ "draws": 482,
+ "tris": 2852202,
+ "frameErrors": 0,
+ "gpu": null,
+ "log": []
+}

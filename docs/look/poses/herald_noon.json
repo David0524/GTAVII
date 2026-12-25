@@ -1,0 +1,27 @@
+{
+ "name": "herald_noon",
+ "label": "W 28th St near Sixth, outside the baked block",
+ "tier": "high",
+ "backend": "webgl2",
+ "settled": true,
+ "at": {
+  "y0": 0.923999999999998,
+  "yaw": 98.90396195737489,
+  "pitch": 2.0557772273122676,
+  "unit": null
+ },
+ "clock": 780,
+ "weather": "clear",
+ "rain": 0,
+ "wet": 0,
+ "sun": 72.68696236689566,
+ "exposure": 1.296,
+ "gi": {
+  "mix": 1
+ },
+ "draws": 521,
+ "tris": 2654607,
+ "frameErrors": 0,
+ "gpu": null,
+ "log": []
+}

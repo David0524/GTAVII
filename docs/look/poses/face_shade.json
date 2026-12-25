@@ -1,0 +1,27 @@
+{
+ "name": "face_shade",
+ "label": "a face in conversation, open shade",
+ "tier": "high",
+ "backend": "webgl2",
+ "settled": true,
+ "at": {
+  "y0": -0.23559996423721258,
+  "yaw": 105.25511870305773,
+  "pitch": -3.9535520439367504,
+  "unit": null
+ },
+ "clock": 780,
+ "weather": "clear",
+ "rain": 0,
+ "wet": 0,
+ "sun": 72.68696236689566,
+ "exposure": 1.5955631596950115,
+ "gi": {
+  "mix": 1
+ },
+ "draws": 612,
+ "tris": 3126389,
+ "frameErrors": 0,
+ "gpu": null,
+ "log": []
+}

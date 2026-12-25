@@ -1,0 +1,27 @@
+{
+ "name": "shops_night",
+ "label": "shop fronts at night",
+ "tier": "high",
+ "backend": "webgl2",
+ "settled": true,
+ "at": {
+  "y0": -0.4411205247879034,
+  "yaw": 75.579226872489,
+  "pitch": 1.1447819484830266,
+  "unit": null
+ },
+ "clock": 1350,
+ "weather": "clear",
+ "rain": 0,
+ "wet": 0,
+ "sun": -17.217013135412348,
+ "exposure": 1.7000000000000002,
+ "gi": {
+  "mix": 1
+ },
+ "draws": 473,
+ "tris": 2917917,
+ "frameErrors": 0,
+ "gpu": null,
+ "log": []
+}

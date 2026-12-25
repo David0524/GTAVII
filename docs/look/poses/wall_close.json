@@ -1,0 +1,27 @@
+{
+ "name": "wall_close",
+ "label": "wall base and doorway, 186 Fifth Ave",
+ "tier": "high",
+ "backend": "webgl2",
+ "settled": true,
+ "at": {
+  "y0": -0.12380383920669602,
+  "yaw": 137.07003065304113,
+  "pitch": -7.049057355499693,
+  "unit": null
+ },
+ "clock": 780,
+ "weather": "clear",
+ "rain": 0,
+ "wet": 0,
+ "sun": 72.68696236689566,
+ "exposure": 1.5955631596950115,
+ "gi": {
+  "mix": 1
+ },
+ "draws": 427,
+ "tris": 2388335,
+ "frameErrors": 0,
+ "gpu": null,
+ "log": []
+}

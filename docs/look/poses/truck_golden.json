@@ -1,0 +1,33 @@
+{
+ "name": "truck_golden",
+ "label": "a step van at 5 m, into the low sun",
+ "tier": "high",
+ "backend": "webgl2",
+ "settled": true,
+ "at": {
+  "y0": -0.14089515962600674,
+  "yaw": 115.90650799951439,
+  "pitch": -2.3625062447918492,
+  "unit": null
+ },
+ "clock": 1155,
+ "weather": "clear",
+ "rain": 0,
+ "wet": 0,
+ "sun": 11.954092946485476,
+ "exposure": 1.8245291162318626,
+ "gi": {
+  "mix": 1
+ },
+ "draws": 528,
+ "tris": 2825341,
+ "frameErrors": 0,
+ "gpu": null,
+ "log": [
+  "warning: THREE.WebGPURenderer: PCFSoftShadowMap has been removed. Using PCFShadowMap instead.",
+  "warning: THREE.PostProcessing: \"PostProcessing\" has been renamed to \"RenderPipeline\". Please update your code to use \"THREE.RenderPipeline\" instead.",
+  "warning: THREE.TSL: Vertex attribute \"normal\" not found on geometry. Stack trace not available. Enable \"THREE.Node.captureStackTrace\" to capture stack traces.",
+  "warning: [.WebGL-0x393c003c3200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): Running out of reserved outsideRenderPass queueSerial. ending renderPass now.",
+  "warning: [characters] character:char.teddy_arce:74: staged build still running after 6000 ms (sliced, 37 stages so far)"
+ ]
+}

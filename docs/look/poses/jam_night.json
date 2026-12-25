@@ -1,0 +1,27 @@
+{
+ "name": "jam_night",
+ "label": "Fifth and W 23rd, traffic at night",
+ "tier": "high",
+ "backend": "webgl2",
+ "settled": true,
+ "at": {
+  "y0": -0.15653002912139757,
+  "yaw": 81.97593536471781,
+  "pitch": -1.5798029899764308,
+  "unit": null
+ },
+ "clock": 1350,
+ "weather": "clear",
+ "rain": 0,
+ "wet": 0,
+ "sun": -17.217013135412348,
+ "exposure": 1.7000000000000002,
+ "gi": {
+  "mix": 1
+ },
+ "draws": 514,
+ "tris": 2890011,
+ "frameErrors": 0,
+ "gpu": null,
+ "log": []
+}

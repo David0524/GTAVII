@@ -1,0 +1,29 @@
+{
+ "name": "dusk",
+ "label": "Fifth and 23rd at dusk",
+ "tier": "high",
+ "backend": "webgl2",
+ "settled": true,
+ "at": {
+  "y0": -0.019683701992034952,
+  "yaw": 117.34987578006988,
+  "pitch": 4.486497629648581,
+  "unit": null
+ },
+ "clock": 1245,
+ "weather": "clear",
+ "rain": 0,
+ "wet": 0,
+ "sun": -3.098899972602387,
+ "exposure": 1.5000510972547765,
+ "gi": {
+  "mix": 1
+ },
+ "draws": 515,
+ "tris": 3606362,
+ "frameErrors": 0,
+ "gpu": null,
+ "log": [
+  "error: [characters] companion char.carl_mayhew not in the scene 15 s after it was asked for"
+ ]
+}

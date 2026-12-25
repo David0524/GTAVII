@@ -1,0 +1,27 @@
+{
+ "name": "bar_night",
+ "label": "a bar, W 23rd St, night",
+ "tier": "high",
+ "backend": "webgl2",
+ "settled": true,
+ "at": {
+  "y0": -0.32,
+  "yaw": -8.895856969663361,
+  "pitch": -2.7052587191573436,
+  "unit": "b4914s10"
+ },
+ "clock": 1350,
+ "weather": "clear",
+ "rain": 0,
+ "wet": 0,
+ "sun": -17.217013135412348,
+ "exposure": 1.7000000000000002,
+ "gi": {
+  "mix": 1
+ },
+ "draws": 484,
+ "tris": 2983020,
+ "frameErrors": 0,
+ "gpu": null,
+ "log": []
+}

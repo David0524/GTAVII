@@ -1,0 +1,27 @@
+{
+ "name": "flatiron_golden",
+ "label": "the Flatiron, golden hour",
+ "tier": "high",
+ "backend": "webgl2",
+ "settled": true,
+ "at": {
+  "y0": -0.019683701992034952,
+  "yaw": 160.70995378081128,
+  "pitch": 14.71014357265799,
+  "unit": null
+ },
+ "clock": 1155,
+ "weather": "clear",
+ "rain": 0,
+ "wet": 0,
+ "sun": 11.954092946485476,
+ "exposure": 1.0594277757995643,
+ "gi": {
+  "mix": 1
+ },
+ "draws": 535,
+ "tris": 3736720,
+ "frameErrors": 0,
+ "gpu": null,
+ "log": []
+}

@@ -1,0 +1,31 @@
+{
+ "name": "shops_noon",
+ "label": "shop fronts, W 23rd St",
+ "tier": "high",
+ "backend": "webgl2",
+ "settled": true,
+ "at": {
+  "y0": -0.4411205247879034,
+  "yaw": 75.579226872489,
+  "pitch": 1.1447819484830266,
+  "unit": null
+ },
+ "clock": 780,
+ "weather": "clear",
+ "rain": 0,
+ "wet": 0,
+ "sun": 72.68696236689566,
+ "exposure": 1.296,
+ "gi": {
+  "mix": 1
+ },
+ "draws": 501,
+ "tris": 2736556,
+ "frameErrors": 0,
+ "gpu": null,
+ "log": [
+  "warning: THREE.WebGPURenderer: PCFSoftShadowMap has been removed. Using PCFShadowMap instead.",
+  "warning: THREE.PostProcessing: \"PostProcessing\" has been renamed to \"RenderPipeline\". Please update your code to use \"THREE.RenderPipeline\" instead.",
+  "warning: THREE.TSL: Vertex attribute \"normal\" not found on geometry. Stack trace not available. Enable \"THREE.Node.captureStackTrace\" to capture stack traces."
+ ]
+}

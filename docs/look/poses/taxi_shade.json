@@ -1,0 +1,33 @@
+{
+ "name": "taxi_shade",
+ "label": "a taxi at 3 m in open shade, sidewalk beyond",
+ "tier": "high",
+ "backend": "webgl2",
+ "settled": true,
+ "at": {
+  "y0": -0.22200002384185835,
+  "yaw": 61.927513064147064,
+  "pitch": -11.482665427305166,
+  "unit": null
+ },
+ "clock": 780,
+ "weather": "clear",
+ "rain": 0,
+ "wet": 0,
+ "sun": 72.68696236689566,
+ "exposure": 1.296,
+ "gi": {
+  "mix": 1
+ },
+ "draws": 691,
+ "tris": 2903530,
+ "frameErrors": 0,
+ "gpu": null,
+ "log": [
+  "warning: THREE.WebGPURenderer: PCFSoftShadowMap has been removed. Using PCFShadowMap instead.",
+  "warning: THREE.PostProcessing: \"PostProcessing\" has been renamed to \"RenderPipeline\". Please update your code to use \"THREE.RenderPipeline\" instead.",
+  "warning: THREE.TSL: Vertex attribute \"normal\" not found on geometry. Stack trace not available. Enable \"THREE.Node.captureStackTrace\" to capture stack traces.",
+  "warning: [.WebGL-0xd54003b0e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): Running out of reserved outsideRenderPass queueSerial. ending renderPass now.",
+  "warning: [.WebGL-0xd54003b0e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): Running out of reserved outsideRenderPass queueSerial. ending renderPass now."
+ ]
+}

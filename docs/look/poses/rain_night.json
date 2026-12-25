@@ -1,0 +1,27 @@
+{
+ "name": "rain_night",
+ "label": "W 23rd St, rain at night",
+ "tier": "high",
+ "backend": "webgl2",
+ "settled": true,
+ "at": {
+  "y0": -0.4411205247879034,
+  "yaw": -111.80140948635182,
+  "pitch": 1.6044769760936435,
+  "unit": null
+ },
+ "clock": 1350,
+ "weather": "rain",
+ "rain": 0.7,
+ "wet": 1,
+ "sun": -17.217013135412348,
+ "exposure": 1.909870148905563,
+ "gi": {
+  "mix": 1
+ },
+ "draws": 478,
+ "tris": 3190541,
+ "frameErrors": 0,
+ "gpu": null,
+ "log": []
+}

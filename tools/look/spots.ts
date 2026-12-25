@@ -13,77 +13,7 @@
 import { chromium } from 'playwright';
 import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path';
 
-type V3 = [number, number, number];
-interface Person { arch: string; seed: number; at: [number, number]; yaw: number; hero?: string }
-interface Spot { label: string; at: V3; to: V3; time: string; weather: 'clear' | 'overcast' | 'rain'; fov?: number; people?: Person[]; car?: { cls: string; variant: number; at: [number, number]; yaw: number }; room?: string; horse?: { at: [number, number]; yaw: number } }
-/** at, to: world x, height above the drawn ground, z (rooms: above the street door's floor). */
-export const SPOTS: Record<string, Spot> = {
-  street_noon: { label: 'W 23rd St, looking west', at: [-29, 1.65, -42], to: [-75, 4, -31], time: '13:00', weather: 'clear' },
-  shops_noon: { label: 'shop fronts, W 23rd St', at: [-90, 1.65, -42], to: [-104, 2, -45.6], time: '13:00', weather: 'clear' },
-  wall_close: { label: 'wall base and doorway, 186 Fifth Ave', at: [-42.5, 1.6, -20.6], to: [-46.5, 0.9, -16.3], time: '13:00', weather: 'clear' },
-  ground_close: { label: 'sidewalk, curb and road at your feet', at: [-29, 1.65, -44], to: [-26.2, 0, -47], time: '13:00', weather: 'clear' },
-  car_sun: { label: 'a parked car at 4 m, sun', at: [-14.6, 1.6, -24.6], to: [-18.8, 0.7, -20.6], time: '14:00', weather: 'clear', car: { cls: 'sedan', variant: 3, at: [-19.4, -20.4], yaw: 4 } },
-  taxi_shade: { label: 'a taxi at 3 m in open shade, sidewalk beyond', at: [-58.5, 1.65, -20.6], to: [-63, 0.8, -23], time: '13:00', weather: 'clear', car: { cls: 'taxi', variant: 3, at: [-63.4, -23.2], yaw: 90 } },
-  truck_golden: { label: 'a step van at 5 m, into the low sun', at: [-38, 1.65, -41.6], to: [-45, 1.5, -38.2], time: '19:15', weather: 'clear', car: { cls: 'step_van', variant: 5, at: [-45.6, -38.4], yaw: 90 } },
-  props_close: { label: 'mailbox and newsstand, Broadway and 23rd', at: [19.6, 1.55, -23.2], to: [17.6, 0.8, -21.2], time: '13:00', weather: 'clear' },
-  horse: { label: 'a horse at 3 m, Madison Square', at: [57, 1.65, -84], to: [54.6, 1.2, -86.6], time: '16:00', weather: 'clear', horse: { at: [54.4, -86.8], yaw: 60 } },
-  face_sun: { label: 'a face in conversation, sun', at: [55.2, 1.62, -88.4], to: [56.1, 1.55, -89.1], time: '15:00', weather: 'clear', people: [{ arch: 'commuter', seed: 42, at: [56.1, -89.1], yaw: 12 }] },
-  face_shade: { label: 'a face in conversation, open shade', at: [-60.2, 1.62, -19.4], to: [-61.3, 1.55, -19.1], time: '13:00', weather: 'clear', people: [{ arch: 'commuter', seed: 77, at: [-61.3, -19.1], yaw: 0 }] },
-  pair: { label: 'two people at 3 m', at: [-29, 1.65, -62], to: [-27.4, 1.1, -65], time: '15:00', weather: 'clear', people: [{ arch: 'commuter', seed: 42, at: [-27.8, -65], yaw: 25 }, { arch: 'commuter', seed: 109, at: [-26.7, -65.1], yaw: -20 }] },
-  crowd: { label: 'the crowd on the sidewalk, Fifth Ave', at: [-29.5, 1.65, -48], to: [-29, 1.4, -72], time: '17:30', weather: 'clear' },
-  park_noon: { label: 'Madison Square Park under the trees', at: [62, 1.65, -92], to: [20, 4, -60], time: '13:00', weather: 'clear' },
-  avenue_noon: { label: 'up Fifth, long distance', at: [-29, 1.65, -70], to: [-18, 13, -230], time: '11:00', weather: 'clear' },
-  flatiron_golden: { label: 'the Flatiron, golden hour', at: [28, 1.65, -60], to: [7, 18, 0], time: '19:15', weather: 'clear' },
-  street_rain: { label: 'W 23rd St, rain', at: [-29, 1.65, -42], to: [-75, 4, -31], time: '15:00', weather: 'rain' },
-  rain_night: { label: 'W 23rd St, rain at night', at: [-90, 1.65, -42], to: [-60, 2.5, -30], time: '22:30', weather: 'rain' },
-  dusk: { label: 'Fifth and 23rd at dusk', at: [28, 1.65, -60], to: [-30, 7, -30], time: '20:45', weather: 'clear' },
-  shops_night: { label: 'shop fronts at night', at: [-90, 1.65, -42], to: [-104, 2, -45.6], time: '22:30', weather: 'clear' },
-  park_night: { label: 'the park at night', at: [62, 1.65, -92], to: [20, 4, -60], time: '22:30', weather: 'clear' },
-  diner_day: { label: 'a diner, 184 Fifth Ave, day', at: [-35, 1.65, 0.4], to: [-46, 1.1, 0.9], time: '13:00', weather: 'clear', room: 'diner' },
-  bar_night: { label: 'a bar, W 23rd St, night', at: [-68.4, 1.65, -48.5], to: [-66.6, 1.1, -60], time: '22:30', weather: 'clear', room: 'bar' },
-  herald_noon: { label: 'W 28th St near Sixth, outside the baked block', at: [-250, 1.65, -436.4], to: [-310, 4, -427], time: '13:00', weather: 'clear' },
-};
-/** Extra noon views for settling the light levels (not part of the 24): sunlit and shaded asphalt and sidewalk in one picture. --only names them (--only=none with --live: no pictures but the jobs'). */
-const NOON = { time: '13:00', weather: 'clear' as const };
-Object.assign(SPOTS, {
-  cal_fifth: { label: 'Fifth Ave, looking south', at: [-29, 1.65, -100], to: [-20, 1, -60], ...NOON },
-  cal_broadway: { label: 'Broadway, looking south from the square', at: [-0.5, 1.65, -89.5], to: [22, 1, -40], ...NOON },
-  cal_w31: { label: 'W 31st St, side street outside the bake', at: [-120, 1.65, -672.6], to: [-160, 1, -665.5], ...NOON },
-  // the minutes after sunset, sky still bright, road going dark
-  // the sun going down, one view at four hours; then toward the sun and away from it
-  eve_1820: { label: 'the Flatiron, 18:20', at: [28, 1.65, -60], to: [7, 18, 0], time: '18:20', weather: 'clear' },
-  eve_1910: { label: 'the Flatiron, 19:10', at: [28, 1.65, -60], to: [7, 18, 0], time: '19:10', weather: 'clear' },
-  eve_1945: { label: 'the Flatiron, 19:45', at: [28, 1.65, -60], to: [7, 18, 0], time: '19:45', weather: 'clear' },
-  eve_2015: { label: 'the Flatiron, 20:15', at: [28, 1.65, -60], to: [7, 18, 0], time: '20:15', weather: 'clear' },
-  eve_lit_1820: { label: 'the Flatiron from Fifth Ave, its sunlit side, 18:20', at: [-31, 1.65, -92], to: [2, 26, 0], time: '18:20', weather: 'clear' },
-  eve_lit_1910: { label: 'the Flatiron from Fifth Ave, its sunlit side, 19:10', at: [-31, 1.65, -92], to: [2, 26, 0], time: '19:10', weather: 'clear' },
-  eve_lit_1945: { label: 'the Flatiron from Fifth Ave, its sunlit side, 19:45', at: [-31, 1.65, -92], to: [2, 26, 0], time: '19:45', weather: 'clear' },
-  eve_lit_2015: { label: 'the Flatiron from Fifth Ave, its sunlit side, 20:15', at: [-31, 1.65, -92], to: [2, 26, 0], time: '20:15', weather: 'clear' },
-  // one clear afternoon in three places: what makes it look dusty
-  dust_mcalpin: { label: 'Hotel McAlpin across Herald Square, 17:00', at: [-346, 1.65, -884], to: [-287, 34, -848], time: '17:00', weather: 'clear' },
-  dust_mcalpin2: { label: 'Hotel McAlpin from W 34th St, 17:00', at: [-334, 1.65, -900], to: [-285, 34, -850], time: '17:00', weather: 'clear' },
-  dust_flatiron: { label: 'the Flatiron from Fifth Ave, 17:00', at: [-31, 1.65, -92], to: [2, 26, 0], time: '17:00', weather: 'clear' },
-  dust_23rd: { label: 'W 23rd St, looking west, 17:00', at: [-29, 1.65, -42], to: [-75, 4, -31], time: '17:00', weather: 'clear' },
-  eve_west: { label: 'W 23rd St into the low sun, 19:10', at: [-29, 1.65, -42.4], to: [-75, 3.4, -33], time: '19:10', weather: 'clear' },
-  eve_east: { label: 'W 23rd St, away from the low sun, 19:10', at: [-75, 1.65, -42.4], to: [-20, 5, -36], time: '19:10', weather: 'clear' },
-  dusk_fifth: { label: 'Fifth Ave, looking south, 20:28', at: [-29, 1.65, -100], to: [-20, 1, -60], time: '20:28', weather: 'clear' },
-  dusk_23rd: { label: 'W 23rd St, looking west, 20:44', at: [-29, 1.65, -42], to: [-75, 4, -31], time: '20:44', weather: 'clear' },
-  // two leads side by side: deep and light skin in one light
-  skin_shade: { label: 'Delphine and Nick in open shade', at: [-60.2, 1.62, -19.6], to: [-61.9, 1.45, -19.1], ...NOON, people: [{ arch: 'commuter', hero: 'char.delphine_moore', seed: 1, at: [-61.75, -19.5], yaw: -8 }, { arch: 'commuter', hero: 'char.nick_varelas', seed: 1, at: [-61.55, -18.85], yaw: 8 }] },
-  skin_sun: { label: 'Delphine and Nick in the sun', at: [-60.2, 1.62, -42.6], to: [-61.9, 1.45, -42.1], ...NOON, people: [{ arch: 'commuter', hero: 'char.delphine_moore', seed: 1, at: [-61.75, -42.5], yaw: -8 }, { arch: 'commuter', hero: 'char.nick_varelas', seed: 1, at: [-61.55, -41.85], yaw: 8 }] },
-  oc_shops: { label: 'shop fronts under full cloud, 9:30', at: [-90, 1.65, -42], to: [-104, 1.6, -45.6], time: '09:30', weather: 'overcast' },
-  oc_street: { label: 'W 23rd under full cloud, 9:30', at: [-29, 1.65, -42], to: [-75, 2, -41], time: '09:30', weather: 'overcast' },
-  jam_night: { label: 'Fifth and W 23rd, traffic at night', at: [-14.6, 1.5, -24.6], to: [-60, 4.2, -31], time: '22:30', weather: 'clear' },
-  jam_dusk: { label: 'Fifth and W 23rd, traffic at dusk', at: [-14.6, 1.5, -24.6], to: [-60, 4.2, -31], time: '20:45', weather: 'clear' },
-  // views for the best frames of a build: nothing placed by this script, only what the game itself shows
-  best_golden: { label: 'W 23rd St into the low sun', at: [-29, 1.65, -42.4], to: [-75, 3.4, -33], time: '19:15', weather: 'clear' },
-  best_flatiron: { label: 'the Flatiron from the square, morning', at: [6, 1.65, -84], to: [6, 13, -2], time: '10:00', weather: 'clear' },
-  best_park: { label: 'Madison Square under the planes, afternoon', at: [62, 1.65, -92], to: [22, 4.5, -58], time: '16:30', weather: 'clear' },
-  best_rain: { label: 'W 23rd St in the rain', at: [-57, 1.65, -20.8], to: [-110, 4.5, -31], time: '15:00', weather: 'rain' },
-  best_rain_night: { label: 'W 23rd St, rain at night', at: [-92, 1.65, -42.2], to: [-60, 3, -29], time: '22:30', weather: 'rain' },
-  best_dusk: { label: 'Fifth and 23rd at dusk, wet', at: [28, 1.65, -60], to: [6, 13, 0], time: '20:45', weather: 'rain' },
-  best_shops_night: { label: 'neon on W 23rd St', at: [-88, 1.65, -41.8], to: [-108, 2.6, -45], time: '22:00', weather: 'clear' },
-});
+import { SPOTS } from './spotList';
 const EXTRA = new Set(['cal_fifth', 'cal_broadway', 'cal_w31', 'dusk_fifth', 'dusk_23rd', 'skin_shade', 'skin_sun', ...Object.keys(SPOTS).filter((n) => /^(best|eve|dust|oc|jam)_/.test(n))]);
 const opt = Object.fromEntries(process.argv.slice(2).map((a) => { const m = /^--([^=]+)=?([\s\S]*)$/.exec(a)!; return [m[1], m[2] || '1']; }));
 const DIST = path.resolve(opt.dist), OUT = path.resolve(opt.out), TIER = opt.tier ?? 'high', GPU = !!opt.gpu; let [W, H] = (opt.size ?? '1280x720').split('x').map(Number);

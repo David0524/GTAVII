@@ -1,0 +1,27 @@
+{
+ "name": "park_night",
+ "label": "the park at night",
+ "tier": "high",
+ "backend": "webgl2",
+ "settled": true,
+ "at": {
+  "y0": -0.17000002384185792,
+  "yaw": 127.30394827798344,
+  "pitch": 2.547260241915964,
+  "unit": null
+ },
+ "clock": 1350,
+ "weather": "clear",
+ "rain": 0,
+ "wet": 0,
+ "sun": -17.217013135412348,
+ "exposure": 4.808326112068524,
+ "gi": {
+  "mix": 1
+ },
+ "draws": 434,
+ "tris": 3141920,
+ "frameErrors": 0,
+ "gpu": null,
+ "log": []
+}

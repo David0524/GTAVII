@@ -1,0 +1,27 @@
+{
+ "name": "diner_day",
+ "label": "a diner, 184 Fifth Ave, day",
+ "tier": "high",
+ "backend": "webgl2",
+ "settled": true,
+ "at": {
+  "y0": -0.15,
+  "yaw": 92.6025622024998,
+  "pitch": -2.8594576727626553,
+  "unit": "b3665u1"
+ },
+ "clock": 780,
+ "weather": "clear",
+ "rain": 0,
+ "wet": 0,
+ "sun": 72.68696236689566,
+ "exposure": 1.296,
+ "gi": {
+  "mix": 1
+ },
+ "draws": 424,
+ "tris": 2519695,
+ "frameErrors": 0,
+ "gpu": null,
+ "log": []
+}

@@ -1,0 +1,27 @@
+{
+ "name": "props_close",
+ "label": "mailbox and newsstand, Broadway and 23rd",
+ "tier": "high",
+ "backend": "webgl2",
+ "settled": true,
+ "at": {
+  "y0": 0.18965001578521745,
+  "yaw": 135,
+  "pitch": -11.93762945617887,
+  "unit": null
+ },
+ "clock": 780,
+ "weather": "clear",
+ "rain": 0,
+ "wet": 0,
+ "sun": 72.68696236689566,
+ "exposure": 1.296,
+ "gi": {
+  "mix": 1
+ },
+ "draws": 604,
+ "tris": 2901844,
+ "frameErrors": 0,
+ "gpu": null,
+ "log": []
+}

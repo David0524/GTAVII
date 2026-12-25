@@ -1,0 +1,1416 @@
+{
+ "about": "The look critic's views, engine independent. Lead view first. Read docs/look/TARGETS.md for brightness, reflectance and color.",
+ "frame": {
+  "width": 1920,
+  "height": 1080,
+  "vertical_fov_deg": 60,
+  "horizontal_fov_deg": 91.493,
+  "note": "Unreal's FieldOfView is the horizontal one"
+ },
+ "world": {
+  "unit": "meter",
+  "axes": "+X grid east (toward the East River), +Y up, -Z grid north (uptown)",
+  "origin": {
+   "what": "north tip of the Flatiron Building",
+   "lat": 40.741226,
+   "lon": -73.989584
+  },
+  "grid_rotation_deg": 29.11,
+  "grid_note": "uptown is this many degrees clockwise of true north",
+  "to_unreal": "X = x*100, Y = z*100, Z = y*100 (cm); yaw 0 looks along +X, 90 along +Y (downtown). A directional light set to unreal_directional_light_deg shines the way the sun does; below the horizon (negative elevation) it is off"
+ },
+ "source": "integration 044040817 (browser reference build c96fa64fc); positions of placed cars, people and the horse are on the ground at that point",
+ "views": [
+  {
+   "order": 1,
+   "name": "jam_night",
+   "of_the_24": false,
+   "what": "Fifth and W 23rd, traffic at night",
+   "camera": {
+    "position_m": [
+     -14.6,
+     1.343,
+     -24.6
+    ],
+    "ground_m": -0.157,
+    "eye_height_m": 1.5,
+    "forward": [
+     -0.98876,
+     0.05413,
+     -0.13938
+    ],
+    "compass_deg": 307.13,
+    "pitch_deg": 3.103,
+    "lat": 40.741483,
+    "lon": -73.989593
+   },
+   "unreal": {
+    "location_cm": [
+     -1460,
+     -2460,
+     134.3
+    ],
+    "rotation_deg": {
+     "pitch": 3.103,
+     "yaw": -171.976,
+     "roll": 0
+    },
+    "field_of_view_deg": 91.493
+   },
+   "date": "1974-06-21",
+   "time": "22:30",
+   "utc_offset_h": -4,
+   "weather": "clear",
+   "sun": {
+    "azimuth_true_north_deg": 324.76,
+    "elevation_deg": -17.22,
+    "unreal_directional_light_deg": {
+     "pitch": 17.217,
+     "yaw": 25.651
+    }
+   },
+   "placed": []
+  },
+  {
+   "order": 2,
+   "name": "jam_dusk",
+   "of_the_24": false,
+   "what": "Fifth and W 23rd, traffic at dusk",
+   "camera": {
+    "position_m": [
+     -14.6,
+     1.343,
+     -24.6
+    ],
+    "ground_m": -0.157,
+    "eye_height_m": 1.5,
+    "forward": [
+     -0.98876,
+     0.05413,
+     -0.13938
+    ],
+    "compass_deg": 307.13,
+    "pitch_deg": 3.103,
+    "lat": 40.741483,
+    "lon": -73.989593
+   },
+   "unreal": {
+    "location_cm": [
+     -1460,
+     -2460,
+     134.3
+    ],
+    "rotation_deg": {
+     "pitch": 3.103,
+     "yaw": -171.976,
+     "roll": 0
+    },
+    "field_of_view_deg": 91.493
+   },
+   "date": "1974-06-21",
+   "time": "20:45",
+   "utc_offset_h": -4,
+   "weather": "clear",
+   "sun": {
+    "azimuth_true_north_deg": 304.93,
+    "elevation_deg": -3.1,
+    "unreal_directional_light_deg": {
+     "pitch": 3.099,
+     "yaw": 5.818
+    }
+   },
+   "placed": []
+  },
+  {
+   "order": 3,
+   "name": "shops_night",
+   "of_the_24": true,
+   "what": "shop fronts at night",
+   "camera": {
+    "position_m": [
+     -90,
+     1.209,
+     -42
+    ],
+    "ground_m": -0.441,
+    "eye_height_m": 1.65,
+    "forward": [
+     -0.9683,
+     0.01998,
+     -0.24899
+    ],
+    "compass_deg": 313.53,
+    "pitch_deg": 1.145,
+    "lat": 40.741949,
+    "lon": -73.990274
+   },
+   "unreal": {
+    "location_cm": [
+     -9000,
+     -4200,
+     120.9
+    ],
+    "rotation_deg": {
+     "pitch": 1.145,
+     "yaw": -165.579,
+     "roll": 0
+    },
+    "field_of_view_deg": 91.493
+   },
+   "date": "1974-06-21",
+   "time": "22:30",
+   "utc_offset_h": -4,
+   "weather": "clear",
+   "sun": {
+    "azimuth_true_north_deg": 324.76,
+    "elevation_deg": -17.22,
+    "unreal_directional_light_deg": {
+     "pitch": 17.217,
+     "yaw": 25.651
+    }
+   },
+   "placed": []
+  },
+  {
+   "order": 4,
+   "name": "shops_noon",
+   "of_the_24": true,
+   "what": "shop fronts, W 23rd St",
+   "camera": {
+    "position_m": [
+     -90,
+     1.209,
+     -42
+    ],
+    "ground_m": -0.441,
+    "eye_height_m": 1.65,
+    "forward": [
+     -0.9683,
+     0.01998,
+     -0.24899
+    ],
+    "compass_deg": 313.53,
+    "pitch_deg": 1.145,
+    "lat": 40.741949,
+    "lon": -73.990274
+   },
+   "unreal": {
+    "location_cm": [
+     -9000,
+     -4200,
+     120.9
+    ],
+    "rotation_deg": {
+     "pitch": 1.145,
+     "yaw": -165.579,
+     "roll": 0
+    },
+    "field_of_view_deg": 91.493
+   },
+   "date": "1974-06-21",
+   "time": "13:00",
+   "utc_offset_h": -4,
+   "weather": "clear",
+   "sun": {
+    "azimuth_true_north_deg": 181.85,
+    "elevation_deg": 72.69,
+    "unreal_directional_light_deg": {
+     "pitch": -72.687,
+     "yaw": -117.259
+    }
+   },
+   "placed": []
+  },
+  {
+   "order": 5,
+   "name": "park_noon",
+   "of_the_24": true,
+   "what": "Madison Square Park under the trees",
+   "camera": {
+    "position_m": [
+     62,
+     1.48,
+     -92
+    ],
+    "ground_m": -0.17,
+    "eye_height_m": 1.65,
+    "forward": [
+     -0.79465,
+     0.04444,
+     0.60544
+    ],
+    "compass_deg": 261.81,
+    "pitch_deg": 2.547,
+    "lat": 40.741677,
+    "lon": -73.988411
+   },
+   "unreal": {
+    "location_cm": [
+     6200,
+     -9200,
+     148
+    ],
+    "rotation_deg": {
+     "pitch": 2.547,
+     "yaw": 142.696,
+     "roll": 0
+    },
+    "field_of_view_deg": 91.493
+   },
+   "date": "1974-06-21",
+   "time": "13:00",
+   "utc_offset_h": -4,
+   "weather": "clear",
+   "sun": {
+    "azimuth_true_north_deg": 181.85,
+    "elevation_deg": 72.69,
+    "unreal_directional_light_deg": {
+     "pitch": -72.687,
+     "yaw": -117.259
+    }
+   },
+   "placed": []
+  },
+  {
+   "order": 6,
+   "name": "street_noon",
+   "of_the_24": true,
+   "what": "W 23rd St, looking west",
+   "camera": {
+    "position_m": [
+     -29,
+     1.53,
+     -42
+    ],
+    "ground_m": -0.12,
+    "eye_height_m": 1.65,
+    "forward": [
+     -0.97173,
+     0.04184,
+     0.23237
+    ],
+    "compass_deg": 285.66,
+    "pitch_deg": 2.398,
+    "lat": 40.741682,
+    "lon": -73.989642
+   },
+   "unreal": {
+    "location_cm": [
+     -2900,
+     -4200,
+     153
+    ],
+    "rotation_deg": {
+     "pitch": 2.398,
+     "yaw": 166.551,
+     "roll": 0
+    },
+    "field_of_view_deg": 91.493
+   },
+   "date": "1974-06-21",
+   "time": "13:00",
+   "utc_offset_h": -4,
+   "weather": "clear",
+   "sun": {
+    "azimuth_true_north_deg": 181.85,
+    "elevation_deg": 72.69,
+    "unreal_directional_light_deg": {
+     "pitch": -72.687,
+     "yaw": -117.259
+    }
+   },
+   "placed": []
+  },
+  {
+   "order": 7,
+   "name": "herald_noon",
+   "of_the_24": true,
+   "what": "W 28th St near Sixth, outside the baked block",
+   "camera": {
+    "position_m": [
+     -250,
+     2.574,
+     -436.4
+    ],
+    "ground_m": 0.924,
+    "eye_height_m": 1.65,
+    "forward": [
+     -0.98731,
+     0.03587,
+     0.15468
+    ],
+    "compass_deg": 290.21,
+    "pitch_deg": 2.056,
+    "lat": 40.745744,
+    "lon": -73.989657
+   },
+   "unreal": {
+    "location_cm": [
+     -25000,
+     -43640,
+     257.4
+    ],
+    "rotation_deg": {
+     "pitch": 2.056,
+     "yaw": 171.096,
+     "roll": 0
+    },
+    "field_of_view_deg": 91.493
+   },
+   "date": "1974-06-21",
+   "time": "13:00",
+   "utc_offset_h": -4,
+   "weather": "clear",
+   "sun": {
+    "azimuth_true_north_deg": 181.85,
+    "elevation_deg": 72.69,
+    "unreal_directional_light_deg": {
+     "pitch": -72.687,
+     "yaw": -117.259
+    }
+   },
+   "placed": []
+  },
+  {
+   "order": 8,
+   "name": "avenue_noon",
+   "of_the_24": true,
+   "what": "up Fifth, long distance",
+   "camera": {
+    "position_m": [
+     -29,
+     1.447,
+     -70
+    ],
+    "ground_m": -0.203,
+    "eye_height_m": 1.65,
+    "forward": [
+     0.06841,
+     0.07252,
+     -0.99502
+    ],
+    "compass_deg": 33.04,
+    "pitch_deg": 4.159,
+    "lat": 40.741902,
+    "lon": -73.989481
+   },
+   "unreal": {
+    "location_cm": [
+     -2900,
+     -7000,
+     144.7
+    ],
+    "rotation_deg": {
+     "pitch": 4.159,
+     "yaw": -86.067,
+     "roll": 0
+    },
+    "field_of_view_deg": 91.493
+   },
+   "date": "1974-06-21",
+   "time": "11:00",
+   "utc_offset_h": -4,
+   "weather": "clear",
+   "sun": {
+    "azimuth_true_north_deg": 116.08,
+    "elevation_deg": 59.91,
+    "unreal_directional_light_deg": {
+     "pitch": -59.911,
+     "yaw": 176.966
+    }
+   },
+   "placed": []
+  },
+  {
+   "order": 9,
+   "name": "flatiron_golden",
+   "of_the_24": true,
+   "what": "the Flatiron, golden hour",
+   "camera": {
+    "position_m": [
+     28,
+     1.63,
+     -60
+    ],
+    "ground_m": -0.02,
+    "eye_height_m": 1.65,
+    "forward": [
+     -0.31952,
+     0.25393,
+     0.91292
+    ],
+    "compass_deg": 228.4,
+    "pitch_deg": 14.71,
+    "lat": 40.741575,
+    "lon": -73.988948
+   },
+   "unreal": {
+    "location_cm": [
+     2800,
+     -6000,
+     163
+    ],
+    "rotation_deg": {
+     "pitch": 14.71,
+     "yaw": 109.29,
+     "roll": 0
+    },
+    "field_of_view_deg": 91.493
+   },
+   "date": "1974-06-21",
+   "time": "19:15",
+   "utc_offset_h": -4,
+   "weather": "clear",
+   "sun": {
+    "azimuth_true_north_deg": 290.75,
+    "elevation_deg": 11.95,
+    "unreal_directional_light_deg": {
+     "pitch": -11.954,
+     "yaw": -8.356
+    }
+   },
+   "placed": []
+  },
+  {
+   "order": 10,
+   "name": "truck_golden",
+   "of_the_24": true,
+   "what": "a step van at 5 m, into the low sun",
+   "camera": {
+    "position_m": [
+     -38,
+     1.509,
+     -41.6
+    ],
+    "ground_m": -0.141,
+    "eye_height_m": 1.65,
+    "forward": [
+     -0.89874,
+     -0.04122,
+     0.43653
+    ],
+    "compass_deg": 273.2,
+    "pitch_deg": -2.363,
+    "lat": 40.741719,
+    "lon": -73.989738
+   },
+   "unreal": {
+    "location_cm": [
+     -3800,
+     -4160,
+     150.9
+    ],
+    "rotation_deg": {
+     "pitch": -2.363,
+     "yaw": 154.093,
+     "roll": 0
+    },
+    "field_of_view_deg": 91.493
+   },
+   "date": "1974-06-21",
+   "time": "19:15",
+   "utc_offset_h": -4,
+   "weather": "clear",
+   "sun": {
+    "azimuth_true_north_deg": 290.75,
+    "elevation_deg": 11.95,
+    "unreal_directional_light_deg": {
+     "pitch": -11.954,
+     "yaw": -8.356
+    }
+   },
+   "placed": [
+    {
+     "kind": "car",
+     "class": "step_van",
+     "position_m": [
+      -45.6,
+      null,
+      -38.4
+     ],
+     "on": "ground",
+     "unreal_yaw_deg": -180
+    }
+   ]
+  },
+  {
+   "order": 11,
+   "name": "dusk",
+   "of_the_24": true,
+   "what": "Fifth and 23rd at dusk",
+   "camera": {
+    "position_m": [
+     28,
+     1.63,
+     -60
+    ],
+    "ground_m": -0.02,
+    "eye_height_m": 1.65,
+    "forward": [
+     -0.8855,
+     0.07822,
+     0.45802
+    ],
+    "compass_deg": 271.76,
+    "pitch_deg": 4.486,
+    "lat": 40.741575,
+    "lon": -73.988948
+   },
+   "unreal": {
+    "location_cm": [
+     2800,
+     -6000,
+     163
+    ],
+    "rotation_deg": {
+     "pitch": 4.486,
+     "yaw": 152.65,
+     "roll": 0
+    },
+    "field_of_view_deg": 91.493
+   },
+   "date": "1974-06-21",
+   "time": "20:45",
+   "utc_offset_h": -4,
+   "weather": "clear",
+   "sun": {
+    "azimuth_true_north_deg": 304.93,
+    "elevation_deg": -3.1,
+    "unreal_directional_light_deg": {
+     "pitch": 3.099,
+     "yaw": 5.818
+    }
+   },
+   "placed": []
+  },
+  {
+   "order": 12,
+   "name": "rain_night",
+   "of_the_24": true,
+   "what": "W 23rd St, rain at night",
+   "camera": {
+    "position_m": [
+     -90,
+     1.209,
+     -42
+    ],
+    "ground_m": -0.441,
+    "eye_height_m": 1.65,
+    "forward": [
+     0.92811,
+     0.028,
+     0.37125
+    ],
+    "compass_deg": 140.91,
+    "pitch_deg": 1.604,
+    "lat": 40.741949,
+    "lon": -73.990274
+   },
+   "unreal": {
+    "location_cm": [
+     -9000,
+     -4200,
+     120.9
+    ],
+    "rotation_deg": {
+     "pitch": 1.604,
+     "yaw": 21.801,
+     "roll": 0
+    },
+    "field_of_view_deg": 91.493
+   },
+   "date": "1974-06-21",
+   "time": "22:30",
+   "utc_offset_h": -4,
+   "weather": "rain",
+   "sun": {
+    "azimuth_true_north_deg": 324.76,
+    "elevation_deg": -17.22,
+    "unreal_directional_light_deg": {
+     "pitch": 17.217,
+     "yaw": 25.651
+    }
+   },
+   "placed": []
+  },
+  {
+   "order": 13,
+   "name": "street_rain",
+   "of_the_24": true,
+   "what": "W 23rd St, rain",
+   "camera": {
+    "position_m": [
+     -29,
+     1.53,
+     -42
+    ],
+    "ground_m": -0.12,
+    "eye_height_m": 1.65,
+    "forward": [
+     -0.97173,
+     0.04184,
+     0.23237
+    ],
+    "compass_deg": 285.66,
+    "pitch_deg": 2.398,
+    "lat": 40.741682,
+    "lon": -73.989642
+   },
+   "unreal": {
+    "location_cm": [
+     -2900,
+     -4200,
+     153
+    ],
+    "rotation_deg": {
+     "pitch": 2.398,
+     "yaw": 166.551,
+     "roll": 0
+    },
+    "field_of_view_deg": 91.493
+   },
+   "date": "1974-06-21",
+   "time": "15:00",
+   "utc_offset_h": -4,
+   "weather": "rain",
+   "sun": {
+    "azimuth_true_north_deg": 245.37,
+    "elevation_deg": 59.09,
+    "unreal_directional_light_deg": {
+     "pitch": -59.089,
+     "yaw": -53.741
+    }
+   },
+   "placed": []
+  },
+  {
+   "order": 14,
+   "name": "park_night",
+   "of_the_24": true,
+   "what": "the park at night",
+   "camera": {
+    "position_m": [
+     62,
+     1.48,
+     -92
+    ],
+    "ground_m": -0.17,
+    "eye_height_m": 1.65,
+    "forward": [
+     -0.79465,
+     0.04444,
+     0.60544
+    ],
+    "compass_deg": 261.81,
+    "pitch_deg": 2.547,
+    "lat": 40.741677,
+    "lon": -73.988411
+   },
+   "unreal": {
+    "location_cm": [
+     6200,
+     -9200,
+     148
+    ],
+    "rotation_deg": {
+     "pitch": 2.547,
+     "yaw": 142.696,
+     "roll": 0
+    },
+    "field_of_view_deg": 91.493
+   },
+   "date": "1974-06-21",
+   "time": "22:30",
+   "utc_offset_h": -4,
+   "weather": "clear",
+   "sun": {
+    "azimuth_true_north_deg": 324.76,
+    "elevation_deg": -17.22,
+    "unreal_directional_light_deg": {
+     "pitch": 17.217,
+     "yaw": 25.651
+    }
+   },
+   "placed": []
+  },
+  {
+   "order": 15,
+   "name": "crowd",
+   "of_the_24": true,
+   "what": "the crowd on the sidewalk, Fifth Ave",
+   "camera": {
+    "position_m": [
+     -29.5,
+     1.511,
+     -48
+    ],
+    "ground_m": -0.139,
+    "eye_height_m": 1.65,
+    "forward": [
+     0.02083,
+     -0.01331,
+     -0.99969
+    ],
+    "compass_deg": 30.3,
+    "pitch_deg": -0.763,
+    "lat": 40.741732,
+    "lon": -73.989613
+   },
+   "unreal": {
+    "location_cm": [
+     -2950,
+     -4800,
+     151.1
+    ],
+    "rotation_deg": {
+     "pitch": -0.763,
+     "yaw": -88.807,
+     "roll": 0
+    },
+    "field_of_view_deg": 91.493
+   },
+   "date": "1974-06-21",
+   "time": "17:30",
+   "utc_offset_h": -4,
+   "weather": "clear",
+   "sun": {
+    "azimuth_true_north_deg": 275.23,
+    "elevation_deg": 31.27,
+    "unreal_directional_light_deg": {
+     "pitch": -31.268,
+     "yaw": -23.879
+    }
+   },
+   "placed": []
+  },
+  {
+   "order": 16,
+   "name": "car_sun",
+   "of_the_24": true,
+   "what": "a parked car at 4 m, sun",
+   "camera": {
+    "position_m": [
+     -14.6,
+     1.443,
+     -24.6
+    ],
+    "ground_m": -0.157,
+    "eye_height_m": 1.6,
+    "forward": [
+     -0.71509,
+     -0.15756,
+     0.68104
+    ],
+    "compass_deg": 255.51,
+    "pitch_deg": -9.065,
+    "lat": 40.741483,
+    "lon": -73.989593
+   },
+   "unreal": {
+    "location_cm": [
+     -1460,
+     -2460,
+     144.3
+    ],
+    "rotation_deg": {
+     "pitch": -9.065,
+     "yaw": 136.397,
+     "roll": 0
+    },
+    "field_of_view_deg": 91.493
+   },
+   "date": "1974-06-21",
+   "time": "14:00",
+   "utc_offset_h": -4,
+   "weather": "clear",
+   "sun": {
+    "azimuth_true_north_deg": 221.85,
+    "elevation_deg": 68.3,
+    "unreal_directional_light_deg": {
+     "pitch": -68.3,
+     "yaw": -77.259
+    }
+   },
+   "placed": [
+    {
+     "kind": "car",
+     "class": "sedan",
+     "position_m": [
+      -19.4,
+      null,
+      -20.4
+     ],
+     "on": "ground",
+     "unreal_yaw_deg": -94
+    }
+   ]
+  },
+  {
+   "order": 17,
+   "name": "taxi_shade",
+   "of_the_24": true,
+   "what": "a taxi at 3 m in open shade, sidewalk beyond",
+   "camera": {
+    "position_m": [
+     -58.5,
+     1.428,
+     -20.6
+    ],
+    "ground_m": -0.222,
+    "eye_height_m": 1.65,
+    "forward": [
+     -0.86469,
+     -0.19907,
+     -0.46117
+    ],
+    "compass_deg": 327.18,
+    "pitch_deg": -11.483,
+    "lat": 40.741643,
+    "lon": -73.990071
+   },
+   "unreal": {
+    "location_cm": [
+     -5850,
+     -2060,
+     142.8
+    ],
+    "rotation_deg": {
+     "pitch": -11.483,
+     "yaw": -151.928,
+     "roll": 0
+    },
+    "field_of_view_deg": 91.493
+   },
+   "date": "1974-06-21",
+   "time": "13:00",
+   "utc_offset_h": -4,
+   "weather": "clear",
+   "sun": {
+    "azimuth_true_north_deg": 181.85,
+    "elevation_deg": 72.69,
+    "unreal_directional_light_deg": {
+     "pitch": -72.687,
+     "yaw": -117.259
+    }
+   },
+   "placed": [
+    {
+     "kind": "car",
+     "class": "taxi",
+     "position_m": [
+      -63.4,
+      null,
+      -23.2
+     ],
+     "on": "ground",
+     "unreal_yaw_deg": -180
+    }
+   ]
+  },
+  {
+   "order": 18,
+   "name": "props_close",
+   "of_the_24": true,
+   "what": "mailbox and newsstand, Broadway and 23rd",
+   "camera": {
+    "position_m": [
+     19.6,
+     1.74,
+     -23.2
+    ],
+    "ground_m": 0.19,
+    "eye_height_m": 1.55,
+    "forward": [
+     -0.69181,
+     -0.20685,
+     0.69181
+    ],
+    "compass_deg": 254.11,
+    "pitch_deg": -11.938,
+    "lat": 40.741322,
+    "lon": -73.989247
+   },
+   "unreal": {
+    "location_cm": [
+     1960,
+     -2320,
+     174
+    ],
+    "rotation_deg": {
+     "pitch": -11.938,
+     "yaw": 135,
+     "roll": 0
+    },
+    "field_of_view_deg": 91.493
+   },
+   "date": "1974-06-21",
+   "time": "13:00",
+   "utc_offset_h": -4,
+   "weather": "clear",
+   "sun": {
+    "azimuth_true_north_deg": 181.85,
+    "elevation_deg": 72.69,
+    "unreal_directional_light_deg": {
+     "pitch": -72.687,
+     "yaw": -117.259
+    }
+   },
+   "placed": []
+  },
+  {
+   "order": 19,
+   "name": "ground_close",
+   "of_the_24": true,
+   "what": "sidewalk, curb and road at your feet",
+   "camera": {
+    "position_m": [
+     -29,
+     1.525,
+     -44
+    ],
+    "ground_m": -0.125,
+    "eye_height_m": 1.65,
+    "forward": [
+     0.62474,
+     -0.40207,
+     -0.66936
+    ],
+    "compass_deg": 72.14,
+    "pitch_deg": -23.708,
+    "lat": 40.741698,
+    "lon": -73.989631
+   },
+   "unreal": {
+    "location_cm": [
+     -2900,
+     -4400,
+     152.5
+    ],
+    "rotation_deg": {
+     "pitch": -23.708,
+     "yaw": -46.975,
+     "roll": 0
+    },
+    "field_of_view_deg": 91.493
+   },
+   "date": "1974-06-21",
+   "time": "13:00",
+   "utc_offset_h": -4,
+   "weather": "clear",
+   "sun": {
+    "azimuth_true_north_deg": 181.85,
+    "elevation_deg": 72.69,
+    "unreal_directional_light_deg": {
+     "pitch": -72.687,
+     "yaw": -117.259
+    }
+   },
+   "placed": []
+  },
+  {
+   "order": 20,
+   "name": "wall_close",
+   "of_the_24": true,
+   "what": "wall base and doorway, 186 Fifth Ave",
+   "camera": {
+    "position_m": [
+     -42.5,
+     1.476,
+     -20.6
+    ],
+    "ground_m": -0.124,
+    "eye_height_m": 1.6,
+    "forward": [
+     -0.67596,
+     -0.12272,
+     0.72665
+    ],
+    "compass_deg": 252.04,
+    "pitch_deg": -7.049,
+    "lat": 40.741573,
+    "lon": -73.989905
+   },
+   "unreal": {
+    "location_cm": [
+     -4250,
+     -2060,
+     147.6
+    ],
+    "rotation_deg": {
+     "pitch": -7.049,
+     "yaw": 132.93,
+     "roll": 0
+    },
+    "field_of_view_deg": 91.493
+   },
+   "date": "1974-06-21",
+   "time": "13:00",
+   "utc_offset_h": -4,
+   "weather": "clear",
+   "sun": {
+    "azimuth_true_north_deg": 181.85,
+    "elevation_deg": 72.69,
+    "unreal_directional_light_deg": {
+     "pitch": -72.687,
+     "yaw": -117.259
+    }
+   },
+   "placed": []
+  },
+  {
+   "order": 21,
+   "name": "diner_day",
+   "of_the_24": true,
+   "what": "a diner, 184 Fifth Ave, day",
+   "camera": {
+    "position_m": [
+     -35,
+     1.5,
+     0.4
+    ],
+    "ground_m": -0.15,
+    "eye_height_m": 1.65,
+    "forward": [
+     -0.99772,
+     -0.04989,
+     0.04535
+    ],
+    "compass_deg": 296.51,
+    "pitch_deg": -2.859,
+    "lat": 40.741376,
+    "lon": -73.989949
+   },
+   "unreal": {
+    "location_cm": [
+     -3500,
+     40,
+     150
+    ],
+    "rotation_deg": {
+     "pitch": -2.859,
+     "yaw": 177.397,
+     "roll": 0
+    },
+    "field_of_view_deg": 91.493
+   },
+   "date": "1974-06-21",
+   "time": "13:00",
+   "utc_offset_h": -4,
+   "weather": "clear",
+   "sun": {
+    "azimuth_true_north_deg": 181.85,
+    "elevation_deg": 72.69,
+    "unreal_directional_light_deg": {
+     "pitch": -72.687,
+     "yaw": -117.259
+    }
+   },
+   "placed": [],
+   "room": "diner"
+  },
+  {
+   "order": 22,
+   "name": "bar_night",
+   "of_the_24": true,
+   "what": "a bar, W 23rd St, night",
+   "camera": {
+    "position_m": [
+     -68.4,
+     1.33,
+     -48.5
+    ],
+    "ground_m": -0.32,
+    "eye_height_m": 1.65,
+    "forward": [
+     0.15447,
+     -0.0472,
+     -0.98687
+    ],
+    "compass_deg": 38.01,
+    "pitch_deg": -2.705,
+    "lat": 40.741906,
+    "lon": -73.990013
+   },
+   "unreal": {
+    "location_cm": [
+     -6840,
+     -4850,
+     133
+    ],
+    "rotation_deg": {
+     "pitch": -2.705,
+     "yaw": -81.104,
+     "roll": 0
+    },
+    "field_of_view_deg": 91.493
+   },
+   "date": "1974-06-21",
+   "time": "22:30",
+   "utc_offset_h": -4,
+   "weather": "clear",
+   "sun": {
+    "azimuth_true_north_deg": 324.76,
+    "elevation_deg": -17.22,
+    "unreal_directional_light_deg": {
+     "pitch": 17.217,
+     "yaw": 25.651
+    }
+   },
+   "placed": [],
+   "room": "bar"
+  },
+  {
+   "order": 23,
+   "name": "horse",
+   "of_the_24": true,
+   "what": "a horse at 3 m, Madison Square",
+   "camera": {
+    "position_m": [
+     57,
+     1.481,
+     -84
+    ],
+    "ground_m": -0.169,
+    "eye_height_m": 1.65,
+    "forward": [
+     -0.67283,
+     -0.12646,
+     -0.7289
+    ],
+    "compass_deg": 346.4,
+    "pitch_deg": -7.265,
+    "lat": 40.741636,
+    "lon": -73.988509
+   },
+   "unreal": {
+    "location_cm": [
+     5700,
+     -8400,
+     148.1
+    ],
+    "rotation_deg": {
+     "pitch": -7.265,
+     "yaw": -132.709,
+     "roll": 0
+    },
+    "field_of_view_deg": 91.493
+   },
+   "date": "1974-06-21",
+   "time": "16:00",
+   "utc_offset_h": -4,
+   "weather": "clear",
+   "sun": {
+    "azimuth_true_north_deg": 259.82,
+    "elevation_deg": 48.25,
+    "unreal_directional_light_deg": {
+     "pitch": -48.248,
+     "yaw": -39.287
+    }
+   },
+   "placed": [
+    {
+     "kind": "horse",
+     "position_m": [
+      54.4,
+      null,
+      -86.8
+     ],
+     "on": "ground"
+    }
+   ]
+  },
+  {
+   "order": 24,
+   "name": "pair",
+   "of_the_24": true,
+   "what": "two people at 3 m",
+   "camera": {
+    "position_m": [
+     -29,
+     1.471,
+     -62
+    ],
+    "ground_m": -0.179,
+    "eye_height_m": 1.65,
+    "forward": [
+     0.46441,
+     -0.16148,
+     -0.87077
+    ],
+    "compass_deg": 57.18,
+    "pitch_deg": -9.293,
+    "lat": 40.741839,
+    "lon": -73.989527
+   },
+   "unreal": {
+    "location_cm": [
+     -2900,
+     -6200,
+     147.1
+    ],
+    "rotation_deg": {
+     "pitch": -9.293,
+     "yaw": -61.928,
+     "roll": 0
+    },
+    "field_of_view_deg": 91.493
+   },
+   "date": "1974-06-21",
+   "time": "15:00",
+   "utc_offset_h": -4,
+   "weather": "clear",
+   "sun": {
+    "azimuth_true_north_deg": 245.37,
+    "elevation_deg": 59.09,
+    "unreal_directional_light_deg": {
+     "pitch": -59.089,
+     "yaw": -53.741
+    }
+   },
+   "placed": [
+    {
+     "kind": "person",
+     "position_m": [
+      -27.8,
+      null,
+      -65
+     ],
+     "on": "ground",
+     "note": "faces the camera"
+    },
+    {
+     "kind": "person",
+     "position_m": [
+      -26.7,
+      null,
+      -65.1
+     ],
+     "on": "ground",
+     "note": "faces the camera"
+    }
+   ]
+  },
+  {
+   "order": 25,
+   "name": "face_sun",
+   "of_the_24": true,
+   "what": "a face in conversation, sun",
+   "camera": {
+    "position_m": [
+     55.2,
+     1.45,
+     -88.4
+    ],
+    "ground_m": -0.17,
+    "eye_height_m": 1.62,
+    "forward": [
+     0.78787,
+     -0.06128,
+     -0.61279
+    ],
+    "compass_deg": 81.24,
+    "pitch_deg": -3.513,
+    "lat": 40.741679,
+    "lon": -73.988502
+   },
+   "unreal": {
+    "location_cm": [
+     5520,
+     -8840,
+     145
+    ],
+    "rotation_deg": {
+     "pitch": -3.513,
+     "yaw": -37.875,
+     "roll": 0
+    },
+    "field_of_view_deg": 91.493
+   },
+   "date": "1974-06-21",
+   "time": "15:00",
+   "utc_offset_h": -4,
+   "weather": "clear",
+   "sun": {
+    "azimuth_true_north_deg": 245.37,
+    "elevation_deg": 59.09,
+    "unreal_directional_light_deg": {
+     "pitch": -59.089,
+     "yaw": -53.741
+    }
+   },
+   "placed": [
+    {
+     "kind": "person",
+     "position_m": [
+      56.1,
+      null,
+      -89.1
+     ],
+     "on": "ground",
+     "note": "faces the camera"
+    }
+   ]
+  },
+  {
+   "order": 26,
+   "name": "face_shade",
+   "of_the_24": true,
+   "what": "a face in conversation, open shade",
+   "camera": {
+    "position_m": [
+     -60.2,
+     1.384,
+     -19.4
+    ],
+    "ground_m": -0.236,
+    "eye_height_m": 1.62,
+    "forward": [
+     -0.96247,
+     -0.06895,
+     0.26249
+    ],
+    "compass_deg": 283.85,
+    "pitch_deg": -3.954,
+    "lat": 40.741641,
+    "lon": -73.990096
+   },
+   "unreal": {
+    "location_cm": [
+     -6020,
+     -1940,
+     138.4
+    ],
+    "rotation_deg": {
+     "pitch": -3.954,
+     "yaw": 164.745,
+     "roll": 0
+    },
+    "field_of_view_deg": 91.493
+   },
+   "date": "1974-06-21",
+   "time": "13:00",
+   "utc_offset_h": -4,
+   "weather": "clear",
+   "sun": {
+    "azimuth_true_north_deg": 181.85,
+    "elevation_deg": 72.69,
+    "unreal_directional_light_deg": {
+     "pitch": -72.687,
+     "yaw": -117.259
+    }
+   },
+   "placed": [
+    {
+     "kind": "person",
+     "position_m": [
+      -61.3,
+      null,
+      -19.1
+     ],
+     "on": "ground",
+     "note": "faces the camera"
+    }
+   ]
+  }
+ ]
+}
