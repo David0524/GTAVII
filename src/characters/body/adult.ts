@@ -4,7 +4,7 @@
  * height, build and haircut leave it open. Rules on the numbers a body is made from; the built shape (heads tall, face) is measured by
  * tools/characters/adult-shape.ts, and tests/crowd-adults.test.ts holds the two together.
  */
-import { generateAppearance, type Appearance } from './appearance';
+import { generateAppearance, streetCut, type Appearance } from './appearance';
 
 /** scanned heads the crowd does not use: they could pass for under 25 at a glance, whoever wears them (the faces chat looked at all 31 side by
  *  side, 24 Dec; a blonde ponytail and a cropped smooth face had been reported from the street and the Corwin's sofa) */
@@ -28,7 +28,8 @@ export function readsYoung(a: Pick<Appearance, 'sex' | 'age' | 'stature' | 'body
   if (man && muscle < 0.33) return 'narrow shoulders';
   // (after looking at 276 people one by one, 24 Dec: the generated face has no lines before about 33 and reads as 20 to 22. To be loosened when the faces are
   // older-looking; a clean-shaven man with long soft hair as a boy)
-  const beard = man && /moustache|beard|goatee|horseshoe/i.test(a.facialHair);
+  // (Low draws no beards: there a man of twenty-six has nothing but a smooth face)
+  const beard = man && !streetCut.of && /moustache|beard|goatee|horseshoe/i.test(a.facialHair);
   if (a.age < (man ? 32 : 33) && !beard) return 'a smooth face of about thirty';
   if (a.age < 45 && YOUNG_HAIR.test(a.hair.style) && !beard && (man || H < 1.66 || weight < 0.38)) return `young haircut (${a.hair.style})`;
   return null;
