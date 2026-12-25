@@ -23,6 +23,7 @@ import { makeNoise, noiseBytes, bufferSource, tickDrifts, type Noise } from './s
 import { CityMap, weekday } from './world/cityMap';
 import { Wonders } from './world/wonders';
 import { ShotStreet } from './world/shotStreet';
+import { March, type Chant, type MarchView } from './world/march';
 import { CardSound, CARD_S, FADE_IN } from './world/card';
 import { Trade, type MarketPlace, type MarqueeSpot } from './world/trade';
 import { Ambience, runAudioTimers, clearAudioTimers, setTimeoutAudio, type StormLike } from './world/ambience';
@@ -116,7 +117,7 @@ export class AudioSystem {
   private vendors!: Vendors;
   private crowd!: CrowdReactions;
   private gunfire: Gunfire | null = null;
-  private dispatch!: Dispatch;
+  private dispatch!: Dispatch; private march!: March;
   private foreshadow!: Foreshadow;
   private streetList: StreetRec[] = [];
   private sim: SimLike | null = null;
@@ -194,6 +195,7 @@ export class AudioSystem {
     this.vendors = new Vendors(env, (pool, context, at, emotions) => dlg.barkFrom(pool, context, at, `npc.${pool}`, true, emotions));
     this.crowd = new CrowdReactions(env, () => this.footsteps, (pool, context, at, emotions, who) => dlg.barkFrom(pool, context, at, `npc.${pool}`, true, emotions, undefined, who), this.baseUrl); this.crowd.womanOf = (id) => this.womanOf?.(id) ?? null;
     const street = (this.crowd.street = new ShotStreet(env, (context, at, speaker) => dlg.barkFrom('shot_street', context, at, speaker).then((ok) => (ok ? dlg.lastBarkS : 0)))); street.ground = heightAt; street.womanOf = (id) => (this.womanOf ? this.womanOf(id) : undefined); this.crowd.contentEnabled = this.useContent;
+    this.march = new March(env, (speaker, text) => this.voiceLib!.get(speaker, 'shouting', text, 8)); this.march.hush = () => dlg.sceneHold(0.8); dlg.on('subtitle', (e: { id: string }) => { if (e.id.startsWith('dlg.m28_owner')) this.march.end(); });
     this.dispatch = new Dispatch(env, this.voiceLib, (e) => env.emit('dispatch', e), () => this.ambience?.triggerSiren(), (x, z) => this.placeName(x, z), this.baseUrl); this.dispatch.contentEnabled = this.useContent;
     this.foreshadow = new Foreshadow(env, () => this.streetList, () => this.geo.intersections, (t) => this.vendors.positions(t), (context, at) => dlg.barkFrom('foreshadow', context, at, 'npc.foreshadow', true), this.baseUrl);
     this.foreshadow.contentEnabled = this.useContent;
@@ -259,7 +261,7 @@ export class AudioSystem {
     await loadTerrain(data + 'terrain.bin'); // ground heights for emitters and events (no-op when terrain is off)
     this.geo.build(chunks, streets!); this.streetList = streets!;
     this.env.map = new CityMap(streets!);
-    await this.voiceLib?.init(this.useContent); if (this.voiceLib) this.voiceSet = this.voiceLib.from.includes('kokoro') ? 'kokoro' : 'espeak'; await this.dispatch.loadContent(); await this.foreshadow.load(); this.foreshadow.groundAt = heightAt;
+    await this.voiceLib?.init(this.useContent); if (this.voiceLib) this.voiceSet = this.voiceLib.from.includes('kokoro') ? 'kokoro' : 'espeak'; await this.dispatch.loadContent(); await this.foreshadow.load(); if (this.useContent) try { const r = await fetch(this.baseUrl + 'content/chants.json'); if (r.ok && (r.headers.get('content-type') ?? '').includes('json')) this.march.setChants(((await r.json()) as { chants?: Chant[] }).chants ?? []); } catch { /* no march */ } this.march.ground = heightAt; this.foreshadow.groundAt = heightAt;
     // Narrative radio content if the engine serves content/ (else the PLACEHOLDER stations stay).
     if (!this.customStations) {
       try { const r = await fetch(this.baseUrl + 'content/radio.json'); if (r.ok && (r.headers.get('content-type') ?? '').includes('json')) { const defs = stationsFromNarrative(await r.json()); if (defs.length) this.radio.system.setStations(defs); } } catch { /* no content */ }
@@ -317,7 +319,7 @@ export class AudioSystem {
     this.radio.system.update(dt); lap('radio');
     this.ambience?.update(dt); lap('ambience');
     this.vehicles.update(dt); lap('vehicles');
-    this.footsteps?.update(dt, this.sim ? this.sim.peds : null, env.interior ? this.sim?.occupants : undefined); this.roomTone?.update(dt); this.grandCentral?.update(dt); this.chase?.update(dt); this.dogs?.update(dt); this.vendors.update(dt); this.trade?.update(dt); this.wonders?.update(dt); this.dispatch.update(); this.foreshadow.update(dt); lap('footsteps');
+    this.footsteps?.update(dt, this.sim ? this.sim.peds : null, env.interior ? this.sim?.occupants : undefined); this.roomTone?.update(dt); this.grandCentral?.update(dt); this.chase?.update(dt); this.dogs?.update(dt); this.vendors.update(dt); this.trade?.update(dt); this.wonders?.update(dt); this.march.update(); this.dispatch.update(); this.foreshadow.update(dt); lap('footsteps');
     this.vm.update(listener, dt); tickDrifts(env.ctx); lap('voices');
     const ms = performance.now() - t0;
     this.timing.updateMs = ms; this.timing.updateMaxMs = Math.max(this.timing.updateMaxMs, ms); this.timing.frames++; this.timing.sumMs += ms;
@@ -341,7 +343,7 @@ export class AudioSystem {
     // Recorded rain (surfaces, car roof, coat, umbrella): ~5 MB decoded, only while it rains or the streets are wet.
     if (this.recordings && this.bank.recFamilies.length && (this.weatherTarget !== 'clear' || this.env.weather.rain > 0 || this.env.weather.wet > 0.05)) want.push('recrain');
     if (this.horses > 0) want.push('horse');
-    if (this.trade?.near) want.push('trade'); if (this.wonders?.near) want.push('wonders');
+    if (this.trade?.near) want.push('trade'); if (this.wonders?.near) want.push('wonders'); if ((this.march.view?.()?.phase ?? 'off') !== 'off') want.push('march');
     this.bank.wanted = new Set(want);
     for (const g of want) if (!this.bank.groupsLoaded.has(g)) void this.bank.loadGroup(g);
   }
@@ -541,7 +543,7 @@ export class AudioSystem {
   /** Sim feed: traffic/peds for vehicles and footsteps, and street-vendor events (sim src/sim/vendors.ts). */
   /** Whoever answers the pay phone: a man's or a woman's voice, as the crowd drew them. */
   private bindWonders() { if (this.sim && this.wonders) this.wonders.bindSim(this.sim as never, (text, at, ped) => { void this.say(this.womanOf?.(ped) ? 'npc.phone_woman' : 'npc.phone_man', text, at, { emotion: 'flat' }); }); }
-  bindSim(sim: SimLike) { this.sim = sim; this.bindWonders(); this.crowd.street?.bindSim(sim); this.vendors.bindSim(sim); this.crowd.bindSim(sim); this.trade?.bindSim(sim as never); if (this.loaded) { this.vehicles.bindSim(sim); this.ambience?.bindSim(sim); this.dogs?.bindSim(sim as never); this.roomTone?.bindSim(sim); } }
+  bindSim(sim: SimLike) { this.sim = sim; { const M = (sim as unknown as { march?: { view(): MarchView } }).march; this.march.view = M ? () => M.view() : null; } this.bindWonders(); this.crowd.street?.bindSim(sim); this.vendors.bindSim(sim); this.crowd.bindSim(sim); this.trade?.bindSim(sim as never); if (this.loaded) { this.vehicles.bindSim(sim); this.ambience?.bindSim(sim); this.dogs?.bindSim(sim as never); this.roomTone?.bindSim(sim); } }
 
   /**
    * Street vendor (docs/briefs/STREET_VENDORS.md): type from content/vendors.json ('hot_dog', 'nut_roaster',

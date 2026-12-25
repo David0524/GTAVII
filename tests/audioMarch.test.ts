@@ -1,0 +1,15 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import { March, turn, chantCaller, type MarchView } from '../src/audio/world/march'; import { runAudioTimers } from '../src/audio/world/ambience';
+const chants = [{ id: 'chant.a', call: 'Who?', answer: 'We!', times: 3 }, { id: 'chant.b', call: 'What?', answer: 'Rent!', times: 2 }];
+function street(o: { voices?: number } = {}) {
+  const said: { n: string; t: number; delay: number; at: number[] }[] = []; let stops = 0; const env = { ctx: { currentTime: 0 }, vm: { listener: { position: [0, 1.6, 0] }, play: (p: any) => { const v = { stopped: false, stop() { this.stopped = true; stops++; } }; said.push({ n: p.gain > 1 ? 'call' : 'answer', t: env.ctx.currentTime, delay: p.delay, at: p.at }); return v; } }, oneShot: () => null };
+  const m = new March(env as never, async (s) => (s.startsWith('npc.march_call') || +s.slice(10) <= (o.voices ?? 8) ? ({ duration: s.startsWith('npc.march_call') ? 1.4 : 1.5 }) as AudioBuffer : null)); m.setChants(chants); const view: MarchView = { phase: 'column', front: { x: 40, z: 5 }, tail: { x: -40, z: 5 }, count: 150, speed: 0.9 }; m.view = () => view;
+  return { m, view, said, stops: () => stops, run: async (s: number) => { for (let i = 0; i < s * 10; i++) { env.ctx.currentTime += 0.1; runAudioTimers(env.ctx as never); m.update(); if (i % 5 === 0) await new Promise((r) => setImmediate(r)); } } };
+}
+test('the beat fits the words: a clap about every half second, the answer after the call', () => { for (const [a, b] of [[1.2, 1.1], [2.6, 2.4], [1.6, 2.8]]) { const T = turn(a, b); assert.ok(T.answerAt > a); assert.ok(T.beat > 0.38 && T.beat < 0.75, `${T.beat}`); assert.ok(Math.abs((T.length / T.beat) % 2) < 1e-6 || Math.abs((T.length / T.beat) % 2 - 2) < 1e-6); } });
+test('one calls, the street answers from many places; then a pause and the next chant', async () => {
+  const s = street(); await s.run(12); assert.equal(s.m.stats.chants, 1); assert.equal(s.said.filter((x) => x.n === 'call').length, 3); const a = s.said.filter((x) => x.n === 'answer'); assert.equal(a.length, 8 + 16 + 16); assert.ok(new Set(a.map((x) => x.at.map((q) => q.toFixed(1)).join())).size > 30); assert.ok(a.every((x) => x.at[0] >= -40 && x.at[0] <= 40)); await s.run(60); assert.ok(s.m.stats.chants >= 3);
+});
+test('quiet while somebody speaks, over when Nick walks in, over with the march; nothing with too few voices', async () => {
+  const s = street(); let talk = false; s.m.hush = () => talk; await s.run(5); assert.ok(s.said.length); talk = true; const n = s.said.length; await s.run(20); assert.equal(s.said.length, n); assert.ok(s.stops() > 0); talk = false; await s.run(8); assert.ok(s.said.length > n); s.m.end(); const e = s.said.length; await s.run(60); assert.equal(s.said.length, e);
+  s.view.phase = 'off'; await s.run(1); s.view.phase = 'gather'; s.view.front = s.view.tail = { x: 3, z: 3 }; await s.run(10); assert.ok(s.said.length > e); const f = street({ voices: 2 }); await f.run(30); assert.equal(f.said.length, 0); assert.equal(chantCaller('chant.the_rent'), 'npc.march_call_the_rent');
+});

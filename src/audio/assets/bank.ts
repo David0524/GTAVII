@@ -19,6 +19,8 @@ export const GROUPS: Record<string, string[]> = {
   /** Racks and hand trucks, theatre fronts, the flower market: wanted when one is near (world/trade.ts). */
   trade: ['trade.roll', 'trade.rack', 'trade.truck', 'trade.marquee', 'trade.neon', 'trade.pail', 'trade.pour', 'trade.snip'],
   /** Small wonders that are only heard (world/wonders.ts): wanted near one. */
+  /** Hands on the beat (world/march.ts): wanted while a march is on. */
+  march: ['clap.hands'],
   wonders: ['wonder.bell', 'wonder.handbell', 'wonder.buttons', 'wonder.sewing', 'wonder.fan', 'wonder.sax.wrong', 'wonder.sax.right'],
   garment: ['cart.rattle', 'dock.bang', 'jackhammer', 'truck.compactor'],
   district: ['bed.idle', 'bed.arcade', 'bed.leaves'],
