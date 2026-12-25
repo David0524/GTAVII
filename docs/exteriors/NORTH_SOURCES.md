@@ -205,3 +205,6 @@ Known: the block-long billboard over both Broadway houses with shop signs under 
 | Boxes hung at right angles over the W 42nd sidewalk, three to five in 40 m near Eighth | color photograph of 1971 (Flickr 6859895753) | which house had which |
 | Tall WELCOME panel beside the corner house, clock over the Rotterdam's sign | photographs of 1972, 1973, 1975 (Flickr 52036346489; cinematreasures 481188, 276498, both by daylight) | the clock's height |
 | Grand Central: bare ends, narrower arches down to the terrace with close bars; Library: open porch, higher gable | 80s tax photographs 1280/0001, 1257/0001 | bar spacing |
+| 22-26 E 42nd, 516-520 Fifth, 341-347 Madison, 136 W 42nd, 450, 447 and 457 Lexington | NEW_HOUSES_EAST.md and its 80s tax photographs | shop signs (ours), exact window counts on side streets; whether 447 and 457 Lexington looked so in 1974 |
+| 570-580 Ninth: an even row, four storeys, some painted white | 1032.json | which house had which color; 566, the corner, is assumed (nothing known) |
+| Pershing Square: tall arches, blue panels with white figures, arcade under the roof | 1296.json | their number and size |

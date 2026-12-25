@@ -4,6 +4,7 @@
  * 01276/0062-0064, 01259/0033-0035, 00994/0047, 01279/0023, 0024, 0048, 01280/0090, 01299/0051, 0053); no sign of the 1980s is taken over, the shops are ours.
  */
 import type { BuildingSpec, FacadeTools, FloorSpec } from '../facade';
+import { fireEscape } from '../fireEscape';
 import type { Kit, MatKey } from '../kit';
 import { begin, paint, storey, type Group } from '../herald/mercys';
 import { tower } from '../herald/west';
@@ -70,6 +71,15 @@ function post(k: Kit, len: number, lod: Lod, avenue: boolean) {
   paint(null, 0.95); k.wall(LS, 0, len, y1, 23.2); ledge(k, LS, len, y1, 0.5, avenue ? 1.25 : 0.4); if (avenue) { paint(null, 0.95); k.box(LS, c0 - 1.2, len - c0 + 1.2, y1 + 0.5, 22.2, 0, 1.15, ['back', 'bottom'], 1, 0.9); } ledge(k, LS, len, 22.2, 0.5, 1.3); ledge(k, LS, len, 22.7, 0.55, 1.75); if (lod < 2) { const m = Math.round(len / (lod ? 1.5 : 0.75)); for (let i = 0; i < m; i++) { const s = ((i + 0.5) * len) / m; k.box(LS, s - 0.2, s + 0.2, 21.85, 22.2, 0, 1.25, ['back', 'top'], 0.8, 0.5); } } runs(k, even(0, len, Math.round(len / 5)).map((s): P2 => [s - 1.4, s + 1.4]), y1, 6, 0.8, lod);
   paint(null, 0.92); storey(LS, len, 23.2, 26.8, even(1.5, len - 1.5, Math.round(len / 4)).map((c): Group => ({ c, w: 1.7, n: 2, y0: 24.1, y1: 26.2 })), 0.25, { lit: 0.3, blinds: 0.3, sill: LS }); ledge(k, LS, len, 26.8, 0.6, 0.35);
 }
+/** 566 to 580 Ninth Avenue (1032.json): one row of like houses, four storeys, three windows, one line of dark cornice; some painted white, some left dark,
+ *  fire escapes on some. The corner of W 41st is not known: assumed the same */
+const NINTH: [gameId: number, no: string, north: number, south: number, east: number, m: MatKey, tint: V3, escape: boolean, kind: number, sign: Sign][] = [
+  [1465, '580', -1521.45, -1515.65, -1121.5, 'brick_paint', [4.4, 4.1, 4.5], false, 2, [['GROCERIES', 'BEER  ICE'], 'opal', RED_LETTER, CREAM]], [1530, '576', -1515.65, -1509.45, -1122.8, 'brick_soot', [0.62, 0.55, 0.5], true, 12, [['BAR', 'LONGSHOREMEN AND OTHERS'], 'neon', TUBE.red, DARK]],
+  [513, '574', -1509.45, -1503.25, -1121.4, 'brick', [0.62, 0.52, 0.48], true, 24, [['MEATS', 'PORK  VEAL  TRIPE'], 'opal', INK, CREAM]], [2900, '572', -1503.25, -1497.15, -1118.85, 'brick_paint', [3.9, 3.5, 3.6], false, 17, [['HARDWARE', 'KEYS WHILE U WAIT'], 'opal', [0.05, 0.08, 0.3], CREAM]],
+  [2212, '570', -1497.15, -1491.15, -1118.75, 'brick_soot', [0.7, 0.62, 0.55], true, 2, [['FISH', 'FRESH  FRIED'], 'neon', TUBE.blue, NAVY]], [984, '566', -1491.15, -1477.4, -1118.65, 'brick', [0.7, 0.6, 0.56], true, 12, [['LUNCH', 'TRUCKERS SIT ANYWHERE'], 'neon', TUBE.gold, DARK]],
+];
+const old = (m: MatKey, n: number, esc: boolean, kinds: number[], signs: Sign[], salt: number): Draw => (k, t, len, lod) => { shopRow(k, t, len, kinds.length, kinds, signs, lod, salt, m); const fh = (13.4 - 0.88 - G) / 3; for (let f = 0; f < 3; f++) { const y = G + f * fh, g = win(len, n, y, fh, 1.0, 1, 0.4).map((q) => ({ ...q, y0: y + 0.62, y1: y + fh - 0.35 })); paint(null, 0.88); storey(m, len, y, y + fh, g, 0.18, { lit: 0.35, blinds: 0.6, sill: 'stone' }); runs(k, g.map((q): P2 => [q.c - 0.5, q.c + 0.5]), y + 0.6, 1.6, 0.7, lod); if (lod < 2) for (const q of g) { paint([0.3, 0.28, 0.24], 0.9); k.box(R, q.c - 0.68, q.c + 0.68, q.y1, q.y1 + 0.2, 0, 0.09, ['back'], 1, 0.7); } } cornice(k, len, 13.4, 0.62, [0.06, 0.052, 0.045], lod); if (esc && lod < 2) fireEscape(k, len / 2, Math.min(4, len - 1.6), [G + fh + 0.6, G + 2 * fh + 0.6], G + 0.6, lod === 1); };
+const ninth = NINTH.map(([gameId, no, n, s2, e, m, tint, esc, kind, sign], i): Box => ({ id: `ninth${no}`, gameId, name: `${no} Ninth Avenue`, box: [-1141.25, e, n, s2], h: 13.4, m: 'brick_soot', tint: { [m]: tint, ...(m === 'brick_soot' ? {} : { brick_soot: [0.75, 0.68, 0.6] as V3 }) }, street: { w: old(m, i === 5 ? 6 : 3, esc, i === 5 ? [kind, 5] : [kind], [sign], 0.13 * i + 0.1), ...(i === 5 ? { s: old(m, 9, false, [5, 24, 18, 13, 24], [[['LUNCH', 'SIDE DOOR'], 'neon', TUBE.gold, DARK], [['PARKING', 'IN REAR'], 'opal', INK, [0.5, 0.33, 0.02]]], 0.77) } : {}) } }));
 const base = (n: number): FloorSpec[] => Array.from({ length: n }, (_, i): FloorSpec => ({ kind: 'paired', h: i ? 3.9 : 4.6, mat: LS, trim: LS, w: 1.5, sill: 0.7, head: i ? 3.3 : 4.0, surround: false, ...(i === n - 1 ? { courseAbove: 0.4 } : {}) }));
 /** Madison Avenue, E 44th to E 45th, the east side: three office houses on pale stone bases */
 const MADISON = [
@@ -77,6 +87,6 @@ const MADISON = [
   tower({ id: 'madison345', name: '345 Madison Avenue', address: '345 Madison Avenue', gameId: 900106, storey: 3.5, bay: 2.1, wall: 'brick_soot', tint: [0.52, 0.47, 0.44], seed: 345, deep: true, crown: 0.7, base: base(2), parts: [[900106, 56.4, [[143.2, -1747.3], [143.2, -1731.95], [170.7, -1731.95], [170.7, -1743.25], [174.2, -1743.25], [174.2, -1747.3]]]], fronts: [[143.2, -1747.3, 143.2, -1731.95, [[3.3, 0.95, 16], [8, 1.6, 13], [12.4, 0.95, 21]]]] }),
   tower({ id: 'madison347', name: '347 Madison Avenue', address: '347 Madison Avenue', gameId: 900105, storey: 3.8, bay: 2.7, wall: 'brick_paint', tint: [3.4, 2.5, 2.25], seed: 347, deep: true, crown: 0.9, base: base(4), parts: [[900105, 81.7, [[143.3, -1785.5], [143.3, -1747.35], [181.4, -1747.35], [181.4, -1785.5]]]], fronts: [[143.3, -1785.5, 143.3, -1747.35, [[6, 0.95, 4], [19, 1.6, 13], [31, 0.95, 11]]], [181.4, -1785.5, 143.3, -1785.5, [[8, 0.95, 7], [19, 0.95, 5], [30, 0.95, 12]]]] }),
 ];
-const list = BOXES.map(boxHouse);
-export const FILLED: Record<string, BuildingSpec> = Object.fromEntries([...list, ...MADISON.flat()].map((s) => [s.id, s]));
-export const FILLED_GROUPS: Record<string, string[]> = { ...Object.fromEntries(list.map((s) => [s.id, [s.id]])), ...Object.fromEntries(MADISON.map((p) => [p[0].id, p.map((s) => s.id)])) };
+const list = BOXES.map(boxHouse), row = ninth.map(boxHouse);
+export const FILLED: Record<string, BuildingSpec> = Object.fromEntries([...list, ...row, ...MADISON.flat()].map((s) => [s.id, s]));
+export const FILLED_GROUPS: Record<string, string[]> = { ninth_570s: row.slice(0, 5).map((s) => s.id), ninth566: ['ninth566'], ...Object.fromEntries(list.map((s) => [s.id, [s.id]])), ...Object.fromEntries(MADISON.map((p) => [p[0].id, p.map((s) => s.id)])) };
