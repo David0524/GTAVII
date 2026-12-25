@@ -1,0 +1,401 @@
+{
+ "note": "Block 839: what stood there in 1974 instead of the invented buildings. Metres above the sidewalk, rings in world x, z. \"replaces\" lists every game building on the same ground. \"remove\" lists game buildings to take away; \"certain\" false means the lot is known to be open only from a 1980s photograph, and 1974 is not proven.",
+ "source": "docs/research/buildings/839.json",
+ "remove": [
+  {
+   "id": 3935,
+   "certain": false,
+   "why": "Open lot in the 1980s photograph; 1974 itself not seen."
+  },
+  {
+   "id": 3917,
+   "certain": false,
+   "why": "Open lot in the 1980s photograph; 1974 itself not seen."
+  }
+ ],
+ "buildings": [
+  {
+   "building": 900079,
+   "new": true,
+   "replaces": [
+    422
+   ],
+   "lot": "839/25",
+   "name": null,
+   "address": "25 West 37th Street",
+   "built": null,
+   "storeys": 6,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 21.3,
+     "ring": [
+      [
+       -165.2,
+       -1185.4
+      ],
+      [
+       -164.9,
+       -1159.6
+      ],
+      [
+       -168.4,
+       -1159.6
+      ],
+      [
+       -179.3,
+       -1159.5
+      ],
+      [
+       -179.6,
+       -1185.2
+      ],
+      [
+       -174.7,
+       -1185.3
+      ],
+      [
+       -165.2,
+       -1185.4
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 370,
+   "new": false,
+   "replaces": [
+    370
+   ],
+   "lot": "839/33",
+   "name": null,
+   "address": "11 West 37th Street",
+   "built": 1920,
+   "storeys": 5,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 19.5,
+     "ring": [
+      [
+       -119.4,
+       -1180.1
+      ],
+      [
+       -119.4,
+       -1177.5
+      ],
+      [
+       -119.3,
+       -1159.4
+      ],
+      [
+       -127,
+       -1159.4
+      ],
+      [
+       -127.1,
+       -1186.5
+      ],
+      [
+       -127.1,
+       -1189.3
+      ],
+      [
+       -121.6,
+       -1189.3
+      ],
+      [
+       -121.6,
+       -1180.1
+      ],
+      [
+       -119.8,
+       -1180.1
+      ],
+      [
+       -119.4,
+       -1180.1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 369,
+   "new": false,
+   "replaces": [
+    369
+   ],
+   "lot": "839/67",
+   "name": null,
+   "address": "36 West 38th Street",
+   "built": 1920,
+   "storeys": 6,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 23.8,
+     "ring": [
+      [
+       -179.4,
+       -1219.6
+      ],
+      [
+       -179.3,
+       -1190.2
+      ],
+      [
+       -180.4,
+       -1189.5
+      ],
+      [
+       -180.4,
+       -1189.5
+      ],
+      [
+       -183.4,
+       -1189.5
+      ],
+      [
+       -184.6,
+       -1189.5
+      ],
+      [
+       -185.4,
+       -1190.2
+      ],
+      [
+       -185.4,
+       -1193.6
+      ],
+      [
+       -185.6,
+       -1219.6
+      ],
+      [
+       -179.4,
+       -1219.6
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900080,
+   "new": true,
+   "replaces": [
+    369
+   ],
+   "lot": "839/67",
+   "name": null,
+   "address": "34 West 38th Street",
+   "built": 1920,
+   "storeys": 6,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 23.5,
+     "ring": [
+      [
+       -172.6,
+       -1219.6
+      ],
+      [
+       -172.5,
+       -1190.2
+      ],
+      [
+       -179.3,
+       -1190.2
+      ],
+      [
+       -179.4,
+       -1219.6
+      ],
+      [
+       -172.6,
+       -1219.6
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900081,
+   "new": true,
+   "replaces": [
+    369
+   ],
+   "lot": "839/67",
+   "name": null,
+   "address": "32 West 38th Street",
+   "built": 1920,
+   "storeys": 4,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 16.8,
+     "ring": [
+      [
+       -165.3,
+       -1219.6
+      ],
+      [
+       -165.2,
+       -1192.5
+      ],
+      [
+       -165.2,
+       -1190.2
+      ],
+      [
+       -172.5,
+       -1190.2
+      ],
+      [
+       -172.6,
+       -1219.6
+      ],
+      [
+       -165.3,
+       -1219.6
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 248,
+   "new": false,
+   "replaces": [
+    248
+   ],
+   "lot": "839/82",
+   "name": null,
+   "address": "66 West 38th Street",
+   "built": null,
+   "storeys": 4,
+   "confidence": "C",
+   "outlineFrom": "the city record's piece filed under lot 8 (BIN 1085979): which piece is No. 66 is assumed from width and position",
+   "heightFrom": "storeys x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 15.0,
+     "ring": [
+      [
+       -288,
+       -1219.9
+      ],
+      [
+       -275.1,
+       -1220
+      ],
+      [
+       -275,
+       -1192.4
+      ],
+      [
+       -283.4,
+       -1192.4
+      ],
+      [
+       -283.4,
+       -1189.5
+      ],
+      [
+       -287.6,
+       -1189.5
+      ],
+      [
+       -287.6,
+       -1192
+      ],
+      [
+       -288,
+       -1219.9
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900082,
+   "new": true,
+   "replaces": [
+    248
+   ],
+   "lot": "839/84",
+   "name": null,
+   "address": "68-70 West 38th Street",
+   "built": null,
+   "storeys": 5,
+   "confidence": "C",
+   "outlineFrom": "the city record's piece filed under lot 8 (BIN 1085979): which piece is No. 70 is assumed from width and position",
+   "heightFrom": "storeys x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 18.5,
+     "ring": [
+      [
+       -295.3,
+       -1219.9
+      ],
+      [
+       -288,
+       -1219.9
+      ],
+      [
+       -287.6,
+       -1192
+      ],
+      [
+       -295.1,
+       -1191.9
+      ],
+      [
+       -295.3,
+       -1216.4
+      ],
+      [
+       -295.3,
+       -1219.9
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

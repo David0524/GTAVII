@@ -1,0 +1,67 @@
+{
+ "note": "Block 729: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"ready\": false means: do not take the old building out yet. \"open\" lists cases that need a person or another source.",
+ "source": "docs/research/buildings/729.json",
+ "buildings": [],
+ "open": [
+  {
+   "building": 3388,
+   "address": "Ninth to Tenth Avenues, W 31st to W 33rd: the open rail cut and its edges (today lots 7502, 7504, 7505, 7506)",
+   "why": "the open cut of the Pennsylvania Railroad yard, there since about 1910: these invented buildings can go. Check the edge of the cut on the map first"
+  },
+  {
+   "building": 3389,
+   "address": "Ninth to Tenth Avenues, W 31st to W 33rd: the open rail cut and its edges (today lots 7502, 7504, 7505, 7506)",
+   "why": "the open cut of the Pennsylvania Railroad yard, there since about 1910: these invented buildings can go. Check the edge of the cut on the map first"
+  },
+  {
+   "building": 3501,
+   "address": "Ninth to Tenth Avenues, W 31st to W 33rd: the open rail cut and its edges (today lots 7502, 7504, 7505, 7506)",
+   "why": "the open cut of the Pennsylvania Railroad yard, there since about 1910: these invented buildings can go. Check the edge of the cut on the map first"
+  },
+  {
+   "building": 3502,
+   "address": "Ninth to Tenth Avenues, W 31st to W 33rd: the open rail cut and its edges (today lots 7502, 7504, 7505, 7506)",
+   "why": "the open cut of the Pennsylvania Railroad yard, there since about 1910: these invented buildings can go. Check the edge of the cut on the map first"
+  },
+  {
+   "building": 3543,
+   "address": "Ninth to Tenth Avenues, W 31st to W 33rd: the open rail cut and its edges (today lots 7502, 7504, 7505, 7506)",
+   "why": "the open cut of the Pennsylvania Railroad yard, there since about 1910: these invented buildings can go. Check the edge of the cut on the map first"
+  },
+  {
+   "building": 3544,
+   "address": "Ninth to Tenth Avenues, W 31st to W 33rd: the open rail cut and its edges (today lots 7502, 7504, 7505, 7506)",
+   "why": "the open cut of the Pennsylvania Railroad yard, there since about 1910: these invented buildings can go. Check the edge of the cut on the map first"
+  },
+  {
+   "building": 3545,
+   "address": "Ninth to Tenth Avenues, W 31st to W 33rd: the open rail cut and its edges (today lots 7502, 7504, 7505, 7506)",
+   "why": "the open cut of the Pennsylvania Railroad yard, there since about 1910: these invented buildings can go. Check the edge of the cut on the map first"
+  },
+  {
+   "building": 3546,
+   "address": "Ninth to Tenth Avenues, W 31st to W 33rd: the open rail cut and its edges (today lots 7502, 7504, 7505, 7506)",
+   "why": "the open cut of the Pennsylvania Railroad yard, there since about 1910: these invented buildings can go. Check the edge of the cut on the map first"
+  },
+  {
+   "building": 3547,
+   "address": "Ninth to Tenth Avenues, W 31st to W 33rd: the open rail cut and its edges (today lots 7502, 7504, 7505, 7506)",
+   "why": "the open cut of the Pennsylvania Railroad yard, there since about 1910: these invented buildings can go. Check the edge of the cut on the map first"
+  },
+  {
+   "building": 4038,
+   "address": "Ninth to Tenth Avenues, W 31st to W 33rd: the open rail cut and its edges (today lots 7502, 7504, 7505, 7506)",
+   "why": "the open cut of the Pennsylvania Railroad yard, there since about 1910: these invented buildings can go. Check the edge of the cut on the map first"
+  },
+  {
+   "building": 4039,
+   "address": "Ninth to Tenth Avenues, W 31st to W 33rd: the open rail cut and its edges (today lots 7502, 7504, 7505, 7506)",
+   "why": "the open cut of the Pennsylvania Railroad yard, there since about 1910: these invented buildings can go. Check the edge of the cut on the map first"
+  },
+  {
+   "building": 4040,
+   "address": "Ninth to Tenth Avenues, W 31st to W 33rd: the open rail cut and its edges (today lots 7502, 7504, 7505, 7506)",
+   "why": "the open cut of the Pennsylvania Railroad yard, there since about 1910: these invented buildings can go. Check the edge of the cut on the map first"
+  }
+ ]
+}
