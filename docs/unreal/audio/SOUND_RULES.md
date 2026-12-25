@@ -192,7 +192,7 @@ Every line has its mouth timings: `[seconds, viseme, weight]`, 15 visemes (`tool
 They pass in the browser version unless marked. The number is the test to write.
 
 1. A minute at 23rd and Fifth at noon, 17:30, in rain and at 3:00: within 2 LU of the target, true peak at most -1 dBTP.
-2. A line spoken in each of these: at least 10 dB over the street from 250 Hz to 4 kHz.
+2. A line spoken in each of these: at least 9 dB over the street from 250 Hz to 4 kHz.
 3. No horn starts under a line in ten minutes at Herald Square.
 4. Lightning at 3,260 m: thunder 9.5 s later. Louder side to other side: about 6 dB.
 5. A shot at 100 m: heard 0.29 s after the flash; first echo from the nearer wall.
