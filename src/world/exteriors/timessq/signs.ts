@@ -12,6 +12,7 @@ import { frame, word } from '../midtown42/giants';
 import { strokeWidth } from '../herald/strokes';
 import { bulbWord, faceWidth, ink, neon, wear, type FaceName } from '../midtown42/lettering';
 import { board as plate } from '../midtown42/shadows';
+import { arcades, backRoom, ballroom, burlesque, littleMidnight, row3910, tallHeel } from './trade';
 import { bulbs, glow, marquee, say, TUBE, type Lod, type P2, type V3 } from '../midtown42/theater';
 
 const G: MatKey = 'globe', R: MatKey = 'roofkit';
@@ -139,6 +140,13 @@ const confused: Draw = (k, L, lod) => { const y0 = 21, y1 = 29.5, c = L / 2, roo
 const tap: Draw = (k, L, lod) => { field(k, 0, L, 5.7, 10, 0.25, [0.5, 0.46, 0.36], 0.35); rim(k, 0, L, 5.7, 10, 0.2, 0.14, IRON); line(k, 'Learn to Tap', L / 2, 8.1, 1.4, L - 1.4, 'show', [0.45, 0.05, 0.03], lod, 0.32); line(k, 'ADULT CLASSES', L / 2, 7.1, 0.6, L - 2, 'gothic', BLACK, lod, 0.32); line(k, 'DOWNSTAIRS HAS ASKED US TO STOP', L / 2, 6.1, 0.6, L - 1.4, 'gothic', BLACK, lod, 0.32); };
 const BWAY: P2[] = [[-633, -1806], [-638.2, -1833.8]];
 const LIST: Sign[] = [
+  { id: 'ts_sign_arcades', group: 'row1970', game: 1970, name: 'Quarter Past, Movies 25¢, Tranquil Acres', a: [-623.6, -1607.8], b: [-623.6, -1622.3], y: [0, 7.3], draw: arcades },
+  { id: 'ts_sign_row3910', group: 'row3910', game: 3910, name: 'The Warm Towel, The Copper Garter, The Peacock Row', a: [-557.8, -1615.9], b: [-550.2, -1588.7], y: [0, 8], draw: row3910 },
+  { id: 'ts_sign_burlesk', group: 'ts_w46b', game: 920210, name: 'Burlesk', a: [-653.6, -1897], b: [-655.4, -1904], y: [0, 14], draw: burlesque },
+  { id: 'ts_sign_ballroom', group: 'ts_w46c', game: 920211, name: 'Two Left Feet Ballroom', a: [-655.4, -1904], b: [-660.4, -1924], y: [5, 11], draw: ballroom },
+  { id: 'ts_sign_heel', group: 'ts_711', game: 920215, name: 'The Tall Heel', a: [-594, -2024], b: [-594, -2016], y: [0, 9], draw: tallHeel },
+  { id: 'ts_sign_midnight', group: 'ts_711', game: 920215, name: 'The Little Midnight, Sweden on Seventh', a: [-594, -2008], b: [-594, -1993], y: [0, 11.3], draw: littleMidnight },
+  { id: 'ts_sign_backroom', group: 'ts_island', game: 920219, name: 'Back Room Books', a: [-625, -1990], b: [-625, -2023], y: [0, 4.6], draw: backRoom },
   { id: 'ts_sign_confused', group: 'row1970', game: 1970, seat: [[-624, -1576]], name: 'Confused Edison', a: [-625.4, -1566.5], b: [-625.4, -1587], y: [21, 29.5], draw: confused },
   { id: 'ts_sign_tap', group: 'ts_globe', game: 920217, name: 'Learn to Tap', a: [-698, -1882.5], b: [-685, -1882.5], y: [5.7, 10], draw: tap },
   { id: 'ts_sign_north', group: 'ts_north', game: 920207, name: 'Castaway Convertibles', a: [-645, -1963], b: [-625, -1963], y: [4.4, 13.2], draw: lit(showroom, (L) => [0.2, L - 0.2, 4.4, 13.2, 0.4], false, WHITE) },

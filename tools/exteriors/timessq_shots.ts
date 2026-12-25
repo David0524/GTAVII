@@ -4,6 +4,7 @@ import { chromium } from 'playwright'; import fs from 'node:fs'; import { loadTe
 type P3 = [number, number, number];
 const VIEWS: Record<string, { at: P3; to: P3 }> = {
   n43: { at: [-606, 1.65, -1668], to: [-606, 16, -1850] }, n42: { at: [-604, 1.65, -1562], to: [-600, 22, -1700] }, w43: { at: [-588, 1.65, -1655], to: [-625, 14, -1740] }, s43: { at: [-603, 1.65, -1668], to: [-587, 34, -1590] },
+  tradew: { at: [-609, 1.65, -1606], to: [-624, 4.2, -1619] }, tradee: { at: [-573, 1.65, -1611], to: [-553, 4.6, -1599.5] }, heel: { at: [-609, 1.65, -1984], to: [-594, 5, -2006] }, w46: { at: [-634, 1.65, -1886], to: [-656, 7, -1906] },
   bland: { at: [-621, 1.65, -1708], to: [-588, 15, -1762] }, n45: { at: [-612, 1.65, -1786], to: [-622, 16, -1960] }, bridge: { at: [-598, 1.65, -1800], to: [-640, 13, -1840] }, state: { at: [-628, 1.65, -1788], to: [-592, 16, -1840] }, s47: { at: [-612, 1.65, -1935], to: [-604, 20, -1780] }, duffy: { at: [-632, 1.65, -1880], to: [-606, 16, -1940] } };
 const [out, time, names, port = '8831', tier = 'high', extra = 'gi=1', secs = '330'] = process.argv.slice(2); fs.mkdirSync(out, { recursive: true });
 await loadTerrain(`http://localhost:${port}/data/terrain.bin`); const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });

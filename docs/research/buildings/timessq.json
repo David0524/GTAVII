@@ -651,6 +651,30 @@
    "openQuestions": [
     "Name and height from memory, not checked"
    ]
+  },
+  {
+   "key": "trade",
+   "address": "Broadway and Seventh Avenue, W 42nd to W 48th",
+   "name": "The sex trade's fronts",
+   "gameId": [
+    1970,
+    3910
+   ],
+   "heightM": null,
+   "storeys": null,
+   "front": "By the city's map, surveyed June 1972: W 42nd to 43rd, west side of Seventh: a book store or peep show next to W 43rd, a movie house below it; east side of Broadway: a movie house about the middle of the block (1482 Broadway, 600 seats, later called Big Apple). W 45th south side, east of Broadway: topless bars. W 46th to 47th, west side of Broadway: live burlesque on Broadway and another round the corner on W 46th. W 47th to 48th: peep show on Broadway's west side, massage on W 47th; on Seventh's east side a topless bar and a movie house (711 Seventh, 488 seats, Cine 1 and 2)",
+   "signs1974": "not seen in a photograph; kinds of business from the map, words from narrative",
+   "photos": [],
+   "records": [
+    "https://untappedcities.com/2014/09/09/fun-maps-the-times-square-vice-map-of-1973/ (Office of Midtown Planning and Development, Times Square Development Council, 1973)",
+    "https://www.therialtoreport.com/2016/05/08/new-york-adult-theaters"
+   ],
+   "confidence": "B",
+   "openQuestions": [
+    "The survey is two years older than July 1974; the city shut 10 massage parlors and 15 peep shows in 1973 and most came back by its end",
+    "The go-go bar, the massage parlor and the health club at W 42nd to 43rd are ours: the map shows none on these two fronts",
+    "Looks of the fronts: invented"
+   ]
   }
  ]
 }
