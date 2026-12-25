@@ -47,10 +47,10 @@ export function newsstand(k: Kit, lod: 0 | 1 | 2) {
   k.col = G; k.grime = 0.75; k.strip('paint', [[x0, H - 0.05, z1 + 0.55], [x1, H - 0.05, z1 + 0.55]], [[x0, H - 0.38, z1 + 1.15], [x1, H - 0.38, z1 + 1.15]], true);
   k.strip('paint', [[x0, H - 0.05, z1 + 0.55], [x1, H - 0.05, z1 + 0.55]], [[x0, H - 0.38, z1 + 1.15], [x1, H - 0.38, z1 + 1.15]]);
   if (lod < 2) { k.col = PAINT.steel; k.grime = 0.6; k.bar('paint', [x0 + 0.1, CT + 0.05, z1 + 0.22], [x0 + 0.1, H - 0.36, z1 + 1.1], 0.025); k.bar('paint', [x1 - 0.1, CT + 0.05, z1 + 0.22], [x1 - 0.1, H - 0.36, z1 + 1.1], 0.025); }
-  // magazines: 24 titles in the papers atlas, dealt so that no title lies beside itself; `clear` in a plastic sleeve a little larger than the cover
+  // magazines: 24 titles in the papers atlas, dealt so that no title lies beside itself
   type P3 = [number, number, number]; const cover = (t: number): [number, number, number, number] => { const c = (t * 7) % 24; return [(c % 8) * 128 + 1, 513 + Math.floor(c / 8) * 170, (c % 8) * 128 + 127, 681 + Math.floor(c / 8) * 170]; };
   const old = (t: number) => (t % 4 === 3 ? 0.55 : t % 7 === 2 ? 0.3 : t % 3 === 1 ? 0.14 : 0); // last month's, up since the first of June
-  const mag = (mx: number, my: number, mz: number, t: number, w = 0.24, h = 0.32) => { if (lod === 0 && t % 6 === 1) { k.rgb = [0.62, 0.65, 0.66]; k.poly('roofkit', [[mx - 0.007, my - 0.007, mz - 0.001], [mx + w + 0.007, my - 0.007, mz - 0.001], [mx + w + 0.007, my + h + 0.014, mz - 0.001], [mx - 0.007, my + h + 0.014, mz - 0.001]], [0, 0, 1]); k.rgb = null; }
+  const mag = (mx: number, my: number, mz: number, t: number, w = 0.24, h = 0.32) => {
     hang(k, [[mx, my, mz], [mx + w, my, mz], [mx + w, my + h, mz], [mx, my + h, mz]], [0, 0, 1], cover(t), old(t), lod === 0 && t % 5 === 2 ? 0.26 : 0, lod === 0 ? 0.006 + (t % 3) * 0.003 : 0); };
   // papers: stacks on the counter (each top shows a folded front page), a steel weight bar on each
   const stacks = lod === 2 ? 3 : 7;
