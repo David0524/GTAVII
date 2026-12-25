@@ -171,7 +171,7 @@ function hang(k: Kit, q: [number, number, number][], n: [number, number, number]
   const s = (i: 0 | 1 | 2) => (b[i] - a[i]) / w, m: [number, number, number] = [n[0] * 0.8 - s(0) * 0.45, n[1] * 0.8 + 0.4, n[2] * 0.8 - s(2) * 0.45], l = Math.hypot(...m); put([foot, tip, edge], [U(1 - curl, 0), U(1, 0), U(1, curl * 0.8)], [m[0] / l, m[1] / l, m[2] / l]);
 }
 /** wall bills on a side `wide` across; at(s, y, off) with s to the right as one reads it */
-function pasted(k: Kit, at: (s: number, y: number, off: number) => [number, number, number], n: [number, number, number], wide: number, count: number, seed: number) {
+export function pasted(k: Kit, at: (s: number, y: number, off: number) => [number, number, number], n: [number, number, number], wide: number, count: number, seed: number) {
   const r = (i: number) => { const v = Math.sin(seed * 91.7 + i * 47.3) * 43758.5; return v - Math.floor(v); }, w = 0.31, h = 0.48, across = Math.max(3, Math.floor((wide - 0.1) / 0.36));
   for (let i = 0; i < count; i++) { const col = i % across, row = Math.floor(i / across), s = Math.max(-wide / 2 + w / 2 + 0.05, Math.min(wide / 2 - w / 2 - 0.05, -wide / 2 + (wide * (col + 0.5)) / across + (r(i) - 0.5) * 0.14)), y = (row % 2 ? 0.46 : 1.13) + r(i + 30) * 0.12, t = (r(i + 60) - 0.5) * 0.1, /* clear of the counter's edge at 1.0 to 1.05 */ c = Math.cos(t), z = Math.sin(t), P = (a: number, b: number) => at(s + a * c - b * z, y + (row % 2 ? 0.93 : 1) * h / 2 + a * z + b * c, 0.001 + i * 0.0009), k0 = (i * 5 + seed * 2 + Math.floor(r(i + 90) * 2)) % 6;
     print(k, [P(-w / 2, -h / 2), P(w / 2, -h / 2), P(w / 2, h / 2), P(-w / 2, h / 2)], n, [k0 * 144 + 1, 273, k0 * 144 + 143, 495], 0.62 + r(i + 120) * 0.25, r(i + 150) < 0.45 ? 0.16 + r(i + 180) * 0.4 : 0); }
