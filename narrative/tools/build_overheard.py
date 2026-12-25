@@ -175,10 +175,13 @@ X2 = [
  ("tower_lights", "W 34th St & 5th Ave", NIGHT, "Fifth Avenue at night, two people looking up at the lit tower.",
   [("evening_commuter", "pleased", "They lit the Empire State again. First time since November."),
    ("evening_commuter", "curious", "Fuel shortage is over?"),
-   ("evening_commuter", "wry", "No. They just missed it.")], {"flags": ["flag.act2_started"]}),
- ("tower_watchman", "W 33rd St & 5th Ave", NIGHT, "After July 4: a watchman and an office cleaner under the lit tower.",
+   ("evening_commuter", "wry", "No. They just missed it.")], {"dateRange": ["1974-07-04", "1974-07-14"]}),
+ ("tower_first_night", "W 31st St & Broadway", ["20:30", "01:00"], "The first evening the Empire State's floodlights are on again: two people from the hotels stop on the sidewalk and look up.",
+  [("sro_resident", "quiet", "Look at that. They turned her back on."),
+   ("evening_commuter", "surprised", "Huh. I'd quit looking up.")], {"dateRange": ["1974-07-03", "1974-07-03"]}),
+ ("tower_watchman", "W 33rd St & 5th Ave", NIGHT, "In the weeks after July 3: a watchman and an office cleaner under the lit tower.",
   [("night_watchman", "wry", "First night they lit it, the pigeons on seventy-two filed a complaint."),
-   ("office_cleaner", "dry", "I do seventy-two. They were sleeping fine before.")], {"flags": ["flag.act2_started"]}),
+   ("office_cleaner", "dry", "I do seventy-two. They were sleeping fine before.")], {"dateRange": ["1974-07-05", "1974-08-31"]}),
  # 42nd St ticket lines (oversight, 24 Dec): the invented films in signs_deuce.json. One window per corner, no overlaps.
  ("dq_clam", "W 42nd St & 7th Ave", ["10:00", "14:00"], "The Palisade's ticket line, two people reading the marquee.",
   [("deuce_crowd", "curious", "The Giant Clam. What's it about?"),
@@ -260,7 +263,7 @@ for key, at, when, ctx, lines, opt in X:
     d = {"id": f"dlg.amb_street_{key}", "context": ctx, "channel": "ambient", "priority": "ambient", "lines": out}
     (C / "dialogue" / f"amb_street_{key}.json").write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n")
     t = {"id": f"trigger.street_{key}", "volume": {"at": at, "radius": 12},
-         "when": {"flags": opt.get("flags", []), "time": when, "weather": opt.get("weather", ["clear", "overcast"])}, "once": False,
+         "when": {"flags": opt.get("flags", []), "time": when, "weather": opt.get("weather", ["clear", "overcast"]), **({"dateRange": opt["dateRange"]} if "dateRange" in opt else {})}, "once": False,
          "cooldownMin": 720, "do": [{"type": "overhear", "script": f"dlg.amb_street_{key}", "at": at, "radius": 12, "falloff": "soft"}]}
     (C / "triggers" / f"street_{key}.json").write_text(json.dumps(t, ensure_ascii=False, indent=2) + "\n")
 print(f"overheard: {len(X)} exchanges, {sum(len(x[4]) for x in X)} lines")

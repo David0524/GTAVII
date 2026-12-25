@@ -1,0 +1,33 @@
+{
+  "id": "trigger.street_tower_first_night",
+  "volume": {
+    "at": "W 31st St & Broadway",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "20:30",
+      "01:00"
+    ],
+    "weather": [
+      "clear",
+      "overcast"
+    ],
+    "dateRange": [
+      "1974-07-03",
+      "1974-07-03"
+    ]
+  },
+  "once": false,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_tower_first_night",
+      "at": "W 31st St & Broadway",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}
