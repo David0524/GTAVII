@@ -229,6 +229,8 @@ const NEAR_LOD0_R = qn('nearlod0r', 4);
 const NEAR_BY_DIST = typeof location !== 'undefined' && location.search.includes('nearbydist'), NEAR_SPARE = qn('nearspare', -1);
 /** Baked people beyond the tier's templates (?crowdpeople= the whole number): they bring their walks and their baked body, no template
  *  body is ever built for them, and they join when both are in */
+/** people fetched before the player takes over (about 0.13 MB each); the rest follow, nearest first */
+const BEFORE_PLAY = 24;
 const MORE_PEOPLE = { low: 0, medium: 44, high: 76, ultra: 114 } as const, // 74, 120 and 167 in all (oversight: nobody twice within 25 m, 2026-12-25)
    PEOPLE = qn('crowdpeople', 0);
 /** columns of ATLAS_ROWS frames for so many bodies: about 810 frames each (their own captured walk, the core clips, a share of the rest) */
@@ -475,13 +477,22 @@ export class CrowdRenderer {
   private poolTpl: number[] = [];
   private poolHave: number[] = [];
   private skirts = new Map<number, TemplateResult['skirt']>();
+  private inPlay = !(typeof location !== 'undefined' && location.search.includes('crowdhold')); // (test pages never say it: main.ts holds and lets go)
+  /** the player has not taken over yet: only the first BEFORE_PLAY people are fetched until beginPlay() */
+  holdForPlay() { this.inPlay = false; }
+  beginPlay() { this.inPlay = true; }
+  /** of the people still to be fetched, the one whose nearest stand-in is nearest the camera */
+  private nearestFirst = (left: readonly number[]): number => {
+    const d = new Map<number, number>(); for (const s of this.agents.values()) if (s.want !== undefined) { const k = this.poolIdx.get(s.want); if (k !== undefined) d.set(k, Math.min(d.get(k) ?? Infinity, s.d ?? 1e6)); }
+    let best = left[0], bd = Infinity; for (const k of left) { const q = d.get(k) ?? 1e7; if (q < bd) { bd = q; best = k; } } return best;
+  };
   /** Once a frame: the pool's people come in after the street can be drawn (readiness 'street'), at most one picture and one mesh
    *  a frame. Someone whose template or picture is still missing is drawn as the template body (same person, same clothes) */
   private joinPool() {
     const pool = this.pool; if (!pool || !this.poolOpen) return;
     if (this.stats.bakedReady >= pool.people.length) { this.freeOld(); return; }
     if (!this.readiness().street) return;
-    pool.stream(); const t0 = performance.now(), got = pool.next(); if (got !== null) this.poolHave.push(got);
+    pool.stream(this.inPlay ? Infinity : BEFORE_PLAY, this.nearestFirst); const t0 = performance.now(), got = pool.next(); if (got !== null) this.poolHave.push(got);
     const n = this.poolHave.findIndex((k) => this.templates[this.poolTpl[k]] ?? this.waiting.get(this.poolTpl[k]));
     if (n >= 0) {
       const k = this.poolHave.splice(n, 1)[0], i = this.poolTpl[k], T = this.templates[i] ?? this.waiting.get(i)!, m = pool.mesh(k), skirt = this.skirts.get(i);

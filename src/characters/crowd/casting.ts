@@ -46,6 +46,10 @@ export function castRoom(role: string, variant: number, all: readonly (Look | nu
 
 /** two copies of one person are kept this far apart when the pool allows, two people with one scanned face this far (m) */
 export const COPY_R = 60, FACE_R = 25, /** whoever is out of view and this near a copy of themselves becomes someone else */ TWIN_R = 45;
+/** the same side of the same street counts as nearer than it is: walking down a block one passes everybody on it (oversight). The grid runs
+ *  along x and z; a sidewalk is about 5 m wide, a block up to 270 m long */
+const LINE_W = 5, LINE_K = 0.4;
+export const sameSide = (dx: number, dz: number) => Math.min(Math.abs(dx), Math.abs(dz)) < LINE_W && Math.max(Math.abs(dx), Math.abs(dz)) < 150;
 export interface Placed { x: number; y: number; z: number; want: number; /** how they walk (m/s) */ vx?: number; vz?: number }
 /** two copies of one person: near each other now, or about to walk into each other */
 export function twinsSoon(dx: number, dz: number, wx: number, wz: number): boolean {
@@ -64,8 +68,8 @@ export function otherClothes(n: number, k0: number, copies: Iterable<{ c: number
 export function farthest(ids: readonly number[], k0: number, x: number, y: number, z: number, placed: Iterable<Placed>, face: (i: number) => string | null | undefined, vx = 0, vz = 0): number {
   const near = new Map<number, number>(), faces = new Map<string, number>();
   for (const p of placed) {
-    if (Math.abs(p.y - y) > 2.6) continue; const dx = p.x - x, dz = p.z - z; if (Math.abs(dx) > COPY_R + 40 || Math.abs(dz) > COPY_R + 40) continue;
-    const wx = (p.vx ?? 0) - vx, wz = (p.vz ?? 0) - vz, w = wx * wx + wz * wz, t = w > 0.04 ? Math.min(24, Math.max(0, -(dx * wx + dz * wz) / w)) : 0, d = Math.hypot(dx + wx * t, dz + wz * t); if (d > COPY_R) continue;
+    if (Math.abs(p.y - y) > 2.6) continue; const dx = p.x - x, dz = p.z - z; const line = sameSide(dx, dz); if (!line && (Math.abs(dx) > COPY_R + 40 || Math.abs(dz) > COPY_R + 40)) continue;
+    const wx = (p.vx ?? 0) - vx, wz = (p.vz ?? 0) - vz, w = wx * wx + wz * wz, t = w > 0.04 ? Math.min(24, Math.max(0, -(dx * wx + dz * wz) / w)) : 0, e = Math.hypot(dx + wx * t, dz + wz * t), d = line ? Math.min(e, Math.hypot(dx, dz) * LINE_K) : e; if (d > COPY_R) continue;
     if (d < (near.get(p.want) ?? Infinity)) near.set(p.want, d); const h = face(p.want); if (h && d < (faces.get(h) ?? Infinity)) faces.set(h, d);
   }
   let best = ids[k0 % ids.length], bd = -1;

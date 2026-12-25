@@ -7,7 +7,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { castRoom, farthest, partOf, roomRole, wearOf, twinsSoon, type Look, type Placed } from '../../src/characters/crowd/casting';
+import { sameSide, castRoom, farthest, partOf, roomRole, wearOf, twinsSoon, type Look, type Placed } from '../../src/characters/crowd/casting';
 import { KIND, writtenPerson } from '../../src/characters/persons';
 import { occupantClass } from '../../src/characters/wardrobe/outfit';
 import { generateAppearance } from '../../src/characters/body/appearance';
@@ -70,7 +70,7 @@ console.log(`${pick.length} rooms, ${views} views`);
 const DATA = path.join(ROOT, 'public/data'), fetchBinary = async (u: string) => { const b = fs.readFileSync(path.join(DATA, u.replace(/^.*data\//, ''))); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer; };
 setTerrainData((await fetchBinary('terrain.bin')) as never);
 const spots: [number, number][] = process.env.AT ? [process.env.AT.split(',').map(Number) as [number, number]] : [[2, -14], [-7, -31], [62, -92], [-29, -42], [-10, -60], [40, -40], [-60, -10], [90, -20], [-120, -40], [20, -160]], want: { t: number; x: number; z: number }[] = (process.env.HOURS ? process.env.HOURS.split(",").map(Number) : [12.5, 17.5, 21.5]).flatMap((t) => spots.map(([x, z]) => ({ t, x, z }))).slice(0, num('--spots', 30));
-let street20 = 0, pairs = 0, pairs25 = 0;
+let street20 = 0, pairs = 0, pairs25 = 0, side = 0;
 for (const s of want) {
   const sim = new Simulation({ seed: 1974 + Math.round(s.x), maxVehicles: 60, maxPeds: 400, fetchBinary } as never) as unknown as { load(): Promise<void>; setClock(m: number): void; update(dt: number, cam: unknown): void; peds: (Someone & { state: string })[] }; await sim.load(); sim.setClock(s.t * 60);
   const last = new Map<number, [number, number]>(), log = new Map<number, string>(), who = new Map<number, Placed>(), cam = { x: s.x, z: s.z };
@@ -78,11 +78,11 @@ for (const s of want) {
     // (partTwins: nobody looks at those behind the camera or in the far ring)
     let n = 0; for (const p of sim.peds) { const q = who.get(p.id); if (!q || q.want < 0 || n >= 1 || (p.z - s.z < 2 && Math.hypot(p.x - s.x, p.z - s.z) < 54) || (f / 4 + p.id) % 15) continue; for (const [id, o] of who) if (id !== p.id && o.want === q.want && twinsSoon(o.x - p.x, o.z - p.z, (o.vx ?? 0) - (p.vx ?? 0), (o.vz ?? 0) - (p.vz ?? 0))) { who.delete(p.id); const i = choose(p, who.values()); { let d = Infinity; for (const o of who.values()) if (o.want === i) d = Math.min(d, Math.hypot(o.x - p.x, o.z - p.z)); log.set(p.id, `f${f} parted, copy at ${d.toFixed(0)} from ${p.x.toFixed(0)},${p.z.toFixed(0)}`); } who.set(p.id, { ...q, want: i ?? q.want }); n++; break; } } }
   if (process.env.PAIR) for (const p of sim.peds) for (const q of sim.peds) if (p.id < q.id && who.get(p.id)?.want === who.get(q.id)?.want && who.get(p.id)!.want >= 0 && Math.hypot(p.x - q.x, p.z - q.z) < 6) console.log('PAIR', p.id, p.archetype, p.state, q.id, q.archetype, q.state, p.x.toFixed(1), p.z.toFixed(1), log.get(p.id), log.get(q.id));
-  { const l = sim.peds.filter((p) => (who.get(p.id)?.want ?? -1) >= 0 && !pool[who.get(p.id)!.want].job && Math.hypot(p.x - s.x, p.z - s.z) < 40); for (let a = 0; a < l.length; a++) for (let b = a + 1; b < l.length; b++) if (who.get(l[a].id)!.want === who.get(l[b].id)!.want) { const d = Math.hypot(l[a].x - l[b].x, l[a].z - l[b].z); if (d < 25) pairs25++; if (d < 10) pairs++; } }
+  { const l = sim.peds.filter((p) => (who.get(p.id)?.want ?? -1) >= 0 && !pool[who.get(p.id)!.want].job && Math.hypot(p.x - s.x, p.z - s.z) < 40); for (let a = 0; a < l.length; a++) for (let b = a + 1; b < l.length; b++) if (who.get(l[a].id)!.want === who.get(l[b].id)!.want) { const d = Math.hypot(l[a].x - l[b].x, l[a].z - l[b].z); if (d < 25) pairs25++; if (d < 10) pairs++; if (d < 80 && sameSide(l[a].x - l[b].x, l[a].z - l[b].z)) side++; } }
   const all = sim.peds.filter((p) => (who.get(p.id)?.want ?? -1) >= 0).map((p) => ({ ...p, y: 0, who: pool[who.get(p.id)!.want] })); for (const p of all) seen.push(p.who);
   for (const [dx, dz] of [[0, -1], [0, 1], [1, 0], [-1, 0]]) street20 = Math.max(street20, look(`street ${s.x},${s.z} at ${s.t}`, all, { ...cam, dx, dz }));
 }
-console.log(`the same person twice within 40 m of the camera: ${(pairs25 / want.length).toFixed(1)} pairs a spot under 25 m apart, ${(pairs / want.length).toFixed(1)} under 10 m`);
+console.log(`the same person twice within 40 m of the camera: ${(pairs25 / want.length).toFixed(1)} pairs a spot under 25 m apart, ${(pairs / want.length).toFixed(1)} under 10 m, ${(side / want.length).toFixed(1)} on the same side of a street within 80 m`);
 console.log(`${want.length} street spots, up to ${street20} people looked at in a view, ${seen.length} people`);
 const share = (l: P[], a: number, b: number) => `${((100 * l.filter((p) => p.age >= a && p.age <= b).length) / l.length).toFixed(0)}%`, grey = (l: P[]) => `${((100 * l.filter((p) => generateAppearance(p.seed).hair.grey > 0.4).length) / l.length).toFixed(0)}%`;
 for (const [n, l] of [['pool', pool.filter((p) => !p.job)], ['street', seen]] as const) if (l.length) console.log(n, 'ages 25-34, 35-44, 45-54, 55-64, 65+:', [[25, 34], [35, 44], [45, 54], [55, 64], [65, 120]].map(([a, b]) => share(l as P[], a, b)).join(' '), '| grey', grey(l as P[]));

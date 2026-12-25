@@ -65,7 +65,7 @@ export class BakedPool {
   shadows: { body: ShadowBody; mesh: BakedMesh }[] = [];
   /** one layer a person: colour, and in alpha the hair (head pictures) or the cloth a dye changes (body pictures: 1 upper garment, 0 lower, a half neither) */
   texture: THREE.CompressedArrayTexture | null = null;
-  private meshes: (ArrayBuffer | null)[] = []; private arrived: { k: number; pic: THREE.CompressedTexture }[] = []; private streaming = false; private shadowList: ShadowBody[] = [];
+  private meshes: (ArrayBuffer | null)[] = []; private arrived: { k: number; pic: THREE.CompressedTexture }[] = []; private shadowList: ShadowBody[] = [];
   constructor(private base: string, private loader: PictureLoader) {}
   private async fetchPerson(k: number) {
     const p = this.people[k], [pic, bin] = await Promise.all([this.loader.loadAsync(`${this.base}${p.i}.ktx2`), fetch(`${this.base}${p.i}.bin`).then((r) => { if (!r.ok) throw new Error(`${p.i}.bin: ${r.status}`); return r.arrayBuffer(); })]);
@@ -82,11 +82,17 @@ export class BakedPool {
     t.name = 'characters:crowdBaked'; t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = false; t.anisotropy = 4; this.texture = t;
     this.arrived.push(first); return this;
   }
-  /** fetch everyone else; a person who fails to load keeps the template body */
-  stream() {
-    if (this.streaming) return; this.streaming = true; let next = 1;
-    const lane = async () => { while (next < this.people.length) { const k = next++; try { this.arrived.push(await this.fetchPerson(k)); } catch (e) { console.warn('characters: baked person', this.people[k].i, e); } } };
-    for (let k = 0; k < LANES; k++) void lane();
+  private left: number[] | null = null; private asked = 1; private lanes = 0;
+  /** fetch the others, up to `most` people in all, whoever `first` picks of those left next (their places in people). Called again with a higher
+   *  `most` it goes on. A person who fails to load keeps the template body */
+  stream(most = Infinity, first: (left: readonly number[]) => number = (l) => l[0]) {
+    this.left ??= this.people.map((_, k) => k).slice(1);
+    const lane = async () => {
+      this.lanes++;
+      while (this.left!.length && this.asked < most) { const k = first(this.left!), at = this.left!.indexOf(k); this.left!.splice(Math.max(0, at), 1); this.asked++; try { this.arrived.push(await this.fetchPerson(k)); } catch (e) { console.warn('characters: baked person', this.people[k].i, e); } }
+      this.lanes--;
+    };
+    while (this.lanes < LANES && this.left.length && this.asked < most) void lane();
   }
   /** the next person whose picture and mesh are in: their picture is written to the texture here. null: nobody new */
   next(): number | null {

@@ -513,7 +513,7 @@ async function main() {
     // stalled one frame for ~20 s headless (getProgramParameter) and held every other loader behind it.
     // factory.warmup builds one of every material variant (pedestrian, leads, pool heads, weapon, prop)
     const warm = new THREE.Group();
-    if (sim) { crowd = f.createCrowdRenderer(streetPool() + (quality.name === 'low' ? 10 : 40) + 4); warm.add(crowd.object); const S = sim as unknown as { bagDropped?(id: number, x: number, z: number): void }; (crowd as unknown as { onBag: unknown }).onBag = (id: number, x: number, z: number) => S.bagDropped?.(id, x, z); } // (street pool + interior occupants: OCC_BUDGET low 10 / high 40, + 4 for few-person bursts, sim ee4a8492)
+    if (sim) { crowd = f.createCrowdRenderer(streetPool() + (quality.name === 'low' ? 10 : 40) + 4); crowd.holdForPlay?.(); warm.add(crowd.object); const S = sim as unknown as { bagDropped?(id: number, x: number, z: number): void }; (crowd as unknown as { onBag: unknown }).onBag = (id: number, x: number, z: number) => S.bagDropped?.(id, x, z); } // (street pool + interior occupants: OCC_BUDGET low 10 / high 40, + 4 for few-person bursts, sim ee4a8492)
     const probe = await warmLead(f, warm, party.activeId);
     let disposeWarm: (() => void) | null = null, warmDone = false;
     // a warm-up that resolves after the 15 s race is disposed when it lands (it built a hidden Teddy, Delphine, pool heads
@@ -2216,7 +2216,7 @@ async function main() {
         const P = player.pos, d = physics.ray(P.x, P.y + 1, P.z, 0, -1, 0, 1, player.collider), up = d === null ? 0 : 1 - d; if (up > 0.02 && up < 0.5) player.teleport(P.x, P.y + up, P.z, player.heading);
       }
     } else streetWait = 0;
-    if (player.active && ui.state === 'play') { lossStage = 'play'; loadReport.mark('playable'); } // first frame with control (after any intro cutscene)
+    if (player.active && ui.state === 'play') { lossStage = 'play'; loadReport.mark('playable'); crowd?.beginPlay?.(); } // first frame with control (after any intro cutscene)
 
     if (!playing && ui.state !== 'title' && ui.state !== 'cutscene') {
       // paused: world frozen, camera holds
