@@ -20,7 +20,7 @@ type Line = [text: string, foot: number, h: number, face?: FaceName, ink?: V3];
 /** glass painted out from behind, brush marks and a scratch or two, with its lines on it; the sign over it lights it, most at the top */
 export function painted(k: Kit, a: number, b: number, y0: number, y1: number, d: number, field: V3, lines: Line[], lod: Lod, pen: V3 = CREAM) {
   const shine = (y: number) => 0.3 + 0.62 * Math.max(0, Math.min(1, (y - y0) / (y1 - y0))) ** 1.3, n = lod === 2 ? 1 : Math.max(1, Math.round((b - a) / 0.45)), m = lod === 2 ? 1 : 3, own = lamp.at; k.uvMap = () => [0, 0];
-  for (let i = 0; i < n; i++) { const v = 0.82 + rnd() * 0.36; for (let j = 0; j < m; j++) { const p = y0 + ((y1 - y0) * j) / m, q = y0 + ((y1 - y0) * (j + 1)) / m, l = v * shine((p + q) / 2); paint([field[0] * l, field[1] * l, field[2] * l], 1); k.wall(G, a + ((b - a) * i) / n, a + ((b - a) * (i + 1)) / n, p, q, d); } } k.uvMap = null;
+  for (let i = 0; i < n; i++) { const v = 0.82 + rnd() * 0.36; for (let j = 0; j < m; j++) { const p = y0 + ((y1 - y0) * j) / m, q = y0 + ((y1 - y0) * (j + 1)) / m, l = v * shine((p + q) / 2); paint([field[0] * l, field[1] * l, field[2] * l], 1); k.wall(field === BLACK ? R : G, a + ((b - a) * i) / n, a + ((b - a) * (i + 1)) / n, p, q, d); } } k.uvMap = null;
   if (lod < 2) { paint(IRON, 1); for (const [p, q, u, w] of [[a, b, y0 - 0.05, y0], [a, b, y1, y1 + 0.05], [a - 0.05, a, y0 - 0.05, y1 + 0.05], [b, b + 0.05, y0 - 0.05, y1 + 0.05]]) k.box(R, p, q, u, w, d - 0.02, d + 0.03, ['back'], 1, 0.9); }
   lamp.at = (_s, y) => shine(y); try { for (const [t, y, h, face = 'gothic', c = pen] of lines) if (lod < 2 || h > 0.75) ink(k, t, (a + b) / 2, y0 + y, d + 0.012, h, b - a - 0.2, { face, ink: c }, lod); } finally { lamp.at = own; }
 }
