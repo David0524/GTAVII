@@ -1191,5 +1191,46 @@
   "grade": null,
   "visibility": null,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-784-18",
+   "today": "1-784-18"
+  },
+  "gameId": 3404,
+  "address": "243 West 34th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked); demolished 2017",
+  "demolished": null,
+  "heightM": 13.7,
+  "storeys": 2,
+  "footprint": null,
+  "use": "Stores below, flats above",
+  "front": {
+   "west34th": "Narrow. Tan brick with a low curved gable; one tall blanked window opening over the shop, partly behind the wide sign of the shop next door."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "In the 1980s covered in part by a wide white shop sign.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00784/0018.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 784 lot 18",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Two or three stories"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 13.7 m here, without a front of its own yet. One tall floor over the shop is visible, so 13.7 m may be too high, or there is a third floor behind the blank opening.",
+  "grade": null,
+  "visibility": 0.028,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer. The modern covering itself may be later."
  }
 ]

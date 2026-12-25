@@ -7,6 +7,7 @@ These rest on a photo from after 1974 (or on none), and the city tax record give
 | 1012 | 213 West 40th Street |  | 1984 | C | not compared |
 | 1012 | 209-211 West 40th Street |  | 1983 | D | not compared |
 | 1032 | 566 Ninth Avenue, corner of W 41st | 1979 |  | E | wrong building |
+| 1032 | 347-349 West 41st Street | 1985 | 1984 | C | wrong building |
 | 1033 | 319 West 42nd Street |  | 1985 | C | not compared |
 | 1033 | 330 West 43rd Street |  | 1982 | C | not compared |
 | 1033 | 326-328 West 43rd Street |  | 1982 | C | not compared |

@@ -949,5 +949,35 @@
   "grade": null,
   "visibility": null,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1051-2",
+   "today": "1-1051-2"
+  },
+  "gameId": "4134, 4135, 4136",
+  "address": "445 West 41st Street",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": null,
+  "footprint": null,
+  "use": null,
+  "front": {
+   "west41st": "Not known."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [],
+  "records": [],
+  "confidence": "E",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has invented buildings of 25.7, 22.2 and 8.2 m here. The building on the lot today dates from 2011. Nothing was found for 1974 under this lot, so they can be neither confirmed nor thrown out.",
+  "grade": null,
+  "visibility": 0.005,
+  "mayHaveChanged": null
  }
 ]

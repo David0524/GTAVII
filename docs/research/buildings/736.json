@@ -101,5 +101,285 @@
   "grade": null,
   "visibility": null,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-736-30",
+   "today": "1-736-30"
+  },
+  "gameId": null,
+  "address": "405 West 38th Street",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Car park in the 1980s",
+  "front": {
+   "west38th": "Open car park behind a wire fence, side walls of the neighbors bare."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00736/0030.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 736 lot 30",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the lot was already cleared in summer 1974: the photo is from the 1980s"
+  ],
+  "verdict": "ok",
+  "verdictWhy": "Nothing in the map either.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-736-31",
+   "today": "1-736-31"
+  },
+  "gameId": 1125,
+  "address": "507 Ninth Avenue, northwest corner of W 38th",
+  "name": null,
+  "built": "1920 (city tax record, not checked; looks older)",
+  "demolished": null,
+  "heightM": 17.1,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Stores below, flats above",
+  "front": {
+   "ninthAvenue": "Dark red-brown brick, four floors over a shop, three windows, heavy flat hoods over the windows and thin stone bands, dark bracketed cornice that goes round the corner; fire escape on W 38th.",
+   "west38th": "Long side in the same brick, regular windows."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "In the 1980s a white band over the corner shop.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00736/0031.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 736 lot 31",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.1 m here, without a front of its own yet. The height fits the stories.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-736-32",
+   "today": "1-736-32"
+  },
+  "gameId": 2712,
+  "address": "509 Ninth Avenue",
+  "name": null,
+  "built": "1920 (city tax record, not checked; looks older)",
+  "demolished": null,
+  "heightM": 17.1,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Stores below, flats above",
+  "front": {
+   "ninthAvenue": "Twin of the corner house: red-brown brick, three windows with heavy hoods, dark cornice with brackets, shop below."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00736/0032.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 736 lot 32",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.1 m here, without a front of its own yet. The height fits the stories.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-736-33",
+   "today": "1-736-7501"
+  },
+  "gameId": "3443, part",
+  "address": "511 Ninth Avenue",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 3,
+  "footprint": null,
+  "use": "Stores below, flats above",
+  "front": {
+   "ninthAvenue": "Light brown brick, three windows on each of two floors, plain sills, thin dark cornice, shop with awning."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00736/0033.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 736 lot 33",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has two invented buildings of 15.2 and 22.2 m over these houses (games 3442, 3443); in the photo a row of three-story houses stands here.",
+  "grade": 1,
+  "visibility": 0.039,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-736-34",
+   "today": "1-736-7501"
+  },
+  "gameId": "3443, part",
+  "address": "513 Ninth Avenue",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 3,
+  "footprint": null,
+  "use": "Stores below, flats above",
+  "front": {
+   "ninthAvenue": "Painted pale, windows and shop closed with boards in the 1980s; same height as 511."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00736/0033.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 736 lot 33",
+    "date": "1983-88",
+    "shows": "At the right edge",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Seen only at the edge of the photo of 511; when it was closed is not known"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has two invented buildings of 15.2 and 22.2 m over these houses (games 3442, 3443); in the photo a row of three-story houses stands here.",
+  "grade": 1,
+  "visibility": 0.039,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-736-35",
+   "today": "1-736-7501"
+  },
+  "gameId": "3442, part",
+  "address": "515 Ninth Avenue",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 3,
+  "footprint": null,
+  "use": "Stores below, flats above",
+  "front": {
+   "ninthAvenue": "Tan-pink brick, three windows with flat dark hoods on each of two floors, dark cornice, shop with awning (a butcher in the 1980s)."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00736/0035.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 736 lot 35",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has two invented buildings of 15.2 and 22.2 m over these houses (games 3442, 3443); in the photo a row of three-story houses stands here.",
+  "grade": 1,
+  "visibility": 0.043,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-736-36",
+   "today": "1-736-7501"
+  },
+  "gameId": "3442, part",
+  "address": "517 Ninth Avenue",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 3,
+  "footprint": null,
+  "use": "Stores below, flats above",
+  "front": {
+   "ninthAvenue": "Buff brick, three windows on each of two floors, pale painted cornice, wide shop with dark front. Open ground to the north in the 1980s."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00736/0036.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 736 lot 36",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "What stood north of it toward W 39th in 1974"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has two invented buildings of 15.2 and 22.2 m over these houses (games 3442, 3443); in the photo a row of three-story houses stands here.",
+  "grade": 1,
+  "visibility": 0.043,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  }
 ]

@@ -767,5 +767,46 @@
   "verdictWhy": "The map has a front (4079, 18.7 m) here. The city records have a 16.8 m building on part of the ground until 2017; no photo to compare.",
   "grade": null,
   "visibility": 0.108
+ },
+ {
+  "lot": {
+   "1974": "1-735-6",
+   "today": "1-735-6"
+  },
+  "gameId": "3873, 3874",
+  "address": "453 West 37th Street",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "1 or 2 (a low front, only partly seen)",
+  "footprint": null,
+  "use": "Garage or yard in the 1980s",
+  "front": {
+   "west37th": "Low dark front with a garage opening against a long high brick side wall; cars parked beside it."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00735/0006.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 735 lot 6",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "State of the lot in summer 1974"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has two invented buildings of 39.7 and 43.2 m here (games 3873, 3874). The tower on the lot dates from 2008; in the 1980s the site was low.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  }
 ]

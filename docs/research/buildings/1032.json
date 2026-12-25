@@ -238,7 +238,7 @@
    "1974": "1-1032-4 to 162",
    "today": "the same"
   },
-  "gameId": null,
+  "gameId": "513, 1465, 1530, 2212, 2411, 2900",
   "address": "566-580 Ninth Avenue, W 41st to W 42nd",
   "name": null,
   "built": "19th century (the tax record's 1910 is not checked)",
@@ -309,9 +309,9 @@
    "566 at the corner of W 41st was replaced by a concrete building in 1979"
   ],
   "verdict": "not compared",
-  "verdictWhy": null,
+  "verdictWhy": "",
   "grade": null,
-  "visibility": null,
+  "visibility": 0.05,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
  {
@@ -393,5 +393,80 @@
   "builtOrAltered1974to1985": {
    "built": "1979"
   }
+ },
+ {
+  "lot": {
+   "1974": "1-1032-7",
+   "today": "1-1032-7"
+  },
+  "gameId": 50,
+  "address": "347-349 West 41st Street",
+  "name": null,
+  "built": "1985 (city tax record)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 2,
+  "footprint": null,
+  "use": "Service building of the 1980s, not for 1974",
+  "front": {
+   "west41st": "Two tall stories of mixed brown brick with a long open slot upstairs and a wide roller door below."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01032/0007.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1032 lot 7",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "What stood here in summer 1974"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has an invented building of 22.2 m here. The low brick building in the 1980s photo dates from 1985 by the city record, so it does not belong either. What stood here in 1974 is not known.",
+  "grade": 1,
+  "visibility": 0.005,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "builtOrAltered1974to1985": {
+   "built": "1985",
+   "altered": "1984"
+  }
+ },
+ {
+  "lot": {
+   "1974": "1-1032-not found",
+   "today": "1-1032-7501"
+  },
+  "gameId": "2364, 2365, 2366",
+  "address": "350 West 42nd Street",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": null,
+  "footprint": null,
+  "use": null,
+  "front": {
+   "west42nd": "Not known."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [],
+  "records": [],
+  "confidence": "E",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has invented buildings of 15.2 to 18.7 m here. The tower on the lot dates from 2004. Nothing was found that shows the lot in 1974, so they can be neither confirmed nor thrown out.",
+  "grade": null,
+  "visibility": 0.039,
+  "mayHaveChanged": null
  }
 ]

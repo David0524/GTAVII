@@ -134,5 +134,35 @@
   "grade": 2,
   "visibility": 0.057,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-781-10",
+   "today": "1-781-10"
+  },
+  "gameId": 474,
+  "address": "380 Seventh Avenue (part of the Penn Station site)",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": null,
+  "footprint": null,
+  "use": null,
+  "front": {
+   "all": "Not known."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [],
+  "records": [],
+  "confidence": "E",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a strip of 6.0 m here, 33 m long. No record or photo of a building on this piece was found; it lies on the Garden and Two Penn Plaza site, so check that it is not standing in the plaza.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": null
  }
 ]

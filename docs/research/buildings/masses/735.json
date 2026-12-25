@@ -257,6 +257,14 @@
     886
    ],
    "why": "no single outline in the city records for this house; place it by its house number"
+  },
+  {
+   "address": "453 West 37th Street",
+   "building": [
+    3873,
+    3874
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
   }
  ]
 }
