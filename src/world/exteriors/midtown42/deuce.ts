@@ -10,8 +10,7 @@ import { begin, paint, rnd, storey, band, type Group } from '../herald/mercys';
 import { BILLS, SHOP_SIGNS as SS } from './bills';
 import { strokeWidth } from '../herald/strokes';
 import { painted } from './rowSigns';
-import { ink } from './lettering';
-import { clock } from '../mass';
+import { faceWidth, ink } from './lettering';
 import { blade, bulbs, entrance, glow, hung, marquee, say, shopSign, wash, INK, RED_LETTER, TUBE, wallClock, type Hung, type Lod, type P2, type V3 } from './theater';
 
 const bboxOf = (p: P2[]): BuildingSpec['bbox'] => [Math.min(...p.map((v) => v[0])), Math.max(...p.map((v) => v[0])), Math.min(...p.map((v) => v[1])), Math.max(...p.map((v) => v[1]))];
@@ -27,13 +26,12 @@ const YELLOW: V3 = [0.8, 0.56, 0.06], MILK: V3 = [0.82, 0.76, 0.6], RUST: V3 = [
 const HUNG: Record<string, Hung[]> = {
   corner660: [{ s: 4.6, y: 4.95, h: 1.7, w: 2.3, l: ['ORANGE', 'DRINK 15¢'], ink: MILK, field: [0.6, 0.22, 0.02] }, { s: 13.4, y: 5.0, h: 2.1, w: 2.2, l: ['BUSES', 'SUBWAY', 'THIS WAY'], ink: INK, field: YELLOW }, { s: 22.6, y: 5.0, h: 1.3, w: 1.9, l: ['BARBER'], ink: BLUE_INK, field: MILK }, { s: 31.4, y: 4.95, h: 1.9, w: 2.4, l: ['WHELMED', 'DRUGS'], ink: BLUE_INK, field: MILK }],
   low259: [{ s: 5.4, y: 5.0, h: 1.5, w: 1.8, l: ['CIGARS', 'BOOKS'], ink: RED_LETTER, field: MILK }],
-  house255: [{ s: 1.0, y: 5.4, h: 1.1, w: 2.0, l: ['CHOW MEIN'], ink: TUBE.gold, field: [0.1, 0.012, 0.014], neon: true }],
   loft251: [{ s: 0.6, y: 5.0, h: 2.0, w: 1.9, l: ['TRAVEL', 'BUS & AIR'], ink: BLUE_INK, field: MILK }, { s: 6.2, y: 5.1, h: 1.6, w: 2.1, l: ['FILM', '1 DAY'], ink: RED_LETTER, field: YELLOW }],
   loft245: [{ s: 11.6, y: 5.2, h: 1.6, w: 1.9, l: ['LUGGAGE', 'SALE'], ink: INK, field: MILK, dark: true }, { s: 0.7, y: 5.3, h: 2.2, w: 2.0, l: ['FLAME', 'STEAK', '$1.79'], ink: RUST, field: MILK }],
   shop243: [{ s: 3.0, y: 5.6, h: 1.8, w: 1.7, l: ['ARMY', 'NAVY'], ink: MILK, field: [0.05, 0.13, 0.05] }],
   loft233: [{ s: 0.8, y: 5.3, h: 1.5, w: 2.0, l: ['HOTEL', 'ROOMS'], ink: TUBE.red, field: [0.02, 0.02, 0.024], neon: true }, { s: 12.2, y: 5.3, h: 1.9, w: 2.1, l: ['HOT', 'PIZZA', 'BY SLICE'], ink: RED_LETTER, field: MILK }, { s: 23.4, y: 5.2, h: 1.4, w: 1.8, l: ['RADIOS', 'TAPES'], ink: INK, field: YELLOW }],
   // the tall panel beside the corner house's marquee (WELCOME TO 42ND ST. in every photograph of 1972 to 1975)
-  ballyhoo: [{ s: 3.2, y: 6.2, h: 7.4, w: 2.3, l: ['WELCOME', 'TO', '42ND ST.', 'MOVIES', 'ALL NIGHT'], ink: [0.5, 0.12, 0.02], field: [0.72, 0.62, 0.38], out: 1.1 }],
+  ballyhoo: [{ s: 3.2, y: 6.2, h: 7.4, w: 2.3, l: ['WELCOME', '42 ST.', 'MOVIES', 'ALL', 'NIGHT'], ink: [0.42, 0.07, 0.01], field: [0.72, 0.62, 0.38], out: 1.1 }],
   low258: [{ s: 0.6, y: 5.0, h: 1.5, w: 1.9, l: ['KEYS', 'LOCKS'], ink: INK, field: YELLOW }],
 };
 export function house(H: House): BuildingSpec {
@@ -160,7 +158,7 @@ const rotterdam: Draw = (k, lod, t, len) => {
   const n = 6, y0 = y2 + 0.5, fh = (yc - y0) / n; for (let f = 0; f < n; f++) { const y = y0 + f * fh, top = f === n - 1, gs = [c - 1.45, c + 1.45].map((q): Group => ({ c: q, w: 1.9, n: 2, y0: y + 0.9, y1: y + fh - 0.7, arch: top })); paint(null, 0.92); storey(LS, len, y, y + fh, gs, 0.26, { lit: 0.12, sill: LS }); runs(k, clear(0.1, len - 0.1, gs), y + fh, 2.6, 0.6, lod); if (lod < 2 && f % 2) { paint(null, 0.9); k.box(LS, 0, len, y + fh - 0.16, y + fh + 0.06, 0, 0.1, ['back'], 0.95, 0.5); } }
   paint(null, 0.95); band(LS, len, yc, H - 0.5, 0.8, { dent: 0.35 }); paint(green, 0.9); k.box('roofkit', -0.05, len + 0.05, H - 0.5, H, -0.5, 0.2, ['bottom', 'back']);
   marquee(k, { s0: 0.15, s1: len - 0.15, out: 3.6, nose: len - 0.3, y: 3.65, board: 1.3, lines: B.lines, name: B.name, tube: TUBE.gold, enamel: [0.02, 0.05, 0.03], trim: [0.4, 0.3, 0.12] }, lod, t);
-  blade(k, { s: c, y0: 12.4, y1: 27.6, d0: 0.75, d1: 2.3, text: B.blade, tube: TUBE.gold, enamel: [0.02, 0.05, 0.03], trim: [0.4, 0.3, 0.12], top: 'step' }, lod); wallClock(k, c, 30.1, 0.6, 0.78, clock, lod);
+  blade(k, { s: c, y0: 12.4, y1: 27.6, d0: 0.75, d1: 2.3, text: B.blade, tube: TUBE.gold, enamel: [0.02, 0.05, 0.03], trim: [0.4, 0.3, 0.12], top: 'step' }, lod); wallClock(k, c, 30.2, 0.6, 2.3, lod);
 };
 
 // ---------------------------------------------------------------- the Palisade, 254 W 42nd (the Anco, 1904): its carved front taken off about 1940: a plain stucco box
@@ -177,6 +175,7 @@ const palisade: Draw = (k, lod, t, len) => {
 
 // ---------------------------------------------------------------- the Ballyhoo, corner of 42nd and Seventh (the Rialto of 1935): streamlined, bands of glass and enamel round the curve
 const CURVE: P2[] = [[-663.3, -1568.18], [-645.36, -1568.14], [-644.68, -1567], [-641.6, -1565.16], [-638.14, -1564.25], [-634.56, -1564.35], [-631.98, -1565.08], [-628.88, -1566.87], [-626.96, -1568.75], [-625.09, -1571.8], [-624.15, -1575.26], [-624.1, -1577.95], [-624.91, -1581.44], [-626.67, -1584.57], [-626.67, -1587.61]];
+const BOARD: P2 = [5, 9], BOWL: [string, number, V3][] = [['BETWEEN SHOWS', 1.2, [0.6, 0.42, 0.08]], ['BOWLING', 3.0, [0.62, 0.59, 0.52]], ['LANES UPSTAIRS', 1.5, [0.62, 0.59, 0.52]], ['24 HOURS  SHOES 35¢', 1.05, [0.6, 0.42, 0.08]]];
 const ballyhoo: Draw = (k, lod, t, len, i) => {
   const B = BILLS.ballyhoo, H = 18.7, CREAM: V3 = [0.5, 0.46, 0.38], BLACK: V3 = [0.03, 0.03, 0.033], STEEL: V3 = [0.42, 0.42, 0.42], main = i === 0, e = 0.03, e0 = 5.4, e1 = 13.9;
   if (main) {
@@ -194,6 +193,11 @@ const ballyhoo: Draw = (k, lod, t, len, i) => {
     for (let q = 0; q < n; q++) { const a = (q * len) / n, b = ((q + 1) * len) / n, m = (a + b) / 2; k.rgb = t.glassRGB(rnd() < 0.14, rnd(), (b - a) / 2, rnd() < 0.4 ? 0.5 + rnd() : 99, w1 - w0); k.uvMap = (s, v) => [s - m, v - w0]; k.wall('glass', a, b, w0, w1); k.rgb = null; k.uvMap = null; if (lod < 2) { paint(BLACK, 1); k.box('paint', a - 0.04, a + 0.04, w0, w1, 0, 0.06, ['back', 'top', 'bottom']); } }
     if (lod < 2) { paint(STEEL, 0.95); for (const v of [w0 - 0.07, w1, y + 0.55, y + 0.75]) k.box('roofkit', -e, len + e, v, v + 0.07, 0, 0.08, ['back', 'left', 'right'], 1, 0.6); } }
   paint(CREAM, 0.95); k.wall('paint', 0, len, H - 1.6, H); paint(BLACK, 1); k.wall('paint', 0, len, H - 1.2, H - 0.45, 0.01); paint(STEEL, 1); k.box('roofkit', -e, len + e, H - 0.12, H, -0.35, 0.12, ['bottom', 'back', 'left', 'right']); runs(k, [[0, len]], H - 1.6, 3, 0.4, lod);
+  // the board bent round the corner, as wide as five facets: red over the street in the photographs of 1972 and 1973; its letters go round with it
+  if (i >= BOARD[0] && i <= BOARD[1]) { const at = (j: number) => CURVE.slice(BOARD[0], j).reduce((n, p, q) => n + Math.hypot(CURVE[BOARD[0] + q + 1][0] - p[0], CURVE[BOARD[0] + q + 1][1] - p[1]), 0), s0 = at(i), all = at(BOARD[1] + 1), y0 = 7.6, y1 = 16.9, d = 0.42; paint([0.36, 0.035, 0.025], 0.92); k.box('roofkit', i === BOARD[0] ? 0 : -0.12, i === BOARD[1] ? len : len + 0.12, y0, y1, 0.05, d, ['back'], 1, 0.9);
+    let y = y1 - 0.5; for (const [text, h, col] of BOWL) { y -= h; if (lod === 2) { const w = Math.min(all * 0.86, faceWidth('gothic', text, h)), a = Math.max(0.05, (all - w) / 2 - s0), b = Math.min(len - 0.05, (all + w) / 2 - s0); if (b > a) { paint(col, 0.75); k.wall('roofkit', a, b, y + h * 0.3, y + h * 0.7, d + 0.02); } y -= 0.42; continue; }
+      const gap = h * 0.1, w = [...text].map((c) => faceWidth('gothic', c, h) + gap), sum = w.reduce((n, q) => n + q, 0), z = Math.min(1, (all - 1) / sum); let s = (all - sum * z) / 2; [...text].forEach((c, q) => { const m = s + (w[q] * z) / 2; s += w[q] * z; if (c === ' ' || m < s0 || m >= s0 + len) return; const hw = (w[q] * z) / 2; ink(k, c, Math.min(len - hw * 0.4, Math.max(hw * 0.4, m - s0)), y, d + 0.03, h, w[q] * z, { face: 'gothic', ink: col }, lod, 'roofkit'); }); y -= 0.42; }
+    glow(k, [len / 2, (y0 + y1) / 2, d + 0.05], [len / 2, 0, 0], [0, (y1 - y0) / 2, 0], [0, 0, 1], [0.36, 0.1, 0.08], 0.35, true); if (lod < 2) for (const q of [len * 0.25, len * 0.75]) { paint([0.08, 0.08, 0.08], 1); k.bar('iron', [q, y1, d], [q, y1 + 0.5, d + 1.3], 0.03); paint([1.35, 1.02, 0.56], 1); k.box('globe', q - 0.16, q + 0.16, y1 + 0.38, y1 + 0.48, d + 1.2, d + 1.42, []); } paint(null, 1); }
   if (main) {
     marquee(k, { curb: 9.9, s0: 5.2, s1: 14.0, out: 3.8, nose: 8.8, y: 3.65, board: 1.5, lines: B.lines, name: B.name, tube: TUBE.red, enamel: BLACK, trim: STEEL }, lod, t);
     blade(k, { s: 16.4, y0: 7.2, y1: 18.2, d0: 0.7, d1: 2.4, text: B.blade, tube: TUBE.red, enamel: BLACK, trim: STEEL, top: 'step' }, lod);
