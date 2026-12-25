@@ -14,13 +14,14 @@ It may be called before the room is loaded. The old plate stays until the new on
 |---|---|---|
 | `eggs` | `eggs_half`, `eggs_end` | counter |
 | `tuna` | `tuna_half`, `tuna_end` | counter |
+| `pastrami` | `pastrami_half`, `pastrami_end` | deli |
 | `reuben` | one so far | counter |
 | `pie` | `pie_half`, `pie_end` | royal |
 | `ricepot` | `ricepot_half`, `ricepot_end` (crust) | home |
 | `porterhouse` | one so far | grill |
 | `hanyang` (the whole table) | one so far | hanyang |
 | `frank` | one so far | cart |
-| `coffee`, `setting`, `setting_wide`, `ketchup` | one so far | with counter, royal, grill |
+| `coffee`, `setting`, `setting_wide`, `ketchup` | one so far | with counter, royal, grill, deli |
 
 To look at any of them: the room page with `&dish=pie,6.5,0.75,2.5,0` (several with `;`). `?food=0` turns food off in the game.
 Free table tops in a room: `npx tsx tools/food/tops.ts interior.royal_cafeteria`. Pictures: `tools/food/shots.mjs`, `tools/food/gameShots.mjs`.

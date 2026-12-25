@@ -12,7 +12,7 @@ Words, names, menus and prices belong to narrative (`content/`); this plan only 
 | 3 | porterhouse for two, carved against the bone | The Iron Gate Chop House (W 36th) | |
 | 4 | grilled beef, banchan, rice, soup | Hanyang House (W 32nd) | |
 | 5 | Reuben on rye with a half-sour pickle | Mercy's | |
-| 6 | hand-cut pastrami, piled high | Zelnick's | its own dish, later |
+| 6 | hand-cut pastrami, piled high | Zelnick's | made, three stages; Zelnick's has no room in the build yet, so it stands nowhere in the game |
 | then | coffee, pie, egg cream, tuna on rye, slice, knish, pretzel, Italian ice, soup, banquet trays, Royal Cafeteria steam-table food (honestly bad), leftovers, dirty plates | their own shops | |
 
 ## How it is made
