@@ -15,7 +15,7 @@ interface Rec {
   c: 'B' | 'C'; /** storeys over the shop */ up: number; /** windows across on the avenue and on the side street */ ave?: number; side?: number;
   wall: 'red' | 'darkred' | 'dark' | 'tan' | 'cream' | 'white' | 'gray' | 'pink' | 'brownstone'; heads: HeadStyle; crown: 'bracket' | 'corbel' | 'parapet';
   /** lintels, sills and bands, as a multiplier on the kit's gray stone */ stone?: V3; /** the cornice's paint and height, if it stood out */ trim?: V3; tall?: number; /** stone bands at the lower floors */ bands?: boolean; /** window width, m */ w?: number; /** floors that differ, from the first over the shops up: a sheet of showroom glass, a pair, a round arch (absent: one window a bay) */ rows?: ('show' | 'pair' | 'arch' | 'one')[];
-  /** fire escapes: which street, where, how many windows wide */ fe?: ['ave' | 'side', At, number][];
+  /** no shops at the sidewalk: the ground floor like the floors over it */ noShops?: boolean; /** fire escapes: which street, where, how many windows wide */ fe?: ['ave' | 'side', At, number][];
 }
 const WALLS: Record<Rec['wall'], [MatKey, V3 | null]> = { red: ['brick', [1, 1, 1]], darkred: ['brick', [0.76, 0.68, 0.7]], dark: ['brick_soot', null], tan: ['brick_paint', [2.6, 1.8, 1.55]], cream: ['brick_paint', PAINT[0]], white: ['brick_paint', PAINT[4]], gray: ['brick_paint', PAINT[2]], pink: ['brick_paint', [3.6, 2.2, 2.1]], brownstone: ['brownstone', [1, 1, 1]] };
 const BLACK: V3 = [0.035, 0.034, 0.033], GREEN: V3 = [0.07, 0.11, 0.085];
@@ -71,6 +71,12 @@ export const RECORDS: Record<number, Rec> = {
   497: { c: 'C', up: 4, ave: 4, wall: 'cream', heads: 'lintel', crown: 'bracket', fe: [['ave', 'm', 2]] },
   3021: { c: 'C', up: 3, ave: 3, wall: 'darkred', heads: 'lintel', crown: 'parapet', stone: [1.4, 1.35, 1.25] },
   1711: { c: 'C', up: 4, ave: 3, side: 6, wall: 'red', heads: 'lintel', crown: 'bracket', trim: BLACK, fe: [['ave', 'm', 1], ['side', 'm', 1]] },
+  // houses the map got from the records (engine 9.4.6)
+  920011: { c: 'C', up: 1, side: 8, wall: 'gray', heads: 'lintel', crown: 'parapet' }, // a garage
+  920012: { c: 'C', up: 2, side: 7, wall: 'dark', heads: 'frame', crown: 'parapet', rows: ['arch', 'arch'], noShops: true }, // Christ Church's buildings of 1904: only the outline of what stood there, its aisle, spires and tower are not built
+  920014: { c: 'C', up: 3, side: 3, wall: 'cream', heads: 'lintel', crown: 'parapet' },
+  920015: { c: 'C', up: 5, side: 6, wall: 'red', heads: 'lintel', crown: 'parapet' },
+  920017: { c: 'C', up: 4, side: 3, wall: 'dark', heads: 'lintel', crown: 'bracket', fe: [['side', 'm', 1]] },
   // blocks 736 and 737, the west side
   2985: { c: 'C', up: 4, side: 3, wall: 'dark', heads: 'lintel', crown: 'parapet' },
   879: { c: 'C', up: 3, ave: 4, side: 11, wall: 'tan', heads: 'lintel', crown: 'bracket', trim: [0.13, 0.085, 0.06], fe: [['side', 'w', 1]] },
@@ -95,10 +101,11 @@ export function byRecord(s: BuildingSpec): BuildingSpec {
     const margin = Math.min(0.45, L * 0.05); q.margin = margin; q.bay = (L - 2 * margin) / n;
     const fe = (r.fe ?? []).filter((e) => e[0] === k); if (!fe.length) return q; const span = fe[0][2], up = k === 'ave' ? f.b[1] < f.a[1] : f.b[0] < f.a[0]; // `up`: s runs toward north or west
     const bays = fe.map(([, at]) => { const g = at === 'n' || at === 'w' ? 0 : at === 's' || at === 'e' ? 1 : at === 'm' ? 0.5 : at, c = up ? 1 - g : g; return Math.max(0, Math.min(n - span, Math.round(typeof at === 'number' || at === 'm' ? c * n - span / 2 : c * (n - span)))); });
-    return { ...q, fireEscape: { bays, fromFloor: 1, span } };
+    return { ...q, fireEscape: { bays, fromFloor: 1, span, fall: s.gameId === 2994 ? 1 : -1 } }; // (straight stairs, all falling one way: 496's to the other side)
   });
   const narrowest = Math.min(...faces.filter((f) => f.kind === 'street').map((f) => f.bay ?? 3));
-  const floors = [{ ...s.floors[0], h: +shop.toFixed(3) }, ...share.map((q, i) => { const h = +((rest * q) / sum).toFixed(3); const row = r.rows?.[i] ?? 'one', wide = row === 'show'; return { kind: row === 'pair' ? 'paired' as const : row === 'arch' ? 'arched' as const : 'single' as const, h, mat, trim: 'stone' as const, w: r.w ?? (wide ? narrowest - 0.4 : row === 'pair' ? Math.min(1.2, narrowest / 2 - 0.45) : row === 'arch' ? Math.min(1.5, narrowest - 0.7) : Math.min(1.0, narrowest - 0.62)), sill: Math.min(0.72, h * 0.25), head: +(h - Math.min(0.55, h * 0.18)).toFixed(3), surround: true, courseAbove: r.bands && i < 2 ? 0.24 : undefined }; })];
-  const tint = { ...s.tint, ...(tone ? { [mat]: tone } : {}), ...(r.trim ? { paint: r.trim } : {}), ...(r.stone ? { stone: r.stone } : {}) }, own = mat === 'brick_paint' ? 'brick_paint' as const : 'brick' as const;
+  const floors: BuildingSpec['floors'] = [{ ...s.floors[0], h: +shop.toFixed(3) }, ...share.map((q, i) => { const h = +((rest * q) / sum).toFixed(3); const row = r.rows?.[i] ?? 'one', wide = row === 'show'; return { kind: row === 'pair' ? 'paired' as const : row === 'arch' ? 'arched' as const : 'single' as const, h, mat, trim: 'stone' as const, w: r.w ?? (wide ? narrowest - 0.4 : row === 'pair' ? Math.min(1.2, narrowest / 2 - 0.45) : row === 'arch' ? Math.min(1.5, narrowest - 0.7) : Math.min(1.0, narrowest - 0.62)), sill: Math.min(0.72, h * 0.25), head: +(h - Math.min(0.55, h * 0.18)).toFixed(3), surround: true, courseAbove: r.bands && i < 2 ? 0.24 : undefined }; })];
+  if (r.noShops) floors[0] = { ...floors[1], h: floors[0].h, head: floors[0].h - 0.9, sill: 1.4 };
+  const tint = { ...s.tint, iron: ([[1.5, 1.2, 1.02], [1.15, 1.12, 1.1], [1.25, 1.35, 1.2]] as V3[])[s.gameId % 3], /* the escapes: rust through black paint, gray, an old green */ ...(tone ? { [mat]: tone } : {}), ...(r.trim ? { paint: r.trim } : {}), ...(r.stone ? { stone: r.stone } : {}) }, own = mat === 'brick_paint' ? 'brick_paint' as const : 'brick' as const;
   return { ...s, floors, faces, tint, heads: r.heads, crown: r.crown, cornice: { h: ch, proj: r.crown === 'parapet' ? 0.1 : 0.7, corbel: own }, piers: undefined, reveal: 0.2 };
 }

@@ -279,3 +279,6 @@ export const SILK_SILL = (() => {
   const L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]), t = [(f.b[0] - f.a[0]) / L, (f.b[1] - f.a[1]) / L]; return { x: f.a[0] + t[0] * sill.s, z: f.a[1] + t[1] * sill.s, y: sill.y, nx: -t[1], nz: t[0], seat: q.seat! };
 })();
 for (const [at, q] of rebuild(Object.values(AREA_BUILDINGS).filter((p) => p.gameId === GAME_ID))) { AREA_BUILDINGS[q.id] = q; AREA_GROUPS[Object.keys(AREA_GROUPS).find((g) => AREA_GROUPS[g].includes(at))!].push(q.id); }
+
+/** engine 9.4.6 stands this tower at 93 m: the cut of its old shell reaches as high */
+{ const c = Object.values(AREA_BUILDINGS).find((p) => p.gameId === 4586 && p.cut); if (c) c.cut = { ...c.cut!, h: 93.5 }; }

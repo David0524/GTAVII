@@ -12,8 +12,9 @@ import { line } from './signs';
 type P2 = [number, number]; type V3 = [number, number, number];
 /** world x (west, east) and z (street, back) of the lot */
 export const LOT = { x: [-1110.7, -1094.9] as P2, z: [-1159.1, -1185.6] as P2 };
-/** where cars stand: the middle of each place, and the way the car faces as (-sin yaw, -cos yaw); 2.6 m wide, 5.6 m long. The aisle between stays free */
-export const PARKING: { x: number; z: number; yaw: number }[] = [...[-1167.6, -1170.5, -1173.4, -1176.3, -1179.2].map((z) => ({ x: -1107.4, z, yaw: +(-Math.PI / 2).toFixed(4) })), ...[-1170.5, -1173.4, -1176.3, -1179.2].map((z) => ({ x: -1098.1, z, yaw: +(Math.PI / 2).toFixed(4) }))];
+/** where cars stand, packed as an attendant packs them, three deep with no lane left (the back row first): the middle of each, facing (-sin yaw, -cos yaw);
+ *  2.5 m wide, 5.7 m long */
+export const PARKING: { x: number; z: number; yaw: number }[] = [-1182.5, -1176.7, -1170.9].flatMap((z) => Array.from({ length: 6 }, (_, i) => ({ x: +(-1109.3 + i * 2.6).toFixed(2), z, yaw: 0 })));
 const bare = { address: '', collapse: 'faces' as const, floors: [{ kind: 'single' as const, h: 0.1 }], cornice: { h: 0, proj: 0 }, reveal: 0, faces: [], blades: [] };
 
 export function parkingLot(gameId: number): BuildingSpec {
@@ -23,7 +24,8 @@ export function parkingLot(gameId: number): BuildingSpec {
       const y = (x: number, z: number) => (t.groundAt(x, z) ?? oy - 0.15) + 0.15; k.resetState();
       // patched asphalt, oil in the bays, and worn white lines
       const nx = lod === 2 ? 1 : 3, nz = lod === 2 ? 2 : 6; for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const a = x0 + ((x1 - x0) * i) / nx, b = x0 + ((x1 - x0) * (i + 1)) / nx, c = z0 + ((z1 - z0) * j) / nz, d = z0 + ((z1 - z0) * (j + 1)) / nz; k.grime = 0.8 + ((i * 7 + j * 5) % 4) * 0.06; k.worldPoly('roof', [[a, y(a, c) + 0.025, c], [b, y(b, c) + 0.025, c], [b, y(b, d) + 0.025, d], [a, y(a, d) + 0.025, d]], [0, 1, 0]); }
-      if (lod < 2) for (const p of PARKING) { const w = -Math.sin(p.yaw), e = p.x + w * 2.8, s = p.x - w * 2.4; for (const [za, col] of [[p.z + 1.45, [0.34, 0.33, 0.3]], [p.z, null]] as [number, V3 | null][]) { if (col) { k.rgb = col; const h = 0.034, [q, r] = [Math.min(e, s), Math.max(e, s)]; k.worldPoly('roofkit', [[q, y(q, za) + h, za + 0.05], [r, y(r, za) + h, za + 0.05], [r, y(r, za) + h, za - 0.05], [q, y(q, za) + h, za - 0.05]], [0, 1, 0]); } else { k.rgb = [0.02, 0.019, 0.018]; k.worldPoly('roofkit', Array.from({ length: 7 }, (_, i): V3 => { const a = (-i / 7) * Math.PI * 2, r = 0.35 + 0.18 * Math.abs(Math.sin(i * 2.3 + p.z)); return [p.x + w * 1.1 + Math.cos(a) * r, y(p.x, za) + 0.033, za + Math.sin(a) * r * 1.3]; }), [0, 1, 0]); } } } k.rgb = null;
+      if (lod < 2) { const h = 0.034; k.rgb = [0.34, 0.33, 0.3]; for (let i = 0; i <= 6; i++) { const x = -1110.6 + i * 2.6; k.worldPoly('roofkit', [[x - 0.05, y(x, -1168) + h, -1168], [x + 0.05, y(x, -1168) + h, -1168], [x + 0.05, y(x, z1) + h, z1 + 0.1], [x - 0.05, y(x, z1) + h, z1 + 0.1]], [0, 1, 0]); }
+        k.rgb = [0.02, 0.019, 0.018]; for (const p of PARKING) k.worldPoly('roofkit', Array.from({ length: 7 }, (_, i): V3 => { const a = (-i / 7) * Math.PI * 2, r = 0.3 + 0.2 * Math.abs(Math.sin(i * 2.3 + p.z + p.x)); return [p.x + Math.cos(a) * r, y(p.x, p.z) + 0.033, p.z - 1.3 + Math.sin(a) * r * 1.4]; }), [0, 1, 0]); } k.rgb = null;
       // pipe rail along the sidewalk, open for 5.5 m in the middle
       const f0 = y(x0, z0), rail = (a: number, b: number) => { const L = b - a; k.f = t.frameFor([a, z0], [b, z0], y((a + b) / 2, z0)).fr; k.col = [0.34, 0.27, 0.07]; k.grime = 0.8; for (const h of [0.5, 0.95]) k.box('paint', 0, L, h - 0.03, h + 0.03, -0.03, 0.03, []); for (let i = 0; i <= Math.ceil(L / 1.8); i++) { const s = Math.min(L - 0.04, Math.max(0.04, (L * i) / Math.ceil(L / 1.8))); k.box('paint', s - 0.04, s + 0.04, -0.2, 1.0, -0.04, 0.04, []); } k.col = null; }; void f0; rail(x0 + 0.1, -1105.6); rail(-1100, x1 - 0.1);
       // the attendant's booth: boards painted dark green years ago, a window on two sides, a stovepipe
@@ -38,7 +40,7 @@ export function parkingLot(gameId: number): BuildingSpec {
 }
 
 /** the silk's window: house 2689, fourth floor over W 38th */
-export const SILK = { gameId: 2689, floor: 3, window: 5 };
+export const SILK = { gameId: 2689, floor: 3, window: 4 };
 export function silkWindow(of: BuildingSpec, f: FaceSpec): BuildingSpec & { sill: { s: number; y: number } } {
   const L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]), q = of.floors[SILK.floor], foot = of.floors.slice(0, SILK.floor).reduce((n, v) => n + v.h, 0), y0 = foot + (q.sill ?? 0.75), y1 = foot + (q.head ?? q.h - 0.7), m = f.margin ?? 0.8, n = Math.max(1, Math.round((L - 2 * m) / (f.bay ?? 3.7))), bw = (L - 2 * m) / n, w = q.w ?? 0.92;
   const all = Array.from({ length: n }, (_, i) => m + (i + 0.5) * bw).flatMap((c) => (q.kind === 'paired' ? [c - 0.21 - w / 2, c + 0.21 + w / 2] : [c])), s = all[Math.min(SILK.window, all.length - 1)], mid = y0 + (y1 - y0) * 0.55, D = -of.reveal;

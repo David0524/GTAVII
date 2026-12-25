@@ -5,8 +5,10 @@ setTerrainData(fs.readFileSync('public/data/terrain.bin').buffer as ArrayBuffer)
 // every tile, not one district's: a front outside the searched tiles would never be checked
 const CHUNKS = fs.readdirSync('public/data/chunks').filter((f) => /^-?\d+_-?\d+\.bin$/.test(f)), read = new Map<string, ReturnType<typeof readChunk>>();
 const chunk = (f: string) => { let d = read.get(f); if (!d) read.set(f, d = readChunk(new Uint8Array(fs.readFileSync(`public/data/chunks/${f}`)).buffer)); return d; };
+// a measured tower is several pieces in the map, one id each (engine 9.4.6: tools/pipeline/massing/ids.txt)
+const IDS = 'tools/pipeline/massing/ids.txt', PARTS = new Map((fs.existsSync(IDS) ? fs.readFileSync(IDS, 'utf8').split('\n') : []).filter(Boolean).map((l): [number, number[]] => [parseInt(l, 10), [...l.matchAll(/ (\d+)(?=,|$)/g)].map((m) => +m[1])]));
 for (const c of heroCuts().filter((q) => q.polys)) test(c.id, () => {
-  const id = HERO_BUILDINGS[HERO_GROUPS[c.id][0]].gameId, mine = new Set([id, ...(TENDERLOIN_SETBACKS.find((q) => q.id === id)?.parts ?? []), ...(GARMENT_SETBACKS.find((q) => q.id === id)?.slices ?? [])]); let seen = 0; // a tower the map cuts into slices is one building here
+  const id = HERO_BUILDINGS[HERO_GROUPS[c.id][0]].gameId, mine = new Set([id, ...(TENDERLOIN_SETBACKS.find((q) => q.id === id)?.parts ?? []), ...(GARMENT_SETBACKS.find((q) => q.id === id)?.slices ?? []), ...(PARTS.get(id) ?? [])]); let seen = 0; // a tower the map cuts into slices is one building here
   for (const f of CHUNKS) { const [i, j] = f.split('_').map((q) => parseInt(q, 10)), data = chunk(f); if (!data.buildings.some((b) => b.id === id)) continue; const ox = (i + .5) * S, oz = (j + .5) * S;
     const mk = (keep: (b: any) => boolean) => buildChunk({ ...data, buildings: data.buildings.filter(keep) }, S, (x, z) => heightAt(ox + x, oz + z), ox, { oz } as any).buildings;
     const polys = c.polys!.map((p) => ({ h: p.h, ring: p.ring.map((v, k) => v - (k % 2 ? oz : ox)) })), up = (m: any, r: number[]) => { let n = 0; for (let t = 0; t < r.length; t += 3) { const [a, b, d] = [r[t], r[t + 1], r[t + 2]].map((q) => [m.position[q * 3], m.position[q * 3 + 2]]); if (Math.abs((b[0] - a[0]) * (d[1] - a[1]) - (d[0] - a[0]) * (b[1] - a[1])) > 2) n++; } return n; };

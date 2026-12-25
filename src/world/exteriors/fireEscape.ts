@@ -9,7 +9,7 @@
  */
 import type { Kit } from './kit';
 
-export function fireEscape(k: Kit, cx: number, width: number, levels: number[], groundFloorH: number, simpleAll = false) {
+export function fireEscape(k: Kit, cx: number, width: number, levels: number[], groundFloorH: number, simpleAll = false, /** every stair falls the same way (1: down toward the face's start), as on most tenements; 0: turn and turn about */ fall: -1 | 0 | 1 = 0) {
   const D = 1.05, s0 = cx - width / 2, s1 = cx + width / 2, railH = 0.92, bal = 0.14;
   const t = 0.022; // baluster section
   k.grime = 0.85;
@@ -21,6 +21,8 @@ export function fireEscape(k: Kit, cx: number, width: number, levels: number[], 
     k.box('iron', s0, s1, y - 0.07, y, 0.02, 0.07, []);
     k.box('iron', s0, s0 + 0.05, y - 0.07, y, 0.02, D, []);
     k.box('iron', s1 - 0.05, s1, y - 0.07, y, 0.02, D, []);
+    // farther off the grating is five flat bars lengthwise: from below it still reads as a dark slatted floor, not as air
+    if (simple) for (let j = 0; j < 5; j++) { const d = 0.1 + j * 0.185; k.poly('iron', [[s0, y - 0.02, d], [s0, y - 0.02, d + 0.11], [s1, y - 0.02, d + 0.11], [s1, y - 0.02, d]], [0, -1, 0], 0.7); }
     if (!simple) for (let s = s0 + 0.08; s < s1 - 0.06; s += 0.065) k.box('iron', s, s + 0.012, y - 0.04, y, 0.07, D - 0.05, ['back', 'bottom']);
     // brackets: diagonal struts from the wall below to the platform's front edge
     for (const s of [s0 + 0.15, s1 - 0.15]) k.bar('iron', [s, y - 0.75, 0.0], [s, y - 0.06, D - 0.1], 0.04);
@@ -30,16 +32,17 @@ export function fireEscape(k: Kit, cx: number, width: number, levels: number[], 
       k.bar('iron', [a[0], y + 0.15, a[1]], [b[0], y + 0.15, b[1]], 0.025);
       const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(L / bal));
       for (let j = 0; j <= n; j += simple ? Math.max(1, n) : 1) { const u = j / n; const p: [number, number] = [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; k.bar('iron', [p[0], y, p[1]], [p[0], y + railH, p[1]], j === 0 || j === n ? 0.045 : t); }
+      if (simple) { const m = Math.max(2, Math.round(L / 0.24)), u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L]; for (let j = 1; j < m; j++) { const s = a[0] + ((b[0] - a[0]) * j) / m, d = a[1] + ((b[1] - a[1]) * j) / m, q = 0.02; k.poly('iron', [[s - u[0] * q, y, d - u[1] * q], [s + u[0] * q, y, d + u[1] * q], [s + u[0] * q, y + railH, d + u[1] * q], [s - u[0] * q, y + railH, d - u[1] * q]], [-u[1], 0, u[0]], 0.8); } } // flat balusters
     };
     rail([s0, D], [s1, D]); rail([s0, 0.05], [s0, D]); rail([s1, D], [s1, 0.05]);
     // stair up to the next platform, alternating direction, through a hatch near one end
     const next = levels[i + 1];
     if (next !== undefined) {
-      const dir = i % 2 === 0 ? 1 : -1, yA = y, yB = next + 0.08;
+      const dir = fall ? fall : i % 2 === 0 ? 1 : -1, yA = y, yB = next + 0.08;
       const sA = dir > 0 ? s0 + 0.35 : s1 - 0.35, sB = dir > 0 ? s1 - 0.7 : s0 + 0.7;
       const dIn = 0.18, dOut = 0.62;
-      k.bar('iron', [sA, yA, dIn], [sB, yB, dIn], 0.05);
-      k.bar('iron', [sA, yA, dOut], [sB, yB, dOut], 0.05);
+      k.bar('iron', [sA, yA, dIn], [sB, yB, dIn], 0.07);
+      k.bar('iron', [sA, yA, dOut], [sB, yB, dOut], 0.07);
       const steps = Math.max(6, Math.round((yB - yA) / 0.22));
       for (let j = 1; j < steps; j += simple ? 2 : 1) {
         const u = j / steps, s = sA + (sB - sA) * u, yy = yA + (yB - yA) * u;
@@ -60,19 +63,13 @@ export function fireEscape(k: Kit, cx: number, width: number, levels: number[], 
   k.grime = 1;
 }
 
-/** The same escape as a far shadow sees it, about forty triangles a level: the platform as four slats, the rails and a few balusters, the stair as
- *  its stringers and every third tread. Two-sided quads (the casters are). */
-export function fireEscapeShadow(k: Kit, cx: number, width: number, levels: number[]) {
+/** The same escape as a far shadow sees it, ten triangles a level: the platform and the stair as plain strips, the rail as one. Two-sided quads (the
+ *  casters are); it stands in from 26 m on, where the slats and balusters are finer than the shadow map. */
+export function fireEscapeShadow(k: Kit, cx: number, width: number, levels: number[], fall: -1 | 0 | 1 = 0) {
   const D = 1.05, s0 = cx - width / 2, s1 = cx + width / 2, H = 0.92;
-  const flat = (a: number, b: number, y: number, d0: number, d1: number) => k.poly('shadowiron', [[a, y, d1], [b, y, d1], [b, y, d0], [a, y, d0]], [0, 1, 0]);
   levels.forEach((y0, i) => {
-    const y = y0 + 0.08; for (let j = 0; j < 3; j++) flat(s0, s1, y, 0.06 + j * 0.35, 0.06 + j * 0.35 + 0.17);
-    k.wall('shadowiron', s0, s1, y + H - 0.03, y + H + 0.03, D); k.wall('shadowiron', s0, s1, y - 0.07, y + 0.03, D);
-    for (let j = 0; j <= 3; j++) { const s = s0 + ((s1 - s0 - 0.05) * j) / 3; k.wall('shadowiron', s, s + 0.05, y, y + H, D); }
-    for (const s of [s0, s1]) k.poly('shadowiron', [[s, y + H - 0.03, 0], [s, y + H - 0.03, D], [s, y + H + 0.03, D], [s, y + H + 0.03, 0]], [1, 0, 0]);
+    const y = y0 + 0.08; for (const [a, b] of [[0.06, 0.44], [0.62, D]]) k.poly('shadowiron', [[s0, y, b], [s1, y, b], [s1, y, a], [s0, y, a]], [0, 1, 0]); k.wall('shadowiron', s0, s1, y + H - 0.12, y + H + 0.03, D);
     const next = levels[i + 1]; if (next === undefined) return;
-    const dir = i % 2 === 0 ? 1 : -1, yB = next + 0.08, sA = dir > 0 ? s0 + 0.35 : s1 - 0.35, sB = dir > 0 ? s1 - 0.7 : s0 + 0.7;
-    for (const d of [0.18, 0.62]) k.poly('shadowiron', [[sA, y - 0.05, d], [sB, yB - 0.05, d], [sB, yB + 0.05, d], [sA, y + 0.05, d]], [0, 0, 1]);
-    for (let j = 1; j < 4; j++) { const u = j / 4, s = sA + (sB - sA) * u; flat(s - 0.2, s + 0.2, y + (yB - y) * u, 0.18, 0.62); }
+    const dir = fall ? fall : i % 2 === 0 ? 1 : -1, yB = next + 0.08, sA = dir > 0 ? s0 + 0.35 : s1 - 0.35, sB = dir > 0 ? s1 - 0.7 : s0 + 0.7; k.poly('shadowiron', [[sA, y, 0.22], [sB, yB, 0.22], [sB, yB, 0.58], [sA, y, 0.58]], [0, 1, 0]);
   });
 }
