@@ -182,7 +182,7 @@ export class Character {
   /** Step smoothing: autostep moves the capsule instantly; the body absorbs it and springs back. */
   stepSmoothing = true;
   private stepOff = 0; private stepVel = 0; private lastRootY: number | null = null;
-  private stairT = 0; private stairSign = 0; private lastStepAt = -10; private clock = 0;
+  private stairT = 0; private stairRise = 0; private stairSign = 0; private lastStepAt = -10; private clock = 0;
   private wardrobeSets: CharacterBuild['wardrobeSets'];
   private outfitCtx?: Partial<OutfitContext>;
   /** CPU time of the last update (ms), for budgets. */
@@ -1194,8 +1194,9 @@ export class Character {
       const dy = rootY - this.lastRootY;
       if (Math.abs(dy) > 0.02 && Math.abs(dy) < 0.45) {
         this.stepOff -= dy;
-        // two steps within 0.9 s in the same direction: a staircase (stair gait)
-        if (this.clock - this.lastStepAt < 0.9 && Math.sign(dy) === this.stairSign) this.stairT = 1;
+        // two risers' height within 0.9 s of one another in the same direction: a staircase (stair gait). Small edges in the pavement one after another are none:
+        // people along the kerb leaned and lifted their knees as if climbing
+        this.stairRise = this.clock - this.lastStepAt < 0.9 && Math.sign(dy) === this.stairSign ? this.stairRise + Math.abs(dy) : Math.abs(dy); if (this.stairRise > 0.22) this.stairT = 1;
         this.stairSign = Math.sign(dy); this.lastStepAt = this.clock;
       }
     }
