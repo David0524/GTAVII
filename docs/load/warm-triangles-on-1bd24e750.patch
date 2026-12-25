@@ -1,0 +1,311 @@
+From b59ebaefffc85b262ea47cbdb1564e0ad51a31b2 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 14:06:38 +0000
+Subject: [PATCH] The warm-up draws one triangle for each program people need,
+ instead of nine whole people
+
+warmup() built, dressed and fitted nine people (6 to 9 s here) for a handful of programs: since the shared materials, the whole
+named cast and 60 passers-by come down to nine pairs of material and vertex layout. render/warmLayouts.json holds them, read
+off real people by tools/characters/warmLayouts.ts; warmMeshes.ts makes a triangle of each, beside the authored hair and a
+revolver as before. tests/warmMeshes.test.ts builds people in Node (no pictures) and fails when a new layout appears;
+`--write` brings the list up to date.
+
+Not in the list: hairGroom and lashes (Teddy brings them himself) and headHair (a material of its own for each head).
+Checked: the new test, type check of src; Low and Medium people need nothing beyond the list. Not yet run in the game.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01H4ZSJ4j84tMMvSqcPfh5KD
+---
+ src/characters/face/groom.ts           |  1 +
+ src/characters/heads/rocketbox.ts      |  2 +-
+ src/characters/index.ts                | 50 +++++------------------
+ src/characters/render/warmLayouts.json | 11 +++++
+ src/characters/render/warmMeshes.ts    | 56 ++++++++++++++++++++++++++
+ tests/warmMeshes.test.ts               | 19 +++++++++
+ tools/characters/lib/warmPeople.ts     | 33 +++++++++++++++
+ tools/characters/warmLayouts.ts        | 11 +++++
+ 8 files changed, 143 insertions(+), 40 deletions(-)
+ create mode 100644 src/characters/render/warmLayouts.json
+ create mode 100644 src/characters/render/warmMeshes.ts
+ create mode 100644 tests/warmMeshes.test.ts
+ create mode 100644 tools/characters/lib/warmPeople.ts
+ create mode 100644 tools/characters/warmLayouts.ts
+
+diff --git a/src/characters/face/groom.ts b/src/characters/face/groom.ts
+index dd28d4bd2..068e4e1aa 100644
+--- a/src/characters/face/groom.ts
++++ b/src/characters/face/groom.ts
+@@ -37,6 +37,7 @@ export interface GroomLook { colour: string; grey: number; gloss?: number; curly
+ const lookOf = (k: GroomLook): Look => ({ hair: new THREE.Vector3(...(natural(lin(k.colour)) as [number, number, number])), grey: k.grey, rough: 0.34 + 0.3 * (k.curly ?? 0), spec: 0.55 + 0.6 * (k.gloss ?? 0) });
+ let shared: HairNodeMaterial | null = null;
+ /** one for everybody's grown hair: colour, grey, gloss and curl come from the mesh (userData.look) */
++export const groomKind = () => (sheet ? material() : null); // (the warm-up's: its graph is built round the sheet, so not before that is in)
+ function material() {
+   if (shared) return shared;
+   const m = new HairNodeMaterial({ side: THREE.DoubleSide }), t = texture(sheet!, uv()), a = attribute('gm', 'vec4'); // gm: along the lock, over the scalp, the lock's own number, hairline weight
+diff --git a/src/characters/heads/rocketbox.ts b/src/characters/heads/rocketbox.ts
+index 12358bce6..7575f3d3a 100644
+--- a/src/characters/heads/rocketbox.ts
++++ b/src/characters/heads/rocketbox.ts
+@@ -947,7 +947,7 @@ export function setHeadColour(h: HeadAsset, t: THREE.Texture) {
+ }
+ const HEAD_MATS = new Map<string, SkinNodeMaterial>();
+ /** one for all heads of a kind (common, or photographed; with cards or without): each mesh brings its pictures and its person (userData). onBody: its bottom edge takes our neck's tone; spread: a pale photo on deep skin */
+-function headMaterial(h: HeadAsset, onBody: boolean, spread: boolean, bare = false) {
++export function headMaterial(h: Pick<HeadAsset, 'meta' | 'color' | 'normal' | 'opacity'>, onBody: boolean, spread: boolean, bare = false) {
+   const key = `${(h.meta as { packed?: boolean }).packed ? 'p' : 'r'}${h.opacity ? 1 : 0}${onBody ? 1 : 0}${spread ? 1 : 0}${bare ? 1 : 0}`, had = HEAD_MATS.get(key); if (had) return had;
+   const m = new SkinNodeMaterial({ side: typeof location !== 'undefined' && location.search.includes('rbfront') ? THREE.FrontSide : THREE.DoubleSide, roughness: 0.5 });
+   // ICT heads pack roughness (r), cavity (g) and skin weight (b) into the card texture's RGB on
+diff --git a/src/characters/index.ts b/src/characters/index.ts
+index 9e599aa07..7aea34937 100644
+--- a/src/characters/index.ts
++++ b/src/characters/index.ts
+@@ -9,13 +9,15 @@
+  * Extensions beyond the contract (all optional): factory.setGround(fn) for foot IK and footstep
+  * surfaces, Character.setHandTarget(), Character.stop(), Character.jointWorld().
+  */
+-import { ensureKits, loadGarment, loadGarmentData, readyGarmentData, setKitLoader } from './build/rbGarment';
++import { ensureKits, loadGarment, setKitLoader } from './build/rbGarment';
+ import { ktx2Loader, loadTexture } from '../render/Textures';
+ import { pickTier } from '../render/textureTiers';
+ import { setStrandLod } from './build/assemble';
+ import { setCardHair } from './build/hair';
+ import { NUM_JOINTS } from './rig';
+ import { mhHairFor, mhHairWarmMesh } from './build/mhHair';
++import { weaponMesh } from './build/weapons';
++import { warmMeshes } from './render/warmMeshes';
+ import { setMhHairLoader, NPC_MH_HAIR } from './build/hairMap';
+ import { setShadowWarmHook, shadowWarm } from './render/shadowWarm';
+ import { CROWD_KITS } from './wardrobe/kits';
+@@ -24,7 +26,7 @@ import { hairSheet, loadHairAtlas, setHairHashed, setHairLow } from './hair';
+ import { BodyModel } from './body/BodyModel';
+ import { AnimLibrary } from './anim/AnimLibrary';
+ import { registerAuthored } from './anim/authored';
+-import { Character, yieldTask, type CharacterDesc, type GroundFn } from './Character';
++import { Character, type CharacterDesc, type GroundFn } from './Character';
+ import { HEROES } from './heroes';
+ import { CrowdRenderer, type AgentView } from './crowd/CrowdRenderer';
+ import { charUniforms, setFabricMaps, setSkinMaps, hairStrandsReady } from './render/materials';
+@@ -71,8 +73,7 @@ export interface CharacterFactory {
+   readonly body: BodyModel;
+   readonly anims: AnimLibrary;
+   /**
+-   * Builds one of each material variant (generated pedestrian, Rocketbox lead with strand hair, ICT
+-   * lead, a Rocketbox and an ICT pool head, a weapon and a hand prop) into `group` so the caller can
++   * Puts one triangle for each material and vertex layout people are drawn with (render/warmMeshes.ts) into `group` so the caller can
+    * compile them (renderer.compileAsync) before they first appear. Resolves to a disposer.
+    */
+   warmup(group: THREE.Object3D): Promise<() => void>;
+@@ -450,43 +451,14 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
+     setGround(fn) { ground = fn; },
+     setShadowWarm(fn) { setShadowWarmHook(fn); },
+     async warmup(group) {
+-      // one of each material variant a session will meet, for the engine to compile off-scene
+-      const made: Character[] = [];
+-      // one spawn per task (each 120-600 ms on SwiftShader): back to back they made 1.2-1.9 s tasks under the castReady card
+-      const add = async (d: CharacterDesc) => { await yieldTask(); const c = (this as CharacterFactory).spawn(group, d); made.push(c); return c; };
+-      // the warm-up compiles programs: its heads and kits draw 1x1 placeholder maps (same graphs, so the same programs), not
+-      // the real 2048 ones: it uploaded 5 textures, 23.9 MB, for characters not in the scene (9.4 blocker, PERF bd78e2ce)
++      // one triangle for every material and layout people are drawn with (render/warmMeshes.ts), for the engine to compile off-scene. Nine whole
++      // people stood here: 6 to 9 s of building for these few programs. The maps are 1x1 (the real ones: 23.9 MB uploaded, 9.4 blocker, PERF bd78e2ce)
+       const PH = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1); PH.needsUpdate = true; PH.name = 'characters:warmup 1x1';
+-      const phHead = (a: HeadAsset | undefined) => a && { ...a, color: PH, normal: PH, opacity: a.opacity ? PH : null };
+-      // (kits: their geometry, loaded here if the crowd set lacks it; the maps a kit ships decide its program)
+-      const phKit = async (id: string | null | undefined) => {
+-        if (!id || opts.quality === 'low') return undefined;
+-        const g = readyGarmentData(id) ?? await loadGarmentData(base + 'rbg/', id).catch(() => undefined);
+-        const has = (k: string) => !!g && (!g.meta.maps || g.meta.maps.includes(k));
+-        return g && { ...g, maps: { c: PH, n: has('n') ? PH : null, r: has('r') ? PH : null } };
+-      };
+-      const leadOv = async (hero: string) => {
+-        const n = leadOf(hero), h = phHead(leadHeads.get(n)), kit = await phKit(HEROES[hero]?.().outfit.modelled?.id);
+-        // a lead whose head isn't loaded (heads load on demand) warms with our generated head: loading it here would upload it
+-        return { ...(h ? { rbHead: h, ourHair: !heads?.lead(leadHead(n))?.ownHair } : { rbHead: false }), ...(kit ? { rbGarment: kit } : {}) };
+-      };
+-      await add({ seed: 11 }); await add({ seed: 12, hero: 'char.teddy_arce', overrides: await leadOv('char.teddy_arce') }); await add({ seed: 13, hero: 'char.delphine_moore', overrides: await leadOv('char.delphine_moore') });
+-      if (heads) {
+-        for (const e of [heads.pool.find((h) => !h.id.startsWith('ict_')), heads.pool.find((h) => h.id.startsWith('ict_'))]) {
+-          if (!e) continue;
+-          try { const a = await heads.load(e.id); await add({ seed: 14, overrides: { rbHead: phHead(a), headTint: [1, 1, 1] } }); } catch (err) { console.warn('characters: warmup head', err); }
+-        }
+-      }
+-      const armed = await add({ seed: 15 }); armed.setWeapon('revolver'); armed.holdProp('cards');
+-      // and what perf's trace still linked at first sight: a combatant (the beat cop's uniform and hair), a cast member on a
+-      // modelled suit kit (otto_krause's mh_teddy_suit, and its card material), an interior occupant at LOD 0
+-      const patrol = await phKit('mh_uniform_patrol'); await add({ seed: 16, archetype: 'npc.beat_cop', overrides: patrol ? { rbGarment: patrol } : {} });
+-      const suit = await phKit('mh_teddy_suit'); if (suit) await add({ seed: 17, overrides: { rbGarment: suit } });
+-      await add({ seed: 18, archetype: 'npc.occupant.staff_nurse' });
++      const mine: THREE.Object3D[] = [...warmMeshes(PH, opts.quality === 'low'), weaponMesh('revolver')];
+       // the authored hair (hairMH): it loads on demand, so no warm ped has it, and its program and shadow linked in play
+-      const hair = NPC_MH_HAIR ? mhHairWarmMesh(PH, NUM_JOINTS) : null; if (hair) group.add(hair);
+-      made.forEach((c, i) => { c.object.position.set(i * 0.01, 0, 0); c.update(1 / 60); });
+-      return () => { hair?.removeFromParent(); for (const c of made) c.dispose(); };
++      if (NPC_MH_HAIR) mine.push(mhHairWarmMesh(PH, NUM_JOINTS));
++      group.add(...mine);
++      return () => { for (const o of mine) { o.removeFromParent(); if (o.name.startsWith('character:warm')) (o as THREE.Mesh).geometry.dispose(); } };
+     },
+     loadAmbientClips,
+     setClimate(c) { if (c.heat !== undefined) charUniforms.heat.value = c.heat; if (c.wetness !== undefined) charUniforms.wetness.value = c.wetness; },
+diff --git a/src/characters/render/warmLayouts.json b/src/characters/render/warmLayouts.json
+new file mode 100644
+index 000000000..40d5acd45
+--- /dev/null
++++ b/src/characters/render/warmLayouts.json
+@@ -0,0 +1,11 @@
++[
++{"kind":"body","bones":56,"attrs":[["position",3,0,0,30,0],["normal",3,0,3,30,0],["uv",2,0,6,30,0],["uv1",3,0,8,30,0],["skinIndex",4,1,0,4,1],["skinWeight",4,0,11,30,0],["cA",3,0,15,30,0],["cB",3,0,18,30,0],["m0",4,0,21,30,0],["m1",4,0,25,30,0],["slot",1,0,29,30,0]]},
++{"kind":"cloth 011","bones":56,"attrs":[["position",3,0,0,31,0],["normal",3,0,3,31,0],["uv",2,0,6,31,0],["skinIndex",4,1,0,4,1],["skinWeight",4,0,8,31,0],["gcol",4,0,12,31,0],["gpat",3,0,16,31,0],["gslot",1,0,19,31,0],["gfab",1,0,20,31,0],["gcrease",2,0,21,31,0],["gaxis",4,0,23,31,0],["tangent",4,0,27,31,0]]},
++{"kind":"cloth 111","bones":56,"attrs":[["position",3,0,0,31,0],["normal",3,0,3,31,0],["uv",2,0,6,31,0],["skinIndex",4,1,0,4,1],["skinWeight",4,0,8,31,0],["gcol",4,0,12,31,0],["gpat",3,0,16,31,0],["gslot",1,0,19,31,0],["gfab",1,0,20,31,0],["gcrease",2,0,21,31,0],["gaxis",4,0,23,31,0],["tangent",4,0,27,31,0]]},
++{"kind":"cloth 111","bones":68,"attrs":[["position",3,0,0,31,0],["normal",3,0,3,31,0],["uv",2,0,6,31,0],["skinIndex",4,1,0,4,1],["skinWeight",4,0,8,31,0],["gcol",4,0,12,31,0],["gpat",3,0,16,31,0],["gslot",1,0,19,31,0],["gfab",1,0,20,31,0],["gcrease",2,0,21,31,0],["gaxis",4,0,23,31,0],["tangent",4,0,27,31,0]]},
++{"kind":"groom","bones":56,"attrs":[["position",3,0,0,20,0],["normal",3,0,3,20,0],["uv",2,0,6,20,0],["gm",4,0,8,20,0],["tangent",4,0,12,20,0],["skinIndex",4,1,0,4,1],["skinWeight",4,0,16,20,0]]},
++{"kind":"hair","bones":56,"attrs":[["position",3,0,0,30,0],["normal",3,0,3,30,0],["uv",2,0,6,30,0],["skinIndex",4,1,0,4,1],["skinWeight",4,0,8,30,0],["cA",3,0,12,30,0],["cB",3,0,15,30,0],["m0",4,0,18,30,0],["m1",4,0,22,30,0],["tangent",4,0,26,30,0]]},
++{"kind":"hair","bones":56,"attrs":[["position",3,0,0,34,0],["normal",3,0,3,34,0],["uv",2,0,6,34,0],["uv1",3,0,8,34,0],["skinIndex",4,1,0,4,1],["skinWeight",4,0,11,34,0],["cA",3,0,15,34,0],["cB",3,0,18,34,0],["m0",4,0,21,34,0],["m1",4,0,25,34,0],["slot",1,0,29,34,0],["tangent",4,0,30,34,0]]},
++{"kind":"head 11100","bones":56,"attrs":[["hage",1,0,0,14,0],["hfade",1,0,1,14,0],["hedge",1,0,2,14,0],["position",3,1,0,6,0],["normal",3,1,3,6,0],["uv",2,0,3,14,0],["skinIndex",4,2,0,4,1],["skinWeight",4,0,5,14,0],["hkind",1,0,9,14,0],["tangent",4,0,10,14,0]]},
++{"kind":"head 11101","bones":56,"attrs":[["hage",1,0,0,15,0],["hfade",1,0,1,15,0],["hedge",1,0,2,15,0],["position",3,1,0,6,0],["normal",3,1,3,6,0],["uv",2,0,3,15,0],["skinIndex",4,2,0,4,1],["skinWeight",4,0,5,15,0],["hkind",1,0,9,15,0],["tangent",4,0,10,15,0],["hbare",1,0,14,15,0]]}
++]
+diff --git a/src/characters/render/warmMeshes.ts b/src/characters/render/warmMeshes.ts
+new file mode 100644
+index 000000000..d03223a30
+--- /dev/null
++++ b/src/characters/render/warmMeshes.ts
+@@ -0,0 +1,56 @@
++/**
++ * The warm-up's people, one triangle for each program: every kind of material a person can wear, on every vertex layout it is
++ * drawn with (warmLayouts.json). Nine whole people stood for them before: built, dressed and fitted in 6 to 9 s for 13 programs.
++ * The list is read off real people, not typed: tools/characters/warmLayouts.ts builds them (and says how many bones and which
++ * attributes each mesh has); tests/warmMeshes.test.ts fails when the code has moved on, and `--write` brings the list up to date.
++ */
++import * as THREE from 'three/webgpu';
++import { characterMaterial, hairMaterial } from './materials';
++import { headMaterial } from '../heads/rocketbox';
++import { garmentMaterial, type GarmentAsset } from '../build/rbGarment';
++import { groomKind } from '../face/groom';
++import LAYOUTS from './warmLayouts.json';
++
++/** an attribute: name, numbers a vertex, its buffer, where it starts there, that buffer's numbers a vertex, 1: whole numbers (Uint16) */
++export type Attr = [name: string, size: number, buffer: number, offset: number, stride: number, whole: 0 | 1];
++export interface Layout { kind: string; bones: number; attrs: Attr[] }
++
++/** every kind there is, by the name the list uses; null: cannot be drawn yet (its picture is not in) */
++export function warmKinds(px: THREE.Texture): Map<string, () => THREE.Material | null> {
++  const out = new Map<string, () => THREE.Material | null>([['body', characterMaterial], ['hair', () => hairMaterial()], ['groom', groomKind]]), bit = [0, 1];
++  for (const hung of bit) for (const n of bit) for (const r of bit) out.set(`cloth ${hung}${n}${r}`, () => garmentMaterial({ meta: { id: 'warmup', kind: 'mh' }, fab: [0], slot: [0], hung: hung ? [0] : undefined, maps: { c: px, n: n ? px : null, r: r ? px : null } } as unknown as GarmentAsset));
++  for (const p of bit) for (const o of bit) for (const b of bit) for (const s of bit) for (const a of bit) out.set(`head ${p}${o}${b}${s}${a}`, () => headMaterial({ meta: { packed: !!p }, color: px, normal: px, opacity: o ? px : null } as unknown as Parameters<typeof headMaterial>[0], !!b, !!s, !!a));
++  return out;
++}
++/** how a mesh is laid out, in the list's words */
++export function layoutOf(kind: string, m: THREE.Mesh): Layout {
++  const bufs: unknown[] = [];
++  return { kind, bones: (m as THREE.SkinnedMesh).skeleton?.bones.length ?? 0, attrs: Object.entries(m.geometry.attributes).map(([k, a]) => {
++    const i = a as THREE.InterleavedBufferAttribute, b = i.data ?? a; if (!bufs.includes(b)) bufs.push(b);
++    return [k, a.itemSize, bufs.indexOf(b), i.offset ?? 0, i.data?.stride ?? a.itemSize, (a.array as unknown) instanceof Uint16Array ? 1 : 0];
++  }) };
++}
++/** one triangle with that layout */
++export function layoutTriangle(l: Layout): THREE.BufferGeometry {
++  const g = new THREE.BufferGeometry(), bufs = new Map<number, THREE.InterleavedBuffer>();
++  for (const [name, size, buffer, offset, stride, whole] of l.attrs) {
++    if (stride === size && !offset) { g.setAttribute(name, new THREE.BufferAttribute(whole ? new Uint16Array(3 * size) : new Float32Array(3 * size), size)); continue; }
++    let b = bufs.get(buffer); if (!b) bufs.set(buffer, b = new THREE.InterleavedBuffer(whole ? new Uint16Array(3 * stride) : new Float32Array(3 * stride), stride));
++    g.setAttribute(name, new THREE.InterleavedBufferAttribute(b, size, offset));
++  }
++  const p = g.getAttribute('position'), n = g.getAttribute('normal'), w = g.getAttribute('skinWeight'), t = g.getAttribute('tangent');
++  p.setXYZ(1, 0.01, 0, 0); p.setXYZ(2, 0, 0.01, 0); for (let i = 0; i < 3; i++) { n?.setXYZ(i, 0, 0, 1); w?.setX(i, 1); if (t) { t.setX(i, 1); t.setW(i, 1); } }
++  g.setIndex([0, 1, 2]); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 0.02); return g;
++}
++/** the triangles; px: a 1x1 picture for every map (same graph, same program); low: Low dresses people in our own pieces, no kits and no photographed heads */
++export function warmMeshes(px: THREE.Texture, low = false, layouts = LAYOUTS as unknown as Layout[]): THREE.SkinnedMesh[] {
++  const kinds = warmKinds(px), skeletons = new Map<number, THREE.Skeleton>(), out: THREE.SkinnedMesh[] = [];
++  for (const l of layouts) {
++    if (low && !/^(body|hair)$/.test(l.kind)) continue;
++    const mat = kinds.get(l.kind)?.(); if (!mat) continue;
++    let sk = skeletons.get(l.bones); if (!sk) skeletons.set(l.bones, sk = new THREE.Skeleton(Array.from({ length: l.bones }, () => new THREE.Bone())));
++    const m = new THREE.SkinnedMesh(layoutTriangle(l), mat); m.bind(sk, new THREE.Matrix4()); m.name = `character:warm ${l.kind}`; m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.userData.maps = { c: px, n: px, r: px, o: px };
++    out.push(m);
++  }
++  return out;
++}
+diff --git a/tests/warmMeshes.test.ts b/tests/warmMeshes.test.ts
+new file mode 100644
+index 000000000..3400b6ec9
+--- /dev/null
++++ b/tests/warmMeshes.test.ts
+@@ -0,0 +1,19 @@
++/** The warm-up's triangles stand for real people: every material on every layout people are drawn with (render/warmMeshes.ts). */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import * as THREE from 'three/webgpu';
++import LIST from '../src/characters/render/warmLayouts.json';
++import { layoutOf, layoutTriangle, warmMeshes, type Layout } from '../src/characters/render/warmMeshes';
++import { peopleLayouts } from '../tools/characters/lib/warmPeople';
++
++const list = LIST as unknown as Layout[], text = (l: Layout) => JSON.stringify(l);
++test('a triangle has the layout it was asked for', () => { for (const l of list) { const m = new THREE.SkinnedMesh(layoutTriangle(l)); m.bind(new THREE.Skeleton(Array.from({ length: l.bones }, () => new THREE.Bone())), new THREE.Matrix4()); assert.equal(text(layoutOf(l.kind, m)), text(l)); } });
++test('people wear nothing the list does not have (else: npx tsx tools/characters/warmLayouts.ts --write)', async () => {
++  const { layouts } = await peopleLayouts(12, 9), had = new Set(list.map(text)); assert.ok(layouts.length >= 6, `${layouts.length} kinds met`);
++  for (const l of layouts) assert.ok(had.has(text(l)), `new: ${l.kind}, ${l.bones} bones, ${l.attrs.map((a) => a[0]).join(' ')}`);
++});
++test('each is one small skinned mesh with a material', () => {
++  const px = new THREE.DataTexture(new Uint8Array(4), 1, 1), l = warmMeshes(px); assert.ok(l.length >= list.length - 1); // (grown hair waits for its sheet)
++  for (const m of l) { assert.equal(m.geometry.index!.count, 3); assert.ok(m.material); assert.ok(m.castShadow); }
++});
++test.after(() => setTimeout(() => process.exit(), 50)); // (the factory's timers)
+diff --git a/tools/characters/lib/warmPeople.ts b/tools/characters/lib/warmPeople.ts
+new file mode 100644
+index 000000000..2ab94a9e4
+--- /dev/null
++++ b/tools/characters/lib/warmPeople.ts
+@@ -0,0 +1,33 @@
++/**
++ * Real people built in Node (no browser, no pictures: every image is 1x1), to read off which material meets which vertex layout.
++ * Nobody here is drawn; tools/characters/warmLayouts.ts and tests/warmMeshes.test.ts use it.
++ */
++import fs from 'node:fs';
++import path from 'node:path';
++import * as THREE from 'three/webgpu';
++import { layoutOf, warmKinds, type Layout } from '../../../src/characters/render/warmMeshes';
++
++const root = path.resolve(import.meta.dirname, '../../..'), G = globalThis as Record<string, any>;
++function standIns() {
++  G.fetch = async (u: unknown) => { const f = path.join(root, 'public', String(u).split('?')[0]); return fs.existsSync(f) ? new Response(fs.readFileSync(f)) : new Response('', { status: 404 }); };
++  const ctx = new Proxy({}, { get: (_t, k) => (k === 'getImageData' || k === 'createImageData' ? (a: number, b: number, c = 1, d = 1) => ({ data: new Uint8ClampedArray((k === 'getImageData' ? c * d : a * b) * 4) }) : k === 'measureText' ? () => ({ width: 1 }) : /create.*Gradient/.test(String(k)) ? () => ({ addColorStop() {} }) : () => undefined), set: () => true });
++  class Img { width = 1; height = 1; private l: Record<string, (() => void) | undefined> = {}; addEventListener(k: string, f: () => void) { this.l[k] = f; } removeEventListener() {} set src(_: string) { setTimeout(() => this.l.load?.call(this), 0); } }
++  const el = (_: string, n = _) => (n === 'img' ? new Img() : { width: 1, height: 1, style: {}, getContext: () => ctx });
++  G.Image = Img; G.document = { createElement: el, createElementNS: el }; G.OffscreenCanvas = class { width = 1; height = 1; getContext() { return ctx; } }; G.createImageBitmap = async () => ({ width: 1, height: 1, close() {} });
++}
++/** what is drawn on `peds` passers-by, two leads, every `every`th of the named cast, a policeman and a nurse, in High's detail; others: meshes of no kind in the list, by name */
++export async function peopleLayouts(peds: number, every = 1, quality = 'high'): Promise<{ layouts: Layout[]; others: Set<string> }> {
++  standIns(); const { createCharacterFactory } = await import('../../../src/characters/index');
++  const px = new THREE.DataTexture(new Uint8Array(4), 1, 1), f = await createCharacterFactory({ quality, baseUrl: '/' } as never), kinds = warmKinds(px), had = new Map<THREE.Material, string>();
++  const name = () => { for (const [k, make] of kinds) { const m = make(); if (m && !had.has(m)) had.set(m, k); } }; name(); // before anybody: the people then wear these very materials
++  const seen = new Map<string, Layout>(), others = new Set<string>();
++  const meet = async (d: Record<string, unknown>) => { const g = new THREE.Group(), c = await f.spawnAsync(g, d as never); name(); g.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !(m as unknown as THREE.SkinnedMesh).isSkinnedMesh) return; const k = had.get(m.material as THREE.Material); if (!k) { others.add(m.name); return; } const l = layoutOf(k, m); seen.set(JSON.stringify(l), l); }); c.dispose(); };
++  for (const hero of ['char.teddy_arce', 'char.delphine_moore']) { await f.ensureCastHeads?.([hero]); await meet({ seed: 74, hero }); }
++  // everyone on narrative's sheets, one of each head they wear: photographed or built, with cards, on dark skin...
++  const read = (n: string) => JSON.parse(fs.readFileSync(path.join(root, 'content', n), 'utf8')), rows = [...fs.readdirSync(path.join(root, 'content/cast')).filter((n) => n.endsWith('.json')).flatMap((n) => read(`cast/${n}`)), ...['cast_service.json', 'cast_side.json'].flatMap((n) => read(n).characters ?? [])] as { id: string }[];
++  await f.registerCast(rows as never);
++  for (const [i, r] of rows.entries()) if (i % every === 0) { await f.ensureCastHeads?.([r.id]); await meet({ seed: 20 + i, hero: r.id }); }
++  await meet({ seed: 16, archetype: 'npc.beat_cop' }); await meet({ seed: 18, archetype: 'npc.occupant.staff_nurse' });
++  for (let i = 0; i < peds; i++) await meet({ seed: 1000 + i * 37 });
++  return { layouts: [...seen.values()].sort((a, b) => (JSON.stringify(a) < JSON.stringify(b) ? -1 : 1)), others };
++}
+diff --git a/tools/characters/warmLayouts.ts b/tools/characters/warmLayouts.ts
+new file mode 100644
+index 000000000..7e7928865
+--- /dev/null
++++ b/tools/characters/warmLayouts.ts
+@@ -0,0 +1,11 @@
++/**
++ * The warm-up's list (src/characters/render/warmLayouts.json) read off real people: the whole named cast and 60 passers-by.
++ *   npx tsx tools/characters/warmLayouts.ts [--write]
++ */
++import fs from 'node:fs';
++import { peopleLayouts } from './lib/warmPeople';
++
++const { layouts, others } = await peopleLayouts(60), file = new URL('../../src/characters/render/warmLayouts.json', import.meta.url);
++for (const l of layouts) console.log(l.kind, `${l.bones} bones,`, l.attrs.map((a) => a[0]).join(' ')); console.log('not in the list (their own builders, or a material of each person):', [...others].join(', '));
++if (process.argv.includes('--write')) fs.writeFileSync(file, `[\n${layouts.map((l) => JSON.stringify(l)).join(',\n')}\n]\n`);
++process.exit(0); // (the factory's timers)
+-- 
+2.43.0
+
