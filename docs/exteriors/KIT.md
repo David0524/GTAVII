@@ -64,6 +64,8 @@ To change a card, change the JSON and run the tool; do not edit the sheet or `wi
 **A room built into the front** (a lobby, a dressed window) shows through at any distance if its pane's red is raised by 2: `k.rgb = t.shopRGB(...); k.rgb[0] += 2`.
 Other clear panes fade to the stocked room between 32 and 45 m, because interiors' rooms are not there yet.
 
+- **Shop windows follow the trade.** A bay nobody names (no door, no index, no `shopKind`, `trade` or `dress`) gets a trade without food, never its neighbor's display.
+  Give a real food shop its kind, or it won't show food. `floor(seed * 8)` is the display's version, another for each shop of a kind along a front.
 - **A door with a room behind it needs free depth.** The player collides with the map's own wall, not with your front. Where your 1974 front
   stands off the map's line, the old wall can stay behind the door. `tests/exteriorsDoorDepth.test.ts` looks 2 m in behind every such door; a story room's
   stretch is left out by `npx tsx tools/interiors/bakeCuts.ts` (run it again when a front or room moves).
@@ -121,3 +123,8 @@ of it stays on `SHADOW_ONLY_LAYER`.
 
 1000 a bulb that chases (uv.x = its place in the row) · 2000 a neon tube, gray glass by day · 3000 a sign that blacks out · 4000 a panel of bulbs with a rolling picture ·
 5000 one of two drawings lit by turns (uv.x 0 or 1) · 6000 a tube whose transformer is failing · 7000 the painted letter behind it. Take the next free thousand and add it here.
+
+## Heights of the map
+
+`npx tsx tools/exteriors/mapHeights.ts` sets the 1974 height and storeys of a building in the finished map (far version, collision, minimap) and in the interiors' index.
+Add your building with its source to the table there. It never changes an outline and never takes a building away.
