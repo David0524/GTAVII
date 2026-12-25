@@ -267,7 +267,10 @@ async function main() {
   // vegetation 3: the parks' acorn globes join the field (kind 2, dim and warm), after the street lamps so lamp ids
   // (lampSpots' exclusion) are unchanged; Parks or vegetation's ParkDressing draws the fixtures themselves
   const parkLamps: Lamp[] = await fetch(base + 'parks.json').then((r) => r.json()).then((d: { lamps?: number[][] }) => (d.lamps ?? []).map(([x, z], i) => ({ x, y: heightAt(x, z) + CURB_HEIGHT + 3.85, z, ax: 0, az: 0, kind: 2 as const, jitter: ((i * 2654435761) >>> 0) / 4294967296 }))).catch(() => []);
-  const outdoorLamps: Lamp[] = [...streetLights.userData.lamps, ...parkLamps];
+  // lamps over a door that light who stands under them, where a scene of the story needs it: the painted glow on wall and walk (exteriors 2) lights nobody.
+  // Hotel Pennsylvania, staff entrance on W 33rd: Claudette gets her turn there (M6)
+  const doorLamps: Lamp[] = [[-576.3, -815.3, 3.2]].map(([x, z, up]) => ({ x, y: heightAt(x, z) + CURB_HEIGHT + up, z, ax: 0, az: 0, kind: 2 as const, jitter: 0.5 }));
+  const outdoorLamps: Lamp[] = [...streetLights.userData.lamps, ...parkLamps, ...doorLamps];
   setLampGrid(buildLampGrid(outdoorLamps));
   // round 2: a few real spots on the nearest lamps so actors and cars catch lamp light (crossfaded out of the field)
   // area power (M15, M18): lamps, windows, signs, signals and rooms of a zone; rooms and signals hear of it when they are there
