@@ -1,0 +1,349 @@
+From fec66439da149972162d2196fb74982e9d378e07 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 23:16:59 +0000
+Subject: [PATCH 2/2] Haze, cloud, lamp and wetness values shared once a frame;
+ position tables sent only when they change
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01H4ZSJ52TcBDp8z541BmvaN
+---
+ src/main.ts                  |  3 +++
+ src/render/GroundMaterial.ts |  2 +-
+ src/render/cloudShade.ts     | 11 ++++++-----
+ src/render/flash.ts          |  7 ++++---
+ src/render/haze.ts           |  5 +++--
+ src/render/lampLight.ts      |  6 +++---
+ src/render/stillTables.ts    | 22 ++++++++++++++++++++++
+ src/render/streetGlow.ts     |  5 +++--
+ src/render/wetness.ts        | 19 ++++++++++---------
+ src/vegetation/TreeKit.ts    |  2 +-
+ src/vegetation/wet.ts        |  5 +++--
+ src/world/SignalHeads.ts     |  2 +-
+ src/world/StreetLights.ts    |  2 +-
+ tests/stillTables.test.ts    | 22 ++++++++++++++++++++++
+ 14 files changed, 83 insertions(+), 30 deletions(-)
+ create mode 100644 src/render/stillTables.ts
+ create mode 100644 tests/stillTables.test.ts
+
+diff --git a/src/main.ts b/src/main.ts
+index 0d13430f2..a7f9e0ad1 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -18,6 +18,7 @@ import { pictureOut } from './ui/screens/PictureOut';
+ import { frameBudget, installAsyncLinks } from './render/asyncLinks';
+ import { installShadowDepthOnly, shadowDepthOnlyStats } from './render/shadowDepthOnly';
+ import { installNodeBuildStats } from './render/nodeBuildStats';
++import { installStillTables } from './render/stillTables';
+ import { PRESETS } from './engine/quality';
+ import { adapterFacts, benchVerdict, cacheKey, loadVerdict, median, pickTier, saveVerdict, SCALED_RES, to1080, ultraGates } from './engine/tier';
+ import { World } from './world/World';
+@@ -192,6 +193,7 @@ async function main() {
+   const links = installAsyncLinks(renderer, linkMode === '0' ? 'off' : 'scoped');
+   // opaque materials draw depth-only shadow programs (vehicles 9bc7a67e6, renderer-wide; ?shadowcolor: three's own)
+   installShadowDepthOnly(renderer);
++  const still = params.get('stilltables') !== '0' ? installStillTables(renderer) : null; // unchanged position tables are not sent again
+   const nodeBuilds = installNodeBuildStats(renderer);
+   const frameState = frameStateGuard(renderer);
+   // the Ultra ladder has its own rungs in front, so its remembered levels live under their own key (u1)
+@@ -1273,6 +1275,7 @@ async function main() {
+   };
+   Object.assign(debug, { weather, worldClock, setTime, wetMap, rain, shelter, streetGlow, steam, atmosphere, storm, windblown, cloudSlide: cloudSlide.value }); // boards switch the hour and the weather in one page
+   (window as unknown as { __T74: typeof debug }).__T74 = debug;
++  Object.assign(debug, { still });
+   // fixed-frame A/B boards: freeze the sim (agents hold their poses) and the film grain's per-frame pattern
+   (debug as Record<string, unknown>).gi = gi; (debug as Record<string, unknown>).contact = contact; (debug as Record<string, unknown>).freeze = (on = true) => { simPaused = on; try { postfx?.setFilm({ grain: on ? 0 : 1 }); } catch { /* postfx not built yet */ } };
+   // frame-loop errors caught per system (FrameGuard): a system that threw keeps the rest of the frame running, so the
+diff --git a/src/render/GroundMaterial.ts b/src/render/GroundMaterial.ts
+index 8575e693d..30fc9ecbe 100644
+--- a/src/render/GroundMaterial.ts
++++ b/src/render/GroundMaterial.ts
+@@ -9,7 +9,7 @@
+  */
+ /* eslint-disable @typescript-eslint/no-explicit-any */
+ import * as THREE from 'three/webgpu';
+-import { attribute, positionWorld, vec3, vec2, float, floor, fract, cos, sin, smoothstep, mix, select, step, normalWorld, cameraPosition, Fn, If, hash, fwidth, min, abs, max, clamp, normalize, transformNormalToView, normalView, uniform, output, vec4, specularColor, specularColorBlended, specularF90 } from 'three/tsl';
++import { attribute, positionWorld, vec3, vec2, float, floor, fract, cos, sin, smoothstep, mix, select, step, normalWorld, cameraPosition, Fn, If, hash, fwidth, min, abs, max, clamp, normalize, transformNormalToView, normalView, output, vec4, specularColor, specularColorBlended, specularF90 } from 'three/tsl';
+ import { ASPHALT_OPEN, ASPHALT_TIGHT, BLOCK, CONCRETE, FEATURES, LAYER_TILE, NOISE, groundDetail } from './groundDetail';
+ import { CURB_TOP } from '../world/streets/dressing';
+ import { FILM_MASK } from './WetReflections';
+diff --git a/src/render/cloudShade.ts b/src/render/cloudShade.ts
+index 1340e0680..b523a4ea7 100644
+--- a/src/render/cloudShade.ts
++++ b/src/render/cloudShade.ts
+@@ -2,15 +2,16 @@
+  *  sun lights gets it (streets, walls, people, cars) with no pass and no texture. No clouds: one compare. */
+ /* eslint-disable @typescript-eslint/no-explicit-any */
+ import * as THREE from 'three/webgpu';
+-import { Fn, If, cameraPosition, clamp, dot, float, max, min, mix, mx_noise_float, positionWorld, sin, smoothstep, uniform, vec2, vec3, vec4 } from 'three/tsl';
++import { Fn, If, cameraPosition, clamp, dot, float, max, min, mix, mx_noise_float, positionWorld, sin, smoothstep, vec2, vec3, vec4 } from 'three/tsl';
++import { frameUniform } from './frameUniform';
+ import { flashLight } from './flash';
+ import { CLOUD_SHADE, type Clouds } from '../world/air';
+ 
+ /** how far the clouds have drifted (m): a rig may move it */
+-export const slide = uniform(new THREE.Vector2());
+-const light = uniform(new THREE.Color()), depth = uniform(0), edge = uniform(0), slant = uniform(new THREE.Vector2());
++export const slide = frameUniform(new THREE.Vector2());
++const light = frameUniform(new THREE.Color()), depth = frameUniform(0), edge = frameUniform(0), slant = frameUniform(new THREE.Vector2());
+ /** how wide an edge is in the pattern: a cumulus' passes in about three seconds, thin high cloud has hardly any */
+-const soft = uniform(0.16);
++const soft = frameUniform(0.16);
+ /** the pattern, about -1..1, patches 100 to 500 m across: folded sines, so that the CPU gets the same number as the GPU */
+ const cover = (px: any, py: any, s: (v: any) => any): any => {
+   const cpu = typeof px === 'number', add = (...v: any[]): any => v.reduce((a, b) => (cpu ? a + b : a.add(b))), mul = (a: any, b: any): any => (cpu ? a * b : a.mul(b));
+@@ -21,7 +22,7 @@ const cover = (px: any, py: any, s: (v: any) => any): any => {
+ };
+ /** where the pattern passes `share` of the ground (its quantiles, measured) */
+ const edgeFor = (share: number) => 0.094 - (share - 0.38) * 0.92 - soft.value / 2;
+-const sunAt = uniform(new THREE.Vector3(0, 1, 0)), DECK = 900;
++const sunAt = frameUniform(new THREE.Vector3(0, 1, 0)), DECK = 900;
+ /** The clouds of this same pattern as they stand in the sky round the sun, seen from the camera along `d`: when the street goes dark, this is
+  *  what slid over the sun. x how much of the sky behind they hide, y what light comes through, z how much sun disc is left, w their relief.
+  *  They fade into the photographed sky some 25 degrees away from the sun. */
+diff --git a/src/render/flash.ts b/src/render/flash.ts
+index 525e62cce..2e4ca751b 100644
+--- a/src/render/flash.ts
++++ b/src/render/flash.ts
+@@ -1,10 +1,11 @@
+ /** Lightning's uniforms, on their own so that the sky, the sun light and the haze can use them (render/Lightning.ts drives them) */
+ /* eslint-disable @typescript-eslint/no-explicit-any */
+ import * as THREE from 'three/webgpu';
+-import { dot, max, uniform, vec3 } from 'three/tsl';
++import { dot, max, vec3 } from 'three/tsl';
++import { frameUniform } from './frameUniform';
+ 
+ /** onto the street's direct light, linear */
+-export const flashLight = uniform(new THREE.Color(0, 0, 0));
+-export const skyK = uniform(0), flashAtSky = uniform(new THREE.Vector3(0, 0.2, 1));
++export const flashLight = frameUniform(new THREE.Color(0, 0, 0));
++export const skyK = frameUniform(0), flashAtSky = frameUniform(new THREE.Vector3(0, 0.2, 1));
+ /** the sky's part along `d`; `L` is the luminance of the cloud there, so its relief stays */
+ export const flashSky = (d: any, L: any): any => vec3(0.78, 0.86, 1).mul(skyK as any).mul(max(dot(d, flashAtSky as any), 0).pow(14).mul(2).add(0.12)).mul(L);
+diff --git a/src/render/haze.ts b/src/render/haze.ts
+index f3bd89063..db1e89d3d 100644
+--- a/src/render/haze.ts
++++ b/src/render/haze.ts
+@@ -10,9 +10,10 @@
+ import * as THREE from 'three/webgpu';
+ import { flashLight } from './flash';
+ import { FOG_PARKS } from '../world/air';
+-import { Fn, If, abs, cameraPosition, cameraWorldMatrix, dot, float, fog, max, min, mix, mx_noise_float, normalize, positionView, select, smoothstep, uniform, vec3, vec4 } from 'three/tsl';
++import { Fn, If, abs, cameraPosition, cameraWorldMatrix, dot, float, fog, max, min, mix, mx_noise_float, normalize, positionView, select, smoothstep, vec3, vec4 } from 'three/tsl';
++import { frameUniform } from './frameUniform';
+ 
+-const color = uniform(new THREE.Color()), thick = uniform(2.2e-4), sun = uniform(new THREE.Vector3(1, 0, 0)), away = uniform(new THREE.Color(1, 1, 1)), toward = uniform(new THREE.Color(1, 1, 1)), aloft = uniform(1), shaded = uniform(0), mist = uniform(0), floor = uniform(0), parkK = uniform(0), eyeUp = uniform(1.7), parkBox = uniform(new THREE.Vector4(0, -269, 126, -47)), time = uniform(0);
++const color = frameUniform(new THREE.Color()), thick = frameUniform(2.2e-4), sun = frameUniform(new THREE.Vector3(1, 0, 0)), away = frameUniform(new THREE.Color(1, 1, 1)), toward = frameUniform(new THREE.Color(1, 1, 1)), aloft = frameUniform(1), shaded = frameUniform(0), mist = frameUniform(0), floor = frameUniform(0), parkK = frameUniform(0), eyeUp = frameUniform(1.7), parkBox = frameUniform(new THREE.Vector4(0, -269, 126, -47)), time = frameUniform(0);
+ /** the haze thins to 1/e of its street part over this height, metres */
+ const FALL = 50;
+ /** what stays of it far above the roofs */
+diff --git a/src/render/lampLight.ts b/src/render/lampLight.ts
+index e76b42e3a..2b61bf2e4 100644
+--- a/src/render/lampLight.ts
++++ b/src/render/lampLight.ts
+@@ -13,7 +13,7 @@
+  * with the same per-fixture jitter as its lens. Cost: 9 texel fetches per fragment, whatever the lamp count.
+  */
+ import * as THREE from 'three/webgpu';
+-import { Fn, If, clamp, dot, float, floor, max, mix, normalWorld, positionWorld, smoothstep, sqrt, step, textureLoad, vec2, vec3, ivec2, normalize, uniform } from 'three/tsl';
++import { Fn, If, clamp, dot, float, floor, max, mix, normalWorld, positionWorld, smoothstep, sqrt, step, textureLoad, vec2, vec3, ivec2, normalize } from 'three/tsl';
+ import { INCANDESCENT_GAIN, INCANDESCENT_RANGE, LAMP_RANGE, LAMP_ROW, LAMP_SLOTS, type LampGrid } from '../world/lampField';
+ import { frameUniform } from './frameUniform';
+ 
+@@ -33,8 +33,8 @@ export const lampUniforms = {
+   /** 1 on, 0 skips the whole field (a coherent branch, so the texel fetches really go): ?bench=1's ablation */
+   enabled: frameUniform(1),
+   /** lamps that hold a real SpotLight (lampSpots.ts), -1 empty, and how far each is faded out of the field */
+-  exclId: [uniform(new THREE.Vector4(-1, -1, -1, -1)), uniform(new THREE.Vector4(-1, -1, -1, -1))],
+-  exclFade: [uniform(new THREE.Vector4(0, 0, 0, 0)), uniform(new THREE.Vector4(0, 0, 0, 0))],
++  exclId: [frameUniform(new THREE.Vector4(-1, -1, -1, -1)), frameUniform(new THREE.Vector4(-1, -1, -1, -1))],
++  exclFade: [frameUniform(new THREE.Vector4(0, 0, 0, 0)), frameUniform(new THREE.Vector4(0, 0, 0, 0))],
+ };
+ 
+ type N = any; // eslint-disable-line @typescript-eslint/no-explicit-any
+diff --git a/src/render/stillTables.ts b/src/render/stillTables.ts
+new file mode 100644
+index 000000000..ab1d86234
+--- /dev/null
++++ b/src/render/stillTables.ts
+@@ -0,0 +1,22 @@
++/**
++ * Instance data that did not change is not sent again. three uploads every attribute marked DynamicDrawUsage at every draw,
++ * whatever its version: lamps, signals, poles, benches and plants stand still, and on Low they were most of the 814 KB a
++ * frame that went up (12-24). Here an attribute goes up when its version moved, which is what `needsUpdate = true` says.
++ * Whoever writes into an attribute's array must set it, as three asks anyway. ?stilltables=0 sends everything again.
++ */
++/* eslint-disable @typescript-eslint/no-explicit-any */
++type Any = any;
++const DYNAMIC = 35048;
++export interface StillTables { on: boolean; stats: { kept: number }; off(): void }
++
++export function installStillTables(renderer: Any): StillTables {
++  const at = renderer._attributes, S: StillTables = { on: true, stats: { kept: 0 }, off: () => undefined };
++  if (typeof at?.update !== 'function' || typeof at.has !== 'function') return { ...S, on: false };
++  const send = at.update;
++  at.update = function (a: Any, type: Any) {
++    if (S.on && a.usage === DYNAMIC) { const q = a.isInterleavedBufferAttribute ? a.data : a, d = this.has(q) ? this.get(q) : undefined; if (d !== undefined && d.version !== undefined && d.version >= q.version) { S.stats.kept++; return; } }
++    return send.call(this, a, type);
++  };
++  S.off = () => { at.update = send; };
++  return S;
++}
+diff --git a/src/render/streetGlow.ts b/src/render/streetGlow.ts
+index 8045fa10a..a409dc268 100644
+--- a/src/render/streetGlow.ts
++++ b/src/render/streetGlow.ts
+@@ -6,7 +6,8 @@
+  */
+ /* eslint-disable @typescript-eslint/no-explicit-any */
+ import * as THREE from 'three/webgpu';
+-import { Fn, If, Loop, abs, dot, float, int, max, smoothstep, step, uniform, uniformArray, vec2, vec3, vec4 } from 'three/tsl';
++import { Fn, If, Loop, abs, dot, float, int, max, smoothstep, step, uniformArray, vec2, vec3, vec4 } from 'three/tsl';
++import { frameUniform } from './frameUniform';
+ import type { PlannedSign } from '../world/storefrontText';
+ import type { Lamp } from '../world/lampField';
+ import { MERCURY_RGB, SODIUM_RGB } from './lampLight';
+@@ -15,7 +16,7 @@ const SHOPS = 20, LAMPS = 8, REACH = 48;
+ const arr = (n: number) => Array.from({ length: n }, () => new THREE.Vector4());
+ const shopAt = arr(SHOPS), shopN = arr(SHOPS), shopSign = arr(SHOPS), lampAt = arr(LAMPS), lampCol = arr(LAMPS);
+ const U = { at: uniformArray(shopAt, 'vec4'), n: uniformArray(shopN, 'vec4'), sign: uniformArray(shopSign, 'vec4'), lamp: uniformArray(lampAt, 'vec4'), lampC: uniformArray(lampCol, 'vec4') } as any;
+-const shops = uniform(0, 'int'), lamps = uniform(0, 'int'), window = uniform(new THREE.Color(0, 0, 0));
++const shops = frameUniform(0, 'int'), lamps = frameUniform(0, 'int'), window = frameUniform(new THREE.Color(0, 0, 0));
+ 
+ /** what a ray from P (world) along R sees of them: rgb light, a how much of the way it is a shop front rather than sky */
+ export const offscreenGlow = Fn(([P, R]: any[]) => {
+diff --git a/src/render/wetness.ts b/src/render/wetness.ts
+index 6ba838ded..1320a595d 100644
+--- a/src/render/wetness.ts
++++ b/src/render/wetness.ts
+@@ -11,7 +11,8 @@
+ import { FIELDS, ISLANDS } from '../world/streets/roadFields';
+ import { islandDistance } from '../world/streets/islands';
+ import * as THREE from 'three/webgpu';
+-import { Fn, If, abs, cameraPosition, clamp, dot, float, floor, fract, hash, max, mix, normalize, positionWorld, pow, select, smoothstep, step, texture, uniform, vec2, vec3, vec4 } from 'three/tsl';
++import { Fn, If, abs, cameraPosition, clamp, dot, float, floor, fract, hash, max, mix, normalize, positionWorld, pow, select, smoothstep, step, texture, vec2, vec3, vec4 } from 'three/tsl';
++import { frameUniform } from './frameUniform';
+ import { heightAt, CURB_HEIGHT } from '../shared/terrain';
+ import type { StreetRec } from '../ui/Minimap';
+ import { shelterAt } from './RainShelter';
+@@ -27,21 +28,21 @@ blank.name = 'wetMap'; blank.minFilter = blank.magFilter = THREE.LinearFilter; b
+ 
+ export const wetU = {
+   /** 0 dry .. 1 soaked. Exactly 0 when the streets are dry: every wet path is skipped */
+-  wet: uniform(0),
+-  rain: uniform(0),
++  wet: frameUniform(0),
++  rain: frameUniform(0),
+   /** what soaking leaves of the dry reflectance: asphalt 8% -> 4%, concrete 30% -> 16% (real wet streets: about 4-5%, 15-18% by
+    *  baked lighting's figures, 23 Dec). A pale road under a lamp is the lamp. ?wetdark=asphalt,concrete to compare */
+-  dark: uniform(new THREE.Vector2(0.5, 0.55)),
++  dark: frameUniform(new THREE.Vector2(0.5, 0.55)),
+   /** seconds, wrapped (ripples, streaks) */
+-  time: uniform(0),
++  time: frameUniform(0),
+   /** 1 while the reflection pass runs (High, Ultra); 0: the ground adds a plain sky sheen instead (Low, Medium) */
+-  ssr: uniform(0),
++  ssr: frameUniform(0),
+   /** the sky at the horizon, scene-linear: what an off-screen reflection falls back to */
+-  sky: uniform(new THREE.Color(0.2, 0.2, 0.22)),
++  sky: frameUniform(new THREE.Color(0.2, 0.2, 0.22)),
+   /** world xz of the wet map's corner */
+-  origin: uniform(new THREE.Vector2(1e6, 1e6)),
++  origin: frameUniform(new THREE.Vector2(1e6, 1e6)),
+   /** height the map's G channel is relative to */
+-  baseY: uniform(0),
++  baseY: frameUniform(0),
+ };
+ /** The street map around the camera, wet or dry. r: kerb distance (encodeKerb), g: ground height - baseY, b: how far the nearest street
+  *  is turned from the grid (radians, -45..45 degrees), a: that street's lane width (m; the painted lanes start at the kerb), negative inside a crossing, where no lane runs on */
+diff --git a/src/vegetation/TreeKit.ts b/src/vegetation/TreeKit.ts
+index fcc02dcd3..22e2c7868 100644
+--- a/src/vegetation/TreeKit.ts
++++ b/src/vegetation/TreeKit.ts
+@@ -32,7 +32,7 @@ function abOpts(o: LodOpts, lod: string): LodOpts {
+ }
+ export const vegUniforms = {
+   time: frameUniform(0), wind: frameUniform(1),
+-  sunDir: frameUniform(new THREE.Vector3(0.3, 0.8, 0.2)), sunColor: frameUniform(new THREE.Color(1, 0.95, 0.85)), skyColor: uniform(new THREE.Color(0.6, 0.64, 0.77)),
++  sunDir: frameUniform(new THREE.Vector3(0.3, 0.8, 0.2)), sunColor: frameUniform(new THREE.Color(1, 0.95, 0.85)), skyColor: frameUniform(new THREE.Color(0.6, 0.64, 0.77)),
+   /** global foliage multiplier (grade hook; June 1974 summer green) */
+   leafTint: frameUniform(new THREE.Color(1, 1, 1)),
+   /** tone matches across LODs, measured with tools/vegetation/deltae.py (?lod1tone=r,g,b / ?imptone=r,g,b to tune) */
+diff --git a/src/vegetation/wet.ts b/src/vegetation/wet.ts
+index 02e3bc8ea..4389a2d71 100644
+--- a/src/vegetation/wet.ts
++++ b/src/vegetation/wet.ts
+@@ -8,14 +8,15 @@
+  * ?vegwet=0..1 holds a wetness (with rain, for boards).
+  */
+ import * as THREE from 'three/webgpu';
+-import { uniform, float, vec3, mix, smoothstep, mx_noise_float, positionWorld, dot, pow, max, positionView, normalize, abs, attribute, sin, fract, positionLocal, cameraPosition, uv, varying, cameraViewMatrix, vec4 } from 'three/tsl';
++import { float, vec3, mix, smoothstep, mx_noise_float, positionWorld, dot, pow, max, positionView, normalize, abs, attribute, sin, fract, positionLocal, cameraPosition, uv, varying, cameraViewMatrix, vec4 } from 'three/tsl';
++import { frameUniform } from '../render/frameUniform';
+ import { worldClock } from '../world/Clock';
+ import { heightAt, CURB_HEIGHT } from '../shared/terrain';
+ import { vegUniforms } from './TreeKit';
+ import type { QualityName } from '../render/textureTiers';
+ 
+ /* eslint-disable @typescript-eslint/no-explicit-any */
+-export const vegWet = { wet: uniform(0), rain: uniform(0) };
++export const vegWet = { wet: frameUniform(0), rain: frameUniform(0) };
+ let source: (() => { wet: number; rain: number }) | null = null;
+ export const setWetSource = (fn: typeof source) => { source = fn; };
+ type Floor = (m: any, o: { drink: number; gloss: number; mirror?: number }) => unknown;
+diff --git a/src/world/SignalHeads.ts b/src/world/SignalHeads.ts
+index 855410b2c..318669bed 100644
+--- a/src/world/SignalHeads.ts
++++ b/src/world/SignalHeads.ts
+@@ -12,7 +12,7 @@
+  * re-uploaded only when some state changed.
+  */
+ import * as THREE from 'three/webgpu';
+-import { attribute, vec3, float, select, uniform, fract, texture, uv } from 'three/tsl';
++import { attribute, vec3, float, select, fract, texture, uv } from 'three/tsl';
+ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+ import { heightAt, CURB_HEIGHT } from '../shared/terrain';
+ import type { SignalHead } from '../sim';
+diff --git a/src/world/StreetLights.ts b/src/world/StreetLights.ts
+index b6216d178..9fbd55a9f 100644
+--- a/src/world/StreetLights.ts
++++ b/src/world/StreetLights.ts
+@@ -14,7 +14,7 @@
+  * caster, plus one draw each for the bowls and the glare. Fixtures switch on in a wave at dusk (per-fixture jitter, shared with the field).
+  */
+ import * as THREE from 'three/webgpu';
+-import { attribute, cameraProjectionMatrix, cameraViewMatrix, exp, float, length, positionGeometry, smoothstep, uniform, uv, vec2, vec4, vec3, max, clamp } from 'three/tsl';
++import { attribute, cameraProjectionMatrix, cameraViewMatrix, exp, float, length, positionGeometry, smoothstep, uv, vec2, vec4, vec3, max, clamp } from 'three/tsl';
+ import type { StreetRec } from '../ui/Minimap';
+ import { heightAt, CURB_HEIGHT } from '../shared/terrain';
+ import { inModelled } from '../shared/geo';
+diff --git a/tests/stillTables.test.ts b/tests/stillTables.test.ts
+new file mode 100644
+index 000000000..224ebf81b
+--- /dev/null
++++ b/tests/stillTables.test.ts
+@@ -0,0 +1,22 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import * as THREE from 'three/webgpu';
++import { installStillTables } from '../src/render/stillTables';
++
++/* eslint-disable @typescript-eslint/no-explicit-any */
++/** What the graphics card holds must equal what three's own path (send at every draw) would have put there, at every draw. */
++test('a dynamic attribute goes up when it changed, when it is new or made afresh, and otherwise not', () => {
++  const gpu = new Map<any, Float32Array>(), data = new Map<any, any>(); let ups = 0;
++  const R: any = { _attributes: { has: (a: any) => data.has(a), get: (a: any) => data.get(a), update(a: any) { ups++; data.set(a, { version: a.version }); gpu.set(a, a.array.slice()); } } };
++  const S = installStillTables(R), at = new THREE.InstancedBufferAttribute(new Float32Array(32), 4).setUsage(THREE.DynamicDrawUsage) as THREE.InstancedBufferAttribute;
++  const draw = () => { R._attributes.update(at, 1); assert.deepEqual(gpu.get(at), at.array); };
++  let seed = 5, moved = 0, fresh = 0; const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
++  for (let f = 0; f < 500; f++) {
++    if (rnd() < 0.1) { moved++; at.setX(Math.floor(rnd() * 8), rnd()); at.needsUpdate = true; }
++    if (rnd() < 0.02) { fresh++; data.delete(at); gpu.delete(at); } // disposed: the next draw makes it again
++    draw(); if (rnd() < 0.5) draw();
++  }
++  assert.ok(ups <= moved + fresh + 1, `${ups} uploads for ${moved} changes and ${fresh} new buffers`);
++  const plain = new THREE.InstancedBufferAttribute(new Float32Array(4), 1); ups = 0; R._attributes.update(plain, 1); R._attributes.update(plain, 1); assert.equal(ups, 2, 'attributes three looks after itself are passed on');
++  S.off(); ups = 0; draw(); draw(); assert.equal(ups, 2, 'off: at every draw again');
++});
+-- 
+2.43.0
+
