@@ -1223,7 +1223,8 @@ export class Character {
     // ...and sitting back: moviegoers sit back in the seat, they don't perch on its front edge leaning forward (oversight,
     // board 96 side view). The hips go SIT_BACK behind the seat point (the seat back is 0.25 m behind it: the cinematics
     // contract, tests/seated.test.ts), the spine reclines against the back, the neck and head come back to upright
-    const px = pose.pelvis[0] + (this.restPelvis[0] - pose.pelvis[0]) * this.sitBlend, pz = pose.pelvis[2] + (this.restPelvis[2] - SIT_BACK - pose.pelvis[2]) * this.sitBlend;
+    const stout = 0.028 * Math.min(1, Math.max(0, (this.stoutness - 0.7) / 0.3)); // (a thick back meets it sooner)
+    const px = pose.pelvis[0] + (this.restPelvis[0] - pose.pelvis[0]) * this.sitBlend, pz = pose.pelvis[2] + (this.restPelvis[2] - SIT_BACK + stout - pose.pelvis[2]) * this.sitBlend;
     this.bones[JI.pelvis].position.set(px, pose.pelvis[1] + this.asm.lift * 0 + this.pelvisDrop + this.stepOff, pz);
     if (this.seat ? this.seatFrom : this.seatLast) this.seatRoot(px, pz); else if (this.seat) (this.seatLast ??= { p: new THREE.Vector3(), yaw: 0 }).p.copy(this.object.position), this.seatLast.yaw = this.yaw;
     this.object.updateMatrixWorld(true);
@@ -1473,6 +1474,7 @@ export class Character {
     rotateWorld(neck, _lq.setFromAxisAngle(axis, back * 0.6)); rotateWorld(head, _lq.setFromAxisAngle(axis, back * 0.4));
   }
 
+  private get stoutness() { return (this.appearance.body.macro as { weight?: number }).weight ?? 0.5; }
   private lookAtLayer(dt: number) {
     this.lookBlend += ((this.lookTarget ? 1 : 0) - this.lookBlend) * Math.min(1, dt * 4);
     if (this.lookBlend < 0.01 || !this.lookTarget) return;

@@ -57,26 +57,26 @@ export function cuffInSleeve(g: GarmentAsset, Q: Float32Array, J: Float32Array) 
 }
 
 const cut = new WeakMap<GarmentAsset, Uint32Array | null>();
-/** the triangles to draw without the trousers well under a jacket (5 cm in from its edges): what is not there cannot come through it. Once per kit */
+/** the triangles to draw without the trousers and the belt well under a jacket (3 cm in from its edges): what is not there cannot come through it. Once per kit */
 export function trousersUnderJacket(g: GarmentAsset, Q: Float32Array, J: Float32Array): Uint32Array | null {
   const had = cut.get(g); if (had !== undefined) return had; const { slot, idx } = g; if (OLD_HANG || !slot?.includes(3) || !slot.includes(2)) { cut.set(g, null); return null; }
   const n = slot.length, hip = (J[JI.thigh_l * 3 + 1] + J[JI.thigh_r * 3 + 1]) / 2; let hem = Infinity; for (let v = 0; v < n; v++) if (slot[v] === 3 && Math.abs(Q[v * 3] - J[JI.pelvis * 3]) < 0.26 && Q[v * 3 + 1] < hem) hem = Q[v * 3 + 1];
   if (hem < hip - LONGEST) { cut.set(g, null); return null; }
   const C = 0.06, grid = new Map<string, number[]>(), N = new Float32Array(n * 3);
   for (let i = 0; i < idx.length; i += 3) {
-    const t = [idx[i] * 3, idx[i + 1] * 3, idx[i + 2] * 3], k = slot[idx[i]]; if (k !== 2 && k !== 3) continue;
+    const t = [idx[i] * 3, idx[i + 1] * 3, idx[i + 2] * 3], k = slot[idx[i]]; if (k !== 2 && k !== 3 && k !== 4) continue;
     if (k === 3) { if (Math.min(...t.map((a) => Q[a + 1])) > hip + 0.3) continue; const lo = [0, 1, 2].map((c) => Math.floor(Math.min(...t.map((a) => Q[a + c])) / C)), hi = [0, 1, 2].map((c) => Math.floor(Math.max(...t.map((a) => Q[a + c])) / C)); for (let x = lo[0]; x <= hi[0]; x++) for (let y = lo[1]; y <= hi[1]; y++) for (let z = lo[2]; z <= hi[2]; z++) { const q = `${x},${y},${z}`; (grid.get(q) ?? grid.set(q, []).get(q)!).push(i); } continue; }
     const e = [0, 1, 2].map((c) => Q[t[1] + c] - Q[t[0] + c]), f = [0, 1, 2].map((c) => Q[t[2] + c] - Q[t[0] + c]), m = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]]; for (const a of t) for (let c = 0; c < 3; c++) N[a + c] += m[c];
   }
-  const hit = (o: number[], d: number[]) => { const seen = new Set<number>(); for (const s of [-0.01, 0.03, 0.07, 0.1]) for (const i of grid.get([0, 1, 2].map((c) => Math.floor((o[c] + d[c] * s) / C)).join()) ?? []) {
+  const hit = (o: number[], d: number[]) => { const seen = new Set<number>(); for (const s of [-0.01, 0.03, 0.07, 0.11, 0.15]) for (const i of grid.get([0, 1, 2].map((c) => Math.floor((o[c] + d[c] * s) / C)).join()) ?? []) {
     if (seen.has(i)) continue; seen.add(i); const a = idx[i] * 3, b = idx[i + 1] * 3, c = idx[i + 2] * 3, e = [Q[b] - Q[a], Q[b + 1] - Q[a + 1], Q[b + 2] - Q[a + 2]], f = [Q[c] - Q[a], Q[c + 1] - Q[a + 1], Q[c + 2] - Q[a + 2]], h = [d[1] * f[2] - d[2] * f[1], d[2] * f[0] - d[0] * f[2], d[0] * f[1] - d[1] * f[0]], det = e[0] * h[0] + e[1] * h[1] + e[2] * h[2]; if (Math.abs(det) < 1e-12) continue;
     const q = [o[0] - Q[a], o[1] - Q[a + 1], o[2] - Q[a + 2]], u = (q[0] * h[0] + q[1] * h[1] + q[2] * h[2]) / det; if (u < 0 || u > 1) continue; const g2 = [q[1] * e[2] - q[2] * e[1], q[2] * e[0] - q[0] * e[2], q[0] * e[1] - q[1] * e[0]], w = (d[0] * g2[0] + d[1] * g2[1] + d[2] * g2[2]) / det; if (w < 0 || u + w > 1) continue;
-    const s2 = (f[0] * g2[0] + f[1] * g2[1] + f[2] * g2[2]) / det; if (s2 > -0.012 && s2 < 0.1) return true; } return false; };
+    const s2 = (f[0] * g2[0] + f[1] * g2[1] + f[2] * g2[2]) / det; if (s2 > -0.012 && s2 < 0.16) return true; } return false; };
   const under = new Uint8Array(n);
   for (let v = 0; v < n; v++) {
-    if (slot[v] !== 2 || Q[v * 3 + 1] < hem || Q[v * 3 + 1] > hip + 0.25) continue; const l = Math.hypot(N[v * 3], N[v * 3 + 1], N[v * 3 + 2]); if (l < 1e-9) continue; const d = [N[v * 3] / l, N[v * 3 + 1] / l, N[v * 3 + 2] / l], h = Math.hypot(d[0], d[2]) || 1, s = [d[2] / h, 0, -d[0] / h], p = [Q[v * 3], Q[v * 3 + 1], Q[v * 3 + 2]];
-    if (hit(p, d) && hit([p[0], p[1] - 0.05, p[2]], d) && hit([p[0] + s[0] * 0.05, p[1], p[2] + s[2] * 0.05], d) && hit([p[0] - s[0] * 0.05, p[1], p[2] - s[2] * 0.05], d)) under[v] = 1;
+    if ((slot[v] !== 2 && slot[v] !== 4) || Q[v * 3 + 1] < hem || Q[v * 3 + 1] > hip + 0.25) continue; const l = Math.hypot(N[v * 3], N[v * 3 + 1], N[v * 3 + 2]); if (l < 1e-9) continue; const d = [N[v * 3] / l, N[v * 3 + 1] / l, N[v * 3 + 2] / l], h = Math.hypot(d[0], d[2]) || 1, s = [d[2] / h, 0, -d[0] / h], p = [Q[v * 3], Q[v * 3 + 1], Q[v * 3 + 2]];
+    if (!hit(p, d)) continue; under[v] = 1; if (hit([p[0], p[1] - 0.032, p[2]], d) && hit([p[0] + s[0] * 0.032, p[1], p[2] + s[2] * 0.032], d) && hit([p[0] - s[0] * 0.032, p[1], p[2] - s[2] * 0.032], d)) under[v] = 2;
   }
-  const o: number[] = []; for (let i = 0; i < idx.length; i += 3) if (!(under[idx[i]] && under[idx[i + 1]] && under[idx[i + 2]])) o.push(idx[i], idx[i + 1], idx[i + 2]);
+  const o: number[] = []; for (let i = 0; i < idx.length; i += 3) if (!(under[idx[i]] && under[idx[i + 1]] && under[idx[i + 2]])) /* (a triangle with a corner outside stays: the margin) */ o.push(idx[i], idx[i + 1], idx[i + 2]);
   const out = o.length < idx.length ? Uint32Array.from(o) : null; cut.set(g, out); return out;
 }
