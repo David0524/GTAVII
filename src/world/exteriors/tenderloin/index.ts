@@ -77,7 +77,7 @@ function entrances(spec: BuildingSpec) {
     f.doors = f.doors.filter((d) => d.w < 5).map((d) => (d.w >= 1.5 && !d.kindId ? { ...d, kindId: SALON[spec.gameId ?? 0] ?? HALL } : d)); }
 }
 /** the three setback towers of the 1920s (Seventh Avenue at W 31st and at W 28th, Sixth at W 31st), each one house in place of the map's stack of footprints */
-const STYLE: Record<number, SetbackStyle> = { 5163: { manner: 3, wall: 'terracotta_buff', baseFloors: 3 }, 5603: { manner: 0, wall: 'brick', brick: 1, baseFloors: 5 }, 5155: { manner: 2, wall: 'brick', brick: 3, baseFloors: 2 } };
+const STYLE: Record<number, SetbackStyle> = { 5163: { manner: 2, wall: 'terracotta_buff', baseFloors: 2 } /* (no arcade: building research 2, 807) */, 5603: { manner: 0, wall: 'brick', brick: 1, baseFloors: 5 }, 5155: { manner: 2, wall: 'brick', brick: 3, baseFloors: 2 } };
 const STACKED = new Set(TENDERLOIN_SETBACKS.flatMap((q) => q.parts));
 for (const d of TENDERLOIN_SETBACKS) {
   const own = TENDERLOIN_FRONTS.filter((q) => d.parts.includes(q.id)), front: RowFront = { ...own.find((q) => q.id === d.id)!, faces: own.flatMap((q) => q.faces) }, { specs } = setbackSpecs(d, front, STYLE[d.id]);
