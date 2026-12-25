@@ -107,6 +107,8 @@ export interface BuildingSpec {
    *  shell's roof and court walls; default 'bbox' replaces everything inside the footprint box */
   collapse?: 'bbox' | 'faces';
   /** colour multipliers by material (row kit): paint and stone tones that differ from house to house */
+  /** (swap) stock materials this building has in another, by LOD; the tint keeps the stock material's name */
+  swap?: Record<0 | 1 | 2, Partial<Record<MatKey, MatKey>>>;
   tint?: Partial<Record<MatKey, [number, number, number]>>;
   /** window dress: 'frame' stone architrave (default), 'lintel' flat stone, 'hood' a bracketed cornice hood, 'brick' a soldier course */
   heads?: HeadStyle;
@@ -852,7 +854,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
   const k = new Kit();
   LOD = opts.lod ?? 0; RELIEF = !!opts.relief; HUNG = new Set();
   const oy = oy0 + (spec.base ?? 0) + (spec.lift ?? 0);
-  k.tint = spec.tint ?? null; HEADS = spec.heads ?? 'frame';
+  k.tint = spec.tint ?? null; k.swap = spec.swap?.[LOD] ?? null; HEADS = spec.heads ?? 'frame';
   if (spec.lot) { buildFireSite(k, oy, LOD); return { kit: k, holes: 0 }; }
   if (spec.mass) { buildMasses(k, spec, oy); k.resetState(); if (opts.shadowProxy) massShadow(k, spec, oy); return { kit: k, holes: 0 }; }
   if (!opts.part && !spec.base && !spec.lift) footWalls(k, spec, oy);
