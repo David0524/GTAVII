@@ -45,7 +45,7 @@ export const FACTIONS: Record<Faction, FactionSpec> = {
 /** a stair or a curb he takes in his stride (m); higher is furniture */
 const STEP_UP = 0.45;
 /** s a hold-up lasts when nobody moves, and when he says so */
-export const PATIENCE = 20, PATIENCE_WARN = 7, /** where it is learned (M1) */ PATIENCE_LEARN = 35, /** what a blow struck at the air before him costs of it */ PATIENCE_MISS = 6;
+export const PATIENCE = 20, PATIENCE_WARN = 7, /** where it is learned (M1): and there he says so 14 s before (oversight: 12 to 15) */ PATIENCE_LEARN = 24, LEARN_WARN = 14, /** what a blow struck at the air before him costs of it */ PATIENCE_MISS = 6;
 export const TOKENS_BASE = 2, TOKENS_MAX = 4;
 
 export interface Agent {
@@ -68,7 +68,7 @@ export interface Agent {
   /** a hold-up: gun on you, not firing, until hit, drawn on, or disarmed (missions/combat.ts takedown) */
   holdUp?: boolean;
   /** s he will still hold the gun on somebody who stands there and does nothing */
-  patience?: number;
+  patience?: number; warnAt?: number;
   /** narrative's `surrender: false`: at the end of his nerve he runs, he never puts his hands up */
   noSurrender?: boolean;
   /** he has fallen back to cover for want of nerve */
@@ -287,7 +287,7 @@ export class CombatAI extends Emitter<AiEvents> {
     // --- a hold-up: the gun stays on you and nobody fires until it's broken. It comes before the morale gates: a man
     // with the drop on you doesn't wander off to cover because he's nervous (first-hour bot: the Corwin stick-up man
     // 'retreated' out of the open lobby door while still holding Teddy up, and was 39 m away when the bot reached the desk)
-    if (a.holdUp && a.patience !== undefined && sees) { const was = a.patience; a.patience -= 0.25; if (was > PATIENCE_WARN && a.patience <= PATIENCE_WARN) this.bark(a, 'charge', 0); if (a.patience <= 0) { a.holdUp = false; this.began = this.clock; } }
+    if (a.holdUp && a.patience !== undefined && sees) { const was = a.patience; a.patience -= 0.25; const w = a.warnAt ?? PATIENCE_WARN; if (was > w && a.patience <= w) this.bark(a, 'charge', 0); if (a.patience <= 0) { a.holdUp = false; this.began = this.clock; } }
     if (a.holdUp) { a.firing = false; if (st !== 'alert') this.setState(a, 'alert'); return; }
     // --- morale gates (surrender / flee / retreat)
     const size = this.squadSize.get(a.squad) ?? 1;

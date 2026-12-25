@@ -35,6 +35,12 @@ SECTIONS = [
   L("Quaternius Universal Animation Library. CC0.", "Animation", "https://quaternius.com")]),
  ("Streets, rooms and cars", [
   L("ambientCG and Poly Haven. CC0.", "Surfaces, skies, leaves and furniture", "https://polyhaven.com")]),
+ ("Food", [
+  L("\"Michael's Deli Reuben Sandwich\" by michaelkanyongolo, sketchfab.com. CC BY 4.0. Modified: plates removed, recolored, thinned and baked.", "Scans of real food", BY4, "CC BY 4.0"),
+  L("\"Sliced Bread\" by SmallpolyArt, sketchfab.com. CC BY 4.0. Modified: plates removed, recolored, thinned and baked.", None, BY4, "CC BY 4.0"),
+  L("\"Florence Steak - Fiorentina bistecca\" by Shahriar Shahrabi, sketchfab.com. CC BY 4.0. Modified: plates removed, recolored, thinned and baked.", None, BY4, "CC BY 4.0"),
+  L("\"Kimchi\" by Donghee_Kim, sketchfab.com. CC BY 4.0. Modified: plates removed, recolored, thinned and baked.", None, BY4, "CC BY 4.0"),
+  L("\"Beef for sukiyaki\" by seirogan, sketchfab.com. CC BY 4.0. Modified: plates removed, recolored, thinned and baked.", None, BY4, "CC BY 4.0")]),
  ("Sound", [
   L("Most of what you hear is made by code written for this game."),
   L("Freesound recordings. CC0.", "Engines, birds, dogs, rain and rooms", "https://freesound.org"),
@@ -109,7 +115,7 @@ exteriors | Four newer wall and ground sets (brick_painted, limestone_ashlar, as
 """
 COVER = [  # (path pattern, the words of the credit line that covers it) or (pattern, "ours: why"). First match counts. A new library, font or data file
  # that no row names fails tests/credits-cover.test.ts; add its credit above, then its row here. Fonts and data are named one by one on purpose.
- (r"public/audio/", "Freesound"), (r"public/(basis|characters/basis)/", "Basis Universal"),
+ (r"public/audio/", "Freesound"), (r"public/food/", "Michael's Deli Reuben"), (r"public/(basis|characters/basis)/", "Basis Universal"),
  (r"public/characters/(rb|rbg|rbh|crowd|hair)/", "Microsoft Rocketbox"), (r"public/characters/moves\.bin", "100STYLE"), (r"public/characters/anims\w*\.bin", "Quaternius"),
  (r"public/characters/fabric_", "Poly Haven fabric scans"), (r"public/characters/body\w*\.bin|public/characters/hair_(locks|clumps)", "MakeHuman"), (r"public/characters/(skins_|hair_strands|[^/]+\.(json|md|txt)$)", "ours: made by our own tools"),
  (r"public/characters/", "MakeHuman"),

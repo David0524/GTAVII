@@ -39,7 +39,7 @@ import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import { MeleeSystem, HOLDUP_STAGGER, MAX_LUNGE, type AttackKind, type FighterProfile } from './combat/melee';
 import { CoverSystem, type CoverPoint } from './combat/cover';
 import { Aim, type AimTarget, type AssistLevel, type Limb, lockRangeFor } from './combat/aim';
-import { CombatAI, PATIENCE, PATIENCE_LEARN, PATIENCE_MISS, type Faction, type CombatTarget, type Agent } from './combat/ai';
+import { CombatAI, PATIENCE, PATIENCE_LEARN, LEARN_WARN, PATIENCE_MISS, type Faction, type CombatTarget, type Agent } from './combat/ai';
 import { Gun, NEUTRAL_MODS, type ShooterMods, type ShotRay } from './combat/weapons';
 import { humanoidHitbox, resolveShots, type ActorHitbox, type ShotResult, type TyreShape } from './combat/ballistics';
 import { Witnesses, type ReportPoint } from './police/witnesses';
@@ -1090,7 +1090,7 @@ export class Gameplay {
       if (!a) return; // over the quality budget: the wave is smaller
       C.waveIds!++;
       this.agentLooks.set(id, { ...(t.archetype ? { archetype: t.archetype } : {}), ...(t.character ? { character: t.character } : {}) });
-      a.level = C.o.level; if (C.o.mode === 'takedown' && a.gun) { a.holdUp = true; a.patience = (C.o as { tutorial?: unknown }).tutorial ? PATIENCE_LEARN : PATIENCE; }
+      a.level = C.o.level; if (C.o.mode === 'takedown' && a.gun) { a.holdUp = true; a.patience = (C.o as { tutorial?: unknown }).tutorial ? PATIENCE_LEARN : PATIENCE; if ((C.o as { tutorial?: unknown }).tutorial) a.warnAt = LEARN_WARN; }
       // they have come for him: they face him and know he is there (M2's movers stood with their backs to him, and let him stand)
       { const p = this.player!.position(), dx = p[0] - a.pos[0], dz = p[2] - a.pos[2]; if (Math.hypot(dx, dz) < (marked ? 30 : 9) && Math.abs(a.pos[1] - p[1]) < 3) { a.yaw = Math.atan2(-dx, -dz); a.lastKnown = [p[0], p[2]]; if (a.state === 'idle') a.state = 'alert'; } }
       if (f.nerve !== undefined) { a.bravery = f.nerve; a.morale = Math.min(a.morale, 0.4 + f.nerve * 0.6); }
@@ -2009,6 +2009,10 @@ export class Gameplay {
     this.healthSys.treat(this.player.id, { heal: def.heal ?? 0, stopBleeding: !!def.stopsBleeding, wearRelief: def.stopsBleeding ? (itemId === 'item.blue_plate' ? 0.5 : 0.3) : 0 });
     return true;
   }
+  /** a plate at the counter, eaten where he sits (engine/sitMeal): paid when it comes; false: he hasn't the money, or they don't serve it */
+  counterMeal(shop: string): boolean { const lead = this.player?.lead, price = lead ? this.shops.price(shop, 'item.diner_meal') : null; return !!lead && price !== null && this.inv.spend(lead, price, `shop:${shop}`); }
+  /** and what it gives, bite by bite: together what the bought plate gives */
+  mealBite(share: number) { if (this.player) this.healthSys.treat(this.player.id, { heal: (this.reg.items.get('item.diner_meal')?.heal ?? 40) * share, stopBleeding: share > 0, wearRelief: 0.5 * share }); }
   /** what he has put down himself, where it lies */
   readonly loose: { id: string; item: string; qty: number; x: number; z: number; gun?: GunState }[] = [];
   private looseN = 0;

@@ -71,7 +71,7 @@ export class CinematicPlayer {
   private waiting = false;
   /** Warm-up hold (oversight P1, m01_offer's grey start): the clock stays at 0 behind black until host.sceneReady(), then
    *  the picture fades in; performance.now() deadline while holding, 0 when done. */
-  private warmUntil = 0;
+  private warmUntil = 0; private warmN = 0;
   /** the scene has cars of its own: the picture waits for every one of their materials (M25 opened on bumpers and wheels, the body still compiling) */
   private vehicles = false;
   private warmFadeT = -1;
@@ -181,7 +181,7 @@ export class CinematicPlayer {
     this.bars = scene.shots[0].film && !Array.isArray(scene.shots[0].film) && scene.shots[0].film.letterbox === 0 ? 0 : 1;
     // hold the first frame behind black until the world round the first camera is streamed and drawn (a scene that starts
     // straight after a load opened on several seconds of flat grey under live subtitles); paused plays (the rigs) skip it
-    this.warmUntil = this.host.sceneReady && !opts.paused ? performance.now() + WARM_CAP_MS : 0; this.warmFadeT = -1; this.warmT0 = performance.now(); this.readySince = 0;
+    this.warmUntil = this.host.sceneReady && !opts.paused ? performance.now() + WARM_CAP_MS : 0; this.warmFadeT = -1; this.warmT0 = performance.now(); this.readySince = 0; this.warmN = 0; if (this.warmUntil) this.host.actors?.warm?.(true);
     this.apply(0);
     } finally { clearTimeout(dark); this.sign(null); }
   }
@@ -300,11 +300,11 @@ export class CinematicPlayer {
       // the very start means nothing yet: hold at least 1.2 s, then need ready for 0.5 s straight, by the wall clock (frame
       // counts ran out in two real frames: update can run more than once a frame; the trace then drew nothing for 9 s)
       // ready = the world drawn (sceneReady) or the shader backlog down to a few programs, whichever first (oversight)
-      const now = performance.now(), pending = this.host.pendingLinks?.() ?? Infinity;
-      if (this.host.sceneReady?.() || pending <= (this.vehicles ? 0 : WARM_LINKS_OK)) { if (!this.readySince) this.readySince = now; } else this.readySince = 0;
+      const now = performance.now(), pending = this.host.pendingLinks?.() ?? Infinity, people = ++this.warmN < 4 ? 1 : this.host.pendingCast?.() ?? 0; // (their first frames only ask for the shaders)
+      if (!people && (this.host.sceneReady?.() || pending <= (this.vehicles ? 0 : WARM_LINKS_OK))) { if (!this.readySince) this.readySince = now; } else this.readySince = 0;
       if (now < this.warmUntil && (now - this.warmT0 < 1200 || !this.readySince || now - this.readySince < 500)) { if (now - this.warmT0 > SIGN_MS && !this.fx.querySelector('.cine-wait')) this.sign(this.scene?.id ?? ''); this.apply(0); return; } // the camera on shot one, so it streams
       if (now >= this.warmUntil) console.warn(`cutscene ${this.scene?.id ?? ''}: warm-up hold hit its cap with ${Number.isFinite(pending) ? pending : '?'} shader programs still pending`);
-      this.warmUntil = 0; this.warmFadeT = performance.now(); this.sign(null);
+      this.warmUntil = 0; this.warmFadeT = performance.now(); this.sign(null); this.host.actors?.warm?.(false);
     }
     const t0 = this.t;
     this.t = Math.min(this.tl.duration, this.t + dt);
@@ -350,7 +350,7 @@ export class CinematicPlayer {
     this.setPaused(false); this.skipHeld = 0;
     const tl = this.tl, i = this.askChoice ? tl.shots.findIndex((s, k) => s.waitFor === 'choice' && !!s.choices && !this.held.has(k)) : -1;
     if (i < 0) { this.stop(true); return; }
-    this.skipping = true; this.held.add(i); this.warmUntil = 0;
+    this.skipping = true; this.held.add(i); if (this.warmUntil) this.host.actors?.warm?.(false); this.warmUntil = 0;
     const at = tl.shotStart[i] + Math.max(0, tl.shots[i].durationSec - 1e-3);
     for (const e of tl.eventsBetween(this.t, at)) if (e.kind === 'cue') this.commit(e.cue, e.data);
     this.seek(at); void this.ask(tl.shots[i].choices!);

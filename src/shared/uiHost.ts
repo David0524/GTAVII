@@ -186,6 +186,8 @@ export interface ActorHost {
   joint?(id: string, joint: string): [number, number, number] | null;
   /** Draw this body or not (it stands on the set either way). */
   show?(id: string, on: boolean): void;
+  /** Behind black before the first picture (on), and when it is over (off): everybody is drawn wherever the camera looks, so that their shaders are there. */
+  warm?(on: boolean): void;
   /** The body's skin tone ('#rrggbb'): a cutscene's face light is set for it. */
   skin?(id: string): string | undefined;
   /** Before the first frame: load the cast's cutscene (hero) detail (characters preloadCine), so the speaking cast draw at
@@ -326,6 +328,8 @@ export interface UiHost {
   sceneReady?(): boolean;
   /** Shader programs still compiling/linking (main.ts links.pending()): the warm-up hold also lets go once few are left. */
   pendingLinks?(): number;
+  /** of them, those a film's own people wait for: they are invisible until then */
+  pendingCast?(): number;
   /** Set dressing for the cutscene playing now (engine 5ce60b10 accepted): placed at play, cleared at the end. */
   cutsceneProps?(props: import('../cinematics/schema').CutsceneProp[]): void;
   clearCutsceneProps?(): void;
