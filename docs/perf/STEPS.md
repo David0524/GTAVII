@@ -66,6 +66,7 @@ Two causes ruled out at (17, -52), and one found for (-56, -42):
 The figures above are in today's look without baked light on both sides.
 
 - **Cause at (17, -52): the vehicles.** 029681ec6 against 9.4, one part left out at a time, by day, 3 rounds; frame ms that disappear, 9.4 -> new: vehicles about 0 -> 1056, new fronts 41 -> 133, parks 806 -> 862, sky 80 -> 131, all others no growth. The frame grew 2041 -> 3723 ms; about 0.5 s is not explained by single parts.
+- **Which part of the vehicles** (029681ec6 / 044040817, frame 3401 / 3323 ms, noon, 3 rounds, ms that disappear): all vehicles 892 / 752; merged cars left out 536 / 316; **merged cars painted flat, shape kept 503 / 491, so it is their shader per pixel**; car shadows 85 / 246 (scatters); near cars in full detail roughly 350 to 450 by difference (the direct reading, 721 / 713, also caught unnamed meshes of other systems). Parts do not add up exactly: hiding one uncovers what is behind.
 - fb39ee99, the step just before vehicles, against 9.4: both views +4.3% (0.7 to 9.4), (17, -52) +7.1% (-1.7 to 22.2), (-56, -42) +2.8% (1.1 to 9.4); main thread +20.5% (17.7 to 28.2).
 
 **The look we ship, on 5b1ace231**, park's south end (48, -103) and W 23rd (17, -52), day and night:
