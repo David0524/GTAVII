@@ -903,6 +903,23 @@
       "note": "Its story scenes play in the doorway (slots `baek_doorway, baek_inside_door`); the room behind is open to walk into. M10 comes before opening time: Mr. Baek has the door open early."
     },
     {
+      "id": "interior.zelnicks",
+      "address": "525 7th Ave, W 38th St corner",
+      "facade": "street",
+      "name": "Zelnick's delicatessen",
+      "kind": "restaurant",
+      "hours": [
+        "10:00",
+        "21:00"
+      ],
+      "contains": [
+        "deli counter with steam box and slicing board",
+        "Formica tables",
+        "ticket machine"
+      ],
+      "usedBy": "side.mayonnaise"
+    },
+    {
       "id": "interior.kafeneio",
       "address": "W 29th St & 8th Ave, NW corner",
       "facade": "street",

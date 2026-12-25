@@ -34,7 +34,7 @@ export function ambulanceSpan(u: UnitRec): [number, number] | null {
 }
 
 /** story rooms that are shops: display windows either side of the door, like any shop */
-export const SHOP_HEROES = new Set(['interior.seoul_star', 'interior.kafeneio', 'interior.lucky_quarter']);
+export const SHOP_HEROES = new Set(['interior.seoul_star', 'interior.kafeneio', 'interior.lucky_quarter', 'interior.zelnicks']);
 const HERO_WINDOWS: Record<string, { sill: number; w: number; gap: number }> = {
   'interior.station_house_desk': { sill: 0.95, w: 1.2, gap: 1.0 },
   'interior.bank_branch': { sill: 0.8, w: 1.5, gap: 0.9 },

@@ -21,4 +21,10 @@ for (const [id, r] of Object.entries(ROOMS)) {
   console.log(`${id}: was a ${I.kinds[u[0] as number]}, ${u[4]} x ${u[5]} m, flags ${u[11]}, door ${u[7]} m, recess ${u[8]}`);
   u[0] = hero; u[5] = r.d; u[8] = 0; u[11] = (u[11] as number) & ~(2 | 16) & (id === 'interior.seoul_star' ? ~0 : ~8); u[13] = id;   // (only the Baeks' back room can hold a stair to the roof)
 }
+/** two shops thrown into one room: the first unit's record grows over the second, whose row stays as GONE so the ids behind it keep their places */
+for (const [id, r] of Object.entries({ 'interior.zelnicks': { building: 2359, rows: [1, 2], w: 11.26, d: 15, door: 7.0 } })) {   // 525 7th Ave at W 38th St (lot agreed between the interiors chats, 25 Dec)
+  const list = (I.b.find((b) => (b as unknown[])[0] === r.building) as unknown[])[14] as (number | string)[][], [u, v] = r.rows.map((q) => list[q]);
+  if (u[13] === id) { u[6] = r.door; console.log(`${id}: there already`); continue; }
+  u[0] = hero; u[4] = r.w; u[5] = r.d; u[6] = r.door; u[8] = 0; u[13] = id; v[11] = (v[11] as number) | 16; console.log(`${id}: two shops joined`);
+}
 fs.writeFileSync(FILE, JSON.stringify(I) + (raw.endsWith('\n') ? '\n' : ''));

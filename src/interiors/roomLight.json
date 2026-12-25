@@ -14,5 +14,9 @@
  "interior.herald_lunch_counter": {
   "texel": 0.05,
   "hash": "e90ea272"
+ },
+ "interior.zelnicks": {
+  "texel": 0.05,
+  "hash": "46113b2a"
  }
 }
