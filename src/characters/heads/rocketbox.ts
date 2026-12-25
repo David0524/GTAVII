@@ -109,6 +109,12 @@ export class HeadLibrary {
     }
     return p;
   }
+  /** the same head again with its maps at the size wanted now (`tiered` decides by url); the old one stays until the new one is here, and its
+   *  maps go once no character holds it */
+  async reload(id: string): Promise<HeadAsset> {
+    const old = this.cache.get(id); this.cache.delete(id); const p = this.load(id);
+    try { const a = await p; if (old) old.then(retireHead, () => undefined); return a; } catch (e) { if (old) this.cache.set(id, old); throw e; }
+  }
   /** drops every cached head (leads too): each one's maps go once no character holds it (the Low cine library, releaseCine) */
   releaseAll() { const ps = [...this.cache.values()]; this.cache.clear(); for (const p of ps) p.then((a) => { this.onEvict?.(a); retireHead(a); }, () => undefined); }
   /** the lighter LOD of a head when one is indexed (lead_delphine_l1), else the head */
