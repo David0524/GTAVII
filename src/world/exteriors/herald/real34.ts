@@ -26,7 +26,7 @@ export interface Real {
   roofs?: { r: P2[]; h: number }[];
   tint?: BuildingSpec['tint'];
   /** a second house on the same lot of the map, with its own height over the shops */
-  also?: Real; h?: number; lots?: BuildingSpec['lots'];
+  also?: Real; h?: number; /** the shop floor's height, where one front stands over several of the map's buildings */ shopH?: number; lots?: BuildingSpec['lots'];
   /** the building is lower than the map has it: its own sides and back, from the ground, and the map's shell cut away */
   box?: { x0: number; x1: number; z0: number; z1: number; street: 'n' | 's' | 'w' }; cut?: BuildingSpec['cut'];
 }
@@ -41,7 +41,8 @@ export function sides({ x0, x1, z0, z1, street }: NonNullable<Real['box']>): Non
   const w: Record<string, [P2, P2]> = { s: [[x0, z1], [x1, z1]], e: [[x1, z1], [x1, z0]], n: [[x1, z0], [x0, z0]], w: [[x0, z0], [x0, z1]] }; return Object.entries(w).filter(([q]) => q !== street).map(([, [a, b]]) => ({ a, b, from: 0 }));
 }
 /** a row front as two parts: its shop floor as it was (interiors' rooms stand behind it), and everything over it from the photograph */
-export function split(s: BuildingSpec, d: Real, suffix = '_up'): BuildingSpec[] {
+export function split(s0: BuildingSpec, d: Real, suffix = '_up'): BuildingSpec[] {
+  const s = d.shopH && s0.floors[0].kind === 'shop' ? { ...s0, floors: [{ ...s0.floors[0], h: d.shopH }, ...s0.floors.slice(1)] } : s0;
   const ground = s.floors[0].kind === 'shop', lift0 = s.lift ?? 0, sh = ground ? s.floors[0].h + 0.3 : 0, H = d.h ?? s.roofH - sh, lots = d.box ? sides(d.box) : s.lots ?? [];
   const upFaces = d.faces ?? s.faces.filter((f) => f.kind === 'street').map((f) => ({ a: f.a, b: f.b }));
   const up: BuildingSpec = { ...s, id: ground ? s.id + suffix : s.id, lift: lift0 + sh, floors: [{ kind: 'single', h: H }], cornice: { h: 0, proj: 0 }, roofH: H, piers: undefined, roof: undefined, blades: [], tint: { ...s.tint, paint: [0.17, 0.155, 0.13] /* window posts: old dark paint, not the row kit's cornice colors */, ...d.tint },
