@@ -887,8 +887,9 @@ export class Interiors {
     for (const L of this.live.values()) {
       const local = cam.clone().applyMatrix4(L.inv);
       const visible = new Set<number>();
-      let start = -1;
-      for (const c of L.built.cells) { if (c.variant) continue; const b = c.box; if (local.x >= b[0] - 0.05 && local.x <= b[3] + 0.05 && local.y >= b[1] - 0.05 && local.y <= b[4] + 0.05 && local.z >= b[2] - 0.05 && local.z <= b[5] + 0.05) { start = c.id; break; } }
+      // a room may stand in another (Whitlock's office in the banking hall): from all he is in, or it was gone as soon as its door was out of the picture (M16)
+      const start: number[] = [];
+      for (const c of L.built.cells) { if (c.variant) continue; const b = c.box; if (local.x >= b[0] - 0.05 && local.x <= b[3] + 0.05 && local.y >= b[1] - 0.05 && local.y <= b[4] + 0.05 && local.z >= b[2] - 0.05 && local.z <= b[5] + 0.05) start.push(c.id); }
       const mvp = vp.clone().multiply(L.matrix);
       let streetVisible = false;
       const walk = (cell: number, rect: Rect, depth: number) => {
@@ -905,8 +906,8 @@ export class Interiors {
           walk(other, ir, depth + 1);
         }
       };
-      if (start >= 0) {
-        walk(start, { x0: -1, y0: -1, x1: 1, y1: 1 }, 0);
+      if (start.length) {
+        for (const c of start) walk(c, { x0: -1, y0: -1, x1: 1, y1: 1 }, 0);
         if (!streetVisible) anyInsideHidesExterior = true;
       } else {
         // from outside: through street portals that face the camera
