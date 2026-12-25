@@ -287,7 +287,8 @@ export class Animator {
     if (!def) return Promise.reject(new Error(`characters: unknown action ${name}`));
     const layer = opts.layer ?? def.layer;
     // replace any action on the same layer
-    for (const a of this.actions) if (a.layer === layer) { if ((layer === 'full' || opts.over) && a.target > 0 && (opts.over || (GROUND.test(a.name) && GROUND.test(name)))) a.linger = true; a.target = 0; a.done = true; a.resolve?.(); a.resolve = undefined; }
+    // (from one reaction into the next the first stays on under it: between the start and the raised hands people stood at ease for a moment)
+    for (const a of this.actions) if (a.layer === layer) { if ((layer === 'full' || opts.over) && a.target > 0 && (opts.over || (rc && !!REACT[a.name]) || (GROUND.test(a.name) && GROUND.test(name)))) a.linger = true; a.target = 0; a.done = true; a.resolve?.(); a.resolve = undefined; }
     return new Promise<void>((resolve) => {
       const a: Action = { name, clip: name === 'get_up_prone' ? this.rise(def.clip) : this.lib.get(def.clip), t: opts.at ?? 0, w: 0, target: 1, loop: opts.loop ?? def.loop ?? false, layer, resolve, speed: opts.speed ?? 1 };
       // (the missions and the sim give a man 2.3 s to get up; filmed people took 2.4 to 3.3)
