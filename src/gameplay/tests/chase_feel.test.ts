@@ -73,8 +73,9 @@ test('a cop who turns suspicious and loses sight of him cools off (no longer stu
   assert.notEqual(u.state, 'suspicious');
 });
 
-test('escape bench slice: on foot at levels 1 and 3, running lands in the band, ducking into a bar beats it', () => {
-  for (const level of [1, 3]) {
+// (level 3 was here too, and running got him away; since 25 Dec he rarely does: tests/footEscape.test.ts, on the real streets)
+test('escape bench slice: on foot at level 1, running lands in the band, ducking into a bar beats it', () => {
+  for (const level of [1]) {
     const ran = escapeRun(level, STARTS[0], 'run', 1974), hid = escapeRun(level, STARTS[0], 'hide', 1974);
     assert.equal(ran.result, 'escaped'); assert.equal(hid.result, 'escaped');
     assert.ok(ran.t >= BAND[level][0] && ran.t <= BAND[level][1], `L${level} run ${ran.t} s in ${BAND[level]}`);

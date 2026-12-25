@@ -12,13 +12,14 @@
  *  Foot cops walk the sidewalk graph (urgent = cross against the light when traffic allows) and use the
  *  same modes; Gameplay passes maxSpeed for stamina.
  */
+import { gapWay } from './fares';
 import { sampleAt , hyp } from './geom';
 import { edgeDistance } from '../shared/bounds';
 import { LinkKind } from './laneFormat';
 import { considerContraflow, considerRam } from './contraflow';
 import type { SimCore, CopState, Vehicle, Ped, Actor } from './state';
 import { despawnVehicle, makeVehicle } from './traffic';
-import { despawnPed, setPedGoal, spawnPedNear } from './peds';
+import { despawnPed, goFree, pedOutOfView, setPedGoal, spawnPedNear } from './peds';
 
 export type PoliceGoal =
   | { kind: 'patrol'; around: [number, number]; radius: number; maxSpeed?: number }
@@ -28,8 +29,10 @@ export type PoliceGoal =
   | { kind: 'boxIn'; target: string; maxSpeed?: number }
   /** PIT: tail the target and, when it's fast and the way is clear, drive into its rear quarter (contraflow.ts) */
   | { kind: 'ram'; target: string; maxSpeed?: number }
-  | { kind: 'roadblock'; x: number; z: number; yaw?: number; maxSpeed?: number };
-export interface PoliceView { id: number; kind: 'foot' | 'car'; x: number; z: number; yaw: number; speed: number; mode: string; siren: boolean; agentId: number }
+  | { kind: 'roadblock'; x: number; z: number; yaw?: number; maxSpeed?: number }
+  /** on foot: stand and face this point (a man he is looking at, or talking to) */
+  | { kind: 'stand'; x: number; z: number; maxSpeed?: number };
+export interface PoliceView { id: number; kind: 'foot' | 'car'; x: number; z: number; yaw: number; speed: number; mode: string; siren: boolean; agentId: number; /** at the place it was sent to */ arrived: boolean; /** called off, going back */ done: boolean }
 
 const tmp = [0, 0, 0, 0];
 
@@ -107,7 +110,15 @@ export function responderStart(S: SimCore, x: number, z: number, targetSec = 20)
     if (dev < bd) { bd = dev; best = { lane: near.lane, s }; }
     if (dev < 4) break;
   }
-  return best ?? bestLoop;
+  const b = best ?? bestLoop; if (!b) return null;
+  // ... in the lane of its first turn, if there is room there (a patrol going that way would be in it)
+  const from = S.net.g.links[b.lane].group, path = routeGroups(S, from, goalGroupFrom(S, x, z, from).group, true);
+  if (path.length > 1) for (const l of S.net.groups.get(from)!) {
+    if (!S.net.g.links[l].next.some((c) => S.net.g.links[S.net.g.links[c].next[0]].group === path[1])) continue; if (l === b.lane) return b;
+    const s = b.s * (S.net.len[l] / S.net.len[b.lane]); sampleAt(S.net.g.links[l].pts, S.net.cum[l], s, tmp);
+    if (!S.vehicles.some((o) => hyp(o.x - tmp[0], o.z - tmp[1]) < o.len / 2 + 7)) return { lane: l, s };
+  }
+  return b;
 }
 /** Driving distance (m) along the legal shortest route between two lane groups (Infinity if unreachable). */
 export function routeCost(S: SimCore, from: number, to: number): number {
@@ -221,7 +232,9 @@ export function policeConnector(S: SimCore, v: Vehicle): number {
   if (c.flee) return fleeConnector(S, v);
   const [gx, gz] = goalPoint(S, c);
   const r = routeConnectorTo(S, v, gx, gz);
-  c.route = r.path;
+  c.route = r.path; c.soon = 0;
+  // the next turn on the way, this block's or the one after's: which side to keep to
+  for (let k = 0; k < 2 && k + 1 < r.path.length && !c.soon; k++) for (const l of S.net.groups.get(r.path[k])!) for (const cn of S.net.g.links[l].next) if (S.net.g.links[S.net.g.links[cn].next[0]].group === r.path[k + 1]) c.soon = S.net.g.links[cn].turn;
   return r.conn;
 }
 
@@ -302,6 +315,7 @@ export function routeConnectorTo(S: SimCore, v: Vehicle, gx: number, gz: number,
 export function policeVehicleTick(S: SimCore, v: Vehicle, dt: number): boolean {
   const c = v.cop!, net = S.net, L = net.g.links[v.link];
   if (c.mode === 'roadblock' && v.state === 'roadblock') return true;
+  if (c.done && c.mode === 'idle' && hyp(v.x - S.focus.x, v.z - S.focus.z) > 60 && pedOutOfView(S, v.x, v.z)) { despawnVehicle(S, v); return true; }
   const [gx, gz] = goalPoint(S, c);
   const d = hyp(gx - v.x, gz - v.z);
   // speed: urgent with siren runs faster than traffic; maxSpeed caps (gameplay)
@@ -313,7 +327,7 @@ export function policeVehicleTick(S: SimCore, v: Vehicle, dt: number): boolean {
   if (c.stuckT > 8) { c.stuckT = -20; S.emit('policeBlocked', { id: c.id }); }
   if (L.kind !== LinkKind.Lane) {
     // stuck in a junction within sight of the scene: the crew gets out and walks (the car stays in the queue)
-    if (c.mode === 'goto' && !c.arrived && d < 90 && c.stuckT > 5) arrive(S, c);
+    if (c.mode === 'goto' && !c.arrived && d < 90 && c.stuckT > 5 && !crewOut(S, c)) arrive(S, c);
     return false;
   }
   if (c.mode === 'pursue' || c.mode === 'boxIn' || c.mode === 'ram') {
@@ -325,6 +339,8 @@ export function policeVehicleTick(S: SimCore, v: Vehicle, dt: number): boolean {
   }
   // a police car racing to cut the suspect off (urgent goto, siren): a block against a one-way when it pays
   if (c.mode === 'goto' && c.urgent && c.siren && (!c.role || c.role === 'police') && !c.arrived && d > 40 && S.allowContraflow !== false && considerContraflow(S, v, gx, gz)) return true;
+  // its officer is out already (they stood in a junction): his partner stops at the first place past it
+  if (crewOut(S, c) && !c.arrived && v.stopLink !== v.link && v.s + 8 < net.len[v.link]) { v.stopLink = v.link; v.stopAt = v.s + Math.max(5, v.v * v.v / 5); v.stopKind = 'police'; }
   // close enough (goto): pull in right here
   if ((c.mode === 'goto' || c.mode === 'roadblock') && !c.arrived && d < (c.arriveR ?? 45) && v.stopLink !== v.link) {
     const at = v.s + Math.max(4, v.v * v.v / 5);
@@ -336,15 +352,19 @@ export function policeVehicleTick(S: SimCore, v: Vehicle, dt: number): boolean {
   // passing the scene within sight but routed the long way round (one-ways): pull in here, the crew walks
   if (c.mode === 'goto' && !c.arrived) {
     c.minD = Math.min(c.minD ?? Infinity, d);
-    if (c.minD < 90 && d > c.minD + 6 && L.kind === LinkKind.Lane && v.stopLink !== v.link) {
+    // (past the turn it couldn't get over for, and the way round is long: from this corner on foot)
+    if (c.minD >= 90 && c.minD < 170 && d > c.minD + 6 && c.goalGroup !== undefined && c.farL !== v.link) { c.farL = v.link; c.far = routeCost(S, L.group, c.goalGroup) > 500; }
+    if ((c.minD < 90 || (c.minD < 170 && c.far)) && d > c.minD + 6 && L.kind === LinkKind.Lane && v.stopLink !== v.link) {
       const at = v.s + Math.max(4, v.v * v.v / 5);
       if (at < net.len[v.link] - 4) { v.stopLink = v.link; v.stopAt = at; v.stopKind = 'police'; } else c.pullInNext = true;
     }
   }
   // stuck in traffic within sight of the scene: stop where it stands, the crew goes the rest on foot
   // (a block away if it's stuck in a side street parked solid: nothing will let it through)
-  const walkR = groupParked(S, L.group) && !groupMajor(S, L.group) ? 130 : 90;
-  if ((c.mode === 'goto' || c.role) && c.mode !== 'roadblock' && !c.arrived && d < walkR && v.v < 0.5 && c.stuckT > 3 && v.stopLink !== v.link) {
+  const goalSide = c.goalGroup !== undefined && c.goalGroup >= 0 && groupParked(S, c.goalGroup) && !groupMajor(S, c.goalGroup); // (in the queue at the corner of a street full of trucks: on foot from there, W 37th took two minutes)
+  const walkR = (groupParked(S, L.group) && !groupMajor(S, L.group)) || goalSide ? 140 : 90;
+  if (c.mode === 'goto' && !c.role && d < walkR) c.nearT = (c.nearT ?? 0) + dt; // (or creeping along behind trucks for half a minute)
+  if ((c.mode === 'goto' || c.role) && c.mode !== 'roadblock' && !c.arrived && d < walkR && v.v < 0.5 && (c.stuckT > 3 || (c.nearT ?? 0) > 25) && v.stopLink !== v.link) {
     v.stopLink = v.link; v.stopAt = Math.max(v.s, Math.min(v.len / 2 + 2, S.net.len[v.link] - 1)); v.stopKind = 'police';
   }
   // carried over from the previous block: pull in at the start of this one
@@ -413,6 +433,15 @@ export function policePedTick(S: SimCore, p: Ped) {
   const c = p.cop2!;
   if (p.state === 'dead') return;
   const g = p.goal;
+  if (c.way) { // round the hood, between the parked cars
+    if (p.state !== 'free' || (p.then !== '' && p.then !== 'marquee')) c.way = undefined;
+    else { if (p.then === '') along(p, c, c.way, c.done ? 'meet' : 'attach'); return; }
+  }
+  if (c.done && (c.car ?? -1) >= 0) { backToCar(S, p, c); return; }
+  if (c.mode === 'stand') { // turns to face him, no faster than a man turns
+    const w = Math.atan2(-(c.x - p.x), -(c.z - p.z)), d = Math.atan2(Math.sin(w - p.yaw), Math.cos(w - p.yaw));
+    if (p.state === 'act') { p.pyaw = p.yaw; p.yaw += Math.max(-0.12, Math.min(0.12, d)); p.v = 0; } return;
+  }
   if (c.mode === 'patrol' || c.mode === 'search') {
     if (!g || p.state === 'hold') {
       if (g) arrive(S, c);
@@ -473,7 +502,11 @@ export function spawnPolice(S: SimCore, opts: { kind: 'foot' | 'car'; ped?: numb
   if (!arch) return null;
   if (opts.ped !== undefined) { // a cop who is already there (gameplay, 25 Dec: a beat cop a meter off watched a blow and walked on)
     const b = S.peds.find((q) => q.id === opts.ped && q.alive && q.state !== 'dead' && q.state !== 'external'); if (!b) return null;
-    c.beat = true; c.id = b.id; if (b.cop2) { b.cop2.beat = true; return { cop: b.cop2, agentId: b.id }; } b.cop2 = c; b.cop = true; return { cop: c, agentId: b.id };
+    c.beat = true; c.id = b.id; if (b.cop2) { if ((b.cop2.car ?? -1) < 0) b.cop2.beat = true; b.cop2.done = false; return { cop: b.cop2, agentId: b.id }; } b.cop2 = c; b.cop = true; return { cop: c, agentId: b.id };
+  }
+  for (const v of S.vehicles) { // (at the door of a car that has pulled in: one of its two men)
+    if (!v.alive || v.cop?.kind !== 'car' || (v.cop.role && v.cop.role !== 'police') || v.v > 0.3 || hyp(v.x - opts.x, v.z - opts.z) > 2.2) continue;
+    const p = officerOut(S, v, opts.x, opts.z); if (p) return { cop: p.cop2!, agentId: p.id };
   }
   const p = spawnPedNear(S, opts.x, opts.z, arch, 60);
   if (!p) return null;
@@ -482,15 +515,15 @@ export function spawnPolice(S: SimCore, opts: { kind: 'foot' | 'car'; ped?: numb
 }
 
 export function setCopGoal(S: SimCore, c: CopState, agent: Vehicle | Ped, goal: PoliceGoal) {
-  c.arrived = false; c.route = []; c.stuckT = 0; c.minD = undefined; c.arriveR = undefined; c.goalGroup = undefined;
+  c.arrived = false; c.route = []; c.stuckT = 0; c.minD = undefined; c.arriveR = undefined; c.goalGroup = undefined; c.far = false; c.farL = -1; c.nearT = 0;
   c.block = goal.kind === 'goto' && !!goal.block;
   c.maxSpeed = goal.maxSpeed ?? (c.kind === 'car' ? 20 : 4);
   c.urgent = goal.kind === 'goto' ? !!goal.urgent : goal.kind === 'pursue' || goal.kind === 'boxIn' || goal.kind === 'ram' || goal.kind === 'roadblock';
   c.target = goal.kind === 'pursue' || goal.kind === 'boxIn' || goal.kind === 'ram' ? goal.target : null;
-  c.mode = goal.kind;
+  c.mode = goal.kind; c.done = false;
   if (goal.kind === 'patrol') { c.cx = goal.around[0]; c.cz = goal.around[1]; c.radius = goal.radius; }
   else if (goal.kind === 'search') { c.cx = goal.x; c.cz = goal.z; c.radius = goal.radius; }
-  else if (goal.kind === 'goto' || goal.kind === 'roadblock') { c.x = goal.x; c.z = goal.z; c.radius = 0; c.yaw = goal.kind === 'roadblock' ? goal.yaw ?? 0 : 0; }
+  else if (goal.kind === 'goto' || goal.kind === 'roadblock' || goal.kind === 'stand') { c.x = goal.x; c.z = goal.z; c.radius = 0; c.yaw = goal.kind === 'roadblock' ? goal.yaw ?? 0 : 0; }
   if (c.kind === 'car') {
     const v = agent as Vehicle;
     clearRoadblock(S, v);
@@ -504,13 +537,64 @@ export function setCopGoal(S: SimCore, c: CopState, agent: Vehicle | Ped, goal: 
     if (goal.kind === 'pursue' || goal.kind === 'ram') setPedGoal(S, p, { kind: 'follow', target: goal.target, maxSpeed: Math.min(speedCap, 5), urgent: true, dash: true }); // (a cop on a call goes over in the first gap and shoulders through a crowd: one stood at the light for 40 s with his man across the street)
     else if (goal.kind === 'boxIn') setPedGoal(S, p, { kind: 'follow', target: goal.target, maxSpeed: Math.min(speedCap, 5), urgent: true });
     else if (goal.kind === 'goto' || goal.kind === 'roadblock') setPedGoal(S, p, { kind: 'goto', x: goal.x, z: goal.z, speed: Math.min(speedCap, c.urgent ? 3.4 : 1.4), urgent: c.urgent, dash: c.urgent });
+    else if (goal.kind === 'stand') setPedGoal(S, p, { kind: 'act', name: 'idle' });
     else setPedGoal(S, p, null); // patrol/search pick points in policePedTick
   }
 }
 
 export function removePolice(S: SimCore, agent: Vehicle | Ped, car: boolean) {
-  if (car) { const v = agent as Vehicle; clearRoadblock(S, v); despawnVehicle(S, v); }
-  else { const p = agent as Ped, c = p.cop2; if (c?.beat) { if (p.regular) { c.mode = 'idle'; c.beat = false; } else p.cop2 = null; setPedGoal(S, p, null); return; } p.cop2 = null; despawnPed(S, p); S.stats.despawnedP++; }
+  if (car) { const v = agent as Vehicle, c = v.cop!; c.next = undefined; if (crewOut(S, c)) c.done = true; else policeLeave(S, v, true); } // (its men first)
+  else { const p = agent as Ped, c = p.cop2; if (c && !c.beat) { policeLeave(S, p, false); return; } if (c?.beat) { if (p.regular) { c.mode = 'idle'; c.beat = false; } else p.cop2 = null; setPedGoal(S, p, null); return; } p.cop2 = null; despawnPed(S, p); S.stats.despawnedP++; }
+}
+
+/** The curb-side front door of a car as the crew uses it: the side nearer (x,z). [x, z, side: 1 right] */
+function crewDoor(v: Vehicle, x: number, z: number): [number, number, 1 | -1] {
+  const fx = -Math.sin(v.yaw), fz = -Math.cos(v.yaw), side = (x - v.x) * -fz + (z - v.z) * fx >= 0 ? 1 : -1, off = v.wid / 2 + 0.4;
+  return [v.x - fz * off * side + fx * 0.3, v.z + fx * off * side + fz * 0.3, side];
+}
+/** any of this car's men still out in the street */
+export function crewOut(S: SimCore, c: CopState): boolean { if (!c.crew) return false; for (const id of c.crew) if (S.pedById.get(id)?.alive) return true; return false; }
+/** A radio car that has pulled in lets its officer out, on the side of (x,z). He is a foot officer from then on; the car waits. */
+export function officerOut(S: SimCore, v: Vehicle, x: number, z: number): Ped | null {
+  const c = v.cop; if (!c || v.v > 0.3) return null; const out = (c.crew ?? []).filter((id) => S.pedById.get(id)?.alive); if (out.length >= 2) return null; const lane = S.net.g.links[v.link].kind === LinkKind.Lane;
+  const arch = S.reg.list.find((a) => a.def.id === 'npc.police_officer'); if (!arch) return null;
+  let [dx, dz, side] = crewDoor(v, x, z); const m = out.length ? S.pedById.get(out[0])! : null; if (m && hyp(m.x - dx, m.z - dz) < 1.2) [dx, dz, side] = crewDoor(v, 2 * v.x - x, 2 * v.z - z); // (his partner by the other door)
+  const p = spawnPedNear(S, dx, dz, arch, 60); if (!p) return null;
+  if (!lane) c.arrived = false; // (held up in a junction: his partner at the wheel brings the car on)
+  else if (v.state === 'drive') { v.stopLink = -1; v.stopAt = -1; v.state = 'onScene'; v.dwell = Infinity; v.latTarget = v.lat; c.arrived = true; }
+  const wx = p.x, wz = p.z; p.x = p.px = dx; p.z = p.pz = dz; p.yaw = p.pyaw = v.yaw - side * Math.PI / 2; p.onRoad = true;
+  // the one on the road's side goes round the hood, not through the car
+  const fx = -Math.sin(v.yaw), fz = -Math.cos(v.yaw), curb = (wx - v.x) * -fz + (wz - v.z) * fx >= 0 ? 1 : -1, f = v.len / 2 + 0.5, w = v.wid / 2 + 0.4;
+  p.toEdge = p.edge; p.toS = p.s; const way: number[] = [], gap = gapWay(S, v, curb, curb === side ? 0.3 : f);
+  if (curb !== side) way.push(v.x + fx * f - fz * w * side, v.z + fz * f + fx * w * side, v.x + fx * f - fz * w * curb, v.z + fz * f + fx * w * curb);
+  if (gap.length) way.push(gap[2], gap[3], gap[0], gap[1]); way.push(wx, wz);
+  p.cop = true; p.cop2 = { id: p.id, kind: 'foot', precinct: c.precinct, mode: 'idle', x: dx, z: dz, cx: dx, cz: dz, radius: 0, yaw: 0, target: null, urgent: false, siren: false, maxSpeed: 4, route: [], arrived: false, stuckT: 0, blockIds: 0, car: v.id, done: false };
+  along(p, p.cop2, way, 'attach');
+  c.crew = [...out, p.id]; c.next = undefined; c.siren = false;
+  S.emit('carDoor', { vehicle: v.id, door: side > 0 ? 'front_r' : 'front_l', ped: p.id, act: 'exit', duration: 1.2, x: dx, z: dz });
+  return p;
+}
+/** Called off: the officer walks back to his car and drives away, a man on the beat goes back to it. Nobody vanishes in sight. */
+export function policeLeave(S: SimCore, agent: Vehicle | Ped, car: boolean) {
+  if (car) { const v = agent as Vehicle, c = v.cop!; clearRoadblock(S, v); v.stopLink = -1; v.stopAt = -1; c.mode = 'idle'; c.siren = false; c.urgent = false; c.done = true; return; }
+  const p = agent as Ped, c = p.cop2!, v = S.vehicles.find((q) => q.id === c.car && q.alive);
+  if (v) { c.done = true; c.mode = 'idle'; if (hyp(p.x - v.x, p.z - v.z) < 12 && !p.onRoad) { const [dx, dz, k] = crewDoor(v, p.x, p.z); setPedGoal(S, p, null); along(p, c, [...gapWay(S, v, k, 0.3), dx, dz], 'meet'); return; } setPedGoal(S, p, { kind: 'goto', x: v.x, z: v.z, speed: v.cop?.next ? 4 : 1.4, urgent: false }); return; }
+  if (p.regular) { setPedGoal(S, p, null); c.mode = 'idle'; return; } // (the man of the 23rd Street post goes on with his round)
+  setPedGoal(S, p, null); p.cop2 = null; // (an officer in the street like the others)
+}
+/** on foot over the roadway point by point; `last`: what they do at the end of it */
+function along(p: Ped, c: CopState, way: number[], last: string) { const [x, z] = way.splice(0, 2); c.way = way.length ? way : undefined; goFree(p, x, z, way.length ? 'marquee' : last); }
+function backToCar(S: SimCore, p: Ped, c: CopState) {
+  const v = S.vehicles.find((q) => q.id === c.car && q.alive);
+  if (!v) { c.car = -1; policeLeave(S, p, false); return; }
+  const [dx, dz, side] = crewDoor(v, p.x, p.z), d = hyp(p.x - dx, p.z - dz);
+  if (d < 0.4 && v.v < 0.2) {
+    S.emit('carDoor', { vehicle: v.id, door: side > 0 ? 'front_r' : 'front_l', ped: p.id, act: 'enter', duration: 1.2, x: dx, z: dz });
+    const vc = v.cop!; despawnPed(S, p); vc.crew = vc.crew?.filter((id) => id !== p.id); if (crewOut(S, vc)) return;
+    const next = vc.next; policeLeave(S, v, true); if (next) { vc.next = undefined; setCopGoal(S, vc, v, next); vc.siren = vc.urgent; } return;
+  }
+  if (p.state === 'hold' || (p.state === 'walk' && d < 4 && !p.onRoad)) { if (d < 14) { p.goal = null; along(p, c, [...gapWay(S, v, side, 0.3), dx, dz], 'meet'); } else setPedGoal(S, p, { kind: 'goto', x: dx, z: dz, speed: v.cop?.next ? 4 : 1.4, urgent: false }); }
+  else if (p.state === 'act') { p.state = 'free'; p.tx = dx; p.tz = dz; p.then = 'meet'; }
 }
 
 /** Car-only goal setter (responders reuse police routing). */

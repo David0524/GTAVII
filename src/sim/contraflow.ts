@@ -17,7 +17,7 @@ import { LinkKind } from './laneFormat';
 import { routeCost, nearestLane } from './police';
 import { chooseRouteFor, occInsertV, occRemoveV } from './traffic';
 
-export interface Contra { pts: Float32Array; cum: Float32Array; len: number; slow: [number, number][]; exitLane: number; exitS: number; stuck: number }
+export interface Contra { pts: Float32Array; cum: Float32Array; len: number; slow: [number, number][]; exitLane: number; exitS: number; stuck: number; /** where on the path (negative: still in its lane) it stops keeping to the side it was on, and over how many metres it comes back to the line */ fade: number; over: number }
 
 const tried = new WeakMap<Vehicle, { link: number; t: number }>();
 /** when each car last went the wrong way: one run per car per 30 s (a run every block read as a car that ignores one-ways) */
@@ -101,10 +101,11 @@ export function considerContraflow(S: SimCore, v: Vehicle, gx: number, gz: numbe
   const pts = Float32Array.from(out), cum = new Float32Array(pts.length / 2);
   for (let i = 1; i < cum.length; i++) cum[i] = cum[i - 1] + hyp(pts[2 * i] - pts[2 * i - 2], pts[2 * i + 1] - pts[2 * i - 1]);
   const len = cum[cum.length - 1];
-  v.contra = { pts, cum, len, slow: [[0, cum[sJ1 - 1] + 6], [cum[sJ2i - 1] - 15, len]], exitLane: best.exit, exitS: 3, stuck: 0 };
+  const left = net.len[v.link] - v.s;
+  v.contra = { fade: left > 6 ? -6 : -left, over: left > 6 ? 6 : 8, pts, cum, len, slow: [[0, cum[sJ1 - 1] + 6], [cum[sJ2i - 1] - 15, len]], exitLane: best.exit, exitS: 3, stuck: 0 };
   occRemoveV(S, v);
   (v as any).clat = v.lat; // (out in the gutter beside the queue: it stays there until it swings out, not snapped onto the lane line beside a car)
-  v.state = 'contraflow'; v.next = -1; v.want = -1; v.lat = 0; v.latTarget = 0;
+  v.state = 'contraflow'; v.next = -1; v.want = -1; v.latTarget = 0; // (v.lat stays till it rejoins: the pose is worked out once more this step)
   (v as any).cs = -(net.len[v.link] - v.s); // negative: still on its own lane, catching up to the path start
   S.emit('policeWrongWay', { id: v.id, street: net.roadName(net.g.links[best.lane].owner), x: v.x, z: v.z, saved: Math.round(legal - best.cost) });
   return true;
@@ -116,11 +117,10 @@ export function stepContraflow(S: SimCore, v: Vehicle, dt: number) {
   let s = (v as any).cs as number;
   // pose: before the path starts, still on its own lane
   const poseAt = (ss: number, o: number[]) => {
-    if (ss < 0) {
-      const L = net.g.links[v.link], len = net.len[v.link]; sampleLane(L.pts, net.cum[v.link], len + ss, o);
-      const lat = ((v as any).clat ?? 0) * Math.min(1, -ss / 6); o[0] -= o[3] * lat; o[1] += o[2] * lat; return;
-    }
-    sampleLane(C.pts, C.cum, Math.min(ss, C.len), o);
+    if (ss < 0) { const L = net.g.links[v.link], len = net.len[v.link]; sampleLane(L.pts, net.cum[v.link], len + ss, o); }
+    else sampleLane(C.pts, C.cum, Math.min(ss, C.len), o);
+    // (swings out from where it is: started 2.6 m before the line it used to jump sideways, into the car it stood beside)
+    const lat = ((v as any).clat ?? 0) * Math.max(0, Math.min(1, 1 - (ss - C.fade) / C.over)); o[0] -= o[3] * lat; o[1] += o[2] * lat;
   };
   const o = [0, 0, 0, 0];
   poseAt(s, o);
@@ -166,7 +166,7 @@ export function stepContraflow(S: SimCore, v: Vehicle, dt: number) {
   v.x = o[0]; v.z = o[1]; v.yaw = Math.atan2(-o[2], -o[3]); v.acc = 0;
   if (s >= C.len - 3) {
     // rejoin traffic on the exit lane
-    v.link = C.exitLane; v.s = C.exitS; v.prevLink = -1; v.state = 'drive'; v.contra = undefined; (v as any).cs = undefined; (v as any).clat = undefined;
+    v.link = C.exitLane; v.s = C.exitS; v.prevLink = -1; v.lat = 0; v.state = 'drive'; v.contra = undefined; (v as any).cs = undefined; (v as any).clat = undefined;
     v.lcFrom = -1; v.lcT = 1; v.atLine = false;
     occInsertV(S, v); chooseRouteFor(S, v);
     S.emit('policeWrongWayEnd', { id: v.id, x: v.x, z: v.z });

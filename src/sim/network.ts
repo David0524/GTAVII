@@ -26,6 +26,8 @@ export class Network {
   readonly walkLen: Float32Array;
   /** each walk edge's walking band in lat (edge frame): sidewalks reach from near the kerb to near the buildings */
   readonly walkLo: Float32Array; readonly walkHi: Float32Array;
+  /** per sidewalk end (edge * 2 + 0 at its start, 1 at its end): how far back from the corner people stand waiting for the light, and until when that holds (peds.ts) */
+  readonly waitBack: Float32Array; readonly waitTill: Float64Array;
   readonly walkCum: Float32Array[];
   /** Junction phase start times within the cycle. */
   private phaseStart: number[][];
@@ -57,6 +59,7 @@ export class Network {
     this.walkAdj = g.walkNodes.map(() => []);
     this.walkCum = g.walkEdges.map((e) => cumLengths(e.pts));
     this.walkLen = new Float32Array(this.walkCum.map((c) => c[c.length - 1] || 0.01));
+    this.waitBack = new Float32Array(g.walkEdges.length * 2); this.waitTill = new Float64Array(g.walkEdges.length * 2).fill(-1);
     this.walkLo = new Float32Array(g.walkEdges.length); this.walkHi = new Float32Array(g.walkEdges.length);
     g.walkEdges.forEach((e, i) => {
       // the kerb is on lat sign -side; old files (no kerbW/bldgW) keep the symmetric band

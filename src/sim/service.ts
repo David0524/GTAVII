@@ -152,7 +152,7 @@ function cabStart(S: SimCore, x: number, z: number, ways: CabWay[], max: number)
   const net = S.net; let best: { lane: number; s: number; t: number; way: CabWay } | null = null, bw = Infinity;
   for (const w of ways) {
     const l = w.lanes.length ? w.lanes[0] : w.lane, L = net.g.links[l], end = w.lanes.length ? net.len[l] - 10 : w.stop - 24;
-    for (let s = 8; s < end; s += 12) {
+    for (let s = 8; s < end; s += 4) {
       sampleAt(L.pts, net.cum[l], s, c4); const X = c4[0], Z = c4[1], d = hyp(X - x, Z - z);
       if (d > 230 || edgeDistance(X, Z) < 8 || (S.view ? !hiddenSpawn(S, X, Z, 30) : d < 60)) continue;
       const t = cabTime(S, w, s), v = Math.abs(t - 40) + w.pen + w.lanes.length * 8; if (t < 18 || t > max || v >= bw) continue; // (not there the moment he hangs up)
@@ -205,7 +205,8 @@ export function callCab(S: SimCore, x: number, z: number): number {
       const t = cabTime(S, w, v.s) + w.pen; if (t < ct) { ct = t; cab = v; way = w; }
     }
   }
-  if (!cab) { const at = cabStart(S, x, z, ways, 110); if (at) { cab = cabAt(S, at); way = at.way; } }
+  // (none within two minutes just now: the slower one sets out, and cabWatch swaps it once there's a quicker way)
+  if (!cab) { const at = cabStart(S, x, z, ways, 110) ?? cabStart(S, x, z, ways, 170); if (at) { cab = cabAt(S, at); way = at.way; } }
   if (!cab || !way) return -1;
   cab.ride = { phase: 'pickup', t: S.t, way };
   sendCab(S, cab, { ped: -1, road: E.owner, side: E.side, x, z, claimedBy: cab.id, t: S.t, back: false });

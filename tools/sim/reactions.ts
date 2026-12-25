@@ -35,7 +35,8 @@ export async function runReactionsTest(seed = 1974): Promise<{ fail: string[]; r
     const still = close.filter((p: any) => p.alive && C.t - p.startT > 0.5); run(0.4); s.emit({ type: 'gunfire', x: at.x, z: at.z, byPlayer: true }); run(0.7); s.emit({ type: 'gunfire', x: at.x, z: at.z, byPlayer: true }); run(1.6);
     const kinds: Record<string, number> = {}; for (const p of close) if (p.alive) kinds[doing(p)] = (kinds[doing(p)] ?? 0) + 1;
     const calm = close.filter((p: any) => p.alive && ['walk', 'waitCross', 'loiter', 'talk', 'smoke', 'windowShop', 'queue'].includes(doing(p)));
-    run(27); const left30 = near(30).filter((p: any) => own(p) && p.state !== 'bench').length; run(30); const left60 = near(30).filter((p: any) => own(p) && p.state !== 'bench').length; run(150); const back = near(30).length;
+    const about = (p: any) => own(p) && p.state !== 'bench' && !(p.rk === 'shot' && p.state === 'act'); // (not those down behind a car or in a doorway: some are meant to stay)
+    run(27); const left30 = near(30).filter(about).length; run(30); const left60 = near(30).filter(about).length; run(150); const back = near(30).length;
     report.shot = { close: close.length, still: still.length, kinds, calm: calm.length, left30, left60, back };
     check(close.length > 10, `reactions: only ${close.length} people within 25 m to scare`);
     check(still.length === 0, `reactions: ${still.length} of ${close.length} within 25 m did not start at a shot`);
@@ -43,6 +44,23 @@ export async function runReactionsTest(seed = 1974): Promise<{ fail: string[]; r
     check(Object.keys(kinds).length >= 2, `reactions: everyone did the same after a shot ${JSON.stringify(kinds)}`);
     check(left30 <= Math.max(3, close.length * 0.12) && left60 <= Math.max(3, close.length * 0.12), `reactions: the block is not empty after shots: ${left30} people at 30 s, ${left60} at 60 s of ${close.length}`);
     check(back > left60 + 3, `reactions: the block never came back to life (${back} people after 3.5 min)`);
+  }
+  { // what they do after it (oversight, 25 Dec): away from it, never toward it; some hide, two or three into a shop, some look back from the corner; the cars brake, one driver runs
+    const { s, C, at, run } = await start(); const g = C.net.g;
+    s.setDoors(g.spots.filter((q: any) => q.kind === 0 && Math.hypot(q.x - at.x, q.z - at.z) < 40).slice(0, 12).map((q: any, i: number) => ({ id: `shop${i}`, x: q.x, z: q.z, yaw: q.heading + Math.PI })));
+    let into = 0; s.on('pedEnteredDoor', () => into++); const says: Record<string, number> = {}; s.on('pedGreets', (e: any) => { if (e.pool === 'barks.shot_street') says[e.context] = (says[e.context] ?? 0) + 1; });
+    const coming = C.vehicles.filter((v: any) => { const dx = at.x - v.x, dz = at.z - v.z, d = Math.hypot(dx, dz); return v.state === 'drive' && !v.cop && v.v > 1.5 && d < 40 && -Math.sin(v.yaw) * dx - Math.cos(v.yaw) * dz > 6; });
+    into = 0; for (let k = 0; k < 3; k++) { s.emit({ type: 'gunfire', x: at.x, z: at.z, byPlayer: true }); run(0.7); }
+    run(1.2); const braked = coming.filter((v: any) => v.v < 1.5 || !v.alive).length;
+    const last = new Map<number, number>(), toward = new Map<number, number>(); let hidden12 = 0, jumps = 0, ran = new Set<number>(); const seenAt = new Map<number, [number, number]>();
+    const watch = () => { for (const p of C.peds) { const d = Math.hypot(p.x - at.x, p.z - at.z), l = last.get(p.id); last.set(p.id, d); if (seenAt.has(p.id) && p.rk === 'shot' && d < 60 && Math.hypot(p.x - seenAt.get(p.id)![0], p.z - seenAt.get(p.id)![1]) > 1.5) jumps++; seenAt.set(p.id, [p.x, p.z]); if (p.state !== 'flee' || d > 60) continue; ran.add(p.id); if (l !== undefined && l - d > 1.5 * DT) toward.set(p.id, (toward.get(p.id) ?? 0) + DT); } };
+    run(10, watch); hidden12 = C.peds.filter((p: any) => p.rk === 'shot' && p.state === 'act' && Math.hypot(p.x - at.x, p.z - at.z) < 50).length;
+    const ranIn = into; let eyes = 0; run(40, watch); for (let k = 0; k < 8; k++) { run(5, watch); eyes = Math.max(eyes, C.peds.filter((p: any) => p.state === 'act' && (p.rk === 'saw' || p.rk === 'shot') && Math.hypot(p.x - at.x, p.z - at.z) < 60).length); }
+    const st = C.react.stats, wrong = [...toward.values()].filter((t) => t > 1.5).length;
+    report.after = { ran: ran.size, wrong, hid: st.hid, hidden12, corners: st.corners, shops: st.shops, into: ranIn, eyes, coming: coming.length, braked, bailed: st.bailed, says };
+    check(wrong <= Math.max(1, ran.size * 0.03), `reactions: ${wrong} of ${ran.size} ran toward the shots`);
+    check(jumps === 0, `reactions: ${jumps} people jumped from one place to another after shots`); check(st.hid >= 2 && hidden12 >= 3, `reactions: ${st.hid} got behind something, ${hidden12} still down 12 s after`); check(ranIn >= 1 && ranIn <= 4, `reactions: ${ranIn} ran into a shop`);
+    check(eyes >= 1, 'reactions: nobody came back to look within a minute and a half'); check(coming.length < 3 || braked >= coming.length * 0.6, `reactions: ${braked} of ${coming.length} cars coming toward the shots braked`);
   }
   { // a punch
     const { s, C, at, who, run, near } = await start(); s.emit({ type: 'punch', pedId: who.id, x: at.x, z: at.z, byPlayer: true });
@@ -67,17 +85,39 @@ export async function runReactionsTest(seed = 1974): Promise<{ fail: string[]; r
     run(40, () => { let n = 0; for (const p of C.peds) if (p.rk === 'gather' && p.state === 'act') { n++; if (p.actName === 'kneel') knelt = true; if (Math.hypot(p.x - who.x, p.z - who.z) < 0.45) in_++; } most = Math.max(most, n); });
     report.down = { most, knelt, onTop: in_ }; check(most >= 3 && knelt, `reactions: ${most} gathered round a man on the ground${knelt ? '' : ', nobody knelt'}`); check(in_ === 0, `reactions: someone stood on the man on the ground`);
   }
+  { // two of a mission's people box on the sidewalk, then one has a gun on somebody
+    const { s, C, at, who, run } = await start(), yaw = () => Math.atan2(-(who.x - at.x), -(who.z - at.z)); const x = who.x + 1.5, z = who.z + 1.5; for (let k = 0; k < 4; k++) { s.emit({ type: 'punch', x, z, byPlayer: false }); run(1.2); }
+    const stared = C.react.stats.stared; let up = 0; run(8, () => { s.emit({ type: 'gun', by: 'gunman', x: at.x, z: at.z, drawn: true, aiming: true, yaw: yaw() }); if (doing(who) === 'hands_up') up += DT; }); s.emit({ type: 'gun', by: 'gunman', x: 0, z: 0, drawn: false });
+    report.others = { stared, up: +up.toFixed(1) }; check(stared >= 3, `reactions: ${stared} looked while two others boxed`); check(up > 0.8 || who.state === 'flee', `reactions: someone else's gun on them: ${who.state}`);
+  }
   { // three shots in every hero's rooms
     const FIX = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, 'fixtures/hero_slots.json'), 'utf8')) as Record<string, { exits: { x: number; z: number }[]; slots: OccSlot[] }>, rooms: Record<string, unknown> = {};
     for (const [id, F] of Object.entries(FIX)) {
-      const O = new InteriorOccupancy(seed); O.tier = 'high'; O.show(id, F.slots, F.exits); let out = 0; O.onFled = () => out++; const min = 5 * 1440 + 13 * 60;
+      const O = new InteriorOccupancy(seed); O.tier = 'high'; O.show(id, F.slots, F.exits); let out = 0; O.onFled = () => out++; let tt = 0; const said: [number, string, string, number][] = []; O.onSay = (pid, ctx, who) => said.push([tt, ctx, who, pid]); const min = 5 * 1440 + 13 * 60;
       O.update(0.1, min, 5, null); const v0 = O.views.filter((v) => v.pose !== 'lie'); if (v0.length < 3) continue;
-      const c = v0[0], cam = { x: c.x, y: c.y + 1.6, z: c.z, dx: 0, dz: -1 }; for (let k = 0; k < 3; k++) { O.shot(c.x, c.z, c.y, true); for (let j = 0; j < 7; j++) O.update(0.1, min, 5, cam); }
+      const c = v0[0], cam = { x: c.x, y: c.y + 1.6, z: c.z, dx: 0, dz: -1 }; for (let k = 0; k < 3; k++) { O.shot(c.x, c.z, c.y, true); for (let j = 0; j < 7; j++) { tt += 0.1; O.update(0.1, min, 5, cam); } }
       const near = O.views.filter((v) => v.pose !== 'lie' && Math.hypot(v.x - c.x, v.z - c.z) + Math.abs(v.y - c.y) * 2 < 40), calm = near.filter((v) => !/^act:(flinch|cower|hands_up|stare)$|^flee$/.test(v.state));
-      for (let j = 0; j < 200; j++) O.update(0.1, min, 5, cam); rooms[id.replace('interior.', '')] = { near: near.length, calm: calm.length, out };
+      for (let j = 0; j < 900; j++) { tt += 0.1; O.update(0.1, min, 5, cam); } rooms[id.replace('interior.', '')] = { near: near.length, calm: calm.length, out, said: said.map((q) => `${q[0].toFixed(1)} ${q[1]} ${q[2]}`) };
+      { const on = said.filter((q) => !q[1].endsWith('.after')), off = said.filter((q) => q[1].endsWith('.after')); check(on.length <= 2 && off.length <= 1 && !(on[1] && (on[1][0] - on[0][0] < 1 || on[1][3] === on[0][3])) && !(off[0] && off[0][0] < 8), `reactions: ${id}: who speaks: ${JSON.stringify(said)}`); if (/bank|arden|corwin/.test(id)) check(on.length >= 1, `reactions: ${id}: nobody says a word after three shots`); }
       check(calm.length === 0, `reactions: ${id}: ${calm.length} of ${near.length} people went on as before after three shots (${calm[0]?.state})`);
     }
     report.rooms = rooms;
+    // two others box in the room, then one of them pulls a gun: nobody goes on as before (playtest's Corwin lobby)
+    const fights: Record<string, unknown> = {}; let helped = 0, called = 0, ran = 0;
+    for (const [id, F] of Object.entries(FIX)) {
+      const min = 5 * 1440 + 13 * 60, setup = () => { const O = new InteriorOccupancy(seed); O.tier = 'high'; O.show(id, F.slots, F.exits); O.update(0.1, min, 5, null); return O; };
+      let O = setup(); const v = O.views.filter((q) => q.pose !== 'lie'); if (v.length < 3) continue; const c = v[0], cam = { x: c.x + 3, y: c.y + 1.6, z: c.z, dx: -1, dz: 0 }, x = c.x + 1.8, z = c.z + 0.6;
+      const near = (P: InteriorOccupancy, r: number) => P.views.filter((q) => q.pose !== 'lie' && Math.hypot(q.x - x, q.z - z) < r && Math.abs(q.y - c.y) < 1.9), calmOf = (l: ReturnType<typeof near>) => l.filter((q) => !/^act:/.test(q.state) && q.state !== 'flee' && q.state !== 'walk'), before = near(O, 10).length;
+      O.fight(x, z, c.y, x + 1, z); O.update(0.1, min, 5, cam); const first = calmOf(near(O, 10));
+      for (let k = 0; k < 6; k++) { for (let j = 0; j < 14; j++) O.update(0.1, min, 5, cam); O.fight(x, z, c.y, x + 1, z); }
+      helped += O.reacted.helped; called += O.reacted.called; ran += O.reacted.ran; check(first.length === 0, `reactions: ${id}: ${first.length} of ${before} went on as before while two others boxed (${first[0]?.state})`);
+      for (let j = 0; j < 900; j++) O.update(0.1, min, 5, cam); const still = O.views.filter((q) => /^act:(argue|stare)$/.test(q.state)); check(still.length === 0, `reactions: ${id}: ${still.length} still stare a minute and a half after the fight`);
+      O = setup(); O.others = new Map([['gunman', { ped: -1, aiming: false, yaw: Math.PI / 2, x, y: c.y, z, until: 1e9 }]]); let up = 0; const seen = new Set(near(O, 10).filter((q) => (-Math.sin(q.yaw) * (x - q.x) - Math.cos(q.yaw) * (z - q.z)) / Math.hypot(x - q.x, z - q.z) > 0.05 && Math.hypot(x - q.x, z - q.z) > 0.3).map((q) => q.id)), did = new Set<number>();
+      for (let j = 0; j < 60; j++) { O.update(0.1, min, 5, cam); for (const q of O.views) if (/^act:(hands_up|cower)$|^flee$/.test(q.state)) did.add(q.id); } for (const q of seen) if (did.has(q)) up++;
+      check(up === seen.size, `reactions: ${id}: a man waves a gun and ${seen.size - up} of ${seen.size} who look at him go on as before`);
+      fights[id.replace('interior.', '')] = { before, helped: O.reacted.helped, saw: seen.size, up };
+    }
+    report.fights = { helped, called, ran, rooms: fights }; check(helped >= 2 && called >= 3, `reactions: in all the rooms ${helped} stepped in and ${called} called for help while two boxed`);
   }
   return { fail, report };
 }

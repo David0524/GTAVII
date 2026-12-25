@@ -53,6 +53,8 @@ export interface Vehicle {
   ram?: { target: string; t: number; side: number; giveUp?: boolean };
   /** race pace (Simulation.setVehicleSpeedMul) */
   speedMul?: number;
+  /** startled: over to this side of the lane (-1 left, 1 right) until jinkT */
+  jink?: number; jinkT?: number;
   /** cached distance to the playable edge and when to refresh it */
   edgeD?: number; edgeT?: number;
 }
@@ -80,6 +82,7 @@ export interface Ped {
   /** Free-movement target (jaywalk, stepping to a spot, boarding). */
   tx: number; tz: number; toEdge: number; toS: number;
   spot: number; goalSpot: number; jayCd: number; hailCd: number; hail: Hail | null;
+  /** last time they said one of the lines for the street after a shot */ wordT: number;
   fleeX: number; fleeZ: number; onRoad: boolean; jaywalking: boolean;
   /** What to do when a free move arrives: attach | loiter | vanish | hail | waitBus | flee | vendor */
   then: string; fleeSpeed: number; cop: boolean;
@@ -148,11 +151,11 @@ export interface CopState {
   minD?: number;
   /** goto {block}: park across the lanes on arrival */
   block?: boolean;
-  /** siren goto: the lane group chosen to stop on for this scene (police.ts goalGroupFrom) */
-  goalGroup?: number;
   /** a beat cop of the street on a call: he goes back to his beat after */
   beat?: boolean;
-  id: number; kind: 'foot' | 'car'; role?: 'police' | 'ambulance' | 'fire' | 'tow' | 'mission'; precinct: string; mode: 'patrol' | 'goto' | 'search' | 'pursue' | 'boxIn' | 'ram' | 'roadblock' | 'idle';
+  /** siren goto: the lane group chosen to stop on for this scene (police.ts goalGroupFrom) */
+  goalGroup?: number;
+  id: number; kind: 'foot' | 'car'; role?: 'police' | 'ambulance' | 'fire' | 'tow' | 'mission'; precinct: string; mode: 'patrol' | 'goto' | 'search' | 'pursue' | 'boxIn' | 'ram' | 'roadblock' | 'idle' | 'stand';
   /** ram: earliest next attempt */
   ramCd?: number;
   x: number; z: number; cx: number; cz: number; radius: number; yaw: number; target: string | null; urgent: boolean; siren: boolean; maxSpeed: number;
@@ -164,6 +167,12 @@ export interface CopState {
   hold?: boolean; flee?: { x: number; z: number; vx: number; vz: number } | null; pace?: number; ghost?: string; /** the actor this one is after (chasedrive.ts) */ chaseId?: string;
   /** seconds left of squeezing past a standing queue (down the gutter side, as a siren would) */
   jamT?: number;
+  /** the officer who got out of this car / the car this officer got out of (-1: none); done: called off, on their way back */
+  crew?: number[]; car?: number; done?: boolean; /** orders for a car whose men are still out: carried out once they are back in */ next?: import('./police').PoliceGoal; /** round the hood to the curb */ way?: number[];
+  /** past the turn for the scene: the lane this was judged on, and whether the way round is a long one; seconds spent near the scene */
+  farL?: number; far?: boolean; nearT?: number;
+  /** the next turn on its way, this junction's or the one after's (Turn) */
+  soon?: number;
   /** passed the scene at speed with no room on that block: pull in on the next one */
   pullInNext?: boolean;
 }
@@ -212,7 +221,7 @@ export interface SimCore {
   /** kerb rules (parking.ts): reservations for vendor vans */
   parking?: import('./parking').Parking;
   /** parked cars in the kerb parking lanes (parked.ts): kerb uses only where there's a gap */
-  parked?: { occupied(lane: number, s0: number, s1: number, side?: 1 | -1, parkedOnly?: boolean): boolean; nextAhead(lane: number, s: number, side: 1 | -1): number; near(x: number, z: number, r: number): { x: number; z: number; yaw: number; len: number; wid: number }[] };
+  parked?: { occupied(lane: number, s0: number, s1: number, side?: 1 | -1, parkedOnly?: boolean): boolean; nextAhead(lane: number, s: number, side: 1 | -1): number; near(x: number, z: number, r: number): { x: number; z: number; yaw: number; len: number; wid: number; kerbX: number; kerbZ: number; kerbOff: number }[] };
   /** threats reach the vendor layer too (vendors.ts) */
   onThreat?: (x: number, z: number, r: number) => void;
   /** people's reactions (react.ts) */ react?: import('./react').Reactions;
@@ -290,6 +299,8 @@ export interface SimCore {
   spawnPedAt(x: number, z: number, reason: string): void;
   /** door hand-off hooks (src/sim/doors.ts) */
   doorArrived?(p: Ped, doorId: string): void; doorStepIn?(p: Ped): void;
+  /** the nearest open door within r that `ok`s; send someone in through it */
+  doorFor?(x: number, z: number, r: number, ok: (x: number, z: number) => boolean): string | null; throughDoor?(p: Ped, doorId: string, speed: number): boolean;
   onBusStop(spot: number, v: Vehicle): void;
 }
 

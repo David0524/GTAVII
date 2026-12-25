@@ -14,7 +14,8 @@
 import { hyp } from './geom';
 import { SpotKind } from './laneFormat';
 import type { SimCore, Ped } from './state';
-import { pedDensity, stairDrawn, stairUsable } from './state';
+import { despawnPed } from './peds';
+import { hiddenSpawn, pedDensity, stairDrawn, stairUsable } from './state';
 
 /** Trunk lines by the avenue their stations sit under (editable; narrative verifies 1974 service). */
 export const LINES: { key: string; name: string; avenue: RegExp; speed: number }[] = [
@@ -53,6 +54,13 @@ export interface TrainCall { line: string; dir: 'uptown' | 'downtown'; inSec: nu
 export function headway(minute: number): number {
   const h = minute / 60;
   if (h < 6) return 20 * 60; if (h < 7) return 8 * 60; if (h < 9.5) return 4 * 60; if (h < 16) return 6 * 60; if (h < 19) return 4 * 60; if (h < 23) return 8 * 60; return 12 * 60;
+}
+
+/** The streets are as full as they may be (every rush hour): somebody just walking, out of view and farthest off, makes room for the one coming up the stairs. */
+function makeRoom(S: SimCore): boolean {
+  let far: Ped | null = null, fd = 45 * 45;
+  for (const p of S.peds) if (p.alive && p.state === 'walk' && !p.goal && !p.rk && !p.vendor && !p.castId && !p.scriptId && !p.cop && !p.cop2 && !p.carry && p.mate === undefined && !p.mates && p.deliverV === undefined) { const d = (p.x - S.focus.x) ** 2 + (p.z - S.focus.z) ** 2; if (d > fd && hiddenSpawn(S, p.x, p.z, 45)) { fd = d; far = p; } }
+  if (!far) return false; despawnPed(S, far); S.stats.despawnedP++; return true;
 }
 
 export class Subway {
@@ -269,11 +277,12 @@ export class Subway {
     for (let xi = 0; xi < this.exits.length; xi++) {
       const ex = this.exits[xi];
       if (ex.n <= 0 || S.t - ex.t < 20) continue;
-      if (S.rng.chance(dt * Math.max(0.6, ex.n / Math.max(4, 40 - (S.t - ex.t)))) && S.peds.length < S.maxPeds) {
+      if (S.rng.chance(dt * Math.max(0.6, ex.n / Math.max(4, 40 - (S.t - ex.t)))) ) {
         const st = this.stations[ex.st], e0 = st.entrances[S.rng.int(st.entrances.length)], e = stairUsable(S, e0.x, e0.z) ? e0 : st.entrances.find((q) => stairUsable(S, q.x, q.z)); if (!e) continue; // (nobody rises out of plain sidewalk in view)
         // the top of the stairs is packed: they wait below a moment (no pile-up at the corner)
         qPeds = S.peds; qx = e.x; qz = e.z; qNear = 0; S.pGrid.query(e.x, e.z, 3, nearCb);
         if (qNear >= 5) { ex.t = Math.max(ex.t, S.t - 36); continue; } // (keeps the batch alive a few more seconds)
+        if (S.peds.length > S.maxPeds * 0.8 && !makeRoom(S)) continue; // (one for one: the street stays as full as the hour wants)
         S.spawnPedAt(e.x, e.z, 'subwayExit'); ex.n--;
       }
     }

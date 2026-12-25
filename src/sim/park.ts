@@ -37,7 +37,7 @@ export class ParkLife {
   // (parks.json has benches out on plazas that are carriageway in the lane graph, e.g. Broadway through the Flatiron
   // triangle: those are dropped, and a walk-in never crosses a road)
   private roadBox: number[][] | null = null;
-  private inRoad(x: number, z: number): boolean {
+  inRoad(x: number, z: number): boolean {
     const g = this.S.net.g;
     if (!this.roadBox) this.roadBox = g.roads.map((R) => { let a = Infinity, b = -Infinity, c = Infinity, d = -Infinity; for (let k = 0; k < R.pts.length; k += 2) { a = Math.min(a, R.pts[k]); b = Math.max(b, R.pts[k]); c = Math.min(c, R.pts[k + 1]); d = Math.max(d, R.pts[k + 1]); } const w = R.width / 2 + 0.6; return [a - w, b + w, c - w, d + w]; });
     for (let i = 0; i < g.roads.length; i++) { const B = this.roadBox[i]; if (x < B[0] || x > B[1] || z < B[2] || z > B[3]) continue; if (projectOnPoly(g.roads[i].pts, x, z).d < g.roads[i].width / 2 + 0.6) return true; }
