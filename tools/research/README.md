@@ -7,6 +7,7 @@
 | `python3 tools/research/sheet.py 859` | Contact sheets of those photographs, to look at. |
 | `npx tsx tools/research/suspects.ts` | The ranked list of invented or doubtful buildings and gaps in both areas: `docs/research/buildings/SUSPECTS.md` and `.csv`. Run `fronts_built.py` first to mark fronts already built on the exteriors branches. |
 | `npx tsx tools/research/grew.ts` | Buildings that were raised after 1989, with the height before (`GREW.md`). `lot.ts` shows the same per block. |
+| `npx tsx tools/research/game_fronts.ts <area> > f.json`, then `python3 tools/research/compare_built.py <area>=f.json` | Built fronts against the records, worst first (run the first on the branch to be judged; then look at every photograph) |
 | `python3 tools/research/oldnyc.py <x> <z>`, `commons.py find "..."`, `color.py` | Library photographs of 1900 to 1945 near a point; present-day photographs; wall color as a ratio to a known surface. |
 
 ## What to know before trusting it
