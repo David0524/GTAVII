@@ -91,7 +91,12 @@ export const podiumBuild = (base: P2[]): BuildingSpec['build'] => (k, oy, lod, t
       }
     }
     paint(null, 1); k.box(STONE, -0.1, L + 0.1, H - 0.95, H - 0.6, 0, 0.2, ['back'], 0.95, 0.6); k.box(STONE, -0.45, L + 0.45, H - 0.6, H, 0, 0.62, ['back'], 1, 0.35);
-    if (lod < 2) { // soot below the cornice, on the piers
+    if (lod < 2) { // rain carries the soot down from the balconies' brackets and floors, the arches' sills and keystones
+      const run = (a: number, b: number, y: number, h: number, e: number, d = 0.006) => { k.rgb = [e, b - a, rnd()]; k.uvMap = (s, v) => [(s - a) / (b - a), (y - v) / h]; k.wall('streak', a, b, y - h, y, d); k.rgb = null; k.uvMap = null; };
+      for (const c of flat) { for (const e of [-0.85, 0.85]) run(c + e - 0.22, c + e + 0.22, 7.95, 1.5 + rnd() * 2.2, 0.5 + rnd() * 0.35); run(c - 1.15, c + 1.15, 7.95, 0.5 + rnd() * 0.5, 0.75); }
+      for (const c of arches) run(c - 1.3, c + 1.3, BELT - 0.2, 0.5 + rnd() * 0.4, 0.7, 0.246);
+      for (let s = 0.2; s < L - 2; s += 3.6) run(s, Math.min(L, s + 3.6), BELT, 0.3 + rnd() * 0.3, 0.5, 0.244);
+      // soot below the cornice, on the piers
       const xs = [0, ...over.flatMap((g) => [g.c - 0.8, g.c + 0.8]), L]; for (let q = 0; q < xs.length; q += 2) { const a = xs[q], b = xs[q + 1]; if (b - a < 0.3) continue; const h = 1 + rnd() * 1.5; k.rgb = [0.4 + rnd() * 0.4, b - a, rnd()]; k.uvMap = (s, y) => [(s - a) / (b - a), (H - 0.95 - y) / h]; k.wall('streak', a, b, H - 0.95 - h, H - 0.95, 0.006); k.rgb = null; k.uvMap = null; }
     }
   }

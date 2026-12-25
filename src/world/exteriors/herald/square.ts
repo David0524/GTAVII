@@ -4,12 +4,13 @@
  * refacing (vertical marble strips, glass between). Names: content/brands.json and landmarks.json.
  */
 import type { BuildingSpec, FaceSpec, FacadeTools } from '../facade';
+import { bayKinds, shopEdges } from '../facade';
 import type { Kit, MatKey } from '../kit';
-import { letters } from '../props';
+import { letters, lettersWidth } from '../props';
 import { begin, inset, paint, rnd, showWindows, spread, type Front } from './mercys';
 import { MARBRIDGE_H, marbridgeShadow, marbridgeUpper } from './marbridge';
 import { BRICK, letterBand, PODIUM, podiumBuild, podiumShadow, roofSpec, SHAFT_H, shaftBuild, shaftFaces, shaftShadow } from './mcalpin';
-import { canopyDress, hotelEntrance } from './lobby';
+import { canopyDress, hotelEntrance, luggageCart, runner } from './lobby';
 
 type P2 = [number, number]; type V3 = [number, number, number]; type Lod = 0 | 1 | 2;
 const bboxOf = (p: P2[]): BuildingSpec['bbox'] => [Math.min(...p.map((v) => v[0])), Math.max(...p.map((v) => v[0])), Math.min(...p.map((v) => v[1])), Math.max(...p.map((v) => v[1]))];
@@ -69,17 +70,23 @@ function krumpettesShadow(i: number) {
 const MC_BASE: P2[] = [[-255.63, -893.1], [-316.52, -893.01], [-315.55, -870.86], [-307.1, -848.66], [-300.9, -832.98], [-255.35, -833.04]];
 /** the shaft's outline with its two light courts open to Broadway, reversed so that its walls face out */
 const MC_SHAFT: P2[] = ([[-255.11, -889.76], [-255.05, -877.64], [-263.16, -877.56], [-263.01, -861.8], [-254.97, -861.88], [-254.95, -851.8], [-264.85, -852.39], [-264.71, -847.08], [-254.89, -847.14], [-254.83, -832.3], [-300.34, -832.23], [-306.29, -847.66], [-278.06, -847.43], [-278.27, -854.37], [-308.74, -853.98], [-314.9, -869.94], [-278.36, -870.08], [-278.49, -876.37], [-315.91, -876.25], [-315.97, -892.27], [-255.12, -892.42]] as P2[]);
-const MC_TINT: BuildingSpec['tint'] = { acunit: [0.42, 0.41, 0.39] /* forty summers of soot */, brick: BRICK /* dark umber: 0.41 / 0.31 / 0.26 of the podium's stone, measured on four color photographs of 2020 to 2026 (oversight), a little soot: about 0.19 / 0.135 / 0.10 */, terracotta_buff: [0.88, 0.83, 0.78], limestone: [0.95, 0.94, 0.95], limestone_smooth: [0.92, 0.92, 0.95], stone: [0.95, 1.05, 1.2], shopfront: [1.05, 0.5, 0.46] /* dark bronze, not the street's green enamel */ };
-const mcDoors: Record<number, { s: number; w: number; kindId?: number }[]> = { 0: [{ s: 4.3, w: 0.95, kindId: 9 }, { s: 12.9, w: 0.95, kindId: 11 }, { s: 27.56, w: 1.6, kindId: 6 } /* the story's lunch counter (interiors' room, s 23.6 to 31.6) */, { s: 41.3, w: 0.95, kindId: 4 }, { s: 45.5, w: 0.95, kindId: 6 }, { s: 54.2, w: 0.95, kindId: 11 }], 1: [{ s: 6.9, w: 0.95, kindId: 11 }, { s: 11.8, w: 0.95, kindId: 1 }], 2: [{ s: 3, w: 0.95, kindId: 11 }, { s: 11, w: 0.95, kindId: 1 }, { s: 20.8, w: 0.95, kindId: 6 }] };
+const MC_TINT: BuildingSpec['tint'] = { acunit: [0.42, 0.41, 0.39] /* forty summers of soot */, brick: BRICK /* dark umber: 0.41 / 0.31 / 0.26 of the podium's stone, measured on four color photographs of 2020 to 2026 (oversight), a little soot: about 0.19 / 0.135 / 0.10 */, terracotta_buff: [0.88, 0.83, 0.78], limestone: [0.95, 0.94, 0.95], limestone_smooth: [0.92, 0.92, 0.95], stone: [0.95, 1.05, 1.2], shopfront: [0.2, 0.135, 0.075] /* statuary bronze (MC_METAL), not the street's green enamel */ };
+/** the shop storey's painted iron is polished bronze here (flat color past the street's distance: the bronze has no far version) */
+const MC_METAL: BuildingSpec['swap'] = { 0: { shopfront: 'bronze' }, 1: { shopfront: 'bronze' }, 2: { shopfront: 'roofkit' } };
+/** What the shops sold. No photograph or list of 1974 was found: a drugstore and a candy shop stood at street level in the hotel's early photographs
+ *  (Daytonian in Manhattan), the men's clothier is on the period views; the rest is a GUESS: the trades a big hotel let its street floor to. No grocery. */
+const mcDoors: Record<number, { s: number; w: number; kindId?: number }[]> = { 0: [{ s: 4.3, w: 0.95, kindId: 11 }, { s: 12.9, w: 0.95, kindId: 9 }, { s: 27.56, w: 1.6, kindId: 6 } /* the story's lunch counter (interiors' room, s 23.6 to 31.6) */, { s: 41.3, w: 0.95, kindId: 12 }, { s: 45.5, w: 0.95, kindId: 5 }, { s: 54.2, w: 0.95, kindId: 23 }], 1: [{ s: 6.9, w: 0.95, kindId: 11 }, { s: 11.8, w: 0.95, kindId: 1 }], 2: [{ s: 3, w: 0.95, kindId: 11 }, { s: 11, w: 0.95, kindId: 1 }, { s: 20.8, w: 0.95, kindId: 6 }] };
+/** the bays without a door of their own on W 34th: the shop beside goes on, or a small trade of the hotel's; every awning the hotel's own dark canvas */
+const mcDress = (kinds: (number | undefined)[]): FaceSpec['dress'] => kinds.map((kind) => ({ kind, awning: 'plain', color: [0.05, 0.085, 0.06] }));
 /** the shop storey's bays on W 34th St. (4.22 m); two of them are the hotel's own entrance (lobby.ts), clear of the lunch counter's room beside it */
 const SHOP_W = (60.89 - 1.814) / 14, ENT0 = 0.907 + 3 * SHOP_W + 0.28, ENT1 = 0.907 + 5 * SHOP_W - 0.28, ENTC = (ENT0 + ENT1) / 2;
 const mcCorn = { h: 0.3, proj: 0.16, frieze: 'limestone_smooth', corbel: 'limestone_smooth', cap: 'limestone_smooth' } as BuildingSpec['cornice'];
 function mcalpinBase(): BuildingSpec {
   const r = MC_BASE, face = (i: number): FaceSpec => ({ a: r[i], b: r[i + 1], kind: 'street', shopBay: 4.2, margin: 0.907, hipA: true, hipB: true, doors: mcDoors[i] ?? [] });
   const L = Math.hypot(r[1][0] - r[0][0], r[1][1] - r[0][1]), at = (s: number): P2 => [r[0][0] + ((r[1][0] - r[0][0]) * s) / L, r[0][1] + ((r[1][1] - r[0][1]) * s) / L], D = mcDoors[0];
-  const east: FaceSpec = { ...face(0), b: at(ENT0), hipB: false, shopEdges: [0, 1, 2, 3].map((i) => 0.907 + i * SHOP_W), doors: D.filter((d) => d.s < ENT0) };
-  const west: FaceSpec = { ...face(0), a: at(ENT1), hipA: false, shopEdges: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => 0.28 + i * SHOP_W), doors: D.filter((d) => d.s > ENT1).map((d) => ({ ...d, s: d.s - ENT1 })) };
-  return { id: 'mcalpin_base', name: 'Hotel McAlpin, shops', address: '50 West 34th Street', gameId: 5652, bbox: bboxOf(r), collapse: 'faces', seat: MC_BASE, floors: [{ kind: 'shop', h: 4.7, mat: 'limestone_smooth', trim: 'limestone_smooth' }], cornice: mcCorn, roofH: 5, reveal: 0.34, tint: MC_TINT, faces: [east, face(1), face(2), face(3), face(4), west], blades: [2], phase: 2 };
+  const east: FaceSpec = { ...face(0), b: at(ENT0), hipB: false, shopEdges: [0, 1, 2, 3].map((i) => 0.907 + i * SHOP_W), doors: D.filter((d) => d.s < ENT0), quiet: [4.5, 13.6], dress: mcDress([11, 3, 9]) };
+  const west: FaceSpec = { ...face(0), a: at(ENT1), hipA: false, shopEdges: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => 0.28 + i * SHOP_W), doors: D.filter((d) => d.s > ENT1).map((d) => ({ ...d, s: d.s - ENT1 })), quiet: [0.2, 8.8], dress: mcDress([6, 6, 22, 17, 12, 5, 5, 23, 23]) };
+  return { id: 'mcalpin_base', name: 'Hotel McAlpin, shops', address: '50 West 34th Street', gameId: 5652, bbox: bboxOf(r), collapse: 'faces', seat: MC_BASE, floors: [{ kind: 'shop', h: 4.7, mat: 'limestone_smooth', trim: 'limestone_smooth' }], cornice: mcCorn, roofH: 5, reveal: 0.34, tint: MC_TINT, swap: MC_METAL, ownBoards: true, ownSigns: true, faces: [east, face(1), face(2), face(3), face(4), west], blades: [2], phase: 2 };
 }
 function mcalpinPodium(): BuildingSpec {
   const r = MC_BASE, faces: FaceSpec[] = r.slice(0, -1).map((a, i) => ({ a, b: r[i + 1], kind: 'street' }));
@@ -97,6 +104,27 @@ const MC_ROOF: { id: number; h: number; from: number; ring: P2[] }[] = [
   { id: 5659, h: 105.0, from: 86.6, ring: [[-255, -860.2], [-255, -851.8], [-261.8, -851.7], [-261.9, -852.4], [-262.1, -858.9], [-259.4, -859], [-259.4, -861.8], [-255, -861.9]] },
   { id: 5660, h: 105.0, from: 86.6, ring: [[-254.8, -833.6], [-270.2, -833.5], [-270.4, -846], [-270.4, -847], [-264.7, -847.1], [-254.9, -847.1]] },
 ];
+/** the band over the shops: polished dark granite between bronze beads, two slabs a bay, each shop's trade on it in raised brass letters (one alphabet along
+ *  the whole hotel). The names follow what the windows show (bayKinds) */
+const TRADE: Record<number, string> = { 1: 'BAR', 3: 'BEAUTY SALON', 5: "MEN'S WEAR", 6: 'LUNCHEONETTE', 9: 'FLOWERS', 11: 'WINES AND LIQUORS', 12: 'CIGARS', 14: 'LOANS', 16: 'SHOE REPAIR', 17: 'TAILOR', 21: 'HARDWARE', 22: 'JEWELER', 23: 'DRUGS' };
+function shopBand(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
+  const spec = mcalpinBase(), M: MatKey = lod === 2 ? 'roofkit' : 'bronze', y0 = 3.76, y1 = 4.56;
+  spec.faces.forEach((face, fI) => {
+    const { fr, L } = t.frameFor(face.a, face.b, oy), e = shopEdges(face, L), kinds = bayKinds(spec, fI); k.f = fr; k.resetState();
+    for (let i = 0; i + 1 < e.length; i++) {
+      const a = e[i], b = e[i + 1], m = (a + b) / 2;
+      if (lod < 2) for (const [p, q] of [[a, m], [m, b]]) { const v = 0.85 + rnd() * 0.3; paint([0.034 * v, 0.031 * v, 0.031 * v], 1); k.box('bronze', p + 0.004, q - 0.004, y0, y1, 0.16, 0.185, ['back'], 1, 0.9); }
+      if (kinds[i] === kinds[i - 1]) continue; let j = i; while (kinds[j + 1] === kinds[i]) j++;
+      const word = TRADE[kinds[i]]; if (!word) continue; const c = (a + e[j + 1]) / 2, h = Math.min(0.36, (0.36 * (e[j + 1] - a - 0.7)) / lettersWidth(word, 0.36, 0.16));
+      const y = (y0 + y1) / 2 - h * 0.36; if (lod < 2) { paint([0.004, 0.004, 0.004], 1); letters(k, 'roofkit', word, c, y - 0.022, 0.1865, h, 0, 2, 0.16); }
+      paint([0.72, 0.5, 0.2], 1); letters(k, M, word, c, y, lod === 2 ? 0.17 : 0.2, h, 0.035, lod, 0.16);
+    }
+    if (lod < 2) { paint([0.42, 0.29, 0.13], 0.9); const s0 = e[0], s1 = e[e.length - 1]; for (const y of [y0 - 0.05, y1]) k.box('bronze', s0, s1, y, y + 0.05, 0.16, 0.215, ['back']); }
+  });
+  k.resetState();
+}
+/** the canopy's bulbs, lit at noon too: brighter than any white paint in the shade */
+const BULB: V3 = [3.1, 2.3, 1.25];
 /** the vertical sign at the Broadway corner and the bronze canopy */
 function mcalpinSigns(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
   begin(k, lod, t, 34); const { fr } = t.frameFor(MC_BASE[1], MC_BASE[2], oy), out = 3.7, s = 3.2, y0 = 18.6, y1 = 45.7; 
@@ -110,12 +138,16 @@ function mcalpinSigns(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
   k.f = fr; paint([0.07, 0.035, 0.03], 0.8); k.box('roofkit', s - 0.28, s + 0.28, y0, y1, 0.5, out, ['left', 'right'], 1, 0.7);
   if (lod < 2) { paint(null, 0.8); for (let y = y0 + 1.5; y < y1; y += 5) { k.bar('iron', [s, y, 0], [s, y, 0.5], 0.1); k.bar('iron', [s - 1.4, y + 1.2, 0], [s, y, out * 0.7], 0.035); k.bar('iron', [s + 1.4, y + 1.2, 0], [s, y, out * 0.7], 0.035); } }
   letterBand(k, 22, 0.35, 15.4, "MEN'S CLOTHES", lod); { const q = t.frameFor(MC_BASE[0], MC_BASE[1], oy); k.f = q.fr; letterBand(k, q.L, q.L - 13.2, q.L - 0.35, "MEN'S CLOTHES", lod); }
+  shopBand(k, oy, lod, t);
   const f2 = t.frameFor(MC_BASE[0], MC_BASE[1], oy); k.f = f2.fr; k.resetState(); paint([0.09, 0.066, 0.04], 1); const c = ENTC; hotelEntrance(k, ENT0, ENT1, 4.7, lod, t); paint([0.09, 0.066, 0.04], 1); k.box('roofkit', c - 3.9, c + 3.9, 3.85, 4.45, 0, 3.4, ['back', 'bottom'], 1, 0.6); paint([0.5, 0.42, 0.3], 0.9); k.poly('roofkit', [[c - 3.9, 3.85, 0], [c + 3.9, 3.85, 0], [c + 3.9, 3.85, 3.4], [c - 3.9, 3.85, 3.4]], [0, -1, 0]);
   if (lod < 2) canopyDress(k, c, lod);
-  k.resetState(); k.col = [1, 0.82, 0.52]; for (const y of [3.92, 4.38]) { const n = lod ? 26 : 39; if (lod === 2) { k.wall('globe', c - 3.8, c + 3.8, y - 0.02, y + 0.02, 3.41); continue; } for (let i = 0; i < n; i++) { const q = c - 3.8 + (i * 7.6) / (n - 1); k.box('globe', q - 0.03, q + 0.03, y - 0.03, y + 0.03, 3.4, 3.45, ['back']); } }
+  k.resetState(); k.col = BULB; for (const y of [3.92, 4.38]) { const n = lod ? 26 : 39; if (lod === 2) { k.wall('globe', c - 3.8, c + 3.8, y - 0.02, y + 0.02, 3.41); continue; } for (let i = 0; i < n; i++) { const q = c - 3.8 + (i * 7.6) / (n - 1), dead = y < 4 ? i === 9 || i === 31 : i === 22; k.col = dead ? [0.1, 0.085, 0.065] : BULB; k.box(dead ? 'roofkit' : 'globe', q - 0.03, q + 0.03, y - 0.03, y + 0.03, 3.4, 3.45, ['back']); } }
   k.resetState(); k.rgb = [0.75, 3.9, 0]; k.uvMap = (q, _y, d) => [Math.abs(q - c), 0.8 + Math.abs(d - 2.2) * 0.55]; /* no mullion, brightest under the lamps */ t.pavePool(k, c - 6, c + 6, 0.02, 5.2); k.rgb = null; k.uvMap = null; // the canopy's lamps on the sidewalk
  
-  paint([0.62, 0.44, 0.16], 1); letters(k, 'globe', 'HOTEL MCALPIN', c, 3.98, 3.405, 0.34, 0.03, lod ? 2 : 0, 0.12); paint(null, 1);
+  // raised brass letters 5 cm off the canopy's face on pins; behind them an amber field in their shape (a dim edge by day, lit after dark) and their shadow below
+  const nm = 'HOTEL MCALPIN', hh = 0.34; if (lod < 2) { paint([0.012, 0.009, 0.006], 1); letters(k, 'roofkit', nm, c + 0.015, 3.948, 3.403, hh, 0, 2, 0.12); }
+  paint([0.36, 0.2, 0.05], 1); letters(k, 'globe', nm, c - 0.012, 3.974, 3.41, hh, 0, 2, 0.12); paint([0.86, 0.6, 0.24], 1); letters(k, lod === 2 ? 'roofkit' : 'bronze', nm, c, 3.98, 3.435, hh, 0.045, lod, 0.12); paint(null, 1);
+  if (lod < 2) { runner(k, c, lod); luggageCart(k, ENT1 - 0.62, 0.72, lod); }
 }
 
 // ---------------------------------------------------------------- the Marbridge building

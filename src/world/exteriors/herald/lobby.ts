@@ -24,6 +24,7 @@ export function hotelEntrance(k: Kit, a: number, b: number, top: number, lod: 0 
   // marble piers and lintel round the opening
   k.box(M, a - 0.02, o0, -0.8, top, D, 0.1, ['back', 'bottom']); k.box(M, o1, b + 0.02, -0.8, top, D, 0.1, ['back', 'bottom']); k.box(M, o0, o1, H, top, D, 0.1, ['back', 'left', 'right'], 1, 0.5);
   k.wall(M, o0, o1, -0.8, y0, 0.0); k.poly(M, [[o0, y0, D - 0.2], [o0, y0, 0], [o1, y0, 0], [o1, y0, D - 0.2]], [0, 1, 0], 0.8);
+  if (lod < 2) for (const [p, q] of [[a - 0.02, o0], [o1, b + 0.02]]) { const run = (y1: number, h: number, e: number, up: boolean) => { k.rgb = [e, q - p, (p * 0.37) % 1]; k.uvMap = (s, y) => [(s - p) / (q - p), up ? (y - y1 + h) / h : (y1 - y) / h]; k.wall('streak', p, q, y1 - h, y1, 0.104); k.rgb = null; k.uvMap = null; }; run(3.8, 1.5, 0.55, false); /* soot under the canopy */ run(y0 + 0.75, 0.75, 0.75, true); /* street dirt splashed up the foot */ }
   if (LOBBY_LIVE) { const g0 = D + 0.02, TR = y0 + 2.45; k.resetState(); k.col = BRONZE; for (const q of [0, 0.1, 0.368, 0.634, 0.902, 1]) k.wall('roofkit', Math.max(o0, o0 + q * w - 0.04), Math.min(o1, o0 + q * w + 0.04), y0, H, g0 + 0.008); /* where their posts stand */ k.wall('roofkit', o0, o1, TR + 0.02, TR + 0.12, g0 + 0.008);
     k.col = null; k.rgb = t.shopRGB(true, 0.37, w / 2, 13, H - y0); k.uvMap = (s, v) => [s - c, v - y0]; k.wall(low ? 'shopglass' : 'clearglass', o0, o1, y0, H, g0); k.resetState(); return; }
   // the lobby
@@ -81,11 +82,41 @@ export function canopyDress(k: Kit, c: number, lod: 0 | 1 | 2) {
   for (const d of [0.12, 1.68, 3.28]) k.box('roofkit', a, a + 7.8, y - 0.045, y, d - 0.05, d + 0.05, ['top', 'left', 'right']);
   for (let i = 0; i < n; i++) for (const [e, d] of [0.9, 2.48].entries()) {
     const s = a + (i + 0.5) * st, h = Math.abs(Math.sin((i * 7 + e * 13 + 3) * 12.9898) * 43758.5453) % 1, half = st / 2 - 0.12;
-    k.col = [0.4 - h * 0.12, 0.32 - h * 0.11, 0.21 - h * 0.09]; k.grime = 1; k.poly('roofkit', [[s - half, y - 0.012, d - 0.66], [s + half, y - 0.012, d - 0.66], [s + half, y - 0.012, d + 0.66], [s - half, y - 0.012, d + 0.66]], [0, -1, 0], [0.55, 0.95, 0.8, 0.45 + h * 0.4]);
+    k.col = [0.33 - h * 0.14, 0.255 - h * 0.12, 0.155 - h * 0.085]; k.grime = 1; k.poly('roofkit', [[s - half, y - 0.012, d - 0.66], [s + half, y - 0.012, d - 0.66], [s + half, y - 0.012, d + 0.66], [s - half, y - 0.012, d + 0.66]], [0, -1, 0], [0.55, 0.95, 0.8, 0.45 + h * 0.4]);
+    if (!lod) for (let q = 0; q < 5; q++) { // grease in drips and old damp in rings, dust gathered along the ribs
+      const f = (z: number) => Math.abs(Math.sin((i * 5 + e * 11 + q * 3.7 + z) * 78.233) * 9137.13) % 1, r = 0.05 + f(1) * 0.13, x = s + (f(2) - 0.5) * 2 * (half - r), z = d + (f(3) - 0.5) * 2 * (0.62 - r), g = 0.5 + f(4) * 0.35; k.col = [0.3 * g * (1 - h * 0.3), 0.215 * g * (1 - h * 0.3), 0.12 * g]; const rim = Array.from({ length: 11 }, (_, u): V3 => [x + r * (0.8 + 0.25 * f(u + 9)) * Math.cos((u * Math.PI * 2) / 11), y - 0.0128, z + r * (0.7 + 0.3 * f(u + 23)) * Math.sin((u * Math.PI * 2) / 11)]); k.poly('roofkit', rim, [0, -1, 0]); }
     if (!(i === 4 && e === 1)) for (const [r0, r1, g] of [[0.2, 0.34, 0.62], [0.34, 0.5, 0.4]]) { // the lamp's own light on the panel round it: two rings, fading out
       const R = lod ? 12 : 18, ring = (r: number): V3[] => Array.from({ length: R + 1 }, (_, q) => [s + r * Math.cos((q / R) * Math.PI * 2), y - 0.014, d + r * Math.sin((q / R) * Math.PI * 2)]); k.col = [g, g * 0.74, g * 0.4]; k.strip('globe', ring(r0), ring(r1)); }
     const seg = lod ? 14 : 20; k.col = BRASS; k.grime = 0.8; k.lathe('roofkit', [s, y - 0.012, d], [0, -1, 0], [[0.19, 0], [0.18, 0.035], [0.13, 0.045]], seg, [false, false]);
-    const out = i === 4 && e === 1; k.col = out ? [0.16, 0.14, 0.11] : [1, 0.86, 0.6]; k.grime = 1; k.lathe(out ? 'roofkit' : 'globe', [s, y - 0.05, d], [0, -1, 0], [[0.13, 0], [0.12, 0.045], [0.075, 0.085], [0, 0.1]], seg, [false, false]);
+    const out = i === 4 && e === 1; k.col = out ? [0.16, 0.14, 0.11] : [2.6, 2.05, 1.25]; k.grime = 1; k.lathe(out ? 'roofkit' : 'globe', [s, y - 0.05, d], [0, -1, 0], [[0.13, 0], [0.12, 0.045], [0.075, 0.085], [0, 0.1]], seg, [false, false]);
   }
+  k.resetState();
+}
+
+const walkAt = (k: Kit, s: number, d: number) => { if (!terrainLoaded()) return 0; const p = k.w(s, 0, d); return Math.max(-0.9, Math.min(0.9, heightAt(p[0], p[2]) + 0.15 - p[1])); };
+
+/** the hotel's carpet from the doors to the canopy's edge: maroon gone brown where people walk, a gold line along each side, flat on the sloping sidewalk */
+export function runner(k: Kit, c: number, lod: 0 | 1 | 2) {
+  const w = 0.95, n = lod ? 4 : 9, a = 0.06, b = 3.35; k.resetState();
+  const row = (d: number) => walkAt(k, c, d) + 0.028; const G = [[-w, -w + 0.09, 0], [-w + 0.09, -w + 0.13, 1], [-w + 0.13, -0.62, 0], [-0.62, -0.44, 4], [-0.44, 0, 2], [0, 0.4, 3], [0.4, 0.6, 4], [0.6, w - 0.13, 0], [w - 0.13, w - 0.09, 1], [w - 0.09, w, 0]];
+  const C: V3[] = [[0.15, 0.022, 0.02], [0.4, 0.27, 0.08], [0.115, 0.042, 0.033], [0.12, 0.041, 0.033], [0.134, 0.031, 0.026]], tilt = (d: number, s: number) => row(d) + (walkAt(k, c + s, d) - walkAt(k, c, d));
+  for (let i = 0; i < n; i++) { const d0 = a + ((b - a) * i) / n, d1 = a + ((b - a) * (i + 1)) / n; for (const [s0, s1, q] of G) { k.col = C[q]; k.poly('roofkit', [[c + s0, tilt(d1, s0), d1], [c + s1, tilt(d1, s1), d1], [c + s1, tilt(d0, s1), d0], [c + s0, tilt(d0, s0), d0]], [0, 1, 0], [0.8 + ((i * 7) % 5) * 0.05, 0.8 + ((i * 7) % 5) * 0.05, 0.8 + (((i + 6) * 7) % 5) * 0.05, 0.8 + (((i + 6) * 7) % 5) * 0.05]); } }
+  k.col = [0.07, 0.012, 0.01]; k.poly('roofkit', [[c - w, tilt(b, -w) - 0.03, b], [c + w, tilt(b, w) - 0.03, b], [c + w, tilt(b, w), b], [c - w, tilt(b, -w), b]], [0, 0, 1]);
+  for (const e of [-1, 1]) { const p: V3[] = [[c + e * w, tilt(a, e * w) - 0.03, a], [c + e * w, tilt(b, e * w) - 0.03, b], [c + e * w, tilt(b, e * w), b], [c + e * w, tilt(a, e * w), a]]; k.poly('roofkit', e > 0 ? [p[1], p[0], p[3], p[2]] : p, [e, 0, 0]); }
+  k.resetState();
+}
+
+/** a bellman's brass cart at the jamb: carpeted deck on four casters, two hoops joined by a rail, three bags and a hat box */
+export function luggageCart(k: Kit, s: number, d: number, lod: 0 | 1 | 2) {
+  const y = walkAt(k, s, d), M: MatKey = 'bronze', hw = 0.5, hd = 0.29, seg = lod ? 5 : 9; k.resetState();
+  const block = (a: number, b: number, y0: number, y1: number, z0: number, z1: number, c: V3) => { k.col = c; k.box('roofkit', a, b, y + y0, y + y1, z0, z1, ['bottom'], 1, 0.75); };
+  k.col = BRASS; k.box(M, s - hw, s + hw, y + 0.2, y + 0.26, d - hd, d + hd, [], 1, 0.7); block(s - hw + 0.02, s + hw - 0.02, 0.26, 0.275, d - hd + 0.02, d + hd - 0.02, [0.13, 0.02, 0.02]);
+  for (const x of [-1, 1]) for (const z of [-1, 1]) { k.col = [0.03, 0.03, 0.03]; const p: V3 = [s + x * (hw - 0.08) - 0.02, y + 0.09, d + z * (hd - 0.07)]; k.lathe('roofkit', p, [1, 0, 0], [[0, 0], [0.085, 0], [0.085, 0.04], [0, 0.04]], lod ? 8 : 14, [false, false]); k.col = BRASS; k.bar(M, [s + x * (hw - 0.08), y + 0.12, d + z * (hd - 0.07)], [s + x * (hw - 0.08), y + 0.2, d + z * (hd - 0.07)], 0.03); }
+  k.col = [0.7, 0.48, 0.18]; const top = 1.42; // the two hoops across the deck's ends and the rail between them
+  for (const x of [-1, 1]) { const pts: V3[] = [[s + x * (hw - 0.04), y + 0.26, d - hd + 0.04]]; for (let i = 0; i <= seg; i++) { const g = Math.PI - (i * Math.PI) / seg; pts.push([s + x * (hw - 0.04), y + top + Math.sin(g) * 0.25, d + Math.cos(g) * (hd - 0.04)]); } pts.push([s + x * (hw - 0.04), y + 0.26, d + hd - 0.04]); for (let i = 0; i + 1 < pts.length; i++) k.bar(M, pts[i], pts[i + 1], 0.03); }
+  k.bar(M, [s - hw + 0.04, y + top + 0.25, d], [s + hw - 0.04, y + top + 0.25, d], 0.03);
+  const bag = (a: number, b: number, y0: number, h: number, z0: number, z1: number, c: V3) => { block(a, b, y0, y0 + h, z0, z1, c); const dk: V3 = [c[0] * 0.45, c[1] * 0.45, c[2] * 0.45]; for (const q of [0.2, 0.8]) block(a + (b - a) * q - 0.02, a + (b - a) * q + 0.02, y0, y0 + h + 0.004, z0 - 0.004, z1 + 0.004, dk); k.col = dk; const m = (a + b) / 2; if (!lod) { k.bar('roofkit', [m - 0.07, y + y0 + h, (z0 + z1) / 2], [m - 0.07, y + y0 + h + 0.04, (z0 + z1) / 2], 0.018); k.bar('roofkit', [m + 0.07, y + y0 + h, (z0 + z1) / 2], [m + 0.07, y + y0 + h + 0.04, (z0 + z1) / 2], 0.018); k.bar('roofkit', [m - 0.08, y + y0 + h + 0.04, (z0 + z1) / 2], [m + 0.08, y + y0 + h + 0.04, (z0 + z1) / 2], 0.022); for (const q of [0.33, 0.67]) { k.col = BRASS; k.wall('roofkit', a + (b - a) * q - 0.02, a + (b - a) * q + 0.02, y + y0 + h * 0.6, y + y0 + h * 0.75, z1 + 0.005); } } };
+  bag(s - 0.42, s + 0.3, 0.275, 0.24, d - 0.24, d + 0.24, [0.17, 0.085, 0.035]); bag(s - 0.38, s + 0.16, 0.515, 0.4, d - 0.2, d - 0.02, [0.05, 0.075, 0.12]); bag(s - 0.3, s + 0.14, 0.515, 0.32, d + 0.03, d + 0.2, [0.22, 0.14, 0.07]);
+  k.col = [0.32, 0.27, 0.2]; k.lathe('roofkit', [s + 0.31, y + 0.52, d - 0.02], [0, 1, 0], [[0.15, 0], [0.15, 0.16], [0.158, 0.16], [0.158, 0.21], [0, 0.21]], lod ? 10 : 18, [false, false]);
   k.resetState();
 }

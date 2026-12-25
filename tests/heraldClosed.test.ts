@@ -16,3 +16,9 @@ test("Mercy's upper steps, attic and corner sign are closed", () => {
   for (let f = 0; f < ATTIC.length - 1; f++) for (const g of sunk('mercys_attic', f, 46.4, 51)) assert.ok(g.m2 < 0.05, `attic ${f}: ${g.m2.toFixed(3)} m2 along ${g.dir} near ${g.at.join(' ')}`);
   for (const f of [0, 1]) for (const g of sunk('mercys_sign', f, 7.8, 22)) assert.ok(g.m2 < 0.05, `sign ${f}: ${g.m2.toFixed(3)} m2 along ${g.dir} near ${g.at.join(' ')}`);
 });
+
+// (exteriorsClosed looks at every third row front only; the fronts here are each drawn by hand)
+test('every row front of the area is closed at both street tiers', () => {
+  const ids = Object.keys(AREA_BUILDINGS).filter((id) => /^row/.test(id) && !HERO_BUILDINGS[id].lot); assert.ok(ids.length > 40, `${ids.length} fronts`);
+  for (const id of ids) for (const lod of [0, 1] as const) for (const g of gaps(id, lod)) assert.ok(g.m2 < 0.01, `${id} LOD${lod} face ${g.face}: ${g.m2.toFixed(3)} m2 open along ${g.dir} near ${g.at.join(' ')}`);
+});
