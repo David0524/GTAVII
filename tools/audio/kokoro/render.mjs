@@ -64,6 +64,7 @@ export async function createRenderer({ dtype = 'fp32', lexicon = loadLexicon(), 
   // Kokoro calls this.tokenizer(phonemes) inside generate(): swap the sentinels for the lexicon's IPA there.
   tts.tokenizer = (phonemes, opts) => { let p = phonemes; if (swap) for (const [s, ipa] of swap) p = p.split(s).join(ipa); p = p.replace(/ +([,.!?;:…»”"])/g, '$1').replace(/([«“"¡¿]) +/g, '$1').replace(/ +/g, ' '); lastPhonemes = p; return typeof tok === "function" ? tok(p, opts) : tok._call(p, opts); };
   for (const k of Object.getOwnPropertyNames(tok)) try { tts.tokenizer[k] = tok[k]; } catch { /* */ }
+  const seen = new Map(), known = (c) => { if (!seen.has(c)) seen.set(c, (typeof tok === 'function' ? tok(c) : tok._call(c)).input_ids.dims.at(-1) > 2); return seen.get(c); }; // (a symbol the model has no number for is not said, and has no length)
   let raw = null; if (timed) { const model = tts.model; tts.model = async (i) => (raw = await model(i)); }
   return {
     async render(text, { voice, speed = 1 }) {
@@ -71,7 +72,7 @@ export async function createRenderer({ dtype = 'fp32', lexicon = loadLexicon(), 
       lexicon.forEach((e, i) => { if (e.re.test(t)) { e.re.lastIndex = 0; const s = `{${'['.repeat(i + 2)}}`; t = t.replace(e.re, ` ${s} `); swap.push([s, ` ${e.ipa} `]); hits.push(e.word); } e.re.lastIndex = 0; });
       swap.sort((a, b) => b[0].length - a[0].length); // longest sentinel first ({[[[} before {[[})
       const out = await tts.generate(t.replace(/ +/g, ' '), { voice, speed }); swap = null;
-      return { audio: Float32Array.from(out.audio), sampleRate: out.sampling_rate, phonemes: lastPhonemes.replace(/ +/g, ' ').trim(), lexiconHits: hits, ...(timed ? { sounds: soundsOf(raw, lastPhonemes, out.audio.length / out.sampling_rate) } : {}) };
+      return { audio: Float32Array.from(out.audio), sampleRate: out.sampling_rate, phonemes: lastPhonemes.replace(/ +/g, ' ').trim(), lexiconHits: hits, ...(timed ? { sounds: soundsOf(raw, [...lastPhonemes].filter(known), out.audio.length / out.sampling_rate) } : {}) };
     },
     /** A whole line: pieces rendered apart, trimmed and joined with the minimum pauses. */
     async renderLine(text, { voice, speed = 1 }) {

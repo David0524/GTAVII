@@ -1,6 +1,6 @@
 {
  "engine": "kokoro",
- "url": null,
+ "url": "https://github.com/david0524/gtavii/releases/download/Voices001",
  "base": {
   "file": "voices-kokoro-base-a460f7587c.tar",
   "sha256": "a460f7587cf7571b6a54c9ee630bb923a18425256a6e0b9e770180bd21026a6d",

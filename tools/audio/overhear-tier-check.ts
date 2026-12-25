@@ -20,7 +20,7 @@ async function main() {
       const ctx = new AudioContext(); await ctx.resume().catch(() => {});
       const sys: any = new AudioSystem({ quality: 'low', context: ctx, content: true }); await sys.whenReady(); await sys.load({ streets: await fetch('/data/streets.json').then((x) => x.json()) });
       const listener = { position: [0, 1.7, 0], forward: [0, 0, -1], up: [0, 1, 0], velocity: [0, 0, 0] }; const iv = setInterval(() => sys.update(0.016, listener), 16);
-      sys.dialogue.registerScript({ id: 'dlg.tier_scene', lines: [{ id: 'l1', speaker: 'char.teddy_arce', emotion: 'dry', text: "It's a job. Name me one other place hiring ex-cops with a file." }] });
+      sys.dialogue.registerScript({ id: 'dlg.tier_scene', lines: [{ id: 'l1', speaker: 'char.teddy_arce', emotion: 'dry', text: "I kept quiet and lost a badge. You talked and kept yours. So. It's a job." }] });
       sys.dialogue.registerScript({ id: 'dlg.tier_amb', channel: 'ambient', lines: [{ id: 'l1', speaker: 'npc.commuter', emotion: 'tired', text: m === 'silent' ? 'A line nobody ever recorded, long enough to still be up when the scene begins to talk over it.' : "Last train's at one-ten. I always catch the one-twelve. There is no one-twelve." }, { id: 'l2', speaker: 'npc.commuter', emotion: 'wry', text: "Running already? It's not even Friday. Pace yourself." }] });
       const ev: any[] = []; const t0 = performance.now(); const t = () => (performance.now() - t0) / 1000;
       sys.dialogue.on('subtitle', (e: any) => ev.push({ k: 'start', ch: e.channel, id: e.id, t: t() })); sys.dialogue.on('subtitleEnd', (e: any) => ev.push({ k: 'end', id: e.id, cut: e.cut, text: e.text, t: t() }));

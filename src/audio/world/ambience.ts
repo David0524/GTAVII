@@ -583,7 +583,7 @@ export class Ambience {
       if (now < p.next) continue; p.next = now + this.rng2.range(3, 6);
       if (hyp(p.at[0] - lx, p.at[2] - lz) > 25) continue; // nobody hears it from across the street
       // Tiny source: the level puts it under the street beyond ~6 m (tools/audio/props-check.ts measures it).
-      env.oneShot('tin.bird', { category: 'footstep', gain: 0.12, at: p.at, rate: this.rng2.range(0.97, 1.03), priority: 4 }); this.stats.events.tinBird = (this.stats.events.tinBird ?? 0) + 1;
+      env.oneShot('tin.bird', { category: 'footstep', gain: 0.1, at: p.at, rate: this.rng2.range(0.97, 1.03), priority: 4 }); this.stats.events.tinBird = (this.stats.events.tinBird ?? 0) + 1;
     }
   }
   /**
@@ -602,10 +602,10 @@ export class Ambience {
    * within a third of a second when startled, trickling off otherwise. Once the game reports them, audio makes up none.
    */
   flock(at: Vec3, n: number, startled = true) {
-    this.flocksSeen = true; const r = this.rng2, k = Math.min(7, Math.max(1, Math.round(Math.sqrt(n) * 1.6))), t0 = this.env.ctx.currentTime;
+    this.flocksSeen = true; const r = this.rng2, k = Math.min(7, Math.max(1, Math.round(Math.sqrt(n) * 1.6))), t0 = this.env.ctx.currentTime, size = Math.sqrt(n) / k / 0.61; // seven voices stand for a big flock: each is several birds
     for (let i = 0; i < k; i++) {
       const dx = r.range(-1, 1) * Math.min(4, 0.5 + n * 0.1), dz = r.range(-1, 1) * Math.min(4, 0.5 + n * 0.1), vx = r.range(-3, 3), vz = r.range(-3, 3), late = startled ? r.range(0, 0.32) : i * r.range(0.25, 0.7);
-      this.env.oneShot('pigeon.flutter', { category: 'animal', gain: 0.55 * (i ? r.range(0.5, 0.95) : 1), rate: r.range(0.88, 1.16), delay: late, priority: 5, at: () => { const u = Math.max(0, this.env.ctx.currentTime - t0 - late); return [at[0] + dx + vx * u, at[1] + 0.3 + 2.6 * u, at[2] + dz + vz * u]; } });
+      this.env.oneShot('pigeon.flutter', { category: 'animal', gain: 0.55 * size * (i ? r.range(0.5, 0.95) : 1), rate: r.range(0.88, 1.16), delay: late, priority: 5, at: () => { const u = Math.max(0, this.env.ctx.currentTime - t0 - late); return [at[0] + dx + vx * u, at[1] + 0.3 + 2.6 * u, at[2] + dz + vz * u]; } });
     }
     this.stats.events.flock = (this.stats.events.flock ?? 0) + 1;
   }

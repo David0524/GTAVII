@@ -55,7 +55,7 @@ function speechIndex(sp: Float32Array, rest: Float32Array, sr: number) {
 }
 async function storyRooms() {
   console.log('E. the story\'s first rooms: empty, and with their people (June, home-theatre profile, 24 s)'); const cl: number[] = [], cr: number[] = []; let sr = 48000;
-  const LINE = [{ t: 14, play: "line:char.teddy_arce|It's a job. Name me one other place hiring ex-cops with a file.|dry" }];
+  const LINE = [{ t: 14, play: "line:char.teddy_arce|I kept quiet and lost a badge. You talked and kept yours. So. It's a job.|dry" }];
   for (const [id, kind, name, staff, folk] of STORY) {
     const occ = (s: number, f: number) => [...Array.from({ length: s }, (_, i) => ['staff_x', 4 + (i % 3), -2 + i * 0.9, 0]), ...Array.from({ length: f }, (_, i) => ['public_x', 2 + (i * 1.7) % 7, -4 + (i * 2.3) % 8, i % 6 === 5 ? 1.1 : 0])];
     const run = async (o: unknown[], only: string) => { const q = await page.evaluate(([i, k, oc, on, ev]) => (window as any).__T74AUDIO.render('side_3am', { seconds: 24, still: true, interior: k, interiorId: i, occupants: oc, only: on, events: ev, clockAt: 1260, date: '1974-06-21', content: true, profile: 'homeTheatre' }), [id, kind, o, only, LINE] as const); const b = Buffer.from(q.pcm, 'base64'), f = new Float32Array(b.buffer, b.byteOffset, b.byteLength / 4), n = f.length / 2, l = new Float32Array(n), r = new Float32Array(n); for (let i = 0; i < n; i++) { l[i] = f[2 * i]; r[i] = f[2 * i + 1]; } sr = q.sr; return { l, r, plays: q.plays as Record<string, number> }; };

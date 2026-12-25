@@ -37,8 +37,8 @@ const bleedDb = (x: Float32Array, ref: Float32Array) => { const n = Math.round(0
 
 async function main() {
   console.log('A. files in public/audio (dist)');
-  const all = walk('public/audio'), voice = all.filter((f) => f.includes('/voice/')), mb = (fs: string[]) => fs.reduce((s, f) => s + statSync(f).size, 0) / 1048576;
-  console.log(`  ${all.length} files, ${mb(all).toFixed(1)} MB; voices ${voice.length} files, ${mb(voice).toFixed(1)} MB`); if (all.length >= 400) fail(`${all.length} files (want < 400)`);
+  const all = walk('public/audio').filter((f) => !f.endsWith('.pack')), voice = all.filter((f) => f.includes('/voice/')), mb = (fs: string[]) => fs.reduce((s, f) => s + statSync(f).size, 0) / 1048576;
+  console.log(`  ${all.length} files, ${mb(all).toFixed(1)} MB; voices ${voice.length} files, ${mb(voice).toFixed(1)} MB`); const ships = all.filter((f) => !f.includes('/voice/')).length; console.log(`  a build ships one set: ${ships} files`); if (ships >= 400) fail(`${ships} files (want < 400)`);
   console.log('B. index');
   const m = JSON.parse(readFileSync(`public/audio/${VDIR}/manifest.json`, 'utf8')); const banks = m.banks as Record<string, { opus: string; aac: string; dur: number; onset: number; lines: number }>, files = m.files as Record<string, { dur: number; bank: string; off: number }>;
   let bad = 0; for (const [k, f] of Object.entries(files)) { const b = banks[f.bank]; if (!b || !(f.off >= 0) || f.off + f.dur > b.dur + 1e-3) { bad++; if (bad < 4) console.log(`  bad: ${k} ${JSON.stringify(f)}`); } }

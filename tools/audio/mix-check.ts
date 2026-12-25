@@ -15,7 +15,7 @@ import { createServer } from 'vite'; import { chromium } from 'playwright'; impo
 import { measure, truePeak } from './loudness'; import { writeWavFloat } from './wav'; import { Biquad } from '../../src/audio/worklets/dsp';
 let fails = 0; const fail = (m: string) => { fails++; console.log(`  FAIL: ${m}`); }, PORT = 5243, want = (x: string) => !process.env.PART || process.env.PART.includes(x);
 const SCENES = (process.env.SCENES ?? 'mix_noon,mix_rush,mix_rain,mix_3am').split(',');
-const LINES = [['char.carl_mayhew', 'Look at you. Same corner. You stood there so long the dogs knew you by name.', 'warm'], ['char.teddy_arce', "It's a job. Name me one other place hiring ex-cops with a file.", 'dry'], ['char.delphine_moore', "Rule one: I don't hold money I can't count. Rule two: I count everything.", 'brisk']];
+const LINES = [['char.carl_mayhew', 'Look at you. Same corner. You stood there so long the dogs knew you by name.', 'warm'], ['char.teddy_arce', "I kept quiet and lost a badge. You talked and kept yours. So. It's a job.", 'dry'], ['char.delphine_moore', "Rule one: I don't hold money I can't count. Rule two: I count everything.", 'brisk']];
 const EV = LINES.map((l, i) => ({ t: 14 + i * 14, play: `line:${l.join('|')}` }));
 const server = await createServer({ server: { port: PORT, host: '127.0.0.1', hmr: false, watch: { ignored: ['**/*'] } }, logLevel: 'error' }); await server.listen();
 const br = await chromium.launch(), page = await br.newPage(); await page.goto(`http://127.0.0.1:${PORT}/?audio=offline`); await page.waitForFunction(() => (window as any).__T74AUDIO?.ready);
