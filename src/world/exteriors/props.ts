@@ -439,7 +439,7 @@ export function subway(k: Kit, lod: 0 | 1 | 2) {
       k.box('paint', -hw, -hw + 0.012, yy - 0.08, yy + 0.08, zz - 0.08, zz + 0.08, ['back']); // wall plate
     }
     // the glow halo on the tile round the lamp (additive; strong after dusk, faint by day)
-    k.rgb = [1, 0, 0]; k.uvMap = (_s, y2, d2) => [d2 - zz, y2 - yy];
+    k.rgb = [1, 1, 1]; k.uvMap = (_s, y2, d2) => [d2 - zz, y2 - yy];
     k.poly('halo', [[-hw + 0.004, yy - 0.45, zz + 0.45], [-hw + 0.004, yy - 0.45, zz - 0.45], [-hw + 0.004, yy + 0.45, zz - 0.45], [-hw + 0.004, yy + 0.45, zz + 0.45]], [1, 0, 0]);
     k.rgb = null; k.uvMap = null;
   }

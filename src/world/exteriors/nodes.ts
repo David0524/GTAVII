@@ -429,12 +429,12 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     return rm;
   }
   if (def.kind === 'halo') {
-    // a caged bulb's glow on the tile round it: additive, inverse-square-ish, after dusk (faint by day)
+    // a caged bulb's glow on the tile round it: additive, inverse-square-ish, after dusk (faint by day). Vertex red: strength; green and blue: the tint, 1 for the bulb's own warm white
     const hm = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }); additiveLight(hm);
     hm.polygonOffset = true; hm.polygonOffsetFactor = -3; hm.polygonOffsetUnits = -3;
     const q: N = uv().length();
     const g: N = float(1).div(q.div(0.07).pow(2).add(1)).sub(0.02).max(0).mul(smoothstep(0.45, 0.3, q));
-    hm.colorNode = K3(def.color ?? [1, 0.74, 0.45]).mul(g).mul(vc.r).mul(mix(float(0.05), float(0.6), ctx.lightsOn)).mul(power);
+    hm.colorNode = K3(def.color ?? [1, 0.74, 0.45]).mul(vec3(1, vc.g, vc.b)).mul(g).mul(vc.r).mul(mix(float(0.05), float(0.6), ctx.lightsOn)).mul(power);
     return hm;
   }
   if (def.kind === 'lettering' && maps) {

@@ -10,7 +10,7 @@ import { begin, paint, rnd } from '../herald/mercys';
 import { flat, lamp, oval, turn } from '../midtown42/boards';
 import { frame, word } from '../midtown42/giants';
 import { strokeWidth } from '../herald/strokes';
-import { bulbWord, ink, wear, type FaceName } from '../midtown42/lettering';
+import { bulbWord, ink, neon, wear, type FaceName } from '../midtown42/lettering';
 import { board as plate } from '../midtown42/shadows';
 import { bulbs, glow, marquee, say, TUBE, type Lod, type P2, type V3 } from '../midtown42/theater';
 
@@ -31,7 +31,7 @@ const field = (k: Kit, x0: number, x1: number, y0: number, y1: number, d: number
 const rim = (k: Kit, x0: number, x1: number, y0: number, y1: number, d: number, w: number, c: V3) => { paint(c, 1); for (const [a, b, p, q] of [[x0, x1, y0, y0 + w], [x0, x1, y1 - w, y1], [x0, x0 + w, y0, y1], [x1 - w, x1, y0, y1]]) k.box(R, a, b, p, q, d, d + 0.18, ['back'], 1, 0.85); };
 /** a line of letters: painted, or tubes (their light is the ink) */
 const line = (k: Kit, t: string, s: number, y: number, h: number, room: number, face: FaceName, c: V3, lod: Lod, d = 0.12, shade?: V3) => ink(k, t, s, y, d, h, room, { face, ink: c, shade }, lod);
-const tubes = (k: Kit, t: string, s: number, y: number, h: number, room: number, c: V3, lod: Lod, face: FaceName = 'script', d = 0.22) => { line(k, t, s, y, h, room, face, c, lod, d, [0.05, 0.04, 0.04]); glow(k, [s, y + h / 2, d + 0.1], [room / 2, 0, 0], [0, h / 2, 0], [0, 0, 1], c, 1.1); };
+const tubes = (k: Kit, t: string, s: number, y: number, h: number, room: number, c: V3, lod: Lod, face: FaceName = 'script', d = 0.22, dead = -1) => { neon(k, t, s, y, d, h, room, face, c, lod, 0.08, dead); glow(k, [s, y + h / 2, d + 0.1], [room / 2, 0, 0], [0, h / 2, 0], [0, 0, 1], c, 1.1); };
 /** a thing cut out of paint: [color, outline in a square of 2 x 2] one over the other */
 const thing = (k: Kit, x: number, y: number, u: number, d: number, parts: [V3, P2[]][]) => { k.uvMap = () => [0, 0]; parts.forEach(([c, p], i) => flat(k, x, y, p.map(([a, b]) => [a * u, b * u] as P2), d + i * 0.02, c)); k.uvMap = null; };
 const star = (x: number, y: number, r: number): P2[] => Array.from({ length: 14 }, (_, i) => { const h = Math.PI / 2 + (i / 14) * 2 * Math.PI, q = i % 2 ? r * 0.55 : r; return [x + q * Math.cos(h), y + q * Math.sin(h)]; });
@@ -100,12 +100,12 @@ const yawnson: Draw = (k, L, lod) => { const a = L - 21, b = L - 0.4; field(k, a
  *  pouring into a glass and a smoker as high as six storeys. */
 const criterion: Draw = (k, _L, lod, t) => marquee(k, { s0: 9.5, s1: 22.5, out: 4.6, nose: 13, y: 3.9, board: 3, lines: ['WILLA STORM COLLECTS', 'THE BLOCK CALLED. SHE PICKED UP.'], name: 'CRITERION', tube: TUBE.gold, enamel: [0.42, 0.41, 0.38], trim: [0.3, 0.3, 0.29], bright: 2 }, lod, t);
 const store: Draw = (k, L, lod) => {
-  tubes(k, "BLAND'S", 28.5, 9.9, 3, 14, TUBE.red, lod, 'gothic', 0.3); tubes(k, 'Two pairs of pants', 28.5, 7.1, 2, 15.5, TUBE.red, lod, 'script', 0.3);
+  tubes(k, "BLAND'S", 28.5, 9.9, 3, 14, TUBE.red, lod, 'gothic', 0.3, 3); tubes(k, 'Two pairs of pants', 28.5, 7.1, 2, 15.5, TUBE.red, lod, 'script', 0.3);
   const a = 38.2, b = 45.4, c = (a + b) / 2; field(k, a, b, 6.4, 13.6, 0.35, [0.14, 0.012, 0.012], 0.4); rim(k, a, b, 6.4, 13.6, 0.3, 0.14, [0.3, 0.3, 0.28]); tubes(k, 'ONE', c, 11, 1.9, 5.6, [1.2, 1.12, 1], lod, 'gothic', 0.45); tubes(k, 'regret', c, 8.6, 2, 6, [1.2, 1.12, 1], lod, 'script', 0.45); tubes(k, 'AT BLAND\'S', c, 7, 1.1, 6.2, TUBE.red, lod, 'gothic', 0.45);
   bulbWord(k, "TWO PAIRS OF PANTS  -  ONE REGRET  -  TWO PAIRS OF PANTS", L / 2, 15.3, 0.42, 1.7, L - 2, [1.45, 0.95, 0.45], lod); glow(k, [L / 2, 16.1, 0.5], [L / 2 - 1, 0, 0], [0, 0.8, 0], [0, 0, 1], [1.45, 0.95, 0.45], 0.45);
 };
 /** the cut corner at W 44th: the name, and a lit box over it */
-const corner: Draw = (k, L, lod) => { tubes(k, 'BLAND', L / 2, 9.9, 3, L - 2, TUBE.red, lod, 'gothic', 0.3); tubes(k, 'CLOTHES', L / 2, 7.3, 1.8, L - 2.4, TUBE.red, lod, 'gothic', 0.3); field(k, 1, L - 1, 14.9, 18.2, 0.45, [0.72, 0.8, 0.72], 0.9); rim(k, 1, L - 1, 14.9, 18.2, 0.4, 0.15, IRON); line(k, 'GRAND FINALE RADIO', L / 2, 16.4, 1.2, L - 3, 'gothic', BLACK, lod, 0.55); line(k, 'FINAL WEEK · 11TH YEAR', L / 2, 15.4, 0.65, L - 3.4, 'gothic', BLACK, lod, 0.55); };
+const corner: Draw = (k, L, lod) => { tubes(k, 'BLAND', L / 2, 9.9, 3, L - 2, TUBE.red, lod, 'gothic', 0.3); tubes(k, 'CLOTHES', L / 2, 7.3, 1.8, L - 2.4, TUBE.red, lod, 'gothic', 0.3, 5); field(k, 1, L - 1, 14.9, 18.2, 0.45, [0.72, 0.8, 0.72], 0.9); rim(k, 1, L - 1, 14.9, 18.2, 0.4, 0.15, IRON); line(k, 'GRAND FINALE RADIO', L / 2, 16.4, 1.2, L - 3, 'gothic', BLACK, lod, 0.55); line(k, 'FINAL WEEK · 11TH YEAR', L / 2, 15.4, 0.65, L - 3.4, 'gothic', BLACK, lod, 0.55); };
 /** the gin: a bottle of polished sheet metal tipped over its glass, nine storeys over the sidewalk */
 const gin: Draw = (k, _L, lod) => {
   lattice(k, 1, 25, 18.7, 27, -0.8, lod); lattice(k, 6, 24, 27, 41, -1.4, lod); field(k, 0.8, 18.5, 20, 26.6, 0.2, [0.62, 0.55, 0.42], 0.6); rim(k, 0.8, 18.5, 20, 26.6, 0.15, 0.2, IRON); tubes(k, 'BEEFWAITER', 9.2, 22.6, 3, 16.4, [1.4, 0.18, 0.08], lod, 'slab', 0.35); line(k, 'DRY. NO, DRIER', 8.6, 20.7, 1.2, 13, 'gothic', BLACK, lod, 0.3);

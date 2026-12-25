@@ -19,9 +19,9 @@ const cased = (n: FaceName, t: string) => (SOFT.has(n) ? t.toLowerCase().replace
 const SPACE = 330;
 export const faceWidth = (n: FaceName, t: string, h: number) => { const c = cut(n); return ([...cased(n, t)].reduce((w, q) => w + (c.at.has(q) ? c.f.adv[c.at.get(q)!] : SPACE), 0) * h) / 1000; };
 /** one coat of a word, centered on s; `lean` for a slant, `rise` lets the line climb */
-function coat(k: Kit, m: MatKey, n: FaceName, text: string, s: number, y: number, d: number, h: number, squeeze: number, grow = 0, rise = 0) {
-  const c = cut(n), t = cased(n, text), W = faceWidth(n, text, h) * squeeze, B = k.buf(m), g = k.grime, col = k.col ?? [1, 1, 1], N = k.wd(0, 0, 1); let x = s - W / 2;
-  for (const q of t) { const j = c.at.get(q); if (j === undefined) { x += (SPACE * h * squeeze) / 1000; continue; } const v0 = j ? c.f.v[j - 1] : 0, v1 = c.f.v[j], i0 = j ? c.f.t[j - 1] : 0, i1 = c.f.t[j], a = (c.f.adv[j] * h * squeeze) / 1000, cx = a / 2, cy = h / 2, base = B.vc, up = (x + cx - s) * rise;
+function coat(k: Kit, m: MatKey, n: FaceName, text: string, s: number, y: number, d: number, h: number, squeeze: number, grow = 0, rise = 0, skip = -1) {
+  const c = cut(n), t = cased(n, text), W = faceWidth(n, text, h) * squeeze, B = k.buf(m), g = k.grime, col = k.col ?? [1, 1, 1], N = k.wd(0, 0, 1); let x = s - W / 2, nth = -1;
+  for (const q of t) { const j = c.at.get(q); nth++; if (nth === skip || j === undefined) { if (j !== undefined) { x += (c.f.adv[j] * h * squeeze) / 1000; continue; } x += (SPACE * h * squeeze) / 1000; continue; } const v0 = j ? c.f.v[j - 1] : 0, v1 = c.f.v[j], i0 = j ? c.f.t[j - 1] : 0, i1 = c.f.t[j], a = (c.f.adv[j] * h * squeeze) / 1000, cx = a / 2, cy = h / 2, base = B.vc, up = (x + cx - s) * rise;
     for (let v = v0; v < v1; v++) { const px = (c.p[v * 2] * h * squeeze) / 1000, py = (c.p[v * 2 + 1] * h) / 1000, u = cx + (px - cx) * (1 + grow / Math.max(0.1, a * 0.5)), w = cy + (py - cy) * (1 + (grow * 2) / h); B.p.push(...k.w(x + u, y + up + w, d)); B.n.push(...N); B.uv.push(0, 0); const l = g * (lamp.at ? lamp.at(x + u, y + up + w) : 1); B.c.push(col[0] * l, col[1] * l, col[2] * l); }
     for (let i = i0; i < i1; i += 3) { const [q0, q1, q2] = [c.i[i] * 2, c.i[i + 1] * 2, c.i[i + 2] * 2].map((o) => v0 * 2 + o); if ((c.p[q1] - c.p[q0]) * (c.p[q2 + 1] - c.p[q0 + 1]) > (c.p[q1 + 1] - c.p[q0 + 1]) * (c.p[q2] - c.p[q0])) B.idx.push(base + c.i[i], base + c.i[i + 1], base + c.i[i + 2]); /* (a few slivers of the scripts turn their backs) */ } x += a; }
 }
@@ -32,6 +32,20 @@ export function ink(k: Kit, text: string, s: number, y: number, d: number, h: nu
   if (P.shade && lod < 2) { paint(P.shade, 0.9); coat(k, m, P.face, text, s + hh * 0.055, yy - hh * 0.055, d, hh, q, 0, P.rise); }
   if (P.line && lod < 2) { paint(P.line, 1); coat(k, m, P.face, text, s, yy, d + 0.006, hh, q, hh * 0.035, P.rise); }
   paint(P.ink, 0.94 + rnd() * 0.06); coat(k, m, P.face, text, s, yy, d + 0.012, hh, q, 0, P.rise); k.uvMap = null;
+}
+/** a word in neon: letters of painted sheet metal in the gas's own dulled color with a dark edge, the tube along their outline (a script's tube is the letter
+ *  itself), and its glow on what lies behind, `back` metres back. `dead`: the letter whose tube is out */
+export function neon(k: Kit, text: string, s: number, y: number, d: number, h: number, room: number, face: FaceName, tube: V3, lod: Lod, back = 0.15, dead = -1) {
+  const w = faceWidth(face, text, h), z = Math.min(1.12, room / w), q = Math.max(z, 0.62), hh = (h * z) / q, yy = y + (h - hh) / 2, top = Math.max(...tube), dull = tube.map((v) => 0.05 + (v / top) * 0.3) as V3, W = Math.min(room, w * z);
+  if (lod === 2) { k.uvMap = () => [0, 0]; paint(tube, 1); coat(k, G, face, text, s, yy, d, hh, q, 0, 0, dead); k.uvMap = null; paint(null, 1); return; }
+  k.uvMap = () => [0, 0]; paint([0.03, 0.028, 0.026], 1); coat(k, 'roofkit', face, text, s, yy, d - 0.03, hh, q, hh * 0.03);
+  if (SOFT.has(face)) { paint(tube, 1); coat(k, G, face, text, s, yy, d, hh, q, 0, 0, dead); }
+  else { paint(dull, 1); coat(k, 'roofkit', face, text, s, yy, d - 0.015, hh, q); paint(tube, 1); coat(k, G, face, text, s, yy, d, hh, q, 0, 0, dead); paint(dull.map((v, i) => v + tube[i] * 0.03) as V3, 1); coat(k, 'roofkit', face, text, s, yy, d + 0.015, hh, q, -hh * 0.055); }
+  // the glow behind: strongest along the letters, gone about a letter's height away
+  const p = 0.5, m = d - back, r = Math.min(2.4, hh * 0.8), f = Math.max(tube[0], 0.25); k.rgb = [p * Math.min(1, f), Math.min(1, tube[1] / f / 0.74), Math.min(1, tube[2] / f / 0.45)];
+  for (const [y0, y1, a, b] of [[yy, yy + hh, 0.06, 0.06], [yy + hh, yy + hh + r, 0.06, 0.42], [yy - r, yy, 0.42, 0.06]]) { k.uvMap = (_s, v) => [0, a + ((b - a) * (v - y0)) / (y1 - y0)]; for (let i = 0; i < 3; i++) k.wall('halo', s - W / 2, s + W / 2, y0 + ((y1 - y0) * i) / 3, y0 + ((y1 - y0) * (i + 1)) / 3, m); }
+  for (const e of [-1, 1]) { const x0 = s + (e * W) / 2, x1 = x0 + e * r; k.uvMap = (u) => [0, 0.06 + (0.36 * Math.abs(u - x0)) / r]; for (let i = 0; i < 3; i++) { const u0 = x0 + (e * r * i) / 3, u1 = x0 + (e * r * (i + 1)) / 3; k.wall('halo', Math.min(u0, u1), Math.max(u0, u1), yy, yy + hh, m); } void x1; }
+  k.rgb = null; k.uvMap = null; paint(null, 1);
 }
 /** a word written in lamps, one beside the other along every stroke, on a dark painted trough; now and then one is dead; `mark`: how it is switched (nodes.ts) */
 export function bulbWord(k: Kit, text: string, s: number, y: number, d: number, h: number, room: number, col: V3, lod: Lod, mark: P2 = [0, 0], dead = 0.05) { let run = 0; // (mark 1001: the lamps run, each its own step)
