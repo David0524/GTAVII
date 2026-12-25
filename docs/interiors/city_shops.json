@@ -1,0 +1,169 @@
+[
+ {
+  "id": "shop.city_bodega",
+  "name": "Bodega",
+  "type": "food_counter",
+  "sells": [
+   "soda 25¢",
+   "item.beer",
+   "item.cigarettes",
+   "chewing gum 10¢",
+   "candy bar 15¢",
+   "bag of plantain chips 20¢",
+   "item.candles",
+   "item.newspaper"
+  ],
+  "keeper": "the owner's cousin",
+  "greeting": "Beer's cold, the cat's friendly, don't lean on the plantains."
+ },
+ {
+  "id": "shop.city_deli",
+  "name": "Delicatessen",
+  "type": "food_counter",
+  "sells": [
+   "item.coffee",
+   "buttered roll 25¢",
+   "ham on rye 95¢",
+   "potato salad 45¢",
+   "dill pickle 15¢",
+   "soda 25¢",
+   "item.beer"
+  ],
+  "keeper": "the counterman",
+  "greeting": "Next. What'll it be?"
+ },
+ {
+  "id": "shop.city_coffee_shop",
+  "name": "Coffee shop",
+  "type": "diner",
+  "sells": [
+   "item.coffee",
+   "item.diner_meal",
+   "buttered roll 25¢",
+   "doughnut 15¢",
+   "egg cream 35¢"
+  ],
+  "keeper": "the counterman",
+  "greeting": "Counter's open. Coffee?"
+ },
+ {
+  "id": "shop.city_diner",
+  "name": "Diner",
+  "type": "diner",
+  "sells": [
+   "item.coffee",
+   "item.diner_meal",
+   "slice of pie 45¢",
+   "grilled cheese 75¢",
+   "soda 25¢"
+  ],
+  "keeper": "the waitress",
+  "greeting": "Sit anywhere, hon."
+ },
+ {
+  "id": "shop.city_bar",
+  "name": "Bar",
+  "type": "bar",
+  "sells": [
+   "item.beer",
+   "item.whiskey",
+   "bag of peanuts 15¢",
+   "pickled egg 20¢"
+  ],
+  "keeper": "the bartender",
+  "greeting": "What are you having?"
+ },
+ {
+  "id": "shop.city_liquor",
+  "name": "Liquor store",
+  "type": "liquor",
+  "sells": [
+   "pint of rye $2.75",
+   "bottle of wine $2.50",
+   "bottle of rye $4.50",
+   "item.ice"
+  ],
+  "keeper": "the clerk behind the glass",
+  "greeting": "Closed Sundays. Everything's behind me."
+ },
+ {
+  "id": "shop.city_newsstand",
+  "name": "Newsstand",
+  "type": "newsstand",
+  "sells": [
+   "item.newspaper",
+   "item.cigarettes",
+   "chewing gum 10¢",
+   "candy bar 15¢",
+   "soda 25¢",
+   "street map 50¢"
+  ],
+  "keeper": "the newsdealer",
+  "greeting": "You reading or buying?"
+ },
+ {
+  "id": "shop.city_cigar_stand",
+  "name": "Cigar stand",
+  "type": "newsstand",
+  "sells": [
+   "cigar 25¢",
+   "item.cigarettes",
+   "item.newspaper",
+   "chewing gum 10¢",
+   "candy bar 15¢",
+   "roll of mints 15¢"
+  ],
+  "keeper": "the man at the stand",
+  "greeting": "Good cigars on the left. The others are cheaper."
+ },
+ {
+  "id": "shop.city_concession",
+  "name": "Concession",
+  "type": "concession",
+  "sells": [
+   "popcorn 35¢",
+   "soda 30¢",
+   "candy bar 25¢"
+  ],
+  "keeper": "the attendant",
+  "greeting": "Butter's extra. It isn't butter."
+ },
+ {
+  "id": "shop.city_pool_hall",
+  "name": "Pool hall counter",
+  "type": "food_counter",
+  "sells": [
+   "soda 25¢",
+   "item.beer",
+   "bag of peanuts 15¢",
+   "item.cigarettes"
+  ],
+  "keeper": "the rack man",
+  "greeting": "Table's by the hour. Beer's by the bottle."
+ },
+ {
+  "id": "shop.city_hardware",
+  "name": "Hardware store",
+  "type": "hardware",
+  "sells": [
+   "flashlight $3",
+   "batteries 60¢",
+   "item.candles",
+   "item.crowbar"
+  ],
+  "keeper": "the clerk",
+  "greeting": "If we don't have it, it's in the back and I can't find it."
+ },
+ {
+  "id": "shop.city_florist",
+  "name": "Florist",
+  "type": "newsstand",
+  "sells": [
+   "carnation 25¢",
+   "bunch of daisies $1.50",
+   "dozen roses $6"
+  ],
+  "keeper": "the florist",
+  "greeting": "For her, or for forgiveness?"
+ }
+]
