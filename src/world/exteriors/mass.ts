@@ -154,7 +154,7 @@ export function campanileTop(k: Kit, ring: P2[], y: number, oy: number, lod: 0 |
   if (lod < 2) for (let i = 0; i < 8; i++) { const a = ((i + 0.5) / 8) * Math.PI * 2; k.cyl(LIME, Math.cos(a) * 3.1, Math.sin(a) * 3.1, y2 + 1.2, y2 + 7.2, 0.36, 0.3, 6); }
   k.cyl(LIME, 0, 0, y2 + 7.2, y2 + 8.1, 3.8, 3.8, 8);
   k.col = [0.72, 0.47, 0.13]; k.lathe('paint', [0, y2 + 8.1, 0], [0, 1, 0], [[3.3, 0], [3.1, 1.3], [2.5, 2.7], [1.5, 3.8], [0.9, 4.3], [0.9, 6.2], [1.1, 6.4], [0.5, 7.6], [0.08, 9.6]], seg, [false, true]); k.col = null;
-  k.col = [1, 0.82, 0.5]; k.cyl('globe', 0, 0, y2 + 12.5, y2 + 14.2, 0.94, 0.94, 8); k.col = null; // the lantern
+  k.col = [1, 0.82, 0.5]; k.uvMap = () => [0, 8000.5]; k.cyl('globe', 0, 0, y2 + 12.5, y2 + 14.2, 0.94, 0.94, 8); k.uvMap = null; k.col = null; // the lantern: flashes the time (towerSignal.ts)
 }
 
 /** a clock four storeys tall, plain-faced (content/brands.json: "the clock faces plain"). The hands tell the game's time: every vertex sits on
