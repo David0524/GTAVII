@@ -50,14 +50,14 @@ const n41: Real = { far: () => ({ c: [0.3, 0.29, 0.25], rows: 5, cols: 2, y0: 7 
   if (lod < 2) { paint(W, 1); for (const s of [e - 0.18, L - e]) k.box(LS, s, s + 0.18, y0, y1, 0, 0.16, ['back'], 1, 0.6); k.box(LS, e, L - e, y1, y1 + 0.2, 0, 0.16, ['back', 'left', 'right'], 1, 0.4); k.box(LS, 0, L, 6.35, 6.6, 0, 0.22, ['back'], 1, 0.4); } streaks(c, H, 3, 0.012); coping(c, W);
 } };
 
-/** No. 31 (lot 10, 1912): dark masonry, broad piers, three lights a bay, a ledge over the two lowest floors, a rich top storey under a deep cornice; its lower
+/** No. 31 (lot 10, 1912): pale tan masonry (building research 1, sure: it only looked dark because the sun falls along it), broad piers, three lights a bay, a ledge over the two lowest floors, a rich top storey under a deep cornice; its lower
  *  east wing alike */
-const n31 = (rows: number, n: number): Real => ({ out: 1.1, far: (i) => ({ c: [0.16, 0.14, 0.115], rows: rows + 1, cols: i ? n * 2 : n * 2, y0: 4 }), draw: (c) => {
-  const { k, L, H, lod } = c, W = onBuff(0.17, 0.145, 0.115), F = onBuff(0.21, 0.18, 0.145), bays = Math.max(2, Math.round(L / 4.7)), y0 = 4.4, top = H - 1.9, h = (top - y0) / (rows + 1);
+const n31 = (rows: number, n: number): Real => ({ out: 1.1, far: (i) => ({ c: [0.36, 0.315, 0.245], rows: rows + 1, cols: i ? n * 2 : n * 2, y0: 4 }), draw: (c) => {
+  const { k, L, H, lod } = c, W = onBuff(0.4, 0.35, 0.27), F = onBuff(0.45, 0.4, 0.315), bays = Math.max(2, Math.round(L / 4.7)), y0 = 4.4, top = H - 1.9, h = (top - y0) / (rows + 1);
   facing(c, 0, 3.6, [0.3, 0.29, 0.26], 2.4, 3.6, 0.1); paint(W, 1); k.wall(BU, 0, L, 3.6, y0); k.box(BU, 0, L, 3.9, 4.4, 0, 0.5, ['back'], 1, 0.35);
   grid(c, { y0, h, rows: rows + 1, n: bays, fill: 0.78, lights: 3, e: 0.5, sill: 0.8, head: 0.5, M: BU, W, F, pier: 0.4, band: true });
   if (lod < 2) { const y = y0 + rows * h, b = (L - 1) / bays; paint(F, 1); k.box(BU, 0, L, y - 0.35, y + 0.1, 0, 0.4, ['back'], 1, 0.35); for (let q = 0; q <= bays; q++) { const s = Math.min(L - 0.45, Math.max(0.45, 0.5 + q * b)); k.box(BU, s - 0.3, s + 0.3, y + 0.5, y + h - 0.4, 0.17, 0.32, ['back'], 1, 0.6); k.lathe(BU, [s, y + h - 0.1, 0.3], [0, 0, 1], [[0.3, 0], [0.24, 0.12], [0, 0.16]], 8, [false, false]); } }
-  bracketed(c, 1.9, 1.1, [0.13, 0.11, 0.09], 1.15); streaks(c, top, 6, 0.012);
+  bracketed(c, 1.9, 1.1, [0.34, 0.3, 0.235], 1.15); streaks(c, top, 6, 0.012);
 } });
 
 /** No. 29 (lot 15): a tower one house wide: two dark lower floors, eight of light masonry with three windows, a dark two-storey top under a cornice */
@@ -106,10 +106,10 @@ const n11: Real = { out: 0.5, far: () => ({ c: [0.38, 0.355, 0.3], rows: 1, cols
     k.box(LS, 0, L, y2 - 0.1, y2 + 0.18, 0, 0.2, ['back'], 1, 0.4); }
   bracketed(c, 0.9, 0.5, [0.38, 0.355, 0.3], 0.7); streaks(c, y2 - 1.5, 3, 0.012);
 } };
-/** No. 7 (lot 26, 1910): a wide dark block, a close grid of windows with a thin band at every floor, a deep cornice; a long blank gray facing over the shops: GUESS */
-const n7: Real = { out: 1.0, far: (i) => ({ c: [0.17, 0.15, 0.125], rows: 9, cols: i === 1 ? 17 : 21, y0: 7.5, y1: 40 }), draw: (c) => {
-  const { k, L, H } = c, W = onBuff(0.18, 0.16, 0.13), F = onBuff(0.215, 0.19, 0.155), y0 = 7.6, top = H - 1.7; facing(c, 0, 7.0, [0.2, 0.19, 0.17], 1.5, 1.4, 0.12); paint(W, 1); k.wall(BU, 0, L, 7.0, y0);
-  grid(c, { y0, h: (top - y0) / 9, rows: 9, n: Math.max(2, Math.round(L / 2.65)), fill: 0.52, lights: 1, e: 0.6, sill: 0.8, head: 0.6, M: BU, W, F, band: true }); bracketed(c, 1.7, 1.0, [0.12, 0.105, 0.088], 1.0); streaks(c, top, 6, 0.012);
+/** No. 7 (lot 26, 1910): a wide gray-tan block (likely, building research 1), a close grid of windows with a thin band at every floor, a deep cornice; a long blank gray facing over the shops: GUESS */
+const n7: Real = { out: 1.0, far: (i) => ({ c: [0.33, 0.3, 0.25], rows: 9, cols: i === 1 ? 17 : 21, y0: 7.5, y1: 40 }), draw: (c) => {
+  const { k, L, H } = c, W = onBuff(0.36, 0.33, 0.275), F = onBuff(0.41, 0.375, 0.315), y0 = 7.6, top = H - 1.7; facing(c, 0, 7.0, [0.2, 0.19, 0.17], 1.5, 1.4, 0.12); paint(W, 1); k.wall(BU, 0, L, 7.0, y0);
+  grid(c, { y0, h: (top - y0) / 9, rows: 9, n: Math.max(2, Math.round(L / 2.65)), fill: 0.52, lights: 1, e: 0.6, sill: 0.8, head: 0.6, M: BU, W, F, band: true }); bracketed(c, 1.7, 1.0, [0.31, 0.28, 0.235], 1.0); streaks(c, top, 6, 0.012);
 } };
 
 /** Nos. 22-26, south side (lot 56, 1937): dark brick, wide dark strips of windows, plain spandrels, a flat top */
