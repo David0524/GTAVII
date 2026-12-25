@@ -66,8 +66,9 @@ export const HOLD = 0.6, OWN = 3;
  * The cutting of a talk, line by line: a shot for each change of speaker, held at least HOLD, on the same side of the two all along. It gives the camera back
  * when the player looks round or walks off, and when a face can't be shown. `with`: whom the last shot was over, so that the sides stay.
  */
+const lineClear = (ray: Ray, q: P, s: Talker) => { const dx = s.x - q.x, dy = s.y + s.head - q.y, dz = s.z - q.z, L = Math.hypot(dx, dy, dz) || 1; return ray(q.x, q.y, q.z, dx / L, dy / L, dz / L, Math.max(0.05, L - 0.35)) === null; };
 export function createTalkCuts() {
-  let who = '', to = '', side: 1 | -1 = 1, age = 0, own = 0, shot: Shot | null = null, from: P | null = null;
+  let who = '', to = '', side: 1 | -1 = 1, age = 0, own = 0, shot: Shot | null = null, from: P | null = null, look = 0, hid = 0;
   const off = () => { who = to = ''; shot = null; age = 0; };
   return {
     get shot() { return shot; }, get who() { return who; },
@@ -76,9 +77,11 @@ export function createTalkCuts() {
       age += dt; own -= dt; if (who && looked < Math.min(age, 0.3)) { own = OWN; off(); } if (own > 0) return null;
       if (!speaker || !listener || speaker === listener) { off(); return null; }
       const s = place(speaker), l = place(listener); if (!s || !l) { off(); return null; }
-      const moved = !!from && Math.hypot(s.x - from.x, s.z - from.z) > 0.4; if (speaker === who && !moved) return shot; if (shot && age < HOLD) return shot;
+      const moved = !!from && Math.hypot(s.x - from.x, s.z - from.z) > 0.4; // a truck has rolled up before the lens, or somebody opened a door there: hidden for half a second, he is looked for anew (M26: the tail of a truck for all of Prentiss' talk)
+      if (shot && speaker === who && !moved && (look += dt) >= 0.25) { hid = lineClear(ray, shot.eye, s) ? 0 : hid + look; look = 0; }
+      if (speaker === who && !moved && hid < 0.5) return shot; if (shot && age < HOLD) return shot;
       const swapped = speaker === to && listener === who; const next = talkShot(ray, s, l, (swapped ? -side : side) as 1 | -1, crowd());
-      who = speaker; to = listener; age = 0; from = { x: s.x, y: s.y, z: s.z }; shot = next; if (next) side = next.side; else if (swapped) side = -side as 1 | -1; return shot;
+      who = speaker; to = listener; age = 0; look = hid = 0; from = { x: s.x, y: s.y, z: s.z }; shot = next; if (next) side = next.side; else if (swapped) side = -side as 1 | -1; return shot;
     },
     off,
   };
