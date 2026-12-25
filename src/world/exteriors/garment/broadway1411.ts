@@ -27,7 +27,7 @@ function fins(k: Kit, faces: FaceSpec[], oy: number, y0: number, y1: number, hig
     k.grime = 0.75; k.wall('paint', 0, L, y0, y1, 0);
     if (high === BASE && !(f.a[0] > -526 && f.b[0] > -526)) { // the garment houses' show windows over the shops: fixed panes, gauze drawn behind most
       const m = Math.max(1, Math.round(L / 4.3)), v = L / m; k.wall('paint', 0, L, -SHOW, 0.02, 0); for (let i = 0; i < m; i++) { const s0 = i * v + 0.35, s1 = (i + 1) * v - 0.35, q = noise(i, 9, Math.round(f.a[1] + f.a[0])), half = (s1 - s0) / 2, H = 2.2; if (half < 0.4) continue;
-        k.rgb = t.glassRGB(q > 0.5, [0.225, 0.55, 0.875][Math.floor(q * 2.999)], half, q < 0.22 ? 0.02 : 99, 0); k.uvMap = (s, w2) => [s - s0 - half, w2 + SHOW - 0.4]; k.wall('glass', s0, s1, 0.4 - SHOW, 0.4 - SHOW + H, 0.015); k.rgb = null; k.uvMap = null;
+        k.rgb = t.glassRGB(q > 0.5, [0.225, 0.55, 0.875][Math.floor(q * 2.999)], half, q < 0.12 ? 0.02 : 99, 0); k.uvMap = (s, w2) => [s - s0 - half, w2 + SHOW - 0.4]; k.wall('glass', s0, s1, 0.4 - SHOW, 0.4 - SHOW + H, 0.015); k.rgb = null; k.uvMap = null;
         if (lod < 2) { k.box('paint', s0 - 0.06, s1 + 0.06, 0.33 - SHOW, 0.4 - SHOW, 0, 0.07); if (half > 1) k.box('paint', s0 + half - 0.03, s0 + half + 0.03, 0.4 - SHOW, 0.4 - SHOW + H, 0.01, 0.05); } } }
     // windows: a sheet of gray glass in every bay
     for (let fl = 0; ; fl++) {
@@ -97,7 +97,7 @@ export function rebuild(parts: BuildingSpec[]): [string, BuildingSpec][] {
     const open = faces.find((f) => f.a[0] > -526 && f.b[0] > -526);
     if (open) { Object.assign(p, { ...bare, tint, seat, roofH: BASE, build: (k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools) => arcade(k, open, oy, lod, t) }); more.push([p.id, { ...p, ...bare, id: 'bw1411_plaza', tint, seat, bbox: [-520, -517, -1365, -1355], faces: [], roofH: 13, build: plaza, proxy: () => { /* two poles */ } }]); continue; }
     // shops on the ground, show windows of the garment houses over them
-    Object.assign(p, { tint, seat, piers: undefined, blades: [], roofH: BASE - SHOW, cornice: { h: 0, proj: 0 }, floors: [{ ...p.floors[0], h: BASE - SHOW, mat: 'paint', trim: 'paint', courseAbove: undefined }], ownSigns: true, faces: faces.map((f) => ({ ...f, bay: 4.3, margin: 0.4, quiet: [0, Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1])] as [number, number] })) }); // (one owner's plain base: no striped awnings, neon or gates of the kit's)
+    Object.assign(p, { tint, seat, piers: undefined, blades: [], roofH: BASE - SHOW, cornice: { h: 0, proj: 0 }, floors: [{ ...p.floors[0], h: BASE - SHOW, mat: 'paint', trim: 'paint', courseAbove: undefined }], ownSigns: true, plainShops: true, faces: faces.map((f) => ({ ...f, bay: 4.3, margin: 0.4, quiet: [0, Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1])] as [number, number] })) }); // (one owner's plain base: no striped awnings, neon or gates of the kit's)
   }
   return more;
 }
