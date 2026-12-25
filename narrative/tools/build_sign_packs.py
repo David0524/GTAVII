@@ -601,7 +601,7 @@ gents_hats|GENTS' HATS/BLOCKED WHILE YOU WAIT/BAREHEADED|ghost, 1920s|black shad
 vaudeville|VAUDEVILLE/12 ACTS/8 OF THEM GOOD|ghost, 1910s|only the first line still reads from the street
 scenery|HARGREAVE SCENERY CO./CASTLES · FORESTS/PARLORS TO LET|faded, 1940s|blue ground, white block letters
 costume|ROUNDTREE COSTUME/KINGS, MAIDS, BEARS/2 DAY RENTAL|faded, 1950s|a crown over the first line
-dance_studio|LEARN TO TAP/ADULT CLASSES/DOWNSTAIRS HAS ASKED/US TO STOP|fresh paint|red on cream
+dance_studio|LEARN TO TAP/ADULT CLASSES/DOWNSTAIRS HAS ASKED/US TO STOP|second floor, W 46th St, west side|red on cream
 piano_wall|PIANOS/TUNED · MOVED/MOVED AGAIN|faded, 1940s|cream letters, a keyboard along the bottom
 second floor window
 agent_window|SID LOWENTHAL · THEATRICAL AGENT|DON'T CALL HIM. HE MEANS IT|gold leaf on glass, two letters gone
