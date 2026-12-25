@@ -20,7 +20,7 @@
   "front": "Three-storey limestone base with smooth and rough-textured bands; terracotta and buff brick above. 18 windows on Fifth. Fourth storey richly ornamented under a cornice with roundels; 5th and 6th plainer, then a Greek key frieze; 7th to 14th buff brick with three projecting bays of three windows each, in terracotta; 16th with arched windows and a cornice; 17th with lion heads; 18th and 19th under nine two-storey arches; 20th between stylized triglyphs, bracketed cornice, balustrade. Prow 6 ft wide: one window between two narrow ones. Corners on E 22nd with curved glass.",
   "sides": null,
   "shops1974": [],
-  "changes": "One-storey metal and glass extension at the prow since 1902; shop windows set back 1912.",
+  "changes": "One-storey metal and glass extension at the prow since 1902; shop windows set back 1912. In 1979 the stone was darkest on the lower floors and at the cornice; air conditioners in many windows; plain dark shop windows; small sign \"Copies\" at the south end; a tall upright PARK sign stood on the parking ground across.",
   "photos": [
    {
     "link": "https://80snyc.bdon.org/photos/1/00851/0001.jpg",
@@ -31,6 +31,14 @@
     "rights": "City of New York; reference only"
    },
    {
+    "link": "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/79001603_photos",
+    "archive": "National Park Service, National Register of Historic Places",
+    "callNumber": "79001603",
+    "date": "1979 (received September 19)",
+    "shows": "two sharp black and white views: from the north with Broadway and Fifth south of it, and the whole Fifth Avenue side",
+    "rights": "US government file; reference only"
+   },
+   {
     "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
     "archive": "NYC Landmarks Preservation Commission, LP-1609",
     "callNumber": "LP-1609",
@@ -39,10 +47,9 @@
     "rights": "City report; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "A",
   "openQuestions": [
-   "Shop fronts and signs of 1974.",
-   "Soot: the report does not say when it was cleaned."
+   "Which shops were in the ground floor in 1974."
   ],
   "verdict": "mass ok, front not compared",
   "why": null

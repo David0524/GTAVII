@@ -14,10 +14,18 @@
    "use": "railroad station",
    "built": "1903-1913",
    "builtSource": "landmark reports LP-0266 and city landmark record",
-   "confidence": "C",
+   "confidence": "A",
    "verdict": "mass ok, front not compared",
-   "front": "Beaux-Arts in light stone: three huge round-arched windows between pairs of tall fluted columns, smaller openings with oval windows and carved wreaths at the sides, deep cornice, large sculpture group with the clock above the middle, plain attic behind. The elevated roadway runs in front at the level of the arches; below it at street level a row of shops with dark signs.",
+   "front": "Beaux-Arts in light stone, streaked dark under the cornice and behind the columns: three huge round-arched windows with iron grilles between pairs of tall fluted columns, narrow windows with carved wreaths over them at the sides, deep cornice, low plain attic, large sculpture group with the clock above the middle and \"Grand Central Terminal\" cut below it. On the roadway in front lamp posts with five lanterns and a stone balustrade. At street level a long flat iron canopy at the west corner and shops with light sign bands; \"LIGGETT\" in single letters twice.",
    "extraPhotos": [
+    {
+     "link": "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/75001206_photos",
+     "archive": "National Park Service, National Register of Historic Places",
+     "callNumber": "75001206",
+     "date": "before January 1975 (file number of 1975; cars of about 1970 to 1973)",
+     "shows": "sharp black and white views of the 42nd Street front with the roadway, shops and lamps, and of the front with the clock and Pan Am behind",
+     "rights": "US government file; reference only"
+    },
     {
      "link": "https://s-media.nyc.gov/agencies/lpc/lp/0266.pdf",
      "archive": "NYC Landmarks Preservation Commission, LP-0266",
@@ -28,8 +36,7 @@
     }
    ],
    "open": [
-    "How dark the stone was in 1974: no dated color picture seen yet.",
-    "Shop signs under the roadway in 1974."
+    "The exact year of the photographs is not printed."
    ]
   },
   "10": {
@@ -37,14 +44,24 @@
    "name": "Pan Am Building",
    "storeys": "59 (published figure, not checked); game mass 246 m",
    "use": "offices",
-   "confidence": "C",
+   "confidence": "A",
    "verdict": "mass ok, front not compared",
    "built": "1960-1963 (game data 1962)",
-   "front": "Seen only at the foot: gray concrete panels, deeply set dark windows, heavy concrete columns below, the elevated roadway passing beside it.",
+   "front": "Light concrete tower with cut corners: close rows of single windows between thin upright ribs, a light band under every row; one dark open storey with bare columns breaks it above the terminal roof. At the foot gray concrete panels with deeply set dark windows and heavy columns.",
    "open": [
     "The tower and its lettering are not in the photograph.",
     "The record gives 47.9 m: that is the base, not the tower.",
     "Years are from the game data, not checked in a record."
+   ],
+   "extraPhotos": [
+    {
+     "link": "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/75001206_photos",
+     "archive": "National Park Service, National Register of Historic Places",
+     "callNumber": "75001206",
+     "date": "before January 1975",
+     "shows": "the lower tower behind the terminal, straight on",
+     "rights": "US government file; reference only"
+    }
    ]
   },
   "30": {
@@ -55,12 +72,20 @@
    "built": "1917-1919",
    "builtSource": "landmark report LP-2554; tax record 1919",
    "heightM": 90,
-   "confidence": "C",
+   "confidence": "A",
    "verdict": "wrong front",
    "front": "Dark red-brown brick hotel over a pale stone and brick base. Base: ground floor with shops and two rows of small windows in pale stone, then a tall floor of red-brown brick panels between pale stone corner strips; on 42nd Street, between the wings, a row of thin pilasters with a tall framed middle window over the arched main entrance and its canopy; strong ledge with a terrace on top. Two wings come forward to 42nd Street, each three windows wide, with a deep court between them. Plain shaft with single windows; the top two storeys are set off by a pale band and have tall framed windows, one big ornate framed window at each corner; thin cornice with small upright ornaments.",
    "why": "In 1974 this was still the brick Commodore Hotel of 1919. The dark glass front came with the rebuilding of 1978 to 1980. The masses in the game are nearly right: the rebuilding kept the steel, and the two wings and two courts are there. The base should reach about 22 m, the game has 28 m (4481, 4483).",
    "photos1980s": false,
    "extraPhotos": [
+    {
+     "link": "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/75001206_photos",
+     "archive": "National Park Service, National Register of Historic Places",
+     "callNumber": "75001206",
+     "date": "before January 1975",
+     "shows": "the west side of the Commodore, dark brick with light window frames, behind the terminal",
+     "rights": "US government file; reference only"
+    },
     {
      "link": "https://dlc.library.columbia.edu/durst/cul:f4qrfj6qbd",
      "archive": "Columbia University, Avery Library, Seymour B. Durst Old York Library",
@@ -111,10 +136,10 @@
     }
    ],
    "open": [
-    "No picture between 1960 and 1976 yet: shops, signs and dirt of 1974 not known.",
     "Color: the 1950s color photographs show dark red-brown brick; a published text says buff brick with terracotta. The photographs are followed here.",
     "Base height of about 22 m is estimated from the 1950s photograph.",
-    "It was open until May 1976."
+    "It was open until May 1976.",
+    "The photographs of before 1975 show only its west side: shops and signs on 42nd Street in 1974 not seen."
    ],
    "sides": "West side, seen over the terminal: about twelve windows deep, with the same ornate top. The elevated roadway passes at the level of the second floor; under it shops and a street entrance with a flat canopy."
   },

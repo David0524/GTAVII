@@ -851,6 +851,14 @@
   "changes": "Shop fronts and some windows were new by 1989. Two-globed old street lamp at the corner.",
   "photos": [
    {
+    "link": "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/79001603_photos",
+    "archive": "National Park Service, National Register of Historic Places",
+    "callNumber": "79001603",
+    "date": "1979",
+    "shows": "at the right edge of the view of the Flatiron from the north: the Fifth Avenue corner and part of the W 23rd side",
+    "rights": "US government file; reference only"
+   },
+   {
     "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
     "archive": "NYC Landmarks Preservation Commission, LP-1609",
     "callNumber": "LP-1609",
@@ -859,10 +867,10 @@
     "rights": "City report; reference only"
    }
   ],
-  "confidence": "D",
+  "confidence": "A",
   "openQuestions": [
-   "No photograph yet: the text is of 1989. Was the brick already painted in 1974?",
-   "Shop fronts and signs of 1974."
+   "Shop fronts and signs of 1974. In 1979 a light sign band ran round the corner: \"...Frankfurter, Hamburger\", and a soft drink sign.",
+   "Color of the brick in 1974: the picture is black and white; the wall is dark with light stone frames."
   ],
   "verdict": "mass ok, front not compared",
   "why": null

@@ -16,10 +16,18 @@
    "front": "Smooth ashlar limestone since 1960-1964, nearly all old ornament gone. Two-storey base: light gray polished granite plinth 5 ft high, three tall plate glass show windows on Madison in stainless steel; on E 24th a granite door frame between two of them. Shaft: three bays of triple windows between plain corners, reflecting single panes in stainless steel frames, projecting sills only every second storey. Four clocks over the 25th to 27th storeys: dials almost 27 ft wide, white and turquoise mosaic, copper-edged numbers 4 ft high, marble wreaths and shells around them (the only old ornament left). Three-storey arcade of five plain arches a side, set-back block, marble pyramid with a raised lattice and rows of hooded dormers, viewing platform, octagonal cupola with angled columns, dome and top in gold anodized aluminum, lantern 700 ft above the sidewalk.",
    "sides": "Bells on the 46th storey. At night until midnight the upper parts were floodlit, clock hands and numbers glowed (1989 report).",
    "changes": "None recorded between 1964 and 1989.",
-   "confidence": "B",
+   "confidence": "A",
    "verdict": "mass ok, front not compared",
    "photos1980s": false,
    "extraPhotos": [
+    {
+     "link": "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/78001874_photos",
+     "archive": "National Park Service, National Register of Historic Places",
+     "callNumber": "78001874",
+     "date": "November 1976",
+     "shows": "two sharp black and white views: from Madison Square, and from the NE looking up; the tower and the south building beside it",
+     "rights": "US government file; reference only"
+    },
     {
      "link": "https://80snyc.bdon.org/photos/1/00853/0001.jpg",
      "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
@@ -38,19 +46,19 @@
     }
    ],
    "open": [
-    "Compare the game tower with the plates: no old ornament except at the clocks and in the spire."
+    "Compare the game tower with the photographs of 1976: triple windows in deep strips, plain stone corners, white clock faces."
    ]
   },
   "2": {
    "address": "1 Madison Avenue, E 23rd to E 24th St (home office)",
    "name": "Metropolitan Life home office, south building",
-   "storeys": "14 (filing), steps back at the 10th, 11th and 13th",
+   "storeys": "14 (filing), steps back at the 10th, 11th and 13th; windowless roof block above",
    "use": "offices",
    "heightM": 45.7,
    "built": "1950s, planned with the tower's rebuilding",
    "builtSource": "landmark report LP-1530; the tax record's 1932 is wrong for this front",
-   "front": "Smooth light limestone block with a light gray polished granite plinth and base windows like the tower's; plain wall, regular windows, no ornament, three steps back near the top.",
-   "confidence": "B",
+   "front": "Smooth light gray stone in large slabs, some slabs a shade darker. Windows in upright strips: two or three narrow panes wide, with ribbed metal panels between the floors, running unbroken to about the 9th storey; wide plain wall between them. Three steps back near the top, each plain, with single windows of two or three panes, rounded or cut inner corners. On the roof a large plain windowless box that juts out over a dark recessed strip.",
+   "confidence": "A",
    "verdict": "wrong front",
    "removeIds": [
     4653,
@@ -62,6 +70,14 @@
    "why": "The game has five masses of 119 to 142 m on this block (games 4653 to 4656 and 4658). They are the office tower put on top in the 2020s. By the city filing of 2019 the building had 14 storeys and 150 ft (45.7 m) before that. Keep only the low parts (4651, 4652, 4657: 36 to 48 m).",
    "photos1980s": false,
    "extraPhotos": [
+    {
+     "link": "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/78001874_photos",
+     "archive": "National Park Service, National Register of Historic Places",
+     "callNumber": "78001874",
+     "date": "November 1976",
+     "shows": "two sharp black and white views: from Madison Square, and from the NE looking up; the tower and the south building beside it",
+     "rights": "US government file; reference only"
+    },
     {
      "link": "https://s-media.nyc.gov/agencies/lpc/lp/1530.pdf",
      "archive": "NYC Landmarks Preservation Commission, LP-1530",
@@ -80,8 +96,8 @@
     }
    ],
    "open": [
-    "No full view of the E 23rd St front found yet.",
-    "Which game part is which step: 4651 (36 m), 4652 (40 m) and 4657 (48 m) fit three steps at the 10th, 11th and 13th storeys. They come from the map, not from a drawing of the building."
+    "Heights of the single steps: 36, 40 and 48 m in the map fit, no drawing found.",
+    "E 23rd St front seen only at a steep angle."
    ],
    "gameIds": [
     4651,

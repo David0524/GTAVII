@@ -332,19 +332,27 @@
    "storeys": 7,
    "use": "offices, shops below",
    "front": "Queen Anne: painted red brick, white painted stone, red terracotta ornament. Fifth Avenue, 27.5 ft wide, two bays: upper part of a stone arch over the old entrance at the second storey under a terracotta band; paired windows with stone edges, segment-arched on the 3rd, square-headed on the 4th and 5th with half-round raised brick above the 4th; stone band; one arched window per bay on the 6th; 7th in a gable with a white tablet \"1883\". Fire escape in the south bay.",
-   "confidence": "D",
+   "confidence": "A",
    "verdict": "mass ok, front not compared",
    "photos1980s": false,
    "name": "Western Union Building",
    "built": "1883-1884",
    "builtSource": "Ladies' Mile report LP-1609 (architect Henry J. Hardenbergh)",
    "open": [
-    "No photograph yet: the text is of 1989. Was the brick already painted in 1974?",
-    "Shop fronts and signs of 1974."
+    "Shop fronts and signs of 1974. In 1979 a light sign band ran round the corner: \"...Frankfurter, Hamburger\", and a soft drink sign.",
+    "Color of the brick in 1974: the picture is black and white; the wall is dark with light stone frames."
    ],
    "sides": "W 23rd, 100 ft: six bays of large arched second-storey windows, brick piers with carved faces, paired windows above, white stone band over the 5th, white panels between the 6th-storey windows, a gabled dormer over every bay; a seventh bay at the west end set back, with a chimney. West wall blank brick, about a storey above the roof.",
    "changes": "Shop fronts and some windows were new by 1989. Two-globed old street lamp at the corner.",
    "extraPhotos": [
+    {
+     "link": "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/79001603_photos",
+     "archive": "National Park Service, National Register of Historic Places",
+     "callNumber": "79001603",
+     "date": "1979",
+     "shows": "at the right edge of the view of the Flatiron from the north: the Fifth Avenue corner and part of the W 23rd side",
+     "rights": "US government file; reference only"
+    },
     {
      "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
      "archive": "NYC Landmarks Preservation Commission, LP-1609",

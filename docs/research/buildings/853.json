@@ -24,6 +24,14 @@
   "changes": "None recorded between 1964 and 1989.",
   "photos": [
    {
+    "link": "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/78001874_photos",
+    "archive": "National Park Service, National Register of Historic Places",
+    "callNumber": "78001874",
+    "date": "November 1976",
+    "shows": "two sharp black and white views: from Madison Square, and from the NE looking up; the tower and the south building beside it",
+    "rights": "US government file; reference only"
+   },
+   {
     "link": "https://80snyc.bdon.org/photos/1/00853/0001.jpg",
     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
     "callNumber": "Manhattan block 853 lot 1",
@@ -40,9 +48,9 @@
     "rights": "City report; reference only"
    }
   ],
-  "confidence": "B",
+  "confidence": "A",
   "openQuestions": [
-   "Compare the game tower with the plates: no old ornament except at the clocks and in the spire."
+   "Compare the game tower with the photographs of 1976: triple windows in deep strips, plain stone corners, white clock faces."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -64,14 +72,22 @@
   "builtSource": "landmark report LP-1530; the tax record's 1932 is wrong for this front",
   "demolished": null,
   "heightM": 45.7,
-  "storeys": "14 (filing), steps back at the 10th, 11th and 13th",
+  "storeys": "14 (filing), steps back at the 10th, 11th and 13th; windowless roof block above",
   "footprint": "as in the game",
   "use": "offices",
-  "front": "Smooth light limestone block with a light gray polished granite plinth and base windows like the tower's; plain wall, regular windows, no ornament, three steps back near the top.",
+  "front": "Smooth light gray stone in large slabs, some slabs a shade darker. Windows in upright strips: two or three narrow panes wide, with ribbed metal panels between the floors, running unbroken to about the 9th storey; wide plain wall between them. Three steps back near the top, each plain, with single windows of two or three panes, rounded or cut inner corners. On the roof a large plain windowless box that juts out over a dark recessed strip.",
   "sides": null,
   "shops1974": [],
   "changes": null,
   "photos": [
+   {
+    "link": "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/78001874_photos",
+    "archive": "National Park Service, National Register of Historic Places",
+    "callNumber": "78001874",
+    "date": "November 1976",
+    "shows": "two sharp black and white views: from Madison Square, and from the NE looking up; the tower and the south building beside it",
+    "rights": "US government file; reference only"
+   },
    {
     "link": "https://s-media.nyc.gov/agencies/lpc/lp/1530.pdf",
     "archive": "NYC Landmarks Preservation Commission, LP-1530",
@@ -89,10 +105,10 @@
     "rights": "City of New York; reference only"
    }
   ],
-  "confidence": "B",
+  "confidence": "A",
   "openQuestions": [
-   "No full view of the E 23rd St front found yet.",
-   "Which game part is which step: 4651 (36 m), 4652 (40 m) and 4657 (48 m) fit three steps at the 10th, 11th and 13th storeys. They come from the map, not from a drawing of the building."
+   "Heights of the single steps: 36, 40 and 48 m in the map fit, no drawing found.",
+   "E 23rd St front seen only at a steep angle."
   ],
   "verdict": "wrong front",
   "why": "The game has five masses of 119 to 142 m on this block (games 4653 to 4656 and 4658). They are the office tower put on top in the 2020s. By the city filing of 2019 the building had 14 storeys and 150 ft (45.7 m) before that. Keep only the low parts (4651, 4652, 4657: 36 to 48 m).",
