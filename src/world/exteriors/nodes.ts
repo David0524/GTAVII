@@ -37,6 +37,14 @@ const urlFlag = (k: string): string | null => (typeof location === 'undefined' ?
 export interface ExtCtx { lampE: N; lightsOn: N; /** the Met Life tower's lantern (towerSignal.ts): its glow now */ tower?: N; /** the game clock, minutes since midnight (engine facadeUniforms.minutes): the tower clock's hands */ minutes?: N; /** per-instance glow multiplier for 'globe' (engine instancing: the alarm box flashing during a call) */ flash?: N; /** engine c40e6139 (request 11a): lamp irradiance / π at the fragment for a given world normal (no vertex colour); absent → lampE */ lampAt?: (n: N) => N; /** area power at the fragment, 1 on, 0 off (engine's powerAt): everything electric on a front is multiplied by it */ power?: N; /** toward the sun, a unit vector in the world (the loader keeps it): the shadow a window's head and jamb throw on what hangs behind the glass */ sunDir?: N; /** Low tier: flat glass (lit flag + Fresnel gradient), no room trace */ simpleGlass?: boolean }
 
 /** screen-space derivative if the TSL build has it (thin lines that stay a pixel wide at distance), else 0 */
+/** A shop's evening: from the seed of its bay an hour to close (a third early in the evening, a third between ten and eleven, the rest leave everything on; bars and food shops
+ *  after eleven), a night light or none after that, its own strength and white. minutes: the game clock */
+const shopHours = (T: any, seed: any, late: any, minutes: any): { open: any; tint: any } => {
+  const h = T.fract(seed.mul(29.7)), m = minutes.add(T.step(minutes, 360).mul(1440)), closes = T.mix(T.select(h.lessThan(0.33), h.mul(300).add(1150), T.select(h.lessThan(0.66), h.sub(0.33).mul(200).add(1290), T.float(3000))), h.mul(200).add(1390), late);
+  const shut = T.max(T.step(closes, m), T.step(m, 450)), night = T.mix(T.float(0.03), T.float(0.22), T.step(0.45, T.fract(seed.mul(61.3))));
+  const w = T.fract(seed.mul(83.1)), white = T.select(w.lessThan(0.3), T.vec3(1.08, 0.8, 0.5), T.select(w.lessThan(0.52), T.vec3(0.86, 1.02, 0.84), T.select(w.lessThan(0.74), T.vec3(0.84, 0.95, 1.12), T.vec3(1, 0.96, 0.9))));
+  return { open: T.mix(T.float(1), night, shut), tint: white.mul(T.fract(seed.mul(47.3)).mul(0.85).add(0.5)) };
+};
 const fwidthSafe = (T: any, x: any): any => (T.fwidth ? T.fwidth(x) : T.float(0));
 
 export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, ctx: ExtCtx): any {
@@ -264,7 +272,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     m.colorNode = vec3(0.02, 0.02, 0.02); m.roughnessNode = float(0.1); m.metalnessNode = float(0);
     // Low has no room trace: a flat lit pane reads as a white panel under the night iris, so it's dimmer than the traced
     // rooms (0.22 windows, 0.12 shops), and shops get shelf bands and a darker floor so a 4 m bay isn't one flat block
-    const isShopS = def.kind === 'shop';
+    const isShopS = def.kind === 'shop', hrsS = shopHours(T, seed, step(0.5, fract(vc.b).sub(0.5).mul(64)).mul(step(fract(vc.b).sub(0.5).mul(64), 1.5)), ctx.minutes ?? uniform(1230));
     const bands: N = isShopS ? step(0.5, fract(uv().y.mul(1.7))).mul(0.35).add(0.65).mul(smoothstep(-0.4, 0.6, uv().y).mul(0.6).add(0.4)) : float(1);
     // per-window variety with no extra draws (oversight: a flat lit/unlit grid is the most procedural read on iPhone):
     // a colour temperature per window (incandescent / warm / cool fluorescent), the pane's own reflectance, and a
@@ -272,7 +280,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const tk: N = fract(seed.mul(7.31));
     const temp: N = mix(mix(vec3(1.0, 0.62, 0.3), vec3(1.0, 0.78, 0.5), step(0.45, tk)), vec3(0.8, 0.9, 1.0), step(0.85, tk));
     const paneDay: N = vec3(0.02, 0.02, 0.022).mul(dayLevel).mul(fract(seed.mul(13.7)).mul(0.8).add(0.6));
-    let pane: N = temp.mul(lit).mul(ctx.lightsOn).mul(isShopS ? 0.12 : 0.22).mul(bands).mul(seed.mul(0.5).add(0.75)).add(paneDay);
+    let pane: N = temp.mul(lit).mul(ctx.lightsOn).mul(isShopS ? 0.12 : 0.22).mul(bands).mul(isShopS ? hrsS.tint.mul(hrsS.open) : seed.mul(0.5).add(0.75)).add(paneDay);
     if (!isShopS) {
       const L = readLife(), blindY: N = fract(vc.b).mul(6), opaque: N = step(6.5, L.cover).mul(L.on), hangs: N = max(is(L.cover, 1), is(L.cover, 2)), full: N = max(is(L.cover, 5), is(L.cover, 6)).mul(0.8), side: N = is(L.cover, 3).mul(step(L.halfW.mul(0.6), abs(uv().x))), inBlind: N = mix(step(blindY, uv().y), max(max(step(blindY, uv().y).mul(hangs), full), max(side, opaque.mul(max(is(L.cover, 8), max(step(uv().y, L.H.mul(0.52)), step(blindY, 0.2)))))), L.on);
       const bk: N = fract(seed.mul(3.1));
@@ -341,6 +349,8 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
       interior = shopRoomNode({ px, py, view: normalize(vec3(vx, vy, vz.negate())), halfW, seed, kind: fract(vc.b).sub(0.5).mul(64).max(0), sill: float(0), top: max(floor(vc.b).div(20), float(1.2)), lit: lit.mul(0.7).add(power.mul(0.3)).mul(mix(dayLevel.mul(0.7), float(1), ctx.lightsOn)), daylight: float(1).sub(ctx.lightsOn).mul(dayLevel), glass: float(0) });
       // after dark a lit shop reads brighter than the road under a lamp (oversight: 1.5 to 2x): the goods and walls come up, the tubes stay
       const lum: N = dot(interior, vec3(0.3, 0.59, 0.11)); interior = interior.mul(mix(float(1), mix(float(1.6), float(1), smoothstep(0.7, 2.2, lum)), ctx.lightsOn));
+      const kd: N = floor(fract(vc.b).sub(0.5).mul(64).add(0.5)), late: N = max(max(step(abs(kd.sub(1)), 0.5), step(abs(kd.sub(4)), 0.5)), max(step(abs(kd.sub(7)), 1.5), step(abs(kd.sub(12)), 0.5))), hrs = shopHours(T, seed, late, ctx.minutes ?? uniform(1230));
+      interior = interior.mul(mix(vec3(1, 1, 1), hrs.tint.mul(hrs.open), ctx.lightsOn));
       const M = mirror(py.add(0.55), floor(seed.mul(500)).mul(2).add(step(0, px))); interior = mix(interior, M.rgb, M.amount);
     }
     if (!isShop) {
@@ -553,13 +563,13 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const u: N = abs(uv().x), dz: N = uv().y.max(0);
     // one pool per window: as wide as the glass at the foot, spreading and softening with distance (the lamps hang inside, above the
     // glass), the bulkhead's shadow at the foot, the centre mullion's (wide bays only) widening until it washes out
-    const g: N = vc.g, pen: N = dz.mul(0.28).add(0.12);
+    const kindG: N = floor(vc.g.div(10)), g: N = vc.g.sub(kindG.mul(10)), hrsP = shopHours(T, vc.r.sub(0.7).mul(2), step(1, kindG), ctx.minutes ?? uniform(1230)), own: N = mix(hrsP.tint.mul(hrsP.open), vec3(1, 1, 1), step(2, kindG)), pen: N = dz.mul(0.28).add(0.12);
     const across: N = smoothstep(g.add(dz.mul(0.3)).add(pen), g.add(dz.mul(0.3)).sub(pen), u); // zero by g + 2.1, inside the quad's g + 2.2
     const mull: N = float(1).sub(smoothstep(dz.mul(0.09).add(0.1), 0.0, u).mul(step(1.2, g)).mul(smoothstep(2.6, 0.2, dz)).mul(0.55));
     const along: N = float(1).div(dz.div(1.3).pow(2).add(1)).mul(smoothstep(3.35, 1.0, dz)).mul(smoothstep(0.02, 0.5, dz));
     const col: N = mix(vec3(1.0, 0.68, 0.38), vec3(0.85, 0.92, 1.0), vc.b);
     const scale: N = uniform(1); sp.userData.poolScale = scale; // (baked lighting turns this down when its shop light lands; per bay it is vertex red)
-    sp.colorNode = col.mul(across.mul(along).mul(mull)).mul(vc.r).mul(ctx.lightsOn.mul(0.2)).mul(power).mul((wetU.wet as N).mul(-0.48).add(1)) /* soaked flags return half (weather) */.mul(scale).mul(mix(float(1), float(0.25), bakedWeight())); // (the bake throws the windows' light itself; a quarter stays for the crisp foot of it)
+    sp.colorNode = col.mul(own).mul(across.mul(along).mul(mull)).mul(vc.r).mul(ctx.lightsOn.mul(0.2)).mul(power).mul((wetU.wet as N).mul(-0.48).add(1)) /* soaked flags return half (weather) */.mul(scale).mul(mix(float(1), float(0.25), bakedWeight())); // (the bake throws the windows' light itself; a quarter stays for the crisp foot of it)
     return sp;
   }
   if (def.kind === 'spill') {

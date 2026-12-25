@@ -9,6 +9,7 @@
  *   - a 1974 ground floor (cast-iron piers, bulkheads, recessed shop glass, transoms, sign fascia).
  * Fire escapes come from fireEscape.ts. See docs/plans/exteriors_slice.md §3 for the kit list.
  */
+import { stoneFrame, type FrameSpec } from './stoneFrame';
 import { balconet, deepCornice, giantPier, giantSash, type DeepCornice } from './crown';
 import { towerFoot, type FootSpec } from './towerFoot';
 import { goldAt, goldTile, paintWall, posterRow, wallArtAt, type WallArt } from './wallArt';
@@ -36,6 +37,7 @@ export interface FloorSpec {
   /** false: no applied stone surround (terracotta-clad shafts) */
   surround?: boolean;
   /** 'paired': round heads on both windows */ arch?: boolean;
+  /** painted stone round every window, on High too (stoneFrame.ts); it takes the place of `surround` */ frame?: FrameSpec;
   /** a small balcony under every window: a slab on two brackets, an iron rail (crown.ts) */ balcony?: boolean;
   /** 'arched': a giant arch through two storeys, with its metalwork, between decorated piers (crown.ts) */ giant?: boolean;
   /** this storey carries the face's oriel bays (FaceSpec.oriels) */
@@ -240,6 +242,8 @@ export interface WinDress { lit: boolean; seed: number; blind: number; ac: boole
 /** Pack a glass vertex colour: r = lit (≥ 0.5) + seed, g = pane half width (m), b = blind bottom height (m) / 3. */
 export const fract = (v: number) => v - Math.floor(v);
 /** shop glass: blue packs interiors' shop kind for shopRoomNode (0.5 + kindId / 64; window blinds stay under 0.5) */
+/** shops that stay open into the night: bar, bodega, coffee shop, deli, diner, newsstand (nodes.ts shopHours has the same list) */
+const LATE_KINDS = new Set([1, 4, 6, 7, 8, 12]);
 const SLICE_KIND = new Map<string, number>((sliceBays as { id: string; kindId?: number }[]).map((b) => [b.id, b.kindId ?? 0]));
 const shopRGB = (lit: boolean, seed: number, halfW: number, kindId = 0, top = 2.4): [number, number, number] =>
   [(lit ? 0.5 : 0) + Math.min(0.49, seed * 0.49), halfW, Math.round(top * 20) + 0.5 + kindId / 64]; // blue: integer part = glass top (uv y, 5 cm steps) for shopRoomNode's room height; fraction = kind
@@ -808,7 +812,7 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
     // the shop's light thrown out across the pavement after dusk (lit shops and interiors units; not a gated bay): one
     // additive quad from the glass ~3.4 m out, at every tier (2 tris a bay; no light, no shadow)
     if (!gated && (lit || unit)) {
-      k.rgb = [0.7 + seed * 0.5, hw - 0.1, (i * 7) % 5 === 1 ? 0.8 : 0]; k.uvMap = (s2, _y, d2) => [s2 - mid, d2 - glassD];
+      k.rgb = [0.7 + seed * 0.5, hw - 0.1 + (unit ? 20 : LATE_KINDS.has(E?.kindId ?? 0) ? 10 : 0), (i * 7) % 5 === 1 ? 0.8 : 0]; k.uvMap = (s2, _y, d2) => [s2 - mid, d2 - glassD];
       pavePool(k, a - 2.2, b + 2.2, 0.02, 3.4);
       k.rgb = null; k.uvMap = null;
     }
@@ -1123,11 +1127,13 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
         const dh = Math.min(1.1, f.h - (f.head ?? f.h - 0.7) + 0.25); k.rgb = [0.9, s1 - s0, (fi * 0.37 + s0 * 0.11) % 1]; k.uvMap = (s2, y) => [(s2 - s0) / (s1 - s0), (y1 - y) / dh]; k.wall('streak', s0, s1, y1 - dh, y1, 0.004); k.rgb = null; k.uvMap = null; };
       belt(0, L);
       for (const h of mainHoles) {
-        k.grime = 0.9; opening(k, wide ? { ...h, part: 'pane' } : h, spec.reveal, WM, dress(hs.indexOf(h)), y0);
+        const D = dress(hs.indexOf(h)); if (h.s1 - h.s0 > 1.7) { D.life = undefined; D.ac = false; D.blind = D.seed < 0.4 ? 0.12 + D.seed : 0; } // (a wide window: a blind drawn all the way down was one flat gray sheet)
+        k.grime = 0.9; opening(k, wide ? { ...h, part: 'pane' } : h, spec.reveal, WM, D, y0);
         if (wide) { holes++; continue; }
         // (high up a pair shares one sill and one lintel: from the street the 40 cm between them can't be told)
         const twin = HIGH && f.kind === 'paired' && !orielBays.length ? mainHoles.indexOf(h) : -1; if (twin % 2 === 1) { holes++; continue; }
         const dressed = twin >= 0 && mainHoles[twin + 1] ? { ...h, s1: mainHoles[twin + 1].s1 } : h;
+        if (f.frame) { holes++; continue; }
         if (f.surround !== false) surround(k, dressed, { lintel: 0.28, band: 0.14, proj: 0.035 });
         else if (LOD < 2) {
           // terracotta shafts: no applied surround, but every window keeps a projecting sill (a light top catching the sky
@@ -1136,6 +1142,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
         }
         holes++;
       }
+      if (f.frame) { stoneFrame(k, mainHoles, f.frame, WM, spec.reveal, LOD, f.kind === 'paired'); k.resetState(); }
       for (const b of orielBays) {
         const od = spec.orielDepth ?? 0.55, o0 = edges[b] + 0.25, o1 = edges[b + 1] - 0.25, base = k.f;
         // sides (solid, in the oriel's material), then shift the frame out by od for the front and its openings

@@ -12,7 +12,9 @@ const ORDER = idsA ? idsA.split(',').map(Number) : [2814, 2815, 1462, 2833, 1865
   // the player's first walk (docs/research OPENING_WALK): 224 Fifth, 21 W 26th, 1145 to 1153 and 929 to 933 Broadway
   617, 1577, 2049, 3601, 3760, 2240, 901, 2993, 1494, 245,
   // and the plain ones between them: 204 to 208, 222, 226 Fifth, 922 to 930 and 1129 to 1143 Broadway, the W 26th corner
-  354, 693, 3427, 3708, 3657, 1346, 3217, 1959, 3299, 1109, 926, 2852, 3603, 1458, 3307];
+  354, 693, 3427, 3708, 3657, 1346, 3217, 1959, 3299, 1109, 926, 2852, 3603, 1458, 3307,
+  // W 23rd on to Sixth
+  3675, 1408, 2951, 1287, 987, 3330, 1722, 263];
 const hit = (p: ArrayLike<number>, x: number, z: number) => { let c = false; for (let i = 0, j = p.length / 2 - 1; i < p.length / 2; j = i++) { const xi = p[i * 2], zi = p[i * 2 + 1], xj = p[j * 2], zj = p[j * 2 + 1]; if (zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) c = !c; } return c; };
 const dir = 'public/data/chunks/', D = fs.readdirSync(dir).filter((f) => (idsA ? /^-?\d+_-?\d+\.bin$/ : /^-?[0-3]_-?[0-3]\.bin$/).test(f)).map((f) => { const u = fs.readFileSync(dir + f); return readChunk(u.buffer.slice(u.byteOffset, u.byteOffset + u.byteLength) as ArrayBuffer); });
 const W = (d: { i: number; j: number }, r: ArrayLike<number>) => Array.from(r, (v, i) => +(v + ((i % 2 ? d.j : d.i) + 0.5) * 200).toFixed(2));
