@@ -310,6 +310,9 @@ export class VoiceManager {
   /** Is any line playing (dialogue bus, phone, overheard; key-only test voices count)? Drives the street's line duck. */
   speaking(): boolean { const now = this.ctx.currentTime; return this.voices.some((v) => !v.stopped && (v.o.bus === 'dialogue' || !!v.o.unkeyed) && v.o.name !== 'dispatch' && v.t0 <= now + 0.03 && !!v.src); } // the police scanner talks constantly at high heat: not a line
 
+  /** Stop the voices whose name passes. */
+  stopWhere(test: (name: string) => boolean, fade = 0.2) { for (const v of this.voices) if (!v.stopped && test(v.o.name)) v.stop(fade); }
+
   /** Stop everything immediately and release all nodes (used by unload and tests). */
   disposeAll() {
     for (const v of this.voices) if (v.src) this.kill({ src: v.src, chain: v.chain });

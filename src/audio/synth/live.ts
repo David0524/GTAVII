@@ -41,11 +41,11 @@ class Drift {
   out: GainNode; private next = -1; private end = Infinity; private live: { s: AudioBufferSourceNode; g: GainNode; until: number }[] = []; private rng = new Rng(7919 * driftSeed++);
   constructor(readonly ctx: BaseAudioContext, private buf: AudioBuffer, private rate: number, private vary = 0.08) { this.out = ctx.createGain(); }
   start(when: number) { this.next = Math.max(when, this.ctx.currentTime); drifts.add(this); this.tick(); }
-  tick() {
+  tick(look = LOOK_S) {
     const now = this.ctx.currentTime, D = this.buf.duration / this.rate, fade = Math.min(0.4, D * 0.12);
     while (this.live.length && this.live[0].until < now) { const o = this.live.shift()!; o.s.disconnect(); o.g.disconnect(); }
     if (this.next < 0) return; if (this.next < now) this.next = now; // (a stall longer than LOOK_S)
-    while (this.next < now + LOOK_S && this.next < this.end) {
+    while (this.next < now + look && this.next < this.end) {
       const len = D * this.rng.range(0.55, 0.92), v = 1 + this.vary * this.rng.bi(), s = this.ctx.createBufferSource(), g = this.ctx.createGain(), t = this.next;
       s.buffer = this.buf; s.loop = true; s.playbackRate.value = this.rate * v; g.gain.value = 0; g.gain.setValueCurveAtTime(FADE_IN, t, fade); g.gain.setValueCurveAtTime(FADE_OUT, t + len - fade, fade);
       s.connect(g).connect(this.out); s.start(t, this.rng.next() * this.buf.duration); s.stop(t + len); this.live.push({ s, g, until: t + len + 0.1 }); this.next = t + len - fade;
@@ -55,7 +55,7 @@ class Drift {
   dispose() { drifts.delete(this); for (const o of this.live) { try { o.s.stop(); } catch { /* */ } o.s.disconnect(); o.g.disconnect(); } this.live = []; this.out.disconnect(); }
 }
 /** Keep every drifting bed scheduled ahead (call each update). */
-export function tickDrifts(ctx: BaseAudioContext) { for (const d of drifts) if (d.ctx === ctx) d.tick(); }
+export function tickDrifts(ctx: BaseAudioContext, look?: number) { for (const d of drifts) if (d.ctx === ctx) d.tick(look); }
 /** A recorded bed, drifting (see Drift). */
 export function driftSource(ctx: BaseAudioContext, buf: AudioBuffer, rate = 1): SourceGraph { const g = new Graph(ctx); g.drift(buf, rate, 0.015).connect(g.output); return g; }
 

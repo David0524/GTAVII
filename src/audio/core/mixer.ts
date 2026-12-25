@@ -117,7 +117,7 @@ export class Mixer {
     const t = this.ctx.currentTime;
     // Before audio starts (settings applied at boot) jump straight there; afterwards glide (no zipper).
     const set = (p: AudioParam) => { if (t < 0.05) p.value = gv; else p.setTargetAtTime(gv, t, 0.03); };
-    if (bus === 'master') { set(this.masterVol.gain); return; }
+    if (bus === 'master') { this.masterSet = gv; set(this.masterVol.gain); return; }
     set(this.busVol[bus].gain); set(this.sendVol[bus].gain);
     if (bus === 'ambience') set(this.roomVol.gain);
     if (bus === 'dialogue') set(this.dialogueUnkeyedVol.gain);
@@ -141,6 +141,9 @@ export class Mixer {
 
   /** Inside a building: exterior ambience through walls and glass. amount 0 = street, 1 = deep inside. */
   /** `deep` (0..1): an interior deep inside its block (Grand Central's concourse): another 14 dB down, the low-pass halved. */
+  /** Ramp the whole output between two shares of its set level, on the audio clock. */
+  fadeMaster(from: number, to: number, s: number) { const g = this.masterVol.gain, v = this.masterSet, t = this.ctx.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(v * from, t); g.linearRampToValueAtTime(v * to, t + s); }
+  private masterSet = 1;
   /** The game's heartbeat for the stall guard (limiter worklet): once per update. */
   heartbeat() { if (this.stallGuard) this.limiter.parameters.get('beat')!.value = (this.beatN = (this.beatN % 99999) + 1); }
   private beatN = 0; stallGuard = true;

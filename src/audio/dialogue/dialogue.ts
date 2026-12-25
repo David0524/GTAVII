@@ -15,7 +15,7 @@
  * PLACEHOLDER formant voice (dialogue/voice.ts). Lines come from registered scripts or are fetched
  * from content/dialogue/<id>.json (the narrative format: {id, lines:[{id, speaker, emotion, text}]}).
  */
-import { roleSpeaker } from './voiceKey';
+import { fearSpeaker, roleSpeaker } from './voiceKey';
 import { ShuffleBags } from './shuffleBag';
 import type { Env } from '../env';
 import type { Voice } from '../core/voices';
@@ -119,6 +119,10 @@ export class DialogueSystem {
   /** The scene went quiet: ducked overheard lines come back up. */
   private sceneMaybeEnded() { if (this.sceneBusy()) return; this.sceneEndedAt = performance.now(); for (const e of this.overheard) { if (e.ducked && e.voice && !e.voice.stopped) e.voice.setGain(e.voice.gain * 4); e.ducked = false; } }
   private loadingLines = new Set<() => void>();
+  /** Sounds a line answers ("Hear that knock?"): the clip starts with the silence they fall into (tools/audio/voices.ts BEATS). Who makes them: the nearest person of that trade. */
+  private static RAPS: Record<string, { family: string; at: number[]; by: RegExp }> = { 'dlg.m07_yes/l1b': { family: 'knuckle.wood', at: [0.12, 0.4], by: /bartender/ } };
+  /** Where the nearest person of a trade stands in this room (AudioSystem binds it to sim's occupants). */
+  worker: (role: RegExp) => Vec3 | null = () => null;
   private async playLine(scriptId: string, lineId: string, at: Vec3 | undefined, opts: { filter?: 'phone' | 'radio'; channel?: Channel }, cancelled: () => boolean, cut: Promise<null> = new Promise(() => {})): Promise<void> {
     const s = await Promise.race([this.script(scriptId), cut]); if (cancelled()) { this.stats.settledBy.cut = (this.stats.settledBy.cut ?? 0) + 1; return; }
     const line = s?.lines.find((l) => l.id === lineId) ?? { id: lineId, speaker: 'unknown', text: `[missing line ${scriptId}/${lineId}]` };
@@ -145,6 +149,7 @@ export class DialogueSystem {
         if (remain <= 0) return finish(false, 'ended');
         void Promise.race([sleepAudio(this.env, remain), new Promise((res) => setTimeout(res, (remain + 0.5) * 1000))]).then(() => finish(false, 'ended'));
       } }, buf);
+      const raps = DialogueSystem.RAPS[`${scriptId}/${lineId}`]; if (raps) { const l = this.env.vm.listener, w = this.worker(raps.by), p: Vec3 = w ? [w[0], w[1] + 1.1, w[2]] : at ? [at[0] + 1.2, at[1] - 0.4, at[2] + 0.6] : [l.position[0] + l.forward[0] * 2.5 - l.forward[2], l.position[1] - 0.5, l.position[2] + l.forward[2] * 2.5 + l.forward[0]]; for (const d of raps.at) this.env.oneShot(raps.family, { category: 'emitter', at: p, gain: 0.8, room: true, priority: 8, delay: d }); }
       voice = spoken.voice; const hold = Math.max(spoken.duration, readingTime(line.text!));
       const wd = setTimeout(() => finish(false, 'watchdog'), (hold + LINE_GRACE_S) * 1000);
       this.pending.add(finish);
@@ -207,7 +212,7 @@ export class DialogueSystem {
 
   /** Bark pools from content/barks/<pool>.json ({ id, lines: [{ context, emotion, text }] }). */
   private bags = new ShuffleBags();
-  private pools = new Map<string, Promise<{ lines: { context?: string; emotion?: string; text: string }[] } | null>>();
+  private pools = new Map<string, Promise<{ lines: { context?: string; emotion?: string; text: string; who?: string }[] } | null>>();
   private poolFetch(pool: string) {
     const name = pool.replace(/^barks\./, '');
     let p = this.pools.get(name);
@@ -218,17 +223,17 @@ export class DialogueSystem {
   /** A random line of `context` from a bark pool, spoken at `at` (no-op if the pool or context is missing). */
   /** Tests: false silences ambient barks (vendors, crowd, horns' opinions...) so a measurement has a clean baseline. */
   ambientBarks = true;
-  async barkFrom(pool: string, context: string, at: Vec3 | (() => Vec3), speaker = `npc.${pool.replace(/^barks\./, '')}`, subtitle = true, emotions?: readonly string[], filter?: 'pa' | 'pa_far'): Promise<boolean> {
+  async barkFrom(pool: string, context: string, at: Vec3 | (() => Vec3), speaker = `npc.${pool.replace(/^barks\./, '')}`, subtitle = true, emotions?: readonly string[], filter?: 'pa' | 'pa_far', who?: string): Promise<boolean> {
     if (!this.ambientBarks) return false;
-    const p = await this.poolFetch(pool); const lines = p?.lines.filter((l) => l.context === context && (!emotions || emotions.includes(l.emotion ?? ""))) ?? [];
+    const p = await this.poolFetch(pool); const lines = p?.lines.filter((l) => l.context === context && (!emotions || emotions.includes(l.emotion ?? "")) && (!who || l.who === who)) ?? [];
     // A shop role with nothing for the moment: staff fall back to the service pool, customers to the passers-by.
     if (!lines.length && /^(barks\.)?shops$/.test(pool) && context.includes('.')) { const [role, ev] = context.split('.'); return this.barkFrom(/^customer|^(parishioner|moviegoer|pool_player|member|guest_lounge|boxer|lobby_wait)$/.test(role) ? 'passerby' : 'service', ev, at, undefined, subtitle, emotions, filter); }
     if (!lines.length) return false;
     // No-repeat shuffle bag per (pool, context, emotion filter): every line once before any repeats (narrative's BARK_PASS).
-    const bagKey = (c: string) => `${pool}|${c}|${emotions?.join(',') ?? ''}`, sigOf = (ls: typeof lines) => ls.map((x) => x.text).join('\u0001');
+    const bagKey = (c: string) => `${pool}|${c}|${emotions?.join(',') ?? ''}${who ? `|${who}` : ''}`, sigOf = (ls: typeof lines) => ls.map((x) => x.text).join('\u0001');
     const l = lines[this.bags.draw(bagKey(context), lines.length, sigOf(lines), this.env.rng)];
     // Who says it: a lead's line in a shared pool is marked "(Teddy)"; a shop's belongs to the role in its context.
-    const mark = LEAD_MARK[/^\((\w+)\)/.exec(l.text)?.[1] ?? '']; if (mark) speaker = mark; else if (/^(barks\.)?(shops|daily_change)$/.test(pool) && !speaker.startsWith('npc.occupant.')) speaker = roleSpeaker(context);
+    const mark = LEAD_MARK[/^\((\w+)\)/.exec(l.text)?.[1] ?? '']; if (mark) speaker = mark; else if (/^(barks\.)?(shops|daily_change)$/.test(pool) && !speaker.startsWith('npc.occupant.')) speaker = roleSpeaker(context); else if (/^(barks\.)?indoor_fear$/.test(pool)) speaker = fearSpeaker(context, l.who);
     // While this bark's bank is loaded: the next picks this pool will make (this context's next 3; the next of its other
     // common contexts), both voices of the archetype, go into the line cache, so they don't load the bank again.
     const also: { speaker: string; emotion?: string; text?: string }[] = []; const base = speaker.replace(/\.b$/, '');
