@@ -1,5 +1,5 @@
 /** Same frozen views on Low with different switches, for before/after pictures. npx tsx tools/perf/lowshots.ts --dist=<dist> --out=<dir> --v='name=query;name=query' [--time=13:00] [--tier=high] [--views=graze|corwin] */
-import { chromium } from 'playwright'; import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path'; import { loadTerrain, heightAt } from '../../src/shared/terrain';
+import { FRONTS } from './frontsready'; import { chromium } from 'playwright'; import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path'; import { loadTerrain, heightAt } from '../../src/shared/terrain';
 const o = Object.fromEntries(process.argv.slice(2).map((a) => { const m = /^--([^=]+)=?([\s\S]*)$/.exec(a)!; return [m[1], m[2]]; })), D = path.resolve(o.dist); fs.mkdirSync(o.out, { recursive: true });
 const TY: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
 const srv = http.createServer((q, r) => { const f = path.join(D, decodeURIComponent(new URL(q.url!, 'http://x').pathname)), p = f.endsWith('/') ? f + 'index.html' : f; if (!p.startsWith(D) || !fs.existsSync(p) || !fs.statSync(p).isFile()) { r.writeHead(404).end(); return; } r.writeHead(200, { 'content-type': TY[path.extname(p)] ?? 'application/octet-stream' }); fs.createReadStream(p).pipe(r); });
@@ -9,7 +9,7 @@ const V: [string, number, number, number, number, number][] = [['avenue', -29, -
 // low over the ground, where filtering shows: along the avenue, along a sidewalk, across the crossing
 if (o.views === 'graze') V.splice(0, V.length, ['road', -20, -140, 1.1, 0, -3], ['walk', -31, -110, 0.9, 0, -3], ['crossing', -29, -42, 1.2, -98, -4]);
 // the Tenderloin fronts at the Corwin: timing's two cameras, and a wall close to
-if (o.views === 'corwin') V.splice(0, V.length, ['corwin1', -256, -661, 1.7, 54.9, 4], ['corwin2', -270, -640, 1.7, 16.7, 4], ['facade', -256, -661, 1.7, 54.9, 28]);
+if (o.views === 'corwin') V.splice(0, V.length, ['corwin1', -256, -661, 1.7, 54.9, 4], ['corwin2', -245, -661, 1.7, 75, 4], ['facade', -256, -661, 1.7, 54.9, 28]);
 for (const v of o.v.split(';')) { const i = v.indexOf('='), name = v.slice(0, i), q = v.slice(i + 1);
   const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), pg = await b.newPage({ viewport: { width: 960, height: 540 }, deviceScaleFactor: 1 }); pg.setDefaultTimeout(600_000);
   await pg.addInitScript('globalThis.__name=(f)=>f;Element.prototype.requestPointerLock=function(){return Promise.resolve()};');
@@ -18,6 +18,6 @@ for (const v of o.v.split(';')) { const i = v.indexOf('='), name = v.slice(0, i)
   await pg.waitForFunction('window.__T74 && window.__T74.drawnFrames > 0');
   // the street itself first: its textures, and every shader put off (the first High picture had a black road, 12-25)
   await pg.evaluate(async () => { const T = (window as any).__T74, t0 = performance.now(); await T.whenIdle(); while (performance.now() - t0 < 240000 && (!(T.world?.groundMat?.detail?.ready?.value) || T.builds?.skipped > 0 || T.links?.pending?.() > 0)) await new Promise((r) => setTimeout(r, 1000)); await new Promise((r) => setTimeout(r, 20000)); console.log('ready'); });
-  for (let k = 0; k < V.length; k++) { await pg.evaluate(async (p) => { const T = (window as any).__T74; T.setCamera(...(p as [])); await Promise.race([T.whenIdle(), new Promise((r) => setTimeout(r, 90000))]); const d = T.drawnFrames; await new Promise<void>((r) => { const t = () => (T.drawnFrames > d + 12 ? r() : requestAnimationFrame(t)); t(); }); }, c(k) as any); await pg.screenshot({ path: path.join(o.out, `${V[k][0]}-${name}.png`) }); console.log(V[k][0], name); }
+  for (let k = 0; k < V.length; k++) { await pg.evaluate(async ({ p, F }) => { const T = (window as any).__T74; T.setCamera(...(p as [])); await Promise.race([T.whenIdle(), new Promise((r) => setTimeout(r, 90000))]); for (let n = 0, t0 = performance.now(); n < 3; ) { await new Promise((r) => setTimeout(r, 1500)); n = (0, eval)(F).ready ? n + 1 : 0; if (performance.now() - t0 > 400000) throw new Error('fronts not in: ' + JSON.stringify((0, eval)(F))); } const d = T.drawnFrames; await new Promise<void>((r) => { const t = () => (T.drawnFrames > d + 12 ? r() : requestAnimationFrame(t)); t(); }); }, { p: c(k) as any, F: FRONTS }); await pg.screenshot({ path: path.join(o.out, `${V[k][0]}-${name}.png`) }); console.log(V[k][0], name); }
   await b.close(); }
 process.exit(0);
