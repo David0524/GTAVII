@@ -1,7 +1,7 @@
 import { SHADOW_ONLY_LAYER } from './shadowLayer';
 import * as THREE from 'three/webgpu';
 import { SLOTS, type Slot } from './gen/builder';
-import { trafficSlotColor, sharesMaterials, reflective, streetMirror, vehicleSkyNode, type Quality } from './gen/materials';
+import { trafficSlotColor, sharesMaterials, reflective, streetMirror, crownNormal, CROWN, COAT_GAIN, vehicleSkyNode, type Quality } from './gen/materials';
 import { busPane } from './gen/busInterior';
 import { cabinTone, carPane } from './gen/cabin';
 import { bindTex, objTextureNode } from './gen/objTex';
@@ -19,7 +19,7 @@ import { VehicleLights, type TrafficInstance } from '../shared/traffic';
 import { Fn, If, property, uniform, texture, vec2, attribute, interleavedGradientNoise, screenCoordinate, mix, smoothstep, step, float, vec3, vec4, clamp, positionLocal, normalLocal, normalView, sin, mx_noise_float, positionView, positionViewDirection, pow, reflectVector, select } from 'three/tsl';
 import { onGround } from './groundQuad';
 import { shadowBakeSteps, floorLift, groundPlane, shadowMaterial, headPoolGeometry, groundLightMats, groundLightLevel, headPoolQuad, rearPoolQuad, type Footprint, type LightCandidate } from './lighting';
-import { CarInstances, VEH_INST, shareCornersSteps, carP, carN, carPosition } from './carInstances';
+import { CarInstances, VEH_INST, shareCornersSteps, carP, carN, carDuck, headingWith, carPosition } from './carInstances';
 import { TrafficDecals, VEH_DECAL, shadowSlot, type Quad, type ShadowSlot } from './trafficDecals';
 
 /**
@@ -181,6 +181,7 @@ type Copies = THREE.InstancedMesh | CarInstances;
 const isInst = (m: Copies): m is CarInstances => (m as CarInstances).isCarInstances === true;
 interface ModelDims { minZ: number; maxZ: number; halfW: number; headY: number }
 
+export interface DriverSeat { id: number | string; model: string; variant: number; x: number; y: number; z: number; yaw: number; duck: number }
 /**
  * Visual-only traffic: per model and LOD, three InstancedMeshes. No physics bodies.
  * Pass the camera position to setInstances to get LOD selection (else everything is LOD1).
@@ -430,13 +431,30 @@ export class TrafficRenderer {
     return r;
   }
 
+  /**
+   * Seats of the moving cars drawn in full detail this frame, for a real seated figure each (the simple cars have a driver of
+   * their own in the glass, gen/cabin.ts): the hip joint in the world, the car's heading, how far ducked. Reused every frame.
+   */
+  readonly drivers: DriverSeat[] = [];
+  /** Drivers on their way down or up: 0.25 s to duck at `alarmed`, a second and a half to look up again. */
+  private readonly ducking = new Map<unknown, { k: number; at: number }>();
+  private ducked(it: TrafficInstance, dt: number): number {
+    const { id, alarmed } = it as TrafficInstance & { id?: number | string; alarmed?: boolean };
+    if (id === undefined) return alarmed ? 1 : 0;
+    let s = this.ducking.get(id);
+    if (!s) { if (!alarmed) return 0; if (this.ducking.size > 64) this.ducking.clear(); this.ducking.set(id, (s = { k: 0, at: this.frame })); }
+    if (s.at !== this.frame) { s.at = this.frame; s.k = Math.min(1, Math.max(0, s.k + (alarmed ? dt / 0.25 : -dt / 1.5))); }
+    if (!s.k && !alarmed) this.ducking.delete(id);
+    return s.k;
+  }
+
   /** Instances follow the shared contract (src/shared/traffic.ts); light bits drive the lamp parts. */
   setInstances(list: readonly TrafficInstance[], camera?: THREE.Vector3, lit?: { litHead: Set<string>; litRear: Set<string> }) {
     const t0 = performance.now();
     this.movingU.value = this.moving ? 1 : 0;
     const dt = this.lastT < 0 ? 1e9 : Math.min(0.25, (t0 - this.lastT) / 1000);
     const first = this.lastT < 0;
-    this.lastT = t0; this.frame++;
+    this.lastT = t0; this.frame++; this.drivers.length = 0;
     const pools = groundLightLevel() > 0.02;
     const d2 = this.lod2Distance * this.lod2Distance;
     const blink = Math.floor(t0 / 380) % 2 === 0;
@@ -456,9 +474,16 @@ export class TrafficRenderer {
       if (b.n >= this.maxInstances) return;
       this._q.setFromAxisAngle(this._y, it.yaw);
       this._m.compose(this._p.set(it.x, it.y, it.z), this._q, this._s);
-      const i = b.n++;
+      const i = b.n++, duck = this.moving ? this.ducked(it, dt) : 0, heading = duck ? headingWith(it.yaw, duck) : it.yaw;
+      if (this.moving && fade < 0) {
+        const spec = MODEL_BY_ID.get(r.modelId), id = (it as { id?: number | string }).id;
+        if (spec && id !== undefined) {
+          const [sx, sy, sz] = spec.seats.driver, c = Math.cos(it.yaw), s = Math.sin(it.yaw);
+          this.drivers.push({ id, model: r.modelId, variant: it.variant, x: it.x + sx * c + sz * s, y: it.y + sy, z: it.z + sz * c - sx * s, yaw: it.yaw, duck });
+        }
+      }
       for (const m of b.meshes) {
-        if (isInst(m)) m.place(i, it.x, it.y, it.z, it.yaw, was); else m.setMatrixAt(i, this._m);
+        if (isInst(m)) m.place(i, it.x, it.y, it.z, m === b.body ? heading : it.yaw, was); else m.setMatrixAt(i, this._m);
         const fa = m.geometry.getAttribute('instFade') as THREE.InstancedBufferAttribute | undefined;
         // moving promoted cars keep the instance's lamps (lit tail, brake, head, sign): the static car has none
         // (a merged batch takes the signed fade: its shader keeps the lamps of a promoted moving car)
@@ -866,7 +891,7 @@ function mergedLook(halfAtlas: boolean, movingU: any, mirrored = false, lean = f
   PACKED = true; LEAN = lean;
   MIRRORED = mirrored;
   const a = new THREE.MeshStandardNodeMaterial() as any; DUST = null; wearTint(a, halfAtlas);
-  const f = new THREE.MeshStandardNodeMaterial() as any; DUST = null; fixedLook(f, halfAtlas); MIRRORED = false;
+  const f = new THREE.MeshStandardNodeMaterial() as any; DUST = null; fixedLook(f, halfAtlas, movingU); MIRRORED = false;
   const l = new THREE.MeshBasicNodeMaterial() as any; lampColours(l);
   const lens = LENS ? lensLook() : null; // (here: `at` reads the packed attributes only while PACKED)
   const m = new THREE.MeshStandardNodeMaterial({ roughness: 0.4, metalness: 0.1 });
@@ -876,11 +901,11 @@ function mergedLook(halfAtlas: boolean, movingU: any, mirrored = false, lean = f
   let glow: any;
   if (BRANCH) {
     // one choice for the whole look: the color runs first and leaves the rest for three to read
-    const rough: any = property('float', 'vehRough'), metal: any = property('float', 'vehMetal'); glow = property('vec3', 'vehGlow');
+    const rough: any = property('float', 'vehRough'), metal: any = property('float', 'vehMetal'); const own: any = property('vec3', 'vehGlow'); glow = own; // (`own` in the body: it runs at build, when `glow` has the mirror added, and writing there wiped the mirror)
     m.colorNode = (Fn(() => {
-      const c: any = vec3(0, 0, 0).toVar(); rough.assign(0.2); metal.assign(0); glow.assign(vec3(0, 0, 0));
-      If(isL.greaterThan(0.5), () => { if (lens) { c.assign(lens); rough.assign(0.12); } glow.assign(l.colorNode); })
-        .ElseIf(isF.greaterThan(0.5), () => { c.assign(f.colorNode); rough.assign(f.roughnessNode); metal.assign(f.metalnessNode); glow.assign(f.emissiveNode); })
+      const c: any = vec3(0, 0, 0).toVar(); rough.assign(0.2); metal.assign(0); own.assign(vec3(0, 0, 0));
+      If(isL.greaterThan(0.5), () => { if (lens) { c.assign(lens); rough.assign(0.12); } own.assign(l.colorNode); })
+        .ElseIf(isF.greaterThan(0.5), () => { c.assign(f.colorNode); rough.assign(f.roughnessNode); metal.assign(f.metalnessNode); own.assign(f.emissiveNode); })
         .Else(() => { c.assign(a.colorNode); rough.assign(a.roughnessNode); metal.assign(a.metalnessNode); });
       return c;
     }) as any)();
@@ -897,7 +922,8 @@ function mergedLook(halfAtlas: boolean, movingU: any, mirrored = false, lean = f
     const w: any = at('instWear', 'vec3'), gl: any = isF.mul((step(float(0.5), at('kind', 'float')) as any).mul(step(at('kind', 'float'), float(1.5))));
     const pt: any = float(1).sub(isF).mul(float(1).sub(isL)).mul(float(1).sub(at('part', 'float') as any)), up: any = smoothstep(float(0.75), float(0.35), (nrmC().y as any).abs());
     const dull: any = clamp((w.x as any).mul(0.35).add(w.z.mul(0.35)), 0, 0.7), truck: any = step(float(-0.5), (at('vbox', 'vec2') as any).x);
-    const seen: any = streetMirror(mix(up.mul(3.2).add(3.8), float(1.9), gl), mix(dull.mul(0.3).add(0.06), float(0.05), gl), pt.mul(float(1).sub(dull)).mul(mix(float(1), float(0.2), truck)).add(gl));
+    const flatN: any = normalView, dome: any = CROWN ? (mix(flatN, crownNormal(posC()), pt.mul(float(1).sub(truck))) as any).normalize() : flatN;
+    const seen: any = streetMirror(mix(CROWN ? float(COAT_GAIN * 0.7) : up.mul(3.2).add(3.8), float(1.9), gl), mix(dull.mul(0.3).add(0.06), float(0.05), gl), pt.mul(float(1).sub(dull)).mul(mix(float(1), float(0.2), truck)).add(gl), dome);
     if (seen) glow = glow.add(seen);
   }
   m.emissiveNode = BRANCH ? glow : pick(glow, l.colorNode, isL); // (a lamp has no share in the mirror's weights)
@@ -1177,7 +1203,7 @@ function vanLetters(col: any, luma: any, half: boolean): any {
   return over(col, step(float(VAN_U - 0.5), vb.x), (c) => mix(c, mix(t.rgb, cream, step(luma, float(DARK_PAINT))), t.a.mul(on)));
 }
 
-function fixedLook(m: THREE.MeshStandardNodeMaterial, halfAtlas = false) {
+function fixedLook(m: THREE.MeshStandardNodeMaterial, halfAtlas = false, movingU?: any) { // eslint-disable-line @typescript-eslint/no-explicit-any
   /* eslint-disable @typescript-eslint/no-explicit-any */
   const k: any = at('kind', 'float'), p: any = posC();
   const is = (v: number): any => (step(float(v - 0.5), k) as any).mul(step(k, float(v + 0.5)));
@@ -1235,8 +1261,8 @@ function fixedLook(m: THREE.MeshStandardNodeMaterial, halfAtlas = false) {
   const seats: any = clamp(mix(ends, seatS, paneS), 0, 1);
   const inCoach = (what: 'col' | 'glow'): any => { const ny: any = nrmC(); return busPane(mix(p.x, lu.x.sub(BUS_UV), step(float(0.5), ny.x.abs())), lu.y.sub(BUS_UV), ny.x, ny.z, day)[what]; };
   const car: any = mix(vec3(0.018, 0.02, 0.022), mix(vec3(0.04, 0.038, 0.036), vec3(0.012, 0.012, 0.012), seats), cab);
-  const tone: any = cabinTone(at('instPaint', 'vec3')), lean = LEAN;
-  const pane = CABIN ? (Fn(() => { const c: any = car.toVar(); If(cab.greaterThan(0.5), () => { c.assign(carPane(vec3(p.x, gy, gz), nrmC(), tone, day, lean)); }); return c; }) as any)() : car;
+  const tone: any = cabinTone((at('instPaint', 'vec3') as any).add((at('instWear', 'vec3') as any).mul(0.37))), lean = LEAN; // (wear too: cabs are all one paint)
+  const pane = CABIN ? (Fn(() => { const c: any = car.toVar(); If(cab.greaterThan(0.5), () => { c.assign(carPane(vec3(p.x, gy, gz), nrmC(), tone, day, lean, INST && movingU ? { on: movingU, duck: carDuck } : undefined)); }); return c; }) as any)() : car;
   const through: any = select(coach, inCoach('col'), pane); // a coach shows its cabin (a branch: the cars don't pay for it)
   const glassCol: any = MIRRORED ? through : mix(through, mix(street, sky.mul(mix(float(0.12), float(1), day)), above), fres.mul(mix(float(0.85), float(1.1), skyK)).mul(mix(float(1), float(0.72), cab)));
   // every painted or bare part (the step van's and the box truck's bodies live in this mesh), not glass/chrome/wood

@@ -23,7 +23,7 @@ import { TwoWheeler, type TwoWheelerSave } from './twowheel/TwoWheeler';
 import { BIKES, BIKE_BY_ID } from './twowheel/bikes';
 export type { TwoWheeler, TwoWheelerSave, CrashEvent } from './twowheel/TwoWheeler';
 export { BIKES } from './twowheel/bikes';
-import { TrafficRenderer, trafficMode, SHADOW_ONLY_LAYER } from './traffic';
+import { type DriverSeat, TrafficRenderer, trafficMode, SHADOW_ONLY_LAYER } from './traffic';
 /** Moving-traffic LOD0 radius (m, sedan-sized); `?movr=40` widens it for LOD0-vs-LOD1 A/B boards at 25-35 m. */
 const MOVING_PROMO_R = typeof location !== 'undefined' ? Number(new URLSearchParams(location.search).get('movr') ?? 15) || 15 : 15;
 import { shardsFor } from './shards';
@@ -73,6 +73,7 @@ import { FadeLOD } from './fadeLod';
 /** The camera the game renders with: LOD crossfades follow it (not shadow-map cameras). */
 export function setVehicleViewCamera(camera: THREE.Camera) { FadeLOD.viewCamera = camera; }
 export { setLodCrossfade } from './gen/materials';
+export type { DriverSeat } from './traffic';
 export { setVehicleEnvironment, setVehicleEnvironmentIntensity } from './gen/materials';
 export { vehicleEnvironmentTexture, streetReady, setVehicleEnvironmentLamps, updateVehicleEnvironmentCenter, type VehLamp } from './gen/reflectEnv';
 
@@ -107,6 +108,8 @@ export interface VehicleFactory {
     lightCandidates(list: readonly TrafficInstance[], camera: THREE.Vector3, radius?: number): LightCandidate[];
     /** Drop instances by sim view id at once (no dither-out): TrafficHandoff calls this on promote. */
     cut(ids: Iterable<number | string>): void;
+    /** Driver seats of the moving cars in full detail this frame: seat a figure in each (hip joint, heading, `duck` 0..1). An instance with `alarmed` true sends its driver down. */
+    readonly drivers: readonly DriverSeat[];
     object: THREE.Object3D; dispose(): void; lastMs: number;
   };
   /** Registry: every VehicleClass resolves to >= 1 model; the variant seeds model choice, paint, dirt, dents. */

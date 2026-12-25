@@ -2,7 +2,7 @@ import * as THREE from 'three/webgpu';
 import { min, dFdx, dFdy, faceDirection, fwidth, normalView, uniform, mix, smoothstep, color, float, vec2, vec3, positionLocal as meshPosition, positionView, normalLocal as meshNormal, normalWorld, varyingProperty, buffer, positionViewDirection, materialEmissive, mx_worley_noise_float, clamp, fract, abs, sin, time, step, atan, length, max, bumpMap, select, interleavedGradientNoise, screenCoordinate, triplanarTexture, positionPrevious } from 'three/tsl';
 import { noise, fractal } from './noiseTex';
 import { SLOTS, type Slot } from './builder';
-import { texture, texture3D, uv, attribute, Fn, If, vec4, materialReference, pmremTexture, reflectVector, pow, property } from 'three/tsl';
+import { texture, texture3D, uv, attribute, Fn, If, vec4, materialReference, pmremTexture, reflectVector, pow, property, cameraViewMatrix, positionWorld } from 'three/tsl';
 import { neutralCavity, type CavityField } from './cavity';
 import { DMG_P, DMG_N } from './morphs';
 import { MAX_PARTS } from './join';
@@ -592,6 +592,29 @@ function relief(h: N): N {
   const grad: N = det.sign().mul(dFdx(h).mul(r1).add(dFdy(h).mul(r2)));
   return max(det.abs(), 1e-12).mul(n).sub(grad).normalize();
 }
+/** `?vehcrown=0`: paint mirrors as if its panels were dead flat, at one gain for sky and street. */
+export const CROWN = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehcrown') !== '0'; } catch { return true; } })();
+/**
+ * The normal paint mirrors with. Sheet metal is never flat: a hood is crowned about 3 m across and a flank rolls in above
+ * and below its widest line, so the street comes back small, sky over a horizon line over road. The panels here are flat
+ * between their edges and spread a few windows over the whole hood. `p`: the place on the car (m, y up from the road);
+ * its directions are found from how it runs along the ground beside the world position, so nothing more is handed down.
+ */
+export function crownNormal(p: N, base: N = normalView): N {
+  if (!CROWN) return base;
+  const up: N = normalWorld.y, flat: N = smoothstep(float(0.7), float(0.92), up), side: N = smoothstep(float(0.6), float(0.3), abs(up));
+  const lx: N = (dFdx(p) as N).xz, ly: N = (dFdy(p) as N).xz, wx: N = (dFdx(positionWorld) as N).xz, wy: N = (dFdy(positionWorld) as N).xz;
+  const turn: N = vec2(lx.dot(wx).add(ly.dot(wy)), lx.x.mul(wx.y).sub(lx.y.mul(wx.x)).add(ly.x.mul(wy.y).sub(ly.y.mul(wy.x)))), t: N = turn.div(max(turn.length(), 1e-12));
+  const c: N = vec2(p.x.div(3), p.z.div(12)).mul(flat), dy: N = p.y.sub(0.66);
+  const lift: N = dy.mul(1.6).mul(smoothstep(float(0.75), float(0.5), abs(dy))).mul(side);
+  const w: N = vec3(c.x.mul(t.x).sub(c.y.mul(t.y)), lift, c.x.mul(t.y).add(c.y.mul(t.x)));
+  return base.add((cameraViewMatrix as N).mul(vec4(w, 0)).xyz).normalize();
+}
+/** Where a view-space normal `n` mirrors the eye to, in the world. */
+const mirrored = (n: N): N => (n === normalView ? reflectVector : ((positionViewDirection as N).negate().reflect(n) as N).transformDirection(cameraViewMatrix));
+/** The panorama holds the sky near a lit wall's level (it also fills the shade): a mirror sees it at its real range. */
+const ranged = (t: N, n: N): N => { const c: N = t.rgb; return CROWN && n !== normalView ? c.mul(smoothstep(float(0.3), float(0.95), c.dot(vec3(0.2126, 0.7152, 0.0722))).mul(SKY_RANGE).add(1)) : c; };
+const SKY_RANGE = 2.6;
 const lacquerK = uniform(1), dayK = uniform(1);
 /**
  * How much of the panorama the scene's lights let a pixel mirror: 1 in the open, less in a building's shade (the baked
@@ -632,6 +655,8 @@ function readsReflected(m: THREE.Material) {
 export function vehicleSkyNode(): N { return dayK as N; }
 /** Extra specular-only sky gain on the High/Ultra lacquer (A/B: `?vehlacq=0`). */
 const LACQUER_GAIN = typeof location !== 'undefined' ? Number(new URLSearchParams(location.search).get('vehlacq') ?? 2.2) : 2.2;
+/** With the crown: how much more than a 4% mirror the lacquer gives (the sky's own range is put back in `ranged`). */
+export const COAT_GAIN = 2.4;
 /** More of it on doors and fenders. */
 const SIDE_GAIN = 3.2;
 /**
@@ -639,21 +664,21 @@ const SIDE_GAIN = 3.2;
  * lacquer's roughness, Schlick Fresnel (F0 0.04), times the lacquer weight; once per pixel, not per light. Point and
  * key-light highlights stay on the base specular lobe.
  */
-function lacquerLobe(weight: N, rough: N, own?: N): N | null {
+function lacquerLobe(weight: N, rough: N, own?: N, n: N = normalView): N | null {
   if (!vehEnv) return null;
-  const nv: N = (normalView as N).dot(positionViewDirection).clamp(0, 1);
+  const nv: N = n.dot(positionViewDirection).clamp(0, 1);
   const F: N = float(0.04).add(float(0.96).mul(pow(float(1).sub(nv), 5)));
   // `own`: the gain over a clearcoat that already gives F of the light. Together they never return more than arrives
   // (a flat van side seen along its length came out near white: 5 x 0.4 of the street)
   const share: N = own ? max(F.mul(weight).div(F.mul(weight).add(1)).sub(F), 0).mul(own) : F.mul(weight);
-  return (pmremTexture(vehEnv, reflectVector, rough) as N).rgb.mul(share).mul(lacquerK).mul(REFLECTED);
+  return ranged(pmremTexture(vehEnv, mirrored(n), rough), n).mul(share).mul(lacquerK).mul(REFLECTED);
 }
 /** The street mirrored in a traffic car's paint and glass: one read of the panorama, `weight` over a 4% Fresnel mirror, never above 1. */
-export function streetMirror(weight: N, rough: N, coat: N): N | null {
+export function streetMirror(weight: N, rough: N, coat: N, n: N = normalView): N | null {
   if (!vehEnv) return null;
-  const nv: N = (normalView as N).dot(positionViewDirection).clamp(0, 1);
+  const nv: N = n.dot(positionViewDirection).clamp(0, 1);
   const k: N = float(0.04).add(float(0.96).mul(pow(float(1).sub(nv), 5))).mul(weight);
-  return (pmremTexture(vehEnv, reflectVector, rough) as N).rgb.mul(k.div(k.add(1)).mul(coat)).mul(lacquerK).mul(REFLECTED);
+  return ranged(pmremTexture(vehEnv, mirrored(n), rough), n).mul(k.div(k.add(1)).mul(coat)).mul(lacquerK).mul(REFLECTED);
 }
 /**
  * `k`: the hour, 1 by day to ~0.12 with the street lights on. `sky`: how bright the sky is against a clear one, about
@@ -1111,7 +1136,7 @@ function* buildSetSteps(q: Quality, o: { paint: number; paint2?: number; roof: '
         // sit on top of it; the base coat underneath gets the metallic flakes as tilted facets that
         // glint individually under a streetlight. Solid colours keep a flat base.
         const peelU: N = (fractal(pl.mul(90), 2) as N).mul(0.00001).add((noise(pl.mul(260)) as N).mul(0.000003)).mul(near(0.8, 4));
-        pm.clearcoatNormalNode = relief(peelU.add(bead.mul(0.0008).mul(near(1, 5))).add(dentH));
+        pm.clearcoatNormalNode = crownNormal(pl, relief(peelU.add(bead.mul(0.0008).mul(near(1, 5))).add(dentH)));
         const facet: N = metK.mul((noise(pl.mul(1300)) as N).mul(0.00001).mul(near(0.4, 1.5)));
         pm.normalNode = relief(facet.add(bubbles).add(dentH));
       }
@@ -1144,7 +1169,7 @@ function* buildSetSteps(q: Quality, o: { paint: number; paint2?: number; roof: '
       // the upright panels show the street more than a 4% mirror would: the panorama's walls are far below a lit wall's
       // real range, so doors came out one smooth color
       const upright: N = smoothstep(float(0.75), float(0.35), abs(normalWorld.y));
-      const lobe = lacquerLobe(upright.mul(SIDE_GAIN).add(LACQUER_GAIN).add(1.6), pm.clearcoatRoughnessNode as N, pm.clearcoatNode as N);
+      const lobe = lacquerLobe(CROWN ? float(COAT_GAIN) : upright.mul(SIDE_GAIN).add(LACQUER_GAIN).add(1.6), pm.clearcoatRoughnessNode as N, pm.clearcoatNode as N, crownNormal(pl));
       if (lobe) p.emissiveNode = p.emissiveNode ? (p.emissiveNode as N).add(lobe) : lobe;
     }
     withLodMask(p); reflective(p);

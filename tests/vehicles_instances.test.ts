@@ -41,3 +41,11 @@ test('the headlight pool has no line down the middle', async () => {
   let worst = 0; for (let j = 0; j < im.height; j++) for (let i = 1; i < im.width; i++) worst = Math.max(worst, Math.abs(im.data[(j * im.width + i) * 4] - im.data[(j * im.width + i - 1) * 4]));
   assert.ok(worst < 26, `a step of ${worst} of 255 between neighbors`);
 });
+test('a ducking driver rides on the heading in whole turns', async () => {
+  const { headingWith } = await import('../src/vehicles/carInstances');
+  for (const yaw of [-3, 0, 2.5, 9, -20]) for (const k of [0, 0.25, 1]) {
+    const w = Math.fround(headingWith(yaw, k));
+    assert.ok(Math.abs(Math.sin(w) - Math.sin(yaw)) < 1e-4 && Math.abs(Math.cos(w) - Math.cos(yaw)) < 1e-4);
+    if (k) assert.equal(Math.floor(w / (Math.PI * 2) + 0.5), Math.round(k * 16));
+  }
+});

@@ -8,7 +8,7 @@ type N = any;
  * Meters: `x` across the car, `y` above the belt line, `z` behind the driver's hip. `lean` (Low): two seat backs and the
  * far windows. The result is an albedo, lit with the pane.
  */
-export function carPane(at: N, nCar: N, tone: N, day: N, lean: boolean): N {
+export function carPane(at: N, nCar: N, tone: N, day: N, lean: boolean, who?: { on: N; duck: N }): N {
   return (Fn(() => {
     // the view in the car's own axes: it stands upright, so the heading is the turn from its own normal to the world's
     const V: N = (positionWorld as N).sub(cameraPosition).normalize().toVar(), a: N = (normalWorld as N).xz.toVar(), b: N = nCar.xz.toVar();
@@ -49,6 +49,24 @@ export function carPane(at: N, nCar: N, tone: N, day: N, lean: boolean): N {
       col.assign(mix(col, vec3(0.035, 0.033, 0.03), rim));
       // the mirror on the windshield
       box(0, 0.3, -0.5, 0.11, 0.028, 0.02, vec3(0.12, 0.12, 0.12), 0.3);
+    }
+    if (who) { // the driver (moving traffic): head, shoulders, forearms to the wheel; `duck` takes them down below the glass
+      If(who.on.greaterThan(0.5), () => {
+        const duck: N = who.duck, r1: N = fract(tone.mul(7.13)), r2: N = fract(tone.mul(17.7)), r3: N = fract(tone.mul(31.3));
+        const skin: N = mix(vec3(0.42, 0.25, 0.17), vec3(0.11, 0.055, 0.033), step(0.66, r1)), hair: N = mix(vec3(0.025, 0.018, 0.013), vec3(0.13, 0.12, 0.11), step(0.72, r2));
+        const shirt: N = mix(mix(vec3(0.34, 0.33, 0.3), vec3(0.09, 0.13, 0.2), step(0.35, r3)), vec3(0.17, 0.085, 0.045), step(0.7, r3));
+        // an egg by its middle and half size; `paint` gives its color from the place on it, -1..1 each way
+        const egg = (c0: N, half: N, paint: (q: N) => N) => {
+          const o: N = p.sub(c0).div(half).toVar(), e: N = d.div(half).toVar(), A: N = e.dot(e), B: N = o.dot(e), C: N = o.dot(o).sub(1), D: N = B.mul(B).sub(A.mul(C)).toVar();
+          If(D.greaterThan(0), () => { const t: N = B.negate().sub(D.sqrt()).div(A).toVar(); If(t.greaterThan(0).and(t.lessThan(best)), () => { const q: N = o.add(e.mul(t)).toVar(); best.assign(t); col.assign(paint(q).mul(q.y.mul(0.3).add(0.62))); }); });
+        };
+        const drop: N = duck.mul(0.46), hx: N = float(-0.37).add(r2.sub(0.5).mul(0.05)).add(duck.mul(0.16)), hz: N = float(0.03).sub(duck.mul(0.14)), hy: N = float(0.27).add(r1.sub(0.5).mul(0.05)).sub(drop);
+        egg(vec3(hx, hy.sub(0.35), hz.add(0.04)), vec3(0.235, 0.2, 0.13), () => shirt); // shoulders
+        if (!lean) egg(vec3(hx, hy.sub(0.13), hz.add(0.015)), vec3(0.052, 0.09, 0.055), () => skin.mul(0.8)); // neck
+        const cap: N = step(0.62, r3).mul(step(r2, 0.72));
+        egg(vec3(hx, hy, hz), vec3(0.078, 0.118, 0.1), (q) => mix(skin, mix(hair, shirt.mul(0.45), cap), max(step(mix(float(0.42), float(0.3), cap), q.y), step(mix(float(0.05), float(-0.35), q.y.mul(0.5).add(0.5)), q.z).mul(step(-0.72, q.y))))); // face forward, hair or a cap
+        if (!lean) for (const sx of [-1, 1]) egg(vec3(hx.add(0.2 * sx), hy.sub(0.36), hz.sub(0.2)), vec3(0.05, 0.055, 0.2), () => shirt.mul(0.85)); // arms to the wheel
+      });
     }
     return col;
   }) as any)();

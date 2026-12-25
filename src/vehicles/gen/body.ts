@@ -1330,12 +1330,15 @@ function cabin(b: GeoBuilder, m: ModelSpec, Z: (s: number) => number, halfW: (s:
   const hip = d[2], dashFace = hip - 0.6;
   const dashD = Math.max(0.2, dashFace - (front + 0.02));
   // dash: lower body, padded top with a rolled lip over the instruments, a glovebox line
-  b.box('interior', 0, belt - 0.07, dashFace - dashD / 2, hw * 2, 0.26, dashD);
+  // (its front edge clear of the glass: up to the belt it may reach the cowl, above that the glass leans back over it)
+  const back = Math.min(dashD * 0.6, 0.12 + (g.sA1 - g.sA0) * 0.12);
+  b.box('interior', 0, belt - 0.12, dashFace - dashD / 2, hw * 2, 0.16, dashD);
+  b.box('interior', 0, belt + 0.01, dashFace - (dashD - back) / 2, hw * 2 - 0.08, 0.1, dashD - back);
   if (hero) {
     // the pad rises from the cowl to the lip, under the curved glass (a flat slab cut through its corners)
     const xs = [-1, -0.6, 0, 0.6, 1];
     b.grid([[0.0, -0.03], [0.02, 0.02], [0.45, 0.05], [0.85, 0.07], [1, 0.05]].map(([t, h]) => xs.map((x) => [x * hw, belt + h, lerp(front + 0.05 - g.bow * (1 - x * x), dashFace + 0.03, t)] as V3)), 'trim', { facing: [0, 1, 0] });
-  } else b.box('trim', 0, belt + 0.075, dashFace - dashD / 2 + 0.04, hw * 2, 0.04, dashD + 0.02);
+  } else b.box('trim', 0, belt + 0.075, dashFace - (dashD - back) / 2 + 0.04, hw * 2 - 0.08, 0.04, dashD - back);
   b.box('trim', 0, belt + 0.05, dashFace + 0.015, hw * 2, 0.05, 0.05); // padded lip
   if (hero) {
     // padded crash pad: a rounded roll along the lip and over the cluster hood, in the interior colour
