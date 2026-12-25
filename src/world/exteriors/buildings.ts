@@ -4,6 +4,7 @@
  * public-domain sources listed in the plan. Only board 1's building is specified so far.
  */
 import { facesFromRing, type BuildingSpec } from './facade';
+import { dropGoneFronts } from '../goneFronts';
 import { ROW_FRONTS } from './rowFronts';
 import { FOOTBRIDGE } from './footbridge';
 import { MET_NORTH } from './metlife';
@@ -224,6 +225,7 @@ Object.assign(HERO_BUILDINGS, AREA_BUILDINGS);
 /** Buildings installed together (one shell collapse, one base height). The prow shop (FLAT_CC) waits for its own
  *  footprint pass: with the nose override the tower now covers the lot's tip. */
 export const HERO_GROUPS: Record<string, string[]> = { wu186: ['wu186'], flatiron: ['flatiron', 'flatiron_ph'], f200: ['f200'], b1107: ['b1107', 'bridge24'], w23_669: ['w23_669'], lot2814: ['lot2814'], metnorth: ['metnorth'], metsouth: ['metsouth'], mad41: ['mad41'], ...Object.fromEntries(Object.entries(ROWS).map(([k, ids]) => [k, ids.filter((id) => HERO_BUILDINGS[`row${id}`]).map((id) => `row${id}`)])), ...AREA_GROUPS };
+dropGoneFronts(HERO_BUILDINGS, HERO_GROUPS); // a front whose house has left the city data stays out (engine)
 void FLAT_CC;
 
 /** LiDAR shell height (m above the road) of each replaced building, to find its base from the streamed shell. */
