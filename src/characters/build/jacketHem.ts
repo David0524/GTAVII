@@ -48,8 +48,9 @@ export function cuffInSleeve(g: GarmentAsset, Q: Float32Array, J: Float32Array) 
       const q = [0, 1, 2].map((k) => Q[v * 3 + k] - o[k]), t = q[0] * d[0] + q[1] * d[1] + q[2] * d[2]; if (t < -0.14) continue; const p = [t, q[0] * e1[0] + q[1] * e1[1] + q[2] * e1[2], q[0] * e2[0] + q[1] * e2[1] + q[2] * e2[2], v]; (slot[v] === 3 ? S : C).push(p); if (slot[v] === 3 && t > end) end = t;
     }
     if (S.length < 24 || !C.length) continue; let k = 0; for (const p of S) if (p[0] > end - 0.05) { c[0] += p[1]; c[1] += p[2]; k++; } c[0] /= k; c[1] /= k;
-    // the sleeve's outer radius by direction near its end
-    const B = 16, R = new Float32Array(B), bin = (a: number) => ((Math.floor(((a + Math.PI) / (2 * Math.PI)) * B) % B) + B) % B; for (const p of S) if (p[0] > end - 0.05) { const r = Math.hypot(p[1] - c[0], p[2] - c[1]), b = bin(Math.atan2(p[2] - c[1], p[1] - c[0])); R[b] = Math.max(R[b], r); }
+    // the sleeve's radius by direction near its end: its inner folds, not its outer ones (a cuff stood through a crease in points)
+    const B = 16, R = new Float32Array(B), bin = (a: number) => ((Math.floor(((a + Math.PI) / (2 * Math.PI)) * B) % B) + B) % B, all: number[][] = Array.from({ length: B }, () => []); for (const p of S) if (p[0] > end - 0.03) all[bin(Math.atan2(p[2] - c[1], p[1] - c[0]))].push(Math.hypot(p[1] - c[0], p[2] - c[1]));
+    all.forEach((l, b) => { if (l.length) { l.sort((x, y) => x - y); const top = l[l.length - 1], shell = l.filter((r) => r > top - 0.009); R[b] = shell[Math.floor(shell.length * 0.3)]; } });
     const seen = [...R].filter((x) => x > 0); if (seen.length < 6) continue; const mean = seen.reduce((a, b) => a + b, 0) / seen.length; for (let b = 0; b < B; b++) if (!R[b]) R[b] = mean;
     for (const p of C) { const x = p[1] - c[0], y = p[2] - c[1], r = Math.hypot(x, y), a = ((Math.atan2(y, x) + Math.PI) / (2 * Math.PI)) * B - 0.5, b = Math.floor(a), f = a - b, most = Math.max(0.02, R[((b % B) + B) % B] * (1 - f) + R[(((b + 1) % B) + B) % B] * f - 0.006); if (r <= most) continue; const s = (most / r - 1) * st(-0.14, -0.11, p[0]); for (let i = 0; i < 3; i++) Q[p[3] * 3 + i] += (e1[i] * x + e2[i] * y) * s; }
   }
