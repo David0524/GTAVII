@@ -47,12 +47,13 @@ Engine 9.4.3 (421f10356), loading 7086c3e65 + ce329b842's opening wait, neck fix
 door 13d09da82, ?story=0 for pictures. Fix: a tile waiting for its fronts keeps its real ground (High on WebGPU began on black). Build with `npm run build` or
 `build:fast`: a bare `vite build` leaves out loading's first files.
 
-## The light step (12-25, 04:45 UTC; NOT PASSED YET: WebGPU, night, rain and a diner on High, and timing are still to come)
+## The light step (12-25, 04:45 UTC; NOT PASSED YET: WebGPU, night, rain and a diner on High, the new light on Low, and timing are still to come)
 
 Look critic's light 96cb494c9 (hues kept, a real white, brighter shade by day), bus riders (15X: 120-205 ms a bus down to about 17), car paint 78153b1f7,
 PERF's cheaper Low ground d02786bc5 (?groundlite=0 for before). Seen: New Game on High and Low (WebGL2) pass; Low at noon, in rain and at night; High at noon and
 golden hour. Tests before the Low ground: 1862 unit, 405 gameplay, all pass; 37 ground tests with it; the whole suite passed with it on the Fifth branch, but for one
 timing test that passes alone. New Game on High and the High pictures were taken before the Low ground, which High does not use.
+The Low pictures and New Game on Low ran in the film look, still the default (src/render/look.ts), where the new light does nothing: it needs ?look=hdr&gi=1.
 Known: cars look as if they hover by day; the look critic's shadow fix comes later.
 
 ## Low against 9.4, step by step (timing chat, software renderer, walk route; goal: within 5%)
