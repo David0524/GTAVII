@@ -58,7 +58,7 @@
   "storeys": 34,
   "footprint": "as in the game",
   "use": "insurance company offices",
-  "front": "Huge neo-Gothic setback tower of granite-clad stone, reading gray to dull olive: a base with a row of tall round arches along Madison Avenue, several storeys of grouped windows above, then receding setbacks to a central tower with narrow vertical window strips between piers.",
+  "front": "Pale stone, streaked dark below the ledges: a base of tall round arches along both avenues and side streets with dark glass inside, the main entrance arch on Madison under a balcony; a band; tall pairs of pointed windows with carved panels between them for several storeys; then plain piers with windows in upright strips, two to a bay, several setbacks with small carved ledges and corner spikes, and a steep metal pyramid roof with a lantern.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -70,9 +70,17 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/78001876_photos",
+    "archive": "National Park Service, National Register of Historic Places",
+    "callNumber": "78001876",
+    "date": "November 1976",
+    "shows": "four sharp black and white views: from the park, the Madison Avenue corner with its arches, the Park Avenue South side",
+    "rights": "US government file; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "A",
   "openQuestions": [
    "34 storeys is from the record; it cannot be counted in the photograph.",
    "The pyramid roof on top is not visible (leaves and the edge of the picture); no color for it from this photograph.",

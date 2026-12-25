@@ -1163,7 +1163,7 @@
   "front": "Blue and white glazed terra cotta over a steel frame: on Fifth Avenue 5 wide bays, on W 37th Street 9. Ground-floor shops and a second floor of large windows under a light masonry cornice; above, wide three-part windows with transoms, bundled-reed piers, spandrels of small blue squares with white flowers, wreath bands above the 5th and 7th floors and a deep bracketed cornice with blue panels and white flowers. Ground floor first clad in black marble, later light stucco; the report does not date the stucco or the window replacement closely enough to say what stood in 1974.",
   "sides": "Party walls seen in the photographs: red and pale brick with a few windows above the lower neighbor on Fifth Avenue.",
   "shops1974": [],
-  "changes": "c. 1936-37: original shop fronts replaced. Between 1940 and the late 1970s: dark ground-floor cladding covered in light stucco. Undated (do not copy unless confirmed): most upper windows replaced with dark metal ones, modern shop fronts.",
+  "changes": "c. 1936-37: original shop fronts replaced. In November 1976 the street floor at the corner was a dark smooth front with large openings with rounded corners and \"Anchor Savings\" in single light letters; the storey above it light and smooth, with one big metal-framed window a bay, under each window a panel with a crested ornament and a band of lattice, and round white stickers of a hairdressing school in the glass. After 1974: the dark street floor was later covered in light stucco.",
   "photos": [
    {
     "link": "https://80snyc.bdon.org/photos/1/00838/0048.jpg",
@@ -1174,6 +1174,14 @@
     "rights": "City of New York; reference only"
    },
    {
+    "link": "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/78001886_photos",
+    "archive": "National Park Service, National Register of Historic Places",
+    "callNumber": "78001886",
+    "date": "November 1976",
+    "shows": "page 5, right edge: the corner of W 37th St, the lowest four storeys",
+    "rights": "US government file; reference only"
+   },
+   {
     "link": "https://s-media.nyc.gov/agencies/lpc/lp/2185.pdf",
     "archive": "NYC Landmarks Preservation Commission, LP-2185",
     "callNumber": "LP-2185",
@@ -1182,10 +1190,10 @@
     "rights": "City report; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "A",
   "openQuestions": [
    "Storeys: the 2006 report says 8; the records and a count in the 1980s photograph say 9; the game has 12 floors in the same 44.9 m.",
-   "1980s sign: medallion panels over the shops."
+   "Was the bank there already in summer 1974?"
   ],
   "verdict": "mass ok, front not compared",
   "why": null

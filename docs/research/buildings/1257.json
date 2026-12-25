@@ -18,7 +18,7 @@
   "storeys": null,
   "footprint": "as in the game",
   "use": "public library",
-  "front": "White marble Beaux-Arts front, long and low among towers: central entrance with tall columns under a plain high attic, wings with a row of tall round-arched windows and small square windows above, columned end pavilions with pediments; a raised terrace with a balustrade and bare trees in front, a flagpole, a red banner at the entrance.",
+  "front": "White marble, clearly gray and streaked, darkest behind the columns and at the upper edges. Fifth Avenue: three deep round arches between pairs of columns, attic with six statues, low gable behind, long wings with columns, terrace with two lions, urns and wide steps. Rear to Bryant Park: a plain high wall cut by tall narrow window slits, above it a row of nine large round-arched windows, carved lion-head spouts between them, small arched door in the middle. W 42nd St side: columns between windows on a banded base, gables at the ends.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -30,14 +30,19 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/66000546_photos",
+    "archive": "National Park Service, National Register of Historic Places",
+    "callNumber": "66000546",
+    "date": "1975",
+    "shows": "four views: Fifth Avenue entrance, the rear from Bryant Park, the 42nd Street corner, the entrance at night",
+    "rights": "US government file; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "A",
   "openQuestions": [
-   "Storeys are not countable as on an ordinary block; record height 38.2 m, the game has 11 parts of 15 to 35 m.",
-   "Only the Fifth Avenue front is seen, obliquely; the W 40th St, W 42nd St and park (west) fronts are not in the photograph.",
-   "The record's year 1940 is wrong against the landmark record.",
-   "A small structure on the Fifth Avenue side cannot be separated from the trees and cars."
+   "How many of the slit windows: count them in the picture."
   ],
   "verdict": "mass ok, front not compared",
   "why": null

@@ -69,8 +69,8 @@
    "address": "219-27 Madison Avenue, NE corner of E 36th St",
    "storeys": null,
    "use": "library and museum",
-   "front": "Pale marble or limestone building of two tall storeys: mostly blank walls with shallow panels and two rows of small plain windows, a strong cornice and low parapet; a canopy at an entrance, trees and an iron fence along the sidewalk.",
-   "confidence": "C",
+   "front": "Two low buildings of smooth pale stone joined on E 36th St. Corner annex: plain walls, tall shallow recesses with a window in each, a band, a row of small square windows above, wide projecting cornice, low tiled roof. Beside it the 1906 library: a deep arched porch with columns and carved panels in the middle of a plain wall with niches. A low dark metal fence with a lattice pattern between stone posts, hedges and trees along the sidewalk.",
+   "confidence": "A",
    "verdict": "mass ok, front not compared",
    "bins": [
     "1017181"
@@ -79,7 +79,17 @@
    "built": "1903-1906, annex 1927-1928",
    "builtSource": "landmark building database (LPC)",
    "open": [
-    "The 1906 library to the east is not in the photograph."
+    "Which year of the 1970s the third view shows is not printed."
+   ],
+   "extraPhotos": [
+    {
+     "link": "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/66000544_photos",
+     "archive": "National Park Service, National Register of Historic Places",
+     "callNumber": "66000544",
+     "date": "1975",
+     "shows": "the corner annex on Madison and E 36th St, and the entrance of the library beside it (pages 1, 3, 5)",
+     "rights": "US government file; reference only"
+    }
    ]
   },
   "25#2": {
@@ -190,17 +200,27 @@
   },
   "76": {
    "address": "397-409 Fifth Avenue, SE corner of E 37th St",
-   "storeys": "8.5 (tax record); three two-storey tiers of columns are seen",
+   "storeys": "three two-storey stages seen; 7 floors offered on a sign of 1976; tax record 8.5",
    "use": "offices and shops",
-   "front": "White marble palazzo, darkened: three stacked tiers of paired columns and pilasters, each two floors high, the upper two tiers with tall round-headed windows, a heavy cornice over each tier and a deep main cornice; 5 arched bays on one face and about 7 on the other.",
-   "confidence": "C",
+   "front": "White marble palazzo after a Venetian palace, streaked gray, darkest under the ledges. Three stages, each two storeys high: at the bottom square piers in pairs, above it two tiers of round columns in pairs with tall round-arched windows of small panes between them; balustrade over the first stage, ledge between the upper two, deep cornice with a row of ornaments on its edge. Five bays on Fifth Avenue, about seven on E 37th St. On Fifth the ground floor is cut out for modern shops under one dark sign band; on E 37th the columns still reach the sidewalk behind the corner shop.",
+   "confidence": "A",
    "verdict": "mass ok, front not compared",
-   "name": "Former Tiffany & Company Building",
+   "name": "Tiffany and Company Building (Tiffany left in 1940)",
    "built": "1903-1906",
    "builtSource": "landmark building database (LPC)",
    "open": [
-    "The game has 11 floors in 42.7 m; the photograph shows fewer, very tall ones.",
-    "The photograph cuts off the ground floor."
+    "Signs of November 1976: \"Burger King\" in single letters round the corner of E 37th, \"Brazil Design\", \"Dr. Scholl's\", \"Charles Ree Co.\", a large board \"Entire building for sale or rent, 7 floors\". Were the same shops there in summer 1974?"
+   ],
+   "changes": "By November 1976: shop fronts in the ground floor on Fifth, plain panels in the storey above them.",
+   "extraPhotos": [
+    {
+     "link": "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/78001886_photos",
+     "archive": "National Park Service, National Register of Historic Places",
+     "callNumber": "78001886",
+     "date": "November 1976",
+     "shows": "three sharp black and white views of both fronts with shops, signs and neighbors (pages 1, 3, 5)",
+     "rights": "US government file; reference only"
+    }
    ]
   },
   "7501": {

@@ -17,10 +17,21 @@
    "storeys": 11,
    "use": "offices and lofts, shops below",
    "front": "Light stone and terracotta loft on a corner: two floors of large glass at the base under ledges, then a close grid of wide three-part windows between thin piers on both faces, and a top edge of shallow curved gables.",
-   "confidence": "C",
+   "confidence": "A",
    "verdict": "mass ok, front not compared",
    "open": [
-    "1969 alteration year: the glass lower floors may date from it."
+    "Signs of November 1976: \"Citibank\" with its round mark at the corner, \"Fownes, established 1777\" over the second floor. Were they there in summer 1974?",
+    "The street floor was light stone or metal round a tall glass front with curtains."
+   ],
+   "extraPhotos": [
+    {
+     "link": "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/78001886_photos",
+     "archive": "National Park Service, National Register of Historic Places",
+     "callNumber": "78001886",
+     "date": "November 1976",
+     "shows": "page 3, left edge: the corner of E 37th St, the lowest four storeys",
+     "rights": "US government file; reference only"
+    }
    ]
   },
   "3#1": {

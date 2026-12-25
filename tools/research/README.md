@@ -51,3 +51,11 @@ that is how the 2020s tower on 1 Madison Avenue was found.
 photograph with it (block 995, W 42nd St). Lots known only from a filing are fetched too.
 
 Never edit `<block>.json` or `<block>.md` by hand: change the `seen` file and run it again.
+
+## Where dated photographs of the 1970s were found
+
+- National Park Service files, `https://npgallery.nps.gov/NRHP/GetAsset/NRHP/<number>_photos` (and `_text`): sharp black and white views with printed dates, mostly 1975 to 1979. In: Flatiron 79001603,
+  Metropolitan Life 78001874, New York Life 78001876, Tiffany (Fifth and 37th) 78001886, Public Library 66000546, Morgan Library 66000544, Grand Central 75001206, Macy's 78001873. Most other New York
+  numbers answer with one page "not yet digitized". One request at a time.
+- The city's landmark reports of 1974 to 1980, `https://s-media.nyc.gov/agencies/lpc/lp/<number>.pdf`: Gilsey House 1039, Grand Hotel 1041, Knox Building 1091, Church of the Incarnation 1046.
+- Look at the edges: these pictures also show the neighbors and their shop signs.

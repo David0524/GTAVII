@@ -35,8 +35,8 @@
    "name": "New York Life Insurance Company Building",
    "storeys": 34,
    "use": "insurance company offices",
-   "front": "Huge neo-Gothic setback tower of granite-clad stone, reading gray to dull olive: a base with a row of tall round arches along Madison Avenue, several storeys of grouped windows above, then receding setbacks to a central tower with narrow vertical window strips between piers.",
-   "confidence": "C",
+   "front": "Pale stone, streaked dark below the ledges: a base of tall round arches along both avenues and side streets with dark glass inside, the main entrance arch on Madison under a balcony; a band; tall pairs of pointed windows with carved panels between them for several storeys; then plain piers with windows in upright strips, two to a bay, several setbacks with small carved ledges and corner spikes, and a steep metal pyramid roof with a lantern.",
+   "confidence": "A",
    "verdict": "mass ok, front not compared",
    "built": "1926-1928",
    "builtSource": "LPC landmark record (Cass Gilbert)",
@@ -45,6 +45,16 @@
     "The pyramid roof on top is not visible (leaves and the edge of the picture); no color for it from this photograph.",
     "2011 alteration year in the record: what was changed is not known. The tall tower parts in the game are real.",
     "The E 26th, E 27th and Park Avenue South fronts are not photographed."
+   ],
+   "extraPhotos": [
+    {
+     "link": "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/78001876_photos",
+     "archive": "National Park Service, National Register of Historic Places",
+     "callNumber": "78001876",
+     "date": "November 1976",
+     "shows": "four sharp black and white views: from the park, the Madison Avenue corner with its arches, the Park Avenue South side",
+     "rights": "US government file; reference only"
+    }
    ]
   },
   "58": {
