@@ -19,7 +19,7 @@ export function terraceSolids(): { name: string; x: [number, number]; z: [number
 }
 /** The empty corner of Broadway and 42nd Street (corner.ts): its three buildings are drawn, and solid, once this is true */
 export const CORNER_SOLID: boolean = true;
-export const CORNER_ID = { office: 6140, low: 6141, back: 6142 };
+export const CORNER_ID = { office: 940051, low: 940052, back: 940053 };
 export const OFFICE_RING: [number, number][] = [[-512, -1564.7], [-535, -1564.7], [-538.3, -1565.5], [-541.2, -1567], [-543.6, -1569.2], [-545, -1571.8], [-550.2, -1588.7], [-550.2, -1594], [-512, -1594]];
 /** the lot's street line as one closed wall: 42nd Street, the round corner, Broadway, the gap to the wedge building, 43rd Street */
 export const CORNER_WALLS: [number, number][][] = [[[-489.4, -1566.8], [-511.7, -1567], [-512, -1564.7], [-535, -1564.7], [-538.3, -1565.5], [-541.2, -1567], [-543.6, -1569.2], [-545, -1571.8], [-550.2, -1588.7], [-550.2, -1625.2], [-489.4, -1625.6]]];
