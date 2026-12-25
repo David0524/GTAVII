@@ -22,6 +22,28 @@ Frame time here is nearly all pixels, so main thread is always given beside it. 
 
 This walk moves metres a frame, so loading counts too much in its main-thread figures.
 
+## 5ce7563fb (Tenderloin fronts, hair, faces, streets) and KIT 1.4, 12-25
+| Low | against 029681ec6 | against 9.4 |
+|---|---|---|
+| 5ce7563fb, walk at 1.5 m/s round Madison Square (two runs pooled) | +0.9% (-1.4 to 3.4), main thread +6.3% (2.4 to 10.0) | +30.4% (26.3 to 34.1) |
+| 5ce7563fb, **standing at the Hotel Corwin** | **+22.0%** (16.6 to 27.6) | **+29.0%** (21.4 to 36.1), main thread +8.8% (3.0 to 12.0) |
+| 029681ec6, standing at the Corwin | | +11.5% (1.8 to 16.8) |
+| KIT 1.4 (9722a303b merged onto 029681ec6), same walk | +1.1% (-1.3 to 4.8), main thread +0.8% (-6.6 to 2.3) | +31.7% (28.8 to 34.7) |
+
+The walk does not pass through the Tenderloin: only the Corwin views show that step's cost.
+Main thread on that walk: typical / 99th / longest: 9.4 15.4 / 23.7 / 51 ms; 029681ec6 15.9 / 38.0 / 885; 5ce7563fb 16.9 / 35.7 / 927; KIT 1.4 15.9 / 35.4 / 889. The bus patch is in none of them.
+
+## High, standing, warmed up: first figures
+**5ce7563fb against 9.4: frame +14.9% (8.5 to 31.3), main thread +6.3% (2.5 to 10.0), 33.1 -> 36.0 ms.** Draws -16%, triangles -24%. The middle hides two groups; each spot was visited four times (day and night twice):
+| spot (x, z) | frame | 9.4 -> new |
+|---|---|---|
+| W 23rd (17, -52) | **+78.6%** (58.5 to 106.6) | 2110 -> 3823 ms |
+| W 23rd (-56, -42) | **+41.8%** (24.1 to 59.2) | 1899 -> 2677 ms |
+| park's south end (48, -103) | +7.0% (5.7 to 9.8) | 2630 -> 2833 ms |
+| Fifth (-26, -70) | +3.0% (-6.4 to 9.9) | 2488 -> 2564 ms |
+
+Street furniture in full within 12 m (5ce7563fb, default against ?nearprops=0), Seventh / W 28th and Fifth / W 23rd: frame -0.8% (-1.9 to 1.9), main thread -0.8% (-2.6 to 1.7): no measurable cost.
+
 ### At a player's speed (1.5 m/s), main thread, 6 stretches day and night
 | | typical | 99th percentile | longest | frame time against 9.4 |
 |---|---|---|---|---|
@@ -43,7 +65,7 @@ So the typical main-thread frame equals 9.4 and only the worst frames grew. The 
 | ?vehbranch=0 | +9.3% (6.1 to 13.2) | +5.4% (4.3 to 6.8) |
 | ?vehmerge=0 | +10.5% (7.0 to 14.9) | +3.6% (2.8 to 4.6), main thread +0.9% |
 
-Densest view (Fifth, about 20 cars): +13% by day, +8% by night, one visit a side.
+Dense Fifth again with eight visits a side, 28 cars near: old merge a70061cd +3.2% (2.5 to 4.7), new code +3.1% (1.9 to 4.8), main thread -17.4%. This replaces the earlier +13% and +8% from one visit.
 
 ## Is the tool right?
 - **Low**, same build twice, 120 frames: frame -0.2% (-0.9 to 1.3), main +1.8% (-1.3 to 4.4). 10 ms added reads +10.2 ms. Extra pixel work reads +10.9% on frame, +1.9% on main.
@@ -53,4 +75,4 @@ Densest view (Fifth, about 20 cars): +13% by day, +8% by night, one visit a side
 - `split.ts` repeats frame time within 1% but main thread only within 8%: not used.
 
 ## Not measured
-Medium, High beyond the proof, the ten worst frames with their causes, WebGPU, a real graphics card.
+Medium, High while walking, which part of the visual work costs +42 to +79% on W 23rd on High, which part costs +22% at the Corwin, the ten worst frames with their causes, WebGPU, a real graphics card.
