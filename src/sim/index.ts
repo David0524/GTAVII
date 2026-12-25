@@ -9,7 +9,7 @@ import { Rng, sampleAt, projectOnPoly, hyp, empty } from './geom';
 import type { TrafficVehicleView } from '../shared/traffic';
 import { heightAt, CURB_HEIGHT, loadTerrain, terrainLoaded } from '../shared/terrain';
 import { edgeDistance } from '../shared/bounds';
-import { buildSignalHeads, writeSignalStates, type SignalHead } from './signals';
+import { buildSignalHeads, SignalWriter, type SignalHead } from './signals';
 export { SignalState, type SignalHead } from './signals';
 import { WalkKind, JuncFlag, LinkKind, SpotKind, type LaneGraph, readLaneGraph } from './laneFormat';
 import { AgentGrid, GQ, Network, Sig } from './network';
@@ -48,7 +48,7 @@ import { decodeIndex, unitDoor, type WireIndex } from '../interiors/indexFormat'
 import { Reactions } from './react';
 import { InteriorOccupancy, type OccSlot, type OccTier, type OccupantView } from './occupancy';
 export type { OccSlot, OccTier, OccupantView } from './occupancy';
-import { officerOut, policeLeave, policePedTick, removePolice, setCopGoal, spawnPolice as spawnCop, type PoliceGoal, type PoliceView } from './police';
+import { crewOut, officerOut, policeLeave, policePedTick, removePolice, setCopGoal, spawnPolice as spawnCop, type PoliceGoal, type PoliceView } from './police';
 export type { PoliceGoal, PoliceView } from './police';
 import { MissionAgents, type AgentSpec, type MissionAgentView } from './agents';
 export type { AgentSpec, MissionAgentView, AgentRole, AgentState } from './agents';
@@ -152,6 +152,8 @@ export class Simulation {
   lastUpdateMs = 0;
   lastSteps = 0;
   private core!: SimCore;
+  /** setKeepClear before init: taken over when the core is made */
+  private keepClearEarly?: { x: number; z: number }[];
   /** the sim step (1 / simHz) */
   private get dt() { return 1 / (this.opts.simHz ?? 30); }
   private net!: Network;
@@ -287,6 +289,7 @@ export class Simulation {
       },
     };
     g.links.forEach((l, i) => { if (l.kind === LinkKind.Connector) core.preds[l.next[0]].push(i); });
+    if (this.keepClearEarly) { core.keepClear = this.keepClearEarly; this.keepClearEarly = undefined; }
     this.core = core; this.agents = new MissionAgents(core);
     this.parking = new Parking(core); this.parking.setHydrants(this.drawnHydrants);
     core.hydrantsNear = (x, z, r) => this.parking.hydrantsNear(x, z, r);
@@ -313,6 +316,7 @@ export class Simulation {
     core.onThreat = (x, z, r) => this.vendors.onThreat(x, z, r); core.react = new Reactions(core);
     core.doorArrived = (p, id) => this.doors.arrived(p, id);
     core.doorStepIn = (p) => this.doors.stepIn(p);
+    core.doorFor = (x, z, r, ok) => this.doors.nearestOpen(x, z, r, ok); core.throughDoor = (p, id, speed) => this.doors.enterDoor(p, id, speed);
     this.wild = new Wildlife(core, g.wild, Math.round(this.opts.maxPeds * 0.5), Math.round(this.opts.maxPeds * 0.15));
     this.park = new ParkLife(core, (id) => this.wild.leash(id));
     core.deliveryArrived = (p) => driverArrived(core, p);
@@ -380,7 +384,10 @@ export class Simulation {
   /** Delivery stops in progress (deliveries.ts): truck id, shopfront spot, driver ped id (-1: none), phase */
   deliveries() { return activeDeliveries(this.core); }
   /** Gameplay: active mission markers and role cars. No new delivery stop (or other kerb business that checks it) within 40 m. Replaces the list. */
-  setKeepClear(points: { x: number; z: number }[]): void { this.core.keepClear = points.map((p) => ({ x: p.x, z: p.z })); }
+  setKeepClear(points: { x: number; z: number }[]): void {
+    const q = points.map((p) => ({ x: p.x, z: p.z }));
+    if (this.core) this.core.keepClear = q; else this.keepClearEarly = q; // the game sends them once, perhaps before the lanes are loaded
+  }
   /** One fixed step. Public for tests. */
   step(h: number) {
     const S = this.core;
@@ -586,12 +593,14 @@ export class Simulation {
   // ---------------------------------------------------------------- police (Gameplay keeps the decisions; the sim moves them)
   /** Spawn a police car on the nearest lane or a foot cop on the nearest sidewalk. Returns the police id (== agent id), or -1. */
   /** `respondTo`: start a car about 25 s of siren driving from that point (a unit already on patrol nearby); x/z are then ignored. */
-  spawnPolice(opts: { kind: 'foot' | 'car'; x: number; z: number; precinct?: string; siren?: boolean; respondTo?: { x: number; z: number } }): number {
+  /** `ped`: that beat cop of the street, where he is, instead of a new man; despawnPolice then only gives him back to his beat. */
+  /** A foot officer asked for right beside a radio car that stands (its door) gets out of that car: event `carDoor`; two at most. despawnPolice then sends him back to it. */
+  spawnPolice(opts: { kind: 'foot' | 'car'; ped?: number; x: number; z: number; precinct?: string; siren?: boolean; respondTo?: { x: number; z: number } }): number {
     const r = spawnCop(this.core, opts); return r ? r.cop.id : -1;
   }
   setPoliceGoal(id: number, goal: PoliceGoal): boolean {
     const a = this.copAgent(id); if (!a) return false;
-    if (a.cop.kind === 'car' && (a.cop.crew ?? -1) >= 0 && this.core.pedById.get(a.cop.crew!)?.alive) return false; // (nobody at the wheel: its officer is out in the street)
+    if (a.cop.kind === 'car' && crewOut(this.core, a.cop)) { a.cop.next = goal; return false; } // (nobody at the wheel: they are out in the street, and it goes once they are back in)
     setCopGoal(this.core, a.cop, a.agent, goal); return true;
   }
   /** Siren on/off for a police car. */
@@ -604,6 +613,7 @@ export class Simulation {
   }
   /** Called off: on foot back to the beat or to his car, which drives away; nobody vanishes in plain sight. */
   policeLeave(id: number): boolean { const a = this.copAgent(id); if (!a) return false; policeLeave(this.core, a.agent, a.cop.kind === 'car'); return true; }
+  /** Off duty: who came by car walks back and gets in, the car drives off, a man on foot is one of the street's again. They go for good once nobody sees them. */
   despawnPolice(id: number): boolean {
     const a = this.copAgent(id); if (!a) return false;
     removePolice(this.core, a.agent, a.cop.kind === 'car'); return true;
@@ -702,6 +712,7 @@ export class Simulation {
 
   // ---------------------------------------------------------------- traffic-signal heads (engine props)
   private heads: SignalHead[] | null = null;
+  private signalWriter: SignalWriter | null = null;
   /**
    * Static list of signal heads to place (call after load): one vehicle head per signalised approach and a
    * pedestrian WALK/DON'T WALK head at each crosswalk end. Use this, not the OSM POIs: it includes the
@@ -711,7 +722,8 @@ export class Simulation {
   /** Per-frame states, one byte per head (SignalState: 0 dark, 1 red, 2 yellow, 3 green, 4 DON'T WALK, 5 flashing, 6 WALK). */
   signalStates(out?: Uint8Array): Uint8Array {
     const h = this.signalHeads(); const o = out && out.length >= h.length ? out : new Uint8Array(h.length);
-    writeSignalStates(this.core.net, h as SignalHead[], this.core.t, o); return o;
+    if (this.signalWriter?.net !== this.core.net) this.signalWriter = new SignalWriter(this.core.net, h);
+    this.signalWriter.write(this.core.t, o); return o;
   }
 
   // ---------------------------------------------------------------- street graph queries

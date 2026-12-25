@@ -120,9 +120,12 @@ export class Doors {
   }
 
   /** Send a street ped in through a door (interiors asked for an occupant, or a scripted errand). */
-  enterDoor(p: Ped, doorId: string): boolean {
+  nearestOpen(x: number, z: number, r: number, ok: (x: number, z: number) => boolean): string | null {
+    let best: string | null = null, bd = r; for (const [id, d] of this.doors) { const h = hyp(d.sx - x, d.sz - z); if (h < bd && this.open(d) && ok(d.sx, d.sz)) { bd = h; best = id; } } return best;
+  }
+  enterDoor(p: Ped, doorId: string, speed?: number): boolean {
     const d = this.doors.get(doorId); if (!d || !this.open(d)) return false;
-    setPedGoal(this.S, p, { kind: 'goto', x: d.sx, z: d.sz, then: 'door', doorId });
+    setPedGoal(this.S, p, { kind: 'goto', x: d.sx, z: d.sz, then: 'door', doorId, ...(speed ? { speed } : {}) });
     return true;
   }
 

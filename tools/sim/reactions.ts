@@ -35,7 +35,8 @@ export async function runReactionsTest(seed = 1974): Promise<{ fail: string[]; r
     const still = close.filter((p: any) => p.alive && C.t - p.startT > 0.5); run(0.4); s.emit({ type: 'gunfire', x: at.x, z: at.z, byPlayer: true }); run(0.7); s.emit({ type: 'gunfire', x: at.x, z: at.z, byPlayer: true }); run(1.6);
     const kinds: Record<string, number> = {}; for (const p of close) if (p.alive) kinds[doing(p)] = (kinds[doing(p)] ?? 0) + 1;
     const calm = close.filter((p: any) => p.alive && ['walk', 'waitCross', 'loiter', 'talk', 'smoke', 'windowShop', 'queue'].includes(doing(p)));
-    run(27); const left30 = near(30).filter((p: any) => own(p) && p.state !== 'bench').length; run(30); const left60 = near(30).filter((p: any) => own(p) && p.state !== 'bench').length; run(150); const back = near(30).length;
+    const about = (p: any) => own(p) && p.state !== 'bench' && !(p.rk === 'shot' && p.state === 'act'); // (not those down behind a car or in a doorway: some are meant to stay)
+    run(27); const left30 = near(30).filter(about).length; run(30); const left60 = near(30).filter(about).length; run(150); const back = near(30).length;
     report.shot = { close: close.length, still: still.length, kinds, calm: calm.length, left30, left60, back };
     check(close.length > 10, `reactions: only ${close.length} people within 25 m to scare`);
     check(still.length === 0, `reactions: ${still.length} of ${close.length} within 25 m did not start at a shot`);
@@ -43,6 +44,23 @@ export async function runReactionsTest(seed = 1974): Promise<{ fail: string[]; r
     check(Object.keys(kinds).length >= 2, `reactions: everyone did the same after a shot ${JSON.stringify(kinds)}`);
     check(left30 <= Math.max(3, close.length * 0.12) && left60 <= Math.max(3, close.length * 0.12), `reactions: the block is not empty after shots: ${left30} people at 30 s, ${left60} at 60 s of ${close.length}`);
     check(back > left60 + 3, `reactions: the block never came back to life (${back} people after 3.5 min)`);
+  }
+  { // what they do after it (oversight, 25 Dec): away from it, never toward it; some hide, two or three into a shop, some look back from the corner; the cars brake, one driver runs
+    const { s, C, at, run } = await start(); const g = C.net.g;
+    s.setDoors(g.spots.filter((q: any) => q.kind === 0 && Math.hypot(q.x - at.x, q.z - at.z) < 40).slice(0, 12).map((q: any, i: number) => ({ id: `shop${i}`, x: q.x, z: q.z, yaw: q.heading + Math.PI })));
+    let into = 0; s.on('pedEnteredDoor', () => into++); const says: Record<string, number> = {}; s.on('pedGreets', (e: any) => { if (e.pool === 'barks.shot_street') says[e.context] = (says[e.context] ?? 0) + 1; });
+    const coming = C.vehicles.filter((v: any) => { const dx = at.x - v.x, dz = at.z - v.z, d = Math.hypot(dx, dz); return v.state === 'drive' && !v.cop && v.v > 1.5 && d < 40 && -Math.sin(v.yaw) * dx - Math.cos(v.yaw) * dz > 6; });
+    into = 0; for (let k = 0; k < 3; k++) { s.emit({ type: 'gunfire', x: at.x, z: at.z, byPlayer: true }); run(0.7); }
+    run(1.2); const braked = coming.filter((v: any) => v.v < 1.5 || !v.alive).length;
+    const last = new Map<number, number>(), toward = new Map<number, number>(); let hidden12 = 0, jumps = 0, ran = new Set<number>(); const seenAt = new Map<number, [number, number]>();
+    const watch = () => { for (const p of C.peds) { const d = Math.hypot(p.x - at.x, p.z - at.z), l = last.get(p.id); last.set(p.id, d); if (seenAt.has(p.id) && p.rk === 'shot' && d < 60 && Math.hypot(p.x - seenAt.get(p.id)![0], p.z - seenAt.get(p.id)![1]) > 1.5) jumps++; seenAt.set(p.id, [p.x, p.z]); if (p.state !== 'flee' || d > 60) continue; ran.add(p.id); if (l !== undefined && l - d > 1.5 * DT) toward.set(p.id, (toward.get(p.id) ?? 0) + DT); } };
+    run(10, watch); hidden12 = C.peds.filter((p: any) => p.rk === 'shot' && p.state === 'act' && Math.hypot(p.x - at.x, p.z - at.z) < 50).length;
+    const ranIn = into; let eyes = 0; run(40, watch); for (let k = 0; k < 8; k++) { run(5, watch); eyes = Math.max(eyes, C.peds.filter((p: any) => p.state === 'act' && (p.rk === 'saw' || p.rk === 'shot') && Math.hypot(p.x - at.x, p.z - at.z) < 60).length); }
+    const st = C.react.stats, wrong = [...toward.values()].filter((t) => t > 1.5).length;
+    report.after = { ran: ran.size, wrong, hid: st.hid, hidden12, corners: st.corners, shops: st.shops, into: ranIn, eyes, coming: coming.length, braked, bailed: st.bailed, says };
+    check(wrong <= Math.max(1, ran.size * 0.03), `reactions: ${wrong} of ${ran.size} ran toward the shots`);
+    check(jumps === 0, `reactions: ${jumps} people jumped from one place to another after shots`); check(st.hid >= 2 && hidden12 >= 3, `reactions: ${st.hid} got behind something, ${hidden12} still down 12 s after`); check(ranIn >= 1 && ranIn <= 4, `reactions: ${ranIn} ran into a shop`);
+    check(eyes >= 1, 'reactions: nobody came back to look within a minute and a half'); check(coming.length < 3 || braked >= coming.length * 0.6, `reactions: ${braked} of ${coming.length} cars coming toward the shots braked`);
   }
   { // a punch
     const { s, C, at, who, run, near } = await start(); s.emit({ type: 'punch', pedId: who.id, x: at.x, z: at.z, byPlayer: true });

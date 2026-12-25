@@ -355,7 +355,7 @@ export function makeVehicle(S: SimCore, kind: VehicleKind, vclass: VehicleClass,
     stopT: 0, waitT: 0, honkCd: S.rng.range(0, 4), greenWait: 0, force: false, pullT: 0, atLine: false, hailFrom: -1, laneWaitT: 0, slip: 0, pslip: 0, cop: null, owner: -1, kerb: 1, dest: null, ride: null, svcT: S.rng.range(10, 40), svcRole: '',
     x: 0, z: 0, yaw: 0, px: 0, pz: 0, pyaw: 0,
     offDuty: false, fare: kind === 'cab' && S.rng.chance(0.5), fareT: S.rng.range(30, 160), hail: null, stopAt: -1, stopLink: -1, stopKind: '',
-    dpDone: kind !== 'truck' || !S.rng.chance(0.45), dvDone: false, busServed: -1, blockedBy: '', why: '', edgeD: 0, edgeT: -1, lodN: 0, lodT: 0, chase: undefined, scaredT: 0, _chain: undefined, // (every field up front: one shape)
+    dpDone: kind !== 'truck' || !S.rng.chance(0.45), dvDone: false, busServed: -1, blockedBy: '', why: '', edgeD: 0, edgeT: -1, lodN: 0, lodT: 0, chase: undefined, scaredT: 0, jink: 0, jinkT: 0, _chain: undefined, // (every field up front: one shape)
   };
   if (vclass === 'ice_cream') v.v0f = 0.5;
   chooseRoute(S, v);
@@ -681,6 +681,7 @@ export function lookAhead(S: SimCore, v: Vehicle, out: Obs) {
       if (slowAhead && (gutter || !S.parked?.occupied(v.link, v.s - v.len, len, gl > 0 ? 1 : -1))) v.latTarget = gl; // the gutter must be clear of parked cars to the end of the block
     } else if (L.kind !== LinkKind.Lane) v.latTarget = L.turn === Turn.Straight && v.s < v.len / 2 + 2 ? v.lat : 0; // straight on: keep the gutter line until the rear is past the queue head's nose
   } else if (passing < 0) v.latTarget = passing;
+  else if (v.jink && v.state === 'drive') { if (v.jinkT! > S.t && L.kind === LinkKind.Lane) v.latTarget = v.jink * Math.max(0, L.width / 2 - v.wid / 2 - 0.15); else { v.jink = 0; v.latTarget = 0; } }
   else if (v.state === 'drive' && v.latTarget < 0) v.latTarget = 0;
   if (passSlow < Infinity && v.v > passSlow) consider(out, Math.max(4, v.v * 2), passSlow, 'passing');
   // while blending out of a lane, its vehicles ahead still matter

@@ -22,6 +22,8 @@ import type { SimCore, Ped } from './state';
 import { hiddenSpawn, SPOT_FURNITURE } from './state';
 import { despawnPed, inCut, spawnPedNear } from './peds';
 
+/** and where none ever sets up: the first ground the player stands on (a cart stood between Teddy and Mayhew in the first picture of the game) */
+export const CLEAR: readonly { x: number; z: number; r: number }[] = [{ x: -2, z: -20, r: 9 }];
 /** vendors that are always at one place (oversight's Madison Square slice): nearest spot of that kind within r m */
 const PINS: { x: number; z: number; r: number; spot: SpotKind; kind: VendorKind }[] = [
   { x: -347, z: -1244, r: 6, spot: SpotKind.Storefront, kind: 'hot_dog' }, // W 38th & 6th, NW corner (gameplay: side_hat_wind's hat lands on it)
@@ -136,6 +138,7 @@ export class Vendors {
     // pinned (the Madison Square slice): the newsstand at the 23rd St BMT stairs by Broadway, every day
     this.pinned(spot);
     if (this.pins!.has(spot)) { this.plan.set(spot, this.pins!.get(spot)!); return this.pins!.get(spot)!; }
+    if (CLEAR.some((c) => hyp(sp.x - c.x, sp.z - c.z) < c.r)) { this.plan.set(spot, null); return null; }
     const r = (hash(spot * 31 + day, 977) % 100000) / 100000;
     let acc = 0;
     for (const k of KIND_LIST) {

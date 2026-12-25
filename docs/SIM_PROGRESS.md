@@ -2990,3 +2990,23 @@ people stand up, back away, some join in. Ours has the stand-back and the one wh
   one once it is over. Event `pedGreets` with `who: staff | guest`. Homes, hospitals and the station house have none that fit: gasps and shouts there.
 - **The sunset down the street, July 11 to 15, 20:05 to 20:26 with a clear sky:** up to nine passers-by stop and look west, one after another.
 - **Vs GTA V / VI / RDR2:** GTA's stands are furniture; ours sell. RDR2's shopkeepers know you and say so; ours don't yet.
+
+### After a shot, two officers to a car, and room at the corners (25 Dec, afternoon)
+
+- **After a shot people run away from it.** At 23rd St 19 of 83 used to run toward the sound; now none or one of 70 to 150 at four places (a
+  driver who has to cross the street). They look for cover: behind parked cars, in doorways, up to three into shops, up to seven stop round the
+  corner and look back. They come out again after a while, the bold ones to stare. Narrative's `barks.shot_street` lines: run, hide, return.
+- **Drivers react:** they brake hard and stay, swerve, or put their foot down. One gets out, runs, and comes back for the car when it is quiet. Two
+  drivers arguing over a dent drop it and run too. Event `driverReacts` {vehicle, act: duck | bail, seconds, x, z, speed}, `carDoor` for the one who gets out.
+- **One police version with gameplay** (their 4a7e1f99a): they decide who gets out, `spawnPolice` at the door of a car that has pulled in lets one of its
+  two men out, `despawnPolice` sends him back to it. The one on the road's side goes round the hood; through a row of parked cars they take the
+  nearest gap. Orders for a car whose men are out are carried out once they are back in. Nobody vanishes in sight. Our patch to gameplay's code is gone.
+  Checked on seven seeds; on the joined code gameplay's own test passes 18 of 19, and the 19th fails because the officer at 23rd St makes the arrest
+  himself after 12 s, before anyone is sent. In the car chase bench 8 of 16 get away. Not measured: by number of stars, and on foot.
+- **People waiting for the light stand 0.97 m apart at the median (0.80 before)**, and they look at everybody at the corner, not only those on their
+  own sidewalk. Who goes by passes behind them along the buildings: at 0.84 m/s (0.71), and 37% come within a meter of someone waiting (47%). Six
+  places, noon and 17:30, one seed. Crowd's count of knots hardly moved (27% of people, 28 before), since it also counts people a meter apart.
+- **In the test:** `reactions.ts` now checks that nobody runs toward a shot, that some hide, some look back and the cars brake. Its "the block empties" count
+  leaves out those hiding, because some are meant to stay.
+- **Vs GTA V / VI / RDR2:** GTA V's crowd screams and runs, its drivers floor it or leave the car. Ours do that and also hide, look back and return. Theirs is far
+  better acted: more voices, more falls and stumbles, and we have only seen ours in a rough film of an earlier state.
