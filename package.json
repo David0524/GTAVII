@@ -20,7 +20,7 @@
     "audio:stems": "tsx tools/audio/stems.ts",
     "postbuild": "tsx tools/audio/ship-voices.ts",
     "audio:voices": "tsx tools/audio/voices.ts",
-    "audio:voices:build": "tsx tools/audio/voices.ts --soft",
+    "audio:voices:build": "(tsx tools/audio/voice-pack.ts fetch || true) && tsx tools/audio/voices.ts --soft",
     "test": "node --import tsx --test tests/*.test.ts",
     "test:viewport": "vite build && tsx tools/tests/viewport.ts",
     "test:load": "vite build && tsx tools/tests/loadtime.ts",

@@ -595,7 +595,14 @@ const banksOld: Record<string, { onset: number; dur: number; offs: Record<string
 const banks: Record<string, { opus: string; aac: string; dur: number; onset: number; lines: number; bytesOpus: number; bytesAac: number }> = {};
 const bankCache: typeof banksOld = {};
 {
-  const fam = new Map<string, Job[]>(); for (const j of jobs.values()) if (files[j.key]) { const f = familyOf(j); if (!fam.has(f)) fam.set(f, []); fam.get(f)!.push(j); }
+  // The published package (tools/audio/voice-pack.ts) stays as it is: its banks are kept, lines the script has dropped included, and what is new goes into
+  // banks of its own, so a later package is small.
+  const PACK = `tools/audio/voice-pack/${ENGINE}.json`, base: string[] = existsSync(PACK) && !args.includes('--repack') ? JSON.parse(readFileSync(PACK, 'utf8')).banks : [], held = new Set<string>(); let kept = 0;
+  for (const name of base) { const meta = banksOld[name], webm = join(OUT, `${name}.webm`), m4a = join(OUT, `${name}.m4a`); if (!meta || !existsSync(webm) || !existsSync(m4a)) { console.warn(`[audio:voices] ${name} of the package is not here: its lines are packed again`); continue; }
+    bankCache[name] = meta; kept++; banks[name] = { opus: `${OUT.replace(/^public\//, '')}/${name}.webm`, aac: `${OUT.replace(/^public\//, '')}/${name}.m4a`, dur: meta.dur, onset: meta.onset, lines: Object.keys(meta.offs).length, bytesOpus: statSync(webm).size, bytesAac: statSync(m4a).size };
+    for (const [k, [off, d]] of Object.entries(meta.offs)) if (files[k] && !held.has(k)) { held.add(k); files[k].bank = name; files[k].off = off; files[k].dur = d; } }
+  if (kept) console.log(`${kept} banks kept as published`);
+  const fam = new Map<string, Job[]>(); for (const j of jobs.values()) if (files[j.key] && !held.has(j.key)) { const f = kept ? 'add' : familyOf(j); if (!fam.has(f)) fam.set(f, []); fam.get(f)!.push(j); }
   const plan: { id: string; jobs: Job[] }[] = [];
   for (const [f, js] of [...fam].sort((a, b) => a[0].localeCompare(b[0]))) {
     // Dispatch: one register (Central/car x calm/urgent) per run of banks, its most-used fragments first, so a call (one
@@ -638,7 +645,7 @@ const bankCache: typeof banksOld = {};
 }
 // Publish: only the banks and the manifest; drop per-line files and banks no line refers to any more.
 { const keep = new Set(Object.keys(banks).flatMap((n) => [`${n}.webm`, `${n}.m4a`]));
-  for (const f of readdirSync(OUT)) if (f !== 'manifest.json' && !keep.has(f)) rmSync(join(OUT, f));
+  for (const f of readdirSync(OUT)) if (f !== 'manifest.json' && f !== 'lips.json' && !keep.has(f)) rmSync(join(OUT, f));
   for (const f of readdirSync(CACHE)) { const key = f.replace(/\.(webm|m4a|flac|json)$/, ''); if (f !== 'index.json' && f !== 'banks.json' && f !== 'texts.json' && (!files[key] || !/\.(flac|json)$/.test(f))) rmSync(join(CACHE, f)); } }
 writeFileSync(cacheIndex, JSON.stringify({ files }));
 writeFileSync(join(CACHE, 'texts.json'), JSON.stringify(Object.fromEntries([...jobs.values()].filter((j) => files[j.key]).map((j) => [j.key, j.text])))); // tests (kokoro-check pauses)
