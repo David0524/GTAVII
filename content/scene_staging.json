@@ -1505,7 +1505,7 @@
         }
       ],
       "placeNotEntered": true,
-      "watch": 16,
+      "watch": 10,
       "car": {
         "vclass": "sedan",
         "model": "bancroft",
@@ -1730,7 +1730,7 @@
       "people": [
         {
           "who": "npc.chop_house_waiter",
-          "slot": "nick_guest",
+          "spot": "standing beside the booth",
           "pose": "stand",
           "faces": "player"
         }

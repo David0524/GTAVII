@@ -88,7 +88,7 @@ export function genVarelasCo(c: GenCtx) {
   k.marker('stash', vx1 - 0.4, 0, vz1 - 0.4, 'the unlisted rack at the back');
   k.marker('hide', vx0 + 0.4, 0, vz1 - 0.4, 'between the coat racks');
   // places for scenes only (M14, M15, M18): between the racks, inside the door on either side
-  k.slot('vault_racks', vx0 + (vx1 - vx0) * 0.31, 0, vz0 + 4.4, Math.PI); k.slot('vault_door', vx0 + 2.35, 0, vz0 + 1.9, -Math.PI / 2); k.slot('vault_door_second', vx0 + 0.45, 0, vz0 + 1.9, Math.PI / 2);
+  k.slot('vault_racks', vx0 + (vx1 - vx0) * 0.31, 0, vz0 + 3.4, Math.PI); k.slot('vault_door', vx0 + 2.35, 0, vz0 + 1.9, -Math.PI / 2); k.slot('vault_door_second', vx0 + 0.45, 0, vz0 + 1.9, Math.PI / 2);
   // compressor room, beside the vault
   const cx0 = vx1 + 0.15, cx1 = Math.min(ex - 1.2, cx0 + 3.0);
   if (cx1 - cx0 > 1.8) {

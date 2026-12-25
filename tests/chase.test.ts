@@ -135,3 +135,8 @@ test('the men who wait where he arrives stand eight metres off, on the sidewalk,
   assert.ok(Math.abs(d(offHim(p, { x: 0.3, z: 0 })) - 8) < 0.01); assert.deepEqual(offHim(p, { x: 0, z: 12 }), { x: 0, z: 12 }, 'far enough: as written');
   const q = offHim(p, { x: 3, z: 0 }, (_x, z) => (z > 4 ? { x: 1, z: 9 } : null)); assert.deepEqual(q, { x: 1, z: 9 }, 'the kerb on his side');
 });
+
+test('who stands about where they can see him is boxed in: soon by men at his elbow, later by a car across the street; who keeps moving is not', () => {
+  const o = { type: 'chase', target: 'npc.a', invert: true, vehicleAllowed: true, breakDistanceM: 120 }, run = (dist: number, step: number, seen = true) => { const c = plan(o); for (let t = 0; t < 60; t += 0.5) { const e = judgeChase(c, o as never, st({ distance: dist, visible: seen }), { x: t * step, z: 0 }, t, false); if (e) return [e, t]; } return null; };
+  assert.deepEqual(run(10, 0), ['caught', 8]); assert.deepEqual(run(40, 0), ['caught', 20]); assert.equal(run(40, 1), null); assert.equal(run(40, 0, false), null);
+});

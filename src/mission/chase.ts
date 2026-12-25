@@ -35,8 +35,8 @@ const TAIL_S = 75;
  *  rolls about on the spot has stopped by `rollS`, and one kept in sight by nobody's fault (a truck between them) is there after `hiddenS` */
 const TAIL_END = { stillS: 1.5, nearM: 12, rollS: 12, hiddenS: 25 } as const;
 
-/** to be boxed in: this near to them (m), in their sight, and no further than moveM from where he was s seconds ago */
-const BOXED = { m: 14, s: 8, moveM: 3 } as const;
+/** to be boxed in: this near to them (m), in their sight, and no further than moveM from where he was s seconds ago; a car sees him from farther off, and its men need `carS` to walk over */
+const BOXED = { m: 14, s: 8, moveM: 3, carS: 20 } as const;
 
 /** `after`: where the job goes next; `minds`: being noticed matters here. Null: nobody who could be on the street (a hat, a pigeon). */
 export function planChase(o: ChaseObjective, at: Pt, where: (ref?: string) => Pt | null, after: Pt | null, minds: boolean): Chase | null {
@@ -70,7 +70,7 @@ export function judgeChase(c: Chase, o: ChaseObjective, s: AgentState, player: P
     // boxed in: he stands about with them in sight and close by. A car at the kerb never comes nearer than eight or ten metres to a man on the sidewalk (M20: four
     // minutes beside Wurtz's sedan and nothing came of it)
     if (!c.me || Math.hypot(c.me.x - player.x, c.me.z - player.z) > BOXED.moveM) c.me = { x: player.x, z: player.z, t };
-    if (s.visible && s.distance <= BOXED.m && t - c.me.t >= BOXED.s) return 'caught';
+    if (s.visible && t - c.me.t >= (s.distance <= BOXED.m ? BOXED.s : c.spec.body === 'car' ? BOXED.carS : Infinity)) return 'caught';
     const r = chaseOutcome({ ...o, type: 'chase', invert: true, caughtDistanceM: o.caughtDistanceM ?? GRABBED_M } as never, { dist: s.distance, visible: s.visible, closeFor: s.closeS });
     return r === 'shook_them' ? 'done' : r === 'caught' ? 'caught' : null;
   }
