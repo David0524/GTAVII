@@ -24,6 +24,7 @@ import { facadeUniforms } from '../render/FacadeMaterial';
 import { exactMinutes, sunPosition, worldClock } from './Clock';
 import { compassToWorld } from './Atmosphere';
 import { powerAt } from './PowerGrid';
+import { frameUniform } from '../render/frameUniform';
 import { casterMaterial, mergeCasters, mergePositions, solidCaster } from '../render/shadowCaster';
 import * as LAYERS from '../render/warmup';
 import type { HeroCut, Rect } from './heroCut';
@@ -38,6 +39,7 @@ const { SHADOW_ONLY_LAYER } = LAYERS;
 const NEAR_LAYER = (LAYERS as Record<string, unknown>).SHADOW_NEAR_LAYER as number | undefined, FAR_LAYER = (LAYERS as Record<string, unknown>).SHADOW_FAR_LAYER as number | undefined;
 export interface HeroHost {
   lod: 0 | 1 | 2;
+  /** does the tier draw shadows? false: no shadow stand-ins are built (Low) */ shadows?: boolean;
   /** the tier's KTX2 picker (render/Textures) */
   loadTexture(base: string): Promise<THREE.Texture>;
   /** the street-lamp field for exteriors' materials (the prop material's emissive: vertexColor · E / pi) and the lights-on wave */
@@ -86,9 +88,9 @@ const MERGE = typeof location === 'undefined' || !new URLSearchParams(location.s
 /** m from the camera to a hero's footprint box: Ultra's LOD0 shows under ON, goes back to LOD1 over OFF, is freed over DROP */
 const VIEWBOX = new THREE.Box3(), LO = new THREE.Vector3(), HI = new THREE.Vector3();
 /** toward the sun, for the shadow in the windows' reveals */
-const SUN = THREE.TSL.uniform(new THREE.Vector3(0, 1, 0));
+const SUN = frameUniform(new THREE.Vector3(0, 1, 0));
 /** the Met Life lantern's glow now */
-const TOWER = THREE.TSL.uniform(LOW_GLOW), SIGNAL = new TowerSignal();
+const TOWER = frameUniform(LOW_GLOW), SIGNAL = new TowerSignal();
 /** each frame: the game clock (minutes) and the real seconds passed, 0 while time stands still */
 export const updateTower = (minutes: number, dt: number) => { TOWER.value = SIGNAL.update(minutes, dt); };
 const NEAR_ON = (typeof location !== 'undefined' && +(new URLSearchParams(location.search).get('heronear') ?? 0)) || 26, NEAR_OFF = NEAR_ON + 6, NEAR_DROP = 90; // (?heronear=35 to compare)
@@ -290,7 +292,7 @@ export class ExteriorHeroes {
       h.nearShown = !!h.nearReady && h.group.visible && d < (h.nearShown ? NEAR_OFF : NEAR_ON);
     }
   }
-  private post(id: string, lod: 0 | 1 | 2, detail = false) { this.worker.postMessage({ kind: 'hero', id, lod, detail, far: MERGE && !detail && lod < 2, mile: MERGE && !detail, cast: LIGHT_CAST && !detail, terrainUrl: new URL(`${this.host.base}terrain.bin`, location.href).href, seed: 7 } satisfies HeroJob); }
+  private post(id: string, lod: 0 | 1 | 2, detail = false) { this.worker.postMessage({ kind: 'hero', id, lod, detail, far: MERGE && !detail && lod < 2, mile: MERGE && !detail, cast: LIGHT_CAST && this.shade && !detail, terrainUrl: new URL(`${this.host.base}terrain.bin`, location.href).href, seed: 7 } satisfies HeroJob); }
   /** The next merged set waits here for the build budget: it is drawn, but held back until every part's program has linked. The set before
    *  it stands until then, and the heroes that come with it (`ids`) count as installed only then: their chunks keep the plain shell. */
   private settle() {
@@ -444,6 +446,8 @@ export class ExteriorHeroes {
   }
   /** The tier's kit LOD (Ultra 0, High/Medium 1, Low 2). */
   get lod() { return this.host.lod; }
+  /** does this tier draw shadows? Without them nothing is built to cast one */
+  private get shade() { return this.host.shadows !== false; }
   material(key: MatKey): Promise<THREE.Material> {
     let p = this.mats.get(key);
     if (!p) {
@@ -475,13 +479,13 @@ export class ExteriorHeroes {
       if (road) mesh.renderOrder = 2;
       else {
         // (transparent parts, neon glow and halos among them, cast nothing)
-        mesh.castShadow = !(mesh.material as THREE.Material).transparent && !NO_CAST.has(key);
+        mesh.castShadow = this.shade && !(mesh.material as THREE.Material).transparent && !NO_CAST.has(key);
         if (key === 'streak' || key === 'lettering') mesh.renderOrder = 3;
       }
       group.add(mesh);
     }
     if (!road && !casters) for (const o of group.children as THREE.Mesh[]) { if (solidCaster(o.material as THREE.Material)) o.castShadow = false; } // the per-hero casters cast
-    if (!road && casters) for (const c of mergeCasters(group.children as THREE.Mesh[], (g, m) => new THREE.Mesh(g, m), true)) { c.name = 'ext_caster'; group.add(c); }
+    if (!road && casters && this.shade) for (const c of mergeCasters(group.children as THREE.Mesh[], (g, m) => new THREE.Mesh(g, m), true)) { c.name = 'ext_caster'; group.add(c); }
     return group;
   }
 
@@ -537,7 +541,7 @@ export class ExteriorHeroes {
     }
     h.building = false;
     if (h.gone) { this.heroes.delete(r.id); return; } // its chunks left while it was building
-    const light = r.cast && this.casters(`exteriors_${r.id}`, r.cast), group = light ? light.group : await this.meshes(`exteriors_${r.id}`, r.arrays, false); h.byPart = light?.byPart;
+    const light = r.cast && this.casters(`exteriors_${r.id}`, r.cast), group = light ? light.group : this.merging && !this.shade ? new THREE.Group() : await this.meshes(`exteriors_${r.id}`, r.arrays, false); h.byPart = light?.byPart;
     if (h.gone || this.heroes.get(r.id) !== h) { group.traverse((o) => { if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).geometry.dispose(); }); return; }
     group.visible = !!this.host.shown && !MERGE; // update() shows it with its chunks' lod0
     if (this.host.shown) { h.pending = 0; if (!MERGE) group.traverse((o) => { o.frustumCulled = false; }); }
@@ -545,7 +549,7 @@ export class ExteriorHeroes {
       // only the shadow casters stay per hero (each culls on its own in the cascades)
       for (const o of [...group.children] as THREE.Mesh[]) if (o.name !== 'ext_caster') { group.remove(o); o.geometry.dispose(); }
       for (const [arr, far] of [[r.far, 1], [r.mile, 2]] as const) { // (?heroshadow=full) a far hero casts from what it draws
-        if (!arr || r.cast) continue;
+        if (!arr || r.cast || !this.shade) continue;
         const g2 = await this.meshes('far', Object.fromEntries(Object.entries(arr).map(([k, a]) => [k, { ...a }])) as typeof r.far & object, false);
         for (const o of [...g2.children] as THREE.Mesh[]) if (o.name === 'ext_caster') { o.userData.far = far; o.visible = false; group.add(o); } else o.geometry.dispose();
         if (h.gone || this.heroes.get(r.id) !== h) { this.free(group); return; }
