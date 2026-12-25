@@ -31,6 +31,18 @@
       "speaker": "char.delphine_moore",
       "emotion": "dry",
       "text": "Nobody trusts the shoebox. That's why it works."
+    },
+    {
+      "id": "l6",
+      "speaker": "char.claudette_bijou",
+      "emotion": "curious",
+      "text": "And what do you want, Delphine? When it's your turn?"
+    },
+    {
+      "id": "l7",
+      "speaker": "char.delphine_moore",
+      "emotion": "quiet",
+      "text": "A room with our name on the lease. A door that locks from our side."
     }
   ]
 }

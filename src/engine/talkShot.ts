@@ -6,11 +6,18 @@
  */
 import type { Ray } from './sceneFrame';
 interface P { x: number; y: number; z: number }
-export interface Talker extends P { /** his eyes above his feet (m): 1.6 standing, about 1.15 on a chair */ head: number; /** the way he faces, (sin, cos); not known: towards the other */ yaw?: number }
+export interface Talker extends P { /** his eyes above his feet (m): 1.6 standing, about 1.15 on a chair */ head: number; /** the way he faces, (sin, cos); not known: towards the other */ yaw?: number; /** no person but a telephone: whoever talks into it has his face in its hood, so he may be seen from the side */ phone?: boolean }
 export interface Shot { eye: P; at: P; fov: number; over: boolean; /** +1, -1: the side of the line from speaker to listener it stands on, seen from above, for the LISTENER's next shot the other sign */ side: 1 | -1; /** people who have to be out of the way for it */ hide: number[] }
 export const NEAR = 1.35, FAR = 3.3;
+/** Whom he speaks to is far off (`FAR_OFF` m) and behind him: somebody who overhears or watches. From there the picture is his back (M9: Delphine 14 m behind
+ *  Lonnie and Teddy). So the shot is made as if he spoke to somebody two steps before him; null: the listener will do. */
+export function ahead(s: Talker, l: Talker): Talker | null {
+  const dx = l.x - s.x, dz = l.z - s.z, D = Math.hypot(dx, dz); if (s.yaw === undefined || D < FAR_OFF || (dx * Math.sin(s.yaw) + dz * Math.cos(s.yaw)) / D > 0.35) return null;
+  return { x: s.x + Math.sin(s.yaw) * 1.8, y: s.y, z: s.z + Math.cos(s.yaw) * 1.8, head: 1.6 };
+}
+const FAR_OFF = 7;
 /** how far a face may be turned from the lens and still be a face (rad) */
-const TURN = 1.25;
+const TURN = 1.25, PROFILE = 1.95;
 const LENS = 0.22;
 /** eyes lower than this above the floor: on a chair (m) */
 const SITS = 1.36;
@@ -20,8 +27,8 @@ const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 function toLine(q: P, a: P, b: P) { const dx = b.x - a.x, dz = b.z - a.z, t = Math.max(0, Math.min(1, ((q.x - a.x) * dx + (q.z - a.z) * dz) / (dx * dx + dz * dz || 1))); return { d: Math.hypot(q.x - a.x - dx * t, q.z - a.z - dz * t), t }; }
 
 /** is his face to be seen from `eye`: near enough, turned to it, and nothing solid before the eyes, the mouth and both cheeks */
-export function faceSeen(ray: Ray, s: Talker, eye: P, facing: number): boolean {
-  const hy = s.y + s.head, dx = eye.x - s.x, dz = eye.z - s.z, D = Math.hypot(dx, dz); if (D < NEAR || D > FAR || Math.abs(wrap(Math.atan2(dx, dz) - facing)) > TURN) return false;
+export function faceSeen(ray: Ray, s: Talker, eye: P, facing: number, turn = TURN): boolean {
+  const hy = s.y + s.head, dx = eye.x - s.x, dz = eye.z - s.z, D = Math.hypot(dx, dz); if (D < NEAR || D > FAR || Math.abs(wrap(Math.atan2(dx, dz) - facing)) > turn) return false;
   const ux = dx / D, uz = dz / D; // from in front of the face to the lens: his own nose, hat and chair back are not in the way
   return [[0, 0], [0.09, 0], [-0.09, 0], [0, -0.14]].every(([o, h]) => { const x = s.x + ux * 0.16 - uz * o, z = s.z + uz * 0.16 + ux * o, y = hy + h, vx = eye.x - x, vy = eye.y - y, vz = eye.z - z, L = Math.hypot(vx, vy, vz); return ray(x, y, z, vx / L, vy / L, vz / L, L) === null; });
 }
@@ -50,11 +57,12 @@ export function talkShot(ray: Ray, s: Talker, l: Talker, side: 1 | -1, crowd: re
     // him alone: from beside the line to the other, or straight on to the way he faces
     for (const base of [Math.atan2(ux, uz), facing]) for (const [a, r] of [[0.5, 1.9], [0.5, 1.6], [0.8, 1.8], [0.25, 1.8], [0.8, 1.45], [0.5, 2.5], [1.1, 1.7], ...(tall >= 0.25 ? [[1.1, 2.7], [1.1, 2.45], [0.8, 2.7]] : [])]) { const y = base + a * sg; cand.push({ q: { x: s.x + Math.sin(y) * r, y: Math.max(s.y + s.head + 0.02, down), z: s.z + Math.cos(y) * r }, over: false, side: sg, cost: turned + 0.9 + (cut({ x: s.x + Math.sin(y) * r, y: s.y + s.head, z: s.z + Math.cos(y) * r }) ? 0.7 : 0) + Math.abs(a - 0.5) * 0.4 + Math.abs(r - 1.9) * 0.3 + (base === facing ? 0.05 : 0) }); }
   }
+  if (l.phone) for (const sg of [side, -side as 1 | -1]) for (const [a, r] of [[1.35, 1.9], [1.35, 1.6], [1.6, 1.9], [1.6, 1.6], [1.85, 1.9], [1.6, 2.5], [1.85, 1.6]]) cand.push({ q: { x: s.x + Math.sin(facing + a * sg) * r, y: s.y + s.head + 0.02, z: s.z + Math.cos(facing + a * sg) * r }, over: false, side: sg, cost: (sg === side ? 2.2 : 2.4) + a * 0.4 + Math.abs(r - 1.9) * 0.3 });
   cand.sort((a, b) => a.cost - b.cost); let best: Shot | null = null, bc = 1e9; const face = { x: s.x, y: s.y + s.head, z: s.z };
   for (const c of cand) {
     if (c.cost >= bc) break; const own = crowd.filter((q) => q.id < 0), others = crowd.filter((q) => q.id >= 0);
     const blocks = (q: P & { head?: number }, r: number) => inTheWay(q, c.q, s, r);
-    if (own.some((q) => blocks(q, 0.34)) || ((!c.over || tall >= 0.25) && blocks(l, 0.3)) || !room(ray, c.q) || !faceSeen(ray, s, c.q, facing)) continue;
+    if (own.some((q) => blocks(q, 0.34)) || ((!c.over || tall >= 0.25) && blocks(l, 0.3)) || !room(ray, c.q) || !faceSeen(ray, s, c.q, facing, l.phone ? PROFILE : TURN)) continue;
     const hide = others.filter((q) => blocks(q, 0.42) || Math.hypot(q.x - c.q.x, q.z - c.q.z) < 0.6).map((q) => q.id), cost = c.cost + hide.length * 0.35; if (cost >= bc) continue;
     bc = cost; const d = Math.hypot(c.q.x - s.x, c.q.z - s.z), a = c.over ? 0.1 : 0.04; // a hand's breadth towards the other: he looks into the picture
     best = { eye: c.q, at: { x: s.x + ux * a * d, y: face.y - (c.over ? 0.1 : 0.08), z: s.z + uz * a * d }, fov: c.over ? 40 : 36, over: c.over, side: c.side, hide };

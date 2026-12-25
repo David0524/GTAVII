@@ -431,6 +431,8 @@ export class AudioSystem {
     if (!this.dialogue) return; const buf = this.voiceLib ? await this.voiceLib.get(speaker, o.emotion, text, 0.8) : null;
     this.dialogue.system.bark(text, at, speaker, o.subtitle ?? true, o.emotion ?? 'neutral', buf);
   }
+  /** whoever is speaking stops: the player has been carried off, and the scene of it with him */
+  hushLines() { this.dialogue?.system.cut(); }
   attachVehicle(v: AttachedVehicle, profile: string): () => void { return this.vehicles.attach(v, profile); }
 
   /**

@@ -17,7 +17,7 @@ import type { UiHost, CustodyOption, CustodyRelease } from '../../shared/uiHost'
 import type { UiEvents } from '../../shared/uiEvents';
 import { Modal } from './Modal';
 import type { NavItem } from '../MenuNav';
-import { esc, money } from '../util';
+import { esc, money, gameTime, campaignMinutes } from '../util';
 import { itemName } from '../itemName';
 import { handedOff } from '../hud/MissionCard';
 
@@ -152,6 +152,8 @@ export class ReelCard extends Modal {
     host.on('inventory', () => remember(host));
   }
 
+  /** the first line: how long it took, and what day and hour it is now (the next job may be over for tonight) */
+  private when(hours: number) { const c = this.host.clock(); return `${later(hours, c.minutes)} ${gameTime(campaignMinutes(c.date, c.minutes))}`; }
   private hospital(e: UiEvents['wasted']) {
     const rows: [string, string][] = [['Bill', usd(e.bill)], ['Paid from your pockets', usd(e.paid)]];
     if (e.writtenOff > 0) rows.push(['Written off by the hospital', usd(e.writtenOff)]);
@@ -160,7 +162,7 @@ export class ReelCard extends Modal {
     if (e.ammoLost?.length) rows.push(['Loose rounds gone', takenList(e.ammoLost)]);
     const job = jobJustFailed();
     const w = cardWords('hospital', { hospital: e.hospital.name, bill: e.paid ? usd(e.paid) : 0, debt: e.debt ? usd(e.debtTotal ?? e.debt) : 0, lost: (e as { lostCash?: number }).lostCash ? usd((e as { lostCash?: number }).lostCash!) : 0, hours: e.hoursLost });
-    this.card('hospital', later(e.hoursLost, this.host.clock().minutes), w.head, w.sub ?? e.hospital.name, rows,
+    this.card('hospital', this.when(e.hoursLost), w.head, w.sub ?? e.hospital.name, rows,
       (e.checkpoint || job) && this.host.retryCheckpoint ? () => { window.dispatchEvent(new Event('t74-retry')); this.host.retryCheckpoint!(); } : null, job,
       justFailed()?.canSkip && this.host.skipObjective ? () => this.host.skipObjective!() : null);
   }
@@ -171,7 +173,7 @@ export class ReelCard extends Modal {
     rows.push(['Your things', e.propertyBack ? 'Returned' : 'Kept by the property clerk']);
     const w = cardWords('released', { precinct: e.at.name, fine: e.cents ? usd(e.cents) : 0 });
     const job = bookedJob; bookedJob = null;
-    this.card('released', later(e.hoursLost, this.host.clock().minutes), w.head, w.sub ? `${w.sub}. ${how}` : how, rows,
+    this.card('released', this.when(e.hoursLost), w.head, w.sub ? `${w.sub}. ${how}` : how, rows,
       job && this.host.retryCheckpoint ? () => { window.dispatchEvent(new Event('t74-retry')); this.host.retryCheckpoint!(); } : null, job);
   }
 

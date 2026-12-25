@@ -11,6 +11,7 @@ import { decodeIndex, type WireIndex } from '../../src/interiors/indexFormat';
 import { buildInterior } from '../../src/interiors/build';
 import { readChunk } from '../../src/shared/chunkFormat';
 import type { CutsFile } from '../../src/interiors/wallCuts';
+import { M8 } from '../../src/interiors/gen/heroes/ardenRoofs';
 import { SLICE, SLICE_OWN } from '../../src/interiors/slice';
 const ROOT = path.resolve(import.meta.dirname, '../..'), D = path.join(ROOT, 'public/data'), FILE = path.join(D, 'interiors/cuts.json');
 type Shell = { id: number; rings: number[][] };
@@ -43,6 +44,13 @@ for (const b of idx.buildings) for (const u of b.units) {
   }
   for (const [k, v] of found) { const id = k.split(':')[0]; (out.b[id] ??= []).push(v); say.push(`${u.id} (b${b.id}): wall of b${id}, ${Math.hypot(v[2] - v[0], v[3] - v[1]).toFixed(1)} m from ${v[0]}, ${v[1]} to ${v[2]}, ${v[3]}, y ${v[4]} to ${v[5]}${v[6] ? ', seen from outdoors' : ''}`); }
 }
+// M8, the roofs behind the Hotel Arden: the map's shells of the two buildings stand higher than the roofs one runs over, and one closes the shaft
+if (idx.buildings.some((b) => b.units.some((u) => u.id === 'interior.arden_roofs'))) for (const [id, roof] of [[522, M8.wingRoof], [1296, M8.lowRoof]] as const) { const b = idx.buildings.find((q) => q.id === id)!, own = chunk(b.i, b.j).find((q) => q.id === id)!, r = own.rings[0], n = r.length / 2, south = M8.back + 0.1, E = M8.wing[0];
+  const add = (x0: number, z0: number, x1: number, z1: number, y0: number) => { if (Math.hypot(x1 - x0, z1 - z0) > 0.1) { (out.b[id] ??= []).push([r2(x0), r2(z0), r2(x1), r2(z1), r2(y0), 120, ''] as CutsFile['b'][string][number]); say.push(`m8 (b${id})`); } };
+  for (let k = 0; k < n; k++) { const m = (k + 1) % n, x0 = r[2 * k], z0 = r[2 * k + 1], x1 = r[2 * m], z1 = r[2 * m + 1], hi = Math.max(z0, z1); if (id === 1296 && Math.min(z0, z1) > south - 0.3) continue; const t = hi > south && Math.abs(z1 - z0) > 1 ? (south - z0) / (z1 - z0) : NaN, a = t === t && z0 > z1 ? [x0 + (x1 - x0) * t, south] : [x0, z0], e = t === t && z1 > z0 ? [x0 + (x1 - x0) * t, south] : [x1, z1];
+    if (id === 522 && Math.max(x0, x1) < E) { add(a[0], a[1], e[0], e[1], -20); continue; }   // the old west wall stands in the shaft
+    if (id === 522 && Math.min(x0, x1) < E - 0.2 && Math.abs(x1 - x0) > 1) { const q = (E - x0) / (x1 - x0), p: [number, number] = [E, z0 + (z1 - z0) * q]; if (x0 < x1) { add(x0, z0, ...p, -20); add(...p, x1, z1, roof + 0.05); } else { add(...p, x1, z1, -20); add(x0, z0, ...p, roof + 0.05); } continue; }
+    add(a[0], a[1], e[0], e[1], roof + 0.05); } }
 // shops fitted to exteriors' fronts (liveBays.json): the front's plane is not always the old shell's, so where that wall, or a jog in it, crosses the
 // street door it gives way there (tools/interiors/doorsOpen.ts finds them; those doors may not move)
 for (const b of idx.buildings) for (const u of b.units) { if (!fitted.has(u.id)) continue; const own = chunk(b.i, b.j).find((q) => q.id === b.id); if (!own) continue; const h = u.door.w / 2 + 0.12, lo = [u.door.t - h, -0.35], hi = [u.door.t + h, 1.7];

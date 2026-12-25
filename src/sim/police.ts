@@ -457,7 +457,7 @@ export function freeLaneSpot(S: SimCore, x: number, z: number, rank?: (lane: num
 }
 
 // ------------------------------------------------------------------ API helpers (used by Simulation)
-export function spawnPolice(S: SimCore, opts: { kind: 'foot' | 'car'; x: number; z: number; precinct?: string; siren?: boolean; respondTo?: { x: number; z: number } }): { cop: CopState; agentId: number } | null {
+export function spawnPolice(S: SimCore, opts: { kind: 'foot' | 'car'; ped?: number; x: number; z: number; precinct?: string; siren?: boolean; respondTo?: { x: number; z: number } }): { cop: CopState; agentId: number } | null {
   const c: CopState = { id: 0, kind: opts.kind, precinct: opts.precinct ?? '', mode: 'idle', x: opts.x, z: opts.z, cx: opts.x, cz: opts.z, radius: 0, yaw: 0, target: null,
     urgent: false, siren: !!opts.siren, maxSpeed: opts.kind === 'car' ? 20 : 4, route: [], arrived: false, stuckT: 0, blockIds: 0 };
   if (opts.kind === 'car') {
@@ -471,6 +471,10 @@ export function spawnPolice(S: SimCore, opts: { kind: 'foot' | 'car'; x: number;
   }
   const arch = S.reg.list.find((a) => a.def.id === 'npc.police_officer');
   if (!arch) return null;
+  if (opts.ped !== undefined) { // a cop who is already there (gameplay, 25 Dec: a beat cop a meter off watched a blow and walked on)
+    const b = S.peds.find((q) => q.id === opts.ped && q.alive && q.state !== 'dead' && q.state !== 'external'); if (!b) return null;
+    c.beat = true; c.id = b.id; if (b.cop2) { b.cop2.beat = true; return { cop: b.cop2, agentId: b.id }; } b.cop2 = c; b.cop = true; return { cop: c, agentId: b.id };
+  }
   const p = spawnPedNear(S, opts.x, opts.z, arch, 60);
   if (!p) return null;
   p.cop2 = c; p.cop = true; c.id = p.id;
@@ -497,16 +501,16 @@ export function setCopGoal(S: SimCore, c: CopState, agent: Vehicle | Ped, goal: 
   } else {
     const p = agent as Ped;
     const speedCap = c.maxSpeed;
-    if (goal.kind === 'pursue' || goal.kind === 'ram') setPedGoal(S, p, { kind: 'follow', target: goal.target, maxSpeed: Math.min(speedCap, 5), urgent: true });
+    if (goal.kind === 'pursue' || goal.kind === 'ram') setPedGoal(S, p, { kind: 'follow', target: goal.target, maxSpeed: Math.min(speedCap, 5), urgent: true, dash: true }); // (a cop on a call goes over in the first gap and shoulders through a crowd: one stood at the light for 40 s with his man across the street)
     else if (goal.kind === 'boxIn') setPedGoal(S, p, { kind: 'follow', target: goal.target, maxSpeed: Math.min(speedCap, 5), urgent: true });
-    else if (goal.kind === 'goto' || goal.kind === 'roadblock') setPedGoal(S, p, { kind: 'goto', x: goal.x, z: goal.z, speed: Math.min(speedCap, c.urgent ? 3.4 : 1.4), urgent: c.urgent });
+    else if (goal.kind === 'goto' || goal.kind === 'roadblock') setPedGoal(S, p, { kind: 'goto', x: goal.x, z: goal.z, speed: Math.min(speedCap, c.urgent ? 3.4 : 1.4), urgent: c.urgent, dash: c.urgent });
     else setPedGoal(S, p, null); // patrol/search pick points in policePedTick
   }
 }
 
 export function removePolice(S: SimCore, agent: Vehicle | Ped, car: boolean) {
   if (car) { const v = agent as Vehicle; clearRoadblock(S, v); despawnVehicle(S, v); }
-  else { const p = agent as Ped; p.cop2 = null; despawnPed(S, p); S.stats.despawnedP++; }
+  else { const p = agent as Ped, c = p.cop2; if (c?.beat) { if (p.regular) { c.mode = 'idle'; c.beat = false; } else p.cop2 = null; setPedGoal(S, p, null); return; } p.cop2 = null; despawnPed(S, p); S.stats.despawnedP++; }
 }
 
 /** Car-only goal setter (responders reuse police routing). */

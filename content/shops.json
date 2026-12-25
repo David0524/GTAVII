@@ -312,6 +312,94 @@
       "note": "Grindhouse markup: a dime over the street.",
       "keeper": "Earlene",
       "greeting": "Popcorn's fresh as Tuesday. The picture's older."
+    },
+    {
+      "id": "shop.any_newsstand",
+      "name": "Cigars & candy",
+      "for": [
+        "newsstand"
+      ],
+      "type": "newsstand",
+      "sells": [
+        "item.cigarettes",
+        "item.newspaper",
+        "cigar 25¢",
+        "candy bar 15¢",
+        "chewing gum 10¢",
+        "soda 20¢"
+      ],
+      "check": "generic/descriptive; low risk",
+      "keeper": "the counter",
+      "greeting": "You read it, you bought it. Gum's by the register."
+    },
+    {
+      "id": "shop.any_deli",
+      "name": "Delicatessen",
+      "for": [
+        "deli",
+        "bodega"
+      ],
+      "type": "deli",
+      "sells": [
+        "item.coffee",
+        "ham on a roll 95¢",
+        "soda 20¢",
+        "candy bar 15¢",
+        "item.beer",
+        "item.newspaper"
+      ],
+      "check": "generic/descriptive; low risk",
+      "keeper": "the counter",
+      "greeting": "Next. That's you. What'll it be?"
+    },
+    {
+      "id": "shop.any_liquor",
+      "name": "Wines & liquors",
+      "for": [
+        "liquor"
+      ],
+      "type": "liquor",
+      "sells": [
+        "bottle of rye $4.50",
+        "bottle of wine $2.50",
+        "item.ice"
+      ],
+      "check": "generic/descriptive; low risk",
+      "keeper": "the counter",
+      "greeting": "Bag's a nickel. The advice about the wine is free: don't."
+    },
+    {
+      "id": "shop.any_diner",
+      "name": "Lunch counter",
+      "for": [
+        "diner",
+        "coffee_shop"
+      ],
+      "type": "diner",
+      "sells": [
+        "item.coffee",
+        "item.pie",
+        "item.diner_meal"
+      ],
+      "check": "generic/descriptive; low risk",
+      "keeper": "the counter",
+      "greeting": "Counter or booth, it's the same eggs."
+    },
+    {
+      "id": "shop.any_bar",
+      "name": "Bar",
+      "for": [
+        "bar"
+      ],
+      "type": "bar",
+      "sells": [
+        "item.beer",
+        "item.whiskey",
+        "highball $1.25"
+      ],
+      "check": "generic/descriptive; low risk",
+      "keeper": "the counter",
+      "greeting": "First one you pay for. So's the second."
     }
   ]
 }

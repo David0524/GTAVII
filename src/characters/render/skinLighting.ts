@@ -35,7 +35,7 @@ export const skinMRT = { enabled: false };
 import { outdoors, roomIndirect, roomKey } from './roomLight';
 type N = any;
 /** ?roomlight: skin takes a room's own light (roomLight.ts); off until interiors' lightAt answers in the game */
-const ROOM_LIGHT = typeof location !== 'undefined' && location.search.includes('roomlight');
+const ROOM_LIGHT = false;   // roomPeople.ts wraps every lit material, this one too; with both on, each took the other's key away and faces went flat
 
 class SkinLightingModel extends (THREE as any).PhysicalLightingModel {
   // the sky fill's sheen on skin: with no environment map (night streets, the close-up set) skin gets no indirect specular

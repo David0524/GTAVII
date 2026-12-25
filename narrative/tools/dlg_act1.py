@@ -156,7 +156,9 @@ S("dlg.m06_claudette", "M6 o3. Hotel Pennsylvania staff entrance, W 33rd St. Cla
   (D, "warm", "Ninety-eight. Tina's good for the two. Count it. I'd be insulted if you didn't."),
   (CLA, "formal", "I send forty dollars home each week. The club is how I keep the other ten."),
   (CLA, "formal", "Delphine, I trust your head. I don't trust your shoebox."),
-  (D, "dry", "Nobody trusts the shoebox. That's why it works."))
+  (D, "dry", "Nobody trusts the shoebox. That's why it works."),
+  (CLA, "curious", "And what do you want, Delphine? When it's your turn?"),
+  (D, "quiet", "A room with our name on the lease. A door that locks from our side."))
 S("dlg.m06_the_tax", "M6 o5. 8th Ave & W 38th St. Brannock's car at the curb, Lonnie leaning on it.",
   (LON, "smooth", "Del, baby. Sunday best. Jimmy wants a word about the new rates."),
   (BRA, "flat", "Tax is due, sweetheart. City's broke, didn't you hear?"),
@@ -315,7 +317,8 @@ S("dlg.m04_brawl_after", "M4 o5c. The Carriers' men are gone. Baek is down among
 S("dlg.m06_after_fight", "M6 o5c. W 38th St. Lonnie's boys are on the pavement. Delphine counts the envelope.",
   (D, "breathless", "Rule three: when they see you, you're already gone. Three and a half: unless they grab."),
   (TIN, "awed", "Del. You cut his sleeve off. His whole sleeve."),
-  (D, "brisk", "Four-fifty, still here. My whole week, after his fifty. Walk me back, Tina."))
+  {"id": "l2b", "speaker": D, "emotion": "cold", "text": "Fifty off each of us, every week. That's our room, Tina, going into his pocket."},
+  {"id": "l3", "speaker": D, "emotion": "brisk", "text": "Four-fifty, still here. My whole week, after his fifty. Walk me back, Tina."})
 S("dlg.m07_revolver", "M7 o8. The Shamrock Rail, after the yes. Mayhew slides a paper bag along the bar.",
   (MAY, "low", "Your old service piece. I kept it when they took your shield. Kept it oiled."),
   (T, "cold", "I gave that up, Carl."),
@@ -351,7 +354,9 @@ S("dlg.m08_tina", "M8 o0. Outside the Arden, night. Tina, the bruise showing und
   (TIN, "low", "It wasn't the door, Del. I told Brannock fifty was too much. He disagreed."),
   (D, "cold", "Thank you, honey. That's all I needed to hear."),
   (TIN, "scared", "You can't hit a cop."),
-  (D, "brisk", "No. But I can take his picture. He'll be at his car, getting paid."))
+  (D, "brisk", "No. But I can take his picture. He'll be at his car, getting paid."),
+  (TIN, "doubtful", "And then what? Who do you show it to?"),
+  (D, "cold", "Him, first. A man with something to lose keeps his hands in his pockets."))
 
 for s in SCRIPTS:
     (OUT / f"{s['id'].split('.', 1)[1]}.json").write_text(json.dumps(s, ensure_ascii=False, indent=2) + "\n")

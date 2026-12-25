@@ -153,7 +153,7 @@ export class MissionAgents {
     const i = this.list.findIndex((a) => a.spec.id === id); if (i < 0) return false;
     const a = this.list[i], S = this.S;
     if (how === 'hold') {
-      if (a.p) { this.release(a.p); if (!this.grounded(a, a.p)) setPedGoal(S, a.p, { kind: 'act', name: 'idle' }); }
+      if (a.p) { this.release(a.p); if (!this.grounded(a, a.p)) setPedGoal(S, a.p, { kind: 'act', name: 'idle' }); if (a.spec.role === 'quarry') this.turnToPlayer(a.p); }
       if (a.v) { a.v.cop!.pace = 0; a.v.cop!.flee = null; if (a.v.chase) a.v.chase.pace = 0; }
       a.held = true; return true;
     }
@@ -162,13 +162,15 @@ export class MissionAgents {
     if (a.v?.alive) { if (how === 'remove') despawnVehicle(S, a.v); else { a.v.cop = null; a.v.want = -1; endChase(a.v); } }
     return true;
   }
+  /** caught: he turns to who has him (M3: the fare owned up with his back to Teddy) */
+  private turnToPlayer(p: Ped) { const pl = this.S.actors.find((q) => q.kind === 'player'); if (pl) p.faceYaw = Math.atan2(-(pl.x - p.x), -(pl.z - p.z)); }
   /** Tackled (setGoal act 'tackled'): down, then up, then he stands where he fell. True while that's his business. */
   private grounded(a: Agent, p: Ped): boolean {
     if (p.state === 'act' && (p.actName === 'tackled' || p.actName === 'getUp')) {
       if (!a.down) { a.down = true; a.glance = 0; a.view.cornered = true; a.view.state = 'cornered'; this.say(a, 'tackled'); }
       return true;
     }
-    if (a.down && p.state !== 'act') setPedGoal(this.S, p, { kind: 'act', name: 'idle' });
+    if (a.down && p.state !== 'act') { setPedGoal(this.S, p, { kind: 'act', name: 'idle' }); this.turnToPlayer(p); }
     return a.down;
   }
   private release(p: Ped) { p.roadLeg = false; p.speed = 1.35; }

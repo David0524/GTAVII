@@ -7,6 +7,12 @@
       "speaker": "char.teddy_arce",
       "emotion": "inner",
       "text": "'Mercy's lunch counter. Twelve-thirty. Come alone. R.C.' I don't know any R.C."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.teddy_arce",
+      "emotion": "inner",
+      "text": "R.C. knows my door. Better I see a face over lunch than hear a knock at night."
     }
   ]
 }

@@ -15,11 +15,11 @@ export interface ChaseObjective {
   /** how it ends: 'tackle' (he must be brought down); else getting within reach is enough */ finish?: string;
   safeZones?: string[]; midCheckpoint?: { at?: string; [k: string]: unknown }; race?: { to?: string; onLose?: { setFlags?: string[] }; [k: string]: unknown };
 }
-export interface Chase { kind: ChaseKind; spec: AgentSpec; dest: Pt | null; safe: Pt[]; /** refuges he stood at when it began, until he has been away from them */ shut?: Pt[]; /** a tail: where he last moved, and when; and since when he has been where he was going */ last?: Pt & { t: number }; thereT?: number }
+export interface Chase { kind: ChaseKind; spec: AgentSpec; dest: Pt | null; safe: Pt[]; /** refuges he stood at when it began, until he has been away from them */ shut?: Pt[]; /** the one who is to shake them off: where he stood when, until he moves on */ me?: Pt & { t: number }; /** a tail: where he last moved, and when; and since when he has been where he was going */ last?: Pt & { t: number }; thereT?: number }
 
 /** how far off he starts (m), by kind: far enough not to be caught at once, near enough to be seen */
-// shake: he runs 5.4 m/s and the player 6; from 18 m he had one who read "Lose him" first after six seconds (M5 o8, mission play)
-const START = { catch: 12, tail: 18, shake: 28, shakeCar: 45, race: 12 } as const;
+// shake: 28 was six seconds to look round and set off, and M9 was lost twice on it. He runs 5.4 m/s and the player 6; from 18 m he had one who read "Lose him" first after six seconds (M5 o8, mission play)
+const START = { catch: 12, tail: 18, shake: 36, shakeCar: 45, race: 12 } as const;
 /** An escape on foot, how fast he runs by the job's difficulty (m/s). The player does 6 for the 5 to 9 s his wind lasts and 3.4 after that; one who ran
  *  5.4 without ever tiring had everybody within twenty seconds (tools/gameplay/escapeProbe.ts); 4.6 had one who weaves between parked cars (M5 run 9) */
 export const ESCAPE_RUN: Record<'easy' | 'normal' | 'hard', number> = { easy: 4.1, normal: 4.4, hard: 4.9 };
@@ -34,6 +34,9 @@ const TAIL_S = 75;
 /** a tail ends where he was going (14 m round it), once he has stood still this long in plain sight, or is this near. It does not hang on either: a car that
  *  rolls about on the spot has stopped by `rollS`, and one kept in sight by nobody's fault (a truck between them) is there after `hiddenS` */
 const TAIL_END = { stillS: 1.5, nearM: 12, rollS: 12, hiddenS: 25 } as const;
+
+/** to be boxed in: this near to them (m), in their sight, and no further than moveM from where he was s seconds ago */
+const BOXED = { m: 14, s: 8, moveM: 3 } as const;
 
 /** `after`: where the job goes next; `minds`: being noticed matters here. Null: nobody who could be on the street (a hat, a pigeon). */
 export function planChase(o: ChaseObjective, at: Pt, where: (ref?: string) => Pt | null, after: Pt | null, minds: boolean): Chase | null {
@@ -64,6 +67,10 @@ export function judgeChase(c: Chase, o: ChaseObjective, s: AgentState, player: P
     // where he already stood when it began is no refuge until he has been away from it: M5's escape was won the second it began, at the hotel's own door
     c.shut ??= c.safe.filter((p) => near(p, SHUT_M)); c.shut = c.shut.filter((p) => near(p, REOPEN_M));
     if (s.state === 'lost' || (o.seconds && t >= o.seconds) || (c.safe.some((p) => near(p, 14) && !c.shut!.includes(p)) && s.distance > GRABBED_M)) return 'done';
+    // boxed in: he stands about with them in sight and close by. A car at the kerb never comes nearer than eight or ten metres to a man on the sidewalk (M20: four
+    // minutes beside Wurtz's sedan and nothing came of it)
+    if (!c.me || Math.hypot(c.me.x - player.x, c.me.z - player.z) > BOXED.moveM) c.me = { x: player.x, z: player.z, t };
+    if (s.visible && s.distance <= BOXED.m && t - c.me.t >= BOXED.s) return 'caught';
     const r = chaseOutcome({ ...o, type: 'chase', invert: true, caughtDistanceM: o.caughtDistanceM ?? GRABBED_M } as never, { dist: s.distance, visible: s.visible, closeFor: s.closeS });
     return r === 'shook_them' ? 'done' : r === 'caught' ? 'caught' : null;
   }

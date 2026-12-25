@@ -1075,7 +1075,20 @@ body.benchp-on .t74-bench { display: none !important; } /* engine's developer st
 .t74-veil.card .vl-rule b { animation: vl-creep 90s cubic-bezier(.12, .62, .25, 1) .7s both; }
 @keyframes vl-creep { from { transform: scaleX(.04); } to { transform: scaleX(.92); } }
 .t74-veil .vl-rule i { position: relative; will-change: transform; }
-@media (prefers-reduced-motion: reduce) { .t74-veil.card .vl-rule b { animation: none; } }
+/* the clock on the card: its second hand sweeps, and the city's lines change every four seconds. Transform and opacity only, each on its own layer,
+   so they run while the page is blocked (owner: "8:15 pm" looked frozen) */
+.t74-veil .vl-clock { position: relative; width: max(76px, 11vh); aspect-ratio: 1; border-radius: 50%; margin: 6px 0 10px; box-shadow: inset 0 0 0 max(2px, .28vh) rgba(233,226,208,.72); }
+.t74-veil .vl-clock u { position: absolute; left: calc(50% - .5px); top: 9%; width: 1px; height: 41%; transform-origin: 50% 100%; background: linear-gradient(rgba(233,226,208,.55) 14%, transparent 14%); }
+.t74-veil .vl-clock u.q { left: calc(50% - 1px); width: 2px; background: linear-gradient(rgba(233,226,208,.9) 20%, transparent 20%); }
+.t74-veil .vl-clock i { position: absolute; left: 50%; bottom: 50%; transform-origin: 50% 100%; background: #e9e2d0; border-radius: 1px; }
+.t74-veil .vl-clock .h { width: 4px; margin-left: -2px; height: 25%; } .t74-veil .vl-clock .m { width: 3px; margin-left: -1.5px; height: 37%; }
+.t74-veil .vl-clock .s { width: 2px; margin-left: -1px; height: 41%; background: var(--gta-yellow, #f2c94c); will-change: transform; animation: vl-sweep 60s linear infinite; }
+@keyframes vl-sweep { to { transform: rotate(360deg); } }
+.t74-veil .vl-lines { position: relative; display: block; width: min(80vw, 520px); height: 1.6em; margin-top: 12px; font: 500 max(13px, 1.6vh) var(--f-ui); color: rgba(233,226,208,.62); }
+.t74-veil .vl-lines em { position: absolute; inset: 0; font-style: normal; opacity: 0; will-change: opacity; animation: vl-line 24s linear infinite; }
+@keyframes vl-line { 0% { opacity: 0; } 2% { opacity: 1; } 15% { opacity: 1; } 17% { opacity: 0; } 100% { opacity: 0; } }
+.t74-veil .vl-go { height: 1.4em; font: 600 max(13px, 1.6vh) var(--f-ui); opacity: 0; transition: opacity .4s; } .t74-veil .vl-go.on { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .t74-veil.card .vl-rule b { animation: none; } .t74-veil .vl-clock .s { animation-timing-function: steps(60); } }
 /* 15x pass: the minimap updates at 15 Hz (MiniMap.HZ) and the compositor tweens its layers between updates, so the main
    thread restyles it a quarter as often and the motion stays smooth. One update interval, linear: the next update lands
    as the tween ends. */
@@ -1115,8 +1128,10 @@ body.benchp-on .t74-bench { display: none !important; } /* engine's developer st
 
 /* a scene still loading after three seconds (CinematicPlayer.sign): where it is, and a rule that moves */
 .cine-wait { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px; color: #e9e2d0; font: 500 max(16px, 2.1vh) var(--f-ui); z-index: 3; animation: vl-in .5s ease-out both; }
-.cine-wait i { display: block; width: max(120px, 12vw); height: 2px; background: linear-gradient(90deg, transparent, #f2c94c, transparent) no-repeat -40% 0 / 40% 100%, rgba(233,226,208,.14); animation: cw-run 1.4s linear infinite; }
-@keyframes cw-run { to { background-position: 140% 0, 0 0; } }
+.cine-wait b { font-weight: 600; font-size: .8em; }
+.cine-wait i { position: relative; display: block; width: max(120px, 12vw); height: 2px; background: rgba(233,226,208,.14); overflow: hidden; }
+.cine-wait i::after { content: ''; position: absolute; inset: 0; width: 40%; background: linear-gradient(90deg, transparent, #f2c94c, transparent); will-change: transform; animation: cw-run 1.4s linear infinite; } /* a transform: it runs while the page is busy */
+@keyframes cw-run { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
 
 /* HELP, under System: the cards met, one under the other, like a page of house rules */
 .u-help ul { list-style: none; margin: 0; padding: 0 0 40px; max-width: 760px; }

@@ -23,7 +23,7 @@ export function ladderRuns(marks: readonly LadderMark[]): LadderRun[] {
   return out;
 }
 /** the ladder whose foot is within reach of him */
-export const ladderAt = (runs: readonly LadderRun[], p: { x: number; y: number; z: number }, r = 1) =>
+export const ladderAt = (runs: readonly LadderRun[], p: { x: number; y: number; z: number }, r = 1.25) =>
   runs.find((q) => Math.abs(q.pts[0][1] - p.y) < 0.7 && Math.hypot(q.pts[0][0] - p.x, q.pts[0][2] - p.z) < r) ?? null;
 
 /** the point `s` meters along the way */
