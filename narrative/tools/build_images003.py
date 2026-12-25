@@ -72,6 +72,7 @@ PLACE = {f"wall.{k}": f"{_W}{n}; {w}" for k, n, w in [("marlbrawl", 13, "W 35th 
 PLACE |= {f"poster.{k}": f"{_W}{n}; pasted in rows on hoardings and empty shops" for n, k in enumerate("operators_meeting rock soul ice block_party open_call horses psychic circus fight_blank".split(), 7)}
 PLACE |= {f"cover.{k}": f"{_N}{n}" for k, n in [("counter_stool", 8), ("gotham_nights", 0), ("cornice", 11), ("screen_whispers", 9)]}
 PLACE |= {"menu.la_perla": "La Perla de Cantón, 288 Eighth Ave, on the open counter", "menu.royal_placemat": "interior.royal_cafeteria, under the plates", "menu.diner_menu": "Penny Lantern Diner, 400-402 W 23rd St, inside the window beside the door; front not built yet"}
+PLACE |= {f"poster.{k}": f"public/textures/exteriors/signs/posters42.png column {n}, 1024x1536; frames at the doors of the {t}, W 42nd St (exteriors 4)" for n, (k, t) in enumerate([("hot_asphalt", "Ballyhoo"), ("switchyard", "Ballyhoo"), ("brass_fist", "Madrigal"), ("blood_moon", "Daphne")])}
 assert set(PLACE) <= {e["id"] for e in E}, set(PLACE) - {e["id"] for e in E}
 for e in E: e["usedBy"] = PLACE.get(e["id"], e["usedBy"])
 js = json.dumps({"_note": "Built by narrative/tools/build_images003.py. Release: Images003.", "entries": E}, ensure_ascii=False, indent=1) + "\n"
