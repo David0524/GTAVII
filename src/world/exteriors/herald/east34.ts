@@ -62,7 +62,7 @@ const n31 = (rows: number, n: number): Real => ({ out: 1.1, far: (i) => ({ c: [0
 
 /** No. 29 (lot 15): a tower one house wide: two dark lower floors, eight of light masonry with three windows, a dark two-storey top under a cornice */
 const X29 = -204.3, H29 = 45.7 - SH - 0.3, H25 = 19.8 - SH - 0.3, X23 = -188.8;
-const n29: Real = { shopH: SH, h: H29, out: 0.7, faces: [{ a: [-211.23, -923.79], b: [X29, -923.82] }, { a: [X29, -923.82], b: [X29, -951.4] }, { a: [-211.4, -951.4], b: [-211.23, -923.79] }], lots: [{ a: [X29, -951.4], b: [-211.4, -951.4], from: 0 }], box: { x0: -211.4, x1: X29, z0: -951.4, z1: -923.8, street: 's' }, cut: { h: 32, ring: rect(-211.45, -196.24, -953.65, -923.79).flat() }, roofs: [{ r: rect(-211.35, X29, -951.4, -923.8), h: H29 }],
+const n29: Real = { shopH: SH, h: H29, out: 0.7, faces: [{ a: [-211.23, -923.79], b: [X29, -923.82] }, { a: [X29, -923.82], b: [X29, -951.4] }, { a: [-211.4, -951.4], b: [-211.23, -923.79] }], lots: [{ a: [X29, -951.4], b: [-211.4, -951.4], from: 0 }], box: { x0: -211.4, x1: X29, z0: -951.4, z1: -923.8, street: 's' }, cut: { h: 48, ring: rect(-211.45, X29, -953.65, -923.79).flat() }, roofs: [{ r: rect(-211.35, X29, -951.4, -923.8), h: H29 }],
   far: (i) => (i ? { c: [0.44, 0.42, 0.37] } : { c: [0.38, 0.35, 0.29], rows: 11, cols: 3, y0: 3.4, y1: 39 }), draw: (c) => {
     if (c.i) { // the long side walls, plain light plaster over brick with a few windows up their middle (its photograph, and No. 21's)
       const { L: l, H: t } = c, P = onPaint(0.47, 0.45, 0.395); for (let y = 0, f = 0; y < t; y += 3.9, f++) { const z = Math.min(t, y + 3.9); paint(P, 0.95); storey(BP, l, y, z, z - y > 3.5 && f > 3 ? sq([l * 0.38, l * 0.62], 0.9, y + 1.1, y + 2.7) : [], 0.16, { lit: 0.2, blinds: 0.5, sill: 'stone' }); } streaks(c, t, 7, 0.012); coping(c, P); return; }
@@ -79,7 +79,7 @@ const n21: Real = { shopH: SH, h: 18.9 - SH - 0.3, out: 0.7, faces: [{ a: [X23, 
     grid(c, { y0, h: (H - 1.4 - y0) / 3, rows: 3, n: 3, fill: 0.76, lights: 4, e: 0.35, sill: 0.6, head: 0.45, M: BP, W, F, pier: 0.42, band: true }); if (lod < 2) { paint(F, 1); k.box(BP, 0, L, 3.65, 3.95, 0, 0.24, ['back'], 1, 0.4); } bracketed(c, 1.4, 0.7, [0.06, 0.055, 0.05], 0.8);
   } };
 /** Nos. 25-27 (lot 16): gray-tan, three floors of six windows between slim piers with paneled spandrels, a plain attic with a low shaped parapet */
-const n25: Real = { shopH: SH, h: H25, also: n21, faces: [{ a: [X29, -923.82], b: [X23, -923.86] }], box: { x0: X29, x1: X23, z0: -953.1, z1: -923.85, street: 's' }, cut: { h: 21, ring: [-196.26, -923.84, -173.31, -923.91, -173.35, -944.4, -173.46, -947.33, -181.4, -947.41, -181.44, -953.7, -196.35, -953.66] }, roofs: [{ r: rect(X29, X23, -953.1, -923.85), h: H25 }],
+const n25: Real = { shopH: SH, h: H25, roofs: [{ r: rect(X29, X23, -953.6, -923.85), h: H25 }],
   far: () => ({ c: [0.31, 0.285, 0.235], rows: 4, cols: 6, y1: 12.6 }), draw: (c) => {
     const { k, L, H, lod } = c, W = onStone(0.33, 0.3, 0.245), F = onStone(0.37, 0.34, 0.28), y0 = 3.4, h = (H - 2.1 - y0) / 3; paint(W, 0.95); storey(LS, L, 0, y0, [{ c: L / 2, w: 7.5, n: 5, y0: 1.2, y1: 2.8 }], 0.2, { lit: 0.35, mull: 'paint' });
     grid(c, { y0, h, rows: 3, n: 6, fill: 0.74, lights: 1, e: 0.5, sill: 0.85, head: 0.35, M: LS, W, F, pier: 0.19 }); paint(W, 0.97); k.wall(LS, 0, L, H - 2.1, H);
@@ -138,8 +138,8 @@ const s44: Real = { out: 0.4, faces: [{ a: [-247.91, -893.11], b: [-255.6, -893.
   if (lod < 2) { paint(F, 1); const b = (L - 1.7) / 3; for (let q = 0; q <= 3; q++) k.lathe(LS, [0.85 + q * b, y2 + 0.6, 0.14], [0, 1, 0], [[0.15, 0], [0.11, 0.15], [0.1, top - y2 - 2.1], [0.16, top - y2 - 1.85]], lod ? 6 : 10, [false, false]); k.box(LS, 0, L, y2 + 0.25, y2 + 0.6, 0, 0.32, ['back'], 1, 0.4); } bracketed(c, 1.0, 0.4, [0.3, 0.265, 0.2], 0.6);
 } };
 
-const REAL: Record<number, Real> = { 2447: n43, 2716: n41, 2871: n31(8, 6), 1528: n31(3, 2), 626: n29, 112: n25, 977: n17, 285: n15, 2241: n11, 1130: n7, 616: fins112(true), 1643: s22, 2062: s22, 2455: s36, 3191: s38, 818: s40, 1793: s44 };
-const ROW: Record<string, number[]> = { w34_e1: [2447, 2716, 2871, 1528], w34_e2: [626, 112], w34_e3: [977, 285, 2241], w34_e4: [1130, 616], w34_es1: [1643, 2062], w34_es2: [2455, 3191, 818, 1793] };
+const REAL: Record<number, Real> = { 2447: n43, 2716: n41, 2871: n31(8, 6), 1528: n31(3, 2), 626: n29, 940002: n25, 112: n21, 977: n17, 285: n15, 2241: n11, 1130: n7, 616: fins112(true), 1643: s22, 2062: s22, 2455: s36, 3191: s38, 818: s40, 1793: s44 };
+const ROW: Record<string, number[]> = { w34_e1: [2447, 2716, 2871, 1528], w34_e2: [626, 940002, 112], w34_e3: [977, 285, 2241], w34_e4: [1130, 616], w34_es1: [1643, 2062], w34_es2: [2455, 3191, 818, 1793] };
 const specs: BuildingSpec[] = []; { let prev: RowPrev | undefined; for (const id of Object.values(ROW).flat()) { const r = rowSpec(EAST34_FRONTS.find((q) => q.id === id)!, prev); prev = r; specs.push(...split(r.spec, REAL[id])); } }
 export const EAST34: Record<string, BuildingSpec> = Object.fromEntries(specs.map((s) => [s.id, s]));
 export const EAST34_GROUPS: Record<string, string[]> = Object.fromEntries(Object.entries(ROW).map(([k, ids]) => [k, ids.flatMap((id) => [`row${id}`, `row${id}_up`, `row${id}_low`]).filter((q) => EAST34[q])]));
