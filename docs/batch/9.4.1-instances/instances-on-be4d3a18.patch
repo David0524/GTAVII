@@ -1,0 +1,291 @@
+From 2e738a07daf395405f5b80b0e4ef91f70351af33 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 11:40:37 +0000
+Subject: [PATCH] Traffic cars: one small buffer per mesh, only the cars in use
+ sent, once a frame (?vehinst=0 off)
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01H4ZSJ51q9zJhE3T3n4Hw3M
+---
+ src/vehicles/carInstances.ts     | 63 ++++++++++++++++++++++++++++++++
+ src/vehicles/traffic.ts          | 57 +++++++++++++++++++++++------
+ tests/vehicles_instances.test.ts | 24 ++++++++++++
+ 3 files changed, 132 insertions(+), 12 deletions(-)
+ create mode 100644 src/vehicles/carInstances.ts
+ create mode 100644 tests/vehicles_instances.test.ts
+
+diff --git a/src/vehicles/carInstances.ts b/src/vehicles/carInstances.ts
+new file mode 100644
+index 000000000..a4ca50390
+--- /dev/null
++++ b/src/vehicles/carInstances.ts
+@@ -0,0 +1,63 @@
++import * as THREE from 'three/webgpu';
++import { attribute, cos, Fn, normalLocal, positionLocal, positionPrevious, sin, varyingProperty, vec3 } from 'three/tsl';
++
++/**
++ * Traffic and parked cars drawn as copies of one mesh, without three's InstancedMesh.
++ *
++ * InstancedMesh put every slot's matrix (25 KB for 400 slots) in a uniform buffer, and three uploads a uniform buffer
++ * at every draw, moved or not; the per-car values were 'dynamic' attributes, which it also uploads at every draw. That
++ * was over half of a traffic draw's main-thread cost (PERF budget.ts, 6037f1df's tree: 38 of 65-80 us for bindings and
++ * 13 for geometry, against 9 and 2 for a city draw). Here one buffer holds everything about a car, and only the cars
++ * in use are uploaded, once, when they change.
++ *
++ * A car stands at x, y, z and turns by yaw: four numbers, and four more for where it was last frame (motion vectors).
++ * `?vehinst=0` goes back to InstancedMesh.
++ */
++export const VEH_INST = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehinst') !== '0'; } catch { return true; } })();
++
++/* eslint-disable @typescript-eslint/no-explicit-any */
++type N = any;
++/** Where a pixel sits on the car, and the way it faces: the paint's patterns stay with a car that moves and turns. */
++export const carP: N = varyingProperty('vec3', 'vCarP'), carN: N = varyingProperty('vec3', 'vCarN');
++const turned = (v: N, yaw: N): N => { const s: N = sin(yaw), c: N = cos(yaw); return vec3(v.x.mul(c).add(v.z.mul(s)), v.y, v.z.mul(c).sub(v.x.mul(s))); };
++/** positionNode of every material drawn by CarInstances. */
++export const carPosition: N = (Fn((builder: { needsPreviousData?(): boolean; hasGeometryAttribute(n: string): boolean }) => {
++  const at: N = attribute('instAt', 'vec4'), p: N = (positionLocal as N).toVar();
++  carP.assign(p);
++  if (builder.hasGeometryAttribute('normal')) { carN.assign(normalLocal); (normalLocal as N).assign(turned(carN, at.w)); }
++  if (builder.needsPreviousData?.()) { const was: N = attribute('instWas', 'vec4'); (positionPrevious as N).assign(turned(p, was.w).add(was.xyz)); }
++  return turned(p, at.w).add(at.xyz);
++}) as any)();
++
++/** Copies of one geometry, each at its own place; `extra` lists more per-car values (name, size). */
++export class CarInstances extends THREE.Mesh {
++  readonly isCarInstances = true;
++  private readonly data: THREE.InstancedInterleavedBuffer;
++  private readonly stride: number;
++  constructor(geo: THREE.BufferGeometry, mat: THREE.Material, readonly capacity: number, extra: readonly (readonly [string, number])[] = []) {
++    const g = new THREE.InstancedBufferGeometry();
++    for (const [n, a] of Object.entries(geo.attributes)) g.setAttribute(n, a);
++    g.setIndex(geo.index); g.instanceCount = 0;
++    const all = [['instAt', 4], ['instWas', 4], ...extra] as [string, number][];
++    const stride = all.reduce((a, [, n]) => a + n, 0), data = new THREE.InstancedInterleavedBuffer(new Float32Array(capacity * stride), stride);
++    let o = 0; for (const [name, n] of all) { g.setAttribute(name, new THREE.InterleavedBufferAttribute(data, n, o)); o += n; }
++    super(g, mat);
++    this.data = data; this.stride = stride;
++    this.frustumCulled = false; this.visible = false;
++  }
++  value(name: string) { return this.geometry.getAttribute(name) as unknown as THREE.InterleavedBufferAttribute; }
++  /** Put copy `i` at x, y, z, turned by yaw; `was` is where it stood last frame. */
++  place(i: number, x: number, y: number, z: number, yaw: number, was?: Readonly<ArrayLike<number>>) {
++    const a = this.data.array as Float32Array, o = i * this.stride;
++    a[o] = x; a[o + 1] = y; a[o + 2] = z; a[o + 3] = yaw;
++    a[o + 4] = was ? was[0] : x; a[o + 5] = was ? was[1] : y; a[o + 6] = was ? was[2] : z; a[o + 7] = was ? was[3] : yaw;
++  }
++  /** Draw the first n and upload them. */
++  show(n: number) {
++    (this.geometry as THREE.InstancedBufferGeometry).instanceCount = n; this.visible = n > 0;
++    if (!n) return;
++    this.data.clearUpdateRanges(); this.data.addUpdateRange(0, n * this.stride); this.data.needsUpdate = true;
++  }
++  /** Nothing picks traffic by ray (the sim answers that), and Mesh would test one copy at the origin. */
++  override raycast() { /* none */ }
++}
+diff --git a/src/vehicles/traffic.ts b/src/vehicles/traffic.ts
+index 689d1898e..daac49a04 100644
+--- a/src/vehicles/traffic.ts
++++ b/src/vehicles/traffic.ts
+@@ -13,6 +13,7 @@ import { resolve } from './registry';
+ import { VehicleLights, type TrafficInstance } from '../shared/traffic';
+ import { texture, vec2, attribute, interleavedGradientNoise, screenCoordinate, mix, smoothstep, step, float, vec3, vec4, clamp, positionLocal, normalLocal, normalView, sin, uv, mx_noise_float } from 'three/tsl';
+ import { shadowBake, groundPlane, shadowMaterial, headPoolGeometry, groundLightMats, groundLightLevel, headPoolQuad, type Footprint, type LightCandidate } from './lighting';
++import { CarInstances, VEH_INST, carPosition } from './carInstances';
+ import { TrafficDecals, VEH_DECAL, shadowSlot, type Quad, type ShadowSlot } from './trafficDecals';
+ 
+ /**
+@@ -180,7 +181,7 @@ export class TrafficRenderer {
+   private _m = new THREE.Matrix4(); private _q = new THREE.Quaternion(); private _p = new THREE.Vector3(); private _s = new THREE.Vector3(1, 1, 1); private _y = new THREE.Vector3(0, 1, 0);
+   /** Seconds to dither a car in when it first appears (and out when it goes). */
+   fadeTime = 0.4;
+-  private fades = new Map<string, { t: number; seen: number; gone: boolean; last: TrafficInstance }>();
++  private fades = new Map<string, { t: number; seen: number; gone: boolean; last: TrafficInstance; was: Float64Array }>();
+   private frame = 0;
+   private lastT = -1;
+   /** Distance (m) beyond which the box impostor is used. */
+@@ -218,7 +219,7 @@ export class TrafficRenderer {
+       fixed: new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.4, metalness: 0.3 }),
+       lamp: new THREE.MeshBasicNodeMaterial({}),
+     };
+-    for (const m of Object.values(this.mats)) fadeMask(m);
++    for (const m of Object.values(this.mats)) { fadeMask(m); placed(m); }
+     wearTint(this.mats.paint as THREE.MeshStandardNodeMaterial);
+     fixedLook(this.mats.fixed as THREE.MeshStandardNodeMaterial, this.quality === 'low');
+     // the street panorama the physics cars reflect: glass and chrome read as glass and chrome, paint has a sheen
+@@ -279,6 +280,26 @@ export class TrafficRenderer {
+         const parts = spec
+           ? splitForInstancing({ paint2: spec.paint2, roofColor: spec.roofColor, signWhite: spec.cls !== 'icecream' && (spec.cls === 'taxi' || spec.cls === 'bus' || !!getAsset(spec, { vinyl: 'none', whitewall: false, wheelStyle: spec.wheelStyle }).lod1.beacon) }, withWheels(spec, lodLevel))
+           : splitForInstancing({ paint2: bike!.paint2, signWhite: !!bike!.police }, bikeGeometry(bike!));
++        if (INST) {
++          liveryUV(parts.fixed, spec);
++          boxAttr(parts.body, spec); boxAttr(parts.fixed, spec);
++          const add = (g: THREE.BufferGeometry, mat: THREE.Material, name: string, extra: [string, number][] = [], cast = false) => {
++            const m = new CarInstances(g, mat, this.maxInstances, extra);
++            m.name = name; m.castShadow = cast; this.object.add(m); return m;
++          };
++          const near = lodLevel === 1, own = near && !(far && spec && LOD2_CAST);
++          const body = add(parts.body, this.mats.paint, 'traffic-paint', [['instFade', 1], ['instPaint', 3], ['instVinyl', 3], ['instWear', 3]], own);
++          const fixed = add(parts.fixed, this.mats.fixed, 'traffic-fixed', [['instFade', 1], ['instLivery', 1]], own);
++          const lamps = add(parts.lamps, this.mats.lamp, 'traffic-lamps', [['instFade', 1], ['instTail', 3], ['instHead', 3], ['instSign', 3]]);
++          const att = { liv: fixed.value('instLivery'), paint: body.value('instPaint'), vinyl: body.value('instVinyl'), wear: body.value('instWear'), tail: lamps.value('instTail'), head: lamps.value('instHead'), sign: lamps.value('instSign') };
++          const rear = door ? add(door, rearOpenMaterial(), 'traffic-rear-open') : null;
++          let casters: unknown;
++          if (far && spec && LOD2_CAST) {
++            const mkC = (gs: THREE.BufferGeometry[], name: string) => { const c = add(positionsOnly(gs), casterMaterial(), name, [['instFade', 1]], true); c.layers.set(SHADOW_ONLY_LAYER); return c; };
++            casters = { near: mkC([body.geometry, fixed.geometry], 'traffic-caster-near'), far: mkC([far.body.geometry, far.fixed.geometry], 'traffic-caster'), nn: 0, nf: 0 };
++          }
++          return { body, fixed, lamps, att, shadow: null, pool: null, brake: null, tailGlow: null, quad, meshes: [body, fixed, lamps], n: 0, np: 0, nb: 0, nt: 0, rear, nr: 0, casters } as unknown as ModelBatch;
++        }
+         const im = (geo0: THREE.BufferGeometry, mat: THREE.Material, colored: boolean, fadeable = true) => {
+           const geo = geo0.clone(); // each mesh owns its geometry: the fade attribute is per mesh
+           const m = new THREE.InstancedMesh(geo, mat, this.maxInstances);
+@@ -354,7 +375,7 @@ export class TrafficRenderer {
+     const blink = Math.floor(t0 / 380) % 2 === 0;
+     const L = this.lampCols;
+     const step = this.fadeTime > 0 ? dt / this.fadeTime : 1e9;
+-    const draw = (it: TrafficInstance, idx: number, fade: number) => {
++    const draw = (it: TrafficInstance, idx: number, fade: number, was?: Float64Array) => {
+       const r = this.resolved(it.vclass, it.variant);
+       if (!this.ready(r.modelId)) return;
+       // at most one new model batch per frame (two LODs of meshes, geometry clones, bakes): a street of models
+@@ -367,7 +388,7 @@ export class TrafficRenderer {
+       this._m.compose(this._p.set(it.x, it.y, it.z), this._q, this._s);
+       const i = b.n++;
+       for (const m of b.meshes) {
+-        m.setMatrixAt(i, this._m);
++        if (isInst(m)) m.place(i, it.x, it.y, it.z, it.yaw, was); else m.setMatrixAt(i, this._m);
+         const fa = m.geometry.getAttribute('instFade') as THREE.InstancedBufferAttribute | undefined;
+         if (fa) fa.setX(i, fade >= 0 ? fade : m === b.shadow ? -fade : 0);
+       }
+@@ -375,7 +396,7 @@ export class TrafficRenderer {
+       if (b.casters) {
+         const C = b.casters, nearC = !camera || (it.x - camera.x) ** 2 + (it.z - camera.z) ** 2 < CAST_NEAR * CAST_NEAR;
+         const m = nearC ? C.near : C.far, j = nearC ? C.nn++ : C.nf++;
+-        m.setMatrixAt(j, this._m);
++        if (isInst(m)) m.place(j, it.x, it.y, it.z, it.yaw); else m.setMatrixAt(j, this._m);
+         (m.geometry.getAttribute('instFade') as THREE.InstancedBufferAttribute).setX(j, fade >= 0 ? fade : 0);
+       }
+       const A = b.att;
+@@ -384,7 +405,7 @@ export class TrafficRenderer {
+       // delivery stop: the rear doors open over the instance and over its LOD0 car alike (same transform)
+       // (a promoted car comes in with fade < 0, the instance masked under its LOD0 car: the quad still draws, 2 cm
+       // behind the LOD0 car's closed doors; engine repro: High 20:50, box_truck 1695 drawn shut)
+-      if (b.rear && Math.abs(fade) > 0.5 && (it as { rearOpen?: boolean }).rearOpen) b.rear.setMatrixAt(b.nr++, this._m);
++      if (b.rear && Math.abs(fade) > 0.5 && (it as { rearOpen?: boolean }).rearOpen) { const k = b.nr++, R = b.rear as unknown; if (isInst(R)) R.place(k, it.x, it.y, it.z, it.yaw, was); else b.rear.setMatrixAt(k, this._m); }
+       const lt = it.lights;
+       if (pools && idx >= 0 && fade > 0.5) {
+         const key = litKey(idx);
+@@ -408,11 +429,12 @@ export class TrafficRenderer {
+     list.forEach((it, idx) => {
+       const key = keyOf(it);
+       let f = this.fades.get(key);
+-      if (!f) { f = { t: first ? 1 : 0, seen: 0, gone: false, last: it }; this.fades.set(key, f); }
++      if (!f) { f = { t: first ? 1 : 0, seen: 0, gone: false, last: it, was: Float64Array.of(it.x, it.y, it.z, it.yaw) }; this.fades.set(key, f); }
+       f.gone = false; f.seen = this.frame; f.last = it;
+       f.t = Math.min(1, f.t + step);
+       // a car drawn as LOD0 keeps only its contact shadow here (fade 0 masks the instance's body, trim and lamps)
+-      draw(it, idx, this.promo.get(key)?.live ? -f.t : f.t);
++      draw(it, idx, this.promo.get(key)?.live ? -f.t : f.t, f.was);
++      f.was[0] = it.x; f.was[1] = it.y; f.was[2] = it.z; f.was[3] = it.yaw;
+     });
+     // instances that left: dither out where they were last seen
+     for (const [key, f] of this.fades) {
+@@ -424,6 +446,7 @@ export class TrafficRenderer {
+     }
+     for (const pair of this.batches.values()) for (const b of pair) {
+       for (const m of b.meshes) {
++        if (isInst(m)) { m.show(b.n); continue; }
+         m.count = b.n;
+         if (b.n) {
+           upload(m.instanceMatrix, b.n); if (m.instanceColor) upload(m.instanceColor, b.n);
+@@ -434,11 +457,17 @@ export class TrafficRenderer {
+       if (b.casters) {
+         const C = b.casters;
+         for (const [m, n] of [[C.near, C.nn], [C.far, C.nf]] as [THREE.InstancedMesh, number][]) {
++          if (isInst(m)) { m.show(n); continue; }
+           m.count = n; m.visible = n > 0;
+           if (n) { upload(m.instanceMatrix, n); upload(m.geometry.getAttribute('instFade') as THREE.InstancedBufferAttribute, n); }
+         }
+       }
+-      if (b.rear) {
++      const R = b.rear as unknown;
++      if (isInst(R)) {
++        // drawn with the batch even when none is open (off the map): its program builds with the batch's
++        if (!b.nr && b.n) R.place(0, 0, -1000, 0, 0);
++        R.show(Math.max(b.nr, b.n ? 1 : 0));
++      } else if (b.rear) {
+         // drawn with the batch even when none is open (one instance at zero scale): its program builds with the batch's
+         if (!b.nr && b.n) b.rear.setMatrixAt(0, ZERO_M);
+         b.rear.count = Math.max(b.nr, b.n ? 1 : 0); b.rear.visible = b.n > 0;
+@@ -570,7 +599,7 @@ export class TrafficRenderer {
+ 
+   dispose() {
+     this.unpromoteAll();
+-    for (const pair of this.batches.values()) for (const b of pair) for (const m of [...b.meshes, b.pool, b.brake, b.tailGlow, ...(b.casters ? [b.casters.near, b.casters.far] : [])]) if (m) { m.geometry.dispose(); m.dispose(); }
++    for (const pair of this.batches.values()) for (const b of pair) for (const m of [...b.meshes, b.pool, b.brake, b.tailGlow, ...(b.casters ? [b.casters.near, b.casters.far] : [])]) if (m) { m.geometry.dispose(); (m as THREE.InstancedMesh).dispose?.(); }
+     this.decals?.dispose();
+     for (const m of this.shadowMats) m.dispose();
+     Object.values(this.mats).forEach((m) => m.dispose());
+@@ -647,6 +676,10 @@ function lampColours(m: THREE.MeshBasicNodeMaterial) {
+  * front to back on both. Everything else gets -1 (no livery). The faces are planar, so per-vertex UVs
+  * interpolate exactly.
+  */
++/** Batches drawn by CarInstances: one buffer per mesh, only the cars in use sent, once a frame (`?vehinst=0` off). */
++const INST = VEH_INST && VEH_DECAL;
++const isInst = (m: unknown): m is CarInstances => (m as CarInstances | null)?.isCarInstances === true;
++const placed = <T extends THREE.Material>(m: T): T => { if (INST) (m as unknown as { positionNode: unknown }).positionNode = carPosition; return m; };
+ const ZERO_M = new THREE.Matrix4().makeScale(0, 0, 0);
+ /** Uploads only the live instances (the buffers are sized for maxInstances). */
+ function upload(a: THREE.BufferAttribute, n: number) {
+@@ -663,7 +696,7 @@ const LOD2_CAST = (() => { try { return new URLSearchParams(globalThis.location?
+ let casterMat: THREE.MeshBasicNodeMaterial | null = null;
+ /** The near-band shadow casters' material: depth only (never drawn in a colour pass), dithered with the fade. */
+ function casterMaterial() {
+-  if (!casterMat) { casterMat = new THREE.MeshBasicNodeMaterial(); fadeMask(casterMat); casterMat.name = 'veh-shared-caster'; casterMat.userData.vehShadow = true; casterMat.userData.pinBuilds = true; }
++  if (!casterMat) { casterMat = new THREE.MeshBasicNodeMaterial(); fadeMask(casterMat); placed(casterMat); casterMat.name = 'veh-shared-caster'; casterMat.userData.vehShadow = true; casterMat.userData.pinBuilds = true; }
+   return casterMat;
+ }
+ /** One position-only geometry from several (indexed or not): a shadow caster needs nothing else. */
+@@ -721,7 +754,7 @@ function rearDoorQuad(spec: ModelSpec): THREE.BufferGeometry | null {
+ }
+ let rearMat: THREE.MeshStandardNodeMaterial | null = null;
+ function rearOpenMaterial() {
+-  if (!rearMat) { rearMat = new THREE.MeshStandardNodeMaterial({ map: rearOpenTexture(), roughness: 0.88, metalness: 0 }); rearMat.name = 'traffic-rear-open'; }
++  if (!rearMat) { rearMat = new THREE.MeshStandardNodeMaterial({ map: rearOpenTexture(), roughness: 0.88, metalness: 0 }); placed(rearMat); rearMat.name = 'traffic-rear-open'; }
+   return rearMat;
+ }
+ 
+diff --git a/tests/vehicles_instances.test.ts b/tests/vehicles_instances.test.ts
+new file mode 100644
+index 000000000..4efffa910
+--- /dev/null
++++ b/tests/vehicles_instances.test.ts
+@@ -0,0 +1,24 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import * as THREE from 'three/webgpu';
++import { CarInstances } from '../src/vehicles/carInstances';
++
++const make = () => new CarInstances(new THREE.BoxGeometry(2, 1, 5), new THREE.MeshBasicNodeMaterial(), 400, [['instPaint', 4], ['instFade', 1]]);
++const data = (m: CarInstances) => (m.value('instAt') as unknown as { data: THREE.InstancedInterleavedBuffer }).data;
++
++test('a car copy keeps its place, last place and values in one buffer', () => {
++  const m = make();
++  m.place(2, 10, 0.1, -4, 1.5, [9, 0.1, -4, 1.4]); m.value('instPaint').setXYZ(2, 0.5, 0.25, 1); m.value('instFade').setX(2, -1);
++  const at = m.value('instAt'), was = m.value('instWas');
++  assert.deepEqual([at.getX(2), at.getZ(2), at.getW(2), was.getX(2), +was.getW(2).toFixed(3)], [10, -4, 1.5, 9, 1.4]);
++  assert.equal(m.value('instFade').getX(2), -1); assert.equal(m.value('instPaint').getY(2), 0.25);
++  m.place(1, 3, 0, 3, 0); assert.equal(m.value('instWas').getX(1), 3, 'a still car was where it is');
++});
++test('only the cars in use are uploaded, and only when shown again', () => {
++  const m = make(); assert.equal(m.visible, false);
++  m.show(3);
++  assert.equal((m.geometry as THREE.InstancedBufferGeometry).instanceCount, 3); assert.equal(m.count, 1);
++  assert.deepEqual(data(m).updateRanges, [{ start: 0, count: 3 * 13 }]);
++  assert.notEqual(data(m).usage, THREE.DynamicDrawUsage, 'three uploads a dynamic buffer at every draw');
++  const v = data(m).version; m.show(0); assert.equal(m.visible, false); assert.equal(data(m).version, v);
++});
+-- 
+2.43.0
+

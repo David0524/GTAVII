@@ -1,0 +1,253 @@
+  mem [16s] {"browser":100,"zygote":84,"gpu-process":340,"renderer":1045,"utility":159} page rss 1041 heap 74/135 buffers 273 embedder 4 {"at":[-2,-19],"geo":223,"tex":95,"col":296,"noDraw":false}
+  mem [34s] {"browser":100,"zygote":84,"gpu-process":404,"renderer":667,"utility":159} page rss 940 heap 60/131 buffers 147 embedder 4 {"at":[-2,-19],"geo":223,"tex":95,"col":324,"noDraw":false}
+  mem [48s] {"browser":106,"zygote":84,"gpu-process":458,"renderer":947,"utility":166} page rss 866 heap 85/110 buffers 225 embedder 8 {"at":[-2,-19],"geo":285,"tex":100,"col":324,"noDraw":false}
+  mem [64s] {"browser":105,"zygote":84,"gpu-process":551,"renderer":1351,"utility":176} page rss 1246 heap 126/182 buffers 278 embedder 7 {"at":[-2,-19],"geo":408,"tex":111,"live":4,"col":462,"noDraw":false}
+  mem [77s] {"browser":105,"zygote":84,"gpu-process":612,"renderer":1161,"utility":177} page rss 1155 heap 177/231 buffers 263 embedder 11 {"at":[-2,-19],"geo":544,"tex":131,"live":4,"col":462,"noDraw":false}
+  mem [91s] {"browser":105,"zygote":84,"gpu-process":638,"renderer":1309,"utility":179} page rss 1299 heap 135/243 buffers 280 embedder 8 {"at":[-2,-19],"geo":513,"tex":128,"live":4,"col":459,"noDraw":false}
+[103s] PASS New Game to play | debug handles {"missions":true,"player":true,"party":true,"driving":true,"interiors":true,"gameplay":true,"sim":true,"physics":true,"orbit":true,"worldClock":true}
+  mem [105s] {"browser":145,"zygote":84,"gpu-process":636,"renderer":1307,"utility":178} page rss 1305 heap 109/171 buffers 247 embedder 180 {"at":[-2,-20],"geo":526,"tex":128,"live":4,"col":462,"noDraw":true}
+  trace [-2,0.2,-20,"to",942,"path",0,"side",1,"piece",0,"","aim",[-7,-23],"route",[-2,-19,-7,-31,-19,-31,-19,-44,-19,-77,-19,-83,-18,-109]]
+  trace [-8,-0.1,-38,"to",924,"path",26,"side",1,"piece",1,"","aim",[-8,-44],"route",[-8,-38,-7,-31,-19,-31,-19,-44,-19,-77,-19,-83,-18,-109]]
+  trace [-9,-0.1,-62,"to",906,"path",50,"side",1,"piece",1,"","aim",[-9,-68],"route",[-9,-61,-19,-77,-19,-83,-18,-109,-19,-116,-18,-125,-19,-145]]
+  mem [120s] {"browser":392,"zygote":84,"gpu-process":708,"renderer":1480,"utility":179} page rss 1475 heap 98/176 buffers 245 embedder 79 {"at":[-9,-83],"geo":538,"tex":132,"live":5,"col":616,"noDraw":true}
+  trace [-9,-0.2,-97,"to",880,"path",85,"side",1,"piece",1,"","aim",[-9,-103],"route",[-9,-95,-19,-83,-18,-109,-19,-116,-18,-125,-19,-145,-21,-142]]
+  trace [-9,-0.3,-124,"to",860,"path",111,"side",1,"piece",1,"","aim",[-9,-130],"route",[-9,-121,-7,-123,-9,-126,-9,-128,-10,-131,-10,-134,-11,-186]]
+  mem [135s] {"browser":359,"zygote":84,"gpu-process":743,"renderer":1402,"utility":179} page rss 1402 heap 120/177 buffers 206 embedder 45 {"at":[-21,-139],"geo":576,"tex":137,"live":2,"col":451,"noDraw":true}
+  trace [-23,-0.3,-140,"to",839,"path",142,"side",-1,"piece",2,"","aim",[-29,-141],"route",[-20,-139,-21,-142,-24,-141,-27,-140,-31,-139,-34,-140,-36,-140]]
+  trace [-41,-0.4,-141,"to",825,"path",172,"side",1,"piece",3,"","aim",[-31,-152],"route",[-41,-141,-41,-141,-43,-143,-45,-144,-47,-146,-48,-148,-49,-150]]
+  trace [-42,-0.2,-160,"to",811,"path",192,"side",1,"piece",3,"","aim",[-44,-165],"route",[-41,-159,-19,-186,-19,-190,-19,-194,-29,-194,-57,-194,-67,-194]]
+  mem [150s] {"browser":126,"zygote":84,"gpu-process":746,"renderer":1445,"utility":180} page rss 1445 heap 124/178 buffers 222 embedder 137 {"at":[-47,-174],"geo":607,"tex":137,"live":10,"col":856,"noDraw":true}
+  trace [-49,-0.1,-177,"to",794,"path",211,"side",1,"piece",3,"","aim",[-51,-183],"route",[-48,-176,-29,-194,-57,-194,-67,-194,-70,-202,-96,-266,-99,-275]]
+  trace [-57,0,-201,"to",771,"path",237,"side",1,"piece",3,"","aim",[-59,-207],"route",[-56,-200,-57,-194,-67,-194,-70,-202,-96,-266,-99,-275,-101,-280]]
+  trace [-60,0.1,-199,"to",770,"path",244,"side",1,"piece",0,"","aim",[-61,-205],"route",[-59,-200,-70,-202,-96,-266,-99,-275,-101,-280,-110,-304,-126,-344]]
+  mem [165s] {"browser":194,"zygote":84,"gpu-process":754,"renderer":1559,"utility":183} page rss 1558 heap 123/182 buffers 261 embedder 168 {"at":[-65,-211],"geo":683,"tex":135,"live":13,"col":1243,"noDraw":true}
+  trace [-67,0.2,-217,"to",753,"path",265,"side",1,"piece",0,"","aim",[-69,-222],"route",[-67,-216,-70,-202,-96,-266,-99,-275,-101,-280,-110,-304,-126,-344]]
+  trace [-78,0.4,-244,"to",726,"path",295,"side",1,"piece",0,"","aim",[-80,-250],"route",[-77,-242,-70,-202,-96,-266,-99,-275,-101,-280,-110,-304,-126,-344]]
+  trace [-84,0.5,-261,"to",710,"path",313,"side",1,"piece",0,"","aim",[-87,-266],"route",[-84,-259,-96,-266,-99,-275,-101,-280,-110,-304,-126,-344,-128,-350]]
+  mem [180s] {"browser":117,"zygote":84,"gpu-process":756,"renderer":1597,"utility":183} page rss 1597 heap 120/180 buffers 260 embedder 170 {"at":[-89,-272],"geo":705,"tex":136,"live":20,"col":1182,"noDraw":true}
+  trace [-95,0.6,-290,"to",683,"path",344,"side",1,"piece",0,"","aim",[-97,-295],"route",[-94,-288,-95,-275,-99,-275,-101,-280,-110,-304,-126,-344,-128,-350]]
+  trace [-106,0.8,-318,"to",656,"path",374,"side",1,"piece",0,"","aim",[-108,-324],"route",[-106,-316,-110,-304,-126,-344,-128,-350,-132,-360,-134,-371,-146,-403]]
+  trace [-116,0.7,-342,"to",633,"path",400,"side",1,"piece",0,"","aim",[-118,-348],"route",[-115,-341,-126,-344,-128,-350,-132,-360,-134,-371,-146,-403,-150,-410]]
+  mem [195s] {"browser":130,"zygote":84,"gpu-process":774,"renderer":1671,"utility":183} page rss 1679 heap 102/178 buffers 225 embedder 13 {"at":[-118,-347],"geo":708,"tex":138,"live":21,"col":1627,"noDraw":true}
+  trace [-123,0.4,-362,"to",615,"path",422,"side",1,"piece",0,"","aim",[-125,-368],"route",[-122,-360,-132,-360,-134,-371,-146,-403,-150,-410,-157,-423,-159,-429]]
+  trace [-131,0.4,-386,"to",594,"path",447,"side",1,"piece",0,"","aim",[-132,-392],"route",[-130,-386,-134,-371,-146,-403,-150,-410,-157,-423,-159,-429,-162,-438]]
+  mem [210s] {"browser":252,"zygote":84,"gpu-process":762,"renderer":1861,"utility":185} page rss 1849 heap 113/175 buffers 322 embedder 176 {"at":[-140,-412],"geo":687,"tex":137,"live":18,"col":1290,"noDraw":true}
+  trace [-141,0.7,-414,"to",569,"path",477,"side",1,"piece",0,"","aim",[-143,-420],"route",[-141,-413,-146,-403,-150,-410,-157,-423,-159,-429,-162,-438,-164,-447]]
+  trace [-145,0.8,-436,"to",553,"path",501,"side",1,"piece",0,"","aim",[-147,-441],"route",[-145,-433,-148,-429,-159,-429,-162,-438,-164,-447,-166,-455,-169,-461]]
+  trace [-158,0.7,-461,"to",529,"path",531,"side",1,"piece",0,"","aim",[-160,-466],"route",[-157,-458,-166,-455,-169,-461,-174,-469,-180,-485,-186,-501,-189,-509]]
+  mem [225s] {"browser":269,"zygote":84,"gpu-process":774,"renderer":1789,"utility":186} page rss 1786 heap 122/179 buffers 246 embedder 37 {"at":[-164,-475],"geo":684,"tex":138,"live":14,"col":1116,"noDraw":true}
+  trace [-167,1,-483,"to",510,"path",555,"side",1,"piece",0,"","aim",[-169,-489],"route",[-166,-482,-180,-485,-186,-501,-189,-509,-192,-516,-194,-522,-196,-530]]
+  trace [-172,1.1,-495,"to",499,"path",568,"side",1,"piece",0,"","aim",[-174,-501],"route",[-172,-494,-180,-485,-186,-501,-189,-509,-192,-516,-194,-522,-196,-530]]
+  trace [-177,1,-507,"to",489,"path",581,"side",1,"piece",0,"","aim",[-179,-513],"route",[-177,-506,-178,-509,-189,-509,-192,-516,-194,-522,-196,-530,-205,-555]]
+  mem [240s] {"browser":122,"zygote":84,"gpu-process":782,"renderer":1829,"utility":186} page rss 1812 heap 111/179 buffers 240 embedder 118 {"at":[-178,-518],"geo":698,"tex":140,"live":12,"col":1167,"noDraw":true}
+  trace [-182,1.1,-527,"to",475,"path",602,"side",1,"piece",0,"","aim",[-185,-532],"route",[-181,-524,-194,-522,-196,-530,-205,-555,-210,-567,-217,-580,-220,-587]]
+  trace [-190,1.1,-544,"to",461,"path",621,"side",1,"piece",0,"","aim",[-192,-550],"route",[-189,-541,-196,-530,-205,-555,-210,-567,-217,-580,-220,-587,-223,-595]]
+  trace [-192,1.2,-550,"to",456,"path",628,"side",1,"piece",0,"","aim",[-195,-556],"route",[-191,-547,-196,-530,-205,-555,-210,-567,-217,-580,-220,-587,-223,-595]]
+  mem [255s] {"browser":177,"zygote":84,"gpu-process":770,"renderer":1758,"utility":187} page rss 1759 heap 110/181 buffers 259 embedder 133 {"at":[-193,-552],"geo":724,"tex":140,"live":13,"col":1080,"noDraw":true}
+  trace [-197,1.2,-561,"to",447,"path",640,"side",1,"piece",0,"","aim",[-199,-567],"route",[-197,-560,-205,-555,-210,-567,-217,-580,-220,-587,-223,-595,-225,-600]]
+  trace [-203,1.1,-577,"to",435,"path",657,"side",1,"piece",0,"","aim",[-206,-582],"route",[-203,-576,-210,-567,-217,-580,-220,-587,-223,-595,-225,-600,-225,-607]]
+  trace [-207,0.8,-585,"to",429,"path",666,"side",1,"piece",0,"","aim",[-209,-591],"route",[-207,-585,-208,-587,-220,-587,-223,-595,-225,-600,-225,-607,-231,-623]]
+  mem [270s] {"browser":117,"zygote":84,"gpu-process":771,"renderer":1783,"utility":187} page rss 1781 heap 124/184 buffers 222 embedder 46 {"at":[-208,-589],"geo":753,"tex":140,"live":18,"col":1295,"noDraw":true}
+  trace [-214,0.6,-607,"to",414,"path",690,"side",1,"piece",0,"","aim",[-217,-613],"route",[-214,-607,-225,-607,-231,-623,-236,-628,-242,-646,-248,-660,-249,-662]]
+  trace [-226,0.8,-635,"to",395,"path",720,"side",1,"piece",0,"","aim",[-228,-641],"route",[-225,-633,-231,-623,-236,-628,-242,-646,-248,-660,-249,-662,-250,-666]]
+  trace [-236,0.9,-660,"to",379,"path",747,"side",1,"piece",0,"","aim",[-238,-665],"route",[-235,-659,-238,-666,-250,-666,-253,-674,-257,-686,-258,-691,-268,-717]]
+  mem [285s] {"browser":134,"zygote":84,"gpu-process":771,"renderer":1560,"utility":187} page rss 1560 heap 123/183 buffers 225 embedder 59 {"at":[-236,-660],"geo":735,"tex":140,"live":16,"col":1470,"noDraw":true}
+  trace [-243,1,-683,"to",367,"path",772,"side",1,"piece",0,"","aim",[-246,-689],"route",[-243,-682,-238,-666,-250,-666,-253,-674,-257,-686,-258,-691,-268,-717]]
+  trace [-251,1,-701,"to",357,"path",791,"side",1,"piece",0,"","aim",[-253,-707],"route",[-251,-700,-268,-717,-271,-724,-278,-738,-281,-746,-289,-746,-298,-745]]
+  mem [300s] {"browser":138,"zygote":84,"gpu-process":781,"renderer":1708,"utility":187} page rss 1708 heap 117/181 buffers 261 embedder 163 {"at":[-257,-715],"geo":683,"tex":138,"live":15,"col":1582,"noDraw":true}
+  trace [-258,1.1,-718,"to",348,"path",809,"side",1,"piece",0,"","aim",[-260,-723],"route",[-257,-717,-268,-717,-271,-724,-278,-738,-281,-746,-289,-746,-298,-745]]
+  trace [-267,1.3,-739,"to",339,"path",832,"side",1,"piece",0,"","aim",[-280,-742],"route",[-266,-737,-270,-745,-281,-746,-289,-746,-298,-745,-319,-745,-329,-745]]
+  trace [-285,1.1,-737,"to",320,"path",854,"side",-1,"piece",1,"","aim",[-291,-734],"route",[-284,-738,-278,-738,-281,-746,-289,-746,-298,-745,-319,-745,-329,-745]]
+  mem [315s] {"browser":151,"zygote":84,"gpu-process":781,"renderer":1821,"utility":189} page rss 1817 heap 99/180 buffers 265 embedder 106 {"at":[-294,-736],"geo":669,"tex":138,"live":12,"col":934,"noDraw":true}
+  trace [-301,1.2,-736,"to",304,"path",869,"side",-1,"piece",1,"","aim",[-307,-736],"route",[-298,-736,-298,-745,-319,-745,-329,-745,-342,-744,-431,-745,-546,-744]]
+  trace [-321,0.8,-737,"to",284,"path",890,"side",-1,"piece",1,"","aim",[-327,-737],"route",[-320,-737,-319,-745,-329,-745,-342,-744,-431,-745,-546,-744,-593,-744]]
+  trace [-348,-0.1,-737,"to",257,"path",917,"side",-1,"piece",1,"","aim",[-354,-737],"route",[-347,-737,-342,-744,-431,-745,-546,-744,-593,-744,-605,-744,-605,-744]]
+  mem [330s] {"browser":236,"zygote":84,"gpu-process":772,"renderer":1815,"utility":188} page rss 1815 heap 110/181 buffers 265 embedder 103 {"at":[-367,-736],"geo":646,"tex":139,"live":8,"col":711,"noDraw":true}
+  trace [-383,-0.3,-736,"to",223,"path",952,"side",-1,"piece",1,"","aim",[-389,-736],"route",[-381,-736,-342,-744,-431,-745,-546,-744,-593,-744,-605,-744,-605,-744]]
+  trace [-391,0,-737,"to",214,"path",961,"side",-1,"piece",1,"","aim",[-397,-737],"route",[-390,-737,-431,-745,-546,-744,-593,-744,-605,-744,-605,-744]]
+  mem [345s] {"browser":129,"zygote":84,"gpu-process":784,"renderer":1755,"utility":188} page rss 1755 heap 120/187 buffers 269 embedder 84 {"at":[-407,-737],"geo":711,"tex":140,"live":17,"col":1227,"noDraw":true}
+  trace [-411,0.2,-737,"to",194,"path",980,"side",-1,"piece",1,"","aim",[-417,-737],"route",[-410,-737,-431,-745,-546,-744,-593,-744,-605,-744,-605,-744]]
+  trace [-436,0,-737,"to",170,"path",1005,"side",-1,"piece",1,"","aim",[-441,-737],"route",[-433,-737,-431,-745,-546,-744,-593,-744,-605,-744,-605,-744]]
+  trace [-451,-0.2,-737,"to",155,"path",1020,"side",-1,"piece",1,"","aim",[-457,-737],"route",[-450,-737,-431,-745,-546,-744,-593,-744,-605,-744,-605,-744]]
+  mem [360s] {"browser":180,"zygote":84,"gpu-process":806,"renderer":1879,"utility":188} page rss 1885 heap 102/188 buffers 305 embedder 142 {"at":[-464,-737],"geo":748,"tex":140,"live":16,"col":1196,"noDraw":true}
+  trace [-473,-0.3,-736,"to",132,"path",1042,"side",-1,"piece",1,"","aim",[-479,-734],"route",[-472,-736,-431,-745,-546,-744,-593,-744,-605,-744,-605,-744]]
+  trace [-484,-0.3,-736,"to",121,"path",1053,"side",-1,"piece",1,"","aim",[-490,-736],"route",[-481,-736,-431,-745,-546,-744,-593,-744,-605,-744,-605,-744]]
+  mem [376s] {"browser":118,"zygote":84,"gpu-process":848,"renderer":1720,"utility":188} page rss 1739 heap 99/185 buffers 250 embedder 15 {"at":[-487,-736],"geo":769,"tex":139,"live":18,"col":1351,"noDraw":true}
+  trace [-491,-0.3,-736,"to",115,"path",1060,"side",-1,"piece",1,"","aim",[-497,-736],"route",[-490,-736,-546,-744,-593,-744,-605,-744,-605,-744]]
+  trace [-512,-0.4,-736,"to",94,"path",1081,"side",-1,"piece",1,"","aim",[-518,-736],"route",[-510,-736,-546,-744,-593,-744,-605,-744,-605,-744]]
+  trace [-531,-0.5,-736,"to",74,"path",1101,"side",-1,"piece",1,"","aim",[-537,-736],"route",[-530,-736,-546,-744,-593,-744,-605,-744,-605,-744]]
+  mem [390s] {"browser":143,"zygote":84,"gpu-process":853,"renderer":1767,"utility":188} page rss 1768 heap 112/186 buffers 273 embedder 65 {"at":[-541,-736],"geo":720,"tex":139,"live":20,"col":1164,"noDraw":true}
+  trace [-550,-0.5,-736,"to",55,"path",1120,"side",-1,"piece",1,"","aim",[-556,-736],"route",[-550,-736,-546,-744,-593,-744,-605,-744,-605,-744]]
+  trace [-576,-0.4,-736,"to",30,"path",1145,"side",-1,"piece",1,"way","aim",[-577,-736],"route",[-575,-736,-593,-744,-605,-744,-605,-744]]
+  trace [-584,-0.3,-736,"to",23,"path",1153,"side",-1,"piece",1,"way","aim",[-585,-736],"route",[-582,-736,-593,-744,-605,-744,-605,-744]]
+  mem [405s] {"browser":121,"zygote":84,"gpu-process":858,"renderer":1894,"utility":188} page rss 1909 heap 124/188 buffers 285 embedder 199 {"at":[-585,-736],"geo":729,"tex":145,"live":13,"col":873,"noDraw":true}
+  trace [-598,-0.2,-741,"to",7,"path",1,"side",0,"piece","-","way","aim",[-599,-741],"route",[]]
+  mem [422s] {"browser":118,"zygote":84,"gpu-process":889,"renderer":1882,"utility":184} page rss 1830 heap 148/202 buffers 310 embedder 198 {"at":[-604,-743],"geo":801,"tex":201,"live":10,"col":751,"noDraw":false}
+[423s] PASS M3 hack begins | CLOCK set by the bot, 1974-06-21 20:16 to 1974-06-24 19:05; waypoint on the map; to its start: WALKED 1167 m in 249 game s; delroy_tate stands 8.6 m off; WALKED up to him, 7 m; context talk; available, act 1, 1974-06-24; NOT played before it: 1,2; REPORTED to the police: reckless (callbox)
+  mem [436s] {"browser":122,"zygote":84,"gpu-process":882,"renderer":1832,"utility":184} page rss 1880 heap 112/195 buffers 284 embedder 326 {"at":[-604,-743],"geo":801,"tex":201,"live":10,"col":751,"noDraw":true}
+  mem [450s] {"browser":147,"zygote":84,"gpu-process":882,"renderer":1876,"utility":184} page rss 1876 heap 109/194 buffers 304 embedder 24 {"at":[-604,-743],"geo":809,"tex":202,"live":10,"col":751,"noDraw":true}
+  mem [465s] {"browser":128,"zygote":84,"gpu-process":883,"renderer":1840,"utility":184} page rss 1839 heap 110/194 buffers 289 embedder 95 {"at":[-604,-743],"geo":812,"tex":202,"live":10,"col":751,"noDraw":true}
+  mem [480s] {"browser":155,"zygote":84,"gpu-process":880,"renderer":1983,"utility":184} page rss 1983 heap 109/195 buffers 291 embedder 162 {"at":[-604,-743],"geo":804,"tex":197,"live":10,"col":748,"noDraw":true}
+  mem [495s] {"browser":302,"zygote":84,"gpu-process":880,"renderer":1949,"utility":184} page rss 1964 heap 104/193 buffers 271 embedder 311 {"at":[-604,-743],"geo":813,"tex":197,"live":10,"col":748,"noDraw":true}
+  mem [510s] {"browser":141,"zygote":84,"gpu-process":873,"renderer":2068,"utility":184} page rss 2068 heap 103/137 buffers 272 embedder 330 {"at":[-604,-743],"geo":815,"tex":197,"live":10,"col":748,"noDraw":true}
+[524s] PASS M3.o1 cutscene: m03_the_rules | watched to the end, 8 of 8 shots photographed, 45 s long
+[524s] PASS M3.o1 dialogue: Talk to Delroy, Penn Station cab line | played as a cutscene
+  mem [527s] {"browser":149,"zygote":84,"gpu-process":869,"renderer":2114,"utility":184} page rss 2156 heap 99/142 buffers 267 embedder 70 {"at":[-604,-743],"geo":771,"tex":154,"live":10,"col":748,"noDraw":false}
+  trace [-605,-0.1,-743,"to",21,"path",1,"side",0,"piece","-","way","aim",[-605,-741],"route",[]]
+  mem [540s] {"browser":185,"zygote":84,"gpu-process":866,"renderer":2169,"utility":184} page rss 2171 heap 105/144 buffers 284 embedder 59 {"at":[-608,-735],"geo":777,"tex":146,"live":8,"col":655,"noDraw":true}
+  trace [-611,-0.2,-730,"to",6,"path",16,"side",0,"piece","-","way","aim",[-612,-729],"route",[]]
+  mem [560s] {"browser":292,"zygote":84,"gpu-process":889,"renderer":2276,"utility":184} page rss 2146 heap 112/157 buffers 323 embedder 124 {"at":[-613,-722],"geo":773,"tex":147,"live":6,"col":570,"noDraw":false}
+[564s] PASS M3.o2 enter_vehicle: Get in Delroy's cab | WALKED to it, 20 m; in the mission car with F [10 game s]
+  trace drive {"gs":1,"at":[-599,-697],"left":665,"path":1,"state":"drive"}
+  mem [570s] {"browser":131,"zygote":84,"gpu-process":888,"renderer":2036,"utility":184} page rss 2036 heap 110/160 buffers 315 embedder 72 {"at":[-599,-685],"geo":751,"tex":147,"live":0,"col":390,"noDraw":true}
+  trace drive {"gs":11,"at":[-599,-675],"left":643,"path":22,"state":"drive"}
+  mem [585s] {"browser":151,"zygote":84,"gpu-process":887,"renderer":2175,"utility":184} page rss 2175 heap 104/181 buffers 339 embedder 27 {"at":[-598,-618],"geo":829,"tex":147,"live":20,"col":1415,"noDraw":true}
+  trace drive {"gs":19,"at":[-598,-607],"left":576,"path":90,"state":"drive"}
+  trace drive {"gs":25,"at":[-598,-600],"left":568,"path":97,"state":"drive"}
+  mem [600s] {"browser":133,"zygote":84,"gpu-process":888,"renderer":1996,"utility":184} page rss 1996 heap 108/182 buffers 323 embedder 73 {"at":[-598,-596],"geo":842,"tex":147,"live":17,"col":1374,"noDraw":true}
+  trace drive {"gs":33,"at":[-598,-535],"left":503,"path":162,"state":"drive"}
+  mem [615s] {"browser":140,"zygote":84,"gpu-process":889,"renderer":2121,"utility":184} page rss 2124 heap 101/183 buffers 324 embedder 10 {"at":[-598,-484],"geo":763,"tex":147,"live":13,"col":1018,"noDraw":true}
+  trace drive {"gs":41,"at":[-598,-455],"left":424,"path":242,"state":"drive"}
+  trace drive {"gs":49,"at":[-598,-451],"left":419,"path":246,"state":"drive"}
+  mem [630s] {"browser":162,"zygote":84,"gpu-process":888,"renderer":2072,"utility":184} page rss 2072 heap 110/185 buffers 328 embedder 79 {"at":[-598,-451],"geo":790,"tex":147,"live":14,"col":1312,"noDraw":true}
+  trace drive {"gs":58,"at":[-595,-445],"left":413,"path":255,"state":"drive"}
+  mem [645s] {"browser":133,"zygote":84,"gpu-process":889,"renderer":2048,"utility":184} page rss 2048 heap 112/188 buffers 326 embedder 89 {"at":[-595,-444],"geo":794,"tex":147,"live":15,"col":1328,"noDraw":true}
+  trace drive {"gs":68,"at":[-595,-444],"left":412,"path":256,"state":"drive"}
+  mem [660s] {"browser":188,"zygote":84,"gpu-process":889,"renderer":2107,"utility":184} page rss 2109 heap 124/187 buffers 346 embedder 134 {"at":[-598,-396],"geo":795,"tex":147,"live":11,"col":803,"noDraw":true}
+  trace drive {"gs":78,"at":[-598,-389],"left":358,"path":310,"state":"drive"}
+  trace drive {"gs":86,"at":[-598,-380],"left":348,"path":320,"state":"drive"}
+  mem [675s] {"browser":148,"zygote":84,"gpu-process":889,"renderer":1973,"utility":184} page rss 1973 heap 107/185 buffers 316 embedder 22 {"at":[-598,-380],"geo":803,"tex":147,"live":11,"col":820,"noDraw":true}
+  trace drive {"gs":96,"at":[-598,-379],"left":348,"path":321,"state":"drive"}
+  mem [690s] {"browser":131,"zygote":84,"gpu-process":890,"renderer":2047,"utility":184} page rss 2049 heap 124/187 buffers 324 embedder 73 {"at":[-598,-359],"geo":802,"tex":147,"live":12,"col":928,"noDraw":true}
+  trace drive {"gs":106,"at":[-597,-339],"left":308,"path":361,"state":"drive"}
+  trace drive {"gs":112,"at":[-597,-318],"left":286,"path":382,"state":"drive"}
+  mem [705s] {"browser":132,"zygote":84,"gpu-process":891,"renderer":2007,"utility":184} page rss 2009 heap 127/189 buffers 321 embedder 108 {"at":[-597,-318],"geo":854,"tex":147,"live":12,"col":1065,"noDraw":true}
+  trace drive {"gs":121,"at":[-597,-306],"left":274,"path":394,"state":"drive"}
+  mem [720s] {"browser":131,"zygote":84,"gpu-process":891,"renderer":2007,"utility":184} page rss 2007 heap 126/189 buffers 320 embedder 168 {"at":[-597,-293],"geo":827,"tex":147,"live":10,"col":1139,"noDraw":true}
+  trace drive {"gs":130,"at":[-597,-287],"left":255,"path":413,"state":"drive"}
+  trace drive {"gs":140,"at":[-597,-197],"left":165,"path":504,"state":"drive"}
+  mem [735s] {"browser":152,"zygote":84,"gpu-process":891,"renderer":2021,"utility":184} page rss 2021 heap 109/191 buffers 320 embedder 48 {"at":[-597,-191],"geo":810,"tex":147,"live":15,"col":1248,"noDraw":true}
+  trace drive {"gs":147,"at":[-596,-139],"left":108,"path":561,"state":"drive"}
+  mem [750s] {"browser":156,"zygote":84,"gpu-process":890,"renderer":2102,"utility":184} page rss 2103 heap 108/189 buffers 322 embedder 174 {"at":[-596,-133],"geo":800,"tex":147,"live":13,"col":928,"noDraw":true}
+  trace drive {"gs":153,"at":[-596,-128],"left":96,"path":572,"state":"drive"}
+  mem [765s] {"browser":131,"zygote":84,"gpu-process":890,"renderer":2087,"utility":184} page rss 2087 heap 108/188 buffers 326 embedder 78 {"at":[-596,-61],"geo":723,"tex":146,"live":15,"col":1181,"noDraw":true}
+  trace drive {"gs":163,"at":[-596,-58],"left":27,"path":642,"state":"drive"}
+[780s] PASS M3.o3 goto: Fare: down Seventh to 23rd St | to W 23rd St & 7th Ave: AI-DRIVEN 648 m in 165 game s; HUD "Beat a rival cab to Herald Square" [171 game s]
+  mem [780s] {"browser":132,"zygote":84,"gpu-process":892,"renderer":2095,"utility":184} page rss 2124 heap 110/194 buffers 320 embedder 142 {"at":[-596,-49],"geo":758,"tex":146,"live":13,"col":1154,"noDraw":true}
+  trace race {"gs":445,"me":[-563,-30,"drive"],"left":910,"rival":[-517,-30,"drive"],"rivalLeft":899}
+  mem [795s] {"browser":134,"zygote":84,"gpu-process":891,"renderer":2106,"utility":184} page rss 2106 heap 116/195 buffers 327 embedder 103 {"at":[-557,-30],"geo":782,"tex":146,"live":18,"col":1727,"noDraw":true}
+  trace race {"gs":453,"me":[-511,-30,"drive"],"left":898,"rival":[-458,-30,"drive"],"rivalLeft":889}
+  mem [810s] {"browser":143,"zygote":84,"gpu-process":891,"renderer":2081,"utility":184} page rss 2081 heap 108/195 buffers 321 embedder 25 {"at":[-441,-30],"geo":844,"tex":146,"live":17,"col":1286,"noDraw":true}
+  trace race {"gs":462,"me":[-438,-30,"drive"],"left":886,"rival":[-397,-30,"drive"],"rivalLeft":882}
+  trace race {"gs":471,"me":[-372,-31,"drive"],"left":880,"rival":[-339,-36,"drive"],"rivalLeft":873}
+  mem [825s] {"browser":132,"zygote":84,"gpu-process":893,"renderer":2113,"utility":184} page rss 2112 heap 127/196 buffers 328 embedder 104 {"at":[-346,-31],"geo":852,"tex":146,"live":17,"col":1505,"noDraw":true}
+  trace race {"gs":480,"me":[-335,-39,"drive"],"left":870,"rival":[-335,-98,"drive"],"rivalLeft":812}
+  trace race {"gs":488,"me":[-334,-99,"drive"],"left":811,"rival":[-335,-118,"drive"],"rivalLeft":791}
+  mem [840s] {"browser":132,"zygote":84,"gpu-process":895,"renderer":2051,"utility":184} page rss 2051 heap 127/195 buffers 322 embedder 119 {"at":[-334,-102],"geo":856,"tex":146,"live":10,"col":895,"noDraw":true}
+  trace race {"gs":497,"me":[-334,-102,"drive"],"left":808,"rival":[-335,-180,"drive"],"rivalLeft":730}
+  trace race {"gs":505,"me":[-335,-148,"drive"],"left":761,"rival":[-335,-178,"drive"],"rivalLeft":732}
+  mem [855s] {"browser":178,"zygote":84,"gpu-process":896,"renderer":2114,"utility":184} page rss 2114 heap 105/196 buffers 327 embedder 15 {"at":[-335,-150],"geo":870,"tex":146,"live":17,"col":1318,"noDraw":true}
+  trace race {"gs":512,"me":[-335,-202,"drive"],"left":707,"rival":[-330,-218,"drive"],"rivalLeft":692}
+  mem [870s] {"browser":134,"zygote":84,"gpu-process":896,"renderer":2090,"utility":184} page rss 2091 heap 127/197 buffers 336 embedder 90 {"at":[-335,-257],"geo":876,"tex":146,"live":20,"col":1455,"noDraw":true}
+  trace race {"gs":520,"me":[-335,-287,"drive"],"left":623,"rival":[-327,-285,"drive"],"rivalLeft":624}
+  trace race {"gs":527,"me":[-335,-371,"drive"],"left":539,"rival":[-324,-368,"drive"],"rivalLeft":541}
+  mem [885s] {"browser":131,"zygote":84,"gpu-process":897,"renderer":2205,"utility":184} page rss 2204 heap 112/197 buffers 344 embedder 163 {"at":[-335,-394],"geo":883,"tex":146,"live":16,"col":1589,"noDraw":true}
+  trace race {"gs":535,"me":[-335,-419,"drive"],"left":490,"rival":[-325,-413,"drive"],"rivalLeft":497}
+  trace race {"gs":541,"me":[-336,-480,"drive"],"left":430,"rival":[-325,-412,"drive"],"rivalLeft":497}
+  mem [900s] {"browser":135,"zygote":84,"gpu-process":898,"renderer":2123,"utility":184} page rss 2122 heap 118/197 buffers 324 embedder 40 {"at":[-336,-482],"geo":951,"tex":146,"live":17,"col":1646,"noDraw":true}
+  trace race {"gs":549,"me":[-336,-489,"drive"],"left":421,"rival":[-324,-461,"drive"],"rivalLeft":448}
+  mem [915s] {"browser":133,"zygote":84,"gpu-process":898,"renderer":2098,"utility":184} page rss 2096 heap 131/192 buffers 323 embedder 113 {"at":[-336,-489],"geo":950,"tex":146,"live":17,"col":1675,"noDraw":true}
+  trace race {"gs":558,"me":[-336,-489,"drive"],"left":421,"rival":[-324,-538,"drive"],"rivalLeft":372}
+  trace race {"gs":566,"me":[-339,-498,"drive"],"left":412,"rival":[-324,-583,"drive"],"rivalLeft":327}
+  mem [930s] {"browser":131,"zygote":84,"gpu-process":899,"renderer":2110,"utility":184} page rss 2110 heap 130/194 buffers 326 embedder 162 {"at":[-336,-506],"geo":939,"tex":146,"live":19,"col":1746,"noDraw":true}
+  trace race {"gs":574,"me":[-336,-548,"drive"],"left":362,"rival":[-324,-635,"drive"],"rivalLeft":275}
+  trace race {"gs":582,"me":[-336,-640,"drive"],"left":269,"rival":[-324,-687,"drive"],"rivalLeft":222}
+  mem [945s] {"browser":143,"zygote":84,"gpu-process":898,"renderer":2195,"utility":184} page rss 2198 heap 118/191 buffers 330 embedder 42 {"at":[-336,-658],"geo":813,"tex":146,"live":10,"col":1185,"noDraw":true}
+  trace race {"gs":591,"me":[-335,-744,"drive"],"left":166,"rival":[-322,-754,"drive"],"rivalLeft":155}
+  mem [960s] {"browser":147,"zygote":84,"gpu-process":898,"renderer":2281,"utility":185} page rss 2281 heap 123/189 buffers 338 embedder 78 {"at":[-334,-794],"geo":790,"tex":146,"live":8,"col":852,"noDraw":true}
+  trace race {"gs":597,"me":[-334,-801,"drive"],"left":109,"rival":[-322,-792,"drive"],"rivalLeft":117}
+  trace race {"gs":605,"me":[-334,-817,"drive"],"left":93,"rival":[-322,-838,"drive"],"rivalLeft":71}
+  mem [975s] {"browser":137,"zygote":84,"gpu-process":898,"renderer":2247,"utility":185} page rss 2239 heap 114/190 buffers 329 embedder 136 {"at":[-331,-857],"geo":801,"tex":146,"live":15,"col":1047,"noDraw":true}
+[990s] PASS M3.o4 chase: Beat a rival cab to Herald Square | race: he is there, 55 m; up to 79 m off after 4 game s; AI-DRIVEN by the sim's debug driver: 1089 m in 168 game s (arrived); the rival was not there first; finished without a jump;  [174 game s]
+  mem [990s] {"browser":146,"zygote":84,"gpu-process":899,"renderer":2262,"utility":185} page rss 2268 heap 108/191 buffers 327 embedder 299 {"at":[-331,-894],"geo":801,"tex":146,"live":14,"col":981,"noDraw":true}
+  mem [1007s] {"browser":184,"zygote":84,"gpu-process":899,"renderer":2311,"utility":185} page rss 2292 heap 112/193 buffers 338 embedder 231 {"at":[-318,-923],"geo":795,"tex":146,"live":11,"col":937,"noDraw":false}
+  mem [1022s] {"browser":277,"zygote":84,"gpu-process":899,"renderer":2339,"utility":185} page rss 2308 heap 105/193 buffers 322 embedder 113 {"at":[-318,-923],"geo":795,"tex":146,"live":11,"col":937,"noDraw":true}
+[1030s] PASS M3.o5 dialogue: Pull over for the cop, 34th & Sixth | the scene waited; walked up from 29 m; DRIVEN up to them with the keys, 18 m; char.luis_navarro 2 m;  [22 game s]
+  trace drive {"gs":0,"at":[-324,-933],"left":831,"path":0,"state":"drive"}
+  mem [1035s] {"browser":132,"zygote":84,"gpu-process":896,"renderer":2207,"utility":185} page rss 2207 heap 116/190 buffers 318 embedder 43 {"at":[-324,-944],"geo":809,"tex":146,"live":9,"col":880,"noDraw":true}
+  trace drive {"gs":10,"at":[-325,-978],"left":798,"path":45,"state":"drive"}
+  mem [1050s] {"browser":134,"zygote":84,"gpu-process":897,"renderer":2109,"utility":185} page rss 2109 heap 122/193 buffers 321 embedder 193 {"at":[-325,-978],"geo":802,"tex":146,"live":10,"col":841,"noDraw":true}
+  trace drive {"gs":18,"at":[-325,-978],"left":797,"path":45,"state":"drive"}
+  trace drive {"gs":28,"at":[-325,-1034],"left":759,"path":100,"state":"drive"}
+  mem [1065s] {"browser":132,"zygote":84,"gpu-process":897,"renderer":2088,"utility":185} page rss 2087 heap 115/194 buffers 324 embedder 204 {"at":[-325,-1048],"geo":793,"tex":146,"live":14,"col":1006,"noDraw":true}
+  trace drive {"gs":37,"at":[-325,-1058],"left":743,"path":125,"state":"drive"}
+  mem [1080s] {"browser":132,"zygote":84,"gpu-process":898,"renderer":2079,"utility":185} page rss 2083 heap 104/193 buffers 321 embedder 12 {"at":[-325,-1059],"geo":791,"tex":146,"live":14,"col":1017,"noDraw":true}
+  trace drive {"gs":47,"at":[-325,-1061],"left":741,"path":128,"state":"drive"}
+  trace drive {"gs":57,"at":[-326,-1137],"left":692,"path":204,"state":"drive"}
+  mem [1095s] {"browser":132,"zygote":84,"gpu-process":897,"renderer":2160,"utility":185} page rss 2160 heap 107/193 buffers 329 embedder 174 {"at":[-326,-1161],"geo":777,"tex":146,"live":9,"col":926,"noDraw":true}
+  trace drive {"gs":67,"at":[-326,-1210],"left":651,"path":277,"state":"drive"}
+  mem [1110s] {"browser":135,"zygote":84,"gpu-process":897,"renderer":2093,"utility":185} page rss 2093 heap 128/195 buffers 327 embedder 195 {"at":[-326,-1231],"geo":807,"tex":145,"live":20,"col":1673,"noDraw":true}
+  trace drive {"gs":77,"at":[-326,-1262],"left":625,"path":329,"state":"drive"}
+  trace drive {"gs":87,"at":[-327,-1355],"left":588,"path":422,"state":"drive"}
+  mem [1125s] {"browser":139,"zygote":84,"gpu-process":897,"renderer":2172,"utility":185} page rss 2173 heap 123/192 buffers 331 embedder 215 {"at":[-327,-1374],"geo":767,"tex":145,"live":11,"col":1146,"noDraw":true}
+  trace drive {"gs":97,"at":[-328,-1472],"left":560,"path":539,"state":"drive"}
+  mem [1140s] {"browser":147,"zygote":84,"gpu-process":897,"renderer":2141,"utility":185} page rss 2141 heap 108/192 buffers 325 embedder 221 {"at":[-331,-1529],"geo":752,"tex":145,"live":7,"col":686,"noDraw":true}
+  trace drive {"gs":107,"at":[-331,-1530],"left":551,"path":598,"state":"drive"}
+  trace drive {"gs":116,"at":[-331,-1530],"left":551,"path":598,"state":"drive"}
+  mem [1155s] {"browser":145,"zygote":84,"gpu-process":897,"renderer":2073,"utility":185} page rss 2073 heap 106/191 buffers 319 embedder 143 {"at":[-331,-1530],"geo":752,"tex":145,"live":7,"col":686,"noDraw":true}
+  trace drive {"gs":124,"at":[-331,-1530],"left":551,"path":598,"state":"drive"}
+  mem [1170s] {"browser":145,"zygote":84,"gpu-process":899,"renderer":2155,"utility":185} page rss 2155 heap 119/191 buffers 351 embedder 130 {"at":[-332,-1561],"geo":767,"tex":145,"live":10,"col":806,"noDraw":true}
+  trace drive {"gs":134,"at":[-332,-1600],"left":553,"path":668,"state":"drive"}
+  mem [1185s] {"browser":142,"zygote":84,"gpu-process":900,"renderer":2087,"utility":185} page rss 2092 heap 115/193 buffers 325 embedder 78 {"at":[-332,-1613],"geo":766,"tex":145,"live":14,"col":999,"noDraw":true}
+  trace drive {"gs":141,"at":[-332,-1613],"left":554,"path":681,"state":"drive"}
+  trace drive {"gs":151,"at":[-332,-1620],"left":555,"path":688,"state":"drive"}
+  mem [1200s] {"browser":131,"zygote":84,"gpu-process":901,"renderer":2033,"utility":185} page rss 2033 heap 112/193 buffers 323 embedder 142 {"at":[-332,-1620],"geo":762,"tex":145,"live":14,"col":1152,"noDraw":true}
+  trace drive {"gs":160,"at":[-332,-1620],"left":555,"path":688,"state":"drive"}
+  mem [1215s] {"browser":131,"zygote":84,"gpu-process":901,"renderer":2025,"utility":185} page rss 2025 heap 113/193 buffers 322 embedder 49 {"at":[-332,-1622],"geo":763,"tex":145,"live":14,"col":1152,"noDraw":true}
+  trace drive {"gs":168,"at":[-332,-1624],"left":556,"path":691,"state":"drive"}
+  trace drive {"gs":178,"at":[-376,-1634],"left":513,"path":741,"state":"drive"}
+  mem [1230s] {"browser":132,"zygote":84,"gpu-process":901,"renderer":2142,"utility":185} page rss 2142 heap 122/194 buffers 331 embedder 126 {"at":[-397,-1634],"geo":850,"tex":145,"live":23,"col":1602,"noDraw":true}
+  trace drive {"gs":188,"at":[-435,-1634],"left":455,"path":800,"state":"drive"}
+  mem [1245s] {"browser":143,"zygote":84,"gpu-process":901,"renderer":2176,"utility":185} page rss 2176 heap 109/195 buffers 322 embedder 41 {"at":[-475,-1634],"geo":840,"tex":145,"live":19,"col":1651,"noDraw":true}
+  trace drive {"gs":197,"at":[-486,-1634],"left":405,"path":851,"state":"drive"}
+  trace drive {"gs":207,"at":[-547,-1634],"left":346,"path":911,"state":"drive"}
+  mem [1260s] {"browser":142,"zygote":84,"gpu-process":901,"renderer":2103,"utility":185} page rss 2104 heap 124/195 buffers 315 embedder 160 {"at":[-554,-1634],"geo":790,"tex":145,"live":7,"col":614,"noDraw":true}
+  trace drive {"gs":215,"at":[-587,-1634],"left":308,"path":951,"state":"drive"}
+  mem [1275s] {"browser":153,"zygote":84,"gpu-process":901,"renderer":2172,"utility":185} page rss 2186 heap 107/193 buffers 321 embedder 59 {"at":[-602,-1621],"geo":769,"tex":145,"live":7,"col":927,"noDraw":true}
+  trace drive {"gs":223,"at":[-605,-1598],"left":281,"path":999,"state":"drive"}
+  trace drive {"gs":234,"at":[-612,-1580],"left":272,"path":1019,"state":"drive"}
+  mem [1290s] {"browser":140,"zygote":84,"gpu-process":902,"renderer":2160,"utility":185} page rss 2161 heap 109/192 buffers 322 embedder 133 {"at":[-612,-1580],"geo":796,"tex":145,"live":15,"col":1171,"noDraw":true}
+  trace drive {"gs":242,"at":[-614,-1562],"left":268,"path":1039,"state":"drive"}
+  mem [1305s] {"browser":151,"zygote":84,"gpu-process":902,"renderer":2200,"utility":185} page rss 2199 heap 108/194 buffers 324 embedder 38 {"at":[-641,-1553],"geo":772,"tex":145,"live":10,"col":807,"noDraw":true}
+  trace drive {"gs":252,"at":[-676,-1553],"left":207,"path":1105,"state":"drive"}
+  trace drive {"gs":259,"at":[-740,-1553],"left":142,"path":1169,"state":"drive"}
+  mem [1320s] {"browser":132,"zygote":84,"gpu-process":901,"renderer":2124,"utility":185} page rss 2124 heap 123/194 buffers 323 embedder 103 {"at":[-740,-1553],"geo":810,"tex":145,"live":15,"col":1146,"noDraw":true}
+  trace drive {"gs":269,"at":[-831,-1553],"left":52,"path":1260,"state":"drive"}
+  mem [1335s] {"browser":134,"zygote":84,"gpu-process":902,"renderer":2126,"utility":185} page rss 2125 heap 112/196 buffers 323 embedder 27 {"at":[-858,-1553],"geo":776,"tex":145,"live":12,"col":939,"noDraw":true}
+[1349s] PASS M3.o6 goto: Fare: up Eighth to 42nd St | to W 42nd St & 8th Ave: AI-DRIVEN 1291 m in 275 game s; HUD "Run down the fare who took the cash box" [282 game s]
+  mem [1350s] {"browser":131,"zygote":84,"gpu-process":903,"renderer":2140,"utility":185} page rss 2140 heap 123/195 buffers 320 embedder 276 {"at":[-864,-1553],"geo":781,"tex":145,"live":10,"col":839,"noDraw":true}
+  mem [1365s] {"browser":133,"zygote":84,"gpu-process":891,"renderer":2231,"utility":185} page rss 2240 heap 106/197 buffers 337 embedder 149 {"at":[-867,-1534],"geo":810,"tex":145,"live":11,"col":831,"noDraw":true}
+  mem [1381s] {"browser":187,"zygote":84,"gpu-process":880,"renderer":2233,"utility":186} page rss 2235 heap 105/197 buffers 304 embedder 38 {"at":[-870,-1474],"geo":789,"tex":143,"live":10,"col":963,"noDraw":true}
+  mem [1395s] {"browser":141,"zygote":84,"gpu-process":880,"renderer":2226,"utility":186} page rss 2226 heap 106/197 buffers 295 embedder 19 {"at":[-870,-1418],"geo":807,"tex":144,"live":11,"col":994,"noDraw":true}
+[1410s] PASS M3.o6b chase: Run down the fare who took the cash box | catch: he is there, 26 m; up to 26 m off after 0 game s; RAN after him with W and Shift: 161 m in 28 game s, nearest 1 m; CAUGHT without a jump;  [31 game s]
+  mem [1412s] {"browser":197,"zygote":84,"gpu-process":893,"renderer":2275,"utility":186} page rss 2263 heap 118/197 buffers 320 embedder 231 {"at":[-870,-1391],"geo":817,"tex":147,"live":12,"col":928,"noDraw":true}
+[1423s] PASS M3.o6c dialogue: Get Delroy's cash box back | npc.fare_runner not looked for in time;  [2 game s]
+  mem [1426s] {"browser":182,"zygote":84,"gpu-process":893,"renderer":2150,"utility":186} page rss 2154 heap 118/198 buffers 326 embedder 215 {"at":[-863,-1552],"geo":785,"tex":147,"live":4,"col":648,"noDraw":true}
+  trace drive {"gs":1,"at":[-839,-1547],"left":836,"path":1,"state":"drive"}
+  mem [1440s] {"browser":134,"zygote":84,"gpu-process":901,"renderer":2149,"utility":186} page rss 2149 heap 108/199 buffers 324 embedder 74 {"at":[-814,-1543],"geo":825,"tex":147,"live":17,"col":1533,"noDraw":true}
+[1453s] PASS M3.o7 goto: Bring the cab back to Penn Station | JUMPED back to the car, in with F; to loc.penn_hack_stand: AI-DRIVEN 27 m in 5 game s; HUD "Bring the cab back to Penn Station" [7 game s]
+  mem [1457s] {"browser":196,"zygote":84,"gpu-process":919,"renderer":2419,"utility":186} page rss 2424 heap 113/204 buffers 335 embedder 229 {"at":[-813,-1545],"geo":844,"tex":145,"live":18,"col":1576,"noDraw":false}
+[1460s] FAIL M3 failed at o7 | card " Hack · Failed Not tonight The cab is wrecked. Time11:46Witnesses1HeatClean ENTER RetryBKSP Carry on "; retried; REPORTED to the police: reckless (callbox)
+  mem [1471s] {"browser":175,"zygote":84,"gpu-process":899,"renderer":2440,"utility":186} page rss 2432 heap 119/205 buffers 349 embedder 188 {"at":[-870,-1391],"geo":804,"tex":153,"live":6,"col":596,"noDraw":false}
+[1479s] PASS M3 Retry on the card | Enter on the fail card
+  mem [1485s] {"browser":141,"zygote":84,"gpu-process":882,"renderer":2415,"utility":186} page rss 2398 heap 107/204 buffers 377 embedder 123 {"at":[-854,-1389],"geo":823,"tex":152,"live":13,"col":890,"noDraw":true}
+  trace drive {"gs":1,"at":[-848,-1385],"left":686,"path":0,"state":"drive"}
+  mem [1503s] {"browser":182,"zygote":84,"gpu-process":907,"renderer":2269,"utility":186} page rss 2392 heap 109/207 buffers 324 embedder 179 {"at":[-841,-1387],"geo":865,"tex":154,"live":17,"col":1168,"noDraw":false}
+[1503s] PASS M3.o7 goto: Bring the cab back to Penn Station | JUMPED back to the car, in with F; to loc.penn_hack_stand: AI-DRIVEN 7 m in 3 game s; HUD "Bring the cab back to Penn Station" [4 game s]
+[1513s] FAIL M3 failed at o7 | card " Hack · Failed Blown take The cab won't run any more. Time0:09WitnessesNoneHeatClean ENTER RetryBKSP Carry on "; retried
+  mem [1520s] {"browser":190,"zygote":84,"gpu-process":894,"renderer":2176,"utility":186} page rss 2210 heap 123/208 buffers 320 embedder 247 {"at":[-870,-1391],"geo":844,"tex":156,"live":14,"col":932,"noDraw":false}
+[1532s] PASS M3 Retry on the card | Enter on the fail card
+  mem [1532s] {"browser":175,"zygote":84,"gpu-process":885,"renderer":2195,"utility":186} page rss 2206 heap 114/208 buffers 308 embedder 187 {"at":[-870,-1391],"geo":844,"tex":156,"live":14,"col":932,"noDraw":true}
+[1540s] FAIL M3.o7 goto: Bring the cab back to Penn Station | twice without getting on; moved past it by the bot (missions.next)
+  mem [1545s] {"browser":132,"zygote":84,"gpu-process":884,"renderer":2082,"utility":186} page rss 2082 heap 112/152 buffers 309 embedder 122 {"at":[-870,-1391],"geo":844,"tex":156,"live":14,"col":932,"noDraw":true}
+[1549s] done: 15/18 pass; errors in 0 rows

@@ -26,6 +26,9 @@
     "dateRange": [
       "1974-08-28",
       "1974-08-28"
+    ],
+    "missionsDone": [
+      "mission.the_march"
     ]
   },
   "start": {
@@ -37,14 +40,16 @@
     {
       "id": "o1",
       "type": "dialogue",
-      "text": "Bernard lays out what you have",
-      "script": "dlg.m29_inventory"
+      "text": "Talk to Bernard at the lobby table",
+      "script": "dlg.m29_inventory",
+      "marker": "interior.corwin_lobby"
     },
     {
       "id": "o2",
       "type": "dialogue",
       "text": "Decide who gets the ledger",
-      "script": "dlg.m29_choice"
+      "script": "dlg.m29_choice",
+      "marker": "interior.corwin_lobby"
     },
     {
       "id": "o2b",
@@ -61,7 +66,7 @@
         }
       ],
       "nonLethalAllowed": true,
-      "text": "Wurtz's men want the ledger first",
+      "text": "Fight Wurtz's men off the ledger",
       "weapons": [
         "item.revolver_service"
       ],
@@ -69,13 +74,14 @@
       "midCheckpoint": {
         "atProgress": 0.5,
         "at": "half of Wurtz's men down"
-      }
+      },
+      "place": "interior.corwin_lobby"
     },
     {
       "id": "o3a",
       "type": "goto",
-      "text": "Calloway's car, Fifth & 36th",
-      "to": "5th Ave & W 36th St",
+      "text": "Calloway's car, Fifth & 33rd",
+      "to": "loc.calloway_car",
       "radius": 20,
       "if": "flag.ledger_to_prosecutor"
     },
@@ -89,7 +95,7 @@
     {
       "id": "o3c",
       "type": "enter_interior",
-      "text": "Lisle's table, the Iron Gate",
+      "text": "Lisle at Nick's table, the Iron Gate",
       "marker": "interior.iron_gate",
       "if": "flag.ledger_kept"
     },
@@ -106,7 +112,12 @@
       "type": "dialogue",
       "text": "Hand it over. Or don't.",
       "script": "dlg.m29_handover",
-      "requireNoHeat": true
+      "requireNoHeat": true,
+      "seats": {
+        "char.howard_lisle": "nick_varelas",
+        "char.teddy_arce": "nick_guest"
+      },
+      "place": "here"
     }
   ],
   "fail": [

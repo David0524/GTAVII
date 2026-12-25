@@ -139,7 +139,7 @@ test('touch: context button opens doors (interiors list), knocks out of hours, a
   r.g.doContextAction(); assert.deepEqual(opened, ['door.diner']);
   r.pos[0] = 402; r.g.setClock({ minutes: 10 * 60 });
   assert.equal(r.g.contextAction()?.label, 'Knock');
-  r.g.setClock({ minutes: 22 * 60 }); assert.equal(r.g.contextAction()?.label, 'Locked');
+  r.g.setClock({ minutes: 22 * 60 }); assert.equal(r.g.contextAction()?.label, 'Closed. Opens 9 a.m.');
   r.g.doContextAction(); assert.deepEqual(opened, ['door.diner'], 'a locked door stays shut');
   // engine talkables outrank doors; with none bound, a ped within 2 m gets a bark
   const talked: string[] = [];

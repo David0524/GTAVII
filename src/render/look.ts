@@ -6,7 +6,7 @@
  *   - the warm haze, sky fill and street bounce (hue only, luminance kept);
  *   - the sky fades into the haze at the horizon (film keeps the hard edge it shipped with);
  *   - colours pushed the other way so they would survive the grade: sky chroma ×1.3, mercury lamps pre-cooled.
- * Levels (exposure, lamp power) are not changed here. Not covered: the lens colour baked into the street-lamp glare
+ * Sun, noon exposure and eye adaptation: applyLook below. Lamp power is not changed here. Not covered: the lens colour baked into the street-lamp glare
  * sprites, and the cutscenes' own grades (UI's film controls), which still apply on top.
  */
 import * as THREE from 'three/webgpu';
@@ -16,7 +16,7 @@ import { postUniforms, type PostFX } from './PostFX';
 
 const P = postUniforms;
 const FILM = { grade: P.gradeAmount.value, bloom: P.bloomStrength.value, vignette: P.vignette.value, halation: P.halation.value, grain: P.grain.value };
-const NEUTRAL = { grade: 0, bloom: P.bloomStrength.value * 0.6, vignette: 0, halation: 0, grain: 0 };
+const NEUTRAL = { grade: 0, bloom: 0.05 /* what the eye itself scatters round neon and lamps: more lays a veil over the whole front, none looks painted (docs/look/bloom.jpg) */, vignette: 0, halation: 0, grain: 0 };
 const MERCURY_FILM = MERCURY_RGB.clone();
 const MERCURY_TRUE = new THREE.Color(0.66, 0.9, 0.84); // coated mercury vapour, same luminance as the pre-cooled one
 const LOOKS = {
@@ -24,6 +24,10 @@ const LOOKS = {
   hdr: { post: NEUTRAL, tone: THREE.AgXToneMapping, punch: { pow: 1.2, sat: 1.25 } },
   'hdr-neutral': { post: NEUTRAL, tone: THREE.NeutralToneMapping, punch: null },
 } as const;
+/** the light the HDR look is seen in: the levels the baked light was tuned for, with noon opened x1.8 at high sun only
+ *  (Atmosphere.noonOpen; oversight 2026-12-24, docs/look/CRITIQUE.md). The film look keeps the shipped ones. ?sun= and ?adapt= still win. */
+const Q = new URLSearchParams(typeof location !== 'undefined' ? location.search : '');
+export const lookLevels = { adapt: false };
 export type LookName = keyof typeof LOOKS;
 export const isLook = (n: string | null): n is LookName => !!n && Object.hasOwn(LOOKS, n);
 
@@ -31,6 +35,8 @@ export function applyLook(name: LookName, postfx: PostFX, atmosphere: Atmosphere
   const l = LOOKS[name], film = name === 'film';
   postfx.setBase(l.post, l.tone, l.punch);
   atmosphere.neutralFill = !film;
+  if (!Q.has('sun')) atmosphere.sunK = film ? 1 : 1.5;
+  atmosphere.noonOpen = film || Q.get('daylook') === '0' ? 1 : 1.8; lookLevels.adapt = !film;
   if (atmosphere.hdri) { atmosphere.hdri.saturation.value = film ? 1.3 : 1; atmosphere.hdri.hazeK.value = film ? 0 : 1; }
   MERCURY_RGB.copy(film ? MERCURY_FILM : MERCURY_TRUE);
 }

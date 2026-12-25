@@ -323,14 +323,17 @@ export function buildTree(sp: Species, nodes: Node[], seed: number, lod: LodOpts
   // (built from LOD0) all have the same holes: no pop at the switch.
   const hole = crownHoles(sp, seed, cc);
   // ---- leaves: cluster cards on twig nodes
-  const leaves = new Builder();
+  const leaves = new Builder(), rand1 = rand, rand2 = rng(seed * 131 + 7);
   let cards = 0;
   const scale = 1 / Math.sqrt(lod.leafKeep);
   for (let i = 0; i < nodes.length; i++) {
-    const n = nodes[i]; if (n.r >= sp.leafR || n.parent < 0) continue;
-    if (hole(n.p)) continue;
-    const isTip = n.children.length === 0;
-    const count = sp.cardsPerNode * (isTip ? 1.3 : 0.7) * lod.leafKeep;
+    const n = nodes[i]; if (n.parent < 0) continue;
+    // limbs inside the crown carry side twigs too: without them they stood bare below the leaves like antlers (2026-12-24). Their
+    // own random stream, so the outer crown keeps its layout
+    const limb = n.r >= sp.leafR; if (limb && (n.r > sp.leafR * 5 || n.p[1] < sp.crownBase * sp.H * 1.12)) continue;
+    if (!limb && hole(n.p)) continue;
+    const isTip = n.children.length === 0, rand = limb ? rand2 : rand1;
+    const count = limb ? 0.62 * lod.leafKeep : sp.cardsPerNode * (isTip ? 1.3 : 0.7) * lod.leafKeep;
     let m = Math.floor(count) + (rand() < count - Math.floor(count) ? 1 : 0);
     const dir = norm(sub(n.p, nodes[n.parent].p));
     const ch = chainOf[i] >= 0 ? chains[chainOf[i]] : null;
@@ -346,9 +349,9 @@ export function buildTree(sp: Species, nodes: Node[], seed: number, lod: LodOpts
       const roll = rand() * Math.PI * 2; const bu = cross(cn, tu);
       tu = norm(add(mul(tu, Math.cos(roll)), mul(bu, Math.sin(roll))));
       const tv = cross(cn, tu);
-      const s = sp.card * (0.75 + rand() * 0.5) * scale;
+      const s = sp.card * (0.75 + rand() * 0.5) * scale * (limb ? 0.8 : 1);
       const hw = s * 0.5 * sp.cardAspect, hh = s * 0.5;
-      const c0 = add(add(n.p, mul(dir, s * 0.25)), mul(rnd, s * 0.25));
+      const c0 = limb ? add(n.p, mul(rnd, n.r + s * 0.4)) : add(add(n.p, mul(dir, s * 0.25)), mul(rnd, s * 0.25));
       const tile = Math.floor(rand() * 4), tu0 = (tile % 2) * 0.5, tv0 = Math.floor(tile / 2) * 0.5;
       const wA = [pa[0], pa[1], pa[2], phA], wB = [twig[0], twig[1], twig[2], rand() * 6.283];
       const base = leaves.pos.length / 3;

@@ -35,6 +35,8 @@ export interface UiEvents {
   /** gameplay `notice {kind:'receipt'}`: every purchase. Cents; `day`/`minutes` = the game clock at the till. */
   /** A street vendor's cart (gameplay's notice vendorMenu, forwarded): what he has, at what price, today. */
   vendorMenu: { vendor: string; kind: string; regular?: boolean; refuses?: boolean; open?: boolean; goods: { id: string; name: string; cents: number; listCents?: number; perk?: boolean; affordable?: boolean }[] };
+  /** The player went down a subway entrance, or got into a cab: gameplay asks where to (UI Travel, host.travel). */
+  travel: { mode: 'subway' | 'cab' };
   /** A slip in the lead's hand: picked up at the desk, under the door, or read back by the service or the office. */
   slips: { slips: PhoneSlip[]; how: 'desk' | 'underDoor' | 'callIn' };
   receipt: { shop: string; shopName: string; lines: { name: string; qty: number; cents: number }[]; total: number; day: number; minutes: number };
@@ -48,7 +50,9 @@ export interface UiEvents {
    *  when the player performs it. `text` overrides UI's default copy. */
   teach: { verb: string; text?: string; done?: boolean };
   /** A mission ended: the end card (src/ui/hud/MissionCard.ts). `cash` = the player's cut; `lines` = extra label/value rows. */
-  missionEnd: { result: 'passed' | 'failed'; title: string; reason?: string; cash?: number; lines?: { label: string; value: string }[] };
+  /** the shutter on a photo objective: taken, or what was wrong with the picture (gone: nobody there to photograph) */
+  photo: { ok: boolean; reason?: 'far' | 'frame' | 'blocked' | 'gone' };
+  missionEnd: { result: 'passed' | 'failed'; title: string; reason?: string; cash?: number; lines?: { label: string; value: string }[]; /** failed three times at one objective: offer UiHost.skipObjective() beside Retry */ canSkip?: boolean };
 }
 
 

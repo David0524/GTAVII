@@ -7,7 +7,7 @@ import { facesFromRing, type BuildingSpec } from './facade';
 import { ROW_FRONTS } from './rowFronts';
 import { MET_NORTH } from './metlife';
 import { AREA_BUILDINGS, AREA_GROUPS } from './areas';
-import { rowSpec, type RowPrev } from './rowKit';
+import { ENAMEL, rowSpec, type RowPrev } from './rowKit';
 import { LOT_RING } from './lot';
 
 export const HERO_BUILDINGS: Record<string, BuildingSpec> = {
@@ -144,6 +144,8 @@ HERO_BUILDINGS.b1107 = {
     { a: [-51.0, -131.47], b: [-67.06, -169.3], kind: 'street', bay: 3.6, margin: 0.8 },
     { a: [-67.06, -169.3], b: [-99.66, -169.28], kind: 'street', bay: 3.7, margin: 0.9 },
   ],
+  // the penthouse behind (4355) loses its east wall to this front's cut: seen from the square and from this roof
+  lots: [{ a: [-65.1, -133.65], b: [-65.1, -153.4], from: 67.8, to: 71.4, plain: true }],
 };
 
 /** The five-storey walk-up west of the Western Union on 23rd St (game id 669; 1859 by PLUTO, 21 m LiDAR), in frame on the
@@ -191,6 +193,9 @@ for (const ids of Object.values(ROWS)) {
   let prev: RowPrev | undefined;
   for (const id of ids) { const f = ROW_FRONTS.find((q) => q.id === id)!; const r = rowSpec(f, prev); prev = r; HERO_BUILDINGS[r.spec.id] = r.spec; }
 }
+
+// every shop of the big corner buildings paints its own front (they all shared one dark green, with the same chips)
+for (const [id, order] of [['wu186', [0, 5, 2, 4]], ['flatiron', [3, 4, 5, 0, 2]], ['f200', [0, 2, 3, 5, 4, 1]], ['b1107', [4, 0, 5, 3]]] as [string, number[]][]) HERO_BUILDINGS[id].enamels = order.map((i) => ENAMEL[i]);
 
 /** The 1966 fire site: an empty lot in 1974 (lot.ts). The stand-in building's drawn shell is cut by its footprint box */
 HERO_BUILDINGS.lot2814 = { id: 'lot2814', name: 'E 23rd St fire site', address: '', gameId: 2814, bbox: [47.1, 95.2, -15.1, 15.36], floors: [{ kind: 'single', h: 0.1 }], cornice: { h: 0, proj: 0 }, roofH: 0.1, reveal: 0, faces: [], roof: LOT_RING.slice(0, -1), lot: 'firesite' };

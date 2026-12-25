@@ -55,11 +55,44 @@ export function hemisphereMean(sample: (dx: number, dy: number, dz: number, out:
 export const luminance = (c: ArrayLike<number>) => c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722;
 
 /**
+ * The eye takes sunlit ground at midday for white: with a high sun the sun loses a little red and gains a little blue (asphalt read pinkish brown,
+ * 2026-12-24). Low sun stays as warm as it is, and the sky's light is left alone: shade would turn to ice. [red, blue] factors.
+ */
+export function daylightWhite(el: number): [number, number] { const k = ramp(12, 35, el); return [1 - 0.035 * k, 1 + 0.035 * k]; }
+/**
  * Direct sunlight's colour (linear, red = 1) with the sun `el` degrees up: noon's slightly warm white, reddened by the extra
  * air it crosses (Kasten-Young air mass; a hazy 1974 summer's extinction, less red than green than blue). 19:00 in June, 15
  * deg up: (1, 0.80, 0.50). Held below 10 air masses, about 5 deg, so the last light stays orange and not pure red.
  */
 export function sunTint(el: number, out: [number, number, number] = [0, 0, 0]): [number, number, number] {
   const e = Math.max(0.5, el), m = Math.min(10, 1 / (Math.sin((e * Math.PI) / 180) + 0.50572 * Math.pow(e + 6.07995, -1.6364))) - 1.07;
-  out[0] = 1; out[1] = 0.95 * Math.exp(-0.06 * Math.max(0, m)); out[2] = 0.86 * Math.exp(-0.19 * Math.max(0, m)); return out;
+  const [r, b] = daylightWhite(el); out[0] = r; out[1] = 0.95 * Math.exp(-0.06 * Math.max(0, m)); out[2] = 0.86 * b * Math.exp(-0.19 * Math.max(0, m)); return out;
+}
+
+/**
+ * How bright the clear sky stands on screen (its mean, after exposure) from a low sun to night, and how far this curve holds (1: fully).
+ * The analytic sky goes black at sunset, the twilight dome came up only after it and the exposure opens on top, so the evening went dark
+ * by 20:28 and four times brighter by 21:00 (playtest, 2026-12-24). It falls all the way now, slowly first, as it does to an eye that adapts.
+ */
+export function duskSky(el: number): { level: number; hold: number } {
+  const t = Math.min(1, Math.max(0, (4.5 - el) / 15.5));
+  return { level: 0.3 * Math.exp(Math.log(0.0246 / 0.3) * Math.pow(t, 1.4)), hold: 1 - ramp(3.5, 5.5, el) };
+}
+
+const ramp = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+/**
+ * HDR look: the clear sky's light on open ground, colour and level, by the sun's height (deg). The hand-made curve it replaces fell to its lowest AT
+ * sunset and rose again into blue hour, twice as bright 45 minutes later, and it turned blue only after sunset: walls stood gray under a blue
+ * sky just when the lamps came on (weather's numbers, 2026-12-24). It falls all the way now, and turns blue as the sky does.
+ */
+export function clearSkyFill(el: number): { rgb: [number, number, number]; level: number } {
+  const old = (e: number) => {
+    const day = ramp(-4, 12, e), golden = 1 - ramp(2, 18, e), night = ramp(3, -7, e), late = ramp(-0.5, -3, e) * (1 - ramp(-7, -11, e)), hue = ramp(4, -3, e) * (1 - ramp(-7, -11, e));
+    const mix = (a: number[], b: number[], t: number) => a.map((v, i) => v + (b[i] - v) * t), base = mix(mix([0.6, 0.69, 0.84], [0.36, 0.41, 0.56], golden), [0.13, 0.136, 0.15], night), lum = (c: number[]) => c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722;
+    // the light as it was (colour x intensity), and the colour as it should be
+    const was = lum(mix(base, [0.22, 0.3, 0.55], late * 0.85)) * (1.5 * day + 0.9 * night + 0.2 + 1.1 * late + 1.4 * golden * day), c = mix(base, [0.22, 0.3, 0.55], hue * 0.85); return { c, y: lum(c), was };
+  };
+  const o = old(el), top = 7, end = -11; let E = o.was;
+  if (el < top && el > end) { const t = (top - el) / (top - end); E = Math.exp(Math.log(old(top).was) * (1 - t) + Math.log(old(end).was) * t); } // an even fall in stops from late sun to full night: ending it at blue hour's level (-8) kept walls as bright at 21:00 as at 20:28, the exposure opening as fast (weather, 2026-12-24)
+  return { rgb: o.c as [number, number, number], level: E / o.y };
 }
