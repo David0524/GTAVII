@@ -74,6 +74,7 @@ export interface DoorRecC { buildingId: number; x: number; z: number; yaw: numbe
 export const NOT_THERE: ReadonlySet<number> = new Set([
   4890, 4891, 4893, 4894, 4895, 4896, 4897, 4898, 4899, 4902, 4903, 4904, 4905, 4906, // the glass roof over the Hotel Biltmore's court and the boxes on its roof: all of 1984 (1278.json)
   394, 3971, 3557, 3562, 4084, 4086, 4087, 4088, // the park's restaurant and kiosks of the 1990s and later
+  3846, // its ground belongs to the lots of 3845, below
   4081, 4082, 4083, // three invented lofts on the lawn of Bryant Park (1257.json: the city's park report of November 1974 has none)
 ]);
 /** Buildings the map has in the shape of a later year, with their outlines of 1974 (world meters, x, z …): the first keeps the record's id, and with it its
@@ -91,16 +92,21 @@ export const RESHAPED: ReadonlyMap<number, { id: number; year?: number; floors?:
   // 42nd Street and Seventh Avenue (1013.json, west branch): the low corner under its signs, the dark house at 206-212, and south of the corner the slim hotel
   [416, [
     { id: 416, floors: 3, height: 9.4, ring: [-644.9, -1533.3, -644.88, -1529.95, -625.35, -1532.8, -625.27, -1515.2, -644.9, -1515.2] },
-    { id: 920044, year: 1890, floors: 3, height: 13.2, ring: [-670.17, -1533.3, -644.9, -1533.3, -644.9, -1502.95, -670.2, -1506.1] },
-    { id: 920045, year: 1901, floors: 11, height: 38.5, ring: [-644.9, -1515.2, -625.27, -1515.2, -625.19, -1502.95, -644.9, -1502.95] },
+    { id: 920143, year: 1890, floors: 3, height: 13.2, ring: [-670.17, -1533.3, -644.9, -1533.3, -644.9, -1502.95, -670.2, -1506.1] },
+    { id: 920141, year: 1901, floors: 11, height: 38.5, ring: [-644.9, -1515.2, -625.27, -1515.2, -625.19, -1502.95, -644.9, -1502.95] },
+  ]],
+  // Eighth Avenue, the corner row of W 42nd up to W 43rd Street (1014.json): five old lots for two invented blocks
+  [3845, [
+    { id: 920144, year: 1905, floors: 11, height: 39.5, ring: [-867, -1626, -836.6, -1626, -836.6, -1619.7, -867, -1619.7] }, { id: 3845, floors: 4, height: 15, ring: [-867, -1619.7, -836.6, -1619.7, -836.6, -1613.5, -867, -1613.5] }, { id: 920146, floors: 4, height: 15, ring: [-867, -1613.5, -836.6, -1613.5, -836.6, -1607.2, -867, -1607.2] },
+    { id: 920147, floors: 4, height: 15, ring: [-867, -1607.2, -836.6, -1607.2, -836.6, -1600.9, -867, -1600.9] }, { id: 920148, floors: 2, height: 9, ring: [-867, -1600.9, -836.6, -1600.9, -836.6, -1594.7, -867, -1594.7] },
   ]],
   // the bus terminal: the wing to W 42nd Street and the lattice front are of 1979 (1032.json). In 1974: a low row of old houses on Eighth Avenue (the Royal
   // Cafeteria is in it), open ground behind them, W 41st Street open to the sky, and the terminal of 1950 with its parking decks of 1960-63 south of it
   [3842, [
     { id: 3842, year: 1931, floors: 1, height: 5.8, ring: [-938.4, -1507, -897.55, -1507, -897.5, -1497.3, -938.4, -1497.3] },
-    { id: 920042, year: 1889, floors: 3, height: 12.6, ring: [-938.4, -1497.3, -897.5, -1497.3, -897.3, -1470, -938.4, -1470] },
-    { id: 920043, year: 1891, floors: 3, height: 12, ring: [-938.4, -1533.9, -897.7, -1534.1, -897.55, -1507, -938.4, -1507] },
-    { id: 920041, year: 1950, floors: 6, height: 31.4, ring: [-1141.2, -1455.8, -897.2, -1456.7, -897.1, -1394.7, -1140.9, -1393.8] },
+    { id: 940042, year: 1889, floors: 3, height: 12.6, ring: [-938.4, -1497.3, -897.5, -1497.3, -897.3, -1470, -938.4, -1470] },
+    { id: 940043, year: 1891, floors: 3, height: 12, ring: [-938.4, -1533.9, -897.7, -1534.1, -897.55, -1507, -938.4, -1507] },
+    { id: 940041, year: 1950, floors: 6, height: 31.4, ring: [-1141.2, -1455.8, -897.2, -1456.7, -897.1, -1394.7, -1140.9, -1393.8] },
   ]],
 ]);
 export function readChunk(buf: ArrayBuffer): ChunkData {
