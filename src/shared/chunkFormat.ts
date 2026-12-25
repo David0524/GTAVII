@@ -186,6 +186,9 @@ export function readChunk(buf: ArrayBuffer): ChunkData {
     o = end;
   }
   if (out.buildings.some((b) => RESHAPED.has(b.id) || OLDER.has(b.id))) out.buildings = out.buildings.flatMap((b): BuildingRec[] => (OLDER.get(b.id)?.was === b.height && (OLDER.get(b.id)!.points ?? b.rings[0].length / 2) === b.rings[0].length / 2 ? OLDER.get(b.id)!.now : RESHAPED.get(b.id))?.map(({ ring, ...q }) => ({ ...b, floors: Math.max(1, Math.round((b.floors * q.height) / Math.max(1, b.height))), ...q, ...(ring ? { ao: undefined, rings: [Float32Array.from(ring, (v, k) => v - ((k % 2 ? out.j : out.i) + 0.5) * 200)] } : {}) })) ?? [b]);
+  // a house drawn smaller than the map's leaves the map's doors standing in the air before it: such a door goes with its wall
+  if (out.doors.some((d) => RESHAPED.get(d.buildingId)?.every((q) => q.ring))) out.doors = out.doors.filter((d) => { const now = RESHAPED.get(d.buildingId); if (!now?.every((q) => q.ring)) return true; const x = d.x + (out.i + 0.5) * 200, z = d.z + (out.j + 0.5) * 200;
+    return now.some(({ ring: r }) => { for (let k = 0, n = r!.length; k < n; k += 2) { const ax = r![k], az = r![k + 1], dx = r![(k + 2) % n] - ax, dz = r![(k + 3) % n] - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))); if (Math.hypot(x - ax - dx * t, z - az - dz * t) < 1) return true; } return false; }); });
   if (out.buildings.some((b) => NOT_THERE.has(b.id))) { out.buildings = out.buildings.filter((b) => !NOT_THERE.has(b.id)); out.doors = out.doors.filter((d) => !NOT_THERE.has(d.buildingId)); }
   return out;
 }
