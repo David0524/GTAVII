@@ -31,7 +31,13 @@ test('shared corners draw the same triangles', () => {
     for (let i = 0; i < n; i++) for (let c = 0; c < a.itemSize; c++) assert.equal(b.getComponent(ix.getX(i), c), a.getComponent(i, c) + 0);
   }
 });
-test('without a worker a truck's side is painted on the page', async () => {
+test('without a worker a truck side is painted on the page', async () => {
   const { sideReady, takeSide } = await import('../src/vehicles/sidePaint');
   assert.equal(sideReady('boxSide', 3, false), true, 'no worker here: painted on the spot'); assert.equal(takeSide('boxSide', 3, false), null);
+});
+test('the headlight pool has no line down the middle', async () => {
+  const { headPoolTexture } = await import('../src/vehicles/lighting');
+  const im = headPoolTexture().image as { data: Uint8Array; width: number; height: number };
+  let worst = 0; for (let j = 0; j < im.height; j++) for (let i = 1; i < im.width; i++) worst = Math.max(worst, Math.abs(im.data[(j * im.width + i) * 4] - im.data[(j * im.width + i - 1) * 4]));
+  assert.ok(worst < 26, `a step of ${worst} of 255 between neighbors`);
 });

@@ -3,6 +3,7 @@ import * as THREE from 'three/webgpu';
 import { SLOTS, type Slot } from './gen/builder';
 import { trafficSlotColor, sharesMaterials, reflective, streetMirror, vehicleSkyNode, type Quality } from './gen/materials';
 import { busPane } from './gen/busInterior';
+import { cabinTone, carPane } from './gen/cabin';
 import { bindTex, objTextureNode } from './gen/objTex';
 import { skinAtlas, skinUV, skinPanel, seeded, skinLay, VAN_LETTER_UV, VAN_U, VAN_UV, BOX_UV } from './gen/boxSkin';
 import { DARK_PAINT, rollDoor, fleetAtlas, fleetLiveryIndex, FLEET_ATLAS_SLOTS, CAB_ROUNDEL_SLOT, CAB_SIGN, rearOpenTexture, REAR_TEX } from './gen/decals';
@@ -798,6 +799,8 @@ function sharedTrafficShadow() {
  * attributes (its unpacked union was 21 and failed to link): 'kps' = (kind, part, seg), 'lvb' = (livUV, vbox), the lamps'
  * lens uv in 'color'.xy, the livery slot in instWear.w, the sign colour in the w of instPaint, instVinyl and instTail.
  */
+/** Seats, wheel and the far windows followed through a car's glass (gen/cabin.ts). `?vehcabin=0`: the drawn-on seats. */
+const CABIN = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehcabin') !== '0'; } catch { return true; } })();
 let MIRRORED = false; // the glass gets the real reflection, so none is painted into its color
 let PACKED = false;
 /** Batches drawn by CarInstances (carInstances.ts): the merged look with the shared ground quads. */
@@ -860,6 +863,7 @@ function mergedLook(halfAtlas: boolean, movingU: any, mirrored = false, lean = f
   const a = new THREE.MeshStandardNodeMaterial() as any; DUST = null; wearTint(a, halfAtlas);
   const f = new THREE.MeshStandardNodeMaterial() as any; DUST = null; fixedLook(f, halfAtlas); MIRRORED = false;
   const l = new THREE.MeshBasicNodeMaterial() as any; lampColours(l);
+  const lens = LENS ? lensLook() : null; // (here: `at` reads the packed attributes only while PACKED)
   const m = new THREE.MeshStandardNodeMaterial({ roughness: 0.4, metalness: 0.1 });
   const seg: any = at('seg', 'float');
   const isF: any = (step(float(0.5), seg) as any).mul(step(seg, float(1.5))), isL: any = step(float(1.5), seg);
@@ -870,7 +874,7 @@ function mergedLook(halfAtlas: boolean, movingU: any, mirrored = false, lean = f
     const rough: any = property('float', 'vehRough'), metal: any = property('float', 'vehMetal'); glow = property('vec3', 'vehGlow');
     m.colorNode = (Fn(() => {
       const c: any = vec3(0, 0, 0).toVar(); rough.assign(0.2); metal.assign(0); glow.assign(vec3(0, 0, 0));
-      If(isL.greaterThan(0.5), () => { glow.assign(l.colorNode); })
+      If(isL.greaterThan(0.5), () => { if (lens) { c.assign(lens); rough.assign(0.12); } glow.assign(l.colorNode); })
         .ElseIf(isF.greaterThan(0.5), () => { c.assign(f.colorNode); rough.assign(f.roughnessNode); metal.assign(f.metalnessNode); glow.assign(f.emissiveNode); })
         .Else(() => { c.assign(a.colorNode); rough.assign(a.roughnessNode); metal.assign(a.metalnessNode); });
       return c;
@@ -932,6 +936,26 @@ function fadeMask(m: THREE.Material) {
  * rust browns the rocker band, and age lightens the up-facing panels.
  */
 /** Lamps merged in one mesh: the vertex 'part' picks the instance's tail (0), head (1) or sign (2) colour. */
+/**
+ * A lens by the light that falls on it, not by a glow of its own: a chrome rim, red plastic with fluted ribs, the reflector's
+ * two bowls and their bulbs a few centimeters behind it (they slide as you pass), headlamps silvered. `?vehlens=0`: painted bars.
+ */
+const LENS = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehlens') !== '0'; } catch { return true; } })();
+function lensLook(lit = false): any { // eslint-disable-line @typescript-eslint/no-explicit-any
+  /* eslint-disable @typescript-eslint/no-explicit-any */
+  const uv: any = at('uv', 'vec2'), part: any = at('part', 'float'), p: any = posC(), v: any = positionViewDirection, near: any = smoothstep(float(16), float(5), (positionView as any).z.negate());
+  const e: any = vec2(0.5, 0.5).sub(uv.sub(0.5).abs()), rim: any = smoothstep(float(0.03), float(0.022), e.x).max(smoothstep(float(0.1), float(0.075), e.y));
+  const slope: any = (normalView as any).xy.sub(v.xy), q: any = uv.add(vec2(slope.x.mul(0.06), slope.y.mul(0.2)));
+  const bowl: any = vec2(q.x.mul(2).fract().sub(0.5).mul(1.7), q.y.sub(0.5)).length();
+  const flute: any = (sin(p.x.add(p.z).mul(500)) as any).mul(0.22).mul(near).add(0.8), tier: any = float(1).sub(smoothstep(float(0.03), float(0.015), q.y.mul(3).fract().sub(0.5).abs()).mul(0.45));
+  const red: any = mix(vec3(0.085, 0.006, 0.005), vec3(0.36, 0.022, 0.014), smoothstep(float(0.52), float(0.12), bowl)).add(vec3(0.3, 0.05, 0.03).mul(smoothstep(float(0.11), float(0.05), bowl))).mul(flute).mul(tier);
+  // lit: the bulbs burn in their bowls, the ribs draw lines across, the rim stays dark
+  if (lit) return mix(float(0.62), float(1.45), smoothstep(float(0.5), float(0.08), bowl)).mul(flute.mul(1.15)).mul(tier).mul(float(1).sub(rim.mul(0.96)));
+  const r: any = (uv.sub(0.5) as any).length().mul(2), hq: any = (uv.add(slope.mul(0.1)).sub(0.5) as any).length().mul(2);
+  const prism: any = (sin(p.x.mul(420)) as any).mul(0.14).mul(near).add(0.86);
+  const clear: any = mix(mix(float(0.42), float(0.12), smoothstep(float(0.12), float(0.75), hq)).mul(prism), float(0.36), smoothstep(float(0.86), float(0.93), r));
+  return mix(mix(red, vec3(0.5, 0.5, 0.49), rim), vec3(1, 0.99, 0.96).mul(clear), step(float(0.5), part)).mul(step(part, float(1.5)));
+}
 function lampColours(m: THREE.MeshBasicNodeMaterial) {
   /* eslint-disable @typescript-eslint/no-explicit-any */
   const part: any = at('part', 'float');
@@ -956,8 +980,10 @@ function lampColours(m: THREE.MeshBasicNodeMaterial) {
   const signK: any = mix(float(1), float(0.72), busSign);
   // an unlit lens gives back the daylight; the colors in lampCols are its night level (brake and running colors are above 0.2)
   const off: any = mix(step((at('instTail', 'vec3') as any).x, float(0.2)).mul(2.2), step((at('instHead', 'vec3') as any).x, float(0.9)).mul(0.9), head).mul(step(part, float(1.5)));
-  const byDay: any = float(1).add(off.mul(smoothstep(float(0.5), float(1), vehicleSkyNode())));
-  m.colorNode = base.mul(core).mul(mix(ribs, float(1), step(float(1.5), part))).mul(signK).mul(byDay); // the sign box stays flat
+  const lit: any = mix(step(float(0.2), (at('instTail', 'vec3') as any).x), step(float(0.9), (at('instHead', 'vec3') as any).x), head);
+  const byDay: any = LENS && PACKED && BRANCH ? mix(float(0.15), float(1), lit.max(step(float(1.5), part))) : float(1).add(off.mul(smoothstep(float(0.5), float(1), vehicleSkyNode())));
+  const shape: any = LENS && PACKED && BRANCH ? mix(lensLook(true), float(1), step(float(0.5), part)) : float(1);
+  m.colorNode = base.mul(shape).mul(core).mul(mix(ribs, float(1), step(float(1.5), part))).mul(signK).mul(byDay); // the sign box stays flat
 }
 
 /**
@@ -1200,7 +1226,9 @@ function fixedLook(m: THREE.MeshStandardNodeMaterial, halfAtlas = false) {
   const seats: any = clamp(mix(ends, seatS, paneS), 0, 1);
   const inCoach = (what: 'col' | 'glow'): any => { const ny: any = nrmC(); return busPane(mix(p.x, lu.x.sub(BUS_UV), step(float(0.5), ny.x.abs())), lu.y.sub(BUS_UV), ny.x, ny.z, day)[what]; };
   const car: any = mix(vec3(0.018, 0.02, 0.022), mix(vec3(0.04, 0.038, 0.036), vec3(0.012, 0.012, 0.012), seats), cab);
-  const through: any = select(coach, inCoach('col'), car); // a coach shows its cabin (a branch: the cars don't pay for it)
+  const tone: any = cabinTone(at('instPaint', 'vec3')), lean = LEAN;
+  const pane = CABIN ? (Fn(() => { const c: any = car.toVar(); If(cab.greaterThan(0.5), () => { c.assign(carPane(vec3(p.x, gy, gz), nrmC(), tone, day, lean)); }); return c; }) as any)() : car;
+  const through: any = select(coach, inCoach('col'), pane); // a coach shows its cabin (a branch: the cars don't pay for it)
   const glassCol: any = MIRRORED ? through : mix(through, mix(street, sky.mul(mix(float(0.12), float(1), day)), above), fres.mul(mix(float(0.85), float(1.1), skyK)).mul(mix(float(1), float(0.72), cab)));
   // every painted or bare part (the step van's and the box truck's bodies live in this mesh), not glass/chrome/wood
   const plain: any = clamp(float(1).sub(glass).sub(chrome).sub(wood), 0, 1);
