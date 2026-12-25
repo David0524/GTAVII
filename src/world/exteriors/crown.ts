@@ -76,3 +76,19 @@ export function balconet(k: Kit, s0: number, s1: number, y: number, M: MatKey, l
   if (!lod) for (const s of p) for (const q of [0.2, 0.4]) k.box('paint', s - t / 2, s + t / 2, y, y + 0.82, q - t / 2, q + t / 2, ['top', 'bottom']);
   k.col = null;
 }
+/** what stands on a big flat roof, in map coordinates: 'h' a brick machine house (w, d, height), 't' a water tank (its radius), 'c' a boiler stack (its side, _, height), 'v' a vent,
+ *  'd' a run of duct (w, d, height), 'p' a patch in the tar (w, d) */
+export type RoofThing = ['h' | 't' | 'c' | 'v' | 'd' | 'p', number, number, number?, number?, number?];
+export function roofLife(k: Kit, y: number, things: RoofThing[], lod: 0 | 1 | 2, shadow: boolean) {
+  const M: MatKey = lod === 2 ? 'paint' : 'roofkit', tar: [number, number, number] = [0.06, 0.057, 0.054];
+  things.forEach(([t, x, z, a = 2, b = 2, c = 3], i) => {
+    k.f = frame(x, y, z, 1, 0, 0, 1); k.col = null; k.grime = 0.9;
+    if (t === 'h') { k.col = i % 2 ? [0.29, 0.2, 0.15] : [0.33, 0.3, 0.25]; k.box(M, -a / 2, a / 2, 0, c, -b / 2, b / 2, ['bottom', 'top'], 1, 0.75); k.col = tar; k.box(M, -a / 2 - 0.15, a / 2 + 0.15, c, c + 0.22, -b / 2 - 0.15, b / 2 + 0.15, [], 1, 0.9);
+      if (lod < 2) { k.col = [0.05, 0.052, 0.055]; for (const e of [-1, 1]) for (let q = 0; q < Math.floor(a / 3.2); q++) { const s = (q + 0.5 - Math.floor(a / 3.2) / 2) * 3; k.box(M, s - 0.6, s + 0.6, c * 0.42, c * 0.78, e * b / 2 - 0.02, e * b / 2 + 0.02, []); } } if (shadow) k.box('shadow', -a / 2, a / 2, 0, c + 0.2, -b / 2, b / 2, ['bottom']); }
+    else if (t === 't') { if (lod < 2) watertank(k, lod, i, { r: a, legH: 3.6, tankH: 4.3 }); else { k.col = [0.13, 0.12, 0.11]; k.box(M, -a * 0.6, a * 0.6, 0, 3.6, -a * 0.6, a * 0.6, ['bottom'], 0.5, 0.5); k.col = [0.26, 0.2, 0.14]; k.lathe(M, [0, 3.6, 0], [0, 1, 0], [[a, 0], [a, 4.3]], 8, [true, false]); k.lathe(M, [0, 7.9, 0], [0, 1, 0], [[a * 1.08, 0], [0.08, 1.45]], 8, [true, false]); } if (shadow) k.box('shadow', -a * 0.75, a * 0.75, 3.4, 8.4, -a * 0.75, a * 0.75, ['bottom']); }
+    else if (t === 'c') { k.col = [0.3, 0.19, 0.14]; k.box(M, -a / 2, a / 2, 0, c, -a / 2, a / 2, ['bottom'], 0.5, 0.95); k.col = [0.4, 0.38, 0.34]; k.box(M, -a / 2 - 0.12, a / 2 + 0.12, c, c + 0.25, -a / 2 - 0.12, a / 2 + 0.12, [], 0.6, 0.6); if (shadow) k.box('shadow', -a / 2, a / 2, 0, c, -a / 2, a / 2, ['bottom']); }
+    else if (t === 'd') { k.col = [0.36, 0.37, 0.36]; k.box(M, -a / 2, a / 2, 0.35, 0.35 + c, -b / 2, b / 2, ['bottom'], 0.9, 0.6); }
+    else if (lod < 2 && t === 'v') roofvent(k, lod, i);
+    else if (lod < 2 && t === 'p') { k.col = i % 2 ? [0.035, 0.033, 0.032] : [0.1, 0.096, 0.09]; k.poly(M, [[-a / 2, 0.03, b / 2], [a / 2, 0.03, b / 2], [a / 2, 0.03, -b / 2], [-a / 2, 0.03, -b / 2]], [0, 1, 0]); }
+  }); k.col = null; k.grime = 1;
+}

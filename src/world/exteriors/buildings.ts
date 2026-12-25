@@ -6,7 +6,7 @@
 import { facesFromRing, type BuildingSpec } from './facade';
 import { ROW_FRONTS } from './rowFronts';
 import { FOOTBRIDGE } from './footbridge';
-import { flatironRoof } from './crown';
+import { flatironRoof, roofLife } from './crown';
 import { corner186 } from './corner186';
 import type { MatKey } from './kit';
 import { NEXT_DOOR, RECORDED } from './recorded';
@@ -119,6 +119,7 @@ HERO_BUILDINGS.f200 = {
     { kind: 'arched', h: 4.25, mat: 'limestone_smooth', w: 4.1, sill: 0.35, head: 3.75, frame: { mat: 'limestone_smooth', band: 0.3, bars: 2 } },
   ],
   cornice: { h: 3.1, proj: 1.35, cap: 'limestone_smooth', deep: { pitch: 1.1, rail: 1.25, bay: 6.4 } },
+  onRoof: (k, oy, lod, shadow) => { roofLife(k, oy + 61, [['h', -80, -56, 14, 7, 4.4], ['t', -63, -55.5, 2.6], ['t', -56.8, -55.5, 2.6], ['c', -97, -61.5, 1.6, 0, 9], ['h', -93, -53, 5, 4.5, 2.9], ['h', -70, -97.5, 16, 7.5, 4.6], ['t', -53, -98, 2.7], ['h', -100, -98, 6, 5, 3], ['c', -115, -90, 1.8, 0, 10], ['d', -86, -101, 9, 1.1, 1], ['v', -72, -49.5], ['v', -88, -60], ['v', -49, -101], ['v', -92, -93], ['v', -110, -100], ['p', -70, -61, 6, 3], ['p', -101, -57, 4, 6], ['p', -60, -103, 9, 2.4], ['p', -106, -95, 3, 5]], lod, shadow); roofLife(k, oy + 62, [['h', -40.5, -73, 5, 7, 3], ['v', -36, -66], ['p', -36.5, -80, 2.6, 5]], lod, shadow); },
   roofH: 61.79, reveal: 0.28,
   piers: [{ fromFloor: 1, toFloor: 1, mat: 'limestone_smooth', w: 1.1, proj: 0.26, order: true }, { fromFloor: 11, toFloor: 12, mat: 'limestone_smooth', w: 0.95, proj: 0.22, order: true }],
   faces: [
@@ -145,6 +146,7 @@ HERO_BUILDINGS.b1107 = {
     ...Array.from({ length: 13 }, () => ({ kind: 'paired' as const, h: 4.0, mat: 'limestone_smooth' as const, trim: 'limestone_smooth' as const, surround: false, w: 1.15, sill: 0.95, head: 3.2 })),
   ],
   cornice: { h: 0.8, proj: 0.1, frieze: 'limestone_smooth', corbel: 'limestone_smooth', cap: 'limestone_smooth' },
+  onRoof: (k, oy, lod, shadow) => roofLife(k, oy + 66.4, [['h', -75, -143.5, 16, 8, 5], ['t', -72, -158, 2.7], ['t', -65.8, -158, 2.7], ['h', -88, -162, 7, 5, 3.2], ['c', -97.5, -157.5, 1.8, 0, 9], ['t', -92, -130.2, 2.4], ['h', -62, -131, 5, 4, 2.8], ['d', -76, -130, 10, 1.2, 1], ['v', -80, -165], ['v', -100, -131], ['v', -60, -145], ['v', -86, -150], ['p', -78, -167, 8, 2], ['p', -101, -138, 5, 4], ['p', -60, -150, 3, 6]], lod, shadow),
   roofH: 66.4, reveal: 0.24,
   faces: [
     { a: [-106.32, -126.49], b: [-54.16, -126.52], kind: 'street', bay: 3.7, margin: 0.9 },
