@@ -1,0 +1,22 @@
+diff --git a/src/render/PostFX.ts b/src/render/PostFX.ts
+index 7e0885a32..076748740 100644
+--- a/src/render/PostFX.ts
++++ b/src/render/PostFX.ts
+@@ -46,6 +46,8 @@ export const postUniforms = {
+    *  luminance where that has halved. Open shade and sunlit street are seen at once, as they are by someone standing there */
+   shadeLift: uniform(SHADE_LIFT), shadeKnee: uniform(0.03),
+   /** the same by day, when the baked light brings most of it (0.7 made shaded brick gray, 0.2 lost dark skin), and a little of the color the lift takes from shade */
++  /** the darkest values only: the curve pressed them to half of what a plain screen shows (green paint in a dark corner went black) */
++  darkLift: uniform(1.5), darkNight: uniform(0.7), darkKnee: uniform(0.005),
+   dayLift: uniform(0.5), shadeSat: uniform(0.1),
+   /** screen luminance between which the HDR look's contrast and color come in */
+   punchFrom: uniform(0.2), punchTo: uniform(0.5),
+@@ -193,7 +195,7 @@ export class PostFX {
+     // a few instructions in the pass that runs anyway: no texture, no pass
+     if (this.punch) {
+       const x: any = (luminance(hdr.rgb) as any).mul(P.exposure).mul(toneMappingExposure).div(P.shadeKnee);
+-      hdr = vec4(hdr.rgb.mul(float(1).add(mix(P.dayLift, P.shadeLift, P.rods).div(x.mul(x).add(1)))), 1);
++      hdr = vec4(hdr.rgb.mul(float(1).add(mix(P.dayLift, P.shadeLift, P.rods).div(x.mul(x).add(1))).add((mix(P.darkLift, P.darkNight, P.rods) as any).div((x as any).mul(P.shadeKnee).div(P.darkKnee).pow(2).add(1)))), 1);
+     }
+     let ldr: any = renderOutput(vec4(hdr.rgb.mul(P.exposure), 1)); // renderer tone mapping (ACES filmic) + sRGB
+     // the look's extra contrast and color, on luminance and only from the mid-tones up: on every channel and in the darks too it took a
