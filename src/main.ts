@@ -43,7 +43,7 @@ import { followStep } from './engine/companionFollow';
 import { npcSeed } from './engine/npcSeed';
 import { createTalkCuts, inTheWay, type Talker } from './engine/talkShot';
 import { createTalkLight } from './engine/talkLight';
-import { arrivalYaw, carTalk, eyeToEye, firstPole, frameSide, hides, inFull, phoneSide } from './engine/sceneFrame';
+import { arrivalYaw, carTalk, driverTalk, eyeToEye, firstPole, frameSide, hides, inFull, phoneSide } from './engine/sceneFrame';
 import { FrameGuard } from './engine/FrameGuard';
 import { bindRandomEvents, type RandomEventNotice } from './engine/RandomEventGlue';
 /** narrative's trigger files (gameplay request 25): street encounters (enc_*), overheard talk (amb_*, grate_*, m01_*) */
@@ -2019,13 +2019,18 @@ async function main() {
     const w = castStage.where(who) ?? companions.find((c) => c.ch.object.name.startsWith(`character:${who}:`))?.ch.object.position; if (w) return w;
     const q = (gp?.g as unknown as { photoFind?(id: string): { pos: readonly number[] } | null } | undefined)?.photoFind?.(who)?.pos; return q ? { x: q[0], y: q[1], z: q[2] } : null;
   };
-  const carTalked = { who: '', from: null as { x: number; y: number; z: number } | null };
+  const carTalked = { who: '', from: null as { x: number; y: number; z: number } | null, looks: false };
   /** the same from the car, standing: the camera shows who speaks */
   const frameFromCar = () => {
+    if (carTalked.looks) { carTalked.looks = false; (body as unknown as { lookAt?(p: null): void }).lookAt?.(null); } // (set again below while the talk is on)
     const who = driving?.driving && uiRef.ui?.state === 'play' ? missions?.scenePartner ?? null : null, v = driving?.car?.v; if (!driving) return; if (!driving.driving) driving.lens(camera, 0, false); if (!who || !v || v.speed > 1) { driving.talk = null; carTalked.who = ''; return; }
     const at = whereIs(who); if (!at || Math.hypot(at.x - player.pos.x, at.z - player.pos.z) > 25) { driving.talk = null; return; }
     if (carTalked.who !== who) { carTalked.who = who; carTalked.from = carTalk((x, y, z, ax, ay, az, len) => physics.ray(x, y, z, ax, ay, az, len), v.object.position, at); }
-    driving.talk = carTalked.from ? { from: carTalked.from, to: { x: at.x, y: at.y, z: at.z } } : null;
+    // his own lines: his face at the wheel, turned to whom he speaks to
+    const face = body as unknown as { jointWorld?(n: string): THREE.Vector3; lookAt?(p: THREE.Vector3 | null): void }; face.lookAt?.(new THREE.Vector3(at.x, at.y + 1.5, at.z)); carTalked.looks = true;
+    const eye = missions?.speaker === party.activeId ? face.jointWorld?.('eye_l') : null, q = new THREE.Vector3(0, 0, -1).applyQuaternion(v.object.quaternion).setY(0).normalize();
+    const me = eye ? driverTalk((x, y, z, ax, ay, az, len) => physics.ray(x, y, z, ax, ay, az, len, player.collider, v.body as RAPIER.RigidBody), eye, q, at) : null;
+    driving.talk = me ? { from: me, to: { x: eye!.x, y: eye!.y - 1.42, z: eye!.z } } : carTalked.from ? { from: carTalked.from, to: { x: at.x, y: at.y, z: at.z } } : null;
   };
   /** whom he is to photograph, close enough for it: the camera steps aside, or the picture is of the lead's own back (M13: Brannock at Earl's stand, Ricky
    *  with Wurtz; both pictures counted as good and showed neither) */

@@ -47,6 +47,16 @@ export function carTalk(ray: Ray, c: P, at: P): P | null {
   return top > 0.9 ? best : null;
 }
 const NEAR_SPEAKER = 4.6;
+/** And when the player answers from behind the wheel: his face through the windshield, from over the hood on the side of the one he speaks to (in M3 Teddy's lines ran
+ *  over a picture of Navarro). `eye`: his eyes, `fwd`: the way the car points (level). `ray` leaves his own car out. Null: something stands before the car. */
+export function driverTalk(ray: Ray, eye: P, fwd: { x: number; z: number }, to: { x: number; z: number }): P | null {
+  const side = Math.sign((to.x - eye.x) * -fwd.z + (to.z - eye.z) * fwd.x) || 1;
+  for (const [f, s] of [[2.4, 0.7], [2.4, -0.7], [2, 1.3], [2, -1.3]]) {
+    const dx = fwd.x * f - fwd.z * s * side, dz = fwd.z * f + fwd.x * s * side, L = Math.hypot(dx, 0.22, dz), room = L + 0.3;
+    if ((ray(eye.x, eye.y, eye.z, dx / L, 0.22 / L, dz / L, room) ?? room) >= room) return { x: eye.x + dx, y: eye.y + 0.22, z: eye.z + dz };
+  }
+  return null;
+}
 /** Where the camera looks when he has been set down somewhere (out of an elevator: a wall or the car's doors at his back): the way he faces, or as
  *  little off it as gives the lens room to have him in the picture. */
 /** `reach`: how far behind him the lens will hang (m) */
