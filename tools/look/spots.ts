@@ -73,6 +73,8 @@ Object.assign(SPOTS, {
   skin_sun: { label: 'Delphine and Nick in the sun', at: [-60.2, 1.62, -42.6], to: [-61.9, 1.45, -42.1], ...NOON, people: [{ arch: 'commuter', hero: 'char.delphine_moore', seed: 1, at: [-61.75, -42.5], yaw: -8 }, { arch: 'commuter', hero: 'char.nick_varelas', seed: 1, at: [-61.55, -41.85], yaw: 8 }] },
   oc_shops: { label: 'shop fronts under full cloud, 9:30', at: [-90, 1.65, -42], to: [-104, 1.6, -45.6], time: '09:30', weather: 'overcast' },
   oc_street: { label: 'W 23rd under full cloud, 9:30', at: [-29, 1.65, -42], to: [-75, 2, -41], time: '09:30', weather: 'overcast' },
+  jam_night: { label: 'Fifth and W 23rd, traffic at night', at: [-14.6, 1.65, -24.6], to: [-60, 0.6, -31], time: '22:30', weather: 'clear' },
+  jam_dusk: { label: 'Fifth and W 23rd, traffic at dusk', at: [-14.6, 1.65, -24.6], to: [-60, 0.6, -31], time: '20:45', weather: 'clear' },
   // views for the best frames of a build: nothing placed by this script, only what the game itself shows
   best_golden: { label: 'W 23rd St into the low sun', at: [-29, 1.65, -42.4], to: [-75, 3.4, -33], time: '19:15', weather: 'clear' },
   best_flatiron: { label: 'the Flatiron from the square, morning', at: [6, 1.65, -84], to: [6, 13, -2], time: '10:00', weather: 'clear' },
@@ -82,7 +84,7 @@ Object.assign(SPOTS, {
   best_dusk: { label: 'Fifth and 23rd at dusk, wet', at: [28, 1.65, -60], to: [6, 13, 0], time: '20:45', weather: 'rain' },
   best_shops_night: { label: 'neon on W 23rd St', at: [-88, 1.65, -41.8], to: [-108, 2.6, -45], time: '22:00', weather: 'clear' },
 });
-const EXTRA = new Set(['cal_fifth', 'cal_broadway', 'cal_w31', 'dusk_fifth', 'dusk_23rd', 'skin_shade', 'skin_sun', ...Object.keys(SPOTS).filter((n) => /^(best|eve|dust|oc)_/.test(n))]);
+const EXTRA = new Set(['cal_fifth', 'cal_broadway', 'cal_w31', 'dusk_fifth', 'dusk_23rd', 'skin_shade', 'skin_sun', ...Object.keys(SPOTS).filter((n) => /^(best|eve|dust|oc|jam)_/.test(n))]);
 const opt = Object.fromEntries(process.argv.slice(2).map((a) => { const m = /^--([^=]+)=?([\s\S]*)$/.exec(a)!; return [m[1], m[2] || '1']; }));
 const DIST = path.resolve(opt.dist), OUT = path.resolve(opt.out), TIER = opt.tier ?? 'high', GPU = !!opt.gpu; let [W, H] = (opt.size ?? '1280x720').split('x').map(Number);
 const [pk, pn] = (opt.part ?? '1/1').split('/').map(Number);
