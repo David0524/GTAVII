@@ -162,7 +162,8 @@ export function dirtOf(x: number, z: number): number {
 export function buildDressing(data: ChunkData, size: number, hf: HeightFn, ox: number, oz: number, o: { streets: DressStreet[]; avoid?: Avoid[]; marks?: Mark[]; drips?: number[]; /** the chunk's drawn ground */ ground?: MeshArrays; vents?: { x: number; z: number }[]; openings?: (id: number, x0: number, z0: number, x1: number, z1: number) => Span[] }): Dressing {
   const half = size / 2, counts: Record<string, number> = {}, surf = o.ground && groundSurface(o.ground), D = new Decals(hf, surf), mine = (x: number, z: number) => Math.abs(x) < half && Math.abs(z) < half;
   const avoid = (o.avoid ?? []).map((a) => ({ x: a.x - ox, z: a.z - oz, r: a.r })).filter((a) => Math.abs(a.x) < half + 6 && Math.abs(a.z) < half + 6);
-  const taken: Avoid[] = [], free = (x: number, z: number, r: number) => avoid.every((a) => Math.hypot(a.x - x, a.z - z) > a.r + r) && taken.every((a) => Math.hypot(a.x - x, a.z - z) > a.r + r);
+  // a round cover just before a heap of bags reads as its shadow, and the heap seems to float
+  const taken: Avoid[] = (o.marks ?? []).filter((m) => m.kind === 'bags' && Math.abs(m.x - ox) < half + 3 && Math.abs(m.z - oz) < half + 3).map((m) => ({ x: m.x - ox, z: m.z - oz, r: 1.5 })), free = (x: number, z: number, r: number) => avoid.every((a) => Math.hypot(a.x - x, a.z - z) > a.r + r) && taken.every((a) => Math.hypot(a.x - x, a.z - z) > a.r + r);
   const covers: number[] = [];
   const put = (what: string, x: number, z: number, r: number) => { if (what === 'manhole') covers.push(x + ox, z + oz); counts[what] = (counts[what] ?? 0) + 1; taken.push({ x, z, r }); };
   // street segments near this chunk, chunk-local
@@ -264,7 +265,7 @@ const inside = (x: number, z: number) => inRing(x, z, P);
     const x = m.x - ox, z = m.z - oz; if (!mine(x, z) || !onWalk(x, z)) continue; const R = seq(Math.floor(hash(m.x, m.z) * 1e9)); let gx = road(x + 0.3, z)[0] - road(x - 0.3, z)[0], gz = road(x, z + 0.3)[0] - road(x, z - 0.3)[0]; const g = Math.hypot(gx, gz) || 1; gx /= g; gz /= g; // toward the road
     if (m.kind === 'hydrant') { const v = 0.9 + R() * 0.5; D.stamp(x, z, 1, 0, 1.3, 1.3, LIFT * 0.5, [v * 0.9, v * 0.85, v * 0.78], LAYER.stain); if (R() < 0.7) D.stamp(x + gx * 0.3, z + gz * 0.3, gx, gz, 1.1, 0.7, LIFT * 0.6, [v * 1.5, v * 1.0, v * 0.66], LAYER.stain); }
     else if (m.kind === 'bags' || m.kind === 'trashcan') { // what leaks and rubs off under a heap put out twice a week, run a little toward the gutter; it also holds the thing to the ground
-      const v = 0.03 + R() * 0.06, big = m.kind === 'bags' ? 1.6 : 1.1; D.stamp(x + gx * 0.08, z + gz * 0.08, gx, gz, big * (1.05 + R() * 0.3), big, LIFT * 0.5, [v, v * 0.96, v * 0.9], LAYER.stain); }
+      const v = 0.03 + R() * 0.06, big = m.kind === 'bags' ? 1.6 : 1.1; D.stamp(x + gx * 0.08, z + gz * 0.08, gx, gz, big * (1.05 + R() * 0.3), big, LIFT * 0.5, [v, v * 0.96, v * 0.9], LAYER.stain); if (m.kind === 'bags') D.stamp(x, z, gz, -gx, 1.15, 1.05, LIFT * 0.6, [v, v * 0.96, v * 0.9], LAYER.stain); }
     else for (let k = 0; k < 5; k++) { const a = x - gx * (0.5 + R() * 1.6) - gz * (R() - 0.5) * 4, b = z - gz * (0.5 + R() * 1.6) + gx * (R() - 0.5) * 4, sp = R() * 6.28; if (mine(a, b) && onWalk(a, b) && !built(a, b)) D.stamp(a, b, Math.cos(sp), Math.sin(sp), 1.3, 1.3, LIFT * 0.7, [1, 1, 1], LAYER.gum); }
     counts.marks = (counts.marks ?? 0) + 1;
   }

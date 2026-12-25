@@ -60,6 +60,6 @@ export class FallingSilk {
     // the core: fat with cloth at the sill, bare board when all of it is off; the men below take it, and it is gone from the rope when the hauling starts
     const down = t < DROP ? L : L + (y - ground - 1.1 - YARDS) * smooth(DROP, DROP + 3.2, t), r = Math.sqrt(0.03 ** 2 + (0.105 ** 2 - 0.03 ** 2) * (1 - Math.min(1, L / YARDS))), end = M[SEG], c = t < DROP ? W(end[0] + r, end[1] - r, end[2]) : [x + ox * 0.45, y - down, z + oz * 0.45] as [number, number, number];
     this.core.visible = this.rope.visible = t < DROP + 7; this.core.scale.set(r, 1, r); this.core.position.set(...c); this.core.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(-oz, 0, ox));
-    const top = new THREE.Vector3(x + ox * 0.5, y + 0.9, z + oz * 0.5), v = new THREE.Vector3(...c).sub(top), len = v.length(); this.rope.scale.set(1, len, 1); this.rope.position.copy(top).addScaledVector(v, 0.5); this.rope.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), v.normalize());
+    const top = new THREE.Vector3(x + ox * 0.5, y + 0.85, z + oz * 0.5), v = new THREE.Vector3(...c).sub(top), len = v.length(); this.rope.scale.set(1, len, 1); this.rope.position.copy(top).addScaledVector(v, 0.5); this.rope.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), v.normalize());
   }
 }
