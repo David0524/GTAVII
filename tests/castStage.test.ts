@@ -248,3 +248,10 @@ test('who is drawn to a lamp at night, over the whole story: only people who are
   const free = S.filter((e) => e.number && !e.place?.startsWith('interior.') && e.people?.length && e.mode !== 'voice' && !e.cutscene && e.people.every((p) => !!p.spot && !TIED.test(p.spot))).map((e) => `M${e.number} ${e.objective}`);
   assert.deepEqual(free, ['M3 o5', 'M3 o8', 'M4 o7', 'M9 o2', 'M13 o2']);
 });
+
+test('a place made for just this scene comes before the chair with his name on it (M6: Marcus at the service door, not in the back room)', async () => {
+  const slots = [{ role: 'marcus', x: 9, y: 0, z: 9, yaw: 0, pose: 'sit', seat: 0.46 }, { role: 'marcus_service_door', x: 2, y: 0, z: 3, yaw: Math.PI }] as never;
+  const at = async (spot?: string) => { const s = createCastStage({ ready: () => true, player: () => ({ x: 0, y: 0, z: 0 }), road: () => -99, ground: () => 0, slots: () => slots, streetDoors: () => [], inside: () => true, clear: () => true, spawn: async (who) => { const o = new THREE.Object3D(); o.name = who; return { object: o, dispose() {}, setLocomotion() {}, teleport() {}, update() {}, lookAt() {}, act() {}, setSeat() {} } as never; }, bind: () => ({ release() {}, down: false }) as never });
+    s.stage([{ who: 'char.marcus_teague', spot, pose: 'stand' }], { x: 0, z: 0 }, 'interior.arden_lobby'); for (let i = 0; i < 4; i++) { s.update(0.1); await new Promise((r) => setImmediate(r)); } const q = s.where('char.marcus_teague')!; return [Math.round(q.x), Math.round(q.z)]; };
+  assert.deepEqual(await at('at the gray service door'), [2, 3]); assert.notDeepEqual(await at('by the trunks'), [2, 3]);
+});
