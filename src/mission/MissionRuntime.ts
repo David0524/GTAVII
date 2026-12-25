@@ -208,6 +208,8 @@ export interface MissionHost {
   money?(): number;
   /** the grade of the rhythm game just played, for lines with ifGrade */
   rhythmGrade?(): string | undefined;
+  /** the player stands out in the roadway, among the cars */
+  roadway?(): boolean;
   /** skip the clock forward to HH:MM (a fade, as in "Wait until 21:30") */
   waitTo?(hhmm: string): void;
   /** "Wait until 21:30?" (UI waitPrompt); resolves true to skip ahead */
@@ -1050,7 +1052,9 @@ export class MissionRuntime {
     const level = this.levelOf(a.def); // the first act forgives, the last does not
     const plan = () => { const c = planChase(o, this.nudged(a, p)!, (r) => this.where(r), this.placeAfter(a.def, a.idx), minds); if (c) c.spec.level = level; if (c?.kind === 'shake' && c.spec.body === 'foot') { c.spec.speed = ESCAPE_RUN[level];
       // out of a door she has to see first where she is: he begins a quarter farther behind (M11: in the cafeteria's door Lonnie had her within a second)
-      if (a.heldT) { const at = this.nudged(a, p)!; c.spec.x = at.x + (c.spec.x - at.x) * 1.25; c.spec.z = at.z + (c.spec.z - at.z) * 1.25; } } return c; };
+      // and out in the roadway he has to get from between the cars before he can run at all (M5: he photographs from the middle of Seventh Avenue, and was taken there
+      // three times): half as far again, and no luck in it
+      const far = this.host.roadway?.() ? 1.5 : a.heldT ? 1.25 : 1; if (far > 1) { const at = this.nudged(a, p)!; c.spec.x = at.x + (c.spec.x - at.x) * far; c.spec.z = at.z + (c.spec.z - at.z) * far; } } return c; };
     // it is out on the street and he is still in the building (nine floors up in Feld's loft, and Dwayne was lost in half a minute): it sets off
     // when he comes out, with the marker on the door. A build that never says he is out gives it five minutes
     const inn = a.chase === undefined ? this.host.player() : null; if (inn?.interior && (a.heldT = (a.heldT ?? 0) + dt) < 300) {

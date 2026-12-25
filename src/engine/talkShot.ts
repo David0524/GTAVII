@@ -9,10 +9,10 @@ interface P { x: number; y: number; z: number }
 export interface Talker extends P { /** his eyes above his feet (m): 1.6 standing, about 1.15 on a chair */ head: number; /** the way he faces, (sin, cos); not known: towards the other */ yaw?: number; /** no person but a telephone: whoever talks into it has his face in its hood, so he may be seen from the side */ phone?: boolean }
 export interface Shot { eye: P; at: P; fov: number; over: boolean; /** +1, -1: the side of the line from speaker to listener it stands on, seen from above, for the LISTENER's next shot the other sign */ side: 1 | -1; /** people who have to be out of the way for it */ hide: number[] }
 export const NEAR = 1.35, FAR = 3.3;
-/** Whom he speaks to is far off (`FAR_OFF` m) and behind him: somebody who overhears or watches. From there the picture is his back (M9: Delphine 14 m behind
- *  Lonnie and Teddy). So the shot is made as if he spoke to somebody two steps before him; null: the listener will do. */
+/** Whom he speaks to is far off (`FAR_OFF` m): somebody who overhears or watches, or is shouted to. From there the picture is his back or a dark side of him
+ *  (M9: Delphine 14 m behind Lonnie and Teddy). So the shot is made as if he spoke to somebody two steps before him; null: the listener will do. */
 export function ahead(s: Talker, l: Talker): Talker | null {
-  const dx = l.x - s.x, dz = l.z - s.z, D = Math.hypot(dx, dz); if (s.yaw === undefined || D < FAR_OFF || (dx * Math.sin(s.yaw) + dz * Math.cos(s.yaw)) / D > 0.35) return null;
+  if (s.yaw === undefined || Math.hypot(l.x - s.x, l.z - s.z) < FAR_OFF) return null;
   return { x: s.x + Math.sin(s.yaw) * 1.8, y: s.y, z: s.z + Math.cos(s.yaw) * 1.8, head: 1.6 };
 }
 const FAR_OFF = 7;
@@ -78,7 +78,7 @@ export const HOLD = 0.6, OWN = 3;
  */
 const lineClear = (ray: Ray, q: P, s: Talker) => { const dx = s.x - q.x, dy = s.y + s.head - q.y, dz = s.z - q.z, L = Math.hypot(dx, dy, dz) || 1; return ray(q.x, q.y, q.z, dx / L, dy / L, dz / L, Math.max(0.05, L - 0.35)) === null; };
 export function createTalkCuts() {
-  let who = '', to = '', side: 1 | -1 = 1, age = 0, own = 0, shot: Shot | null = null, from: P | null = null, look = 0, hid = 0;
+  let who = '', to = '', side: 1 | -1 = 1, age = 0, own = 0, shot: Shot | null = null, from: P | null = null, was: P | null = null, look = 0, hid = 0;
   const off = () => { who = to = ''; shot = null; age = 0; };
   return {
     get shot() { return shot; }, get who() { return who; },
@@ -87,11 +87,11 @@ export function createTalkCuts() {
       age += dt; own -= dt; if (who && looked < Math.min(age, 0.3)) { own = OWN; off(); } if (own > 0) return null;
       if (!speaker || !listener || speaker === listener) { off(); return null; }
       const s = place(speaker), l = place(listener); if (!s || !l) { off(); return null; }
-      const moved = !!from && Math.hypot(s.x - from.x, s.z - from.z) > 0.4; // a truck has rolled up before the lens, or somebody opened a door there: hidden for half a second, he is looked for anew (M26: the tail of a truck for all of Prentiss' talk)
+      const moved = !!from && (Math.hypot(s.x - from.x, s.z - from.z) > 0.4 || (listener === '@ahead' && age > 1.2 && !!was && Math.hypot(l.x - s.x - was.x, l.z - s.z - was.z) > 1.2) /* he has turned round meanwhile, to who called him: round with him, once */); // a truck has rolled up before the lens, or somebody opened a door there: hidden for half a second, he is looked for anew (M26: the tail of a truck for all of Prentiss' talk)
       if (shot && speaker === who && !moved && (look += dt) >= 0.25) { hid = lineClear(ray, shot.eye, s) ? 0 : hid + look; look = 0; }
       if (speaker === who && !moved && hid < 0.5) return shot; if (shot && age < HOLD) return shot;
       const swapped = speaker === to && listener === who; const next = talkShot(ray, s, l, (swapped ? -side : side) as 1 | -1, crowd());
-      who = speaker; to = listener; age = 0; look = hid = 0; from = { x: s.x, y: s.y, z: s.z }; shot = next; if (next) side = next.side; else if (swapped) side = -side as 1 | -1; return shot;
+      who = speaker; to = listener; age = 0; look = hid = 0; from = { x: s.x, y: s.y, z: s.z }; was = { x: l.x - s.x, y: 0, z: l.z - s.z }; shot = next; if (next) side = next.side; else if (swapped) side = -side as 1 | -1; return shot;
     },
     off,
   };

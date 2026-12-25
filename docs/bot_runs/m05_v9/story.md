@@ -1,0 +1,26 @@
+Story run: missions 5 to 5, seed 1974. Jumps, clock changes and rigged fights are the bot's; see the script's header.
+
+| t (s) | step | result | notes | errors | MB |
+|---|---|---|---|---|---|
+| 187 | New Game to play | PASS | debug handles {"missions":true,"player":true,"party":true,"driving":true,"interiors":true,"gameplay":true,"sim":true,"physics":true,"orbit":true,"worldClock":true} | Failed to load resource: the server responded with a status of 404 (Not Found); warn characters: char.teddy_arce took his own head late (0 ms round); Failed to load resource: the server responded with a status of 404 (Not Found) | 4407 |
+| 254 | M5 contact_sheet begins | PASS | CLOCK set by the bot, 1974-06-21 20:16 to 1974-06-27 8:05; JUMPED to -233/-653 (BOT_NEAR); waypoint on the map; to its start: WALKED 65 m in 16 game s; bernard_ostrow stands 7.7 m off; WALKED up to him, 7 m; context talk; available, act 1, 1974-06-27; NOT played before it, closed with their pay, things and flags: 1,3,2,4 |  | 5392 |
+| 420 | M5.o0 dialogue: Talk to Bernard outside the Corwin | PASS | char.bernard_ostrow 0.7 m;  [16 game s] |  | 5559 |
+| 668 | M5.o1 goto: Get to Fifth Ave & 36th St | PASS | to 5th Ave & W 36th St: WALKED 661 m in 173 game s; HUD "Watch Lisle's door, Fifth & 36th" [174 game s] |  | 5651 |
+| 704 | M5.o2 wait: Watch Lisle's door, Fifth & 36th | PASS | HUD "Tail Lisle to lunch" [2 game s] |  | 5602 |
+| 843 | M5.o3 follow: Tail Lisle to lunch | PASS | tail: he is there, 16 m; up to 16 m off after 0 game s; WALKED behind him with W: 127 m in 100 game s, nearest 8.8 m; FOLLOWED to the end without a jump;  [103 game s] |  | 5760 |
+| 909 | M5.o4 photo: Photograph Lisle at lunch | PASS | WALKED 18 m in 6 game s; walked round to it, 6 m; in the picture: [["char.howard_lisle","x 699 y 365, 16 m"]]; char.howard_lisle: photographed with E [11 game s] |  | 5747 |
+| 1021 | M5.o5 dialogue: Remember where you've seen him | PASS | nobody to see;  [7 game s] |  | 5875 |
+| 1204 | M5.o5c goto: Get ahead of Lisle: 34th & Sixth | PASS | to W 34th St & 6th Ave: WALKED 308 m in 75 game s; HUD "Spot Lisle in the Herald Square crowd" [77 game s] |  | 6016 |
+| 1240 | M5.o5d dialogue: Spot Lisle in the Herald Square crowd | PASS | nobody to see;  [2 game s] |  | 5852 |
+| 1570 | M5.o6 follow: Tail Lisle to the Pennsylvania, 33rd | PASS | tail: he is there, 21 m; up to 21 m off after 0 game s; WALKED behind him with W: 338 m in 256 game s, nearest 9.4 m; FOLLOWED to the end without a jump;  [258 game s] |  | 6089 |
+| 1672 | M5.o7 photo: Photograph who Lisle meets at the hotel | PASS | WALKED 17 m in 5 game s; walked round to it, 8 m; in the picture: [["char.carl_mayhew","x 676 y 368, 12 m"],["char.howard_lisle","x 749 y 369, 12 m"]]; char.carl_mayhew with char.howard_lisle: photographed with E [13 game s] |  | 6231 |
+| 1723 | M5.o7b dialogue: See who Lisle came to meet | PASS | nobody to see;  [2 game s] |  | 6009 |
+| 1801 | M5.o8 evade: Lisle's driver saw the camera. Lose him. | FAIL | shake: he is there, 26 m; up to 26 m off after 3 game s; RAN to a safe place, 17 m; HE WAS CAUGHT after 5 game s;  [11 game s] |  | 5983 |
+| 1816 | M5 failed at o8 | FAIL | card " Contact Sheet · Failed The reel snapped They caught up with you. Time11:28WitnessesNoneHeatClean ENTER RetryBKSP Carry "; what he took last: [{"t":206.042,"type":"impact","by":null,"amount":3.4,"region":null,"killed":false,"dealt":3,"left":97,"at":[-30,-995]},{"t":633.543,"type":"impact","by":null,"amount":3.4,"region":null,"killed":false,"dealt":3,"left":93,"at":[-589,-913]},{"t":637.576,"type":"impact","by":null,"amount":3.4,"region":null,"killed":false,"dealt":3,"left":90,"at":[-589,-910]},{"t":695.157,"type":"impact","by":null,"amount":3.4,"region":null,"killed":false,"dealt":3,"left":86,"at":[-598,-836]},{"t":698.14,"type":"impact","by":null,"amount":3.4,"region":null,"killed":false,"dealt":3,"left":83,"at":[-602,-835]}]; retried |  | 5993 |
+| 1866 | M5 Retry on the card | PASS | Enter on the fail card; now {"job":"mission.contact_sheet","step":"o8","at":[-604,0,-841],"inCar":false,"clock":"1974-06-27 16:43","money":99000,"car":null} |  | 6114 |
+| 1934 | M5.o8 evade: Lisle's driver saw the camera. Lose him. | PASS | shake: he is there, 17 m; up to 17 m off after 2 game s;  [4 game s] |  | 6073 |
+| 1954 | M5 failed at o8 | FAIL | card " Contact Sheet · Failed Cut They caught up with you. Time0:08WitnessesNoneHeatClean ENTER RetryBKSP Carry on "; what he took last: []; retried |  | 6092 |
+| 2003 | M5 Retry on the card | PASS | Enter on the fail card; now {"job":"mission.contact_sheet","step":"o8","at":[-604,0,-841],"inCar":false,"clock":"1974-06-27 16:43","money":99000,"car":null} |  | 6035 |
+| 2019 | M5.o8 evade: Lisle's driver saw the camera. Lose him. | FAIL | twice without getting on; moved past it by the bot (missions.next) |  | 6064 |
+| 2064 | M5.o9 dialogue: Catch your breath, Herald Square | PASS | nobody to see;  [2 game s] |  | 6118 |
+| 2081 | M5 contact_sheet ends | PASS | PLAYED WITH 2 SKIPPED STEPS (its start, M5.o8); steps with a fault: M5.o8 evade:, M5 failed; the clock was set by the bot at its start; before anyone has looked at the pictures; {"status":"done","act":1} |  | 6140 |
