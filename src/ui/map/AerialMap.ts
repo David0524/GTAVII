@@ -241,6 +241,7 @@ export class AerialMap extends FoldingMap {
     };
     g.textAlign = 'left'; g.textBaseline = 'alphabetic';
     for (const [n, sx, sy] of lmDrawn) point(n, sx, sy, `700 ${this.zoom > 0.5 ? 12 : 11}px ${F_COND}`, CREAM, lmSize);
+    for (const mi of this.missions) { const [sx, sy] = this.toScreen(mi.x, mi.z); if (sx > -20 && sy > -20 && sx < W + 20 && sy < H + 20) point(mi.title, sx, sy, `800 ${this.zoom > 0.5 ? 13 : 12}px ${F_UI}`, TAXI, 24); } // where the story goes on, by the job's name
     if (this.region && this.zoom < 0.3) this.regionLabels(Lp, W, H);
     g.save(); (g as unknown as { letterSpacing: string }).letterSpacing = '0.28em';
     for (const [t, x, z] of regional ? [] : DISTRICTS) {

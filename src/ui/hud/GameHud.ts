@@ -234,7 +234,7 @@ export class GameHud {
     const hurt = (this.hp?.hp ?? 100) < (this.hp?.max ?? 100) * 0.6;
     const mmOn = this.vis('minimap', 'hudMinimap', !!this.model.waypoint || heat.phase !== 'none' || p.inVehicle || hurt || h.input.activeDevice === 'touch'); // a phone has no HUD key to call it back
     if (this.minimap.el.classList.contains('dim') === mmOn) this.minimap.el.classList.toggle('dim', !mmOn);
-    if (mmOn) this.minimap.draw({ x: p.x, z: p.z, yaw: uiSettings.get('minimapOrientation') === 'north' ? 0 : p.yaw, heading: p.heading ?? p.yaw, speed: p.speed, inVehicle: p.inVehicle, heat, objective: obj, t: this.t }, dt);
+    if (mmOn) this.minimap.draw({ x: p.x, z: p.z, yaw: uiSettings.get('minimapOrientation') === 'north' ? 0 : p.yaw, heading: p.heading ?? p.yaw, speed: p.speed, inVehicle: p.inVehicle, heat, objective: obj, starts: this.starts(obj), t: this.t }, dt);
     this.model.discovery.tick(p.x, p.z);
     this.model.followObjective(obj?.target, { x: p.x, z: p.z, inVehicle: p.inVehicle }); // a job's destination pencils its route
     this.model.update(dt, p.x, p.z, p.inVehicle);
@@ -362,6 +362,9 @@ export class GameHud {
     setClass(el, 'lost', lost);
   }
 
+  private startsAt = -9; private startList: { x: number; z: number }[] = [];
+  /** where the story can go on, for the small map; nothing while a job runs. Asked once a second */
+  private starts(obj: ObjectiveView | null) { if (obj) return []; if (this.t - this.startsAt > 1) { this.startsAt = this.t; this.startList = this.host.missionMarkers?.() ?? []; } return this.startList; }
   private turnCallout(x: number, z: number, inVehicle: boolean) {
     const m = this.model;
     let html = '';

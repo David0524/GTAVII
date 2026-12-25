@@ -33,7 +33,7 @@ const MARGIN = 60; // printed margin beyond the playable edge
 /** Meaning-only blip colour (DESIGN_A §5). */
 const MM_COLOUR: Partial<Record<string, string>> = { mission: '#e8a317', home: '#e8a317', safehouse: '#e8a317', property: '#e8a317', crime: '#ef7a64', callbox: '#ef7a64', police: '#9cc0ee', hospital: '#ef7a64' };
 
-export interface MiniMapFrame { x: number; z: number; yaw: number; heading?: number; speed: number; inVehicle: boolean; heat: HeatView; objective: ObjectiveView | null; t: number }
+export interface MiniMapFrame { x: number; z: number; yaw: number; heading?: number; speed: number; inVehicle: boolean; heat: HeatView; objective: ObjectiveView | null; /** where a job of the story can be begun */ starts?: readonly { x: number; z: number }[]; t: number }
 
 export class MiniMap {
   readonly el = document.createElement('div');
@@ -247,6 +247,13 @@ export class MiniMap {
     for (const [id, e] of this.icons) if (!live.has(id) && e.style.display !== 'none') e.style.display = 'none';
     if (seenNow.length) m.discovery.markSeen(seenNow);
 
+    // a job of the story to be begun: its mark over the places, on the rim when it is farther off
+    (f.starts ?? []).forEach((q, i) => {
+      let e = this.starts[i];
+      if (!e) { e = document.createElement('div'); e.className = 't74-mm-icon t74-mm-start'; const spr = iconSprite('mission', 18, dpr, { colour: '#e8a317' }), c = document.createElement('canvas'); c.width = spr.width; c.height = spr.height; c.getContext('2d')!.drawImage(spr, 0, 0); c.style.width = `${spr.width / dpr}px`; e.appendChild(c); this.screen.insertBefore(e, this.star); this.starts.push(e); }
+      const [sx, sy] = this.clampToCard(toScreen(q.x, q.z), W, H, 11); this.tf(e, `translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px)`); if (e.style.display) e.style.display = '';
+    });
+    for (let i = f.starts?.length ?? 0; i < this.starts.length; i++) if (this.starts[i].style.display !== 'none') this.starts[i].style.display = 'none';
     if (f.objective?.target) {
       const raw = toScreen(f.objective.target.x, f.objective.target.z), [sx, sy] = this.clampToCard(raw, W, H, 11);
       const off = raw[0] !== sx || raw[1] !== sy;
@@ -345,6 +352,7 @@ export class MiniMap {
     if (m.waypoint) { const sp = iconSprite('waypoint', 18, 1, { colour: '#e8a317' }); g.drawImage(sp, X(m.waypoint.x) - sp.width / 2 + 3 * d, Z(m.waypoint.z) - sp.height + 4 * d, sp.width * d, sp.height * d); }
   }
 
+  private starts: HTMLElement[] = [];
   private clampToCard(p: [number, number], W: number, H: number, inset: number): [number, number] {
     return [Math.min(W - inset, Math.max(inset, p[0])), Math.min(H - inset, Math.max(inset, p[1]))];
   }
