@@ -3,6 +3,7 @@
  * tools. See build/rbGarment.ts for loading and drawing.
  */
 import { cuffsToForearm, roundCuffs } from './cuffs';
+import { cuffInSleeve, jacketClose, OLD_HANG, trousersUnderJacket } from './jacketHem';
 import { SLICE_MS, runToEnd, tag } from '../slice';
 import { JOINT_INDEX as JI, JOINTS } from '../rig';
 
@@ -38,7 +39,7 @@ function rotBetween(a: number[], b: number[]): M3 {
 }
 const norm = (v: number[]) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
 
-export interface FitResult { pos: Float32Array; /** the weights to draw with, where covered vertices take their cover's (else the garment's own); weights 0..1 */ follow?: { sj: Uint8Array; sw: Float32Array }; /** the triangles to draw, where some lie well under another piece (else the garment's own) */ idx?: Uint32Array; nrm: Float32Array; /** generated folds: (strength 0..1, ring coordinate along the bone, m) per vertex */ crease?: Float32Array; /** per vertex: the fold site's bone axis (xyz) and offset (ring = dot(p, axis) + w) */ creaseAxis?: Float32Array; /** with style.skirt: per-fit skinning (joint indices >= NUM joints are skirt bones) and the skirt pivot (rest, metres) */ skin?: { /** a draped kit's skirt (SkirtBones) */ hung?: boolean; hang?: { l: number[]; r: number[] }; /** indices from here on are skirt bones */ nj: number; dirs: number[]; sj: Uint16Array; sw: Float32Array; pivot: [number, number, number]; bones: number; /** [sample][bone]: the cloth's radius from the pivot axis at SKIRT_SAMPLES rest heights (heights, m), hips to hem */ radius: Float32Array; heights: Float32Array; /** body surface points under the skirt (rest, fit coords) and the joint carrying each */ pts: Float32Array; ptsJ: Uint8Array }; stats: { ms: number; pushed: number; maxPush: number } }
+export interface FitResult { pos: Float32Array; /** the weights to draw with, where covered vertices take their cover's (else the garment's own); weights 0..1 */ follow?: { sj: Uint8Array; sw: Float32Array }; /** the triangles to draw, where some lie well under another piece (else the garment's own) */ idx?: Uint32Array; nrm: Float32Array; /** generated folds: (strength 0..1, ring coordinate along the bone, m) per vertex */ crease?: Float32Array; /** per vertex: the fold site's bone axis (xyz) and offset (ring = dot(p, axis) + w) */ creaseAxis?: Float32Array; /** with style.skirt: per-fit skinning (joint indices >= NUM joints are skirt bones) and the skirt pivot (rest, metres) */ skin?: { /** a jacket over trousers: short */ jacket?: boolean; /** a draped kit's skirt (SkirtBones) */ hung?: boolean; hang?: { l: number[]; r: number[] }; /** indices from here on are skirt bones */ nj: number; dirs: number[]; sj: Uint16Array; sw: Float32Array; pivot: [number, number, number]; bones: number; /** [sample][bone]: the cloth's radius from the pivot axis at SKIRT_SAMPLES rest heights (heights, m), hips to hem */ radius: Float32Array; heights: Float32Array; /** body surface points under the skirt (rest, fit coords) and the joint carrying each */ pts: Float32Array; ptsJ: Uint8Array }; stats: { ms: number; pushed: number; maxPush: number } }
 
 export function fitGarment(g: GarmentAsset, body: FitBody, style: GarmentStyle = {}): FitResult {
   if (g.meta.kind === 'mh') return fitMh(g, body, style);
@@ -258,7 +259,7 @@ function* fitMhSteps(g: GarmentAsset, body: FitBody, style: GarmentStyle): Gener
     Q[v * 3 + ax] = x;
   } }
   if (g.hung) {
-    if (!OLD_CUFFS) { cuffsToForearm(g); roundCuffs(g, Q, body.joints); }
+    if (!OLD_CUFFS) { cuffsToForearm(g); roundCuffs(g, Q, body.joints); cuffInSleeve(g, Q, body.joints); jacketClose(g, Q, body.joints); }
     // the kits are cut with straight trousers; a wider leg opens from the knee to the hem (the reach of LEG and the cut above)
     const open = ((style.flare ?? 0.003) - 0.003 + (style.legEase ?? 0)) * 0.68;
     if (open > 1e-4 && !style.skirt) for (const [calf, foot] of [[JI.calf_l, JI.foot_l], [JI.calf_r, JI.foot_r]]) {
@@ -272,7 +273,7 @@ function* fitMhSteps(g: GarmentAsset, body: FitBody, style: GarmentStyle): Gener
     }
     const N = weldedNormals(Q, g.idx, null); if (performance.now() - tS > SLICE_MS) yield;
     // a woman's draped skirt says how its thighs stood (meta.hang); a man's coat swings over trousers that keep the legs' weights
-    return { pos: Q, nrm: N, skin: !style.skirt ? undefined : g.meta.hang ? { ...skirtSkin(Q, g, body, style.skirt, SKIRT_BONES, 1), hung: true, hang: g.meta.hang } : skirtSkin(Q, g, body, style.skirt, undefined, undefined, undefined, g.slot?.includes(3) ? 3 : 0), // (its folds are the cloth's own: none generated)
+    return { pos: Q, nrm: N, idx: trousersUnderJacket(g, Q, body.joints) ?? undefined, skin: !style.skirt ? undefined : g.meta.hang ? { ...skirtSkin(Q, g, body, style.skirt, SKIRT_BONES, 1), hung: true, hang: g.meta.hang } : skirtSkin(Q, g, body, style.skirt, undefined, undefined, undefined, g.slot?.includes(3) ? 3 : 0), // (its folds are the cloth's own: none generated)
       stats: { ms: performance.now() - t0, pushed: 0, maxPush: 0 } };
   }
   tag('fit: slots/weights');
@@ -729,6 +730,8 @@ export function skirtSkin(Q: Float32Array, g: GarmentAsset, body: FitBody, share
   // below the hips the skirt bones take the legs' and the hips' share (pelvis, lower spine) alike: a hem vertex half on the
   // pelvis next to one fully on a swung skirt bone shears; skirt bones are the pelvis's children, so nothing is lost. Arms stay.
   const legs = new Set([JI.thigh_l, JI.thigh_r, JI.calf_l, JI.calf_r, JI.foot_l, JI.foot_r, JI.pelvis, JI.spine_01, JI.root]);
+  let low = Infinity; if (slot) for (let v = 0; v < n; v++) if (g.slot![v] === slot && Math.abs(Q[v * 3] - px) < 0.26) low = Math.min(low, Q[v * 3 + 1]);
+  const short = hipY - low < 0.34; // (a jacket, not a coat)
   const sj = new Uint16Array(n * 4), sw = new Float32Array(n * 4);
   for (let v = 0; v < n; v++) {
     const acc = new Map<number, number>();
@@ -742,7 +745,8 @@ export function skirtSkin(Q: Float32Array, g: GarmentAsset, body: FitBody, share
     // (weights split left/right: the centre front and back, where LBS tears) goes to the skirt bones
     const bridge = wl + wr > 0.05 ? 1 - Math.abs(wl - wr) / (wl + wr) : 1;
     // (a draped skirt says it by its weights: cloth on the pelvis is skirt, slacks under a coat are the legs' own)
-    const h = draped && wl + wr > 0.05 ? 0 : Math.min(1, Math.max(0, (hipY + 0.02 - Q[v * 3 + 1]) / 0.15)) * share * (minShare + (1 - minShare) * Math.sqrt(bridge));
+    // (a jacket is short: drawn out over a skirt's 15 cm, its hem took hardly half the swing and the thigh came through the front)
+    const h = slot && !OLD_HANG && short ? Math.min(1, Math.max(0, (hipY + SKIRT_PIVOT_UP - Q[v * 3 + 1]) / 0.13)) : draped && wl + wr > 0.05 ? 0 : Math.min(1, Math.max(0, (hipY + 0.02 - Q[v * 3 + 1]) / 0.15)) * share * (minShare + (1 - minShare) * Math.sqrt(bridge));
     if (slot && g.slot![v] !== slot && g.hung?.[v] !== 3) { for (let c = 0; c < 4; c++) { sj[v * 4 + c] = g.sj[v * 4 + c]; sw[v * 4 + c] = g.sw[v * 4 + c] / 255; } continue; }
     if (legW > 0) {
       // the leg share that stays (tight cloth, the top of the skirt) keeps the original leg weights
@@ -795,7 +799,7 @@ export function skirtSkin(Q: Float32Array, g: GarmentAsset, body: FitBody, share
     if (cells.has(key)) continue; cells.add(key);
     pts.push(body.pos[k * 3], y, body.pos[k * 3 + 2]); ptsJ.push(bj);
   }
-  return { nj: NJ, dirs, sj, sw, pivot: [px, hipY + SKIRT_PIVOT_UP, pz] as [number, number, number], bones: B, radius, heights, pts: Float32Array.from(pts), ptsJ: Uint8Array.from(ptsJ) };
+  return { jacket: !!slot && !OLD_HANG && hipY - hemY < 0.34, nj: NJ, dirs, sj, sw, pivot: [px, hipY + SKIRT_PIVOT_UP, pz] as [number, number, number], bones: B, radius, heights, pts: Float32Array.from(pts), ptsJ: Uint8Array.from(ptsJ) };
 }
 
 /** push vertices out along the nearest body vertex's normal until they clear it by ease(v) */
