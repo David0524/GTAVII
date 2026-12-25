@@ -149,7 +149,10 @@ export async function buildScene(region: [number, number, number, number], conte
   let n0 = acc.f.length;
   for (const parts of Object.values(HERO_GROUPS)) {
     const oy = heroBaseY(HERO_BUILDINGS[parts[0]]);
-    for (const pid of parts) { const kit = buildHeroBuilding(HERO_BUILDINGS[pid], HERO_BUILDINGS[pid].base ? oy : heroBaseY(HERO_BUILDINGS[pid]), { night: true, seed: 7, lod: 1, clearGlass: true, bays: (f) => { try { return (sliceBays(pid, f) as BayEntry[] | undefined) ?? null; } catch { return null; } } }).kit.finish(); addKit(acc, kit); shopWindows(kit.pavespill, shops); }
+    for (const pid of parts) {
+      // (until 2026-12-25 every block carried the detailed buildings of the whole city: 6.7 M triangles)
+      const [bx0, bx1, bz0, bz1] = HERO_BUILDINGS[pid].bbox; if (Math.hypot(Math.max(x0 - bx1, bx0 - x1, 0), Math.max(z0 - bz1, bz0 - z1, 0)) > context + 100) continue;
+      const kit = buildHeroBuilding(HERO_BUILDINGS[pid], HERO_BUILDINGS[pid].base ? oy : heroBaseY(HERO_BUILDINGS[pid]), { night: true, seed: 7, lod: 1, clearGlass: true, bays: (f) => { try { return (sliceBays(pid, f) as BayEntry[] | undefined) ?? null; } catch { return null; } } }).kit.finish(); addKit(acc, kit); shopWindows(kit.pavespill, shops); }
   }
   log.push(`heroes: ${acc.f.length - n0} triangles, ${shops.size} lit shop windows`); n0 = acc.f.length;
   // street furniture big enough to shade its surroundings on the grid's scale
@@ -199,5 +202,6 @@ export async function buildScene(region: [number, number, number, number], conte
   }
   log.push(`${bushes} tall bushes`);
   const extra = areaGlows().filter((g) => g.x > x0 - 90 && g.x < x1 + 90 && g.z > z0 - 90 && g.z < z1 + 90); if (extra.length) log.push(`${extra.length} glowing rectangles from tools/gi/glows`);
-  return { soup: acc.finish(), log, glows: [...[...shops.values()].map(glow), ...extra] };
+  const lit = [...shops.values()].filter((w) => w.x > x0 - 100 && w.x < x1 + 100 && w.z > z0 - 100 && w.z < z1 + 100); log.push(`${lit.length} of them close enough`);
+  return { soup: acc.finish(), log, glows: [...lit.map(glow), ...extra] };
 }
