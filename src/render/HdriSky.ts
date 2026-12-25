@@ -13,7 +13,7 @@
  * The same sphere is what Atmosphere.updateEnvironment captures into the PMREM, so reflections and IBL follow it.
  */
 import * as THREE from 'three/webgpu';
-import { uniform, texture, normalize, vec2, vec3, float, atan, acos, clamp, mix, smoothstep, max, min, dot, pow, PI, positionWorld, cameraPosition } from 'three/tsl';
+import { uniform, texture, normalize, vec2, vec3, float, atan, acos, clamp, mix, smoothstep, max, min, dot, pow, PI, positionWorld, cameraPosition, fract } from 'three/tsl';
 import { hazeTint } from './haze';
 import { cloudAtSun } from './cloudShade';
 import { flashSky, shelf } from './flash';
@@ -77,7 +77,7 @@ export class HdriSky {
     // two, never one: three merges texture nodes that hold the same texture when a material is compiled, and the sky then
     // shows one photograph for both halves of every later cross-fade (a game begun at noon had no afternoon clouds)
     const blank = () => { const t = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); t.needsUpdate = true; return t; };
-    const none = this.none = blank();
+    const none = this.none = blank(); none.wrapS = THREE.RepeatWrapping; none.needsUpdate = true; // as the photographs: WebGPU could keep the placeholder's edge, a seam in the west
     const m = new THREE.MeshBasicNodeMaterial({ side: THREE.BackSide, depthWrite: false, transparent: true, fog: false });
     this.nodeA = texture(blank()); this.nodeB = texture(none);
     // from the eye, not from the middle of the dome: that stands at the map's origin, and at 34th Street the sun was 2.6 degrees off its own light
@@ -101,9 +101,9 @@ export class HdriSky {
     const v = clamp(float(1).sub(acos(up).div(PI.mul(0.5))), 0.002, 0.998);
     const phi = atan(d.z, d.x).div(PI.mul(2)); // the bake's own convention: column u <-> atan2(z, x) / 2pi
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const sA = pow((this.nodeA as any).sample(vec2(phi.add(this.offA), v)).level(0).rgb, vec3(2.2)).mul(this.gainA);
+    const sA = pow((this.nodeA as any).sample(vec2(fract(phi.add(this.offA)), v)).level(0).rgb, vec3(2.2)).mul(this.gainA);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const sB = pow((this.nodeB as any).sample(vec2(phi.add(this.offB), v)).level(0).rgb, vec3(2.2)).mul(this.gainB);
+    const sB = pow((this.nodeB as any).sample(vec2(fract(phi.add(this.offB)), v)).level(0).rgb, vec3(2.2)).mul(this.gainB);
     const mixed = mix(sA, sB, this.t);
     // the film grade (warm, slightly desaturated) greys a photographed sky; give the chroma back before it
     const skyCol = seen ? mix(vec3(dot(mixed, vec3(0.2126, 0.7152, 0.0722))), mixed, this.saturation) : mixed;
