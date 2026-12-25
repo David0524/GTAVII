@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { shopDoors, nearestDoor } from '../src/engine/ShopDoors';
+import { shopDoors, onStreet, nearestDoor } from '../src/engine/ShopDoors';
 
 test('shop doors: located by their own corner, or their business\'s place or corner; unresolved ones listed, not guessed', () => {
   const pos: Record<string, { x: number; z: number }> = { 'W 38th St & 8th Ave': { x: 10, z: 20 }, 'loc.cafe': { x: -50, z: 5 } };
@@ -35,4 +35,9 @@ test('shop counters: the nearest keyed counter marker within 2 m on the same flo
   assert.equal(nearestCounter(mk, { x: 0.9, y: 0, z: 0 })?.shop, 'shop.penn_coffee');
   assert.equal(nearestCounter(mk, { x: 0, y: 4, z: 0.5 })?.shop, 'shop.upstairs');
   assert.equal(nearestCounter(mk, { x: 5, y: 0, z: 0 }), null);
+});
+
+test('a counter down in a station is not offered at the street door of the station; one whose room this build lacks still is', () => {
+  const shops = [{ id: 'mezz', at: 'interior.herald_sq_station' }, { id: 'corner', at: 'W 34th St & 6th Ave' }, { id: 'gone', at: 'interior.not_built' }, { id: 'biz', biz: 'b' }];
+  assert.deepEqual(onStreet(shops, (r) => r === 'interior.herald_sq_station').map((q) => q.id), ['corner', 'gone', 'biz']);
 });
