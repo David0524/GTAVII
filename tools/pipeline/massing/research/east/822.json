@@ -1,0 +1,159 @@
+{
+ "note": "Block 822: what stood there in 1974 instead of the invented buildings. Metres above the sidewalk, rings in world x, z. \"replaces\" lists every game building on the same ground. \"remove\" lists game buildings to take away; \"certain\" false means the lot is known to be open only from a 1980s photograph, and 1974 is not proven.",
+ "source": "docs/research/buildings/822.json",
+ "remove": [
+  {
+   "id": 317,
+   "certain": true,
+   "why": "The game has an invented 5-storey tenement of 18.7 m and 871 m2 here. The 1980s photograph and the district report show a parking lot."
+  },
+  {
+   "id": 3449,
+   "certain": true,
+   "why": "The game has an invented 6-storey tenement of 22.2 m (game 3449). The district report shows a parking lot here since 1940."
+  }
+ ],
+ "buildings": [
+  {
+   "building": 900112,
+   "new": true,
+   "replaces": [],
+   "lot": "822/45",
+   "name": null,
+   "address": "10 West 21st Street, west end of the parking lot",
+   "built": "1931",
+   "storeys": 1,
+   "confidence": "C",
+   "outlineFrom": "city footprint record BIN 1015501",
+   "heightFrom": "storeys x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 4.5,
+     "ring": [
+      [
+       -107.2,
+       157.5
+      ],
+      [
+       -107.2,
+       140.7
+      ],
+      [
+       -99.5,
+       140.7
+      ],
+      [
+       -99.5,
+       157.5
+      ],
+      [
+       -107.2,
+       157.5
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 2371,
+   "new": false,
+   "replaces": [
+    2371
+   ],
+   "lot": "822/51",
+   "name": null,
+   "address": "16 West 21st Street",
+   "built": "1942",
+   "storeys": 2,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 4.9,
+     "ring": [
+      [
+       -122,
+       140.8
+      ],
+      [
+       -121.9,
+       153.9
+      ],
+      [
+       -121.9,
+       166.3
+      ],
+      [
+       -129.4,
+       166.3
+      ],
+      [
+       -129.5,
+       149.9
+      ],
+      [
+       -129.6,
+       140.8
+      ],
+      [
+       -122,
+       140.8
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 4068,
+   "new": false,
+   "replaces": [
+    4068
+   ],
+   "lot": "822/59",
+   "name": null,
+   "address": "34 West 21st Street",
+   "built": "c. 1950",
+   "storeys": 4,
+   "confidence": "C",
+   "outlineFrom": "footprint of today's building on the same ground; depth of the old garage not verified",
+   "heightFrom": "storeys x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 15.0,
+     "ring": [
+      [
+       -190.4,
+       140.9
+      ],
+      [
+       -190.4,
+       160.1
+      ],
+      [
+       -195.4,
+       160.0
+      ],
+      [
+       -195.5,
+       140.9
+      ],
+      [
+       -190.4,
+       140.9
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

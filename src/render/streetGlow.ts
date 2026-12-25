@@ -49,7 +49,7 @@ export class StreetGlow {
   get counts() { return { shops: shops.value as number, lamps: lamps.value as number }; }
   update(dt: number, cam: THREE.PerspectiveCamera, signs: readonly PlannedSign[], night: number, on: number) {
     // a lit shop at dusk and at night; by day the room behind the glass is dimmer than the street
-    (window.value as THREE.Color).setRGB(1, 0.8, 0.56).multiplyScalar(0.08 + 0.5 * night);
+    (window.value as THREE.Color).setRGB(1, 0.8, 0.56).multiplyScalar(0.08 + 1.5 * night);
     if ((this.t -= dt) > 0) return;
     this.t = 0.25;
     // a level mirror shows only what lies beyond it, so nothing behind the camera

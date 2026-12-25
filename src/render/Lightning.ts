@@ -10,7 +10,7 @@ import * as THREE from 'three/webgpu';
 import { attribute, float, uniform, uv, vec3 } from 'three/tsl';
 import { storm } from '../world/storm';
 import { additiveLight } from './additive';
-import { flashAtSky, flashLight, skyK } from './flash';
+import { flashAtSky, flashLight, shelfK, skyK } from './flash';
 
 const COLOR = new THREE.Color(0.78, 0.86, 1);
 const RIBS = 260;
@@ -42,7 +42,7 @@ export class Lightning {
   }
   /** per frame, after updateStorm(). `day` 0..1: by day the same strike hardly shows against the sky's own light */
   update(eye: THREE.Vector3, outside: boolean, gentle: boolean) {
-    const f = storm.flash, s = storm.strike; (flashLight.value as THREE.Color).copy(COLOR).multiplyScalar(f * 6); skyK.value = Math.min(0.55, Math.sqrt(f) * 0.55); // (a far one lights its clouds, hardly the street)
+    shelfK.value = storm.strength; const f = storm.flash, s = storm.strike; (flashLight.value as THREE.Color).copy(COLOR).multiplyScalar(f * 6); skyK.value = Math.min(0.55, Math.sqrt(f) * 0.55); // (a far one lights its clouds, hardly the street)
     if (s) (flashAtSky.value as THREE.Vector3).set(Math.cos(s.bearing), 0.3, Math.sin(s.bearing)).normalize();
     if (s && s.seed !== this.drawn) { this.drawn = s.seed; if (s.ground) this.build(eye); }
     const near = s ? 1 / (1 + (s.distance / 1000) ** 2) : 1; this.glow.value = s ? 60 * Math.min(1, f / near) : 0;

@@ -1,40 +1,46 @@
-"""Painted wall ads for the lot-line walls (1024x1024 RGBA, 2 x 4 tiles of 2:1): old sign-painters' boards worn back to the brick. Brands are
-the game's parodies (content/brands.json); no slogan is a real one. Alpha carries the wear, so the wall's own brick shows through.
-  python3 -I tools/exteriors/wallads.py -> public/textures/exteriors/signs/wallads.png (then atlasKtx2.ts)"""
-import os, random
-from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../..'); F = '/usr/share/fonts/truetype/dejavu/'
-SB, SS, S = 'DejaVuSerif-Bold.ttf', 'DejaVuSans-Bold.ttf', 'DejaVuSerif.ttf'
-W, H = 512, 256; Q = 2  # drawn at twice the size
-# (background or None, ground alpha, wear 0..1, lines: (text, font, height share, color))
-CREAM, WHITE, OCHRE, RED, BLACK = (222, 210, 180), (214, 210, 200), (205, 160, 60), (150, 40, 30), (28, 27, 29)
-ADS = [
-  (BLACK, 215, 0.35, [('SHUFFLER', SB, 0.36, CREAM), ('BEER', SS, 0.2, OCHRE), ('ONE MORE WON’T HURT', SS, 0.1, CREAM)]),
-  ((40, 62, 92), 190, 0.45, [('ZISSIS', SB, 0.3, WHITE), ('COLD STORAGE', SS, 0.17, WHITE), ('FURS STORED · KLondike 5-0158', SS, 0.095, OCHRE)]),
-  (None, 0, 0.5, [('FUMBELS', SB, 0.34, WHITE), ('DRY GOODS · NOTIONS', SS, 0.13, WHITE), ('SEVEN FLOORS', S, 0.13, WHITE)]),
-  ((62, 34, 24), 200, 0.4, [('CHOCK FULL O’ NERVES', SB, 0.2, OCHRE), ('COFFEE', SB, 0.32, CREAM), ('SLEEP LATER', SS, 0.11, CREAM)]),
-  (None, 0, 0.45, [('HALPERN', SS, 0.28, WHITE), ('PLEATING & STITCHING', SS, 0.13, WHITE), ('TUCKING · BINDING · HEMMING', SS, 0.1, WHITE)]),
-  (RED, 185, 0.5, [('MORIBUND', SB, 0.3, CREAM), ('OIL', SB, 0.26, CREAM), ('GOES A LITTLE FARTHER', SS, 0.1, CREAM)]),
-  (BLACK, 170, 0.55, [('SILVERGLASS', SB, 0.27, WHITE), ('LUGGAGE', SS, 0.24, WHITE), ('WHOLESALE ONLY', SS, 0.11, OCHRE)]),
-  (WHITE, 150, 0.5, [('LOFTS TO LET', SS, 0.25, BLACK), ('STEAM HEAT · FREIGHT ELEVATOR', SS, 0.105, BLACK), ('INQUIRE ON PREMISES', S, 0.11, RED)]),
-]
-rnd = random.Random(1911); out = Image.new('RGBA', (W * 2, H * 4), (0, 0, 0, 0))
-def noise(cell):  # smooth noise tile at (W Q, H Q)
-    n = Image.new('L', (max(2, W * Q // cell), max(2, H * Q // cell))); n.putdata([rnd.randrange(256) for _ in range(n.width * n.height)]); return n.resize((W * Q, H * Q), Image.BICUBIC)
-for i, (bg, ga, wear, lines) in enumerate(ADS):
-    wear *= 0.6  # (noon sun and haze flatten them: at 100 m the name still has to read)
-    t = Image.new('RGBA', (W * Q, H * Q), (*(bg or WHITE), 0)); d = ImageDraw.Draw(t)
-    if bg: d.rectangle([12, 12, W * Q - 13, H * Q - 13], fill=(*bg, ga)); d.rectangle([26, 26, W * Q - 27, H * Q - 27], outline=(*lines[0][3], 200), width=5)
-    tot = sum(l[2] for l in lines); gap = (1 - 0.16 - tot) / (len(lines) + 1); y = 0.08 + gap
-    for text, fn, hs, col in lines:
-        f = ImageFont.truetype(F + fn, 200); x0, y0, x1, y1 = d.textbbox((0, 0), text, font=f)
-        g = Image.new('L', (x1 - x0, y1 - y0), 0); ImageDraw.Draw(g).text((-x0, -y0), text, font=f, fill=255)
-        h = int(hs * H * Q); w = min(int(W * Q * 0.88), max(int(g.width * h / g.height), int(W * Q * 0.5))); g = g.resize((w, h), Image.LANCZOS)  # sign painters stretched a line to fill its band
-        t.paste(Image.new('RGBA', g.size, (*col, 235)), ((W * Q - w) // 2, int(y * H * Q)), g); y += hs + gap
-    # wear: patches washed out by weather, brick courses where the mortar lost its paint, flecks, runs from the top
-    a = t.getchannel('A'); big, mid, fine = noise(90), noise(22), noise(3)
-    m = Image.new('L', a.size); m.putdata([max(0, min(255, int(255 * (1 - wear) + (b - 128) * 0.7 + (c - 128) * 0.5 + (e - 128) * 0.9 + 60))) for b, c, e in zip(big.getdata(), mid.getdata(), fine.getdata())])
-    md = ImageDraw.Draw(m); step = H * Q / 34
-    for r in range(35): md.line([(0, r * step), (W * Q, r * step)], fill=70, width=2)
-    t.putalpha(ImageChops.multiply(a, m)); t = t.resize((W, H), Image.LANCZOS); out.paste(t, ((i % 2) * W, (i // 2) * H))
+"""The sheet of things painted and pasted on walls (2048x2048 RGBA). Rows 1 to 5: painted wall ads and ghost signs, 4 a row, 512x256; rows 6 and 7: posters, 8 a row,
+256x384. The artwork is the user's own (release Images002, clean and flat); here it gets its years: colors faded, blotches where the weather took the paint, rain streaks,
+soot. The brick's joints and relief come from the material (nodes.ts), so they line up with a wall. Names are the game's parodies (content/brands.json).
+  python3 -I tools/exteriors/wallads.py <folder with wall_*.png ...> -> public/textures/exteriors/signs/wallads.png (then atlasKtx2.ts)"""
+import os, sys
+import numpy as np
+from PIL import Image, ImageFilter
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../..'); ART = sys.argv[1]
+W, H, PW, PH = 512, 256, 256, 384
+# the order is the kit's (wallArt.ts): append, never reorder
+WALLS = [('wall_shuffler', .42), ('wall_zissis', .5), ('wall_fumbels', .52), ('wall_chock_nerves', .4), ('wall_halpern', .45), ('wall_moribund', .55), ('wall_silverglass', .5), ('wall_lofts', .4),
+         ('ghost_cigars', 1), ('ghost_harness', 1), ('ghost_corsets', 1), ('ghost_ice_coal', 1),
+         ('wall_marlbrawl', .4), ('wall_kallis', .45), ('wall_kodger', .5), ('wall_panamity', .35), ('wall_rhinegilt', .5), ('wall_ghoul', .55), ('wall_confused_edison', .4)]
+POSTERS = ['poster_wrestling', 'poster_dance_hall', 'poster_tenants_meeting', 'poster_roller', 'poster_moving_man', 'poster_lost_cat', 'poster_operators_meeting', 'poster_rock',
+           'poster_soul', 'poster_ice', 'poster_block_party', 'poster_open_call', 'poster_horses', 'poster_psychic', 'poster_circus', 'poster_fight_blank']
+rng = np.random.default_rng(1911); out = Image.new('RGBA', (2048, 2048), (0, 0, 0, 0))
+def noise(w, h, cx, cy):
+    n = Image.fromarray((rng.random((max(2, h // cy + 1), max(2, w // cx + 1))) * 255).astype('uint8')).resize((w, h), Image.BICUBIC); return np.asarray(n, float) / 255
+def load(name, w, h):
+    p = os.path.join(ART, name + '.png'); return None if not os.path.exists(p) else np.asarray(Image.open(p).convert('RGB').resize((w, h), Image.LANCZOS), float) / 255
+def fade(a, f, dust=(.60, .56, .50)):  # less color, blacks gone gray, whites gone cream
+    y = (a @ np.array([.3, .59, .11]))[..., None]; a = y + (a - y) * (1 - .62 * f); a = np.where((a[..., 2:] > a[..., :1] * 1.15) & (a[..., 2:] > a[..., 1:2] * 1.1), y * .55 + a * np.array([.42, .62, .42]) + .035, a); a = .1 + a * (.76 - .14 * f); return a * (1 - .3 * f) + np.array(dust) * .3 * f
+def put(rgb, alpha, x, y):
+    out.paste(Image.fromarray((np.dstack([rgb, alpha]).clip(0, 1) * 255).astype('uint8'), 'RGBA'), (x, y))
+for i, (name, f) in enumerate(WALLS):
+    a = load(name, W, H)
+    if a is None: print('not there yet:', name); continue
+    big, mid, fine, run = noise(W, H, 90, 60), noise(W, H, 22, 18), noise(W, H, 3, 3), noise(W, H, 7, 170)
+    if name.startswith('ghost'):  # only the white lead of the letters is left, and a breath of the ground
+        bg = np.median(a[4:12, 4:-4].reshape(-1, 3), 0); let = np.clip(np.abs(a - bg).sum(2) / 1.1, 0, 1); rgb = np.where(let[..., None] > .4, np.array([.62, .59, .53]), fade(a, 1) * .7)
+        al = (.1 + .42 * let) * np.clip(.25 + 1.5 * (big * .6 + mid * .4), 0, 1) * (.6 + .5 * fine)
+    else:
+        rgb = fade(a, f) * (1 - .3 * np.clip(run - .45, 0, 1) * 1.6)[..., None] * (.86 + .2 * mid)[..., None]; rgb *= np.linspace(.82, 1, H)[:, None, None]
+        al = np.clip(1.16 - f * (.35 + 1.05 * np.clip(big * .55 + mid * .3 + fine * .3 - .28, 0, 1) * 1.5), .1, .96)
+    e = np.minimum.outer(np.minimum(np.arange(H), H - 1 - np.arange(H)), np.full(W, 999)); e = np.minimum(e, np.minimum(np.arange(W), W - 1 - np.arange(W))[None, :]); al = al * np.clip((e - 2) / 3, 0, 1)
+    put(rgb, al, (i % 4) * W, (i // 4) * H)
+for i, name in enumerate(POSTERS):
+    a = load(name, PW - 18, PH - 24)
+    if a is None: print('not there yet:', name); continue
+    a = np.pad(a, ((12, 12), (9, 9), (0, 0)), mode='edge')
+    wr, mid, fine = noise(PW, PH, 60, 9), noise(PW, PH, 40, 50), noise(PW, PH, 2, 2); g = np.gradient(noise(PW, PH, 34, 12))[0] * 4  # rain wrinkles run across, paste shows as shade
+    rgb = fade(a, .72, (.66, .61, .5)) * .95 * (.9 + .2 * noise(PW, PH, 90, 90))[..., None] * (1 + np.clip(g, -.2, .2) + (wr - .5) * .1 + (fine - .5) * .05)[..., None]
+    for q in (.5, ): c = int(PH * q); rgb[c - 1:c + 1] *= .82; rgb[c + 1:c + 3] *= 1.07  # the fold it came with
+    al = np.ones((PH, PW)); tear = noise(PW, PH, 26, 26); ed = np.minimum.outer(np.minimum(np.arange(PH), PH - 1 - np.arange(PH)), np.full(PW, 999)); ed = np.minimum(ed, np.minimum(np.arange(PW), PW - 1 - np.arange(PW))[None, :])
+    al[ed < 1 + 5 * np.clip(tear - .55, 0, 1) * 2.2] = 0; put(rgb, al, (i % 8) * PW, 5 * H + (i // 8) * PH)
 out.save(os.path.join(ROOT, 'public/textures/exteriors/signs/wallads.png'), optimize=True)

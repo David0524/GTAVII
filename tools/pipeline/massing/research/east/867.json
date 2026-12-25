@@ -1,0 +1,111 @@
+{
+ "note": "Block 867: what stood there in 1974 instead of the invented buildings. Metres above the sidewalk, rings in world x, z. \"replaces\" lists every game building on the same ground. \"remove\" lists game buildings to take away; \"certain\" false means the lot is known to be open only from a 1980s photograph, and 1974 is not proven.",
+ "source": "docs/research/buildings/867.json",
+ "remove": [],
+ "buildings": [
+  {
+   "building": 3835,
+   "new": false,
+   "replaces": [
+    3835
+   ],
+   "lot": "867/3",
+   "name": null,
+   "address": "56 Park Avenue",
+   "built": null,
+   "storeys": 6,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 21.3,
+     "ring": [
+      [
+       251.8,
+       -1182.4
+      ],
+      [
+       248.7,
+       -1182.4
+      ],
+      [
+       248.7,
+       -1186.7
+      ],
+      [
+       250.1,
+       -1188.3
+      ],
+      [
+       250.1,
+       -1190.1
+      ],
+      [
+       267.3,
+       -1190.2
+      ],
+      [
+       267.3,
+       -1182.4
+      ],
+      [
+       251.8,
+       -1182.4
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900108,
+   "new": true,
+   "replaces": [],
+   "lot": "867/3",
+   "name": null,
+   "address": "58 Park Avenue",
+   "built": null,
+   "storeys": 5,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 21.3,
+     "ring": [
+      [
+       267.3,
+       -1190.2
+      ],
+      [
+       250.1,
+       -1190.1
+      ],
+      [
+       245,
+       -1190.1
+      ],
+      [
+       245,
+       -1197.5
+      ],
+      [
+       267.3,
+       -1197.4
+      ],
+      [
+       267.3,
+       -1190.2
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

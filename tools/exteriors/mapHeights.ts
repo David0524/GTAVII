@@ -16,6 +16,8 @@ const H1974: Record<number, [number, number, string]> = {
   4653: [45.7, 14, '1 Madison'], 4654: [45.7, 14, '1 Madison'], 4655: [45.7, 14, '1 Madison'], 4656: [45.7, 14, '1 Madison'], 4657: [45.7, 14, '1 Madison'], 4658: [45.7, 14, '1 Madison'],
   // 1107 Broadway: 16 storeys, 218 ft before the enlargement of 2012 to 2015 (docs/research 826: filing of 2006); its two parts in one flat top
   4354: [66.4, 16, '1107 Broadway'], 4355: [66.4, 16, '1107 Broadway'],
+  // 21 West 26th: two storeys over a basement; the third was added in 1991 (district report LP-2097; the height is an estimate)
+  1577: [10.8, 2, '21 W 26th'],
 };
 /** engine 9.4.6 takes these out of the map; the kit's front stands there alone */
 const GONE_IN_946 = new Set([4653, 4654, 4655, 4656, 4658]);

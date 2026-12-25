@@ -13,6 +13,7 @@ import { loadTexture, type QualityName } from './Textures';
 import { COVER_LAYERS } from '../world/streets/dressing';
 import { ASPHALT_TIGHT, LAYER_TILE, type groundDetail } from './groundDetail';
 import { wetU } from './wetness';
+import { evenRain, evenSoak } from './wetSurfaces';
 
 export type StreetDecalMaterial = THREE.MeshStandardNodeMaterial & { load(renderer: THREE.Renderer, quality: QualityName): Promise<void> };
 
@@ -25,14 +26,18 @@ export function createStreetDecalMaterial(detail: ReturnType<typeof groundDetail
   const tex: any = (texture(blank, vec2(uv().x, uv().y)) as any).depth(kind.x.add(0.5).floor()), t: any = tex.toVar();
   const p: any = positionWorld, px: any = fwidth(p.x).add(fwidth(p.z)), near: any = smoothstep(0.16, 0.03, px).mul(detail.ready), stony: any = kind.z;
   const g: any = detail.sample(vec2(p.x, p.z.negate()).div(LAYER_TILE[ASPHALT_TIGHT]), float(ASPHALT_TIGHT)).toVar();
-  const metal: any = kind.y, soak: any = smoothstep(0, 0.6, wetU.wet);
-  m.colorNode = vec3(vertexColor() as any).mul(t.r.mul(t.r)).mul(mix(float(1), g.r.mul(2), near.mul(stony).mul(0.7))).mul(mix(float(1), mix(float(0.4), float(0.85), metal.mul(2).min(1)), soak));
-  m.opacityNode = t.a;
+  const metal: any = kind.y, blot: any = sin(p.x.mul(0.61).add(sin(p.z.mul(0.37)).mul(2.1))).mul(sin(p.z.mul(0.53).add(sin(p.x.mul(0.29)).mul(2.3))));
+  // a repair dries in patches a few meters across, frayed by its own grain; iron, warm from below, before everything else
+  const soak: any = mix(smoothstep(0.04, 0.62, wetU.wet.add(blot.mul(0.13)).add(g.a.sub(0.5).mul(0.3)).mul(smoothstep(0, 0.08, wetU.wet))), smoothstep(0.42, 0.85, wetU.wet), metal.mul(2).min(1)).toVar();
+  const own: any = vec3(vertexColor() as any).mul(t.r.mul(t.r)).mul(mix(float(1), g.r.mul(2), near.mul(stony).mul(0.7)));
+  m.colorNode = own.mul(evenRain.on ? evenSoak(0.6, 1) /* (the road round it gets the sky's sheen, it does not) */ : mix(float(1), mix(float(0.4), float(0.85), metal.mul(2).min(1)), soak));
+  // a repair is a neighbor's shade: from a roof it sinks into the road or the walk; iron stays
+  m.opacityNode = t.a.mul(mix(mix(float(0.3), float(1), smoothstep(0.38, 0.07, px)), float(1), metal.mul(2).min(1)));
   // the picture's frame: u along (cos, sin) in x/z, v a quarter turn on
   const n: any = t.gb.mul(2).sub(1).toVar(), fl: any = g.yz.mul(2).sub(1).mul(near).mul(stony).mul(0.7);
   m.normalNode = transformNormalToView(normalize(vec3(n.x.mul(turn.x).sub(n.y.mul(turn.y)).add(fl.x), 1, n.x.mul(turn.y).add(n.y.mul(turn.x)).sub(fl.y))));
   m.metalnessNode = metal;
-  m.roughnessNode = max(mix(float(0.88), float(0.58).sub(t.r.sub(0.28).mul(0.7)), metal.mul(2).min(1)).sub(soak.mul(0.35)), 0.2);
+  m.roughnessNode = max(mix(float(0.88), float(0.58).sub(t.r.sub(0.28).mul(0.7)), metal.mul(2).min(1)).sub(evenRain.on ? float(0) : soak.mul(0.35)), 0.2);
   m.load = async (renderer, quality) => {
     const layers = await Promise.all(COVER_LAYERS.map((id) => loadTexture(renderer, `textures/streets/cover_${id}`, { quality, upload: false })));
     const a = assembleArray(layers); a.colorSpace = THREE.NoColorSpace; a.name = `streetDecals[${layers.length}]`; a.anisotropy = quality === 'low' ? 2 : 8;

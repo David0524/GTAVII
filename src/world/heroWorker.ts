@@ -15,14 +15,14 @@ import { loadTerrain, heightAt } from '../shared/terrain';
 import { heroBaseY } from './heroBase';
 
 export type HeroJob =
-  | { kind: 'hero'; id: string; lod: 0 | 1 | 2; terrainUrl: string; seed: number; /** Ultra's close-up build of a hero already standing at LOD1 */ detail?: boolean; /** also build the LOD2 drawn past ExteriorHeroes' FAR_ON */ far?: boolean; /** and the few quads drawn past MILE_ON (exteriors far.ts) */ mile?: boolean; /** and the light shadow casters */ cast?: boolean }
+  | { kind: 'hero'; id: string; lod: 0 | 1 | 2; terrainUrl: string; seed: number; /** only a landmark's version for any distance, or its floodlit layer (BuildingSpec.distant, flood) */ part?: 'distant' | 'flood'; /** Ultra's close-up build of a hero already standing at LOD1 */ detail?: boolean; /** also build the LOD2 drawn past ExteriorHeroes' FAR_ON */ far?: boolean; /** and the few quads drawn past MILE_ON (exteriors far.ts) */ mile?: boolean; /** and the light shadow casters */ cast?: boolean }
   | { kind: 'road'; lod: 0 | 1 | 2; terrainUrl: string; streetsUrl: string; bbox: [number, number, number, number] };
 /** a caster: positions only. stand = the closed shell, always; iron = simplified fire escapes and the awnings, for houses farther off (not past CAST_FINE); near = window reliefs, the real ironwork and the awnings */
 export interface CastArrays { position: Float32Array; index: Uint32Array; /** six numbers a part: index start, index count, x0, x1, z0, z1 */ parts?: Float32Array }
 export interface HeroCast { stand?: CastArrays; iron?: CastArrays; near?: CastArrays }
 export type HeroResult =
-  | { ok: true; kind: 'hero' | 'road'; id: string; detail?: boolean; arrays: Partial<Record<MatKey, Arrays>>; far?: Partial<Record<MatKey, Arrays>>; mile?: Partial<Record<MatKey, Arrays>>; cast?: HeroCast; stats: { tris: number; ms: number; oy?: number } }
-  | { ok: false; kind: 'hero' | 'road'; id: string; detail?: boolean; error: string };
+  | { ok: true; kind: 'hero' | 'road'; id: string; detail?: boolean; part?: 'distant' | 'flood'; arrays: Partial<Record<MatKey, Arrays>>; far?: Partial<Record<MatKey, Arrays>>; mile?: Partial<Record<MatKey, Arrays>>; cast?: HeroCast; stats: { tris: number; ms: number; oy?: number } }
+  | { ok: false; kind: 'hero' | 'road'; id: string; detail?: boolean; part?: 'distant' | 'flood'; error: string };
 
 function merge(parts: Partial<Record<MatKey, Arrays>>[]): Partial<Record<MatKey, Arrays>> {
   const out: Partial<Record<MatKey, Arrays>> = {};
@@ -45,7 +45,7 @@ self.onmessage = async (ev: MessageEvent<HeroJob>) => {
       const ids = HERO_GROUPS[job.id] ?? [job.id];
       oy = heroBaseY(HERO_BUILDINGS[ids[0]]); // a group shares one base (the penthouse sits on the tower's roof via spec.base)
       const build = (lod: 0 | 1 | 2, cast = false) => ids.map((pid) => buildHeroBuilding(HERO_BUILDINGS[pid], HERO_BUILDINGS[pid].base ? oy! : heroBaseY(HERO_BUILDINGS[pid]), { // (houses in a row stand on their own ground)
-        night: true, seed: job.seed, lod, clearGlass: true, shadowProxy: cast, relief: cast,
+        night: true, seed: job.seed, lod, clearGlass: true, part: job.part, shadowProxy: cast, relief: cast,
         bays: (f: number) => { try { return (sliceBays(pid, f) as BayEntry[] | undefined) ?? null; } catch { return null; } },
       }).kit.finish());
       const parts = build(job.lod, !!job.cast);
@@ -75,9 +75,9 @@ self.onmessage = async (ev: MessageEvent<HeroJob>) => {
     for (const a of Object.values(arrays) as Arrays[]) tris += a.index.length / 3;
     for (const a of [...Object.values(arrays), ...Object.values(far ?? {}), ...Object.values(mile ?? {})] as Arrays[]) { bufs.push(a.position.buffer as ArrayBuffer, a.normal.buffer as ArrayBuffer, a.uv.buffer as ArrayBuffer, a.color.buffer as ArrayBuffer, a.index.buffer as ArrayBuffer); }
     for (const c of Object.values(cast ?? {}) as (CastArrays | undefined)[]) if (c) bufs.push(c.position.buffer as ArrayBuffer, c.index.buffer as ArrayBuffer);
-    const msg: HeroResult = { ok: true, kind: job.kind, id, detail: job.kind === 'hero' && job.detail, arrays, far, mile, cast, stats: { tris, ms: Math.round(performance.now() - t0), oy } };
+    const msg: HeroResult = { ok: true, kind: job.kind, id, part: job.kind === 'hero' ? job.part : undefined, detail: job.kind === 'hero' && job.detail, arrays, far, mile, cast, stats: { tris, ms: Math.round(performance.now() - t0), oy } };
     (self as unknown as Worker).postMessage(msg, bufs);
   } catch (e) {
-    (self as unknown as Worker).postMessage({ ok: false, kind: job.kind, id, detail: job.kind === 'hero' && job.detail, error: String(e) } satisfies HeroResult);
+    (self as unknown as Worker).postMessage({ ok: false, kind: job.kind, id, detail: job.kind === 'hero' && job.detail, part: job.kind === 'hero' ? job.part : undefined, error: String(e) } satisfies HeroResult);
   }
 };

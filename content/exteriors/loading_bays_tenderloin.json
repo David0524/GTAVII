@@ -13,17 +13,6 @@
    "load": "cartons"
   },
   {
-   "id": "bay_tl_grand_1_6",
-   "gameId": 3743,
-   "x": -201.61,
-   "z": -656.57,
-   "yaw": 0.0057,
-   "width": 1.6,
-   "floor": 0,
-   "building": "1232 Broadway",
-   "load": "cartons"
-  },
-  {
    "id": "bay_tl_breslin_0_17",
    "gameId": 3348,
    "x": -158.47,
@@ -113,18 +102,6 @@
    "width": 3.18,
    "floor": 0,
    "building": "131 WEST 28 STREET",
-   "load": "flowers",
-   "freight": true
-  },
-  {
-   "id": "bay_tl3967_0_0_f3",
-   "gameId": 3967,
-   "x": -454.03,
-   "z": -445.33,
-   "yaw": -3.1409,
-   "width": 3.03,
-   "floor": 0,
-   "building": "",
    "load": "flowers",
    "freight": true
   },
@@ -365,30 +342,6 @@
    "width": 2.94,
    "floor": 0,
    "building": "7 WEST 30 STREET",
-   "load": "cartons",
-   "freight": true
-  },
-  {
-   "id": "bay_tl3499_0_0_f9",
-   "gameId": 3499,
-   "x": -313.56,
-   "z": -579.04,
-   "yaw": 0.0026,
-   "width": 3.12,
-   "floor": 0,
-   "building": "",
-   "load": "cartons",
-   "freight": true
-  },
-  {
-   "id": "bay_tl4099_0_0_f7",
-   "gameId": 4099,
-   "x": -108.26,
-   "z": -579.05,
-   "yaw": 0,
-   "width": 3.1,
-   "floor": 0,
-   "building": "",
    "load": "cartons",
    "freight": true
   },

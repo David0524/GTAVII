@@ -26,6 +26,7 @@ import { hyp, projectOnPoly, sampleAt } from './geom';
 import { LinkKind, Turn, WalkKind } from './laneFormat';
 import type { VehicleClass } from '../shared/traffic';
 import { agentRunAt, agentWalk, dashClear, despawnPed, setPedGoal, spawnPedNear } from './peds';
+import { offLimits } from './simBounds';
 import { despawnVehicle, honk, makeVehicle } from './traffic';
 import { vehDensity } from './state';
 import { chaseCanTurn, chaseFollow, chaseTurn, endChase, startChase, type ChaseLevel } from './chasedrive';
@@ -488,6 +489,7 @@ function search(S: SimCore, p: Ped, max: number, banned: Map<number, number> | n
   while (heapN.length) {
     const u = pop(); if (done[u]) continue; done[u] = 1;
     const c = cost[u]; if (c > max) break;
+    if (offLimits(g.walkNodes[u].x, g.walkNodes[u].z)) continue; // (Times Square beyond 43rd: the player can't follow)
     if (ok && !ok(u, c)) continue;
     order.push(u);
     if (stop && stop(u)) break;

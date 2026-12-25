@@ -19,6 +19,7 @@ import { shopRoomNode } from '../../interiors/windowRooms';
 import type { ExtMat } from './materials';
 import { additiveLight } from '../../render/additive';
 import { wetU } from '../../render/wetness';
+import { IN_LIGHT, lampFace, standLight } from '../streets/standLight';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type N = any;
@@ -141,12 +142,12 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     // by day the plate glass mostly mirrors the street (the facades across, the pavement): a shop seen from outside in
     // daylight is a dim room behind a reflection, not a lit white box. Night: only the Fresnel sky.
     const day: N = float(1).sub(ctx.lightsOn);
-    const M = !ctx.simpleGlass && urlFlag('glasstrace') !== '0' ? mirror(uv().y.add(0.55), floor(fract(vc.r.mul(2)).mul(500)).mul(2).add(step(0, uv().x))) : null, reflD: N = M ? M.rgb : vec3(0.09, 0.09, 0.095);
+    const M = !ctx.simpleGlass && urlFlag('glasstrace') !== '0' ? mirror(uv().y.add(0.55), floor(fract(vc.r.mul(2)).mul(500)).mul(2).add(step(0, uv().x))) : null, reflD: N = M ? M.rgb : vec3(0.09, 0.09, 0.095).mul(dayLevel); // (Low's gray too: unscaled it was white fog in every shop window under cloud)
     // a grimy film: vertical run-down streaks and broad blotches
     const along2: N = positionWorld.x.add(positionWorld.z);
     const dirt: N = sin(along2.mul(23).add(sin(along2.mul(7.3)).mul(3))).mul(0.5).add(0.5).mul(0.03).add(sin(along2.mul(2.1).add(positionWorld.y.mul(1.7))).mul(0.02)).add(0.04);
     // day: the street dominates and the room shows where the reflection is dark; night: the lit room, a faint sheen
-    const near: N = mix(sky, reflD.add(vec3(0.1, 0.095, 0.09).mul(dirt)), day);
+    const near: N = mix(sky, reflD.add(vec3(0.1, 0.095, 0.09).mul(dirt).mul(dayLevel)), day);
     room.emissiveNode = mix(near, room.emissiveNode, far);
     room.opacityNode = mix(clamp(dirt.add(M ? M.amount : F.mul(0.85).add(mix(float(0.03), float(0.2), day))), 0, 1).mul(float(1).sub(way)), float(1), far);
     return room;
@@ -463,6 +464,15 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     return hm;
   }
   if (def.kind === 'lettering' && maps) {
+    if (/wallads/.test(def.png ?? '')) { // paint and paper on a wall (wallArt.ts): uv is the wall's own meters, vertex red and green the place on the sheet, blue 0 for paint, 1 and more for a poster
+      const pm = new THREE.MeshStandardNodeMaterial({ transparent: true, depthWrite: false, side: THREE.FrontSide }); pm.polygonOffset = true; pm.polygonOffsetFactor = -2; pm.polygonOffsetUnits = -2;
+      const a: N = texture(maps.albedo, vc.xy), paint: N = step(vc.z, 0.5), q: N = uv().div(vec2(0.215, 0.0725)), row: N = floor(q.y), bx: N = q.x.add(row.mul(0.5)), cy: N = fract(q.y).sub(0.5), cx: N = fract(bx).sub(0.5);
+      // the sooty brick's own courses under the paint: joints that lost it, a tone for every brick, the edges' relief; gone where a course is under two pixels
+      const near: N = smoothstep(0.55, 0.2, fwidthSafe(T, q.y)).mul(paint), joint: N = max(smoothstep(0.38, 0.46, abs(cy)), smoothstep(0.455, 0.485, abs(cx))).mul(near), tone: N = fract(sin(row.mul(12.99).add(floor(bx).mul(78.23))).mul(4375.85));
+      const lost: N = step(0.93, tone).mul(near).mul(0.6);
+      pm.colorNode = a.rgb.mul(mix(float(1), tone.mul(0.22).add(0.89), near)).mul(joint.mul(-0.5).add(1)); pm.opacityNode = a.a.mul(joint.mul(-0.45).add(1)).mul(lost.mul(-1).add(1));
+      pm.normalNode = T.transformNormalToView(normalize(T.normalLocal.add(vec3(0, T.sign(cy).mul(joint).mul(0.45), 0)))); pm.metalnessNode = float(0); pm.roughnessNode = float(0.9); pm.emissiveNode = pm.colorNode.mul(ctx.lampE); return pm;
+    }
     const t: N = texture(maps.albedo, uv());
     const lm = new THREE.MeshStandardNodeMaterial({ transparent: true, depthWrite: false, side: THREE.FrontSide });
     lm.polygonOffset = true; lm.polygonOffsetFactor = -2; lm.polygonOffsetUnits = -2;
@@ -529,6 +539,9 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const alb: N = mix(vc.mul(crk.mul(0.35).add(0.8)), vec3(0.16, 0.15, 0.13), dust);
     bm.colorNode = alb; bm.roughnessNode = mix(float(0.18), float(0.5), crk).add(dust); bm.metalnessNode = float(0);
     bm.emissiveNode = alb.mul(ctx.lampE);
+    // the skin crumples between what pushes from inside: ridges at a hand's width and a finger's
+    const s1: N = sin(p.yzx.mul(2.1).add(sin(p.zxy.mul(1.7)).mul(2.4))), s2: N = sin(p.zxy.mul(5.3).add(sin(p.yzx.mul(3.9)).mul(2.1)));
+    bm.normalNode = normalize(T.normalView.add(T.cameraViewMatrix.transformDirection(s1.mul(0.3).add(s2.mul(0.2)).add(vec3(0.0001, 0, 0))).mul(s1.length().mul(0.3).add(s2.length().mul(0.12)))));
     return bm;
   }
   if (def.kind === 'pavespill') {
@@ -645,9 +658,14 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
   if (def.png && maps && !maps.normal) {
     // a plain printed atlas (papers, magazines): uv chosen per face by the builder, vertex colour = grime
     const pm2 = new THREE.MeshStandardNodeMaterial({ side });
-    const t: N = texture(maps.albedo, uv()).rgb;
-    pm2.colorNode = t.mul(vc); pm2.roughnessNode = K(def.roughness ?? 0.85); pm2.metalnessNode = float(0);
-    pm2.emissiveNode = t.mul(vc).mul(ctx.lampE);
+    const inLight: N = def.standLamp ? step(IN_LIGHT / 2, uv().x) : float(0), at: N = def.standLamp ? vec2(uv().x.sub(inLight.mul(IN_LIGHT)), uv().y) : uv(), t: N = texture(maps.albedo, at).rgb;
+    // what hangs on a stand has red 1 and says in green how far the sun has bleached it: reds and yellows go first, blue holds out
+    const hung: N = def.standLamp ? step(0.95, vc.r) : float(0), gone: N = hung.mul(float(1).sub(vc.g)), ink: N = mix(t, vec3(dot(t, vec3(0.3, 0.55, 0.15))).mul(vec3(0.62, 0.72, 0.8)).add(vec3(0.17, 0.2, 0.22)), gone);
+    const seen: N = ink.mul(mix(vc, vec3(1), hung)); pm2.colorNode = seen; pm2.roughnessNode = K(def.roughness ?? 0.85); pm2.metalnessNode = float(0);
+    if (def.standLamp) { // the lamp's own face is a cell of the atlas; pages at full white, or marked by their uv, are in its light
+      const on: N = max(hung, inLight), min: N = ctx.minutes ?? uniform(720), face: N = step(0.94, at.x).mul(step(0.5, at.y)).mul(step(at.y, 0.5625));
+      pm2.emissiveNode = seen.mul(ctx.lampE.add(standLight(min, ctx.lightsOn).mul(on).mul(float(1).sub(face)))).add(lampFace(min, ctx.lightsOn).mul(face).mul(hung));
+    } else pm2.emissiveNode = t.mul(vc).mul(ctx.lampE);
     return pm2;
   }
 
@@ -814,5 +832,6 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
   const alb: N = K3(def.color ?? [0.5, 0.5, 0.5]);
   m.colorNode = alb.mul(vc); m.roughnessNode = K(def.roughness ?? 0.6); m.metalnessNode = K(def.metalness ?? 0);
   m.emissiveNode = alb.mul(ctx.lampE);
+  if (def.standLamp) m.emissiveNode = (m.emissiveNode as N).add(alb.mul(vc).mul(standLight(ctx.minutes ?? uniform(720), ctx.lightsOn)).mul(step(IN_LIGHT / 2, uv().x)));
   return m;
 }

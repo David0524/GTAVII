@@ -20,6 +20,7 @@ import {
 } from 'three/tsl';
 import { skyK } from './flash';
 import { offscreenGlow } from './streetGlow';
+import { lampUniforms } from './lampLight';
 import { rippleSlope, waterFresnel, wetU } from './wetness';
 
 const STEPS = 24, REFINE = 4, TAPS = 9;
@@ -81,7 +82,7 @@ export class WetReflectionNode extends Base {
           rip.assign(rippleSlope(W.xz, wetU.time, wetU.rain).mul(sharpOf(m)).mul(smoothstep(30, 8, dist)));
         });
         // no road is flat: a slow roll that bends the picture (standing water levels it), and small waves
-        const roll: any = (mx_noise_vec3 as any)(vec3(W.x.mul(0.8), W.z.mul(0.8), 4.2)).xy.mul(0.008).add((mx_noise_vec3 as any)(vec3(W.x.mul(6), W.z.mul(6), 1.7)).xy.mul(0.012).mul(smoothstep(35, 6, dist)).mul(sharpOf(m))); // (standing water only: on a thin film these 17 cm lumps broke a lamp's streak into specks)
+        const roll: any = (mx_noise_vec3 as any)(vec3(W.x.mul(0.8), W.z.mul(0.8), 4.2)).xy.mul(0.014).add((mx_noise_vec3 as any)(vec3(W.x.mul(0.23), W.z.mul(0.23), 7.7)).xy.mul(0.016)).add((mx_noise_vec3 as any)(vec3(W.x.mul(6), W.z.mul(6), 1.7)).xy.mul(0.012).mul(smoothstep(35, 6, dist)).mul(sharpOf(m))); // (standing water only: on a thin film these 17 cm lumps broke a lamp's streak into specks)
         rip.addAssign(roll.mul(float(1).sub(sharpOf(m).mul(0.55))));
         const N: any = normalize(view.mul(vec4(rip.x, 1, rip.y, 0)).xyz), V: any = P.div(dist);
         const R: any = reflect(V, N).toVar();
@@ -128,6 +129,9 @@ export class WetReflectionNode extends Base {
           c.assign(select(behind, c, mix(c, vec3(wetU.sky as any).mul(0.1), g.a))); // a wall there, not sky
           c.assign(max(c, g.rgb));
         });
+        // a lit shop is some 100 cd/m2 and the wet sidewalk before it about 1; the picture holds them at a few to one, so the
+        // mirror gives back what is missing there (not to lamps and neon, which are drawn as bright as they are)
+        const lc: any = dot(c, vec3(0.2126, 0.7152, 0.0722)); c.mulAssign(smoothstep(0.04, 0.25, lc).mul(smoothstep(2, 0.8, lc)).mul(hit).mul(lampUniforms.on).mul(2).add(1));
         out.assign(vec4(min(c, vec3(12)), 1));
       });
       return out;
@@ -149,7 +153,7 @@ export class WetReflectionNode extends Base {
           const sharp: any = sharpOf(m).mul(mix(float(1), float(0.4), smoothstep(0, 0.4, wetU.rain))).toVar(), rough: any = mix(float(0.42), float(0.03), sharp);
           // wide taps read a coarser mip instead of dithering: small bright signs smear smoothly, with no pattern
           // (far standing water is never flat: its mirror softens and weakens towards the grazing angle)
-          const graze: any = smoothstep(0.24, 0.05, dir.y.negate()).toVar(), reach: any = mix(float(0.16), mix(float(0.0015), float(0.035), graze), sharp), side: any = dir.y.mul(dir.y).mul(0.8), lod: any = mix(side.mul(8).min(1).add(2.6), graze.mul(1.8), sharp.sqrt()); // (looking down the taps spread sideways: coarser there, or a lamp is a heap of blobs)
+          const graze: any = smoothstep(0.24, 0.05, dir.y.negate()).toVar(), reach: any = mix(mix(float(0.1), float(0.16), lampUniforms.on), mix(float(0.0015), float(0.035), graze), sharp), side: any = dir.y.mul(dir.y).mul(0.8), lod: any = mix(side.mul(8).min(1).add(mix(float(2.1), float(2.6), lampUniforms.on)), graze.mul(1.8), sharp.sqrt()); // (looking down the taps spread sideways: coarser there, or a lamp is a heap of blobs)
           // looking down the smear is round, along the street it is a thin vertical streak
           const wide: any = clamp(side, 0.07, 0.9);
           const sum: any = vec4(0).toVar();
@@ -163,7 +167,9 @@ export class WetReflectionNode extends Base {
           }
           const raw: any = sum.rgb.div(max(sum.a, 1e-3)).toVar(), L: any = dot(raw, vec3(0.2126, 0.7152, 0.0722));
           // next to the film's smear a mirror of the sky round the sun is a white cut-out: its brightest part is held down
-          const refl: any = raw.mul(mix(float(1), float(1).div(L.mul(0.3).add(1)), sharp)), F: any = waterFresnel(dir.y.negate(), rough).mul(coverOf(m)).mul(smoothstep(0, 0.05, sum.a)).mul(mix(float(1), float(0.55), sharp.mul(graze)));
+          const refl: any = raw.mul(mix(float(1), float(1).div(L.mul(0.3).add(1)), sharp)), F: any = waterFresnel(dir.y.negate(), rough).mul(coverOf(m)).mul(smoothstep(0, 0.05, sum.a)).mul(mix(float(1), float(0.55), sharp.mul(graze)))
+            // looked at from above, the grit stands out of a thin film and only specks of it mirror: the sky's band ends a few metres before the feet. Standing water keeps it
+            .mul(mix(float(1).sub(smoothstep(0.07, 0.34, dir.y.negate()).mul(mix(float(0.78), float(0.35), lampUniforms.on))), float(1), sharp));
           c.assign(mix(c, refl, F));
         });
       });

@@ -1,5 +1,6 @@
 /** Street boards in the running game (High by default). Waits run on a tiny picture; each shot is then taken at full size.
  *    npx tsx tools/streets/shots.ts <dist> <out> view@HH:MM@weather,... [--gpu] [--tier=high] [--size=1280x720] [--q=extra&params]
+ *  A start at the opening's own hour (20:28) lets the opening scene run, and its camera takes every later view: put such a view last, or alone.
  *  --look='look=hdr&gi=1' takes the light the build itself sets (integration's builds since 24 Dec).
  *  --gpu = WebGPU, each frame waiting for earlier GPU work (wgpuProbe.js); default WebGL2.
  *  <out>/<name>.json holds draws, triangles, buffer and texture counts and draws by object name for that picture. */

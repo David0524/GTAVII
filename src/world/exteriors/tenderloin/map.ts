@@ -1,7 +1,7 @@
 /** The switch between the two maps. Engine 9.4.6 (cccf36c3f) puts the researched houses of 1974 into the city data: 8 of our buildings are gone there, 9 are new, many have another outline or height.
  *  Turn it on in the same commit that brings that map in: with one of the two alone, fronts stand on houses that aren't there. When the map is in for good, fold map946.ts into fronts.ts, rows.ts and
  *  returns.ts and delete both files. */
-export const MAP_946 = false;
+export const MAP_946 = true;
 import { TENDERLOIN_FRONTS as F } from './fronts';
 import { TENDERLOIN_ROWS as R } from './rows';
 import { RETURNS as E } from './returns';

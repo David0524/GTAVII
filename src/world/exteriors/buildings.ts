@@ -6,6 +6,9 @@
 import { facesFromRing, type BuildingSpec } from './facade';
 import { ROW_FRONTS } from './rowFronts';
 import { FOOTBRIDGE } from './footbridge';
+import { flatironRoof } from './crown';
+import { NEXT_DOOR, RECORDED } from './recorded';
+import { NYL_MASSES } from './newYorkLife';
 import { MET_NORTH } from './metlife';
 import { AREA_BUILDINGS, AREA_GROUPS } from './areas';
 import { ENAMEL, rowSpec, type RowPrev } from './rowKit';
@@ -54,45 +57,41 @@ const FLAT_NOSE: [number, number][] = (() => {
   return [[-3.95, -10.0], ...arc, [2.54, -10.0]];
 })();
 const FLAT_TOWER = [...FLAT_RAW.slice(16, 44), ...FLAT_NOSE].reverse() as [number, number][];
-/** the 1905 penthouse: the tower ring pulled toward its centroid (~1.6 m in on the long fronts), on the roof */
-const FLAT_PH = (() => {
-  const c = FLAT_TOWER.reduce((a, p) => [a[0] + p[0] / FLAT_TOWER.length, a[1] + p[1] / FLAT_TOWER.length], [0, 0]);
-  return FLAT_TOWER.map(([x, z]) => [+(c[0] + (x - c[0]) * 0.8).toFixed(3), +(c[1] + (z - c[1]) * 0.86).toFixed(3)] as [number, number]);
-})();
+/** the 1905 penthouse: low studios well behind the balustrade, ending 19 m short of the prow */
+const FLAT_PH: [number, number][] = [[4.6, 4], [-0.2, 4], [-0.2, 41], [20, 41]];
 const FLAT_CC = FLAT_RAW.slice(0, 17).reverse() as [number, number][];
 
-/** Flatiron Building, 175 Fifth Ave (D. H. Burnham & Co., 1902): rusticated limestone base (ground + 3), a buff glazed
- *  terracotta shaft with shallow oriel bays, an arcaded capital and attic under a deep terracotta cornice. The 1905
- *  penthouse is not modelled yet (the roof stops at the cornice, ~82 m; LiDAR 91.5 m). */
+/** Flatiron Building, 175 Fifth Ave (D. H. Burnham & Co., 1902), after the Park Service's two photographs of 1979 (docs/research 851): nine wide bays on each long
+ *  side; a banded limestone base of four storeys, wide triple windows in the second and third; twelve storeys of pairs in banded stone, three canted oriels over
+ *  eight of them; the last with round heads; then a rich band, giant arches two storeys high between decorated piers, an attic, and a cornice 1.9 m deep with a
+ *  balustrade. The shops keep their own narrower bays: interiors' rooms stand on them. */
+const TC = 'terracotta_buff' as const, LS = 'limestone' as const;
 HERO_BUILDINGS.flatiron = {
   id: 'flatiron', name: 'Flatiron Building', address: '175 Fifth Avenue', gameId: 436,
-  tint: { limestone: [0.8, 0.83, 0.88] }, // the base a step darker and cooler than the glazed shaft: rough stone holds more soot
-  bbox: [-4.6, 25.5, -17.0, 46.3],
+  tint: { limestone: [0.95, 0.96, 0.97] },
+  bbox: [-4.6, 25.5, -17.0, 46.3], use: 'office',
   floors: [
-    { kind: 'shop', h: 5.2, courseAbove: 0.3, mat: 'limestone' },
-    { kind: 'paired', h: 4.1, mat: 'limestone', w: 0.95, sill: 0.8, head: 3.3 },
-    { kind: 'paired', h: 4.1, mat: 'limestone', w: 0.95, sill: 0.8, head: 3.3 },
-    { kind: 'paired', h: 4.1, mat: 'limestone', w: 0.95, sill: 0.8, head: 3.3, courseAbove: 0.45, trim: 'limestone' },
-    // banding: a thin sill moulding every storey, a heavy belt course every third
-    ...Array.from({ length: 12 }, (_, i) => ({ kind: 'paired' as const, h: 3.85, mat: 'terracotta_buff' as const, surround: false, oriel: true, w: 0.95, sill: 0.75, head: 3.1, courseAbove: i % 3 === 2 ? 0.42 : 0.12, trim: 'terracotta_buff' as const })),
-    { kind: 'arched', h: 4.0, mat: 'terracotta_buff', surround: false, w: 1.3, sill: 0.7, head: 3.5, courseAbove: 0.3, trim: 'terracotta_buff' },
-    { kind: 'arched', h: 4.0, mat: 'terracotta_buff', surround: false, w: 1.3, sill: 0.7, head: 3.5 },
-    { kind: 'arched', h: 4.0, mat: 'terracotta_buff', surround: false, w: 1.3, sill: 0.7, head: 3.5, courseAbove: 0.35, trim: 'terracotta_buff' },
-    { kind: 'single', h: 3.4, mat: 'terracotta_buff', surround: false, w: 0.8, sill: 0.8, head: 2.6 },
+    { kind: 'shop', h: 5.2, courseAbove: 0.3, mat: LS },
+    ...[0, 1].map((i) => ({ kind: 'triple' as const, h: 4.3, mat: LS, surround: false, w: 1.35, sill: 0.75, head: 3.5, trim: LS, courseAbove: i ? 0.4 : 0.22 })),
+    { kind: 'paired', h: 3.9, mat: TC, surround: false, w: 1.65, sill: 0.75, head: 3.1, courseAbove: 0.5, trim: TC },
+    ...Array.from({ length: 11 }, (_, i) => ({ kind: 'paired' as const, h: 3.72, mat: LS, surround: false, oriel: i > 1 && i < 10, w: 1.65, sill: 0.7, head: 3.0, courseAbove: i === 1 ? 0.34 : 0.12, trim: LS })),
+    { kind: 'paired', arch: true, h: 3.9, mat: LS, surround: false, w: 1.55, sill: 0.6, head: 3.4, courseAbove: 0.3, trim: TC },
+    { kind: 'paired', h: 3.6, mat: TC, surround: false, w: 1.5, sill: 0.65, head: 2.65, courseAbove: 0.5, trim: TC },
+    { kind: 'arched', giant: true, h: 7.4, mat: TC, surround: false, w: 3.3, sill: 0.35, head: 6.85, courseAbove: 0.35, trim: TC },
+    { kind: 'paired', h: 2.7, mat: TC, surround: false, w: 1.05, sill: 0.7, head: 2.0, trim: TC },
   ],
-  cornice: { h: 2.6, proj: 1.3, frieze: 'terracotta_buff', corbel: 'terracotta_buff', cap: 'terracotta_buff' },
-  roofH: 81.7, reveal: 0.3, orielDepth: 0.85,
-  piers: { fromFloor: 4, toFloor: 15, mat: 'terracotta_buff', w: 0.42, proj: 0.14 },
+  cornice: { h: 4.0, proj: 1.9, frieze: TC, corbel: TC, cap: TC, deep: { pitch: 1.2, rail: 1.5, bay: 5.8 } },
+  roofH: 80.2, reveal: 0.3, orielDepth: 0.75, orielCant: 1.05,
   roof: FLAT_TOWER,
-  faces: facesFromRing(FLAT_TOWER, { minStreet: 3, bay: 3.6, margin: 0.6, oriels: (len) => (len > 30 ? Array.from({ length: 20 }, (_, i) => i).filter((i) => i % 3 === 1) : []) }),
+  faces: facesFromRing(FLAT_TOWER, { minStreet: 3, bay: 5.9, shopBay: 3.6, margin: 0.6, oriels: (len) => (len > 30 ? [1, 4, 7] : []) }),
 };
 /** The 1905 penthouse (22nd storey), set back on the roof. */
 HERO_BUILDINGS.flatiron_ph = {
   id: 'flatiron_ph', name: 'Flatiron penthouse', address: '175 Fifth Avenue (roof)', gameId: 436,
-  bbox: [-4.6, 25.5, -17.0, 46.3], base: 81.7,
-  floors: [{ kind: 'single', h: 4.4, mat: 'terracotta_buff', surround: false, w: 0.9, sill: 0.9, head: 3.4 }],
-  cornice: { h: 0.9, proj: 0.35, frieze: 'terracotta_buff', corbel: 'terracotta_buff', cap: 'terracotta_buff' },
-  roofH: 5.3, reveal: 0.18, roof: FLAT_PH,
+  bbox: [-4.6, 25.5, -17.0, 46.3], base: 80.2,
+  floors: [{ kind: 'single', h: 3.5, mat: 'terracotta_buff', surround: false, w: 1.3, sill: 0.9, head: 2.8 }],
+  cornice: { h: 0.45, proj: 0.15, frieze: 'terracotta_buff', corbel: 'terracotta_buff', cap: 'terracotta_buff' },
+  roofH: 3.95, reveal: 0.18, roof: FLAT_PH, onRoof: (k, oy, lod, shadow) => flatironRoof(k, oy, 3.95, lod, shadow),
   faces: facesFromRing(FLAT_PH, { minStreet: 3, bay: 3.2, margin: 0.6 }),
 };
 /** Fifth Avenue Building (by 1974 the International Toy Center), 200 Fifth Ave, Maynicke & Franke, 1909. Only the
@@ -185,12 +184,16 @@ export const ROWS: Record<string, number[]> = {
   bways: [1359, 2356], // Broadway below 22nd
   w23w: [2395, 3905], // W 23rd toward Sixth
   fifthn: [2034, 1659, 3468, 3304, 1260], // Fifth Ave and Broadway above 25th
-  e26: [3990, 2789, 3410, 36], // the north side of the square
+  e26: [3990, 2789, 3410, 245, 36], // the north side of the square
   mad: [3687, 2870], // Madison Ave
+  // the player's first walk
+  bwaywalk: [2049, 3601, 3760, 2240], // Broadway west side, W 26th to W 27th
+  walk26: [1577], fifth224: [617],
+  bway21: [901, 2993, 1494], // Broadway west side below 22nd
 };
 for (const ids of Object.values(ROWS)) {
   let prev: RowPrev | undefined;
-  for (const id of ids) { const f = ROW_FRONTS.find((q) => q.id === id); if (!f) continue; /* (a house the map no longer has) */ const r = rowSpec(f, prev); prev = r; HERO_BUILDINGS[r.spec.id] = r.spec; }
+  for (const id of ids) { const f = ROW_FRONTS.find((q) => q.id === id); if (!f) continue; /* (a house the map no longer has) */ const r = rowSpec(f, prev); prev = r; HERO_BUILDINGS[r.spec.id] = RECORDED[id]?.(r.spec) ?? r.spec; if (NEXT_DOOR[id]) HERO_BUILDINGS[`row${id}b`] = NEXT_DOOR[id](r.spec); }
 }
 
 // every shop of the big corner buildings paints its own front (they all shared one dark green, with the same chips)
@@ -205,7 +208,7 @@ const rect = (x0: number, x1: number, z0: number, z1: number): [number, number][
 const landmark = (id: string, name: string, address: string, gameId: number, b: [number, number, number, number], mass: BuildingSpec['mass']) => {
   HERO_BUILDINGS[id] = { id, name, address, gameId, bbox: b, floors: [{ kind: 'single', h: 0.1 }], cornice: { h: 0, proj: 0 }, roofH: Math.max(...mass!.masses.map((m) => m.h)), reveal: 0, faces: [], roof: rect(...b), mass };
 };
-landmark('metnorth', 'Megapolitan Life, north building', '11 Madison Avenue', 4693, [148.5, 277, -184.6, -125.2], { storey: 3.9, bay: 3.3, seed: 11, masses: MET_NORTH.map(([h, ring]) => ({ h, ring, kind: 'deco' })) });
+landmark('metnorth', 'Megapolitan Life, north building', '11 Madison Avenue', 4693, [148.5, 277, -184.6, -125.2], { storey: 3.9, bay: 3.3, seed: 11, crest: true, masses: MET_NORTH.map(([h, ring]) => ({ h, ring, kind: 'deco' })) });
 landmark('metsouth', 'Megapolitan Life Tower and south building', '1 Madison Avenue', 4211, [148.7, 278.3, -106.8, -46.4], { storey: 3.26, bay: 3.5, seed: 5, masses: [
   // the south block of the 1950s: 14 storeys, 45.7 m, plain steps over the 10th, 11th and 13th (research 853 and the photographs of 1976). How far the steps stand
   // back from Madison Avenue and 23rd Street is read off the photograph, the top one's outline is the map's
@@ -216,6 +219,7 @@ landmark('metsouth', 'Megapolitan Life Tower and south building', '1 Madison Ave
   { h: 51.2, kind: 'box', ring: [[166, -60.5], [258, -60.5], [258, -80], [166, -80]] },
   { h: 142, kind: 'campanile', storey: 3.75, bay: 2.65, ring: [[174.5, -106.6], [174.7, -84.1], [149, -83.9], [148.8, -106.4]] },
 ] });
+landmark('nylife', 'New York Life Building', '51 Madison Avenue', 4143, [149.5, 275.7, -342, -282.2], { storey: 3.72, bay: 2.68, seed: 51, masses: NYL_MASSES });
 landmark('mad41', '41 Madison Avenue', '41 Madison Avenue', 4223, [154.3, 211.1, -252.7, -233.5], { storey: 4.1, bay: 1.55, seed: 41, masses: [{ h: 170, kind: 'curtain', ring: [[154.6, -252.4], [210.8, -252.5], [210.9, -233.7], [154.6, -233.6]] }, { h: 176, kind: 'curtain', ring: [[166, -249.5], [198, -249.5], [198, -236.5], [166, -236.5]] }] });
 
 /** the other areas' fronts (areas.ts): their own data files, in the same lists */
@@ -223,8 +227,8 @@ Object.assign(HERO_BUILDINGS, AREA_BUILDINGS);
 
 /** Buildings installed together (one shell collapse, one base height). The prow shop (FLAT_CC) waits for its own
  *  footprint pass: with the nose override the tower now covers the lot's tip. */
-export const HERO_GROUPS: Record<string, string[]> = { wu186: ['wu186'], flatiron: ['flatiron', 'flatiron_ph'], f200: ['f200'], b1107: ['b1107', 'bridge24'], w23_669: ['w23_669'], lot2814: ['lot2814'], metnorth: ['metnorth'], metsouth: ['metsouth'], mad41: ['mad41'], ...Object.fromEntries(Object.entries(ROWS).map(([k, ids]) => [k, ids.filter((id) => HERO_BUILDINGS[`row${id}`]).map((id) => `row${id}`)])), ...AREA_GROUPS };
+export const HERO_GROUPS: Record<string, string[]> = { wu186: ['wu186'], flatiron: ['flatiron', 'flatiron_ph'], f200: ['f200'], b1107: ['b1107', 'bridge24'], w23_669: ['w23_669'], lot2814: ['lot2814'], metnorth: ['metnorth'], metsouth: ['metsouth'], mad41: ['mad41'], nylife: ['nylife'], ...Object.fromEntries(Object.entries(ROWS).map(([k, ids]) => [k, ids.filter((id) => HERO_BUILDINGS[`row${id}`]).flatMap((id) => (NEXT_DOOR[id] ? [`row${id}`, `row${id}b`] : [`row${id}`]))])), ...AREA_GROUPS };
 void FLAT_CC;
 
 /** LiDAR shell height (m above the road) of each replaced building, to find its base from the streamed shell. */
-export const SHELL_HEIGHT: Record<string, number> = { wu186: 31.1, flatiron: 91.5, f200: 62, b1107: 68, w23_669: 21, lot2814: 15.2, metnorth: 60, metsouth: 150, mad41: 176, ...Object.fromEntries(ROW_FRONTS.map((f) => [`row${f.id}`, f.h])) }; // f200: the 4916 rooftop part (61–62 m) shares the Fifth Ave wall plane
+export const SHELL_HEIGHT: Record<string, number> = { wu186: 31.1, flatiron: 91.5, f200: 62, b1107: 68, w23_669: 21, lot2814: 15.2, metnorth: 60, metsouth: 150, mad41: 176, nylife: 188, ...Object.fromEntries(ROW_FRONTS.map((f) => [`row${f.id}`, f.h])) }; // f200: the 4916 rooftop part (61–62 m) shares the Fifth Ave wall plane
