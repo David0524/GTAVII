@@ -13,7 +13,9 @@ import { generateOutfit } from '../../../src/characters/wardrobe/outfit';
 import { NPC_MH_HAIR, loadMhHair, mhHairFor } from '../../../src/characters/build/hairMap';
 import { loadHairAtlas } from '../../../src/characters/hair/material';
 import { kitFor } from '../../../src/characters/wardrobe/kits';
-import { tintFor } from '../../../src/characters/heads/rocketbox';
+import { SHELL_STYLES, tintFor } from '../../../src/characters/heads/rocketbox';
+import { cutFor } from '../../../src/characters/face/cuts';
+import { YOUNG_HEADS } from '../../../src/characters/body/adult';
 
 const renderer = new THREE.WebGPURenderer({ antialias: false, alpha: true, forceWebGL: true });
 await renderer.init(); renderer.toneMapping = THREE.NoToneMapping;
@@ -27,7 +29,9 @@ export const DIRS: [string, number][] = [['front', 0], ['right', Math.PI / 2], [
 
 async function build(seed: number, archetype: string, paint?: [string, string]) {
   const app = generateAppearance(seed), o = generateOutfit(seed ^ 0x5bd1e995, { sex: app.sex, age: app.age, archetype });
-  const id = factory.heads?.pick(app, new Set()) ?? null, head = id ? await factory.heads.load(id) : null;
+  // (a common head is only offered once the cut that goes on it is here)
+  if (!SHELL_STYLES.has(app.hair.style) && cutFor('', app)) for (let k = 0; k < 300 && !factory.heads?.cutReady?.(app); k++) await new Promise((r) => setTimeout(r, 50));
+  const id = factory.heads?.pick(app, new Set(YOUNG_HEADS)) ?? null, head = id ? await factory.heads.load(id) : null;
   const hid = !head && NPC_MH_HAIR ? mhHairFor(app.hair.style, app.sex < 0.5, !!o.glasses) : null; if (hid) await loadMhHair(hid);
   const g = new THREE.Group(); scene.add(g);
   // the garment the near ring puts on this person (buildWorker.ts), at full detail: without it the bake wore our generated pieces, another cut
@@ -187,7 +191,7 @@ async function lum(hp: THREE.Vector3, H: number) {
     for (let t = 0; t < I.length; t += 3) { const n = ranges.findIndex((r) => all[t] >= r.v0 && all[t] < r.v1) + 1, on = whole || n === c; I[t] = all[t]; I[t + 1] = all[on ? t + 1 : t]; I[t + 2] = all[on ? t + 2 : t]; } ix.needsUpdate = true;
     for (const [o, v] of seenM) o.visible = v && (!c || o === body);
   };
-  const t0 = performance.now(), views = [...viewsFor(H, hp), ...heldViews(soup)], lit = Q.has('softbake') || Q.has('evenbake') ? () => {} : unlit(ch.object), { c, c2, im } = await atlas(views, ch.object, show), cloth = o.uniform || Q.has('nocloth') ? null : await clothMask(seed, archetype, views, ch.object), t1 = performance.now(), low = await lowMesh(soup, views, AW, AH, { head: 700, body: 1500, held: 160, hull: [20, 14] }), t2 = performance.now();
+  const t0 = performance.now(), views = [...viewsFor(H, hp), ...heldViews(soup)], lit = Q.has('softbake') || Q.has('evenbake') ? () => {} : unlit(ch.object), { c, c2, im } = await atlas(views, ch.object, show), cloth = o.uniform || Q.has('nocloth') ? null : await clothMask(seed, archetype, views, ch.object), t1 = performance.now(), low = await lowMesh(soup, views, AW, AH, { head: 900, body: 1500, held: 160, hull: [20, 14] }), t2 = performance.now();
   // the body pictures' alpha: the cloth (nothing there is ever cut out; the head pictures' is the hair)
   for (const v of views) if (!v.head) for (let y = 0; y < v.rect[3]; y++) for (let x = 0; x < v.rect[2]; x++) { const q = ((v.rect[1] + y) * AW + v.rect[0] + x) * 4; im.data[q + 3] = cloth && !v.carry ? cloth.data[q] : 128; }
   { const mk = new ImageData(AW, AH); for (let k = 0; k < im.data.length; k += 4) { mk.data[k] = mk.data[k + 1] = mk.data[k + 2] = im.data[k + 3]; mk.data[k + 3] = 255; } c2.getContext('2d')!.putImageData(mk, 0, 0); }

@@ -39,7 +39,8 @@ export function farCloth(c: RGB): [number, number] {
   CLOTH_COLOURS.forEach((p, k) => { const v = Math.min(1.8, Math.max(0.35, Y(c) / Y(p))), d = apart(c, p.map((q) => q * v) as RGB) + 4 * Math.abs(Math.log(v)); if (d < bd) { bd = d; best = k; bv = v; } });
   return [best, bv];
 }
-import { headLive, stitched, tintFor, type HeadLibrary, type HeadAsset } from '../heads/rocketbox';
+import { cutFor } from '../face/cuts';
+import { SHELL_STYLES, headLive, stitched, tintFor, type HeadLibrary, type HeadAsset } from '../heads/rocketbox';
 import { generateAppearance, type Appearance } from '../body/appearance';
 import type { HandPropKind } from '../weaponRig';
 import { Character, type GroundFn } from '../Character';
@@ -179,7 +180,7 @@ interface Template {
   clips: BakeClip[]; frameBase: number; height: number; /** family|sex: the mid/far stand-in bucket */ bucket: string; /** first frame of each clip (prefix sums) */ clipOff: number[]; /** clip index by name */ clipIdx: Map<string, number>;
   lods: { mesh: THREE.Mesh; geo: THREE.InstancedBufferGeometry; attrs: THREE.InstancedBufferAttribute[]; count: number; tris: number; /** freeOld: its geometry is gone */ freed?: boolean }[];
 }
-interface AgentState { /** plays `look` instead of idle */ looking?: boolean; /** camera distance this frame */ d?: number; /** the last frame it was in view, nearer than a dot */ seen?: number; /** nothing fit to be drawn as yet */ hide?: boolean; /** the frame it was in the near ring */ nearFrame?: number;
+interface AgentState { /** waiting for the cut on their head since */ cutSince?: number; /** plays `look` instead of idle */ looking?: boolean; /** camera distance this frame */ d?: number; /** the last frame it was in view, nearer than a dot */ seen?: number; /** nothing fit to be drawn as yet */ hide?: boolean; /** the frame it was in the near ring */ nearFrame?: number;
   /** nearPick.ts: in view / beside it / behind; built, held a slot, when, since when; this frame's slot, or kept hidden without one */ view?: 0 | 1 | 2; built?: boolean; held?: boolean; heldAt?: number; since?: number; slot?: boolean; keep?: boolean; keepFrame?: number; phase: number; clip: number; tpl: number; lastX: number; lastZ: number; y?: number; vx: number; vz: number; near: Character | null; pending: boolean; headId?: string | null; head?: HeadAsset | null;
   /** the agent's own archetype is a garment worker (draws the hand cart) */
   cartOk?: boolean;
@@ -735,6 +736,12 @@ export class CrowdRenderer {
     return `${Math.floor(h / 0.75) % 8}${lb}`;
   }
 
+  /** a pool person on a common head wears a cut that is fetched apart (face/groom.ts): not built until it is here, or they would come near bald. After 6 s without it they come as they are */
+  private cutHere(who: { seed: number; headId?: string | null } | null, st: AgentState): boolean {
+    if (!who?.headId?.startsWith('ict_') || !this.heads?.cutReady) return true; const app = generateAppearance(who.seed);
+    if (SHELL_STYLES.has(app.hair.style) || !cutFor('', app) || this.heads.cutReady(app)) return true;
+    const t = performance.now(); st.cutSince ??= t; return t - st.cutSince > 6000;
+  }
   private requestNear(a: AgentView, st: AgentState) {
     // variety: no two near peds within 20 m in the same outfit. The build seed came from the sim's variant alone, and
     // two peds sharing a variant stood side by side in identical striped shirts (UI cutscene board 1)
@@ -754,6 +761,7 @@ export class CrowdRenderer {
     // nobody anyone would take for under 25 (body/adult.ts): the next person of the same sex who isn't
     if (!who && !fixed && !KIND[a.archetype.replace(/^npc\./, '')]) { const k = adultSeed(seed); if (k !== seed) { seed = k; sig = CrowdRenderer.outfitSig(seed, a.archetype); } }
     if (sig && who && st.dyeK) sig += `|${st.dyeK}`;
+    if (!this.cutHere(who, st)) { st.pending = false; st.retryAt = performance.now() + 250; return; }
     st.outfitSig = sig; st.seed = seed; this.stats.nearAsked++;
     // interior occupants close to the camera build at LOD 0: rooms are seen at 1-4 m, where LOD 1's coarse garments read
     // as faceted shells (oversight on board 115). Within OCC_LOD0_R of the camera and at most OCC_LOD0_MAX at a time

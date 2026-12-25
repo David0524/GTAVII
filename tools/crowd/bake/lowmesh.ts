@@ -28,7 +28,7 @@ export function collect(root: THREE.Object3D, hipY: number, eye: THREE.Vector3, 
       v.fromBufferAttribute(p, k); if (m.isSkinnedMesh) m.applyBoneTransform(k, v); v.applyMatrix4(m.matrixWorld).applyMatrix4(inv); P.push(v.x, v.y, v.z);
       N.push(n.getX(k), n.getY(k), n.getZ(k)); C.push(held && m === held.mesh ? held.ranges.findIndex((r) => k >= r.v0 && k < r.v1) + 1 : 0);
       const lash = !!card && card.getX(k) > 0.5 && Math.abs(v.y - eye.y) < 0.022 && v.z > eye.z - 0.02; LASH.push(lash ? 1 : 0);
-      const isHair = (!!card && card.getX(k) > 0.5 && !lash) || /^hair(MH|Groom)/.test(m.name) || (merged && !(Math.abs(m1.getX(k) - 7) < 0.1 && Math.abs(m1.getY(k) - 5) < 0.1)); H.push(isHair ? 1 : 0);
+      const isHair = (!!card && card.getX(k) > 0.5 && !lash) || /^(hair(MH|Groom)|groom$)/.test(m.name) || (merged && !(Math.abs(m1.getX(k) - 7) < 0.1 && Math.abs(m1.getY(k) - 5) < 0.1)); H.push(isHair ? 1 : 0);
       let hw = 0, loose = 0; const js: number[] = [], ws: number[] = [];
       for (let c = 0; c < 4; c++) { let j = PELVIS, w = c === 0 ? 1 : 0; if (bones && si && sw) { j = bones[(si as any).getComponent(k, c)] ?? -1; w = (sw as any).getComponent(k, c); if (j < 0) { j = PELVIS; loose += w; } } if (HEAD.has(JOINTS[j].name)) hw += w; js.push(j); ws.push(w); }
       // skirts hang on spring bones the crowd has no copy of: pelvis at the waist, the nearer thigh taking over toward the hem
@@ -92,10 +92,14 @@ export async function lowMesh(s: Soup, views: View[], AW: number, AH: number, bu
   // the head's cut edge at the neck stays: it tucks into the collar
   let low0 = 1e9; for (let v = 0; v < src.length; v++) if (s.head[src[v]]) low0 = Math.min(low0, pos[v * 3 + 1]);
   const neck = Uint8Array.from(src, (q, v) => (s.head[q] && pos[v * 3 + 1] < low0 + 0.025 ? 1 : 0));
+  // where the head's part goes over into the body's (the head's own neck turns with our neck now): both sides keep that ring as it is. Each simplified by itself, the
+  // ring no longer met, and there were dark gaps under the jaw
+  const inHead = new Uint8Array(src.length), inBody = new Uint8Array(src.length); for (let t = 0; t < idx.length; t += 3) { const g = group(idx[t]); if (g < 2) for (let k = 0; k < 3; k++) (g ? inHead : inBody)[idx[t + k]] = 1; }
+  const ring = Uint8Array.from(src, (_, v) => (inHead[v] && inBody[v] ? 1 : 0)); for (let v = 0; v < neck.length; v++) neck[v] |= ring[v];
   for (const h of [1, 0, 2]) {
     const ix: number[] = []; for (let t = 0; t < idx.length; t += 3) { const a = idx[t], b = idx[t + 1], d = idx[t + 2]; if (a === b || b === d || a === d) continue; if (group(a) === h) ix.push(a, b, d); }
     if (!ix.length) continue;
-    const [r] = MeshoptSimplifier.simplifyWithAttributes(Uint32Array.from(ix), pos, 3, nrm, 3, [0.4, 0.4, 0.4], h === 1 ? neck : null, Math.min(ix.length, [budget.body, budget.head, budget.held][h] * 3), 0.05, h ? [] : ['Prune']); part[h] = r.length / 3; for (const q of r) out.push(q);
+    const [r] = MeshoptSimplifier.simplifyWithAttributes(Uint32Array.from(ix), pos, 3, nrm, 3, [0.4, 0.4, 0.4], h === 1 ? neck : h === 0 ? ring : null, Math.min(ix.length, [budget.body, budget.head, budget.held][h] * 3), 0.05, h ? [] : ['Prune']); part[h] = r.length / 3; for (const q of r) out.push(q);
   }
   // hair hull: radius of the outer hair in each direction round the head, where there is hair
   const hull = { pos: [] as number[], nrm: [] as number[], idx: [] as number[] };

@@ -12,6 +12,7 @@
  */
 import * as THREE from 'three/webgpu';
 import {
+  cameraWorldMatrix,
   BRDF_GGX, BRDF_Lambert, F_Schlick, float, vec3, mix, normalView, normalViewGeometry, normalWorldGeometry, positionWorld,
   positionViewDirection, diffuseContribution, smoothstep, roughness, specularColor, specularColorBlended, specularF90, fwidth, length, mrt, vec4, uniform, output,
 } from 'three/tsl';
@@ -40,6 +41,9 @@ type N = any;
 /** ?roomlight: skin takes a room's own light (roomLight.ts); off until interiors' lightAt answers in the game */
 const ROOM_LIGHT = typeof location !== 'undefined' && location.search.includes('roomlight');
 
+/** ?nosheen: without it; window.__sheen sets it live for a pair of pictures from one page */
+const SHEEN_K = !(typeof location !== 'undefined' && location.search.includes('nosheen'));
+export const sheenU: N = uniform(1); if (typeof window !== 'undefined') Object.defineProperty(window, '__sheen', { configurable: true, get: () => sheenU.value, set: (x: number) => { sheenU.value = x; } });
 class SkinLightingModel extends (THREE as any).PhysicalLightingModel {
   // the sky fill's sheen on skin: with no environment map (night streets, the close-up set) skin gets no indirect specular
   // at all, so deep skin, whose form reads through its sheen, went to black while the clothing next to it stayed lit
@@ -55,6 +59,14 @@ class SkinLightingModel extends (THREE as any).PhysicalLightingModel {
     // mirror direction meets it). From the irradiance, so it dims with the sky at night; with no environment map the
     // cornea's clearcoat reflected nothing and the eyes read as black dots (oversight on board 127)
     if (m.eyeCatchNode) reflectedLight.indirectSpecular.addAssign(vec3(irradiance).mul(m.eyeCatchNode).mul(EYE_CATCH_K).mul(OLD_CATCH ? 1 : catchGain));
+    // sky and street in the skin's own oil, by day (look critic's find: with no environment map there was none, and deep skin, whose form reads
+    // through it, went flat in open shade). The light is taken where the reflection points, not where the skin does: from the sky on forehead,
+    // bridge and cheekbones, from the darker street under the jaw; less where the measured openness is low. At night the rim below takes over
+    if (SHEEN_K && m.skinWeightNode) {
+      const v: N = normalView.dot(positionViewDirection).clamp(0, 1), up = (d: N) => d.y.mul(0.5).add(0.5).mul(0.7).add(0.3), rw: N = (positionViewDirection as N).negate().reflect(normalView).transformDirection(cameraWorldMatrix), nw: N = (normalView as N).transformDirection(cameraWorldMatrix);
+      const open: N = ((m.specularIntensityNode ?? float(0.62)) as N).mul(1.6).clamp(0, 1), f: N = (float(1).sub(v).pow(4) as N).mul(0.1).add(0.032);
+      reflectedLight.indirectSpecular.addAssign(vec3(irradiance).mul(1 / Math.PI).mul(up(rw).div(up(nw))).mul(f).mul(open).mul(m.skinWeightNode).mul(sheenU).mul(smoothstep(0.15, 0.6, eyeLight)));
+    }
     if (!NIGHT_RIM || !m.skinWeightNode) return;
     const sw: N = m.skinWeightNode;
     const nv: N = normalView.dot(positionViewDirection).clamp(0, 1);

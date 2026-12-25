@@ -22,7 +22,7 @@ const page = await browser.newPage({ viewport: { width: +arg('w', '720'), height
 page.on('pageerror', (e) => log(`[pageerror] ${e.message.slice(0, 300)}`)); page.on('console', (m) => { if (/error|wgpu|\[characters\]/i.test(m.type() + m.text())) log(`[${m.type()}] ${m.text().slice(0, 240)}`); });
 await page.addInitScript('globalThis.__name = (f) => f'); if (GPU) await page.addInitScript({ path: path.join(ROOT, 'tools/faces/wgpuProbe.js') });
 // the marks: [x, floor y or null (street), z, heading the person faces (0 = -Z), clock, interior]
-await page.goto(`http://localhost:${PORT + 1}/?quality=${arg('quality', 'high')}&fresh=1&title=0&hud=0&minimap=0&autoq=0&adaptive=0&sim=0&sound=0&seed=1974&timescale=0&look=hdr&time=12:00${GPU ? '' : '&webgl=1'}&${arg('q', '')}`);
+await page.goto(`http://localhost:${PORT + 1}/?quality=${arg('quality', 'high')}&fresh=1&title=0&hud=0&minimap=0&autoq=0&adaptive=0&sim=${arg('sim', '0')}&sound=0&seed=1974&timescale=0&look=hdr&time=12:00${GPU ? '' : '&webgl=1'}&${arg('q', '')}`);
 await page.waitForFunction(() => (window as any).__T74?.host?.actors, null, { timeout: 600000 }); log('actors ready');
 await page.evaluate(() => Promise.race([(window as any).__T74.whenIdle(), new Promise((r) => setTimeout(r, 180000))])); log('idle');
 await page.evaluate(() => {
