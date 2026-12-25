@@ -359,7 +359,7 @@ const pending = new Map<string, Promise<GeneratedModel>>();
 const waiters = new Map<string, { resolve: (g: GeneratedModel) => void; reject: (e: unknown) => void }>();
 /** Worker generation times (ms), for the budget report. */
 export const heroGenTimes: number[] = [];
-function heroWorker(): Worker | null {
+export function heroWorker(): Worker | null {
   if (worker !== undefined) return worker;
   try {
     worker = typeof Worker !== 'undefined' ? new Worker(new URL('./heroWorker.ts', import.meta.url), { type: 'module' }) : null;

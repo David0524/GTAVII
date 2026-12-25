@@ -10,7 +10,7 @@ import { sMid } from './gen/spec';
 import { getAsset, hasAsset, requestAsset, variantOf } from './assets';
 import type { ModelSpec } from './gen/spec';
 import { MODEL_BY_ID } from './models';
-import { createStaticCar } from './staticCar';
+import { staticCarReady, staticCarSteps, type StaticCar } from './staticCar';
 import { steerCode, steerOf, type Roll } from './steer';
 import { BIKE_BY_ID, buildBike, type BikeSpec } from './twowheel/bikes';
 import { resolve } from './registry';
@@ -230,7 +230,7 @@ export class TrafficRenderer {
   skipped = 0;
   private lastPromo = -1e9;
   private decals: TrafficDecals | null = null;
-  private promo = new Map<string, { car: ReturnType<typeof createStaticCar>; live: boolean; settle: number; hidden: THREE.Material[]; compiling: boolean }>();
+  private promo = new Map<string, { car: StaticCar; live: boolean; settle: number; hidden: THREE.Material[]; compiling: boolean }>();
   /**
    * Engine's async precompile (render/warmup.ts, faab24b7): compiles an object's node graphs and programs in sliced
    * steps, in the frame's own render context. When set, a promoted car waits hidden (in the scene) until it
@@ -283,8 +283,18 @@ export class TrafficRenderer {
   }
 
   private batch(modelId: string, lod: 0 | 1): ModelBatch {
-    let b = this.batches.get(modelId);
-    if (!b) {
+    if (!this.batches.has(modelId)) this.stepBatch(modelId, Infinity);
+    return this.batches.get(modelId)![lod];
+  }
+  private making = new Map<string, Generator<void, void>>();
+  /** A model's first car: its meshes in steps, `ms` a frame; true when they are there. */
+  private stepBatch(modelId: string, ms: number): boolean {
+    let it = this.making.get(modelId); if (!it) this.making.set(modelId, (it = this.batchSteps(modelId)));
+    if (!runFor(it, ms)) return false;
+    this.making.delete(modelId); return true;
+  }
+  private *batchSteps(modelId: string): Generator<void, void> {
+    {
       const spec = MODEL_BY_ID.get(modelId);
       const bike = BIKE_BY_ID.get(modelId);
       if (!spec && !bike) throw new Error(`unknown vehicle model ${modelId}`);
@@ -299,6 +309,7 @@ export class TrafficRenderer {
         headY = 0.85;
       }
       this.dims.set(modelId, { minZ: fp.minZ, maxZ: fp.maxZ, halfW: fp.halfW, headY });
+      yield;
       const bake = shadowBake('traffic:' + modelId, fp);
       // share tiers: one shadow material for every model (each mesh samples its own bake), so a model first seen in
       // play (a carjack's replacement) builds nothing; else one per model
@@ -312,18 +323,23 @@ export class TrafficRenderer {
       const gm = groundLightMats();
       const quad: ModelBatch['quad'] = this.decals ? { shadow: shadowSlot('traffic:' + modelId, bake, MODEL_BY_ID.size + BIKE_BY_ID.size), pool: headPoolQuad(fp.minZ, fp.halfW), glow: glowQ } : null;
       const door = spec ? rearDoorQuad(spec) : null;
-      const mk = (lodLevel: 1 | 2, far?: ModelBatch): ModelBatch => {
-        const whole = spec ? withWheels(spec, lodLevel) : null, steer = whole?.userData.steer as Map<string, number> | undefined;
+      yield;
+      const mk = function* (this: TrafficRenderer, lodLevel: 1 | 2, far?: ModelBatch): Generator<void, ModelBatch> {
+        const whole = spec ? withWheels(spec, lodLevel) : null, steer = whole?.userData.steer as Map<string, number> | undefined; yield;
         const parts = spec
           ? splitForInstancing({ paint2: spec.paint2, roofColor: spec.roofColor, signWhite: spec.cls !== 'icecream' && (spec.cls === 'taxi' || !!getAsset(spec, { vinyl: 'none', whitewall: false, wheelStyle: spec.wheelStyle }).lod1.beacon) }, whole!)
           : splitForInstancing({ paint2: bike!.paint2, signWhite: !!bike!.police }, bikeGeometry(bike!));
+        yield;
         liveryUV(parts.fixed, spec);
         if (lodLevel === 1 && spec?.cls === 'taxi') parts.fixed = withCabDecals(parts.fixed, getAsset(spec, { vinyl: 'none', whitewall: false, wheelStyle: spec.wheelStyle }).lod0.decals);
         boxAttr(parts.body, spec); boxAttr(parts.fixed, spec);
         if (INST) {
           boxAttr(parts.lamps, spec);
           const add = (m: CarInstances, name: string) => { m.name = name; m.castShadow = false; this.object.add(m); return m; };
-          const body = add(new CarInstances(mergeSegs(parts.body, parts.fixed, parts.lamps, steer), this.mats.merged!, this.maxInstances,
+          yield;
+          const all = mergeSegs(parts.body, parts.fixed, parts.lamps, steer); yield;
+          const geo = shareCorners(all); yield;
+          const body = add(new CarInstances(geo, this.mats.merged!, this.maxInstances,
             [['instPaint', 4], ['instVinyl', 4], ['instWear', 4], ['instTail', 4], ['instHead', 4], ['instFade', 1]]), 'traffic-paint');
           body.castShadow = lodLevel === 1; body.receiveShadow = false;
           const A = { paint: body.value('instPaint'), vinyl: body.value('instVinyl'), wear: body.value('instWear'), tail: body.value('instTail'), head: body.value('instHead') };
@@ -331,6 +347,7 @@ export class TrafficRenderer {
           const rear = door ? add(new CarInstances(door, rearOpenMaterial(), this.maxInstances), 'traffic-rear-open') : null;
           let casters: ModelBatch['casters'];
           if (far && spec && LOD2_CAST) {
+            yield;
             const mkC = (g: THREE.BufferGeometry, name: string) => { const c = add(new CarInstances(positionsOnly([g]), casterMaterial(), this.maxInstances, [['instFade', 1]]), name); c.castShadow = true; c.layers.set(SHADOW_ONLY_LAYER); return c; };
             casters = { near: mkC(body.geometry, 'traffic-caster-near'), far: mkC(far.body.geometry, 'traffic-caster'), nn: 0, nf: 0 };
             body.castShadow = false;
@@ -350,7 +367,7 @@ export class TrafficRenderer {
         // PERF 15x L1: one mesh and one draw for body, trim and lamps (vertex 'seg' picks the look); ?vehmerge=0 three
         const merged = this.mats.merged;
         if (merged) boxAttr(parts.lamps, spec);
-        const body = merged ? im(mergeSegs(parts.body, parts.fixed, parts.lamps), merged, false) : im(parts.body, this.mats.paint, false);
+        const body = merged ? im(shareCorners(mergeSegs(parts.body, parts.fixed, parts.lamps)), merged, false) : im(parts.body, this.mats.paint, false);
         const fixed = merged ? body : im(parts.fixed, this.mats.fixed, false), lamps = merged ? body : im(parts.lamps, this.mats.lamp, false);
         const n4 = merged ? 4 : 3;
         const ia = (m: THREE.InstancedMesh, name: string) => { const x = new THREE.InstancedBufferAttribute(new Float32Array(this.maxInstances * n4), n4); x.setUsage(THREE.DynamicDrawUsage); m.geometry.setAttribute(name, x); return x; };
@@ -387,11 +404,9 @@ export class TrafficRenderer {
         }
         return { body, fixed, lamps, att, shadow, pool, brake, tailGlow, quad, meshes: [...(merged ? [body] : [body, fixed, lamps]), ...(shadow ? [shadow] : [])], n: 0, np: 0, nb: 0, nt: 0, rear, nr: 0, casters };
       };
-      const farB = mk(2);
-      b = [mk(1, farB), farB];
-      this.batches.set(modelId, b);
+      const make = mk.bind(this), farB = yield* make(2); yield;
+      this.batches.set(modelId, [yield* make(1, farB), farB]);
     }
-    return b[lod];
   }
 
   private resolved(vclass: TrafficInstance['vclass'], variant: number) {
@@ -426,7 +441,7 @@ export class TrafficRenderer {
       if (!this.ready(r.modelId)) { S.dirty = true; return; }
       // at most one new model batch per frame (two LODs of meshes, geometry clones, bakes): a street of models
       // first seen together comes in over a few frames (PERF Corwin, Low: 32-42 ms in setInstances)
-      if (!this.batches.has(r.modelId)) { S.dirty = true; if (this.builtFrame === this.frame) return; this.builtFrame = this.frame; }
+      if (!this.batches.has(r.modelId)) { S.dirty = true; if (this.builtFrame === this.frame) return; this.builtFrame = this.frame; if (!this.stepBatch(r.modelId, this.frame < 120 ? 30 : STEP_MS)) return; }
       if (fade > 0 && fade < 1 || fade < 0 && fade > -1 || idx < 0) S.dirty = true; // dithering in or out
       if (it.lights & (VehicleLights.Hazard | VehicleLights.IndicatorLeft | VehicleLights.IndicatorRight | VehicleLights.Siren)) S.dirty = true; // blinks
       if (camera) { const d = Math.hypot(it.x - camera.x, it.z - camera.z); slack = Math.min(slack, Math.abs(d - this.lod2Distance), Math.abs(d - CAST_NEAR)); }
@@ -605,6 +620,11 @@ export class TrafficRenderer {
       p.car.object.traverse((o) => { o.frustumCulled = true; });
       p.live = true;
     }
+    if (this.building) { // begun: finished even if it is out of reach by now (the drop above takes it next frame)
+      const r = this.building(); if (!r) return;
+      this.building = null; r();
+      return;
+    }
     // add: one new car at a time (none while one is staging), nearest first, at least PROMO_GAP_MS apart
     if (this.promo.size >= this.lod0Near || performance.now() - this.lastPromo < PROMO_GAP_MS) return;
     for (const p of this.promo.values()) if (!p.live) return;
@@ -619,7 +639,10 @@ export class TrafficRenderer {
         // thread when it was generated here); the next car meanwhile, this one once it has landed
         const v = variantOf(spec, x.it.variant);
         if (!hasAsset(spec, v)) { void requestAsset(spec, v).catch(() => undefined); continue; }
-        const car = createStaticCar(this.object, r.modelId, { x: x.it.x, y: x.it.y - STAGE_DEPTH, z: x.it.z, yaw: x.it.yaw }, { variant: x.it.variant, quality: this.quality, merged: true, onGround: true, share: true });
+        if (STEP_MS < Infinity && !staticCarReady(r.modelId, x.it.variant)) continue; // a truck's sides, in the worker as well
+        let car!: StaticCar;
+        const it = staticCarSteps(this.object, r.modelId, { x: x.it.x, y: x.it.y - STAGE_DEPTH, z: x.it.z, yaw: x.it.yaw }, { variant: x.it.variant, quality: this.quality, merged: true, onGround: true, share: true });
+        const enter = () => {
         const hidden = new Set<THREE.Material>();
         // materials another promoted car draws (the share tiers' per-signature sets: paint, glass, lamps) stay on:
         // hiding them while this car staged blanked the live car's paint for a few frames, its dark inner skin showing
@@ -649,6 +672,9 @@ export class TrafficRenderer {
         }
         this.promo.set(x.key, entry);
         this.lastPromo = performance.now();
+        };
+        this.building = () => { try { const t0 = performance.now(); do { const n = it.next(); if (n.done) { car = n.value; return enter; } } while (performance.now() - t0 < STEP_MS); return null; } catch (e) { console.warn('[vehicles] parked LOD0', r.modelId, e); this.building = null; return null; } };
+        const now = STEP_MS === Infinity ? this.building() : null; if (now) { this.building = null; now(); }
       } catch (e) { console.warn('[vehicles] parked LOD0', r.modelId, e); }
       break;
     }
@@ -659,6 +685,8 @@ export class TrafficRenderer {
     const len = d ? d.maxZ - d.minZ : 4.8;
     return Math.min(2.5, Math.max(1, len / 4.8));
   }
+  /** The near car being built: a step a frame; gives what puts it on stage once it is whole. */
+  private building: (() => (() => void) | null) | null = null;
   private unpromoteAll() { for (const [k, p] of this.promo) this.dropPromo(k, p); }
   /** Dispose a promoted car; one dropped mid-staging turns its still-hidden materials back on (a later car of the same set draws them). */
   private dropPromo(key: string, p: { car: { dispose(): void }; hidden: THREE.Material[] }) {
@@ -693,8 +721,7 @@ export class TrafficRenderer {
       const d2 = (it.x - camera.x) ** 2 + (it.z - camera.z) ** 2;
       if (d2 > r2) return;
       const r = this.resolved(it.vclass, it.variant);
-      if (!this.ready(r.modelId)) return;
-      this.batch(r.modelId, 0);
+      if (!this.batches.has(r.modelId)) return; // not drawn yet
       const d = this.dims.get(r.modelId)!;
       const s = Math.sin(it.yaw), c = Math.cos(it.yaw);
       const at = (z: number, y: number) => new THREE.Vector3(it.x + s * z, it.y + y, it.z + c * z);
@@ -875,23 +902,24 @@ function mergedLook(halfAtlas: boolean, movingU: any, mirrored = false, lean = f
 /** Concatenates the split parts (non-indexed) into one geometry with a per-vertex 'seg', filling missing attributes. */
 function mergeSegs(body: THREE.BufferGeometry, fixed: THREE.BufferGeometry, lamps: THREE.BufferGeometry, steer?: Map<string, number>): THREE.BufferGeometry {
   const gs = [body, fixed, lamps], out = new THREE.BufferGeometry();
-  const pos: number[] = [], nrm: number[] = [], col: number[] = [], kps: number[] = [], lvb: number[] = [];
+  const n = gs.reduce((a, g) => a + g.getAttribute('position').count, 0);
+  const made = (name: string, size: number) => { const a = new Float32Array(n * size); out.setAttribute(name, new THREE.BufferAttribute(a, size)); return a; };
+  const pos = made('position', 3), nrm = made('normal', 3), col = made('color', 3), kps = made('kps', 4), lvb = made('lvb', 4);
+  let at = 0;
   gs.forEach((g, seg) => {
-    const P = g.getAttribute('position'), N = g.getAttribute('normal'), C = g.getAttribute('color'), K = g.getAttribute('kind'), R = g.getAttribute('part');
-    const U = g.getAttribute('uv'), L = g.getAttribute('livUV'), V = g.getAttribute('vbox');
+    const arr = (name: string) => g.getAttribute(name)?.array as Float32Array | undefined;
+    const P = g.getAttribute('position'), C = arr('color'), K = arr('kind'), R = arr('part'), U = arr('uv'), L = arr('livUV'), V = arr('vbox');
+    pos.set(P.array as Float32Array, at * 3); nrm.set(arr('normal')!, at * 3); if (C) col.set(C, at * 3); else if (!U) col.fill(1, at * 3, (at + P.count) * 3);
     for (let i = 0; i < P.count; i++) {
-      pos.push(P.getX(i), P.getY(i), P.getZ(i)); nrm.push(N.getX(i), N.getY(i), N.getZ(i));
-      if (C) col.push(C.getX(i), C.getY(i), C.getZ(i)); else if (U) col.push(U.getX(i), U.getY(i), 0); else col.push(1, 1, 1);
-      kps.push(K ? K.getX(i) : -1, R ? R.getX(i) : 0, seg, steer?.get(posKey(P, i)) ?? 0); // w: a front wheel's kingpin (carInstances steerCode)
-      lvb.push(L ? L.getX(i) : -1, L ? L.getY(i) : -1, V ? V.getX(i) : 0, V ? V.getY(i) : 0);
+      const o = at + i;
+      if (!C && U) { col[o * 3] = U[i * 2]; col[o * 3 + 1] = U[i * 2 + 1]; }
+      // w: a front wheel's kingpin (carInstances steerCode)
+      kps[o * 4] = K ? K[i] : -1; kps[o * 4 + 1] = R ? R[i] : 0; kps[o * 4 + 2] = seg; kps[o * 4 + 3] = steer?.size ? steer.get(posKey(P, i)) ?? 0 : 0;
+      lvb[o * 4] = L ? L[i * 2] : -1; lvb[o * 4 + 1] = L ? L[i * 2 + 1] : -1; lvb[o * 4 + 2] = V ? V[i * 2] : 0; lvb[o * 4 + 3] = V ? V[i * 2 + 1] : 0;
     }
+    at += P.count;
   });
-  out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  out.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
-  out.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-  out.setAttribute('kps', new THREE.Float32BufferAttribute(kps, 4));
-  out.setAttribute('lvb', new THREE.Float32BufferAttribute(lvb, 4));
-  return shareCorners(out);
+  return out;
 }
 /** Screen-door dissolve driven by the per-instance 'instFade' attribute (stays in the opaque pass). */
 function fadeMask(m: THREE.Material) {
@@ -981,6 +1009,10 @@ function positionsOnly(geos: THREE.BufferGeometry[]): THREE.BufferGeometry {
   out.setAttribute('position', new THREE.BufferAttribute(pos, 3)); out.setIndex(new THREE.BufferAttribute(idx, 1));
   return shareCorners(out.index ? out.toNonIndexed() : out);
 }
+/** Nothing a car needs as it comes near takes more of one frame than this (ms), a step in hand finished. `?vehsteps=0`: all at once. */
+const STEP_MS = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehsteps') === '0' ? Infinity : 2; } catch { return 2; } })();
+/** Runs `it` for `ms`; true at its end. */
+function runFor(it: Generator<void, unknown>, ms: number): boolean { const t0 = performance.now(); do { if (it.next().done) return true; } while (performance.now() - t0 < ms); return false; }
 const PARKED_PROMO = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('parkedpromo') === '1'; } catch { return false; } })();
 /** Near parked cars drawn as LOD0 by tier (createTrafficRenderer { parked: true }). */
 export function parkedLod0Near(q: Quality) { return q === 'low' ? 3 : q === 'medium' ? 4 : q === 'high' ? 6 : 8; }

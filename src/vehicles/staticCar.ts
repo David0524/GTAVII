@@ -10,7 +10,8 @@ import { wearShape } from './wearShape';
 import { fixedMeshes, VEH_ONE } from './oneMesh';
 import { doorTurn } from './doors';
 import { SignSheet, signsOf } from './signSheet';
-import { buildDecals } from './gen/decals';
+import { darkPaint, decalSteps } from './gen/decals';
+import { sideReady } from './sidePaint';
 import { drawPlate } from './gen/decals';
 
 /**
@@ -60,7 +61,16 @@ export function staticSetOptions(spec: ModelSpec, v: Variant, g: GeneratedModel,
     seeThroughGlass: true, wear: { age: v.wear.age, rust: v.wear.rust, shape: wearShape(g, spec) },
   } as const;
 }
-export function createStaticCar(scene: THREE.Object3D, modelId: string, pose: { x: number; y: number; z: number; yaw: number }, o: StaticCarOptions = {}) {
+export type StaticCar = ReturnType<typeof staticCarSteps> extends Generator<void, infer R> ? R : never;
+export function createStaticCar(...a: Parameters<typeof staticCarSteps>): StaticCar { const it = staticCarSteps(...a); for (;;) { const r = it.next(); if (r.done) return r.value; } }
+/** The painted sides this car will want from the worker are there (a truck's or a van's; true for all others). */
+export function staticCarReady(modelId: string, variant: number, paint?: number): boolean {
+  const spec = MODEL_BY_ID.get(modelId); if (!spec || !VEH_ONE) return true;
+  const v = variantOf(spec, variant), side = getAsset(spec, v).lod0.decals.find((d) => d.kind === 'boxSide' || d.kind === 'vanSide');
+  return !side || sideReady(side.kind as 'boxSide', v.seed, side.kind === 'vanSide' && darkPaint(paint ?? v.paint));
+}
+/** The same in small steps, for a car built while the game runs: it enters the scene with the last one. */
+export function* staticCarSteps(scene: THREE.Object3D, modelId: string, pose: { x: number; y: number; z: number; yaw: number }, o: StaticCarOptions = {}) {
   const spec = MODEL_BY_ID.get(modelId);
   if (!spec) throw new Error(`unknown vehicle model ${modelId}`);
   const v = variantOf(spec, o.variant ?? 0);
@@ -70,6 +80,7 @@ export function createStaticCar(scene: THREE.Object3D, modelId: string, pose: { 
     ? { ...base, paint: o.paint ?? base.paint, metallic: o.showroom ? true : base.metallic, wear: o.showroom ? { ...base.wear, age: 0, rust: 0 } : base.wear }
     : base;
   const mats = createMaterialSet(o.quality ?? 'high', { ...setOpts, share: o.share && !o.showroom && o.paint === undefined });
+  yield;
   const root = new THREE.Group();
   root.name = `static-car:${modelId}`;
   const car = new THREE.Group();
@@ -78,10 +89,10 @@ export function createStaticCar(scene: THREE.Object3D, modelId: string, pose: { 
   const own: { dispose(): void }[] = [];
   if (o.merged && VEH_ONE) { // the detailed cars' own mesh and shaders (oneMesh.ts)
     const f = fixedMeshes(g, mats.joined, spec.tireW + 0.04);
-    car.add(f.mesh, f.shadow); own.push(f);
+    car.add(f.mesh, f.shadow); own.push(f); yield;
     // lettering on a door rides on that door
     const pivots = g.doors.map((d) => { const p = new THREE.Group(); p.position.set(...d.hinge); car.add(p); return p; });
-    return { ...finish(scene, root, car, spec, g, v, pose, o, mats, own, pivots), steer: f.steer, door: (side: 1 | -1, rear: boolean, open: number) => {
+    return { ...(yield* finish(scene, root, car, spec, g, v, pose, o, mats, own, pivots)), steer: f.steer, door: (side: 1 | -1, rear: boolean, open: number) => {
       if (g.doors[0]?.turn !== undefined) { // a coach's front door: both leaves
         if (side < 0 || rear) return false;
         g.doors.forEach((d, i) => { const a = open * doorTurn(d); f.door(i, a); pivots[i].rotation.y = a; });
@@ -104,7 +115,7 @@ export function createStaticCar(scene: THREE.Object3D, modelId: string, pose: { 
     }
     const wheels = mergeByMaterial(wheelParts, mats.wheelArray.length); own.push(wheels);
     const wm = new THREE.Mesh(wheels, mats.wheelArray); wm.castShadow = true; car.add(wm);
-    return finish(scene, root, car, spec, g, v, pose, o, mats, own);
+    return yield* finish(scene, root, car, spec, g, v, pose, o, mats, own);
   }
   mesh(g.body);
   for (const geo of [g.bumperF, g.bumperR, g.steering?.geo ?? null, g.trunkLid?.geo ?? null, ...g.doors.map((d) => d.geo)]) mesh(geo);
@@ -150,7 +161,7 @@ export function createStaticCar(scene: THREE.Object3D, modelId: string, pose: { 
     car.add(m);
     if (w.dual) { const m2 = m.clone(); m2.position.x -= w.side * (spec.tireW + 0.04); car.add(m2); }
   }
-  return finish(scene, root, car, spec, g, v, pose, o, mats, own);
+  return yield* finish(scene, root, car, spec, g, v, pose, o, mats, own);
 }
 
 const plain = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
@@ -169,16 +180,17 @@ function undamaged(g: THREE.BufferGeometry): THREE.BufferGeometry {
   plain.set(g, p); return p;
 }
 
-function finish(scene: THREE.Object3D, root: THREE.Group, car: THREE.Group, spec: ModelSpec, g: GeneratedModel, v: Variant, pose: { x: number; y: number; z: number; yaw: number }, o: StaticCarOptions, mats: ReturnType<typeof createMaterialSet>, own: { dispose(): void }[], pivots: THREE.Group[] = []) {
+function* finish(scene: THREE.Object3D, root: THREE.Group, car: THREE.Group, spec: ModelSpec, g: GeneratedModel, v: Variant, pose: { x: number; y: number; z: number; yaw: number }, o: StaticCarOptions, mats: ReturnType<typeof createMaterialSet>, own: { dispose(): void }[], pivots: THREE.Group[] = []) {
   // lettering and plates
   const shared = !!o.share && sharesMaterials(o.quality ?? 'high');
+  const sheeted = shared && !!o.merged && VEH_ONE;
   // the same dings a spawned car of this number has, as relief (its panels are shared)
   if (!o.showroom) oldDents(spec, v, g).slice(0, mats.u.dents.p.length).forEach((d, i) => {
     (mats.u.dents.p[i].value as THREE.Vector4).set(d.x, d.y, d.z, d.radius);
     (mats.u.dents.a[i >> 2].value as THREE.Vector4).setComponent(i & 3, -d.amount);
   });
   mats.bind(root); // shared sets: this car's values (no-op for its own set)
-  const decals = buildDecals(g.decals, v.seed, spec.cls === 'bus' ? 'bus' : spec.cls === 'garbage' || spec.cls === 'ladder' ? spec.cls : 'other', shared, (o.quality ?? 'high') === 'high' || o.quality === 'ultra', o.paint ?? v.paint);
+  const decals = yield* decalSteps(g.decals, v.seed, spec.cls === 'bus' ? 'bus' : spec.cls === 'garbage' || spec.cls === 'ladder' ? spec.cls : 'other', shared, (o.quality ?? 'high') === 'high' || o.quality === 'ultra', o.paint ?? v.paint, sheeted);
   car.add(decals.group);
   pivots.forEach((p, i) => { const d = g.doors[i]; for (const m of [...decals.group.children]) { const q = m.position; if (Math.sign(q.x) === d.side && q.z > d.z0 + 0.02 && q.z < d.z1 - 0.02 && q.y > spec.sillY - 0.05 && q.y < spec.beltY + 0.02) p.attach(m); } });
   const plateTex = new THREE.CanvasTexture(drawPlate(initialState(spec, v.seed).plate, { commercial: !['sedan', 'police', 'coupe', 'compact', 'wagon', 'taxi'].includes(spec.cls) }));
@@ -186,7 +198,9 @@ function finish(scene: THREE.Object3D, root: THREE.Group, car: THREE.Group, spec
   const plateMat = shared ? sharedPlateMaterial() : new THREE.MeshStandardNodeMaterial({ map: plateTex, roughness: 0.5, metalness: 0.2 });
   const plateGeos: THREE.BufferGeometry[] = [];
   if (!o.showroom) for (const p of g.plates) { const pm = new THREE.Mesh(new THREE.PlaneGeometry(0.305, 0.152), plateMat); plateGeos.push(pm.geometry); pm.position.set(...p.pos); pm.lookAt(p.pos[0] + p.normal[0], p.pos[1] + p.normal[1], p.pos[2] + p.normal[2]); if (shared) bindTex(pm, plateTex); car.add(pm); }
-  const sheet = shared && o.merged && VEH_ONE ? SignSheet.make(root, [car], signsOf(car)) : null;
+  yield;
+  const sheet = sheeted ? SignSheet.make(root, [car], signsOf(car), true) : null;
+  while (sheet && !sheet.step()) yield;
   // the model's origin is the ground under it; the body's underside sits at sillY - 0.08
   const underside = spec.sillY - 0.08;
   root.position.set(pose.x, o.onGround ? pose.y : pose.y - underside, pose.z);

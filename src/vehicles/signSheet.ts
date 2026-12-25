@@ -75,19 +75,19 @@ export class SignSheet {
 
   /** `levels`: it draws while one of these is shown (a car's LOD0 and LOD1).
    * Null when there is nothing to gain (no signs, no canvas). Signs past MAX_PARTS keep drawing themselves. */
-  static make(root: THREE.Object3D, levels: THREE.Object3D[], signs: Sign[]): SignSheet | null {
+  static make(root: THREE.Object3D, levels: THREE.Object3D[], signs: Sign[], later = false): SignSheet | null {
     if (signs.length < 2 || typeof document === 'undefined') return null;
     const c = document.createElement('canvas'), g = c.getContext?.('2d');
     if (!g || typeof g.drawImage !== 'function') return null;
-    return new SignSheet(root, levels, signs.slice(0, MAX_PARTS), c, g);
+    return new SignSheet(root, levels, signs.slice(0, MAX_PARTS), c, g, later);
   }
-  private constructor(private root: THREE.Object3D, private levels: THREE.Object3D[], private signs: Sign[], c: HTMLCanvasElement, private g: CanvasRenderingContext2D) {
+  private constructor(private root: THREE.Object3D, private levels: THREE.Object3D[], private signs: Sign[], c: HTMLCanvasElement, private g: CanvasRenderingContext2D, private later: boolean) {
     const texs = [...new Set(signs.map((s) => s.tex))];
     const pack = packRects(texs.map((t) => ({ w: (t.image as HTMLCanvasElement).width, h: (t.image as HTMLCanvasElement).height })));
     c.width = pack.w; c.height = pack.h;
     texs.forEach((t, i) => this.pages.push({ tex: t, at: pack.at[i], seen: -1 }));
     this.tex = new THREE.CanvasTexture(c); this.tex.colorSpace = THREE.SRGBColorSpace; this.tex.anisotropy = 4;
-    this.paint();
+    if (!later) this.paint();
     const pos: number[] = [], nrm: number[] = [], uv: number[] = [], sg: number[] = [], idx: number[][] = [[], []];
     signs.forEach((s, i) => {
       const a = s.mesh.geometry, p = a.getAttribute('position'), n = a.getAttribute('normal'), t = a.getAttribute('uv'), base = pos.length / 3;
@@ -114,18 +114,23 @@ export class SignSheet {
     root.add(this.mesh);
   }
   /** Draw each changed canvas into its place, its edges stretched into the gutter. */
-  private paint() {
+  private paint(most = Infinity): boolean {
     for (const p of this.pages) {
       if (p.seen === p.tex.version) continue;
+      if (!most--) return false;
       p.seen = p.tex.version;
       const im = p.tex.image as HTMLCanvasElement, { x, y, w, h } = p.at, G = GUTTER;
       this.g.clearRect(x - G, y - G, w + 2 * G, h + 2 * G);
       this.g.drawImage(im, 0, 0, im.width, 1, x, y - G, w, G); this.g.drawImage(im, 0, im.height - 1, im.width, 1, x, y + h, w, G);
       this.g.drawImage(im, 0, 0, 1, im.height, x - G, y, G, h); this.g.drawImage(im, im.width - 1, 0, 1, im.height, x + w, y, G, h);
       this.g.drawImage(im, x, y, w, h);
+      (im as unknown as ImageBitmap).close?.(); // the worker's, painted once
       this.tex.needsUpdate = true;
     }
+    return true;
   }
+  /** Made with `later`: copies one sign a call, true when all are on the sheet. */
+  step(): boolean { const all = this.paint(1); if (all) this.later = false; return all; }
   private sync() {
     this.mesh.visible = this.levels.some((l) => l.visible);
     // far off, one draw for all: the see-through kind draws the solid signs too
@@ -134,7 +139,7 @@ export class SignSheet {
       partMatrix(s.mesh, this.root, this.partM, i * 16);
       this.partM[i * 16 + 3] = (s.mesh.userData.objEmis as number | undefined) ?? 0;
     });
-    if (this.pages.some((p) => p.seen !== p.tex.version)) this.paint();
+    if (!this.later && this.pages.some((p) => p.seen !== p.tex.version)) this.paint();
   }
   dispose() { this.mesh.geometry.dispose(); this.tex.dispose(); }
 }

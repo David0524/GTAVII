@@ -31,3 +31,7 @@ test('shared corners draw the same triangles', () => {
     for (let i = 0; i < n; i++) for (let c = 0; c < a.itemSize; c++) assert.equal(b.getComponent(ix.getX(i), c), a.getComponent(i, c) + 0);
   }
 });
+test('without a worker a truck's side is painted on the page', async () => {
+  const { sideReady, takeSide } = await import('../src/vehicles/sidePaint');
+  assert.equal(sideReady('boxSide', 3, false), true, 'no worker here: painted on the spot'); assert.equal(takeSide('boxSide', 3, false), null);
+});

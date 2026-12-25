@@ -10,11 +10,23 @@ import { BufferAttribute, BufferGeometry } from 'three/webgpu';
 import { packModel } from './geoTransfer';
 import { strHash } from './gen/rng';
 import { modelParts, slotJoin } from './gen/join';
+import { FACES, paintFleetSide, type SideKind } from './gen/fleetSide';
 
 declare const self: DedicatedWorkerGlobalScope;
 type MorphJob = { geos: { position: Float32Array; normal: Float32Array; index: Uint16Array | Uint32Array | null }[]; e: Extents; seed: number };
-self.onmessage = (e: MessageEvent<{ key: string; specId: string; v: { vinyl: 'none' | 'full' | 'landau'; whitewall: boolean; wheelStyle: never }; heroSub?: number; photo?: boolean; asset?: boolean; join?: boolean; morphs?: MorphJob }>) => {
+interface Side { kind: SideKind; seed: number; dark: boolean; fonts: string }
+let faces: Promise<unknown> | null = null;
+/** A truck's painted side (sidePaint.ts). A face that won't load leaves its fallback, as on the page. */
+async function side(key: string, s: Side) {
+  try {
+    await (faces ??= Promise.all(FACES.map(([name, file, d]) => new FontFace(name, `url(${s.fonts}${file})`, d).load().then((f) => { (self as unknown as { fonts: FontFaceSet }).fonts.add(f); }).catch(() => undefined))));
+    const im = (paintFleetSide(s.kind, s.seed, s.dark, (w, h) => new OffscreenCanvas(w, h)) as OffscreenCanvas).transferToImageBitmap();
+    self.postMessage({ key, side: im }, [im]);
+  } catch (err) { self.postMessage({ key, error: String(err) }); }
+}
+self.onmessage = (e: MessageEvent<{ key: string; specId: string; v: { vinyl: 'none' | 'full' | 'landau'; whitewall: boolean; wheelStyle: never }; heroSub?: number; photo?: boolean; asset?: boolean; join?: boolean; side?: Side; morphs?: MorphJob }>) => {
   const { key, specId, v } = e.data;
+  if (e.data.side) { void side(key, e.data.side); return; }
   try {
     if (e.data.morphs) {
       // an asset generated on the main thread (traffic, parked) becomes a physics car's: its panels' zone morphs only
