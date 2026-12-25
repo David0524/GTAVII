@@ -126,7 +126,9 @@ export interface ShopShell {
  * windows with a raised display bed, transom; a back room behind a partition if deep enough.
  */
 export function shopShell(c: GenCtx, kind: InteriorKind, o: { back?: number | false; noWindows?: boolean; wall?: Mat; floor?: Mat; ceil?: Mat; /** a bar on High: bare brick is smoked brown or painted over */ smoky?: boolean } = {}): ShopShell {
-  const { k, unit: u, r } = c, H = c.H;
+  const { k, unit: u, r } = c, top = Math.max(0, ...facadeOpenings(u, c.b.year, c.b.fh).map((q) => q.y1));
+  // lunch counters and bars hang their tin low, just clear of the show windows (look critic: "as high and wide as a hall"); what is above it is nobody's business
+  const H = kind === 'diner' || kind === 'coffee_shop' || kind === 'bar' ? Math.min(c.H, Math.max(3.1, top + 0.12)) : c.H;
   const W = u.w, D = u.d;
   const x0 = PARTY, x1 = W - PARTY, z0 = WALL_T, z1 = D - PARTY;
   let wall = o.wall ?? wallMatFor(c, kind), floor = o.floor ?? floorMatFor(c, kind); const ceil = o.ceil ?? ceilingMatFor(c);
@@ -217,7 +219,7 @@ export function shopShell(c: GenCtx, kind: InteriorKind, o: { back?: number | fa
   // architecture layer: pre-war shops get a dado (tile for food, beadboard or panelled wainscot elsewhere)
   let dado: Mat | undefined = c.era === 'modern' ? undefined : (['diner', 'deli', 'bakery', 'butcher', 'luncheonette', 'bar'] as string[]).includes(kind) ? (r.chance(0.5) ? M.subway : tint(M.hexWhite, '#d8d0bc')) : r.chance(0.75) ? (r.chance(0.5) ? M.paneling : tint(M.panelingLight, '#8a6a48')) : undefined;
   // tile stops at door-head height and paint goes on above it (look critic 7: "one repeated tile" up to the ceiling)
-  const tiled = (kind === 'diner' || kind === 'coffee_shop') && wall.pat === M.subway.pat, tile = wall; if (tiled) { wall = tint(M.plasterCream, '#cdbf98', { wear: 0.75 }); if (fullShop(c.unit)) wall = { ...wall, c: [wall.c[0] * 0.8, wall.c[1] * 0.78, wall.c[2] * 0.72] }; dado = tile; k.dadoTop = 1.98; }
+  const tiled = (kind === 'diner' || kind === 'coffee_shop') && wall.pat === M.subway.pat, tile = wall; if (tiled) { wall = tint(M.plasterCream, '#c4ae7a', { wear: 0.9 }); if (fullShop(c.unit)) wall = { ...wall, c: [wall.c[0] * 0.8, wall.c[1] * 0.78, wall.c[2] * 0.72] }; dado = { ...tile, c: [tile.c[0] * 0.78, tile.c[1] * 0.73, tile.c[2] * 0.6], wear: 0.85 }; k.dadoTop = 1.98; }   // (glaze gone yellow behind the smoke)
   k.room(x0, z0, x1, zb, 0, H, { floor, wall, ceiling: ceilS }, {}, { skip: ['z0', ...(backDepth > 0 ? ['z1' as const] : [])], dado });
   // side walls between facade and z0 (wall thickness strip) closed by the party walls already
   k.floor(x0, 0.0, a0, z0, 0, floor); k.floor(a1, 0.0, x1, z0, 0, floor);

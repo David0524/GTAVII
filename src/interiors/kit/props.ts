@@ -51,14 +51,14 @@ export const toWorld = (f: Frame, x: number, z: number): [number, number] => {
 export function stool(k: Kit, x: number, z: number, seat: Mat = M.vinylRed, h = 0.72): boolean {
   const CH = tint(M.chrome, '#8e8b84'), rings = (q: [number, number][], m: Mat, S = 20) => k.loft(q.map(([r, y]) => Array.from({ length: S }, (_, i): V3 => { const a = (i / S) * Math.PI * 2; return [x + Math.cos(a) * r, y, z - Math.sin(a) * r]; })), m, { capEnd: true });
   if (k.low) { k.cyl(x, 0, z, 0.2, 0.03, M.chrome, 10); k.cyl(x, 0.03, z, 0.035, h - 0.1, M.chrome, 6, { top: false }); }
-  else { rings([[0.205, 0], [0.2, 0.012], [0.15, 0.03], [0.06, 0.05], [0.042, 0.075]], CH, 24); k.cyl(x, 0.07, z, 0.034, h - 0.15, CH, 12, { top: false }); }   // a bell foot, a post
+  else { rings([[0.205, 0], [0.2, 0.012], [0.15, 0.03], [0.06, 0.05], [0.042, 0.075]], CH, k.ultra ? 24 : 16); k.cyl(x, 0.07, z, 0.034, h - 0.15, CH, 12, { top: false }); }   // a bell foot, a post
   // derelict/worn: a seat torn off its post; otherwise tape or splits on the vinyl
   const torn = k.wr.chance([0.25, 0.07, 0, 0, 0][k.grade]);
   if (torn) k.cyl(x, h - 0.1, z, 0.06, 0.02, M.steel, 8);
   else {
     const m = mismatch(k, seat);
     if (k.low) k.cyl(x, h - 0.08, z, 0.19, 0.08, m, 12);
-    else { rings([[0.1, h - 0.1], [0.186, h - 0.086], [0.19, h - 0.05], [0.186, h - 0.044]], CH, 24); rings([[0.183, h - 0.046], [0.193, h - 0.03], [0.188, h - 0.012], [0.165, h - 0.002], [0.12, h]], m, 24); k.cyl(x, h - 0.006, z, 0.121, 0.006, m, 24); }   // a ribbed chrome pan, a stuffed seat
+    else { rings([[0.1, h - 0.1], [0.186, h - 0.086], [0.19, h - 0.05], [0.186, h - 0.044]], CH, k.ultra ? 24 : 16); rings([[0.183, h - 0.046], [0.193, h - 0.03], [0.188, h - 0.012], [0.165, h - 0.002], [0.12, h]], m, k.ultra ? 24 : 16); k.cyl(x, h - 0.006, z, 0.121, 0.006, m, k.ultra ? 24 : 16); }   // a ribbed chrome pan, a stuffed seat
     seatWear(k, { x, z, yaw: k.wr.range(0, 6.28) }, -0.12, -0.12, 0.12, 0.12, h); }
   k.collider({ c: [x, h / 2, z], h: [0.18, h / 2, 0.18], yaw: 0 });
   return !torn;
@@ -106,11 +106,11 @@ export function booth(k: Kit, f: Frame, len: number, seat: Mat, table: Mat = M.f
     if (soft) {   // the wood frame behind, six upright channels of vinyl leaning a little, a rolled top
       const fz = back + inn * 0.045; pbox(k, f, -w / 2, 0.36, Math.min(back, fz), w / 2, 1.14, Math.max(back, fz), WOOD_BOOTH, { collide: 'cover' });
       const N = 7, cw = (w - 0.03) / N, wp = (lx: number, y: number, lz: number): V3 => { const [wx, wz] = toWorld(f, lx, lz); return [wx, y, wz]; };
-      for (let q = 0; q < N; q++) { const c0 = -w / 2 + 0.015 + cw * (q + 0.5), ring = (y: number, z: number, d: number) => Array.from({ length: 9 }, (_, i) => { const a = Math.PI * (i / 8); return wp(c0 - Math.cos(a) * cw * 0.5, y, z + inn * Math.sin(a) * d); });
+      for (let q = 0; q < N; q++) { const c0 = -w / 2 + 0.015 + cw * (q + 0.5), ring = (y: number, z: number, d: number) => Array.from({ length: k.ultra ? 9 : 6 }, (_, i) => { const a = Math.PI * (i / (k.ultra ? 8 : 5)); return wp(c0 - Math.cos(a) * cw * 0.5, y, z + inn * Math.sin(a) * d); });
         const rs = [ring(0.47, back + inn * 0.11, 0.03), ring(0.6, back + inn * 0.1, 0.04), ring(0.95, back + inn * 0.055, 0.045), ring(1.1, back + inn * 0.04, 0.035)]; k.loft(side < 0 ? rs : rs.map((g) => g.reverse()), seat); }
       const PIPE = tint(seat, '#c9b99a'), pz = side < 0 ? z1 + 0.012 : z0 - 0.012;   // piping: along the cushion's front edge, under the roll
       k.tube(wp(-w / 2 + 0.03, 0.488, pz), wp(w / 2 - 0.03, 0.488, pz), 0.006, PIPE, 6); k.tube(wp(-w / 2 + 0.02, 1.078, back + inn * 0.088), wp(w / 2 - 0.02, 1.078, back + inn * 0.088), 0.006, PIPE, 6);
-      k.tube(wp(-w / 2, 1.13, back + inn * 0.05), wp(w / 2, 1.13, back + inn * 0.05), 0.055, seat, 14);
+      k.tube(wp(-w / 2, 1.13, back + inn * 0.05), wp(w / 2, 1.13, back + inn * 0.05), 0.055, seat, k.ultra ? 14 : 9);
       for (const lx of [-w / 2 - 0.004, w / 2 - 0.004]) { const a0 = Math.min(back + inn * 0.004, back + inn * 0.12); pbox(k, f, lx, 0.36, a0, lx + 0.008, 1.12, a0 + 0.116, WOOD_BOOTH, { occlude: false }); }
     } else {
       pbox(k, f, -w / 2 + 0.004, 0.5, bz0 + (side < 0 ? 0.004 : 0), w / 2 - 0.004, 1.15, bz1 - (side < 0 ? 0 : 0.004), seat, { collide: 'cover', faces: F.ALL & ~F.NY });

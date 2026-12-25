@@ -19,6 +19,7 @@ const idx = decodeIndex(JSON.parse(fs.readFileSync(path.join(ROOT, 'public/data/
 const b = idx.buildings.find((q) => q.units.some((u) => u.id === id)); if (!b) throw new Error(`no unit ${id}`); const u = b.units.find((q) => q.id === id)!;
 const q0 = fs.readFileSync(path.join(ROOT, `public/data/chunks/${b.i}_${b.j}.bin`)), rec = readChunk(q0.buffer.slice(q0.byteOffset, q0.byteOffset + q0.byteLength) as ArrayBuffer).buildings.find((q) => q.id === b.id), ring = rec ? Array.from(rec.rings[0], (v, k) => v + ((k % 2 ? b.j : b.i) + 0.5) * 200) : null;
 const B = buildInterior({ unit: u, building: b as never, quality: 'high', ring, street: '', noBake: true, charts: true }), hash = lightHash(B), texel = opt('texel', 0.05), at = packCharts(B.cells, texel, true);
+if (process.argv.includes('--check')) { const have = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/interiors/roomLight.json'), 'utf8'))[id]?.hash; console.log(id, have === hash ? 'fits' : `is stale (${have}, now ${hash}): bake it again`); process.exit(have === hash ? 0 : 1); }
 if (!at) throw new Error('the charts do not fit one layer'); say(id, `atlas ${at.W} x ${at.H}, texel ${at.texel.toFixed(3)} m, ${at.charts.length} charts, hash ${hash}`);
 
 // --- sites: every texel of every chart, then every vertex that has no texel, then door leaves, then probes

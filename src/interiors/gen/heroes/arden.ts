@@ -10,6 +10,7 @@
  * cellar with a stash); ours is seamless from the street with markers for the club-cash beat.
  */
 import { lampShade } from '../../kit/seventies';
+import { bulbString } from '../lunchLife';
 import { shadeArtCards } from '../../kit/artShade';
 import { M, Pat, tint, type Mat } from '../../kit/materials';
 import { wornLane } from './pennDress';
@@ -49,7 +50,11 @@ export function genArden(c: GenCtx) {
     P.cigaretteMachine(k, { x: barX + 0.6, z: bz1 + 0.5, yaw: 0 }); // face to the door
     D.phoneBooth(k, { x: x0 + 0.55, z: bz1 + 1.1, yaw: -Math.PI / 2 }, 'Arden phone booth');
   });
-  P.mirror(k, { x: x0 + 0.02, z: (bz0 + bz1) / 2, yaw: -Math.PI / 2 }, bz1 - bz0 - 0.8, 0.7, 1.95, tint(M.mirror, '#3a2e26'));   // smoked, desilvered bar mirror (~0.2 of a clean one; the shader now honours the tint)
+  // the bar mirror, smoked and foxed, the whole run behind the shelves: the bottles' backs show in it
+  P.mirror(k, { x: x0 + 0.02, z: (bz0 + bz1) / 2, yaw: -Math.PI / 2 }, bz1 - bz0 - 0.5, 1.3, 1.08, k.low ? tint(M.mirror, '#3a2e26') : { ...tint(M.mirror, '#4a3e34'), p: 3 });
+  // lamps one can see: two small shaded ones on the back counter's ends, a string of colored bulbs along the top of the mirror
+  if (!k.low) { const SH = tint(M.chrome, '#8a6f42'); for (const z of [bz0 + 0.12, bz1 - 0.12]) { k.cyl(x0 + 0.2, 1.1, z, 0.05, 0.015, SH, 16); k.cyl(x0 + 0.2, 1.115, z, 0.011, 0.2, SH, 10); lampShade(k, x0 + 0.2, 1.3, z, 0.105, 0.13, 0.95, 1.2); }
+    bulbString(k, x0 + 0.09, bz0 + 0.3, bz1 - 0.3, 2.5, 1); }
   k.at(2.0, () => P.consoleTV(k, { x: x0 + 0.3, z: bz1 - 0.3, yaw: -Math.PI / 2 }, true));
   P.register(k, { x: barX - 0.35, z: bz1 - 0.6, yaw: -Math.PI / 2 }, 1.05);
   k.slot('bartender_rita', x0 + 0.9, 0, (bz0 + bz1) / 2, Math.PI / 2); k.slot('bartender', x0 + 0.9, 0, (bz0 + bz1) / 2 + 1.7, Math.PI / 2, ['11:00', '04:00']);   // Rita's scenes; whoever has the shift

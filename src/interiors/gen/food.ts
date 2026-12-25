@@ -12,6 +12,7 @@ import type { Frame } from '../kit/props';
 import * as P from '../kit/props';
 import * as D from '../kit/dress';
 import * as LC from '../kit/lunchCounter';
+import { barLight, dinerLife, specials } from './lunchLife';
 import { foodHere } from '../foodSpots';
 import * as S70 from '../kit/seventies';
 import { type GenCtx, type ShopShell, shopShell, shopLights, backGap, backRun, backRoom, inDoorPath, doorPath, clearOfDoor, goodsStrips } from './common';
@@ -145,6 +146,9 @@ function counterRun(c: GenCtx, s: ShopShell, side: 'x0' | 'x1', zStart: number, 
         P.pbox(k, mf, a0 - 0.04, y0m - 0.04, -0.005, a0 + bw + 0.04, y0m + bh + 0.04, 0.04, tint(M.chrome, '#a8a49a'), { occlude: false });   // aluminium frame
         P.pbox(k, mf, a0, y0m, -0.01, a0 + bw, y0m + bh, -0.005, tint(M.black, '#141412'), { occlude: false });
         const [ax, az] = P.toWorld(mf, a0 + bw / 2, -0.012); k.artSlot('menu', ax, y0m + bh / 2, az, bw, bh, side === 'x1' ? -1 : 1, 0, undefined, undefined, id); }); }
+    if (!k.low) { const g = grillAt.get(s), bw = Math.min(1.6, (len * 0.7 - 0.2) / 2), ga = g ? (side === 'x1' ? s.z1 - g[1] : g[1] - s.z0) : -9, taken: [number, number][] = [[board - 0.08, board + 2 * bw + 0.28], [ga - 0.68, ga + 0.68]], free: [number, number][] = []; let q = along0 + 0.3;
+      for (const [a, b] of taken.sort((u, v) => u[0] - v[0])) { if (a > q) free.push([q, a]); q = Math.max(q, b); } if (q < along0 + len) free.push([q, along0 + len]);
+      const toZ = (v: number) => (side === 'x1' ? s.z1 - v : s.z0 + v); specials(k, wallX, sx, free.map(([a, b]): [number, number] => (side === 'x1' ? [toZ(b), toZ(a)] : [toZ(a), toZ(b)])), 1.78, Math.floor(Math.abs(wallX * 7 + s.z1 * 3))); }
     // shelf of cups above the back bar
     const sf = wallFrame(s, side, along0 + 0.2, 0.3);
     if (!k.low) LC.cupShelf(k, sf, len - 0.4, 1.45); else {
@@ -156,7 +160,7 @@ function counterRun(c: GenCtx, s: ShopShell, side: 'x0' | 'x1', zStart: number, 
     if (!k.low) backDoors(c, bf, len, o.backBar, s);
     // mirror, tiered bottle shelves, cash register, TV on a high shelf
     const mf = wallFrame(s, side, along0 + 0.3, 0.02);
-    P.pbox(k, mf, 0, topY + 0.25, 0, len - 0.6, topY + 1.25, 0.02, k.low ? M.mirror : { ...M.mirror, p: 2 }, { occlude: false });
+    P.pbox(k, mf, 0, topY + 0.25, 0, len - 0.6, topY + 1.25, 0.02, k.low ? M.mirror : { ...tint(M.mirror, '#5a4c3e'), p: 2 }, { occlude: false });
     P.pbox(k, mf, -0.1, topY + 1.25, -0.08, len - 0.5, topY + 1.5, 0.02, M.woodDark, { occlude: false });
     for (const [y, dz] of [[topY, 0.3], [topY + 0.32, 0.18], [topY + 0.62, 0.12]] as [number, number][]) {
       const tf = wallFrame(s, side, along0 + 0.35, dz + 0.04);
@@ -194,15 +198,17 @@ export function genDiner(c: GenCtx, coffee = false) {
   const counterSpan = 0.62 + 0.85 + 0.62 + 0.42 + 0.45; // back bar + aisle + counter + stools reach
   const freeW = W - counterSpan;
   const bx = side === 'x1' ? s.x0 : s.x1;
+  const booths: number[] = [], tables: [number, number][] = [];
   if (freeW >= 2.6) {
     // booth row along the opposite wall
     const len = 1.85; const along = side === 'x1' ? 1 : -1;
     for (let z = s.z0 + 1.6; z + len < s.z1 - Math.max(0.5, backGap(s, side === 'x1' ? 'x0' : 'x1')); z += len) {
       P.booth(k, { x: bx + along * 0.6, z, yaw: 0 }, len, seat, top);
+      booths.push(z);
       if (r.chance(0.4)) k.slot('customer_booth', bx + along * 0.6, 0, z + 0.36, 0, { pose: 'sit', seat: 0.5 });
       if (r.chance(0.5)) P.pendant(k, bx + along * 0.6, z + len / 2, s.H, Math.min(1.4, s.H - 2.0), 0.9, M.enamelCream);
     }
-    if (freeW >= 4.4) for (let z = s.z0 + 2.2; z < s.z1 - 1.5; z += 2.2) { const x = bx + along * 2.3; P.table(k, { x, z, yaw: 0 }, 0.7, 0.7, top); P.chromeChair(k, { x, z: z - 0.55, yaw: Math.PI }, seat); P.chromeChair(k, { x, z: z + 0.55, yaw: 0 }, seat); }
+    if (freeW >= 4.4) for (let z = s.z0 + 2.2; z < s.z1 - 1.5; z += 2.2) { const x = bx + along * 2.3; tables.push([x, z]); P.table(k, { x, z, yaw: 0 }, 0.7, 0.7, top); P.chromeChair(k, { x, z: z - 0.55, yaw: Math.PI }, seat); P.chromeChair(k, { x, z: z + 0.55, yaw: 0 }, seat); }
   }
   // payphone + restroom door at the back, coat hooks, ceiling fans in older rooms
   P.payphone(k, wallFrame(s, side === 'x1' ? 'x0' : 'x1', s.z1 - s.z0 - 0.7, 0));
@@ -213,6 +219,7 @@ export function genDiner(c: GenCtx, coffee = false) {
   backRoom(c, s, s.backCell !== null ? 'kitchen' : 'storage');
   c.k.slot('waitress', freeW < 2.6 ? bx + (side === 'x1' ? 0.62 : -0.62) : side === 'x1' ? Math.min((s.x0 + s.x1) / 2, s.x1 - 3.2) : Math.max((s.x0 + s.x1) / 2, s.x0 + 3.2), 0, (s.z0 + s.z1) / 2, 0);   // past the stools in a narrow room
   k.marker('hide', s.x0 + 0.5, 0, s.z1 - 0.5, 'restroom');
+  if (!k.low && !slice) dinerLife(k, s, { unit: c.unit.id, side, booths, boothX: bx + (side === 'x1' ? 0.6 : -0.6), tables });
   if (slice) coffeeHero(c, s, side, zStart, zEnd, freeW >= 2.6);
 }
 
@@ -327,7 +334,7 @@ export function genBar(c: GenCtx) {
     P.cigaretteMachine(k, wallFrame(s, os, os === 'x0' ? (blocks ? doorPath(s).z + 0.4 - s.z0 : 0.9) : 0.9, 0.3)); }
   P.payphone(k, wallFrame(s, 'z1', side === 'x1' ? 0.5 : W - 1.0, 0));
   { const os = side === 'x1' ? 'x0' : 'x1'; let jf = wallFrame(s, os, (s.z1 - s.z0) * 0.6, 0.32); if (!clearOfDoor(s, jf.x - 0.45, jf.x + 0.45, jf.z - 0.45)) jf = wallFrame(s, os, os === 'x1' ? 0.9 : s.z1 - s.z0 - 0.9, 0.32); P.jukebox(k, jf); }   // the jukebox stays out of the door's path
-  if (!k.low) barLife(c, s, side, zStart, zEnd);
+  if (!k.low) barLife(c, s, side, zStart, zEnd); if (!k.low) barLight(k, s, side, zStart, zEnd);
   // window neon: generic script and a "BAR" block
   for (const [w0, w1] of s.windows) P.neonSign(k, (w0 + w1) / 2, 2.0, 0.35, Math.min(1.6, w1 - w0 - 0.2), r.pick([M.neonRed, M.neonBlue, M.neonPink]), -1, w0 === s.windows[0][0] ? 'BAR' : 'OPEN', c.unit.ux * c.unit.nz - c.unit.uz * c.unit.nx < 0 ? 1 : -1);
   backRoom(c, s, 'office');

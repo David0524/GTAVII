@@ -372,6 +372,28 @@ function albedoNode(ultra = false, /** High and Ultra: the light's direction alo
       const burnt = fbm(uvv.mul(3.3).add(1.7)), oil = smoothstep(0.42, 0.62, fbm(uvv.mul(2.1).add(5))), dry = mix(vec3(0.026, 0.022, 0.019), vec3(0.11, 0.07, 0.038), smoothstep(0.45, 0.7, burnt)).mul(noise2(uvv.mul(vec2(140, 9))).mul(0.4).add(0.8));
       col.assign(mix(steel, dry.add(pic0.mul(oil.mul(0.16).add(0.03))), plate));
     });
+    // 42 a printed label: paper, a border, lines of type too small to read, a device; inks from the fraction of p
+    If(id.equal(42), () => {
+      const v = floor(pat.y), s0 = fract(pat.y), px = fwidth(uvv.y), is = (n: number) => step(abs(v.sub(n)), float(0.5)), s1 = fract(s0.mul(7.3)), s2 = fract(s0.mul(23.7));
+      const ink = select(s0.lessThan(0.22), vec3(0.3, 0.035, 0.025), select(s0.lessThan(0.42), vec3(0.03, 0.028, 0.026), select(s0.lessThan(0.6), vec3(0.03, 0.09, 0.045), select(s0.lessThan(0.78), vec3(0.03, 0.05, 0.13), vec3(0.2, 0.085, 0.025)))));
+      const gold = vec3(0.42, 0.27, 0.075), alt = select(s1.lessThan(0.5), gold, select(s1.lessThan(0.75), vec3(0.42, 0.13, 0.03), vec3(0.32, 0.31, 0.26)));
+      const X = uvv.x, Y = uvv.y, ed = min(min(X, float(1).sub(X)).mul(1.3), min(Y, float(1).sub(Y))), frame = smoothstep(0.03, 0.045, ed).mul(smoothstep(0.085, 0.07, ed));
+      // type: letters as blocks with gaps, softened to an even gray once they are smaller than a pixel
+      const type = (y: N, h: number, w: number, n: number, sd: number) => { const q = X.sub(0.5).div(w).add(0.5), l = q.mul(n), g = h21(vec2(floor(l).add(s2.mul(91)), sd)), inside = step(float(0), q).mul(step(q, float(1))).mul(step(abs(Y.sub(y)), float(h / 2)));
+        const fx = fract(l), ty = Y.sub(y).div(h).add(0.5), stem = step(float(0.12), fx).mul(step(fx, float(0.4))).add(step(float(0.62), fx).mul(step(fx, float(0.86))).mul(step(float(0.35), g))), bar = step(abs(ty.sub(g.mul(0.8).add(0.1))), float(0.13)).mul(step(float(0.12), fx)).mul(step(fx, float(0.86)));
+        return inside.mul(mix(clamp(stem.add(bar), 0, 1).mul(step(float(0.06), g)), float(0.55), smoothstep(0.35 * h, 0.9 * h, px.mul(1.6)))); };
+      const oval = (rx: number, ry: number, cy: number) => length(vec2(X.sub(0.5).div(rx), Y.sub(cy).div(ry)));
+      const small = max(max(type(float(0.24), 0.05, 0.62, 22, 3), type(float(0.16), 0.045, 0.5, 18, 5)), type(float(0.86), 0.05, 0.55, 17, 9));
+      const word = type(float(0.6), 0.2, 0.78, 7, 1), crest = smoothstep(0.98, 1.02, oval(0.17, 0.13, 0.4)).oneMinus();
+      const l0 = mix(mix(mix(c, ink, max(frame, small.mul(0.8))), ink, word), alt, crest.mul(0.85));
+      const l1 = mix(ink.mul(0.55).add(0.008), gold, max(max(frame, small.mul(0.8)), max(word, crest.mul(0.6))));
+      const sash = abs(Y.sub(0.52).sub(X.sub(0.5).mul(0.55))), l2 = mix(mix(c, ink, max(small.mul(0.7), smoothstep(0.2, 0.19, sash))), mix(ink, c, type(float(0.52).add(X.sub(0.5).mul(0.55)), 0.17, 0.8, 8, 2)), smoothstep(0.16, 0.15, sash));
+      const l3 = mix(mix(select(Y.greaterThan(0.52), ink, c), select(Y.greaterThan(0.52), c, ink), max(type(float(0.74), 0.18, 0.7, 6, 4), type(float(0.2), 0.07, 0.6, 14, 6))), alt, smoothstep(1.02, 0.98, oval(0.15, 0.17, 0.5)));
+      const o4 = oval(0.5, 0.5, 0.5), l4 = mix(mix(mix(c, ink, max(type(float(0.55), 0.2, 0.66, 6, 7), type(float(0.32), 0.07, 0.5, 12, 8))), alt, smoothstep(0.84, 0.87, o4)), vec3(0.03, 0.028, 0.02), smoothstep(0.97, 1.0, o4));
+      const l5 = mix(mix(c, alt, step(float(0.8), Y).add(step(Y, float(0.1)))), ink, max(max(type(float(0.5), 0.36, 0.42, 2, 11), type(float(0.9), 0.08, 0.7, 12, 12)), max(step(abs(Y.sub(0.76)), float(0.012)), type(float(0.2), 0.06, 0.7, 16, 13))));
+      const lab = l0.mul(is(0)).add(l1.mul(is(1))).add(l2.mul(is(2))).add(l3.mul(is(3))).add(l4.mul(is(4))).add(l5.mul(is(5)));
+      col.assign(lab.mul(noise2(vec2(X.mul(5).add(s2.mul(40)), Y.mul(4))).mul(0.22).add(0.84)));
+    });
     // 40 glazed china: plates, cups, bowls. The glaze shows the lamps above as a soft light where it curves up to them, and the room at its edges
     If(id.equal(40), () => {
       const cw = normalize(positionWorld.sub(cameraPosition)), cn = normalize(normalWorld), cr = reflect(cw, cn), cf = float(1).sub(abs(dot(cw, cn)));
@@ -430,8 +452,8 @@ function albedoNode(ultra = false, /** High and Ultra: the light's direction alo
       const below = mix(room, vec3(0.13, 0.105, 0.085), smoothstep(-1.2, -1.45, hy)), pic = mix(below, vec3(0.47, 0.44, 0.37), smoothstep(1.15, 1.3, hy)).add(vec3(1.0, 0.84, 0.6).mul(lampB));
       // variant 2: behind a bar. The bottles stand a hand's breadth in front of it, so their backs show in it, sliding against the fronts as one moves
       const dn = float(0.13).div(max(abs(dot(rw, normalWorld)), float(0.2))), bu = uvv.x.add(rw.x.mul(normalWorld.z).add(rw.z.mul(normalWorld.x)).mul(dn)), by = uvv.y.add(rw.y.mul(dn));
-      const row = select(by.greaterThan(1.565), float(1.565), float(1.265)), bc = floor(bu.div(0.108)), h1 = h21(vec2(bc, row)), h2 = h21(vec2(bc.add(3.7), row.mul(5))), bh = h1.mul(0.1).add(0.2), hy2 = by.sub(row), bx = abs(fract(bu.div(0.108)).sub(0.5).add(h2.sub(0.5).mul(0.2))).mul(0.108);
-      const rad = mix(float(0.034), float(0.012), smoothstep(bh.mul(0.6), bh.mul(0.78), hy2)), glassy = smoothstep(rad.add(0.003), rad.sub(0.003), bx).mul(step(float(0), hy2)).mul(step(hy2, bh)).mul(step(float(0.1), h2)).mul(step(by, float(1.9)));
+      const row = select(variant.greaterThan(2.5), select(by.greaterThan(1.82), float(1.82), select(by.greaterThan(1.46), float(1.46), float(1.1))) /* 3: the hotel bar's shelves */, select(by.greaterThan(1.565), float(1.565), float(1.265))), bc = floor(bu.div(0.108)), h1 = h21(vec2(bc, row)), h2 = h21(vec2(bc.add(3.7), row.mul(5))), bh = h1.mul(0.1).add(0.2), hy2 = by.sub(row), bx = abs(fract(bu.div(0.108)).sub(0.5).add(h2.sub(0.5).mul(0.2))).mul(0.108);
+      const rad = mix(float(0.034), float(0.012), smoothstep(bh.mul(0.6), bh.mul(0.78), hy2)), glassy = smoothstep(rad.add(0.003), rad.sub(0.003), bx).mul(step(float(0), hy2)).mul(step(hy2, bh)).mul(step(float(0.1), h2)).mul(step(by, select(variant.greaterThan(2.5), float(2.2), float(1.9))));
       const tone = select(h1.lessThan(0.3), vec3(0.16, 0.075, 0.03), select(h1.lessThan(0.55), vec3(0.05, 0.1, 0.045), select(h1.lessThan(0.75), vec3(0.3, 0.18, 0.06), vec3(0.24, 0.25, 0.23)))).mul(smoothstep(0, 0.034, bx).mul(0.8).add(0.55)), tag = step(hy2, bh.mul(0.5)).mul(step(bh.mul(0.18), hy2)).mul(step(float(0.25), h2)), shelfB = step(abs(by.sub(row).add(0.012)), float(0.013));
       const bar = mix(mix(pic, mix(tone, vec3(0.42, 0.37, 0.28).mul(h2.mul(0.5).add(0.5)), tag), glassy), vec3(0.07, 0.045, 0.03), shelfB);
       col.assign(select(variant.greaterThan(1.5), bar, pic).mul(1.3).mul(float(1).sub(fox.mul(0.16))).mul(tintK));
@@ -512,6 +534,7 @@ function albedoNode(ultra = false, /** High and Ultra: the light's direction alo
     feat = select(id.equal(10).and(variant.lessThan(1.5)), float(0.022), feat); feat = select(id.equal(7).and(variant.lessThan(0.5)), float(0.02), feat);
     feat = select(id.equal(21).and(variant.equal(1)), float(0.05), feat);   // a newspaper filters its own small print
     feat = select(id.equal(3).and(variant.greaterThan(0.5)), float(0.03), feat);   // the strip floor keeps its strips to mid distance
+    feat = select(id.greaterThan(37.5).and(id.lessThan(42.5)), float(99), feat);   // bottles, china, steel and labels: uv 0..1 or none, they soften themselves
     const fade = float(1).sub(smoothstep(feat.mul(0.3), feat.mul(1.1), fw));
     col.assign(mix(c.mul(0.84), col, fade));
     // a hex floor walked on for sixty years (wear over 0.8): every tile its own shade, dirt in the joints, squares laid again in a lighter

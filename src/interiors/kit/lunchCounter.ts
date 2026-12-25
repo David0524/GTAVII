@@ -14,6 +14,7 @@ type P2 = [number, number];
 const at = (f: Frame, x: number, y: number, z: number): V3 => { const [wx, wz] = toWorld(f, x, z); return [wx, y, wz]; };
 /** a turned shape round (x, z): rings of [radius, y], smooth */
 export function lathe(k: Kit, f: Frame, x: number, z: number, prof: P2[], m: Mat, seg = 24, o: { cap?: boolean; glass?: boolean; /** seen from inside */ inner?: boolean } = {}) {
+  if (!k.ultra && seg > 18) seg = Math.round(18 + (seg - 18) * 0.35);
   const [cx, cz] = toWorld(f, x, z), s = o.inner ? 1 : -1; k.loft(prof.map(([r, y]) => Array.from({ length: seg }, (_, i): V3 => { const a = (i / seg) * Math.PI * 2; return [cx + Math.cos(a) * r, y, cz + s * Math.sin(a) * r]; })), m, { capEnd: o.cap ?? true, ...(o.glass ? { glass: true } : {}) });
 }
 const rod = (k: Kit, f: Frame, a: V3, b: V3, r: number, m: Mat, seg = 8) => k.tube(at(f, ...a), at(f, ...b), r, m, seg);
@@ -21,19 +22,25 @@ const rod = (k: Kit, f: Frame, a: V3, b: V3, r: number, m: Mat, seg = 8) => k.tu
 const bent = (k: Kit, f: Frame, pts: V3[], r: number, m: Mat, seg = 7) => { for (let i = 1; i < pts.length; i++) rod(k, f, pts[i - 1], pts[i], r, m, seg); };
 
 /** a diner's cup: thick white china, a green line under the lip, a ring handle. y = where it stands; over: upside down on its rim */
-export function cup(k: Kit, f: Frame, x: number, y: number, z: number, turn = 0, o: { over?: boolean; seg?: number } = {}) {
-  const C = tint(M.porcelain, '#e9e4d6'), S = o.seg ?? 14, Y = (h: number) => (o.over ? y + 0.078 - h : y + h), pr = (p: P2[]) => { const q = p.map(([r, h]): P2 => [r, Y(h)]); return o.over ? q.reverse() : q; };
-  lathe(k, f, x, z, pr([[0.023, 0], [0.028, 0.005], [0.036, 0.024], [0.041, 0.055], [0.0425, 0.078]]), C, S, { cap: !!o.over });
-  if (!o.over) lathe(k, f, x, z, [[0.0395, y + 0.078], [0.037, y + 0.045], [0.028, y + 0.012]].reverse() as P2[], tint(C, '#c9c4b6'), S, { cap: false, inner: true });
+export function cup(k: Kit, f: Frame, x: number, y: number, z: number, turn = 0, o: { over?: boolean; seg?: number; /** one of many on a shelf: fewer rings */ plain?: boolean } = {}) {
+  const C = tint(M.porcelain, '#e9e4d6'), S = k.ultra ? 14 : o.seg ?? 14, plain = !k.ultra && !!o.plain, Y = (h: number) => (o.over ? y + 0.078 - h : y + h), pr = (p: P2[]) => { const q = p.map(([r, h]): P2 => [r, Y(h)]); return o.over ? q.reverse() : q; };
+  lathe(k, f, x, z, pr(plain ? [[0.025, 0], [0.037, 0.026], [0.0425, 0.078]] : [[0.023, 0], [0.028, 0.005], [0.036, 0.024], [0.041, 0.055], [0.0425, 0.078]]), C, S, { cap: !!o.over });
+  if (!o.over) lathe(k, f, x, z, (plain ? [[0.0405, y + 0.0775], [0.001, y + 0.05]] : [[0.0395, y + 0.078], [0.037, y + 0.045], [0.028, y + 0.012]]).reverse() as P2[], tint(C, '#c9c4b6'), S, { cap: false, inner: true });
   lathe(k, f, x, z, pr([[0.0418, 0.062], [0.0423, 0.0665]]), tint(M.porcelain, '#2f6a48'), S, { cap: false });
-  const c = Math.cos(turn), s = Math.sin(turn), h = (r: number, yy: number): V3 => [x + c * r, Y(yy), z + s * r]; bent(k, f, [h(0.039, 0.062), h(0.058, 0.06), h(0.064, 0.042), h(0.054, 0.026), h(0.036, 0.024)], 0.0046, C, 6);
+  const c = Math.cos(turn), s = Math.sin(turn), h = (r: number, yy: number): V3 => [x + c * r, Y(yy), z + s * r]; bent(k, f, plain ? [h(0.039, 0.06), h(0.063, 0.052), h(0.056, 0.028), h(0.036, 0.024)] : [h(0.039, 0.062), h(0.058, 0.06), h(0.064, 0.042), h(0.054, 0.026), h(0.036, 0.024)], 0.0046, C, plain ? 3 : 6);
+}
+/** a pressed glass ashtray, amber or smoke, a thick rim with rests, ash and butts in it */
+export function ashDish(k: Kit, x: number, y: number, z: number, butts = 4) {
+  const f: Frame = { x: 0, z: 0, yaw: 0 }, g = tint(M.vinylBrown, hash(x * 7, z * 3) < 0.6 ? '#5a3212' : '#3c3a34', { p: 0 }), S = k.low ? 8 : 16;
+  lathe(k, f, x, z, [[0.052, y], [0.062, y + 0.012], [0.064, y + 0.026], [0.06, y + 0.029]], g, S, { cap: false }); lathe(k, f, x, z, [[0.004, y + 0.008], [0.045, y + 0.009], [0.055, y + 0.027], [0.06, y + 0.029]], tint(g, '#241a12'), S, { cap: false, inner: true });
+  if (!k.low) for (let q = 0; q < butts; q++) { const a = hash(q + x * 13, z) * 6.283, r = 0.012 + hash(q, x * 5) * 0.022, b = a + 0.9 + hash(q, 9) * 1.4, p: V3 = [x + Math.cos(a) * r, y + 0.0135, z + Math.sin(a) * r], e: V3 = [p[0] + Math.cos(b) * 0.021, y + 0.019, p[2] + Math.sin(b) * 0.021], m: V3 = [(p[0] + e[0]) / 2, y + 0.016, (p[2] + e[2]) / 2]; k.tube(p, m, 0.0038, tint(M.paper, '#d9d0bd'), 6); k.tube(m, e, 0.0038, tint(M.paper, '#b9824a'), 6); }
 }
 /** the shelf of cups over the back counter: a steel shelf with a rolled lip on brackets, cups two by two, more on hooks beneath */
 export function cupShelf(k: Kit, f: Frame, len: number, y: number) {
   bb(k, f, 0, y, 0, len, y + 0.022, 0.29, SS, 0.004); rod(k, f, [0, y + 0.012, 0], [len, y + 0.012, 0], 0.013, POL, 10);
   for (let a = 0.25; a < len; a += 1.15) { bb(k, f, a - 0.012, y - 0.16, 0.262, a + 0.012, y, 0.288, SS, 0.003); bent(k, f, [[a, y - 0.15, 0.27], [a, y - 0.09, 0.18], [a, y - 0.012, 0.05]], 0.008, POL, 7); }
-  for (let q = 0.1, i = 0; q < len - 0.08; q += 0.118, i++) { const v = hash(i, f.z); if (v < 0.1) continue; cup(k, f, q, y + 0.022, 0.1 + v * 0.02, v * 6.28, { seg: 12, over: v > 0.62 }); if (v > 0.35 && v <= 0.62) cup(k, f, q + 0.003, y + 0.05, 0.1 + v * 0.02, v * 6.28 + 0.7, { seg: 12 }); }
-  for (let q = 0.16, i = 0; q < len - 0.1; q += 0.13, i++) { if (hash(i, 7.7 + f.z) < 0.35) continue; bent(k, f, [[q, y, 0.055], [q, y - 0.024, 0.055], [q + 0.01, y - 0.032, 0.055], [q + 0.018, y - 0.022, 0.055]], 0.0022, POL, 5); cup(k, f, q - 0.043, y - 0.115, 0.055, 0.06 + hash(i) * 0.12, { seg: 12 }); }
+  for (let q = 0.1, i = 0; q < len - 0.08; q += k.ultra ? 0.118 : 0.148, i++) { const v = hash(i, f.z); if (v < 0.1) continue; cup(k, f, q, y + 0.022, 0.1 + v * 0.02, v * 6.28, { seg: 8, plain: true, over: v > 0.62 }); if (v > 0.35 && v <= 0.62) cup(k, f, q + 0.003, y + 0.05, 0.1 + v * 0.02, v * 6.28 + 0.7, { seg: 8, plain: true }); }
+  for (let q = 0.16, i = 0; q < len - 0.1; q += 0.13, i++) { if (hash(i, 7.7 + f.z) < (k.ultra ? 0.35 : 0.58)) continue; bent(k, f, [[q, y, 0.055], [q, y - 0.024, 0.055], [q + 0.01, y - 0.032, 0.055], [q + 0.018, y - 0.022, 0.055]], 0.0022, POL, 5); cup(k, f, q - 0.043, y - 0.115, 0.055, 0.06 + hash(i) * 0.12, { seg: 8, plain: true }); }
 }
 
 /** twin coffee urn on a stand, 0.75 wide: two drums with gauge glasses, taps over a grated tray, a hot-water dome between */
@@ -55,7 +62,7 @@ export function urn(k: Kit, f: Frame, y0: number) {
 
 /** one pie in its tin. kind 0 apple (domed, vented), 1 cherry (lattice), 2 lemon meringue (browned peaks), 3 blueberry; cut: a slice or more is gone (0 to 1 of the round left) */
 export function pie(k: Kit, f: Frame, x: number, y: number, z: number, kind: number, left = 1, turn = 0) {
-  const S = 40, R = 0.112, TIN = tint(M.chrome, '#a9a8a2'), CRUST = tint(M.paper, ['#b9763a', '#c08444', '#c99a58', '#b57a42'][kind & 3]), DARK = tint(M.paper, ['#8d5426', '#97602c', '#a06a32', '#8a5628'][kind & 3]), FILL = tint(M.vinylRed, ['#a86a2c', '#7a0f12', '#d9b53a', '#2a1636'][kind & 3]);
+  const S = k.ultra ? 40 : 24, R = 0.112, TIN = tint(M.chrome, '#a9a8a2'), CRUST = tint(M.paper, ['#b9763a', '#c08444', '#c99a58', '#b57a42'][kind & 3]), DARK = tint(M.paper, ['#8d5426', '#97602c', '#a06a32', '#8a5628'][kind & 3]), FILL = tint(M.vinylRed, ['#a86a2c', '#7a0f12', '#d9b53a', '#2a1636'][kind & 3]);
   lathe(k, f, x, z, [[0.085, y], [0.09, y + 0.002], [0.112, y + 0.03], [0.12, y + 0.032]], TIN, 28, { cap: false }); lathe(k, f, x, z, [[0.085, y + 0.002], [0.116, y + 0.0315]].reverse() as P2[], tint(M.chrome, '#8e8c86'), 28, { inner: false });
   const n = Math.max(3, Math.round(S * left)), a0 = turn, da = (Math.PI * 2) / S, pt = (r: number, a: number, h: number) => at(f, x + Math.cos(a) * r, y + h, z + Math.sin(a) * r);
   const wave = (a: number) => 1 + 0.028 * Math.cos(a * 22), prof: P2[] = kind === 2 ? [[R, 0.034], [R * 0.93, 0.056], [R * 0.7, 0.07], [R * 0.4, 0.075], [0.002, 0.078]] : kind === 0 || kind === 3 ? [[R, 0.036], [R * 0.9, 0.039], [R * 0.82, 0.048], [R * 0.5, 0.06], [0.002, 0.064]] : [[R, 0.036], [R * 0.9, 0.037], [R * 0.86, 0.035], [R * 0.5, 0.037], [0.002, 0.038]];
@@ -138,8 +145,8 @@ export function condiments(k: Kit, f: Frame, y: number, o: { ketchup?: boolean; 
 }
 /** plates in a stack, n of them: one turned shape with a groove at every rim, the well of the top one */
 export function plateStack(k: Kit, f: Frame, x: number, y: number, z: number, n: number, r = 0.095) {
-  const C = tint(M.porcelain, '#e9e4d6'), t = 0.0075, p: P2[] = [[r * 0.6, y]]; for (let q = 0; q < n; q++) p.push([r * 0.66, y + q * t + 0.001], [r, y + q * t + 0.0135], [r, y + q * t + 0.0155]); lathe(k, f, x, z, p, C, 26, { cap: false });
-  const top = y + (n - 1) * t; lathe(k, f, x, z, [[r, top + 0.0155], [r * 0.66, top + 0.0045], [0.001, top + 0.004]], C, 26, { cap: false }); lathe(k, f, x, z, [[r * 0.93, top + 0.0137], [r * 0.905, top + 0.0128]], tint(M.porcelain, '#2f6a48'), 26, { cap: false });
+  const C = tint(M.porcelain, '#e9e4d6'), t = 0.0075, p: P2[] = [[r * 0.6, y]]; for (let q = 0; q < n; q++) p.push([r * 0.72, y + q * t + 0.002], [r, y + q * t + 0.0145]); const S = k.ultra ? 26 : 15; lathe(k, f, x, z, p, C, S, { cap: false });
+  const top = y + (n - 1) * t; lathe(k, f, x, z, [[r, top + 0.0155], [r * 0.66, top + 0.0045], [0.001, top + 0.004]], C, S, { cap: false }); lathe(k, f, x, z, [[r * 0.93, top + 0.0137], [r * 0.905, top + 0.0128]], tint(M.porcelain, '#2f6a48'), S, { cap: false });
 }
 /** water glasses upside down on a folded towel, four in a row along x */
 export function glassesDry(k: Kit, f: Frame, x: number, y: number, z: number) {
