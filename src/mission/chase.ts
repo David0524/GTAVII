@@ -18,8 +18,8 @@ export interface ChaseObjective {
 export interface Chase { kind: ChaseKind; spec: AgentSpec; dest: Pt | null; safe: Pt[]; /** refuges he stood at when it began, until he has been away from them */ shut?: Pt[]; /** the one who is to shake them off: where he stood when, until he moves on */ me?: Pt & { t: number }; /** a tail: where he last moved, and when; and since when he has been where he was going */ last?: Pt & { t: number }; thereT?: number }
 
 /** how far off he starts (m), by kind: far enough not to be caught at once, near enough to be seen */
-// shake: he runs 5.4 m/s and the player 6; from 18 m he had one who read "Lose him" first after six seconds (M5 o8, mission play)
-const START = { catch: 12, tail: 18, shake: 28, shakeCar: 45, race: 12 } as const;
+// shake: 28 was six seconds to look round and set off, and M9 was lost twice on it. He runs 5.4 m/s and the player 6; from 18 m he had one who read "Lose him" first after six seconds (M5 o8, mission play)
+const START = { catch: 12, tail: 18, shake: 36, shakeCar: 45, race: 12 } as const;
 /** An escape on foot, how fast he runs by the job's difficulty (m/s). The player does 6 for the 5 to 9 s his wind lasts and 3.4 after that; one who ran
  *  5.4 without ever tiring had everybody within twenty seconds (tools/gameplay/escapeProbe.ts); 4.6 had one who weaves between parked cars (M5 run 9) */
 export const ESCAPE_RUN: Record<'easy' | 'normal' | 'hard', number> = { easy: 4.1, normal: 4.4, hard: 4.9 };

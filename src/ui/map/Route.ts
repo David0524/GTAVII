@@ -132,6 +132,11 @@ export function turns(route: { pts: number[]; streets: number[] }, streets: Stre
 }
 
 /** "Left on Thirty-Fourth" style call-out text (period speech: numbers as words). */
+/** which way the route runs from here, as New York says it (the island's grid leans 29 degrees east of north) */
+export function wayBack(pts: ArrayLike<number>, x: number, z: number): string {
+  let k = 2; while (k < pts.length - 2 && Math.hypot(pts[k] - x, pts[k + 1] - z) < 25) k += 2; const dx = pts[k] - x, dz = pts[k + 1] - z, A = (29 * Math.PI) / 180, up = dx * Math.sin(A) - dz * Math.cos(A), east = dx * Math.cos(A) + dz * Math.sin(A);
+  return `Turn round, ${Math.abs(up) > Math.abs(east) ? (up > 0 ? 'uptown' : 'downtown') : east > 0 ? 'east' : 'west'}`;
+}
 export function callout(t: Turn): string {
   const st = t.onto.match(/^(?:West|East) (\d+)(?:st|nd|rd|th) Street$/);
   const av = t.onto.match(/^(\d+)(?:st|nd|rd|th) Avenue$/);

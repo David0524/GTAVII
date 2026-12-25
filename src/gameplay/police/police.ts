@@ -25,7 +25,7 @@ import { TUNE } from '../tuning';
 export type UnitKind = 'foot' | 'radio_car' | 'sector_car' | 'plainclothes' | 'roadblock';
 /** a room anybody may walk into, as the engine knows it: outside its street door, a step inside, the middle he can walk to straight from there */
 export interface PublicRoom { key: string; y: number; door: [number, number]; in: [number, number]; middle: [number, number] }
-export type UnitState = 'inside' | 'post' | 'enroute' | 'search' | 'suspicious' | 'approach' | 'encounter' | 'pursuit' | 'arrest' | 'leave' | 'roadblock' | 'combat' | 'down';
+export type UnitState = 'inside' | 'post' | 'enroute' | 'search' | 'suspicious' | 'approach' | 'encounter' | 'pursuit' | 'arrest' | 'leave' | 'roadblock' | 'combat' | 'down' | /** a car on the scene: its two officers are out of it */ 'parked';
 export interface Unit {
   id: string; kind: UnitKind; precinct: string; report: number | null;
   x: number; z: number; yaw: number; state: UnitState; t: number;
@@ -43,11 +43,17 @@ export interface Unit {
   tookFrom: string | null; tookAt: number; tookReport: number | null;
   indoorCheck?: number;
   /** he has gone into a room to look for somebody (state `inside`), or is dealing with him there; `leg` 0 to the door, 1 in, 2 to the middle, 3 looking about, 4 out */
-  inside?: PublicRoom & { leg: number; t: number }; /** when he last looked into one */ lookedIn?: number;
+  inside?: PublicRoom & { leg: number; t: number; /** past the sidewalk's edge: he walks to the door on his own */ hand?: boolean }; /** when he last looked into one */ lookedIn?: number;
   /** where this unit wants to be and how fast (for an external mover) */
   target?: [number, number] | null; pace?: number;
   /** a stakeout: stand off this point (a subway exit) and watch it until `until` (police time) */
   watch?: { at: [number, number]; until: number } | null;
+  /** an officer who has got out of this car (unit id) */
+  crewOf?: string;
+  /** the last steps up to a man who stands off the sidewalks (a plaza, the roadway): the sim has no path there and leaves him at the curb, so he walks here on his own */
+  byHand?: boolean; heldT?: number;
+  /** a beat cop of the street (ped id) who has been called to duty, and goes back to his beat after */
+  ped?: string;
 }
 export interface Report {
   id: number; precinct: string; kinds: CrimeKind[]; heat: number; description: Description; lastKnown: [number, number]; crimeAt: [number, number];
@@ -56,12 +62,15 @@ export interface Report {
   crimeIds: Set<number>;
   /** somebody has looked into the room it was reported from */
   looked?: boolean;
+  /** whoever was sent has been there */
+  reached?: boolean;
 }
 export interface SuspectCtx { id: string; pos: [number, number, number]; appearance: Appearance; speed: number; weaponDrawn: boolean; bleeding: boolean; indoors: boolean; subway: boolean; inVehicle: boolean; surrendered: boolean; oddLook?: boolean; /** 0..1 how well a crowd hides them right now (blend × crowd density) */ crowd?: number; /** indoors somewhere the public can walk in (diner, shop, lobby) */ indoorsPublic?: boolean; /** which one, if an officer can really come in */ room?: PublicRoom | null; /** in an Interiors hiding spot */ hiding?: boolean; /** ducked into an alley: in shadow, off the avenue */ alley?: boolean }
 
 export interface PoliceEvents extends Record<string, unknown> {
   reportFiled: { report: Report; via: string; merged: boolean };
   dispatched: { unit: Unit; report: Report };
+  /** the officers of a car are out of it */ crewOut: { unit: string; crew: string[] };
   spotted: { unit: string; suspect: string; match: number };
   stop: { unit: string; suspect: string };
   pursuit: { unit: string; suspect: string };
@@ -156,6 +165,8 @@ export const SPEC: Record<UnitKind, { delay: number; speed: number; fast: number
   roadblock: { delay: 45, speed: 14, fast: 16, sight: 55, fov: 160, search: 240 },
 };
 const THINK = 0.2;
+/** what goes on this near (m) he turns round to */
+const NOTICE = 5;
 
 export function tierOf(effHeat: number) { let t = 0; for (const h of TIER_HEAT) if (effHeat >= h) t++; return t; }
 export function needs(tier: number, officerDown = false): Partial<Record<UnitKind, number>> {
@@ -181,7 +192,7 @@ export class Police extends Emitter<PoliceEvents> {
   stats = { thinkMs: 0 };
   /** Where a responding unit appears (out of sight, on the street grid). Scene/engine overrides. */
   spawnAt: (kind: UnitKind, near: [number, number], pct: PrecinctDef) => [number, number] = (_k, near, pct) => {
-    const dx = near[0] - pct.station[0], dz = near[1] - pct.station[1], L = Math.hypot(dx, dz) || 1, r = Math.min(L, 220);
+    const dx = near[0] - pct.station[0], dz = near[1] - pct.station[1], L = Math.hypot(dx, dz) || 1, r = Math.min(L, _k === 'foot' ? 120 : 220); // (a man on foot is one from a few corners on, not from the house)
     return [near[0] - (dx / L) * r, near[1] - (dz / L) * r];
   };
   /** Chokepoints for roadblocks around a point (intersections ~250 m out). */
@@ -250,7 +261,7 @@ export class Police extends Emitter<PoliceEvents> {
   witnessedByUnit(kind: CrimeKind, s: SuspectCtx, at: [number, number, number]): Unit | null {
     let best: Unit | null = null, bd = Infinity;
     for (const u of this.units.values()) {
-      if (u.state === 'down' || u.state === 'leave') continue;
+      if (u.state === 'down' || u.state === 'leave' || u.state === 'parked') continue;
       const d = Math.hypot(u.x - at[0], u.z - at[2]);
       const range = this.sightFor(u, s);
       if (d <= range && d < bd && this.canSee(u, s.pos, range)) { bd = d; best = u; }
@@ -320,6 +331,9 @@ export class Police extends Emitter<PoliceEvents> {
       this.emit('dispatched', { unit: u, report: r });
       return;
     }
+    // the beat cop who is two corners away is who they send (one stood 57 m off and walked the other way while a new man set out from the next avenue)
+    if (kind === 'foot') { let near: Unit | null = null, bd = 220; for (const v of this.units.values()) if (v.kind === 'foot' && v.state === 'post' && v.report === null && !v.inside && v.precinct === pct.id) { const d = Math.hypot(v.x - r.lastKnown[0], v.z - r.lastKnown[1]); if (d < bd) { bd = d; near = v; } }
+      if (near) { this.assign(near, r, r.lastKnown); this.emit('dispatched', { unit: near, report: r }); return; } }
     const [x, z] = this.project(...this.spawnAt(kind, r.lastKnown, pct));
     const u = this.addUnit(kind, pct.id, x, z, { state: 'enroute' });
     this.assign(u, r, r.lastKnown);
@@ -330,6 +344,17 @@ export class Police extends Emitter<PoliceEvents> {
     this.assign(u, r, at); u.ownDesc = desc; u.lastSeen = at; u.lostFor = 0; u.recog = 1;
     this.setState(u, 'pursuit');
     this.emit('pursuit', { unit: u.id, suspect: r.perp });
+  }
+  /**
+   * The car has stopped at the scene, as near as the street lets it (the sim says so; a side street parked solid keeps it on the avenue): both officers get out and go on
+   * on foot. Until 25 December nobody ever got out: the car stood 45 m off with a call nobody answered, for as long as one cared to wait (playtest B26).
+   */
+  crewOut(carId: string): Unit[] {
+    const c = this.units.get(carId), r = c && this.report(c); if (!c || !r || c.kind === 'foot' || c.kind === 'roadblock' || !['enroute', 'search', 'suspicious', 'approach', 'encounter'].includes(c.state)) return [];
+    const was = c.state, side = [Math.cos(c.yaw), -Math.sin(c.yaw)], out = [1, -1].map((k) => {
+      const u = this.addUnit(c.kind === 'plainclothes' ? 'plainclothes' : 'foot', c.precinct, c.x + side[0] * 1.6 * k, c.z + side[1] * 1.6 * k, { state: 'enroute', corrupt: c.corrupt, investigator: c.investigator }); u.crewOf = c.id; u.yaw = c.yaw; u.ownDesc = c.ownDesc; u.lastSeen = c.lastSeen; u.recog = c.recog;
+      this.assign(u, r, c.lastSeen ?? r.lastKnown); if (was === 'suspicious' || was === 'approach' || was === 'encounter') this.setState(u, was === 'encounter' ? 'approach' : was); return u; });
+    this.setState(c, 'parked'); c.searchPts = []; this.emit('crewOut', { unit: c.id, crew: out.map((u) => u.id) }); return out;
   }
   private assign(u: Unit, r: Report, at: [number, number]) {
     u.report = r.id; if (!r.units.includes(u.id)) r.units.push(u.id);
@@ -354,15 +379,18 @@ export class Police extends Emitter<PoliceEvents> {
    */
   sightFor(u: Unit, s: Pick<SuspectCtx, 'inVehicle'> & { alley?: boolean }) {
     if (s.alley && !s.inVehicle) return u.sight * HIDE.alleySight; // in the shadow of an alley, off the avenue's light
-    if (!s.inVehicle) return u.sight;
+    if (!s.inVehicle) return u.state === 'suspicious' ? u.sight * 1.3 : u.sight; // (he has noticed him: a step back doesn't lose him)
     return u.state === 'pursuit' || u.state === 'approach' ? Math.max(u.sight, VEHICLE_TRACK) : Math.max(u.sight, VEHICLE_SPOT);
   }
   /** he sits in the room the case is about, or right beside it, and nobody has been in to look (they get four minutes) */
   private unlooked(r: Report, s: SuspectCtx) { return !r.looked && !!s.room && s.indoors && !s.hiding && r.units.length > 0 && r.age < 240 && [r.crimeAt, r.lastKnown].some((q) => Math.hypot(q[0] - s.room!.door[0], q[1] - s.room!.door[1]) < 25); }
+  /** how far round he looks: whoever deals with a man keeps his eyes on him whichever way his feet or his car point (a car that had spotted him looked down its hood and lost him again,
+   *  over and over: playtest B26), and two officers in a car on a call look out of all its windows but the back */
+  private fovOf(u: Unit) { return u.state === 'suspicious' || u.state === 'approach' || u.state === 'encounter' || u.state === 'arrest' ? Math.PI * 2 : u.kind !== 'foot' && u.kind !== 'roadblock' && u.report !== null ? Math.max(u.fov, (300 * Math.PI) / 180) : u.fov; }
   canSee(u: Unit, p: [number, number, number], range = u.sight) {
     const dx = p[0] - u.x, dz = p[2] - u.z, d = Math.hypot(dx, dz);
     if (d > range) return false;
-    if (u.fov < Math.PI * 2 - 1e-3 && Math.abs(wrapAngle(Math.atan2(-dx, -dz) - u.yaw)) > u.fov / 2) return false;
+    const fov = this.fovOf(u); if (d > NOTICE && fov < Math.PI * 2 - 1e-3 && Math.abs(wrapAngle(Math.atan2(-dx, -dz) - u.yaw)) > fov / 2) return false;
     const eyeY = (u.inside && u.inside.leg > 0 ? u.inside.y : this.world.ground(u.x, u.z)) + (u.kind === 'foot' ? 1.65 : 1.25);
     const o: [number, number, number] = [u.x, eyeY, u.z];
     const tx = p[0] - o[0], ty = p[1] - o[1], tz = p[2] - o[2], L = Math.hypot(tx, ty, tz) || 1;
@@ -397,7 +425,7 @@ export class Police extends Emitter<PoliceEvents> {
     const cones: SearchView['cones'] = [];
     const roadblocks: SearchView['roadblocks'] = [];
     for (const u of this.units.values()) {
-      if (u.state === 'down' || u.state === 'leave') continue;
+      if (u.state === 'down' || u.state === 'leave' || u.state === 'parked') continue;
       const onIt = u.report === r.id;
       if (!onIt && u.state !== 'post') continue;
       cones.push({ unit: u.id, kind: u.kind, x: u.x, z: u.z, yaw: u.yaw, range: s ? this.sightFor(u, s) : u.sight, fov: u.fov, state: u.state, looking: onIt });
@@ -419,7 +447,10 @@ export class Police extends Emitter<PoliceEvents> {
       const s = suspects.find((x) => x.id === r.perp);
       const chasing = r.units.some((id) => { const u = this.units.get(id); return u && (u.state === 'pursuit' || u.state === 'combat' || u.state === 'encounter'); });
       // no case goes cold before anybody has looked into the very place it was reported from (45 minutes of radio about the Corwin, and nobody came in: playtest)
-      if (!chasing && !(s && this.unlooked(r, s))) r.heat -= this.coolRate(r, s, r.heat, r.sinceSighting) * dt;
+      // nor while the first man they sent is still on his way: he gets there and looks about (three minutes at most)
+      r.reached ||= r.units.some((id) => { const u = this.units.get(id); return !!u && u.state !== 'enroute' && u.state !== 'post' && u.state !== 'leave'; });
+      const coming = !r.reached && r.age < 180 && this.payoffOf(r.precinct) < 0.5 && /* (a house on the pad has other things to do) */ (r.pending.length > 0 || r.units.some((id) => this.units.get(id)?.state === 'enroute'));
+      if (!chasing && !(s && this.unlooked(r, s))) { const cooler = r.heat - this.coolRate(r, s, r.heat, r.sinceSighting) * dt; r.heat = coming ? Math.max(cooler, Math.min(r.heat, TIER_HEAT[0])) : cooler; }
       for (const p of [...r.pending]) if (this.time >= p.at) { r.pending.splice(r.pending.indexOf(p), 1); const t = tierOf(this.effHeat(r)); if (t > 0 && (needs(t, this.isCitywide(r))[p.kind] ?? 0) > (r.spawned[p.kind] ?? 0)) this.dispatch(r, p.kind); } // re-checked when it comes due: a radio car queued at tier 2 stays in the garage if it's cooled to the beat cop
       if (r.heat < 0.3) this.clear(r, 'decay');
     }
@@ -454,7 +485,15 @@ export class Police extends Emitter<PoliceEvents> {
   private think(u: Unit, dt: number, suspects: SuspectCtx[]) {
     if (u.state === 'down' || u.state === 'combat') return;
     const r = this.report(u);
-    if (u.state === 'leave') { if (u.t > 25) this.units.delete(u.id); return; }
+    if (u.state === 'leave') { if (u.t > 25 || u.ped) this.units.delete(u.id); return; }
+    if (u.state === 'parked') { // it waits for its men, and goes after him when he drives off
+      const men = [...this.units.values()].filter((q) => q.crewOf === u.id && q.state !== 'leave' && q.state !== 'down'), s = suspects[0];
+      if (r && s?.inVehicle && s.speed > 3 && men.some((q) => q.state === 'pursuit' || q.state === 'approach' || q.state === 'encounter') && this.canSee(u, s.pos, this.sightFor(u, s))) { for (const q of men) if (Math.hypot(q.x - u.x, q.z - u.z) < 40) this.units.delete(q.id); u.lastSeen = [s.pos[0], s.pos[2]]; u.ownDesc ??= r.description; this.setState(u, 'pursuit'); this.emit('pursuit', { unit: u.id, suspect: s.id }); }
+      else if (!r || !men.length) { this.setState(u, 'leave'); this.emit('standDown', { unit: u.id }); }
+      return;
+    }
+    // a man on foot is not arrested through a car window
+    if ((u.state === 'approach' || u.state === 'encounter') && u.kind !== 'foot' && u.kind !== 'roadblock' && !u.crewOf && r && suspects[0] && !suspects[0].inVehicle && suspects[0].speed < 3) { const d = Math.hypot(suspects[0].pos[0] - u.x, suspects[0].pos[2] - u.z); if (d < 30 || (d < 60 && u.speed < 3)) { this.crewOut(u.id); return; } }
     // a drawn gun in plain sight needs no description
     for (const s of suspects) {
       if (!s.weaponDrawn || s.indoors || s.subway || ['pursuit', 'approach', 'encounter', 'arrest', 'leave', 'roadblock'].includes(u.state)) continue;
@@ -520,7 +559,9 @@ export class Police extends Emitter<PoliceEvents> {
     }
     // encounter resolution
     const s = suspects[0];
-    if (u.state === 'approach' && s && seen && Math.hypot(s.pos[0] - u.x, s.pos[2] - u.z) < (u.kind === 'foot' || u.kind === 'plainclothes' ? 4 : 6)) this.setState(u, 'encounter');
+    if (u.state === 'approach' && s && seen && Math.hypot(s.pos[0] - u.x, s.pos[2] - u.z) < (u.kind === 'foot' || u.kind === 'plainclothes' ? 5.5 : 6)) this.setState(u, 'encounter'); // (whoever follows a man in the street stops about 4.5 m short of him)
+    // made out, and he runs for it: after him
+    if (u.state === 'approach' && s && seen && s.speed > 4.2 && u.t > 0.5 && !s.inVehicle) { this.setState(u, 'pursuit'); this.emit('pursuit', { unit: u.id, suspect: s.id }); if (r) this.radioConverge(r, s, u.id); }
     if (u.state === 'encounter' && s) {
       const d = Math.hypot(s.pos[0] - u.x, s.pos[2] - u.z);
       if (d > 9 || s.speed > 4.2) {
@@ -537,7 +578,7 @@ export class Police extends Emitter<PoliceEvents> {
       u.searchFor += dt;
       const spec = SPEC[u.kind];
       if (u.searchFor > spec.search && (!r || r.sinceSighting > 30) && !(u.watch && this.time < u.watch.until)) {
-        if (u.post) { u.report = null; u.searchPts = []; this.setState(u, 'post'); } // back to the beat
+        if (u.post && !u.ped) { u.report = null; u.searchPts = []; this.setState(u, 'post'); } // back to the beat
         else { this.setState(u, 'leave'); this.emit('standDown', { unit: u.id }); }
       }
     }
@@ -626,7 +667,8 @@ export class Police extends Emitter<PoliceEvents> {
     if (u.state !== 'pursuit' && (u.kind === 'foot' || u.kind === 'plainclothes')) stepStamina(u.stamina, dt, u.speed > 2 ? 'walk' : 'idle');
     u.target = target; u.pace = pace;
     if (u.inside) { this.moveInside(u, dt, s, target, pace); return; }
-    if (this.externalMovement) return; // the sim drives and walks them (integration/simAdapter.ts reads target/pace, writes x/z/yaw/speed)
+    if (u.byHand && s && u.state !== 'encounter' && Math.hypot(s.pos[0] - u.x, s.pos[2] - u.z) < 1.5) target = null;
+    if (this.externalMovement && !u.byHand) return; // the sim drives and walks them (integration/simAdapter.ts reads target/pace, writes x/z/yaw/speed)
     if (!target) { u.speed = 0; return; }
     const dx = target[0] - u.x, dz = target[1] - u.z, d = Math.hypot(dx, dz);
     if (d < 0.05) { u.speed = 0; return; }
@@ -642,7 +684,7 @@ export class Police extends Emitter<PoliceEvents> {
       if (u.state !== 'inside' && I.leg > 0) I.leg = 4; // he is wanted in the street again
       v = u.state === 'pursuit' ? pace : I.leg === 0 ? 2.4 : 1.5; const at = (p: [number, number]) => Math.hypot(p[0] - u.x, p[1] - u.z) < 0.3;
       // up to the door the sim walks a man on foot; the driver gets out and goes over
-      if (I.leg === 0) { to = I.door; if (at(I.door) || (u.kind === 'foot' && Math.hypot(I.door[0] - u.x, I.door[1] - u.z) < 1.5)) I.leg = 1; else if (this.externalMovement && u.kind === 'foot') { if (u.t > 40) { u.inside = undefined; this.setState(u, 'search'); } return; } }
+      if (I.leg === 0) { to = I.door; if (at(I.door) || (u.kind === 'foot' && Math.hypot(I.door[0] - u.x, I.door[1] - u.z) < 1.5)) I.leg = 1; else if (this.externalMovement && u.kind === 'foot' && !(I.hand ||= u.t > 1 && u.speed < 0.3 && Math.hypot(I.door[0] - u.x, I.door[1] - u.z) < 9)) { if (u.t > 40) { u.inside = undefined; this.setState(u, 'search'); } return; } }
       if (I.leg === 1) { to = I.in; if (at(I.in)) I.leg = 2; }
       if (I.leg === 2) { to = I.middle; if (at(I.middle)) { I.leg = 3; I.t = 0; const q = this.report(u); if (q) q.looked = true; } }
       if (I.leg === 3) { to = null; I.t += dt; u.yaw += Math.sin(I.t * 1.6) * 1.5 * dt; if (I.t > LOOK_ABOUT) I.leg = 4; }

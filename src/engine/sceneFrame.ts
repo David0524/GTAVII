@@ -40,13 +40,23 @@ export function carTalk(ray: Ray, c: P, at: P): P | null {
   const dx = at.x - c.x, dz = at.z - c.z, D = Math.hypot(dx, dz); if (D < 1) return null; const ux = dx / D, uz = dz / D, back = Math.min(NEAR_SPEAKER, D + 1.5);
   // from right beside the car it has to clear the bonnet: 2.6 m from its middle, else a step to the side is enough
   const aside = D - back < 2.6 ? 2.9 : 1.4; let best: P | null = null, top = 0;
-  for (const s of [1, -1]) for (const k of [1, 0.7, 1.4]) {
+  for (const s of [1, -1]) for (const k of [1, 0.7, 1.4, 0.4]) {
     const q = { x: at.x - ux * back - uz * aside * s * k, y: Math.max(c.y, at.y) + 1.75, z: at.z - uz * back + ux * aside * s * k }, vx = at.x - q.x, vz = at.z - q.z, V = Math.hypot(vx, vz), vy = at.y + 1.45 - q.y;
-    const L = Math.hypot(V, vy), free = ray(at.x, at.y + 1.45, at.z, -vx / L, -vy / L, -vz / L, L) ?? L, score = free / L - (k === 1 ? 0 : 0.05); if (score > top + 0.02) { top = score; best = q; }
+    const L = Math.hypot(V, vy), free = Math.min(...[0, 0.3, -0.3].map((o) => { const sx = at.x + vz / V * o, sz = at.z - vx / V * o, bx = q.x - sx, bz = q.z - sz, B = Math.hypot(bx, vy, bz); return (ray(sx, at.y + 1.45, sz, bx / B, -vy / B, bz / B, B) ?? B) / B * L; })) /* (all of him: a lamp post covered half of Delroy) */, score = free / L - (k === 1 ? 0 : 0.05); if (score > top + 0.02) { top = score; best = q; }
   }
   return top > 0.9 ? best : null;
 }
 const NEAR_SPEAKER = 4.6;
+/** And when the player answers from behind the wheel: his face through the windshield, from over the hood on the side of the one he speaks to (in M3 Teddy's lines ran
+ *  over a picture of Navarro). `eye`: his eyes, `fwd`: the way the car points (level). `ray` leaves his own car out. Null: something stands before the car. */
+export function driverTalk(ray: Ray, eye: P, fwd: { x: number; z: number }, to: { x: number; z: number }): P | null {
+  const side = Math.sign((to.x - eye.x) * -fwd.z + (to.z - eye.z) * fwd.x) || 1;
+  for (const [f, s] of [[2.4, 0.7], [2.4, -0.7], [2, 1.3], [2, -1.3]]) {
+    const dx = fwd.x * f - fwd.z * s * side, dz = fwd.z * f + fwd.x * s * side, L = Math.hypot(dx, 0.22, dz), room = L + 0.3;
+    if ((ray(eye.x, eye.y, eye.z, dx / L, 0.22 / L, dz / L, room) ?? room) >= room) return { x: eye.x + dx, y: eye.y + 0.22, z: eye.z + dz };
+  }
+  return null;
+}
 /** Where the camera looks when he has been set down somewhere (out of an elevator: a wall or the car's doors at his back): the way he faces, or as
  *  little off it as gives the lens room to have him in the picture. */
 /** `reach`: how far behind him the lens will hang (m) */

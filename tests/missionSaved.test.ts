@@ -58,3 +58,16 @@ test('every objective of M1 and M2 comes back as itself', () => {
     assert.equal(b.rt.active?.def.id, m.id, `${m.id} ${o.id}`); assert.equal(b.rt.active?.idx, at, `${m.id} ${o.id}`);
   });
 });
+
+test('a street encounter does not get in before the loaded story job, and one that did steps back for it (M24: Continue, and the story was gone)', () => {
+  const purse = read('content/side/purse_snatch.json') as MissionDef, a = make({}); a.rt.begin(m1, escort); const saved = structuredClone(a.rt.capture()), state = structuredClone(a.st.missions);
+  const b = make({ ...state }, 23 * 60, [m1, purse]); b.rt.loaded(saved); assert.equal(b.rt.beginTriggered(purse.id, { x: 900, z: 900 }), false); b.rt.update(1); assert.equal(b.rt.active?.def.id, m1.id); assert.equal(b.rt.active?.idx, escort);
+  const c = make({ ...state }, 23 * 60, [m1, purse]); c.rt.loaded(saved); c.rt.begin(purse); for (let i = 0; i < 4; i++) c.rt.update(1); assert.equal(c.rt.active?.def.id, m1.id); assert.equal(c.rt.active?.idx, escort); assert.notEqual(c.st.missions[purse.id], 'active');
+});
+
+test('a side story whose place is not built yet (blockedOn) is not offered, and no trigger begins it either', () => {
+  const side = { id: 'mission.side_x', kind: 'side', title: 'X', start: { type: 'auto', at: 'loc.flatiron_prow' }, objectives: [{ id: 'o1', type: 'wait', seconds: 5, text: 'x' }] } as unknown as MissionDef;
+  const a = make({}, 720, [side]), b = make({}, 720, [{ ...side, blockedOn: ['prop.freight_train'] } as MissionDef]);
+  assert.equal(a.rt.status(side.id), 'available'); assert.equal(b.rt.status(side.id), 'locked');
+  assert.equal(b.rt.beginTriggered(side.id, { x: 0, z: 0 }), false); assert.equal(b.rt.active, null); assert.equal(a.rt.beginTriggered(side.id, { x: 0, z: 0 }), true);
+});

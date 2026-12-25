@@ -1,0 +1,31 @@
+{
+  "id": "trigger.street_week_half_fare",
+  "volume": {
+    "at": "6th Ave & W 34th St",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "10:00",
+      "19:00"
+    ],
+    "weather": [
+      "clear",
+      "overcast",
+      "rain"
+    ],
+    "days": "weekend"
+  },
+  "once": false,
+  "cooldownMin": 1440,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_week_half_fare",
+      "at": "6th Ave & W 34th St",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

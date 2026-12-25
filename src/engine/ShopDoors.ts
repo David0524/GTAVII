@@ -11,6 +11,9 @@ export interface ShopDoor { id: string; name: string; x: number; z: number }
 
 /** A street corner's centre is in the crossing; the shop's door is on one of its four sidewalk corners, so reach is wide. */
 export const SHOP_REACH = 14;
+/** Shops that have no door on the street: their counter stands inside a building that can be entered (`built`), and is found there. The Herald Square
+ *  station's newsstand, down on the mezzanine, opened at the station's own door, and nobody got down to the trains (M23). */
+export const onStreet = <S extends { at?: string }>(shops: S[], built: (room: string) => boolean) => shops.filter((s) => !(s as { for?: string[] }).for && !(s.at?.startsWith('interior.') && built(s.at)));
 
 export function shopDoors(shops: ShopDef[], biz: BizDef[], resolve: (ref: string) => { x: number; z: number } | null) {
   const byId = new Map(biz.map((b) => [b.id, b]));
@@ -36,6 +39,10 @@ export function nearestDoor(doors: ShopDoor[], x: number, z: number, reach = SHO
  *  spot facing the counter, world coordinates as Interiors.markers() gives them. Within `reach` on the same floor. */
 export interface CounterMarker { type: string; x: number; y: number; z: number; shop?: string; name?: string }
 export const COUNTER_REACH = 2;
+/** the counters of ordinary shops, which have no shop of their own in shops.json, sell what their kind does (shops.json `for`; playtest: the first shop that sold anything was 725 m from the start) */
+export function stocked<M extends CounterMarker>(markers: readonly M[], roomKind: string | undefined, byKind: ReadonlyMap<string, string>): readonly M[] {
+  const shop = roomKind ? byKind.get(roomKind) : undefined; return !shop || markers.some((m) => m.shop) ? markers : markers.map((m) => (m.type === 'shop' ? { ...m, shop } : m));
+}
 export function nearestCounter(markers: readonly CounterMarker[], p: { x: number; y: number; z: number }, reach = COUNTER_REACH) {
   let best: CounterMarker | null = null, bd = reach * reach;
   for (const m of markers) {

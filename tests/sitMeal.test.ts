@@ -19,7 +19,7 @@ test('the nearest free stool, on his floor, high enough to be one', () => {
 });
 test('the picture is behind his shoulder, looks the way he looks, over the plate, and comes nearer when a wall is there', () => {
   const a = mealShot(seat, () => 9), b = mealShot(seat, () => 0.4), pl = plateAt(seat); assert.ok(pl.x > seat.x && Math.abs(pl.z - seat.z) < 1e-6); assert.ok(a.eye.x < seat.x && a.at.x > pl.x && a.at.y < a.eye.y);
-  assert.ok(Math.hypot(b.eye.x - seat.x, b.eye.z - seat.z) < Math.hypot(a.eye.x - seat.x, a.eye.z - seat.z)); assert.ok(a.eye.y - seat.y > 1.2 && a.eye.y - seat.y < 1.5);
+  assert.ok(Math.hypot(b.eye.x - seat.x, b.eye.z - seat.z) < Math.hypot(a.eye.x - seat.x, a.eye.z - seat.z)); assert.ok(a.eye.y - seat.y > 1.4 && a.eye.y - seat.y < 1.75);
 });
 test('the cook says one thing or nothing; rain only before rain', () => {
   const L = (JSON.parse(readFileSync('content/food.json', 'utf8')) as { sit: { lines: string[] } }).sit.lines, all = (o: { clouds: boolean; rain: boolean }) => Array.from({ length: 200 }, (_, i) => cookLine(L, { ...o, roll: i / 200 }));

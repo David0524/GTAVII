@@ -150,6 +150,8 @@ export interface CopState {
   block?: boolean;
   /** siren goto: the lane group chosen to stop on for this scene (police.ts goalGroupFrom) */
   goalGroup?: number;
+  /** a beat cop of the street on a call: he goes back to his beat after */
+  beat?: boolean;
   id: number; kind: 'foot' | 'car'; role?: 'police' | 'ambulance' | 'fire' | 'tow' | 'mission'; precinct: string; mode: 'patrol' | 'goto' | 'search' | 'pursue' | 'boxIn' | 'ram' | 'roadblock' | 'idle';
   /** ram: earliest next attempt */
   ramCd?: number;

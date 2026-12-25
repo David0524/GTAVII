@@ -169,11 +169,13 @@
       "blocking": "",
       "beats": [
         "l7",
+        "l8",
         "Gameplay blend: the driver's seat"
       ],
-      "durationSec": 4.9,
+      "durationSec": 8.9,
       "dialogue": [
-        "dlg.m03_delroy#l7"
+        "dlg.m03_delroy#l7",
+        "dlg.m03_delroy#l8"
       ],
       "cutOn": "lineEnd",
       "performance": [
@@ -215,6 +217,10 @@
     "dlg.m03_delroy#l7": [
       "Go eat. A man offered me easy",
       "money Friday. I'd rather drive."
+    ],
+    "dlg.m03_delroy#l8": [
+      "And I owe the hardware store",
+      "for a floor of locks. By this Friday."
     ]
   },
   "shootingNote": "Shooting script (narrative): cutOn, performance (face, eyes, body, lipSync) and pre-broken subtitles (at most 42 chars and 2 lines per card; a line over 84 chars becomes two cards: lines 1-2, then 3-4). RDR2 tempo: hold 0.6-1.2 s after a line; one breath shot per scene."

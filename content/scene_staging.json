@@ -438,7 +438,7 @@
       "objective": "o3",
       "script": "dlg.m06_claudette",
       "lead": "char.delphine_moore",
-      "place": "loc.hotel_pennsylvania",
+      "place": "loc.penn_staff_door",
       "mode": "live",
       "people": [
         {
@@ -2025,7 +2025,8 @@
           "who": "char.jimmy_brannock",
           "slot": "street_stair_landing",
           "pose": "stand",
-          "faces": "player"
+          "faces": "player",
+          "aside": true
         }
       ]
     },
@@ -2219,7 +2220,7 @@
       "people": [
         {
           "who": "char.odessa_pruitt",
-          "spot": "on the sidewalk in a robe",
+          "spot": "under the street lamp by the hotel, in a robe",
           "pose": "stand",
           "faces": "player"
         },

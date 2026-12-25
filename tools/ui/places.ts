@@ -65,8 +65,8 @@ const np = content('places.json');
 const leads = JSON.parse(content('cast/leads.json') ?? '[]') as { id: string; name: string; home: string }[];
 const homes = new Map(leads.map((l) => [l.home, l]));
 if (np) {
-  for (const p of (JSON.parse(np) as { places: { id: string; name: string; at: string; between?: string[]; side?: string; kind: string; invented: boolean; discovery?: NarrDiscovery }[] }).places) {
-    const at = idx.resolve(p.at, p.between, p.side);
+  for (const p of (JSON.parse(np) as { places: { id: string; name: string; at: string; world?: [number, number]; between?: string[]; side?: string; kind: string; invented: boolean; discovery?: NarrDiscovery }[] }).places) {
+    const at: [number, number] | null | undefined = p.world ?? idx.resolve(p.at, p.between, p.side);
     if (!at) { warn.push(`unresolved narrative place ${p.id} "${p.at}"`); continue; }
     const lead = homes.get(p.id);
     // an interior at the same spot as a narrative place (Grand Central's concourse) is not a second pin:

@@ -404,7 +404,9 @@ export class Driving {
     const i = this.d.input;
     for (const o of this.cars) {
       if (o === this.car) {
-        const raw = { throttle: i.gas, brake: i.brake, steer: i.move.x, handbrake: i.isHeld('jump') };
+        // somebody talks to him at the window: his foot stays on the brake till he gives gas. In Drive it crept on at 2 m/s, out of Navarro's talk (M3)
+        const stay = this.listens && i.gas < 0.05 && o.v.speed < 4;
+        const raw = { throttle: i.gas, brake: stay ? Math.max(i.brake, 0.7) : i.brake, steer: i.move.x, handbrake: i.isHeld('jump') };
         o.v.setInput(i.activeDevice === 'kbm' ? raw : this.assist.apply(raw, o.v, h));
       } else o.v.setInput({ throttle: 0, brake: 1, steer: 0, handbrake: true });
       o.v.update(h);
@@ -460,6 +462,9 @@ export class Driving {
 
   /** who speaks to the player in his car, and from where the camera shows him (engine/sceneFrame carTalk); null: behind the car as ever */
   talk: { from: { x: number; y: number; z: number }; to: { x: number; y: number; z: number } } | null = null;
+  /** somebody outside is talking to him */
+  listens = false;
+  private spoke: { x: number; z: number } | null = null;
   private sizes = new WeakMap<object, { top: number; half: number }>();
   /** how high and how long (half) he is, measured once on his solid body */
   private sizeOf(v: Vehicle) {
@@ -483,6 +488,8 @@ export class Driving {
     if (hit !== null) want.set(p.x + (dx / L) * Math.max(1.2, hit - 0.3), roofY + (dy / L) * Math.max(1.2, hit - 0.3), p.z + (dz / L) * Math.max(1.2, hit - 0.3));
     const look = new THREE.Vector3().copy(p).addScaledVector(this.fwd, 4 + speed * 0.15); look.y = p.y + at.look;
     if (this.talk && speed < 1) { want.set(this.talk.from.x, this.talk.from.y, this.talk.from.z); look.set(this.talk.to.x, this.talk.to.y + 1.35, this.talk.to.z); }
+    // from one speaker to the other it cuts, as on foot: gliding, it went through the windshield
+    const cut = this.talk && this.spoke && speed < 1 && Math.hypot(this.talk.from.x - this.spoke.x, this.talk.from.z - this.spoke.z) > 1; this.spoke = this.talk && speed < 1 ? this.talk.from : null; if (cut) this.camInit = false;
     const k = this.camInit ? 1 - Math.exp(-dt * (this.talk ? 3 : 6)) : 1;
     this.camPos.lerp(want, k); this.camLook.lerp(look, this.camInit ? 1 - Math.exp(-dt * 9) : 1); this.camInit = true;
     cam.position.copy(this.camPos); cam.lookAt(this.camLook); this.lens(cam, dt, !!this.talk && speed < 1);

@@ -7,7 +7,7 @@ L = json.loads((R / "content/ui/lessons.json").read_text())
 TODAY = {  # what the build does today (gameplay-74-set af0c1c457, read in code; playtest's notes where marked)
  "move": "taught late: 25 s in, after the player is already walking (playtest)", "look": "taught late: 30 s in, same (playtest)", "talk": "taught at 10 s; also shows while driving (playtest)",
  "sprint": "taught, by gameplay", "alt_talk": "taught at 40 s, during the walk with Mayhew", "map": "not taught; a key strip shows the word Map", "wait": "taught; keys and pads get the touch words, 'Tap Wait'",
- "melee": "taught, but in a pile of three cards (now fixed in M1)", "disarm": "taught, in the same pile (fixed)", "heavy": "taught, in the same pile (fixed)", "witness": "taught, with two more cards behind it (fixed)",
+ "melee": "taught, but in a pile of three cards (now fixed in M1)", "disarm": "taught, in the same pile (fixed)", "heavy": "taught, in the same pile (fixed)", "guard": "new (gameplay, set 8)", "witness": "taught, with two more cards behind it (fixed)",
  "heat": "taught; the card points at the subway, which cannot be entered", "save": "NOT TAUGHT. The game saves itself every 90 s and never says so", "wound": "NOT TAUGHT. Teddy starts with two gauze rolls and is never told (playtest: 'nothing said what to do')",
  "bribe": "NOT TAUGHT. Only the button 'Pay off' appears", "surrender": "NOT TAUGHT. Only the button 'Hands up' appears", "elevator": "NOT TAUGHT. A playtest bot found no prompt at the Corwin's elevator", "pick_up": "taught",
  "enter_car": "taught, M3", "drive": "taught; a keyboard player reads pad words, 'Squeeze to drive' (playtest)", "exit": "words exist, nothing calls them", "shop": "NOT TAUGHT. Nearest working shop is 730 m from the start (playtest)",

@@ -14,7 +14,7 @@ m02_prentiss: all vic teddy all vic odessa vic vic teddy
 m12_calloway: teddy ruth teddy ruth teddy teddy teddy teddy ruth teddy teddy ruth teddy ruth teddy teddy
 m04_baek_envelope: jung hector hector hector teddy hector teddy
 m04_brawl_after: teddy teddy jung teddy teddy
-m04_feld: teddy sam teddy teddy teddy dwayne teddy
+m04_feld: teddy sam teddy teddy sam teddy dwayne teddy
 m06_payout_table: delphine all all delphine tina delphine tina
 m06_the_tax: delphine delphine delphine jimmy jimmy delphine delphine delphine
 m07_dinner_sideways: teddy teddy carmen all teddy carmen all

@@ -160,7 +160,7 @@
         "lines": {
           "start": [
             "char.odessa_pruitt",
-            "Mr. Arce! Lefkowitz is running for the police box!"
+            "Mr. Arce! Lefkowitz is running for the police box! They'll want your name!"
           ],
           "run": [
             "npc.sro_resident",

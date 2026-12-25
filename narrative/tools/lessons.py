@@ -17,6 +17,7 @@ wait | 10 | a step waits for an hour | mission | Press {use} at the desk to wait
 melee | 11 | somebody hostile within 4 m | gameplay | Press {melee} to punch. | = | Tap to punch. |
 disarm | 12 | a gun is held on the player within 5 m | gameplay | Hold {melee}: a heavy blow frees the gun. | = | Hold to punch hard. It frees the gun. | Stagger them first.
 heavy | 12 | two light blows have landed | gameplay | Hold {melee} for a heavy blow. | = | Hold for a heavy blow. | It opens a guard.
+guard | 12 | the second blow taken with hands down | gameplay | Hold {aim} to guard. {jump} to sidestep. | = | Hold Aim to guard. Tap Roll to sidestep. | A big swing goes through a guard.
 witness | 13 | a witness sets off for a call box | gameplay | A witness is running for the police call box. | = | = | The red box on a post. Stop them or pay them.
 heat | 14 | the police are looking for the player for the first time | gameplay | Get out of their sight. Stay out. | = | = | Corners, doorways, a change of clothes.
 save | 15 | the first mission has ended and its card is gone | ui | The game saves itself as you go. | = | = | Your own copy: pause, System, Saves.

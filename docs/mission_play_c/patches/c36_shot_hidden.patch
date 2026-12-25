@@ -1,0 +1,61 @@
+From 5edcd2dd90953e7da9160d789df7f70b31ea7fa3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 04:10:02 +0000
+Subject: [PATCH] Talks: something rolls up before the lens, and he is shown
+ from elsewhere (M26)
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01H4ZSJ9DrKEE8czNWzoqrDJ
+---
+ src/engine/talkShot.ts | 9 ++++++---
+ tests/talkShot.test.ts | 8 ++++++++
+ 2 files changed, 14 insertions(+), 3 deletions(-)
+
+diff --git a/src/engine/talkShot.ts b/src/engine/talkShot.ts
+index 025f37c63..8429937c3 100644
+--- a/src/engine/talkShot.ts
++++ b/src/engine/talkShot.ts
+@@ -66,8 +66,9 @@ export const HOLD = 0.6, OWN = 3;
+  * The cutting of a talk, line by line: a shot for each change of speaker, held at least HOLD, on the same side of the two all along. It gives the camera back
+  * when the player looks round or walks off, and when a face can't be shown. `with`: whom the last shot was over, so that the sides stay.
+  */
++const lineClear = (ray: Ray, q: P, s: Talker) => { const dx = s.x - q.x, dy = s.y + s.head - q.y, dz = s.z - q.z, L = Math.hypot(dx, dy, dz) || 1; return ray(q.x, q.y, q.z, dx / L, dy / L, dz / L, Math.max(0.05, L - 0.35)) === null; };
+ export function createTalkCuts() {
+-  let who = '', to = '', side: 1 | -1 = 1, age = 0, own = 0, shot: Shot | null = null, from: P | null = null;
++  let who = '', to = '', side: 1 | -1 = 1, age = 0, own = 0, shot: Shot | null = null, from: P | null = null, look = 0, hid = 0;
+   const off = () => { who = to = ''; shot = null; age = 0; };
+   return {
+     get shot() { return shot; }, get who() { return who; },
+@@ -76,9 +77,11 @@ export function createTalkCuts() {
+       age += dt; own -= dt; if (who && looked < Math.min(age, 0.3)) { own = OWN; off(); } if (own > 0) return null;
+       if (!speaker || !listener || speaker === listener) { off(); return null; }
+       const s = place(speaker), l = place(listener); if (!s || !l) { off(); return null; }
+-      const moved = !!from && Math.hypot(s.x - from.x, s.z - from.z) > 0.4; if (speaker === who && !moved) return shot; if (shot && age < HOLD) return shot;
++      const moved = !!from && Math.hypot(s.x - from.x, s.z - from.z) > 0.4; // a truck has rolled up before the lens, or somebody opened a door there: hidden for half a second, he is looked for anew (M26: the tail of a truck for all of Prentiss' talk)
++      if (shot && speaker === who && !moved && (look += dt) >= 0.25) { hid = lineClear(ray, shot.eye, s) ? 0 : hid + look; look = 0; }
++      if (speaker === who && !moved && hid < 0.5) return shot; if (shot && age < HOLD) return shot;
+       const swapped = speaker === to && listener === who; const next = talkShot(ray, s, l, (swapped ? -side : side) as 1 | -1, crowd());
+-      who = speaker; to = listener; age = 0; from = { x: s.x, y: s.y, z: s.z }; shot = next; if (next) side = next.side; else if (swapped) side = -side as 1 | -1; return shot;
++      who = speaker; to = listener; age = 0; look = hid = 0; from = { x: s.x, y: s.y, z: s.z }; shot = next; if (next) side = next.side; else if (swapped) side = -side as 1 | -1; return shot;
+     },
+     off,
+   };
+diff --git a/tests/talkShot.test.ts b/tests/talkShot.test.ts
+index c28cf2f37..99d5781a5 100644
+--- a/tests/talkShot.test.ts
++++ b/tests/talkShot.test.ts
+@@ -46,3 +46,11 @@ test('a seated speaker is looked at over what stands on his desk, and over the n
+   const boxes = [wall(0.45, 0.8, 1.05), wall(1.75, 1.85, 1.2)], ray: Ray = (...a) => { const r = boxes.map((b) => b(...a)).filter((q): q is number => q !== null); return r.length ? Math.min(...r) : null; };
+   for (const head of [1.15, 1.6]) { const s = talkShot(ray, { x: 0, y: 0, z: 0, head: 1.15, yaw: 0 }, { x: 0, y: 0, z: 1.4, head }, 1); assert.ok(s, `listener at ${head}`); assert.ok(s!.eye.y >= 1.5, `the lens at ${s!.eye.y.toFixed(2)} m`); }
+ });
++
++test('a truck rolls up before the lens while he speaks: he is shown from elsewhere, not the truck (M26, Prentiss)', () => {
++  const s: Talker = { x: 0, y: 0, z: 0, head: 1.65 }, l: Talker = { x: 0, y: 0, z: 1.6, head: 1.65 }, c = createTalkCuts(); let truck: { x: number; z: number } | null = null;
++  // a ray ends where it comes within 0.3 m of the truck's edge
++  const ray = (x: number, _y: number, z: number, dx: number, _dy: number, dz: number, len: number) => { if (truck) for (let t = 0; t <= len; t += 0.05) if (Math.hypot(x + dx * t - truck.x, z + dz * t - truck.z) < 0.3) return t; return null; };
++  const go = () => c.update(0.1, 9, 'a', 'b', (w) => (w === 'a' ? s : l), ray, () => []); const first = go()!; for (let i = 0; i < 20; i++) assert.equal(go(), first, 'nothing in the way: it stands');
++  truck = { x: (first.eye.x + s.x) / 2, z: (first.eye.z + s.z) / 2 }; let next = first; for (let i = 0; i < 12; i++) next = go()!; assert.notEqual(next, first); const dx = s.x - next.eye.x, dz = s.z - next.eye.z, L = Math.hypot(dx, dz); assert.equal(ray(next.eye.x, 0, next.eye.z, dx / L, 0, dz / L, L - 0.35), null);
++});
+-- 
+2.43.0
+

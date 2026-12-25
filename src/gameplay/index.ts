@@ -235,6 +235,7 @@ class LazyAimTarget implements AimTarget {
   toJSON() { return { id: this.id, chest: this.chest, head: this.head, legs: this.legs, hostile: this.hostile, alive: this.alive, visible: this.visible, threat: this.threat }; }
 }
 
+const BEAT_COP = /^npc\.(beat_cop|police_officer|mounted_officer)$/;
 export class Gameplay {
   readonly reg: Registry;
   /** Run seed (?seed=N via the engine, default 0x1974): the shared Rng and the numbers game draw from it, so a bot run's seed reproduces every roll. */
@@ -2010,7 +2011,7 @@ export class Gameplay {
     return true;
   }
   /** a plate at the counter, eaten where he sits (engine/sitMeal): paid when it comes; false: he hasn't the money, or they don't serve it */
-  counterMeal(shop: string): boolean { const lead = this.player?.lead, price = lead ? this.shops.price(shop, 'item.diner_meal') : null; return !!lead && price !== null && this.inv.spend(lead, price, `shop:${shop}`); }
+  counterMeal(shop: string): boolean { const lead = this.player?.lead, price = !lead ? null : this.reg.shops.has(shop) ? this.shops.price(shop, 'item.diner_meal') : this.reg.items.get('item.diner_meal')?.price ?? null; return !!lead && price !== null && this.inv.spend(lead, price, `shop:${shop}`); }
   /** and what it gives, bite by bite: together what the bought plate gives */
   mealBite(share: number) { if (this.player) this.healthSys.treat(this.player.id, { heal: (this.reg.items.get('item.diner_meal')?.heal ?? 40) * share, stopBleeding: share > 0, wearRelief: 0.5 * share }); }
   /** what he has put down himself, where it lies */
@@ -2104,7 +2105,7 @@ export class Gameplay {
       const app = this.appearance();
       const ev = this.reg.lead(this.player.lead).evasion;
       const ws = this.witnesses.crime(c, { ...app, evasion: ev, pos: [at[0], at[1] + 1.2, at[2]] });
-      const saw = this.policeSys.witnessedByUnit(kind, this.suspect()!, c.at);
+      this.enlist(c.at); const saw = this.policeSys.witnessedByUnit(kind, this.suspect()!, c.at);
       if (!saw && radiusOfCrime(c) > 30) this.policeSys.heard(c.at, radiusOfCrime(c) * 0.8);
       if (ws.length) this.emit('crimeWitnessed', { crime: c, witnesses: ws.map((w) => ({ ped: w.ped, saw: w.saw })) });
     }
@@ -2237,6 +2238,7 @@ export class Gameplay {
     sim.on('pedBumped', (e) => this.onPedBumped(e));
     sim.on('pedConfronts', (e) => this.onConfront(e as { id: number; act: string; target: string; x: number; z: number }));
     // a radio car's PIT on the player's car (sim 4a6ec45): the takedown rules decide the spin and the stall
+    sim.on('policeArrived', (e) => this.mirror?.arrived(Number((e as { id: number }).id)));
     sim.on('policeRam', (e) => { const r = e as { id: number; target: string; relSpeed: number; angleDeg: number; side?: string }; const unit = this.mirror?.unitOf(Number(r.id)), mine = this.pc.vehicle?.id;
       if (!unit || !mine) return; this.carCollision({ attacker: unit, target: mine, contact: 'rear_quarter', closing: r.relSpeed, angleDeg: Math.abs(r.angleDeg), targetSpeed: this.pc.speed }); });
     // street vendors placed by the sim (STREET_VENDORS.md): spawned and gone as carts arrive and leave
@@ -2778,7 +2780,7 @@ export class Gameplay {
       this.policeSys.file({ witness: 'radio', perp: d.perp, kinds: ['officer_down'], desc: { clothes: [] }, lastKnown: d.where, crimeAt: d.where, via: 'unit', time: this.time });
     }
     const tt0 = now(); this.timings.worldMs = tt0 - wt0;
-    this.trackMotion(dt); this.mirror?.update();
+    this.beatCops(dt); this.trackMotion(dt); this.mirror?.update();
     this.updateBodies(); this.updateTackles(); this.updateEscorts(dt); this.updateBrawls(); this.updateCab(); this.updateStreetVendors(); this.updateStealth(dt); this.updateRace(); this.updateTells(dt); this.updateTake(dt); this.payDeferred();
     const clear = this.heatClear();
     if (clear && !this.wasClear) this.emit('cleared', { at: this.time });
@@ -3026,6 +3028,7 @@ export class Gameplay {
     this.policeSys.on('reportFiled', (e) => { if (!e.merged && e.report.perp === this.player?.id) this.reportedCount++; });
     this.policeSys.on('reportFiled', (e) => this.emit('reportFiled', { precinct: e.report.precinct, severity: e.report.heat, description: e.report.description, lastKnown: e.report.lastKnown, via: e.via, merged: e.merged, id: e.report.id }));
     this.policeSys.on('radio', (e) => this.emit('radio', e));
+    this.policeSys.on('crewOut', (e) => { for (const id of e.crew) this.registerCop(id); });
     this.policeSys.on('dispatched', (e) => { this.registerCop(e.unit.id); this.emit('police', { kind: 'dispatched', unit: e.unit.id, unitKind: e.unit.kind, report: e.report.id }); });
     for (const k of ['spotted', 'stop', 'pursuit', 'lost', 'bribe', 'roadblock', 'standDown', 'cleared', 'investigate', 'checkInterior'] as const) this.policeSys.on(k, (e: any) => this.emit('police', { kind: k, ...e }));
     this.policeSys.on('engage', (e) => this.copEngage(e.unit));
@@ -3095,6 +3098,21 @@ export class Gameplay {
     this.clock.on('timeAdvanced', (e) => { if (e.how === 'sleep' && this.player) this.stats.add(this.player.lead, 'nightsSlept'); if (e.how === 'live' && e.toDay > e.fromDay) this.shops.restock(); });
   }
 
+  /**
+   * The beat cops one sees in the street are the sim's people, and until 25 December that is all they were: one stood a meter from a blow and walked on (playtest B26).
+   * Near a crime, and near him while he is wanted, they are police like any other: they see, know the description and act. Twenty quiet seconds later they are back on
+   * their beat.
+   */
+  private enlist(at: V3, r = 45) {
+    const sim = this.simLike; if (!sim?.spawnPolice) return; const have = new Set([...this.policeSys.units.values()].map((u) => u.ped));
+    for (const p of sim.peds) { if (!BEAT_COP.test(p.archetype) || Math.hypot(p.x - at[0], p.z - at[2]) > r || p.state === 'dead' || p.state === 'external') continue; const id = `ped:${p.id}`; if (have.has(id) || sim.police?.some((q) => q.agentId === p.id && q.mode !== 'idle')) continue;
+      const u = this.policeSys.addUnit('foot', this.policeSys.precinctAt(p.x, p.z).id, p.x, p.z); u.ped = id; u.yaw = p.yaw; this.registerCop(u.id); }
+  }
+  private enlistT = 0;
+  private beatCops(dt: number) {
+    if (!this.player || (this.enlistT -= dt) > 0) return; this.enlistT = 1; if (this.policeSys.reportFor(this.player.id)) this.enlist(this.player.position(), 60);
+    for (const u of [...this.policeSys.units.values()]) if (u.ped && u.state === 'post' && u.report === null && u.t > 20 && !this.policeSys.reportFor(this.player.id)) this.policeSys.units.delete(u.id);
+  }
   /** Cop units become physical: health, melee body and hit capsules. */
   registerCop(id: string) {
     if (this.actors.has(id)) return;

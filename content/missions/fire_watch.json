@@ -72,6 +72,7 @@
       "type": "photo",
       "text": "Photograph the man with the cans",
       "carries": ["gas_can", "gas_can"],
+      "spot": "under the street lamp",
       "subject": "npc.hired_firebug",
       "minScreenFraction": 0.14,
       "at": "W 31st St & 6th Ave, SW corner"

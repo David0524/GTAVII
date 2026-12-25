@@ -133,8 +133,10 @@ module.exports = function legs({ p, ev, sleep, gameT, tap, draw, stopped = null,
       const door = await ev((r) => { const w = window.__T74.missions.where(r); return w ? { x: w.x, z: w.z } : null; }, ref); if (!door) return { ok: false, why: 'no door known' };
       const w = await walkTo(door, { radius: 1.1, ...opts }); path += w.path ?? 0; s += w.s ?? 0; if (!w.ok) return { ...w, why: `to the door: ${w.why}` }; if (w.early) return { ok: true, early: true, path, s, note: 'dropped, the step was over; ' };
       let act = null; for (let i = 0; i < 8 && act !== 'door'; i++) { act = await ev(() => window.__T74.gameplay.g.contextAction()?.kind ?? null); if (act !== 'door') await sleep(500); }
-      const label = await ev(() => window.__T74.gameplay.g.contextAction()?.label ?? null); await tap('KeyE'); for (let i = 0; i < 16 && !(await where()).in; i++) await sleep(500);
+      const label = await ev(() => window.__T74.gameplay.g.contextAction()?.label ?? null); if (!(await where()).in) await tap('KeyE'); /* (already through it: the key would walk him out again) */ for (let i = 0; i < 16 && !(await where()).in; i++) await sleep(500);
       if (!(await where()).in) { const inn = await ev((id) => window.__T74.interiors.streetDoors(id)[0] ?? null, parent); if (inn) await walkTo({ x: inn.x, z: inn.z }, { radius: 0.6, budget: 25, run: false, route: false }); }
+      // the door stood open and the key shut it before his nose: once more
+      if (!(await where()).in && (await ev(() => window.__T74.gameplay.g.contextAction()?.kind ?? null)) === 'door') { note += 'the key shut the open door, pressed again; '; await tap('KeyE'); await sleep(2500); const inn = await ev((id) => window.__T74.interiors.streetDoors(id)[0] ?? null, parent); if (inn && !(await where()).in) await walkTo({ x: inn.x, z: inn.z }, { radius: 0.6, budget: 25, run: false, route: false }); }
       // no prompt the first time (somebody in the doorway, a leaf still opening): a few steps back and at it again, as anybody would
       for (let again = 0; again < 2 && !(await where()).in; again++) {
         const P = await where(), back = { x: P.x + (P.x - door.x || 0.5) * 2, z: P.z + (P.z - door.z || 0.5) * 2 }; await walkTo(back, { radius: 1, budget: 10, run: false, route: false }); await walkTo(door, { radius: 0.8, budget: 30, run: false, route: false });
@@ -248,7 +250,7 @@ module.exports = function legs({ p, ev, sleep, gameT, tap, draw, stopped = null,
       const q = await ev(() => { const T = window.__T74, f = window.__foe(), P = T.player.pos, h = T.gameplay.g.hud(); if (!f) return { d: null, hp: Math.round(h.hp) }; const dx = f.x - P.x, dz = f.z - P.z, d = Math.hypot(dx, dz) || 1e-6, L = Math.hypot(d, f.y - P.y); return { d, hp: Math.round(h.hp), gun: h.loaded !== null, loaded: h.loaded ?? 0, reserve: h.reserve ?? 0, busy: !!h.reloading, sees: d < 3 || T.physics.ray(P.x, P.y + 1.5, P.z, dx / L, (f.y - P.y) / L, dz / L, Math.max(0.1, L - 1.2), T.player.collider) === null }; });
       if (!q || q.__err) continue; hp = q.hp; const d = q.d;
       // a big swing on its way: the guard up till it has come, as anybody would who sees it (a man winds up 0.7 s)
-      if (!q.gun && d !== null && d < 2.6 && (await ev(() => { const g = window.__T74.gameplay.g, P = window.__T74.player.pos; for (const a of g.ai.agents.values()) { const f = g.melee.fighters.get(a.id); if (a.alive && f && f.state === 'windup' && f.attack === 'heavy' && Math.hypot(a.pos[0] - P.x, a.pos[2] - P.z) < 2.6) return true; } return false; })) === true) { await aim(); await mouse(true); guards++; await sleep(650); await mouse(false); continue; } if (d === null) { await sleep(300); continue; }
+      if (!q.gun && d !== null && d < 2.6 && (await ev(() => { const g = window.__T74.gameplay.g, P = window.__T74.player.pos; for (const a of g.ai.agents.values()) { const f = g.melee.fighters.get(a.id); if (a.alive && f && f.state === 'windup' && Math.hypot(a.pos[0] - P.x, a.pos[2] - P.z) < 2.6) return true; } return false; })) === true) { await aim(); await mouse(true); guards++; await sleep(650); await mouse(false); continue; } if (d === null) { await sleep(300); continue; }
       if (snap && !seen && blows + shots >= 2) { seen = true; await snap(); continue; } // when it is on: nobody stands still for his picture with two men on him
       if (q.gun && !gunOff && q.loaded + q.reserve > 0) {
         if (q.busy) { await sleep(300); continue; } if (!q.loaded) { await mouse(false); await tap('KeyR'); await sleep(400); continue; }
@@ -257,5 +259,5 @@ module.exports = function legs({ p, ev, sleep, gameT, tap, draw, stopped = null,
       } else await mouse(false);
       if (d > 2.2) { await ev(() => { const f = window.__foe(); if (f) window.__near = f; }); const f = await ev(() => window.__near); if (f) await walkTo({ x: f.x, z: f.z }, { radius: 1.4, budget: 6, run: false, route: false, stop }); await aim(); } else if (d > 1.5) { await p.keyboard.down('KeyW'); await sleep(Math.min(700, d * 180)); await p.keyboard.up('KeyW'); } else { await tap('KeyV'); blows++; await sleep(200); } } return done({ ok: false, why: `not over after ${budget} game s, ${blows} blows and ${shots} shots` }); } finally { await mouse(false); await p.keyboard.up('KeyW'); await ev(() => { window.__pilot.on = false; }); }
   };
-  return { install, walkTo, useThing, goIn, goOut, ride, drive, driveKeys, creep, fight, where, inRoom, roomPoint, bareIn };
+  return { install, onFoot, walkTo, useThing, goIn, goOut, ride, drive, driveKeys, creep, fight, where, inRoom, roomPoint, bareIn };
 };

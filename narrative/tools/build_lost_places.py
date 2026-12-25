@@ -115,7 +115,7 @@ T = [
    ("hk_tenant", M, O, "considering", "What's cheerful pay?"),
    ("hk_tenant", M, A, "reading", "Same.")]),
 ]
-DATE_READ = False  # the game doesn't read `date` in a trigger yet: a dated talk gets no trigger until it does (gameplay asked, 24 Dec)
+DATE_READ = True  # gameplay reads `when.date` and `when.dateRange` since set 8 (29ca63886)
 HOLD = {"quiet", "lot"}  # no trigger until exteriors 5 says the church (126-128 W 37th) and the open lot (W 37th, Ninth to Dyer) stand
 KNOW = re.compile(r"\b(always be|forever|never change|someday|some day|won't last|one day|be gone|last time|goodbye|remember this|fifty years from|these days|gone by)\b", re.I)
 
@@ -137,7 +137,7 @@ def build():
         if key in HOLD or day and day[0] == "1" and not DATE_READ:
             (C / "triggers" / f"street_lost_{key}.json").unlink(missing_ok=True); continue
         out[C / "triggers" / f"street_lost_{key}.json"] = json.dumps(
-            {"id": f"trigger.street_lost_{key}", "volume": {"at": at, "radius": 12}, "when": w, "once": False, "cooldownMin": 1440,
+            {"id": f"trigger.street_lost_{key}", "volume": {"at": at, "radius": 12}, "when": w, "once": "date" in w, "cooldownMin": 1440,
              "do": [{"type": "overhear", "script": sid, "at": at, "radius": 12, "falloff": "soft"}]}, ensure_ascii=False, indent=2) + "\n"
     n = sum(len(x[7]) for x in T)
     md = [f"# Lost places: {len(T)} small talks", "", "> Built by `narrative/tools/build_lost_places.py`; don't edit by hand.", "",

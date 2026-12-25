@@ -298,6 +298,11 @@ export class Interiors {
     const hy = this.frameYaw(L);
     return L.built.slots.map((s) => { const v = new THREE.Vector3(s.x, s.y, s.z).applyMatrix4(L.matrix); return { ...s, x: v.x, y: v.y, z: v.z, yaw: this.toWorldHeading(L, s.yaw, hy) }; });
   }
+  /** the stools of its lunch counter, in the world (engine/sitMeal) */
+  stools(interiorId: string) {
+    const L = this.live.get(interiorId), S = L?.built.stools; if (!L || !S) return []; const hy = this.frameYaw(L);
+    return S.map(([x, z, yaw, seat]) => { const v = new THREE.Vector3(x, 0, z).applyMatrix4(L.matrix); return { x: v.x, y: v.y, z: v.z, yaw: this.toWorldHeading(L, yaw, hy), seat, pose: 'sit' }; });
+  }
   /** a locked door inside a building: open when the job wants the room behind it, and always from within (the furrier's vault had no way in for M14, M15
    *  and M18, and would have shut behind him) */
   private letsThrough(L: Live, d: { street: boolean; cellA: number; cellB: number }, at: { x: number; y: number; z: number }): boolean {

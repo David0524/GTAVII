@@ -70,7 +70,7 @@ F = {
  "wanted_1971": [("sign", "Station-house corridor", "A faded 1971 wanted poster, edges curled, under newer ones", "interiors", None)],
  "marquee_letters": [("sign", "Velvet Moon marquee", "Gaps in the letter rows: 'VELV T MO N'", "engine", None)],
  "club_ious": [("prop", "The club's cash box", "A rubber-banded stack of IOUs in Delphine's ledger", "interiors", None)],
- "fire_escape_gardens": [("prop", "West Side fire escapes", "Tomato plants in coffee cans on fire escapes", "engine", None)],
+ "fire_escape_gardens": [("prop", "Fire escapes at W 29th to W 30th St, 9th Ave, east side", "Tomato plants in coffee cans on fire escapes", "engine", None)],
  "collections_marked": [("bark", "loc.calloway_car (a tan sedan, engine off, east kerb of 5th Ave, W 33rd–34th St)", None, "audio", "Count the bills, Mr. Arce. Some of them count back.")],
  "desk_requests": [("prop", "Corwin desk", "The desk bell, and a list of room numbers on the blotter", "interiors", None)],
  "brownout_relief": [("bark", "Brownout streets", None, "audio", "Ice! Who's got ice? The old folks on Thirty-First are cooking up there!")],

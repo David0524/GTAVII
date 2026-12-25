@@ -348,9 +348,12 @@ for k, at, who, e1, a, e2, b in TALK:
 
 # ---------------- the place to sit
 SIT = {
- "id": "food.perla_stool", "place": "La Perla de Cantón", "biz": "biz.perla_canton", "at": "W 25th St & 8th Ave", "hours": ["11:00", "23:00"],
- "what": "Five stools at an open counter window, facing Eighth Avenue. Ropa vieja, fried rice, a small coffee. The city goes by.",
- "how": ["The player takes a stool. The plate comes; the camera settles low, over the counter, toward the avenue.",
+ "id": "food.perla_stool", "place": "La Perla de Cantón", "biz": "biz.perla_canton", "at": "W 25th St & 8th Ave",
+ "world": {"stool": [-862.89, -159.54], "seatHeight": 0.74, "sits": "+x (east, to the counter)", "camera": "-x (west, from behind the counter over the plate to the avenue)",
+           "stools": 5, "firstZ": -161.49, "spacing": 0.975, "counterTop": 1.02, "source": "claude/exteriors-chelsea-74, 288 Eighth Avenue"},
+ "hours": ["11:00", "23:00"],
+ "what": "Five stools on the sidewalk at an open counter window on Eighth Avenue. Ropa vieja, fried rice, a small coffee. The city goes by.",
+ "how": ["The player takes a stool. The plate comes; the camera settles low behind the counter: the plate, the face, the avenue behind.",
          "Nothing starts: no goal, no call, no toast, no police interest. The clock and the traffic run on.",
          "Leaving is any movement. Staying has no limit.",
          "The plate empties by itself, slowly. Nothing is asked and nothing is pressed.",
@@ -367,6 +370,29 @@ REG = [
  ("biz.fifth_ave_luncheonette", "Same stool, same thing. I like that in a person.", "Extra pickle. Don't make a speech.", "I gave your stool to nobody."),
  ("biz.shamrock_rail", "What you had?", "That one's on the house. It happens twice a year.", "Look who's not dead."),
  ("biz.hanyang_house", "You again. Good. Sit there.", "This isn't on the menu. This is what we eat.", "You got thin."),
+]
+# ---------------- one line as the plate lands (dishes the Food team has finished, src/food/places.ts; oversight, 25 Dec)
+SERVES = [  # dish, room, who says it, lines
+ ("eggs", "interior.herald_lunch_counter", "the counterwoman, 50s", "Two over easy. Break them yourself, it's the best part.", "Rye toast. White's for people who've given up."),
+ ("reuben", "interior.herald_lunch_counter", "the counterwoman, 50s", "Both hands. And don't wear that shirt again.", "The pickle's half-sour. So am I, till three."),
+ ("tuna", "interior.herald_lunch_counter", "the counterwoman, 50s", "Tuna on rye. The pickle's for your health.", "He doesn't measure the mayonnaise. He feels it."),
+ ("pie", "interior.royal_cafeteria", "the counterman, 60s", "Apple. The point's the best bite, so save it or don't.", "Coffee comes with. Fork's in the coffee. Long day."),
+ ("pastrami", "biz.zelnicks", "the carver, 60s", "By hand. The machine's for ham, and we don't have ham.", "Mustard's on the table. Ask for mayonnaise and I sit down."),
+ ("coffee", "interior.herald_lunch_counter", "the counterwoman, 50s", "It's fresh. That's why it's late.", "I'll fill it till you put your hand over it."),
+ ("porterhouse", "interior.iron_gate", "the waiter, 60s", "Medium rare. The chef doesn't take other opinions.", "The bone is yours. Nobody here is looking."),
+ ("hanyang", "interior.hanyang_house", "the owner's sister, 40s", "The small dishes are free. Finish one, another comes. That's the trap.", "Turn the meat once. Once. Talk less, watch it."),
+ ("frank", "interior.penn_station_concourse", "Nadine, 50s", "Kraut's hot, mustard's hotter. Your train's on nine.", "Lean forward. Everybody forgets to lean forward."),
+]
+CLEARS = [  # dish, who says it, when the plate is empty, when half is left
+ ("eggs", "the counterwoman, 50s", "You did the plate with the toast. Good.", "You left the yolk. That's the egg, hon."),
+ ("tuna", "the counterwoman, 50s", "Even the pickle. I'll tell him.", "Wrap that? It's still lunch at four."),
+ ("reuben", "the counterwoman, 50s", "Nobody finishes that. Stand up slow.", "Half's respectable. Half's what I do."),
+ ("coffee", "the counterwoman, 50s", "That's the bottom of the cup. Here's another top.", "Cold? Give it. I'll start you over."),
+ ("pie", "the counterman, 60s", "Clean plate. My wife should see this.", "Who hurt you? It's pie."),
+ ("pastrami", "the carver, 60s", "Look at that. Not a seed left.", "I'll wrap it. You'll want it at midnight. Everybody does."),
+ ("porterhouse", "the waiter, 60s", "I'll tell the chef. He'll say he knew.", "For the dog? We never ask the dog's name."),
+ ("hanyang", "the owner's sister, 40s", "All the small dishes too. You were hungry since last week.", "You talk too much. The meat waited for you."),
+ ("ricepot", "Carmen Arce, 60s", "Good. Now you can tell me what's wrong.", "Half? Who fed you? Who is she?"),
 ]
 DAYS = {"mon": ("Meat loaf", "Ask me Tuesday what was in it."), "tue": ("Chicken à la king", "It was chicken on Sunday."), "wed": ("Beef stew", "The stew's honest. It's been on since six."),
         "thu": ("Corned beef and cabbage", "Get it. It's the one day he tries."), "fri": ("Fried fish", "Fish came this morning. I saw it."), "sat": ("Reuben on rye", "Thursday's corned beef. It's had time to think."), "sun": ("Pot roast", "His mother's recipe. She'd say it's dry.")}
@@ -388,6 +414,10 @@ FILES[C / "food.json"] = {
  "sit": SIT,
  "regulars": {"how": "Counted per place in visits (a new day or 6 hours apart). `third` from the 3rd visit, `tenth` once at the 10th, `away` once after 10 days without one. Otherwise the shop's own greeting.",
               "places": [{"biz": b, "third": a, "tenth": t, "away": w} for b, a, t, w in REG]},
+ "serves": {"how": "Said as the plate is set down in front of the player, or of somebody beside them; one line, taking turns; never both at one sitting, never over a story line. Nadine names a track only when a train is about to leave. A regular's line (`regulars`) goes first.",
+            "dishes": [{"dish": d, "room": r, "speaker": w, "lines": ls} for d, r, w, *ls in SERVES]},
+ "clears": {"how": "Said when the plate is taken away: `end` with the finished plate (name_end), `half` if some is left (name_half). About every other plate; never over a story line, and not in a mission unless its own talk is over. The ricepot is at Ma's table, only for Teddy. In M11 Tina's pie stands whole and untouched: no line.",
+            "dishes": [{"dish": d, "speaker": w, "end": e, "half": h} for d, w, e, h in CLEARS]},
  "specials": {"how": "One special a day at the diners and lunch counters. Weather beats the weekday. `say` is what the counter answers when it's looked at.",
               "byDay": {k: {"dish": a, "say": b} for k, (a, b) in DAYS.items()}, "byWeather": {k: {"dish": a, "say": b} for k, (a, b) in WEATHER.items()}, "whenBad": HONEST},
  "reviews": [{"id": f"review.{k}", "dateRange": r, "masthead": "biz.evening_dispatch", "head": h, "text": t} for k, r, h, t in REVIEWS]}
@@ -395,7 +425,7 @@ FILES[C / "food.json"] = {
 
 def main():
     check, err = "--check" in sys.argv, []
-    texts = [t for _, a, t, w in REG for t in (a, t, w)] + [x for v in (*DAYS.values(), *WEATHER.values()) for x in v] + HONEST + SIT["lines"]
+    texts = [t for _, a, t, w in REG for t in (a, t, w)] + [x for v in (*DAYS.values(), *WEATHER.values()) for x in v] + HONEST + SIT["lines"] + [x for r in SERVES for x in r[3:]] + [x for r in CLEARS for x in r[2:]]
     for f, d in FILES.items():
         for l in d.get("lines", []) if isinstance(d.get("lines"), list) else []:
             texts += [l["text"]] if "text" in l else []
