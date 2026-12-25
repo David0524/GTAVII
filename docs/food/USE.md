@@ -22,8 +22,9 @@ It may be called before the room is loaded. The old plate stays until the new on
 | `porterhouse` | `porterhouse_half`, `porterhouse_end` | grill |
 | `hanyang` (the whole table) | `hanyang_half`, `hanyang_end` | hanyang |
 | `frank` | one so far | cart |
-| `coffee` | `coffee_half`, `coffee_end` | with counter, royal, grill, deli |
-| `setting`, `setting_wide`, `ketchup` | one so far | with counter, royal, grill, deli |
+| `coffee` | `coffee_half`, `coffee_end` | with counter, royal, grill, deli, city |
+| `bialy` (with butter), `cheesecake`, `egg_cream`, `souvlaki`, `hero_meatball`, `hero_salami`, `pastelillos` (two) | one so far | city |
+| `setting`, `setting_wide`, `ketchup` | one so far | with counter, royal, grill, deli, city |
 
 To look at any of them: the room page with `&dish=pie,6.5,0.75,2.5,0` (several with `;`). `?food=0` turns food off in the game.
 Does everything stand on something, with nothing in its way (all rooms, half a minute; run it after a room changes): `npx tsx tools/food/stands.ts`.
