@@ -36,8 +36,8 @@ Gameplay took this and made the way to a mission's start walked too (55031563). 
 | Mission | Verdict | What is wrong or missing | Record |
 |---|---|---|---|
 | M3 Hack | **PASSED**, 25 December | Run v10, whole on Medium, set 9: no help, no Retry; the film, Navarro, the caught fare and Delroy are right in every line, Teddy is seen at the wheel. The rival won the race in it and drove on; runs 11 and v9 won it. Known and not of the mission: gray hair at Delroy's cap (hair's fix waits for a set); while he drives, the fare in the back is heard, not seen | `m03_v10`, runs 7, 8, 11, `m03_v9` |
-| M5 Contact Sheet | logic complete (run 10), **not passed** | Run v9 on Medium with the locksmith's bill: the camera looks over the cars now, Teddy is in every picture (seen). Bernard has no neck in some shots (characters told). Escape lost on Medium, boxed in between moving cars; run 12 on Low plays | runs 10, `m05_v9` |
-| M6 The Club | logic complete, **one picture open** | Run v9, whole on Medium: Marcus is at his door and both are seen. Open: Brannock still stood beside the women while they counted (o5c); he leaves now, to be seen in v10 | runs 3, 4, `m06_v9` |
+| M5 Contact Sheet | logic complete (run 10), **not passed** | Run v9 on Medium with the locksmith's bill: the camera looks over the cars now, Teddy is in every picture (seen). Bernard has no neck in some shots (characters told). Escape lost again in run 12 on Low, twice, 5 to 6 s after a start 41 m off: the driver was put on the street the way out leads round to. He starts behind on the shown way now (fe327e735; probe: nearest 19 m), to be played | runs 10, `m05_v9` |
+| M6 The Club | **PASSED**, 25 December | Run v10, whole on Medium, no Retry: every line and scene looked at. Brannock is gone while the women count (o5c), Marcus stands at his service door. Second answer, Retry and quit in runs 1 to 4. Known and not of the mission: the strap of Delphine's handbag sinks into her chest when she leans over the table (cutscene s4, s6; characters told) | `m06_v10`, runs 1 to 4 |
 | M7 Yes | plays through, **not passed** | Run 2 with the second answer: every step in one run, no jump, no Retry. Vic is seen and lit now. Pictures: Mayhew is not in the shot of his own first line (cutscene s2, UI told); a box of cards hides Kearney while he talks (gameplay told), his hair is speckled (hair told). Third answer, quit and Retry still to play | run 2, `m07_r2` |
 | M8 Back Stairs | not played | The roof chase cannot be climbed yet; list with engine and interiors since 24 Dec, 11:46 UTC | |
 | M9 Independence Day | **PASSED**, 25 December | Run v4, whole on Medium (set 8), no help, no Retry: every line right but two in the ambush; these two taken again on set 9 (s4): Lonnie and Teddy face us. Second answers, Retry and quit in runs 2 and 3. Known and not of the mission: dark hair gray under a lamp, Earl's borrowed head (hair, characters) | `m09_v4`, `m09_s4`, runs 2, 3 |
@@ -53,6 +53,7 @@ A later set reruns these. Each with the build it was passed on.
 |---|---|---|---|
 | M3 Hack | 25 December 2026 | f2a5dc091 (set 9 and this branch) | `docs/bot_runs/m03_v10` |
 | M9 Independence Day | 25 December 2026 | 0969630e4 (set 8, whole run); ee070e18a (set 9, the ambush alone) | `docs/bot_runs/m09_v4`, `m09_s4` |
+| M6 The Club | 25 December 2026 | ee070e18a (set 9 and this branch) | `docs/bot_runs/m06_v10` |
 
 To take again once a set stands on integration's new look (oversight, 25 December): M9 o7, Delphine's and Teddy's lines, whose faces are nearly black before the lit shops; if they still are, they go to the look critic.
 
