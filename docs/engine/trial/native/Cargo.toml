@@ -1,0 +1,11 @@
+[package]
+name = "rq"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+wgpu = "31"
+pollster = "0.4"
+bytemuck = "1"
+[profile.dev]
+opt-level = 1
+debug = false
