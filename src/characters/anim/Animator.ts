@@ -14,7 +14,7 @@ export type LocoMode = 'walk' | 'run' | 'sprint' | 'crouch';
 export interface LocoInput { velocity: [number, number, number]; grounded: boolean; heading: number; mode: LocoMode }
 const OLD_TURN = typeof location !== 'undefined' && location.search.includes('oldturn');
 export interface AnimEvent { type: 'footstep' | 'contact' | 'hail' | 'stroke' | 'reload'; foot?: 'l' | 'r'; data?: any; speed?: number }
-export interface Personality { stride: number; swing: number; bounce: number; slump: number; age: number; heat: number; formal: boolean; /** extra arm abduction (radians) so arms clear wide hips and heavy bodies */ girth?: number; /** body weight, 0..1 (the body model's own scale: half of all people are under 0.45, one in ten over 0.64) */ weight?: number; /** how this person stands: a number of their own; shift: changes legs now and then (not in a baked loop) */ rest?: { seed: number; shift: boolean }; sex?: 'm' | 'f'; /** in a skirt or a dress: shorter, quicker steps */ skirt?: boolean; /** what the hands carry ('bag': in the left hand): no walks with the hands put away */ carry?: '' | 'bag' | 'thing'; /** their own cruising speed (m/s, the sim's PedView.pace) */ pace?: number }
+export interface Personality { stride: number; swing: number; bounce: number; slump: number; age: number; heat: number; formal: boolean; /** extra arm abduction (radians) so arms clear wide hips and heavy bodies */ girth?: number; /** body weight, 0..1 (the body model's own scale: half of all people are under 0.45, one in ten over 0.64) */ weight?: number; /** how this person stands: a number of their own; shift: changes legs now and then (not in a baked loop) */ rest?: { seed: number; shift: boolean }; sex?: 'm' | 'f'; /** in a skirt or a dress: shorter, quicker steps */ skirt?: boolean; /** what the hands carry ('bag': in the left hand): no walks with the hands put away */ carry?: '' | 'bag' | 'thing' | 'jacket' | 'cup'; /** their own cruising speed (m/s, the sim's PedView.pace) */ pace?: number }
 
 interface Action { /** a filmed take of talking or listening: how far each arm is in it now, where that goes, and until when */ said?: { l: number; r: number; tl: number; tr: number; rest: number; until: number }; clip: number; t: number; w: number; target: number; loop: boolean; layer: 'full' | 'upper'; resolve?: () => void; done?: boolean; speed: number; name: string; /** stays on under its successor until that has faded in */ hold?: boolean; linger?: boolean; /** 0..1: how far a slow start has come */ soft?: number }
 
@@ -692,6 +692,8 @@ export class Animator {
       if (this.restW > 0.01 && this.restJoints) this.restOnLeg(out, this.restW * (1 - Math.max(this.gun.readyW, this.gun.aimW) * 0.7));
     }
     if (!OLD_ARMS && this.restJoints) this.hangArms(out, moveW, crouch, g);
+    // a jacket over the arm, a cup of coffee: that arm holds it, walking or standing, and gives a little with the step
+    { const h = HOLDS[this.p.carry ?? ''], i = h ? lib.byName.get(h.clip) : undefined; if (h && i !== undefined && !crouch && this.grounded) { let f = 1; for (const a of this.actions) if (!a.said) f *= 1 - Math.min(1, a.w); blendInto(out, this.sampleAbs(i, this.time % 2), 0.93 * f * (1 - sm(2.4, 3.4, Math.abs(this.vz))), ARM_MASK[h.s]); } }
     if (!OLD_FLOOR && this.restJoints) this.keepOnFloor(out);
   }
   private stanceW = 1; private restW = 1; private turnW = 0;
@@ -1016,6 +1018,8 @@ const FT = [[0, 0, 0, 0, 0, 0, 1], [0, 0, 0, 0, 0, 0, 1]], QI = [0, 0, 0, 1];
 const dist3 = (a: number, b: number) => { const x = FP[a * 3] - FP[b * 3], y = FP[a * 3 + 1] - FP[b * 3 + 1], z = FP[a * 3 + 2] - FP[b * 3 + 2]; return Math.sqrt(x * x + y * y + z * z); };
 const legLen = (th: number, ca: number, fo: number) => dist3(th, ca) + dist3(ca, fo);
 /** how far the fingers close up beside the middle one, and how far a free wrist hangs toward the palm (rad) */
+/** things that take an arm (tools/characters/moves-wonders.ts) */
+const HOLDS: Record<string, { clip: string; s: 'l' | 'r' }> = { jacket: { clip: 'hold_jacket', s: 'l' }, cup: { clip: 'hold_cup', s: 'r' } };
 const SAID_ARMS = [JI.upperarm_l, JI.lowerarm_l, JI.upperarm_r, JI.lowerarm_r];
 const ARMS = (s: 'l' | 'r') => { const m = new Uint8Array(NUM_JOINTS); JOINTS.forEach((_, i) => { let k: number = i; while (k > 0 && k !== JI[`clavicle_${s}`]) k = JOINTS[k].parent; if (k === JI[`clavicle_${s}`]) m[i] = 255; }); return m; };
 const ARM_MASK = { l: ARMS('l'), r: ARMS('r') }, TRUNK_MASK = (() => { const m = new Uint8Array(NUM_JOINTS); for (const n of MASKS.upper) if (!ARM_MASK.l[JI[n]] && !ARM_MASK.r[JI[n]]) m[JI[n]] = 255; return m; })();

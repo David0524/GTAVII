@@ -41,7 +41,7 @@ const WALKS: Record<string, (p: Personality) => number> = {
   walk_limp_r: (p) => 0.03 + 0.15 * old(p),
 };
 /** what somebody has in their hands, for the walk and the bag arm */
-export const carries = (props: readonly string[]) => (props.some((x) => x === 'handbag' || x === 'tote') ? 'bag' : props.some((x) => /^(newspaper|briefcase|shoppingBag|paperBag|umbrella|cigarette)$/.test(x)) ? 'thing' : '');
+export const carries = (props: readonly string[]) => (props.includes('jacketOverArm') ? 'jacket' : props.includes('coffee') ? 'cup' : props.some((x) => x === 'handbag' || x === 'tote') ? 'bag' : props.some((x) => /^(newspaper|briefcase|shoppingBag|paperBag|umbrella|cigarette)$/.test(x)) ? 'thing' : '');
 /** the hands put away: not with a bag or a paper in one */
 const AWAY = /pockets|handsback|folded/;
 /** the fastest a captured walk goes at ease (m/s, on the body it was made for): past about 1.6 times the pace it was filmed at, it strains */

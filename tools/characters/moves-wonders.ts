@@ -28,6 +28,9 @@ export const WONDERS: Choreo[] = [
   // on a bench, over a seat: one stroke of the bell, one tap of the right hand on the knee. Play it at each stroke
   { name: 'count_bell', duration: 1.24, mask: 'upper', note: 'seated: the right hand taps the knee once, the head marks it', events: [{ t: 0.42, type: 'stroke', data: { hand: 'r' } }], keys: [
     { t: 0, chest: [10, 0, 0], head: [-8, 5, 3], lh: KL, rh: KR }, { t: 0.24, chest: [10, 0, 0], head: [-10, 6, 3], rh: { ...KR, at: [-0.17, 0.99, 0.36], turn: -8 } }, { t: 0.42, chest: [11, 0, 0], head: [-6, 5, 3], rh: KR }, { t: 1.24, chest: [10, 0, 0], head: [-8, 5, 3], lh: KL, rh: KR }] },
+  // an arm that holds something, for whoever carries it, standing and walking (Animator HOLDS lays only that arm over the rest): a jacket over the forearm, a paper cup of coffee
+  { name: 'hold_jacket', duration: 2, loop: true, fps: 15, mask: 'upper', note: 'the left forearm level across the belly, a jacket over it', keys: [{ t: 0, lh: { at: [0.1, 1.1, 0.27], elbow: [0.75, -0.7, -0.4], turn: 78 } }, { t: 1, lh: { at: [0.1, 1.105, 0.272], elbow: [0.75, -0.7, -0.4], turn: 78 } }] },
+  { name: 'hold_cup', duration: 2, loop: true, fps: 15, mask: 'upper', note: 'the right hand with a paper cup in front of the ribs', keys: [{ t: 0, rh: { at: [-0.2, 1.12, 0.26], elbow: [-0.6, -0.85, -0.3], turn: 66 } }, { t: 1, rh: { at: [-0.2, 1.12, 0.26], elbow: [-0.6, -0.85, -0.3], turn: 66 } }] },
   // the tailor and the dress form
   { name: 'form_waltz', duration: B * 6, loop: true, fps: 20, step: 0.035, note: 'a slow waltz box with the dress form, one hand at its waist, one at its shoulder', keys: box },
   { name: 'form_pin', duration: 7, fps: 15, live: 'm-idle-neutral-01', note: 'stops, looks, bends to the waist of it, sets a pin, steps back with his eyes', keys: [
