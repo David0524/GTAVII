@@ -22,6 +22,8 @@ Builds played: engine `654e2fa9`, then integration `4667a0b3` with the patches h
 | B12 | The evening sky gets about 4 times brighter from 8:30 to 9:03 PM, then goes dark | 2 games | weather | reported |
 | B27 | **Times Square is not Times Square.** No billboards, marquees, cinemas or neon; brick offices, a wide empty road and a luncheonette. 42nd Street between Seventh and Eighth has no cinema either | walked through at dawn on Low (`dcde3ebf5`), looked at on High at dusk through a held camera (`5b1ace231`, `look=hdr&gi=1`) | exteriors, streets | open |
 | B28 | **After a booking the mouse is dead.** Out of the precinct he walks but cannot turn until the player clicks, and nothing says so. The custody card makes way for "The next morning." and forgets it took the mouse | 1/1 measured before (2 chases failed on it), after the patch it turns 1/1 | UI | patched `006cb89c4` (on `4a7e1f99a`) |
+| B29 | **No ordinary shop sells anything.** The keeper asks what it'll be; there is no prompt. The room hands its counters over without their shop | gameplay `fa2ccea6e`: diner by the start 2/2, no prompt | gameplay, interiors | patched `f1dfcf0f6`, seen working: coffee shop, stool, menu, $0 |
+| B30 | **The first shops a new player meets refuse him without a word.** It is 8:16 PM: the coffee shops closed at 8 but are lit, with no "Closed"; the open diner does not sell while Mayhew walks with him, though the carts do | 1 game, both shops; the rule read in the code | gameplay | reported |
 | B20 | **It never rains.** Every new game starts clear and nothing changes the weather after that: only a new game, a loaded save and the test address `?weather=` set it. The rain, the wet streets and seven street scenes written for rain are never met, and the missions set in rain (Shoebox, The Car) start dry | the code on engine `619a1846` and integration `374d4226`; clear in every game so far | engine, weather | weather `5b12e1c91` plays the real summer of 1974; not yet seen in play |
 | B22 | **The camera leaves the room he is in, and stands inside newsstands.** Shop windows and the 77 sidewalk newsstands had no colliders; he could walk through a newsstand too | same spot in an office lobby: outside in 6/6 looks; rays through both Flatiron newsstands hit nothing | engine (camera), interiors | patched, one commit on integration + set 5; lobby 0/6, candy store 0/6, newsstand 0/24 and solid from four sides |
 | B23 | **The cigar store by the start cannot be entered.** The door opens, then he stops on the threshold: the building's own wall mesh stands about 0.6 m behind the door | newest integration `ced196e9` + set 5: 3 visits, 0 got in; the other 8 street doors loaded there are clear. The older build let him in | exteriors, interiors | fixed by interiors `df272c33e`, seen: he walks in, the camera with him (1/1) |
@@ -55,6 +57,12 @@ Not right yet:
 - An innocent walker's health went 100, 97, 93 with no blow and no message (once in each of 2 walks); cause not found.
 - The stolen car seems to have rolled from 33rd to 32nd Street with no key pressed (1 try, to be repeated).
 
+## Shops, 25 December (gameplay `fa2ccea6e` + `f1dfcf0f6`, seed 1974, Low)
+
+Works: coffee 20¢, doughnut 15¢, a bialy in the Garment District, a plate at the stool $1.75 (health up 3), a frank 35¢ from the cart 27 m from the start during Mission 1, coffee cart, receipts, leaving, no money. Money falls to the cent each time.
+Confusing: "Sit down and eat" covers "Shop" near the counter and names no price; with $0 he sits and nothing comes; no word when he drinks; "Use it" for a coffee; a wrench for a doughnut; no cart to be seen at the hot dog man (`img/R_hotdog_no_cart.jpg`, 1 look); he can walk behind Kaplan's counter and stand in the counterman; a phone inside the closed shop is offered outside.
+Reported to oversight: a seated customer at Kaplan's could be taken for a child from behind (`img/R_diner_seated.jpg`, 1 look; seated guests are known to be drawn too small).
+
 ## Fights in numbers (oversight's rule: a passive player against two men lasts 10 to 12 s, one attacker at a time, a clear wind-up)
 | Fight | Build | First hit | Passive player lasts | Clean hits a man takes |
 |---|---|---|---|---|
@@ -76,6 +84,9 @@ Not right yet:
 - "Car three, responding. If the car starts." and, dropping the case, "Complainant isn't sure what she saw."
 - Two people cower and a third runs for the payphone when he hits someone.
 
+- The coffee cart man, the fourth time: "The usual?"
+- Eggs, potatoes and a cup of coffee set down on the counter in front of him.
+- "Today: Chicken à la king. It was chicken on Sunday."
 - A closed beauty parlor at ten at night: wigs on stands, a price list, a wall clock, "Closed. Opens 9 a.m."
 - He walked through the open door of the hat shop, and Teddy came in after him.
 
