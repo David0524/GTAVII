@@ -96,4 +96,4 @@ def whole(k): return [(board(k), T_BRD, .45, .05)] + meat([12, 6, 3][k], [40, 18
 for name, fn, feet in (('pastrami_board', whole, [[0, 0, W_ / 2, D_ / 2]]), ('pickle_bowl', bowl, None)):
     out3 = []
     for k in range(3): it = fn(k); t = bvh([q[0] for q in it]); out3.append(join([arrays(o, tl, t, w, s) for o, tl, w, s in it]))
-    write_dish(f'{out}/{name}.bin', name, out3, 'deli', dict(feet=feet) if feet else {})
+    write_dish(f'{out}/{name}.bin', name, out3, 'case', dict(feet=feet) if feet else {})

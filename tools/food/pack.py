@@ -1,6 +1,7 @@
 """Puts dish pictures on one sheet: pack.py bake_dir public/food. Same tile places as the dish scripts use."""
 import sys, os; from PIL import Image
 SHEETS = {'deli': [('reuben', 0, 0, 1024), ('plate_pastrami', 1024, 0, 512), ('setting', 1536, 0, 512), ('plate_pastrami_half', 1024, 512, 512), ('coffee', 1536, 512, 512), ('pastrami_meat', 0, 1024, 1024), ('rye_soft', 1024, 1024, 512), ('plate_pastrami_end', 1536, 1024, 512), ('deli_board', 1024, 1536, 512), ('deli_more', 1536, 1536, 512)],
+    'case': [('case_a', 0, 0, 1024), ('case_salami', 1024, 0, 512), ('case_knish', 1536, 0, 512), ('case_b', 1024, 512, 512), ('pastrami_meat', 0, 1024, 1024), ('deli_board', 1024, 1536, 512), ('deli_more', 1536, 1536, 512)],
     'home': [('pot', 0, 0, 1024), ('pot_rice', 1024, 0, 1024), ('pot_crust', 0, 1024, 1024)],
     'royal': [('pie', 0, 0, 1024), ('plate_pie', 1024, 0, 512), ('setting', 1536, 0, 512), ('plate_pie_half', 1024, 512, 512), ('coffee', 1536, 512, 512), ('plate_pie_end', 0, 1024, 512)],
     'grill': [('porterhouse', 0, 0, 1024), ('plate_porterhouse', 1024, 0, 512), ('plate_porterhouse_half', 1024, 1024, 512), ('steak_side', 1024, 1536, 512), ('plate_porterhouse_end', 1536, 1024, 512), ('setting', 1536, 0, 512), ('coffee', 1536, 512, 512)],

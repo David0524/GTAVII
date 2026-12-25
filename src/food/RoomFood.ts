@@ -15,7 +15,7 @@ export class RoomFood {
   constructor(private scene: THREE.Object3D, private lightAt: (x: number, y: number, z: number, out: never) => boolean, blank: () => object, private o: { low?: boolean } = {}) { this.l = blank() as never; }
   shown(id: string, frame: Frame) {
     this.hidden(id); const f = frame, at = new THREE.Matrix4().set(f.ux, 0, f.nx, f.ox, 0, 1, 0, f.oy, f.uz, 0, f.nz, f.oz, 0, 0, 0, 1), r: Room = { at, inv: at.clone().invert(), batches: new Map() }; this.rooms.set(id, r);
-    if (FOOD_PLACES[id]?.length) r.batches.set('', { places: FOOD_PLACES[id], set: null, pause: 0 }); for (const [k, places] of this.staged.get(id) ?? []) r.batches.set(k, { places, set: null, pause: 0 });
+    for (const [k, places] of Object.entries(FOOD_PLACES)) if (places.length && (k === id || k.startsWith(`${id}#`))) r.batches.set(k.slice(id.length), { places, set: null, pause: 0 }); for (const [k, places] of this.staged.get(id) ?? []) r.batches.set(k, { places, set: null, pause: 0 });
   }
   hidden(id: string) { for (const b of this.rooms.get(id)?.batches.values() ?? []) b.set?.dispose(); this.rooms.delete(id); }
   /**

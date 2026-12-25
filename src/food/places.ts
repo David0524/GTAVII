@@ -1,4 +1,4 @@
-/** Which food stands where, in each room's own frame (metres; the street door is at small z). Names of rooms are the interiors' ids. */
+/** Which food stands where, in each room's own frame (metres; the street door is at small z). Names of rooms are the interiors' ids; '#name' after one is a second group with its own picture sheet. */
 import type { Placed } from './dish';
 const E = Math.PI / 2;   // the eater sits on the high-x side of the counter
 export const FOOD_PLACES: Record<string, Placed[]> = {
@@ -15,5 +15,14 @@ export const FOOD_PLACES: Record<string, Placed[]> = {
   ],
   'interior.iron_gate': [{ dish: 'porterhouse', x: 5.6, y: 0.75, z: 2.47, yaw: 0 }, { dish: 'setting_wide', x: 5.6, y: 0.75, z: 2.52, yaw: 0 }],
   'interior.hanyang_house': [{ dish: 'hanyang', x: 6.42, y: 0.75, z: 2.92, yaw: 0 }],
+  // Zelnick's counter: the case (seven trays a deck), a pastrami half sliced on the board, the steam box full, two bowls of pickles. Seen by who waits in line (-x)
+  'interior.zelnicks': [
+    ...([['case_knish', 'case_beef'], ['case_whole', 'case_turkey'], ['case_slaw', 'case_corned'], ['case_potato', 'case_tongue'], ['case_whole', 'case_salami'], ['case_liver', 'case_beef'], ['case_knish', 'case_corned']] as const).flatMap(([low, up], i): Placed[] => {
+      const z = 4.37 - i * 0.325; return [{ dish: low, x: 9.16, y: 0.543, z, yaw: -E }, { dish: up, x: 9.17, y: 0.881, z, yaw: -E }]; }),
+    { dish: 'pastrami_board', x: 9.18, y: 1.05, z: 5.3, yaw: -E }, { dish: 'steam_meats', x: 9.2, y: 1.044, z: 6.5, yaw: -E },
+    { dish: 'pickle_bowl', x: 9.18, y: 1.0, z: 7.3, yaw: 0.4 }, { dish: 'pickle_bowl', x: 9.2, y: 1.0, z: 7.6, yaw: 2.6 },
+  ],
+  // and at two of its tables
+  'interior.zelnicks#tables': [{ dish: 'pastrami', x: 3.7, y: 0.755, z: 4.93, yaw: 0 }, { dish: 'pastrami_half', x: 5.45, y: 0.755, z: 6.12, yaw: Math.PI }],
   'interior.penn_station_concourse': [{ dish: 'frank', x: 26.74, y: -3.95, z: 23.45, yaw: -E + 0.12 }, { dish: 'frank', x: 26.76, y: -3.95, z: 24.5, yaw: -E - 0.25 }],   // Nadine's counter
 };
