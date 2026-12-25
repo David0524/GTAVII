@@ -36,6 +36,7 @@ export interface MissionGlueDeps {
   player: () => { x: number; z: number; lead: string; inCar: boolean; interior: string | null; vehicleId?: string | null };
   /** ground height at a world point (combat-objective anchors) */
   groundY?: (x: number, z: number) => number;
+  wayOnFoot?: MissionHost['wayOnFoot'];
   /** the nearest spot on a sidewalk (sim) */
   sidewalk?: (x: number, z: number) => { x: number; z: number } | null;
   clock: () => { minutes: number; date: string; weather?: string }; setClock?: MissionHost['setClock'];
@@ -138,7 +139,7 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
     stage: d.stage, power: d.power, riding: d.riding, staging: (m, o) => staging.get(`${m}#${o}`) ?? null,
     photoBegin: (o) => !!(d.gameplay() as unknown as PhotoApi | null)?.beginPhoto?.(o), photoState: () => (d.gameplay() as unknown as PhotoApi | null)?.photoState?.() ?? null, photoEnd: () => (d.gameplay() as unknown as PhotoApi | null)?.endPhoto?.(),
     wanted: d.wanted, switchLead: d.switchLead,
-    sideRewards: (r) => { (d.gameplay() as unknown as { sideRewards?(r: unknown, where: (p: string) => { x: number; z: number; r: number } | null): void } | null)?.sideRewards?.(r, (p) => { const w = P.resolve(p); return w ? { x: w.x, z: w.z, r: 60 } : null; }); }, waitTo: d.waitTo,
+    sideRewards: (r) => { (d.gameplay() as unknown as { sideRewards?(r: unknown, where: (p: string) => { x: number; z: number; r: number } | null): void } | null)?.sideRewards?.(r, (p) => { const w = P.resolve(p); return w ? { x: w.x, z: w.z, r: 60 } : null; }); }, waitTo: d.waitTo, wayOnFoot: d.wayOnFoot,
     roadway: () => { const p = d.player(); if (p.interior || p.inCar) return false; const q = d.sidewalk?.(p.x, p.z); return !!d.sidewalk && (!q || Math.hypot(q.x - p.x, q.z - p.z) > 3.5); }, // (from the middle line of a sidewalk; the widest are 7 m)
     missionBegin: (id) => { d.gameplay()?.missionBegin(id); const m = missions.get(id); if (m && d.preloadDialogue) d.preloadDialogue(dialogueIds(m)); },
     missionLines: () => d.gameplay()?.missionLines() ?? [],

@@ -208,6 +208,8 @@ export interface MissionHost {
   money?(): number;
   /** the grade of the rhythm game just played, for lines with ifGrade */
   rhythmGrade?(): string | undefined;
+  /** the way on foot, as the map shows it */
+  wayOnFoot?(from: { x: number; z: number }, to: { x: number; z: number }): { x: number; z: number }[] | null;
   /** the player stands out in the roadway, among the cars */
   roadway?(): boolean;
   /** skip the clock forward to HH:MM (a fade, as in "Wait until 21:30") */
@@ -1050,7 +1052,7 @@ export class MissionRuntime {
     if (!this.host.agentBegin || o.witness) return false;
     const minds = !!o.onSpotted || !!a.def.fail?.some((f) => f.type === 'spotted' && (!f.by || f.by === o.target));
     const level = this.levelOf(a.def); // the first act forgives, the last does not
-    const plan = () => { const c = planChase(o, this.nudged(a, p)!, (r) => this.where(r), this.placeAfter(a.def, a.idx), minds); if (c) c.spec.level = level; if (c?.kind === 'shake' && c.spec.body === 'foot') { c.spec.speed = ESCAPE_RUN[level];
+    const plan = () => { const c = planChase(o, this.nudged(a, p)!, (r) => this.where(r), this.placeAfter(a.def, a.idx), minds, (to) => this.host.wayOnFoot?.(this.nudged(a, p)!, to) ?? null); if (c) c.spec.level = level; if (c?.kind === 'shake' && c.spec.body === 'foot') { c.spec.speed = ESCAPE_RUN[level];
       // out of a door she has to see first where she is: he begins a quarter farther behind (M11: in the cafeteria's door Lonnie had her within a second)
       // and out in the roadway he has to get from between the cars before he can run at all (M5: he photographs from the middle of Seventh Avenue, and was taken there
       // three times): half as far again, and no luck in it

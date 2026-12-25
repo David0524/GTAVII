@@ -23,6 +23,12 @@ test('content\'s words become a man on the street', () => {
   for (const who of ['prop.sample_hat', 'npc.pigeon_flock']) assert.equal(plan({ type: 'follow', target: who }), null);
 });
 
+test('a pursuer starts behind him on the way he is shown, not round the corner that way leads to (M5: they met in fifteen seconds)', () => {
+  const o = { type: 'evade', from: ['char.g'], safeZones: ['E'], midCheckpoint: { at: 'S' } }, where = (r?: string) => ({ E: { x: 100, z: 0 }, S: { x: 0, z: 20 } })[r as 'E'] ?? null;
+  const by = planChase(o as never, { x: 0, z: 0 }, where, null, false, () => [{ x: 0, z: 5 }, { x: 0, z: -60 }, { x: 100, z: -60 }])!; // his way: a few steps south, then north and round
+  assert.ok(by.spec.z > 20 && Math.abs(by.spec.x) < 1, `south of him: ${by.spec.x},${by.spec.z}`);
+  const none = planChase(o as never, { x: 0, z: 0 }, where, null, false, () => null)!; assert.ok(none.spec.z < -20, 'no way known: away from the corner content names');
+});
 test('a tail ends when he has stopped where he was going, in sight', () => {
   /** he walks up to E at 1.4 m/s and stops `short` m from it; when does it end? */
   const end = (seen: (t: number) => boolean, distance = 30, roll = 0) => { const o = { type: 'follow', target: 'char.l', keepWithinM: 60, to: 'E' }, c = plan(o); for (let t = 0; t < 120; t += 0.1) { const x = Math.min(98, 60 + 1.4 * t); if (judgeChase(c, o as never, st({ x: x + roll * Math.sin(t * 6), distance, visible: seen(t) }), O, t, false) === 'done') return +(t - 38 / 1.4).toFixed(1); } return null; };
