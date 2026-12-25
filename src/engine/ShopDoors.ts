@@ -11,6 +11,9 @@ export interface ShopDoor { id: string; name: string; x: number; z: number }
 
 /** A street corner's centre is in the crossing; the shop's door is on one of its four sidewalk corners, so reach is wide. */
 export const SHOP_REACH = 14;
+/** Shops that have no door on the street: their counter stands inside a building that can be entered (`built`), and is found there. The Herald Square
+ *  station's newsstand, down on the mezzanine, opened at the station's own door, and nobody got down to the trains (M23). */
+export const onStreet = <S extends { at?: string }>(shops: S[], built: (room: string) => boolean) => shops.filter((s) => !(s.at?.startsWith('interior.') && built(s.at)));
 
 export function shopDoors(shops: ShopDef[], biz: BizDef[], resolve: (ref: string) => { x: number; z: number } | null) {
   const byId = new Map(biz.map((b) => [b.id, b]));

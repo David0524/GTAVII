@@ -76,7 +76,7 @@ export interface Objective { /** where it happens when no marker, to or at says 
   /** the job goes on without it: walking away from it is an answer */
   optional?: boolean;
   /** dialogue: speakers on a telephone or a radio (never brought), and where the others sit */
-  offstage?: string[]; seats?: Record<string, string>; /** what the subject of a photo has in his hands (staging.ts `carries`) */ carries?: string[];
+  offstage?: string[]; seats?: Record<string, string>; /** what the subject of a photo has in his hands (staging.ts `carries`) */ carries?: string[]; /** and where he stands, in staging's words: 'under the street lamp' */ spot?: string;
   /** dialogue: all of it on the telephone */
   voice?: boolean;
   /** switch_to: the change of lead happens by itself, as this kind of cut */
@@ -548,7 +548,7 @@ export class MissionRuntime {
   /** Begin a trigger-started encounter at `spot`. Repeats are the trigger's business (cooldowns), so a piece already done
    *  runs again. False when another mission is running or the spec isn't in this build. */
   beginTriggered(id: string, spot?: { x: number; z: number }) {
-    const m = this.missions.get(id); if (!m || this.active || this.askedT > 0 || this.storyWaits()) return false;
+    const m = this.missions.get(id); if (!m || m.blockedOn?.length || this.active || this.askedT > 0 || this.storyWaits()) return false;
     this.relocated = spot && m.start.at ? { from: m.start.at, x: spot.x, z: spot.z } : null;
     this.begin(m);
     return true;
@@ -903,7 +903,7 @@ export class MissionRuntime {
   /** In the right building but not on their floor: Mr. Feld is on nine, and the hall below is "his loft" by name. Up (or down) first; given ten
    *  minutes of trying, it plays all the same. */
   private floorsApart(a: NonNullable<MissionRuntime['active']>, room: string, p: ReturnType<MissionHost['player']>, dt: number): boolean {
-    const who = this.staged?.key === `${a.def.id}#${a.idx}` ? [...this.staged.who] : this.heldWho ? [this.heldWho] : []; if (p.y === undefined || !this.host.stagedAt) return false;
+    const who = this.staged?.key === `${a.def.id}#${a.idx}` ? [...this.staged.near] : this.heldWho ? [this.heldWho] : []; if (p.y === undefined || !this.host.stagedAt) return false;
     const at = who.map((w) => this.host.stagedAt!(w)).filter((q): q is { x: number; y: number; z: number } => !!q), dy = at.length ? at.map((q) => q.y - p.y!).sort((u, v) => Math.abs(u) - Math.abs(v))[0] : 0;
     if (Math.abs(dy) < 2.5 || (a.heldT = (a.heldT ?? 0) + dt) > 600) return false;
     const said = `${room}#${dy > 0 ? 'up' : 'down'}`; if (a.said !== said) { a.said = said; const name = this.interiorsById.get(room)?.name; this.host.objective({ text: goInto(name).replace(/^Go into/, dy > 0 ? 'Go up to' : 'Go down to').replace(/^Go (in|inside)$/, dy > 0 ? 'Go up' : 'Go down'), target: { x: at[0].x, z: at[0].z, label: name }, mission: a.def.id }); }
@@ -994,7 +994,7 @@ export class MissionRuntime {
       // whoever is being chased or followed until then comes along himself
       const chased = O.slice(Math.max(a.idx, i - 1), i).filter((x) => x.type === 'chase' || x.type === 'follow').map((x) => x.target);
       const present = new Set([lead, this.heldWho, who, this.heldAgent, ...(this.host.agentBegin ? chased : [])].filter((x): x is string => !!x));
-      const list: StagePerson[] = o.type === 'photo' ? [{ who: o.subject!, faces: o.with ?? 'away', ...(o.carries ? { carries: o.carries } : {}) }, ...(o.with ? [{ who: o.with, faces: o.subject }] : [])].filter((p) => p.who && !present.has(p.who))
+      const list: StagePerson[] = o.type === 'photo' ? [{ who: o.subject!, faces: o.with ?? 'away', ...(o.carries ? { carries: o.carries } : {}), ...(o.spot ? { spot: o.spot } : {}) }, ...(o.with ? [{ who: o.with, faces: o.subject }] : [])].filter((p) => p.who && !present.has(p.who))
         : peopleFor(st, speakers, o.offstage ?? [], present, this.walkState(a)).map((p) => (o.seats?.[p.who] ? { ...p, slot: o.seats[p.who] } : p));
       this.letPeopleGo();
       if (st?.car?.role) this.standCar(st.car.role, at); else if (st?.car && !this.sceneCars.has(key)) {

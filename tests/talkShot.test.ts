@@ -60,3 +60,11 @@ test('a call from a street telephone: the hood is before his face, so he is seen
   const he = { x: 0, y: 0, z: 0.55, head: 1.6, yaw: Math.PI }, phone = { x: 0, y: 0, z: 0, head: 1.5 };
   const s = talkShot(ray, he, { ...phone, phone: true }, 1)!; assert.ok(s, 'no picture of him'); assert.ok(Math.abs(s.eye.x) > 1, 'from the side');
 });
+
+test('a truck rolls up before the lens while he speaks: he is shown from elsewhere, not the truck (M26, Prentiss)', () => {
+  const s: Talker = { x: 0, y: 0, z: 0, head: 1.65 }, l: Talker = { x: 0, y: 0, z: 1.6, head: 1.65 }, c = createTalkCuts(); let truck: { x: number; z: number } | null = null;
+  // a ray ends where it comes within 0.3 m of the truck's edge
+  const ray = (x: number, _y: number, z: number, dx: number, _dy: number, dz: number, len: number) => { if (truck) for (let t = 0; t <= len; t += 0.05) if (Math.hypot(x + dx * t - truck.x, z + dz * t - truck.z) < 0.3) return t; return null; };
+  const go = () => c.update(0.1, 9, 'a', 'b', (w) => (w === 'a' ? s : l), ray, () => []); const first = go()!; for (let i = 0; i < 20; i++) assert.equal(go(), first, 'nothing in the way: it stands');
+  truck = { x: (first.eye.x + s.x) / 2, z: (first.eye.z + s.z) / 2 }; let next = first; for (let i = 0; i < 12; i++) next = go()!; assert.notEqual(next, first); const dx = s.x - next.eye.x, dz = s.z - next.eye.z, L = Math.hypot(dx, dz); assert.equal(ray(next.eye.x, 0, next.eye.z, dx / L, 0, dz / L, L - 0.35), null);
+});
