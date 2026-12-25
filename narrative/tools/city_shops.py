@@ -32,7 +32,20 @@ S = [  # id, name, type, keeper, goods, greetings
  ("florist", "Florist", "newsstand", "the florist", ["carnation 25¢", "bunch of daisies $1.50", "dozen roses $6"],
   ["For love, or for forgiveness?", "Roses are six dollars. Sorry costs more later.", "Daisies don't promise anything. That's what people like.", "One carnation's plenty, if you mean it."]),
 ]
-d = json.loads(F.read_text()); old = [s for s in d["shops"] if not s["id"].startswith("shop.city_")]; err = []
+# What a neighborhood adds to the ordinary counter: (streets from, to; avenues east, west), then goods by kind of shop. Prices are the lead
+# writer's estimates, kept level with the signs already in the game (pastrami $1.60, slice 35-40 cents, egg cream 35, knish 40, frank 45).
+# Which trades stood where: docs/research/buildings/SHOPS_1974.md (building research 2). The foods by street are our choice, not proven.
+LOCAL = [
+ ("garment", "Garment District", (35, 40), ("6th Ave", "8th Ave"), {"deli": ["pastrami on rye $1.60", "bialy with butter 25¢", "potato knish 40¢", "egg cream 35¢"],
+   "coffee_shop": ["bialy with cream cheese 45¢"], "diner": ["matzo ball soup 65¢"]}),
+ ("fur", "Fur and flower streets", (27, 30), ("6th Ave", "8th Ave"), {"deli": ["souvlaki 90¢", "cheese pie 50¢"], "coffee_shop": ["cheese pie 50¢"], "diner": ["souvlaki plate $1.95", "rice pudding 45¢"]}),
+ ("ninth", "Ninth Avenue", (35, 42), ("8th Ave", "10th Ave"), {"deli": ["meatball hero $1.10", "salami hero $1.15"], "coffee_shop": ["sesame cookies 25¢"], "bodega": ["pork pastelillo 30¢"]}),
+ ("chelsea", "Chelsea", (22, 26), ("7th Ave", "10th Ave"), {"bodega": ["pork pastelillo 30¢", "alcapurria 30¢"], "coffee_shop": ["Cuban sandwich $1.10", "coffee with hot milk 25¢"], "diner": ["rice and beans 75¢"]}),
+ ("square", "Times Square and 42nd Street", (41, 47), ("6th Ave", "8th Ave"), {"deli": ["hot dog 45¢", "slice of cheesecake 65¢"], "coffee_shop": ["slice of cheesecake 65¢"], "concession": ["hot dog 50¢"]}),
+]
+KOREAN = {"id": "shop.hanyang_house", "biz": "biz.hanyang_house", "type": "diner", "sells": ["cold noodles $2.25", "grilled short ribs $3.95", "beef soup with rice $1.85", "mung bean pancake $1.25", "barley tea 15¢"], "keeper": "the owner's sister",
+          "greeting": "Sit. Small dishes come first. You don't order them, they just come.", "note": "Korean food is sold here only: nothing in the 1974 list proves a Korean shop on an ordinary street. Dishes and prices need a Korean reader."}
+d = json.loads(F.read_text()); old = [s for s in d["shops"] if not s["id"].startswith("shop.city_") and s["id"] != KOREAN["id"]]; err = []
 seen = [s.get("greeting") for s in old]
 for k, _n, _t, _w, goods, gs in S:
     for g in gs:
@@ -42,8 +55,10 @@ for k, _n, _t, _w, goods, gs in S:
         seen.append(g)
     err += [f"{k}: no price: {x}" for x in goods if not x.startswith("item.") and not re.search(r" (\d+¢|\$\d+(\.\d\d)?)$", x)]
 new = [{"id": "shop.city_" + k, "name": n, "everywhere": True, "type": t, "sells": goods, "keeper": w, "greeting": gs[0], "greetings": gs,
-                     "note": "Stands for every ordinary shop of its kind; no address. Draw a greeting from `greetings`, never the same twice in a row; `greeting` is the first of them."} for k, n, t, w, goods, gs in S]
+                     "local": [{"area": i, "name": a, "streets": list(st), "avenues": list(av), "adds": g[k]} for i, a, st, av, g in LOCAL if k in g],
+                     "note": "Stands for every ordinary shop of its kind; no address. Draw a greeting from `greetings`, never the same twice in a row; `greeting` is the first of them. `local`: goods added when the counter stands between those streets and avenues."} for k, n, t, w, goods, gs in S] + [KOREAN]
 live = "--live" in sys.argv or len(old) < len(d["shops"])  # once live, it stays live
+err += [f"no price: {x}" for s in new for x in s["sells"] + [y for l in s.get("local", []) for y in l["adds"]] if not x.startswith("item.") and not re.search(r" (\d+¢|\$\d+(\.\d\d)?)$", x)]
 d["shops"] = old + (new if live else [])
 dump = lambda x: json.dumps(x, ensure_ascii=False, indent=2) + "\n"
 if "--check" in sys.argv: err += [f"{f.name} is out of date" for f, x in ((F, d), (DRAFT, new)) if not f.exists() or f.read_text() != dump(x)]
