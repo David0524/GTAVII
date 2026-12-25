@@ -238,6 +238,14 @@ requests on 2026-12-24, and I did not work around that.
 
 **Confidence C for the look, D for the size.** Tenant in 1974: **probable**, W. & J. Sloane, furniture (no source gives the year it moved in); the game uses an invented name. **Assumed:** height 39 m from the stories in the photograph, 22 m on W 38th from its colonnade, 45 m on Fifth (a guess), the white cladding's date, the south end.
 
+### Fifth Avenue from W 39th St to the Knox Building, west side (block 841, lot 49; gone about 1980)
+| Source | Date | License | What was taken |
+|---|---|---|---|
+| Landmarks Preservation Commission, report LP-1091 (Knox Building), photograph on p. 7, https://s-media.nyc.gov/agencies/lpc/lp/1091.pdf | September 1980; the photograph is undated | city document; study only | All three fronts: the store's six window strips in pairs, fluted piers, stepped top, row of small windows and dark three-cornered panels over separate letters, three openings; the white house's four windows to a floor, ledges, bracketed cornice, balustrade and the number 446 on its sign; the dark house's six lights to a floor under a transom, carved bands, bracketed cornice |
+| Building research on claude/building-research-74, 841.md | 2026 | - | Outlines, heights 37, 29 and 22 m, estimates against the Knox (45.1 m), about 10 percent either way |
+
+**Confidence C.** The store was S. H. Kress, mid-1930s, closed in 1977; the game's letters say FIVE & TEN, a plain trade. **Assumed:** the depths, the W 39th St front, all colors (the photograph is black and white), the dark house's number and shop (covered by a sheet), what the two small houses sold. Not switched on before the lots are in the city data (900111, 900109, 900110).
+
 ### Department store, 355 to 371 Fifth (B. Altman in life)
 | Source | Date | License | What was taken |
 |---|---|---|---|

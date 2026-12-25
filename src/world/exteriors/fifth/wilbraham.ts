@@ -13,9 +13,10 @@ import { noRelief } from './windows';
 
 type V3 = [number, number, number]; type P2 = [number, number]; type Lod = 0 | 1 | 2;
 const SW: P2 = [-73.24, -597.03], SE: P2 = [-34.84, -597.24], NE: P2 = [-34.95, -609.32], NW: P2 = [-73.34, -609.11], TOP = 34.4;
-const BR: V3 = [0.5, 0.56, 0.6], ST: V3 = [0.78, 0.76, 0.76], IRON: V3 = [0.06, 0.05, 0.042], WOOD: V3 = [0.13, 0.095, 0.065], GRANITE: V3 = [0.12, 0.115, 0.115], ALU: V3 = [0.3, 0.3, 0.29];
+const BR: V3 = [0.5, 0.56, 0.6], ST: V3 = [0.142, 0.083, 0.064], IRON: V3 = [0.06, 0.05, 0.042], WOOD: V3 = [0.13, 0.095, 0.065], GRANITE: V3 = [0.12, 0.115, 0.115], ALU: V3 = [0.3, 0.3, 0.29];
 let K: Kit, T: FacadeTools, L: Lod;
-const S = (): MatKey => 'brownstone', stone = (g = 1) => paint(ST, g), rnd = (i: number, j: number) => { const v = Math.sin(i * 91.7 + j * 47.3) * 43758.5453; return v - Math.floor(v); };
+/** brownstone, sooty: the kit's smooth stone, which is drawn in blocks, in its color (the kit's own brownstone reads as brick courses up close) */
+const S = (): MatKey => 'limestone_smooth', stone = (g = 1) => paint(ST, g), rnd = (i: number, j: number) => { const v = Math.sin(i * 91.7 + j * 47.3) * 43758.5453; return v - Math.floor(v); };
 
 /** a carved panel: a boss in the middle and a scroll each side, each a few raised lumps */
 function carved(a: number, b: number, y0: number, y1: number, d: number) {
