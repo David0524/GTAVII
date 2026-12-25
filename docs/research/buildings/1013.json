@@ -303,6 +303,14 @@
     "date": "1970s, between 1975 (film Brannigan) and 1979; the caption's last digit is not readable",
     "shows": "Black and white, from the north: the hotel tower on Seventh, 206-212, New Amsterdam, edge of 216",
     "rights": "city report; study only"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/2657/photos/141453",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 141453",
+    "date": "spring 1975 (films on the marquees)",
+    "shows": "Black and white, sharp: New Amsterdam, Cine 42, Harris, Hubert's, Liberty",
+    "rights": "photographer's copyright; study only"
    }
   ],
   "records": [
@@ -382,6 +390,14 @@
     "date": "1983-88",
     "shows": "Straight on",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/2657/photos/141453",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 141453",
+    "date": "spring 1975 (films on the marquees)",
+    "shows": "Black and white, sharp: New Amsterdam, Cine 42, Harris, Hubert's, Liberty",
+    "rights": "photographer's copyright; study only"
    }
   ],
   "records": [
@@ -572,6 +588,14 @@
     "date": "1983-88",
     "shows": "Straight on, best view",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/2657/photos/141453",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 141453",
+    "date": "spring 1975 (films on the marquees)",
+    "shows": "Black and white, sharp: New Amsterdam, Cine 42, Harris, Hubert's, Liberty",
+    "rights": "photographer's copyright; study only"
    }
   ],
   "records": [
@@ -646,6 +670,14 @@
     "date": "1977 (title)",
     "shows": "Ground floor and second floor, straight on",
     "rights": "all rights reserved; study only"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/2657/photos/141453",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 141453",
+    "date": "spring 1975 (films on the marquees)",
+    "shows": "Black and white, sharp: New Amsterdam, Cine 42, Harris, Hubert's, Liberty",
+    "rights": "photographer's copyright; study only"
    }
   ],
   "records": [],
@@ -716,6 +748,14 @@
     "date": "1983-88",
     "shows": "Straight on",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/2657/photos/141453",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 141453",
+    "date": "spring 1975 (films on the marquees)",
+    "shows": "Black and white, sharp: New Amsterdam, Cine 42, Harris, Hubert's, Liberty",
+    "rights": "photographer's copyright; study only"
    }
   ],
   "records": [
@@ -965,7 +1005,7 @@
   "address": "Southeast corner of Eighth Avenue and W 42nd",
   "name": "Franklin Savings Bank, old building",
   "built": "1901, enlarged 1926",
-  "demolished": "late 1974 or after: the decision was announced on 5 August 1974",
+  "demolished": "autumn 1974 (photograph of the work); decision announced 5 August 1974",
   "heightM": null,
   "storeys": "1 tall hall, about 15 m or more",
   "footprint": null,
@@ -973,7 +1013,7 @@
   "front": {
    "corner": "Temple front of pale granite: rows of deep-cut blocks, a door with columns under a small pediment, very tall round-arched windows with bronze grilles on both streets, a heavy cornice with a balustrade. The 1926 part along Eighth has two more great arches and a set-back upper floor with a row of small arches."
   },
-  "sides": null,
+  "sides": "A bare side wall with a large painted sign: slate blue with white letters, a brick-red band below with cream boxes, the rest pale cement (autumn 1974). Which side is not known.",
   "shops1974": [],
   "changes": null,
   "photos": [
@@ -1008,6 +1048,14 @@
     "date": "1976 (title)",
     "shows": "Eighth and W 42nd from the bus terminal, looking north-east, sharp",
     "rights": "all rights reserved; study only"
+   },
+   {
+    "link": "https://www.flickr.com/photos/dboo/51191953661/",
+    "archive": "Flickr, Nick DeWolf photo archive",
+    "callNumber": "60-363",
+    "date": "fall 1974",
+    "shows": "Workmen taking down the wall with the painted sign",
+    "rights": "photographer's copyright; study only"
    }
   ],
   "records": [
@@ -1017,12 +1065,12 @@
     "page": "web"
    }
   ],
-  "confidence": "B",
+  "confidence": "A",
   "openQuestions": [
-   "A reader's comment on Cinema Treasures says it went in the 1960s; the newspaper date is the better source. By 1976 the corner is a car park (photo). No photo of 1970 to 1974 found."
+   "The front itself is known only from before 1954; the 1974 picture shows one painted side wall."
   ],
   "verdict": "wrong building",
-  "verdictWhy": "The game has a two-story strip on 42nd and a 4-story house on the corner. Real in summer 1974, most likely: the old bank, a granite temple, closed and about to go.",
+  "verdictWhy": "The game has a two-story strip on 42nd and a 4-story house on the corner. Real in summer 1974: the old bank, a granite temple, about to go; it was pulled down that autumn.",
   "grade": 1,
   "visibility": 0.074
  },

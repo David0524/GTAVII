@@ -174,12 +174,13 @@
   "name": null,
   "built": null,
   "demolished": null,
-  "heightM": null,
-  "storeys": "2 to 3 (blank upper wall; not countable)",
+  "heightM": 13,
+  "storeys": "4 high, no windows",
   "footprint": null,
   "use": "Low commercial building",
   "front": {
-   "eighthAvenue": "Low building with a tall blank pale upper wall, a dark cornice and a boxed marquee sign over the entrance."
+   "eighthAvenue": "Four stories without windows: pale smooth cement over the whole front from the shop to a dark bracketed cornice; in 1976 a small movie house below with a boxed marquee edged with bulbs, a cloth banner and a PARK sign hung above it.",
+   "side": "Bare pale side wall toward the car park on its open side, as high as the front."
   },
   "sides": null,
   "shops1974": [],
@@ -192,13 +193,21 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.flickr.com/photos/117199927@N03/29948987770",
+    "archive": "Flickr, Jack Falat",
+    "callNumber": "29948987770",
+    "date": "1976 (title)",
+    "shows": "The house, its side wall, the car park and its four-story neighbor of dark brick",
+    "rights": "photographer's copyright; study only"
    }
   ],
   "records": [],
-  "confidence": "C",
+  "confidence": "A",
   "openQuestions": [
-   "Not on the lead's list; added because it lies inside today's lot 1",
-   "Whether the front looked like this in 1974"
+   "Use in summer 1974: the movie house is seen in 1976 only.",
+   "Height about 13 m, from people standing beside the wall in the 1976 picture."
   ],
   "verdict": "missing",
   "verdictWhy": "The map has no building at this place. The 1980s photo shows a low front with blank wall and marquee.",

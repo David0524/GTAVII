@@ -66,16 +66,16 @@
    "name": null,
    "address": "738 Eighth Avenue (now part of lot 1)",
    "built": null,
-   "storeys": "2 to 3 (blank upper wall; not countable)",
-   "confidence": "C",
+   "storeys": "4 high, no windows",
+   "confidence": "A",
    "outlineFrom": "city footprint record",
-   "heightFrom": "stories x 3.5 m + 1 m: assumed",
+   "heightFrom": "from people standing beside the wall in a photo of 1976: about 13 m",
    "heightCertain": false,
    "outlineCertain": true,
    "parts": [
     {
      "id": "body",
-     "top": 8.0,
+     "top": 13,
      "ring": [
       [
        -852,

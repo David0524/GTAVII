@@ -6,7 +6,7 @@ What kind of business stood where. 47 addresses with a source for 1974 (42 firm,
 
 "Firm": a source gives a span of years that holds summer 1974, or a dated picture of 1973 to 1975. "Likely": proven before and after, or partly. Quotations were checked against the pages on 2026-12-25.
 
-More: [42nd Street](42nd_street_notes.md), [theaters](THEATERS_1974.md), [Times Square north](TIMES_SQUARE_46_48.md).
+More: [42nd Street](42nd_street_notes.md), [the same block dated 1972 to 1976](W42_1972_1976.md), [theaters](THEATERS_1974.md), [Times Square north](TIMES_SQUARE_46_48.md).
 
 ## Proven for 1974
 

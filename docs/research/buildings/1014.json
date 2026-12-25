@@ -116,6 +116,14 @@
     "date": "1983-88",
     "shows": "A wide wall with a row of small arched windows at the top, a tall blank upright sign and a marquee; caption ends '1 West 42'",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/270/photos/276518",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 276518",
+    "date": "spring 1975",
+    "shows": "Color, dusk, west along the street from Seventh (Nick DeWolf)",
+    "rights": "photographer's copyright; study only"
    }
   ],
   "records": [
@@ -185,6 +193,14 @@
     "date": "April 1973",
     "shows": "Marquee taken to be the Lyric's, April 1973",
     "rights": "public domain"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/270/photos/276518",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 276518",
+    "date": "spring 1975",
+    "shows": "Color, dusk, west along the street from Seventh (Nick DeWolf)",
+    "rights": "photographer's copyright; study only"
    }
   ],
   "records": [
@@ -199,7 +215,7 @@
     "page": null
    }
   ],
-  "confidence": "B",
+  "confidence": "A",
   "openQuestions": [
    "Which April and August 1973 marquee texts are the Lyric's is my reading of the order"
   ],

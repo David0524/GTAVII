@@ -1,6 +1,8 @@
 # West 42nd Street, Seventh to Eighth Avenue, and the Bus Terminal, summer 1974
 
 
+**Newer and dated: [W42_1972_1976.md](W42_1972_1976.md)** (signs, marquee lights, sidewalk, listings of 1973 to 1975). Where the two differ, that one is right: the bank at Eighth stood until autumn 1974, and the Apollo did not run hardcore films in the weeks known.
+
 How sure: "1974" is almost never the date of the evidence. Each row gives the year of what was actually seen. No 1974 picture of this block and no 1974 newspaper movie listing was found.
 
 Short source keys:
