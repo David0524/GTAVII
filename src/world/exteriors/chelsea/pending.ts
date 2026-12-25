@@ -4,7 +4,7 @@
 import type { BuildingSpec, FaceSpec, FloorSpec } from '../facade';
 import type { FacadeTools } from '../facade';
 import type { Kit } from '../kit';
-import { begin, fit, paint, plain, soot, wallWith, win, type Lod, type P2, type V3, type Win } from './parts';
+import { begin, fit, paint, plain, rnd, soot, wallWith, win, type Lod, type P2, type V3, type Win } from './parts';
 import { house, onBrick, up } from './w23south';
 
 /** set to true with the engine's masses batch for Chelsea */
@@ -49,16 +49,17 @@ const sills = (k: Kit, l: Lod, w: Win[], g: number) => { if (l === 2) return; pa
 const shops = (k: Kit, t: FacadeTools, L: number, e: number[], h: number, m: 'brick' | 'brick_paint', n: number) => { k.resetState(); t.shopFloor(k, L, e, h, m, null, false, 0.37 * n, n); k.resetState(); };
 const coping = (k: Kit, L: number, y: number, c: V3) => { paint(c, 1); k.box('paint', 0, L, y - 0.02, y + 0.14, -0.3, 0.05, ['bottom'], 1, 0.6); };
 
-/** 280-284 Eighth Avenue at W 24th, 1963: one white storey, a shop to the north, a bank branch at the corner behind dark glass, a long high window on W 24th.
- *  The bank's name belongs to narrative: only the word stands there */
+/** 280-284 Eighth Avenue at W 24th, 1963: one storey of white glazed brick, a shop to the north, a supermarket at the corner, its window pasted over with price sheets, a
+ *  yellow sign with large red letters (color photograph of 1977, https://www.flickr.com/photos/117199927@N03/54831263696; a bank by the 1980s). Its name is narrative's to give */
 const WHITE: V3 = onBrick([0.52, 0.51, 0.47]), DARKM: V3 = [0.05, 0.048, 0.045];
-const BANK = drawn(920054, '280-284 Eighth Avenue', 4.6, [[[-862.1, -147.8], [-862, -125.3]], [[-862, -125.3], [-825.3, -125.3]]], { brick_paint: WHITE, shopfront: [1.1, 1.05, 1] }, (k, l, t, L, n) => {
+const MARKET = drawn(920054, '280-284 Eighth Avenue', 4.6, [[[-862.1, -147.8], [-862, -125.3]], [[-862, -125.3], [-825.3, -125.3]]], { brick_paint: WHITE, shopfront: [1.1, 1.05, 1] }, (k, l, t, L, n) => {
   const m = 'brick_paint' as const, glass = (a: number, b: number, y0: number, y1: number, each: number) => {
     const c = Math.max(1, Math.round((b - a) / each)), w = (b - a) / c; for (let i = 0; i < c; i++) { const s0 = a + i * w, mid = s0 + w / 2; k.col = null; k.grime = 1; k.rgb = t.shopRGB(false, 0.13 * i, w / 2, 13, y1 - y0); k.uvMap = (s, y) => [s - mid, y - y0]; k.wall('shopglass', s0, s0 + w, y0, y1, l === 2 ? 0.01 : -0.3); k.rgb = null; k.uvMap = null; if (l < 2) { paint(DARKM, 1); k.box('paint', s0 - 0.035, s0 + 0.035, y0, y1, -0.3, -0.22, ['back']); } }
     if (l < 2) { paint(null, 0.55); k.poly(m, [[a, y0, 0], [a, y0, -0.3], [a, y1, -0.3], [a, y1, 0]], [1, 0, 0]); k.poly(m, [[b, y0, -0.3], [b, y0, 0], [b, y1, 0], [b, y1, -0.3]], [-1, 0, 0]); k.poly(m, [[a, y1, 0], [a, y1, -0.3], [b, y1, -0.3], [b, y1, 0]], [0, -1, 0], 0.35); k.poly('stone', [[a, y0, -0.3], [a, y0, 0], [b, y0, 0], [b, y0, -0.3]], [0, 1, 0], 0.6); }
   };
   if (n === 0) { const q = 9.6, a = 10.0, b = L - 0.75, y0 = 0.35, y1 = 3.05; shops(k, t, q, [0.3, 4.95, q - 0.3], 3.3, m, 1); paint(null, 0.95); k.wall(m, 0, L, 3.3, 4.6, 0); k.wall(m, q - 0.35, L, y1, 3.3, 0); k.wall(m, q - 0.35, a, -1.2, y1, 0); k.wall(m, b, L, -1.2, y1, 0); k.wall(m, a, b, -1.2, y0, 0); glass(a, b, y0, y1, 1.9);
-    paint(DARKM, 1); fit(k, plain(), 'BANK', (a + b) / 2, 3.55, 0.03, 0.5, 5, l, 0.3); }
+    paint([0.62, 0.45, 0.04], 1); k.box('paint', a - 0.2, b + 0.2, 3.22, 4.38, 0, 0.2, ['back'], 1, 0.75); paint([0.42, 0.025, 0.02], 1); fit(k, plain(), 'SUPERMARKET', (a + b) / 2, 3.42, 0.204, 0.76, b - a - 1.2, l, 0.12);
+    if (l < 2) { const C: V3[] = [[0.62, 0.6, 0.54], [0.62, 0.58, 0.3], [0.6, 0.6, 0.56]], P = plain(); for (let s = a + 0.12, i = 0; s < b - 0.7; i++) { const w = 0.55 + rnd() * 0.55, h = 0.7 + rnd() * 0.5, y = 0.75 + rnd() * 0.9; if (s > a + 7.4 && s < a + 8.9) { s += 1.6; continue; } paint(C[i % 3], 0.95); k.wall(P, s, s + w, y, y + h, -0.285); paint(i % 2 ? [0.42, 0.03, 0.025] : [0.04, 0.04, 0.05], 1); for (let q = 0; q < 3; q++) k.wall(P, s + 0.07, s + w - 0.07 - rnd() * 0.15, y + h - 0.2 - q * 0.2, y + h - 0.08 - q * 0.2 - (q ? 0.05 : 0), -0.28); s += w + 0.05 + rnd() * 0.12; } } }
   else { const a = 2.4, b = 14.8, y0 = 1.95, y1 = 3.25; paint(null, 0.95); k.wall(m, 0, a, -2.2, 4.6, 0); k.wall(m, b, L, -2.2, 4.6, 0); k.wall(m, a, b, -2.2, y0, 0); k.wall(m, a, b, y1, 4.6, 0); glass(a, b, y0, y1, 1.55); if (l < 2) { paint(DARKM, 0.9); k.wall('paint', L - 5.4, L - 4.3, -0.4, 2.1, 0.015); } }
   soot(0.2, L - 0.2, 4.55, 1.1, 0.35, 0, 2.4); coping(k, L, 4.6, [0.3, 0.29, 0.27]);
 }, [{ a: [-831.7, -147.9], b: [-862.1, -147.8], from: 4.6 }]);
@@ -92,5 +93,5 @@ const W25 = drawn(920060, '112-118 West 25th Street', 13.1, [[[-386.8, -185.4], 
   paint(null, 0.8); k.wall('brick', 0, L, 12.7, 13.1, 0); soot(0.3, L - 0.3, 12.9, 1.8, 0.5, 0, 2.2); coping(k, L, 13.1, [0.2, 0.18, 0.15]);
 }, [{ a: [-413.1, -185.4], b: [-413, -141.8], from: 0 }, { a: [-389.7, -126.7], b: [-386.8, -185.4], from: 0 }]);
 
-export const PENDING: BuildingSpec[] = [BOX, ...ROW.map(seventh), BANK, H306, H320, W25];
-export const PENDING_GROUPS: Record<string, string[]> = { ch_8w_26: [BOX.id], ch_8e_23: [BANK.id], ch_8e_26: [H306.id, H320.id], ch_25s_112: [W25.id], ch_7e_22: ROW.map(([id]) => `ch${id}`) };
+export const PENDING: BuildingSpec[] = [BOX, ...ROW.map(seventh), MARKET, H306, H320, W25];
+export const PENDING_GROUPS: Record<string, string[]> = { ch_8w_26: [BOX.id], ch_8e_23: [MARKET.id], ch_8e_26: [H306.id, H320.id], ch_25s_112: [W25.id], ch_7e_22: ROW.map(([id]) => `ch${id}`) };
