@@ -214,7 +214,7 @@ export class Animator {
    * Standing with nothing to do: calm takes one after another, and about once a minute a small act (a look round, dust off a sleeve, a
    * hand to the face). People are stiller than game idles: a shift of weight every few minutes, a fidget a minute (docs/refs/movement-footage.md).
    */
-  private calm: number[] = []; private acts: number[] = []; private st = { cur: 0, t: 0, prev: -1, pt: 0, act: 0, rnd: 1, pace: 1 }; private standN = 0;
+  private calm: number[] = []; private acts: number[] = []; private st = { cur: 0, t: 0, prev: -1, pt: 0, act: 0, rnd: 1, pace: 1, fade: 0 }; private standN = 0;
   private roll() { const s = this.st; s.rnd = Math.imul(s.rnd ^ (s.rnd >>> 15), 0x2c1b3c6d) + 0x9e3779b9 | 0; const h = Math.imul(s.rnd ^ (s.rnd >>> 13), 0x297a2d39); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
   private get stands() { return this.calm.length > 0 && !this.idleName; }
   /** standing with the hands somewhere (filmed, 15 to 19 s each; they come with the ambient pack): a man's own few. Not with something in the hands */
@@ -230,20 +230,24 @@ export class Animator {
   /** 0..1 for each hand: folded with the other in front of the belly (Character brings them together on the body there is) */
   clasp(s: 'l' | 'r') { let w = this.clasped * this.standN; for (const a of this.actions) w *= 1 - Math.min(1, a.w) * (a.said ? (a.name === 'listen' ? 0 : a.said[s]) : 1); return w; }
   /** goes over to one of these stands now (names of rest_ or stand_ clips; those not there are left out) and keeps to them */
-  setRests(names: string[]) { const L = names.map((n) => this.lib.byName.get(n)).filter((i): i is number => i !== undefined); if (!L.length) return false; this.rests = L; this.calm = L; this.acts = []; const s = this.st; s.prev = s.cur; s.pt = Math.max(0, this.lib.clips[s.cur].info.duration - STAND_FADE); s.cur = L[Math.floor(this.roll() * L.length)]; s.t = this.roll() * 3; return true; }
+  setRests(names: string[]) { const L = names.map((n) => this.lib.byName.get(n)).filter((i): i is number => i !== undefined); if (!L.length) return false; this.rests = L; this.calm = L; this.acts = []; const s = this.st; s.prev = s.cur; s.pt = s.t; s.fade = 0; s.cur = L[Math.floor(this.roll() * L.length)]; s.t = this.roll() * 3; return true; }
+  /** into the next stand, from wherever this one is */
+  private nextStand(act: boolean) {
+    const s = this.st;
+      const from0 = act ? this.acts : this.calm, from = this.talking ? from0.filter((i) => !NOT_TALKING.test(this.lib.clips[i].info.name)) : from0; if (!from.length) from.push(this.calm[0]); let n = from[Math.floor(this.roll() * from.length)]; if (n === s.cur) n = from[(from.indexOf(n) + 1) % from.length];
+      if (act) s.act = 35 + this.roll() * 50; s.prev = s.cur; s.pt = s.t; s.fade = 0; s.cur = n; s.t = act ? 0 : this.roll() * 0.55 * this.lib.clips[n].info.duration; s.pace = act ? 1 : 0.84 + 0.32 * this.roll(); // (never the same few seconds twice at the same pace)
+    
+  }
   private standPose(dt: number): Pose {
     this.findRests();
     const s = this.st, c = this.lib.clips[s.cur].info; s.t += dt * s.pace; s.act -= dt;
     this.clasped += ((c.name === 'rest_clasped' ? 1 : 0) - this.clasped) * Math.min(1, dt * 3);
     { const held = (c as { arms?: string }).arms === 'held' ? 1 : 0; this.restHeld += (held - this.restHeld) * Math.min(1, dt * 3); }
-    if (s.t > c.duration - STAND_FADE) {
-      const act = s.act <= 0 && this.acts.length > 0, from0 = act ? this.acts : this.calm, from = this.talking ? from0.filter((i) => !NOT_TALKING.test(this.lib.clips[i].info.name)) : from0; if (!from.length) from.push(this.calm[0]); let n = from[Math.floor(this.roll() * from.length)]; if (n === s.cur) n = from[(from.indexOf(n) + 1) % from.length];
-      if (act) s.act = 35 + this.roll() * 50; s.prev = s.cur; s.pt = s.t; s.cur = n; s.t = act ? 0 : this.roll() * 0.55 * this.lib.clips[n].info.duration; s.pace = act ? 1 : 0.84 + 0.32 * this.roll(); // (never the same few seconds twice at the same pace)
-    }
+    if (s.t > c.duration - STAND_FADE) this.nextStand(s.act <= 0 && this.acts.length > 0);
     // nobody talks with the arms folded or behind the back for long: they come out
-    if (s.prev < 0 && this.talking && NOT_TALKING.test(c.name) && s.t < c.duration - STAND_FADE) s.t = c.duration - STAND_FADE;
+    if (s.prev < 0 && this.talking && NOT_TALKING.test(c.name) && s.t < c.duration - STAND_FADE) this.nextStand(false);
     const p = this.sampleAbs(s.cur, s.t); if (s.prev < 0) return p;
-    s.pt += dt; const k = (s.pt - this.lib.clips[s.prev].info.duration + STAND_FADE) / STAND_FADE; if (k >= 1) { s.prev = -1; return p; }
+    s.pt = Math.min(this.lib.clips[s.prev].info.duration - 1e-3, s.pt + dt * 0.8); s.fade += dt; const k = s.fade / STAND_FADE; if (k >= 1) { s.prev = -1; return p; }
     this.standBuf.copy(p); const q = this.sampleAbs(s.prev, s.pt); blendInto(q, this.standBuf, k * k * (3 - 2 * k)); return q;
   }
   private get talking() { return this.actions.some((a) => a.said && a.target > 0 && a.name !== 'listen'); }
@@ -298,7 +302,7 @@ export class Animator {
       // (the missions and the sim give a man 2.3 s to get up; filmed people took 2.4 to 3.3)
       if (name === 'get_up_prone') a.speed *= Math.max(1, Math.min(1.35, this.lib.clips[a.clip].info.duration / 2.45));
       (a as any).blendIn = opts.blendIn ?? 0.25; a.hold = opts.hold;
-      if (rc && !re.once) { a.soft = 0; (a as { blendIn?: number }).blendIn = Math.max(0.75, opts.blendIn ?? 0); }
+      if (rc && !re.once) { a.soft = 0; (a as { blendIn?: number }).blendIn = Math.max(0.82, opts.blendIn ?? 0); }
       this.actions.push(a);
       if (a.loop) { /* looping actions resolve when replaced or stopped */ }
     });
@@ -314,7 +318,7 @@ export class Animator {
     // a rest between runs of gesture: the hands go back to where they stay (hands move about half of the time somebody talks)
     const resting = S.rest < 0; if (S.rest < -(0.9 + 1.4 * trait(this.p, 11 + (Math.floor(a.t) & 7)))) S.rest = 2.5 + 4.5 * this.roll();
     const k = 1 - Math.exp(-dt / 0.2); S.l += ((resting ? 0 : S.tl) - S.l) * k; S.r += ((resting ? 0 : S.tr) - S.r) * k;
-    if (S.until < 0 && a.loop && a.target > 0) { let n = this.spoken(a.name); for (let i = 0; i < 4 && n === a.clip; i++) n = this.spoken(a.name); if (!n) return; const res = a.resolve; a.resolve = undefined; a.target = 0; a.done = true; this.say(a.name, n, true, a.speed, 0.9, res); if (listen && this.roll() < 0.5) this.nod = 0.4; }
+    if (S.until < 0 && a.loop && a.target > 0) { let n = this.spoken(a.name); for (let i = 0; i < 4 && n === a.clip; i++) n = this.spoken(a.name); if (!n) return; const res = a.resolve; a.resolve = undefined; a.target = 0; a.done = true; (a as { blendIn?: number }).blendIn = 1.3; this.say(a.name, n, true, a.speed, 1.3, res); const b = this.actions[this.actions.length - 1].said!; b.l = S.l; b.r = S.r; if (listen && this.roll() < 0.5) this.nod = 0.4; }
   }
   /** a listener's nod or thought (filmed), over everything else on the head: seconds until the next, and the one going on */
   private nod = 3; private nodding: { clip: number; t: number } | null = null; private lastNod = 0;
@@ -535,7 +539,7 @@ export class Animator {
       if (k > 0.002) { rotLocal(out, JI.spine_03, 0, g.yaw * c * k, 0); rotLocal(out, JI.neck_01, 0, g.yaw * (0.88 - c) * 0.45 * k, 0); rotLocal(out, JI.Head, g.nod * k, g.yaw * (0.88 - c) * 0.55 * k, 0); }
     }
     // the head carried back over the shoulders, the face kept level: the base body was sculpted with it 3 cm ahead of them
-    const back = NECK_BACK * (1 - 0.32 * sm(52, 66, this.p.age)); // (with the years the head comes forward again)
+    const back = NECK_BACK * (1 - 0.25 * sm(52, 66, this.p.age)); // (with the years the head comes forward again)
     rotLocal(out, JI.neck_01, -back, 0, 0); rotLocal(out, JI.Head, back, 0, 0);
 
     // --- actions --------------------------------------------------------------------------------
@@ -733,17 +737,17 @@ export class Animator {
    * rises, the trunk leans back against it, the other knee gives; one foot stands a little ahead and turned out. The feet stay where
    * they are when the weight changes legs, every 11 to 20 seconds. ?oldrest
    */
-  private footOff = new Float32Array(6);
+  private footOff = new Float32Array(6); private footMid = 0;
   private restOnLeg(out: Pose, w: number) {
     if (OLD_REST) return;
     const r = this.p.rest, seed = r?.seed ?? 3, side = seed & 1 ? 1 : -1, lead = seed & 2 ? 1 : -1, amt = (0.75 + 0.25 * ((seed >> 2) & 3) / 3) * w;
     let W = side; const off = this.footOff; off.fill(0);
     if (r?.shift) { const T = 11 + ((seed >> 4) % 10), u = this.time / T + ((seed >> 8) % 7) / 7, k = Math.floor(u), f = (u - k) * T, now = (k & 1 ? -1 : 1) * side; W = -now + 2 * now * sm(0, 1.5, f);
       // once the weight is off a leg its foot finds itself another place now and then: the last time that leg was let go says where (a few centimeters, a few degrees; Character's stepper lifts it there)
-      if (this.stands) for (const s of [1, -1]) { let q = f > 1.7 ? k : k - 1; if (((q & 1 ? -1 : 1) * side) === s) q--; const a = trait(this.p, 700 + q * 5), b = trait(this.p, 701 + q * 5), o = s > 0 ? 0 : 3; if (trait(this.p, 702 + q * 5) < 0.6) { off[o] = (a - 0.5) * 0.14 * w; off[o + 1] = (b - 0.35) * 0.05 * w; off[o + 2] = (trait(this.p, 703 + q * 5) - 0.4) * 0.3 * w; } } }
+      if (this.stands) for (const s of [1, -1]) { let q = f > 1.7 ? k : k - 1; if (((q & 1 ? -1 : 1) * side) === s) q--; const a = trait(this.p, 700 + q * 5), b = trait(this.p, 701 + q * 5), o = s > 0 ? 0 : 3; if (trait(this.p, 702 + q * 5) < 0.5) { off[o] = (s === lead ? -1 : 1) * (0.088 + 0.02 * a) * w; /* (far enough for a real step, to the other side of its fellow) */ off[o + 1] = (b - 0.35) * 0.04 * w; off[o + 2] = (trait(this.p, 703 + q * 5) - 0.4) * 0.3 * w; } } }
     this.fkLegs(out); const sp = this.restPelvis[1] / 0.93, foot: number[][] = [];
     for (const s of [1, -1]) { const f = s > 0 ? JI.foot_l : JI.foot_r; foot.push([FP[f * 3] + s * (0.017 * this.standN * w + off[s > 0 ? 1 : 4]), FP[f * 3 + 1], FP[f * 3 + 2] + (s === lead ? 0.055 : -0.05) * amt * sp + off[s > 0 ? 0 : 3], FQ[f * 4], FQ[f * 4 + 1], FQ[f * 4 + 2], FQ[f * 4 + 3], s * ((s === lead ? 0.12 : 0.04) * amt + off[s > 0 ? 2 : 5])]); }
-    const roll = 0.1 * W * amt; out.pelvis[0] += 0.05 * W * amt * sp; out.pelvis[2] += (off[0] + off[3]) * 0.5; /* (over where the feet are now) */ out.pelvis[1] -= 0.013 * amt * sp;
+    const roll = 0.1 * W * amt; out.pelvis[0] += 0.05 * W * amt * sp; this.footMid += ((off[0] + off[3]) * 0.5 - this.footMid) * 0.14; out.pelvis[2] += this.footMid; /* (over where the feet are now) */ out.pelvis[1] -= 0.013 * amt * sp;
     rotLocal(out, JI.pelvis, 0, 0.05 * lead * -amt, roll); rotLocal(out, JI.spine_01, 0, 0, -roll * 0.6); rotLocal(out, JI.spine_02, 0, 0.03 * lead * amt, -roll * 0.45); rotLocal(out, JI.spine_03, 0, 0.02 * lead * amt, -roll * 0.3); rotLocal(out, JI.neck_01, 0, 0, roll * 0.3);
     rotLocal(out, JI.upperarm_l, 0.05 * lead * amt, 0, 0); rotLocal(out, JI.upperarm_r, -0.05 * lead * amt, 0, 0); // (the arms not in one line either)
     for (const [i, s] of [1, -1].entries()) {

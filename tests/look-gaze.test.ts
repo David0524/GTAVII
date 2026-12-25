@@ -25,3 +25,9 @@ test('the eyes jump there, the head follows and stays behind on small ones, and 
   // let go
   c.lookAt(null); const d = run(120); let most = 0; for (let i = 1; i < d.h.length; i++) most = Math.max(most, Math.abs(d.h[i] - d.h[i - 1])); assert.ok(most < 3, `head jumps ${most} degrees in a frame`); assert.ok(Math.abs(d.h.at(-1)!) < 25, `still turned ${d.h.at(-1)}`); c.dispose();
 });
+
+test('a minute and a half in a talk: no hand, head or hip ever jumps, the feet hold, nothing comes round again', async () => {
+  const { execFileSync } = await import('node:child_process');
+  for (const who of ['char.nick_varelas', 'char.teddy_arce', '41']) { const o = execFileSync('npx', ['tsx', 'tools/characters/presence.ts', '--who', who, '--json'], { encoding: 'utf8' }), R = JSON.parse(o.slice(o.indexOf('{'))) as { fastest: number; feetSlide: number; shifts: number; alikest: number; handsMove: number };
+    assert.ok(R.fastest < 420, `${who}: something moves at ${R.fastest} cm a second`); assert.ok(R.feetSlide < 4, `${who}: feet slide ${R.feetSlide} cm`); assert.ok(R.shifts >= 2 && R.shifts <= 12, `${who}: ${R.shifts} shifts of weight`); assert.ok(R.alikest > 0.12, `${who}: two seconds alike to ${R.alikest} cm`); assert.ok(R.handsMove > 0.12 && R.handsMove < 0.75, `${who}: hands move ${R.handsMove}`); }
+});
