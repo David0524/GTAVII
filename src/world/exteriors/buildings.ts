@@ -204,7 +204,7 @@ const rect = (x0: number, x1: number, z0: number, z1: number): [number, number][
 const landmark = (id: string, name: string, address: string, gameId: number, b: [number, number, number, number], mass: BuildingSpec['mass']) => {
   HERO_BUILDINGS[id] = { id, name, address, gameId, bbox: b, floors: [{ kind: 'single', h: 0.1 }], cornice: { h: 0, proj: 0 }, roofH: Math.max(...mass!.masses.map((m) => m.h)), reveal: 0, faces: [], roof: rect(...b), mass };
 };
-landmark('metnorth', 'Megapolitan Life, north building', '11 Madison Avenue', 4693, [148.5, 277, -184.6, -125.2], { storey: 3.9, bay: 3.3, seed: 11, masses: MET_NORTH.map(([h, ring]) => ({ h, ring, kind: 'deco' })) });
+landmark('metnorth', 'Megapolitan Life, north building', '11 Madison Avenue', 4693, [148.5, 277, -184.6, -125.2], { storey: 3.9, bay: 3.3, seed: 11, crest: true, masses: MET_NORTH.map(([h, ring]) => ({ h, ring, kind: 'deco' })) });
 landmark('metsouth', 'Megapolitan Life Tower and south building', '1 Madison Avenue', 4211, [148.7, 278.3, -106.8, -46.4], { storey: 3.26, bay: 3.5, seed: 5, masses: [
   // the south block of the 1950s: 14 storeys, 45.7 m, plain steps over the 10th, 11th and 13th (research 853 and the photographs of 1976). How far the steps stand
   // back from Madison Avenue and 23rd Street is read off the photograph, the top one's outline is the map's
