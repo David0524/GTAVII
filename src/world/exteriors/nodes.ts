@@ -764,8 +764,8 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
         // mended places: a panel of newer or older brick, cut along the courses
         const pc: N = vec2(U.x.div(6.1), U.y.div(4.3)), pi: N = floor(pc), pf: N = fract(pc), ph: N = pi.x.mul(37.0).add(pi.y.mul(113.0)), pa: N = vec2(hash(ph.add(1)), hash(ph.add(2))).mul(0.35).add(0.05), pb: N = pa.add(vec2(hash(ph.add(3)), hash(ph.add(4))).mul(0.4).add(0.12));
         const jag: N = b1.mul(0.03), patch: N = step(pa.x.add(jag), pf.x).mul(step(pf.x, pb.x.add(jag))).mul(step(pa.y, pf.y)).mul(step(pf.y, pb.y)).mul(step(hash(ph.add(5)), 0.17)), pt: N = hash(ph.add(6)).sub(0.45);
-        const spread: N = b1.mul(one).mul(0.36).add(runs.mul(0.3)).add(lay.mul(0.3)).add(days.mul(0.2)).add(patch.mul(pt).mul(0.55)).mul(K(def.grainAmp ?? 1));
-        const seen: N = plainFar ? plainFar.mul(0.75).add(0.25) : float(1), hue: N = b2.mul(one).mul(0.16).add(lay.mul(0.14)).add(patch.mul(pt).mul(-0.2)).mul(seen).mul(K(def.grainAmp ?? 1));
+        const spread: N = b1.mul(one).mul(0.36).add(runs.mul(0.17)).add(lay.mul(0.12)).add(days.mul(0.12)).add(patch.mul(pt).mul(0.3)).mul(K(def.grainAmp ?? 1));
+        const seen: N = plainFar ? plainFar.mul(0.75).add(0.25) : float(1), hue: N = b2.mul(one).mul(0.16).add(lay.mul(0.06)).add(patch.mul(pt).mul(-0.1)).mul(seen).mul(K(def.grainAmp ?? 1));
         alb = alb.mul(float(1).add(spread.mul(seen)).max(0.35)).mul(vec3(1, float(1).add(hue.mul(0.6)), float(1).add(hue))); }
       const grey: N = smoothstep(0.42, 0.8, wn(vec2(hz.mul(0.35).add(7.1), y.mul(0.22))).mul(0.6).add(wn(vec2(hz.mul(1.7), y.mul(1.1).add(3.3))).mul(0.4)));
       alb = mix(alb, vec3(dot(alb, vec3(0.3, 0.59, 0.11))).mul(vec3(0.86, 0.78, 0.7)), grey.mul(K(def.weather)).mul(grain ? 0.12 : 0.6));
