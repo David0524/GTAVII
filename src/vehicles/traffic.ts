@@ -908,7 +908,7 @@ const LOD2_CAST = (() => { try { return new URLSearchParams(globalThis.location?
 let casterMat: THREE.MeshBasicNodeMaterial | null = null;
 /** The near-band shadow casters' material: depth only (never drawn in a colour pass), dithered with the fade. */
 function casterMaterial() {
-  if (!casterMat) { casterMat = new THREE.MeshBasicNodeMaterial(); fadeMask(casterMat); if (INST) (casterMat as unknown as { positionNode: unknown }).positionNode = carPosition; casterMat.name = 'veh-shared-caster'; casterMat.userData.vehShadow = true; casterMat.userData.pinBuilds = true; }
+  if (!casterMat) { casterMat = new THREE.MeshBasicNodeMaterial(); fadeMask(casterMat); if (INST) (casterMat as unknown as { positionNode: unknown }).positionNode = carPosition; casterMat.name = 'veh-shared-caster'; casterMat.shadowSide = THREE.DoubleSide; /* the simple car is open underneath: back faces alone let the sun through hood and trunk */ casterMat.userData.vehShadow = true; casterMat.userData.pinBuilds = true; }
   return casterMat;
 }
 /** One position-only geometry from several (indexed or not): a shadow caster needs nothing else. */

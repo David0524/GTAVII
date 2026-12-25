@@ -11,7 +11,8 @@
 import { FIELDS, ISLANDS } from '../world/streets/roadFields';
 import { islandDistance } from '../world/streets/islands';
 import * as THREE from 'three/webgpu';
-import { Fn, If, abs, cameraPosition, clamp, dot, float, floor, fract, hash, max, mix, normalize, positionWorld, pow, select, smoothstep, step, texture, uniform, vec2, vec3, vec4 } from 'three/tsl';
+import { Fn, If, abs, cameraPosition, clamp, dot, float, floor, fract, hash, max, mix, normalize, positionWorld, pow, select, smoothstep, step, texture, vec2, vec3, vec4 } from 'three/tsl';
+import { frameUniform } from './frameUniform';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import type { StreetRec } from '../ui/Minimap';
 import { shelterAt } from './RainShelter';
@@ -28,23 +29,23 @@ blank.name = 'wetMap'; blank.minFilter = blank.magFilter = THREE.LinearFilter; b
 
 export const wetU = {
   /** 0 dry .. 1 soaked. Exactly 0 when the streets are dry: every wet path is skipped */
-  wet: uniform(0),
-  rain: uniform(0),
+  wet: frameUniform(0),
+  rain: frameUniform(0),
   /** what soaking leaves of the dry reflectance: asphalt 8% -> 4%, concrete 30% -> 16% (real wet streets: about 4-5%, 15-18% by
    *  baked lighting's figures, 23 Dec). A pale road under a lamp is the lamp. ?wetdark=asphalt,concrete to compare */
-  dark: uniform(new THREE.Vector2(0.5, 0.48)),
+  dark: frameUniform(new THREE.Vector2(0.5, 0.48)),
   /** seconds, wrapped (ripples, streaks) */
-  time: uniform(0),
+  time: frameUniform(0),
   /** 1 while the reflection pass runs (High, Ultra); 0: the ground adds a plain sky sheen instead (Low, Medium) */
-  ssr: uniform(0),
+  ssr: frameUniform(0),
   /** without the pass: how strong the sky's and the lamps' own shine is drawn */
-  sheen: uniform(0.9), glint: uniform(2.4), glintRough: uniform(0.36), lane: uniform(0.6), shops: uniform(0.04),
+  sheen: frameUniform(0.9), glint: frameUniform(2.4), glintRough: frameUniform(0.36), lane: frameUniform(0.6), shops: frameUniform(0.04),
   /** the sky at the horizon, scene-linear: what an off-screen reflection falls back to */
-  sky: uniform(new THREE.Color(0.2, 0.2, 0.22)),
+  sky: frameUniform(new THREE.Color(0.2, 0.2, 0.22)),
   /** world xz of the wet map's corner */
-  origin: uniform(new THREE.Vector2(1e6, 1e6)),
+  origin: frameUniform(new THREE.Vector2(1e6, 1e6)),
   /** height the map's G channel is relative to */
-  baseY: uniform(0),
+  baseY: frameUniform(0),
 };
 /** The street map around the camera, wet or dry. r: kerb distance (encodeKerb), g: ground height - baseY, b: how far the nearest street
  *  is turned from the grid (radians, -45..45 degrees; + 4 if it runs east and west: streetTurn), a: that street's lane width (m; the painted lanes start at the kerb), negative inside a crossing, where no lane runs on */

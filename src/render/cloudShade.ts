@@ -2,15 +2,16 @@
  *  sun lights gets it (streets, walls, people, cars) with no pass and no texture. No clouds: one compare. */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import * as THREE from 'three/webgpu';
-import { Fn, If, cameraPosition, clamp, dot, float, max, min, mix, mx_noise_float, positionWorld, sin, smoothstep, uniform, vec2, vec3, vec4 } from 'three/tsl';
+import { Fn, If, cameraPosition, clamp, dot, float, max, min, mix, mx_noise_float, positionWorld, sin, smoothstep, vec2, vec3, vec4 } from 'three/tsl';
+import { frameUniform } from './frameUniform';
 import { flashLight } from './flash';
 import { CLOUD_SHADE, type Clouds } from '../world/air';
 
 /** how far the clouds have drifted (m): a rig may move it */
-export const slide = uniform(new THREE.Vector2());
-const light = uniform(new THREE.Color()), depth = uniform(0), edge = uniform(0), slant = uniform(new THREE.Vector2());
+export const slide = frameUniform(new THREE.Vector2());
+const light = frameUniform(new THREE.Color()), depth = frameUniform(0), edge = frameUniform(0), slant = frameUniform(new THREE.Vector2());
 /** how wide an edge is in the pattern: a cumulus' passes in about three seconds, thin high cloud has hardly any */
-const soft = uniform(0.16);
+const soft = frameUniform(0.16);
 /** the pattern, about -1..1, patches 100 to 500 m across: folded sines, so that the CPU gets the same number as the GPU */
 const cover = (px: any, py: any, s: (v: any) => any): any => {
   const cpu = typeof px === 'number', add = (...v: any[]): any => v.reduce((a, b) => (cpu ? a + b : a.add(b))), mul = (a: any, b: any): any => (cpu ? a * b : a.mul(b));
@@ -21,7 +22,7 @@ const cover = (px: any, py: any, s: (v: any) => any): any => {
 };
 /** where the pattern passes `share` of the ground (its quantiles, measured) */
 const edgeFor = (share: number) => 0.094 - (share - 0.38) * 0.92 - soft.value / 2;
-const sunAt = uniform(new THREE.Vector3(0, 1, 0)), DECK = 900;
+const sunAt = frameUniform(new THREE.Vector3(0, 1, 0)), DECK = 900;
 /** The clouds of this same pattern as they stand in the sky round the sun, seen from the camera along `d`: when the street goes dark, this is
  *  what slid over the sun. x how much of the sky behind they hide, y what light comes through, z how much sun disc is left, w their relief.
  *  They fade into the photographed sky some 25 degrees away from the sun. */
