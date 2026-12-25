@@ -629,6 +629,9 @@ function tenant(k: Kit, rc: [number, number, number, number], y0: number, who: s
   k.slot(`resident_${who.toLowerCase()}`, x0 + 1.8, y0, z1 - 1.2, Math.PI);
   if (who === 'Hollis') {
     k.slot('hollis_bed', x0 + 0.86, y0, z0 + 1.3, Math.PI / 2, { pose: 'sit', seat: 0.5 });   // on the edge of his bed, facing the room (M2 o4); empty unless a scene fills it
+    // M19, from the main switch on until the wake: he lies in it, the blanket drawn up (the bed was empty while they closed his eyes)
+    k.variant('hollis_in_bed', { all: ['flag.corwin_power_restored'], none: ['flag.hollis_dead'] }, () => { const bx = x0 + 0.53, bz = z0 + 0.3, W = tint(M.fabricOlive, '#6a6450');
+      k.bbox(bx, y0 + 0.64, bz + 0.2, 0.12, 0.09, 0.13, 0.15, W, 0.07); k.bbox(bx, y0 + 0.62, bz + 0.62, 0.25, 0.11, 0.33, 0, W, 0.09); k.bbox(bx, y0 + 0.6, bz + 1.15, 0.2, 0.08, 0.36, 0.04, W, 0.07); k.bbox(bx + 0.02, y0 + 0.62, bz + 1.55, 0.13, 0.1, 0.09, 0, W, 0.06); });
     P.tableRadio(k, x1 - 0.62, y0 + 0.95, z0 + 0.3, Math.PI); k.marker('prop', x1 - 0.6, y0 + 1.0, z0 + 0.3, "Hollis's radio");
     // UI M2 s4 (narrative 3c748339: postcards pinned to the wall, no mirror): two loose rows over the dresser, a few askew,
     // a gap where one has come down onto the dresser top

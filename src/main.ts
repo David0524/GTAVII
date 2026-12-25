@@ -2129,7 +2129,7 @@ async function main() {
   };
   (debug as Record<string, unknown>).meal = (to?: number) => (to && meal.at ? (meal.t = to) : 0, { at: meal.at, t: meal.t, served: meal.served, stool, plate: mealPlate });
   /** toe to toe between two coat racks no lens has room for either face (M14, Yiannis after the stick-up: the camera stood in his head): the lead takes a step back, once a talk */
-  let steppedBack = '', steppedAt = 0;
+  let watchT = 0, steppedBack = '', steppedAt = 0;
   const roomToTalk = (who: string) => {
     const a = missions?.active, key = a ? `${a.def.id}#${a.idx}` : '', q = whereIs(who), P = player.pos; if (!q || (steppedBack === key && performance.now() - steppedAt < 20_000) || chair.at || player.guided || Math.hypot(q.x - P.x, q.z - P.z) > 1.2) return; steppedBack = key; steppedAt = performance.now();
     const from = Math.atan2(P.x - q.x, P.z - q.z), others = castStage.bodies().filter((b) => b.who !== who);
@@ -2149,6 +2149,10 @@ async function main() {
       let k = -1; for (const b of castStage.bodies()) if (b.who !== by && b.who !== to && near(b.at)) out.push({ x: b.at.x, y: b.at.y, z: b.at.z, id: k--, head: eyesOver(b.ch) }); for (const c of companions) { const n = c.ch.object.name; if (!(by && n.startsWith(`character:${by}:`)) && !(to && n.startsWith(`character:${to}:`))) { const q = c.ch.object.position; out.push({ x: q.x, y: q.y, z: q.z, id: k--, head: eyesOver(c.ch) }); } } return out; };
     const s0 = by && by !== '@lead' ? talkerFor(by) : null, l0 = s0 && to ? talkerFor(to) : null, away = s0 && l0 ? ahead({ ...s0, yaw: s0.yaw ?? castStage.bodies().find((b) => b.who === by)?.ch.object.rotation.y }, l0) : null;
     const was = cuts.shot, now = cuts.update(Math.max(dt, Math.min(2, (performance.now() - cutAt) / 1000)), orbit.sinceLooked, by, away ? '@ahead' : to, (w) => (w === '@ahead' ? away : talkerFor(w)), aroundHim, people); orbit.shot = now;
+    // he watches somebody from afar and thinks aloud: his face, then what he sees, through his eyes (M18: "It's Nick Varelas, holding out an envelope", and there was only Delphine)
+    const wt = missions!.stagingNow?.watch && missions!.listener === 'self' && by === '@lead' ? castStage.bodies().filter((b) => b.ch.object.visible && Math.hypot(b.at.x - player.pos.x, b.at.z - player.pos.z) < 25 && Math.abs(b.at.y - player.pos.y) < 2.5) : [];
+    watchT = wt.length ? watchT + (performance.now() - cutAt) / 1000 : 0;
+    if (wt.length && watchT > 3.4 && watchT < 8 && orbit.sinceLooked > 0.4) { const m = { x: 0, y: 0, z: 0 }; for (const b of wt) { m.x += b.at.x / wt.length; m.y += b.at.y / wt.length; m.z += b.at.z / wt.length; } const dx = m.x - player.pos.x, dz = m.z - player.pos.z, L = Math.hypot(dx, dz) || 1; orbit.shot = { eye: { x: player.pos.x + dx / L * 0.35, y: player.pos.y + 1.62, z: player.pos.z + dz / L * 0.35 }, at: { x: m.x, y: m.y + 1.05, z: m.z }, fov: Math.max(12, Math.min(34, 2 * Math.atan(1.5 / L) * 180 / Math.PI)) } as never; }
     cutAt = performance.now(); if (!now) { unseen.clear(); if (!phone && cuts.who && partner) roomToTalk(partner); return; } if (now !== was) { unseen.clear(); unseenT = 0; }
     if ((unseenT -= dt) <= 0) { unseenT = 0.2; const s = by ? talkerFor(by) : null; if (s) for (const p of people()) if (p.id >= 0 && (inTheWay(p, now.eye, s, 0.42) || Math.hypot(p.x - now.eye.x, p.z - now.eye.z) < 0.6)) unseen.add(about[p.id]); } // who walks through the picture
   };

@@ -1596,8 +1596,8 @@
       "people": [
         {
           "who": "char.gus_wilkie",
-          "spot": "beside the main panel",
-          "pose": "stand",
+          "slot": "gus",
+          "pose": "sit",
           "faces": "player"
         }
       ]
