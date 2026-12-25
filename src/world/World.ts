@@ -1,3 +1,4 @@
+import { openShell } from './frontSolids';
 import * as THREE from 'three/webgpu';
 import type { ChunkRequest, ChunkResponse } from './chunkWorker';
 import type { ChunkMeshes, MeshArrays } from './meshBuilder';
@@ -103,6 +104,8 @@ export class World {
   })();
   /** Exteriors hero-block hook (ExteriorHeroes, set before the first update): chunks cut the heroes' shells out. */
   heroes: ExteriorHeroes | null = null;
+  /** x0, x1, z0, z1: where a front opens the house at the ground; the shell's walls inside stop nobody (frontSolids) */
+  frontOpen: [number, number, number, number][] = [];
   /** Interiors hookup: cut facades at doors and storefronts (set before the first update). */
   interiorCuts = false;
   readonly plugMat = createPlugMaterial();
@@ -357,6 +360,7 @@ export class World {
     if (!upgrading) this.stats.ready++;
     // exteriors heroes: their shells were cut from the drawn meshes; physics keeps colliding with them (never drawn)
     const parts = [b.geometry, g.geometry, pr.geometry];
+    if (heroShell && this.frontOpen.length) heroShell.index = openShell(heroShell.position, heroShell.index, this.frontOpen, (m.i + 0.5) * this.manifest.chunkSize, (m.j + 0.5) * this.manifest.chunkSize);
     if (heroShell?.index.length) { const hs = new THREE.BufferGeometry(); hs.setAttribute('position', new THREE.BufferAttribute(heroShell.position, 3)); hs.setIndex(new THREE.BufferAttribute(heroShell.index, 1)); parts.push(hs); }
     c.heroCut = heroes?.length && this.heroes ? heroes.slice() : undefined;
     if (heroes?.length) this.heroes?.chunkFull(m.key, heroes);

@@ -48,6 +48,8 @@ import { nearestRest, isHome, CANT_REST, hoursUntil, bindSkips, fadeThrough, typ
 import { castEntries, speakerName } from './cinematics/content';
 import { startFineTextures, fineStats, onNearFine, setFineBusy, loadTexture, setTextureCap } from './render/Textures';
 import { ExteriorHeroes } from './world/ExteriorHeroes';
+import { HERO_BUILDINGS } from './world/exteriors/buildings';
+import { frontBoxes, frontOpen, frontPosts } from './world/frontSolids';
 import { lightShaft } from './render/lightShaft';
 import { materialLibrary } from './render/MaterialLibrary';
 import { lightPropsByVolume } from './render/irradianceVolume';
@@ -276,6 +278,9 @@ async function main() {
     loadTexture: (b) => loadTexture(renderer, b, { quality: quality.name as never }),
     lampE: world.propMat.emissiveNode, lampAt: (n) => lampIrradiance(n).mul(1 / Math.PI), lightsOn: lampUniforms.on, parent: world.root, base, shown: (g) => builds.shown(g),
   });
+  if (world.heroes) { // steps, arcades and booths that belong to a front: only for fronts in this build
+    const has = (id: string) => id in HERO_BUILDINGS; world.frontOpen = frontOpen(has); physics.addStatic(frontBoxes(has, heightAt)); physics.addPosts(frontPosts(has, heightAt));
+  }
   if (world.heroes) { const xh = world.heroes; registerWarmup('exteriors', (g, ctx) => xh.warm(g, ctx.signal)); }
   const parks = new Parks(quality);
   await parks.load(base + 'parks.json', renderer).catch((e) => console.warn('parks', e));
