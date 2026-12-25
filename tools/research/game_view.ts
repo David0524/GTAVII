@@ -27,7 +27,7 @@ for (const v of names) {
   page.setDefaultTimeout(400_000); await page.addInitScript('globalThis.__name = (f) => f;');
   try {
     const dx = s.to[0] - s.at[0], dz = s.to[2] - s.at[2], yaw = (Math.atan2(-dx, -dz) * 180) / Math.PI, pitch = (Math.atan2(s.to[1] - s.at[1], Math.hypot(dx, dz)) * 180) / Math.PI;
-    const q = new URLSearchParams({ webgl: '1', quality: 'high', look: 'hdr', clouds: 'clear', fresh: '1', title: '0', hud: '0', minimap: '0', sound: '0', seed: '1974', autoq: '0', adaptive: '0', warm: '0', timescale: '0', time: s.time ?? opt.time ?? '13:00', weather: 'clear', camrel: '1', cam: `${s.at.join(',')},${yaw.toFixed(2)},${pitch.toFixed(2)}` });
+    const q = new URLSearchParams({ webgl: '1', quality: 'high', look: 'hdr', gi: '1', clouds: 'clear', fresh: '1', title: '0', hud: '0', minimap: '0', sound: '0', seed: '1974', autoq: '0', adaptive: '0', warm: '0', timescale: '0', time: s.time ?? opt.time ?? '13:00', weather: 'clear', camrel: '1', cam: `${s.at.join(',')},${yaw.toFixed(2)},${pitch.toFixed(2)}` });
     await page.goto(`http://localhost:${(srv.address() as any).port}/?${q}`);
     await page.waitForFunction('window.__T74 && window.__T74.drawnFrames > 0');
     const idle = () => Promise.race([page.evaluate('__T74.whenIdle()').then(() => true, () => false), new Promise<boolean>((r) => setTimeout(() => r(false), 200_000))]);
