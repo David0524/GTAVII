@@ -47,7 +47,7 @@ import { arrivalYaw, carTalk, eyeToEye, firstPole, frameSide, hides, inFull, pho
 import { FrameGuard } from './engine/FrameGuard';
 import { bindRandomEvents, type RandomEventNotice } from './engine/RandomEventGlue';
 /** narrative's trigger files (gameplay request 25): street encounters (enc_*), overheard talk (amb_*, grate_*, m01_*) */
-const VEHICLE_ROLES = ((Object.values(import.meta.glob('/content/vehicle_roles.json', { eager: true, import: 'default' }))[0] as { roles?: Record<string, { class: string; model?: string; livery?: string }> } | undefined)?.roles ?? {});
+const VEHICLE_ROLES = ((Object.values(import.meta.glob('/content/vehicle_roles.json', { eager: true, import: 'default' }))[0] as { roles?: Record<string, { class: string; model?: string; livery?: string; paint?: string }> } | undefined)?.roles ?? {});
 const RELATIONSHIP_SEEDS = (Object.values(import.meta.glob('/content/relationship_seeds.json', { eager: true, import: 'default' }))[0] ?? {}) as { seeds?: Record<string, number> };
 /** what the city says the day after (gameplay/meta/cityAnswers.ts) */
 const AFTER_TALK = Object.values(import.meta.glob('/content/after_talk.json', { eager: true, import: 'default' }))[0];
@@ -1808,7 +1808,8 @@ async function main() {
       releaseMissionVehicle: (role) => driving?.releaseRole(role),
       missionVehicle: (role) => driving?.roleState(role) ?? null,
       // a scene's own parked car (M25): not to be taken, nor of the sim's; people of the scene in its seats; the player beside the driver, no controls
-      sceneCar: (c) => driving?.sceneCar(c.id, c.vclass ?? 'sedan', c.x, c.z, { model: c.model && MODEL_BY_ID.has(c.model) ? c.model : undefined, yaw: c.yaw, paint: c.paint }) ?? null,
+      sceneCar: (c) => { const r = c.role ? VEHICLE_ROLES[c.role] : undefined, model = c.model ?? r?.model, paint = c.paint ?? (r?.paint ? parseInt(r.paint.slice(1), 16) : undefined); return driving?.sceneCar(c.id, c.vclass ?? r?.class ?? 'sedan', c.x, c.z, { model: model && MODEL_BY_ID.has(model) ? model : undefined, yaw: c.yaw, paint }) ?? null; },
+      sceneCarAt: (id) => { const m = driving?.scenePose(id, 'driver'); return m ? { x: m.elements[12], z: m.elements[14] } : null; },
       watchSpot: (x, z, m) => castStage.watchSpot(x, z, m),
       sceneCarGone: (id) => { for (const [w, q] of carSeats) if (q.car === id) carSeats.delete(w); if (driving?.riding(id)) { driving.getOut(); orbit.snap(player.pos, player.heading); } driving?.sceneCarGone(id); },
       seatInCar: (who, car, seat) => { if (car) carSeats.set(who, { car, seat: seat ?? 'driver' }); else carSeats.delete(who); },
@@ -2026,7 +2027,7 @@ async function main() {
   /** (ms) voices run by the real clock, and so do the cuts to them: on a slow machine the short last line was over before the picture had changed */
   let cutAt = performance.now();
   const cuts = createTalkCuts(), unseen = new Set<unknown>(); let unseenT = 0;
-  const talkerFor = (who: string): Talker | null => who === '@lead' ? talkerOf(body) : who === '@phone' ? (() => { const q = call.at ?? atDesk(); return q && { x: q.x, y: player.pos.y, z: q.z, head: 1.5 }; })() : castStage.talker(who) ?? (() => { const c = companions.find((q) => q.ch.object.name.startsWith(`character:${who}:`)); if (c) return talkerOf(c.ch); const p = whereIs(who); return p && { ...p, head: 1.6 }; })();
+  const talkerFor = (who: string): Talker | null => who === '@lead' ? talkerOf(body) : who === '@phone' ? (() => { const q = call.at ?? atDesk(); return q && { x: q.x, y: player.pos.y, z: q.z, head: 1.5, phone: true }; })() : castStage.talker(who) ?? (() => { const c = companions.find((q) => q.ch.object.name.startsWith(`character:${who}:`)); if (c) return talkerOf(c.ch); const p = whereIs(who); return p && { ...p, head: 1.6 }; })();
   const talkLight = createTalkLight(), speakerBody = (who: string) => (who === '@lead' ? body : castStage.bodies().find((b) => b.who === who)?.ch ?? companions.find((q) => q.ch.object.name.startsWith(`character:${who}:`))?.ch ?? null) as Parameters<typeof talkLight.update>[2];
   /** "Sit and eat with Mi-sook": he sits for that talk (staging's `lead_slot`), and stands again where he stood before it */
   const chair = { key: '', at: null as { x: number; y: number; z: number; yaw: number; seat: number } | null, from: null as { x: number; y: number; z: number } | null };

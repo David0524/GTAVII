@@ -139,6 +139,9 @@ export function legVehicle(m: MissionDef, idx: number): string | null {
   return null;
 }
 
+/** a truck to lead or follow: he does that from the car he got in at step `boarded` (M15: after a Retry at the ice house his car was gone, and the truck drove off without him) */
+const drivesAlong = (m: MissionDef, k: number, boarded: number) => /^(follow|escort|chase)$/.test(m.objectives[k].type) && !!m.objectives[k].target?.startsWith('vehicle_role.') && !m.objectives.slice(boarded + 1, k).some((q) => q.type === 'switch_to' || q.type === 'enter_vehicle');
+
 export interface MissionHost {
   /** interior: the kind (null outdoors). where: the ids the point is in (hero id, tagged child unit, cell) and the child
    *  units tagged anywhere in that build, so 'interior.corwin_floor11' only counts on the 11th floor, not on 9F or the lobby */
@@ -247,10 +250,12 @@ export interface MissionHost {
   /** a placed mission car: where it is and whether it can still be driven; null when it no longer exists */
   missionVehicle?(role: string): MissionCar | null;
   /** A scene's own car, parked at the free kerb place nearest (x, z), or exactly there when `yaw` is given; nobody can take it. Its id, or null. Stays till sceneCarGone. */
-  sceneCar?(c: { id: string; vclass?: string; model?: string; x: number; z: number; yaw?: number; paint?: number }): string | null;
+  sceneCar?(c: { id: string; /** the car of this role (content/vehicle_roles.json) */ role?: string; vclass?: string; model?: string; x: number; z: number; yaw?: number; paint?: number }): string | null;
   /** a place on the sidewalk about `m` metres from (x, z) with a clear view of it: where a lead stands who watches somebody there */
   watchSpot?(x: number, z: number, m: number): { x: number; z: number } | null;
   sceneCarGone?(id: string): void;
+  /** where a scene's car stands */
+  sceneCarAt?(id: string): { x: number; z: number } | null;
   /** somebody of the scene (`stage`) sits in it; null: out again */
   seatInCar?(who: string, car: string | null, seat?: 'driver' | 'passenger'): void;
   /** the player gets in beside the driver (no controls, no way out by himself); null: out on his side. False: could not. */
@@ -572,7 +577,7 @@ export class MissionRuntime {
     for (const [i, o] of m.objectives.entries()) {
       if (o.type !== 'enter_vehicle' || !o.vehicle?.startsWith('vehicle_role.') || this.roleCars.has(o.vehicle)) continue;
       // a retry past the boarding: the new car waits by the player, not back where the mission began
-      if (fromObjective > i && !m.objectives.some((_, k) => k >= fromObjective && legVehicle(m, k) === o.vehicle)) continue;
+      if (fromObjective > i && !m.objectives.some((_, k) => k >= fromObjective && (legVehicle(m, k) === o.vehicle || drivesAlong(m, k, i)))) continue;
       const at = fromObjective > i ? this.host.player() : [o.at, o.place, m.start.at, m.start.marker].map((r) => this.where(r)).find((w) => !!w) ?? null; if (!at) continue; // (content names it in `place`: Moretti's van stood at the Corwin, 300 m from her shop, M10)
       const id = this.host.placeMissionVehicle(o.vehicle, at.x, at.z); if (id) this.roleCars.set(o.vehicle, id);
     }
@@ -741,7 +746,7 @@ export class MissionRuntime {
     // conditional objectives: only when the flag is set
     const st = this.host.state();
     if (!this.applies(o)) { a.idx++; this.enter(); return; } // and gameplay's `when` (flags / dialogue choices)
-    this.outOfCar = false;
+    this.outOfCar = false; if (o.protect?.startsWith('vehicle_role.')) this.standCar(o.protect, this.where(o.place) ?? this.host.player());
     a.t = 0; a.asked = false; a.leg = 0; a.stray = undefined; a.sysTried = false; a.witTried = false; a.witLive = false; a.spawnT = undefined; a.spawnTries = 0; a.anchor = undefined; a.said = undefined;
     a.photoLive = false; a.met = 0; a.thought = false; a.from = undefined; a.wasNear = false; a.chase = undefined; a.chaseT = undefined; a.hudT = 0;
     this.setCompanion(this.companionFor(a.def, a.idx));
@@ -960,7 +965,7 @@ export class MissionRuntime {
       const list = o.type === 'photo' ? [{ who: o.subject!, faces: o.with ?? 'away', ...(o.carries ? { carries: o.carries } : {}) }, ...(o.with ? [{ who: o.with, faces: o.subject }] : [])].filter((p) => p.who && !present.has(p.who))
         : peopleFor(st, speakers, o.offstage ?? [], present, this.walkState(a)).map((p) => (o.seats?.[p.who] ? { ...p, slot: o.seats[p.who] } : p));
       this.letPeopleGo();
-      if (st?.car && !this.sceneCars.has(key)) {
+      if (st?.car?.role) this.standCar(st.car.role, at); else if (st?.car && !this.sceneCars.has(key)) {
         const id = this.host.sceneCar?.({ id: key, vclass: st.car.vclass ?? 'sedan', model: st.car.model, x: at.x, z: at.z, ...(st.car.paint ? { paint: parseInt(st.car.paint.slice(1), 16) } : {}) });
         if (id) { this.sceneCars.add(key); for (const [w, seat] of Object.entries(st.car.seats ?? {})) this.host.seatInCar?.(w, key, seat); }
       }
@@ -1016,7 +1021,7 @@ export class MissionRuntime {
       a.t = 0; return true;
     }
     if (a.said === 'street') { a.said = undefined; this.host.objective({ text: o.text ?? '', mission: a.def.id, hint: o.hint, teach: o.teach }); }
-    if (a.chase === undefined) { a.chase = plan(); a.spawnTries = 0; if (a.chase) { this.host.agentBegin(a.chase.spec); a.spawnT = a.t + AGENT_WAIT_S; } }
+    if (a.chase === undefined) { a.chase = plan(); a.spawnTries = 0; if (a.chase) { const q = this.sceneCars.has(a.chase.spec.who) ? this.host.sceneCarAt?.(a.chase.spec.who) : null; if (q) { a.chase.spec.x = q.x; a.chase.spec.z = q.z; } /* it sets off from where it stood */ this.host.agentBegin(a.chase.spec); a.spawnT = a.t + AGENT_WAIT_S; } }
     const c = a.chase; if (!c) return false;
     const s = this.host.agentState?.() ?? null;
     if (s === 'failed' || (!s && a.chaseT === undefined)) {
@@ -1026,6 +1031,7 @@ export class MissionRuntime {
       }
       return true;
     }
+    if (s && this.sceneCars.delete(c.spec.who)) this.host.sceneCarGone?.(c.spec.who);
     if (!s) { this.fail('lost'); return true; } // he was here and is no more: run over, shot, gone
     a.chaseT = (a.chaseT ?? 0) + dt;
     if ((a.hudT = (a.hudT ?? 0) - dt) <= 0) { a.hudT = 1; const mark = c.kind === 'race' || c.kind === 'shake' ? c.dest ?? refuge(c) : s; this.host.objective({ text: o.text ?? '', target: mark ? { x: mark.x, z: mark.z } : undefined, mission: a.def.id, hint: o.hint, teach: o.teach }); }
@@ -1066,6 +1072,8 @@ export class MissionRuntime {
   }
   /** the cars of the scenes of this job (staging.ts `car`), by the scene they came for */
   private readonly sceneCars = new Set<string>();
+  /** a truck the job is about stands there from the talk on: M15's looters came for an ice truck that nobody saw */
+  private standCar(role: string, at: { x: number; z: number } | null | undefined) { if (at && !this.sceneCars.has(role) && this.host.sceneCar?.({ id: role, role, x: at.x, z: at.z })) this.sceneCars.add(role); }
   private letPeopleGo() { const s = this.staged; this.staged = null; s?.release(); }
   /** where the job is by objective `i`: the last place an objective before it went to, else its start */
   /**

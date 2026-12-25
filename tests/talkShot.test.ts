@@ -46,3 +46,10 @@ test('a seated speaker is looked at over what stands on his desk, and over the n
   const boxes = [wall(0.45, 0.8, 1.05), wall(1.75, 1.85, 1.2)], ray: Ray = (...a) => { const r = boxes.map((b) => b(...a)).filter((q): q is number => q !== null); return r.length ? Math.min(...r) : null; };
   for (const head of [1.15, 1.6]) { const s = talkShot(ray, { x: 0, y: 0, z: 0, head: 1.15, yaw: 0 }, { x: 0, y: 0, z: 1.4, head }, 1); assert.ok(s, `listener at ${head}`); assert.ok(s!.eye.y >= 1.5, `the lens at ${s!.eye.y.toFixed(2)} m`); }
 });
+
+test('a call from a street telephone: the hood is before his face, so he is seen from the side', () => {
+  // a box 0.9 m wide and 0.6 m deep at (0, 0); he stands south of it and looks into it
+  const ray = (x: number, y: number, z: number, dx: number, dy: number, dz: number, max: number) => { for (let t = 0; t <= max; t += 0.02) { const X = x + dx * t, Y = y + dy * t, Z = z + dz * t; if (Math.abs(X) < 0.45 && Math.abs(Z) < 0.3 && Y > 0.9 && Y < 2.2) return t; } return null; };
+  const he = { x: 0, y: 0, z: 0.55, head: 1.6, yaw: Math.PI }, phone = { x: 0, y: 0, z: 0, head: 1.5 };
+  const s = talkShot(ray, he, { ...phone, phone: true }, 1)!; assert.ok(s, 'no picture of him'); assert.ok(Math.abs(s.eye.x) > 1, 'from the side');
+});

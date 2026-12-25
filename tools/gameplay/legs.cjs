@@ -92,7 +92,7 @@ module.exports = function legs({ p, ev, sleep, gameT, tap, draw, stopped = null,
     return A.search(t, 1.5, false, 5) || A.search(t, 1.5, true, 5) ? { ...A.end } : null; }, pt);
   const ride = async (y) => {
     const bank = await ev((y) => { const T = window.__T74, P = T.player.pos; let best = null; for (const b of T.elevators?.d?.banks?.() ?? []) { const near = (h) => b.stops.reduce((bi, s, i) => (Math.abs(s.y - h) < Math.abs(b.stops[bi].y - h) ? i : bi), 0), from = near(P.y), to = near(y), r = b.d / 2 + 0.7, x = b.x - Math.sin(b.yaw) * r, z = b.z - Math.cos(b.yaw) * r, d = Math.hypot(x - P.x, z - P.z); if (Math.abs(b.stops[to].y - y) < 2 && (!best || d < best.d)) best = { x, z, d, from, to, label: String(b.stops[to].label), toY: b.stops[to].y, n: b.stops.length }; } return best; }, y);
-    if (!bank) return { ok: false, why: 'no elevator here that goes there' }; if (bank.from === bank.to) return { ok: true };
+    if (!bank) return { ok: false, why: 'no elevator here that goes there' }; if (bank.from === bank.to) return Math.abs((await where()).y - y) < 2 ? { ok: true } : { ok: false, why: 'no elevator here that goes there' };
     const w = await walkTo({ x: bank.x, z: bank.z }, { radius: 0.7, budget: 90, run: false, route: false }); if (!w.ok) return { ok: false, why: `elevator doors: ${w.why}` };
     for (let i = 0; i < 6 && !(await ev(() => window.__T74.elevators?.prompt?.() ?? null)); i++) await sleep(500);
     await tap('KeyE'); await sleep(1200);
@@ -141,7 +141,7 @@ module.exports = function legs({ p, ev, sleep, gameT, tap, draw, stopped = null,
     }
     for (let i = 0; i < 20 && !(await roomPoint(ref)); i++) await sleep(1000);
     const pt = await roomPoint(ref); if (await inRoom(ref)) return { ok: true, path, s, note }; if (!pt) return { ok: false, why: 'the building has no such room', path };
-    if (Math.abs(pt.y - (await where()).y) > 2) { await install(); const q = await onFoot(pt); if (q && !q.__err) { note += 'down or up on foot; '; Object.assign(pt, q); } else { const r = await ride(pt.y); if (!r.ok) return { ...r, path }; note += r.note ?? ''; } }
+    if (Math.abs(pt.y - (await where()).y) > 2) { await install(); let q = await onFoot(pt); for (let i = 0; i < 3 && (!q || q.__err); i++) { console.log(`  no way on foot yet: ${JSON.stringify([q, await ev(() => window.__pilot.last), await where()])}`); await sleep(2500); q = await onFoot(pt); } if (q && !q.__err) { note += 'down or up on foot; '; Object.assign(pt, q); } else { const r = await ride(pt.y); if (!r.ok) return { ...r, path }; note += r.note ?? ''; } }
     const w = await walkTo(pt, { radius: 1.5, budget: 90, run: false, route: false, stop: () => inRoom(ref) }); path += w.path ?? 0; s += w.s ?? 0;
     return (await inRoom(ref)) ? { ok: true, path, s, note } : { ok: false, why: `inside, but not in the room (${w.why ?? 'walked to its middle'})`, path };
   };
