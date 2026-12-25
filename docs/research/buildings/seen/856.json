@@ -28,7 +28,14 @@
    "open": [
     "The photograph captioned lot 9 looks along the street past several tall fronts and a tree; which of them is this building is not certain. 21 storeys is from the record.",
     "LPC record: neo-Gothic, limestone; architects Rouse & Goldstone."
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "",
+    "storeys": "21",
+    "materials": "Steel frame with limestone, brick and terra-cotta facing"
+   }
   },
   "24": {
    "address": "51 Madison Avenue, whole block from E 26th to E 27th St, Madison Ave to Park Ave South",
@@ -72,7 +79,14 @@
     "About 12 storeys counted in the photograph; records give 12.5 to 13.",
     "A dark roof structure stands at the far end of the Madison Avenue side.",
     "The E 26th St front is not photographed. 2015 and 2017 alteration years: later changes possible."
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1909-10",
+    "storeys": "12 and penthouse",
+    "materials": "Steel frame with limestone, brick and terra-cotta facing"
+   }
   },
   "7501": {
    "address": "50 Madison Avenue, NW corner of E 26th St",
@@ -122,7 +136,14 @@
      "shows": "street front, color",
      "rights": "City of New York; reference only"
     }
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1906-07",
+    "storeys": "12",
+    "materials": "Steel frame with limestone, brick and terra-cotta facing"
+   }
   },
   "7503": {
    "address": "15-19 East 26th Street (10-14 East 27th Street)",
@@ -148,7 +169,14 @@
    "open": [
     "No photograph of its own (condominium lot); only the upper part of the E 27th St side is seen in the lot 58 photograph. The E 26th St front is not seen.",
     "20 storeys is from the record. A 2005 filing raises the height from 240 to 260 ft at 20 storeys; the game has 84.6 m: check the height."
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "",
+    "storeys": "20",
+    "materials": "Steel frame with limestone, brick and terra-cotta facing"
+   }
   },
   "7504": {
    "address": "21 East 26th Street (16 East 27th Street)",
@@ -175,7 +203,14 @@
    "open": [
     "Identified in the lot 9 photograph by elimination, as the only low building in that row; the ground floor is hidden by buses.",
     "Records differ: tax record 6 floors, game 8, filing 5 before the addition."
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1924",
+    "storeys": "5",
+    "materials": "Limestone, brick and terra-cotta"
+   }
   }
  }
 }

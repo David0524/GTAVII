@@ -7,13 +7,14 @@ Photographs looked at by: a helper; the research lead checked the corners, the w
 ## What must change, worst first
 
 1. **1162 Broadway** (lot 28, game 4077): wrong building. The game has an invented four-storey tenement 15.2 m high. A two-storey commercial building, 9.4 m, stood here: shops, a big sign board, one floor of windows and a sign on the roof.
+2. **1164 Broadway** (lot 50, game 1851): wrong front. The white front in the 1980s photograph was put on about 1985; in 1974 the front of 1919 stood here, not seen yet.
 
 ## All buildings
 
 | Lot | Address | Built | Storeys | Height | Game | Sure? | Verdict | Front |
 |---|---|---|---|---|---|---|---|---|
 | 28 | 1162 Broadway | 1939-1940, gone 2017 | 2 | 9.4 m | 4077 | C | wrong building | Low two-storey front: glazed shops with a dark arched canopy over the entrance, a wide white board of tenant names above them, one upper floor of dark windows between light posts, and a long sign standing along the roof edge. |
-| 30 | 1158-1160 Broadway, NE corner of W 27th St | 1871 (No. 1160) and 1880-1881 (No. 1158), refaced 1959 | 5 | 25 m | 1267, 1585 | C | mass ok, front not compared | Two old buildings behind one mid-century front on both streets: flat red-brown brick piers alternating with narrow vertical strips of dark windows and grey panels, edged by thin light metal fins; flat roofline with no cornice. Black fire escape balconies on three floors of the W 27th St side. |
+| 30 | 1158-1160 Broadway, NE corner of W 27th St | 1871 (No. 1160) and 1880-1881 (No. 1158), refaced 1959 | 5 | 25 m | 1267, 1585 | C | mass ok, front not compared | Two old buildings behind one front of 1959 on both streets: flat red-brown brick piers alternating with narrow vertical strips of dark windows and gray panels, edged by thin light aluminum moldings; flat roofline with no cornice, stone coping. Black fire escape on the W 27th Street side; ceramic tile on its first floor. |
 | 30 | 17 West 27th Street | 1870-1871, altered 1888 | 4 (records) | 14 m | 193 | D | mass ok, front not compared | not seen |
 | 32 | 13-15 West 27th Street | 1907-1909 | 11 | 45.6 m | 3293 | C | mass ok, front not compared | Tall narrow loft front of light brick or stone: a dark two-storey base with banded stone piers and wide openings, a shaft of closely spaced square-headed windows, a richer top with a projecting cornice. Plain brick side wall. |
 | 35 | 234 Fifth Avenue (1-11 West 27th Street), NW corner of W 27th St | mid-19th century, altered 1883 and later | 5 | 18.6 m | 3354 | C | mass ok, front not compared | Low flat-topped buff brick front: upper floors each with one wide band of many narrow windows between plain end piers, a plain parapet with no cornice. The side runs back along W 27th St. |
@@ -27,8 +28,8 @@ Photographs looked at by: a helper; the research lead checked the corners, the w
 | 46 | 8 West 28th Street | 1855, altered 1882 | 4 | 18 m | 3514 | C | mass ok, front not compared | Tan-yellow front: two upper floors of two small windows each between flat pilasters, a second floor filled by one wide many-paned show window under a molded cornice, a dark top cornice; shop with a white sign board. |
 | 47 | 10 West 28th Street | 1856, altered 1887 | 5 | 17.8 m | 56 | C | mass ok, front not compared | Light grey painted brick front of three bays: three upper floors of windows with projecting lintels, a second floor of wide windows between slim posts, a dark bracketed cornice; a black fire escape zigzags down the middle and right; shop signs at street level. |
 | 50 | 1166-1172 Broadway (14-18 West 28th Street), SE corner of W 28th St, Johnston Building | 1902-1903 | 12 | 48.5 m | 1153 | C | mass ok, front not compared | Large Beaux-Arts corner building of limestone with a rounded corner bay rising the full height: a tall base over shop fronts, many floors of regular windows, curved balconies and band courses marking off the lower and upper storeys, and a heavy ornamented top with a projecting cornice. |
-| 50 | 12 West 28th Street | mid-19th century, altered 1916-1917 | 5 | 17.9 m | 831 | C | mass ok, front not compared | Light limestone front with flat pilasters and a dark cornice; only its edge is seen. |
-| 50 | 1164 Broadway | 1903 | 5 (records) | 18.5 m | 1851 | C | mass ok, front not compared | White painted front with rows of small square windows and a vertical sign; seen only at an angle past its neighbors, the lower part hidden. |
+| 50 | 12 West 28th Street | mid-19th century, altered 1916-1917 | 4 (report); 5 (records) | 17.9 m | 831 | C | mass ok, front not compared | Limestone front of about 1912-17, three bays: a two-story shop front with splayed keystones and garlands, tall fluted Ionic pilasters above, dark metal windows. |
+| 50 | 1164 Broadway | 1903 | 5 (records) | 18.5 m | 1851 | C | wrong front | White painted front with rows of small square windows and a vertical sign; seen only at an angle past its neighbors, the lower part hidden. |
 
 ## Open questions
 
@@ -51,6 +52,4 @@ Photographs looked at by: a helper; the research lead checked the corners, the w
 - 10 West 28th Street: 1980s signs: 'Fifth Ave. Photo Shop', 'Maroun Fashion' (partly read).
 - 12 West 28th Street: Seen only as a sliver at the right edge of the lot 47 photograph; bays, windows and base not visible. Storeys from the records.
 - 12 West 28th Street: Footprint record 1080711 is taken to be No. 12 from its position beside No. 10.
-- 1164 Broadway: Seen only in the lot 30 and lot 28 photographs; the storey count cannot be taken from them.
-- 1164 Broadway: A landmark record dates a brick building at 1164 Broadway to about 1985, the footprint record says 1903: whether the white front in the photograph is the 1974 building is not proven.
-- 1164 Broadway: Footprint record 1080713 is taken to be this Broadway front from its position north of No. 1162.
+- 1164 Broadway: The front of 1919: no picture found.

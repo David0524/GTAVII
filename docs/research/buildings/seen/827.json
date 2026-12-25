@@ -106,7 +106,14 @@
    "builtSource": "landmark building database (LPC)",
    "open": [
     "1980s sign at street level, not legible."
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1912-13",
+    "storeys": "12",
+    "materials": "Steel frame with terra-cotta facing"
+   }
   },
   "28": {
    "address": "1121-1127 Broadway, NW corner of W 25th St",
@@ -121,7 +128,14 @@
    "open": [
     "Storeys and window bays cannot be counted for certain at this angle.",
     "Broadway front not photographed."
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1896-97",
+    "storeys": "12",
+    "materials": "Steel frame with limestone facing"
+   }
   },
   "39#1": {
    "address": "202 Fifth Avenue, NW corner of W 25th St",
@@ -137,11 +151,18 @@
    "builtSource": "landmark building database (LPC)",
    "open": [
     "Was the ground floor front different in 1974? The hoarding hides it."
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1918-19",
+    "storeys": "6",
+    "materials": "Bearing brick with terra-cotta facing"
+   }
   },
   "39#2": {
    "address": "204 Fifth Avenue",
-   "storeys": "6 (records); the part visible reads as about 4 tall levels",
+   "storeys": "3 very tall floors (bank hall of 1913)",
    "use": "offices",
    "front": "Narrow light limestone front with a very large arched opening in the lower storeys and small windows above it; seen only at the edge of the photographs of No. 202 and No. 206.",
    "confidence": "C",
@@ -154,7 +175,14 @@
    "shows": "edge of the neighbour's photograph",
    "open": [
     "No photograph of its own (old lot 40): storeys and top not readable. It looks lower than No. 206 although the record gives 19.1 m against 20.9 m."
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1913",
+    "storeys": "3",
+    "materials": "Bearing brick with limestone facing"
+   }
   },
   "41": {
    "address": "206 Fifth Avenue",
@@ -164,7 +192,14 @@
    "confidence": "C",
    "verdict": "mass ok, front not compared",
    "built": "1856-1857, altered 1892",
-   "builtSource": "landmark building database (LPC)"
+   "builtSource": "landmark building database (LPC)",
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1856-57",
+    "storeys": "5",
+    "materials": "Limestone and terra-cotta (Fifth Avenue); brick and brownstone (Broadway)"
+   }
   },
   "42": {
    "address": "208 Fifth Avenue",
@@ -190,11 +225,18 @@
    "builtSource": "landmark building database (LPC)",
    "open": [
     "1980s shop sign, not legible."
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1901-02",
+    "storeys": "11",
+    "materials": "Steel and cast-iron frame with marble, cast iron, brick, and terra-cotta facing."
+   }
   },
   "49#1": {
    "address": "1129 Broadway",
-   "storeys": "2 (records)",
+   "storeys": "1 (tall; four upper floors taken off in 1908)",
    "use": "small building, probably shop",
    "front": null,
    "confidence": "D",
@@ -206,14 +248,22 @@
    "built": "mid-19th century",
    "builtSource": "landmark building database (LPC)",
    "open": [
-    "Not identifiable in the photograph of lot 49. Records: mid-19th century, altered 1908, aluminum and wood front."
-   ]
+    "The shop front of 1974 is not known: aluminum in 2001."
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1908",
+    "storeys": "1",
+    "materials": "Aluminum, wood, glass, and cement stucco"
+   },
+   "changes": "1908: four upper floors removed (LP-2097)."
   },
   "49#2": {
    "address": "1131-1137 Broadway, SW corner of W 26th St",
    "storeys": "16 (records)",
    "use": "offices",
-   "front": "Tall Renaissance Revival block: dark stone shaft with a banded rounded-looking corner and rows of paired windows, a cornice, and a richly ornamented light top section with arched and pedimented windows.",
+   "front": "Tall block of marble, brick and terracotta: a two-story banded limestone base with an arched entrance in the middle, a shaft with a banded, rounded-looking corner and rows of paired windows, a copper cornice, and a richly ornamented light top with arched and pedimented windows. Dark only because the photograph has it in shade.",
    "confidence": "C",
    "verdict": "mass ok, front not compared",
    "bins": [
@@ -224,7 +274,14 @@
    "builtSource": "landmark building database (LPC)",
    "open": [
     "Photograph very dark: storeys, bays and base not readable."
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1896-97",
+    "storeys": "16 and penthouse",
+    "materials": "Steel frame with marble, brick and terra-cotta facing"
+   }
   },
   "59": {
    "address": "20 West 26th Street",
@@ -309,7 +366,14 @@
    ],
    "open": [
     "No photograph of its own (old lot 44). Storeys, top and base not seen."
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1912-13",
+    "storeys": "20",
+    "materials": "Steel frame with brick, limestone, and terra-cotta facing"
+   }
   }
  }
 }

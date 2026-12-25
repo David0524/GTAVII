@@ -216,7 +216,14 @@
    "builtSource": "landmark record (LPC)",
    "open": [
     "1980s shop signs, only partly readable."
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1870",
+    "storeys": "5",
+    "materials": "Cast iron"
+   }
   },
   "28": {
    "address": "1178 Broadway, NE corner of W 28th St",
@@ -229,7 +236,14 @@
    "builtSource": "landmark record (LPC)",
    "open": [
     "1980s shop sign, not readable."
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1901-02",
+    "storeys": "5",
+    "materials": "Limestone, brick, cast iron, and terra-cotta"
+   }
   },
   "30": {
    "address": "13-15 West 28th Street",
@@ -243,7 +257,14 @@
    "name": "Revillon Building",
    "open": [
     "Storeys cannot be counted; records say 10 (47.6 m), the game has 13."
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1895-96",
+    "storeys": "10",
+    "materials": "Steel frame with granite, brick, and terra-cotta facing"
+   }
   },
   "40": {
    "address": "254 Fifth Avenue",
@@ -258,7 +279,15 @@
     "Records say 6 storeys (26 m); 5 levels counted, the black base may hold 2.",
     "1980s sign over the shop, partly readable (sunglasses?).",
     "Date of the brick refacing is unknown."
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1947",
+    "storeys": "5",
+    "materials": "Brick"
+   },
+   "changes": "1947: front wall taken down and a new brick front built (LP-2097)."
   },
   "41": {
    "address": "256 Fifth Avenue",
@@ -268,7 +297,14 @@
    "confidence": "C",
    "verdict": "mass ok, front not compared",
    "built": "1893",
-   "builtSource": "landmark record (LPC)"
+   "builtSource": "landmark record (LPC)",
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1893",
+    "storeys": "6",
+    "materials": "Brick and terra-cotta"
+   }
   },
   "42": {
    "address": "258-260 Fifth Avenue",
@@ -347,13 +383,20 @@
     "Landmark record says brownstone; the front looks painted white.",
     "1980s shop sign, not readable.",
     "The game has 6 storeys at 19.2 m; 5 counted."
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "c.1850",
+    "storeys": "5 and basement",
+    "materials": "Brownstone"
+   }
   },
   "54": {
    "address": "1186-1198 Broadway, SE corner of W 29th St",
    "storeys": 12,
    "use": "hotel, shops below",
-   "front": "Large brick and limestone hotel with a rounded corner tower topped by a small dome-like cap, banded stone lower floors, a shaft of closely spaced windows, a richer top under the roof.",
+   "front": "Large hotel of brick and limestone with a rounded corner under a cone roof: banded lower floors, painted; a shaft of closely spaced windows with painted terracotta ornament, a richer top under the roof. Seen in shade, brick reads purple-gray.",
    "confidence": "C",
    "verdict": "mass ok, front not compared",
    "built": "1903-1904",
@@ -361,7 +404,14 @@
    "name": "Hotel Breslin",
    "open": [
     "Storeys cannot be counted exactly (about 12; records 13)."
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1903-04",
+    "storeys": "12 and penthouse",
+    "materials": "Brick and limestone"
+   }
   },
   "62": {
    "address": "1195-1203 Broadway, SW corner of W 29th St",
@@ -514,7 +564,14 @@
      "shows": "street front, color",
      "rights": "City of New York; reference only"
     }
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1908-10",
+    "storeys": "16 and penthouse",
+    "materials": "Steel frame with limestone, brick and terra-cotta facing"
+   }
   },
   "7502": {
    "address": "250-252 Fifth Avenue, NW corner of W 28th St",
@@ -542,7 +599,14 @@
      "shows": "street front, color",
      "rights": "City of New York; reference only"
     }
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1907-08",
+    "storeys": "5",
+    "materials": "Limestone, brick and terra-cotta"
+   }
   },
   "67": {
    "address": "32-34 West 29th Street",

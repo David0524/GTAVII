@@ -18,9 +18,16 @@
   "footprint": "as in the game",
   "use": "offices, shops below",
   "front": "Corner building with light tan panels of wide windows between dark projecting ledges, dormers in the top storey; the lower two or three storeys painted black with shop fronts. Long E 28th St side with many windows.",
+  "report": {
+   "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+   "title": "Madison Square North Historic District, LP-2097 (2001)",
+   "date": "1872-74",
+   "storeys": "7",
+   "materials": "Brick and brownstone above a non-historic granite-panel base"
+  },
   "sides": "E 28th St side long, same ledges, dormered top.",
   "shops1974": [],
-  "changes": null,
+  "changes": "1948: marble shop front on Fifth Avenue; the black panels of the lower stories are later than that (LP-2097).",
   "photos": [
    {
     "link": "https://80snyc.bdon.org/photos/1/00858/0001.jpg",
@@ -54,13 +61,20 @@
   "builtSource": "landmark record (LPC)",
   "demolished": null,
   "heightM": 24.7,
-  "storeys": 7,
+  "storeys": "6",
   "footprint": "as in the game",
   "use": "offices, shop below",
-  "front": "North of the corner house, hardly separable from it in the photograph: light panels, dark ledges, black lower storeys.",
+  "front": "Limestone front of 1920, one bay of grouped windows with paneled spandrels and a stepped roof edge. In the photograph light panels, dark ledges, black lower stories.",
+  "report": {
+   "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+   "title": "Madison Square North Historic District, LP-2097 (2001)",
+   "date": "1920.",
+   "storeys": "6",
+   "materials": "Limestone above a non-historic granite-panel base"
+  },
   "sides": null,
   "shops1974": [],
-  "changes": null,
+  "changes": "1948: three-story marble shop front (LP-2097); it became black granite later.",
   "photos": [
    {
     "link": "https://80snyc.bdon.org/photos/1/00858/0001.jpg",
@@ -97,6 +111,13 @@
   "footprint": "as in the game",
   "use": "offices, shops below",
   "front": "Light terracotta frame in two wide bays: four floors of broad multi-pane windows with patterned spandrels and slim piers, a tall glazed second floor, shop front with signs below; small flat cornice.",
+  "report": {
+   "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+   "title": "Madison Square North Historic District, LP-2097 (2001)",
+   "date": "1919",
+   "storeys": "6",
+   "materials": "Terracotta"
+  },
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -136,6 +157,13 @@
   "footprint": "as in the game",
   "use": "offices",
   "front": null,
+  "report": {
+   "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+   "title": "Madison Square North Historic District, LP-2097 (2001)",
+   "date": "1911-12",
+   "storeys": "12",
+   "materials": "Steel frame with limestone, brick and terra-cotta facing"
+  },
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -1354,10 +1382,17 @@
   "builtSource": "landmark record (LPC)",
   "demolished": null,
   "heightM": 101.2,
-  "storeys": 25,
+  "storeys": 26,
   "footprint": "as in the game",
   "use": "offices, shops below",
   "front": "Art Deco tower: dark brick with continuous bands of windows in wide bays, setbacks at the top, light shop base.",
+  "report": {
+   "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+   "title": "Madison Square North Historic District, LP-2097 (2001)",
+   "date": "1928-29",
+   "storeys": "26",
+   "materials": "Steel frame with brick and polychromatic terra-cotta facing"
+  },
   "sides": null,
   "shops1974": [],
   "changes": null,

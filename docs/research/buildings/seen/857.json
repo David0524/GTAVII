@@ -18,7 +18,15 @@
    "open": [
     "The E 27th St side is in shadow and not readable.",
     "1980s sign: a small white sign in the second-floor middle window."
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "c.1850",
+    "storeys": "5",
+    "materials": "Brownstone with cement-stucco facing"
+   },
+   "changes": "1974: new shop fronts on Fifth Avenue and E 27th Street (LP-2097)."
   },
   "2": {
    "address": "235-237 Fifth Avenue",
@@ -71,7 +79,16 @@
    ],
    "gameIds": [
     275
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "c.1989 alteration",
+    "storeys": "5",
+    "materials": "Glass and granite panels",
+    "after1974": true,
+    "note": "Describes the front or building made after 1974: do not build from it."
+   }
   },
   "6": {
    "address": "1 East 27th Street",
@@ -85,7 +102,14 @@
    "name": "former Reform Club",
    "open": [
     "1980s sign: '... ANTIQUES ...'."
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1890-91",
+    "storeys": "5",
+    "materials": "Cement-stucco-covered masonry"
+   }
   },
   "7": {
    "address": "3-7 East 27th Street",
@@ -99,7 +123,14 @@
    "name": "The Broztell",
    "open": [
     "Number of bays cannot be counted for certain at this angle."
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1903-05",
+    "storeys": "12 and penthouse",
+    "materials": "Steel and cast-iron frame with limestone, brick and terra-cotta facing"
+   }
   },
   "17": {
    "address": "62 Madison Avenue, NW corner of E 27th St",
@@ -197,7 +228,14 @@
    "open": [
     "Only one of the two street fronts is photographed (caption reads East 28); the other, and which part is the 1912 annex, are not compared.",
     "1980s sign: red awning at street level."
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1904-05",
+    "storeys": "12 and penthouse",
+    "materials": "Steel frame with limestone, brick and terra-cotta facing"
+   }
   },
   "75": {
    "address": "4-8 East 28th Street",
@@ -211,7 +249,14 @@
    "name": "The Latham",
    "open": [
     "A bus hides part of the ground floor."
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1904",
+    "storeys": "12",
+    "materials": "Steel frame with limestone, brick, galvanized iron, and terra-cotta facing"
+   }
   },
   "76": {
    "address": "243-249 Fifth Avenue, SE corner of E 28th St",
@@ -225,7 +270,14 @@
    "open": [
     "Landmark record: neo-Gothic limestone, George F. Pelham; not visible in this photograph.",
     "Storeys cannot be counted; 24 is from the records."
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1926-27",
+    "storeys": "24",
+    "materials": "Steel frame with limestone, brick and terra-cotta facing"
+   }
   },
   "7501": {
    "address": "76 Madison Avenue, SW corner of E 28th St",

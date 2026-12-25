@@ -256,7 +256,14 @@
    "open": [
     "The game has 15 floors at 56 m against 12 storeys: check the height.",
     "Exact count not possible at this angle."
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1908-09",
+    "storeys": "12",
+    "materials": "Steel frame with brick, limestone and terra-cotta facing"
+   }
   },
   "13": {
    "address": "35 West 26th Street",
@@ -266,7 +273,14 @@
    "confidence": "C",
    "verdict": "mass ok, front not compared",
    "builtSource": "landmark building database (LPC)",
-   "built": "mid-19th century, refronted 1919"
+   "built": "mid-19th century, refronted 1919",
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1919",
+    "storeys": "5",
+    "materials": "Brick and cast stone"
+   }
   },
   "14": {
    "address": "33 West 26th Street",
@@ -276,7 +290,14 @@
    "confidence": "C",
    "verdict": "mass ok, front not compared",
    "builtSource": "landmark building database (LPC)",
-   "built": "mid-19th century, refronted 1919-1920"
+   "built": "mid-19th century, refronted 1919-1920",
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1919-20",
+    "storeys": "5",
+    "materials": "Brick and cast stone"
+   }
   },
   "15": {
    "address": "31 West 26th Street",
@@ -289,7 +310,14 @@
    "built": "mid-19th century, altered 1903",
    "open": [
     "1980s sign: a computer supplies firm."
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1903",
+    "storeys": "6",
+    "materials": "Brick and terra cotta"
+   }
   },
   "16": {
    "address": "29 West 26th Street",
@@ -317,7 +345,14 @@
    "built": "1886-1887, altered 1909",
    "open": [
     "Bay count from the upper floors only; the lower floors are very dark."
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1886-87",
+    "storeys": "7",
+    "materials": "Cast-iron frame with brick and terra-cotta facing"
+   }
   },
   "19": {
    "address": "23 West 26th Street",
@@ -330,11 +365,18 @@
    "built": "1880-1881, altered 1922",
    "open": [
     "The game and tax record differ on levels: game 4 floors at 17 m, photograph 3 storeys."
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1922",
+    "storeys": "3 and basement",
+    "materials": "Brick and cast stone"
+   }
   },
   "20": {
    "address": "21 West 26th Street",
-   "storeys": "3 (records)",
+   "storeys": "2 and a basement in 1974; the third is an addition of 1991",
    "use": "house",
    "front": "Queen Anne front of red brick with light stone trim around the windows, a corbelled cornice with a small central gable; lower floors hidden by a street tree.",
    "confidence": "C",
@@ -342,8 +384,16 @@
    "builtSource": "landmark building database (LPC)",
    "built": "1880-1881",
    "open": [
-    "Storeys, bays and ground floor hidden by the tree. The game has 4 floors at 16.4 m."
-   ]
+    "Height in 1974: the city record of 16.4 m was taken with the added story, so the house was lower."
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "",
+    "storeys": "2 and penthouse",
+    "materials": "Brick, granite and terra-cotta"
+   },
+   "changes": "1991: metal and glass third story added (LP-2097)."
   },
   "21": {
    "address": "19 West 26th Street",
@@ -353,7 +403,14 @@
    "confidence": "C",
    "verdict": "mass ok, front not compared",
    "builtSource": "landmark building database (LPC)",
-   "built": "mid-19th century, altered 1886"
+   "built": "mid-19th century, altered 1886",
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "",
+    "storeys": "5",
+    "materials": "Brick and limestone"
+   }
   },
   "22": {
    "address": "15-17 West 26th Street",
@@ -367,7 +424,14 @@
    "built": "1910-1911",
    "open": [
     "No photograph on disk (the file for lot 22 is marked as none). Landmark record: neo-Medieval, steel frame and brick, Buchman & Fox."
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1910-11",
+    "storeys": "12",
+    "materials": "Steel frame with brick, limestone, cast-iron, and terra-cotta facing"
+   }
   },
   "24": {
    "address": "11 1/2 West 26th Street",
@@ -386,7 +450,7 @@
    "address": "1141-1143 Broadway, NW corner of W 26th St",
    "storeys": 9,
    "use": "offices or hotel",
-   "front": "Tall narrow Art Deco brick corner block seen only as a dark silhouette, with a column of windows on the narrow end and a serrated parapet.",
+   "front": "Narrow corner block of brick and terracotta of 1926-27, three bays on Broadway and a cut-off corner: a two-story banded terracotta base with a toothed ledge, groups of windows above, a serrated roof edge. Color not seen: the photograph has it in deep shade.",
    "confidence": "C",
    "verdict": "wrong front",
    "builtSource": "landmark building database (LPC)",
@@ -396,7 +460,14 @@
    "open": [
     "Storeys not countable in the photograph. A 2009 filing (signed off) raised 9 storeys, 123 ft, to 11, 135 ft; the tax record and game show the raised state.",
     "The silhouette could not confirm the lower height: needs another photograph."
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1926-27",
+    "storeys": "9 and penthouse",
+    "materials": "Steel frame with brick and terra-cotta facing"
+   }
   },
   "27": {
    "address": "1145 Broadway",
@@ -406,7 +477,14 @@
    "confidence": "C",
    "verdict": "mass ok, front not compared",
    "builtSource": "landmark building database (LPC)",
-   "built": "1854, altered about 1900"
+   "built": "1854, altered about 1900",
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1854",
+    "storeys": "5",
+    "materials": "Brick"
+   }
   },
   "28": {
    "address": "1147 Broadway",
@@ -419,7 +497,17 @@
    "built": "1854, altered about 1900",
    "open": [
     "1980s sign: 'Pan-Lon International Inc., import-export'."
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "c. 1990 ALT",
+    "storeys": "5",
+    "materials": "Brick with metal facing",
+    "after1974": true,
+    "note": "Describes the front or building made after 1974: do not build from it."
+   },
+   "changes": "About 1990: front rebuilt in metal and glass (LP-2097). The gray house of the 1980s photograph is the older one and stands for 1974."
   },
   "29": {
    "address": "1149 Broadway",
@@ -443,7 +531,14 @@
    "verdict": "mass ok, front not compared",
    "builtSource": "landmark building database (LPC)",
    "name": "Lowell Building",
-   "built": "1914-1916"
+   "built": "1914-1916",
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1914-16",
+    "storeys": "16",
+    "materials": "Steel frame with terra-cotta facing"
+   }
   },
   "35": {
    "address": "218-220 Fifth Avenue, NW corner of W 26th St",
@@ -457,7 +552,14 @@
    "built": "1910-1912, altered 1925",
    "open": [
     "Photograph dark: color, windows, base and storeys not readable."
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1910-12",
+    "storeys": "21 and penthouse",
+    "materials": "Steel frame with granite, brick and terra-cotta facing"
+   }
   },
   "38": {
    "address": "222 Fifth Avenue",
@@ -471,7 +573,14 @@
    "open": [
     "1980s signs: 'Trans Atlanta Imports', 'Imperial' (crystal and china).",
     "The ground floor is cut off, so the storey count is not certain."
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1912",
+    "storeys": "5",
+    "materials": "Limestone and cast iron"
+   }
   },
   "39": {
    "address": "224 Fifth Avenue",
@@ -479,12 +588,23 @@
    "use": "shop below, offices",
    "front": "Flat light stone front with one wide ribbon window on each of four upper floors over a dark two-level base.",
    "confidence": "C",
-   "verdict": "mass ok, front not compared",
+   "verdict": "wrong front",
    "builtSource": "landmark building database (LPC)",
    "built": "mid-19th century",
    "open": [
-    "Was this flat modern front there in 1974? The record dates an alteration of 1882 only; the tax record says altered 1982."
-   ]
+    "The front of 1974: no picture found."
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "c. 1981-82 alteration",
+    "storeys": "6",
+    "materials": "Granite",
+    "after1974": true,
+    "note": "Describes the front or building made after 1974: do not build from it."
+   },
+   "why": "The flat granite front dates from 1981-82; in 1974 an older front stood here, not seen yet.",
+   "changes": "1981-82: the whole front rebuilt in granite with metal-framed windows (LP-2097). The front described here must not be built for 1974."
   },
   "40": {
    "address": "226 Fifth Avenue",
@@ -497,7 +617,14 @@
    "built": "1852-1853, altered 1871",
    "open": [
     "1980s signs: a lamp firm and a number sign '226'."
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1852-53",
+    "storeys": "5",
+    "materials": "Cement-stucco-covered brownstone and cast iron"
+   }
   },
   "41": {
    "address": "228-232 Fifth Avenue, SW corner of W 27th St",
@@ -508,13 +635,20 @@
    "verdict": "mass ok, front not compared",
    "builtSource": "landmark building database (LPC)",
    "name": "Victoria Building",
-   "built": "1912-1915"
+   "built": "1912-1915",
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1912-15",
+    "storeys": "20 and penthouse",
+    "materials": "Steel frame with granite, brick, and terra-cotta facing"
+   }
   },
   "51#1": {
    "address": "1151 Broadway",
    "storeys": 4,
    "use": "import shops",
-   "front": "Narrow light front with one wide dark window band on each of three upper floors, shop signs between them and a stepped parapet; open shop below.",
+   "front": "Narrow front of 1947 in pale ceramic tile over the brick: one wide window band on each of three upper floors, shop signs between them, a stepped parapet; open shop below.",
    "confidence": "C",
    "verdict": "mass ok, front not compared",
    "builtSource": "landmark building database (LPC)",
@@ -524,13 +658,21 @@
    "built": "mid-19th century, refronted 1924",
    "open": [
     "1980s signs: several import and electronics firms."
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1924",
+    "storeys": "4",
+    "materials": "Brick facade covered with metal panels"
+   },
+   "changes": "1924: new brick front. 1947: covered with ceramic tile panels (LP-2097)."
   },
   "51#2": {
    "address": "1153 Broadway",
-   "storeys": 4,
+   "storeys": "3",
    "use": "shop below, floors above",
-   "front": "Narrow worn brick house with double-hung windows on two upper floors and a dark cornice; second floor covered by a dark panel; roll-down shutter below. Partly cut off at the right of the photograph of No. 1151.",
+   "front": "Narrow worn red-brown brick house of about 1850, three bays: two-over-two windows with brownstone sills and lintels on two upper floors, a wooden cornice with teeth and egg-and-dart; roll-down shutter below. In the 1980s a dark panel covered the second floor.",
    "confidence": "C",
    "verdict": "mass ok, front not compared",
    "builtSource": "landmark building database (LPC)",
@@ -541,7 +683,15 @@
    "shows": "partial front beside No. 1151",
    "open": [
     "Window bays not countable."
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "",
+    "storeys": "3",
+    "materials": "Brick"
+   },
+   "changes": "1916: first floor lowered to the sidewalk, iron shop front (LP-2097)."
   },
   "53": {
    "address": "1155-1157 Broadway, SW corner of W 27th St",
@@ -558,7 +708,17 @@
    "open": [
     "Not in the records: they list only the 1991 building on this lot. No outline for the old house.",
     "1980s signs: a restaurant and a shop 'Fantasy'."
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1991 alteration",
+    "storeys": "13",
+    "materials": "Steel frame with brick facing",
+    "after1974": true,
+    "note": "Describes the front or building made after 1974: do not build from it."
+   },
+   "changes": "1991: ten stories added and all fronts replaced (LP-2097)."
   },
   "56": {
    "address": "12-16 West 27th Street",
@@ -571,7 +731,14 @@
    "built": "1912-1913",
    "open": [
     "Count taken from the records; the photograph agrees roughly."
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1912-13",
+    "storeys": "18",
+    "materials": "Steel frame with limestone and terra-cotta facing"
+   }
   },
   "59": {
    "address": "18 West 27th Street",
@@ -581,7 +748,14 @@
    "confidence": "C",
    "verdict": "mass ok, front not compared",
    "builtSource": "landmark building database (LPC)",
-   "built": "1908"
+   "built": "1908",
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1908",
+    "storeys": "12",
+    "materials": "Steel frame with limestone, brick and terra-cotta facing"
+   }
   },
   "60": {
    "address": "20 West 27th Street",
@@ -591,7 +765,14 @@
    "confidence": "C",
    "verdict": "mass ok, front not compared",
    "builtSource": "landmark building database (LPC)",
-   "built": "1910-1911"
+   "built": "1910-1911",
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1910-11",
+    "storeys": "6",
+    "materials": "Steel frame with brick, cast-iron and limestone facing"
+   }
   },
   "61": {
    "address": "22-24 West 27th Street",
@@ -604,7 +785,14 @@
    "built": "1909",
    "open": [
     "Very dark: storeys and bays not countable."
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1909",
+    "storeys": "12",
+    "materials": "Steel frame with limestone, brick and terra-cotta"
+   }
   },
   "63": {
    "address": "26 West 27th Street",
@@ -614,7 +802,14 @@
    "confidence": "C",
    "verdict": "mass ok, front not compared",
    "builtSource": "landmark building database (LPC)",
-   "built": "1900-1901"
+   "built": "1900-1901",
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1900-01",
+    "storeys": "7",
+    "materials": "Limestone and brick"
+   }
   },
   "64": {
    "address": "28-32 West 27th Street",
@@ -627,7 +822,14 @@
    "built": "1908-1909",
    "open": [
     "Dark: storeys not countable."
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1908-09",
+    "storeys": "12",
+    "materials": "Steel frame with limestone, brick, and terra-cotta facing"
+   }
   },
   "67": {
    "address": "34-38 West 27th Street",
@@ -640,7 +842,14 @@
    "built": "1911-1912",
    "open": [
     "Very dark: storeys and bays not countable."
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1911-12",
+    "storeys": "12",
+    "materials": "Steel frame with limestone, brick and terra-cotta facing"
+   }
   },
   "70": {
    "address": "40-42 West 27th Street",
@@ -650,7 +859,14 @@
    "confidence": "C",
    "verdict": "mass ok, front not compared",
    "builtSource": "landmark building database (LPC)",
-   "built": "1909-1910"
+   "built": "1909-1910",
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1909-10",
+    "storeys": "12",
+    "materials": "Steel frame with limestone, brick and terra-cotta facing"
+   }
   },
   "75": {
    "address": "50 West 27th Street",

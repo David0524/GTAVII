@@ -32,13 +32,21 @@
    "open": [
     "Landmark record: Queen Anne brick and brownstone by George B. Post; the light tan and black look in the photograph differs.",
     "Where 251 ends and 253 begins cannot be told in the photograph."
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1872-74",
+    "storeys": "7",
+    "materials": "Brick and brownstone above a non-historic granite-panel base"
+   },
+   "changes": "1948: marble shop front on Fifth Avenue; the black panels of the lower stories are later than that (LP-2097)."
   },
   "1#2": {
    "address": "253 Fifth Avenue",
-   "storeys": 7,
+   "storeys": "6",
    "use": "offices, shop below",
-   "front": "North of the corner house, hardly separable from it in the photograph: light panels, dark ledges, black lower storeys.",
+   "front": "Limestone front of 1920, one bay of grouped windows with paneled spandrels and a stepped roof edge. In the photograph light panels, dark ledges, black lower stories.",
    "confidence": "C",
    "verdict": "mass ok, front not compared",
    "bins": [
@@ -48,7 +56,15 @@
    "builtSource": "landmark record (LPC)",
    "open": [
     "The front of 253 alone cannot be identified; storeys are the tax record's for the lot."
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1920.",
+    "storeys": "6",
+    "materials": "Limestone above a non-historic granite-panel base"
+   },
+   "changes": "1948: three-story marble shop front (LP-2097); it became black granite later."
   },
   "3": {
    "address": "255-257 Fifth Avenue",
@@ -59,7 +75,14 @@
    "verdict": "mass ok, front not compared",
    "open": [
     "1980s signs on the shop fronts, not readable."
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1919",
+    "storeys": "6",
+    "materials": "Terracotta"
+   }
   },
   "6": {
    "address": "3-5 East 28th Street",
@@ -74,7 +97,14 @@
    "open": [
     "The 1980s photograph of lot 6 shows only a black shadow against a sunlit tower (caption reads West 28); the front cannot be read.",
     "Landmark record: Neoclassical limestone, Schwartz & Gross."
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1911-12",
+    "storeys": "12",
+    "materials": "Steel frame with limestone, brick and terra-cotta facing"
+   }
   },
   "14": {
    "address": "80 Madison Avenue, NW corner of E 28th St",
@@ -313,7 +343,7 @@
   },
   "78": {
    "address": "259-263 Fifth Avenue, SE corner of E 29th St",
-   "storeys": 25,
+   "storeys": 26,
    "use": "offices, shops below",
    "front": "Art Deco tower: dark brick with continuous bands of windows in wide bays, setbacks at the top, light shop base.",
    "confidence": "C",
@@ -322,7 +352,14 @@
    "builtSource": "landmark record (LPC)",
    "open": [
     "A tree hides part of the left side."
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1928-29",
+    "storeys": "26",
+    "materials": "Steel frame with brick and polychromatic terra-cotta facing"
+   }
   },
   "7501": {
    "address": "31 East 28th Street",

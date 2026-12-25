@@ -21,13 +21,20 @@
    "open": [
     "1980s signs: 'Broadway Trade Center' on the roof-edge sign; an illegible tenant directory below it.",
     "The demolition filing of 2015 gives 2 storeys, 24 ft, which fits."
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1939-40",
+    "storeys": "2",
+    "materials": "Cast concrete"
+   }
   },
   "30#1": {
    "address": "1158-1160 Broadway, NE corner of W 27th St",
    "storeys": 5,
    "use": "offices and showrooms, shops below",
-   "front": "Two old buildings behind one mid-century front on both streets: flat red-brown brick piers alternating with narrow vertical strips of dark windows and grey panels, edged by thin light metal fins; flat roofline with no cornice. Black fire escape balconies on three floors of the W 27th St side.",
+   "front": "Two old buildings behind one front of 1959 on both streets: flat red-brown brick piers alternating with narrow vertical strips of dark windows and gray panels, edged by thin light aluminum moldings; flat roofline with no cornice, stone coping. Black fire escape on the W 27th Street side; ceramic tile on its first floor.",
    "confidence": "C",
    "verdict": "mass ok, front not compared",
    "built": "1871 (No. 1160) and 1880-1881 (No. 1158), refaced 1959",
@@ -39,7 +46,15 @@
    "open": [
     "Four rows of windows show above the base; the caption hides the ground floor. The game has 6 floors (23 m) and 7 floors (25 m) here; the tax lot record today says 5.",
     "The photograph does not show where the two buildings join, or whether the refaced front also covers No. 17 W 27th St."
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1959",
+    "storeys": "5",
+    "materials": "Brick"
+   },
+   "changes": "1959: entirely new front (LP-2097), so it stood in 1974 as photographed."
   },
   "30#2": {
    "address": "17 West 27th Street",
@@ -57,7 +72,14 @@
    "open": [
     "No photograph in which this front can be told apart: the lot photograph is captioned 1158-60 Broadway.",
     "Footprint record 1080701 is taken to be No. 17 from its position east of the Broadway buildings."
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1870-71",
+    "storeys": "4",
+    "materials": "Brick"
+   }
   },
   "32": {
    "address": "13-15 West 27th Street",
@@ -70,7 +92,14 @@
    "builtSource": "city landmark record",
    "open": [
     "The photograph is dark at the bottom and steeply angled; storeys and ornament are approximate. 1980s sign at the ground floor, not legible."
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1907-09",
+    "storeys": "11",
+    "materials": "Steel and iron frame with limestone, brick, and terra-cotta facing"
+   }
   },
   "35": {
    "address": "234 Fifth Avenue (1-11 West 27th Street), NW corner of W 27th St",
@@ -84,7 +113,14 @@
    "open": [
     "A bus hides the ground floor and the second storey; three window floors are seen above it, five storeys as in the records.",
     "A painted sign board on a dark wall shows beside the side front."
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1926",
+    "storeys": "5",
+    "materials": "Brick"
+   }
   },
   "36": {
    "address": "236-238 Fifth Avenue",
@@ -97,7 +133,14 @@
    "builtSource": "city landmark record",
    "open": [
     "1980s sign board over the shop, first word apparently 'Turner', rest not legible."
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1906-07",
+    "storeys": "11",
+    "materials": "Steel frame with limestone, cast-iron, and granite facing"
+   }
   },
   "38": {
    "address": "240 Fifth Avenue",
@@ -124,7 +167,14 @@
    "open": [
     "The photograph shows 4 tall storeys; the game has 6 floors (19 m) and the tax lot today says 5. A 2013 filing raised it from 4 storeys, 70 ft, to 6 storeys, 87 ft.",
     "1980s sign: 'C. T. Han & Co.' (middle name uncertain)."
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1885",
+    "storeys": "4",
+    "materials": "Cast iron"
+   }
   },
   "40": {
    "address": "244 Fifth Avenue",
@@ -134,7 +184,14 @@
    "confidence": "C",
    "verdict": "mass ok, front not compared",
    "built": "1899-1900, altered 1914",
-   "builtSource": "city landmark record"
+   "builtSource": "city landmark record",
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "",
+    "storeys": "11",
+    "materials": "Steel frame with limestone facing"
+   }
   },
   "42": {
    "address": "246 Fifth Avenue (2 West 28th Street), SW corner of W 28th St",
@@ -144,7 +201,14 @@
    "confidence": "C",
    "verdict": "mass ok, front not compared",
    "built": "1889",
-   "builtSource": "city landmark record"
+   "builtSource": "city landmark record",
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1889",
+    "storeys": "6",
+    "materials": "Brick, terra cotta, and brownstone"
+   }
   },
   "44": {
    "address": "4 West 28th Street",
@@ -157,7 +221,14 @@
    "builtSource": "city landmark record",
    "open": [
     "1980s sign on the awning, script lettering, not legible with certainty."
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1885",
+    "storeys": "",
+    "materials": "Brick and brownstone"
+   }
   },
   "45": {
    "address": "6 West 28th Street",
@@ -170,7 +241,14 @@
    "builtSource": "city landmark record",
    "open": [
     "1980s sign: 'India Imports Inc.' (reading uncertain). A 2016 filing planned to raise the height from 54 ft to 65 ft."
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1855",
+    "storeys": "4",
+    "materials": "Brownstone"
+   }
   },
   "46": {
    "address": "8 West 28th Street",
@@ -183,7 +261,14 @@
    "builtSource": "city landmark record",
    "open": [
     "1980s sign: 'Y & H Merchandise Co.' (first letters uncertain)."
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1888",
+    "storeys": "4",
+    "materials": "Brick and brownstone"
+   }
   },
   "47": {
    "address": "10 West 28th Street",
@@ -196,7 +281,14 @@
    "builtSource": "city landmark record",
    "open": [
     "1980s signs: 'Fifth Ave. Photo Shop', 'Maroun Fashion' (partly read)."
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1856",
+    "storeys": "5",
+    "materials": "Brick"
+   }
   },
   "50#1": {
    "address": "1166-1172 Broadway (14-18 West 28th Street), SE corner of W 28th St",
@@ -210,13 +302,20 @@
    "bins": [
     "1080710"
    ],
-   "name": "Johnston Building"
+   "name": "Johnston Building",
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1902-03",
+    "storeys": "12",
+    "materials": "Limestone"
+   }
   },
   "50#2": {
    "address": "12 West 28th Street",
-   "storeys": 5,
+   "storeys": "4 (report); 5 (records)",
    "use": "floors above a shop",
-   "front": "Light limestone front with flat pilasters and a dark cornice; only its edge is seen.",
+   "front": "Limestone front of about 1912-17, three bays: a two-story shop front with splayed keystones and garlands, tall fluted Ionic pilasters above, dark metal windows.",
    "confidence": "C",
    "verdict": "mass ok, front not compared",
    "built": "mid-19th century, altered 1916-1917",
@@ -228,7 +327,14 @@
    "open": [
     "Seen only as a sliver at the right edge of the lot 47 photograph; bays, windows and base not visible. Storeys from the records.",
     "Footprint record 1080711 is taken to be No. 12 from its position beside No. 10."
-   ]
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "1916-17",
+    "storeys": "4",
+    "materials": "Limestone"
+   }
   },
   "50#3": {
    "address": "1164 Broadway",
@@ -236,16 +342,25 @@
    "use": "shops and floors above",
    "front": "White painted front with rows of small square windows and a vertical sign; seen only at an angle past its neighbors, the lower part hidden.",
    "confidence": "C",
-   "verdict": "mass ok, front not compared",
+   "verdict": "wrong front",
    "bins": [
     "1080713"
    ],
    "shows": "upper part, at an angle, in the lot 30 photograph",
    "open": [
-    "Seen only in the lot 30 and lot 28 photographs; the storey count cannot be taken from them.",
-    "A landmark record dates a brick building at 1164 Broadway to about 1985, the footprint record says 1903: whether the white front in the photograph is the 1974 building is not proven.",
-    "Footprint record 1080713 is taken to be this Broadway front from its position north of No. 1162."
-   ]
+    "The front of 1919: no picture found."
+   ],
+   "report": {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
+    "title": "Madison Square North Historic District, LP-2097 (2001)",
+    "date": "c. 1985",
+    "storeys": "4",
+    "materials": "Brick",
+    "after1974": true,
+    "note": "Describes the front or building made after 1974: do not build from it."
+   },
+   "why": "The white front in the 1980s photograph was put on about 1985; in 1974 the front of 1919 stood here, not seen yet.",
+   "changes": "1919: new front. About 1985: new front again, four stories (LP-2097)."
   }
  }
 }
