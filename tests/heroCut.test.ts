@@ -7,6 +7,8 @@ import { applyHeroCuts, cutMesh } from '../src/world/heroCut';
 import { heroCuts } from '../src/world/ExteriorHeroes';
 import { HERO_BUILDINGS, HERO_GROUPS, SHELL_HEIGHT } from '../src/world/exteriors/buildings';
 import { setTerrainData, heightAt } from '../src/shared/terrain';
+import { heroBaseY } from '../src/world/heroBase';
+import { splitMassing } from './massing';
 
 // Exteriors hero-block hook (oversight 9.4): the chunk worker cuts each hero's procedural shell, props, plugs and
 // detail out of the drawn chunk meshes, and hands the cut shell triangles back for physics.
@@ -17,7 +19,7 @@ const chunkAt = (x: number, z: number) => {
   const i = Math.floor(x / S), j = Math.floor(z / S), key = `${i}_${j}`;
   const data = readChunk(fs.readFileSync(`public/data/chunks/${key}.bin`).buffer as ArrayBuffer);
   const ox = (i + 0.5) * S, oz = (j + 0.5) * S;
-  return { data, ox, oz, mesh: () => buildChunk(data, S, (x2, z2) => heightAt(ox + x2, oz + z2), ox, { oz }) };
+  return { data, ox, oz, mesh: () => buildChunk(splitMassing(data, S), S, (x2, z2) => heightAt(ox + x2, oz + z2), ox, { oz }) };
 };
 const tris = (m: { index: Uint32Array }) => m.index.length / 3;
 
@@ -28,15 +30,26 @@ test('cutMesh drops only triangles with every corner inside a rect', () => {
   assert.deepEqual(r.removed, [0, 1, 2]);
 });
 
-for (const id of Object.keys(HERO_GROUPS)) test(`hero ${id}: its shell is cut from the drawn chunk and kept for physics; its base sits on the shell's ground`, () => {
-  const spec = HERO_BUILDINGS[HERO_GROUPS[id][0]], cut = heroCuts().find((c) => c.id === id)!;
-  const [x0, x1, z0, z1] = spec.bbox, { data, ox, oz, mesh } = chunkAt((x0 + x1) / 2, (z0 + z1) / 2);
+// a group is one building, a tower and its penthouse (a part with base), or a row of houses (exteriors' ROWS), whose houses can lie in
+// different chunks: each ground-level part is checked in the chunk that holds it
+const chunkOf = (gameId: number, [x0, x1, z0, z1]: number[]) => {
+  for (const x of [(x0 + x1) / 2, x0 - 5, x1 + 5, x0 - 30, x1 + 30]) for (const z of [(z0 + z1) / 2, z0 - 5, z1 + 5, z0 - 40, z1 + 40]) { try { const c = chunkAt(x, z); if (c.data.buildings.some((b) => b.id === gameId)) return c; } catch { /* no such chunk */ } }
+  return null;
+};
+const boxOf = (r: [number, number][]) => [Math.min(...r.map((p) => p[0])), Math.max(...r.map((p) => p[0])), Math.min(...r.map((p) => p[1])), Math.max(...r.map((p) => p[1]))];
+for (const [id, parts] of Object.entries(HERO_GROUPS)) for (const part of parts.filter((q, k) => !k || !HERO_BUILDINGS[q].base)) test(`hero ${part === id ? id : `${id}/${part}`}: its shell is cut from the drawn chunk and kept for physics; its base sits on the shell's ground`, () => {
+  const spec = HERO_BUILDINGS[part], cut = heroCuts().find((c) => c.id === id)!;
+  const at = chunkOf(spec.gameId, spec.seat ? boxOf(spec.seat) : spec.bbox); // (one face of a block-wide store: its record lies with the whole outline)
+  assert.ok(at, `game id ${spec.gameId} is in a chunk by its box`);
+  const { data, ox, oz, mesh } = at;
   const rec = data.buildings.find((b) => b.id === spec.gameId);
   assert.ok(rec, `game id ${spec.gameId} is in chunk ${data.i}_${data.j}`);
   const plain = mesh(), m = mesh();
   const r = applyHeroCuts(m, [cut], ox, oz);
   assert.deepEqual(r.heroes, [id]);
-  assert.ok(r.shell && tris(r.shell) >= (spec.collapse === 'faces' ? 2 * spec.faces.length : 20), `${id}: cut shell ${r.shell ? tris(r.shell) : 0} tris`); // 'faces': the street walls only, one quad each at least
+  // (a side of a building whose main group cuts the whole shell by its outline finds little left to cut)
+  const outlined = Object.entries(HERO_GROUPS).some(([o, ps]) => o !== id && ps.some((q) => HERO_BUILDINGS[q].cut && HERO_BUILDINGS[q].gameId === spec.gameId));
+  assert.ok(outlined || r.shell && tris(r.shell) >= (spec.collapse === 'faces' ? 2 * spec.faces.length : 20), `${id}: cut shell ${r.shell ? tris(r.shell) : 0} tris`); // 'faces': the street walls only, one quad each at least
   assert.equal(tris(plain.buildings) - tris(m.buildings), tris(r.shell!), 'every cut building triangle goes to physics');
   assert.equal(tris(m.buildingsLod1), tris(plain.buildingsLod1), 'the lod1 shell (the far LOD) is untouched');
   // nothing of the cut shell is left inside the rects (all three corners inside)
@@ -45,9 +58,9 @@ for (const id of Object.keys(HERO_GROUPS)) test(`hero ${id}: its shell is cut fr
   // base: the worker's mean ground over the hero footprint + kerb, against the shell's own mean ground under its ring
   // (meshBuilder: roof = mean ground + height) and exteriors' board rule (shell top - LiDAR height + 0.15)
   const ring = rec!.rings[0]; let g = 0; for (let k = 0; k < ring.length; k += 2) g += heightAt(ox + ring[k], oz + ring[k + 1]); g /= ring.length / 2;
-  const pts: [number, number][] = spec.roof ? [...spec.roof] : spec.faces.flatMap((f) => [f.a, f.b]);
-  const oy = pts.reduce((a, p) => a + heightAt(p[0], p[1]), 0) / pts.length + 0.15;
-  const board = g + rec!.height - SHELL_HEIGHT[id] + 0.15;
-  assert.ok(Math.abs(oy - (g + 0.15)) < 0.15, `${id}: base ${oy.toFixed(2)} vs shell ground ${(g + 0.15).toFixed(2)}`);
-  console.log(`# ${id}: cut ${tris(r.shell!)} shell tris; base ${oy.toFixed(2)} m, shell ground + kerb ${(g + 0.15).toFixed(2)}, board rule ${board.toFixed(2)} (rec height ${rec!.height.toFixed(1)}, LiDAR ${SHELL_HEIGHT[id]})`);
+  const oy = heroBaseY(spec); // the rule the worker builds by
+  const board = g + rec!.height - SHELL_HEIGHT[part] + 0.15;
+  const tol = spec.mass ? 0.6 : !spec.roof && spec.collapse === 'faces' ? 0.6 : 0.15; // a row front stands on the pavement along its own face; a deep lot on a slope has another mean; a landmark's block-wide outline likewise
+  assert.ok(Math.abs(oy - (g + 0.15)) < tol, `${id}: base ${oy.toFixed(2)} vs shell ground ${(g + 0.15).toFixed(2)}`);
+  console.log(`# ${id}: cut ${r.shell ? tris(r.shell) : 0} shell tris; base ${oy.toFixed(2)} m, shell ground + kerb ${(g + 0.15).toFixed(2)}, board rule ${board.toFixed(2)} (rec height ${rec!.height.toFixed(1)}, LiDAR ${SHELL_HEIGHT[part]})`);
 });

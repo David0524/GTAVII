@@ -279,7 +279,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
       lift: () => { el.classList.remove('on', 'card'); setTimeout(() => { if (!el.classList.contains('on')) el.innerHTML = ''; }, 900); },
       /** Hold the black until the cast has its meshes (host.castReady, engine's gate). Past a beat, a card comes up on the
        *  black: the day, the hour and the corner in the house type, a thin rule that fills as the cast arrives. No spinner. */
-      async hold(card: { day: string; hour: string; place: () => string }, also?: Promise<unknown>) {
+      async hold(card: { day: string; hour: string; place: () => string }, also?: Promise<unknown>, /** leave the card up: the opening's own wait follows (stay) */ keep = false) {
         // `also`: the opening's own cast detail; without it the first close-up in the game was a crowd-detail Teddy on Low
         let more = !also; void also?.then(() => { more = true; });
         const ready = () => { const q = host.castReady?.() ?? { ready: true }; return q.ready && !more ? { ...q, ready: false } : q; };
@@ -301,9 +301,17 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
         }
         if (!r.ready) console.warn(`castReady did not resolve in ${CEIL / 1000} s; the opening goes ahead`, r);
         else if (r.failed) console.warn('castReady: the cast failed to build; the opening goes ahead', r);
+        if (keep) return;
         bar.style.transform = `scaleX(${cardBar(1, true)})`;
         if (performance.now() - t0 > 700) await new Promise((res) => setTimeout(res, 350)); // the card was up: let the rule finish
         el.classList.remove('card');
+      },
+      /** the card stays, or comes, while the scene behind it gets its first pictures ready */
+      async stay(card: { day: string; hour: string; place: () => string }, busy: () => boolean) {
+        if (busy() && !el.classList.contains('card')) { el.innerHTML = `<div class="vl-card"><span class="vl-day">${esc(card.day)}</span><b class="vl-hour">${esc(card.hour)}</b><span class="vl-place">${esc(card.place())}</span><i class="vl-rule"><b></b><i></i></i></div>`; el.classList.add('card'); }
+        while (busy()) await new Promise((r) => setTimeout(r, 100));
+        if (!el.classList.contains('card')) return;
+        const bar = el.querySelector<HTMLElement>('.vl-rule i'); if (bar) bar.style.transform = `scaleX(${cardBar(1, true)})`; await new Promise((r) => setTimeout(r, 350)); el.classList.remove('card');
       },
     };
   })();
@@ -323,16 +331,18 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
       else { extras.cutscenesSeen.clear(); await host.newGame?.(); }
       const prep = c.kind === 'new' && hasCutscene('m01_opening') ? Promise.race([cinema.prepare('m01_opening'), new Promise((r) => setTimeout(r, 15_000))]) : undefined;
       // under the black, the cast streams in (engine's gate): the opening never plays to empty sidewalks
+      const opening = c.kind === 'new' && hasCutscene('m01_opening'); let card: Parameters<typeof veil.hold>[0];
       { const c = host.clock(), d = new Date(Date.parse(`${c.date}T00:00:00Z`)), l = host.location();
         const h = Math.floor(c.minutes / 60) % 24, m = Math.floor(c.minutes % 60);
-        await veil.hold({ day: d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }),
-          hour: `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'A.M.' : 'P.M.'}`, place: () => { const q = host.location(); return q.crossing || q.district || l.crossing || 'Manhattan'; } }, prep); }
+        card = { day: d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }),
+          hour: `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'A.M.' : 'P.M.'}`, place: () => { const q = host.location(); return q.crossing || q.district || l.crossing || 'Manhattan'; } }; await veil.hold(card, prep, opening); }
       savesTab.canSave = true;
       title!.close(); root.state = 'play';
       // New game opens on M1's scene, which blends straight into play on the spawn shot.
       if (c.kind === 'new' && hasCutscene('m01_opening')) {
         void root.playCutscene('m01_opening');
         const t0 = performance.now(); while (!cinema.playing && performance.now() - t0 < 25000) await new Promise((r) => setTimeout(r, 100));
+        await veil.stay(card, () => cinema.warming);
       }
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
       veil.lift();
@@ -348,6 +358,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
   // Desktop: Esc releases pointer lock before any key event reaches the page, so losing the lock in
   // play is the pause signal (standard PC behaviour).
   document.addEventListener('pointerlockchange', () => {
+    if (Modal.letGo) { Modal.letGo = false; return; }
     if (!document.pointerLockElement && root.state === 'play' && !hub.open && !Modal.current && input.activeDevice === 'kbm') root.show('map');
   });
   window.addEventListener('keydown', async (e) => {
