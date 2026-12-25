@@ -52,7 +52,7 @@ export function createAudio(o: { quality: QualityName; streets: unknown; sim: Si
     audio.setBusVolume('ui', s.get('volUi'));
   };
   void audio.whenReady().then(applyVolumes); // the card is heard before anything has loaded, at the player's own volume
-  settings.subscribe((_s, k) => { if ( && typeof k === 'string' && k.startsWith('vol')) applyVolumes(); });
+  settings.subscribe((_s, k) => { if (typeof k === 'string' && k.startsWith('vol')) applyVolumes(); });
 
   const prev = new THREE.Vector3(), fwd = new THREE.Vector3(), up = new THREE.Vector3();
   let first = true, suspended = false, clockT = 0;
