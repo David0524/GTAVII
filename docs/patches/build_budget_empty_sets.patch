@@ -1,0 +1,36 @@
+diff --git a/src/render/buildBudget.ts b/src/render/buildBudget.ts
+index 03b166d5d..85f59f78f 100644
+--- a/src/render/buildBudget.ts
++++ b/src/render/buildBudget.ts
+@@ -104,7 +104,9 @@ export function installBuildBudget(renderer: THREE.WebGPURenderer, on = true, no
+     P.isReady = function (ro) {
+       const ok = isReady.call(P, ro); if (ok && okNow.has(ro)) return true;
+       const who = active && (!view || ro.camera === view) ? wholeOf(ro.object) : null;
+-      if (!who) { if (ok && active) okNow.add(ro); return ok; }
++      // (what has nothing to draw yet does not count as drawn: the parts of a building set lie in the scene with an empty range while it is put
++      // together. Remembered here, they were never asked again once it was whole, `shown` stayed false, and the fronts came 600 frames late)
++      if (!who) { if (ok && active && (ro.object as Hooked).geometry?.drawRange?.count !== 0) okNow.add(ro); return ok; }
+       if (ok && !noted.has(ro)) { noted.add(ro); linked.add(r._nodes.getForRenderCacheKey(ro)); }
+       const st = stateOf(who, () => ok && known(who));
+       if (st.shown) { if (ok) okNow.add(ro); return ok; }
+diff --git a/tests/buildBudget.test.ts b/tests/buildBudget.test.ts
+index 78fa463dc..5d8712244 100644
+--- a/tests/buildBudget.test.ts
++++ b/tests/buildBudget.test.ts
+@@ -92,6 +92,16 @@ test('a building marked whole builds part by part, draws nothing until all have
+   for (let n = 0; n < 6; n++) { seen.length = 0; const was = b.shown(hero); b.frame(0, () => { for (const o of hero.children) (r._handleObjectFunction as (o: unknown) => void)(o); }); per.push(seen.length); if (was) assert.equal(seen.length, 4); }
+   assert.ok(per.every((n) => n === 0 || n === 4), per.join()); assert.equal(per[5], 4); assert.ok(b.shown(hero));
+ });
++test('a building set drawn with nothing in it while it is put together is still reported shown once whole', () => {
++  const f = fake(0), P = { isReady: () => true }, r = f.r as unknown as Record<string, unknown> & typeof f.r; r._pipelines = P;
++  r._objects = { get: (o: { name: string }) => Object.assign(o, { object: o }) as never };
++  const build = r._renderObjectDirect; r._renderObjectDirect = (o) => { build(o); (P.isReady as (o: unknown) => boolean)(o); }; r._handleObjectFunction = r._renderObjectDirect;
++  const b = installBuildBudget(r as unknown as THREE.WebGPURenderer, true, f.now), set = new THREE.Group(), parts = ['wall', 'glass'].map((n) => Object.assign(new THREE.Mesh(new THREE.BufferGeometry()), { name: n }));
++  const frame = () => b.frame(4, () => { for (const o of parts) (r._handleObjectFunction as (o: unknown) => void)(o); });
++  set.add(...parts); for (const m of parts) m.geometry.setDrawRange(0, 0); frame(); frame(); // (every part has been in the picture, empty)
++  set.userData.whole = true; for (const m of parts) m.geometry.setDrawRange(0, 30); let n = 0; while (!b.shown(set) && n < 600) { frame(); n++; }
++  assert.ok(n < 5, `reported after ${n} frames`);
++});
+ test('what is put off is served by nearness and size, people and cars first, not in drawing order', () => {
+   const f = fake(10), eye = new THREE.PerspectiveCamera(), b = installBuildBudget(f.r as unknown as THREE.WebGPURenderer, true, f.now, (o) => o.name === 'player', eye);
+   const at = (o: THREE.Object3D, x: number) => { o.position.x = x; o.updateMatrixWorld(true); return o; };
