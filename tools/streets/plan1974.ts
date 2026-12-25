@@ -76,9 +76,11 @@ export const PATCHES: Record<string, Patch> = {
   },
   // Herald Square before 2009: Broadway from W 35th past the park's west side over W 34th, across Sixth 30 m south of it, along the slanted house front to W 33rd.
   // Curbs and the park's south tip after the aerial of 1996 (SEEN there; GUESSED the same in 1974)
+  // Greeley Square's sidewalk on Sixth Avenue, where the bus stops; today's lawn runs to the curb there. GUESSED: 3 m; the fence and what stands by it step back
+  greeley: { streets: [], flat: [box(-319.6, -816, -315.8, -750)], back: [[box(-319.6, -816, -315.6, -762.3), 2.9, 0]] },
   herald: {
     moves: [[-341.3, -919.78, -366.5, -919.2]], // a street sign, to the northwest corner of W 34th
-    flat: [[[[-353.4, -951], [-340, -951], [-339.6, -922], [-347, -922]]], /* Greeley Square's sidewalk on Sixth Avenue, where the bus stops */ box(-319.6, -816, -315.8, -750)], back: [[box(-319.6, -816, -315.8, -762.3), 2.9, 0]], pave: [[[[-353.4, -951], [-340, -951], [-339, -918], [-352, -918]]]],
+    flat: [[[[-353.4, -951], [-340, -951], [-339.6, -922], [-347, -922]]]], pave: [[[[-353.4, -951], [-340, -951], [-339, -918], [-352, -918]]]],
     streets: [
       { n: 'Broadway', c: 'secondary', w: 15, o: 1, p: [-379.6, -993.5, -360.8, -950, -343.1, -909.5] },
       { n: 'Broadway', c: 'secondary', w: 15, o: 1, p: [-343.1, -909.5, -328.4, -879.4], bare: true }, { n: 'Broadway', c: 'secondary', w: 13, o: 1, p: [-328.4, -879.4, -320.4, -855, -309.5, -830.3], bare: true },
