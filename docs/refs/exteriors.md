@@ -196,7 +196,7 @@ Still wanted: a period view of W 28th St and of the fur blocks; modern close pho
 sooted glazed brick. The gates' gray and the iron's brown are design values so far, not matched to a photograph. The three setback towers are the
 kit's generic 1920s loft over measured steps; no photograph of the real ones has been looked at.
 
-### Herald Square, second round (December 1974 set)
+### Herald Square, second round
 
 | Subject | Source | License | Kind | Taken from it |
 |---|---|---|---|---|
