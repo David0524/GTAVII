@@ -54,3 +54,10 @@ test('a truck rolls up before the lens while he speaks: he is shown from elsewhe
   const go = () => c.update(0.1, 9, 'a', 'b', (w) => (w === 'a' ? s : l), ray, () => []); const first = go()!; for (let i = 0; i < 20; i++) assert.equal(go(), first, 'nothing in the way: it stands');
   truck = { x: (first.eye.x + s.x) / 2, z: (first.eye.z + s.z) / 2 }; let next = first; for (let i = 0; i < 12; i++) next = go()!; assert.notEqual(next, first); const dx = s.x - next.eye.x, dz = s.z - next.eye.z, L = Math.hypot(dx, dz); assert.equal(ray(next.eye.x, 0, next.eye.z, dx / L, 0, dz / L, L - 0.35), null);
 });
+
+test('she stands right at the chair of the one who speaks: in the picture with her head, or not in it (M23, Tina)', () => {
+  const sit: Talker = { x: 0, y: 0, z: 0, head: 1.1, yaw: 0 };
+  for (const d of [0.5, 0.7, 1, 1.5]) for (const side of [1, -1] as const) { const l: Talker = { x: 0, y: 0, z: d, head: 1.65 }, q = talkShot(open, sit, l, side)!; assert.ok(q, `${d}`);
+    const W = Math.hypot(l.x - q.eye.x, l.z - q.eye.z), S = Math.hypot(q.at.x - q.eye.x, q.at.z - q.eye.z), up = Math.atan2(1.75 - q.eye.y, W) - Math.atan2(q.at.y - q.eye.y, S), off = Math.abs(Math.atan2(Math.sin(Math.atan2(l.x - q.eye.x, l.z - q.eye.z) - Math.atan2(q.at.x - q.eye.x, q.at.z - q.eye.z)), Math.cos(Math.atan2(l.x - q.eye.x, l.z - q.eye.z) - Math.atan2(q.at.x - q.eye.x, q.at.z - q.eye.z))));
+    assert.ok(up < q.fov * Math.PI / 360 + 0.03 || off > 0.6, `${d} m, side ${side}: her head is ${(up * 57.3).toFixed(0)} deg over the middle, ${(off * 57.3).toFixed(0)} aside`); }
+});
