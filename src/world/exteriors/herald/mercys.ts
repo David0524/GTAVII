@@ -27,7 +27,7 @@ const FOOT = -1.4, SET_BACK = -1.55; // walls run down past the lowest sidewalk 
 const RING: P2[] = [[-572.99, -983.54], [-540.1, -983.46], [-506, -983.36], [-457.65, -983.24], [-420.74, -983.14], [-397.67, -984], [-391.92, -983.66], [-381.14, -955.9], [-372.27, -933.09], [-385.01, -929.07], [-384.77, -923.15], [-409.69, -923.22], [-483.65, -923.41], [-531.23, -923.54], [-588.88, -923.69], [-590.7, -926.18], [-590.73, -977.13]];
 /** reflectance multipliers on the shared sets (materials.ts): red marble, soot-grey stone, cream stone of the arcade, bronze, landlord's grey paint */
 export const MARBLE: V3 = [0.72, 0.36, 0.42], GREY: V3 = [0.8, 0.8, 0.81], CREAM: V3 = [0.86, 0.84, 0.8], BRONZE: V3 = [0.09, 0.066, 0.04], GILT: V3 = [0.42, 0.31, 0.13], WORN: V3 = [0.185, 0.135, 0.085], JOINT: V3 = [0.055, 0.04, 0.036], GREEN: V3 = [0.055, 0.075, 0.06], RED: V3 = [0.42, 0.025, 0.02];
-const TINT: BuildingSpec['tint'] = { limestone: GREY, limestone_smooth: CREAM, brick: [0.9, 0.86, 0.86], brick_paint: [2.6, 2.4, 3.1], stone: [1.05, 1.1, 1.2] };
+const TINT: BuildingSpec['tint'] = { paint: [0.05, 0.066, 0.056] /* the newer parts' window metal */, limestone: GREY, limestone_smooth: CREAM, brick: [0.9, 0.86, 0.86], brick_paint: [3.3, 3.05, 3.7], stone: [1.05, 1.1, 1.2] };
 
 let T: FacadeTools, K: Kit, L: Lod, seedN = 0;
 export const rnd = () => { seedN = (Math.imul(seedN ^ (seedN >>> 15), 0x2c1b3c6d) + 0x9e3779b9) >>> 0; return ((seedN ^ (seedN >>> 13)) >>> 0) / 4294967296; };
@@ -353,17 +353,57 @@ function back35(k: Kit, oy: number, lod: Lod, t: FacadeTools, q: [P2, P2], o: { 
   paint(null, 0.9); if (o.crown) { band('limestone_smooth', len, Y.entab, Y.balustrade, 0.8); k.box('limestone_smooth', 0, len, Y.balustrade, Y.rail, -0.35, 0.05, ['bottom']); } else { k.box('limestone_smooth', 0, len, o.top - 0.3, o.top, -0.4, 0.12, ['bottom']); }
 }
 const WEST = [16.9, 21.8, 26.7, 31.5, 36.4, 41.3, 46.2, 51.1, 55.9, 60.4];
-/** the 1920s fronts: grey stone to the fourth floor, red brick to the thirteenth, flat piers, no cornice to speak of */
-function west(k: Kit, oy: number, lod: Lod, t: FacadeTools, q: [P2, P2], entrances: number[], seed: number) {
-  begin(k, lod, t, seed); const { fr, L: len } = t.frameFor(q[0], q[1], oy); k.f = fr; const small = len < 6, e = small ? 0.3 : 1.2, bays = spread(e, len - e, 5.85);
-  if (small) { paint([0.62, 0.62, 0.64], 0.9); k.wall('limestone_smooth', 0, len, FOOT, Y.brick); paint(null, 0.92); k.wall('brick', 0, len, Y.brick, 60.4); }
-  else {
-    showWindows(fr, len, bays, new Map(entrances.map((i) => [i, 'plain'])), [0.62, 0.62, 0.64]);
-    for (const [y0, y1] of [[Y.second, Y.third], [Y.third, Y.cornice1]]) { paint([0.66, 0.66, 0.68], 0.95); storey('limestone_smooth', len, y0, y1, bays.map((b) => ({ c: mid(b), w: (b[1] - b[0]) * 0.68, n: 3, y0: y0 + 0.7, y1: y1 - 0.7 })), 0.3, { mull: 'sash', sill: null }); }
-    WEST.slice(0, -1).forEach((y0, i) => { paint(null, 0.94); storey('brick', len, y0, WEST[i + 1], bays.map((b) => ({ c: mid(b), w: (b[1] - b[0]) * 0.66, n: 3, y0: y0 + 0.95, y1: WEST[i + 1] - 0.75 })), 0.24, { mull: 'sash', sill: 'limestone_smooth' }); });
-    for (const s of [e, ...bays.map((b) => b[1])]) { paint(null, 0.97); k.box('brick', s - 0.45, s + 0.45, Y.brick, 60.4, 0, 0.14, ['back', 'bottom', 'top']); if (lod < 2) { k.rgb = [0.7, 1, (s * 0.31) % 1]; k.uvMap = (x, y) => [x - s + 0.5, (60.4 - y) / 16]; k.wall('streak', s - 0.44, s + 0.44, 44.4, 60.4, 0.146); k.rgb = null; k.uvMap = null; } }
+/** The store's two newer parts, after photographs: L. Knight's color view up Seventh, 1977; the city's tax photograph of block 810 lot 1, 1983 to 1988; the National Register's photo 5,
+ *  1977 (W 34th); the library's view of the whole new building, 1931 (docs/refs/exteriors.md). 1931, all of Seventh and the first four bays of W 34th: light gray stone from the sidewalk up,
+ *  giant piers, two strips of windows a bay with dark green metal between the floors, ledges at the fourth and tenth floors. 1924, from there to the store of 1902: a pale stone base with three
+ *  great bays over the entrances, dark red brick above */
+const ASHLAR: V3 = [0.86, 0.87, 0.92], PIERS: V3 = [0.92, 0.93, 0.98], METALGREEN: V3 = [0.032, 0.048, 0.04], LSM: MatKey = 'limestone_smooth';
+/** window strips running past several floors: one tall opening each, the floors' panes in it, dark metal between them */
+function strips(from: number, to: number, y0: number, floors: number[], cs: number[], w: number, n: number, depth: number, mull: MatKey, stone: V3) {
+  const top = floors[floors.length - 1], a = floors[0] + 0.5, b = top - 0.55; paint(stone, 0.96); T.wallWithHoles(K, LSM, from, to, y0, top, L === 2 ? [] : cs.map((c) => ({ s0: c - w / 2, s1: c + w / 2, y0: a, y1: b, arch: false })), 0);
+  for (const c of cs) {
+    if (L < 2) { const s0 = c - w / 2, s1 = c + w / 2; paint(stone, 0.7); K.poly(LSM, [[s0, a, -depth], [s0, a, 0], [s1, a, 0], [s1, a, -depth]], [0, 1, 0]); K.poly(LSM, [[s0, b, 0], [s0, b, -depth], [s1, b, -depth], [s1, b, 0]], [0, -1, 0], 0.35); }
+    for (let f = 0; f + 1 < floors.length; f++) {
+      const g0 = f ? floors[f] + 0.42 : a, g1 = f + 2 < floors.length ? floors[f + 1] - 0.62 : b, d = L === 2 ? 0.012 : -depth; paint(stone, 0.9); dress({ c, w, n, y0: g0, y1: g1 }, LSM, depth, { mull, sill: null, lit: 0.2, blinds: 0.25, noFoot: true, noHead: true });
+      if (g1 < b) { const h1 = floors[f + 1] + 0.42; paint(METALGREEN, 0.9); K.wall('paint', c - w / 2, c + w / 2, g1 - 0.08, h1 + 0.24, d + 0.03); if (L < 2) { paint(stone, 0.7); for (const e of [-1, 1]) { const s = c + (e * w) / 2, q: V3[] = [[s, g1, 0], [s, g1, -depth], [s, h1, -depth], [s, h1, 0]]; K.poly(LSM, e < 0 ? q : [...q].reverse(), [-e, 0, 0], 0.6); } paint([0.055, 0.075, 0.062], 1); const pw = w / n; for (let i = 0; i < n; i++) K.wall('paint', c - w / 2 + i * pw + 0.16, c - w / 2 + (i + 1) * pw - 0.16, g1 + 0.25, h1 - 0.25, d + 0.036); } }
+    }
   }
-  paint([0.66, 0.66, 0.68], 0.95); band('limestone_smooth', len, Y.cornice1, Y.brick, 0.45); band('limestone_smooth', len, 59.9, 60.8, 0.4); k.box('limestone_smooth', 0, len, 60.8, 61.5, -0.35, 0.05, ['bottom']); paint(null, 1);
+}
+const singles = (from: number, to: number, ys: number[], w: number, m: MatKey, c: V3 | null, sill: MatKey | null = null, top = 0.9) => { for (let i = 0; i + 1 < ys.length; i++) { paint(c, 0.95); storey(m, to, ys[i], ys[i + 1], [{ c: (from + to) / 2, w, n: 1, y0: ys[i] + 1.1, y1: ys[i + 1] - top }], 0.24, { sill, lit: 0.2 }, 0, from); } };
+/** a stretch of the 1931 front: `ends` the plain strips either side, `n` great bays between */
+function front1931(from: number, to: number, ends: [number, number], n: number) {
+  const A = from + ends[0], B = to - ends[1], b = (B - A) / n, bays = Array.from({ length: n }, (_, i) => A + (i + 0.5) * b), cs = bays.flatMap((c) => [c - b * 0.215, c + b * 0.215]), w = b * 0.355;
+  const base = [Y.second, 10.2, 13.4], shaft = WEST.slice(0, 7), upper = [46.9, 51.1, 55.6];
+  strips(A, B, Y.second, base, cs, w, 2, 0.45, LSM, ASHLAR); paint(ASHLAR, 0.92); storey(LSM, B, 13.4, Y.cornice1, cs.map((c) => ({ c, w, n: 2, y0: 14.0, y1: 15.7 })), 0.6, { sill: null, mull: LSM }, 0, A);
+  strips(A, B, Y.brick, shaft, cs, w, 2, 0.4, 'paint', ASHLAR); paint(ASHLAR, 0.95); K.wall(LSM, A, B, 46.2, 46.9); strips(A, B, 46.9, upper, cs, w, 2, 0.4, 'paint', ASHLAR);
+  paint(ASHLAR, 0.97); storey(LSM, B, 55.6, 60.4, bays.flatMap((c) => [-0.3, -0.12, 0.12, 0.3].map((q) => ({ c: c + q * b, w: 0.8, n: 1, y0: 57.4, y1: 59.1 }))), 0.25, { sill: null }, 0, A);
+  for (const [a, z] of [[from, A], [B, to]]) if (z - a > 0.05) { singles(a, z, [Y.second, 10.2, 13.4, Y.cornice1], 1.1, LSM, ASHLAR); singles(a, z, [...WEST], 1.1, LSM, ASHLAR); }
+  if (L < 2) {
+    const post = (s: number, hw: number, y0: number, y1: number, p: number) => { paint(PIERS, 1); K.box(LSM, s - hw, s + hw, y0, y1, 0, p, ['back', 'bottom', 'top'], 1, 0.8); }; for (let i = 0; i <= n; i++) { const s = A + i * b; post(s, b * 0.075, Y.second, Y.cornice1, 0.28); post(s, b * 0.06, Y.brick, 56.2, 0.2); }
+    for (const c of bays) { post(c, 0.16, Y.second, 13.4, 0.1); post(c, 0.17, Y.brick, 55.6, 0.12); K.lathe(LSM, [c, 13.85, 0.02], [0, 0, 1], [[0, 0.2], [0.2, 0.2], [0.42, 0.06], [0.46, 0]], L ? 10 : 18, [false, false]); } // the carved scroll over the bay's middle
+    for (const s of [...bays.map((c) => c - b / 2), B]) { K.rgb = [0.5 + rnd() * 0.3, 1, rnd()]; K.uvMap = (x, y) => [x - s + 0.5, (55.4 - y) / 14]; K.wall('streak', s - b * 0.06, s + b * 0.06, 41.4, 55.4, 0.206); K.rgb = null; K.uvMap = null; }
+    paint(PIERS, 1); for (let s = from + 0.4; s < to; s += L ? 1.6 : 0.8) K.box(LSM, s - 0.2, s + 0.2, 55.65, 56.2, 0, 0.3, ['back', 'bottom'], 1, 0.6); // the carved edge
+    K.box(LSM, from, to, 46.35, 46.75, 0, 0.3, ['back'], 1, 0.4); K.box(LSM, from, to, 56.2, 56.45, 0, 0.36, ['back'], 1, 0.4);
+  }
+}
+/** a stretch of the 1924 front on W 34th: from the west a bay, a slit strip, the three great bays, the plain end */
+const B24 = [38, 42, 72];
+function front1924(from: number, to: number) {
+  const [a, b, c] = B24, great = [0, 1, 2].map((i) => b + ((i + 0.5) * (c - b)) / 3), tall = (cs: number[], w: number, x0: number, x1: number) => { strips(x0, x1, Y.second, [Y.second, 10.0, 13.1], cs, w, 3, 0.5, LSM, CREAM); paint(CREAM, 0.95); storey(LSM, x1, 13.1, Y.cornice1, cs.map((s) => ({ c: s, w: w * 1.02, n: 4, y0: 13.75, y1: 15.6 })), 0.5, { sill: null, mull: LSM }, 0, x0); };
+  tall([(from + a) / 2], 4.6, from, a); singles(a, b, [Y.second, 9.9, 13.0, Y.cornice1], 0.6, LSM, CREAM); tall(great, 6.4, b, c);
+  paint(CREAM, 0.95); storey(LSM, to, Y.second, Y.cornice1, [], 0.2, {}, 0, c); if (L < 2) for (const [y0, y1] of [[7.6, 9.5], [11.2, 13.9]]) { const s = c + 7.4; paint([0.03, 0.03, 0.032], 1); K.wall('paint', s - 0.75, s + 0.75, y0, y1, 0.01); paint([0.2, 0.2, 0.2], 1); for (let q = -3; q < 6; q++) for (const e of [-1, 1]) { const u0 = Math.max(0, -q * 0.4), u1 = Math.min(1.5, y1 - y0 - q * 0.4); if (u1 - u0 > 0.1 && !L) K.bar('paint', [s - e * 0.75 + e * u0, y0 + q * 0.4 + u0, 0.02], [s - e * 0.75 + e * u1, y0 + q * 0.4 + u1, 0.02], 0.02); } } // two windows behind diamond grilles
+  if (L < 2) { paint([0.93, 0.91, 0.87], 1); for (let i = 0; i <= 3; i++) K.box(LSM, b + i * 10 - 0.75, b + i * 10 + 0.75, Y.second, Y.cornice1, 0, 0.3, ['back', 'bottom', 'top'], 1, 0.8); for (const s of great) for (const q of [-1.1, 1.1]) K.lathe(LSM, [s + q, 13.35, 0], [0, 0, 1], [[0.24, 0], [0.24, 0.06], [0.1, 0.1], [0, 0.07]], L ? 8 : 14, [false, false]); }
+  for (let i = 0; i + 1 < WEST.length; i++) { const y0 = WEST[i], y1 = WEST[i + 1]; paint([0.62, 0.6, 0.62], 0.94); storey('brick', to, y0, y1, [...[(from + a) / 2].map((s) => ({ c: s, w: 4.2, n: 3, y0: y0 + 0.95, y1: y1 - 0.75 })), { c: (a + b) / 2, w: 0.8, n: 1, y0: y0 + 1.3, y1: y1 - 1.1 }, ...great.map((s) => ({ c: s, w: 6.0, n: 4, y0: y0 + 0.95, y1: y1 - 0.75 })), { c: c + 3.4, w: 3.2, n: 2, y0: y0 + 0.95, y1: y1 - 0.75 }, { c: c + 8, w: 0.9, n: 1, y0: y0 + 1.3, y1: y1 - 1.1 }], 0.3, { mull: 'paint', sill: LSM }, 0, from); }
+  if (L < 2) { paint([0.6, 0.58, 0.6], 1); for (const s of [from + 0.5, a, b, b + 10, b + 20, c, to - 0.5]) K.box('brick', s - 0.45, s + 0.45, Y.brick, 60.4, 0, 0.16, ['back', 'bottom', 'top']); }
+}
+function west(k: Kit, oy: number, lod: Lod, t: FacadeTools, q: [P2, P2], seed: number) {
+  begin(k, lod, t, seed); const { fr, L: len } = t.frameFor(q[0], q[1], oy); k.f = fr; const on34 = len > 70, small = len < 6, cut = on34 ? 31 : len;
+  if (small) { paint(ASHLAR, 0.93); k.wall(LSM, 0, len, FOOT, 60.4); }
+  else {
+    const ends: [number, number] = on34 ? [4.2, 4] : [4.6, 4.6], n = on34 ? 4 : 7, b = (cut - ends[0] - ends[1]) / n, own = Array.from({ length: n }, (_, i): P2 => [ends[0] + i * b, ends[0] + (i + 1) * b]), older: P2[] = on34 ? [[32.2, 37.4], [43.5, 50.5], [53.5, 60.5], [63.5, 70.5]] : [];
+    showWindows(fr, len, [...own, ...older], new Map(on34 ? [[4, 'plain'], [5, 'arch'], [6, 'arch'], [7, 'arch']] : [[3, 'plain']]), ASHLAR); front1931(0, cut, ends, n); if (on34) front1924(cut, len);
+  }
+  paint(ASHLAR, 0.95); k.col = ASHLAR; band(LSM, len, Y.cornice1, Y.brick, 0.45); paint(ASHLAR, 0.95); band(LSM, len, 59.9, 60.8, 0.4); k.box(LSM, 0, len, 60.8, 61.5, -0.35, 0.05, ['bottom']); paint(null, 1);
 }
 /** the steps above the 13th floor, grey paint over brick. [x0, x1, z0, z1, from, to] as the survey measured them */
 export const STEPS: [number, number, number, number, number, number][] = [[-589, -561, -976, -924, 60.8, 68.6], [-587, -506, -975, -926.5, 60.8, 77.0], [-585, -506, -973, -928, 77.0, 88.8], [-553, -506, -966, -932, 88.8, 94.0], [-579, -548, -974, -957, 88.8, 97.6]];
@@ -459,8 +499,8 @@ export const MERCYS: Record<string, BuildingSpec> = Object.fromEntries([
   part('mercys_bway', [PB], broadway),
   part('mercys_corner', [PCH, PRET], chamfer),
   part('mercys_34e', [P34E], east34),
-  part('mercys_34w', [P34W, P7C], (k, oy, lod, t) => { west(k, oy, lod, t, P34W, [3, 10], 341); west(k, oy, lod, t, P7C, [], 342); }, 1948, 46.1, 61.5),
-  part('mercys_7th', [P7], (k, oy, lod, t) => west(k, oy, lod, t, P7, [2, 6], 701), 1948, 46.1, 61.5),
+  part('mercys_34w', [P34W, P7C], (k, oy, lod, t) => { west(k, oy, lod, t, P34W, 341); west(k, oy, lod, t, P7C, 342); }, 1948, 46.1, 61.5),
+  part('mercys_7th', [P7], (k, oy, lod, t) => west(k, oy, lod, t, P7, 701), 1948, 46.1, 61.5),
   part('mercys_35e', PN, (k, oy, lod, t) => PN.forEach((q, i) => back35(k, oy, lod, t, q, { top: Y.rail, floors: E35, seed: 351 + i, crown: true }))),
   part('mercys_35w', [P35W, ...PNOTCH], (k, oy, lod, t) => [P35W, ...PNOTCH].forEach((q, i) => back35(k, oy, lod, t, q, { top: 61.5, floors: [Y.third, ...WEST.slice(0, -1), 61.4], seed: 361 + i, crown: false })), 1948, 46.1, 61.5),
   { ...part('mercys_steps', stepFaces, (k, oy, lod, t, p) => (p === 'distant' ? stepsFar(k, oy, t) : steps(k, oy, lod === 1 ? 2 : lod, t)) /* 60 m up and more: the far version is enough at High */, 1948, 0.12), ownFar: true },
