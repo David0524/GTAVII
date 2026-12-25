@@ -102,7 +102,7 @@ export function headPoolTexture(): THREE.DataTexture {
     const x = u * 5.5, z = v * 16 + 0.6; // metres from a point just behind the bumper
     // US low beam: the pattern leans to the kerb (right, +x: the car faces -z) and reaches
     // further on that side, so the cone axis skews ~4 deg right and the right half is longer
-    const xs = x - z * 0.07, kerb = x > 0 ? 0.82 : 1;
+    const xs = x - z * 0.07, kerb = 1 - 0.18 * sstep(-1.6, 1.6, x); // (a step at the middle drew a straight line up the road)
     const r = Math.hypot(xs * 1.6, z * kerb); // a little narrower than round
     // the spill opens from the car's own width, a point 2.6 m behind the bumper, and starts at its feet: from a point
     // at the bumper it lit nothing for the first 4 m, and a car at the curb seemed to throw no light
