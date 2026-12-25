@@ -202,14 +202,20 @@
   "built": "not known",
   "demolished": null,
   "heightM": null,
-  "storeys": "about 3",
+  "storeys": 4,
   "footprint": null,
-  "use": "Store",
+  "use": "Shops, floors above",
   "front": {
-   "both": "In the 1980s the corner was being rebuilt: only a three-story steel frame stood there."
+   "both": "In the 1980s only a three-story steel frame of a new building stood there.",
+   "corner, 1979": "Four stories, red-painted brick, flat top with a dark cornice. Small single windows in even rows on both streets, about five to a floor on Eighth, a wider shop-like window on the second floor. At the corner a yellow painted strip two floors high with lettering. Shops round the corner: green-white and dark sign bands. On the roof large advertising boards on steel legs, one facing Eighth, two or three facing W 34th."
   },
   "sides": null,
-  "shops1974": [],
+  "shops1974": [
+   {
+    "what": "Small shops round the corner; which ones is not readable",
+    "year": "May 1979 photo"
+   }
+  ],
   "changes": "",
   "photos": [
    {
@@ -219,15 +225,23 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.flickr.com/photos/m-joedicke/5790956518",
+    "archive": "Flickr, PETERSHAGEN",
+    "callNumber": "5790956518",
+    "date": "May 1979",
+    "shows": "Looking EAST along W 34th over Eighth Avenue in rain, color: the New Yorker at the left, the red corner house, One Penn Plaza at the right",
+    "rights": "CC BY-NC-SA 2.0; study only"
    }
   ],
   "records": [],
-  "confidence": "E",
+  "confidence": "A",
   "openQuestions": [
-   "What stood here in 1974: look for a photo from the New Yorker side"
+   "Shop names. That the house of 1979 stood in 1974 follows from its age; the roof boards changed often."
   ],
   "verdict": "wrong building",
-  "verdictWhy": "The game has an 11-story limestone building here, a stand-in from an empty lot in today's data. The frame in the photo is low, and its low neighbors were older stores.",
+  "verdictWhy": "The game has an 11-story limestone building here, a stand-in from an empty lot in today's data. The frame in the photo is low, and its low neighbors were older stores. Found 2026-12-25: a color photo of May 1979 shows the old corner house, four low stories.",
   "grade": 1,
   "visibility": 0.069
  },

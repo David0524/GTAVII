@@ -180,10 +180,17 @@
   "footprint": null,
   "use": "Shops with two floors of business rooms",
   "front": {
-   "eighthAvenue": "White glazed terracotta front: four wide windows a floor between flat pilasters, carved ornament, a heavy cornice and parapet; shops and signs below."
+   "eighthAvenue": "White glazed terracotta front: four wide windows a floor between flat pilasters, carved ornament, a heavy cornice and parapet; shops and signs below.",
+   "eighthAvenue, 1977": "Three stories. Cream glazed terracotta gone gray-yellow, laid in blocks. On Eighth one bay, one very wide window of several lights on each upper floor; on W 41st about six bays of paired windows between flat piers. A panel with a small garland under each window, a fringe-like molding under the deep cornice, a pale parapet above it. FOR SALE OR LEASE boards in the second-floor windows.",
+   "signs": "Two upright dark signs LIQUOR in red neon, one at the corner, one at the far end of W 41st. Over the bar at the corner a dark band: a red neon script word and BAR in large green neon outline letters. By night in 1975 the bar signs, the window beer signs and a bare bright light over the lunch window are the only light."
   },
   "sides": null,
-  "shops1974": [],
+  "shops1974": [
+   {
+    "what": "Corner bar with lunch window, liquor store",
+    "year": "1975 and about 1977 photos"
+   }
+  ],
   "changes": "",
   "photos": [
    {
@@ -193,16 +200,31 @@
     "date": "1983-88",
     "shows": "Corner",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.flickr.com/photos/117199927@N03/44661890450",
+    "archive": "Flickr, Jack Falat",
+    "callNumber": "44661890450",
+    "date": "about 1977 (page)",
+    "shows": "Corner of Eighth and W 41st in color, from the bus terminal",
+    "rights": "all rights reserved; study only"
+   },
+   {
+    "link": "https://www.flickr.com/photos/117199927@N03/46724682864",
+    "archive": "Flickr, Jack Falat",
+    "callNumber": "46724682864",
+    "date": "1975 (title)",
+    "shows": "The same corner at night: which signs were lit and how",
+    "rights": "all rights reserved; study only"
    }
   ],
   "records": [],
-  "confidence": "C",
+  "confidence": "A",
   "openQuestions": [],
   "verdict": "wrong building",
   "verdictWhy": "Real: a 3-floor white terracotta block. The game's 7-floor buff loft covers this corner.",
   "grade": 1,
-  "visibility": 0.152,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "visibility": 0.152
  },
  {
   "lot": {
@@ -683,10 +705,23 @@
   "footprint": null,
   "use": "Stores below, flats above",
   "front": {
-   "eighthAvenue": "Two or three old dark brick houses under one cornice line, fire escape on one; the second floor behind yellow and white sign boards, clothing shops below."
+   "eighthAvenue": "Two or three old dark brick houses under one cornice line, fire escape on one; the second floor behind yellow and white sign boards, clothing shops below.",
+   "house next to the corner, 1977": "Red brick, four stories, fire escape in dark iron over the southern bays, single windows; a tall yellow board of a business school on the roof and a thin yellow upright sign at its northern edge. At the street BAR in red neon twice, on dark boards.",
+   "634, 1973": "Bar with a dark sign the full width, large neon letters edged in white; front of ribbed metal, glass door, a food window with a counter to the sidewalk and neon script HOT PLATES SANDWICHES, beer signs in the glass. Beside it a narrow door with the number 634. Second floor: pale stucco, all windows filled with white boards and black lettering (a photo studio for models), an air conditioner over the door.",
+   "next house south, 1973": "Clothing shop with a white and dark sign band (suit prices in figures a meter high), show windows that step back into an entrance, name set in the sidewalk; second floor all painted signs, a clock on a bracket.",
+   "sidewalk": "Gum spots everywhere, a row of steel gratings along the curb."
   },
   "sides": null,
-  "shops1974": [],
+  "shops1974": [
+   {
+    "what": "Bar and lunch counter; model studio upstairs; men's clothing shop",
+    "year": "1973 photo"
+   },
+   {
+    "what": "Second bar next to the corner",
+    "year": "1975 and about 1977 photos"
+   }
+  ],
   "changes": null,
   "photos": [
    {
@@ -696,15 +731,40 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.flickr.com/photos/117199927@N03/29386162733",
+    "archive": "Flickr, Jack Falat",
+    "callNumber": "29386162733",
+    "date": "1973 (page)",
+    "shows": "634 Eighth from above, across from the bus terminal: bar and clothing shop, sharp",
+    "rights": "all rights reserved; study only"
+   },
+   {
+    "link": "https://www.flickr.com/photos/117199927@N03/44661890450",
+    "archive": "Flickr, Jack Falat",
+    "callNumber": "44661890450",
+    "date": "about 1977 (page)",
+    "shows": "Corner of Eighth and W 41st in color, from the bus terminal",
+    "rights": "all rights reserved; study only"
+   },
+   {
+    "link": "https://www.flickr.com/photos/117199927@N03/46724682864",
+    "archive": "Flickr, Jack Falat",
+    "callNumber": "46724682864",
+    "date": "1975 (title)",
+    "shows": "The same corner at night: which signs were lit and how",
+    "rights": "all rights reserved; study only"
    }
   ],
   "records": [],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "A",
+  "openQuestions": [
+   "Exact number of the red brick house between the corner and 634."
+  ],
   "verdict": "wrong building",
   "verdictWhy": "The map has one building of 29.2 m across the whole avenue front of the block.",
   "grade": 1,
-  "visibility": 0.152,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "visibility": 0.152
  }
 ]

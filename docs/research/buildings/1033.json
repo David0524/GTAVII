@@ -133,19 +133,25 @@
     "date": "1983-88",
     "shows": "The front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.flickr.com/photos/117199927@N03/54684495112",
+    "archive": "Flickr, Jack Falat",
+    "callNumber": "54684495112",
+    "date": "title 1978, page says about 1975",
+    "shows": "319 W 42nd in color from the bus terminal, with the parking lot beside it",
+    "rights": "all rights reserved; study only"
    }
   ],
   "records": [],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "Whether the lot was already cleared in summer 1974: the photo is from the 1980s",
-   "What stood here in summer 1974"
+   "Open lot by 1975 to 1978; summer 1974 not proven."
   ],
   "verdict": "wrong building",
   "verdictWhy": "The map has stand-ins of 29 m (and 15 m behind) here. Every picture we have shows a car park, from the 1980s.",
   "grade": 1,
-  "visibility": 0.009,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "visibility": 0.009
  },
  {
   "lot": {
@@ -163,10 +169,16 @@
   "footprint": null,
   "use": "Tenement over shops",
   "front": {
-   "all": "Brick tenement over a shop, fire escape; part of the bays painted pale blue in the 1980s. Flat cornice."
+   "all": "Brick tenement over a shop, fire escape; part of the bays painted pale blue in the 1980s. Flat cornice.",
+   "1975 to 1978": "The brick front was painted in three upright stripes the full height: RED at the west, WHITE in the middle, BLUE at the east, with a white fire escape on the white part. Shop: a pale blue board with a painted flag and eagle and yellow lettering, goods hung outside."
   },
   "sides": null,
-  "shops1974": [],
+  "shops1974": [
+   {
+    "what": "Army and navy surplus shop",
+    "year": "1975 to 1978 photo"
+   }
+  ],
   "changes": "1980s signs: supply company (327), restaurant (325), others not legible.",
   "photos": [
    {
@@ -176,16 +188,25 @@
     "date": "1983-88",
     "shows": "The front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.flickr.com/photos/117199927@N03/54684495112",
+    "archive": "Flickr, Jack Falat",
+    "callNumber": "54684495112",
+    "date": "title 1978, page says about 1975",
+    "shows": "319 W 42nd in color from the bus terminal, with the parking lot beside it",
+    "rights": "all rights reserved; study only"
    }
   ],
   "records": [],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "A",
+  "openQuestions": [
+   "Whether the stripes were there in summer 1974: they fit the years around 1976; paint plain brick if in doubt."
+  ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 17.5 m here, without a front of its own yet. The photo shows 5 stories, which fits.",
   "grade": null,
   "visibility": null,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
   "builtOrAltered1974to1985": {
    "altered": "1985"
   }
@@ -743,10 +764,16 @@
   "footprint": null,
   "use": "Tenement over a shop",
   "front": {
-   "all": "Cream painted house, windows in even bays, second floor with a wide glazed band over a deli."
+   "all": "Cream painted house, windows in even bays, second floor with a wide glazed band over a deli.",
+   "about 1975": "Plain unpainted-looking brick (black and white photo), three single windows a floor with stone lintels. Second floor one wide pale frame with a three-part window, dark sign with white letters above it (photo studio). Shop: dark painted sign with white letters, narrow second line, glass front with goods and lettering in the panes, folding gate at the neighbor's."
   },
   "sides": null,
-  "shops1974": [],
+  "shops1974": [
+   {
+    "what": "Delicatessen; photo studio upstairs",
+    "year": "about 1975 photo"
+   }
+  ],
   "changes": "1980s signs: Empire Coffee and Tea (592), pizza (594), Georgetown Deli (596).",
   "photos": [
    {
@@ -756,16 +783,23 @@
     "date": "1983-88",
     "shows": "The front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.flickr.com/photos/117199927@N03/49266102341",
+    "archive": "Flickr, Jack Falat",
+    "callNumber": "49266102341",
+    "date": "about 1975 (page)",
+    "shows": "Whole lower front, straight on",
+    "rights": "all rights reserved; study only"
    }
   ],
   "records": [],
-  "confidence": "C",
+  "confidence": "A",
   "openQuestions": [],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 13.4 m here, without a front of its own yet. Four stories are seen, which fits.",
   "grade": null,
-  "visibility": null,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "visibility": null
  },
  {
   "lot": {

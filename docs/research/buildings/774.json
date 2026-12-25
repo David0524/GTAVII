@@ -15,10 +15,16 @@
   "use": "Bank branch",
   "front": {
    "eighthAvenue": "One-story pale modern bank with a glass front.",
-   "west24th": "Plain pale wall with a high window band."
+   "west24th": "Plain pale wall with a high window band.",
+   "1977": "One story, white glazed brick, a yellow sign the full width with large red letters and a red apple, the big window pasted over with yellow and red price sheets. Above it the bare brick side wall of a house on the next lot."
   },
   "sides": null,
-  "shops1974": [],
+  "shops1974": [
+   {
+    "what": "Supermarket",
+    "year": "1977 photo"
+   }
+  ],
   "changes": "Bank sign in the 1980s photo: Chase Manhattan Bank.",
   "photos": [
    {
@@ -28,18 +34,25 @@
     "date": "1983-88",
     "shows": "Corner",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.flickr.com/photos/117199927@N03/54831263696",
+    "archive": "Flickr, Jack Falat",
+    "callNumber": "54831263696",
+    "date": "1977 (title)",
+    "shows": "Eighth Avenue east side below W 25th, color, straight on",
+    "rights": "all rights reserved; study only"
    }
   ],
   "records": [],
-  "confidence": "C",
+  "confidence": "A",
   "openQuestions": [
-   "Whether the bank was open here in summer 1974"
+   "Supermarket in 1977, bank by the mid 1980s; summer 1974 not proven."
   ],
   "verdict": "missing",
   "verdictWhy": "The map has no building on this corner; the 1980s photo shows a one-story bank.",
   "grade": 1,
-  "visibility": null,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "visibility": null
  },
  {
   "lot": {
@@ -56,10 +69,16 @@
   "footprint": null,
   "use": "Hardware store, rooms above",
   "front": {
-   "eighthAvenue": "Dark red brick, three bays, three floors over the shop, deep dark cornice."
+   "eighthAvenue": "Dark red brick, three bays, three floors over the shop, deep dark cornice.",
+   "1977": "Painted white like its neighbor, all upper windows but one closed up, dark lintels; shop with a wide green board and yellow letters. The dark red brick of the 1980s photo is later or was cleaned."
   },
   "sides": null,
-  "shops1974": [],
+  "shops1974": [
+   {
+    "what": "Hair salon",
+    "year": "1977 photo"
+   }
+  ],
   "changes": "Hardware sign in the 1980s photo.",
   "photos": [
    {
@@ -85,16 +104,25 @@
     "date": "1928 or 1938",
     "shows": "The same row",
     "rights": "study only; rights not checked"
+   },
+   {
+    "link": "https://www.flickr.com/photos/117199927@N03/54831263696",
+    "archive": "Flickr, Jack Falat",
+    "callNumber": "54831263696",
+    "date": "1977 (title)",
+    "shows": "Eighth Avenue east side below W 25th, color, straight on",
+    "rights": "all rights reserved; study only"
    }
   ],
   "records": [],
-  "confidence": "B",
-  "openQuestions": [],
+  "confidence": "A",
+  "openQuestions": [
+   "Paint in summer 1974."
+  ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 18.1 m here, without a front of its own yet. Height not clearly off.",
   "grade": null,
-  "visibility": null,
-  "mayHaveChanged": "Old and 1980s photos agree on the shape; shop fronts, signs and paint of 1974 are not seen."
+  "visibility": null
  },
  {
   "lot": {
@@ -111,10 +139,16 @@
   "footprint": null,
   "use": "Restaurant, rooms above",
   "front": {
-   "eighthAvenue": "Pale painted brick, four bays, three floors over the shop, flat top."
+   "eighthAvenue": "Pale painted brick, four bays, three floors over the shop, flat top.",
+   "1977": "Pale blue-white paint, four windows a floor with dark sashes; restaurant front in red with black trim, white board with black letters, a dark red canopy to the curb with the number 288."
   },
   "sides": null,
-  "shops1974": [],
+  "shops1974": [
+   {
+    "what": "Chinese restaurant",
+    "year": "1977 photo"
+   }
+  ],
   "changes": "Restaurant sign in the 1980s photo: China House.",
   "photos": [
    {
@@ -140,16 +174,23 @@
     "date": "1928 or 1938",
     "shows": "The same row",
     "rights": "study only; rights not checked"
+   },
+   {
+    "link": "https://www.flickr.com/photos/117199927@N03/54831263696",
+    "archive": "Flickr, Jack Falat",
+    "callNumber": "54831263696",
+    "date": "1977 (title)",
+    "shows": "Eighth Avenue east side below W 25th, color, straight on",
+    "rights": "all rights reserved; study only"
    }
   ],
   "records": [],
-  "confidence": "B",
+  "confidence": "A",
   "openQuestions": [],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 14.3 m here, without a front of its own yet. Height not clearly off.",
   "grade": null,
   "visibility": null,
-  "mayHaveChanged": "Old and 1980s photos agree on the shape; shop fronts, signs and paint of 1974 are not seen.",
   "builtOrAltered1974to1985": {
    "altered": "1985"
   }

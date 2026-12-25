@@ -606,7 +606,8 @@
   "use": "Penny arcade",
   "front": {
    "west42nd": "A great blank pale stucco wall, painted with old lettering (a telephone number), over one row of about twelve small plain windows and a darker second floor of broad windows.",
-   "signs": "One long line over the doors: HUBERTS MUSEUM, PLAYLAND in large letters framed with bulbs, HUBERTS MUSEUM."
+   "signs": "One long line over the doors: HUBERTS MUSEUM, PLAYLAND in large letters framed with bulbs, HUBERTS MUSEUM.",
+   "about 1977, later than our summer": "The ground floor had become a coin-film arcade with a white keyhole and eye over the door and a dark tiled wall. Not for 1974."
   },
   "sides": null,
   "shops1974": [
@@ -637,6 +638,14 @@
     "date": "1983-88",
     "shows": "The wall, steep",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.flickr.com/photos/117199927@N03/52791538306",
+    "archive": "Flickr, Jack Falat",
+    "callNumber": "52791538306",
+    "date": "1977 (title)",
+    "shows": "Ground floor and second floor, straight on",
+    "rights": "all rights reserved; study only"
    }
   ],
   "records": [],
@@ -991,6 +1000,14 @@
     "date": "1978",
     "shows": "The corner is an open car park with painted walls round it",
     "rights": "photographer's or site's copyright; study only"
+   },
+   {
+    "link": "https://www.flickr.com/photos/117199927@N03/54691999868",
+    "archive": "Flickr, Jack Falat",
+    "callNumber": "54691999868",
+    "date": "1976 (title)",
+    "shows": "Eighth and W 42nd from the bus terminal, looking north-east, sharp",
+    "rights": "all rights reserved; study only"
    }
   ],
   "records": [
@@ -1002,7 +1019,7 @@
   ],
   "confidence": "B",
   "openQuestions": [
-   "One reader's comment on Cinema Treasures says it went in the 1960s; the newspaper date is the better source. No photo of 1970 to 1974 found."
+   "A reader's comment on Cinema Treasures says it went in the 1960s; the newspaper date is the better source. By 1976 the corner is a car park (photo). No photo of 1970 to 1974 found."
   ],
   "verdict": "wrong building",
   "verdictWhy": "The game has a two-story strip on 42nd and a 4-story house on the corner. Real in summer 1974, most likely: the old bank, a granite temple, closed and about to go.",
@@ -1024,7 +1041,8 @@
   "footprint": null,
   "use": "Rubble and open car park in the 1980s",
   "front": {
-   "eighthAvenue": "Cleared ground and parked cars, with the back walls of the 42nd Street houses behind."
+   "eighthAvenue": "Cleared ground and parked cars, with the back walls of the 42nd Street houses behind.",
+   "1976": "PARK AND LOCK car lot right up to the corner of W 42nd: painted rows, tall two-sided upright signs, a glass booth, wire fence, a shoe shine stand by the fence."
   },
   "sides": null,
   "shops1974": [],
@@ -1061,17 +1079,24 @@
     "date": "1983-88",
     "shows": "W 41st side, car park",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.flickr.com/photos/117199927@N03/54691999868",
+    "archive": "Flickr, Jack Falat",
+    "callNumber": "54691999868",
+    "date": "1976 (title)",
+    "shows": "Eighth and W 42nd from the bus terminal, looking north-east, sharp",
+    "rights": "all rights reserved; study only"
    }
   ],
   "records": [],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "What stood here in summer 1974"
+   "Open lot in 1976. In summer 1974 the old bank most likely still stood on the corner (newspaper: decision to tear it down, August 5, 1974)."
   ],
   "verdict": "not compared",
   "verdictWhy": null,
   "grade": null,
-  "visibility": 0.152,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "visibility": 0.152
  }
 ]

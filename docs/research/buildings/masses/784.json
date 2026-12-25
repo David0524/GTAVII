@@ -3,6 +3,52 @@
  "source": "docs/research/buildings/784.json",
  "buildings": [
   {
+   "building": 920176,
+   "new": true,
+   "replaces": [
+    4128
+   ],
+   "lot": "784/1",
+   "name": null,
+   "address": "480-484 Eighth Avenue, corner of W 34th",
+   "built": "not known",
+   "storeys": 4,
+   "confidence": "A",
+   "outlineFrom": "the corner left between the known house to the north and the one to the east, up to the building lines",
+   "heightFrom": "four low stories in the photo of 1979, one floor higher than its neighbor of 11.6 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 14.5,
+     "ring": [
+      [
+       -864.8,
+       -940.9
+      ],
+      [
+       -847.0,
+       -940.9
+      ],
+      [
+       -847.0,
+       -923.5
+      ],
+      [
+       -864.8,
+       -923.5
+      ],
+      [
+       -864.8,
+       -940.9
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
    "building": 920018,
    "new": true,
    "replaces": [
@@ -801,13 +847,5 @@
    "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 4126: about 234 of 720 m2"
   }
  ],
- "open": [
-  {
-   "address": "480-484 Eighth Avenue, corner of W 34th",
-   "building": [
-    4128
-   ],
-   "why": "no single outline in the city records for this house; place it by its house number"
-  }
- ]
+ "open": []
 }

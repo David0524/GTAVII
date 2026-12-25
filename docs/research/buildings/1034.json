@@ -67,7 +67,12 @@
    "all": "Narrow white painted brick house, three windows to a floor, a large second-floor window, bar front below."
   },
   "sides": null,
-  "shops1974": [],
+  "shops1974": [
+   {
+    "what": "Greek restaurant with a white awning",
+    "year": "about 1977 photo"
+   }
+  ],
   "changes": "1980s sign: O'Donnell's.",
   "photos": [
    {
@@ -77,16 +82,23 @@
     "date": "1983-88",
     "shows": "The front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.flickr.com/photos/117199927@N03/47506631271",
+    "archive": "Flickr, Jack Falat",
+    "callNumber": "47506631271",
+    "date": "about 1977",
+    "shows": "Eighth Avenue, west side, 687 to 699, in snow, sharp",
+    "rights": "all rights reserved; study only"
    }
   ],
   "records": [],
-  "confidence": "C",
+  "confidence": "A",
   "openQuestions": [],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 13.6 m here, without a front of its own yet. Four stories are seen, which fits.",
   "grade": null,
-  "visibility": null,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "visibility": null
  },
  {
   "lot": {
@@ -104,7 +116,8 @@
   "footprint": null,
   "use": "Shop and rooms",
   "front": {
-   "all": "Narrow dark brick house with fire escape; second floor front painted white; awning below."
+   "all": "Narrow dark brick house with fire escape; second floor front painted white; awning below.",
+   "about 1977": "Dark brick with a fire escape, the second floor a painted pale show window with script lettering, white awning at the street."
   },
   "sides": null,
   "shops1974": [],
@@ -117,18 +130,25 @@
     "date": "1983-88",
     "shows": "The front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.flickr.com/photos/117199927@N03/47506631271",
+    "archive": "Flickr, Jack Falat",
+    "callNumber": "47506631271",
+    "date": "about 1977",
+    "shows": "Eighth Avenue, west side, 687 to 699, in snow, sharp",
+    "rights": "all rights reserved; study only"
    }
   ],
   "records": [],
-  "confidence": "C",
+  "confidence": "A",
   "openQuestions": [
    "Four or five stories"
   ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 16.0 m here, without a front of its own yet. The photo shows four stories; the city record says five.",
   "grade": null,
-  "visibility": null,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "visibility": null
  },
  {
   "lot": {
@@ -146,10 +166,16 @@
   "footprint": null,
   "use": "Shop with offices or rooms",
   "front": {
-   "all": "Narrow tall brick house: arched windows on the fourth floor, a wide glazed second floor, yellow sign over the shop."
+   "all": "Narrow tall brick house: arched windows on the fourth floor, a wide glazed second floor, yellow sign over the shop.",
+   "about 1977": "Dark brick, the tallest of the row. Fourth floor three round-arched windows with stone keystones, plain windows above. Second floor painted, wide glass. A tall pale upright sign three floors high at its northern edge, a white sign over the shop with dark letters."
   },
   "sides": null,
-  "shops1974": [],
+  "shops1974": [
+   {
+    "what": "Health and beauty discount shop",
+    "year": "about 1977 photo"
+   }
+  ],
   "changes": "1980s sign: adult entertainment.",
   "photos": [
    {
@@ -159,16 +185,31 @@
     "date": "1983-88",
     "shows": "The front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.flickr.com/photos/117199927@N03/47506631271",
+    "archive": "Flickr, Jack Falat",
+    "callNumber": "47506631271",
+    "date": "about 1977",
+    "shows": "Eighth Avenue, west side, 687 to 699, in snow, sharp",
+    "rights": "all rights reserved; study only"
+   },
+   {
+    "link": "https://www.flickr.com/photos/117199927@N03/29628972353",
+    "archive": "Flickr, Jack Falat",
+    "callNumber": "29628972353",
+    "date": "1970s, not dated on our copy",
+    "shows": "The theater and its southern neighbors",
+    "rights": "all rights reserved; study only"
    }
   ],
   "records": [],
-  "confidence": "C",
+  "confidence": "A",
   "openQuestions": [],
   "verdict": "wrong building",
   "verdictWhy": "The map covers this with 15 m and 22 m stand-ins of another shape. Real: a narrow five-story house, 18.6 m.",
   "grade": 1,
-  "visibility": 0.007,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "visibility": 0.007
  },
  {
   "lot": {
@@ -186,10 +227,16 @@
   "footprint": null,
   "use": "Movie theater",
   "front": {
-   "all": "Theater front in brick and white trim: a great central arch with a deep window rising above the parapet, paired white columns, two pedimented windows with ovals over them, marquee reading cameo."
+   "all": "Theater front in brick and white trim: a great central arch with a deep window rising above the parapet, paired white columns, two pedimented windows with ovals over them, marquee reading cameo.",
+   "about 1977": "Dark brick with white trim. In the middle a deep arch, coffered inside, on pairs of white columns, rising into a rounded parapet; at each side a pair of white columns, a window with a small pediment and an oval above. Name in rounded neon letters on the marquee, white letter boards with bulbs along the edges. Beside the doors a coffee shop (south, 693) and a printing shop (north), each with a white sign."
   },
   "sides": null,
-  "shops1974": [],
+  "shops1974": [
+   {
+    "what": "Coffee shop at 693, printing shop",
+    "year": "about 1977 photo"
+   }
+  ],
   "changes": "",
   "photos": [
    {
@@ -199,6 +246,22 @@
     "date": "1983-88",
     "shows": "The front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.flickr.com/photos/117199927@N03/47506631271",
+    "archive": "Flickr, Jack Falat",
+    "callNumber": "47506631271",
+    "date": "about 1977",
+    "shows": "Eighth Avenue, west side, 687 to 699, in snow, sharp",
+    "rights": "all rights reserved; study only"
+   },
+   {
+    "link": "https://www.flickr.com/photos/117199927@N03/29628972353",
+    "archive": "Flickr, Jack Falat",
+    "callNumber": "29628972353",
+    "date": "1970s, not dated on our copy",
+    "shows": "The theater and its southern neighbors",
+    "rights": "all rights reserved; study only"
    }
   ],
   "records": [
@@ -208,16 +271,14 @@
     "page": null
    }
   ],
-  "confidence": "C",
+  "confidence": "A",
   "openQuestions": [
-   "Name on the marquee in summer 1974 (a Cameo photo dated February 1970 is listed on Cinema Treasures; not seen by us)",
-   "Stories: about three in height, counted from a theater front"
+   "Film and wording on the marquee in summer 1974."
   ],
   "verdict": "wrong building",
   "verdictWhy": "The map has a 15 m tenement stand-in here. Real: a low movie house with a big arched front, about 10 m.",
   "grade": 1,
-  "visibility": null,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "visibility": null
  },
  {
   "lot": {
@@ -235,10 +296,16 @@
   "footprint": null,
   "use": "Hotel rooms over shops",
   "front": {
-   "all": "Tan brick corner house: three windows to a floor on the avenue, about eleven along W 44th, stone lintels, dark heavy cornice, small shops with signs all round."
+   "all": "Tan brick corner house: three windows to a floor on the avenue, about eleven along W 44th, stone lintels, dark heavy cornice, small shops with signs all round.",
+   "about 1977": "Tan-gray brick, three wide-set windows a floor with flat stone lintels; shops: photo and camera shop, Greek snack bar, pizza at the corner, each with its own board. Two door-less phone stalls and a lamp at the curb."
   },
   "sides": null,
-  "shops1974": [],
+  "shops1974": [
+   {
+    "what": "Photo shop, Greek snack bar, pizza",
+    "year": "about 1977 photo"
+   }
+  ],
   "changes": "1980s sign: camera shop.",
   "photos": [
    {
@@ -248,16 +315,23 @@
     "date": "1983-88",
     "shows": "The front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.flickr.com/photos/117199927@N03/47506631271",
+    "archive": "Flickr, Jack Falat",
+    "callNumber": "47506631271",
+    "date": "about 1977",
+    "shows": "Eighth Avenue, west side, 687 to 699, in snow, sharp",
+    "rights": "all rights reserved; study only"
    }
   ],
   "records": [],
-  "confidence": "C",
+  "confidence": "A",
   "openQuestions": [],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 15.2 m here, without a front of its own yet. Four stories and 15.8 m on record fit.",
   "grade": null,
-  "visibility": null,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "visibility": null
  },
  {
   "lot": {

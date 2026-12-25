@@ -728,7 +728,8 @@
   "use": "Loft building, shops",
   "front": {
    "west42nd": "Big brown brick loft, the tallest house near Eighth: seven stories, broad bays of large many-paned factory windows between piers with pale stone caps at the top.",
-   "signs": "At the foot FLAME STEAK; upright and flat signs for books, cameras and travel; a black banner higher up."
+   "signs": "At the foot FLAME STEAK; upright and flat signs for books, cameras and travel; a black banner higher up.",
+   "1976": "Windows of 4 by 3 panes and more in five wide bays, many tilted open, air conditioners in some; camera and electronics shops below under white boards."
   },
   "sides": null,
   "shops1974": [
@@ -760,6 +761,22 @@
     "date": "12 October 1975 (site caption)",
     "shows": "Signs along its foot, 1975",
     "rights": "photographer's or site's copyright; study only"
+   },
+   {
+    "link": "https://www.flickr.com/photos/117199927@N03/54691999868",
+    "archive": "Flickr, Jack Falat",
+    "callNumber": "54691999868",
+    "date": "1976 (title)",
+    "shows": "Eighth and W 42nd from the bus terminal, looking north-east, sharp",
+    "rights": "all rights reserved; study only"
+   },
+   {
+    "link": "https://www.flickr.com/photos/117199927@N03/29972148703",
+    "archive": "Flickr, Jack Falat",
+    "callNumber": "29972148703",
+    "date": "1978 (title)",
+    "shows": "W 42nd from above, both sides near Eighth",
+    "rights": "all rights reserved; study only"
    }
   ],
   "records": [],
@@ -791,7 +808,8 @@
   "front": {
    "west42nd": "Narrow dark-painted brick house of five stories and three bays: two rows of three small windows at the top with a dark cornice; below, a white two-story frame shaped as a porch with columns and a pediment (seen clearly in the 1980s).",
    "westWall": "Blank dark side wall above the low neighbor with a large white board: WEST SHANGHAI RESTAURANT COCKTAILS and a red arrow down (1978).",
-   "signs": "Large neon hanging sign WEST SHANGHAI CHINESE AMERICAN RESTAURANT and an upright CHINESE RESTAURANT BAR board (1975)."
+   "signs": "Large neon hanging sign WEST SHANGHAI CHINESE AMERICAN RESTAURANT and an upright CHINESE RESTAURANT BAR board (1975).",
+   "1976": "Over the shop a pale frame with a low gable and the restaurant's name, strings of small flags; three single windows a floor in the brick above; blank side wall with the white board and arrow."
   },
   "sides": null,
   "shops1974": [
@@ -830,13 +848,20 @@
     "date": "1978",
     "shows": "Side wall with the painted board and the canopy",
     "rights": "copyright Tony Smull; study only"
+   },
+   {
+    "link": "https://www.flickr.com/photos/117199927@N03/54691999868",
+    "archive": "Flickr, Jack Falat",
+    "callNumber": "54691999868",
+    "date": "1976 (title)",
+    "shows": "Eighth and W 42nd from the bus terminal, looking north-east, sharp",
+    "rights": "all rights reserved; study only"
    }
   ],
   "records": [],
   "confidence": "A",
   "openQuestions": [
-   "House number",
-   "Whether the white porch front looked the same in 1974 (the 1978 picture shows a pale canopy and lettering there)"
+   "House number."
   ],
   "verdict": "wrong building",
   "verdictWhy": "The map has three invented blocks from 241 to the corner of Eighth: 36.2 m, 15.2 m and 46.7 m high. Real: a dark five story, three bay house with a restaurant.",
@@ -858,7 +883,7 @@
   "footprint": null,
   "use": "Shops",
   "front": {
-   "west42nd": "Low dark front with a band of tall arched glazing above the shop; a billboard on its roof in the 1980s."
+   "west42nd": "Two stories. Above the shop three tall round-arched windows with many dark panes, dark frame, flat top; between the drug store and the Chinese restaurant."
   },
   "sides": null,
   "shops1974": [],
@@ -879,18 +904,25 @@
     "date": "1978",
     "shows": "Dark arched glazing beside the restaurant",
     "rights": "copyright Tony Smull; study only"
+   },
+   {
+    "link": "https://www.flickr.com/photos/117199927@N03/54691999868",
+    "archive": "Flickr, Jack Falat",
+    "callNumber": "54691999868",
+    "date": "1976 (title)",
+    "shows": "Eighth and W 42nd from the bus terminal, looking north-east, sharp",
+    "rights": "all rights reserved; study only"
    }
   ],
   "records": [],
-  "confidence": "C",
+  "confidence": "A",
   "openQuestions": [
-   "Which tax lot this low front is: the lot 5 photo is centered on the house next to it"
+   "Lot and house number."
   ],
   "verdict": "wrong building",
   "verdictWhy": "The map has three invented blocks from 241 to the corner of Eighth: 36.2 m, 15.2 m and 46.7 m high. Real: a low dark front of two or three stories.",
   "grade": 1,
-  "visibility": 0.113,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "visibility": 0.113
  },
  {
   "lot": {
@@ -908,7 +940,9 @@
   "use": "Low taxpayer: shops, subway entrance",
   "front": {
    "eighthAvenue": "Long low white front of two stories with a flat roof and shop signs (Brew Burger, cameras, 1978). A large billboard stands on the roof.",
-   "west42nd": "Same low front: a lunch counter at the corner (sign ...EDICKS, taken as Nedick's), a barber pole, a yellow PORT AUTHORITY BUS TERMINAL / ENTRANCE TO SUBWAY sign, Whelan drug store with a PEPSI sign."
+   "west42nd": "Same low front: a lunch counter at the corner (sign ...EDICKS, taken as Nedick's), a barber pole, a yellow PORT AUTHORITY BUS TERMINAL / ENTRANCE TO SUBWAY sign, Whelan drug store with a PEPSI sign.",
+   "colors, 1971": "Lunch counter sign cream with orange letters; bus terminal sign yellow with black letters; drug store sign white with blue letters under a red, white and blue soft drink sign; red and white barber pole.",
+   "1976": "One long low white wall with a rounded corner and a dark cornice line; roof full of air ducts and two very large boards on steel legs. Every shop its own board, a covered sidewalk stand at the curb."
   },
   "sides": null,
   "shops1974": [
@@ -949,6 +983,22 @@
     "date": "1983-88",
     "shows": "Corner with later signs and a tiled roof edge",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.flickr.com/photos/117199927@N03/54691999868",
+    "archive": "Flickr, Jack Falat",
+    "callNumber": "54691999868",
+    "date": "1976 (title)",
+    "shows": "Eighth and W 42nd from the bus terminal, looking north-east, sharp",
+    "rights": "all rights reserved; study only"
+   },
+   {
+    "link": "https://www.flickr.com/photos/21612362@N05/6859895753",
+    "archive": "Flickr, Gentle Giant",
+    "callNumber": "6859895753",
+    "date": "1971 (title)",
+    "shows": "W 42nd from Eighth looking east, color",
+    "rights": "all rights reserved; study only"
    }
   ],
   "records": [],

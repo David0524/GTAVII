@@ -884,10 +884,15 @@
   "front": {
    "west33rd": "Long loft front of nine even bays, very wide dark windows between slim pale upright piers, flat top; shops, awnings and an upright restaurant sign.",
    "side": "Bare side wall toward the low bars at 139 and 137 W 33rd, with a painted advertisement.",
-   "west34th": "No photo of this side."
+   "west34th": "150, 1976: smooth pale stone slabs. In the middle an arched entrance two floors high to an arcade that runs through to W 33rd: dark half-round board with the arcade's name in white neon letters round a clock, THRU TO 33rd ST below; inside hang small signs (chop suey restaurant, optometrist, locksmith). At the left a snack bar open to the sidewalk under a white and black soft drink board, at the right a shop with a dark band and a thin neon script. Wide modern windows on the second floor."
   },
   "sides": null,
-  "shops1974": [],
+  "shops1974": [
+   {
+    "what": "Arcade through the block with a Chinese restaurant, snack bar, optometrist, locksmith; bargain shops",
+    "year": "1976 photo"
+   }
+  ],
   "changes": null,
   "photos": [
    {
@@ -897,18 +902,25 @@
     "date": "1983-88",
     "shows": "The W 33rd side, although the caption says W 34th",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.flickr.com/photos/117199927@N03/47459414081",
+    "archive": "Flickr, Jack Falat",
+    "callNumber": "47459414081",
+    "date": "1976 (title)",
+    "shows": "The arcade entrance at 150 W 34th, straight on, sharp",
+    "rights": "all rights reserved; study only"
    }
   ],
   "records": [],
-  "confidence": "C",
+  "confidence": "A",
   "openQuestions": [
-   "W 34th front"
+   "What of this was already so in summer 1974; the arch and slabs look older than the shops."
   ],
   "verdict": "wrong front",
   "verdictWhy": "Part of game building 1958, which joins it with 144. The W 33rd side needs nine wide loft bays.",
   "grade": 2,
-  "visibility": null,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "visibility": null
  },
  {
   "lot": {
