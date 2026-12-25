@@ -62,7 +62,10 @@
   "verdict": "wrong front",
   "verdictWhy": "The game draws 11 plain brick stories, 6 bays. Real: 12 stories, banded stone base, stone trim, balconies and a heavy bracketed cornice.",
   "grade": 2,
-  "visibility": null
+  "visibility": null,
+  "builtOrAltered1974to1985": {
+   "altered": "1984"
+  }
  },
  {
   "lot": {

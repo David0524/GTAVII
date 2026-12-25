@@ -127,7 +127,10 @@
   "verdictWhy": "Height fits (game 13). The game draws plain buff terracotta with paired windows; the real front is white, with an arched three-story base and a corbelled crown.",
   "grade": 2,
   "visibility": null,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "builtOrAltered1974to1985": {
+   "altered": "1985"
+  }
  },
  {
   "lot": {
@@ -357,7 +360,10 @@
   "verdict": "ok",
   "verdictWhy": "The game's tower of 40 floors with setbacks fits in height. In 1928-30 photos the masonry is pale; the game's dark tint should be checked against a 1970s colour view, which was not found.",
   "grade": null,
-  "visibility": null
+  "visibility": null,
+  "builtOrAltered1974to1985": {
+   "altered": "1985"
+  }
  },
  {
   "lot": {

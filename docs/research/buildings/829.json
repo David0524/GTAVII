@@ -450,7 +450,10 @@
   "verdictWhy": "5 stories as in the game, but 2 bays, not 3, cream, and no fire escape.",
   "grade": 2,
   "visibility": null,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "builtOrAltered1974to1985": {
+   "altered": "1983"
+  }
  },
  {
   "lot": {
@@ -530,7 +533,10 @@
   "verdictWhy": "5 stories as in the game, but white piers with dark bays, not brick, and about 8 bays on Broadway, not 10.",
   "grade": 2,
   "visibility": null,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "builtOrAltered1974to1985": {
+   "altered": "1985"
+  }
  },
  {
   "lot": {
@@ -571,7 +577,10 @@
   "verdictWhy": "The city record dates a building here to 1981, so the 1980s state may not be that of 1974. Game draws 5 stories.",
   "grade": null,
   "visibility": 0.012,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "builtOrAltered1974to1985": {
+   "built": "1981"
+  }
  },
  {
   "lot": {
@@ -871,7 +880,10 @@
   "verdictWhy": "The city record gives 1 story built 1983; game draws 5. The state of 1974 is unknown.",
   "grade": null,
   "visibility": 0.013,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "builtOrAltered1974to1985": {
+   "built": "1983"
+  }
  },
  {
   "lot": {

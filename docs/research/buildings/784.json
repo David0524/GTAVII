@@ -718,7 +718,10 @@
   "verdict": "wrong building",
   "verdictWhy": "The game has a 12-story building here. The site was one story high in 1946 and again in the 1980s.",
   "grade": 1,
-  "visibility": 0.059
+  "visibility": 0.059,
+  "builtOrAltered1974to1985": {
+   "built": "1975"
+  }
  },
  {
   "lot": {

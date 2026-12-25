@@ -343,7 +343,10 @@
   "verdictWhy": "The map has a building of 22.8 m here, without a front of its own yet. That fits the six stories given by the Landmarks report.",
   "grade": null,
   "visibility": null,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "builtOrAltered1974to1985": {
+   "altered": "1985"
+  }
  },
  {
   "lot": {
@@ -614,7 +617,10 @@
   "verdictWhy": "The map has a building of 61.8 m here, without a front of its own yet. That fits twelve tall stories and the roof.",
   "grade": null,
   "visibility": null,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "builtOrAltered1974to1985": {
+   "altered": "1979"
+  }
  },
  {
   "lot": {
@@ -1238,7 +1244,10 @@
   "verdictWhy": "The map has a building of 46.2 m here, without a front of its own yet. That fits the 12 (Landmarks report) stories counted.",
   "grade": null,
   "visibility": null,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "builtOrAltered1974to1985": {
+   "altered": "1985"
+  }
  },
  {
   "lot": {
@@ -1419,7 +1428,10 @@
   "verdictWhy": "The map has a building of 13.6 m here, without a front of its own yet. That fits the 4 stories counted.",
   "grade": null,
   "visibility": null,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "builtOrAltered1974to1985": {
+   "altered": "1984"
+  }
  },
  {
   "lot": {

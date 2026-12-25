@@ -47,7 +47,10 @@
   "verdictWhy": "The map has a building of 12.8 m here, without a front of its own yet. Four stories in the photos; height fits.",
   "grade": null,
   "visibility": null,
-  "mayHaveChanged": "Older and later photos agree on the shape. Shop fronts, signs, awnings, sashes and wall paint may differ from 1974."
+  "mayHaveChanged": "Older and later photos agree on the shape. Shop fronts, signs, awnings, sashes and wall paint may differ from 1974.",
+  "builtOrAltered1974to1985": {
+   "altered": "1985"
+  }
  },
  {
   "lot": {

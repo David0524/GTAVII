@@ -149,7 +149,10 @@
   "verdictWhy": "The map has a building of 14.3 m here, without a front of its own yet. Height not clearly off.",
   "grade": null,
   "visibility": null,
-  "mayHaveChanged": "Old and 1980s photos agree on the shape; shop fronts, signs and paint of 1974 are not seen."
+  "mayHaveChanged": "Old and 1980s photos agree on the shape; shop fronts, signs and paint of 1974 are not seen.",
+  "builtOrAltered1974to1985": {
+   "altered": "1985"
+  }
  },
  {
   "lot": {
@@ -443,7 +446,10 @@
   "verdictWhy": "The map has a building of 15.3 m here, without a front of its own yet. Height not clearly off.",
   "grade": null,
   "visibility": null,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "builtOrAltered1974to1985": {
+   "altered": "1978"
+  }
  },
  {
   "lot": {
@@ -521,7 +527,10 @@
   "verdictWhy": "The map has a building of 12.0 m here, without a front of its own yet. The photo shows 4 stories; the height fits.",
   "grade": null,
   "visibility": null,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "builtOrAltered1974to1985": {
+   "altered": "1978"
+  }
  },
  {
   "lot": {
@@ -989,7 +998,10 @@
   "verdictWhy": "The map has a building of 11.0 m here, without a front of its own yet. The photo shows four levels, level with its twin at 280 (15.1 m in the map).",
   "grade": 2,
   "visibility": null,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "builtOrAltered1974to1985": {
+   "altered": "1980"
+  }
  },
  {
   "lot": {

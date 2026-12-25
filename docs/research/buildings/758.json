@@ -329,7 +329,10 @@
    "light": "one picture"
   },
   "grade": 1,
-  "visibility": null
+  "visibility": null,
+  "builtOrAltered1974to1985": {
+   "altered": "1984"
+  }
  },
  {
   "lot": {
@@ -375,7 +378,10 @@
   "verdict": "wrong front",
   "verdictWhy": "The game draws 13 stories of limestone with 12 separate bays. Real: about 10 stories of white bands and strip windows.",
   "grade": 2,
-  "visibility": null
+  "visibility": null,
+  "builtOrAltered1974to1985": {
+   "altered": "1983"
+  }
  },
  {
   "lot": {

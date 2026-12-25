@@ -37,7 +37,10 @@
   "grade": null,
   "visibility": null,
   "heightSource": "city footprint record",
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "builtOrAltered1974to1985": {
+   "altered": "1985"
+  }
  },
  {
   "lot": {
@@ -119,7 +122,10 @@
   "grade": null,
   "visibility": null,
   "heightSource": "city footprint record",
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "builtOrAltered1974to1985": {
+   "altered": "1978"
+  }
  },
  {
   "lot": {
@@ -401,7 +407,10 @@
   "grade": null,
   "visibility": null,
   "heightSource": "city footprint record",
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "builtOrAltered1974to1985": {
+   "altered": "1974"
+  }
  },
  {
   "lot": {
@@ -483,7 +492,10 @@
   "grade": null,
   "visibility": null,
   "heightSource": "city footprint record",
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "builtOrAltered1974to1985": {
+   "built": "1974"
+  }
  },
  {
   "lot": {
@@ -513,7 +525,10 @@
   "verdictWhy": "The map has a building of 57.9 m here, without a front of its own yet. No photo of this part was identified.",
   "grade": null,
   "visibility": null,
-  "heightSource": "city footprint record"
+  "heightSource": "city footprint record",
+  "builtOrAltered1974to1985": {
+   "built": "1974"
+  }
  },
  {
   "lot": {
@@ -595,7 +610,10 @@
   "grade": null,
   "visibility": null,
   "heightSource": "city footprint record",
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "builtOrAltered1974to1985": {
+   "built": "1974"
+  }
  },
  {
   "lot": {
@@ -868,6 +886,9 @@
   "verdict": "not compared",
   "verdictWhy": "The map has a stand-in of 18.7 m (5 floors) here. No 1980s photo of an old building was found, and the present one dates from 1981.",
   "grade": null,
-  "visibility": 0.003
+  "visibility": 0.003,
+  "builtOrAltered1974to1985": {
+   "built": "1981"
+  }
  }
 ]

@@ -73,7 +73,10 @@
    "seenIn": "Image 6, page 72",
    "light": "overcast day"
   },
-  "raised": "Still standing; the 1980s photo and the 2021 photo agree on stories, windows and cornice."
+  "raised": "Still standing; the 1980s photo and the 2021 photo agree on stories, windows and cornice.",
+  "builtOrAltered1974to1985": {
+   "altered": "1985"
+  }
  },
  {
   "lot": {
@@ -773,7 +776,10 @@
   "verdictWhy": "Height fits. The wall is dark brick, the game draws buff.",
   "grade": 2,
   "visibility": null,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "builtOrAltered1974to1985": {
+   "altered": "1979"
+  }
  },
  {
   "lot": {
@@ -1017,7 +1023,10 @@
   "verdictWhy": "Game: setback mass of about 22 stories, limestone and sooty brick; agrees.",
   "grade": null,
   "visibility": null,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "builtOrAltered1974to1985": {
+   "altered": "1984"
+  }
  },
  {
   "lot": {
@@ -1101,7 +1110,10 @@
   "verdictWhy": "Game: setback mass of about 16 stories; agrees.",
   "grade": null,
   "visibility": null,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "builtOrAltered1974to1985": {
+   "altered": "1984"
+  }
  },
  {
   "lot": {
@@ -1227,7 +1239,10 @@
   "verdictWhy": "Game 14 stories, 4 bays; close (real 13 stories, 5 bays).",
   "grade": null,
   "visibility": null,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "builtOrAltered1974to1985": {
+   "altered": "1979"
+  }
  },
  {
   "lot": {

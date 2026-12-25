@@ -157,5 +157,135 @@
   "verdictWhy": "Two stories, painted, as in the game. Seen in about 1977: check the two framed cigar signs.",
   "grade": null,
   "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-810-1",
+   "today": "1-810-1"
+  },
+  "gameId": 1948,
+  "address": "Broadway, W 34th to W 35th: Macy's, Broadway side",
+  "name": "Macy's, the store of 1902",
+  "built": "1901-02; one story added 1910",
+  "demolished": null,
+  "heightM": 46.4,
+  "storeys": 10,
+  "footprint": null,
+  "use": "Department store",
+  "front": {
+   "base": "Shop floor of polished red marble round the show windows and doors; above it gray stone and concrete, three to four floors in all.",
+   "middle": "Red brick, floors four to seven. On Broadway seven many-sided bay windows in a row project over three of these floors.",
+   "top": "Floors eight and nine in stone with a row of round-arched windows in three parts, then one more story in brick with a cornice.",
+   "entrances": "Large metal canopies hung on rods over the entrances, bronze and glass revolving doors."
+  },
+  "sides": "W 34th: the same order of materials; in the middle the great entrance with two red marble pillars, an arch, a bronze clock and four statues of women. W 35th: all brick, freight doors only.",
+  "shops1974": [],
+  "changes": "The owner had the Broadway front cleaned shortly before February 1977. In summer 1974 it was therefore probably darker with soot than in the photograph of about 1977.",
+  "photos": [
+   {
+    "link": "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/78001873_photos",
+    "archive": "National Park Service, National Historic Landmark file 78001873, photo by George R. Adams, AASLH",
+    "callNumber": "photo 1",
+    "date": "about 1977 (form dated February 1977)",
+    "shows": "Black and white, from Broadway and W 34th",
+    "rights": "government file; study only"
+   },
+   {
+    "link": "http://newark-path-manhattan.blogspot.com/2012/01/gimbles-on-herald-square.html",
+    "archive": "Blog on Gimbels",
+    "callNumber": "Herald Sq 34th & Broadway July 1936",
+    "date": "July 1936, by its file name",
+    "shows": "The whole Broadway side from above, very sharp",
+    "rights": "rights not stated; study only"
+   }
+  ],
+  "records": [
+   {
+    "source": "National Historic Landmark file 78001873",
+    "link": "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/78001873_text",
+    "says": "Materials by floor, bays, arched windows, entrances, cleaning of the Broadway front"
+   }
+  ],
+  "confidence": "A",
+  "openQuestions": [
+   "Exact time of the cleaning"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map's own height list for the engine (herald_massing.json) already gives this part 46.4 m. Compare the front with the photographs.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": null
+ },
+ {
+  "lot": {
+   "1974": "1-810-40",
+   "today": "1-810-40"
+  },
+  "gameId": 2519,
+  "address": "1313-1315 Broadway, corner of W 34th",
+  "name": "The holdout corner at Macy's",
+  "built": "about 1902-03",
+  "demolished": null,
+  "heightM": 22.1,
+  "storeys": "4 or 5, almost all covered by signs",
+  "footprint": null,
+  "use": "Food counter with large advertising above",
+  "front": {
+   "above the shop": "Covered by boards on both sides. In about 1967 a holiday picture on top and under it a white board: THE WORLD'S LARGEST STORE. By February 1977 a huge sign with the store's name and its red star.",
+   "shop": "Corner food counter under a broad sign band (Nedick's, about 1967)."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "In the later 1980s the shop floor had a black sign band with curved light shapes.",
+  "photos": [
+   {
+    "link": "https://pleasantfamilyshopping.blogspot.com/2007/11/korvettes-spartan-existence.html",
+    "archive": "Pleasant Family Shopping, from a printed book on the chain",
+    "callNumber": "korvette herald sq 67",
+    "date": "about 1967",
+    "shows": "At the right edge: the corner with its boards and the food counter",
+    "rights": "rights not stated; study only"
+   },
+   {
+    "link": "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/78001873_photos",
+    "archive": "National Park Service, National Historic Landmark file 78001873, photo by George R. Adams, AASLH",
+    "callNumber": "photo 1",
+    "date": "about 1977 (form dated February 1977)",
+    "shows": "The corner from Broadway and W 34th",
+    "rights": "government file; study only"
+   },
+   {
+    "link": "http://newark-path-manhattan.blogspot.com/2012/01/gimbles-on-herald-square.html",
+    "archive": "Blog on Gimbels",
+    "callNumber": "Herald Sq 34th & Broadway July 1936",
+    "date": "July 1936, by its file name",
+    "shows": "The corner with three boards, sharp",
+    "rights": "rights not stated; study only"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00810/0040.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 810 lot 40",
+    "date": "1983-88",
+    "shows": "The shop floor",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "National Historic Landmark file 78001873",
+    "link": "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/78001873_text",
+    "says": "Small brick building of several stories; the upper part leased to the store as a base for a huge sign with its red star"
+   }
+  ],
+  "confidence": "A",
+  "openQuestions": [
+   "Whether Nedick's was still there in summer 1974, and whether the board showed the star already"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "Outline and height fit. Compare the boards with the photographs.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": null
  }
 ]

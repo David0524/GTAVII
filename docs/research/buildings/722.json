@@ -277,7 +277,10 @@
   "verdictWhy": "The map has a building of 27.3 m here, without a front of its own yet. That height fits the 7 levels counted.",
   "grade": null,
   "visibility": null,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "builtOrAltered1974to1985": {
+   "altered": "1979"
+  }
  },
  {
   "lot": {
@@ -322,7 +325,10 @@
   "verdictWhy": "The map has a building of 17.9 m here, without a front of its own yet. That height fits the 5 levels counted.",
   "grade": null,
   "visibility": null,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "builtOrAltered1974to1985": {
+   "altered": "1985"
+  }
  },
  {
   "lot": {
@@ -367,7 +373,10 @@
   "verdictWhy": "The map has a building of 18.3 m here, without a front of its own yet. That height fits the 5 levels counted.",
   "grade": null,
   "visibility": null,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "builtOrAltered1974to1985": {
+   "altered": "1985"
+  }
  },
  {
   "lot": {
@@ -412,7 +421,10 @@
   "verdictWhy": "The map has a building of 19.3 m here, without a front of its own yet. That height fits the 5 levels counted.",
   "grade": null,
   "visibility": null,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "builtOrAltered1974to1985": {
+   "altered": "1985"
+  }
  },
  {
   "lot": {
@@ -761,7 +773,10 @@
   "verdictWhy": "The map has two buildings of 16.9 and 17.2 m here (games 145 and 2816), without a front of their own yet. The 1980s photo shows the same three floors and basement as the rest of the row, whose map heights are 10.5 to 12.5 m.",
   "grade": 2,
   "visibility": null,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "builtOrAltered1974to1985": {
+   "altered": "1984"
+  }
  },
  {
   "lot": {
@@ -1220,7 +1235,10 @@
   "verdictWhy": "The map has a building of 21.4 m here, without a front of its own yet. That height fits the 6 levels counted.",
   "grade": null,
   "visibility": null,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "builtOrAltered1974to1985": {
+   "altered": "1980"
+  }
  },
  {
   "lot": {
@@ -1279,7 +1297,10 @@
   "verdictWhy": "The map has a building of 21.1 m here, without a front of its own yet. That height fits the 6 levels counted.",
   "grade": null,
   "visibility": null,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "builtOrAltered1974to1985": {
+   "altered": "1980"
+  }
  },
  {
   "lot": {
@@ -1336,7 +1357,10 @@
   "verdictWhy": "The map has a building of 19.2 m here, without a front of its own yet. That height fits the 6 levels counted.",
   "grade": null,
   "visibility": null,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "builtOrAltered1974to1985": {
+   "altered": "1980"
+  }
  },
  {
   "lot": {
@@ -1533,7 +1557,10 @@
   "verdictWhy": "The map has stand-ins of 4.7, 15.2 and 25.7 m here (games 3525, 3524, 3526). The city tax record dates the brick building in the 1980s photo to 1975, so the lot was probably a building site or something else in summer 1974; the invented loft and tenement are not supported by anything.",
   "grade": 1,
   "visibility": 0.006,
-  "mayHaveChanged": null
+  "mayHaveChanged": null,
+  "builtOrAltered1974to1985": {
+   "built": "1975"
+  }
  },
  {
   "lot": {

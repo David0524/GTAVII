@@ -447,7 +447,10 @@
   "verdictWhy": "Real: 6 floors, pale, 5 windows a floor, no fire escape. The game draws 5 floors of dark brick with a fire escape.",
   "grade": 2,
   "visibility": null,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "builtOrAltered1974to1985": {
+   "altered": "1983"
+  }
  },
  {
   "lot": {
@@ -487,7 +490,10 @@
   "verdict": "not compared",
   "verdictWhy": "The city record shows the front altered in 1976, so the 1980s photo is not evidence for 1974. The game draws 3 floors of brick.",
   "grade": null,
-  "visibility": null
+  "visibility": null,
+  "builtOrAltered1974to1985": {
+   "altered": "1976"
+  }
  },
  {
   "lot": {
@@ -575,7 +581,10 @@
   "verdict": "ok",
   "verdictWhy": "Narrow tall loft in both (game 14 floors).",
   "grade": null,
-  "visibility": null
+  "visibility": null,
+  "builtOrAltered1974to1985": {
+   "altered": "1982"
+  }
  },
  {
   "lot": {
@@ -621,7 +630,10 @@
   "verdict": "ok",
   "verdictWhy": "Setback loft of the right height (game 13 floors, city record 12).",
   "grade": null,
-  "visibility": null
+  "visibility": null,
+  "builtOrAltered1974to1985": {
+   "altered": "1985"
+  }
  },
  {
   "lot": {

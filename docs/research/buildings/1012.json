@@ -328,7 +328,10 @@
   "verdictWhy": "The map has a building of 22.1 m here, without a front of its own yet. Height fits. Needs: pale narrow front, one wide four-part window a floor, small ones on top under a dark cornice.",
   "grade": null,
   "visibility": null,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "builtOrAltered1974to1985": {
+   "altered": "1984"
+  }
  },
  {
   "lot": {
@@ -368,7 +371,10 @@
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 28.5 m here, without a front of its own yet. The glass front of the photo is later (altered in 1983).",
   "grade": null,
-  "visibility": null
+  "visibility": null,
+  "builtOrAltered1974to1985": {
+   "altered": "1983"
+  }
  },
  {
   "lot": {

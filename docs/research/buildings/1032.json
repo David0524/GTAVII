@@ -389,6 +389,9 @@
   "verdict": "wrong building",
   "verdictWhy": "The map has an invented block of 50.2 m here. No record of anything so tall; its neighbors on the avenue are four-story houses of about 13 m.",
   "grade": 1,
-  "visibility": 0.067
+  "visibility": 0.067,
+  "builtOrAltered1974to1985": {
+   "built": "1979"
+  }
  }
 ]

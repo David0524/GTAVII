@@ -37,7 +37,10 @@
   "verdictWhy": "The map has a building of 16.0 m here, without a front of its own yet. Height fits four floors.",
   "grade": null,
   "visibility": null,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "builtOrAltered1974to1985": {
+   "altered": "1980"
+  }
  },
  {
   "lot": {
@@ -265,6 +268,9 @@
    "note": "Netting and sheds cover parts.",
    "seenIn": "View 33, page 45",
    "light": "sunny, blue sky"
+  },
+  "builtOrAltered1974to1985": {
+   "altered": "1980"
   }
  },
  {
@@ -1531,7 +1537,10 @@
   "verdictWhy": "The map has a building of 56.1 m here, without a front of its own yet. ",
   "grade": null,
   "visibility": null,
-  "mayHaveChanged": "Record only."
+  "mayHaveChanged": "Record only.",
+  "builtOrAltered1974to1985": {
+   "altered": "1985"
+  }
  },
  {
   "lot": {

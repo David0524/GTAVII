@@ -231,7 +231,10 @@
   "verdict": "ok",
   "verdictWhy": "Height and flat top agree with the 1936 photo. Check the wall color.",
   "grade": 3,
-  "visibility": null
+  "visibility": null,
+  "builtOrAltered1974to1985": {
+   "altered": "1983"
+  }
  },
  {
   "lot": {
@@ -294,7 +297,10 @@
    "light": "one picture"
   },
   "grade": 2,
-  "visibility": null
+  "visibility": null,
+  "builtOrAltered1974to1985": {
+   "altered": "1984"
+  }
  },
  {
   "lot": {

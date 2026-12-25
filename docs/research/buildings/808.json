@@ -83,5 +83,90 @@
   },
   "grade": 2,
   "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-808-40",
+   "today": "1-808-40"
+  },
+  "gameId": 402,
+  "address": "Broadway and Sixth Avenue, W 32nd to W 33rd: Gimbels",
+  "name": "Gimbel Brothers",
+  "built": "1909-10 (construction photo of January 24, 1910)",
+  "demolished": null,
+  "heightM": 57.2,
+  "storeys": "10 (environmental report for 15 Penn Plaza)",
+  "footprint": null,
+  "use": "Department store; refaced as a mall about 1989",
+  "front": {
+   "whole": "One long pale block of light stone or terra-cotta, even rows of windows in groups between flat piers. A low part of tall bays with piers and small capitals, a dark cornice over it, then the plain window rows, then a decorated top with a projecting cornice.",
+   "lowest floors": "White stone corner with bronze lanterns and a dark bronze plate with the store name; bays with rows of square panels between the windows. The large second-floor windows are blanked with pale panels in the photo of about 1980 and in the later 1980s.",
+   "streets": "W 33rd and W 32nd have the same fronts, long and mostly in shade; the store bridge crosses W 32nd high up."
+  },
+  "sides": null,
+  "shops1974": [
+   "Gimbels (photograph of Christmas 1974)"
+  ],
+  "changes": "In the later 1980s green awnings at the street windows. Refaced as a mall about 1989.",
+  "photos": [
+   {
+    "link": "https://pleasantfamilyshopping.blogspot.com/2012/12/christmas-in-herald-square-1974.html",
+    "archive": "Pleasant Family Shopping, family photograph",
+    "callNumber": "korvette gimbels 1974 christmas",
+    "date": "Christmas season 1974",
+    "shows": "Color, evening, toward W 33rd: the Korvette front with its signs, behind it Gimbels with its lights",
+    "rights": "rights not stated; study only"
+   },
+   {
+    "link": "http://newark-path-manhattan.blogspot.com/2012/01/gimbles-on-herald-square.html",
+    "archive": "Blog on Gimbels, photographer not named",
+    "callNumber": "color photo with a city bus on W 32nd",
+    "date": "about 1980, by the play advertised on the bus",
+    "shows": "Color, the W 32nd corner: stone, lanterns, name plate, vertical sign on W 32nd",
+    "rights": "rights not stated; study only"
+   },
+   {
+    "link": "http://newark-path-manhattan.blogspot.com/2012/01/gimbles-on-herald-square.html",
+    "archive": "Blog on Gimbels",
+    "callNumber": "NYC.Gimbles.1968",
+    "date": "1968, by the page",
+    "shows": "Black and white, W 32nd west from Sixth: bridge, vertical signs of Gimbels and of the camera store across the street",
+    "rights": "rights not stated; study only"
+   },
+   {
+    "link": "http://newark-path-manhattan.blogspot.com/2012/01/gimbles-on-herald-square.html",
+    "archive": "Blog on Gimbels",
+    "callNumber": "Thompson-Starrett construction view no. 38",
+    "date": "January 24, 1910",
+    "shows": "The whole building from the northeast, windows countable",
+    "rights": "rights not stated; study only"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00808/0040.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 808 lot 40",
+    "date": "1983-88",
+    "shows": "The lowest floors on Broadway",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "blog on Gimbels",
+    "link": "http://newark-path-manhattan.blogspot.com/2012/01/gimbles-on-herald-square.html",
+    "says": "Aerial photo without date: large white letters GIMBELS stand on the roof"
+   }
+  ],
+  "confidence": "A",
+  "openQuestions": [
+   "Whether the vertical blue sign with orange letters on the Broadway side (there in the 1960s) still hung in summer 1974",
+   "Stone or terra-cotta",
+   "When the second-floor windows were blanked"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "One block of 57.2 m in the map, which fits the outline; the height includes structures on the roof. Compare the front with the photographs. The light castles, the star and the green neon words of 1974 are Christmas decoration, not for summer.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": null
  }
 ]

@@ -950,5 +950,81 @@
   "grade": null,
   "visibility": null,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-809-45",
+   "today": "1-809-7502"
+  },
+  "gameId": "4380 to 4386",
+  "address": "1311 Broadway, W 33rd to W 34th: E. J. Korvette (built as Saks)",
+  "name": "E. J. Korvette",
+  "built": "1902 as Saks; new front 1965-67",
+  "demolished": null,
+  "heightM": 47.1,
+  "storeys": "8 or 9 behind a front without windows (sources differ)",
+  "footprint": null,
+  "use": "Discount department store, opened November 1967; closed at the end of 1980",
+  "front": {
+   "upper": "No windows at all. The old front is hidden behind narrow upright strips of white marble with thin black gaps, from above the street floor nearly to the roof, following the bend of the Broadway side. A few much wider black slots cut it from top to bottom, two of them on W 34th.",
+   "top": "A plain dark band, set back, runs all round above the marble, about a story and a half high; a raised box at the corner carried a billboard in 1967.",
+   "street": "One tall smooth floor of pale stone with separate show windows, dark canopies over the entrances, no awnings.",
+   "signs": "E. J. Korvette in blue-white script low on the marble, on Broadway and again on W 34th; a small upright blue sign KORVETTE at the W 33rd corner."
+  },
+  "sides": null,
+  "shops1974": [
+   "E. J. Korvette (photograph of Christmas 1974)"
+  ],
+  "changes": "About 1985 the front was replaced by dark glass (Herald Center); that is what the 1980s city photograph shows. Do not use it for 1974.",
+  "photos": [
+   {
+    "link": "https://pleasantfamilyshopping.blogspot.com/2012/12/christmas-in-herald-square-1974.html",
+    "archive": "Pleasant Family Shopping, family photograph",
+    "callNumber": "korvette gimbels 1974 christmas",
+    "date": "Christmas season 1974",
+    "shows": "Color, evening, toward W 33rd: the Korvette front with its signs, behind it Gimbels with its lights",
+    "rights": "rights not stated; study only"
+   },
+   {
+    "link": "https://pleasantfamilyshopping.blogspot.com/2007/11/korvettes-spartan-existence.html",
+    "archive": "Pleasant Family Shopping, from a printed book on the chain",
+    "callNumber": "korvette herald sq 67",
+    "date": "about 1967",
+    "shows": "Black and white, the whole building by day with its W 34th side",
+    "rights": "rights not stated; study only"
+   },
+   {
+    "link": "http://newark-path-manhattan.blogspot.com/2012/01/gimbles-on-herald-square.html",
+    "archive": "Blog on Gimbels",
+    "callNumber": "postcard view north over Greeley Square",
+    "date": "1950s, by the cars",
+    "shows": "The old Saks front with green awnings, before the new front",
+    "rights": "rights not stated; study only"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00809/0045.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 809 lot 45",
+    "date": "1983-88",
+    "shows": "The glass front of about 1985: too late for 1974",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Pleasant Family Shopping blog",
+    "link": "https://pleasantfamilyshopping.blogspot.com/2007/11/korvettes-spartan-existence.html",
+    "says": "Announced 1965, opened 1967; alternating narrow marble strips and black spaces cover the Saks front; the office tower in the first drawing was never built"
+   }
+  ],
+  "confidence": "A",
+  "openQuestions": [
+   "Exact number and width of the black slots on the Broadway side"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has the building in several parts of 42 to 45 m, which fits. The front must be the marble strips of 1967: no windows above the street floor.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": null
  }
 ]
