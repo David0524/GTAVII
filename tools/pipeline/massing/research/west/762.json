@@ -1,0 +1,138 @@
+{
+ "note": "Block 762: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"ready\": false means: do not take the old building out yet. \"open\" lists cases that need a person or another source.",
+ "source": "docs/research/buildings/762.json",
+ "buildings": [
+  {
+   "building": 920016,
+   "new": true,
+   "replaces": [
+    139,
+    140,
+    3393,
+    3394
+   ],
+   "lot": "762/6",
+   "name": null,
+   "address": "351-353 West 38th Street",
+   "built": null,
+   "storeys": 2,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "stories x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 8.0,
+     "ring": [
+      [
+       -1072,
+       -1283.1
+      ],
+      [
+       -1071.9,
+       -1267.5
+      ],
+      [
+       -1071.8,
+       -1237.6
+      ],
+      [
+       -1086.8,
+       -1237.6
+      ],
+      [
+       -1108.7,
+       -1237.6
+      ],
+      [
+       -1109.9,
+       -1237.6
+      ],
+      [
+       -1109.9,
+       -1237.6
+      ],
+      [
+       -1109.9,
+       -1248
+      ],
+      [
+       -1109.9,
+       -1260.3
+      ],
+      [
+       -1110,
+       -1267.7
+      ],
+      [
+       -1110,
+       -1273.1
+      ],
+      [
+       -1110,
+       -1275.3
+      ],
+      [
+       -1110,
+       -1279.8
+      ],
+      [
+       -1101.3,
+       -1279.8
+      ],
+      [
+       -1088.5,
+       -1279.8
+      ],
+      [
+       -1088.5,
+       -1283.1
+      ],
+      [
+       -1072,
+       -1283.1
+      ]
+     ]
+    }
+   ],
+   "ready": false,
+   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 139: about 411 of 575 m2"
+  }
+ ],
+ "open": [
+  {
+   "building": 268,
+   "address": "502-504 Ninth Avenue / 355-359 West 38th Street",
+   "why": "open ground or car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  },
+  {
+   "address": "506 Ninth Avenue",
+   "building": [
+    2799
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  },
+  {
+   "address": "508 Ninth Avenue",
+   "building": [
+    2799
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  },
+  {
+   "address": "585-587 Eighth Avenue",
+   "building": null,
+   "why": "no single outline in the city records for this house; place it by its house number"
+  },
+  {
+   "address": "330-336 West 39th Street",
+   "building": [
+    346,
+    345
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  }
+ ]
+}
