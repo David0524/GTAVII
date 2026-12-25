@@ -127,15 +127,15 @@ export class Driving {
   }
   /** Takeable cars within `r` (edge distance), nearest first, at most `n` (vehicles request 24). */
   private candidates(r: number, n: number): Cand[] {
-    const p = this.d.player.pos, out: { c: Cand; d: number }[] = [];
-    for (const o of this.cars) { if (this.isScene(o)) continue; const q = o.v.object.position, dd = Math.hypot(q.x - p.x, q.z - p.z) - 1; if (dd < r) out.push({ c: { kind: 'own', o }, d: dd }); }
+    const p = this.d.player.pos, out: { c: Cand; d: number }[] = [], here = (y: number | undefined) => y === undefined || Math.abs(y - p.y) < 2.5; // (down on Penn's platform the cars of Eighth Avenue were offered, through nine metres of ground: M23)
+    for (const o of this.cars) { if (this.isScene(o)) continue; const q = o.v.object.position, dd = Math.hypot(q.x - p.x, q.z - p.z) - 1; if (dd < r && here(q.y)) out.push({ c: { kind: 'own', o }, d: dd }); }
     for (const v of this.d.sim?.vehicles ?? []) {
       const dd = Math.hypot(v.x - p.x, v.z - p.z) - 1.2;
-      if (dd < r && v.speed < 6 && !TWO_WHEELS.has(v.vclass) && v.vclass !== 'police' && v.vclass !== 'bus') out.push({ c: { kind: 'traffic', id: v.id, vclass: v.vclass, variant: v.variant, x: v.x, z: v.z, yaw: v.yaw }, d: dd });
+      if (dd < r && here(v.y) && v.speed < 6 && !TWO_WHEELS.has(v.vclass) && v.vclass !== 'police' && v.vclass !== 'bus') out.push({ c: { kind: 'traffic', id: v.id, vclass: v.vclass, variant: v.variant, x: v.x, z: v.z, yaw: v.yaw }, d: dd });
     }
     for (const q of this.d.parked()) {
       if (this.takenParked.has(q.id) || TWO_WHEELS.has(q.vclass)) continue;
-      const dd = Math.hypot(q.x - p.x, q.z - p.z) - 1.2; if (dd < r) out.push({ c: { kind: 'parked', p: q }, d: dd });
+      const dd = Math.hypot(q.x - p.x, q.z - p.z) - 1.2; if (dd < r && here(q.y)) out.push({ c: { kind: 'parked', p: q }, d: dd });
     }
     return out.sort((a, b) => a.d - b.d).slice(0, n).map((x) => x.c);
   }
