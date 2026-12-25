@@ -1248,7 +1248,7 @@ async function main() {
   const resumeWarm = new Set<string>(), resumeCount = new Map<string, number>();
   let warmFrameEma = 0, renderBaseMs = 0;
   const idleWarm = params.get('idlewarm') === '1';
-  const TITLE_WARM_MS = 4000; const BLIND = params.get('blind') !== '0';
+  const TITLE_WARM_MS = 4000; const CARD_HIDES = params.get('cardcanvas') !== '1'; let canvasAway = false;
   const startWarm = (tag: string, only?: Set<string>) => {
     warmPending = true; const pick = only ? new Set(only) : null; warmPassStarted();
     // PERF P0 (High, 2026-12-10): the group is hidden except on the frames that draw a slice. A pass waiting for the
@@ -2364,10 +2364,11 @@ async function main() {
     const vw = view.width, vh = view.height;
     // Battery on phones (engine): the title drift renders at 24 fps on touch devices.
     const capTitle = ui.state === 'title' && input.isTouch && frameCount > 3 && t - lastRenderT < 1000 / 24;
-    // New game's card covers all of it and he is not built yet: nobody sees these pictures, and one of them held the card itself still for 2.6 s
-    // on a software machine (trace, 25 Dec). One every 4 s keeps whatever waits for a picture going. ?blind=0
-    const blind = BLIND && ui.state === 'title' && body instanceof StandInBody && !warm && frameCount > 3 && t - lastRenderT < 4000 && !!(veilEl ??= document.querySelector('.t74-veil'))?.classList.contains('on') && veilEl.classList.contains('card');
-    if (!gpuDead && !capTitle && !blind && (!hold || heldFrames < 2 || vw !== heldW || vh !== heldH)) { guard.run('render', () => {
+    // New game's card covers all of it until he is built. The canvas leaves the page for that long (it is drawn all the same): without a graphics
+    // card the browser copies the picture into the page and holds the page, the card's movement too, until it is painted (trace, 25 Dec). ?cardcanvas=1: stays
+    const covered = CARD_HIDES && ui.state === 'title' && body instanceof StandInBody && !!(veilEl ??= document.querySelector('.t74-veil'))?.classList.contains('on') && veilEl.classList.contains('card');
+    if (covered !== canvasAway) { canvasAway = covered; renderer.domElement.style.visibility = covered ? 'hidden' : ''; }
+    if (!gpuDead && !capTitle && (!hold || heldFrames < 2 || vw !== heldW || vh !== heldH)) { guard.run('render', () => {
       // class warm-up frames (render/warmup.ts): one representative per mesh class drawn for real, then restored
       // oversight 9.3.1: a pass held in play (no veil) is not dropped: after 5 s held it draws one class at a time on
       // frames with headroom (every 4th frame), until the veil returns or it completes.
