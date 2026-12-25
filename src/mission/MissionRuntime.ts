@@ -585,9 +585,14 @@ export class MissionRuntime {
 
   /** Where the story goes on: every main job that can be begun now, for the map. Who waits in a room is marked at its street door, not at the corner the house's
    *  address names (M11: Rita is in her bar, and the corner thirty metres off was empty). */
-  startMarkers(): { id: string; title: string; x: number; z: number; lead?: string }[] {
-    const out: { id: string; title: string; x: number; z: number; lead?: string }[] = []; if (this.active && isMain(this.active.def)) return out;
-    for (const m of this.missions.values()) { if (!isMain(m) || m.start.type === 'phone' || this.status(m.id) !== 'available') continue; const at = this.startAt(m); if (at) out.push({ id: m.id, title: m.title, x: at.x, z: at.z, ...(m.playAs ? { lead: m.playAs } : {}) }); }
+  startMarkers(): { id: string; title: string; x: number; z: number; lead?: string; window?: [string, string] }[] {
+    const out: ReturnType<MissionRuntime['startMarkers']> = []; if (this.active && isMain(this.active.def)) return out;
+    for (const m of this.missions.values()) {
+      if (!isMain(m) || m.start.type === 'phone') continue; const w = m.requires?.timeWindow as [string, string] | undefined, st = this.status(m.id);
+      // only the hour is wrong: marked all the same, with its hours on the card. Six hours in the infirmary took the star of a job from 7 to 11 PM off the map
+      if (st !== 'available' && !(st === 'locked' && w && this.requirementsMet({ ...m, requires: { ...m.requires, timeWindow: undefined } }))) continue;
+      const at = this.startAt(m); if (at) out.push({ id: m.id, title: m.title, x: at.x, z: at.z, ...(m.playAs ? { lead: m.playAs } : {}), ...(w ? { window: w } : {}) });
+    }
     return out;
   }
   private startAt(m: MissionDef) { const room = this.giverRoom(m); return (room ? this.where(room) : null) ?? this.where(m.start.at ?? m.start.marker); }

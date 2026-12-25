@@ -138,3 +138,14 @@ test('the map shows where the story goes on, at the door of the room he waits in
   (rt as unknown as { where(r?: string): unknown }).where = (r?: string) => (r === 'street' ? { x: 0, z: 0, name: '' } : r === 'interior.bar' ? { x: 30, z: 4, name: '' } : null);
   assert.deepEqual(rt.startMarkers().map((q) => [q.id, q.x, q.z]), [['m', 30, 4]]);
 });
+
+test('a story job that is only out of its hours stays on the map, with the hours (after a death at 7 PM it is 1 AM, and the star was gone); one whose day has not come, or that waits for another job, is not on it', () => {
+  const def = (id: string, requires: object) => ({ id, title: id, number: 3, start: { type: 'talk', who: 'char.delroy_tate', at: 'stand' }, objectives: [], requires });
+  const at = (minutes: number, date: string) => {
+    const host = { player: () => ({ x: 0, z: 0, lead: 'char.teddy_arce', inCar: false, interior: null }), clock: () => ({ minutes, date }), state: () => ({ act: 1, flags: {}, missions: {}, relationships: {} }), objective() {}, notify() {} };
+    const rt = new MissionRuntime(host as never, new Places([] as never, new Map(), new Map()), new Map([['hack', def('hack', { dateRange: ['1974-06-24', '1974-06-24'], timeWindow: ['19:00', '23:00'] })], ['next', def('next', { missionsDone: ['hack'], timeWindow: ['08:00', '10:00'] })]]) as never, [], new Map());
+    (rt as unknown as { where(r?: string): unknown }).where = () => ({ x: 5, z: 6, name: '' }); return rt.startMarkers().map((q) => [q.id, q.window]);
+  };
+  const star = [['hack', ['19:00', '23:00']]];
+  assert.deepEqual(at(1145, '1974-06-24'), star); assert.deepEqual(at(65, '1974-06-25'), star); assert.deepEqual(at(540, '1974-06-24'), star); assert.deepEqual(at(1145, '1974-06-21'), []);
+});
