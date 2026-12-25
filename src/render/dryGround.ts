@@ -2,8 +2,8 @@
  * Two versions of the street's own material (weather, 2026-12-25): the dry one has no water in its shader at all, the wet one is
  * the same ground with rain (GroundMaterial.ts). On a dry day the rain costs the street nothing.
  *
- * The change needs no hitch and leaves no hole: the other version is compiled off the frame on a stand-in as soon as the sky
- * closes, long before the first drop, and only when it is ready the chunks change over, a few a frame. At that moment the wet
+ * The change needs no hitch and leaves no hole: the other version is drawn once behind the title card (or, without that, compiled
+ * off the frame as soon as the sky closes, before the first drop), and only when it is ready the chunks change over, a few a frame. At that moment the wet
  * version still draws a dry street, so nobody sees it. ?dryground=0: the wet version always.
  */
 import * as THREE from 'three/webgpu';
@@ -31,19 +31,28 @@ export class DryGround {
   private meshes(root: THREE.Object3D): THREE.Mesh[] {
     const out: THREE.Mesh[] = []; root.traverse((o) => { const m = o as THREE.Mesh; if (m.material === this.dry || m.material === this.wet) out.push(m); }); return out;
   }
+  /** for the warm pass behind the title card (warmup.ts): the version that is not out is drawn once there, where a driver may take its time */
+  warm(group: THREE.Group, root: THREE.Object3D, scene: THREE.Scene): (() => void) | void {
+    const other = this.now === this.dry ? this.wet : this.dry; if (!this.enabled || this.ready.has(other)) return;
+    const g = this.standIns(other, root); if (!g) return;
+    group.add(g); return () => { this.keep(g, scene); this.ready.add(other); };
+  }
+  private keep(g: THREE.Group, scene: THREE.Scene) { g.visible = false; this.stand.add(g); if (!this.stand.parent) scene.add(this.stand); }
   /** one triangle for each layout the ground comes in; they stay in the scene, undrawn, so that the programs are kept */
-  private prepare(mat: THREE.Material, root: THREE.Object3D, scene: THREE.Scene, compile: (o: THREE.Object3D) => Promise<unknown>) {
-    if (this.busy) return;
+  private standIns(mat: THREE.Material, root: THREE.Object3D): THREE.Group | null {
     const kinds = new Map<string, THREE.Mesh>(); for (const m of this.meshes(root)) { const k = Object.keys(m.geometry.attributes).join() + m.receiveShadow; if (!kinds.has(k)) kinds.set(k, m); }
-    if (!kinds.size) return;
-    const g = new THREE.Group(); g.visible = false;
+    if (!kinds.size) return null;
+    const g = new THREE.Group();
     for (const m of kinds.values()) {
       const geo = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(m.geometry.attributes) as [string, THREE.BufferAttribute][]) geo.setAttribute(k, new THREE.BufferAttribute(new (a.array.constructor as Float32ArrayConstructor)(a.itemSize * 3), a.itemSize, a.normalized));
       if (m.geometry.index) geo.setIndex(new THREE.BufferAttribute(new (m.geometry.index.array.constructor as Uint32ArrayConstructor)([0, 1, 2]), 1));
       const s = new THREE.Mesh(geo, mat); s.name = m.name; s.receiveShadow = m.receiveShadow; s.castShadow = m.castShadow; s.renderOrder = m.renderOrder; s.frustumCulled = false; g.add(s);
     }
-    this.stand.add(g); if (!this.stand.parent) scene.add(this.stand);
-    this.busy = true; this.stats.compiles++;
+    return g;
+  }
+  private prepare(mat: THREE.Material, root: THREE.Object3D, scene: THREE.Scene, compile: (o: THREE.Object3D) => Promise<unknown>) {
+    if (this.busy) return; const g = this.standIns(mat, root); if (!g) return;
+    this.keep(g, scene); this.busy = true; this.stats.compiles++;
     void compile(g).finally(() => { this.busy = false; this.ready.add(mat); });
   }
 }
