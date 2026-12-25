@@ -1,3 +1,2 @@
-/** Ground north of the modelled city (z < -1874) on which this area's houses stand, x0, x1, z0, z1: the made-up blocks past the map's edge (Fringe.ts) keep off it */
-export const TIMES_SQUARE_GROUND: readonly (readonly [number, number, number, number])[] = [[-593.5, -563, -1945.5, -1882.5], [-690, -649, -1945.5, -1882.5], [-660, -619.5, -2022, -1962.5], [-680, -623, -2101, -2039], [-800, -738, -2262, -2198]];
+export const TIMES_SQUARE_GROUND: readonly (readonly [number, number, number, number])[] = [[-596, -532, -1945.5, -1882.5], [-723, -650, -1945.5, -1882.5], [-661, -625, -2023, -1963], [-596, -546, -2024, -1961], [-715, -670, -2023, -1963], [-670, -626, -2076, -2044], [-800, -738, -2262, -2198]];
 export const onTimesSquare = (x: number, z: number, sx: number, sz: number) => TIMES_SQUARE_GROUND.some(([a, b, c, d]) => x + sx / 2 > a + 0.3 && x - sx / 2 < b - 0.3 && z + sz / 2 > c + 0.3 && z - sz / 2 < d - 0.3);

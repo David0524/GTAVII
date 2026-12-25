@@ -26,12 +26,12 @@
   {
    "key": "north_end",
    "address": "Broadway, Seventh Avenue and W 47th Street (site of today's 2 Times Square)",
-   "name": "Low wedge with the sofa-bed showroom, sign tower above",
+   "name": "South end of the island house, the sofa-bed showroom",
    "gameId": null,
    "heightM": null,
-   "storeys": null,
-   "front": "Two light storeys, narrow end to the square, steel lattice above it as high as eight to nine storeys",
-   "signs1974": "Top to bottom: Canadian whisky in script tubes on blue-gray; red cola board, almost square, white script and wave, small lamps below it for time and temperature; white showroom board with red script. Whisky and radio maker's signs were switched off in the oil crisis of late 1973 and the cola stopped flashing (New York Times by way of a search summary).",
+   "storeys": 3,
+   "front": "Narrow three-storey end of a very dark brown house (block 1019 of research 2); the whole end above the shop is one white board",
+   "signs1974": "White board, script, pictures of sofa beds",
    "photos": [
     {
      "link": "https://cinematreasures.org/theaters/2945/photos/340340",
@@ -78,7 +78,7 @@
    "heightM": null,
    "storeys": 10,
    "front": "Dark red-brown brick, about ten storeys, broad round-headed windows in the upper floors, heavy green metal cornice",
-   "signs1974": "Japanese radio maker: white letters across a black board on the roof frame, the same name upright on both sides",
+   "signs1974": "The landmark of the view, on its narrow south end: red cola board with small lamps below for time and temperature; over the roof the Canadian whisky in script tubes on blue; round that a black frame with the radio maker's white capitals at the top and upright at both sides. Whisky and radio signs were switched off in the oil crisis of late 1973 (search summary of a New York Times report); when they were lit again was not found, July 1974 lit is our assumption",
    "photos": [
     {
      "link": "https://cinematreasures.org/theaters/2945/photos/340340",
@@ -341,12 +341,12 @@
   },
   {
    "key": "ronson_corner",
-   "address": "Seventh Avenue at W 47th, SE corner",
-   "name": "Older office house of dark brick",
+   "address": "701 Seventh Avenue, NE corner of W 47th",
+   "name": "DeMille Theatre with offices above",
    "gameId": null,
-   "heightM": null,
-   "storeys": null,
-   "front": "Six or seven storeys, heavy cornice",
+   "heightM": 37.8,
+   "storeys": 10,
+   "front": "Pale stone block of about ten floors under a deep bracketed cornice (research 2, block 1000)",
    "signs1974": "Two painted boards round the corner, five storeys high: a rock guitarist's record",
    "photos": [
     {
@@ -531,7 +531,7 @@
    "gameId": null,
    "heightM": null,
    "storeys": null,
-   "front": "A work trailer inside a frame of pipes hung with white cloth panels, the four small letters over and over in red or black; the priest's bronze before a tall cross, 1937; planting and lamps south of it",
+   "front": "A work trailer inside a light frame of pipes hung with white cloth, black letters, in 1973 and 1974; red cloth not before 1978 (research 2, block 1018). The priest's bronze before a tall stone cross at the north, the showman's at the south, trees in planters, a railing",
    "signs1974": "see front",
    "photos": [
     {

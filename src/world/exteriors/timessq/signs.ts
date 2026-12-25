@@ -27,18 +27,18 @@ const tubes = (k: Kit, t: string, s: number, y: number, h: number, room: number,
 /** open steel lattice between two heights */
 const lattice = (k: Kit, x0: number, x1: number, y0: number, y1: number, d: number, lod: Lod) => { paint(IRON, 1); const n = Math.max(1, Math.round((x1 - x0) / 5)), m = Math.max(1, Math.round((y1 - y0) / 5)), X = (i: number) => x0 + ((x1 - x0) * i) / n, Y = (j: number) => y0 + ((y1 - y0) * j) / m; for (let i = 0; i <= n; i++) k.bar(R, [X(i), y0, d], [X(i), y1, d], 0.26); for (let j = 0; j <= m; j++) k.bar(R, [x0, Y(j), d], [x1, Y(j), d], 0.2); if (lod < 2) for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) k.bar(R, (i + j) % 2 ? [X(i), Y(j), d] : [X(i + 1), Y(j), d], (i + j) % 2 ? [X(i + 1), Y(j + 1), d] : [X(i), Y(j + 1), d], 0.12); };
 
-/** W 47th, narrow end of the block: showroom board, cola, whisky on one steel tower */
-const northEnd: Draw = (k, L, lod) => {
-  const a = 3.5, b = L - 3, c = (a + b) / 2, W = b - a; lattice(k, a, b, 9, 48, -0.5, lod); lattice(k, a, b, 9, 48, -5, lod);
-  field(k, a - 1, b + 1, 7.4, 14.2, 0.3, WHITE, 0.6); rim(k, a - 1, b + 1, 7.4, 14.2, 0.2, 0.2, IRON); line(k, 'Castaway', c, 10.3, 3, W - 1, 'script', [0.5, 0.02, 0.02], lod, 0.36); line(k, 'CONVERTIBLES', c, 8.9, 1, W * 0.62, 'gothic', BLACK, lod, 0.36); line(k, 'COMPANY NEVER LEAVES', c, 7.85, 0.65, W * 0.62, 'gothic', [0.3, 0.02, 0.02], lod, 0.36);
-  field(k, a, b, 15.5, 31, 0.3, RED, 0.9); rim(k, a, b, 15.5, 31, 0.2, 0.3, [0.5, 0.48, 0.45]); // the cola: cream capitals, the O an eye that closes; lamps below for time and temperature
-  tubes(k, 'COLA', c, 25, 4.2, W - 2.4, [1.15, 1.02, 0.78], lod, 'gothic', 0.4); tubes(k, 'COMA', c, 19.8, 4.2, W - 2.4, [1.15, 1.02, 0.78], lod, 'gothic', 0.4); line(k, 'WAKE UP LATER', c, 18.2, 0.95, W - 4, 'gothic', CREAM, lod, 0.4); bulbWord(k, '8:30  84°'.replace('°', ''), c, 16.2, 0.4, 1.2, W * 0.5, [1.4, 0.7, 0.3], lod);
-  field(k, a, b, 33, 46.5, 0.3, [0.05, 0.075, 0.12], 0.4); rim(k, a, b, 33, 46.5, 0.2, 0.3, [0.4, 0.4, 0.4]); tubes(k, 'Seagrump\'s', c, 40.3, 4.6, W - 1.6, AMBER, lod, 'script', 0.5); tubes(k, 'Canadian', c, 34.8, 4.4, W - 2.4, AMBER, lod, 'script', 0.5); for (const y of [33.35, 46.1]) bulbs(k, a + 0.4, b - 0.4, y, 0.5, lod ? 0.8 : 0.55, 0.12, lod);
+/** the island's south end: one white board over the whole wall above the shop */
+const showroom: Draw = (k, L, lod) => {
+  const a = 0.2, b = L - 0.2, c = L / 2, W = b - a; field(k, a, b, 4.4, 13.2, 0.4, WHITE, 0.7); rim(k, a, b, 4.4, 13.2, 0.3, 0.2, IRON); line(k, 'Castaway', c, 9.4, 3, W - 1.4, 'script', [0.5, 0.02, 0.02], lod, 0.46); line(k, 'CONVERTIBLES', c, 8.1, 1, W * 0.5, 'gothic', BLACK, lod, 0.46); line(k, 'COMPANY NEVER LEAVES', c, 4.9, 0.7, W * 0.5, 'gothic', [0.3, 0.02, 0.02], lod, 0.46);
+  k.uvMap = () => [0, 0]; const F = (p: P2[], q: V3, e: number) => flat(k, c, 6.6, p, 0.44 + e * 0.02, q); F([[-3.2, -0.7], [3.2, -0.7], [3.2, 0.2], [-3.2, 0.2]], [0.5, 0.26, 0.08], 0); F([[-3.7, -0.8], [-3.1, -0.8], [-3.1, 0.7], [-3.7, 0.7]], [0.42, 0.2, 0.06], 1); F([[3.1, -0.8], [3.7, -0.8], [3.7, 0.7], [3.1, 0.7]], [0.42, 0.2, 0.06], 1); F([[-3.1, 0.2], [3.1, 0.2], [2.9, 1.1], [-2.9, 1.1]], [0.45, 0.22, 0.07], 1); F([[-2.4, 0.15], [1.9, 0.15], [1.6, 0.55], [0.4, 0.75], [-1.9, 0.5]], [0.15, 0.25, 0.42], 2); k.uvMap = null; // (someone asleep under a blanket)
 };
-/** the brick lofts behind: four capitals over the roof, and upright at both corners */
-const mono: Draw = (k, L, lod) => {
-  const a = 6, b = L - 3; lattice(k, a, b, 44, 47, -0.6, lod); paint(BLACK, 1); k.box(R, a, b, 46.5, 54.5, -0.5, 0, [], 1, 0.9); [...'MONO'].forEach((q, i) => tubes(k, q, a + ((i + 0.5) * (b - a)) / 4, 47.8, 5.4, 7.6, [1.15, 1.13, 1.08], lod, 'slab', 0.1));
-  for (const s of [a, b - 5]) { paint(BLACK, 1); k.box(R, s, s + 5, 23, 45.5, 0, 0.9, ['back'], 1, 0.9); [...'MONO'].forEach((q, i) => tubes(k, q, s + 2.5, 40.2 - i * 5.3, 3.9, 4.2, [1.15, 1.13, 1.08], lod, 'slab', 1)); }
+/** 1600 Broadway's narrow end, the landmark of the view: cola on the wall, whisky over the roof, four capitals round it */
+const stack: Draw = (k, L, lod) => {
+  const a = 9, b = L - 9, c = L / 2, W = b - a; lattice(k, 5, L - 5, 34, 56, -0.7, lod); lattice(k, 5, L - 5, 34, 56, -5, lod);
+  field(k, a, b, 14.5, 32.5, 0.4, RED, 0.9); rim(k, a, b, 14.5, 32.5, 0.3, 0.3, [0.5, 0.48, 0.45]); // cream capitals; lamps below for time and temperature
+  tubes(k, 'COLA', c, 25.6, 4.8, W - 2, [1.15, 1.02, 0.78], lod, 'gothic', 0.55); tubes(k, 'COMA', c, 19.9, 4.8, W - 2, [1.15, 1.02, 0.78], lod, 'gothic', 0.55); line(k, 'WAKE UP LATER', c, 18, 1.1, W - 3, 'gothic', CREAM, lod, 0.5); bulbWord(k, '8:30   84', c, 15.6, 0.5, 1.3, W * 0.6, [1.4, 0.7, 0.3], lod);
+  field(k, a, b, 36.5, 50.5, 0.4, [0.05, 0.075, 0.12], 0.4); rim(k, a, b, 36.5, 50.5, 0.3, 0.3, [0.4, 0.4, 0.4]); tubes(k, "Seagrump's", c, 44, 4.8, W - 1.2, AMBER, lod, 'script', 0.6); tubes(k, 'Canadian', c, 38.2, 4.6, W - 2, [1.1, 1.05, 0.95], lod, 'script', 0.6); for (const y of [36.9, 50.1]) bulbs(k, a + 0.4, b - 0.4, y, 0.6, lod ? 0.8 : 0.55, 0.12, lod);
+  const x0 = a - 4.6, x1 = b + 4.6; paint(BLACK, 1); k.box(R, x0, x1, 51, 57.6, -0.5, 0.3, [], 1, 0.9); [...'MONO'].forEach((q, i) => tubes(k, q, x0 + ((i + 0.5) * (x1 - x0)) / 4, 51.9, 4.8, 6, [1.15, 1.13, 1.08], lod, 'slab', 0.4)); for (const s of [x0, b + 0.5]) { paint(BLACK, 1); k.box(R, s, s + 4.1, 33.5, 51, -0.4, 0.3, [], 1, 0.9); [...'MONO'].forEach((q, i) => tubes(k, q, s + 2.05, 46.9 - i * 4.25, 3.4, 3.5, [1.15, 1.13, 1.08], lod, 'slab', 0.4)); }
 };
 /** Broadway, W 45th to 46th: one film on a board as long as the block, the painters' scaffold still hanging at its end */
 const bridge: Draw = (k, L, lod) => {
@@ -74,12 +74,12 @@ const grudges: Draw = (k, L, lod) => { lattice(k, 2, L - 2, 205, 206.4, 0, lod);
 /** W 47th, a record: a guitarist bent over his guitar, his face behind his hair */
 const record: Draw = (k, L, lod) => {
   const y0 = 9.5, y1 = 29.5, m = L / 2; field(k, 0.3, L - 0.3, y0, y1, 0.5, [0.02, 0.02, 0.03], 0.35); rim(k, 0.2, L - 0.2, y0 - 0.1, y1 + 0.1, 0.4, 0.25, [0.5, 0.5, 0.48]); k.uvMap = () => [0, 0]; const u = Math.min(L * 0.11, 1.5), S: V3 = [0.62, 0.4, 0.26], H: V3 = [0.5, 0.34, 0.14], at = (p: P2[], c: V3, e: number) => flat(k, m, 17.5, p.map(([a, b]) => [a * u, b * u] as P2), 0.55 + e * 0.02, c);
-  at([[-2.6, -4.6], [2.6, -4.6], [2.9, 1.2], [1.6, 2.8], [-1.6, 2.8], [-2.9, 1.2]], S, 1); at(oval(0.2, 3.9, 1.25, 1.55, lod === 2 ? 10 : 22), S, 2); at([[-1.6, 2.4], [-1.5, 5.0], [-0.4, 6.0], [1.0, 5.9], [1.9, 4.8], [2.1, 2.0], [1.2, 1.2], [1.0, 3.6], [0.2, 2.1], [-0.6, 3.2], [-0.9, 1.4]], H, 3); at([[-3.4, -3.3], [-1.6, -4.1], [0.2, -3.0], [0.9, -3.4], [1.6, -2.2], [0.8, -1.3], [0.0, -1.2], [-1.0, -1.6], [-2.6, -1.7]], [0.55, 0.08, 0.03], 4); at([[0.6, -2.3], [1.0, -2.8], [5.0, 0.4], [4.7, 0.8]], [0.12, 0.06, 0.03], 5); k.uvMap = null;
+  at([[-2.6, -4.6], [2.6, -4.6], [2.9, 1.2], [1.6, 2.8], [-1.6, 2.8], [-2.9, 1.2]], [0.16, 0.07, 0.2], 1); at(oval(0.2, 3.9, 1.25, 1.55, lod === 2 ? 10 : 22), S, 2); at([[-1.6, 2.4], [-1.5, 5.0], [-0.4, 6.0], [1.0, 5.9], [1.9, 4.8], [2.1, 2.0], [1.2, 1.2], [1.0, 3.6], [0.2, 2.1], [-0.6, 3.2], [-0.9, 1.4]], H, 3); at([[-3.4, -3.3], [-1.6, -4.1], [0.2, -3.0], [0.9, -3.4], [1.6, -2.2], [0.8, -1.3], [0.0, -1.2], [-1.0, -1.6], [-2.6, -1.7]], [0.55, 0.08, 0.03], 4); at([[0.6, -2.3], [1.0, -2.8], [5.0, 0.4], [4.7, 0.8]], [0.12, 0.06, 0.03], 5); k.uvMap = null;
   line(k, 'THE GLASS ELEVATORS', m, y1 - 2.3, 1.7, L - 1.4, 'show', [0.85, 0.82, 0.74], lod, 0.75); line(k, 'TWO FLOORS DOWN', m, y0 + 0.9, 1.6, L - 1.4, 'block', [0.85, 0.55, 0.12], lod, 0.75);
 };
 /** beside the Victoria: white on black, an unamused sheep */
 const sheep: Draw = (k, L, lod) => { field(k, 0.4, L - 0.4, 15.6, 27, 0.4, BLACK, 0.1); rim(k, 0.3, L - 0.3, 15.5, 27.1, 0.3, 0.2, IRON); k.uvMap = () => [0, 0]; const m = L / 2, n = lod === 2 ? 10 : 20, F = (p: P2[], c: V3, e: number) => flat(k, m, 22.6, p, 0.45 + e * 0.02, c); for (let i = 0; i < 9; i++) F(oval(Math.cos(i * 0.7) * 2, Math.sin(i * 0.7) * 1.7 + 0.4, 1, 1, n), WHITE, 1); F(oval(0, 0, 2.2, 1.9, n), WHITE, 2); F(oval(0, -0.4, 1.15, 1.7, n), [0.12, 0.11, 0.1], 3); for (const q of [-1, 1]) { F(oval(q * 0.45, 0.2, 0.26, 0.13, n), WHITE, 4); F(oval(q * 0.45, 0.16, 0.1, 0.1, 8), BLACK, 5); F(oval(q * 1.6, 0.35, 0.65, 0.24, n), [0.12, 0.11, 0.1], 2); } k.uvMap = null; line(k, 'SHEEP BOARD OF AMERICA', m, 17.9, 1.5, L - 2, 'gothic', WHITE, lod, 0.6); line(k, 'IT ITCHES BECAUSE IT CARES', m, 16.4, 0.95, L - 2, 'gothic', WHITE, lod, 0.6); };
-const embassy: Draw = (k, _L, lod, t) => { marquee(k, { s0: 7, s1: 16.5, out: 3.4, nose: 9.5, y: 3.7, board: 1.9, lines: ['SEVEN SLOW PUNCHES', 'CRANE OWES TIGER'], name: 'EMBASSY', tube: TUBE.white, enamel: [0.5, 0.49, 0.46], trim: [0.4, 0.4, 0.38], bright: 1.4 }, lod, t); for (const [s, a, c] of [[1, 'SHRINK TO FIT', [0.62, 0.52, 0.2]], [6.2, 'ONE FLAVOR, MANY COLORS', [0.6, 0.56, 0.46]]] as [number, string, V3][]) { void a; field(k, s, s + 4, 12, 34, 0.4, c, 0.4); rim(k, s, s + 4, 12, 34, 0.35, 0.18, WHITE); } };
+const embassy: Draw = (k, _L, lod, t) => { marquee(k, { s0: 2.2, s1: 11.8, out: 3.4, nose: 9.6, y: 3.7, board: 1.9, lines: ['SEVEN SLOW PUNCHES', 'CRANE OWES TIGER'], name: 'EMBASSY', tube: TUBE.white, enamel: [0.5, 0.49, 0.46], trim: [0.4, 0.4, 0.38], bright: 1.4 }, lod, t); for (const [s, a, c] of [[1, 'SHRINK TO FIT', [0.62, 0.52, 0.2]], [6.2, 'ONE FLAVOR, MANY COLORS', [0.6, 0.56, 0.46]]] as [number, string, V3][]) { void a; field(k, s, s + 4, 12, 34, 0.4, c, 0.4); rim(k, s, s + 4, 12, 34, 0.35, 0.18, WHITE); } };
 const palace: Draw = (k, L, lod, t) => { marquee(k, { s0: 0.6, s1: L - 0.6, out: 3.8, nose: L - 1.2, y: 3.8, board: 1.9, lines: ['LORELEI'], name: 'PALACE', tube: TUBE.gold, enamel: [0.2, 0.13, 0.03], trim: [0.42, 0.34, 0.16], bright: 1.8 }, lod, t); field(k, 0.5, L - 0.5, 9.5, 30, 0.4, [0.62, 0.55, 0.42], 0.5); rim(k, 0.4, L - 0.4, 9.4, 30.1, 0.35, 0.2, [0.4, 0.33, 0.15]); line(k, 'LORELEI', L / 2, 20, 2.2, L - 1.6, 'deco', [0.3, 0.02, 0.05], lod, 0.5); line(k, 'PALACE', L / 2, 12, 1.4, L - 2, 'gothic', BLACK, lod, 0.5); };
 /** Howard Yawnson's at the corner of W 46th: tomato and cream */
 const yawnson: Draw = (k, L, lod) => { const a = L - 21, b = L - 0.4; field(k, a, b, 5.4, 9, 0.6, CREAM, 0.8); rim(k, a, b, 5.4, 9, 0.5, 0.18, RED); line(k, "HOWARD YAWNSON'S", (a + b) / 2, 6.9, 1.5, b - a - 1.4, 'chrome', [0.55, 0.06, 0.03], lod, 0.7); line(k, 'ONE FLAVOR, MANY COLORS', (a + b) / 2, 5.8, 0.7, b - a - 3, 'gothic', [0.55, 0.06, 0.03], lod, 0.7); };
@@ -87,21 +87,21 @@ void frame; void say; void INK; void RED_LETTER;
 
 const BWAY: P2[] = [[-633, -1806], [-638.2, -1833.8]];
 const LIST: Sign[] = [
-  { id: 'ts_sign_north', group: 'ts_north', game: 920207, name: "North end: Castaway, Cola-Coma, Seagrump's", a: [-644, -1962.5], b: [-619.5, -1962.5], y: [7, 48], draw: northEnd },
-  { id: 'ts_sign_mono', group: 'ts_1600', game: 920208, name: 'Mono', a: [-664, -2039], b: [-623, -2039], y: [44, 54.5], draw: mono },
+  { id: 'ts_sign_north', group: 'ts_north', game: 920207, name: 'Castaway Convertibles', a: [-645, -1963], b: [-625, -1963], y: [4.4, 13.2], draw: showroom },
+  { id: 'ts_sign_stack', group: 'ts_1600', game: 920208, name: "Cola-Coma, Seagrump's, Mono", a: [-662, -2044], b: [-626, -2044], y: [14.5, 57.6], draw: stack },
   { id: 'ts_sign_bridge', group: 'victoria1547', game: 920114, seat: BWAY, name: 'The Bridge That Left Town', a: [-633, -1803.4], b: [-643.8, -1862.9], y: [7.5, 23], draw: bridge },
   { id: 'ts_sign_badge', group: 'astor1537', game: 920113, seat: BWAY, name: 'Badge in His Boot', a: [-659.9, -1803.4], b: [-633, -1803.4], y: [8, 22.6], draw: badge },
   { id: 'ts_sign_marquees', group: 'victoria1547', game: 920114, seat: BWAY, name: 'Flea market, Victoria', a: [-633, -1803.4], b: [-643.8, -1862.9], y: [3.7, 6.3], draw: marquees },
   { id: 'ts_sign_state', group: 'ts_state', game: 920201, name: 'State', a: [-594.7, -1863.6], b: [-594.7, -1803], y: [4, 7], draw: state },
-  { id: 'ts_sign_gold', group: 'ts_1552', game: 920203, name: 'Gold Squeal', a: [-594.5, -1893], b: [-582.5, -1882.8], y: [15.5, 36], draw: champagne },
-  { id: 'ts_sign_tardex', group: 'ts_1552', game: 920203, name: 'Tardex', a: [-593.5, -1890.5], b: [-593.5, -1882.5], y: [7, 19.6], draw: clock },
+  { id: 'ts_sign_gold', group: 'ts_1552', game: 920203, name: 'Gold Squeal', a: [-596, -1893], b: [-584, -1882.8], y: [15.5, 36], draw: champagne },
+  { id: 'ts_sign_tardex', group: 'ts_1552', game: 920203, name: 'Tardex', a: [-595, -1891], b: [-595, -1882.5], y: [7, 19.6], draw: clock },
   ...([[[-671.9, -1726.7], [-671.9, -1778.1]], [[-705.4, -1726.7], [-671.9, -1726.7]], [[-671.9, -1778.1], [-705.4, -1778.1]], [[-705.4, -1778.1], [-705.4, -1726.7]]] as [P2, P2][]).map(([a, b], i): Sign => ({ id: `ts_sign_grudges${i}`, group: 'astor1515', game: 4256, name: "Grudge's", a, b, y: [205, 212.5], draw: grudges })),
-  { id: 'ts_sign_record_w', group: 'ts_w47', game: 920206, name: 'The Glass Elevators', a: [-593.5, -1945.5], b: [-593.5, -1929], y: [9.5, 29.5], draw: record },
-  { id: 'ts_sign_record_s', group: 'ts_w47', game: 920206, name: 'The Glass Elevators', a: [-593.5, -1929], b: [-579, -1929], y: [9.5, 29.5], draw: record },
-  { id: 'ts_sign_sheep', group: 'ts_w46a', game: 920209, name: 'Sheep Board of America', a: [-666, -1882.5], b: [-649, -1882.5], y: [15.5, 27], draw: sheep },
-  { id: 'ts_sign_yawnson', group: 'ts_w46a', game: 920209, name: "Howard Yawnson's", a: [-685, -1882.5], b: [-649, -1882.5], y: [5, 9], draw: yawnson },
-  { id: 'ts_sign_embassy', group: 'ts_1560', game: 920204, name: 'Embassy', a: [-593.5, -1908], b: [-593.5, -1890.5], y: [3.7, 34], draw: embassy },
-  { id: 'ts_sign_palace', group: 'ts_palace', game: 920205, name: 'Palace', a: [-593.5, -1918], b: [-593.5, -1908], y: [3.8, 30], draw: palace },
+  { id: 'ts_sign_record_w', group: 'ts_w47', game: 920206, name: 'The Glass Elevators', a: [-596, -1980], b: [-596, -1961], y: [9.5, 29.5], draw: record },
+  { id: 'ts_sign_record_s', group: 'ts_w47', game: 920206, name: 'The Glass Elevators', a: [-596, -1961], b: [-577, -1961], y: [9.5, 29.5], draw: record },
+  { id: 'ts_sign_sheep', group: 'ts_w46a', game: 920209, name: 'Sheep Board of America', a: [-667, -1882.5], b: [-650, -1882.5], y: [15.5, 27], draw: sheep },
+  { id: 'ts_sign_yawnson', group: 'ts_w46a', game: 920209, name: "Howard Yawnson's", a: [-681, -1882.5], b: [-650, -1882.5], y: [5, 9], draw: yawnson },
+  { id: 'ts_sign_embassy', group: 'ts_1560', game: 920204, name: 'Embassy', a: [-595, -1905], b: [-595, -1891], y: [3.7, 34], draw: embassy },
+  { id: 'ts_sign_palace', group: 'ts_palace', game: 920205, name: 'Palace', a: [-595, -1920], b: [-595, -1905], y: [3.8, 30], draw: palace },
 ];
 export const SIGN_IDS: [string, string][] = LIST.map((s) => [s.group, s.id]);
 /** the signs as parts of the houses they hang on: seated on the house's own ground */

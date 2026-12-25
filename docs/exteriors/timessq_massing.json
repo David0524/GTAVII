@@ -1,282 +1,380 @@
 {
- "note": "Times Square, July 1974: outlines and heights the map lacks or has wrong. top: metres above the sidewalk; rings in world x, z. North of z = -1874 the modelled city ends.",
+ "note": "Times Square north of the modelled city (z = -1874), July 1974. top: meters above the sidewalk; rings in world x, z. Loew's State and W 45th to 46th are in src/shared/chunkFormat.ts, RESHAPED.",
  "buildings": [
   {
    "building": 920203,
    "new": true,
-   "replaces": [],
-   "name": "1552 Broadway, shoe store",
-   "top": 15.5,
+   "name": "1552 Broadway, 1552 Broadway",
+   "top": 16.9,
    "ring": [
     [
-     -593.5,
-     -1890.5
+     -595,
+     -1891
     ],
     [
-     -563,
-     -1890.5
+     -570,
+     -1891
     ],
     [
-     -563,
+     -570,
      -1882.5
     ],
     [
-     -593.5,
+     -595,
      -1882.5
     ]
    ],
-   "source": "docs/research/buildings/timessq.json: i_miller",
-   "certainty": "building sourced (A), height and outline by eye from the photographs"
+   "source": "docs/research/buildings 999, 1000, 1018, 1019, 1020 (west branch) and timessq.json",
+   "certainty": "houses sourced, outlines good to a few meters, heights as in the records or by storeys"
   },
   {
    "building": 920204,
    "new": true,
-   "replaces": [],
-   "name": "1560 Broadway",
-   "top": 62,
+   "name": "1560 Broadway, 1560 Broadway",
+   "top": 57.3,
    "ring": [
     [
-     -593.5,
-     -1908
+     -586,
+     -1912
     ],
     [
-     -563,
-     -1908
+     -540,
+     -1912
     ],
     [
-     -563,
-     -1890.5
+     -540,
+     -1891
     ],
     [
-     -593.5,
-     -1890.5
+     -586,
+     -1891
     ]
    ],
-   "source": "docs/research/buildings/timessq.json: b1560",
-   "certainty": "building sourced (A), height and outline by eye from the photographs"
+   "parts": [
+    {
+     "top": 57.3,
+     "ring": [
+      [
+       -586,
+       -1912
+      ],
+      [
+       -540,
+       -1912
+      ],
+      [
+       -540,
+       -1891
+      ],
+      [
+       -586,
+       -1891
+      ]
+     ]
+    },
+    {
+     "top": 12,
+     "ring": [
+      [
+       -595,
+       -1905
+      ],
+      [
+       -586,
+       -1905
+      ],
+      [
+       -586,
+       -1891
+      ],
+      [
+       -595,
+       -1891
+      ]
+     ]
+    }
+   ],
+   "source": "docs/research/buildings 999, 1000, 1018, 1019, 1020 (west branch) and timessq.json",
+   "certainty": "houses sourced, outlines good to a few meters, heights as in the records or by storeys"
   },
   {
    "building": 920205,
    "new": true,
-   "replaces": [],
-   "name": "Palace Theatre, office wing",
-   "top": 45,
+   "name": "Palace Theatre, 1564 Broadway",
+   "top": 42,
    "ring": [
     [
-     -593.5,
-     -1918
+     -595,
+     -1920
     ],
     [
      -572,
-     -1918
+     -1920
     ],
     [
      -572,
-     -1908
+     -1905
     ],
     [
-     -593.5,
-     -1908
+     -595,
+     -1905
     ]
    ],
-   "source": "docs/research/buildings/timessq.json: palace",
-   "certainty": "storeys sourced (B), height and outline by eye"
-  },
-  {
-   "building": 920206,
-   "new": true,
-   "replaces": [],
-   "name": "Seventh Avenue and W 47th, corner",
-   "top": 32,
-   "ring": [
-    [
-     -593.5,
-     -1945.5
-    ],
-    [
-     -568,
-     -1945.5
-    ],
-    [
-     -568,
-     -1929
-    ],
-    [
-     -593.5,
-     -1929
-    ]
-   ],
-   "source": "docs/research/buildings/timessq.json: ronson_corner",
-   "certainty": "building sourced (A), height and outline by eye from the photographs"
+   "source": "docs/research/buildings 999, 1000, 1018, 1019, 1020 (west branch) and timessq.json",
+   "certainty": "houses sourced, outlines good to a few meters, heights as in the records or by storeys"
   },
   {
    "building": 920214,
    "new": true,
-   "replaces": [],
-   "name": "Low front between the Palace and the corner",
-   "top": 9,
+   "name": "Savings bank, 1568 Broadway",
+   "top": 10.5,
    "ring": [
     [
-     -593.5,
-     -1929
+     -595,
+     -1945.5
     ],
     [
-     -572,
-     -1929
+     -568,
+     -1945.5
     ],
     [
-     -572,
-     -1918
+     -568,
+     -1920
     ],
     [
-     -593.5,
-     -1918
+     -595,
+     -1920
     ]
    ],
-   "source": "docs/research/buildings/timessq.json: v. s74",
-   "certainty": "seen in the photograph of 1974 (A), size by eye"
+   "source": "docs/research/buildings 999, 1000, 1018, 1019, 1020 (west branch) and timessq.json",
+   "certainty": "houses sourced, outlines good to a few meters, heights as in the records or by storeys"
   },
   {
-   "building": 920207,
+   "building": 920206,
    "new": true,
-   "replaces": [],
-   "name": "North end, low wedge with the showroom",
-   "top": 9,
+   "name": "DeMille Theatre, 701 Seventh Avenue",
+   "top": 37.8,
    "ring": [
     [
-     -644,
-     -1962.5
+     -596,
+     -1993
     ],
     [
-     -619.5,
-     -1962.5
+     -546,
+     -1993
     ],
     [
-     -619.5,
-     -2022
+     -546,
+     -1961
     ],
     [
-     -660,
-     -2022
+     -596,
+     -1961
     ]
    ],
-   "source": "docs/research/buildings/timessq.json: north_end",
-   "certainty": "building sourced (A), height and outline by eye from the photographs"
+   "source": "docs/research/buildings 999, 1000, 1018, 1019, 1020 (west branch) and timessq.json",
+   "certainty": "houses sourced, outlines good to a few meters, heights as in the records or by storeys"
   },
   {
-   "building": 920208,
+   "building": 920215,
    "new": true,
-   "replaces": [],
-   "name": "1600 Broadway",
-   "top": 44,
+   "name": "711-719 Seventh Avenue, 711 Seventh Avenue",
+   "top": 15.2,
    "ring": [
     [
-     -664,
-     -2039
+     -594,
+     -2008
     ],
     [
-     -623,
-     -2039
+     -571,
+     -2008
     ],
     [
-     -623,
-     -2101
+     -571,
+     -1993
     ],
     [
-     -680,
-     -2101
+     -594,
+     -1993
     ]
    ],
-   "source": "docs/research/buildings/timessq.json: b1600",
-   "certainty": "building sourced (A), height and outline by eye from the photographs"
+   "parts": [
+    {
+     "top": 15.2,
+     "ring": [
+      [
+       -594,
+       -2008
+      ],
+      [
+       -571,
+       -2008
+      ],
+      [
+       -571,
+       -1993
+      ],
+      [
+       -594,
+       -1993
+      ]
+     ]
+    },
+    {
+     "top": 14,
+     "ring": [
+      [
+       -594,
+       -2016
+      ],
+      [
+       -571,
+       -2016
+      ],
+      [
+       -571,
+       -2008
+      ],
+      [
+       -594,
+       -2008
+      ]
+     ]
+    },
+    {
+     "top": 10.1,
+     "ring": [
+      [
+       -594,
+       -2024
+      ],
+      [
+       -571,
+       -2024
+      ],
+      [
+       -571,
+       -2016
+      ],
+      [
+       -594,
+       -2016
+      ]
+     ]
+    }
+   ],
+   "source": "docs/research/buildings 999, 1000, 1018, 1019, 1020 (west branch) and timessq.json",
+   "certainty": "houses sourced, outlines good to a few meters, heights as in the records or by storeys"
   },
   {
    "building": 920209,
    "new": true,
-   "replaces": [],
-   "name": "Broadway, NW corner of W 46th",
-   "top": 15,
+   "name": "Broadway and W 46th Street, 1551 Broadway",
+   "top": 12.2,
    "ring": [
     [
-     -649,
+     -650,
      -1882.5
     ],
     [
-     -653,
-     -1898
+     -653.6,
+     -1897
     ],
     [
-     -685,
-     -1898
+     -681,
+     -1897
     ],
     [
-     -685,
+     -681,
      -1882.5
     ]
    ],
-   "source": "docs/research/buildings/timessq.json: v. l70",
-   "certainty": "row sourced from photographs, houses by eye"
+   "source": "docs/research/buildings 999, 1000, 1018, 1019, 1020 (west branch) and timessq.json",
+   "certainty": "houses sourced, outlines good to a few meters, heights as in the records or by storeys"
   },
   {
    "building": 920210,
    "new": true,
-   "replaces": [],
-   "name": "Broadway, W 46th to 47th, west side, second",
-   "top": 19,
+   "name": "1555 Broadway, 1555 Broadway",
+   "top": 15.2,
    "ring": [
     [
-     -653,
-     -1898
+     -653.6,
+     -1897
     ],
     [
-     -657.5,
-     -1914
+     -655.4,
+     -1904
     ],
     [
-     -685,
-     -1914
+     -681,
+     -1904
     ],
     [
-     -685,
-     -1898
+     -681,
+     -1897
     ]
    ],
-   "source": "docs/research/buildings/timessq.json: l70",
-   "certainty": "as above"
+   "source": "docs/research/buildings 999, 1000, 1018, 1019, 1020 (west branch) and timessq.json",
+   "certainty": "houses sourced, outlines good to a few meters, heights as in the records or by storeys"
   },
   {
    "building": 920211,
    "new": true,
-   "replaces": [],
-   "name": "Broadway, W 46th to 47th, west side, third",
-   "top": 13,
+   "name": "1557 Broadway, 1557 Broadway",
+   "top": 13.9,
    "ring": [
     [
-     -657.5,
-     -1914
+     -655.4,
+     -1904
+    ],
+    [
+     -660.4,
+     -1924
+    ],
+    [
+     -681,
+     -1924
+    ],
+    [
+     -681,
+     -1904
+    ]
+   ],
+   "source": "docs/research/buildings 999, 1000, 1018, 1019, 1020 (west branch) and timessq.json",
+   "certainty": "houses sourced, outlines good to a few meters, heights as in the records or by storeys"
+  },
+  {
+   "building": 920216,
+   "new": true,
+   "name": "1565 Broadway, 1565 Broadway",
+   "top": 14.6,
+   "ring": [
+    [
+     -660.4,
+     -1924
     ],
     [
      -662,
      -1930
     ],
     [
-     -685,
+     -681,
      -1930
     ],
     [
-     -685,
-     -1914
+     -681,
+     -1924
     ]
    ],
-   "source": "docs/research/buildings/timessq.json: l70",
-   "certainty": "as above"
+   "source": "docs/research/buildings 999, 1000, 1018, 1019, 1020 (west branch) and timessq.json",
+   "certainty": "houses sourced, outlines good to a few meters, heights as in the records or by storeys"
   },
   {
    "building": 920212,
    "new": true,
-   "replaces": [],
-   "name": "Broadway, SW corner of W 47th",
-   "top": 17,
+   "name": "Broadway and W 47th Street, 1567 Broadway",
+   "top": 21.3,
    "ring": [
     [
      -662,
@@ -287,22 +385,151 @@
      -1945.5
     ],
     [
-     -690,
+     -705,
      -1945.5
     ],
     [
-     -690,
+     -705,
      -1930
     ]
    ],
-   "source": "docs/research/buildings/timessq.json: l70",
-   "certainty": "as above"
+   "source": "docs/research/buildings 999, 1000, 1018, 1019, 1020 (west branch) and timessq.json",
+   "certainty": "houses sourced, outlines good to a few meters, heights as in the records or by storeys"
+  },
+  {
+   "building": 920217,
+   "new": true,
+   "name": "Theater, W 46th Street, 205 West 46th Street",
+   "top": 26.2,
+   "ring": [
+    [
+     -723,
+     -1913
+    ],
+    [
+     -681.1,
+     -1913
+    ],
+    [
+     -681.1,
+     -1882.5
+    ],
+    [
+     -723,
+     -1882.5
+    ]
+   ],
+   "source": "docs/research/buildings 999, 1000, 1018, 1019, 1020 (west branch) and timessq.json",
+   "certainty": "houses sourced, outlines good to a few meters, heights as in the records or by storeys"
+  },
+  {
+   "building": 920218,
+   "new": true,
+   "name": "Strand Theatre building, 1579 Broadway",
+   "top": 18,
+   "ring": [
+    [
+     -670,
+     -1963
+    ],
+    [
+     -686,
+     -2023
+    ],
+    [
+     -715,
+     -2023
+    ],
+    [
+     -715,
+     -1963
+    ]
+   ],
+   "source": "docs/research/buildings 999, 1000, 1018, 1019, 1020 (west branch) and timessq.json",
+   "certainty": "houses sourced, outlines good to a few meters, heights as in the records or by storeys"
+  },
+  {
+   "building": 920207,
+   "new": true,
+   "name": "South end of the island, 1572 Broadway",
+   "top": 12.5,
+   "ring": [
+    [
+     -645,
+     -1963
+    ],
+    [
+     -652,
+     -1990
+    ],
+    [
+     -625,
+     -1990
+    ],
+    [
+     -625,
+     -1963
+    ]
+   ],
+   "source": "docs/research/buildings 999, 1000, 1018, 1019, 1020 (west branch) and timessq.json",
+   "certainty": "houses sourced, outlines good to a few meters, heights as in the records or by storeys"
+  },
+  {
+   "building": 920219,
+   "new": true,
+   "name": "1578-1590 Broadway, 1580 Broadway",
+   "top": 13.5,
+   "ring": [
+    [
+     -652,
+     -1990
+    ],
+    [
+     -661,
+     -2023
+    ],
+    [
+     -625,
+     -2023
+    ],
+    [
+     -625,
+     -1990
+    ]
+   ],
+   "source": "docs/research/buildings 999, 1000, 1018, 1019, 1020 (west branch) and timessq.json",
+   "certainty": "houses sourced, outlines good to a few meters, heights as in the records or by storeys"
+  },
+  {
+   "building": 920208,
+   "new": true,
+   "name": "1600 Broadway, 1600 Broadway",
+   "top": 36,
+   "ring": [
+    [
+     -662,
+     -2044
+    ],
+    [
+     -670,
+     -2076
+    ],
+    [
+     -626,
+     -2076
+    ],
+    [
+     -626,
+     -2044
+    ]
+   ],
+   "source": "docs/research/buildings 999, 1000, 1018, 1019, 1020 (west branch) and timessq.json",
+   "certainty": "houses sourced, outlines good to a few meters, heights as in the records or by storeys"
   },
   {
    "building": 920213,
    "new": true,
-   "replaces": [],
-   "name": "Dark slab of 48 storeys, W 50th to 51st",
+   "name": "Dark slab on W 50th Street, 1633 Broadway",
    "top": 204,
    "ring": [
     [
@@ -322,8 +549,8 @@
      -2198
     ]
    ],
-   "source": "docs/research/buildings/timessq.json: b1633",
-   "certainty": "seen in the photographs; name, place and height from memory"
+   "source": "docs/research/buildings 999, 1000, 1018, 1019, 1020 (west branch) and timessq.json",
+   "certainty": "houses sourced, outlines good to a few meters, heights as in the records or by storeys"
   }
  ]
 }
