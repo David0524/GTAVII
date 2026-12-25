@@ -114,7 +114,7 @@ export class CinematicPlayer {
     const run = ++this.run; if (this.playing) this.stop(true); // one scene at a time: the newer one takes the screen
     try { await this.start(id, opts, () => { if (run !== this.run) throw Object.assign(new Error(`cutscene ${id}: another scene took its place`), { superseded: true }); }); } catch (e) {
       if (run !== this.run) throw e; // the world belongs to the scene that took over
-      this.playing = false; this.fronts(null); this.host.cutsceneCast?.(null); this.host.cutsceneFlags?.(null); this.host.clearCutsceneProps?.();
+      this.playing = false; this.host.cutsceneCast?.(null); this.host.cutsceneFlags?.(null); this.host.clearCutsceneProps?.();
       if (this.scene?.interior) void this.host.cutsceneInterior?.(null);
       if (this.setProps) { this.host.scene?.remove(this.setProps); this.setProps = null; }
       if (this.cam) { this.cam.fov = this.restoreFov; this.cam.updateProjectionMatrix(); this.host.camera!.release(0); this.cam = null; }
@@ -467,8 +467,6 @@ export class CinematicPlayer {
   }
 
   /** Pose the camera, actors and film layer for the current time. */
-  private frontsOn = false;
-  private fronts(cam: { updateMatrixWorld(): void } | null) { if (cam) cam.updateMatrixWorld(); if (cam || this.frontsOn) this.host.frontsFull?.(!!cam); this.frontsOn = !!cam; }
   private apply(dt: number) {
     const tl = this.tl!, si = tl.shotIndexAt(this.t), shot = tl.shots[si];
     if (this.castShot !== si) { this.castShot = si; if (this.recast) { this.recast = false; for (const id of Object.keys(this.scene!.cast ?? {})) this.host.actors?.despawn(id); this.spawnActors(); } }
@@ -492,9 +490,6 @@ export class CinematicPlayer {
       if (pose.roll) cam.rotateZ((pose.roll * Math.PI) / 180);
       cam.fov = pose.fov; cam.updateProjectionMatrix();
     }
-    // the opening looks at the square from a roof: its fronts in full, not their far versions, during the wait and the first shot. Given back at the
-    // cut, so nothing changes in view (oversight 24 Dec)
-    this.fronts(cam && si === 0 && !!this.scene && /m01_opening$/.test(this.scene.id) ? cam : null);
     // the film within the film: the 1949 picture's grain and gate weave from the post pipeline, the rest in the overlay
     const film: ShotFilm = { ...(shot.screen ? { grain: 1.3, weave: 1, vignette: 1.5 } : {}), ...(shot.film && !Array.isArray(shot.film) ? shot.film : {}) };
     if (this.fx.classList.contains('film49') !== !!shot.screen) this.fx.classList.toggle('film49', !!shot.screen);

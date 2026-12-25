@@ -1418,13 +1418,6 @@ async function main() {
     // detailed ring that still shows its plain shell. Each of those weighs more than the few programs the player's cinema lets pass
     sceneReady: () => world.idle && links.pending() === 0 && builds.skipped === 0 && frameCount > 3 && !world.shellsNear(camera.position.x, camera.position.z, SCENE_M).length,
     viewMissing: () => { const p = links.pending(); camera.updateMatrixWorld(); const seen = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), camera.coordinateSystem); return [...(world.idle ? [] : ['blocks still loading']), ...world.shellsNear(camera.position.x, camera.position.z, Infinity, seen), ...(p ? [`${p} programs`] : []), ...(builds.skipped ? [`${builds.skipped} things left out`] : [])]; },
-    frontsFull: (on) => {
-      const H = world.heroes as unknown as { fullIn?(view: THREE.Frustum | null): void } | null; if (!H?.fullIn || (quality.name !== 'high' && quality.name !== 'ultra')) return; // (exteriors' KIT 1.4)
-      if (!on) { H.fullIn(null); return; }
-      // wider than the picture, so a front coming in at its edge has changed before it is seen
-      const c = camera.clone(); c.fov = Math.min(120, camera.fov * 1.5); c.updateProjectionMatrix(); c.updateMatrixWorld();
-      H.fullIn(new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse), c.coordinateSystem));
-    },
     drawnFrames: () => drawnFrames,
     pendingLinks: () => links.pending() + builds.skipped + 11 * world.shellsNear(camera.position.x, camera.position.z, SCENE_M).length,
     cutsceneSet: (st) => {
