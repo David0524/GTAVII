@@ -50,7 +50,7 @@ export const shops = (k: Kit, t: FacadeTools, L: number, e: number[], h: number,
 export const coping = (k: Kit, L: number, y: number, c: V3) => { paint(c, 1); k.box('paint', 0, L, y - 0.02, y + 0.14, -0.3, 0.05, ['bottom'], 1, 0.6); };
 
 /** 280-284 Eighth Avenue at W 24th, 1963: one storey of white glazed brick, a shop to the north, a supermarket at the corner, its window pasted over with price sheets, a
- *  yellow sign with large red letters (color photograph of 1977, https://www.flickr.com/photos/117199927@N03/54831263696; a bank by the 1980s). Its name is narrative's to give */
+ *  yellow sign with large red letters (color photograph of 1977, https://www.flickr.com/photos/117199927@N03/54831263696; a bank by the 1980s). Its name is narrative's */
 const WHITE: V3 = onBrick([0.52, 0.51, 0.47]), DARKM: V3 = [0.05, 0.048, 0.045];
 const MARKET = drawn(920054, '280-284 Eighth Avenue', 4.6, [[[-862.1, -147.8], [-862, -125.3]], [[-862, -125.3], [-825.3, -125.3]]], { brick_paint: WHITE, shopfront: [1.1, 1.05, 1] }, (k, l, t, L, n) => {
   const m = 'brick_paint' as const, glass = (a: number, b: number, y0: number, y1: number, each: number) => {
@@ -58,7 +58,7 @@ const MARKET = drawn(920054, '280-284 Eighth Avenue', 4.6, [[[-862.1, -147.8], [
     if (l < 2) { paint(null, 0.55); k.poly(m, [[a, y0, 0], [a, y0, -0.3], [a, y1, -0.3], [a, y1, 0]], [1, 0, 0]); k.poly(m, [[b, y0, -0.3], [b, y0, 0], [b, y1, 0], [b, y1, -0.3]], [-1, 0, 0]); k.poly(m, [[a, y1, 0], [a, y1, -0.3], [b, y1, -0.3], [b, y1, 0]], [0, -1, 0], 0.35); k.poly('stone', [[a, y0, -0.3], [a, y0, 0], [b, y0, 0], [b, y0, -0.3]], [0, 1, 0], 0.6); }
   };
   if (n === 0) { const q = 9.6, a = 10.0, b = L - 0.75, y0 = 0.35, y1 = 3.05; shops(k, t, q, [0.3, 4.95, q - 0.3], 3.3, m, 1); paint(null, 0.95); k.wall(m, 0, L, 3.3, 4.6, 0); k.wall(m, q - 0.35, L, y1, 3.3, 0); k.wall(m, q - 0.35, a, -1.2, y1, 0); k.wall(m, b, L, -1.2, y1, 0); k.wall(m, a, b, -1.2, y0, 0); glass(a, b, y0, y1, 1.9);
-    paint([0.62, 0.45, 0.04], 1); k.box('paint', a - 0.2, b + 0.2, 3.22, 4.38, 0, 0.2, ['back'], 1, 0.75); paint([0.42, 0.025, 0.02], 1); fit(k, plain(), 'SUPERMARKET', (a + b) / 2, 3.42, 0.204, 0.76, b - a - 1.2, l, 0.12);
+    paint([0.62, 0.45, 0.04], 1); k.box('paint', a - 0.2, b + 0.2, 3.22, 4.38, 0, 0.2, ['back'], 1, 0.75); paint([0.42, 0.025, 0.02], 1); fit(k, plain(), 'FOOD UNFAIR', (a + b) / 2, 3.58, 0.204, 0.66, b - a - 1.2, l, 0.12); if (l < 2) fit(k, plain(), 'DOUBLE STAMPS TUESDAY · ALL CARTS PULL LEFT', (a + b) / 2, 3.32, 0.204, 0.15, b - a - 1.2, l, 0.12);
     if (l < 2) { const C: V3[] = [[0.62, 0.6, 0.54], [0.62, 0.58, 0.3], [0.6, 0.6, 0.56]], P = plain(); for (let s = a + 0.12, i = 0; s < b - 0.7; i++) { const w = 0.55 + rnd() * 0.55, h = 0.7 + rnd() * 0.5, y = 0.75 + rnd() * 0.9; if (s > a + 7.4 && s < a + 8.9) { s += 1.6; continue; } paint(C[i % 3], 0.95); k.wall(P, s, s + w, y, y + h, -0.285); paint(i % 2 ? [0.42, 0.03, 0.025] : [0.04, 0.04, 0.05], 1); for (let q = 0; q < 3; q++) k.wall(P, s + 0.07, s + w - 0.07 - rnd() * 0.15, y + h - 0.2 - q * 0.2, y + h - 0.08 - q * 0.2 - (q ? 0.05 : 0), -0.28); s += w + 0.05 + rnd() * 0.12; } } }
   else { const a = 2.4, b = 14.8, y0 = 1.95, y1 = 3.25; paint(null, 0.95); k.wall(m, 0, a, -2.2, 4.6, 0); k.wall(m, b, L, -2.2, 4.6, 0); k.wall(m, a, b, -2.2, y0, 0); k.wall(m, a, b, y1, 4.6, 0); glass(a, b, y0, y1, 1.55); if (l < 2) { paint(DARKM, 0.9); k.wall('paint', L - 5.4, L - 4.3, -0.4, 2.1, 0.015); } }
   soot(0.2, L - 0.2, 4.55, 1.1, 0.35, 0, 2.4); coping(k, L, 4.6, [0.3, 0.29, 0.27]);
