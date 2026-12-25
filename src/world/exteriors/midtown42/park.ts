@@ -10,7 +10,7 @@ import { blade, TUBE, type Lod, type P2, type V3 } from './theater';
 
 const bboxOf = (p: P2[]): BuildingSpec['bbox'] => [Math.min(...p.map((v) => v[0])), Math.max(...p.map((v) => v[0])), Math.min(...p.map((v) => v[1])), Math.max(...p.map((v) => v[1]))];
 const outward = (r: P2[]): P2[] => (r.reduce((n, p, i) => { const q = r[(i + 1) % r.length]; return n + p[0] * q[1] - q[0] * p[1]; }, 0) > 0 ? [...r].reverse() : r);
-const LS = 'limestone_smooth' as const, HOTEL: BuildingSpec['tint'] = { limestone_smooth: [0.78, 0.76, 0.71], limestone: [0.78, 0.76, 0.72], brick: [0.6, 0.6, 0.6] /* dark red-brown in the color photograph of the 1950s (1280.json) */, acunit: [0.45, 0.44, 0.41], shopfront: [0.55, 0.6, 0.6] };
+const LS = 'limestone_smooth' as const, HOTEL: BuildingSpec['tint'] = { limestone_smooth: [0.78, 0.76, 0.71], limestone: [0.78, 0.76, 0.72], brick: [0.45, 0.44, 0.46] /* dark red-brown in the color photograph of the 1950s (1280.json) */, acunit: [0.45, 0.44, 0.41], shopfront: [0.55, 0.6, 0.6] };
 
 // ---------------------------------------------------------------- the hotel
 const SEAT: P2[] = [[348.3, -1564.3], [432.6, -1564.5]], BASE_H = 22;
