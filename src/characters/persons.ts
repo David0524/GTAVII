@@ -7,7 +7,7 @@
  * The crowd's build worker never sees narrative's files, so the text is repeated here. A sheet that changes must be changed here too.
  */
 import { generateAppearance } from './body/appearance';
-import { readsYoung } from './body/adult';
+import { readsYoung, YOUNG_HAIR } from './body/adult';
 
 export interface WrittenPerson { seed: number; sex: 0 | 1; /** the ages the text allows */ age: [number, number]; wear?: string }
 const F = 0, M = 1;
@@ -54,7 +54,8 @@ export const ONE: Record<string, WrittenPerson> = {
   stoop_husband: { seed: 9059, sex: M, age: [40, 49], wear: 'white undershirt, brown trousers, newspaper, brown loafers' },
   stoop_wife: { seed: 9123, sex: F, age: [40, 49], wear: 'blue house dress, pink headscarf, tan sandals' },
 };
-export const KIND: Record<string, { sex?: 0 | 1; age: [number, number] }> = {
+export const KIND: Record<string, { sex?: 0 | 1; age: [number, number]; /** no loose or soft haircut: a seller with a heavy fringe looked fifteen in his stand (oversight, 25 Dec) */ tidy?: boolean }> = {
+  news_vendor: { age: [45, 78], tidy: true }, vendor: { age: [38, 74], tidy: true }, cart_vendor: { age: [38, 74], tidy: true }, shoeshine: { sex: M, age: [45, 74], tidy: true }, flower_seller: { age: [38, 74], tidy: true }, peddler: { age: [38, 74], tidy: true }, grocer: { age: [40, 74], tidy: true },
   stickup_man: { sex: M, age: [28, 48] },
   prentiss_mover: { sex: M, age: [28, 48] },
   carrier_muscle: { sex: M, age: [28, 50] },
@@ -80,7 +81,7 @@ export function personSeed(archetype: string | undefined, seed: number): number 
   const kind = KIND[k]; if (!kind) return seed;
   const id = `${k}:${seed}`, had = found.get(id); if (had !== undefined) return had;
   let s = seed >>> 0;
-  for (let i = 0; i < 400; i++, s = (seed + Math.imul(i, 0x9e3779b1)) >>> 0) { const a = generateAppearance(s); if ((kind.sex === undefined || (a.sex >= 0.5) === (kind.sex === M)) && a.age >= kind.age[0] && a.age <= kind.age[1] && !readsYoung(a)) break; }
+  for (let i = 0; i < 400; i++, s = (seed + Math.imul(i, 0x9e3779b1)) >>> 0) { const a = generateAppearance(s); if ((kind.sex === undefined || (a.sex >= 0.5) === (kind.sex === M)) && a.age >= kind.age[0] && a.age <= kind.age[1] && !readsYoung(a) && !(kind.tidy && YOUNG_HAIR.test(a.hair.style))) break; }
   if (found.size > 500) found.clear();
   found.set(id, s); return s;
 }

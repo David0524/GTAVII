@@ -8,9 +8,11 @@ import { generateAppearance, type Appearance } from './appearance';
 
 /** scanned heads the crowd does not use: they could pass for under 25 at a glance, whoever wears them (the faces chat looked at all 31 side by
  *  side, 24 Dec; a blonde ponytail and a cropped smooth face had been reported from the street and the Corwin's sofa) */
-export const YOUNG_HEADS = ['Female_Adult_01', 'Female_Adult_03', 'Female_Adult_04', 'Female_Adult_05', 'Female_Adult_07', 'Female_Adult_08', 'Female_Adult_11', 'Female_Adult_12', 'Female_Adult_13', 'Female_Adult_14', 'Female_Adult_15', 'Female_Adult_17', 'Female_Party_01', 'Male_Adult_01', 'Male_Adult_02', 'Male_Adult_06', 'Male_Adult_08', 'Male_Adult_09', 'Male_Adult_10', 'Male_Adult_11', 'Male_Adult_16'];
+export const YOUNG_HEADS = ['Female_Adult_01', 'Female_Adult_03', 'Female_Adult_04', 'Female_Adult_05', 'Female_Adult_07', 'Female_Adult_08', 'Female_Adult_11', 'Female_Adult_12', 'Female_Adult_13', 'Female_Adult_14', 'Female_Adult_15', 'Female_Adult_17', 'Female_Party_01', 'Male_Adult_01', 'Male_Adult_02', 'Male_Adult_06', 'Male_Adult_08', 'Male_Adult_09', 'Male_Adult_10', 'Male_Adult_11', 'Male_Adult_16',
+  // (faces, 25 Dec: thirty-odd by the scan, younger to look at)
+  'ict_m_cau_34', 'ict_f_lat_35'];
 /** cuts that read young on a small or slight person */
-const YOUNG_HAIR = /^(bob|pageboy|pixie|longStraight|centerPart|ponytail|braid|shag|earLength|curlyMid|feathered|flip)$/;
+export const YOUNG_HAIR = /^(bob|pageboy|pixie|longStraight|centerPart|ponytail|braid|shag|earLength|curlyMid|feathered|flip)$/;
 /** why not, or null: clearly an adult at a glance */
 export function readsYoung(a: Pick<Appearance, 'sex' | 'age' | 'stature' | 'body' | 'hair' | 'facialHair'>): string | null {
   const man = a.sex >= 0.5, { weight = 0.5, muscle = 0.5 } = a.body.macro as { weight?: number; muscle?: number }, H = a.stature;

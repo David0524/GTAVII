@@ -39,3 +39,7 @@ test('someone on a bench or a chair sits, near and far; in a skirt with the knee
   assert.equal(stateAction('general', { state: 'act:sitstoop', speed: 0, archetype: 'npc.shopper' } as never)!.near, 'sit_stoop');
   for (let s = 0; s < 200; s++) assert.ok([1, 4].includes(seatOf(s * 7919, true)));
 });
+
+test('a seller on a stool behind his counter: forearms on it, whatever he is doing', () => {
+  for (const state of ['vendor', 'serving', 'idle']) assert.deepEqual(stateAction('vendor', { state, pose: 'sit', y: 10.06, sitting: { top: 10.77, floor: 10.06, table: 11.05 }, speed: 0, archetype: 'npc.news_vendor' } as never), { crowd: 'sit_high', near: `seat_${STOOL_WAY}` });
+});

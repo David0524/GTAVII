@@ -127,13 +127,13 @@ const HOLD_CROWD: Record<string, string> = { shine_shoes: 'shine', shine_custome
 export function stateAction(kind: string, a: AgentView): { crowd: string; near: string } | null {
   const s = a.state.toLowerCase(), arch = a.archetype.toLowerCase(), moving = a.speed > 0.15;
   const bump = /^down/.test(s) || /getup|get_up|stumble|angry/.test(s);
-  if (kind === 'vendor' && !bump) {
+  if (kind === 'vendor' && !bump && a.pose !== 'sit') {
     if (/cower|duck|hide/.test(s)) return { crowd: 'duck', near: 'duck_cart' };
     if (moving && /vendor|cart|push|arriv|clos/.test(s + arch) && /cart|vendor|grocer|news|flower/.test(arch)) return { crowd: 'push', near: 'push_cart' };
     if (!moving && /monte_dealer/.test(arch)) return { crowd: 'deal', near: 'deal_cards' };
   }
   // on a chair or a bench: the person's own way of sitting (the near name is completed from the template: does())
-  if (a.pose === 'sit' && !bump && /^(bench|idle|act:sitstoop)$/.test(s)) { const w = tableWay(a); return w ? { crowd: 'sit_high', near: `seat_${w}` } : { crowd: 'sit', near: 'seat' }; }
+  if (a.pose === 'sit' && !bump && /^(bench|idle|act:sitstoop|vendor|serving)$/.test(s)) { const w = tableWay(a); return w ? { crowd: 'sit_high', near: `seat_${w}` } : { crowd: 'sit', near: 'seat' }; }
   // in bed (occupancy pose 'lie': its state is 'down'): the bed pose, not knocked down on the pavement
   if (a.pose === 'lie' && (/^down/.test(s) || s === 'idle')) return { crowd: 'lie_bed', near: 'lie_bed' };
   // bumps (sim MOVEMENT states): these win over everything else
