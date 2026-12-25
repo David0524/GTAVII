@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { shopDoors, onStreet, nearestDoor, localArea, Greeter, type LocalGoods } from '../src/engine/ShopDoors';
+import { shopDoors, onStreet, nearestDoor, localArea, Greeter, refusal, type LocalGoods } from '../src/engine/ShopDoors';
 
 test('shop doors: located by their own corner, or their business\'s place or corner; unresolved ones listed, not guessed', () => {
   const pos: Record<string, { x: number; z: number }> = { 'W 38th St & 8th Ave': { x: 10, z: 20 }, 'loc.cafe': { x: -50, z: 5 } };
@@ -64,4 +64,10 @@ test('greetings: never the same twice in a row; one visit hears one', () => {
   const g = new Greeter(), L = ['a', 'b', 'c', 'd']; let t = 0, was = '';
   for (let i = 0; i < 200; i++) { t += 130_000; const d = g.draw('s', 'room', L, t); assert.ok(d.fresh); assert.notEqual(d.text, was); was = d.text; assert.deepEqual(g.draw('s', 'room', L, t + 5000), { text: was, fresh: false }); }
   assert.ok(g.draw('s', 'next door', L, t + 6000).fresh, 'the next deli has its own man'); assert.deepEqual(g.draw('x', 'r', ['only'], 0).text, 'only');
+});
+
+test('a refusal is said in words, never in the code\'s own name for it', () => {
+  const src = fs.readFileSync(new URL('../src/gameplay/items/shop.ts', import.meta.url), 'utf8');
+  const codes = [...src.matchAll(/reason: '([a-z_]+)'/g)].map((m) => m[1]!); assert.ok(codes.includes('no_money'));
+  for (const c of [...codes, 'closed', undefined, 'something_new']) assert.doesNotMatch(refusal(c), /_|^[a-z]/, `${c}`);
 });
