@@ -19,6 +19,24 @@
       "speaker": "char.walter_hollis",
       "emotion": "cheerful",
       "text": "My furniture is a chair and a radio. I'm keeping both."
+    },
+    {
+      "id": "l4",
+      "speaker": "char.teddy_arce",
+      "emotion": "low",
+      "text": "They walked right in. Everybody on eleven gets a new lock, Mr. Hollis."
+    },
+    {
+      "id": "l5",
+      "speaker": "char.walter_hollis",
+      "emotion": "cheerful",
+      "text": "Who's paying for that, shipmate?"
+    },
+    {
+      "id": "l6",
+      "speaker": "char.teddy_arce",
+      "emotion": "dry",
+      "text": "Krause's Hardware. On credit. I've got till Friday."
     }
   ]
 }

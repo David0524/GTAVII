@@ -2228,7 +2228,10 @@
    "to": {
     "l1": "char.teddy_arce",
     "l2": "char.walter_hollis",
-    "l3": "char.teddy_arce"
+    "l3": "char.teddy_arce",
+    "l4": "char.walter_hollis",
+    "l5": "char.teddy_arce",
+    "l6": "char.walter_hollis"
    }
   },
   "dlg.m02_notice": {
@@ -2263,7 +2266,8 @@
     "l4": "char.teddy_arce",
     "l5": "char.teddy_arce",
     "l6": "char.teddy_arce",
-    "l7": "char.delroy_tate"
+    "l7": "char.delroy_tate",
+    "l8": "char.delroy_tate"
    }
   },
   "dlg.m03_fare": {
@@ -2336,6 +2340,7 @@
     "l2": "char.sam_feld",
     "l3": "char.teddy_arce",
     "l4": "char.teddy_arce",
+    "l4b": "char.sam_feld",
     "l5": "char.teddy_arce",
     "l6": "char.dwayne_little",
     "l7": "char.teddy_arce"
@@ -2346,6 +2351,7 @@
     "l1": "char.teddy_arce",
     "l2": "char.bernard_ostrow",
     "l3": "char.teddy_arce",
+    "l3b": "char.teddy_arce",
     "l4": "char.teddy_arce",
     "l5": "char.teddy_arce"
    }
