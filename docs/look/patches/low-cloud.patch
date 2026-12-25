@@ -1,153 +1,137 @@
-diff --git a/src/characters/Character.ts b/src/characters/Character.ts
-index e82c01155..de70bdf91 100644
---- a/src/characters/Character.ts
-+++ b/src/characters/Character.ts
-@@ -5,6 +5,7 @@
-  * call setLocomotion() with the controller's velocity; the character turns to `heading`.
-  */
- import { ROOM_PEOPLE, roomLit } from './render/roomPeople';
-+import { footShade } from './footShade';
- import { dutyBelt } from './build/dutyBelt';
- import { shellCardsSteps } from './build/shellCards';
- import { stageTag, tag } from './slice';
-@@ -176,6 +177,7 @@ export class Character {
-   readonly stats = { tris: 0, hairTris: 0, draws: 0, buildMs: 0 };
- 
-   constructor(model: BodyModel, lib: AnimLibrary, desc: CharacterDesc, opts: { lod: number; build?: CharacterBuild; outfitCtx?: Partial<OutfitContext>; heat?: number; prebuilt?: Assembled; appearance?: Appearance; outfit?: Outfit; prebuiltHead?: { joints: Float32Array; neck: NeckData }; /** factory.spawnAsync: build later, in stages (buildAsync) */ deferBuild?: boolean }) {
-+    footShade.add(this);
-     this.model = model; this.lib = lib; this.desc = desc; this.lod = opts.lod;
-     void this.lib;
-     // the library head this character draws: held while it lives (an evicted head's maps go when nobody holds it); one the
-@@ -1255,8 +1257,11 @@ export class Character {
-   /** World position of a joint (props, cameras, audio). */
-   jointWorld(name: string, out = new THREE.Vector3()) { return worldPos(this.bones[JI[name]], out); }
- 
-+  /** how much of a standing person's shade falls at the feet (footShade.ts): none seated, lying or in the air */
-+  standing() { return this.seat || this.ride || !this.loco.grounded || !this.bones ? 0 : THREE.MathUtils.smoothstep(this.bones[JI.pelvis].position.y, 0.5, 0.85); }
-+
-   dispose() {
--    this.disposed = true;
-+    this.disposed = true; footShade.remove(this);
-     for (const d of this.dropped) d.end(); this.dropped.length = 0;
-     if (this.kitHeld) { releaseKit(this.kitHeld); this.kitHeld = null; }
-     if (this.headHeld) { releaseHead(this.headHeld); this.headHeld = null; }
-diff --git a/src/characters/crowd/CrowdRenderer.ts b/src/characters/crowd/CrowdRenderer.ts
-index 3e8357379..98b77e5b5 100644
---- a/src/characters/crowd/CrowdRenderer.ts
-+++ b/src/characters/crowd/CrowdRenderer.ts
-@@ -11,6 +11,7 @@
-  * the same face + outfit + colour combination never appears twice. Walk cycles are played at
-  * speed / bakedSpeed of the nearest baked stride, so feet don't slide at crowd speeds.
-  */
-+import { footShade } from '../footShade';
- import { roomLitCrowd } from '../render/roomPeople';
- import * as THREE from 'three/webgpu';
- import type { BodyModel } from '../body/BodyModel';
-@@ -912,6 +913,7 @@ export class CrowdRenderer {
-       else if (st.near) { st.near.dispose(); st.near = null; st.headId = null; st.head = null; st.upgrading = false; }
-       st.pending = st.pending && isNear;
-       if (!visible || d > this.q.farR) { culled++; continue; }
-+      if (d < 60 && !/^down|dead|get_?up|sit/i.test(a.state) && a.pose !== 'lie' && a.pose !== 'sit') footShade.push(a.x, a.y, a.z);
-       // --- instanced: pick a baked clip from state and speed ---
-       const ci = this.pickClip(T, a, st);
-       const c = T.clips[ci];
-diff --git a/src/characters/footShade.ts b/src/characters/footShade.ts
-new file mode 100644
-index 000000000..38288e9c4
---- /dev/null
-+++ b/src/characters/footShade.ts
-@@ -0,0 +1,57 @@
-+import * as THREE from 'three/webgpu';
-+import { attribute, uniform, uv, vec4 } from 'three/tsl';
-+import { shadeInHaze } from '../render/additive';
-+import { onGround } from '../vehicles/groundQuad';
-+import { groundPlane } from '../vehicles/lighting';
-+
-+/**
-+ * The shade a standing person takes from the ground at their feet (less sky reaches it), for tiers without an ambient
-+ * occlusion pass: without it people hang in the air under cloud and in open shade. One draw for everybody: a soft
-+ * dark patch each, a third of the light at the shoes and gone at 0.7 m. `?footshade=0` off, `=1` on every tier.
-+ */
-+const SIZE = 1.5, CAP = 160, FAR = 60;
-+export interface Standing { object: THREE.Object3D; standing(): number }
-+const people = new Set<Standing>(), M: number[] = [];
-+const wanted = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('footshade'); } catch { return null; } })();
-+const strength = uniform(1), p = new THREE.Vector3();
-+let mesh: THREE.InstancedMesh | null = null, amount: THREE.InstancedBufferAttribute, n = 0, on = false;
-+
-+export const footShade = {
-+  strength, get count() { return mesh?.count ?? 0; },
-+  /** `ao`: this tier has an ambient occlusion pass of its own */
-+  init(parent: THREE.Object3D, ao: boolean) {
-+    on = wanted === '1' || (wanted !== '0' && !ao); if (!on || mesh) return;
-+    /* eslint-disable @typescript-eslint/no-explicit-any */
-+    const m = shadeInHaze(new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, fog: false }));
-+    const d2: any = ((uv() as any).sub(0.5) as any).mul(SIZE).dot((uv() as any).sub(0.5).mul(SIZE));
-+    m.colorNode = vec4(0, 0, 0, d2.div(-0.055).exp().mul(0.3).add(d2.div(-0.16).exp().mul(0.14)).mul(attribute('footAmount', 'float') as any).mul(strength)) as any;
-+    onGround(m); m.name = 'foot-shade';
-+    const g = groundPlane(SIZE, SIZE); amount = new THREE.InstancedBufferAttribute(new Float32Array(CAP), 1); amount.setUsage(THREE.DynamicDrawUsage); g.setAttribute('footAmount', amount);
-+    mesh = new THREE.InstancedMesh(g, m, CAP); mesh.name = 'foot-shade'; mesh.frustumCulled = false; mesh.castShadow = false; mesh.renderOrder = -1.02; mesh.count = 1; (mesh.instanceMatrix.array as Float32Array).fill(0, 0, 16);
-+    parent.add(mesh);
-+  },
-+  add(c: Standing) { people.add(c); }, remove(c: Standing) { people.delete(c); },
-+  /** a crowd person drawn as an instance this frame */
-+  push(x: number, y: number, z: number, a = 1) { if (on) M.push(x, y, z, a); },
-+  /** before the frame is drawn: `eye` is the camera */
-+  flush(eye: THREE.Vector3) {
-+    if (!mesh) return;
-+    n = 0; const A = mesh.instanceMatrix.array as Float32Array;
-+    const put = (x: number, y: number, z: number, a: number) => {
-+      const f = a * Math.min(1, Math.max(0, (FAR - Math.hypot(x - eye.x, z - eye.z)) / 15)); if (f <= 0.02 || n >= CAP) return;
-+      const o = n * 16; A.fill(0, o, o + 16); A[o] = A[o + 5] = A[o + 10] = A[o + 15] = 1; A[o + 12] = x; A[o + 13] = y; A[o + 14] = z;
-+      amount.setX(n++, f);
-+    };
-+    for (const c of people) {
-+      let o: THREE.Object3D | null = c.object, top = o; while (o && o.visible) { top = o; o = o.parent; }
-+      if (o || !(top as THREE.Scene).isScene) continue;
-+      const a = c.standing(); if (a > 0) { c.object.getWorldPosition(p); put(p.x, p.y, p.z, a); }
-+    }
-+    for (let i = 0; i < M.length; i += 4) put(M[i], M[i + 1], M[i + 2], M[i + 3]);
-+    M.length = 0;
-+    if (!n) { A.fill(0, 0, 16); n = 1; } // (one empty patch: its program is built with the first frame, not when the first person comes)
-+    mesh.count = n;
-+    const I = mesh.instanceMatrix; I.clearUpdateRanges(); I.addUpdateRange(0, n * 16); I.needsUpdate = true;
-+    amount.clearUpdateRanges(); amount.addUpdateRange(0, n); amount.needsUpdate = true;
-+  },
-+};
 diff --git a/src/main.ts b/src/main.ts
-index 0d13430f2..5099d4892 100644
+index 0d13430f2..5da174625 100644
 --- a/src/main.ts
 +++ b/src/main.ts
-@@ -1,3 +1,4 @@
-+import { footShade } from './characters/footShade';
- import { RoomPeople, ROOM_PEOPLE } from './characters/render/roomPeople';
- import { personLight } from './interiors/runtime/peopleLight';
- let roomPeople: RoomPeople | null = null;
-@@ -550,6 +551,7 @@ async function main() {
-       probe.object.removeFromParent(); probe.dispose(); (disposeWarm as (() => void) | null)?.();
-       spawnLeadBody();
-       if (crowd) scene.add(crowd.object);
-+      footShade.init(scene, quality.ao);
-       loadReport.mark('characters');
+@@ -298,7 +298,7 @@ async function main() {
+   let parkSpots: { x: number; z: number; r: number }[] = []; // trees, benches and park lamps
+   const parkLamps: Lamp[] = await fetch(base + 'parks.json').then((r) => r.json()).then((d: { lamps?: number[][]; trees?: number[][]; benches?: number[][] }) => { parkSpots = [...(d.trees ?? []).map(([x, z]) => ({ x, z, r: 0.9 })), ...(d.benches ?? []).map(([x, z]) => ({ x, z, r: 0.9 })), ...(d.lamps ?? []).map(([x, z]) => ({ x, z, r: 0.3 }))]; return d; }).then((d) => (d.lamps ?? []).map(([x, z], i) => ({ x, y: heightAt(x, z) + CURB_HEIGHT + 3.85, z, ax: 0, az: 0, kind: 2 as const, jitter: ((i * 2654435761) >>> 0) / 4294967296 }))).catch(() => []);
+   const outdoorLamps: Lamp[] = [...streetLights.userData.lamps, ...parkLamps];
+-  setLampGrid(buildLampGrid(outdoorLamps)); if (gi) gi.lamps = outdoorLamps; if (gi) gi.sunAt = (x, y, z, d) => physics.ray(x, y, z, d.x, d.y, d.z, 250) === null;
++  setLampGrid(buildLampGrid(outdoorLamps)); if (gi) gi.lamps = outdoorLamps; if (gi) gi.sunAt = (x, y, z, d) => physics.ray(x, y, z, d.x, d.y, d.z, 250) === null; if (contact && quality.shadows) contact.sunAt = (x, y, z) => { const d = atmosphere.sunDir; return atmosphere.state.sunElevation > 1 && atmosphere.overcast < 0.5 && physics.ray(x, y, z, d.x, d.y, d.z, 250) === null; };
+   // round 2: a few real spots on the nearest lamps so actors and cars catch lamp light (crossfaded out of the field)
+   const wetMap = new WetMap(streets), rain = new Rain(quality), shelter = new RainShelter(world.root, heightAt), streetGlow = new StreetGlow(streetLights.userData.lamps); let rainOutside = 1; scene.add(rain.object); const lightning = new Lightning(); scene.add(lightning.object); storm.pinned = params.get('storm') === '1';
+   const windblown = new Windblown(streets as unknown as { p: number[]; w: number }[], quality.name === 'low' ? 8 : quality.name === 'medium' ? 16 : 26, () => storefronts.list); if (params.get('wind') !== '0') scene.add(windblown.object);
+@@ -2163,7 +2163,7 @@ async function main() {
+     const light = atmosphere.update(); lightsOnLevel = light.lightsOn;
+     if (gi) { gi.sunShade = blockShade.value; guard.run('baked light', () => gi.update(renderer, camera)); }
+     groundSkyView.value = 1 - 0.5 * Math.max(light.blueHour, light.night); // the street floor sees a strip of the dusk / night sky
+-    setVehicleEnvironmentIntensity(1 - 0.88 * light.lightsOn); // vehicles: 1 by day … 0.12 at night
++    { const s = Math.min(1, 1.4 / Math.max(0.01, renderer.toneMappingExposure)); setVehicleEnvironmentIntensity(1 - 0.88 * light.lightsOn, s + (1 - s) * light.lightsOn); } // vehicles: 1 by day … 0.12 at night
+     atmosphere.updateEnvironment(renderer);
+     // weather: one state for the streets, the rain, the sound and the clothes (world/weather.ts). Dry: a few compares
+     if (playing || ui.state === 'cutscene' || frameCount === 0) updateWeather(dt);
+@@ -2494,9 +2494,9 @@ async function main() {
+       if (driving) for (const o of driving.cars) { const q = o.v.object; car({ x: q.position.x, y: q.position.y, z: q.position.z, yaw: Math.atan2(2 * (q.quaternion.w * q.quaternion.y + q.quaternion.x * q.quaternion.z), 1 - 2 * (q.quaternion.x ** 2 + q.quaternion.y ** 2)) }, o.vclass); }
+       if (traffic && sim && simReady) for (const v of sim.vehicles) car(v, v.vclass);
+       if (parked && !driving?.takenParked.size) for (const c of parkedList) car(c, c.vclass); else if (parked) for (const c of parkedList) if (!driving!.takenParked.has(c.id)) car(c, c.vclass);
+-      if (crowd) for (const p of crowdFeed as unknown as (Mover & { pose?: string; alive?: boolean; inVehicle?: unknown })[]) if (!p.pose && !p.inVehicle && p.alive !== false) contact!.person(p);
+-      for (const c of companions) contact!.person(c.ch.object.position);
+-      if (body.object.visible && !driving?.car) contact!.person(body.object.position);
++      if (crowd) for (const p of crowdFeed as unknown as (Mover & { pose?: string; alive?: boolean; inVehicle?: unknown })[]) if (!p.pose && !p.inVehicle && p.alive !== false) contact!.person(p, (p as unknown as { id: number }).id);
++      for (const c of companions) contact!.person(c.ch.object.position, -c.ch.object.id);
++      if (body.object.visible && !driving?.car) contact!.person(body.object.position, -body.object.id);
+       contact!.end();
      });
-   }).catch((e) => { charactersFailed(); loadReport.mark('characters-failed'); console.warn('characters', e); });
-@@ -1260,7 +1262,7 @@ async function main() {
-   const clock = new THREE.Timer();
-   let hudT = 0, frameCount = 0, drawnFrames = 0, syncT = 0, titleReady = false, titleWarmT0 = 0, titleWarmFrame = 0, titleViewDrawn = false, heldFrames = 0, heldW = 0, heldH = 0;
-   const uiRef: { ui?: Awaited<ReturnType<typeof bootUi>> } = {};
--  const debug = {
-+  const debug = { footShade,
-     frameState: frameState.stats, builds, kept, power, fineTextures: fineStats, nearStreet, backend, quality: quality.name, get tier() { return { name: quality.name, why: tier.why, facts, bench: { ...tierBench, samples: tierBench.samples.length }, rung: autoq ? autoq.levels[autoq.level].name : null, passes: gpuPasses?.text() ?? null }; }, seed: runSeed, setLook, get standInSeen() { return standInSeen; }, castReady, postfx, registerWarmup, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, input, RAPIER, sim, get missions() { return missions; }, get shops() { return { doors: doorsOfShops(), spot: shopSpot }; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get host() { return host; }, get orbit() { return orbit; }, get frameGuard() { return guard; }, get contextLost() { return contextLost; }, get randomEvents() { return randomEvents; }, get rest() { return { spot: restSpot, atHome: restAtHome, busy: restBusy, prompt: elevPrompt }; }, worldClock, loadTexture: (base: string, q: 'low' | 'medium' | 'high' | 'ultra' = quality.name as never) => loadTexture(renderer, base, { quality: q }), get uiEvents() { return uiEvents; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, get combatants() { return combatants; }, get gunFx() { return gunFx; }, get carLights() { return carLights; }, get groundItems() { return groundItems; }, storefronts, lampUniforms, lampSpots, shadowWarm, links, nodeBuilds, shadowDepthOnly: shadowDepthOnlyStats, parkedModelW: (vc: string, v: number) => parkedModelW?.(vc, v), windowsNear: (x: number, z: number, r: number) => world.windowsNear(x, z, r), get cutHold() { return cutHold; }, get fly() { return fly; }, get crowd() { return crowd; }, atmosphere, vbGuard, prof, get autoq() { return autoq; }, director, THREE, get saves() { return saves; },
-     /** staging for picture boards (tools/gi/board.ts): the character factory and parked cars */
-     get chars() { return chars; }, createStaticCar, surfaceAt,
-@@ -2540,6 +2542,7 @@ async function main() {
-         const hide = lensClose && mode === 'onfoot' && uiRef.ui?.state === 'play' && body.object.visible; if (hide) body.object.visible = false;
-         // nor anybody of the street who stands in the lens (a passer-by's hair filled M1's walk up Broadway)
-         const inLens: THREE.Object3D[] = []; if (mode === 'onfoot' && uiRef.ui?.state === 'play' && crowd) for (const c of crowd.object.children) if (c.visible && c.name.startsWith('character:') && Math.abs(c.position.y + 1 - camera.position.y) < 1.3 && Math.hypot(c.position.x - camera.position.x, c.position.z - camera.position.z) < 0.8) { c.visible = false; inLens.push(c); }
-+        footShade.flush(camera.position);
-         if (postfx && !benchFlags.noPost) postfx.render(); else renderer.render(scene, camera); if (hide) body.object.visible = true; for (const c of inLens) c.visible = true;
-       };
-       leadRoot = body.object;
+     prof.mark('combat bodies+fx+crowd');
+diff --git a/src/render/gi/ContactShade.ts b/src/render/gi/ContactShade.ts
+index 78f4a7ce6..0436fed0b 100644
+--- a/src/render/gi/ContactShade.ts
++++ b/src/render/gi/ContactShade.ts
+@@ -11,14 +11,18 @@ type N = any; // eslint-disable-line @typescript-eslint/no-explicit-any
+ export interface Mover { x: number; y: number; z: number; yaw?: number }
+ const CAP = 160, FAR = 48;
+ /** how much of the ground's light is gone under the middle, and the soft edge outside the outline (m) */
+-// (a standing pose keeps the feet some 10 cm off the root: a person's shade is wide and soft enough not to show it)
+-const CAR = { k: 0.8, edge: 0.35 }, PERSON = { k: 0.42, half: 0.2, edge: 0.45 };
++// A person: deep under and just around the shoes (they stand some 0.4 m apart), gone at 0.75 m. The wide even patch before was too weak to see:
++// people floated under cloud. In the sun the sky is a small part of the light and the hard shadow does the work: a quarter
++const CAR = { k: 0.8, edge: 0.35 }, PERSON = { core: 0.6, coreR2: 0.1, wide: 0.14, wideR2: 0.25, half: 0.8, inSun: 0.25 }, RAYS = 4;
+ 
+ export class ContactShade {
+   readonly mesh: THREE.InstancedMesh;
+   /** set by picture boards for cars and people they place themselves */
+   staged: (Mover & { vclass?: string })[] = [];
+   private shape = new THREE.InstancedBufferAttribute(new Float32Array(CAP * 3), 3).setUsage(THREE.DynamicDrawUsage) as THREE.InstancedBufferAttribute;
++  /** engine: is this spot in direct sun (asked for at most RAYS people a frame, each again every second) */
++  sunAt: ((x: number, y: number, z: number) => boolean) | null = null;
++  private suns = new Map<number, { sun: number; want: number; at: number; seen: number }>(); private rays = 0; private now = 0;
+   private n = 0; private cam = new THREE.Vector3(); private m = new THREE.Matrix4();
+   constructor() {
+     const g = new THREE.PlaneGeometry(2, 2); g.rotateX(-Math.PI / 2); g.setAttribute('shape', this.shape);
+@@ -26,14 +30,24 @@ export class ContactShade {
+     mat.polygonOffset = true; mat.polygonOffsetFactor = -2; mat.polygonOffsetUnits = -2;
+     // shape: where the soft edge starts across and along (0..1 of the half size), and the strength
+     const s: N = varying(attribute('shape', 'vec3') as N), p: N = (uv() as N).mul(2).sub(1).abs(), side = (v: N, from: N): N => (float(1) as N).sub((smoothstep as N)(from, 1, v));
+-    mat.opacityNode = side(p.x, s.x).mul(side(p.y, s.y)).mul(s.z);
++    // a person's shape starts at -1: round, two soft lobes
++    const d2: N = p.dot(p).mul(PERSON.half * PERSON.half), man: N = d2.div(-PERSON.coreR2).exp().mul(PERSON.core).add(d2.div(-PERSON.wideR2).exp().mul(PERSON.wide)).mul(side(p.length(), 0.7));
++    mat.opacityNode = s.x.lessThan(-0.5).select(man, side(p.x, s.x).mul(side(p.y, s.y))).mul(s.z);
+     this.mesh = new THREE.InstancedMesh(g, mat, CAP); this.mesh.name = 'contact-shade'; this.mesh.frustumCulled = false; this.mesh.count = 0; this.mesh.renderOrder = 1;
+     this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+   }
+-  begin(camera: THREE.Camera) { this.n = 0; this.cam.setFromMatrixPosition(camera.matrixWorld); }
++  begin(camera: THREE.Camera) { this.n = this.rays = 0; this.now = performance.now(); if (this.suns.size > 400) for (const [k, v] of this.suns) if (this.now - v.seen > 5000) this.suns.delete(k); this.cam.setFromMatrixPosition(camera.matrixWorld); }
+   /** `len` runs along the car's own z */
+   car(c: Mover, len: number, wid: number) { this.add(c, wid / 2 + CAR.edge, len / 2 + CAR.edge, (wid / 2 - CAR.edge) / (wid / 2 + CAR.edge), (len / 2 - CAR.edge) / (len / 2 + CAR.edge), CAR.k); }
+-  person(c: Mover) { const h = PERSON.half + PERSON.edge; this.add(c, h, h, 0, 0, PERSON.k); }
++  person(c: Mover, id = 0) { const h = PERSON.half; this.add(c, h, h, -1, 0, 1 - (1 - PERSON.inSun) * this.sun(c, id)); }
++  /** 0 in the shade … 1 in the sun, eased as they walk over the edge */
++  private sun(c: Mover, id: number): number {
++    if (!this.sunAt || Math.hypot(c.x - this.cam.x, c.z - this.cam.z) > FAR) return 0;
++    let v = this.suns.get(id); if (!v) this.suns.set(id, v = { sun: -1, want: 0, at: 0, seen: this.now });
++    if (this.rays < RAYS && this.now - v.at > 1000) { this.rays++; v.at = this.now; v.want = this.sunAt(c.x, c.y + 2.2 /* over the head: not their own collider */, c.z) ? 1 : 0; }
++    v.sun = v.sun < 0 ? v.want : v.sun + (v.want - v.sun) * Math.min(1, (this.now - v.seen) / 300); v.seen = this.now;
++    return v.sun;
++  }
+   private add(c: Mover, hx: number, hz: number, ex: number, ez: number, k: number) {
+     const d = Math.hypot(c.x - this.cam.x, c.y - this.cam.y, c.z - this.cam.z); if (d > FAR || this.n >= CAP) return;
+     const s = Math.sin(c.yaw ?? 0), q = Math.cos(c.yaw ?? 0), i = this.n++;
+diff --git a/src/vehicles/gen/materials.ts b/src/vehicles/gen/materials.ts
+index 989a51f99..9b9da9f28 100644
+--- a/src/vehicles/gen/materials.ts
++++ b/src/vehicles/gen/materials.ts
+@@ -619,7 +619,8 @@ function readsReflected(m: THREE.Material) {
+   };
+ }
+ /** The sky's share of car reflections, 1 by day to ~0.12 with the street lights on (engine's env level), as a node. */
+-export function vehicleSkyNode(): N { return lacquerK as N; }
++const vehSkyK = uniform(1);
++export function vehicleSkyNode(): N { return vehSkyK as N; }
+ /** Extra specular-only sky gain on the High/Ultra lacquer (A/B: `?vehlacq=0`). */
+ const LACQUER_GAIN = typeof location !== 'undefined' ? Number(new URLSearchParams(location.search).get('vehlacq') ?? 2.2) : 2.2;
+ /** More of it on doors and fenders. */
+@@ -645,12 +646,13 @@ export function streetMirror(weight: N, rough: N, coat: N): N | null {
+   const k: N = float(0.04).add(float(0.96).mul(pow(float(1).sub(nv), 5))).mul(weight);
+   return (pmremTexture(vehEnv, reflectVector, rough) as N).rgb.mul(k.div(k.add(1)).mul(coat)).mul(lacquerK).mul(REFLECTED);
+ }
+-export function setVehicleEnvironmentIntensity(k: number) {
++/** `k`: 1 by day … 0.12 at night. `light`: how much of a clear day's light there is; the panorama is a clear day's, and under cloud, with the eye open, paint and glass shone white */
++export function setVehicleEnvironmentIntensity(k: number, light = 1) {
+   // the street lights' panorama once they are mostly on (engine: k = 1 - 0.88 lightsOn), with some hysteresis
+   if (k < 0.5) setVehicleEnvironmentNight(true); else if (k > 0.62) setVehicleEnvironmentNight(false);
+   if (k < 0.9 && k >= 0.5) prepareVehicleEnvironment(1); // dusk: the night floats (8 MB, freed on upload) at idle
+-  vehEnvK = k; lacquerK.value = k;
+-  for (const [m, base] of envMats) m.envMapIntensity = base * k;
++  vehEnvK = k * light; lacquerK.value = k * light; vehSkyK.value = k;
++  for (const [m, base] of envMats) m.envMapIntensity = base * k * light;
+ }
+ /** Register a material for the car reflection panorama (the instanced traffic and parked proxies use it too). */
+ export function reflective<T extends THREE.Material>(m: T, intensity = 1): T {
+@@ -764,10 +766,12 @@ function vinylBuild(col: N, scanned: boolean) {
+  * stronger toward window height (light falls off down into the footwells), fading at night.
+  * Replace with the engine's probes when they land (setCabinDaylight(0) disables it).
+  */
+-const cabinDay = uniform(1);
++let cabinLight = 1; // 1 by day … 0.15 at night
++// A light of its own, set for a clear noon (exposure 1.3): under cloud the eye opens up to eight times further, and the seats glowed
++const cabinDay = uniform(1).onRenderUpdate((frame) => { const e = (frame as unknown as { renderer?: { toneMappingExposure: number } }).renderer?.toneMappingExposure ?? 1, s = Math.min(1, 1.4 / Math.max(0.01, e)), night = (1 - cabinLight) / 0.85; return cabinLight * (s + (1 - s) * night); });
+ /** The cabin daylight level (1 by day … 0.15 at night) as a node, for cabins lit their own way (the coach's interior). */
+ export function cabinDaylightNode() { return cabinDay; }
+-export function setCabinDaylight(day: number) { (cabinDay as unknown as { value: number }).value = day; }
++export function setCabinDaylight(day: number) { cabinLight = day; }
+ /**
+  * The cabin fill's per-car colour (a uniform, so every trim colour shares a program). Dark trims (a cab's black vinyl)
+  * still get some fill: the colour leans toward a warm grey, so a black cabin reads as dark surfaces in a lit space.
 diff --git a/src/world/exteriors/nodes.ts b/src/world/exteriors/nodes.ts
 index a2750ddd6..e20337274 100644
 --- a/src/world/exteriors/nodes.ts
