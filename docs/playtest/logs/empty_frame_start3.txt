@@ -1,0 +1,69 @@
+hooked to play 211s
+EMPTY FRAMES
+93 play 2.5 2256 clear1 draw0 blit0  4
+   links {"started":244,"done":244,"pending":4,"sync":244,"recent":[[283455,"MeshBasicNodeMaterial @ vegetation:drips"],[286093,"MeshBasicNodeMaterial @ warmup"],[286098,"MeshStandardNodeMaterial @ warmup"],[296995,"veh-jpaint-paint-worn-shaped-seehigh @ car"],[297020,"veh-glass-paint-worn-shaped-seehigh @ car"],[305123,"ShadowMaterial @ character:ped:4112424463"],[305125,"MeshSSSNodeMaterial @ character:ped:4112424463"],[315350,"ShadowMaterial @ character:ped:652847827"]]}
+   links {"started":248,"done":248,"pending":0,"sync":248,"recent":[[297020,"veh-glass-paint-worn-shaped-seehigh @ car"],[305123,"ShadowMaterial @ character:ped:4112424463"],[305125,"MeshSSSNodeMaterial @ character:ped:4112424463"],[315350,"ShadowMaterial @ character:ped:652847827"],[337591,"WetReflections.Trace @ Wet street [ Reflections ]"],[337594,"Steam.March @ Street steam"],[337596,"RTT @ RTT"],[337600,"RenderPipeline @ Render Pipeline"]]}
+   links {"started":248,"done":248,"pending":0,"sync":248,"recent":[[297020,"veh-glass-paint-worn-shaped-seehigh @ car"],[305123,"ShadowMaterial @ character:ped:4112424463"],[305125,"MeshSSSNodeMaterial @ character:ped:4112424463"],[315350,"ShadowMaterial @ character:ped:652847827"],[337591,"WetReflections.Trace @ Wet street [ Reflections ]"],[337594,"Steam.March @ Street steam"],[337596,"RTT @ RTT"],[337600,"RenderPipeline @ Render Pipeline"]]}
+   links {"started":248,"done":248,"pending":0,"sync":248,"recent":[[297020,"veh-glass-paint-worn-shaped-seehigh @ car"],[305123,"ShadowMaterial @ character:ped:4112424463"],[305125,"MeshSSSNodeMaterial @ character:ped:4112424463"],[315350,"ShadowMaterial @ character:ped:652847827"],[337591,"WetReflections.Trace @ Wet street [ Reflections ]"],[337594,"Steam.March @ Street steam"],[337596,"RTT @ RTT"],[337600,"RenderPipeline @ Render Pipeline"]]}
+LAST
+55 title 0 5097 clear1 draw1 blit0  6
+56 title 0 5951 clear1 draw1 blit0  2
+57 title 0 4084 clear1 draw1 blit0  4
+58 title 0 2295 clear1 draw1 blit0  2
+59 title 0 4640 clear1 draw1 blit0  0
+60 title 0 4513 clear1 draw1 blit0  0
+61 cutscene 0 3829 clear1 draw1 blit0  3
+62 cutscene 0 2191 clear1 draw1 blit0  3
+63 cutscene 0 3005 clear1 draw1 blit0  4
+64 cutscene 0 4045 clear1 draw1 blit0  5
+65 cutscene 0 5656 clear1 draw1 blit0  0
+66 cutscene 0 2858 clear1 draw1 blit0  3
+67 cutscene 0 1774 clear1 draw1 blit0  4
+68 cutscene 0 2118 clear1 draw1 blit0  2
+69 play 0.1 2703 clear1 draw1 blit0  0
+70 play 0.2 2601 clear1 draw1 blit0  0
+71 play 0.3 2681 clear1 draw1 blit0  8
+72 play 0.4 2199 clear1 draw1 blit0  3
+73 play 0.5 6934 clear1 draw1 blit0  2
+74 play 0.6 2620 clear1 draw1 blit0  0
+75 play 0.7 3227 clear1 draw1 blit0  0
+76 play 0.8 2804 clear1 draw1 blit0  0
+77 play 0.9 2371 clear1 draw1 blit0  2
+78 play 1 2474 clear1 draw1 blit0  0
+79 play 1.1 2774 clear1 draw1 blit0  0
+80 play 1.2 2857 clear1 draw1 blit0  2
+81 play 1.3 2503 clear1 draw1 blit0  0
+82 play 1.4 2595 clear1 draw1 blit0  0
+83 play 1.5 2340 clear1 draw1 blit0  0
+84 play 1.6 2590 clear1 draw1 blit0  1
+85 play 1.7 3173 clear1 draw1 blit0  0
+86 play 1.8 2440 clear1 draw1 blit0  0
+87 play 1.9 2460 clear1 draw1 blit0  0
+88 play 2 2611 clear1 draw1 blit0  0
+89 play 2.1 2585 clear1 draw1 blit0  0
+90 play 2.2 2439 clear1 draw1 blit0  0
+91 play 2.3 2321 clear1 draw1 blit0  0
+92 play 2.4 2346 clear1 draw1 blit0  0
+93 play 2.5 2256 clear1 draw0 blit0  4
+94 play 2.6 2292 clear1 draw1 blit0  0
+95 play 2.7 3310 clear1 draw1 blit0  0
+96 play 2.8 2245 clear1 draw1 blit0  0
+97 play 2.9 2291 clear1 draw1 blit0  0
+98 play 3 2272 clear1 draw1 blit0  0
+99 play 3.1 2460 clear1 draw1 blit0  0
+100 play 3.2 2415 clear1 draw1 blit0  0
+101 play 3.3 2291 clear1 draw1 blit0  0
+102 play 3.4 2248 clear1 draw1 blit0  0
+103 play 3.5 2232 clear1 draw1 blit0  0
+104 play 3.6 2448 clear1 draw1 blit0  0
+105 play 3.7 2289 clear1 draw1 blit0  0
+106 play 3.8 2382 clear1 draw1 blit0  0
+107 play 3.9 2232 clear1 draw1 blit0  0
+108 play 4 2194 clear1 draw1 blit0  0
+109 play 4.1 2249 clear1 draw1 blit0  0
+110 play 4.2 2249 clear1 draw1 blit0  0
+111 play 4.3 2323 clear1 draw1 blit0  0
+112 play 4.4 2354 clear1 draw1 blit0  0
+113 play 4.5 2184 clear1 draw1 blit0  0
+114 play 4.6 2255 clear1 draw1 blit0  0
+(386.4 s)

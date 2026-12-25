@@ -1,0 +1,11 @@
+for(let i=0;i<90;i++){ if(/New game/.test(await text().catch(()=>""))) break; await sleep(1);} await sleep(1);
+const inst=await ev(()=>{ const T=window.__T74, r=T.renderer, gl=r.backend?.gl; if(!gl) return "no gl"; const c=window.__gl={n:0,cur:null,f:{cl:0,dr:0,bl:0,pr:"" ,err:0},log:[],hist:[],t:performance.now()};
+ const wrap=(k,fn)=>{ const o=gl[k].bind(gl); gl[k]=function(...a){ const x=o(...a); fn(a); return x; }; };
+ wrap("bindFramebuffer",(a)=>{ if(a[0]!==gl.READ_FRAMEBUFFER) c.cur=a[1]; }); wrap("clear",(a)=>{ if(c.cur===null&&(a[0]&gl.COLOR_BUFFER_BIT)) c.f.cl++; }); for(const k of ["clearBufferfv","clearBufferfi","clearBufferiv"]) wrap(k,(a)=>{ if(c.cur===null) c.f.cl++; });
+ for(const k of ["drawArrays","drawElements","drawArraysInstanced","drawElementsInstanced"]) wrap(k,()=>{ if(c.cur===null){ c.f.dr++; } }); wrap("blitFramebuffer",()=>{ if(c.cur===null) c.f.bl++; });
+ const tick=()=>{ const now=performance.now(), f=c.f; c.f={cl:0,dr:0,bl:0}; c.n++; const g=T.gameplay?.g?.time??0; const row=[c.n,T.screen,+g.toFixed(2),Math.round(now-c.t),"clear"+f.cl,"draw"+f.dr,"blit"+f.bl,r.info.render.frame,T.links?.pending?.()??"?"]; c.t=now; c.hist.push(row.join(" ")); if(c.hist.length>400) c.hist.shift(); if((f.cl||0)>0&&!f.dr&&!f.bl) { c.log.push(row.join(" ")); c.want=4; } if(c.want>0){ c.want--; const st=T.links?.stats; c.log.push("   links "+JSON.stringify({started:st?.started,done:st?.done,pending:st?.pending,sync:st?.syncLinks,recent:(st?.recent??[]).slice(-8)})); } requestAnimationFrame(tick); }; requestAnimationFrame(tick); return "hooked"; });
+if((await state()).screen==="title") await tap("Enter",.5);
+const t=Date.now(); let s={}; while(Date.now()-t<420000){ await sleep(.5); s=await state().catch(()=>({})); if(s.screen==="cutscene") await tap("Enter",9); if(s.screen==="play") break; }
+const o=[inst+" to play "+((Date.now()-t)/1000).toFixed(0)+"s"]; const G=()=>ev(()=>+window.__T74.gameplay.g.time.toFixed(1));
+let i=0; const t2=Date.now(); while(Date.now()-t2<130000){ const g=await G(); await shot("b"+String(i++).padStart(2,"0")); if(g>4.2) break; await sleep(.2); }
+o.push(await ev(()=>"EMPTY FRAMES\n"+window.__gl.log.slice(-60).join("\n")+"\nLAST\n"+window.__gl.hist.slice(-60).join("\n"))); return o.join("\n");
