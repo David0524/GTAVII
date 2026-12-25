@@ -1,12 +1,16 @@
 import json,os
+PL={'kaf':(-877,-509,'Kafeneio Kastoria','Coffee, cards, opinions'),'abend':(-879,-666,'Abend Bail Bonds','Bail, till 2 a.m.'),'tick':(-604,-274,'The Daily Ticker','Pays for pictures'),'slice':(-19,-744,'The Leaning Slice','Pizza by the slice'),'marty':(-1156,-1307,'Marty Glass','Behind the radio repair'),'tel':(-880,-908,'Telegraph office','Telegrams')}
+import sys; sys.path.insert(0,'.')
+from proj import project
+
 J=lambda n:json.load(open(f'out/{n}.json'))
 def page(n,css,body): open(f'ui/{n}.html','w').write(f'<meta charset=utf-8><link rel=stylesheet href=base.css><style>{css}</style>{body}')
 # ---------- 2, lit: map
 P=J('map2'); b=''
-for k,n,s in (('kaf','Kafeneio Kastoria','Coffee'),('fence','The fence','Back of a TV repair'),('ace','Ace Records',''),('bond','A-1 Bail Bonds','')):
-    x,y=P[k]; b+=f'<i class=bu style="left:{x-9}px;top:{y-9}px"></i><div class="a lb" style="left:{x+22}px;top:{y-15}px"><b>{n}</b>{"<br>"+s if s else ""}</div>'
+for k in ('kaf','abend','tick','slice','marty'):
+    n,s=PL[k][2:]; x,y=[float(v) for v in project('2',PL[k][0],PL[k][1])]; b+=f'<i class=bu style="left:{x-9}px;top:{y-9}px"></i><div class="a lb" style="left:{x+22}px;top:{y-15}px"><b>{n}</b>{"<br>"+s if s else ""}</div>'
 x,y=P['corwin']; px,py=P['player']
-b+=f'<div class="a neon" style="right:{1920-x+46}px;top:{y-96}px;font-size:118px">The Corwin</div><div class="a wh" style="right:{1920-x+52}px;top:{y+46}px;font-size:26px">W 31st St · 0.4 mi up Broadway</div>'
+b+=f'<div class="a neon" style="right:{1920-x+46}px;top:{y-96}px;font-size:118px">The Corwin</div><div class="a wh" style="right:{1920-x+52}px;top:{y+46}px;font-size:26px">W 31st St · 8 blocks up Broadway</div>'
 b+=f'<svg class=ov viewBox="0 0 1920 1080"><circle cx="{x}" cy="{y}" r="20" fill="none" stroke="#ff9d92" stroke-width="7"/><circle cx="{x}" cy="{y}" r="20" fill="none" stroke="#ffe9e4" stroke-width="3"/><g transform="translate({px} {py})"><path d="M0-26 19 20 0 9-19 20Z" fill="#fff4dc"/></g></svg>'
 tabs=['Map','Pockets','Paper','Business','Cars','Record','System']
 b+='<div class="a mq">'+''.join(f'<span class="{"on" if i==0 else ""}">{t}</span>' for i,t in enumerate(tabs))+'</div>'
@@ -26,10 +30,10 @@ page('shop2',LIT+'.hint{bottom:46px}','<img class=bg src="../out/shop2.png"><div
 P=J('map3'); b=''
 CV='''.g{font-family:Gl;letter-spacing:-.045em;line-height:.84}.lb{font-size:19px;line-height:1.15;color:#fff6e6;font-weight:700;text-shadow:0 0 7px #3a0a02,0 0 3px #3a0a02,0 0 14px #3a0a02}.lb b{font-size:22px}.tb{left:72px;bottom:44px;display:flex;align-items:baseline;gap:34px;font-size:40px;color:#1a0f0a}.tb b{font-weight:400;font-size:112px;color:#fff6e6}
 .hint{right:76px;bottom:52px;font-size:22px;font-weight:700;display:flex;gap:32px}k{font:400 30px/1 Gl;margin-right:9px;border-bottom:3px solid currentColor}'''
-for k,n,s in (('kaf','Kafeneio Kastoria','Coffee'),('fence','The fence','Back of a TV repair'),('ace','Ace Records',''),('bond','A-1 Bail Bonds','')):
-    x,y=P[k]; b+=f'<svg class=ov viewBox="0 0 1920 1080"><path d="M{x-11} {y}h22M{x} {y-11}v22" stroke="#3a0a02" stroke-width="13"/><path d="M{x-11} {y}h22M{x} {y-11}v22" stroke="#fff6e6" stroke-width="7"/></svg><div class="a lb" style="left:{x+20}px;top:{y-14}px"><b>{n}</b>{"<br>"+s if s else ""}</div>'
+for k in ('kaf','abend','tick','tel'):
+    n,s=PL[k][2:]; x,y=[float(v) for v in project('3',PL[k][0],PL[k][1])]; b+=f'<svg class=ov viewBox="0 0 1920 1080"><path d="M{x-11} {y}h22M{x} {y-11}v22" stroke="#3a0a02" stroke-width="13"/><path d="M{x-11} {y}h22M{x} {y-11}v22" stroke="#fff6e6" stroke-width="7"/></svg><div class="a lb" style="left:{x+20}px;top:{y-14}px"><b>{n}</b>{"<br>"+s if s else ""}</div>'
 x,y=P['corwin']; px,py=P['player']
-b+=f'<svg class=ov viewBox="0 0 1920 1080"><circle cx="{x}" cy="{y}" r="17" fill="#fff6e6"/><path transform="translate({px} {py})" d="M0-28 20 21 0 10-20 21Z" fill="#fff6e6"/></svg><div class="a g" style="left:{x+44}px;top:{y-80}px;font-size:112px;color:#fff6e6">The Corwin</div><div class="a" style="left:{x+50}px;top:{y+22}px;font-size:25px;font-weight:700">W 31st St · 0.4 mi up Broadway</div>'
+b+=f'<svg class=ov viewBox="0 0 1920 1080"><circle cx="{x}" cy="{y}" r="17" fill="#fff6e6"/><path transform="translate({px} {py})" d="M0-28 20 21 0 10-20 21Z" fill="#fff6e6"/></svg><div class="a g" style="left:{x+44}px;top:{y-80}px;font-size:112px;color:#fff6e6">The Corwin</div><div class="a" style="left:{x+50}px;top:{y+22}px;font-size:25px;font-weight:700">W 31st St · 8 blocks up Broadway</div>'
 b+='<div class="a g tb"><b>Map</b>'+''.join(f'<span>{t}</span>' for t in tabs[1:])+'</div><div class="a g" style="right:72px;top:52px;font-size:104px;color:#fff6e6">8:43</div><div class="a g" style="right:76px;top:146px;font-size:56px;color:#fff6e6">$43.15</div><div class="a hint"><span><k>Enter</k>Select</span><span><k>Esc</k>Back</span></div>'
 page('map3',CV,'<img class=bg src="../out/map3.png">'+b)
 P=J('shop3'); b=''

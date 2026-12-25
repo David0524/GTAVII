@@ -16,6 +16,7 @@ Each lead could have their own color, since the subtitles already do that: Teddy
 so in a chase the line on the street must step back. Long lists need the calm version drawn in the second round.
 
 **Second round** (the owner has not chosen yet; this only fills gaps in the likely one): [line2_board.jpg](line2_board.jpg).
+Title, play, map and counter in the first sheet are these newer versions too.
 - **On the road** the line is old paint: asphalt, patches and the manhole show through, cars and people cover it, and it fades out between 24 and 9 m from the camera.
   In a chase or a fight it is gone.
 - **Calm lists:** in settings the groups are stops and the rows are words and values with space between them. In saves every save is a stop on the summer.
@@ -45,11 +46,12 @@ the letters it could belong to a good magazine rather than to this game. On the 
 - **Real:** the title and play pictures are frames of the running game (High, build 9bcaf1b92, WebGL2, taken without a graphics card). The city was set to 8:10 or
   8:20 PM with fewer people and cars than normal, and the clock on the screens (8:43) is only a sample. Title 1 is a moment of the opening film. The foods are the food team's models (461b4267b).
 - **Put together:** names, prices, the objective and Mrs. Halloran's greeting come from the game's files, but the six foods come from several places' menus: the Luncheonette
-  itself lists only tuna, egg cream, coffee and the blue-plate special. The Flatiron, Broadway and W 31st St are where they belong on the maps; the four small places are set by eye from an older map picture.
+  itself lists only tuna, egg cream, coffee and the blue-plate special. The Flatiron, Broadway and W 31st St are where they belong on the maps; the small places and their notes are narrative's (`content/ui/map_shops.json`, ca3b8d161)
+  and stand at their real street corners.
 - **Drawn for the board:** the three city maps are rendered in Blender from the game's own footprints, heights and streets. The lunch counters and the marquee are Blender
   too. None of it runs in the game yet, and the cost on Low has not been measured.
 - **By hand:** the interface is laid over still pictures. The marquee and its glow on the road were added to the frame. On title 1, the road was filled in where the line leaves the street.
-- **New words that narrative has to approve:** "Hold: mouth off", "Back of a TV repair", "Coffee" and "0.4 mi up Broadway" are put together from existing texts.
+- **Words:** narrative has settled the ones I had put together: "Hold: mouth off" stays, distances count blocks ("8 blocks up Broadway"), and two placeholder names are gone from all maps.
 - **All at once:** the play screens show health, money and the hour together so that all can be judged. In the game health appears only when hurt and money only when it changes
   (`docs/ui/SCREENS.md`).
 - **Steam Deck:** at 1280 wide everything is two thirds the size. The smaller texts (20 to 24 px here) come out at 13 to 16 px, and the legal line at 11. The second round

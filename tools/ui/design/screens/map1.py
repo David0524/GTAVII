@@ -1,5 +1,10 @@
 import json
 P=json.load(open('out/map1.json'))
+PL={'kaf':(-877,-509,'Kafeneio Kastoria','Coffee, cards, opinions'),'abend':(-879,-666,'Abend Bail Bonds','Bail, till 2 a.m.'),'tick':(-604,-274,'The Daily Ticker','Pays for pictures'),'slice':(-19,-744,'The Leaning Slice','Pizza by the slice'),'marty':(-1156,-1307,'Marty Glass','Behind the radio repair'),'tel':(-880,-908,'Telegraph office','Telegrams')}
+import sys; sys.path.insert(0,'.')
+from proj import project
+MINE=['kaf','abend','tick','slice','marty','tel']
+for k in MINE: P[k]=[float(v) for v in project('1',PL[k][0],PL[k][1])]
 tabs=['Map','Pockets','Paper','Business','Cars','Record','System']
 ny=P['nav1'][1]; h=[]
 xs=[1060-160*i for i in range(7)][::-1]; order=tabs
@@ -10,14 +15,15 @@ for i,(t,x) in enumerate(zip(tabs,xs)):
 for k in (): x,y=P[k]; h.append(f'<circle cx="{x}" cy="{y-9}" r="6" fill="#14100a"/>')
 cx,cy=P['corwin']; h.append(f'<circle cx="{cx}" cy="{cy-12}" r="25" fill="#ffbf1a"/><circle cx="{cx}" cy="{cy-12}" r="15" fill="#14100a"/>')
 px,py=P['player']; h.append(f'<g transform="translate({px+6} {py-26})"><circle r="24" fill="#14100a"/><path d="M0-15 11 11 0 5-11 11Z" fill="#fff6e4"/></g>')
-for k in ('kaf','fence','ace','bond'): x,y=P[k]; h.append(f'<circle cx="{x}" cy="{y}" r="9" fill="#fff6e4"/>')
+for k in MINE: x,y=P[k]; h.append(f'<circle cx="{x}" cy="{y}" r="9" fill="#fff6e4"/>')
 h.append('</svg>')
 for i,(t,x) in enumerate(zip(tabs,xs)):
     h.append(f'<div class="a sp" style="left:{x}px;top:{ny+(48 if i==0 else 32)}px;transform:translateX(-50%);font-size:{58 if i==0 else 34}px;{"" if i==0 else "font-weight:700;letter-spacing:-.03em"}">{t}</div>')
-for k,n,s,dx,al in (('kaf','Kafeneio Kastoria','Coffee',18,'l'),('fence','The fence','Back of a TV repair',18,'l'),('ace','Ace Records','',18,'l'),('bond','A-1 Bail Bonds','',18,'l')):
-    x,y=P[k]; h.append(f'<div class="a lb" style="left:{x+dx}px;top:{y-13}px"><b>{n}</b>{"<br>"+s if s else ""}</div>')
+for k in MINE:
+    x,y=P[k]; n,t=PL[k][2:]; pos=f'right:{1920-x+20}px;text-align:right' if k=='abend' else f'left:{x+20}px'
+    h.append(f'<div class="a lb" style="{pos};top:{y-16}px"><b>{n}</b><br>{t}</div>')
 h.append(f'<div class="a sp" style="left:{cx-52}px;top:{cy-72}px;transform:translateX(-100%);font-size:104px;text-align:right">The Corwin</div>')
-h.append(f'<div class="a sd" style="left:{cx-56}px;top:{cy+16}px;transform:translateX(-100%)">W 31st St &nbsp;·&nbsp; 0.4 mi up Broadway</div>')
+h.append(f'<div class="a sd" style="left:{cx-56}px;top:{cy+16}px;transform:translateX(-100%)">W 31st St &nbsp;·&nbsp; 8 blocks up Broadway</div>')
 body=''.join(h)
 import sys
 PAD=len(sys.argv)>1; A,B_=('A','B') if PAD else ('Enter','Esc'); TB=''
