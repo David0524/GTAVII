@@ -39,11 +39,13 @@ const LIST: H[] = [
   { id: 'ts_north', name: 'South end of the island', address: '1572 Broadway', game: 920207, parts: [[12.5, [[-645, -1963], [-652, -1990], [-625, -1990], [-625, -1963]]]], fronts: [face([-645, -1963], [-625, -1963]), face([-652, -1990], [-645, -1963]), face([-625, -1963], [-625, -1990])], wall: BRICK, tint: [0.3, 0.32, 0.32], storey: 3.8, seed: 1572 },
   { id: 'ts_island', name: '1578-1590 Broadway', address: '1580 Broadway', game: 920219, parts: [[13.5, [[-652, -1990], [-661, -2023], [-625, -2023], [-625, -1990]]]], fronts: [face([-661, -2023], [-652, -1990]), face([-625, -1990], [-625, -2023])], wall: STONE, tint: [0.92, 0.91, 0.88], seed: 1580 },
   { id: 'ts_1600', name: '1600 Broadway', address: '1600 Broadway', game: 920208, parts: [[36, [[-662, -2044], [-670, -2076], [-626, -2076], [-626, -2044]]]], fronts: [face([-662, -2044], [-626, -2044]), face([-670, -2076], [-662, -2044]), face([-626, -2044], [-626, -2076])], wall: BRICK, tint: [0.42, 0.42, 0.42], storey: 3.4, bay: 3.6, seed: 1600 },
-  { id: 'ts_1633', name: 'Dark slab on W 50th Street', address: '1633 Broadway', game: 920213, parts: [[204, box(-800, -738, -2262, -2198)]], fronts: [face([-800, -2198], [-738, -2198]), face([-738, -2198], [-738, -2262])], wall: STONE, tint: [0.2, 0.2, 0.21], storey: 4.1, bay: 3.9, seed: 1633, extra: { kind: 'curtain', deep: false, blank: STONE, side: [0.2, 0.2, 0.21] } },
+  { id: 'ts_1633', name: 'Dark slab on W 50th Street', address: '1633 Broadway', game: 920213, parts: [[204, box(-800, -738, -2262, -2198)]], fronts: [face([-800, -2198], [-738, -2198])], wall: STONE, tint: [0.2, 0.2, 0.21], storey: 4.1, bay: 3.9, seed: 1633, extra: { kind: 'curtain', deep: false, blank: STONE, side: [0.2, 0.2, 0.21] } },
 ];
 /** what stands past the modelled city (z < -1874) comes with the last chunk on Seventh Avenue */
 const HOST: [number, number] = [-605, -1850];
 const specs = LIST.map((h) => ({ h, s: tower({ id: h.id, name: h.name, address: h.address, gameId: h.game, parts: h.parts.map(([top, ring], i) => [i ? 0 : h.game, top, ring]), storey: h.storey ?? 3.7, bay: h.bay ?? 2.9, wall: h.wall, tint: h.tint, seed: h.seed, deep: true, fronts: h.fronts, ...h.extra }) }));
 export const OUTLINES = LIST;
-export const HOUSES: Record<string, BuildingSpec> = Object.fromEntries(specs.flatMap(({ s }) => s.map((q) => [q.id, { ...q, keepFar: true, ...(inModelled(q.bbox[0], q.bbox[3]) ? {} : { host: HOST }) }])));
+/** backs of the houses: away from the avenues on either side, and northward past the modelled city */
+const unseen = (q: BuildingSpec): P2[] => { const x = (q.bbox[0] + q.bbox[1]) / 2; return [...(x > -610 ? [[1, 0] as P2] : x < -660 ? [[-1, 0] as P2] : []), ...(inModelled(q.bbox[0], q.bbox[3]) ? [] : [[0, -1] as P2])]; };
+export const HOUSES: Record<string, BuildingSpec> = Object.fromEntries(specs.flatMap(({ s }) => s.map((q) => [q.id, { ...q, ...(q.mass ? { mass: { ...q.mass, unseen: unseen(q) } } : {}), keepFar: true, ...(inModelled(q.bbox[0], q.bbox[3]) ? {} : { host: HOST }) }])));
 export const HOUSE_GROUPS: Record<string, string[]> = Object.fromEntries(specs.map(({ h, s }) => [h.id, s.map((q) => q.id)]));

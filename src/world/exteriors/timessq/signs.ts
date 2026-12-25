@@ -51,7 +51,7 @@ const showroom: Draw = (k, L, lod) => {
 };
 /** 1600 Broadway's narrow end, the landmark of the view: cola on the wall, whisky over the roof, four capitals round it */
 const stack: Draw = (k, L, lod) => {
-  const a = 9, b = L - 9, c = L / 2, W = b - a; lattice(k, 5, L - 5, 34, 56, -0.7, lod); lattice(k, 5, L - 5, 34, 56, -5, lod);
+  const a = 9, b = L - 9, c = L / 2, W = b - a; lattice(k, 5, L - 5, 34, 56, -0.7, lod); if (lod < 2) lattice(k, 5, L - 5, 34, 56, -5, lod);
   field(k, a, b, 14.5, 32.5, 0.4, RED, 0.9); rim(k, a, b, 14.5, 32.5, 0.3, 0.3, [0.5, 0.48, 0.45]); // cream capitals; no thermometer by August 1974 (color photograph, research 2)
   tubes(k, 'COLA', c, 25.6, 4.8, W - 2, [1.15, 1.02, 0.78], lod, 'gothic', 0.55); tubes(k, 'COMA', c, 19.9, 4.8, W - 2, [1.15, 1.02, 0.78], lod, 'gothic', 0.55); line(k, 'WAKE UP LATER', c, 18, 1.1, W - 3, 'gothic', CREAM, lod, 0.5);
   field(k, a, b, 36.5, 50.5, 0.4, [0.05, 0.075, 0.12], 0.4); rim(k, a, b, 36.5, 50.5, 0.3, 0.3, [0.4, 0.4, 0.4]); tubes(k, "Seagrump's", c, 44, 4.8, W - 1.2, AMBER, lod, 'script', 0.6); tubes(k, 'Canadian', c, 38.2, 4.6, W - 2, [1.1, 1.05, 0.95], lod, 'script', 0.6); for (const y of [36.9, 50.1]) bulbs(k, a + 0.4, b - 0.4, y, 0.6, lod ? 0.8 : 0.55, 0.12, lod);
@@ -94,7 +94,7 @@ const grudges: Draw = (k, L, lod) => { lattice(k, 2, L - 2, 205, 206.4, 0, lod);
 const record: Draw = (k, L, lod) => {
   const y0 = 9.5, y1 = 29.5, m = L / 2; field(k, 0.3, L - 0.3, y0, y1, 0.5, [0.02, 0.02, 0.03], 0.35); rim(k, 0.2, L - 0.2, y0 - 0.1, y1 + 0.1, 0.4, 0.25, [0.5, 0.5, 0.48]); const n = lod === 2 ? 10 : 22, WOOD: V3 = [0.5, 0.09, 0.03]; // (the guitarist waits for the painter: his guitar)
   thing(k, m - 0.6, 18.6, Math.min(L * 0.36, 5.6), 0.55, [[WOOD, turn(oval(-0.42, -0.42, 0.5, 0.42, n), 0, 0, 0)], [WOOD, oval(-0.1, -0.1, 0.36, 0.33, n)], [[0.75, 0.7, 0.6], oval(-0.25, -0.24, 0.24, 0.2, n)], [[0.1, 0.05, 0.03], [[-0.18, -0.1], [-0.1, -0.18], [0.88, 0.8], [0.8, 0.88]]], [[0.12, 0.06, 0.03], [[0.76, 0.86], [0.88, 0.74], [1.12, 0.96], [1.0, 1.1]]], [BLACK, [[-0.42, -0.3], [-0.3, -0.42], [-0.22, -0.34], [-0.34, -0.22]]]]);
-  line(k, 'THE GLASS ELEVATORS', m, y1 - 2.3, 1.7, L - 1.4, 'show', [0.85, 0.82, 0.74], lod, 0.75); if (lod < 2) line(k, 'TWO FLOORS DOWN', m, y0 + 0.9, 1.6, L - 1.4, 'block', [0.85, 0.55, 0.12], lod, 0.75);
+  line(k, 'THE GLASS ELEVATORS', m, y1 - 2.3, 1.7, L - 1.4, lod === 2 ? 'gothic' : 'show', [0.85, 0.82, 0.74], lod, 0.75); if (lod < 2) line(k, 'TWO FLOORS DOWN', m, y0 + 0.9, 1.6, L - 1.4, 'block', [0.85, 0.55, 0.12], lod, 0.75);
 };
 /** beside the Victoria: white on black, an unamused sheep */
 const sheep: Draw = (k, L, lod) => { field(k, 0.4, L - 0.4, 15.6, 27, 0.4, BLACK, 0.1); rim(k, 0.3, L - 0.3, 15.5, 27.1, 0.3, 0.2, IRON); k.uvMap = () => [0, 0]; const m = L / 2, n = lod === 2 ? 10 : 20, F = (p: P2[], c: V3, e: number) => flat(k, m, 22.6, p, 0.45 + e * 0.02, c); for (let i = 0; i < 9; i++) F(oval(Math.cos(i * 0.7) * 2, Math.sin(i * 0.7) * 1.7 + 0.4, 1, 1, n), WHITE, 1); F(oval(0, 0, 2.2, 1.9, n), WHITE, 2); F(oval(0, -0.4, 1.15, 1.7, n), [0.12, 0.11, 0.1], 3); for (const q of [-1, 1]) { F(oval(q * 0.45, 0.2, 0.26, 0.13, n), WHITE, 4); F(oval(q * 0.45, 0.16, 0.1, 0.1, 8), BLACK, 5); F(oval(q * 1.6, 0.35, 0.65, 0.24, n), [0.12, 0.11, 0.1], 2); } k.uvMap = null; line(k, 'SHEEP BOARD OF AMERICA', m, 17.9, 1.5, L - 2, 'gothic', WHITE, lod, 0.6); line(k, 'IT ITCHES BECAUSE IT CARES', m, 16.4, 0.95, L - 2, 'gothic', WHITE, lod, 0.6); };
