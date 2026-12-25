@@ -13,7 +13,7 @@ import { attribute, positionWorld, vec3, vec2, float, floor, fract, cos, sin, sm
 import { ASPHALT_OPEN, ASPHALT_TIGHT, BLOCK, CONCRETE, FEATURES, LAYER_TILE, NOISE, groundDetail } from './groundDetail';
 import { CURB_TOP } from '../world/streets/dressing';
 import { FILM_MASK } from './WetReflections';
-import { WET_N, WET_SPAN, decodeKerb, groundWater, skySheen, wetMap, wetU } from './wetness';
+import { WET_N, WET_SPAN, decodeKerb, groundWater, skySheen, streetTurn, wetMap, wetU } from './wetness';
 import { lampGlint, lampUniforms } from './lampLight';
 import { unlessBaked } from './gi/BakedLight';
 
@@ -59,7 +59,7 @@ export function createGroundMaterial(lite = false, o: { water?: boolean; detail?
   const suv: any = xz.sub(wetU.origin).div(WET_SPAN), inside: any = V(smoothstep(0.5, 0.45, max(abs(suv.x.sub(0.5)), abs(suv.y.sub(0.5)))));
   const st: any = V(wetMap.sample(suv).level(0));
   const own: any = V(wetMap.sample(suv.mul(WET_N).floor().add(0.5).div(WET_N)).level(0)); // this half meter's own street, not blended with its neighbor's
-  const kerb: any = V(mix(float(4), decodeKerb(st.r), inside)), turn: any = V(own.b.mul(inside).mul(step(-5, kerb))), laneW: any = V(max(abs(own.a), 2.5));
+  const kerb: any = V(mix(float(4), decodeKerb(st.r), inside)), turn: any = V(streetTurn(own.b).mul(inside).mul(step(-5, kerb))), laneW: any = V(max(abs(own.a), 2.5));
 
   // ---- roadway: wheel tracks polished and a little pale, oil down the middle of each lane, grit in the gutter
   const inLane: any = V(abs(fract(kerb.div(laneW)).sub(0.5)).mul(laneW)); // 0 mid-lane .. half a lane at the line
@@ -213,6 +213,6 @@ export function createGroundMaterial(lite = false, o: { water?: boolean; detail?
     });
     return g;
   })();
-  m.emissiveNode = skySheen(water).add(glint.mul(float(2.4).sub((wetU.ssr as any).mul(1.4)))).mul(shine) as any;
+  m.emissiveNode = skySheen(water, own, kerb).add(glint.mul(mix(wetU.glint as any, float(1), wetU.ssr))).mul(shine) as any;
   return m;
 }

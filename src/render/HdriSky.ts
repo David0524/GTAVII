@@ -50,6 +50,8 @@ export class HdriSky {
   readonly sunDisc = uniform(new THREE.Color(0, 0, 0));
   /** how bright the sky round a low sun may stand, in the sky's own units: above it the light is held back and the colour kept, as an eye sees a sunset */
   readonly glareCap = uniform(1e6);
+  /** 1: the sun stands near the horizon */
+  readonly lowSun = uniform(0);
   readonly ground = uniform(new THREE.Color(0.3, 0.22, 0.16));
   private index: Index | null = null;
   private loader = new THREE.TextureLoader();
@@ -78,7 +80,9 @@ export class HdriSky {
     this.nodeA = texture(blank()); this.nodeB = texture(none);
     const { rgb, band } = this.radiance(normalize(positionLocal), true);
     m.colorNode = rgb;
-    m.opacityNode = max(this.amount as any, band); // no mips: the sky is magnified on screen, and atan's wrap would seam a mip chain
+    // round a low sun the photograph alone: the analytic sky under it is a hundred times too bright there and burnt a white hole into every sunset
+    const nearSun: any = smoothstep(0.55, 0.93, dot(normalize(positionLocal), normalize(vec3(this.sunDir)))).mul(this.lowSun as any);
+    m.opacityNode = max(max(this.amount as any, band), nearSun); // no mips: the sky is magnified on screen, and atan's wrap would seam a mip chain
     this.mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), m); this.mesh.name = 'Background sky'; // 'Background…': buildBudget never puts it off
     this.mesh.scale.setScalar(20000); this.mesh.renderOrder = -2; this.mesh.frustumCulled = false;
     this.mesh.visible = false;
@@ -201,6 +205,7 @@ export class HdriSky {
     const low = Math.min(1, Math.max(0, (sunEl - 0.5) / 9)); // near the horizon one can look into it: an orange disc, not a hole in the picture
     this.sunDisc.value.copy(sunColor).multiplyScalar((200 * low * low + 3.2 / exposure) * vis);
     this.glareCap.value = (0.42 + 60 * Math.max(0, (sunEl - 6) / 10)) / exposure;
+    this.lowSun.value = this.curA ? Math.min(1, Math.max(0, (sunEl + 3) / 2.5)) : 0;
     Object.assign(this.info, { a: this.curA, b: this.curB, t: +t.toFixed(3), gainA: +ga.toFixed(4), gainB: +gb.toFixed(4), target: +target.toFixed(5) });
   }
 }
