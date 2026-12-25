@@ -20,6 +20,7 @@ Builds played: engine `654e2fa9`, then integration `4667a0b3` with the patches h
 | B15 | On a second visit to a shop, Enter walks you out: the focus stays on Leave from last time while the first item looks chosen. With the mouse buying works | 2/2 repeat visits | UI | patched `2f2ed1fc`, not yet seen fixed (first retest spoiled by the mouse resting on Leave) |
 | B16 | **A quick tap of Tab, the weapon wheel, opens the map**, and after a longer hold the mouse no longer turns the view until you click | short taps 2/2, long hold: map 0/1, mouse left free 1/1 | UI, engine (input) | patched `833418cf`, seen fixed: 5 taps from 0.15 to 1.2 s, never the map, the mouse still turns the view |
 | B12 | The evening sky gets about 4 times brighter from 8:30 to 9:03 PM, then goes dark | 2 games | weather | reported |
+| B27 | **Times Square is not Times Square.** No billboards, marquees, cinemas or neon; brick offices, a wide empty road and a luncheonette. 42nd Street between Seventh and Eighth has no cinema either | walked through at dawn on Low (`dcde3ebf5`), looked at on High at dusk through a held camera (`5b1ace231`, `look=hdr&gi=1`) | exteriors, streets | open |
 | B20 | **It never rains.** Every new game starts clear and nothing changes the weather after that: only a new game, a loaded save and the test address `?weather=` set it. The rain, the wet streets and seven street scenes written for rain are never met, and the missions set in rain (Shoebox, The Car) start dry | the code on engine `619a1846` and integration `374d4226`; clear in every game so far | engine, weather | weather `5b12e1c91` plays the real summer of 1974; not yet seen in play |
 | B22 | **The camera leaves the room he is in, and stands inside newsstands.** Shop windows and the 77 sidewalk newsstands had no colliders; he could walk through a newsstand too | same spot in an office lobby: outside in 6/6 looks; rays through both Flatiron newsstands hit nothing | engine (camera), interiors | patched, one commit on integration + set 5; lobby 0/6, candy store 0/6, newsstand 0/24 and solid from four sides |
 | B23 | **The cigar store by the start cannot be entered.** The door opens, then he stops on the threshold: the building's own wall mesh stands about 0.6 m behind the door | newest integration `ced196e9` + set 5: 3 visits, 0 got in; the other 8 street doors loaded there are clear. The older build let him in | exteriors, interiors | fixed by interiors `df272c33e`, seen: he walks in, the camera with him (1/1) |
@@ -53,6 +54,19 @@ Builds played: engine `654e2fa9`, then integration `4667a0b3` with the patches h
 - The next train at four in the morning is 19 minutes off, and the arrival is a white station sign in the dark.
 - "Car three, responding. If the car starts." and, dropping the case, "Complainant isn't sure what she saw."
 - Two people cower and a third runs for the payphone when he hits someone.
+
+## Free roam, 25 December: a visitor with nothing to do
+Two walks after Mission 2, WebGL2 Low, Sunday June 23 1974. First 4:42 to 8:37 AM on `dcde3ebf5`: Eighth Avenue from 35th to 42nd, Times Square, Broadway to 35th, 1.8 km. Then 8:24 to about 10:05 AM on `5b1ace231` with `look=hdr&gi=1`: Herald Square, 34th, Fifth Avenue to 31st, 0.7 km. Together 45 minutes at the machine, which was about 11 minutes of play.
+
+| Question | Answer |
+|---|---|
+| First thing that happens unasked | after about 35 s of play a runaway clothes rack at 37th; on the second walk a payphone rings at once |
+| How often | six offers in 11 minutes: the rack, monte at 42nd, the brothers at Herald Square, a tip about Penn Station, two ringing payphones |
+| First food | a coffee cart after about 200 m, the Royal Cafeteria after 450 m, open at 5:45 AM |
+| Is a wrong turn rewarded | at Herald Square, yes: two brothers at war over their dead father's hot-dog corner. At Times Square, no |
+
+Stops you: dawn over Eighth Avenue; the brothers ("He's my brother. Pop's corner. Pop's permit. Pop's dead."); trucks with real names on them; shops that say when they open.
+Breaks it: Times Square (B27); on Low the new light turns the morning to pale fog, `img/P_low_new_light.jpg` (top: before, bottom: new); "Say hello / Mouth off" jumps up at nearly every passer-by; the monte game holds on for more than a kilometre ("Go back and stay close" and a yellow line all the way to Herald Square); walking past the Empire State Building nothing tells you so.
 
 ## Seen working in play on `0399aa33` (integration `ced196e9` + set 5 + camera patch)
 Mission 1 from the film to the end card (with one Continue in the middle, which brought back place, health, goal and Mayhew); Mayhew's talk on the way; the offer scene at 31st St with its choice; the hold-up; Lefkowitz's call and the radio; "Lose the police first"; the last talk with its own camera; the card for the next day; a hailed cab to 42nd St. `img/P_second_hour_good.jpg`
@@ -99,6 +113,10 @@ Mission 1 from the film to the end card (with one Continue in the middle, which 
 - The mover's last line plays on outside the hospital after a defeat (3 of 3 defeats looked at, three lines). Gameplay, audio.
 - Knocked out while crouching, he wakes at the hospital still crouching. 1 try. Gameplay.
 - Quit while wanted in Mission 1's last step and Continue: place, health, money and goal right, clock back 29 minutes to the start of the step; the last talk then starts although he is still wanted, where before it said "Lose the police first". 1 try. Gameplay.
+- High, first half minute after the opening: 2 of 15 pictures all black with the HUD up, 0 of 16 later (`5b1ace231` + the pillar fix). Integration, loading.
+- Running down a coffee cart on foot goes out on the radio as "a reckless driver" (again). Gameplay.
+- "Whose Corner Is It?" ends with "Your cut $0.00" while the money on screen climbs to $50 more. 1 try. Gameplay, UI.
+- 42nd Street on High: a row of men in the same blue shirt and tie along the sidewalk. 1 picture, soon after loading. Characters, sim.
 - Gauze used at full health is gone for nothing. Gameplay.
 
 ## Says it, does it
