@@ -10,7 +10,9 @@ import { LIGHT_ROWS, foodMaterial, lightTable, shadowMaterial } from './material
 /** full within, middle within, small within (m) */
 export const STEPS_HIGH = [1.6, 4.5, 15], STEPS_LOW = [0, 1.6, 6];
 /** triangles a set may spend: the nearest dishes get their full step while it lasts */
-export const BUDGET = 22000;
+export const BUDGET = 24000;
+/** from the eye to the nearest part of a dish, not its middle: a big plate in front of you is nearer than the cup behind it */
+export const reachOf = (p: Placed, d: Pick<Dish, 'min' | 'max'>, x: number, y: number, z: number) => Math.max(0.05, Math.hypot(p.x - x, p.y - y, p.z - z) - Math.min(d.max[0] - d.min[0], d.max[2] - d.min[2]) / 2);
 /** the step of each dish for the eye's distances; a little slack stops flicker at the borders. `tris[i]` = its triangles at each step */
 export function chooseSteps(dist: readonly number[], was: readonly number[], bands: readonly number[], tris: readonly (readonly number[])[]): number[] {
   const out: number[] = dist.map((d, i) => { const k = (q: number) => bands[q] * (was[i] >= 0 && was[i] <= q ? 1.12 : 1); return d < k(0) ? 0 : d < k(1) ? 1 : d < k(2) ? 2 : -1; }), at = (i: number, s: number) => (s < 0 ? 0 : tris[i][Math.min(s, tris[i].length - 1)]);
@@ -51,7 +53,7 @@ export class FoodSet {
   /** once per frame; `eye` in world space. Rebuilds the one mesh only when a dish changes step. */
   update(dt: number, eye: THREE.Vector3) {
     if (!this.mesh) return; if ((this.lightAge += dt) > 0.3) { this.lightAge = 0; this.readLight(); }
-    this.object.worldToLocal(this.eye.copy(eye)); const e = this.eye, want = chooseSteps(this.placed.map((p) => Math.hypot(p.x - e.x, p.y - e.y, p.z - e.z)), this.steps, this.o.low ? STEPS_LOW : STEPS_HIGH, this.dish.map((d) => d.steps.map((q) => q.index.length / 3)));
+    this.object.worldToLocal(this.eye.copy(eye)); const e = this.eye, want = chooseSteps(this.placed.map((p, i) => reachOf(p, this.dish[i], e.x, e.y, e.z)), this.steps, this.o.low ? STEPS_LOW : STEPS_HIGH, this.dish.map((d) => d.steps.map((q) => q.index.length / 3)));
     if (want.every((s, i) => s === this.steps[i])) return; this.steps = want; const old = this.mesh.geometry;
     this.mesh.visible = want.some((s) => s >= 0); this.shade!.visible = want.some((s) => s === 0 || s === 1); if (this.mesh.visible) { this.mesh.geometry = geometryOf(mergeDishes(this.dish.map((d, i) => ({ d, p: this.placed[i], step: want[i] })))); old.dispose(); }
   }
