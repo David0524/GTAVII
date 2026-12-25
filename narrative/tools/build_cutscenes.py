@@ -206,7 +206,7 @@ CUTS += [
    shot("s5", "medium", 40, "pan with his hand", "Delroy pointing up and down the avenues as he names them", "Each rule gets a finger: up, down, 'does what it wants'", ["l4-l5: the one-way rules, the game's teaching beat"], 10, dlg=["dlg.m03_delroy#l4", "dlg.m03_delroy#l5"]),
    shot("s6", "close", 85, "static", "Delroy, serious for one line", "", ["l6"], 4, dlg=["dlg.m03_delroy#l6"]),
    shot("s7", "insert", 100, "static", "The keys dropping into Teddy's palm", "", ["Cut on the drop"], 1.5),
-   shot("s8", "wide", 28, "static", "Delroy walking off toward Eighth; Teddy getting into the cab", "", ["l7", "Gameplay blend: the driver's seat"], 4, dlg=["dlg.m03_delroy#l7"])]},
+   shot("s8", "wide", 28, "static", "Delroy walking off toward Eighth; Teddy getting into the cab", "", ["l7", "l8", "Gameplay blend: the driver's seat"], 8.9, dlg=["dlg.m03_delroy#l7", "dlg.m03_delroy#l8"])]},
 ]
 # ---- Key-scene pass (oversight 2 Dec 2026): Act 2 opener, Act 2 closer, and the finale's middle mission. ----
 CUTS += [

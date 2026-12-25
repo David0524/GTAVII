@@ -232,3 +232,8 @@ test('spoken to out of a car in the traffic lane, 12 m off: he turns to it while
   Object.assign(r.player, { x: p.x, z: p.z - 12 }); const off = () => { const w = Math.atan2(r.player.x - p.x, r.player.z - p.z) - b.rotation.y; return Math.abs(Math.atan2(Math.sin(w), Math.cos(w))); };
   await r.tick(20); assert.ok(off() > 1.5, 'nobody turns to every car'); r.s.talk({ by: 'char.a', to: 'char.t', lead: 'char.t' }); await r.tick(20); assert.ok(off() < 0.3, `${off().toFixed(2)} off`);
 });
+
+test('whoever sits in a booth is known to, for the sight check', async () => {
+  const r = rig([{ role: 'token_clerk', x: 52, y: 1, z: 3, yaw: 1, booth: true }]); Object.assign(r.player, { x: 52, y: 1, z: 1 }); r.w.built = r.w.inside = true; r.s.stage([{ who: 'npc.token_clerk', slot: 'token_clerk', pose: 'sit' }, { who: 'char.a' }], { x: 50, z: 0 }, 'interior.r'); await r.tick();
+  const at = (w: string) => r.s.where(w)!; assert.equal(r.s.inBooth(at('npc.token_clerk')), true); assert.equal(r.s.inBooth(at('char.a')), false);
+});

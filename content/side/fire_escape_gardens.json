@@ -21,8 +21,8 @@
     {
       "id": "o2",
       "type": "goto",
-      "text": "Fire escape row, W 28th & 9th",
-      "to": "W 28th St & 9th Ave",
+      "text": "Fire escape row, W 29th & 9th",
+      "to": "W 29th St & 9th Ave",
       "radius": 20
     },
     {
@@ -31,7 +31,7 @@
       "text": "Photograph a fire-escape garden",
       "subject": "npc.penn_south_neighbor",
       "minScreenFraction": 0.05,
-      "at": "W 28th St & 9th Ave, NE corner"
+      "at": "W 29th St & 9th Ave, NE corner"
     },
     {
       "id": "o4",
@@ -39,7 +39,7 @@
       "text": "Photograph a second garden",
       "subject": "npc.penn_south_neighbor",
       "minScreenFraction": 0.05,
-      "at": "W 29th St & 9th Ave, SE corner"
+      "at": "W 30th St & 9th Ave, SE corner"
     },
     {
       "id": "o5",

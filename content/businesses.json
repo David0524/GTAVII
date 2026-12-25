@@ -558,7 +558,8 @@
       ],
       "check": "descriptive or generic pattern; low risk; not searched",
       "story": false,
-      "note": ""
+      "note": "",
+      "address": "290 Eighth Ave, east side, next door to La Perla de Cantón"
     },
     {
       "id": "biz.bodega_25",
@@ -571,7 +572,8 @@
       ],
       "check": "descriptive or generic pattern; low risk; not searched",
       "story": false,
-      "note": ""
+      "note": "",
+      "address": "294 Eighth Ave, southeast corner of W 25th St"
     },
     {
       "id": "biz.pawn_8th",

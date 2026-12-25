@@ -15,7 +15,7 @@
     ],
     "date": "1974-08-07"
   },
-  "once": false,
+  "once": true,
   "cooldownMin": 1440,
   "do": [
     {

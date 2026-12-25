@@ -233,6 +233,27 @@
       }
     },
     {
+      "id": "loc.penn_staff_door",
+      "name": "Hotel Pennsylvania, staff entrance",
+      "at": "W 33rd St & 7th Ave",
+      "side": "south",
+      "world": [
+        -575.4,
+        -815.6
+      ],
+      "invented": true,
+      "kind": "spot",
+      "discovery": {
+        "via": [
+          "mission"
+        ],
+        "shady": false,
+        "hiddenUntilIntroduced": true,
+        "mission": "mission.the_club",
+        "notify": "silent"
+      }
+    },
+    {
       "id": "loc.herald_sq_store",
       "name": "Mercy's, Herald Square (department store: lunch counter, fur salon)",
       "at": "W 34th St & Broadway",

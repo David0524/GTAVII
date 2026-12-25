@@ -1,0 +1,33 @@
+{
+  "id": "trigger.street_week_ten_days",
+  "volume": {
+    "at": "W 27th St & 8th Ave",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "17:00",
+      "21:00"
+    ],
+    "weather": [
+      "clear",
+      "overcast"
+    ],
+    "dateRange": [
+      "1974-07-31",
+      "1974-07-31"
+    ]
+  },
+  "once": true,
+  "cooldownMin": 1440,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_week_ten_days",
+      "at": "W 27th St & 8th Ave",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

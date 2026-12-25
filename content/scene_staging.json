@@ -438,7 +438,7 @@
       "objective": "o3",
       "script": "dlg.m06_claudette",
       "lead": "char.delphine_moore",
-      "place": "loc.hotel_pennsylvania",
+      "place": "loc.penn_staff_door",
       "mode": "live",
       "people": [
         {

@@ -1,0 +1,34 @@
+{
+  "id": "trigger.street_week_the_vote",
+  "volume": {
+    "at": "8th Ave & W 34th St",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "09:00",
+      "20:00"
+    ],
+    "weather": [
+      "clear",
+      "overcast",
+      "rain"
+    ],
+    "dateRange": [
+      "1974-07-28",
+      "1974-07-28"
+    ]
+  },
+  "once": true,
+  "cooldownMin": 1440,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_week_the_vote",
+      "at": "8th Ave & W 34th St",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

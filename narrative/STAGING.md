@@ -31,7 +31,7 @@ People face the player unless noted. `slot` names are interiors' slots. **†** 
 | M5 o7b | loc.hotel_pennsylvania | nobody |  |
 | M5 o9 | loc.herald_sq_store | nobody |  |
 | M6 o1 | interior.arden_lobby † | rita_haines: slot `bartender_rita`, stand; tina_mercado: slot `tina_table`, sit | cut.m06_payout_table |
-| M6 o3 | loc.hotel_pennsylvania | claudette_bijou: at the staff entrance on W 33rd, stand |  |
+| M6 o3 | loc.penn_staff_door | claudette_bijou: at the staff entrance on W 33rd, stand |  |
 | M6 o5 | 8th Ave & W 38th St | jimmy_brannock: beside his car at the curb, stand; lonnie_gage: against the car, lean |  |
 | M6 o5c | 8th Ave & W 38th St | tina_mercado: beside the player, stand |  |
 | M6 o7 | interior.arden_lobby | marcus_teague: at the gray service door, stand |  |

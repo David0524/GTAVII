@@ -84,7 +84,10 @@ export class PlayerController {
     this.heading = heading;
   }
 
+  /** where he last stood on a floor, twice a second */
+  private stood: { x: number; y: number; z: number } | null = null; private stoodN = 0;
   teleport(x: number, y: number, z: number, heading = this.heading) {
+    this.stood = null; this.stoodN = 0;
     Object.assign(this.pos, { x, y, z }); Object.assign(this.prev, this.pos); this.footDrop = 0;
     this.vel.x = this.vel.y = this.vel.z = 0; this.heading = heading; this.climb = null; this.rungs = null; this.step = null; this.guide = null; this.rush = null; this.grounded = true; this.airTime = 0; this.rise = 0; this.run = 1e-3; this.pace = this.gives = 1;
     this.body.setTranslation({ x, y: y + FOOT_TO_CENTER, z }, true);
@@ -203,7 +206,10 @@ export class PlayerController {
     // safety: never fall through the world
     const g = heightAt(this.pos.x, this.pos.z);
     // through the ground, with nothing under him: back on top. Somebody on the stairs of a subway station is as deep, and has a floor
-    if (this.pos.y < g - 3 && this.physics.ray(this.pos.x, this.pos.y + 1, this.pos.z, 0, -1, 0, 15, this.collider) === null) { this.pos.y = g + 0.2; this.vel.y = 0; }
+    if (this.pos.y < g - 3 && this.physics.ray(this.pos.x, this.pos.y + 1, this.pos.z, 0, -1, 0, 15, this.collider) === null) {
+      // off a platform onto a track bed without a floor: back to where he last stood, not up into the building over the station (Herald Square, M23)
+      const s = this.stood, near = s && s.y < g - 1.5 && Math.hypot(s.x - this.pos.x, s.z - this.pos.z) < 30; if (!near || this.pos.y < s.y - 1.1) { if (near) Object.assign(this.pos, s); else this.pos.y = g + 0.2; this.vel.x = this.vel.y = this.vel.z = 0; }
+    } else if (this.grounded && ++this.stoodN > 30) { this.stoodN = 0; this.stood = { x: this.pos.x, y: this.pos.y, z: this.pos.z }; }
     this.body.setNextKinematicTranslation({ x: this.pos.x, y: this.pos.y + FOOT_TO_CENTER, z: this.pos.z });
 
     // face movement direction

@@ -1643,6 +1643,12 @@
     "l2": "npc.subway_rider"
    }
   },
+  "dlg.amb_street_tower_first_night": {
+   "to": {
+    "l1": "npc.evening_commuter",
+    "l2": "npc.sro_resident"
+   }
+  },
   "dlg.amb_street_tower_lights": {
    "to": {
     "l1": "other",
@@ -1725,6 +1731,88 @@
    }
   },
   "dlg.amb_street_vacate_paper": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_week_dividend": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_week_grease": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_week_half_fare": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_week_hearings": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_week_misbegotten": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_week_muggers": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_week_new_man": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_week_pippin": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_week_raisin": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_week_same_bag": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_week_ten_days": {
+   "to": {
+    "l1": "npc.stoop_husband",
+    "l2": "npc.stoop_wife",
+    "l3": "npc.stoop_husband"
+   }
+  },
+  "dlg.amb_street_week_the_vote": {
    "to": {
     "l1": "other",
     "l2": "other",
@@ -2222,7 +2310,10 @@
    "to": {
     "l1": "char.teddy_arce",
     "l2": "char.walter_hollis",
-    "l3": "char.teddy_arce"
+    "l3": "char.teddy_arce",
+    "l4": "char.walter_hollis",
+    "l5": "char.teddy_arce",
+    "l6": "char.walter_hollis"
    }
   },
   "dlg.m02_notice": {
@@ -2257,7 +2348,8 @@
     "l4": "char.teddy_arce",
     "l5": "char.teddy_arce",
     "l6": "char.teddy_arce",
-    "l7": "char.delroy_tate"
+    "l7": "char.delroy_tate",
+    "l8": "char.delroy_tate"
    }
   },
   "dlg.m03_fare": {
@@ -2330,6 +2422,7 @@
     "l2": "char.sam_feld",
     "l3": "char.teddy_arce",
     "l4": "char.teddy_arce",
+    "l4b": "char.sam_feld",
     "l5": "char.teddy_arce",
     "l6": "char.dwayne_little",
     "l7": "char.teddy_arce"
@@ -2337,9 +2430,13 @@
   },
   "dlg.m05_bernard": {
    "to": {
+    "l0": "char.teddy_arce",
+    "l_paid": "char.bernard_ostrow",
+    "l_owe": "char.bernard_ostrow",
     "l1": "char.teddy_arce",
     "l2": "char.bernard_ostrow",
     "l3": "char.teddy_arce",
+    "l3b": "char.teddy_arce",
     "l4": "char.teddy_arce",
     "l5": "char.teddy_arce"
    }
