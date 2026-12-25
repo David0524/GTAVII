@@ -2902,8 +2902,12 @@ export class Gameplay {
     // wounded, instead of dead; never a head shot, never a hit big enough to kill twice over, never twice
     const canDown = !!agent && agent.alive && !agent.wounded && agent.faction !== 'police' && d.type === 'bullet' && d.region !== 'head'
       && d.amount < before.maxHp * 0.9 && this.rng.chance(Gameplay.DOWNED.chance);
-    const res = this.healthSys.damage(id, { ...d, region: d.region as Region | undefined, ...(canDown ? { downAt: Gameplay.DOWNED.hp } : d.fists && agent?.alive ? { downAt: Gameplay.DOWNED.hp } : {}) });
-    if (res.downed && agent) { if (d.fists) { this.ai.knockOut(agent.id); this.emit('notice', { kind: 'knockedOut', id: agent.id }); } else this.putDown(agent); }
+    // somebody of the story in a fight (Lonnie, Brannock) has scenes to come, and content fails the job if he dies: a blade or a blow puts him out, alive, and he does
+    // not bleed to death on the sidewalk while the job goes on (M8: a homicide on the radio, and it was Lonnie). A bullet in the head is the player's own doing
+    const named = !!agent && agent.alive && id.startsWith('char.');
+    const res = this.healthSys.damage(id, { ...d, region: d.region as Region | undefined, ...(named ? { bleed: 0 } : {}), ...(canDown || named || (d.fists && agent?.alive) ? { downAt: Gameplay.DOWNED.hp } : {}) });
+    if (named) { const h = this.healthSys.state(id); if (h) h.bleeds = []; }
+    if (res.downed && agent) { if (d.fists || named) { this.ai.knockOut(agent.id); this.emit('notice', { kind: 'knockedOut', id: agent.id }); } else this.putDown(agent); }
     const src = d.source ? this.actors.get(d.source) : null;
     const sp = src?.pos();
     this.ai.onDamaged(id, res.dealt, before.maxHp, sp ? [sp[0], sp[2]] : null, d.source ?? null);
