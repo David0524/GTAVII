@@ -38,7 +38,8 @@ import { SavesTab, CreditsTab } from './screens/FrontTabs';
 import { TitleScreen, type TitleChoice } from './TitleScreen';
 import { pictureOut, resumeAfterGraphicsLost } from './screens/PictureOut';
 import { BenchPanel } from './screens/BenchPanel';
-import { cardBar } from './veilCard';
+import { cardBar, cardHtml, type VeilCard } from './veilCard';
+import { LOADING_LINES } from './TitleScreen';
 import { PROMPT_CSS } from './Prompts';
 import { uiSectionProvider } from './save/uiSection';
 import { PlayerNews, type NewsTemplates } from './news/PlayerNews';
@@ -291,14 +292,14 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
       lift: () => { el.classList.remove('on', 'card'); setTimeout(() => { if (!el.classList.contains('on')) el.innerHTML = ''; }, 900); },
       /** Hold the black until the cast has its meshes (host.castReady, engine's gate). Past a beat, a card comes up on the
        *  black: the day, the hour and the corner in the house type, a thin rule that fills as the cast arrives. No spinner. */
-      async hold(card: { day: string; hour: string; place: () => string }, also?: Promise<unknown>, /** leave the card up: the opening's own wait follows (stay) */ keep = false) {
+      async hold(card: VeilCard, also?: Promise<unknown>, /** leave the card up: the opening's own wait follows (stay) */ keep = false) {
         // `also`: the opening's own cast detail; without it the first close-up in the game was a crowd-detail Teddy on Low
         let more = !also; void also?.then(() => { more = true; });
         const ready = () => { const q = host.castReady?.() ?? { ready: true }; return q.ready && !more ? { ...q, ready: false } : q; };
         if (ready().ready) return;
         // the card's fade-in and the rule's creep are CSS (compositor) animations, so they run while the main thread is
         // busy loading (P0 live 3a883d02: the card froze); the fade starts after .7 s, so a quick load never shows it
-        el.innerHTML = `<div class="vl-card"><span class="vl-day">${esc(card.day)}</span><b class="vl-hour">${esc(card.hour)}</b><span class="vl-place">${esc(card.place())}</span><i class="vl-rule"><b></b><i></i></i></div>`;
+        el.innerHTML = cardHtml(card, LOADING_LINES);
         el.classList.add('card');
         const bar = el.querySelector<HTMLElement>('.vl-rule i')!, place = el.querySelector<HTMLElement>('.vl-place')!;
         // the card holds until the lead is really drawn (oversight 9.1: a 20 s ceiling let the stand-in capsule play the opening
@@ -319,9 +320,13 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
         el.classList.remove('card');
       },
       /** the card stays, or comes, while the scene behind it gets its first pictures ready */
-      async stay(card: { day: string; hour: string; place: () => string }, busy: () => boolean) {
-        if (busy() && !el.classList.contains('card')) { el.innerHTML = `<div class="vl-card"><span class="vl-day">${esc(card.day)}</span><b class="vl-hour">${esc(card.hour)}</b><span class="vl-place">${esc(card.place())}</span><i class="vl-rule"><b></b><i></i></i></div>`; el.classList.add('card'); }
-        while (busy()) await new Promise((r) => setTimeout(r, 100));
+      async stay(card: VeilCard, busy: () => boolean) {
+        if (busy() && !el.classList.contains('card')) { el.innerHTML = cardHtml(card, LOADING_LINES); el.classList.add('card'); }
+        // after ten seconds of it a press goes on with what is ready; the card says so
+        const go = (e: Event) => { if (e instanceof KeyboardEvent && (e.repeat || /^(Shift|Control|Alt|Meta|Tab)/.test(e.key))) return; if (cinema.warmGo()) e.stopImmediatePropagation(); };
+        addEventListener('keydown', go, true); addEventListener('pointerdown', go, true);
+        try { while (busy()) { const w = el.querySelector<HTMLElement>('.vl-go'); if (w && !w.textContent && cinema.warmMayGo) { w.textContent = input.activeDevice === 'touch' ? 'Tap to go on' : 'Press any key to go on'; w.classList.add('on'); } if (cinema.warmMayGo && input.pressed('confirm')) cinema.warmGo(); /* a pad has no key events */ await new Promise((r) => setTimeout(r, 100)); } }
+        finally { removeEventListener('keydown', go, true); removeEventListener('pointerdown', go, true); }
         if (!el.classList.contains('card')) return;
         const bar = el.querySelector<HTMLElement>('.vl-rule i'); if (bar) bar.style.transform = `scaleX(${cardBar(1, true)})`; await new Promise((r) => setTimeout(r, 350)); el.classList.remove('card');
       },

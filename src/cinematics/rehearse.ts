@@ -11,6 +11,8 @@ export interface RehearsalHost {
 }
 /** seconds between stops; pictures at one stop at most; the same for all stops together; seconds at most */
 export const STOP_EVERY = 1.5, STOP_FRAMES = 120, ALL_FRAMES = 480, MAX_MS = 90_000;
+/** from then on a key press goes on with what is ready (oversight 24 Dec: nobody is to sit before a card he cannot leave) */
+export const MAY_GO_MS = 10_000;
 /** scenes worth it, with the seconds to go through; the others stop at the player's own view, if they start from it, and at their first framing (CinematicPlayer) */
 export const REHEARSED: Record<string, number> = { m01_opening: 9 };
 
@@ -23,6 +25,10 @@ export class Rehearsal {
     this.first = this.from = h.frames(); this.t0 = this.now();
   }
   private now() { return this.h.now?.() ?? performance.now(); }
+  /** may the player go on now? The card says so (UI) */
+  get mayGo() { return this.i < this.stops.length && this.now() - this.t0 >= MAY_GO_MS; }
+  /** he pressed a key: on with what there is, from the first picture. False while it is too early */
+  go(): boolean { if (!this.mayGo) return false; const missing = this.h.missing(); if (missing.length) this.left.push({ at: this.stops[this.i], missing }); this.i = this.stops.length; return true; }
   get progress() { return this.i / this.stops.length; }
   get frames() { return this.h.frames() - this.first; }
   get seconds() { return (this.now() - this.t0) / 1000; }

@@ -33,8 +33,8 @@ type CardExtra = { label?: string; sub?: string } | undefined;
 const PERIOD_GRADE = typeof location !== 'undefined' && new URLSearchParams(location.search).get('cinegrade') === '1';
 /** The warm-up hold lets go once the shader backlog is down to this many programs (the picture came in at ~28 on High). */
 const WARM_LINKS_OK = 10;
-/** the longest that wait may be (a card says the game is alive meanwhile): at 20 s a slow machine began the opening with 49 programs to go */
-const WARM_CAP_MS = 45_000;
+/** the longest that wait may be (a card says the game is alive meanwhile): at 20 s a slow machine began the opening with 49 programs to go; after ten seconds of it a press goes on */
+const WARM_CAP_MS = 90_000;
 
 export interface PlayOptions { onEnd?: (skipped: boolean) => void; /** it could not play at all */ onError?: (e: unknown) => void; startAt?: number; paused?: boolean }
 /** How the player asks the UI for a choice (the UI's Choices overlay: untimed, ≤ 4, large buttons). */
@@ -80,6 +80,9 @@ export class CinematicPlayer {
   private lacks() { const own: THREE.Object3D[] = this.setProps ? [this.setProps] : [], A = this.host.actors as unknown as { body?(id: string): { object?: THREE.Object3D } | null } | undefined; for (const id of this.tl?.actorIds ?? []) { const o = A?.body?.(id)?.object; if (o) own.push(o); } const wait = this.host.pendingCast?.() ?? 0; return [...this.host.viewMissing!(own), ...(wait ? [`${wait} shaders of its people`] : [])]; }
   /** still behind black: the first picture is not ready (UI keeps its card up over it) */
   get warming() { return this.playing && this.warmUntil > 0; }
+  /** the wait has been long enough for a key press to end it (UI's card says so and calls warmGo) */
+  get warmMayGo() { return this.warming && !!this.rehearsal?.mayGo; }
+  warmGo() { return !!this.rehearsal?.go(); }
   get warmProgress() { return this.rehearsal?.progress ?? 0; }
   private warmFadeT = -1;
   private warmT0 = 0;
@@ -307,6 +310,7 @@ export class CinematicPlayer {
     if (this.paused || this.waiting) return;
     if (this.warmUntil && this.rehearsal) {
       // through its first seconds, each stop drawn in full, before the first picture is shown (rehearse.ts)
+      if (this.rehearsal.mayGo) { const w = this.fx.querySelector('.cine-wait'); if (w && !w.querySelector('b')) w.insertAdjacentHTML('beforeend', `<b>${this.host.input.activeDevice === 'touch' ? 'Tap to go on' : 'Press Enter to go on'}</b>`); if (inp.pressed('confirm')) this.rehearsal.go(); }
       const at = this.rehearsal.next(), was = this.t;
       if (at !== null) { if (performance.now() - this.warmT0 > SIGN_MS && !this.fx.querySelector('.cine-wait')) this.sign(this.scene?.id ?? ''); this.t = at; this.apply(0); this.t = was; return; }
       const R = this.rehearsal; console[R.left.length ? 'warn' : 'info'](`[cutscene ${this.scene?.id ?? ''}] ${R.stops.length} stops in ${R.frames} pictures, ${R.seconds.toFixed(1)} s${R.left.length ? `; went on without ${R.left.map((l) => `${l.at} s: ${l.missing.join(', ')}`).join(' | ')}` : ', all drawn'}`);
