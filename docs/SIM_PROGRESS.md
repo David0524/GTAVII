@@ -2,6 +2,23 @@
 
 Source of truth for the sim workstream (brief: `docs/briefs/SIM_BRIEF.md`). Read it first; update it last.
 
+## The police come (25 Dec)
+
+Playtest B26: reported and described on the radio, he stood still for an hour of the clock and nobody came. Reproduced without a browser with gameplay's own police on the real streets (`tools/gameplay/policeChain.ts`, in `docs/patches/police_chain.patch`): at 4 of 6 places he was never taken. What was wrong, and what is so now:
+
+- Nobody got out of a radio car. It "walked up" to a man by driving past him and round the block. Now it pulls in and its officer gets out (`officerOut(carId, x, z)` gives his id; event `carDoor`), and he does the looking and the arresting. Called off (`policeLeave(id)`) he walks back, gets in and the car drives away; it is taken off the street only out of sight.
+- `setPoliceGoal(id, {kind: 'stand', x, z})`: an officer stands and faces a man. Before, he spotted him and looked away again.
+- `police` also lists the officers of the sim's own street (mode `idle`, id = ped id), with `arrived` and `done`; a goal takes one on, `policeLeave` gives him back.
+- A radio car keeps to the side of its next turn. One lane out, it missed W 37th and drove 2 km round. If it is past the turn, or creeping behind trucks for 25 s, the officer goes the rest on foot.
+- **Anyone** sent to a place on their own block (`setGoal goto`) walked to the corner first and came back, up to 250 m; now straight there. Witnesses on their way to a phone or a call box were slowed by this too.
+- In gameplay's files, as a patch for them: no case is closed while officers are on their way or walking up to him; the street's own cops become units within 45 m of him; a blow within 8 m of an officer is noticed whichever way he looks.
+
+Measured with the patch: taken in every place on seeds 1974, 7, 23 (six places each and a blow behind an officer's back). `tools/sim/police.ts` tests the sim's own part and passes on seeds 1974, 7, 23, 5, 11, 3. Car chases in gameplay's bench get away 1 of 4 times, as on their build before. Not covered: a lobby, and the browser.
+
+Also in this push: a man stopped in the road 5 cm outside the distance at which he would have walked round a double-parked truck, and held up W 37th for minutes; people crossing between queued cars now go along to the bumper and through. A walker nose to nose with a garment rack steps round its end.
+
+**vs GTA V / VI / RDR2.** GTA V's police arrive within seconds, out of nowhere, and get out of every car; ours are slower and come from somewhere, which is right for 1974, and they now walk back to their car and leave, which GTA V's do not. We still have one officer to a car where the city had two, no foot search in pairs, and he walks through a room only as gameplay moves him.
+
 ## Status
 | Scope item | State |
 |---|---|
@@ -2960,3 +2977,16 @@ people stand up, back away, some join in. Ours has the stand-back and the one wh
 - **A police car setting off the wrong way beside a queue** jumped 1.6 m sideways into the car next to it. It swings out from where it is.
 - **Vs GTA V / VI / RDR2:** RDR2's strength is that strangers do something particular whether or not you look; this is the place for that.
   Behind them still: seven moments against their hundreds, and nobody has seen ours drawn yet, only tested.
+
+### Madison Square's streets, a man in every newsstand, and what people say indoors
+
+- **Lanes and bus stops for Madison Square and the straight Broadway, W 27th to W 32nd**, on streets' 1290c2609. No street lost its lanes,
+  W 24th and W 25th included. Speeds at 17:00 on one seed: 3.3 mph around 23rd (3.8 before), 4.2 at 27th (the same), 4.3 at 29th (4.5 before).
+- **The newsstands streets draw have their seller**, 5:00 to 23:00, inside the counter and facing out, two customers at a time side by side at it
+  (stands that open onto the road sell nothing to walkers). He ducks at a shot. Where a stand is drawn, the sim no longer sets up a second one.
+- **Lines at every stall are no longer than they should be:** whoever was still walking over when somebody was served was dropped from the
+  line, came all the same and stood about for a minute or two. Up to seven stood at a stand meant for two.
+- **Indoors, people have words:** narrative's 36 lines (`barks.indoor_fear`), at most two speakers for a gun or a fight, more than a second apart, and
+  one once it is over. Event `pedGreets` with `who: staff | guest`. Homes, hospitals and the station house have none that fit: gasps and shouts there.
+- **The sunset down the street, July 11 to 15, 20:05 to 20:26 with a clear sky:** up to nine passers-by stop and look west, one after another.
+- **Vs GTA V / VI / RDR2:** GTA's stands are furniture; ours sell. RDR2's shopkeepers know you and say so; ours don't yet.

@@ -21,8 +21,9 @@ export interface Part {
 }
 export interface Scene {
   id: string; /** start hours of the game's clock, e.g. [15, 23]; past midnight: [21, 26] */ hours: [number, number]; /** only in the first so many minutes of an hour or quarter */ on?: { every: number; for: number; only?: number[] };
-  weather?: 'any' | 'dry' | 'clear' | 'wet' | 'afterRain'; days?: string[]; everyDays: number;
+  weather?: 'any' | 'dry' | 'clear' | 'wet' | 'afterRain'; /** the first and the last date it may start on */ days?: string[]; everyDays: number;
   /** where: points, or a kind of place the engine gave (`setPlaces`) */ at: { x: number; z: number; yaw?: number }[] | string; /** how near the player must be */ near?: number;
+  /** how far off a passerby may be to be the one (16 m) */ reach?: number;
   parts: Part[]; /** needs somebody else's prop */ needs?: boolean; cue?: string;
 }
 interface Actor { part: Part; ped: number; k: number; t: number; begun: boolean; wait: number }
@@ -37,7 +38,7 @@ export const STAGED: Scene[] = [
     { cue: 'line', line: "Hello? … No. … No, he's not here. … No. He just left." }, { act: 'use_payphone', secs: 10, look: 'place' }, { cue: 'hangUp' }, { act: 'look', secs: 2, look: 'away' }] }] },
   { id: 'wonder.steam_warm', hours: [4.33, 5.17], weather: 'afterRain', everyDays: 5, at: 'steam', near: 90, cue: 'steam', needs: true, parts: [{ who: ['npc.worker', 'npc.office_cleaner'], at: [0.9, 0.3], beats: [{ act: 'stand', secs: 90, look: 'place' }] }] },
   { id: 'wonder.bronze_smiths', hours: [12, 19], on: { every: 60, for: 3, only: [12, 18] }, everyDays: 1, at: [{ x: -352, z: -893 }], near: 80, cue: 'bell', needs: true, parts: [{ who: 'passerby', after: 1.5, beats: [{ act: 'look', secs: 3, look: 'place' }, { cue: 'checkWatch' }, { act: 'check_watch', secs: 3 }] }] },
-  { id: 'wonder.gold_street', hours: [20.08, 20.43], weather: 'clear', days: ['1974-07-11', '1974-07-15'], everyDays: 1, at: 'street_west', near: 70, cue: 'sunset', parts: [0, 2, 5, 9].map((after) => ({ who: 'passerby' as const, after, beats: [{ act: 'stare', secs: 14 + after, look: Math.PI / 2 }] })) },
+  { id: 'wonder.gold_street', hours: [20.08, 20.43], weather: 'clear', days: ['1974-07-11', '1974-07-15'], everyDays: 1, at: 'street_west', near: 70, cue: 'sunset', reach: 34, parts: [0, 1, 2, 4, 5, 7, 9, 12, 14].map((after, i) => ({ who: 'passerby' as const, after, beats: [{ act: i % 4 === 2 ? 'look' : 'stare', secs: 9 + (i * 7) % 16, look: Math.PI / 2 + ((i * 5) % 7 - 3) * 0.04 }] })) },
   { id: 'wonder.tower_quarters', hours: [21, 26], on: { every: 15, for: 2 }, weather: 'clear', everyDays: 1, at: 'seated', near: 60, cue: 'bells', parts: [] },
   { id: 'wonder.grinder', hours: [10.83, 11.5], weather: 'dry', everyDays: 7, at: 'grinder', near: 90, cue: 'handBell', needs: true, parts: [0, 1, 2].map((i) => ({ who: ['npc.garment_cutter'], at: [1.1 + i * 0.15, 0.4 - i * 0.95] as [number, number], beats: [{ act: i ? 'talk' : 'stand', secs: 40 + i * 14, look: i ? 'place' as const : 'place' as const }] })) },
   { id: 'wonder.falling_silk', hours: [9.83, 10.67], weather: 'dry', everyDays: 8, at: 'silk', near: 80, cue: 'silk', needs: true, parts: [{ who: ['npc.garment_pushboy', 'npc.worker'], at: [1.6, 0.9], beats: [{ act: 'look', secs: 5, look: 'place' }, { go: [0.7, 0.1] }, { cue: 'takeCore' }, { act: 'stand', secs: 26, look: 'place' }] }, { who: ['npc.garment_cutter', 'npc.worker'], at: [1.9, -0.9], beats: [{ act: 'point', secs: 6, look: 'place' }, { act: 'look', secs: 26, look: 'place' }] }] },
@@ -80,7 +81,7 @@ export class Scenes {
   private fits(s: Scene): boolean {
     const S = this.S, h = S.minute / 60, h2 = h + 24; if (!(h >= s.hours[0] && h < s.hours[1]) && !(h2 >= s.hours[0] && h2 < s.hours[1])) return false;
     if (s.on && (S.minute % s.on.every >= s.on.for || (s.on.only && !s.on.only.includes(Math.floor(h))))) return false;
-    if (s.needs && !this.drawn.has(s.id)) return false; if (s.days && !s.days.includes(this.date)) return false;
+    if (s.needs && !this.drawn.has(s.id)) return false; if (s.days && !(this.date >= s.days[0] && this.date <= s.days[s.days.length - 1])) return false;
     if (this.day - (this.lastDay.get(s.id) ?? -99) < s.everyDays) return false;
     const wet = S.weather === 'rain'; switch (s.weather) { case 'dry': return !wet; case 'clear': return S.weather === 'clear'; case 'wet': return wet; case 'afterRain': return !wet && S.t - this.rained < 40 * 60; default: return true; }
   }
@@ -120,8 +121,8 @@ export class Scenes {
   private at(L: Live, o: [number, number]): [number, number] { const fx = -Math.sin(L.yaw), fz = -Math.cos(L.yaw); return [L.x + fx * o[0] - fz * o[1], L.z + fz * o[0] + fx * o[1]]; }
   /** somebody walking by, near the place but not on top of it; not the one beside the player */
   private passer(L: Live): Ped | null {
-    const S = this.S; let best: Ped | null = null, bd = 16;
-    S.pGrid.query(L.x, L.z, 16, (i) => { const p = S.peds[i]; if (!p || !this.free(p) || L.cast.some((a) => a.ped === p.id)) return; const d = hyp(p.x - L.x, p.z - L.z); if (d < bd && d > 1 && S.net.g.walkEdges[p.edge].kind === WalkKind.Sidewalk) { bd = d; best = p; } });
+    const S = this.S, R = L.scene.reach ?? 16; let best: Ped | null = null, bd = R;
+    S.pGrid.query(L.x, L.z, R, (i) => { const p = S.peds[i]; if (!p || !this.free(p) || L.cast.some((a) => a.ped === p.id)) return; const d = L.scene.reach ? R * (((p.id * 7919) % 97) / 97) : hyp(p.x - L.x, p.z - L.z); if (hyp(p.x - L.x, p.z - L.z) > R) return; if (d < bd && d > 1 && S.net.g.walkEdges[p.edge].kind === WalkKind.Sidewalk) { bd = d; best = p; } });
     return best;
   }
   private cue(L: Live, cue: string, ped: number, line?: string) { this.S.emit('scene', { id: L.scene.id, phase: 'cue', cue, ped, line, x: L.x, z: L.z }); }

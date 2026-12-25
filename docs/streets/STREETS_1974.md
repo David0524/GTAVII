@@ -93,7 +93,7 @@ through it by the bot, and the missions that pass there.
 `tools/streets/plan1974.ts <name>` lays a street back into the finished chunks (ground, center line, paint, crosswalks); without `--write` it only reports.
 
 - **W 33rd** ([drawing](plan/w33_74.png)): **laid** (2401b7de8), 2,642 m2 of roadway, no building touched; the sim rebuilds its lanes on top.
-- **Madison Square** ([drawing](plan/mad74.png)): plan, not laid. Its curbs are traced from the city's aerial photo of 1996, put over the map by its coordinates
+- **Madison Square** ([drawing](plan/mad74.png)): laid 24 December, lanes by sim to follow. Its curbs are traced from the city's aerial photo of 1996, put over the map by its coordinates
   (Worth Square's lawn falls on the map's to 1 m; photo tiles: `Ortho_1996_Mosaic`, tiles.arcgis.com, city of New York; looked at, not used in the game).
 
   | Seen | Where, when |
@@ -107,6 +107,14 @@ through it by the bot, and the missions that pass there.
   Guessed: that both islands stood in 1974 already (likely since the one-way changes of 1963 to 1966); the curbs of 1996 for those of 1974; plain two-line
   crosswalks and simple closing lines at the noses in place of 1996's chevrons and ladder bars. Nothing seen of a policeman's stand; the aerial of 1951 is too
   blurred to show islands. Not settled: the bend in Broadway south of 23rd.
+- **Broadway, W 27th to W 32nd** ([drawing](plan/broadway74.png)): laid 24 December, lanes by sim to follow. Today's center line bends up to 3 m from side to side; the crossings
+  and the house fronts lie on one straight line. INFERRED: the bends come from the traffic plans of 2009 and after, and in 1974 the curbs ran straight.
+- **Herald Square, W 35th to W 33rd** ([drawing](plan/herald74.png)): plan, not laid. After the aerial of 1996: Broadway passes west of the park, crosses W 34th, then Sixth about 30 m
+  south of it, and runs along the slanted house front to W 33rd; the park ended near z -951, 30 m north of 34th. SEEN in 1996, GUESSED the same in 1974.
+- **Broadway, W 35th to W 42nd** ([drawing](plan/broadway35.png)): plan, not laid. Wherever the aerial of 1996 shows the curbs, the roadway runs midway between the house fronts, about 17.5 m
+  wide with its parking lanes; today's line strays up to 5 m from there and is 15 m wide. SEEN 1996, GUESSED 1974.
+- **Broadway, W 27th to W 32nd, second pass** (patch `broadway27`): plan, not laid. The same aerial: 13.4 m (44 feet) wide and a meter further east than laid now; the west sidewalk, 2.5 m today,
+  becomes about 4 m.
 - **Times Square's east side, 44th to 45th** ([drawing](plan/timessq74.png)): plan, not laid. Today's center line runs Broadway into the houses, with no
   sidewalk from z -1756 to -1786. The city's aerial of 1996 shows the curb leaning west, cars along it: x -590.5 at z -1740, -594 at -1755, -598.5 at -1787, and
   about 8 m of sidewalk. GUESSED: the same in 1974.

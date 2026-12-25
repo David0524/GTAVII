@@ -17,6 +17,7 @@ import { runOccupancyTest } from './occupancy';
 import { runReactionsTest } from './reactions';
 import { runCabsTest } from './cabs';
 import { runScenesTest } from './scenes';
+import { runNewsstandsTest } from './newsstands';
 import { runAgentsTest } from './agents';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -107,11 +108,11 @@ async function run(opts: { seconds: number; maxVehicles: number; maxPeds: number
   const hooks = { escorts: 0, gotos: 0, witnesses: 0, police: 0, acts: 0, kills: 0, stolen: 0, fire: 0, cab: -1, parkRule: '' };
   for (const t of ['escortProgress', 'escortDone', 'goalReached', 'policeArrived', 'policeBlocked', 'vehicleStolen', 'dispatched', 'responderArrived', 'responderLeft', 'mailStop', 'iceCreamStop', 'iceCreamChime', 'cabCalled', 'cabReady', 'cabDeparted', 'cabTurnAhead', 'cabRideArrived', 'cabGaveUp', 'ticketIssued', 'towDispatched', 'vehicleTowed', 'sweeperOut', 'trainArriving', 'trainDeparted']) sim.on(t, () => { events[t] = (events[t] ?? 0) + 1; });
   for (const t of ['honk', 'collision', 'nearMiss', 'hail', 'jaywalk', 'doubleParked', 'pickup', 'dropoff', 'busStop', 'subwayExit', 'subwayEnter', 'dodge']) sim.on(t, () => { events[t] = (events[t] ?? 0) + 1; });
-  const fail: Record<string, number> = { vehOffRoad: 0, vehOffLane: 0, wrongWay: 0, redLight: 0, vehOverlap: 0, pedInBuilding: 0, pedOffSidewalk: 0, pedHitByVehicle: 0, vehHitsParked: 0, beyondEdge: 0, badHeight: 0, animalInBuilding: 0, animalOnRoad: 0 };
+  const fail: Record<string, number> = { vehOffRoad: 0, vehOffLane: 0, wrongWay: 0, redLight: 0, vehJump: 0, vehOverlap: 0, pedInBuilding: 0, pedOffSidewalk: 0, pedHitByVehicle: 0, vehHitsParked: 0, beyondEdge: 0, badHeight: 0, animalInBuilding: 0, animalOnRoad: 0 };
   const examples: Record<string, string[]> = {};
   const seen = new Set<string>();
   const note = (k: string, s: string) => { fail[k]++; const key = k + s.split(' at ')[0].split(' ')[0]; if (seen.has(key)) return; seen.add(key); (examples[k] ??= []).length < 8 && examples[k].push(s); };
-  const prevLink = new Map<number, number>(), still = new Map<number, number>();
+  const prevLink = new Map<number, number>(), prevAt = new Map<number, [number, number]>(), still = new Map<number, number>();
   let maxStill = 0, maxStillWho = '', minMovingFrac = 1, flowSamples = 0, movingSum = 0, minMovingAt = '';
   const times: number[] = [];
   const steps = Math.round(opts.seconds / SIM_DT);
@@ -216,7 +217,7 @@ async function run(opts: { seconds: number; maxVehicles: number; maxPeds: number
     for (const a of [...vehicles, ...peds] as any[]) if (edgeDistance(a.x, a.z) < -3) note('beyondEdge', `#${a.id} ${a.kind ?? 'ped'}/${a.state}/${a.then ?? ''} link${a.link ?? a.edge} s${a.s?.toFixed(1)} at ${a.x.toFixed(1)},${a.z.toFixed(1)}`);
     for (const a of [...sim.vehicles, ...sim.peds]) if (!Number.isFinite(a.y) || Math.abs(a.y) > 40) note('badHeight', `#${a.id} y=${a.y}`);
     for (const v of vehicles) {
-      const L = g.links[v.link];
+      const L = g.links[v.link], was = prevAt.get(v.id), jumped = !!was && Math.hypot(v.x - was[0], v.z - was[1]) > 8; prevAt.set(v.id, [v.x, v.z]);
       // roadway + lane band
       if (inside(v.x, v.z) && !onRoad.has(v.x, v.z)) note('vehOffRoad', `#${v.id} ${v.kind} at ${v.x.toFixed(1)},${v.z.toFixed(1)} link ${v.link} s${v.s.toFixed(1)} lat${v.lat.toFixed(2)}/${v.latTarget.toFixed(2)} st ${v.state} v${v.v.toFixed(1)} lc${v.lcT.toFixed(2)} by ${v.blockedBy} why ${v.why}`);
       if (v.state === 'contraflow' || v.state === 'ramming') continue; // a siren pursuit's wrong-way run / PIT run is off the lane graph on purpose (overlaps still checked)
@@ -237,7 +238,9 @@ async function run(opts: { seconds: number; maxVehicles: number; maxPeds: number
       sampleAt(L.pts, net.cum[v.link], v.s, o);
       if (-Math.sin(v.yaw) * o[2] + -Math.cos(v.yaw) * o[3] < 0.5) note('wrongWay', `#${v.id} heading against link ${v.link}`);
       // red light: entered a connector from a lane while red
-      const pl = prevLink.get(v.id);
+      // (a phoned cab held up in traffic changes places with a quicker one, number and all: out of sight only, and no light was run)
+      if (jumped && !(hiddenSpawn(sim.debugAgents().core, v.x, v.z, 25) && hiddenSpawn(sim.debugAgents().core, was![0], was![1], 25))) note('vehJump', `#${v.id} ${v.kind} from ${was![0].toFixed(0)},${was![1].toFixed(0)} to ${v.x.toFixed(0)},${v.z.toFixed(0)} in view`);
+      const pl = jumped ? undefined : prevLink.get(v.id);
       if (pl !== undefined && pl !== v.link && g.links[pl].kind === LinkKind.Lane && (g.links[v.link].kind === LinkKind.Connector || g.links[pl].group !== g.links[v.link].group)) {
         // crossed the stop line during the last two steps: check both step times
         // signals are re-evaluated with today's power state; skip the instant power was switched (a car that crossed a dead signal is legal)
@@ -1203,6 +1206,7 @@ async function main() {
     // (in 60 s some of the settled walk on out of 60 m by themselves: a respawn would keep none)
     if (inLens || onMark || castMoved || snaps || !pauses || kept < before.size * 0.3 || turned < 150) problems.push(`cutscene: ${JSON.stringify(report.cutscene)}`);
   }
+  { const r = await runNewsstandsTest(SEED); report.newsstands = r.report; for (const f of r.fail) problems.push(f); } // a man in every newsstand by day
   { const r = await runScenesTest(SEED); report.scenes = r.report; for (const f of r.fail) problems.push(f); } // small moments on ordinary corners
   { // a cab called by phone comes (tools/sim/cabs.ts)
     const r = await runCabsTest(SEED); report.calledCabs = r.report; for (const f of r.fail) problems.push(f);

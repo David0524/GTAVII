@@ -727,7 +727,7 @@ function laJunction(S: SimCore, v: Vehicle, out: Obs) {
   } else if (sig === Sig.Red) must = 'red';
   else if (sig === Sig.Yellow && dEnd - v.len / 2 > (v.v * v.v) / (2 * 3.5) + 1) must = 'red';
   // routed vehicles hold at the line until they've merged into the lane for their turn (25 s at most)
-  if (!must && (v.dest || (v.cop && (!v.cop.siren || (v.cop.quiet && !v.cop.flee)) && v.cop.mode !== 'idle')) && v.want >= 0 && v.s > v.len / 2 + 1 && S.srcLane[v.want] !== v.link && dEnd < 15 && v.laneWaitT < (v.cop?.quiet ? 90 : 25)
+  if (!must && (v.dest || (v.cop && (!v.cop.siren || (v.cop.quiet && !v.cop.flee) || (v.cop.mode === 'goto' && !v.cop.arrived && v.want >= 0 && net.g.links[v.want].turn !== Turn.Straight)) && v.cop.mode !== 'idle')) && v.want >= 0 && v.s > v.len / 2 + 1 && S.srcLane[v.want] !== v.link && dEnd < 15 && v.laneWaitT < (v.cop?.quiet ? 90 : siren ? 12 : 25)
     && net.g.links[S.srcLane[v.want]].group === L.group) { must = 'laneWait'; if (v.v < 0.3) v.laneWaitT += 1 / 30; }
   if (net.dark.has(L.endJ)) { // dead signal = all-way stop: come to a full stop at the line first
     if (dEnd - v.len / 2 < 3 && v.v < 0.3) v.atLine = true;
@@ -792,10 +792,13 @@ function laCorridor(S: SimCore, v: Vehicle, out: Obs) {
     } } }
   // in a junction: any other body on the path ahead (lane data can put a connector right beside a lane, e.g. at
   // Flatiron where Broadway crosses Fifth at a shallow angle; conflicts only cover connector pairs)
-  if (L.kind !== LinkKind.Lane && v.cop?.siren) { // (siren units only: they take junctions fast and without permission)
+  // (siren units: they take junctions fast and without permission. Anyone on a long way over an open crossing (Madison Square, 45 m): someone who has
+  //  left it and stopped behind a queue with their car still across my path, after I'd set out)
+  const unit = !!v.cop?.siren;
+  if (L.kind !== LinkKind.Lane && (unit || S.net.len[v.link] > 30)) {
     GQ[0] = cx; GQ[1] = cz; GQ[2] = corr / 2 + front + 3; const G = S.vGrid, nc = G.cellsNearQ(laCells), gi = G.ids, gs = G.start, gc = G.count;
     for (let ci = 0; ci < nc; ci++) { const h = laCells[ci]; for (let cj = gs[h], ce = cj + gc[h]; cj < ce; cj++) {
-      const w = S.vehicles[gi[cj]]; if (!w || w === v || !w.alive || w.link === v.link || w.link === L.next[0]) continue;
+      const w = S.vehicles[gi[cj]]; if (!w || w === v || !w.alive || w.link === v.link || w.link === L.next[0] || (!unit && (w.v > 2 || S.net.g.links[w.link].kind !== LinkKind.Lane))) continue;
       const rx = w.x - v.x, rz = w.z - v.z, ahead = rx * fx + rz * fz, side = Math.abs(rx * fz - rz * fx);
       if (ahead > 0 && ahead < front + corr + w.len / 2 && side < (v.wid + w.wid) / 2 + 0.3) consider(out, Math.max(0, ahead - front - w.len / 2 - 1), 0, 'box');
     } }
@@ -894,7 +897,8 @@ function laneChangeLogic(S: SimCore, v: Vehicle, obs: Obs) {
   let target = -1;
   if (v.pullT > 0 && L.right >= 0 && gutterSideOf(S, L) < 0 && v.v > 3) { if (tryLaneChange(S, v, L.right, false)) return; } // one-way: civilians pull right (while still moving)
   // (a mission car after someone: only while it's going straight on; one that's fleeing: always, it turns from there)
-  const squeeze = !!v.cop?.siren && (!v.cop.quiet || !!v.cop.flee || (dEnd > 55 && (v.want < 0 || net.g.links[v.want].turn === Turn.Straight)));
+  const turnSoon = !!v.cop && !v.cop.quiet && v.cop.mode === 'goto' && !v.cop.arrived && !!v.cop.soon && (v.cop.soon === Turn.Left ? gutterSideOf(S, L) >= 0 : gutterSideOf(S, L) < 0); // (a radio car on a call: over to the lane of its turn; one lane out it missed W 37th and came round by Sixth, 2 km)
+  const squeeze = !!v.cop?.siren && ((!v.cop.quiet && !turnSoon) || !!v.cop.flee || (dEnd > 55 && (v.want < 0 || net.g.links[v.want].turn === Turn.Straight)));
   if (squeeze && v.lcT >= 1) { // sirens move across to the gutter-side lane
     const step = gutterSideOf(S, L) < 0 ? L.left : L.right;
     if (step >= 0 && (!v.cop!.quiet || gapsOn(S, step, mapS(S, v.link, v.s, step), v)[0] > obs.gap - 4) && tryLaneChange(S, v, step, true)) return; // (a mission car: not in behind something worse)

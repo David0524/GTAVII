@@ -16,7 +16,7 @@ export async function runScenesTest(seed = 1974): Promise<{ fail: string[]; repo
     await s.load(); s.setClock(hour * 60); s.setCalendar(20, 4); if (o.weather) s.setWeather(o.weather as never);
     const f = { x: o.x ?? at.x, z: o.z ?? at.z }; const pl = phones.filter((p) => !(s as any).park.inRoad(p.x - Math.sin(p.yaw), p.z - Math.cos(p.yaw)) && Math.hypot(p.x - f.x, p.z - f.z) < 400).sort((a, b) => Math.hypot(a.x - f.x, a.z - f.z) - Math.hypot(b.x - f.x, b.z - f.z))[0];
     const p1 = spot(s, f.x + 30, f.z + 22); s.setScenes({ places: { steam: [p1], grinder: [p1], silk: [p1] } });
-    for (const w of STAGED) if (w.needs) s.sceneReady(w.id); s.sceneState({ date: '1974-07-11', quiet: !!o.quiet }); s.on('scene' as never, ((e: any) => events.push({ ...e, t: (s as any).core.t })) as never);
+    for (const w of STAGED) if (w.needs) s.sceneReady(w.id); s.sceneState({ date: '1974-07-13', quiet: !!o.quiet }); s.on('scene' as never, ((e: any) => events.push({ ...e, t: (s as any).core.t })) as never);
     const C = (s as any).core; if (true) (s.scenes as any).lastNear = -1e9;
     const run = (secs: number, each?: () => void, foc = f) => { for (let k = 0; k < Math.round(secs / DT); k++) { each?.(); s.setView(foc.x, foc.z, -1, 0, 70); C.actors = [{ id: 'player', x: foc.x, z: foc.z, vx: 0, vz: 0, radius: 0.35, kind: 'player' }]; s.update(DT, foc); s.setClock(hour * 60 + (hour === 12 ? 0.5 : 0)); } };
     return { s, C, events, run, f, pl };

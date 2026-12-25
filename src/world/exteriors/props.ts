@@ -179,7 +179,8 @@ const ball = (r: number, n = 8): [number, number][] => Array.from({ length: n + 
 
 /** The squat NYC hydrant, turned: flanged base, barrel with a drain ring, bonnet, dome, pentagon nut; two hose
  *  nozzles and the big pumper outlet to the street, each with a capped, chained cap. */
-export function hydrant(k: Kit, lod: 0 | 1 | 2) {
+/** `open`: the front cap off and hanging on its chain, the wrench left on the nut (for a street scene; the water is weather's) */
+export function hydrant(k: Kit, lod: 0 | 1 | 2, _seed = 0, open = false) {
   const seg = lod === 2 ? 6 : lod === 1 ? 8 : 18;
   k.col = PAINT.hydrant; k.grime = 0.8;
   k.lathe('paint', [0, 0, 0], UP, [[0.19, 0], [0.19, 0.035], [0.15, 0.05], [0.135, 0.08], [0.135, 0.12], [0.145, 0.13], [0.145, 0.15], [0.128, 0.165], [0.122, 0.52], [0.15, 0.535], [0.162, 0.56], [0.162, 0.6], [0.14, 0.615], [0.12, 0.66], [0.08, 0.705], [0.04, 0.72]], seg, [true, true]);
@@ -191,7 +192,13 @@ export function hydrant(k: Kit, lod: 0 | 1 | 2) {
       if (lod === 0) { k.col = PAINT.post; k.bar('paint', [sx * 0.23, 0.36, 0.04], [sx * 0.14, 0.33, 0.12], 0.008); }
     }
     k.col = PAINT.hydrant; k.lathe('paint', [0, 0.36, 0.1], [0, 0, 1], [[0.075, 0], [0.075, 0.08], [0.09, 0.085], [0.09, 0.1]], seg, [false, false]);
-    k.col = PAINT.hydrantCap; k.lathe('paint', [0, 0.36, 0.2], [0, 0, 1], [[0.095, 0], [0.095, 0.05], [0.08, 0.065], [0.035, 0.07]], lod === 0 ? 6 : seg, [true, true]);
+    const cap = (at: [number, number, number], ax: [number, number, number]) => { k.col = PAINT.hydrantCap; k.lathe('paint', at, ax, [[0.095, 0], [0.095, 0.05], [0.08, 0.065], [0.035, 0.07]], lod === 0 ? 6 : seg, [true, true]); };
+    if (!open) cap([0, 0.36, 0.2], [0, 0, 1]);
+    else {
+      k.col = [0.02, 0.02, 0.02]; k.lathe('paint', [0, 0.36, 0.196], [0, 0, 1], [[0.074, 0], [0, 0.001]], seg, [false, false]); // the bore
+      cap([0.13, 0.1, 0.17], [0.55, 0.1, 0.83]); k.col = PAINT.post; const c: [number, number, number][] = [[0.07, 0.31, 0.16], [0.1, 0.25, 0.175], [0.115, 0.19, 0.18], [0.13, 0.17, 0.19]]; for (let i = 0; i < 3; i++) k.bar('paint', c[i], c[i + 1], 0.009);
+      k.col = [0.16, 0.15, 0.14]; k.grime = 0.9; k.bar('paint', [-0.03, 0.765, 0], [0.36, 0.775, 0.1], 0.022); k.box('paint', -0.05, 0.05, 0.735, 0.785, -0.05, 0.05, []);
+    }
   }
   k.col = null; k.grime = 1;
 }

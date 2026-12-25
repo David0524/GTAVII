@@ -150,7 +150,7 @@ export interface CopState {
   block?: boolean;
   /** siren goto: the lane group chosen to stop on for this scene (police.ts goalGroupFrom) */
   goalGroup?: number;
-  id: number; kind: 'foot' | 'car'; role?: 'police' | 'ambulance' | 'fire' | 'tow' | 'mission'; precinct: string; mode: 'patrol' | 'goto' | 'search' | 'pursue' | 'boxIn' | 'ram' | 'roadblock' | 'idle';
+  id: number; kind: 'foot' | 'car'; role?: 'police' | 'ambulance' | 'fire' | 'tow' | 'mission'; precinct: string; mode: 'patrol' | 'goto' | 'search' | 'pursue' | 'boxIn' | 'ram' | 'roadblock' | 'idle' | 'stand';
   /** ram: earliest next attempt */
   ramCd?: number;
   x: number; z: number; cx: number; cz: number; radius: number; yaw: number; target: string | null; urgent: boolean; siren: boolean; maxSpeed: number;
@@ -162,6 +162,12 @@ export interface CopState {
   hold?: boolean; flee?: { x: number; z: number; vx: number; vz: number } | null; pace?: number; ghost?: string; /** the actor this one is after (chasedrive.ts) */ chaseId?: string;
   /** seconds left of squeezing past a standing queue (down the gutter side, as a siren would) */
   jamT?: number;
+  /** the officer who got out of this car / the car this officer got out of (-1: none); done: called off, on their way back */
+  crew?: number; car?: number; done?: boolean;
+  /** past the turn for the scene: the lane this was judged on, and whether the way round is a long one; seconds spent near the scene */
+  farL?: number; far?: boolean; nearT?: number;
+  /** the next turn on its way, this junction's or the one after's (Turn) */
+  soon?: number;
   /** passed the scene at speed with no room on that block: pull in on the next one */
   pullInNext?: boolean;
 }

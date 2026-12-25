@@ -82,6 +82,18 @@ export class Freight {
         const q = S.peds[i]; if (!q || !q.alive || q.id === r.ped) return;
         const dx = q.x - r.x, dz = q.z - r.z, along = dx * fx + dz * fz, side = -dx * fz + dz * fx; if (Math.abs(along) > L || Math.abs(side) > wide) return;
         const m = Math.min(0.03, wide - Math.abs(side)) * (side < 0 ? -1 : 1); const ox = q.x, oz = q.z; nudge(S, q, -fz * m, fx * m);
+        // stopped nose to nose with it, he that way and I this: after a moment one steps round the end of it and walks on
+        if (v < 0.4 && q.state === 'walk' && q.v < 0.4 && !q.goal && q.mate === undefined && this.pressed(q.id)) {
+          const E = S.net.g.walkEdges[q.edge]; {
+            // past its other end, on the side they're on (by the corner: as far as the sidewalk goes, and on from there)
+            const go = (along >= 0 ? -1 : 1) * (len / 2 + 1.1), sd = (side < 0 ? -1 : 1) * (half + 0.45);
+            for (const k of [1, -1]) { // (or the other side, if that one is the wall or the road)
+              const X = r.x + fx * go - fz * sd * k, Z = r.z + fz * go + fx * sd * k, pr = projectOnPoly(E.pts, X, Z), over = pr.s < 0.2 || pr.s > S.net.walkLen[q.edge] - 0.2; bandAt(S, q.edge, pr.s);
+              if (over ? pr.d > 1.8 : pr.side * pr.d < BAND[0] || pr.side * pr.d > BAND[1]) continue;
+              q.toEdge = q.edge; q.toS = pr.s; q.jamT = 0; goFree(q, X, Z, 'attach'); return;
+            }
+          }
+        }
         if (hyp(q.x - ox, q.z - oz) < Math.abs(m) * 0.5) { const e = along < 0 ? -0.04 : 0.04; nudge(S, q, fx * e, fz * e); } // (a wall or the curb there: out by the nearer end)
       });
     }
@@ -191,5 +203,13 @@ export class Freight {
     return Math.max(0, v);
   }
   private callT = 0;
+  /** who stands pressed against a rack (ped id -> since when, last seen so) */
+  private passT = new Map<number, { t0: number; t: number }>();
+  /** true once they have stood so for a second and a half */
+  private pressed(id: number): boolean {
+    const t = this.S.t, e = this.passT.get(id);
+    if (!e || t - e.t > 0.7) { if (this.passT.size > 60) this.passT.clear(); this.passT.set(id, { t0: t, t }); return false; }
+    e.t = t; if (t - e.t0 < 1.5) return false; this.passT.delete(id); return true;
+  }
   private letGo(T: Trip, p: Ped | null) { if (p) { p.carry = undefined; p.carryUntil = undefined; if (p.goal) p.goal = null; } this.pushers.delete(T.rack.ped); T.rack.ped = -1; T.phase = 'left'; this.left++; this.S.emit('rackLeft', { id: T.rack.id, kind: T.rack.kind, x: T.rack.x, z: T.rack.z }); }
 }
