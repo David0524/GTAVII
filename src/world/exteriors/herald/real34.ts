@@ -37,6 +37,8 @@ export interface Real {
   noBlade?: boolean;
   /** street walls (by their number) that have no shops: the front is drawn down to the sidewalk there */
   shut?: number[];
+  /** stretches of a street wall whose shop bays carry no board and no awning (an entrance stands there), by the wall's number */
+  calm?: Record<number, [number, number]>;
 }
 const PLAIN = { h: 0.3, proj: 0.1, frieze: 'brick_paint', corbel: 'brick_paint', cap: 'paint' } as BuildingSpec['cornice'];
 /** true reflectances on the shared sets */
@@ -69,7 +71,7 @@ export function split(s0: BuildingSpec, d: Real, suffix = '_up'): BuildingSpec[]
     proxy: (k, oy, t) => { upFaces.forEach((f) => { const { fr, L } = t.frameFor(f.a, f.b, oy), h = H; k.f = fr; k.wall('shadow', 0, L, -0.4, h, -0.3); if (d.out) k.box('shadow', 0, L, h - 0.7, h - 0.1, -0.35, d.out - 0.06, ['back']); }); for (const r of d.roofs ?? []) k.worldPoly('shadow', r.r.map(([x, z]) => [x, oy + r.h - 0.4, z] as V3), [0, 1, 0]); } };
   if (!ground) return [d.cut ? { ...up, cut: d.cut } : up]; if (suffix !== '_up') return [up];
   const at0 = (walk++ * 3) % SHOPS.length;
-  const base: BuildingSpec = { ...s, floors: [s.floors[0]], tint: { ...s.tint, shopfront: SHOPS[at0] }, ...(s.enamels ? { enamels: [...SHOPS.slice(at0), ...SHOPS.slice(0, at0)] } : {}), cornice: PLAIN, crown: 'corbel', ...(d.noBlade ? { blades: [] } : {}), roofH: sh, piers: undefined, roof: undefined, lots: lots.filter((w) => w.fill || w.from < sh - 0.7), faces: [...s.faces.filter((_, q) => !d.shut?.includes(q)).map((f) => ({ ...f, fireEscape: undefined })), ...(d.shops ?? [])] };
+  const base: BuildingSpec = { ...s, floors: [s.floors[0]], tint: { ...s.tint, shopfront: SHOPS[at0] }, ...(s.enamels ? { enamels: [...SHOPS.slice(at0), ...SHOPS.slice(0, at0)] } : {}), cornice: PLAIN, crown: 'corbel', ...(d.noBlade ? { blades: [] } : {}), roofH: sh, piers: undefined, roof: undefined, lots: lots.filter((w) => w.fill || w.from < sh - 0.7), faces: [...s.faces.map((f, q) => (d.calm?.[q] ? { ...f, quiet: d.calm[q] } : f)).filter((_, q) => !d.shut?.includes(q)).map((f) => ({ ...f, fireEscape: undefined })), ...(d.shops ?? [])] };
   if (d.cut) base.cut = d.cut; if (d.shopOnly) return [base];
   return [base, up, ...(d.also ? split(s, d.also, '_low') : [])];
 }
