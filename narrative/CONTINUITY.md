@@ -36,6 +36,7 @@ Year claims per speaker (number, line). Ages come from the cast sheets and arche
 - `char.walter_hollis` · years at sea and i: 40 (char.walter_hollis.sample[0]), 40 (dlg.m02_hollis:l6)
 - `npc.cart_vendor` · years corner: 30 (dlg.side_permit_fight_1:l1)
 - `npc.cart_vendor` · years we fought over a: 30 (dlg.side_permit_fight_3:l1)
+- `npc.fur_worker` · years i sew mink: 30 (dlg.amb_street_nb_cloth_coat:l1)
 - `npc.garment_cutter` · years on collars: 31 (dlg.amb_street_gd_first:l1)
 - `npc.hotel_bar_regular` · years i've come here: 40 (dlg.side_practice_chair_2:l1)
 - `npc.hotel_bar_regular` · years to shoot for ninth: 11 (dlg.side_corner_pocket_2:l2)

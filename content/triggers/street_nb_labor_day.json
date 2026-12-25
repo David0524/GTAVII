@@ -1,0 +1,34 @@
+{
+  "id": "trigger.street_nb_labor_day",
+  "volume": {
+    "at": "W 43rd St & 9th Ave",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "09:00",
+      "20:00"
+    ],
+    "weather": [
+      "clear",
+      "overcast",
+      "rain"
+    ],
+    "dateRange": [
+      "1974-09-02",
+      "1974-09-02"
+    ]
+  },
+  "once": true,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_nb_labor_day",
+      "at": "W 43rd St & 9th Ave",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

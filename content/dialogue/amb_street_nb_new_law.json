@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_nb_new_law",
+  "context": "Two tenants, the month the rent law changed.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.chelsea_stoop",
+      "emotion": "explaining",
+      "text": "Three years, somebody moved out, the landlord could ask what he liked.",
+      "voice": "male",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.chelsea_resident",
+      "emotion": "hopeful",
+      "text": "And now?",
+      "voice": "female",
+      "age": "adult",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.chelsea_stoop",
+      "emotion": "content",
+      "text": "Now there's a law. He's very hurt.",
+      "voice": "male",
+      "age": "older",
+      "part": "a"
+    }
+  ]
+}

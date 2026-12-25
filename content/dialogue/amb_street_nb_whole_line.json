@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_nb_whole_line",
+  "context": "Two garment workers after lunch at Zelnick's.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.garment_cutter",
+      "emotion": "shaken",
+      "text": "I asked for mayonnaise.",
+      "voice": "female",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.garment_cutter",
+      "emotion": "horrified",
+      "text": "At Zelnick's?",
+      "voice": "male",
+      "age": "older",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.garment_cutter",
+      "emotion": "haunted",
+      "text": "The whole line turned around.",
+      "voice": "female",
+      "age": "adult",
+      "part": "a"
+    }
+  ]
+}

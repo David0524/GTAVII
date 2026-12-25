@@ -1,0 +1,28 @@
+{
+  "id": "trigger.street_nb_the_forest",
+  "volume": {
+    "at": "W 28th St & 6th Ave",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "11:00",
+      "16:00"
+    ],
+    "weather": [
+      "clear"
+    ]
+  },
+  "once": false,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_nb_the_forest",
+      "at": "W 28th St & 6th Ave",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

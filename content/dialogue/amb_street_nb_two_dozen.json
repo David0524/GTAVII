@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_nb_two_dozen",
+  "context": "Two flower dealers over an order slip.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.florist_wholesaler",
+      "emotion": "reading",
+      "text": "Two dozen red, no card, and he wants them by ten.",
+      "voice": "male",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.florist_wholesaler",
+      "emotion": "certain",
+      "text": "Guilty.",
+      "voice": "female",
+      "age": "adult",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.florist_wholesaler",
+      "emotion": "reading on",
+      "text": "He'll pay extra for nine.",
+      "voice": "male",
+      "age": "older",
+      "part": "a"
+    }
+  ]
+}

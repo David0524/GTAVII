@@ -1,0 +1,30 @@
+{
+  "id": "trigger.street_nb_twelve_days",
+  "volume": {
+    "at": "W 31st St & 8th Ave",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "09:00",
+      "18:00"
+    ],
+    "weather": [
+      "clear",
+      "overcast",
+      "rain"
+    ]
+  },
+  "once": false,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_nb_twelve_days",
+      "at": "W 31st St & 8th Ave",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

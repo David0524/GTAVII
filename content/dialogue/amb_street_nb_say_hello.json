@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_nb_say_hello",
+  "context": "A tomato stand.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.hk_market",
+      "emotion": "stern",
+      "text": "Don't squeeze.",
+      "voice": "male",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.hk_market",
+      "emotion": "innocent",
+      "text": "I'm not squeezing. I'm saying hello.",
+      "voice": "female",
+      "age": "older",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.hk_market",
+      "emotion": "stern",
+      "text": "Say it with your eyes.",
+      "voice": "male",
+      "age": "older",
+      "part": "a"
+    }
+  ]
+}

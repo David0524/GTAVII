@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_nb_the_schedule",
+  "context": "Two travelers outside the bus terminal.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.bus_terminal_crowd",
+      "emotion": "dry",
+      "text": "Six men asked if I was lonely. I said I'm waiting for the Scranton bus.",
+      "voice": "female",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.bus_terminal_crowd",
+      "emotion": "concerned",
+      "text": "Did that work?",
+      "voice": "male",
+      "age": "older",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.bus_terminal_crowd",
+      "emotion": "dry",
+      "text": "Two of them were from Scranton.",
+      "voice": "female",
+      "age": "adult",
+      "part": "a"
+    }
+  ]
+}

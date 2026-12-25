@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_nb_own_tape",
+  "context": "The President's own transcripts are in the papers.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.office_lunch_crowd",
+      "emotion": "amazed",
+      "text": "So he knew. It's in the paper. It's on his own tape.",
+      "voice": "male",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.office_lunch_crowd",
+      "emotion": "baffled",
+      "text": "Who tapes himself?",
+      "voice": "female",
+      "age": "older",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.office_lunch_crowd",
+      "emotion": "thoughtful",
+      "text": "I don't even like my voice on the phone.",
+      "voice": "male",
+      "age": "adult",
+      "part": "a"
+    }
+  ]
+}
