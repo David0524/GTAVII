@@ -11,6 +11,7 @@ const WALLS = {
   cream: ['brick_paint', paint([0.42, 0.385, 0.31])], white: ['brick_paint', paint([0.48, 0.465, 0.42])], graypaint: ['brick_paint', paint([0.33, 0.33, 0.315])], graygreen: ['brick_paint', paint([0.17, 0.195, 0.165])],
   darkgreen: ['brick_paint', paint([0.12, 0.14, 0.12])], darkpaint: ['brick_paint', paint([0.125, 0.105, 0.09])],
   tan: ['terracotta_buff', [0.86, 0.75, 0.64]], yellow: ['terracotta_buff', [0.95, 0.83, 0.6]], buffgray: ['terracotta_buff', [0.76, 0.72, 0.68]],
+  orange: ['brick', [1.04, 1.16, 1.0]], grayblue: ['brick_paint', paint([0.24, 0.275, 0.3])],
   red: ['brick', [0.9, 0.84, 0.82]], redbrown: ['brick', [0.72, 0.72, 0.72]], brown: ['brick', [0.62, 0.7, 0.72]], dark: ['brick_soot', [0.72, 0.72, 0.74]], oxblood: ['brick', [0.66, 0.58, 0.56]],
   stone: ['limestone_smooth', [0.9, 0.9, 0.9]], graystone: ['limestone_smooth', [0.74, 0.75, 0.77]], creamstone: ['limestone_smooth', [0.94, 0.89, 0.79]], marble: ['limestone_smooth', [1.02, 1.02, 1.02]],
   granite: ['limestone_smooth', [0.55, 0.56, 0.58]], iron: ['paint', [0.4, 0.37, 0.3]], darkiron: ['paint', [0.095, 0.095, 0.095]], metal: ['paint', [0.33, 0.315, 0.29]], half: ['paint', [0.36, 0.3, 0.2]], brownstone: ['brownstone', [0.95, 0.92, 0.9]],
@@ -37,7 +38,7 @@ export const DESCRIBED: Record<number, Described> = {
   2911: { up: 3, n: 2, wall: 'cream', p: 1.7, crown: 'corbel', trim: 'dark', heads: 'hood', at: { 1: { k: 'triple', p: 0.4, belt: 0.3 }, [-1]: { k: 'arched', p: 1.7 } } },
   3552: { up: 4, n: 3, wall: 'tan', p: 1.5, crown: 'corbel', trim: 'dark', heads: 'lintel', at: { 1: { k: 'triple', p: 0.4 } } },
   // building research 1's list of walls (81dbb16ce): 12 W 28th in pale limestone with flat pilasters; 288 white
-  831: { up: 4, n: 3, wall: 'creamstone', k: 'single', crown: 'bracket', trim: 'dark', piers: true }, 288: { up: 1, wall: 'white', crown: 'parapet' },
+  831: { up: 4, n: 3, wall: 'creamstone', k: 'single', crown: 'bracket', trim: 'dark', piers: true }, 288: { up: 1, wall: 'white', crown: 'corbel', trim: 'dark' },
   835: { up: 4, n: 3, wall: 'tan', crown: 'parapet', heads: 'lintel', fe: [1] },
   563: { up: 4, n: 4, wall: 'metal', k: 'triple', p: 0.25, sill: 1.1, head: 0.45, crown: 'parapet', trim: 'dark', belt: 0.28 },
   598: { up: 3, n: 1, wall: 'brown', k: 'triple', p: 1.7, crown: 'bracket', trim: 'dark', heads: 'lintel', at: { 2: { k: 'arched', p: 3.1 }, 1: { wall: 'darkpaint', p: 1.0 } } },
@@ -105,7 +106,7 @@ export const DESCRIBED: Record<number, Described> = {
   1515: { up: 10, n: 2, wall: 'graystone', k: 'triple', p: 0.75, crown: 'corbel', piers: true, at: { 1: { belt: 0.42 }, [-2]: { k: 'arched', p: 1.5, belt: 0.36 } } }, 1564: { up: 9, n: 2, wall: 'graystone', k: 'triple', p: 0.75, crown: 'corbel', piers: true, at: { 1: { belt: 0.42 }, [-2]: { k: 'arched', p: 1.7, belt: 0.36 } } },
   938: { up: 11, n: 2, wall: 'stone', k: 'triple', p: 1.3, crown: 'corbel', piers: true, at: { 1: { wall: 'darkiron', belt: 0.42 } } },
   1226: { up: 4, n: 3, wall: 'oxblood', k: 'arched', crown: 'bracket', trim: 'dark', heads: 'brick', at: { 1: { k: 'triple', p: 0.35 }, 2: { k: 'triple', p: 0.35, belt: 0.28 } } },
-  2432: LOFT(4, 8, 'red', { k: 'single', p: 2.1, heads: 'frame', stone: 1.9, piers: undefined, at: BASE('stone') }),
+  2432: LOFT(4, 8, 'buffgray', { k: 'single', p: 2.1, heads: 'frame', stone: 1.9, piers: undefined, at: BASE('stone') }),
   2357: { up: 10, n: 2, wall: 'dark', k: 'triple', p: 0.7, crown: 'parapet' },
   738: LOFT(13, 12, 'dark', { k: 'single', p: 1.7, piers: undefined, at: { 1: { wall: 'stone', belt: 0.42 } } }),
   2397: { up: 5, n: 4, wall: 'graystone', k: 'triple', p: 0.55, crown: 'parapet', piers: true },
@@ -160,21 +161,21 @@ export const DESCRIBED: Record<number, Described> = {
   2605: { up: 3, n: 2, wall: 'buffgray', k: 'triple', p: 0.6, crown: 'parapet' }, 1873: { up: 3, n: 3, wall: 'redbrown', crown: 'parapet', heads: 'brick', fe: [1] },
   520: { up: 3, n: 6, wall: 'dark', crown: 'bracket', trim: 'dark', heads: 'lintel' },
   2014: { up: 3, n: 4, wall: 'yellow', k: 'arched', p: 0.65, crown: 'bracket', trim: 'dark', heads: 'brick' }, 2977: { up: 3, n: 3, wall: 'yellow', crown: 'bracket', trim: 'dark', heads: 'lintel', fe: [1] },
-  2976: { up: 3, n: 1, wall: 'tan', k: 'triple', p: 1.3, crown: 'parapet', fe: [0] }, 2979: { up: 3, n: 3, wall: 'brown', crown: 'bracket', trim: 'dark', heads: 'lintel', at: { 1: { k: 'triple', p: 0.4 } } },
-  3150: { up: 3, n: 3, wall: 'white', k: 'arched', p: 1.0, crown: 'bracket', trim: 'dark', heads: 'brick' }, 113: { up: 2, n: 2, wall: 'cream', crown: 'parapet', heads: 'brick' },
+  2976: { up: 3, n: 1, wall: 'tan', k: 'triple', p: 1.3, crown: 'parapet', fe: [0] }, 2979: { up: 3, n: 3, wall: 'buffgray', crown: 'bracket', trim: 'dark', heads: 'lintel', at: { 1: { k: 'triple', p: 0.4 } } },
+  3150: { up: 3, n: 3, wall: 'white', k: 'arched', p: 1.0, crown: 'bracket', trim: 'dark', heads: 'brick' }, 113: { up: 2, n: 2, wall: 'grayblue', crown: 'parapet', heads: 'brick' },
   // W 28th to W 29th, Sixth to Seventh (804)
   3197: { up: 8, n: 3, wall: 'stone', k: 'triple', p: 0.55, crown: 'parapet', piers: true, at: { 1: { belt: 0.42 } } },
   3957: { up: 3, n: 2, wall: 'white', k: 'paired', p: 0.8, crown: 'parapet' },
   1634: { up: 11, n: 2, wall: 'stone', k: 'triple', p: 0.6, crown: 'corbel', piers: true }, 1373: { up: 11, n: 2, wall: 'stone', k: 'triple', p: 0.6, crown: 'corbel', piers: true },
   1956: { up: 4, n: 4, wall: 'tan', crown: 'bracket', trim: 'dark', heads: 'lintel', belt: 0.22, fe: [1] },
-  3064: { up: 2, n: 1, wall: 'redbrown', k: 'triple', p: 0.9, sill: 0.5, head: 0.4, crown: 'parapet' },
+  3064: { up: 2, n: 1, wall: 'buffgray', k: 'triple', p: 0.9, sill: 0.5, head: 0.4, crown: 'parapet' },
   410: { up: 4, n: 3, wall: 'tan', crown: 'bracket', trim: 'dark', heads: 'lintel', fe: [1] },
   133: { up: 6, n: 5, wall: 'marble', k: 'paired', p: 0.7, crown: 'corbel', at: { 1: { belt: 0.34 }, [-1]: { k: 'arched', p: 1.1 }, [-2]: { belt: 0.3 } } },
   412: { up: 3, n: 3, wall: 'red', crown: 'bracket', trim: 'dark', heads: 'lintel' },
   1619: { up: 3, n: 1, wall: 'dark', k: 'triple', p: 1.2, crown: 'corbel' },
   3486: { up: 5, n: 1, wall: 'oxblood', k: 'triple', p: 0.9, belt: 0.24, crown: 'corbel', piers: true }, 5122: { up: 4, n: 2, wall: 'oxblood', k: 'triple', p: 0.9, belt: 0.24, crown: 'corbel', piers: true },
-  584: { up: 2, n: 2, wall: 'yellow', k: 'paired', p: 0.7, crown: 'parapet' },
-  875: { up: 4, n: 3, wall: 'cream', crown: 'bracket', trim: 'dark', heads: 'lintel', fe: [1] }, 2210: { up: 4, n: 3, wall: 'cream', crown: 'bracket', trim: 'dark', heads: 'lintel', fe: [1] },
+  584: { up: 2, n: 2, wall: 'orange', k: 'paired', p: 0.7, crown: 'parapet' },
+  875: { up: 4, n: 3, wall: 'buffgray', crown: 'bracket', trim: 'dark', heads: 'lintel', fe: [1] }, 2210: { up: 4, n: 3, wall: 'buffgray', crown: 'bracket', trim: 'dark', heads: 'lintel', fe: [1] },
   1078: { up: 2, n: 1, wall: 'white', k: 'triple', p: 0.8, crown: 'parapet', at: { [-1]: { p: 4.4, sill: 1.4, head: 1.4 } } },
   1989: { up: 3, n: 5, wall: 'oxblood', crown: 'corbel', heads: 'lintel' }, 3040: { up: 3, n: 7, wall: 'white', crown: 'bracket', trim: 'light', heads: 'lintel', at: { 1: { k: 'triple', p: 0.4 } } },
   40: { up: 4, n: 3, wall: 'graystone', crown: 'corbel', heads: 'lintel', belt: 0.24 }, 2423: LOFT(3, 11, 'tan', {}),
@@ -184,7 +185,7 @@ export const DESCRIBED: Record<number, Described> = {
   3139: { up: 1, n: 3, wall: 'tan', crown: 'parapet' }, 567: { up: 2, n: 2, wall: 'tan', k: 'triple', p: 0.7, crown: 'parapet' },
   1750: { up: 11, n: 3, wall: 'stone', k: 'triple', p: 0.7, crown: 'corbel', piers: true, at: { 1: { belt: 0.42 } } }, 2291: LOFT(14, 20, 'buffgray', { crown: 'parapet', at: BASE('stone') }),
   // W 29th to W 30th, Sixth to Seventh (805)
-  1529: { up: 3, n: 8, wall: 'tan', crown: 'parapet', heads: 'brick' }, 1355: { up: 3, n: 4, wall: 'cream', p: 0.95, crown: 'bracket', trim: 'dark', heads: 'lintel', fe: [1] },
+  1529: { up: 3, n: 8, wall: 'tan', crown: 'parapet', heads: 'brick' }, 1355: { up: 3, n: 4, wall: 'brown', p: 0.95, crown: 'bracket', trim: 'dark', heads: 'lintel', fe: [1] },
   1506: { up: 2, n: 1, wall: 'creamstone', k: 'triple', p: 1.6, crown: 'parapet' },
   2483: LOFT(4, 11, 'buffgray', { at: BASE('stone') }), 3024: LOFT(5, 11, 'tan', { at: BASE('stone') }), 3086: LOFT(6, 11, 'buffgray', { at: BASE('graystone') }), 1299: LOFT(7, 11, 'tan', { crown: 'parapet', at: BASE('stone') }),
   1555: { up: 6, n: 3, wall: 'dark', k: 'paired', p: 0.8, crown: 'corbel' },
@@ -224,7 +225,7 @@ export const DESCRIBED: Record<number, Described> = {
   // Seventh Avenue, W 28th to W 32nd: the big ones (landmark notes of building research 2, confidence B) and the last small ones
   2525: LOFT(15, 24, 'buffgray', { k: 'single', p: 2.4, piers: undefined, crown: 'corbel', at: { 1: { wall: 'stone', k: 'arched', p: 1.5, sill: 0.4 }, 2: { wall: 'stone', belt: 0.46 }, 12: { belt: 0.36 }, 20: { belt: 0.36 } } }),
   3853: LOFT(14, 16, 'brown', { p: 0.9, crown: 'parapet', at: { 1: { wall: 'stone', k: 'triple', p: 0.7 }, 2: { wall: 'stone', k: 'triple', p: 0.7, belt: 0.46 }, 3: { wall: 'stone', belt: 0.4 }, [-2]: { wall: 'stone' }, [-3]: { wall: 'stone' } } }),
-  2070: { up: 3, n: 2, wall: 'dark', k: 'triple', p: 0.9, crown: 'parapet' }, 1744: { up: 3, n: 3, wall: 'cream', crown: 'bracket', trim: 'dark', heads: 'lintel' },
+  2070: { up: 3, n: 2, wall: 'brown', k: 'triple', p: 0.9, crown: 'parapet' }, 1744: { up: 3, n: 3, wall: 'cream', crown: 'bracket', trim: 'dark', heads: 'lintel' },
   2528: { up: 5, n: 7, wall: 'stone', p: 0.95, crown: 'bracket', trim: 'dark', piers: true }, 2772: { up: 4, n: 4, wall: 'red', k: 'arched', p: 1.0, crown: 'bracket', trim: 'dark', heads: 'brick', fe: [1] },
   363: { up: 3, n: 3, wall: 'tan', k: 'triple', p: 0.9, belt: 0.24, stone: 1.5, crown: 'corbel' },
   3737: { up: 3, n: 6, wall: 'red', k: 'paired', p: 1.6, crown: 'parapet', heads: 'lintel', stone: 1.6, at: { 1: { wall: 'granite', k: 'arched', p: 2.2, belt: 0.46 } } },
@@ -237,13 +238,18 @@ export const DESCRIBED: Record<number, Described> = {
   920046: { h: 9.8, up: 1, n: 1, wall: 'metal', k: 'triple', p: 2.4, crown: 'parapet' }, 920050: { h: 23.5, up: 6, n: 2, wall: 'stone', k: 'triple', p: 1.0, crown: 'corbel', piers: true }, 920051: { h: 11.5, up: 2, n: 2, wall: 'darkpaint', k: 'triple', p: 0.6, crown: 'bracket', trim: 'dark' },
   920052: { h: 25.5, up: 6, n: 4, wall: 'graystone', k: 'triple', p: 0.12, sill: 1.2, crown: 'parapet' }, 920053: { h: 8, up: 0, wall: 'graypaint', crown: 'parapet' }, 4042: { h: 21.3, up: 0, wall: 'graypaint', crown: 'parapet' } /* (both: panels.ts) */, 900033: { h: 16.2, up: 4, n: 2, wall: 'brown', crown: 'bracket', trim: 'dark', heads: 'lintel' },
   920047: { h: 14, up: 3, n: 2, wall: 'cream', crown: 'bracket', trim: 'dark', heads: 'lintel', at: { 1: { p: 0.5 } } }, 920136: { h: 14, up: 3, n: 2, wall: 'white', crown: 'bracket', trim: 'dark', heads: 'lintel' }, 920048: { h: 14, up: 3, n: 1, wall: 'dark', k: 'triple', p: 0.9, belt: 0.24, crown: 'parapet' },
-  920137: { h: 21.6, up: 5, n: 3, wall: 'darkpaint', k: 'arched', p: 1.1, belt: 0.26, crown: 'bracket', trim: 'dark', heads: 'frame', stone: 0.8 }, 920049: { h: 21.9, up: 5, n: 12, wall: 'iron', p: 0.5, belt: 0.28, crown: 'bracket', trim: 'light', piers: true, at: { [-1]: { k: 'arched', p: 0.6 } } },
+  920137: { h: 21.6, up: 5, n: 3, wall: 'graystone', k: 'arched', p: 1.1, belt: 0.26, crown: 'bracket', trim: 'dark', heads: 'frame', stone: 0.8 }, 920049: { h: 21.9, up: 5, n: 12, wall: 'iron', p: 0.5, belt: 0.28, crown: 'bracket', trim: 'light', piers: true, at: { [-1]: { k: 'arched', p: 0.6 } } },
   920135: { h: 23.5, up: 5, n: 14, wall: 'stone', k: 'triple', p: 0.1, sill: 1.15, head: 0.5, crown: 'parapet' }, 920138: { h: 18.9, up: 4, n: 2, wall: 'buffgray', p: 5.0, crown: 'parapet' }, 920139: { h: 28.3, up: 6, n: 7, wall: 'dark', k: 'paired', p: 1.1, stone: 1.5, crown: 'bracket', trim: 'dark', at: { 1: { wall: 'white', k: 'triple', p: 0.6 }, [-1]: { k: 'arched', p: 1.3 }, [-2]: { k: 'arched', p: 1.3 } } },
   920171: { h: 9, up: 1, n: 4, wall: 'marble', k: 'triple', p: 0.7, sill: 0.6, crown: 'parapet' }, 920172: { h: 11.5, up: 2, n: 8, wall: 'red', crown: 'parapet', heads: 'brick' }, 920044: { h: 22, up: 5, n: 7, wall: 'graystone', k: 'triple', p: 0.7, crown: 'corbel', piers: true }, 920130: { h: 17.7, up: 4, n: 2, wall: 'brown', crown: 'parapet', heads: 'brick' },
   900103: { h: 21.3, up: 5, n: 1, wall: 'buffgray', k: 'triple', p: 1.4, crown: 'corbel' },
   420: { h: 21.3, up: 5, n: 3, wall: 'marble', k: 'triple', p: 1.0, crown: 'corbel', piers: true }, 1438: { h: 22.7, up: 6, n: 7, wall: 'graystone', k: 'triple', p: 0.9, crown: 'corbel', piers: true },
 };
 
+/** houses whose storeys nobody has described but whose wall is known (research west's MISSION_WAYS_WEST.md, 1980s photographs): the row kit's front in the right color */
+const REPAINT: Record<number, Wall> = { 1484: 'buffgray', 1289: 'brown', 921: 'brown', 3880: 'orange', 500: 'brown', 3810: 'granite', 5123: 'white', 364: 'brown', 367: 'brown', 2672: 'brown' };
+export function repaint(spec: BuildingSpec, id: number) {
+  const w = REPAINT[id]; if (!w || DESCRIBED[id]) return; const [mat, tint] = WALLS[w], main = spec.floors[spec.floors.length >> 1].mat ?? 'brick'; spec.tint = { ...spec.tint, [mat]: tint }; spec.floors = spec.floors.map((f, i) => (i && (f.mat ?? 'brick') === main ? { ...f, mat } : f)); if (spec.piers?.mat === main) spec.piers = { ...spec.piers, mat };
+}
 /** puts the description over the row kit's guess: the storeys above the shop, bays, crown and colors; the shop storey, its doors and bays stay */
 export function describe(spec: BuildingSpec, id: number): boolean {
   const D = DESCRIBED[id]; if (!D || (D.h && Math.abs(D.h - spec.roofH) > 1.2)) return false;
