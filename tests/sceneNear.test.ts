@@ -122,11 +122,12 @@ test('a scene watched from afar: who stands behind the one that was followed sta
 });
 
 test('an escape that begins indoors: he comes after her when she is out of the door, from a quarter farther behind (M11: caught in the cafeteria\'s own door)', () => {
-  const run = (indoors: boolean) => { const p = { x: 0, z: 0, lead: 'char.delphine_moore', inCar: false, interior: indoors ? 'interior.r' : null as string | null }, asked: { x: number; z: number }[] = [];
+  const run = (indoors: boolean, road = false) => { const p = { x: 0, z: 0, lead: 'char.delphine_moore', inCar: false, interior: indoors ? 'interior.r' : null as string | null }, asked: { x: number; z: number }[] = [];
     const d = { ...def, objectives: [{ id: 'e', type: 'evade', from: ['char.lonnie_gage'], safeZones: ['far'], place: 'here', text: 'e' }] } as unknown as MissionDef;
-    const host = { player: () => p, clock: () => ({ minutes: 1, date: '1974-07-10' }), state: () => ({ act: 1, flags: {}, missions: {}, relationships: {} }), objective() {}, notify() {}, discover() {}, addMoney() {}, missionEnd() {}, agentBegin: (s: { x: number; z: number }) => { asked.push(s); }, agentState: () => null, agentEnd() {} } as unknown as MissionHost;
+    const host = { player: () => p, clock: () => ({ minutes: 1, date: '1974-07-10' }), state: () => ({ act: 1, flags: {}, missions: {}, relationships: {} }), objective() {}, notify() {}, discover() {}, addMoney() {}, missionEnd() {}, agentBegin: (s: { x: number; z: number }) => { asked.push(s); }, agentState: () => null, agentEnd() {}, roadway: () => road } as unknown as MissionHost;
     const rt = new MissionRuntime(host, new Places([] as never, new Map(), new Map()), new Map([['m', d]]), [], new Map()); rt.begin(d); for (let i = 0; i < 10; i++) rt.update(0.1); const waited = asked.length; p.interior = null; rt.update(0.1); return { waited, m: Math.hypot(asked[0].x, asked[0].z) }; };
   const inn = run(true), out = run(false); assert.equal(inn.waited, 0, 'not while she is still inside'); assert.ok(Math.abs(out.m - 36) < 0.5, String(out.m)); assert.ok(Math.abs(inn.m - 36 * 1.25) < 0.5, String(inn.m));
+  assert.ok(Math.abs(run(false, true).m - 54) < 0.5, 'and from half as far again when he stands among the cars (M5, Seventh Avenue)');
 });
 
 test('nobody talks to a cab that rolls past him: he waits until it has stopped (M3: Delroy\'s last words were said behind it)', () => {

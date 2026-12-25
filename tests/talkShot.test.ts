@@ -51,7 +51,7 @@ test('who speaks with his back to a listener far off is shown from the front, no
   const { ahead, talkShot } = await import('../src/engine/talkShot');
   const lonnie = { x: 0, y: 0, z: 0, head: 1.6, yaw: 0 }, far = { x: 1, y: 0, z: -14, head: 1.6 };
   const l = ahead(lonnie, far)!; assert.ok(l.z > 1, 'before him'); const shot = talkShot(() => null, lonnie, l, 1)!; assert.ok(shot.eye.z > 0.5, 'the lens sees his face');
-  assert.equal(ahead(lonnie, { ...far, z: -3 }), null, 'near: she is in the talk'); assert.equal(ahead(lonnie, { ...far, z: 14 }), null, 'he looks at her'); assert.equal(ahead({ ...lonnie, yaw: undefined }, far), null);
+  assert.equal(ahead(lonnie, { ...far, z: -3 }), null, 'near: she is in the talk'); assert.ok(ahead(lonnie, { ...far, z: 14 })!.z > 1, 'he looks at her: before him all the same'); assert.equal(ahead({ ...lonnie, yaw: undefined }, far), null);
 });
 
 test('a call from a street telephone: the hood is before his face, so he is seen from the side', () => {
@@ -74,4 +74,10 @@ test('she stands right at the chair of the one who speaks: in the picture with h
   for (const d of [0.5, 0.7, 1, 1.5]) for (const side of [1, -1] as const) { const l: Talker = { x: 0, y: 0, z: d, head: 1.65 }, q = talkShot(open, sit, l, side)!; assert.ok(q, `${d}`);
     const W = Math.hypot(l.x - q.eye.x, l.z - q.eye.z), S = Math.hypot(q.at.x - q.eye.x, q.at.z - q.eye.z), up = Math.atan2(1.75 - q.eye.y, W) - Math.atan2(q.at.y - q.eye.y, S), off = Math.abs(Math.atan2(Math.sin(Math.atan2(l.x - q.eye.x, l.z - q.eye.z) - Math.atan2(q.at.x - q.eye.x, q.at.z - q.eye.z)), Math.cos(Math.atan2(l.x - q.eye.x, l.z - q.eye.z) - Math.atan2(q.at.x - q.eye.x, q.at.z - q.eye.z))));
     assert.ok(up < q.fov * Math.PI / 360 + 0.03 || off > 0.6, `${d} m, side ${side}: her head is ${(up * 57.3).toFixed(0)} deg over the middle, ${(off * 57.3).toFixed(0)} aside`); }
+});
+
+test('he turns round to who called him from afar: the lens goes round to his face once he stands (M9, Teddy in the ambush)', async () => {
+  const { ahead, createTalkCuts } = await import('../src/engine/talkShot'); const c = createTalkCuts(), far = { x: 0, y: 0, z: -14, head: 1.6 }; let yaw = 0, cuts = 0, last: unknown = null; const he = { x: 0, y: 0, z: 0, head: 1.6 };
+  for (let t = 0; t < 5; t += 0.1) { if (t > 0.3) yaw = Math.min(Math.PI, yaw + 0.25); const shot = c.update(0.1, 9, 'teddy', '@ahead', (w) => (w === '@ahead' ? ahead({ ...he, yaw }, far) : he), () => null, () => []); if (shot !== last) { cuts++; last = shot; } }
+  assert.equal(cuts, 2); assert.ok(c.shot!.eye.z < -0.5, 'where he looks now');
 });
