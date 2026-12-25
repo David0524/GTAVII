@@ -19,8 +19,6 @@ const EAST43: P2[] = [[199.9, -1626], [196.9, -1610.9], [197.1, -1586.5], [192.8
 const MADISON: P2[] = [[174.5, -1625.7], [174.7, -1605.7], [162.2, -1605.6], [144.8, -1605.5], [144.5, -1625.5]];
 const H = { liggett: 96.6, vanderbilt: 67.1, east43: 27.1, madison: 57.9 }, V_BASE = 27.4;
 const hide = (...m: [number, P2[]][]): Mass[] => m.map(([h, ring]) => ({ h, ring, kind: 'deco' }));
-/** the shells the map has on this ground, taken away whole */
-const OLD: Record<number, number[]> = { 486: [189.63, -1625.9, 189.63, -1564.59, 159.23, -1564.64, 159.23, -1625.95], 485: [159.23, -1625.95, 159.23, -1564.64, 144.12, -1564.67, 144.03, -1625.98] };
 
 // The Liggett Building, 23 storeys: a dark glazed shop base two storeys high, a band of light stone with small windows, brown brick, a block of five storeys set back over the main cornice
 const dark: FloorSpec = { kind: 'triple', h: 4.6, mat: 'paint', trim: 'paint', w: 1.15, sill: 0.4, head: 4.1, surround: false }, band: FloorSpec = { kind: 'paired', h: 3.6, mat: LS, trim: LS, w: 0.8, sill: 0.9, head: 2.7, surround: false, courseAbove: 0.4 };
@@ -62,7 +60,7 @@ const east43: BuildingSpec = { id: 'east43_48', name: '48-50 East 43rd Street', 
   proxy: (k, oy, t) => { walls(k, oy, t, [{ a: FRONT[0], b: FRONT[1] }], -1, H.east43, 0.1); roof(k, oy, EAST43, H.east43 - 0.6); } };
 
 liggett[1].tint = { ...liggett[1].tint, paint: [0.05, 0.05, 0.052] }; // (dark metal round the glass)
-liggett[0].cut = { ring: OLD[486], h: 9 }; madison[0].cut = { ring: OLD[485], h: 12 };
+for (const [q, ring, h] of [[liggett[0], LIGGETT, 100], [madison[0], MADISON, 61], [vanderbilt[0], VANDERBILT, 70], [east43, EAST43, 30]] as [BuildingSpec, P2[], number][]) q.cut = { ring: ring.flat(), h };
 const list = [...liggett, ...vanderbilt, ...madison, quoins, east43];
 export const VANDERBILT_BLOCK: Record<string, BuildingSpec> = Object.fromEntries(list.map((s) => [s.id, s]));
 export const VANDERBILT_GROUPS: Record<string, string[]> = { liggett: ['liggett', 'liggett_street'], vanderbilt_ave: ['vanderbilt_ave', 'vanderbilt_ave_street'], madison331: ['madison331', 'madison331_street', 'madison331_quoins'], east43_48: ['east43_48'] };

@@ -74,6 +74,7 @@ export interface DoorRecC { buildingId: number; x: number; z: number; yaw: numbe
 export const NOT_THERE: ReadonlySet<number> = new Set([
   4890, 4891, 4893, 4894, 4895, 4896, 4897, 4898, 4899, 4902, 4903, 4904, 4905, 4906, // the glass roof over the Hotel Biltmore's court and the boxes on its roof: all of 1984 (1278.json)
   394, 3971, 3557, 3562, 4084, 4086, 4087, 4088, // the park's restaurant and kiosks of the 1990s and later
+  6133, 6134, // rough parts of the block at Vanderbilt Avenue, see 485 below
   3846, // its ground belongs to the lots of 3845, below
   4081, 4082, 4083, // three invented lofts on the lawn of Bryant Park (1257.json: the city's park report of November 1974 has none)
 ]);
@@ -100,14 +101,24 @@ export const RESHAPED: ReadonlyMap<number, { id: number; year?: number; floors?:
     { id: 920144, year: 1905, floors: 11, height: 39.5, ring: [-867, -1626, -836.6, -1626, -836.6, -1619.7, -867, -1619.7] }, { id: 3845, floors: 4, height: 15, ring: [-867, -1619.7, -836.6, -1619.7, -836.6, -1613.5, -867, -1613.5] }, { id: 920146, floors: 4, height: 15, ring: [-867, -1613.5, -836.6, -1613.5, -836.6, -1607.2, -867, -1607.2] },
     { id: 920147, floors: 4, height: 15, ring: [-867, -1607.2, -836.6, -1607.2, -836.6, -1600.9, -867, -1600.9] }, { id: 920148, floors: 2, height: 9, ring: [-867, -1600.9, -836.6, -1600.9, -836.6, -1594.7, -867, -1594.7] },
   ]],
-  // the bus terminal: the wing to W 42nd Street and the lattice front are of 1979 (1032.json). In 1974: a low row of old houses on Eighth Avenue (the Royal
-  // Cafeteria is in it), open ground behind them, W 41st Street open to the sky, and the terminal of 1950 with its parking decks of 1960-63 south of it
-  [3842, [
-    { id: 3842, year: 1931, floors: 1, height: 5.8, ring: [-938.4, -1507, -897.55, -1507, -897.5, -1497.3, -938.4, -1497.3] },
-    { id: 940042, year: 1889, floors: 3, height: 12.6, ring: [-938.4, -1497.3, -897.5, -1497.3, -897.3, -1470, -938.4, -1470] },
-    { id: 940043, year: 1891, floors: 3, height: 12, ring: [-938.4, -1533.9, -897.7, -1534.1, -897.55, -1507, -938.4, -1507] },
-    { id: 940041, year: 1950, floors: 6, height: 31.4, ring: [-1141.2, -1455.8, -897.2, -1456.7, -897.1, -1394.7, -1140.9, -1393.8] },
-  ]],
+  // the bus terminal's block (1032.json): the terminal of 1950 with its parking decks of 1960-63, W 41st Street open to the sky, and north of it a low row of old
+  // houses on Eighth Avenue, the Royal Cafeteria among them
+  [3842, [{ id: 3842, year: 1950, floors: 6, height: 31.4, ring: [-1141.2, -1455.8, -897.2, -1456.7, -897.1, -1394.7, -1140.9, -1393.8] }]],
+  [6130, [{ id: 6130, year: 1889, floors: 3, height: 12.6, ring: [-938.4, -1497.3, -897.5, -1497.3, -897.3, -1470, -938.4, -1470] }]], [6131, [{ id: 6131, year: 1931, floors: 1, height: 5.8, ring: [-938.4, -1507, -897.55, -1507, -897.5, -1497.3, -938.4, -1497.3] }]], [6132, [{ id: 6132, year: 1891, floors: 3, height: 12, ring: [-938.4, -1533.9, -897.7, -1534.1, -897.55, -1507, -938.4, -1507] }]],
+  // Madison to Vanderbilt Avenue, 42nd to 43rd (1277.json): four houses
+  [485, [{ id: 485, year: 1923, floors: 14, height: 57.9, ring: [174.5, -1625.7, 174.7, -1605.7, 162.2, -1605.6, 144.8, -1605.5, 144.5, -1625.5] },
+    { id: 486, year: 1922, floors: 19, height: 77.5, ring: [187, -1625.9, 187.4, -1584.2, 187.5, -1574.4, 188.3, -1574.4, 188.4, -1565.3, 186.6, -1565.3, 150.6, -1565, 145.2, -1564.9, 145.2, -1571.6, 144.8, -1605.5, 162.2, -1605.6, 162.3, -1599.5, 174.8, -1599.6, 174.7, -1605.7, 174.5, -1625.7] },
+    { id: 900008, year: 1912, floors: 6, height: 27.1, ring: [199.9, -1626, 196.9, -1610.9, 197.1, -1586.5, 192.8, -1586.5, 189.2, -1565.3, 188.4, -1565.3, 188.3, -1574.4, 187.5, -1574.4, 187.4, -1584.2, 187, -1625.9, 193.5, -1625.9] }]],
+  [165, [{ id: 165, height: 61 }]],
+]);
+/** The same ground in the map before engine 9.4.6, known by the height a record had there: this list goes once that map is everywhere */
+const OLDER: ReadonlyMap<number, { was: number; now: { id: number; year?: number; floors?: number; height: number; minHeight?: number; ring?: number[] }[] }> = new Map([
+  [281, { was: 15.2, now: [{ id: 920028, year: 1896, floors: 6, height: 22, ring: [-770.3, -1594.4, -745.95, -1594.4, -745.95, -1564.5, -770.3, -1564.5] }] }],
+  [280, { was: 36.2, now: [{ id: 920029, year: 1909, floors: 2, height: 8, ring: [-776.4, -1594.4, -770.3, -1594.4, -770.3, -1564.5, -776.4, -1564.5] }, { id: 920030, year: 1909, floors: 4, height: 16, ring: [-782.5, -1594.4, -776.4, -1594.4, -776.4, -1564.5, -782.5, -1564.5] }, { id: 920031, year: 1909, floors: 5, height: 21, ring: [-794.7, -1594.4, -782.5, -1594.4, -782.5, -1564.5, -794.7, -1564.5] }] }],
+  [279, { was: 15.2, now: [{ id: 920032, year: 1909, floors: 4, height: 16, ring: [-800.8, -1594.4, -794.7, -1594.4, -794.7, -1564.5, -800.8, -1564.5] }] }],
+  [278, { was: 46.7, now: [{ id: 920033, year: 1909, floors: 7, height: 27, ring: [-813, -1594.4, -800.8, -1594.4, -800.8, -1564.5, -813, -1564.5] }, { id: 920034, year: 1909, floors: 5, height: 18.5, ring: [-825.2, -1594.4, -813, -1594.4, -813, -1564.5, -825.2, -1564.5] }, { id: 920035, year: 1909, floors: 2, height: 9, ring: [-831.3, -1594.4, -825.2, -1594.4, -825.2, -1564.5, -831.3, -1564.5] }, { id: 920036, year: 1915, floors: 2, height: 8, ring: [-867.5, -1594.4, -831.3, -1594.4, -831.3, -1564.5, -867.5, -1564.5] }] }],
+  [486, { was: 4.7, now: [] }], [485, { was: 8.2, now: [{ id: 485, year: 1923, floors: 14, height: 57.9, ring: [174.5, -1625.7, 174.7, -1605.7, 162.2, -1605.6, 144.8, -1605.5, 144.5, -1625.5] }, { id: 486, year: 1922, floors: 19, height: 77.5, ring: [187, -1625.9, 187.4, -1584.2, 187.5, -1574.4, 188.3, -1574.4, 188.4, -1565.3, 186.6, -1565.3, 150.6, -1565, 145.2, -1564.9, 145.2, -1571.6, 144.8, -1605.5, 162.2, -1605.6, 162.3, -1599.5, 174.8, -1599.6, 174.7, -1605.7, 174.5, -1625.7] }, { id: 900007, year: 1913, floors: 18, height: 67.1, ring: [189.2, -1565.3, 192.8, -1586.5, 197.1, -1586.5, 196.9, -1610.9, 199.9, -1626, 209.8, -1626, 210.5, -1565.5] }, { id: 900008, year: 1912, floors: 6, height: 27.1, ring: [199.9, -1626, 196.9, -1610.9, 197.1, -1586.5, 192.8, -1586.5, 189.2, -1565.3, 188.4, -1565.3, 188.3, -1574.4, 187.5, -1574.4, 187.4, -1584.2, 187, -1625.9, 193.5, -1625.9] }] }],
+  [3842, { was: 31.4, now: [{ id: 3842, year: 1950, floors: 6, height: 31.4, ring: [-1141.2, -1455.8, -897.2, -1456.7, -897.1, -1394.7, -1140.9, -1393.8] }, { id: 6130, year: 1889, floors: 3, height: 12.6, ring: [-938.4, -1497.3, -897.5, -1497.3, -897.3, -1470, -938.4, -1470] }, { id: 6131, year: 1931, floors: 1, height: 5.8, ring: [-938.4, -1507, -897.55, -1507, -897.5, -1497.3, -938.4, -1497.3] }, { id: 6132, year: 1891, floors: 3, height: 12, ring: [-938.4, -1533.9, -897.7, -1534.1, -897.55, -1507, -938.4, -1507] }] }],
 ]);
 export function readChunk(buf: ArrayBuffer): ChunkData {
   const dv = new DataView(buf);
@@ -168,7 +179,7 @@ export function readChunk(buf: ArrayBuffer): ChunkData {
     }
     o = end;
   }
-  if (out.buildings.some((b) => RESHAPED.has(b.id))) out.buildings = out.buildings.flatMap((b): BuildingRec[] => RESHAPED.get(b.id)?.map(({ ring, ...q }) => ({ ...b, floors: Math.max(1, Math.round((b.floors * q.height) / Math.max(1, b.height))), ...q, ...(ring ? { ao: undefined, rings: [Float32Array.from(ring, (v, k) => v - ((k % 2 ? out.j : out.i) + 0.5) * 200)] } : {}) })) ?? [b]);
+  if (out.buildings.some((b) => RESHAPED.has(b.id) || OLDER.has(b.id))) out.buildings = out.buildings.flatMap((b): BuildingRec[] => (OLDER.get(b.id)?.was === b.height ? OLDER.get(b.id)!.now : RESHAPED.get(b.id))?.map(({ ring, ...q }) => ({ ...b, floors: Math.max(1, Math.round((b.floors * q.height) / Math.max(1, b.height))), ...q, ...(ring ? { ao: undefined, rings: [Float32Array.from(ring, (v, k) => v - ((k % 2 ? out.j : out.i) + 0.5) * 200)] } : {}) })) ?? [b]);
   if (out.buildings.some((b) => NOT_THERE.has(b.id))) { out.buildings = out.buildings.filter((b) => !NOT_THERE.has(b.id)); out.doors = out.doors.filter((d) => !NOT_THERE.has(d.buildingId)); }
   return out;
 }

@@ -172,8 +172,8 @@ Links, dates and what was taken from each: docs/refs/exteriors.md, section "42nd
 Outlines of 1974 that replace the map's own are in `src/shared/chunkFormat.ts` (`NOT_THERE`, `RESHAPED`); walls, far shells, doors and physics all read them.
 | Building | Record | What is known | What is a guess |
 |---|---|---|---|
-| Port Authority Bus Terminal, 625 Eighth Avenue (3842, now 940041) | 1032.json (west branch) | size, three steps, two wings with a band of windows, curved wall, letters, white panel with five windows and a clock; the flat W 41st side with its row of windows; decks of 1960-63 on concrete columns | depth of the steps, W 40th side, places of the gates; the three ramps over Ninth Avenue are not built |
-| Old houses, 641-661 Eighth Avenue (3842, 940042, 940043) | 1032.json | seen early in the 1950s and in an undated view before 1979; open ground by 1975 | that they still stood in 1974; every shop |
+| Port Authority Bus Terminal, 625 Eighth Avenue (3842) | 1032.json (west branch) | size, three steps, two wings with a band of windows, curved wall, letters, white panel with five windows and a clock; the flat W 41st side with its row of windows; decks of 1960-63 on concrete columns | depth of the steps, W 40th side, places of the gates; the three ramps over Ninth Avenue are not built |
+| Old houses, 641-661 Eighth Avenue (6130, 6131, 6132) | 1032.json | seen early in the 1950s and in an undated view before 1979; open ground by 1975 | that they still stood in 1974; every shop |
 | Hotel Biltmore, 333 Madison Avenue (4892, 4907) | 1278.json | U open to the east, base, pilasters, three pairs of windows to a tower: from cards before 1930, described by research, not seen by me | brick color, shops, dirt |
 | Hotel Commodore, 109 E 42nd Street (4479, 4481, 4483) | 1280.json | dark red-brown brick, pale corners, base of about 22 m, wings three windows wide: from color photographs of the 1950s, described by research, not seen by me | shops, signs, dirt |
 | Bryant Park (4081, 4082, 4083) | 1257.json | no building stood there (city report, November 1974) | - |
@@ -190,4 +190,4 @@ Outlines of 1974 that replace the map's own are in `src/shared/chunkFormat.ts` (
 | 1071 Sixth Avenue (2335) | 993.json, 80snyc.bdon.org/photos/1/00993/0036.jpg | dark loft of twelve storeys, ledge over the third | window grouping |
 | 1514-1530 Broadway (1440) | 997.json, 80snyc.bdon.org/photos/1/00997/0001.jpg | cream panels, big dark letters, dark band | that the panels were up in 1974 |
 | 229 W 42nd (3839) | 1014.json, 80snyc.bdon.org/photos/1/01014/0017.jpg | white terracotta, 21.3 m, five windows a floor, balustrade | carving simplified |
-New ids follow building research's numbers (920xxx west, 900xxx east); 940041-940043 are mine, for the bus terminal's ground.
+New ids follow building research's numbers (920xxx west, 900xxx east).
