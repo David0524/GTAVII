@@ -88,6 +88,7 @@ const pennTerminal: Real = { shopH: SH, h: HOTEL_H, out: 0.2, faces: [{ a: [HX0,
 /** No. 213 beside it: a low bar behind a plain black board (right in the same picture) */
 const bar213: Real = { shopH: SH, h: 3.1, faces: [{ a: [HX1, -923.64], b: [-666.81, -923.66] }], cut: { h: 52, ring: [-679.89, -923.63, -666.81, -923.66, -666.91, -947.26, -679.89, -947.25] }, lots: [{ a: [-666.81, -923.66], b: [-666.91, -947.26], from: 0 }, { a: [-666.91, -947.26], b: [HX1, HB], from: 0 }], roofs: [{ r: rect(HX1, -666.86, -947.25, -923.65), h: 3.1 }], far: () => ({ c: [0.05, 0.05, 0.052] }), draw: (c) => {
   const { k, L, H, lod } = c, B: V3 = [0.05, 0.05, 0.053]; paint(B, 1); k.wall('paint', 0, L, 0, H); if (lod < 2) { paint([0.02, 0.02, 0.02], 1); for (let y = 0.6; y < H; y += 0.6) k.wall('paint', 0, L, y - 0.01, y + 0.01, 0.005); } paint([0.12, 0.12, 0.12], 1); k.box('paint', 0, L, H - 0.12, H + 0.1, -0.3, 0.1, ['bottom'], 1, 0.6);
+  { const t = 'BAR · STEAKS · CHOPS', h = Math.min(0.75, (0.75 * (L - 0.9)) / lettersWidth(t, 0.75, 0.12)); paint([0.95, 0.12, 0.06], 1); letters(k, 'globe', t, L / 2, 0.75, 0.02, h, 0.05, lod ? 2 : 0, 0.12); }
 } };
 
 /** 442-444 Seventh Avenue, the corner (lot 39): four storeys of smooth pale stone, wide paired windows between flat piers, a thin band at each floor */

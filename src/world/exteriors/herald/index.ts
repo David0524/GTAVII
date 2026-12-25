@@ -7,12 +7,13 @@ import { POST, POST_GROUPS } from './postoffice';
 import { withSigns } from './signs34';
 import { SQUARE, SQUARE_GROUPS } from './square';
 import { W34, W34_GROUPS } from './w34';
+import { EAST34, EAST34_GROUPS } from './east34';
 import { FUMBELS, FUMBELS_GROUPS } from './fumbels';
 import { GARDEN } from './garden';
 import { WEST, WEST_GROUPS } from './west';
 
-const fronts: Record<string, BuildingSpec> = { ...MERCYS, ...MASSES, ...SQUARE, ...W34, ...WEST, ...FUMBELS, ...POST, ...N35, garden: GARDEN };
-const groups: Record<string, string[]> = { ...MERCYS_GROUPS, ...MASS_GROUPS, ...SQUARE_GROUPS, ...W34_GROUPS, ...WEST_GROUPS, ...FUMBELS_GROUPS, ...POST_GROUPS, ...N35_GROUPS, garden: ['garden'] };
+const fronts: Record<string, BuildingSpec> = { ...MERCYS, ...MASSES, ...SQUARE, ...W34, ...WEST, ...FUMBELS, ...POST, ...N35, ...EAST34, garden: GARDEN };
+const groups: Record<string, string[]> = { ...MERCYS_GROUPS, ...MASS_GROUPS, ...SQUARE_GROUPS, ...W34_GROUPS, ...WEST_GROUPS, ...FUMBELS_GROUPS, ...POST_GROUPS, ...N35_GROUPS, ...EAST34_GROUPS, garden: ['garden'] };
 
 /** Four blocks whose shell in the map is one tall box round the whole outline: cut it by that outline (x, z, x, z ...), not wall by wall, or slabs of
  *  it stand up through the store's roof and round the hotel's courts. Game ids 1948, 4138, 5163 and 5652 (tests/heroShellLeft.test.ts finds them), as in public/data/chunks */
