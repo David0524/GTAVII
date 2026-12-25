@@ -52,6 +52,12 @@ export function twinsSoon(dx: number, dz: number, wx: number, wz: number): boole
   const d = Math.hypot(dx, dz); if (d < TWIN_R) return true; if (d > 95) return false;
   const w = wx * wx + wz * wz, t = w > 0.04 ? Math.min(30, Math.max(0, -(dx * wx + dz * wz) / w)) : 0; return Math.hypot(dx + wx * t, dz + wz * t) < 12;
 }
+/** Which of `n` colours of clothes a copy wears: from place `k0` on the first no other copy near wears, else the one worn furthest away.
+ *  `copies`: the others drawn as the same person, their colour and how far they are */
+export function otherClothes(n: number, k0: number, copies: Iterable<{ c: number; d: number }>): number {
+  const near = new Array<number>(n).fill(Infinity); for (const o of copies) if (o.c < n) near[o.c] = Math.min(near[o.c], o.d);
+  let best = k0 % n; for (let k = 1; k < n; k++) { const c = (k0 + k) % n; if (near[c] > near[best]) best = c; } return best;
+}
 /** Of `ids`, from place `k0` on, the first with no copy within COPY_R of (x, y, z), else the one whose nearest copy is furthest away. Another
  *  storey does not count. The same scanned face within FACE_R counts as a copy nearer than it is.
  *  How far: how near the two come in the next 24 seconds as they walk now (copies 50 m apart met face to face) */

@@ -23,14 +23,16 @@ const Q = new URLSearchParams(location.search);
 const hemi = new THREE.HemisphereLight(0xffffff, Q.has('softbake') ? 0x9a9a9a : 0xffffff, Math.PI); scene.add(hemi);
 export const DIRS: [string, number][] = [['front', 0], ['right', Math.PI / 2], ['back', Math.PI], ['left', -Math.PI / 2]];
 
-async function build(seed: number, archetype: string) {
+async function build(seed: number, archetype: string, paint?: [string, string]) {
   const app = generateAppearance(seed), o = generateOutfit(seed ^ 0x5bd1e995, { sex: app.sex, age: app.age, archetype });
   const id = factory.heads?.pick(app, new Set()) ?? null, head = id ? await factory.heads.load(id) : null;
   const hid = !head && NPC_MH_HAIR ? mhHairFor(app.hair.style, app.sex < 0.5, !!o.glasses) : null; if (hid) await loadMhHair(hid);
   const g = new THREE.Group(); scene.add(g);
   // the garment the near ring puts on this person (buildWorker.ts), at full detail: without it the bake wore our generated pieces, another cut
   const k = Q.has('nokit') ? null : kitFor(o, app.sex, seed);
-  const ch = await factory.spawnAsync(g, { seed, archetype, overrides: { ...(head ? { rbHead: head, headTint: tintFor(head, app.skin.tone) } : {}), ...(k ? { modelled: { id: k.id, keep: k.keep, style: k.style } } : {}) } });
+  // paint: the upper and the lower garment in one plain colour each (clothMask)
+  const plain = (f: object, c: string) => ({ fabric: { ...f, color: c, color2: c, pattern: 'solid' } }), ow = paint ? { ...(o.outer ? { outer: plain(o.outer.fabric, paint[0]) } : { top: plain(o.top.fabric, paint[0]) }), bottom: plain(o.bottom.fabric, paint[1]) } : {};
+  const ch = await factory.spawnAsync(g, { seed, archetype, overrides: { ...ow, ...(head ? { rbHead: head, headTint: tintFor(head, app.skin.tone) } : {}), ...(k ? { modelled: { id: k.id, keep: k.keep, style: k.style } } : {}) } });
   return { ch, g, app, o, headId: id };
 }
 
@@ -131,6 +133,24 @@ async function folds(im: ImageData, views: View[], root: THREE.Object3D, amount:
   undo.forEach((f) => f());
 }
 
+/** Which cloth is where: the same person built twice more, once with the upper garment green and the lower magenta, once the other way round.
+ *  What differs between the two is that cloth, whatever mesh or material it is in; folds, buttons, skin and shoes cancel out.
+ *  Returned in red: 255 the upper garment, 0 the lower, 128 neither, spread past the outline as the colours are */
+async function clothMask(seed: number, archetype: string, views: View[], hide: THREE.Object3D) {
+  const pics: ImageData[] = []; hide.visible = false;
+  for (const paint of [['#20c020', '#c020c0'], ['#c020c0', '#20c020']] as [string, string][]) {
+    const { ch, g } = await build(seed, archetype, paint), undo = unlit(ch.object), body = (ch as any).meshes[0] as THREE.Mesh, ix = body.geometry.index!, I = ix.array as Uint32Array; ch.object.updateMatrixWorld(true);
+    for (const r of ((ch as any).asm.carried ?? []) as { v0: number; v1: number }[]) for (let t = 0; t < I.length; t += 3) if (I[t] >= r.v0 && I[t] < r.v1) I[t + 1] = I[t + 2] = I[t]; ix.needsUpdate = true;
+    const im = new ImageData(AW, AH); for (const v of views) { if (v.carry) continue; const s = (await view(v.yaw, v.cx, v.half, [v.rect[2], v.rect[3]])).getContext('2d')!.getImageData(0, 0, v.rect[2], v.rect[3]); for (let y = 0; y < v.rect[3]; y++) im.data.set(s.data.subarray(y * v.rect[2] * 4, (y + 1) * v.rect[2] * 4), ((v.rect[1] + y) * AW + v.rect[0]) * 4); }
+    pics.push(im); undo(); g.removeFromParent(); ch.dispose();
+  }
+  hide.visible = true; const [a, b] = pics.map((p) => p.data), m = new ImageData(AW, AH);
+  for (let k = 0; k < a.length; k += 4) { const d = a[k + 1] - b[k + 1], top = Math.max(a[k], a[k + 1], b[k], b[k + 1], 24), w = Math.min(1, Math.max(0, (Math.abs(d) / top - 0.12) / 0.5)); m.data[k] = 255 * w; m.data[k + 1] = d > 0 ? 255 : 0; m.data[k + 3] = a[k + 3]; }
+  for (let k = 0; k < a.length; k += 4) m.data[k] = 128 + (m.data[k + 1] ? 127 : -128) * m.data[k] / 255;
+  for (const v of views) if (!v.carry) bleed(m, v.rect);
+  return m;
+}
+
 /** scales the head pictures' linear brightness: skin by one factor, hair (their alpha) by another */
 function calibrate(im: ImageData, views: View[], skin: number, hair: number) {
   const L = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4), S = (v: number) => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055);
@@ -161,7 +181,10 @@ async function lum(hp: THREE.Vector3, H: number) {
     for (let t = 0; t < I.length; t += 3) { const n = ranges.findIndex((r) => all[t] >= r.v0 && all[t] < r.v1) + 1, on = whole || n === c; I[t] = all[t]; I[t + 1] = all[on ? t + 1 : t]; I[t + 2] = all[on ? t + 2 : t]; } ix.needsUpdate = true;
     for (const [o, v] of seenM) o.visible = v && (!c || o === body);
   };
-  const t0 = performance.now(), views = [...viewsFor(H, hp), ...heldViews(soup)], lit = Q.has('softbake') || Q.has('evenbake') ? () => {} : unlit(ch.object), { c, c2, im } = await atlas(views, ch.object, show), t1 = performance.now(), low = await lowMesh(soup, views, AW, AH, { head: 700, body: 1500, held: 160, hull: [20, 14] }), t2 = performance.now();
+  const t0 = performance.now(), views = [...viewsFor(H, hp), ...heldViews(soup)], lit = Q.has('softbake') || Q.has('evenbake') ? () => {} : unlit(ch.object), { c, c2, im } = await atlas(views, ch.object, show), cloth = o.uniform || Q.has('nocloth') ? null : await clothMask(seed, archetype, views, ch.object), t1 = performance.now(), low = await lowMesh(soup, views, AW, AH, { head: 700, body: 1500, held: 160, hull: [20, 14] }), t2 = performance.now();
+  // the body pictures' alpha: the cloth (nothing there is ever cut out; the head pictures' is the hair)
+  for (const v of views) if (!v.head) for (let y = 0; y < v.rect[3]; y++) for (let x = 0; x < v.rect[2]; x++) { const q = ((v.rect[1] + y) * AW + v.rect[0] + x) * 4; im.data[q + 3] = cloth && !v.carry ? cloth.data[q] : 128; }
+  { const mk = new ImageData(AW, AH); for (let k = 0; k < im.data.length; k += 4) { mk.data[k] = mk.data[k + 1] = mk.data[k + 2] = im.data[k + 3]; mk.data[k + 3] = 255; } c2.getContext('2d')!.putImageData(mk, 0, 0); }
   lit(); show(0, true);
   const heads: string[] = []; const shots: string[] = []; const light: Record<string, Record<string, number>> = {};
   {
@@ -185,7 +208,7 @@ async function lum(hp: THREE.Vector3, H: number) {
   { const px = new ImageData(new Uint8ClampedArray(im.data), AW, AH); for (let k = 3; k < px.data.length; k += 4) px.data[k] = 255; c.getContext('2d')!.putImageData(px, 0, 0); }
   const webp = async (q: OffscreenCanvas, quality: number) => { const u = new Uint8Array(await (await q.convertToBlob({ type: 'image/webp', quality })).arrayBuffer()); let t = ''; for (let i = 0; i < u.length; i += 8192) t += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(t); };
   const bin = packMesh(low); let bs = ''; for (let i = 0; i < bin.length; i += 8192) bs += String.fromCharCode(...bin.subarray(i, i + 8192));
-  const r = { game: { bin: btoa(bs), rgb: await webp(c, 0.85), mask: await webp(c2, 0.8) }, png: await b64(c), mask: await b64(c2), idx: Array.from(low.idx), meshKB: +(bytes / 1024).toFixed(1), shots, heads, seed, archetype, age: app.age, sex: app.sex, stature: H, headId, hair: app.hair.style, hairColor: app.hair.color, uniform: o.uniform ?? null, viewsMs: Math.round(t1 - t0), meshMs: Math.round(t2 - t1), low: low.stats, ...Object.fromEntries((['uncalibrated', 'low'] as const).map((w) => [w === 'low' ? 'ratio' : 'ratio0', Object.fromEntries(Object.keys(light.full).map((k) => [k, light.full[k] > 1e-4 ? +(light[w][k] / light.full[k]).toFixed(3) : null]))])) };
+  const r = { cloth: cloth ? 1 : 0, game: { bin: btoa(bs), rgb: await webp(c, 0.85), mask: await webp(c2, 0.8) }, png: await b64(c), mask: await b64(c2), idx: Array.from(low.idx), meshKB: +(bytes / 1024).toFixed(1), shots, heads, seed, archetype, age: app.age, sex: app.sex, stature: H, headId, hair: app.hair.style, hairColor: app.hair.color, uniform: o.uniform ?? null, viewsMs: Math.round(t1 - t0), meshMs: Math.round(t2 - t1), low: low.stats, ...Object.fromEntries((['uncalibrated', 'low'] as const).map((w) => [w === 'low' ? 'ratio' : 'ratio0', Object.fromEntries(Object.keys(light.full).map((k) => [k, light.full[k] > 1e-4 ? +(light[w][k] / light.full[k]).toFixed(3) : null]))])) };
   g.removeFromParent(); ch.dispose(); return r;
 };
 (window as any).ready = true;

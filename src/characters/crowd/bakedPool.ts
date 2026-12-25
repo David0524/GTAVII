@@ -9,7 +9,7 @@ import { CROWD, CROWD_DIRS } from '../build/skirtRig';
 import { skirtCoord } from '../build/garmentFit';
 import { CROWD_INDEX } from './bake';
 
-export interface BakedPerson { i: number; seed: number; archetype: string; headId: string | null; verts: number; tris: number; sex: number; age: number; /** which of the shared shadow bodies stands for them, and their height (tools/crowd/bake/shadow.ts) */ sh?: number; H?: number; /** someone with a job on the street (npc.shoeshine, npc.beat_cop): only that archetype looks like them */ job?: string }
+export interface BakedPerson { i: number; seed: number; archetype: string; headId: string | null; verts: number; tris: number; sex: number; age: number; /** which of the shared shadow bodies stands for them, and their height (tools/crowd/bake/shadow.ts) */ sh?: number; H?: number; /** baked with the mask of the cloth: their clothes can change colour (wardrobe/dye.ts) */ cloth?: number; /** someone with a job on the street (npc.shoeshine, npc.beat_cop): only that archetype looks like them */ job?: string }
 export interface ShadowBody { verts: number; tris: number; H: number }
 export interface BakedMesh { pos: Float32Array; nrm: Float32Array; uv: Float32Array; ji: Float32Array; jw: Float32Array; cut: Float32Array; /** 1: something in the hands */ held?: Uint8Array; idx: Uint16Array }
 /** room kept in the walk atlas for people with a job */
@@ -63,7 +63,7 @@ const LANES = 2;
 export class BakedPool {
   people: BakedPerson[] = [];
   shadows: { body: ShadowBody; mesh: BakedMesh }[] = [];
-  /** one layer a person: colour, and the hair mask in alpha */
+  /** one layer a person: colour, and in alpha the hair (head pictures) or the cloth a dye changes (body pictures: 1 upper garment, 0 lower, a half neither) */
   texture: THREE.CompressedArrayTexture | null = null;
   private meshes: (ArrayBuffer | null)[] = []; private arrived: { k: number; pic: THREE.CompressedTexture }[] = []; private streaming = false; private shadowList: ShadowBody[] = [];
   constructor(private base: string, private loader: PictureLoader) {}

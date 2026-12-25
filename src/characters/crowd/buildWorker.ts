@@ -4,6 +4,7 @@
  * Messages: {type:'init', url} → {type:'ready'}; {type:'build', id, seed, archetype, lod, heat}
  * → {type:'built', id, asm, appearance, outfit} with the geometry buffers transferred.
  */
+import { wearDye } from '../wardrobe/dye';
 import { BodyModel } from '../body/BodyModel';
 import { generateAppearance, dutyFit } from '../body/appearance';
 import { generateOutfit } from '../wardrobe/outfit';
@@ -80,7 +81,7 @@ self.onmessage = async (e: MessageEvent) => {
     try {
     for (let k = 0; !model; k++) { if (initError || k > 1500) throw new Error(initError ?? 'body model not loaded in 30 s'); await new Promise((r) => setTimeout(r, 20)); }
     const app0 = generateAppearance(m.seed);
-    const outfit = generateOutfit(m.seed ^ 0x5bd1e995, { sex: app0.sex, age: app0.age, archetype: m.archetype }), appearance = dutyFit(app0, outfit.uniform);
+    const outfit = generateOutfit(m.seed ^ 0x5bd1e995, { sex: app0.sex, age: app0.age, archetype: m.archetype }), appearance = dutyFit(app0, outfit.uniform); wearDye(outfit, m.dye);
     const shape = model.evaluate({ ...appearance.body, ...(m.head ? { headOwn: 1 } : {}), stature: appearance.stature });
     // a Rocketbox or ICT head (near ring, Medium+; ICT: packed, our neck kept, see Character.build): assemble headless and return what the main thread needs to fit it
     const fit = m.head ? fitHead({ meta: m.head }, shape.joints) : null;

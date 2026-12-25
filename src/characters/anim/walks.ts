@@ -5,9 +5,7 @@
 import type { AnimLibrary } from './AnimLibrary';
 import type { Personality } from './Animator';
 
-/** the captured walks wait for a corrected set (their back, hips and arms were wrong: the user, 24 Dec): ?newwalk shows them. The crowd's walks are made
- *  when the game starts, from whatever this picks, so nothing has to be baked again when it is turned on */
-const OLD_WALK = !(typeof location !== 'undefined' ? location.search.includes('newwalk') : typeof process !== 'undefined' && process.env.NEWWALK === '1');
+const OLD_WALK = typeof location !== 'undefined' && location.search.includes('oldwalk');
 /** a stable number in 0..1 for a person (k: another one of theirs) */
 export function trait(p: Personality, k = 0) {
   let h = Math.imul((p.rest?.seed ?? Math.round((p.stride * 7919 + p.swing * 104729 + p.bounce * 1299709 + p.age * 31) * 1000)) + k * 0x9e3779b9, 0x85ebca6b) >>> 0;

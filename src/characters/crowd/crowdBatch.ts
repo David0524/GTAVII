@@ -8,14 +8,16 @@
 import * as THREE from 'three/webgpu';
 import type { BakedMesh } from './bakedPool';
 
-const ROW = 64; // people per texture row, two texels each
+const ROW = 64, TX = 3; // people per texture row, texels each
 interface Internals { _multiDrawCounts: Int32Array; _multiDrawStarts: Int32Array; _multiDrawCount: number; _multiDrawBytesPerElement: number; _mergedDrawCounts: Int32Array; _mergedDrawStarts: Int32Array; _mergedDrawInstanceCounts: Int32Array; _mergedDrawCount: number; _indirectTexture: THREE.DataTexture }
 
 export function peopleTexture(max: number): THREE.DataTexture {
-  const h = Math.ceil(max / ROW), t = new THREE.DataTexture(new Float32Array(ROW * 2 * h * 4), ROW * 2, h, THREE.RGBAFormat, THREE.FloatType);
+  const h = Math.ceil(max / ROW), t = new THREE.DataTexture(new Float32Array(ROW * TX * h * 4), ROW * TX, h, THREE.RGBAFormat, THREE.FloatType);
   t.minFilter = t.magFilter = THREE.NearestFilter; t.name = 'characters:crowdPeople'; t.needsUpdate = true; return t;
 }
-export const PEOPLE_ROW = ROW, EMPTY_HANDS = 2;
+export const PEOPLE_ROW = ROW, PEOPLE_TEXELS = TX, EMPTY_HANDS = 2;
+/** the head pictures fill the lowest third of a person's picture; the alpha of the rest is their cloth */
+const HEAD_V = 1 / 3;
 
 /** weights as bytes that add up to 255: the largest takes the rounding (2/255 over would lift a head 14 mm) */
 export function byteWeights(w: Float32Array): Uint8Array {
@@ -33,13 +35,13 @@ export class CrowdBatch extends THREE.BatchedMesh {
   constructor(private readonly max: number, verts: number, indices: number, material: THREE.Material, private readonly people: THREE.DataTexture) {
     super(max, verts, indices, material);
     this.name = 'crowdBatch'; this.frustumCulled = false; this.perObjectFrustumCulled = false; this.sortObjects = false; this.castShadow = this.receiveShadow = true;
-    this.shape = new Int32Array(max); this.order = new Int32Array(max); this.rec = new Float32Array(max * 8);
+    this.shape = new Int32Array(max); this.order = new Int32Array(max); this.rec = new Float32Array(max * 4 * TX);
   }
   /** returns the shape's id. 32 bytes a vertex: position f32x3, normal i8x4, uv u16x2, bones u8x4, weights u8x4, and cl u8x4:
-   *  hair hull flag, picture layer (so at most 256 people), held in the hands, plain colour in place of the picture (umbrella.ts TINTS, from 1) */
+   *  hair hull flag, picture layer (so at most 256 people), held in the hands (255) or in clothes a dye can change (60), plain colour in place of the picture (umbrella.ts TINTS, from 1) */
   addShape(m: BakedMesh & { tint?: Uint8Array }, layer: number): number {
     const g = new THREE.BufferGeometry(), n = m.pos.length / 3, nrm = new Int8Array(n * 4), cl = new Uint8Array(n * 4), jw = byteWeights(m.jw);
-    for (let v = 0; v < n; v++) { for (let c = 0; c < 3; c++) nrm[v * 4 + c] = Math.round(m.nrm[v * 3 + c] * 127); cl[v * 4] = m.cut[v] > 0.5 ? 255 : 0; cl[v * 4 + 1] = layer; cl[v * 4 + 2] = m.held?.[v] ? 255 : 0; cl[v * 4 + 3] = m.tint?.[v] ?? 0; }
+    for (let v = 0; v < n; v++) { for (let c = 0; c < 3; c++) nrm[v * 4 + c] = Math.round(m.nrm[v * 3 + c] * 127); cl[v * 4] = m.cut[v] > 0.5 ? 255 : 0; cl[v * 4 + 1] = layer; cl[v * 4 + 2] = m.held?.[v] ? 255 : m.cut[v] > 0.5 || m.uv[v * 2 + 1] < HEAD_V ? 0 : 60; cl[v * 4 + 3] = m.tint?.[v] ?? 0; }
     for (const [k, a, c] of [['position', m.pos, 3], ['normal', nrm, 4], ['uv', Uint16Array.from(m.uv, (v) => Math.round(v * 65535)), 2], ['cj', Uint8Array.from(m.ji), 4], ['cw', jw, 4], ['cl', cl, 4]] as [string, Float32Array, number][]) g.setAttribute(k, new THREE.BufferAttribute(a, c, k !== 'position'));
     g.setIndex(new THREE.BufferAttribute(m.idx, 1));
     const id = this.addGeometry(g), r = this.getGeometryRangeAt(id)! as unknown as { start: number; count: number }; this.ranges[id] = { start: r.start, count: r.count }; g.dispose();
@@ -54,10 +56,10 @@ export class CrowdBatch extends THREE.BatchedMesh {
    *  class of mesh, hidden ones too) links its programs behind the loading screen and not when the first person is drawn */
   warm() { const z = (n: number) => new Float32Array(3 * n); this.addShape({ pos: z(3), nrm: z(3), uv: z(2), ji: z(4), jw: z(4), cut: z(1), idx: Uint16Array.of(0, 1, 2) }, 0); }
   begin() { this.n = 0; }
-  /** scale + 2: what they held is gone (EMPTY_HANDS). false: the batch is full */
-  push(shape: number, x: number, y: number, z: number, yaw: number, f0: number, f1: number, t: number, scale: number): boolean {
+  /** scale + 2: what they held is gone (EMPTY_HANDS). upper, lower: the dye on their clothes (wardrobe/dye.ts packGain). false: the batch is full */
+  push(shape: number, x: number, y: number, z: number, yaw: number, f0: number, f1: number, t: number, scale: number, upper = 0, lower = 0): boolean {
     if (this.n >= this.max) return false;
-    const o = this.n * 8, r = this.rec; r[o] = x; r[o + 1] = y; r[o + 2] = z; r[o + 3] = yaw; r[o + 4] = f0; r[o + 5] = f1; r[o + 6] = t; r[o + 7] = scale; this.shape[this.n++] = shape; return true;
+    const o = this.n * 4 * TX, r = this.rec; r[o] = x; r[o + 1] = y; r[o + 2] = z; r[o + 3] = yaw; r[o + 4] = f0; r[o + 5] = f1; r[o + 6] = t; r[o + 7] = scale; r[o + 8] = upper; r[o + 9] = lower; this.shape[this.n++] = shape; return true;
   }
   commit() {
     const q = this as unknown as Internals, S = this.shape, rec = this.rec, ord = this.order, D = this.people.image.data as unknown as Float32Array, B = (this.geometry.index?.array.BYTES_PER_ELEMENT ?? 1);
@@ -66,7 +68,7 @@ export class CrowdBatch extends THREE.BatchedMesh {
     for (let k = 1; k <= m; k++) at[k] += at[k - 1]; for (let k = 0; k < this.n; k++) ord[at[S[k]]++] = k;
     let shapes = 0, tris = 0, last = -1;
     for (let k = 0; k < this.n; k++) {
-      const p = ord[k], r = this.ranges[S[p]], o = p * 8, q8 = k * 8; for (let c = 0; c < 8; c++) D[q8 + c] = rec[o + c];
+      const p = ord[k], r = this.ranges[S[p]], o = p * 4 * TX, q8 = k * 4 * TX; for (let c = 0; c < 10; c++) D[q8 + c] = rec[o + c];
       q._multiDrawStarts[k] = r.start * B; q._multiDrawCounts[k] = r.count; tris += r.count / 3;
       if (S[p] !== last) { last = S[p]; q._mergedDrawStarts[shapes] = r.start * B; q._mergedDrawCounts[shapes] = r.count; q._mergedDrawInstanceCounts[shapes++] = 0; }
       q._mergedDrawInstanceCounts[shapes - 1]++;

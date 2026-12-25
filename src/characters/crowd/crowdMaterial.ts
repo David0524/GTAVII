@@ -7,7 +7,7 @@ import * as THREE from 'three/webgpu';
 import { uniformArray, int as tint_int, attribute, Fn, float, vec3, vec4, ivec2, int, textureLoad, mix, cos, sin, dot, floor, mod, normalLocal, positionLocal, uniform, varying, transformNormalToView, texture, uv, batchIndirectIndex } from 'three/tsl';
 import { surfaceNodes } from '../render/materials';
 import { NB } from './bake';
-import { EMPTY_HANDS, PEOPLE_ROW } from './crowdBatch';
+import { EMPTY_HANDS, PEOPLE_ROW, PEOPLE_TEXELS } from './crowdBatch';
 import { TINTS } from './umbrella';
 
 /** frames per column block of the walk atlas. A graphics card refuses a texture wider or taller than its limit (8192 is what every one can do),
@@ -18,12 +18,14 @@ export const ATLAS_ROWS = 4096;
 export const CROWD_PALETTE = ['#2c3a55', '#5a3e2b', '#a88a62', '#94825e', '#5b6034', '#7a4c36', '#d8ccb0', '#44597a', '#6e6c68', '#34322f', '#b0885a', '#6a2a2e', '#2f4a36', '#c4b494', '#556066', '#3e2a22',
   '#8e342e', '#a06a3e', '#35605f', '#54405c'];
 export const PALETTE_ACCENTS = 4;
+/** colours only a known person's own clothes ask for (farCloth): white, sky blue, grey, black, yellow, rose, green; after the palette's own */
+export const FAR_CLOTH = ['#e4e0d6', '#a9bccd', '#9b9b99', '#1d1d20', '#cdaa58', '#ac7a74', '#7c8f78'];
 
 /** far: the animation LOD (sim's profile: every LOD fetched 24 texels per vertex): the two strongest bone influences
  *  (renormalised) and the nearest frame instead of a 4-bone, 2-frame blend: 6 fetches. */
 export function crowdMaterial(atlas: THREE.DataTexture, opts: { far?: boolean; /** the baked pool's pictures (bakedPool.ts): colour from the person's layer, no procedural surface */ baked?: THREE.CompressedArrayTexture; /** crowdBatch.ts: where each person is, by their index in the batch, in place of the per-instance attributes */ people?: THREE.DataTexture; /** the shared shadow bodies: scaled to the person before they are posed, nothing but a position */ shadow?: boolean } = {}): THREE.MeshStandardNodeMaterial {
   const m = opts.baked ? new THREE.MeshPhysicalNodeMaterial({ side: THREE.DoubleSide }) : new THREE.MeshStandardNodeMaterial({ side: THREE.DoubleSide });
-  const pid = opts.people ? int(batchIndirectIndex as any) : null, prow = (k: number) => textureLoad(opts.people!, ivec2(pid!.mod(PEOPLE_ROW).mul(2).add(k), pid!.div(PEOPLE_ROW)));
+  const pid = opts.people ? int(batchIndirectIndex as any) : null, prow = (k: number) => textureLoad(opts.people!, ivec2(pid!.mod(PEOPLE_ROW).mul(PEOPLE_TEXELS).add(k), pid!.div(PEOPLE_ROW)));
   const iA = (pid ? prow(0) : attribute('iA', 'vec4')) as any; // x, y, z, yaw
   const iB = (pid ? prow(1) : attribute('iB', 'vec4')) as any; // frame0, frame1, t, scale
   const iC = attribute('iC', 'vec4'); // hue/val for slots 1 (top) and 2 (bottom)
@@ -36,6 +38,11 @@ export function crowdMaterial(atlas: THREE.DataTexture, opts: { far?: boolean; /
     const x = block.mul(NB * 3).add(j.mul(3)).add(k);
     return textureLoad(atlas, ivec2(int(x), int(row)));
   };
+  // the dyes on the two garments (wardrobe/dye.ts unpackGain); the picture's alpha says which garment is where. Only on what is photographed with the body
+  const gain = (k: 'x' | 'y') => varying(Fn(() => {
+    const n = (prow(2) as any)[k], z = (attribute('cl', 'vec4') as any).z, g = vec3(floor(n.div(65536)), mod(floor(n.div(256)), 256), mod(n, 256)).div(255);
+    return n.greaterThan(0.5).and(z.greaterThan(0.1)).and(z.lessThan(0.5)).select(g.mul(g).mul(4), vec3(1));
+  })(), `vCrowdDye_${k}`) as any, dye = opts.baked && opts.people ? { upper: gain('x'), lower: gain('y') } : null;
   const vNormal = varying(vec3(0, 1, 0), 'vCrowdNormal');
   const skinned = Fn(() => {
     const p = vec4(opts.shadow ? positionLocal.mul(iB.w) : positionLocal, 1);
@@ -69,7 +76,8 @@ export function crowdMaterial(atlas: THREE.DataTexture, opts: { far?: boolean; /
     const cl = attribute('cl', 'vec4') as any, cut = opts.people ? cl.x : (attribute('cut', 'float') as any), layer = opts.people ? cl.y.mul(255) : (attribute('layer', 'float') as any), px = texture(opts.baked, uv()).depth(int(layer.add(0.5)));
     // (an umbrella has no picture: a plain colour, in the same material)
     const tint = opts.people ? cl.w.mul(255) : null, plain = tint ? (uniformArray(TINTS.map((c) => new THREE.Color(c)), 'color') as any).element(int(tint.add(0.5).max(1)).sub(1)) : null;
-    m.colorNode = tint ? tint.greaterThan(0.5).select(plain, px.rgb) : px.rgb; m.opacityNode = mix(float(1), px.a, cut); m.alphaTest = 0.45;
+    // (a tenth of dead band: the packed alpha is not exactly a half where there is no cloth)
+    const side = px.a.sub(0.5).mul(2), much = (q: any) => q.sub(0.1).div(0.8).clamp(0, 1), own = dye ? px.rgb.mul(mix(vec3(1), dye.upper, much(side))).mul(mix(vec3(1), dye.lower, much(side.negate()))) : px.rgb; m.colorNode = tint ? tint.greaterThan(0.5).select(plain, own) : own; m.opacityNode = mix(float(1), px.a, cut); m.alphaTest = 0.45;
     m.roughnessNode = mix(float(0.8), float(1), cut); (m as THREE.MeshPhysicalNodeMaterial).specularIntensityNode = mix(float(1), float(0.15), cut); m.metalnessNode = float(0);
     return m;
   }
@@ -78,7 +86,7 @@ export function crowdMaterial(atlas: THREE.DataTexture, opts: { far?: boolean; /
   // little of its fold/kit shading survives). Index < 0: keep the template's colour (uniforms). Skin: a tone shift.
   // (The old ±0.45 rad hue rotation kept a red template red: dozens of red tops at Madison Sq, oversight.)
   const slot = attribute('slot', 'float');
-  const pal = uniformArray(CROWD_PALETTE.map((c) => new THREE.Color(c)), 'color');
+  const pal = uniformArray([...CROWD_PALETTE, ...FAR_CLOTH].map((c) => new THREE.Color(c)), 'color');
   const tint = (col: any) => {
     const sr = slot.add(0.5).floor(); // interpolated: 0.9999 on some pixels
     const s1 = sr.equal(1), s2 = sr.equal(2), s3 = sr.equal(3), s0 = sr.equal(0);

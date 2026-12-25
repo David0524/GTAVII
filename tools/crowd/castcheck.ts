@@ -69,7 +69,7 @@ console.log(`${pick.length} rooms, ${views} views`);
 // --- streets: the simulation at noon and at rush hour; people keep who they are, those out of view part (partTwins)
 const DATA = path.join(ROOT, 'public/data'), fetchBinary = async (u: string) => { const b = fs.readFileSync(path.join(DATA, u.replace(/^.*data\//, ''))); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer; };
 setTerrainData((await fetchBinary('terrain.bin')) as never);
-const spots: [number, number][] = process.env.AT ? [process.env.AT.split(',').map(Number) as [number, number]] : [[2, -14], [-7, -31], [62, -92], [-29, -42], [-10, -60], [40, -40], [-60, -10], [90, -20], [-120, -40], [20, -160]], want: { t: number; x: number; z: number }[] = [12.5, 17.5].flatMap((t) => spots.map(([x, z]) => ({ t, x, z }))).slice(0, num('--spots', 20));
+const spots: [number, number][] = process.env.AT ? [process.env.AT.split(',').map(Number) as [number, number]] : [[2, -14], [-7, -31], [62, -92], [-29, -42], [-10, -60], [40, -40], [-60, -10], [90, -20], [-120, -40], [20, -160]], want: { t: number; x: number; z: number }[] = (process.env.HOURS ? process.env.HOURS.split(",").map(Number) : [12.5, 17.5, 21.5]).flatMap((t) => spots.map(([x, z]) => ({ t, x, z }))).slice(0, num('--spots', 30));
 let street20 = 0;
 for (const s of want) {
   const sim = new Simulation({ seed: 1974 + Math.round(s.x), maxVehicles: 60, maxPeds: 400, fetchBinary } as never) as unknown as { load(): Promise<void>; setClock(m: number): void; update(dt: number, cam: unknown): void; peds: (Someone & { state: string })[] }; await sim.load(); sim.setClock(s.t * 60);

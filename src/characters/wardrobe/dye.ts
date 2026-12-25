@@ -1,0 +1,59 @@
+/**
+ * The same person in clothes of another colour. The crowd has a limited number of baked people, so copies of one person walk the same
+ * streets; each copy wears one of the person's dyes. A dye multiplies the cloth's own colour (folds, weave and print stay), by the same
+ * factors in the baked body's picture (crowdMaterial.ts), the full-detail body and the far body, so nobody changes colour coming closer.
+ * Two garments at most: the outermost on top (coat, jacket, else shirt or dress) and the trousers or skirt; a suit is one cloth.
+ * No three.js here (tests, tools and the build worker use it).
+ */
+import type { Fabric, Outfit } from './outfit';
+
+export type RGB = [number, number, number];
+/** factors on linear colour; null: as it is */
+export interface Dye { upper: RGB | null; lower: RGB | null }
+export const DYES_MAX = 3;
+/** a cloth more than this much lighter than it was photographed shows the picture's grain; a black coat stays among the dark ones */
+export const GAIN_MAX = 3;
+
+const lin = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4), srgb = (v: number) => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055);
+export const linOf = (hex: string): RGB => { const n = parseInt(hex.slice(1, 7), 16); return [lin((n >> 16 & 255) / 255), lin((n >> 8 & 255) / 255), lin((n & 255) / 255)]; };
+export const hexOf = (c: RGB) => '#' + c.map((v) => Math.round(255 * Math.min(1, Math.max(0, srgb(v)))).toString(16).padStart(2, '0')).join('');
+const lab = (c: RGB): RGB => { const f = (t: number) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116), x = f((0.4124 * c[0] + 0.3576 * c[1] + 0.1805 * c[2]) / 0.9505), y = f(0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]), z = f((0.0193 * c[0] + 0.1192 * c[1] + 0.9505 * c[2]) / 1.089); return [116 * y - 16, 500 * (x - y), 200 * (y - z)]; };
+export const apart = (a: RGB, b: RGB) => { const p = lab(a), q = lab(b); return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); };
+
+// 1974 cloth, as worn on Manhattan sidewalks: muted; no bright head-to-toe colours
+const NAVY = '#283148', CHARCOAL = '#3b3b3e', BROWN = '#4d392b', TAN = '#a8916a', GREY = '#75746f', OLIVE = '#55563a', SKY = '#a9bccd', CREAM = '#d2c6a6', WHITE = '#dedad0', DENIM = '#44597a', RUST = '#74412d', WINE = '#5e2c33', MUSTARD = '#a98540', SAGE = '#7c8f78', TEAL = '#45635f', ROSE = '#ac7a74', SLATE = '#5d6a75', BLACK = '#222224';
+const COAT = [NAVY, CHARCOAL, BROWN, TAN, GREY, OLIVE, SLATE, BLACK], SHIRT = [WHITE, SKY, CREAM, TAN, RUST, OLIVE, WINE, BROWN, SAGE, MUSTARD, GREY, SLATE, TEAL, NAVY];
+const DRESS = [NAVY, ROSE, TEAL, TAN, BROWN, SAGE, SKY, MUSTARD, CREAM, WINE, SLATE, OLIVE], LEGS = [NAVY, CHARCOAL, BROWN, TAN, GREY, OLIVE, DENIM, CREAM, SLATE, BLACK];
+
+const factor = (from: RGB, to: RGB): RGB => from.map((v, k) => to[k] / Math.max(v, 0.0015)) as RGB;
+const same = (a: Fabric, b: Fabric) => apart(linOf(a.color), linOf(b.color)) < 6;
+const suited = (o: Outfit) => !!o.outer && same(o.outer.fabric, o.bottom.fabric);
+
+/** the other colours this person's clothes come in: up to DYES_MAX, each plainly another colour than their own and than each other */
+export function dyesOf(o: Outfit, seed: number): Dye[] {
+  if (o.uniform) return [];
+  const one = o.dress && !o.outer, suit = suited(o), upper = linOf((o.outer ?? o.top).fabric.color), lower = linOf(o.bottom.fabric.color), out: Dye[] = [], had: [RGB, RGB][] = [[upper, lower]];
+  const reach = (from: RGB, l: string[]) => l.map((h) => linOf(h)).filter((t) => factor(from, t).every((g) => g <= GAIN_MAX) && apart(from, t) > 14);
+  const ups = reach(upper, one ? DRESS : o.outer ? COAT : SHIRT), lows = one || suit ? [] : reach(lower, LEGS); if (!ups.length && !lows.length) return [];
+  const N = (ups.length || 1) * (lows.length + 1); let k = Math.imul(seed ^ 0x2545f491, 0x9e3779b1) >>> 0;
+  for (let i = 0; i < N * 6 && out.length < DYES_MAX; i++) {
+    k = (Math.imul(k, 1664525) + 1013904223) >>> 0; const r = k >>> 8, u = ups.length ? ups[r % ups.length] : null, l = lows.length && (r >> 5) % 3 ? lows[(r >> 7) % lows.length] : null, U = u ?? upper, L = suit || one ? U : l ?? lower;
+    // the shirt and the trousers of one colour are a uniform or pyjamas; two dyes of one person differ in the larger garment
+    if (!suit && !one && apart(U, L) < 16) continue; if (had.some(([a, b]) => apart(a, U) < 11 && apart(b, L) < 22)) continue;
+    had.push([U, L]); out.push({ upper: u && factor(upper, u), lower: suit || one ? u && factor(upper, u) : l && factor(lower, l) });
+  }
+  return out;
+}
+
+const dyed = (f: Fabric, g: RGB): Fabric => ({ ...f, color: hexOf(linOf(f.color).map((v, k) => Math.max(v, 0.0015) * g[k]) as RGB), color2: /^#/.test(f.color2 ?? '') ? hexOf(linOf(f.color2).map((v, k) => v * g[k]) as RGB) : f.color2 });
+/** the outfit with a dye on it, in place */
+export function wearDye(o: Outfit, d: Dye | null | undefined): Outfit {
+  if (!d) return o;
+  if (d.upper) { if (o.outer) o.outer = { ...o.outer, fabric: dyed(o.outer.fabric, d.upper) }; else o.top = { ...o.top, fabric: dyed(o.top.fabric, d.upper) }; }
+  if (d.lower) o.bottom = { ...o.bottom, fabric: dyed(o.bottom.fabric, d.lower) };
+  return o;
+}
+
+/** a factor as one float of 24 bits (0..4, finer near 0), 0: none. The crowd's people texture carries it (crowdMaterial.ts reads it) */
+export const packGain = (g: RGB | null | undefined): number => { if (!g) return 0; let n = 0; for (let k = 0; k < 3; k++) n = n * 256 + Math.min(255, Math.max(1, Math.round(255 * Math.sqrt(g[k] / 4)))); return n; };
+export const unpackGain = (n: number): RGB => (n ? [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((q) => 4 * (q / 255) ** 2) as RGB : [1, 1, 1]);

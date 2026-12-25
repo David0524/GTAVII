@@ -22,7 +22,7 @@ const pool = arg('pool', ''); if (pool) fs.mkdirSync(pool, { recursive: true });
 if (args.includes('--pack')) {
   // reject.json: choose.py's list (seed -> reason). Rejected people are left out of the pool, and their files are never copied to the game
   const reject = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/crowd/bake/reject.json'), 'utf8')) as Record<string, string>;
-  const all = fs.readdirSync(out).filter((f) => /^\d+\.json$/.test(f)).map((f) => { const i = parseInt(f), r = JSON.parse(fs.readFileSync(path.join(out, f), 'utf8')); return { i, seed: r.seed, archetype: r.archetype, headId: r.headId, verts: r.low.verts, tris: r.low.tris, sex: r.sex, age: r.age }; }).filter((p) => !EXCLUDE.has(p.seed) && !reject[p.seed] && p.age >= MIN_AGE).sort((a, b) => a.i - b.i);
+  const all = fs.readdirSync(out).filter((f) => /^\d+\.json$/.test(f)).map((f) => { const i = parseInt(f), r = JSON.parse(fs.readFileSync(path.join(out, f), 'utf8')); return { i, seed: r.seed, archetype: r.archetype, headId: r.headId, verts: r.low.verts, tris: r.low.tris, sex: r.sex, age: r.age, ...(r.cloth ? { cloth: 1 } : {}) }; }).filter((p) => !EXCLUDE.has(p.seed) && !reject[p.seed] && p.age >= MIN_AGE).sort((a, b) => a.i - b.i);
   // the game takes the first N (44 on High): half women as long as they last, and the scanned face used least so far next
   const people: typeof all = [], used = new Map<string, number>(); let w = 0;
   while (all.length) {

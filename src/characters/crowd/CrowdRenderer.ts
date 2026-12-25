@@ -22,7 +22,8 @@ import { crowdJoint } from '../rig';
 import { packVertexBuffers } from '../render/meshes';
 import { CROWD_INDEX, NB, CROWD_SET, type BakeClip } from './bake';
 import { computeTemplate, templateKit, type TemplateSpec, type TemplateResult } from './templateBuild';
-import { crowdMaterial, ATLAS_ROWS, CROWD_PALETTE, PALETTE_ACCENTS } from './crowdMaterial';
+import { apart, dyesOf, linOf, packGain, wearDye, type Dye, type RGB } from '../wardrobe/dye';
+import { crowdMaterial, ATLAS_ROWS, CROWD_PALETTE, FAR_CLOTH, PALETTE_ACCENTS } from './crowdMaterial';
 import { occupantClass, OCCUPANT_CLASS_ROLE } from '../wardrobe/outfit';
 /** A palette index from a hash in [0,1): accents (the last PALETTE_ACCENTS) 5% in all, the rest even; not `avoid`. */
 export function paletteIndex(u: number, avoid = -1): number {
@@ -30,6 +31,13 @@ export function paletteIndex(u: number, avoid = -1): number {
   let k = u < 0.05 ? base + Math.floor((u / 0.05) * PALETTE_ACCENTS) : Math.floor(((u - 0.05) / 0.95) * base);
   if (k === avoid) k = (k + 5) % base;
   return Math.min(n - 1, k);
+}
+const CLOTH_COLOURS = [...CROWD_PALETTE, ...FAR_CLOTH].map((h) => linOf(h)), Y = (c: RGB) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+/** a known person's cloth in the far ring, which has only the palette: the entry nearest in colour, and how much lighter or darker */
+export function farCloth(c: RGB): [number, number] {
+  let best = 0, bv = 1, bd = Infinity;
+  CLOTH_COLOURS.forEach((p, k) => { const v = Math.min(1.8, Math.max(0.35, Y(c) / Y(p))), d = apart(c, p.map((q) => q * v) as RGB) + 4 * Math.abs(Math.log(v)); if (d < bd) { bd = d; best = k; bv = v; } });
+  return [best, bv];
 }
 import { headLive, stitched, tintFor, type HeadLibrary, type HeadAsset } from '../heads/rocketbox';
 import { generateAppearance, type Appearance } from '../body/appearance';
@@ -63,7 +71,7 @@ import { type ArchetypeRegistry } from '../archetypes';
 import { personSeed, writtenPerson, KIND } from '../persons';
 import { gazeAngle, gazeStep } from './gaze';
 import { seatLift } from '../anim/seated';
-import { castRoom, FACE_R, farthest, roomRole, twinsSoon } from './casting';
+import { castRoom, FACE_R, farthest, otherClothes, roomRole, twinsSoon } from './casting';
 import { adultSeed, YOUNG_HEADS } from '../body/adult';
 import { knockedDown, onTheirFront, RUN_FALL } from './fall';
 import { releaseMesh, releaseObject } from '../render/release';
@@ -182,7 +190,7 @@ interface AgentState { /** camera distance this frame */ d?: number; /** the las
   /** near build: request number, when it was asked for, and not before (after a failure) */ req?: number; pendingAt?: number; retryAt?: number;
   /** per-frame caches (sim's crowd profile: setAgents did all of this every frame): the wanted template, the clip for a
    *  (state, speed band, carry, hold, template) key, and the instance colours for the current template */
-  want?: number; kOk?: boolean; kState?: string; kBand?: number; kCarry?: string | null; kHold?: string | null; kTpl?: number; colTpl?: number; col?: Float32Array; frame?: number }
+  want?: number; /** the colour of their clothes (wardrobe/dye.ts): which, packed for the batch, and for whom it was picked */ dyeK?: number; dye?: Dye | null; dyeU?: number; dyeL?: number; dyeFor?: number; kOk?: boolean; kState?: string; kBand?: number; kCarry?: string | null; kHold?: string | null; kTpl?: number; colTpl?: number; col?: Float32Array; frame?: number }
 
 // templates: distinct baked people (body, face, outfit, animation set); per-instance tints (iC/iD) vary each further.
 // Oversight: 12 templates for 247 peds read as clones. 20 on phones (low), 40 / 60 / 72 on desktop tiers.
@@ -208,6 +216,8 @@ export function templatesOf(plan: readonly { kind: string; archetype?: string }[
 }
 const FAM_KINDS = new Set(FAMILIES.map((f) => f.kind)).size;
 /** ?oldoccorder: occupant class templates wait their turn at the end of the queue (before the demand bump) */
+/** ?dye=0: nobody's clothes change colour; ?oldfar: the far ring's colours by chance (comparison) */
+const DYES = !(typeof location !== 'undefined' && location.search.includes('dye=0')), OLD_FAR = typeof location !== 'undefined' && location.search.includes('oldfar');
 const OLD_OCC_ORDER = typeof location !== 'undefined' && location.search.includes('oldoccorder');
 /** interior occupants within this distance of the camera build at LOD 0 (?occlod0r= m), at most the quality's occLod0 at once (?occlod0max= overrides, 0 = off) */
 const qn = (k: string, d: number) => { const v = typeof location !== 'undefined' ? new URLSearchParams(location.search).get(k) : null; return v !== null ? +v : d; };
@@ -222,7 +232,7 @@ const NEAR_BY_DIST = typeof location !== 'undefined' && location.search.includes
 const MORE_PEOPLE = { low: 0, medium: 44, high: 46, ultra: 114 } as const, // 74, 90 and 167 in all (oversight, 2026-12-24)
    PEOPLE = qn('crowdpeople', 0);
 /** columns of ATLAS_ROWS frames for so many bodies: about 810 frames each (their own captured walk, the core clips, a share of the rest) */
-export const atlasCols = (bodies: number) => Math.ceil((bodies * 830) / ATLAS_ROWS) + 1;
+export const atlasCols = (bodies: number) => Math.ceil((bodies * 870) / ATLAS_ROWS) + 1;
 /** two copies of one baked person are kept this far apart when the pool allows (m) */
 
 const NEAR_TIMEOUT_MS = qn('neartimeout', 20) * 1000, OLD_NEAR_ID = typeof location !== 'undefined' && location.search.includes('oldnearid');
@@ -521,6 +531,18 @@ export class CrowdRenderer {
     const others = function* (this: CrowdRenderer) { for (const [id, s] of this.agents) { const p = this.lastPos.get(id); if (p && s.want !== undefined && id !== a.id) yield { x: p[0], z: p[1], y: s.y ?? a.y, want: s.want, vx: s.vx, vz: s.vz }; } }, me = this.agents.get(a.id), v = this.walkOf(a, me);
     return farthest(ids, k0, a.x, a.y, a.z, others.call(this), (i) => this.personOf(i)?.headId, v[0], v[1]);
   }
+  private dyeCache = new Map<number, Dye[]>();
+  /** the colours a pool person's clothes come in, their own first; only for people baked with the mask of their cloth */
+  private dyesFor(i: number): Dye[] {
+    let l = this.dyeCache.get(i); if (l) return l; const p = this.personOf(i);
+    l = p?.cloth && !p.job && DYES ? dyesOf(generateOutfit(p.seed ^ 0x5bd1e995, { sex: p.sex, age: p.age, archetype: p.archetype }), p.seed) : []; this.dyeCache.set(i, l); return l;
+  }
+  /** copies of one person near each other wear different colours */
+  private dress(a: AgentView, st: AgentState) {
+    const want = (st.dyeFor = st.want!), l = this.poolIdx.has(want) && !writtenPerson(a.archetype) ? this.dyesFor(want) : []; st.dyeK = 0; st.colTpl = undefined;
+    if (l.length) { const copies: { c: number; d: number }[] = []; for (const [id, s] of this.agents) if (id !== a.id && s.dyeFor === want) copies.push({ c: s.dyeK ?? 0, d: Math.hypot(s.lastX - a.x, s.lastZ - a.z) }); st.dyeK = otherClothes(l.length + 1, hash2(a.variant, 0xd7e) % (l.length + 1), copies); }
+    st.dye = st.dyeK ? l[st.dyeK - 1] : null; st.dyeU = packGain(st.dye?.upper); st.dyeL = packGain(st.dye?.lower);
+  }
   /** where someone is going: measured, or for a newcomer the way they face at their speed */
   private walkOf(a: AgentView, st: AgentState | undefined): [number, number] { if (st) return [st.vx, st.vz]; const f = a.yaw + this.yawOff; return [Math.sin(f) * a.speed, Math.cos(f) * a.speed]; }
 
@@ -720,6 +742,7 @@ export class CrowdRenderer {
     if (!who && !fixed) { const k = personSeed(a.archetype, seed); if (k !== seed) { seed = k; sig = CrowdRenderer.outfitSig(seed, a.archetype); } }
     // nobody anyone would take for under 25 (body/adult.ts): the next person of the same sex who isn't
     if (!who && !fixed && !KIND[a.archetype.replace(/^npc\./, '')]) { const k = adultSeed(seed); if (k !== seed) { seed = k; sig = CrowdRenderer.outfitSig(seed, a.archetype); } }
+    if (sig && who && st.dyeK) sig += `|${st.dyeK}`;
     st.outfitSig = sig; st.seed = seed; this.stats.nearAsked++;
     // interior occupants close to the camera build at LOD 0: rooms are seen at 1-4 m, where LOD 1's coarse garments read
     // as faceted shells (oversight on board 115). Within OCC_LOD0_R of the camera and at most OCC_LOD0_MAX at a time
@@ -738,7 +761,7 @@ export class CrowdRenderer {
     const post = (head: HeadAsset | null) => {
       if (this.agents.get(id0) !== st || !st.pending || st.req !== req) return; // left the ring, or asked again meanwhile
       st.head = head; st.pendingAt = performance.now();
-      this.worker!.postMessage({ type: 'build', cloth: this.cloth, id: OLD_NEAR_ID ? a.id : id0, seed, archetype: arch0, lod, head: head ? { landmarks: head.meta.landmarks, neckMinY: head.meta.neckMinY, neckRing: head.meta.neckRing, face: head.meta.face, packed: stitched(head.meta) } : null, mhHairs: !head && NPC_MH_HAIR ? mhHairsLoaded() : [] });
+      this.worker!.postMessage({ type: 'build', cloth: this.cloth, id: OLD_NEAR_ID ? a.id : id0, seed, dye: who ? st.dye : null, archetype: arch0, lod, head: head ? { landmarks: head.meta.landmarks, neckMinY: head.meta.neckMinY, neckRing: head.meta.neckRing, face: head.meta.face, packed: stitched(head.meta) } : null, mhHairs: !head && NPC_MH_HAIR ? mhHairsLoaded() : [] });
     };
     if (!this.heads) { post(null); return; }
     const used = new Set<string>(YOUNG_HEADS);
@@ -947,6 +970,7 @@ export class CrowdRenderer {
         if (!st) { st = { phase: (hash2(a.id, 3) % 1000) / 1000, clip: 0, tpl: tpl.index, lastX: a.x, lastZ: a.z, vx: 0, vz: 0, near: null, pending: false, want, hide }; [st.vx, st.vz] = this.walkOf(a, undefined); this.agents.set(a.id, st); }
         if (!this.templates[st.tpl] || (st.tpl !== want && this.templates[want]) || (st.hide && !hide)) st.tpl = tpl.index; st.hide = hide;
       }
+      if (st.dyeFor !== st.want) this.dress(a, st);
       st.frame = frame;
       // knocked down (tackled, shot, bumped): the sim only says 'down'; the fall is ours to play, once
       if (knockedDown(st.simState, a.state, a.pose)) this.knockDown(a.id, st);
@@ -999,7 +1023,7 @@ export class CrowdRenderer {
             if (n0 < max0) {
               st.upgrading = true;
               const head = st.head;
-              this.worker!.postMessage({ type: 'build', cloth: this.cloth, id: a.id, seed: st.seed, archetype: st.arch ?? a.archetype, lod: 0, head: head ? { landmarks: head.meta.landmarks, neckMinY: head.meta.neckMinY, neckRing: head.meta.neckRing, face: head.meta.face, packed: stitched(head.meta) } : null, mhHairs: !head && NPC_MH_HAIR ? mhHairsLoaded() : [] });
+              this.worker!.postMessage({ type: 'build', cloth: this.cloth, id: a.id, seed: st.seed, dye: st.seed === this.personOf(st.want ?? -1)?.seed ? st.dye : null, archetype: st.arch ?? a.archetype, lod: 0, head: head ? { landmarks: head.meta.landmarks, neckMinY: head.meta.neckMinY, neckRing: head.meta.neckRing, face: head.meta.face, packed: stitched(head.meta) } : null, mhHairs: !head && NPC_MH_HAIR ? mhHairsLoaded() : [] });
             }
           }
           st.near.object.position.set(a.x, a.y + seatLift(a), a.z);
@@ -1046,7 +1070,7 @@ export class CrowdRenderer {
       const off = TD.clipOff[cD];
       const fp = cc.loop ? st.phase * cc.frames : Math.min(st.phase, 1) * (cc.frames - 1), f0 = Math.floor(fp) % cc.frames, f1 = cc.loop ? (f0 + 1) % cc.frames : Math.min(f0 + 1, cc.frames - 1);
       if (inBatch) {
-        if (this.batch!.push(T.shape!, a.x, ay, a.z, a.yaw + this.yawOff, TD.frameBase + off + f0, TD.frameBase + off + f1, fp - Math.floor(fp), st.dropped || withBag(c.name, !!T.bag) === 'tuck' ? 1 + EMPTY_HANDS : 1)) { mid++; if (a.umbrella && c.name.endsWith('_umb')) this.umbrellaOf(a, T, off + f0, off + f1, fp - Math.floor(fp)); if (this.shadowBatch && T.shadow !== undefined) this.shadowBatch.push(T.shadow, a.x, ay, a.z, a.yaw + this.yawOff, TD.frameBase + off + f0, TD.frameBase + off + f1, fp - Math.floor(fp), T.shadowScale!); } else { culled++; this.stats.overflow++; }
+        if (this.batch!.push(T.shape!, a.x, ay, a.z, a.yaw + this.yawOff, TD.frameBase + off + f0, TD.frameBase + off + f1, fp - Math.floor(fp), st.dropped || withBag(c.name, !!T.bag) === 'tuck' ? 1 + EMPTY_HANDS : 1, st.dyeU, st.dyeL)) { mid++; if (a.umbrella && c.name.endsWith('_umb')) this.umbrellaOf(a, T, off + f0, off + f1, fp - Math.floor(fp)); if (this.shadowBatch && T.shadow !== undefined) this.shadowBatch.push(T.shadow, a.x, ay, a.z, a.yaw + this.yawOff, TD.frameBase + off + f0, TD.frameBase + off + f1, fp - Math.floor(fp), T.shadowScale!); } else { culled++; this.stats.overflow++; }
         continue;
       }
       let lod = own ? T.baked! : TD.lods[isMid ? 0 : 1];
@@ -1063,6 +1087,11 @@ export class CrowdRenderer {
         const uni = T.kind === 'police' || !!T.outfit.uniform;
         const top = uni ? -1 : paletteIndex(h(1)), bot = uni ? -1 : paletteIndex(h(3), top), coat = uni ? -1 : paletteIndex(h(5), top);
         st.col = Float32Array.of(top, 0.82 + h(2) * 0.32, bot, 0.82 + h(4) * 0.3, coat, 0.82 + h(6) * 0.3, (h(7) - 0.5) * 0.25, 0, 1 + (h(9) - 0.5) * 0.05);
+        // a pool person keeps their own clothes, skin and height far away: with colours by chance a man in a navy suit came nearer and was in brown
+        if (this.poolIdx.has(T.index) && !uni && !OLD_FAR) {
+          const o = st.dye ? wearDye({ ...T.outfit }, st.dye) : T.outfit, c = (f?: { color: string }) => (f ? farCloth(linOf(f.color)) : null), tp = c(o.top.fabric)!, bt = c(o.bottom.fabric)!, ot = c((o.outer ?? o.top).fabric)!;
+          const tone = (q: Template) => Y(linOf(q.appearance.skin.tone)); st.col.set([tp[0], tp[1], bt[0], bt[1], ot[0], ot[1], Math.min(2.5, Math.max(0.25, tone(T) / Math.max(1e-3, tone(TD)))) - 1, 0, T.height / TD.height]);
+        }
         st.colTpl = T.index;
       }
       const o = i * 4, A0 = lod.attrs[0].array as Float32Array, A1 = lod.attrs[1].array as Float32Array, A2 = lod.attrs[2].array as Float32Array, A3 = lod.attrs[3].array as Float32Array, col = st.col;

@@ -37,7 +37,7 @@ test('the crowd bakes them: everybody can start, put the hands up and back away'
   const { lib } = await setup(), { bakeTemplate } = await import('../src/characters/crowd/bake'), { readContainer } = await import('../src/characters/format'); const b = fs.readFileSync('public/characters/body.bin');
   const rest = new Float32Array(((readContainer(b.buffer.slice(b.byteOffset, b.byteOffset + b.length) as ArrayBuffer).meta as { restJoints: number[][] }).restJoints).flat()); let frames = 0; const seen = new Set<string>();
   for (let i = 0; i < 12; i++) { const k = bakeTemplate(lib, rest, { stride: 1, swing: 1, bounce: 1, slump: 0.2, age: 28 + i * 3, heat: 0.6, formal: false, sex: i % 2 ? 'f' : 'm' } as never, 'general', { index: i, extra: 8 }); frames += k.frames / 12; for (const n of ['flinch', 'hands_up', 'walk_back', 'cower']) assert.ok(k.clips.some((x) => x.name === n), n); for (const x of k.clips) seen.add(x.name); }
-  for (const n of ['crouch', 'hold_face', 'dive', 'point', 'kneel', 'gawk']) assert.ok(seen.has(n), n); assert.ok(frames < 800, `${frames.toFixed(0)} frames a template, the atlas holds 800`);
+  for (const n of ['crouch', 'hold_face', 'dive', 'point', 'kneel', 'gawk']) assert.ok(seen.has(n), n); assert.ok(frames < 870, `${frames.toFixed(0)} frames a template, the atlas holds 870`);
 });
 test('nothing played on the upper body tips a standing person over: the trunk stays within 14 degrees of how they stand', async () => {
   const { lib, make } = await setup(), { JOINT_INDEX: JI } = await import('../src/characters/rig') as unknown as { JOINT_INDEX: Record<string, number> }, bad: string[] = []; void JI; void lib;
