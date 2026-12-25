@@ -106,9 +106,9 @@ POSE = [((-.046, .050, .0135), (.26, .05, 3.0)), ((.012, .056, .0215), (.30, -.1
 scn = bpy.context.scene; bpy.ops.rigidbody.world_add(); KS = 25.; scn.gravity = (0, 0, -9.81 * 8)   # tumbled 25 times larger: the solver can't hold centimetres
 chunks = []; hull = []
 def chunk(i):
-    w = rng.uniform([.0070, .0058, .0036], [.0138, .0104, .0082]); base = np.array([[a, b, c] for a in (-1, 1) for b in (-1, 1) for c in (-1, 1)], float) * w + rng.normal(0, .0026, (8, 3))
-    if rng.random() < .45: base[4:, 2] *= rng.uniform(.3, .7)
-    if rng.random() < .3: base = np.r_[base, [[0, 0, w[2] * 1.5]]]
+    w = rng.uniform([.0072, .0062, .0050], [.0122, .0096, .0078]); base = np.array([[a, b, c] for a in (-1, 1) for b in (-1, 1) for c in (-1, 1)], float) * w + rng.normal(0, .0011, (8, 3))
+    if rng.random() < .35: base[4:, 2] *= rng.uniform(.45, .8)          # cut from the potato's round side
+    if rng.random() < .3: base = np.r_[base, [[0, 0, w[2] * 1.25]]]
     base = base * KS; bm = bmesh.new(); [bm.verts.new(p) for p in base]; r = bmesh.ops.convex_hull(bm, input=bm.verts); bmesh.ops.delete(bm, geom=list({q for q in r['geom_interior'] + r['geom_unused'] if isinstance(q, bmesh.types.BMVert)}), context='VERTS'); me = bpy.data.meshes.new('c'); bm.to_mesh(me); bm.free(); o = bpy.data.objects.new('c', me); scn.collection.objects.link(o)
     a = rng.uniform(0, 6.28); q = rng.uniform(0, .020); o.location = tuple(KS * v for v in (.057 + q * math.cos(a), -.010 + 1.3 * q * math.sin(a), .035 + i * .019)); o.rotation_euler = rng.uniform(0, 6.28, 3); return o
 pl0 = plate(RESTAURANT, 48, .1232); set_co(pl0, co(pl0) * KS); bpy.context.view_layer.objects.active = pl0; bpy.ops.rigidbody.object_add(type='PASSIVE'); pl0.rigid_body.collision_shape = 'MESH'; pl0.rigid_body.friction = .9; pl0.rigid_body.use_margin = True; pl0.rigid_body.collision_margin = .004
@@ -123,7 +123,7 @@ for o, m in zip(chunks, mats): o.matrix_world = m
 bpy.data.objects.remove(pl0); bpy.data.objects.remove(wall); bpy.data.objects.remove(egg_block)
 keep = [o for o in chunks if math.hypot(o.matrix_world.translation.x, o.matrix_world.translation.y) < .100 and o.matrix_world.translation.z > 0 and o.matrix_world.translation.x > .012]; print('potato pieces', len(keep), [tuple(round(v, 3) for v in o.matrix_world.translation) for o in chunks[:4]])
 for o in keep:
-    o.data.transform(o.matrix_world); o.matrix_world.identity(); bv = o.modifiers.new('b', 'BEVEL'); bv.width = .0036; bv.segments = 4; bv.limit_method = 'NONE'; su = o.modifiers.new('s', 'SUBSURF'); su.levels = 2; su.subdivision_type = 'SIMPLE'; t = bpy.data.textures.new('t', 'CLOUDS'); t.noise_scale = .0105; dp = o.modifiers.new('d', 'DISPLACE'); dp.texture = t; dp.texture_coords = 'GLOBAL'; dp.strength = .0034; dp.mid_level = .55; sm = o.modifiers.new('m', 'SMOOTH'); sm.factor = .5; sm.iterations = 6
+    o.data.transform(o.matrix_world); o.matrix_world.identity(); rm = o.modifiers.new('r', 'REMESH'); rm.mode = 'VOXEL'; rm.voxel_size = .0008; sm = o.modifiers.new('m', 'SMOOTH'); sm.factor = .5; sm.iterations = 9; t = bpy.data.textures.new('t', 'CLOUDS'); t.noise_scale = .0060; dp = o.modifiers.new('d', 'DISPLACE'); dp.texture = t; dp.texture_coords = 'GLOBAL'; dp.strength = .0016; dp.mid_level = .5          # an even skin first: corners wear round without folding over
 def spuds():
     dg = bpy.context.evaluated_depsgraph_get(); bm = bmesh.new()
     for o in keep: me = bpy.data.meshes.new_from_object(o.evaluated_get(dg)); bm.from_mesh(me)
