@@ -7,6 +7,7 @@
  * --tex=<x,z;x,z>: texture memory (all that is alive on the card, compressed sizes) at first control and after a stay at each place;
  * --texmax=700: exit 1 when it is over that many MB anywhere.
  * --nodraw: no draw call reaches the software renderer: about what is left of the wait beside a graphics card, on this processor.
+ * --shaders: also <out>-shaders.json, every shader graph built and which of them end in the same text (shaderCount.js).
  * --menu=<s>: seconds at the menu before the click (0: the very moment it is ready).
  * --prof: also <out>.cpuprofile, the page's own work from the click on New game to first control (build with --minify false for names).
  * Writes every response with its size on the wire and the phase it arrived in, and the load marks.
@@ -41,6 +42,7 @@ try {
   // a graphics card stands in for by not drawing: network, scripts, shader building and uploads stay (WebGL only)
   if (process.argv.includes('--nodraw')) await page.addInitScript(() => { const P = WebGL2RenderingContext.prototype as unknown as Record<string, unknown>; for (const m of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'drawRangeElements']) P[m] = () => undefined; });
   if (TEX) await page.addInitScript({ path: path.join(import.meta.dirname, 'texCount.js') });
+  if (process.argv.includes('--shaders')) await page.addInitScript({ path: path.join(import.meta.dirname, 'shaderCount.js') });
   if (process.argv.includes('--late')) await page.addInitScript({ path: path.join(import.meta.dirname, 'lateProbe.js') });
   page.on('pageerror', (e) => errors.push('page: ' + String(e).slice(0, 300)));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text().slice(0, 300)); if (/^\[near street\]|warm-up hold hit/.test(m.text())) console.log(m.text().slice(0, 500)); });
@@ -71,6 +73,7 @@ try {
   const sum: Record<string, number> = {}; for (const r of rows) sum[r.phase] = (sum[r.phase] ?? 0) + r.wire;
   console.log(JSON.stringify({ quality: Q, backend, mbit: MBIT, menuS: +((at('ui:title') - origin) / 1000).toFixed(1), titleS: +((at('title-ready') - origin) / 1000).toFixed(1), clickToPlayS: +((at('playable') - at('new-game')) / 1000).toFixed(1), MB: Object.fromEntries(Object.entries(sum).map(([k, v]) => [k, +(v / 1e6).toFixed(1)])), waitedMB: +(rows.filter((r) => r.phase !== 'after' && !r.behind).reduce((s, r) => s + r.wire, 0) / 1e6).toFixed(1), firstControlMB: +(rows.filter((r) => r.phase !== 'after').reduce((s, r) => s + r.wire, 0) / 1e6).toFixed(1), requests: rows.length, notFound: rows.filter((r) => r.status === 404).length, errors: errors.length }));
   for (const [k] of marks) if (/^near-street/.test(k)) console.log(k.slice(0, 400));
+  if (process.argv.includes('--shaders')) fs.writeFileSync(OUT.replace(/\.json$/, '-shaders.json'), JSON.stringify(await page.evaluate(() => (window as any).__shaders)));
   if (process.argv.includes('--late')) fs.writeFileSync(OUT.replace(/\.json$/, '-late.json'), JSON.stringify(await page.evaluate(() => { const L = (window as any).__late; return { ...L, meshes: [...L.meshes.values()] }; })));
   console.log('phases', JSON.stringify(await page.evaluate(() => (window as any).__phases)));
   const waited = rows.filter((r) => r.phase !== 'after' && !r.behind).reduce((s, r) => s + r.wire, 0) / 1e6, max = arg('max', '0') === 'auto' ? { low: 22 }[Q] ?? 30 : +arg('max', '0');
