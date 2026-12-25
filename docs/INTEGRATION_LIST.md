@@ -57,7 +57,7 @@ Seen since the push, all with ?look=hdr&gi=1: Low at noon, 19:15, in rain and at
 WebGPU High here, Low and High at oversight. The film look is still the default; the switch to HDR and baked light is its own commit, coming next.
 Known: cars look as if they hover by day; the look critic's shadow fix comes later.
 
-## Savings, camera, HDR default, shadows (12-25; NOT PASSED YET: rain, night, WebGPU and timing are still to come)
+## Savings, camera, HDR default, shadows (12-25, 7e2461348; PASSED: WebGPU Low, High and Ultra at oversight, WebGPU High, WebGL2 High and Low here, rain and night on High; timing to come)
 
 - 15X's shared values and still tables: about 10% less main thread on Low, 4 to 6% on High (15X's numbers); ?stilltables=0 for before.
 - Playtest's camera 0c122ce62: no pillar in the player's first view. Engine is agreeing one version with missions; that one replaces it.
@@ -67,6 +67,13 @@ Known: cars look as if they hover by day; the look critic's shadow fix comes lat
 
 Tests: 1865 unit, 405 gameplay, 0 failures. New Game on High (WebGL2) without any look parameter: passes, all fronts in, first view clear.
 RULES from here on: a value set once a frame is frameUniform(), not uniform(); an instanced buffer that is written sets needsUpdate, or it stands still.
+
+## The Fifth step (12-25, 13:50 UTC; passed here on WebGL2 Low and High and WebGPU High; oversight's three WebGPU levels and timing to come)
+
+Fifth and Madison from W 27th to 35th with the Empire State and the department store (exteriors 6, 271dc10c7), its light far version and its floodlights by the calendar (dark
+until dusk on July 3, 1974); plants 225538de; the checkerboard on sidewalks from above gone (47ad59f35); loading 9066f6653, 5619da0ed, 88510b90c, cc18d7684.
+Fix: on Low a set of fronts above 4 MB was never reported complete, and New Game came up without a single modelled front (buildBudget.hold). tools/integration/play.ts now fails when a front
+near the player is missing. Tests: 2116 unit, 405 gameplay, 0 failures. Shop windows: ten each on Fifth and at Madison Square, no sky through any shop.
 
 ## Low against 9.4, step by step (timing chat, software renderer, walk route; goal: within 5%)
 
@@ -85,16 +92,15 @@ loading's patch is in.
 |---|---|---|---|
 | on Low the dark plate that closes a shop bay stops 10 to 20 cm above a sloping sidewalk | Broadway near W 29th, camera [-167, 1.7, -470] to [-182, 5, -512]; shots/integration/light/low_window_gap.jpg | exteriors 3 | told 12-25 |
 | on Low a headlight pool ends at a hard straight edge on one side | Fifth at Madison Square, 21:50, camera [-16, 1.25, 12] to [-18.5, 0.6, -40]; shots/integration/light/low_headlight_edge.jpg | vehicles | told 12-25 |
-| the newsstand on Broadway is nearly black at noon with the baked light (counter 3, 6, 5 of 255 against 48, 65, 57 with ?gi=0) | -233, -646.5, 12:30, High | look critic: the curve for the darkest values | being tested 12-25 |
-| WebGPU Ultra is black near modelled shop fronts (shop glass built for one target, used with two) | shops, bway29, flatiron | engine | fix in the making 12-25 |
+| WebGPU Ultra is black near modelled shop fronts (shop glass built for one target, used with two) | shops, bway29, flatiron | engine | not seen in New Game on 7e2461348 (passes at oversight); at the three spots still open |
 | seated guests in the diner look too small | the diner | crowd | in the making 12-25; no pictures with seated people until then |
 | black teeth along the bottom of cab windshields: dashboard and glass cut into each other | Fifth at Madison Square, 19:15, High; shots/integration/light/cab_windshield.jpg | vehicles | told 12-25 |
 | leaves turn milky white in rain, High and Low | Madison Square; shots/integration/light/rain_leaves.jpg | vegetation | told 12-25 |
 
 ## Next steps, in order (oversight, 12-25)
 
-1. (in, passed but for timing) Light step. 2. (in, not passed yet) Savings, camera, HDR default, shadows.
-3. Fifth, the Empire State, the park's plants, loading's savings, and the fix for fronts that never came in on Low.
+1. (in, passed but for timing) Light step. 2. (in, passed but for timing) Savings, camera, HDR default, shadows.
+3. (in) Fifth, the Empire State, the park's plants, loading's savings, and the fix for fronts that never came in on Low.
 4. Engine 9.4.6's houses (cccf36c3f), joined with streets' curbs by tools/integration/mergeTiles.py.
 5. Streets with weather's ground, one joint commit to come.
 6. KIT 1.4 (09d4c6fc6, 64cd87d93) with Tenderloin 3572c938e and plants dd2ce2bc.
