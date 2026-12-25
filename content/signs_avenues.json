@@ -1,0 +1,671 @@
+{
+ "_note": "Built by narrative/tools/build_avenues.py; edit there. One shop for each address whose trade the research knows. All names invented. `sure`: firm = proven for 1974, likely, later = the trade is known from the 1980s only. `sign` goes over the shop, `small` on glass or awning; a `small` in lower case describes the look and isn't lettered. Where a story place already stands, the story place wins.",
+ "shops": [
+  {
+   "id": "shopsign.second_helping_thrift",
+   "street": "8th Ave",
+   "address": "208-210",
+   "trade": "thrift store",
+   "sure": "later",
+   "sign": "SECOND HELPING THRIFT",
+   "small": "SOMEBODY LOVED THIS ONCE"
+  },
+  {
+   "id": "shopsign.out_by_five_cleaners",
+   "street": "8th Ave",
+   "address": "244",
+   "trade": "dry cleaner",
+   "sure": "later",
+   "sign": "OUT BY FIVE CLEANERS",
+   "small": "IN BY NINE, NO PROMISES BY TEN"
+  },
+  {
+   "id": "shopsign.lindemuth_drugs",
+   "street": "8th Ave",
+   "address": "246-248",
+   "trade": "drugstore and candy",
+   "sure": "later",
+   "sign": "LINDEMUTH DRUGS",
+   "small": "PRESCRIPTIONS · CANDY · IN THAT ORDER"
+  },
+  {
+   "id": "shopsign.old_guilder_savings",
+   "street": "8th Ave",
+   "address": "280-284",
+   "trade": "bank",
+   "sure": "later",
+   "sign": "OLD GUILDER SAVINGS",
+   "small": "A DIME FOR EVERY DOLLAR. EVENTUALLY"
+  },
+  {
+   "id": "shopsign.hinge_ladder",
+   "street": "8th Ave",
+   "address": "286",
+   "trade": "hardware",
+   "sure": "later",
+   "sign": "HINGE & LADDER",
+   "small": "PAINT · KEYS · ROPE"
+  },
+  {
+   "id": "shopsign.nine_lanterns",
+   "street": "8th Ave",
+   "address": "288",
+   "trade": "Chinese restaurant",
+   "sure": "later",
+   "sign": "NINE LANTERNS",
+   "small": "LUNCH $1.35 · SOUP COMES WITH"
+  },
+  {
+   "id": "shopsign.permanent_crease",
+   "street": "8th Ave",
+   "address": "292",
+   "trade": "dry cleaner",
+   "sure": "later",
+   "sign": "PERMANENT CREASE",
+   "small": "PANTS WHILE YOU HIDE"
+  },
+  {
+   "id": "shopsign.corner_of_the_pie",
+   "street": "8th Ave",
+   "address": "304",
+   "trade": "pizza",
+   "sure": "later",
+   "sign": "CORNER OF THE PIE",
+   "small": "SLICE 35¢ · FOLD IT YOURSELF"
+  },
+  {
+   "id": "shopsign.katzenbach_rose_drugs",
+   "street": "8th Ave",
+   "address": "318",
+   "trade": "drugstore",
+   "sure": "later",
+   "sign": "KATZENBACH-ROSE DRUGS",
+   "small": "WE DELIVER. WE DON'T DISCUSS"
+  },
+  {
+   "id": "shopsign.heel_of_the_loaf",
+   "street": "8th Ave",
+   "address": "374",
+   "trade": "delicatessen and grocery",
+   "sure": "later",
+   "sign": "HEEL OF THE LOAF",
+   "small": "COLD CUTS · BEER · MILK"
+  },
+  {
+   "id": "shopsign.two_crates_fruit",
+   "street": "8th Ave",
+   "address": "383-385",
+   "trade": "grocery and fruit",
+   "sure": "later",
+   "sign": "TWO CRATES FRUIT",
+   "small": "PLEASE SQUEEZE SOMETHING ELSE"
+  },
+  {
+   "id": "shopsign.the_blue_plate_special",
+   "street": "8th Ave",
+   "address": "387",
+   "trade": "restaurant",
+   "sure": "later",
+   "sign": "THE BLUE PLATE SPECIAL",
+   "small": "IT'S A WHITE PLATE. IT'S STILL SPECIAL"
+  },
+  {
+   "id": "shopsign.bodega_mi_primo",
+   "street": "8th Ave",
+   "address": "390",
+   "trade": "bodega",
+   "sure": "later",
+   "sign": "BODEGA MI PRIMO",
+   "small": "CAFE · CERVEZA · VELAS"
+  },
+  {
+   "id": "shopsign.hotel_orley",
+   "street": "8th Ave",
+   "address": "403",
+   "trade": "small hotel",
+   "sure": "likely",
+   "sign": "HOTEL ORLEY",
+   "small": "ROOMS · DAY · WEEK · A WHILE"
+  },
+  {
+   "id": "shopsign.dunlearys_corner",
+   "street": "8th Ave",
+   "address": "402",
+   "trade": "bar and restaurant",
+   "sure": "likely",
+   "sign": "DUNLEARY'S CORNER",
+   "small": "STEAKS · CHOPS · OPINIONS"
+  },
+  {
+   "id": "shopsign.the_carved_roast",
+   "street": "8th Ave",
+   "address": "410",
+   "trade": "bar with a steam table",
+   "sure": "later",
+   "sign": "THE CARVED ROAST",
+   "small": "HOT BEEF ON ROLL $1.10"
+  },
+  {
+   "id": "shopsign.mrs_anastos",
+   "street": "8th Ave",
+   "address": "412",
+   "trade": "restaurant",
+   "sure": "later",
+   "sign": "MRS. ANASTOS",
+   "small": "SHE COOKS. YOU EAT. NO MENU"
+  },
+  {
+   "id": "shopsign.finbar_tullys",
+   "street": "8th Ave",
+   "address": "414",
+   "trade": "Irish bar",
+   "sure": "later",
+   "sign": "FINBAR TULLY'S",
+   "small": "SINCE WHENEVER"
+  },
+  {
+   "id": "shopsign.flat_top_burger",
+   "street": "8th Ave",
+   "address": "490-492",
+   "trade": "hamburgers",
+   "sure": "later",
+   "sign": "FLAT TOP BURGER",
+   "small": "35¢ · TWO FOR 65¢ · DO THE SUM"
+  },
+  {
+   "id": "shopsign.ash_rye",
+   "street": "8th Ave",
+   "address": "521",
+   "trade": "cigar stand and delicatessen",
+   "sure": "later",
+   "sign": "ASH & RYE",
+   "small": "CIGARS LEFT · SANDWICHES RIGHT"
+  },
+  {
+   "id": "shopsign.triple_cheese_charlie",
+   "street": "8th Ave",
+   "address": "557",
+   "trade": "pizza and coffee",
+   "sure": "later",
+   "sign": "TRIPLE CHEESE CHARLIE",
+   "small": "COFFEE 20¢ · SLICE 40¢"
+  },
+  {
+   "id": "shopsign.the_late_connection",
+   "street": "8th Ave",
+   "address": "610",
+   "trade": "bar",
+   "sure": "later",
+   "sign": "THE LATE CONNECTION",
+   "small": "YOUR BUS LEFT. SIT DOWN"
+  },
+  {
+   "id": "shopsign.all_sizes_almost",
+   "street": "8th Ave",
+   "address": "611",
+   "trade": "clothes and beauty aids",
+   "sure": "later",
+   "sign": "ALL SIZES ALMOST",
+   "small": "MEN'S WEAR · HAIR TONIC"
+  },
+  {
+   "id": "shopsign.leaving_town_clothes",
+   "street": "8th Ave",
+   "address": "630-634",
+   "trade": "clothes shops",
+   "sure": "later",
+   "sign": "LEAVING TOWN CLOTHES",
+   "small": "SHIRTS · BAGS · FAST ALTERATIONS"
+  },
+  {
+   "id": "shopsign.paper_flounder",
+   "street": "8th Ave",
+   "address": "671-677",
+   "trade": "grocery, stationery, fish",
+   "sure": "later",
+   "sign": "PAPER & FLOUNDER",
+   "small": "TWO SHOPS. ONE RENT"
+  },
+  {
+   "id": "shopsign.room_for_one_more",
+   "street": "8th Ave",
+   "address": "691",
+   "trade": "adult entertainment",
+   "sure": "later",
+   "sign": "ROOM FOR ONE MORE",
+   "small": "25¢ · ADULTS ONLY · MIND THE STEP"
+  },
+  {
+   "id": "shopsign.out_of_focus_camera",
+   "street": "8th Ave",
+   "address": "699",
+   "trade": "cameras",
+   "sure": "later",
+   "sign": "OUT OF FOCUS CAMERA",
+   "small": "BOUGHT · SOLD · NO QUESTIONS DEVELOPED"
+  },
+  {
+   "id": "shopsign.the_wraparound",
+   "street": "8th Ave",
+   "address": "701",
+   "trade": "corner bar and restaurant",
+   "sure": "firm",
+   "sign": "THE WRAPAROUND",
+   "small": "red and green neon round the corner"
+  },
+  {
+   "id": "shopsign.pipe_pepperoni",
+   "street": "8th Ave",
+   "address": "709-715",
+   "trade": "pizza and hardware",
+   "sure": "later",
+   "sign": "PIPE & PEPPERONI",
+   "small": "WE KEEP THEM APART"
+  },
+  {
+   "id": "shopsign.matinee_deli",
+   "street": "8th Ave",
+   "address": "727",
+   "trade": "delicatessen and discount",
+   "sure": "later",
+   "sign": "MATINEE DELI",
+   "small": "SANDWICHES IN ONE ACT"
+  },
+  {
+   "id": "shopsign.the_fly_loft",
+   "street": "8th Ave",
+   "address": "46th St NE corner",
+   "trade": "stagehands' bar and grill",
+   "sure": "firm",
+   "sign": "THE FLY LOFT",
+   "small": "BURGERS AFTER THE CURTAIN"
+  },
+  {
+   "id": "shopsign.the_end_of_the_line",
+   "street": "8th Ave",
+   "address": "41st St NE corner",
+   "trade": "rough corner bar",
+   "sure": "firm",
+   "sign": "THE END OF THE LINE",
+   "small": "OPEN AT 8 A.M. SO ARE THEY"
+  },
+  {
+   "id": "shopsign.first_coat_paint",
+   "street": "9th Ave",
+   "address": "191",
+   "trade": "paint and hardware",
+   "sure": "later",
+   "sign": "FIRST COAT PAINT",
+   "small": "SECOND COAT EXTRA"
+  },
+  {
+   "id": "shopsign.tomato_brothers",
+   "street": "9th Ave",
+   "address": "235",
+   "trade": "pizza",
+   "sure": "later",
+   "sign": "TOMATO BROTHERS",
+   "small": "THREE BROTHERS, ONE OVEN"
+  },
+  {
+   "id": "shopsign.the_soft_shoulder",
+   "street": "9th Ave",
+   "address": "332",
+   "trade": "neighborhood bar",
+   "sure": "firm",
+   "sign": "THE SOFT SHOULDER",
+   "small": "TRUCKERS PARK ON 29TH"
+  },
+  {
+   "id": "shopsign.quiet_again_mufflers",
+   "street": "9th Ave",
+   "address": "352-358",
+   "trade": "tires and mufflers",
+   "sure": "later",
+   "sign": "QUIET AGAIN MUFFLERS",
+   "small": "YOU'LL HEAR THE DIFFERENCE. YOU WON'T"
+  },
+  {
+   "id": "shopsign.three_penny_nail",
+   "street": "9th Ave",
+   "address": "419",
+   "trade": "hardware and paint",
+   "sure": "later",
+   "sign": "THREE PENNY NAIL",
+   "small": "SOLD LOOSE, LIKE THE ADVICE"
+  },
+  {
+   "id": "shopsign.spotless_reputation",
+   "street": "9th Ave",
+   "address": "464",
+   "trade": "dry cleaner",
+   "sure": "later",
+   "sign": "SPOTLESS REPUTATION",
+   "small": "SHIRTS 30¢ ON HANGERS"
+  },
+  {
+   "id": "shopsign.kinsellas_last_stop",
+   "street": "9th Ave",
+   "address": "472",
+   "trade": "bar",
+   "sure": "later",
+   "sign": "KINSELLA'S LAST STOP",
+   "small": "THE TUNNEL CAN WAIT"
+  },
+  {
+   "id": "shopsign.cork_consequence",
+   "street": "9th Ave",
+   "address": "474",
+   "trade": "wine and liquor",
+   "sure": "later",
+   "sign": "CORK & CONSEQUENCE",
+   "small": "WINES FOR THE TABLE · RYE FOR THE COOK"
+  },
+  {
+   "id": "shopsign.forno_santorella",
+   "street": "9th Ave",
+   "address": "476",
+   "trade": "Italian bakery",
+   "sure": "likely",
+   "sign": "FORNO SANTORELLA",
+   "small": "BREAD AT 5 · GONE AT 11"
+  },
+  {
+   "id": "shopsign.thin_sliced_deli",
+   "street": "9th Ave",
+   "address": "478",
+   "trade": "delicatessen",
+   "sure": "later",
+   "sign": "THIN SLICED DELI",
+   "small": "HAM SO THIN IT HAS ONE SIDE"
+  },
+  {
+   "id": "shopsign.latticini_marzolina",
+   "street": "9th Ave",
+   "address": "484",
+   "trade": "Italian fresh cheese",
+   "sure": "firm",
+   "sign": "LATTICINI MARZOLINA",
+   "small": "MOZZARELLA MADE WHILE YOU TALK"
+  },
+  {
+   "id": "shopsign.four_winds_coffee_tea",
+   "street": "9th Ave",
+   "address": "486",
+   "trade": "coffee and tea merchant",
+   "sure": "likely",
+   "sign": "FOUR WINDS COFFEE & TEA",
+   "small": "ROASTED TODAY · SMELL IS FREE"
+  },
+  {
+   "id": "shopsign.salumeria_bonacorte",
+   "street": "9th Ave",
+   "address": "488",
+   "trade": "Italian grocery, hero sandwiches",
+   "sure": "firm",
+   "sign": "SALUMERIA BONACORTE",
+   "small": "HEROS BY THE FOOT · BRING A FRIEND"
+  },
+  {
+   "id": "shopsign.tre_salsicce_pork_store",
+   "street": "9th Ave",
+   "address": "500",
+   "trade": "pork butcher",
+   "sure": "firm",
+   "sign": "TRE SALSICCE PORK STORE",
+   "small": "SWEET · HOT · DON'T ASK FOR MILD"
+  },
+  {
+   "id": "shopsign.ninth_avenue_jungle",
+   "street": "9th Ave",
+   "address": "502-504",
+   "trade": "plant nursery",
+   "sure": "later",
+   "sign": "NINTH AVENUE JUNGLE",
+   "small": "FERNS · FIGS · GOOD LUCK"
+  },
+  {
+   "id": "shopsign.hook_cleaver",
+   "street": "9th Ave",
+   "address": "515",
+   "trade": "butcher",
+   "sure": "later",
+   "sign": "HOOK & CLEAVER",
+   "small": "WE KNOW YOUR SUNDAY"
+  },
+  {
+   "id": "shopsign.pots_without_lids",
+   "street": "9th Ave",
+   "address": "518",
+   "trade": "housewares",
+   "sure": "later",
+   "sign": "POTS WITHOUT LIDS",
+   "small": "LIDS ACROSS THE AISLE"
+  },
+  {
+   "id": "shopsign.poppy_crumb",
+   "street": "9th Ave",
+   "address": "522",
+   "trade": "bakery",
+   "sure": "firm",
+   "sign": "POPPY & CRUMB",
+   "small": "ROLLS · RYE · DAY-OLD HALF PRICE"
+  },
+  {
+   "id": "shopsign.pepper_alley_produce",
+   "street": "9th Ave",
+   "address": "523",
+   "trade": "fruit and vegetables",
+   "sure": "firm",
+   "sign": "PEPPER ALLEY PRODUCE",
+   "small": "RIPE TODAY. TODAY ONLY"
+  },
+  {
+   "id": "shopsign.dry_beans_sons",
+   "street": "9th Ave",
+   "address": "524",
+   "trade": "grocery",
+   "sure": "later",
+   "sign": "DRY BEANS & SONS",
+   "small": "LENTILS · RICE · FLOUR FROM THE SACK"
+  },
+  {
+   "id": "shopsign.the_cold_scale",
+   "street": "9th Ave",
+   "address": "527",
+   "trade": "fish market",
+   "sure": "firm",
+   "sign": "THE COLD SCALE",
+   "small": "IF IT SMELLS, IT'S THE STREET"
+  },
+  {
+   "id": "shopsign.six_cold_ones",
+   "street": "9th Ave",
+   "address": "528",
+   "trade": "grocery with beer",
+   "sure": "later",
+   "sign": "SIX COLD ONES",
+   "small": "ALSO BREAD"
+  },
+  {
+   "id": "shopsign.thalassinos_nephew",
+   "street": "9th Ave",
+   "address": "529",
+   "trade": "Greek grocery and butcher",
+   "sure": "firm",
+   "sign": "THALASSINOS & NEPHEW",
+   "small": "FETA IN THE BARREL · LAMB ON THE HOOK"
+  },
+  {
+   "id": "shopsign.plum_corner",
+   "street": "9th Ave",
+   "address": "531",
+   "trade": "fruit store",
+   "sure": "firm",
+   "sign": "PLUM CORNER",
+   "small": "THREE FOR A QUARTER, MIXED"
+  },
+  {
+   "id": "shopsign.tindahan_ni_aling_nena",
+   "street": "9th Ave",
+   "address": "532",
+   "trade": "Philippine grocery",
+   "sure": "later",
+   "sign": "TINDAHAN NI ALING NENA",
+   "small": "RICE · DRIED FISH · CALAMANSI WHEN WE CAN"
+  },
+  {
+   "id": "shopsign.long_knife_meats",
+   "street": "9th Ave",
+   "address": "533",
+   "trade": "butcher, Filipino trade",
+   "sure": "firm",
+   "sign": "LONG KNIFE MEATS",
+   "small": "PORK CUT THE WAY YOUR MOTHER SAID"
+  },
+  {
+   "id": "shopsign.jade_cruller",
+   "street": "9th Ave",
+   "address": "538-542",
+   "trade": "Chinese restaurant, donuts",
+   "sure": "later",
+   "sign": "JADE CRULLER",
+   "small": "CHOW MEIN & DONUTS. IT WORKS"
+  },
+  {
+   "id": "shopsign.tidewater_ninth",
+   "street": "9th Ave",
+   "address": "541",
+   "trade": "fish market",
+   "sure": "firm",
+   "sign": "TIDEWATER NINTH",
+   "small": "PORGIES · SQUID · EELS FRIDAYS"
+  },
+  {
+   "id": "shopsign.the_long_stand",
+   "street": "9th Ave",
+   "address": "541-547",
+   "trade": "outdoor fruit stand",
+   "sure": "firm",
+   "sign": "THE LONG STAND",
+   "small": "twenty feet of crates under a striped awning"
+  },
+  {
+   "id": "shopsign.block_tackley_meats",
+   "street": "9th Ave",
+   "address": "543",
+   "trade": "butcher",
+   "sure": "firm",
+   "sign": "BLOCK & TACKLEY MEATS",
+   "small": "SOUP BONES 10¢ · FOR SOUP"
+  },
+  {
+   "id": "shopsign.panetteria_albadoro",
+   "street": "9th Ave",
+   "address": "545",
+   "trade": "Italian bakery",
+   "sure": "firm",
+   "sign": "PANETTERIA ALBADORO",
+   "small": "SFOGLIATELLE SATURDAYS · LINE FORMS LEFT"
+  },
+  {
+   "id": "shopsign.just_fruit",
+   "street": "9th Ave",
+   "address": "547",
+   "trade": "plain fruit market",
+   "sure": "firm",
+   "sign": "JUST FRUIT",
+   "small": "NO SIGNS. NO SONG. JUST FRUIT"
+  },
+  {
+   "id": "shopsign.the_second_slice",
+   "street": "9th Ave",
+   "address": "594",
+   "trade": "pizza",
+   "sure": "later",
+   "sign": "THE SECOND SLICE",
+   "small": "NOBODY STOPS AT ONE"
+  },
+  {
+   "id": "shopsign.stagehands_deli",
+   "street": "9th Ave",
+   "address": "596",
+   "trade": "delicatessen",
+   "sure": "later",
+   "sign": "STAGEHANDS' DELI",
+   "small": "SOUP BEFORE EIGHT"
+  },
+  {
+   "id": "shopsign.spring_back_sofas",
+   "street": "9th Ave",
+   "address": "614-616",
+   "trade": "furniture",
+   "sure": "later",
+   "sign": "SPRING BACK SOFAS",
+   "small": "SPRINGS TESTED BY COUSINS"
+  },
+  {
+   "id": "shopsign.pins_powder",
+   "street": "9th Ave",
+   "address": "619",
+   "trade": "health and beauty aids",
+   "sure": "later",
+   "sign": "PINS & POWDER",
+   "small": "EVERYTHING FOR THE FACE YOU HAVE"
+  },
+  {
+   "id": "shopsign.filo_father",
+   "street": "9th Ave",
+   "address": "629",
+   "trade": "Greek pastry",
+   "sure": "likely",
+   "sign": "FILO & FATHER",
+   "small": "SHEETS PULLED BY HAND SINCE 6 A.M."
+  },
+  {
+   "id": "shopsign.oven_on_ninth",
+   "street": "9th Ave",
+   "address": "644",
+   "trade": "pizza",
+   "sure": "later",
+   "sign": "OVEN ON NINTH",
+   "small": "WHOLE PIES $2.25"
+  },
+  {
+   "id": "shopsign.better_late_heels",
+   "street": "9th Ave",
+   "address": "646",
+   "trade": "shoe repair",
+   "sure": "later",
+   "sign": "BETTER LATE HEELS",
+   "small": "HEELS WHILE YOU STAND ON ONE LEG"
+  },
+  {
+   "id": "shopsign.the_right_wrench",
+   "street": "9th Ave",
+   "address": "647",
+   "trade": "hardware",
+   "sure": "later",
+   "sign": "THE RIGHT WRENCH",
+   "small": "WRONG ONES ON THE LEFT"
+  },
+  {
+   "id": "shopsign.hanger_nine",
+   "street": "9th Ave",
+   "address": "659",
+   "trade": "dry cleaner",
+   "sure": "later",
+   "sign": "HANGER NINE",
+   "small": "COSTUMES · UNIFORMS · REGRETS"
+  },
+  {
+   "id": "shopsign.hound_barrel",
+   "street": "9th Ave",
+   "address": "44th-45th St",
+   "trade": "neighborhood bar and grill",
+   "sure": "firm",
+   "sign": "HOUND & BARREL",
+   "small": "EVERY BEER COMES WITH A FRIEND"
+  }
+ ]
+}

@@ -45,6 +45,13 @@ W = '''
 318-320 W 39th St|west wall|FINE DOT PHOTO ENGRAVING;TREFOLIO PAPER & CARD;BOOMERANG PRESS;SPIEGELSCHRIFT BROTHERS
 263-267 W 40th St|the handsomest sign in the district|UPRIGHT PADS & SHAPES
 112 W 24th St||LEAFWORTH PAPER COMPANY/FINE PRINTING PAPER/KLONDIKE 5-0112;ALPHONSE/OF MADISON AVENUE/COATS AND ONLY COATS;STEAMER & TRUNKETT INC./MFRS. OF MEN'S LUGGAGE
+146-150 W 34th St|side wall facing east, seen from W 33rd; script over capitals|STRAPPE & CLASPE/THE LARGEST HANDBAG/SELECTION WE KNOW OF
+156-160 W 34th St|both side walls|ARCTIC CIRCLE FURS/FURRIERS FOR/THREE GENERATIONS
+250 W 26th St|old express building|STAGE & STRONGBOX CO.
+311 W 34th St|dark capitals|WEST SIDE BALLROOMS/BANQUETS · MEETINGS/CONVENTIONS · DANCES
+403 Eighth Ave|gold capitals under the cornice, both fronts|HOTEL ORLEY
+405-407 Eighth Ave|dark capitals across the top of the white front|D'AMBROSETTI
+315-321 W 39th St|white on tan brick; the same at 346-354 W 40th St|PARK SURE
 322-326 Eighth Ave|side wall facing north|KEYSTONE & SWAP BANK/8TH AVENUE AT 26TH STREET
 '''
 walls, err = [], []
