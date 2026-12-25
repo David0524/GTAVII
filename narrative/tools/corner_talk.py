@@ -100,13 +100,13 @@ T = [("Chelsea", [
 ]
 SRC = {
  "tax": ("New York City's sales tax went from 3 to 4 percent on July 1, 1974, a Monday, and was promised as temporary.", "tax.ny.gov; Gotham Gazette", "good"),
- "rent": ("From July 1971 to June 30, 1974, a flat left controlled rent when its tenant moved out; a state law of 1974 ended that.", "Wikipedia on vacancy decontrol and the Emergency Tenant Protection Act", "fair; the talk leaves out the details"),
+ "rent": ("A flat vacated after June 30, 1971 left rent control, and the owner could set a market rent. The Emergency Tenant Protection Act of 1974 (Laws of 1974, chapter 576) put such flats back under regulation.", "NYC Rent Guidelines Board, history of the board, https://rentguidelinesboard.cityofnewyork.us/wp-content/uploads/2020/01/historyoftheboard.pdf", "good on the change and the year; the day it took effect is not in that text, so nobody names one, and the talk plays all July"),
  "freeze": ("In 1974 the mayor froze city hiring, and the payroll still grew.", "found in a search for this list", "fair; he isn't named"),
  "court": ("On July 24, 1974 the Supreme Court ruled 8 to 0 that the President must hand over the tapes. Three of the eight were his own choices.", "Supreme Court, United States v. Nixon; the three from general knowledge", "good"),
  "tapes": ("On August 5, 1974 the White House gave out transcripts showing he had known since June 1972.", "public record", "good"),
  "speech": ("He announced his resignation on August 8, 1974 at 9:01 p.m., in about 16 minutes, effective at noon the next day.", "public record", "good"),
  "rain": ("2.86 inches of rain fell on August 17, 1974, the record for that date.", "extremeweatherwatch", "good"),
- "mets": ("July 4: one won, one lost, against Philadelphia. July 26 to 30: five wins running. August 8: lost 3 to 4 at Pittsburgh. August 12 to 14: three straight from Los Angeles.", "statscrew, 1974 game results", "good"),
+ "mets": ("July 4: one won, one lost, against Philadelphia. July 26 to 30: five wins running. August 8: lost 3 to 4 at Pittsburgh, a night game that began at 7:35 and was lost in the ninth, so it could be on during the 9:01 speech. August 12 to 14: three straight from Los Angeles.", "statscrew, 1974 game results; for August 8 also https://www.baseball-reference.com/boxes/PIT/PIT197408080.shtml, seen in a search", "good"),
  "lions": ("The library's lions: Patience on the south side, Fortitude on the north. Facing the steps, Patience is on the left.", "general knowledge, not looked up for this list", "good"),
 }
 KNOW = re.compile(r"\b(someday|some day|one day|won't last|be gone|goodbye|remember this|years from now|these days)\b", re.I)

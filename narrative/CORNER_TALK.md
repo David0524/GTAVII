@@ -28,7 +28,7 @@
 - And now?
 - Now there's a law. He's very hurt.
 
-Fact: From July 1971 to June 30, 1974, a flat left controlled rent when its tenant moved out; a state law of 1974 ended that. Source: Wikipedia on vacancy decontrol and the Emergency Tenant Protection Act. How sure: fair; the talk leaves out the details.
+Fact: A flat vacated after June 30, 1971 left rent control, and the owner could set a market rent. The Emergency Tenant Protection Act of 1974 (Laws of 1974, chapter 576) put such flats back under regulation. Source: NYC Rent Guidelines Board, history of the board, https://rentguidelinesboard.cityofnewyork.us/wp-content/uploads/2020/01/historyoftheboard.pdf. How sure: good on the change and the year; the day it took effect is not in that text, so nobody names one, and the talk plays all July.
 
 ### W 23rd St & 8th Ave, 10:00 to 15:00, weekday
 
@@ -87,7 +87,7 @@ Fact: New York City's sales tax went from 3 to 4 percent on July 1, 1974, a Mond
 - Don't say it out loud!
 - I told the cat. The cat got nervous.
 
-Fact: July 4: one won, one lost, against Philadelphia. July 26 to 30: five wins running. August 8: lost 3 to 4 at Pittsburgh. August 12 to 14: three straight from Los Angeles. Source: statscrew, 1974 game results. How sure: good.
+Fact: July 4: one won, one lost, against Philadelphia. July 26 to 30: five wins running. August 8: lost 3 to 4 at Pittsburgh, a night game that began at 7:35 and was lost in the ninth, so it could be on during the 9:01 speech. August 12 to 14: three straight from Los Angeles. Source: statscrew, 1974 game results; for August 8 also https://www.baseball-reference.com/boxes/PIT/PIT197408080.shtml, seen in a search. How sure: good.
 
 ## Flowers and furs
 
@@ -189,7 +189,7 @@ Fact: On August 5, 1974 the White House gave out transcripts showing he had know
 
 Fact: He announced his resignation on August 8, 1974 at 9:01 p.m., in about 16 minutes, effective at noon the next day. Source: public record. How sure: good.
 
-Fact: July 4: one won, one lost, against Philadelphia. July 26 to 30: five wins running. August 8: lost 3 to 4 at Pittsburgh. August 12 to 14: three straight from Los Angeles. Source: statscrew, 1974 game results. How sure: good.
+Fact: July 4: one won, one lost, against Philadelphia. July 26 to 30: five wins running. August 8: lost 3 to 4 at Pittsburgh, a night game that began at 7:35 and was lost in the ninth, so it could be on during the 9:01 speech. August 12 to 14: three straight from Los Angeles. Source: statscrew, 1974 game results; for August 8 also https://www.baseball-reference.com/boxes/PIT/PIT197408080.shtml, seen in a search. How sure: good.
 
 ### W 31st St & 8th Ave, 16:30 to 20:00, weekday
 
@@ -249,7 +249,7 @@ Fact: 2.86 inches of rain fell on August 17, 1974, the record for that date. Sou
 - So they're good again?
 - No. They had company, and they behaved.
 
-Fact: July 4: one won, one lost, against Philadelphia. July 26 to 30: five wins running. August 8: lost 3 to 4 at Pittsburgh. August 12 to 14: three straight from Los Angeles. Source: statscrew, 1974 game results. How sure: good.
+Fact: July 4: one won, one lost, against Philadelphia. July 26 to 30: five wins running. August 8: lost 3 to 4 at Pittsburgh, a night game that began at 7:35 and was lost in the ninth, so it could be on during the 9:01 speech. August 12 to 14: three straight from Los Angeles. Source: statscrew, 1974 game results; for August 8 also https://www.baseball-reference.com/boxes/PIT/PIT197408080.shtml, seen in a search. How sure: good.
 
 ### W 35th St & 6th Ave, 09:00 to 18:00, weekday
 
@@ -358,4 +358,4 @@ Fact: The library's lions: Patience on the south side, Fortitude on the north. F
 - So nobody's happy.
 - So nobody's surprised.
 
-Fact: July 4: one won, one lost, against Philadelphia. July 26 to 30: five wins running. August 8: lost 3 to 4 at Pittsburgh. August 12 to 14: three straight from Los Angeles. Source: statscrew, 1974 game results. How sure: good.
+Fact: July 4: one won, one lost, against Philadelphia. July 26 to 30: five wins running. August 8: lost 3 to 4 at Pittsburgh, a night game that began at 7:35 and was lost in the ninth, so it could be on during the 9:01 speech. August 12 to 14: three straight from Los Angeles. Source: statscrew, 1974 game results; for August 8 also https://www.baseball-reference.com/boxes/PIT/PIT197408080.shtml, seen in a search. How sure: good.
