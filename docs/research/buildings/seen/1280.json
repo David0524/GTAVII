@@ -1,5 +1,5 @@
 {
- "intro": "Grand Central block, Vanderbilt to Lexington Avenue, E 42nd to E 45th St: 6 records. **Next to the terminal the game has the outline of the 1980 glass hotel instead of the Commodore Hotel, and invented houses where the big stone post office stood.**",
+ "intro": "Grand Central block, Vanderbilt to Lexington Avenue, E 42nd to E 45th St: 6 records. **The game has invented houses where the big stone post office stood, and next to the terminal stood the brick Commodore Hotel, not the glass front of 1980.**",
  "checkedBy": "the research lead, all 5 photographs",
  "worst": [
   90,
@@ -55,12 +55,36 @@
    "built": "1917-1919",
    "builtSource": "landmark report LP-2554; tax record 1919",
    "heightM": 90,
-   "confidence": "D",
+   "confidence": "C",
    "verdict": "wrong front",
-   "front": "Buff brick with terracotta trim over three storeys of limestone that fill the whole site; above them an H-shaped block with light courts to the south (42nd Street) and north; cornice faced with copper. Main entrance on 42nd Street just east of the terminal.",
-   "why": "In 1974 this was still the Commodore Hotel, a brick hotel of 1919. The dark glass hotel standing there since 1980 was made by stripping it to the steel. The game has the masses of the rebuilt hotel (parts up to 98.7 m), so both the front and the outline need the older building.",
+   "front": "Dark red-brown brick hotel over a pale stone and brick base. Base: ground floor with shops and two rows of small windows in pale stone, then a tall floor of red-brown brick panels between pale stone corner strips; on 42nd Street, between the wings, a row of thin pilasters with a tall framed middle window over the arched main entrance and its canopy; strong ledge with a terrace on top. Two wings come forward to 42nd Street, each three windows wide, with a deep court between them. Plain shaft with single windows; the top two storeys are set off by a pale band and have tall framed windows, one big ornate framed window at each corner; thin cornice with small upright ornaments.",
+   "why": "In 1974 this was still the brick Commodore Hotel of 1919. The dark glass front came with the rebuilding of 1978 to 1980. The masses in the game are nearly right: the rebuilding kept the steel, and the two wings and two courts are there. The base should reach about 22 m, the game has 28 m (4481, 4483).",
    "photos1980s": false,
    "extraPhotos": [
+    {
+     "link": "https://dlc.library.columbia.edu/durst/cul:f4qrfj6qbd",
+     "archive": "Columbia University, Avery Library, Seymour B. Durst Old York Library",
+     "callNumber": "cul:f4qrfj6qbd",
+     "date": "1950s (cars), color photograph",
+     "shows": "from the SW over the roadway: whole west side, west wing, base, street; sharp",
+     "rights": "Library item; reference only"
+    },
+    {
+     "link": "https://dlc.library.columbia.edu/durst/cul:n5tb2rbp58",
+     "archive": "Columbia University, Avery Library, Seymour B. Durst Old York Library",
+     "callNumber": "cul:n5tb2rbp58",
+     "date": "postmarked 1956, color photograph",
+     "shows": "from the west over the terminal (the scan is upside down)",
+     "rights": "Library item; reference only"
+    },
+    {
+     "link": "https://dlc.library.columbia.edu/durst/cul:k3j9kd51kz",
+     "archive": "Columbia University, Avery Library, Seymour B. Durst Old York Library",
+     "callNumber": "cul:k3j9kd51kz",
+     "date": "1920s, colored drawing",
+     "shows": "whole 42nd Street front with both wings and the court; its yellow brick color is wrong",
+     "rights": "Library item; reference only"
+    },
     {
      "link": "https://80snyc.bdon.org/photos/1/01280/0030.jpg",
      "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
@@ -87,11 +111,12 @@
     }
    ],
    "open": [
-    "No photograph of the 1970s yet.",
-    "Width of the light courts.",
-    "Shops along 42nd Street and Lexington in 1974.",
-    "\"Half empty\" rests on a figure of 49 percent for 1974, read in a summary, not in its source."
-   ]
+    "No picture between 1960 and 1976 yet: shops, signs and dirt of 1974 not known.",
+    "Color: the 1950s color photographs show dark red-brown brick; a published text says buff brick with terracotta. The photographs are followed here.",
+    "Base height of about 22 m is estimated from the 1950s photograph.",
+    "It was open until May 1976."
+   ],
+   "sides": "West side, seen over the terminal: about twelve windows deep, with the same ornate top. The elevated roadway passes at the level of the second floor; under it shops and a street entrance with a flat canopy."
   },
   "154": {
    "address": "East 43rd Street strip between the Commodore Hotel and the Graybar Building, at Lexington Avenue",

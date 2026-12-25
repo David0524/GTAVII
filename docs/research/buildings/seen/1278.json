@@ -44,20 +44,46 @@
    "address": "333-335 Madison Avenue, whole block E 43rd to E 44th St, Madison to Vanderbilt Avenue",
    "storeys": "23 to 26 (sources differ)",
    "use": "hotel, shops at the street since 1924",
-   "front": "Hotel of 1913 by Warren & Wetmore: granite at the street, limestone and brick on the lower storeys, long brick shaft, light terracotta crown above the 21st storey. The lowest four storeys fill the whole block; above them a U with its light court open to the east, to Vanderbilt Avenue and Grand Central. Main entrance on E 43rd St.",
-   "confidence": "D",
+   "front": "Light stone and pale brick hotel. Base, about six storeys: low ground floor, then a tall order of flat pilasters with big round-arched windows between them and three rows of smaller windows above, heavy ledge, a columned terrace storey with a roof garden. On it, toward Vanderbilt Avenue, two towers with an open court between them, each with three pairs of windows across, plain corners, one long balcony about half way up; the top two storeys set off by a ledge with tall pilastered windows and balconies, bracketed cornice with a pierced parapet.",
+   "confidence": "C",
    "verdict": "wrong front",
    "open": [
-    "No photograph of the 1970s yet.",
+    "No picture later than about 1930 yet. The street floor was changed to shops in 1924.",
+    "Color: the cards are colored by hand; published text says granite, limestone, brick and terracotta.",
+    "Width of the court: 23 m by the later glass roof, up to 30 m at the Vanderbilt side in the map.",
     "Upper storeys may have changed in the 1950s, when rooms were added on the top floor."
    ],
    "name": "Biltmore Hotel",
    "built": "1913",
    "builtSource": "published history of the hotel; city record 1914",
    "heightM": 93,
-   "why": "In 1974 this was the Biltmore Hotel. It was closed in August 1981, stripped to its steel and reopened in 1984 as an office tower in brown granite, with the open side of the U closed. The game must show a brick and stone hotel, open to the east above the fourth storey, not today's closed block.",
+   "why": "In 1974 this was the Biltmore Hotel, closed in August 1981 and rebuilt as an office tower in brown granite by 1984. The game has the rebuilt block with a covered court. In 1974 the court was open to the sky and to Vanderbilt Avenue above the base: take away 4893, 4895, 4896, 4898 and 4899 (the glass roof of the court) and open the gap from there to the east side.",
    "photos1980s": false,
    "extraPhotos": [
+    {
+     "link": "https://dlc.library.columbia.edu/durst/cul:31zcrjdfrt",
+     "archive": "Columbia University, Avery Library, Seymour B. Durst Old York Library",
+     "callNumber": "cul:31zcrjdfrt",
+     "date": "1910s to 1920s, colored view",
+     "shows": "from the terminal side: both towers, court, base (scan upside down)",
+     "rights": "Library item; reference only"
+    },
+    {
+     "link": "https://dlc.library.columbia.edu/durst/cul:x95x69p8kj",
+     "archive": "Columbia University, Avery Library, Seymour B. Durst Old York Library",
+     "callNumber": "cul:x95x69p8kj",
+     "date": "1910s, drawing",
+     "shows": "the same side, clearer detail (scan upside down)",
+     "rights": "Library item; reference only"
+    },
+    {
+     "link": "https://dlc.library.columbia.edu/durst/cul:vq83bk3jh1",
+     "archive": "Columbia University, Avery Library, Seymour B. Durst Old York Library",
+     "callNumber": "cul:vq83bk3jh1",
+     "date": "1910s, photograph, colored",
+     "shows": "Madison Avenue side and one street side (scan upside down)",
+     "rights": "Library item; reference only"
+    },
     {
      "link": "https://en.wikipedia.org/wiki/New_York_Biltmore_Hotel",
      "archive": "Wikipedia (summary of the sources it cites)",
@@ -74,6 +100,14 @@
      "shows": "only the rebuilt dark granite and glass building: do not use for 1974",
      "rights": "City of New York; reference only"
     }
+   ],
+   "sides": "Madison Avenue: one unbroken wall about twelve windows wide, same base with tall arched windows in groups. E 43rd St at the Vanderbilt end: a large arch.",
+   "removeIds": [
+    4893,
+    4895,
+    4896,
+    4898,
+    4899
    ]
   },
   "62": {
