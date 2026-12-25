@@ -1,5 +1,5 @@
 /** W 35th St, south side from Seventh to Eighth: the backs of the 34th St block, garment lofts of 1924 stepping back from the 23rd meter up under the
- *  1916 zoning law. Steps measured from the public laser survey (docs/exteriors/n35_massing.json). One more loft by the Marbridge, at 34th and Broadway. */
+ *  1916 zoning law. Steps measured from the public laser survey (docs/exteriors/n35_massing.json). */
 import type { BuildingSpec } from '../facade';
 import { ENAMEL, rowSpec, type RowPrev } from '../rowKit';
 import { setbackSpecs, type SetbackStyle } from '../setback';
@@ -7,12 +7,12 @@ import { N35_FRONTS } from './north35Fronts';
 import { N35_SETBACKS } from './north35Setbacks';
 
 /** in walking order; neighbors differ in brick, bay and window rhythm */
-const WALK = [2899, 2635, 338, 2828, 3020, 933, 2725, 2059], LONE = [2447];
+const WALK = [2899, 2635, 338, 2828, 3020, 933, 2725, 2059];
 const STYLE: Record<number, SetbackStyle> = {
-  2635: { wall: 'brick', manner: 2, brick: 4 }, 2828: { wall: 'terracotta_buff', manner: 0 }, 3020: { wall: 'brick', manner: 1, brick: 1 }, 933: { wall: 'brick', manner: 3, brick: 0 }, 2725: { wall: 'terracotta_buff', manner: 4 }, 2447: { wall: 'brick', manner: 2, brick: 2 },
+  2635: { wall: 'brick', manner: 2, brick: 4 }, 2828: { wall: 'terracotta_buff', manner: 0 }, 3020: { wall: 'brick', manner: 1, brick: 1 }, 933: { wall: 'brick', manner: 3, brick: 0 }, 2725: { wall: 'terracotta_buff', manner: 4 },
 };
 const specs: BuildingSpec[] = [], groups: Record<string, string[]> = {}; let prev: RowPrev | undefined, last: { manner: number; brick: number } | undefined;
-for (const id of [...WALK, ...LONE]) {
+for (const id of WALK) {
   const front = N35_FRONTS.find((f) => f.id === id)!, steps = N35_SETBACKS.find((s) => s.id === id); let own: BuildingSpec[];
   if (steps) { const r = setbackSpecs(steps, front, STYLE[id], last); last = r; own = r.specs; }
   else { const r = rowSpec(front, prev), n = id % ENAMEL.length; prev = r; own = [front.faces.some((q) => Math.hypot(q[2] - q[0], q[3] - q[1]) > 16) ? { ...r.spec, enamels: [...ENAMEL.slice(n), ...ENAMEL.slice(0, n)] } : r.spec]; }

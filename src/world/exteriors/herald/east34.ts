@@ -1,7 +1,7 @@
 /**
  * W 34th St from Sixth to Fifth, both sides, over the shops: after the city's tax photographs of blocks 836 (north) and 835 (south), 1983 to 1988
  * (docs/refs/exteriors.md), and building research 1's records. Shape, storeys, bays and wall from the picture; no shop names. GUESS marks what no picture
- * settles for 1974. The Hotel McAlpin is mcalpin.ts, the Empire State Building and Fifth Avenue's corners are exteriors 6's. No. 43-45 is north35.ts.
+ * settles for 1974. The Hotel McAlpin is mcalpin.ts, the Empire State Building and Fifth Avenue's corners are exteriors 6's.
  */
 import type { BuildingSpec } from '../facade';
 import type { MatKey } from '../kit';
@@ -24,6 +24,23 @@ function grid(c: C, g: Grid) {
 }
 /** a blank facing of big panels */
 function facing({ k, L, lod }: C, y0: number, y1: number, c: V3, w: number, h: number, d = 0.06) { paint(c, 0.95); k.box('paint', 0, L, y0, y1, 0, d, ['back'], 1, 0.6); if (lod < 2) { paint([c[0] * 0.5, c[1] * 0.5, c[2] * 0.5], 1); for (let s = w; s < L - 0.2; s += w) k.wall('paint', s - 0.01, s + 0.01, y0, y1, d + 0.004); for (let y = y0 + h; y < y1 - 0.2; y += h) k.wall('paint', 0, L, y - 0.01, y + 0.01, d + 0.004); } }
+
+/** Nos. 43-45 (lot 7, 1907): cream-white, seen in full sun: a wide window under a low pediment, a floor of six windows between ledges, five floors with a single window at
+ *  each end and a group of two, three and two between, six windows under a bracketed balcony, two more floors, a ledge, small square windows, a thin cap */
+const n43: Real = { out: 0.35, faces: [{ a: [-270.87, -923.6], b: [-255.79, -923.65] }, { a: [-261.26, -983.9], b: [-270.4, -983.87] }], far: () => ({ c: [0.47, 0.44, 0.36], rows: 11, cols: 7 }), draw: (c) => {
+  const { k, L, H, lod, i } = c, W = onStone(0.5, 0.47, 0.385), F = onStone(0.55, 0.515, 0.425), h = (H - 0.6) / 11, e = Math.min(1.5, L * 0.1), m = L / 2;
+  const six = (y: number, y0: number, y1: number, w = 1.15): Group[] => [e, ...(L > 12 ? [-3.15, -1.05, 1.05, 3.15].map((q) => m + q) : [m]), L - e].map((s) => ({ c: s, w, n: 1, y0: y + y0, y1: y + y1 }));
+  const trio = (y: number): Group[] => (L > 12 ? [{ c: e, w: 1.05, n: 1 }, { c: m - 3.35, w: 2.1, n: 2 }, { c: m, w: 3.2, n: 3 }, { c: m + 3.35, w: 2.1, n: 2 }, { c: L - e, w: 1.05, n: 1 }] : [{ c: e, w: 1.05, n: 1 }, { c: m, w: L - 2 * e - 2.2, n: 3 }, { c: L - e, w: 1.05, n: 1 }]).map((g) => ({ ...g, y0: y + 0.8, y1: y + h - 0.55 }));
+  for (let f = 0; f < 11; f++) { const y = f * h; paint(W, 0.97); storey(LS, L, y, f === 10 ? H : y + h, f === 0 ? [{ c: e + 0.6, w: 1.4, n: 1, y0: 1.7, y1: h - 0.6 }, { c: m, w: L > 12 ? 6.2 : 3, n: L > 12 ? 4 : 2, y0: 1.7, y1: h - 0.6 }, { c: L - e - 0.6, w: 1.4, n: 1, y0: 1.7, y1: h - 0.6 }] : f === 1 || f === 7 ? six(y, 0.75, h - 0.75) : f === 10 ? six(y, 1.0, 2.05, 0.95) : trio(y), 0.28, { lit: 0.25, blinds: 0.45, mull: LS, sill: f > 1 && f < 7 && lod === 0 ? LS : null }); }
+  if (lod < 2) { paint(F, 1); for (const [f, p] of [[1, 0.28], [2, 0.42], [10, 0.4]] as const) k.box(LS, 0, L, f * h - 0.16, f * h + 0.16, 0, p, ['back'], 1, 0.35);
+    // the balcony on its brackets
+    const y = 8 * h; for (let q = 0; q <= 7; q++) { const s = 0.5 + (q * (L - 1)) / 7; k.box(LS, s - 0.17, s + 0.17, y - 0.95, y - 0.1, 0, 0.7, ['back', 'top'], 1, 0.4); } k.box(LS, 0.2, L - 0.2, y - 0.1, y + 0.14, 0, 0.95, ['back'], 1, 0.35); k.box(LS, 0.25, L - 0.25, y + 0.14, y + 0.62, 0.78, 0.92, [], 1, 0.7);
+    // slim strips up the shaft beside the end windows
+    for (const s of [e + 1.08, L - e - 1.08]) k.box(LS, s - 0.14, s + 0.14, 2 * h + 0.16, 7 * h, 0, 0.12, ['back', 'top', 'bottom'], 1, 0.7);
+    if (i === 0) { const P: V3[] = [[1.6, 0.75, 0.2], [L - 1.6, 0.75, 0.2], [m, 1.42, 0.2]]; k.poly(LS, P, [0, 0, 1], 0.95); for (const e2 of [0, 1]) { const a = P[e2 ? 1 : 0], b = P[2], q: V3[] = [[a[0], a[1], 0], [a[0], a[1], 0.34], [b[0], b[1], 0.34], [b[0], b[1], 0]]; const t: V3[] = [[a[0], a[1] - 0.16, 0.34], [b[0], b[1] - 0.16, 0.34], [b[0], b[1], 0.34], [a[0], a[1], 0.34]]; k.poly(LS, e2 ? q : [...q].reverse(), [0, 1, 0]); k.poly(LS, e2 ? [...t].reverse() : t, [0, 0, 1]); } }
+  }
+  paint(F, 1); k.box(LS, 0, L, H - 0.35, H + 0.1, -0.35, 0.35, [], 1, 0.35); streaks(c, 7 * h, 4, 0.012); streaks(c, 2 * h - 0.2, 2, 0.012);
+} };
 
 /** No. 41 (lot 9): a cream frame round a tall dark panel of glass and metal, a dark blank facing under it. Altered in 1982 by the records: GUESS for 1974 */
 const n41: Real = { far: () => ({ c: [0.3, 0.29, 0.25], rows: 5, cols: 2, y0: 7 }), draw: (c) => {
@@ -118,8 +135,8 @@ const s44: Real = { out: 0.4, faces: [{ a: [-247.91, -893.11], b: [-255.6, -893.
   if (lod < 2) { paint(F, 1); const b = (L - 1.7) / 3; for (let q = 0; q <= 3; q++) k.lathe(LS, [0.85 + q * b, y2 + 0.6, 0.14], [0, 1, 0], [[0.15, 0], [0.11, 0.15], [0.1, top - y2 - 2.1], [0.16, top - y2 - 1.85]], lod ? 6 : 10, [false, false]); k.box(LS, 0, L, y2 + 0.25, y2 + 0.6, 0, 0.32, ['back'], 1, 0.4); } bracketed(c, 1.0, 0.4, [0.3, 0.265, 0.2], 0.6);
 } };
 
-const REAL: Record<number, Real> = { 2716: n41, 2871: n31(8, 6), 1528: n31(3, 2), 626: n29, 112: n25, 977: n17, 285: n15, 2241: n11, 1130: n7, 616: fins112(true), 1643: s22, 2062: s22, 2455: s36, 3191: s38, 818: s40, 1793: s44 };
-const ROW: Record<string, number[]> = { w34_e1: [2716, 2871, 1528], w34_e2: [626, 112], w34_e3: [977, 285, 2241], w34_e4: [1130, 616], w34_es1: [1643, 2062], w34_es2: [2455, 3191, 818, 1793] };
+const REAL: Record<number, Real> = { 2447: n43, 2716: n41, 2871: n31(8, 6), 1528: n31(3, 2), 626: n29, 112: n25, 977: n17, 285: n15, 2241: n11, 1130: n7, 616: fins112(true), 1643: s22, 2062: s22, 2455: s36, 3191: s38, 818: s40, 1793: s44 };
+const ROW: Record<string, number[]> = { w34_e1: [2447, 2716, 2871, 1528], w34_e2: [626, 112], w34_e3: [977, 285, 2241], w34_e4: [1130, 616], w34_es1: [1643, 2062], w34_es2: [2455, 3191, 818, 1793] };
 const specs: BuildingSpec[] = []; { let prev: RowPrev | undefined; for (const id of Object.values(ROW).flat()) { const r = rowSpec(EAST34_FRONTS.find((q) => q.id === id)!, prev); prev = r; specs.push(...split(r.spec, REAL[id])); } }
 export const EAST34: Record<string, BuildingSpec> = Object.fromEntries(specs.map((s) => [s.id, s]));
 export const EAST34_GROUPS: Record<string, string[]> = Object.fromEntries(Object.entries(ROW).map(([k, ids]) => [k, ids.flatMap((id) => [`row${id}`, `row${id}_up`, `row${id}_low`]).filter((q) => EAST34[q])]));
