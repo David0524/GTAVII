@@ -482,7 +482,7 @@ const hauler: ModelSpec = {
   wheelStyle: 'dogdish', whitewall: false,
   extras: ['mirrorsBoth', 'antenna'],
   seats: { driver: [-0.4, 1.0, -0.3], passenger: [0.4, 1.0, -0.3] },
-  palette: [C.forest, C.harvest, C.sgAvocado, C.powder, C.red, C.tan, C.white, C.brown, C.orange, C.navy],
+  palette: [C.forest, C.bronze, C.sgAvocado, C.powder, C.red, C.tan, C.white, C.brown, C.orange, C.navy],
   metallicChance: 0.05, vinylChance: 0,
   physics: carPhysics({ mass: 1900, comY: 0.72, frontWeight: 0.57, travel: 0.12, freqF: 1.2, freqR: 1.45, zeta: 0.25, antiRoll: 0.12, torque: 420, finalDrive: 3.54, cdA: 1.45, muPeak: 0.82, muSlide: 0.62 }),
 };
@@ -511,7 +511,7 @@ const bandbox: ModelSpec = {
   wheelStyle: 'hubcap', whitewall: false,
   extras: ['mirrorsBoth'],
   seats: { driver: [-0.45, 1.1, -0.62], passenger: [0.45, 1.1, -0.62] },
-  palette: [C.white, C.sgWhite, C.harvest, C.sgAvocado, C.powder, C.tan, C.brown, C.orange, C.navy],
+  palette: [C.white, C.sgWhite, C.cream, C.sgAvocado, C.powder, C.tan, C.brown, C.orange, C.navy],
   metallicChance: 0, vinylChance: 0,
   physics: carPhysics({ mass: 2050, comY: 0.86, frontWeight: 0.52, travel: 0.11, freqF: 1.25, freqR: 1.4, zeta: 0.26, antiRoll: 0.15, torque: 400, finalDrive: 3.54, cdA: 2.6, muPeak: 0.8, muSlide: 0.62, maxSteer: 0.62 }),
 };
