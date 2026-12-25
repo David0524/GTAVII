@@ -554,7 +554,7 @@ export { trashcan };
 
 /** Black plastic garbage bags heaped at the curb (2 to 4): slack, folded, sagging on their own weight, the neck twisted and tied. */
 export function bags(k: Kit, lod: 0 | 1 | 2, seed = 0) {
-  const n = lod === 2 ? 2 : 2 + (seed % 3), seg = lod === 2 ? 7 : lod === 1 ? 26 : 40, rows = lod === 2 ? 0 : lod === 1 ? 10 : 16;
+  const n = lod === 2 ? 2 : 2 + (seed % 3), seg = lod === 2 ? 7 : lod === 1 ? 22 : 40, rows = lod === 2 ? 0 : lod === 1 ? 8 : 16;
   k.grime = 1;
   const BAGC: [number, number, number][] = [[0.045, 0.048, 0.046], [0.04, 0.056, 0.044], [0.07, 0.07, 0.071], [0.052, 0.05, 0.047]]; // black-green, green, grey, dull black
   for (let i = 0; i < n; i++) {

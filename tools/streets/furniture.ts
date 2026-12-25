@@ -28,7 +28,7 @@ for (const s of spots) {
   if (best) { moved++; s.x = +best[0].toFixed(2); s.z = +best[1].toFixed(2); s.set(s.x, s.z); }
 }
 // a payphone's front looks to the sidewalk: who calls does not stand in the gutter
-{ let turned = 0; for (const q of furn.items) if (q[0] === 'payphone') { const free = (a: number) => { for (let s = 0.4; s <= 1.6; s += 0.1) for (const w of [-0.35, 0, 0.35]) if (on(q[1] + Math.sin(a) * s + Math.cos(a) * w, q[2] + Math.cos(a) * s - Math.sin(a) * w) !== 'walk') return false; return true; };
+{ let turned = 0; for (const q of furn.items) if (q[0] === 'payphone') { const free = (a: number) => { for (let s = 0.4; s <= 2.2; s += 0.1) for (const w of [-0.35, 0, 0.35]) if (on(q[1] + Math.sin(a) * s + Math.cos(a) * w, q[2] + Math.cos(a) * s - Math.sin(a) * w) !== 'walk') return false; return true; };
   if (!free(q[3]) && on(q[1], q[2]) !== 'none') { const to = [Math.PI, Math.PI / 2, -Math.PI / 2].map((d) => q[3] + d).find(free); if (to !== undefined) { q[3] = +Math.atan2(Math.sin(to), Math.cos(to)).toFixed(3); turned++; } else console.log('payphone without room before it', q[1], q[2]); } }
   console.log(turned, 'payphones turned to the sidewalk'); }
 // room to walk: sidewalk left between the piece and the wall, straight away from the curb (m)
