@@ -5,6 +5,7 @@ import { GLYPHS_SLAB } from '../glyphsSlab';
 import type { Kit } from '../kit';
 import { letters, lettersWidth } from '../props';
 import { begin, paint } from './mercys';
+import { onPaint } from './real34';
 
 type V3 = [number, number, number];
 const RED: V3 = [0.42, 0.045, 0.03], NAVY: V3 = [0.035, 0.05, 0.17], CREAM: V3 = [0.6, 0.55, 0.43], WHITE: V3 = [0.68, 0.66, 0.6], BLACK: V3 = [0.03, 0.028, 0.026], GOLD: V3 = [0.5, 0.35, 0.1], GREEN: V3 = [0.05, 0.16, 0.09], ORANGE: V3 = [0.6, 0.21, 0.03], AQUA: V3 = [0.12, 0.34, 0.36], PLUM: V3 = [0.2, 0.05, 0.13];
@@ -12,17 +13,28 @@ const RED: V3 = [0.42, 0.045, 0.03], NAVY: V3 = [0.035, 0.05, 0.17], CREAM: V3 =
 const sum = (c: V3) => c[0] + c[1] + c[2], pale = (bg: V3, fg: V3) => sum(bg) > sum(fg); // a pale ground is lit plastic with dark letters on it; on a dark ground the letters are the light
 /** the boards' height and the stacked signs' step: photographs of 1974 show them as tall as a floor and running up past the third */
 const BH = 1.06, CELL = 1.12;
-interface Set { board?: [string, V3, V3]; stack?: [string, V3, V3]; banner?: string }
+/** a sign painted on a side wall: the wall (it faces along (-tz, tx)), where it starts, its foot over the shops' level, width and height, its lines from the top */
+interface Painted { a: [number, number]; b: [number, number]; s: number; y: number; w: number; h: number; bg: V3; lines: [string, number, V3][] }
+interface Set { board?: [string, V3, V3]; stack?: [string, V3, V3]; banner?: string; walls?: Painted[] }
 const SIGNS: Record<number, Set> = {
   2148: { board: ['HOSIERY · LINGERIE', PLUM, CREAM], stack: ['WIGS', RED, WHITE] }, 5341: { stack: ['BAR', BLACK, ORANGE] }, 3065: { board: ['BUSTLE BROGUES', BLACK, GOLD], stack: ['SHOES', NAVY, WHITE] }, 2938: { board: ['LUGGAGE · HANDBAGS', CREAM, RED] },
   603: { board: ['FLEETSHOE', NAVY, CREAM] }, 547: { board: ['FABRICS · TRIMMINGS · ZIPPERS', AQUA, WHITE] }, 2462: { board: ['SHOES FOR THE FAMILY', NAVY, ORANGE], stack: ['SHOES', RED, CREAM] }, 1323: { banner: 'LOST OUR LEASE AGAIN', board: ['DRESSES AT A PRICE', CREAM, BLACK] },
-  610: { board: ['JEWELRY · LAYAWAY · REGRETS', BLACK, CREAM], stack: ['LOANS', GOLD, BLACK] }, 2529: { board: ['SNAPWELL CAMERAS', ORANGE, BLACK], stack: ['FILM', WHITE, NAVY] }, 1572: { board: ['UNANIMOUS CIGAR STORES', BLACK, GOLD] }, 1958: { board: ["MEN'S SLACKS · SUITS · ALTERATIONS", GREEN, CREAM], stack: ['SUITS', CREAM, GREEN] },
-  1607: { board: ['RECORDS · TAPES', PLUM, ORANGE] }, 2599: { board: ['BRIDAL GOWNS UPSTAIRS', WHITE, PLUM], stack: ['FURS', BLACK, GOLD] }, 2598: { stack: ['DRUGS', GREEN, WHITE] },
+  610: { board: ['JEWELRY · LAYAWAY · REGRETS', BLACK, CREAM], stack: ['LOANS', GOLD, BLACK] }, 2529: { board: ['SNAPWELL CAMERAS', ORANGE, BLACK], stack: ['FILM', WHITE, NAVY] }, 1572: { board: ['UNANIMOUS CIGAR STORES', BLACK, GOLD] }, 1958: { board: ["MEN'S SLACKS · SUITS · ALTERATIONS", GREEN, CREAM], stack: ['SUITS', CREAM, GREEN], walls: [ // a tall handbag ad seen from W 33rd (city photograph of block 809 lot 70); words ours
+    { a: [-514.47, -832.82], b: [-514.61, -865.86], s: 2, y: 7.5, w: 11, h: 11.2, bg: [0.45, 0.43, 0.37], lines: [['HANDBAGS', 1.8, [0.42, 0.05, 0.035]], ['THE LARGEST', 1.2, [0.05, 0.05, 0.06]], ['SELECTION', 1.2, [0.05, 0.05, 0.06]], ['IN THE CITY', 1.2, [0.05, 0.05, 0.06]]] }] },
+  1607: { board: ['RECORDS · TAPES', PLUM, ORANGE] }, 2599: { board: ['BRIDAL GOWNS UPSTAIRS', WHITE, PLUM], stack: ['FURS', BLACK, GOLD], walls: [ // both side walls of 156-160 carried a furrier's painted signs, proven for 1951 and 1986 (14to42.net, by building research 2); the words here are ours
+    { a: [-549, -862.67], b: [-549.13, -892.71], s: 8, y: 30, w: 19, h: 13, bg: [0.33, 0.3, 0.24], lines: [['FURS', 4.2, [0.05, 0.05, 0.06]], ['THREE GENERATIONS', 1.5, [0.3, 0.05, 0.035]], ['STORAGE · REPAIRS', 1.5, [0.05, 0.05, 0.06]]] },
+    { a: [-567.79, -892.69], b: [-567.79, -870.49], s: 2, y: 28, w: 17, h: 15, bg: [0.05, 0.055, 0.075], lines: [['ONE OF THE', 1.4, [0.42, 0.4, 0.33]], ['CITY\'S GREAT', 1.9, [0.42, 0.4, 0.33]], ['FURRIERS', 3.0, [0.45, 0.34, 0.1]]] }] }, 2598: { stack: ['DRUGS', GREEN, WHITE] },
   2134: { board: ['LUNCH · FOUNTAIN', RED, CREAM] }, 1518: { board: ['BUTTONS · THREAD', CREAM, GREEN] }, 920069: { board: ['UNIFORMS FOR ALL TRADES', NAVY, WHITE] }, 920070: { board: ['HATS CLEANED · BLOCKED', GREEN, CREAM] }, 3404: { board: ['TICKETS · NOVELTIES', ORANGE, WHITE] }, 4129: { stack: ['DANCE', AQUA, CREAM] }, 2350: { board: ['TRUSSES · SURGICAL', CREAM, NAVY] },
 };
 function build(list: { spec: BuildingSpec; set: Set }[]) {
   return (k: Kit, oy0: number, lod: 0 | 1 | 2, t: FacadeTools) => {
-    begin(k, lod, t, 34); for (const { spec, set } of list) {
+    begin(k, lod, t, 34); for (const { spec, set } of list) for (const w of set.walls ?? []) { // thin old paint: the bricks' courses show through it in bands
+      const gr = spec.faces.flatMap((f) => [f.a, f.b]).map(([x, z]) => t.groundAt(x, z)), oy = gr.some((v) => v === null) ? oy0 : gr.reduce((a, v) => a! + v!, 0)! / gr.length + 0.15, { fr } = t.frameFor(w.a, w.b, oy); k.f = fr; k.resetState();
+      const N = lod === 2 ? 1 : 7; for (let i = 0; i < N; i++) { const v = N === 1 ? 1 : 0.86 + ((i * 0.618) % 1) * 0.24; paint(onPaint(w.bg[0] * v, w.bg[1] * v, w.bg[2] * v), 0.95); k.wall('brick_paint', w.s + (i * w.w) / N, w.s + ((i + 1) * w.w) / N, w.y, w.y + w.h, 0.085); }
+      const tot = w.lines.reduce((a, [, h]) => a + h, 0), gap = (w.h - tot) / (w.lines.length + 1); let y = w.y + w.h; for (const [text, h, c] of w.lines) { y -= gap + h; const hh = Math.min(h, (h * (w.w - 1.2)) / lettersWidth(text, h, 0.12)); paint(onPaint(...c), 1); letters(k, 'brick_paint', text, w.s + w.w / 2, y + (h - hh) / 2, 0.089, hh, 0.003, 2, 0.12); }
+      if (lod < 2) for (let i = 0; i < 5; i++) { const s = w.s + ((i + 0.3 + ((i * 0.37) % 0.4)) * w.w) / 5, l = w.h * (0.5 + ((i * 0.73) % 0.5)); k.rgb = [0.5, 1.6, (i * 0.31) % 1]; k.uvMap = (q, v) => [(q - s) / 1.6, (w.y + w.h - v) / l]; k.wall('streak', s, Math.min(w.s + w.w, s + 1.6), w.y + w.h - l, w.y + w.h, 0.097); } k.rgb = null; k.uvMap = null;
+    }
+    for (const { spec, set } of list) {
       // the building's own level (a row steps down the hill), its longest front
       const gr = spec.faces.flatMap((f) => [f.a, f.b]).map(([x, z]) => t.groundAt(x, z)), oy = gr.some((v) => v === null) ? oy0 : gr.reduce((a, v) => a! + v!, 0)! / gr.length + 0.15;
       const f = [...spec.faces].sort((p, q) => Math.hypot(q.b[0] - q.a[0], q.b[1] - q.a[1]) - Math.hypot(p.b[0] - p.a[0], p.b[1] - p.a[1]))[0], { fr, L } = t.frameFor(f.a, f.b, oy), h = spec.floors[0].h, id = spec.gameId; k.f = fr; k.resetState();
@@ -52,6 +64,7 @@ const TRADE: Record<number, number> = { 2148: 5, 3065: 16, 2938: 5, 603: 16, 547
 export function withSigns(fronts: Record<string, BuildingSpec>, groups: Record<string, string[]>) {
   const F = { ...fronts }, G = { ...groups };
   for (const [id, sp] of Object.entries(F)) if (/^row\d+$/.test(id) && TRADE[sp.gameId]) F[id] = { ...sp, faces: sp.faces.map((f) => (f.kind === 'street' ? { ...f, trade: f.trade ?? TRADE[sp.gameId] } : f)) };
+  for (const [id, sp] of Object.entries(F)) if (sp.gameId && SIGNS[sp.gameId]?.walls && sp.lots) F[id] = { ...sp, lots: sp.lots.map((w) => (w.fill ? w : { ...w, plain: true })) }; // no other old sign or window under ours
   for (const [g, ids] of Object.entries(groups)) {
     const list = ids.flatMap((id) => (/^row\d+$/.test(id) && SIGNS[fronts[id].gameId] ? [{ spec: fronts[id], set: SIGNS[fronts[id].gameId] }] : [])); if (!list.length) continue;
     const id = `${g}_signs`, own = fronts[ids[0]], bb = list.map((q) => q.spec.bbox), seat: BuildingSpec['seat'] = own.seat ?? own.faces.flatMap((f) => [f.a, f.b]);
