@@ -30,6 +30,8 @@ const seen = new Set<string>();
 page.on('pageerror', (e) => { fail.push(`page error: ${e.message.slice(0, 300)}`); });
 page.on('console', (m) => { const t = m.text(); if (/GL_INVALID|Device Lost|castReady did not resolve/i.test(t)) fail.push(`console: ${t.slice(0, 300)}`); if ((m.type() === 'error' || m.type() === 'warning') && !/404/.test(t) && !seen.has(t.slice(0, 80))) { seen.add(t.slice(0, 80)); say(`  ${m.type()}: ${t.slice(0, 260)}`); } });
 await page.addInitScript('globalThis.__name = (f) => f;');
+// headless Chromium floods a page with mouse events once the mouse is locked, and frames collapse (PERF): never let it lock, and count who asked
+await page.addInitScript(`globalThis.__lockAsked = 0; Element.prototype.requestPointerLock = function () { globalThis.__lockAsked++; return Promise.resolve(); };`);
 if (GPU) await page.addInitScript({ path: path.join(import.meta.dirname, 'wgpuProbe.js') });
 // the main thread can be busy for a minute at a time here: ask, and accept no answer
 const ask = <T>(js: string, ms = 60_000) => Promise.race([page.evaluate(js) as Promise<T>, new Promise<null>((r) => setTimeout(() => r(null), ms))]);
@@ -71,13 +73,13 @@ try {
     if (last!.standIn && last!.standIn !== 0) fail.push(`stand-in body seen: ${JSON.stringify(last!.standIn)}`);
     if (last!.guard) fail.push(`${last!.guard} caught frame errors: ${await ask('JSON.stringify([...__T74.frameGuard.errors].slice(0, 5))')}`);
   }
-  res.last = last; res.render = await ask(`({ draws: __T74.renderer.info.render.drawCalls, tris: __T74.renderer.info.render.triangles, heapMB: Math.round((performance.memory?.usedJSHeapSize ?? 0) / 1048576), marks: __T74.load.marks.slice(-30) })`);
+  res.last = last; res.render = await ask(`({ draws: __T74.renderer.info.render.drawCalls, tris: __T74.renderer.info.render.triangles, mouseLocked: !!document.pointerLockElement, lockAsked: globalThis.__lockAsked, heapMB: Math.round((performance.memory?.usedJSHeapSize ?? 0) / 1048576), marks: __T74.load.marks.slice(-30) })`);
   if (GPU) {
     const g = await ask<{ errors: number; first: unknown[]; refused: string[]; lost: unknown[] }>('({ errors: __wgpu.errorCount, first: __wgpu.errors.slice(0, 8), refused: __wgpu.failed.map((f) => f.phase + " " + f.label + ": " + f.message), lost: __wgpu.lost, totals: __wgpu.totalsNow() })', 120_000);
     res.gpu = g; if (!g) fail.push('no answer from the GPU probe'); else { if (g.errors) fail.push(`${g.errors} WebGPU errors: ${JSON.stringify(g.first).slice(0, 900)}`); if (g.refused.length) fail.push(`${g.refused.length} refused pipelines: ${g.refused.slice(0, 4).join(' | ').slice(0, 900)}`); if (g.lost.length) fail.push(`device lost: ${JSON.stringify(g.lost)}`); }
   } else { const e = await ask<number>('__T74.renderer.backend.gl.getError()'); res.glError = e; if (e) fail.push(`WebGL error ${e}`); }
 } catch (e) { fail.push(`stopped: ${(e as Error).message.slice(0, 500)}`); }
 if (missing.size) { res.missing = [...missing]; say(`missing files: ${[...missing].slice(0, 20).join(' ')}`); }
-res.fail = fail; fs.writeFileSync(path.join(OUT, 'play.json'), JSON.stringify(res, null, 1));
+if ((res.render as { mouseLocked?: boolean } | null)?.mouseLocked) fail.push('the mouse was locked: frame times do not count'); res.fail = fail; fs.writeFileSync(path.join(OUT, 'play.json'), JSON.stringify(res, null, 1));
 await Promise.race([browser.close(), new Promise((r) => setTimeout(r, 15_000))]); srv.close(); srv.closeAllConnections();
 say(fail.length ? `FAIL\n  ${[...new Set(fail)].join('\n  ')}` : 'PASS'); process.exit(fail.length ? 1 : 0);

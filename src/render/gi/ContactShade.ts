@@ -3,6 +3,7 @@
  * so without this movers float under cloud and at night, when nothing casts a hard shadow. One instanced draw of soft
  * dark quads on the ground, nearest movers only; no texture, no extra pass. (Ultra's GTAO finds some of this by itself.)
  */
+import { shadeInHaze } from '../additive';
 import * as THREE from 'three/webgpu';
 import { float, smoothstep, uv, varying, attribute } from 'three/tsl';
 
@@ -21,7 +22,7 @@ export class ContactShade {
   private n = 0; private cam = new THREE.Vector3(); private m = new THREE.Matrix4();
   constructor() {
     const g = new THREE.PlaneGeometry(2, 2); g.rotateX(-Math.PI / 2); g.setAttribute('shape', this.shape);
-    const mat = new THREE.MeshBasicNodeMaterial({ color: 0x000000, transparent: true, depthWrite: false, fog: false });
+    const mat = shadeInHaze(new THREE.MeshBasicNodeMaterial({ color: 0x000000, transparent: true, depthWrite: false, fog: false }));
     mat.polygonOffset = true; mat.polygonOffsetFactor = -2; mat.polygonOffsetUnits = -2;
     // shape: where the soft edge starts across and along (0..1 of the half size), and the strength
     const s: N = varying(attribute('shape', 'vec3') as N), p: N = (uv() as N).mul(2).sub(1).abs(), side = (v: N, from: N): N => (float(1) as N).sub((smoothstep as N)(from, 1, v));

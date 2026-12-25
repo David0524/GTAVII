@@ -56,6 +56,19 @@ whatever is overhead: a point is out of the rain where `roofAt(p.xz) > p.y + 0.3
 
 Never tint, only darken. People and cars dry in a few minutes, not the street's fifteen: ease your own copy down faster.
 
+## What the weather does by itself
+
+`src/world/climate.ts` plays the real summer of 1974 over New York, hour by hour, from NOAA's record (`summer1974.json`, 10 KB, made by
+`tools/weather/climate.py`). It sets `worldClock.weather` and how hard it rains; the rest follows. The hour of a change is the record's, the minute is
+ours (within 20); the deck closes at least 20 to 40 minutes before rain. Skies fade into each other (`HdriSky.ease`, about 25 s a picture), the deck over
+some 40 s, cloud shadows in between. After a jump of the clock the streets are as wet as the six hours before left them (`wetAt`).
+- **New game:** the opening's clear sky until 21:45, then the day's own. No rain in the first real hour.
+- **Missions:** a running mission's `requires.weather` is an order (its first entry, if the day's own is not in the list); afterwards the day's comes back.
+- **Anybody else** who sets `worldClock.weather` keeps it for three game hours.
+- **The paper** prints `forecast(date)`.
+- `?weather=` pins it as before, `?climate=0` switches it off. Dates outside June 15 to September 9 live through the story's summer again.
+- Pictures on given dates, with the clock running or not: `tools/weather/summer.ts`.
+
 ## Street steam, haze and clouds
 **Steam** (`src/render/Steam.ts`, list in `src/world/steamVents.ts`): Con Edison manholes and orange and white chimney stacks. One pass,
 only while a vent is in view, marched through each plume at reduced size and stopped at the scene's depth, so it is soft where it meets
@@ -65,8 +78,13 @@ Add a vent to the list and picture and position follow; sound reads its own list
 the true mirrored ray (`mirrorSky` in `src/render/WetReflections.ts`).
 
 **Haze** (`src/render/haze.ts`, amounts in `src/world/air.ts`): replaces three's linear fog in every fogged material (`scene.fogNode`), exponential
-with distance. A third of the contrast is gone at 500 m in the rush hours (peaks 8:24 and 17:48); rain washes the air, so it is crisp afterwards,
-with a knee-high mist over warm wet asphalt for the first minutes. The colour is Atmosphere's `scene.fog.color`, warmer towards a low sun.
+with distance and thinner with height (1/e over 50 m, 0.3 of it stays aloft; no fall in rain). In the street 1.05e-4 per metre on an ordinary day, 1.35e-4 at
+the rush hours (peaks 8:24 and 17:48), at most 2.5e-4 on the hottest days, 1.1e-4 just after rain with a knee-high mist over warm wet asphalt for the first
+minutes, 3.8e-4 in the usual rain, 1.1e-3 in a cloudburst (sources: `docs/refs/weather.md`). Its mean colour and level are Atmosphere's
+`scene.fog.color`; by the angle to the sun it runs from `away` to `toward`, two colours fitted to each sky photograph
+(`tools/textures/skyRim.py`, in `sky/index.json`): at a clear sunset 2.3 times the mean and warm towards the sun, half of it and cooler away.
+The sky's horizon band uses the same factor. Baked lighting has agreed: they own the mean colour, weather owns thickness, height and direction.
+**Evening sky**: `duskSky()` in `src/world/skyModel.ts` sets how bright the sky stands on screen from a sun at 4.5 degrees to night; it only falls.
 Glows made with `additiveLight()` lose light in the haze and add none.
 
 **Clouds**: each dry day is clear, high thin cloud or broken cumulus by its date, so a reload shows the same sky. They are photographs

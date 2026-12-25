@@ -22,6 +22,8 @@ const at = arr(), shape = arr(), glow = arr(), side = arr(), push = arr();
 const U = { at: uniformArray(at, 'vec4'), shape: uniformArray(shape, 'vec4'), glow: uniformArray(glow, 'vec4'), side: uniformArray(side, 'vec4'), push: uniformArray(push, 'vec4') } as any;
 /** plumes in view this frame; 0: no pass, one compare in the post graph */
 export const steamCount = uniform(0, 'int');
+/** where on the screen they are (uv: left, top, right, bottom): outside of it nothing is worked out or read */
+const box = uniform(new THREE.Vector4(0, 0, 1, 1)), inBox = (p: any): any => p.x.greaterThan(box.x).and(p.x.lessThan(box.z)).and(p.y.greaterThan(box.y)).and(p.y.lessThan(box.w));
 /** the sun (or moon) on its own: a plume in a building's shadow gets none of it */
 const sunC = uniform(new THREE.Color(0, 0, 0)), sunD = uniform(new THREE.Vector3(0, 1, 0));
 const time = uniform(0), haze = uniform(new THREE.Color(0.5, 0.5, 0.5)), hazeRange = uniform(new THREE.Vector2(250, 3800));
@@ -63,7 +65,9 @@ export class SteamNode extends (THREE.Node as any) {
     const { depth, projInv, world, eye, vol, steps } = this;
     const n3 = (p: any): any => (texture3D as any)(vol, p).level(0).r;
     this.mat.fragmentNode = Fn(() => {
-      const p: any = uv(), V: any = getViewPosition(p, depth.sample(p).r, projInv), far: any = V.length().toVar(), D: any = normalize(world.mul(vec4(V, 0)).xyz).toVar(), out: any = vec4(0).toVar();
+      const p: any = uv(), out: any = vec4(0).toVar();
+      If(inBox(p), () => {
+      const V: any = getViewPosition(p, depth.sample(p).level(0).r, projInv), far: any = V.length().toVar(), D: any = normalize(world.mul(vec4(V, 0)).xyz).toVar();
       // four start offsets, one per 2 x 2 texels in a 4 x 4 pattern: over()'s blur always weighs the four alike, so no grain is left
       const cell: any = (ivec2(screenCoordinate.xy as any) as any).shiftRight(ivec2(1)).bitAnd(ivec2(1)), jitter: any = float(cell.x.mul(2).add(cell.y.mul(3)).bitAnd(3)).add(0.5).div(4);
       (Loop as any)({ start: int(0), end: steamCount, type: 'int', condition: '<', name: 'plume' }, ({ plume: i }: any) => { // nearest first (named: a nested loop's own `i` would index these arrays)
@@ -88,9 +92,10 @@ export class SteamNode extends (THREE.Node as any) {
                 const flow: any = vec3(P.x.sub(wind.x.mul(time).mul(0.28)), P.y.sub(time.mul(1.15)), P.z.sub(wind.y.mul(time).mul(0.28)));
                 const f: any = n3(flow.div(3.1)).mul(0.62).add(n3(flow.mul(vec3(1, 0.8, 1)).div(1.05).add(0.37)).mul(0.38));
                 const body: any = exp(d.mul(d).mul(-1.25)).mul(smoothstep(-0.1, 0.3, y)).mul(smoothstep(1, 0.3, u)); // thins as it warms and mixes
-                const tear: any = smoothstep(0.12, 0.95, u); // whole at the hole, torn to shreds at the top
+                // a chimney's column leaves whole; out of a cover's small holes it seeps in wisps and gathers only over the first metres
+                const seep: any = p4.w.mul(smoothstep(2.2, 0.1, y)).toVar(), tear: any = max(smoothstep(0.12, 0.95, u), seep.mul(0.75)); // torn to shreds at the top
                 const dens: any = smoothstep(float(0.3).add(tear.mul(0.12)), float(0.8), body.mul(0.8).add(f.sub(0.5).mul(tear.mul(1.9).add(0.8))).add(0.12)).mul(body.sqrt()).mul(s.w).mul(a.w.div(r).mul(0.8).add(0.2))
-                  .mul(mix(float(1.35), float(0.9), smoothstep(0, 3, y))).mul(float(1).sub(p4.z.mul(wake).mul(0.75))).toVar();
+                  .mul(mix(float(1.35), float(0.9), smoothstep(0, 3, y))).mul(float(1).sub(seep.mul(0.72))).mul(float(1).sub(p4.z.mul(wake).mul(0.75))).toVar();
                 // the side of the column towards the light is brighter; thick parts keep some of their own shade
                 const face: any = dot(normalize(vec3(c.x, 0.35, c.y)), L.xyz).mul(0.5).add(0.5), sunFace: any = dot(normalize(vec3(c.x, 0.2, c.y)), sunD as any).mul(0.5).add(0.5), lit: any = g.rgb.mul(mix(float(0.45), float(1.35), face)).add(vec3(sunC as any).mul(mix(sunFoot, sunHead, u)).mul(mix(float(0.25), float(1.2), sunFace))).mul(mix(float(1), float(0.72), dens));
                 const al: any = float(1).sub(exp(dens.mul(step_).mul(-2.6)));
@@ -103,6 +108,7 @@ export class SteamNode extends (THREE.Node as any) {
       });
       const f: any = smoothstep(hazeRange.x, hazeRange.y, far.min(200)); // (they are near: a touch of haze)
       out.rgb.assign(mix(out.rgb, vec3(haze as any).mul(out.a), f));
+      });
       return out;
     })().context(builder.getSharedContext());
     this.mat.needsUpdate = true;
@@ -112,9 +118,10 @@ export class SteamNode extends (THREE.Node as any) {
   over(hdr: any): any {
     return Fn(() => {
       const c: any = vec4(hdr).toVar();
-      If(steamCount.greaterThan(0), () => {
-        const p: any = uv(), t: any = vec2(1).div(vec2(this.out.size())), s: any = vec4(0).toVar();
-        for (const [x, y] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) s.addAssign(this.out.sample(p.add(t.mul(vec2(x, y)))));
+      const p: any = uv();
+      If(steamCount.greaterThan(0).and(inBox(p)), () => {
+        const t: any = vec2(1).div(vec2(this.out.size())), s: any = vec4(0).toVar();
+        for (const [x, y] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) s.addAssign(this.out.sample(p.add(t.mul(vec2(x, y)))).level(0));
         s.mulAssign(0.25); c.assign(vec4(c.rgb.mul(s.a.oneMinus()).add(s.rgb), c.a));
       });
       return c;
@@ -167,14 +174,28 @@ export class Steam {
         if (ahead > 2.6 || ahead < -4 || off > 2.2) continue; const g = (1 - Math.max(0, off - 0.9) / 1.3) * Math.min(1, dt * 9), pull = Math.min(2.8, Math.abs(c.speed) * 0.28);
         q.x += (fx * pull - q.x) * g; q.y += (fz * pull - q.y) * g; q.z += (1 - q.z) * g;
       }
-      push[k].set(q.x, q.y, q.z, 0);
+      push[k].set(q.x, q.y, q.z, stack ? 0 : 1);
       glow[k].set(L.c.r, L.c.g, L.c.b, L.head); side[k].set(L.d.x, L.d.y, L.d.z, L.foot);
     });
+    this.bound(cam, seen.length);
+  }
+  /** the plumes' bounding balls (the march's own) on the screen, with a little to spare for the blur */
+  private bound(cam: THREE.PerspectiveCamera, n: number) {
+    const b = box.value as THREE.Vector4, P = cam.projectionMatrix.elements, c = this.ball.center; b.set(1, 1, 0, 0);
+    for (let k = 0; k < n; k++) {
+      const a = at[k], s = shape[k], H = s.z, w2 = s.x * s.x + s.y * s.y, R = Math.sqrt(H * H * 0.25 + w2 * 0.25) + a.w + H * 0.42;
+      c.set(a.x + s.x * 0.5, a.y + H * 0.5, a.z + s.y * 0.5).applyMatrix4(cam.matrixWorldInverse); const near = -c.z - R, far = -c.z + R;
+      if (near < 0.3) { b.set(0, 0, 1, 1); return; }
+      const lo = (v: number, f: number, o: number) => Math.min((v - R) / near, (v - R) / far) * f - o, hi = (v: number, f: number, o: number) => Math.max((v + R) / near, (v + R) / far) * f - o;
+      b.x = Math.min(b.x, lo(c.x, P[0], P[8]) * 0.5 + 0.49); b.z = Math.max(b.z, hi(c.x, P[0], P[8]) * 0.5 + 0.51);
+      b.y = Math.min(b.y, 0.49 - hi(c.y, P[5], P[9]) * 0.5); b.w = Math.max(b.w, 0.51 - lo(c.y, P[5], P[9]) * 0.5);
+    }
   }
   /** what lights a plume: steam scatters nearly everything it gets, evenly, a quarter of a sphere's worth towards the eye */
   private lightAt(x: number, y: number, z: number, w: Parameters<Steam['update']>[2], out: THREE.Color, dir: THREE.Vector3) {
     const c = new THREE.Color(), add = (r: number, g: number, b: number, dx: number, dy: number, dz: number) => { out.r += r; out.g += g; out.b += b; const l = (r + g + b) / 3; dir.x += dx * l; dir.y += dy * l; dir.z += dz * l; };
-    const grey = (w.sky.r + w.sky.g + w.sky.b) / 3; out.copy(w.sky).lerp(c.setRGB(grey, grey, grey), 0.65).multiplyScalar(0.46); // the walls hide half the sky, and what comes off them is grey dir.set(0, 0.25 * (w.sky.r + w.sky.g + w.sky.b), 0);
+    const grey = (w.sky.r + w.sky.g + w.sky.b) / 3; out.copy(w.sky).lerp(c.setRGB(grey, grey, grey), 0.65).multiplyScalar(0.46); // the walls hide half the sky, and what comes off them is grey
+    dir.set(0, 0.25 * (w.sky.r + w.sky.g + w.sky.b), 0);
     if (w.lampsOn > 0) for (const l of this.lamps) {
       const dx = l.x - x, dz = l.z - z; if (dx * dx + dz * dz > 400) continue; const dy = l.y - y, d2 = Math.max(4, dx * dx + dy * dy + dz * dz), d = Math.sqrt(d2), down = Math.max(0, dy / d);
       const e = (lampUniforms.intensity.value as number) * w.lampsOn * (0.05 + 0.95 * down * down) / d2 / (4 * Math.PI) * 0.6 * (1 - (d / 21) ** 4 > 0 ? 1 - (d / 21) ** 4 : 0); c.copy(l.kind === 1 ? SODIUM_RGB : MERCURY_RGB); add(c.r * e, c.g * e, c.b * e, dx / d, dy / d, dz / d);
