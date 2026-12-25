@@ -214,6 +214,8 @@ export function generateOutfit(seed: number, ctx: OutfitContext): Outfit {
   if (!OLD_CALM && !o.uniform) calm(o, seed, age, male);
   // tan leather is the colour of a tanned foot: at 10 m the man in tan loafers was barefoot
   if (STREET.has(arch.replace(/^npc\./, '')) && o.shoes.color === LEATHER.tan && !/sandal/.test(o.shoes.kind)) o.shoes.color = '#5f3a22';
+  // as many wear glasses as on film: one man in four, one woman in six, sunglasses few (docs/research/people/STREET_CLOTHES_1974.md). It was more than half
+  if (STREET.has(arch.replace(/^npc\./, '')) && o.glasses && ((Math.imul(seed ^ 0x61a55e5, 0x9e3779b1) >>> 12) & 0xffff) / 65536 > (o.glasses.tint > 0.5 ? (male ? 0.3 : 0.2) : male ? 0.62 : 0.38)) o.glasses = null;
   if (STREET.has(arch.replace(/^npc\./, '')) && !ctx.propsList?.length) streetThings(o, seed, male);
   for (const p of ctx.propsList ?? []) if (!o.props.includes(p)) o.props.push(p);
 
