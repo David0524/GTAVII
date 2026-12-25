@@ -47,7 +47,7 @@ function build(list: { spec: BuildingSpec; set: Set }[]) {
 }
 /** what each signed shop sells (SHOP_KIND_ID), so that its window agrees with its board: clothing 5, tailor 17, shoes and hats 16, pawn and cameras 14,
  *  cigars 20, drugstore 23, newsstand 12, diner 8 */
-const TRADE: Record<number, number> = { 2148: 5, 3065: 16, 2938: 5, 603: 16, 547: 17, 2462: 16, 1323: 5, 610: 14, 2529: 14, 1572: 20, 1958: 17, 2599: 5, 2598: 23, 2134: 8, 1518: 17, 920069: 17, 920070: 16, 3404: 12, 2350: 23 };
+const TRADE: Record<number, number> = { 2148: 5, 3065: 16, 2938: 5, 603: 16, 547: 17, 2462: 16, 1323: 5, 610: 14, 2529: 14, 1572: 20, 1958: 17, 2599: 5, 2598: 23, 2134: 8, 1518: 17, 920069: 17, 920070: 16, 3404: 12, 2350: 23, 920131: 14 };
 /** one sign part for each group that has signs, drawn and swapped with it */
 export function withSigns(fronts: Record<string, BuildingSpec>, groups: Record<string, string[]>) {
   const F = { ...fronts }, G = { ...groups };
