@@ -107,7 +107,7 @@ a("npc.brownout_crowd", "loiterer", ["#2F2F2F", "#F5DEB3"], "Stoop sitters, peop
   s(("20:00", "03:00", "Brownout areas (power dim or off)", "socialize")), 0.0, 0.0, "barks.brownout_street", scripted=True)
 a("npc.lonnie_crew", "loiterer", ["#2F2F2F", "#8B0000"], "Leather jackets, wide collars, hats.", [], s(("20:00", "04:00", "8th Ave", "loiter")), 0.0, 0.0, "barks.street_tough", scripted=True,
   note="No combat required (mobile rule). Escapes are solved by routes.")
-a("npc.hired_firebug", "walker", ["#2F2F2F", "#696969"], "Work clothes, cap pulled low.", ["two cans (unlabelled)"], s(("01:00", "04:00", "W 31st St (M26 only)", "loiter")), 0.0, 0.0, None, scripted=True,
+a("npc.hired_firebug", "walker", ["#C2A272", "#2F2F2F"], "Tan work jacket, dark trousers, cap pulled low; Delphine names the jacket on the phone.", ["two cans (unlabelled)"], s(("01:00", "04:00", "W 31st St (M26 only)", "loiter")), 0.0, 0.0, None, scripted=True,
   note="M26 only. No method shown (content rule 6).")
 a("npc.editor_brother_in_law", "loiterer", ["#000080", "#FFFFFF"], "An expensive blazer and a club tie.", ["cocktail glass"], s(("20:00", "23:00", "Hotel Pennsylvania bar (M27 only)", "drink")), 0.0, 0.0, None, scripted=True)
 a("npc.firefighter", "worker", ["#000000", "#FFD700", "#B22222"], "Turnout coat, helmet (generic, no real insignia).", ["axe", "hose"], s(("00:00", "24:00", "Scripted scenes only", "work")), 0.0, 0.0, "barks.emergency", scripted=True)

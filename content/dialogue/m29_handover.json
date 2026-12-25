@@ -30,7 +30,7 @@
       "id": "l3a",
       "speaker": "char.ruth_calloway",
       "emotion": "dry",
-      "text": "Mr. Varelas is upstairs already. He's on his second reading.",
+      "text": "Mr. Varelas is in my office already. He's on his second reading.",
       "requires": {
         "all": [
           "flag.ledger_to_prosecutor",
