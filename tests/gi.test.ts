@@ -9,6 +9,7 @@ import { splice, unbake } from '../tools/gi/patch.mts';
 import { encodeFile } from '../tools/gi/encode.mts';
 import { affected, differences } from '../tools/gi/rebake.mts';
 import { spillOf } from '../tools/gi/scene.mts';
+import { areaLight, kelvin, tubeLumens } from '../tools/gi/lights.mts';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -132,4 +133,8 @@ test('a floodlit board spills onto the wall above it, less with height, and not 
 test('rebake: two maps compared give what is new, gone, redrawn or of another height, and nothing else', () => {
   const h = (key: string, height: number, x = 0) => ({ box: [x, x + 10, 0, 10] as [number, number, number, number], h: height, key }), d = differences(new Map([[1, h('a', 10)], [2, h('b', 10)], [3, h('c', 10)], [4, h('d', 12)]]), new Map([[1, h('a', 10)], [2, h('b2', 10, 5)], [3, h('c', 18)], [5, h('e', 7)]]));
   assert.deepEqual(d.map((c) => [c.id, c.dh]).sort((a, b) => a[0] - b[0]), [[2, 10], [3, 8], [4, -12], [5, 7]]); assert.deepEqual(d.find((c) => c.id === 2)!.box, [0, 15, 0, 10]);
+});
+test('light list: a white has its temperature, a colour has none; a marquee gives what its area and brightness say', () => {
+  near(kelvin([1, 1, 1])!, 6500, 150); assert.ok(kelvin([1, 0.56, 0.21])! < 3600); assert.ok(Math.abs(tubeLumens([1, 0, 0]) - 128) < 1 && Math.abs(tubeLumens([0, 1, 0]) - 689) < 1 && tubeLumens([1, 1, 1]) === 590 && tubeLumens([0.25, 0.45, 1]) > 300, 'red neon gives a fifth of green'); assert.equal(kelvin([1, 0.1, 0.08]), null); assert.equal(kelvin([0.2, 0.4, 1]), null);
+  const m = areaLight({ x: 0, y: 4, z: 0, u: [5, 0, 0], v: [0, 0, 2], n: [0, -1, 0], rgb: [3.2, 3.2, 3.2] }, false); assert.equal(m.kind, 'marquee_underside'); near(m.luminance_cd_m2, 208, 1); near(m.lumens, Math.PI * 208 * 40, 200);
 });
