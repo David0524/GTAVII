@@ -165,9 +165,10 @@ function counterRun(c: GenCtx, s: ShopShell, side: 'x0' | 'x1', zStart: number, 
     for (const [y, dz] of [[topY, 0.3], [topY + 0.32, 0.18], [topY + 0.62, 0.12]] as [number, number][]) {
       const tf = wallFrame(s, side, along0 + 0.35, dz + 0.04);
       P.pbox(k, tf, 0, y, 0, len - 0.7, y + 0.025, dz, M.woodDark, { occlude: false });
+      const row = D.shelfRow(Math.ceil(len / 0.08) + 4, y * 9.1 + s.z0 + c.unit.seed % 97); let at = 0;
       for (let q = 0.05; q < len - 0.8; q += r.range(0.08, 0.14)) { const [wx, wz] = P.toWorld(tf, q, dz / 2); const bc = r.pick([tint(M.glass, '#5a3a1a'), tint(M.glass, '#2e4a2a'), tint(M.glass, '#b08a4a'), M.glass, tint(M.glass, '#7a2a1a')]); const bh = r.range(0.2, 0.28);
         if (k.low) { k.cyl(wx, y + 0.025, wz, 0.035, bh, bc, 7, { top: false, glass: true, breakable: 'bottle' }); k.cyl(wx, y + 0.27, wz, 0.012, 0.06, bc, 5); }
-        else { const v = Math.abs(Math.sin(wx * 57.3 + wz * 91.7 + y * 13.1) * 9187.3) % 1; if (v > 0.1) D.bottle(k, wx, y + 0.025, wz, bh + 0.03, 0.036, bc, v < 0.3 ? 1 : v < 0.5 ? 2 : v < 0.62 ? 3 : 0, 8); } }
+        else { const pick = row[at++]; if (!pick) continue; const v = (pick.brand * 0.6180339) % 1, kind = v < 0.2 ? 1 : v < 0.36 ? 2 : v < 0.5 ? 3 : v < 0.62 ? 4 : v < 0.66 ? 5 : v < 0.76 ? 6 : 0, [bx2, bz2] = P.toWorld(tf, q + pick.pull * 0.08, dz / 2); D.bottle(k, bx2, y + 0.025, bz2, 0.23 + ((pick.brand * 0.317) % 1) * 0.06, 0.036, D.GLASS_COLS[pick.brand % D.GLASS_COLS.length], kind, 8, side === 'x0' ? 0 : Math.PI, { brand: pick.brand, level: pick.level, dust: dz < 0.15 ? 0.35 : 0.05 }); } }
     }
     // beer taps on the counter
     for (let q = 0; q < 3; q++) { const z = zStart + len * 0.4 + q * 0.18; k.cyl(counterFrontX - sx * 0.45, 1.07, z, 0.015, 0.3, M.chrome, 6); k.box(counterFrontX - sx * 0.45 - 0.02, 1.3, z - 0.02, counterFrontX - sx * 0.45 + 0.02, 1.42, z + 0.02, M.black, { occlude: false }); }

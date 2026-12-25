@@ -183,6 +183,17 @@ function albedoNode(ultra = false, /** High and Ultra: the light's direction alo
     const c = base.toVar();
     const col = vec3(c).toVar();
     const uvv = uvA.toVar();
+    // a level top people lean on: the lamps and the far wall stand in the shine, sliding as one moves; a wet cloth's arcs and old rings break it up.
+    // `ring` tints what a wet glass left: pale on varnish, brown on a coffee counter
+    const lived = (base: N, gloss: N, ring: N): N => {
+      const q = mod(positionWorld.xz, float(67)), w = normalize(positionWorld.sub(cameraPosition)), up = w.y.negate().max(0.03), rx = w.xz.div(up), fres = float(0.04).add(pow(float(1).sub(up), 4).mul(0.42)), px = length(fwidth(q));
+      const at = mod(positionWorld.xz.add(rx.mul(1.7)), float(71)), far = smoothstep(2.2, 5.5, length(rx).mul(1.7));   // where the mirrored ray meets the ceiling; seen flat it meets the wall behind instead
+      const lampR = smoothstep(0.66, 0.84, noise2(at.mul(0.8))).mul(3.4), wallR = noise2(vec2(atan(w.x, w.z).mul(9), 2.7)).mul(0.34).add(0.04), env = mix(vec3(0.16, 0.135, 0.1).add(vec3(1, 0.84, 0.6).mul(lampR)), vec3(1, 0.76, 0.5).mul(wallR), far);
+      const arc = q.add(vec2(noise2(q.mul(1.3)), noise2(q.mul(1.3).add(9))).mul(0.35)), wipe = noise2(vec2(length(arc.sub(floor(arc.div(1.1)).add(0.5).mul(1.1))).mul(34), noise2(floor(arc.div(1.1))).mul(20))), rub = smoothstep(0.42, 0.7, fbm(q.mul(1.7).add(3))), shine = gloss.mul(float(1).sub(rub.mul(0.55))).mul(wipe.mul(0.5).add(0.7));
+      const cq = q.div(0.31), cc = floor(cq), jit = vec2(h21(cc.add(3.3)), h21(cc.add(8.8))).sub(0.5).mul(0.6), rr = length(fract(cq).sub(0.5).sub(jit)).mul(0.31), R0 = h21(cc.add(5.5)).mul(0.008).add(0.033), gap = smoothstep(0.25, 0.6, noise2(q.mul(16)));
+      const ringA = smoothstep(px.add(0.0032), 0.0006, abs(rr.sub(R0))).mul(step(0.74, h21(cc.add(1.1)))).mul(gap).mul(0.5), scr = smoothstep(0.35, 0.05, abs(noise2(q.mul(vec2(3, 9)).add(noise2(q.mul(2)).mul(3))).sub(0.5).mul(60))).mul(smoothstep(0.004, 0.001, px)).mul(0.12);
+      return mix(base, base.mul(ring), ringA).mul(float(1).add(wipe.sub(0.5).mul(0.07))).mul(float(1).sub(scr)).add(env.mul(fres).mul(shine));
+    };
     // 1 checker
     If(id.equal(1), () => {
       const s = select(scl.greaterThan(0.001), scl, float(0.3));
@@ -190,7 +201,16 @@ function albedoNode(ultra = false, /** High and Ultra: the light's direction alo
       const dark = select(variant.greaterThan(0.5), vec3(0.32, 0.035, 0.03), c.mul(0.045));
       // Ultra (oversight: "too crisp and uniform"): every tile a shade off its neighbours, and grime packed into the grout
       const tone = ultra ? h21(cell).sub(0.5).mul(0.1).add(1) : float(1), gl = ultra ? float(0.035) : float(0.02), gd = ultra ? float(0.42) : float(0.25);
-      col.assign(mix(dark, c, par).mul(tone).mul(lines(fract(uvv.div(s)), gl).mul(gd).add(float(1).sub(gd))));
+      // laid once and walked on for thirty years (oversight, Dec 2026: "too contrasty and flawless"): the white yellowed under old wax, the black
+      // gone gray where feet go, streaks of marbling in each tile, corners broken off, black heel marks
+      const age = clamp(pat.z.mul(1.6), 0, 1), px = length(fwidth(uvv)), near = smoothstep(0.02, 0.004, px), th = h21(cell.add(17.3)), wax = fbm(uvv.mul(0.42).add(4.7)), foot = smoothstep(0.4, 0.66, fbm(uvv.mul(vec2(0.62, 0.24)).add(9.1)));
+      const along0 = select(th.lessThan(0.5), uvv, uvv.yx), streak = noise2(along0.mul(vec2(11, 90)).add(th.mul(50))).mul(near).sub(near.mul(0.5));
+      const wh = c.mul(mix(vec3(1, 1, 1), vec3(0.86, 0.75, 0.52), smoothstep(0.3, 0.7, wax).mul(age).mul(0.85))).mul(float(1).sub(foot.mul(age).mul(0.24))).mul(streak.mul(0.16).add(1));
+      const bk = mix(dark, vec3(0.115, 0.1, 0.082).add(dark.mul(0.6)), foot.mul(0.75).add(0.25).mul(age).mul(0.8)).mul(streak.mul(0.35).add(1));
+      const tq = fract(uvv.div(s)), cq = min(tq, float(1).sub(tq)), chip = smoothstep(0.012, 0.0, cq.x.add(cq.y).sub(h21(cell.add(step(0.5, tq).mul(3.7)).add(2.2)).sub(0.8).mul(0.75)).add(noise2(uvv.mul(60)).sub(0.5).mul(0.05))).mul(age).mul(near);
+      const hq = uvv.div(0.41), hc = floor(hq), ha = h21(hc.add(6.1)).mul(6.283), hp = fract(hq).sub(0.5), hu = hp.x.mul(cos(ha)).add(hp.y.mul(sin(ha))), hv = hp.y.mul(cos(ha)).sub(hp.x.mul(sin(ha))).add(hu.mul(hu).mul(0.9)), heel = smoothstep(0.014, 0.004, abs(hv)).mul(smoothstep(0.17, 0.09, abs(hu))).mul(step(0.62, h21(hc.add(1.9)))).mul(age).mul(foot.mul(0.6).add(0.25)).mul(near);
+      const laid = mix(bk, wh, par).mul(h21(cell).sub(0.5).mul(age.mul(0.14)).add(1)).mul(tone).mul(lines(tq, gl).mul(gd).add(float(1).sub(gd)));
+      col.assign(mix(mix(laid, vec3(0.03, 0.027, 0.024), heel.mul(0.75)), vec3(0.17, 0.14, 0.105), chip));
     });
     // 2 hex mosaic (approximated by offset round tiles)
     If(id.equal(2), () => {
@@ -341,7 +361,9 @@ function albedoNode(ultra = false, /** High and Ultra: the light's direction alo
       const r = reflect(normalize(positionWorld.sub(cameraPosition)), normalize(normalWorld));
       // floor bounce below the horizon, bright ceiling/fixtures above, a narrow dark horizon band (studio-chrome look)
       const env = mix(float(0.5), float(1.05), smoothstep(-0.15, 0.55, r.y)).mul(float(1).sub(smoothstep(0.12, 0.0, abs(r.y.add(0.05))).mul(0.35)));
-      col.assign(c.mul(select(variant.greaterThan(0.5), env.mul(0.5).add(0.5), env)));
+      // what stands round it: walls lighter and darker by direction, and the lamps, small and hard (matte plastic without them)
+      const azC = atan(r.x, r.z), around = noise2(vec2(azC.mul(2.6), r.y.mul(2.2).add(5))).mul(0.62).add(0.66), lampC = smoothstep(0.72, 0.9, noise2(vec2(azC.mul(4.3).add(2), r.y.mul(3.1)))).mul(smoothstep(0.12, 0.4, r.y)).mul(1.5);
+      col.assign(c.mul(select(variant.greaterThan(0.5), env.mul(0.5).add(0.5), env.mul(around))).add(c.mul(0.5).add(0.3).mul(lampC).mul(select(variant.greaterThan(0.5), float(0.3), float(1)))));
     });
     // 14 vinyl upholstery: tufted diamond + sheen
     If(id.equal(14), () => {
@@ -418,13 +440,21 @@ function albedoNode(ultra = false, /** High and Ultra: the light's direction alo
       const sp1 = step(0.88, noise2(uvv.mul(160))), sp2 = step(0.9, noise2(uvv.mul(170).add(9.1)));
       const speck = c.mul(float(1).sub(sp1.mul(0.25))).add(sp2.mul(0.08));
       col.assign(select(variant.lessThan(0.5), boomCol, select(variant.lessThan(1.5), c.mul(linen), speck)).mul(ln));
+      If(normalWorld.y.greaterThan(0.7), () => { col.assign(lived(col, float(0.55), vec3(0.62, 0.47, 0.32))); });
+    });
+    // 43 a bar's top: grain under varnish
+    If(id.equal(43), () => {
+      const gr = noise2(uvv.mul(vec2(2.2, 46))).mul(0.5).add(noise2(uvv.mul(vec2(7, 170))).mul(0.3)), wood = c.mul(gr.mul(0.75).add(0.68)).mul(fbm(uvv.mul(vec2(0.9, 2.4))).mul(0.3).add(0.85));
+      col.assign(select(normalWorld.y.greaterThan(0.7), lived(wood, float(1), vec3(1.7, 1.55, 1.35)), wood));
     });
     // 38 a filled bottle: liquid and glass swallow the light in the middle, the edges glow with what comes through, and a lamp and a
     // window stand in it as tall narrow highlights
     If(id.equal(38), () => {
       const n = normalize(normalWorld), v = normalize(cameraPosition.sub(positionWorld)), nv = abs(dot(n, v)), r = reflect(v.negate(), n);
       const side = atan(r.x, r.z), bar = smoothstep(0.17, 0.05, abs(side.sub(0.9))).mul(0.9).add(smoothstep(0.1, 0.03, abs(side.add(1.7))).mul(0.6)).mul(smoothstep(0.75, 0.35, abs(r.y)));
-      col.assign(c.mul(float(1).sub(nv).pow(1.6).mul(1.9).add(0.3)).add(vec3(0.85, 0.83, 0.78).mul(bar)));
+      // p above 0: how far up its height it is filled; empty glass over the liquid lets the shelf behind through. wear: dust lying on the shoulders
+      const empty = step(0.001, pat.y).mul(smoothstep(pat.y.sub(0.002), pat.y.add(0.002), uvv.y)), full = c.mul(float(1).sub(nv).pow(1.6).mul(1.9).add(0.3)), hollow = mix(c, vec3(0.13, 0.125, 0.11), 0.4).mul(float(1).sub(nv).pow(1.8).mul(1.5).add(0.38)), dust = pat.z.mul(smoothstep(-0.1, 0.75, n.y)).mul(0.6).add(pat.z.mul(0.12));
+      col.assign(mix(mix(full, hollow, empty).add(vec3(0.85, 0.83, 0.78).mul(bar).mul(float(1).sub(pat.z.mul(0.55)))), vec3(0.3, 0.27, 0.22), dust));
     });
     // 17 mirror: dark, silvered, view dependent
     If(id.equal(17), () => {
@@ -536,7 +566,7 @@ function albedoNode(ultra = false, /** High and Ultra: the light's direction alo
     feat = select(id.equal(10).and(variant.lessThan(1.5)), float(0.022), feat); feat = select(id.equal(7).and(variant.lessThan(0.5)), float(0.02), feat);
     feat = select(id.equal(21).and(variant.equal(1)), float(0.05), feat);   // a newspaper filters its own small print
     feat = select(id.equal(3).and(variant.greaterThan(0.5)), float(0.03), feat);   // the strip floor keeps its strips to mid distance
-    feat = select(id.greaterThan(37.5).and(id.lessThan(42.5)), float(99), feat);   // bottles, china, steel and labels: uv 0..1 or none, they soften themselves
+    feat = select(id.greaterThan(37.5).and(id.lessThan(43.5)), float(99), feat);   // bottles, china, steel and labels: uv 0..1 or none, they soften themselves
     const fade = float(1).sub(smoothstep(feat.mul(0.3), feat.mul(1.1), fw));
     col.assign(mix(c.mul(0.84), col, fade));
     // a hex floor walked on for sixty years (wear over 0.8): every tile its own shade, dirt in the joints, squares laid again in a lighter
@@ -561,7 +591,7 @@ function albedoNode(ultra = false, /** High and Ultra: the light's direction alo
       [5, 'terrazzo', 0.5, 1, () => variant.lessThan(0.5)], [5, 'terrazzo', 0.32, 1, () => variant.greaterThan(0.5).and(variant.lessThan(1.5))], [10, 'plaster_painted', 1.2, 0, () => variant.greaterThan(1.5)], [11, 'wood_paneling', 1.0, 0, null],
       [14, 'leather_worn', 0.2, 0, null], [22, 'carpet_patterned_or_plain', 0.6, 0, null], [23, 'concrete_floor_grimy', 2.0, 1, null],
       [24, 'fabric_upholstery', 0.3, 0, () => variant.lessThan(1.5)], [24, 'fur_or_fleece', 0.34, 0, () => variant.greaterThan(1.5)],
-      [26, 'wood_paneling', 0.8, 0, null], [13, 'metal_brushed', 0.6, 0, null],
+      [26, 'wood_paneling', 0.8, 0, null], [43, 'wood_paneling', 0.8, 0, null], [13, 'metal_brushed', 0.6, 0, null],
       [3, 'wood_planks_good', 1.5, 1, () => pat.z.lessThan(0.55).and(variant.lessThan(0.5))], [3, 'wood_planks_worn', 1.5, 1, () => pat.z.greaterThanEqual(0.55).and(variant.lessThan(0.5))], [3, 'wood_paneling', 0.9, 0, () => variant.greaterThan(0.5)],
       // Ultra only (slotIndex is -1 elsewhere, so these entries drop out): later entries win
       [5, 'marble_beige', 2.6, 1, () => variant.greaterThan(1.5).and(variant.lessThan(2.5))], [5, 'marble_veined', 5.2, 1, () => variant.greaterThan(2.5).and(variant.lessThan(3.5))],

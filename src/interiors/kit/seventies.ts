@@ -62,7 +62,7 @@ export function shadeLamp(k: Kit, x: number, y: number, z: number, glaze: Mat, l
 
 /** A banker's lamp: weighted brass foot, a stem with a pull chain, a trough of green cased glass, white inside. Glass runs along z */
 export function bankersLamp(k: Kit, x: number, y: number, z: number, toward: 1 | -1, lit = 1) {
-  const br = tint(M.chrome, '#a88450'), L = 0.155, N = 22, CASED: Mat = { ...tint(M.glass, '#3f9a5c'), pat: Pat.Bottle, p: 0 },   // green glass over white: dark and glossy from outside
+  const br = tint(M.chrome, '#a88450'), L = 0.155, N = 22, CASED: Mat = { ...tint(M.glass, '#3f9a5c'), pat: Pat.Bottle, p: 0, wear: 0 },   // green glass over white: dark and glossy from outside
     ring = (r: number, yy: number): V3[] => Array.from({ length: 18 }, (_, j) => { const a = (j / 18) * Math.PI * 2; return [x + Math.cos(a) * r, yy, z + Math.sin(a) * r * 1.3]; });
   k.loft([ring(0.072, y), ring(0.074, y + 0.012), ring(0.05, y + 0.024), ring(0.018, y + 0.034), ring(0.008, y + 0.06)], br, { metres: true, flip: true }); k.tube([x, y + 0.05, z], [x, y + 0.3, z], 0.007, br, 8); k.tube([x, y + 0.29, z - 0.07], [x, y + 0.29, z + 0.07], 0.006, br, 6);
   const cx = x + toward * 0.035, cy = y + 0.235, prof = (R0: number) => Array.from({ length: N + 1 }, (_, i): [number, number] => { const a = Math.PI * (0.02 + 0.8 * (i / N)); return [cx + toward * Math.cos(a) * R0, cy + Math.sin(a) * R0 * 0.95]; });

@@ -201,7 +201,7 @@ export function counter(k: Kit, f: Frame, len: number, o: { h?: number; d?: numb
   const h = o.h ?? 1.0, d = o.d ?? 0.6, oh = o.overhang ?? 0.22;
   pbox(k, f, 0, 0, 0.08, len, 0.12, d, o.kick ?? M.chrome);
   pbox(k, f, 0, 0.12, 0, len, h - 0.04, d, o.front ?? M.formicaRed, { collide: 'cover' });
-  pbox(k, f, -0.03, h - 0.04, -oh, len + 0.03, h, d + 0.02, o.top ?? M.formicaCream);
+  pbox(k, f, -0.03, h - 0.04, -oh, len + 0.03, h, d + 0.02, o.top?.pat === Pat.Wood && !k.low ? { ...o.top, pat: Pat.BarTop, p: 0 } : o.top ?? M.formicaCream);
   pbox(k, f, -0.03, h - 0.07, -oh, len + 0.03, h - 0.04, -oh + 0.025, M.chrome, { occlude: false });
   if (k.ultra) {   // Ultra: a half-round chrome edge banding along the top's front (oversight: real trim profiles)
     const [ax, az] = toWorld(f, -0.03, -oh), [bx, bz] = toWorld(f, len + 0.03, -oh), [cx, cz] = toWorld(f, 0, -oh - 1), nx = cx - toWorld(f, 0, -oh)[0], nz = cz - toWorld(f, 0, -oh)[1];

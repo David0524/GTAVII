@@ -15,7 +15,7 @@ import { W as WM } from './wear';
 
 const lowN = (k: Kit, n: number) => (k.low ? Math.max(1, Math.round(n * 0.5)) : n);
 const W = (f: Frame, x: number, y: number, z: number): V3 => { const [wx, wz] = toWorld(f, x, z); return [wx, y, wz]; };
-const GLASS_COLS: Mat[] = [tint(M.glass, '#3a5a2a'), tint(M.glass, '#5a3a1a'), tint(M.glass, '#b08a4a'), tint(M.glass, '#8a9a8a'), tint(M.glass, '#6a2a1a'), tint(M.glass, '#2a3a2a'), tint(M.glass, '#c9cfca'), tint(M.glass, '#a8672a'), tint(M.glass, '#1f4a34'), tint(M.glass, '#7a4a20'), tint(M.glass, '#c4cfc9'), tint(M.glass, '#8f2418')];
+export const GLASS_COLS: Mat[] = [tint(M.glass, '#3a5a2a'), tint(M.glass, '#5a3a1a'), tint(M.glass, '#b08a4a'), tint(M.glass, '#8a9a8a'), tint(M.glass, '#6a2a1a'), tint(M.glass, '#2a3a2a'), tint(M.glass, '#c9cfca'), tint(M.glass, '#a8672a'), tint(M.glass, '#1f4a34'), tint(M.glass, '#7a4a20'), tint(M.glass, '#c4cfc9'), tint(M.glass, '#8f2418')];
 
 // ---------------------------------------------------------------- bar
 const PAPERS = ['#ded2b0', '#cfc6b2', '#e6dfcc', '#d8c9a0', '#c9b48a', '#d9d6cc', '#b8b39c', '#d9b25a'].map((c) => tint(M.paper, c)), SEAL = ['#8a2a20', '#b8923e', '#2c2a28', '#3e5a3a', '#c9c2ae', '#2f3f63'].map((c) => tint(M.paper, c));
@@ -32,23 +32,31 @@ const SHAPES: { rings: [number, number][]; lab: [number, number, number]; seal?:
 ];
 const LABEL_HALF = [0.33, 0.26, 0.4, 0.5, 0.22, 0.3];
 /** One bottle (lofted body, shoulder, neck, cap) standing at (x,y,z); `face` is the way its label looks (radians, x = cos, z = -sin), else it stands turned anyhow. */
-export function bottle(k: Kit, x: number, y: number, z: number, h = 0.3, r = 0.04, mat?: Mat, kind = 0, /** sides on High */ sides = 12, face?: number) {
-  const S = SHAPES[kind] ?? SHAPES[0], sq = S.sides === 4 && !k.low, seg = k.low ? 5 : sq ? 4 : sides, m0 = mat ?? k.wr.pick(GLASS_COLS), m: Mat = k.low ? m0 : { ...m0, pat: Pat.Bottle, p: 0 };
+export function bottle(k: Kit, x: number, y: number, z: number, h = 0.3, r = 0.04, mat?: Mat, kind = 0, /** sides on High */ sides = 12, face?: number, o: { /** one number per brand: bottles that share it share label, cap and seal */ brand?: number; /** how full, 0 to 1 */ level?: number; dust?: number } = {}) {
+  const S = SHAPES[kind] ?? SHAPES[0], sq = S.sides === 4 && !k.low, seg = k.low ? 5 : sq ? 4 : sides, m0 = mat ?? k.wr.pick(GLASS_COLS), m: Mat = k.low ? m0 : { ...m0, pat: Pat.Bottle, p: o.level === undefined ? 0 : Math.max(0.004, o.level / S.rings.length), wear: o.dust ?? 0 };
   // which label, inks, cap and turn: a hash of where it stands, so the shared random stream stays as it was
-  const H = (n: number) => { const v = Math.sin(x * 91.7 + y * 37.3 + z * 63.1 + n * 17.17) * 9187.3; return v - Math.floor(v); };
+  const H = (n: number) => { const v = Math.sin(x * 91.7 + y * 37.3 + z * 63.1 + n * 17.17) * 9187.3; return v - Math.floor(v); }, B = (n: number) => { if (o.brand === undefined) return H(n); const v = Math.sin(o.brand * 311.7 + n * 17.17) * 9187.3; return v - Math.floor(v); };
   const turn = face === undefined ? H(1) * Math.PI * 2 : face + (H(1) - 0.5) * 0.9, off = sq ? turn - Math.PI / 4 : 0, sr = sq ? 1.25 : 1;
   const ring = (rr: number, yy: number): V3[] => Array.from({ length: seg }, (_, i) => { const a = off + (i / seg) * Math.PI * 2; return [x + Math.cos(a) * rr * sr, yy, z - Math.sin(a) * rr * sr] as V3; });
   k.loft(S.rings.map(([rr, yy]) => ring(r * rr, y + h * yy)), m, { capEnd: true });
-  k.cyl(x, y + h * S.cap[1], z, r * S.cap[0], h * S.cap[2], kind === 5 ? m : k.low ? M.black : CAPS[Math.floor(H(2) * CAPS.length)], seg);
+  k.cyl(x, y + h * S.cap[1], z, r * S.cap[0], h * S.cap[2], kind === 5 ? m : k.low ? M.black : CAPS[Math.floor(B(2) * CAPS.length)], seg);
   if (k.low) return;
-  const u = H(3), v = Math.floor(H(4) * 6), [l0, l1, lr] = S.lab;
+  const u = B(3), v = Math.floor(B(4) * 6), [l0, l1, lr] = S.lab;
   if (l1 > 0 && u < 0.94) {
-    const full = !sq && u < 0.14, mid = (l0 + l1) / 2 + (H(5) - 0.5) * 0.06, hh = Math.min(l1 - l0, LABEL_HALF[v]) * (0.72 + H(6) * 0.28), y0 = y + h * Math.max(l0, mid - hh / 2), y1 = y + h * Math.min(l1, mid + hh / 2);
-    const lm: Mat = { ...PAPERS[Math.floor(H(7) * PAPERS.length)], pat: Pat.Label, p: v + 0.02 + H(8) * 0.94, wear: 0.15 };
+    const full = !sq && u < 0.14, mid = (l0 + l1) / 2 + (B(5) - 0.5) * 0.06, hh = Math.min(l1 - l0, LABEL_HALF[v]) * (0.72 + B(6) * 0.28), y0 = y + h * Math.max(l0, mid - hh / 2), y1 = y + h * Math.min(l1, mid + hh / 2);
+    const lm: Mat = { ...PAPERS[Math.floor(B(7) * PAPERS.length)], pat: Pat.Label, p: v + 0.02 + B(8) * 0.94, wear: 0.15 };
     if (sq) k.wrapLabel(x, y0, y1, z, r * lr * sr * 1.012 + 0.0005, 4, (off / (Math.PI * 2)) * 4, 1, lm);
     else { const n = full ? seg : Math.max(3, Math.round(seg * (0.34 + H(9) * 0.16))), i0 = Math.round((turn / (Math.PI * 2)) * seg - n / 2); k.wrapLabel(x, y0, y1, z, r * lr * 1.012 + 0.0005, seg, i0, n, lm); }
   }
-  if (S.seal && H(10) > 0.45) { const [s0, s1, s2] = S.seal; k.wrapLabel(x, y + h * s0, y + h * s1, z, r * s2 * 1.04 + 0.0005, seg, 0, seg, SEAL[Math.floor(H(11) * SEAL.length)]); }
+  if (S.seal && B(10) > 0.45) { const [s0, s1, s2] = S.seal; k.wrapLabel(x, y + h * s0, y + h * s1, z, r * s2 * 1.04 + 0.0005, seg, 0, seg, SEAL[Math.floor(B(11) * SEAL.length)]); }
+}
+/** Who stands next to whom on a shelf of n places: brands in clumps of one to four, a place left empty here and there, somebody's half-gone bottle at the front of a clump. */
+export function shelfRow(n: number, seed: number): ({ brand: number; pull: number; level?: number } | null)[] {
+  const h = (a: number) => { const v = Math.sin(seed * 12.9898 + a * 78.233) * 43758.5453; return v - Math.floor(v); }, out: ({ brand: number; pull: number; level?: number } | null)[] = [];
+  for (let g = 0; out.length < n; g++) { const m = 1 + Math.floor(h(g * 5 + 1) ** 1.9 * 4), brand = Math.floor(h(g * 5 + 2) * 997) + 1;
+    for (let j = 0; j < m && out.length < n; j++) { const q = h(g * 31 + j * 7 + 3); out.push({ brand, pull: ((m - 1) / 2 - j) * 0.07 + (q - 0.5) * 0.12, level: q < 0.42 ? undefined : 0.12 + (q - 0.42) * 1.5 }); }
+    if (h(g * 5 + 4) < 0.34 && out.length < n) out.push(null); }
+  return out;
 }
 /** A back-bar run: tiered shelves of bottles along frame x (wall at +z), under-lit. */
 export function backBar(k: Kit, f: Frame, len: number, tiers = 3) {
@@ -56,15 +64,15 @@ export function backBar(k: Kit, f: Frame, len: number, tiers = 3) {
     const y = 1.1 + t * 0.36;
     bb(k, f, 0, y - 0.03, -0.05, len, y, 0.2, M.woodDark, 0.006);
     const n = lowN(k, Math.floor(len / 0.09));
+    const row = shelfRow(n, t * 7.3 + f.x * 1.7 + f.z * 0.9);
     for (let q = 0; q < n; q++) {
-      const lx = 0.06 + (q / n) * (len - 0.12) + k.wr.range(-0.01, 0.01), lz = 0.05 + k.wr.range(0, 0.08); const [wx, wz] = toWorld(f, lx, lz);
-      const h0 = k.wr.range(0.24, 0.34), r0 = k.wr.range(0.03, 0.045);
-      // local hash (the stream draws exactly as before): a mix of kinds, a gap where a bottle's out, a pour spout on the speed rail
-      const hv = Math.sin((t * 131 + q) * 12.9898 + f.x * 7.1 + f.z * 3.7) * 43758.5453, v = hv - Math.floor(hv);
-      if (v < 0.12) { k.wr.pick(GLASS_COLS); continue; }
-      const kind = v < 0.27 ? 1 : v < 0.42 ? 2 : v < 0.52 ? 3 : v < 0.62 ? 4 : v < 0.66 ? 5 : v < 0.75 ? 6 : 0;
-      bottle(k, wx, y, wz, kind === 2 && t < tiers - 1 ? Math.min(h0, 0.265) : h0, r0, undefined, kind, 12, f.yaw + Math.PI / 2);
-      if (t === 0 && v > 0.82) k.tube([wx, y + h0 * 0.98, wz], [wx + Math.cos(f.yaw) * 0.04, y + h0 * 1.12, wz - Math.sin(f.yaw) * 0.04], 0.005, M.chrome, 4);   // pour spout
+      const pick = row[q], j = k.wr.range(-0.01, 0.01), lz = 0.05 + k.wr.range(0, 0.08), h1 = k.wr.range(0.24, 0.34), r1 = k.wr.range(0.03, 0.045); if (!pick || k.low) k.wr.pick(GLASS_COLS);   // (the shared stream draws as before)
+      if (!pick) continue; else if (!k.low) k.wr.pick(GLASS_COLS);
+      const B = (c: number) => { const v = Math.sin(pick.brand * 57.31 + c * 13.7) * 9187.3; return v - Math.floor(v); }, lx = 0.06 + ((q + pick.pull) / n) * (len - 0.12) + j * 0.4, [wx, wz] = toWorld(f, lx, lz);
+      const v = B(1), kind = v < 0.2 ? 1 : v < 0.34 ? 2 : v < 0.46 ? 3 : v < 0.6 ? 4 : v < 0.64 ? 5 : v < 0.75 ? 6 : 0, h0 = k.low ? h1 : 0.25 + B(2) * 0.08, r0 = k.low ? r1 : 0.031 + B(3) * 0.011, h = kind === 2 && t < tiers - 1 ? Math.min(h0, 0.265) : h0;
+      bottle(k, wx, y, wz, h, r0, GLASS_COLS[Math.floor(B(4) * GLASS_COLS.length)], kind, 12, f.yaw + Math.PI / 2, { brand: pick.brand, level: pick.level, dust: t === tiers - 1 ? 0.35 : 0.05 });
+      // pour spouts on the shelf the bartender works from
+      if (t === 0 && kind !== 5 && pick.level !== undefined && !k.low) { const top = y + h * (SHAPES[kind].cap[1] + SHAPES[kind].cap[2]); k.tube([wx, top - 0.004, wz], [wx, top + 0.018, wz], 0.007, M.black, 7); k.tube([wx, top + 0.016, wz], [wx + Math.cos(f.yaw) * 0.022, top + 0.055, wz - Math.sin(f.yaw) * 0.022], 0.0038, M.chrome, 6); }
     }
   }
   const [lx, lz] = toWorld(f, len / 2, 0.1); k.light(lx, 1.15, lz, [1, 0.85, 0.6], 0.5, 'neon');  // the warm under-shelf glow
