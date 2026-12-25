@@ -30,9 +30,10 @@ const dive: PoseKey[] = [ // to the left; the mover carries the body 1.6 m
   { t: 0, hips: [0, 0, 0], chest: [0, 0, 0], hipTurn: [0, 0, 0], head: [0, 0, 0], l: FL, r: FR, lh: 'hang', rh: 'hang' },
   { t: 0.12, hips: [0.05, -0.2, 0.02], hipTurn: [10, 0, 0], chest: [22, 0, -10], head: [4, -20, 0], l: { ...FL, pitch: 10 }, r: { ...FR, pitch: 14 } },
   { t: 0.34, hips: [0.02, -0.04, 0], hipTurn: [6, 0, -14], chest: [12, 0, -16], head: [0, -26, 6], lh: wide(0.62, 1.32, 0.12, 1), rh: wide(0.4, 1.2, 0.26, -1), l: { at: [0.34, 0.02], up: 0.16, yaw: 20, pitch: 10 }, r: { at: [-0.42, -0.04], up: 0.14, yaw: -10, pitch: 35 } },
-  { t: 0.52, hips: [0.06, -0.2, 0], hipTurn: [10, 0, 4], chest: [26, 0, 8], head: [-2, -24, 0], lh: wide(0.5, 0.95, 0.28, 1), rh: wide(0.34, 1.1, 0.3, -1), l: { at: [0.3, 0.02], yaw: 22 }, r: { at: [-0.2, -0.05], up: 0.05, yaw: -10, pitch: 20 } },
-  { t: 0.72, hips: [0.04, -0.17, 0], chest: [22, -8, 0], head: [-4, -34, 0], l: { at: [0.26, 0.02], yaw: 20 }, r: { at: [-0.14, -0.03], yaw: -12 }, lh: wide(0.4, 0.95, 0.26, 1), rh: wide(0.32, 1.02, 0.28, -1) },
-  { t: 1.3, hips: [0, 0, 0], hipTurn: [0, 0, 0], chest: [3, -6, 0], head: [0, -20, 0], l: FL, r: FR, lh: 'hang', rh: 'hang' },
+  { t: 0.52, hips: [0.06, -0.2, 0], hipTurn: [10, 0, 4], chest: [26, 0, 8], head: [-2, -24, 0], lh: wide(0.5, 0.95, 0.28, 1), rh: wide(0.34, 1.1, 0.3, -1), l: { at: [0.28, 0.02], yaw: 20 } }, { t: 0.6, r: { at: [-0.16, -0.04], yaw: -12 } }, // the left foot lands first
+  { t: 0.72, hips: [0.04, -0.17, 0], chest: [22, -8, 0], head: [-4, -34, 0], lh: wide(0.4, 0.95, 0.26, 1), rh: wide(0.32, 1.02, 0.28, -1) },
+  { t: 0.8, l: { at: [0.28, 0.02], yaw: 20 } }, { t: 1.0, r: { at: [-0.16, -0.04], yaw: -12 } }, { t: 1.04, l: FL }, { t: 1.26, r: FR }, // and they come in under him one after the other
+  { t: 1.3, hips: [0, 0, 0], hipTurn: [0, 0, 0], chest: [3, -6, 0], head: [0, -20, 0], lh: 'hang', rh: 'hang' },
 ];
 const UPA = wide(0.31, 1.52, 0.2, 1, 40), UPB = wide(0.31, 1.52, 0.2, -1, -40), HIA = wide(0.3, 1.72, 0.1, 1, 60), HIB = wide(0.3, 1.72, 0.1, -1, -60);
 const down = (z: number, y = -0.44): PoseKey => ({ t: 0, hips: [0, y, z] });
