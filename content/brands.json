@@ -2567,6 +2567,25 @@
           "#FFFFFF"
         ]
       }
+    },
+    {
+      "id": "brand.woolgathers",
+      "real": "F. W. Woolworth",
+      "name": "Woolgather's",
+      "category": "five-and-ten store",
+      "similarity": 0.7,
+      "joke": "'Woolgather's: five, ten, and lost in thought.'",
+      "art": "Cream capitals drawn fresh on a dark green board, a sheep asleep over the door. Never gold letters on red, never a W in a diamond, never initials before the name.",
+      "status": "in use (Fifth Avenue, northeast corner of E 39th St)",
+      "ids": [],
+      "store": {
+        "at": "Fifth Ave & E 39th St",
+        "side": "ne_corner",
+        "game": 2433,
+        "sign": "WOOLGATHER'S",
+        "window": "5 · 10 · AND UP. MOSTLY UP",
+        "note": "A real five-and-ten stood on this corner until about 1980 (building research, record 869)."
+      }
     }
   ],
   "flagged": [],
@@ -2639,7 +2658,10 @@
       "Knell Telephone",
       "Choose Manhattan Bank",
       "Moribund Oil",
-      "Ex-Oh Gas"
+      "Ex-Oh Gas",
+      "Smirkers",
+      "Life Sentence",
+      "Woolgather's"
     ],
     "registrationNotes": [
       {

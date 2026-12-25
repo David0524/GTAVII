@@ -2,9 +2,9 @@
 
 *Working list from the narrative team, not legal advice. "Why it should be safe" is our reasoning. Our checks were quick web searches; nobody has searched the trademark registers thoroughly.*
 
-**Our rules.** A joke name must be plainly a parody, must not contain a whole real mark, must not be a one-letter swap, and must use its own colors, lettering and slogan. When we found that an original name matched a real business, we changed it. **Read first:** the 23 rows marked ▲, then the real places at the end.
+**Our rules.** A joke name must be plainly a parody, must not contain a whole real mark, must not be a one-letter swap, and must use its own colors, lettering and slogan. When we found that an original name matched a real business, we changed it. **Read first:** the 24 rows marked ▲, then the real places at the end.
 
-## 1. Parodies of real companies (69)
+## 1. Parodies of real companies (70)
 
 Why these should be safe: each jokes on the real name in different words, does not contain it whole, and has its own artwork.
 
@@ -33,6 +33,7 @@ Why these should be safe: each jokes on the real name in different words, does n
 | ▲ TV Glued | TV Guide | magazine (weekly TV listings) | Same first word, same product. |
 | ▲ The Manhattan Tomes | The New York Times | newspaper | A live newspaper. |
 | ▲ Trumpet Motorcycles | Triumph | motorcycles | Same product, similar sound. |
+| ▲ Woolgather's | F. W. Woolworth | five-and-ten store | Same first four letters, same trade, on the real store's own corner. |
 | Air Frantic | Air France | foreign airline | |
 | Ambletrak | Amtrak (National Railroad Passenger Corp., 1971) | intercity passenger railroad | |
 | Appalled Chemical | Allied Chemical (Allied Chemical Tower) | chemical company / building | |
