@@ -35,6 +35,10 @@ export interface SubtitleEvent { id: string; speaker: string; text: string; dura
 export interface SubtitleEndEvent { id: string; cut: boolean; text?: string }
 
 let lineSerial = 0;
+/** Does a line that names a time of day fit the clock? `hours`: [from, to] "HH:MM", may pass midnight; none: any time. */
+export function inHours(hours: readonly string[] | undefined, minutes: number): boolean {
+  if (!hours || hours.length < 2) return true; const [a, b] = hours.map((h) => { const [x, y] = h.split(':').map(Number); return x * 60 + (y || 0); }), m = ((minutes % 1440) + 1440) % 1440; return a <= b ? m >= a && m < b : m >= a || m < b;
+}
 
 export class DialogueSystem {
   private scripts = new Map<string, Script>();
@@ -213,7 +217,7 @@ export class DialogueSystem {
 
   /** Bark pools from content/barks/<pool>.json ({ id, lines: [{ context, emotion, text }] }). */
   private bags = new ShuffleBags();
-  private pools = new Map<string, Promise<{ lines: { context?: string; emotion?: string; text: string; who?: string }[] } | null>>();
+  private pools = new Map<string, Promise<{ lines: { context?: string; emotion?: string; text: string; who?: string; hours?: [string, string] }[] } | null>>();
   private poolFetch(pool: string) {
     const name = pool.replace(/^barks\./, '');
     let p = this.pools.get(name);
@@ -235,13 +239,16 @@ export class DialogueSystem {
     if (!lines.length) return false;
     // No-repeat shuffle bag per (pool, context, emotion filter): every line once before any repeats (narrative's BARK_PASS).
     const bagKey = (c: string) => `${pool}|${c}|${emotions?.join(',') ?? ''}${who ? `|${who}` : ''}`, sigOf = (ls: typeof lines) => ls.map((x) => x.text).join('\u0001');
-    const l = lines[this.bags.draw(bagKey(context), lines.length, sigOf(lines), this.env.rng)];
+    // "Afternoon." is not said at half past one at night. Drawn from the whole bag and drawn again, so the bag doesn't start afresh with the hour.
+    const now = this.env.clock.minutes; let l = lines[this.bags.draw(bagKey(context), lines.length, sigOf(lines), this.env.rng)];
+    for (let k = 0; k < lines.length * 2 && !inHours(l.hours, now); k++) l = lines[this.bags.draw(bagKey(context), lines.length, sigOf(lines), this.env.rng)];
+    if (!inHours(l.hours, now)) return false;
     // Who says it: a lead's line in a shared pool is marked "(Teddy)"; a shop's belongs to the role in its context.
     const mark = LEAD_MARK[/^\((\w+)\)/.exec(l.text)?.[1] ?? '']; if (mark) speaker = mark; else if (/^(barks\.)?(shops|daily_change)$/.test(pool) && !speaker.startsWith('npc.occupant.')) speaker = roleSpeaker(context); else if (/^(barks\.)?indoor_fear$/.test(pool)) speaker = fearSpeaker(context, l.who);
     // While this bark's bank is loaded: the next picks this pool will make (this context's next 3; the next of its other
     // common contexts), both voices of the archetype, go into the line cache, so they don't load the bank again.
     const also: { speaker: string; emotion?: string; text?: string }[] = []; const base = speaker.replace(/\.b$/, '');
-    const take = (c: string, k: number) => { const ls = p!.lines.filter((x) => x.context === c && (!emotions || emotions.includes(x.emotion ?? ''))); if (!ls.length) return; for (const i of this.bags.peek(bagKey(c), ls.length, sigOf(ls), this.env.rng, k)) for (const sp of [base, `${base}.b`]) also.push({ speaker: sp, emotion: ls[i].emotion, text: ls[i].text }); };
+    const take = (c: string, k: number) => { const ls = p!.lines.filter((x) => x.context === c && (!emotions || emotions.includes(x.emotion ?? ''))); if (!ls.length) return; for (const i of this.bags.peek(bagKey(c), ls.length, sigOf(ls), this.env.rng, k)) if (inHours(ls[i].hours, now)) for (const sp of [base, `${base}.b`]) also.push({ speaker: sp, emotion: ls[i].emotion, text: ls[i].text }); };
     if (this.lib) { take(context, 3); for (const c of HARVEST_CONTEXTS) if (c !== context) take(c, 1); }
     const buf = this.lib ? await this.lib.get(speaker, l.emotion, l.text, 0.8, 0, also) : null; // a bark that comes late is worse than a placeholder
     this.bark(l.text, at, speaker, subtitle, l.emotion, buf, filter); this.stats.barks++;
