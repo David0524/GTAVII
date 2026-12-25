@@ -43,6 +43,9 @@ Main thread on that walk: typical / 99th / longest: 9.4 15.4 / 23.7 / 51 ms; 029
 | Fifth (-26, -70) | +3.0% (-6.4 to 9.9) | 2488 -> 2564 ms |
 
 **The W 23rd cost is older than the Tenderloin step:** 029681ec6 against 9.4 at those two spots: frame +43.8% (39.9 to 62.9), main thread +11.7% (5.3 to 15.2), CPU time of the drawing process +65%, draws -10%, triangles -16%. So it is pixel work.
+Two causes ruled out at (17, -52), and one found for (-56, -42):
+- **Not anisotropic filtering** (dear in software only): held at 1 on both sides the gap stays, +69.4% (47.6 to 79.8), against +63.7% (42.0 to 70.1) with normal filtering.
+- **Ground shader's repeated texture reads** (weather's fix, 8eccc60ca against 7ce60eca6): -16.5% (-19.7 to -10.1) at (-56, -42), nothing at (17, -52), -1.2% (-3.4 to 1.1). Both views together -5.3% (-13.0 to -2.2).
 All figures here are in today's look without baked light on both sides; ?look=hdr&gi=1 is not measured.
 
 Street furniture in full within 12 m (5ce7563fb, default against ?nearprops=0), Seventh / W 28th and Fifth / W 23rd: frame -0.8% (-1.9 to 1.9), main thread -0.8% (-2.6 to 1.7): no measurable cost.
