@@ -36,7 +36,10 @@ const opt = (k: string, d: string) => { const i = args.indexOf(`--${k}`); return
 const ENGINE = opt('engine', 'espeak') as 'espeak' | 'kokoro';
 const CONTENT = opt('content', 'public/content'), OUT = ENGINE === 'kokoro' ? 'public/audio/voice_kokoro' : 'public/audio/voice', JOBS = +opt('jobs', ENGINE === 'kokoro' ? '3' : '4');
 /** Renders live here keyed by hash; Vercel's build cache restores node_modules/.cache between builds. */
-const CACHE = opt('cache', ENGINE === 'kokoro' ? 'node_modules/.cache/t74-voices-kokoro' : 'node_modules/.cache/t74-voices');
+/** --masters (Kokoro): every line at the model's full band (24 kHz), 24 bit, lossless, with its mouth timings and a table; nothing is cut down for a
+ *  browser and nothing is packed. tools/audio/export-voices.ts makes the 48 kHz WAVs a game engine wants from them. */
+const MASTERS = args.includes('--masters');
+const CACHE = opt('cache', MASTERS ? 'node_modules/.cache/t74-masters' : ENGINE === 'kokoro' ? 'node_modules/.cache/t74-voices-kokoro' : 'node_modules/.cache/t74-voices');
 /** --soft (the deploy build): never fail the build; anything not rendered plays the placeholder voice. */
 const SOFT = args.includes('--soft');
 const bail = (msg: string): never => { if (SOFT) { console.warn(`[audio:voices] ${msg}; continuing without (re-)rendered speech (placeholder voice)`); process.exit(0); } console.error(msg); process.exit(1); };
@@ -381,6 +384,8 @@ const WHISPER = (e: string) => e === 'whisper';
 function run(cmd: string, a: string[]): Promise<void> {
   return new Promise((res, rej) => { const p = spawn(cmd, a, { stdio: ['ignore', 'ignore', 'pipe'] }); let e = ''; p.stderr.on('data', (d) => (e += d)); p.on('close', (c) => (c === 0 ? res() : rej(new Error(`${cmd} ${c}: ${e.slice(0, 300)}`)))); });
 }
+/** 32-bit float, mono: what the masters pass between steps, so nothing is rounded twice. */
+function writeWavF(path: string, x: Float32Array, sr: number) { const b = Buffer.alloc(44 + x.length * 4); b.write('RIFF', 0); b.writeUInt32LE(36 + x.length * 4, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(3, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(sr, 24); b.writeUInt32LE(sr * 4, 28); b.writeUInt16LE(4, 32); b.writeUInt16LE(32, 34); b.write('data', 36); b.writeUInt32LE(x.length * 4, 40); for (let i = 0; i < x.length; i++) b.writeFloatLE(x[i], 44 + i * 4); writeFileSync(path, b); }
 function writeWav(path: string, x: Float32Array, sr: number) {
   const b = Buffer.alloc(44 + x.length * 2); b.write('RIFF', 0); b.writeUInt32LE(36 + x.length * 2, 4); b.write('WAVE', 8); b.write('fmt ', 12); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(sr, 24); b.writeUInt32LE(sr * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(x.length * 2, 40);
   for (let i = 0; i < x.length; i++) b.writeInt16LE(Math.max(-32768, Math.min(32767, Math.round(x[i] * 32767))), 44 + i * 2); writeFileSync(path, b);
@@ -427,7 +432,8 @@ function lipsOf(j: Job): [number, string, number][] {
 /** The faces' keys in the clip's own time, shut at its end. */
 function mouth(sym: string[], dur: number[], shift: number, end: number): [number, string, number][] {
   const out = (toVisemes(sym, dur).keys as [number, string, number][]).map(([t, v, w]) => [+Math.max(0, t + shift).toFixed(3), v, w] as [number, string, number]).filter((k, i, l) => i === l.length - 1 || l[i + 1][0] > k[0]);
-  if (out.length && out[out.length - 1][1] !== 'sil') out.push([+Math.max(out[out.length - 1][0] + 0.05, end - 0.04).toFixed(3), 'sil', 1]); return out;
+while (out.length && out[out.length - 1][0] > end - 0.06) out.pop(); // (what the model held on to after the last sound was trimmed off)
+  if (!out.length || out[out.length - 1][1] !== 'sil') out.push([+Math.max(0, end - 0.04).toFixed(3), 'sil', 1]); return out;
 }
 const withBeat = (x: Float32Array, sr: number, [a, b]: [number, number]) => { const n = Math.round(a * sr), y = new Float32Array(n + x.length + Math.round(b * sr)); y.set(x, n); return y; };
 async function renderOne(j: Job) {
@@ -519,7 +525,7 @@ const kWorkers: { send: (job: object) => Promise<any> }[] = [];
 if (ENGINE === 'kokoro') {
   if (!existsSync('tools/audio/kokoro/node_modules/kokoro-js')) bail('Kokoro tool not installed: cd tools/audio/kokoro && npm install');
   for (let w = 0; w < JOBS; w++) {
-    const p = spawn(process.execPath, [KWORKER], { stdio: ['pipe', 'pipe', 'inherit'], env: { ...process.env, ...(LIPS ? { KOKORO_TIMED: '1' } : {}) } }); let buf = ''; const waiting = new Map<string, (v: any) => void>(); let ready!: () => void; const isReady = new Promise<void>((res) => (ready = res));
+    const p = spawn(process.execPath, [KWORKER], { stdio: ['pipe', 'pipe', 'inherit'], env: { ...process.env, ...(LIPS || MASTERS ? { KOKORO_TIMED: '1' } : {}) } }); let buf = ''; const waiting = new Map<string, (v: any) => void>(); let ready!: () => void; const isReady = new Promise<void>((res) => (ready = res));
     p.stdout.on('data', (d: Buffer) => { buf += d; let i; while ((i = buf.indexOf('\n')) >= 0) { const l = buf.slice(0, i); buf = buf.slice(i + 1); let m: any; try { m = JSON.parse(l); } catch { continue; } if (m.ready) ready(); else if (m.fatal) bail(m.fatal); else waiting.get(m.id)?.(m); } });
     kWorkers.push({ send: async (job: any) => { await isReady; return new Promise((res) => { waiting.set(job.id, res); p.stdin.write(JSON.stringify(job) + '\n'); }); } });
   }
@@ -556,12 +562,12 @@ async function renderKokoro(j: Job) {
   // Resumable: a sidecar next to each finished line records what it was rendered with (a killed run loses no work).
   const side = join(CACHE, `${j.key}.json`); const prev = old.files[j.key] ?? (existsSync(side) ? JSON.parse(readFileSync(side, 'utf8')) : null);
   if (prev?.voice === voiceStr && existsSync(flac)) {
-    const sd = existsSync(side) ? JSON.parse(readFileSync(side, 'utf8')) : { ...prev }; if (!sd.tp16) { if (await peak16(flac)) peakFixed++; sd.tp16 = true; writeFileSync(side, JSON.stringify(sd)); }
+    const sd = existsSync(side) ? JSON.parse(readFileSync(side, 'utf8')) : { ...prev }; if (!sd.tp16 && !MASTERS) { if (await peak16(flac)) peakFixed++; sd.tp16 = true; writeFileSync(side, JSON.stringify(sd)); }
     files[j.key] = { dur: prev.dur, speaker: j.speaker, emotion: j.emotion, voice: voiceStr, ...(emo.dry ? { dry: true } : {}) } as any; skipped++; return; }
   const raw = join(tmpdir(), `t74k-${j.key}.f32`); const w = kWorkers[kNext++ % kWorkers.length];
   const res = await w.send({ id: j.key, text: said, voice: c.voice, speed, out: raw }); if (!res.ok) throw new Error(`kokoro: ${res.error}`);
   const rb = readFileSync(raw); rmSync(raw); let y: Float32Array = new Float32Array(rb.buffer, rb.byteOffset, rb.byteLength / 4).slice(); let sr = res.sampleRate as number;
-  if (st) { const a = join(tmpdir(), `t74k-${j.key}-a.wav`), b = join(tmpdir(), `t74k-${j.key}-b.f32`); writeWav(a, y, sr); const k = 2 ** (st / 12);
+  if (st) { const a = join(tmpdir(), `t74k-${j.key}-a.wav`), b = join(tmpdir(), `t74k-${j.key}-b.f32`); (MASTERS ? writeWavF : writeWav)(a, y, sr); const k = 2 ** (st / 12);
     await run(FFMPEG, ['-hide_banner', '-loglevel', 'error', '-y', '-i', a, '-af', `asetrate=${Math.round(sr * k)},aresample=${sr},atempo=${(1 / k).toFixed(5)}`, '-f', 'f32le', '-ac', '1', '-ar', String(sr), b]);
     const bb = readFileSync(b); y = new Float32Array(bb.buffer, bb.byteOffset, bb.byteLength / 4).slice(); rmSync(a); rmSync(b); }
   { let hp = 0, prev = 0; const k = Math.exp(-2 * Math.PI * 90 / sr); for (let i = 0; i < y.length; i++) { const v = y[i]; hp = k * (hp + v - prev); prev = v; y[i] = hp; } }
@@ -569,6 +575,12 @@ async function renderKokoro(j: Job) {
   if (film) y = film1949(y, sr, j.key);
   const m = measure(resampleTo48(y, sr), resampleTo48(y, sr), 48000); const g = isFinite(m.integrated) ? 10 ** ((TARGET_LUFS + db - m.integrated) / 20) : 1; for (let i = 0; i < y.length; i++) y[i] *= g;
   y = tpLimit(y, sr, -1); if (beat) y = withBeat(y, sr, beat);
+  if (MASTERS) {
+    const tmp = join(tmpdir(), `t74m-${j.key}.wav`); writeWavF(tmp, y, sr); await run(FFMPEG, ['-hide_banner', '-loglevel', 'error', '-y', '-i', tmp, '-c:a', 'flac', '-sample_fmt', 's32', '-bits_per_raw_sample', '24', '-map_metadata', '-1', flac]); rmSync(tmp);
+    const up = resampleTo48(y, sr), q = measure(up, up, 48000), sounds = res.sounds as [string, number][], len = res.samples / res.sampleRate, b0 = beat?.[0] ?? 0; files[j.key] = { dur: +(y.length / sr).toFixed(3), speaker: j.speaker, emotion: j.emotion, voice: voiceStr } as any;
+    writeFileSync(side, JSON.stringify({ ...files[j.key], lufs: +q.integrated.toFixed(1), peak: +q.truePeak.toFixed(1), mouth: mouth(sounds.map(([x]) => x || ' '), sounds.map(([, t], i) => Math.max(0, (sounds[i + 1]?.[1] ?? len) - t)), b0, b0 + len) }));
+    if (++done % 50 === 0) console.log(`${done} rendered, ${skipped} unchanged (${((Date.now() - t0) / 1000).toFixed(0)} s)`); return;
+  }
   const tmp = join(tmpdir(), `t74k-${j.key}.wav`); writeWav(tmp, y, sr);
   await run(FFMPEG, ['-hide_banner', '-loglevel', 'error', '-y', '-i', tmp, '-ar', String(BANK_SR), '-c:a', 'flac', '-sample_fmt', 's16', '-map_metadata', '-1', flac]); rmSync(tmp);
   if (await peak16(flac)) peakFixed++;
@@ -587,6 +599,13 @@ if (LIPS) {
 }
 const queue = [...jobs.values()].sort((a, b) => Number(/^dlg\.m\d/.test(b.refs[0] ?? "")) - Number(/^dlg\.m\d/.test(a.refs[0] ?? ""))); // missions first
 await Promise.all(Array.from({ length: JOBS }, async () => { while (queue.length) await render(queue.shift()!); }));
+if (MASTERS) {
+  // The table goes with the recordings: one row per line, in the script's order.
+  const cell = (v: unknown) => { const t = String(v ?? ''); return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; }, rows = ['key,where,also,mission,speaker,emotion,seconds,lufs,true_peak_dbtp,voice,text'], dir = 'docs/unreal/audio'; let miss = 0;
+  for (const j of jobs.values()) { const side = join(CACHE, `${j.key}.json`); if (!files[j.key] || !existsSync(side)) { miss++; continue; } const f = JSON.parse(readFileSync(side, 'utf8')), m = /^dlg\.m(\d+)/.exec(j.refs.find((r) => /^dlg\.m\d/.test(r)) ?? '');
+    rows.push([j.key, j.refs[0], j.refs.slice(1).join(' '), m ? `M${+m[1]}` : '', j.speaker, j.emotion, f.dur, f.lufs, f.peak, f.voice, j.text].map(cell).join(',')); }
+  mkdirSync(dir, { recursive: true }); writeFileSync(join(dir, 'voice_lines.csv'), rows.join('\n') + '\n'); writeFileSync(cacheIndex, JSON.stringify({ files })); console.log(`${rows.length - 1} masters (${done} new, ${failed} failed, ${miss} missing): ${dir}/voice_lines.csv`); process.exit(failed ? 1 : 0);
+}
 // ------------------------------------------------------------------ banks
 // One file per line was 14,000+ files in dist (Vercel's deploy limit is 15,000; and thousands of small requests on a
 // phone). Lines are packed into banks: one Opus/WebM and one AAC file each, at most BANK_MAX seconds, plus an index
