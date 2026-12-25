@@ -1018,7 +1018,7 @@
       "rule": ""
     },
     {
-      "name": "Plymouth",
+      "name": "Plymouth Theater",
       "kind": "stage",
       "sign": "PLYMOUTH",
       "summer1974": "Good Evening; its end wasn't checked",
@@ -1048,7 +1048,7 @@
     {
       "name": "46th Street",
       "kind": "stage",
-      "sign": "46TH STREET THEATRE",
+      "sign": "46TH STREET",
       "summer1974": "Raisin",
       "rule": ""
     },
@@ -1062,7 +1062,7 @@
   ],
   "realHouseRules": [
     "Real theaters and the hotel keep their names, in plain letters drawn fresh: no copied logo, marquee design or photograph. Movie house chains and film companies are never named.",
-    "Real plays (Raisin, Grease, Pippin, Good Evening, A Moon for the Misbegotten): the title in plain capitals and the word THEATRE, as facts. No logo, no artwork, no names of people, no quotes from reviews, no prizes.",
+    "Real plays (Raisin, Grease, Pippin, Good Evening, A Moon for the Misbegotten): the title in plain capitals and the name of the house, as facts. No logo, no artwork, no names of people, no quotes from reviews, no prizes.",
     "Movie houses show our invented films only, each on one house. No adult film at a house with a real name.",
     "A house marked `not found` or `not researched`: name and lights only, no title and no claim that it is closed.",
     "Slogans and jokes stand on our own brands only."

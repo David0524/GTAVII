@@ -727,7 +727,7 @@ for r in rows(SQUARE2, 4):
     north.append(dict(id='square.' + r[0], kind=kd, text=r[1].split('/'), small='' if r[2] == '.' else r[2], look=r[3]))
 realhouses = [dict(name=n, kind=k, sign=g, summer1974=w, rule='' if u == '.' else u) for n, k, g, w, u in rows(REALHOUSES, 5)]
 NORTH_RULES = ['Real theaters and the hotel keep their names, in plain letters drawn fresh: no copied logo, marquee design or photograph. Movie house chains and film companies are never named.',
-               'Real plays (Raisin, Grease, Pippin, Good Evening, A Moon for the Misbegotten): the title in plain capitals and the house's name, as facts. No logo, no artwork, no names of people, no quotes from reviews, no prizes.',
+               'Real plays (Raisin, Grease, Pippin, Good Evening, A Moon for the Misbegotten): the title in plain capitals and the name of the house, as facts. No logo, no artwork, no names of people, no quotes from reviews, no prizes.',
                'Movie houses show our invented films only, each on one house. No adult film at a house with a real name.',
                'A house marked `not found` or `not researched`: name and lights only, no title and no claim that it is closed.',
                'Slogans and jokes stand on our own brands only.']
