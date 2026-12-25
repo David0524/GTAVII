@@ -1149,6 +1149,8 @@ function rearOpenMaterial() {
   return rearMat;
 }
 
+/** Trucks whose cab is seen into: 'livUV' x another TRUCK_UV on, y from the height a car's belt would have under this driver. */
+const CABS = new Set(['boxtruck', 'stepvan', 'garbage', 'ambulance', 'fire', 'icecream', 'pickup', 'van']), TRUCK_UV = 10;
 const PASSENGER = new Set(['sedan', 'police', 'coupe', 'compact', 'wagon', 'taxi']);
 function liveryUV(geo: THREE.BufferGeometry, spec: ModelSpec | undefined) {
   const pos = geo.getAttribute('position'), nrm = geo.getAttribute('normal'), kind = geo.getAttribute('kind');
@@ -1157,6 +1159,7 @@ function liveryUV(geo: THREE.BufferGeometry, spec: ModelSpec | undefined) {
   if (tire) { for (let i = 0; i < uv.length; i++) if (tire.array[i] > TIRE_UV - 2) uv[i] = tire.array[i]; geo.deleteAttribute('tireUV'); }
   // a car's glass: metres behind the driver's hip and above the belt, for the seats seen through it
   if (spec && kind && PASSENGER.has(spec.cls)) for (let i = 0; i < pos.count; i++) if (kind.getX(i) === 1) { uv[i * 2] = GLASS_UV + pos.getZ(i) - spec.seats.driver[2]; uv[i * 2 + 1] = GLASS_UV + pos.getY(i) - spec.beltY; }
+  if (spec && kind && CABS.has(spec.cls)) for (let i = 0; i < pos.count; i++) { const z = pos.getZ(i) - spec.seats.driver[2]; if (kind.getX(i) === 1 && z < 0.9) { uv[i * 2] = GLASS_UV + TRUCK_UV + z; uv[i * 2 + 1] = GLASS_UV + pos.getY(i) - spec.seats.driver[1] - 0.27; } }
   if (spec?.cls === 'bus' && kind) for (let i = 0; i < pos.count; i++) if (kind.getX(i) === 1) { uv[i * 2] = BUS_UV + pos.getZ(i); uv[i * 2 + 1] = BUS_UV + pos.getY(i) - spec.beltY; }
   const c = spec?.cls === 'boxtruck' ? spec.cargo?.[0] : undefined;
   if (c && c.kind === 'box' && nrm && kind) {
@@ -1253,7 +1256,7 @@ function fixedLook(m: THREE.MeshStandardNodeMaterial, halfAtlas = false, movingU
   // through the panes of a car: the street beyond, dim, with the seat backs dark against it (a bench from the side,
   // two headrests over a bench from the front and rear)
   const coach: any = glass.mul(step(float(BUS_UV - 20), lu.x)).greaterThan(0.5);
-  const cab: any = step(float(GLASS_UV - 10), lu.x), gz: any = lu.x.sub(GLASS_UV), gy: any = lu.y.sub(GLASS_UV);
+  const cab: any = step(float(GLASS_UV - 10), lu.x), truckCab: any = step(float(GLASS_UV + TRUCK_UV / 2), lu.x), gz: any = lu.x.sub(GLASS_UV).sub(truckCab.mul(TRUCK_UV)), gy: any = lu.y.sub(GLASS_UV);
   const paneS: any = smoothstep(float(0.35), float(0.65), (nrmC().x as any).abs());
   const backAt = (z: number, top: number): any => { const lean: any = gz.sub(z).sub(gy.mul(0.2)); return (smoothstep(float(0.1), float(0.075), lean.abs()) as any).mul(smoothstep(float(top + 0.02), float(top - 0.02), gy)); };
   const seatS: any = (backAt(0.24, 0.42) as any).max(backAt(1.19, 0.2));
@@ -1262,7 +1265,7 @@ function fixedLook(m: THREE.MeshStandardNodeMaterial, halfAtlas = false, movingU
   const inCoach = (what: 'col' | 'glow'): any => { const ny: any = nrmC(); return busPane(mix(p.x, lu.x.sub(BUS_UV), step(float(0.5), ny.x.abs())), lu.y.sub(BUS_UV), ny.x, ny.z, day)[what]; };
   const car: any = mix(vec3(0.018, 0.02, 0.022), mix(vec3(0.04, 0.038, 0.036), vec3(0.012, 0.012, 0.012), seats), cab);
   const tone: any = cabinTone((at('instPaint', 'vec3') as any).add((at('instWear', 'vec3') as any).mul(0.37))), lean = LEAN; // (wear too: cabs are all one paint)
-  const pane = CABIN ? (Fn(() => { const c: any = car.toVar(); If(cab.greaterThan(0.5), () => { c.assign(carPane(vec3(p.x, gy, gz), nrmC(), tone, day, lean, INST && movingU ? { on: movingU, duck: carDuck } : undefined)); }); return c; }) as any)() : car;
+  const pane = CABIN ? (Fn(() => { const c: any = car.toVar(); If(cab.greaterThan(0.5), () => { c.assign(carPane(vec3(p.x, gy, gz), nrmC(), tone, day, lean, INST && movingU ? { on: movingU, duck: carDuck } : undefined, truckCab)); }); return c; }) as any)() : car;
   const through: any = select(coach, inCoach('col'), pane); // a coach shows its cabin (a branch: the cars don't pay for it)
   const glassCol: any = MIRRORED ? through : mix(through, mix(street, sky.mul(mix(float(0.12), float(1), day)), above), fres.mul(mix(float(0.85), float(1.1), skyK)).mul(mix(float(1), float(0.72), cab)));
   // every painted or bare part (the step van's and the box truck's bodies live in this mesh), not glass/chrome/wood

@@ -2,7 +2,7 @@ import * as THREE from 'three/webgpu';
 import { MODEL_BY_ID } from './models';
 import { getAsset, variantOf, oldDents, type Variant } from './assets';
 import { initialState } from './state';
-import type { GeneratedModel } from './gen/body';
+import { seesInside, CAR_FLOOR, type GeneratedModel } from './gen/body';
 import type { ModelSpec } from './gen/spec';
 import { createMaterialSetSteps, type MaterialSet, sharesMaterials, type Quality } from './gen/materials';
 import { bindTex, sharedPlateMaterial } from './gen/objTex';
@@ -55,9 +55,19 @@ export interface StaticCarOptions {
 }
 
 /** A static car's material options (the share key's input: tests check the warm-up covers every structure). */
+function shade(hex: number, k: number) { const c = (v: number) => Math.round(v * k); return (c((hex >> 16) & 255) << 16) | (c((hex >> 8) & 255) << 8) | c(hex & 255); }
+const SEATS = [0x5a4632, 0x6a1e1e, 0x1f2a44, 0x2a2a2a, 0x8a7350, 0x3a4a2a];
+/** A car's seats, trim and cabin, by its variant: the same driven or parked, so both draw with one material set. */
+export function cabinLook(spec: ModelSpec, v: Variant) {
+  const seat = v.interior ?? SEATS[v.seed % SEATS.length];
+  return {
+    seat, interior: shade(seat, 0.55),
+    cabin: seesInside(spec) ? { driver: spec.seats.driver, belt: spec.beltY, floor: spec.sillY + CAR_FLOOR, heavy: spec.cls === 'taxi' ? 1 : spec.cls === 'police' ? 0.8 : 0.3, partZ: spec.cls === 'taxi' ? spec.seats.driver[2] + 0.34 : undefined } : undefined,
+  };
+}
 export function staticSetOptions(spec: ModelSpec, v: Variant, g: GeneratedModel, dirt?: number) {
   return {
-    paint: v.paint, paint2: spec.paint2, roof: spec.roofColor ?? 'paint', metallic: v.metallic, vinyl: v.vinylColor, dirt: dirt ?? v.dirt,
+    paint: v.paint, paint2: spec.paint2, roof: spec.roofColor ?? 'paint', metallic: v.metallic, vinyl: v.vinylColor, dirt: dirt ?? v.dirt, ...cabinLook(spec, v),
     seeThroughGlass: true, wear: { age: v.wear.age, rust: v.wear.rust, shape: wearShape(g, spec) },
   } as const;
 }

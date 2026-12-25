@@ -1693,11 +1693,23 @@ const SHARE_TIERS = new Set<Quality>(typeof location !== 'undefined' && new URLS
 export const sharesMaterials = (q: Quality) => SHARE_TIERS.has(q);
 const SHARED = new Map<string, { set: BuiltSet; nodes: N[]; sig: string; slot: Map<N, number> }>();
 let sigWarned = false;
+/**
+ * A roof in the body's color or in its own, a second color or none: one structure all the same (`?vehroof=0`: a set each,
+ * which built the paint, glass, chrome and trims again for every combination). The set always has all three paints; which
+ * of them a slot draws with is the car's own choice (`tied`).
+ */
+const ONE_ROOF = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehroof') !== '0'; } catch { return true; } })();
+function tied<T extends { array: THREE.Material[]; wheelArray: THREE.Material[]; joined: JoinedSet; joinedFar: JoinedSet | null; bySlot: Record<Slot, THREE.Material> }>(b: T, o: SetOptions): T {
+  const second: Slot = o.paint2 === undefined ? 'paint' : 'paint2', roof: Slot = typeof o.roof === 'number' ? 'roof' : o.roof === 'paint2' ? second : 'paint';
+  const from = SLOTS.map((s) => SLOTS.indexOf(s === 'roof' ? roof : s === 'paint2' ? second : s)), n = SLOTS.length;
+  const pickJ = (j: JoinedSet): JoinedSet => { const at = j.bins.map((_, i) => from[i % n] + (i >= n ? n : 0)); return { mats: j.mats, bins: at.map((i) => j.bins[i]), looks: at.map((i) => j.looks[i]) }; };
+  return { ...b, array: from.map((i) => b.array[i]), wheelArray: from.map((i) => b.wheelArray[i]), joined: pickJ(b.joined), joinedFar: b.joinedFar && pickJ(b.joinedFar), bySlot: { ...b.bySlot, paint2: b.bySlot[second], roof: b.bySlot[roof] } };
+}
 /** What shapes the graphs (everything else is a per-car value). The signature check below catches anything missed. */
 export function shareKey(q: Quality, o: SetOptions) {
   const sh = o.wear?.shape, wearOn = !!o.wear && (o.wear.age > 0 || o.wear.rust > 0);
   return [q, wearOn, !!o.wear, !!sh, !!sh?.wheel, !!sh?.box, !!sh?.seams?.length, !!sh?.screen, !!o.cabin, o.seeThroughGlass ?? false,
-    o.interior !== undefined, typeof o.roof === 'number' ? 'own' : o.roof, o.paint2 !== undefined, o.seat !== undefined].join('|');
+    o.interior !== undefined, ...(ONE_ROOF ? [] : [typeof o.roof === 'number' ? 'own' : o.roof, o.paint2 !== undefined]), o.seat !== undefined].join('|');
 }
 const matSig = (b: BuiltSet) => [...b.array, ...b.wheelArray].map((m) => `${m.type}${m.transparent ? 't' : ''}`).join(',');
 /**
@@ -1706,8 +1718,9 @@ const matSig = (b: BuiltSet) => [...b.array, ...b.wheelArray].map((m) => `${m.ty
  * live in its own store (bind) and reach the shared uniforms per drawn object. Without `share` it is one set per car.
  */
 export function createMaterialSet(q: Quality, o: SetOptions & { share?: boolean }): MaterialSet { return runAll(createMaterialSetSteps(q, o)); }
-export function* createMaterialSetSteps(q: Quality, o: SetOptions & { share?: boolean }): Generator<void, MaterialSet> {
-  if (!o.share || !SHARE_TIERS.has(q)) return yield* buildSetSteps(q, o);
+export function* createMaterialSetSteps(q: Quality, o0: SetOptions & { share?: boolean }): Generator<void, MaterialSet> {
+  if (!o0.share || !SHARE_TIERS.has(q)) return yield* buildSetSteps(q, o0);
+  const o = ONE_ROOF ? { ...o0, paint2: o0.paint2 ?? o0.paint, roof: typeof o0.roof === 'number' ? o0.roof : o0.paint } : o0, own = (m: MaterialSet) => (ONE_ROOF ? tied(m, o0) : m);
   const key = shareKey(q, o), hit = SHARED.get(key);
   // build in record mode: every per-car value gets its slot (the cached set's node for that slot on a hit)
   const r: Rec = { vals: [], nodes: hit?.nodes ?? null, made: [], sig: [] };
@@ -1725,13 +1738,13 @@ export function* createMaterialSetSteps(q: Quality, o: SetOptions & { share?: bo
     fresh.dispose();
     const r2: Rec = { vals: [], nodes: null, made: [], sig: [] };
     rec = r2;
-    let own: BuiltSet;
-    try { own = buildSet(q, o); } finally { rec = null; }
-    return carView({ set: own, slot: new Map(r2.made.map((n, i) => [n, i])) }, r2.vals, own, false);
+    let mine: BuiltSet;
+    try { mine = buildSet(q, o); } finally { rec = null; }
+    return own(carView({ set: mine, slot: new Map(r2.made.map((n, i) => [n, i])) }, r2.vals, mine, false));
   }
   // a set another car already draws: staged promotions must not hide its materials (traffic.ts promote)
   if (base.set !== fresh) for (const m of [...base.set.array, ...base.set.wheelArray, ...base.set.joined.mats, ...(base.set.mismatch ? [base.set.mismatch] : [])]) if (m) m.userData.shareReused = true;
-  return carView(base, r.vals, fresh, base.set !== fresh);
+  return own(carView(base, r.vals, fresh, base.set !== fresh));
 }
 /** One car's view of a shared set: the shared materials, handles on its own values. */
 function carView(base: { set: BuiltSet; slot: Map<N, number> }, vals: Vals, fresh: BuiltSet, discardFresh: boolean): MaterialSet {
