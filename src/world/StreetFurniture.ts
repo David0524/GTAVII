@@ -26,6 +26,8 @@ import { buildSignPole, BLADE_H, BLADE_W, BLADE_Y } from './streets/poleKit';
 import { PoleSet, poleMatrices } from './streets/poleSet';
 import { FarSet, NearPool, type Model } from './streets/propPool';
 import type { Mark } from './streets/dressing';
+import { PlacedPieces } from './streets/placedPieces';
+import { WONDER_BUILDERS } from './streets/wonderKit';
 
 /** A fixed box collider: centre, half extents, yaw about +y then pitch about the box's own x. */
 export interface StaticBox { x: number; y: number; z: number; hx: number; hy: number; hz: number; yaw: number; pitch: number }
@@ -200,6 +202,7 @@ export class StreetFurniture {
     if (cast.length) { this.caster = new NearPool('furniture.caster', cast, casterMaterial(THREE.DoubleSide), NEAR_CAP); this.caster.mesh.castShadow = true; this.caster.mesh.layers.set(SHADOW_ONLY_LAYER); this.root.add(this.caster.mesh); }
     if (far.length) { this.farSet = new FarSet('furniture.far', far, 3000); this.root.add(...this.farSet.meshes); }
     this.nearBase = base; this.nearClose = mats.close ?? KIT_CLOSE;
+    this.placed = new PlacedPieces({ ...PROP_BUILDERS, ...WONDER_BUILDERS }, (k) => mats.material(k), base); this.root.add(this.placed.root);
     if (this.kitTypes.has('callbox')) await this.addKit('callbox', byType.get('callbox')!, [[-1, 0, { globe: build('callbox', 1, 0).globe }]], mats).catch((e) => console.warn('[furniture] alarm globes', e));
     if (byType.has('subway')) await this.addKit('subway', byType.get('subway')!, (base === 2 ? [2] : base === 1 ? [1, 2] : [0, 1, 2]).map((l) => [l, 0, build('subway', l, 0)]), mats).catch((e) => console.warn('[furniture] kit subway', e));
     this.redo();
@@ -411,6 +414,10 @@ export class StreetFurniture {
       if (d.flash) d.flash.needsUpdate = true;
     }
   }
+  private placed: PlacedPieces | null = null;
+  /** For scenes: puts a piece on the sidewalk (any of the furniture's kinds, or crackedpot, dominoes, iceblock, hydrantopen, paperbundle) and answers with the function that takes it away.
+   *  Does nothing before the kits are in. Walkers know nothing of it: the sim keeps its own list. */
+  place(name: string, x: number, z: number, yaw = 0, seed = 0): () => void { return this.placed?.place(name, x, z, yaw, seed) ?? (() => undefined); }
   private kitSlot = new Map<KitDraw, number[]>();
   /** the pooled kinds: near pieces in their steps, everything else (and what no longer fits) in the far set */
   private fill(cam: THREE.Vector3, reach: number) {
