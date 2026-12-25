@@ -2,7 +2,7 @@ import * as THREE from 'three/webgpu';
 import { min, fwidth, normalView, uniform, mix, smoothstep, color, float, vec2, vec3, positionLocal as meshPosition, positionView, normalLocal as meshNormal, normalWorld, varyingProperty, buffer, positionViewDirection, materialEmissive, mx_worley_noise_float, clamp, fract, abs, sin, time, step, atan, length, max, bumpMap, select, interleavedGradientNoise, screenCoordinate, triplanarTexture, positionPrevious } from 'three/tsl';
 import { noise, fractal } from './noiseTex';
 import { SLOTS, type Slot } from './builder';
-import { texture, texture3D, uv, attribute, Fn, If, vec4, materialReference, pmremTexture, reflectVector, pow } from 'three/tsl';
+import { texture, texture3D, uv, attribute, Fn, If, vec4, materialReference, pmremTexture, reflectVector, pow, property } from 'three/tsl';
 import { neutralCavity, type CavityField } from './cavity';
 import { DMG_P, DMG_N } from './morphs';
 import { MAX_PARTS } from './join';
@@ -305,17 +305,19 @@ export function withLodMask<T extends THREE.Material>(m: T): T {
  * Not used on low (phone) quality.
  */
 type TexKey = 'rubberH' | 'rubberR' | 'leatherH' | 'leatherR' | 'metalR' | 'grime' | 'rust';
-let TEX: Record<TexKey, THREE.Texture> | null = null;
+const TEX = new Map<TexKey, THREE.Texture>();
+const TEX_FILE: Record<TexKey, string> = { rubberH: 'rubber_h.jpg', rubberR: 'rubber_r.jpg', leatherH: 'leather_h.jpg', leatherR: 'leather_r.jpg', metalR: 'metal_r.jpg', grime: 'grime.jpg', rust: 'rust.jpg' };
 /** Texture tier: '512' (default) or '2k' (ultra quality: the 2048² versions in public/vehicles/tex2k). */
 let texTier: '512' | '2k' = '512';
 export function textureTier() { return texTier; }
-function cc0(): Record<TexKey, THREE.Texture> {
-  if (TEX) return TEX;
-  const base = ((import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/') + (texTier === '2k' ? 'vehicles/tex2k/' : 'vehicles/tex/');
-  const L = new THREE.TextureLoader();
-  const ld = (f: string) => { const t = L.load(base + f); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4; return t; };
-  TEX = { rubberH: ld('rubber_h.jpg'), rubberR: ld('rubber_r.jpg'), leatherH: ld('leather_h.jpg'), leatherR: ld('leather_r.jpg'), metalR: ld('metal_r.jpg'), grime: ld('grime.jpg'), rust: ld('rust.jpg') };
-  return TEX;
+/** One JPEG map, fetched on first use (rust alone used to fetch all seven). Rust is a chip mask: its 512 map holds 1 mm a texel, 51 KB against 364. */
+function cc0(k: TexKey): THREE.Texture {
+  let t = TEX.get(k); if (t) return t;
+  const base = ((import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/') + (texTier === '2k' && k !== 'rust' ? 'vehicles/tex2k/' : 'vehicles/tex/');
+  t = new THREE.TextureLoader().load(base + TEX_FILE[k]);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4;
+  TEX.set(k, t);
+  return t;
 }
 /** Triplanar sample (red channel) of a CC0 map, `scale` tiles per metre. */
 /**
@@ -344,7 +346,7 @@ export async function preloadCompressedTextures(renderer: THREE.Renderer, qualit
 export const compressedTexturesInUse = () => !!KTX;
 const tri = (k: TexKey, scale: number): N => {
   if (KTX && k !== 'rust') { const [pack, ch] = PACKED[k]; return (triplanarTexture(texture(KTX[pack]) as N, null, null, float(scale), positionLocal, normalLocal) as N)[ch]; }
-  return (triplanarTexture(texture(cc0()[k]) as N, null, null, float(scale), positionLocal, normalLocal) as N).r;
+  return (triplanarTexture(texture(cc0(k)) as N, null, null, float(scale), positionLocal, normalLocal) as N).r;
 };
 
 /** Fades high-frequency detail out with distance (it would only shimmer further away). */
@@ -581,6 +583,41 @@ export function setVehicleEnvironment(t: THREE.Texture | null) {
   for (const m of envMats.keys()) { m.envMap = t; m.needsUpdate = true; }
 }
 const lacquerK = uniform(1);
+/**
+ * How much of the panorama the scene's lights let a pixel mirror: 1 in the open, less in a building's shade (the baked
+ * street light dims three's own reflections there, render/gi/BakedLight). The sheens below are added as emitted light,
+ * which no light dims: a yellow cab in open shade kept the mirror of a sunlit street and came out tan. `?vehshade=0`: as before.
+ */
+const REFLECTED: N = property('float', 'vehReflected');
+const SHADE = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehshade') !== '0'; } catch { return true; } })();
+/** Reads that dimming off the lighting model: whatever scales the reflections it is given also scales the 1 handed to it here. */
+function readsReflected(m: THREE.Material) {
+  const mm = m as unknown as { setupLightingModel(b: unknown): N; setupLighting(b: unknown): N; emissiveNode: N }, make = mm.setupLightingModel.bind(m), light = mm.setupLighting.bind(m);
+  // three works out the emitted light before the lights: it is held back here and added when they are done
+  let glow: N = null;
+  mm.setupLighting = (b) => { const e = mm.emissiveNode; glow = e ?? null; if (e) mm.emissiveNode = vec3(0, 0, 0); try { return light(b); } finally { mm.emissiveNode = e; } };
+  mm.setupLightingModel = (b) => {
+    const model = make(b);
+    if (!model?.start || !glow) return model;
+    const out = glow, finish = model.finish.bind(model), start = model.start.bind(model), indirect = model.indirect.bind(model);
+    let probing = false, got: N = null, slot: N = null;
+    model.start = (builder: N) => {
+      // the slot three hands a clearcoat's reflection to; without a clearcoat, one that keeps nothing
+      const wrap = (c: N): N => { const add = c.addAssign?.bind(c); c.addAssign = (x: N) => { if (probing) { got = x; return x; } return add ? add(x) : x; }; return c; };
+      const coat = !!model.clearcoat;
+      if (!coat) slot = model.clearcoatRadiance = wrap({});
+      else { let v: N = null; Object.defineProperty(model, 'clearcoatRadiance', { configurable: true, get: () => v, set: (x: N) => { v = slot = x ? wrap(x) : x; } }); }
+      start(builder);
+    };
+    model.indirect = (builder: N) => {
+      if (SHADE && slot) { probing = true; slot.addAssign(float(1)); probing = false; }
+      REFLECTED.assign(got ?? float(1));
+      indirect(builder);
+    };
+    model.finish = (builder: N) => { finish(builder); builder.context.outgoingLight.addAssign(out); };
+    return model;
+  };
+}
 /** The sky's share of car reflections, 1 by day to ~0.12 with the street lights on (engine's env level), as a node. */
 export function vehicleSkyNode(): N { return lacquerK as N; }
 /** Extra specular-only sky gain on the High/Ultra lacquer (A/B: `?vehlacq=0`). */
@@ -599,14 +636,14 @@ function lacquerLobe(weight: N, rough: N, own?: N): N | null {
   // `own`: the gain over a clearcoat that already gives F of the light. Together they never return more than arrives
   // (a flat van side seen along its length came out near white: 5 x 0.4 of the street)
   const share: N = own ? max(F.mul(weight).div(F.mul(weight).add(1)).sub(F), 0).mul(own) : F.mul(weight);
-  return (pmremTexture(vehEnv, reflectVector, rough) as N).rgb.mul(share).mul(lacquerK);
+  return (pmremTexture(vehEnv, reflectVector, rough) as N).rgb.mul(share).mul(lacquerK).mul(REFLECTED);
 }
 /** The street mirrored in a traffic car's paint and glass: one read of the panorama, `weight` over a 4% Fresnel mirror, never above 1. */
 export function streetMirror(weight: N, rough: N, coat: N): N | null {
   if (!vehEnv) return null;
   const nv: N = (normalView as N).dot(positionViewDirection).clamp(0, 1);
   const k: N = float(0.04).add(float(0.96).mul(pow(float(1).sub(nv), 5))).mul(weight);
-  return (pmremTexture(vehEnv, reflectVector, rough) as N).rgb.mul(k.div(k.add(1)).mul(coat)).mul(lacquerK);
+  return (pmremTexture(vehEnv, reflectVector, rough) as N).rgb.mul(k.div(k.add(1)).mul(coat)).mul(lacquerK).mul(REFLECTED);
 }
 export function setVehicleEnvironmentIntensity(k: number) {
   // the street lights' panorama once they are mostly on (engine: k = 1 - 0.88 lightsOn), with some hysteresis
@@ -620,6 +657,7 @@ export function reflective<T extends THREE.Material>(m: T, intensity = 1): T {
   const sm = m as unknown as THREE.MeshStandardMaterial;
   envMats.set(sm, intensity);
   sm.envMap = vehEnv; sm.envMapIntensity = intensity * vehEnvK;
+  readsReflected(m);
   const d = m.dispose.bind(m);
   m.dispose = () => { envMats.delete(sm); d(); };
   return m;
@@ -779,7 +817,7 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
     const c = new THREE.Color(o.seat), sr = c.clone().convertLinearToSRGB(), mx = Math.max(sr.r, sr.g, sr.b);
     if (mx > 0.75) o = { ...o, seat: sr.multiplyScalar(0.75 / mx).convertSRGBToLinear().getHex() };
   }
-  if (q === 'ultra' && !TEX) texTier = '2k'; // first ultra material set picks the 2048² CC0 maps
+  if (q === 'ultra' && !TEX.size) texTier = '2k'; // first ultra material set picks the 2048² CC0 maps
   const s = noRec(() => sharedMats(q));
   const u: MatUniforms = { dirt: cu(o.dirt), wet: cu(0), burnt: cu(0), cracked: cu(0), age: cu(o.wear?.age ?? 0), rust: cu(o.wear?.rust ?? 0), tint: cu(0),
     dents: { p: Array.from({ length: DENT_SLOTS }, () => cu(new THREE.Vector4(0, -99, 0, 0.001))), a: [cu(new THREE.Vector4()), cu(new THREE.Vector4())] } };

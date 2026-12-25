@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three/webgpu';
-import { installAsyncLinks } from '../src/render/asyncLinks';
+import { frameBudget, installAsyncLinks } from '../src/render/asyncLinks';
 
 // A fake backend: records the order pipelines are issued in.
 function rig() {
@@ -24,4 +24,14 @@ test('asyncLinks: nearest first; linkPriority on an ancestor goes ahead of every
   links.run(() => undefined); // next frame drains
   assert.deepEqual(issued, ['post', 'heroHead', 'near', 'mid', 'far'], 'the full-screen pass first: without it there is no picture');
   assert.equal(links.stats.prioritised, 1);
+});
+
+test('asyncLinks: a program somebody waits for goes before trees and traffic that are never culled, whoever queued it', () => {
+  const { issued, links, backend, mesh } = rig(), road = {}, ros = [mesh('trees', 40), mesh('people', 30), mesh('otherBlock', 400), mesh('post', 0)].map((object, i) => ({ object, pipeline: i === 2 ? road : {} }));
+  ros[0].object.frustumCulled = false; ros[1].object.userData.linkPriority = 1; Object.assign(ros[3].object, { isQuadMesh: true }); links.first = new WeakSet([road]);
+  links.run(() => { for (const ro of ros) backend.createRenderPipeline(ro, null); }); links.run(() => undefined);
+  assert.deepEqual(issued, ['post', 'otherBlock', 'people', 'trees']);
+});
+test('asyncLinks: links get a share of the frame, more where nobody sees it', () => {
+  assert.equal(frameBudget(16, false), 6); assert.equal(frameBudget(1000, false), 50); assert.equal(frameBudget(16, true), 6); assert.equal(frameBudget(400, true), 100); assert.equal(frameBudget(5000, true), 250);
 });
