@@ -9,7 +9,8 @@
 import type { BuildingSpec, FaceSpec, FacadeTools, FloorSpec } from '../facade';
 import type { Kit, MatKey } from '../kit';
 import { letters } from '../props';
-import { corniceJoint, cresting, mansard, roofOf, shadowOf, tower, withFar, type Lod, type P2, type V3 } from './roofs';
+import { bell, corniceJoint, cresting, mansard, roofOf, shadowOf, withFar, type Lod, type P2, type V3 } from './roofs';
+import { hooded } from './grand';
 import { pierced, rect, type Skin } from './mason';
 import { drawSign, line } from './signs';
 
@@ -32,7 +33,7 @@ function blade(k: Kit, t: FacadeTools, oy: number, lod: Lod, a: P2, b: P2, s: nu
 // ---------------------------------------------------------------- Gilsey House
 const GA: P2 = [-185.69, -536.27], GB: P2 = [-179.86, -521.29], GC: P2 = [-176.33, -517.93], GD: P2 = [-161.8, -517.79], GE: P2 = [-156.33, -520.1], GF: P2 = [-134.12, -520.14], GG: P2 = [-134.26, -546.94], GH: P2 = [-161.91, -546.89], GI: P2 = [-176.31, -536.29];
 const GR: P2[] = [GA, GB, GC, GD, GE, GF, GG, GH, GI], GH_: number[] = [4.9, 4.3, 4.2, 4.1, 3.9], G_WALL = GH_.reduce((a, b) => a + b, 0), G_CORN = 1.3, G_MAN = 8.8, G_TOP = G_WALL + G_CORN + G_MAN;
-const RUST: V3 = [0.108, 0.082, 0.066], G_TINT: BuildingSpec['tint'] = { paint: RUST, slate: [0.75, 0.72, 0.72], stone: [0.4, 0.4, 0.42], shopfront: [0.6, 0.5, 0.45], brick: [0.55, 0.66, 0.78], brick_paint: [0.75, 0.62, 0.6] };
+const RUST: V3 = [0.096, 0.077, 0.064], G_TINT: BuildingSpec['tint'] = { paint: RUST, slate: [0.75, 0.72, 0.72], stone: [0.4, 0.4, 0.42], shopfront: [0.6, 0.5, 0.45], brick: [0.55, 0.66, 0.78], brick_paint: [0.75, 0.62, 0.6] };
 const gilsey: BuildingSpec = {
   id: 'tl_gilsey', name: 'Gilsey House', address: '1200 Broadway', gameId: 3313, bbox: boxOf(GR), seat: GR, tint: G_TINT, heads: 'hood', crown: 'bracket', blades: [], phase: 1, reveal: 0.36,
   floors: [{ kind: 'shop', h: GH_[0], mat: 'brick_paint', trim: 'paint', courseAbove: 0.35 }, ...[1, 2, 3].map((i): FloorSpec => ({ kind: 'single', h: GH_[i], mat: 'paint', trim: 'paint', w: 2.5, sill: 0.6, head: GH_[i] - 0.95, surround: false })), { kind: 'arched', h: GH_[4], mat: 'paint', trim: 'paint', w: 2.2, sill: 0.55, head: GH_[4] - 0.45, surround: false }],
@@ -61,11 +62,12 @@ const gilseyTop = part('tl_gilsey_top', gilsey, G_TOP, (k, oy, lod, t) => {
   const run = [GA, GB, GC, GD, GE, GF], y0 = G_WALL + G_CORN, q = mansard(k, oy, lod, t, run, y0, G_MAN, 1.9, { every: 3.5, rows: 2, w: 2.0, tall: 2.5, skip: (e) => e === 1 });
   for (const p of [GB, GC, GD, GE]) corniceJoint(k, oy, p, G_WALL, G_CORN, 1.0);
   // the corner tower: slate to a flat top with cresting, a hooded pair of windows, the clock over them
-  const { fr, L } = t.frameFor(GB, GC, oy), m = L / 2, yc = y0 + 7.6; tower(k, oy, lod, t, GB, GC, -0.9, L + 0.9, y0, G_MAN + 3.6, { deep: 6.2, draw: 1.5 });
+  const { fr, L } = t.frameFor(GB, GC, oy), m = L / 2, yc = y0 + 8.1; bell(k, oy, lod, t, GB, GC, -0.9, L + 0.9, y0, G_MAN + 3.9, 6.4, 1.6); k.f = fr; hooded(k, lod, t, m, y0 + 0.35, 2.5, 4.3, 0.35);
+  if (lod < 2) { k.resetState(); k.grime = 0.9; k.box('paint', m - 1.7, m + 1.7, y0 + 3.1, y0 + 3.45, 0, 0.75, ['back']); k.poly('paint', [[m - 1.75, y0 + 4.55, 0.6], [m + 1.75, y0 + 4.55, 0.6], [m, y0 + 5.6, 0.6]], [0, 0, 1]); for (const e of [-1, 1]) k.strip('paint', e < 0 ? [[m - 1.75, y0 + 4.55, 0.6], [m, y0 + 5.6, 0.6]] : [[m, y0 + 5.6, 0.6], [m + 1.75, y0 + 4.55, 0.6]], e < 0 ? [[m - 1.75, y0 + 4.55, -0.6], [m, y0 + 5.6, -0.6]] : [[m, y0 + 5.6, -0.6], [m + 1.75, y0 + 4.55, -0.6]]); for (const e of [-1.45, 1.45]) k.cyl('paint', m + e, 0.5, y0 + 0.3, y0 + 3.1, 0.13, 0.11, 8, [false, false]); }
   k.f = fr; k.resetState(); k.grime = 0.8; const rim: MatKey = 'paint'; k.lathe(rim, [m, yc, -0.95], [0, 0, 1], [[1.35, 0], [1.35, 0.55], [1.12, 0.62]], lod ? 16 : 24, [false, false]);
   k.col = [0.55, 0.52, 0.42]; k.lathe('globe', [m, yc, -0.42], [0, 0, 1], [[1.13, 0], [0.01, 0.005]], lod ? 16 : 24, [false, false]);
   k.col = [0.03, 0.03, 0.03]; if (lod < 2) for (const [an, r, w] of [[-0.98, 0.6, 0.09], [1.05, 0.9, 0.06]]) { const x = Math.sin(an) * r, y = Math.cos(an) * r, u = (Math.cos(an) * w) / 2, v = (Math.sin(an) * w) / 2; k.poly('roofkit', [[m - u, yc + v, -0.39], [m + u, yc - v, -0.39], [m + x + u, yc + y - v, -0.39], [m + x - u, yc + y + v, -0.39]], [0, 0, 1]); }
-  cresting(k, 0.5, L - 0.5, y0 + G_MAN + 4.0, -1.4, lod);
+  cresting(k, 0.4, L - 0.4, y0 + G_MAN + 3.9, -1.1, lod); if (lod < 2) { k.resetState(); k.grime = 0.7; for (let s = 0.4; s < L - 0.3; s += 0.42) { k.bar('iron', [s, y0 + G_MAN + 4.0, -1.1], [s, y0 + G_MAN + 5.0, -1.1], 0.03); k.bar('iron', [s, y0 + G_MAN + 4.62, -1.1], [s + 0.2, y0 + G_MAN + 4.85, -1.1], 0.025); } }
   // chimney piers through the mansard
   for (const [a, b, at] of [[GA, GB, [0.7, 5.5, 10.6]], [GC, GD, [13.6]], [GE, GF, [6.6, 15.4, 21.4]]] as [P2, P2, number[]][]) { k.f = t.frameFor(a, b, oy).fr; k.resetState(); k.grime = 0.8; for (const s of at) { k.box('paint', s - 0.45, s + 0.45, y0, y0 + G_MAN + 1.6, -1.6, 0.05, ['bottom']); if (lod < 2) k.box('paint', s - 0.6, s + 0.6, y0 + G_MAN + 1.6, y0 + G_MAN + 1.95, -1.75, 0.2, []); } }
   k.resetState(); roofOf(k, [...q, GG, GH, GI], oy + G_TOP - 0.15);

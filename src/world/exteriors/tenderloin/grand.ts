@@ -32,7 +32,7 @@ const main: BuildingSpec = {
 };
 const TRIM: [number, number, number] = [0.13, 0.125, 0.115];
 /** a round-headed dormer: dark sheet metal, its front at depth d, `w` wide and `h` high to the crown of its arch, a hood that rolls back into the slates */
-function hooded(k: Kit, lod: 0 | 1 | 2, t: FacadeTools, c: number, y: number, w: number, h: number, d: number) {
+export function hooded(k: Kit, lod: 0 | 1 | 2, t: FacadeTools, c: number, y: number, w: number, h: number, d: number) {
   const N = lod === 2 ? 5 : 9, R = w / 2, ys = y + h - R, arc = (r: number, q: number): [number, number, number][] => Array.from({ length: N + 1 }, (_, i) => { const a = Math.PI * (1 - i / N); return [c + r * Math.cos(a), ys + r * Math.sin(a), q]; }); k.resetState(); k.col = TRIM; k.grime = 0.95; const back = d - 0.55 - h * 0.42;
   k.poly('paint', [[c - R, y, d], [c + R, y, d], ...arc(R, d).reverse()], [0, 0, 1]); k.poly('paint', [[c - R, y, back], [c - R, y, d], [c - R, ys, d], [c - R, ys, back]], [-1, 0, 0], 0.7); k.poly('paint', [[c + R, y, d], [c + R, y, back], [c + R, ys, back], [c + R, ys, d]], [1, 0, 0], 0.7);
   k.strip('paint', arc(R + 0.14, d + 0.2), arc(R + 0.14, back)); k.strip('paint', arc(R - 0.02, d + 0.2), arc(R + 0.14, d + 0.2)); if (lod < 2) { k.box('paint', c - R - 0.14, c - R + 0.1, y, ys, d, d + 0.14, ['back']); k.box('paint', c + R - 0.1, c + R + 0.14, y, ys, d, d + 0.14, ['back']); k.box('paint', c - R - 0.16, c + R + 0.16, y - 0.16, y, d - 0.2, d + 0.24, ['back']); }

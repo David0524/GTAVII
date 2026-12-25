@@ -37,6 +37,12 @@ export function tower(k: Kit, oy: number, lod: Lod, t: FacadeTools, a: P2, b: P2
   k.grime = 0.8; k.box('roof', s0 + i - 0.2, s1 - i + 0.2, y1 - 0.1, y1 + 0.45, D + i - 0.2, -i + 0.2, []);
   if (lod < 2 && o.dormer !== false) dormer(k, t, (s0 + s1) / 2, y0 + 0.5, 0.2, 1.7, 3.1, 0.4);
 }
+/** the same with walls that bow outward on their way up, like a bell: almost upright at the foot, drawn in toward a flat top with a flaring molded rim */
+export function bell(k: Kit, oy: number, lod: Lod, t: FacadeTools, a: P2, b: P2, s0: number, s1: number, y0: number, h: number, deep: number, draw: number) {
+  k.f = t.frameFor(a, b, oy).fr; k.resetState(); k.grime = 0.95; const D = -deep, n = lod === 2 ? 2 : 6, at = (u: number): [V3, V3, V3, V3] => { const i = draw * u ** 1.9, y = y0 + (h - 0.7) * u; return [[s0 + i, y, 0.12 - i], [s1 - i, y, 0.12 - i], [s1 - i, y, D + i], [s0 + i, y, D + i]]; };
+  for (let j = 0; j < n; j++) { const p = at(j / n), q = at((j + 1) / n); for (let e = 0; e < 4; e++) k.strip('slate', [p[e], p[(e + 1) % 4]], [q[e], q[(e + 1) % 4]]); }
+  const y1 = y0 + h, i = draw; k.grime = 0.85; k.box('paint', s0 + i - 0.12, s1 - i + 0.12, y1 - 0.75, y1 - 0.4, D + i - 0.12, 0.24 - i, []); k.box('paint', s0 + i - 0.4, s1 - i + 0.4, y1 - 0.4, y1, D + i - 0.4, 0.52 - i, []);
+}
 /** a bracketed cornice stops square at the end of each front: a drum of its own metal fills the notch where two fronts meet at an angle */
 export function corniceJoint(k: Kit, oy: number, p: P2, y: number, h: number, proj: number) {
   k.f = { ox: p[0], oy, oz: p[1], tx: 1, tz: 0, nx: 0, nz: 1 }; k.resetState(); k.grime = 0.8; k.cyl('paint', 0, 0, y, y + h * 0.62, 0.13, 0.13, 8, [true, false]); k.grime = 0.7; k.cyl('paint', 0, 0, y + h * 0.62, y + h * 0.78, proj * 0.8, proj * 0.8, 14, [true, false]); k.grime = 0.85; k.cyl('paint', 0, 0, y + h * 0.78, y + h, proj, proj, 14, [true, true]);
