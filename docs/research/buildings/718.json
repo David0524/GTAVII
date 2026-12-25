@@ -1,0 +1,97 @@
+[
+ {
+  "lot": {
+   "1974": "1-718-1",
+   "today": "1-718-7501"
+  },
+  "gameId": "175, 176",
+  "address": "175 Ninth Avenue, W 20th to W 21st (seminary library and administration building)",
+  "name": "St. Mark's Library, General Theological Seminary",
+  "built": "1960 (landmark report)",
+  "demolished": null,
+  "heightM": 13.4,
+  "heightSource": "city footprint record",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Seminary library and offices",
+  "front": {
+   "ninthAvenue": "Long modern block of 1960: yellow-buff brick, six projecting vertical bays with pale panels and grouped windows on three floors, a large cross on a blank end wall at the south, a recessed ground floor behind square piers.",
+   "west20th": "Narrow tall windows in close rows over the same recessed base."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Later demolished; today's apartment house on the lot dates from 2008.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00718/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 718 lot 1",
+    "date": "1983-88",
+    "shows": "From across Ninth Avenue",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "St. Mark's Library and Administration Building, O'Connor & Kilham, on Ninth Avenue with recessed first floor; replaced Haight's buildings"
+   },
+   {
+    "source": "city footprint record",
+    "says": "13.4 m; demolished 2008"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has two stand-in tenements of 15.2 m (175, 176) here. In 1974 it was the seminary's modern library of 1960: four stories, yellow brick, projecting bays, open ground floor.",
+  "grade": 1,
+  "visibility": 0.001,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-718-1",
+   "today": "1-718-1"
+  },
+  "gameId": "438, 4078",
+  "address": "440 West 21st Street: General Theological Seminary (Chelsea Square)",
+  "name": "General Theological Seminary",
+  "built": "1883-1902, with 1931 and 1956 buildings (landmark report)",
+  "demolished": null,
+  "heightM": 36.8,
+  "heightSource": "city footprint record",
+  "storeys": "about 3, plus the chapel tower (landmark report; not counted in a photo)",
+  "footprint": null,
+  "use": "Seminary: chapel, halls and dormitories",
+  "front": {
+   "west21st": "A continuous Gothic range of dark red brick with brownstone trim and slate roofs, about three stories with gables and chimneys, the square chapel tower rising near the middle (from the 1970 report)."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "General Theological Seminary: Gothic brick with brownstone trim and slate roofs, mostly 1883-1902 by C. C. Haight; three-story classroom and dormitory ranges along W 21st, chapel with a 161 ft bell tower, West Building of 1836, Seabury Hall 1931, Moore Building 1956"
+   },
+   {
+    "source": "city footprint record",
+    "says": "36.8 m and 23.8 m today"
+   }
+  ],
+  "confidence": "D",
+  "openQuestions": [
+   "No 1980s or dated photo of the Gothic buildings was found",
+   "The West Building and faculty houses are on other lots, not in this list"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has buildings of 36.8 and 23.8 m here, without a front of their own yet. No photo was found to count stories; the report's tower is 161 ft (49 m).",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": null
+ }
+]

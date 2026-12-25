@@ -1,0 +1,179 @@
+[
+ {
+  "lot": {
+   "1974": "1-723-7501",
+   "today": "1-723-7501"
+  },
+  "gameId": 1051,
+  "address": "263 Ninth Avenue, W 25th to W 26th",
+  "name": null,
+  "built": "1914 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 45.4,
+  "heightSource": "city footprint record",
+  "storeys": "11 (city tax record; no photo)",
+  "footprint": null,
+  "use": "Loft building",
+  "front": {
+   "all": "Loft building of 11 floors (records only)."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [],
+  "records": [
+   {
+    "source": "city footprint record",
+    "says": "45.4 m today"
+   }
+  ],
+  "confidence": "D",
+  "openQuestions": [
+   "No 1980s photo and no usable older photo; front, material and color unknown",
+   "The story count is the city tax record's"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 45.4 m here, without a front of its own yet. The tax record gives 11 floors, which fits; no photo to check.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-723-7502",
+   "today": "1-723-7502"
+  },
+  "gameId": 261,
+  "address": "401 West 25th Street, corner of Ninth Avenue",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": null,
+  "footprint": null,
+  "use": "Not known",
+  "front": {
+   "all": "Not known."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [],
+  "records": [
+   {
+    "source": "city tax record",
+    "says": "present building built 2011"
+   }
+  ],
+  "confidence": "E",
+  "openQuestions": [
+   "What stood here in summer 1974 (in 1941 the corner had low commercial buildings; no later evidence)"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has an invented building of 18.7 m on part of this lot (game 261). Today's building dates from 2011. Nothing was found that shows the lot in 1974 (low shops in 1941), so it can be neither confirmed nor thrown out.",
+  "grade": null,
+  "visibility": 0.055,
+  "mayHaveChanged": null
+ },
+ {
+  "lot": {
+   "1974": "1-723-15",
+   "today": "1-723-15"
+  },
+  "gameId": "1351, 2445",
+  "address": "407 West 25th Street (tax record address): Chelsea Houses, two towers",
+  "name": "Chelsea Houses",
+  "built": "1964 (Housing Authority)",
+  "demolished": null,
+  "heightM": 56.4,
+  "heightSource": "city footprint record",
+  "storeys": "21 (Housing Authority; not countable exactly in the photo)",
+  "footprint": null,
+  "use": "Public housing (New York City Housing Authority)",
+  "front": {
+   "all": "Two tall towers of tan to brown brick, plain single windows in even rows, set back in grounds with trees."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00723/0015.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 723 lot 15",
+    "date": "1983-88",
+    "shows": "The towers from a distance",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "New York City Housing Authority listings (seen through a web search, 2026)",
+    "says": "Elliott Houses completed 1947; Chelsea Houses 1964, two 21-story buildings; Chelsea Addition 1968, one 14-story building"
+   },
+   {
+    "source": "city footprint record",
+    "says": "55.8, 56.4 m today"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 56.4 m here, without a front of its own yet. That height fits the 21 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-723-1",
+   "today": "1-723-1"
+  },
+  "gameId": "1538, 1771",
+  "address": "264 Tenth Avenue: Elliott Houses (west part of the block)",
+  "name": "John Lovejoy Elliott Houses",
+  "built": "1947 (Housing Authority)",
+  "demolished": null,
+  "heightM": 35.3,
+  "heightSource": "city footprint record",
+  "storeys": 11,
+  "footprint": null,
+  "use": "Public housing (New York City Housing Authority)",
+  "front": {
+   "all": "Cross-shaped slabs of dark brown brick with small square windows in even rows, flat roofs, set in open grounds with trees; about 11 floors."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00723/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 723 lot 1",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "New York City Housing Authority listings (seen through a web search, 2026)",
+    "says": "Elliott Houses completed 1947; Chelsea Houses 1964, two 21-story buildings; Chelsea Addition 1968, one 14-story building"
+   },
+   {
+    "source": "city footprint record",
+    "says": "34.1, 35.3 m today"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Which of the lot's buildings are the Elliott buildings was taken from their form and date, not from a plan"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 35.3 m here, without a front of its own yet. That height fits the 11 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ }
+]

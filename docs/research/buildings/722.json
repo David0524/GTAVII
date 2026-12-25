@@ -1,0 +1,1855 @@
+[
+ {
+  "lot": {
+   "1974": "1-722-37",
+   "today": "1-722-37"
+  },
+  "gameId": 953,
+  "address": "229-231 Ninth Avenue, corner of W 24th",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 22.0,
+  "heightSource": "city footprint record",
+  "storeys": 6,
+  "footprint": null,
+  "use": "Tenement over shops",
+  "front": {
+   "ninthAvenue": "Wide corner tenement: red-orange brick, pale stone banding and quoins at the corner, a heavy dark projecting cornice, fire escapes on the 24th Street side, shops below a pale sill band."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00722/0037.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 722 lot 37",
+    "date": "1983-88",
+    "shows": "Corner from across the avenue",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "city footprint record",
+    "says": "22.0 m today"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 22.0 m here, without a front of its own yet. That height fits the 6 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-722-39",
+   "today": "1-722-39"
+  },
+  "gameId": "552, 1045",
+  "address": "233 Ninth Avenue",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 14.8,
+  "heightSource": "city footprint record",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Tenement over a shop",
+  "front": {
+   "ninthAvenue": "Red-brown brick, three floors over a shop, plain lintels, dark cornice; fire escape on the right bays."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "The 1980s sign reads 9th Ave. Fish Market; not dated to 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00722/0039.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 722 lot 39",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "city footprint record",
+    "says": "4.0, 14.8 m today"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Shop tenant in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 14.8 m here, without a front of its own yet. That height fits the 4 levels counted. A low rear part of 4 m is game 1045.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-722-40",
+   "today": "1-722-40"
+  },
+  "gameId": 2405,
+  "address": "235 Ninth Avenue",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 14.5,
+  "heightSource": "city footprint record",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Tenement over a shop",
+  "front": {
+   "ninthAvenue": "Red-orange brick, three floors over a shop, flat stone lintels, dark cornice, fire escape on the left bays."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "The 1980s sign reads Chelsea Variety Pizza; not dated to 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00722/0040.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 722 lot 40",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "city footprint record",
+    "says": "14.5 m today"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Shop tenant in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 14.5 m here, without a front of its own yet. That height fits the 4 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-722-41",
+   "today": "1-722-41"
+  },
+  "gameId": 2448,
+  "address": "237 Ninth Avenue",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 17.6,
+  "heightSource": "city footprint record",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement over shops",
+  "front": {
+   "ninthAvenue": "Pale painted brick, four floors over shops, fire escape in the middle, a white crenel-like stepped parapet."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00722/0041.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 722 lot 41",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "city footprint record",
+    "says": "17.6 m today"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Shop tenant in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.6 m here, without a front of its own yet. That height fits the 5 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-722-42",
+   "today": "1-722-42"
+  },
+  "gameId": 1748,
+  "address": "239 Ninth Avenue",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 17.3,
+  "heightSource": "city footprint record",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement over shops",
+  "front": {
+   "ninthAvenue": "Pale painted brick, four floors over shops, fire escape in the middle, a white crenel-like stepped parapet."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00722/0042.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 722 lot 42",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "city footprint record",
+    "says": "17.3 m today"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Shop tenant in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.3 m here, without a front of its own yet. That height fits the 5 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-722-43",
+   "today": "1-722-43"
+  },
+  "gameId": 1968,
+  "address": "241-243 Ninth Avenue, corner of W 25th",
+  "name": null,
+  "built": "1929 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 27.3,
+  "heightSource": "city footprint record",
+  "storeys": 7,
+  "footprint": null,
+  "use": "Apartment house over shops",
+  "front": {
+   "ninthAvenue": "Corner loft-like block: pale buff front with arched top-floor windows and a dark cornice, fire escapes on the avenue, long plain 25th Street side."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00722/0043.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 722 lot 43",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "city footprint record",
+    "says": "27.3 m today"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The tax record gives 6 stories; seven levels are visible"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 27.3 m here, without a front of its own yet. That height fits the 7 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-722-45",
+   "today": "1-722-45"
+  },
+  "gameId": 2553,
+  "address": "406 West 25th Street",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 17.9,
+  "heightSource": "city footprint record",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement or apartment house",
+  "front": {
+   "west25th": "Tenement of five stories with stone lintels and sills, an iron fire escape down the front and a small stoop or door at the middle. Pale tan brick or paint."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00722/0045.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 722 lot 45",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "city footprint record",
+    "says": "17.9 m today"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.9 m here, without a front of its own yet. That height fits the 5 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-722-46",
+   "today": "1-722-46"
+  },
+  "gameId": 1687,
+  "address": "408 West 25th Street",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 18.3,
+  "heightSource": "city footprint record",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement or apartment house",
+  "front": {
+   "west25th": "Tenement of five stories with stone lintels and sills, an iron fire escape down the front and a small stoop or door at the middle. Twin of 406, tan."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00722/0046.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 722 lot 46",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "city footprint record",
+    "says": "18.3 m today"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 18.3 m here, without a front of its own yet. That height fits the 5 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-722-47",
+   "today": "1-722-47"
+  },
+  "gameId": 3117,
+  "address": "410 West 25th Street",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 19.3,
+  "heightSource": "city footprint record",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement or apartment house",
+  "front": {
+   "west25th": "Tenement of five stories with stone lintels and sills, an iron fire escape down the front and a small stoop or door at the middle. Painted white, awning over the door."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00722/0047.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 722 lot 47",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "city footprint record",
+    "says": "19.3 m today"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 19.3 m here, without a front of its own yet. That height fits the 5 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-722-48",
+   "today": "1-722-48"
+  },
+  "gameId": 1606,
+  "address": "412-414 West 25th Street",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 18.0,
+  "heightSource": "city footprint record",
+  "storeys": 6,
+  "footprint": null,
+  "use": "Tenement or apartment house",
+  "front": {
+   "west25th": "Wider house of red-brown brick with plain square windows in even rows, six floors, door with a flat surround."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00722/0048.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 722 lot 48",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "city footprint record",
+    "says": "18.0 m today"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The front looks mid-century; the tax record says 1910 and was not checked"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 18.0 m here, without a front of its own yet. That height fits the 6 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-722-50",
+   "today": "1-722-50"
+  },
+  "gameId": 1589,
+  "address": "416 West 25th Street",
+  "name": null,
+  "built": "1900 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 17.7,
+  "heightSource": "city footprint record",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement or apartment house",
+  "front": {
+   "west25th": "Dark brown-red brick, five floors, fire escape across the middle."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00722/0050.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 722 lot 50",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "city footprint record",
+    "says": "17.7 m today"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.7 m here, without a front of its own yet. That height fits the 5 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-722-51",
+   "today": "1-722-7501"
+  },
+  "gameId": 1660,
+  "address": "420-426 West 25th Street",
+  "name": "Blanchard Printing building (name painted on it in 1929)",
+  "built": "1912 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 45.1,
+  "heightSource": "city footprint record",
+  "storeys": "about 11 (counted in the photo, top cut off; tax record 9)",
+  "footprint": null,
+  "use": "Loft building",
+  "front": {
+   "west25th": "Tall loft building: pale buff brick, a two-to-three-floor base with wide openings, a sill cornice, then grids of paired windows to about the eleventh floor."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://www.oldnyc.org/#711772f-a",
+    "archive": "New York Public Library, Photographic Views of New York City, shown by OldNYC",
+    "callNumber": "711772f-a",
+    "date": "1929-09-21",
+    "shows": "North side of W 24th, seen across the London Terrace building site, with the Blanchard Printing loft behind",
+    "rights": "Photographer P. L. Sperr; study only"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00722/0051.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 722 lot 51",
+    "date": "1983-88",
+    "shows": "Front from the west, top partly cut off",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "comparison",
+    "says": "The 1929 view and the 1980s photo agree on height and shape."
+   },
+   {
+    "source": "city footprint record",
+    "says": "45.1 m today"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "Exact story count: the tax record says 9, the photo shows about 11 rows"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 45.1 m here, without a front of its own yet. That height fits the 11 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-722-17",
+   "today": "1-722-17"
+  },
+  "gameId": 3570,
+  "address": "437 West 24th Street",
+  "name": "24th Street row by Philo Beebe",
+  "built": "1849-50 (city landmark record)",
+  "demolished": null,
+  "heightM": 10.5,
+  "heightSource": "city footprint record",
+  "storeys": "3 and a raised basement (partly hidden by trees)",
+  "footprint": null,
+  "use": "Rowhouse",
+  "front": {
+   "west24th": "Greek Revival-Italianate rowhouse of 1849-50: red-brown brick, three floors over a raised basement, stoop with iron railing, framed door, small top-floor windows, one bracketed cornice along the row. Largely hidden by trees."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00722/0017.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 722 lot 17",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "city landmark record",
+    "says": "Individual landmark; built 1849-50 by Philo V. Beebe, transitional Greek Revival and Italianate, brick"
+   },
+   {
+    "source": "city footprint record",
+    "says": "10.5 m today"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 10.5 m here, without a front of its own yet. That height fits the 4 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-722-16",
+   "today": "1-722-16"
+  },
+  "gameId": 3262,
+  "address": "439 West 24th Street",
+  "name": "24th Street row by Philo Beebe",
+  "built": "1849-50 (city landmark record)",
+  "demolished": null,
+  "heightM": 10.7,
+  "heightSource": "city footprint record",
+  "storeys": "3 and a raised basement (partly hidden by trees)",
+  "footprint": null,
+  "use": "Rowhouse",
+  "front": {
+   "west24th": "Greek Revival-Italianate rowhouse of 1849-50: red-brown brick, three floors over a raised basement, stoop with iron railing, framed door, small top-floor windows, one bracketed cornice along the row. Largely hidden by trees."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00722/0016.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 722 lot 16",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "city landmark record",
+    "says": "Individual landmark; built 1849-50 by Philo V. Beebe, transitional Greek Revival and Italianate, brick"
+   },
+   {
+    "source": "city footprint record",
+    "says": "10.7 m today"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 10.7 m here, without a front of its own yet. That height fits the 4 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-722-15",
+   "today": "1-722-15"
+  },
+  "gameId": 989,
+  "address": "441 West 24th Street",
+  "name": "24th Street row by Philo Beebe",
+  "built": "1849-50 (city landmark record)",
+  "demolished": null,
+  "heightM": 11.7,
+  "heightSource": "city footprint record",
+  "storeys": "3 and a raised basement (partly hidden by trees)",
+  "footprint": null,
+  "use": "Rowhouse",
+  "front": {
+   "west24th": "Greek Revival-Italianate rowhouse of 1849-50: red-brown brick, three floors over a raised basement, stoop with iron railing, framed door, small top-floor windows, one bracketed cornice along the row. Mostly behind a tree."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00722/0015.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 722 lot 15",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "city landmark record",
+    "says": "Individual landmark; built 1849-50 by Philo V. Beebe, transitional Greek Revival and Italianate, brick"
+   },
+   {
+    "source": "city footprint record",
+    "says": "11.7 m today"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 11.7 m here, without a front of its own yet. That height fits the 4 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-722-13",
+   "today": "1-722-13"
+  },
+  "gameId": "145, 2816",
+  "address": "443-445 West 24th Street",
+  "name": "24th Street row by Philo Beebe",
+  "built": "1849-50 (city landmark record)",
+  "demolished": null,
+  "heightM": 17.2,
+  "heightSource": "city footprint record",
+  "storeys": "3 and a raised basement",
+  "footprint": null,
+  "use": "Rowhouse",
+  "front": {
+   "west24th": "Greek Revival-Italianate rowhouse of 1849-50: red-brown brick, three floors over a raised basement, stoop with iron railing, framed door, small top-floor windows, one bracketed cornice along the row. Two houses together, five window bays seen, red brick, pale doors."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00722/0013.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 722 lot 13",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "city landmark record",
+    "says": "Individual landmark; built 1849-50 by Philo V. Beebe, transitional Greek Revival and Italianate, brick"
+   },
+   {
+    "source": "city footprint record",
+    "says": "16.9, 17.2 m today"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Why the city record has these two 5 m taller than the row (altered 1984)"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The map has two buildings of 16.9 and 17.2 m here (games 145 and 2816), without a front of their own yet. The 1980s photo shows the same three floors and basement as the rest of the row, whose map heights are 10.5 to 12.5 m.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-722-12",
+   "today": "1-722-12"
+  },
+  "gameId": 2549,
+  "address": "447 West 24th Street",
+  "name": "24th Street row by Philo Beebe",
+  "built": "1849-50 (city landmark record)",
+  "demolished": null,
+  "heightM": 12.5,
+  "heightSource": "city footprint record",
+  "storeys": "3 and a raised basement",
+  "footprint": null,
+  "use": "Rowhouse",
+  "front": {
+   "west24th": "Greek Revival-Italianate rowhouse of 1849-50: red-brown brick, three floors over a raised basement, stoop with iron railing, framed door, small top-floor windows, one bracketed cornice along the row. Pale window surrounds, pale basement, brick garden wall."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00722/0012.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 722 lot 12",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "city landmark record",
+    "says": "Individual landmark; built 1849-50 by Philo V. Beebe, transitional Greek Revival and Italianate, brick"
+   },
+   {
+    "source": "city footprint record",
+    "says": "12.5 m today"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 12.5 m here, without a front of its own yet. That height fits the 4 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-722-11",
+   "today": "1-722-11"
+  },
+  "gameId": 3732,
+  "address": "449 West 24th Street",
+  "name": "24th Street row by Philo Beebe",
+  "built": "1849-50 (city landmark record)",
+  "demolished": null,
+  "heightM": 11.3,
+  "heightSource": "city footprint record",
+  "storeys": "3 and a raised basement (partly hidden by trees)",
+  "footprint": null,
+  "use": "Rowhouse",
+  "front": {
+   "west24th": "Greek Revival-Italianate rowhouse of 1849-50: red-brown brick, three floors over a raised basement, stoop with iron railing, framed door, small top-floor windows, one bracketed cornice along the row. Mostly behind a tree."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00722/0011.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 722 lot 11",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "city landmark record",
+    "says": "Individual landmark; built 1849-50 by Philo V. Beebe, transitional Greek Revival and Italianate, brick"
+   },
+   {
+    "source": "city footprint record",
+    "says": "11.3 m today"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 11.3 m here, without a front of its own yet. That height fits the 4 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-722-10",
+   "today": "1-722-10"
+  },
+  "gameId": 3528,
+  "address": "451 West 24th Street",
+  "name": "24th Street row by Philo Beebe",
+  "built": "1849-50 (city landmark record)",
+  "demolished": null,
+  "heightM": 11.0,
+  "heightSource": "city footprint record",
+  "storeys": "3 and a raised basement (partly hidden by trees)",
+  "footprint": null,
+  "use": "Rowhouse",
+  "front": {
+   "west24th": "Greek Revival-Italianate rowhouse of 1849-50: red-brown brick, three floors over a raised basement, stoop with iron railing, framed door, small top-floor windows, one bracketed cornice along the row. Mostly behind a tree."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00722/0010.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 722 lot 10",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "city landmark record",
+    "says": "Individual landmark; built 1849-50 by Philo V. Beebe, transitional Greek Revival and Italianate, brick"
+   },
+   {
+    "source": "city footprint record",
+    "says": "11.0 m today"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 11.0 m here, without a front of its own yet. That height fits the 4 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-722-9",
+   "today": "1-722-9"
+  },
+  "gameId": 3773,
+  "address": "453 West 24th Street",
+  "name": "24th Street row by Philo Beebe",
+  "built": "1849-50 (city landmark record)",
+  "demolished": null,
+  "heightM": 11.8,
+  "heightSource": "city footprint record",
+  "storeys": "3 and a raised basement",
+  "footprint": null,
+  "use": "Rowhouse",
+  "front": {
+   "west24th": "Greek Revival-Italianate rowhouse of 1849-50: red-brown brick, three floors over a raised basement, stoop with iron railing, framed door, small top-floor windows, one bracketed cornice along the row. Red brick."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00722/0009.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 722 lot 9",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "city landmark record",
+    "says": "Individual landmark; built 1849-50 by Philo V. Beebe, transitional Greek Revival and Italianate, brick"
+   },
+   {
+    "source": "city footprint record",
+    "says": "11.8 m today"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 11.8 m here, without a front of its own yet. That height fits the 4 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-722-8",
+   "today": "1-722-8"
+  },
+  "gameId": 3680,
+  "address": "455 West 24th Street",
+  "name": "24th Street row by Philo Beebe",
+  "built": "1849-50 (city landmark record)",
+  "demolished": null,
+  "heightM": 10.8,
+  "heightSource": "city footprint record",
+  "storeys": "3 and a raised basement",
+  "footprint": null,
+  "use": "Rowhouse",
+  "front": {
+   "west24th": "Greek Revival-Italianate rowhouse of 1849-50: red-brown brick, three floors over a raised basement, stoop with iron railing, framed door, small top-floor windows, one bracketed cornice along the row. Red brick."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00722/0008.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 722 lot 8",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "city landmark record",
+    "says": "Individual landmark; built 1849-50 by Philo V. Beebe, transitional Greek Revival and Italianate, brick"
+   },
+   {
+    "source": "city footprint record",
+    "says": "10.8 m today"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 10.8 m here, without a front of its own yet. That height fits the 4 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-722-7",
+   "today": "1-722-7"
+  },
+  "gameId": 3668,
+  "address": "457 West 24th Street",
+  "name": "24th Street row by Philo Beebe",
+  "built": "1849-50 (city landmark record)",
+  "demolished": null,
+  "heightM": 10.8,
+  "heightSource": "city footprint record",
+  "storeys": "3 and a raised basement",
+  "footprint": null,
+  "use": "Rowhouse",
+  "front": {
+   "west24th": "Greek Revival-Italianate rowhouse of 1849-50: red-brown brick, three floors over a raised basement, stoop with iron railing, framed door, small top-floor windows, one bracketed cornice along the row. Red brick, white door."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00722/0007.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 722 lot 7",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "city landmark record",
+    "says": "Individual landmark; built 1849-50 by Philo V. Beebe, transitional Greek Revival and Italianate, brick"
+   },
+   {
+    "source": "city footprint record",
+    "says": "10.8 m today"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 10.8 m here, without a front of its own yet. That height fits the 4 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-722-6",
+   "today": "1-722-6"
+  },
+  "gameId": 3236,
+  "address": "459 West 24th Street",
+  "name": "24th Street row by Philo Beebe",
+  "built": "1849-50 (city landmark record)",
+  "demolished": null,
+  "heightM": 10.8,
+  "heightSource": "city footprint record",
+  "storeys": "3 and a raised basement",
+  "footprint": null,
+  "use": "Rowhouse",
+  "front": {
+   "west24th": "Greek Revival-Italianate rowhouse of 1849-50: red-brown brick, three floors over a raised basement, stoop with iron railing, framed door, small top-floor windows, one bracketed cornice along the row. End house of the row, red brick."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00722/0006.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 722 lot 6",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "city landmark record",
+    "says": "Individual landmark; built 1849-50 by Philo V. Beebe, transitional Greek Revival and Italianate, brick"
+   },
+   {
+    "source": "city footprint record",
+    "says": "10.8 m today"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 10.8 m here, without a front of its own yet. That height fits the 4 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-722-18",
+   "today": "1-722-18"
+  },
+  "gameId": 2479,
+  "address": "433 West 24th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 19.3,
+  "heightSource": "city footprint record",
+  "storeys": 6,
+  "footprint": null,
+  "use": "Tenement or apartment house",
+  "front": {
+   "west24th": "Apartment house: pale stone or painted base, buff brick with arched windows, fire escapes, heavy trim."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://www.oldnyc.org/#711772f-a",
+    "archive": "New York Public Library, Photographic Views of New York City, shown by OldNYC",
+    "callNumber": "711772f-a",
+    "date": "1929-09-21",
+    "shows": "North side of W 24th, seen across the London Terrace building site, with the Blanchard Printing loft behind",
+    "rights": "Photographer P. L. Sperr; study only"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00722/0018.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 722 lot 18",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "comparison",
+    "says": "The 1929 view and the 1980s photo agree on height and shape."
+   },
+   {
+    "source": "city footprint record",
+    "says": "19.3 m today"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 19.3 m here, without a front of its own yet. That height fits the 6 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-722-20",
+   "today": "1-722-20"
+  },
+  "gameId": "3090, 2498",
+  "address": "429 West 24th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 21.4,
+  "heightSource": "city footprint record",
+  "storeys": 6,
+  "footprint": null,
+  "use": "Tenement or apartment house",
+  "front": {
+   "west24th": "Wide apartment house of buff-tan brick, plain windows in even rows, two tiers of fire escapes, door with a small hood. Two halves in the map."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://www.oldnyc.org/#711772f-a",
+    "archive": "New York Public Library, Photographic Views of New York City, shown by OldNYC",
+    "callNumber": "711772f-a",
+    "date": "1929-09-21",
+    "shows": "North side of W 24th, seen across the London Terrace building site, with the Blanchard Printing loft behind",
+    "rights": "Photographer P. L. Sperr; study only"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00722/0020.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 722 lot 20",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "comparison",
+    "says": "The 1929 view and the 1980s photo agree on height and shape."
+   },
+   {
+    "source": "city footprint record",
+    "says": "19.6, 21.4 m today"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "The tax record gives 5 stories; six levels are visible"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 21.4 m here, without a front of its own yet. That height fits the 6 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-722-22",
+   "today": "1-722-22"
+  },
+  "gameId": "2580, 2735",
+  "address": "425 West 24th Street",
+  "name": null,
+  "built": "1900 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 21.1,
+  "heightSource": "city footprint record",
+  "storeys": 6,
+  "footprint": null,
+  "use": "Tenement or apartment house",
+  "front": {
+   "west24th": "Wide apartment house of buff-tan brick, twin of 429, two tiers of fire escapes."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://www.oldnyc.org/#711772f-a",
+    "archive": "New York Public Library, Photographic Views of New York City, shown by OldNYC",
+    "callNumber": "711772f-a",
+    "date": "1929-09-21",
+    "shows": "North side of W 24th, seen across the London Terrace building site, with the Blanchard Printing loft behind",
+    "rights": "Photographer P. L. Sperr; study only"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00722/0022.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 722 lot 22",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "comparison",
+    "says": "The 1929 view and the 1980s photo agree on height and shape."
+   },
+   {
+    "source": "city footprint record",
+    "says": "19.2, 21.1 m today"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "The tax record gives 5 stories; six levels are visible"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 21.1 m here, without a front of its own yet. That height fits the 6 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-722-24",
+   "today": "1-722-24"
+  },
+  "gameId": 2904,
+  "address": "421 West 24th Street",
+  "name": null,
+  "built": "1927 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 19.2,
+  "heightSource": "city footprint record",
+  "storeys": 6,
+  "footprint": null,
+  "use": "Tenement or apartment house",
+  "front": {
+   "west24th": "Tudor-style apartment house: brick with pale trim, a pointed gable on the parapet, pointed-arch entrance, fire escapes."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://www.oldnyc.org/#711772f-a",
+    "archive": "New York Public Library, Photographic Views of New York City, shown by OldNYC",
+    "callNumber": "711772f-a",
+    "date": "1929-09-21",
+    "shows": "North side of W 24th, seen across the London Terrace building site, with the Blanchard Printing loft behind",
+    "rights": "Photographer P. L. Sperr; study only"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00722/0024.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 722 lot 24",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "comparison",
+    "says": "The 1929 view and the 1980s photo agree on height and shape."
+   },
+   {
+    "source": "city footprint record",
+    "says": "19.2 m today"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 19.2 m here, without a front of its own yet. That height fits the 6 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-722-26",
+   "today": "1-722-26"
+  },
+  "gameId": 729,
+  "address": "415 West 24th Street",
+  "name": null,
+  "built": "1926 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 19.3,
+  "heightSource": "city footprint record",
+  "storeys": 6,
+  "footprint": null,
+  "use": "Tenement or apartment house",
+  "front": {
+   "west24th": "Wide Tudor-style apartment house: red-brown brick, small gables and pale trim on the parapet, fire escapes."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://www.oldnyc.org/#711772f-a",
+    "archive": "New York Public Library, Photographic Views of New York City, shown by OldNYC",
+    "callNumber": "711772f-a",
+    "date": "1929-09-21",
+    "shows": "North side of W 24th, seen across the London Terrace building site, with the Blanchard Printing loft behind",
+    "rights": "Photographer P. L. Sperr; study only"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00722/0026.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 722 lot 26",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "comparison",
+    "says": "The 1929 view and the 1980s photo agree on height and shape."
+   },
+   {
+    "source": "city footprint record",
+    "says": "19.3 m today"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 19.3 m here, without a front of its own yet. That height fits the 6 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-722-30",
+   "today": "1-722-30"
+  },
+  "gameId": 519,
+  "address": "411 West 24th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": null,
+  "footprint": null,
+  "use": "Not known; the house here dates from 1986",
+  "front": {
+   "all": "Not known. The 1980s photo shows the new building of 1986, not what stood before."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00722/0030.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 722 lot 30",
+    "date": "1986-88",
+    "shows": "The newer building on the lot",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "city footprint record",
+    "says": "present building constructed 1986"
+   }
+  ],
+  "confidence": "E",
+  "openQuestions": [
+   "What stood here in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a small invented building of 22.2 m at the back (game 519). The building on the lot today dates from 1986. Nothing was found that shows the lot in summer 1974, so it can be neither confirmed nor thrown out.",
+  "grade": null,
+  "visibility": 0.003,
+  "mayHaveChanged": null
+ },
+ {
+  "lot": {
+   "1974": "1-722-31",
+   "today": "1-722-31"
+  },
+  "gameId": "3014, 2919",
+  "address": "409 West 24th Street",
+  "name": null,
+  "built": "1900 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 11.8,
+  "heightSource": "city footprint record",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Tenement or apartment house",
+  "front": {
+   "west24th": "Small tenement: white-painted brick, fire escape across the front, a very deep dark cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00722/0031.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 722 lot 31",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "city footprint record",
+    "says": "4.6, 11.8 m today"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 11.8 m here, without a front of its own yet. That height fits the 4 levels counted. A 4.6 m rear part is game 2919.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-722-57",
+   "today": "1-722-57"
+  },
+  "gameId": "3524, 3525, 3526",
+  "address": "430 West 25th Street",
+  "name": null,
+  "built": "1975 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": "about 4 to 5 (tall blind floors; not countable)",
+  "footprint": null,
+  "use": "Large dark brick institutional or service building, seen in the 1980s",
+  "front": {
+   "west25th": "By the 1980s a long, nearly windowless dark red-brown brick block with one pale band of panels. Whether it stood in summer 1974 is not known."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00722/0057.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 722 lot 57",
+    "date": "1983-88",
+    "shows": "The 1980s building from the east",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "city tax record",
+    "says": "430 West 25th built 1975; the city footprint file dates the present recreation center building to 2004"
+   }
+  ],
+  "confidence": "D",
+  "openQuestions": [
+   "State of the lot in summer 1974",
+   "Whether the brick building was already up"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has stand-ins of 4.7, 15.2 and 25.7 m here (games 3525, 3524, 3526). The city tax record dates the brick building in the 1980s photo to 1975, so the lot was probably a building site or something else in summer 1974; the invented loft and tenement are not supported by anything.",
+  "grade": 1,
+  "visibility": 0.006,
+  "mayHaveChanged": null
+ },
+ {
+  "lot": {
+   "1974": "1-722-65",
+   "today": "1-722-65"
+  },
+  "gameId": 2217,
+  "address": "446 West 25th Street",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 11.3,
+  "heightSource": "city footprint record",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Small apartment house",
+  "front": {
+   "west25th": "Small house painted white, fire escape on the left, plain windows."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00722/0065.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 722 lot 65",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "city footprint record",
+    "says": "11.3 m today"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 11.3 m here, without a front of its own yet. That height fits the 4 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-722-66",
+   "today": "1-722-66"
+  },
+  "gameId": 1214,
+  "address": "448 West 25th Street",
+  "name": null,
+  "built": "1900 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 11.8,
+  "heightSource": "city footprint record",
+  "storeys": "3 and a basement (partly hidden by trees)",
+  "footprint": null,
+  "use": "Rowhouse",
+  "front": {
+   "west25th": "Brick upper floors over a pale stone ground floor, two or three bays, mostly behind trees."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00722/0066.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 722 lot 66",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "city footprint record",
+    "says": "11.8 m today"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 11.8 m here, without a front of its own yet. That height fits the 4 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-722-67",
+   "today": "1-722-67"
+  },
+  "gameId": 418,
+  "address": "450 West 25th Street",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 21.2,
+  "heightSource": "city footprint record",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Rowhouse",
+  "front": {
+   "west25th": "Dark brown brick rowhouse, three bays, high stoop at the right, dark cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00722/0067.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 722 lot 67",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "city footprint record",
+    "says": "21.2 m today"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether a set-back top floor was there in the 1980s"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The map has a building of 21.2 m here, without a front of its own yet. The photo and records give 4 levels, so this height is clearly too tall. The photo shows it level with its neighbor at 452; the city height is today's (altered 2013).",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-722-68",
+   "today": "1-722-68"
+  },
+  "gameId": 411,
+  "address": "452 West 25th Street",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 12.6,
+  "heightSource": "city footprint record",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Rowhouse",
+  "front": {
+   "west25th": "Red-orange brick rowhouse, three bays, flat lintels, stoop, fire escape, dark cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00722/0068.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 722 lot 68",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "city footprint record",
+    "says": "12.6 m today"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 12.6 m here, without a front of its own yet. That height fits the 4 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-722-69",
+   "today": "1-722-69"
+  },
+  "gameId": 1487,
+  "address": "454 West 25th Street",
+  "name": null,
+  "built": "1900 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 12.9,
+  "heightSource": "city footprint record",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Rowhouse",
+  "front": {
+   "west25th": "One of a matching row: red-brown brick, three floors over a raised basement, high stoop, arched door, dark bracketed cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00722/0069.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 722 lot 69",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "city footprint record",
+    "says": "12.9 m today"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 12.9 m here, without a front of its own yet. That height fits the 4 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-722-70",
+   "today": "1-722-70"
+  },
+  "gameId": 1208,
+  "address": "456 West 25th Street",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 12.6,
+  "heightSource": "city footprint record",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Rowhouse",
+  "front": {
+   "west25th": "One of a matching row: red-brown brick, three floors over a raised basement, high stoop, arched door, dark bracketed cornice, blue-gray shutters."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00722/0070.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 722 lot 70",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "city footprint record",
+    "says": "12.6 m today"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 12.6 m here, without a front of its own yet. That height fits the 4 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-722-71",
+   "today": "1-722-71"
+  },
+  "gameId": 1903,
+  "address": "458 West 25th Street",
+  "name": null,
+  "built": "1900 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 13.0,
+  "heightSource": "city footprint record",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Rowhouse",
+  "front": {
+   "west25th": "One of a matching row: red-brown brick, three floors over a raised basement, high stoop, arched door, dark bracketed cornice, blue-gray shutters."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00722/0071.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 722 lot 71",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "city footprint record",
+    "says": "13.0 m today"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 13.0 m here, without a front of its own yet. That height fits the 4 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ }
+]

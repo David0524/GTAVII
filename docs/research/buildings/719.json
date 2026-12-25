@@ -1,0 +1,2944 @@
+[
+ {
+  "lot": {
+   "1974": "1-719-38",
+   "today": "1-719-38"
+  },
+  "gameId": "3071, 2208",
+  "address": "183-185 Ninth Avenue / 401 West 21st Street",
+  "name": "183 Ninth Avenue (Wells office house)",
+  "built": "1831-32 (183); about 1856 (185) (landmark report)",
+  "demolished": null,
+  "heightM": 11.9,
+  "heightSource": "city footprint record",
+  "storeys": 3,
+  "footprint": null,
+  "use": "Small houses with shops",
+  "front": {
+   "ninthAvenue": "Corner house of 1831: yellow-brown brick in Flemish bond, two floors and a steep pitched roof with two dormers, gable end to 21st Street, shutters, side door on 21st Street, shop front with awning on the avenue. North of it a small red-brown wooden two-story house with a shop (185)."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "The shop in the 1980s photo is not dated to 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00719/0038.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 719 lot 38",
+    "date": "1983-88",
+    "shows": "Corner of W 21st and the avenue front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "183 (401 West 21st) built 1831-32, Federal, pitched roof and dormers; 185 is a small wooden building of about 1856"
+   },
+   {
+    "source": "comparison",
+    "says": "The 1970 report's description and the 1980s photo agree."
+   },
+   {
+    "source": "city footprint record",
+    "says": "6.6, 11.9 m today"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "Shop tenants in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 11.9 m here, without a front of its own yet. That height fits the 3 levels counted. The lot holds two parts in the map (games 3071 and 2208).",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-719-40",
+   "today": "1-719-40"
+  },
+  "gameId": 3740,
+  "address": "187 Ninth Avenue",
+  "name": null,
+  "built": "about 1868 (landmark report)",
+  "demolished": null,
+  "heightM": 7.2,
+  "heightSource": "city footprint record",
+  "storeys": 2,
+  "footprint": null,
+  "use": "Small wooden house with a shop",
+  "front": {
+   "ninthAvenue": "Small wooden house: two stories, clapboard, two windows upstairs under a bracketed wood cornice, wooden shop front with a side door."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00719/0040.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 719 lot 40",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "Built about 1868, wooden, with projecting show window, door to upstairs and jig-saw bracket cornice"
+   },
+   {
+    "source": "comparison",
+    "says": "The 1970 report's description and the 1980s photo agree."
+   },
+   {
+    "source": "city footprint record",
+    "says": "7.2 m today"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 7.2 m here, without a front of its own yet. That height fits the 2 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-719-41",
+   "today": "1-719-41"
+  },
+  "gameId": 1182,
+  "address": "189 Ninth Avenue",
+  "name": null,
+  "built": "about 1868 (landmark report)",
+  "demolished": null,
+  "heightM": 7.5,
+  "heightSource": "city footprint record",
+  "storeys": 2,
+  "footprint": null,
+  "use": "Small wooden house with a shop",
+  "front": {
+   "ninthAvenue": "Twin wooden house: clapboard, brown-green shutters on the upper windows, bracketed cornice; in the 1980s the shop is boarded up."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Boarded and offered for net lease in the 1980s photo.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00719/0041.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 719 lot 41",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "Built about 1868, wooden; awnings and these houses appear in a 1903 photograph"
+   },
+   {
+    "source": "comparison",
+    "says": "The 1970 report's description and the 1980s photo agree."
+   },
+   {
+    "source": "city footprint record",
+    "says": "7.5 m today"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 7.5 m here, without a front of its own yet. That height fits the 2 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-719-42",
+   "today": "1-719-42"
+  },
+  "gameId": 3780,
+  "address": "191 Ninth Avenue",
+  "name": null,
+  "built": "1856 (landmark report)",
+  "demolished": null,
+  "heightM": 16.4,
+  "heightSource": "city footprint record",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Shop with apartments",
+  "front": {
+   "ninthAvenue": "Brick painted white, three window bays, three floors over a shop, dark cornice, then an attic with pedimented dormers."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "The 1980s sign reads London Paints and Hardware; its date before that is not known.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00719/0042.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 719 lot 42",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "Built 1856 for James N. Wells, office below and dwelling above"
+   },
+   {
+    "source": "comparison",
+    "says": "The 1970 report's description and the 1980s photo agree."
+   },
+   {
+    "source": "city footprint record",
+    "says": "16.4 m today"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 16.4 m here, without a front of its own yet. That height fits the 5 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-719-43",
+   "today": "1-719-43"
+  },
+  "gameId": 120,
+  "address": "193 Ninth Avenue",
+  "name": null,
+  "built": "1856-58 (landmark report)",
+  "demolished": null,
+  "heightM": 17.2,
+  "heightSource": "city footprint record",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Shop with apartments",
+  "front": {
+   "ninthAvenue": "Narrow tan-pink brick, four floors over a wooden shop front, fire escape on the upper floors, plain top with a set-back top floor look."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00719/0043.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 719 lot 43",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "Built 1856-58 for James N. Wells; records give five stories with a store; much altered"
+   },
+   {
+    "source": "comparison",
+    "says": "The 1970 report's description and the 1980s photo agree."
+   },
+   {
+    "source": "city footprint record",
+    "says": "17.2 m today"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.2 m here, without a front of its own yet. That height fits the 5 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-719-44",
+   "today": "1-719-44"
+  },
+  "gameId": 3371,
+  "address": "400 West 22nd Street",
+  "name": null,
+  "built": "1856 (landmark report)",
+  "demolished": null,
+  "heightM": 16.6,
+  "heightSource": "city footprint record",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Rowhouse, by the 1980s let as apartments or rooms",
+  "front": {
+   "west22nd": "Red-brown brick over a painted rusticated ground floor with a small door; two bays, four levels and a dormer attic, bracketed cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00719/0044.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 719 lot 44",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "400-412 built 1856 for James N. Wells: seven narrow houses with English basements, roof cornices, most keeping dormers"
+   },
+   {
+    "source": "comparison",
+    "says": "The 1970 report's description and the 1980s photo agree."
+   },
+   {
+    "source": "city footprint record",
+    "says": "16.6 m today"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "Ground-floor use of the corner house in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 16.6 m here, without a front of its own yet. That height fits the 5 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-719-45",
+   "today": "1-719-45"
+  },
+  "gameId": 3765,
+  "address": "402 West 22nd Street",
+  "name": null,
+  "built": "1856 (landmark report)",
+  "demolished": null,
+  "heightM": 17.4,
+  "heightSource": "city footprint record",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Rowhouse, by the 1980s let as apartments or rooms",
+  "front": {
+   "west22nd": "Red-brown brick over a painted rusticated ground floor with a small door; two bays, four levels and a dormer attic, bracketed cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00719/0045.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 719 lot 45",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "400-412 built 1856 for James N. Wells: seven narrow houses with English basements, roof cornices, most keeping dormers"
+   },
+   {
+    "source": "comparison",
+    "says": "The 1970 report's description and the 1980s photo agree."
+   },
+   {
+    "source": "city footprint record",
+    "says": "17.4 m today"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.4 m here, without a front of its own yet. That height fits the 5 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-719-46",
+   "today": "1-719-46"
+  },
+  "gameId": 3769,
+  "address": "404 West 22nd Street",
+  "name": null,
+  "built": "1856 (landmark report)",
+  "demolished": null,
+  "heightM": 17.8,
+  "heightSource": "city footprint record",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Rowhouse, by the 1980s let as apartments or rooms",
+  "front": {
+   "west22nd": "Red-brown brick over a painted rusticated ground floor with a small door; two bays, four levels and a dormer attic, bracketed cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00719/0046.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 719 lot 46",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "400-412 built 1856 for James N. Wells: seven narrow houses with English basements, roof cornices, most keeping dormers"
+   },
+   {
+    "source": "comparison",
+    "says": "The 1970 report's description and the 1980s photo agree."
+   },
+   {
+    "source": "city footprint record",
+    "says": "17.8 m today"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.8 m here, without a front of its own yet. That height fits the 5 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-719-47",
+   "today": "1-719-47"
+  },
+  "gameId": 3227,
+  "address": "406 West 22nd Street",
+  "name": null,
+  "built": "1856 (landmark report)",
+  "demolished": null,
+  "heightM": 17.8,
+  "heightSource": "city footprint record",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Rowhouse, by the 1980s let as apartments or rooms",
+  "front": {
+   "west22nd": "White-painted brick over a painted rusticated ground floor with a small door; two bays, four levels and a dormer attic, bracketed cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00719/0047.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 719 lot 47",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "400-412 built 1856 for James N. Wells: seven narrow houses with English basements, roof cornices, most keeping dormers"
+   },
+   {
+    "source": "comparison",
+    "says": "The 1970 report's description and the 1980s photo agree."
+   },
+   {
+    "source": "city footprint record",
+    "says": "17.8 m today"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.8 m here, without a front of its own yet. That height fits the 5 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-719-48",
+   "today": "1-719-48"
+  },
+  "gameId": 3290,
+  "address": "408 West 22nd Street",
+  "name": null,
+  "built": "1856 (landmark report)",
+  "demolished": null,
+  "heightM": 18.1,
+  "heightSource": "city footprint record",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Rowhouse, by the 1980s let as apartments or rooms",
+  "front": {
+   "west22nd": "Red-brown brick over a painted rusticated ground floor with a small door; two bays, four levels and a dormer attic, bracketed cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00719/0048.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 719 lot 48",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "400-412 built 1856 for James N. Wells: seven narrow houses with English basements, roof cornices, most keeping dormers"
+   },
+   {
+    "source": "comparison",
+    "says": "The 1970 report's description and the 1980s photo agree."
+   },
+   {
+    "source": "city footprint record",
+    "says": "18.1 m today"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 18.1 m here, without a front of its own yet. That height fits the 5 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-719-49",
+   "today": "1-719-49"
+  },
+  "gameId": "1747, 1673",
+  "address": "410-412 West 22nd Street",
+  "name": null,
+  "built": "1856 (landmark report)",
+  "demolished": null,
+  "heightM": 18.1,
+  "heightSource": "city footprint record",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Rowhouse, by the 1980s let as apartments or rooms",
+  "front": {
+   "west22nd": "Two narrow houses as one front: brick painted white, rusticated ground floor, dormer attic, cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00719/0049.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 719 lot 49",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "400-412 built 1856 for James N. Wells, seven alike"
+   },
+   {
+    "source": "comparison",
+    "says": "The 1970 report's description and the 1980s photo agree."
+   },
+   {
+    "source": "city footprint record",
+    "says": "17.8, 18.1 m today"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 18.1 m here, without a front of its own yet. That height fits the 5 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-719-57",
+   "today": "1-719-57"
+  },
+  "gameId": "910, 1018, 3161, 757",
+  "address": "414-424 West 22nd Street",
+  "name": "James N. Wells house (414-416)",
+  "built": "1835 (414-416 and 422); 1843 (424) (landmark report)",
+  "demolished": null,
+  "heightM": 18.2,
+  "heightSource": "city footprint record",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Rooming house; small houses; parking lot",
+  "front": {
+   "west22nd": "414-416 is a wide five-bay house, pale painted brick: basement, three floors, then a mansard with a row of dormers; its blank east gable faces the open lot of 418-420. 422 and 424, at the west end of the lot, are small old houses."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00719/0057.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 719 lot 57",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "414-416: Wells mansion of 1835, five bays, remodeled 1864-66 with the mansard, a rooming house since 1953, Salvation Army from 1937; 418-420 a parking lot; 422 of 1835 and 424 of 1843 Greek Revival houses"
+   },
+   {
+    "source": "comparison",
+    "says": "The 1970 report's description and the 1980s photo agree."
+   },
+   {
+    "source": "city footprint record",
+    "says": "6.2, 15.4, 16.4, 18.2 m today"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "418-420 was a parking lot in 1970; whether it still was in summer 1974",
+   "422 and 424 are not separately visible in the photo",
+   "The tax record's year 1960 does not fit the houses"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 18.2 m here, without a front of its own yet. That height fits the 5 levels counted. The lot holds several parts in the map, of 6.2 to 18.2 m.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-719-58",
+   "today": "1-719-58"
+  },
+  "gameId": 3297,
+  "address": "426 West 22nd Street",
+  "name": null,
+  "built": "1843 (landmark report)",
+  "demolished": null,
+  "heightM": 15.0,
+  "heightSource": "city footprint record",
+  "storeys": 3,
+  "footprint": null,
+  "use": "Rowhouse, by the 1980s let as apartments or rooms",
+  "front": {
+   "west22nd": "Greek Revival house: brick, three floors over a raised basement, high stoop, two or three bays, cornice. Brown brick, dark door frame."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00719/0058.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 719 lot 58",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "424-428 built 1843 for James Phelan"
+   },
+   {
+    "source": "comparison",
+    "says": "The 1970 report's description and the 1980s photo agree."
+   },
+   {
+    "source": "city footprint record",
+    "says": "15.0 m today"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 15.0 m here, without a front of its own yet. That height fits the 4 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-719-59",
+   "today": "1-719-59"
+  },
+  "gameId": 3725,
+  "address": "428 West 22nd Street",
+  "name": null,
+  "built": "1843 (landmark report)",
+  "demolished": null,
+  "heightM": 12.5,
+  "heightSource": "city footprint record",
+  "storeys": 3,
+  "footprint": null,
+  "use": "Rowhouse, by the 1980s let as apartments or rooms",
+  "front": {
+   "west22nd": "Greek Revival house: brick, three floors over a raised basement, high stoop, two or three bays, cornice. Red-orange brick."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00719/0059.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 719 lot 59",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "424-428 built 1843 for James Phelan; original lintels kept at 428"
+   },
+   {
+    "source": "comparison",
+    "says": "The 1970 report's description and the 1980s photo agree."
+   },
+   {
+    "source": "city footprint record",
+    "says": "12.5 m today"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 12.5 m here, without a front of its own yet. That height fits the 4 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-719-60",
+   "today": "1-719-60"
+  },
+  "gameId": 1242,
+  "address": "430 West 22nd Street",
+  "name": null,
+  "built": "1843 (landmark report)",
+  "demolished": null,
+  "heightM": 12.4,
+  "heightSource": "city footprint record",
+  "storeys": 3,
+  "footprint": null,
+  "use": "Rowhouse, by the 1980s let as apartments or rooms",
+  "front": {
+   "west22nd": "Greek Revival house: brick, three floors over a raised basement, high stoop, two or three bays, cornice. Orange-tan brick, painted gray basement, pedimented or framed door."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00719/0060.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 719 lot 60",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "430-434 built 1843 for Edwin Forrest"
+   },
+   {
+    "source": "comparison",
+    "says": "The 1970 report's description and the 1980s photo agree."
+   },
+   {
+    "source": "city footprint record",
+    "says": "12.4 m today"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 12.4 m here, without a front of its own yet. That height fits the 4 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-719-61",
+   "today": "1-719-61"
+  },
+  "gameId": 3772,
+  "address": "432 West 22nd Street",
+  "name": null,
+  "built": "1843 (landmark report)",
+  "demolished": null,
+  "heightM": 12.1,
+  "heightSource": "city footprint record",
+  "storeys": 3,
+  "footprint": null,
+  "use": "Rowhouse, by the 1980s let as apartments or rooms",
+  "front": {
+   "west22nd": "Greek Revival house: brick, three floors over a raised basement, high stoop, two or three bays, cornice. Tan brick, long parlor windows with an iron balcony."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00719/0061.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 719 lot 61",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "430-434 built 1843 for Edwin Forrest; 432 has an Italianate inner doorway"
+   },
+   {
+    "source": "comparison",
+    "says": "The 1970 report's description and the 1980s photo agree."
+   },
+   {
+    "source": "city footprint record",
+    "says": "12.1 m today"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 12.1 m here, without a front of its own yet. That height fits the 4 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-719-62",
+   "today": "1-719-62"
+  },
+  "gameId": 714,
+  "address": "434 West 22nd Street",
+  "name": null,
+  "built": "1843 (landmark report)",
+  "demolished": null,
+  "heightM": 13.4,
+  "heightSource": "city footprint record",
+  "storeys": null,
+  "footprint": null,
+  "use": "Rowhouse",
+  "front": {
+   "west22nd": "No 1980s photo. By the 1970 report one of the 1843 Greek Revival row, with a later bay window on the first floor."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "430-434 built 1843 for Edwin Forrest; 434 has an American bay window on the first floor and was once part of 436-438"
+   },
+   {
+    "source": "city footprint record",
+    "says": "13.4 m today"
+   }
+  ],
+  "confidence": "D",
+  "openQuestions": [
+   "Story count",
+   "State in summer 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 13.4 m here, without a front of its own yet. Stories could not be counted, so the height is not checked.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-719-64",
+   "today": "1-719-64"
+  },
+  "gameId": 1084,
+  "address": "436-438 West 22nd Street",
+  "name": "Edwin Forrest House",
+  "built": "1835 (landmark report)",
+  "demolished": null,
+  "heightM": 14.9,
+  "heightSource": "city footprint record",
+  "storeys": 3,
+  "footprint": null,
+  "use": "Rowhouse, by the 1980s let as apartments or rooms",
+  "front": {
+   "west22nd": "Wide Greek Revival mansion: brick, three floors over a raised basement, a large studio window on the parlor floor, bracketed cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00719/0064.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 719 lot 64",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "The Edwin Forrest house, built 1835; Forrest lived here 1838-1849"
+   },
+   {
+    "source": "comparison",
+    "says": "The 1970 report's description and the 1980s photo agree."
+   },
+   {
+    "source": "city footprint record",
+    "says": "14.9 m today"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 14.9 m here, without a front of its own yet. That height fits the 4 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-719-65",
+   "today": "1-719-65"
+  },
+  "gameId": 3385,
+  "address": "440 West 22nd Street",
+  "name": null,
+  "built": "1835-36, front about 1882 (landmark report)",
+  "demolished": null,
+  "heightM": 14.2,
+  "heightSource": "city footprint record",
+  "storeys": 3,
+  "footprint": null,
+  "use": "Rowhouse, by the 1980s let as apartments or rooms",
+  "front": {
+   "west22nd": "Dark brownstone-colored front in Queen Anne dress: heavy bracketed cornice, metal window frames, raised basement, pedimented door."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00719/0065.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 719 lot 65",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "Built 1835-36 for Samuel Turner; front redone about 1882"
+   },
+   {
+    "source": "comparison",
+    "says": "The 1970 report's description and the 1980s photo agree."
+   },
+   {
+    "source": "city footprint record",
+    "says": "14.2 m today"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 14.2 m here, without a front of its own yet. That height fits the 4 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-719-66",
+   "today": "1-719-66"
+  },
+  "gameId": 3551,
+  "address": "442 West 22nd Street",
+  "name": null,
+  "built": "1846-47 (landmark report)",
+  "demolished": null,
+  "heightM": 13.7,
+  "heightSource": "city footprint record",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Rowhouse, by the 1980s let as apartments or rooms",
+  "front": {
+   "west22nd": "Plain orange-brick front with small square windows set without regard to the neighbors."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00719/0066.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 719 lot 66",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "Built 1846-47; a stark new front that shows nothing of the old house"
+   },
+   {
+    "source": "comparison",
+    "says": "The 1970 report's description and the 1980s photo agree."
+   },
+   {
+    "source": "city footprint record",
+    "says": "13.7 m today"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 13.7 m here, without a front of its own yet. That height fits the 4 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-719-67",
+   "today": "1-719-67"
+  },
+  "gameId": 3575,
+  "address": "444 West 22nd Street",
+  "name": null,
+  "built": "1835-36 (landmark report)",
+  "demolished": null,
+  "heightM": 13.9,
+  "heightSource": "city footprint record",
+  "storeys": 3,
+  "footprint": null,
+  "use": "Rowhouse, by the 1980s let as apartments or rooms",
+  "front": {
+   "west22nd": "Greek Revival: tan brick, small attic windows in a deep frieze, raised basement and stoop, door to the left."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00719/0067.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 719 lot 67",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "Built 1835-36 for Clement Clarke Moore; attic windows enlarged 1922"
+   },
+   {
+    "source": "comparison",
+    "says": "The 1970 report's description and the 1980s photo agree."
+   },
+   {
+    "source": "city footprint record",
+    "says": "13.9 m today"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 13.9 m here, without a front of its own yet. That height fits the 4 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-719-68",
+   "today": "1-719-68"
+  },
+  "gameId": 3655,
+  "address": "446 West 22nd Street",
+  "name": null,
+  "built": "1854 (landmark report)",
+  "demolished": null,
+  "heightM": 16.6,
+  "heightSource": "city footprint record",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Rowhouse, by the 1980s let as apartments or rooms",
+  "front": {
+   "west22nd": "Red-orange brick, one broad window bay group per floor, rusticated basement painted brick red, small iron balcony, dark cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00719/0068.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 719 lot 68",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "446 and 448 built 1854; 446 keeps one wide opening per floor"
+   },
+   {
+    "source": "comparison",
+    "says": "The 1970 report's description and the 1980s photo agree."
+   },
+   {
+    "source": "city footprint record",
+    "says": "16.6 m today"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 16.6 m here, without a front of its own yet. That height fits the 4 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-719-69",
+   "today": "1-719-69"
+  },
+  "gameId": 3335,
+  "address": "448 West 22nd Street",
+  "name": null,
+  "built": "1854 (landmark report)",
+  "demolished": null,
+  "heightM": 14.6,
+  "heightSource": "city footprint record",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Rowhouse, by the 1980s let as apartments or rooms",
+  "front": {
+   "west22nd": "Orange brick, two windows per floor over a painted rusticated basement, dark cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00719/0069.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 719 lot 69",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "Built 1854; top three floors of the front rebuilt with two windows per floor"
+   },
+   {
+    "source": "comparison",
+    "says": "The 1970 report's description and the 1980s photo agree."
+   },
+   {
+    "source": "city footprint record",
+    "says": "14.6 m today"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 14.6 m here, without a front of its own yet. That height fits the 4 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-719-70",
+   "today": "1-719-70"
+  },
+  "gameId": 1157,
+  "address": "450 West 22nd Street",
+  "name": null,
+  "built": "about 1835 (landmark report)",
+  "demolished": null,
+  "heightM": 13.7,
+  "heightSource": "city footprint record",
+  "storeys": 3,
+  "footprint": null,
+  "use": "Rowhouse, by the 1980s let as apartments or rooms",
+  "front": {
+   "west22nd": "Greek Revival: peach brick, attic windows in a frieze, high stoop with patterned iron railings."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00719/0070.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 719 lot 70",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "Built about 1835; low attic windows and iron railings kept"
+   },
+   {
+    "source": "comparison",
+    "says": "The 1970 report's description and the 1980s photo agree."
+   },
+   {
+    "source": "city footprint record",
+    "says": "13.7 m today"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 13.7 m here, without a front of its own yet. That height fits the 4 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-719-71",
+   "today": "1-719-71"
+  },
+  "gameId": 3241,
+  "address": "452 West 22nd Street",
+  "name": null,
+  "built": "1835, front of 1896 (landmark report)",
+  "demolished": null,
+  "heightM": 16.6,
+  "heightSource": "city footprint record",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Rowhouse, by the 1980s let as apartments or rooms",
+  "front": {
+   "west22nd": "Dark red-brown brick, three bays, white splayed lintels with keystones and white sill bands on each floor."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00719/0071.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 719 lot 71",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "Built 1835, front completely redone in neo-Colonial style in 1896, recently cleaned in 1970"
+   },
+   {
+    "source": "comparison",
+    "says": "The 1970 report's description and the 1980s photo agree."
+   },
+   {
+    "source": "city footprint record",
+    "says": "16.6 m today"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "The tax record gives 4 stories; five levels are visible"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 16.6 m here, without a front of its own yet. That height fits the 5 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-719-72",
+   "today": "1-719-72"
+  },
+  "gameId": 3789,
+  "address": "454 West 22nd Street",
+  "name": "L. Monette Apartments",
+  "built": "1897 (landmark report)",
+  "demolished": null,
+  "heightM": 17.8,
+  "heightSource": "city footprint record",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Apartment house",
+  "front": {
+   "west22nd": "Tenement of 1897: brick with stone trim, rusticated ground floor, fire escape down the middle, heavy cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00719/0072.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 719 lot 72",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "The L. Monette Apartments, 1897, Neville & Bagge"
+   },
+   {
+    "source": "comparison",
+    "says": "The 1970 report's description and the 1980s photo agree."
+   },
+   {
+    "source": "city footprint record",
+    "says": "17.8 m today"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.8 m here, without a front of its own yet. That height fits the 5 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-719-73",
+   "today": "1-719-73"
+  },
+  "gameId": 3375,
+  "address": "456 West 22nd Street",
+  "name": null,
+  "built": "1839 (landmark report)",
+  "demolished": null,
+  "heightM": 13.9,
+  "heightSource": "city footprint record",
+  "storeys": 3,
+  "footprint": null,
+  "use": "Rowhouse, by the 1980s let as apartments or rooms",
+  "front": {
+   "west22nd": "Much remodeled: smooth light stucco or painted brick, three bays, louvered shutters on the lower floor, flat top."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00719/0073.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 719 lot 73",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "Built 1839; recently remodeled out of keeping with its style"
+   },
+   {
+    "source": "comparison",
+    "says": "The 1970 report's description and the 1980s photo agree."
+   },
+   {
+    "source": "city footprint record",
+    "says": "13.9 m today"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 13.9 m here, without a front of its own yet. That height fits the 4 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-719-74",
+   "today": "1-719-74"
+  },
+  "gameId": 3288,
+  "address": "458 West 22nd Street",
+  "name": null,
+  "built": "1854 (landmark report)",
+  "demolished": null,
+  "heightM": 19.3,
+  "heightSource": "city footprint record",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Rowhouse, by the 1980s let as apartments or rooms",
+  "front": {
+   "west22nd": "Red brick over a gray stone basement, high stoop, two long parlor windows, bracketed cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00719/0074.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 719 lot 74",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "Built 1854; only cornice and windows remain of the style"
+   },
+   {
+    "source": "comparison",
+    "says": "The 1970 report's description and the 1980s photo agree."
+   },
+   {
+    "source": "city footprint record",
+    "says": "19.3 m today"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 19.3 m here, without a front of its own yet. That height fits the 5 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-719-75",
+   "today": "1-719-75"
+  },
+  "gameId": 3670,
+  "address": "460 West 22nd Street",
+  "name": null,
+  "built": "1854 (landmark report)",
+  "demolished": null,
+  "heightM": 15.3,
+  "heightSource": "city footprint record",
+  "storeys": "4 (city tax record; mostly hidden by a tree)",
+  "footprint": null,
+  "use": "Rowhouse, by the 1980s let as apartments or rooms",
+  "front": {
+   "west22nd": "Low two-bay English-basement house of pale rusticated stone, much hidden by a tree; a bare pale wall beside it to the west."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00719/0075.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 719 lot 75",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "Built 1854, a two-bay English basement house, original except cornice, windows and ironwork"
+   },
+   {
+    "source": "city footprint record",
+    "says": "15.3 m today"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 15.3 m here, without a front of its own yet. That height fits the 4 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-719-37",
+   "today": "1-719-37"
+  },
+  "gameId": 3799,
+  "address": "403 West 21st Street",
+  "name": null,
+  "built": "1889 (landmark report)",
+  "demolished": null,
+  "heightM": 17.4,
+  "heightSource": "city footprint record",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Apartment house",
+  "front": {
+   "west21st": "Stuccoed gray-tan front, about four bays, plain, iron balcony over the first floor, flat top."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00719/0037.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 719 lot 37",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "Built 1889 by J. August Lienau; the original front destroyed and stuccoed"
+   },
+   {
+    "source": "comparison",
+    "says": "The 1970 report's description and the 1980s photo agree."
+   },
+   {
+    "source": "city footprint record",
+    "says": "17.4 m today"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.4 m here, without a front of its own yet. That height fits the 5 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-719-36",
+   "today": "1-719-36"
+  },
+  "gameId": 1969,
+  "address": "405 West 21st Street",
+  "name": null,
+  "built": "1852-53 (landmark report)",
+  "demolished": null,
+  "heightM": 15.7,
+  "heightSource": "city footprint record",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Rowhouse, by the 1980s let as apartments or rooms",
+  "front": {
+   "west21st": "Italianate house: four floors over a raised basement, three bays, bracketed cornice. Pale gray-tan front, stoop with iron railings at the right."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00719/0036.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 719 lot 36",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "Built 1852-53; one of the purest examples, all window trim and door frame kept"
+   },
+   {
+    "source": "comparison",
+    "says": "The 1970 report's description and the 1980s photo agree."
+   },
+   {
+    "source": "city footprint record",
+    "says": "15.7 m today"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 15.7 m here, without a front of its own yet. That height fits the 5 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-719-35",
+   "today": "1-719-35"
+  },
+  "gameId": 1186,
+  "address": "407 West 21st Street",
+  "name": null,
+  "built": "1852 (landmark report)",
+  "demolished": null,
+  "heightM": 16.0,
+  "heightSource": "city footprint record",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Rowhouse, by the 1980s let as apartments or rooms",
+  "front": {
+   "west21st": "Italianate house: four floors over a raised basement, three bays, bracketed cornice. Pale gray stone, high stoop to an arched door with a pediment."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00719/0035.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 719 lot 35",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "Built 1852; complete brownstone doorway with a pediment and carved head"
+   },
+   {
+    "source": "comparison",
+    "says": "The 1970 report's description and the 1980s photo agree."
+   },
+   {
+    "source": "city footprint record",
+    "says": "16.0 m today"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 16.0 m here, without a front of its own yet. That height fits the 5 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-719-34",
+   "today": "1-719-34"
+  },
+  "gameId": 3741,
+  "address": "409 West 21st Street",
+  "name": null,
+  "built": "1852-53 (landmark report)",
+  "demolished": null,
+  "heightM": 16.0,
+  "heightSource": "city footprint record",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Rowhouse, by the 1980s let as apartments or rooms",
+  "front": {
+   "west21st": "Italianate house: four floors over a raised basement, three bays, bracketed cornice. Pale front stripped of trim, iron balconies at the parlor floor."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00719/0034.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 719 lot 34",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "409-411 built 1852-53, shorn of ornament"
+   },
+   {
+    "source": "comparison",
+    "says": "The 1970 report's description and the 1980s photo agree."
+   },
+   {
+    "source": "city footprint record",
+    "says": "16.0 m today"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 16.0 m here, without a front of its own yet. That height fits the 5 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-719-33",
+   "today": "1-719-33"
+  },
+  "gameId": 3637,
+  "address": "411 West 21st Street",
+  "name": null,
+  "built": "1852-53 (landmark report)",
+  "demolished": null,
+  "heightM": 16.3,
+  "heightSource": "city footprint record",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Rowhouse, by the 1980s let as apartments or rooms",
+  "front": {
+   "west21st": "Italianate house: four floors over a raised basement, three bays, bracketed cornice. Pale front stripped of trim, iron balconies at the parlor floor."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00719/0033.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 719 lot 33",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "409-411 built 1852-53, shorn of ornament"
+   },
+   {
+    "source": "comparison",
+    "says": "The 1970 report's description and the 1980s photo agree."
+   },
+   {
+    "source": "city footprint record",
+    "says": "16.3 m today"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 16.3 m here, without a front of its own yet. That height fits the 5 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-719-32",
+   "today": "1-719-32"
+  },
+  "gameId": 3440,
+  "address": "413 West 21st Street",
+  "name": null,
+  "built": "1843 (landmark report)",
+  "demolished": null,
+  "heightM": 15.9,
+  "heightSource": "city footprint record",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Rowhouse, by the 1980s let as apartments or rooms",
+  "front": {
+   "west21st": "Dark brown-gray front, four floors over a basement, three bays, stoop with a framed door, cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00719/0032.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 719 lot 32",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "413-417 built 1843 for James Phelan, Greek Revival, altered; 413 keeps its stoop"
+   },
+   {
+    "source": "comparison",
+    "says": "The 1970 report's description and the 1980s photo agree."
+   },
+   {
+    "source": "city footprint record",
+    "says": "15.9 m today"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "The report calls the three houses of 1843 alike; 413 stands a story higher than 415 in the photo"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 15.9 m here, without a front of its own yet. That height fits the 5 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-719-31",
+   "today": "1-719-31"
+  },
+  "gameId": 3363,
+  "address": "415 West 21st Street",
+  "name": null,
+  "built": "1843 (landmark report)",
+  "demolished": null,
+  "heightM": 13.2,
+  "heightSource": "city footprint record",
+  "storeys": 3,
+  "footprint": null,
+  "use": "Rowhouse, by the 1980s let as apartments or rooms",
+  "front": {
+   "west21st": "Greek Revival: pale tan front, three floors over a basement, three bays, flat lintels, dentil cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00719/0031.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 719 lot 31",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "413-417 built 1843 for James Phelan, altered"
+   },
+   {
+    "source": "comparison",
+    "says": "The 1970 report's description and the 1980s photo agree."
+   },
+   {
+    "source": "city footprint record",
+    "says": "13.2 m today"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 13.2 m here, without a front of its own yet. That height fits the 4 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-719-30",
+   "today": "1-719-30"
+  },
+  "gameId": 3663,
+  "address": "417 West 21st Street",
+  "name": null,
+  "built": "1843 (landmark report)",
+  "demolished": null,
+  "heightM": 17.4,
+  "heightSource": "city footprint record",
+  "storeys": 3,
+  "footprint": null,
+  "use": "Rowhouse, by the 1980s let as apartments or rooms",
+  "front": {
+   "west21st": "Red-brown brick, three floors over a basement, cornice; a small boxed entry stands out in the front yard."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00719/0030.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 719 lot 30",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "Built 1843; a 'dog house' entry projects into the front yard"
+   },
+   {
+    "source": "comparison",
+    "says": "The 1970 report's description and the 1980s photo agree."
+   },
+   {
+    "source": "city footprint record",
+    "says": "17.4 m today"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.4 m here, without a front of its own yet. That height fits the 4 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-719-29",
+   "today": "1-719-29"
+  },
+  "gameId": 3381,
+  "address": "419-423 West 21st Street",
+  "name": null,
+  "built": "1938 (landmark report)",
+  "demolished": null,
+  "heightM": 18.9,
+  "heightSource": "city footprint record",
+  "storeys": 6,
+  "footprint": null,
+  "use": "Apartment house",
+  "front": {
+   "west21st": "Wide apartment house of 1938: tan-to-red brick, six stories, regular six-over-six windows in pairs and singles, two fire escapes, white door frame in the middle."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00719/0029.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 719 lot 29",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "Built 1938, Voorhees, Gmelin & Walker, six stories, red brick"
+   },
+   {
+    "source": "comparison",
+    "says": "The 1970 report's description and the 1980s photo agree."
+   },
+   {
+    "source": "city footprint record",
+    "says": "18.9 m today"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "The brick reads grayish tan in the washed-out photo; the report says red"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 18.9 m here, without a front of its own yet. That height fits the 6 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-719-26",
+   "today": "1-719-26"
+  },
+  "gameId": 3718,
+  "address": "425 West 21st Street",
+  "name": null,
+  "built": "1853 (landmark report)",
+  "demolished": null,
+  "heightM": 18.0,
+  "heightSource": "city footprint record",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Rowhouse, by the 1980s let as apartments or rooms",
+  "front": {
+   "west21st": "Italianate brownstone, pale in the photo: high stoop (or basement door), arched openings below, bracketed roof cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00719/0026.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 719 lot 26",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "425-427 built 1853 for Edwin Forrest; 425 keeps its rusticated basement and arched door molding"
+   },
+   {
+    "source": "comparison",
+    "says": "The 1970 report's description and the 1980s photo agree."
+   },
+   {
+    "source": "city footprint record",
+    "says": "18.0 m today"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 18.0 m here, without a front of its own yet. That height fits the 4 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-719-25",
+   "today": "1-719-25"
+  },
+  "gameId": 3326,
+  "address": "427 West 21st Street",
+  "name": null,
+  "built": "1853 (landmark report)",
+  "demolished": null,
+  "heightM": 18.0,
+  "heightSource": "city footprint record",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Rowhouse, by the 1980s let as apartments or rooms",
+  "front": {
+   "west21st": "Italianate, pale front: high stoop, two arched parlor windows and arched door, bracketed cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00719/0025.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 719 lot 25",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "425-427 built 1853 for Edwin Forrest; 427 keeps its stoop and paneled doors"
+   },
+   {
+    "source": "comparison",
+    "says": "The 1970 report's description and the 1980s photo agree."
+   },
+   {
+    "source": "city footprint record",
+    "says": "18.0 m today"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 18.0 m here, without a front of its own yet. That height fits the 4 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-719-20",
+   "today": "1-719-20"
+  },
+  "gameId": 2779,
+  "address": "429-437 West 21st Street",
+  "name": null,
+  "built": "1930 (landmark report)",
+  "demolished": null,
+  "heightM": 46.1,
+  "heightSource": "city footprint record",
+  "storeys": "13 (city tax record; mostly hidden by trees)",
+  "footprint": null,
+  "use": "Cooperative apartment house",
+  "front": {
+   "west21st": "Tall apartment house of 1930: brick, steel casement windows with slightly recessed spandrels, planted front yard."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00719/0020.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 719 lot 20",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "Cooperative apartment house of 1930 by Springsteen & Goldhammer"
+   },
+   {
+    "source": "city footprint record",
+    "says": "46.1 m today"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 46.1 m here, without a front of its own yet. That height fits the 13 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-719-19",
+   "today": "1-719-19"
+  },
+  "gameId": 3254,
+  "address": "439 West 21st Street",
+  "name": null,
+  "built": "1853 (landmark report)",
+  "demolished": null,
+  "heightM": 12.5,
+  "heightSource": "city footprint record",
+  "storeys": "4 (city tax record; mostly hidden by a tree)",
+  "footprint": null,
+  "use": "Rowhouse, by the 1980s let as apartments or rooms",
+  "front": {
+   "west21st": "Narrow Italianate house, hidden by a tree."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00719/0019.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 719 lot 19",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "Built 1853; keeps cornice and upper windows, like 443"
+   },
+   {
+    "source": "city footprint record",
+    "says": "12.5 m today"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 12.5 m here, without a front of its own yet. That height fits the 4 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-719-17",
+   "today": "1-719-17"
+  },
+  "gameId": 4003,
+  "address": "441 West 21st Street",
+  "name": null,
+  "built": "1853-54 (landmark report)",
+  "demolished": null,
+  "heightM": 16.8,
+  "heightSource": "city footprint record",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Rowhouse, by the 1980s let as apartments or rooms",
+  "front": {
+   "west21st": "Wide Italianate house: orange-red brick, three bays, five levels with a basement, long parlor windows."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00719/0017.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 719 lot 17",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "Built 1853-54, a grand high-stooped house; stoop removed for a basement entrance"
+   },
+   {
+    "source": "comparison",
+    "says": "The 1970 report's description and the 1980s photo agree."
+   },
+   {
+    "source": "city footprint record",
+    "says": "16.8 m today"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "The report says the stoop was removed; a stoop and framed door show at the edge of the neighbor photo (lot 16)"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 16.8 m here, without a front of its own yet. That height fits the 5 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-719-16",
+   "today": "1-719-16"
+  },
+  "gameId": 3652,
+  "address": "443 West 21st Street",
+  "name": null,
+  "built": "1853-54 (landmark report)",
+  "demolished": null,
+  "heightM": 12.6,
+  "heightSource": "city footprint record",
+  "storeys": "3 and a basement",
+  "footprint": null,
+  "use": "Rowhouse, by the 1980s let as apartments or rooms",
+  "front": {
+   "west21st": "Narrow Italianate house: tan-pink brick, long parlor windows, raised basement, cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00719/0016.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 719 lot 16",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "Built 1853-54; stoop removed"
+   },
+   {
+    "source": "comparison",
+    "says": "The 1970 report's description and the 1980s photo agree."
+   },
+   {
+    "source": "city footprint record",
+    "says": "12.6 m today"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 12.6 m here, without a front of its own yet. That height fits the 4 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-719-15",
+   "today": "1-719-15"
+  },
+  "gameId": 3577,
+  "address": "445 West 21st Street",
+  "name": null,
+  "built": "1897-99 (landmark report)",
+  "demolished": null,
+  "heightM": 18.0,
+  "heightSource": "city footprint record",
+  "storeys": "5 (city tax record; mostly hidden by a tree)",
+  "footprint": null,
+  "use": "Apartment house",
+  "front": {
+   "west21st": "Apartment house of 1897-99 in Roman brick and stone, a dark projecting balcony low down; behind the tree a gray mansard with dormers shows at the top."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00719/0015.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 719 lot 15",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "Built 1897-99 by Neville & Bagge, Roman brick and stone"
+   },
+   {
+    "source": "city footprint record",
+    "says": "18.0 m today"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the mansard seen belongs to 445 or to its neighbor"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 18.0 m here, without a front of its own yet. That height fits the 5 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-719-14",
+   "today": "1-719-14"
+  },
+  "gameId": 3274,
+  "address": "447 West 21st Street",
+  "name": null,
+  "built": "1856-57 (landmark report)",
+  "demolished": null,
+  "heightM": 15.5,
+  "heightSource": "city footprint record",
+  "storeys": "4 (city tax record; not countable through trees)",
+  "footprint": null,
+  "use": "Rowhouse, by the 1980s let as apartments or rooms",
+  "front": {
+   "west21st": "Italianate house with a rusticated basement and arched door, bracketed cornice; upper floors largely hidden by street trees."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00719/0014.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 719 lot 14",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "447-451 built 1856-57 for J. J. Craig"
+   },
+   {
+    "source": "city footprint record",
+    "says": "15.5 m today"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 15.5 m here, without a front of its own yet. That height fits the 4 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-719-13",
+   "today": "1-719-13"
+  },
+  "gameId": 3783,
+  "address": "449 West 21st Street",
+  "name": null,
+  "built": "1856-57 (landmark report)",
+  "demolished": null,
+  "heightM": 15.5,
+  "heightSource": "city footprint record",
+  "storeys": "4 (city tax record; not countable through trees)",
+  "footprint": null,
+  "use": "Rowhouse, by the 1980s let as apartments or rooms",
+  "front": {
+   "west21st": "Italianate house with a rusticated basement and arched door, bracketed cornice; upper floors largely hidden by street trees."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00719/0013.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 719 lot 13",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "447-451 built 1856-57 for J. J. Craig"
+   },
+   {
+    "source": "city footprint record",
+    "says": "15.5 m today"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 15.5 m here, without a front of its own yet. That height fits the 4 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-719-12",
+   "today": "1-719-12"
+  },
+  "gameId": 1188,
+  "address": "451 West 21st Street",
+  "name": null,
+  "built": "1856-57 (landmark report)",
+  "demolished": null,
+  "heightM": 15.8,
+  "heightSource": "city footprint record",
+  "storeys": "4 (city tax record; not countable through trees)",
+  "footprint": null,
+  "use": "Rowhouse, by the 1980s let as apartments or rooms",
+  "front": {
+   "west21st": "Italianate house with a rusticated basement and arched door, bracketed cornice; upper floors largely hidden by street trees."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00719/0012.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 719 lot 12",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "447-451 built 1856-57 for J. J. Craig"
+   },
+   {
+    "source": "city footprint record",
+    "says": "15.8 m today"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 15.8 m here, without a front of its own yet. That height fits the 4 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-719-11",
+   "today": "1-719-11"
+  },
+  "gameId": 3258,
+  "address": "453 West 21st Street",
+  "name": null,
+  "built": "1852-53 (landmark report)",
+  "demolished": null,
+  "heightM": 16.5,
+  "heightSource": "city footprint record",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Rowhouse, by the 1980s let as apartments or rooms",
+  "front": {
+   "west21st": "Italianate: tan-brown front, high stoop to a grand arched door under a cornice slab on brackets, long parlor windows."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00719/0011.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 719 lot 11",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "Built 1852-53; grand doorway and iron railings kept"
+   },
+   {
+    "source": "comparison",
+    "says": "The 1970 report's description and the 1980s photo agree."
+   },
+   {
+    "source": "city footprint record",
+    "says": "16.5 m today"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 16.5 m here, without a front of its own yet. That height fits the 5 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-719-10",
+   "today": "1-719-10"
+  },
+  "gameId": 3699,
+  "address": "455 West 21st Street",
+  "name": null,
+  "built": "1854 (landmark report)",
+  "demolished": null,
+  "heightM": 15.8,
+  "heightSource": "city footprint record",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Rowhouse, by the 1980s let as apartments or rooms",
+  "front": {
+   "west21st": "Brownstone house painted white, high stoop, window trim gone, cornice; partly hidden."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00719/0010.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 719 lot 10",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "Built 1854; lost stone trim, keeps cornice, doorway and railings"
+   },
+   {
+    "source": "city footprint record",
+    "says": "15.8 m today"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 15.8 m here, without a front of its own yet. That height fits the 5 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-719-9",
+   "today": "1-719-9"
+  },
+  "gameId": 3256,
+  "address": "457 West 21st Street",
+  "name": null,
+  "built": "1854 (landmark report)",
+  "demolished": null,
+  "heightM": 16.1,
+  "heightSource": "city footprint record",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Rowhouse, by the 1980s let as apartments or rooms",
+  "front": {
+   "west21st": "Front painted white, raised basement, segmental-arched windows, no cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00719/0009.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 719 lot 9",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "Built 1854; lost cornice and stoop, fifth floor raised"
+   },
+   {
+    "source": "comparison",
+    "says": "The 1970 report's description and the 1980s photo agree."
+   },
+   {
+    "source": "city footprint record",
+    "says": "16.1 m today"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 16.1 m here, without a front of its own yet. That height fits the 5 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-719-8",
+   "today": "1-719-8"
+  },
+  "gameId": 3343,
+  "address": "459 West 21st Street",
+  "name": null,
+  "built": "1854 (landmark report)",
+  "demolished": null,
+  "heightM": 15.9,
+  "heightSource": "city footprint record",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Rowhouse, by the 1980s let as apartments or rooms",
+  "front": {
+   "west21st": "Two bays: gray-tan stone, rusticated basement floor with round-arched door and windows, three floors above, bracketed cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00719/0008.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 719 lot 8",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "459 and 461 built 1854, two bays with rusticated English basements"
+   },
+   {
+    "source": "comparison",
+    "says": "The 1970 report's description and the 1980s photo agree."
+   },
+   {
+    "source": "city footprint record",
+    "says": "15.9 m today"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 15.9 m here, without a front of its own yet. That height fits the 4 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-719-7",
+   "today": "1-719-7"
+  },
+  "gameId": 3333,
+  "address": "461 West 21st Street",
+  "name": null,
+  "built": "1854 (landmark report)",
+  "demolished": null,
+  "heightM": 15.7,
+  "heightSource": "city footprint record",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Rowhouse, by the 1980s let as apartments or rooms",
+  "front": {
+   "west21st": "Twin of 459: two bays, rusticated basement with arched openings, keystones, cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00719/0007.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 719 lot 7",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "459 and 461 built 1854; modern door at 461"
+   },
+   {
+    "source": "comparison",
+    "says": "The 1970 report's description and the 1980s photo agree."
+   },
+   {
+    "source": "city footprint record",
+    "says": "15.7 m today"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 15.7 m here, without a front of its own yet. That height fits the 4 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-719-6",
+   "today": "1-719-6"
+  },
+  "gameId": 2276,
+  "address": "463 West 21st Street",
+  "name": "John McVickar house",
+  "built": "1836 (landmark report)",
+  "demolished": null,
+  "heightM": 18.1,
+  "heightSource": "city footprint record",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Rowhouse, by the 1980s let as apartments or rooms",
+  "front": {
+   "west21st": "Greek Revival of 1836: red brick, three bays, pedimented lintels, attic windows in a deep frieze, rusticated basement."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00719/0006.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 719 lot 6",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "Built 1836 for John McVickar, the first house on the street; brick in Flemish bond"
+   },
+   {
+    "source": "comparison",
+    "says": "The 1970 report's description and the 1980s photo agree."
+   },
+   {
+    "source": "city footprint record",
+    "says": "18.1 m today"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 18.1 m here, without a front of its own yet. That height fits the 4 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-719-86",
+   "today": "1-719-86"
+  },
+  "gameId": null,
+  "address": "462-482 West 22nd Street, corner of Tenth Avenue: Clement Clarke Moore Park",
+  "name": "Clement Clarke Moore Park",
+  "built": "1968 (landmark report: park completed)",
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "City playground and park",
+  "front": {
+   "all": "No building. A small park with trees, low brick and stone walls and broad steps at the corner."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00719/0086.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 719 lot 86",
+    "date": "1983-88",
+    "shows": "The park corner",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "says": "Nos. 462-482 is a small multilevel play-park designed by Paul M. Friedberg, completed 1968"
+   },
+   {
+    "source": "comparison",
+    "says": "The 1970 report and the 1980s photo agree."
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "The map has nothing here, and a park is what stood here.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ }
+]

@@ -1,0 +1,63 @@
+[
+ {
+  "lot": {
+   "1974": "1-727-1",
+   "today": "1-727-1"
+  },
+  "gameId": 4864,
+  "address": "341 Ninth Avenue / 401 West 29th Street, the whole block to W 30th: Morgan parcel post building",
+  "name": "Morgan General Mail Facility",
+  "built": "1931-1933 (under construction in 1932 photos; survey says 1933)",
+  "demolished": null,
+  "heightM": 61.6,
+  "heightSource": "city footprint record",
+  "storeys": 10,
+  "footprint": null,
+  "use": "Post office mail facility",
+  "front": {
+   "ninthAvenue": "Ten stories in the Art Deco classical manner: a pale limestone base with a wide entrance, tall window bays of dark metal and glass between pale piers running up to a band above floor 8 and a cornice above floor 9.",
+   "west29th": "Very long side of tan brick piers and tall window bays; the western part toward Tenth Avenue is six stories (survey)."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://www.oldnyc.org/#710360f-b",
+    "archive": "New York Public Library, Photographic Views of New York City, shown by OldNYC",
+    "callNumber": "710360f-b",
+    "date": "1931-1932",
+    "shows": "Ninth Avenue, W 29th to W 30th: the parcel post building going up, steel frame",
+    "rights": "Photographer P. L. Sperr; study only"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00727/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 727 lot 1",
+    "date": "1983-88",
+    "shows": "Ninth Avenue front and part of the W 29th side",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "Penn Station area survey of historic resources (docs: psac8), Morgan General Mail Facility",
+    "says": "Ten and six stories, block between Ninth and Tenth, W 29th and 30th, built 1933, limestone base, tan brick piers, James A. Wetmore acting supervising architect"
+   },
+   {
+    "source": "city footprint record",
+    "says": "61.6 m today"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "The six-story western part is not visible in the photo",
+   "The task list calls this block W 28th to 29th; the records and the photo caption put it at W 29th to 30th"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has one box of 61.6 m over the whole block, without a front of its own yet. That is plausible for the ten-story Ninth Avenue part (tall floors), but the survey gives only six stories for the western part.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ }
+]

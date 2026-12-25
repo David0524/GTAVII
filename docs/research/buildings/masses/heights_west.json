@@ -225,6 +225,96 @@
    "storeys": 4,
    "top": 15.0,
    "certainty": "four stories in the 1980s photo; raised later"
+  },
+  {
+   "building": 3341,
+   "address": "417 West 22nd Street",
+   "block": "720",
+   "now": 19.7,
+   "storeys": "4",
+   "top": 16.4,
+   "certainty": "same height as 413 to 415 in the photo, which the city records give as 16.3 to 16.8 m; the rest is later"
+  },
+  {
+   "building": 3275,
+   "address": "419 West 22nd Street",
+   "block": "720",
+   "now": 20.7,
+   "storeys": "4",
+   "top": 16.4,
+   "certainty": "same height as 413 to 415 in the photo, which the city records give as 16.3 to 16.8 m; the rest is later"
+  },
+  {
+   "building": 3584,
+   "address": "421 West 22nd Street",
+   "block": "720",
+   "now": 20.5,
+   "storeys": "4",
+   "top": 16.4,
+   "certainty": "same height as 413 to 415 in the photo, which the city records give as 16.3 to 16.8 m; the rest is later"
+  },
+  {
+   "building": 3382,
+   "address": "423 West 22nd Street",
+   "block": "720",
+   "now": 19.7,
+   "storeys": "4",
+   "top": 16.4,
+   "certainty": "same height as 413 to 415 in the photo, which the city records give as 16.3 to 16.8 m; the rest is later"
+  },
+  {
+   "building": 1467,
+   "address": "427 West 22nd Street",
+   "block": "720",
+   "now": 20.3,
+   "storeys": "4",
+   "top": 16.4,
+   "certainty": "same height as 413 to 415 in the photo, which the city records give as 16.3 to 16.8 m; the rest is later"
+  },
+  {
+   "building": 27,
+   "address": "429 West 22nd Street",
+   "block": "720",
+   "now": 20.9,
+   "storeys": "4",
+   "top": 16.4,
+   "certainty": "same height as 413 to 415 in the photo, which the city records give as 16.3 to 16.8 m; the rest is later"
+  },
+  {
+   "building": 5617,
+   "address": "400-402 West 23rd Street",
+   "block": "720",
+   "now": 27.0,
+   "storeys": "6",
+   "top": 22,
+   "certainty": "six stories x 3.5 m + 1 m: assumed"
+  },
+  {
+   "building": 145,
+   "address": "443 West 24th Street",
+   "block": "722",
+   "now": 16.9,
+   "storeys": "3 and a raised basement",
+   "top": 12.0,
+   "certainty": "one line with the row in the photo, which stands 10.5 to 12.5 m"
+  },
+  {
+   "building": 2816,
+   "address": "445 West 24th Street",
+   "block": "722",
+   "now": 17.2,
+   "storeys": "3 and a raised basement",
+   "top": 12.0,
+   "certainty": "one line with the row in the photo, which stands 10.5 to 12.5 m"
+  },
+  {
+   "building": 418,
+   "address": "450 West 25th Street",
+   "block": "722",
+   "now": 21.2,
+   "storeys": "4",
+   "top": 12.6,
+   "certainty": "one line with 452 to 456 in the photo"
   }
  ]
 }

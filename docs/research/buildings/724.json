@@ -1,0 +1,240 @@
+[
+ {
+  "lot": {
+   "1974": "1-724-82",
+   "today": "1-724-82"
+  },
+  "gameId": 408,
+  "address": "303 Ninth Avenue",
+  "name": null,
+  "built": "1940 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 20.3,
+  "heightSource": "city footprint record",
+  "storeys": "3 (city tax record; not countable)",
+  "footprint": null,
+  "use": "City health facility (tax class)",
+  "front": {
+   "all": "Low brick public building among trees; the 1980s picture filed under this lot shows mainly trees."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00724/0082.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 724 lot 82",
+    "date": "1983-88",
+    "shows": "Trees; building barely visible",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "city footprint record",
+    "says": "20.3 m today"
+   }
+  ],
+  "confidence": "D",
+  "openQuestions": [
+   "The photo is captioned 10 Avenue and may not show this building",
+   "Front, stories and material unknown"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 20.3 m here, without a front of its own yet. Stories could not be counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-724-23",
+   "today": "1-724-23"
+  },
+  "gameId": 1295,
+  "address": "281 Ninth Avenue, W 26th Street corner",
+  "name": null,
+  "built": "1960 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 18.9,
+  "heightSource": "city footprint record",
+  "storeys": "3 (city tax record; tall blind walls, not countable)",
+  "footprint": null,
+  "use": "Public school (tax class)",
+  "front": {
+   "all": "Red-brown brick school: blank walls stepping up to a central block with one very tall narrow window strip, a dark doorway below, a red painted base at street level; lower wing to the east behind trees."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00724/0023.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 724 lot 23",
+    "date": "1983-88",
+    "shows": "From across Ninth Avenue",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "city footprint record",
+    "says": "18.9 m today"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "School name (probably P.S. 33; not checked)"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 18.9 m here, without a front of its own yet. Stories could not be counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-724-15",
+   "today": "1-724-15"
+  },
+  "gameId": 2727,
+  "address": "427 West 26th Street",
+  "name": null,
+  "built": "1968 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 32.1,
+  "heightSource": "city footprint record",
+  "storeys": "12 (city tax record; about 11 or 12 rows visible)",
+  "footprint": null,
+  "use": "Public housing (New York City Housing Authority)",
+  "front": {
+   "all": "Dark brown brick towers with small windows in even rows, set in open grounds."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00724/0015.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 724 lot 15",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "city footprint record",
+    "says": "32.1 m today"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether this belongs to the Elliott Houses (1947): the tax year 1968 may be wrong"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 32.1 m here, without a front of its own yet. That height fits the 12 levels counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-724-10",
+   "today": "1-724-10"
+  },
+  "gameId": "5318, 5317",
+  "address": "441 West 26th Street: Chelsea Addition",
+  "name": "Chelsea Addition",
+  "built": "1968 (Housing Authority)",
+  "demolished": null,
+  "heightM": 37.6,
+  "heightSource": "city footprint record",
+  "storeys": "14 (Housing Authority listing; roughly that many rows visible)",
+  "footprint": null,
+  "use": "Public housing (New York City Housing Authority)",
+  "front": {
+   "all": "A single tower of red-brown brick with a tight grid of windows, over a low wing."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "City records show work in 2004.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00724/0010.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 724 lot 10",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "New York City Housing Authority listings (seen through a web search, 2026)",
+    "says": "Elliott Houses completed 1947; Chelsea Houses 1964, two 21-story buildings; Chelsea Addition 1968, one 14-story building"
+   },
+   {
+    "source": "city footprint record",
+    "says": "37.6 m today"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 37.6 m with a low part of 7 m here, without a front of its own yet. That height is on the low side of 14 floors but fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-724-100",
+   "today": "1-724-100"
+  },
+  "gameId": 3959,
+  "address": "294 Tenth Avenue: Chelsea Park",
+  "name": "Chelsea Park",
+  "built": "1940 (city footprint record)",
+  "demolished": null,
+  "heightM": 5.3,
+  "heightSource": "city footprint record",
+  "storeys": 1,
+  "footprint": null,
+  "use": "City park with a restroom building",
+  "front": {
+   "all": "Park with tall trees; a small one-story park building inside it is hidden by them."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00724/0100.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 724 lot 100",
+    "date": "1983-88",
+    "shows": "The park from across Tenth Avenue",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "source": "city footprint record",
+    "says": "5.3 m today"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The small building itself is not visible"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 5.3 m here, without a front of its own yet. That fits a small park building.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ }
+]
