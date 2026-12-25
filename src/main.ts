@@ -1474,8 +1474,11 @@ async function main() {
     talkShot: () => !!orbit.shot,
     sceneReady: () => world.idle && links.pending() === 0 && frameCount > 3,
     // a scene's picture: the room it is in, its cars, props and people and the street round the lens, each drawn whole once (engine/firstPicture.ts), and the fronts that still show their plain shell
-    viewMissing: (own) => [...(world.idle ? [] : ['blocks still loading']), ...((world as { shellsNear?(x: number, z: number, m: number): string[] }).shellsNear?.(camera.position.x, camera.position.z, Infinity) ?? []),
-      ...firstPicture.missing([...own, ...cineRoom(), ...cineProps.map((c) => (c as unknown as { object?: THREE.Object3D }).object)], !(cineInterior && !!interiors?.inside(camera.position.x, camera.position.y, camera.position.z)))],
+    viewMissing: (own) => {
+      const c = camera.position, inRoom = cineInterior && !!interiors?.inside(c.x, c.y, c.z); // in a closed room the blocks outside may take their time (M6 waited a minute and a half for them)
+      return [...(world.idle || inRoom ? [] : ['blocks still loading']), ...(inRoom ? [] : (world as { shellsNear?(x: number, z: number, m: number): string[] }).shellsNear?.(c.x, c.z, Infinity) ?? []),
+        ...firstPicture.missing([...own, ...cineRoom(), ...cineProps.map((q) => (q as unknown as { object?: THREE.Object3D }).object)], !inRoom)];
+    },
     viewDone: () => firstPicture.end(),
     drawnFrames: () => drawnFrames,
     pendingLinks: () => links.pending(),
