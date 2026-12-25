@@ -1,0 +1,342 @@
+{
+ "_note": "Built by narrative/tools/build_map_shops.py; edit there. Everyday places for the map, in place of generated placeholders. `notes`: the line under a place from places.json. Nothing here announces itself when found.",
+ "places": [
+  {
+   "id": "map.east_frankly_orange",
+   "source": "shopsign.east_frankly_orange",
+   "cat": "food",
+   "name": "Frankly Orange",
+   "at": "5th Ave & W 23rd St",
+   "note": "Franks. Eat standing",
+   "reveal": [
+    "sight"
+   ],
+   "hours": [
+    "07:00",
+    "01:00"
+   ]
+  },
+  {
+   "id": "map.penny_lantern",
+   "source": "shop.penny_lantern",
+   "cat": "food",
+   "name": "The Penny Lantern Diner",
+   "at": "W 23rd St & 9th Ave",
+   "note": "Diner",
+   "reveal": [
+    "sight"
+   ]
+  },
+  {
+   "id": "map.perla_canton",
+   "source": "biz.perla_canton",
+   "cat": "food",
+   "name": "La Perla de Cantón",
+   "at": "W 25th St & 8th Ave",
+   "note": "Cuban-Chinese",
+   "reveal": [
+    "sight"
+   ],
+   "hours": [
+    "11:00",
+    "23:00"
+   ]
+  },
+  {
+   "id": "map.zelnicks",
+   "source": "biz.zelnicks",
+   "cat": "food",
+   "name": "Zelnick's",
+   "at": "W 38th St & 7th Ave",
+   "note": "Deli",
+   "reveal": [
+    "sight"
+   ],
+   "hours": [
+    "10:00",
+    "20:00"
+   ]
+  },
+  {
+   "id": "map.mr_lucky",
+   "source": "biz.mr_lucky",
+   "cat": "food",
+   "name": "Mr. Lucky's Lunch",
+   "at": "W 41st St & 8th Ave",
+   "note": "Franks, all night",
+   "reveal": [
+    "sight"
+   ],
+   "hours": [
+    "00:00",
+    "24:00"
+   ]
+  },
+  {
+   "id": "map.east_the_leaning_slice",
+   "source": "shopsign.east_the_leaning_slice",
+   "cat": "food",
+   "name": "The Leaning Slice",
+   "at": "5th Ave & W 32nd St",
+   "note": "Pizza by the slice",
+   "reveal": [
+    "sight"
+   ],
+   "hours": [
+    "10:00",
+    "21:00"
+   ]
+  },
+  {
+   "id": "map.orbit",
+   "source": "biz.orbit",
+   "cat": "bar",
+   "name": "The Orbit Lounge",
+   "at": "8th Ave & W 41st St",
+   "note": "Bar",
+   "reveal": [
+    "sight"
+   ]
+  },
+  {
+   "id": "map.east_down_for_nine",
+   "source": "shopsign.east_down_for_nine",
+   "cat": "bar",
+   "name": "Down for Nine",
+   "at": "W 23rd St & 5th Ave",
+   "note": "Bar. Fights on Friday",
+   "reveal": [
+    "sight"
+   ],
+   "hours": [
+    "11:00",
+    "03:00"
+   ]
+  },
+  {
+   "id": "map.eighth_ave_outlet",
+   "source": "shop.eighth_ave_outlet",
+   "cat": "clothes",
+   "name": "Eighth Avenue Clothing Outlet",
+   "at": "8th Ave & W 36th St",
+   "note": "Clothes, cheap",
+   "reveal": [
+    "sight"
+   ]
+  },
+  {
+   "id": "map.eighth_ave_loan",
+   "source": "shop.eighth_ave_loan",
+   "cat": "shop",
+   "name": "Eighth Avenue Loan Office",
+   "at": "8th Ave & W 37th St",
+   "note": "Pawnshop",
+   "reveal": [
+    "sight"
+   ]
+  },
+  {
+   "id": "map.krause_hardware",
+   "source": "shop.krause_hardware",
+   "cat": "shop",
+   "name": "Krause Hardware",
+   "at": "6th Ave & W 31st St",
+   "note": "Hardware",
+   "reveal": [
+    "sight"
+   ],
+   "hours": [
+    "08:00",
+    "19:00"
+   ]
+  },
+  {
+   "id": "map.gun_shop_38",
+   "source": "shop.gun_shop_38",
+   "cat": "shop",
+   "name": "Wexler Sporting Arms",
+   "at": "W 38th St & 8th Ave",
+   "note": "Guns, with paperwork",
+   "reveal": [
+    "sight"
+   ]
+  },
+  {
+   "id": "map.liquor_9th",
+   "source": "shop.liquor_9th",
+   "cat": "shop",
+   "name": "Ninth Avenue Wines & Liquors",
+   "at": "W 38th St & 9th Ave",
+   "note": "Liquor store",
+   "reveal": [
+    "sight"
+   ]
+  },
+  {
+   "id": "map.drugstore_34",
+   "source": "shop.drugstore_34",
+   "cat": "shop",
+   "name": "All-night drugstore",
+   "at": "W 34th St & 7th Ave",
+   "note": "Bandages, aspirin",
+   "reveal": [
+    "sight"
+   ],
+   "hours": [
+    "00:00",
+    "24:00"
+   ]
+  },
+  {
+   "id": "map.newsstand_herald",
+   "source": "shop.newsstand_herald",
+   "cat": "shop",
+   "name": "Herald Square newsstand",
+   "at": "W 34th St & Broadway",
+   "note": "Papers, cigarettes",
+   "reveal": [
+    "sight"
+   ]
+  },
+  {
+   "id": "map.scratch_n_save",
+   "source": "shopsign.scratch_n_save",
+   "cat": "shop",
+   "name": "Scratch 'n' Save",
+   "at": "W 42nd St & 8th Ave",
+   "note": "Used records",
+   "reveal": [
+    "sight"
+   ]
+  },
+  {
+   "id": "map.botanica",
+   "source": "biz.botanica",
+   "cat": "shop",
+   "name": "Botánica San Lázaro",
+   "at": "8th Ave & W 25th St",
+   "note": "Candles, saints, herbs",
+   "reveal": [
+    "sight"
+   ]
+  },
+  {
+   "id": "map.moss_barbers",
+   "source": "interior.moss_barbers",
+   "cat": "service",
+   "name": "Moss Barbers",
+   "at": "W 38th St & 8th Ave",
+   "note": "Barber",
+   "reveal": [
+    "sight"
+   ],
+   "hours": [
+    "08:00",
+    "20:00"
+   ]
+  },
+  {
+   "id": "map.telegraph_office",
+   "source": "interior.telegraph_office",
+   "cat": "service",
+   "name": "Telegraph office",
+   "at": "W 34th St & 8th Ave",
+   "note": "Telegrams",
+   "reveal": [
+    "sight"
+   ],
+   "hours": [
+    "07:00",
+    "23:00"
+   ]
+  },
+  {
+   "id": "map.corner_pocket",
+   "source": "interior.corner_pocket",
+   "cat": "service",
+   "name": "Corner Pocket Billiards",
+   "at": "W 40th St & 9th Ave",
+   "note": "Pool, one flight up",
+   "reveal": [
+    "sight"
+   ],
+   "hours": [
+    "12:00",
+    "03:00"
+   ]
+  },
+  {
+   "id": "map.teletrack",
+   "source": "interior.teletrack",
+   "cat": "service",
+   "name": "Eighth Avenue Teletrack",
+   "at": "8th Ave & W 37th St",
+   "note": "Horses. Mostly slow ones",
+   "reveal": [
+    "sight"
+   ],
+   "hours": [
+    "11:00",
+    "22:00"
+   ]
+  },
+  {
+   "id": "map.ticker_bureau",
+   "source": "interior.ticker_bureau",
+   "cat": "job",
+   "name": "The Daily Ticker, night desk",
+   "at": "W 26th St & 7th Ave",
+   "note": "Pays for pictures",
+   "reveal": [
+    "tip"
+   ],
+   "hours": [
+    "00:00",
+    "24:00"
+   ]
+  },
+  {
+   "id": "map.dukes_garage",
+   "source": "interior.dukes_garage",
+   "cat": "crime",
+   "name": "The Dukes' garage",
+   "at": "W 36th St & 9th Ave",
+   "note": "Buys cars. No papers",
+   "reveal": [
+    "tip"
+   ],
+   "hours": [
+    "18:00",
+    "06:00"
+   ],
+   "shady": true
+  },
+  {
+   "id": "map.marty_back_room",
+   "source": "interior.marty_back_room",
+   "cat": "crime",
+   "name": "Marty Glass",
+   "at": "W 39th St & 9th Ave",
+   "note": "Behind the radio repair",
+   "reveal": [
+    "tip"
+   ],
+   "hours": [
+    "11:00",
+    "23:00"
+   ],
+   "shady": true
+  }
+ ],
+ "notes": {
+  "loc.kafeneio": "Coffee, cards, opinions",
+  "loc.bail_bonds": "Bail, till 2 a.m.",
+  "loc.hospital": "Emergency room",
+  "loc.korean_restaurant": "Korean kitchen",
+  "loc.eighth_ave_cafeteria": "Cafeteria, all night",
+  "loc.cop_bar": "The cops' bar",
+  "loc.poole_shine": "Shoeshine, local news",
+  "loc.steakhouse": "Steaks",
+  "loc.lisle_luncheonette": "Lunch counter"
+ }
+}
