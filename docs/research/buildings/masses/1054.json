@@ -15,13 +15,13 @@
    "storeys": 4,
    "confidence": "C",
    "outlineFrom": "city footprint record",
-   "heightFrom": "city footprint record",
-   "heightCertain": true,
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed; the city record has later added floors",
+   "heightCertain": false,
    "outlineCertain": true,
    "parts": [
     {
      "id": "body",
-     "top": 19.5,
+     "top": 15.0,
      "ring": [
       [
        -1386.1,
