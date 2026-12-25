@@ -32,6 +32,8 @@ export function faceSeen(ray: Ray, s: Talker, eye: P, facing: number, turn = TUR
   const ux = dx / D, uz = dz / D; // from in front of the face to the lens: his own nose, hat and chair back are not in the way
   return [[0, 0], [0.09, 0], [-0.09, 0], [0, -0.14]].every(([o, h]) => { const x = s.x + ux * 0.16 - uz * o, z = s.z + uz * 0.16 + ux * o, y = hy + h, vx = eye.x - x, vy = eye.y - y, vz = eye.z - z, L = Math.hypot(vx, vy, vz); return ray(x, y, z, vx / L, vy / L, vz / L, L) === null; });
 }
+/** and his chest: a dryer hood before it filled the lower half of the picture (M17, the beauty shop). Not a must: across a desk or a bar there is none */
+function bodySeen(ray: Ray, s: Talker, eye: P): boolean { const x = s.x, y = s.y + s.head - 0.42, z = s.z, dx = x - eye.x, dy = y - eye.y, dz = z - eye.z, L = Math.hypot(dx, dy, dz) || 1; return ray(eye.x, eye.y, eye.z, dx / L, dy / L, dz / L, Math.max(0.1, L - 0.3)) === null; }
 /** does somebody at q (his own height) stand between the lens and the face, within `r` of the line */
 export function inTheWay(q: P & { head?: number }, eye: P, s: Talker, r: number): boolean { const t = toLine(q, eye, s); if (t.d >= r || t.t > 0.93 || Math.abs(q.y - s.y) > 1.5) return false; return q.y + (q.head ?? 1.6) + 0.14 > eye.y + (s.y + s.head - eye.y) * t.t - 0.12; }
 /** room for the lens, not in a wall and not grazing one */
@@ -61,7 +63,7 @@ export function talkShot(ray: Ray, s: Talker, l: Talker, side: 1 | -1, crowd: re
     if (c.cost >= bc) break; const own = crowd.filter((q) => q.id < 0), others = crowd.filter((q) => q.id >= 0);
     const blocks = (q: P & { head?: number }, r: number) => inTheWay(q, c.q, s, r);
     if (own.some((q) => blocks(q, 0.34)) || ((!c.over || tall >= 0.25) && blocks(l, 0.3)) || !room(ray, c.q) || !faceSeen(ray, s, c.q, facing, l.phone ? PROFILE : TURN)) continue;
-    const hide = others.filter((q) => blocks(q, 0.42) || Math.hypot(q.x - c.q.x, q.z - c.q.z) < 0.6).map((q) => q.id), cost = c.cost + hide.length * 0.35; if (cost >= bc) continue;
+    const hide = others.filter((q) => blocks(q, 0.42) || Math.hypot(q.x - c.q.x, q.z - c.q.z) < 0.6).map((q) => q.id), cost = c.cost + hide.length * 0.35 + (bodySeen(ray, s, c.q) ? 0 : 0.5); if (cost >= bc) continue;
     bc = cost; const d = Math.hypot(c.q.x - s.x, c.q.z - s.z), a = c.over ? 0.1 : 0.04; // a hand's breadth towards the other: he looks into the picture
     best = { eye: c.q, at: { x: s.x + ux * a * d, y: face.y - (c.over ? 0.1 : 0.08), z: s.z + uz * a * d }, fov: c.over ? 40 : 36, over: c.over, side: c.side, hide };
   }
