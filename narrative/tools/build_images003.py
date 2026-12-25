@@ -66,6 +66,15 @@ for e in E:
     if max(w / h, h / w) > 3.01: bad.append(f"{e['id']}: wider than 3:1")
     if re.search(r"\b(child|children|kid|kids|boy|girl|girls|soot|muted|weathered)\b", e["prompt"].replace(I2.STYLE, ""), re.I): bad.append(f"{e['id']}: word")
 if "DONE" in page(E) or "Images002" in page(E): bad.append("the page carries something of the last round")
+# Where each finished picture hangs, as the teams answered (25 Dec). Written to images003.json only: the handed-out page never changes.
+_W = "public/textures/exteriors/signs/wallads.png, slot "; _N = "newsstand sheet papers.png (cells from 0, eight across), slot "
+PLACE = {f"wall.{k}": f"{_W}{n}; {w}" for k, n, w in [("marlbrawl", 13, "W 35th St"), ("kallis", 14, "W 30th St between Sixth and Seventh, in sight of the Varelas loft; wall not chosen yet (exteriors 3)"), ("kodger", 15, "W 30th St between Broadway and Sixth, west wall of game house 365, 19 to 43 m up (exteriors 3)"), ("panamity", 16, "east side of 330 W 34th St, toward W 33rd, 46 to 55 m up (exteriors 2)"), ("rhinegilt", 17, "west wall of 207 W 28th St (game house 2528), by W 29th, 0 to 22 m up (exteriors 3)"), ("ghoul", 18, "W 41st St"), ("confused_edison", 19, "W 28th St between Seventh and Eighth, west wall of game house 4059, 22 to 50 m up, until engine 9.4.7 removes that house (exteriors 3)")]}
+PLACE |= {f"poster.{k}": f"{_W}{n}; pasted in rows on hoardings and empty shops" for n, k in enumerate("operators_meeting rock soul ice block_party open_call horses psychic circus fight_blank".split(), 7)}
+PLACE |= {f"cover.{k}": f"{_N}{n}" for k, n in [("counter_stool", 8), ("gotham_nights", 0), ("cornice", 11), ("screen_whispers", 9)]}
+PLACE |= {"menu.la_perla": "La Perla de Cantón, 288 Eighth Ave, on the open counter", "menu.royal_placemat": "interior.royal_cafeteria, under the plates", "menu.diner_menu": "Penny Lantern Diner, 400-402 W 23rd St, inside the window beside the door; front not built yet"}
+PLACE |= {f"poster.{k}": f"public/textures/exteriors/signs/posters42.png column {n}, 1024x1536; frames at the doors of the {t}, W 42nd St (exteriors 4)" for n, (k, t) in enumerate([("hot_asphalt", "Ballyhoo"), ("switchyard", "Ballyhoo"), ("brass_fist", "Madrigal"), ("blood_moon", "Daphne")])}
+assert set(PLACE) <= {e["id"] for e in E}, set(PLACE) - {e["id"] for e in E}
+for e in E: e["usedBy"] = PLACE.get(e["id"], e["usedBy"])
 js = json.dumps({"_note": "Built by narrative/tools/build_images003.py. Release: Images003.", "entries": E}, ensure_ascii=False, indent=1) + "\n"
 for p, t in ((OUT / "IMAGES003.md", page(E)), (OUT / "images003.json", js)):
     if "--check" in sys.argv: bad += [] if p.exists() and p.read_text() == t else [f"{p.name} is out of date"]

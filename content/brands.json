@@ -176,7 +176,16 @@
       "status": "in use (interiors, Flatiron prow)",
       "ids": [
         "int.mad.prow_cigar_sign"
-      ]
+      ],
+      "wrapper": {
+        "text": "UNANIMOUS",
+        "price": "3 for 25¢",
+        "colors": [
+          "#7A1F1F",
+          "#D9B45B"
+        ],
+        "note": "The chain's own cheap cigars, open box on the counter."
+      }
     },
     {
       "id": "brand.ambletrak",
@@ -2482,6 +2491,120 @@
       "ids": [
         "shop.lux.cobbler_w37"
       ]
+    },
+    {
+      "id": "brand.lockjaw",
+      "real": "(original)",
+      "name": "Lockjaw",
+      "category": "chewing gum",
+      "similarity": null,
+      "joke": "'Lockjaw: chew it over.'",
+      "art": "Yellow and black; heavy black capitals.",
+      "status": "original",
+      "ids": [],
+      "wrapper": {
+        "text": "LOCKJAW",
+        "price": "10¢",
+        "colors": [
+          "#F2C21A",
+          "#1A1A1A"
+        ]
+      }
+    },
+    {
+      "id": "brand.life_sentence",
+      "real": "Life Savers",
+      "name": "Life Sentence",
+      "category": "roll of mints",
+      "similarity": 0.6,
+      "joke": "'Life Sentence: eleven to a roll, no time off.'",
+      "art": "White roll with thin dark blue bars across it. Never a rainbow of stripes, never a ring as the emblem.",
+      "status": "in use (newsstand counters)",
+      "ids": [],
+      "wrapper": {
+        "text": "LIFE SENTENCE",
+        "price": "10¢",
+        "colors": [
+          "#FFFFFF",
+          "#1F3A6E"
+        ]
+      }
+    },
+    {
+      "id": "brand.remorse",
+      "real": "(original)",
+      "name": "Remorse",
+      "category": "chocolate bar",
+      "similarity": null,
+      "joke": "'Remorse: after dinner.'",
+      "art": "Dark green with cream capitals. Never brown and silver.",
+      "status": "original",
+      "ids": [],
+      "wrapper": {
+        "text": "REMORSE",
+        "price": "15¢",
+        "colors": [
+          "#1E4030",
+          "#F3E8CF"
+        ]
+      }
+    },
+    {
+      "id": "brand.smirkers",
+      "real": "Snickers",
+      "name": "Smirkers",
+      "category": "caramel and peanut bar",
+      "similarity": 0.7,
+      "joke": "'Smirkers: we know what you did.'",
+      "art": "Orange with white capitals, one corner of the word turned up. Never brown, blue and red.",
+      "status": "in use (newsstand counters)",
+      "ids": [],
+      "wrapper": {
+        "text": "SMIRKERS",
+        "price": "15¢",
+        "colors": [
+          "#E0701C",
+          "#FFFFFF"
+        ]
+      }
+    },
+    {
+      "id": "brand.woolgathers",
+      "real": "F. W. Woolworth",
+      "name": "Woolgather's",
+      "category": "five-and-ten store",
+      "similarity": 0.7,
+      "joke": "'Woolgather's: five, ten, and lost in thought.'",
+      "art": "Cream capitals drawn fresh on a dark green board, a sheep asleep over the door. Never gold letters on red, never a W in a diamond, never initials before the name.",
+      "status": "in use (Fifth Avenue, northeast corner of E 39th St)",
+      "ids": [],
+      "store": {
+        "at": "Fifth Ave & E 39th St",
+        "side": "ne_corner",
+        "game": 2433,
+        "sign": "WOOLGATHER'S",
+        "window": "5 · 10 · AND UP. MOSTLY UP",
+        "note": "A real five-and-ten stood on this corner until about 1980 (building research, record 869)."
+      }
+    },
+    {
+      "id": "brand.egress",
+      "real": "S. H. Kress & Co.",
+      "name": "Egress",
+      "category": "five-and-ten store",
+      "similarity": 0.7,
+      "joke": "The entrance says EGRESS. Regulars go in anyway.",
+      "art": "Single bronze capitals set apart over the doors, drawn fresh. Never gold letters on red, never initials before the name, never '& Co.' after it.",
+      "status": "in use (Fifth Avenue, northwest corner of W 39th St)",
+      "ids": [],
+      "store": {
+        "at": "Fifth Ave & W 39th St",
+        "side": "nw_corner",
+        "game": 900111,
+        "sign": "EGRESS",
+        "window": "SAME AS ACROSS. A PENNY LESS",
+        "note": "A real five-and-ten stood on this corner until 1977 (exteriors 6). It and Woolgather's are rivals across the avenue."
+      }
     }
   ],
   "flagged": [],
@@ -2554,7 +2677,10 @@
       "Knell Telephone",
       "Choose Manhattan Bank",
       "Moribund Oil",
-      "Ex-Oh Gas"
+      "Ex-Oh Gas",
+      "Smirkers",
+      "Life Sentence",
+      "Woolgather's"
     ],
     "registrationNotes": [
       {

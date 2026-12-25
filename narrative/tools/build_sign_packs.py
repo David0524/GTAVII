@@ -392,6 +392,7 @@ penn.menu|loc.hotel_pennsylvania|menu|Carmine Room tables|0.22x0.34|THE CARMINE 
 penn.tent_card|loc.hotel_pennsylvania|table card|lobby tables|0.12x0.16|THIS TABLE IS RESERVED/FOR GUESTS OF THE HOTEL./WE CAN TELL.|always|printed
 penn.staff_door|loc.hotel_pennsylvania|notice|staff entrance, W 33rd|0.30x0.40|EMPLOYEES ONLY/BAGS WILL BE LOOKED IN/SMILE BEGINS AT THIS DOOR|M6|stencil
 penn.staff_rota|loc.hotel_pennsylvania|rota|inside the staff entrance|0.28x0.40|HOUSEKEEPING — SUN. JUNE 30/FL. 6 . . . CLAUDETTE/FL. 7 . . . BERNICE/FL. 8 . . . CLAUDETTE/FL. 9 . . . SEE CLAUDETTE|M6|typed
+arden.car_list|interior.arden_lobby|handwritten card|behind the bar, beside the register|0.13x0.20|DON'T GET IN/BLUE SEDAN, JERSEY, SMILES/GREEN WAGON, NO BACK HANDLES/TAN COUPE, SAYS HE'S A COP/ASK RITA|always|many hands, two pens
 arden.prices|interior.arden_lobby|bar prices|behind the bar|0.40x0.50|BEER 50¢/WHISKEY $1/HIGHBALL $1.25/CLUB SODA 50¢/OPINIONS EXTRA|always|chalk, Rita
 arden.no_credit|interior.arden_lobby|sign|over the register|0.30x0.14|NO CREDIT — RITA/NOT YOU EITHER|always|Rita, lipstick pencil
 arden.back_table|interior.arden_lobby|reserved card|the back table|0.12x0.08|RESERVED/SUNDAYS/SEWING CIRCLE|M6|Rita

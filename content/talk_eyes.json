@@ -2488,6 +2488,7 @@
     "l2": "char.odessa_pruitt",
     "l3": "char.teddy_arce",
     "l4": "char.teddy_arce",
+    "l4b": "char.teddy_arce",
     "l5": "char.odessa_pruitt",
     "l6": "char.teddy_arce"
    }
@@ -2880,8 +2881,17 @@
     "l4": "char.jimmy_brannock",
     "l5": "char.delphine_moore",
     "l6": "char.jimmy_brannock",
+    "l6b": "char.delphine_moore",
+    "l6c": "char.rita_haines",
     "l7": "char.delphine_moore",
     "l8": "char.delphine_moore"
+   }
+  },
+  "dlg.m08_roofs": {
+   "to": {
+    "l1": "self",
+    "l2": "self",
+    "l3": "self"
    }
   },
   "dlg.m08_spotted": {
@@ -2889,7 +2899,8 @@
     "l1": "char.delphine_moore",
     "l2": "char.jimmy_brannock",
     "l3": "self",
-    "l4": "char.delphine_moore"
+    "l4": "char.delphine_moore",
+    "l4b": "char.lonnie_gage"
    }
   },
   "dlg.m08_stairwell": {
@@ -3424,6 +3435,7 @@
     "l4": "char.howard_lisle",
     "l5": "char.howard_lisle",
     "l6": "char.dennis_wurtz",
+    "l6b": "char.nick_varelas",
     "l7": "char.nick_varelas"
    }
   },
@@ -3449,6 +3461,7 @@
   "dlg.m21_bernard": {
    "to": {
     "l1": "char.teddy_arce",
+    "l1b": "char.teddy_arce",
     "l2": "char.teddy_arce",
     "l3": "char.bernard_ostrow",
     "l4": "char.bernard_ostrow"

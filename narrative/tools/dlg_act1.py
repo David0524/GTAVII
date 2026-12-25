@@ -146,7 +146,7 @@ S("dlg.m05_herald", "M5 o5d. 34th & Sixth, the lunch crowd. Lisle comes along th
 S("dlg.m06_payout_table", "M6 o1. Sunday, the Arden's lobby bar. Rita behind the bar. Four women at the back table.",
   (RIT, "warm", "Sit down, sugar. Nobody makes a good decision standing up."),
   (D, "brisk", "Rule one: I don't hold money I can't count. Rule two: I count everything."),
-  (D, "brisk", "Twenty of us, five a week. Every Sunday, one of us gets the pot. Tonight, Claudette."),
+  (D, "brisk", "Six make beds, four carry trays, ten work the avenue. One pot. Tonight it's Claudette's."),
   (TIN, "funny", "Del, that cop's so cheap he tips in subway tokens. I'm short this week."),
   (D, "noticing", "Two dollars short, and powder on your cheek in this heat. Who did that, honey?"),
   (TIN, "deflecting", "The door. The door did it. Big mean door. Can we do the money?"),
@@ -226,7 +226,12 @@ S("dlg.m08_spotted", "M8 o3. 8th & W 38th. The flash goes off. Brannock turns.",
   (BRA, "angry", "Hey! Hey, you with the bag! What was that?"),
   (LON, "alarmed", "That's Del! She's got a camera, Jimmy!"),
   (D, "inner", "Rule three."),
-  (BRA, "angry", "Stop right there! Police!"))
+  (BRA, "angry", "Stop right there! Police!"),
+  {"id": "l4b", "speaker": BRA, "emotion": "angry", "text": "Get the wagon! Everybody on this block goes in! Everybody!"})
+S("dlg.m08_roofs", "M8 o4, on the roofs of W 39th. Below, on Eighth, a police wagon and six women walking to it. It plays while she climbs. Delphine's inner voice.",
+  (D, "inner", "The wagon. They're walking them out. Coats on, heads up."),
+  (D, "inner", "Four, five, six. For one picture. Six."),
+  (D, "inner", "Look at her. Still arguing. Good."))
 S("dlg.m08_rita", "M8 o6. Rita's bar. Delphine slides onto a stool, breathing hard. Brannock bursts in a beat later.",
   (RIT, "calm", "Sugar, you've been on that stool an hour. Haven't you?"),
   {"id": "l1b", "speaker": RIT, "emotion": "calm", "text": "Your ashtray's full and your egg's half gone. Look at the mess you made."},
@@ -235,8 +240,10 @@ S("dlg.m08_rita", "M8 o6. Rita's bar. Delphine slides onto a stool, breathing ha
   (RIT, "dry", "Officer, every woman in here is tall in the right light. You drinking or leaving?"),
   (BRA, "flat", "I'll find the camera, Delphine. I'll find the film."),
   (D, "cold", "Film? Honey, I can't work a toaster."),
+  {"id": "l6b", "speaker": RIT, "emotion": "low", "text": "They took six of ours, sugar. For your picture. Night court. Fifteen dollars each, or sit."},
+  {"id": "l6c", "speaker": D, "emotion": "cold", "text": "Ninety. The club pays. Count it out before I change my mind and go myself."},
   (RIT, "low", "Ten years behind this bar, sugar. I don't see a thing till you show me."),
-  (RIT, "warm", "The club passed a hat. Six hundred, for film. Don't stop at one picture."))
+  (RIT, "warm", "The club passed a hat. Those six put in first. Six hundred, for film. Don't stop at one."))
 # ------------------------------------------------------------------ M9 Independence Day
 S("dlg.m09_earl", "M9 o2. 42nd & Seventh, July 4th night, the street nearly empty. Earl closes up his shine stand.",
   (EAR, "slow", "Shine's a dollar. Advice is free. The number today is seven-four-one."),
@@ -324,7 +331,7 @@ S("dlg.m07_revolver", "M7 o8. The Shamrock Rail, after the yes. Mayhew slides a 
   (T, "cold", "I gave that up, Carl."),
   (MAY, "serious", "You gave up the badge. The streets didn't give up anything. Take it."),
   (T, "quiet", "It's heavier than I remember."),
-  (MAY, "wry", "That's not the gun, kid."))
+  {"id": "l5", "speaker": MAY, "emotion": "wry", "text": "That's not the gun, kid.", "pause": 1})
 S("dlg.m08_stairwell", "M8 o3a. 8th & W 38th. Lonnie steps into her path, one hand out for the camera. The fight starts when they finish.",
   (LON, "smooth", "Del, baby. Give me the film and we're square."),
   (D, "cold", "Rule two, Lonnie. I count everything. Including what you owe."))

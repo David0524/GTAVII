@@ -50,9 +50,10 @@ Year claims per speaker (number, line). Ages come from the cast sheets and arche
 
 Errors: 0
 
-Warnings: 5
+Warnings: 6
 - dlg.amb_street_fm_doorman:l1: unknown name 'Mr. Four-C'
 - dlg.amb_street_fm_doorman:l1: unknown name 'Mrs. Four-C'
+- dlg.m01_lobby:l4b: unknown name 'Miss Opal'
 - dlg.room_corwin_floor11_bathroom:l2: unknown name 'Mrs. Abel'
 - dlg.side_desk_requests_2:l2: unknown name 'Mrs. Abel'
 - barks.hells_kitchen[111]: unknown name 'Mrs. Doyle'

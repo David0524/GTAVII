@@ -9,6 +9,9 @@ B = J("brands.json"); L = B["brands"]
 par = [b for b in L if b["similarity"] is not None]; orig = [b for b in L if b["similarity"] is None]
 notes = {n["id"]: n["note"] for n in B["trademarkCheck"]["registrationNotes"]}
 FIRST = {  # narrative's own worry list: closest in look or sound, or in a trade whose owner is known to watch it
+ "Woolgather's": "same first four letters, same trade, on the real store's own corner",
+ "Egress": "rhymes with the real name, same trade, on the real store's own corner",
+ "Smirkers": "two letters from the real name, same product", "Life Sentence": "same first word as the real name, same product",
  "Chock Full o' Nerves": "shares its first three words with the real name", "Hoarder & Hart Automat": "same rhythm, one half nearly the same",
  "Cola-Coma": "the real word reversed; a famous mark", "Pep-Up Cola": "same first syllable, same product", "Marlbrawl": "same first syllable; tobacco",
  "TV Glued": "same first word, same product", "Harlan-Davies Motor Co.": "same shape of name, same product", "Mercy's": "rhymes, on the real store's own corner",
@@ -37,8 +40,9 @@ st = lambda *k: [{"name": T(x["text"][0])} for x in two if x["kind"] in k]
 sec += [("Times Square shops and signs", st("blade", "painted wall", "second floor window", "shop front", "street front")), ("Times Square theaters", st("theater"))]
 av = J("signs_avenues.json"); sec += [("Eighth and Ninth Avenue shops", av["shops"] + [{"name": T(av["cinema"]["name"])}])]
 sec += [("New houses east of Broadway", [x for x in J("signs_east.json")["shops"] if x["sign"] != "CHOCK FULL O' NERVES"])]
+tr = J("signs_trade.json")["shops"]; sec += [("Times Square adult houses, parlors and bars", tr)]
 sec += [("Old painted wall signs", [{"name": T(z[0])} for w in J("signs_walls.json")["walls"] for z in w["stack"] if z[0] != "LOFTS · STORES"])]
-tsf = [T(x["text"][0]) for x in two if x["kind"] in ("film", "film board")] + [T(" ".join(m)) for m in av["cinema"]["marquee"]]
+tsf = [T(x["text"][0]) for x in two if x["kind"] in ("film", "film board")] + [T(" ".join(m)) for m in av["cinema"]["marquee"]] + [T(m) for x in tr for m in x.get("marquee", [])]
 o += ["", f"## 3. Shop signs and films ({sum(len(x) for _, x in sec) + len(d['films']) + len(tsf)})", "", "Seen on storefronts only. Why they should be safe: made-up surnames, or jokes on a trade. The New Rotterdam, The Little Valor, The Equality and The Glee 42nd nod to four real theaters on the street. ▲ Food Unfair plays on the supermarket chain Food Fair: only two letters added, same trade; not searched, look at it before release. Checked in bulk against our own list of real marks, not one by one.", ""]
 o += [f"- **{k} ({len(x)}):** {nm(x)}." for k, x in sec]
 o += [f"- **Films ({len(d['films']) + len(tsf)}):** {', '.join(sorted([T(x['title']) for x in d['films']] + tsf))}."]
