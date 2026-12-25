@@ -81,6 +81,12 @@ test('a race lost is not a job lost, but its flag is set, once', () => {
   Object.assign(r.p, at((five.objectives[k] as { race?: { to?: string } }).race!.to)!); r.run(1); assert.equal(r.cur(), 'o2d', 'the fight that only a lost race brings');
 });
 
+test('who won the race drives on: he does not block the finish for whoever comes second, and his being gone loses nothing (M3: 27 m short behind him for good)', () => {
+  const five = { ...read('content/missions/five_am.json') } as MissionDef, k = five.objectives.findIndex((o) => o.id === 'o2c'), r = rig(five, () => st({}));
+  r.rt.begin(five, k); r.run(3); r.set(st({ state: 'arrived' })); r.run(2); assert.ok(r.log.includes('ambient')); r.set(null); r.run(20); assert.deepEqual(r.ends, []); assert.equal(r.cur(), 'o2c');
+  Object.assign(r.p, at((five.objectives[k] as { race?: { to?: string } }).race!.to)!); r.run(1); assert.equal(r.cur(), 'o2d');
+});
+
 test('the bridge to the sim: a refusal is heard, a late word about the last one is not', () => {
   let cb!: (e: { id: string; what: string }) => void; const calls: string[] = [], views: { id: string; agentId: number }[] = [], held: unknown[] = [];
   const a = createMissionAgents({ startAgent: (s) => { calls.push(`${(s as { id: string }).id} ${(s as { vclass?: string }).vclass ?? (s as { cast: string }).cast}`); return -1; }, stopAgent: (id, how) => { calls.push(`${id} ${how}`); return true; }, get agentStates() { return views as never; }, on: (_t, f) => { cb = f; } }, () => 'truck', (w, p) => held.push([w, p]))!;

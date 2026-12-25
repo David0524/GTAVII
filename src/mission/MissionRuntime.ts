@@ -1055,6 +1055,8 @@ export class MissionRuntime {
     if (a.said === 'street') { a.said = undefined; this.host.objective({ text: o.text ?? '', mission: a.def.id, hint: o.hint, teach: o.teach }); }
     if (a.chase === undefined) { a.chase = plan(); a.spawnTries = 0; if (a.chase) { const q = this.sceneCars.has(a.chase.spec.who) ? this.host.sceneCarAt?.(a.chase.spec.who) : null; if (q) { a.chase.spec.x = q.x; a.chase.spec.z = q.z; } /* it sets off from where it stood */ this.host.agentBegin(a.chase.spec); a.spawnT = a.t + AGENT_WAIT_S; } }
     const c = a.chase; if (!c) return false;
+    // the other one got there first and has driven on: it goes on till he is there himself
+    if (a.lostRace && c.kind === 'race') { if (c.dest && Math.hypot(c.dest.x - p.x, c.dest.z - p.z) < (o.radius ?? 20)) { a.chase = undefined; this.next(); } return true; }
     const s = this.host.agentState?.() ?? null;
     if (s === 'failed' || (!s && a.chaseT === undefined)) {
       if (s === 'failed' || a.t >= (a.spawnT ?? 0)) { // refused, or no word of him: another spot
@@ -1073,7 +1075,7 @@ export class MissionRuntime {
       if (all > 40 && 1 - left / all >= Number((o.midCheckpoint as { atProgress?: number } | undefined)?.atProgress ?? 0.5)) { a.thought = true; void this.runDialogue(o.dialogue[0], a); }
     }
     const end = judgeChase(c, o, s, p, a.chaseT, minds);
-    if (end === 'rivalFirst') { if (!this.applied.has(`${a.def.id}|${o.id} race`)) { this.apply(`${o.id} race`, { ...o.race?.onLose, items: [] }); this.applied.set(`${a.def.id}|${o.id} race`, { flags: o.race?.onLose?.setFlags ?? [], rel: {}, items: [], money: 0, at: a.idx }); this.host.notify('They got there first'); a.lostRace = true; } }
+    if (end === 'rivalFirst') { if (!this.applied.has(`${a.def.id}|${o.id} race`)) { this.apply(`${o.id} race`, { ...o.race?.onLose, items: [] }); this.applied.set(`${a.def.id}|${o.id} race`, { flags: o.race?.onLose?.setFlags ?? [], rel: {}, items: [], money: 0, at: a.idx }); this.host.notify('They got there first'); } a.lostRace = true; this.host.agentEnd?.('ambient'); /* he does not stand in the lane before the finish: whoever came second could not reach it (M3) */ }
     else if (end === 'done') {
       const nx = a.def.objectives[a.idx + 1], stays = c.kind !== 'race' && c.kind !== 'shake' && c.spec.body === 'foot' && (nx?.type === 'dialogue' || nx?.type === 'photo');
       this.host.agentEnd?.(stays ? 'hold' : c.kind === 'catch' ? 'remove' : 'ambient'); this.heldAgent = stays ? c.spec.who : null; a.chase = undefined; this.next();
