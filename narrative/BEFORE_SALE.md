@@ -4,7 +4,7 @@ December 25, 2026. Facts with sources, by the narrative team. **Not legal advice
 
 ## Decisions that only the owner can make
 
-1. **Who sells it.** Steam wants the legal name of the person or company that owns or may publish the game ([Steam, read](https://partner.steamgames.com/doc/gettingstarted/onboarding)). The fee is $100 per game.
+1. **Who sells it.** Steam wants the legal name of the person or company that owns or may publish the game ([Steam, read](https://partner.steamgames.com/doc/gettingstarted/onboarding)). The fee is $100 per game (same page). The plan says no money may be spent, so this one cost needs the owner's yes when the time comes.
 2. **What we say about AI.** Steam asks (section 2). It is also the owner's choice whether the credits say so.
 3. **A lawyer.** Sections 1, 3, 4 and 5 hold the questions for one. The names list is ready to hand over.
 
@@ -40,9 +40,9 @@ A draft for the survey, for the owner to correct: *"The story, dialogue and othe
 ## 4. Map data
 
 - Streets come from OpenStreetMap, license ODbL 1.0. Credit is required and is in our credits; a start screen, menu or credits page is enough for a game ([guideline, read](https://osmfoundation.org/wiki/Licence/Attribution_Guidelines)).
-- We changed the data. Whoever gets a game made from a changed database must also be offered that database or the changes ([license, 4.6, read](https://opendatacommons.org/licenses/odbl/1-0/)). A draft offer is in [MAP_DATA_OFFER.md](MAP_DATA_OFFER.md). **Nothing is published.** Moving to Unreal does not change this.
+- We changed the data. Whoever gets a game made from a changed database must also be offered that database or the changes ([license, 4.6, read](https://opendatacommons.org/licenses/odbl/1-0/)). A draft offer is in [MAP_DATA_OFFER.md](MAP_DATA_OFFER.md). **Nothing is published.** Selling on Steam does not change this.
 - Copy protection may not lock that data away unless an open copy is offered too, at no extra fee (license, 4.7, read).
-- **For the lawyer:** which of our files count as the changed database, once streets are baked into Unreal?
+- **For the lawyer:** which of our files count as the changed database, once the streets are built into the game's own files?
 - **City data** (buildings, lots): the city's FAQ says "There are no restrictions on the use of Open Data" ([read](https://www.nyc.gov/opendata/get-started/FAQs)). Save a dated copy. That settles an open point in our credits audit.
 
 ## 5. Voices, fonts, textures, movement
@@ -52,7 +52,7 @@ Details for every item are in [CREDITS_AUDIT.md](CREDITS_AUDIT.md) and `docs/lic
 | What | License | Left to do |
 |---|---|---|
 | Kokoro voices | Apache 2.0 ([card, read](https://huggingface.co/hexgrad/Kokoro-82M)) | The card says part of the training sound came from closed commercial speech services. Tell the lawyer. |
-| Fonts | SIL Open Font License, GUST Font License | Check that both allow the way Unreal packs fonts; ship the license texts. |
+| Fonts | SIL Open Font License, GUST Font License | Ship the license texts with the game. |
 | Textures, skies, leaves | CC0 (Poly Haven, ambientCG) | Nothing. |
 | Recorded sounds | CC0 (Freesound) | Keep the dated notes. |
 | Heads, bodies, faces | MIT (Rocketbox, ICT-FaceKit), CC0 (MakeHuman) | Ship the MIT texts. |
@@ -60,20 +60,17 @@ Details for every item are in [CREDITS_AUDIT.md](CREDITS_AUDIT.md) and `docs/lic
 | **One police shirt** (Elvaerwyn) | "CC BY" with no version; the page is gone | **Replace it with one of our own shirts.** |
 | Other animations (Quaternius) | CC0 in our copy; newer packs have other terms | Keep our copy's license file. |
 
-## 6. New with Unreal
+## 6. Our own engine
 
-Epic's site refuses our page reader, so all of this is from a search. **Read the [license](https://www.unrealengine.com/eula/unrealengine) itself before anyone accepts it for the owner.**
-
-- 5% to Epic once a game has earned more than $1 million over its life; nothing on the first million.
-- The credits must name Unreal Engine and Epic Games, if a game has credits. Using the logo needs separate permission.
-- MetaHuman people: free below $1 million in revenue, then Unreal's normal terms ([page](https://www.metahuman.com/license)). There is a rule about using them with AI, and our sources disagree on what it says now.
-- Not found: terms for Megascans and the Fab store, and whether Unreal's license can be combined with share-alike data such as our map.
-- The credits for three.js, Rapier, Basis Universal, meshoptimizer and Earcut go when that code no longer ships.
+- The game runs on our own engine, grown from the browser version (`docs/PLAN.md` on oversight's branch). No engine maker is owed a share.
+- It still contains other people's free code: three.js, meshoptimizer (MIT), Rapier, Basis Universal (Apache 2.0) and Earcut (ISC). Their notices must ship, and leave the credits only when the code leaves the game.
+- **Open:** what turns the game into a Windows program. Whatever is chosen brings its own licenses, and they belong on this page.
+- **Not read yet:** the agreement Valve asks a seller to sign, and the license of its programming kit.
 
 ## Order
 
 1. Replace the police shirt; save dated copies of every license page. (teams, now)
-2. Read Unreal's license. (before the owner accepts it)
+2. Read Valve's agreement, and the license of whatever packs the game for Windows. (before the owner accepts anything)
 3. Lawyer: names ▲, real buildings, map data, what is protected. (before the store page goes up)
 4. Owner: the AI wording and the seller's name. (before the store page goes up)
 5. Publish the map data offer and finish the credits. (with the release)
