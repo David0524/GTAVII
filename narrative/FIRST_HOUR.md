@@ -2,7 +2,7 @@
 
 Built by `narrative/tools/build_first_hour.py`. The words live in `content/ui/lessons.json`. Sources: the mission files, the game code at gameplay-74-set af0c1c457, and playtest's notes of 24 Dec (M1 start by hand, the rest of M1 and M2 up to the fight by a bot, M3 not played). Minutes are the planned mission lengths, not measured play.
 
-**34 lessons, 13 never taught today:** save, wound, bribe, surrender, elevator, shop, phone, cab, subway, reload, weapons, sleep, lead.
+**35 lessons, 13 never taught today:** save, wound, bribe, surrender, elevator, shop, phone, cab, subway, reload, weapons, sleep, lead.
 
 | Minute | Lesson | First needed when | Keyboard words | Today |
 |---|---|---|---|---|
@@ -16,6 +16,7 @@ Built by `narrative/tools/build_first_hour.py`. The words live in `content/ui/le
 | 11 | melee | somebody hostile within 4 m | Press {melee} to punch. | taught, but in a pile of three cards (now fixed in M1) |
 | 12 | disarm | a gun is held on the player within 5 m | Hold {melee}: a heavy blow frees the gun. *Stagger them first.* | taught, in the same pile (fixed) |
 | 12 | heavy | two light blows have landed | Hold {melee} for a heavy blow. *It opens a guard.* | taught, in the same pile (fixed) |
+| 12 | guard | the second blow taken with hands down | Hold {aim} to guard. {jump} to sidestep. *A big swing goes through a guard.* | new (gameplay, set 8) |
 | 13 | witness | a witness sets off for a call box | A witness is running for the police call box. *The red box on a post. Stop them or pay them.* | taught, with two more cards behind it (fixed) |
 | 14 | heat | the police are looking for the player for the first time | Get out of their sight. Stay out. *Corners, doorways, a change of clothes.* | taught; the card points at the subway, which cannot be entered |
 | 15 | save | the first mission has ended and its card is gone | The game saves itself as you go. *Your own copy: pause, System, Saves.* | NOT TAUGHT. The game saves itself every 90 s and never says so |

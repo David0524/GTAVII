@@ -107,11 +107,11 @@
     {
       "verb": "guard",
       "minute": 12,
-      "when": "the second blow he takes with his hands down",
+      "when": "the second blow taken with hands down",
       "from": "gameplay",
-      "keys": "Hold {aim}: guard up. {jump}: step aside.",
-      "pad": "Hold {aim}: guard up. {jump}: step aside.",
-      "touch": "Hold Aim: guard up. Roll: step aside.",
+      "keys": "Hold {aim} to guard. {jump} to sidestep.",
+      "pad": "Hold {aim} to guard. {jump} to sidestep.",
+      "touch": "Hold Aim to guard. Tap Roll to sidestep.",
       "second": "A big swing goes through a guard."
     },
     {

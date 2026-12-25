@@ -536,7 +536,7 @@ export class MissionRuntime {
   /** Begin a trigger-started encounter at `spot`. Repeats are the trigger's business (cooldowns), so a piece already done
    *  runs again. False when another mission is running or the spec isn't in this build. */
   beginTriggered(id: string, spot?: { x: number; z: number }) {
-    const m = this.missions.get(id); if (!m || this.active || this.askedT > 0 || this.storyWaits()) return false;
+    const m = this.missions.get(id); if (!m || m.blockedOn?.length || this.active || this.askedT > 0 || this.storyWaits()) return false;
     this.relocated = spot && m.start.at ? { from: m.start.at, x: spot.x, z: spot.z } : null;
     this.begin(m);
     return true;
