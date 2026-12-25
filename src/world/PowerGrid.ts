@@ -44,6 +44,7 @@ export function flicker(from: number, to: number, t: number): number {
 }
 export const FLICKER_S = 1;
 
+export interface PowerCut { rect: [x0: number, z0: number, x1: number, z1: number]; level: number }
 interface Zone { key: string; rect: PowerRect; state: PowerState; from: number; to: number; t: number; left: number | null }
 export interface PowerSinks {
   /** a street lamp's jitter: change it, then `lampsChanged` once */
@@ -63,6 +64,8 @@ export class PowerGrid {
   private jitter: number[];
   private dark: Uint8Array;
   private eye = 0;
+  private cutKey = '';
+  private cutList: PowerCut[] = [];
   constructor(private s: PowerSinks) { this.jitter = s.lamps.map((l) => l.jitter); this.dark = new Uint8Array(s.lamps.length); }
 
   /** Switch a zone. `seconds` of play later it goes back on by itself; left out, it stays until it's switched again. `quiet`: no
@@ -89,6 +92,13 @@ export class PowerGrid {
   /** 1 with power, 0 without */
   level(x: number, z: number) { let l = 1; for (const q of this.zones) if (inside(q.rect, x, z)) l = Math.min(l, this.levelOf(q)); return l; }
   state(x: number, z: number): PowerState { const s = this.zones.filter((q) => inside(q.rect, x, z)).map((q) => q.state); return s.includes('off') ? 'off' : s.includes('dim') ? 'dim' : 'on'; }
+  /** zones not fully on, with the level each one ends at (0 off, 0.45 dim), not the flicker's of the moment: for light worked out ahead
+   *  of time (baked light: `gi.powerCuts = () => power.cuts()`). The same array until a zone is switched, so it can be compared. */
+  cuts(): readonly PowerCut[] {
+    const key = this.zones.filter((q) => q.state !== 'on').map((q) => `${q.key}:${q.to}`).join(';');
+    if (key !== this.cutKey) { this.cutKey = key; this.cutList = this.zones.filter((q) => q.state !== 'on').map((q) => ({ rect: [q.rect.x0, q.rect.z0, q.rect.x1, q.rect.z1], level: q.to })); }
+    return this.cutList;
+  }
   /** how far his eyes are used to the dark, 0..1: slow to open (about 15 s), quick to close */
   get adapted() { return this.eye; }
 

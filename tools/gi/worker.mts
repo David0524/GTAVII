@@ -16,6 +16,8 @@ export interface Shared {
   sOut: Float32Array; sPrev: Float32Array; direct: Float32Array; albedo: Float32Array; layers: number; missOut: number[];
   /** probes */
   pPos: Float32Array; probeRays: number; pSky: Float32Array; pA: Float32Array; pB: Float32Array; pC: Float32Array; pValid: Uint8Array;
+  /** what rays from the street hit (bake.mts, step 2b): surfel or below 0, triangle × 2 + 1 if from behind, place; `street`: probes of the first grid */
+  lookS: Int32Array; lookT: Int32Array; lookP: Float32Array; street: number;
 }
 export const SP = 4;
 const S = workerData as Shared, tr = new Tracer(S.bvh), N = S.normal;
@@ -39,8 +41,9 @@ function shopLight(x: number, y: number, z: number, n: number, add: (e: number, 
   }
 }
 /** the surfel a ray sees: ≥ 0, -1 sky, -2 the back of a one-sided wall (inside a building), -3 below the horizon */
+let last = -1; // the triangle it hit
 function see(ox: number, oy: number, oz: number, dx: number, dy: number, dz: number): number {
-  const f = tr.closest(ox, oy, oz, dx, dy, dz);
+  const f = tr.closest(ox, oy, oz, dx, dy, dz); last = f;
   if (f < 0) return dy >= 0 ? -1 : -3;
   const fl = S.flags[f]; let nx = N[f * 3], ny = N[f * 3 + 1], nz = N[f * 3 + 2];
   if (tr.back) { if (!(fl & TWO_SIDED)) return -2; nx = -nx; ny = -ny; nz = -nz; }
@@ -81,6 +84,15 @@ function surfels(a: number, b: number) {
   }
 }
 /** one bounce: outgoing = albedo × (direct + the mean of what the remembered rays hit, as it stood after the last pass) */
+/** rays from random probes: what do they hit? `a`, `b` count on over the rounds, the arrays hold one round */
+function looks(a: number, b: number) {
+  const n = S.lookS.length, np = S.pPos.length / 3;
+  for (let q = a; q < b; q++) {
+    seed = Math.imul(q + 1, 2654435761) >>> 0; const w = q % n, p = (rnd() < 0.7 ? Math.floor(rnd() * S.street) : S.street + Math.floor(rnd() * (np - S.street))) * 3, dy = rnd() * 2 - 1, ph = rnd() * 6.283185307, r = Math.sqrt(1 - dy * dy), dx = r * Math.cos(ph), dz = r * Math.sin(ph);
+    const x = S.pPos[p], y = S.pPos[p + 1], z = S.pPos[p + 2], s = see(x, y, z, dx, dy, dz); S.lookS[w] = s; if (s < 0) continue;
+    S.lookT[w] = last * 2 + (tr.back ? 1 : 0); S.lookP[w * 3] = x + dx * tr.t; S.lookP[w * 3 + 1] = y + dy * tr.t; S.lookP[w * 3 + 2] = z + dz * tr.t;
+  }
+}
 function bounce(a: number, b: number) {
   const n = S.surfelRays, Z = S.layers * 3, acc = new Float64Array(Z), P = S.sPrev, O = S.sOut, D = S.direct, M = S.missOut, H = S.hits;
   for (let s = a; s < b; s++) {
@@ -113,7 +125,7 @@ function probes(a: number, b: number) {
     if (S.shops.length) shopLight(x, y, z, 12, (e, dx, dy, dz, w) => { const o = p * L + L - 3, ay = Math.abs(dy), as = Math.abs(dx) + Math.abs(dz); for (let i = 0; i < 3; i++) S.pA[o + i] += (e * w[12 + i] * (ay + as)) / 6; const Y = (e * (w[12] * 0.2126 + w[13] * 0.7152 + w[14] * 0.0722)) / 2; S.pB[o] += Y * dx; S.pB[o + 1] += Y * dy; S.pB[o + 2] += Y * dz; S.pC[W + S.layers * 2] += (Y / 2) * (2 * ay - as); S.pC[W + S.layers * 2 + 1] += (Y / 2) * (Math.abs(dx) - Math.abs(dz)); });
   }
 }
-parentPort!.on('message', (m: { kind: 'surfels' | 'bounce' | 'probes'; a: number; b: number; layers?: number; missOut?: number[] }) => {
+parentPort!.on('message', (m: { kind: 'looks' | 'surfels' | 'bounce' | 'probes'; a: number; b: number; layers?: number; missOut?: number[] }) => {
   if (m.missOut) S.missOut = m.missOut;
-  ({ surfels, bounce, probes })[m.kind](m.a, m.b); parentPort!.postMessage(m.b - m.a);
+  ({ looks, surfels, bounce, probes })[m.kind](m.a, m.b); parentPort!.postMessage(m.b - m.a);
 });
