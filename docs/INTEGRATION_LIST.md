@@ -52,10 +52,17 @@ door 13d09da82, ?story=0 for pictures. Fix: a tile waiting for its fronts keeps 
 | step | commit | frame against 9.4 | main thread against 9.4 | against the step before |
 |---|---|---|---|---|
 | the stack | 029681ec6 | +32.2% (24.9 to 37.8) | +51.4% (33.1 to 70.6) | frame +0.6%, main thread -8.6%, draws -8% |
+| the Tenderloin step | 5ce7563fb | +30.4% on the walk | not split out | walk +0.9%; standing at the Corwin +22%, over the limit, being split by the timing chat |
 
-Optimizations go in as soon as they come, ahead of new content. High is not measured yet.
-Start on High, WebGL2 (loading chat): 132.7 MB before first control (goal 25), 760 MB of textures (limit 700). No build with new areas goes to players before
+Optimizations go in as soon as they come, ahead of new content. High on 5ce7563fb against 9.4: +14.9% (W 23rd +42% and +79%).
+Start on High, WebGL2 (loading chat): on dcde3ebf5 34.4 MB before first control (goal 25; it was 132.7), textures 392 to 599 MB (limit 700, met). No build with new areas goes to players before
 loading's patch is in.
+
+## Known faults in the pushed build
+
+| fault | where | owner | state |
+|---|---|---|---|
+| on Low the dark plate that closes a shop bay stops 10 to 20 cm above a sloping sidewalk | Broadway near W 29th, camera [-167, 1.7, -470] to [-182, 5, -512]; shots/integration/light/low_window_gap.jpg | exteriors 3 | told 12-25 |
 
 ## Waiting, not tied to an area
 
