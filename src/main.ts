@@ -570,6 +570,8 @@ async function main() {
   nearStreet.stillHidden = (o) => o === body.object || !!prebuilt?.bodies().some((b) => b.object === o);
   const nearMark = (why: string) => { const n = nearStreet.last; console.info(streetLine(why, n, fineStats)); loadReport.mark(`near-street ${why}: ${n.capped ? `held ${(n.heldMs / 1000).toFixed(1)} s, still missing ${n.missing.join(', ')}` : `complete, ${n.meshes} meshes, held ${(n.heldMs / 1000).toFixed(1)} s`}`); };
   let cardStreet = false; // the street's yes at the card stands while UI asks on (it may still wait for the opening's own cast)
+  /** the opening's cast stands, or has had its share of the wait, or nobody asked for one */
+  const castIn = () => !prebuildIds.length && (!prebuilt?.size || prebuilt.settled || prebuilt.sinceStart > PREBUILD_CARD_MS);
   const castReady = () => {
     const built = !!chars && !(body instanceof StandInBody), lead = built && leadCompiled;
     castMark('factory', !!chars); castMark('lead-built', built); castMark('lead-drawn', lead); castMark('cast-heads', castHeads);
@@ -578,7 +580,7 @@ async function main() {
     if (charsFailed) { nearStreet.end(); return { ready: true, progress: 1, failed: true }; }   // never hold the card on a factory that will not come
     // the arrival warm pass runs behind the card once the lead is in (oversight 9.3: its hitch landed on the opening's
     // first shot); the card lifts when it has drawn
-    if (lead && castHeads && vehiclesWarmRegistered && !warmedArrival && !warm && !warmPending) { warmedArrival = true; startWarm('arrival'); }
+    if (lead && castIn() && castHeads && vehiclesWarmRegistered && !warmedArrival && !warm && !warmPending) { warmedArrival = true; startWarm('arrival'); }
     castMark('arrival-warm', arrivalWarmed);
     // ...and any late provider pass (vehicles registers after its factory) finishes under the card too (PERF f0202f49:
     // late vehicle passes of 0.4-1.4 s on visible opening frames)
@@ -2039,7 +2041,8 @@ async function main() {
     // second warm pass on arrival (behind the UI veil): classes that stream in after the title (crowd, cast, traffic)
     if (!warmedArrival && (ui.state === 'cutscene' || ui.state === 'play') && warmHidden() && !warm && !warmPending) { warmedArrival = true; startWarm('arrival'); }
     // the player is reading the menu: warm the opening's classes now, and the card has that much less to do
-    else if (!warmedArrival && titleReady && ui.state === 'title' && castHeads && vehiclesWarmRegistered && gp && interiors && !warm && !warmPending) { warmedArrival = true; startWarm('arrival'); }
+    // (after the lead and the cast: its nine people took the processor from them, and the card waits for those two)
+    else if (!warmedArrival && titleReady && ui.state === 'title' && leadCompiled && castIn() && castHeads && vehiclesWarmRegistered && gp && interiors && !warm && !warmPending) { warmedArrival = true; startWarm('arrival'); }
     // a late pass runs only behind the card (title state), never on a visible play or cutscene frame (PERF 7dd141c1:
     // 0 warm-late links in play); a provider registered in play waits for the next card
     else if (warmedArrival && lateWarmProviders.size && !warm && !warmPending && warmHidden() && params.get('warm') !== '0') startWarm('late', lateWarmProviders);
