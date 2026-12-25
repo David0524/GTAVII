@@ -54,6 +54,8 @@ A later set reruns these. Each with the build it was passed on.
 | M3 Hack | 25 December 2026 | f2a5dc091 (set 9 and this branch) | `docs/bot_runs/m03_v10` |
 | M9 Independence Day | 25 December 2026 | 0969630e4 (set 8, whole run); ee070e18a (set 9, the ambush alone) | `docs/bot_runs/m09_v4`, `m09_s4` |
 
+To take again once a set stands on integration's new look (oversight, 25 December): M9 o7, Delphine's and Teddy's lines, whose faces are nearly black before the lit shops; if they still are, they go to the look critic.
+
 ## What a pass still needs (25 December, 13:55 UTC)
 
 A pass: one full run without help, all answers, a failure with Retry, quit and Continue, pictures right on Medium.
