@@ -10,11 +10,11 @@ test('every dish that stands in a room is baked, sits on its table and gets ligh
   for (const n of names) {
     const d = load(n); assert.equal(d.steps.length, 3, n); assert.ok(d.sheet === '*' || fs.existsSync(`public/food/${d.sheet}.webp`) && fs.existsSync(`public/food/${d.sheet}_low.webp`));
     assert.ok(d.min[1] > -0.002 && d.min[1] < 0.004, `${n} floats or sinks: ${d.min[1]}`);
-    d.steps.forEach((s, i) => { assert.ok(s.index.length / 3 <= (n === 'hanyang' ? [20000, 4500, 1100] : [14000, 1850, 340])[i], `${n} step ${i}: ${s.index.length / 3}`); assert.ok(Math.max(...s.index) < s.n); });
+    d.steps.forEach((s, i) => { assert.ok(s.index.length / 3 <= (n.startsWith('hanyang') ? [20000, 4500, 1100] : [14000, 1850, 340])[i], `${n} step ${i}: ${s.index.length / 3}`); assert.ok(Math.max(...s.index) < s.n); });
   }
 });
 test('every baked dish keeps to its size, on a table or not', () => {
-  for (const f of fs.readdirSync('public/food').filter((q) => q.endsWith('.bin'))) { const n = f.slice(0, -4), d = load(n); assert.equal(d.name, n); assert.ok(d.sheet === '*' || fs.existsSync(`public/food/${d.sheet}.webp`), n); d.steps.forEach((q, i) => assert.ok(q.index.length / 3 <= (n === 'hanyang' ? [20000, 4500, 1100] : [14000, 1850, 340])[i], `${n} step ${i}`)); }
+  for (const f of fs.readdirSync('public/food').filter((q) => q.endsWith('.bin'))) { const n = f.slice(0, -4), d = load(n); assert.equal(d.name, n); assert.ok(d.sheet === '*' || fs.existsSync(`public/food/${d.sheet}.webp`), n); d.steps.forEach((q, i) => assert.ok(q.index.length / 3 <= (n.startsWith('hanyang') ? [20000, 4500, 1100] : [14000, 1850, 340])[i], `${n} step ${i}`)); }
 });
 test('a scene can put a plate down before its room exists, change its stage, and clear it', () => {
   const warn = console.warn; console.warn = () => undefined; const parent = new THREE.Group(), f = new RoomFood(parent, () => false, () => ({ fillUp: [], fillDown: [], key: [], dir: [0, 1, 0] })), eye = new THREE.Vector3(1, 1.5, 1), at = { x: 1, y: 0.75, z: 1, yaw: 0 };

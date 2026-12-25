@@ -18,8 +18,8 @@ It may be called before the room is loaded. The old plate stays until the new on
 | `reuben` | `reuben_half`, `reuben_end` | counter |
 | `pie` | `pie_half`, `pie_end` | royal |
 | `ricepot` | `ricepot_half`, `ricepot_end` (crust) | home |
-| `porterhouse` | one so far | grill |
-| `hanyang` (the whole table) | one so far | hanyang |
+| `porterhouse` | `porterhouse_half`, `porterhouse_end` | grill |
+| `hanyang` (the whole table) | `hanyang_half`, `hanyang_end` | hanyang |
 | `frank` | one so far | cart |
 | `coffee` | `coffee_half`, `coffee_end` | with counter, royal, grill, deli |
 | `setting`, `setting_wide`, `ketchup` | one so far | with counter, royal, grill, deli |
