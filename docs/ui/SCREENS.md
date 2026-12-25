@@ -51,7 +51,7 @@ Lab, no city needed: `npx vite`, then `/uilab.html?screen=shop&shop=newsstand`. 
 | use, get in | E, F | Y for both |
 | aim, fire | right button, left button | LT, RT |
 | reload, hit | R, V | X, B |
-| cover, crouch | Q, Ctrl | RB, D-pad right |
+| cover, crouch | Q, Ctrl | RB, D-pad left |
 | lock on, look behind, shoulder | T, B, C | none, none, D-pad right |
 | weapon wheel | hold Tab | hold LB |
 | pockets, map, pause | I, M, Esc | D-pad down, View, Menu |
@@ -62,6 +62,5 @@ Lab, no city needed: `npx vite`, then `/uilab.html?screen=shop&shop=newsstand`. 
 All keys but the menus' can be changed. There are three controller layouts: standard, classic, left-handed.
 
 **Open for Steam, seen while writing this list:**
-- D-pad right is both crouch and change shoulder. In "classic", D-pad down is both cover and pockets; in "left-handed", LB is both cover and the weapon wheel.
 - Lock on and look behind have no controller button.
 - Text on a Steam Deck (1280x800): not looked at yet.

@@ -73,10 +73,10 @@ function padMap(preset: [Btn, ButtonAction][], bindings: Record<string, { keys: 
   return out;
 }
 export const PAD_PRESETS: Record<'standard' | 'classic' | 'lefthanded', [Btn, ButtonAction][]> = {
-  standard: [[Btn.L3, 'sprint'], [Btn.A, 'jump'], [Btn.Y, 'use'], [Btn.Y, 'vehicle'], [Btn.R3, 'photo'], [Btn.X, 'reload'], [Btn.B, 'melee'], [Btn.RB, 'cover'], [Btn.Right, 'crouch'], ...MENU_PAD],
-  classic: [[Btn.A, 'sprint'], [Btn.X, 'jump'], [Btn.Y, 'use'], [Btn.Y, 'vehicle'], [Btn.R3, 'photo'], [Btn.B, 'reload'], [Btn.RB, 'melee'], [Btn.Down, 'cover'], [Btn.Right, 'crouch'], ...MENU_PAD],
+  standard: [[Btn.L3, 'sprint'], [Btn.A, 'jump'], [Btn.Y, 'use'], [Btn.Y, 'vehicle'], [Btn.R3, 'photo'], [Btn.X, 'reload'], [Btn.B, 'melee'], [Btn.RB, 'cover'], [Btn.Left, 'crouch'], ...MENU_PAD],
+  classic: [[Btn.A, 'sprint'], [Btn.X, 'jump'], [Btn.Y, 'use'], [Btn.Y, 'vehicle'], [Btn.R3, 'photo'], [Btn.B, 'reload'], [Btn.RB, 'melee'], [Btn.L3, 'cover'], [Btn.Left, 'crouch'], ...MENU_PAD],
   // left-handed: same face buttons as standard; sticks (and stick clicks) are swapped in poll()
-  lefthanded: [[Btn.R3, 'sprint'], [Btn.A, 'jump'], [Btn.Y, 'use'], [Btn.Y, 'vehicle'], [Btn.L3, 'photo'], [Btn.X, 'reload'], [Btn.B, 'melee'], [Btn.LB, 'cover'], [Btn.Right, 'crouch'], ...MENU_PAD],
+  lefthanded: [[Btn.R3, 'sprint'], [Btn.A, 'jump'], [Btn.Y, 'use'], [Btn.Y, 'vehicle'], [Btn.L3, 'photo'], [Btn.X, 'reload'], [Btn.B, 'melee'], [Btn.RB, 'cover'], [Btn.Left, 'crouch'], ...MENU_PAD],
 };
 
 const MAX_YAW_RATE = 2.8; // rad/s at full stick, sensitivity 1
