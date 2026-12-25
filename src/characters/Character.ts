@@ -915,6 +915,7 @@ export class Character {
    * and its hands and feet onto the rungs; while `free` grows it becomes the ordinary standing body again.
    */
   setClimb(p: ClimbPose | null) {
+    this.animator.steps = !p;
     if (p && !this.climb) { this.resetFootLocks(); void this.play('ladder_hold', { loop: true, hold: true, blendIn: 0.25 }).catch(() => {}); this.climbing = true; }
     if (this.climbing && (!p || p.loose)) { this.climbing = false; this.animator.stop('full'); }
     else if (p && !this.climbing && !p.loose) { this.climbing = true; void this.play('ladder_hold', { loop: true, hold: true, blendIn: 0.25 }).catch(() => {}); }

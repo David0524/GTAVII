@@ -21,7 +21,7 @@ const people = async () => {
 
 test('up and down each ladder: limbs on the rungs, no part jumps, and it ends where it should', async () => {
   const make = await people(); const DT = 1 / 60, bad: string[] = [];
-  for (const [name, L] of Object.entries(LADDERS)) for (const way of [1, -1]) for (const seed of [3, 5, 24, 52]) {
+  for (const [name, L] of Object.entries(LADDERS)) for (const way of [1, -1]) for (const seed of [1, 3, 5, 18, 24, 52]) {
     const c = make(seed), climb = new LadderClimb(L, way > 0 ? 'foot' : 'top', c.shoulderHeight), was: Record<string, THREE.Vector3> = {}; let t = 0, off = 0, held = 0, fast = 0, what = '';
     for (; t < 40 && climb.phase !== 'done'; t += DT) {
       climb.update(DT, way, PACE.calm); const P = climb.at(); c.setClimb(P); c.update(DT); c.object.updateMatrixWorld(true);
