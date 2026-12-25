@@ -495,7 +495,7 @@
    "What was cleared for it, and when"
   ],
   "verdict": "wrong building",
-  "verdictWhy": "The map has a finished building here. The school buildings on this ground were completed in 1977 and were under construction around 1974; what stood here before was not found.",
+  "verdictWhy": "The map has a finished building here. The school buildings on this ground were completed in 1977 and were under construction around 1974; what stood here before was not found. Decision for the game (oversight, 2026-12-25), from records, not from a photograph: a plywood fence along the sidewalk with posted bills, peepholes, a gate and a watchman's shack; behind it an open pit.",
   "grade": 1,
   "visibility": null,
   "heightSource": "city footprint record",
