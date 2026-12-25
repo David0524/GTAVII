@@ -1,5 +1,7 @@
 # The loading patch: one page for the review
 
+> Closed on 25 Dec 2026, see CLOSED.md.
+
 Branch claude/loading-74, with engine's 9.4.2 (60d39b9a) merged in.
 
 **What the player gets.** About 25 MB waited for before first control instead of 118 (Ultra WebGPU 24.9, two runs; High WebGL2 24.5, one run just before the
