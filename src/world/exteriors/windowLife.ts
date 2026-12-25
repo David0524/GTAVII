@@ -39,12 +39,12 @@ export function windowLife(part: string, use: WindowUse, floor: number, col: num
   if (o.paint === main && W(4) < 0.1) o.paint = [1, 3, 0, 5][Math.floor(W(5) * 4)]; // painted by a tenant, or by nobody for years
   // ---- what covers it
   const empty = T(2) < (use === 'loft' ? 0.13 : use === 'office' ? 0.05 : use === 'hotel' ? 0.02 : 0.05); // a floor or flat nobody rents
-  /** most hang near a height someone chose for the whole room, some anywhere, a few all the way */
-  const hang = (mid: number) => { const q = W(6); return q < 0.5 ? mid + (W(7) - 0.5) * 0.14 : q < 0.86 ? 0.1 + W(8) * 0.75 : 1; };
+  /** a third hang near a height someone chose for the whole room, half anywhere at all, the rest all the way down */
+  const hang = (mid: number) => { const q = W(6); return q < 0.34 ? mid + (W(7) - 0.5) * 0.12 : q < 0.87 ? 0.05 + W(8) * 0.9 : 1; };
   const S = COVER;
   if (empty) { const q = T(3); o.cover = W(9) < 0.18 ? S.paper : q < 0.25 ? S.board : q < 0.55 ? S.paint : S.bare; o.color = q < 0.55 ? Math.floor(T(4) * 8) : 5; if (o.cover === S.board && W(10) < 0.35) o.cover = S.bare; }
   else if (use === 'office') {
-    const kind = from(T(5), [[S.venetian, 5], [S.shade, 4], [S.bare, 2], [S.drapes, 1]]); o.cover = W(11) < 0.12 ? S.bare : kind; o.color = from(T(6), [[1, 5], [0, 4], [4, 2], [2, 1], [5, 2]]); if (W(12) < 0.08) o.color = 5; o.drop = hang(0.2 + T(7) * 0.4);
+    const kind = from(T(5), [[S.venetian, 5], [S.shade, 4], [S.bare, 2], [S.drapes, 1]]); o.cover = W(11) < 0.12 ? S.bare : kind; o.color = from(B(4), [[1, 5], [0, 4], [4, 2], [2, 1], [5, 1]]); if (T(10) < 0.14 || W(12) < 0.07) o.color = [0, 1, 4][Math.floor(W(17) * 3)]; /* (the landlord's own shade on eight in ten; what tenants add is pale) */ o.drop = hang(0.2 + T(7) * 0.4);
   } else if (use === 'loft') {
     const kind = from(T(5), [[S.bare, 6], [S.shade, 4], [S.paint, 2], [S.venetian, 2], [S.paper, 0.5]]); o.cover = W(11) < 0.2 ? S.bare : kind; o.color = from(T(6), [[2, 3], [0, 3], [3, 2], [5, 2], [4, 1], [1, 1]]); o.drop = kind === S.paint ? (T(8) < 0.7 ? 0 : 1) : hang(0.15 + T(7) * 0.45);
   } else if (use === 'hotel') {
@@ -54,7 +54,7 @@ export function windowLife(part: string, use: WindowUse, floor: number, col: num
   }
   // ---- summer 1974: a cabinet in the window or the sash up
   const covered = o.cover === S.board || o.cover === S.paint && o.drop > 0.5;
-  o.ac = !covered && !empty && o.form !== FORM.steel && o.form !== FORM.plate && W(20) < (use === 'office' ? 0.3 + T(9) * 0.25 : use === 'hotel' ? 0.16 : use === 'loft' ? 0.08 + (T(9) < 0.25 ? 0.4 : 0) : 0.17);
+  o.ac = !covered && !empty && o.form !== FORM.steel && o.form !== FORM.plate && W(20) < (use === 'office' ? (T(9) < 0.4 ? 0.62 : 0.09) : use === 'hotel' ? 0.16 : use === 'loft' ? (T(9) < 0.22 ? 0.5 : 0.04) : 0.17) /* (a firm that could pay for them, and three that could not) */;
   if (!o.ac && !covered && o.form < 3 && W(21) < (use === 'office' ? 0.14 : use === 'loft' ? 0.36 : use === 'hotel' ? 0.42 : 0.45)) o.raise = 1 + Math.floor(W(22) ** 1.4 * 7);
   o.rust = o.ac ? W(23) < 0.6 : W(23) < 0.06; o.plant = !o.ac && !covered && !empty && floor > 1 && W(24) < (use === 'tenement' ? 0.09 : use === 'hotel' ? 0.02 : 0.008);
   o.brick = W(25) < (use === 'loft' ? 0.006 : use === 'tenement' ? 0.008 : 0.002); o.patch = W(26) < (use === 'tenement' ? 0.05 : use === 'loft' ? 0.035 : 0.012);

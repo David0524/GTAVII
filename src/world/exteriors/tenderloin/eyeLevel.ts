@@ -12,7 +12,7 @@ const PAPER: [V3, V3][] = [[[0.4, 0.37, 0.3], [0.07, 0.06, 0.055]], [[0.42, 0.39
 const WORDS = [['DANCE', 'SAT. NITE', 'LADIES FREE'], ['LOFT', 'TO LET', 'HEAVY FLOORS'], ['BOXING', '10 ROUNDS', 'FRI. 8 P.M.'], ['JOB LOTS', 'BOUGHT', 'CASH PAID'], ['OPERATORS', 'WANTED', 'FUR - LINING'], ['LOST', 'GRAY CAT', 'REWARD'], ['RENT', 'STRIKE', 'MEETING THURS.'], ['MOVING', 'DAY OR NITE', 'LOW RATES']];
 
 /** one sheet: ragged edges, now and then a corner gone so that the sheet below shows */
-function bill(k: Kit, s: number, y: number, w: number, h: number, d: number, q: number, lod: number, /** what is printed on it */ print = q) {
+export function bill(k: Kit, s: number, y: number, w: number, h: number, d: number, q: number, lod: number, /** what is printed on it */ print = q) {
   const [paper, ink] = PAPER[Math.floor(print * PAPER.length)], j = (n: number) => (rnd(q, n) - 0.5) * 0.03, torn = rnd(q, 9), fade = 0.62 + 0.38 * rnd(q, 8), tilt = (rnd(q, 7) - 0.5) * 0.07;
   const at = (u: number, v: number, n: number): V3 => [s + u * w + j(n), y + v * h + j(n + 20) + u * tilt, d], corner = torn < 0.55 ? 0.18 + 0.3 * rnd(q, 6) : 0;
   const pts: V3[] = [at(-0.5, 0, 1), at(-0.12, 0.01, 2), at(0.22, -0.01, 3), at(0.5, 0, 4), at(0.51, 0.5, 5), ...(corner ? [at(0.5, 1 - corner, 6), at(0.5 - corner * 0.4, 1 - corner * 0.55, 7), at(0.5 - corner * 1.1, 1, 8)] : [at(0.5, 1, 6)]), at(-0.1, 1.01, 10), at(-0.5, 1, 11)];
