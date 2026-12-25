@@ -61,6 +61,10 @@ export function createGroundMaterial(lite = false): GroundMaterial {
   const wander: any = mid.g.sub(0.5).mul(0.5);
   const travel: any = smoothstep(2.6, 3.4, kerb).mul(inside).mul(B(isRoad)).mul(smoothstep(0, 2.4, st.a)); // not the parking lane, nor a crossing
   const track: any = smoothstep(0.5, 0.12, abs(inLane.add(wander.mul(0.3)).sub(0.78))).mul(travel).toVar();
+  /** how pale the tires have rubbed them: from hardly at all to half again as bright, by stretches of the city's slowest noise */
+  const polish: any = float(0.1).add(smoothstep(0.36, 0.64, big.r.mul(0.7).add(mid.b.mul(0.3))).mul(0.42));
+  /** the same wheel lines on paint, crossings included: there they wear the crosswalks through */
+  const tread: any = smoothstep(0.62, 0.14, abs(inLane.add(wander.mul(0.6)).sub(0.78))).mul(smoothstep(2.4, 3.4, kerb)).mul(inside);
   const oilHere: any = smoothstep(0.6, 0.05, inLane.add(wander.mul(0.6))).mul(smoothstep(0.24, 0.6, mid.b.mul(0.6).add(low.g.mul(0.4)))).mul(travel);
   const drips: any = smoothstep(0.6, 0.76, low.b.mul(0.6).add(mid.a.mul(0.22)).add(bit.b.mul(0.18))).mul(smoothstep(2.9, 2.2, kerb)).mul(B(isRoad)); // under the parked cars
   const gutter: any = smoothstep(0.62, 0.0, kerb.add(low.g.sub(0.5).mul(0.9))).mul(inside).mul(B(isRoad)).toVar();
@@ -113,7 +117,7 @@ export function createGroundMaterial(lite = false): GroundMaterial {
   // how old a stretch looks changes over many meters; the mask that joins the two photographs is far too sharp for it
   const newer: any = smoothstep(0.34, 0.66, big.g.mul(0.75).add(mid.g.mul(0.25)));
   const roadTone: any = mix(float(1.34), float(0.96), newer).mul(float(0.93).add(big.r.mul(0.14))).mul(float(0.95).add(n2.mul(0.1)));
-  const asphalt: any = mix(vec3(0.0845, 0.0835, 0.0815).mul(roadTone).mul(float(1).add(track.mul(0.22))), vec3(0.118, 0.117, 0.114), bare.mul(0.8))
+  const asphalt: any = mix(vec3(0.0845, 0.0835, 0.0815).mul(roadTone).mul(float(1).add(track.mul(polish))), vec3(0.118, 0.117, 0.114), bare.mul(0.8))
     .mul(float(1).sub(oil.mul(0.24))).mul(float(1).sub(drips.mul(0.4)))
     .mul((mix(vec3(1), mix(vec3(0.61, 0.6, 0.575), vec3(1.23, 1.2, 1.14), smoothstep(0.5, 0.75, low.a)), gutter) as any)).toVar();
   // dirt lies in the pores and along the joints and thins out over a hand's width: a hard edge on soft noise reads as camouflage
@@ -139,7 +143,7 @@ export function createGroundMaterial(lite = false): GroundMaterial {
   const cement: any = B(isStone.and(tone.greaterThan(0.95))); // broken out and poured
   const curb: any = select(isStone, mix(mix(mix(granite, vec3(0.33, 0.325, 0.31).mul(float(0.8).add(low.r.mul(0.4))).mul(float(1).sub(face.mul(0.3))), cement), concrete.mul(0.8).mul(float(1).sub(face.mul(0.45))), steel), mix(vec3(0.088, 0.078, 0.07), vec3(0.16, 0.156, 0.15), scrape), iron), vec3(0.178, 0.17, 0.16).mul(float(0.75).add(low.r.mul(0.5))));
   // paint: thin, scuffed to the stones where tires cross it, cracked with the road
-  const keep: any = smoothstep(-0.12, 0.22, float(0.7).sub(height.mul(0.5)).sub(low.r.mul(0.42)).sub(track.mul(0.3)).sub(mid.g.sub(0.5).mul(1.1))).mul(float(1).sub(crack)).mul(0.9);
+  const keep: any = smoothstep(-0.12, 0.22, float(0.7).sub(height.mul(0.5)).sub(low.r.mul(0.42)).sub(tread.mul(smoothstep(0.3, 0.72, low.b.mul(0.5).add(mid.a.mul(0.3)).add(big.b.mul(0.2))).mul(0.72))).sub(mid.g.sub(0.5).mul(1.1))).mul(float(1).sub(crack)).mul(0.9);
   const paintCol: any = select(k.greaterThan(20.5), vec3(0.42, 0.29, 0.07), vec3(0.44, 0.425, 0.39)).mul(float(0.72).add(n4.mul(0.45)));
   const base: any = select(isPaint, mix(asphalt, paintCol, keep), select(isCurb, curb, select(k.lessThan(0.5), asphalt, select(isPark, park, select(isLot, lot, concrete)))));
   const col: any = base.mul(select(isPark, float(1), grain)).mul(float(1).sub(crack.mul(select(onRoad, float(0.62), float(0.5)))));
