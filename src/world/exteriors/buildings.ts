@@ -190,7 +190,7 @@ export const ROWS: Record<string, number[]> = {
 };
 for (const ids of Object.values(ROWS)) {
   let prev: RowPrev | undefined;
-  for (const id of ids) { const f = ROW_FRONTS.find((q) => q.id === id)!; const r = rowSpec(f, prev); prev = r; HERO_BUILDINGS[r.spec.id] = r.spec; }
+  for (const id of ids) { const f = ROW_FRONTS.find((q) => q.id === id); if (!f) continue; /* (a house the map no longer has) */ const r = rowSpec(f, prev); prev = r; HERO_BUILDINGS[r.spec.id] = r.spec; }
 }
 
 // every shop of the big corner buildings paints its own front (they all shared one dark green, with the same chips)
@@ -223,7 +223,7 @@ Object.assign(HERO_BUILDINGS, AREA_BUILDINGS);
 
 /** Buildings installed together (one shell collapse, one base height). The prow shop (FLAT_CC) waits for its own
  *  footprint pass: with the nose override the tower now covers the lot's tip. */
-export const HERO_GROUPS: Record<string, string[]> = { wu186: ['wu186'], flatiron: ['flatiron', 'flatiron_ph'], f200: ['f200'], b1107: ['b1107', 'bridge24'], w23_669: ['w23_669'], lot2814: ['lot2814'], metnorth: ['metnorth'], metsouth: ['metsouth'], mad41: ['mad41'], ...Object.fromEntries(Object.entries(ROWS).map(([k, ids]) => [k, ids.map((id) => `row${id}`)])), ...AREA_GROUPS };
+export const HERO_GROUPS: Record<string, string[]> = { wu186: ['wu186'], flatiron: ['flatiron', 'flatiron_ph'], f200: ['f200'], b1107: ['b1107', 'bridge24'], w23_669: ['w23_669'], lot2814: ['lot2814'], metnorth: ['metnorth'], metsouth: ['metsouth'], mad41: ['mad41'], ...Object.fromEntries(Object.entries(ROWS).map(([k, ids]) => [k, ids.filter((id) => HERO_BUILDINGS[`row${id}`]).map((id) => `row${id}`)])), ...AREA_GROUPS };
 void FLAT_CC;
 
 /** LiDAR shell height (m above the road) of each replaced building, to find its base from the streamed shell. */
