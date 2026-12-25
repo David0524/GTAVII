@@ -66,4 +66,28 @@ minutes and 21 frames, and the picture shows the old blocks. How long that takes
 3. Fifth Avenue's old generic blocks stand in the views east until exteriors 6's fronts are merged.
 4. A plain brown box stands on the W 28th St sidewalk (`w28`); it is not a front, its owner is not known yet.
 5. 58 of 313 heights disagree with the laser survey; 21 are listed for engine.
-6. No Ultra picture, no rain picture.
+6. Ultra and rain: see board 4.
+
+## Board 4, rain and Ultra (Dec 24): `shots/exteriors/tenderloin/board4_rain_ultra.jpg`
+
+On KIT 1.3. High 154k to 228k exteriors triangles, casters 16k to 19k (limit 18k: the Corwin's door in the rain is 1k over). Ultra 222k and 251k (limit 325k), casters 16k and
+20k. The 426k read on board 3 was the counter: it had both merged sets for a moment (seen again at exactly double, then steady).
+
+**Still wrong:** the first 300 meters need fuller shop windows, handwritten signs, dirt at the wall's foot and raised doors with real steps. Rain and Ultra have only been seen in
+WebGL2. Not in `claude/integration-74` yet, so the game's own pictures of Broadway still show the old blocks.
+
+## Board 5, ground floors (Dec 24): `shots/exteriors/tenderloin/board5_shops.jpg`
+
+`shops.ts` dresses every shop by its bay: ten shop paints, six pier paints or bare stone and brick, four kinds of awning, shut and half-shut gates, whitewashed windows; `eyeLevel.ts`
+draws wholesalers' boards of plain trades over ghosts of older ones, bells, mail slots and pasted bills. Windows follow the board. Views 149k to 258k triangles, casters 14k to 23k:
+W 28th from Sixth (`w28b`) is over the 18k limit, cause not looked into yet.
+
+**Still wrong:** goods are interiors' existing sets, so wigs, buttons and bolts of cloth show the nearest kind; no raised doors with steps; no dirt at the wall's foot beyond the kit's.
+
+
+## Fronts after the building research (Dec 24)
+
+`described.ts` puts what the 1980s tax photographs show over the row kit's guess for about 200 buildings between Fifth and Seventh, W 27th to W 33rd: storeys, bays, window form, wall, crown, fire
+escapes. The outline and height were already right there. All of it is **confidence C**: research's written description of one photograph about ten years after 1974, which I have not compared with the game picture by picture.
+Ground floors are not taken over. Lots where another building stood are listed for engine in `ENGINE_REQUEST_MASSING_TENDERLOIN.md` and keep their old fronts until the map changes.
+Not taken over yet: St. Francis church, its monastery and school, the police station and the fire station (they need builders of their own); 319 Seventh and other towers only have wall and bays right.

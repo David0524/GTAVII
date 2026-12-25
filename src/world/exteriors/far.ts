@@ -56,7 +56,7 @@ export function buildFar(spec: BuildingSpec, oy0: number): Partial<Record<MatKey
   if (spec.roof) flat([...spec.roof], oy + yc, [0.06, 0.06, 0.058]);
   // lot-line walls: bare brick, and the painted signs people steer by
   const signs = new Kit();
-  (spec.lots ?? []).forEach((w, n) => { const { fr, L } = frameFor({ a: w.a, b: w.b, kind: 'party' }, oy); k.f = fr; const y0 = w.from > 0 ? w.from - 0.6 : -0.5; if (L < 0.05) return; blank(); k.col = w.fill ? c : lotTone(spec); k.wall(F, 0, L, y0, spec.roofH, 0.05); k.uvMap = null; if (!w.fill) { signs.f = fr; lotWall(signs, spec, w, n); } });
+  (spec.lots ?? []).forEach((w, n) => { const { fr, L } = frameFor({ a: w.a, b: w.b, kind: 'party' }, oy); k.f = fr; const y0 = w.from > 0 ? w.from - 0.6 : -0.5; if (L < 0.05) return; blank(); k.col = w.fill ? c : lotTone(spec); k.wall(F, 0, L, y0, w.to ?? spec.roofH, 0.05); k.uvMap = null; if (!w.fill) { signs.f = fr; lotWall(signs, spec, w, n); } });
   const out = k.finish(), ads = signs.finish().ghostad; if (ads) out.ghostad = ads;
   return out;
 }

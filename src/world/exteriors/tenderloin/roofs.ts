@@ -41,6 +41,17 @@ export function tower(k: Kit, oy: number, lod: Lod, t: FacadeTools, a: P2, b: P2
 export function corniceJoint(k: Kit, oy: number, p: P2, y: number, h: number, proj: number) {
   k.f = { ox: p[0], oy, oz: p[1], tx: 1, tz: 0, nx: 0, nz: 1 }; k.resetState(); k.grime = 0.8; k.cyl('paint', 0, 0, y, y + h * 0.62, 0.13, 0.13, 8, [true, false]); k.grime = 0.7; k.cyl('paint', 0, 0, y + h * 0.62, y + h * 0.78, proj * 0.8, proj * 0.8, 14, [true, false]); k.grime = 0.85; k.cyl('paint', 0, 0, y + h * 0.78, y + h, proj, proj, 14, [true, true]);
 }
+/** the same with a sharp corner, for a cornice that turns: the wedge between two fronts that meet in p[1], in the two steps of the kit's sheet-metal cornice */
+export function corniceMitre(k: Kit, oy: number, p: [P2, P2, P2], y: number, h: number, proj: number, col: V3) {
+  const nrm = (a: P2, b: P2): P2 => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; }, n1 = nrm(p[0], p[1]), n2 = nrm(p[1], p[2]), m = 1 + n1[0] * n2[0] + n1[1] * n2[1];
+  k.f = { ox: p[1][0], oy, oz: p[1][1], tx: 1, tz: 0, nx: 0, nz: 1 }; k.resetState(); k.col = col;
+  for (const [d, y0, y1, g] of [[0.07, y, y + h * 0.62, 0.7], [proj * 0.8, y + h * 0.62, y + h * 0.78, 0.7], [proj, y + h * 0.78, y + h, 0.9]] as const) {
+    const o: P2 = [0, 0], a: P2 = [n1[0] * d, n1[1] * d], c: P2 = [((n1[0] + n2[0]) * d) / m, ((n1[1] + n2[1]) * d) / m], b: P2 = [n2[0] * d, n2[1] * d], at = (q: P2, v: number): V3 => [q[0], v, q[1]];
+    k.poly('paint', [o, a, c, b].map((q) => at(q, y0)), [0, -1, 0], g * 0.6); k.poly('paint', [o, a, c, b].map((q) => at(q, y1)), [0, 1, 0], g);
+    k.poly('paint', [at(a, y0), at(c, y0), at(c, y1), at(a, y1)], [n1[0], 0, n1[1]], g); k.poly('paint', [at(c, y0), at(b, y0), at(b, y1), at(c, y1)], [n2[0], 0, n2[1]], g);
+  }
+  k.resetState();
+}
 /** iron cresting: a rail and spikes along a line */
 export function cresting(k: Kit, s0: number, s1: number, y: number, d: number, lod: Lod) {
   if (lod === 2) return; k.resetState(); k.grime = 0.7; k.bar('iron', [s0, y + 0.12, d], [s1, y + 0.12, d], 0.04); k.bar('iron', [s0, y + 0.5, d], [s1, y + 0.5, d], 0.03);

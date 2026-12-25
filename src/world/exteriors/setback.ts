@@ -55,7 +55,7 @@ export function setbackSpecs(d: SetbackData, front: RowFront | undefined, style:
   const own = d.roofs.map((q) => q[0]), footOf = (y: number) => (own.some((h) => Math.abs(h - y) < 0.1) ? n(y) : Math.max(0, Math.floor((y - shopH) / sto)));
   const ring: P2[] = []; for (let i = 0; i < d.ring.length; i += 2) ring.push([d.ring[i], d.ring[i + 1]]);
   const xs = ring.map((p) => p[0]), zs = ring.map((p) => p[1]), bbox: BuildingSpec['bbox'] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
-  const common = { name: `${front?.address || 'setback loft'} (setback)`, address: front?.address ?? '', gameId: d.id, bbox, collapse: 'faces' as const, seat: ring, tint, heads: 'lintel' as const, phase: d.id % 6 };
+  const common = { name: `${front?.address || 'setback loft'} (setback)`, address: front?.address ?? '', gameId: d.id, bbox, collapse: 'faces' as const, seat: ring, tint, heads: 'lintel' as const, phase: d.id % 6, sashTo: 8 };
 
   const floor = (k: number, last: number, w: number): FloorSpec => { // storey k (1 is the first over the shops) of a wall whose top storey is `last`
     const stone = k <= base, top = last > base + 5 && k > last - (manner === 0 ? 2 : 1), belt = k === base || (last > base + 5 && k === last - (manner === 0 ? 2 : 1));

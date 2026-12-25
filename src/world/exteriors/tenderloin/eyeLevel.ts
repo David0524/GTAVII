@@ -2,6 +2,7 @@
  *  piers. Vertex color on the roof kit's material and strokes for letters: no texture. The words are plain trades and notices, no names. */
 import { shopEdges, type BuildingSpec, type FaceSpec, type FacadeTools } from '../facade';
 import type { Kit } from '../kit';
+import type { ShopBoard } from './shops';
 import { line } from './signs';
 
 type P2 = [number, number]; type V3 = [number, number, number];
@@ -38,11 +39,20 @@ function bells(k: Kit, s: number, rows: number, seed: number) {
   for (let i = 0; i < rows; i++) for (const e of [-0.045, 0.045]) { const v = y + 0.05 + i * 0.055; k.col = [0.05, 0.045, 0.04]; k.box(M, s + e - 0.01, s + e + 0.01, v, v + 0.02, PIER + 0.018, PIER + 0.028, ['back']); if (rnd(seed, i, e) < 0.75) { k.col = [0.42, 0.39, 0.3]; k.wall(M, s + e + (e > 0 ? 0.013 : -0.037), s + e + (e > 0 ? 0.037 : -0.013), v + 0.002, v + 0.017, PIER + 0.0195); } }
   k.col = BRASS; k.box(M, s - 0.13, s + 0.13, 1.0, 1.075, PIER, PIER + 0.014, ['back'], 0.9, 0.7); k.col = [0.02, 0.02, 0.02]; k.wall(M, s - 0.1, s + 0.1, 1.022, 1.05, PIER + 0.016);
 }
+/** a wholesaler's own board on the fascia: a painted sheet over the last tenant's name, which still shows beside or through it */
+function shopBoard(k: Kit, b: ShopBoard, h: number, lod: number) {
+  const y0 = h - 0.93, y1 = h - 0.15, D = 0.162, w = b.s1 - b.s0, m = (b.s0 + b.s1) / 2;
+  if (b.old && lod < 2) { k.col = b.oldInk; line(k, b.old, m, y0 + 0.2, D + 0.002, 0.42, w * 0.96, 0.17); } // the ghost, letter for letter where the enamel aged differently
+  if (!b.text) return; const x0 = b.old ? b.s0 + w * b.cover[0] : b.s0 + 0.04, x1 = b.old ? b.s0 + w * b.cover[1] : b.s1 - 0.04;
+  k.col = b.ground; k.box(M, x0, x1, y0 + 0.03, y1 - 0.02, D, D + 0.022, ['back'], 1, 0.82); if (lod === 2) return;
+  k.col = b.ink; const two = b.text.length > 1; line(k, b.text[0], (x0 + x1) / 2, y0 + (two ? 0.34 : 0.22), D + 0.026, two ? 0.32 : 0.4, (x1 - x0) * 0.9, 0.2); if (two) line(k, b.text[1], (x0 + x1) / 2, y0 + 0.11, D + 0.026, 0.14, (x1 - x0) * 0.86, 0.16);
+}
 /** one front's share, or null when it has none */
-export function eyeLevelPart(id: string, spec: BuildingSpec, f: FaceSpec, fills: { a: P2; b: P2 }[]): BuildingSpec | null {
+export function eyeLevelPart(id: string, spec: BuildingSpec, f: FaceSpec, fills: { a: P2; b: P2 }[], boards: ShopBoard[] = []): BuildingSpec | null {
   const g = spec.gameId ?? 0, L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]), e = shopEdges(f, L), put: ((k: Kit, lod: 0 | 1 | 2) => void)[] = [], used = new Set<number>();
   for (const d of f.doors ?? []) { if (d.kindId !== 13) continue; const i = e.findIndex((s, n) => d.s >= s && d.s < e[n + 1]); if (i < 0) continue; const p = d.s - e[i] < e[i + 1] - d.s ? i : i + 1; if (used.has(p) || e[p] < 0.2 || e[p] > L - 0.2) continue; used.add(p); const rows = 2 + Math.floor(rnd(g, i) * 3); put.push((k, lod) => { if (lod < 2) bells(k, e[p], rows, g + i); }); }
   e.forEach((s, i) => { if (used.has(i) || s < 0.3 || s > L - 0.3 || rnd(g, i, 11) > 0.1) return; put.push((k, lod) => bill(k, s, 1.05 + 0.25 * rnd(g, i, 12), 0.4, 0.56, PIER + 0.006, rnd(g, i, 13), lod)); });
+  for (const b of boards) put.push((k, lod) => shopBoard(k, b, spec.floors[0].h, lod));
   const walls = fills.filter((w) => Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) > 0.8); if (!put.length && !walls.length) return null;
   const xs = [f.a[0], f.b[0], ...walls.flatMap((w) => [w.a[0], w.b[0]])], zs = [f.a[1], f.b[1], ...walls.flatMap((w) => [w.a[1], w.b[1]])];
   return { id, name: 'bells and bills', address: '', gameId: g, bbox: [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)], collapse: 'faces', floors: [{ kind: 'single', h: 0.1 }], cornice: { h: 0, proj: 0 }, roofH: 1, reveal: 0, faces: [], seat: spec.faces.flatMap((q) => [q.a, q.b]), ownFar: true, proxy: () => {},
