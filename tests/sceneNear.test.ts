@@ -144,3 +144,11 @@ test('nobody talks to a cab that rolls past him: he waits until it has stopped (
   const rt = new MissionRuntime(host, new Places([] as never, new Map(), new Map()), new Map([['m', d]]), [], new Map()) as unknown as { begin(d: MissionDef): void; active: unknown; staged: unknown; apart(a: unknown, p: unknown, dt: number): boolean };
   rt.begin(d); assert.ok(rt.staged); assert.equal(rt.apart(rt.active, p, 0.1), true, 'still rolling'); p.speed = 0; assert.equal(rt.apart(rt.active, p, 0.1), false, 'now');
 });
+
+test('nor does he count for the floor: he stands up on the stairs beside her, the clerk is a floor below (M23)', async () => {
+  const d2 = { ...def, objectives: [def.objectives[0], { ...def.objectives[1], marker: 'interior.station' }, def.objectives[2]] } as unknown as MissionDef, p = { x: 0, y: 4, z: 0, lead: 'char.teddy_arce', inCar: false, interior: 'hero', where: { ids: ['interior.station', 'interior.station', 'entrance'], units: [] } }; let said = 0; const hud: string[] = [];
+  const host = { player: () => p, clock: () => ({ minutes: 1, date: '1974-06-24' }), state: () => ({ act: 1, flags: {}, missions: {}, relationships: {} }), objective: (h: { text: string } | null) => { if (h) hud.push(h.text); }, notify() {}, discover() {}, addMoney() {}, missionEnd() {}, switchLead: async () => true, room: () => ({ x: 0, z: 0, exact: true }), loadDialogue: async () => ({ lines: [{ id: 'l1', speaker: 'char.clerk', text: 'Thirty-five cents.' }] }), say: async () => { said++; }, stage: () => () => {},
+    staging: () => ({ mission: 'm', objective: 'a', people: [{ who: 'char.clerk' }, { who: 'char.watcher', aside: true }] }), stagedAt: (w: string) => (w === 'char.clerk' ? { x: 2, y: 0, z: 0 } : { x: 1, y: 3, z: 0 }) } as unknown as MissionHost;
+  const rt = new MissionRuntime(host, new Places([] as never, new Map(), new Map()), new Map([['m', d2]]), [{ id: 'interior.station', address: 'x', name: 'the station' }], new Map()); rt.begin(d2); const run = async (s: number) => { for (let t = 0; t < s; t += 0.5) { rt.update(0.5); await new Promise((r) => setImmediate(r)); } };
+  await run(20); assert.equal(said, 0); assert.equal(hud.at(-1), 'Go down to the station'); p.y = 0; await run(2); assert.equal(said, 1);
+});
