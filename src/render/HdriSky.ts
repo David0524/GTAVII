@@ -13,7 +13,7 @@
  * The same sphere is what Atmosphere.updateEnvironment captures into the PMREM, so reflections and IBL follow it.
  */
 import * as THREE from 'three/webgpu';
-import { uniform, texture, positionLocal, normalize, vec2, vec3, float, atan, acos, clamp, mix, smoothstep, max, min, dot, pow, PI } from 'three/tsl';
+import { uniform, texture, normalize, vec2, vec3, float, atan, acos, clamp, mix, smoothstep, max, min, dot, pow, PI, positionWorld, cameraPosition, fract } from 'three/tsl';
 import { hazeTint } from './haze';
 import { cloudAtSun } from './cloudShade';
 import { flashSky, shelf } from './flash';
@@ -50,6 +50,10 @@ export class HdriSky {
   readonly sunDisc = uniform(new THREE.Color(0, 0, 0));
   /** how bright the sky round a low sun may stand, in the sky's own units: above it the light is held back and the colour kept, as an eye sees a sunset */
   readonly glareCap = uniform(1e6);
+  /** 1: the sun stands near the horizon */
+  readonly lowSun = uniform(0);
+  /** the light the air round it scatters, added to the photograph */
+  readonly goldC = uniform(new THREE.Color(0, 0, 0)); goldK = 1.6; discK = 2.2;
   readonly ground = uniform(new THREE.Color(0.3, 0.22, 0.16));
   private index: Index | null = null;
   private loader = new THREE.TextureLoader();
@@ -73,12 +77,16 @@ export class HdriSky {
     // two, never one: three merges texture nodes that hold the same texture when a material is compiled, and the sky then
     // shows one photograph for both halves of every later cross-fade (a game begun at noon had no afternoon clouds)
     const blank = () => { const t = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); t.needsUpdate = true; return t; };
-    const none = this.none = blank();
+    const none = this.none = blank(); none.wrapS = THREE.RepeatWrapping; none.needsUpdate = true; // as the photographs: WebGPU could keep the placeholder's edge, a seam in the west
     const m = new THREE.MeshBasicNodeMaterial({ side: THREE.BackSide, depthWrite: false, transparent: true, fog: false });
     this.nodeA = texture(blank()); this.nodeB = texture(none);
-    const { rgb, band } = this.radiance(normalize(positionLocal), true);
+    // from the eye, not from the middle of the dome: that stands at the map's origin, and at 34th Street the sun was 2.6 degrees off its own light
+    const ray: any = normalize(positionWorld.sub(cameraPosition)).toVar();
+    const { rgb, band } = this.radiance(ray, true);
     m.colorNode = rgb;
-    m.opacityNode = max(this.amount as any, band); // no mips: the sky is magnified on screen, and atan's wrap would seam a mip chain
+    // round a low sun the photograph alone: the analytic sky under it is a hundred times too bright there and burnt a white hole into every sunset
+    const nearSun: any = smoothstep(0.55, 0.93, dot(ray, normalize(vec3(this.sunDir)))).mul(this.lowSun as any);
+    m.opacityNode = max(max(this.amount as any, band), nearSun); // no mips: the sky is magnified on screen, and atan's wrap would seam a mip chain
     this.mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), m); this.mesh.name = 'Background sky'; // 'Background…': buildBudget never puts it off
     this.mesh.scale.setScalar(20000); this.mesh.renderOrder = -2; this.mesh.frustumCulled = false;
     this.mesh.visible = false;
@@ -93,9 +101,9 @@ export class HdriSky {
     const v = clamp(float(1).sub(acos(up).div(PI.mul(0.5))), 0.002, 0.998);
     const phi = atan(d.z, d.x).div(PI.mul(2)); // the bake's own convention: column u <-> atan2(z, x) / 2pi
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const sA = pow((this.nodeA as any).sample(vec2(phi.add(this.offA), v)).level(0).rgb, vec3(2.2)).mul(this.gainA);
+    const sA = pow((this.nodeA as any).sample(vec2(fract(phi.add(this.offA)), v)).level(0).rgb, vec3(2.2)).mul(this.gainA);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const sB = pow((this.nodeB as any).sample(vec2(phi.add(this.offB), v)).level(0).rgb, vec3(2.2)).mul(this.gainB);
+    const sB = pow((this.nodeB as any).sample(vec2(fract(phi.add(this.offB)), v)).level(0).rgb, vec3(2.2)).mul(this.gainB);
     const mixed = mix(sA, sB, this.t);
     // the film grade (warm, slightly desaturated) greys a photographed sky; give the chroma back before it
     const skyCol = seen ? mix(vec3(dot(mixed, vec3(0.2126, 0.7152, 0.0722))), mixed, this.saturation) : mixed;
@@ -115,7 +123,9 @@ export class HdriSky {
     const L0: any = dot(col, vec3(0.2126, 0.7152, 0.0722)).toVar(), cl: any = cloudAtSun(d).toVar(), L: any = min(dot(col, vec3(0.2126, 0.7152, 0.0722)), this.cloudLight as any), glare: any = smoothstep(0.93, 1, cosT).pow(2);
     const over: any = max(L0.div(this.glareCap as any).sub(0.55), 0), held: any = col.div(over.add(1));
     const cloud = vec3(0.975, 0.99, 1.01).mul(L).mul(cl.w.mul(0.3).add(0.52).add(cl.y.mul(glare.mul(1.5).add(0.55))));
-    return { rgb: mix(held, cloud, cl.x.mul(band.oneMinus())).add(vec3(this.sunDisc as any).mul(disc.add(glow)).mul(cl.z)), band };
+    // the gold round a sun near the horizon: wide and flat along it, steep upwards
+    const gold: any = vec3(this.goldC as any).mul(max(cosT, 0).pow(900).mul(0.55).add(max(cosT, 0).pow(70).mul(0.45))).mul(max(d.y, 0).mul(-5).exp());
+    return { rgb: mix(held.mul(float(1).sub(max(cosT, 0).pow(120).mul(this.lowSun as any).mul(0.75))).add(gold), cloud, cl.x.mul(band.oneMinus())).add(vec3(this.sunDisc as any).mul(disc.add(glow)).mul(cl.z)), band };
   }
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   private nodeA: any; private nodeB: any; private none: THREE.Texture;
@@ -199,8 +209,10 @@ export class HdriSky {
     // our sun: visible while above the horizon (the photograph's own was removed)
     const vis = Math.min(1, Math.max(0, (sunEl + 0.6) / 1.2));
     const low = Math.min(1, Math.max(0, (sunEl - 0.5) / 9)); // near the horizon one can look into it: an orange disc, not a hole in the picture
-    this.sunDisc.value.copy(sunColor).multiplyScalar((200 * low * low + 3.2 / exposure) * vis);
+    this.sunDisc.value.copy(sunColor).multiplyScalar((200 * low * low + this.discK / exposure) * vis);
     this.glareCap.value = (0.42 + 60 * Math.max(0, (sunEl - 6) / 10)) / exposure;
+    this.lowSun.value = this.curA ? Math.min(1, Math.max(0, (sunEl + 3) / 2.5)) : 0;
+    this.goldC.value.setRGB(1, 0.43, 0.09).multiplyScalar(this.goldK / exposure * (this.curA ? Math.min(1, Math.max(0, (sunEl + 5) / 5)) * Math.min(1, Math.max(0, (12 - sunEl) / 8)) : 0));
     Object.assign(this.info, { a: this.curA, b: this.curB, t: +t.toFixed(3), gainA: +ga.toFixed(4), gainB: +gb.toFixed(4), target: +target.toFixed(5) });
   }
 }

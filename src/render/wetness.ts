@@ -15,6 +15,7 @@ import { Fn, If, abs, cameraPosition, clamp, dot, float, floor, fract, hash, max
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import type { StreetRec } from '../ui/Minimap';
 import { shelterAt } from './RainShelter';
+import { lampStreaks, lampUniforms } from './lampLight';
 
 export const WET_N = 512, WET_CELL = 0.5, WET_SPAN = WET_N * WET_CELL;
 /** kerb distance is stored for -6 m (on the sidewalk) .. 14 m (out on the roadway) */
@@ -36,6 +37,8 @@ export const wetU = {
   time: uniform(0),
   /** 1 while the reflection pass runs (High, Ultra); 0: the ground adds a plain sky sheen instead (Low, Medium) */
   ssr: uniform(0),
+  /** without the pass: how strong the sky's and the lamps' own shine is drawn */
+  sheen: uniform(0.9), glint: uniform(2.4), glintRough: uniform(0.36), lane: uniform(0.6), shops: uniform(0.04),
   /** the sky at the horizon, scene-linear: what an off-screen reflection falls back to */
   sky: uniform(new THREE.Color(0.2, 0.2, 0.22)),
   /** world xz of the wet map's corner */
@@ -44,8 +47,12 @@ export const wetU = {
   baseY: uniform(0),
 };
 /** The street map around the camera, wet or dry. r: kerb distance (encodeKerb), g: ground height - baseY, b: how far the nearest street
- *  is turned from the grid (radians, -45..45 degrees), a: that street's lane width (m; the painted lanes start at the kerb), negative inside a crossing, where no lane runs on */
+ *  is turned from the grid (radians, -45..45 degrees; + 4 if it runs east and west: streetTurn), a: that street's lane width (m; the painted lanes start at the kerb), negative inside a crossing, where no lane runs on */
 export const wetMap: any = texture(blank);
+
+/** the map's third number: the street's turn against the grid, plus 4 where it runs east and west */
+export const runsEast = (b: any): any => b.greaterThan(2);
+export const streetTurn = (b: any): any => b.sub(select(runsEast(b), float(4), float(0)));
 
 export const wetMapAt = (xz: any): any => wetMap.sample(xz.sub(wetU.origin).div(WET_SPAN)).level(0);
 
@@ -82,13 +89,21 @@ export function groundWater(o: { low: any; n2: any; n3: any; n4: any; fine: any;
 /** Schlick for water, cosine against straight up */
 export const waterFresnel = (cosV: any, rough: any): any => float(0.02).add(max(float(0.98).sub(rough), 0.02).mul(pow(clamp(float(1).sub(cosV), 0, 1), 5)));
 
-/** Low and Medium have no reflection pass: the sky's sheen at a glancing angle, dimmed for the walls that hide most of it */
-export function skySheen(water: any): any {
+/** Low and Medium have no reflection pass. What makes a wet street look wet is still there: along the street the film mirrors the open sky, a pale
+ *  lane down the middle that widens towards the feet; to both sides it mirrors the fronts and stays dark. `own`: the street map, `kerb`: its distance (m) */
+export function skySheen(water: any, own: any, kerb: any): any {
   return Fn(() => {
     const c: any = vec3(0).toVar();
     If(wetU.wet.greaterThan(0.001).and(wetU.ssr.lessThan(0.5)), () => {
-      const v: any = normalize(cameraPosition.sub(positionWorld));
-      c.assign(vec3(wetU.sky as any).mul(waterFresnel(v.y, mix(float(0.42), float(0.05), water.y))).mul(water.x.mul(water.z).mul(0.85).add(water.y.mul(0.3))).mul(0.85));
+      const v: any = normalize(cameraPosition.sub(positionWorld)).toVar(), flat: any = max(v.xz.length(), 1e-3).toVar(), a: any = streetTurn(own.b), ca: any = a.cos(), sa: any = a.sin();
+      const side: any = abs(dot(v.xz.div(flat), select(runsEast(own.b), vec2(sa.negate(), ca), vec2(ca, sa)))); // how squarely the mirrored ray runs at the fronts
+      const height: any = v.y.div(flat).mul(15).div(max(side, 0.02)), open: any = max(smoothstep(7, 42, height), smoothstep(-5, -5.8, kerb)); // where it meets them, metres up
+      const seen: any = vec3(wetU.sky as any).mul(open.mul(0.86).add(0.14)).mul(wetU.sheen).toVar();
+      If(lampUniforms.on.greaterThan(0.01), () => {
+        seen.addAssign(lampStreaks(v, flat).mul(wetU.lane));
+        seen.addAssign(vec3(1, 0.72, 0.42).mul(smoothstep(5, 2.5, height)).mul(smoothstep(-0.2, 0.5, kerb)).mul(wetU.shops).mul(lampUniforms.on)); // to the sides the lit shops, up to their signs
+      });
+      c.assign(seen.mul(waterFresnel(v.y, mix(float(0.3), float(0.05), water.y))).mul(water.x.mul(water.z).add(water.y.mul(0.3))));
     });
     return c;
   })();
@@ -137,7 +152,7 @@ export class WetMap {
     for (const s of [...this.streets, ...(FIELDS as StreetRec[])]) {
       if ((s as StreetRec & { g?: number }).g) continue; // viaducts and tunnels
       // one direction a street record, end to end: flags laid along a bend segment by segment would fan out
-      const a = Math.atan2(s.p[s.p.length - 1] - s.p[1], s.p[s.p.length - 2] - s.p[0]), turn = a - Math.round(a / (Math.PI / 2)) * (Math.PI / 2);
+      const a = Math.atan2(s.p[s.p.length - 1] - s.p[1], s.p[s.p.length - 2] - s.p[0]), quarter = Math.round(a / (Math.PI / 2)), turn = a - quarter * (Math.PI / 2) + (quarter % 2 ? 0 : 4);
       const h = s.w / 2, r = h + KERB_OUT, lane = s.w / Math.max(2, Math.round(s.w / 3.5));
       for (let k = 2; k < s.p.length; k += 2) {
         const [ax, az, bx, bz] = [s.p[k - 2], s.p[k - 1], s.p[k], s.p[k + 1]];

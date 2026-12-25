@@ -20,7 +20,7 @@ import { INCANDESCENT_GAIN, INCANDESCENT_RANGE, LAMP_RANGE, LAMP_ROW, LAMP_SLOTS
 // Mercury is pre-cooled against the warm night grade and warm pavement: (0.66, 0.9, 0.84) measured B/R 0.76, G/R 0.90 on
 // the ground (cream, not mercury). This keeps the same luminance (0.84) and reads blue-green white after the grade.
 export const MERCURY_RGB = new THREE.Color(0.49, 0.93, 0.98);
-const mercuryU = uniform(MERCURY_RGB); // the same Color object: the HDR look (render/look.ts) changes it in place
+export const mercuryU = uniform(MERCURY_RGB); // the same Color object: the HDR look (render/look.ts) changes it in place
 export const SODIUM_RGB = new THREE.Color(1.0, 0.56, 0.2);
 export const INCANDESCENT_RGB = new THREE.Color(1.0, 0.72, 0.42);
 
@@ -110,6 +110,25 @@ export function lampGlint(n: N, V: N, rough: N): N {
     sum.addAssign(tint.mul(I.mul(D).mul(F).mul(down).mul(W.mul(W)).mul(on).mul(step(0, id)).div(d2.mul(4).mul(nv))));
   }
   return sum.mul(lampUniforms.intensity);
+}
+
+/**
+ * The long upright streaks lamps draw in a wet street, for the tiers without a reflection pass: the lamps of two cells further along the
+ * mirrored ray. `v`: point -> eye, `flat`: the length of its level part. A rough film smears a light far up and down and hardly sideways.
+ */
+export function lampStreaks(v: N, flat: N): N {
+  if (!field) return vec3(0);
+  const { grid, cells, lamps } = field, P: N = positionWorld, D: N = v.xz.div(flat).negate().toVar(), up: N = v.y.div(flat).toVar(), sum: N = vec3(0).toVar();
+  for (const [reach, from, to] of [[13, 3, 26], [42, 26, 62]] as const) {
+    const c: N = clamp(floor(P.xz.add(D.mul(reach)).sub(vec2(grid.ox, grid.oz)).div(grid.cell)), vec2(0, 0), vec2(grid.nx - 1, grid.nz - 1)), ids: N = textureLoad(cells, ivec2(c)).toVar();
+    for (const k of ['x', 'y', 'z', 'w'].slice(0, LAMP_SLOTS)) {
+      const id: N = ids[k], i: N = max(id, 0), row: N = floor(i.div(LAMP_ROW)), a: N = textureLoad(lamps, ivec2(i.sub(row.mul(LAMP_ROW)).mul(2), row)), L: N = a.xyz.sub(P);
+      const along: N = max(dot(L.xz, D), 0.5), across: N = L.x.mul(D.y).sub(L.z.mul(D.x)), wide: N = along.mul(0.016).add(0.14), q: N = across.div(wide), h: N = up.mul(along).div(max(L.y, 0.5)); // 1: right at the mirror image
+      const tint: N = mix(vec3(mercuryU as N), vec3(SODIUM_RGB.r, SODIUM_RGB.g, SODIUM_RGB.b), clamp(a.w, 0, 1));
+      sum.addAssign(tint.mul(q.mul(q).negate().exp()).mul(h.div(h.mul(h).mul(h).add(1)).mul(1.6)).mul(smoothstep(from - 3, from + 3, along)).mul(smoothstep(to + 3, to - (to - from) * 0.4, along)).mul(step(0, id)).mul(step(a.w, 1.5)).div(wide));
+    }
+  }
+  return sum.mul(lampUniforms.on);
 }
 
 /** lamp light a falling raindrop or its splash sends to the eye (Rain.ts, vertex stage): the four lamps listed for its cell,
