@@ -1,4 +1,4 @@
-/** What stands there by the 1980s city tax photographs, front by front (claude/building-research-74, docs/research/buildings/830 to 834; looked at, never copied): storeys, bays, window
+/** What stands there by the 1980s city tax photographs, front by front (claude/building-research-74, docs/research/buildings/830 to 834, and 779 to 829 on its west branch; looked at, never copied): storeys, bays, window
  *  form, wall and crown in place of the row kit's guess. All of it is confidence C: one photograph, some ten years after 1974, its color worn. Ground floors are not
  *  taken over (shops changed most, and interiors' rooms hang on their bays). Fronts whose outline or height is wrong wait for the map: see TENDERLOIN_PROGRESS.md. */
 import type { BuildingSpec, FloorKind, FloorSpec, HeadStyle } from '../facade';
@@ -19,6 +19,7 @@ type Wall = keyof typeof WALLS;
 const TRIM: Record<string, V3> = { dark: [0.085, 0.08, 0.075], redbrown: [0.17, 0.07, 0.05], red: [0.24, 0.05, 0.035], green: [0.08, 0.16, 0.1], light: [0.42, 0.4, 0.35], teal: [0.08, 0.19, 0.19], gray: [0.22, 0.22, 0.22] };
 interface Storeys { k?: FloorKind; /** wall left between two openings (m) */ p?: number; wall?: Wall; sill?: number; head?: number; belt?: number }
 export interface Described extends Storeys {
+  /** only on the building of this height: the lot is wrong on the map until engine has it */ h?: number;
   /** storeys over the shops, bays on the widest front */ up: number; n?: number; wall: Wall;
   crown?: 'corbel' | 'bracket' | 'parapet'; trim?: keyof typeof TRIM; heads?: HeadStyle; /** stone of heads and sills over the kit's 22% */ stone?: number;
   /** bays with a fire escape on the first front; absent: none seen */ fe?: number[];
@@ -91,7 +92,7 @@ export const DESCRIBED: Record<number, Described> = {
   553: { up: 3, n: 1, wall: 'dark', k: 'triple', p: 1.1, sill: 0.55, crown: 'bracket', trim: 'dark' },
   // W 31st to W 32nd (block 833)
   2295: { up: 3, n: 7, wall: 'cream', p: 1.7, crown: 'corbel', heads: 'lintel', at: { 1: { k: 'triple', p: 0.5 } } },
-  954: { up: 3, n: 1, wall: 'graypaint', k: 'triple', p: 1.6, crown: 'parapet' },
+  954: { up: 2, n: 1, wall: 'graystone', k: 'triple', p: 1.1, sill: 0.6, crown: 'parapet', belt: 0.24 },
   919: LOFT(4, 16, 'buffgray', { k: 'single', p: 1.7, piers: undefined, at: { 2: { belt: 0.42 }, 8: { belt: 0.36 }, [-2]: { belt: 0.36 } } }),
   1515: { up: 10, n: 2, wall: 'graystone', k: 'triple', p: 0.75, crown: 'corbel', piers: true, at: { 1: { belt: 0.42 }, [-2]: { k: 'arched', p: 1.5, belt: 0.36 } } }, 1564: { up: 9, n: 2, wall: 'graystone', k: 'triple', p: 0.75, crown: 'corbel', piers: true, at: { 1: { belt: 0.42 }, [-2]: { k: 'arched', p: 1.7, belt: 0.36 } } },
   938: { up: 11, n: 2, wall: 'stone', k: 'triple', p: 1.3, crown: 'corbel', piers: true, at: { 1: { wall: 'darkiron', belt: 0.42 } } },
@@ -109,8 +110,9 @@ export const DESCRIBED: Record<number, Described> = {
   1155: { up: 5, n: 1, wall: 'darkiron', k: 'triple', p: 0.7, sill: 0.6, crown: 'parapet', trim: 'teal' },
   1010: { up: 5, n: 1, wall: 'creamstone', k: 'triple', p: 2.0, crown: 'corbel', heads: 'lintel' },
   854: LOFT(3, 11, 'dark', { k: 'single', p: 1.5, piers: undefined, at: { ...BASE('stone'), 3: { belt: 0.3 }, 4: { belt: 0.3 } } }),
-  1361: { up: 9, n: 5, wall: 'creamstone', k: 'triple', p: 0.7, crown: 'corbel', piers: true, at: { 1: { belt: 0.42 }, [-1]: { k: 'arched', p: 1.6 } } },
-  1215: { up: 6, n: 11, wall: 'stone', p: 1.45, crown: 'parapet', heads: 'lintel', at: { 1: { belt: 0.4 } } },
+  // (1361, 954, 1215: also seen in the 2026 photograph of 1261 Broadway beside them; above the shops confidence B)
+  1361: { up: 7, n: 3, wall: 'creamstone', k: 'triple', p: 1.7, sill: 0.9, crown: 'corbel', at: { [-2]: { belt: 0.4 }, [-1]: { k: 'arched', p: 2.2, sill: 0.35 } } },
+  1215: { up: 6, n: 11, wall: 'cream', p: 1.45, crown: 'parapet', heads: 'lintel', at: { 1: { belt: 0.4 } } },
   // W 32nd to W 33rd (block 834)
   1801: LOFT(5, 11, 'stone', { piers: undefined, heads: 'frame', at: BASE('granite', 1, 3) }),
   1471: LOFT(5, 16, 'stone', { k: 'single', p: 1.4, piers: undefined, at: BASE('granite') }),
@@ -126,11 +128,102 @@ export const DESCRIBED: Record<number, Described> = {
   1495: { up: 2, n: 1, wall: 'graypaint', k: 'triple', p: 0.9, crown: 'parapet' },
   2956: { up: 2, n: 3, wall: 'metal', k: 'triple', p: 0.4, crown: 'parapet', at: { [-1]: { sill: 1.6, head: 0.9 } } },
   2808: LOFT(11, 11, 'creamstone', { k: 'single', p: 1.8, piers: undefined, at: { 2: { belt: 0.42 } } }),
+  // W 27th to W 28th, Sixth to Seventh (block 803; from here on building research west, docs/research/buildings on claude/building-research-74-west)
+  942: { up: 3, n: 3, wall: 'dark', crown: 'corbel', heads: 'lintel', at: { 1: { k: 'triple', p: 0.4 } } },
+  3200: { up: 3, n: 3, wall: 'darkpaint', crown: 'bracket', trim: 'dark', heads: 'lintel', at: { 1: { k: 'triple', p: 0.5 } } },
+  211: { up: 3, n: 3, wall: 'redbrown', crown: 'corbel', heads: 'brick', at: { 1: { wall: 'graypaint', p: 0.4 } } },
+  621: { up: 1, n: 1, wall: 'white', k: 'triple', p: 1.0, crown: 'parapet' },
+  3089: { up: 3, n: 9, wall: 'red', k: 'arched', p: 0.7, crown: 'bracket', trim: 'light', heads: 'brick', stone: 1.4, at: { [-1]: { belt: 0.3 }, [-2]: { belt: 0.26 } } },
+  2595: { up: 6, n: 3, wall: 'stone', p: 0.6, crown: 'bracket', trim: 'green', piers: true, at: { 1: { belt: 0.36 } } },
+  1485: { up: 4, n: 7, wall: 'buffgray', crown: 'corbel', heads: 'frame', stone: 1.5, fe: [1, 5], at: { 1: { belt: 0.3 } } },
+  2273: { up: 6, n: 4, wall: 'brown', k: 'paired', p: 0.8, crown: 'corbel', piers: true, at: { 1: { belt: 0.36 } } },
+  2819: LOFT(6, 17, 'creamstone', { crown: 'parapet', at: BASE('stone', 1, 3) }),
+  1916: LOFT(7, 20, 'stone', { crown: 'parapet', k: 'triple', p: 0.8, at: { 2: { belt: 0.42 } } }),
+  2287: LOFT(6, 22, 'dark', { crown: 'parapet', at: { 1: { wall: 'white', k: 'triple', p: 0.5 }, 2: { wall: 'white', k: 'triple', p: 0.5 }, 3: { wall: 'white', k: 'triple', p: 0.5, belt: 0.4 } } }),
+  1966: LOFT(8, 11, 'redbrown', { at: BASE('stone') }), 2301: LOFT(4, 11, 'dark', { at: BASE('granite') }), 2769: LOFT(6, 11, 'brown', { at: BASE('granite') }),
+  1620: LOFT(8, 11, 'redbrown', { crown: 'corbel', at: BASE('graystone') }),
+  2930: { up: 3, n: 1, wall: 'buffgray', k: 'triple', p: 1.2, crown: 'parapet' },
+  3460: { up: 4, n: 2, wall: 'dark', k: 'triple', p: 0.8, crown: 'parapet', at: { 1: { wall: 'cream' } } },
+  2731: { up: 4, n: 2, wall: 'dark', k: 'triple', p: 0.8, crown: 'parapet' }, 1352: { up: 4, n: 1, wall: 'dark', k: 'triple', p: 0.9, crown: 'parapet' },
+  2884: { up: 11, n: 3, wall: 'stone', k: 'triple', p: 0.55, crown: 'corbel', at: { 1: { belt: 0.36 } } },
+  2535: { up: 3, n: 3, wall: 'cream', p: 0.7, belt: 0.28, crown: 'bracket', trim: 'dark', at: { 1: { k: 'arched', p: 0.7 } } },
+  2425: { up: 10, n: 3, wall: 'marble', k: 'triple', p: 0.7, crown: 'corbel', at: { 1: { belt: 0.36 }, 2: { belt: 0.42 } } },
+  2728: { up: 3, n: 2, wall: 'white', crown: 'bracket', trim: 'light', heads: 'lintel' }, 361: { up: 3, n: 1, wall: 'white', crown: 'bracket', trim: 'light', heads: 'lintel' },
+  2605: { up: 3, n: 2, wall: 'buffgray', k: 'triple', p: 0.6, crown: 'parapet' }, 1873: { up: 3, n: 3, wall: 'redbrown', crown: 'parapet', heads: 'brick', fe: [1] },
+  520: { up: 3, n: 6, wall: 'dark', crown: 'bracket', trim: 'dark', heads: 'lintel' },
+  2014: { up: 3, n: 4, wall: 'yellow', k: 'arched', p: 0.65, crown: 'bracket', trim: 'dark', heads: 'brick' }, 2977: { up: 3, n: 3, wall: 'yellow', crown: 'bracket', trim: 'dark', heads: 'lintel', fe: [1] },
+  2976: { up: 3, n: 1, wall: 'tan', k: 'triple', p: 1.3, crown: 'parapet', fe: [0] }, 2979: { up: 3, n: 3, wall: 'brown', crown: 'bracket', trim: 'dark', heads: 'lintel', at: { 1: { k: 'triple', p: 0.4 } } },
+  3150: { up: 3, n: 3, wall: 'white', k: 'arched', p: 1.0, crown: 'bracket', trim: 'dark', heads: 'brick' }, 113: { up: 2, n: 2, wall: 'cream', crown: 'parapet', heads: 'brick' },
+  // W 28th to W 29th, Sixth to Seventh (804)
+  3197: { up: 8, n: 3, wall: 'stone', k: 'triple', p: 0.55, crown: 'parapet', piers: true, at: { 1: { belt: 0.42 } } },
+  3957: { up: 3, n: 2, wall: 'white', k: 'paired', p: 0.8, crown: 'parapet' },
+  1634: { up: 11, n: 2, wall: 'stone', k: 'triple', p: 0.6, crown: 'corbel', piers: true }, 1373: { up: 11, n: 2, wall: 'stone', k: 'triple', p: 0.6, crown: 'corbel', piers: true },
+  1956: { up: 4, n: 4, wall: 'tan', crown: 'bracket', trim: 'dark', heads: 'lintel', belt: 0.22, fe: [1] },
+  3064: { up: 2, n: 1, wall: 'redbrown', k: 'triple', p: 0.9, sill: 0.5, head: 0.4, crown: 'parapet' },
+  410: { up: 4, n: 3, wall: 'tan', crown: 'bracket', trim: 'dark', heads: 'lintel', fe: [1] },
+  133: { up: 6, n: 5, wall: 'marble', k: 'paired', p: 0.7, crown: 'corbel', at: { 1: { belt: 0.34 }, [-1]: { k: 'arched', p: 1.1 }, [-2]: { belt: 0.3 } } },
+  412: { up: 3, n: 3, wall: 'red', crown: 'bracket', trim: 'dark', heads: 'lintel' },
+  1619: { up: 3, n: 1, wall: 'dark', k: 'triple', p: 1.2, crown: 'corbel' },
+  3486: { up: 5, n: 1, wall: 'oxblood', k: 'triple', p: 0.9, belt: 0.24, crown: 'corbel', piers: true }, 5122: { up: 4, n: 2, wall: 'oxblood', k: 'triple', p: 0.9, belt: 0.24, crown: 'corbel', piers: true },
+  363: { up: 3, n: 3, wall: 'red', k: 'triple', p: 0.9, belt: 0.24, crown: 'corbel' }, 584: { up: 2, n: 2, wall: 'yellow', k: 'paired', p: 0.7, crown: 'parapet' },
+  875: { up: 4, n: 3, wall: 'cream', crown: 'bracket', trim: 'dark', heads: 'lintel', fe: [1] }, 2210: { up: 4, n: 3, wall: 'cream', crown: 'bracket', trim: 'dark', heads: 'lintel', fe: [1] },
+  1078: { up: 2, n: 1, wall: 'white', k: 'triple', p: 0.8, crown: 'parapet', at: { [-1]: { p: 4.4, sill: 1.4, head: 1.4 } } },
+  1989: { up: 3, n: 5, wall: 'oxblood', crown: 'corbel', heads: 'lintel' }, 3040: { up: 3, n: 7, wall: 'white', crown: 'bracket', trim: 'light', heads: 'lintel', at: { 1: { k: 'triple', p: 0.4 } } },
+  40: { up: 4, n: 3, wall: 'graystone', crown: 'corbel', heads: 'lintel', belt: 0.24 }, 2423: LOFT(3, 11, 'tan', {}),
+  1422: { up: 3, n: 1, wall: 'graystone', k: 'triple', p: 1.6, crown: 'corbel', heads: 'frame', fe: [0] },
+  1273: LOFT(5, 11, 'tan', { at: BASE('stone') }), 2540: { up: 1, n: 2, wall: 'darkiron', k: 'triple', p: 0.4, crown: 'parapet' },
+  788: { up: 11, n: 2, wall: 'tan', k: 'triple', p: 0.7, crown: 'corbel', piers: true, at: { 1: { belt: 0.42 } } },
+  3139: { up: 1, n: 3, wall: 'tan', crown: 'parapet' }, 567: { up: 2, n: 2, wall: 'tan', k: 'triple', p: 0.7, crown: 'parapet' },
+  1750: { up: 11, n: 3, wall: 'stone', k: 'triple', p: 0.7, crown: 'corbel', piers: true, at: { 1: { belt: 0.42 } } }, 2291: LOFT(14, 20, 'buffgray', { crown: 'parapet', at: BASE('stone') }),
+  // W 29th to W 30th, Sixth to Seventh (805)
+  1529: { up: 3, n: 8, wall: 'tan', crown: 'parapet', heads: 'brick' }, 1355: { up: 3, n: 4, wall: 'cream', p: 0.95, crown: 'bracket', trim: 'dark', heads: 'lintel', fe: [1] },
+  1506: { up: 2, n: 1, wall: 'creamstone', k: 'triple', p: 1.6, crown: 'parapet' },
+  2483: LOFT(4, 11, 'buffgray', { at: BASE('stone') }), 3024: LOFT(5, 11, 'tan', { at: BASE('stone') }), 3086: LOFT(6, 11, 'buffgray', { at: BASE('graystone') }), 1299: LOFT(7, 11, 'redbrown', { crown: 'parapet', at: BASE('stone') }),
+  1555: { up: 6, n: 3, wall: 'dark', k: 'paired', p: 0.8, crown: 'corbel' },
+  2704: { up: 5, n: 6, wall: 'cream', p: 1.35, crown: 'bracket', trim: 'dark', heads: 'lintel', fe: [4] },
+  1348: LOFT(9, 19, 'tan', { crown: 'parapet', at: BASE('stone') }), 3955: LOFT(6, 17, 'redbrown', { crown: 'parapet', k: 'triple', p: 0.9 }),
+  3538: { up: 2, n: 1, wall: 'creamstone', k: 'triple', p: 0.6, crown: 'corbel' }, 3531: { up: 2, n: 1, wall: 'creamstone', k: 'triple', p: 0.6, crown: 'corbel' },
+  // W 30th to W 32nd, Sixth to Seventh (806, 807)
+  577: LOFT(6, 21, 'buffgray', { k: 'single', p: 1.7, piers: undefined, crown: 'parapet' }),
+  2338: LOFT(6, 11, 'tan', { crown: 'corbel', at: BASE('stone') }),
+  2896: { up: 2, n: 8, wall: 'stone', k: 'triple', p: 0.12, crown: 'parapet', sill: 1.3, head: 1.2 },
+  4341: LOFT(10, 11, 'redbrown', { k: 'triple', p: 1.0, at: { 1: { wall: 'stone', belt: 0.46 }, [-2]: { belt: 0.36 } } }),
+  1000: { up: 7, n: 2, wall: 'stone', k: 'triple', p: 1.9, crown: 'corbel', at: { 1: { belt: 0.36 }, [-2]: { belt: 0.36 } } },
+  2821: LOFT(6, 16, 'tan', { crown: 'parapet', at: BASE('stone', 1, 2) }),
+  808: { up: 3, n: 5, wall: 'graystone', k: 'triple', p: 0.45, crown: 'parapet', piers: true },
+  564: { up: 2, n: 4, wall: 'red', p: 1.9, crown: 'corbel', heads: 'lintel', stone: 1.8, at: { 1: { belt: 0.4 } } },
+  3434: { up: 0, wall: 'cream' }, 2182: { up: 7, n: 5, wall: 'buffgray', p: 1.9, crown: 'bracket', trim: 'dark', heads: 'lintel' },
+  5354: LOFT(3, 15, 'redbrown', { k: 'triple', p: 1.1, at: { 1: { wall: 'stone' }, 2: { wall: 'stone', belt: 0.46 }, [-3]: { belt: 0.4 }, [-2]: { wall: 'stone' }, [-1]: { wall: 'stone' } } }),
+  2352: { up: 1, n: 3, wall: 'brown', crown: 'parapet', heads: 'brick', sill: 0.5 }, 2040: { up: 3, n: 2, wall: 'dark', crown: 'parapet', heads: 'brick' }, 3010: { up: 1, n: 3, wall: 'creamstone', k: 'arched', crown: 'corbel' },
+  // Seventh Avenue's west side (779)
+  1507: { up: 2, n: 1, wall: 'cream', k: 'triple', p: 1.0, crown: 'parapet', fe: [0] }, 611: { up: 3, n: 5, wall: 'white', k: 'triple', p: 0.2, crown: 'parapet', belt: 0.3, at: { [-1]: { wall: 'creamstone', k: 'paired', p: 1.0 } } },
+  3164: LOFT(4, 20, 'tan', { k: 'single', p: 1.4, crown: 'parapet' }), 850: { up: 3, n: 1, wall: 'creamstone', k: 'triple', p: 1.2, belt: 0.28, crown: 'corbel' }, 49: { up: 3, n: 1, wall: 'creamstone', k: 'triple', p: 1.2, belt: 0.28, crown: 'corbel' },
+  502: { up: 3, n: 5, wall: 'buffgray', k: 'triple', p: 1.5, crown: 'bracket', trim: 'dark' },
+  // W 27th to W 28th, Sixth to Broadway (829)
+  3447: { up: 11, n: 4, wall: 'dark', k: 'triple', p: 0.6, crown: 'corbel', piers: true }, 3372: { up: 8, n: 2, wall: 'graystone', k: 'triple', p: 0.6, crown: 'corbel', piers: true },
+  3568: LOFT(8, 9, 'red', { k: 'single', p: 2.2, piers: undefined, heads: 'frame', stone: 1.8, at: BASE('marble', 1, 3) }),
+  3604: { up: 6, n: 4, wall: 'dark', k: 'paired', p: 1.0, crown: 'corbel', at: { 1: { wall: 'granite', belt: 0.42 }, [-1]: { k: 'arched', p: 1.3 } } }, 665: LOFT(8, 13, 'dark', {}),
+  3380: { up: 4, n: 2, wall: 'cream', p: 2.2, crown: 'bracket', trim: 'dark', heads: 'hood', stone: 1.6 },
+  590: { up: 5, n: 1, wall: 'white', k: 'triple', p: 1.4, sill: 0.45, head: 0.4, crown: 'corbel' },
+  3289: { up: 4, n: 8, wall: 'marble', k: 'triple', p: 0.85, sill: 0.45, head: 0.4, crown: 'bracket', trim: 'dark', piers: true },
+  3622: { up: 3, n: 1, wall: 'tan', k: 'triple', p: 1.4, crown: 'parapet' }, 3022: { up: 3, n: 3, wall: 'red', crown: 'corbel', heads: 'lintel' },
+  1317: { up: 2, n: 4, wall: 'marble', p: 2.2, crown: 'parapet', at: { [-1]: { sill: 1.5, head: 1.6 } } },
+  1718: { up: 4, n: 1, wall: 'tan', k: 'triple', p: 1.1, crown: 'parapet' },
+  2201: { up: 5, n: 1, wall: 'darkiron', k: 'triple', p: 0.9, crown: 'corbel', at: { [-1]: { wall: 'stone', p: 1.6 }, [-2]: { wall: 'stone', p: 1.6 } } },
+  2373: { up: 4, n: 1, wall: 'stone', k: 'triple', p: 1.6, crown: 'corbel' },
+  2307: { up: 4, n: 3, wall: 'marble', p: 0.6, crown: 'corbel', at: { 1: { belt: 0.34 }, [-1]: { k: 'arched', p: 0.7 } } }, 2354: { up: 4, n: 3, wall: 'tan', p: 0.7, crown: 'parapet' },
+  1396: LOFT(8, 15, 'redbrown', { at: BASE('graystone') }), 1699: { up: 3, n: 2, wall: 'graypaint', k: 'arched', crown: 'bracket', trim: 'light', heads: 'brick' },
+  // lots whose building was another one: these wait until the map has the height (`h`), then rowdata.ts gives them their new faces
+  4097: { h: 16.2, up: 4, n: 2, wall: 'buffgray', k: 'triple', p: 0.6, crown: 'parapet' }, 900034: { h: 22.3, up: 5, n: 2, wall: 'brown', k: 'triple', p: 1.2, belt: 0.24, crown: 'corbel' },
+  4114: { h: 40.5, up: 10, n: 6, wall: 'red', k: 'paired', p: 0.9, belt: 0.36, crown: 'corbel', stone: 1.6, at: { [-1]: { k: 'arched', p: 1.4 } } }, 4099: LOFT(9, 11, 'dark', { h: 36.6, k: 'single', p: 1.8, piers: undefined }),
+  4098: { h: 15.2, up: 4, n: 2, wall: 'white', k: 'triple', p: 0.25, crown: 'parapet' }, 4044: { h: 4.6, up: 0, wall: 'graystone' }, 3499: { h: 4, up: 0, wall: 'brown' },
+  4100: { h: 12.2, up: 3, n: 5, wall: 'tan', k: 'triple', p: 0.8, crown: 'parapet' }, 336: { h: 11.6, up: 3, n: 1, wall: 'graystone', k: 'triple', p: 1.0, crown: 'parapet' },
+  420: { h: 21.3, up: 5, n: 3, wall: 'marble', k: 'triple', p: 1.0, crown: 'corbel', piers: true }, 1438: { h: 22.7, up: 6, n: 7, wall: 'graystone', k: 'triple', p: 0.9, crown: 'corbel', piers: true },
 };
 
 /** puts the description over the row kit's guess: the storeys above the shop, bays, crown and colors; the shop storey, its doors and bays stay */
 export function describe(spec: BuildingSpec, id: number): boolean {
-  const D = DESCRIBED[id]; if (!D) return false;
+  const D = DESCRIBED[id]; if (!D || (D.h && Math.abs(D.h - spec.roofH) > 1.2)) return false;
   const [WALL, wallTint] = WALLS[D.wall], shop = spec.floors[0], tint: NonNullable<BuildingSpec['tint']> = { ...spec.tint }, stone = 0.95 * (D.stone ?? 1);
   delete tint.brick; delete tint.brick_soot; delete tint.terracotta_buff; delete tint.limestone_smooth; delete tint.brownstone;
   // a set carries one tint a building: the wall's own first, then those of single storeys where they don't fight it
@@ -145,7 +238,7 @@ export function describe(spec: BuildingSpec, id: number): boolean {
   spec.faces.forEach((f, i) => { f.bay = bay; if (f.shopBay === undefined && !f.shopEdges) f.shopBay = 3.7; if (D.fe && i === 0) f.fireEscape = { bays: D.fe, fromFloor: 1 }; else delete f.fireEscape; });
   const rest = spec.roofH - shop.h - spec.cornice.h, w0 = Array.from({ length: D.up }, (_, i) => (D.up > 6 ? 1 : 1.1 - (0.18 * i) / Math.max(1, D.up - 1))), sum = w0.reduce((a, b) => a + b, 0);
   spec.floors = [shop, ...w0.map((q, i): FloorSpec => {
-    const h = +((rest * q) / sum).toFixed(3), s: Storeys = { ...D, ...(D.at?.[i + 1] ?? D.at?.[i - D.up]) }, kind = s.k ?? 'single', b = least, narrow = kind === 'single' || kind === 'arched' ? 1.35 : 0.6;
+    const h = +((rest * q) / sum).toFixed(3), s: Storeys = { ...D, ...(D.at?.[i + 1] ?? D.at?.[i - D.up]) }, b = least, kind = s.k === 'triple' && b < 2.6 ? 'single' : s.k ?? 'single', /* (three sashes in a narrow bay would be slits) */ narrow = kind === 'single' || kind === 'arched' ? 1.35 : 0.6;
     const p = Math.min(s.p ?? Math.max(narrow, b - 1.1), b - 0.9), open = b - p, [mat] = WALLS[s.wall ?? D.wall], w = kind === 'triple' ? (open - 0.24) / 3 : kind === 'paired' ? (open - 0.42) / 2 : open;
     const sill = Math.min(s.sill ?? (kind === 'triple' ? 0.8 : 0.72), h * 0.4), head = Math.max(sill + 0.8, h - Math.min(s.head ?? (kind === 'arched' ? 0.45 : kind === 'triple' ? 0.55 : 0.7), h * 0.35));
     return { kind, h, mat, trim: mat === 'paint' ? 'paint' : 'stone', w: +w.toFixed(3), sill: +sill.toFixed(3), head: +head.toFixed(3), surround: kind !== 'triple' && mat !== 'paint', courseAbove: s.belt };

@@ -9,7 +9,7 @@
 import type { BuildingSpec, FacadeTools, FloorSpec } from '../facade';
 import type { Kit, MatKey } from '../kit';
 import { letters } from '../props';
-import { corniceJoint, shadowOf, withFar } from './roofs';
+import { corniceMitre, shadowOf, withFar } from './roofs';
 import { drawSign, line } from './signs';
 
 type P2 = [number, number]; type V3 = [number, number, number]; type Lod = 0 | 1 | 2;
@@ -20,7 +20,7 @@ const SEAT: P2[] = [A, B, C, D];
 const LIME: MatKey = 'limestone_smooth', H = 4.56, SHOP_H = 4.36; // the walls' zero is the sidewalk, 20 cm over interiors' (its mean ground)
 /** the lobby door's middle and half width, metres from A (interiors' index: x = -282.14, 1.6 m) */
 export const DOOR = 15.12;
-const TINT: BuildingSpec['tint'] = { brick: [0.78, 0.55, 0.54], limestone: [0.82, 0.77, 0.68], limestone_smooth: [0.86, 0.81, 0.72], stone: [0.95, 1.02, 1.12], terracotta_buff: [0.74, 0.68, 0.6], shopfront: [0.62, 0.5, 0.5], paint: [0.045, 0.1, 0.085], acunit: [0.62, 0.6, 0.56] };
+const TINT: BuildingSpec['tint'] = { brick: [0.76, 0.5, 0.56], limestone: [0.82, 0.77, 0.68], limestone_smooth: [0.86, 0.81, 0.72], stone: [0.95, 1.02, 1.12], terracotta_buff: [0.74, 0.68, 0.6], shopfront: [0.62, 0.5, 0.5], paint: [0.06, 0.135, 0.115], acunit: [0.62, 0.6, 0.56] };
 
 const G = { h: H, sill: 1.37, head: 3.83 };
 const floors: FloorSpec[] = [
@@ -113,7 +113,10 @@ function corwinSigns(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
   { const W31 = Array.from({ length: 11 }, (_, i) => 1.97 + 2.45 * (i + 0.5)); k.f = t.frameFor(A, B, oy).fr; ornaments(k, lod, W31, [], [3.195 + 2.45 * 1.5 - 1.225, ...[4, 6, 8].map((i) => 1.97 + 2.45 * i), 28.92 - 2.45], 1.97 + 2.45 * 10);
     k.f = t.frameFor(C, E, oy).fr; ornaments(k, lod, [2.79], [], [0.62], SPLIT - 0.32);
     const P = [0, 1, 2].map((i) => 0.05 + 5.55 * (i + 0.5)); k.f = t.frameFor(E, D, oy).fr; ornaments(k, lod, P.flatMap((c) => [c - 0.8225, c + 0.8225]), P, [0.05, 5.6, 11.15, 16.3], null); k.f = fr; }
-  for (const p of [B, C]) corniceJoint(k, oy, p, SHOP_H + 10 * H, 1.9, 1.35);
+  // the cornice turns its corners in sharp mitres, on a row of block brackets a meter apart whose ends catch the light
+  const GREEN = TINT!.paint!, yC = SHOP_H + 10 * H, yb = yC + 1.9 * 0.62; corniceMitre(k, oy, [A, B, C], yC, 1.9, 1.35, GREEN); corniceMitre(k, oy, [B, C, D], yC, 1.9, 1.35, GREEN);
+  if (lod < 2) for (const [a, b] of [[A, B], [B, C], [C, D]] as [P2, P2][]) { const q = t.frameFor(a, b, oy), n = Math.max(3, Math.round(q.L / 1.05)); k.f = q.fr; k.resetState();
+    for (let i = 0; i < n; i++) { const s = ((i + 0.5) * q.L) / n; k.col = GREEN; k.box('paint', s - 0.19, s + 0.19, yb - 0.42, yb, 0.07, 1.0, ['back', 'top', 'front'], 0.75, 0.55); k.col = GREEN.map((v) => v * 1.9) as V3; k.wall('paint', s - 0.19, s + 0.19, yb - 0.42, yb, 1.0); } k.col = null; }
   k.f = fr; k.resetState();
   // ---- the vertical sign: a sheet-steel box on brackets, red neon tubes over painted letters, both faces
   const { s: S, y0, y1, in: di, out: dq } = SIGN, w = dq - di, th = 0.17, n = WORD.length, pitch = (y1 - y0 - 0.9) / n, lh = pitch * 0.72;

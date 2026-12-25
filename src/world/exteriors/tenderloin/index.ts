@@ -75,7 +75,7 @@ const STYLE: Record<number, SetbackStyle> = { 5163: { manner: 3, wall: 'terracot
 const STACKED = new Set(TENDERLOIN_SETBACKS.flatMap((q) => q.parts));
 for (const d of TENDERLOIN_SETBACKS) {
   const own = TENDERLOIN_FRONTS.filter((q) => d.parts.includes(q.id)), front: RowFront = { ...own.find((q) => q.id === d.id)!, faces: own.flatMap((q) => q.faces) }, { specs } = setbackSpecs(d, front, STYLE[d.id]);
-  for (const p of specs) { AREA_BUILDINGS[p.id] = p; entrances(p); } AREA_GROUPS[`t_sb${d.id}`] = specs.map((p) => p.id);
+  for (const p of specs) { AREA_BUILDINGS[p.id] = p; entrances(p); if (d.id === 5155) p.tint = { ...p.tint, brick: [1.1, 1.28, 1.22] }; /* tan brick: seen behind 1261 Broadway in its 2026 photograph */ } AREA_GROUPS[`t_sb${d.id}`] = specs.map((p) => p.id);
 }
 /** houses that touch no street: only their bare side walls show, over the roofs in front of them */
 const INNER = [4043];
