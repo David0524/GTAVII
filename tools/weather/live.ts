@@ -1,4 +1,4 @@
-/** One page, one view, several settings: npx tsx tools/weather/live.ts <dist> <out> <date@time> "<cam>" <tier> "<extra params>" name="js" name="js" …   each js runs on top of those before it */
+/** One page, one view, several settings: (&at=x,z in the extra parameters puts the player there: near Madison Square the opening scene takes the camera) npx tsx tools/weather/live.ts <dist> <out> <date@time> "<cam>" <tier> "<extra params>" name="js" name="js" …   each js runs on top of those before it */
 import { chromium } from 'playwright'; import fs from 'node:fs'; import { serve } from './serve';
 const [dist, out, at, cam, tier, extra, ...sets] = process.argv.slice(2), { base, close } = await serve(dist); fs.mkdirSync(out, { recursive: true });
 const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 192, height: 108 } }); p.setDefaultTimeout(600_000);
