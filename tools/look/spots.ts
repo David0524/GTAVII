@@ -43,7 +43,7 @@ export const SPOTS: Record<string, Spot> = {
   bar_night: { label: 'a bar, W 23rd St, night', at: [-68.4, 1.65, -48.5], to: [-66.6, 1.1, -60], time: '22:30', weather: 'clear', room: 'bar' },
   herald_noon: { label: 'W 28th St near Sixth, outside the baked block', at: [-250, 1.65, -436.4], to: [-310, 4, -427], time: '13:00', weather: 'clear' },
 };
-/** Extra noon views for settling the light levels (not part of the 24): sunlit and shaded asphalt and sidewalk in one picture. --only names them. */
+/** Extra noon views for settling the light levels (not part of the 24): sunlit and shaded asphalt and sidewalk in one picture. --only names them (--only=none with --live: no pictures but the jobs'). */
 const NOON = { time: '13:00', weather: 'clear' as const };
 Object.assign(SPOTS, {
   cal_fifth: { label: 'Fifth Ave, looking south', at: [-29, 1.65, -100], to: [-20, 1, -60], ...NOON },
@@ -71,6 +71,8 @@ Object.assign(SPOTS, {
   // two leads side by side: deep and light skin in one light
   skin_shade: { label: 'Delphine and Nick in open shade', at: [-60.2, 1.62, -19.6], to: [-61.9, 1.45, -19.1], ...NOON, people: [{ arch: 'commuter', hero: 'char.delphine_moore', seed: 1, at: [-61.75, -19.5], yaw: -8 }, { arch: 'commuter', hero: 'char.nick_varelas', seed: 1, at: [-61.55, -18.85], yaw: 8 }] },
   skin_sun: { label: 'Delphine and Nick in the sun', at: [-60.2, 1.62, -42.6], to: [-61.9, 1.45, -42.1], ...NOON, people: [{ arch: 'commuter', hero: 'char.delphine_moore', seed: 1, at: [-61.75, -42.5], yaw: -8 }, { arch: 'commuter', hero: 'char.nick_varelas', seed: 1, at: [-61.55, -41.85], yaw: 8 }] },
+  oc_shops: { label: 'shop fronts under full cloud, 9:30', at: [-90, 1.65, -42], to: [-104, 1.6, -45.6], time: '09:30', weather: 'overcast' },
+  oc_street: { label: 'W 23rd under full cloud, 9:30', at: [-29, 1.65, -42], to: [-75, 2, -41], time: '09:30', weather: 'overcast' },
   // views for the best frames of a build: nothing placed by this script, only what the game itself shows
   best_golden: { label: 'W 23rd St into the low sun', at: [-29, 1.65, -42.4], to: [-75, 3.4, -33], time: '19:15', weather: 'clear' },
   best_flatiron: { label: 'the Flatiron from the square, morning', at: [6, 1.65, -84], to: [6, 13, -2], time: '10:00', weather: 'clear' },
@@ -80,13 +82,13 @@ Object.assign(SPOTS, {
   best_dusk: { label: 'Fifth and 23rd at dusk, wet', at: [28, 1.65, -60], to: [6, 13, 0], time: '20:45', weather: 'rain' },
   best_shops_night: { label: 'neon on W 23rd St', at: [-88, 1.65, -41.8], to: [-108, 2.6, -45], time: '22:00', weather: 'clear' },
 });
-const EXTRA = new Set(['cal_fifth', 'cal_broadway', 'cal_w31', 'dusk_fifth', 'dusk_23rd', 'skin_shade', 'skin_sun', ...Object.keys(SPOTS).filter((n) => /^(best|eve|dust)_/.test(n))]);
+const EXTRA = new Set(['cal_fifth', 'cal_broadway', 'cal_w31', 'dusk_fifth', 'dusk_23rd', 'skin_shade', 'skin_sun', ...Object.keys(SPOTS).filter((n) => /^(best|eve|dust|oc)_/.test(n))]);
 const opt = Object.fromEntries(process.argv.slice(2).map((a) => { const m = /^--([^=]+)=?([\s\S]*)$/.exec(a)!; return [m[1], m[2] || '1']; }));
 const DIST = path.resolve(opt.dist), OUT = path.resolve(opt.out), TIER = opt.tier ?? 'high', GPU = !!opt.gpu; let [W, H] = (opt.size ?? '1280x720').split('x').map(Number);
 const [pk, pn] = (opt.part ?? '1/1').split('/').map(Number);
 // spots of one hour and weather together: the sky and the light change least often
 const stateOf = (n: string) => `${SPOTS[n].time} ${SPOTS[n].weather}`;
-const byState = new Map<string, string[]>(); for (const n of opt.only ? opt.only.split(',') : Object.keys(SPOTS).filter((n) => !EXTRA.has(n))) { if (!SPOTS[n]) throw new Error(`no spot ${n}`); const k = stateOf(n); byState.set(k, [...(byState.get(k) ?? []), n]); }
+const byState = new Map<string, string[]>(); for (const n of opt.only ? opt.only.split(',') : Object.keys(SPOTS).filter((n) => !EXTRA.has(n))) { if (n === 'none') continue; if (!SPOTS[n]) throw new Error(`no spot ${n}`); const k = stateOf(n); byState.set(k, [...(byState.get(k) ?? []), n]); }
 const load = Array.from({ length: pn }, () => [] as string[]); for (const g of [...byState.values()].sort((a, b) => b.length - a.length)) load.reduce((a, b) => (b.length < a.length ? b : a)).push(...g);
 const names = load[pk - 1];
 fs.mkdirSync(OUT, { recursive: true });
@@ -175,7 +177,7 @@ const snap = async (n: string, tags: Record<string, string>) => {
   await page.setViewportSize(SMALL);
 };
 try {
-  const s = SPOTS[names[0]], q = new URLSearchParams({ quality: TIER, look: 'hdr', gi: '1', clouds: 'clear' /* a cloud's shadow drifts with real time */, fresh: '1', title: '0', hud: '0', minimap: '0', sound: '0', seed: '1974', autoq: '0', adaptive: '0', warm: '0', timescale: '0', time: s.time, weather: s.weather, cam: `${s.at[0]},2,${s.at[2]},0,0`, ...(GPU ? {} : { webgl: '1' }), ...(TIER === 'ultra' && !GPU ? { ultrapost: '1' } : {}), ...Object.fromEntries(new URLSearchParams(opt.q ?? '')) });
+  const s = SPOTS[names[0] ?? 'street_noon'], q = new URLSearchParams({ quality: TIER, look: 'hdr', gi: '1', clouds: 'clear' /* a cloud's shadow drifts with real time */, fresh: '1', title: '0', hud: '0', minimap: '0', sound: '0', seed: '1974', autoq: '0', adaptive: '0', warm: '0', timescale: '0', time: s.time, weather: s.weather, cam: `${s.at[0]},2,${s.at[2]},0,0`, ...(GPU ? {} : { webgl: '1' }), ...(TIER === 'ultra' && !GPU ? { ultrapost: '1' } : {}), ...Object.fromEntries(new URLSearchParams(opt.q ?? '')) });
   await page.goto(`http://localhost:${(srv.address() as { port: number }).port}/?${q}`);
   await page.waitForFunction('window.__T74 && window.__T74.drawnFrames > 0');
   await page.addStyleTag({ content: 'body *{visibility:hidden!important}canvas[data-shot]{visibility:visible!important}' });

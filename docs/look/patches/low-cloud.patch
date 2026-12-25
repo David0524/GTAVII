@@ -1,0 +1,169 @@
+diff --git a/src/characters/Character.ts b/src/characters/Character.ts
+index e82c01155..de70bdf91 100644
+--- a/src/characters/Character.ts
++++ b/src/characters/Character.ts
+@@ -5,6 +5,7 @@
+  * call setLocomotion() with the controller's velocity; the character turns to `heading`.
+  */
+ import { ROOM_PEOPLE, roomLit } from './render/roomPeople';
++import { footShade } from './footShade';
+ import { dutyBelt } from './build/dutyBelt';
+ import { shellCardsSteps } from './build/shellCards';
+ import { stageTag, tag } from './slice';
+@@ -176,6 +177,7 @@ export class Character {
+   readonly stats = { tris: 0, hairTris: 0, draws: 0, buildMs: 0 };
+ 
+   constructor(model: BodyModel, lib: AnimLibrary, desc: CharacterDesc, opts: { lod: number; build?: CharacterBuild; outfitCtx?: Partial<OutfitContext>; heat?: number; prebuilt?: Assembled; appearance?: Appearance; outfit?: Outfit; prebuiltHead?: { joints: Float32Array; neck: NeckData }; /** factory.spawnAsync: build later, in stages (buildAsync) */ deferBuild?: boolean }) {
++    footShade.add(this);
+     this.model = model; this.lib = lib; this.desc = desc; this.lod = opts.lod;
+     void this.lib;
+     // the library head this character draws: held while it lives (an evicted head's maps go when nobody holds it); one the
+@@ -1255,8 +1257,11 @@ export class Character {
+   /** World position of a joint (props, cameras, audio). */
+   jointWorld(name: string, out = new THREE.Vector3()) { return worldPos(this.bones[JI[name]], out); }
+ 
++  /** how much of a standing person's shade falls at the feet (footShade.ts): none seated, lying or in the air */
++  standing() { return this.seat || this.ride || !this.loco.grounded || !this.bones ? 0 : THREE.MathUtils.smoothstep(this.bones[JI.pelvis].position.y, 0.5, 0.85); }
++
+   dispose() {
+-    this.disposed = true;
++    this.disposed = true; footShade.remove(this);
+     for (const d of this.dropped) d.end(); this.dropped.length = 0;
+     if (this.kitHeld) { releaseKit(this.kitHeld); this.kitHeld = null; }
+     if (this.headHeld) { releaseHead(this.headHeld); this.headHeld = null; }
+diff --git a/src/characters/crowd/CrowdRenderer.ts b/src/characters/crowd/CrowdRenderer.ts
+index 3e8357379..98b77e5b5 100644
+--- a/src/characters/crowd/CrowdRenderer.ts
++++ b/src/characters/crowd/CrowdRenderer.ts
+@@ -11,6 +11,7 @@
+  * the same face + outfit + colour combination never appears twice. Walk cycles are played at
+  * speed / bakedSpeed of the nearest baked stride, so feet don't slide at crowd speeds.
+  */
++import { footShade } from '../footShade';
+ import { roomLitCrowd } from '../render/roomPeople';
+ import * as THREE from 'three/webgpu';
+ import type { BodyModel } from '../body/BodyModel';
+@@ -912,6 +913,7 @@ export class CrowdRenderer {
+       else if (st.near) { st.near.dispose(); st.near = null; st.headId = null; st.head = null; st.upgrading = false; }
+       st.pending = st.pending && isNear;
+       if (!visible || d > this.q.farR) { culled++; continue; }
++      if (d < 60 && !/^down|dead|get_?up|sit/i.test(a.state) && a.pose !== 'lie' && a.pose !== 'sit') footShade.push(a.x, a.y, a.z);
+       // --- instanced: pick a baked clip from state and speed ---
+       const ci = this.pickClip(T, a, st);
+       const c = T.clips[ci];
+diff --git a/src/characters/footShade.ts b/src/characters/footShade.ts
+new file mode 100644
+index 000000000..38288e9c4
+--- /dev/null
++++ b/src/characters/footShade.ts
+@@ -0,0 +1,57 @@
++import * as THREE from 'three/webgpu';
++import { attribute, uniform, uv, vec4 } from 'three/tsl';
++import { shadeInHaze } from '../render/additive';
++import { onGround } from '../vehicles/groundQuad';
++import { groundPlane } from '../vehicles/lighting';
++
++/**
++ * The shade a standing person takes from the ground at their feet (less sky reaches it), for tiers without an ambient
++ * occlusion pass: without it people hang in the air under cloud and in open shade. One draw for everybody: a soft
++ * dark patch each, a third of the light at the shoes and gone at 0.7 m. `?footshade=0` off, `=1` on every tier.
++ */
++const SIZE = 1.5, CAP = 160, FAR = 60;
++export interface Standing { object: THREE.Object3D; standing(): number }
++const people = new Set<Standing>(), M: number[] = [];
++const wanted = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('footshade'); } catch { return null; } })();
++const strength = uniform(1), p = new THREE.Vector3();
++let mesh: THREE.InstancedMesh | null = null, amount: THREE.InstancedBufferAttribute, n = 0, on = false;
++
++export const footShade = {
++  strength, get count() { return mesh?.count ?? 0; },
++  /** `ao`: this tier has an ambient occlusion pass of its own */
++  init(parent: THREE.Object3D, ao: boolean) {
++    on = wanted === '1' || (wanted !== '0' && !ao); if (!on || mesh) return;
++    /* eslint-disable @typescript-eslint/no-explicit-any */
++    const m = shadeInHaze(new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, fog: false }));
++    const d2: any = ((uv() as any).sub(0.5) as any).mul(SIZE).dot((uv() as any).sub(0.5).mul(SIZE));
++    m.colorNode = vec4(0, 0, 0, d2.div(-0.055).exp().mul(0.3).add(d2.div(-0.16).exp().mul(0.14)).mul(attribute('footAmount', 'float') as any).mul(strength)) as any;
++    onGround(m); m.name = 'foot-shade';
++    const g = groundPlane(SIZE, SIZE); amount = new THREE.InstancedBufferAttribute(new Float32Array(CAP), 1); amount.setUsage(THREE.DynamicDrawUsage); g.setAttribute('footAmount', amount);
++    mesh = new THREE.InstancedMesh(g, m, CAP); mesh.name = 'foot-shade'; mesh.frustumCulled = false; mesh.castShadow = false; mesh.renderOrder = -1.02; mesh.count = 1; (mesh.instanceMatrix.array as Float32Array).fill(0, 0, 16);
++    parent.add(mesh);
++  },
++  add(c: Standing) { people.add(c); }, remove(c: Standing) { people.delete(c); },
++  /** a crowd person drawn as an instance this frame */
++  push(x: number, y: number, z: number, a = 1) { if (on) M.push(x, y, z, a); },
++  /** before the frame is drawn: `eye` is the camera */
++  flush(eye: THREE.Vector3) {
++    if (!mesh) return;
++    n = 0; const A = mesh.instanceMatrix.array as Float32Array;
++    const put = (x: number, y: number, z: number, a: number) => {
++      const f = a * Math.min(1, Math.max(0, (FAR - Math.hypot(x - eye.x, z - eye.z)) / 15)); if (f <= 0.02 || n >= CAP) return;
++      const o = n * 16; A.fill(0, o, o + 16); A[o] = A[o + 5] = A[o + 10] = A[o + 15] = 1; A[o + 12] = x; A[o + 13] = y; A[o + 14] = z;
++      amount.setX(n++, f);
++    };
++    for (const c of people) {
++      let o: THREE.Object3D | null = c.object, top = o; while (o && o.visible) { top = o; o = o.parent; }
++      if (o || !(top as THREE.Scene).isScene) continue;
++      const a = c.standing(); if (a > 0) { c.object.getWorldPosition(p); put(p.x, p.y, p.z, a); }
++    }
++    for (let i = 0; i < M.length; i += 4) put(M[i], M[i + 1], M[i + 2], M[i + 3]);
++    M.length = 0;
++    if (!n) { A.fill(0, 0, 16); n = 1; } // (one empty patch: its program is built with the first frame, not when the first person comes)
++    mesh.count = n;
++    const I = mesh.instanceMatrix; I.clearUpdateRanges(); I.addUpdateRange(0, n * 16); I.needsUpdate = true;
++    amount.clearUpdateRanges(); amount.addUpdateRange(0, n); amount.needsUpdate = true;
++  },
++};
+diff --git a/src/main.ts b/src/main.ts
+index 0d13430f2..5099d4892 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -1,3 +1,4 @@
++import { footShade } from './characters/footShade';
+ import { RoomPeople, ROOM_PEOPLE } from './characters/render/roomPeople';
+ import { personLight } from './interiors/runtime/peopleLight';
+ let roomPeople: RoomPeople | null = null;
+@@ -550,6 +551,7 @@ async function main() {
+       probe.object.removeFromParent(); probe.dispose(); (disposeWarm as (() => void) | null)?.();
+       spawnLeadBody();
+       if (crowd) scene.add(crowd.object);
++      footShade.init(scene, quality.ao);
+       loadReport.mark('characters');
+     });
+   }).catch((e) => { charactersFailed(); loadReport.mark('characters-failed'); console.warn('characters', e); });
+@@ -1260,7 +1262,7 @@ async function main() {
+   const clock = new THREE.Timer();
+   let hudT = 0, frameCount = 0, drawnFrames = 0, syncT = 0, titleReady = false, titleWarmT0 = 0, titleWarmFrame = 0, titleViewDrawn = false, heldFrames = 0, heldW = 0, heldH = 0;
+   const uiRef: { ui?: Awaited<ReturnType<typeof bootUi>> } = {};
+-  const debug = {
++  const debug = { footShade,
+     frameState: frameState.stats, builds, kept, power, fineTextures: fineStats, nearStreet, backend, quality: quality.name, get tier() { return { name: quality.name, why: tier.why, facts, bench: { ...tierBench, samples: tierBench.samples.length }, rung: autoq ? autoq.levels[autoq.level].name : null, passes: gpuPasses?.text() ?? null }; }, seed: runSeed, setLook, get standInSeen() { return standInSeen; }, castReady, postfx, registerWarmup, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, input, RAPIER, sim, get missions() { return missions; }, get shops() { return { doors: doorsOfShops(), spot: shopSpot }; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get host() { return host; }, get orbit() { return orbit; }, get frameGuard() { return guard; }, get contextLost() { return contextLost; }, get randomEvents() { return randomEvents; }, get rest() { return { spot: restSpot, atHome: restAtHome, busy: restBusy, prompt: elevPrompt }; }, worldClock, loadTexture: (base: string, q: 'low' | 'medium' | 'high' | 'ultra' = quality.name as never) => loadTexture(renderer, base, { quality: q }), get uiEvents() { return uiEvents; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, get combatants() { return combatants; }, get gunFx() { return gunFx; }, get carLights() { return carLights; }, get groundItems() { return groundItems; }, storefronts, lampUniforms, lampSpots, shadowWarm, links, nodeBuilds, shadowDepthOnly: shadowDepthOnlyStats, parkedModelW: (vc: string, v: number) => parkedModelW?.(vc, v), windowsNear: (x: number, z: number, r: number) => world.windowsNear(x, z, r), get cutHold() { return cutHold; }, get fly() { return fly; }, get crowd() { return crowd; }, atmosphere, vbGuard, prof, get autoq() { return autoq; }, director, THREE, get saves() { return saves; },
+     /** staging for picture boards (tools/gi/board.ts): the character factory and parked cars */
+     get chars() { return chars; }, createStaticCar, surfaceAt,
+@@ -2540,6 +2542,7 @@ async function main() {
+         const hide = lensClose && mode === 'onfoot' && uiRef.ui?.state === 'play' && body.object.visible; if (hide) body.object.visible = false;
+         // nor anybody of the street who stands in the lens (a passer-by's hair filled M1's walk up Broadway)
+         const inLens: THREE.Object3D[] = []; if (mode === 'onfoot' && uiRef.ui?.state === 'play' && crowd) for (const c of crowd.object.children) if (c.visible && c.name.startsWith('character:') && Math.abs(c.position.y + 1 - camera.position.y) < 1.3 && Math.hypot(c.position.x - camera.position.x, c.position.z - camera.position.z) < 0.8) { c.visible = false; inLens.push(c); }
++        footShade.flush(camera.position);
+         if (postfx && !benchFlags.noPost) postfx.render(); else renderer.render(scene, camera); if (hide) body.object.visible = true; for (const c of inLens) c.visible = true;
+       };
+       leadRoot = body.object;
+diff --git a/src/world/exteriors/nodes.ts b/src/world/exteriors/nodes.ts
+index a2750ddd6..e20337274 100644
+--- a/src/world/exteriors/nodes.ts
++++ b/src/world/exteriors/nodes.ts
+@@ -132,12 +132,12 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null,
+     // by day the plate glass mostly mirrors the street (the facades across, the pavement): a shop seen from outside in
+     // daylight is a dim room behind a reflection, not a lit white box. Night: only the Fresnel sky.
+     const day: N = float(1).sub(ctx.lightsOn);
+-    const M = !ctx.simpleGlass && urlFlag('glasstrace') !== '0' ? mirror(uv().y.add(0.55), floor(fract(vc.r.mul(2)).mul(500)).mul(2).add(step(0, uv().x))) : null, reflD: N = M ? M.rgb : vec3(0.09, 0.09, 0.095);
++    const M = !ctx.simpleGlass && urlFlag('glasstrace') !== '0' ? mirror(uv().y.add(0.55), floor(fract(vc.r.mul(2)).mul(500)).mul(2).add(step(0, uv().x))) : null, reflD: N = M ? M.rgb : vec3(0.09, 0.09, 0.095).mul(dayLevel); // (Low's gray too: unscaled it was white fog in every shop window under cloud)
+     // a grimy film: vertical run-down streaks and broad blotches
+     const along2: N = positionWorld.x.add(positionWorld.z);
+     const dirt: N = sin(along2.mul(23).add(sin(along2.mul(7.3)).mul(3))).mul(0.5).add(0.5).mul(0.03).add(sin(along2.mul(2.1).add(positionWorld.y.mul(1.7))).mul(0.02)).add(0.04);
+     // day: the street dominates and the room shows where the reflection is dark; night: the lit room, a faint sheen
+-    const near: N = mix(sky, reflD.add(vec3(0.1, 0.095, 0.09).mul(dirt)), day);
++    const near: N = mix(sky, reflD.add(vec3(0.1, 0.095, 0.09).mul(dirt).mul(dayLevel)), day);
+     room.emissiveNode = mix(near, room.emissiveNode, far);
+     room.opacityNode = mix(clamp(dirt.add(M ? M.amount : F.mul(0.85).add(mix(float(0.03), float(0.2), day))), 0, 1), float(1), far);
+     return room;
