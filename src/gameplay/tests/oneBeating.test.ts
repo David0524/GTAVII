@@ -40,3 +40,9 @@ test('somebody who swings at him first may be hit back', () => {
   r.g.beginCombatObjective({ id: 'o1', mode: 'melee', targets: [{ archetype: 'npc.carrier_muscle', count: 1 }] }, [0, 0, 3], 0); const a = [...r.g.ai.agents.values()][0]; (r.g as unknown as { combatObj: unknown }).combatObj = null;
   M.emit('windup', { id: a.id, kind: 'light' }); M.emit('hit', { attacker: r.g.suspect()!.id, target: a.id, damage: 1, region: 'torso', kind: 'light', blocked: false, counter: false, push: [0, 1] }); assert.deepEqual(seen, []);
 });
+test('a razor puts Lonnie out and does not kill him, nor does he bleed to death after it (M8 o3b: a homicide on the radio, with his third act to come); a hired hand may die', () => {
+  for (const [target, lives] of [[{ character: 'char.lonnie_gage' }, true], [{ archetype: 'npc.carrier_muscle', count: 1 }, false]] as const) {
+    const r = rig(); r.g.beginCombatObjective({ id: 'o3b', mode: 'melee', targets: [target] } as never, [0, 0, 3], 0); const a = [...r.g.ai.agents.values()][0], cut = () => (r.g as unknown as { applyDamage(id: string, d: object): unknown }).applyDamage(a.id, { amount: 30, region: 'torso', type: 'melee', source: r.g.suspect()!.id, bleed: 2 });
+    for (let i = 0; i < 12; i++) cut(); r.step(130); assert.equal(a.alive, lives, a.id); if (lives) { assert.equal(a.knockedOut, true); assert.equal(r.g.combatObjectiveState()?.done, true); }
+  }
+});

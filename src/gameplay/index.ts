@@ -1996,7 +1996,7 @@ export class Gameplay {
   useRefusal(itemId: string): string | null {
     const d = this.reg.items.get(itemId); if (!d) return ''; if (d.kind === 'armor') return null; if (d.kind !== 'consumable' && d.kind !== 'misc') return '';
     if (d.stopsBleeding) { const h = this.player ? this.healthSys.state(this.player.id) : null; return h && h.hp >= h.maxHp - 0.5 && !h.bleeds.length ? 'You\'re not hurt.' : null; }
-    return d.heal || DRINK[itemId] || (d.kind === 'misc' ? d.price > 0 : true) && eaten(d.name) ? null : '';
+    return d.heal || DRINK[itemId] || (d.kind === 'misc' ? d.price > 0 : true) && eaten(d.name, d.food) ? null : '';
   }
   use(itemId: string) {
     if (!this.player) return false;
@@ -2004,7 +2004,7 @@ export class Gameplay {
     const lead = this.player.lead;
     if (def.kind === 'armor') { if (!this.inv.take(lead, itemId)) return false; this.healthSys.setArmor(this.player.id, def.armor ?? 0); this.inv.ensure(lead).armor = def.armor ?? 0; this.emit('notice', { kind: 'vest' }); return true; }
     if (!this.usable(itemId) || !this.inv.take(lead, itemId)) return false;
-    const ate = def.stopsBleeding || DRINK[itemId] ? null : eaten(def.name);
+    const ate = def.stopsBleeding || DRINK[itemId] ? null : eaten(def.name, def.food);
     if (ate) { const li = this.inv.ensure(lead); if (ate.intox) li.intox = Math.min(1, li.intox + ate.intox); if (ate.stamina) li.stamina.value = Math.max(0, Math.min(li.stamina.max, li.stamina.value + ate.stamina)); if (def.heal || ate.heal) this.healthSys.treat(this.player.id, { heal: def.heal ?? ate.heal ?? 0, stopBleeding: false, wearRelief: 0 }); this.emit('notice', { kind: ate.intox ? 'drink' : 'ate', how: ate.how, item: itemId, intox: li.intox }); return true; }
     if (DRINK[itemId]) { const li = this.inv.ensure(lead); li.intox = Math.min(1, li.intox + DRINK[itemId]); this.emit('notice', { kind: 'drink', intox: li.intox }); return true; }
     this.healthSys.treat(this.player.id, { heal: def.heal ?? 0, stopBleeding: !!def.stopsBleeding, wearRelief: def.stopsBleeding ? (itemId === 'item.blue_plate' ? 0.5 : 0.3) : 0 });
@@ -2902,8 +2902,12 @@ export class Gameplay {
     // wounded, instead of dead; never a head shot, never a hit big enough to kill twice over, never twice
     const canDown = !!agent && agent.alive && !agent.wounded && agent.faction !== 'police' && d.type === 'bullet' && d.region !== 'head'
       && d.amount < before.maxHp * 0.9 && this.rng.chance(Gameplay.DOWNED.chance);
-    const res = this.healthSys.damage(id, { ...d, region: d.region as Region | undefined, ...(canDown ? { downAt: Gameplay.DOWNED.hp } : d.fists && agent?.alive ? { downAt: Gameplay.DOWNED.hp } : {}) });
-    if (res.downed && agent) { if (d.fists) { this.ai.knockOut(agent.id); this.emit('notice', { kind: 'knockedOut', id: agent.id }); } else this.putDown(agent); }
+    // somebody of the story in a fight (Lonnie, Brannock) has scenes to come, and content fails the job if he dies: a blade or a blow puts him out, alive, and he does
+    // not bleed to death on the sidewalk while the job goes on (M8: a homicide on the radio, and it was Lonnie). A bullet in the head is the player's own doing
+    const named = !!agent && agent.alive && id.startsWith('char.');
+    const res = this.healthSys.damage(id, { ...d, region: d.region as Region | undefined, ...(named ? { bleed: 0 } : {}), ...(canDown || named || (d.fists && agent?.alive) ? { downAt: Gameplay.DOWNED.hp } : {}) });
+    if (named) { const h = this.healthSys.state(id); if (h) h.bleeds = []; }
+    if (res.downed && agent) { if (d.fists || named) { this.ai.knockOut(agent.id); this.emit('notice', { kind: 'knockedOut', id: agent.id }); } else this.putDown(agent); }
     const src = d.source ? this.actors.get(d.source) : null;
     const sp = src?.pos();
     this.ai.onDamaged(id, res.dealt, before.maxHp, sp ? [sp[0], sp[2]] : null, d.source ?? null);
@@ -3431,7 +3435,7 @@ export class Gameplay {
         this.onVehicleImpact({ vehicleId: v.id, ped: q.id, speed: this.pc.speed, driver: pl.id });
     }
   }
-  private onSimCollision(e: { a?: string; b?: string; speed?: number; ped?: string; x?: number; z?: number; vehicle?: string | number; actor?: string | number }) {
+  private onSimCollision(e: { a?: string; b?: string; speed?: number; /** the car's own */ own?: number; ped?: string; x?: number; z?: number; vehicle?: string | number; actor?: string | number }) {
     if (e.ped && this.childPeds.has(`${e.ped}`)) return;
     if (e.ped && e.speed) { this.onVehicleImpact({ ped: `${e.ped}`, speed: e.speed, vehicleId: e.vehicle !== undefined ? `${e.vehicle}` : undefined }); return; }
     // sim traffic.ts: a traffic car against an external actor {vehicle, actor, speed}; the engine names both the
@@ -3441,7 +3445,8 @@ export class Gameplay {
     const pl = this.player;
     if (e.actor === undefined || !pl || `${e.actor}` !== pl.id || !e.speed || e.speed <= 1) return;
     const vid = e.vehicle !== undefined ? `sim:${e.vehicle}` : undefined;
-    if (!this.pc.vehicle) this.onVehicleImpact({ ped: pl.id, speed: e.speed, vehicleId: vid });
+    // on foot only the car's own speed hurts: who runs into one that stands has walked into a door, and was not run over (M10: 13 to 18 of health at every crossing he ran across, 68 in the brawl)
+    if (!this.pc.vehicle) { const speed = Math.min(e.speed, e.own ?? e.speed); if (speed > 1) this.onVehicleImpact({ ped: pl.id, speed, vehicleId: vid }); }
     else if (this.time - this.lastCarImpactAt > 0.3) { this.onVehicleImpact({ occupant: pl.id, dv: e.speed * 0.5, vehicleId: this.pc.vehicle.id }); this.emit('notice', { kind: 'trafficCrash', vehicle: vid, speed: e.speed }); }
   }
   /** The engine reports a fall from height (m) for any actor. */

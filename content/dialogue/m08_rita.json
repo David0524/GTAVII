@@ -42,7 +42,20 @@
       "id": "l6",
       "speaker": "char.delphine_moore",
       "emotion": "cold",
-      "text": "Film? Honey, I can't work a toaster."
+      "text": "Film? Honey, I can't work a toaster.",
+      "tell": true
+    },
+    {
+      "id": "l6b",
+      "speaker": "char.rita_haines",
+      "emotion": "low",
+      "text": "They took six of ours, sugar. For your picture. Night court. Fifteen dollars each, or sit."
+    },
+    {
+      "id": "l6c",
+      "speaker": "char.delphine_moore",
+      "emotion": "cold",
+      "text": "Ninety. The club pays. Count it out before I change my mind and go myself."
     },
     {
       "id": "l7",
@@ -54,7 +67,7 @@
       "id": "l8",
       "speaker": "char.rita_haines",
       "emotion": "warm",
-      "text": "The club passed a hat. Six hundred, for film. Don't stop at one picture."
+      "text": "The club passed a hat. Those six put in first. Six hundred, for film. Don't stop at one."
     }
   ]
 }

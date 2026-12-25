@@ -1,5 +1,5 @@
 {
-  "_note": "Built by narrative/tools/build_sign_packs.py; edit there. Every name is invented. W 27th to W 33rd. `storefront` goes over the window; `wallSign` is painted high on brick, first line largest. style: wall (fresh paint), ghost (faded, 1920s to 1940s), awning, neon. Exact building is the exteriors team's choice within `block` (avenues; streets for Broadway). Joke lines are small print.",
+  "_note": "Built by narrative/tools/build_sign_packs.py; edit there. Every name is invented. W 27th to W 33rd, and the tackle shop by the Chelsea Hotel on W 23rd (a tall upright neon sign). `storefront` goes over the window; `wallSign` is painted high on brick, first line largest. style: wall (fresh paint), ghost (faded, 1920s to 1940s), awning, neon. Exact building is the exteriors team's choice within `block` (avenues; streets for Broadway). Joke lines are small print.",
   "shops": [
     {
       "id": "shopsign.bloomquist_ribbon",
@@ -1088,6 +1088,20 @@
         "EAT, THEN CUT"
       ],
       "style": "awning"
+    },
+    {
+      "id": "shopsign.thrown_back_tackle",
+      "name": "Thrown Back Tackle",
+      "trade": "fishing tackle",
+      "street": "W 23rd St",
+      "block": "7th-8th",
+      "storefront": "THROWN BACK TACKLE · KNIVES",
+      "wallSign": [
+        "THROWN BACK",
+        "FISHING TACKLE · KNIVES",
+        "THE FISH ARE ELSEWHERE"
+      ],
+      "style": "neon"
     }
   ]
 }

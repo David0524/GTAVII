@@ -27,7 +27,7 @@ import type { MissionCar } from '../mission/MissionRuntime';
 export const parkedId = (x: number, z: number) => Math.round(x * 10) * 100003 + Math.round(z * 10);
 
 type Quality = 'low' | 'medium' | 'high' | 'ultra';
-export interface ParkedRef { id: number; vclass: string; variant: number; x: number; z: number; yaw: number }
+export interface ParkedRef { id: number; vclass: string; variant: number; x: number; y?: number; z: number; yaw: number }
 interface Owned { v: Vehicle; vclass: string; detachAudio?: () => void; /** left by this lead when the story went over to another: kept where it stands for him */ keptFor?: string }
 
 export interface DrivingDeps {
@@ -74,6 +74,9 @@ export function chaseEye(s: { top: number; half: number }, speed: number) {
   const roof = Math.max(1.6, s.top + 0.15), up = Math.max(2.3, roof + 0.6) + Math.min(0.8, speed * 0.02);
   return { roof, up, back: Math.max(6.2, s.half + 3.6) + Math.min(2.5, speed * 0.06), look: Math.max(1.1, s.top * 0.6) };
 }
+
+export interface SavedCar { model: string; vclass: string; x: number; z: number; paint?: number; owner: string | null; stolenBy?: string }
+const LEFT = 'left_by_him';
 
 export class Driving {
   /** the car being driven, or null on foot */
@@ -127,15 +130,15 @@ export class Driving {
   }
   /** Takeable cars within `r` (edge distance), nearest first, at most `n` (vehicles request 24). */
   private candidates(r: number, n: number): Cand[] {
-    const p = this.d.player.pos, out: { c: Cand; d: number }[] = [];
-    for (const o of this.cars) { if (this.isScene(o)) continue; const q = o.v.object.position, dd = Math.hypot(q.x - p.x, q.z - p.z) - 1; if (dd < r) out.push({ c: { kind: 'own', o }, d: dd }); }
+    const p = this.d.player.pos, out: { c: Cand; d: number }[] = [], here = (y: number | undefined) => !(Math.abs((y ?? p.y) - p.y) >= 2.5); // (down on Penn's platform the cars of Eighth Avenue were offered, through nine metres of ground: M23)
+    for (const o of this.cars) { if (this.isScene(o)) continue; const q = o.v.object.position, dd = Math.hypot(q.x - p.x, q.z - p.z) - 1; if (dd < r && here(q.y)) out.push({ c: { kind: 'own', o }, d: dd }); }
     for (const v of this.d.sim?.vehicles ?? []) {
       const dd = Math.hypot(v.x - p.x, v.z - p.z) - 1.2;
-      if (dd < r && v.speed < 6 && !TWO_WHEELS.has(v.vclass) && v.vclass !== 'police' && v.vclass !== 'bus') out.push({ c: { kind: 'traffic', id: v.id, vclass: v.vclass, variant: v.variant, x: v.x, z: v.z, yaw: v.yaw }, d: dd });
+      if (dd < r && here(v.y) && v.speed < 6 && !TWO_WHEELS.has(v.vclass) && v.vclass !== 'police' && v.vclass !== 'bus') out.push({ c: { kind: 'traffic', id: v.id, vclass: v.vclass, variant: v.variant, x: v.x, z: v.z, yaw: v.yaw }, d: dd });
     }
     for (const q of this.d.parked()) {
       if (this.takenParked.has(q.id) || TWO_WHEELS.has(q.vclass)) continue;
-      const dd = Math.hypot(q.x - p.x, q.z - p.z) - 1.2; if (dd < r) out.push({ c: { kind: 'parked', p: q }, d: dd });
+      const dd = Math.hypot(q.x - p.x, q.z - p.z) - 1.2; if (dd < r && here(q.y)) out.push({ c: { kind: 'parked', p: q }, d: dd });
     }
     return out.sort((a, b) => a.d - b.d).slice(0, n).map((x) => x.c);
   }
@@ -229,6 +232,18 @@ export class Driving {
   sceneCar(id: string, vclass: string, x: number, z: number, o: { model?: string; yaw?: number; paint?: number } = {}): string | null { const v = this.placeRole(SCENE + id, vclass, x, z, o.model, o.yaw); if (v && o.paint !== undefined) this.roleCars.get(SCENE + id)?.v.respray(o.paint); return v; }
   sceneCarGone(id: string) { if (this.riding(id)) this.getOut(); this.releaseRole(SCENE + id); }
   private isScene(o: Owned) { return !!this.roleOf.get(o)?.startsWith(SCENE); }
+  /**
+   * For a save: the car he is driving, or has just left within `near` m. It comes back parked at the nearest free curb, whose it was and in its color (playtest, twice:
+   * quit at the wheel, back on foot, the car gone). A job's own car is the job's to bring back.
+   */
+  captureCar(near = 25): SavedCar | null {
+    const p = this.d.player.pos, o = this.car ?? this.cars.filter((q) => !this.roleOf.has(q) || this.roleOf.get(q) === LEFT).find((q) => Math.hypot(q.v.object.position.x - p.x, q.v.object.position.z - p.z) < near); if (!o || (this.roleOf.has(o) && this.roleOf.get(o) !== LEFT)) return null;
+    const q = o.v.object.position, rec = this.d.gameplay()?.cars.cars.get(o.v.id) as { owner?: string | null; stolenBy?: string } | undefined; return { model: o.v.modelId, vclass: o.vclass, x: q.x, z: q.z, paint: (o.v as unknown as { paint?: number }).paint, owner: rec?.owner ?? null, ...(rec?.stolenBy ? { stolenBy: rec.stolenBy } : {}) };
+  }
+  restoreCar(c: SavedCar): string | null {
+    if (!MODEL_BY_ID.has(c.model)) return null; const id = this.placeRole(LEFT, c.vclass, c.x, c.z, c.model); if (!id) return null; if (c.paint !== undefined) this.roleCars.get(LEFT)?.v.respray(c.paint);
+    const rec = this.d.gameplay()?.cars.cars.get(id) as { owner?: string | null; stolenBy?: string } | undefined; if (rec) { rec.owner = c.owner; if (c.stolenBy) rec.stolenBy = c.stolenBy; } return id;
+  }
   /** a seat of a scene car, in the world (Character.setSeat with the hip point); null: no such car */
   scenePose(id: string, seat: 'driver' | 'passenger'): THREE.Matrix4 | null { const o = this.roleCars.get(SCENE + id); return o && this.cars.includes(o) ? seatFacing(o.v, seat) : null; }
   /** a cutscene with a car of its own: ours is not drawn beside it */

@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import * as THREE from 'three/webgpu';
-import { benchNear, underLamp, TIED, createCastStage, holdUpSpot, openSpots, roomSpots, sidewalkNear, type StageBody, type StageSlot } from '../src/engine/CastStage';
+import { benchNear, underLamp, TIED, createCastStage, holdUpSpot, openSpots, beforeBar, roomSpots, sidewalkNear, type StageBody, type StageSlot } from '../src/engine/CastStage';
 import { peopleFor } from '../src/mission/staging';
 
 /** as the real Character has it: his own heading is written over object.rotation at every update (nobody in a scene ever turned to the player for that) */
@@ -266,4 +266,9 @@ test('nobody of a street scene stands in a house whose floor is as high as the s
     clear: (a, b) => side(a.x) === side(b.x), bind: () => ({ down: false, release() {} }), spawn: async (who) => { const o = new THREE.Object3D(); at.set(who, o); return { object: o, setDowned() {}, ...turns(o), dispose() {}, act() {}, lookAt() {}, setSeat() {} } as StageBody; } });
   s.stage(['char.a', 'char.b', 'char.c'].map((who) => ({ who, spot: 'at the dock' })), { x: 8.4, z: 0 }, null); for (let i = 0; i < 6; i++) { s.update(0.1); await new Promise((r) => setImmediate(r)); }
   assert.equal(at.size, 3); for (const [who, o] of at) assert.ok(o.position.x < front, `${who} at x ${o.position.x.toFixed(1)}`);
+});
+
+test('whoever comes to somebody behind a bar stands on the guests\' side of it, clear of the stools (M8: Brannock among the bottles)', () => {
+  const keep = { x: 0, y: 0, z: 0, yaw: Math.PI / 2 }, stools = [-1, 0, 1].map((z) => ({ x: 1.2, y: 0.3, z })), q = beforeBar({ ground: (x) => (x > 0.5 && x < 1 ? 1.1 : 0), clear: () => true }, keep, stools, 2);
+  assert.equal(q.length, 2); for (const p of q) assert.ok(p.x > 1.6 && stools.every((s) => Math.hypot(s.x - p.x, s.z - p.z) >= 0.8), JSON.stringify(p));
 });

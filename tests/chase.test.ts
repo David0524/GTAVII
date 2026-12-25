@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { judgeChase, planChase, refuge, type AgentSpec, type AgentState } from '../src/mission/chase';
+import { judgeChase, planChase, refuge, roofWay, type AgentSpec, type AgentState } from '../src/mission/chase';
 import { Places, type PlaceRec } from '../src/mission/places';
 import { MissionRuntime, type MissionDef, type MissionHost, type NarrativeState } from '../src/mission/MissionRuntime';
 import { createMissionAgents, simClass } from '../src/engine/MissionAgents';
@@ -23,6 +23,12 @@ test('content\'s words become a man on the street', () => {
   for (const who of ['prop.sample_hat', 'npc.pigeon_flock']) assert.equal(plan({ type: 'follow', target: who }), null);
 });
 
+test('a pursuer starts behind him on the way he is shown, not round the corner that way leads to (M5: they met in fifteen seconds)', () => {
+  const o = { type: 'evade', from: ['char.g'], safeZones: ['E'], midCheckpoint: { at: 'S' } }, where = (r?: string) => ({ E: { x: 100, z: 0 }, S: { x: 0, z: 20 } })[r as 'E'] ?? null;
+  const by = planChase(o as never, { x: 0, z: 0 }, where, null, false, () => [{ x: 0, z: 5 }, { x: 0, z: -60 }, { x: 100, z: -60 }])!; // his way: a few steps south, then north and round
+  assert.ok(by.spec.z > 20 && Math.abs(by.spec.x) < 1, `south of him: ${by.spec.x},${by.spec.z}`);
+  const none = planChase(o as never, { x: 0, z: 0 }, where, null, false, () => null)!; assert.ok(none.spec.z < -20, 'no way known: away from the corner content names');
+});
 test('a tail ends when he has stopped where he was going, in sight', () => {
   /** he walks up to E at 1.4 m/s and stops `short` m from it; when does it end? */
   const end = (seen: (t: number) => boolean, distance = 30, roll = 0) => { const o = { type: 'follow', target: 'char.l', keepWithinM: 60, to: 'E' }, c = plan(o); for (let t = 0; t < 120; t += 0.1) { const x = Math.min(98, 60 + 1.4 * t); if (judgeChase(c, o as never, st({ x: x + roll * Math.sin(t * 6), distance, visible: seen(t) }), O, t, false) === 'done') return +(t - 38 / 1.4).toFixed(1); } return null; };
@@ -130,13 +136,40 @@ test('a thought on a long tail: once, when she has come half way, and the walk g
   r.run(3); assert.equal(heard(), 0, 'not at the start'); r.set(way(0.4)); r.run(2); assert.equal(heard(), 0); r.set(way(0.6)); r.run(2); assert.equal(heard(), 1); r.set(way(0.8)); r.run(5); assert.equal(heard(), 1, 'once'); assert.equal(r.cur(), 'o5');
 });
 
-test('who stands about where they can see him is boxed in: soon by men at his elbow, later by a car across the street; who keeps moving is not', () => {
-  const o = { type: 'chase', target: 'npc.a', invert: true, vehicleAllowed: true, breakDistanceM: 120 }, run = (dist: number, step: number, seen = true) => { const c = plan(o); for (let t = 0; t < 60; t += 0.5) { const e = judgeChase(c, o as never, st({ distance: dist, visible: seen }), { x: t * step, z: 0 }, t, false); if (e) return [e, t]; } return null; };
-  assert.deepEqual(run(10, 0), ['caught', 8]); assert.deepEqual(run(40, 0), ['caught', 20]); assert.equal(run(40, 1), null); assert.equal(run(40, 0, false), null);
+test('a thought on the run: once, half way to safety or well off the ground (M8 o4, the sweep seen from the fire escape)', () => {
+  const def = read('content/missions/back_stairs.json') as MissionDef, k = def.objectives.findIndex((o) => o.id === 'o4'), a = at('8th Ave & W 38th St')!;
+  for (const how of ['street', 'up'] as const) {
+    const asked: string[] = [], r = rig(def, () => st({ x: a.x, z: a.z - 30, distance: 30 })), host = (r.rt as unknown as { host: MissionHost }).host; host.streetY = () => 0;
+    host.loadDialogue = (s: string) => { asked.push(s); return new Promise(() => {}); }; Object.assign(r.p, a, { inCar: false, y: 0 }); r.rt.begin(def, k); asked.length = 0; const heard = () => asked.filter((s) => s === 'dlg.m08_roofs').length;
+    r.run(8); assert.equal(heard(), 0, 'not before she has run'); const c = r.rt.active!.chase!, q = refuge(c)!;
+    if (how === 'up') Object.assign(r.p, { y: 9 }); else Object.assign(r.p, { x: a.x + (q.x - a.x) * 0.5, z: a.z + (q.z - a.z) * 0.5 });
+    r.run(2); assert.equal(heard(), 1, how); r.run(3); assert.equal(heard(), 1, 'once'); assert.equal(r.cur(), 'o4');
+  }
 });
 
 test('the men who wait where he arrives stand eight metres off, on the sidewalk, not in him (M10: half dead before he had raised a hand)', async () => {
   const { offHim } = await import('../src/mission/chase'), p = { x: 0, z: 0 }, d = (q: { x: number; z: number }) => Math.hypot(q.x, q.z);
   assert.ok(Math.abs(d(offHim(p, { x: 0.3, z: 0 })) - 8) < 0.01); assert.deepEqual(offHim(p, { x: 0, z: 12 }), { x: 0, z: 12 }, 'far enough: as written');
   const q = offHim(p, { x: 3, z: 0 }, (_x, z) => (z > 4 ? { x: 1, z: 9 } : null)); assert.deepEqual(q, { x: 1, z: 9 }, 'the kerb on his side');
+});
+
+test('who stands about where they can see him is boxed in: soon by men at his elbow, later by a car across the street; who keeps moving is not', () => {
+  const o = { type: 'chase', target: 'npc.a', invert: true, vehicleAllowed: true, breakDistanceM: 120 }, run = (dist: number, step: number, seen = true) => { const c = plan(o); for (let t = 0; t < 60; t += 0.5) { const e = judgeChase(c, o as never, st({ distance: dist, visible: seen }), { x: t * step, z: 0 }, t, false); if (e) return [e, t]; } return null; };
+  assert.deepEqual(run(10, 0), ['caught', 8]); assert.deepEqual(run(40, 0), ['caught', 20]); assert.equal(run(40, 1), null); assert.equal(run(40, 0, false), null);
+});
+
+test('over the roofs: up the ladder, up the stairs, across the gap, in at the stairhead; one who crosses elsewhere is across (M8 o4)', () => {
+  const hops = [{ a: [0, 0, 0], b: [0, 4, 0.4] }, { a: [1, 4, 1], b: [5, 17, 1] }, { a: [5, 17, 10], b: [-3, 16, 10] }, { a: [-4, 16, 12], b: [-4, 16, 14] }], go = (n: number, x: number, y: number, z: number) => roofWay(hops, n, { x, y, z });
+  assert.deepEqual(go(0, 40, 0, 0), { n: 0, next: { x: 0, y: 0, z: 0 } }, 'to its foot'); assert.deepEqual(go(0, 0.5, 0, 0.5).next, { x: 0, y: 4, z: 0.4 }, 'and up'); assert.equal(go(0, 0, 4, 0.4).n, 1); assert.equal(go(1, 5, 17, 1).n, 2);
+  assert.equal(go(1, -3, 16, 10.5).n, 3, 'a leap from elsewhere counts'); assert.deepEqual(go(3, -4, 16, 14), { n: 4, next: null }); assert.equal(go(0, 5, 0, 1).n, 0, 'under the stairs is not on them');
+});
+
+test('where the roofs stand the street door round the corner is no way out, and the marks lead over them; where they do not, it is as before (M8 o4)', () => {
+  const def = read('content/missions/back_stairs.json') as MissionDef, k = def.objectives.findIndex((o) => o.id === 'o4'), a = at('8th Ave & W 38th St')!, H: Record<string, { a: number[]; b: number[] }> = { 'tv.arden_fe_ladder': { a: [a.x - 50, 0, a.z - 70], b: [a.x - 50, 4, a.z - 70] }, 'tv.arden_fe_stairs': { a: [a.x - 50, 4, a.z - 70], b: [a.x - 45, 17, a.z - 70] }, 'tv.w39_shaft_gap': { a: [a.x - 55, 17, a.z - 60], b: [a.x - 60, 16, a.z - 60] }, 'tv.w39_bulkhead': { a: [a.x - 62, 16, a.z - 50], b: [a.x - 62, 16, a.z - 48] } };
+  for (const built of [true, false]) {
+    const r = rig(def, () => st({ x: a.x, z: a.z - 40, distance: 40 })), host = (r.rt as unknown as { host: MissionHost }).host; host.climb = (n) => (built ? H[n] ?? null : null); host.streetY = () => 0; host.loadDialogue = () => new Promise(() => {});
+    Object.assign(r.p, a, { inCar: false, y: 0 }); r.rt.begin(def, k); r.run(8); const q = refuge(r.rt.active!.chase!)!; Object.assign(r.p, { x: q.x, z: q.z }); r.run(3); assert.equal(r.cur(), built ? 'o4' : 'o5', `by the street, roofs ${built}`); if (!built) continue;
+    for (const h of Object.values(H)) { Object.assign(r.p, { x: h.a[0], y: h.a[1], z: h.a[2] }); r.run(1); Object.assign(r.p, { x: h.b[0], y: h.b[1], z: h.b[2] }); r.run(1); }
+    Object.assign(r.p, { x: q.x, y: 0, z: q.z }); r.run(3); assert.equal(r.cur(), 'o5', 'over the roofs and in');
+  }
 });

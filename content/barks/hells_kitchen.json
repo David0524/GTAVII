@@ -261,7 +261,11 @@
     {
       "context": "night",
       "emotion": "warm",
-      "text": "Fire escapes full tonight. Whole block sleeping outside like a campground."
+      "text": "Fire escapes full tonight. Whole block sleeping outside like a campground.",
+      "hours": [
+        "16:00",
+        "04:30"
+      ]
     },
     {
       "context": "night",

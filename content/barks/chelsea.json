@@ -6,7 +6,11 @@
     {
       "context": "greet",
       "emotion": "warm",
-      "text": "Afternoon. Lovely stoop weather. Every weather is stoop weather."
+      "text": "Afternoon. Lovely stoop weather. Every weather is stoop weather.",
+      "hours": [
+        "12:00",
+        "17:30"
+      ]
     },
     {
       "context": "greet",
@@ -46,12 +50,20 @@
     {
       "context": "greet",
       "emotion": "dry",
-      "text": "Block meeting tonight about the block meeting. You should come."
+      "text": "Block meeting tonight about the block meeting. You should come.",
+      "hours": [
+        "09:00",
+        "04:30"
+      ]
     },
     {
       "context": "greet",
       "emotion": "friendly",
-      "text": "Freight train on the old elevated tonight. Rattles the teacups."
+      "text": "Freight train on the old elevated tonight. Rattles the teacups.",
+      "hours": [
+        "16:00",
+        "04:30"
+      ]
     },
     {
       "context": "greet",

@@ -40,7 +40,7 @@ crunchies_ghost|Corn Crunchies|ghost|W 39th St, 7th-8th Aves|water-tower wall|CO
 '''
 # id | brand | where | lines, 20 characters at most | the one thing that moves
 GIANTS = '''
-confused_ed|Confused Edison|Appalled Chemical Tower, blank panel under the news band, about 18 x 7 m|CONFUSED EDISON/USE LESS POWER|4,000 bulbs. Every 40 seconds the lower line and the word EDISON go dark, leaving CONFUSED; five seconds later all of it comes back with a flicker. In a brownout it stays on CONFUSED.
+confused_ed|Confused Edison|a roof on the west side of the square, seen from W 42nd St; not on the tower, whose walls carried no large boards in 1974|CONFUSED EDISON/USE LESS POWER|4,000 bulbs. Every 40 seconds the lower line and the word EDISON go dark, leaving CONFUSED; five seconds later all of it comes back with a flicker. In a brownout it stays on CONFUSED.
 nerves|Chock Full o' Nerves|a roof on the west side of Broadway, facing the square|CHOCK FULL O' NERVES/SLEEP IS FOR JERSEY|A giant coffee cup in a giant hand. The hand trembles and the cup rattles on its saucer. No steam, no smoke.
 zephyrtone|Zephyrtone|a roof on the east side of Seventh Ave, facing the square|ZEPHYRTONE COLOR TV/IT'S NOT YOUR EYES|A giant television set. The picture, a sunset made of bulbs, slowly rolls upward like a set that needs a smack.
 '''
@@ -51,6 +51,9 @@ SUBWAY STILL 35¢ - MAYOR WON'T SAY MORE|-|-|-
 GRAFFITI ARRESTS UP - SO IS GRAFFITI|-|-|-
 HOT TODAY - HOT TONIGHT - HOT TOMORROW|-|32|-
 CONFUSED EDISON SAYS CONSERVE|-|15|-
+THIS SIGN NOW SHOWS GOOD NEWS ONLY|-|-|-
+GOOD NEWS - BAD NEWS IS ON PAGE 2|-|-|-
+GOOD NEWS - NOTHING FELL TODAY|-|-|-
 CLERK FOILS STICK-UP AT W 31 ST HOTEL|1|7|-
 SRO ROW - 3 BROADWAY HOTELS SOLD|2|14|-
 TENANTS GET 30 DAYS ON W 31 ST|7|19|-

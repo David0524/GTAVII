@@ -1,4 +1,4 @@
-# That week: 12 street talks on real dates
+# That week: 13 street talks on real dates
 
 > Built by `narrative/tools/that_week.py`; don't edit by hand.
 
@@ -110,6 +110,16 @@ Fact: The electric company left out its dividend in the second quarter of 1974, 
 - For half? I look.
 
 Fact: Sunday half fare existed by May 1974 and ended on May 1, 1980. Source: https://rosap.ntl.bts.gov/view/dot/30111/dot_30111_DS1.pdf ; https://nycsubway.org/wiki/The_New_York_Transit_Authority_in_the_1980s. How sure: good; how it was paid was not found, so nobody explains it.
+
+## W 34th St & 5th Ave, 19:30 to 20:12, 1974-07-11 to 1974-07-14
+
+*A driver leaning on a parked cab, and somebody waiting for a bus. A hint for wonder 29.*
+
+- Quarter past eight, the sun sits down at the end of this street. Right in the middle.
+- It goes down every night.
+- Sure. Most nights it hits a building.
+
+Fact: From July 11 to 14, 1974, the sun set in line with 34th Street at about 20:15 to 20:22. Source: computed by weather from the sun's path (claude/weather-74, 34c194d6b). How sure: good; pictures were made for July 13 only.
 
 ## 9th Ave & W 41st St, 10:00 to 18:00, 1974-08-12 to 1974-09-01
 

@@ -1418,8 +1418,10 @@ function contact(S: SimCore, v: Vehicle, a: SimCore['actors'][number], cooldown:
   const key = `${v.id}:${a.id}`;
   if ((cooldown.get(key) ?? -1) > S.t) return;
   const rel = hyp(a.vx - fx * v.v, a.vz - fz * v.v);
-  if (ahead < v.len / 2 + a.radius && side < v.wid / 2 + a.radius) {
-    S.emit('collision', { vehicle: v.id, actor: a.id, x: v.x, z: v.z, speed: rel }); cooldown.set(key, S.t + 2);
+  // somebody on foot (over 1.2 it is a car) is no wider than he is, however wide a berth the drivers are asked to give him: a car that went by a metre off had run him down (M10)
+  const r = a.radius <= 1.2 ? Math.min(a.radius, 0.45) : a.radius;
+  if (ahead < v.len / 2 + r && side < v.wid / 2 + r) {
+    S.emit('collision', { vehicle: v.id, actor: a.id, x: v.x, z: v.z, speed: rel, own: Math.abs(v.v) }); cooldown.set(key, S.t + 2);
     honk(S, v, 'collision', 1);
   } else if (rel > 5) {
     S.emit('nearMiss', { vehicle: v.id, actor: a.id, x: v.x, z: v.z, speed: rel }); cooldown.set(key, S.t + 3);

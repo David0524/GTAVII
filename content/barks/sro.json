@@ -6,12 +6,20 @@
     {
       "context": "greet",
       "emotion": "warm",
-      "text": "Evening. You working the desk tonight?"
+      "text": "Evening. You working the desk tonight?",
+      "hours": [
+        "17:00",
+        "04:30"
+      ]
     },
     {
       "context": "greet",
       "emotion": "formal",
-      "text": "Good morning. Lovely day to stay indoors."
+      "text": "Good morning. Lovely day to stay indoors.",
+      "hours": [
+        "04:30",
+        "12:00"
+      ]
     },
     {
       "context": "greet",
@@ -166,7 +174,11 @@
     {
       "context": "greet",
       "emotion": "sly",
-      "text": "Evening. Desk clerk's asleep. Don't tell him I told you."
+      "text": "Evening. Desk clerk's asleep. Don't tell him I told you.",
+      "hours": [
+        "17:00",
+        "04:30"
+      ]
     },
     {
       "context": "greet",
@@ -256,7 +268,11 @@
     {
       "context": "greet_known",
       "emotion": "easy",
-      "text": "Evening, neighbor. Elevator's out again. Course it is."
+      "text": "Evening, neighbor. Elevator's out again. Course it is.",
+      "hours": [
+        "17:00",
+        "04:30"
+      ]
     },
     {
       "context": "greet_known",
@@ -554,7 +570,11 @@
     {
       "context": "rain",
       "emotion": "cheerful",
-      "text": "Good night for a roof. If we had one."
+      "text": "Good night for a roof. If we had one.",
+      "hours": [
+        "19:00",
+        "04:30"
+      ]
     },
     {
       "context": "rain",

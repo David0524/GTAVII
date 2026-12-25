@@ -245,7 +245,7 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
 | Ezekiel “Zeke” Moss | mentors | Tina Mercado | +2 |  |
 | Otto Krause | employs | Teodoro “Teddy” Arce | +1 |  |
 | Ignatz “The Commodore” Hallisey | knows | Nikos “Nick” Varelas | +1 |  |
-| Walter Feeney | knows | Nikos “Nick” Varelas | +1 |  |
+| Leonard Feeney | knows | Nikos “Nick” Varelas | +1 |  |
 
 ## Leads (playable)
 
@@ -347,9 +347,9 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
   - *Act 2:* The brownout exposes him. The bank calls, and he plans to fake a vault loss with the people he's been paying (M18). Learns his name is on the whole ledger (M20).
   - *Act 3:* Calloway offers him a deal (M24). Decides the Corwin's fate (M30): sell, keep, or sell it to the tenants as a co-op, like the union building where Carmen lives.
 - **Visual:** palette `#14213D` `#F2EEE3` `#8C8C8C` `#5C2A1E`. *Silhouette:* Short, barrel-chested, heavy shoulders; moves slowly, as if the room should wait for him.
-  *Wardrobe:* Summer-weight midnight-blue suits, ivory shirts with a monogram, wide silk ties, cordovan loafers. Jacket off and sleeves rolled in the vault. Never wears fur in summer (and makes the joke every time). *Props:* amber worry beads, gold signet ring, car keys on a silver fob, long black sedan of an invented make.
+  *Wardrobe:* Summer-weight midnight-blue suits, ivory shirts with a monogram, wide silk ties, cordovan loafers. Jacket off and sleeves rolled in the vault. Never wears fur in summer (and makes the joke every time). *Props:* amber worry beads, gold signet ring on the left little finger, car keys on a silver fob, long black sedan of an invented make.
 - **Appearance:** 168 cm; Short, barrel-chested, heavy shoulders, thickening waist; scarred, thick-fingered hands from nailing furs. *Skin:* Light olive, sun-weathered, ruddy at the neck when angry (`#C8A17E`). *Hair:* Thick iron-grey hair combed straight back with tonic; heavy dark eyebrows; clean-shaven (`#7A7570`). *Face:* Broad face, deep-set dark eyes, laugh lines that go hard when he stops smiling, a gold canine.
-  *Posture:* Chin up; stands in the middle of a room and lets people come to him; moves slowly. *Gait:* A slow, heavy, rolling walk; never hurries in public, and drives fast in private. *Mannerisms:* clicks amber worry beads; touches his signet ring before he lies; adjusts his cuffs before a negotiation; pats his pockets for car keys when nervous.
+  *Posture:* Chin up; stands in the middle of a room and lets people come to him; moves slowly. *Gait:* A slow, heavy, rolling walk; never hurries in public, and drives fast in private. *Mannerisms:* clicks amber worry beads; touches his signet ring before he lies (left little finger; the plain wedding band is on the right hand, the Greek way); adjusts his cuffs before a negotiation; pats his pockets for car keys when nervous.
 - **Wardrobe by act:**
   - *act1:* Not seen on screen (offstage)
   - *act2:* Midnight-blue summer suits, monogrammed ivory shirts, wide silk ties, cordovan loafers; M15 in a dinner jacket with the bow tie pulled loose and sleeves rolled in the vault
@@ -832,8 +832,8 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
 - **Haunts:** Public Library, Fifth Ave main branch, 5th Ave & W 41st St (Reading room, mornings); Hotel Corwin (SRO), W 31st St (Broadway–6th Ave) (Committee table in the lobby)
 - **Daily schedule (weekday):**
   - 22:00–07:00 · sleep · Hotel Corwin (SRO), W 31st St (Broadway–6th Ave)
-  - 07:00–09:00 · home · Hotel Corwin (SRO), W 31st St (Broadway–6th Ave)
-  - 09:00–13:00 · errand · Public Library, Fifth Ave main branch, 5th Ave & W 41st St
+  - 07:00–10:30 · home · Hotel Corwin (SRO), W 31st St (Broadway–6th Ave)
+  - 10:30–13:00 · errand · Public Library, Fifth Ave main branch, 5th Ave & W 41st St
   - 13:00–22:00 · socialize · Hotel Corwin (SRO), W 31st St (Broadway–6th Ave)
 - **Relationships:** Odessa Pruitt (committee, +2); Howard Lisle (recognises, -2)
 - **Arc:** Reads the vacate notices aloud in Act 1. In Act 2 he identifies Lisle's hand in the ledger copy. In Act 3 he's a witness if Branch B goes to the prosecutor.
@@ -1337,7 +1337,7 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
 - **Secret:** She's the one who decides. Jung-ho is the front.
 - **Speech:** Brief, sharp English; switches to Korean to end arguments.
   - “My husband talks. I count. Today we counted wrong.”
-  - “Kye is twelve families, one pot. Same as your friend's club, Miss Moore.”
+  - “Kye is twelve families, one pot. Same as your club, Miss Moore.”
   - “Protection from what? The only thing I fear is the landlord.”
 - **Home:** off map
 - **Haunts:** Seoul Star Imports (wigs, handbags), W 29th St (5th Ave–Broadway) (The back office)
