@@ -225,6 +225,10 @@ export function buildMasses(k: Kit, spec: BuildingSpec, oy: number) {
 export function massShadow(k: Kit, spec: BuildingSpec, oy: number) {
   const S = spec.mass!;
   for (const m of S.masses) {
+    if (m.kind === 'gothicCrown') { // the octagon and its steep roof, as gothicCrown draws them
+      const y0 = Math.max(...S.masses.filter((q) => q !== m).map((q) => q.h)), cx = m.ring.reduce((a, p) => a + p[0], 0) / m.ring.length, cz = m.ring.reduce((a, p) => a + p[1], 0) / m.ring.length;
+      k.f = { ox: cx, oy, oz: cz, tx: 1, tz: 0, nx: 0, nz: 1 }; k.cyl('shadow', 0, 0, y0 - 1, y0 + 9, 12, 12, 8, [false, false]); k.cyl('shadow', 0, 0, y0 + 9, m.h - 4, 11.2, 0.6, 8, [false, false]); continue;
+    }
     for (const w of massWalls(S.others ? [...S.masses, ...S.others] : S.masses, m)) {
       const { fr, L } = frameFor({ a: w.a, b: w.b, kind: 'party' }, oy); if (L < 0.3) continue; k.f = fr;
       k.wall('shadow', 0.06, L - 0.06, w.from < 1 ? -3 : w.from - 0.3, m.h - 0.1, -0.5); if (m.h < 30) k.box('shadow', 0.02, L - 0.02, m.h - 0.5, m.h + 0.45, -0.5, 0.3, ['back', 'left', 'right']); // (a 30 cm lip's shadow is lost from higher up)
