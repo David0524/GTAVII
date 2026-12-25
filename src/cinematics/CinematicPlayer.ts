@@ -16,6 +16,7 @@
 import * as THREE from 'three/webgpu';
 import type { UiHost } from '../shared/uiHost';
 import { playedLines } from './playedLines';
+import { SkipHold } from './skipHold';
 import { Rehearsal, REHEARSED } from './rehearse';
 import { Timeline } from './Timeline';
 import type { Shot, Cutscene, ShotFilm, V3 } from './schema';
@@ -58,8 +59,7 @@ export class CinematicPlayer {
   private actors = new THREE.Group();
   private bodies = new Map<string, THREE.Group>();
   private fx = document.createElement('div');
-  private skipHeld = 0;
-  private lastSkipT = 0;
+  private skipKey = new SkipHold();
   private opts: PlayOptions = {};
   private lastLine = '';
   private cardEls: HTMLElement[] = []; private cardEnd = new WeakMap<HTMLElement, number>();
@@ -179,7 +179,7 @@ export class CinematicPlayer {
     this.picks = new Map(); this.rebuild = () => new Timeline(scene, dialogue, speaker, this.picks, lipsync, (n) => this.host.flag?.(n), (m) => !!this.host.sideComplete?.(m), (sp, tx, em) => this.host.voiceDuration?.(sp, tx, em), plays());
     this.tl = this.rebuild();
     if (!this.tl.shots.length) throw new Error(`cutscene ${id}: no shot plays in this state`);
-    this.t = opts.startAt ?? 0; this.playing = true; this.setDown = false; this.paused = !!opts.paused; this.skipHeld = 0; this.lastLine = '\u0000' /* not '': a scene that opens in silence kept the last scene's final line on screen */; this.voicedT = -1;
+    this.t = opts.startAt ?? 0; this.playing = true; this.setDown = false; this.paused = !!opts.paused; this.skipKey.reset(); this.lastLine = '\u0000' /* not '': a scene that opens in silence kept the last scene's final line on screen */; this.voicedT = -1;
     if (this.host.camera) { this.cam = this.host.camera.acquire('cinematics'); this.restoreFov = this.cam.fov; }
     this.host.playerVisible?.(false);
     this.spawnActors();
@@ -307,11 +307,10 @@ export class CinematicPlayer {
     if (inp.pressed('pause')) this.setPaused(!this.paused);
     if (this.scene!.skippable !== false && !this.paused && !this.waiting) {
       // wall-clock, not frame dt: dt is clamped, so on a slow device a dt-based hold would take longer than a second
-      const holding = inp.isHeld('skip') || this.touchHold(), now = performance.now() / 1000, real = this.lastSkipT ? now - this.lastSkipT : 0; this.lastSkipT = now;
-      this.skipHeld = holding ? this.skipHeld + real : Math.max(0, this.skipHeld - real * 2);
-      (this.fx.querySelector('.cine-skip i') as HTMLElement).style.width = `${Math.min(1, this.skipHeld / 1) * 100}%`;
-      this.fx.classList.toggle('skipping', this.skipHeld > 0.05);
-      if (this.skipHeld >= 1) { this.skip(); return; }
+      const full = this.skipKey.update(inp.isHeld('skip') || this.touchHold(), performance.now() / 1000);
+      (this.fx.querySelector('.cine-skip i') as HTMLElement).style.width = `${Math.min(1, this.skipKey.held / 1) * 100}%`;
+      this.fx.classList.toggle('skipping', this.skipKey.held > 0.05);
+      if (full) { this.skip(); return; }
     }
     if (this.paused || this.waiting) return;
     if (this.warmUntil && this.rehearsal) {
@@ -375,7 +374,7 @@ export class CinematicPlayer {
   /** Skip: to the next choice still to be made (a skipped scene asks it all the same), else to the end. */
   private skip() {
     if (!this.playing || !this.tl || this.waiting || this.scene?.skippable === false) return;
-    this.setPaused(false); this.skipHeld = 0;
+    this.setPaused(false); this.skipKey.reset();
     const tl = this.tl, i = this.askChoice ? tl.shots.findIndex((s, k) => s.waitFor === 'choice' && !!s.choices && !this.held.has(k)) : -1;
     if (i < 0) { this.stop(true); return; }
     this.skipping = true; this.held.add(i); this.warmUntil = 0; this.rehearsal = null; this.host.viewDone?.();
