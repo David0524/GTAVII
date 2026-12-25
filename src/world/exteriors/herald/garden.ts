@@ -16,10 +16,11 @@ import { Stagecraft } from '../stage';
 
 type P2 = [number, number]; type V3 = [number, number, number];
 export const DRUM = { x: -788.8, z: -744.4, r: 64.4, rim: 46, roof: 40.5 };
-/** The drum from a photograph of it (docs/refs/exteriors.md): thirty bays of brown exposed-aggregate concrete, each three units wide with fine pale
+/** (color: the hue of the city's photographs of 1983 to 1988, a little lighter and cleaner, for in 1974 the concrete was six years old: a judgment, no color picture of the
+ *  1970s was found.) The drum from a photograph of it (docs/refs/exteriors.md): thirty bays of brown exposed-aggregate concrete, each three units wide with fine pale
  *  ribs, standing proud of paler recessed strips; a dark gap under the pale ring. The tall bays round it hold the escalators: dark glass in a fine grid
  *  (color photograph, Empire State Development, Penn Station FEIS 2008, ch. 8, p. 26; the bays toward Seventh have not been seen and are drawn alike) */
-const CONC: MatKey = 'roofkit', TAN: V3 = [0.38, 0.345, 0.295], BROWN: V3 = [0.23, 0.167, 0.108], RIB: V3 = [0.4, 0.335, 0.245], CAPST: V3 = [0.52, 0.5, 0.46], SHADE: V3 = [0.31, 0.275, 0.225], JOINT: V3 = [0.11, 0.095, 0.078], FOOT = -4.2;
+const CONC: MatKey = 'roofkit', TAN: V3 = [0.38, 0.345, 0.295], BROWN: V3 = [0.262, 0.192, 0.128], RIB: V3 = [0.42, 0.335, 0.245], CAPST: V3 = [0.52, 0.5, 0.46], SHADE: V3 = [0.31, 0.275, 0.225], JOINT: V3 = [0.11, 0.095, 0.078], FOOT = -4.2;
 /** one cast unit: nearly the same as its neighbors, as poured from one mold */
 const cast = (c: V3, g = 1): V3 => { const v = (0.95 + rnd() * 0.1) * g, w = (rnd() - 0.5) * 0.04; return [c[0] * v * (1 + w), c[1] * v, c[2] * v * (1 - w)]; };
 /** panels side by side and one over another, their joints, and the ribs on them */
