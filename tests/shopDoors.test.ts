@@ -65,3 +65,8 @@ test('greetings: never the same twice in a row; one visit hears one', () => {
   for (let i = 0; i < 200; i++) { t += 130_000; const d = g.draw('s', 'room', L, t); assert.ok(d.fresh); assert.notEqual(d.text, was); was = d.text; assert.deepEqual(g.draw('s', 'room', L, t + 5000), { text: was, fresh: false }); }
   assert.ok(g.draw('s', 'next door', L, t + 6000).fresh, 'the next deli has its own man'); assert.deepEqual(g.draw('x', 'r', ['only'], 0).text, 'only');
 });
+test('the shop a counter names reaches the game: Interiors.markers() gives it on (no counter indoors opened until 25 Dec: the id was left out here)', async () => {
+  (globalThis as unknown as { document?: unknown }).document ??= { createElement: () => ({ getContext: () => null, style: {} }) }; const { Interiors } = await import('../src/interiors/runtime/Interiors'), { nearestCounter } = await import('../src/engine/ShopDoors'), THREE = await import('three');
+  const me = { live: new Map([['u', { matrix: new THREE.Matrix4().makeTranslation(10, 0, 5), built: { markers: [{ id: 'u:shop:0', type: 'shop', x: 1, y: 0, z: 0, name: 'counter', shop: 'shop.city_deli' }] } }]]), frameYaw: () => 0 };
+  const m = (Interiors.prototype.markers as unknown as (this: unknown, id: string) => { shop?: string }[]).call(me, 'u'); assert.equal(m[0].shop, 'shop.city_deli'); assert.equal(nearestCounter(m as never, { x: 11.5, y: 0, z: 5 })?.shop, 'shop.city_deli');
+});

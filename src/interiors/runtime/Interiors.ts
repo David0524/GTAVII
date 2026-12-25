@@ -359,7 +359,7 @@ export class Interiors {
   markers(interiorId: string) {
     const L = this.live.get(interiorId); if (!L) return [];
     const hy = this.frameYaw(L);
-    return L.built.markers.map((m) => { const v = new THREE.Vector3(m.x, m.y, m.z).applyMatrix4(L.matrix); return { id: m.id, type: m.type, x: v.x, y: v.y, z: v.z, name: m.name, ...(m.type === 'camera' && m.yaw !== undefined ? { yaw: this.toWorldHeading(L, m.yaw, hy), pitch: m.pitch ?? 0 } : {}) }; });
+    return L.built.markers.map((m) => { const v = new THREE.Vector3(m.x, m.y, m.z).applyMatrix4(L.matrix); return { id: m.id, type: m.type, x: v.x, y: v.y, z: v.z, name: m.name, ...(m.shop ? { shop: m.shop } : {}), ...(m.type === 'camera' && m.yaw !== undefined ? { yaw: this.toWorldHeading(L, m.yaw, hy), pitch: m.pitch ?? 0 } : {}) }; });
   }
   /**
    * The cinema screen (Velvet Moon; any interior with a Pat.Film surface): feed it a texture (e.g. a render target from a
