@@ -59,16 +59,17 @@
   },
   "4": {
    "address": "323-325 Fifth Avenue",
-   "storeys": "6 in the photograph; demolition filing for 325 says 5, 50 ft",
+   "storeys": 5,
    "use": "shops, offices or showrooms above",
-   "front": "Wide light stone loft front: 5 upper floors in 3 bays (wide, narrower, wide) of grouped windows between flat piers, with plain spandrels; dentiled cornice; shop fronts with light awnings.",
+   "front": "Wide light stone loft front: 4 upper floors in 3 bays (wide, narrower, wide) of grouped windows between flat piers, with plain spandrels; dentiled cornice; shop fronts with light awnings.",
    "confidence": "C",
    "verdict": "wrong building",
-   "why": "The game has invented buildings here (a 9-storey loft and a 4-storey tenement). Here was one wide light stone front of 6 storeys with large grouped windows and a cornice.",
+   "why": "The game has invented buildings here (a 9-storey loft and a 4-storey tenement). Here was one wide light stone front of 5 storeys with large grouped windows and a cornice.",
    "open": [
-    "Storeys: 6 counted; the filing for No. 325 says 5.",
-    "A tree hides part of the right bay."
-   ]
+    "Height estimated, within about 1.5 m."
+   ],
+   "heightM": 16.5,
+   "heightFrom": "estimate from two photographs, between No. 321 (13.7 m) and No. 329 (18.3 m); the demolition filing says 5 storeys, 50 ft (15.2 m)"
   },
   "9": {
    "address": "9 East 32nd Street",

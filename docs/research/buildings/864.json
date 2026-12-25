@@ -963,10 +963,10 @@
   "builtSource": "landmark building database (LPC)",
   "demolished": null,
   "heightM": 68.3,
-  "storeys": "13 (record)",
+  "storeys": "8 on Fifth, 13 toward Madison",
   "footprint": "as in the game",
   "use": "department store",
-  "front": "B. Altman's store: light limestone block, 8 storeys at Fifth, a tall base with columns, then round-arched windows two storeys high between flat piers, a row of smaller windows, plain upper floors, a flat top without a strong cornice.",
+  "front": "B. Altman's store, limestone, 8 storeys on Fifth and most of the side streets, 13 toward Madison. Fifth Avenue: nine bays; two-storey base of tall plain columns on pedestals with a round arch in each bay, show windows and canopies below, half-round windows above; the middle three bays stand forward as an entrance portico with fluted columns, a stair and curved metal and glass canopies. Floors 3 to 6: one plain three-part window per bay, a ledge above the third, a band with grooved blocks above the sixth. Floors 7 and 8: one double-height arched window per bay. Heavy projecting cornice with lion heads. E 34th Street the same with flat piers and a portico at bays 6 to 8.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -978,12 +978,19 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1274.pdf",
+    "archive": "NYC Landmarks Preservation Commission, LP-1274",
+    "callNumber": "LP-1274",
+    "date": "March 1985",
+    "shows": "full written description, one photograph",
+    "rights": "City report; reference only"
    }
   ],
   "confidence": "C",
   "openQuestions": [
-   "The photograph is filed under the old lot 1.",
-   "Storeys: the record says 13, for the higher part toward Madison Avenue."
+   "The 1980s photograph (old lot 1) is dim; the front is described after the report of 1985."
   ],
   "verdict": "mass ok, front not compared",
   "why": null

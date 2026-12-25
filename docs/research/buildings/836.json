@@ -195,7 +195,8 @@
    "Year built: not known."
   ],
   "verdict": "wrong building",
-  "why": "The game has an invented 8-storey loft of 29 m over this and the next lot. A narrow tower of 12 storeys, about 44-46 m, stood here (demolition filing: 12 storeys, 144 ft)."
+  "why": "The game has an invented 8-storey loft of 29 m over this and the next lot. A narrow tower of 12 storeys, about 44-46 m, stood here (demolition filing: 12 storeys, 144 ft).",
+  "outlineCertain": true
  },
  {
   "lot": "1-00836-0016",
@@ -369,7 +370,8 @@
    "The top floors are too dark to count with certainty."
   ],
   "verdict": "wrong building",
-  "why": "The game has an invented tenement of 5 storeys here. The real building was also about 5 storeys (demolition filing: 52 ft, record 18.9 m), but a dark three-bay commercial front with big signs."
+  "why": "The game has an invented tenement of 5 storeys here. The real building was also about 5 storeys (demolition filing: 52 ft, record 18.9 m), but a dark three-bay commercial front with big signs.",
+  "outlineCertain": true
  },
  {
   "lot": "1-00836-0020",

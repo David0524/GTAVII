@@ -92,7 +92,8 @@
     "lot.ts marks this footprint '1974: no, built 2009', but it was demolished 2008 and the 1980s photograph shows the 12-storey building: the record's year looks wrong.",
     "Year built: not known."
    ],
-   "name": null
+   "name": null,
+   "outlineCertain": true
   },
   "16": {
    "address": "25-27 West 34th Street",
@@ -175,7 +176,8 @@
    "open": [
     "lot.ts marks this footprint '1974: no, built 2009', but it was demolished 2008 and the 1980s photograph shows an old building: the record's year looks wrong.",
     "The top floors are too dark to count with certainty."
-   ]
+   ],
+   "outlineCertain": true
   },
   "20": {
    "address": "17-19 West 34th Street",

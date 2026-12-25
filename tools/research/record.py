@@ -2,7 +2,7 @@
   python3 tools/research/record.py <block> <seen.json>      python3 tools/research/record.py --status
 seen.json: {"intro": "...", "checkedBy": "...", "seen": {"<lot>": {address, name, built, storeys, use, front, sides, shops1974, changes, confidence,
 verdict, why, open, photos1980s (false if none), extraPhotos, bins (only these records), heightM, drop,
-noRecord (the city's records do not list it), gameIds, outline + outlineFrom (with noRecord), removeIds (game parts that must go: later additions), heightFrom (only when heightM is an estimate: how it was made), noMass (reason why the record's outline or height must not be built)}}}. Anything not seen stays out or goes in "open"."""
+noRecord (the city's records do not list it), gameIds, outline + outlineFrom (with noRecord), removeIds (game parts that must go: later additions), heightFrom (only when heightM is an estimate: how it was made), outlineCertain (an outline given by hand that is the city's own footprint record), noMass (reason why the record's outline or height must not be built)}}}. Anything not seen stays out or goes in "open"."""
 import glob, json, os, subprocess, sys
 ROOT = os.path.join(os.path.dirname(__file__), '../..'); OUT = os.path.join(ROOT, 'docs/research/buildings')
 VERDICTS = ['ok', 'mass ok, front not compared', 'wrong front', 'wrong building', 'missing', 'should not exist']
@@ -30,7 +30,7 @@ def masses(block, recs, S):
             st = r['storeys'] if isinstance(r['storeys'], int) else None; top = r['heightM'] or (round(st * 3.5 + 1, 1) if st else None)
             if not top: continue
             bl.append({'building': g, 'new': new, 'replaces': r['gameId'], 'lot': f"{block}/{int(r['lot'][-4:])}", 'name': r['name'], 'address': r['address'], 'built': r['built'], 'storeys': r['storeys'], 'confidence': r['confidence'],
-                'outlineFrom': f.get('from', 'city footprint record'), 'heightFrom': r.get('heightFrom') or 'record' if r['heightM'] else 'storeys x 3.5 m + 1 m: assumed', 'heightCertain': bool(r['heightM']) and not r.get('heightFrom'), 'outlineCertain': f.get('from') is None, 'parts': [{'id': 'body', 'top': top, 'ring': f['outline']}]})
+                'outlineFrom': f.get('from', 'city footprint record'), 'heightFrom': r.get('heightFrom') or 'record' if r['heightM'] else 'storeys x 3.5 m + 1 m: assumed', 'heightCertain': bool(r['heightM']) and not r.get('heightFrom'), 'outlineCertain': f.get('from') is None or bool(r.get('outlineCertain')), 'parts': [{'id': 'body', 'top': top, 'ring': f['outline']}]})
     json.dump(led, open(M + '/ids.json', 'w'), indent=0)
     gone = [{'id': i, 'certain': r['confidence'] in 'AB', 'why': r.get('why') or 'Open lot in the 1980s photograph; 1974 itself not seen.'}
             for r in recs for i in sorted(set(r.get('removeIds', []) + (r['gameId'] if r['verdict'] == 'should not exist' else [])))]
@@ -54,7 +54,7 @@ for lot, s in S['seen'].items():
          'footprint': [{'bin': b['bin'], 'areaM2': b['areaM2'], 'outline': b['outline']} for b in bs] if bs and s['verdict'] in ('wrong building', 'missing') else ({'areaM2': None, 'outline': s['outline'], 'from': s['outlineFrom']} if s.get('outline') else 'not known' if not bs else 'as in the game'),
          'use': s.get('use'), 'front': s.get('front'), 'sides': s.get('sides'), 'shops1974': s.get('shops1974', []), 'changes': s.get('changes'),
          'photos': ([{'link': f'https://80snyc.bdon.org/photos/1/{block:05d}/{lot:04d}.jpg', 'archive': 'NYC Municipal Archives, 1980s tax photographs, via 80s.nyc', 'callNumber': f'Manhattan block {block} lot {lot}', 'date': 'c. 1982-1987', 'shows': s.get('shows', 'street front, color'), 'rights': 'City of New York; reference only'}] if s.get('photos1980s', True) else []) + s.get('extraPhotos', []),
-         'confidence': s['confidence'], 'openQuestions': s.get('open', []), 'verdict': s['verdict'], 'why': s.get('why'), **({'removeIds': s['removeIds']} if s.get('removeIds') else {}), **({'noMass': s['noMass']} if s.get('noMass') else {}), **({'heightFrom': s['heightFrom']} if s.get('heightFrom') else {})}
+         'confidence': s['confidence'], 'openQuestions': s.get('open', []), 'verdict': s['verdict'], 'why': s.get('why'), **({'removeIds': s['removeIds']} if s.get('removeIds') else {}), **({'noMass': s['noMass']} if s.get('noMass') else {}), **({'heightFrom': s['heightFrom']} if s.get('heightFrom') else {}), **({'outlineCertain': True} if s.get('outlineCertain') else {})}
     if isinstance(r['footprint'], dict): r['footprint'] = [r['footprint']]
     recs.append(r); r['_g'] = standin
 recs.sort(key=lambda r: r['lot'])

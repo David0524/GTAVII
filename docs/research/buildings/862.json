@@ -205,8 +205,8 @@
   "built": null,
   "builtSource": null,
   "demolished": 2005,
-  "heightM": null,
-  "storeys": "6 in the photograph; demolition filing for 325 says 5, 50 ft",
+  "heightM": 16.5,
+  "storeys": 5,
   "footprint": [
    {
     "bin": "1017008",
@@ -252,7 +252,7 @@
    }
   ],
   "use": "shops, offices or showrooms above",
-  "front": "Wide light stone loft front: 5 upper floors in 3 bays (wide, narrower, wide) of grouped windows between flat piers, with plain spandrels; dentiled cornice; shop fronts with light awnings.",
+  "front": "Wide light stone loft front: 4 upper floors in 3 bays (wide, narrower, wide) of grouped windows between flat piers, with plain spandrels; dentiled cornice; shop fronts with light awnings.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -268,11 +268,11 @@
   ],
   "confidence": "C",
   "openQuestions": [
-   "Storeys: 6 counted; the filing for No. 325 says 5.",
-   "A tree hides part of the right bay."
+   "Height estimated, within about 1.5 m."
   ],
   "verdict": "wrong building",
-  "why": "The game has invented buildings here (a 9-storey loft and a 4-storey tenement). Here was one wide light stone front of 6 storeys with large grouped windows and a cornice."
+  "why": "The game has invented buildings here (a 9-storey loft and a 4-storey tenement). Here was one wide light stone front of 5 storeys with large grouped windows and a cornice.",
+  "heightFrom": "estimate from two photographs, between No. 321 (13.7 m) and No. 329 (18.3 m); the demolition filing says 5 storeys, 50 ft (15.2 m)"
  },
  {
   "lot": "1-00862-0009",
