@@ -9,7 +9,7 @@ def slice_pic(lo, hi, edge, seed, rim=.06, grain=.5, deep=None):
     f = ndimage.zoom(noise(128, 40, seed + 9, 3)[:, :20], (4, 25.6), order=1)[:N, :N]; p = L(flat_(*hi), C(*lo), smooth(.32, .72, ns(5, seed))); p = L(p, p * 1.16, smooth(.5, .85, f) * grain); p = L(p, p * .82, smooth(.62, .9, ns(26, seed + 1)) * .5)
     if deep: p = L(p, C(*deep), smooth(.62, .95, RR + .10 * (ns(7, seed + 2) - .5)))
     return L(p, C(*edge), smooth(1 - rim * 1.5, 1 - rim * .5, RR + .035 * (ns(14, seed + 3) - .5)))
-corned = slice_pic((158, 58, 62), (202, 98, 92), (150, 78, 66), 800, .05); fat = smooth(.60, .68, Y + .10 * np.sin(X * 3 + 1) + .10 * (ns(9, 805) - .5)) * smooth(1., .93, RR); corned = L(corned, C(238, 214, 190), fat * .92); corned = L(corned, C(228, 186, 166), smooth(.70, .78, ns(12, 806)) * .55)
+corned = slice_pic((158, 58, 62), (202, 98, 92), (150, 78, 66), 800, .05); fat = smooth(.70, .80, Y + .10 * np.sin(X * 3 + 1) + .10 * (ns(9, 805) - .5)) * smooth(1., .93, RR); corned = L(corned, C(226, 188, 164), fat * .85); corned = L(corned, C(228, 186, 166), smooth(.70, .78, ns(12, 806)) * .55)
 beef = slice_pic((158, 52, 48), (190, 84, 72), (50, 30, 22), 810, .06, .6, (122, 82, 62)); beef = L(beef, C(224, 190, 160), smooth(.74, .80, ns(10, 816)) * .5)
 turkey = slice_pic((222, 198, 164), (242, 226, 200), (176, 112, 56), 820, .045, .35); turkey = L(turkey, C(206, 172, 138), smooth(.70, .74, abs(ns(4, 826) - .5) * 2) * .3)
 tongue = slice_pic((184, 116, 106), (212, 152, 140), (216, 184, 166), 830, .07, .25); tongue = L(tongue, C(232, 200, 184), smooth(.66, .76, ns(18, 836)) * .5)
@@ -28,7 +28,7 @@ def sliced(kind, deep):
     """rows of slices, each lying on the one before it"""
     tile, uv, rx, ry, sq, ruf, cols, wet = KIND[kind]; seed = sum(map(ord, kind))
     def make(k):
-        a, b = pk(k, 5, 2, 1), pk(k, 12, 6, 4); q = np.random.default_rng(seed); step = pk(k, .021, .042, .11); n = int((deep - 2 * ry + .02) / step) + 1; V, F, T = [], [], []
+        a, b = pk(k, 5, 2, 1), pk(k, 12, 10, 5); q = np.random.default_rng(seed); step = pk(k, .021, .042, .11); n = int((deep - 2 * ry + .02) / step) + 1; V, F, T = [], [], []
         for c in range(cols):
             x0 = (c - (cols - 1) / 2) * (.272 / cols)
             for m in range(n):
@@ -46,10 +46,10 @@ def sliced(kind, deep):
 def salad(j, seed, lump, wet):
     """a heap in its tray, a hollow where the spoon was"""
     def make(k):
-        a, b = pk(k, 34, 12, 4), pk(k, 24, 9, 3); q = np.random.default_rng(seed); f = q.uniform(0, 6.28, 6); xs, ys = np.linspace(-.136, .136, b + 1), np.linspace(-.20, .20, a + 1); X_, Y_ = np.meshgrid(xs, ys); e = np.clip((1 - abs(X_ / .136) ** 5) * (1 - abs(Y_ / .20) ** 5), 0, 1) ** .5
+        a, b = pk(k, 34, 12, 4), pk(k, 24, 9, 3); q = np.random.default_rng(seed); f = q.uniform(0, 6.28, 6); xs, ys = np.linspace(-.136, .136, b + 1), np.linspace(-.20, .20, a + 1); X_, Y_ = np.meshgrid(xs, ys); e = np.clip((1 - abs(X_ / .136) ** 3.4) * (1 - abs(Y_ / .20) ** 4.5), 0, 1) ** .62
         z = .003 + e * (.040 + .012 * np.sin(X_ * 14 + f[0]) * np.sin(Y_ * 11 + f[1]) - .022 * np.exp(-((X_ - .04) ** 2 + (Y_ + .07) ** 2) / .0018) + lump * (np.sin(X_ * 150 + f[2] + 2 * np.sin(Y_ * 60)) * np.sin(Y_ * 130 + f[3]) + .6 * np.sin(X_ * 260 + Y_ * 90 + f[4]) * np.sin(Y_ * 240 + f[5])))
         fold = lambda t: abs((t + 1) % 2 - 1); u = q4(j % 2, j // 2)
-        return [(upward(grid(np.stack([X_, Y_, z], -1), u(fold(X_ / .15 + .1), fold(Y_ / .15 + .2)), 'heap')), B, wet, .4)]
+        return [(upward(grid(np.stack([X_, Y_, z], -1), u(fold(X_ / .15 + .1), fold((Y_ + np.sign(Y_) * (.043 - z) * .9) / .15 + .2)), 'heap')), B, wet, .4)]
     return make
 def knishes(k):
     a = pk(k, 12, 5, 2); q = np.random.default_rng(870); u = np.sin(np.linspace(-1, 1, a + 1) * math.pi / 2); X_, Y_ = np.meshgrid(u, u, indexing='ij'); r = []
@@ -62,7 +62,7 @@ def piece(k, corned_, fine):
     """a whole pastrami, or a corned beef cut from the same shape, its cut face to the front (-y)"""
     m, n = fine[min(k, 2)]; r = [(o, t, w, s) for o, t, w, s in DELI.meat(m, n)]; g_ = []
     for o, t, w, s in r:
-        v = co(o); set_co(o, np.c_[-v[:, 1], -(v[:, 0] + .078), v[:, 2] - DELI.H_])          # long side in y, the face toward the customer
+        v = co(o); set_co(o, np.c_[v[:, 1], -(v[:, 0] + .078), v[:, 2] - DELI.H_])          # long side in y, the face toward the customer
         if corned_ and t is DELI.T_BARK:
             if o.name.startswith('pepper'): continue
             l = uvs(o); z = q4(1, 1)(l[:, 0], np.clip((l[:, 1] - .762) / .228, 0, 1)); o.data.uv_layers[0].data.foreach_set('uv', z.ravel()); t, w, s = B, .84, .35

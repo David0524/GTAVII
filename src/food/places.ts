@@ -18,9 +18,9 @@ export const FOOD_PLACES: Record<string, Placed[]> = {
   // Zelnick's counter: the case (seven trays a deck), a pastrami half sliced on the board, the steam box full, two bowls of pickles. Seen by who waits in line (-x)
   'interior.zelnicks': [
     ...([['case_knish', 'case_beef'], ['case_whole', 'case_turkey'], ['case_slaw', 'case_corned'], ['case_potato', 'case_tongue'], ['case_whole', 'case_salami'], ['case_liver', 'case_beef'], ['case_knish', 'case_corned']] as const).flatMap(([low, up], i): Placed[] => {
-      const z = 4.37 - i * 0.325; return [{ dish: low, x: 9.16, y: 0.543, z, yaw: -E }, { dish: up, x: 9.17, y: 0.881, z, yaw: -E }]; }),
-    { dish: 'pastrami_board', x: 9.18, y: 1.05, z: 5.3, yaw: -E }, { dish: 'steam_meats', x: 9.2, y: 1.044, z: 6.5, yaw: -E },
-    { dish: 'pickle_bowl', x: 9.18, y: 1.0, z: 7.3, yaw: 0.4 }, { dish: 'pickle_bowl', x: 9.2, y: 1.0, z: 7.6, yaw: 2.6 },
+      const z = 4.37 - i * 0.325; return [{ dish: low, x: 11.45, y: 0.543, z, yaw: -E }, { dish: up, x: 11.46, y: 0.881, z, yaw: -E }]; }),
+    { dish: 'pastrami_board', x: 11.47, y: 1.05, z: 5.3, yaw: -E }, { dish: 'steam_meats', x: 11.49, y: 1.044, z: 6.5, yaw: -E },
+    { dish: 'pickle_bowl', x: 11.47, y: 1.0, z: 7.3, yaw: 0.4 }, { dish: 'pickle_bowl', x: 11.49, y: 1.0, z: 7.6, yaw: 2.6 },
   ],
   // and at two of its tables
   'interior.zelnicks#tables': [{ dish: 'pastrami', x: 3.7, y: 0.755, z: 4.93, yaw: 0 }, { dish: 'pastrami_half', x: 5.45, y: 0.755, z: 6.12, yaw: Math.PI }],
