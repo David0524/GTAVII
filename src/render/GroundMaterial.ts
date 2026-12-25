@@ -187,6 +187,6 @@ export function createGroundMaterial(): GroundMaterial {
     });
     return g;
   })();
-  m.emissiveNode = skySheen(water).add(glint).mul(shine) as any;
+  m.emissiveNode = skySheen(water).add(glint.mul(float(2.4).sub((wetU.ssr as any).mul(1.4)))).mul(shine) as any;
   return m;
 }

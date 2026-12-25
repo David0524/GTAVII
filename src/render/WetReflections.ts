@@ -153,7 +153,7 @@ export class WetReflectionNode extends Base {
           const sharp: any = sharpOf(m).mul(mix(float(1), float(0.4), smoothstep(0, 0.4, wetU.rain))).toVar(), rough: any = mix(float(0.42), float(0.03), sharp);
           // wide taps read a coarser mip instead of dithering: small bright signs smear smoothly, with no pattern
           // (far standing water is never flat: its mirror softens and weakens towards the grazing angle)
-          const graze: any = smoothstep(0.24, 0.05, dir.y.negate()).toVar(), reach: any = mix(float(0.16), mix(float(0.0015), float(0.035), graze), sharp), side: any = dir.y.mul(dir.y).mul(0.8), lod: any = mix(side.mul(8).min(1).add(2.6), graze.mul(1.8), sharp.sqrt()); // (looking down the taps spread sideways: coarser there, or a lamp is a heap of blobs)
+          const graze: any = smoothstep(0.24, 0.05, dir.y.negate()).toVar(), reach: any = mix(mix(float(0.1), float(0.16), lampUniforms.on), mix(float(0.0015), float(0.035), graze), sharp), side: any = dir.y.mul(dir.y).mul(0.8), lod: any = mix(side.mul(8).min(1).add(mix(float(2.1), float(2.6), lampUniforms.on)), graze.mul(1.8), sharp.sqrt()); // (looking down the taps spread sideways: coarser there, or a lamp is a heap of blobs)
           // looking down the smear is round, along the street it is a thin vertical streak
           const wide: any = clamp(side, 0.07, 0.9);
           const sum: any = vec4(0).toVar();

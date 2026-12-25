@@ -48,6 +48,8 @@ export class HdriSky {
   clouds: 'clear' | 'high' | 'broken' = 'clear';
   readonly sunDir = uniform(new THREE.Vector3(0, 1, 0));
   readonly sunDisc = uniform(new THREE.Color(0, 0, 0));
+  /** how bright the sky round a low sun may stand, in the sky's own units: above it the light is held back and the colour kept, as an eye sees a sunset */
+  readonly glareCap = uniform(1e6);
   readonly ground = uniform(new THREE.Color(0.3, 0.22, 0.16));
   private index: Index | null = null;
   private loader = new THREE.TextureLoader();
@@ -110,9 +112,10 @@ export class HdriSky {
     const glow = pow(max(cosT, 0.0), 2000.0).mul(0.04);
     if (!seen) return { rgb: col, band };
     // the cloud that shades the street stands before the sun, lit through where it is thin
-    const cl: any = cloudAtSun(d).toVar(), L: any = min(dot(col, vec3(0.2126, 0.7152, 0.0722)), this.cloudLight as any), glare: any = smoothstep(0.93, 1, cosT).pow(2);
+    const L0: any = dot(col, vec3(0.2126, 0.7152, 0.0722)).toVar(), cl: any = cloudAtSun(d).toVar(), L: any = min(dot(col, vec3(0.2126, 0.7152, 0.0722)), this.cloudLight as any), glare: any = smoothstep(0.93, 1, cosT).pow(2);
+    const over: any = max(L0.div(this.glareCap as any).sub(0.55), 0), held: any = col.div(over.add(1));
     const cloud = vec3(0.975, 0.99, 1.01).mul(L).mul(cl.w.mul(0.3).add(0.52).add(cl.y.mul(glare.mul(1.5).add(0.55))));
-    return { rgb: mix(col, cloud, cl.x.mul(band.oneMinus())).add(vec3(this.sunDisc as any).mul(disc.add(glow)).mul(cl.z)), band };
+    return { rgb: mix(held, cloud, cl.x.mul(band.oneMinus())).add(vec3(this.sunDisc as any).mul(disc.add(glow)).mul(cl.z)), band };
   }
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   private nodeA: any; private nodeB: any; private none: THREE.Texture;
@@ -195,7 +198,9 @@ export class HdriSky {
     this.ground.value.copy(this.horizon).multiply(new THREE.Color(0.55, 0.45, 0.36));
     // our sun: visible while above the horizon (the photograph's own was removed)
     const vis = Math.min(1, Math.max(0, (sunEl + 0.6) / 1.2));
-    this.sunDisc.value.copy(sunColor).multiplyScalar(200 * vis);
+    const low = Math.min(1, Math.max(0, (sunEl - 0.5) / 9)); // near the horizon one can look into it: an orange disc, not a hole in the picture
+    this.sunDisc.value.copy(sunColor).multiplyScalar((200 * low * low + 3.2 / exposure) * vis);
+    this.glareCap.value = (0.42 + 60 * Math.max(0, (sunEl - 6) / 10)) / exposure;
     Object.assign(this.info, { a: this.curA, b: this.curB, t: +t.toFixed(3), gainA: +ga.toFixed(4), gainB: +gb.toFixed(4), target: +target.toFixed(5) });
   }
 }

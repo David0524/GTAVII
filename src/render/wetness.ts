@@ -72,7 +72,7 @@ export function groundWater(o: { low: any; n2: any; n3: any; n4: any; fine: any;
       const falling: any = clamp(w.mul(4), 0, 1).mul(smoothstep(0, 0.25, wetU.rain)).mul(0.65);
       out.x.assign(open.mul(max(falling, clamp(w.mul(1.9).sub(h.mul(0.9)).div(0.35), 0, 1))));
       // z: how thick the film is (the mirror's strength), 0.35 .. 1: patches a metre or two across, thin in the wheel paths
-      out.z.assign(clamp(float(1.12).sub(smoothstep(0.35, 0.72, o.n4.mul(0.55).add(o.n2.mul(0.45))).mul(0.62)).sub(select(o.onRoad, track.mul(0.4), float(0))), mix(float(0.35), float(0.85), smoothstep(0, 0.4, wetU.rain)), 1)); // (while it falls the film is whole)
+      out.z.assign(clamp(float(1.12).sub(smoothstep(0.35, 0.72, o.n4.mul(0.55).add(o.n2.mul(0.45))).mul(0.86)).sub(select(o.onRoad, track.mul(0.4), float(0))), mix(float(0.16), float(0.6), smoothstep(0, 0.4, wetU.rain)), 1)); // (while it falls the film is whole)
       out.y.assign(step(cover, 0.5).mul(smoothstep(-0.01, 0.02, low.add(w.mul(0.061)).sub(0.0565))));
       // a puddle is its mirror image: without the pass (Low, Medium) it is a pale cut-out, so only a hint of it stays
       out.y.mulAssign(mix(float(0.18), float(1), wetU.ssr));
@@ -120,6 +120,7 @@ export class WetMap {
   private next = new Uint16Array(WET_N * WET_N * 4);
   private kerb = new Float32Array(WET_N * WET_N);
   private cross = new Uint8Array(WET_N * WET_N); // inside two streets that run different ways
+  private tall = new Float32Array(WET_N / 2);
   private near = new Uint16Array(WET_N * WET_N); // the segment that kerb distance came from
   private job: { ox: number; oz: number; base: number; segs: number[][]; seg: number; row: number } | null = null;
   private cx = 1e9; private cz = 1e9;
@@ -169,7 +170,9 @@ export class WetMap {
       const o = j.row * N + i, d = Math.max(-KERB_OUT, Math.min(this.kerb[o], ISLANDS.length ? islandDistance(j.ox + (i + 0.5) * C, j.oz + (j.row + 0.5) * C, KERB_OUT + 8) : 99));
       this.next[o * 4] = half(encodeKerb(d));
       const sg = j.segs[this.near[o]]; this.next[o * 4 + 2] = sg ? half(sg[5]) : 0; this.next[o * 4 + 3] = half(sg ? (this.cross[o] ? -sg[6] : sg[6]) : 3.5);
-      this.next[o * 4 + 1] = half(heightAt(j.ox + (i + 0.5) * C, j.oz + (j.row + 0.5) * C) + (d < 0 ? CURB_HEIGHT : 0) - j.base);
+      // the ground's height only every metre: drops and splashes ask for it, and half a metre of a city street is level to a centimetre
+      if (!(j.row & 1) && !(i & 1)) this.tall[i >> 1] = heightAt(j.ox + (i + 1) * C, j.oz + (j.row + 1) * C);
+      this.next[o * 4 + 1] = half(this.tall[i >> 1] + (d < 0 ? CURB_HEIGHT : 0) - j.base);
     }
     if (j.row < N) return false;
     this.data.set(this.next); blank.needsUpdate = true;
