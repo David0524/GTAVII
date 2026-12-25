@@ -1,0 +1,18 @@
+diff --git a/src/main.ts b/src/main.ts
+index fe6486f10..2bb0b419f 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -1,4 +1,5 @@
+ import { RoomPeople, ROOM_PEOPLE } from './characters/render/roomPeople';
++import { lotCars } from './world/exteriors/garment/lotCars';
+ import { personLight } from './interiors/runtime/peopleLight';
+ let roomPeople: RoomPeople | null = null;
+ import { HERO_BUILDINGS, HERO_GROUPS } from './world/exteriors/buildings';
+@@ -2481,6 +2482,7 @@ async function main() {
+           const x = c.x + (c.kerbX ?? 0) * d, z = c.z + (c.kerbZ ?? 0) * d;
+           return { id: parkedId(c.x, c.z), vclass: c.vclass as string, variant: c.variant, x, y: heightAt(x, z), z, yaw: c.yaw, lights: 0 };
+         });
++        for (const c of lotCars(f.x, f.z, R)) parkedList.push({ ...c, id: parkedId(c.x, c.z), y: heightAt(c.x, c.z), lights: 0 }); // the open lot on W 37th (exteriors 5)
+       }
+       guard.run('parked', () => parked!.setInstances((driving?.takenParked.size ? parkedList.filter((c) => !driving!.takenParked.has(c.id)) : parkedList) as never, camera.position));
+     }

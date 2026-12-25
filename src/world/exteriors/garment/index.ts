@@ -3,7 +3,7 @@
 import type { BuildingSpec, FaceSpec } from '../facade';
 import { rowSpec, type RowPrev } from '../rowKit';
 import type { RowFront } from '../rowFronts';
-import { shopEdges } from '../facade';
+import { escapesOf, shopEdges } from '../facade';
 import { brickTint, setbackSpecs, type SetbackStyle } from '../setback';
 import { GARMENT_FRONTS } from './fronts';
 import { GARMENT_SETBACKS } from './setbacks';
@@ -14,6 +14,8 @@ import { church, CHURCH } from './holyInnocents';
 import { parkingLot, SILK, silkWindow } from './places';
 import { GAME_ID, rebuild } from './broadway1411';
 import { ZELNICKS, fitDeli, zelnicks } from './zelnicks';
+import { TWO_SHIFT, twoShift } from './twoShift';
+import { kindOfSign } from '../trades';
 import { STYLE_811, prepare811, rebuild463, redraw481 } from './seventh811';
 import { tradeWindows } from './windows';
 import { NEIGHBORS, type Beat } from './neighbors';
@@ -134,6 +136,13 @@ export const SHOPS: [number, 'n' | 's' | 'e' | 'w', string, number][] = [
   [3182, 'w', 'WASH & WRING LAUNDRY', 4], [2292, 'w', 'HEEL & FAREWELL · SHOE REPAIR', 5], [3871, 'e', 'NUTZBAUM HARDWARE · KEYS', 5], [1424, 'w', 'THE EIGHTH HOUR · BAR', 2], [4079, 'e', 'SCARAMELLA PRIME MEATS', 2], [863, 'w', 'CHICKARELLI POULTRY', 3],
   [3442, 'e', 'BACCALARO FISH', 4], [3443, 'e', 'CROSTARELLA BAKERY', 1], [2799, 'w', 'TOMATO TOMMASINO · PRODUCE', 1], [763, 'e', 'PROVOLINI CHEESE', 0], [157, 'e', 'ZITELLA MACARONI', 5], [1072, 'w', 'PAPRIKAS & DAUGHTERS · SPICES', 2],
 ];
+/** the window shows what the board over it says, whatever interiors' index had behind it */
+function sells(f: FaceSpec, i: number, text: string, e: number[]) { const kind = kindOfSign(text); if (!kind) return; const D = [...(f.dress ?? [])]; D[i] = { ...D[i], trade: text }; f.dress = D; f.doors = f.doors?.map((d) => (d.s >= e[i] && d.s < e[i + 1] ? { ...d, kindId: kind } : d)); }
+/** a board that hangs behind a fire escape's drop ladder moves to the wider side of it */
+function besideLadder(p: BuildingSpec, f: FaceSpec, b: FloorSign): FloorSign {
+  for (const { ladder: q } of escapesOf(p, f)) { if (!q || q.s1 + 0.1 < b.s - b.w / 2 || q.s0 - 0.1 > b.s + b.w / 2) continue; const l = q.s0 - 0.12 - (b.s - b.w / 2), r = b.s + b.w / 2 - q.s1 - 0.12, w = Math.max(l, r); if (w < 1.3) continue; return { ...b, w, s: l > r ? b.s - b.w / 2 + w / 2 : b.s + b.w / 2 - w / 2 }; }
+  return b;
+}
 function shopNames(id: number, parts: BuildingSpec[]): FloorSign[] {
   const out: FloorSign[] = [];
   for (const [, way, text, look] of SHOPS.filter((q) => q[0] === id)) { const N = { n: [0, -1], s: [0, 1], e: [1, 0], w: [-1, 0] }[way];
@@ -142,7 +151,7 @@ function shopNames(id: number, parts: BuildingSpec[]): FloorSign[] {
       const e = shopEdges(f, L), free = e.slice(0, -1).map((_, i) => i).filter((i) => e[i + 1] - e[i] > 2.6 && !f.freight?.includes(i) && !f.named?.includes(i) && !(f.quiet && e[i + 1] > f.quiet[0] + 0.1 && e[i] < f.quiet[1] - 0.1) && !(f.doors ?? []).some((d) => d.kindId === 13 && d.s > e[i] && d.s < e[i + 1])); if (!free.length) continue;
       // the names of one front stand apart, a shop with its own door first
       const taken = f.named ?? [], far = (i: number) => Math.min(9, ...taken.map((q) => Math.abs(q - i))) + ((f.doors ?? []).some((d) => d.s > e[i] && d.s < e[i + 1]) ? 1.5 : 0), i = free.sort((a, b) => far(b) - far(a) || a - b)[0];
-      f.named = [...taken, i]; out.push({ a: f.a, b: f.b, s: (e[i] + e[i + 1]) / 2, y: p.floors[0].h - 0.95, w: e[i + 1] - e[i] - 0.4, h: 0.82, text, look }); break search;
+      f.named = [...taken, i]; sells(f, i, text, e); out.push(besideLadder(p, f, { a: f.a, b: f.b, s: (e[i] + e[i + 1]) / 2, y: p.floors[0].h - 0.95, w: e[i + 1] - e[i] - 0.4, h: 0.82, text, look })); break search;
     } }
   return out;
 }
@@ -192,6 +201,7 @@ for (const [run, ids0] of Object.entries(GARMENT_ROWS)) {
   const ids = [...new Set(ids0.map((id) => LEAD.get(id) ?? id))].filter((id) => { if (!LEAD.has(id)) return true; if (stood.has(id)) return false; stood.add(id); return true; });
   const list = READY.test(run) ? ids : ids.filter((id) => ALSO.has(id)); if (!list.length) continue; let prev: RowPrev | undefined, last: { manner: number; brick: number } | undefined; const row: string[] = [];
   for (const id of list) {
+    if (id === TWO_SHIFT) { const q = twoShift(); AREA_BUILDINGS[q.id] = q; AREA_GROUPS[`g_sb${id}`] = [q.id]; prev = undefined; continue; }
     if (id === CHURCH) { const q = church(); AREA_BUILDINGS[q.id] = q; AREA_GROUPS[`g_sb${id}`] = [q.id]; prev = undefined; continue; }
     const s = GARMENT_SETBACKS.find((q) => q.id === id), one = GARMENT_FRONTS.find((q) => q.id === id), all = s?.slices ? GARMENT_FRONTS.filter((q) => s.slices!.includes(q.id)) : [], f0 = all.length ? { ...(one ?? all[0]), id, address: one?.address || all.find((q) => q.address)?.address || '', faces: all.flatMap((q) => q.faces) } : one, f = f0 && withStory(f0);
     if (s) { const r = setbackSpecs(s, f, STYLE[id], last); last = r; prepare811(id, r.specs); clearDoors(id, r.specs); freight(id, r.specs, f?.address ?? ''); const g = trade(id, r.specs); r.specs.push(...inWindows(id, r.specs), ...g); if (id === 1296) r.specs.push(roofThings(r.specs[0])); for (const p of r.specs) AREA_BUILDINGS[p.id] = p; AREA_GROUPS[`g_sb${id}`] = r.specs.map((p) => p.id); }
@@ -250,7 +260,7 @@ for (const [id, up] of [['row1772', 0.9], ['row625', 0.6]] as const) { const p =
       for (let i = 0; i + 1 < e.length; i++) {
         const bw = e[i + 1] - e[i], s = (e[i] + e[i + 1]) / 2, x = f.a[0] + t[0] * s, z = f.a[1] + t[1] * s; if (bw < 2.6 || f.freight?.includes(i) || f.named?.some((q) => Math.abs(q - i) < 2) || (f.quiet && e[i + 1] > f.quiet[0] + 0.1 && e[i] < f.quiet[1] - 0.1) || (f.doors ?? []).some((d) => d.kindId === 13 && d.s > e[i] && d.s < e[i + 1])) continue;
         const kind = kinds?.[i] ?? 0, fit = NEIGHBORS.map((q, n) => ({ q, n })).filter(({ q, n }) => q[0] === beat && q[2].includes(kind) && hung[n].every((h) => Math.hypot(h.x - x, h.z - z) > 240 && (beat === 'side' || h.on !== on))).sort((a, b) => hung[a.n].length - hung[b.n].length || ((a.n * 7 + i) % 41) - ((b.n * 7 + i) % 41))[0]; if (!fit) continue;
-        hung[fit.n].push({ x, z, on }); f.named = [...(f.named ?? []), i]; const l = boards.get(w) ?? []; l.push({ a: f.a, b: f.b, s, y: p.floors[0].h - 0.95, w: bw - 0.4, h: 0.82, text: fit.q[1], look: fit.q[3] }); boards.set(w, l);
+        hung[fit.n].push({ x, z, on }); f.named = [...(f.named ?? []), i]; sells(f, i, fit.q[1], e); const l = boards.get(w) ?? []; l.push(besideLadder(p, f, { a: f.a, b: f.b, s, y: p.floors[0].h - 0.95, w: bw - 0.4, h: 0.82, text: fit.q[1], look: fit.q[3] })); boards.set(w, l);
       } });
     for (const [w, l] of boards) { const q = signs(`gs_n${id}_${w}`, p, l, []); SIDE.set(q.id, w); AREA_BUILDINGS[q.id] = q; AREA_GROUPS[group].push(q.id); }
   }
