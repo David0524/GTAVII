@@ -76,6 +76,7 @@ export interface Objective { /** where it happens when no marker, to or at says 
   /** the job goes on without it: walking away from it is an answer */
   optional?: boolean;
   /** dialogue: speakers on a telephone or a radio (never brought), and where the others sit */
+  /** the march up Broadway in this step (engine/marchGlue.ts) */ march?: import('../engine/marchGlue').MarchWish;
   offstage?: string[]; seats?: Record<string, string>; /** the thing in the room at which this scene plays (interiors' marker): he has to have walked up to it. 'coin locker' */ beside?: string; /** what the subject of a photo has in his hands (staging.ts `carries`) */ carries?: string[]; /** and where he stands, in staging's words: 'under the street lamp' */ spot?: string;
   /** dialogue: all of it on the telephone */
   voice?: boolean;

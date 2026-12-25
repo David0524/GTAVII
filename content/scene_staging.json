@@ -2466,12 +2466,6 @@
           "spot": "at the center of the crowd",
           "pose": "stand",
           "faces": "player"
-        },
-        {
-          "who": "npc.marcher",
-          "spot": "around her",
-          "pose": "stand",
-          "faces": "player"
         }
       ],
       "placeNotEntered": true

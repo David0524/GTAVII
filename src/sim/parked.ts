@@ -192,7 +192,7 @@ export class ParkedCars {
     const net = this.S.net, out: ParkedCar[] = [];
     for (const l of net.lanesNear(x, z, r + 10, new Set())) {
       for (const ls of this.kerbs(l)) ls.slots.forEach((sl, i) => {
-        if (!ls.occ[i] || hyp(sl.x - x, sl.z - z) > r) return;
+        if (!ls.occ[i] || hyp(sl.x - x, sl.z - z) > r || this.S.march?.covers(sl.x, sl.z)) return;
         // (the slot line is 1.2 m in from the kerb: a car clears it by 0.2 m. A step van or box truck is wider, so it
         //  stands further out, keeping the same 0.2 m off the kerb, not up on it: engine's 23rd and Broadway shot)
         const dIn = Math.max(0, sl.wid / 2 - 1.0), cx = sl.x - ls.side * Math.cos(sl.yaw) * dIn, cz = sl.z + ls.side * Math.sin(sl.yaw) * dIn;
