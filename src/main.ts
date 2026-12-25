@@ -1516,6 +1516,7 @@ async function main() {
     },
     stealth: () => (gp?.g as unknown as { stealthView?(): ReturnType<NonNullable<UiHost['stealth']>> } | undefined)?.stealthView?.() ?? null,
     objective: () => byLift ?? objective,
+    missionMarkers: () => missions?.markers() ?? [],
     location: () => loc,
     // a street vendor's cart (gameplay notice vendorMenu → UI VendorCart): buy and eat or pocket it on the spot
     // the 1974 phone (gameplay 01fb4e7a phoneHost): the booth's dial, the call, the channel read back, kept slips

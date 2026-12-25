@@ -71,3 +71,12 @@ test('a side story whose place is not built yet (blockedOn) is not offered, and 
   assert.equal(a.rt.status(side.id), 'available'); assert.equal(b.rt.status(side.id), 'locked');
   assert.equal(b.rt.beginTriggered(side.id, { x: 0, z: 0 }), false); assert.equal(b.rt.active, null); assert.equal(a.rt.beginTriggered(side.id, { x: 0, z: 0 }), true);
 });
+
+test('the map and the notebook are told where the open jobs of the story begin; a giver who waits in a room is marked at its door', () => {
+  const talk = { id: 'mission.t', title: 'Exposure', number: 27, playAs: 'char.delphine_moore', start: { type: 'talk', who: 'char.w', at: 'loc.arden_hotel' }, requires: { timeWindow: ['20:00', '02:00'] }, objectives: [{ id: 'o1', type: 'dialogue', script: 'dlg.x', text: 'x', marker: 'interior.arden_lobby' }] } as unknown as MissionDef;
+  const shut = { ...talk, id: 'mission.s', requires: { missionsDone: ['mission.t'] } } as unknown as MissionDef, a = make({}, 720, [talk, shut]);
+  const corner = a.rt.markers(); assert.deepEqual(corner.map((m) => m.id), ['mission.t'], 'open, though not at this hour; the next one is not'); assert.deepEqual(corner[0].window, ['20:00', '02:00']); assert.equal(corner[0].lead, 'char.delphine_moore');
+  const host = (a.rt as unknown as { host: Record<string, unknown> }).host; host.room = (id: string) => (id === 'interior.arden_lobby' ? { x: corner[0].x - 31, z: corner[0].z + 7, exact: true } : null);
+  const b = a.rt.markers()[0]; assert.deepEqual([b.x, b.z], [corner[0].x - 31, corner[0].z + 7]);
+  a.rt.begin(talk); assert.deepEqual(a.rt.markers(), []);
+});

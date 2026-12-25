@@ -144,7 +144,7 @@ module.exports = function legs({ p, ev, sleep, gameT, tap, draw, stopped = null,
     }
     for (let i = 0; i < 20 && !(await roomPoint(ref)); i++) await sleep(1000);
     const pt = await roomPoint(ref); if (await inRoom(ref)) return { ok: true, path, s, note }; if (!pt) return { ok: false, why: 'the building has no such room', path };
-    if (Math.abs(pt.y - (await where()).y) > 2) { await install(); const q = await onFoot(pt); if (q && !q.__err) { note += 'down or up on foot; '; Object.assign(pt, q); } else { const r = await ride(pt.y); if (!r.ok) return { ...r, path }; note += r.note ?? ''; } }
+    if (Math.abs(pt.y - (await where()).y) > 2) { await install(); const q = await onFoot(pt); if (q && !q.__err) { note += 'down or up on foot; '; Object.assign(pt, q); } else { const r = await ride(pt.y); if (!r.ok) { if (await inRoom(ref)) return { ok: true, path, s, note }; return { ...r, path }; } note += r.note ?? ''; } }
     const w = await walkTo(pt, { radius: 1.5, budget: 90, run: false, route: false, stop: () => inRoom(ref) }); path += w.path ?? 0; s += w.s ?? 0;
     return (await inRoom(ref)) ? { ok: true, path, s, note } : { ok: false, why: `inside, but not in the room (${w.why ?? 'walked to its middle'})`, path };
   };

@@ -640,7 +640,7 @@ export class MissionRuntime {
       if (side && !isMain(was)) continue;
       const m = this.freshShift(was), st = this.status(m.id);
       if (st === 'available' && !this.opened.has(m.id)) { this.opened.add(m.id); this.host.story?.('missionOpen', m.id); }
-      const at = m.start.type === 'phone' ? (st === 'available' ? this.host.nearestPhone?.(p.x, p.z, 25) ?? null : null) : this.where(m.start.at ?? m.start.marker);
+      const at = m.start.type === 'phone' ? (st === 'available' ? this.host.nearestPhone?.(p.x, p.z, 25) ?? null : null)  : this.startSpot(m);
       const giver = this.givers.get(m.id);
       if (st !== 'available' || !at) { if (giver) { giver.remove(); this.givers.delete(m.id); } continue; }
       const d = Math.hypot(at.x - p.x, at.z - p.z);
@@ -1094,6 +1094,18 @@ export class MissionRuntime {
     const o = m.objectives[0], q = o?.type === 'dialogue' ? this.host.staging?.(m.id, o.id)?.people?.find((x) => x.who === who) : undefined; return q && (room || LIT.test(q.spot ?? '')) ? q : undefined;
   }
   /** Whoever gives a job at a building's address but tells it in a room there waits in the room: Mr. Feld in his loft, not on the sidewalk below it. */
+  /** The story's jobs that are open today, for the map and the notebook: where each begins, its hours, whose it is. None while a story job runs. (Nothing told
+   *  them: the map had no story mark at all, and the notebook's "Set waypoint" was missing) */
+  markers(): { id: string; title: string; x: number; z: number; window?: [string, string]; lead?: string }[] {
+    if (this.active && isMain(this.active.def)) return []; const st = this.host.state().missions, out: ReturnType<MissionRuntime['markers']> = [];
+    for (const m of this.missions.values()) {
+      if (!isMain(m) || isDone(st[m.id]) || !this.requirementsMet({ ...m, requires: { ...(m.requires ?? {}), timeWindow: undefined } })) continue;
+      const at = this.startSpot(m); if (at) out.push({ id: m.id, title: m.title, x: at.x, z: at.z, ...(m.requires?.timeWindow ? { window: m.requires.timeWindow } : {}), ...(m.playAs ? { lead: m.playAs } : {}) });
+    }
+    return out;
+  }
+  /** Where a job begins: the door of the room its giver waits in. (Wurtz sits in the Arden's lobby, and the mark stood on the crossing 36 m from its door, with nobody there: M27) */
+  startSpot(m: MissionDef) { return this.where((m.start.type === 'talk' ? this.giverRoom(m) : null) ?? m.start.at ?? m.start.marker); }
   private giverRoom(m: MissionDef): string | null {
     const o = m.objectives[0], room = o?.type === 'dialogue' ? this.roomHere(m, 0) : null, st = room ? this.host.staging?.(m.id, o.id) : null, a = this.where(m.start.at), b = this.where(room ?? undefined);
     return room && this.host.room && a && b && Math.hypot(a.x - b.x, a.z - b.z) < 90 && (!st?.people || st.people.some((q) => q.who === m.start.who)) ? room : null;
