@@ -628,5 +628,443 @@
       "small": "typed, tacked",
       "look": "by the loft stairs"
     }
+  ],
+  "spectaculars": [
+    {
+      "id": "spectacular.winceton",
+      "brand": "brand.winceton",
+      "text": [
+        "WINCETON",
+        "SOMEBODY HAD TO"
+      ],
+      "look": "A painted face 9 m high, mouth in an O. Nothing comes out: the ring machine has been broken for years. A mechanic's ladder leans on the chin."
+    },
+    {
+      "id": "spectacular.marlbrawl",
+      "brand": "brand.marlbrawl",
+      "text": [
+        "MARLBRAWL",
+        "SMOKE FIRST, SWING LATER"
+      ],
+      "look": "A cowboy with a black eye, cut out against the sky. The hat brim is outlined in bulbs, four of them dead."
+    },
+    {
+      "id": "spectacular.ghoul",
+      "brand": "brand.ghoul",
+      "text": [
+        "GHOUL MENTHOLS",
+        "COLDER THAN YOU"
+      ],
+      "look": "Pale green neon round a pale man, smiling. The smile flickers."
+    },
+    {
+      "id": "spectacular.seagrumps",
+      "brand": "brand.seagrumps",
+      "text": [
+        "SEAGRUMP'S CANADIAN",
+        "NORTH OF SORRY"
+      ],
+      "look": "Gold capitals on dark green, lit from below. The moose looks away; every minute its eye moves back."
+    },
+    {
+      "id": "spectacular.beefwaiter",
+      "brand": "brand.beefwaiter",
+      "text": [
+        "BEEFWAITER GIN",
+        "DRY. NO, DRIER"
+      ],
+      "look": "The waiter's tray tips a little, the glass slides, he catches it. Three positions in neon."
+    },
+    {
+      "id": "spectacular.johnny_loiter",
+      "brand": "brand.johnny_loiter",
+      "text": [
+        "JOHNNY LOITER SCOTCH",
+        "IN NO HURRY"
+      ],
+      "look": "A lamp post in neon that switches on; the man leaning on it doesn't move."
+    },
+    {
+      "id": "spectacular.blinkon",
+      "brand": "brand.blinkon",
+      "text": [
+        "BLINKON",
+        "YOU BLINKED"
+      ],
+      "look": "A camera in 2,000 bulbs. The flash goes off, and only then does the shutter close."
+    },
+    {
+      "id": "spectacular.sanyawn",
+      "brand": "brand.sanyawn",
+      "text": [
+        "SANYAWN",
+        "THE LATE, LATE, LATE SHOW"
+      ],
+      "look": "The second A opens slowly over ten seconds and shuts fast."
+    },
+    {
+      "id": "spectacular.allegony",
+      "brand": "brand.allegony",
+      "text": [
+        "ALLEGONY AIRLINES",
+        "SHORT HOPS. LONG FACES"
+      ],
+      "look": "A small cut-out plane on a rail: it goes 4 m, waits, comes back."
+    },
+    {
+      "id": "spectacular.air_frantic",
+      "brand": "brand.air_frantic",
+      "text": [
+        "AIR FRANTIC",
+        "PARIS, EVENTUALLY"
+      ],
+      "look": "A clock with five hands, all at different speeds."
+    },
+    {
+      "id": "spectacular.heavys",
+      "brand": "brand.heavys",
+      "text": [
+        "HEAVY'S JEANS",
+        "THEY SHRINK. YOU DON'T"
+      ],
+      "look": "A pair of jeans 11 m high standing by itself, stitched in orange bulbs."
+    },
+    {
+      "id": "spectacular.coppergroan",
+      "brand": "brand.coppergroan",
+      "text": [
+        "COPPERGROAN",
+        "YOU WERE WARNED"
+      ],
+      "look": "The deck chair man from behind. His back goes from cream to pink to red in four steps."
+    },
+    {
+      "id": "spectacular.tardex",
+      "brand": "brand.tardex",
+      "text": [
+        "TARDEX",
+        "LATE, BUT EXACTLY"
+      ],
+      "look": "A working clock, eleven minutes slow. It never shows the right time."
+    },
+    {
+      "id": "spectacular.castaway_convertibles",
+      "brand": "brand.castaway_convertibles",
+      "text": [
+        "CASTAWAY CONVERTIBLES",
+        "COMPANY NEVER LEAVES"
+      ],
+      "look": "The sofa opens in three steps of neon. The sleeper stays asleep."
+    },
+    {
+      "id": "spectacular.cola_coma",
+      "brand": "brand.cola_coma",
+      "text": [
+        "COLA-COMA",
+        "WAKE UP LATER"
+      ],
+      "look": "Cream block capitals on brown and amber, the eye in the O closing. On this sign no red disc and no flowing script."
+    }
+  ],
+  "northOf43rd": [
+    {
+      "id": "square.the_bridge_that_left_town",
+      "kind": "film board",
+      "text": [
+        "THE BRIDGE THAT LEFT TOWN"
+      ],
+      "small": "5:15 P.M. Everyone was on it.",
+      "look": "disaster: the block-long board, Broadway from 45th to 46th; a bridge walking off to the right on its own legs, cars holding on"
+    },
+    {
+      "id": "square.five_bows_of_the_mantis",
+      "kind": "film board",
+      "text": [
+        "FIVE BOWS OF THE MANTIS"
+      ],
+      "small": "He bows. You fall.",
+      "look": "kung fu, yellow, one adult fighter bowing very politely"
+    },
+    {
+      "id": "square.the_long_invoice",
+      "kind": "film board",
+      "text": [
+        "THE LONG INVOICE"
+      ],
+      "small": "Forty a day. Hats extra.",
+      "look": "private eye, brown and rain blue, a hat on a desk"
+    },
+    {
+      "id": "square.swell_swell_swell",
+      "kind": "film board",
+      "text": [
+        "SWELL, SWELL, SWELL"
+      ],
+      "small": "1934. Nobody eats. Everybody taps.",
+      "look": "nostalgia musical, silver and peach, forty legs and one shoe missing"
+    },
+    {
+      "id": "square.the_basement_knows_latin",
+      "kind": "film board",
+      "text": [
+        "THE BASEMENT KNOWS LATIN"
+      ],
+      "small": "So does the furnace.",
+      "look": "devil picture, black, a cellar door with light under it; adults only in the picture"
+    },
+    {
+      "id": "square.willa_storm_collects",
+      "kind": "film board",
+      "text": [
+        "WILLA STORM COLLECTS"
+      ],
+      "small": "The block called. She picked up.",
+      "look": "action, orange and purple, a woman of forty in a white suit with a telephone"
+    },
+    {
+      "id": "square.howard_yawnson",
+      "kind": "street front",
+      "text": [
+        "HOWARD YAWNSON'S"
+      ],
+      "small": "ONE FLAVOR, MANY COLORS",
+      "look": "the big sign at 46th: tomato and cream, not orange and turquoise (brands.json)"
+    },
+    {
+      "id": "square.flapjack_flats",
+      "kind": "street front",
+      "text": [
+        "FLAPJACK FLATS"
+      ],
+      "small": "STACK OF 3, $1.10. OF 9, YOUR FAULT",
+      "look": "pancake house, open all night, brown and butter yellow"
+    },
+    {
+      "id": "square.papaya_baron",
+      "kind": "street front",
+      "text": [
+        "PAPAYA BARON"
+      ],
+      "small": "FRANK AND A JUICE 65¢. NO CHAIRS",
+      "look": "stand open to the sidewalk, yellow and green tile"
+    },
+    {
+      "id": "square.two_left_feet",
+      "kind": "street front",
+      "text": [
+        "TWO LEFT FEET BALLROOM"
+      ],
+      "small": "WE LEAD. YOU APOLOGIZE",
+      "look": "dance hall, second floor, pink neon couple; ADULTS on the door"
+    },
+    {
+      "id": "square.b_side",
+      "kind": "street front",
+      "text": [
+        "THE B SIDE"
+      ],
+      "small": "WE HAVE THE OTHER ONE",
+      "look": "record store, black and orange, sleeves in the window from our own artists"
+    },
+    {
+      "id": "square.last_gasp",
+      "kind": "street front",
+      "text": [
+        "LAST GASP CAMERAS"
+      ],
+      "small": "EVERYTHING MUST GO. ASK HOW LONG",
+      "look": "cameras and electronics, paper banners over older paper banners"
+    },
+    {
+      "id": "square.grand_finale",
+      "kind": "street front",
+      "text": [
+        "GRAND FINALE RADIO"
+      ],
+      "small": "FINAL WEEK · 11TH YEAR",
+      "look": "cameras and electronics, a clock counting nothing"
+    },
+    {
+      "id": "square.movies_25",
+      "kind": "street front",
+      "text": [
+        "MOVIES 25¢"
+      ],
+      "small": "ADULTS ONLY · CHANGE INSIDE",
+      "look": "arcade by its letters only: red on white, painted-out glass, no picture and no figure"
+    },
+    {
+      "id": "square.warm_wax",
+      "kind": "street front",
+      "text": [
+        "HALL OF WARM WAX"
+      ],
+      "small": "40 PRESIDENTS AND A FAN",
+      "look": "wax museum, stairs down, a stiff gentleman in the window with a paper fan"
+    },
+    {
+      "id": "square.flea_circuit",
+      "kind": "street front",
+      "text": [
+        "THE FLEA CIRCUIT"
+      ],
+      "small": "60 STALLS. NOBODY'S WARRANTY",
+      "look": "flea market in a former movie house, hand-painted boards"
+    },
+    {
+      "id": "square.half_price",
+      "kind": "official booth",
+      "text": [
+        "TODAY'S SHOWS",
+        "HALF PRICE"
+      ],
+      "small": "THE LINE IS FULL PRICE",
+      "look": "the ticket booth on Duffy Square, open since June 1973: pipes and white canvas, plain red capitals. Never its real four-letter name; that is a mark"
+    },
+    {
+      "id": "square.recruiting",
+      "kind": "official booth",
+      "text": [
+        "U.S. ARMED FORCES",
+        "RECRUITING"
+      ],
+      "small": "",
+      "look": "booth on the 43rd Street island: plain capitals only; no seal, no emblem, no poster and no joke"
+    }
+  ],
+  "realHouses": [
+    {
+      "name": "Palace",
+      "kind": "stage",
+      "sign": "PALACE",
+      "summer1974": "not researched",
+      "rule": ""
+    },
+    {
+      "name": "Astor",
+      "kind": "movie house, closed",
+      "sign": "ASTOR",
+      "summer1974": "closed since May 30, 1972; shops in the lobby (Wikipedia)",
+      "rule": "dark, letters dead or gone"
+    },
+    {
+      "name": "Victoria",
+      "kind": "movie house",
+      "sign": "VICTORIA",
+      "summer1974": "not found",
+      "rule": "invented films only"
+    },
+    {
+      "name": "Criterion",
+      "kind": "movie house",
+      "sign": "CRITERION",
+      "summer1974": "not researched",
+      "rule": "invented films only"
+    },
+    {
+      "name": "Loew's State",
+      "kind": "movie house",
+      "sign": "STATE",
+      "summer1974": "not researched",
+      "rule": "only STATE on the sign: the first word is a company"
+    },
+    {
+      "name": "Embassy",
+      "kind": "movie house",
+      "sign": "EMBASSY",
+      "summer1974": "not researched",
+      "rule": "invented films only"
+    },
+    {
+      "name": "DeMille",
+      "kind": "movie house",
+      "sign": "DEMILLE",
+      "summer1974": "not researched",
+      "rule": "name of a real person: plain letters, no picture, no joke"
+    },
+    {
+      "name": "Morosco",
+      "kind": "stage",
+      "sign": "MOROSCO",
+      "summer1974": "A Moon for the Misbegotten; break July 13 to September 3",
+      "rule": ""
+    },
+    {
+      "name": "Bijou",
+      "kind": "stage",
+      "sign": "BIJOU",
+      "summer1974": "not found",
+      "rule": ""
+    },
+    {
+      "name": "Helen Hayes",
+      "kind": "stage",
+      "sign": "HELEN HAYES",
+      "summer1974": "not found",
+      "rule": "name of a real person, living in 1974: plain letters, no picture, no joke"
+    },
+    {
+      "name": "Music Box",
+      "kind": "stage",
+      "sign": "MUSIC BOX",
+      "summer1974": "nothing listed February to October 1974",
+      "rule": "dark"
+    },
+    {
+      "name": "Imperial",
+      "kind": "stage",
+      "sign": "IMPERIAL",
+      "summer1974": "Pippin",
+      "rule": ""
+    },
+    {
+      "name": "Plymouth",
+      "kind": "stage",
+      "sign": "PLYMOUTH",
+      "summer1974": "Good Evening; its end wasn't checked",
+      "rule": ""
+    },
+    {
+      "name": "Royale",
+      "kind": "stage",
+      "sign": "ROYALE",
+      "summer1974": "Grease",
+      "rule": ""
+    },
+    {
+      "name": "Booth",
+      "kind": "stage",
+      "sign": "BOOTH",
+      "summer1974": "not researched",
+      "rule": ""
+    },
+    {
+      "name": "Shubert",
+      "kind": "stage",
+      "sign": "SHUBERT",
+      "summer1974": "not researched",
+      "rule": "the theater's name only, never the company's"
+    },
+    {
+      "name": "46th Street",
+      "kind": "stage",
+      "sign": "46TH STREET THEATRE",
+      "summer1974": "Raisin",
+      "rule": ""
+    },
+    {
+      "name": "Hotel Piccadilly",
+      "kind": "hotel",
+      "sign": "HOTEL PICCADILLY",
+      "summer1974": "not researched",
+      "rule": "plain letters, no crest"
+    }
+  ],
+  "realHouseRules": [
+    "Real theaters and the hotel keep their names, in plain letters drawn fresh: no copied logo, marquee design or photograph. Movie house chains and film companies are never named.",
+    "Real plays (Raisin, Grease, Pippin, Good Evening, A Moon for the Misbegotten): the title in plain capitals and the word THEATRE, as facts. No logo, no artwork, no names of people, no quotes from reviews, no prizes.",
+    "Movie houses show our invented films only, each on one house. No adult film at a house with a real name.",
+    "A house marked `not found` or `not researched`: name and lights only, no title and no claim that it is closed.",
+    "Slogans and jokes stand on our own brands only."
   ]
 }

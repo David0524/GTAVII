@@ -484,6 +484,69 @@ ONE GROSS ONLY|novelty importer|144. THAT'S A GROSS. DON'T ASK FOR 12
 PAPER MOONRISE|lanterns, paper goods|FOLDS FLAT. SO DO WE IN AUGUST
 SQUEAK & SONS|rubber novelties|YES, THEY ALL SQUEAK
 '''
+# W 42nd to W 47th (exteriors 8, 25 Dec). brand id | sign lines, first largest | how it looks and moves
+SPECTACULAR = '''
+winceton|WINCETON/SOMEBODY HAD TO|A painted face 9 m high, mouth in an O. Nothing comes out: the ring machine has been broken for years. A mechanic's ladder leans on the chin.
+marlbrawl|MARLBRAWL/SMOKE FIRST, SWING LATER|A cowboy with a black eye, cut out against the sky. The hat brim is outlined in bulbs, four of them dead.
+ghoul|GHOUL MENTHOLS/COLDER THAN YOU|Pale green neon round a pale man, smiling. The smile flickers.
+seagrumps|SEAGRUMP'S CANADIAN/NORTH OF SORRY|Gold capitals on dark green, lit from below. The moose looks away; every minute its eye moves back.
+beefwaiter|BEEFWAITER GIN/DRY. NO, DRIER|The waiter's tray tips a little, the glass slides, he catches it. Three positions in neon.
+johnny_loiter|JOHNNY LOITER SCOTCH/IN NO HURRY|A lamp post in neon that switches on; the man leaning on it doesn't move.
+blinkon|BLINKON/YOU BLINKED|A camera in 2,000 bulbs. The flash goes off, and only then does the shutter close.
+sanyawn|SANYAWN/THE LATE, LATE, LATE SHOW|The second A opens slowly over ten seconds and shuts fast.
+allegony|ALLEGONY AIRLINES/SHORT HOPS. LONG FACES|A small cut-out plane on a rail: it goes 4 m, waits, comes back.
+air_frantic|AIR FRANTIC/PARIS, EVENTUALLY|A clock with five hands, all at different speeds.
+heavys|HEAVY'S JEANS/THEY SHRINK. YOU DON'T|A pair of jeans 11 m high standing by itself, stitched in orange bulbs.
+coppergroan|COPPERGROAN/YOU WERE WARNED|The deck chair man from behind. His back goes from cream to pink to red in four steps.
+tardex|TARDEX/LATE, BUT EXACTLY|A working clock, eleven minutes slow. It never shows the right time.
+castaway_convertibles|CASTAWAY CONVERTIBLES/COMPANY NEVER LEAVES|The sofa opens in three steps of neon. The sleeper stays asleep.
+cola_coma|COLA-COMA/WAKE UP LATER|Cream block capitals on brown and amber, the eye in the O closing. On this sign no red disc and no flowing script.
+'''
+# id | sign lines | small line | look
+SQUARE2 = '''
+film board
+the_bridge_that_left_town|THE BRIDGE THAT LEFT TOWN|5:15 P.M. Everyone was on it.|disaster: the block-long board, Broadway from 45th to 46th; a bridge walking off to the right on its own legs, cars holding on
+five_bows_of_the_mantis|FIVE BOWS OF THE MANTIS|He bows. You fall.|kung fu, yellow, one adult fighter bowing very politely
+the_long_invoice|THE LONG INVOICE|Forty a day. Hats extra.|private eye, brown and rain blue, a hat on a desk
+swell_swell_swell|SWELL, SWELL, SWELL|1934. Nobody eats. Everybody taps.|nostalgia musical, silver and peach, forty legs and one shoe missing
+the_basement_knows_latin|THE BASEMENT KNOWS LATIN|So does the furnace.|devil picture, black, a cellar door with light under it; adults only in the picture
+willa_storm_collects|WILLA STORM COLLECTS|The block called. She picked up.|action, orange and purple, a woman of forty in a white suit with a telephone
+street front
+howard_yawnson|HOWARD YAWNSON'S|ONE FLAVOR, MANY COLORS|the big sign at 46th: tomato and cream, not orange and turquoise (brands.json)
+flapjack_flats|FLAPJACK FLATS|STACK OF 3, $1.10. OF 9, YOUR FAULT|pancake house, open all night, brown and butter yellow
+papaya_baron|PAPAYA BARON|FRANK AND A JUICE 65¢. NO CHAIRS|stand open to the sidewalk, yellow and green tile
+two_left_feet|TWO LEFT FEET BALLROOM|WE LEAD. YOU APOLOGIZE|dance hall, second floor, pink neon couple; ADULTS on the door
+b_side|THE B SIDE|WE HAVE THE OTHER ONE|record store, black and orange, sleeves in the window from our own artists
+last_gasp|LAST GASP CAMERAS|EVERYTHING MUST GO. ASK HOW LONG|cameras and electronics, paper banners over older paper banners
+grand_finale|GRAND FINALE RADIO|FINAL WEEK · 11TH YEAR|cameras and electronics, a clock counting nothing
+movies_25|MOVIES 25¢|ADULTS ONLY · CHANGE INSIDE|arcade by its letters only: red on white, painted-out glass, no picture and no figure
+warm_wax|HALL OF WARM WAX|40 PRESIDENTS AND A FAN|wax museum, stairs down, a stiff gentleman in the window with a paper fan
+flea_circuit|THE FLEA CIRCUIT|60 STALLS. NOBODY'S WARRANTY|flea market in a former movie house, hand-painted boards
+official booth
+half_price|TODAY'S SHOWS/HALF PRICE|THE LINE IS FULL PRICE|the ticket booth on Duffy Square, open since June 1973: pipes and white canvas, plain red capitals. Never its real four-letter name; that is a mark
+recruiting|U.S. ARMED FORCES/RECRUITING|.|booth on the 43rd Street island: plain capitals only; no seal, no emblem, no poster and no joke
+'''
+# real houses keep their names (user, 2 Dec 2026: iconic places stay). name | kind | sign | summer 1974 | rule
+REALHOUSES = '''
+Palace|stage|PALACE|not researched|.
+Astor|movie house, closed|ASTOR|closed since May 30, 1972; shops in the lobby (Wikipedia)|dark, letters dead or gone
+Victoria|movie house|VICTORIA|not found|invented films only
+Criterion|movie house|CRITERION|not researched|invented films only
+Loew's State|movie house|STATE|not researched|only STATE on the sign: the first word is a company
+Embassy|movie house|EMBASSY|not researched|invented films only
+DeMille|movie house|DEMILLE|not researched|name of a real person: plain letters, no picture, no joke
+Morosco|stage|MOROSCO|A Moon for the Misbegotten; break July 13 to September 3|.
+Bijou|stage|BIJOU|not found|.
+Helen Hayes|stage|HELEN HAYES|not found|name of a real person, living in 1974: plain letters, no picture, no joke
+Music Box|stage|MUSIC BOX|nothing listed February to October 1974|dark
+Imperial|stage|IMPERIAL|Pippin|.
+Plymouth Theater|stage|PLYMOUTH|Good Evening; its end wasn't checked|.
+Royale|stage|ROYALE|Grease|.
+Booth|stage|BOOTH|not researched|.
+Shubert|stage|SHUBERT|not researched|the theater's name only, never the company's
+46th Street|stage|46TH STREET|Raisin|.
+Hotel Piccadilly|hotel|HOTEL PICCADILLY|not researched|plain letters, no crest
+'''
 # Broadway and Seventh Ave round Times Square, sidewalk to roof (oversight, 24 Dec). kind lines have one field.
 # id | sign lines | small print or window card | look
 SQUARE = '''
@@ -657,8 +720,20 @@ for r in rows(SQUARE, 4):
     if isinstance(r, str): kd = r; continue
     square.append(dict(id='square.' + r[0], kind=kd, height=BAND[kd], text=r[1].split('/'), small=r[2], look=r[3]))
 
+spect = [dict(id='spectacular.' + b, brand='brand.' + b, text=t.split('/'), look=k) for b, t, k in rows(SPECTACULAR, 3)]
+north, kd = [], None
+for r in rows(SQUARE2, 4):
+    if isinstance(r, str): kd = r; continue
+    north.append(dict(id='square.' + r[0], kind=kd, text=r[1].split('/'), small='' if r[2] == '.' else r[2], look=r[3]))
+realhouses = [dict(name=n, kind=k, sign=g, summer1974=w, rule='' if u == '.' else u) for n, k, g, w, u in rows(REALHOUSES, 5)]
+NORTH_RULES = ['Real theaters and the hotel keep their names, in plain letters drawn fresh: no copied logo, marquee design or photograph. Movie house chains and film companies are never named.',
+               'Real plays (Raisin, Grease, Pippin, Good Evening, A Moon for the Misbegotten): the title in plain capitals and the house's name, as facts. No logo, no artwork, no names of people, no quotes from reviews, no prizes.',
+               'Movie houses show our invented films only, each on one house. No adult film at a house with a real name.',
+               'A house marked `not found` or `not researched`: name and lights only, no title and no claim that it is closed.',
+               'Slogans and jokes stand on our own brands only.']
+
 OUT = {
- 'signs_times_square.json': dict(_note=NOTE + 'Broadway and Seventh Ave round Times Square, sidewalk to roof; add to signs_deuce.json and the three giant signs in times_square.json. Sorted by `kind`; `height` is where on a front that kind belongs. `text`: sign lines, first largest. `small`: the marquee board, poster line, window card or, for roof signs, walls and posters, the size or the age and make. Which building carries which sign is the exteriors team\'s choice. A film goes on one marquee only.', signs=square),
+ 'signs_times_square.json': dict(_note=NOTE + 'Broadway and Seventh Ave round Times Square, sidewalk to roof; add to signs_deuce.json and the three giant signs in times_square.json. Sorted by `kind`; `height` is where on a front that kind belongs. `text`: sign lines, first largest. `small`: the marquee board, poster line, window card or, for roof signs, walls and posters, the size or the age and make. Which building carries which sign is the exteriors team\'s choice. A film goes on one marquee only.', signs=square, spectaculars=spect, northOf43rd=north, realHouses=realhouses, realHouseRules=NORTH_RULES),
  'signs_fifth.json': dict(_note=NOTE + 'Fifth and Madison Aves and E 31st St. `sign` is the name over the shop, 16 characters or fewer; `window` is a small card in the window. The department store from Fifth to Madison, 34th to 35th, is B. Alderman & Co. (brands.json).', shops=fifth),
  'signs_tenderloin.json': dict(_note=NOTE + 'W 27th to W 33rd. `storefront` goes over the window; `wallSign` is painted high on brick, first line largest. style: wall (fresh paint), ghost (faded, 1920s to 1940s), awning, neon. Exact building is the exteriors team\'s choice within `block` (avenues; streets for Broadway). Joke lines are small print.', shops=shops),
  'signs_garment.json': dict(_note=NOTE + 'W 35th to W 40th, 6th to 9th Aves. Same fields as signs_tenderloin.json. Upper-floor houses go on windows, door directories and walls. The wall sign\'s last line is the sign painter\'s joke; set it small. `repeat`: a plain neighborhood shop that may stand more than once, at least three blocks from its twin; `block` is empty, `street` is an area, and the exteriors of other districts may use it too. `windowCards`: its trade in window_cards.json.', shops=garment),
@@ -666,6 +741,8 @@ OUT = {
  'room_papers.json': dict(_note=NOTE + 'Papers for the Corwin and the other story rooms: notices, racing forms and newspaper inside pages. A front page belongs to newspapers.json; the inside pages here fit any issue. Finished art in assets/prompts/sources/interiors.json keeps its own text; these add to it. `when`: mission window, or always. `hand`: who wrote it or how it is printed. Korean lines need a native reader before release. Prices are 1974 estimates.', papers=papers),
 }
 err = []
+for x in spect:
+    if len(x['text']) != 2 or not 2 <= len(x['text'][1].split()) <= 5: err.append(f"spectacular: {x['text']}")
 def load(p): return json.load(open(os.path.join(ROOT, p)))
 known = {b['name'].lower() for b in load('content/businesses.json')['businesses']}
 names = [s['name'] for s in shops + garment + deuce] + [x['sign'] for x in fifth]
