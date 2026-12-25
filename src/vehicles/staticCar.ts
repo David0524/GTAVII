@@ -6,6 +6,8 @@ import type { ModelSpec } from './gen/spec';
 import { createMaterialSet, sharesMaterials, type Quality } from './gen/materials';
 import { bindTex, sharedPlateMaterial } from './gen/objTex';
 import { wearShape } from './wearShape';
+import { fixedMeshes, VEH_ONE } from './oneMesh';
+import { SignSheet, signsOf } from './signSheet';
 import { buildDecals } from './gen/decals';
 import { drawPlate } from './gen/decals';
 
@@ -29,6 +31,10 @@ export interface StaticCarOptions {
   /** Dirt override (0..1); default the variant's own. */
   dirt?: number;
   onGround?: boolean;
+  /** Rain on the paint and the glass, 0..1 (as Vehicle.setWetness). */
+  wet?: number;
+  /** Its lamps are lit; the beam itself is the caller's (a LightCandidate for the CarLightPool, `beam()` below). */
+  headlights?: boolean;
   quality?: Quality;
   /** Draw with the tier's shared material sets (parked promotions: a car costs no node builds once its structure is warm). */
   share?: boolean;
@@ -43,6 +49,10 @@ export interface StaticCarOptions {
    * ~25; parked cars promoted to LOD0). Hood closed, wheels on, no flats: those options are ignored.
    */
   merged?: boolean;
+  /** Paint override (hex), e.g. a showroom car in the colour the set calls for. */
+  paint?: number;
+  /** A new car on display: no dirt, no age or rust, no plates (the dealer's floor, interiors' Penn Station plinth). */
+  showroom?: boolean;
 }
 
 /** A static car's material options (the share key's input: tests check the warm-up covers every structure). */
@@ -57,13 +67,24 @@ export function createStaticCar(scene: THREE.Object3D, modelId: string, pose: { 
   if (!spec) throw new Error(`unknown vehicle model ${modelId}`);
   const v = variantOf(spec, o.variant ?? 0);
   const g = getAsset(spec, v).lod0;
-  const mats = createMaterialSet(o.quality ?? 'high', { ...staticSetOptions(spec, v, g, o.dirt), share: o.share });
+  const base = staticSetOptions(spec, v, g, o.showroom ? 0 : o.dirt);
+  const setOpts = o.showroom || o.paint !== undefined
+    ? { ...base, paint: o.paint ?? base.paint, metallic: o.showroom ? true : base.metallic, wear: o.showroom ? { ...base.wear, age: 0, rust: 0 } : base.wear }
+    : base;
+  const mats = createMaterialSet(o.quality ?? 'high', { ...setOpts, share: o.share && !o.showroom && o.paint === undefined });
+  if (o.wet) mats.u.wet.value = o.wet;
+  if (o.headlights) { mats.lamps.headlamp.value = 1.6; mats.lamps.taillamp.value = 1; }
   const root = new THREE.Group();
   root.name = `static-car:${modelId}`;
   const car = new THREE.Group();
   root.add(car);
   const mesh = (geo: THREE.BufferGeometry | null, arr = mats.array) => { if (!geo) return null; const m = new THREE.Mesh(geo, arr); m.castShadow = true; m.receiveShadow = true; car.add(m); return m; };
-  const own: THREE.BufferGeometry[] = [];
+  const own: { dispose(): void }[] = [];
+  if (o.merged && VEH_ONE) { // the detailed cars' own mesh and shaders (oneMesh.ts)
+    const f = fixedMeshes(g, mats.joined, spec.tireW + 0.04);
+    car.add(f.mesh, f.shadow); own.push(f);
+    return { ...finish(scene, root, car, spec, g, v, pose, o, mats, own), steer: f.steer };
+  }
   if (o.merged) {
     const panels = [g.body, g.bumperF, g.bumperR, g.steering?.geo ?? null, g.trunkLid?.geo ?? null, g.hood, ...g.doors.map((d) => d.geo)]
       .filter((x): x is THREE.BufferGeometry => !!x).map((geo) => ({ geo }));
@@ -125,24 +146,29 @@ export function createStaticCar(scene: THREE.Object3D, modelId: string, pose: { 
   return finish(scene, root, car, spec, g, v, pose, o, mats, own);
 }
 
-function finish(scene: THREE.Object3D, root: THREE.Group, car: THREE.Group, spec: ModelSpec, g: GeneratedModel, v: Variant, pose: { x: number; y: number; z: number; yaw: number }, o: StaticCarOptions, mats: ReturnType<typeof createMaterialSet>, own: THREE.BufferGeometry[]) {
+function finish(scene: THREE.Object3D, root: THREE.Group, car: THREE.Group, spec: ModelSpec, g: GeneratedModel, v: Variant, pose: { x: number; y: number; z: number; yaw: number }, o: StaticCarOptions, mats: ReturnType<typeof createMaterialSet>, own: { dispose(): void }[]) {
   // lettering and plates
   const shared = !!o.share && sharesMaterials(o.quality ?? 'high');
   mats.bind(root); // shared sets: this car's values (no-op for its own set)
-  const decals = buildDecals(g.decals, v.seed, spec.cls === 'bus' ? 'bus' : spec.cls === 'garbage' ? 'garbage' : 'other', shared);
+  const decals = buildDecals(g.decals, v.seed, spec.cls === 'bus' ? 'bus' : spec.cls === 'garbage' ? 'garbage' : 'other', shared, (o.quality ?? 'high') === 'high' || o.quality === 'ultra', o.paint ?? v.paint);
   car.add(decals.group);
   const plateTex = new THREE.CanvasTexture(drawPlate('', { commercial: !['sedan', 'police', 'coupe', 'compact', 'wagon', 'taxi'].includes(spec.cls) }));
   plateTex.colorSpace = THREE.SRGBColorSpace;
   const plateMat = shared ? sharedPlateMaterial() : new THREE.MeshStandardNodeMaterial({ map: plateTex, roughness: 0.5, metalness: 0.2 });
   const plateGeos: THREE.BufferGeometry[] = [];
-  for (const p of g.plates) { const pm = new THREE.Mesh(new THREE.PlaneGeometry(0.305, 0.152), plateMat); plateGeos.push(pm.geometry); pm.position.set(...p.pos); pm.lookAt(p.pos[0] + p.normal[0], p.pos[1] + p.normal[1], p.pos[2] + p.normal[2]); if (shared) bindTex(pm, plateTex); car.add(pm); }
+  if (!o.showroom) for (const p of g.plates) { const pm = new THREE.Mesh(new THREE.PlaneGeometry(0.305, 0.152), plateMat); plateGeos.push(pm.geometry); pm.position.set(...p.pos); pm.lookAt(p.pos[0] + p.normal[0], p.pos[1] + p.normal[1], p.pos[2] + p.normal[2]); if (shared) bindTex(pm, plateTex); car.add(pm); }
+  const sheet = shared && o.merged && VEH_ONE ? SignSheet.make(root, [car], signsOf(car)) : null;
   // the model's origin is the ground under it; the body's underside sits at sillY - 0.08
   const underside = spec.sillY - 0.08;
   root.position.set(pose.x, o.onGround ? pose.y : pose.y - underside, pose.z);
   root.rotation.y = pose.yaw;
   scene.add(root);
   return {
+    /** Turns the front wheels (merged cars only). */
+    steer: undefined as ((angle: number) => void) | undefined,
     object: root,
+    /** Headlamp centre and aim in the world, as Vehicle.lightCandidate gives them. */
+    beam() { root.updateMatrixWorld(true); const y = 0.75; return { pos: car.localToWorld(new THREE.Vector3(0, y, g.minZ - 0.05)), target: car.localToWorld(new THREE.Vector3(0, 0.35, g.minZ - 12)) }; },
     /** For the interiors' own bookkeeping: the generated local extents. */
     extents: { minZ: g.minZ, maxZ: g.maxZ, halfW: g.halfW, height: g.height, underside, wheels: g.wheels.map((w, i) => ({ index: i, x: w.x, z: w.z, side: w.side, front: w.z < 0 })) },
     dispose() {
@@ -150,6 +176,7 @@ function finish(scene: THREE.Object3D, root: THREE.Group, car: THREE.Group, spec
       root.traverse((c) => c.dispatchEvent({ type: 'dispose' } as never));
       decals.dispose(); mats.dispose(); plateTex.dispose(); if (!shared) plateMat.dispose(); for (const pg of plateGeos) pg.dispose();
       for (const x of own) x.dispose();
+      sheet?.dispose();
       car.traverse((c) => { const m = c as THREE.Mesh; if (m.isMesh && (m.geometry.type === 'CylinderGeometry' || m.geometry.userData.flatTyre)) m.geometry.dispose(); });
     },
   };

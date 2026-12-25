@@ -81,15 +81,32 @@ const pedId = (id: string) => Number(id.startsWith('ped:') ? id.slice(4) : id);
 export const CORNER_GRACE = 4;
 /** 1. Pedestrian port over setGoal/kill. */
 export function simAgentPort(sim: SimLike): AgentPort {
-  let idx = new Map<unknown, SimPedView>(), idxArr: readonly SimPedView[] | null = null, idxLen = -1, idxAt = -1e9;
+  // perf (12-16, Low, seed 1974): snap() was the biggest allocation on the sim data path (21 MB per ~137 s). Snapshots,
+  // the id index and the peds() arrays are now reused in place: one PedSnapshot per sim ped, refreshed on read. Callers
+  // read a snapshot at once and don't keep it across frames (ensurePed's fallback reads the same live object).
+  const idx = new Map<unknown, SimPedView>(); let idxArr: readonly SimPedView[] | null = null, idxLen = -1, idxAt = -1e9;
+  const snaps = new Map<unknown, PedSnapshot>(), seen = new Set<unknown>();
   const byId = () => {
     const arr = sim.peds, t = Date.now();
-    if (arr !== idxArr || arr.length !== idxLen || t - idxAt > 50) { idx = new Map(arr.map((q) => [q.id, q])); idxArr = arr; idxLen = arr.length; idxAt = t; }
+    if (arr !== idxArr || arr.length !== idxLen || t - idxAt > 50) {
+      idx.clear(); seen.clear();
+      for (let i = 0; i < arr.length; i++) { idx.set(arr[i].id, arr[i]); seen.add(arr[i].id); }
+      for (const k of snaps.keys()) if (!seen.has(k)) snaps.delete(k); // peds the sim dropped
+      idxArr = arr; idxLen = arr.length; idxAt = t;
+    }
     return idx;
   };
-  const snap = (p: SimPedView): PedSnapshot => ({ id: `ped:${p.id}`, x: p.x, y: p.y, z: p.z, yaw: p.yaw, alive: p.state !== 'dead', nerve: p.nerve });
+  const snap = (p: SimPedView): PedSnapshot => {
+    let s = snaps.get(p.id);
+    if (!s) { s = { id: `ped:${p.id}`, x: 0, y: 0, z: 0, yaw: 0, alive: true, nerve: 0 }; snaps.set(p.id, s); }
+    s.x = p.x; s.y = p.y; s.z = p.z; s.yaw = p.yaw; s.alive = p.state !== 'dead'; s.nerve = p.nerve;
+    return s;
+  };
+  // a small ring of arrays, so a peds() loop that calls peds() again inside doesn't have its array cut from under it
+  const ring: PedSnapshot[][] = [[], [], [], []]; let ringAt = 0;
+  const pedsNow = () => { const out = ring[ringAt = (ringAt + 1) & 3]; const arr = sim.peds; byId(); out.length = arr.length; for (let i = 0; i < arr.length; i++) out[i] = snap(arr[i]); return out; };
   return {
-    peds: () => sim.peds.map(snap),
+    peds: pedsNow,
     // an id → ped map, rebuilt when the sim's array changes or every 50 ms: actor pos() calls this per ped per frame,
     // and a linear find made aim targets and melee O(actors × peds)
     ped: (id) => { const n = pedId(id); const p = byId().get(n); return p ? snap(p) : undefined; },

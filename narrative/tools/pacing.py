@@ -12,7 +12,7 @@ Every change is additive and keyed by mission and objective id. Remove the impor
 MID = {  # (mission, objective): (atProgress, where)
  ("lunch_counter", "o5"): (0.5, "Fifth Ave & W 35th St"),
  ("cold_storage", "o3"): (0.5, "W 34th St & 9th Ave (half way to 39th & Ninth)"),
- ("surcharge", "o2"): (0.5, "W 36th St & 7th Ave"), ("surcharge", "o3"): (0.5, "W 35th St & 7th Ave"),
+ ("surcharge", "o2"): (0.5, "W 37th St & 7th Ave"), ("surcharge", "o3"): (0.5, "W 35th St & 7th Ave"),
  ("surcharge", "o4"): (0.5, "W 32nd St & 7th Ave"),
  ("five_am", "o2c"): (0.5, "W 28th St & 7th Ave"),
  ("margin_call", "o4b"): (0.5, "the tail drops back once; restore with them 100 m behind"),
@@ -21,8 +21,8 @@ MID = {  # (mission, objective): (atProgress, where)
  ("the_march", "o2"): (0.5, "Broadway & W 32nd St"),
  ("tax_day", "o4"): (0.5, "W 42nd St & 8th Ave"), ("tax_day", "o6"): (0.5, "8th Ave & W 40th St"),
  ("independence_day", "o6"): (0.5, "8th Ave & W 38th St"),
- ("fire_watch", "o8"): (0.5, "W 31st St & 7th Ave"),
- ("contact_sheet", "o3"): (0.5, "Fifth Ave & W 34th St"), ("contact_sheet", "o6"): (0.5, "W 33rd St & 6th Ave"),
+ ("fire_watch", "o8"): (0.5, "W 31st St & Broadway"),
+ ("contact_sheet", "o3"): (0.5, "5th Ave & W 36th St"), ("contact_sheet", "o6"): (0.5, "W 36th St & 6th Ave"),
  ("contact_sheet", "o8"): (0.5, "W 33rd St & 7th Ave"),
  ("shoebox", "o9"): (0.5, "W 26th St & 7th Ave"),
  ("hack", "o6b"): (0.5, "8th Ave & W 38th St"),
@@ -44,11 +44,11 @@ CURVE = {
  ("shoebox", "o7"): {"weapons": ["item.nightstick"], "note": "Brannock fights with his nightstick (a weapon melee; Act 3 curve). Hazards: the platform edge and an arriving train. Content rule: no instructional detail about the third rail; it's a visible 'do not' hazard only. Cops among the targets are ordinary killable police (heat only)."},
  ("exposure", "o7b"): {"targets": [{"archetype": "npc.plainclothes", "count": 5}], "weapons": ["item.revolver_service"], "durationSec": 75},
  ("lease", "o2b"): {"targets": [{"character": "char.lonnie_gage"}, {"archetype": "npc.lonnie_crew", "count": 2}],
-    "text": "Lonnie's last try: him and two more", "note": "His last try is his biggest (Act 3 curve). Nonlethal is allowed. Cops among the targets are ordinary killable police (heat only)."},
+    "text": "Fight off Lonnie and his two men", "note": "His last try is his biggest (Act 3 curve). Nonlethal is allowed. Cops among the targets are ordinary killable police (heat only)."},
  ("flip", "o5b"): {"targets": [{"archetype": "npc.carrier_muscle", "count": 6}]},
  ("flip", "o6"): {"getaway": {"startHeat": 2, "pursuers": "radio cars: they heard the shooting", "note": "Act 3 curve: the drive home is a getaway."}},
  ("the_march", "o2b"): {"targets": [{"archetype": "npc.prentiss_mover", "count": 6}], "waves": [3, 3]},
- ("the_car", "o3"): {"timeLimitSec": 90, "timerNote": "Mayhew's engine is running. Reach the car before he pulls away (Act 3 curve: one tight window)."},
+ ("the_car", "o3"): {"timeLimitSec": 150, "timerNote": "Mayhew's engine is running. Reach the car before he pulls away (Act 3 curve: one tight window)."},
 }
 
 LOSABLE = {  # chases you can now fail by letting the quarry get away (catch chases) or by being caught (shake-a-tail)
@@ -70,9 +70,9 @@ def _o(m, oid):
     return next((o for o in m["objectives"] if o["id"] == oid), None)
 
 
-def _fail(m, t, note=None):
+def _fail(m, t, note=None, **more):
     if not any(f["type"] == t for f in m["fail"]):
-        m["fail"].insert(0, dict({"type": t}, **({"note": note} if note else {})))
+        m["fail"].insert(0, dict({"type": t}, **({"note": note} if note else {}), **more))
 
 
 def apply_one(m):
@@ -87,7 +87,7 @@ def apply_one(m):
     for (mk, oid), upd in CURVE.items():
         o = _o(m, oid) if mk == k else None
         if o: o.update(upd)
-        if o and "timeLimitSec" in upd: _fail(m, "timer", "Mayhew drove off. Retry from the checkpoint.")
+        if o and "timeLimitSec" in upd: _fail(m, "timer", "Mayhew drove off. Retry from the checkpoint.", objective=o["id"], seconds=upd["timeLimitSec"])
     for (mk, oid), spec in LOSABLE.items():
         o = _o(m, oid) if mk == k else None
         if not o: continue
@@ -120,7 +120,7 @@ def apply_one(m):
         o = _o(m, "o4")
         if o["type"] == "goto":
             o.update(type="chase", target="npc.cab_driver", vehicleAllowed=True, text="Beat a rival cab to Herald Square",
-                     race={"to": o.get("to", "W 34th St & 6th Ave"), "rival": "a Checkmate cab after the same fare",
+                     race={"to": o.get("to", "W 34th St & 6th Ave"), "rival": "a Stalemate cab after the same fare",
                            "onLose": {"note": "No fail. The rival takes the fare; Delroy laughs; no tip on this leg."}},
                      note="Act 1 variety (audit): the first race, in Delroy's cab. No timer; the rival rubber-bands.")
     if k == "tax_day":
@@ -136,7 +136,7 @@ def apply_one(m):
         if o.get("type") == "combat":
             o.clear()
             o.update(id="o6b", type="goto", to="W 39th St & 8th Ave", radius=20, passenger="char.tina_mercado",
-                     vehicle="vehicle_role.cab", text="Getaway: Tina out in Delroy's cab",
+                     vehicle="vehicle_role.cab", text="Getaway: drive Tina to 39th & Eighth",
                      getaway={"startHeat": 1, "pursuers": "Lonnie's crew, on foot then in a car",
                               "note": "Act 3 variety (audit): the crowd brawl is traded for a getaway. Delroy drives, Delphine fights off the door."})
             if "vehicle_role.cab" not in m["vehicles"]: m["vehicles"].append("vehicle_role.cab")

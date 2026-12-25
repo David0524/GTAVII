@@ -42,4 +42,8 @@ test('passes that share one render list replay only their own commands', () => {
   for (let f = 0; f < 12; f++) { R.info.frame++; pass(ctxs.colour, () => pass(ctxs.normals, null)); }
   assert.equal(D.stats.late, 0); assert.ok(ran.colour >= 60 && ran.normals >= 60, `both passes replayed (${ran.colour}, ${ran.normals})`);
   assert.equal(ran.colour + normal.colour, 144, 'every object drawn in every colour pass'); assert.equal(ran.normals + normal.normals, 144, 'and in every pre-pass');
+  // someone waits to see two of them drawn (engine/nearStreet.ts): those take the normal path, where the wait is ticked off, and are replayed again after it
+  const watched = scene.children.slice(0, 2), wait = new Map<object, unknown>(watched.map((m) => [m, 0])); D.awaited = () => wait;
+  const before = { ...normal }, late = D.stats.late; R.info.frame++; pass(ctxs.colour, null); assert.equal(normal.colour - before.colour, 2, 'the two waited for, and only they, are drawn normally');
+  D.awaited = () => null; R.info.frame++; pass(ctxs.colour, null); assert.equal(normal.colour - before.colour, 2, 'their records are kept'); assert.equal(D.stats.late, late);
 });

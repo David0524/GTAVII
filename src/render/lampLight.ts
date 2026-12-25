@@ -48,6 +48,13 @@ export function setLampGrid(grid: LampGrid) {
   field = { grid, cells, lamps };
 }
 
+/** new jitters for these lamps (PowerGrid: a lamp without power never comes on) */
+export function setLampJitters(ids: readonly number[], jitter: (id: number) => number) {
+  if (!field) return;
+  for (const i of ids) field.grid.lamps[i * 8 + 6] = jitter(i); // [x y z kind][ax az jitter -], LAMP_ROW lamps a row
+  field.lamps.needsUpdate = true;
+}
+
 /** the lamps' irradiance (linear RGB) at the fragment; vec3(0) before setLampGrid */
 export function lampIrradiance(normal: N = normalWorld): N {
   if (!field) return vec3(0);

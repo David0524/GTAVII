@@ -82,14 +82,7 @@ export function installLeanDraw(renderer: Any, TSL: Any): LeanDraw {
 
   const classify = (state: Any): Lean => {
     const S: Lean = { render: -1, turn: -1, epoch: 0, noneOk: true, after: state.updateAfterNodes.length > 0, own: [], shared: [], before: [], beforeShared: [], mat: [], globals: null, snap: [] };
-    // a texture's "is it flipped" (WebGL2) and matrix uniforms are per-object callbacks in three, but follow the texture alone.
-    // A texture of the variant: shared by every object. The material's own texture: the flip follows the texture compared in
-    // unchanged(), the matrix can move without a version and stays the object's own
-    const ofTexture = new Map<Any, 'shared' | 'flip' | 'matrix'>(), ofMaterial = new Set<Any>();
-    for (const n of state.updateNodes) if (n.isMaterialReferenceNode && n.node?.isTextureNode) ofMaterial.add(n.node.getBase());
-    for (const g of state.bindings ?? []) for (const b of g.bindings) { const t = b.textureNode?.getBase?.(); if (!t) continue; const m = ofMaterial.has(t); if (t._flipYUniform) ofTexture.set(t._flipYUniform, m ? 'flip' : 'shared'); if (t._matrixUniform) ofTexture.set(t._matrixUniform, m ? 'matrix' : 'shared'); }
     for (const n of state.updateNodes) {
-      const tx = ofTexture.get(n); if (tx !== undefined) { if (tx === 'shared') S.shared.push(n); else { S.own.push(n); if (tx === 'matrix') S.noneOk = false; } continue; }
       if (n.isMaterialReferenceNode && n.material === null) materialRefs.add(n);
       const type = n.getUpdateType();
       if (n.constructor.type === 'UniformGroupNode') { if (type !== 'object') S.shared.push(n); continue; }

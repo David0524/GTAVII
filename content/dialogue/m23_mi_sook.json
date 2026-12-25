@@ -3,6 +3,18 @@
   "context": "M23 o5. Hanyang House, the back room. Mi-sook unlocks a steel cabinet behind the kimchi crocks.",
   "lines": [
     {
+      "id": "l0a",
+      "speaker": "char.mi_sook_baek",
+      "emotion": "sharp",
+      "text": "You're soaked. And that's a nightstick bruise."
+    },
+    {
+      "id": "l0b",
+      "speaker": "char.delphine_moore",
+      "emotion": "breathless",
+      "text": "Detective Brannock missed his train. I didn't."
+    },
+    {
       "id": "l1",
       "speaker": "char.mi_sook_baek",
       "emotion": "sharp",
@@ -25,6 +37,12 @@
       "speaker": "char.mi_sook_baek",
       "emotion": "dry",
       "text": "There's no thirteen. You made it up just now. I like it."
+    },
+    {
+      "id": "l5",
+      "speaker": "char.mi_sook_baek",
+      "emotion": "dry",
+      "text": "Your Claudette telephoned. They voted. Four thousand, for seven years of counting."
     }
   ]
 }

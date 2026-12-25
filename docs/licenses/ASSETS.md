@@ -136,6 +136,7 @@ Each file was converted to greyscale, resized to 512² and re-encoded as JPEG (q
 | leather_r.jpg | Leather026 | Roughness | CC0 1.0 | vinyl and seat roughness |
 | metal_r.jpg | [Metal009](https://ambientcg.com/view?id=Metal009) | Roughness | CC0 1.0 | chrome wear in the roughness |
 | grime.jpg | [SurfaceImperfections003](https://ambientcg.com/view?id=SurfaceImperfections003) | Color | CC0 1.0 | dirt and rain-streak mask on paint and glass |
+| rust.jpg (also tex2k/) | [PaintedMetal008](https://ambientcg.com/view?id=PaintedMetal008) | Displacement (2K-JPG) | CC0 1.0 | rust chip field: the chips (relief below the paint) as a signed distance, 0.5 on the edge, plus the scan's pitting; added 2026-12-17 (licence re-checked at https://docs.ambientcg.com/license/) |
 
 Optional credit (CC0 needs none): "Created using Rubber004, Leather026, Metal009 and
 SurfaceImperfections003 from ambientCG.com, licensed under CC0 1.0 Universal."
@@ -316,6 +317,7 @@ first:
 | vinyl_shiny | Leather024 | https://ambientcg.com/a/Leather024 | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-10 | public/textures/interiors/vinyl_shiny/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
 | tile_quarry | Tiles139 | https://ambientcg.com/a/Tiles139 | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-10 | public/textures/interiors/tile_quarry/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
 | Men's shirt with tie, tucked: `elvs_male_shirt_tie_tucked1` by Elvaerwyn, MakeHuman community repository nid 1799 (http://www.makehumancommunity.org, asset metadata https://files.makehumancommunity.org/sites/default/files/assets.json), in the patrol uniform kit `mh_uniform_patrol` with Toigo's (MRT, CC0) suit trousers | CC BY, version unstated (.mhclo header "# license CC_by"; repository metadata "CC-BY"); accepted for this asset only by oversight 2026-12-10 under the user's policy (CC0, or CC-BY with credit, no NC). Allowlisted by file hash in tools/characters/build-mh-garments.ts (sha256 3dd4b9f0c132435bc3431efb89c844030a538e8c2f06ef6ff575ef7d420a68dc); not a general unversioned-CC-BY path | Modified: refitted to our bodies, recoloured per uniform (shirt, trousers, tie), merged with the trousers into one kit, simplified for the crowd LODs. Attribution in public/characters/rbg/CREDITS-MakeHuman.md (credit, link, changes indicated, no endorsement implied: CC BY 3.0 and 4.0 terms) | `mh_uniform_patrol` (police and guards, men) |
+| Cine-tier head maps `public/characters/rb/<head>_{c,n,o}.1024.ktx2` (+ `.json` sidecars) for lead_teddy, lead_nick, lead_delphine and the nine ICT cast heads in cutscenes | Same as each source head (Rocketbox MIT for lead_teddy/lead_nick; ICT-FaceKit synthesised identities with MakeHuman CC0 skin detail for the rest) | Re-encodes of the committed `_c/_n/_o.webp` maps (tools/textures/ktx2.ts, tier 1024; the ICT `_o` maps through tools/characters/cine-omaps.ts, alpha 255 outside the card triangles), 2026-12-17 | Cutscene cast on Low (cine LOD, board 153) |
 
 ## Interiors: magazine cover photographs (public/textures/interiors/covers)
 

@@ -179,6 +179,8 @@ export function buildStreetLights(streets: StreetRec[]): StreetLightsGroup {
   g.userData.count = n;
   g.userData.poleCells = poleCells;
   g.userData.lamps = lamps;
+  /** heads and glare of these lamps take their jitter from `lamps` again (PowerGrid) */
+  g.userData.jitters = (ids: readonly number[]) => { for (const i of ids) if (i < n) jitters[i] = lamps[i].jitter; for (const mesh of [bowls, glare]) mesh.geometry.attributes.lampJitter.needsUpdate = true; };
   return g;
 }
 

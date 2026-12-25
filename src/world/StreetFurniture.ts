@@ -198,9 +198,9 @@ export class StreetFurniture {
     return true;
   }
 
-  /** Sidewalk footprints for the sim's pedestrians to step around (Simulation.setObstacles). Hydrants are the sim's own. */
-  obstacles(includeSignals = true): { x: number; z: number; r: number }[] {
-    const R: Record<string, number> = { callbox: 0.25, payphone: 0.7, mailbox: 0.4, meter: 0.15, newsstand: 1.5, trash: 0.35, busstop: 0.15 };
+  /** Sidewalk footprints for the sim's pedestrians to step around (Simulation.setObstacles). Hydrants are the sim's own (asked for by who else needs them). */
+  obstacles(includeSignals = true, includeHydrants = false): { x: number; z: number; r: number }[] {
+    const R: Record<string, number> = { callbox: 0.25, payphone: 0.7, mailbox: 0.4, meter: 0.15, newsstand: 1.5, trash: 0.35, busstop: 0.15, ...(includeHydrants ? { hydrant: 0.22 } : {}) };
     const out: { x: number; z: number; r: number }[] = [];
     for (const [type, x, z] of this.data?.items ?? []) if (R[type]) out.push({ x, z, r: R[type] });
     if (includeSignals) for (const s of this.data?.signals ?? []) out.push({ x: s[0], z: s[1], r: 0.2 });

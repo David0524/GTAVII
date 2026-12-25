@@ -7,6 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three/webgpu';
 import { CrowdRenderer } from '../src/characters/crowd/CrowdRenderer';
+import { TurnGate } from '../src/characters/crowd/nearPick';
 import { hash2 } from '../src/characters/util/rng';
 
 const rand = (seed: number) => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -24,9 +25,9 @@ export function crowd(Cls: any) {
   const r = Object.assign(Object.create(Cls.prototype), {
     templates, toBuild: [], warmMeshes: [], realDrawn: false, lastT: 0, clock: 0, atlasData: new Uint16Array(0), tplInFlight: 0, bumped: new Set(),
     stats: { templatesReady: 10, nearBuilds: 0, overflow: 0, nearLod0: 0 }, readyN: -1, ready: [], byFamily: new Map(), byArch: new Map(), farSet: new Map(), midSet: new Map(), simplified: 0,
-    cp: new THREE.Vector3(), frustum: new THREE.Frustum(), pv: new THREE.Matrix4(), sphere: new THREE.Sphere(new THREE.Vector3(), 1.2), cartM: new THREE.Matrix4(), frameNo: 0, nearCands: [], frameStates: [], lastPos: new Map(),
+    cp: new THREE.Vector3(), frustum: new THREE.Frustum(), pv: new THREE.Matrix4(), sphere: new THREE.Sphere(new THREE.Vector3(), 1.2), cartM: new THREE.Matrix4(), frameNo: 0, turnGate: new TurnGate(), nearCands: [], frameStates: [], lastPos: new Map(),
     agents: new Map(), planCache: new Map(ARCH.map((a, i) => [a, [i, i + 5]])), plan: [], planArch: [], yawOff: Math.PI, max: 100,
-    q: { near: 6, nearR: 11, midR: 40, farR: 130, occLod0: 2 }, nearLod: 1, nearPool: new Map(), workerReady: true, worker: { postMessage: (m: any) => posted.push(m) }, heads: null,
+    q: { near: 6, spare: 2, nearR: 11, midR: 40, farR: 130, occLod0: 2 }, nearLod: 1, nearPool: new Map(), workerReady: true, worker: { postMessage: (m: any) => posted.push(m) }, heads: null,
     carts: new THREE.InstancedMesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial(), 12),
   });
   r.setCamera(new THREE.PerspectiveCamera(60, 1.7, 0.1, 500));
@@ -69,7 +70,7 @@ test('setAgents reports and requests what the original walks did', () => {
       for (const id of before) if (!live.has(id)) assert.ok(!c.r.agents.has(id));
       // the original walks
       let draws = c.r.stats.instDraws, tris = c.r.stats.midTris + c.r.stats.farTris, nearDraws = 0, nearTris = 0; const heads: Record<string, number> = {};
-      for (const st of c.r.agents.values()) if (st.near) { draws += st.near.stats.draws; tris += st.near.stats.tris; nearDraws += st.near.stats.draws; nearTris += st.near.stats.tris; }
+      for (const st of c.r.agents.values()) if (st.near && st.nearFrame === c.r.frameNo) { draws += st.near.stats.draws; tris += st.near.stats.tris; nearDraws += st.near.stats.draws; nearTris += st.near.stats.tris; }
       for (const st of c.r.agents.values()) if (st.near) { const k = st.headId ? (st.headId.startsWith('ict_') ? 'ict' : 'rocketbox') : 'ours'; heads[k] = (heads[k] ?? 0) + 1; }
       const S = c.r.stats; assert.deepEqual({ draws: S.draws, tris: S.tris, nearDraws: S.nearDraws, nearTris: S.nearTris, heads: Object.entries(S.nearHeads) }, { draws, tris, nearDraws, nearTris, heads: Object.entries(heads) });
       nearSeen += nearDraws;

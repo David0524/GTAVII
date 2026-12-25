@@ -1,0 +1,42 @@
+{
+  "id": "dlg.m11_marcus",
+  "context": "M11 o7. The Arden's boiler room. Marcus holds a lamp while Delphine hides the box.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.marcus_teague",
+      "emotion": "formal",
+      "text": "Behind the old coal door, Miss Moore. Nobody's opened it since they went to oil."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.delphine_moore",
+      "emotion": "low",
+      "text": "It's eleven hundred light. Lonnie got to it first. I'll tell the women I can't count."
+    },
+    {
+      "id": "l3",
+      "speaker": "char.marcus_teague",
+      "emotion": "gentle",
+      "text": "Nobody will believe that, Miss Moore."
+    },
+    {
+      "id": "l4",
+      "speaker": "char.delphine_moore",
+      "emotion": "brisk",
+      "text": "They'll be polite about it. Don't tell Rita where it is. Don't tell Tina."
+    },
+    {
+      "id": "l5",
+      "speaker": "char.marcus_teague",
+      "emotion": "gentle",
+      "text": "That's everybody you trust."
+    },
+    {
+      "id": "l6",
+      "speaker": "char.delphine_moore",
+      "emotion": "quiet",
+      "text": "Lonnie knew what day we'd move it, Marcus. He heard it from somebody I trust."
+    }
+  ]
+}

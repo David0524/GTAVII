@@ -23,6 +23,7 @@ import { buildingCondition } from '../../src/shared/condition';
 import { floorHeight } from '../../src/shared/facade';
 import { normaliseStreet } from '../../src/interiors/grid';
 import { HERO_PLACEMENT } from '../../src/interiors/gen/heroes';
+import { upstairsRoom, upstairsFh } from '../../src/interiors/gen/halls';
 import { SLICE, SLICE_BUILDINGS, unitSpan, sliceUnit } from '../../src/interiors/slice';
 import { encodeIndex, isCoreKind, type BuildingIdx, type IndexFile, type UnitRec } from '../../src/interiors/indexFormat';
 
@@ -476,9 +477,9 @@ for (const h of heroContent) {
   const corner = /^([^,&(]+?)\s*&\s*([^,(]+?)\s*(?:[,(]|$)/.exec(h.address);
   // pinned building (HERO_PLACEMENT.building): the data's footprint does not front both named streets (the Garden block)
   const pinned = place.building !== undefined ? out.find((b) => b.id === place.building) : undefined;
-  if (pinned && corner) {
+  if (pinned && (corner || place.face)) {
     const fronts = (n: string) => pinned.frontage.some((e) => e[4] === streetNames.indexOf(normaliseStreet(n.trim())));
-    const face = place.face && fronts(place.face) ? place.face : fronts(corner[1]) ? corner[1].trim() : fronts(corner[2]) ? corner[2].trim() : streetNames[pinned.frontage[0][4]];
+    const face = place.toward && place.face ? place.face : place.face && fronts(place.face) ? place.face : corner && fronts(corner[1]) ? corner[1].trim() : corner && fronts(corner[2]) ? corner[2].trim() : streetNames[pinned.frontage[0][4]];
     m = [h.address, face, '', '', ''] as unknown as RegExpExecArray; (h as { _corner?: BuildingIdx })._corner = pinned;
   }
   else if (!m && corner) {
@@ -543,27 +544,45 @@ for (const h of heroContent) {
       pick = { b: t.q, e: ex, inward: ccw ? [-uz2, ux2] : [uz2, -ux2] };
     }
   }
+  if (!pick && cornerB && place.toward) {   // a pinned, set-back building: its longest wall within 30 degrees of the given facing
+    const r = byIdB.get(cornerB.id)!.ring, n = r.length / 2, ccw = signedArea(r) > 0; let bl = 0;
+    for (let i = 0; i < n; i++) { const j = (i + 1) % n, dx = r[2 * j] - r[2 * i], dz = r[2 * j + 1] - r[2 * i + 1], L2 = Math.hypot(dx, dz), inw: [number, number] = ccw ? [-dz / L2, dx / L2] : [dz / L2, -dx / L2]; if (L2 > bl && -(inw[0] * place.toward[0] + inw[1] * place.toward[1]) > 0.86) { bl = L2; pick = { b: cornerB, e: [r[2 * i], r[2 * i + 1], r[2 * j], r[2 * j + 1], sIdx], inward: inw }; } }
+  }
+  if (cornerB && place.front) {   // a curved front (the arena on 8th Ave): the street frontage is a chord off the wall, so seat the door on the real wall edge
+    const r = byIdB.get(cornerB.id)!.ring, n = r.length / 2, ccw = signedArea(r) > 0; let bd = Infinity;
+    for (let i = 0; i < n; i++) { const j = (i + 1) % n, dx = r[2 * j] - r[2 * i], dz = r[2 * j + 1] - r[2 * i + 1], L2 = Math.hypot(dx, dz) || 1, t = Math.max(0, Math.min(1, ((place.front[0] - r[2 * i]) * dx + (place.front[1] - r[2 * i + 1]) * dz) / (L2 * L2))), d = Math.hypot(r[2 * i] + dx * t - place.front[0], r[2 * i + 1] + dz * t - place.front[1]); if (d < bd) { bd = d; pick = { b: cornerB, e: [r[2 * i], r[2 * i + 1], r[2 * j], r[2 * j + 1], sIdx], inward: ccw ? [-dz / L2, dx / L2] : [dz / L2, -dx / L2] }; } }
+  }
   if (process.env.DBG_HERO === h.id) {
     const all = out.filter((b) => b.frontage.some((e) => e[4] === sIdx)).map((b) => { const e = b.frontage.find((q) => q[4] === sIdx)!; const mx = (e[0] + e[2]) / 2, mz = (e[1] + e[3]) / 2; return `${b.id} fl${b.floors} y${b.year} mx${mx.toFixed(0)} xa${avenueXAt(m[2], mz).toFixed(0)} xb${avenueXAt(m[3], mz).toFixed(0)} nz${(b.units[0]?.nz ?? 0).toFixed(2)}`; });
     console.log(h.id, street, sIdx, all.slice(0, 40));
   }
   if (!pick) { heroLog.push(`${h.id}: no building matches "${h.address}"`); continue; }
   const b = pick.b, [ax, az, bx, bz] = pick.e as number[], L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L;
-  const w = Math.min(place.width, L - 0.6), t0 = (L - w) / 2;
+  const w = place.front ? place.width : Math.min(place.width, L - 0.6), t0 = (L - w) / 2;
   let inward = pick.inward;
   if (!inward && !b.units.length) { const src = byIdB.get(b.id); const ccw = src ? signedArea(src.ring) > 0 : true; inward = ccw ? [-uz, ux] : [uz, -ux]; }
   const base = inward ? { nx: inward[0], nz: inward[1], d: 16 } : (b.units.find((q) => q.street === sIdx) ?? b.units[0]);
   const ox = ax + ux * t0, oz = az + uz * t0;
   // drop units that overlap the hero span on this frontage
   b.units = b.units.filter((q) => { if (q.street !== sIdx) return true; const s0 = (q.ox - ax) * ux + (q.oz - az) * uz, s1 = s0 + q.w * Math.sign(q.ux * ux + q.uz * uz); return Math.max(s0, s1) <= t0 || Math.min(s0, s1) >= t0 + w; });
-  const hn = (-uz * base.nx + ux * base.nz) >= 0 ? [-uz, ux] : [uz, -ux];
-  const y = heightAt(ox + ux * w / 2 - base.nx, oz + uz * w / 2 - base.nz) + SIDEWALK_H;
+  // nor may a locked decorative door (the arena's garage) stand in the hero's front
+  b.facadeDoors = b.facadeDoors.filter((q) => { const s = (q.x - ax) * ux + (q.z - az) * uz, off = Math.abs((q.x - ax) * -uz + (q.z - az) * ux); return q.style === 'internal' || off > 1 || s + q.w / 2 <= t0 || s - q.w / 2 >= t0 + w; });
+  // which way is in: asked of the outline itself. Taking it from another unit of the building turned two rooms out into the
+  // street (the Royal Cafeteria stood across 8th Avenue until Dec 2026: its neighbor faced another side)
+  const outline = byIdB.get(b.id)?.ring, within = (x: number, z: number) => { let c = false; const r = outline!, n = r.length / 2; for (let i = 0, j = n - 1; i < n; j = i++) if ((r[2 * i + 1] > z) !== (r[2 * j + 1] > z) && x < ((r[2 * j] - r[2 * i]) * (z - r[2 * i + 1])) / (r[2 * j + 1] - r[2 * i + 1]) + r[2 * i]) c = !c; return c; };
+  const mxi = ox + ux * w / 2, mzi = oz + uz * w / 2, left = outline ? within(mxi - uz * 0.6, mzi + ux * 0.6) : false, right = outline ? within(mxi + uz * 0.6, mzi - ux * 0.6) : false;
+  const hn = left !== right ? (left ? [-uz, ux] : [uz, -ux]) : (-uz * base.nx + ux * base.nz) >= 0 ? [-uz, ux] : [uz, -ux];
+  const y = heightAt(ox + ux * w / 2 - hn[0], oz + uz * w / 2 - hn[1]) + SIDEWALK_H;
   b.units.unshift({ id: h.id, kind: 'hero', hero: h.id, ox: +ox.toFixed(3), oz: +oz.toFixed(3), ux, uz, nx: hn[0], nz: hn[1], w: +w.toFixed(2), d: Math.max(base.d, 16), door: { t: +(w / 2).toFixed(2), w: 1.6, recess: 0 }, y: +y.toFixed(3), street: sIdx, avenue: false, hours: h.hours, locked: false, seed: b.id * 7 + 1 });
   b.roof = true;
   heroLog.push(`${h.id} -> building ${b.id} (${b.address ?? 'no address'}, ${b.year}, ${b.floors} fl) w ${w.toFixed(1)}`);
 }
 console.log('heroes:', heroLog);
 if (heroLogEarly.length) console.log('slice:', heroLogEarly);
+
+// upstairs pool halls and gyms in buildings too shallow for the stair: nothing is up there, so the street door is locked
+{ let shut = 0; for (const b of out) for (const u of b.units) if (u.kind === 'pool_hall' || u.kind === 'gym') { const src = byIdB.get(b.id)!.ring, ring = new Float64Array(src.length); for (let k = 0; k < src.length; k += 2) { const dx = src[k] - u.ox, dz = src[k + 1] - u.oz; ring[k] = dx * u.ux + dz * u.uz; ring[k + 1] = dx * u.nx + dz * u.nz; } if (!upstairsRoom(u, upstairsFh(b.fh), ring).fits) { u.locked = true; shut++; } }
+  console.log(`upstairs units locked (building too shallow): ${shut}`); }
 
 // ---------------------------------------------------------------- traversal markup (MOVEMENT.md, ENGINE_REQUESTS 10)
 // Fire-escape placement and roof-to-roof gaps. The engine builds the fire-escape meshes from these marks (oversight ruling),

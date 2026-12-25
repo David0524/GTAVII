@@ -9,6 +9,7 @@ import { createGroundMaterial } from '../render/GroundMaterial';
 import { loadReport } from '../engine/debug/LoadReport';
 import { streetLightUniforms } from './StreetLights';
 import { facadeUniforms } from '../render/FacadeMaterial';
+import { powerAt } from './PowerGrid';
 import { createPlugMaterial } from '../render/PlugMaterial';
 import type { ExteriorHeroes } from './ExteriorHeroes';
 import { uv, vec2, vec3, float, length, sub, smoothstep, fract, floor, vertexColor, positionWorld, abs, Discard, If, Fn } from 'three/tsl';
@@ -85,7 +86,7 @@ export class World {
   readonly spillMat = (() => {
     const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
     const d = length(sub(uv(), vec2(0.5, 0.0)).mul(vec2(1.0, 0.85)));
-    m.colorNode = vertexColor().mul(float(1).sub(smoothstep(0.0, 0.9, d)).pow(1.6)).mul(streetLightUniforms.lightsOn).mul(0.55);
+    m.colorNode = vertexColor().mul(float(1).sub(smoothstep(0.0, 0.9, d)).pow(1.6)).mul(streetLightUniforms.lightsOn).mul(powerAt()).mul(0.55);
     return m;
   })();
   /** Marquee bulb bands: rows of round bulbs on a dark band, a slow chase; faint by day, bright at night. */
@@ -94,7 +95,7 @@ export class World {
     const g = uv().mul(vec2(36, 5));
     const cell = fract(g).sub(0.5), bulb = float(1).sub(smoothstep(0.18, 0.3, length(cell)));
     const chase = smoothstep(0.55, 1.0, fract(floor(g.x).mul(0.25).sub(facadeUniforms.time.mul(1.2))));
-    const on = streetLightUniforms.lightsOn.mul(0.85).add(0.15);
+    const on = streetLightUniforms.lightsOn.mul(0.85).add(0.15).mul(powerAt());
     m.colorNode = vec3(0.06, 0.05, 0.04).add(vertexColor().mul(bulb).mul(on).mul(float(1.4).add(chase.mul(1.2))));
     return m;
   })();

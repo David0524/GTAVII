@@ -21,7 +21,7 @@ interface Entry { object: Any; node: number; group: Any; recs: Map<Any, Rec>; /*
 interface Unit { root: Any; pass: number; broken: boolean }
 interface Flat { root: Any; dirty: boolean; nodes: Any[]; parent: number[]; vis: Uint8Array; /** last seen position, quaternion, scale and a sample of the world matrix */ trs: Float64Array; moved: Uint8Array; /** 1: has its own updateMatrixWorld (skinned mesh, camera); 2: below such a node */ own: Uint8Array; /** goes up when a node's world matrix is recomputed */ stamp: Uint32Array; /** per entry: world bounds for culling (x y z r), world centre for sorting (x y z) */ box: Float64Array; /** per entry: the stamp the bounds were made at, 0 = none */ at: Uint32Array; entries: Entry[]; other: { object: Any; node: number; group: Any }[] }
 
-export interface RecordedDraws { on: boolean; /** take every top-level object of a scene drawn with it, not only those added */ all: boolean; /** flat matrix updates */ matrices: boolean; /** engine's build budget: has this held-back building been shown whole? */ shown: (root: THREE.Object3D) => boolean; stats: { replayed: number; normal: number; recorded: number; late: number }; why: Record<string, number> | null; add(root: THREE.Object3D): void; off(): void }
+export interface RecordedDraws { on: boolean; /** take every top-level object of a scene drawn with it, not only those added */ all: boolean; /** flat matrix updates */ matrices: boolean; /** engine's build budget: has this held-back building been shown whole? */ shown: (root: THREE.Object3D) => boolean; /** meshes someone waits to see drawn (engine/nearStreet.ts, budget.track). The wait is ticked off on the normal path, which a replay skips: they are drawn there while asked for */ awaited: () => ReadonlyMap<object, unknown> | null | undefined; stats: { replayed: number; normal: number; recorded: number; late: number }; why: Record<string, number> | null; add(root: THREE.Object3D): void; off(): void }
 
 const RECORD_PER_FRAME = 24;
 const NO_CALL = THREE.Object3D.prototype as Any;
@@ -29,7 +29,7 @@ const NO_CALL = THREE.Object3D.prototype as Any;
 export function installRecordedDraws(renderer: Any, lean: LeanDraw): RecordedDraws {
   const R = renderer, B = R.backend, gpu = B.isWebGPUBackend === true;
   const flats = new WeakMap<Any, Flat>(), entryOf = new WeakMap<Any, Entry>();
-  const D: RecordedDraws = { on: true, all: true, matrices: true, shown: () => true, stats: { replayed: 0, normal: 0, recorded: 0, late: 0 }, why: null, add: (root) => { if (flats.has(root)) return; const f: Flat = { root, dirty: true, nodes: [], parent: [], vis: new Uint8Array(0), trs: new Float64Array(0), moved: new Uint8Array(0), own: new Uint8Array(0), stamp: new Uint32Array(0), box: new Float64Array(0), at: new Uint32Array(0), entries: [], other: [] }; flats.set(root, f);
+  const D: RecordedDraws = { on: true, all: true, matrices: true, shown: () => true, awaited: () => null, stats: { replayed: 0, normal: 0, recorded: 0, late: 0 }, why: null, add: (root) => { if (flats.has(root)) return; const f: Flat = { root, dirty: true, nodes: [], parent: [], vis: new Uint8Array(0), trs: new Float64Array(0), moved: new Uint8Array(0), own: new Uint8Array(0), stamp: new Uint32Array(0), box: new Float64Array(0), at: new Uint32Array(0), entries: [], other: [] }; flats.set(root, f);
     if ((root as Any).updateMatrixWorld === plain) root.updateMatrixWorld = function (force?: boolean) { if (!D.on || !D.matrices) return plain.call(this, force); if (f.dirty) build(f); matrices(f, force === true); }; }, off: () => undefined };
   const no = (k: string) => { if (D.why) D.why[k] = (D.why[k] ?? 0) + 1; return false; };
   let budget = 0, frame = -1, passes = 0;
@@ -106,7 +106,7 @@ export function installRecordedDraws(renderer: Any, lean: LeanDraw): RecordedDra
       const orderOf = (g: Any) => (g && g.layers.test(layers) ? g.renderOrder : 0);
       for (const x of f.other) if (x.node < 0 || vis[x.node]) base.project.call(this, x.object, camera, x.group ? orderOf(x.group) : groupOrder, list, clip);
       const { own, stamp, box, at } = f, E = P.elements, F = _planes; for (let i = 0; i < 6; i++) { const q = frustum.planes[i], n = q.normal; F[i * 4] = n.x; F[i * 4 + 1] = n.y; F[i * 4 + 2] = n.z; F[i * 4 + 3] = q.constant; }
-      const pass = ++passes, mine = list.opaque.length;
+      const pass = ++passes, mine = list.opaque.length, wanted = D.awaited();
       for (let i = 0; i < entries.length; i++) {
         const e = entries[i], o = e.object, unit = e.unit; if (unit && unit.pass !== pass) { unit.pass = pass; unit.broken = false; }
         if (vis[e.node] === 0 || !o.layers.test(layers)) continue;
@@ -136,7 +136,7 @@ export function installRecordedDraws(renderer: Any, lean: LeanDraw): RecordedDra
         if (Array.isArray(m)) { if (unit) unit.broken = true; for (const q of g.groups) { const gm = m[q.materialIndex]; if (gm?.visible) (this as Any).pushRenderItem(list, o, g, gm, order, _v.z, q, clip); } continue; }
         if (!m.visible) continue;
         const r = e.recs.get(over ?? ctx);
-        if (r !== undefined) { if (r.ctx === ctx && valid(r, o, over)) { this.pushRenderItem(list, o, g, m, order, _v.z, null, clip, r); continue; } e.recs.delete(over ?? ctx); }
+        if (r !== undefined && !wanted?.has(o)) { if (r.ctx === ctx && valid(r, o, over)) { this.pushRenderItem(list, o, g, m, order, _v.z, null, clip, r); continue; } e.recs.delete(over ?? ctx); }
         D.stats.normal++;
         if (unit) { const w = e.drew.get(over ?? ctx); if (w === undefined || w.m !== m || w.v !== m.version || w.g !== g) unit.broken = true; } // a see-through part that has been drawn is no reason to hold the rest
         (this as Any).pushRenderItem(list, o, g, m, order, _v.z, null, clip);

@@ -162,7 +162,7 @@
     {
       "context": "greet",
       "emotion": "friendly",
-      "text": "You seen Dwayne? Kid owes me a sketch."
+      "text": "You seen Dwayne? He owes me a sketch."
     },
     {
       "context": "greet",
@@ -406,6 +406,76 @@
       "text": "That's the last time. Hear me? The last time.",
       "grudge": 3,
       "recall": "insulted"
+    },
+    {
+      "context": "fear",
+      "emotion": "nervous",
+      "text": "Take the coat! It's a sample! It's only got one sleeve!"
+    },
+    {
+      "context": "fear",
+      "emotion": "hushed",
+      "text": "Behind the rack. Breathe like a dress."
+    },
+    {
+      "context": "wanted",
+      "emotion": "dry",
+      "text": "Cops on the block. Everybody look like you're measuring something."
+    },
+    {
+      "context": "wanted",
+      "emotion": "urgent",
+      "text": "Duck behind the rack! Not that one, that one's sold!"
+    },
+    {
+      "context": "wanted",
+      "emotion": "weary",
+      "text": "Sirens again. Better be for me, I could use the rest."
+    },
+    {
+      "context": "bruised",
+      "emotion": "concerned",
+      "text": "Who pressed your face?"
+    },
+    {
+      "context": "bruised",
+      "emotion": "dry",
+      "text": "That's a nice purple. We did a line in that. Didn't move."
+    },
+    {
+      "context": "bruised",
+      "emotion": "wry",
+      "text": "Walk it off. We don't take returns."
+    },
+    {
+      "context": "sharp",
+      "emotion": "appraising",
+      "text": "Hand-stitched. I can tell from here. I hate you a little."
+    },
+    {
+      "context": "sharp",
+      "emotion": "wry",
+      "text": "Look at that drape. Eleven of us went blind for that drape."
+    },
+    {
+      "context": "sharp",
+      "emotion": "impressed",
+      "text": "That's retail! That's somebody who pays retail!"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "furious",
+      "text": "You hit the rack! That's fall! You hit all of fall!"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "alarmed",
+      "text": "Off the sidewalk! The sidewalk's for the merchandise!"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "dry",
+      "text": "Nice parking. My seams are straighter, and I'm drunk."
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."

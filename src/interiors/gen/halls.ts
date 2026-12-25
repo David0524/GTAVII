@@ -2,6 +2,7 @@
  * Big rooms: office and hotel lobbies, garages, churches, union halls, cinemas, and the
  * upstairs trades (pool hall, boxing gym) reached by a straight stair from a street door.
  */
+import type { Opening } from '../kit/Kit';
 import { M, type Mat, tint } from '../kit/materials';
 import * as P from '../kit/props';
 import { type GenCtx, WALL_T, PARTY, fitRect, revealBox } from './common';
@@ -12,13 +13,13 @@ import { smokeStain } from '../kit/wear';
 import { sconce } from '../kit/civic';
 import { wornLane } from './heroes/pennDress';
 
-function bigRoom(c: GenCtx, name: string, H: number, m: { floor: Mat; wall: Mat; ceiling: Mat; frame?: Mat; door?: Mat }) {
+export function bigRoom(c: GenCtx, name: string, H: number, m: { floor: Mat; wall: Mat; ceiling: Mat; frame?: Mat; door?: Mat }, ops: { z1?: Opening[] } = {}) {
   const { k, unit: u } = c;
   const x0 = PARTY, x1 = u.w - PARTY, z1 = u.d - PARTY;
   const cell = k.cell(name, [x0, 0, WALL_T, x1, H, z1], 0);
   const L = { ...coreLayout(u, c.b), fh: H };
   coreFacade(c, cell, L, m.wall, m.frame ?? M.chrome, m.door ?? M.woodDark, true);
-  k.room(x0, WALL_T, x1, z1, 0, H, { floor: m.floor, wall: m.wall, ceiling: m.ceiling }, {}, { skip: ['z0'] });
+  k.room(x0, WALL_T, x1, z1, 0, H, { floor: m.floor, wall: m.wall, ceiling: m.ceiling }, ops, { skip: ['z0'] });
   // strip between the facade wall and z0 is part of the room already (room starts at WALL_T)
   return { cell, x0, x1, z0: WALL_T, z1, H };
 }
@@ -42,10 +43,10 @@ export function genOfficeLobby(c: GenCtx) {
   P.pbox(k, dirf, -0.6, 1.0, -0.03, 0.6, 2.2, 0.0, M.black, { occlude: false });
   P.pbox(k, dirf, -0.55, 1.05, -0.035, 0.55, 2.15, -0.03, tint(M.newsprint, '#2a2622', { p: 2 }), { occlude: false });
   // the starter's podium: off the line from the street door (doorway rule: in short lobbies z1 - 2.6 stood in the doorway)
-  { const side = c.unit.door.t + 1.35 + 0.45 < s.x1 ? 1.35 : -1.35, px = Math.max(s.x0 + 0.5, Math.min(s.x1 - 0.5, c.unit.door.t + side)), pz = Math.max(s.z0 + 2.0, s.z1 - 2.6);
+  { const side = c.unit.door.t + 1.35 + 0.45 < s.x1 ? 1.35 : -1.35, pz = Math.max(s.z0 + 2.0, s.z1 - 2.6), px = Math.max(s.x0 + 0.5, Math.min((tower && pz > tower.zs - 0.6 ? tower.x0 : s.x1) - 0.5, c.unit.door.t + side));   // (and never on the fire stair)
     P.pbox(k, { x: px, z: pz, yaw: Math.PI }, -0.4, 0, -0.25, 0.4, 1.1, 0.25, M.woodDark, { collide: 'cover' }); }
-  k.slot('starter', (s.x0 + s.x1) / 2, 0, s.z1 - 2.1, 0);
-  if (W > 4.5) { P.displayCase(k, { x: s.x1 - 0.7, z: s.z0 + 0.8, yaw: Math.PI / 2 }, 2.0, { goods: 'cigars' }); k.slot('cigar_stand', s.x1 - 0.35, 0, s.z0 + 1.8, Math.PI / 2); k.marker('shop', s.x1 - 1.5, 0, s.z0 + 1.8, 'cigar stand'); }
+  k.slot('starter', (s.x0 + s.x1) / 2, 0, s.z1 - 2.1, Math.PI);
+  if (W > 4.5) { P.displayCase(k, { x: s.x1 - 0.7, z: s.z0 + 0.8, yaw: Math.PI / 2 }, 2.0, { goods: 'cigars' }); k.slot('cigar_stand', s.x1 - 0.35, 0, s.z0 + 1.8, -Math.PI / 2); k.marker('shop', s.x1 - 1.5, 0, s.z0 + 1.8, 'cigar stand'); }
   k.box(s.x0 + 0.02, 0.9, s.z1 - 0.35, s.x0 + 0.1, 3.2, s.z1 - 0.2, tint(M.chrome, '#b08a4a'), { occlude: false });
   for (let z = s.z0 + 2; z < s.z1 - 2; z += 4) k.cyl(s.x0 + 0.4, 0, z, 0.18, 0.65, M.steel, 10, { collide: true });
   for (let z = s.z0 + 1.5; z < s.z1 - 0.5; z += 3) for (let x = s.x0 + W / 4; x < s.x1; x += W / 2) {
@@ -54,7 +55,7 @@ export function genOfficeLobby(c: GenCtx) {
   P.payphone(k, { x: s.x0 + 0.02, z: s.z1 - 1.5, yaw: -Math.PI / 2 }, 'lobby payphone');
   officeLobbyDress(c, s, { W, D, cars, marble: marbleWalls ? wallPick : null, terrazzo: floorM !== M.marble, dirf, tower: !!tower });
   k.marker('hide', s.x1 - 0.5, 0, s.z1 - 0.5, 'fire stair');
-  k.slot('guard', s.x0 + 1, 0, s.z1 - 3.5, -Math.PI / 2);
+  k.slot('guard', s.x0 + 1, 0, s.z1 - 3.5, Math.PI / 2);
 }
 
 /**
@@ -147,17 +148,18 @@ export function genHotelLobby(c: GenCtx) {
   const W = s.x1 - s.x0, D = s.z1 - s.z0;
   // front desk across the back third, key rack and pigeonholes behind it, bell, register book
   const dz = s.z0 + D * 0.62;
-  const deskLen = Math.min(W - 2.2, 5);
-  P.counter(k, { x: s.x0 + (W - deskLen) / 2, z: dz, yaw: 0 }, deskLen, { h: 1.1, d: 0.7, top: M.marble, front: M.paneling, overhang: 0.1 });
-  const kf = { x: s.x0 + (W - deskLen) / 2, z: Math.min(s.z1 - 0.06, dz + 2.0), yaw: 0 };
+  // where the fire stair's door is behind the desk's line, the desk stops short of it (it stood across the door)
+  const room = tower && dz + 2 > tower.zs - 1.4 ? tower.x0 - 0.25 - s.x0 : W, deskLen = Math.min(room < W ? room - 0.3 : W - 2.2, 5), dkx = room < W ? s.x0 + 0.3 : s.x0 + (W - deskLen) / 2, dkm = dkx + deskLen / 2;
+  P.counter(k, { x: dkx, z: dz, yaw: 0 }, deskLen, { h: 1.1, d: 0.7, top: M.marble, front: M.paneling, overhang: 0.1 });
+  const kf = { x: dkx, z: Math.min(s.z1 - 0.06, dz + 2.0), yaw: 0 };
   P.pbox(k, kf, 0, 1.0, 0, deskLen, 2.4, 0.06, M.woodDark, { occlude: false });
   for (let x = 0.08; x < deskLen - 0.1; x += 0.14) for (let y = 1.08; y < 2.3; y += 0.18) P.pbox(k, kf, x, y, -0.02, x + 0.11, y + 0.14, 0, r.chance(0.3) ? M.paper : M.black, { occlude: false });
-  k.slot('desk_clerk', s.x0 + W / 2, 0, dz + 1.2, 0);
-  k.marker('shop', s.x0 + W / 2, 0, dz - 0.7, 'front desk');
+  k.slot('desk_clerk', dkm, 0, dz + 1.2, Math.PI);
+  k.marker('shop', dkm, 0, dz - 0.7, 'front desk');
   k.marker('wait', s.x0 + 1, 0.42, s.z0 + 2.2, 'lobby armchair');
-  P.register(k, { x: s.x0 + W / 2 + 1, z: dz + 0.35, yaw: 0 }, 1.1);
+  P.register(k, { x: Math.min(dkm + 1, dkx + deskLen - 0.35), z: dz + 0.35, yaw: 0 }, 1.1);
   // lounge: armchairs, sofa, potted palms (tubs), standing ashtrays, columns
-  for (let q = 0; q < Math.min(4, Math.floor(W / 2)); q++) { const x = s.x0 + 1 + q * 1.8; P.armchair(k, { x, z: s.z0 + 2.2, yaw: Math.PI }, r.pick([M.vinylGreen, M.fabricCamel, M.vinylBrown, M.fabricRust])); if (r.chance(0.3)) k.slot('guest_lounge', x, 0.42, s.z0 + 2.2, Math.PI); }
+  for (let q = 0; q < Math.min(4, Math.floor(W / 2)); q++) { const x = s.x0 + 1 + q * 1.8; P.armchair(k, { x, z: s.z0 + 2.2, yaw: Math.PI }, r.pick([M.vinylGreen, M.fabricCamel, M.vinylBrown, M.fabricRust])); if (r.chance(0.3)) k.slot('guest_lounge', x, 0, s.z0 + 2.2, 0, { pose: 'sit', seat: 0.44 }); }
   if (W > 6) for (const x of [s.x0 + W / 3, s.x0 + (2 * W) / 3]) k.box(x - 0.3, 0, s.z0 + D * 0.4 - 0.3, x + 0.3, H, s.z0 + D * 0.4 + 0.3, M.marble, { collide: 'cover' });
   for (const x of [s.x0 + 0.6, s.x1 - 0.6]) { k.cyl(x, 0, s.z0 + 0.9, 0.3, 0.5, tint(M.steel, '#7a6a4a'), 10, { collide: true }); for (let q = 0; q < 6; q++) k.obox(x, 0.9, s.z0 + 0.9, 0.04, 0.5, 0.35, q, tint(M.fabricOlive, '#3a5a2a')); }
   P.elevatorDoors(k, { x: tower ? s.x0 + 0.02 : s.x1 - 0.02, z: s.z1 - (tower ? 3.4 : 1.4), yaw: tower ? -Math.PI / 2 : Math.PI / 2 }, 1.05);
@@ -198,8 +200,8 @@ export function genChurch(c: GenCtx) {
   for (let z = s.z0 + 2.5; z < s.z1 - 4.5; z += 1.0) for (const side of [0, 1]) {
     const x = side ? s.x0 + 0.6 + pewLen + aisle : s.x0 + 0.6;
     P.bench(k, { x, z, yaw: 0 }, pewLen, M.woodDark);
-    k.box(x, 0.47, z + 0.18, x + pewLen, 0.95, z + 0.24, M.woodDark, { occlude: false });
-    if (r.chance(0.12)) k.slot('parishioner', x + r.range(0.3, pewLen - 0.3), 0.45, z, Math.PI);
+    k.box(x, 0.47, z - 0.24, x + pewLen, 0.95, z - 0.18, M.woodDark, { occlude: false });   // backs to the street: pews face the altar
+    if (r.chance(0.12)) k.slot('parishioner', x + r.range(0.3, pewLen - 0.3), 0, z, 0, { pose: 'sit', seat: 0.47 });
   }
   // the sanctuary step and rail stay behind the street door's path (doorway rule: in a shallow storefront church 3.6 m from
   // the back wall was the front door); too shallow for a sanctuary, the altar table stands on the floor at the back
@@ -238,8 +240,8 @@ export function genUnionHall(c: GenCtx) {
   for (const ox of [0.5, 1.0]) k.cyl(s.x0 + 0.2 + ox, 0.75, s.z0 + 1.0, 0.14, 0.5, M.chrome, 10);
   for (let z = s.z0 + 2; z < s.z1 - 3; z += 3) { k.artSlot('notice', s.x1 - 0.036, 1.6, z + 0.8, 1.6, 1.0, -1, 0); k.box(s.x1 - 0.03, 1.1, z, s.x1 - 0.01, 2.1, z + 1.6, tint(M.paper, '#a8834a'), { occlude: false }); for (let q = 0; q < 5; q++) k.box(s.x1 - 0.035, 1.2 + r.range(0, 0.7), z + 0.1 + r.range(0, 1.2), s.x1 - 0.03, 1.4 + r.range(0, 0.7), z + 0.3 + r.range(0, 1.2), M.paper, { occlude: false }); }
   for (let x = s.x0 + 1.5; x < s.x1; x += 3) for (let z = s.z0 + 1.5; z < s.z1; z += 3) P.fluorescent(k, x, z, H, 1.22, 2.4, Math.PI / 2);
-  k.slot('speaker', s.x0 + W / 2, 0.6, s.z1 - 1.2, 0);
-  for (let q = 0; q < 6; q++) k.slot('member', s.x0 + 1 + r.range(0, W - 2), 0, s.z0 + 2 + r.range(0, D - 6), Math.PI);
+  k.slot('speaker', s.x0 + W / 2, 0.6, s.z1 - 1.2, Math.PI);
+  for (let q = 0; q < 6; q++) k.slot('member', s.x0 + 1 + r.range(0, W - 2), 0, s.z0 + 2 + r.range(0, D - 6), 0);
   P.payphone(k, { x: s.x0 + 0.02, z: s.z0 + 2.5, yaw: -Math.PI / 2 }, 'hall payphone');
   k.marker('hide', s.x1 - 0.5, 0.6, s.z1 - 0.4, 'backstage');
 }
@@ -252,9 +254,9 @@ export function genCinemaLobby(c: GenCtx) {
   // ticket booth inside the doors, concession stand, poster frames, then the auditorium behind a wall with two doors
   k.box(s.x0 + 0.3, 0, s.z0 + 0.6, s.x0 + 1.8, 1.0, s.z0 + 1.8, tint(M.chrome, '#b08a4a'), { collide: true });
   k.box(s.x0 + 0.3, 1.0, s.z0 + 0.6, s.x0 + 1.8, 2.2, s.z0 + 0.63, M.glass, { glass: true, occlude: false });
-  k.slot('cashier', s.x0 + 1.0, 0, s.z0 + 1.3, 0); k.marker('register', s.x0 + 1.0, 1.0, s.z0 + 0.8, 'ticket booth');
+  k.slot('cashier', s.x0 + 1.0, 0, s.z0 + 1.3, Math.PI); k.marker('register', s.x0 + 1.0, 1.0, s.z0 + 0.8, 'ticket booth');
   P.displayCase(k, { x: s.x1 - 0.8, z: s.z0 + 1.0, yaw: Math.PI / 2 }, Math.min(3.5, lobbyD - 1.5), { goods: 'candy', d: 0.7 });
-  k.slot('concession', s.x1 - 0.35, 0, s.z0 + 2.2, Math.PI / 2); k.marker('shop', s.x1 - 1.6, 0, s.z0 + 2.2, 'concession');
+  k.slot('concession', s.x1 - 0.35, 0, s.z0 + 2.2, -Math.PI / 2); k.marker('shop', s.x1 - 1.6, 0, s.z0 + 2.2, 'concession');
   for (let z = s.z0 + 1.5; z < s.z0 + lobbyD; z += 1.4) { k.box(s.x0 + 0.01, 1.0, z, s.x0 + 0.05, 2.4, z + 0.9, M.black, { occlude: false }); k.artSlot('poster', s.x0 + 0.06, 1.7, z + 0.45, 0.78, 1.24, 1, 0); k.box(s.x0 + 0.05, 1.08, z + 0.06, s.x0 + 0.055, 2.32, z + 0.84, tint(M.sign, r.pick(['#c0503a', '#d0a040', '#3a5a8a', '#efe3c4']), { e: 0.6 }), { occlude: false }); }
   for (let x = s.x0 + 1; x < s.x1; x += 2.5) P.globeLight(k, x, s.z0 + lobbyD / 2, H, 2.6);
   // auditorium cell
@@ -266,74 +268,92 @@ export function genCinemaLobby(c: GenCtx) {
   k.portalRect(s.cell, aud, s.x0 + 1.0, za, s.x0 + 1.0 + dw, za, 0, 2.3);
   k.portalRect(s.cell, aud, s.x1 - 1.0 - dw, za, s.x1 - 1.0, za, 0, 2.3);
   const ad = s.z1 - za - 0.15;
-  // raked floor approximated by stepped risers, seat rows, screen glow
+  // seat rows on a flat floor, facing the screen (they faced the lobby, on steps that rose toward the screen), screen glow
   for (let z = za + 1.5, row = 0; z < s.z1 - 3; z += 0.95, row++) {
-    const y = Math.min(1.8, row * 0.12);
+    const y = 0; void row;
     k.box(s.x0 + 0.3, 0, z - 0.5, s.x1 - 0.3, y + 0.001, z + 0.45, M.carpetRed, { collide: y > 0.05 });
-    for (let x = s.x0 + 1.4; x < s.x1 - 1.3; x += 0.55) { if (Math.abs(x - (s.x0 + W / 2)) < 0.6) continue; k.box(x - 0.24, y, z - 0.2, x + 0.24, y + 0.45, z + 0.22, M.vinylRed, { occlude: false }); k.box(x - 0.24, y + 0.45, z + 0.12, x + 0.24, y + 0.95, z + 0.22, M.vinylRed, { occlude: false }); }
+    for (let x = s.x0 + 1.4; x < s.x1 - 1.3; x += 0.55) { if (Math.abs(x - (s.x0 + W / 2)) < 0.6) continue; k.box(x - 0.24, y, z - 0.22, x + 0.24, y + 0.45, z + 0.2, M.vinylRed, { occlude: false }); k.box(x - 0.24, y + 0.45, z - 0.22, x + 0.24, y + 0.95, z - 0.12, M.vinylRed, { occlude: false }); }
   }
   void ad;
   k.box(s.x0 + 0.8, 1.6, s.z1 - 0.12, s.x1 - 0.8, H - 0.6, s.z1 - 0.05, tint(M.tvGlow, '#b0b8c0', { e: 0.9 }), { occlude: false });
   k.light(s.x0 + W / 2, H / 2, s.z1 - 2, [0.7, 0.75, 0.85], 3.0, 'neon', 2);
   for (let z = za + 2; z < s.z1 - 2; z += 4) for (const x of [s.x0 + 0.05, s.x1 - 0.05]) { k.box(x - 0.04, 2.2, z - 0.15, x + 0.04, 2.5, z + 0.15, tint(M.bulb, '#ff9050', { e: 1.2 }), { occlude: false }); k.light(x + (x < s.x0 + 1 ? 0.4 : -0.4), 2.3, z, [1, 0.5, 0.3], 0.35, 'bulb'); }
   k.box(s.x0 + 0.2, 2.25, za + 0.2, s.x0 + 0.6, 2.4, za + 0.25, M.exitSign, { occlude: false });
-  for (let q = 0; q < 8; q++) k.slot('moviegoer', s.x0 + 1.5 + r.range(0, W - 3), 0.5, za + 2 + r.range(0, Math.max(1, s.z1 - za - 6)), Math.PI);
+  const seatX: number[] = []; for (let x = s.x0 + 1.4; x < s.x1 - 1.3; x += 0.55) if (Math.abs(x - (s.x0 + W / 2)) >= 0.6) seatX.push(x);
+  const rows = Math.max(0, Math.ceil((s.z1 - 3 - (za + 1.5)) / 0.95 - 1e-6)), taken = new Set<string>();
+  for (let q = 0; q < 8; q++) {   // each in a real seat, no two in one
+    const wx = s.x0 + 1.5 + r.range(0, W - 3), wz = za + 2 + r.range(0, Math.max(1, s.z1 - za - 6)); if (!seatX.length || !rows) continue;
+    const row = Math.max(0, Math.min(rows - 1, Math.round((wz - za - 1.5) / 0.95))), x = seatX.reduce((a, b) => (Math.abs(b - wx) < Math.abs(a - wx) ? b : a)), id = `${row}:${x}`; if (taken.has(id)) continue; taken.add(id);
+    k.slot('moviegoer', x, 0, za + 1.5 + row * 0.95, 0, { pose: 'sit', seat: 0.45 });
+  }
   k.marker('hide', s.x0 + 0.5, 0, s.z1 - 1, 'under the screen');
   void u; void D;
 }
 
+/** The upstairs room for a stair rising to height fh, or a null rectangle where the building is too shallow for the flight and a room behind it. */
+export function upstairsRoom(u: { w: number; d: number }, fh: number, ring: Float64Array | null) {
+  const x0 = PARTY, x1 = u.w - PARTY, top = WALL_T + 1.0 + Math.round(fh / 0.19) * 0.25, rc = fitRect(ring, [x0, top - 1, x1, top + 2], [x0 - 14, WALL_T, x1 + 14, u.d + 22], [], 0.3);
+  return { top, rc, fits: rc[3] - rc[1] > 2 };
+}
+export const upstairsFh = (fh: number) => Math.max(3.2, Math.min(4.6, fh * 1.1));
+
 /** Upstairs trades: street door -> straight stair -> a room fitted over the shops below. */
 export function genUpstairs(c: GenCtx, kind: 'pool_hall' | 'gym') {
   const { k, r, unit: u } = c;
-  const fh = Math.max(3.2, Math.min(4.6, c.b.fh * 1.1));
+  const fh = upstairsFh(c.b.fh);
   const x0 = PARTY, x1 = u.w - PARTY;
+  const { top, rc, fits } = upstairsRoom(u, fh, c.ring);   // a building too shallow for the flight has no room up there: its street door stays locked
   const stairCell = k.cell('stair', [x0, 0, WALL_T, x1, fh + 2.6, u.d - PARTY], 0);
   const fo = facadeOpenings(u, c.b.year, c.b.fh);
   k.wall(0, WALL_T, u.w, WALL_T, 0, fh, M.dadoHall, 1, fo.map((q) => ({ ...q, y1: Math.min(q.y1, fh - 0.05) })));
   for (const q of fo) revealBox(k, q.s0, q.s1, q.y0, Math.min(q.y1, fh - 0.05), M.woodDark, q.y0 > 0.01);
   const d = fo.find((q) => q.kind === 'door')!;
   k.portalRect(stairCell, -1, d.s0, 0, d.s1, 0, 0, d.y1);
-  k.door(`${u.id}:street`, d.s0, 0, 0.12, d.s1 - d.s0, d.y1, 0, -1, { street: true, glazed: true, locked: u.locked, cellA: stairCell, cellB: -1, mat: M.woodDark });
+  k.door(`${u.id}:street`, d.s0, 0, 0.12, d.s1 - d.s0, d.y1, 0, -1, { street: true, glazed: true, locked: u.locked || !fits, cellA: stairCell, cellB: -1, mat: M.woodDark });
   // straight stair running into the building
   const sw = Math.min(1.2, x1 - x0 - 0.1);
-  const run = 0.25, steps = Math.round(fh / 0.19), L = steps * run;
+  const run = 0.25;
   const zStart = WALL_T + 1.0;
   k.floor(x0, WALL_T, x1, zStart, 0, M.hexWhite);
   k.stair(x0 + (x1 - x0 + sw) / 2, zStart, 0, 1, sw, 0, fh, M.woodDark, { run, rail: 'both', stringer: M.paintBrown });
-  k.wall(x1, WALL_T, x1, zStart + L + 1, 0, fh + 2.6, M.dadoHall, 1);
-  k.wall(x0, zStart + L + 1, x0, WALL_T, 0, fh + 2.6, M.dadoHall, 1);
-  k.ceiling(x0, WALL_T, x1, zStart + L + 1, fh + 2.6, M.ceilingPlaster);
-  P.bareBulb(k, (x0 + x1) / 2, zStart + L / 2, fh + 2.6, 1.6);
+  // the flight runs in its own well; in a wide lot the street hall in front of it is the full width and the sides are closed off
+  const mid = (x0 + x1) / 2, wide = x1 - x0 > sw + 1, sx0 = wide ? mid - sw / 2 - 0.05 : x0, sx1 = wide ? mid + sw / 2 + 0.05 : x1, yc = wide ? fh - 0.12 : fh + 2.6;
+  k.wall(x1, WALL_T, x1, zStart, 0, yc, M.dadoHall, 1); k.wall(x0, zStart, x0, WALL_T, 0, yc, M.dadoHall, 1); k.ceiling(x0, WALL_T, x1, zStart, yc, M.ceilingPlaster);
+  if (wide) { k.wall(x1, zStart, sx1, zStart, 0, yc, M.dadoHall, 1); k.wall(sx0, zStart, x0, zStart, 0, yc, M.dadoHall, 1); }
+  k.wall(sx1, zStart, sx1, top, 0, fh - 0.02, M.dadoHall, 1); k.wall(sx0, top, sx0, zStart, 0, fh - 0.02, M.dadoHall, 1);
+  P.bareBulb(k, mid, zStart - 0.5, yc, 1.6);
   // hand-painted sign at the foot of the stair
   k.box(x0 + 0.05, 2.4, zStart + 0.5, x0 + 0.08, 2.9, zStart + 1.6, tint(M.sign, kind === 'gym' ? '#d8c8a0' : '#c84a3a'), { occlude: false });
   // the room upstairs: grow over the neighbours' ceilings within the footprint
   const y0 = fh;
-  const top = zStart + L;
-  const rc = fitRect(c.ring, [x0, top - 1, x1, top + 2], [x0 - 14, WALL_T, x1 + 14, u.d + 22], [], 0.3);
+  if (!fits) return;
   const room = k.cell(kind, [rc[0], y0, rc[1], rc[2], y0 + 3.4, rc[3]], 1);
   const H = Math.min(3.6, c.b.top - u.y - y0 - 0.2 > 3 ? 3.6 : 3.1);
-  k.room(rc[0], rc[1], rc[2], rc[3], y0, y0 + H, { floor: kind === 'gym' ? M.planksWorn : M.planks, wall: kind === 'gym' ? M.brickPainted : r.pick([M.plasterGreen, M.panelingLight]), ceiling: kind === 'gym' ? M.ceilingPlaster : M.tin }, {}, {});
+  k.room(rc[0], rc[1], rc[2], rc[3], y0, y0 + H, { floor: null, wall: kind === 'gym' ? M.brickPainted : r.pick([M.plasterGreen, M.panelingLight]), ceiling: kind === 'gym' ? M.ceilingPlaster : M.tin }, {}, {});
+  // the floor in four pieces round the stairwell: one slab across it was also a lid nobody could climb through
+  { const fm = kind === 'gym' ? M.planksWorn : M.planks, e = 0.06, zs = Math.max(rc[1], zStart);
+    for (const [a, b, p, q] of [[rc[0] - e, rc[1] - e, rc[2] + e, zs], [rc[0] - e, top, rc[2] + e, rc[3] + e], [rc[0] - e, zs, sx0, top], [sx1, zs, rc[2] + e, top]]) if (p - a > 0.02 && q - b > 0.02) k.floor(a, b, p, q, y0, fm); }
   // stair arrives through a floor opening
-  k.portalFloor(stairCell, room, x0, zStart, x1, top + 0.01, y0);
+  k.portalFloor(stairCell, room, sx0, zStart, sx1, top + 0.01, y0);
   k.use(room);
-  // a rail around the stair opening, cut the room floor visually with a dark box
-  k.box(x0 - 0.05, y0 + 0.9, zStart - 0.05, x0, y0 + 0.95, top, M.woodDark, { occlude: false });
-  k.collider({ c: [x0 - 0.03, y0 + 0.5, (zStart + top) / 2], h: [0.03, 0.5, (top - zStart) / 2], yaw: 0 });
-  k.box(x1, y0 + 0.9, zStart - 0.05, x1 + 0.05, y0 + 0.95, top, M.woodDark, { occlude: false });
-  k.collider({ c: [x1 + 0.03, y0 + 0.5, (zStart + top) / 2], h: [0.03, 0.5, (top - zStart) / 2], yaw: 0 });
+  // rails round the well: both sides and the head of the opening over the foot of the flight
+  { const RAIL = (ax: number, az: number, bx: number, bz: number) => { k.box(Math.min(ax, bx) - 0.025, y0 + 0.9, Math.min(az, bz) - 0.025, Math.max(ax, bx) + 0.025, y0 + 0.96, Math.max(az, bz) + 0.025, M.woodDark, { occlude: false }); const n = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az) / 1.1)); for (let q = 0; q <= n; q++) { const x = ax + (bx - ax) * q / n, z = az + (bz - az) * q / n; k.box(x - 0.025, y0, z - 0.025, x + 0.025, y0 + 0.9, z + 0.025, M.woodDark, { occlude: false }); }
+      k.collider({ c: [(ax + bx) / 2, y0 + 0.5, (az + bz) / 2], h: [Math.abs(bx - ax) / 2 + 0.03, 0.5, Math.abs(bz - az) / 2 + 0.03], yaw: 0 }); };
+    const zr = Math.max(rc[1] + 0.03, zStart); RAIL(sx0 - 0.03, zr, sx0 - 0.03, top); RAIL(sx1 + 0.03, zr, sx1 + 0.03, top); if (rc[1] < zStart - 0.3) RAIL(sx0, zStart - 0.03, sx1, zStart - 0.03); }
   const W = rc[2] - rc[0], D = rc[3] - rc[1];
   if (kind === 'pool_hall') {
     let n = 0;
     for (let x = rc[0] + 1.6; x < rc[2] - 1.4; x += 2.9) for (let z = rc[1] + 2.0; z < rc[3] - 1.6; z += 3.9) {
       if (x > x0 - 1.5 && x < x1 + 1.5 && z < top + 1.6) continue;
       k.at(y0, () => P.poolTable(k, { x, z, yaw: 0 })); P.pendant(k, x, z, y0 + H, 0.9, 1.6, M.enamelGreen); n++;
-      if (r.chance(0.5)) k.slot('pool_player', x + 0.9, y0, z, -Math.PI / 2);
+      if (r.chance(0.5) && x + 0.9 < rc[2] - 1.9) k.slot('pool_player', x + 0.9, y0, z, -Math.PI / 2);
     }
     k.box(rc[0] + 0.05, y0 + 0.9, rc[3] - 0.08, rc[0] + 1.6, y0 + 1.9, rc[3] - 0.03, M.woodDark, { occlude: false });
     for (let q = 0; q < 10; q++) k.box(rc[0] + 0.1 + q * 0.14, y0 + 0.9, rc[3] - 0.12, rc[0] + 0.12 + q * 0.14, y0 + 2.3, rc[3] - 0.1, M.woodLight, { occlude: false });
-    k.at(y0, () => P.counter(k, { x: rc[2] - 0.8, z: rc[1] + 1.0, yaw: Math.PI / 2 }, Math.min(3, D - 2), { top: M.woodDark, front: M.paneling }));
-    k.slot('rack_man', rc[2] - 0.4, y0, rc[1] + 2, Math.PI / 2); k.marker('shop', rc[2] - 1.6, y0, rc[1] + 2, 'counter');
-    P.register(k, { x: rc[2] - 0.5, z: rc[1] + 1.4, yaw: Math.PI / 2 }, y0 + 1.0);
+    const cz = rc[2] - 1.8 < x1 + 0.1 ? Math.max(rc[1], top + 1.0) : rc[1];   // clear of the stairwell in a narrow room
+    k.at(y0, () => P.counter(k, { x: rc[2] - 1.45, z: cz + 0.4 + Math.min(3, rc[3] - cz - 1.4), yaw: Math.PI / 2 }, Math.min(3, rc[3] - cz - 1.4), { top: M.woodDark, front: M.paneling }));
+    k.slot('rack_man', rc[2] - 0.4, y0, cz + 2, -Math.PI / 2); k.marker('shop', rc[2] - 2.0, y0, cz + 2, 'counter');
+    P.register(k, { x: rc[2] - 1.15, z: cz + 1.4, yaw: Math.PI / 2 }, y0 + 1.0);
     void n;
   } else {
     // boxing ring with ropes, heavy bags, speed bags, benches, lockers, a scale

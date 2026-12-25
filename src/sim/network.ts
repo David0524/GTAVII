@@ -53,6 +53,7 @@ export class Network {
       for (let s = 0; s <= c[c.length - 1]; s += 10) { sampleAt(l.pts, c, s, o); this.addCell(this.laneCells, o[0], o[1], i); }
     });
     for (const [k, grp] of this.groups) this.groups.set(k, grp.filter((x) => x !== undefined)); // (a lane the pipeline dropped leaves a hole: kerbside to centre, in order)
+    for (const e of g.walkEdges) if (e.kind === WalkKind.Crosswalk && e.half === Math.fround(1.2)) e.half = 1.5; // (as painted: the lines are 3 m apart, tools/pipeline/build.ts)
     this.walkAdj = g.walkNodes.map(() => []);
     this.walkCum = g.walkEdges.map((e) => cumLengths(e.pts));
     this.walkLen = new Float32Array(this.walkCum.map((c) => c[c.length - 1] || 0.01));

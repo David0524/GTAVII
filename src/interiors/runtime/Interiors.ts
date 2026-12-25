@@ -17,7 +17,7 @@ import { compassToWorld } from '../../world/Atmosphere';
 import { acquireCardTexture, releaseCardTexture, isLitSign } from './artCards';
 import { atlasCard, releaseAtlasCard, syncCardAtlas, cardAtlasMaterial, cardAtlasSize } from './cardAtlas';
 import { goodsTexCap } from '../goodsAtlas';
-import { createSunMaterial, createGlassMaterial, createInteriorMaterial, type InteriorLook, setFilmSource, filmUniforms, screenLook, dayLampLook, houseLights, HOUSE_UP, viewAdapt } from './material';
+import { createSunMaterial, createGlassMaterial, createInteriorMaterial, type InteriorLook, setFilmSource, filmUniforms, screenLook, dayLampLook, darkLook, houseLights, HOUSE_UP, viewAdapt } from './material';
 import { allocLightmap, freeLightmap, lightmapMB } from './lightmaps';
 
 export type Quality = 'low' | 'medium' | 'high' | 'ultra';
@@ -215,6 +215,20 @@ export class Interiors {
     const hy = this.frameYaw(L);
     return L.built.slots.map((s) => { const v = new THREE.Vector3(s.x, s.y, s.z).applyMatrix4(L.matrix); return { ...s, x: v.x, y: v.y, z: v.z, yaw: this.toWorldHeading(L, s.yaw, hy) }; });
   }
+  /** a unit whose street door is open whatever the hour: the story sends the player there now (missions) */
+  openFor: string | null = null;
+  /** The middle of a cell's floor by the cell's name (with `near`, its point nearest to there), in the world; null: not built, or no such cell. */
+  cellSpot(interiorId: string, cell: string, near?: { x: number; y: number; z: number }): { x: number; y: number; z: number } | null {
+    const L = this.live.get(interiorId), c = L?.built.cells.find((q) => !q.variant && q.name === cell); if (!L || !c) return null;
+    const b = c.box, v = new THREE.Vector3((b[0] + b[3]) / 2, b[1], (b[2] + b[5]) / 2);
+    if (near) { const q = new THREE.Vector3(near.x, near.y, near.z).applyMatrix4(L.inv), in1 = (x: number, lo: number, hi: number) => (hi - lo < 1.2 ? (lo + hi) / 2 : Math.max(lo + 0.6, Math.min(hi - 0.6, x))); v.x = in1(q.x, b[0], b[3]); v.z = in1(q.z, b[2], b[5]); }
+    v.applyMatrix4(L.matrix); return { x: v.x, y: v.y, z: v.z };
+  }
+  /** The sidewalk just outside a unit's street door, built or not (missions send the player there); null: no such unit. */
+  entrance(unitId: string): { x: number; y: number; z: number } | null {
+    const e = this.units.get(unitId); if (!e) return null;
+    const d = unitDoor(e.u, e.b); return { x: d.x - e.u.nx * 1.5, y: d.y, z: d.z - e.u.nz * 1.5 };
+  }
   /** World floor points just inside each street door (0.6 m in from the closed leaf's middle): where served customers
    *  walk out and arrivals walk in (sim occupancy). */
   streetDoors(interiorId: string): { id: string; x: number; y: number; z: number }[] {
@@ -235,6 +249,7 @@ export class Interiors {
   setWorldState(w: { flag(id: string): boolean; quest(id: string): 'unmet' | 'active' | 'done' }) { this.story = w; }
   /** Does a variant's condition hold now? before = quest unmet; after = quest done; all/none = flags. */
   variantOn(w: VariantWhen): boolean {
+    if ((w.from && worldClock.date < w.from) || (w.until && worldClock.date > w.until)) return false;
     if (w.quest) { const q = this.story.quest(w.quest); if (w.show === 'after' ? q !== 'done' : q !== 'unmet') return false; }
     if (w.all && !w.all.every((f) => this.story.flag(f))) return false;
     if (w.none && w.none.some((f) => this.story.flag(f))) return false;
@@ -480,7 +495,8 @@ export class Interiors {
     const tagLm = (o: THREE.Object3D) => { o.userData.lmLayer = lmLayer; return o; };
     const glassByLook = new Map<InteriorLook, CellOut[]>();
     const cells = built.cells.map((c) => {
-      const cl = c.lampDay !== undefined ? dayLampLook(c.screenLit ? scrLook : look, c.lampDay, c) : c.screenLit ? scrLook : look;
+      const dw = c.darkWhen ?? (c.variant ? built.cells[c.variant.of]?.darkWhen : undefined);
+      const cl = dw ? darkLook(look, () => this.variantOn(dw.when), dw.spill) : c.lampDay !== undefined ? dayLampLook(c.screenLit ? scrLook : look, c.lampDay, c) : c.screenLit ? scrLook : look;
       const opaque = tagLm(new THREE.Mesh(geomU(c.opaque), mat)) as THREE.Mesh; opaque.name = `cell_${c.name}`; opaque.userData.interior = cl; opaque.matrixAutoUpdate = false;
       releaseOnDraw(opaque, c as unknown as { [k: string]: unknown }, 'opaque', hold);
       group.add(opaque);
@@ -531,25 +547,26 @@ export class Interiors {
     if (typeof document !== 'undefined') {
       const cardTex: THREE.Texture[] = [];
       // all of a unit's cards on one atlas page merge into ONE mesh (perf, 15x pass: 36 card draws from the street on High)
-      const byMat = new Map<THREE.Material, { pos: number[]; uv: number[]; nrm: number[] }>();
+      type Acc = { mat: THREE.Material; when?: VariantWhen; pos: number[]; uv: number[]; nrm: number[] };
+      const byMat = new Map<string, Acc>();
       const tmp = new THREE.Object3D(), v = new THREE.Vector3(), nrm = new THREE.Vector3();
       for (const a of built.art) {
-        if (a.when) continue;
+        if (a.when && !a.when.from && !a.when.until) continue;
         const t = acquireCardTexture(a); if (!t) continue; cardTex.push(t);
         const at = atlasCard(t, isLitSign(a.art)); if (!at) continue;   // one shared material per atlas page (perf 9.4 gate: no node setup per card)
         tmp.rotation.set(0, 0, 0); tmp.scale.set(a.w, a.h, 1);
         if (a.ny) { tmp.rotation.x = -Math.PI / 2; tmp.rotation.z = a.yaw ?? 0; tmp.position.set(a.x, a.y + 0.004, a.z); }
         else { tmp.rotation.y = Math.atan2(a.nx, a.nz); tmp.position.set(a.x + a.nx * 0.006, a.y, a.z + a.nz * 0.006); }
         tmp.updateMatrix(); nrm.set(0, 0, 1).transformDirection(tmp.matrix);
-        const acc = byMat.get(at.mat) ?? (byMat.set(at.mat, { pos: [], uv: [], nrm: [] }).get(at.mat)!);
+        const key = `${at.mat.uuid}${a.when ? `${a.when.from}${a.when.until}` : ''}`, acc = byMat.get(key) ?? (byMat.set(key, { mat: at.mat, when: a.when, pos: [], uv: [], nrm: [] }).get(key)!);
         const [u0, v0, u1, v1] = at.uv;
         for (const [px, py, uu, vv] of [[-0.5, -0.5, u0, v0], [0.5, -0.5, u1, v0], [0.5, 0.5, u1, v1], [-0.5, -0.5, u0, v0], [0.5, 0.5, u1, v1], [-0.5, 0.5, u0, v1]]) {
           v.set(px, py, 0).applyMatrix4(tmp.matrix); acc.pos.push(v.x, v.y, v.z); acc.uv.push(uu, vv); acc.nrm.push(nrm.x, nrm.y, nrm.z);
         }
       }
-      for (const [mat, acc] of byMat) {
+      for (const acc of byMat.values()) {
         const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(acc.pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(acc.uv, 2)); g.setAttribute('normal', new THREE.Float32BufferAttribute(acc.nrm, 3));
-        g.computeBoundingSphere(); const me = new THREE.Mesh(g, mat); me.name = 'art_cards'; group.add(me);
+        g.computeBoundingSphere(); const me = new THREE.Mesh(g, acc.mat); me.name = 'art_cards'; if (acc.when) { me.userData.when = acc.when; me.visible = this.variantOn(acc.when); } group.add(me);
       }
       group.userData.cardsDispose = () => { for (const t of cardTex) { releaseAtlasCard(t); releaseCardTexture(t); } };
     }
@@ -639,7 +656,7 @@ export class Interiors {
       const was = L.group.userData.propsOn !== false, on = this.insideBox(L, player) || d < (was ? PROP_NEAR + 2 : PROP_NEAR);
       if (on !== was || L.group.userData.propsDirty) { L.group.userData.propsOn = on; L.group.userData.propsDirty = false; L.group.traverse((o) => { if (o.userData.prop) o.visible = on; }); } }
     const pw = this.powerAt(L.b, L.unit);
-    const open = isOpen(L.unit.hours, this.clockMin);
+    const open = L.id === this.openFor || isOpen(L.unit.hours, this.clockMin);
     const shop = !isCoreKind(L.unit.kind);
     const m = this.clockMin;
     const day = Math.max(0, Math.min(1, (Math.min(m - 5 * 60, 20 * 60 - m)) / 90)); // 0 night .. 1 day (dawn ~05-06:30, dusk ~18:30-20)
@@ -736,6 +753,7 @@ export class Interiors {
         if (c.glass) { if (c.glass.userData.sharedGlass) { if (on) c.glass.visible = true; } else c.glass.visible = on; }
         if (on) { vis++; draws += 1; if (c.glass && !seenGlass.has(c.glass)) { seenGlass.add(c.glass); draws++; } }
       }
+      for (const o of L.group.children) if (o.userData.when) o.visible = this.variantOn(o.userData.when as VariantWhen);   // dated cards
       const anyVis = visible.size > 0;
       for (const d of L.doors) { d.obj.visible = anyVis; if (anyVis) draws += d.obj.children.length; }
     }

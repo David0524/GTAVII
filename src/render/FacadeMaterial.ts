@@ -22,6 +22,7 @@ import {
   cross, dFdx, dFdy, sign, transformNormalToView, normalView,
 } from 'three/tsl';
 import { pbrArrayLayer } from './MaterialLibrary';
+import { powerAt } from '../world/PowerGrid';
 import { frameUniform } from './frameUniform';
 
 /** Material-library layers on facades (PBR step 2): 0 brick, 1 brownstone, 2 glazed terracotta, 3 cast iron, 4 tar roof. */
@@ -35,8 +36,6 @@ export const facadeUniforms = {
   time: frameUniform(0),
   /** Game clock minutes since midnight (interiors Tier C: room by hour). */
   minutes: frameUniform(0),
-  /** Area power 0 (blackout) / 0.45 (brownout) / 1 (normal); per-area masks come with N2. */
-  areaPower: frameUniform(1),
   /** Painted ground-floor storefront glow. 0 once facades are cut: plugs and interiors light the shops. */
   storeScale: frameUniform(1),
   /** Global scale on window emission (exposure tuning / debugging). */
@@ -221,7 +220,7 @@ export function createFacadeMaterial(): FacadeMaterial {
   const wallRough = mix(float(0.9), clamp(pOrm.g, 0.35, 1.0), pw.mul(0.85));
   m.roughnessNode = select(isRoof, mix(float(0.95), pOrm.g, pw.mul(0.6)), mix(wallRough, select(boarded.or(shadeHere), float(0.8), float(0.12)), winMask));
   m.metalnessNode = spandrel.mul(0.6);
-  m.emissiveNode = select(isRoof, vec3(0), emissiveWin.mul(winMask).mul(float(1).sub(reveal)).mul(facadeUniforms.litScale));
+  m.emissiveNode = select(isRoof, vec3(0), emissiveWin.mul(winMask).mul(float(1).sub(reveal)).mul(facadeUniforms.litScale)).mul(powerAt());
   // ---------------------------------------------------------------- baked canyon occlusion (indirect light only)
   // wallAO = (distance to the facing wall, its height). The facing skyline's elevation angle seen from this
   // point blocks that share of the sky: deep side-street canyons go dim at the bottom, avenues stay open.

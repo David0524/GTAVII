@@ -7,6 +7,8 @@
 import { type Kit, type BoxOpts, type V3, F } from './Kit';
 import { M, type Mat, tint, hex } from './materials';
 import { seatWear, antimacassar, tableDressing, mismatch, W as WM } from './wear';
+/** the city's incandescent lamp color (linear), the engine's INCANDESCENT_RGB (render/lampLight.ts at d6e07f26): one tungsten white for hero lamps */
+export const TUNGSTEN: [number, number, number] = [1.0, 0.72, 0.42];
 
 export interface Frame { x: number; z: number; yaw: number }
 /** Box in a prop frame (axis-aligned in the frame). */
