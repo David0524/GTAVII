@@ -1589,7 +1589,7 @@
     {
       "id": "brand.herald_square_newsstand_sidewalk_kiosk",
       "real": "(original)",
-      "name": "Herald Square newsstand (sidewalk kiosk)",
+      "name": "Herald Square newsstand",
       "category": "newsstand",
       "similarity": null,
       "joke": "",
@@ -1628,7 +1628,7 @@
     {
       "id": "brand.wexler_sporting_arms_licensed",
       "real": "(original)",
-      "name": "Wexler Sporting Arms (licensed)",
+      "name": "Wexler Sporting Arms",
       "category": "guns",
       "similarity": null,
       "joke": "",

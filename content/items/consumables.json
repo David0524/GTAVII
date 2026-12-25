@@ -14,13 +14,13 @@
     },
     {
       "id": "item.pie",
-      "name": "Pie (Royal Cafeteria)",
+      "name": "Slice of Royal Cafeteria pie",
       "price": 0.3,
       "effect": "small health"
     },
     {
       "id": "item.first_aid",
-      "name": "First-aid kit (drugstore)",
+      "name": "Drugstore first-aid kit",
       "price": 3,
       "effect": "health, stops bleeding"
     },
@@ -32,7 +32,7 @@
     },
     {
       "id": "item.cigarettes",
-      "name": "Pack of cigarettes (invented brand: Harbor Lights)",
+      "name": "Harbor Lights cigarettes",
       "price": 0.55,
       "effect": "none (flavour; NPC barter)"
     },
@@ -50,13 +50,13 @@
     },
     {
       "id": "item.ice",
-      "name": "Ice block (5 lb)",
+      "name": "Five-pound block of ice",
       "price": 0.4,
       "effect": "heat relief; brownout activity"
     },
     {
       "id": "item.candles",
-      "name": "Candles (box)",
+      "name": "Box of candles",
       "price": 0.6
     },
     {
@@ -78,7 +78,7 @@
     },
     {
       "id": "item.dime",
-      "name": "Dime (payphone)",
+      "name": "Dime for the phone",
       "price": 0.1
     }
   ]

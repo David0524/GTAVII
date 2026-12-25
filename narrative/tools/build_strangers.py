@@ -63,7 +63,7 @@ enc("bench_mirror", "Mirror on the Next Bench", "E 24th St & Madison Ave", ["10:
       note="She flashes the board to the hustler every few moves; the compact glints. Auto-framing."),
     O("o3", "dialogue", "Show Sol the picture", script="dlg.enc_bench_mirror_2")],
     money=10, minutes=4, reward="$10 from Sol; a chess game at the park table any afternoon", archetypes=[SOL, SHL],
-    where="Madison Square Park chess tables (E 24th St side)", systems=["photo mode", "parks"],
+    where="Madison Square Park, the chess tables by E 24th St", systems=["photo mode", "parks"],
     fills="Madison Square Park, Madison Ave 22nd–27th", mobile="Photo with auto-framing; no timer.")
 
 # ---------------------------------------------------------------- 2. Appellate courthouse
@@ -97,7 +97,7 @@ enc("tin_birds", "Tin Birds on Thirty-First", "E 31st St & Madison Ave", ["11:00
     O("o3", "deliver", "Back in Mrs. Kwon's carton", item="item.tin_bird", to="E 31st St & Madison Ave", radius=6),
     O("o4", "dialogue", "Let the importer count them", script="dlg.enc_tin_birds_2")],
     money=8, minutes=3, reward="$8 and a tin bird for a lead's home", archetypes=[KWN],
-    where="Importers' storefronts, E 31st St (novelty wholesale, the early Korean shops on 32nd)",
+    where="Importers' storefronts, E 31st St",
     systems=["pickups (proposed `collect`)", "traffic"], fills="Madison Ave 29th–33rd",
     mobile="Birds are big and slow; pickups snap within 1.5 m.",
     note="`collect` is proposed to gameplay; until it exists, run o2 as a plain goto.")
@@ -150,7 +150,7 @@ L("dlg.enc_ghost_sign_2", "The wall is bright again: THOM'S SHOE POLISH · A SHI
 enc("ghost_sign", "Ghost Sign", "W 25th St & 6th Ave", ["21:00", "03:00"], [
     O("o1", "dialogue", "The painter on the rope stage", script="dlg.enc_ghost_sign_1"),
     O("o2", "wait", "Keep watch while he paints", seconds=20,
-      watch={"event": "a radio car turns onto 25th", "prompt": "whistle (context button)", "at": [6, 13],
+      watch={"event": "a radio car turns onto 25th", "prompt": "Whistle", "at": [6, 13],
              "onMissed": "Augie freezes on the rope; the car's spotlight sweeps past him. Comic, never a fail."}),
     O("o3", "dialogue", "Talk to the painter about the wall", script="dlg.enc_ghost_sign_2")],
     money=10, minutes=3, reward="$10, and the wall stays repainted for the rest of the game", archetypes=[AUG],
@@ -249,7 +249,7 @@ enc("high_line", "Freight on the High Line", "W 30th St & 9th Ave", ["07:00", "1
       note="Three boxcars and a caboose roll past at walking pace; weeds between the rails."),
     O("o4", "dialogue", "Show Mr. Pryce", script="dlg.enc_high_line_2")],
     money=10, minutes=4, reward="$10; the print hangs in the Corwin lobby afterwards", archetypes=[PRY],
-    where="The elevated freight line (the High Line) over W 30th St at 10th Ave, seen from the end of the block", systems=["photo mode"],
+    where="The High Line over W 30th St at 10th Ave, seen from the end of the block", systems=["photo mode"],
     fills="W 30th St, 9th–10th (west edge)", mobile="A short walk; the train is slow and big.",
     after={"what": "A framed print of the freight train behind the Corwin desk.", "owner": "interiors"},
     note="The High Line is a real place kept as itself (user: keep iconic real places). In 1974 it still carried the odd train.")
@@ -350,8 +350,8 @@ ARCH = [
 ]
 
 ITEMS = [("item.summons", "A summons in a manila envelope"), ("item.tin_bird", "Wind-up tin bird"),
-         ("item.strobe_case", "Steel strobe case (40 lb)"), ("item.sample_hat", "Milliner's sample hat"),
-         ("item.showroom_shoe", "A fit model's shoe"), ("item.side_of_beef", "Side of beef (200 lb)"),
+         ("item.strobe_case", "Steel strobe case"), ("item.sample_hat", "Milliner's sample hat"),
+         ("item.showroom_shoe", "A fit model's shoe"), ("item.side_of_beef", "Side of beef"),
          ("item.laundry_bag", "A bag of bowling shirts"), ("item.chewing_gum", "Pack of chewing gum")]
 
 # ---------------------------------------------------------------- Hollis's postcards: 20 placed (were "hidden" with no spots)

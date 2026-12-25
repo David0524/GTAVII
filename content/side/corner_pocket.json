@@ -43,7 +43,7 @@
     "money": 800,
     "payNote": "The big table's stake."
   },
-  "where": "Corner Pocket Billiards, over a W 40th St storefront (invented)",
+  "where": "Corner Pocket Billiards, over a W 40th St storefront",
   "systems": [
     "interiors",
     "betting",

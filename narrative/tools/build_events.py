@@ -172,7 +172,7 @@ ARCH = [
  ("npc.pickpocket", "Pickpocket (40s): a good jacket, a folded newspaper over one hand, very polite."),
  ("npc.pickpocket_partner", "His partner (30s): a tourist's camera round her neck and six wallets in her bag."),
 ]
-ITEMS = [("item.shopping_bag", "A shopping bag (new shoes)"), ("item.car_radio", "An 8-track car radio"),
+ITEMS = [("item.shopping_bag", "A shopping bag with new shoes"), ("item.car_radio", "An 8-track car radio"),
          ("item.fire_extinguisher", "Diner's fire extinguisher")]
 
 PAY = {f"ev_{e['key']}": (e["money"], e["minutes"], e["heat"], "Repeatable street event: " + e["reward"]) for e in EV}

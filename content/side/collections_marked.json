@@ -63,7 +63,7 @@
     "money": 1500,
     "payNote": "Marked bills skimmed and swapped."
   },
-  "where": "Collection stops (activity.collections)",
+  "where": "The collection stops",
   "systems": [
     "the wire branch",
     "relationships"

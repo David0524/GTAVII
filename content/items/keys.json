@@ -27,7 +27,7 @@
     },
     {
       "id": "item.car_keys_owned",
-      "name": "Car keys (owned car)",
+      "name": "Car keys",
       "opens": "a car the lead owns (cars.json)"
     }
   ]

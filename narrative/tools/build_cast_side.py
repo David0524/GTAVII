@@ -87,7 +87,7 @@ C = [
        "Narrow face, high cheekbones, bright eyes, a wide grin",
        "Leans on the counter, then straightens when the detective looks", "A waiter's brisk glide",
        ["flips the order pad shut", "glances at the camera, then away"]), seenIn=1949),
- ch("char.pier17_detective", "Det. Lt. Joe Mulvaney (the film's hero)", 40, 1909, "he",
+ ch("char.pier17_detective", "Det. Lt. Joe Mulvaney", 40, 1909, "he",
     "An invented role in 'Pier Seventeen' (Harrowgate Pictures, 1949), played by an invented contract player",
     "Detective lieutenant (on film)", "Find the man in the photograph.", "(On film only.)",
     "None on screen; the picture ends before he finds out.",

@@ -21,19 +21,19 @@ def biz(id, name, trade, where, era, sign, check, story=True, note=""):
 # ---- story businesses
 biz("biz.hotel_corwin", "Hotel Corwin", "SRO hotel, 11 stories", "loc.corwin_hotel",
     "A 1900s commercial hotel turned single-room-occupancy, typical of Broadway in the 30s by the 1970s [S6][S7].",
-    ["HOTEL CORWIN (vertical neon, three letters dead: 'HOT  CO WIN')", "ROOMS · DAY · WEEK · MONTH", "NO VISITORS AFTER 11 P.M. — MGMT"], CLEARED)
+    ["HOTEL CORWIN", "ROOMS · DAY · WEEK · MONTH", "NO VISITORS AFTER 11 P.M. — MGMT"], CLEARED)
 biz("biz.hotel_arden", "Hotel Arden", "SRO hotel with a lobby bar", "loc.arden_hotel",
     "One of the cheap Eighth Avenue hotels near the bus terminal [S8].",
     ["HOTEL ARDEN", "ARDEN BAR · COCKTAILS · OPEN 4 P.M.", "TRANSIENT · PERMANENT"], CLEARED)
 biz("biz.shamrock_rail", "The Shamrock Rail", "Bar and grill (the cops' bar)", "loc.cop_bar",
     "A neighbourhood Irish bar near a station house; a period staple.",
-    ["SHAMROCK RAIL (green neon shamrock)", "BAR · GRILL · COLD BEER · SANDWICHES", "TV (hand-lettered)"], CLEARED)
+    ["SHAMROCK RAIL", "BAR · GRILL · COLD BEER · SANDWICHES", "TV"], CLEARED)
 biz("biz.lisle_associates", "Lisle & Associates", "Law office", "loc.lisle_office",
     "Gold leaf on the 11th-floor door; a lobby directory board.", ["LISLE & ASSOCIATES · COUNSELORS AT LAW · 1100"], GENERIC)
 biz("biz.fifth_ave_luncheonette", "The Fifth Avenue Luncheonette", "Lunch counter", "loc.lisle_luncheonette",
     "A soda-fountain lunch counter with a fixed menu board.", ["LUNCHEONETTE · FOUNTAIN", "TUNA ON RYE 85¢ · EGG CREAM 35¢ · COFFEE 20¢"], GENERIC)
 biz("biz.saca", "Seventh Avenue Carriers' Association", "Garment trucking combine", "loc.carriers_garage",
-    "Garment-district trucking as a gatekeeping business [S4].", ["S.A.C.A. · GARMENT TRUCKING · LICENSED & BONDED (on truck doors)", "NO PARKING — TRUCKS IN AND OUT 24 HRS"], GENERIC)
+    "Garment-district trucking as a gatekeeping business [S4].", ["S.A.C.A. · GARMENT TRUCKING · LICENSED & BONDED", "NO PARKING — TRUCKS IN AND OUT 24 HRS"], GENERIC)
 biz("biz.varelas", "Varelas & Co.", "Fur manufacturer and cold storage", "loc.varelas_loft",
     "Kastorian-run fur houses in the Fur District [S12]. Summer cold storage of customers' coats.",
     ["VARELAS & CO. · FURS", "COLD STORAGE · INSURED · BONDED", "MANUFACTURING FURRIERS · SINCE 1955"], CLEARED,
@@ -46,7 +46,7 @@ biz("biz.royal_cafeteria", "Royal Cafeteria", "24-hour cafeteria", "loc.eighth_a
     "An all-night Eighth Avenue cafeteria: trays, steam table, pie case.", ["ROYAL CAFETERIA · OPEN ALL NIGHT", "PIE 30¢ · COFFEE 20¢"], CLEARED)
 biz("biz.lucky_quarter", "Lucky Quarter Amusements", "Arcade (pinball, peep booths implied)", "loc.bauer_arcade",
     "42nd St arcades [S8]. Replaces 'Fun-O-Rama', which is a real operating arcade in Maine.",
-    ["LUCKY QUARTER (chasing bulbs)", "AMUSEMENTS · PINBALL · SKILL GAMES · OPEN 24 HRS"], CLEARED)
+    ["LUCKY QUARTER", "AMUSEMENTS · PINBALL · SKILL GAMES · OPEN 24 HRS"], CLEARED)
 biz("biz.earls_shine", "Earl's Shine", "Shoeshine stand", "loc.poole_shine", "Sidewalk shine stands on the Deuce.",
     ["EARL'S SHINE · FINEST ON THE DEUCE · 50¢"], GENERIC)
 biz("biz.feld_frocks", "Feld Frocks", "Dress manufacturer (9th-floor loft)", "loc.feld_loft",
@@ -63,9 +63,9 @@ biz("biz.ashgrove_trust", "Ashgrove Trust Company", "Bank (34th St branch)", "lo
     "Replaces 'Fifth Avenue Trust', which was a real NYC trust company (1907 bank run).", ["ASHGROVE TRUST COMPANY · MEMBER F.D.I.C."], CLEARED,
     note="F.D.I.C. is a real public institution; 'member' wording is period-plausible.")
 biz("biz.baxter_lowe", "Mercy's", "Department store at Herald Square", "loc.herald_sq_store",
-    "Invented in place of the real store on Herald Square (a trademark).", ["MERCY'S (huge rooftop letters)", "MERCY'S · HERALD SQUARE · LUNCH COUNTER · FUR SALON 5"], CLEARED)
+    "Invented in place of the real store on Herald Square (a trademark).", ["MERCY'S", "MERCY'S · HERALD SQUARE · LUNCH COUNTER · FUR SALON 5"], CLEARED)
 biz("biz.kettle_crane", "Kettle & Crane Pictures", "Film production (NIGHT RATE)", "content/boundaries.json",
-    "Location crime-picture shoots were common on 1970s NYC streets.", ["KETTLE & CRANE GRIP & ELECTRIC (truck sides)"], CLEARED,
+    "Location crime-picture shoots were common on 1970s NYC streets.", ["KETTLE & CRANE GRIP & ELECTRIC"], CLEARED,
     note="Chosen after 'Lamplight' and 'Halyard' turned out to be real production companies.")
 biz("biz.hudson_union", "Confused Edison", "Utility (steam and electric)", "all districts",
     "Stands in for the real utility in all period beats (the skipped dividend, the August shortfall) [S15].", ["CONFUSED EDISON — STEAM — KEEP BACK"], CLEARED)
@@ -92,7 +92,7 @@ for id, name, trade, where, sign in [
     ("papadakis", "Papadakis Pelts", "Fur skins dealer", "W 29th St & 7th Ave", "PAPADAKIS PELTS · MINK · FOX · PERSIAN"),
     ("zissis", "Zissis Cold Storage", "Fur storage", "W 28th St & 8th Ave", "ZISSIS · FUR COLD STORAGE · BONDED"),
     ("velvet_moon", "The Velvet Moon", "Grindhouse cinema", "W 42nd St, 7th–8th Aves", "VELVET MOON · 3 FEATURES · CONTINUOUS · $1"),
-    ("orbit", "The Orbit Lounge", "Bar", "8th Ave & W 41st St", "ORBIT LOUNGE · COCKTAILS (neon Saturn)"),
+    ("orbit", "The Orbit Lounge", "Bar", "8th Ave & W 41st St", "ORBIT LOUNGE · COCKTAILS"),
     ("mr_lucky", "Mr. Lucky's Lunch", "Lunch counter", "8th Ave & W 41st St", "MR. LUCKY'S LUNCH · HOT DOGS · PAPAYA DRINK"),
     ("ludwick", "Ludwick Opticians", "Optician", "Madison Ave & E 25th St", "LUDWICK OPTICIANS · EYES EXAMINED"),
     ("penny_lantern", "The Penny Lantern Diner", "Diner", "W 23rd St & 9th Ave", "PENNY LANTERN DINER · BREAKFAST ALL DAY"),
@@ -106,7 +106,7 @@ for id, name, trade, where, sign in [
     ("gilded_lyre", "The Gilded Lyre", "Grindhouse cinema (gilt 1910s house, peeling)", "W 42nd St, 7th–8th Aves (south side)", "GILDED LYRE · 2 HITS · AIR COOLED"),
     ("pharaoh", "The Pharaoh", "Grindhouse cinema (narrow white stone front, one tall arched window)", "W 42nd St, 7th–8th Aves (south side)", "PHARAOH · ACTION · 24 HRS · 99¢"),
     ("kodiak", "Kodger Color", "Film and camera maker (the Grand Central display)", "Grand Central, east balcony", "KODGER COLOR · SLIGHTLY FADED"),
-    ("gc_oyster_room", "The Concourse Oyster Room", "Vaulted seafood restaurant, Grand Central lower level. Tired and half-empty until 31 Jul 1974; then shuttered, with a REOPENING sign through August and September", "Grand Central, lower level", "THE CONCOURSE OYSTER ROOM · CHOWDER · PAN ROASTS (from 1 Aug: CLOSED · REOPENING THIS FALL UNDER NEW MANAGEMENT)"),
+    ("gc_oyster_room", "The Concourse Oyster Room", "Vaulted seafood restaurant, Grand Central lower level. Tired and half-empty until 31 Jul 1974; then shuttered, with a REOPENING sign through August and September", "Grand Central, lower level", "THE CONCOURSE OYSTER ROOM · CHOWDER · PAN ROASTS"),
     ("gc_trackside_news", "Trackside News", "Newsstand, Grand Central concourse", "Grand Central, Main Concourse", "TRACKSIDE NEWS · PAPERS · MAGAZINES · CIGARETTES"),
     ("gc_gate_shine", "Gate Thirty Shine", "Shoeshine stand, Grand Central", "Grand Central, by the upper-level gates", "GATE 30 SHINE · 50¢"),
     ("gc_eastbound_cigar", "Eastbound Cigar & Pipe", "Cigar counter, Grand Central passage", "Grand Central, Lexington passage", "EASTBOUND CIGAR & PIPE · IMPORTED · DOMESTIC"),
@@ -170,7 +170,7 @@ week(5, "1974-07-19", "1974-07-25", TK, "LIGHTS OUT!", "Brownout darkens Fur Dis
      ["Signals dead from 26th to 34th; cops direct traffic by flashlight", "Confused Edison: 'equipment strain, not shortage'", "Herald Square store opens its doors as a cooling center"],
      real=["invented brownout, consistent with the projected shortfall [S15]"])
 week(6, "1974-07-26", "1974-08-01", DS, "OLD SEAMAN DIES IN HOTEL HEAT", "Power was cut for 'rewiring', tenants say. Owners send flowers.",
-     ["Second brownout: furrier reports vault failure, coats 'spoiled'", "Dress house quits 37th St overnight; workers find empty loft", "Heat wave to break 'by the weekend' (it doesn't)"])
+     ["Second brownout: furrier reports vault failure, coats 'spoiled'", "Dress house quits 37th St overnight; workers find empty loft", "Heat wave to break 'by the weekend'"])
 week(7, "1974-08-02", "1974-08-08", TK, "CAPITAL ON THE BRINK", "Washington waits; midtown sweats",
      ["Night watchman: 'nothing missing' from Fifth Ave law office", "Hotel tenants form committee: 'We live here'", "Garment pushboys fewer every season"])
 week(8, "1974-08-09", "1974-08-15", TK, "PRESIDENT RESIGNS", "Historic noon hand-over; Times Square crowds listened all night",

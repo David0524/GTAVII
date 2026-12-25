@@ -129,26 +129,26 @@ weapons = {"_note": "Invented makers and models by tier (street / service / qual
   {"id": "item.bat", "name": "Softball bat", "tier": "melee", "class": "blunt", "price": 6, "where": ["sporting goods", "Penn South"]}]}
 W("items/weapons.json", weapons)
 W("items/ammo.json", {"items": [
-  {"id": "item.ammo_25", "name": ".25 cartridges (box of 50)", "price": 5}, {"id": "item.ammo_22", "name": ".22 cartridges (box of 50)", "price": 2},
-  {"id": "item.ammo_38", "name": ".38 cartridges (box of 50)", "price": 7}, {"id": "item.ammo_45", "name": ".45 cartridges (box of 50)", "price": 11},
-  {"id": "item.ammo_9", "name": "9mm cartridges (box of 50)", "price": 9}, {"id": "item.ammo_12ga", "name": "12-gauge shells (box of 25)", "price": 6},
-  {"id": "item.ammo_30", "name": ".30 cartridges (box of 20)", "price": 8}]})
+  {"id": "item.ammo_25", "name": "Box of fifty .25 cartridges", "price": 5}, {"id": "item.ammo_22", "name": "Box of fifty .22 cartridges", "price": 2},
+  {"id": "item.ammo_38", "name": "Box of fifty .38 cartridges", "price": 7}, {"id": "item.ammo_45", "name": "Box of fifty .45 cartridges", "price": 11},
+  {"id": "item.ammo_9", "name": "Box of fifty 9mm cartridges", "price": 9}, {"id": "item.ammo_12ga", "name": "Box of 25 12-gauge shells", "price": 6},
+  {"id": "item.ammo_30", "name": "Box of twenty .30 cartridges", "price": 8}]})
 W("items/consumables.json", {"items": [
   {"id": "item.coffee", "name": "Coffee, to go", "price": 0.20, "effect": "small stamina"}, {"id": "item.diner_meal", "name": "Blue-plate special", "price": 1.75, "effect": "health"},
-  {"id": "item.pie", "name": "Pie (Royal Cafeteria)", "price": 0.30, "effect": "small health"}, {"id": "item.first_aid", "name": "First-aid kit (drugstore)", "price": 3, "effect": "health, stops bleeding"},
-  {"id": "item.aspirin", "name": "Aspirin tin", "price": 0.79, "effect": "steadies aim briefly"}, {"id": "item.cigarettes", "name": "Pack of cigarettes (invented brand: Harbor Lights)", "price": 0.55, "effect": "none (flavour; NPC barter)"},
+  {"id": "item.pie", "name": "Slice of Royal Cafeteria pie", "price": 0.30, "effect": "small health"}, {"id": "item.first_aid", "name": "Drugstore first-aid kit", "price": 3, "effect": "health, stops bleeding"},
+  {"id": "item.aspirin", "name": "Aspirin tin", "price": 0.79, "effect": "steadies aim briefly"}, {"id": "item.cigarettes", "name": "Harbor Lights cigarettes", "price": 0.55, "effect": "none (flavour; NPC barter)"},
   {"id": "item.beer", "name": "Beer, bar", "price": 0.50, "effect": "flavour; slight sway"}, {"id": "item.whiskey", "name": "Whiskey, shot", "price": 1.00, "effect": "flavour; sway"},
-  {"id": "item.ice", "name": "Ice block (5 lb)", "price": 0.40, "effect": "heat relief; brownout activity"}, {"id": "item.candles", "name": "Candles (box)", "price": 0.60},
+  {"id": "item.ice", "name": "Five-pound block of ice", "price": 0.40, "effect": "heat relief; brownout activity"}, {"id": "item.candles", "name": "Box of candles", "price": 0.60},
   {"id": "item.subway_token", "name": "Subway token", "price": 0.35}, {"id": "item.newspaper", "name": "Newspaper", "price": 0.15, "effect": "reveals map tips (discovery)"},
-  {"id": "item.film_pack", "name": "Instant-camera film pack", "price": 4.50, "effect": "10 photos (Delphine)"}, {"id": "item.dime", "name": "Dime (payphone)", "price": 0.10}]})
+  {"id": "item.film_pack", "name": "Instant-camera film pack", "price": 4.50, "effect": "10 photos (Delphine)"}, {"id": "item.dime", "name": "Dime for the phone", "price": 0.10}]})
 W("items/quest.json", {"_note": "Carried quest items for activities and side quests (not weapons or evidence).", "items": [
-  {"id": "item.film_reel", "name": "Film reel (1947 picture)"}, {"id": "item.sugar_cubes", "name": "Sugar cubes (lunch-counter bowl)"}, {"id": "item.summons", "name": "A summons in a manila envelope"}, {"id": "item.tin_bird", "name": "Wind-up tin bird"}, {"id": "item.strobe_case", "name": "Steel strobe case (40 lb)"}, {"id": "item.sample_hat", "name": "Milliner's sample hat"}, {"id": "item.showroom_shoe", "name": "A fit model's shoe"}, {"id": "item.side_of_beef", "name": "Side of beef (200 lb)"}, {"id": "item.laundry_bag", "name": "A bag of bowling shirts"}, {"id": "item.chewing_gum", "name": "Pack of chewing gum"}, {"id": "item.shopping_bag", "name": "A shopping bag (new shoes)"}, {"id": "item.car_radio", "name": "An 8-track car radio"}, {"id": "item.fire_extinguisher", "name": "Diner's fire extinguisher"}, {"id": "item.flashlights", "name": "Box of flashlights"},
-  {"id": "item.flower_order", "name": "Flower order (Moretti)"}, {"id": "item.garment_racks", "name": "Garment racks"},
-  {"id": "item.ice_candles", "name": "Ice and candles (brownout relief)"}, {"id": "item.money_order", "name": "Postal money order"},
-  {"id": "item.paper_bundle", "name": "Newspaper bundle (bulldog edition)"}, {"id": "item.slips", "name": "Numbers slips"},
+  {"id": "item.film_reel", "name": "Film reel, 1947"}, {"id": "item.sugar_cubes", "name": "Lunch-counter sugar cubes"}, {"id": "item.summons", "name": "A summons in a manila envelope"}, {"id": "item.tin_bird", "name": "Wind-up tin bird"}, {"id": "item.strobe_case", "name": "Steel strobe case"}, {"id": "item.sample_hat", "name": "Milliner's sample hat"}, {"id": "item.showroom_shoe", "name": "A fit model's shoe"}, {"id": "item.side_of_beef", "name": "Side of beef"}, {"id": "item.laundry_bag", "name": "A bag of bowling shirts"}, {"id": "item.chewing_gum", "name": "Pack of chewing gum"}, {"id": "item.shopping_bag", "name": "A shopping bag with new shoes"}, {"id": "item.car_radio", "name": "An 8-track car radio"}, {"id": "item.fire_extinguisher", "name": "Diner's fire extinguisher"}, {"id": "item.flashlights", "name": "Box of flashlights"},
+  {"id": "item.flower_order", "name": "Moretti's flower order"}, {"id": "item.garment_racks", "name": "Garment racks"},
+  {"id": "item.ice_candles", "name": "Ice and candles"}, {"id": "item.money_order", "name": "Postal money order"},
+  {"id": "item.paper_bundle", "name": "Bundle of bulldog editions"}, {"id": "item.slips", "name": "Numbers slips"},
   {"id": "item.purse", "name": "Stolen purse"}, {"id": "item.lifted_wallet", "name": "A commuter's lifted wallet"}, {"id": "item.champion_pigeon", "name": "A banded champion pigeon in a shoebox"}, {"id": "item.stored_coat", "name": "Customer's stored fur coat"},
-  {"id": "item.telegram", "name": "Telegram"}, {"id": "item.vehicle", "name": "A car on the Dukes' list (the car itself; Gameplay delivers vehicles)"},
-  {"id": "item.wanted_goods", "name": "Marty's want-list goods (radio, camera, fur)"}, {"id": "item.water", "name": "Water cans"},
+  {"id": "item.telegram", "name": "Telegram"}, {"id": "item.vehicle", "name": "A car on the Dukes' list"},
+  {"id": "item.wanted_goods", "name": "Goods from Marty's want list"}, {"id": "item.water", "name": "Water cans"},
   {"id": "item.ice", "name": "Ice block"}]})
 W("items/keys.json", {"items": [
   {"id": "item.corwin_master_keys", "name": "Corwin master key ring", "opens": "every Corwin room, roof, basement; Teddy's 'Keys' special"},
@@ -156,16 +156,16 @@ W("items/keys.json", {"items": [
   {"id": "item.varelas_vault_key", "name": "Vault wheel combination card", "opens": "Varelas & Co. vaults"},
   {"id": "item.locker_418_key", "name": "Penn Station locker 418 key", "opens": "Wurtz's locker (M27)"},
   {"id": "item.passage_gate_key", "name": "33rd St passage gate key", "opens": "the shuttered gate in the old passage (side content)"},
-  {"id": "item.car_keys_owned", "name": "Car keys (owned car)", "opens": "a car the lead owns (cars.json)"}]})
+  {"id": "item.car_keys_owned", "name": "Car keys", "opens": "a car the lead owns (cars.json)"}]})
 W("items/evidence.json", {"items": [
   {"id": "item.photo_lisle_counter", "name": "Photo: Lisle at the counter"}, {"id": "item.photo_lisle_mayhew", "name": "Photo: Lisle and Mayhew, Pennsylvania lobby"},
   {"id": "item.print_brannock_1", "name": "Print: Brannock takes an envelope"}, {"id": "item.print_brannock_2", "name": "Print: Brannock at Earl's stand"},
   {"id": "item.print_wurtz_ricky", "name": "Print: Wurtz with Ricky"}, {"id": "item.print_wurtz_nick", "name": "Print: Wurtz takes Nick's cut"},
-  {"id": "item.print_editor_lisle", "name": "Print: the editor's brother-in-law with Lisle"}, {"id": "item.ledger", "name": "The ledger (or its copy)"},
+  {"id": "item.print_editor_lisle", "name": "Print: the editor's brother-in-law with Lisle"}, {"id": "item.ledger", "name": "The ledger"},
   {"id": "item.marjorie_carbons", "name": "Marjorie Kell's carbons"}, {"id": "item.kearney_list", "name": "Kearney's Christmas list, 1969–71"},
-  {"id": "item.collection_list_week1", "name": "Mayhew's collection list"}, {"id": "item.club_shoebox", "name": "The club's shoebox"}, {"id": "item.club_cash", "name": "Club dues (cash)"},
+  {"id": "item.collection_list_week1", "name": "Mayhew's collection list"}, {"id": "item.club_shoebox", "name": "The club's shoebox"}, {"id": "item.club_cash", "name": "Club dues, in cash"},
   {"id": "item.feld_sample_racks", "name": "Feld sample racks"}, {"id": "item.feld_sample_bags", "name": "Feld sample bags"}, {"id": "item.fur_bales", "name": "Bales of furs"},
-  {"id": "item.ice_order", "name": "Ice order"}, {"id": "item.club_payout_claudette", "name": "Claudette's payout"}, {"id": "item.hollis_postcard", "name": "One of Walter Hollis's postcards (20 to find)"}]})
+  {"id": "item.ice_order", "name": "Ice order"}, {"id": "item.club_payout_claudette", "name": "Claudette's payout"}, {"id": "item.hollis_postcard", "name": "One of Walter Hollis's postcards"}]})
 
 # ------------------------------------------------------------------ shops (1974 prices)
 shops = {"_note": "Shops and 1974 prices (narrative content; Gameplay builds the shop flow). Prices are plausible for mid-1974 New York.", "shops": [
@@ -176,10 +176,10 @@ shops = {"_note": "Shops and 1974 prices (narrative content; Gameplay builds the
   {"id": "shop.eighth_ave_outlet", "name": "Eighth Avenue Clothing Outlet", "at": "8th Ave & W 36th St", "type": "clothing", "sells": ["windbreaker $9", "jeans $11", "T-shirt $3", "sneakers $12", "wig $15", "sunglasses $5"], "check": GEN},
   {"id": "shop.eighth_ave_loan", "biz": "biz.pawn_8th", "type": "pawn", "sells": ["item.boone_22_parlor", "watches", "radios", "item.film_pack"], "buys": ["watches", "jewelry", "radios", "cameras"]},
   {"id": "shop.krause_hardware", "biz": "biz.krause", "type": "hardware", "sells": ["item.crowbar", "item.tire_iron", "item.candles", "flashlight $3", "bolt cutters $9", "fan $16"]},
-  {"id": "shop.newsstand_herald", "name": "Herald Square newsstand (sidewalk kiosk)", "at": "W 34th St & Broadway", "type": "newsstand", "sells": ["item.newspaper", "item.cigarettes", "street map 50¢", "chewing gum 10¢"], "check": GEN},
+  {"id": "shop.newsstand_herald", "name": "Herald Square newsstand", "at": "W 34th St & Broadway", "type": "newsstand", "sells": ["item.newspaper", "item.cigarettes", "street map 50¢", "chewing gum 10¢"], "check": GEN},
   {"id": "shop.drugstore_34", "name": "All-night drugstore", "at": "W 34th St & 7th Ave", "type": "drugstore", "sells": ["item.first_aid", "item.aspirin", "item.film_pack"], "check": GEN},
   {"id": "shop.liquor_9th", "name": "Ninth Avenue Wines & Liquors", "at": "W 38th St & 9th Ave", "type": "liquor", "sells": ["bottle of rye $4.50", "bottle of wine $2.50", "item.ice"], "check": GEN},
-  {"id": "shop.gun_shop_38", "name": "Wexler Sporting Arms (licensed)", "at": "W 38th St & 8th Ave", "type": "guns", "sells": ["item.revolver_service", "item.ferrante_12_farmhand", "item.hartwell_30_longshot", "ammo"], "check": WEAK, "note": "A licensed dealer; New York's strict permit law is flavor (a permit card is needed)."},
+  {"id": "shop.gun_shop_38", "name": "Wexler Sporting Arms", "at": "W 38th St & 8th Ave", "type": "guns", "sells": ["item.revolver_service", "item.ferrante_12_farmhand", "item.hartwell_30_longshot", "ammo"], "check": WEAK, "note": "A licensed dealer; New York's strict permit law is flavor (a permit card is needed)."},
   # counters keyed by interiors' markers (UI/interiors ask, 10 Dec)
   {"id": "shop.newsstand_herald_mezz", "name": "Herald Square station newsstand", "at": "interior.herald_sq_station", "type": "newsstand", "sells": ["item.newspaper", "item.cigarettes", "candy bar 15¢", "chewing gum 10¢"], "check": GEN},
   {"id": "shop.token_booth_herald", "name": "Herald Square token booth", "at": "interior.herald_sq_station", "type": "token_booth", "sells": ["item.subway_token"], "check": GEN, "note": "Tokens only, 35¢; the clerk makes change and nothing else."},
@@ -230,7 +230,7 @@ W("crews.json", {"_note": "Crews and territories for Gameplay (hostility, encoun
   {"id": "crew.lisle_security", "name": "Lisle's hired security", "boss": "char.howard_lisle (never on scene)", "territory": "Fifth Ave & W 36th St; the Broadway hotels Lisle owns", "archetypes": ["npc.lisle_driver"], "hostileWhen": "from M21 on", "weapons": ["item.lyle_brandt_45_commissioner"]},
   {"id": "crew.kallis_men", "name": "Kallis's men", "boss": "char.stavros_kallis", "territory": "Fur District, W 27th–30th St", "archetypes": ["npc.kallis_driver"], "hostileWhen": "toward Nick from M16", "weapons": ["item.tire_iron"]},
   {"id": "crew.prentiss_movers", "name": "Prentiss's 'movers'", "boss": "char.vic_prentiss", "territory": "The SRO hotels on Broadway, W 28th–32nd St", "archetypes": ["npc.prentiss_mover", "npc.hired_firebug"], "hostileWhen": "toward Teddy from M2", "weapons": ["item.crowbar"]},
-  {"id": "crew.wurtz_unit", "name": "The 'conditions' unit (police)", "boss": "char.dennis_wurtz", "territory": "Eighth Ave, the Deuce, Bryant Park (Midtown Central)", "archetypes": ["npc.plainclothes"], "hostileWhen": "per story; they're police, so the Gameplay police rules apply", "note": "Not a gang: a corrupt police unit. Lethality rules are held pending the user's decision."}]})
+  {"id": "crew.wurtz_unit", "name": "The conditions unit", "boss": "char.dennis_wurtz", "territory": "Eighth Ave, the Deuce, Bryant Park (Midtown Central)", "archetypes": ["npc.plainclothes"], "hostileWhen": "per story; they're police, so the Gameplay police rules apply", "note": "Not a gang: a corrupt police unit. Lethality rules are held pending the user's decision."}]})
 
 # ------------------------------------------------------------------ economy givers (ECONOMY.md)
 W("economy.json", {"_note": "Free-roam money (user: 'Make sure there's a way for players to make money aside from missions'). Narrative content for Gameplay's systems. Upgrades, not duplicates, of the side activities. Nothing gives functional instructions for crimes (rule 6).", "givers": [
@@ -242,11 +242,11 @@ W("economy.json", {"_note": "Free-roam money (user: 'Make sure there's a way for
   {"id": "econ.fences", "who": "The Eighth Avenue Loan Office; Marty the fence (invented, W 39th & 9th)", "where": ["biz.pawn_8th", "W 39th St & 9th Ave"], "pays": "30–50% of value", "wants": "a weekly want list: watches, radios, a fur (!), cameras"},
   {"id": "econ.chop_shop", "who": "The Dyer Avenue Dukes' chop shop", "where": "W 36th St & 9th Ave (garage)", "pays": "$100–600 per car on the weekly list", "note": "Car theft is Gameplay's system; narrative gives the list and the owner, 'Cuffs' Delaney (invented)."},
   {"id": "econ.numbers", "who": "char.earl_poole", "where": "loc.poole_shine", "pays": "runner pay $10 a day; the street number is the last three digits of the track handle printed in the paper (no legal daily number until 1980)", "links": "activity.numbers_slips"},
-  {"id": "econ.otb", "name": "OTB parlor (invented branch: 'Eighth Avenue Teletrack')", "where": "8th Ave & W 37th St", "pays": "bets on invented race cards", "races": ["Aqueduct-style card at 'Belmar Downs' (invented track)"], "note": "Off-track betting existed in NYC from 1971 as a public corporation; the parlour and races here are invented."},
+  {"id": "econ.otb", "name": "Eighth Avenue Teletrack", "where": "8th Ave & W 37th St", "pays": "bets on invented race cards", "races": ["Aqueduct-style card at 'Belmar Downs' (invented track)"], "note": "Off-track betting existed in NYC from 1971 as a public corporation; the parlour and races here are invented."},
   {"id": "econ.card_games", "where": ["Kafeneio Kastoria (tavli and cards)", "the Shamrock Rail back room (poker, cops)", "a pool hall over a W 40th St storefront (invented: Corner Pocket Billiards)"], "pays": "stake-based"},
   {"id": "econ.fight_cards", "where": "Madison Square Garden (invented fighters)", "pays": "bets; Teddy can work the door", "fighters": ["'Iron' Eddie Mallory", "Benny 'The Bell' Okoro", "Ray 'Sailor' Dempster", "Luis 'Cha-Cha' Ortiz"]},
   {"id": "econ.businesses_for_sale", "items": [
-     {"name": "Hanyang House (half share)", "price": 4000, "income": "$60/week", "trouble": "Kallis's men want a cut; a health inspector wants a 'tip'"},
+     {"name": "A half share in Hanyang House", "price": 4000, "income": "$60/week", "trouble": "Kallis's men want a cut; a health inspector wants a 'tip'"},
      {"name": "Royal Cafeteria", "price": 9000, "income": "$120/week", "trouble": "Lonnie's crew uses it; the night manager skims"},
      {"name": "Lucky Quarter Amusements", "price": 7500, "income": "$150/week", "trouble": "Wurtz's 'tax'; Bauer's debts come with it", "requires": "flag.bauer_burned"},
      {"name": "Krause Hardware", "price": 3000, "income": "$40/week", "trouble": "Prentiss's movers buy crowbars here; a fire inspector"},
@@ -278,7 +278,7 @@ W("homes.json", {"_note": "Each lead's own home (user: 'The characters should al
 _CARS = ({"_note": "Buying and owning cars (user: 'Should be able to buy/own cars too.'). Makes and models come from the vehicles chat's invented registry; narrative supplies sellers, prices, the insurer and the garage.", "sellers": [
   {"id": "cars.galloway", "name": "Galloway Auto Exchange", "who": "char.dutch_galloway", "where": "W 25th St & 9th Ave (open lot)", "stock": "used, $400–1,800", "quirk": "One car in five is a lemon. Dutch tells you which if your relationship with him is +2 or more.", "check": WEAK},
   {"id": "cars.park_lane_motors", "name": "Park Lane Motors", "where": "Madison Ave & E 39th St (showroom)", "stock": "new, $3,400–9,500", "quirk": "The salesman ignores Delphine until she pays cash (period commentary; she can make him regret it).", "check": WEAK},
-  {"id": "cars.classifieds", "name": "Classifieds (The Daily Ticker, Sundays)", "stock": "private sellers, $250–2,500", "listings": [
+  {"id": "cars.classifieds", "name": "The Daily Ticker classifieds", "stock": "private sellers, $250–2,500", "listings": [
      {"ad": "'Widow sells late husband's sedan, garaged, low miles. W 28th St.'", "truth": "A bargain (and a sad conversation)"},
      {"ad": "'Runs great! Must sell today! Cash only!'", "truth": "A lemon; stolen from Jersey"},
      {"ad": "'Ex-cab, new engine, yellow paint stripped.'", "truth": "Good engine, every cop pulls it over"},
@@ -290,8 +290,14 @@ for _sl in _CARS["sellers"]: _sl["discoveryNotify"] = "toast"  # cars for sale: 
 W("cars.json", _CARS)
 
 # ------------------------------------------------------------------ police / combat barks
+LEADS = {"Teddy": "char.teddy_arce", "Delphine": "char.delphine_moore", "Nick": "char.nick_varelas"}
+def bark(c, e, t):  # "(Teddy) …" names the speaker; the words on screen are without it
+    m = __import__("re").match(r"\((Teddy|Delphine|Nick)\) ", t)
+    return {"context": c, "emotion": e, "text": t[m.end():], "speaker": LEADS[m[1]]} if m else {"context": c, "emotion": e, "text": t}
+
+
 def pool(pid, note, lines):
-    W(f"barks/{pid.split('.', 1)[1]}.json", {"id": pid, "core": False, "note": note, "lines": [{"context": c, "emotion": e, "text": t} for c, e, t in lines]})
+    W(f"barks/{pid.split('.', 1)[1]}.json", {"id": pid, "core": False, "note": note, "lines": [bark(c, e, t) for c, e, t in lines]})
 
 
 pool("barks.police_radio", "Dispatch ('Central') and car chatter: the main heat cue (CORE_SYSTEMS). Plain-English period style; no real call signs. {placeholders} are filled by Gameplay from the witness description.", [

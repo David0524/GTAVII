@@ -109,7 +109,7 @@
     },
     {
       "id": "shop.newsstand_herald",
-      "name": "Herald Square newsstand (sidewalk kiosk)",
+      "name": "Herald Square newsstand",
       "at": "W 34th St & Broadway",
       "type": "newsstand",
       "sells": [
@@ -152,7 +152,7 @@
     },
     {
       "id": "shop.gun_shop_38",
-      "name": "Wexler Sporting Arms (licensed)",
+      "name": "Wexler Sporting Arms",
       "at": "W 38th St & 8th Ave",
       "type": "guns",
       "sells": [

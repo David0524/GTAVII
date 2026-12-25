@@ -1561,7 +1561,7 @@
       ],
       "mission": "mission.side_bench_mirror",
       "title": "Mirror on the Next Bench",
-      "note": "Madison Square Park chess tables (E 24th St side)",
+      "note": "Madison Square Park, the chess tables by E 24th St",
       "side": true,
       "when": {
         "sideFound": "mission.side_bench_mirror"
@@ -1754,7 +1754,7 @@
       ],
       "mission": "mission.side_collections_marked",
       "title": "Marked Money",
-      "note": "Collection stops (activity.collections)",
+      "note": "The collection stops",
       "side": true,
       "when": {
         "sideFound": "mission.side_collections_marked"
@@ -1786,7 +1786,7 @@
       ],
       "mission": "mission.side_corner_pocket",
       "title": "Corner Pocket",
-      "note": "Corner Pocket Billiards, over a W 40th St storefront (invented)",
+      "note": "Corner Pocket Billiards, over a W 40th St storefront",
       "side": true,
       "when": {
         "sideFound": "mission.side_corner_pocket"
@@ -1947,7 +1947,7 @@
       ],
       "mission": "mission.side_fight_door",
       "title": "Fight Night at the Garden",
-      "note": "Madison Square Garden (invented fight cards)",
+      "note": "Madison Square Garden",
       "side": true,
       "when": {
         "sideFound": "mission.side_fight_door"
@@ -1995,7 +1995,7 @@
       ],
       "mission": "mission.side_garden_runaway",
       "title": "The Runaway from the Garden",
-      "note": "Madison Square Garden ramp (W 31st St) / Seventh Ave up to W 37th St",
+      "note": "From the Garden's ramp on W 31st St up Seventh Ave",
       "side": true,
       "when": {
         "sideFound": "mission.side_garden_runaway"
@@ -2044,7 +2044,7 @@
       ],
       "mission": "mission.side_hack_license",
       "title": "Getting Licensed",
-      "note": "Taxi bureau (invented), Kehoe's office, a doctor, a photo booth",
+      "note": "The taxi bureau, Kehoe's office, a doctor, a photo booth",
       "side": true,
       "when": {
         "sideFound": "mission.side_hack_license"
@@ -2092,7 +2092,7 @@
       ],
       "mission": "mission.side_high_line",
       "title": "Freight on the High Line",
-      "note": "The elevated freight line (the High Line) over W 30th St at 10th Ave, seen from the end of the block",
+      "note": "The High Line over W 30th St at 10th Ave, seen from the end of the block",
       "side": true,
       "when": {
         "sideFound": "mission.side_high_line"
@@ -2125,7 +2125,7 @@
       ],
       "mission": "mission.side_hollis_postcards",
       "title": "Hollis's Postcards",
-      "note": "Pawnshops, fences, the Corwin, Earl's stand, the Royal (20 hidden across the core)",
+      "note": "Pawnshops, fences, the Corwin, Earl's stand, the Royal. Twenty of them",
       "side": true,
       "when": {
         "sideFound": "mission.side_hollis_postcards"
@@ -2189,7 +2189,7 @@
       ],
       "mission": "mission.side_last_train",
       "title": "Last Train Home",
-      "note": "Subway platforms (subway.json)",
+      "note": "Subway platforms",
       "side": true,
       "when": {
         "sideFound": "mission.side_last_train"
@@ -2301,7 +2301,7 @@
       ],
       "mission": "mission.side_night_rate_stunts",
       "title": "Night Rate: Stunt Driver",
-      "note": "The NIGHT RATE shoot at W 41st St & the west edge (boundaries.json)",
+      "note": "The NIGHT RATE shoot, W 41st St, far west end",
       "side": true,
       "when": {
         "sideFound": "mission.side_night_rate_stunts"
@@ -2398,7 +2398,7 @@
       ],
       "mission": "mission.side_otb_tips",
       "title": "The Teletrack Tip",
-      "note": "Eighth Avenue Teletrack (invented OTB parlor)",
+      "note": "Eighth Avenue Teletrack",
       "side": true,
       "when": {
         "sideFound": "mission.side_otb_tips"
@@ -2430,7 +2430,7 @@
       ],
       "mission": "mission.side_own_business",
       "title": "Own a Business",
-      "note": "Businesses for sale (economy.json)",
+      "note": "Businesses for sale",
       "side": true,
       "when": {
         "sideFound": "mission.side_own_business"
@@ -2526,7 +2526,7 @@
       ],
       "mission": "mission.side_platform_dip",
       "title": "The Dip at Rush Hour",
-      "note": "Penn Station IND platform (8th Ave)",
+      "note": "Penn Station, the Eighth Avenue platform",
       "side": true,
       "when": {
         "sideFound": "mission.side_platform_dip"
@@ -2542,7 +2542,7 @@
       ],
       "mission": "mission.side_practice_chair",
       "title": "The Practice Chair",
-      "note": "A barbershop on W 38th St (invented)",
+      "note": "A barbershop on W 38th St",
       "side": true,
       "when": {
         "sideFound": "mission.side_practice_chair"
@@ -2590,7 +2590,7 @@
       ],
       "mission": "mission.side_rent_day",
       "title": "Rent Day",
-      "note": "Nick's properties (the W 29th building, W 37th storefront, the Corwin)",
+      "note": "W 29th St, W 37th St, the Corwin",
       "side": true,
       "when": {
         "sideFound": "mission.side_rent_day"
@@ -2654,7 +2654,7 @@
       ],
       "mission": "mission.side_runaway_rack",
       "title": "Runaway Rack",
-      "note": "W 37th St hill toward 9th Ave (terrain)",
+      "note": "The W 37th St hill toward 9th Ave",
       "side": true,
       "when": {
         "sideFound": "mission.side_runaway_rack"
@@ -2782,7 +2782,7 @@
       ],
       "mission": "mission.side_telegrams",
       "title": "The Last Telegrams",
-      "note": "A telegraph office on W 34th St (invented)",
+      "note": "A telegraph office on W 34th St",
       "side": true,
       "when": {
         "sideFound": "mission.side_telegrams"
@@ -2846,7 +2846,7 @@
       ],
       "mission": "mission.side_tin_birds",
       "title": "Tin Birds on Thirty-First",
-      "note": "Importers' storefronts, E 31st St (novelty wholesale, the early Korean shops on 32nd)",
+      "note": "Importers' storefronts, E 31st St",
       "side": true,
       "when": {
         "sideFound": "mission.side_tin_birds"
