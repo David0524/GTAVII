@@ -1,6 +1,7 @@
 /**
  * How far apart are two light files of one block, as the game would show them?
  *   npx tsx tools/gi/compare.mts a.bin b.bin --box x0,x1,z0,z1 [--times 12:00,18:20,22:00]
+ * 'in it' is mostly the inside of solid buildings, where a point counts as open or shut by chance: judge by the other rows.
  * Light at 1.6 m and 20 m up, six faces, every 3 m where people or walls can be; grouped by distance from the box. Difference as a share of b, over a floor of 2% of
  * the open sky's (by night: 0.01), so that black corners don't count. Median, 95th percentile, worst.
  */
@@ -21,7 +22,7 @@ for (const time of arg('times', '12:00,18:20,22:00').split(',')) {
     const P = placeAt(cx, cz); F.forEach((f, i) => { const b: Block = { header: f.header, rec: f.rec, ground: f.ground }; fillBoxes({ near: [b], far: [], walls: [b], high: [] } as unknown as Record<BoxName, Block[]>, P, L, T[i]); });
     for (let x = x0 + 4; x < x1 - 4; x += 3) for (let z = z0 + 4; z < z1 - 4; z += 3) {
       if (parts.some(([a, b], o) => o < q && Math.abs(x - a) < 100 && Math.abs(z - b) < 100) || Math.abs(x - cx) > 100 || Math.abs(z - cz) > 100) continue;
-      const d = Math.hypot(Math.max(0, box[0] - x, x - box[1]), Math.max(0, box[2] - z, z - box[3])), k = R.findIndex((r) => d < r);
+      const d = Math.hypot(Math.max(0, box[0] - x, x - box[1]), Math.max(0, box[2] - z, z - box[3])), k = d === 0 ? 0 : R.findIndex((r) => d < r);
       for (const [B, y] of [[BOXES.near, 1.6], [BOXES.walls, 20]] as const) for (const n of D) { const [u, v] = T.map((t) => lum(sampleBox(t, B, x, y, z, n) as unknown as number[])); if (Math.max(u, v) < floor * 0.5) continue; bins[k].push(Math.abs(u - v) / Math.max(v, floor)); }
     }
   });
