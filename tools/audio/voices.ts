@@ -179,6 +179,8 @@ if (existsSync(join(CONTENT, 'missions'))) for (const f of readdirSync(join(CONT
 // Shop keepers' greetings (content/shops.json), speaker `<shop id>.keeper`. Keepers have no cast entry: neutral casting,
 // unless the keeper text itself carries a title (Mrs./Miss/Mr.); first names are never used to guess.
 if (existsSync(join(CONTENT, 'shops.json'))) for (const sh of JSON.parse(readFileSync(join(CONTENT, 'shops.json'), 'utf8')).shops ?? []) {
+  // The city's ordinary shops (many places, one text): one keeper a kind, and a second one (`.keeper.b`) for the bars, delis and newsstands one meets most.
+  if (sh.greetings?.length) for (const b of /city_(bar|deli|newsstand)$/.test(sh.id) ? ['', '.b'] : ['']) { const s = `${sh.id}.keeper${b}`; cast.set(s, { age: b ? 58 : 44, pron: /waitress|florist|attendant/.test(sh.keeper) || (b && /city_bar$/.test(sh.id)) ? 'she' : 'he' }); for (const l of sh.greetings) add(s, undefined, l, `shops.${sh.id}`); }
   if (!sh.greeting) continue; const spk = `${sh.id}.keeper`; const k = String(sh.keeper ?? '');
   const pron = /\b(Mrs|Miss|Ms)\.?\s/.test(k) ? 'she' : /\bMr\.?\s/.test(k) ? 'he' : null; if (pron && !cast.has(spk)) cast.set(spk, { pron });
   add(spk, undefined, sh.greeting, `${sh.id}/greeting`);
