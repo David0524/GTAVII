@@ -201,7 +201,11 @@ interface Person {
   scare: '' | 'flinch' | 'down' | 'up' | 'hit' | 'stare' | 'back' | 'help'; scareT: number; sx: number; sz: number; run: boolean; startT: number; nerve: number; /** went up to two who were fighting: not again before this */ helpT: number;
 }
 interface Line { id: string; places: OccSlot[]; servers: OccSlot[]; t: number; busy: Map<string, number>; target: number }
-interface Hero { id: string; exits: { x: number; z: number }[]; slots: OccSlot[]; byId: Map<string, OccSlot>; people: Map<string, Person>; lines: Map<string, Line>; hourKey: number; /** nobody new, and the lines stand still, until then */ quietT: number; /** a fight in here: blows in the last while, when the last one landed, who has called for help */ blows: number; blowT: number; called: boolean }
+interface Hero { id: string; exits: { x: number; z: number }[]; slots: OccSlot[]; byId: Map<string, OccSlot>; people: Map<string, Person>; lines: Map<string, Line>; hourKey: number; /** nobody new, and the lines stand still, until then */ quietT: number; /** a fight in here: blows in the last while, when the last one landed, who has called for help */ blows: number; blowT: number; called: boolean; /** what they say (narrative's indoor_fear): the last trouble, who has spoken, when the next one may, when somebody says it's over */ fear: '' | 'gun' | 'fight'; fearT: number; said: number[]; sayT: number; afterT: number; tx: number; tz: number; ty: number }
+
+/** the kind of room by who works in it, as narrative's lines are sorted; '' where none of them fits (a home, a ward, a station house): there it's gasps and shouts only */
+const ROOM_OF: [RegExp, string][] = [[/bartender|barmaid|hatcheck|public_bar|pool/, 'bar'], [/counterman|cook|waiter|waitress|soda|lunch|diner/, 'diner'], [/teller|barber|shop|grocer|pawn|salesm|customer|store/, 'shop'], [/desk_clerk|bellhop|elevator|doorman|usher|secretary|receptionist|ticket|token|redcap|resident_lobby|guest_lobby/, 'lobby']];
+const NO_ROOM = /doctor|nurse|patient|detainee|sergeant|detective/;
 
 export class InteriorOccupancy {
   private heroes = new Map<string, Hero>();
@@ -219,7 +223,7 @@ export class InteriorOccupancy {
     const lines = new Map<string, Line>();
     for (const s of slots) if (s.line) { const L: Line = lines.get(s.line) ?? { id: s.line, places: [], servers: [], t: 0, busy: new Map(), target: 0 }; L.places.push(s); lines.set(s.line, L); }
     for (const L of lines.values()) { L.places.sort((a, b) => (a.order ?? 0) - (b.order ?? 0)); L.servers = slots.filter((s) => s.serves === L.id); }
-    this.heroes.set(interior, { id: interior, exits, slots, byId, people: new Map(), lines, hourKey: -1, quietT: -1, blows: 0, blowT: -1e9, called: false });
+    this.heroes.set(interior, { id: interior, exits, slots, byId, people: new Map(), lines, hourKey: -1, quietT: -1, blows: 0, blowT: -1e9, called: false, fear: '', fearT: -1e9, said: [], sayT: 0, afterT: Infinity, tx: 0, tz: 0, ty: 0 });
   }
   /** A named resident's slot now (see residentSlot), in the hero's world-space slots; null if not shown or out. */
   residentAt(interior: string, role: string, minute: number): OccSlot | null { const H = this.heroes.get(interior); return H ? residentSlot(H.slots, role, minute) : null; }
@@ -229,6 +233,27 @@ export class InteriorOccupancy {
   /** `pedReacts` for audio and narrative */
   onReact: ((id: number, act: string, cause: string, x: number, z: number, archetype: string) => void) | null = null;
   private gun = { drawn: false, aiming: false, yaw: 0 };
+  /** one of them says a line of narrative's content/barks/indoor_fear.json: context '<room>.<gun|fight|after>', who staff | guest */
+  onSay: ((id: number, context: string, who: 'staff' | 'guest', x: number, z: number, archetype: string) => void) | null = null;
+  /** trouble in here: at most two speak about it, more than a second apart, and one when it's long over */
+  private trouble(H: Hero, k: 'gun' | 'fight', x: number, z: number, y: number) {
+    if (this.t - H.fearT > 25 || (k === 'gun' && H.fear === 'fight')) { H.said.length = 0; H.sayT = this.t + 0.7 + 0.8 * u01(hash(Math.floor(this.t * 10), 71)); }
+    H.fear = k; H.fearT = this.t; H.tx = x; H.tz = z; H.ty = y; H.afterT = this.t + (k === 'gun' ? 16 : 8) + 14 * u01(hash(Math.floor(this.t * 10), 73));
+  }
+  private roomAt(H: Hero, p: Person): string {
+    let best = '', bd = 15; for (const s of H.slots) { const d = Math.hypot(s.x - p.x, s.z - p.z) + 3 * Math.abs(s.y - p.y); if (d >= bd) continue; if (NO_ROOM.test(s.role)) return ''; for (const [re, r] of ROOM_OF) if (re.test(s.role)) { bd = d; best = r; break; } } return best;
+  }
+  private speak(H: Hero) {
+    const over = this.t > H.afterT; if (!H.fear || (over ? false : H.said.length >= 2 || this.t < H.sayT)) return;
+    const wantStaff = H.said.length ? H.said[0] < 0 : u01(hash(Math.floor(this.t), 79)) < 0.5; let best: Person | null = null, bs = Infinity, room = '';
+    for (const p of H.people.values()) {
+      if (!p.shown || p.run || p.scare === 'flinch' || p.scare === 'hit' || p.slot.pose === 'lie' || H.said.some((q) => Math.abs(q) === p.id)) continue;
+      const d = Math.hypot(p.x - H.tx, p.z - H.tz); if (d > 16 || Math.abs(p.y - H.ty) > 2.5) continue;
+      const sc = d + (isStaff(p.slot.role) === wantStaff ? 0 : 20); if (sc >= bs) continue; const r = this.roomAt(H, p); if (r) { bs = sc; best = p; room = r; }
+    }
+    if (best) { const st = isStaff(best.slot.role); H.said.push(st ? best.id : -best.id); this.onSay?.(best.id, `${room}.${over ? 'after' : H.fear}`, st ? 'staff' : 'guest', best.x, best.z, archetypeFor(best.slot.role)); }
+    H.sayT = this.t + 1.6 + 1.6 * u01(hash(Math.floor(this.t * 10), 83)); if (over) { H.fear = ''; H.afterT = Infinity; }
+  }
   readonly reacted = { flinched: 0, ran: 0, hid: 0, froze: 0, hit: 0, stared: 0, helped: 0, called: 0 };
   /** guns in other people's hands (react.ts keeps the list) */
   others: ReadonlyMap<string, OtherGun> | null = null;
@@ -252,7 +277,7 @@ export class InteriorOccupancy {
         if (p.nerve < 0.45 && screams < 2 && p.shown && d < 25) { screams++; this.onReact?.(p.id, 'scream', 'shot', p.x, p.z, archetypeFor(p.slot.role)); }
         this.fright(p, inside ? 'flinch' : 'stare', inside ? 0.35 + 0.4 * u01(hash(p.variant, Math.floor(this.t * 5))) : 2 + 3 * p.nerve, x, z);
       }
-      if (heard && inside) H.quietT = this.t + 100;
+      if (heard && inside) { H.quietT = this.t + 100; let hy = y; if (hy === undefined) for (const p of H.people.values()) if (Math.hypot(p.x - x, p.z - z) < 8) { hy = p.y; break; } if (hy !== undefined) this.trouble(H, 'gun', x, z, hy); }
     }
   }
   /** One of them was hit by someone at (x, z). */
@@ -287,7 +312,7 @@ export class InteriorOccupancy {
         if (d < 6 && q.nerve < 0.15 + 0.12 * Math.min(4, H.blows) && !isStaff(q.slot.role) && this.exitFrom(H, q, mx, mz)) { this.reacted.ran++; q.scare = ''; q.sx = mx; q.sz = mz; this.leave(H, q); q.run = true; continue; }
         if (d > 1.6 && d < 7 && q.slot.pose !== 'sit' && !q.slot.booth && !(isStaff(q.slot.role) && q.slot.serves) && this.t > q.helpT && q.nerve > hb) { hb = q.nerve; help = q; }
       }
-      if (!near) continue;
+      if (!near) continue; { let fy = y; if (fy === undefined) for (const q of H.people.values()) if (Math.hypot(q.x - mx, q.z - mz) < 8) { fy = q.y; break; } if (fy !== undefined && H.fear !== 'gun') this.trouble(H, 'fight', mx, mz, fy); }
       H.blows = this.t - H.blowT > 25 ? 1 : H.blows + 1; if (H.blows === 1) H.called = false; H.blowT = this.t; H.quietT = Math.max(H.quietT, this.t + 40);
       const h = help as Person | null, s = staff as Person | null;
       if (h && ![...H.people.values()].some((q) => q.scare === 'help')) {
@@ -310,7 +335,7 @@ export class InteriorOccupancy {
       if (p.scare) continue;
       const sees = (Math.sin(p.yaw) * dx + Math.cos(p.yaw) * dz) / d > 0; if (!aimed && !sees) continue;
       if (H.quietT < this.t + 40) H.quietT = this.t + 60;
-      p.startT = this.t; this.reacted.froze++; this.fright(p, 'up', aimed ? 3 : 1.5 + 2 * u01(hash(p.variant, 31)), cam.x, cam.z); this.face(p); this.onReact?.(p.id, 'gasp', 'gun', p.x, p.z, archetypeFor(p.slot.role));
+      this.trouble(H, 'gun', cam.x, cam.z, p.y); p.startT = this.t; this.reacted.froze++; this.fright(p, 'up', aimed ? 3 : 1.5 + 2 * u01(hash(p.variant, 31)), cam.x, cam.z); this.face(p); this.onReact?.(p.id, 'gasp', 'gun', p.x, p.z, archetypeFor(p.slot.role));
     }
   }
   /** True while they're busy being scared (no rounds, no queue). */
@@ -362,7 +387,7 @@ export class InteriorOccupancy {
       if (this.gun.drawn) this.gunStep(H, this.gun, cam);
       if (this.others) for (const o of this.others.values()) this.gunStep(H, o, o);
       for (const p of H.people.values()) if (!p.scare || !this.scared(H, p, dt)) this.move(H, p, dt, cam);
-      this.pick(H, cam);
+      this.pick(H, cam); if (H.fear) this.speak(H);
       for (const p of H.people.values()) if (p.shown) {
         const s = p.slot;
         this.views.push({ id: p.id, archetype: archetypeFor(s.role), variant: p.variant, x: p.x, y: p.y, z: p.z, yaw: p.yaw, speed: p.speed, state: p.state, carry: s.role === 'traveler' ? TRAVELER_BAGS[strHash(s.id) % TRAVELER_BAGS.length] : '',

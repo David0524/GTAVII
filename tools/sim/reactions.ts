@@ -75,11 +75,12 @@ export async function runReactionsTest(seed = 1974): Promise<{ fail: string[]; r
   { // three shots in every hero's rooms
     const FIX = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, 'fixtures/hero_slots.json'), 'utf8')) as Record<string, { exits: { x: number; z: number }[]; slots: OccSlot[] }>, rooms: Record<string, unknown> = {};
     for (const [id, F] of Object.entries(FIX)) {
-      const O = new InteriorOccupancy(seed); O.tier = 'high'; O.show(id, F.slots, F.exits); let out = 0; O.onFled = () => out++; const min = 5 * 1440 + 13 * 60;
+      const O = new InteriorOccupancy(seed); O.tier = 'high'; O.show(id, F.slots, F.exits); let out = 0; O.onFled = () => out++; let tt = 0; const said: [number, string, string, number][] = []; O.onSay = (pid, ctx, who) => said.push([tt, ctx, who, pid]); const min = 5 * 1440 + 13 * 60;
       O.update(0.1, min, 5, null); const v0 = O.views.filter((v) => v.pose !== 'lie'); if (v0.length < 3) continue;
-      const c = v0[0], cam = { x: c.x, y: c.y + 1.6, z: c.z, dx: 0, dz: -1 }; for (let k = 0; k < 3; k++) { O.shot(c.x, c.z, c.y, true); for (let j = 0; j < 7; j++) O.update(0.1, min, 5, cam); }
+      const c = v0[0], cam = { x: c.x, y: c.y + 1.6, z: c.z, dx: 0, dz: -1 }; for (let k = 0; k < 3; k++) { O.shot(c.x, c.z, c.y, true); for (let j = 0; j < 7; j++) { tt += 0.1; O.update(0.1, min, 5, cam); } }
       const near = O.views.filter((v) => v.pose !== 'lie' && Math.hypot(v.x - c.x, v.z - c.z) + Math.abs(v.y - c.y) * 2 < 40), calm = near.filter((v) => !/^act:(flinch|cower|hands_up|stare)$|^flee$/.test(v.state));
-      for (let j = 0; j < 200; j++) O.update(0.1, min, 5, cam); rooms[id.replace('interior.', '')] = { near: near.length, calm: calm.length, out };
+      for (let j = 0; j < 900; j++) { tt += 0.1; O.update(0.1, min, 5, cam); } rooms[id.replace('interior.', '')] = { near: near.length, calm: calm.length, out, said: said.map((q) => `${q[0].toFixed(1)} ${q[1]} ${q[2]}`) };
+      { const on = said.filter((q) => !q[1].endsWith('.after')), off = said.filter((q) => q[1].endsWith('.after')); check(on.length <= 2 && off.length <= 1 && !(on[1] && (on[1][0] - on[0][0] < 1 || on[1][3] === on[0][3])) && !(off[0] && off[0][0] < 8), `reactions: ${id}: who speaks: ${JSON.stringify(said)}`); if (/bank|arden|corwin/.test(id)) check(on.length >= 1, `reactions: ${id}: nobody says a word after three shots`); }
       check(calm.length === 0, `reactions: ${id}: ${calm.length} of ${near.length} people went on as before after three shots (${calm[0]?.state})`);
     }
     report.rooms = rooms;

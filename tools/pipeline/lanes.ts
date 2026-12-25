@@ -292,11 +292,13 @@ const offOf = (r: number) => roads[r].width / 2 + rinfo[r].pathOff;
  *  Used only while the ground there is as described. */
 const WIDE: { at: [number, number]; arms: number; corners: [number, number][]; back: [dx: number, dz: number, m: number][]; shut: [number, number][]; walks: { of: string; side: 1 | -1 | 0; to?: [number, number]; pts: number[] }[] }[] = [
   { at: [-18.6, -116.1], arms: 5, corners: [[-45.4, -123.2], [-31, -149.3], [-2, -145], [-36, -108.6]], back: [[-0.8, -0.61, 46], [0, -1, 36.5], [0, 1, 9], [0.66, 0.75, 8]], shut: [[-0.8, -0.61], [0, 1], [0.66, 0.75]], walks: [
-    { of: 'Broadway', side: 1, pts: [-74, -187.3, -71, -185.6, -62.8, -165.3, -52.4, -143.7] }, { of: 'Broadway', side: 1, pts: [-52.4, -143.7, -47, -131, -45.4, -123.2] }, // (Broadway's west side, in two: people cross from its middle)
-    { of: 'Broadway', side: 0, to: [-0.8, -0.61], pts: [-52.4, -143.7, -31, -149.3] },
-    { of: '5th Avenue', side: -1, pts: [-8.2, -193.8, -7.2, -186.5, -4.4, -163, -2, -145] }, { of: 'Broadway', side: -1, pts: [-2, -145, 4.9, -125.6, 11.2, -101.6, 13.4, -92.2] }, // (the park's edge)
+    { of: 'Broadway', side: 1, pts: [-74, -187.3, -71, -185.6, -62.8, -165.3, -52.7, -143.5] }, { of: 'Broadway', side: 1, pts: [-52.7, -143.5, -47, -131, -45.4, -123.2] }, // (Broadway's west side, in two: people cross from its middle)
+    { of: 'Broadway', side: 0, to: [-0.8, -0.61], pts: [-52.7, -143.5, -31, -149.3] },
+    { of: '5th Avenue', side: -1, pts: [-8.2, -193.8, -7.2, -186.5, -4.4, -163, -2, -145] }, { of: 'Broadway', side: -1, pts: [-1.6, -145, 5.6, -125.6, 11.8, -101.6, 14.3, -92.2] }, // (the park's edge)
   ] },
-  { at: [25.4, -31.8], arms: 5, corners: [[1.6, -44.4]], back: [], shut: [[-1, 0.03]], walks: [{ of: 'Broadway', side: 1, pts: [-7.7, -42.6, 1.6, -44.4] }] }, // (across the west island)
+  // Madison Square's south end (streets' plan of the 1996 aerial): Broadway in two strips with an island between; people stand in the island's middle, a good meter back from the curbs
+  { at: [25.4, -31.8], arms: 5, corners: [[1.6, -44.4], [14.1, -46.2]], back: [], shut: [[-1, 0.03]], walks: [] },
+  { at: [-18.5, -31], arms: 4, corners: [[-6.7, -44.7]], back: [], shut: [], walks: [] },
 ];
 /** corners[j][k] = sidewalk corner in the sector between arm k and arm k+1 (on the RIGHT of arm k's outward direction). */
 const corners: [number, number][][] = [];

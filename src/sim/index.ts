@@ -23,11 +23,12 @@ import { boardCab, callCab, cabWatch, dispatchResponders, leaveCab } from './ser
 import { Parking, type ParkingRule } from './parking';
 import { Subway, type Station, type TrainCall } from './subway';
 import { Doors, type DoorRec, type DoorRate } from './doors';
-import { activeDeliveries, driverArrived, stepDeliveries } from './deliveries';
+import { activeDeliveries, driverArrived, stepDeliveries, tailgates, type Tailgate } from './deliveries';
 import { Vendors, type VendorView } from './vendors';
 import { Regulars, type RegularView } from './regulars';
 import { Bags } from './bags';
 import { Fares } from './fares';
+import { Scenes, type Scene } from './scenes';
 import { Freight, type Bay, type RackView } from './freight';
 import { Marquees, type Marquee } from './marquees';
 import { Memory, MEM_KINDS, type MemKind, type PlayerLook } from './memory';
@@ -47,7 +48,7 @@ import { decodeIndex, unitDoor, type WireIndex } from '../interiors/indexFormat'
 import { Reactions } from './react';
 import { InteriorOccupancy, type OccSlot, type OccTier, type OccupantView } from './occupancy';
 export type { OccSlot, OccTier, OccupantView } from './occupancy';
-import { policePedTick, removePolice, setCopGoal, spawnPolice as spawnCop, type PoliceGoal, type PoliceView } from './police';
+import { officerOut, policeLeave, policePedTick, removePolice, setCopGoal, spawnPolice as spawnCop, type PoliceGoal, type PoliceView } from './police';
 export type { PoliceGoal, PoliceView } from './police';
 import { MissionAgents, type AgentSpec, type MissionAgentView } from './agents';
 export type { AgentSpec, MissionAgentView, AgentRole, AgentState } from './agents';
@@ -128,6 +129,8 @@ function compactAlive<T extends { alive: boolean }>(a: T[]) { let n = 0; for (le
 const ACT_STATE = new Map<string, string>();
 function actState(name: string) { let s = ACT_STATE.get(name); if (s === undefined) { s = name === 'tackled' ? 'down' : name === 'getUp' ? 'getUp' : 'act:' + name; ACT_STATE.set(name, s); } return s; }
 
+const STREET_COP: import('./state').CopState = { id: -1, kind: 'foot', precinct: '', mode: 'idle', x: 0, z: 0, cx: 0, cz: 0, radius: 0, yaw: 0, target: null, urgent: false, siren: false, maxSpeed: 4, route: [], arrived: false, stuckT: 0, blockIds: 0, car: -1, done: false };
+
 export class Simulation {
   readonly vehicles: readonly TrafficVehicleView[] = [];
   readonly peds: readonly PedView[] = [];
@@ -194,7 +197,9 @@ export class Simulation {
     // hydrants where they're drawn (furniture.json). Optional: without it the sim makes up its own
     try {
       const ab = this.opts.fetchBinary ? await this.opts.fetchBinary('furniture.json') : await fetch(base + 'furniture.json').then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))));
-      this.drawnHydrants = (JSON.parse(new TextDecoder().decode(ab)).items as [string, number, number][]).filter((i) => i[0] === 'hydrant').map((i) => ({ x: i[1], z: i[2] }));
+      const items = JSON.parse(new TextDecoder().decode(ab)).items as [string, number, number, number][]; this.setScenes({ places: { payphone: items.filter((i) => i[0] === 'payphone').map((i) => ({ x: i[1], z: i[2], yaw: i[3] + Math.PI })) } }); // (the set faces local +z)
+      this.drawnStands = items.filter((i) => i[0] === 'newsstand').map((i) => ({ x: i[1], z: i[2], yaw: i[3] }));
+      this.drawnHydrants = items.filter((i) => i[0] === 'hydrant').map((i) => ({ x: i[1], z: i[2] }));
     } catch { /* made up */ }
     this.init(readLaneGraph(buf));
     // park benches (parks.json [x, z, yaw]): park.ts seats people on them. Optional
@@ -230,6 +235,8 @@ export class Simulation {
   private bayList: Bay[] = [];
   freight!: Freight;
   /** Rolling racks and hand trucks on the sidewalk now: the middle of each, on the ground, end-on along yaw. */
+  /** Trucks being unloaded at the freight entrances, for the bales and cartons on their tailgates: x, z the middle of the tailgate on the ground, (-sin yaw, -cos yaw) the way the truck faces. */
+  tailgates(): Tailgate[] { return this.core ? tailgates(this.core) : []; }
   racks(): readonly RackView[] { return this.freight ? this.freight.racks() : []; }
   private bags!: Bags;
   /** The renderer: what this ped was carrying has come to rest here (bags.ts). An innocent person goes back for it. */
@@ -251,6 +258,7 @@ export class Simulation {
   }
   private pendingBenches: number[][] | null = null;
   park!: ParkLife;
+  private drawnStands: { x: number; z: number; yaw: number }[] = [];
   private drawnHydrants: { x: number; z: number }[] | null = null;
   /** Initialise from an already-parsed graph (tests, workers). */
   init(g: LaneGraph) {
@@ -293,6 +301,7 @@ export class Simulation {
     this.on('honk', (e: any) => this.horses.onHonk(e.x, e.z));
     this.scenarios = new Scenarios(core, (x, z, r) => this.parking.hydrantsNear(x, z, r));
     this.memory.tempF = () => this.scenarios.tempF;
+    this.scenes = new Scenes(core, () => core.peds.filter((p) => p.state === 'bench'), (x, z) => this.park.inRoad(x, z)); this.scenes.day = this.calDay; for (const f of this.scenesLater) f(this.scenes); this.scenesLater.length = 0;
     core.hornHook = (v, reason) => this.incidents.onHonk(v, reason);
     this.on('pedBumped', (e: any) => { if (e.byPlayer) this.memory.remember(e.kind === 'knockdown' ? 'knockdown' : 'bumped', e.x, e.z, { pedId: e.id }); });
     // hydrants are sidewalk obstacles too (the same positions the kerb rules use)
@@ -300,7 +309,7 @@ export class Simulation {
     this.setObstacles([]);
     this.subway = new Subway(core);
     this.doors = new Doors(core);
-    this.vendors = new Vendors(core, () => this.parking.dow);
+    this.vendors = new Vendors(core, () => this.parking.dow); this.vendors.setStands(this.drawnStands, (x, z) => this.park.inRoad(x, z));
     this.regulars = new Regulars(core, this.vendors);
     this.parked = new ParkedCars(core, this.parking);
     core.parked = this.parked;
@@ -427,7 +436,7 @@ export class Simulation {
     lap('memory');
     this.incidents.step(h);
     lap('incidents');
-    this.scenarios.step(h);
+    this.scenarios.step(h); this.scenes.step();
     this.fares.step(); this.marquees.step(); this.linger.step(); this.freight.step(h);
     lap('scenarios');
     this.despawnFar();
@@ -549,15 +558,15 @@ export class Simulation {
     for (let i = 0; i < S.vehicles.length; i++) {
       const v = S.vehicles[i], c = v.cop;
       if (c && (!c.role || c.role === 'police')) {
-        const o = out[n] ?? (out[n] = { id: 0, kind: 'car', x: 0, z: 0, yaw: 0, speed: 0, mode: '', siren: false, agentId: 0 }); n++;
-        o.id = c.id; o.kind = 'car'; o.x = v.x; o.z = v.z; o.yaw = v.yaw; o.speed = v.v; o.mode = c.mode; o.siren = c.siren; o.agentId = v.id;
+        const o = out[n] ?? (out[n] = { id: 0, kind: 'car', x: 0, z: 0, yaw: 0, speed: 0, mode: '', siren: false, agentId: 0, arrived: false, done: false }); n++;
+        o.id = c.id; o.kind = 'car'; o.x = v.x; o.z = v.z; o.yaw = v.yaw; o.speed = v.v; o.mode = c.mode; o.siren = c.siren; o.agentId = v.id; o.arrived = c.arrived; o.done = !!c.done;
       }
     }
     for (let i = 0; i < S.peds.length; i++) {
-      const p = S.peds[i], c = p.cop2;
+      const p = S.peds[i], c = p.cop2 ?? (p.cop && p.alive ? STREET_COP : null); // (an officer of the street's own: gameplay may take him on by his ped id)
       if (c) {
-        const o = out[n] ?? (out[n] = { id: 0, kind: 'car', x: 0, z: 0, yaw: 0, speed: 0, mode: '', siren: false, agentId: 0 }); n++;
-        o.id = c.id; o.kind = 'foot'; o.x = p.x; o.z = p.z; o.yaw = p.yaw; o.speed = p.v; o.mode = c.mode; o.siren = false; o.agentId = p.id;
+        const o = out[n] ?? (out[n] = { id: 0, kind: 'car', x: 0, z: 0, yaw: 0, speed: 0, mode: '', siren: false, agentId: 0, arrived: false, done: false }); n++;
+        o.id = p.id; o.kind = 'foot'; o.x = p.x; o.z = p.z; o.yaw = p.yaw; o.speed = p.v; o.mode = c.mode; o.siren = false; o.agentId = p.id; o.arrived = c.arrived; o.done = !!c.done;
       }
     }
     while (out.length > n) out.pop();
@@ -588,17 +597,27 @@ export class Simulation {
   }
   setPoliceGoal(id: number, goal: PoliceGoal): boolean {
     const a = this.copAgent(id); if (!a) return false;
+    if (a.cop.kind === 'car' && (a.cop.crew ?? -1) >= 0 && this.core.pedById.get(a.cop.crew!)?.alive) return false; // (nobody at the wheel: its officer is out in the street)
     setCopGoal(this.core, a.cop, a.agent, goal); return true;
   }
   /** Siren on/off for a police car. */
   setSiren(id: number, on: boolean) { const a = this.copAgent(id); if (a) a.cop.siren = on; }
+  /** A radio car that has arrived lets its officer out on the side of (x,z): his police id (a foot officer from now on), or -1.
+   *  The car waits for him with its lights on; `policeLeave(his id)` sends him back to it. Event `carDoor`. */
+  officerOut(id: number, x: number, z: number): number {
+    const a = this.copAgent(id); if (!a || a.cop.kind !== 'car') return -1;
+    return officerOut(this.core, a.agent as Vehicle, x, z)?.id ?? -1;
+  }
+  /** Called off: on foot back to the beat or to his car, which drives away; nobody vanishes in plain sight. */
+  policeLeave(id: number): boolean { const a = this.copAgent(id); if (!a) return false; policeLeave(this.core, a.agent, a.cop.kind === 'car'); return true; }
   despawnPolice(id: number): boolean {
     const a = this.copAgent(id); if (!a) return false;
     removePolice(this.core, a.agent, a.cop.kind === 'car'); return true;
   }
   private copAgent(id: number) {
     for (const v of this.core.vehicles) if (v.cop?.id === id && v.alive) return { cop: v.cop, agent: v as Vehicle | Ped };
-    for (const p of this.core.peds) if (p.cop2?.id === id && p.alive) return { cop: p.cop2, agent: p as Vehicle | Ped };
+    const p = this.core.pedById.get(id);
+    if (p?.alive && p.cop) return { cop: p.cop2 ?? (p.cop2 = { ...STREET_COP, id: p.id, route: [] }), agent: p as Vehicle | Ped };
     return null;
   }
 
@@ -620,6 +639,16 @@ export class Simulation {
   private linger!: Linger;
   private scenarios!: Scenarios;
   /** Scenario sets near the focus (stoop, cards, hydrant, drunk, sweep) with their props for the renderer. */
+  /** Small moments on ordinary corners (scenes.ts). `wonders`: narrative's content/wonders.json `wonders` (their hours, weather and days between win over
+   *  the sim's table); `places`: where a kind of place is, e.g. { payphone: [{x, z, yaw}], steam: [...] }, (-sin yaw, -cos yaw) to where a person stands at it;
+   *  `more`: scenes in the sim's own format. May be called before load, and again. Event `scene` {id, phase, cue?, ped?, line?, x, z}. */
+  setScenes(o: { wonders?: Parameters<Scenes['merge']>[0]; places?: Record<string, { x: number; z: number; yaw?: number }[]>; more?: Scene[] }): void { this.withScenes((s) => { if (o.more) s.add(o.more); if (o.wonders) s.merge(o.wonders); for (const k in o.places) s.setPlaces(k, o.places[k]); }); }
+  /** The thing a scene needs (steam, the silk, the grinder's truck, the bell) is there: it may start. */
+  sceneReady(id: string, on = true): void { this.withScenes((s) => s.ready(id, on)); }
+  /** Whenever they change: the date ('1974-07-11'), and whether a mission or a chase is on (no scene starts, the one on ends). */
+  sceneState(o: { date?: string; quiet?: boolean }): void { this.withScenes((s) => { if (o.date !== undefined) s.date = o.date; if (o.quiet !== undefined) s.quiet = o.quiet; }); }
+  scenes!: Scenes; private scenesLater: ((s: Scenes) => void)[] = [];
+  private withScenes(f: (s: Scenes) => void) { if (this.scenes) f(this.scenes); else this.scenesLater.push(f); }
   get scenarioViews(): readonly ScenarioView[] { return this.scenarios.views; }
   /** Scenarios started so far, by kind. */
   get scenarioStats() { return { ...this.scenarios.started }; }
@@ -1184,7 +1213,7 @@ export class Simulation {
     if (!S) return;
     S.cut = c && (c.marks?.length || c.lens?.length) ? { marks: (c.marks ?? []).map((m) => ({ ...m })), lens: (c.lens ?? []).map((l) => ({ ...l })) } : null;
     this.applyObstacles();
-    if (S.cut) for (const p of S.peds) if (p.alive && !p.castId && !p.goal && !p.cop2 && !p.regular && !p.vendor && p.state !== 'dead' && p.state !== 'external' && inCut(S, p.x, p.z, 0.3)) despawnPed(S, p);
+    if (S.cut) for (const p of S.peds) if (p.alive && !p.castId && !p.goal && !p.cop2 && !p.regular && (!p.vendor || p.state === 'queue' || p.state === 'free') && p.state !== 'dead' && p.state !== 'external' && inCut(S, p.x, p.z, 0.3)) despawnPed(S, p);
   }
   /** Within a shot (dolly, crane): move the cutscene's lens corridor without removing anyone; walkers already inside
    *  walk on out, the others keep turning short of it. No-op when no cutscene is set. */
@@ -1219,7 +1248,7 @@ export class Simulation {
   setRain(level: number): void { this.rainLevel = Math.max(0, Math.min(1, level || 0)); }
   private rainLevel: number | null = null;
   /** Calendar for the interiors' hours (paydays, weekends): day count since the start and weekday (0 = Sunday). */
-  setCalendar(day: number, weekday: number): void { this.calDay = Math.max(0, Math.floor(day)); this.calWeekday = ((Math.floor(weekday) % 7) + 7) % 7; if (this.freight) this.freight.weekday = this.calWeekday; }
+  setCalendar(day: number, weekday: number): void { this.calDay = Math.max(0, Math.floor(day)); this.calWeekday = ((Math.floor(weekday) % 7) + 7) % 7; if (this.freight) this.freight.weekday = this.calWeekday; if (this.scenes) this.scenes.day = this.calDay; }
   /**
    * A hero interior's rooms streamed in: its role slots in WORLD space (Interiors.slots(id), with the SlotOut fields
    * pose/line/order/serves/prio/hours/tag/walk/booth passed through; yaw = facing (sin, cos)) and its street doors
@@ -1238,6 +1267,7 @@ export class Simulation {
     if (this.occ) return this.occ;
     const S = this.core, o = this.occ = new InteriorOccupancy(this.opts.seed >>> 0); o.others = S.react!.others;
     o.onReact = (id, act, cause, x, z, archetype) => S.react!.tellAll(id, act, cause, x, z, archetype, true);
+    o.onSay = (id, context, who, x, z, archetype) => S.emit('pedGreets', { id, pool: 'barks.indoor_fear', context, who, mood: 'afraid', recall: null, archetype, x, z, react: true, indoors: true });
     o.onFled = (x, z, fx, fz, id) => S.react!.outOf(x, z, fx, fz, S.reg.list.find((a) => a.def.id === id) ?? S.reg.pick((a) => a.behaviour === 'commuter' || a.behaviour === 'walker', x, z, S.minute, 0.4) ?? null);
     return o;
   }

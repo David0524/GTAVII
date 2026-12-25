@@ -16,6 +16,8 @@
 import { runOccupancyTest } from './occupancy';
 import { runReactionsTest } from './reactions';
 import { runCabsTest } from './cabs';
+import { runScenesTest } from './scenes';
+import { runNewsstandsTest } from './newsstands';
 import { runAgentsTest } from './agents';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -106,11 +108,11 @@ async function run(opts: { seconds: number; maxVehicles: number; maxPeds: number
   const hooks = { escorts: 0, gotos: 0, witnesses: 0, police: 0, acts: 0, kills: 0, stolen: 0, fire: 0, cab: -1, parkRule: '' };
   for (const t of ['escortProgress', 'escortDone', 'goalReached', 'policeArrived', 'policeBlocked', 'vehicleStolen', 'dispatched', 'responderArrived', 'responderLeft', 'mailStop', 'iceCreamStop', 'iceCreamChime', 'cabCalled', 'cabReady', 'cabDeparted', 'cabTurnAhead', 'cabRideArrived', 'cabGaveUp', 'ticketIssued', 'towDispatched', 'vehicleTowed', 'sweeperOut', 'trainArriving', 'trainDeparted']) sim.on(t, () => { events[t] = (events[t] ?? 0) + 1; });
   for (const t of ['honk', 'collision', 'nearMiss', 'hail', 'jaywalk', 'doubleParked', 'pickup', 'dropoff', 'busStop', 'subwayExit', 'subwayEnter', 'dodge']) sim.on(t, () => { events[t] = (events[t] ?? 0) + 1; });
-  const fail: Record<string, number> = { vehOffRoad: 0, vehOffLane: 0, wrongWay: 0, redLight: 0, vehOverlap: 0, pedInBuilding: 0, pedOffSidewalk: 0, pedHitByVehicle: 0, vehHitsParked: 0, beyondEdge: 0, badHeight: 0, animalInBuilding: 0, animalOnRoad: 0 };
+  const fail: Record<string, number> = { vehOffRoad: 0, vehOffLane: 0, wrongWay: 0, redLight: 0, vehJump: 0, vehOverlap: 0, pedInBuilding: 0, pedOffSidewalk: 0, pedHitByVehicle: 0, vehHitsParked: 0, beyondEdge: 0, badHeight: 0, animalInBuilding: 0, animalOnRoad: 0 };
   const examples: Record<string, string[]> = {};
   const seen = new Set<string>();
   const note = (k: string, s: string) => { fail[k]++; const key = k + s.split(' at ')[0].split(' ')[0]; if (seen.has(key)) return; seen.add(key); (examples[k] ??= []).length < 8 && examples[k].push(s); };
-  const prevLink = new Map<number, number>(), still = new Map<number, number>();
+  const prevLink = new Map<number, number>(), prevAt = new Map<number, [number, number]>(), still = new Map<number, number>();
   let maxStill = 0, maxStillWho = '', minMovingFrac = 1, flowSamples = 0, movingSum = 0, minMovingAt = '';
   const times: number[] = [];
   const steps = Math.round(opts.seconds / SIM_DT);
@@ -215,7 +217,7 @@ async function run(opts: { seconds: number; maxVehicles: number; maxPeds: number
     for (const a of [...vehicles, ...peds] as any[]) if (edgeDistance(a.x, a.z) < -3) note('beyondEdge', `#${a.id} ${a.kind ?? 'ped'}/${a.state}/${a.then ?? ''} link${a.link ?? a.edge} s${a.s?.toFixed(1)} at ${a.x.toFixed(1)},${a.z.toFixed(1)}`);
     for (const a of [...sim.vehicles, ...sim.peds]) if (!Number.isFinite(a.y) || Math.abs(a.y) > 40) note('badHeight', `#${a.id} y=${a.y}`);
     for (const v of vehicles) {
-      const L = g.links[v.link];
+      const L = g.links[v.link], was = prevAt.get(v.id), jumped = !!was && Math.hypot(v.x - was[0], v.z - was[1]) > 8; prevAt.set(v.id, [v.x, v.z]);
       // roadway + lane band
       if (inside(v.x, v.z) && !onRoad.has(v.x, v.z)) note('vehOffRoad', `#${v.id} ${v.kind} at ${v.x.toFixed(1)},${v.z.toFixed(1)} link ${v.link} s${v.s.toFixed(1)} lat${v.lat.toFixed(2)}/${v.latTarget.toFixed(2)} st ${v.state} v${v.v.toFixed(1)} lc${v.lcT.toFixed(2)} by ${v.blockedBy} why ${v.why}`);
       if (v.state === 'contraflow' || v.state === 'ramming') continue; // a siren pursuit's wrong-way run / PIT run is off the lane graph on purpose (overlaps still checked)
@@ -236,7 +238,9 @@ async function run(opts: { seconds: number; maxVehicles: number; maxPeds: number
       sampleAt(L.pts, net.cum[v.link], v.s, o);
       if (-Math.sin(v.yaw) * o[2] + -Math.cos(v.yaw) * o[3] < 0.5) note('wrongWay', `#${v.id} heading against link ${v.link}`);
       // red light: entered a connector from a lane while red
-      const pl = prevLink.get(v.id);
+      // (a phoned cab held up in traffic changes places with a quicker one, number and all: out of sight only, and no light was run)
+      if (jumped && !(hiddenSpawn(sim.debugAgents().core, v.x, v.z, 25) && hiddenSpawn(sim.debugAgents().core, was![0], was![1], 25))) note('vehJump', `#${v.id} ${v.kind} from ${was![0].toFixed(0)},${was![1].toFixed(0)} to ${v.x.toFixed(0)},${v.z.toFixed(0)} in view`);
+      const pl = jumped ? undefined : prevLink.get(v.id);
       if (pl !== undefined && pl !== v.link && g.links[pl].kind === LinkKind.Lane && (g.links[v.link].kind === LinkKind.Connector || g.links[pl].group !== g.links[v.link].group)) {
         // crossed the stop line during the last two steps: check both step times
         // signals are re-evaluated with today's power state; skip the instant power was switched (a car that crossed a dead signal is legal)
@@ -579,7 +583,7 @@ async function main() {
     const saw = (e: { x: number; z: number }) => { if (!STAIRS.some((q) => Math.hypot(q.x - e.x, q.z - e.z) < 6) && !hiddenSpawn(C, e.x, e.z, 19)) { bare++; (report.bareAt ??= []).push([e.x, e.z]); } }; sim.on('subwayExit', (e: any) => { up++; saw(e); }); sim.on('subwayEnter', (e: any) => { down++; saw(e); });
     for (let k = 0; k < 240 / SIM_DT; k++) { const f = { x: 15, z: -40 }; sim.setView(f.x, f.z, 0.9, 0.43); sim.update(SIM_DT, f); }
     report.stairs = { up, down, bare, entrances: sim.subwayStations().filter((s) => s.contentId === 'station.23rd_bmt').map((s) => s.entrances.length)[0] };
-    if (bare || !up || report.stairs.entrances !== 2) problems.push(`subway stairs: ${JSON.stringify(report.stairs)}`);
+    if (bare || up < 8 || report.stairs.entrances !== 2) problems.push(`subway stairs: ${JSON.stringify(report.stairs)}`);
   }
   // W 37th at 11:00: racks and hand trucks from one freight entrance to another, people making room for them, none on a Sunday
   {
@@ -595,6 +599,21 @@ async function main() {
     const F = sim.freight; report.racks = { started: F.started, delivered: F.delivered, left: F.left, inSomeonePct: +((100 * hit) / Math.max(1, n)).toFixed(1), inWall: wall };
     sim.setCalendar(3, 0); const st = F.started; for (let k = 0; k < 30 / SIM_DT; k++) sim.update(SIM_DT, at); report.racks.sunday = F.started - st;
     if (F.started < 5 || F.delivered < 3 || hit > n * 0.08 || wall > n * 0.01 || report.racks.sunday) problems.push(`garment racks: ${JSON.stringify(report.racks)}`);
+  }
+  // the same block at 10:00: trucks at the freight entrances with their men, hand trucks from the tailgate to the door and back, men at the open halls; cars still get by, nobody stands in a truck
+  {
+    const sim = new Simulation({ archetypes: GAME_PEOPLE, simHz: SIM_HZ, seed: SEED, maxVehicles: 150, maxPeds: 400, fetchBinary });
+    sim.setLoadingBays(([['bay_1190_2', -694.24, 3.78], ['bay_1190_3', -685.58, 3.78], ['bay_3163_1', -797.21, 3.87], ['bay_1406_1', -772.97, 3.11], ['bay_2221_1', -761.17, 3.06], ['bay_2377_1', -740.51, 3.65], ['bay_3131_1', -842.36, 3.56]] as [string, number, number][]).map(([id, x, width]) => ({ id, x, z: -1159.27, yaw: -3.1412, width, open: true })));
+    await sim.load(); sim.setCalendar(5, 5); sim.setClock(10 * 60); const C = (sim as any).core, at = { x: -745, z: -1156 }, legs = new Map<number, Set<string>>(), passed = new Set<number>(); let n = 0, trucks = 0, men = 0, carts = 0, inTruck = 0, most = 0;
+    for (let k = 0; k < 240 / SIM_DT; k++) {
+      sim.setView(at.x, at.z, -1, 0.1); sim.update(SIM_DT, at); if (k % 15 || k * SIM_DT < 20) continue; n++;
+      const T = sim.tailgates(); trucks += T.length; most = Math.max(most, T.length); men += [...(sim.freight as any).hall.keys()].length;
+      for (const p of C.peds) if (p.deliverV !== undefined) { if (Math.abs(p.z + 1159.27) < 1.6 && Math.abs(p.x - at.x) < 110) (legs.get(p.id) ?? legs.set(p.id, new Set()).get(p.id)!).add('door'); else if (p.onRoad) (legs.get(p.id) ?? legs.set(p.id, new Set()).get(p.id)!).add('truck'); if (/hand_truck/.test(p.carry ?? '') && sim.racks().some((r) => r.ped === p.id)) carts++;
+        for (const t of T) { const v = C.vehicles.find((q: any) => q.id === t.vehicle), dx = p.x - v.x, dz = p.z - v.z, fx = -Math.sin(v.yaw), fz = -Math.cos(v.yaw); if (Math.abs(dx * fx + dz * fz) < v.len / 2 - 0.1 && Math.abs(-dx * fz + dz * fx) < v.wid / 2 - 0.1) inTruck++; } }
+      for (const v of C.vehicles) if (v.state === 'drive' && Math.abs(v.z + 1149) < 6 && v.x > -855 && v.x < -835) passed.add(v.id);
+    }
+    const trips = [...legs.values()].filter((l) => l.size === 2).length, D = report.docks = { trucks: +(trucks / n).toFixed(1), men: +(men / n).toFixed(1), trips, carts, passed: passed.size, inTruck };
+    if (D.trucks < 0.9 || most > 4 || D.men < 2 || !trips || !carts || D.passed < 6 || inTruck) problems.push(`freight entrances: ${JSON.stringify(D)}`);
   }
   // nobody walks on the spot: the speed shown against the ground covered, over 4 s (2.9% of walkers before 24 Dec, 0.2% after)
   {
@@ -1187,6 +1206,8 @@ async function main() {
     // (in 60 s some of the settled walk on out of 60 m by themselves: a respawn would keep none)
     if (inLens || onMark || castMoved || snaps || !pauses || kept < before.size * 0.3 || turned < 150) problems.push(`cutscene: ${JSON.stringify(report.cutscene)}`);
   }
+  { const r = await runNewsstandsTest(SEED); report.newsstands = r.report; for (const f of r.fail) problems.push(f); } // a man in every newsstand by day
+  { const r = await runScenesTest(SEED); report.scenes = r.report; for (const f of r.fail) problems.push(f); } // small moments on ordinary corners
   { // a cab called by phone comes (tools/sim/cabs.ts)
     const r = await runCabsTest(SEED); report.calledCabs = r.report; for (const f of r.fail) problems.push(f);
   }
