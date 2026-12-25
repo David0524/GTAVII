@@ -85,7 +85,9 @@ export function createGroundMaterial(lite = false, o: { water?: boolean; detail?
   const every4 = (c: any, f: any): any => select(abs(fract(c.div(4)).mul(4).sub(2)).greaterThan(1.5), f, float(1)); // meters to a joint that is a multiple of 20 ft
   const expand: any = line(min(every4(fq.x, fd.x), every4(fq.y, fd.y)), 0.02); // expansion joint, filled with tarred felt
   const joint: any = V(max(line(jd, 0.013), expand.mul(1.25))), trowel: any = smoothstep(0.075, 0.055, jd).mul(fine); // a tooled joint and the smooth band the edger left beside it
-  const age: any = select(h1.lessThan(0.07), float(1.22), select(h1.lessThan(0.17), float(1.1), select(h1.greaterThan(0.91), float(0.72), select(h1.greaterThan(0.79), float(0.86), float(1))))).mul(float(1).add(h2.sub(0.5).mul(0.2))).mul(float(1).add(run.sub(0.5).mul(0.12)));
+  /** 1 underfoot, 0 from a roof: a flag's own shade is for whoever stands on it; from above they run together, or the city wears a checkerboard */
+  const close: any = smoothstep(0.34, 0.05, px);
+  const ownShade: any = select(h1.lessThan(0.07), float(1.22), select(h1.lessThan(0.17), float(1.1), select(h1.greaterThan(0.91), float(0.72), select(h1.greaterThan(0.79), float(0.86), float(1))))).mul(float(1).add(h2.sub(0.5).mul(0.2))).mul(float(1).add(run.sub(0.5).mul(0.12))), age: any = mix(float(1).add(ownShade.sub(1).mul(0.16)), ownShade, close);
   const isWalk: any = V(B(k.greaterThan(0.5).and(k.lessThan(1.5)).or(k.greaterThan(3.5).and(k.lessThan(4.5)))));
 
 
@@ -113,7 +115,7 @@ export function createGroundMaterial(lite = false, o: { water?: boolean; detail?
   const feat: any = V(det.sample(crackUV, FEATURES)), spots: any = V(lite ? feat.b.mul(0.3) /* at this scale only the hearts of the spots are gum-sized */ : det.sample(rq.div(1.7), FEATURES).b);
   const net: any = feat.r.mul(smoothstep(0.55, 0.68, big.b.mul(0.45).add(mid.r.mul(0.55)))), broken: any = B(h1.mul(h2).greaterThan(0.62));
   const crack: any = V((clamp as any)((select as any)(isRoad, max(net, (feat.g as any).mul(smoothstep(0.42, 0.55, big.r) as any)).mul(float(1).sub(bare) as any), select(isLot, net, max(feat.g, feat.r.mul(0.7)).mul(broken).mul(isWalk))), 0, 1));
-  const gum: any = V(smoothstep(0.12, 0.5, spots).mul(isWalk).mul(smoothstep(0.36, 0.6, mid.g).mul(0.75).add(0.25))); // the thick of it lies at doors and stops, as pictures
+  const gum: any = V(smoothstep(0.12, 0.5, spots).mul(isWalk).mul(clamp(smoothstep(0.47, 0.68, mid.g.mul(0.6).add(low.g.mul(0.4))).mul(0.95).add(smoothstep(-2.4, -0.7, kerb).mul(smoothstep(0.38, 0.62, low.b)).mul(0.6)).add(0.05), 0, 1))); // the thick of it lies at doors and stops, as pictures
 
   // old spills: the crack picture's spots, twice the size, each a different strength
   const spill: any = smoothstep(0.05, 0.4, feat.b).mul(isWalk).mul(low.g.mul(0.5).add(0.05));

@@ -46,8 +46,9 @@ export function newsstand(k: Kit, lod: 0 | 1 | 2) {
   if (lod < 2) { k.col = PAINT.steel; k.grime = 0.6; k.bar('paint', [x0 + 0.1, CT + 0.05, z1 + 0.22], [x0 + 0.1, H - 0.36, z1 + 1.1], 0.025); k.bar('paint', [x1 - 0.1, CT + 0.05, z1 + 0.22], [x1 - 0.1, H - 0.36, z1 + 1.1], 0.025); }
   // magazines: 24 titles in the papers atlas, dealt so that no title lies beside itself; `clear` in a plastic sleeve a little larger than the cover
   type P3 = [number, number, number]; const cover = (t: number): [number, number, number, number] => { const c = (t * 7) % 24; return [(c % 8) * 128 + 1, 513 + Math.floor(c / 8) * 170, (c % 8) * 128 + 127, 681 + Math.floor(c / 8) * 170]; };
+  const old = (t: number) => (t % 4 === 3 ? 0.55 : t % 7 === 2 ? 0.3 : t % 3 === 1 ? 0.14 : 0); // last month's, up since the first of June
   const mag = (mx: number, my: number, mz: number, t: number, w = 0.24, h = 0.32) => { if (lod === 0 && t % 6 === 1) { k.rgb = [0.62, 0.65, 0.66]; k.poly('roofkit', [[mx - 0.007, my - 0.007, mz - 0.001], [mx + w + 0.007, my - 0.007, mz - 0.001], [mx + w + 0.007, my + h + 0.014, mz - 0.001], [mx - 0.007, my + h + 0.014, mz - 0.001]], [0, 0, 1]); k.rgb = null; }
-    print(k, [[mx, my, mz], [mx + w, my, mz], [mx + w, my + h, mz], [mx, my + h, mz]], [0, 0, 1], cover(t), 1); };
+    hang(k, [[mx, my, mz], [mx + w, my, mz], [mx + w, my + h, mz], [mx, my + h, mz]], [0, 0, 1], cover(t), old(t), lod === 0 && t % 5 === 2 ? 0.26 : 0); };
   // papers: stacks on the counter (each top shows a folded front page), a steel weight bar on each
   const stacks = lod === 2 ? 3 : 7;
   for (let i = 0; i < stacks; i++) {
@@ -76,8 +77,8 @@ export function newsstand(k: Kit, lod: 0 | 1 | 2) {
       // magazines on the face that looks forward and out
       const nx = -(ez - z1) / sw * sx, nz = (ex - hx) / sw * sx; void nx; void nz;
       for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) {
-        const f0 = 0.03 + c * 0.235 + (r % 2) * 0.02, f1 = f0 + 0.28, yy = y1 - 0.42 - r * 0.33, o = 0.006 + (c % 2) * 0.006 + r * 0.004, P = (f: number, y: number): P3 => [hx + (ex - hx) * f, y, z1 + (ez - z1) * f + o];
-        print(k, sx > 0 ? [P(f0, yy), P(f1, yy), P(f1, yy + 0.36), P(f0, yy + 0.36)] : [P(f1, yy), P(f0, yy), P(f0, yy + 0.36), P(f1, yy + 0.36)], [0, 0, 1], cover(t++), 1);
+        const lean = (((t * 13) % 7) - 3) * 0.004, f0 = 0.022 + c * 0.242 + ((t * 5) % 3) * 0.004, f1 = f0 + 0.232, yy = y1 - 0.42 - r * 0.33 + ((t * 11) % 4) * 0.004, o = 0.006 + (c % 2) * 0.004 + r * 0.004, /* side by side, so that every title reads; each a little askew */ P = (f: number, y: number): P3 => [hx + (ex - hx) * f, y + (f - f0) * lean * 4, z1 + (ez - z1) * f + o];
+        hang(k, sx > 0 ? [P(f0, yy), P(f1, yy), P(f1, yy + 0.36), P(f0, yy + 0.36)] : [P(f1, yy), P(f0, yy), P(f0, yy + 0.36), P(f1, yy + 0.36)], [0, 0, 1], cover(t), old(t), lod === 0 && t % 5 === 2 ? 0.26 : 0); t++;
       }
     }
     // a line of magazines hung on clips across the opening
@@ -159,6 +160,15 @@ function print(k: Kit, q: [number, number, number][], n: [number, number, number
   const [a, b, c, d] = q, mid = (p: number[], r: number[], t: number) => p.map((v, i) => v + (r[i] - v) * t) as [number, number, number], U = (x: number, y: number) => [(px[0] + (px[2] - px[0]) * x) / 1024, 1 - (px[3] + (px[1] - px[3]) * y) / 1024] as [number, number];
   const pts = torn ? [a, b, mid(b, c, 1 - torn), mid(d, c, 1 - torn * 0.8), d] : q, uv = torn ? [U(0, 0), U(1, 0), U(1, 1 - torn), U(1 - torn * 0.8, 1), U(0, 1)] : [U(0, 0), U(1, 0), U(1, 1), U(0, 1)]; let i = 0;
   k.rgb = [tone, tone, tone * 0.97]; k.uvMap = () => uv[i++ % uv.length]; k.poly('papers', pts, n); k.rgb = null; k.uvMap = null;
+}
+/** a magazine that has hung a while: `fade` bleached by the sun (0 to 1, the shader reads it), its lower right corner curled forward by `curl` of its width */
+function hang(k: Kit, q: [number, number, number][], n: [number, number, number], px: [number, number, number, number], fade: number, curl: number) {
+  const [a, b, c, d] = q, mid = (p: number[], r: number[], t: number) => p.map((v, i) => v + (r[i] - v) * t) as [number, number, number], U = (x: number, y: number) => [(px[0] + (px[2] - px[0]) * x) / 1024, 1 - (px[3] + (px[1] - px[3]) * y) / 1024] as [number, number];
+  const put = (pts: [number, number, number][], uv: [number, number][], m: [number, number, number]) => { let i = 0; k.rgb = [1, 1 - fade, 1]; k.uvMap = () => uv[i++ % uv.length]; k.poly('papers', pts, m); k.rgb = null; k.uvMap = null; };
+  if (!curl) { put(q, [U(0, 0), U(1, 0), U(1, 1), U(0, 1)], n); return; }
+  const foot = mid(a, b, 1 - curl), edge = mid(b, c, curl * 0.8), w = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), in1 = mid(b, mid(a, c, 0.5), curl * 0.5), tip = in1.map((v, i) => v + n[i] * w * curl * 0.5) as [number, number, number];
+  put([a, foot, edge, c, d], [U(0, 0), U(1 - curl, 0), U(1, curl * 0.8), U(1, 1), U(0, 1)], n);
+  const s = (i: 0 | 1 | 2) => (b[i] - a[i]) / w, m: [number, number, number] = [n[0] * 0.8 - s(0) * 0.45, n[1] * 0.8 + 0.4, n[2] * 0.8 - s(2) * 0.45], l = Math.hypot(...m); put([foot, tip, edge], [U(1 - curl, 0), U(1, 0), U(1, curl * 0.8)], [m[0] / l, m[1] / l, m[2] / l]);
 }
 /** wall bills on a side `wide` across; at(s, y, off) with s to the right as one reads it */
 function pasted(k: Kit, at: (s: number, y: number, off: number) => [number, number, number], n: [number, number, number], wide: number, count: number, seed: number) {
@@ -534,16 +544,16 @@ export function bags(k: Kit, lod: 0 | 1 | 2, seed = 0) {
   const BAGC: [number, number, number][] = [[0.045, 0.048, 0.046], [0.04, 0.056, 0.044], [0.07, 0.07, 0.071], [0.052, 0.05, 0.047]]; // black-green, green, grey, dull black
   for (let i = 0; i < n; i++) {
     k.col = BAGC[(seed + i * 3) % 4];
-    const a = i * 2.1 + seed, r = 0.22 + ((seed + i * 3) % 4) * 0.03, x = Math.cos(a) * 0.3 * (i ? 1 : 0), z = Math.sin(a) * 0.25 * (i ? 1 : 0);
-    const h = r * (1.5 + ((i + seed) % 3) * 0.2), y0 = i === n - 1 && n > 2 ? 0.17 : 0;
+    const a = i * 2.1 + seed, r = 0.24 + ((seed + i * 3) % 4) * 0.03, x = Math.cos(a) * 0.3 * (i ? 1 : 0), z = Math.sin(a) * 0.25 * (i ? 1 : 0);
+    const h = r * (1.3 + ((i + seed) % 3) * 0.18), y0 = i === n - 1 && n > 2 ? 0.17 : 0;
     const tl = 0.18 + ((seed + i) % 3) * 0.12, ax0: [number, number, number] = [Math.sin(a * 1.7) * tl, 1, Math.cos(a * 1.3) * tl], al = Math.hypot(...ax0); // slumped, each its own way
-    if (lod === 2) { k.lathe('bag', [x, y0, z], [ax0[0] / al, ax0[1] / al, ax0[2] / al], [[r * 0.8, 0], [r, h * 0.4], [r * 0.45, h * 0.88], [0.0, h + 0.06]], seg, [false, false]); continue; }
+    if (lod === 2) { k.lathe('bag', [x, y0, z], [ax0[0] / al, ax0[1] / al, ax0[2] / al], [[r * 0.94, 0], [r * 1.04, h * 0.2], [r * 0.82, h * 0.6], [r * 0.3, h * 0.92], [0.0, h + 0.05]], seg, [false, false]); continue; }
     // a slack skin: broad bulges from what is inside, folds that gather toward the tie
     const q = seed * 7.3 + i * 4.1, P = (u: number, v: number): [number, number, number] => {
-      const t = v * v * (3 - 2 * v), w = u * Math.PI * 2, neck = Math.max(0, (v - 0.72) / 0.28), body = v < 0.35 ? 0.8 + 0.2 * Math.sin((v / 0.35) * Math.PI / 2) : Math.cos(((v - 0.35) / 0.65) * 1.47);
-      const bulge = 1 + 0.1 * Math.sin(w * 2 + q) + 0.07 * Math.sin(w * 3 - q * 1.7 + v * 4) + 0.05 * Math.sin(w * 5 + q * 2.3 + v * 9), fold = 1 + neck * 0.2 * Math.sin(w * 7 + q), R = v > 0.99 ? 0.004 : r * body * bulge * fold;
-      const y = v > 0.9 ? h * 0.991 + (v - 0.9) * 0.7 : h * t * 1.02; return [x + Math.cos(w) * R + (ax0[0] / al) * y, Math.max(0.002, y0 + y * (ax0[1] / al)), z + Math.sin(w) * R + (ax0[2] / al) * y]; };
-    k.skin('bag', P, seg, rows);
+      const tv = Math.min(1, v / 0.86), tail = Math.max(0, (v - 0.86) / 0.14), t = tv * tv * (3 - 2 * tv), w = u * Math.PI * 2, neck = Math.max(0, (v - 0.55) / 0.31), body = v < 0.3 ? 0.93 + 0.13 * Math.sin((v / 0.3) * Math.PI / 2) : tail ? 0.1 + 0.2 * tail : 1.06 * Math.cos(((v - 0.3) / 0.56) * 1.5) ** 0.8; // tied, with a ruffled tail; it sits on its own weight: widest just over the ground
+      const bulge = 1 + 0.12 * Math.sin(w * 2 + q) + 0.09 * Math.sin(w * 3 - q * 1.7 + v * 4) + 0.07 * Math.sin(w * 5 + q * 2.3 + v * 9), fold = 1 + (tail ? 0.26 * tail : neck * 0.16) * Math.sin(w * 4 + q), R = r * body * bulge * fold;
+      const y = h * t + tail * (0.1 + 0.03 * Math.sin(w * 3 + q)); return [x + Math.cos(w) * R + (ax0[0] / al) * y, Math.max(0.002, y0 + y * (ax0[1] / al)), z + Math.sin(w) * R + (ax0[2] / al) * y]; };
+    k.skin('bag', (u, v) => P(u, Math.min(0.86, v * 0.86)), seg, rows - 1); k.skin('bag', (u, v) => P(u, 0.861 + v * 0.139), seg, 1); // the tail apart: its shading breaks at the tie
   }
   k.col = null;
 }
