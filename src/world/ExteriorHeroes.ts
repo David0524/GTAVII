@@ -250,6 +250,8 @@ export class ExteriorHeroes {
       h.behind = level && d > 12 && [[b[0], b[2]], [b[1], b[2]], [b[0], b[3]], [b[1], b[3]]].every(([px, pz]) => (px - x) * fx + (pz - z) * fz < -0.17 * Math.hypot(px - x, pz - z));
     }
   }
+  /** the fronts standing now, with their street level (fire escapes' collision, escapeParts.ts) */
+  *standing(): Iterable<{ id: string; oy: number }> { for (const h of this.heroes.values()) if (h.group) yield { id: h.id, oy: h.group.userData.oy as number }; }
   /** which heroes draw their LOD2 and, on Ultra, their LOD0 */
   private full: THREE.Frustum | null = null;
   /** Until it is given null, every front standing in this view is drawn in its tier's full version at any distance, not its far or mile one: for a shot that looks

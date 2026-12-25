@@ -13,7 +13,7 @@ import { GOODS_CAT } from '../../interiors/shopKinds';
 import sliceBays from '../../../public/data/interiors/slice_bays.json';
 import { Kit, frame, type Frame, type MatKey } from './kit';
 import { heightAt, terrainLoaded } from '../../shared/terrain';
-import { fireEscape, fireEscapeShadow } from './fireEscape';
+import { escapeLayout, fireEscape, fireEscapeShadow, type EscapeLayout } from './fireEscape';
 import { buildFireSite } from './lot';
 import { buildMasses, massShadow, type MassSpec } from './mass';
 import { BAY_FLOORS, BAY_KINDS } from './bayFloors';
@@ -514,6 +514,7 @@ function cardAt(k: Kit, s: number, kind: number, c: number): number {
 let ENAMELS: [number, number, number][] | null = null; // the building's `enamels`, likewise
 let QUIET: [number, number] | null = null; // the face's `quiet` stretch, while its shop storey is built
 let NAMED: number[] = [];
+let LADDERS: [number, number][] = []; // where a fire escape's drop ladder comes down, while the shop storey under it is built: no awning there
 let DRESS: ShopDress[] | null = null; // the face's `dress`, while its shop storey is built
 let OPEN: number[] = [];
 let FREIGHT: number[] = []; // the face's `freight` bays, while its shop storey is built
@@ -730,7 +731,7 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
       if (row >= 0 && !painted && b - a > 1.6) { k.rgb = [1, 1, 1]; k.uvMap = (s2, y) => [(s2 - l0) / lw, 1 - (row + 1) / 4 + ((y - ly0) / lh) / 4];
       k.wall('lettering', l0, l0 + lw, ly0, ly0 + lh, glassD + 0.004); k.rgb = null; k.uvMap = null; }
       // both street tiers draw it (Ultra swaps tiers with distance: an awning must not pop in); half the shops have one, a stair door never
-      if (!quiet && b - a > 2 && (D?.awning ? D.awning !== 'none' : (i + phase) % 2 === 0)) {
+      if (!quiet && b - a > 2 && !LADDERS.some(([p, q]) => q > a - 0.1 && p < b + 0.1) && (D?.awning ? D.awning !== 'none' : (i + phase) % 2 === 0)) {
       // canvas awning on iron arms, rolled out (striped canvas: rgb = stripe colour)
       const ya = h - 1.05, out = 1.25, drop = 0.55;
       const pal: [number, number, number][] = [[0.32, 0.07, 0.05], [0.08, 0.2, 0.12], [0.09, 0.1, 0.2], [0.35, 0.22, 0.05]];
@@ -958,6 +959,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
           const kindId = kinds[b];
           return { unit: ents0?.[b]?.unit ?? null, door: ents0?.[b]?.door ?? door, kindId, board: `${spec.id}:${fI}:${b}` === CHAIN ? 1 : undefined };
         });
+        LADDERS = escapesOf(spec, face).flatMap((q) => (q.ladder ? [[q.ladder.s0, q.ladder.s1] as [number, number]] : []));
         QUIET = face.quiet ?? null; ENAMELS = spec.enamels ?? null; FREIGHT = face.freight ?? []; NAMED = face.named ?? []; DRESS = face.dress ?? null; OPEN = face.freightOpen ?? [];
         shopFloor(k, L, edgesS, f.h, f.mat ?? 'brick_paint', ents0 || face.doors ? ents : ents.map((e) => ({ ...e, unit: null, door: null })), opts.clearGlass ?? true, salt, spec.phase ?? 0, BAY_FLOORS[`${spec.id}:${fI}`]?.map((v) => (v === null ? null : v - oy)) ?? null);
         // brick returns at the face ends beside the outer piers
@@ -1134,8 +1136,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
     }
     // fire escape
     if (face.fireEscape) {
-      const levels: number[] = []; let yy = 0;
-      spec.floors.forEach((f, i) => { if (i >= face.fireEscape!.fromFloor) levels.push(yy); yy += f.h; });
+      const levels = escapeLevels(spec, face);
       if (LOD < 2) for (const b of face.fireEscape.bays) if (b < centers.length) fireEscape(k, centers[b], bw * 0.95, levels, spec.floors[0].h, LOD === 1);
     }
   }
@@ -1212,6 +1213,13 @@ export function shopEdges(face: FaceSpec, L: number): number[] {
 
 /** What each bay of a shop storey sells (SHOP_KIND_ID): its own shop's, or a made-up one where no shop of
  *  interiors' stands. tools/exteriors/shopnames.ts holds them against the signs. */
+const escapeLevels = (spec: BuildingSpec, face: FaceSpec): number[] => { const out: number[] = []; let y = 0; spec.floors.forEach((f, i) => { if (i >= face.fireEscape!.fromFloor) out.push(y); y += f.h; }); return out; };
+/** a face's fire escapes, measured as they are drawn */
+export function escapesOf(spec: BuildingSpec, face: FaceSpec): EscapeLayout[] {
+  if (!face.fireEscape || spec.build) return [];
+  const L = Math.hypot(face.b[0] - face.a[0], face.b[1] - face.a[1]), m = face.margin ?? 0.8, span = L - m - (face.marginB ?? m), n = Math.max(1, Math.round(span / (face.bay ?? 3.7))), bw = span / n;
+  return face.fireEscape.bays.filter((b) => b < n).map((b) => escapeLayout(m + (b + 0.5) * bw, bw * 0.95, escapeLevels(spec, face), spec.floors[0].h));
+}
 /** what a bay shows where neither a door, interiors' index nor the area says: trades without food (food stands only where it is sold), one or two to a kind of display */
 const MADE_UP = [5, 21, 14, 16, 17, 12, 22, 23, 11];
 /** the shop nobody named: of those, one whose display this front has shown least, never the neighbor's */
