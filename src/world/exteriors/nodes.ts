@@ -30,6 +30,8 @@ export interface ExtMaps { albedo: N; normal: N; orm: N }
 const SKY_DAY = [0.2, 0.21, 0.235] as const, SKY_NIGHT = [0.018, 0.022, 0.04] as const;
 /** see the 'clear' glass branch: the stand-in room held over the live units until oversight passed them (2026-12-23) */
 export const CLEAR_HOLDS_ROOM = false;
+/** the light bake holds the great signs of Times Square: then their worked-out light on the street (timessq/streetLight.ts) steps back where the bake covers it */
+const SIGNS_BAKED = false;
 /** debug / kill switches (page URL only; absent in workers and Node): ?glasstrace=0 the flat day tint instead of the
  *  street reflection on clear shop glass; ?clearhold=0 the live units behind it; ?lampat=0 the shared lamp term (11a A/B) */
 const urlFlag = (k: string): string | null => (typeof location === 'undefined' ? null : new URLSearchParams(location.search).get(k));
@@ -521,7 +523,10 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const along: N = float(1).div(dz.div(1.3).pow(2).add(1)).mul(smoothstep(3.35, 1.0, dz)).mul(smoothstep(0.02, 0.5, dz));
     const col: N = mix(vec3(1.0, 0.68, 0.38), vec3(0.85, 0.92, 1.0), vc.b);
     const scale: N = uniform(1); sp.userData.poolScale = scale; // (baked lighting turns this down when its shop light lands; per bay it is vertex red)
-    sp.colorNode = col.mul(across.mul(along).mul(mull)).mul(vc.r).mul(ctx.lightsOn.mul(0.2)).mul(power).mul((wetU.wet as N).mul(-0.48).add(1)) /* soaked flags return half (weather) */.mul(scale).mul(mix(float(1), float(0.25), bakedWeight())); // (the bake throws the windows' light itself; a quarter stays for the crisp foot of it)
+    // uv.y of 1000: not a window's pool but the light of the great signs, already worked out per vertex (timessq/streetLight.ts): its color is the vertex's. Asphalt
+    // gives back more of it toward the eye the flatter one looks (the long streaks on a dry road), most when it is soaked
+    const sign: N = step(500, uv().y), flat: N = float(1).sub(abs(normalize(cameraPosition.sub(positionWorld)).y)), thrown: N = vc.mul(float(0.75).add(flat.pow(6).mul((wetU.wet as N).mul(2.2).add(1.1)))).mul(ctx.lightsOn).mul(power).mul(SIGNS_BAKED ? float(1).sub(bakedWeight()) : float(1));
+    sp.colorNode = mix(col.mul(across.mul(along).mul(mull)).mul(vc.r).mul(ctx.lightsOn.mul(0.2)).mul(power).mul((wetU.wet as N).mul(-0.48).add(1)) /* soaked flags return half (weather) */.mul(scale).mul(mix(float(1), float(0.25), bakedWeight())), thrown, sign); // (the bake throws the windows' light itself; a quarter stays for the crisp foot of it)
     return sp;
   }
   if (def.kind === 'spill') {

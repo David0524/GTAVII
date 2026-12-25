@@ -95,8 +95,9 @@ export function marquee(k: Kit, M: Marquee, lod: Lod, t: FacadeTools) {
     if (e1 - e0 < 0.5) return;
     glow(k, [len / 2, (yb + yt) / 2, 0], [(e1 - e0) / 2, 0, 0], [0, (yt - yb) / 2, 0], [0, 0, 1], OPAL, 1.1);
     paint(M.trim, 0.9); k.wall('roofkit', 0, e0, yb, yt, 0.012); k.wall('roofkit', e1, len, yb, yt, 0.012);
-    const cells = lod === 2 ? 1 : Math.max(1, Math.round((e1 - e0) / 1.5)); for (let j = 0; j < cells; j++) { const a = e0 + ((e1 - e0) * j) / cells, b = e0 + ((e1 - e0) * (j + 1)) / cells, v = rnd() < 0.08 ? 0.4 : 0.8 + rnd() * 0.2, m = (yb + yt) / 2;
-      paint([OPAL[0] * v, OPAL[1] * v, OPAL[2] * v], 1); if (lod === 2) k.wall('globe', a, b, yb, yt, 0); else { k.wall('globe', a, b, yb, m, 0, [0.72, 0.72, 1, 1]); k.wall('globe', a, b, m, yt, 0, [1, 1, 0.72, 0.72]); } }
+    const cells = lod === 2 ? 1 : Math.max(1, Math.round((e1 - e0) / 1.5)); for (let j = 0; j < cells; j++) { const a = e0 + ((e1 - e0) * j) / cells, b = e0 + ((e1 - e0) * (j + 1)) / cells, v = rnd() < 0.08 ? 0.4 : 0.8 + rnd() * 0.2, m = (yb + yt) / 2; void m;
+      paint([OPAL[0] * v, OPAL[1] * v, OPAL[2] * v], 1); if (lod === 2) k.wall('globe', a, b, yb, yt, 0); else for (let r = 0; r < 3; r++) { // three tubes behind the glass, one above the other: soft bands, darker between and in the corners, one length in fourteen dead
+        const hr = (yt - yb) / 3, p = yb + r * hr, on = rnd() < 0.07 ? 0.42 : 1, e = (q: number) => (q < e0 + 0.02 || q > e1 - 0.02 ? 0.74 : 1), lo = (r ? 0.7 : 0.56) * on, hi = (r < 2 ? 0.7 : 0.56) * on; k.wall('globe', a, b, p, p + hr / 2, 0, [lo * e(a), lo * e(b), on * e(b), on * e(a)]); k.wall('globe', a, b, p + hr / 2, p + hr, 0, [on * e(a), on * e(b), hi * e(b), hi * e(a)]); } }
     if (lod === 2) { if (M.blind !== i) text.forEach((l, j) => { const row = M.board / text.length, h = row * 0.68, y = yt - (j + 1) * row + row * 0.16; paint(j === 1 ? RED_LETTER : INK, 1); say(k, 'roofkit', l, len / 2, y, 0.01, h, h * 0.24, Math.min(1, (e1 - e0 - 0.2) / strokeWidth(l, h))); }); return; } // (Low has no nearer step than this one: plain letters, not bars)
     const row = M.board / Math.max(1, text.length); text.forEach((l, j) => {
       const h = row * 0.68, y = yt - (j + 1) * row + row * 0.16, room = e1 - e0 - 0.2; hang(k, l, len / 2, y, 0.02, h, room, j === 1);
