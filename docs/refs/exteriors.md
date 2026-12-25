@@ -201,13 +201,13 @@ requests on 2026-12-24, and I did not work around that.
 **Confidence C** (one side of 1974 only). **Guessed, not in the photographs:** the head of 279, the middle of 281's E 30th St ground floor, all backs and roofs, the shops of 1974 (plain trades are used, not the names in the pictures).
 **For the owner to look up by hand** (the 1940s tax photographs; the site that shows them bars Claude in its robots file): block 859 lot 86 (No. 279: cornice), lot 87 (No. 277: was there a cornice, and when did it go), lots 3, 4 and 88 (the old shop fronts). Two of them, lots 86 and 87, were opened on 2026-12-24 before that file was read; the copies are deleted and nothing here rests on them.
 
-### 292 to 296 Fifth Avenue, west side between W 30th and W 31st St (block 832, lots 44 to 46)
+### 290 to 296 Fifth Avenue, west side between W 30th and W 31st St (block 832, lots 43 to 46)
 | Source | Date | License | What was taken |
 |---|---|---|---|
 | Building research on claude/building-research-74, block 832 (city footprint record) | surveyed before demolition in 2015 | city open data | Outlines; heights 23.5, 18.9 and 18.6 m; build years |
 | 1980s color tax photographs, Municipal Archives, https://80snyc.bdon.org/photos/1/00832/ 0043, 0044, 0045, 0046 (.jpg) | 1980s | study only | Every front: bays, windows, hoods, tie-rod plates, cornices, second floors, colors; floor lines (perspective fitted to the heights) |
 
-**Confidence C.** The photographs show 296 with two window bays, not three. **Guessed:** the shops of 1974 (plain trades), 292's and 296's ground floors (behind trucks), backs, roofs.
+**Confidence C.** The photographs show 296 with two window bays, not three. **Guessed:** the shops of 1974 (plain trades), 290's ground floor below its sign (behind a van), 292's and 296's ground floors (behind trucks), backs, roofs.
 
 ### Department store, 355 to 371 Fifth (B. Altman in life)
 | Source | Date | License | What was taken |

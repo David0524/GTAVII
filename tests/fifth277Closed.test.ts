@@ -5,7 +5,7 @@ import { HERO_BUILDINGS } from '../src/world/exteriors/buildings'; import { buil
 const NOT = new Set<string>(['streak', 'pavespill', 'shadow', 'relief']), EYES: [number, number, number][] = [[-33, 1.7, -592], [-33, 1.7, -566], [-20, 1.7, -559], [-9, 1.7, -590], [12, 1.7, -593], [24, 1.7, -592], [-9, 1.7, -581], [-8.5, 1.7, -569], [-31, 1.7, -545], [-12, 1.7, -553], [-12, 1.7, -540]];
 const ROWS: [string, string[], [number, number, number][], (e: number) => number[]][] = [
   ['271 to 281', ['fifth277', 'fifth275', 'fifth273', 'fifth271'], EYES, (e) => [8, 9, e > 7 ? -550 : -567]],
-  ['292 to 296', ['fifth292'], [[-7, 1.7, -637], [-7, 1.7, -612], [-20, 1.7, -630], [-31.5, 1.7, -630], [-31, 1.7, -640], [-31, 1.7, -646], [-7, 1.7, -665], [-31.2, 1.7, -660]], () => [-48, 9, -637.6]]];
+  ['290 to 296', ['fifth290', 'fifth292'], [[-7, 1.7, -637], [-7, 1.7, -612], [-20, 1.7, -630], [-31.5, 1.7, -630], [-31, 1.7, -640], [-31, 1.7, -646], [-7, 1.7, -665], [-31.2, 1.7, -660]], () => [-48, 9, -637.6]]];
 for (const [street, ids, eyes, look] of ROWS) for (const lod of [0, 1, 2] as const) test(`no ray gets into ${street} Fifth, step ${lod}`, () => {
   const T: { p: number[]; two: boolean }[] = [];
   for (const id of ids) for (const [k, a] of Object.entries(buildHeroBuilding(HERO_BUILDINGS[id], 0, { night: true, seed: 7, clearGlass: true, lod }).kit.finish())) if (!NOT.has(k)) for (let i = 0; i < a!.index.length; i += 3) T.push({ two: !!EXT_MATS[k as MatKey].doubleSide, p: [0, 1, 2].flatMap((j) => { const v = a!.index[i + j] * 3; return [a!.position[v], a!.position[v + 1], a!.position[v + 2]]; }) });

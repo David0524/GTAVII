@@ -1,5 +1,6 @@
 /**
- * 292, 294 and 296 Fifth Avenue, west side between W 30th and W 31st, all three gone since 2015; the game had one invented tenement over them.
+ * 290 to 296 Fifth Avenue, west side between W 30th and W 31st. No. 290 (1900, 23.2 m; lot 43) after its own photograph of the 1980s, its floor lines
+ * measured against No. 292 in the same picture. 292, 294 and 296 are gone since 2015; the game had one invented tenement over them.
  * After the city's color tax photographs of the 1980s (block 832, lots 44, 45, 46) and its record of their heights: 23.5, 18.9 and 18.6 m. Sills were
  * measured off the photographs, with the perspective fitted to those heights. Not in the pictures, so guessed: backs, roofs, the shops of 1974 (plain
  * trades are used), and the ground floors of 292 and 296 behind parked trucks.
@@ -64,18 +65,34 @@ function no296() {
   paint(DARK, 0.95); K.wall(P(), 0, len, 7.0, 8.25); K.wall(P(), 0, len, 4.2, 5.2); for (const [a, b] of [[0, 0.35], [len - 0.35, len]]) K.wall(P(), a, b, -0.8, 7.0); wide(0.35, len - 0.35, 5.2, 7.0, [0.25, 0.75], DARK, -0.16, 0.6); if (L < 2) { paint(DARK, 0.7); reveal('roofkit', 0.35, len - 0.35, 5.2, 7.0, -0.16); paint(IRON, 1.2); K.box('roofkit', 0, len, 8.05, 8.3, 0, 0.24, ['back'], 1.2, 0.7); }
   shop(0.35, len - 0.35, 3.15, len / 2, 14, DARK, ALU); paint([0.5, 0.36, 0.07], 1); K.box(P(), 0.2, len - 0.2, 3.15, 4.2, L === 2 ? 0 : -0.12, 0.12, ['back'], 1, 0.8); pool(0.35, len - 0.35); if (L < 2) { paint([0.03, 0.03, 0.03], 1); letters(K, 'roofkit', 'LUGGAGE', len / 2, 3.44, 0.125, 0.52, 0.03, 2, 0.18); awning(0.3, len - 0.3, 3.15, 1.15, [0.55, 0.52, 0.44], [0.55, 0.52, 0.44]); }
 }
-const HOUSES: { z0: number; z1: number; back: number; h: number; far: V3; low: V3; from: number; rows: number; bays: number }[] = [{ z0: Z0, z1: Z1, back: B1, h: 22.95, far: [0.5, 0.47, 0.4], low: DARK, from: 4.8, rows: 5, bays: 1 }, { z0: Z1, z1: Z2, back: B2, h: 18.9, far: [0.38, 0.31, 0.27], low: WHITE, from: 8.2, rows: 3, bays: 3 }, { z0: Z2, z1: Z3, back: B2, h: 18.6, far: [0.4, 0.4, 0.36], low: DARK, from: 8.2, rows: 3, bays: 2 }];
+/** a carved stone frame round one tall metal bay, five floors of it */
+function no290() {
+  const len = face([XA, ZA], [XA, Z0A]), a = 1.2, b = len - 1.05, y0 = 6.4, y1 = 22.1, H = 23.2, d = -0.34, F: [number, number][] = [[6.4, 8.5], [9.7, 11.8], [12.9, 14.9], [16.2, 18.2], [19.35, 21.3]]; paint(STONE, 0.93);
+  K.wall(LIME, 0, a, 5, y1); K.wall(LIME, b, len, 5, y1); K.wall(LIME, 0, len, y1, H); K.wall(LIME, a, b, 5, y0); K.wall(LIME, 0, 0.45, -0.8, 5); K.wall(LIME, len - 0.45, len, -0.8, 5); K.wall(LIME, 0.45, len - 0.45, 3.9, 5);
+  if (L < 2) { paint(STONE, 0.6); reveal(LIME, a, b, y0, y1, d - 0.02); paint(STONE, 1); for (const [p, w, q] of [[0.07, 0.13, 0.12], [0.34, 0.09, 0.07]]) { for (const x of [a - p - w, b + p]) K.box(LIME, x, x + w, y0, y1 + p, 0, q, ['back', 'bottom']); K.box(LIME, a - p - w, b + p + w, y1 + p, y1 + p + w, 0, q, ['back'], 1, 0.7); }
+    // the rope between the two moldings: short slanted lumps all the way up, and a row of them across the crown
+    paint(mul(STONE, 0.9), 1); const st = L ? 0.46 : 0.23; for (const x of [a - 0.27, b + 0.27]) for (let y = y0 + 0.1; y < y1; y += st) K.poly(LIME, [[x - 0.06, y, 0.05], [x + 0.06, y + 0.07, 0.05], [x + 0.06, y + 0.07 + st * 0.55, 0.05], [x - 0.06, y + st * 0.55, 0.05]], [0, 0.25, 1], [0.7, 0.8, 1.1, 1]); for (let x = 0.3; x < len - 0.3; x += st * 1.2) K.box(LIME, x, x + st * 0.7, H - 0.34, H - 0.14, 0, 0.13, ['back'], 1, 0.6);
+    paint(STONE, 1.05); K.box(LIME, -0.02, len + 0.02, H - 0.14, H + 0.06, -0.25, 0.28, [], 1.1, 0.6); K.box(LIME, 0, len, 5.98, y0, 0, 0.3, ['back'], 1.1, 0.6); K.box(LIME, 0, len, 3.95, 4.12, 0, 0.26, ['back'], 1.1, 0.6); }
+  let y = y0; for (const [i, [u, v]] of F.entries()) { paint(IRON, 1); if (u > y) K.wall(P(), a, b, y, u, L === 2 ? 0.012 : d + 0.08); wide(a, b, u, v, i % 2 ? [0.18, 0.44, 0.8] : [0.2, 0.8], IRON, d, 0.3); if (L < 2) { paint(IRON, 1.3); K.box('roofkit', a, b, u - 0.1, u, d, d + 0.2, ['back', 'left', 'right'], 1.2, 0.7); K.box('roofkit', a, b, v, v + 0.12, d, d + 0.17, ['back', 'left', 'right'], 1.2, 0.7); } y = v; } paint(IRON, 1); K.wall(P(), a, b, y, y1, L === 2 ? 0.012 : d + 0.08);
+  shop(0.45, len - 0.45, 3.0, len * 0.66, 5, DARK, ALU); paint(DARK, 0.9); K.wall(P(), 0.45, len - 0.45, 3.0, 3.95, -0.06); K.box(P(), 0.5, len - 0.5, 4.25, 4.93, 0, 0.08, ['back'], 1, 0.8); pool(0.45, len - 0.45); if (L < 2) { paint([0.42, 0.06, 0.035], 1); letters(K, 'roofkit', 'HANDBAGS', len / 2, 4.38, 0.085, 0.42, 0.03, 2, 0.26); }
+}
+const XA = -35.07, ZA = -619.43, Z0A = -627.02;
+interface House { x: number; z0: number; z1: number; back: number; h: number; far: V3; low: V3; from: number; rows: number; bays: number }
+const HOUSES: House[] = [{ x: X, z0: Z0, z1: Z1, back: B1, h: 22.95, far: [0.5, 0.47, 0.4], low: DARK, from: 4.8, rows: 5, bays: 1 }, { x: X, z0: Z1, z1: Z2, back: B2, h: 18.9, far: [0.38, 0.31, 0.27], low: WHITE, from: 8.2, rows: 3, bays: 3 }, { x: X, z0: Z2, z1: Z3, back: B2, h: 18.6, far: [0.4, 0.4, 0.36], low: DARK, from: 8.2, rows: 3, bays: 2 }];
+const HOUSE290: House[] = [{ x: XA, z0: ZA, z1: Z0A, back: -71.7, h: 23.2, far: [0.5, 0.47, 0.4], low: DARK, from: 5.9, rows: 5, bays: 1 }];
 
-export const FIFTH292: BuildingSpec = {
-  id: 'fifth292', name: '292 to 296 Fifth Avenue', address: '292 Fifth Avenue', gameId: 3981, bbox: [B2, X + 0.05, Z3, Z0], collapse: 'faces', floors: [{ kind: 'single', h: 18.6 }], cornice: { h: 0, proj: 0 }, roofH: SHELL, reveal: 0.2, ownSigns: true,
-  cut: { ring: [-35.09, -627.04, -65.36, -626.87, -65.52, -634.46, -57.9, -634.43, -58.13, -647.86, -35.29, -648.05], h: SHELL }, seat: [[X, Z0], [X, Z3], [B2, Z0], [B2, Z3]], faces: [{ a: [X, Z0], b: [X, Z3], kind: 'street' }], ownFar: true,
+const spec = (id: string, name: string, address: string, gameId: number, N: House[], shell: number, ring: number[], draw: (k: Kit) => void): BuildingSpec => { const X = N[0].x, za = N[0].z0, zb = N[N.length - 1].z1, xb = Math.min(...N.map((q) => q.back)); return {
+  id, name, address, gameId, bbox: [xb, X + 0.05, zb, za], collapse: 'faces', floors: [{ kind: 'single', h: Math.min(...N.map((q) => q.h)) }], cornice: { h: 0, proj: 0 }, roofH: shell, reveal: 0.2, ownSigns: true,
+  cut: { ring, h: shell }, seat: [[X, za], [X, zb], [xb, za], [xb, zb]], faces: [{ a: [X, za], b: [X, zb], kind: 'street' }], ownFar: true,
   build: (k: Kit, oy: number, lod: Lod, t: FacadeTools, part?: 'distant' | 'flood') => {
-    K = k; T = t; L = part ? 2 : lod; begin(k, t, L, oy, 292); const sides = (f: (len: number, h: number) => void) => { for (const q of HOUSES) for (const [p, r] of [[[X, q.z1], [q.back, q.z1]], [[q.back, q.z0], [X, q.z0]], [[q.back, q.z1], [q.back, q.z0]]] as [P2, P2][]) f(face(p, r), q.h); };
-    if (part) { for (const q of HOUSES) { const W = farOnly(k, q.far), l = face([X, q.z0], [X, q.z1]); k.col = q.low; k.wall('paint', 0, l, -0.8, 0.6); W.windows(0, l, 0.6, q.from, 2, 1, true); k.col = q.far; W.windows(0, l, q.from, q.h, q.rows, q.bays, false); } sides((l, h) => { k.col = [0.24, 0.17, 0.12]; k.wall('paint', 0, l, 0, h); }); k.col = null; return; }
-    noRelief(k, no292); no294(); no296(); sides((l, h) => { paint(BACK, 0.85); k.wall('brick', 0, l, -0.8, h); if (L < 2) { paint([0.3, 0.27, 0.22], 0.9); k.box('roofkit', 0, l, h - 0.02, h + 0.1, -0.3, 0.04, []); } });
+    K = k; T = t; L = part ? 2 : lod; begin(k, t, L, oy, gameId); const sides = (f: (len: number, h: number) => void) => { for (const q of N) for (const [p, r] of [[[X, q.z1], [q.back, q.z1]], [[q.back, q.z0], [X, q.z0]], [[q.back, q.z1], [q.back, q.z0]]] as [P2, P2][]) f(face(p, r), q.h); };
+    if (part) { for (const q of N) { const W = farOnly(k, q.far), l = face([X, q.z0], [X, q.z1]); k.col = q.low; k.wall('paint', 0, l, -0.8, 0.6); W.windows(0, l, 0.6, q.from, 2, 1, true); k.col = q.far; W.windows(0, l, q.from, q.h, q.rows, q.bays, false); } sides((l, h) => { k.col = [0.24, 0.17, 0.12]; k.wall('paint', 0, l, 0, h); }); k.col = null; return; }
+    draw(k); sides((l, h) => { paint(BACK, 0.85); k.wall('brick', 0, l, -0.8, h); if (L < 2) { paint([0.3, 0.27, 0.22], 0.9); k.box('roofkit', 0, l, h - 0.02, h + 0.1, -0.3, 0.04, []); } });
     const roof = (x0: number, x1: number, z0: number, z1: number, y: number) => { k.resetState(0.8); k.worldPoly('roof', [[x0, oy + y, z0], [x0, oy + y, z1], [x1, oy + y, z1], [x1, oy + y, z0]], [0, 1, 0]); };
-    for (const [i, q] of HOUSES.entries()) { roof(q.back, X, q.z1, q.z0, q.h - 0.5); const x1 = X - 8 - i * 1.7, x0 = x1 - 3.4, a = q.z1 + 1.6, b = q.z0 - 2.1; for (const [p, r] of [[[x1, b], [x1, a]], [[x1, a], [x0, a]], [[x0, a], [x0, b]], [[x0, b], [x1, b]]] as [P2, P2][]) { const m = face(p, r); paint(BACK, 0.85); k.wall('brick', 0, m, q.h - 0.6, q.h + 2.1); } roof(x0, x1, a, b, q.h + 2.1); }
+    for (const [i, q] of N.entries()) { roof(q.back, X, q.z1, q.z0, q.h - 0.5); const x1 = X - 8 - i * 1.7, x0 = x1 - 3.4, a = q.z1 + 1.6, b = q.z0 - 2.1; for (const [p, r] of [[[x1, b], [x1, a]], [[x1, a], [x0, a]], [[x0, a], [x0, b]], [[x0, b], [x1, b]]] as [P2, P2][]) { const m = face(p, r); paint(BACK, 0.85); k.wall('brick', 0, m, q.h - 0.6, q.h + 2.1); } roof(x0, x1, a, b, q.h + 2.1); }
     k.resetState();
   },
-  proxy: (k: Kit, oy: number, t: FacadeTools) => { k.resetState(); for (const q of HOUSES) { const { fr, L: l } = t.frameFor([X, q.z0], [X, q.z1], oy); k.f = fr; k.box('shadow', 0, l, -0.8, q.h, -(X - q.back), -0.3, ['bottom']); if (q.h < 20) k.box('shadow', 0, l, q.h - 0.3, q.h, -0.3, 0.6, []); } },
-};
+  proxy: (k: Kit, oy: number, t: FacadeTools) => { k.resetState(); for (const q of N) { const { fr, L: l } = t.frameFor([X, q.z0], [X, q.z1], oy); k.f = fr; k.box('shadow', 0, l, -0.8, q.h, -(X - q.back), -0.3, ['bottom']); if (q.h < 20) k.box('shadow', 0, l, q.h - 0.3, q.h, -0.3, 0.6, []); } },
+}; };
+export const FIFTH292 = spec('fifth292', '292 to 296 Fifth Avenue', '292 Fifth Avenue', 3981, HOUSES, SHELL, [-35.09, -627.04, -65.36, -626.87, -65.52, -634.46, -57.9, -634.43, -58.13, -647.86, -35.29, -648.05], (k) => { noRelief(k, no292); no294(); no296(); });
+export const FIFTH290 = spec('fifth290', '290 Fifth Avenue', '290 Fifth Avenue', 2655, HOUSE290, 23.6, [-62.51, -626.88, -35.1, -627.03, -35.04, -619.43, -49.8, -619.35, -71.73, -619.23, -72.75, -620.35, -73.45, -621.13, -73.47, -623.28, -73.49, -625.65, -73.02, -625.98, -71.79, -626.83], (k) => noRelief(k, no290));

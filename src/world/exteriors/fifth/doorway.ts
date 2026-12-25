@@ -11,7 +11,9 @@ type V3 = [number, number, number]; type P2 = [number, number];
 /** polished metal, from docs/patches/kit_bronze.patch; plain color until the kit has it */
 export const METAL: MatKey = 'bronze' in EXT_MATS ? ('bronze' as MatKey) : 'roofkit'; const REAL = METAL !== 'roofkit';
 /** statuary bronze: as a metal it is its reflection, as paint it has to be darker */
-export const BRONZE: V3 = REAL ? [0.5, 0.33, 0.165] : [0.22, 0.145, 0.07], BRIGHT: V3 = REAL ? [0.85, 0.62, 0.33] : [0.46, 0.33, 0.15];
+export const BRONZE: V3 = REAL ? [0.62, 0.42, 0.22] : [0.22, 0.145, 0.07], BRIGHT: V3 = REAL ? [0.85, 0.62, 0.33] : [0.46, 0.33, 0.15];
+/** the relief over the doors stands in the deepest shade, where metal has nothing to mirror: there the light is in the colors, on the polished lamp glass, which the lamp also lights after dusk */
+const RELIEF: MatKey = 'globe', FIELD: V3 = [0.27, 0.178, 0.085], EDGE: V3 = [0.62, 0.44, 0.22];
 const mul = (a: V3, k: number): V3 => [a[0] * k, a[1] * k, a[2] * k], mix = (a: V3, b: V3, t: number): V3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 const hash = (i: number, j: number) => { const v = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return v - Math.floor(v); };
 const noise = (x: number, y: number) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v); return (hash(i, j) * (1 - a) + hash(i + 1, j) * a) * (1 - b) + (hash(i, j + 1) * (1 - a) + hash(i + 1, j + 1) * a) * b; };
@@ -33,9 +35,9 @@ export function marbleSide(k: Kit, s: number, q: number, d: number, y1: number, 
 /** the band over the doors: zig-zag ridges with an upper side that takes the light and a lower side in shade, on fluted metal */
 export function frieze(k: Kit, a: number, b: number, y0: number, y1: number, d: number) {
   const n = Math.round((b - a) / 0.09), w = (b - a) / n, flat = (p: V3) => 0.62 + 0.3 * ((p[1] - y0) / (y1 - y0));
-  for (let i = 0; i < n; i++) for (const q of [-1, 1]) { const m = a + (i + 0.5) * w, e = m + (q * w) / 2, P: V3[] = q < 0 ? [[e, y0, d + 0.012], [m, y0, d], [m, y1, d], [e, y1, d + 0.012]] : [[m, y0, d], [e, y0, d + 0.012], [e, y1, d + 0.012], [m, y1, d]]; k.lit(METAL, P, P.map((p) => (Math.abs(p[0] - m) < 1e-6 ? [0, 0, 1] : [-q * 0.6, 0, 0.8]) as V3), P.map((p) => mul(BRONZE, flat(p) * (Math.abs(p[0] - m) < 1e-6 ? 0.6 : 1)))); } // (flutes)
+  for (let i = 0; i < n; i++) for (const q of [-1, 1]) { const m = a + (i + 0.5) * w, e = m + (q * w) / 2, P: V3[] = q < 0 ? [[e, y0, d + 0.012], [m, y0, d], [m, y1, d], [e, y1, d + 0.012]] : [[m, y0, d], [e, y0, d + 0.012], [e, y1, d + 0.012], [m, y1, d]]; k.lit(RELIEF, P, P.map((p) => (Math.abs(p[0] - m) < 1e-6 ? [0, 0, 1] : [-q * 0.6, 0, 0.8]) as V3), P.map((p) => mul(FIELD, flat(p) * (Math.abs(p[0] - m) < 1e-6 ? 0.6 : 1)))); } // (flutes)
   const step = (b - a) / 22, R = 5, g = (y1 - y0) / R; for (let r = 0; r < R; r++) for (let i = 0; i < 22; i++) { const x0 = a + i * step, x1 = x0 + step, up = i % 2 === 0, lo = y0 + r * g + g * 0.2, hi = lo + g * 0.5, u = up ? lo : hi, v = up ? hi : lo, t = 0.024, z = d + 0.034, sl = (v - u) / step, l = Math.hypot(sl, 1);
-    for (const q of [1, -1]) { const P: V3[] = q > 0 ? [[x0, u, z], [x1, v, z], [x1, v + t, d + 0.004], [x0, u + t, d + 0.004]] : [[x0, u - t, d + 0.004], [x1, v - t, d + 0.004], [x1, v, z], [x0, u, z]], nn: V3 = [(-sl / l) * q * 0.72, (q / l) * 0.72, 0.69]; k.lit(METAL, P, P.map(() => nn), P.map((p) => mul(q > 0 ? BRIGHT : BRONZE, flat(p) * (q > 0 ? 1 : 0.5)))); } }
+    for (const q of [1, -1]) { const P: V3[] = q > 0 ? [[x0, u, z], [x1, v, z], [x1, v + t, d + 0.004], [x0, u + t, d + 0.004]] : [[x0, u - t, d + 0.004], [x1, v - t, d + 0.004], [x1, v, z], [x0, u, z]], nn: V3 = [(-sl / l) * q * 0.72, (q / l) * 0.72, 0.69]; k.lit(RELIEF, P, P.map(() => nn), P.map((p) => mul(q > 0 ? EDGE : FIELD, flat(p) * (q > 0 ? 1 : 0.5)))); } }
 }
 
 /** a height over the medal's field at (u, v), the medal's radius being 1 */
@@ -56,8 +58,8 @@ const FIGURES: Record<'electricity' | 'masonry' | 'heating', Relief[]> = {
 export function medal(k: Kit, x: number, y: number, d: number, R: number, what: keyof typeof FIGURES, fine: boolean) {
   const F = FIGURES[what], H = 0.12; const at = (u: number, v: number) => { const r = Math.hypot(u, v), t = Math.atan2(v, u); if (r > 0.86) { const q = (r - 0.93) / 0.07; return H * 0.95 * Math.sqrt(Math.max(0, 1 - q * q)) + 0.02; } const flute = r > 0.77 ? 0.022 * Math.abs(Math.sin(t * 30)) : 0; let s = 0; for (const f of F) { const h = f(u, v); if (h > 0) s = Math.max(s, h) + Math.min(s, h) * 0.15; } return s * H * 0.62 + flute + 0.05 * r * r; };
   const nr = fine ? 40 : 30, nt = fine ? 96 : 72, e = 0.012, V: { p: V3; n: V3; c: V3 }[][] = [];
-  for (let i = 0; i <= nr; i++) V.push(Array.from({ length: nt }, (_, j) => { const r = i / nr, t = (j / nt) * 6.28319, u = Math.cos(t) * r, v = Math.sin(t) * r, h = at(u, v), nx = -(at(u + e, v) - at(u - e, v)) / (2 * e), ny = -(at(u, v + e) - at(u, v - e)) / (2 * e), l = Math.hypot(nx, ny, 1), n: V3 = [nx / l, ny / l, 1 / l], s = 0.42 + 0.5 * Math.min(1, h / (H * 0.6)) + 0.55 * n[1] - 0.18 * n[0]; return { p: [x + u * R, y + v * R, d + h * R * 1.2 * (r < 0.999 ? 1 : 0)], n, c: mul(mix(BRONZE, BRIGHT, Math.min(1, h / (H * 0.7)) * 0.7), Math.max(0.16, s)) }; }));
-  for (let i = 0; i < nr; i++) for (let j = 0; j < nt; j++) { const q = (j + 1) % nt, P = i ? [V[i][j], V[i + 1][j], V[i + 1][q], V[i][q]] : [V[0][0], V[1][j], V[1][q]]; k.lit(METAL, P.map((p) => p.p), P.map((p) => p.n), P.map((p) => p.c)); }
+  for (let i = 0; i <= nr; i++) V.push(Array.from({ length: nt }, (_, j) => { const r = i / nr, t = (j / nt) * 6.28319, u = Math.cos(t) * r, v = Math.sin(t) * r, h = at(u, v), nx = -(at(u + e, v) - at(u - e, v)) / (2 * e), ny = -(at(u, v + e) - at(u, v - e)) / (2 * e), l = Math.hypot(nx, ny, 1), n: V3 = [nx / l, ny / l, 1 / l], s = 0.42 + 0.5 * Math.min(1, h / (H * 0.6)) + 0.55 * n[1] - 0.18 * n[0]; return { p: [x + u * R, y + v * R, d + h * R * 1.2 * (r < 0.999 ? 1 : 0)], n, c: mul(mix(FIELD, EDGE, Math.min(1, h / (H * 0.7)) * 0.7), Math.max(0.16, s)) }; }));
+  for (let i = 0; i < nr; i++) for (let j = 0; j < nt; j++) { const q = (j + 1) % nt, P = i ? [V[i][j], V[i + 1][j], V[i + 1][q], V[i][q]] : [V[0][0], V[1][j], V[1][q]]; k.lit(RELIEF, P.map((p) => p.p), P.map((p) => p.n), P.map((p) => p.c)); }
 }
 
 /** three panes of opal glass let into the ceiling at y in a thin metal frame; w, l: half sizes */
