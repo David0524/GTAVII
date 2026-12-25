@@ -792,14 +792,14 @@ body:has(.u-choices.modal-open) .t74-minimap, body:has(.u-choices.modal-open) .u
 @media (max-height: 480px) { .rc-slip { width: 156px; bottom: auto; top: 22%; right: calc(96px + var(--safe-r)); } .rc-tape { font-size: 10.5px; padding: 9px 10px 10px; } }
 
 /* ================================================================== CUSTODY: the ways out of the cell */
-.u-custody .cu-a { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(260px, 30%) 1fr; gap: 0 56px; align-content: center; padding: 6vh calc(7vw + var(--safe-r)) 6vh calc(7vw + var(--safe-l)); }
+.u-custody .cu-a { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(260px, 30%) 1fr; gap: 0 56px; align-content: safe center; overflow-y: auto; /* four ways out are taller than a small window: the top stays, the rest scrolls */ padding: 6vh calc(7vw + var(--safe-r)) 6vh calc(7vw + var(--safe-l)); }
 .cu-head .a-label { color: #ef7a64; }
 .cu-head h2 { margin: 6px 0 22px; font: 900 clamp(40px, 5.4vw, 84px)/.92 var(--f-voice); letter-spacing: -.03em; color: var(--cream); }
 .cu-facts { display: grid; gap: 10px; margin: 0; }
 .cu-facts div { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid var(--hair); padding-top: 8px; }
 .cu-facts dt { font: 700 10.5px var(--f-cond); letter-spacing: .18em; text-transform: uppercase; color: var(--faint); }
 .cu-facts dd { margin: 0; font: 700 18px var(--f-voice); color: var(--cream); }
-.cu-list { display: grid; align-content: center; border-top: 1px solid var(--hair); }
+.cu-list { display: grid; align-content: safe center; border-top: 1px solid var(--hair); }
 .cu-row { display: grid; grid-template-columns: 1fr auto 110px; gap: 18px; align-items: center; padding: 16px 14px 16px 16px; border: 0; border-bottom: 1px solid var(--hair); background: none; text-align: left; color: var(--cream); cursor: pointer; transition: background .14s; }
 .cu-row:hover, .cu-row.is-focus { background: var(--focus-surf); box-shadow: inset 3px 0 0 var(--taxi); }
 .cu-row.no { opacity: .48; }
