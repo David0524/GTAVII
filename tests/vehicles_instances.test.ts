@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three/webgpu';
-import { CarInstances } from '../src/vehicles/carInstances';
+import { CarInstances, shareCorners } from '../src/vehicles/carInstances';
 
 const make = () => new CarInstances(new THREE.BoxGeometry(2, 1, 5), new THREE.MeshBasicNodeMaterial(), 400, [['instPaint', 4], ['instFade', 1]]);
 const data = (m: CarInstances) => (m.value('instAt') as unknown as { data: THREE.InstancedInterleavedBuffer }).data;
@@ -21,4 +21,13 @@ test('only the cars in use are uploaded, and only when shown again', () => {
   assert.deepEqual(data(m).updateRanges, [{ start: 0, count: 3 * 13 }]);
   assert.notEqual(data(m).usage, THREE.DynamicDrawUsage, 'three uploads a dynamic buffer at every draw');
   const v = data(m).version; m.show(0); assert.equal(m.visible, false); assert.equal(data(m).version, v);
+});
+test('shared corners draw the same triangles', () => {
+  const g = new THREE.BoxGeometry(2, 1, 5, 3, 2, 4).toNonIndexed(), n = g.getAttribute('position').count;
+  const s = shareCorners(g), ix = s.index!;
+  assert.equal(ix.count, n); assert.ok(s.getAttribute('position').count < n / 2);
+  for (const k of ['position', 'normal', 'uv']) {
+    const a = g.getAttribute(k), b = s.getAttribute(k);
+    for (let i = 0; i < n; i++) for (let c = 0; c < a.itemSize; c++) assert.equal(b.getComponent(ix.getX(i), c), a.getComponent(i, c) + 0);
+  }
 });

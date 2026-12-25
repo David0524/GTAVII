@@ -15,10 +15,10 @@ import { steerCode, steerOf, type Roll } from './steer';
 import { BIKE_BY_ID, buildBike, type BikeSpec } from './twowheel/bikes';
 import { resolve } from './registry';
 import { VehicleLights, type TrafficInstance } from '../shared/traffic';
-import { uniform, texture, vec2, attribute, interleavedGradientNoise, screenCoordinate, mix, smoothstep, step, float, vec3, vec4, clamp, positionLocal, normalLocal, normalView, sin, mx_noise_float, positionViewDirection, pow, reflectVector, select } from 'three/tsl';
+import { Fn, If, property, uniform, texture, vec2, attribute, interleavedGradientNoise, screenCoordinate, mix, smoothstep, step, float, vec3, vec4, clamp, positionLocal, normalLocal, normalView, sin, mx_noise_float, positionView, positionViewDirection, pow, reflectVector, select } from 'three/tsl';
 import { onGround } from './groundQuad';
 import { shadowBake, floorLift, groundPlane, shadowMaterial, headPoolGeometry, groundLightMats, groundLightLevel, headPoolQuad, rearPoolQuad, type Footprint, type LightCandidate } from './lighting';
-import { CarInstances, VEH_INST, carP, carN, carPosition } from './carInstances';
+import { CarInstances, VEH_INST, shareCorners, carP, carN, carPosition } from './carInstances';
 import { TrafficDecals, VEH_DECAL, shadowSlot, type Quad, type ShadowSlot } from './trafficDecals';
 
 /**
@@ -260,7 +260,7 @@ export class TrafficRenderer {
     // the street panorama the physics cars reflect: glass and chrome read as glass and chrome, paint has a sheen
     reflective(this.mats.paint, 0.9); reflective(this.mats.fixed, 1.1);
     lampColours(this.mats.lamp as THREE.MeshBasicNodeMaterial);
-    if (VEH_MERGE) { this.mats.merged = mergedLook(this.quality === 'low', this.movingU, MIRROR && (this.quality === 'high' || this.quality === 'ultra')); reflective(this.mats.merged, 1); }
+    if (VEH_MERGE) { this.mats.merged = mergedLook(this.quality === 'low', this.movingU, MIRROR && (this.quality === 'high' || this.quality === 'ultra'), VEH_LEAN && this.quality === 'low'); reflective(this.mats.merged, 1); }
     if (VEH_DECAL) this.decals = new TrafficDecals(maxInstances + 32, this.object);
   }
 
@@ -808,21 +808,53 @@ const MIRROR = (() => { try { return new URLSearchParams(globalThis.location?.se
  */
 const BRANCH = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehbranch') !== '0'; } catch { return true; } })();
 const pick = (off: any, on: any, k: any): any => (BRANCH ? select(k.greaterThan(0.5), on, off) : mix(off, on, k)); // eslint-disable-line @typescript-eslint/no-explicit-any
-function mergedLook(halfAtlas: boolean, movingU: any, mirrored = false): THREE.Material {
+/**
+ * Low: past some 25 m the paint's dust, streaks and grain are finer than a pixel or two, so they fade out from 18 m and
+ * a pixel beyond 26 m doesn't work them out (up to four noises each). `?vehlean=0`: at every distance.
+ */
+const VEH_LEAN = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehlean') !== '0'; } catch { return true; } })();
+let LEAN = false;
+/** On Low the paint's tone, its dust and the grime's edge read one noise (three elsewhere): `own` is the place each reads otherwise. */
+let DUST: any = null; // eslint-disable-line @typescript-eslint/no-explicit-any
+const dust = (own: any): any => (LEAN ? (DUST ??= grit((posC() as any).mul(2.6))) : grit(own)); // eslint-disable-line @typescript-eslint/no-explicit-any
+function grit(at: any): any { // eslint-disable-line @typescript-eslint/no-explicit-any
+  if (!LEAN) return mx_noise_float(at);
+  const near: any = smoothstep(float(-26), float(-18), (positionView as any).z); // eslint-disable-line @typescript-eslint/no-explicit-any
+  return select(near.greaterThan(0), (mx_noise_float(at) as any).mul(near), float(0)); // eslint-disable-line @typescript-eslint/no-explicit-any
+}
+/** `on(off)` where `k` is 1, else `off`: `off` is worked out once, ahead of the branch (as a pick, both halves spelled it out). */
+const over = (off: any, k: any, on: (c: any) => any): any => (BRANCH ? (Fn(() => { // eslint-disable-line @typescript-eslint/no-explicit-any
+  const c: any = off.toVar(); If(k.greaterThan(0.5), () => { c.assign(on(c)); }); return c; // eslint-disable-line @typescript-eslint/no-explicit-any
+}) as any)() : mix(off, on(off), k)); // eslint-disable-line @typescript-eslint/no-explicit-any
+function mergedLook(halfAtlas: boolean, movingU: any, mirrored = false, lean = false): THREE.Material {
   /* eslint-disable @typescript-eslint/no-explicit-any */
-  PACKED = true;
+  PACKED = true; LEAN = lean;
   MIRRORED = mirrored;
-  const a = new THREE.MeshStandardNodeMaterial() as any; wearTint(a, halfAtlas);
-  const f = new THREE.MeshStandardNodeMaterial() as any; fixedLook(f, halfAtlas); MIRRORED = false;
+  const a = new THREE.MeshStandardNodeMaterial() as any; DUST = null; wearTint(a, halfAtlas);
+  const f = new THREE.MeshStandardNodeMaterial() as any; DUST = null; fixedLook(f, halfAtlas); MIRRORED = false;
   const l = new THREE.MeshBasicNodeMaterial() as any; lampColours(l);
   const m = new THREE.MeshStandardNodeMaterial({ roughness: 0.4, metalness: 0.1 });
   const seg: any = at('seg', 'float');
   const isF: any = (step(float(0.5), seg) as any).mul(step(seg, float(1.5))), isL: any = step(float(1.5), seg);
-  m.colorNode = pick(pick(a.colorNode, f.colorNode, isF), vec3(0, 0, 0), isL);
-  m.roughnessNode = pick(pick(a.roughnessNode, f.roughnessNode, isF), float(0.2), isL);
-  m.metalnessNode = pick(pick(a.metalnessNode, f.metalnessNode, isF), float(0), isL);
   m.aoNode = lod1AO();
-  let glow: any = pick(vec3(0, 0, 0), f.emissiveNode, isF);
+  let glow: any;
+  if (BRANCH) {
+    // one choice for the whole look: the color runs first and leaves the rest for three to read
+    const rough: any = property('float', 'vehRough'), metal: any = property('float', 'vehMetal'); glow = property('vec3', 'vehGlow');
+    m.colorNode = (Fn(() => {
+      const c: any = vec3(0, 0, 0).toVar(); rough.assign(0.2); metal.assign(0); glow.assign(vec3(0, 0, 0));
+      If(isL.greaterThan(0.5), () => { glow.assign(l.colorNode); })
+        .ElseIf(isF.greaterThan(0.5), () => { c.assign(f.colorNode); rough.assign(f.roughnessNode); metal.assign(f.metalnessNode); glow.assign(f.emissiveNode); })
+        .Else(() => { c.assign(a.colorNode); rough.assign(a.roughnessNode); metal.assign(a.metalnessNode); });
+      return c;
+    }) as any)();
+    m.roughnessNode = rough; m.metalnessNode = metal;
+  } else {
+    m.colorNode = pick(pick(a.colorNode, f.colorNode, isF), vec3(0, 0, 0), isL);
+    m.roughnessNode = pick(pick(a.roughnessNode, f.roughnessNode, isF), float(0.2), isL);
+    m.metalnessNode = pick(pick(a.metalnessNode, f.metalnessNode, isF), float(0), isL);
+    glow = pick(vec3(0, 0, 0), f.emissiveNode, isF);
+  }
   if (mirrored) {
     // one read for both: paint under its lacquer (duller with dirt and age; vinyl has none; truck enamel a fifth), glass sharp.
     // The weights are the close cars' (gen/materials)
@@ -832,12 +864,12 @@ function mergedLook(halfAtlas: boolean, movingU: any, mirrored = false): THREE.M
     const seen: any = streetMirror(mix(up.mul(3.2).add(3.8), float(1.9), gl), mix(dull.mul(0.3).add(0.06), float(0.05), gl), pt.mul(float(1).sub(dull)).mul(mix(float(1), float(0.2), truck)).add(gl));
     if (seen) glow = glow.add(seen);
   }
-  m.emissiveNode = pick(glow, l.colorNode, isL);
+  m.emissiveNode = BRANCH ? glow : pick(glow, l.colorNode, isL); // (a lamp has no share in the mirror's weights)
   const fa: any = attribute('instFade', 'float');
   (m as any).maskNode = (interleavedGradientNoise(screenCoordinate.xy) as any).lessThan(mix(fa.max(0), fa.abs(), isL.mul(movingU)));
   if (INST) (m as any).positionNode = carPosition;
   m.name = 'veh-traffic-merged';
-  PACKED = false;
+  PACKED = LEAN = false; DUST = null;
   return m;
 }
 /** Concatenates the split parts (non-indexed) into one geometry with a per-vertex 'seg', filling missing attributes. */
@@ -859,7 +891,7 @@ function mergeSegs(body: THREE.BufferGeometry, fixed: THREE.BufferGeometry, lamp
   out.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   out.setAttribute('kps', new THREE.Float32BufferAttribute(kps, 4));
   out.setAttribute('lvb', new THREE.Float32BufferAttribute(lvb, 4));
-  return out;
+  return shareCorners(out);
 }
 /** Screen-door dissolve driven by the per-instance 'instFade' attribute (stays in the opaque pass). */
 function fadeMask(m: THREE.Material) {
@@ -888,7 +920,7 @@ function lampColours(m: THREE.MeshBasicNodeMaterial) {
   const beam: any = mix(float(2.05), float(0.5), smoothstep(float(0.1), float(1.1), r));
   // tail lenses are evenly lit, as LOD0's (radial only on the headlamps)
   const core: any = mix(float(0.55).add(facing.pow(3).mul(0.25)).mul(mix(float(1.2), radial, head)), beam, litHead); // <1 at the rim: a near-white lens keeps its gradient
-  const ribs: any = mix((sin(p.y.mul(420)) as any).mul(0.12).add(0.94), (mx_noise_float(p.mul(160)) as any).mul(0.14).add(0.97), head);
+  const ribs: any = mix((sin(p.y.mul(420)) as any).mul(0.12).add(0.94), (grit(p.mul(160)) as any).mul(0.14).add(0.97), head);
   // a coach's roll sign (the only 'sign' part above 2.4 m; taxi signs and beacons sit lower): a plain lit amber bar
   // at LOD1, a touch dimmer than the lamp colour so it reads as a backlit blind rather than a cream panel (the
   // lettering lives on the LOD0 atlas)
@@ -947,7 +979,7 @@ function positionsOnly(geos: THREE.BufferGeometry[]): THREE.BufferGeometry {
   }
   const out = new THREE.BufferGeometry();
   out.setAttribute('position', new THREE.BufferAttribute(pos, 3)); out.setIndex(new THREE.BufferAttribute(idx, 1));
-  return out;
+  return shareCorners(out.index ? out.toNonIndexed() : out);
 }
 const PARKED_PROMO = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('parkedpromo') === '1'; } catch { return false; } })();
 /** Near parked cars drawn as LOD0 by tier (createTrafficRenderer { parked: true }). */
@@ -1066,7 +1098,7 @@ function skinned(col: any, half: boolean): any {
   const onSide: any = van.max(step(float(BOX_UV[1] - 0.002), uv.y)).mul(step(float(0.5), lay));
   const t: any = texture(skinAtlas(half, (g) => rollDoor(g, seeded(5))), vec2(mix(uv.x, moved, onSide), uv.y).clamp(0.001, 0.999));
   const inside: any = (step(float(x0), uv.x) as any).mul(step(uv.x, float(x1))).mul(step(float(y0), uv.y)).mul(step(uv.y, float(y1)));
-  return pick(col, mix(col, t.rgb, t.a.mul(step(float(-0.5), vb.x)).mul(mix(float(1), inside, van))), step(float(-0.5), vb.x));
+  return over(col, step(float(-0.5), vb.x), (c) => mix(c, t.rgb, t.a.mul(step(float(-0.5), vb.x)).mul(mix(float(1), inside, van))));
 }
 /** A van's lettering on its own paint: the fleet atlas's slot, in cream on dark paint as gen/decals draws it. */
 function vanLetters(col: any, luma: any, half: boolean): any {
@@ -1075,7 +1107,7 @@ function vanLetters(col: any, luma: any, half: boolean): any {
   const on: any = (step(float(0), u.x) as any).mul(step(u.x, float(1))).mul(step(float(0), u.y)).mul(step(u.y, float(1))).mul(step(float(-0.5), li));
   const t: any = texture(fleetAtlas(half), vec2(u.x.clamp(0.002, 0.998), (float(N - 1).sub(li.max(0)).add(u.y.clamp(0.01, 0.99)) as any).div(N)));
   const cream: any = mix(vec3(0.82, 0.74, 0.51), vec3(0.01, 0.009, 0.006), step(float(0.5), t.g));
-  return pick(col, mix(col, mix(t.rgb, cream, step(luma, float(DARK_PAINT))), t.a.mul(on)), step(float(VAN_U - 0.5), vb.x));
+  return over(col, step(float(VAN_U - 0.5), vb.x), (c) => mix(c, mix(t.rgb, cream, step(luma, float(DARK_PAINT))), t.a.mul(on)));
 }
 
 function fixedLook(m: THREE.MeshStandardNodeMaterial, halfAtlas = false) {
@@ -1089,8 +1121,8 @@ function fixedLook(m: THREE.MeshStandardNodeMaterial, halfAtlas = false) {
   const chrome: any = is(2).add(bars);
   // wood: planks along the car (~0.14 m), each a shade of its own, fine grain streaks along them
   const plank: any = (p.y.mul(7).floor() as any);
-  const shade: any = (mx_noise_float(vec3(plank.mul(3.7), 0, 0)) as any).mul(0.18);
-  const grain: any = (mx_noise_float(vec3(p.z.mul(1.3), p.y.mul(55), p.x.mul(2))) as any).mul(0.5).add(0.5);
+  const shade: any = (grit(vec3(plank.mul(3.7), 0, 0)) as any).mul(0.18);
+  const grain: any = (grit(vec3(p.z.mul(1.3), p.y.mul(55), p.x.mul(2))) as any).mul(0.5).add(0.5);
   const f: any = p.y.mul(7).fract(), seam: any = smoothstep(float(0.0), float(0.07), (f.min(float(1).sub(f)) as any)); // 0 at a plank joint
   const woodTint: any = (float(1.0).add(grain.mul(0.6)).add(shade) as any).mul(mix(float(0.55), float(1), seam));
   // the vertex colour read here (not vertexColors: that multiplies after, and the grille bars must lift a near-black panel)
@@ -1147,7 +1179,7 @@ function fixedLook(m: THREE.MeshStandardNodeMaterial, halfAtlas = false) {
   const ring: any = (smoothstep(float(0.64), float(0.67), tr) as any).mul(smoothstep(float(0.9), float(0.87), tr)).mul(rubber)
     .mul(step(float(0.3), (nrmC().x as any).mul(p.x.sign()))).mul(step(li, float(-1.5)));
   const body: any = pick(roadGrime(mix(base, vec3(0.62, 0.6, 0.56), ring).mul(mix(float(1), lod1Weather(float(0.6)), painted)), painted.add(rubber.mul(0.1))), glassCol, glass);
-  m.colorNode = believable(skinned(pick(body, mix(body, lt.rgb, lt.a.mul(inR)), step(float(0), lu.x).mul(step(lu.x, float(1.01)))), halfAtlas)); // the box truck's load box (paint2) and its doors
+  m.colorNode = believable(skinned(over(body, step(float(0), lu.x).mul(step(lu.x, float(1.01))), (c) => mix(c, lt.rgb, lt.a.mul(inR))), halfAtlas)); // the box truck's load box (paint2) and its doors
   m.roughnessNode = mix(mix(mix(mix(float(0.62), float(0.06), glass), float(0.16), chrome), float(0.5), wood), float(0.34), paint2).add(rubber.mul(0.28));
   // a cab's roof sign lit from inside (the merged mesh carries the instance's sign color; ?vehmerge=0 keeps it unlit)
   if (PACKED) {
@@ -1169,9 +1201,9 @@ function fixedLook(m: THREE.MeshStandardNodeMaterial, halfAtlas = false) {
 function lod1Weather(amount: any): any {
   const p: any = posC(), n: any = nrmC();
   const upright: any = smoothstep(float(0.55), float(0.85), (n.x as any).abs());
-  const streak: any = (smoothstep(float(0.5), float(0.85), mx_noise_float(vec3(p.z.mul(6.5), p.y.mul(0.35), p.x.sign().mul(3.1))) as any) as any)
+  const streak: any = (smoothstep(float(0.5), float(0.85), grit(vec3(p.z.mul(6.5), p.y.mul(0.35), p.x.sign().mul(3.1))) as any) as any)
     .mul(smoothstep(float(0.4), float(1.4), p.y)).mul(upright);
-  const broad: any = (mx_noise_float(p.mul(0.9).add(5.3)) as any).mul(0.15);
+  const broad: any = (dust(p.mul(0.9).add(5.3)) as any).mul(0.15);
   // value breakup that carries at 20-40 m (oversight): the roof catches the sky, the sides run lighter at the top,
   // the sills sit in road grime and arch shadow
   const roof: any = smoothstep(float(0.35), float(0.85), n.y).mul(0.08);
@@ -1201,7 +1233,7 @@ function wearTint(m: THREE.MeshStandardNodeMaterial, halfAtlas = false) {
   /* eslint-disable @typescript-eslint/no-explicit-any */
   const w: any = at('instWear', 'vec3');
   const p: any = posC(), n: any = nrmC();
-  const noise: any = (mx_noise_float(p.mul(3.1)) as any).mul(0.5).add(0.5);
+  const noise: any = (dust(p.mul(3.1)) as any).mul(0.5).add(0.5);
   const low: any = smoothstep(float(0.95), float(0.15), p.y);
   const grime: any = clamp(low.mul(0.7).add(noise.mul(0.3)).sub(0.25), 0, 1).mul(w.x);
   const rocker: any = (smoothstep(float(0.55), float(0.25), p.y) as any).mul(smoothstep(float(0.4), float(0.8), n.x.abs())).mul(smoothstep(float(0.4), float(0.75), w.y.add(noise.sub(0.5).mul(0.6))));
@@ -1230,7 +1262,7 @@ function wearTint(m: THREE.MeshStandardNodeMaterial, halfAtlas = false) {
 function roadGrime(col: any, k: any): any {
   const p: any = posC(), n: any = nrmC();
   const up: any = smoothstep(float(0.85), float(0.12), p.y);
-  const brk: any = (mx_noise_float(vec3(p.z.mul(2.3), p.y.mul(5.0), p.x.sign().mul(1.7))) as any).mul(0.25).add(0.85);
+  const brk: any = (dust(vec3(p.z.mul(2.3), p.y.mul(5.0), p.x.sign().mul(1.7))) as any).mul(0.25).add(0.85);
   const side: any = smoothstep(float(0.2), float(0.7), (n.x as any).abs().add(n.z.abs().mul(0.6)));
   return mix(col, vec3(0.3, 0.27, 0.23), clamp(up.mul(brk).mul(side).mul(0.55).mul(k), 0, 0.6));
 }
