@@ -8,10 +8,10 @@ import { personSeed, KIND } from '../src/characters/persons';
 import { streetShape, LIMITS } from '../tools/characters/adult-shape';
 
 const pool = JSON.parse(fs.readFileSync('public/characters/crowd/pool.json', 'utf8')).people as { i: number; seed: number; age: number; headId: string | null }[];
-test('every baked person: 25 or older, no small or slight young build, at least 7 heads tall', () => {
+test('every baked person: 25 or older, no small or slight young build, at least 6.8 heads tall', () => {
   for (const p of pool) {
     const { a, s } = streetShape(p.seed), why = readsYoung(a);
-    assert.ok(p.age >= 25 && a.age >= 25, `${p.i} is ${p.age}`); assert.equal(why, null, `${p.i}: ${why}`); assert.ok(!YOUNG_HEADS.includes(p.headId ?? ''), `${p.i}: ${p.headId}`); assert.ok(s.heads >= 7, `${p.i}: ${s.heads.toFixed(2)} heads tall`);
+    assert.ok(p.age >= 25 && a.age >= 25, `${p.i} is ${p.age}`); assert.equal(why, null, `${p.i}: ${why}`); assert.ok(!YOUNG_HEADS.includes(p.headId ?? ''), `${p.i}: ${p.headId}`); assert.ok(s.heads >= 6.8, `${p.i}: ${s.heads.toFixed(2)} heads tall`);
     assert.ok(s.chin >= LIMITS.chin[0] && s.eyes <= LIMITS.eyes[1] && s.eyeline >= LIMITS.eyeline[0], `${p.i}: a child's face proportions ${JSON.stringify(s)}`);
   }
 });

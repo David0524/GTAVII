@@ -162,10 +162,12 @@ function patterned(rng: Rng, f: Fabric, opts: [Pattern, number][]) {
 
 // --- what people carry -------------------------------------------------------------------------
 const STREET = new Set(['commuter', 'shopper', 'loiterer', 'gc_commuter']), OLD_HANDS = typeof location !== 'undefined' && location.search.includes('oldhands');
-/** Hands on a sidewalk are rarely empty (docs/refs/crowd.md): six in ten of those who hold nothing get something that goes with their clothes.
+/** How many people hold something, as counted on film and photographs of 1970s Manhattan (docs/refs/crowd.md): about a quarter of the men, nearly two
+ *  thirds of the women, mostly handbags. Some put down what they were given, a few of the others get something that goes with their clothes.
  *  Its own dice, so that everything else about a person stays as it was */
 function streetThings(o: Outfit, seed: number, male: boolean) {
-  if (OLD_HANDS || o.uniform || o.props.length) return; const rng = new Rng(seed ^ 0x3c6ef35f); if (!rng.chance(0.6)) return;
+  if (OLD_HANDS || o.uniform) return; const rng = new Rng(seed ^ 0x3c6ef35f); if (o.props.length && !rng.chance(male ? 0.36 : 0.76)) o.props = [];
+  if (o.props.length || !rng.chance(male ? 0.12 : 0.06)) return;
   const office = !!o.tie || o.outer?.kind === 'suitJacket' || o.outer?.kind === 'sportCoat', work = o.shoes.kind === 'workBoot' || o.top.kind === 'workShirt';
   o.props.push(rng.weighted(office ? [['envelope', 4], ['rolledPaper', 3], ['book', 1], ['lunchBag', 1]] : male ? work ? [['lunchPail', 5], ['lunchBag', 3], ['rolledPaper', 1]] : [['rolledPaper', 3], ['lunchBag', 3], ['paperBag', 3], ['parcel', 2], ['book', 1]] : [['parcel', 2], ['paperBag', 3], ['book', 2], ['envelope', 1], ['lunchBag', 1]]));
 }

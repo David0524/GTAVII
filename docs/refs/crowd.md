@@ -38,6 +38,19 @@ Found but of no use for counting: *Timelaps New York Street* (1976, CC BY-NC-ND,
 
 What else it shows: hardly anyone walks in step or side by side in a row; most are alone, pairs are close (half a metre) and talk; the crossing fills its whole width; hands are rarely empty; nobody swings the arms wide.
 
+## What people carry, on film (25 Dec)
+
+Counted by eye by one reader in still frames: only people whose hands or hips show, nobody twice. Small numbers, one or two unsure in each row.
+
+| film | when and where | men with something | women with something |
+|---|---|---|---|
+| [New York City Scenics](https://archive.org/details/201112_New_York_City_Scenics) (Prelinger; 2:10 to 3:10) | narrow shopping street downtown, daylight, cool; undated, by the clothes about 1970 to 1974 | 4 of about 17 (envelope, papers, a small bag, one unsure) | 8 of 9: handbags, two shopping bags |
+| [New York City 1970s](https://archive.org/details/youtube-BqN_lth7BHg) (clips of the Kinolibrary; 0:44 to 0:53, 4:06 to 4:15) | two streets in summer, daylight | 0 of about 6 | 3 of 6: a book, two bags |
+| Battery Park photograph above | May 1973, end of the working day | 4 or 5 of 13 | at least 15 of 27 |
+| **together** | | **about 1 in 4** | **about 6 in 10** |
+
+One man in the first film smokes; several have their hands in their pockets. **Nobody carries a jacket over the arm**, but the first film is a cool day and the second too short to say. No evening or night count: the films of Times Square at night show signs, not people. For content only; nothing from these films is in the game.
+
 ## Numbers from studies
 
 - Of the people in W. H. Whyte's street films of about 1980 (New York, Boston, Philadelphia) roughly **67% walked alone**; by 2010 they walked 15% faster and lingered half as long. Source: summaries of NBER working paper 33185 by [Yale](https://hixon.yale.edu/story/city-streets-are-shifting-social-hubs-throughways) and [MIT](https://sap.mit.edu/node/437). The paper itself could not be opened from here, so its tables, the definition of a group and the speed in m/s are **not checked**.
