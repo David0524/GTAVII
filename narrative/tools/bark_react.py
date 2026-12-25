@@ -454,7 +454,7 @@ g gruff: Nothing on the board. Sit. Don't sit there.
 i weary: Got nineteen cabs, eleven drivers, and six of the drivers are actors.
 i gruff: He says he's at the airport. I can hear the ballgame and a beer.
 i dry: "Traffic." They all say traffic. I should have it printed.
-w flat: I got a scanner. You're very popular tonight. Garage door's open.
+w flat: I got a scanner. You're very popular. Garage door's open.
 b gruff: Fender or fare? If it's the fender, I'm crying too.
 s suspicious: You from the owner? We're all working. Look. Working.
 d impressed: You ever want a job, I'd have to refuse you.
@@ -477,7 +477,7 @@ i dry: Everyone lights a candle in the brownout. I'd like to think it's faith.
 w calm: These doors have been open since 1887. I've never once asked why someone ran.
 b gentle: I won't ask about the other fellow. Unless you'd like to.
 s wry: You're either marrying, burying, or lost. All welcome.
-d stern: I gave last rites to a mailbox this morning. Was that yours?
+d stern: I gave last rites to a mailbox once. Was that yours?
 [speaker]
 g booming: Come in, brother, sister, whoever! Take a chair! The chairs are union!
 g gruff: Sign the sheet. Motion's on the floor. It's been there since May.

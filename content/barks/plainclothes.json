@@ -6,7 +6,11 @@
     {
       "context": "greet",
       "emotion": "smug",
-      "text": "Evening. Lovely evening."
+      "text": "Evening. Lovely evening.",
+      "hours": [
+        "17:00",
+        "04:30"
+      ]
     },
     {
       "context": "greet",
@@ -21,7 +25,11 @@
     {
       "context": "idle",
       "emotion": "flat",
-      "text": "Lieutenant says the avenue's lively tonight. We'll see."
+      "text": "Lieutenant says the avenue's lively tonight. We'll see.",
+      "hours": [
+        "16:00",
+        "04:30"
+      ]
     },
     {
       "context": "idle",

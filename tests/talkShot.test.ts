@@ -74,3 +74,10 @@ test('he turns round to who called him from afar: the lens goes round to his fac
   for (let t = 0; t < 5; t += 0.1) { if (t > 0.3) yaw = Math.min(Math.PI, yaw + 0.25); const shot = c.update(0.1, 9, 'teddy', '@ahead', (w) => (w === '@ahead' ? ahead({ ...he, yaw }, far) : he), () => null, () => []); if (shot !== last) { cuts++; last = shot; } }
   assert.equal(cuts, 2); assert.ok(c.shot!.eye.z < -0.5, 'where he looks now');
 });
+
+test('she stands right at the chair of the one who speaks: in the picture with her head, or not in it (M23, Tina)', () => {
+  const sit: Talker = { x: 0, y: 0, z: 0, head: 1.1, yaw: 0 };
+  for (const d of [0.5, 0.7, 1, 1.5]) for (const side of [1, -1] as const) { const l: Talker = { x: 0, y: 0, z: d, head: 1.65 }, q = talkShot(open, sit, l, side)!; assert.ok(q, `${d}`);
+    const W = Math.hypot(l.x - q.eye.x, l.z - q.eye.z), S = Math.hypot(q.at.x - q.eye.x, q.at.z - q.eye.z), up = Math.atan2(1.75 - q.eye.y, W) - Math.atan2(q.at.y - q.eye.y, S), off = Math.abs(Math.atan2(Math.sin(Math.atan2(l.x - q.eye.x, l.z - q.eye.z) - Math.atan2(q.at.x - q.eye.x, q.at.z - q.eye.z)), Math.cos(Math.atan2(l.x - q.eye.x, l.z - q.eye.z) - Math.atan2(q.at.x - q.eye.x, q.at.z - q.eye.z))));
+    assert.ok(up < q.fov * Math.PI / 360 + 0.03 || off > 0.6, `${d} m, side ${side}: her head is ${(up * 57.3).toFixed(0)} deg over the middle, ${(off * 57.3).toFixed(0)} aside`); }
+});

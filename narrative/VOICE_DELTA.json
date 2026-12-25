@@ -93,6 +93,34 @@
    "priority": 1
   },
   {
+   "file": "content/dialogue/m02_movers_after.json",
+   "id": "l4",
+   "at": "lines[3]",
+   "emotion": "low",
+   "speaker": "char.teddy_arce",
+   "text": "They walked right in. Everybody on eleven gets a new lock, Mr. Hollis.",
+   "priority": 1,
+   "pace": 0.93
+  },
+  {
+   "file": "content/dialogue/m02_movers_after.json",
+   "id": "l5",
+   "at": "lines[4]",
+   "emotion": "cheerful",
+   "speaker": "char.walter_hollis",
+   "text": "Who's paying for that, shipmate?",
+   "priority": 1
+  },
+  {
+   "file": "content/dialogue/m02_movers_after.json",
+   "id": "l6",
+   "at": "lines[5]",
+   "emotion": "dry",
+   "speaker": "char.teddy_arce",
+   "text": "Krause's Hardware. On credit. I've got till Friday.",
+   "priority": 1
+  },
+  {
    "file": "content/dialogue/m02_notice.json",
    "id": "l4",
    "at": "lines[3]",
@@ -100,6 +128,16 @@
    "speaker": "char.odessa_pruitt",
    "text": "I've paid by the week for eighteen years. What does it mean, in words a person uses?",
    "priority": 1
+  },
+  {
+   "file": "content/dialogue/m03_delroy.json",
+   "id": "l8",
+   "at": "lines[7]",
+   "emotion": "low",
+   "speaker": "char.teddy_arce",
+   "text": "And I owe the hardware store for a floor of locks. By this Friday.",
+   "priority": 1,
+   "pace": 0.93
   },
   {
    "file": "content/dialogue/m03_fare.json",
@@ -138,6 +176,15 @@
    "priority": 1
   },
   {
+   "file": "content/dialogue/m03_payout.json",
+   "id": "l3",
+   "at": "lines[2]",
+   "emotion": "warm",
+   "speaker": "char.teddy_arce",
+   "text": "Thanks, Delroy. That's half my locks.",
+   "priority": 1
+  },
+  {
    "file": "content/dialogue/m04_augie.json",
    "id": "l2",
    "at": "lines[2]",
@@ -165,6 +212,52 @@
    "text": "The Carriers own every truck. Now it's a surcharge. My grandfather paid the czar less.",
    "priority": 1,
    "pace": 0.93
+  },
+  {
+   "file": "content/dialogue/m04_feld.json",
+   "id": "l4b",
+   "at": "lines[4]",
+   "emotion": "decided",
+   "speaker": "char.teddy_arce",
+   "text": "Four hundred pays off my locks. Where are the racks?",
+   "priority": 1
+  },
+  {
+   "file": "content/dialogue/m05_bernard.json",
+   "id": "l0",
+   "at": "lines[0]",
+   "emotion": "dry",
+   "speaker": "char.bernard_ostrow",
+   "text": "Krause's man hung the last lock last night. The whole floor. Four hundred and eighty.",
+   "priority": 1
+  },
+  {
+   "file": "content/dialogue/m05_bernard.json",
+   "id": "l_paid",
+   "at": "lines[2]",
+   "emotion": "dry",
+   "speaker": "char.teddy_arce",
+   "text": "Here. Have him count it. I did, twice.",
+   "priority": 1
+  },
+  {
+   "file": "content/dialogue/m05_bernard.json",
+   "id": "l_owe",
+   "at": "lines[3]",
+   "emotion": "flat",
+   "speaker": "char.teddy_arce",
+   "text": "Tell him tonight. I'm good for it.",
+   "priority": 1
+  },
+  {
+   "file": "content/dialogue/m05_bernard.json",
+   "id": "l3b",
+   "at": "lines[7]",
+   "emotion": "grave",
+   "speaker": "char.bernard_ostrow",
+   "text": "Your locks are good, Mr. Arce. A lock doesn't stop a lawyer. A photograph might.",
+   "priority": 1,
+   "pace": 0.88
   },
   {
    "file": "content/dialogue/m05_close.json",
@@ -228,13 +321,41 @@
   },
   {
    "file": "content/dialogue/m06_after_fight.json",
-   "id": "l3",
+   "id": "l2b",
    "at": "lines[2]",
+   "emotion": "cold",
+   "speaker": "char.delphine_moore",
+   "text": "Fifty off each of us, every week. That's our room, Tina, going into his pocket.",
+   "priority": 1
+  },
+  {
+   "file": "content/dialogue/m06_after_fight.json",
+   "id": "l3",
+   "at": "lines[3]",
    "emotion": "brisk",
    "speaker": "char.delphine_moore",
    "text": "Four-fifty, still here. My whole week, after his fifty. Walk me back, Tina.",
    "priority": 1,
    "pace": 1.08
+  },
+  {
+   "file": "content/dialogue/m06_claudette.json",
+   "id": "l6",
+   "at": "lines[5]",
+   "emotion": "curious",
+   "speaker": "char.claudette_bijou",
+   "text": "And what do you want, Delphine? When it's your turn?",
+   "priority": 1
+  },
+  {
+   "file": "content/dialogue/m06_claudette.json",
+   "id": "l7",
+   "at": "lines[6]",
+   "emotion": "quiet",
+   "speaker": "char.delphine_moore",
+   "text": "A room with our name on the lease. A door that locks from our side.",
+   "priority": 1,
+   "pace": 0.93
   },
   {
    "file": "content/dialogue/m06_payout_table.json",
@@ -288,6 +409,24 @@
    "emotion": "warm",
    "speaker": "char.rita_haines",
    "text": "The club passed a hat. Six hundred, for film. Don't stop at one picture.",
+   "priority": 1
+  },
+  {
+   "file": "content/dialogue/m08_tina.json",
+   "id": "l5",
+   "at": "lines[4]",
+   "emotion": "doubtful",
+   "speaker": "char.tina_mercado",
+   "text": "And then what? Who do you show it to?",
+   "priority": 1
+  },
+  {
+   "file": "content/dialogue/m08_tina.json",
+   "id": "l6",
+   "at": "lines[5]",
+   "emotion": "cold",
+   "speaker": "char.delphine_moore",
+   "text": "Him, first. A man with something to lose keeps his hands in his pockets.",
    "priority": 1
   },
   {
@@ -810,6 +949,16 @@
    "emotion": "inner",
    "speaker": "char.teddy_arce",
    "text": "'Mercy's lunch counter. Twelve-thirty. Come alone. R.C.' I don't know any R.C.",
+   "priority": 4,
+   "pace": 0.93
+  },
+  {
+   "file": "content/dialogue/m12_note.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "inner",
+   "speaker": "char.teddy_arce",
+   "text": "R.C. knows my door. Better I see a face over lunch than hear a knock at night.",
    "priority": 4,
    "pace": 0.93
   },
@@ -5085,6 +5234,343 @@
    "priority": 5
   },
   {
+   "file": "content/dialogue/amb_street_week_dividend.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "indignant",
+   "speaker": "npc.shopper",
+   "text": "Eighty-nine years the electric company paid me my quarter. This spring, nothing.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_street_week_dividend.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "impressed",
+   "speaker": "npc.shopper",
+   "text": "You had it eighty-nine years?",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_street_week_dividend.json",
+   "id": "l3",
+   "at": "lines[2]",
+   "emotion": "dignified",
+   "speaker": "npc.shopper",
+   "text": "My family. Don't be smart. And the bill went up.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_street_week_gold_street.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "confiding",
+   "speaker": "npc.cab_driver",
+   "text": "Quarter past eight, the sun sits down at the end of this street. Right in the middle.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_street_week_gold_street.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "doubtful",
+   "speaker": "npc.shopper",
+   "text": "It goes down every night.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_street_week_gold_street.json",
+   "id": "l3",
+   "at": "lines[2]",
+   "emotion": "patient",
+   "speaker": "npc.cab_driver",
+   "text": "Sure. Most nights it hits a building.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_street_week_grease.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "amused",
+   "speaker": "npc.garment_cutter",
+   "text": "My sister's been to Grease four times.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_street_week_grease.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "puzzled",
+   "speaker": "npc.garment_cutter",
+   "text": "Does it change?",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_street_week_grease.json",
+   "id": "l3",
+   "at": "lines[2]",
+   "emotion": "fond",
+   "speaker": "npc.garment_cutter",
+   "text": "No. She does. She comes home singing.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_street_week_half_fare.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "pleased",
+   "speaker": "npc.subway_rider",
+   "text": "Sundays they let you ride for half. I go to Coney Island and look at it.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_street_week_half_fare.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "curious",
+   "speaker": "npc.subway_rider",
+   "text": "You don't swim?",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_street_week_half_fare.json",
+   "id": "l3",
+   "at": "lines[2]",
+   "emotion": "content",
+   "speaker": "npc.subway_rider",
+   "text": "For half? I look.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_street_week_hearings.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "absorbed",
+   "speaker": "npc.evening_commuter",
+   "text": "Thirty-eight of them, one after another. Every one brought a speech.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_street_week_hearings.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "wry",
+   "speaker": "npc.evening_commuter",
+   "text": "It's my family at Thanksgiving. Who's the one in trouble?",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_street_week_hearings.json",
+   "id": "l3",
+   "at": "lines[2]",
+   "emotion": "flat",
+   "speaker": "npc.evening_commuter",
+   "text": "He's not there. He's never there.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_street_week_misbegotten.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "informed",
+   "speaker": "npc.evening_commuter",
+   "text": "A Moon for the Misbegotten shuts Saturday. Just for the summer. They need the rest.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_street_week_misbegotten.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "sympathetic",
+   "speaker": "npc.evening_commuter",
+   "text": "I saw it. I needed the rest.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_street_week_muggers.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "worked up",
+   "speaker": "npc.deuce_crowd",
+   "text": "So this fella walks around the park at night and shoots muggers.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_street_week_muggers.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "dry",
+   "speaker": "npc.deuce_crowd",
+   "text": "In the picture, or on the way here?",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_street_week_muggers.json",
+   "id": "l3",
+   "at": "lines[2]",
+   "emotion": "thoughtful",
+   "speaker": "npc.deuce_crowd",
+   "text": "My cousin says they clapped at his. At mine, somebody ate.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_street_week_new_man.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "matter-of-fact",
+   "speaker": "npc.shopper",
+   "text": "We got a new President at noon. I was buying stockings.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_street_week_new_man.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "curious",
+   "speaker": "npc.shopper",
+   "text": "How does he seem?",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_street_week_new_man.json",
+   "id": "l3",
+   "at": "lines[2]",
+   "emotion": "considering",
+   "speaker": "npc.shopper",
+   "text": "Tired. But they start that way now.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_street_week_pippin.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "proud",
+   "speaker": "npc.shopper",
+   "text": "Two for Pippin. Last row of the balcony.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_street_week_pippin.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "doubtful",
+   "speaker": "npc.shopper",
+   "text": "Can you see anything?",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_street_week_pippin.json",
+   "id": "l3",
+   "at": "lines[2]",
+   "emotion": "loyal",
+   "speaker": "npc.shopper",
+   "text": "Hats, mostly. Very good hats.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_street_week_raisin.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "eager",
+   "speaker": "npc.office_lunch_crowd",
+   "text": "I've got two for Raisin. They gave it the prize for best musical.",
+   "priority": 5,
+   "pace": 1.08
+  },
+  {
+   "file": "content/dialogue/amb_street_week_raisin.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "warm",
+   "speaker": "npc.office_lunch_crowd",
+   "text": "Bring a handkerchief. I called my mother from the lobby.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_street_week_same_bag.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "grim",
+   "speaker": "npc.hk_market",
+   "text": "Same bag. Same store. Same tomatoes. Two dollars more than Easter.",
+   "priority": 5,
+   "pace": 0.88
+  },
+  {
+   "file": "content/dialogue/amb_street_week_same_bag.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "practical",
+   "speaker": "npc.hk_market",
+   "text": "Buy less.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_street_week_same_bag.json",
+   "id": "l3",
+   "at": "lines[2]",
+   "emotion": "grim",
+   "speaker": "npc.hk_market",
+   "text": "I did. That's with less.",
+   "priority": 5,
+   "pace": 0.88
+  },
+  {
+   "file": "content/dialogue/amb_street_week_ten_days.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "announcing",
+   "speaker": "npc.stoop_wife",
+   "text": "That's ten days over ninety this month.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_street_week_ten_days.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "weary",
+   "speaker": "npc.stoop_husband",
+   "text": "You counted?",
+   "priority": 5,
+   "pace": 0.93
+  },
+  {
+   "file": "content/dialogue/amb_street_week_ten_days.json",
+   "id": "l3",
+   "at": "lines[2]",
+   "emotion": "flat",
+   "speaker": "npc.stoop_wife",
+   "text": "I ironed.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_street_week_the_vote.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "reading",
+   "speaker": "npc.lunch_counter_regular",
+   "text": "Twenty-seven to eleven.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_street_week_the_vote.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "hopeful",
+   "speaker": "npc.lunch_counter_regular",
+   "text": "The Mets?",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_street_week_the_vote.json",
+   "id": "l3",
+   "at": "lines[2]",
+   "emotion": "dry",
+   "speaker": "npc.lunch_counter_regular",
+   "text": "The President.",
+   "priority": 5
+  },
+  {
    "file": "content/dialogue/enc_high_line_1.json",
    "id": "l2",
    "at": "lines[1]",
@@ -8313,6 +8799,24 @@
    "speaker": "char.delphine_moore",
    "text": "That's not one of mine, collector. Pay the man and walk me out.",
    "priority": 5
+  },
+  {
+   "file": "content/barks/shops.json",
+   "id": "lines[131]",
+   "context": "dispatcher.wanted",
+   "emotion": "flat",
+   "speaker": "npc.occupant.dispatcher",
+   "text": "I got a scanner. You're very popular. Garage door's open.",
+   "priority": 6
+  },
+  {
+   "file": "content/barks/shops.json",
+   "id": "lines[152]",
+   "context": "priest.bad_driving",
+   "emotion": "stern",
+   "speaker": "npc.occupant.priest",
+   "text": "I gave last rites to a mailbox once. Was that yours?",
+   "priority": 6
   },
   {
    "file": "content/barks/beat_cop.json",
@@ -12630,6 +13134,118 @@
    "priority": 7
   },
   {
+   "file": "content/barks/indoor_fear.json",
+   "id": "lines[36]",
+   "context": "ward.gun",
+   "emotion": "low",
+   "speaker": "staff",
+   "text": "Lights off. Curtains shut. Nobody on this floor makes a sound.",
+   "priority": 7,
+   "pace": 0.93
+  },
+  {
+   "file": "content/barks/indoor_fear.json",
+   "id": "lines[37]",
+   "context": "ward.gun",
+   "emotion": "whispered",
+   "speaker": "guest",
+   "text": "I came in with a toe. One toe.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/indoor_fear.json",
+   "id": "lines[38]",
+   "context": "ward.fight",
+   "emotion": "furious",
+   "speaker": "staff",
+   "text": "This is a hospital! You want a bed? I'll get you a bed!",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/indoor_fear.json",
+   "id": "lines[39]",
+   "context": "ward.fight",
+   "emotion": "alarmed",
+   "speaker": "guest",
+   "text": "Mind the drip! That's attached to me!",
+   "priority": 7,
+   "pace": 1.08
+  },
+  {
+   "file": "content/barks/indoor_fear.json",
+   "id": "lines[40]",
+   "context": "ward.after",
+   "emotion": "steady",
+   "speaker": "staff",
+   "text": "Everybody breathe. Slower. That's an order, not a suggestion.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/indoor_fear.json",
+   "id": "lines[41]",
+   "context": "ward.after",
+   "emotion": "shaken",
+   "speaker": "guest",
+   "text": "My pulse is what? No. Take it again tomorrow.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/indoor_fear.json",
+   "id": "lines[42]",
+   "context": "station.gun",
+   "emotion": "loud",
+   "speaker": "staff",
+   "text": "In here? You pulled that in here? Everybody down!",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/indoor_fear.json",
+   "id": "lines[43]",
+   "context": "station.gun",
+   "emotion": "frightened",
+   "speaker": "guest",
+   "text": "I only came to report a bicycle.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/indoor_fear.json",
+   "id": "lines[44]",
+   "context": "station.fight",
+   "emotion": "dry",
+   "speaker": "staff",
+   "text": "There's thirty cops in this building. Go ahead. Finish.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/indoor_fear.json",
+   "id": "lines[45]",
+   "context": "station.fight",
+   "emotion": "nervous",
+   "speaker": "guest",
+   "text": "I'll come back. The bicycle can wait.",
+   "priority": 7,
+   "pace": 1.08
+  },
+  {
+   "file": "content/barks/indoor_fear.json",
+   "id": "lines[46]",
+   "context": "station.after",
+   "emotion": "tired",
+   "speaker": "staff",
+   "text": "Wonderful. Now I've got to type all that up.",
+   "priority": 7,
+   "pace": 0.93
+  },
+  {
+   "file": "content/barks/indoor_fear.json",
+   "id": "lines[47]",
+   "context": "station.after",
+   "emotion": "shaken",
+   "speaker": "guest",
+   "text": "Where do I sign? I'd like to sign it and go home.",
+   "priority": 7
+  },
+  {
    "file": "content/barks/neighbor.json",
    "id": "lines[54]",
    "context": "fear",
@@ -12988,6 +13604,15 @@
    "emotion": "friendly",
    "speaker": "npc.office",
    "text": "My desk faces the Empire State. My chair faces the wall.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/office.json",
+   "id": "lines[66]",
+   "context": "forgiven",
+   "emotion": "softening",
+   "speaker": "npc.office",
+   "text": "I suppose everyone's entitled to one bad day. Good day.",
    "priority": 7
   },
   {
@@ -14598,6 +15223,24 @@
    "priority": 7
   },
   {
+   "file": "content/barks/passerby.json",
+   "id": "lines[71]",
+   "context": "greet",
+   "emotion": "neutral",
+   "speaker": "npc.passerby",
+   "text": "How are you.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/passerby.json",
+   "id": "lines[72]",
+   "context": "greet",
+   "emotion": "friendly",
+   "speaker": "npc.passerby",
+   "text": "Hello, hello.",
+   "priority": 7
+  },
+  {
    "file": "content/barks/plainclothes.json",
    "id": "lines[61]",
    "context": "fear",
@@ -15282,6 +15925,367 @@
    "emotion": "worried",
    "speaker": "npc.shopper",
    "text": "Give some air! Everybody back! Back to Housewares!",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/shot_street.json",
+   "id": "lines[0]",
+   "context": "run",
+   "emotion": "screaming",
+   "speaker": "npc.shot_street",
+   "text": "Go! Go! Go!",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/shot_street.json",
+   "id": "lines[1]",
+   "context": "run",
+   "emotion": "panting",
+   "speaker": "npc.shot_street",
+   "text": "I don't know where I'm running! Keep running!",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/shot_street.json",
+   "id": "lines[2]",
+   "context": "run",
+   "emotion": "shouting",
+   "speaker": "npc.shot_street",
+   "text": "Leave the shoe! Leave it!",
+   "priority": 7,
+   "pace": 1.08
+  },
+  {
+   "file": "content/barks/shot_street.json",
+   "id": "lines[3]",
+   "context": "run",
+   "emotion": "panicked",
+   "speaker": "npc.shot_street",
+   "text": "Not that way! That's where it came from!",
+   "priority": 7,
+   "pace": 1.15
+  },
+  {
+   "file": "content/barks/shot_street.json",
+   "id": "lines[4]",
+   "context": "run",
+   "emotion": "shouting",
+   "speaker": "npc.shot_street",
+   "text": "Move! Move, I've got a bad knee and I'm passing you!",
+   "priority": 7,
+   "pace": 1.08
+  },
+  {
+   "file": "content/barks/shot_street.json",
+   "id": "lines[5]",
+   "context": "run",
+   "emotion": "panting",
+   "speaker": "npc.shot_street",
+   "text": "I quit smoking for this?",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/shot_street.json",
+   "id": "lines[6]",
+   "context": "run",
+   "emotion": "crying out",
+   "speaker": "npc.shot_street",
+   "text": "Frank! Frank! Where's Frank?",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/shot_street.json",
+   "id": "lines[7]",
+   "context": "run",
+   "emotion": "shouting",
+   "speaker": "npc.shot_street",
+   "text": "Off the street! Everybody off the street!",
+   "priority": 7,
+   "pace": 1.08
+  },
+  {
+   "file": "content/barks/shot_street.json",
+   "id": "lines[8]",
+   "context": "hide",
+   "emotion": "whispered",
+   "speaker": "npc.shot_street",
+   "text": "Stay down. Stay down. Is it still down here?",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/shot_street.json",
+   "id": "lines[9]",
+   "context": "hide",
+   "emotion": "whispered",
+   "speaker": "npc.shot_street",
+   "text": "If I can't see them, they can't see me. Right? Right?",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/shot_street.json",
+   "id": "lines[10]",
+   "context": "hide",
+   "emotion": "muttered",
+   "speaker": "npc.shot_street",
+   "text": "It's a mailbox. It's federal. They can't shoot a mailbox.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/shot_street.json",
+   "id": "lines[11]",
+   "context": "hide",
+   "emotion": "shaking",
+   "speaker": "npc.shot_street",
+   "text": "I'm a parked car. I'm a parked car.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/shot_street.json",
+   "id": "lines[12]",
+   "context": "hide",
+   "emotion": "whispered",
+   "speaker": "npc.shot_street",
+   "text": "Is there room behind there? Make room.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/shot_street.json",
+   "id": "lines[13]",
+   "context": "hide",
+   "emotion": "hissed",
+   "speaker": "npc.shot_street",
+   "text": "Whose elbow is that?",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/shot_street.json",
+   "id": "lines[14]",
+   "context": "hide",
+   "emotion": "praying",
+   "speaker": "npc.shot_street",
+   "text": "Saint Anthony, I'm not lost, I just don't want to be found.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/shot_street.json",
+   "id": "lines[15]",
+   "context": "hide",
+   "emotion": "whispered",
+   "speaker": "npc.shot_street",
+   "text": "Count to a hundred. Slow. Slower than that.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/shot_street.json",
+   "id": "lines[16]",
+   "context": "hide",
+   "emotion": "faint",
+   "speaker": "npc.shot_street",
+   "text": "I still have my coffee. How do I still have my coffee?",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/shot_street.json",
+   "id": "lines[17]",
+   "context": "return",
+   "emotion": "cautious",
+   "speaker": "npc.shot_street",
+   "text": "Is it over? You go look. No, you.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/shot_street.json",
+   "id": "lines[18]",
+   "context": "return",
+   "emotion": "shaky",
+   "speaker": "npc.shot_street",
+   "text": "Everybody all right? You all right? I'm not all right.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/shot_street.json",
+   "id": "lines[19]",
+   "context": "return",
+   "emotion": "curious",
+   "speaker": "npc.shot_street",
+   "text": "What happened? I heard a bang. Was it a bang?",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/shot_street.json",
+   "id": "lines[20]",
+   "context": "return",
+   "emotion": "craning",
+   "speaker": "npc.shot_street",
+   "text": "I can't see anything. Can you see anything? Move your hat.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/shot_street.json",
+   "id": "lines[21]",
+   "context": "return",
+   "emotion": "flat",
+   "speaker": "npc.shot_street",
+   "text": "Somebody's kneeling on my newspaper.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/shot_street.json",
+   "id": "lines[22]",
+   "context": "return",
+   "emotion": "important",
+   "speaker": "npc.shot_street",
+   "text": "I saw the whole thing. From under a car, but the whole thing.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/shot_street.json",
+   "id": "lines[23]",
+   "context": "return",
+   "emotion": "quiet",
+   "speaker": "npc.shot_street",
+   "text": "Look at that. The hot dog man never even left.",
+   "priority": 7,
+   "pace": 0.93
+  },
+  {
+   "file": "content/barks/shot_street.json",
+   "id": "lines[24]",
+   "context": "return",
+   "emotion": "brisk",
+   "speaker": "npc.shot_street",
+   "text": "All right. All right. I've got a train.",
+   "priority": 7,
+   "pace": 1.08
+  },
+  {
+   "file": "content/barks/shot_street.json",
+   "id": "lines[25]",
+   "context": "return",
+   "emotion": "shaken",
+   "speaker": "npc.shot_street",
+   "text": "I was standing there. Right there. I'd just moved.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/shot_street.json",
+   "id": "lines[26]",
+   "context": "return",
+   "emotion": "tired",
+   "speaker": "npc.shot_street",
+   "text": "Somebody ought to sweep up that glass.",
+   "priority": 7,
+   "pace": 0.93
+  },
+  {
+   "file": "content/barks/shot_street.json",
+   "id": "lines[27]",
+   "context": "phone.ask",
+   "emotion": "breathless",
+   "speaker": "npc.shot_street",
+   "text": "Police! Give me the police! Yes, I'll hold. No, I won't hold!",
+   "priority": 7,
+   "pace": 1.08
+  },
+  {
+   "file": "content/barks/shot_street.json",
+   "id": "lines[28]",
+   "context": "phone.ask",
+   "emotion": "shaking",
+   "speaker": "npc.shot_street",
+   "text": "Hello? Somebody's shooting. No, not at me. Not yet.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/shot_street.json",
+   "id": "lines[29]",
+   "context": "phone.ask",
+   "emotion": "whispered",
+   "speaker": "npc.shot_street",
+   "text": "I can't talk louder. That's the whole reason I'm calling.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/shot_street.json",
+   "id": "lines[30]",
+   "context": "phone.what",
+   "emotion": "breathless",
+   "speaker": "npc.shot_street",
+   "text": "A gun. How big? I didn't measure it! Big!",
+   "priority": 7,
+   "pace": 1.08
+  },
+  {
+   "file": "content/barks/shot_street.json",
+   "id": "lines[31]",
+   "context": "phone.what",
+   "emotion": "trembling",
+   "speaker": "npc.shot_street",
+   "text": "Two shots. Or one, and the building said it again.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/shot_street.json",
+   "id": "lines[32]",
+   "context": "phone.what",
+   "emotion": "urgent",
+   "speaker": "npc.shot_street",
+   "text": "People are lying down. I don't know which ones mean it.",
+   "priority": 7,
+   "pace": 1.08
+  },
+  {
+   "file": "content/barks/shot_street.json",
+   "id": "lines[33]",
+   "context": "phone.who",
+   "emotion": "flustered",
+   "speaker": "npc.shot_street",
+   "text": "Clothes? Yes! Clothes! I was looking at the gun!",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/shot_street.json",
+   "id": "lines[34]",
+   "context": "phone.who",
+   "emotion": "precise",
+   "speaker": "npc.shot_street",
+   "text": "Medium. Medium everything. I'm sorry. I'd know the shoes.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/shot_street.json",
+   "id": "lines[35]",
+   "context": "phone.who",
+   "emotion": "frightened",
+   "speaker": "npc.shot_street",
+   "text": "No, I'm not going back to look!",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/shot_street.json",
+   "id": "lines[36]",
+   "context": "phone.end",
+   "emotion": "firm",
+   "speaker": "npc.shot_street",
+   "text": "My name? I'm a person on a corner. Goodbye.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/shot_street.json",
+   "id": "lines[37]",
+   "context": "phone.end",
+   "emotion": "shaken",
+   "speaker": "npc.shot_street",
+   "text": "Tell them to hurry. And tell them which one's me. I'm the one waving.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/shot_street.json",
+   "id": "lines[38]",
+   "context": "phone.end",
+   "emotion": "annoyed",
+   "speaker": "npc.shot_street",
+   "text": "What do you mean, which borough?",
    "priority": 7
   },
   {
@@ -16412,6 +17416,12 @@
    "text": "Did you see the Empire State lit up last night? Beautiful."
   },
   {
+   "file": "content/barks/office.json",
+   "id": "lines[66]",
+   "speaker": "npc.office",
+   "text": "I suppose everyone's entitled to one bad day. Good morning."
+  },
+  {
    "file": "content/barks/park.json",
    "id": "lines[12]",
    "speaker": "npc.park",
@@ -16440,6 +17450,18 @@
    "id": "lines[43]",
    "speaker": "npc.police_radio",
    "text": "Central, all cars: four-to-midnight tour coming on. Look alive."
+  },
+  {
+   "file": "content/barks/shops.json",
+   "id": "lines[131]",
+   "speaker": "npc.occupant.dispatcher",
+   "text": "I got a scanner. You're very popular tonight. Garage door's open."
+  },
+  {
+   "file": "content/barks/shops.json",
+   "id": "lines[152]",
+   "speaker": "npc.occupant.priest",
+   "text": "I gave last rites to a mailbox this morning. Was that yours?"
   },
   {
    "file": "content/barks/sro.json",
@@ -16560,6 +17582,12 @@
    "id": "l4",
    "speaker": "char.odessa_pruitt",
    "text": "What does it mean, Mr. Ostrow? In words a person uses."
+  },
+  {
+   "file": "content/dialogue/m03_payout.json",
+   "id": "l3",
+   "speaker": "char.teddy_arce",
+   "text": "Thanks, Delroy."
   },
   {
    "file": "content/dialogue/m04_augie.json",

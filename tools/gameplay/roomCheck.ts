@@ -34,9 +34,12 @@ let n = 0, bad = 0; const seen = new Set<string>(), list = (d: string) => fs.rea
 for (const m of [...(what !== 'side' ? list('missions') : []), ...(what !== 'main' ? list('side') : [])].sort((a, b) => (a.number ?? 99) - (b.number ?? 99))) {
   let inn: string | null = m.start?.marker?.startsWith('interior.') ? m.start.marker : m.start?.at?.startsWith?.('interior.') ? m.start.at : null;
   for (const o of m.objectives) {
-    const st = staging.get(`${m.id}#${o.id}`), own = o.marker ?? o.at ?? o.to, scene = ['dialogue', 'combat', 'wait', 'photo'].includes(o.type); if (o.type === 'enter_interior') inn = own; else if (!scene) inn = own?.startsWith?.('interior.') ? own : null;
+    const st = staging.get(`${m.id}#${o.id}`), own = o.marker ?? o.at ?? o.to ?? (o.type === 'enter_interior' ? undefined : o.place), scene = ['dialogue', 'combat', 'wait', 'photo'].includes(o.type); if (o.type === 'enter_interior') inn = own; else if (!scene) inn = own?.startsWith?.('interior.') ? own : null;
     const id = own ?? st?.place ?? (scene ? inn : null); if (scene && id && !id.startsWith('interior.')) inn = null; if (!id?.startsWith('interior.')) continue; n++; seen.add(id);
-    const r = room(id, st?.mode === 'voice' ? [] : st?.people ?? [], o.type === 'dialogue'); if (r.faults.length) { bad++; console.log(`${m.number ? `M${m.number}` : m.id.replace('mission.', '')} ${o.id} ${o.type}  ${id.slice(9)}: ${r.faults.join('; ')}  [${r.text}]`); }
+    const r = room(id, st?.mode === 'voice' ? [] : st?.people ?? [], o.type === 'dialogue');
+    // the very room a step names has to be a cell of that place (M23 o7 named Herald Square's platform for Penn's, and its fight never began)
+    if (o.room) { const parent = HERO_CHILDREN[id] ?? id, B = build(parent); if (B && !B.cells.some((c) => c.name === o.room || c.unit === o.room)) r.faults.push(`names a room '${o.room}' that is not there`); }
+    if (r.faults.length) { bad++; console.log(`${m.number ? `M${m.number}` : m.id.replace('mission.', '')} ${o.id} ${o.type}  ${id.slice(9)}: ${r.faults.join('; ')}  [${r.text}]`); }
   }
 }
 console.log(`${n} indoor steps in ${seen.size} rooms: ${n - bad} have the room they need, ${bad} do not`); process.exitCode = bad ? 1 : 0;

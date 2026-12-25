@@ -220,7 +220,9 @@ export function createCastStage(d0: CastStageDeps) {
     // somebody of them is here since the scene before: the others come to him (Wurtz stood at the corner of 6th Avenue, to be photographed with Ricky at his bench)
     // (nor only one of these: Brannock is photographed at Earl's stand, and Earl belongs to the scene before)
     const stays = (s.actors.find((a) => a.ch && a.at && !a.at.car) ?? [...actors].find((a) => a.ch && a.at && !a.at.car && !a.scene.room && !s.actors.includes(a) && Math.hypot(a.scene.at.x - s.at.x, a.scene.at.z - s.at.z) < 5))?.at;
-    const on = (x: number, z: number): V3 | null => { const road = d.road(x, z), y = d.ground(x, z, road + 40); return y !== null && y - road >= KERB[0] && y - road <= KERB[1] ? { x, y, z } : null; };
+    /** room for his shoulders: not in the thickness of a front (M18: Brannock 'at the dock' was a hand coming out of the bricks) */
+    const elbow = (q: V3) => [0, 1, 2, 3, 4, 5, 6, 7].every((k) => d.clear(q, { x: q.x + Math.sin(k * Math.PI / 4) * 0.45, y: q.y, z: q.z + Math.cos(k * Math.PI / 4) * 0.45 }));
+    const on = (x: number, z: number): V3 | null => { const road = d.road(x, z), y = d.ground(x, z, road + 40); return y !== null && y - road >= KERB[0] && y - road <= KERB[1] && elbow({ x, y, z }) ? { x, y, z } : null; };
     // 'at his stand', 'under the streetlight': in the light of the nearest lamp, a step off its post (Earl Poole was a voice out of the dark behind a mailbox)
     // (the light hangs over the roadway: the nearest free sidewalk to it. A post in the middle of the crossing, as at 42nd & 7th, has none: the next lamp)
     const lit = !atBench && s.actors.some((a) => LIT.test(a.person.spot ?? '')) ? lampsNear(d.lamps?.() ?? [], s.at).map((post) => [1, 1.6, 2.3, 3, 3.8].map((r) => Array.from({ length: 16 }, (_, k) => on(post.x + Math.sin(k * Math.PI / 8) * r, post.z + Math.cos(k * Math.PI / 8) * r)).find((q): q is V3 => !!q && !d.street?.taken(q))).find((q) => q)).find((q) => q) : null;

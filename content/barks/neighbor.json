@@ -76,7 +76,11 @@
     {
       "context": "greet",
       "emotion": "wry",
-      "text": "Dominoes tonight. Bring a dollar. Bring two, you'll need it."
+      "text": "Dominoes tonight. Bring a dollar. Bring two, you'll need it.",
+      "hours": [
+        "09:00",
+        "04:30"
+      ]
     },
     {
       "context": "greet",
@@ -364,7 +368,11 @@
     {
       "context": "collision_night",
       "emotion": "annoyed",
-      "text": "Two in the morning, and it's Grand Central in here."
+      "text": "Two in the morning, and it's Grand Central in here.",
+      "hours": [
+        "01:00",
+        "04:00"
+      ]
     },
     {
       "context": "collision_night",

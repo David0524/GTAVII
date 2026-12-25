@@ -32,8 +32,8 @@ SET = {
  ("ring_grate", "o3"): {"text": "Fish out the ring, E 33rd & Madison", "at": "E 33rd St & Madison Ave", "place": None},
  ("ring_grate", "o4"): {"place": "E 33rd St & Madison Ave"},
  ("rizo_147", "o2"): {"text": "Penn Station's platform, 33rd & Eighth"},
- ("runaway_cab", "o2"): {"text": "Drive it to the garage, 33rd & Ninth"},
- ("runaway_cab", "o1"): {"place": "W 31st St & 9th Ave"},
+ ("runaway_cab", "o2"): {"text": "Drive it to the garage on W 35th St"},
+ ("runaway_cab", "o1"): {"place": "W 35th St & 8th Ave"},
  ("runaway_rack", "o2"): {"text": "Catch the loose rack before Ninth"},
  ("served", "o3"): {"text": "Hand Lasko the envelope, 28th & Madison"},
  ("side_of_beef", "o2"): {"text": "Side of beef to the cooler, 42nd & Ninth", "to": "W 42nd St & 9th Ave"},
@@ -56,7 +56,7 @@ ADD = {  # a last word for the jobs that stopped without one (24 Dec)
  "wrong_bag": [_T("o5", "Give the bowler his shirts", "dlg.enc_wrong_bag_3", "W 22nd St & 9th Ave")],
  "buyers_banquet": [_T("o6", "Talk to Eleni in the ballroom", "dlg.side_buyers_banquet_4", "interior.pennsylvania_ballroom")],
  "projectionist": [{**_T("o7", "Talk to Lou in the Velvet Moon", "dlg.side_projectionist_2", "interior.velvet_moon_auditorium"), "when": {"flag": "flag.harold_on_screen"}}]}
-START = {"runaway_cab": "W 31st St & 9th Ave"}
+START = {"runaway_cab": "W 35th St & 8th Ave"}
 
 def main():
     check = "--check" in sys.argv; n = 0; err = []

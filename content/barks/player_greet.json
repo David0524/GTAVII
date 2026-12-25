@@ -7,7 +7,11 @@
       "context": "warm",
       "lead": "teddy",
       "emotion": "easy",
-      "text": "Evening. Keep your nose clean."
+      "text": "Evening. Keep your nose clean.",
+      "hours": [
+        "17:00",
+        "04:30"
+      ]
     },
     {
       "context": "warm",
@@ -19,13 +23,21 @@
       "context": "warm",
       "lead": "teddy",
       "emotion": "easy",
-      "text": "Good to see you. Stay off the avenue tonight."
+      "text": "Good to see you. Stay off the avenue tonight.",
+      "hours": [
+        "09:00",
+        "04:30"
+      ]
     },
     {
       "context": "plain",
       "lead": "teddy",
       "emotion": "flat",
-      "text": "Evening."
+      "text": "Evening.",
+      "hours": [
+        "17:00",
+        "04:30"
+      ]
     },
     {
       "context": "plain",
@@ -61,7 +73,11 @@
       "context": "plain",
       "lead": "delphine",
       "emotion": "cool",
-      "text": "Evening."
+      "text": "Evening.",
+      "hours": [
+        "17:00",
+        "04:30"
+      ]
     },
     {
       "context": "plain",
@@ -97,7 +113,11 @@
       "context": "plain",
       "lead": "nick",
       "emotion": "polite",
-      "text": "Good afternoon."
+      "text": "Good afternoon.",
+      "hours": [
+        "12:00",
+        "17:30"
+      ]
     },
     {
       "context": "plain",

@@ -41,7 +41,11 @@
     {
       "context": "wake",
       "emotion": "proud",
-      "text": "(Nick) Morning. Somewhere a bank is thinking about me. Let it think."
+      "text": "(Nick) Morning. Somewhere a bank is thinking about me. Let it think.",
+      "hours": [
+        "04:30",
+        "12:00"
+      ]
     },
     {
       "context": "wake",

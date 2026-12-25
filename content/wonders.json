@@ -549,12 +549,12 @@
   {
    "id": "wonder.gold_street",
    "n": 29,
-   "where": "every numbered street, seen looking west",
-   "hours": "20:05-20:26",
+   "where": "34th Street from Park Avenue to west of Seventh, in the roadway, looking west",
+   "hours": "20:15-20:22",
    "weather": "clear",
    "dates": [
     "1974-07-11",
-    "1974-07-15"
+    "1974-07-14"
    ],
    "people": [
     "passersby"

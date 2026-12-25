@@ -52,6 +52,8 @@ export interface MissionGlueDeps {
   /** rendered clip length (audio voiceDuration), caps the wait on a voice that never settles */
   voiceDuration?: (speakerId: string, text: string) => number | undefined;
   /** each line as it ends: by its voice, its reading time, the cap (a held voice) or a voice error */
+  /** the speaker's small habit before a lie; false: no such move, or nobody to see it on */
+  tell?: (who: string) => boolean;
   lineSettled?: (e: { script: string; line: string; how: LineEnd; readingSecs: number; clipSecs?: number }) => void;
   gameplay: () => {
     missionBegin(id: string): void; missionLines(): { label: string; value: string }[];
@@ -118,6 +120,7 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
     player: d.player, clock: d.clock, setClock: d.setClock, state: d.state,
     loadDialogue: async (id) => { const k = `/content/dialogue/${id.replace(/^dlg\./, '')}.json`; return dialogueFiles[k] ? await dialogueFiles[k]() : null; },
     say: async (line, script) => {
+      if (line.tell && line.speaker && d.tell?.(line.speaker)) await new Promise((r) => setTimeout(r, 1100)); // (the hand is at the ring after 0.8 s: seen first, then the lie)
       const secs = readingTime(line.text ?? '');
       d.ui.emit('subtitle', { speaker: line.speaker ? speakerName(line.speaker) : '', text: line.text ?? '', channel: 'scene', seconds: secs });
       let voiced: Promise<unknown> | undefined;

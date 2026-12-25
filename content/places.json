@@ -154,6 +154,32 @@
       }
     },
     {
+      "id": "loc.cab_garage",
+      "name": "Two Shift Taxi, fleet garage",
+      "at": "W 35th St",
+      "between": [
+        "8th Ave",
+        "9th Ave"
+      ],
+      "side": "north",
+      "world": [
+        -980,
+        -1001
+      ],
+      "invented": true,
+      "kind": "garage",
+      "discovery": {
+        "via": [
+          "sight"
+        ],
+        "sightM": 35,
+        "shady": false,
+        "hiddenUntilIntroduced": false,
+        "notify": "silent",
+        "note": "Invented tenant in the one-story brick garage at 325 W 35th St, seen in the city's 1980s photo; whether it stood in 1974 isn't proven."
+      }
+    },
+    {
       "id": "loc.varelas_loft",
       "name": "Varelas & Co. loft and cold-storage vaults",
       "at": "W 30th St",

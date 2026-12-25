@@ -1,0 +1,813 @@
+{
+ "_note": "Built by narrative/tools/build_wall_stacks.py; edit there. Old painted wall signs, one entry for each real wall, `stack` from the top down, each sign as its lines. All firms invented; address, stacking and trades after building research 2 (STREET_1974.md). Look: pale lettering on bare or dark brick, faded; the research rarely gives a color or the exact wall.",
+ "walls": [
+  {
+   "address": "36 W 26th St",
+   "wall": "",
+   "stack": [
+    [
+     "HALFPENCE & TUPPENCE",
+     "BUTTONS · BUCKLES",
+     "AND NOVELTIES"
+    ]
+   ]
+  },
+  {
+   "address": "38 W 26th St",
+   "wall": "",
+   "stack": [
+    [
+     "KAMINFEGER, WEISS & STICH",
+     "COSTUMES & DRESSES"
+    ],
+    [
+     "PERLMUTTER-ZWEIG & HUBERTUS",
+     "WAISTS & DRESSES"
+    ],
+    [
+     "SILBERFADEN & NAHT",
+     "SUITS & COATS"
+    ],
+    [
+     "O. HERRINGBONE & SON",
+     "COATS & SUITS",
+     "IMMEDIATE DELIVERY"
+    ],
+    [
+     "SONNTAGSKLEID BROS.",
+     "MFRS. OF LADIES' DRESSES"
+    ]
+   ]
+  },
+  {
+   "address": "109 W 26th St",
+   "wall": "",
+   "stack": [
+    [
+     "WALDORFIAN DRESS CO."
+    ],
+    [
+     "FRIEDSAM & RAPUNSKY",
+     "COATS · CLOTH & PILE"
+    ],
+    [
+     "SEIDENBAUM MORAVIA & CO.",
+     "SILKS"
+    ]
+   ]
+  },
+  {
+   "address": "127 W 26th St",
+   "wall": "",
+   "stack": [
+    [
+     "P. J. DROBNER & KANTORSKY",
+     "WAISTS"
+    ]
+   ]
+  },
+  {
+   "address": "134-140 W 26th St",
+   "wall": "",
+   "stack": [
+    [
+     "LEOPOLD GANSEVORTH",
+     "SONS & CO."
+    ],
+    [
+     "ALBERT R. BOOTHBAY",
+     "& SON",
+     "SKIRTS"
+    ],
+    [
+     "EMIL GOLDFADEN & SONS",
+     "WAISTS"
+    ]
+   ]
+  },
+  {
+   "address": "146-150 W 26th St",
+   "wall": "narrow strips of dark brick",
+   "stack": [
+    [
+     "IRKUTSKY CO.",
+     "RAW FURS"
+    ],
+    [
+     "MORRIS TUNDRASKY",
+     "FURS & SKINS"
+    ],
+    [
+     "GROSSVATER & ENKEL",
+     "FUR"
+    ],
+    [
+     "NINE WINTERS FUR CO."
+    ],
+    [
+     "HANDSCHUH BROS."
+    ]
+   ]
+  },
+  {
+   "address": "151-163 W 26th St",
+   "wall": "the largest stack on the street",
+   "stack": [
+    [
+     "ISIDORE PROPPER",
+     "& SONS",
+     "LADIES' PLUSH & CLOTH COATS"
+    ],
+    [
+     "BLAUGAS & LITTMANN"
+    ],
+    [
+     "R. DOMBROVITZ & SONS"
+    ],
+    [
+     "HABICHT & HABICHT"
+    ],
+    [
+     "STRAIGHT EDGE PLEATING",
+     "STITCHING & PLEATING"
+    ],
+    [
+     "M & N QUITTENBAUM",
+     "KIMONOS · DRESSES · ETC."
+    ],
+    [
+     "TWO WINDS CLOAK CO.",
+     "PLUSH COATS"
+    ],
+    [
+     "EVERYDAY CLOAK CO.",
+     "LADIES' COATS"
+    ],
+    [
+     "F. MORGENROT CO.",
+     "CLOAKS & SUITS"
+    ]
+   ]
+  },
+  {
+   "address": "40 W 27th St",
+   "wall": "top of the wall",
+   "stack": [
+    [
+     "MOLESWORTH & KLEE",
+     "FURRIERS"
+    ]
+   ]
+  },
+  {
+   "address": "104 W 27th St",
+   "wall": "painted over later; may be dim",
+   "stack": [
+    [
+     "SIXTH FLOOR CLOAK & SUIT"
+    ],
+    [
+     "BILLIG & TEUER",
+     "FURRIERS"
+    ]
+   ]
+  },
+  {
+   "address": "109 W 27th St",
+   "wall": "",
+   "stack": [
+    [
+     "N. TANZHAUS",
+     "MFG. FURRIER"
+    ],
+    [
+     "F. DAUNENFELD",
+     "MUFF BED CO."
+    ],
+    [
+     "FADENSCHEIN & LUX"
+    ],
+    [
+     "E. L. SORGENFREI",
+     "FUR LININGS",
+     "AND TRIMMINGS"
+    ],
+    [
+     "NACHTIGALL & CO.",
+     "FURS"
+    ]
+   ]
+  },
+  {
+   "address": "115-117 W 27th St",
+   "wall": "one sign close over a window",
+   "stack": [
+    [
+     "OTTO HUNDERTMARK",
+     "LADIES' DRESSES"
+    ],
+    [
+     "KRISTELLER GLENVIL & CO.",
+     "FURS"
+    ],
+    [
+     "SABLEMAN & ERMINSKY",
+     "FURRIERS"
+    ],
+    [
+     "PFENNIG GROSCHEN",
+     "& CO.",
+     "LADIES' FURS"
+    ],
+    [
+     "GROSCHEN ENGELHAUPT",
+     "& CO.",
+     "FURS & SKINS"
+    ],
+    [
+     "GROSCHEN ENGELHAUPT",
+     "& CO.",
+     "FURRIERS' SUPPLIES"
+    ]
+   ]
+  },
+  {
+   "address": "144-152 W 27th St",
+   "wall": "a clearer copy of the fourth on the west wall",
+   "stack": [
+    [
+     "B. HAIMISCH",
+     "FURS & SKINS"
+    ],
+    [
+     "N. SILBERZAHN & CO.",
+     "PLUSH COATS"
+    ],
+    [
+     "NUSSKERN & HERBST",
+     "FURS"
+    ],
+    [
+     "FEIERABEND & RUHE",
+     "BATH ROBES"
+    ],
+    [
+     "BIBERKOPF & NERTZ",
+     "FURRIERS"
+    ]
+   ]
+  },
+  {
+   "address": "153 W 27th St",
+   "wall": "the full height of the wall",
+   "stack": [
+    [
+     "L. ETTINGHAUS & CO.",
+     "CLOAKS & SUITS"
+    ],
+    [
+     "S. GUTMACHER & CO.",
+     "WAISTS & DRESSES"
+    ],
+    [
+     "WINTERFELDT & BRO.",
+     "CLOAKS & SUITS"
+    ],
+    [
+     "H. ROTHMANTEL & SONS",
+     "MFG. FURRIERS"
+    ],
+    [
+     "HALBMOND & STERNLICHT",
+     "LADIES' COATS"
+    ],
+    [
+     "KREIDE & FERTIG",
+     "FURS READY TO DELIVER"
+    ],
+    [
+     "STORCH"
+    ],
+    [
+     "WELL-TO-DO SKIRT CO."
+    ]
+   ]
+  },
+  {
+   "address": "158-164 W 27th St",
+   "wall": "",
+   "stack": [
+    [
+     "PHOTO AUGENBLICK"
+    ],
+    [
+     "SIMON BLAUSTIFT & BRO.",
+     "RAW FURS · GINSENG"
+    ],
+    [
+     "FEDERATED WAIST MFG. CO.",
+     "SILK BLOUSES"
+    ],
+    [
+     "FOUR RIVERS TRADING CORP.",
+     "COMMISSION MERCHANTS",
+     "RAW FURS & SKINS"
+    ]
+   ]
+  },
+  {
+   "address": "37-39 W 28th St",
+   "wall": "east wall",
+   "stack": [
+    [
+     "LOUIS HERZBLATT & SON",
+     "FURS"
+    ],
+    [
+     "KNOPFLOCH & BRANDEL",
+     "CLOAKS & SUITS"
+    ],
+    [
+     "PHINEAS OLDROOT NURSERIES",
+     "ORCHIDS"
+    ]
+   ]
+  },
+  {
+   "address": "37-39 W 28th St",
+   "wall": "west wall",
+   "stack": [
+    [
+     "K. ABENDSCHEIN & CO.",
+     "DRESSES"
+    ],
+    [
+     "VLADIVOSTOK & HARBINGER",
+     "MANCHURIAN FURS"
+    ],
+    [
+     "OLSHEVITZ, PINSKER & TROY",
+     "DRESSES & COSTUMES"
+    ]
+   ]
+  },
+  {
+   "address": "44 W 28th St",
+   "wall": "east wall",
+   "stack": [
+    [
+     "W. B. FELDSTECHER",
+     "COATS & SUITS"
+    ],
+    [
+     "OTTERBEIN & ZOBEL",
+     "FURRIERS"
+    ],
+    [
+     "PERFECTLY FINE PLEATING"
+    ],
+    [
+     "CONWAY PLACE LADIES' APPAREL",
+     "MFG. CO."
+    ],
+    [
+     "ROSENDORN BROS. CO."
+    ]
+   ]
+  },
+  {
+   "address": "44 W 28th St",
+   "wall": "west wall",
+   "stack": [
+    [
+     "M. GLUCKLICH & WEINKELLER",
+     "FURRIERS"
+    ],
+    [
+     "TULIP & LACE CO.",
+     "LADIES' UNDERWEAR"
+    ],
+    [
+     "PERFECTLY FINE PLEATING"
+    ]
+   ]
+  },
+  {
+   "address": "141-143 W 28th St",
+   "wall": "the last at the bottom left",
+   "stack": [
+    [
+     "BOUTARIS-VLACHOS BROS.",
+     "FURRIERS"
+    ],
+    [
+     "MINKOVSKY BROS.",
+     "FURRIERS"
+    ],
+    [
+     "SAUMWEBER BROS.",
+     "HEMSTITCHING · WAISTS"
+    ]
+   ]
+  },
+  {
+   "address": "229 W 28th St",
+   "wall": "west wall, mirrored on the east wall",
+   "stack": [
+    [
+     "LETTERMORE & PLATTNER"
+    ],
+    [
+     "CANDLEWICK LANE PRESS"
+    ],
+    [
+     "THE WIDE MARGIN PRESS"
+    ],
+    [
+     "G. KEHLKOPF CO."
+    ],
+    [
+     "ARTHUR P. NEWCOMER & CO."
+    ],
+    [
+     "KONRAD OBERHAUPT",
+     "PRINTERS"
+    ],
+    [
+     "CHROMOGLOSS COMPANY",
+     "OF THE AMERICAS"
+    ]
+   ]
+  },
+  {
+   "address": "45 W 29th St",
+   "wall": "top, middle and bottom",
+   "stack": [
+    [
+     "READY BY NOON DRESS CO."
+    ],
+    [
+     "CLEMENS GULDENER BLOUSES"
+    ],
+    [
+     "SAUMFREY & TROTT",
+     "SUITS & COATS"
+    ]
+   ]
+  },
+  {
+   "address": "46-50 W 29th St",
+   "wall": "",
+   "stack": [
+    [
+     "HIGHER GROUND",
+     "SUSPENDERS · GARTERS · BELTS"
+    ]
+   ]
+  },
+  {
+   "address": "115-123 W 29th St",
+   "wall": "the first is newer than the rest",
+   "stack": [
+    [
+     "HOLLOWAY-STAHL & CO.",
+     "REAL ESTATE"
+    ],
+    [
+     "DORNBUSCH & SON",
+     "CLOAKS"
+    ],
+    [
+     "T. LINDENAU & WALLACH",
+     "FURS & SKINS"
+    ],
+    [
+     "M. TAUBENSCHLAG",
+     "FURS & SKINS"
+    ],
+    [
+     "N. SILBERZAHN & PODOLSKY",
+     "FURRIERS' SUPPLIES",
+     "AND SILKS"
+    ],
+    [
+     "CHERNIGOV BROS.",
+     "SHOWROOM"
+    ],
+    [
+     "OSCAR LOFFELHOLZ",
+     "& BRO. INC.",
+     "FUR DRESSERS · BLEACHERS"
+    ]
+   ]
+  },
+  {
+   "address": "130-132 W 29th St",
+   "wall": "the first is the clearest",
+   "stack": [
+    [
+     "SOLLY DANNENBAUMER",
+     "FURRIERS"
+    ],
+    [
+     "THEODORE K. BRAUNFELS",
+     "EXCLUSIVE FURS"
+    ],
+    [
+     "MOROZNIK & FEUERSTEIN",
+     "MFG. FURRIERS"
+    ],
+    [
+     "LUCHS & GELBWASSER",
+     "MFG. FUR"
+    ],
+    [
+     "C. ANISETTE",
+     "MFG. FUR"
+    ]
+   ]
+  },
+  {
+   "address": "134-140 W 29th St",
+   "wall": "cut through by newer brick",
+   "stack": [
+    [
+     "ODESSKY BROS. & PELZ",
+     "FURRIERS"
+    ],
+    [
+     "TWEEDY & FLAHERTY"
+    ],
+    [
+     "FELIX GOLDAMMER"
+    ],
+    [
+     "LAST MONTH'S LITERATURE"
+    ],
+    [
+     "GEO. W. HINKELDEY",
+     "GOOD ENOUGH WAIST"
+    ]
+   ]
+  },
+  {
+   "address": "143 W 29th St",
+   "wall": "the second runs down the wall with an arrow",
+   "stack": [
+    [
+     "ZOBELMANN",
+     "& CO.",
+     "FURRIERS"
+    ],
+    [
+     "NADELOHR'S"
+    ],
+    [
+     "SCHLEPPER",
+     "&",
+     "LANTERNER",
+     "MFG. FURRIERS"
+    ],
+    [
+     "SILBERFUCHS",
+     "MFG. FURRIER"
+    ],
+    [
+     "WIESEL",
+     "VOGELSANG",
+     "FURS"
+    ]
+   ]
+  },
+  {
+   "address": "158 W 29th St",
+   "wall": "",
+   "stack": [
+    [
+     "C & D MINOR FUR CO."
+    ],
+    [
+     "NATHAN BENJAMINOFF",
+     "FURS & SKINS"
+    ],
+    [
+     "D & H BERGAMOT",
+     "MFG. FURRIERS"
+    ],
+    [
+     "MARDER & ILTIS"
+    ],
+    [
+     "KIESEL & FELDSPAR"
+    ]
+   ]
+  },
+  {
+   "address": "110-112 W 30th St",
+   "wall": "very faded",
+   "stack": [
+    [
+     "DROMEDARY FUR TRADING"
+    ],
+    [
+     "THE LEVELSON BROTHERS",
+     "PICTURE FRAMES"
+    ],
+    [
+     "BUCHSTAB & LILIENDUFT",
+     "DRESSES"
+    ],
+    [
+     "FREDERICK S. GOTTLOB",
+     "COATS"
+    ],
+    [
+     "H. M. ROCKABILT",
+     "SILVERSMITH"
+    ]
+   ]
+  },
+  {
+   "address": "120 W 31st St",
+   "wall": "with painted sample cases and their numbers",
+   "stack": [
+    [
+     "NOW WITH BRASS CORNERS",
+     "SPECIALS MADE TO ORDER",
+     "SUIT CASES · TELESCOPE CASES",
+     "FIBER GOODS MFG. CO.",
+     "KLONDIKE 5-0166"
+    ]
+   ]
+  },
+  {
+   "address": "132-134 W 32nd St",
+   "wall": "two signs side by side",
+   "stack": [
+    [
+     "A. GLASAUGE",
+     "GLASS EYES",
+     "TAXIDERMISTS' SUPPLIES"
+    ],
+    [
+     "PORCH SWING RESTAURANT"
+    ]
+   ]
+  },
+  {
+   "address": "370 W 35th St",
+   "wall": "rear wall, facing W 34th",
+   "stack": [
+    [
+     "LOFTS · STORES",
+     "FOR RENT",
+     "1000 TO 20,000 SQ. FEET",
+     "KLONDIKE 5-0147"
+    ],
+    [
+     "SHOWALTER & PANE",
+     "WINDOW DISPLAY",
+     "SIGNS & SHOW CARDS"
+    ]
+   ]
+  },
+  {
+   "address": "134 W 37th St",
+   "wall": "the third runs down the wall",
+   "stack": [
+    [
+     "PIEDMONTESE DRESSES"
+    ],
+    [
+     "COCO PAMPLEMOUSSE"
+    ],
+    [
+     "MIMI PIROUETTE"
+    ],
+    [
+     "BETTER HALF WAIST & DRESS CO."
+    ]
+   ]
+  },
+  {
+   "address": "240 W 37th St",
+   "wall": "",
+   "stack": [
+    [
+     "W. SONNTAG & CO.",
+     "COATS & SUITS"
+    ]
+   ]
+  },
+  {
+   "address": "209-219 W 38th St",
+   "wall": "lettered around the windows",
+   "stack": [
+    [
+     "LODESTAR ELECTROTYPE CO.",
+     "GENERAL PRINTERS",
+     "EIGHTH FLOOR"
+    ],
+    [
+     "EDGAR N. STILLWATER CO.",
+     "COLOR PRINTERS"
+    ]
+   ]
+  },
+  {
+   "address": "330 W 38th St",
+   "wall": "",
+   "stack": [
+    [
+     "UP-TO-DATE PLEATING CO.",
+     "EMBROIDERY · STITCHING",
+     "NAILHEADS",
+     "KLONDIKE 5-0129"
+    ],
+    [
+     "U. S. WRAPPING & SHIPPING"
+    ],
+    [
+     "SELF-RELIANT QUILTING"
+    ]
+   ]
+  },
+  {
+   "address": "318-320 W 39th St",
+   "wall": "east wall",
+   "stack": [
+    [
+     "DEADLINE PRINTING"
+    ],
+    [
+     "SEYMOUR LEINWEBER TEXTILES"
+    ],
+    [
+     "INKSTER HOLLIS PRINTERS",
+     "DAY AND NIGHT",
+     "KLONDIKE 5-0184"
+    ],
+    [
+     "SAME AGAIN COPY CORP."
+    ]
+   ]
+  },
+  {
+   "address": "318-320 W 39th St",
+   "wall": "west wall",
+   "stack": [
+    [
+     "FINE DOT PHOTO ENGRAVING"
+    ],
+    [
+     "TREFOLIO PAPER & CARD"
+    ],
+    [
+     "BOOMERANG PRESS"
+    ],
+    [
+     "SPIEGELSCHRIFT BROTHERS"
+    ]
+   ]
+  },
+  {
+   "address": "263-267 W 40th St",
+   "wall": "the handsomest sign in the district",
+   "stack": [
+    [
+     "UPRIGHT PADS & SHAPES"
+    ]
+   ]
+  },
+  {
+   "address": "112 W 24th St",
+   "wall": "",
+   "stack": [
+    [
+     "LEAFWORTH PAPER COMPANY",
+     "FINE PRINTING PAPER",
+     "KLONDIKE 5-0112"
+    ],
+    [
+     "ALPHONSE",
+     "OF MADISON AVENUE",
+     "COATS AND ONLY COATS"
+    ],
+    [
+     "STEAMER & TRUNKETT INC.",
+     "MFRS. OF MEN'S LUGGAGE"
+    ]
+   ]
+  },
+  {
+   "address": "322-326 Eighth Ave",
+   "wall": "side wall facing north",
+   "stack": [
+    [
+     "KEYSTONE & SWAP BANK",
+     "8TH AVENUE AT 26TH STREET"
+    ]
+   ]
+  }
+ ]
+}

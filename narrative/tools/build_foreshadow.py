@@ -112,7 +112,7 @@ F.update({
  "caption": [("prop", "A hotel bar off W 43rd St", "Framed magazine cartoons along the bar wall; one empty frame marked NEXT WEEK", "interiors", None)],
  "side_of_beef": [("prop", "W 43rd St & 9th Ave", "A meat truck double-parked outside a butcher's, a ticket fluttering under the wiper", "engine", None)],
  "high_line": [("sign", "A lamppost, W 30th St & 9th Ave", "A typed card on the post: 'FREIGHT DUE TODAY · LOOK WEST · W. PRYCE, CONDUCTOR (RET.)'", "engine", None)],
- "runaway_cab": [("sign", "Fleet cab garage door, W 33rd St near 9th Ave", "A chalkboard by the door: 'CAB 12 · HANDBRAKE!! · TELL BENNY'", "engine", None)],
+ "runaway_cab": [("sign", "Fleet cab garage door, W 35th St between 8th & 9th Aves", "A chalkboard by the door: 'CAB 12 · HANDBRAKE!! · TELL BENNY'", "engine", None)],
  "doorman": [("prop", "The apartment block door, W 24th St & 9th Ave", "A racing form folded on the doorman's podium, two horses circled", "engine", None)],
  "wrong_bag": [("sign", "Laundromat window, W 22nd St & 9th Ave", "A hand-lettered card: 'CHECK YOUR BAG BEFORE YOU LEAVE!! NOT RESPONSIBLE'", "engine", None)],
  "ring_grate": [("sign", "Newsstand at W 34th St & 5th Ave", "A card on the gum rack: 'GUM 10¢ · STRING FREE'", "engine", "Another one dropped something down the grate. Every day, a ring or a token.")],
