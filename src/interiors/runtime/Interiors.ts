@@ -292,7 +292,7 @@ export class Interiors {
   slots(interiorId: string) {
     const L = this.live.get(interiorId); if (!L) return [];
     const hy = this.frameYaw(L);
-    return L.built.slots.map((s) => { const v = new THREE.Vector3(s.x, s.y, s.z).applyMatrix4(L.matrix); return { ...s, x: v.x, y: v.y, z: v.z, yaw: this.toWorldHeading(L, s.yaw, hy) }; });
+    return L.built.slots.map((s) => { const v = new THREE.Vector3(s.x, s.y, s.z).applyMatrix4(L.matrix); const up = v.y - s.y, q = s.sitting; return { ...s, ...(q ? { sitting: { top: q.top + up, floor: q.floor + up, ...(q.table !== undefined ? { table: q.table + up } : {}) } } : {}), x: v.x, y: v.y, z: v.z, yaw: this.toWorldHeading(L, s.yaw, hy) }; });
   }
   /** a locked door inside a building: open when the job wants the room behind it, and always from within (the furrier's vault had no way in for M14, M15
    *  and M18, and would have shut behind him) */

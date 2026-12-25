@@ -2,6 +2,7 @@
  * Interior build entry point (worker-safe): unit record -> generator -> bake -> BuiltInterior.
  */
 import { stockCounters } from './cityShops';
+import { measureSeats } from './kit/seats';
 import { sunPatches } from './kit/sun';
 import { UNIT_TELLS } from './gen/heroes/foreshadow';
 import { Kit } from './kit/Kit';
@@ -91,6 +92,7 @@ export function buildInterior(req: BuildRequest): BuiltInterior {
   if (req.tells?.length) { const pv = k.cur; k.use(0); for (const t of req.tells) UNIT_TELLS[t.tell]?.(k, t.key, u.w, u.d); k.use(pv); }
   sunPatches(k);   // floor decals the runtime sun lights through each street window (kit/sun.ts)
   const cells = k.finishCells();
+  measureSeats(k.slots, cells, k.modelBoxes);
   const t1 = performance.now();
   // bounds
   const box: [number, number, number, number, number, number] = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
