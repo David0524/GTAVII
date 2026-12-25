@@ -85,6 +85,11 @@ const palace: Draw = (k, L, lod, t) => { marquee(k, { s0: 0.6, s1: L - 0.6, out:
 const yawnson: Draw = (k, L, lod) => { const a = L - 21, b = L - 0.4; field(k, a, b, 5.4, 9, 0.6, CREAM, 0.8); rim(k, a, b, 5.4, 9, 0.5, 0.18, RED); line(k, "HOWARD YAWNSON'S", (a + b) / 2, 6.9, 1.5, b - a - 1.4, 'chrome', [0.55, 0.06, 0.03], lod, 0.7); line(k, 'ONE FLAVOR, MANY COLORS', (a + b) / 2, 5.8, 0.7, b - a - 3, 'gothic', [0.55, 0.06, 0.03], lod, 0.7); };
 void frame; void say; void INK; void RED_LETTER;
 
+/** the Criterion, W 44th Street end: the largest letter board on the square, red capitals on lit glass, the name in open letters on top */
+const criterion: Draw = (k, L, lod, t) => { const a = L - 17.5, b = L - 2, c = (a + b) / 2; marquee(k, { s0: a, s1: b, out: 4.6, nose: b - a, y: 3.9, board: 5.4, lines: ['WILLA STORM', 'COLLECTS'], name: '', tube: TUBE.white, enamel: [0.42, 0.41, 0.38], trim: [0.3, 0.3, 0.29], bright: 2.2 }, lod, t);
+  const f = k.f; k.f = { ...f, ox: f.ox + f.nx * 4.3, oz: f.oz + f.nz * 4.3 }; paint(IRON, 1); for (const y of [11, 13]) k.bar(R, [a + 1, y, -0.1], [b - 1, y, -0.1], 0.1); if (lod < 2) for (let i = 0; i <= 9; i++) { const s = a + 1 + ((b - a - 2) * i) / 9; k.bar(R, [s, 9.9, -0.1], [s, 13, -0.1], 0.08); } word(k, 'CRITERION', c, 11.15, 1.65, b - a - 2.4, [0.6, 0.57, 0.5], AMBER, 0.24, lod); glow(k, [c, 12, 0.1], [(b - a) / 2 - 1, 0, 0], [0, 0.8, 0], [0, 0, 1], AMBER, 0.9); k.f = f; };
+/** the clothier's letters, as high as two storeys, open on their frame along the roof (photograph of 1972; the store closed in 1977) */
+const clothier: Draw = (k, L, lod) => { const a = 1.5, b = L - 19.5, c = (a + b) / 2; lattice(k, a, b, 18.7, 32, -0.6, lod); bulbWord(k, 'BLAND', c, 24.6, 0, 6.6, b - a - 1, [1.45, 1.2, 0.8], lod, undefined, 0.2); tubes(k, 'CLOTHES', c, 21.2, 2.7, (b - a) * 0.72, [1.5, 0.2, 0.08], lod, 'gothic', 0.1); tubes(k, 'TWO PAIRS OF PANTS · ONE REGRET', c, 19.3, 1.35, b - a - 1.5, [1.2, 1.1, 0.9], lod, 'gothic', 0.1); glow(k, [c, 28, 0.2], [(b - a) / 2, 0, 0], [0, 3.2, 0], [0, 0, 1], [1.45, 1.2, 0.8], 0.9); };
 const BWAY: P2[] = [[-633, -1806], [-638.2, -1833.8]];
 const LIST: Sign[] = [
   { id: 'ts_sign_north', group: 'ts_north', game: 920207, name: 'Castaway Convertibles', a: [-645, -1963], b: [-625, -1963], y: [4.4, 13.2], draw: showroom },
@@ -92,6 +97,8 @@ const LIST: Sign[] = [
   { id: 'ts_sign_bridge', group: 'victoria1547', game: 920114, seat: BWAY, name: 'The Bridge That Left Town', a: [-633, -1803.4], b: [-643.8, -1862.9], y: [7.5, 23], draw: bridge },
   { id: 'ts_sign_badge', group: 'astor1537', game: 920113, seat: BWAY, name: 'Badge in His Boot', a: [-659.9, -1803.4], b: [-633, -1803.4], y: [8, 22.6], draw: badge },
   { id: 'ts_sign_marquees', group: 'victoria1547', game: 920114, seat: BWAY, name: 'Flea market, Victoria', a: [-633, -1803.4], b: [-643.8, -1862.9], y: [3.7, 6.3], draw: marquees },
+  { id: 'ts_sign_criterion', group: 'row1440', game: 1440, name: 'Criterion', a: [-589.91, -1781.75], b: [-581.91, -1733.76], y: [3.9, 13], draw: criterion },
+  { id: 'ts_sign_bland', group: 'row1440', game: 1440, name: 'Bland Clothes', a: [-589.91, -1781.75], b: [-581.91, -1733.76], y: [18.7, 32], draw: clothier },
   { id: 'ts_sign_state', group: 'ts_state', game: 920201, name: 'State', a: [-594.7, -1863.6], b: [-594.7, -1803], y: [4, 7], draw: state },
   { id: 'ts_sign_gold', group: 'ts_1552', game: 920203, name: 'Gold Squeal', a: [-596, -1893], b: [-584, -1882.8], y: [15.5, 36], draw: champagne },
   { id: 'ts_sign_tardex', group: 'ts_1552', game: 920203, name: 'Tardex', a: [-595, -1891], b: [-595, -1882.5], y: [7, 19.6], draw: clock },
