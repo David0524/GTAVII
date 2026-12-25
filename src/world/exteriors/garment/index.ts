@@ -9,6 +9,8 @@ import { GARMENT_FRONTS } from './fronts';
 import { GARMENT_SETBACKS } from './setbacks';
 import { GARMENT_ROWS } from './rows';
 import { ARDEN, roofThings } from './arden';
+import { byRecord, RECORDS } from './records';
+import { church, CHURCH } from './holyInnocents';
 import { GAME_ID, rebuild } from './broadway1411';
 import { tradeWindows } from './windows';
 import { NEIGHBORS, type Beat } from './neighbors';
@@ -184,9 +186,10 @@ for (const [run, ids0] of Object.entries(GARMENT_ROWS)) {
   const ids = [...new Set(ids0.map((id) => LEAD.get(id) ?? id))].filter((id) => { if (!LEAD.has(id)) return true; if (stood.has(id)) return false; stood.add(id); return true; });
   const list = READY.test(run) ? ids : ids.filter((id) => ALSO.has(id)); if (!list.length) continue; let prev: RowPrev | undefined, last: { manner: number; brick: number } | undefined; const row: string[] = [];
   for (const id of list) {
+    if (id === CHURCH) { const q = church(); AREA_BUILDINGS[q.id] = q; AREA_GROUPS[`g_sb${id}`] = [q.id]; prev = undefined; continue; }
     const s = GARMENT_SETBACKS.find((q) => q.id === id), one = GARMENT_FRONTS.find((q) => q.id === id), all = s?.slices ? GARMENT_FRONTS.filter((q) => s.slices!.includes(q.id)) : [], f0 = all.length ? { ...(one ?? all[0]), id, address: one?.address || all.find((q) => q.address)?.address || '', faces: all.flatMap((q) => q.faces) } : one, f = f0 && withStory(f0);
     if (s) { const r = setbackSpecs(s, f, STYLE[id], last); last = r; clearDoors(id, r.specs); freight(id, r.specs, f?.address ?? ''); const g = trade(id, r.specs); r.specs.push(...inWindows(id, r.specs), ...g); if (id === 1296) r.specs.push(roofThings(r.specs[0])); for (const p of r.specs) AREA_BUILDINGS[p.id] = p; AREA_GROUPS[`g_sb${id}`] = r.specs.map((p) => p.id); }
-    else if (f?.faces.length) { const r = rowSpec(f, prev); prev = r; dress(r.spec, row.length);
+    else if (f?.faces.length) { const r = rowSpec(f, prev); prev = r; if (RECORDS[id]) r.spec = byRecord(r.spec); else dress(r.spec, row.length);
       if (id === BEAUTY.id) { // a narrow stair door and one shop; the paper is garment/signs.ts
         const q = r.spec.faces[0], s0 = Math.abs(BEAUTY.shop[1] - q.a[0]), s1 = Math.abs(BEAUTY.shop[0] - q.a[0]), L = Math.hypot(q.b[0] - q.a[0], q.b[1] - q.a[1]);
         const at = (x: number) => Math.abs(x - q.a[0]), e = [0.3, at(BEAUTY.shop[0]) , at(BEAUTY.shop[1]), L - 0.3].sort((m, n) => m - n).filter((v, i, l) => !i || v - l[i - 1] > 1); q.shopEdges = e.map((v) => +v.toFixed(2)); q.quiet = [Math.min(s0, s1), Math.max(s0, s1)]; q.doors = q.doors?.map((d) => ({ ...d, kindId: d.w < 1.2 ? 13 : undefined })); r.spec.blades = [];
@@ -235,7 +238,7 @@ for (const [id, up] of [['row1772', 0.9], ['row625', 0.6]] as const) { const p =
   const fronts = Object.entries(AREA_GROUPS).flatMap(([group, ids]) => ids.map((id) => ({ group, id, p: AREA_BUILDINGS[id] }))).filter(({ p }) => !p.lift && p.floors[0].kind === 'shop'); for (const { p } of fronts) p.ownBoards = true;
   for (const { group, id, p } of fronts.sort((a, b) => order(a.id) - order(b.id))) {
     const boards = new Map<string, FloorSign[]>(), first = sides(p)[0]?.[0]; p.faces.forEach((f, fi) => {
-      const L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]); if (f.kind !== 'street' || L < 5 || p.gameId === BEAUTY.id) return; const w = facing(f.a, f.b), t = [(f.b[0] - f.a[0]) / L, (f.b[1] - f.a[1]) / L], mx = (f.a[0] + f.b[0]) / 2, e = shopEdges(f, L);
+      const L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]); if (f.kind !== 'street' || L < 5 || p.gameId === BEAUTY.id || p.gameId === GAME_ID) return; /* (a showroom tower of 1969 has no grocers) */ const w = facing(f.a, f.b), t = [(f.b[0] - f.a[0]) / L, (f.b[1] - f.a[1]) / L], mx = (f.a[0] + f.b[0]) / 2, e = shopEdges(f, L);
       const beat: Beat = w === 'n' || w === 's' ? 'side' : mx > -400 ? '6' : mx > -760 ? '7' : mx > -1000 ? '8' : '9', on = beat === 'side' ? `side${Math.round(f.a[1] / 39)}` : `${beat}${mx > -570 && mx < -400 ? 'b' : ''}`; // (Broadway has the list of Seventh, once more)
       const at = (AREA_BUILDINGS[id].faces.length === p.faces.length ? sides(p).find(([v]) => v === w)?.[1] ?? [] : []).indexOf(f), kinds = BAY_KINDS[`${first === w ? id : `${id}_${w}`}:${first === w ? p.faces.filter((q) => q.kind !== 'street').length + at : at}`] ?? BAY_KINDS[`${id}:${fi}`];
       for (let i = 0; i + 1 < e.length; i++) {

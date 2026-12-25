@@ -60,7 +60,7 @@ export interface FaceSpec {
   hipA?: boolean; hipB?: boolean;
   /** party walls: exposed from this height (the neighbour's roof) */
   from?: number;
-  fireEscape?: { bays: number[]; fromFloor: number };
+  fireEscape?: { bays: number[]; fromFloor: number; /** each reaches over this many windows, from its bay on (1) */ span?: number };
   /** this face never builds finer than this LOD (secondary fronts: budget) */
   minLod?: 0 | 1 | 2;
   /** bay indices that project as shallow oriels on storeys marked `oriel` */
@@ -1109,7 +1109,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
     if (face.fireEscape) {
       const levels: number[] = []; let yy = 0;
       spec.floors.forEach((f, i) => { if (i >= face.fireEscape!.fromFloor) levels.push(yy); yy += f.h; });
-      if (LOD < 2) for (const b of face.fireEscape.bays) if (b < centers.length) fireEscape(k, centers[b], bw * 0.95, levels, spec.floors[0].h, LOD === 1);
+      if (LOD < 2) for (const b of face.fireEscape.bays) if (b + (face.fireEscape.span ?? 1) <= centers.length) fireEscape(k, (centers[b] + centers[b + (face.fireEscape.span ?? 1) - 1]) / 2, bw * ((face.fireEscape.span ?? 1) - 0.05), levels, spec.floors[0].h, LOD === 1);
     }
   }
   k.heightGrime = null;
@@ -1141,7 +1141,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
     if (face.fireEscape) {
       const margin = face.margin ?? 0.8, span = L - margin - (face.marginB ?? margin), n = Math.max(1, Math.round(span / (face.bay ?? 3.7))), bw = span / n, levels: number[] = []; let yy = 0;
       spec.floors.forEach((f, i) => { if (i >= face.fireEscape!.fromFloor) levels.push(yy); yy += f.h; });
-      for (const b of face.fireEscape.bays) if (b < n) fireEscapeShadow(k, margin + (b + 0.5) * bw, bw * 0.95, levels);
+      for (const b of face.fireEscape.bays) if (b + (face.fireEscape.span ?? 1) <= n) fireEscapeShadow(k, margin + (b + (face.fireEscape.span ?? 1) / 2) * bw, bw * ((face.fireEscape.span ?? 1) - 0.05), levels);
     }
   }
   if (opts.shadowProxy) lotShadow(k, spec, oy);

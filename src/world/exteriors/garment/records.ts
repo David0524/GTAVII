@@ -1,0 +1,92 @@
+/**
+ * Ninth Avenue and its corners as they stood, house by house, from building research 2's records (docs/research/buildings/736, 737 and 759 to 763 on
+ * claude/building-research-74-west: city tax photographs of 1983 to 1988 and the National Register form of the Paddy's Market district). They replace
+ * the row kit's guess for storeys, bays, wall, window heads, cornice and fire escapes. Shops and signs are not from there. Brick and
+ * trim colors: photographs of today in the same form (its pages 67 to 81); a painted wall is as seen in the 1980s and may be later than 1974. `c`: how sure the record is (B a dated description and a photograph, C a 1980s photograph or the form alone).
+ */
+import type { BuildingSpec, FaceSpec, HeadStyle } from '../facade';
+import type { MatKey } from '../kit';
+import { PAINT } from '../rowKit';
+
+type V3 = [number, number, number];
+/** where on the front, by compass: the end a run of windows touches, or 'm' its middle; a number is the share of the front from its north or west end */
+type At = 'n' | 's' | 'e' | 'w' | 'm' | number;
+interface Rec {
+  c: 'B' | 'C'; /** storeys over the shop */ up: number; /** windows across on the avenue and on the side street */ ave?: number; side?: number;
+  wall: 'red' | 'darkred' | 'dark' | 'tan' | 'cream' | 'white' | 'gray' | 'pink' | 'brownstone'; heads: HeadStyle; crown: 'bracket' | 'corbel' | 'parapet';
+  /** lintels, sills and bands, as a multiplier on the kit's gray stone */ stone?: V3; /** the cornice's paint and height, if it stood out */ trim?: V3; tall?: number; /** stone bands at the lower floors */ bands?: boolean; /** window width, m */ w?: number;
+  /** fire escapes: which street, where, how many windows wide */ fe?: ['ave' | 'side', At, number][];
+}
+const WALLS: Record<Rec['wall'], [MatKey, V3 | null]> = { red: ['brick', [1, 1, 1]], darkred: ['brick', [0.76, 0.68, 0.7]], dark: ['brick_soot', null], tan: ['brick_paint', [2.6, 1.8, 1.55]], cream: ['brick_paint', PAINT[0]], white: ['brick_paint', PAINT[4]], gray: ['brick_paint', PAINT[2]], pink: ['brick_paint', [3.6, 2.2, 2.1]], brownstone: ['brownstone', [1, 1, 1]] };
+const BLACK: V3 = [0.035, 0.034, 0.033], GREEN: V3 = [0.07, 0.11, 0.085];
+export const RECORDS: Record<number, Rec> = {
+  // block 761, east side, W 37th to W 38th (the roof chase)
+  863: { c: 'C', stone: [0.62, 0.42, 0.32], up: 4, ave: 4, side: 7, wall: 'red', heads: 'hood', crown: 'bracket', trim: [0.13, 0.085, 0.06], bands: true, fe: [['ave', 'm', 2], ['side', 0.66, 1]] },
+  2889: { c: 'C', stone: [0.62, 0.42, 0.32], up: 4, ave: 4, wall: 'red', heads: 'hood', crown: 'bracket', trim: [0.2, 0.22, 0.19], bands: true, fe: [['ave', 'm', 2]] },
+  4017: { c: 'B', stone: [0.7, 0.45, 0.38], up: 4, ave: 4, wall: 'cream', heads: 'lintel', crown: 'bracket', trim: BLACK, fe: [['ave', 'm', 2]] },
+  22: { c: 'B', stone: [0.7, 0.45, 0.38], up: 4, ave: 8, wall: 'darkred', heads: 'lintel', crown: 'bracket', trim: BLACK, fe: [['ave', 0.25, 2], ['ave', 0.75, 2]] }, // 492 and 494, twins under one id
+  2994: { c: 'B', up: 4, ave: 4, wall: 'darkred', heads: 'lintel', crown: 'bracket', trim: GREEN, tall: 1.5, fe: [['ave', 'm', 2]] },
+  3804: { c: 'B', up: 4, ave: 4, side: 14, wall: 'gray', heads: 'hood', crown: 'bracket', fe: [['side', 0.18, 2], ['side', 0.5, 2], ['side', 0.82, 2]] },
+  // block 759, W 35th to W 36th
+  2649: { c: 'C', stone: [1.5, 1.35, 1.05], up: 4, ave: 3, wall: 'darkred', heads: 'lintel', crown: 'bracket', trim: GREEN, fe: [['ave', 'n', 2]] },
+  1888: { c: 'C', stone: [1.5, 1.35, 1.05], up: 4, ave: 4, wall: 'darkred', heads: 'lintel', crown: 'bracket', trim: GREEN, tall: 1.4, fe: [['ave', 'm', 2]] },
+  3182: { c: 'C', stone: [1.5, 1.35, 1.05], up: 4, ave: 4, wall: 'darkred', heads: 'hood', crown: 'bracket', trim: GREEN, tall: 1.4, fe: [['ave', 'm', 2]] },
+  1799: { c: 'C', up: 3, ave: 3, wall: 'white', heads: 'lintel', crown: 'bracket', trim: [0.13, 0.085, 0.06] },
+  1088: { c: 'C', stone: [1.5, 1.35, 1.05], up: 4, ave: 4, wall: 'darkred', heads: 'brick', crown: 'corbel' },
+  2292: { c: 'C', up: 4, ave: 4, side: 7, wall: 'tan', heads: 'lintel', crown: 'corbel', fe: [['ave', 's', 1]] },
+  2782: { c: 'C', up: 4, side: 4, wall: 'brownstone', heads: 'hood', crown: 'bracket', tall: 1.4, fe: [['side', 'm', 2]] },
+  23: { c: 'C', up: 4, side: 3, wall: 'red', heads: 'brick', crown: 'corbel', fe: [['side', 'e', 1]] },
+  // block 760, W 36th to W 37th
+  161: { c: 'C', up: 3, ave: 3, wall: 'white', heads: 'brick', crown: 'bracket', trim: [0.42, 0.37, 0.28], fe: [['ave', 's', 2]] },
+  1011: { c: 'C', up: 4, ave: 4, wall: 'gray', heads: 'brick', crown: 'parapet', fe: [['ave', 'm', 2]] },
+  136: { c: 'C', up: 1, ave: 4, wall: 'tan', heads: 'brick', crown: 'parapet' },
+  1554: { c: 'C', up: 2, ave: 3, wall: 'red', heads: 'lintel', crown: 'bracket', trim: [0.5, 0.48, 0.43] },
+  1420: { c: 'C', up: 3, side: 2, wall: 'white', heads: 'lintel', crown: 'parapet', w: 4.2 },
+  1220: { c: 'C', up: 2, side: 1, wall: 'white', heads: 'lintel', crown: 'parapet', w: 3.4, fe: [['side', 'm', 1]] },
+  837: { c: 'C', up: 3, side: 3, wall: 'red', heads: 'lintel', crown: 'bracket', fe: [['side', 'e', 2]] },
+  // block 762, W 38th to W 39th
+  2164: { c: 'C', up: 5, ave: 4, wall: 'dark', heads: 'hood', crown: 'bracket', trim: BLACK, tall: 1.5, fe: [['ave', 'm', 2]] },
+  3125: { c: 'C', up: 3, ave: 3, wall: 'red', heads: 'lintel', crown: 'bracket', trim: BLACK, fe: [['ave', 'n', 2]] },
+  2114: { c: 'C', up: 3, ave: 3, wall: 'darkred', heads: 'lintel', crown: 'bracket', trim: BLACK, fe: [['ave', 'n', 2]] },
+  1461: { c: 'C', up: 3, ave: 3, wall: 'darkred', heads: 'lintel', crown: 'bracket', trim: BLACK, fe: [['ave', 'n', 2]] },
+  1293: { c: 'C', up: 3, side: 3, wall: 'cream', heads: 'lintel', crown: 'bracket' },
+  1695: { c: 'C', up: 1, side: 3, wall: 'red', heads: 'lintel', crown: 'parapet' },
+  // block 763, W 39th to W 40th
+  1159: { c: 'C', up: 3, ave: 3, side: 2, wall: 'white', heads: 'lintel', crown: 'bracket', fe: [['ave', 'n', 1]] },
+  1033: { c: 'C', up: 3, ave: 3, wall: 'cream', heads: 'lintel', crown: 'bracket', fe: [['ave', 's', 1]] },
+  1981: { c: 'C', up: 3, ave: 3, wall: 'cream', heads: 'lintel', crown: 'bracket', fe: [['ave', 'n', 1]] },
+  2061: { c: 'C', up: 3, ave: 3, wall: 'white', heads: 'lintel', crown: 'bracket', fe: [['ave', 's', 1]] },
+  3078: { c: 'C', up: 4, ave: 4, wall: 'red', heads: 'lintel', crown: 'bracket', fe: [['ave', 'm', 2]] },
+  975: { c: 'C', up: 4, ave: 4, wall: 'pink', heads: 'lintel', crown: 'bracket', fe: [['ave', 'm', 2]] },
+  1072: { c: 'C', up: 4, ave: 4, wall: 'cream', heads: 'lintel', crown: 'bracket', fe: [['ave', 'm', 2]] },
+  // blocks 736 and 737, the west side
+  2985: { c: 'C', up: 4, side: 3, wall: 'dark', heads: 'lintel', crown: 'parapet' },
+  879: { c: 'C', up: 3, ave: 4, side: 11, wall: 'tan', heads: 'lintel', crown: 'bracket', trim: [0.13, 0.085, 0.06], fe: [['side', 'w', 1]] },
+  157: { c: 'C', up: 4, ave: 3, wall: 'tan', heads: 'hood', crown: 'bracket' },
+  1751: { c: 'C', up: 3, ave: 4, wall: 'tan', heads: 'hood', crown: 'bracket', fe: [['ave', 'm', 2]] },
+  2567: { c: 'C', up: 3, ave: 3, wall: 'tan', heads: 'lintel', crown: 'bracket', fe: [['ave', 'n', 1]] },
+  1091: { c: 'B', stone: [1.6, 1.55, 1.45], up: 3, ave: 3, wall: 'darkred', heads: 'lintel', crown: 'bracket', trim: BLACK, fe: [['ave', 'n', 1]] },
+  763: { c: 'B', stone: [1.6, 1.55, 1.45], up: 3, ave: 3, wall: 'darkred', heads: 'hood', crown: 'bracket', trim: BLACK, fe: [['ave', 's', 2]] },
+  3123: { c: 'B', stone: [1.6, 1.55, 1.45], up: 3, ave: 3, wall: 'darkred', heads: 'brick', crown: 'bracket', trim: BLACK, fe: [['ave', 's', 2]] },
+  1953: { c: 'B', up: 3, ave: 3, wall: 'darkred', heads: 'lintel', crown: 'bracket', trim: BLACK, fe: [['ave', 's', 2]] },
+  1415: { c: 'B', up: 3, ave: 3, wall: 'red', heads: 'lintel', crown: 'bracket' },
+  792: { c: 'C', up: 4, side: 8, wall: 'red', heads: 'lintel', crown: 'bracket', fe: [['side', 0.25, 2], ['side', 0.75, 2]] },
+};
+
+/** the row kit's house, set right by its record. Doors, shops and lot walls stay as they are */
+export function byRecord(s: BuildingSpec): BuildingSpec {
+  const r = RECORDS[s.gameId]; if (!r) return s;
+  const [mat, tone] = WALLS[r.wall], ch = r.tall ?? (r.crown === 'parapet' ? 0.8 : 1.05), total = s.roofH, shop = Math.max(3.5, Math.min(4.4, total - ch - r.up * 2.85)), rest = total - ch - shop;
+  const share = Array.from({ length: r.up }, (_, i) => 1.08 - (r.up > 1 ? (0.16 * i) / (r.up - 1) : 0.08)), sum = share.reduce((a, b) => a + b, 0), way = (f: FaceSpec): 'ave' | 'side' => (Math.abs(f.b[1] - f.a[1]) > Math.abs(f.b[0] - f.a[0]) ? 'ave' : 'side');
+  const faces = s.faces.map((f): FaceSpec => {
+    const L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]), k = way(f), n = L < 4.5 ? undefined : r[k], q: FaceSpec = { ...f, fireEscape: undefined }; if (!n) return n === undefined && L > 4.5 && r[k] === undefined ? { ...f, fireEscape: undefined } : q;
+    const margin = Math.min(0.45, L * 0.05); q.margin = margin; q.bay = (L - 2 * margin) / n;
+    const fe = (r.fe ?? []).filter((e) => e[0] === k); if (!fe.length) return q; const span = fe[0][2], up = k === 'ave' ? f.b[1] < f.a[1] : f.b[0] < f.a[0]; // `up`: s runs toward north or west
+    const bays = fe.map(([, at]) => { const g = at === 'n' || at === 'w' ? 0 : at === 's' || at === 'e' ? 1 : at === 'm' ? 0.5 : at, c = up ? 1 - g : g; return Math.max(0, Math.min(n - span, Math.round(typeof at === 'number' || at === 'm' ? c * n - span / 2 : c * (n - span)))); });
+    return { ...q, fireEscape: { bays, fromFloor: 1, span } };
+  });
+  const narrowest = Math.min(...faces.filter((f) => f.kind === 'street').map((f) => f.bay ?? 3));
+  const floors = [{ ...s.floors[0], h: +shop.toFixed(3) }, ...share.map((q, i) => { const h = +((rest * q) / sum).toFixed(3); return { kind: 'single' as const, h, mat, trim: 'stone' as const, w: r.w ?? Math.min(1.0, narrowest - 0.62), sill: Math.min(0.72, h * 0.25), head: +(h - Math.min(0.55, h * 0.18)).toFixed(3), surround: true, courseAbove: r.bands && i < 2 ? 0.24 : undefined }; })];
+  const tint = { ...s.tint, ...(tone ? { [mat]: tone } : {}), ...(r.trim ? { paint: r.trim } : {}), ...(r.stone ? { stone: r.stone } : {}) }, own = mat === 'brick_paint' ? 'brick_paint' as const : 'brick' as const;
+  return { ...s, floors, faces, tint, heads: r.heads, crown: r.crown, cornice: { h: ch, proj: r.crown === 'parapet' ? 0.1 : 0.7, corbel: own }, piers: undefined, reveal: 0.2 };
+}

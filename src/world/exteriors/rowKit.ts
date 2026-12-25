@@ -19,7 +19,7 @@ export type RowType = 'rowhouse' | 'castiron' | 'tenement' | 'loft' | 'taxpayer'
 /** real reflectances (linear) turned into multipliers on a set's own clean colour (materials.ts) */
 const on = (base: V3) => (c: V3): V3 => [c[0] / base[0], c[1] / base[1], c[2] / base[2]];
 /** 1974 paint over old brick: cream gone grey, ox-blood, battleship grey, ochre, dirty white, landlord's brown */
-const PAINT: V3[] = ([[0.4, 0.37, 0.29], [0.24, 0.09, 0.07], [0.23, 0.235, 0.23], [0.35, 0.26, 0.15], [0.46, 0.44, 0.39], [0.19, 0.13, 0.1]] as V3[]).map(on([0.095, 0.105, 0.08]));
+export const PAINT: V3[] = ([[0.4, 0.37, 0.29], [0.24, 0.09, 0.07], [0.23, 0.235, 0.23], [0.35, 0.26, 0.15], [0.46, 0.44, 0.39], [0.19, 0.13, 0.1]] as V3[]).map(on([0.095, 0.105, 0.08]));
 /** shopfront enamel: the set's mid green, cream, ox-blood, near-black green, blue-grey, brown */
 export const ENAMEL: V3[] = ([[0.075, 0.118, 0.088], [0.3, 0.27, 0.2], [0.17, 0.05, 0.04], [0.05, 0.062, 0.053], [0.09, 0.11, 0.13], [0.13, 0.085, 0.055]] as V3[]).map(on([0.075, 0.118, 0.088]));
 /** cornice and cast-iron paint, plain albedos on the 'paint' set (its own fine chips; the shopfront set's big ones read as rot over a
