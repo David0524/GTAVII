@@ -21,10 +21,10 @@ code. They are not a played game: no wounds, no spent ammunition, no side jobs. 
 |---|---|
 | **M23** | **passed**, Low: run 22 (set aa67fdcd0), every step played, quit on Penn's platform and Continue, second choice; first choice in run 20 |
 | **M24** | **passed**, Low: run 19 (set 8), every step played, fight won at the first try with the guard, every picture right. "Refuse", Retry, quit in o3 and Continue: run 18 |
-| M26 | run 7: every step played. Run 8: quit in o8 and Continue right. Run 9 (set 8): o9 reached by a jump (bot), a truck before the lens (c36). Not passed; faces at o7 black on Low |
+| M26 | run 11 (Low): every step played with his own legs, fight and chase won at the first try. Not passed: a post over a third of the picture, a call from Delphine with nobody in it (c49, playing now). Quit and Continue: run 8 |
 | M25 | run 4: every step played, Kearney seen. Not passed: the film's car without a body in s1 and s2 (UI has fixed it, 788efcfa6), rain not in the set |
-| M27 | run 4: to the end; the loading dock counted as reached on the twentieth floor, the locker scene played on the crossing (both changed, c44). Not passed |
-| M28 to M32 | not played yet |
+| M27 | run 6 (Low): every step but o3b, which the bot lost. Locker scene and fight now inside Penn (won with 1 health left). Not passed: Brannock and Delphine from behind (c49, playing now), Delphine nearly black in Rita's on Low |
+| M28 to M32 | M28 run 1: to the end, but there is no march in the game (sim builds it). M29 to M32 not played yet |
 
 ## Found so far (24 Dec)
 - M23 runs 1 and 2: the job did not begin, and the fault was in my save: M23 had begun by itself while the save was being made, so it was saved as "active" with
@@ -54,10 +54,10 @@ code. They are not a played game: no wounds, no spent ammunition, no side jobs. 
 ## Rain: what needs to be seen once it is drawn (WEATHER makes it, INTEGRATION brings it in)
 | Mission | Step | Why |
 |---|---|---|
-| **M23** | **passed**, Low: run 22 (set aa67fdcd0), every step played, quit on Penn's platform and Continue, second choice; first choice in run 20 |
-| **M23** | **passed**, Low: run 22 (set aa67fdcd0), every step played, quit on Penn's platform and Continue, second choice; first choice in run 20 |
-| M25 | run 4: every step played, Kearney seen. Not passed: the film's car without a body in s1 and s2 (UI has fixed it, 788efcfa6), rain not in the set |
-| M25 | run 4: every step played, Kearney seen. Not passed: the film's car without a body in s1 and s2 (UI has fixed it, 788efcfa6), rain not in the set |
+| M23 | o1 to o3, o8, o9, o11: all the streets | the mission's weather is rain; o2 is written with rain on the grate above |
+| M23 | o10, `dlg.m23_mi_sook` | "You're soaked." Delphine's clothes should look wet too |
+| M25 | o1, o3 and o5: the streets | o5 reads "Walk back to the Corwin in the rain" |
+| M25 | o4, `dlg.m25_the_car` and `cut.m25_the_car` | "Same rain, almost."; rain on the windshield, rain-streaked glass, wipers off |
 - **M23 could not be finished by anybody past o3** (run 7, Low, build 18d910e9). The street's ground lay over the stairs of Herald Square station, mesh and physics:
   Delphine walked over the stairwell into an open lot in the middle of the block, and the token booth scene played 20 m away under her
   (`img/m23_o4_lot_in_the_block_run7.jpg`). The same over Grand Central's sunken hall, ramps and arches (M24), and wherever interiors' `below.json` has an opening:
@@ -132,6 +132,14 @@ Runs are played on a checkout of set 2 with the patches below on top, not with t
 - M23 o4 played at the top of the station stairs, the token clerk 13 m below: Brannock no longer counts as somebody she has walked up to (c35, `aside`). The way down, over the turnstile and into the
   passage was walked by itself in the lab.
 - Bot faults that spoiled runs: pressed E in a door it was through, looked for an elevator where there are stairs, hung on a parked car in a chase, walked straight at people 77 m off. All changed.
+
+## 25 December: M27 runs 5 and 6, M26 run 11, M28 run 1, Low
+
+- M27 5: died in the locker fight (o7b), Retry put her back to the step. 6: won, health 78 to 1. In o3b the step was over while the bot was still on its way out of the loft; it then
+  jumped to the dock as Delphine. Bot fault, changed: a step that is over is not walked to any more.
+- M27 o4: Brannock leans at the wall beside the door Nick comes out of and showed him, and the picture, his back all through the talk. o7: a small back at the lockers for five lines. Both c49.
+- M26 11: fire engine not in that build (c47). A payphone line had nobody in the picture; a lamp post stood before the lens in o7. Both c49.
+- M28 1: Broadway is an ordinary street with cars; the step says a march. Ordered from sim, signs and banner from characters.
 
 ## Fights as the story writes them (24 December, tools/gameplay/missionFights.ts, open floor, no cover, 12 tries each; before set 5, whose rules changed them)
 
