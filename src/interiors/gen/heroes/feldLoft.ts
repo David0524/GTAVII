@@ -188,7 +188,7 @@ export function genFeldLoft(c: GenCtx) {
   // ---------------------------------------------------------------- the ninth floor
   const y0 = f * L.fh, H = L.fh - 0.25;
   const rc = fitRect(c.ring, [x0, WALL_T, X1, zl], [x0 - 8.8, WALL_T, X1, zl], [], 0.3), a = Math.min(x0, rc[0] < X1 ? rc[0] : x0), W = X1 - a;
-  const loft = k.cell('feld_loft', [a, y0, WALL_T, X1, y0 + H, zl], f); k.unitOf(loft, 'interior.feld_loft'); k.fillOf(loft, 0.55, 5).lampDayOf(loft, 0.42); k.use(loft);
+  const loft = k.cell('feld_loft', [a, y0, WALL_T, X1, y0 + H, zl], f); k.unitOf(loft, 'interior.feld_loft'); k.fillOf(loft, 0.55, 5).lampDayOf(loft, 0.34); k.use(loft);
   const [wy0, wy1] = floorWindowY(c, f), sill = Math.max(y0 + 0.75, wy0), head = Math.min(y0 + H - 0.25, wy1);
   const wins = bayWindowSpans(c, a, X1), wo: Opening[] = wins.map(([s, e]) => ({ s0: s - a, s1: e - a, y0: sill, y1: head, depth: 0.3 }));
   k.box(a, y0 - 0.25, WALL_T, X1, y0, zl, M.concrete, { collide: true, faces: 0b000100 });
@@ -275,5 +275,6 @@ export function genFeldLoft(c: GenCtx) {
   }
   k.slot('dwayne_freight', ex - 1.35, y0, zl - 0.75, Math.PI); k.slot('cutter', cut0 + 1.09, y0, WALL_T + 0.58 + cutL * 0.56, -Math.PI / 2, HRS); k.slot('presser', a + 4.6, y0, zl - 1.72, 0, HRS);   // hands on the straight knife; at the first press
   k.marker('service', cut1 + 1.4, y0, WALL_T + cutL * 0.72, 'Mr. Feld'); k.marker('spawn', L.x0 + 0.65, y0, zl - 1.0, 'Feld Frocks, 9th floor'); k.marker('hide', a + 10.6, y0, zl - 0.55, 'behind the dress racks');
+  for (const l of k.lights) if (l.cell === loft && (l.kind === 'tube' || l.kind === 'bulb') && l.color[1] > l.color[0]) l.color = [0.96, 1, 0.78];   // cool white tubes of 1974: greenish yellow beside the daylight
   k.use(hall);
 }
