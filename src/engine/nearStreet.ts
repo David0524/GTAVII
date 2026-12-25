@@ -12,6 +12,9 @@ import type * as THREE from 'three/webgpu';
 export const NEAR_M = 60, HOLD_MS = 5000;
 /** on a slow machine 5 s are a handful of pictures, and new fronts need some 40 to be swapped in: it holds on for that many, HOLD_MAX_MS at most */
 export const HOLD_FRAMES = 40, HOLD_MAX_MS = 20_000;
+/** ...but never gives up before this many pictures (integration, 25 Dec: an overloaded machine drew none in 20 s and was let go with 1 of 15
+ *  fronts), except after HOLD_LAST_MS. For CATCHUP_FRAMES pictures after giving up, the builds get half of each picture's time */
+export const HOLD_MIN_FRAMES = 12, HOLD_LAST_MS = 60_000, CATCHUP_FRAMES = 60;
 /** per tracked mesh: were all its materials drawn with a linked program in the last picture it was in? (render/buildBudget.ts) */
 export type Track = Map<object, { frame: number; ok: boolean }>;
 /** ground, road, pavement, fronts, shop windows, by the names their owners give them */
@@ -75,11 +78,14 @@ export class NearStreet {
     if (this.cap <= 0) return true;
     this.begin(); const t = this.now(); if (!this.since) { this.since = t; this.from = this.h.frames?.() ?? 0; }
     const missing = this.missing(), heldMs = Math.round(t - this.since), frames = this.h.frames ? this.h.frames() - this.from : HOLD_FRAMES;
-    const capped = missing.length > 0 && heldMs >= this.cap && (frames >= HOLD_FRAMES || heldMs >= Math.max(this.cap, HOLD_MAX_MS));
+    const capped = missing.length > 0 && heldMs >= this.cap && (frames >= HOLD_FRAMES || (heldMs >= Math.max(this.cap, HOLD_MAX_MS) && (frames >= HOLD_MIN_FRAMES || heldMs >= HOLD_LAST_MS)));
     // nothing listed at all: the world has not arrived, which is the other gates' business, not a reason to wait here
     if (missing.length && !capped) return false;
-    this.last = { heldMs, meshes: this.near.length, drawn: this.near.filter((m) => this.track!.get(m)?.ok || !this.drawable(m)).length, missing, capped, frames }; this.end(); return true;
+    this.last = { heldMs, meshes: this.near.length, drawn: this.near.filter((m) => this.track!.get(m)?.ok || !this.drawable(m)).length, missing, capped, frames }; this.gaveUpAt = capped ? this.h.frames?.() ?? -1 : -1; this.end(); return true;
   }
+  private gaveUpAt = -1;
+  /** let go with something missing a few pictures ago: build it quickly */
+  get catchingUp() { return this.gaveUpAt >= 0 && !!this.h.frames && this.h.frames() - this.gaveUpAt < CATCHUP_FRAMES; }
   /** culling and hidden people as they were; `keep` says which people are still nobody's (a taken one is on stage) */
   end(keep: (o: THREE.Object3D) => boolean = this.stillHidden) {
     if (!this.track) return; for (const m of this.culled) m.frustumCulled = true; for (const p of this.shown) if (keep(p)) p.visible = false;

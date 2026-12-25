@@ -24,6 +24,7 @@ import {
 import { pbrArrayLayer } from './MaterialLibrary';
 import { powerAt } from '../world/PowerGrid';
 import { frameUniform } from './frameUniform';
+import { Wall } from '../shared/wallKinds';
 
 /** Material-library layers on facades (PBR step 2): 0 brick, 1 brownstone, 2 glazed terracotta, 3 cast iron, 4 tar roof. */
 export const FACADE_SETS = ['brick_tenement', 'brownstone', 'terracotta_glazed', 'cast_iron_painted', 'tar_roof'];
@@ -54,7 +55,10 @@ export function createFacadeMaterial(): FacadeMaterial {
   // (4.0 can arrive as 3.9999998 at some pixels, depending on the view), so integers are rounded and the
   // seed is quantised before anything compares or hashes them. Unrounded, style.equal(4) and the hashed
   // window id flipped per pixel as the camera moved: the "window lights bug out" report (2026-11-26).
-  const style = floor(fac.x.add(0.5)), cond = floor(fac.y.add(0.5)), floorH = fac.z;
+  const style = floor(fac.x.add(0.5)), floorH = fac.z;
+  // condition + 8 × wall kind + 128 × floors of a pale stone base (packCondition in shared/wallKinds.ts); kind 0 = not recorded, by style
+  const packed = floor(fac.y.add(0.5)), baseFloors = floor(packed.div(128)), cond = packed.mod(8), kind = floor(packed.div(8)).mod(16);
+  const isGlassWall = kind.equal(Wall.Glass), isRibbon = kind.equal(Wall.Ribbon), isMetalWall = kind.equal(Wall.Metal), modern = kind.greaterThan(8.5), recorded = kind.greaterThan(0.5);
   const seedQ = floor(fac.w.mul(65521).add(0.5)); // exact integer 0..65521 per building
   const seed = seedQ.div(65521); // for continuous noise offsets
   const st = uv();
@@ -66,9 +70,11 @@ export function createFacadeMaterial(): FacadeMaterial {
   const isDeco = style.equal(9), isBeaux = style.equal(10), isChelsea = style.equal(11);
   const bay = select(isDeco, float(1.55), select(isBeaux, float(1.8), select(isChelsea, float(2.4),
     select(isTenement, float(2.6), select(isCast.or(isLoft), float(3.3), select(isPostwar, float(1.9), float(2.45)))))));
-  const winFrac = select(isDeco, float(0.42), select(isBeaux, float(0.58), select(isCast.or(isLoft), float(0.78), select(isPostwar, float(0.82), float(0.5)))));
-  const sill = select(isCast.or(isLoft), float(0.2), float(0.3));
-  const head = select(isCast.or(isLoft), float(0.86), float(0.84));
+  // Recorded post-war walls (building research): a glass curtain wall is glass from mullion to mullion over an opaque panel that hides the floor;
+  // ribbon windows run on round the house between plain bands; metal panels have punched windows. The bays stay the style's: rooms are cut to them.
+  const winFrac = select(isGlassWall, float(1), select(isRibbon, float(1), select(isMetalWall, float(0.66), select(isDeco, float(0.42), select(isBeaux, float(0.58), select(isCast.or(isLoft), float(0.78), select(isPostwar, float(0.82), float(0.5))))))));
+  const sill = select(isRibbon, float(0.4), select(isGlassWall, float(0.27), select(isCast.or(isLoft), float(0.2), float(0.3))));
+  const head = select(isGlassWall, float(0.985), select(isCast.or(isLoft), float(0.86), float(0.84)));
   const fu = fract(u.div(bay)), fv = fract(v.div(floorH));
   const floorIdx = floor(v.div(floorH)), bayIdx = floor(u.div(bay));
   const aa = fwidth(u).add(fwidth(v)).mul(0.6).max(0.002);
@@ -76,6 +82,8 @@ export function createFacadeMaterial(): FacadeMaterial {
   const edge = (lo: any, x: any, w: any) => smoothstep(lo.sub(w), lo.add(w), x);
   const halfW = winFrac.mul(0.5);
   const inU = edge(float(0.5).sub(halfW), fu, aa.div(bay)).mul(float(1).sub(edge(float(0.5).add(halfW), fu, aa.div(bay))));
+  // mullions: slim metal bars at every bay and in its middle, proud of the glass (curtain walls and ribbons)
+  const mullU = min(min(fu, float(1).sub(fu)), abs(fu.sub(0.5))).mul(bay), mullion = select(isGlassWall.or(isRibbon), float(1).sub(edge(float(0.032), mullU, aa)), float(0));
   const inV = edge(sill, fv, aa.div(floorH)).mul(float(1).sub(edge(head, fv, aa.div(floorH))));
   const groundFloor = v.lessThan(floorH.mul(1.15));
   // storefronts: tall glass between narrow piers on commercial ground floors (not tenement stoops)
@@ -86,7 +94,7 @@ export function createFacadeMaterial(): FacadeMaterial {
   const bayHash = hash(seedQ.toUint().mul(2654435761).add(bayIdx.max(0).toUint().mul(97)).add(911));
   const hasStore = isTenement.not().or(bayHash.lessThan(0.35));
   const storeMask = select(groundFloor.and(hasStore), storeU.mul(storeV), float(0));
-  const upperMask = select(groundFloor.and(hasStore), float(0), inU.mul(inV));
+  const upperMask = select(groundFloor.and(hasStore), float(0), inU.mul(inV).mul(float(1).sub(mullion)));
   const winMaskSharp = clamp(storeMask.add(upperMask), 0, 1).mul(select(v.greaterThan(0.2), float(1), float(0)));
   // Distance LOD: when a bay is only a few pixels wide the pattern aliases into speckle; fade to the
   // average window coverage instead (also used to average lit windows).
@@ -100,7 +108,7 @@ export function createFacadeMaterial(): FacadeMaterial {
   const footprint = length(toCam).mul(facadeUniforms.pixelAngle).div(grazing); // metres per pixel along the wall
   const bayPx = footprint.div(bay); // bays per pixel
   const lodFade = smoothstep(0.25, 0.7, bayPx);
-  const coverage = winFrac.mul(head.sub(sill)).mul(0.85);
+  const coverage = winFrac.mul(head.sub(sill)).mul(select(modern, float(0.94), float(0.85)));
   const winMask = mix(winMaskSharp, coverage, lodFade);
 
   // ---------------------------------------------------------------- PBR detail (material library, step 2)
@@ -108,9 +116,13 @@ export function createFacadeMaterial(): FacadeMaterial {
   // base), ~30% of tenements as brownstone fronts, terra cotta on prewar offices / towers / Beaux-Arts / civic /
   // Deco limestone, painted iron on cast-iron fronts, tar on roofs. Detail is high-passed (divided by the set's
   // 16-texel mip) so the base colour stays the per-building vertex colour, and fades by pixel footprint.
-  const brown = isTenement.and(hash(seedQ.toUint().add(911)).lessThan(0.3));
+  const brown = kind.equal(Wall.Brownstone).or(recorded.not().and(isTenement).and(hash(seedQ.toUint().add(911)).lessThan(0.3)));
+  // a recorded house wears what it was built of, whatever its style
+  const inBase = v.lessThan(floorH.mul(baseFloors)).and(baseFloors.greaterThan(0.5));
+  const recStone = kind.equal(Wall.PaleStone).or(kind.equal(Wall.GrayStone)).or(isRibbon).or(inBase), recMetal = isGlassWall.or(isMetalWall);
   const stoneStyle = style.equal(4).or(style.equal(5)).or(isBeaux).or(style.equal(8)).or(isDeco);
-  const layer = select(isRoof, float(4), select(isCast, float(3), select(stoneStyle, float(2), select(brown, float(1), float(0)))));
+  const byStyle = select(isCast, float(3), select(stoneStyle, float(2), select(brown, float(1), float(0))));
+  const layer = select(isRoof, float(4), select(recorded, select(recStone, float(2), select(recMetal, float(3), select(brown, float(1), float(0)))), byStyle));
   const tuv = vec2(u, v).div(pbr.pick(pbr.tiles, layer));
   const texPx = fwidth(u).add(fwidth(v));
   const near = smoothstep(0.12, 0.025, texPx); // full detail under ~2.5 cm/pixel, gone by 12 cm
@@ -127,7 +139,7 @@ export function createFacadeMaterial(): FacadeMaterial {
   const brownBase = vec3(0.15, 0.085, 0.06).mul(hash(seedQ.toUint().add(77)).mul(0.35).add(0.8));
 
   // ---------------------------------------------------------------- wall material
-  const brickStyle = isTenement.or(isLoft).or(isLow).or(style.equal(0)).or(isChelsea);
+  const brickStyle = select(recorded, kind.lessThan(5.5).and(inBase.not()), isTenement.or(isLoft).or(isLow).or(style.equal(0)).or(isChelsea));
   const course = fract(v.div(0.077));
   const rowOff = floor(v.div(0.077)).mul(0.5);
   const head2 = fract(u.div(0.205).add(rowOff));
@@ -137,23 +149,29 @@ export function createFacadeMaterial(): FacadeMaterial {
   const mortarK = select(brickStyle.and(brown.not()), mortar.mul(mortarFade).mul(0.22).mul(float(1).sub(pw)), float(0));
   const blotch = mx_noise_float(vec3(u.mul(0.11), v.mul(0.13), seed.mul(37))).mul(0.5).add(0.5);
   // banding: sill / cornice lines at each floor (stone in offices, brick soldier courses in tenements)
-  const band = smoothstep(0.06, 0.0, fv).mul(select(isCast, float(0.35), float(0.18)));
+  const band = smoothstep(0.06, 0.0, fv).mul(select(modern, float(0), select(isCast, float(0.35), float(0.18))));
   // soot: streaks hang below every sill band; worse condition = heavier; ground floor grime
   const dirt = float(4).sub(cond).div(4); // 0 pristine .. 1 derelict
   const streak = mx_noise_float(vec3(u.mul(2.3), v.mul(0.06), seed.mul(13))).mul(0.5).add(0.5);
   const underSill = smoothstep(0.55, 0.0, fv).mul(streak);
-  const soot = clamp(dirt.mul(0.55).mul(underSill.mul(0.7).add(0.3)).add(select(groundFloor, float(0.18), float(0))).add(dirt.mul(0.15)), 0, 0.8);
-  const wallBase = select(brown, brownBase, vertexColor().rgb).mul(blotch.mul(0.22).add(0.88)).mul(mix(vec3(1), pRatio, pw));
+  const soot = clamp(dirt.mul(0.55).mul(underSill.mul(0.7).add(0.3)).add(select(groundFloor, float(0.18), float(0))).add(dirt.mul(0.15)), 0, 0.8).mul(select(modern, float(0.4), float(1)));
+  const wallBase = select(brown, brownBase, select(inBase, vec3(0.5, 0.46, 0.39), vertexColor().rgb)).mul(blotch.mul(0.22).add(0.88)).mul(mix(vec3(1), pRatio, pw));
   // hero treatments: Beaux-Arts rusticated base (horizontal grooves on the lower floors) and strong cornice bands
   const rustic = select(isBeaux.and(v.lessThan(floorH.mul(3))), step(fract(v.div(0.42)), 0.08).mul(0.3).mul(mortarFade.max(0.4)), float(0));
   const heroBand = select(isBeaux, smoothstep(0.1, 0.0, fv).mul(0.18), float(0));
-  const wall = wallBase.mul(float(1).sub(mortarK)).mul(float(1).sub(band)).mul(float(1).sub(soot)).mul(float(1).sub(rustic)).mul(float(1).sub(heroBand));
+  const wallPlain = wallBase.mul(float(1).sub(mortarK)).mul(float(1).sub(band)).mul(float(1).sub(soot)).mul(float(1).sub(rustic)).mul(float(1).sub(heroBand));
+  // the bars and the slim cover strips along the floors of a curtain wall, plain aluminium; joints of metal panels
+  const strip = select(isGlassWall, float(1).sub(edge(float(0.045), min(fv, abs(fv.sub(sill))).mul(floorH), aa)), float(0)), bars = mix(max(mullion, strip), select(isGlassWall, float(0.75), float(0)), lodFade); // from afar bars and panels run together: the panel share turns light, so a tower keeps its pale grid
+  const joint = select(isMetalWall, float(1).sub(edge(float(0.012), min(min(fu, float(1).sub(fu)).mul(bay), fv.mul(floorH)), aa)).mul(0.5).mul(float(1).sub(lodFade)), float(0));
+  const wall = mix(wallPlain, vec3(0.36, 0.36, 0.35), bars).mul(float(1).sub(joint));
 
   // ---------------------------------------------------------------- glass, shades, boarded, lit
   const rnd = idHash(1), rnd2 = idHash(17), rnd3 = idHash(41);
-  const shadeDown = rnd2.mul(0.8); // fraction of the window covered by a pulled shade
+  const shadeDown = select(isGlassWall, rnd2.sub(0.6).max(0).mul(1.6), rnd2.mul(0.8)); // fraction of the window covered by a pulled shade
   const shadeHere = fv.greaterThan(head.sub(head.sub(sill).mul(shadeDown))).and(groundFloor.not());
-  const glassDay = mix(vec3(0.05, 0.055, 0.06), vec3(0.11, 0.1, 0.09), rnd3);
+  // tinted plate glass of a curtain wall mirrors about a fifth of what stands before it: a dark metal-like coat, fewer drawn blinds
+  const coated = isGlassWall.and(shadeHere.not());
+  const glassDay = select(isGlassWall, mix(vec3(0.27, 0.3, 0.31), vec3(0.33, 0.35, 0.34), rnd3), mix(vec3(0.05, 0.055, 0.06), vec3(0.11, 0.1, 0.09), rnd3));
   // storefronts: dim warm interior behind the glass, a transom band above the door height
   const transom = v.greaterThan(floorH.mul(0.66));
   const storeCol = select(transom, vec3(0.16, 0.13, 0.1), mix(vec3(0.08, 0.06, 0.045), vec3(0.14, 0.1, 0.07), rnd));
@@ -164,10 +182,10 @@ export function createFacadeMaterial(): FacadeMaterial {
   const glassCol = select(boarded, boardCol, select(inStore, storeCol, select(shadeHere, shadeCol, glassDay)));
 
   // lit probability: residential evenings, offices emptier, derelict dark; storefronts lit at dusk/night
-  const resid = isTenement.or(isPostwar);
+  const resid = isTenement.or(isPostwar).and(isGlassWall.or(isRibbon).not()); // curtain walls and ribbons are offices
   const litP = facadeUniforms.night.mul(select(resid, float(0.4), float(0.16))).mul(select(cond.lessThan(0.5), float(0.08), float(1)));
   const isLit = rnd.lessThan(litP).and(boarded.not());
-  const office = style.equal(4).or(style.equal(5));
+  const office = style.equal(4).or(style.equal(5)).or(isGlassWall).or(isRibbon);
   // colour temperature spread (oversight: windows read as identical saturated orange): incandescent
   // (warm, the 1974 default at home), fluorescent tubes (green-white: most offices, some kitchens), TV blue
   // (flickering), and warm-tinted curtains with folds over some lit apartment windows
@@ -199,7 +217,7 @@ export function createFacadeMaterial(): FacadeMaterial {
   // Upper windows sit in a masonry recess: trace the view ray into it (parallax) and where it misses the glass it
   // hits the reveal: the jambs, the soffit above (darkest) or the sill below (lit from the sky). No geometry; fades
   // out with the distance LOD. Depth by construction: masonry and cast iron ~18 cm, post-war curtain wall ~6 cm.
-  const revDepth = select(isPostwar, float(0.06), select(isDeco, float(0.12), float(0.18)));
+  const revDepth = select(modern, float(0.05), select(isPostwar, float(0.06), select(isDeco, float(0.12), float(0.18))));
   const tR = normalize(cross(vec3(0, 1, 0), normalWorld));
   const tRs = sign(dot(dFdx(positionWorld), tR).mul(dFdx(u)).add(dot(dFdy(positionWorld), tR).mul(dFdy(u))).add(1e-9));
   const Vw = normalize(toCam);
@@ -214,12 +232,12 @@ export function createFacadeMaterial(): FacadeMaterial {
   const revealCol = wall.mul(revShade);
   // a stone sill proud of the wall under each upper window (lighter, catches the sky)
   const sillBand = fv.greaterThan(sill.sub(0.035)).and(fv.lessThan(sill)).and(inU.greaterThan(0.5)).and(groundFloor.not());
-  const wallSill = select(sillBand.and(isPostwar.not()), wall.mul(1.25).add(0.03), wallDeco);
+  const wallSill = select(sillBand.and(isPostwar.not()).and(modern.not()), wall.mul(1.25).add(0.03), wallDeco);
   const color = select(isRoof, tar, mix(mix(wallSill, glassCol, winMask), revealCol, reveal));
   m.colorNode = color;
-  const wallRough = mix(float(0.9), clamp(pOrm.g, 0.35, 1.0), pw.mul(0.85));
+  const wallRough = select(isGlassWall, mix(float(0.16), float(0.4), bars), select(isMetalWall, float(0.45), mix(float(0.9), clamp(pOrm.g, 0.35, 1.0), pw.mul(0.85))));
   m.roughnessNode = select(isRoof, mix(float(0.95), pOrm.g, pw.mul(0.6)), mix(wallRough, select(boarded.or(shadeHere), float(0.8), float(0.12)), winMask));
-  m.metalnessNode = spandrel.mul(0.6);
+  m.metalnessNode = select(modern, max(select(coated, winMask.mul(0.7).mul(select(inStore, float(0), float(1))), float(0)), max(bars, select(isMetalWall, float(0.5), float(0))).mul(float(1).sub(winMask)).mul(0.6)), spandrel.mul(0.6));
   m.emissiveNode = select(isRoof, vec3(0), emissiveWin.mul(winMask).mul(float(1).sub(reveal)).mul(facadeUniforms.litScale)).mul(powerAt());
   // ---------------------------------------------------------------- baked canyon occlusion (indirect light only)
   // wallAO = (distance to the facing wall, its height). The facing skyline's elevation angle seen from this

@@ -935,6 +935,29 @@ head, interiors 4e643776. 9F bed: not reproducible on current code (inside → r
 - **Open:** the things that visibly close the streets (barricades, a trench, the film shoot) are still to be built by exteriors and streets. The three lines he says are engine's; narrative may replace them (`EDGE_WORDS`), and nobody speaks them yet. Businesses, the car lot, tickets and home upgrades still answer "Not in the game yet".
 - **Checked:** 734 tests, 732 pass, 0 fail, 2 known TODO; type check and build. In the browser (Low, WebGL2) the edge on all four sides on foot and at 45 m/s by car, and a car dropped 9 m through the street. North and south with traffic, west and east by car without it (with it the car, driven blind, met another and the driver died first). **Not looked at yet:** WebGPU, High, New Game on this build, and the newspaper, the bet and Drop it on the screen.
 
+## 9.4.9 (2026-12-25): Ultra on WebGPU near shops; fronts without a house; one camera
+
+- **Black picture on Ultra, fixed** (`src/render/shaderOutputs.ts`). When a tile unloads, three built the shader of every mesh that never had one, only to list what to release. Those builds run outside any pass and had one output for the main pass's two targets, but were kept under its key. Now nothing is built only to be thrown away, and every new shader is compared with its pass: `__T74.shaderOutputs.wrong` must stay empty. Measured on integration's tree (7e2461348 plus this), WebGPU Ultra, 13:00: shops, Broadway at W 29th and the Flatiron, 0 errors each; at the shops 670 errors and a black picture before.
+- **A front whose house has left the city data stays out**, with one line in the log (`src/world/goneFronts.ts`, list written by `houseIds.ts` with `data:shapes` and `data:graft`). On integration's fronts: none left out with its own city data, 35 parts with 9.4.7's, all Tenderloin's.
+- **What 9.4.7 changed, by area:** `tools/pipeline/massing/CHANGES_9.4.7.md`; for the next batch `npx tsx tools/pipeline/massing/diff.ts <before> <after>`.
+- **One camera on foot:** mission play's look over a car that hides him (`src/camera/overCars.ts`), together with the arm that stops short of buses.
+- **Tests:** 770, 768 pass, 0 fail, 2 known TODO. **Not checked:** the fix on Low, Medium and High in integration's tree, night, rain; frame time.
+
+## 9.5.1 (2026-12-25): the street vendors' carts, no empty picture on a resize, a fairer wait for the street
+
+- **Carts:** hot dog, pretzel, ices, nut and coffee carts, newsstands, flower and fruit stands, shoeshine boxes and peddlers' cases stand on the street (`src/engine/vendorCarts.ts` runs vehicles' `VendorProps`; `?carts=0` off). Before, their owners sold from thin air. They exist near the player only (High 110 m), one new one a frame, never over ground that isn't solid yet. Hit by a car or a man running, a cart spills its goods.
+  - **Not right yet:** a cart knocked over on foot spills but stays upright (vehicles owns the tipping). A hot dog cart costs 21 draws, a flower stand up to 9. The keeper of a newsstand stands in front of it, not inside. The hot dog cart's steam is a thick white column.
+- **Empty picture:** setting a canvas's size empties it, and the browser's size observer reports after the drawing and before the picture is shown. All size changes now wait for the start of the next frame, and such a frame is always drawn, also behind a pause. This fits playtest's one empty picture on High; that it was the cause is not proven.
+- **The wait for the near street** never gives up before 12 pictures (60 s at the very most). For 60 pictures after giving up, builds get half of each picture's time instead of 15 %.
+- **Openings in the ground** past a chunk's edge count for a room's floor laid across it (interiors' patch, Grand Central's ticket offices).
+
+## 9.5.0 (2026-12-25): real walls, third batch of houses
+
+- **1,502 recorded houses wear their real walls** (`src/shared/wallKinds.ts`, `tools/pipeline/massing/walls.ts`): 505 tan, 272 brown and 177 red brick, 204 pale and 159 gray stone, 92 with ribbon windows, 61 glass curtain walls, 32 white or gray brick; 208 with a pale stone base. From research's list of wall families, only its sure ones. Before, a plain house took its color from its style alone. `npm run data:walls` fills any tree's tiles.
+- **Third batch of shapes:** list in `tools/pipeline/massing/CHANGES_BATCH3.md`. 268 stays although it was an open yard: a story room (the carriers' garage) is in it.
+- **Looked at** on integration's tree (044040817), High, WebGL2, 13:00, six places before and after. The glass tower was too black there; its panes mirror about a fifth now, **not yet looked at again**. WebGPU, night and frame time not checked.
+- **Tests:** 774, 772 pass, 0 fail, 2 known TODO.
+
 ## 9.4.8 (2026-12-25): what one owns; fronts with their own collision; first view past the pillar
 
 - **Owning things works.** Businesses, home improvements, the two car dealers, one's cars, summonses, the pound and the record page show gameplay's real books (`src/engine/OwnersBook.ts`). Dealers: Galloway at W 25th and Ninth, Park Lane Motors at Madison and E 39th, 9 to 21 h, on foot, "Go in".

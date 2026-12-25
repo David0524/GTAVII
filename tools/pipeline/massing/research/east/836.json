@@ -18,7 +18,7 @@
    "outlineFrom": "city footprint record BIN 1015870",
    "heightFrom": "record",
    "heightCertain": true,
-   "outlineCertain": false,
+   "outlineCertain": true,
    "parts": [
     {
      "id": "body",
@@ -129,7 +129,7 @@
    "outlineFrom": "city footprint record BIN 1015872",
    "heightFrom": "record",
    "heightCertain": true,
-   "outlineCertain": false,
+   "outlineCertain": true,
    "parts": [
     {
      "id": "body",

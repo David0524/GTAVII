@@ -60,7 +60,7 @@ export function convert(files: { side: 'east' | 'west'; block: string; data: Fil
 
 /** GREW.md: kept houses that got storeys after 1974, with the height before */
 export function grew(md: string): { block: string; building: number; top: number; floors: number; address: string }[] {
-  return md.split('\n').map((l) => l.split('|').map((c) => c.trim())).filter((c) => /^\d+\/\d+$/.test(c[1] ?? '')).map((c) => { const [, f, t] = c[5].match(/(\d+) st, ([\d.]+)/)!; return { block: c[1].split('/')[0], building: +c[3], top: +t, floors: +f, address: c[2] }; });
+  return md.split('\n').map((l) => l.split('|').map((c) => c.trim())).filter((c) => /^\d+\/\d+$/.test(c[1] ?? '')).map((c) => { const [, f, t] = c[5].replace(/\*\*|\([^)]*\)/g, '').match(/(\d+) st\D*([\d.]+)/)!; /* bold and remarks in brackets: corrections by hand */ return { block: c[1].split('/')[0], building: +c[3], top: +t, floors: +f, address: c[2] }; });
 }
 
 if (process.argv[1] && import.meta.url.endsWith(path.basename(process.argv[1]))) {

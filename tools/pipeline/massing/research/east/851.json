@@ -280,16 +280,16 @@
    "name": null,
    "address": "20 East 23rd Street",
    "built": null,
-   "storeys": "5 seen (low ground floor and 4 above); demolition filing 4",
+   "storeys": "5 (low ground floor and 4 above)",
    "confidence": "C",
    "outlineFrom": "city footprint record",
-   "heightFrom": "record",
-   "heightCertain": true,
+   "heightFrom": "estimate from a person at the door; the 40 ft of the demolition filing for 4 storeys is too low",
+   "heightCertain": false,
    "outlineCertain": true,
    "parts": [
     {
      "id": "body",
-     "top": 12.2,
+     "top": 14.5,
      "ring": [
       [
        132.9,

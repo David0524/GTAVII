@@ -4,6 +4,7 @@
  * public-domain sources listed in the plan. Only board 1's building is specified so far.
  */
 import { facesFromRing, type BuildingSpec } from './facade';
+import { dropGoneFronts } from '../goneFronts';
 
 export const HERO_BUILDINGS: Record<string, BuildingSpec> = {
   /** Western Union Telegraph Building, 186 Fifth Ave (SW corner of 5th Ave and 23rd St), Henry J. Hardenbergh, 1883–84.
@@ -165,6 +166,7 @@ HERO_BUILDINGS.w23_669 = {
 /** Buildings installed together (one shell collapse, one base height). The prow shop (FLAT_CC) waits for its own
  *  footprint pass: with the nose override the tower now covers the lot's tip. */
 export const HERO_GROUPS: Record<string, string[]> = { wu186: ['wu186'], flatiron: ['flatiron', 'flatiron_ph'], f200: ['f200'], b1107: ['b1107'], w23_669: ['w23_669'] };
+dropGoneFronts(HERO_BUILDINGS, HERO_GROUPS); // a front whose house has left the city data stays out (engine)
 void FLAT_CC;
 
 /** LiDAR shell height (m above the road) of each replaced building, to find its base from the streamed shell. */

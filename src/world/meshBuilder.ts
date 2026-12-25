@@ -11,6 +11,7 @@ import { type ChunkData, type BuildingRec, type DoorRecC, GroundKind, Style, Bui
 import { buildingCondition } from '../shared/condition';
 import { buildProps } from './props';
 import { floorHeight } from '../shared/facade';
+import { packCondition } from '../shared/wallKinds';
 import type { OpeningsFn, Span } from './openings';
 
 export const SIDEWALK_H = 0.15;
@@ -147,7 +148,7 @@ function extrude(b: Builder, rec: BuildingRec, col: RGB, roofCol: RGB, hf: Heigh
   // Facade record: real floor-to-floor height from the data (clamped to period-plausible values).
   const floorH = floorHeight(rec.height, rec.minHeight, rec.floors);
   const seed = ((Math.imul(rec.id, 2654435761) >>> 0) % 100000) / 100000;
-  b.curFac = [rec.style, cond, floorH, seed];
+  b.curFac = [rec.style, packCondition(cond, rec.wall), floorH, seed];
   for (let r = 0; r < rec.rings.length; r++) {
     const ring = rec.rings[r];
     const n = ring.length / 2;
@@ -314,8 +315,8 @@ export function buildChunk(data: ChunkData, chunkSize: number, hf: HeightFn = ()
   const g = new Builder(); g.facadeMode = true; // ground: facade.x = surface kind (GroundKind; 10 = curb face)
   let maxHeight = 0;
   for (const rec of data.buildings) {
-    let col = jitter(rec.id, STYLE_COLORS[rec.style] ?? STYLE_COLORS[0]);
-    if (rec.flags & BuildingFlag.Hero) col = [col[0] * HERO_TINT[0], col[1] * HERO_TINT[1], col[2] * HERO_TINT[2]];
+    let col = jitter(rec.id, rec.wall?.color ?? STYLE_COLORS[rec.style] ?? STYLE_COLORS[0]);
+    if (rec.flags & BuildingFlag.Hero && !rec.wall) col = [col[0] * HERO_TINT[0], col[1] * HERO_TINT[1], col[2] * HERO_TINT[2]];
     const cond = buildingCondition({ id: rec.id, year: rec.year, style: rec.style, use: rec.use, floors: rec.floors, flags: rec.flags, x: ox + rec.rings[0][0] });
     extrude(bAll, rec, col, ROOF, hf, cond, cut);
     if (rec.height >= 12) extrude(bLod, rec, col, ROOF, hf, cond);
@@ -323,7 +324,9 @@ export function buildChunk(data: ChunkData, chunkSize: number, hf: HeightFn = ()
   }
   const half = chunkSize / 2;
   const gz = opts.oz ?? 0, box = [ox - half, gz - half, ox + half, gz + half] as const;
-  buildGround(g, data, half, hf, sinkQuads(opts.floors?.(...box) ?? [], ox, gz, opts.groundOpenings?.(...box)));
+  // (a room's panel is laid whole, past this chunk's edge too: its openings there count as well, or the panel closed Grand Central's hall from the next chunk)
+  const floors = opts.floors?.(...box) ?? [], reach = floors.reduce((m, u) => { const X = [u.ox, u.ox + u.ux * u.w, u.ox + u.nx * u.d, u.ox + u.ux * u.w + u.nx * u.d], Z = [u.oz, u.oz + u.uz * u.w, u.oz + u.nz * u.d, u.oz + u.uz * u.w + u.nz * u.d]; return [Math.min(m[0], ...X), Math.min(m[1], ...Z), Math.max(m[2], ...X), Math.max(m[3], ...Z)]; }, [...box]) as [number, number, number, number];
+  buildGround(g, data, half, hf, sinkQuads(floors, ox, gz, opts.groundOpenings?.(...reach)));
   // road paint: thin quads on the road surface (terrain-following), kind 20 white / 21 yellow
   for (const st of data.paint) {
     g.curFac = [st.kind === 2 ? 21 : 20, 0, 0, 0];
