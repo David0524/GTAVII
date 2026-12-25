@@ -120,7 +120,7 @@ export function buildInterior(req: BuildRequest): BuiltInterior {
   let verts = 0, tris = 0;
   for (const c of cells) for (const m of [c.opaque, c.glass]) if (m) { verts += m.position.length / 3; tris += m.index.length / 3; }
   // nobody stands in a shut shop: a slot without hours of its own keeps the shop's (sim fills slots by the hour; the cinema's house staff have sim's showing hours)
-  if (u.kind !== 'hero' && u.kind !== 'cinema_lobby' && !isCoreKind(u.kind)) { const h = KINDS[u.kind].hours; if (h) for (const s of k.slots) s.hours ??= h; }
+  if (u.kind !== 'hero' && u.kind !== 'cinema_lobby' && !isCoreKind(u.kind)) { const h = u.hours ?? KINDS[u.kind].hours; if (h) for (const s of k.slots) s.hours ??= h; }
   stockCounters(u.kind, k.markers, k.slots, u.id);
   let volume = 0; for (const c of cells) if (!c.variant) volume += (c.box[3] - c.box[0]) * (c.box[4] - c.box[1]) * (c.box[5] - c.box[2]);
   return {

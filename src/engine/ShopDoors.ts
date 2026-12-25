@@ -78,6 +78,9 @@ export function nearestCounter(markers: readonly CounterMarker[], p: { x: number
 /** What the keeper says when the shop's rules refuse (gameplay/items/shop.ts names its reasons in code: the counterman said "no_money"). */
 const REFUSED: Record<string, string> = {
   no_money: 'Not enough on you.', closed: "We're closed.", no_stock: 'All out.', not_stocked: "Don't carry it.", full: "You can't carry any more of that.",
+  locked: 'Not to a stranger.', unknown: "Don't carry it.", bad_qty: "Can't sell you that.", not_possible: "Can't be done.", not_here: 'Not here.', owned_already: 'You have one already.', doesnt_fit: 'Nothing in your size.', no_colour: 'Not in that color.', pending: "It's on its way.",
   no_permit: 'Not without a permit.', not_buying: "I don't buy those.", not_owned: "You haven't got one.",
 };
+/** "Closed. Opens at 6 AM" for a shut door */
+export function closedSign(opens: string): string { const [h, m] = opens.split(':').map(Number); return `Closed. Opens at ${h % 12 || 12}${m ? `:${String(m).padStart(2, '0')}` : ''} ${h < 12 ? 'AM' : 'PM'}`; }
 export const refusal = (reason?: string) => REFUSED[reason ?? ''] ?? 'Not today.';

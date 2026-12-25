@@ -341,6 +341,11 @@ export class Interiors {
       const w = new THREE.Vector3(mx - nx * 0.9, d.hinge[1], mz - nz * 0.9).applyMatrix4(L.matrix); return { id: d.id, x: v.x, y: v.y, z: v.z, out: { x: w.x, z: w.z }, into: { x: (v.x - w.x) / 1.5, z: (v.z - w.z) / 1.5 } };
     });
   }
+  /** the shut shop whose street door he stands at: when it opens ("06:00"); null: none, or it is open */
+  shutHere(p: { x: number; y: number; z: number }): string | null {
+    for (const L of this.live.values()) { const h = L.unit.hours; if (!h || isCoreKind(L.unit.kind) || L.id === this.openFor || isOpen(h, this.clockMin)) continue; for (const d of this.streetDoors(L.id)) if (Math.abs(d.y - p.y) < 1.5 && Math.hypot(d.out.x - p.x, d.out.z - p.z) < 1.3) return h[0]; }
+    return null;
+  }
   /** World state for story decor (content/foreshadow.json): the engine/mission runtime installs this. */
   private story: { flag(id: string): boolean; quest(id: string): 'unmet' | 'active' | 'done' } = { flag: () => false, quest: () => 'unmet' };
   /** collectibles resolved to units (buildIndex), passed into each unit's build */

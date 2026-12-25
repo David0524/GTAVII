@@ -141,7 +141,7 @@ import { Simulation, type ArchetypeDef } from './sim';
 import { createCharacterFactory, prefetchCharacterAssets, type CharacterFactory } from './characters';
 import { MODEL_BY_ID } from './vehicles/models';
 import { eaten } from './gameplay/items/edible';
-import { shopDoors, onStreet, nearestDoor, nearestCounter, localArea, Greeter, refusal, type LocalGoods, type ShopDoor } from './engine/ShopDoors';
+import { shopDoors, onStreet, nearestDoor, nearestCounter, localArea, Greeter, refusal, closedSign, COUNTER_REACH, type LocalGoods, type ShopDoor } from './engine/ShopDoors';
 import { variantOf } from './vehicles/assets';
 import { PrebuildPool } from './characters/prebuild';
 import { goodsTexCap } from './interiors/goodsAtlas';
@@ -1512,7 +1512,7 @@ async function main() {
       const g = gp?.g as unknown as Record<string, (...a: unknown[]) => unknown> | undefined; if (!g?.permitStatus) return undefined;
       return {
         status: () => { const r = g.permitStatus() as { status: 'none' | 'pending' | 'held' | 'refused'; day?: number }; return { status: r.status, day: r.day === undefined ? undefined : `day ${r.day}` }; },
-        apply: () => { const r = g.applyForPermit() as string; return r === 'applied' || r === 'pending' || r === 'held' ? { ok: true, text: r } : { ok: false, text: r }; },
+        apply: () => { const r = g.applyForPermit() as string; return r === 'applied' || r === 'pending' || r === 'held' ? { ok: true } : { ok: false, text: refusal(r) }; },
       };
     },
     get custody() {
@@ -1537,7 +1537,7 @@ async function main() {
     },
     get garage() {
       const g = gp?.g as unknown as Record<string, (...a: unknown[]) => unknown> | undefined; if (!g?.carModsView) return undefined;
-      const wrap = (r: unknown) => (r === true || r === 'installed' ? { ok: true } : { ok: false, text: typeof r === 'string' ? r : 'not_possible' });
+      const wrap = (r: unknown) => (r === true || r === 'installed' ? { ok: true } : { ok: false, text: refusal(typeof r === 'string' ? r : 'not_possible') });
       return { mods: (car: string) => g.carModsView(car) as never, install: (car: string, m: string) => wrap(g.installMod(car, m)), respray: (car: string, col: string, tier: 'quick' | 'quality') => wrap(g.respray(car, col, tier)), resprayPrice: g.resprayPrice ? (t: 'quick' | 'quality') => g.resprayPrice(t) as number : undefined };
     },
     stealth: () => (gp?.g as unknown as { stealthView?(): ReturnType<NonNullable<UiHost['stealth']>> } | undefined)?.stealthView?.() ?? null,
@@ -1720,7 +1720,7 @@ async function main() {
         if (r?.voice) void A?.preloadRoute?.(r.voice, r.passenger ?? companionCast[0])?.catch(() => undefined);
       }
     },
-    prompts: () => (driving?.driving && !driving.car ? [] : driving?.driving ? [['vehicle', driving.hotwiring ? 'Hot-wire' : 'Get out'], ['jump', 'Handbrake'], ['map', 'Map']] as [ButtonAction, string][] : mode === 'onfoot' ? [...(elevPrompt ? [['use', elevPrompt] as [ButtonAction, string]] : [...(carPrompt ? [['vehicle', carPrompt] as [ButtonAction, string]] : []), ...(gpContext && !(carPrompt && input.activeDevice !== 'kbm') ? [['use', gpContext] as [ButtonAction, string]] : [])]), ['sprint', 'Sprint'], ['jump', 'Jump · climb'], ['map', 'Map'], ['inventory', 'Pockets']] : [['sprint', 'Fast'], ['rise', 'Up'], ['sink', 'Down'], ['photo', 'Back to player']].filter(() => devTools)) as [ButtonAction, string][],
+    prompts: () => (driving?.driving && !driving.car ? [] : driving?.driving ? [['vehicle', driving.hotwiring ? 'Hot-wire' : 'Get out'], ['jump', 'Handbrake'], ['map', 'Map']] as [ButtonAction, string][] : mode === 'onfoot' ? [...(elevPrompt ? [...(sitPrompt ? [['vehicle', sitPrompt] as [ButtonAction, string]] : []), ['use', elevPrompt] as [ButtonAction, string]] : [...(carPrompt ? [['vehicle', carPrompt] as [ButtonAction, string]] : []), ...(gpContext && !(carPrompt && input.activeDevice !== 'kbm') ? [['use', gpContext] as [ButtonAction, string]] : [])]), ['sprint', 'Sprint'], ['jump', 'Jump · climb'], ['map', 'Map'], ['inventory', 'Pockets']] : [['sprint', 'Fast'], ['rise', 'Up'], ['sink', 'Down'], ['photo', 'Back to player']].filter(() => devTools)) as [ButtonAction, string][],
     // a new game starts where narrative's opening does (spawns.json spawn.player_start: the Flatiron's north prow, facing uptown)
     newGame: () => {
       // how the leads feel about people when the story opens (narrative's relationship_seeds.json; every trust gate counts from these)
@@ -2113,7 +2113,7 @@ async function main() {
     const c = Math.cos(p.yaw), s = Math.sin(p.yaw), off = (a: number, b: number) => ({ x: p.x + a * c + b * s, y: p.y, z: p.z - a * s + b * c }); // (a to the eater's right, b toward him)
     roomFood.place(mealAt.room, 'meal', n === null ? null : [{ dish: (['eggs', 'eggs_half', 'eggs_end'] as const)[n], x: p.x, y: p.y, z: p.z, yaw: p.yaw }, { dish: 'setting', ...off(0, 0.03), yaw: p.yaw }, { dish: 'coffee', ...off(0.23, -0.12), yaw: p.yaw + 0.5 }]); };
   const sitDown = () => {
-    const s = stool; if (!s || !gp) return; dishes(null); mealAt = s; const pl = plateAt(s.seat), down = physics.ray(pl.x, s.seat.y + 1.7, pl.z, 0, -1, 0, 1.2, player.collider); const top = down === null ? 1 : 1.7 - down, mark = interiors!.markers(s.room).filter((m) => /^perla_plate|_plate$/.test(m.name ?? '') && Math.hypot(m.x - pl.x, m.z - pl.z) < 0.4)[0]; mealPlate = { x: mark?.x ?? pl.x, y: mark?.y ?? s.seat.y + (Math.abs(top - 1) < 0.08 ? 1 : top), z: mark?.z ?? pl.z, yaw: s.seat.yaw }; // (a lunch counter's top is drawn at 1 m; its solid block ends 4 cm lower, and so did the plate)
+    const s = stool; if (!s || !gp) return; const costs = gp.g.mealPrice(s.shop); if (costs !== null && gp.g.inv.ensure(party.activeId).money < costs) { uiEvents.emit('notify', { kind: 'toast', text: `A plate is $${(costs / 100).toFixed(2)}. ${refusal('no_money')}` }); return; } dishes(null); mealAt = s; const pl = plateAt(s.seat), down = physics.ray(pl.x, s.seat.y + 1.7, pl.z, 0, -1, 0, 1.2, player.collider); const top = down === null ? 1 : 1.7 - down, mark = interiors!.markers(s.room).filter((m) => /^perla_plate|_plate$/.test(m.name ?? '') && Math.hypot(m.x - pl.x, m.z - pl.z) < 0.4)[0]; mealPlate = { x: mark?.x ?? pl.x, y: mark?.y ?? s.seat.y + (Math.abs(top - 1) < 0.08 ? 1 : top), z: mark?.z ?? pl.z, yaw: s.seat.yaw }; // (a lunch counter's top is drawn at 1 m; its solid block ends 4 cm lower, and so did the plate)
     const F = (FOOD_FILE as { sit?: { biz?: string; lines?: string[] } } | undefined)?.sit, biz = SHOPS_JSON.find((q) => q.id === s.shop)?.biz ?? ''; mealRoll = Math.random();
     const own = F?.biz === biz ? cookLine(F?.lines ?? [], { roll: mealRoll, clouds: worldClock.weather === 'overcast', rain: worldClock.weather === 'rain' }) : null; meal.sit(s.seat, (biz ? gp.g.greetedAt(biz) : null) ?? own);
     mealFrom.eye.copy(director.gameplay.position); director.gameplay.getWorldDirection(mealFrom.at).multiplyScalar(3).add(mealFrom.eye); mealFrom.fov = (director.gameplay as THREE.PerspectiveCamera).fov;
@@ -2246,7 +2246,7 @@ async function main() {
   const simFwd = new THREE.Vector3();
   // in-view spawns stay beyond this (sim fe9ba45); traffic dithers in over 0.4 s (vehicles 028f6e3), so it can be close
   const simFade = 45;
-  let gpContext: string | null = null, ctxT = 0, carPrompt: string | null = null, elevPrompt: string | null = null;
+  let gpContext: string | null = null, ctxT = 0, carPrompt: string | null = null, elevPrompt: string | null = null, /** beside "Shop", on the other key */ sitPrompt: string | null = null, /** at the door of a shut shop */ shutAt: string | null = null;
   // Elevators (stage 1: fade ride; src/engine/Elevators.ts). Banks are interiors' movers in the interior the
   // player is in; the fade and the floor dial are an engine overlay (the UI's HUD stays as it is).
   const elevFade = Object.assign(document.createElement('div'), { className: 't74-elevator-fade' });
@@ -2280,7 +2280,7 @@ async function main() {
   // beds and waits (gameplay request 24): an interiors bed/wait marker within reach shares the elevator's use slot
   let restSpot: RestSpot | null = null, restAtHome = false, restBusy = false;
   let rungsAt: LadderRun | null = null, switchAt = false, onRungs = false;
-  const useElevOrRest = () => { elevPrompt = null; if (switchAt) { switchAt = false; missions?.useDone(); } else if (rungsAt) { player.climbLadder(rungsAt); rungsAt = null; } else if (stool) { sitDown(); stool = null; } else if (shopSpot) uiRef.ui?.show('shop', { shop: shopSpot.id }); else if (restSpot) uiRef.ui?.show('sleep'); else elevators.use(); };
+  const useElevOrRest = () => { if (shutAt) return; elevPrompt = null; if (switchAt) { switchAt = false; missions?.useDone(); } else if (rungsAt) { player.climbLadder(rungsAt); rungsAt = null; } else if (stool && !shopSpot) { sitDown(); stool = null; } else if (shopSpot) uiRef.ui?.show('shop', { shop: shopSpot.id }); else if (restSpot) uiRef.ui?.show('sleep'); else elevators.use(); };
   const elevDebug: ElevatorBank[] = [];
   let touchHost: ReturnType<typeof gameplayTouch> | undefined;
 
@@ -2498,19 +2498,23 @@ async function main() {
           if (!elevPrompt && ins && !restBusy) { restSpot = nearestRest(mk, player.pos, home); if (restSpot?.kind === 'wait' && missions?.active) restSpot = null; /* nobody waits an hour in the middle of a job; the chair by the Arden's door took E from the door (M23) */ if (restSpot) elevPrompt = restSpot.kind === 'bed' ? 'Sleep' : 'Wait'; }
           // a shop's door on foot, out of a job's way (board 16): "Go in" opens its counter (shops.json, all 11)
           // inside: interiors' keyed counter (96a3dd62) at 2 m opens it ("Shop"); outside, the door from the address
-          const mayShop = !gp?.g.inFight && (!missions || missions.maySpare());
+          const mayShop = !gp?.g.inFight && (!missions || missions.mayShop());
           const eatIn = ins?.interiorId ?? (interiors?.slots(OPEN_COUNTER).some((q) => Math.hypot(q.x - player.pos.x, q.z - player.pos.z) < 6) ? OPEN_COUNTER : null); // (the counter that is open to the avenue: its stools stand outside)
-          stool = !meal.at && !talkOn && eatIn && !inCar && mayShop && (!elevPrompt || restSpot?.kind === 'wait') && (gp?.g.searchView().phase ?? 'none') === 'none' ? freeStool(eatIn, mk) : null; if (stool) { elevPrompt = 'Sit down and eat'; restSpot = null; }
-          const ctr = !elevPrompt && !inCar && mayShop && ins ? nearestCounter(mk as never, player.pos) : null;
+          stool = !meal.at && !talkOn && eatIn && !inCar && mayShop && (!elevPrompt || restSpot?.kind === 'wait') && (gp?.g.searchView().phase ?? 'none') === 'none' ? freeStool(eatIn, mk) : null; const plate = stool ? gp?.g.mealPrice(stool.shop) ?? null : null; sitPrompt = null; if (stool) { elevPrompt = `Sit down and eat${plate ? ` · $${(plate / 100).toFixed(2)}` : ''}`; restSpot = null; }
+          // at a stool by the counter both are offered: a coffee over it, or a plate sitting down (he wanted a 20-cent coffee and got a plate for $1.75). By thumb there is one button: the stool he stands at, else the counter
+          const ctr = (!elevPrompt || (stool && !input.isTouch)) && !inCar && mayShop && ins ? nearestCounter(mk as never, player.pos, stool || /^(diner|coffee_shop)$/.test(ins.kind) ? 3.5 : COUNTER_REACH) : null;
+          if (ctr && stool) { sitPrompt = elevPrompt; elevPrompt = null; } shutAt = !elevPrompt && !inCar && !ins ? interiors?.shutHere(player.pos) ?? null : null;
           shopSpot = ctr?.shop ? { id: ctr.shop, name: SHOP_NAME.get(ctr.shop) ?? ctr.name ?? 'Counter', x: ctr.x, z: ctr.z } : !elevPrompt && !inCar && !ins && mayShop && gp?.g.contextAction()?.kind !== 'door' /* the door he stands at, not a counter up to 14 m off */ ? nearestDoor(doorsOfShops(), player.pos.x, player.pos.z) : null;
+          if (shutAt && !shopSpot) elevPrompt = closedSign(shutAt); else shutAt = null;
           if (shopSpot) elevPrompt = ctr ? 'Shop' : `Go in · ${shopSpot.name.replace(/ \(.*\)$/, '')}`;
-          if (talkOn || player.onLadder || meal.at) { stool = null; elevPrompt = null; restSpot = null; shopSpot = null; rungsAt = null; switchAt = false; } // nothing to press while he is spoken to
+          if (talkOn || player.onLadder || meal.at) { stool = null; elevPrompt = sitPrompt = shutAt = null; restSpot = null; shopSpot = null; rungsAt = null; switchAt = false; } // nothing to press while he is spoken to
         }
         if (elevPrompt) carPrompt = null;
       }
       if (playing && !frozen && !elevFrozen) {
         if (inCar) { if (input.pressed('vehicle') && driving!.useInCar() === 'exited') orbit.snap(player.pos, player.heading); }
         else if (elevPrompt && input.pressed('use')) useElevOrRest();
+        else if (sitPrompt && input.pressed('vehicle')) { sitPrompt = elevPrompt = null; sitDown(); stool = shopSpot = null; }
         else if (carPrompt && input.pressed('vehicle')) driving!.tryEnter();
         // GTA V keys: F (car) and E (interact) are separate, so a car nearby no longer swallows E; on the pad Y serves both
         // and the car wins, as before

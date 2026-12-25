@@ -2011,7 +2011,8 @@ export class Gameplay {
     return true;
   }
   /** a plate at the counter, eaten where he sits (engine/sitMeal): paid when it comes; false: he hasn't the money, or they don't serve it */
-  counterMeal(shop: string): boolean { const lead = this.player?.lead, price = !lead ? null : this.reg.shops.has(shop) ? this.shops.price(shop, 'item.diner_meal') : this.reg.items.get('item.diner_meal')?.price ?? null; return !!lead && price !== null && this.inv.spend(lead, price, `shop:${shop}`); }
+  mealPrice(shop: string): number | null { return this.reg.shops.has(shop) ? this.shops.price(shop, 'item.diner_meal') : this.reg.items.get('item.diner_meal')?.price ?? null; }
+  counterMeal(shop: string): boolean { const lead = this.player?.lead, price = this.mealPrice(shop); return !!lead && price !== null && this.inv.spend(lead, price, `shop:${shop}`); }
   /** and what it gives, bite by bite: together what the bought plate gives */
   mealBite(share: number) { if (this.player) this.healthSys.treat(this.player.id, { heal: (this.reg.items.get('item.diner_meal')?.heal ?? 40) * share, stopBleeding: share > 0, wearRelief: 0.5 * share }); }
   /** what he has put down himself, where it lies */
@@ -2243,6 +2244,8 @@ export class Gameplay {
       if (!unit || !mine) return; this.carCollision({ attacker: unit, target: mine, contact: 'rear_quarter', closing: r.relSpeed, angleDeg: Math.abs(r.angleDeg), targetSpeed: this.pc.speed }); });
     // street vendors placed by the sim (STREET_VENDORS.md): spawned and gone as carts arrive and leave
     sim.on('vendorSpawned', (e) => { this.registerVendor(String(e.id), e.kind, e.x, e.z, e.variant === undefined ? undefined : Number(e.variant)); if (e.pedId !== undefined) this.vendorPed.set(String(e.id), Number(e.pedId)); if (e.cart?.prop) this.cartProp.set(String(e.cart.prop), String(e.id)); });
+    // those already standing when gameplay arrives: their 'vendorSpawned' has been and gone (at a new game's start seven of ten, the hot dog man too)
+    for (const v of ((sim as unknown as { vendorViews?: readonly { id: string; kind: VendorKind; cartX: number; cartZ: number; variant?: number; pedId?: number; prop?: string | null }[] }).vendorViews ?? [])) { this.registerVendor(v.id, v.kind, v.cartX, v.cartZ, v.variant); if (v.pedId !== undefined) this.vendorPed.set(v.id, v.pedId); }
     sim.on('vendorGone', (e) => this.vendorPos.delete(String(e.id)));
     sim.on('cartHit', (e) => this.cartHit(String(e.id), { by: e.by === 'player' || e.by === this.player?.id ? 'player' : e.byVehicle ? 'car' : 'npc', speed: e.speed ?? 0, driving: !!e.byVehicle }));
     for (const k of ['dispatched', 'responderArrived', 'responderLeft'] as const) sim.on(k, (e) => this.emit('notice', { kind: k, ...e }));
