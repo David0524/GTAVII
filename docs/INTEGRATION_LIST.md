@@ -47,6 +47,14 @@ Engine 9.4.3 (421f10356), loading 7086c3e65 + ce329b842's opening wait, neck fix
 door 13d09da82, ?story=0 for pictures. Fix: a tile waiting for its fronts keeps its real ground (High on WebGPU began on black). Build with `npm run build` or
 `build:fast`: a bare `vite build` leaves out loading's first files.
 
+## The light step (12-25, 04:45 UTC; NOT PASSED YET: WebGPU, night, rain and a diner on High, and timing are still to come)
+
+Look critic's light 96cb494c9 (hues kept, a real white, brighter shade by day), bus riders (15X: 120-205 ms a bus down to about 17), car paint 78153b1f7,
+PERF's cheaper Low ground d02786bc5 (?groundlite=0 for before). Seen: New Game on High and Low (WebGL2) pass; Low at noon, in rain and at night; High at noon and
+golden hour. Tests before the Low ground: 1862 unit, 405 gameplay, all pass; 37 ground tests with it; the whole suite passed with it on the Fifth branch, but for one
+timing test that passes alone. New Game on High and the High pictures were taken before the Low ground, which High does not use.
+Known: cars look as if they hover by day; the look critic's shadow fix comes later.
+
 ## Low against 9.4, step by step (timing chat, software renderer, walk route; goal: within 5%)
 
 | step | commit | frame against 9.4 | main thread against 9.4 | against the step before |
@@ -67,7 +75,7 @@ loading's patch is in.
 
 ## Next steps, in order (oversight, 12-25)
 
-1. Light step: look critic's light 96cb494c9, bus riders, car paint, cheaper Low ground (d02786bc5).
+1. (in, not passed yet) Light step: look critic's light 96cb494c9, bus riders, car paint, cheaper Low ground (d02786bc5).
 2. Fifth, the Empire State, the park's plants 225538de, loading 9066f6653.
 3. Engine 9.4.6 (cccf36c3f), its own step: 117 new houses, 59 redrawn, 54 gone, 28 lower. 34 city tiles clash with streets' curbs and W 33rd, so its data does not go in whole; engine asked how.
 4. Crowd, Herald with interiors 9c1f17ab9, food 6ff846dfd, Garment 0cc1d4211, 42nd; then sim, weather, characters with hair, movement, vehicles, UI.
