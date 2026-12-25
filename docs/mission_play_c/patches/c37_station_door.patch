@@ -1,0 +1,113 @@
+From 44e5b744cfcd946d4e322524e43203bd1b7c6373 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 04:24:13 +0000
+Subject: [PATCH] The station's door lets him in: a counter inside a building
+ is not offered at its street door; names and price in the newsstand's list
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01H4ZSJ9DrKEE8czNWzoqrDJ
+---
+ content/items/consumables.json | 2 +-
+ content/items/quest.json       | 3 ++-
+ src/engine/ShopDoors.ts        | 3 +++
+ src/main.ts                    | 6 +++---
+ tests/shopDoors.test.ts        | 7 ++++++-
+ 5 files changed, 15 insertions(+), 6 deletions(-)
+
+diff --git a/content/items/consumables.json b/content/items/consumables.json
+index f99a7a1a2..5f7c3ec0c 100644
+--- a/content/items/consumables.json
++++ b/content/items/consumables.json
+@@ -32,7 +32,7 @@
+     },
+     {
+       "id": "item.cigarettes",
+-      "name": "Pack of cigarettes (invented brand: Harbor Lights)",
++      "name": "Pack of cigarettes",
+       "price": 0.55,
+       "effect": "none (flavour; NPC barter)"
+     },
+diff --git a/content/items/quest.json b/content/items/quest.json
+index 29a695ee5..c435fd759 100644
+--- a/content/items/quest.json
++++ b/content/items/quest.json
+@@ -39,7 +39,8 @@
+     },
+     {
+       "id": "item.chewing_gum",
+-      "name": "Pack of chewing gum"
++      "name": "Pack of chewing gum",
++      "price": 0.1
+     },
+     {
+       "id": "item.shopping_bag",
+diff --git a/src/engine/ShopDoors.ts b/src/engine/ShopDoors.ts
+index d53e7d410..2c80121c8 100644
+--- a/src/engine/ShopDoors.ts
++++ b/src/engine/ShopDoors.ts
+@@ -11,6 +11,9 @@ export interface ShopDoor { id: string; name: string; x: number; z: number }
+ 
+ /** A street corner's centre is in the crossing; the shop's door is on one of its four sidewalk corners, so reach is wide. */
+ export const SHOP_REACH = 14;
++/** Shops that have no door on the street: their counter stands inside a building that can be entered (`built`), and is found there. The Herald Square
++ *  station's newsstand, down on the mezzanine, opened at the station's own door, and nobody got down to the trains (M23). */
++export const onStreet = <S extends { at?: string }>(shops: S[], built: (room: string) => boolean) => shops.filter((s) => !(s.at?.startsWith('interior.') && built(s.at)));
+ 
+ export function shopDoors(shops: ShopDef[], biz: BizDef[], resolve: (ref: string) => { x: number; z: number } | null) {
+   const byId = new Map(biz.map((b) => [b.id, b]));
+diff --git a/src/main.ts b/src/main.ts
+index 723b5a6d3..44df44729 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -125,7 +125,7 @@ import { HOLD_MS, NearStreet } from './engine/nearStreet';
+ import { Simulation, type ArchetypeDef } from './sim';
+ import { createCharacterFactory, prefetchCharacterAssets, type CharacterFactory } from './characters';
+ import { MODEL_BY_ID } from './vehicles/models';
+-import { shopDoors, nearestDoor, nearestCounter, type ShopDoor } from './engine/ShopDoors';
++import { shopDoors, onStreet, nearestDoor, nearestCounter, type ShopDoor } from './engine/ShopDoors';
+ import { variantOf } from './vehicles/assets';
+ import { PrebuildPool } from './characters/prebuild';
+ import { goodsTexCap } from './interiors/goodsAtlas';
+@@ -1410,7 +1410,7 @@ async function main() {
+   const SHOP_NAME = new Map(SHOPS_JSON.map((s) => [s.id, s.name ?? (Array.isArray(BIZ_JSON) ? BIZ_JSON : BIZ_JSON?.businesses ?? []).find((b) => b.id === s.biz)?.name ?? '']).filter(([, n]) => n) as [string, string][]);
+   const doorsOfShops = () => {
+     if (shopDoorList || !missions) return shopDoorList ?? [];
+-    const r = shopDoors(SHOPS_JSON, Array.isArray(BIZ_JSON) ? BIZ_JSON : BIZ_JSON?.businesses ?? [], (ref) => missions!.resolve(ref));
++    const r = shopDoors(onStreet(SHOPS_JSON, (room) => !!interiors?.unit(HERO_CHILDREN[room] ?? room)), Array.isArray(BIZ_JSON) ? BIZ_JSON : BIZ_JSON?.businesses ?? [], (ref) => missions!.resolve(ref));
+     if (r.missing.length) console.warn('shops without a door (address did not resolve):', r.missing.join(', '));
+     return (shopDoorList = r.doors);
+   };
+@@ -2379,7 +2379,7 @@ async function main() {
+           // inside: interiors' keyed counter (96a3dd62) at 2 m opens it ("Shop"); outside, the door from the address
+           const mayShop = !gp?.g.inFight && (!missions || missions.maySpare());
+           const ctr = !elevPrompt && !inCar && mayShop && ins ? nearestCounter(mk as never, player.pos) : null;
+-          shopSpot = ctr?.shop ? { id: ctr.shop, name: SHOP_NAME.get(ctr.shop) ?? ctr.name ?? 'Counter', x: ctr.x, z: ctr.z } : !elevPrompt && !inCar && !ins && mayShop ? nearestDoor(doorsOfShops(), player.pos.x, player.pos.z) : null;
++          shopSpot = ctr?.shop ? { id: ctr.shop, name: SHOP_NAME.get(ctr.shop) ?? ctr.name ?? 'Counter', x: ctr.x, z: ctr.z } : !elevPrompt && !inCar && !ins && mayShop && gp?.g.contextAction()?.kind !== 'door' /* the door he stands at, not a counter up to 14 m off */ ? nearestDoor(doorsOfShops(), player.pos.x, player.pos.z) : null;
+           if (shopSpot) elevPrompt = ctr ? 'Shop' : `Go in · ${shopSpot.name.replace(/ \(.*\)$/, '')}`;
+           if (talkOn || player.onLadder) { elevPrompt = null; restSpot = null; shopSpot = null; rungsAt = null; switchAt = false; } // nothing to press while he is spoken to
+         }
+diff --git a/tests/shopDoors.test.ts b/tests/shopDoors.test.ts
+index c5a81b04f..e758ceb39 100644
+--- a/tests/shopDoors.test.ts
++++ b/tests/shopDoors.test.ts
+@@ -1,7 +1,7 @@
+ import { test } from 'node:test';
+ import assert from 'node:assert/strict';
+ import fs from 'node:fs';
+-import { shopDoors, nearestDoor } from '../src/engine/ShopDoors';
++import { shopDoors, onStreet, nearestDoor } from '../src/engine/ShopDoors';
+ 
+ test('shop doors: located by their own corner, or their business\'s place or corner; unresolved ones listed, not guessed', () => {
+   const pos: Record<string, { x: number; z: number }> = { 'W 38th St & 8th Ave': { x: 10, z: 20 }, 'loc.cafe': { x: -50, z: 5 } };
+@@ -36,3 +36,8 @@ test('shop counters: the nearest keyed counter marker within 2 m on the same flo
+   assert.equal(nearestCounter(mk, { x: 0, y: 4, z: 0.5 })?.shop, 'shop.upstairs');
+   assert.equal(nearestCounter(mk, { x: 5, y: 0, z: 0 }), null);
+ });
++
++test('a counter down in a station is not offered at the street door of the station; one whose room this build lacks still is', () => {
++  const shops = [{ id: 'mezz', at: 'interior.herald_sq_station' }, { id: 'corner', at: 'W 34th St & 6th Ave' }, { id: 'gone', at: 'interior.not_built' }, { id: 'biz', biz: 'b' }];
++  assert.deepEqual(onStreet(shops, (r) => r === 'interior.herald_sq_station').map((q) => q.id), ['corner', 'gone', 'biz']);
++});
+-- 
+2.43.0
+
