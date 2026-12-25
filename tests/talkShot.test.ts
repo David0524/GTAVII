@@ -46,3 +46,10 @@ test('a seated speaker is looked at over what stands on his desk, and over the n
   const boxes = [wall(0.45, 0.8, 1.05), wall(1.75, 1.85, 1.2)], ray: Ray = (...a) => { const r = boxes.map((b) => b(...a)).filter((q): q is number => q !== null); return r.length ? Math.min(...r) : null; };
   for (const head of [1.15, 1.6]) { const s = talkShot(ray, { x: 0, y: 0, z: 0, head: 1.15, yaw: 0 }, { x: 0, y: 0, z: 1.4, head }, 1); assert.ok(s, `listener at ${head}`); assert.ok(s!.eye.y >= 1.5, `the lens at ${s!.eye.y.toFixed(2)} m`); }
 });
+
+test('who speaks with his back to a listener far off is shown from the front, not from her place behind him (M9: Lonnie and Teddy were two backs in the dark)', async () => {
+  const { ahead, talkShot } = await import('../src/engine/talkShot');
+  const lonnie = { x: 0, y: 0, z: 0, head: 1.6, yaw: 0 }, far = { x: 1, y: 0, z: -14, head: 1.6 };
+  const l = ahead(lonnie, far)!; assert.ok(l.z > 1, 'before him'); const shot = talkShot(() => null, lonnie, l, 1)!; assert.ok(shot.eye.z > 0.5, 'the lens sees his face');
+  assert.equal(ahead(lonnie, { ...far, z: -3 }), null, 'near: she is in the talk'); assert.equal(ahead(lonnie, { ...far, z: 14 }), null, 'he looks at her'); assert.equal(ahead({ ...lonnie, yaw: undefined }, far), null);
+});

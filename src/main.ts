@@ -24,6 +24,8 @@ import { World } from './world/World';
 import { loadSkyline } from './world/Skyline';
 import { Atmosphere } from './world/Atmosphere';
 import { FlyCamera } from './camera/FlyCamera';
+import { carHeight, type CarBox } from './camera/overCars';
+import { DIMS } from './sim/traffic';
 import { ThirdPersonCamera } from './camera/ThirdPersonCamera'; // UI-written, engine-reviewed and owned (CAMERA_SPEC); replaces OrbitCamera
 import { CameraDirector } from './camera/CameraDirector';
 import { DebugHud, FrameStats } from './engine/debug/DebugHud';
@@ -41,7 +43,7 @@ import { ladderAt, ladderRuns, type LadderRun } from './engine/ladders';
 import { Elevators, elevatorBanks, wayByElevator, type ElevatorBank } from './engine/Elevators';
 import { followStep } from './engine/companionFollow';
 import { npcSeed } from './engine/npcSeed';
-import { createTalkCuts, inTheWay, type Talker } from './engine/talkShot';
+import { ahead, createTalkCuts, inTheWay, type Talker } from './engine/talkShot';
 import { createTalkLight } from './engine/talkLight';
 import { arrivalYaw, carTalk, driverTalk, eyeToEye, firstPole, frameSide, hides, inFull, phoneSide } from './engine/sceneFrame';
 import { FrameGuard } from './engine/FrameGuard';
@@ -678,6 +680,8 @@ async function main() {
   // Gameplay cameras write into director.gameplay; the director owns the real camera (cutscene hand-off).
   const director = new CameraDirector(camera);
   const orbit = new ThirdPersonCamera(director.gameplay, input, physics, player.collider);
+  // (parked cars and his own are solid and the arm's own cast knows them; only what the sim drives is missing from it)
+  { const list: CarBox[] = []; orbit.traffic = () => { list.length = 0; if (sim) for (const v of sim.vehicles) if (Math.abs(v.x - player.pos.x) < 14 && Math.abs(v.z - player.pos.z) < 14) { const [l, w] = DIMS[v.vclass] ?? [5.4, 2]; list.push({ x: v.x, y: v.y, z: v.z, yaw: v.yaw, hl: l / 2, hw: w / 2, h: carHeight(v.vclass) }); } return list; }; }
   orbit.indoors = (x, y, z) => !!insideWhere && !!interiors?.inside(x, y, z);
   let lensClose = false; orbit.onPlayerFade = (alpha) => { lensClose = alpha < 0.7; };
   const camTune = () => Object.assign(orbit.tune, { follow: settings.get('onFootFollow'), shake: settings.get('cameraShake'), reduceMotion: settings.get('reduceMotion'), mobile: document.body.classList.contains('touch') });
@@ -2023,7 +2027,7 @@ async function main() {
   /** the same from the car, standing: the camera shows who speaks */
   const frameFromCar = () => {
     if (carTalked.looks) { carTalked.looks = false; (body as unknown as { lookAt?(p: null): void }).lookAt?.(null); } // (set again below while the talk is on)
-    const who = driving?.driving && uiRef.ui?.state === 'play' ? missions?.scenePartner ?? null : null, v = driving?.car?.v; if (!driving) return; if (!driving.driving) driving.lens(camera, 0, false); if (!who || !v || v.speed > 1) { driving.talk = null; carTalked.who = ''; return; }
+    const who = driving?.driving && uiRef.ui?.state === 'play' ? missions?.scenePartner ?? null : null, v = driving?.car?.v; if (!driving) return; if (!driving.driving) driving.lens(camera, 0, false); { const w = who && v ? whereIs(who) : null; driving.listens = !!w && Math.hypot(w.x - player.pos.x, w.z - player.pos.z) < 25; } if (!who || !v || v.speed > 1) { driving.talk = null; carTalked.who = ''; return; }
     const at = whereIs(who); if (!at || Math.hypot(at.x - player.pos.x, at.z - player.pos.z) > 25) { driving.talk = null; return; }
     if (carTalked.who !== who) { carTalked.who = who; carTalked.from = carTalk((x, y, z, ax, ay, az, len) => physics.ray(x, y, z, ax, ay, az, len), v.object.position, at); }
     // his own lines: his face at the wheel, turned to whom he speaks to
@@ -2099,7 +2103,8 @@ async function main() {
     const near = (q: { x: number; y: number; z: number }) => Math.abs(q.y - player.pos.y) < 2 && Math.hypot(q.x - player.pos.x, q.z - player.pos.z) < 9;
     const people = () => { about.length = 0; const out: { x: number; y: number; z: number; id: number; head?: number }[] = []; if (sim) for (const list of [sim.peds, sim.occupants] as readonly (readonly { x: number; y: number; z: number }[])[]) for (const p of list) if (near(p) && !castStage.takes(p.x, p.y, p.z)) { out.push({ x: p.x, y: p.y, z: p.z, id: about.length }); about.push(p); }
       let k = -1; for (const b of castStage.bodies()) if (b.who !== by && b.who !== to && near(b.at)) out.push({ x: b.at.x, y: b.at.y, z: b.at.z, id: k--, head: eyesOver(b.ch) }); for (const c of companions) { const n = c.ch.object.name; if (!(by && n.startsWith(`character:${by}:`)) && !(to && n.startsWith(`character:${to}:`))) { const q = c.ch.object.position; out.push({ x: q.x, y: q.y, z: q.z, id: k--, head: eyesOver(c.ch) }); } } return out; };
-    const was = cuts.shot, now = cuts.update(Math.max(dt, Math.min(2, (performance.now() - cutAt) / 1000)), orbit.sinceLooked, by, to, talkerFor, aroundHim, people); orbit.shot = now;
+    const s0 = by && by !== '@lead' ? talkerFor(by) : null, l0 = s0 && to ? talkerFor(to) : null, away = s0 && l0 ? ahead({ ...s0, yaw: s0.yaw ?? castStage.bodies().find((b) => b.who === by)?.ch.object.rotation.y }, l0) : null;
+    const was = cuts.shot, now = cuts.update(Math.max(dt, Math.min(2, (performance.now() - cutAt) / 1000)), orbit.sinceLooked, by, away ? '@ahead' : to, (w) => (w === '@ahead' ? away : talkerFor(w)), aroundHim, people); orbit.shot = now;
     cutAt = performance.now(); if (!now) { unseen.clear(); return; } if (now !== was) { unseen.clear(); unseenT = 0; }
     if ((unseenT -= dt) <= 0) { unseenT = 0.2; const s = by ? talkerFor(by) : null; if (s) for (const p of people()) if (p.id >= 0 && (inTheWay(p, now.eye, s, 0.42) || Math.hypot(p.x - now.eye.x, p.z - now.eye.z) < 0.6)) unseen.add(about[p.id]); } // who walks through the picture
   };

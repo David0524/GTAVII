@@ -9,6 +9,13 @@ interface P { x: number; y: number; z: number }
 export interface Talker extends P { /** his eyes above his feet (m): 1.6 standing, about 1.15 on a chair */ head: number; /** the way he faces, (sin, cos); not known: towards the other */ yaw?: number }
 export interface Shot { eye: P; at: P; fov: number; over: boolean; /** +1, -1: the side of the line from speaker to listener it stands on, seen from above, for the LISTENER's next shot the other sign */ side: 1 | -1; /** people who have to be out of the way for it */ hide: number[] }
 export const NEAR = 1.35, FAR = 3.3;
+/** Whom he speaks to is far off (`FAR_OFF` m) and behind him: somebody who overhears or watches. From there the picture is his back (M9: Delphine 14 m behind
+ *  Lonnie and Teddy). So the shot is made as if he spoke to somebody two steps before him; null: the listener will do. */
+export function ahead(s: Talker, l: Talker): Talker | null {
+  const dx = l.x - s.x, dz = l.z - s.z, D = Math.hypot(dx, dz); if (s.yaw === undefined || D < FAR_OFF || (dx * Math.sin(s.yaw) + dz * Math.cos(s.yaw)) / D > 0.35) return null;
+  return { x: s.x + Math.sin(s.yaw) * 1.8, y: s.y, z: s.z + Math.cos(s.yaw) * 1.8, head: 1.6 };
+}
+const FAR_OFF = 7;
 /** how far a face may be turned from the lens and still be a face (rad) */
 const TURN = 1.25;
 const LENS = 0.22;

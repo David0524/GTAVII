@@ -40,9 +40,9 @@ export function carTalk(ray: Ray, c: P, at: P): P | null {
   const dx = at.x - c.x, dz = at.z - c.z, D = Math.hypot(dx, dz); if (D < 1) return null; const ux = dx / D, uz = dz / D, back = Math.min(NEAR_SPEAKER, D + 1.5);
   // from right beside the car it has to clear the bonnet: 2.6 m from its middle, else a step to the side is enough
   const aside = D - back < 2.6 ? 2.9 : 1.4; let best: P | null = null, top = 0;
-  for (const s of [1, -1]) for (const k of [1, 0.7, 1.4]) {
+  for (const s of [1, -1]) for (const k of [1, 0.7, 1.4, 0.4]) {
     const q = { x: at.x - ux * back - uz * aside * s * k, y: Math.max(c.y, at.y) + 1.75, z: at.z - uz * back + ux * aside * s * k }, vx = at.x - q.x, vz = at.z - q.z, V = Math.hypot(vx, vz), vy = at.y + 1.45 - q.y;
-    const L = Math.hypot(V, vy), free = ray(at.x, at.y + 1.45, at.z, -vx / L, -vy / L, -vz / L, L) ?? L, score = free / L - (k === 1 ? 0 : 0.05); if (score > top + 0.02) { top = score; best = q; }
+    const L = Math.hypot(V, vy), free = Math.min(...[0, 0.3, -0.3].map((o) => { const sx = at.x + vz / V * o, sz = at.z - vx / V * o, bx = q.x - sx, bz = q.z - sz, B = Math.hypot(bx, vy, bz); return (ray(sx, at.y + 1.45, sz, bx / B, -vy / B, bz / B, B) ?? B) / B * L; })) /* (all of him: a lamp post covered half of Delroy) */, score = free / L - (k === 1 ? 0 : 0.05); if (score > top + 0.02) { top = score; best = q; }
   }
   return top > 0.9 ? best : null;
 }

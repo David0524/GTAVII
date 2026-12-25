@@ -404,7 +404,9 @@ export class Driving {
     const i = this.d.input;
     for (const o of this.cars) {
       if (o === this.car) {
-        const raw = { throttle: i.gas, brake: i.brake, steer: i.move.x, handbrake: i.isHeld('jump') };
+        // somebody talks to him at the window: his foot stays on the brake till he gives gas. In Drive it crept on at 2 m/s, out of Navarro's talk (M3)
+        const stay = this.listens && i.gas < 0.05 && o.v.speed < 4;
+        const raw = { throttle: i.gas, brake: stay ? Math.max(i.brake, 0.7) : i.brake, steer: i.move.x, handbrake: i.isHeld('jump') };
         o.v.setInput(i.activeDevice === 'kbm' ? raw : this.assist.apply(raw, o.v, h));
       } else o.v.setInput({ throttle: 0, brake: 1, steer: 0, handbrake: true });
       o.v.update(h);
@@ -460,6 +462,8 @@ export class Driving {
 
   /** who speaks to the player in his car, and from where the camera shows him (engine/sceneFrame carTalk); null: behind the car as ever */
   talk: { from: { x: number; y: number; z: number }; to: { x: number; y: number; z: number } } | null = null;
+  /** somebody outside is talking to him */
+  listens = false;
   private spoke: { x: number; z: number } | null = null;
   private sizes = new WeakMap<object, { top: number; half: number }>();
   /** how high and how long (half) he is, measured once on his solid body */

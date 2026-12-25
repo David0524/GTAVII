@@ -1,3 +1,4 @@
+import { overCars, type CarBox } from './overCars';
 import * as THREE from 'three/webgpu';
 import RAPIER from '../shared/rapier';
 import type { Input } from '../input/Input';
@@ -92,8 +93,14 @@ const fs0 = (t: CamTune) => Math.min(1, Math.max(0.1, t.follow)) / 0.6;
 
 /** the shortest arm the lens is given to be in the room with him (m) */
 const INDOOR_ARM = 1.1;
+/** round traffic: how often it looks (s) and how fast the lens goes there (1/s) */
+const REACH_MIN = 0.3;
+const CARS = { every: 0.12, rate: 5 };
 export class ThirdPersonCamera {
   yaw = 0;
+  /** the traffic round him, which has no colliders (camera/overCars); null: none of it counts */
+  traffic: (() => readonly CarBox[]) | null = null;
+  private lift = 0; private reach = 1; private carsT = 0; private round = { lift: 0, reach: 1 };
   pitch = -0.05;
   /** User zoom (wheel/pinch). Scales the gait arm lengths; 5.6 = as designed. */
   distance = 5.6;
@@ -351,6 +358,16 @@ export class ThirdPersonCamera {
     // a hard floor: even at minimum arm, never let the lens end up past the hit
     const lens = hit && free < MIN_ARM ? Math.max(0.05, free) : this.armLen;
     pos.copy(origin).addScaledVector(dirArm, Math.min(this.armLen, lens));
+    // ---- traffic: over a car's roof, before a truck
+    const street = !!this.traffic && this.aim < 0.05 && this.climb < 0.05 && !this.indoors?.(origin.x, origin.y - 1.5, origin.z);
+    if (!street) this.round = { lift: 0, reach: 1 };
+    else if ((this.carsT -= dt) <= 0) {
+      this.carsT = CARS.every; const h0 = { x: head.x, y: feet.y + 1.55, z: head.z };
+      this.round = overCars(h0, pos, this.traffic!(), (q) => { const x = q.x - h0.x, y = q.y - h0.y, z = q.z - h0.z, L = Math.hypot(x, y, z) || 1; return ph.world.castRay(new RAPIER.Ray(h0, { x: x / L, y: y / L, z: z / L }), L + RADIUS, true, undefined, this.filter, this.exclude) === null; }) ?? { lift: 0, reach: REACH_MIN };
+    }
+    { const r = this.lensT > 0 ? 1 : k(CARS.rate, dt); this.lift += (this.round.lift - this.lift) * r; this.reach += (this.round.reach - this.reach) * r; if (Math.abs(this.lift) < 0.005) this.lift = 0; if (this.reach > 0.995) this.reach = 1; }
+    if (this.reach < 1) { pos.x = origin.x + (pos.x - origin.x) * this.reach; pos.y = origin.y + (pos.y - origin.y) * this.reach; pos.z = origin.z + (pos.z - origin.z) * this.reach; }
+    pos.y += this.lift;
     // landing dip
     if (this.dipAge < 1) pos.y -= this.dip * Math.sin(Math.PI * this.dipAge);
     // terrain floor: only while the lead is at grade. heightAt knows nothing of subway wells or areaway stairs cut through
@@ -371,7 +388,7 @@ export class ThirdPersonCamera {
         if (left !== right) { const t = left ? -LENS.turn : LENS.turn, y = yaw + t; if (armFree({ x: Math.sin(y) * cp, y: dirArm.y, z: Math.cos(y) * cp }).f > this.armLen - 0.3) { this.swing = t; this.debug.lensTurns++; } }
       }
     }
-    this.euler.set(pitch, yaw, 0);
+    this.euler.set(pitch - Math.atan2(this.lift, Math.max(1.5, this.armLen * this.reach)), yaw, 0); // (raised over a car: down at him)
     this.camera.quaternion.setFromEuler(this.euler);
 
     // ---- player fade when the lens is close
