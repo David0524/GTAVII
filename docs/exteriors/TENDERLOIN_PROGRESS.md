@@ -91,3 +91,27 @@ W 28th from Sixth (`w28b`) is over the 18k limit, cause not looked into yet.
 escapes. The outline and height were already right there. All of it is **confidence C**: research's written description of one photograph about ten years after 1974, which I have not compared with the game picture by picture.
 Ground floors are not taken over. Lots where another building stood are listed for engine in `ENGINE_REQUEST_MASSING_TENDERLOIN.md` and keep their old fronts until the map changes.
 Not taken over yet: St. Francis church, its monastery and school, the police station and the fire station (they need builders of their own); 319 Seventh and other towers only have wall and bays right.
+
+## Dec 25: the map of 1974, odd buildings, windows
+
+**On the switch.** `map.ts` has two maps. `MAP_946 = false` is the old city data; `true` goes in with engine 9.4.7 (263535e37), in the same commit, never alone. 3572c938e holds the data for 9.4.6.
+
+| Built | Id | Source | Confidence |
+|---|---|---|---|
+| Parking lot, Broadway at W 31st | 990002 | building research | C |
+| High Line at the end of W 30th | 990001 | outline from the laser survey | C |
+| Governor Clinton with its real setbacks | 2525 | laser survey, landmark-type descriptions | B |
+| 340 Eighth: frame at full height, stone halfway | 3054 | research; how far it stood in summer 1974 is a guess | D |
+| 835 Sixth and the garage at 325 W 35th | 920053, 4042 | building research | C |
+| St. Francis: church, school, friary | 762, 500, 2680 | photograph in the Penn area statement of 2022, laser survey | B |
+| Station house, 134-138 W 30th | 3737 | the same statement's photograph and text | B |
+| Painted firms down 16 loft side walls | `stacks.ts` | narrative's `signs_walls.json` | C (walls chosen by address) |
+
+**Windows** (`windowLife.ts`, kit): each house keeps its window habits; frames, shades, drapes, plants and machines differ by floor and tenant. Gold lettering on loft windows has 32 firms instead of 8
+(`upperletters.py`, same texture size); the trades beside the new names are mine, for narrative to change.
+
+**Still wrong**
+1. The lot has no cars, and the wall behind it is black where the old house's baked shadow still lies; it goes when light is baked on the new map.
+2. 300 Seventh (3868) and 282 Seventh (896) are not started. 3452 stands 46.7 m high where research has a light three-story corner house; 554 is one front where two houses stood.
+3. Of the five portraits only the Corwin has been put beside a photograph.
+4. The lot's booth, the school's steps and other parts drawn by their own builders have no collision.
