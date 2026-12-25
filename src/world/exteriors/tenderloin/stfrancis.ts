@@ -5,7 +5,7 @@ import type { BuildingSpec, FaceSpec, FacadeTools } from '../facade';
 import type { Kit } from '../kit';
 import { arch, block, corbels, pierced, pointed, prism, rect, turn, type Lod, type P2, type Skin, type V3 } from './mason';
 
-const BUFF: Skin = { m: 'brick', c: [1.06, 1.36, 1.3] }, CREAM: Skin = { m: 'brick', c: [1.12, 1.55, 1.62] }, GRAYB: Skin = { m: 'brick', c: [0.8, 1.14, 1.42] }, RED: Skin = { m: 'limestone_smooth', c: [0.5, 0.2, 0.16] }, STONE: Skin = { m: 'limestone_smooth', c: [0.62, 0.6, 0.57] }, SLATE: Skin = { m: 'slate', c: [1.1, 1.1, 1.1] }, COPPER: Skin = { m: 'paint', c: [0.17, 0.31, 0.23] };
+const BUFF: Skin = { m: 'brick', c: [0.92, 1.1, 1.0] }, CREAM: Skin = { m: 'brick', c: [1.3, 1.86, 2.05] }, GRAYB: Skin = { m: 'brick', c: [0.8, 1.14, 1.42] }, RED: Skin = { m: 'limestone_smooth', c: [0.36, 0.145, 0.105] }, STONE: Skin = { m: 'limestone_smooth', c: [0.62, 0.6, 0.57] }, SLATE: Skin = { m: 'slate', c: [1.1, 1.1, 1.1] }, COPPER: Skin = { m: 'paint', c: [0.17, 0.31, 0.23] };
 /** all three in one frame: s east from the tower's middle, d toward the street from the lot line */
 const X = -486.3, Z = -675.4, at = (k: Kit, oy: number, back = 0) => { k.f = { ox: X, oy, oz: Z - back, tx: 1, tz: 0, nx: 0, nz: 1 }; };
 const slope = (k: Kit, w: Skin, p: V3[], n: V3) => { const l = Math.hypot(...n); k.col = w.c; k.grime = 0.95; k.poly(w.m, p, [n[0] / l, n[1] / l, n[2] / l]); k.col = null; };
