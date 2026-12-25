@@ -209,7 +209,7 @@ export function createGroundMaterial(lite = false, o: { water?: boolean; detail?
       const cell: any = vec2(x, z).mul(70), a: any = hash(cell.x.floor().add(cell.y.floor().mul(311)).add(20000)).mul(6.2832), k: any = hash(cell.y.floor().add(cell.x.floor().mul(173)).add(9000)).pow(3).mul(0.35).mul(smoothstep(0.03, 0.008, px)) /* most stones lie flat, a few stand up and catch the lamp */;
       const bumps: any = vec2(nd.x, nd.y.negate()).mul(near).mul(0.25).add(vec2(a.cos(), a.sin()).mul(k)).add(vec2(n2.sub(0.5), n4.sub(0.5)).mul(0.05));
       const V: any = normalize(cameraPosition.sub(p)), n: any = normalize(vec3(bumps.x, 1, bumps.y));
-      g.assign(min(lampGlint(n, V, mix(float(0.46), float(0.36), water.z)), vec3(4)).mul(water.x).mul(water.z).mul(float(1).sub(water.y.mul(mix(float(0.5), float(1), wetU.ssr)))));
+      g.assign(min(lampGlint(n, V, mix(mix(float(0.46), float(0.36), water.z), wetU.glintRough as any, float(1).sub(wetU.ssr))), vec3(4)).mul(water.x).mul(water.z).mul(float(1).sub(water.y.mul(mix(float(0.5), float(1), wetU.ssr)))));
     });
     return g;
   })();

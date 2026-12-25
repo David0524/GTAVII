@@ -52,6 +52,8 @@ export class HdriSky {
   readonly glareCap = uniform(1e6);
   /** 1: the sun stands near the horizon */
   readonly lowSun = uniform(0);
+  /** the light the air round it scatters, added to the photograph */
+  readonly goldC = uniform(new THREE.Color(0, 0, 0)); goldK = 0.55; discK = 4;
   readonly ground = uniform(new THREE.Color(0.3, 0.22, 0.16));
   private index: Index | null = null;
   private loader = new THREE.TextureLoader();
@@ -119,7 +121,9 @@ export class HdriSky {
     const L0: any = dot(col, vec3(0.2126, 0.7152, 0.0722)).toVar(), cl: any = cloudAtSun(d).toVar(), L: any = min(dot(col, vec3(0.2126, 0.7152, 0.0722)), this.cloudLight as any), glare: any = smoothstep(0.93, 1, cosT).pow(2);
     const over: any = max(L0.div(this.glareCap as any).sub(0.55), 0), held: any = col.div(over.add(1));
     const cloud = vec3(0.975, 0.99, 1.01).mul(L).mul(cl.w.mul(0.3).add(0.52).add(cl.y.mul(glare.mul(1.5).add(0.55))));
-    return { rgb: mix(held, cloud, cl.x.mul(band.oneMinus())).add(vec3(this.sunDisc as any).mul(disc.add(glow)).mul(cl.z)), band };
+    // the gold round a sun near the horizon: wide and flat along it, steep upwards
+    const gold: any = vec3(this.goldC as any).mul(max(cosT, 0).pow(900).mul(0.55).add(max(cosT, 0).pow(70).mul(0.45))).mul(max(d.y, 0).mul(-5).exp());
+    return { rgb: mix(held.add(gold), cloud, cl.x.mul(band.oneMinus())).add(vec3(this.sunDisc as any).mul(disc.add(glow)).mul(cl.z)), band };
   }
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   private nodeA: any; private nodeB: any; private none: THREE.Texture;
@@ -203,9 +207,10 @@ export class HdriSky {
     // our sun: visible while above the horizon (the photograph's own was removed)
     const vis = Math.min(1, Math.max(0, (sunEl + 0.6) / 1.2));
     const low = Math.min(1, Math.max(0, (sunEl - 0.5) / 9)); // near the horizon one can look into it: an orange disc, not a hole in the picture
-    this.sunDisc.value.copy(sunColor).multiplyScalar((200 * low * low + 3.2 / exposure) * vis);
+    this.sunDisc.value.copy(sunColor).multiplyScalar((200 * low * low + this.discK / exposure) * vis);
     this.glareCap.value = (0.42 + 60 * Math.max(0, (sunEl - 6) / 10)) / exposure;
     this.lowSun.value = this.curA ? Math.min(1, Math.max(0, (sunEl + 3) / 2.5)) : 0;
+    this.goldC.value.setRGB(1, 0.5, 0.14).multiplyScalar(this.goldK / exposure * (this.curA ? Math.min(1, Math.max(0, (sunEl + 5) / 5)) * Math.min(1, Math.max(0, (12 - sunEl) / 8)) : 0));
     Object.assign(this.info, { a: this.curA, b: this.curB, t: +t.toFixed(3), gainA: +ga.toFixed(4), gainB: +gb.toFixed(4), target: +target.toFixed(5) });
   }
 }

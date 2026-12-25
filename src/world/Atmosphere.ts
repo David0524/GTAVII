@@ -268,7 +268,7 @@ export class Atmosphere {
       // colour (its violet dusk, the twilight dome's blue) shows through the photograph's structure
       this.hdri.maxAmount = 0.55 + 0.45 * Math.max(smooth(-1, 10, el), this.overcast); // (a cloud deck hides the open evening behind it)
       this.hdri.update(worldClock.weather, el, azimuth < 180, Math.atan2(this.sunDir.z, this.sunDir.x), this.analyticMean, seen, this.sun.color, dt, cloudW > 0 ? cloudOpen / this.eye : dusk.level / seen, Math.max(cloudW, dusk.hold), snap); // the sky brightens with the opened exposure
-      this.hdri.sunDisc.value.multiplyScalar(1 - this.overcast); // the photographed overcast has no sun; ours goes with it
+      this.hdri.sunDisc.value.multiplyScalar(1 - this.overcast); this.hdri.goldC.value.multiplyScalar(1 - this.overcast); // the photographed overcast has no sun; ours goes with it
       const k = this.hdri.mesh.visible ? (this.hdri.amount.value as number) : 0;
       // the photographs carry their own twilight; the additive dome would double it
       this.twilight.amount.value = (this.twilight.amount.value as number) * (1 - k) * (1 - this.overcast);

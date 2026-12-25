@@ -37,7 +37,7 @@ export const wetU = {
   /** 1 while the reflection pass runs (High, Ultra); 0: the ground adds a plain sky sheen instead (Low, Medium) */
   ssr: uniform(0),
   /** without the pass: how strong the sky's and the lamps' own shine is drawn */
-  sheen: uniform(0.9), glint: uniform(2.4),
+  sheen: uniform(0.9), glint: uniform(2.4), glintRough: uniform(0.36),
   /** the sky at the horizon, scene-linear: what an off-screen reflection falls back to */
   sky: uniform(new THREE.Color(0.2, 0.2, 0.22)),
   /** world xz of the wet map's corner */
