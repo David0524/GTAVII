@@ -2,7 +2,7 @@
  * Which part of the picture costs the pixel work? Two builds side by side on Low (oversight 12-24: Low +32% since 9.4). At each spot
  * one part of the scene at a time gets a flat material (same shape, same movement, no lighting or textures) and the GPU
  * process's CPU time per frame (/proc, all threads) is read against the untouched picture. What disappears is that part's shading.
- *   npx tsx tools/perf/pixparts.ts --a=<dist> --b=<dist> [--qa= --qb=] [--tier=low] [--frames=6] [--rounds=2] [--night] --out=<json>
+ *   npx tsx tools/perf/pixparts.ts --a=<dist> --b=<dist> [--qa= --qb=] [--tier=low] [--frames=6] [--rounds=2] [--night] [--parts=ext_glass,ext_stone|ext_brick,ext*: mesh names] --out=<json>
  * Software rendering: compares builds and parts, says nothing about frame rates.
  */
 import { chromium, type Page } from 'playwright';
@@ -21,7 +21,7 @@ const gpuOf = (root: number) => { const ps = fs.readdirSync('/proc').filter((d) 
 const SPOTS: [string, number, number, number][] = [['W 23rd', -100, -42, -90], ['Flatiron', -29, -42, -98], ['park edge', 28, -60, -47], ['park', 62, -92, 51], ['5th Ave north', -29, -100, 0]];
 // --spots='name,x,z,yaw;...' instead
 if (opt.spots) SPOTS.splice(0, SPOTS.length, ...opt.spots.split(';').map((v) => { const [n, ...q] = v.split(','); return [n, ...q.map(Number)] as [string, number, number, number]; }));
-const PARTS = ['all', 'ground', 'city', 'parks', 'vehicles', 'crowd', 'furniture', 'sky', 'other'];
+const PARTS = opt.parts ? opt.parts.split(',') : ['all', 'ground', 'city', 'parks', 'vehicles', 'crowd', 'furniture', 'sky', 'other'];
 type Side = { name: string; page: Page; gpu: number; close: () => Promise<void>; errs: string[] };
 const open = async (name: string, dir: string, q: string): Promise<Side> => {
   const base = await serve(dir); await loadTerrain(`${base}/data/terrain.bin`);
@@ -39,7 +39,7 @@ const open = async (name: string, dir: string, q: string): Promise<Side> => {
     const flatOf = (m: any) => { let f = flat.get(m); if (!f) { f = new K.MeshBasicNodeMaterial({ color: 0x808080, side: m.side, transparent: m.transparent, depthWrite: m.depthWrite, depthTest: m.depthTest, blending: m.blending, alphaTest: m.alphaTest, opacity: m.opacity, fog: false }); f.name = 'flat'; f.alphaMap = m.alphaMap ?? null; if (m.alphaTest > 0 && m.map) f.map = m.map; for (const k of ['positionNode', 'opacityNode', 'alphaTestNode', 'maskNode']) if (m[k]) f[k] = m[k]; f.polygonOffset = m.polygonOffset; f.polygonOffsetFactor = m.polygonOffsetFactor; f.polygonOffsetUnits = m.polygonOffsetUnits; flat.set(m, f); } return f; };
     const partOf = (o: any) => { let n = ''; for (let p = o; p && !p.isScene; p = p.parent) n = `${p.name || p.type}/${n}`; const top = n.split('/')[0], m = Array.isArray(o.material) ? o.material[0] : o.material, mn = `${m?.name ?? ''}`;
       if (/sky|Background|cloud/i.test(top + mn)) return 'sky'; if (/ground|asphalt|road|sidewalk|pavement|terrain|street_?decal|curb|paving/i.test(n + mn)) return 'ground'; if (/^(world|storefronts|skyline)/.test(top)) return 'city'; if (/^parks/.test(top)) return 'parks'; if (/crowd|^character/i.test(top)) return 'crowd'; if (/^(vehicle|static-car|traffic|parked)/i.test(top)) return 'vehicles'; if (/^(streetFurniture|streetLights|signalHeads|furniture)/.test(top)) return 'furniture'; return 'other'; };
-    g.__flat = (part: string | null) => { for (const [o, m] of put) if (o.material !== undefined) o.material = m; put.clear(); if (!part) return 0; let n = 0; T.scene.traverse((o: any) => { if (!o.material || !(o.isMesh || o.isPoints || o.isSprite) || o.isSprite) return; if (part !== 'all' && partOf(o) !== part) return; put.set(o, o.material); o.material = Array.isArray(o.material) ? o.material.map(flatOf) : flatOf(o.material); n++; }); return n; };
+    g.__flat = (part: string | null) => { for (const [o, m] of put) if (o.material !== undefined) o.material = m; put.clear(); if (!part) return 0; let n = 0; T.scene.traverse((o: any) => { if (!o.material || !(o.isMesh || o.isPoints || o.isSprite) || o.isSprite) return; if (part !== 'all' && !(part.includes('|') || /^ext_|^lod|^buildings|^ext/.test(part) ? part.split('|').some((q) => (q === 'ext*' ? /^ext_(?!caster)/ : new RegExp(`^${q}$`)).test(o.name)) : partOf(o) === part)) return; put.set(o, o.material); o.material = Array.isArray(o.material) ? o.material.map(flatOf) : flatOf(o.material); n++; }); return n; };
     g.__names = () => { const c: Record<string, Record<string, number>> = {}; T.scene.traverseVisible((o: any) => { if (!o.material) return; const p = partOf(o), m = Array.isArray(o.material) ? o.material[0] : o.material, k = `${o.name || o.parent?.name || o.type} | ${m.name || m.type}`.replace(/\d+/g, '#'); (c[p] ??= {})[k] = (c[p][k] ?? 0) + 1; }); return Object.fromEntries(Object.entries(c).map(([p, v]) => [p, Object.entries(v).sort((a, b) => b[1] - a[1]).slice(0, 14)])); };
     g.__wait = async (n: number) => { for (let k = 0; k < n; k++) { const d = T.drawnFrames; await new Promise<void>((res) => { const t = () => (T.drawnFrames > d ? res() : requestAnimationFrame(t)); requestAnimationFrame(t); }); } };
     g.__finish = () => { const gl = T.renderer.backend.gl; gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); };
