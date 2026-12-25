@@ -35,7 +35,13 @@ function girder(k: Kit, a: P2, b: P2, oy: number, plain: boolean, n0: number, ha
   if (!plain) for (const e of [-1, 1]) for (const r of [-0.72, 0.72]) { k.col = RUST; k.box('paint', 0, L, DECK, DECK + 0.16, e * 2 + r - 0.04, e * 2 + r + 0.04, ['bottom']); }
   k.resetState();
 }
-const run = (k: Kit, oy: number, plain: boolean) => { for (const { p, half, stone } of RUNS) for (let i = 0; i + 1 < p.length; i++) girder(k, p[i], p[i + 1], oy, plain, i, half, stone); };
+/** the platform's blunt east end over Tenth: a plate girder across it with its stiffeners and the rail, or one looks into the deck from the avenue */
+function blunt(k: Kit, a: P2, b: P2, oy: number, plain: boolean, half: number) {
+  const L = Math.hypot(b[0] - a[0], b[1] - a[1]), tx = (b[0] - a[0]) / L, tz = (b[1] - a[1]) / L; k.f = { ox: a[0], oy, oz: a[1], tx, tz, nx: -tz, nz: tx }; k.resetState(); k.col = STEEL;
+  k.box('paint', L + 0.2, L + 0.5, UNDER, DECK + 0.15, -half - 0.25, half + 0.25, [], 1, 0.7); k.box('paint', L + 0.28, L + 0.42, TOP - 0.12, TOP, -half - 0.25, half + 0.25, []); if (plain) { k.resetState(); return; }
+  const m = Math.round((2 * half) / 1.9); for (let i = 0; i <= m; i++) { const d = -half + (i * 2 * half) / m; k.col = (i * 5) % 7 < 2 ? RUST : STEEL; k.box('paint', L + 0.1, L + 0.6, UNDER, TOP, d - 0.05, d + 0.05, ['top', 'bottom'], 1, 0.6); } k.resetState();
+}
+const run = (k: Kit, oy: number, plain: boolean) => { { const { p, half } = RUNS[3]; blunt(k, p[0], p[1], oy, plain, half); } for (const { p, half, stone } of RUNS) for (let i = 0; i + 1 < p.length; i++) girder(k, p[i], p[i + 1], oy, plain, i, half, stone); };
 export const HIGHLINE: BuildingSpec[] = [{
   id: 'tl_highline', name: 'Freight viaduct at Tenth Avenue', address: 'W 30th St west of Tenth', gameId: 990001 /* no building of the map: tests/heroCut.test.ts holds its ground to be empty */, bbox: [-1600, -1396, -612, -440], collapse: 'faces', floors: [{ kind: 'single', h: 0.1 }] as FloorSpec[], cornice: { h: 0, proj: 0 }, roofH: TOP, reveal: 0,
   faces: [{ a: [-1478, -468], b: [-1478, -500], kind: 'street' }] /* under the deck, on empty ground: it cuts nothing, it only makes the loader's map tile name the viaduct */, blades: [], ownSigns: true, ownFar: true, seat: [[-1427, -587.5], [-1478, -587.5]], build: (k, oy, lod, _t, part) => run(k, oy, lod === 2 || !!part),
