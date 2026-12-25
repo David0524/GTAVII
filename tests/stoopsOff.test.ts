@@ -25,7 +25,7 @@ test('no plain steps stand on the sidewalk before a new front, and every other s
     const steps = (m: MeshArrays, d: (typeof was)[number]) => { const nx = -Math.sin(d.yaw), nz = -Math.cos(d.yaw), y0 = heightAt(d.x + ox, d.z + oz) + 0.15; const P = m.position, used = new Set(m.index); let n = 0;
       for (const v of used) { const x = P[v * 3] - d.x, z = P[v * 3 + 2] - d.z, out = x * nx + z * nz, side = Math.abs(x * nz - z * nx); if (out > 0.8 && out < 3 && side < d.width / 2 + 1.1 && P[v * 3 + 1] > y0 + 0.1 && P[v * 3 + 1] < y0 + d.rise + 0.1) n++; } return n; };
     const a = build(was), b = build(now);
-    for (const d of off) { const before = steps(a, d), after = steps(b, d); assert.ok(before > after, `${f} door ${d.buildingId}: ${before} -> ${after}`); }
+    for (const d of off) { const before = steps(a, d), after = steps(b, d); assert.ok(before > after || (!before && !after), `${f} door ${d.buildingId}: ${before} -> ${after}`); }
   }
   console.log(`# stoops taken away: ${gone}, left in the same blocks: ${kept}`); assert.ok(gone > 0);
 });

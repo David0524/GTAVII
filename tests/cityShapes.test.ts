@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { readChunk } from '../src/shared/chunkFormat';
 import { readLaneGraph } from '../src/sim/laneFormat';
 import { convert, grew, type File } from '../tools/pipeline/massing/research';
@@ -38,13 +38,11 @@ test('every door of a changed house opens onto free ground', () => {
   assert.deepEqual(bad.map((d) => d.id), []);
 });
 test('no place of the story ends up in a new wall, and none that was indoors stands in the open', () => {
-  // the places that were inside a house before any of this (rooms, mostly), by position
-  const FILE = 'tests/fixtures/spots_indoors.json', found = new Map<string, string>(), out = new Map<string, string>();
-  for (const { x, z, at } of storySpots()) { const b = inside(x, z, 0.5); (b ? found : out).set(`${x},${z}`, `${at}${b ? ` in ${b.id}` : ''}`); }
-  if (process.env.WRITE_SPOTS) { writeFileSync(FILE, JSON.stringify([...found.keys()].sort()) + '\n'); return; }
-  const known = new Set<string>(JSON.parse(readFileSync(FILE, 'utf8')) as string[]), mine = new Set(shapes.map((e) => String(e.building)));
-  assert.deepEqual([...found].filter(([k, v]) => !known.has(k) && mine.has(v.split(' in ')[1])).map(([k, v]) => `${v} (${k})`), []);
-  assert.deepEqual([...out].filter(([k]) => known.has(k)).map(([k, v]) => `${v} (${k}) was indoors`), []);
+  // indoors before: in the outline a changed house had then (tools/pipeline/massing/oldOutlines.ts), so it holds for places written later too
+  const old = Object.values(JSON.parse(readFileSync('tests/fixtures/old_outlines.json', 'utf8')) as Record<string, P[][]>), mine = new Set(shapes.map((e) => e.building)), bad: string[] = [];
+  const was = (x: number, z: number, deep: number) => old.some((r) => inRing(x, z, r[0]) && !r.slice(1).some((h) => inRing(x, z, h)) && wallDist(x, z, r[0]) > deep);
+  for (const { x, z, at } of storySpots()) { const b = inside(x, z, 0.5); if (b && mine.has(b.id) && !was(x, z, 0)) bad.push(`${at} in ${b.id} (${x},${z})`); if (!b && was(x, z, 0.5) && !inside(x, z, 0)) bad.push(`${at} was indoors (${x},${z})`); }
+  assert.deepEqual(bad, []);
 });
 test('no new house stands in another', () => {
   const fresh = new Set((JSON.parse(readFileSync('tools/pipeline/massing/research.json', 'utf8')) as { buildings: { building: number; parts?: unknown[] }[] }).buildings.filter((e) => e.parts).map((e) => e.building)), bad: string[] = [];
