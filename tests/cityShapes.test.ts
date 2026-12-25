@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { readChunk } from '../src/shared/chunkFormat';
 import { readLaneGraph } from '../src/sim/laneFormat';
+import { heightAt, setTerrainData } from '../src/shared/terrain';
+import { buildChunk, type MeshArrays } from '../src/world/meshBuilder';
 import { convert, grew, type File } from '../tools/pipeline/massing/research';
 import { inRing, storySpots, wallDist } from '../tools/pipeline/massing/spots';
 
@@ -22,7 +24,7 @@ for (const f of readdirSync('public/data/chunks')) {
 }
 /** the house whose wall stands round this point, deeper than `deep` */
 const inside = (x: number, z: number, deep: number, not = -1) => (grid.get(`${Math.floor(x / 40)},${Math.floor(z / 40)}`) ?? []).find((b) => b.id !== not && b.min < 2 && inRing(x, z, b.rings[0]) && !b.rings.slice(1).some((h) => inRing(x, z, h)) && wallDist(x, z, b.rings[0]) > deep);
-const shapes = readdirSync('tools/pipeline/massing').filter((n) => n.endsWith('.json')).flatMap((n) => (JSON.parse(readFileSync(`tools/pipeline/massing/${n}`, 'utf8')) as { buildings: { building: number; waits?: string; remove?: boolean; parts?: { top: number }[]; top?: number }[] }).buildings).filter((e) => !e.waits);
+const shapes = readdirSync('tools/pipeline/massing').filter((n) => n.endsWith('.json')).flatMap((n) => (JSON.parse(readFileSync(`tools/pipeline/massing/${n}`, 'utf8')) as { buildings: { building: number; waits?: string; remove?: boolean; roomStays?: string; parts?: { top: number }[]; top?: number }[] }).buildings).filter((e) => !e.waits);
 
 test('every shape is in the city as given, and what is gone is gone', () => {
   const ids = new Map(all.map((b) => [b.id, b])); assert.equal(ids.size, all.length, 'no id twice');
@@ -39,7 +41,7 @@ test('every door of a changed house opens onto free ground', () => {
 });
 test('no place of the story ends up in a new wall, and none that was indoors stands in the open', () => {
   // indoors before: in the outline a changed house had then (tools/pipeline/massing/oldOutlines.ts), so it holds for places written later too
-  const old = Object.values(JSON.parse(readFileSync('tests/fixtures/old_outlines.json', 'utf8')) as Record<string, P[][]>), mine = new Set(shapes.map((e) => e.building)), bad: string[] = [];
+  const under = new Set(shapes.filter((e) => e.roomStays).map((e) => String(e.building))), old = Object.entries(JSON.parse(readFileSync('tests/fixtures/old_outlines.json', 'utf8')) as Record<string, P[][]>).filter(([id]) => !under.has(id)).map(([, r]) => r), mine = new Set(shapes.map((e) => e.building)), bad: string[] = [];
   const was = (x: number, z: number, deep: number) => old.some((r) => inRing(x, z, r[0]) && !r.slice(1).some((h) => inRing(x, z, h)) && wallDist(x, z, r[0]) > deep);
   for (const { x, z, at } of storySpots()) { const b = inside(x, z, 0.5); if (b && mine.has(b.id) && !was(x, z, 0)) bad.push(`${at} in ${b.id} (${x},${z})`); if (!b && was(x, z, 0.5) && !inside(x, z, 0)) bad.push(`${at} was indoors (${x},${z})`); }
   assert.deepEqual(bad, []);
@@ -58,4 +60,24 @@ test('a group goes in whole or waits whole', () => {
   assert.equal(run({ buildings: [b(1, false, [1, 2]), b(900001, true, [2], false)] }).entries.length, 0); assert.equal(run({ buildings: [b(900001, true, [2])] }, [2]).entries.length, 0); assert.match(run({ buildings: [b(900001, true, [2])] }, [], [[2, 'interior.x']]).held[0].why, /story room/);
   assert.match(convert([{ side: 'east', block: '1', data: { buildings: [b(900001, true, [2])] } }], new Set(), new Map(), [{ x: 7, z: 3, at: 'content/a.json.b' }]).held[0].why, /places of the story in a/);
   assert.equal(grew(readFileSync('tools/pipeline/massing/research/east/GREW.md', 'utf8')).find((g) => g.building === 5619)?.top, 18.3);
+});
+test('walls and roof end where the new height says, near (what physics stands on) and far', () => {
+  setTerrainData(buf('public/data/terrain.bin')); let n = 0; const mine = new Set(shapes.map((e) => e.building)), bad: string[] = [], oldAt = JSON.parse(readFileSync('tests/fixtures/old_outlines.json', 'utf8')) as Record<string, P[][]>;
+  // the top surface over a point of a mesh (chunk-local), or null
+  const top = (m: MeshArrays, x: number, z: number) => { let y: number | null = null; const p = m.position, ix = m.index; for (let i = 0; i < ix.length; i += 3) { const a = ix[i] * 3, b = ix[i + 1] * 3, c = ix[i + 2] * 3, d = (p[b + 2] - p[c + 2]) * (p[a] - p[c]) + (p[c] - p[b]) * (p[a + 2] - p[c + 2]); if (Math.abs(d) < 1e-6) continue;
+    const u = ((p[b + 2] - p[c + 2]) * (x - p[c]) + (p[c] - p[b]) * (z - p[c + 2])) / d, v = ((p[c + 2] - p[a + 2]) * (x - p[c]) + (p[a] - p[c]) * (z - p[c + 2])) / d; if (u < 0 || v < 0 || u + v > 1) continue; const h = u * p[a + 1] + v * p[b + 1] + (1 - u - v) * p[c + 1]; if (y === null || h > y) y = h; } return y; };
+  /** a point well inside */ const mid = (r: P[]): [number, number, number] => { let best: [number, number, number] = [0, 0, 0]; const xs = r.map((q) => q[0]), zs = r.map((q) => q[1]); for (let i = 1; i < 12; i++) for (let j = 1; j < 12; j++) { const x = Math.min(...xs) + (Math.max(...xs) - Math.min(...xs)) * i / 12, z = Math.min(...zs) + (Math.max(...zs) - Math.min(...zs)) * j / 12; if (!inRing(x, z, r)) continue; const d = wallDist(x, z, r); if (d > best[2]) best = [x, z, d]; } return best; };
+  for (const f of readdirSync('public/data/chunks')) {
+    const [i, j] = f.replace('.bin', '').split('_').map(Number), ox = (i + 0.5) * 200, oz = (j + 0.5) * 200, c = readChunk(buf(`public/data/chunks/${f}`));
+    const gone = Object.entries(oldAt).filter(([id]) => mine.has(+id) && !all.some((b) => b.id === +id)).map(([id, r]) => ({ id: +id, at: mid(r[0]) })).filter((g) => Math.floor(g.at[0] / 200) === i && Math.floor(g.at[1] / 200) === j);
+    const list = [...c.buildings.filter((b) => mine.has(b.id)).map((b) => { const m = mid(Array.from({ length: b.rings[0].length / 2 }, (_, k): P => [b.rings[0][k * 2], b.rings[0][k * 2 + 1]])); return { id: b.id, x: m[0], z: m[1], d: m[2] }; }), ...gone.map((g) => ({ id: g.id, x: g.at[0] - ox, z: g.at[1] - oz, d: g.at[2] }))];
+    if (!list.length) continue; const m = buildChunk(c, 200, (x, z) => heightAt(ox + x, oz + z), ox, { oz }); assert.equal(c.i, i);
+    for (const { id, x, z, d } of list) {
+      if (d < 0.5) continue; const over = all.filter((b) => inRing(x + ox, z + oz, b.rings[0]) && !b.rings.slice(1).some((h) => inRing(x + ox, z + oz, h))), want = Math.max(0, ...over.map((b) => b.top));
+      if (over.some((b) => !c.buildings.some((q) => q.id === b.id)) || all.some((b) => wallDist(x + ox, z + oz, b.rings[0]) < 0.3)) continue; // half in the next tile, or right on a wall line
+      const base = Math.min(...(over.length ? over[0].rings[0] : [[x + ox, z + oz] as P]).map((q) => heightAt(q[0], q[1]))), far = Math.max(...(over.length ? over[0].rings[0] : [[x + ox, z + oz] as P]).map((q) => heightAt(q[0], q[1])));
+      for (const [what, mesh] of [['near', m.buildings], ['far', m.buildingsLod1]] as const) { const y = top(mesh, x, z); if (y === null && (what === 'far' || !want)) continue; n++; if (y === null || y < base + want - 0.5 || y > far + want + 0.5) bad.push(`${id} ${what}: top ${y?.toFixed(1)}, height ${want} on ${base.toFixed(1)}..${far.toFixed(1)}`); }
+    }
+  }
+  console.log(`# ${n} tops measured`); assert.deepEqual(bad, []); assert.ok(n > 300);
 });

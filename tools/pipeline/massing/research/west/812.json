@@ -12,16 +12,16 @@
    "name": "Church of the Holy Innocents",
    "address": "126-128 West 37th Street",
    "built": "1869-70, Patrick C. Keely (Wikipedia; city record says 1920, wrong)",
-   "storeys": 2,
+   "storeys": "not a building of floors; the gable is about 25 m high",
    "confidence": "B",
    "outlineFrom": "city footprint record",
-   "heightFrom": "stories x 3.5 m + 1 m: assumed",
-   "heightCertain": false,
+   "heightFrom": "city footprint record (the church gable, not two house floors)",
+   "heightCertain": true,
    "outlineCertain": true,
    "parts": [
     {
      "id": "body",
-     "top": 8.0,
+     "top": 25.4,
      "ring": [
       [
        -473.4,
@@ -66,6 +66,66 @@
       [
        -473.4,
        -1140.1
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920120,
+   "new": true,
+   "replaces": [],
+   "lot": "812/42",
+   "name": null,
+   "address": "989-991 Avenue of the Americas, corner of W 36th",
+   "built": null,
+   "storeys": 4,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "stories x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 15.0,
+     "ring": [
+      [
+       -366.1,
+       -1126.1
+      ],
+      [
+       -348.2,
+       -1126.3
+      ],
+      [
+       -348.1,
+       -1112
+      ],
+      [
+       -348,
+       -1110.8
+      ],
+      [
+       -350.1,
+       -1110.8
+      ],
+      [
+       -374.4,
+       -1110.6
+      ],
+      [
+       -374.5,
+       -1126.1
+      ],
+      [
+       -366.3,
+       -1126.1
+      ],
+      [
+       -366.1,
+       -1126.1
       ]
      ]
     }

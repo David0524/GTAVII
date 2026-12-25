@@ -109,6 +109,7 @@ import { PostFX, postUniforms } from './render/PostFX';
 import { applyLook, DEFAULT_LOOK, isLook, type LookName } from './render/look';
 import { warmLead } from './engine/warmLead';
 import { HOLD_MS, NEAR_M, NearStreet, streetLine } from './engine/nearStreet';
+import { LensCars } from './engine/lensCars';
 import { JumpCover } from './engine/jumpCover';
 import { CityEdge, laneSpot, type Spot } from './engine/cityEdge';
 import { Simulation, type ArchetypeDef } from './sim';
@@ -673,6 +674,7 @@ async function main() {
   // Gameplay cameras write into director.gameplay; the director owns the real camera (cutscene hand-off).
   const director = new CameraDirector(camera);
   const orbit = new ThirdPersonCamera(director.gameplay, input, physics, player.collider);
+  const lensCars = new LensCars(); if (params.get('lenscars') !== '0') orbit.cars = lensCars; // (?lenscars=0: the lens goes through buses as before)
   let lensClose = false; orbit.onPlayerFade = (alpha) => { lensClose = alpha < 0.7; };
   const camTune = () => Object.assign(orbit.tune, { follow: settings.get('onFootFollow'), shake: settings.get('cameraShake'), reduceMotion: settings.get('reduceMotion'), mobile: document.body.classList.contains('touch') });
   camTune(); settings.subscribe(() => camTune());
@@ -2155,6 +2157,8 @@ async function main() {
       if (!inCar) {
         orbit.lookBehind = input.isHeld('lookBehind');
         if (input.pressed('shoulderSwap')) orbit.swapShoulder();
+        lensCars.begin(); // the street's cars stop the lens; indoors none is near enough to matter
+        if (insideKind === null && sim && simReady) { lensCars.add(sim.vehicles, rp.x, rp.z); lensCars.add(parkedList, rp.x, rp.z, driving?.takenParked.size ? (c) => driving!.takenParked.has((c as unknown as { id: number }).id) : undefined); }
         orbit.update(dt, rp, { ...player.loco(), aiming: aimingNow });
       }
       // the one context button: in a car → get out; next to a car → get in; else gameplay's context

@@ -81,13 +81,13 @@
    "storeys": 2,
    "confidence": "C",
    "outlineFrom": "city footprint record",
-   "heightFrom": "stories x 3.5 m + 1 m: assumed",
+   "heightFrom": "measured by eye against the people in the 1980s photo",
    "heightCertain": false,
    "outlineCertain": true,
    "parts": [
     {
      "id": "body",
-     "top": 8.0,
+     "top": 10.0,
      "ring": [
       [
        -821.6,
@@ -191,7 +191,7 @@
     }
    ],
    "ready": false,
-   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 4126: about 430 of 720 m2"
+   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 4126: about 234 of 720 m2"
   },
   {
    "building": 920021,
@@ -288,6 +288,56 @@
       [
        -710.3,
        -947.2
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920167,
+   "new": true,
+   "replaces": [
+    61
+   ],
+   "lot": "784/80",
+   "name": null,
+   "address": "490-492 Eighth Avenue",
+   "built": "before 1946, rebuilt about 1975",
+   "storeys": 1,
+   "confidence": "B",
+   "outlineFrom": "ground of the invented building, squared off: assumed",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 4.5,
+     "ring": [
+      [
+       -836.2,
+       -969.0
+      ],
+      [
+       -834.8,
+       -969.0
+      ],
+      [
+       -834.7,
+       -954.5
+      ],
+      [
+       -840.8,
+       -954.5
+      ],
+      [
+       -864.9,
+       -954.5
+      ],
+      [
+       -865.0,
+       -969.0
       ]
      ]
     }
@@ -441,7 +491,7 @@
     }
    ],
    "ready": false,
-   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 4126: about 430 of 720 m2"
+   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 4126: about 234 of 720 m2"
   },
   {
    "building": 920068,
@@ -594,6 +644,161 @@
     }
    ],
    "ready": true
+  },
+  {
+   "building": 920131,
+   "new": true,
+   "replaces": [
+    4128
+   ],
+   "lot": "784/4",
+   "name": null,
+   "address": "486-488 Eighth Avenue",
+   "built": "not known",
+   "storeys": 3,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 11.6,
+     "ring": [
+      [
+       -847,
+       -947.4
+      ],
+      [
+       -847,
+       -940.9
+      ],
+      [
+       -864.8,
+       -940.9
+      ],
+      [
+       -864.8,
+       -947.3
+      ],
+      [
+       -847,
+       -947.4
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920132,
+   "new": true,
+   "replaces": [
+    4127
+   ],
+   "lot": "784/6",
+   "name": null,
+   "address": "267 West 34th Street",
+   "built": "not known",
+   "storeys": 2,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "stories x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 8.0,
+     "ring": [
+      [
+       -840.7,
+       -947.4
+      ],
+      [
+       -840.2,
+       -947.4
+      ],
+      [
+       -840.1,
+       -923.5
+      ],
+      [
+       -846.9,
+       -923.5
+      ],
+      [
+       -847,
+       -940.9
+      ],
+      [
+       -847,
+       -947.4
+      ],
+      [
+       -840.7,
+       -947.4
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920133,
+   "new": true,
+   "replaces": [
+    4126
+   ],
+   "lot": "784/13",
+   "name": null,
+   "address": "251-253 West 34th Street",
+   "built": "not known",
+   "storeys": 4,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 12.5,
+     "ring": [
+      [
+       -792.2,
+       -950.8
+      ],
+      [
+       -792,
+       -923.5
+      ],
+      [
+       -799.2,
+       -923.5
+      ],
+      [
+       -799.2,
+       -933.2
+      ],
+      [
+       -799.3,
+       -950.8
+      ],
+      [
+       -793.1,
+       -950.8
+      ],
+      [
+       -792.2,
+       -950.8
+      ]
+     ]
+    }
+   ],
+   "ready": false,
+   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 4126: about 234 of 720 m2"
   }
  ],
  "open": [
@@ -601,13 +806,6 @@
    "address": "480-484 Eighth Avenue, corner of W 34th",
    "building": [
     4128
-   ],
-   "why": "no single outline in the city records for this house; place it by its house number"
-  },
-  {
-   "address": "490-492 Eighth Avenue",
-   "building": [
-    61
    ],
    "why": "no single outline in the city records for this house; place it by its house number"
   }

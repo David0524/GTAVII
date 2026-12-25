@@ -3,6 +3,144 @@
  "source": "docs/research/buildings/1013.json",
  "buildings": [
   {
+   "building": 920141,
+   "new": true,
+   "replaces": [
+    416
+   ],
+   "lot": "1013/34",
+   "name": "National Hotel (painted on its north wall)",
+   "address": "592-594 Seventh Avenue, just south of W 42nd",
+   "built": null,
+   "storeys": "about 11",
+   "confidence": "A",
+   "outlineFrom": "the invented building's ground divided between the old houses in the order of their numbers; widths assumed",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 39.5,
+     "ring": [
+      [
+       -645,
+       -1513
+      ],
+      [
+       -625.2,
+       -1513
+      ],
+      [
+       -625.2,
+       -1502.9
+      ],
+      [
+       -645,
+       -1502.9
+      ],
+      [
+       -645,
+       -1513
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920142,
+   "new": true,
+   "replaces": [
+    416
+   ],
+   "lot": "1013/35",
+   "name": null,
+   "address": "200-204 West 42nd Street, corner of Seventh",
+   "built": null,
+   "storeys": "2 or 3, hidden by signs",
+   "confidence": "A",
+   "outlineFrom": "the invented building's ground divided between the old houses in the order of their numbers; widths assumed",
+   "heightFrom": "low building behind signs, by eye",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 10,
+     "ring": [
+      [
+       -645,
+       -1533.3
+      ],
+      [
+       -625.2,
+       -1533.3
+      ],
+      [
+       -625.2,
+       -1513
+      ],
+      [
+       -645,
+       -1513
+      ],
+      [
+       -645,
+       -1533.3
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920143,
+   "new": true,
+   "replaces": [
+    416
+   ],
+   "lot": "1013/37",
+   "name": null,
+   "address": "about 206-212 West 42nd Street",
+   "built": null,
+   "storeys": 3,
+   "confidence": "A",
+   "outlineFrom": "the invented building's ground divided between the old houses in the order of their numbers; widths assumed",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 11.5,
+     "ring": [
+      [
+       -670.2,
+       -1533.3
+      ],
+      [
+       -645,
+       -1533.3
+      ],
+      [
+       -645,
+       -1502.9
+      ],
+      [
+       -670.2,
+       -1502.9
+      ],
+      [
+       -670.2,
+       -1533.3
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
    "building": 920003,
    "new": true,
    "replaces": [
@@ -334,13 +472,5 @@
    "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 3963: about 769 of 1303 m2"
   }
  ],
- "open": [
-  {
-   "address": "592-594 Seventh Avenue, just south of W 42nd",
-   "building": [
-    416
-   ],
-   "why": "no single outline in the city records for this house; place it by its house number"
-  }
- ]
+ "open": []
 }

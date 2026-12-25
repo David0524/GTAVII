@@ -728,6 +728,48 @@
    ],
    "ready": false,
    "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 3472: about 144 of 492 m2"
+  },
+  {
+   "building": 920152,
+   "new": true,
+   "replaces": [
+    3473
+   ],
+   "lot": "1051/31",
+   "name": null,
+   "address": "567-569 Ninth Avenue",
+   "built": null,
+   "storeys": 1,
+   "confidence": "C",
+   "outlineFrom": "ground of the invented building, squared off: assumed",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 4.5,
+     "ring": [
+      [
+       -1172.4,
+       -1487.2
+      ],
+      [
+       -1202.6,
+       -1486.7
+      ],
+      [
+       -1202.6,
+       -1494.2
+      ],
+      [
+       -1172.4,
+       -1494.2
+      ]
+     ]
+    }
+   ],
+   "ready": true
   }
  ],
  "open": [
@@ -762,13 +804,6 @@
   {
    "address": "444-450 West 42nd Street",
    "why": "height not known"
-  },
-  {
-   "address": "567-569 Ninth Avenue",
-   "building": [
-    3473
-   ],
-   "why": "no single outline in the city records for this house; place it by its house number"
   },
   {
    "address": "420 West 41st Street (photo captioned 563 West 41st)",

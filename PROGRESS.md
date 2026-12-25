@@ -935,6 +935,16 @@ head, interiors 4e643776. 9F bed: not reproducible on current code (inside → r
 - **Open:** the things that visibly close the streets (barricades, a trench, the film shoot) are still to be built by exteriors and streets. The three lines he says are engine's; narrative may replace them (`EDGE_WORDS`), and nobody speaks them yet. Businesses, the car lot, tickets and home upgrades still answer "Not in the game yet".
 - **Checked:** 734 tests, 732 pass, 0 fail, 2 known TODO; type check and build. In the browser (Low, WebGL2) the edge on all four sides on foot and at 45 m/s by car, and a car dropped 9 m through the street. North and south with traffic, west and east by car without it (with it the car, driven blind, met another and the driver died first). **Not looked at yet:** WebGPU, High, New Game on this build, and the newspaper, the bet and Drop it on the screen.
 
+## 9.4.7 (2026-12-25): second batch of 1974 houses, the lens stays out of buses, the buildings go into any tree
+
+- **Houses:** the newest research (both streams) and what the exteriors chats asked for (`tools/pipeline/massing/asked.json`). Since 9.4.4 in all: 92 gone, 185 new, 60 redrawn, 38 with a new height; 118 groups wait. Holy Innocents on W 37th is a 25 m church again: 9.4.6 had it at 8 m, a mistake in the research file. All changed ids: `tools/pipeline/massing/CHANGES.md`.
+- **Waiting for a yes:** 416, 3845, 3846 (exteriors 4), 61, 2598 (exteriors 2): their fronts stand on these.
+- **`npm run data:graft -- <commit>`** puts only the buildings into a tree where others changed the same city files. Tried on integration: 34 tiles, no part changed twice.
+- **Camera on foot:** traffic and parked cars are drawn without a collider, so the lens stood inside buses and vans. They are boxes for the arm now (`src/engine/lensCars.ts`), and it begins to come in 0.7 s before a moving one is there. Ordinary cars pass under it. `?lenscars=0`: as before.
+- **Checked:** 749 tests, 747 pass, 0 fail, 2 known TODO. Collision and far version against the new height at every changed house (764 tops, within 0.5 m). Camera in the running game, Low, WebGL2, beside large vehicles: inside one in 286 of 480 samples before, in 0 of 480 after. Eight places from the sidewalk: `shots/9.4.7/`.
+- **Not checked:** WebGPU, frame time, New Game on this build, the open plaza beside the Garden.
+- **Open:** fronts drawn on houses that are gone are not skipped; their owners regenerate them (Tenderloin, Herald).
+
 ## 9.4.6 (2026-12-25)
 - **The buildings of 1974.** What the two research chats found goes into the city in one step: `npx tsx tools/pipeline/massing/research.ts [madison|chelsea|all]`, then `npm run data:shapes` (city data, rooms, room cuts). 117 new houses, 59 redrawn, 54 gone, 28 lower. Every changed id, and every group that waits and why, is in `tools/pipeline/massing/CHANGES.md`. New research: copy its files into `massing/research/east|west` and run both commands.
 - **Exteriors' own shapes** for Herald Square, 42nd Street, the Garment District and the Tenderloin come with it. W 41st Street is open past the bus terminal, with the low row on Eighth Avenue; the Royal Cafeteria moved with its corner.

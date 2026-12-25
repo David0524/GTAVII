@@ -98,6 +98,8 @@ export class ThirdPersonCamera {
   lookBehind = false;
   /** In a conversation: the arm shortens so the two of them fill the picture. */
   talking = false; private talk = 0;
+  /** the street's cars, which have no collider (engine/lensCars.ts): how far the lens gets along `d`, now and where they will be in a moment */
+  cars: { reach(o: { x: number; y: number; z: number }, d: { x: number; y: number; z: number }, max: number, r: number): { hard: number; soft: number } } | null = null;
   /** Preferred side: 1 = right shoulder (settings `shoulderDefault`). */
   side: 1 | -1 = 1;
   tune: CamTune = { follow: 0.6, shake: 1, reduceMotion: false, mobile: false };
@@ -295,8 +297,11 @@ export class ThirdPersonCamera {
     const max = want + 0.3;
     const armFree = (dir: { x: number; y: number; z: number }) => {
       const h = ph.world.castShape(origin, this.rot, dir, this.ball, 0, max, true, undefined, this.filter, this.exclude);
-      const fb = h ? Math.max(0, h.time_of_impact - 0.02) : want;
+      let fb = h ? Math.max(0, h.time_of_impact - 0.02) : want;
       let f = fb, by = h && f < want ? 'ball' : '';
+      const car = this.cars?.reach(origin, dir, max, RADIUS);
+      if (car && car.hard < fb) { fb = f = car.hard; by = 'car'; }
+      if (car && car.soft < f) { f = car.soft; by = 'car-'; }
       for (const s0 of [-SIDE, SIDE]) {
         // the ray starts this side of a wall he stands at: started in it, it was always blocked and the arm fell to its shortest
         const w = ph.world.castRay(new RAPIER.Ray(origin, { x: right.x * Math.sign(s0), y: 0, z: right.z * Math.sign(s0) }), SIDE, true, undefined, this.filter, this.exclude);
@@ -304,7 +309,7 @@ export class ThirdPersonCamera {
         const r = ph.world.castRay(new RAPIER.Ray(o, dir), max, true, undefined, this.filter, this.exclude);
         if (r && r.timeOfImpact - 0.2 < f) { f = Math.max(0, r.timeOfImpact - 0.2); by = s < 0 ? 'ray-' : 'ray+'; }
       }
-      return { f, fb, hit: !!h, by };
+      return { f, fb, hit: !!h || by === 'car', by };
     };
     let arm = armFree(back), dirArm: THREE.Vector3 = back;
     if (this.aim > 0.05 || this.behind > 0) this.slideTo = 1;

@@ -1,0 +1,66 @@
+{
+ "note": "Block 799: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"ready\": false means: do not take the old building out yet. \"open\" lists cases that need a person or another source.",
+ "source": "docs/research/buildings/799.json",
+ "buildings": [
+  {
+   "building": 920168,
+   "new": true,
+   "replaces": [
+    1233
+   ],
+   "lot": "799/3",
+   "name": null,
+   "address": "229-233 Seventh Avenue",
+   "built": null,
+   "storeys": 7,
+   "confidence": "C",
+   "outlineFrom": "ground of the invented building, squared off: assumed",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 25.5,
+     "ring": [
+      [
+       -557.1,
+       -83.8
+      ],
+      [
+       -587.5,
+       -83.8
+      ],
+      [
+       -587.5,
+       -99.2
+      ],
+      [
+       -587.6,
+       -106.6
+      ],
+      [
+       -557.2,
+       -106.6
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  }
+ ],
+ "open": [
+  {
+   "address": "118 West 24th Street",
+   "building": [
+    1626
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  },
+  {
+   "building": 1626,
+   "address": "108-110 West 24th Street",
+   "why": "open ground or car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  }
+ ]
+}

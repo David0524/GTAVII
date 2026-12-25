@@ -226,6 +226,142 @@
    ],
    "ready": false,
    "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 4104: about 126 of 261 m2"
+  },
+  {
+   "building": 920125,
+   "new": true,
+   "replaces": [
+    3873,
+    3874
+   ],
+   "lot": "735/7",
+   "name": null,
+   "address": "West 37th Street, old lot 7 (number cut off)",
+   "built": "not known",
+   "storeys": "1 to 2",
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "stories x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 4.5,
+     "ring": [
+      [
+       -1368.8,
+       -1188.9
+      ],
+      [
+       -1368.7,
+       -1183.8
+      ],
+      [
+       -1368.3,
+       -1158.7
+      ],
+      [
+       -1376,
+       -1158.6
+      ],
+      [
+       -1376.3,
+       -1188.9
+      ],
+      [
+       -1370.7,
+       -1188.9
+      ],
+      [
+       -1368.8,
+       -1188.9
+      ]
+     ]
+    }
+   ],
+   "ready": false,
+   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 3873: about 828 of 989 m2; 3874: about 256 of 305 m2"
+  },
+  {
+   "building": 920126,
+   "new": true,
+   "replaces": [],
+   "lot": "735/65",
+   "name": null,
+   "address": "448-454 West 38th Street",
+   "built": "not known",
+   "storeys": 1,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "stories x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 4.5,
+     "ring": [
+      [
+       -1376.3,
+       -1188.9
+      ],
+      [
+       -1384,
+       -1188.9
+      ],
+      [
+       -1384.3,
+       -1214.8
+      ],
+      [
+       -1384.4,
+       -1218.8
+      ],
+      [
+       -1376.9,
+       -1218.9
+      ],
+      [
+       -1371.1,
+       -1219
+      ],
+      [
+       -1363.5,
+       -1219.1
+      ],
+      [
+       -1355.2,
+       -1219.2
+      ],
+      [
+       -1355,
+       -1200
+      ],
+      [
+       -1354.9,
+       -1189
+      ],
+      [
+       -1363.1,
+       -1189
+      ],
+      [
+       -1368.8,
+       -1188.9
+      ],
+      [
+       -1370.7,
+       -1188.9
+      ],
+      [
+       -1376.3,
+       -1188.9
+      ]
+     ]
+    }
+   ],
+   "ready": true
   }
  ],
  "open": [
@@ -255,6 +391,14 @@
    "address": "441 West 37th Street",
    "building": [
     886
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  },
+  {
+   "address": "453 West 37th Street",
+   "building": [
+    3873,
+    3874
    ],
    "why": "no single outline in the city records for this house; place it by its house number"
   }

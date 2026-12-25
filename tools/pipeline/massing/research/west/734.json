@@ -3,6 +3,55 @@
  "source": "docs/research/buildings/734.json",
  "buildings": [
   {
+   "building": 920157,
+   "new": true,
+   "replaces": [
+    3869,
+    3870,
+    3871,
+    3872
+   ],
+   "lot": "734/37",
+   "name": null,
+   "address": "477-483 Ninth Avenue, southwest corner of W 37th (today 400 West 37th)",
+   "built": null,
+   "storeys": 1,
+   "confidence": "C",
+   "outlineFrom": "set back from the avenue behind a driveway, as in the photo; edges assumed",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 5,
+     "ring": [
+      [
+       -1215.4,
+       -1140.5
+      ],
+      [
+       -1181,
+       -1140.5
+      ],
+      [
+       -1181,
+       -1095.3
+      ],
+      [
+       -1215.4,
+       -1095.3
+      ],
+      [
+       -1215.4,
+       -1140.5
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
    "building": 920089,
    "new": true,
    "replaces": [
@@ -169,16 +218,6 @@
   }
  ],
  "open": [
-  {
-   "address": "477-483 Ninth Avenue, southwest corner of W 37th (today 400 West 37th)",
-   "building": [
-    3871,
-    3870,
-    3869,
-    3872
-   ],
-   "why": "no single outline in the city records for this house; place it by its house number"
-  },
   {
    "address": "434-436 West 37th Street",
    "building": [

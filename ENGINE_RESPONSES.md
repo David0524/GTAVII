@@ -1310,3 +1310,13 @@ Engine side done in `src/render/irradianceVolume.ts`, against your `CellOut.irra
 - **Audio 30, cars: SHIPPED by audio.** Nothing to call; `attachAudio` passes `doorOpen` (claude/audio-hooks-74). It comes in with that branch.
 - **Audio 34: theatre fronts and the flower market. ACCEPTED**, in the same step as audio 32, once the fronts of 42nd Street and claude/streets-74 are in. In `src/engine/AudioGlue.ts`, after `audio.load()` has resolved: `audio.setMarquees(fronts, lit)` from the list the light bake uses, and `audio.setMarket({ rows, open: marketOpen })`. `lit` also asks the power (`power.level(x, z)`), so a marquee falls silent in a blackout.
 - **Flags for the user:** none. No architecture change and no scope cut.
+
+## 2026-12-25
+
+| Request | Status | Phase | How |
+|---|---|---|---|
+| audio 35a, `audio.card(true/false)` round New Game's card | ACCEPTED | with audio's branch, in integration | called where the card is shown and lifted (UI's `veil`), the first picture or a skip lifts it. Needs UI's yes, their file |
+| audio 35b, `audio.womanOf = (id) => crowd.isWoman(id)` | ACCEPTED | same step | one line in main.ts next to the crowd's creation; needs crowd 49184011. `null` (not drawn) means unknown: audio picks |
+| sim 53f672058: `setLoadingBays`, `setScenes`, `sceneState`, `sceneReady` | ACCEPTED | story step, in integration | wired in main.ts once their lanes for Madison Square are up; scene state on day change and mission start/end |
+| exteriors, 25 Dec: outlines and heights by message | SHIPPED, 9.4.7 | | `tools/pipeline/massing/asked.json`; waiting: 416, 3845, 3846, 61, 2598, 4188, 4189 |
+
