@@ -1,0 +1,22 @@
+{
+ "note": "Block 1257: what stood there in 1974 instead of the invented buildings. Metres above the sidewalk, rings in world x, z. \"replaces\" lists every game building on the same ground. \"remove\" lists game buildings to take away; \"certain\" false means the lot is known to be open only from a 1980s photograph, and 1974 is not proven.",
+ "source": "docs/research/buildings/1257.json",
+ "remove": [
+  {
+   "id": 4081,
+   "certain": true,
+   "why": "The game has invented buildings of 7 and 4 floors (26 and 15 m) in the park. The records have only two 3 m kiosks of 1995 on this ground. The city's park report of November 1974 describes open terrace, walks and lawn, and no such building."
+  },
+  {
+   "id": 4082,
+   "certain": true,
+   "why": "The game has invented buildings of 7 and 4 floors (26 and 15 m) in the park. The records have only two 3 m kiosks of 1995 on this ground. The city's park report of November 1974 describes open terrace, walks and lawn, and no such building."
+  },
+  {
+   "id": 4083,
+   "certain": true,
+   "why": "The game has an invented 11-storey loft of 40 m standing in Bryant Park. The records have only a 4.6 m kiosk of 2000 on this ground. The city's park report of November 1974 describes open terrace, walks and lawn, and no such building."
+  }
+ ],
+ "buildings": []
+}

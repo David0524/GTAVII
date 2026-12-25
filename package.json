@@ -28,6 +28,7 @@
     "test:gameplay": "tsx --test src/gameplay/tests/*.test.ts",
     "typecheck": "tsc --noEmit",
     "//sim": "---- ambient sim workstream (keep this block last) ----",
+    "data:shapes": "npm run data:build && tsx tools/pipeline/massing/rooms.ts && tsx tools/interiors/clearHeroes.ts && tsx tools/interiors/bakeCuts.ts",
     "data:lanes": "tsx tools/pipeline/lanes.ts",
     "test:sim": "tsx tools/sim/headless.ts",
     "shots:sim": "tsx tools/shots/simShots.ts",

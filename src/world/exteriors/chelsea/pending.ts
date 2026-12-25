@@ -8,7 +8,7 @@ import { begin, fit, paint, plain, rnd, soot, wallWith, win, type Lod, type P2, 
 import { house, onBrick, up } from './w23south';
 
 /** set to true with the engine's masses batch for Chelsea */
-export const MASSES_IN = false;
+export const MASSES_IN = true;
 
 /** 335 Eighth Avenue at W 26th, 1960: a box of buff brick without one upper window, its brick laid in a checkerboard of lighter and darker squares of about 2.7 m, shops
  *  under a flat band. 14 m to the top of the wall (read by eye). Its shops in 1974 are not known */
