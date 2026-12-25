@@ -52,6 +52,7 @@ export { setHandlingPreset, handlingPreset, setClassScale, classScales, HANDLING
 export { MODS, MOD_BY_ID, modsFor, withMod, moddedVariant, type ModDef, type ModSlot } from './mods';
 export { colourName } from './Vehicle';
 export { createStaticCar, type StaticCarOptions } from './staticCar';
+export { FreightTrain, highLineTrack } from './rail/FreightTrain';
 export { Horse, DUCHESS, preloadHorseTextures, type HorseOptions } from './horse/Horse';
 export { HorseViews, type HorseViewLike, type HorseViewsOptions } from './horse/HorseViews';
 export { coatFor, type Coat, type CoatId } from './horse/coat';
