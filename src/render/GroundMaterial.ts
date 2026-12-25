@@ -128,7 +128,7 @@ export function createGroundMaterial(lite = false, o: { water?: boolean; detail?
   const newer: any = smoothstep(0.34, 0.66, big.g.mul(0.75).add(mid.g.mul(0.25)));
   const roadTone: any = mix(float(1.34), float(0.96), newer).mul(float(0.93).add(big.r.mul(0.14))).mul(float(0.95).add(n2.mul(0.1)));
   const asphalt: any = mix(vec3(0.0845, 0.0835, 0.0815).mul(roadTone).mul(float(1).add(track.mul(polish))), vec3(0.106, 0.104, 0.1), bare.mul(0.8))
-    .mul(float(1).sub(oil.mul(0.24))).mul(float(1).sub(drips.mul(0.4)))
+    .mul(float(1).sub(oil.mul(0.34))).mul(float(1).sub(drips.mul(0.4)))
     .mul((mix(vec3(1), mix(vec3(0.61, 0.6, 0.575), vec3(1.23, 1.2, 1.14), smoothstep(0.5, 0.75, low.a)), gutter) as any));
   // dirt lies in the pores and along the joints and thins out over a hand's width: a hard edge on soft noise reads as camouflage
   const pores: any = clamp(float(1.15).sub(height.mul(1.1)), 0.25, 1);
@@ -153,7 +153,7 @@ export function createGroundMaterial(lite = false, o: { water?: boolean; detail?
   const cement: any = B(isStone.and(tone.greaterThan(0.95))); // broken out and poured
   const curb: any = select(isStone, mix(mix(mix(granite, vec3(0.33, 0.325, 0.31).mul(float(0.8).add(low.r.mul(0.4))).mul(float(1).sub(face.mul(0.3))), cement), concrete.mul(0.8).mul(float(1).sub(face.mul(0.45))), steel), mix(vec3(0.088, 0.078, 0.07), vec3(0.16, 0.156, 0.15), scrape), iron), vec3(0.178, 0.17, 0.16).mul(float(0.75).add(low.r.mul(0.5))));
   // paint: thin, scuffed to the stones where tires cross it, cracked with the road
-  const keep: any = smoothstep(-0.12, 0.22, float(0.7).sub(height.mul(0.5)).sub(low.r.mul(0.42)).sub(tread.mul(smoothstep(0.3, 0.72, low.b.mul(0.5).add(mid.a.mul(0.3)).add(big.b.mul(0.2))).mul(0.72))).sub(mid.g.sub(0.5).mul(1.1))).mul(float(1).sub(crack)).mul(0.9);
+  const keep: any = smoothstep(-0.12, 0.22, float(0.74).sub(height.mul(0.42)).sub(low.r.mul(0.3)).sub(tread.mul(smoothstep(0.22, 0.6, low.b.mul(0.5).add(mid.a.mul(0.3)).add(big.b.mul(0.2))).mul(0.62).add(0.3))).sub(mid.g.sub(0.5).mul(0.55))).mul(float(1).sub(crack)).mul(0.9);
   const paintCol: any = select(k.greaterThan(20.5), vec3(0.42, 0.29, 0.07), vec3(0.44, 0.425, 0.39)).mul(float(0.72).add(n4.mul(0.45)));
   // the last hand's width before the curb is never clean: tires rub over it, the gutter splashes it, soot stays in it; ragged, and gone within half a meter
   const lip: any = smoothstep(-0.62, -0.02, kerb.add(low.g.sub(0.5).mul(0.7)).add(bit.r.sub(0.5).mul(0.3))).mul(inside).mul(isWalk);
@@ -179,7 +179,7 @@ export function createGroundMaterial(lite = false, o: { water?: boolean; detail?
     m.normalNode = select(isCurb.or(isPark), normalize((normalView as any).add(vec3(nd.x, nd.y, 0).mul(near).mul(B(isCurb)).mul(0.6)).add((cameraViewMatrix as any).transformDirection(vec3(0, 1, 0)).mul(B(isCurb)).mul(smoothstep(CURB_TOP + 0.05, CURB_TOP, fac.z)).mul(0.9))), transformNormalToView(nWorld));
   };
   // polished stone in the tracks, slick oil, a smooth trowelled edge; open asphalt and old concrete stay matt
-  const dryRough: any = clamp(select(onRoad, float(0.93).sub(smoothA.mul(0.07)).sub(track.mul(0.09)).sub(oil.mul(0.2)).sub(bare.mul(0.02)), select(isCurb, float(0.82).sub(iron.mul(0.25)).sub(nose.mul(0.1)), float(0.92).sub(trowel.mul(0.08)).sub(trod.mul(0.08)).sub(gum.mul(0.15)))).add(height.sub(0.5).mul(-0.12)), 0.5, 1);
+  const dryRough: any = clamp(select(onRoad, float(0.93).sub(smoothA.mul(0.07)).sub(track.mul(0.24)).sub(oil.mul(0.1)).sub(bare.mul(0.02)), select(isCurb, float(0.82).sub(iron.mul(0.25)).sub(nose.mul(0.1)), float(0.92).sub(trowel.mul(0.08)).sub(trod.mul(0.08)).sub(gum.mul(0.15)))).add(height.sub(0.5).mul(-0.12)), 0.5, 1);
   m.metalnessNode = iron.mul(0.25);
   if (o.water === false) {
     m.colorNode = inOrder(col); m.roughnessNode = dryRough;

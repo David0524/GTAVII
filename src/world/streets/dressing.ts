@@ -159,6 +159,8 @@ export function dirtOf(x: number, z: number): number {
   return 1;
 }
 
+/** crossings that surely have a trench along the avenue: x, z, how far east of the middle (GUESSED). Fifth and W 23rd */
+const TRENCHES: [number, number, number][] = [[-18.5, -31.3, -4.4]];
 /** cellar hatches that a source names: W 37th Street's side of 484 Ninth Avenue (National Register form for Paddy's Market; where along the wall is GUESSED). [x, z] at the wall's foot */
 export const HATCHES: [number, number][] = [[-1133.2, -1158.8]];
 export function buildDressing(data: ChunkData, size: number, hf: HeightFn, ox: number, oz: number, o: { streets: DressStreet[]; avoid?: Avoid[]; marks?: Mark[]; drips?: number[]; /** the chunk's drawn ground */ ground?: MeshArrays; vents?: { x: number; z: number }[]; openings?: (id: number, x0: number, z0: number, x1: number, z1: number) => Span[] }): Dressing {
@@ -191,6 +193,29 @@ const inside = (x: number, z: number) => inRing(x, z, P);
 
   // ---- the roadway. Under 23rd Street's steam the covers are vented, where weather's plumes come up
   for (const v of o.vents ?? []) { const x = v.x - ox, z = v.z - oz; if (mine(x, z)) { D.stamp(x, z, 1, 0, 0.84, 0.84, LIFT + 0.004, IRON, LAYER.vented, 0.55); put('manhole', x, z, 0.6); } }
+  // ---- where an avenue crosses a street: what lies under it has been dug up more often than anywhere else
+  const met: [number, number][] = [], tarred = (x: number, z: number, ux: number, uz: number, l: number, w: number, rgb: RGB) => D.rect(x, z, ux, uz, [[-l / 2, 0.35], [l / 2, 0.65]], [[-w / 2, 0.4], [w / 2, 0.6]], LIFT * 0.75, rgb, LAYER.patchSawn, 0.3); // the middle of a picture without its edges; a little metal: tar shines
+  for (const a of segs) for (const b of segs) {
+    if (a.st.field || b.st.field || !/Avenue|Broadway/.test(a.st.n ?? '') || !/Street/.test(b.st.n ?? '')) continue; const det = a.ux * b.uz - a.uz * b.ux; if (Math.abs(det) < 0.4) continue;
+    const t = ((b.ax - a.ax) * b.uz - (b.az - a.az) * b.ux) / det, q = ((b.ax - a.ax) * a.uz - (b.az - a.az) * a.ux) / det; if (t < -1 || t > a.L + 1 || q < -1 || q > b.L + 1) continue;
+    const cx = a.ax + a.ux * t, cz = a.az + a.uz * t; if (Math.max(Math.abs(cx), Math.abs(cz)) > half + 24 || met.some(([x, z]) => Math.hypot(x - cx, z - cz) < 7)) continue; met.push([cx, cz]);
+    const R = seq(strHash(`crossing|${Math.round((cx + ox) / 4)}|${Math.round((cz + oz) / 4)}`)), paved = (x: number, z: number, m: number) => road(x, z)[0] > m, tone = (d: number): RGB => { const v = d < 0.6 ? 0.2 + d * 0.1 : 0.36 + (d - 0.6) * 0.2; return [v * 0.92, v * 0.9, v * 0.875]; };
+    // the wheels keep to their lanes across it: two paths a lane, rubbed pale, oil between them; the avenue's strong, the street's faint
+    for (const l of [a, b]) { const o = l === a ? b : a, nx = -l.uz, nz = l.ux, n = Math.max(1, Math.round(l.st.w / 3.5)), wide_ = l.st.w / n, reach = o.h + 1.5, str = l === a ? 1 : 0.55; for (let k = 0; k < n; k++) { const off = (k + 0.5) * wide_ - l.h; if (Math.abs(off) > l.h - 2.4 && l.st.w > 9) continue;
+      for (const h of [-0.78, 0, 0.78]) { if (!h && R() > str) continue; for (let u = -reach; u < reach; u += 2.9) { if (R() > 0.6 + str * 0.35) continue; const j = off + h + (R() - 0.5) * 0.2, x = cx + l.ux * (u + 1.45) + nx * j, z = cz + l.uz * (u + 1.45) + nz * j, v = h ? 1.02 + R() * 0.2 * str : 0.5 + R() * 0.25, w = h ? 0.34 : 0.3; if (!mine(x, z) || !paved(x, z, 0.8) || !free(x, z, 0.4)) continue; D.rect(x, z, l.ux, l.uz, [[-1.65, 0.12], [1.65, 0.88]], [[-w, 0], [w, 1]], LIFT * 0.4, [v, v * 0.99, v * 0.965], LAYER.stain); counts.path = (counts.path ?? 0) + 1; } } } }
+    // one utility's trench straight through, 60 to 90 cm, sawn, filled in another year's asphalt, tar poured along both edges
+    const fixed = TRENCHES.find(([x, z]) => Math.hypot(x - ox - cx, z - oz - cz) < 9); // the ones a picture is taken of
+    if (R() < 0.62 || fixed) {
+      const l = fixed ? a : R() < 0.55 ? a : b, o = l === a ? b : a, nx = -l.uz, nz = l.ux, off = fixed ? fixed[2] * (nx > 0 ? 1 : -1) : (R() < 0.5 ? -1 : 1) * l.h * (0.25 + R() * 0.45), w = 0.6 + R() * 0.3, c = tone(R()), from = -(o.h + 5 + R() * 9), to = o.h + 5 + R() * 9;
+      for (let u = from; u < to; u += 2.4) { const e = Math.min(2.4, to - u), x = cx + l.ux * (u + e / 2) + nx * off, z = cz + l.uz * (u + e / 2) + nz * off, end = u === from || u + 2.4 >= to, v = 0.94 + R() * 0.12; if (!mine(x, z) || !paved(x, z, w / 2 + 0.15)) continue;
+        D.rect(x, z, l.ux, l.uz, [[-e / 2, 0.25], [e / 2, 0.75]], [[-w / 2, 0.3], [w / 2, 0.7]], LIFT * 0.65, [c[0] * v, c[1] * v, c[2] * v], LAYER.patchSawn, 0, 1);
+        for (const sd of [-1, 1]) tarred(x + nx * sd * (w / 2 + 0.005) + l.ux * (R() - 0.5) * 0.01, z + nz * sd * (w / 2 + 0.005), l.ux, l.uz, e, 0.03 + R() * 0.045, [0.085, 0.083, 0.08]); if (end) tarred(x + l.ux * (u === from ? -e / 2 : e / 2), z + l.uz * (u === from ? -e / 2 : e / 2), nx, nz, w + 0.05, 0.05, [0.085, 0.083, 0.08]); counts.trench = (counts.trench ?? 0) + 1; }
+    }
+    // the iron of four companies in one spot: water, gas, steam, telephone, each in its collar
+    { const mx = (R() - 0.5) * a.h * 1.1, mz = (R() - 0.5) * b.h * 1.1, SIZE = [0.94, 0.84, 0.66, 0.58, 0.32, 0.26, 0.74], PIC = [LAYER.waffle, LAYER.vented, LAYER.waffle, LAYER.cap, LAYER.cap, LAYER.cap, LAYER.vented], n = 4 + Math.floor(R() * 4);
+      for (let k = 0; k < n; k++) { const g = R() * 6.28, d = k ? 1.1 + R() * 3.2 : 0, x = cx + mx - a.uz * 0 + Math.cos(g) * d, z = cz + mz + Math.sin(g) * d, size = SIZE[k], sp = R() * 6.28, col = R(); if (!mine(x, z) || !paved(x, z, 1) || !free(x, z, size / 2 + 0.12)) continue;
+        if (col < 0.7) D.patch(x, z, Math.cos(sp), Math.sin(sp), size + 0.5 + col * 0.5, size + 0.45 + col * 0.4, LIFT, tone(R() * 0.5), col < 0.35 ? LAYER.patch : LAYER.patchSawn); D.stamp(x, z, Math.cos(sp), Math.sin(sp), size, size, LIFT + 0.004, [IRON[0] * 1.12, IRON[1] * 1.12, IRON[2] * 1.1], PIC[k], 0.55); put(PIC[k] <= LAYER.vented ? 'manhole' : 'cap', x, z, size / 2 + 0.1); } }
+  }
   for (const s of segs) {
     if (s.st.field) continue; const nx = -s.uz, nz = s.ux, R = seq(strHash(`${s.st.n ?? ''}|${Math.round(s.ax + ox)}|${Math.round(s.az + oz)}`)), S = strHash(s.st.n ?? ''), at = (t: number, off: number): V2 => [s.ax + s.ux * t + nx * off, s.az + s.uz * t + nz * off];
     const dirt = (t: number) => dirtOf(s.ax + s.ux * t + ox, s.az + s.uz * t + oz), lane = s.st.w / Math.max(2, Math.round(s.st.w / 3.5)), tone = (): RGB => { const k = R(), v = k < 0.4 ? 0.19 + R() * 0.1 : k < 0.75 ? 0.29 + R() * 0.1 : 0.4 + R() * 0.13; return [v * 0.92, v * 0.9, v * 0.875]; };
@@ -225,6 +250,10 @@ const inside = (x: number, z: number) => inRing(x, z, P);
     for (let t = R() * 60; t < s.L; t += 34 + R() * 60) { const off = (Math.floor(R() * Math.round(s.st.w / lane)) + 0.5) * lane - s.h + (R() < 0.5 ? -0.8 : 0.8), [x, z] = at(t, off), w = 0.5 + R() * 0.45, sp = R() * 6.28; if (!mine(x, z) || !free(x, z, 0.5)) continue; D.stamp(x, z, Math.cos(sp), Math.sin(sp), w, w * 0.8, LIFT * 0.9, [0.95, 0.92, 0.87], LAYER.pothole, 0, 1); put('pothole', x, z, 0.4); }
     // oil where cars stand at the curb
     for (const side of [-1, 1]) for (let t = 4 + R() * 5; t < s.L - 4; t += 5.6 + R() * 1.4) { const r = R(), w = 0.5 + R() * 0.8, sp = R() * 6.28, off = side * (s.h - 1.25), [x, z] = at(t, off); if (r > 0.45 || !mine(x, z) || other(t, off, 3)) continue; D.stamp(x, z, Math.cos(sp), Math.sin(sp), w, w, LIFT * 0.7, [0.3, 0.3, 0.3], LAYER.stain); counts.oil = (counts.oil ?? 0) + 1; }
+    // where they wait for the light: oil down the middle of each lane, thickest at the line, and now and then the two black marks of somebody who saw it late
+    { const n = Math.max(1, Math.round(s.st.w / lane)); for (const [e, dir] of [[0, 1], [s.L, -1]] as const) { let t0 = e; while (Math.abs(t0 - e) < 22 && other(t0, 0, 0)) t0 += dir * 0.5; if (s.L < 34 || Math.abs(t0 - e) >= 22) continue; t0 += dir * 5.2;
+      for (let k = 0; k < n; k++) { const off = (k + 0.5) * lane - s.h; if (Math.abs(off) > s.h - 2.6 && s.st.w > 9) continue; const len = 8 + R() * 8, dark = 0.34 + R() * 0.22; for (let u = 0; u < len; u += 2.4) { const [x, z] = at(t0 + dir * (u + 1.2), off + (R() - 0.5) * 0.16), v = Math.min(1, dark + (u / len) * 0.45), w = 0.34 + R() * 0.12; if (!mine(x, z) || !free(x, z, 0.3)) continue; D.rect(x, z, s.ux, s.uz, [[-1.35, 0.1], [1.35, 0.9]], [[-w, 0], [w, 1]], LIFT * 0.45, [v, v * 0.98, v * 0.95], LAYER.stain); counts.oil = (counts.oil ?? 0) + 1; }
+        if (R() < 0.1) { const l = 3 + R() * 5; for (const h of [-0.72, 0.72]) { const [x, z] = at(t0 + dir * (l / 2 - 0.6), off + h); if (mine(x, z)) D.rect(x, z, s.ux, s.uz, [[-l / 2, 0], [l / 2, 1]], [[-0.1, 0], [0.1, 1]], LIFT * 0.58, [0.62, 0.61, 0.6], LAYER.tire); } } } } }
     // rubber where cars turn out of this street round a corner, and where they brake for it
     for (const side of [-1, 1]) { let was = other(0, side * (s.h - 2.4), 1); for (let t = 0.5; t < s.L; t += 0.5) { const now = other(t, side * (s.h - 2.4), 1); if (now === was) continue; was = now; const go = now ? 1 : -1;
       for (let k = 0; k < 3; k++) { const r = R(), rad = 5 + R() * 4.5, lane_ = s.h - 1.9 - R() * 1.1, dark = 0.8 + R() * 0.5, half_ = 0.72; if (r > 0.62) continue; const [mx, mz] = at(t, side * lane_); if (!mine(mx, mz)) continue;

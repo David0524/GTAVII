@@ -28,7 +28,7 @@ test('dressing: finite, facing up, on the ground, within budget', () => {
     for (let k = 0; k < p.length; k += 12) { const [x, y, z] = [0, 1, 2].map((q) => (p[k + q] + p[k + 3 + q] + p[k + 6 + q] + p[k + 9 + q]) / 4), hs = [surf(x, z, false), surf(x, z, true)].filter((h) => h !== undefined).map((h) => y - h!); if (!hs.length) continue; const h = hs.reduce((a, b) => (Math.abs(b) < Math.abs(a) ? b : a)); quads++; const l = COVER_LAYERS[d.decals.decal[(k / 3) * 4]]; if (h < -0.003) { sunk++; by[l] = (by[l] ?? 0) + 1; } if (h > 0.02) { high++; by[l + ' high'] = (by[l + ' high'] ?? 0) + 1; } }
   }
   console.log(`${quads} pieces: ${sunk} 3 mm or more below the ground in the middle, ${high} over 2 cm above it`, by); assert.ok(sunk < quads * 0.01 && high < quads * 0.002);
-  console.log(`city: ${curb} curb and ${decals} decal triangles, at most ${worst} in one chunk, ${where}`); assert.ok(worst < 26000, `${worst} triangles in chunk ${where}`);
+  console.log(`city: ${curb} curb and ${decals} decal triangles, at most ${worst} in one chunk, ${where}`); assert.ok(worst < 29000, `${worst} triangles in chunk ${where}`);
 });
 
 test('dressing: every curb face looks out of its slab', () => {
