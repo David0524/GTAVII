@@ -193,6 +193,7 @@ const memory = () => { try { return Math.round(mine().reduce((a, r) => a + r.mb,
         for (let i = 0; i < 40 && (await L.where()).in; i++) await sleep(1000); await sleep(3000); const r1 = (await L.where()).in ? { ok: false, why: `no train taken (${stop1})` } : await L.walkTo({ x: at[0], z: at[1] }, { radius: Math.max(2, radius - 4), stop, run }); r = r1.ok ? { ...r1, note: `by train to ${stop1}` } : r1; how = 'RODE and WALKED'; }
       else { r = w.in ? await L.goOut() : { ok: true }; if (r.ok) r = await L.walkTo({ x: at[0], z: at[1] }, { radius: Math.max(2, radius - 4), stop, run }); how = 'WALKED'; }
       if (r.ok) return `${how} ${r.path ?? 0} m in ${r.s ?? 0} game s; ${r.note ?? ''}`;
+      if (errand && (await state()).idx !== errand.idx) return `the step was over on the way (${r.why}); `;
       const j = await jump(at, room, off); return `SKIPPED the way there (${r.why}${r.path ? `, after ${r.path} m` : ''}), JUMPED${room ? ` (${j})` : ''}; `;
     }
     const j = await jump(at, room, off); return room ? `JUMPED into ${room} (${j}); ` : 'JUMPED there; ';

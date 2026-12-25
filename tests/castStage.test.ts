@@ -260,3 +260,17 @@ test('whoever sits in a booth is known to, for the sight check', async () => {
   const r = rig([{ role: 'token_clerk', x: 52, y: 1, z: 3, yaw: 1, booth: true }]); Object.assign(r.player, { x: 52, y: 1, z: 1 }); r.w.built = r.w.inside = true; r.s.stage([{ who: 'npc.token_clerk', slot: 'token_clerk', pose: 'sit' }, { who: 'char.a' }], { x: 50, z: 0 }, 'interior.r'); await r.tick();
   const at = (w: string) => r.s.where(w)!; assert.equal(r.s.inBooth(at('npc.token_clerk')), true); assert.equal(r.s.inBooth(at('char.a')), false);
 });
+
+test('his back to a wall, and spoken to from beside it: off the wall and round to who speaks (M27, Brannock at the loft door)', async () => {
+  const run = async (px: number, pz: number) => {
+    const player = { x: 8, y: 0.15, z: 60 }, o = new THREE.Object3D(), stopped: string[] = [];
+    const s = createCastStage({ ready: () => true, player: () => player, road: () => 0, ground: (x) => ground(x), slots: () => [], streetDoors: () => [], inside: () => false, clear: () => true,
+      street: { spot: () => ({ x: 9.7, y: 0.15, z: 0 }), wall: () => ({ x: 9.7, z: 0, yaw: -Math.PI / 2 }) } as never,
+      spawn: async () => ({ object: o, setDowned: () => {}, ...turns(o), dispose: () => {}, act: () => {}, stopAct: (n: string) => stopped.push(n), lookAt: () => {}, setSeat: () => {} }) as unknown as StageBody, bind: () => ({ down: false, release: () => {} }) });
+    s.stage([{ who: 'char.b', pose: 'lean' }], { x: 9, z: 0 }, null); const tick = async (n: number) => { for (let i = 0; i < n; i++) { s.update(0.1); await new Promise((r) => setImmediate(r)); } };
+    await tick(5); const p = o.position, y0 = o.rotation.y; Object.assign(player, { x: p.x + px, z: p.z + pz }); s.talk({ by: 'char.b', to: 'char.n', lead: 'char.n' }); await tick(30);
+    return { stopped, y0, off: Math.abs(Math.atan2(Math.sin(o.rotation.y - Math.atan2(px, pz)), Math.cos(o.rotation.y - Math.atan2(px, pz)))) };
+  };
+  const beside = await run(0.2, 1.8); assert.ok(Math.abs(beside.y0 + Math.PI / 2) < 0.1, `leans: ${beside.y0}`); assert.deepEqual(beside.stopped, ['lean_wall']); assert.ok(beside.off < 0.2, `turned to him, ${beside.off}`);
+  const front = await run(-1.8, 0.3); assert.deepEqual(front.stopped, [], 'from the front he stays as he is');
+});

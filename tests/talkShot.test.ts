@@ -81,3 +81,18 @@ test('he turns round to who called him from afar: the lens goes round to his fac
   for (let t = 0; t < 5; t += 0.1) { if (t > 0.3) yaw = Math.min(Math.PI, yaw + 0.25); const shot = c.update(0.1, 9, 'teddy', '@ahead', (w) => (w === '@ahead' ? ahead({ ...he, yaw }, far) : he), () => null, () => []); if (shot !== last) { cuts++; last = shot; } }
   assert.equal(cuts, 2); assert.ok(c.shot!.eye.z < -0.5, 'where he looks now');
 });
+
+test('a lamp post beside the lens does not take a third of the picture when there is another place (M26, Mrs. Pruitt)', () => {
+  const s = { x: 0, y: 0, z: 0, head: 1.6 }, l = { x: 0, y: 0, z: 1.8, head: 1.6 }, free = talkShot(() => null, s, l, 1)!;
+  const y = Math.atan2(-free.eye.x, -free.eye.z) + 0.22, px = free.eye.x + Math.sin(y) * 0.7, pz = free.eye.z + Math.cos(y) * 0.7, R = 0.12;
+  const ray: Ray = (x, _y, z, dx, _dy, dz, m) => { for (let t = 0; t <= m; t += 0.02) if (Math.hypot(x + dx * t - px, z + dz * t - pz) < R) return t; return null; };
+  const shot = talkShot(ray, s, l, 1)!; assert.ok(shot); assert.ok(Math.hypot(shot.eye.x - free.eye.x, shot.eye.z - free.eye.z) > 0.1, 'it stands elsewhere');
+});
+
+test('she talks to herself at a locker: her face from beside it, not her back (M27)', async () => {
+  const { before } = await import('../src/engine/talkShot');
+  // lockers from z 0.45 on; she looks into them
+  const ray: Ray = (_x, y, z, _dx, dy, dz, m) => { for (let t = 0; t <= m; t += 0.02) if (z + dz * t > 0.45 && y + dy * t < 2) return t; return null; };
+  const she = { x: 0, y: 0, z: 0, head: 1.6, yaw: 0 }, shot = talkShot(ray, she, before(she)!, 1)!; assert.ok(shot, 'no picture of her');
+  assert.ok(Math.abs(Math.atan2(shot.eye.x, shot.eye.z)) < 1.96 && Math.hypot(shot.eye.x, shot.eye.z) < 2.6); assert.equal(before({ x: 0, y: 0, z: 0, head: 1.6 }), null);
+});

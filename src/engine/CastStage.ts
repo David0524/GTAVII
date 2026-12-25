@@ -296,6 +296,8 @@ export function createCastStage(d0: CastStageDeps) {
         // (from the traffic lane it is 9 to 13 m: Navarro and Delroy spoke past the cab, M3)
         // he was placed facing the player when that was a street away: standing, he turns to him as he comes up (M13: Ricky talked to Delphine side-on)
         const other = (a.person.faces ?? 'player') !== 'player'; // (two who face each other: he who was here before turns as well)
+        // his back to a wall, and he is spoken to from beside or behind him, further round than a neck turns: off the wall and round (M27: Brannock beside the loft's door gave Nick, who came out of it, his back all through the talk)
+        if (talk && a.ch && a.at?.wall && !a.at.phone && !a.at.car && !a.cast?.down && !a.ducks && far < 5 && !other && [...a.scene.actors].some((b) => b.who === talk!.by || b.who === talk!.to)) { const w = faceYaw(a); if (w !== null && Math.abs(Math.atan2(Math.sin(w - a.at.yaw), Math.cos(w - a.at.yaw))) > 0.9) { a.at.wall = false; a.ch.stopAct?.(POSE.lean); } }
         if (!a.cast?.down && (other || far < (talk ? 14 : 8)) && a.at && a.at.seat === undefined && !a.at.wall && a.person.pose !== 'crouch' && (!other || !a.scene.room)) {
           const y = a.yaw ?? a.ch.object.rotation.y, want = faceYaw(a); if (want !== null) { const off = Math.atan2(Math.sin(want - y), Math.cos(want - y)); if (a.turning || Math.abs(off) > 0.5) { a.turning = Math.abs(off) > 0.05; face(a, y + Math.sign(off) * Math.min(Math.abs(off), 2.5 * dt)); } }
         }

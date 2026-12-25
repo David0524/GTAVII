@@ -15,6 +15,8 @@ export function ahead(s: Talker, l: Talker): Talker | null {
   if (s.yaw === undefined || Math.hypot(l.x - s.x, l.z - s.z) < FAR_OFF) return null;
   return { x: s.x + Math.sin(s.yaw) * 1.8, y: s.y, z: s.z + Math.cos(s.yaw) * 1.8, head: 1.6 };
 }
+/** He talks to himself at a thing he stands before (a locker, a desk): the thing in the place of a listener, so that his face is seen from beside it. */
+export function before(s: Talker): Talker | null { return s.yaw === undefined ? null : { x: s.x + Math.sin(s.yaw) * 1.1, y: s.y, z: s.z + Math.cos(s.yaw) * 1.1, head: 1.5, phone: true }; }
 const FAR_OFF = 7;
 /** how far a face may be turned from the lens and still be a face (rad) */
 const TURN = 1.25, PROFILE = 1.95;
@@ -36,6 +38,9 @@ export function faceSeen(ray: Ray, s: Talker, eye: P, facing: number, turn = TUR
 export function inTheWay(q: P & { head?: number }, eye: P, s: Talker, r: number): boolean { const t = toLine(q, eye, s); if (t.d >= r || t.t > 0.93 || Math.abs(q.y - s.y) > 1.5) return false; return q.y + (q.head ?? 1.6) + 0.14 > eye.y + (s.y + s.head - eye.y) * t.t - 0.12; }
 /** room for the lens, not in a wall and not grazing one */
 const room = (ray: Ray, q: P) => [0, 1, 2, 3, 4, 5, 6, 7].every((k) => ray(q.x, q.y, q.z, Math.sin(k * Math.PI / 4), 0, Math.cos(k * Math.PI / 4), LENS) === null) && ray(q.x, q.y, q.z, 0, 1, 0, LENS) === null;
+
+/** a post or a wall's end close before the lens, beside the face: it takes a third of the picture (M26: the lamp post under which Mrs. Pruitt stands). How many sides */
+const post = (ray: Ray, q: P, s: P) => { const y = Math.atan2(s.x - q.x, s.z - q.z), near = (a: number) => ray(q.x, q.y, q.z, Math.sin(y + a), 0, Math.cos(y + a), 1.1) !== null; return (near(0.16) || near(0.3) ? 1 : 0) + (near(-0.16) || near(-0.3) ? 1 : 0); };
 
 /**
  * The shot for a line of `s` to `l`. `side`: the one the talk has had so far. `crowd`: everybody else who is about, the scene's own people with id < 0: nobody
@@ -63,7 +68,7 @@ export function talkShot(ray: Ray, s: Talker, l: Talker, side: 1 | -1, crowd: re
     if (c.cost >= bc) break; const own = crowd.filter((q) => q.id < 0), others = crowd.filter((q) => q.id >= 0);
     const blocks = (q: P & { head?: number }, r: number) => inTheWay(q, c.q, s, r);
     if (own.some((q) => blocks(q, 0.34)) || ((!c.over || tall >= 0.25) && blocks(l, 0.3)) || !room(ray, c.q) || !faceSeen(ray, s, c.q, facing, l.phone ? PROFILE : TURN)) continue;
-    const hide = others.filter((q) => blocks(q, 0.42) || Math.hypot(q.x - c.q.x, q.z - c.q.z) < 0.6).map((q) => q.id), cost = c.cost + hide.length * 0.35; if (cost >= bc) continue;
+    const hide = others.filter((q) => blocks(q, 0.42) || Math.hypot(q.x - c.q.x, q.z - c.q.z) < 0.6).map((q) => q.id), cost = c.cost + hide.length * 0.35 + post(ray, c.q, s) * 0.6; if (cost >= bc) continue;
     bc = cost; const d = Math.hypot(c.q.x - s.x, c.q.z - s.z), a = c.over ? 0.1 : 0.04; // a hand's breadth towards the other: he looks into the picture
     best = { eye: c.q, at: { x: s.x + ux * a * d, y: face.y - (c.over ? 0.1 : 0.08), z: s.z + uz * a * d }, fov: c.over ? 40 : 36, over: c.over, side: c.side, hide };
   }
