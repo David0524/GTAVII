@@ -6,11 +6,11 @@
  */
 import type { BuildingSpec, FacadeTools } from '../facade';
 import type { Kit, MatKey } from '../kit';
-import { begin, paint } from '../herald/mercys';
-import { flat, oval, turn } from '../midtown42/boards';
+import { begin, paint, rnd } from '../herald/mercys';
+import { flat, lamp, oval, turn } from '../midtown42/boards';
 import { frame, word } from '../midtown42/giants';
 import { strokeWidth } from '../herald/strokes';
-import { bulbWord, ink, portrait, type FaceName } from '../midtown42/lettering';
+import { bulbWord, ink, portrait, wear, type FaceName } from '../midtown42/lettering';
 import { board as plate } from '../midtown42/shadows';
 import { bulbs, glow, marquee, say, TUBE, type Lod, type P2, type V3 } from '../midtown42/theater';
 
@@ -19,8 +19,15 @@ const WHITE: V3 = [0.86, 0.85, 0.8], CREAM: V3 = [0.8, 0.74, 0.6], BLACK: V3 = [
 type Draw = (k: Kit, L: number, lod: Lod, t: FacadeTools) => void;
 interface Sign { id: string; group: string; game: number; name: string; a: P2; b: P2; y: [number, number]; draw: Draw; /** where the house stands on a slope: the sidewalk the sign is measured from */ seat?: P2[] }
 
+/** a board under lamps on arms: everything painted on it takes their light, a pool under each, dim between them and far from them, one lamp in fifteen out.
+ *  [from, to, foot, head, distance from the wall]; `below`: the lamps stand at its foot */
+let cell = 2.4;
+const lit = (draw: Draw, box: (L: number) => [number, number, number, number, number], below = false, worn?: V3): Draw => (k, L, lod, t) => { const [x0, x1, y0, y1, d] = box(L), W = x1 - x0, n = Math.max(2, Math.round(W / 4.2)), on = Array.from({ length: n }, () => (rnd() > 0.067 ? 0.85 + rnd() * 0.3 : 0.08));
+  cell = lod === 2 ? 5 : 1.9; lamp.at = (s, y) => { const v = Math.max(0, below ? y - y0 : y1 - y); let l = 0.34; for (let i = 0; i < n; i++) { const u = (s - x0 - ((i + 0.5) * W) / n) / (1.7 + v * 0.42); l += (on[i] * 0.95 * Math.exp(-u * u)) / (1 + (v / 8.5) ** 2 * 1.5); } return Math.min(1.12, l); };
+  try { draw(k, L, lod, t); if (worn) wear(k, x0, x1, y0, y1, d + 0.012, worn, lod); } finally { lamp.at = null; } if (lod === 2) return; const Y = below ? y0 - 0.9 : y1 + 0.75;
+  on.forEach((v, i) => { const s = x0 + ((i + 0.5) * W) / n, h = below ? Y + 0.12 : Y - 0.1, c: V3[] = [[s - 0.31, h, d + 1.9], [s + 0.31, h, d + 1.9], [s + 0.31, h, d + 2.3], [s - 0.31, h, d + 2.3]]; paint(IRON, 1); k.bar(R, [s, below ? y0 : y1, d], [s, Y, d + 2.1], 0.07); k.box(R, s - 0.36, s + 0.36, Y - 0.1, Y + 0.12, d + 1.85, d + 2.35, [below ? 'top' : 'bottom'], 1, 0.8); paint(v > 0.1 ? [1.3, 1.15, 0.9] : [0.1, 0.1, 0.1], 1); k.poly(G, below ? c.reverse() : c, [0, below ? 1 : -1, 0]); }); paint(null, 1); };
 /** a painted or lit field with its emitter */
-const field = (k: Kit, x0: number, x1: number, y0: number, y1: number, d: number, c: V3, lit: number) => { k.uvMap = () => [0, 0]; const n = Math.max(1, Math.round((x1 - x0) / 6)), m = Math.max(1, Math.round((y1 - y0) / 5)); for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = x0 + ((x1 - x0) * i) / n, b = x0 + ((x1 - x0) * (i + 1)) / n, p = y0 + ((y1 - y0) * j) / m, q = y0 + ((y1 - y0) * (j + 1)) / m, v = 0.9 + 0.1 * Math.sin(i * 2.7 + j * 1.9 + x0); flat(k, 0, 0, [[a, p], [b, p], [b, q], [a, q]], d, [c[0] * v, c[1] * v, c[2] * v]); } k.uvMap = null; glow(k, [(x0 + x1) / 2, (y0 + y1) / 2, d + 0.1], [(x1 - x0) / 2, 0, 0], [0, (y1 - y0) / 2, 0], [0, 0, 1], c.map((q) => q + 0.03) as V3, lit, true); };
+const field = (k: Kit, x0: number, x1: number, y0: number, y1: number, d: number, c: V3, lit: number) => { k.uvMap = () => [0, 0]; const n = Math.max(1, Math.round((x1 - x0) / (lamp.at ? cell : 6))), m = Math.max(1, Math.round((y1 - y0) / (lamp.at ? cell : 5))); for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = x0 + ((x1 - x0) * i) / n, b = x0 + ((x1 - x0) * (i + 1)) / n, p = y0 + ((y1 - y0) * j) / m, q = y0 + ((y1 - y0) * (j + 1)) / m, v = 0.9 + 0.1 * Math.sin(i * 2.7 + j * 1.9 + x0); flat(k, 0, 0, [[a, p], [b, p], [b, q], [a, q]], d, [c[0] * v, c[1] * v, c[2] * v]); } k.uvMap = null; glow(k, [(x0 + x1) / 2, (y0 + y1) / 2, d + 0.1], [(x1 - x0) / 2, 0, 0], [0, (y1 - y0) / 2, 0], [0, 0, 1], c.map((q) => q + 0.03) as V3, lit, true); };
 const rim = (k: Kit, x0: number, x1: number, y0: number, y1: number, d: number, w: number, c: V3) => { paint(c, 1); for (const [a, b, p, q] of [[x0, x1, y0, y0 + w], [x0, x1, y1 - w, y1], [x0, x0 + w, y0, y1], [x1 - w, x1, y0, y1]]) k.box(R, a, b, p, q, d, d + 0.18, ['back'], 1, 0.85); };
 /** a line of letters: painted, or tubes (their light is the ink) */
 const line = (k: Kit, t: string, s: number, y: number, h: number, room: number, face: FaceName, c: V3, lod: Lod, d = 0.12, shade?: V3) => ink(k, t, s, y, d, h, room, { face, ink: c, shade }, lod);
@@ -45,7 +52,8 @@ const stack: Draw = (k, L, lod) => {
 const bridge: Draw = (k, L, lod) => {
   const y0 = 8, y1 = 22.6, H = y1 - y0; paint(IRON, 1); k.box(R, 0, L, y0 - 0.5, y1 + 0.5, 0.1, 0.9, ['back'], 1, 0.8); field(k, 0.2, L - 0.2, y0, y1, 0.95, [0.42, 0.24, 0.13], 0.75);
   const F = (p: P2[], c: V3, e = 1) => { k.uvMap = () => [0, 0]; flat(k, 0, y0, p, 0.95 + e * 0.02, c); k.uvMap = null; };
-  F([[0.2, 0], [L - 0.2, 0], [L - 0.2, 3.1], [0.2, 2.2]], [0.05, 0.11, 0.15]); F([[0.2, H * 0.62], [L - 0.2, H * 0.72], [L - 0.2, H], [0.2, H]], [0.62, 0.3, 0.1]); F(oval(L * 0.14, H * 0.6, 2.6, 2.6, lod === 2 ? 12 : 28), [0.9, 0.62, 0.2], 2);
+  const strip = (lo: (u: number) => number, hi: (u: number) => number, c: V3) => { const n = Math.ceil(L / cell), m = lod === 2 ? 1 : 2; for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const at = (v: number, q: number): P2 => [0.2 + (L - 0.4) * v, lo(v) + ((hi(v) - lo(v)) * q) / m]; F([at(i / n, j), at((i + 1) / n, j), at((i + 1) / n, j + 1), at(i / n, j + 1)], c); } }; // (in cells, so that it takes the lamps' light)
+  strip(() => 0, (u) => 2.2 + u * 0.9, [0.05, 0.11, 0.15]); strip((u) => H * (0.62 + u * 0.1), () => H, [0.62, 0.3, 0.1]); F(oval(L * 0.14, H * 0.6, 2.6, 2.6, lod === 2 ? 12 : 28), [0.9, 0.62, 0.2], 2);
   // the bridge, walking off to the right on its own legs, cars holding on
   const S = L * 0.44, W = L * 0.52, B: V3 = [0.035, 0.05, 0.065]; F([[S, 5.2], [S + W, 7.4], [S + W, 8.1], [S, 5.9]], B, 3); for (const [u, h] of [[0.27, 13.2], [0.74, 14.2]] as P2[]) { const x = S + W * u, y = 5.4 + u * 2.3; F([[x - 0.55, y], [x + 0.55, y], [x + 0.4, h], [x - 0.4, h]], B, 4); F([[x - 0.5, y], [x + 0.6, y], [x + 2.9, 2.2], [x + 1.9, 2.1]], B, 4); F([[x - 0.6, y], [x + 0.4, y], [x - 1.3, 2.3], [x - 2.3, 2.2]], B, 4); F([[x + 1.7, 1.7], [x + 4.1, 1.9], [x + 3.9, 2.5], [x + 1.8, 2.4]], B, 4); F([[x - 2.5, 1.8], [x - 0.3, 1.8], [x - 0.6, 2.5], [x - 2.4, 2.5]], B, 4); }
   const n = lod === 2 ? 10 : 26, cab = (u: number) => { const p = [[0, 9.4], [0.27, 13.1], [0.505, 9.2], [0.74, 14.1], [1, 10.6]], i = Math.min(3, p.slice(1).findIndex(([e]) => u <= e)), [a, b] = [p[i], p[i + 1]], v = (u - a[0]) / (b[0] - a[0]); return a[1] + (b[1] - a[1]) * v - Math.sin(v * Math.PI) * 1.2; }; for (let i = 0; i < n; i++) { const u = i / n, w = (i + 1) / n; F([[S + W * u, cab(u)], [S + W * w, cab(w)], [S + W * w, cab(w) + 0.22], [S + W * u, cab(u) + 0.22]], B, 5); if (i) F([[S + W * u - 0.05, 5.8 + u * 2.2], [S + W * u + 0.05, 5.8 + u * 2.2], [S + W * u + 0.05, cab(u)], [S + W * u - 0.05, cab(u)]], B, 5); }
@@ -53,7 +61,6 @@ const bridge: Draw = (k, L, lod) => {
   line(k, 'THE BRIDGE', L * 0.23, y0 + 9.2, 3.9, L * 0.4, 'block', [0.92, 0.86, 0.68], lod, 1.12, [0.16, 0.05, 0.02]); line(k, 'THAT LEFT TOWN', L * 0.23, y0 + 5.2, 3.0, L * 0.4, 'block', [0.92, 0.86, 0.68], lod, 1.12, [0.16, 0.05, 0.02]); line(k, '5:15 P.M. EVERYONE WAS ON IT.', L * 0.23, y0 + 3.1, 1.2, L * 0.38, 'gothic', [0.9, 0.72, 0.35], lod, 1.12);
   // the painters' plank on its ropes
   paint([0.2, 0.13, 0.07], 1); k.box(R, L - 9, L - 3.4, y0 + 4.2, y0 + 4.45, 1.3, 2.0, []); paint(IRON, 1); for (const s of [L - 8.7, L - 3.7]) k.bar(R, [s, y0 + 4.4, 1.65], [s, y1 + 0.6, 1.2], 0.05);
-  const m = Math.round(L / 4.4); if (lod < 2) for (let i = 0; i < m; i++) { const s = ((i + 0.5) * L) / m; paint(IRON, 1); k.bar(R, [s, y1 + 0.4, 0.8], [s, y1 + 1.2, 3.1], 0.07); paint([1.3, 1.15, 0.9], 1); k.poly(G, [[s - 0.35, y1 + 1.1, 2.8], [s + 0.35, y1 + 1.1, 2.8], [s + 0.35, y1 + 1.1, 3.3], [s - 0.35, y1 + 1.1, 3.3]], [0, -1, 0]); }
 };
 /** its W 45th Street end: an undercover policeman, gray beard, glasses, in black and white */
 const badge: Draw = (k, L, lod) => { const x1 = L - 0.3, x0 = Math.max(0.3, L - 11); field(k, x0, x1, 8, 22.6, 0.5, [0.62, 0.62, 0.6], 0.7); rim(k, x0, x1, 8, 22.6, 0.4, 0.25, IRON); portrait(k, { skin: [0.42, 0.42, 0.41], hair: [0.3, 0.3, 0.3], coat: [0.06, 0.06, 0.065], glasses: true, lip: true, age: 1 }, (x0 + x1) / 2, 16.6, (x1 - x0) * 0.48, 0.62, lod); line(k, 'BADGE IN HIS BOOT', (x0 + x1) / 2, 9.6, 1.5, x1 - x0 - 0.8, 'block', BLACK, lod, 0.7); line(k, 'NOBODY AT THE STATION KNOWS HIM. GOOD.', (x0 + x1) / 2, 8.6, 0.6, x1 - x0 - 0.8, 'gothic', BLACK, lod, 0.7); };
@@ -115,22 +122,22 @@ const BWAY: P2[] = [[-633, -1806], [-638.2, -1833.8]];
 const LIST: Sign[] = [
   { id: 'ts_sign_confused', group: 'row1970', game: 1970, seat: [[-624, -1576]], name: 'Confused Edison', a: [-625.4, -1566.5], b: [-625.4, -1587], y: [21, 29.5], draw: confused },
   { id: 'ts_sign_tap', group: 'ts_globe', game: 920217, name: 'Learn to Tap', a: [-698, -1882.5], b: [-685, -1882.5], y: [5.7, 10], draw: tap },
-  { id: 'ts_sign_north', group: 'ts_north', game: 920207, name: 'Castaway Convertibles', a: [-645, -1963], b: [-625, -1963], y: [4.4, 13.2], draw: showroom },
+  { id: 'ts_sign_north', group: 'ts_north', game: 920207, name: 'Castaway Convertibles', a: [-645, -1963], b: [-625, -1963], y: [4.4, 13.2], draw: lit(showroom, (L) => [0.2, L - 0.2, 4.4, 13.2, 0.4], false, WHITE) },
   { id: 'ts_sign_stack', group: 'ts_1600', game: 920208, name: "Cola-Coma, Seagrump's, Mono", a: [-662, -2044], b: [-626, -2044], y: [14.5, 57.6], draw: stack },
-  { id: 'ts_sign_bridge', group: 'victoria1547', game: 920114, seat: BWAY, name: 'The Bridge That Left Town', a: [-633, -1803.4], b: [-643.8, -1862.9], y: [7.5, 23], draw: bridge },
-  { id: 'ts_sign_badge', group: 'astor1537', game: 920113, seat: BWAY, name: 'Badge in His Boot', a: [-659.9, -1803.4], b: [-633, -1803.4], y: [8, 22.6], draw: badge },
+  { id: 'ts_sign_bridge', group: 'victoria1547', game: 920114, seat: BWAY, name: 'The Bridge That Left Town', a: [-633, -1803.4], b: [-643.8, -1862.9], y: [7.5, 23], draw: lit(bridge, (L) => [0.2, L - 0.2, 8, 22.6, 0.95]) },
+  { id: 'ts_sign_badge', group: 'astor1537', game: 920113, seat: BWAY, name: 'Badge in His Boot', a: [-659.9, -1803.4], b: [-633, -1803.4], y: [8, 22.6], draw: lit(badge, (L) => [Math.max(0.3, L - 11), L - 0.3, 8, 22.6, 0.5]) },
   { id: 'ts_sign_marquees', group: 'victoria1547', game: 920114, seat: BWAY, name: 'Flea market, Victoria', a: [-633, -1803.4], b: [-643.8, -1862.9], y: [3.7, 6.3], draw: marquees },
   { id: 'ts_sign_criterion', group: 'row1440', game: 1440, name: 'Criterion', a: [-589.91, -1781.75], b: [-581.91, -1733.76], y: [3.9, 8], draw: criterion },
   { id: 'ts_sign_bland', group: 'row1440', game: 1440, name: 'Bland Clothes', a: [-589.91, -1781.75], b: [-581.91, -1733.76], y: [6, 17], draw: store },
   { id: 'ts_sign_bland_corner', group: 'row1440', game: 1440, name: 'Bland Clothes', a: [-581.91, -1733.76], b: [-573.86, -1723.95], y: [6, 18], draw: corner },
   { id: 'ts_sign_gin', group: 'row1440', game: 1440, name: 'Beefwaiter Gin', a: [-589.91, -1781.75], b: [-581.91, -1733.76], y: [20, 43], draw: gin },
-  { id: 'ts_sign_winceton', group: 'row1440', game: 1440, name: 'Winceton', a: [-589.91, -1781.75], b: [-581.91, -1733.76], y: [20.5, 43.5], draw: smoker },
+  { id: 'ts_sign_winceton', group: 'row1440', game: 1440, name: 'Winceton', a: [-589.91, -1781.75], b: [-581.91, -1733.76], y: [20.5, 43.5], draw: lit(smoker, () => [31.5, 44.5, 20.5, 43.5, 0.15], true, [0.085, 0.045, 0.025]) },
   { id: 'ts_sign_state', group: 'ts_state', game: 920201, name: 'State', a: [-594.7, -1863.6], b: [-594.7, -1803], y: [4, 7], draw: state },
   { id: 'ts_sign_gold', group: 'ts_1552', game: 920203, name: 'Gold Squeal', a: [-596, -1893], b: [-584, -1882.8], y: [15.5, 36], draw: champagne },
   { id: 'ts_sign_tardex', group: 'ts_1552', game: 920203, name: 'Tardex', a: [-595, -1891], b: [-595, -1882.5], y: [7, 19.6], draw: clock },
   ...([[[-671.9, -1726.7], [-671.9, -1778.1]], [[-705.4, -1726.7], [-671.9, -1726.7]], [[-671.9, -1778.1], [-705.4, -1778.1]], [[-705.4, -1778.1], [-705.4, -1726.7]]] as [P2, P2][]).map(([a, b], i): Sign => ({ id: `ts_sign_grudges${i}`, group: 'astor1515', game: 4256, name: "Grudge's", a, b, y: [205, 212.5], draw: grudges })),
-  { id: 'ts_sign_record_w', group: 'ts_w47', game: 920206, name: 'The Glass Elevators', a: [-596, -1980], b: [-596, -1961], y: [9.5, 29.5], draw: record },
-  { id: 'ts_sign_record_s', group: 'ts_w47', game: 920206, name: 'The Glass Elevators', a: [-596, -1961], b: [-577, -1961], y: [9.5, 29.5], draw: record },
+  { id: 'ts_sign_record_w', group: 'ts_w47', game: 920206, name: 'The Glass Elevators', a: [-596, -1980], b: [-596, -1961], y: [9.5, 29.5], draw: lit(record, (L) => [0.3, L - 0.3, 9.5, 29.5, 0.5]) },
+  { id: 'ts_sign_record_s', group: 'ts_w47', game: 920206, name: 'The Glass Elevators', a: [-596, -1961], b: [-577, -1961], y: [9.5, 29.5], draw: lit(record, (L) => [0.3, L - 0.3, 9.5, 29.5, 0.5]) },
   { id: 'ts_sign_sheep', group: 'ts_w46a', game: 920209, name: 'Sheep Board of America', a: [-667, -1882.5], b: [-650, -1882.5], y: [15.5, 27], draw: sheep },
   { id: 'ts_sign_yawnson', group: 'ts_w46a', game: 920209, name: "Howard Yawnson's", a: [-681, -1882.5], b: [-650, -1882.5], y: [5, 9], draw: yawnson },
   { id: 'ts_sign_embassy', group: 'ts_1560', game: 920204, name: 'Embassy', a: [-595, -1905], b: [-595, -1891], y: [3.7, 34], draw: embassy },
