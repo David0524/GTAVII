@@ -59,7 +59,7 @@ const OLD_NECK_NRM = typeof location !== 'undefined' && location.search.includes
 const TK = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('tuck')?.split(',').map(Number) : undefined, TUCK_A = TK?.[0] ?? 0.006, TUCK_B = TK?.[1] ?? 0.01;
 /** how far under the head's ring our wider neck eases in to it (m) */
 const NECK_PULL = typeof location !== 'undefined' && location.search.includes('neckpull=') ? +new URLSearchParams(location.search).get('neckpull')! / 1000 : 0.04;
-const NRM_R = (typeof location !== 'undefined' && +(new URLSearchParams(location.search).get('nrmr') ?? 0) || 120) / 1000; // (how far below the ring our neck's normals turn level: over 15 mm the shading broke at the join, 15 dE on an open collar; over 120 it is 1 to 4)
+const NRM_R = (typeof location !== 'undefined' && +(new URLSearchParams(location.search).get('nrmr') ?? 0) || 150) / 1000; // (how far below the ring our neck's normals turn level: over 15 mm the shading broke at the join, 15 dE on an open collar; over 120 it is 1 to 4)
 const NECK_TUCK_OFF = typeof location !== 'undefined' && location.search.includes('oldneck');
 /** the strand hair LOD (hairNear) at LOD 0: off on Low (perf: 49-97 MB retained, the heap budget's largest new holder); set by the
  *  factory on the main thread and by its workers' init message */
@@ -158,6 +158,14 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
   // base, under collars. ?oldheadlod: one LOD for the whole body
   const bodyIdx = ((): ArrayLike<number> => {
     const coarse = model.indices('body', bodyLod);
+    // (a lead's or a film's hands are in every talk: the whole arm at full detail, fingers and nails as modelled; what a sleeve covers is not drawn. ?coarsehands)
+    const FINE_HANDS = lod === 0 && !(typeof location !== 'undefined' && location.search.includes('coarsehands'));
+    if (FINE_HANDS && opts.headCutY !== undefined && bodyLod > 0) {
+      const fine = model.indices('body', 0), arm = (s: number) => { const k = model.splitSrc[s], pt = F.part[k]; return (pt === PART.armL || pt === PART.armR) && F.armS[k] >= 0.22; }, all = (I: ArrayLike<number>, i: number) => (arm(I[i]) ? 1 : 0) + (arm(I[i + 1]) ? 1 : 0) + (arm(I[i + 2]) ? 1 : 0), out: number[] = [];
+      for (let i = 0; i < fine.length; i += 3) if (all(fine, i) >= 1) out.push(fine[i], fine[i + 1], fine[i + 2]);
+      for (let i = 0; i < coarse.length; i += 3) if (all(coarse, i) < 3) out.push(coarse[i], coarse[i + 1], coarse[i + 2]);
+      return out;
+    }
     if (bodyLod === 0 || lod > (OLD_MID_HEAD ? 1 : 2) || opts.headCutY !== undefined || (typeof location !== 'undefined' && location.search.includes('oldheadlod'))) return coarse; // (a substituted head brings its own face; the mix's seam opened edges at its stitch: tests/neck-seam)
     // (the crowd's mid ring starts from the 15k body's head, 2.9k triangles, and lodPrep brings it down with the face's colours held:
     // from the coarse one the eyes and mouth smeared over a few stretched triangles, a dark patch on every jaw)
@@ -169,7 +177,7 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
     // (the arms change over just below the shoulder, under any sleeve, with a row of both across the seam: at the chest's height
     // it ran across the bare forearms by the elbow, and its cracks were holes you saw the shirt through. ?oldarmseam)
     const armSeam = !(typeof location !== 'undefined' && location.search.includes('oldarmseam')) && lod < 2, isArm = (s: number) => { const pt = F.part[model.splitSrc[s]]; return armSeam && (pt === PART.armL || pt === PART.armR); };
-    const headish = (s: number) => { const k = model.splitSrc[s], pt = F.part[k]; if (isArm(s)) return F.armS[k] < 0.22; return pt === PART.head || pt === PART.neck || (pt !== PART.legL && pt !== PART.legR && !(lod === 2 && (pt === PART.armL || pt === PART.armR || pt === PART.torso)) && shape.pos[k * 3 + 1] > seamY); };
+    const headish = (s: number) => { const k = model.splitSrc[s], pt = F.part[k]; if (isArm(s)) return FINE_HANDS || F.armS[k] < 0.22; return pt === PART.head || pt === PART.neck || (pt !== PART.legL && pt !== PART.legR && !(lod === 2 && (pt === PART.armL || pt === PART.armR || pt === PART.torso)) && shape.pos[k * 3 + 1] > seamY); };
     const maj = (I: ArrayLike<number>, i: number) => (headish(I[i]) ? 1 : 0) + (headish(I[i + 1]) ? 1 : 0) + (headish(I[i + 2]) ? 1 : 0), lapF = lod === 2 ? 1 : 2, lapC = lod === 2 ? 3 : 2; // (mid ring: a row of both across the seam, which there runs over the bare neck)
     for (let i = 0; i < fine.length; i += 3) if (maj(fine, i) >= (isArm(fine[i]) || isArm(fine[i + 1]) || isArm(fine[i + 2]) ? 1 : lapF)) out.push(fine[i], fine[i + 1], fine[i + 2]);
     for (let i = 0; i < coarse.length; i += 3) if (maj(coarse, i) < (isArm(coarse[i]) || isArm(coarse[i + 1]) || isArm(coarse[i + 2]) ? 3 : lapC)) out.push(coarse[i], coarse[i + 1], coarse[i + 2]);

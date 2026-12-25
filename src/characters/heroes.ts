@@ -106,11 +106,12 @@ function delphine(): CharacterBuild {
   return { appearance, outfit: act1(), wardrobeSets: { act1, act2, act2_rain: scarf, act3, epilogue, default: act1 } };
 }
 
-/** Nikos "Nick" Varelas, 51, 168 cm: short, barrel-chested, heavy shoulders, thickening waist. */
+/** Nikos "Nick" Varelas, 51, 168 cm: short, barrel-chested, a belly over the belt: about 110 cm round the waist (oversight on movement's film: he had 85, an
+ *  athlete's; tools/characters/scratch/girths.ts measures) */
 function nick(): CharacterBuild {
   const appearance = withApp(1974_0003, 1, 51, (a) => {
-    Object.assign(a.body.macro, { weight: 0.66, muscle: 0.6, height: 0.3, proportions: 0.45, african: 0.04, asian: 0.03, caucasian: 0.93 });
-    a.body.locals = { ...a.body.locals, 'measure/measure-shoulder-dist-incr': 0.5, 'measure/measure-neck-circ-incr': -0.3, 'neck/neck-scale-vert-incr': NECK_UP, 'torso/torso-scale-depth-incr': 0.25, 'measure/measure-waist-circ-incr': 0.4, 'armslegs/lr-hand-scale-incr': 0.3, 'head/head-scale-horiz-incr': 0.3, 'eyebrows/eyebrows-trans-forward': 0.4 };
+    Object.assign(a.body.macro, { weight: 1, muscle: 0.55, height: 0.3, proportions: 0.45, african: 0.04, asian: 0.03, caucasian: 0.93 });
+    a.body.locals = { ...a.body.locals, 'measure/measure-neck-circ-incr': -0.3, 'neck/neck-scale-vert-incr': NECK_UP, 'measure/measure-waist-circ-incr': 1, 'measure/measure-underbust-circ-incr': 0.45, 'measure/measure-bust-circ-incr': 0.05, 'stomach/stomach-tone-incr': -1, 'stomach/stomach-navel-out': 1, 'torso/torso-scale-depth-incr': 0.8, 'torso/torso-scale-horiz-incr': 0.6, 'torso/torso-vshape-incr': -0.8, 'measure/measure-shoulder-dist-incr': 0.45, 'measure/measure-hips-circ-incr': 0.1, 'hip/hip-scale-depth-incr': 0.3, 'armslegs/lr-hand-scale-incr': 0.3, 'head/head-scale-horiz-incr': 0.3, 'eyebrows/eyebrows-trans-forward': 0.4 };
     a.stature = 1.68;
     a.skin = { ...a.skin, tone: skinAlbedo('#c8a17e'), melanin: 0.28, redness: 0.45, ageSpots: 0.15, freckles: 0 };
     a.hair = { ...a.hair, style: 'slick', color: '#7a7570', texture: 0.35, grey: 0.6, recession: 0.25, thinning: 0, volume: 1.15 };
@@ -127,7 +128,7 @@ function nick(): CharacterBuild {
     o.tie = { ...fab(CLOTH.tieMaroon, { pattern: 'paisley', scale: 0.04, color2: CLOTH.mustard, sheen: 0.5, rough: 0.45 }), width: 0.125 };
     o.shoes = { kind: 'loafer', color: LEATHER.oxblood, color2: '#1a1210', sole: 0.014, heel: 0.022, wear: 0.3 };
     o.socks = CLOTH.navy;
-    o.modelled = HUNG ? { id: 'mh_nick_navy', style: typeof location !== 'undefined' && location.search.includes('noskirt') ? {} : { skirt: 1 } } : { id: 'mh_nick_suit', style: { close: 1, flare: 0.003, lapel: 1.7, vDepth: 0.03, collarPoint: 0.018 } };
+    o.modelled = HUNG ? { id: 'mh_nick_suit74', style: typeof location !== 'undefined' && location.search.includes('noskirt') ? {} : { skirt: 1 } } : { id: 'mh_nick_suit', style: { close: 1, flare: 0.003, lapel: 1.7, vDepth: 0.03, collarPoint: 0.018 } };
     return o;
   };
   const act3 = (): Outfit => { const o = act2(); o.outer!.fabric = o.bottom.fabric = suit(CLOTH.charcoal, 1); o.tie = null; o.top.open = 2; o.modelled = { id: 'mh_nick_suit_charcoal_open', style: { close: 1, flare: 0.003, lapel: 1.7, vDepth: 0.03, collarPoint: 0.018 } }; return o; };

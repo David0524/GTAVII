@@ -18,8 +18,8 @@ export interface BakeClip { name: string; frames: number; fps: number; loop: boo
 /** The crowd animation set. speed = ground speed the cycle was baked at (m/s); cycle = seconds per loop. */
 /** only: bake for these template kinds only (vendor work clips stay out of everyone else's atlas). overlay: an upper-body action layered on a move cycle. */
 export const CROWD_SET: { name: string; kind: 'idle' | 'move' | 'action'; speed?: number; action?: string; seconds?: number; fps?: number; only?: string[]; overlay?: string; /** plays from its first frame to its last and stays there */ once?: boolean }[] = [
-  { name: 'idle', kind: 'idle', seconds: 6, fps: 12 },
-  { name: 'idle_heat', kind: 'action', action: 'idle_heat', seconds: 5, fps: 12 },
+  { name: 'idle', kind: 'idle', seconds: 6, fps: 10 },
+  { name: 'idle_heat', kind: 'action', action: 'idle_heat', seconds: 5, fps: 10 },
   { name: 'walk_slow', kind: 'move', speed: 0.8, fps: 24 },
   { name: 'walk', kind: 'move', speed: 1.3, fps: 24 },
   { name: 'walk_brisk', kind: 'move', speed: 1.75, fps: 24 },
@@ -29,7 +29,7 @@ export const CROWD_SET: { name: string; kind: 'idle' | 'move' | 'action'; speed?
   { name: 'argue', kind: 'action', action: 'argue', seconds: 2.4, fps: 15 },
   { name: 'smoke', kind: 'action', action: 'smoke', seconds: 7, fps: 10 },
   { name: 'read', kind: 'action', action: 'read_paper', seconds: 6, fps: 10 },
-  { name: 'sit', kind: 'action', action: 'sit_stoop', seconds: 6, fps: 8 },
+  { name: 'sit', kind: 'action', action: 'sit_stoop', seconds: 6, fps: 5 },
   { name: 'lean', kind: 'action', action: 'lean_wall', seconds: 6, fps: 8 },
   { name: 'hail', kind: 'action', action: 'hail_cab', seconds: 2.6, fps: 15 },
   { name: 'cower', kind: 'action', action: 'cower', seconds: 2, fps: 12 },

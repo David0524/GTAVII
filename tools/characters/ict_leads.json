@@ -293,8 +293,8 @@
    -0.59,
    -0.17
   ],
-  "tone": "#c8a17e",
-  "iris": "#2a1a10",
+  "tone": "#c39a78",
+  "iris": "#3d2617",
   "brow": "#2a2420",
   "ownHair": true,
   "status": "candidate for user sign-off (board 48); not switched",
@@ -326,20 +326,22 @@
    "strength": 0.85
   },
   "sculpt": {
-   "naso": 1.5,
-   "undereye": 1.5,
-   "jaw": 1.2
+   "naso": 1.1,
+   "undereye": 1.2,
+   "jaw": 1.2,
+   "old": 0.3
   },
   "lidDrop": 0.003,
   "flush": 0.6,
-  "stubble": 0.35,
+  "stubble": 1.1,
   "skin": [
    "Male_Adult_14",
    "Male_Adult_13",
    0
   ],
   "neckCut": 0.137,
-  "lipSat": 0.5
+  "lipSat": 0.5,
+  "relief": 0.8
  },
  "nick_ict_b": {
   "c": [
@@ -480,7 +482,8 @@
   "lipSat": 0.75,
   "sculpt": {
    "naso": 1.2,
-   "undereye": 1.1
+   "undereye": 1.1,
+   "old": 0.41
   }
  },
  "cast_mi_sook_baek": {
@@ -565,7 +568,8 @@
    "cheek": 1.0,
    "naso": 1.0,
    "undereye": 1.0,
-   "jaw": 1.0
+   "jaw": 1.0,
+   "old": 0.3
   },
   "neckSubdiv": 2,
   "lip": "#a05c56",
@@ -658,7 +662,8 @@
    "midface": 1.1,
    "cheek": 0.9,
    "naso": 1.4,
-   "undereye": 1.3
+   "undereye": 1.3,
+   "old": 0.44
   },
   "neckSubdiv": 2,
   "skin": [
@@ -730,7 +735,8 @@
    "midface": 0.5,
    "cheek": 0.6,
    "naso": 1.8,
-   "undereye": 1.7
+   "undereye": 1.7,
+   "old": 1.12
   },
   "neckSubdiv": 2,
   "skin": [
@@ -824,7 +830,8 @@
   "lipSat": 0.75,
   "sculpt": {
    "naso": 1.8,
-   "undereye": 1.7
+   "undereye": 1.7,
+   "old": 1.09
   }
  },
  "cast_carl_mayhew": {
@@ -870,7 +877,7 @@
    -0.46,
    -0.07
   ],
-  "tone": "#e2b59a",
+  "tone": "#cf9a7e",
   "iris": "#4a5a6a",
   "brow": "#a5907a",
   "detail": {
@@ -903,13 +910,16 @@
   "status": "cast identity v2, shipped on board 137 (the ICT neck stitch was since reworked; checked at his jaw)",
   "neckCut": 0.15,
   "neckSubdiv": 2,
-  "flush": 0.5,
+  "flush": 0.75,
   "skin": [
    "Male_Adult_03",
    "Male_Adult_13",
    1
   ],
-  "lipSat": 0.5
+  "lipSat": 0.5,
+  "sculpt": {
+   "old": 0.47
+  }
  },
  "cast_howard_lisle": {
   "c": [
@@ -992,7 +1002,10 @@
    "Male_Adult_03",
    0
   ],
-  "lipSat": 0.5
+  "lipSat": 0.5,
+  "sculpt": {
+   "old": 0.65
+  }
  },
  "cast_ruth_calloway": {
   "c": [
@@ -1076,7 +1089,12 @@
    "Female_Adult_06",
    1
   ],
-  "lipSat": 0.75
+  "lipSat": 0.75,
+  "sculpt": {
+   "old": 0.45,
+   "naso": 0.7,
+   "undereye": 0.7
+  }
  },
  "cast_augie_lomax": {
   "c": [
@@ -1140,7 +1158,10 @@
    "Male_Adult_03",
    0
   ],
-  "lipSat": 0.5
+  "lipSat": 0.5,
+  "sculpt": {
+   "old": 0.82
+  }
  },
  "cast_eleni_varelas": {
   "c": [
@@ -1227,7 +1248,8 @@
   "lipSat": 0.75,
   "sculpt": {
    "naso": 1.5,
-   "undereye": 1.5
+   "undereye": 1.5,
+   "old": 0.53
   }
  },
  "cast_jung_ho_baek": {
@@ -1312,7 +1334,8 @@
    "cheek": 1.0,
    "naso": 1.0,
    "undereye": 1.0,
-   "jaw": 1.0
+   "jaw": 1.0,
+   "old": 0.32
   },
   "neckCut": 0.15,
   "neckSubdiv": 2,
@@ -1404,7 +1427,10 @@
    "Male_Adult_03",
    0
   ],
-  "lipSat": 0.5
+  "lipSat": 0.5,
+  "sculpt": {
+   "old": 1.25
+  }
  },
  "cast_bernard_ostrow": {
   "c": [
@@ -1489,7 +1515,10 @@
    "Male_Adult_16",
    0
   ],
-  "lipSat": 0.5
+  "lipSat": 0.5,
+  "sculpt": {
+   "old": 1.15
+  }
  },
  "cast_gus_wilkie": {
   "c": [
@@ -1575,7 +1604,8 @@
   "sculpt": {
    "broken": 1.0,
    "naso": 1.0,
-   "undereye": 0.8
+   "undereye": 0.8,
+   "old": 0.74
   },
   "lipSat": 0.5
  },
@@ -1640,7 +1670,10 @@
    "Male_Adult_14",
    0
   ],
-  "lipSat": 0.5
+  "lipSat": 0.5,
+  "sculpt": {
+   "old": 0.79
+  }
  },
  "cast_jimmy_brannock": {
   "c": [
@@ -1703,7 +1736,10 @@
    "Male_Adult_11",
    0
   ],
-  "lipSat": 0.5
+  "lipSat": 0.5,
+  "sculpt": {
+   "old": 0.22
+  }
  },
  "cast_sam_feld": {
   "c": [
@@ -1786,7 +1822,10 @@
    "Male_Adult_03",
    1
   ],
-  "lipSat": 0.5
+  "lipSat": 0.5,
+  "sculpt": {
+   "old": 0.97
+  }
  },
  "cast_lonnie_gage": {
   "c": [
@@ -1849,7 +1888,10 @@
    "Male_Adult_01",
    0
   ],
-  "lipSat": 0.5
+  "lipSat": 0.5,
+  "sculpt": {
+   "old": 0.24
+  }
  },
  "cast_rita_haines": {
   "c": [
@@ -1936,7 +1978,8 @@
   "lipSat": 0.75,
   "sculpt": {
    "naso": 1.0,
-   "undereye": 1.0
+   "undereye": 1.0,
+   "old": 0.41
   }
  },
  "cast_claudette_bijou": {
@@ -2020,7 +2063,12 @@
    "Female_Adult_11",
    0
   ],
-  "lipSat": 0.75
+  "lipSat": 0.75,
+  "sculpt": {
+   "old": 0.6,
+   "naso": 0.9,
+   "undereye": 0.9
+  }
  },
  "cast_nora_finch": {
   "c": [
@@ -2085,7 +2133,12 @@
    "Female_Adult_17",
    1
   ],
-  "lipSat": 0.75
+  "lipSat": 0.75,
+  "sculpt": {
+   "old": 0.7,
+   "naso": 1.0,
+   "undereye": 1.0
+  }
  },
  "cast_ricky_vail": {
   "c": [
@@ -2148,7 +2201,10 @@
    "Male_Adult_20",
    1
   ],
-  "lipSat": 0.5
+  "lipSat": 0.5,
+  "sculpt": {
+   "old": 0.22
+  }
  },
  "cast_gordon_whitlock": {
   "c": [
@@ -2211,7 +2267,10 @@
    "Male_Adult_03",
    1
   ],
-  "lipSat": 0.5
+  "lipSat": 0.5,
+  "sculpt": {
+   "old": 0.74
+  }
  },
  "cast_harold_cho": {
   "c": [
@@ -2272,7 +2331,8 @@
    "fold": 0.7,
    "bridge": 0.7,
    "midface": 0.5,
-   "cheek": 0.7
+   "cheek": 0.7,
+   "old": 0.38
   },
   "neckCut": 0.15,
   "neckSubdiv": 2,
@@ -2344,7 +2404,10 @@
    "Male_Adult_20",
    0
   ],
-  "lipSat": 0.5
+  "lipSat": 0.5,
+  "sculpt": {
+   "old": 0.29
+  }
  },
  "cast_lou_ferraro": {
   "c": [
@@ -2427,7 +2490,10 @@
    "Male_Adult_20",
    1
   ],
-  "lipSat": 0.5
+  "lipSat": 0.5,
+  "sculpt": {
+   "old": 1.06
+  }
  },
  "cast_myrna_pelletier": {
   "c": [
@@ -2493,7 +2559,8 @@
   "lipSat": 0.75,
   "sculpt": {
    "naso": 1.6,
-   "undereye": 1.5
+   "undereye": 1.5,
+   "old": 0.91
   }
  },
  "cast_marty_fence": {
@@ -2557,7 +2624,10 @@
    "Male_Adult_07",
    0
   ],
-  "lipSat": 0.5
+  "lipSat": 0.5,
+  "sculpt": {
+   "old": 0.74
+  }
  },
  "cast_janos_tibor": {
   "c": [
@@ -2640,7 +2710,10 @@
    "Male_Adult_13",
    1
   ],
-  "lipSat": 0.5
+  "lipSat": 0.5,
+  "sculpt": {
+   "old": 0.97
+  }
  },
  "cast_augustus_kitt": {
   "c": [
@@ -2728,7 +2801,8 @@
    "broken": -1.3,
    "naso": 1.2,
    "undereye": 0.8,
-   "jaw": 0.8
+   "jaw": 0.8,
+   "old": 0.82
   },
   "lipSat": 0.5
  },
@@ -2813,7 +2887,10 @@
    "Male_Adult_03",
    1
   ],
-  "lipSat": 0.5
+  "lipSat": 0.5,
+  "sculpt": {
+   "old": 1.24
+  }
  },
  "cast_otto_krause": {
   "c": [
@@ -2896,7 +2973,10 @@
    "Male_Adult_11",
    0
   ],
-  "lipSat": 0.5
+  "lipSat": 0.5,
+  "sculpt": {
+   "old": 1.0
+  }
  },
  "cast_ignatz_hallisey": {
   "c": [
@@ -2979,7 +3059,10 @@
    "Male_Adult_16",
    1
   ],
-  "lipSat": 0.5
+  "lipSat": 0.5,
+  "sculpt": {
+   "old": 1.21
+  }
  },
  "cast_walter_feeney": {
   "c": [
@@ -3042,6 +3125,9 @@
    "Male_Adult_14",
    1
   ],
-  "lipSat": 0.5
+  "lipSat": 0.5,
+  "sculpt": {
+   "old": 0.97
+  }
  }
 }

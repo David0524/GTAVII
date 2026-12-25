@@ -21,7 +21,7 @@ import type { Assembled } from '../build/assemble';
 import { crowdJoint } from '../rig';
 import { packVertexBuffers } from '../render/meshes';
 import { CROWD_INDEX, NB, CROWD_SET, type BakeClip } from './bake';
-import { computeTemplate, type TemplateSpec, type TemplateResult } from './templateBuild';
+import { computeTemplate, templateKit, type TemplateSpec, type TemplateResult } from './templateBuild';
 import { crowdMaterial, ATLAS_ROWS, CROWD_PALETTE, PALETTE_ACCENTS } from './crowdMaterial';
 import { occupantClass, OCCUPANT_CLASS_ROLE } from '../wardrobe/outfit';
 /** A palette index from a hash in [0,1): accents (the last PALETTE_ACCENTS) 5% in all, the rest even; not `avoid`. */
@@ -53,10 +53,9 @@ const MID_GENERAL = typeof location !== 'undefined' && location.search.includes(
 const MID_TRIS = typeof location !== 'undefined' && location.search.includes('midtris=') ? +new URLSearchParams(location.search).get('midtris')! : 3000;
 const MID_ERR = typeof location !== 'undefined' && location.search.includes('miderr=') ? +new URLSearchParams(location.search).get('miderr')! : 0.01;
 const FAR_TRIS = typeof location !== 'undefined' && location.search.includes('fartris=') ? +new URLSearchParams(location.search).get('fartris')! : 300;
-import { CROWD_KITS } from '../wardrobe/kits';
 import { shadowWarm } from '../render/shadowWarm';
+import { ensureKits, loadGarmentData, readyGarment, readyGarmentData } from '../build/rbGarment';
 import { SHADOW_ONLY_LAYER } from '../../render/warmup';
-import { ensureKits, readyGarment, readyGarmentData } from '../build/rbGarment';
 import { mhHairFor, mhHairsLoaded, requestMhHair, NPC_MH_HAIR } from '../build/hairMap';
 import { type ArchetypeRegistry } from '../archetypes';
 import { personSeed, writtenPerson, KIND } from '../persons';
@@ -70,10 +69,10 @@ export interface AgentView {
   carry?: string;
   /** sim occupancy (OccView.pose): 'lie' on a bed, 'sit', 'stand', ... (street peds: undefined) */
   pose?: string;
-  /** sim PedView: the spot they look at (NaN: nothing in particular) */
-  lookX?: number; lookZ?: number;
   /** sim PedView.startled: true for a moment after a bang; an upper-body start over whatever they are doing */
   startled?: boolean;
+  /** sim PedView: the spot they look at (NaN: nothing in particular) */
+  lookX?: number; lookZ?: number;
 }
 
 const GAZE = new THREE.Vector3(), NO_GEO = new THREE.InstancedBufferGeometry(), FULL_SHADOWS = typeof location !== 'undefined' && location.search.includes('crowdshadow=full'), KEEP_OLD = typeof location !== 'undefined' && location.search.includes('crowdkeep=1');
@@ -274,7 +273,7 @@ export class CrowdRenderer {
   readonly stats = { finishMaxMs: 0, poolJoinMaxMs: 0, shadowShapes: 0, shadowTris: 0, nearLod0: 0, atlasWait: '', overflow: 0, atlasReleased: false, p1Ms: 0, p2Ms: 0, p3Ms: 0, nearMs: 0, midTris: 0, farTris: 0, simplified: 0, instDraws: 0, nearDraws: 0, nearTris: 0, shadowDraws: 0, kitTemplates: 0, cpuMs: 0, near: 0, mid: 0, far: 0, culled: 0, draws: 0, tris: 0, templatesReady: 0, templateMs: 0, atlasFrames: 0, templateGeoKB: 0, bakedReady: 0, batchShapes: 0, nearBuilds: 0, nearAsked: 0, nearShown: 0, nearKept: 0, nearFailed: 0, nearRetries: 0, nearUpgrades: 0, headRebuilds: 0, nearHeads: {} as Record<string, number> };
 
   constructor(body: BodyModel, lib: AnimLibrary, opts: { max: number; quality: keyof typeof QUALITY; ground: () => GroundFn | null; baseUrl?: string; archetypes?: ArchetypeRegistry; bodyUrl?: string; nearLod?: number; heads?: HeadLibrary | null; /** modelled garment kits for templates (geometry preloaded by the factory) */ kits?: boolean; /** three's KTX2 loader, for the baked pool's pictures */ pictures?: Promise<PictureLoader | null>; /** agent yaw in the sim's convention, forward = (-sin, -cos) (PedView/OccupantView); ours is (sin, cos) */ simYaw?: boolean }) {
-    this.kits = !!opts.kits; this.yawOff = opts.simYaw ? Math.PI : 0;
+    this.kitBase = (opts.baseUrl ?? import.meta.env.BASE_URL) + 'characters/rbg/'; this.kits = !!opts.kits; this.yawOff = opts.simYaw ? Math.PI : 0;
     this.object.name = 'crowd'; this.object.userData.crowdStats = this.stats; this.object.userData.crowd = this; /* tools/crowd/probe.ts */ this.object.userData.crowdReady = () => this.readiness(); this.object.userData.crowdWhenReady = (l?: 'street' | 'pool') => this.whenReady(l); // read by tools/characters/game_shot.ts
     this.heads = opts.heads ?? null;
     this.nearLod = opts.nearLod ?? 1;
@@ -334,9 +333,8 @@ export class CrowdRenderer {
       this.worker = new Worker(new URL('./buildWorker.ts', import.meta.url), { type: 'module' });
       this.worker.onmessage = (e) => this.onWorker(e.data);
       if (this.kits) {
-        // the kits' geometry for near-ring builds (structured clone; maps stay on the main thread)
-        const ks = CROWD_KITS.map((id) => readyGarmentData(id)).filter((g): g is NonNullable<typeof g> => !!g).map((g) => ({ ...g, maps: { c: null, n: null, r: null } }));
-        if (ks.length) this.worker.postMessage({ type: 'kits', kits: ks });
+        // the worker fetches a kit's shape itself when the first person who wears it is built; until then that person stays at mid detail
+        this.worker.postMessage({ type: 'kits', base: (opts.baseUrl ?? import.meta.env.BASE_URL) + 'characters/rbg/' });
       }
       this.worker.postMessage({ type: 'init', url: opts.bodyUrl ?? (opts.baseUrl ?? import.meta.env.BASE_URL) + 'characters/body.bin', strands: false, cards: opts.quality !== 'low' || (typeof location !== 'undefined' && location.search.includes('lowcards')) });
       if (CROWD_BAKE && opts.quality !== 'low') void this.loadPool((opts.baseUrl ?? import.meta.env.BASE_URL) + 'characters/crowd/', opts.pictures ?? Promise.resolve(null));
@@ -348,6 +346,8 @@ export class CrowdRenderer {
   private registry: ArchetypeRegistry | null;
   private nearLod: number;
   private kits = false;
+  /** without a worker: where the kits lie, those on their way, and those that would not load */
+  private kitBase = ''; private kitWait = new Set<string>(); private kitGone = new Set<string>();
   /** near people's draped clothes as meshes of their own, with maps (?flatkits: merged into the body, shape only) */
   private cloth = !(typeof location !== 'undefined' && location.search.includes('flatkits'));
 
@@ -497,14 +497,16 @@ export class CrowdRenderer {
         const i = this.toBuild.shift()!, sp = this.templateSpec(i);
         this.tplInFlight++; this.tplSent.set(i, performance.now());
         const { arch: _a, ...spec } = sp; void _a;
-        this.worker.postMessage({ type: 'template', spec, lodp: { mid: MID_TRIS, far: FAR_TRIS, err: MID_ERR } });
+        this.worker.postMessage({ type: 'template', spec, soon: this.bumped.has(i) || this.templates.length < 8, lodp: { mid: MID_TRIS, far: FAR_TRIS, err: MID_ERR } });
       }
       return;
     }
     if (this.worker && !this.workerFailed) return; // the worker is still loading: wait for it
     const t0 = performance.now();
     while (this.toBuild.length && performance.now() - t0 < budgetMs) {
-      const i = this.toBuild.shift()!, sp = this.templateSpec(i);
+      const i = this.toBuild[0], sp = this.templateSpec(i), kit = templateKit(sp);
+      if (kit && !readyGarmentData(kit)) { if (!this.kitWait.has(kit)) { this.kitWait.add(kit); void loadGarmentData(this.kitBase, kit).catch((e) => { console.warn('characters: kit', kit, e); this.kitGone.add(kit); }); } if (!this.kitGone.has(kit)) return; }
+      this.toBuild.shift();
       const tb = performance.now();
       const r = computeTemplate(this.body, this.lib, sp, (id) => readyGarmentData(id));
       this.finishTemplate(sp, r, performance.now() - tb);
@@ -910,8 +912,8 @@ export class CrowdRenderer {
             if (st.nearAction) st.near.animator.stop();
             if (want) {
               // a jump aside goes the way the sim moves them; what is over by itself is not looped, and starts at once
-              const left = st.vx * Math.cos(a.yaw + this.yawOff) - st.vz * Math.sin(a.yaw + this.yawOff), act = want === 'dive' ? (left >= 0 ? 'dive_l' : 'dive_r') : want, once = reactsOnce(act) || /^hit_/.test(act);
-              void st.near.animator.play(act, { loop: !once && !act.startsWith('get_up'), blendIn: once ? 0.08 : act === 'get_up_prone' ? 0.2 : 0.3 }).catch(() => {});
+              const left = st.vx * Math.cos(a.yaw + this.yawOff) - st.vz * Math.sin(a.yaw + this.yawOff), act = want === 'dive' ? (left >= 0 ? 'dive_l' : 'dive_r') : want, once = reactsOnce(act) || /^(hit_|get_up)/.test(act);
+              void st.near.animator.play(act, { loop: !once, blendIn: want === 'get_up_prone' ? 0.2 : once && !want.startsWith('get_up') ? 0.08 : 0.3 }).catch(() => {});
             }
             st.nearAction = want;
             st.near.holdProp(propFor(want, a.carry));

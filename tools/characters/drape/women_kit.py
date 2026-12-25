@@ -26,6 +26,9 @@ class Hung:
             q, t, cw = cover; t_, b_, _ = closest(q, t, s.x); tor = ~np.isin(s.panel, (3, 4)); a = (1 - sm((s.x[:, 1] - s.top) / 0.03))[:, None] * tor[:, None]; w = w * (1 - a) + a * (cw[t[t_]] * b_[:, :, None]).sum(1)
             tl = tor & (s.x[:, 1] < s.top - 0.002); Pq, Nq = samples(q, t, vnormals(q, t), 0.004); i_ = cKDTree(Pq).query(s.x[tl])[1]; e_ = ((s.x[tl] - Pq[i_]) * Nq[i_]).sum(1); s.x[tl] -= (np.maximum(e_ + 0.003, 0)[:, None] * Nq[i_]); s.x = together(s.x, s.ids) # (inside the band, everywhere)
             s.tri = s.tri[(s.x[s.tri][:, :, 1].max(1) > s.top - 0.03) | ~tor[s.tri[:, 0]]]
+        if 'e1_mid' in s.E and 'e0_mid' in s.E: # (the front underneath lies 5 mm in where the two overlap: reduced, it came through beside the buttons)
+            f_ = s.flat[s.E['e1_mid']]; near = np.abs(s.flat[:, 0] - np.interp(s.flat[:, 1], f_[np.argsort(f_[:, 1]), 1], f_[np.argsort(f_[:, 1]), 0])); a = (s.panel == 1) * (1 - sm((near - 0.03) / 0.035)) * sm((f_[:, 1].max() - s.flat[:, 1]) / 0.05)
+            s.x = s.x - unit(smooth(seam_normals(s.x, s.tri, s.ids), s.tri, s.ids, 2)) * (0.0055 * a)[:, None]
         s.w = w; s.sj, s.sw = top4(w); s.nrm = unit(smooth(seam_normals(s.x, s.tri, s.ids), s.tri, s.ids, 2)); lt = reduce(tmp, s.x, s.nrm, s.tri, target); s.used = np.unique(lt); s.re = np.full(len(s.x), -1); s.re[s.used] = np.arange(len(s.used)); s.lx = s.x[s.used]; s.lt = s.re[lt]; li = np.unique(s.ids[s.used], return_inverse=True)[1]; s.ln = seam_normals(s.lx, s.lt, li); s.Ps, s.Ns = samples(s.lx, s.lt, s.ln, 0.004); s.kd = cKDTree(s.Ps)
     def above(s, p, c, only=True): i = s.kd.query(p)[1]; dd = ((p - s.Ps[i]) * s.Ns[i]).sum(1); m = np.maximum(c - dd, 0) if only else c - dd; return p + np.reshape(m, (-1, 1)) * s.Ns[i]
     def under(s, p, c): i = s.kd.query(p)[1]; return s.Ps[i] - s.Ns[i] * c
