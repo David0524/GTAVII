@@ -9,6 +9,8 @@
  *   - a 1974 ground floor (cast-iron piers, bulkheads, recessed shop glass, transoms, sign fascia).
  * Fire escapes come from fireEscape.ts. See docs/plans/exteriors_slice.md §3 for the kit list.
  */
+import { balconet, deepCornice, giantPier, giantSash, type DeepCornice } from './crown';
+import { towerFoot, type FootSpec } from './towerFoot';
 import { shopGroups, shopStyles, type Facing, type ShopStyle } from './shopStyle';
 import { kindOfSign } from './trades';
 import { FALLBACK_KINDS, GOODS_CAT } from '../../interiors/shopKinds';
@@ -31,6 +33,9 @@ export interface FloorSpec {
   mat?: MatKey; trim?: MatKey;
   /** false: no applied stone surround (terracotta-clad shafts) */
   surround?: boolean;
+  /** 'paired': round heads on both windows */ arch?: boolean;
+  /** a small balcony under every window: a slab on two brackets, an iron rail (crown.ts) */ balcony?: boolean;
+  /** 'arched': a giant arch through two storeys, with its metalwork, between decorated piers (crown.ts) */ giant?: boolean;
   /** this storey carries the face's oriel bays (FaceSpec.oriels) */
   oriel?: boolean;
 }
@@ -42,6 +47,8 @@ export interface FaceSpec {
   bay?: number; margin?: number;
   /** the margin at the b end when it differs (windows on a grid the rooms behind already have) */
   marginB?: number;
+  /** something other than shops at the foot of this front: columns, an arcade, granite, a glass lobby (towerFoot.ts) */
+  foot?: FootSpec;
   /** shop storey: its own bay width (a narrow walk-up has two or three windows over one shop window and a door) */
   shopBay?: number;
   /** shop storey: pier centres (m from a) when its bays aren't even, e.g. a stair door beside one wide shop; wins over shopBay */
@@ -76,6 +83,8 @@ export interface ShopDress { /** 'plain' canvas of one color, 'metal' a fixed sh
   /** a roll-down gate stopped this high over the sidewalk (m); 0 shut. Only over a window without a door or a live room */ gate?: number; /** the show window painted over from inside, in this color */ painted?: [number, number, number];
   /** what the window shows (a SHOP_KIND_ID) where neither a door nor interiors' index says */ kind?: number; /** or the words on the sign over it: the window follows them (trades.ts) */ trade?: string;
   /** bays with the same word here are one shop: one make of front across them */ shop?: string }
+/** `order`: a base and a capital, for the tall piers of a stone base */
+export interface Piers { fromFloor: number; toFloor: number; mat: MatKey; w: number; proj: number; order?: boolean; /** on every second bay line (and the last) */ every?: number }
 export interface BuildingSpec {
   /** a long low building with a row of shops: each shop (two bays) paints its own front in the next of these */
   enamels?: [number, number, number][];
@@ -89,7 +98,7 @@ export interface BuildingSpec {
   /** footprint bbox (world) of the procedural shell this replaces */
   bbox: [number, number, number, number];
   floors: FloorSpec[];
-  cornice: { h: number; proj: number; frieze?: MatKey; corbel?: MatKey; cap?: MatKey };
+  cornice: { h: number; proj: number; frieze?: MatKey; corbel?: MatKey; cap?: MatKey; /** a true deep cornice on brackets, 0.8 m out or more (crown.ts); its stone is `cap` */ deep?: DeepCornice };
   /** flat roof polygon (world x, z; convex) at the cornice top, when there is no mansard */
   roof?: [number, number][];
   mansard?: { h: number; inset: number; dormers: boolean; /** the flat top is drawn by another part (a footprint that is no rectangle) */ open?: boolean };
@@ -112,7 +121,7 @@ export interface BuildingSpec {
    *  leaves uncut) */
   lift?: number;
   /** vertical piers (terracotta/stone) on every bay line, storeys fromFloor..toFloor inclusive */
-  piers?: { fromFloor: number; toFloor: number; mat: MatKey; w: number; proj: number };
+  piers?: Piers | Piers[];
   /** 'faces': replace only the street walls (collapse shell triangles within 0.35 m of each street face) and keep the
    *  shell's roof and court walls; default 'bbox' replaces everything inside the footprint box */
   collapse?: 'bbox' | 'faces';
@@ -132,6 +141,8 @@ export interface BuildingSpec {
   mass?: MassSpec;
   /** a landmark front the grammar can't say: its own builder draws everything, with the kit's walls, openings and glass (FacadeTools).
    *  `faces` still lists the street walls: the shell's cut and its distance box come from them */
+  /** what stands on this part's roof: drawn after the front, from `oy`, this part's foot */
+  onRoof?: (k: Kit, oy: number, lod: 0 | 1 | 2, shadow: boolean) => void;
   build?: (k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools, part?: 'distant' | 'flood') => void;
   /** a landmark seen across the city: `build` also has a very light version (its last argument, 'distant') that stands at any distance, wherever the building
    *  itself is not drawn; the plain far shell inside its outline is cut */
@@ -165,6 +176,8 @@ export interface BuildingSpec {
   phase?: number;
   /** oriel projection (m), default 0.55 */
   orielDepth?: number;
+  /** oriels with slanted sides this wide along the wall (m), a narrow window in each */
+  orielCant?: number;
 }
 
 /** Frame for a face from a to b: s runs a → b, the outward normal is on the right of the viewer facing the wall... we
@@ -868,6 +881,12 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
 export interface FacadeTools { wallWithHoles: typeof wallWithHoles; glassRGB: typeof glassRGB; shopRGB: typeof shopRGB; pavePool: typeof pavePool; groundAt: typeof groundAt; baySeat: typeof baySeat; /** a run of shop bays (pier centres in m) in the current frame */ shopFloor: typeof shopFloor; frameFor: (a: [number, number], b: [number, number], oy: number) => { fr: Frame; L: number } }
 const TOOLS: FacadeTools = { wallWithHoles, glassRGB, shopRGB, pavePool, groundAt, baySeat, shopFloor, frameFor: (a, b, oy) => frameFor({ a, b, kind: 'street' }, oy) };
 
+/** how much farther a face's cornice runs than its wall, so that it meets the one round the corner: half the turn, times its depth. 0 where no other face joins */
+function miter(spec: BuildingSpec, f: FaceSpec, end: -1 | 1): number {
+  const P = end < 0 ? f.a : f.b, o = spec.faces.find((q) => q !== f && q.kind !== 'party' && Math.hypot((end < 0 ? q.b : q.a)[0] - P[0], (end < 0 ? q.b : q.a)[1] - P[1]) < 0.02); if (!o) return 0;
+  const d = (q: FaceSpec) => { const x = q.b[0] - q.a[0], z = q.b[1] - q.a[1], l = Math.hypot(x, z); return [x / l, z / l]; }, [p, q] = end < 0 ? [d(o), d(f)] : [d(f), d(o)], turn = Math.atan2(p[0] * q[1] - p[1] * q[0], p[0] * q[0] + p[1] * q[1]);
+  return -spec.cornice.proj * Math.tan(turn / 2);
+}
 /** A lot-line wall as New York leaves them: common brick, a coping, a few odd windows, a soil pipe, a firm's old sign. */
 export function lotWall(k: Kit, spec: BuildingSpec, w: NonNullable<BuildingSpec['lots']>[number], n: number) {
   const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]), top = w.to ?? spec.roofH, y0 = w.from > 0 ? w.from - 0.6 : -0.5, H = top - w.from;
@@ -1027,7 +1046,8 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
         if (f.courseAbove) { k.grime = 0.95; k.box(f.trim ?? 'stone', -0.02, L + 0.02, yy + f.h - f.courseAbove, yy + f.h, 0, 0.08, ['back', 'left', 'right'], 1.0, 0.8); }
         yy += f.h;
       }
-      cornice(k, 0, L, floorsTop, spec.cornice.h, spec.cornice.proj, 0.03, 0.03, spec.cornice);
+      if (spec.cornice.deep) deepCornice(k, L, floorsTop, spec.cornice.h, spec.cornice.proj, miter(spec, face, -1), miter(spec, face, 1), spec.cornice.cap ?? 'stone', spec.cornice.deep, LOD, true);
+      else cornice(k, 0, L, floorsTop, spec.cornice.h, spec.cornice.proj, 0.03, 0.03, spec.cornice);
       continue;
     }
     const margin = face.margin ?? 0.8, bayT = face.bay ?? 3.7;
@@ -1039,6 +1059,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
     for (let fi = 0; fi < spec.floors.length; fi++) {
       k.resetState();
       const f = spec.floors[fi], y0 = y, y1 = y + f.h; y = y1;
+      if (f.kind === 'shop' && face.foot) { towerFoot(k, L, f.h, face.foot, face.doors ?? [], spec.gameId + spec.faces.indexOf(face)); k.resetState(); continue; }
       if (f.kind === 'shop') {
         // shop kind per bay for interiors' shopRoomNode: from engine's entries when it passes kindId, else from
         // interiors' slice_bays.json by id hero:face:bay
@@ -1071,13 +1092,15 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
           for (const j of [-1, 0, 1]) hs.push({ s0: c + j * st - w / 2, s1: c + j * st + w / 2, y0: sill, y1: head, arch: false });
         } else if (f.kind === 'paired') {
           const w = f.w ?? 0.92, gap = 0.42;
-          hs.push({ s0: c - gap / 2 - w, s1: c - gap / 2, y0: sill, y1: head, arch: false }, { s0: c + gap / 2, s1: c + gap / 2 + w, y0: sill, y1: head, arch: false });
+          const hy = f.arch ? head - w / 2 : head; hs.push({ s0: c - gap / 2 - w, s1: c - gap / 2, y0: sill, y1: hy, arch: !!f.arch }, { s0: c + gap / 2, s1: c + gap / 2 + w, y0: sill, y1: hy, arch: !!f.arch });
         } else if (f.kind === 'arched') {
           const w = f.w ?? 1.45; hs.push({ s0: c - w / 2, s1: c + w / 2, y0: sill, y1: head - w / 2, arch: true });
         } else {
           const w = f.w ?? 1.1; hs.push({ s0: c - w / 2, s1: c + w / 2, y0: sill, y1: head, arch: false });
         }
       }
+      const cant = f.oriel && spec.orielCant ? spec.orielCant : 0;
+      if (cant) for (const b of face.oriels ?? []) { const own = hs.findIndex((h) => h.s0 >= edges[b] && h.s1 <= edges[b + 1]); if (own < 0) continue; const w = Math.min(1.5, edges[b + 1] - edges[b] - 0.5 - 2 * cant - 0.5), c = centers[b]; hs.splice(own, hs.filter((h) => h.s0 >= edges[b] && h.s1 <= edges[b + 1]).length, { s0: c - w / 2, s1: c + w / 2, y0: sill, y1: head, arch: false }); }
       topHoles = hs;
       LOD = faceLod === 1 && (spec.base ?? 0) + (spec.lift ?? 0) + y0 > FLUSH_Y ? 2 : faceLod;
       const WM: MatKey = f.mat ?? 'brick'; WALL = WM; HIGH = LOD < 2 && (spec.base ?? 0) + (spec.lift ?? 0) + y0 > HIGH_Y; RELIEF = !!opts.relief && (spec.base ?? 0) + (spec.lift ?? 0) + y0 < 16; // (higher up a reveal's own shadow is under a pixel or two from the street)
@@ -1114,22 +1137,33 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
         const od = spec.orielDepth ?? 0.55, o0 = edges[b] + 0.25, o1 = edges[b + 1] - 0.25, base = k.f;
         // sides (solid, in the oriel's material), then shift the frame out by od for the front and its openings
         k.grime = 0.85;
+        if (cant) for (const e of [0, 1]) { // slanted sides, each with its narrow window
+          const [sa, da, sb, db] = e ? [o1 - cant, od, o1, 0] : [o0, 0, o0 + cant, od], lc = Math.hypot(sb - sa, db - da), ts = (sb - sa) / lc, td = (db - da) / lc, tx = base.tx * ts + base.nx * td, tz = base.tz * ts + base.nz * td, c = lc / 2, w = Math.min(0.62, lc - 0.4);
+          k.f = { ...base, ox: base.ox + base.tx * sa + base.nx * da, oz: base.oz + base.tz * sa + base.nz * da, tx, tz, nx: -tz, nz: tx };
+          const h: Hole = { s0: c - w / 2, s1: c + w / 2, y0: sill, y1: head, arch: false }; wallWithHoles(k, WM, 0, lc, y0, y1, LOD === 2 ? [] : [h]); k.grime = 0.9; opening(k, h, 0.16, WM, { lit: false, seed: rand(), blind: 0.2, ac: false, streak: 0 }, y0); k.f = base; k.grime = 0.85;
+        } else {
         k.poly(WM, [[o0, y0, 0], [o0, y0, od], [o0, y1, od], [o0, y1, 0]], [-1, 0, 0]);
         k.poly(WM, [[o1, y0, od], [o1, y0, 0], [o1, y1, 0], [o1, y1, od]], [1, 0, 0]);
+        }
         const prevO = fi > 0 && spec.floors[fi - 1].oriel, nextO = fi + 1 < spec.floors.length && spec.floors[fi + 1].oriel;
-        if (!prevO) k.poly(WM, [[o0, y0, 0], [o1, y0, 0], [o1, y0, od], [o0, y0, od]], [0, -1, 0], 0.3); // soffit, in shadow
-        if (!nextO) { k.poly(WM, [[o0, y1, od], [o1, y1, od], [o1, y1, 0], [o0, y1, 0]], [0, 1, 0], 0.7); }
+        if (!prevO) k.poly(WM, [[o0, y0, 0], [o1, y0, 0], [o1 - cant, y0, od], [o0 + cant, y0, od]], [0, -1, 0], 0.3); // soffit, in shadow
+        if (!nextO) { k.poly(WM, [[o0 + cant, y1, od], [o1 - cant, y1, od], [o1, y1, 0], [o0, y1, 0]], [0, 1, 0], 0.7); }
         k.f = { ...base, ox: base.ox + base.nx * od, oz: base.oz + base.nz * od };
         const oh = hs.filter((h) => h.s0 >= edges[b] && h.s1 <= edges[b + 1]);
-        wallWithHoles(k, WM, o0, o1, y0, y1, LOD === 2 ? [] : oh); belt(o0, o1);
+        wallWithHoles(k, WM, o0 + cant, o1 - cant, y0, y1, LOD === 2 ? [] : oh); belt(o0 + cant, o1 - cant); if (f.courseAbove && cant) { k.grime = 0.85; k.box(f.trim ?? WM, o0 + cant - 0.05, o1 - cant + 0.05, y1 - Math.min(0.3, f.courseAbove), y1, 0, 0.1, ['back'], 0.95, 0.4); }
         for (const h of oh) { k.grime = 0.9; opening(k, h, spec.reveal, WM, dress(hs.indexOf(h)), y0); holes++; }
         k.f = base;
+      }
+      if (f.giant) {
+        const T = f.trim ?? WM, dg = LOD === 2 ? 0.03 : -spec.reveal + 0.02; hs.forEach((h) => giantSash(k, h.s0, h.s1, h.y0, h.y1, dg, LOD));
+        const pw = Math.min(1.7, (edges[1] - edges[0]) - (hs[0].s1 - hs[0].s0) - 0.7); edges.forEach((e, i) => giantPier(k, i === 0 ? Math.max(pw / 2, e) : i === n ? Math.min(L - pw / 2, e) : e, pw, y0, y1 - (f.courseAbove ?? 0), T, faceLod));
       }
       // carved stone panels between the bays (terracotta-like relief blocks)
       if (f.panels && LOD === 0) for (let i = 1; i < edges.length - 1; i++) {
         k.grime = 0.8; k.box('stone', edges[i] - 0.26, edges[i] + 0.26, sill + 0.15, head - 0.25, 0, 0.05, ['back'], 0.85, 0.6);
         k.box('stone', edges[i] - 0.18, edges[i] + 0.18, sill + 0.35, head - 0.45, 0.05, 0.075, ['back']);
       }
+      if (f.balcony) for (const h of f.kind === 'paired' ? hs.filter((_, i) => i % 2 === 0).map((h, i) => ({ s0: h.s0, s1: hs[i * 2 + 1].s1 })) : hs) balconet(k, h.s0, h.s1, sill - 0.05, f.trim ?? WM, LOD);
       // string course above this floor (stone), wrapping the corner by its projection
       if (f.courseAbove) {
         const ch = f.courseAbove, ext0 = face.hipA ? 0.08 : 0, ext1 = face.hipB ? 0.08 : 0;
@@ -1166,6 +1200,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
     CROWN_Y = (spec.base ?? 0) + (spec.lift ?? 0) + floorsTop;
     if (spec.crown === 'bracket') bracketCornice(k, L, floorsTop, spec.cornice.h, spec.cornice.proj, edges.map((e, i) => (i === 0 ? 0.3 : i === n ? L - 0.3 : e)));
     else if (spec.crown === 'parapet') strippedParapet(k, L, floorsTop, spec.cornice.h, WALL);
+    else if (spec.cornice.deep) deepCornice(k, L, floorsTop, spec.cornice.h, spec.cornice.proj, miter(spec, face, -1), miter(spec, face, 1), spec.cornice.cap ?? 'stone', spec.cornice.deep, LOD);
     else cornice(k, 0, L, floorsTop, spec.cornice.h, spec.cornice.proj, face.hipA ? spec.cornice.proj : 0, face.hipB ? spec.cornice.proj : 0, spec.cornice);
     // mansard: a sloped slate band from the cornice back by `inset`, hipped at street corners
     if (spec.mansard) {
@@ -1178,16 +1213,16 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
       k.grime = 0.8; k.box('iron', b0[0], b1[0], yt, yt + 0.12, -inset - 0.05, -inset + 0.05, []);
     }
     // vertical piers on the bay lines (Flatiron: terracotta piers run the height of the shaft)
-    if (spec.piers) {
-      let ya = 0, yb = 0; spec.floors.forEach((f, i) => { if (i < spec.piers!.fromFloor) ya += f.h; if (i <= spec.piers!.toFloor) yb += f.h; });
-      const P = spec.piers;
-      for (let i = 0; i < edges.length; i++) {
-        const ob = (face.oriels ?? []).some((b) => b === i || b === i - 1); // an oriel beside: the pier stands proud of the oriel side
-        k.grime = 0.85; k.box(P.mat, edges[i] - P.w / 2, edges[i] + P.w / 2, ya, yb, 0, P.proj + (ob ? 0.15 : 0), ['back'], 0.9, 0.7);
+    for (const P of spec.piers ? [spec.piers].flat() : []) {
+      let ya = 0, yb = 0; spec.floors.forEach((f, i) => { if (i < P.fromFloor) ya += f.h; if (i <= P.toFloor) yb += f.h; }); if (P.order) yb -= spec.floors[P.toFloor].courseAbove ?? 0;
+      for (let i = 0; i < edges.length; i++) { if (i % (P.every ?? 1) && i < edges.length - 1) continue;
+        const ob = (face.oriels ?? []).some((b) => b === i || b === i - 1), c = P.order ? Math.min(L - P.w / 2, Math.max(P.w / 2, edges[i])) : edges[i]; // an oriel beside: the pier stands proud of the oriel side
+        k.grime = 0.85; k.box(P.mat, c - P.w / 2, c + P.w / 2, ya, yb, 0, P.proj + (ob ? 0.15 : 0), ['back'], 0.9, 0.7);
+        if (P.order && LOD < 2) { k.grime = 0.9; k.box(P.mat, c - P.w / 2 - 0.1, c + P.w / 2 + 0.1, yb - 0.55, yb, 0, P.proj + 0.12, ['back'], 1, 0.6); k.box(P.mat, c - P.w / 2 - 0.05, c + P.w / 2 + 0.05, yb - 0.8, yb - 0.7, 0, P.proj + 0.05, ['back'], 1, 0.6); k.box(P.mat, c - P.w / 2 - 0.08, c + P.w / 2 + 0.08, ya, ya + 0.45, 0, P.proj + 0.08, ['back', 'bottom'], 1, 0.7); }
       }
     }
     // projecting blade signs above the fascia (1973 density) (signs atlas row 2), iron bracket on top
-    if (LOD < 2 && spec.floors[0].kind === 'shop') {
+    if (LOD < 2 && spec.floors[0].kind === 'shop' && !face.foot) {
       const sh = spec.floors[0].h, fIdx = spec.faces.indexOf(face);
       // even piers carry the tall blade; the odd piers the painted signs skip get a shorter one (more projecting signs,
       // per the DOCUMERICA reference), its top lower so neighbours don't read as one row
@@ -1209,7 +1244,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
     }
     // signs painted straight onto the brick between the windows of the first two storeys, on the piers the blades skip
     // (the stacked wall signs of the 1973 street: signs atlas row 2 read flat, faded by the 'signs' material's grime)
-    if (LOD < 2 && spec.floors[0].kind === 'shop' && !spec.blades) {
+    if (LOD < 2 && spec.floors[0].kind === 'shop' && !spec.blades && !face.foot) {
       const sh = spec.floors[0].h, fIdx = spec.faces.indexOf(face);
       for (let i = 1; i < edges.length - 1; i += 2) {
         if ((i + fIdx) % 3 === 2) continue;
@@ -1274,12 +1309,13 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
     const yt = oy + yc, r = spec.roof;
     for (const m of (opts.shadowProxy ? ['roof', 'shadow'] : ['roof']) as MatKey[]) { k.grime = 0.8; k.worldPoly(m, r.map(([x, z]) => [x, yt, z] as [number, number, number]), [0, 1, 0]); }
   }
+  if (spec.onRoof) { k.resetState(); spec.onRoof(k, oy, lod0, !!opts.shadowProxy); k.resetState(); }
   return { kit: k, holes };
 }
 
 /** Faces from a footprint ring (world x, z, ordered so that n = (-tz, tx) points outward): nearly collinear runs are
  *  merged; runs shorter than `minStreet` become 'corner' faces (rounded corners, the prow). */
-export function facesFromRing(ring: [number, number][], o: { minStreet?: number; bay?: number; margin?: number; mergeDeg?: number; oriels?: (len: number) => number[] } = {}): FaceSpec[] {
+export function facesFromRing(ring: [number, number][], o: { minStreet?: number; bay?: number; margin?: number; mergeDeg?: number; oriels?: (len: number) => number[]; shopBay?: number } = {}): FaceSpec[] {
   const minStreet = o.minStreet ?? 3, cosT = Math.cos(((o.mergeDeg ?? 4) * Math.PI) / 180);
   const pts = ring.slice(); const out: FaceSpec[] = [];
   const dir = (a: [number, number], b: [number, number]) => { const dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1; return [dx / l, dz / l]; };
@@ -1290,7 +1326,7 @@ export function facesFromRing(ring: [number, number][], o: { minStreet?: number;
   let a = R[0], prev = R[0], d = dir(R[0], R[1]);
   const flush = (b: [number, number]) => {
     const L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 0.05) return;
-    out.push(L >= minStreet ? { a, b, kind: 'street', bay: o.bay, margin: o.margin, oriels: o.oriels?.(L) } : { a, b, kind: 'corner' });
+    out.push(L >= minStreet ? { a, b, kind: 'street', bay: o.bay, margin: o.margin, oriels: o.oriels?.(L), ...(o.shopBay ? { shopBay: o.shopBay } : {}) } : { a, b, kind: 'corner' });
   };
   for (let i = 1; i <= R.length; i++) {
     const c = R[i % R.length], nd = dir(prev, c);
@@ -1331,7 +1367,7 @@ export function bayKinds(spec: BuildingSpec, fI: number, live: BayEntry[] | null
   const face = spec.faces[fI], L = Math.hypot(face.b[0] - face.a[0], face.b[1] - face.a[1]), e = shopEdges(face, L), salt = ((Array.from(`${spec.id}:${fI}`).reduce((hh, c) => (hh * 31 + c.charCodeAt(0)) >>> 0, 7) % 9973) / 9973);
   let prev = 0; const had: number[] = [];
   return Array.from({ length: e.length - 1 }, (_, b) => {
-    const known = live?.[b]?.kindId ?? face.doors?.find((d) => d.s >= e[b] && d.s < e[b + 1])?.kindId ?? face.shopKind ?? (kindOfSign(face.dress?.[b]?.trade ?? '') /* the words over a window win over what the index has behind it */ || SLICE_KIND.get(`${spec.id}:${fI}:${b}`) || (face.shopEdges ? 0 : BAY_KINDS[`${spec.id}:${fI}`]?.[b])) ?? 0;
+    const known = live?.[b]?.kindId ?? face.doors?.find((d) => d.s >= e[b] && d.s < e[b + 1])?.kindId ?? (kindOfSign(face.dress?.[b]?.trade ?? '') || undefined) ?? face.shopKind ?? (SLICE_KIND.get(`${spec.id}:${fI}:${b}`) || (face.shopEdges ? 0 : BAY_KINDS[`${spec.id}:${fI}`]?.[b])) ?? 0;
     prev = face.trade ?? (known || face.dress?.[b]?.kind || kindOfSign(face.dress?.[b]?.trade ?? '') || madeUpKind((b * 0.618 + salt) % 1, prev, had)); had.push(prev); return prev;
   });
 }

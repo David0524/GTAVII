@@ -338,7 +338,7 @@ async function main() {
   // heroes, because their shop glass (shopRoomNode) can build the atlas before new Interiors() applies the same cap
   if (quality.name === 'low' || /Mobi|Android|iPhone|iPad/.test(navigator.userAgent)) goodsTexCap(512);
   if (params.get('heroes') !== '0') world.heroes = new ExteriorHeroes({
-    lod: quality.name === 'ultra' ? 0 : quality.name === 'low' ? 2 : 1,
+    lod: quality.name === 'ultra' ? 0 : quality.name === 'low' ? 2 : 1, shadows: quality.shadows,
     loadTexture: (b) => loadTexture(renderer, b, { quality: quality.name as never }),
     lampE: world.propMat.emissiveNode, lampAt: (n) => lampIrradiance(n).mul(1 / Math.PI), lightsOn: lampUniforms.on, parent: world.root, base, shown: (g) => builds.shown(g), hold: (g) => builds.hold(g),
   });
