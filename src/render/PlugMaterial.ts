@@ -15,6 +15,7 @@
 import * as THREE from 'three/webgpu';
 import { attribute, uv, vec3, float, fract, smoothstep, mix, select, abs, min, max, clamp } from 'three/tsl';
 import { facadeUniforms } from './FacadeMaterial';
+import { powerAt } from '../world/PowerGrid';
 
 export function createPlugMaterial(): THREE.MeshStandardNodeMaterial {
   const m = new THREE.MeshStandardNodeMaterial({ metalness: 0, roughness: 0.12 });
@@ -47,7 +48,7 @@ export function createPlugMaterial(): THREE.MeshStandardNodeMaterial {
 
   m.colorNode = mix(vec3(0.02, 0.022, 0.025).add(col.mul(room).mul(0.05)), vec3(0.06, 0.06, 0.055), metal);
   m.roughnessNode = mix(float(0.1), float(0.55), metal);
-  m.emissiveNode = col.mul(room).mul(level).mul(lit).mul(night).mul(float(1).sub(metal)).mul(0.9)
+  m.emissiveNode = col.mul(room).mul(level).mul(lit).mul(night).mul(powerAt()).mul(float(1).sub(metal)).mul(0.9)
     .add(col.mul(room).mul(0.04).mul(float(1).sub(night))); // a faint daytime glimpse of the lit shop
   // kind 4: a piece of plain wall over the hole where a story room runs out through a rear wall
   const wall = kind.greaterThan(float(3.5));

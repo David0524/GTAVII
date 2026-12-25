@@ -6,6 +6,14 @@ import { JuncFlag, LinkKind, RoadFlag, WalkKind, type LaneGraph } from './laneFo
 
 export const enum Sig { Green = 0, Yellow = 1, Red = 2, None = 3 }
 
+/** A set of junctions that counts its changes, so a reader can tell cheaply that nothing changed. */
+export class DarkSet extends Set<number> {
+  version = 0;
+  override add(j: number) { if (!this.has(j)) this.version++; return super.add(j); }
+  override delete(j: number) { const had = super.delete(j); if (had) this.version++; return had; }
+  override clear() { if (this.size) this.version++; super.clear(); }
+}
+
 export class Network {
   readonly cum: Float32Array[];
   readonly len: Float32Array;
@@ -119,7 +127,7 @@ export class Network {
   sidewalksNear(x: number, z: number, r: number, out: Set<number>) { cellsAround(this.walkCells, x, z, r, 25, out); return out; }
 
   /** Junctions whose signals are unpowered (brownout): treated as all-way stops. */
-  readonly dark = new Set<number>();
+  readonly dark = new DarkSet();
   isSignal(j: number) { return j >= 0 && (this.g.junctions[j].flags & JuncFlag.Signal) !== 0 && !this.dark.has(j); }
   /** Has signal hardware (even if currently dark from a brownout). */
   isSignalled(j: number) { return j >= 0 && (this.g.junctions[j].flags & JuncFlag.Signal) !== 0; }
@@ -134,6 +142,24 @@ export class Network {
     if (d >= 0 && d < p.green) return Sig.Green;
     if (d >= p.green && d < p.green + p.yellow) return Sig.Yellow;
     return Sig.Red;
+  }
+  /**
+   * How long (s) phaseState and timeToGreen's green / not green for this phase, and `timeToGreen >= need`, keep the answers
+   * they give at t: time left in the cycle to the nearest of the instants where one of them can change. 0 when t is within
+   * `eps` of one (either side: rounding decides there) or the timing isn't finite. With no `need`, only the state's instants.
+   */
+  steadyFor(j: number, phase: number, t: number, eps: number, need?: number): number {
+    const J = this.g.junctions[j], c = J.cycle, p = J.phases[phase], st = this.phaseStart[j][phase];
+    const tau = (((t - J.offset) % c) + c) % c;
+    let left = Infinity;
+    for (let k = 0; k < (need === undefined ? 4 : 5); k++) {
+      // the cycle's wrap, green on, yellow on, red on, and the last moment with `need` seconds to go
+      const at = k === 0 ? 0 : k === 1 ? st : k === 2 ? st + p.green : k === 3 ? st + p.green + p.yellow : st - need!;
+      const d = (((at - tau) % c) + c) % c;
+      if (!(d > eps && d < c - eps)) return 0;
+      if (d < left) left = d;
+    }
+    return left;
   }
   /** Seconds until this phase next turns green (0 if green now). */
   timeToGreen(j: number, phase: number, t: number): number {
