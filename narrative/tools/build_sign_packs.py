@@ -518,7 +518,7 @@ the_long_invoice|THE LONG INVOICE|Forty a day. Hats extra.|private eye, brown an
 swell_swell_swell|SWELL, SWELL, SWELL|1934. Nobody eats. Everybody taps.|nostalgia musical, silver and peach, forty legs and one shoe missing
 the_basement_knows_latin|THE BASEMENT KNOWS LATIN|So does the furnace.|devil picture, black, a cellar door with light under it; adults only in the picture
 willa_storm_collects|WILLA STORM COLLECTS|The block called. She picked up.|action, orange and purple, a woman of forty in a white suit with a telephone
-badge_in_his_boot|BADGE IN HIS BOOT|Nobody at the station knows him. Good.|undercover policeman, the tall black and white portrait at the 45th Street end; a gray-bearded man of fifty in glasses and a knit cap, no actor's likeness
+badge_in_his_boot|BADGE IN HIS BOOT|Nobody at the station knows him. Good.|undercover policeman, the tall black and white portrait at the 45th Street end; a heavy, clean-shaven man of fifty-five on a locker-room bench, pulling on a boot with a shield in it, no actor's likeness
 seven_slow_punches|SEVEN SLOW PUNCHES|He told you they were coming.|kung fu, Embassy double bill, first line
 crane_owes_tiger|CRANE OWES TIGER|With interest.|kung fu, Embassy double bill, second line
 record board
