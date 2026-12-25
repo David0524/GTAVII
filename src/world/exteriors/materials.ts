@@ -43,7 +43,7 @@ export function extAtlas<T extends { name: string }>(def: ExtMat, load: (base: s
  *  brick 22%, limestone 49%, brownstone 17%, dark stone 22%, enamel and painted piers 10 to 11%, slate 9%, iron 7%. Soot is applied once,
  *  as streaks and patches (nodes.ts weather, the streak decals). Too dark on screen is exposure's or the light's business, not paint's. */
 export const EXT_MATS: Record<MatKey, ExtMat> = {
-  brick: { set: 'textures/exteriors/brick_red_pressed', tile: 1.4, tint: [1.86, 2.49, 2.62], normalScale: 1.2, weather: 1, grain: [0.215, 0.0725], grainAmp: 1, mean: [0.199, 0.0862, 0.0513] },
+  brick: { set: 'textures/exteriors/brick_red_pressed', tile: 1.4, tint: [1.77, 2.5, 2.88], normalScale: 1.2, weather: 1, grain: [0.215, 0.0725], grainAmp: 1, mean: [0.199, 0.0862, 0.0513] },
   brick_soot: { set: 'textures/exteriors/brick_sooty', tile: 1.0, tint: [2.82, 3.85, 3.95], weather: 1, grain: [0.215, 0.0725], grainAmp: 0.85, mean: [0.0957, 0.0558, 0.0443] },
   stone: { set: 'textures/exteriors/stone_trim', tile: 1.2, tint: [1.37, 1.91, 2.33], roughMul: 1.05, normalScale: 0.5 },
   terracotta: { set: 'textures/exteriors/terracotta_unglazed', tile: 0.9, tint: [0.75, 0.62, 0.55], roughness: 0.8 },
