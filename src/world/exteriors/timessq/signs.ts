@@ -9,9 +9,10 @@ import type { Kit, MatKey } from '../kit';
 import { begin, paint } from '../herald/mercys';
 import { flat, oval, turn } from '../midtown42/boards';
 import { frame, word } from '../midtown42/giants';
+import { strokeWidth } from '../herald/strokes';
 import { bulbWord, ink, portrait, type FaceName } from '../midtown42/lettering';
 import { board as plate } from '../midtown42/shadows';
-import { bulbs, glow, marquee, say, INK, RED_LETTER, TUBE, type Lod, type P2, type V3 } from '../midtown42/theater';
+import { bulbs, glow, marquee, say, TUBE, type Lod, type P2, type V3 } from '../midtown42/theater';
 
 const G: MatKey = 'globe', R: MatKey = 'roofkit';
 const WHITE: V3 = [0.86, 0.85, 0.8], CREAM: V3 = [0.8, 0.74, 0.6], BLACK: V3 = [0.02, 0.02, 0.022], IRON: V3 = [0.075, 0.07, 0.065], RED: V3 = [0.5, 0.03, 0.025], ROSE: V3 = [1.4, 0.42, 0.5], AMBER: V3 = [1.45, 0.66, 0.16];
@@ -83,7 +84,6 @@ const embassy: Draw = (k, _L, lod, t) => { marquee(k, { s0: 2.2, s1: 11.8, out: 
 const palace: Draw = (k, L, lod, t) => { marquee(k, { s0: 0.6, s1: L - 0.6, out: 3.8, nose: L - 1.2, y: 3.8, board: 1.9, lines: ['LORELEI'], name: 'PALACE', tube: TUBE.gold, enamel: [0.2, 0.13, 0.03], trim: [0.42, 0.34, 0.16], bright: 1.8 }, lod, t); field(k, 0.5, L - 0.5, 9.5, 30, 0.4, [0.62, 0.55, 0.42], 0.5); rim(k, 0.4, L - 0.4, 9.4, 30.1, 0.35, 0.2, [0.4, 0.33, 0.15]); line(k, 'LORELEI', L / 2, 20, 2.2, L - 1.6, 'deco', [0.3, 0.02, 0.05], lod, 0.5); line(k, 'PALACE', L / 2, 12, 1.4, L - 2, 'gothic', BLACK, lod, 0.5); };
 /** Howard Yawnson's at the corner of W 46th: tomato and cream */
 const yawnson: Draw = (k, L, lod) => { const a = L - 21, b = L - 0.4; field(k, a, b, 5.4, 9, 0.6, CREAM, 0.8); rim(k, a, b, 5.4, 9, 0.5, 0.18, RED); line(k, "HOWARD YAWNSON'S", (a + b) / 2, 6.9, 1.5, b - a - 1.4, 'chrome', [0.55, 0.06, 0.03], lod, 0.7); line(k, 'ONE FLAVOR, MANY COLORS', (a + b) / 2, 5.8, 0.7, b - a - 3, 'gothic', [0.55, 0.06, 0.03], lod, 0.7); };
-void frame; void say; void INK; void RED_LETTER;
 
 /** 1514-1530 Broadway after two color photographs of 1974 and 1975 from W 44th Street (vintag.es, 'Times Square, 1974' and '1975'): the store's name again and
  *  again in red tubes on the tan wall, the Criterion's marquee under it toward W 45th, a band of running lamps along the top, on the roof a gin bottle
@@ -106,8 +106,15 @@ const gin: Draw = (k, _L, lod) => {
 /** the smoker, mouth in an O; the machine that blew his rings has been broken for years */
 const smoker: Draw = (k, _L, lod) => { const a = 31.5, b = 44.5, c = (a + b) / 2, y0 = 20.5, y1 = 43.5; lattice(k, a, b, 18.7, y0, -0.6, lod); paint(IRON, 1); k.box(R, a, b, y0, y1, -0.6, 0.1, [], 1, 0.8); field(k, a, b, y0, y1, 0.15, [0.085, 0.045, 0.025], 0.35); line(k, 'WINCETON', c, y1 - 3.6, 2.6, b - a - 1, 'slab', [0.72, 0.13, 0.05], lod, 0.3); line(k, 'SOMEBODY HAD TO', c, y0 + 0.7, 1.1, b - a - 2, 'gothic', CREAM, lod, 0.6);
   portrait(k, { skin: [0.6, 0.36, 0.22], hair: [0.36, 0.2, 0.07], coat: [0.06, 0.13, 0.25], lip: true, turn: -1 }, c, y0 + 9.6, (b - a) * 0.56, 0.3, lod); k.uvMap = () => [0, 0]; const n = lod === 2 ? 10 : 22, u = (b - a) * 0.56, m: P2 = [c - u * 0.05, y0 + 9.6 + u * 0.03]; flat(k, m[0], m[1], oval(0, 0, u * 0.1, u * 0.12, n), 0.75, [0.5, 0.2, 0.15]); flat(k, m[0], m[1], oval(0, 0, u * 0.065, u * 0.085, n), 0.78, BLACK); flat(k, c, y0 + 4.4, turn([[-1.1, -0.2], [2.4, -0.2], [2.4, 0.2], [-1.1, 0.2]], 0, 0, 0.35), 0.75, WHITE); flat(k, c, y0 + 4.4, turn([[2.4, -0.2], [2.9, -0.2], [2.9, 0.2], [2.4, 0.2]], 0, 0, 0.35), 0.76, [1.2, 0.3, 0.05]); flat(k, c - 2.4, y0 + 3.2, [[-2.2, -1.2], [1.6, -1.4], [2.4, 0.2], [1.9, 1.2], [-0.4, 1.5], [-2, 0.7]], 0.72, [0.6, 0.36, 0.22]); k.uvMap = null; };
+/** the power company, on the low roof at Seventh and W 42nd: lines of lamps on black. EDISON and the lower line share a switch: every forty seconds it reads CONFUSED for five (nodes.ts, mark 3001) */
+const confused: Draw = (k, L, lod) => { const y0 = 21, y1 = 29.5, c = L / 2, room = L - 2, h = 2.9, z = Math.min(1, room / strokeWidth('CONFUSED EDISON', h)), W = strokeWidth('CONFUSED EDISON', h) * z, A = strokeWidth('CONFUSED', h) * z, B = strokeWidth('EDISON', h) * z, dark: P2 = [0, 3001]; frame(k, L, 18.7, y0, y1, [0.02, 0.022, 0.028], lod);
+  paint([1.5, 1.05, 0.3], 1); say(k, G, 'CONFUSED', c - W / 2 + A / 2, 25.6, 0.12, h, h * 0.13, z); say(k, G, 'EDISON', c + W / 2 - B / 2, 25.6, 0.12, h, h * 0.13, z, dark); paint([1.3, 1.25, 1.15], 1); say(k, G, 'USE LESS POWER', c, 22.3, 0.12, 2, 0.26, Math.min(1, room / strokeWidth('USE LESS POWER', 2)), dark); for (const y of [y0 + 0.45, y1 - 0.45]) bulbs(k, 0.5, L - 0.5, y, 0.12, lod ? 0.6 : 0.45, 0.1, lod); glow(k, [c, 25.3, 0.2], [room / 2, 0, 0], [0, 3, 0], [0, 0, 1], [1.45, 1.1, 0.6], 0.7); };
+/** a dancing school's painted board, second floor */
+const tap: Draw = (k, L, lod) => { field(k, 0, L, 5.7, 10, 0.25, [0.5, 0.46, 0.36], 0.35); rim(k, 0, L, 5.7, 10, 0.2, 0.14, IRON); line(k, 'Learn to Tap', L / 2, 8.1, 1.4, L - 1.4, 'show', [0.45, 0.05, 0.03], lod, 0.32); line(k, 'ADULT CLASSES', L / 2, 7.1, 0.6, L - 2, 'gothic', BLACK, lod, 0.32); line(k, 'DOWNSTAIRS HAS ASKED US TO STOP', L / 2, 6.1, 0.6, L - 1.4, 'gothic', BLACK, lod, 0.32); };
 const BWAY: P2[] = [[-633, -1806], [-638.2, -1833.8]];
 const LIST: Sign[] = [
+  { id: 'ts_sign_confused', group: 'row1970', game: 1970, seat: [[-624, -1576]], name: 'Confused Edison', a: [-625.4, -1566.5], b: [-625.4, -1587], y: [21, 29.5], draw: confused },
+  { id: 'ts_sign_tap', group: 'ts_globe', game: 920217, name: 'Learn to Tap', a: [-698, -1882.5], b: [-685, -1882.5], y: [5.7, 10], draw: tap },
   { id: 'ts_sign_north', group: 'ts_north', game: 920207, name: 'Castaway Convertibles', a: [-645, -1963], b: [-625, -1963], y: [4.4, 13.2], draw: showroom },
   { id: 'ts_sign_stack', group: 'ts_1600', game: 920208, name: "Cola-Coma, Seagrump's, Mono", a: [-662, -2044], b: [-626, -2044], y: [14.5, 57.6], draw: stack },
   { id: 'ts_sign_bridge', group: 'victoria1547', game: 920114, seat: BWAY, name: 'The Bridge That Left Town', a: [-633, -1803.4], b: [-643.8, -1862.9], y: [7.5, 23], draw: bridge },

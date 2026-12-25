@@ -7,7 +7,7 @@ import type { Kit } from '../kit';
 import { letters } from '../props';
 import { strokeWidth } from '../herald/strokes';
 import { begin, paint, rnd } from '../herald/mercys';
-import { bulbs, glow, say, type Lod, type P2, type V3 } from './theater';
+import { glow, say, type Lod, type P2, type V3 } from './theater';
 
 const bboxOf = (p: P2[]): BuildingSpec['bbox'] => [Math.min(...p.map((v) => v[0])), Math.max(...p.map((v) => v[0])), Math.min(...p.map((v) => v[1])), Math.max(...p.map((v) => v[1]))];
 /** a ring turned so that every wall's normal points out */
@@ -41,7 +41,7 @@ const chemical = (faces: [P2, P2][], H: number, crownName: boolean) => (k: Kit, 
   k.resetState(); paint([MARBLE[0] * 0.8, MARBLE[1] * 0.8, MARBLE[2] * 0.8], 0.85); k.wall('limestone_smooth', 0, 0.16, -0.9, G); k.wall('limestone_smooth', len - 0.16, len, -0.9, G);
   paint(MARBLE, 0.95); k.wall('limestone_smooth', 0, len, G, y0); k.wall('limestone_smooth', 0, len, y1, H);
   // two storeys of tall dark glass between slender piers over the shops, a plain band above (color photograph of 1978, research 2)
-  if (!(crownName && fi === faces.length - 1)) { const q = Math.max(3, Math.round(len / 2.6)), qw = len / q, g0 = G + 0.5, g1 = Z0 - 1.7; for (let i = 0; i < q; i++) { const c = (i + 0.5) * qw, s0 = i * qw + 0.32, s1 = (i + 1) * qw - 0.32; k.rgb = t.glassRGB(rnd() < 0.35, rnd(), (s1 - s0) / 2, 99, (g1 - g0) / 2); k.uvMap = (s, y) => [s - c, (y - g0) % ((g1 - g0) / 2)]; k.wall('glass', s0, s1, g0, (g0 + g1) / 2 - 0.12, 0.02); k.wall('glass', s0, s1, (g0 + g1) / 2 + 0.12, g1, 0.02); k.rgb = null; k.uvMap = null; paint(BLACK, 1.5); k.wall('roofkit', s0, s1, (g0 + g1) / 2 - 0.12, (g0 + g1) / 2 + 0.12, 0.03); } if (lod < 2) for (let i = 0; i <= q; i++) { const s = Math.min(len - 0.32, Math.max(0.32, i * qw)); paint(MARBLE, 0.95); k.box('limestone_smooth', s - 0.32, s + 0.32, G, g1 + 0.2, 0, 0.3, ['back', 'bottom'], 1, 0.92); } }
+  { const q = Math.max(3, Math.round(len / 2.6)), qw = len / q, g0 = G + 0.5, g1 = Z0 - 1.7; for (let i = 0; i < q; i++) { const c = (i + 0.5) * qw, s0 = i * qw + 0.32, s1 = (i + 1) * qw - 0.32; k.rgb = t.glassRGB(rnd() < 0.35, rnd(), (s1 - s0) / 2, 99, (g1 - g0) / 2); k.uvMap = (s, y) => [s - c, (y - g0) % ((g1 - g0) / 2)]; k.wall('glass', s0, s1, g0, (g0 + g1) / 2 - 0.12, 0.02); k.wall('glass', s0, s1, (g0 + g1) / 2 + 0.12, g1, 0.02); k.rgb = null; k.uvMap = null; paint(BLACK, 1.5); k.wall('roofkit', s0, s1, (g0 + g1) / 2 - 0.12, (g0 + g1) / 2 + 0.12, 0.03); } if (lod < 2) for (let i = 0; i <= q; i++) { const s = Math.min(len - 0.32, Math.max(0.32, i * qw)); paint(MARBLE, 0.95); k.box('limestone_smooth', s - 0.32, s + 0.32, G, g1 + 0.2, 0, 0.3, ['back', 'bottom'], 1, 0.92); } }
   // strips of glass between marble piers, a dark panel at every floor
   const m = Math.max(3, Math.round(len / 3.1)), w = len / m, gw = 1.15, fl = Math.round((y1 - y0) / 3.95), fh = (y1 - y0) / fl, D = lod === 2 ? 0 : -0.45;
   for (let i = 0; i < m; i++) { const c = (i + 0.5) * w, a0 = c - gw / 2, a1 = c + gw / 2;
@@ -56,11 +56,6 @@ const chemical = (faces: [P2, P2][], H: number, crownName: boolean) => (k: Kit, 
   const news = NEWS[(fi + (H > 100 ? 0 : 1)) % NEWS.length];
   paint([1.5, 0.95, 0.28], 1); if (lod === 2) k.wall('globe', 0.5, len - 0.5, Z0 + 0.75, Z0 + 1.2, 0.46); else say(k, 'globe', news, len / 2, Z0 + 0.5, 0.46, 1.0, 0.13, Math.min(1, (len - 1) / strokeWidth(news, 1.0)));
   glow(k, [len / 2, (Z0 + Z1) / 2, 0.46], [len / 2, 0, 0], [0, 0.6, 0], [0, 0, 1], [1.5, 0.95, 0.28], 0.45);
-  // the giant sign on the panel over 42nd St: four lines of bulbs on black, a running border (narrative's giantsign.confused_ed)
-  if (crownName && fi === faces.length - 1) { const a = 0.7, b = len - 0.7, y0 = G + 0.35, y1 = Z0 - 0.35; paint([0.02, 0.022, 0.028], 1); k.box('roofkit', a, b, y0, y1, 0, 0.35, ['back'], 1, 0.7); paint([0.4, 0.4, 0.4], 0.8); for (const [p, q, v, w] of [[a, b, y0, y0 + 0.12], [a, b, y1 - 0.12, y1], [a, a + 0.12, y0, y1], [b - 0.12, b, y0, y1]]) k.wall('roofkit', p, q, v, w, 0.36);
-    for (const y of [y0 + 0.35, y1 - 0.35]) bulbs(k, a + 0.3, b - 0.3, y, 0.37, lod ? 0.42 : 0.32, 0.08, lod); const c = len / 2, room = b - a - 1.4; glow(k, [c, 8.9, 0.4], [room / 2, 0, 0], [0, 2.2, 0], [0, 0, 1], [1.45, 1.1, 0.6], 0.8); for (const [l, y, h, col] of [['CONFUSED EDISON', 9.05, 2.1, [1.5, 1.05, 0.3]], ['USE LESS POWER', 6.45, 1.6, [1.3, 1.25, 1.15]]] as [string, number, number, V3][]) { paint(col, 1); if (lod === 2) k.wall('globe', c - room / 2, c + room / 2, y + h * 0.3, y + h * 0.7, 0.37); else { // the lower line and EDISON share one switch: every forty seconds the sign reads CONFUSED for five (nodes.ts, mark 3000)
-        const z = Math.min(1, room / strokeWidth(l, h)), W = strokeWidth(l, h) * z, dark: P2 = [0, 3001]; if (!l.startsWith('CONFUSED ')) say(k, 'globe', l, c, y, 0.37, h, h * 0.13, z, dark);
-        else { const a = strokeWidth('CONFUSED', h) * z, b = strokeWidth('EDISON', h) * z; say(k, 'globe', 'CONFUSED', c - W / 2 + a / 2, y, 0.37, h, h * 0.13, z); say(k, 'globe', 'EDISON', c + W / 2 - b / 2, y, 0.37, h, h * 0.13, z, dark); } } } }
   paint(MARBLE, 1); k.box('limestone_smooth', -0.02, len + 0.02, H - 0.3, H, -0.4, 0.1, ['bottom', 'back']);
   if (crownName) { paint([1.15, 1.12, 1.02], 1); const h = Math.min(1.7, len * 0.1); letters(k, 'globe', 'APPALLED', len / 2, H - 4.4, 0.08, h, 0.2, lod, 0.1); }
   k.resetState();
