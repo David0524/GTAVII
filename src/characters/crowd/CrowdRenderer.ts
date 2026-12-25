@@ -73,7 +73,7 @@ import { type ArchetypeRegistry } from '../archetypes';
 import { personSeed, writtenPerson, KIND } from '../persons';
 import { gazeAngle, gazeStep } from './gaze';
 import { seatLift, tableWay } from '../anim/seated';
-import { castOffice, castRoom, FACE_R, officeTime, farthest, otherClothes, roomRole, twinsSoon } from './casting';
+import { castStreet, castRoom, FACE_R, streetMix, farthest, otherClothes, roomRole, twinsSoon } from './casting';
 import { adultSeed, YOUNG_HEADS } from '../body/adult';
 import { knockedDown, onTheirFront, RUN_FALL } from './fall';
 import { releaseMesh, releaseObject } from '../render/release';
@@ -425,7 +425,7 @@ export class CrowdRenderer {
     }
     // people in a room fit what they do there (casting.ts); the classes in uniform have their own bodies above
     const role = this.pool && roomRole(a.archetype); if (role && !occupantClass(a.archetype) && !this.personOf(ids[0])?.job) { const l = castRoom(role, a.variant, this.looks ??= this.plan.map((_, i) => this.personOf(i))); if (l.length) ids = l; }
-    let wide: number[] | undefined; if (!role && this.pool && officeTime(a.x, a.z, this.hour) && /^(npc\.)?(commuter|gc_commuter|shopper|loiterer)$/.test(a.archetype)) { wide = ids; ids = castOffice(ids, a.variant, this.looks ??= this.plan.map((_, i) => this.personOf(i))); }
+    let wide: number[] | undefined; if (!role && this.pool && /^(npc\.)?(commuter|gc_commuter|shopper|loiterer)$/.test(a.archetype)) { wide = ids; ids = castStreet(ids, a.variant, this.looks ??= this.plan.map((_, i) => this.personOf(i)), streetMix(a.x, a.z, this.hour)); }
     const k0 = hash2(a.variant, 0x51) % ids.length;
     return this.pool && ids.some((i) => this.poolIdx.has(i)) ? this.farthestCopy(a, ids, k0, wide) : ids[k0];
   }

@@ -7,7 +7,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { castOffice, officeTime, sameSide, castRoom, farthest, partOf, roomRole, wearOf, twinsSoon, type Look, type Placed } from '../../src/characters/crowd/casting';
+import { castStreet, streetMix, sameSide, castRoom, farthest, partOf, roomRole, wearOf, twinsSoon, type Look, type Placed } from '../../src/characters/crowd/casting';
 import { KIND, writtenPerson } from '../../src/characters/persons';
 import { occupantClass } from '../../src/characters/wardrobe/outfit';
 let hour = 12.5;
@@ -24,7 +24,7 @@ import { setTerrainData } from '../../src/shared/terrain.ts';
 
 const args = process.argv.slice(2), num = (k: string, d: number) => (args.includes(k) ? +args[args.indexOf(k) + 1] : d), ROOT = path.resolve(import.meta.dirname, '../..');
 type P = Look & { i: number };
-const file = JSON.parse(fs.readFileSync(path.join(ROOT, 'public/characters/crowd/pool.json'), 'utf8')) as { people: P[] };
+const file = JSON.parse(fs.readFileSync(args.includes('--pool') ? args[args.indexOf('--pool') + 1] : path.join(ROOT, 'public/characters/crowd/pool.json'), 'utf8')) as { people: P[] };
 const pool: P[] = [...file.people.filter((p) => !p.job).slice(0, num('--people', 120)), ...file.people.filter((p) => p.job)], street = pool.map((p, i) => (p.job ? -1 : i)).filter((i) => i >= 0);
 const FAMILY_JOB: [RegExp, string][] = [[/cop|police|patrol/, 'npc.beat_cop'], [/vendor|grocer|flower_seller|news_vendor|shoeshine|peddler|monte_dealer/, 'npc.cart_vendor'], [/handcart|garment|worker|delivery/, 'npc.worker_handcart']];
 export interface Someone { vx?: number; vz?: number; id: number; archetype: string; variant: number; x: number; y: number; z: number }
@@ -35,7 +35,7 @@ export function choose(a: Someone, placed: Iterable<Placed>): number | null {
   const job = (j?: string) => (j ? pool.map((p, i) => (p.job === j ? i : -1)).filter((i) => i >= 0) : []);
   let ids = job(a.archetype); if (!ids.length && !role) ids = job(/night_worker|strip_worker/.test(a.archetype) ? undefined : FAMILY_JOB.find(([re]) => re.test(a.archetype))?.[1]);
   if (!ids.length) ids = role ? castRoom(role, a.variant, pool) : street;
-  let wide: number[] | undefined; if (!role && officeTime(a.x, a.z, hour) && /^(npc\.)?(commuter|gc_commuter|shopper|loiterer)$/.test(a.archetype)) { wide = ids; ids = castOffice(ids, a.variant, pool); }
+  let wide: number[] | undefined; if (!role && /^(npc\.)?(commuter|gc_commuter|shopper|loiterer)$/.test(a.archetype)) { wide = ids; ids = castStreet(ids, a.variant, pool, streetMix(a.x, a.z, hour)); }
   const k = KIND[a.archetype.replace(/^npc\./, '')]; if (k) { const f = ids.filter((i) => (k.sex === undefined || (pool[i].sex >= 0.5 ? 1 : 0) === k.sex) && pool[i].age >= k.age[0] && pool[i].age <= k.age[1]); if (f.length) ids = f; }
   return farthest(ids, hash2(a.variant, 0x51) % ids.length, a.x, a.y, a.z, placed, (i) => pool[i]?.headId, a.vx, a.vz, wide);
 }
@@ -87,7 +87,7 @@ for (const s of want) {
   if (process.env.PAIR) for (const p of sim.peds) for (const q of sim.peds) if (p.id < q.id && who.get(p.id)?.want === who.get(q.id)?.want && who.get(p.id)!.want >= 0 && Math.hypot(p.x - q.x, p.z - q.z) < 6) console.log('PAIR', p.id, p.archetype, p.state, q.id, q.archetype, q.state, p.x.toFixed(1), p.z.toFixed(1), log.get(p.id), log.get(q.id));
   { const l = sim.peds.filter((p) => (who.get(p.id)?.want ?? -1) >= 0 && !pool[who.get(p.id)!.want].job && Math.hypot(p.x - s.x, p.z - s.z) < 40); for (let a = 0; a < l.length; a++) for (let b = a + 1; b < l.length; b++) if (who.get(l[a].id)!.want === who.get(l[b].id)!.want) { const d = Math.hypot(l[a].x - l[b].x, l[a].z - l[b].z); if (d < 25) pairs25++; if (d < 10) pairs++; if (d < 80 && sameSide(l[a].x - l[b].x, l[a].z - l[b].z)) side++; } }
   const all = sim.peds.filter((p) => (who.get(p.id)?.want ?? -1) >= 0).map((p) => ({ ...p, y: 0, who: pool[who.get(p.id)!.want] })); for (const p of all) seen.push(p.who);
-  { const copies = new Map<number, number>(), key = `${officeTime(s.x, s.z, 12) ? 'office blocks' : 'elsewhere'} at ${s.t}`, l = MIX.get(key) ?? []; for (const p of all) { if (p.who.job || Math.hypot(p.x - s.x, p.z - s.z) > 60) continue; const c = copies.get(p.who.i) ?? 0; copies.set(p.who.i, c + 1); const d = c ? dyesOf(generateOutfit(p.who.seed ^ 0x5bd1e995, { sex: p.who.sex, age: p.who.age, archetype: p.who.archetype }), p.who.seed, p.who.sex < 0.5)[c - 1] : null; l.push(worn(p.who, d)); } MIX.set(key, l); }
+  { const copies = new Map<number, number>(), key = `${{ office: 'office blocks', evening: 'theaters', street: 'elsewhere' }[streetMix(s.x, s.z, s.t)]} at ${s.t}`, l = MIX.get(key) ?? []; for (const p of all) { if (p.who.job || Math.hypot(p.x - s.x, p.z - s.z) > 60) continue; const c = copies.get(p.who.i) ?? 0; copies.set(p.who.i, c + 1); const d = c ? dyesOf(generateOutfit(p.who.seed ^ 0x5bd1e995, { sex: p.who.sex, age: p.who.age, archetype: p.who.archetype }), p.who.seed, p.who.sex < 0.5)[c - 1] : null; l.push(worn(p.who, d)); } MIX.set(key, l); }
   for (const [dx, dz] of [[0, -1], [0, 1], [1, 0], [-1, 0]]) street20 = Math.max(street20, look(`street ${s.x},${s.z} at ${s.t}`, all, { ...cam, dx, dz }));
 }
 for (const [k, l] of MIX) report(k, l);
