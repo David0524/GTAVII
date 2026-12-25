@@ -15,7 +15,7 @@ It may be called before the room is loaded. The old plate stays until the new on
 | `eggs` | `eggs_half`, `eggs_end` | counter |
 | `tuna` | `tuna_half`, `tuna_end` | counter |
 | `pastrami` | `pastrami_half`, `pastrami_end` | deli |
-| `reuben` | one so far | counter |
+| `reuben` | `reuben_half`, `reuben_end` | counter |
 | `pie` | `pie_half`, `pie_end` | royal |
 | `ricepot` | `ricepot_half`, `ricepot_end` (crust) | home |
 | `porterhouse` | one so far | grill |

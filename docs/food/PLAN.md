@@ -45,3 +45,8 @@ A dressed counter adds at most 3 draws and 25k triangles on High. Low uses the s
 ## Checks
 
 The six checks of `PHOTOREAL_STANDARD.md`, in the running game, on High and Low, WebGPU and WebGL2. Verdict words: Pass, Direction passes, Back.
+
+## Known faults, to do when next in the file
+
+- `eggs.py`, home fries, close up: too much alike in size and too cube-like; round the corners more, mix in smaller broken pieces, more onion and paprika. The onion slivers that stand up between the pieces (left front, middle) read as shards: lay them down.
+- `reuben_eaten.py`, close up: the bitten bread is fluted straight up and down (needs crumb relief), a thin pale edge stands at the front corner of the bite, and the filling is a little soft (its picture has 256 pixels).

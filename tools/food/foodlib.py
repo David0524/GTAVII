@@ -68,6 +68,14 @@ def seat(o, prof=None, reach=.011):
         for k in p.edge_keys: e[k] = e.get(k, 0) + 1
     b = np.unique([v for k, n in e.items() if n == 1 for v in k]).astype(int); V = co(o); z = plate_z(np.hypot(V[b, 0], V[b, 1]), prof or RESTAURANT); low = V[b, 2] - z < reach; V[b[low], 2] = np.minimum(V[b[low], 2], z[low] - .0012); set_co(o, V)
 
+def skirt(o, reach=.011, prof=None):
+    """like seat, for scans with gappy lower edges: a closed hem from every low open edge down to our plate"""
+    import bmesh
+    b = bmesh.new(); b.from_mesh(o.data); gz = lambda v: float(plate_z(math.hypot(v.co.x, v.co.y), prof or RESTAURANT)); e = [q for q in b.edges if q.is_boundary and all(v.co.z - gz(v) < reach for v in q.verts)]; g = bmesh.ops.extrude_edge_only(b, edges=e)['geom']
+    for v in g:
+        if isinstance(v, bmesh.types.BMVert): v.co.z = gz(v) - .0010
+    b.to_mesh(o.data); b.free(); o.data.update(); o.data.shade_smooth()
+
 def face_out(o, up=False):
     """every piece faces outward (closed shapes, piece by piece) or, for a skin seen from above, upward"""
     import bmesh

@@ -5,7 +5,7 @@ export const FOOD_PLACES: Record<string, Placed[]> = {
   // Mercy's: breakfast at one stool, a Reuben at the next, a plate somebody has left
   'interior.herald_lunch_counter': [
     { dish: 'eggs', x: 2.0, y: 1.0, z: 5.1, yaw: E }, { dish: 'setting', x: 2.03, y: 1.0, z: 5.1, yaw: E }, { dish: 'coffee', x: 1.86, y: 1.0, z: 4.88, yaw: E + 0.5 }, { dish: 'ketchup', x: 1.8, y: 1.0, z: 5.27, yaw: E + 0.95 },
-    { dish: 'reuben', x: 1.99, y: 1.0, z: 5.66, yaw: E + 0.2 }, { dish: 'eggs_end', x: 1.98, y: 1.0, z: 6.7, yaw: E - 0.3 },
+    { dish: 'reuben', x: 1.99, y: 1.0, z: 5.66, yaw: E + 0.2 }, { dish: 'eggs_end', x: 1.98, y: 1.0, z: 6.7, yaw: E - 0.3 }, { dish: 'coffee_half', x: 1.84, y: 1.0, z: 5.44, yaw: E + 0.4 },
     { dish: 'tuna', x: 2.0, y: 1.0, z: 3.75, yaw: E }, { dish: 'tuna_half', x: 1.98, y: 1.0, z: 8.35, yaw: E + 0.2 }, { dish: 'tuna_end', x: 1.98, y: 1.0, z: 9.1, yaw: E - 0.2 },
   ],
   // the Royal: pie and coffee at one table, what is left of them at the next
