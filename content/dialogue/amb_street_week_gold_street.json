@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_week_gold_street",
+  "context": "A driver leaning on a parked cab, and somebody waiting for a bus. A hint for wonder 29.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.cab_driver",
+      "emotion": "confiding",
+      "text": "Quarter past eight, the sun sits down at the end of this street. Right in the middle.",
+      "voice": "male",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.shopper",
+      "emotion": "doubtful",
+      "text": "It goes down every night.",
+      "voice": "female",
+      "age": "adult",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.cab_driver",
+      "emotion": "patient",
+      "text": "Sure. Most nights it hits a building.",
+      "voice": "male",
+      "age": "older",
+      "part": "a"
+    }
+  ]
+}
