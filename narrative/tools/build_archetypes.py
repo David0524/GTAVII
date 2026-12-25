@@ -27,7 +27,7 @@ a("npc.strip_worker", "loiterer", ["#8B0000", "#F5DEB3", "#000000", "#FF69B4"], 
   note="Adults only. Background mix must vary (N2 critique). Camera rule: never leering.")
 a("npc.club_waitress", "commuter", ["#FFFFFF", "#4682B4", "#000000"], "Diner waitress uniform under a light coat after shift.", ["handbag"],
   s(("06:00", "15:00", "8th Ave diners", "work")), 0.1, 0.05, "barks.service", note="A club member (Walk Her Home); not a sex worker.")
-a("npc.club_newcomer", "walker", ["#FFE4E1", "#696969"], "A woman in her late twenties in a cheap summer dress, one suitcase.", ["suitcase"],
+a("npc.club_newcomer", "walker", ["#FFE4E1", "#696969"], "A woman of about 35 in a cheap summer dress, one suitcase; new to the city and the job, not young.", ["suitcase"],
   s(("18:00", "02:00", "8th Ave & W 41st St (bus terminal)", "loiter")), 0.0, 0.02, "barks.strip", scripted=True,
   note="New arrival the club looks after (Walk Her Home). Adult; written as protected, not prey.")
 a("npc.beat_cop", "beat_cop", ["#1C2541", "#FFFFFF", "#000000"], "NYPD-style summer patrol uniform, short sleeves, eight-point cap, nightstick, whistle (generic insignia, no real patches).",

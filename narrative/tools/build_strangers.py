@@ -296,7 +296,7 @@ L("dlg.enc_wrong_bag_1", "A laundromat at W 22nd St & 9th Ave. A big man holding
   (WAL, "aggrieved", "I got a bag of sequins and tights. Somewhere a dancer's got my bowling shirts."),
   (WAL, "pleading", "She went toward Twenty-Third. Red scarf. Please. League night's at eight."))
 L("dlg.enc_wrong_bag_2", "The W 23rd St bus stop. A dancer (adult) with a red scarf and the wrong bag.",
-  (DAN, "amused", "These are his? 'Tenth Avenue Pinbusters.' I was going to wear one to class."),
+  (DAN, "amused", "These are his? 'Tenth Avenue Pinbusters.' I was going to teach in one."),
   (DAN, "amused", "Tell him the sequins need cold water. And he's got great taste in shirts."))
 enc("wrong_bag", "Wrong Bag", "W 22nd St & 9th Ave", ["08:00", "22:00"], [
     O("o1", "dialogue", "The man with the sequins", script="dlg.enc_wrong_bag_1"),
@@ -333,11 +333,11 @@ ARCH = [
  (KWN, "Mrs. Kwon, novelty importer (50s): smock over a good blouse, a clipboard, packing tape."),
  (LIB, "Librarian (40s): cardigan, glasses on a chain, flat shoes made for running after all."),
  (ATL, "The atlas man (80): raincoat in July, a cane, an 1898 atlas held like a family Bible."),
- (RAE, "Rae, photo assistant (20s): light meter on a cord, gaffer tape on her wrist."),
+ (RAE, "Rae, photo assistant (35): light meter on a cord, gaffer tape on her wrist."),
  (LAZ, "Lazlo, fashion photographer (50s): silk scarf, a 35mm camera, contempt for clouds."),
  (AUG, "Augie, sign painter (70s): paint-spattered overalls, a mahl stick, a rope stage."),
  (DOM, "Mrs. Dombrowski, milliner (60s): pins in her lapel, a measuring tape round her neck."),
- (CAR, "Carla, fit model (27): a sample dress, one shoe, a garment-district pace."),
+ (CAR, "Carla, fit model (34): a sample dress, one shoe, a garment-district pace."),
  (FEL, "Felix, magazine cartoonist (50s): ink on his cuffs, a sketch pad, a rye on the bar."),
  (BUT, "Butcher (50s): white coat stained pink, a paper hat, forearms like hams."),
  (PRY, "Mr. Pryce, retired freight conductor (70s): railroad cap, bad knees, a box camera."),
@@ -345,7 +345,7 @@ ARCH = [
  (CLA, "Clarence, doorman (60s): braided cap, white gloves, a racing form in his pocket."),
  (VIS, "The 'plumber' (30s): clean coveralls, no toolbox, too friendly."),
  (WAL, "Walt (40s): big, gentle, a bag of somebody else's sequins."),
- (DAN, "A dancer (adult, 20s): red scarf, dance bag, leg warmers over her arm."),
+ (DAN, "A dancer and dance teacher (36): red scarf, dance bag, leg warmers over her arm."),
  (DES, "Desmond (30s): his good suit, a ring box with no ring in it, on his knees by a grate."),
 ]
 
