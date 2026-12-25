@@ -1,6 +1,6 @@
 # The loading patch: one page for the review
 
-> Closed on 25 Dec 2026, see CLOSED.md.
+> Paused on 25 Dec 2026, see CLOSED.md.
 
 Branch claude/loading-74, with engine's 9.4.2 (60d39b9a) merged in.
 
