@@ -18,6 +18,8 @@ import { wornLane } from './heroes/pennDress';
 
 export type Side = 'x0' | 'x1' | 'z1';
 /** where counterRun put a diner's griddle (world x, z), for the grease dressing */
+/** counters whose wall has no room for a hood beside the menu boards */
+const noHood = new WeakSet<ShopShell>();
 const grillAt = new WeakMap<ShopShell, [number, number]>();
 /** Frame on a wall: frame x runs along the wall, frame z points into the wall; `depth` from the wall. */
 export function wallFrame(s: ShopShell, side: Side, along: number, depth: number): Frame {
@@ -128,7 +130,9 @@ function counterRun(c: GenCtx, s: ShopShell, side: 'x0' | 'x1', zStart: number, 
       grillAt.set(s, P.toWorld(f, 0.45, 0.3));
     }, 0.9);   // dinerDress puts its grease over it
     // menu board with changeable letters
-    const mf = wallFrame(s, side, along0 + len * 0.15, 0.04);
+    let board = along0 + len * 0.15;   // clear of the hood over the griddle (dinerDress)
+    { const g = grillAt.get(s), span = 2 * Math.min(1.6, (len * 0.7 - 0.2) / 2) + 0.2, ga = g ? (side === 'x1' ? s.z1 - g[1] : g[1] - s.z0) : -9; if (g && ga + 0.7 > board && ga - 0.7 < board + span) { if (ga + 0.7 + span < along0 + len) board = ga + 0.7; else if (ga - 0.7 - span > along0) board = ga - 0.7 - span; else noHood.add(s); } }
+    const mf = wallFrame(s, side, board, 0.04);
     // v5 (oversight 10 Dec: "title plus blank stripes"): two framed felt letter boards, BREAKFAST and LUNCH, real 1974 copy and
     // prices in white plastic letters (art ids int.diner_menu_breakfast / _lunch, exact text in artText.ts)
     { const bw = Math.min(1.6, (len * 0.7 - 0.2) / 2), bh = 0.9, y0m = 1.6;
@@ -139,12 +143,13 @@ function counterRun(c: GenCtx, s: ShopShell, side: 'x0' | 'x1', zStart: number, 
     // shelf of cups above the back bar
     const sf = wallFrame(s, side, along0 + 0.2, 0.3);
     P.pbox(k, sf, 0, 1.45, 0, len - 0.4, 1.48, 0.3, M.steel, { occlude: false });
-    for (let q = 0.1; q < len - 0.5; q += 0.12) { const [wx, wz] = P.toWorld(sf, q, 0.15); k.cyl(wx, 1.48, wz, 0.04, 0.08, M.porcelain, 6); }
+    for (let q = 0.1; q < len - 0.5; q += 0.12) { const [wx, wz] = P.toWorld(sf, q, 0.15); k.cyl(wx, 1.48, wz, 0.04, 0.08, M.porcelain, k.low ? 6 : 14); }
+    if (!k.low) for (let q = 0.16; q < len - 0.5; q += 0.12) { const [wx, wz] = P.toWorld(sf, q, 0.05); if (Math.abs(Math.sin(q * 57.1 + zStart * 9.7) * 9187.3) % 1 < 0.3) continue; k.tube([wx, 1.45, wz], [wx, 1.425, wz], 0.003, M.chrome, 5); k.cyl(wx, 1.352, wz, 0.033, 0.07, tint(M.porcelain, '#e2dccb'), 14, { r1: 0.04, top: false }); }   // cups on hooks under it
     k.slot('cook', staffX, 0, zStart + len * 0.75, side === 'x1' ? Math.PI / 2 : -Math.PI / 2);
   } else if (o.backBar === 'bar') {
     // mirror, tiered bottle shelves, cash register, TV on a high shelf
     const mf = wallFrame(s, side, along0 + 0.3, 0.02);
-    P.pbox(k, mf, 0, topY + 0.25, 0, len - 0.6, topY + 1.25, 0.02, M.mirror, { occlude: false });
+    P.pbox(k, mf, 0, topY + 0.25, 0, len - 0.6, topY + 1.25, 0.02, k.low ? M.mirror : { ...M.mirror, p: 2 }, { occlude: false });
     P.pbox(k, mf, -0.1, topY + 1.25, -0.08, len - 0.5, topY + 1.5, 0.02, M.woodDark, { occlude: false });
     for (const [y, dz] of [[topY, 0.3], [topY + 0.32, 0.18], [topY + 0.62, 0.12]] as [number, number][]) {
       const tf = wallFrame(s, side, along0 + 0.35, dz + 0.04);
@@ -240,6 +245,13 @@ function dinerDress(c: GenCtx, s: ShopShell, side: 'x0' | 'x1', zStart: number, 
   smokeStain(k, cfx, zEnd - 0.1, cfx, zStart + 0.1, sx, 0, 0.0, 0.3);
   // the grill wall: grease climbs the wall behind the grill (back bar) and glosses the floor in front of it
   { const g = grillAt.get(s), gz = g ? g[1] : zStart + (zEnd - zStart) * 0.62, bx = wallX + sx * 0.002;
+    if (!k.low && g && !noHood.has(s)) {   // a sheet-steel hood over the griddle, its lip and filters brown with grease, a flue to the ceiling
+      const HD = tint(M.steel, '#8f8d84'), GR = tint(M.paper, '#4a3416', { wear: 0.9 }), q = (x: number, yy: number, z: number): [number, number, number] => [wallX + sx * x, yy, z], rg = (d: number, w: number, yy: number) => { const o = [q(0.01, yy, gz - w), q(d, yy, gz - w), q(d, yy, gz + w), q(0.01, yy, gz + w)]; return sx > 0 ? o.reverse() : o; };
+      k.loft([rg(0.68, 0.58, 2.02), rg(0.68, 0.58, 2.14), rg(0.3, 0.22, 2.44), rg(0.3, 0.2, s.H)], HD);
+      k.box(Math.min(wallX + sx * 0.67, wallX + sx * 0.688), 2.0, gz - 0.585, Math.max(wallX + sx * 0.67, wallX + sx * 0.688), 2.035, gz + 0.585, GR, { occlude: false });
+      for (let u = 0; u < 7; u++) { const z = gz - 0.5 + u * 0.16 + h(u, 31) * 0.05, L = 0.03 + h(u, 32) * 0.1; k.box(Math.min(wallX + sx * 0.681, wallX + sx * 0.6835), 2.035, z, Math.max(wallX + sx * 0.681, wallX + sx * 0.6835), 2.035 + L, z + 0.012, GR, { occlude: false }); }
+      k.quad([wallX + sx * (sx > 0 ? 0.03 : 0.66), 2.05, gz - 0.55], [0.63, 0, 0], [0, 0, 1.1], [0, -1, 0], GR, { tess: 99 });
+    }
     smokeStain(k, bx, gz - 0.9, bx, gz + 0.9, sx, 0, 0.95, 2.6);
     { const H = s.H - 0.004, w = 1.6; k.quad([bx + sx * w, H, gz - 1.1], [0, 0, 2.2], [-sx * w, 0, 0], [0, -1, 0], { c: [1, 1, 1], pat: 32, p: w, wear: 0, e: 2.2 } as never, { glass: true, tess: 99 }); }   // grease film on the ceiling over the grill, heaviest at the wall
     k.quad([wallX + sx * (backD + 0.08), 0.0012, gz - 0.6], [sx * 0.6, 0, 0], [0, 0, 1.2], [0, 1, 0], { c: [1, 1, 1], pat: 31, p: 0.5, wear: 0, e: 0 } as never, { glass: true, tess: 99, uv0: [-0.3, -0.6] });   // greasy sheen on the tile
@@ -262,9 +274,24 @@ function dinerDress(c: GenCtx, s: ShopShell, side: 'x0' | 'x1', zStart: number, 
     k.cyl(rx + 0.52, 1.72, wz + 0.12, 0.13, 0.02, tint(M.fabricBrown, '#3a3028'), 10); k.cyl(rx + 0.52, 1.74, wz + 0.12, 0.08, 0.09, tint(M.fabricBrown, '#3a3028'), 10); }
 }
 
+/** What a night leaves on a bar: ashtrays with butts, coasters, half a beer, a bowl of pretzels, wet rings, a rag; a clock over the back door */
+function barLife(c: GenCtx, s: ShopShell, side: 'x0' | 'x1', z0: number, z1: number) {
+  const { k } = c, sx = side === 'x1' ? -1 : 1, wall = side === 'x1' ? s.x1 : s.x0, face = wall + sx * (0.5 + 0.8 + 0.62), y = 1.07, h = (a: number) => { const v = Math.sin(a * 91.7 + z0 * 13.1 + face * 7.3) * 43758.5453; return v - Math.floor(v); };
+  const ring = (x: number, z: number, r: number) => { const N = 16, at = (rr: number) => Array.from({ length: N }, (_, i): [number, number, number] => { const a = (i / N) * Math.PI * 2; return [x + Math.cos(a) * rr, y + 0.0008, z - Math.sin(a) * rr]; }); k.loft([at(r), at(r - 0.004)], tint(M.woodDark, '#2c1a10')); };
+  for (let z = z0 + 0.9, q = 0; z < z1 - 0.4; z += 0.42 + h(q) * 0.4, q++) {
+    const x = face + sx * (0.02 + h(q + 30) * 0.12), v = h(q + 60);
+    if (v < 0.26) { k.cyl(x, y, z, 0.055, 0.022, tint(M.glass, '#6a4a22'), 18, { r1: 0.062 }); k.cyl(x, y + 0.0205, z, 0.05, 0.002, tint(M.paper, '#5e5a54'), 14); for (let u = 0; u < 3; u++) { const a = h(q * 7 + u) * 6.28; k.tube([x + Math.cos(a) * 0.02, y + 0.026, z + Math.sin(a) * 0.02], [x + Math.cos(a) * 0.052, y + 0.03, z + Math.sin(a) * 0.052], 0.0038, tint(M.paper, u ? '#d9cfba' : '#c08a4a'), 6); } }
+    else if (v < 0.56) { k.cyl(x, y, z, 0.047, 0.002, tint(M.paper, '#c9b48e'), 18); if (v < 0.46) { k.cyl(x, y + 0.002, z, 0.03, 0.14, tint(M.glass, '#dfe6e2'), 14, { glass: true, r1: 0.036 }); k.cyl(x, y + 0.006, z, 0.028, 0.05 + h(q + 9) * 0.06, tint(M.paper, '#b9742a'), 14, { r1: 0.031 }); } }
+    else if (v < 0.86) { ring(x, z, 0.034); if (v > 0.7) ring(x + 0.03, z + 0.045, 0.034); }
+    else if (v < 0.93) { k.cyl(x, y, z, 0.05, 0.045, tint(M.woodDark, '#5a3a20'), 16, { r1: 0.075, top: false }); k.cyl(x, y + 0.03, z, 0.064, 0.008, tint(M.paper, '#a8702e'), 14); }
+    else k.box(x - 0.07, y, z - 0.1, x + 0.07, y + 0.014, z + 0.1, tint(M.fabricOlive, '#b8b09a'), { occlude: false });
+  }
+  P.wallClock(k, (s.x0 + s.x1) / 2 + sx * 0.6, 2.55, s.z1 - 0.02, 0, -1);
+}
+
 export function genBar(c: GenCtx) {
   const { k, r } = c;
-  const s = shopShell(c, 'bar');
+  const s = shopShell(c, 'bar', c.k.low ? {} : { smoky: true });
   const W = s.x1 - s.x0;
   const doorLeft = s.doorX < (s.x0 + s.x1) / 2;
   const side: 'x0' | 'x1' = doorLeft ? 'x1' : 'x0';
@@ -291,6 +318,7 @@ export function genBar(c: GenCtx) {
     P.cigaretteMachine(k, wallFrame(s, os, os === 'x0' ? (blocks ? doorPath(s).z + 0.4 - s.z0 : 0.9) : 0.9, 0.3)); }
   P.payphone(k, wallFrame(s, 'z1', side === 'x1' ? 0.5 : W - 1.0, 0));
   { const os = side === 'x1' ? 'x0' : 'x1'; let jf = wallFrame(s, os, (s.z1 - s.z0) * 0.6, 0.32); if (!clearOfDoor(s, jf.x - 0.45, jf.x + 0.45, jf.z - 0.45)) jf = wallFrame(s, os, os === 'x1' ? 0.9 : s.z1 - s.z0 - 0.9, 0.32); P.jukebox(k, jf); }   // the jukebox stays out of the door's path
+  if (!k.low) barLife(c, s, side, zStart, zEnd);
   // window neon: generic script and a "BAR" block
   for (const [w0, w1] of s.windows) P.neonSign(k, (w0 + w1) / 2, 2.0, 0.35, Math.min(1.6, w1 - w0 - 0.2), r.pick([M.neonRed, M.neonBlue, M.neonPink]), -1, w0 === s.windows[0][0] ? 'BAR' : 'OPEN', c.unit.ux * c.unit.nz - c.unit.uz * c.unit.nx < 0 ? 1 : -1);
   backRoom(c, s, 'office');

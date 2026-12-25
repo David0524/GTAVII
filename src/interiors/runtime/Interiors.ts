@@ -16,9 +16,11 @@ import type { BuiltInterior, MeshArrays, DoorOut, VariantWhen, CellOut } from '.
 import type { WorkerReq, WorkerRes } from '../worker';
 import { sunPosition, worldClock } from '../../world/Clock';
 import { compassToWorld } from '../../world/Atmosphere';
-import { acquireCardTexture, releaseCardTexture, isLitSign, warmGoods, paperFontsReady } from './artCards';
+import { isLitSign } from './cardHost';
+import { cardPainter } from './cardPainter';
+import { goodsCanvas } from '../goodsPaint';
 import { cardVerts, atlasCard, atlasUploaded, atlasRenderer, releaseAtlasCard, syncCardAtlas, cardAtlasMaterial, cardAtlasSize, nearAtlasEnabled, nearAtlasStart, nearAtlasStep, nearAtlasEnd, nearAtlasMaterial, cardRenderer } from './cardAtlas';
-import { picOf, picVerts, acquireSheet, releaseSheet, roomArtMaterials, type Pic } from './roomArt';
+import { picOf, picVerts, acquireSheet, releaseSheet, roomArtMaterials } from './roomArt';
 import { loadTexture } from '../../render/Textures';
 import { goodsTexCap } from '../goodsAtlas';
 import { createSunMaterial, createGlassMaterial, createInteriorMaterial, type InteriorLook, setFilmSource, filmUniforms, screenLook, dayLampLook, darkLook, houseLights, HOUSE_UP, viewAdapt, viewInside, roomLevel } from './material';
@@ -231,11 +233,11 @@ export class Interiors {
   private stepCards(player: { x: number; z: number }) {
     if (this.picWaits.size && cardRenderer()) for (const [k, go] of [...this.picWaits]) if (!this.cardJobs.has(k)) go();
     if (!this.cardJobs.size) return;
-    let best = Infinity, id = '';
-    for (const k of this.cardJobs.keys()) { const u = this.units.get(k)?.u, d = u ? Math.hypot(u.ox + u.ux * u.door.t - player.x, u.oz + u.uz * u.door.t - player.z) : 1e9; if (d <= best) { best = d; id = k; } }
     // 3 ms at any playable rate; a tenth of a slow frame (a picture run on the software renderer took minutes to fill the shelves,
-    // so shops were photographed empty: "thin stock")
-    const t = performance.now(), gap = Math.min(4000, t - this.cardLast); this.cardLast = t; if (this.cardJobs.get(id)!(t + Math.max(3, gap > 100 ? gap * 0.1 : 0))) this.cardJobs.delete(id);
+    // so shops were photographed empty: "thin stock"). While a shop waits for its paintings the next one starts
+    const t = performance.now(), gap = Math.min(4000, t - this.cardLast), until = t + Math.max(3, gap > 100 ? gap * 0.1 : 0); this.cardLast = t; cardPainter().watch(t);
+    const far = (k: string) => { const u = this.units.get(k)?.u; return u ? Math.hypot(u.ox + u.ux * u.door.t - player.x, u.oz + u.uz * u.door.t - player.z) : 1e9; };
+    for (const { k } of [...this.cardJobs.keys()].map((k) => ({ k, d: far(k) })).sort((p, q) => p.d - q.d).slice(0, 4)) { if (this.cardJobs.get(k)!(until)) this.cardJobs.delete(k); if (performance.now() >= until) break; }
     this.stats.cardMsMax = Math.max(this.stats.cardMsMax, performance.now() - t);
   }
 
@@ -510,7 +512,7 @@ export class Interiors {
     g.setIndex([0, 1, 2]);
     const look: InteriorLook = { lampPower: 1, lampTint: new THREE.Color(1, 1, 1), window: new THREE.Color(0.6, 0.6, 0.6), ambient: 0.015, flicker: 0, haze: 0 };
     const grp = new THREE.Group(); grp.name = 'interiors_warmup';
-    if (typeof document !== 'undefined') { warmGoods(); const card = new THREE.Mesh(this.cardGeo, cardAtlasMaterial()); card.name = 'card_warm'; card.onBeforeRender = atlasRenderer; card.position.y = -1e4; card.frustumCulled = false; grp.add(card); if (nearAtlasEnabled() && NEAR_ON) { const nc = new THREE.Mesh(this.cardGeo, nearAtlasMaterial()); nc.name = 'card_near_warm'; nc.position.y = -1e4; nc.frustumCulled = false; grp.add(nc); } for (const m of roomArtMaterials()) { const pw = new THREE.Mesh(this.cardGeo, m); pw.name = 'card_pic_warm'; pw.position.y = -1e4; pw.frustumCulled = false; grp.add(pw); } const lit = new THREE.Mesh(this.cardGeo, cardAtlasMaterial(true)); lit.name = 'card_warm_lit'; lit.position.y = -1e4; lit.frustumCulled = false; grp.add(lit); }
+    if (typeof document !== 'undefined') { cardPainter(); goodsCanvas()?.getContext('2d')?.getImageData(0, 0, 1, 1);   /* (the shop windows' goods: painted under the title, not at the first window) */ const card = new THREE.Mesh(this.cardGeo, cardAtlasMaterial()); card.name = 'card_warm'; card.onBeforeRender = atlasRenderer; card.position.y = -1e4; card.frustumCulled = false; grp.add(card); if (nearAtlasEnabled() && NEAR_ON) { const nc = new THREE.Mesh(this.cardGeo, nearAtlasMaterial()); nc.name = 'card_near_warm'; nc.position.y = -1e4; nc.frustumCulled = false; grp.add(nc); } for (const m of roomArtMaterials()) { const pw = new THREE.Mesh(this.cardGeo, m); pw.name = 'card_pic_warm'; pw.position.y = -1e4; pw.frustumCulled = false; grp.add(pw); } const lit = new THREE.Mesh(this.cardGeo, cardAtlasMaterial(true)); lit.name = 'card_warm_lit'; lit.position.y = -1e4; lit.frustumCulled = false; grp.add(lit); }
     for (const [m, order, name] of [[this.mat, 0, 'cell_warm'], [this.mat, 0, 'door_warm'], [this.glass, 2, 'glass_warm'], [(this.sunMat ??= createSunMaterial()), 1, 'sun_warm']] as [THREE.Material, number, string][]) {
       const me = new THREE.Mesh(g, m); me.name = name; me.userData.interior = look; me.userData.lmLayer = -1; me.userData.sunBoxes = []; me.renderOrder = order; me.frustumCulled = false; grp.add(me);
     }
@@ -664,26 +666,25 @@ export class Interiors {
           g.computeBoundingSphere(); const me = new THREE.Mesh(g, acc.mat); me.name = 'art_cards'; me.onBeforeRender = atlasRenderer; me.userData.cardLook = cardLook; if (acc.lod) { me.userData.lod = acc.lod; me.visible = (acc.lod === 'near') === !!group.userData.goodsNear; } if (acc.when) { me.userData.when = acc.when; me.visible = this.variantOn(acc.when); } group.add(me);
         }
       };
-      // Drawing the cards was most of an install (up to half a second for a pawnshop), so it runs a few ms a frame in update();
-      // the card meshes appear once every card is on the GPU.
-      let next = 0, picsLost = false;
-      const picList: { a: BuiltInterior['art'][number]; p: Pic }[] = [], picPages = new Set<string>();
-      const job = (until: number) => {
-        if (!paperFontsReady()) return false;
-        while (next < built.art.length) {
-          const a = built.art[next++];
-          const pic = picOf(a); if (pic && !picsLost) { picList.push({ a, p: pic }); continue; }   // the owner's picture hangs here (below)
-          const t = acquireCardTexture(a); if (!t) continue; cardTex.push(t);
+      // Drawing the cards was most of an install (up to half a second for a pawnshop): a worker paints them (cardPainter.ts), a few asked for ahead
+      // so that a nearer shop can cut in; here they are only copied to their page, for a few ms a frame in update(), in the slots' order.
+      // The card meshes appear once every card is on the GPU.
+      const picList = built.art.flatMap((a) => { const p = picOf(a); return p ? [{ a, p }] : []; }), picPages = new Set<string>();   // the owner's pictures hang there (below)
+      const slots = built.art.filter((a) => !picOf(a)), got: (THREE.Texture | null | undefined)[] = []; let next = 0, asked = 0, gone = false;
+      const ask = () => { const k = asked++; cardPainter().paint(slots[k], (t) => { if (gone) { if (t) cardPainter().release(t); return; } got[k] = t; if (t) cardTex.push(t); }); };
+      this.cardJobs.set(id, (until) => {
+        while (next < slots.length) {
+          while (asked < slots.length && asked < next + 64) { ask(); if (performance.now() >= until) break; }
+          const t = got[next]; if (t === undefined) return false; const a = slots[next++]; if (!t) continue;
           const lit = isLitSign(a.art), at = atlasCard(t, lit); if (!at) continue;   // one shared material per atlas page (perf 9.4 gate: no node setup per card)
           entries.push({ a, t, lit, at });
           if (performance.now() >= until) return false;
         }
         if (!atlasUploaded(cardTex)) return false;
         meshCards(null); group.userData.cardsReady = true; return true;
-      };
-      this.cardJobs.set(id, job);
+      });
       // the owner's pictures: their sheets load once the room stands (never before play); a sheet that fails brings its drawn cards
-      if (built.art.some((a) => picOf(a))) this.picWaits.set(id, () => {
+      if (picList.length) this.picWaits.set(id, () => {
         this.picWaits.delete(id); const q = this.opts.quality, load = (b: string) => loadTexture(cardRenderer()!, b, { quality: q as never, kind: 'color', fallbackExt: [] });
         for (const page of new Set(picList.map((e) => e.p.page))) {
           picPages.add(page); this.picLoads++;
@@ -697,8 +698,7 @@ export class Interiors {
             }
           }, (err) => {
             if (this.live.get(id)?.group !== group) return; console.warn(`[interiors] room pictures ${page}:`, err);
-            const left = picList.filter((e) => e.p.page === page).map((e) => e.a); picsLost = true;
-            this.cardJobs.set(id, (until) => { while (left.length) { const a = left.pop()!, t = acquireCardTexture(a); if (t) { cardTex.push(t); const lit = isLitSign(a.art), at = atlasCard(t, lit); if (at) entries.push({ a, t, lit, at }); } if (performance.now() >= until) return false; } if (!atlasUploaded(cardTex)) return false; meshCards(null); return true; });
+            for (const { a } of picList.filter((e) => e.p.page === page)) cardPainter().paint(a, (t) => { if (!t) return; if (gone) { cardPainter().release(t); return; } cardTex.push(t); const lit = isLitSign(a.art), at = atlasCard(t, lit); if (at) { entries.push({ a, t, lit, at }); meshCards(null); } });
           }).finally(() => { this.picLoads--; });
         }
       });
@@ -707,7 +707,7 @@ export class Interiors {
       // (or back onto the normal pages with null)
       group.userData.cardsNearStart = () => nearAtlasStart(entries.filter((e) => !e.lit).map((e) => e.t));
       group.userData.cardsNear = (m: Map<THREE.Texture, CardE['at']> | null) => meshCards(m);
-      group.userData.cardsDispose = () => { this.picWaits.delete(id); for (const pg of picPages) releaseSheet(pg); for (const t of cardTex) { releaseAtlasCard(t); releaseCardTexture(t); } };
+      group.userData.cardsDispose = () => { gone = true; this.picWaits.delete(id); for (const pg of picPages) releaseSheet(pg); for (const e of entries) releaseAtlasCard(e.t); for (const t of cardTex) cardPainter().release(t); };
     }
     // window shafts (engine lightShaft via opts.shafts): in the unit frame, so the group's matrix carries them to the world
     const sh = this.opts.shafts, q = this.opts.quality as string;

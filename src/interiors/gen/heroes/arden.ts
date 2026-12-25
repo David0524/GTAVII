@@ -80,7 +80,7 @@ export function genArden(c: GenCtx) {
   k.marker('shop', barX + 1.0, 0, (bz0 + bz1) / 2, "Rita's lobby bar", { yaw: -Math.PI / 2, shop: 'shop.arden_lobby_bar' });   // facing the bar (-x)
   k.marker('wait', barX + 0.55, 0.76, bz0 + 1.15, 'bar stool');
   for (let z = bz0 + 0.4; z < bz1 - 0.2; z += 0.75) k.slot('public_bar', barX + 0.55, 0.76 - 0.47, z, -Math.PI / 2, { pose: 'sit', seat: 0.47, tag: 'drinking' });   // on a stool: the root raised so the seated hips land on the 0.76 m seat (feet on the rail)
-  P.neonSign(k, x0 + 0.04, 2.6, (bz0 + bz1) / 2, 1.4, M.neonRed, 1);
+  P.neonSign(k, x0 + 0.04, 2.6, (bz0 + bz1) / 2, 1.4, M.neonRed, 1, 'BAR', 1, true);
   k.artSlot('sign', x0 + 0.05, 3.1, (bz0 + bz1) / 2, 1.6, 0.35, 1, 0);
   // ------------------------------------------------ the desk behind a wire window, cubbies, the porter's stool
   const dx = u.w - PARTY - 0.05, dz0 = WALL_T + 1.5;
@@ -210,6 +210,8 @@ export function genArden(c: GenCtx) {
   for (const z of [WALL_T + 1.5, (WALL_T + zl) / 2 + 1, zl - 1.2]) { P.pendant(k, (x0 + u.w) / 2, z, H, 0.9, 0.8, M.enamelCream); k.light((x0 + u.w) / 2, H - 1.0, z, P.TUNGSTEN, 4.4, 'shade'); }
   k.light(x0 + 0.5, 1.5, (bz0 + bz1) / 2, P.TUNGSTEN, 1.5, 'neon');   // the bar back's warm spill (bottles, the mirror)
   for (const z of [bz0 + 1.0, bz1 - 1.0]) { P.pendant(k, barX + 0.2, z, H, 1.2, 0.6, tint(M.enamelGreen, '#3a5a3a')); k.light(barX + 0.2, H - 1.4, z, P.TUNGSTEN, 2.9, 'shade'); }
+  // what spills from under those shades onto whoever tends the bar: from the front, a little to one side (Rita's face was black against the lit bottles, M13)
+  for (const z of [(bz0 + bz1) / 2 + 0.55, (bz0 + bz1) / 2 + 2.2]) k.light(barX + 0.45, 2.0, z, P.TUNGSTEN, 1.5, 'bulb', undefined, undefined, true);
   // photoreal pass (ref NARA 547376): two bare fluorescent tubes on the ceiling over the back bar, greenish, the bottles and
   // the bartender's side lit flat and hard; stable lights (no shared-stream rolls, so the M6/M8 dressing stays put)
   for (const z of [bz0 + 1.3, bz1 - 1.3]) {

@@ -13,8 +13,7 @@ import PICS from '../roomArt.json';
 
 export interface Pic { page: string; uv: number[]; aspect: number; glow?: number; glass?: number; curl?: number }
 const pics = PICS as unknown as Record<string, Pic>;
-/** the plates the game letters itself (artCards.slatCardTexture draws on them) */
-export const BLANK_PLATES = ['int.gc.gate_plate_blank', 'int.gc.slat_blank', 'int.gc.slat_time_blank', 'int.gc.slat_track_blank'];
+export { BLANK_PLATES } from './cardHost';
 /** slots whose copy changes with the date: the picture shows one of the texts, the others stay drawn */
 const SAYS: Record<string, RegExp> = { 'int.gc.oyster_closed': /^CLOSED/, 'int.gc.sign_oyster_room': /./ };
 

@@ -9,6 +9,7 @@
  */
 import * as THREE from 'three/webgpu';
 import { createCardMaterial } from './material';
+import type { Piece } from './cardPainter';
 
 type Rect = { x: number; y: number; w: number; h: number };
 interface Entry { tex: THREE.Texture; page: Page; rect: Rect; refs: number; version: number }
@@ -41,10 +42,12 @@ function place(p: { x: number; y: number; row: number }, w: number, h: number, S
   if (p.y + h > S) return null;
   const r = { x: p.x, y: p.y, w, h }; p.x += w + PAD; p.row = Math.max(p.row, h); return r;
 }
+/** a card's picture is a canvas, or a piece of a sheet from the card worker (cardPainter.ts) */
+function blit(g: CanvasRenderingContext2D, img: CanvasImageSource | Piece, x: number, y: number, w: number, h: number) { const p = img as Piece; if (p.sheet) g.drawImage(p.sheet.bmp, p.x, p.y, p.width, p.height, x, y, w, h); else g.drawImage(img as CanvasImageSource, x, y, w, h); }
 function draw(e: Entry) {
   const img = e.tex.image as CanvasImageSource & { width: number; height: number };
   e.page.g.clearRect(e.rect.x, e.rect.y, e.rect.w, e.rect.h);
-  e.page.g.drawImage(img, e.rect.x, e.rect.y, e.rect.w, e.rect.h); e.page.dirty = true; e.version = e.tex.version; waiting.add(e);
+  blit(e.page.g, img, e.rect.x, e.rect.y, e.rect.w, e.rect.h); e.page.dirty = true; e.version = e.tex.version; waiting.add(e);
 }
 /** cards drawn on their page's canvas but not on the GPU yet */
 const waiting = new Set<Entry>();
@@ -113,7 +116,7 @@ export function releaseAtlasCard(tex: THREE.Texture) {
 /** Once a frame: re-copy cards whose canvas changed (late photos) and upload the pages that changed. */
 export function syncCardAtlas() {
   for (const e of entries.values()) if (e.tex.version !== e.version) draw(e);
-  if (nearPg && !nearJob) for (const [t, e] of nearCards) if (t.version !== e.version) { const { x, y, w, h } = e.rect; nearPg.g.clearRect(x, y, w, h); nearPg.g.drawImage(t.image as CanvasImageSource, x, y, w, h); e.version = t.version; nearPg.dirty = true; }
+  if (nearPg && !nearJob) for (const [t, e] of nearCards) if (t.version !== e.version) { const { x, y, w, h } = e.rect; nearPg.g.clearRect(x, y, w, h); blit(nearPg.g, t.image as CanvasImageSource, x, y, w, h); e.version = t.version; nearPg.dirty = true; }
   if (nearPg?.dirty && !nearJob) { nearPg.tex.needsUpdate = true; nearPg.dirty = false; }
   flushWaiting();
 }
@@ -167,7 +170,7 @@ export function nearAtlasStep(budgetMs: number): NearMap | null {
   while (j.i < j.texs.length && (j.i === 0 || performance.now() - t0 < budgetMs)) {
     const t = j.texs[j.i++], img = t.image as (CanvasImageSource & { width: number; height: number }) | undefined; if (!img?.width) continue;
     const [w, h] = nearSize(t, j.fit), r = place(p, w, h, NEAR); if (!r) continue;
-    p.g.drawImage(img, r.x, r.y, r.w, r.h); nearCards.set(t, { rect: r, version: t.version });
+    blit(p.g, img, r.x, r.y, r.w, r.h); nearCards.set(t, { rect: r, version: t.version });
     j.out.set(t, { mat: p.mat, uv: [r.x / NEAR, 1 - (r.y + r.h) / NEAR, (r.x + r.w) / NEAR, 1 - r.y / NEAR] });
   }
   if (j.i < j.texs.length) return null;

@@ -87,6 +87,7 @@ export function chromeChair(k: Kit, f: Frame, seat: Mat = M.vinylRed) {
 /** Diner/bar booth: two benches facing each other with a table, along local x width w (~1.2). Frame z points along the booth's length. */
 const WOOD_BOOTH = tint(M.woodDark, '#4a3020');
 export function booth(k: Kit, f: Frame, len: number, seat: Mat, table: Mat = M.formicaRed) {
+  if (!k.low && seat.pat === Pat.Vinyl) seat = { ...seat, p: 2 };
   const w = 1.15;
   for (const side of [-1, 1]) {
     const z0 = side < 0 ? 0 : len - 0.55, z1 = side < 0 ? 0.55 : len;
@@ -393,11 +394,11 @@ const TUBE: Record<string, [number, number][][]> = {
   S: [[[0.93, 0.87], [0.65, 1], [0.3, 1], [0.05, 0.78], [0.25, 0.56], [0.75, 0.45], [0.95, 0.22], [0.7, 0], [0.3, 0], [0.04, 0.13]]], T: [[[0, 1], [1, 1]], [[0.5, 1], [0.5, 0]]], U: [[[0, 1], [0, 0.25], [0.25, 0], [0.75, 0], [1, 0.25], [1, 1]]],
 };
 /** `text`: the word bent in tube, read from the `facing` side; `rx` is +1 where +x runs to the reader's right */
-export function neonSign(k: Kit, x: number, y: number, z: number, w: number, mat: Mat = M.neonRed, facing: 1 | -1 = -1, text = '', rx: 1 | -1 = 1) {
+export function neonSign(k: Kit, x: number, y: number, z: number, w: number, mat: Mat = M.neonRed, facing: 1 | -1 = -1, text = '', rx: 1 | -1 = 1, /** on a wall that faces +x: the word runs along z */ side = false) {
   const r = k.rng, t = 0.012;
   if (text) {
     for (let px = x - w / 2 + 0.05; px < x + w / 2 - 0.08;) { px += r.range(0.04, 0.12); r.range(0, 0.25); }   // the rolls of the old scribble: nothing after it moves
-    const n = text.length, cw = Math.min(0.2, w / (n * 1.35)), h = cw * 1.5, W = cw * 1.35 * n - cw * 0.35, zf = z + 0.03 * facing, at = (i: number, p: [number, number]): [number, number, number] => [x + rx * (-W / 2 + i * cw * 1.35 + p[0] * cw), y + 0.03 + p[1] * h, zf];
+    const n = text.length, cw = Math.min(0.2, w / (n * 1.35)), h = cw * 1.5, W = cw * 1.35 * n - cw * 0.35, zf = z + 0.03 * facing, at = (i: number, p: [number, number]): [number, number, number] => { const a = -W / 2 + i * cw * 1.35 + p[0] * cw; return side ? [x + 0.03, y + 0.03 + p[1] * h, z - a] : [x + rx * a, y + 0.03 + p[1] * h, zf]; };
     for (let i = 0; i < n; i++) for (const line of TUBE[text[i]] ?? []) for (let q = 1; q < line.length; q++) k.tube(at(i, line[q - 1]), at(i, line[q]), 0.0065, mat, k.low ? 3 : 5);
     for (const e of [-0.35, 0.35]) { k.tube([x + e * W, y - 0.02, z], [x + e * W, y + h + 0.06, z], 0.004, M.black, 3); if (!k.low) k.tube([x + e * W, y + h + 0.06, z], [x + e * W, y + h + 0.5, z], 0.0015, M.steel, 3); }
     k.box(x - W * 0.3, y - 0.05, z - 0.02, x + W * 0.3, y - 0.01, z + 0.03, M.black, { occlude: false });   // the transformer
