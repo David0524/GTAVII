@@ -149,7 +149,7 @@ async function main() {
         for (let k = 0; k + 2 < N; k += 3) { const A = v(k), B = v(k + 1), C = v(k + 2), e1 = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], e2 = [C[0] - A[0], C[1] - A[1], C[2] - A[2]], h = [b.y * e2[2] - b.z * e2[1], b.z * e2[0] - b.x * e2[2], b.x * e2[1] - b.y * e2[0]], det = e1[0] * h[0] + e1[1] * h[1] + e1[2] * h[2]; if (Math.abs(det) < 1e-12) continue;
           const u = -(A[0] * h[0] + A[1] * h[1] + A[2] * h[2]) / det; if (u < 0 || u > 1) continue; const q = [-A[1] * e1[2] + A[2] * e1[1], -A[2] * e1[0] + A[0] * e1[2], -A[0] * e1[1] + A[1] * e1[0]], w1 = (b.x * q[0] + b.y * q[1] + b.z * q[2]) / det; if (w1 < 0 || u + w1 > 1) continue; const t = (e2[0] * q[0] + e2[1] * q[1] + e2[2] * q[2]) / det; if (t > 0.003 && t < 1) return true; } return false; });
       let hour = -1; const tried: string[] = [];
-      for (const h of [14, 15, 16, 13, 12, 11, 10, 17]) { T.setTime(h * 60); await new Promise((q) => setTimeout(q, 1500)); const d = T.atmosphere.sunDir, k = [[3, -1.6], [3, 1.6], [3, 0], [1.5, 0]].filter(([a, b]) => { const [x, z] = at(a, b); return shut(x, g0(x, z) + 1.5, z, d); }).length; tried.push(`${h}:${k}/4`); if (k === 4) { hour = h; break; } }
+      for (const h of [14, 15, 16, 13, 12, 11, 10, 17]) { T.setTime(`${h}:00`); await new Promise((q) => setTimeout(q, 1500)); const d = T.atmosphere.sunDir, k = [[3, -1.6], [3, 1.6], [3, 0], [1.5, 0]].filter(([a, b]) => { const [x, z] = at(a, b); return shut(x, g0(x, z) + 1.5, z, d); }).length; tried.push(`${h}:${k}/4`); if (k === 4) { hour = h; break; } }
       T.freeze(true); c.setAgents = () => {}; for (const q of document.body.querySelectorAll('*')) if (!q.querySelector('canvas') && q.tagName !== 'CANVAS' && q.tagName !== 'SCRIPT') (q as HTMLElement).style.visibility = 'hidden';
       let cast: any[] = [];
       w.__set = (some: number[], d: number, wide: number, id0: number) => { cast = some.map((i, k) => { const pi = c.pool.people.findIndex((p: any) => p.i === i), tpl = [...c.poolIdx].find(([, v]: any) => v === pi)?.[0], who = c.pool.people[pi], [x, z] = at(d, (k - (some.length - 1) / 2) * wide); return { a: { ...base, id: id0 + k, variant: 7919 * (id0 + k), archetype: who?.archetype ?? base.archetype, x, z, y: g0(x, z), yaw: face + (k % 2 ? -0.35 : 0.35), speed: 0, state: 'idle', carry: '', umbrella: false, lookX: NaN, lookZ: NaN, pose: undefined }, tpl }; });
@@ -222,13 +222,15 @@ async function main() {
     const kinds = new Map<string, any>(); for (const a of all.sort((x: any, y: any) => x.d - y.d)) { const k = `${a.seat.toFixed(1)}${a.table === undefined ? '' : 't'}`; if (!kinds.has(k)) kinds.set(k, a); }
     const draw = (n: number) => page.evaluate((k) => { const T = (window as any).__T74, f = T.drawnFrames; return new Promise<void>((r) => { const g = () => (T.drawnFrames >= f + k ? r() : setTimeout(g, 200)); g(); }); }, n);
     await page.addStyleTag({ content: 'body *:not(canvas):not(:has(canvas)) { visibility: hidden !important; }' });
-    for (const [k, a] of kinds) for (const [n, side] of [['a', 0.75], ['b', 1.9]] as const) {
+    // (then the faces of up to six of them from the front, close: does anyone read as a teenager?)
+    const views: [string, any, string, number][] = [...[...kinds].flatMap(([k, a]) => [[k, a, 'a', 0.75], [k, a, 'b', 1.9]] as [string, any, string, number][]), ...all.slice(0, 6).map((a: any, i: number) => [`face${i}`, a, 'f', 0.12] as [string, any, string, number])];
+    for (const [k, a, n, side] of views) {
       // (at a counter the front is the counter: from the side and from behind the shoulder)
-      const turn = a.yaw + (a.seat > 0.66 ? side + 0.4 : side), D = 2.3, x = a.x + Math.sin(turn) * D, z = a.z + Math.cos(turn) * D, yaw = Math.atan2(x - a.x, z - a.z) * 180 / Math.PI;
-      await page.evaluate(([X, Y, Z, W]) => (window as any).__T74.setCamera(X, Y, Z, W, -8), [x, a.top + 0.9, z, yaw]); await draw(5);
+      const face = n === 'f', turn = a.yaw + (a.seat > 0.66 && !face ? side + 0.4 : side), D = face ? 1.25 : 2.3, x = a.x + Math.sin(turn) * D, z = a.z + Math.cos(turn) * D, yaw = Math.atan2(x - a.x, z - a.z) * 180 / Math.PI;
+      await page.evaluate(([X, Y, Z, W, P]) => (window as any).__T74.setCamera(X, Y, Z, W, P), [x, a.top + (face ? 0.78 : 0.9), z, yaw, face ? -4 : -8]); await draw(5);
       // near bodies come from the worker
       await page.waitForFunction((id) => { const st = (window as any).__crowd.agents.get(id); return !st || (st.near && !st.pending); }, a.id, { polling: 500, timeout: 120000 }).catch(() => console.log('no full body', a.arch)); await draw(4);
-      const h = await page.evaluate(([id, top]) => { const st = (window as any).__crowd.agents.get(id), n = st?.near; if (!n) return null; const p = (j: string) => n.jointWorld(j).y - top; return { head: +(p('Head') + 0.16).toFixed(2), hips: +((p('thigh_l') + p('thigh_r')) / 2).toFixed(2), hand: +p('hand_r').toFixed(2), action: st.nearAction }; }, [a.id, a.top] as const);
+      const h = await page.evaluate(([id, top]) => { const st = (window as any).__crowd.agents.get(id), n = st?.near; if (!n) return null; const p = (j: string) => n.jointWorld(j).y - top; return { head: +(p('Head') + 0.16).toFixed(2), hips: +((p('thigh_l') + p('thigh_r')) / 2).toFixed(2), hand: +p('hand_r').toFixed(2), action: st.nearAction, seed: st.seed, age: Math.round(n.appearance.age), tall: +n.appearance.stature.toFixed(2), hair: n.appearance.hair.style }; }, [a.id, a.top] as const);
       console.log(quality, `seat ${k}`, n, a.arch, JSON.stringify(h)); await page.screenshot({ path: path.join(out, `${quality}_seat_${k}_${n}.png`), timeout: 300000 });
     }
     for (const l of [...new Set(logs)].slice(0, 8)) console.log(l); await browser.close(); process.exit(0);
