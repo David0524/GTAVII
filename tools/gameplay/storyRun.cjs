@@ -387,18 +387,21 @@ const memory = () => { try { return Math.round(mine().reduce((a, r) => a + r.mb,
                 let t = trail[0]; for (let i = trail.length - 1; i >= 0; i--) { const q = trail[i], dx = q.x - P.x, dz = q.z - P.z, L = Math.hypot(dx, dz) || 1; if (L < 1 || T.physics.ray(P.x, P.y + 0.6, P.z, dx / L, 0, dz / L, L, T.player.collider) === null) { t = q; trail.splice(0, i); break; } }
                 F.t = { x: t.x, z: t.z, open: t === trail[trail.length - 1] };
                 if (!F.watch) T.orbit.yaw = Math.atan2(-(t.x - P.x), -(t.z - P.z)); }; window.__fair.watch = T.missions.active?.chase?.kind === 'tail'; f(); });
-              let dives = 0; const hidden = new Set(); const g1 = await gameT(), w1 = Date.now(); await draw(false); if (kind === 'catch') { await p.keyboard.down('ShiftLeft'); await p.keyboard.down('KeyW'); }
+              let dives = 0; const hung = { p: null, g: 0, n: 0 }; const hidden = new Set(); const g1 = await gameT(), w1 = Date.now(); await draw(false); if (kind === 'catch') { await p.keyboard.down('ShiftLeft'); await p.keyboard.down('KeyW'); }
               // a tail: W while he is more than 15 m off, let go under 12. Else flat out
               while (!(await left()) && (await gameT()) - g1 < (kind === 'tail' ? 900 : 90) && Date.now() - w1 < 1500000) {
                 // at his heels: E, as the prompt says. Without it the bot ran beside him till the time was up (M26 o8c)
-                if (kind !== 'tail') { const act = await ev(() => { const c = window.__T74.gameplay.g.contextAction(); return c ? `${c.kind}|${c.label}` : ''; }); if (/^tackle/.test(act)) { dives++; await tap('KeyE'); await sleep(900); } else { if (act && (await ev(() => window.__fair.d ?? 99)) < 2.4) hidden.add(act); await sleep(120); } continue; }
+                if (kind !== 'tail') { const act = await ev(() => { const c = window.__T74.gameplay.g.contextAction(); return c ? `${c.kind}|${c.label}` : ''; }); if (/^tackle/.test(act)) { dives++; await tap('KeyE'); await sleep(900); } else { if (act && (await ev(() => window.__fair.d ?? 99)) < 2.4) hidden.add(act); await sleep(120); }
+                  // hung on a parked car or a stand: round it, as anybody would, and on (M26: 57 s against a fender)
+                  const gN = await gameT(), pN = await ev(() => window.__fair.path); if (hung.p === null || pN - hung.p > 0.8) { hung.p = pN; hung.g = gN; } else if (gN - hung.g > 1.2) { hung.n++; hung.p = null; const q = await ev(() => { const F = window.__fair; F.watch = true; return F.t && { x: F.t.x, z: F.t.z }; }); await p.keyboard.up('KeyW'); await p.keyboard.up('ShiftLeft'); if (q) await L.walkTo(q, { radius: 1.5, budget: 5, run: true, route: false, stop: left }); await ev(() => { window.__fair.watch = false; }); await p.keyboard.down('ShiftLeft'); await p.keyboard.down('KeyW'); }
+                  continue; }
                 // (by the legs' own way-finding: round a peddler's stand and through people, as anybody would; in a straight line he hung on the stand and lost Dwayne)
                 const q = await ev(() => { const s = window.__T74.missions.host.agentState?.(); return s && s !== 'failed' ? { x: s.x, z: s.z, d: s.distance, t: window.__fair?.t ?? null } : null; });
                 // out of straight reach (round a corner) he goes where the other has walked, not at him through the building: M5's Lisle was lost at Herald Square
                 const by = q && !q.__err && q.d > 15 ? (q.t && !q.t.open ? { at: { x: q.t.x, z: q.t.z }, radius: 1.2 } : { at: { x: q.x, z: q.z }, radius: 12 }) : null;
                 if (by) await L.walkTo(by.at, { radius: by.radius, budget: 5, run: q.d > 26, route: false, stop: left }); await sleep(250); }
               await p.keyboard.up('KeyW'); await p.keyboard.up('ShiftLeft'); const F = await ev(() => { window.__fair.on = false; return { path: Math.round(window.__fair.path), min: +window.__fair.min.toFixed(1) }; });
-              if (kind === 'catch') notes += `${dives} times E at "Tackle"${hidden.size ? `, but within reach the prompt was ${[...hidden].join(' / ')}` : ''}; `;
+              if (kind === 'catch') notes += `${hung.n ? `round something in the way ${hung.n} times; ` : ''}${dives} times E at "Tackle"${hidden.size ? `, but within reach the prompt was ${[...hidden].join(' / ')}` : ''}; `;
         notes += `${kind === 'tail' ? 'WALKED behind him with W' : 'RAN after him with W and Shift'}: ${F?.path} m in ${((await gameT()) - g1).toFixed(0)} game s, nearest ${F?.min} m; ${(await left()) ? ((await state()).mission === id ? (kind === 'tail' ? 'FOLLOWED to the end without a jump' : 'CAUGHT without a jump') : 'he GOT AWAY or saw it') : 'not over'}; `; if ((await left()) && (await state()).mission !== id) ok = false; // (the job failed with it: that is no PASS)
             }
             // somebody is after him and he has to lose him: to a safe place, as fast as his legs or the car go; from there on to the next, until he is rid of him
