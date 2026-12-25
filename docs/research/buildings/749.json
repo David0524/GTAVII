@@ -79,15 +79,82 @@
    "today": "1-749-17"
   },
   "gameId": 4121,
-  "address": "341 West 25 Street",
-  "name": null,
-  "built": "1927 (city tax record, not checked)",
-  "demolished": null,
-  "heightM": null,
+  "address": "West 25 Street, western half of lot 17",
+  "name": "St. Columba's Church (Roman Catholic)",
+  "built": "1845; the brick porch across the front is later (before 1940)",
+  "demolished": "2026",
+  "heightM": 16,
+  "storeys": "one tall room; gable to about 16 m",
+  "footprint": null,
+  "use": "Church",
+  "front": "A broad gable: raised middle part with a round window over one very tall pointed window in a pale frame, lower sloping sides with one pointed window each. In front of it across the full width a flat-topped porch about 7 m high in tan brick: round arches in threes (door between narrower openings) with pale arch stones, three panels of woven brick above, four short buttresses with small gabled heads, steps with railings. In 1940 four small spires, a cross and a square tower with a steep roof behind the left side; whether they still stood in 1974 is not known. The gable was pale in 1940 and looks pale in the 1980s photo; the red paint of 2023 is later.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://forgotten-ny.com/wp-content/uploads/2026/06/columba-1940.jpg",
+    "archive": "Forgotten New York, guest post by Thomas Rinaldi",
+    "callNumber": "columba-1940",
+    "date": "1940",
+    "shows": "Church front, house 343 at the left, edge of the school at the right",
+    "rights": "study only"
+   },
+   {
+    "link": "https://forgotten-ny.com/wp-content/uploads/2026/06/columba-1a.jpg",
+    "archive": "Forgotten New York, photo Thomas Rinaldi",
+    "callNumber": "columba-1a",
+    "date": "about 2023",
+    "shows": "Church front straight on, side wall of the school",
+    "rights": "study only"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00749/0017.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 749 lot 17",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Forgotten New York, R.I.P. St. Columba: church 1845, school 1909 by T. H. Poole, both demolished 2026",
+    "link": "https://forgotten-ny.com/2026/06/r-i-p-st-columba/",
+    "page": "whole"
+   },
+   {
+    "what": "Campus plan of Penn South, page 10 (FIG. 2): names the low buildings",
+    "link": "https://www.nyserda.ny.gov/-/media/Project/Nyserda/Files/Programs/BOE/Early-Design-Support-Program/NYSERDA-Early-Design-Support---MRH-Penn-South---In-the-Era-of-Decarbonization.pdf",
+    "page": "10"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "Height and width by eye: the doors taken as 1.9 m wide.",
+   "Tower and small spires in 1974."
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has one block of 4.8 m and 40 m width for the church and the school together.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": null
+ },
+ {
+  "lot": {
+   "1974": "1-749-17",
+   "today": "1-749-17"
+  },
+  "gameId": 4121,
+  "address": "341 West 25 Street, eastern half of lot 17",
+  "name": "School of St. Columba",
+  "built": "1909 (T. H. Poole)",
+  "demolished": "2026",
+  "heightM": 20,
   "storeys": 4,
   "footprint": null,
-  "use": null,
-  "front": "White front with a screen of arches: a street arcade of round arches, three more rows of openings between upright white fins, spikes on the roof edge. Age not known: the city record says 1927, the map has 4.8 m.",
+  "use": "Parish school, open in 1974",
+  "front": "White, densely ornamented neo-Gothic front, one of the richest on the block: ground floor of wide round arches, above it a strong molding, then three tall floors behind a screen of slender upright shafts, with arches over the third row, small balcony panels between the floors, and shafts that rise as spikes above the roof line. Plain brick side wall toward the church, clearly higher than the church's gable.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -99,18 +166,38 @@
     "date": "1983-88",
     "shows": "The front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://forgotten-ny.com/wp-content/uploads/2026/06/columba-1940.jpg",
+    "archive": "Forgotten New York, guest post by Thomas Rinaldi",
+    "callNumber": "columba-1940",
+    "date": "1940",
+    "shows": "Church front, house 343 at the left, edge of the school at the right",
+    "rights": "study only"
    }
   ],
-  "records": [],
-  "confidence": "C",
-  "openQuestions": [
-   "Age of the white arched front"
+  "records": [
+   {
+    "what": "Forgotten New York, R.I.P. St. Columba: church 1845, school 1909 by T. H. Poole, both demolished 2026",
+    "link": "https://forgotten-ny.com/2026/06/r-i-p-st-columba/",
+    "page": "whole"
+   },
+   {
+    "what": "Campus plan of Penn South, page 10 (FIG. 2): names the low buildings",
+    "link": "https://www.nyserda.ny.gov/-/media/Project/Nyserda/Files/Programs/BOE/Early-Design-Support-Program/NYSERDA-Early-Design-Support---MRH-Penn-South---In-the-Era-of-Decarbonization.pdf",
+    "page": "10"
+   }
   ],
-  "verdict": "wrong front",
-  "verdictWhy": "The map has a building of 4.8 m here, without a front of its own yet. The photo shows 4 stories.",
-  "grade": 2,
+  "confidence": "B",
+  "openQuestions": [
+   "Height by eye against the church (school floors are tall): about 20 m, good to a story.",
+   "Exact line between church and school: about the middle of the lot."
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has one block of 4.8 m for the church and the school together.",
+  "grade": 1,
   "visibility": null,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "mayHaveChanged": null
  },
  {
   "lot": {
@@ -154,7 +241,7 @@
    "1974": "1-749-24",
    "today": "1-749-24"
   },
-  "gameId": 2466,
+  "gameId": 1137,
   "address": "313 8 Avenue",
   "name": null,
   "built": "1963 (city tax record, not checked)",
@@ -177,11 +264,17 @@
     "rights": "City of New York; study only, no commercial use without permission"
    }
   ],
-  "records": [],
+  "records": [
+   {
+    "what": "Campus plan of Penn South, page 10 (FIG. 2): names the low buildings",
+    "link": "https://www.nyserda.ny.gov/-/media/Project/Nyserda/Files/Programs/BOE/Early-Design-Support-Program/NYSERDA-Early-Design-Support---MRH-Penn-South---In-the-Era-of-Decarbonization.pdf",
+    "page": "10"
+   }
+  ],
   "confidence": "C",
   "openQuestions": [],
   "verdict": "not compared",
-  "verdictWhy": "The map has a building of 12.9 m here, without a front of its own yet. Height fits.",
+  "verdictWhy": "Corrected 2026-12-25: the photo shows the tower at the corner, game building 1137, 59.8 m, which fits. The record named 2466 before; that is the power plant behind it.",
   "grade": null,
   "visibility": null,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
@@ -225,5 +318,51 @@
   "builtOrAltered1974to1985": {
    "altered": "1983"
   }
+ },
+ {
+  "lot": {
+   "1974": "1-749-24",
+   "today": "1-749-24"
+  },
+  "gameId": "2466, 2582",
+  "address": "about 315 West 25 Street",
+  "name": "Boiler house of Penn South (power plant since 1986)",
+  "built": "1963 (city record)",
+  "demolished": null,
+  "heightM": 12.9,
+  "storeys": "not counted; one tall machine hall",
+  "footprint": null,
+  "use": "In 1974 a plain steam boiler house for the ten towers",
+  "front": "No picture found. Only its kind is known: a low plant building with an attached lower part of 7.0 m to the north (2582).",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [],
+  "records": [
+   {
+    "what": "Campus plan of Penn South, page 10 (FIG. 2): names the low buildings",
+    "link": "https://www.nyserda.ny.gov/-/media/Project/Nyserda/Files/Programs/BOE/Early-Design-Support-Program/NYSERDA-Early-Design-Support---MRH-Penn-South---In-the-Era-of-Decarbonization.pdf",
+    "page": "10"
+   },
+   {
+    "what": "The low building between W 25th and W 26th held a steam boiler plant until about 1986",
+    "link": "https://cooperatornews.com/article/affordable-living-in-chelsea",
+    "page": "whole"
+   },
+   {
+    "what": "City footprint record (height, year)",
+    "link": "https://data.cityofnewyork.us/",
+    "page": "building footprints, 5zhs-2jue"
+   }
+  ],
+  "confidence": "D",
+  "openQuestions": [
+   "Wall, windows, gates, chimney: not found. Plain Penn South brown-red brick with few openings is an assumption, not a find. No shops are to be expected."
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "Heights 12.9 and 7.0 m are the city's; mass fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": null
  }
 ]

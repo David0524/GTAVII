@@ -27,14 +27,21 @@
     "rights": "City of New York; study only, no commercial use without permission"
    }
   ],
-  "records": [],
+  "records": [
+   {
+    "what": "Campus plan of Penn South, page 10 (FIG. 2): names the low buildings",
+    "link": "https://www.nyserda.ny.gov/-/media/Project/Nyserda/Files/Programs/BOE/Early-Design-Support-Program/NYSERDA-Early-Design-Support---MRH-Penn-South---In-the-Era-of-Decarbonization.pdf",
+    "page": "10"
+   }
+  ],
   "confidence": "C",
   "openQuestions": [
-   "Name of the cinema in 1974"
+   "Name of the cinema in 1974",
+   "The city's outline takes in the canopy over the sidewalk; masses/747.json has the walls alone."
   ],
-  "verdict": "not compared",
-  "verdictWhy": "The map has a building of 10.8 m here, without a front of its own yet.",
-  "grade": null,
+  "verdict": "wrong front",
+  "verdictWhy": "The map's block runs out over the sidewalk to z -41.6, because the city outline includes the canopy. In the photo only a canopy and marquee are there, the sidewalk is free below them.",
+  "grade": 2,
   "visibility": null,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
@@ -77,5 +84,58 @@
   "builtOrAltered1974to1985": {
    "altered": "1981"
   }
+ },
+ {
+  "lot": {
+   "1974": "1-747-1",
+   "today": "1-747-1"
+  },
+  "gameId": 1629,
+  "address": "Eighth Avenue, northwest corner of W 23rd (about 261 Eighth)",
+  "name": "Low commercial building of Penn South, on the ground of the Grand Opera House",
+  "built": "1961 to 1963 (city record 1963; the theater burned on June 29, 1960, and the new building stood within three years)",
+  "demolished": null,
+  "heightM": 15.9,
+  "storeys": "3 at the back, 1 in front on Eighth Avenue",
+  "footprint": null,
+  "use": "Shops below, offices above",
+  "front": "Plain yellow brick office part of three floors, set back behind a one-story row of shops on Eighth Avenue (Daytonian in Manhattan, 2010, in words only). Windows not described.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [],
+  "records": [
+   {
+    "what": "Daytonian in Manhattan, the lost Grand Opera House",
+    "link": "https://daytoninmanhattan.blogspot.com/2010/05/from-silk-purse-to-sows-ear-23rd-street.html",
+    "page": "last paragraphs"
+   },
+   {
+    "what": "Reader's comment: a row of stores was built on the theater's ground with Penn South, the movie house moved to the middle of the block",
+    "link": "https://forgotten-ny.com/2021/11/8th-avenue-chelsea/",
+    "page": "comments"
+   },
+   {
+    "what": "Campus plan of Penn South, page 10 (FIG. 2): names the low buildings",
+    "link": "https://www.nyserda.ny.gov/-/media/Project/Nyserda/Files/Programs/BOE/Early-Design-Support-Program/NYSERDA-Early-Design-Support---MRH-Penn-South---In-the-Era-of-Decarbonization.pdf",
+    "page": "10"
+   },
+   {
+    "what": "City footprint record (height, year)",
+    "link": "https://data.cityofnewyork.us/",
+    "page": "building footprints, 5zhs-2jue"
+   }
+  ],
+  "confidence": "D",
+  "openQuestions": [
+   "No photograph found.",
+   "How deep the one-story part on Eighth is: not known; the city gives one height of 15.9 m for the whole outline.",
+   "Windows, and the shops of 1974: not known. Names in later sources (barbecue, doughnuts) are of the 2000s."
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has one block of 15.9 m.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": null
  }
 ]

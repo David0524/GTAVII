@@ -65,15 +65,6 @@
    "certainty": "assumed"
   },
   {
-   "building": 4121,
-   "address": "341 West 25 Street",
-   "block": "749",
-   "now": 4.8,
-   "storeys": 4,
-   "top": 15.0,
-   "certainty": "assumed"
-  },
-  {
    "building": 390,
    "address": "333 West 38th Street",
    "block": "762",

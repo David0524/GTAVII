@@ -48,9 +48,9 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 | [744](744.md) | Eighth to Ninth Avenue, W 20th to W 21st: whole block | 44 | 0 | 18 | 26 | 0 | 0 | 2 | 0 |
 | [745](745.md) | Eighth to Ninth Avenue, W 21st to W 22nd: whole block | 58 | 0 | 0 | 58 | 0 | 0 | 4 | 0 |
 | [746](746.md) | Eighth to Ninth Avenue, W 22nd to W 23rd: nearly the whole block | 50 | 0 | 0 | 49 | 0 | 1 | 4 | 0 |
-| [747](747.md) | Eighth to Ninth Avenue, W 23rd to W 24th (Penn South): whole block | 2 | 0 | 0 | 2 | 0 | 0 | 0 | 0 |
+| [747](747.md) | Eighth to Ninth Avenue, W 23rd to W 24th (Penn South): whole block | 3 | 0 | 0 | 2 | 1 | 0 | 1 | 0 |
 | [748](748.md) | Eighth to Ninth Avenue, W 24th to W 25th (Penn South): the two low buildings | 2 | 0 | 0 | 2 | 0 | 0 | 0 | 0 |
-| [749](749.md) | Eighth to Ninth Avenue, W 25th to W 26th (Penn South): whole block | 6 | 0 | 0 | 6 | 0 | 0 | 1 | 0 |
+| [749](749.md) | Eighth to Ninth Avenue, W 25th to W 26th (Penn South): whole block | 8 | 0 | 2 | 5 | 1 | 0 | 2 | 0 |
 | [751](751.md) | Penn South, W 26th to W 28th: whole block | 4 | 0 | 2 | 2 | 0 | 0 | 1 | 0 |
 | [752](752.md) | Penn South, W 28th to W 29th: towers | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
 | [753](753.md) | Eighth to Ninth Avenue, W 29th to W 30th: whole block | 52 | 0 | 11 | 41 | 0 | 0 | 6 | 0 |
@@ -105,7 +105,7 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 | [829](829.md) | Broadway to Sixth Avenue, W 27th to W 28th: Broadway to Sixth Avenue | 26 | 0 | 2 | 24 | 0 | 0 | 19 | 0 |
 | [993](993.md) | Sixth to Seventh Avenue, W 40th to W 41st: whole block | 13 | 0 | 1 | 12 | 0 | 0 | 2 | 0 |
 | [999](999.md) | East side of Broadway and Seventh Avenue, W 46th to W 47th: avenue fronts | 4 | 3 | 1 | 0 | 0 | 0 | 0 | 0 |
-| **All** | | **2149** | 62 | 267 | 1717 | 69 | 34 | 726 | 0 |
+| **All** | | **2152** | 62 | 269 | 1716 | 71 | 34 | 728 | 0 |
 
 ## Checked by the lead
 

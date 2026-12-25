@@ -114,7 +114,7 @@ Letters: A photo within five years of 1974, B before and after agree, C one side
 
 ## Chelsea, W 20th to W 27th (exteriors 7)
 
-107 still open; the first twenty are 67% of what is seen of them.
+108 still open; the first twenty are 66% of what is seen of them.
 
 | | Seen | Address | Game | What is wrong | What stood there | Next | Page |
 |---|---|---|---|---|---|---|---|
@@ -126,18 +126,18 @@ Letters: A photo within five years of 1974, B before and after agree, C one side
 | 6 | 0.11 | 101-111 West 23rd Street / Sixth Avenue | 2041 | no front built yet | C. 6 stories: Red-brown brick Six storeys, plain: groups of small and wide windows, red-painted fire escapes on the W 23rd side, no cornice | front | [799](799.md) |
 | 7 | 0.09 | 148-156 West 23rd Street | 1502 | no front built yet | C. 12 stories: Pale stone or terra cotta frame, dark windows and spandrels Twelve storeys: a two-storey base, then tall piers with narrow window columns between ... | front | [798](798.md) |
 | 8 | 0.09 | 401-409 West 22nd Street, corner of Ninth Avenue | 160 | the game has a building, real: open ground (seen in the 1980s, 1974 not proven) | C. No building. A fenced plot with shrubs and vines, the bare pale side wall of 411 on its west. | engine: take out, after the proven ones | [720](720.md) |
-| 9 | 0.09 | 204 West 23rd Street / Seventh Avenue, SW corner | 1212 | no front built yet | C. 3 stories: Pale stone or terra cotta blocks, horizontal joints, sooty On W 23rd three storeys: a high ground floor under a wide pointed (ogee) arch with a sign ... | front | [772](772.md) |
-| 10 | 0.08 | 276-278 Seventh Avenue, corner of W 26th | 2409 | wrong or invented building | C. 1 stories: Open forecourt with pumps, low one-story sheds with parking signs, billboard on the next wall. | engine: outline ready (920166), then front | [775](775.md) |
-| 11 | 0.08 | 735-751 Sixth Avenue | 1631, 1633 | the game has a building, real: open ground (seen in the 1980s, 1974 not proven) | C. Parking lot on the avenue front. | engine: take out, after the proven ones | [800](800.md) |
-| 12 | 0.08 | 229-233 Seventh Avenue | 1233 | wrong or invented building | C. 7 stories: Pale concrete or limestone grid Seven storeys and more: a flat grid of square bays, dark spandrels under wide windows, no cornice; shops below. A ... | engine: outline ready (920168), then front | [799](799.md) |
-| 13 | 0.06 | 400-402 West 23rd Street, corner of Ninth Avenue | 5617, 5618 | no front built yet | C. 6 stories: Long side, in shadow in the photo; six stories of dark brick. Narrow front of red-brown brick, plain small windows in even rows, a fire escape, flat ... | front | [720](720.md) |
-| 14 | 0.06 | Sixth Avenue, corner of W 25th | 1630 | wrong or invented building | C. 4 stories: Pale brick corner building with stone quoins, wide windows, three floors over shops. Same, longer side. | engine: some outlines ready, some wait | [800](800.md) |
-| 15 | 0.06 | 420-424 West 23rd Street | 2417 | wrong or invented building | E. Not known. | engine: outline first | [720](720.md) |
-| 16 | 0.05 | 783-785 Avenue of the Americas; 787 Avenue of the Americas | 815 | the game has a building, real: open ground (seen in the 1980s, 1974 not proven) | C. Open parking lot with a parking sign. | engine: take out, after the proven ones | [802](802.md) |
-| 17 | 0.05 | 232 Seventh Avenue; 234 Seventh Avenue; 236 Seventh Avenue | 1780 | wrong or invented building | C. 2 stories: Tan-brown brick with a wide glass window band on floor 2, high parapet, cafe sign over the shop. | engine: outline ready (920163, 920164, 920165), then front | [773](773.md) |
-| 18 | 0.05 | 119-121 West 23rd Street | 1622 | no front built yet | C. 10 stories: Buff brick and terra cotta Two-storey rusticated base with three great arches, five storeys, an arched storey, top storeys, projecting bays or ... | front | [799](799.md) |
-| 19 | 0.05 | West 26th Street near Eighth Avenue, old lot 77; West 26th Street near Eighth Avenue, old lot 78 | 301 | wrong or invented building | C. Dark brick house, three bays, plain cornice. | engine: some outlines ready, some wait | [775](775.md) |
-| 20 | 0.04 | 350 West 23rd Street; 352 West 23rd Street | 271 | no front built yet | C. 5 stories: Row house front painted pale gray, three windows to a floor, lintels, dark cornice, darker painted ground floor. | front | [746](746.md) |
+| 9 | 0.09 | 212 9 Avenue | 3171 | no front built yet | C. Penn South: a cinema with a blank white front, dark canopy and a white marquee stands on W 23rd between two brown-red brick towers with balconies. | front | [747](747.md) |
+| 10 | 0.09 | 204 West 23rd Street / Seventh Avenue, SW corner | 1212 | no front built yet | C. 3 stories: Pale stone or terra cotta blocks, horizontal joints, sooty On W 23rd three storeys: a high ground floor under a wide pointed (ogee) arch with a sign ... | front | [772](772.md) |
+| 11 | 0.08 | 276-278 Seventh Avenue, corner of W 26th | 2409 | wrong or invented building | C. 1 stories: Open forecourt with pumps, low one-story sheds with parking signs, billboard on the next wall. | engine: outline ready (920166), then front | [775](775.md) |
+| 12 | 0.08 | 735-751 Sixth Avenue | 1631, 1633 | the game has a building, real: open ground (seen in the 1980s, 1974 not proven) | C. Parking lot on the avenue front. | engine: take out, after the proven ones | [800](800.md) |
+| 13 | 0.08 | 229-233 Seventh Avenue | 1233 | wrong or invented building | C. 7 stories: Pale concrete or limestone grid Seven storeys and more: a flat grid of square bays, dark spandrels under wide windows, no cornice; shops below. A ... | engine: outline ready (920168), then front | [799](799.md) |
+| 14 | 0.06 | 400-402 West 23rd Street, corner of Ninth Avenue | 5617, 5618 | no front built yet | C. 6 stories: Long side, in shadow in the photo; six stories of dark brick. Narrow front of red-brown brick, plain small windows in even rows, a fire escape, flat ... | front | [720](720.md) |
+| 15 | 0.06 | Sixth Avenue, corner of W 25th | 1630 | wrong or invented building | C. 4 stories: Pale brick corner building with stone quoins, wide windows, three floors over shops. Same, longer side. | engine: some outlines ready, some wait | [800](800.md) |
+| 16 | 0.06 | 420-424 West 23rd Street | 2417 | wrong or invented building | E. Not known. | engine: outline first | [720](720.md) |
+| 17 | 0.05 | 783-785 Avenue of the Americas; 787 Avenue of the Americas | 815 | the game has a building, real: open ground (seen in the 1980s, 1974 not proven) | C. Open parking lot with a parking sign. | engine: take out, after the proven ones | [802](802.md) |
+| 18 | 0.05 | 232 Seventh Avenue; 234 Seventh Avenue; 236 Seventh Avenue | 1780 | wrong or invented building | C. 2 stories: Tan-brown brick with a wide glass window band on floor 2, high parapet, cafe sign over the shop. | engine: outline ready (920163, 920164, 920165), then front | [773](773.md) |
+| 19 | 0.05 | 119-121 West 23rd Street | 1622 | no front built yet | C. 10 stories: Buff brick and terra cotta Two-storey rusticated base with three great arches, five storeys, an arched storey, top storeys, projecting bays or ... | front | [799](799.md) |
+| 20 | 0.05 | West 26th Street near Eighth Avenue, old lot 77; West 26th Street near Eighth Avenue, old lot 78 | 301 | wrong or invented building | C. Dark brick house, three bays, plain cornice. | engine: some outlines ready, some wait | [775](775.md) |
 
 ## Built since, or a tower the code cannot settle: to be looked at in a picture
 
