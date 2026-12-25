@@ -117,7 +117,9 @@ export class TreeField {
     await this.kit.loadSkeletons(import.meta.env.BASE_URL);
     this.dataBase = _dataBase ?? `${import.meta.env.BASE_URL}data/`;
     await this.thinPark(this.dataBase);
-    this.trees = plantSquares(plantBryant(this.trees));
+    // trees on lawns the map does not have (Penn South), baked with those lawns
+    const grounds = await fetch(`${import.meta.env.BASE_URL}vegetation/grounds.json`).then((r) => r.json() as Promise<{ trees: number[][] }>).catch(() => ({ trees: [] as number[][] }));
+    this.trees = [...plantSquares(plantBryant(this.trees)), ...grounds.trees.map(([x, z, h, r, k]) => [x, z, h, r, k, 0])];
     this.pits = streetPlan(this.trees).filter((p) => p.state !== 'gone');
     this.trees = [...this.trees.filter((t) => t[2] >= 13), ...this.pits.filter((p) => p.state !== 'empty').map((p) => [p.x, p.z, p.h, p.r, p.kind, 0, p.state === 'dead' ? 1 : 0])];
     if (renderer) return this.finish(renderer);
@@ -179,7 +181,7 @@ export class TreeField {
       const s = (h / sp.H) * age;
       const want = r / (sp.crownWidth * sp.H * s);
       // park crowns: mature 1970s planes spread wider than the data's radius suggests (canopy read from above)
-      const sw = s * Math.max(park ? 0.82 : 0.62, Math.min(1.18, 1 + (want - 1) * (park ? 0.5 : 0.8))) * (park && a > 0.9 ? 1.15 : 1) * (park && a >= 0.25 && !oldCanopy ? 1.12 : 1);
+      const sw = s * Math.max(park ? 0.82 : 0.62, Math.min(1.18, 1 + (want - 1) * (park ? 0.5 : 0.8))) * (park && a > 0.9 ? 1.15 : 1) * (park && a >= 0.25 && !oldCanopy ? 1.2 : 1);
       // extra trunk girth on top of the uniform scale: veterans x1.7, young x0.75 (with scale: ~3.5x diameter range)
       const thick = st ? 0.9 + a * 0.3 : !park ? 0.85 : a > 0.9 ? 1.7 : a < 0.25 ? 0.75 : 1 + (a - 0.25) * 0.35;
       // impostors bake at most 2 variants per species (texture memory): far trees use their variant's pair
