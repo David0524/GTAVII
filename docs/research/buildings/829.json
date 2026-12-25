@@ -1087,7 +1087,8 @@
   "footprint": null,
   "use": "Lofts",
   "front": {
-   "all": "Tall loft with a banded stone base and vertical piers. Dark, steep photo."
+   "west28th": "Tall loft. Base of two high stories: a row of banded pale stone piers with wide openings between them, closed by a plain pale stone band with a small ledge. Above it slim pale piers run up to the top, between them wide grouped windows with gray-tan panels under each row. Heavy projecting cornice.",
+   "walls": "Pale gray-tan brick, seen high above the low neighbors on both sides. West: a column of paired windows, one of single windows, farther back a group of four columns. East (1932): four columns of windows and tall painted lists of the furriers in the house, white on the brick."
   },
   "sides": null,
   "shops1974": [],
@@ -1100,14 +1101,34 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00829/0074.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 829 lot 74",
+    "date": "1983-88",
+    "shows": "Behind the corner house: base, shaft and the whole west side wall, in light",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711886f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "711886f-a",
+    "date": "10 July 1932",
+    "shows": "East side wall with painted names, cornice, front at a steep angle; the low houses beside it",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [],
-  "confidence": "C",
-  "openQuestions": [],
-  "verdict": "not compared",
-  "verdictWhy": "Stories and bays cannot be counted.",
-  "grade": null,
+  "confidence": "B",
+  "openQuestions": [
+   "Whether any of the painted names were still readable in 1974.",
+   "Number of bays on the front: about seven or eight, not countable with certainty.",
+   "16 stories by the tax record, not counted."
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The Tenderloin branch draws red-brown brick above a gray stone base (2f5f55341). Real: pale gray-tan shaft and side walls. The base fits.",
+  "grade": 2,
   "visibility": null,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },

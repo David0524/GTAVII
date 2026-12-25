@@ -7,6 +7,8 @@ Looked at on December 25, 2026, in color tax photographs of about 1983-88, on ov
 
 **Most worth changing** (sure, and drawn otherwise; bold in the tables): 571-581 Eighth Avenue (2180) tan brick, not brown; 557 Eighth Avenue / 300 West 38th Street (1443) yellow-tan brick, not red; 523-529 Eighth Avenue (4089) tan-yellow brick, not red; 509-519 Eighth Avenue (634) yellow-tan brick, not dark; 501-507 Eighth Avenue (704) cream-tan brick, not red; 407 Eighth Avenue (979) pale gray painted, not red; 362-366 Eighth Avenue (3401) white painted, not red; 520-526 Seventh Avenue (2110) gray-cream stone, not brown; 474-476 Seventh Avenue (3828) smooth cream-gray stone, not red; 875 Sixth Avenue (5155) tan brick, not red; 103 West 28th Street (584) orange-brown brick, not pale; 114 West 28th Street (288) white painted, not red.
 
+**State, read from the owners' code on December 25, 2026, 19:40 (not from pictures):** done: 2180, 1443, 704, 2110, 3828, 634 (exteriors 5), 584, 288 (exteriors 3), 979 (exteriors 2). Asked, not readable from the code: 4089 (exteriors 5), 3401 and 5155 (exteriors 3).
+
 ## Eighth Avenue, W 42nd down to W 25th
 
 On the way in missions 3, 6, 7, 8, 9, 10, 11. North to south, or east to west in the side streets.

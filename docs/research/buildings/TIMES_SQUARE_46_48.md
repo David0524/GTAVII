@@ -1,5 +1,7 @@
 # Times Square north, W 46th to W 48th: what one sees, summer 1974
 
+**How the signs were lit, and Duffy Square measured: [TIMES_SQUARE_SIGNS_1972_1976.md](TIMES_SQUARE_SIGNS_1972_1976.md).**
+
 For exteriors 8. Fifteen or so fronts, nearly all of them on dated color photographs of 1972 to 1975. Details, sources and open points are in the block files: [999](999.md), [1000](1000.md), [1018](1018.md), [1019](1019.md), [1020](1020.md). Real names are given only so that a picture can be checked; the game uses its own.
 
 ## Standing at W 45th, looking north
@@ -64,7 +66,7 @@ About five low floors as one black wall: close black vertical ribs, dark glass, 
 
 ## Islands, planters, recruiting booth
 
-- **Planters just north of W 45th (August 1973):** pale concrete boxes, longer than wide, sides leaning outward, two or more in a row on a raised island with a rounded nose; the rim reaches a standing woman's waist to chest, about 1 to 1.1 m by eye. Bare brown earth in the first, a dark hedge in the next.
+- **Planters just north of W 45th (August 1973):** pale concrete boxes, longer than wide, sides leaning outward, two or more in a row on a raised island with a rounded nose; about 0.8 m high (corrected 2026-12-25, measured against a standing woman; I had written 1 to 1.1 m). Bare brown earth in the first, a dark hedge in the next.
 - **At Duffy Square:** long low beds with bushes about knee to waist high (1969 to 1973), dark railing.
 - **Recruiting booth:** a white trailer-like box with one dark window on its end, on the island beside the Bond store, W 44th to W 45th, low trees in tubs next to it (VE, "Times Square, 1974" and "1975"). Size by eye about 2.5 m high and 7 to 9 m long.
 - Number and exact length of the beds: not found. A picture from above would be needed.
