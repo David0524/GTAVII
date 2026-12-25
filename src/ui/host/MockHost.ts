@@ -257,7 +257,7 @@ export class MockHost implements UiHost {
         { cls: 'Full-size sedan', colour: 'Maroon', condition: 'Clean', pays: 400 }, { cls: 'Two-door hardtop', colour: 'Harvest gold', condition: 'Any', pays: 320 },
         { cls: 'Box truck', colour: 'White', condition: 'Running', pays: 650 }, { cls: 'Station wagon', colour: 'Avocado', condition: 'Any', pays: 220 },
       ],
-      ads: [{ text: 'KAPLAN HARDWARE · keys cut while u wait · W 37 St', placeId: 'ui.shop.0' }, { text: 'FOR SALE: going laundromat, owner retiring. LO 4-1500', placeId: 'ui.forsale.0' }, { text: 'TONY\'S BARBER · razor cut $3', placeId: 'ui.service.0' }],
+      ads: [{ text: 'KRAUSE HARDWARE · keys cut while u wait · 6 Av & W 31 St', placeId: 'map.krause_hardware' }, { text: 'FOR SALE: going laundromat, owner retiring. LO 4-1500', placeId: 'ui.forsale.0' }, { text: 'TONY\'S BARBER · razor cut $3', placeId: 'ui.service.0' }],
     };
   }
 

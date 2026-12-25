@@ -23,8 +23,8 @@ export interface Place {
   hours?: string;            // "6 AM – 11 PM"
   lead?: string;             // home/safehouse owner (char.*)
   source: 'narrative' | 'chunks' | 'generated';
-  /** true until interiors/narrative supply the real business at this spot (generated stand-in). */
-  placeholder?: boolean;
+  /** the shop, room, business or sign it stands for (narrative's id) */
+  stands?: string;
   /** 'toast' = worth coming back to (a story contact, side-quest giver, seller): one "Added to map" note.
    *  Everything else appears on the map silently (narrative: places.json discovery.notify). */
   notify?: 'toast';

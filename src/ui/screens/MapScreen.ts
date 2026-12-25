@@ -56,7 +56,7 @@ export class MapScreen {
     this.map.player = { x: p.x, z: p.z, yaw: p.heading ?? p.yaw, lead: p.lead };
     const leads = this.host.party();
     for (const pl of this.model.discovery.known()) if (pl.cat === 'home' && pl.lead) this.map.ownerNotes[pl.id] = `${leads.find((l) => l.id === pl.lead)?.short ?? ''}'s place`;
-    this.map.owned = new Set(this.host.businesses().filter((b) => b.owner).map((b) => b.id.replace('biz.', 'ui.forsale.')));
+    { const mine = new Set(this.host.businesses().filter((b) => b.owner).map((b) => b.id)); this.map.owned = new Set(this.model.places.filter((p) => p.stands && mine.has(p.stands)).map((p) => p.id)); }
     this.map.missions = this.host.missionMarkers?.() ?? [];
     // open on the sheet filling the view (the region is a pull-back away), never further out than that
     const fill = (this.map as AerialMap).sheetZoom?.() ?? 0.42;
@@ -143,7 +143,7 @@ export class MapScreen {
         <h3>${esc(p.name)}</h3><div class="addr">${esc(p.address)}${p.hours ? ` · ${esc(p.hours)}` : ''}</div>
         ${p.blurb ? `<div style="margin-top:6px">${esc(p.blurb)}</div>` : ''}
         ${e ? `<div class="found">${VIA[e.via]}${e.via === 'start' || !e.at ? '' : ` · ${gameTime(e.at)}`}.</div>` : ''}
-        ${p.placeholder ? '<div class="ph">Stand-in business: interiors and narrative will name the real one.</div>' : ''}<div class="acts"></div>`;
+        <div class="acts"></div>`;
       wp(p.x, p.z, p.name);
     } else if (s.at) {
       const at = s.at;

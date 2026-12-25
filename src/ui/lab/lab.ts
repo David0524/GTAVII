@@ -46,7 +46,7 @@ async function main() {
   if (disc === 'some' || disc === 'all') {
     // a believable first evening: walk Broadway from 23rd to 31st, plus a few tips
     for (let z = -40; z > -700; z -= 20) { model.discovery.now = 20 * 60 + 40 + (-z / 80) | 0; model.discovery.tick(18 - z * 0.03, z); }
-    for (const id of ['loc.cop_bar', 'loc.penn_hack_stand', 'ui.crime.0', 'ui.job.0', 'loc.kafeneio']) model.discovery.reveal(id, 'tip');
+    for (const id of ['loc.cop_bar', 'loc.penn_hack_stand', 'map.marty_back_room', 'map.ticker_bureau', 'loc.kafeneio']) model.discovery.reveal(id, 'tip');
     for (const p of [...model.discovery.known()].slice(0, Math.floor(model.discovery.counts.known * 0.6))) model.discovery.markSeen([p.id]);
   }
   if (disc === 'all') for (const p of model.discovery.all) model.discovery.reveal(p.id, 'mission', true);
