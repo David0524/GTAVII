@@ -22,7 +22,7 @@ export interface ExtMat {
   /** night: vertex colour is a lit flag → warm emissive × street-lights wave */
   litEmissive?: [number, number, number];
   /** special shading: interior-mapped glass (room depth, extra half width, floor/ceiling heights from the pane bottom), decals, stripes */
-  kind?: 'clockhand' | 'farwall' | 'window' | 'shop' | 'clear' | 'walkgrime' | 'spikes' | 'streak' | 'awning' | 'gate' | 'lettering' | 'rustic' | 'roadgrime' | 'roadpatch' | 'manhole' | 'paint' | 'neon' | 'globe' | 'hoopcard' | 'spill' | 'pavespill' | 'bag' | 'nosing' | 'rail' | 'halo' | 'well' | 'woodpaint' | 'decal' | 'rail' | 'halo';
+  kind?: 'clockhand' | 'farwall' | 'window' | 'shop' | 'clear' | 'walkgrime' | 'spikes' | 'streak' | 'awning' | 'gate' | 'lettering' | 'rustic' | 'roadgrime' | 'roadpatch' | 'manhole' | 'paint' | 'neon' | 'trim' | 'globe' | 'hoopcard' | 'spill' | 'pavespill' | 'bag' | 'nosing' | 'rail' | 'halo' | 'well' | 'woodpaint' | 'decal' | 'rail' | 'halo';
   /** a plain RGBA image (atlas) instead of a KTX2 set: the master, and loadTexture's last fallback */
   png?: string;
   room?: { depth: number; extraHalf: number; floor: number; ceil: number };
@@ -43,7 +43,7 @@ export function extAtlas<T extends { name: string }>(def: ExtMat, load: (base: s
  *  brick 22%, limestone 49%, brownstone 17%, dark stone 22%, enamel and painted piers 10 to 11%, slate 9%, iron 7%. Soot is applied once,
  *  as streaks and patches (nodes.ts weather, the streak decals). Too dark on screen is exposure's or the light's business, not paint's. */
 export const EXT_MATS: Record<MatKey, ExtMat> = {
-  brick: { set: 'textures/exteriors/brick_red_pressed', tile: 1.4, tint: [1.86, 2.49, 2.62], normalScale: 1.2, weather: 1, grain: [0.215, 0.0725], grainAmp: 1, mean: [0.199, 0.0862, 0.0513] },
+  brick: { set: 'textures/exteriors/brick_red_pressed', tile: 1.4, tint: [1.77, 2.5, 2.88], normalScale: 1.2, weather: 1, grain: [0.215, 0.0725], grainAmp: 1, mean: [0.199, 0.0862, 0.0513] },
   brick_soot: { set: 'textures/exteriors/brick_sooty', tile: 1.0, tint: [2.82, 3.85, 3.95], weather: 1, grain: [0.215, 0.0725], grainAmp: 0.85, mean: [0.0957, 0.0558, 0.0443] },
   stone: { set: 'textures/exteriors/stone_trim', tile: 1.2, tint: [1.37, 1.91, 2.33], roughMul: 1.05, normalScale: 0.5 },
   terracotta: { set: 'textures/exteriors/terracotta_unglazed', tile: 0.9, tint: [0.75, 0.62, 0.55], roughness: 0.8 },
@@ -91,7 +91,7 @@ export const EXT_MATS: Record<MatKey, ExtMat> = {
   hoopcard: { set: null, tile: 1, color: [0.03, 0.03, 0.03], roughness: 0.6, kind: 'hoopcard', doubleSide: true }, // park hoop fence as an alpha card (Low, distance)
   winsigns: { set: null, tile: 1, png: 'textures/exteriors/signs/winsigns.png', roughness: 0.9, metalness: 0, kind: 'lettering' }, // hand-lettered cards taped inside shop glass
   storysign: { set: null, tile: 1, png: 'textures/exteriors/signs/story.png', roughness: 0.6, metalness: 0, kind: 'lettering' }, // the story's own signs, whole pictures (storySigns.ts); vertex red over 2: it lights up after dark
-  bronze: { set: null, tile: 1, color: [1, 1, 1], roughness: 0.34, metalness: 0.85 }, // polished bronze or steel at a door: the vertex color is the metal's own
+  bronze: { set: null, tile: 1, color: [1, 1, 1], roughness: 0.34, metalness: 0.85, kind: 'trim' }, // polished bronze or steel at a door: the vertex color is the metal's own; shop fronts' facings by a code in uv.y (shopStyle.ts TRIM)
   roofkit: { set: null, tile: 1, color: [1, 1, 1], roughness: 0.85 }, // rooftop kit: plain vertex colour (one draw a chunk), seen from far
   rail: { set: null, tile: 1, color: [1, 1, 1], roughness: 0.4, metalness: 0.9, kind: 'rail' }, // steel pipe handrail: polished on top by hands
   halo: { set: null, tile: 1, color: [1, 0.74, 0.45], kind: 'halo' }, // additive glow on the tile round a caged bulb
