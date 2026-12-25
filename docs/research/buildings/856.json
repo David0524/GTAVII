@@ -230,9 +230,17 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#708446f-a",
+    "archive": "New York Public Library through OldNYC",
+    "callNumber": "708446f-a",
+    "date": "received March 1968, taken before",
+    "shows": "both fronts, whole, sharp",
+    "rights": "NYPL; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "LPC record: Beaux-Arts, limestone on a steel frame.",
    "The photograph is filed under the old lot 1."

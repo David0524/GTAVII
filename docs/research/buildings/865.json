@@ -707,7 +707,7 @@
   "storeys": "15 (record; about that many seen)",
   "footprint": "as in the game",
   "use": "offices, shops below",
-  "front": "Gray-tan brick loft tower with a regular grid of windows on both faces, a stone base of about three storeys under a ledge, a cornice line high up and a stepped-back top.",
+  "front": "Corner loft tower of brick: a three-storey stone base with wide show windows, a shaft with five double windows a floor on Fifth, a ledge of small arches, then several set-back floors in lighter stone with tall round-arched openings and a steep metal roof with small dormers on top.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -719,9 +719,17 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#708594f-a",
+    "archive": "New York Public Library through OldNYC",
+    "callNumber": "708594f-a",
+    "date": "received March 1968, taken before",
+    "shows": "both fronts, whole, from above",
+    "rights": "NYPL; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -758,9 +766,17 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#708594f-a",
+    "archive": "New York Public Library through OldNYC",
+    "callNumber": "708594f-a",
+    "date": "received March 1968, taken before",
+    "shows": "beside No. 385, whole front",
+    "rights": "NYPL; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "The record has two buildings (BIN 1080793 and 1080792) on this lot; the photograph shows one front with two equal bays.",
    "1980s sign: partly readable, \"CHARLES ...\"."

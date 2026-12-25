@@ -118,7 +118,7 @@
    "storeys": 13,
    "use": "offices, showrooms",
    "front": "Whole front on Fifth, 13 storeys: base of two or three storeys in light stone with tall piers, dark red-brown brick shaft with a close grid of single windows, a band of small balconies near the top and a very deep cornice.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "built": "1906-1907",
    "builtSource": "LPC landmark record (Kimball & Donnell)",
@@ -135,6 +135,14 @@
      "date": "c. 1982-1987",
      "shows": "street front, color",
      "rights": "City of New York; reference only"
+    },
+    {
+     "link": "https://www.oldnyc.org/#708446f-a",
+     "archive": "New York Public Library through OldNYC",
+     "callNumber": "708446f-a",
+     "date": "received March 1968, taken before",
+     "shows": "both fronts, whole, sharp",
+     "rights": "NYPL; reference only"
     }
    ],
    "report": {

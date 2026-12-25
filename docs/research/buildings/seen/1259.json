@@ -32,14 +32,24 @@
    "address": "42 West 44th Street",
    "storeys": "4 (records); ground floor and one very tall floor under a heavy cornice can be seen",
    "use": "bar association house",
-   "front": "Gray-beige limestone classical front: central three tall windows between flat pilasters, a plain end bay with a small panel on each side, then a heavy cornice; a blue shed or awning covers most of the ground floor.",
-   "confidence": "C",
+   "front": "Gray-beige limestone club front: a banded ground floor, a plain second floor of paired windows under a carved band, above it one very tall storey with flat and round Corinthian columns, three tall windows in the middle and blank walls beside, a heavy cornice, and a set-back attic with a carved middle part.",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "name": "Association of the Bar of the City of New York",
    "built": "1895-1896, Cyrus L. W. Eidlitz",
    "builtSource": "landmark building database (LPC)",
    "open": [
     "The game has 7 floors in 30.3 m: the photograph reads as far fewer floors. Check height and floor lines against another picture."
+   ],
+   "extraPhotos": [
+    {
+     "link": "https://www.oldnyc.org/#713187f-a",
+     "archive": "New York Public Library through OldNYC",
+     "callNumber": "713187f-a",
+     "date": "received March 1968, taken before",
+     "shows": "whole front in its row, sharp",
+     "rights": "NYPL; reference only"
+    }
    ]
   },
   "18": {
@@ -299,8 +309,8 @@
    "address": "522 Fifth Avenue, SW corner of W 44th St",
    "storeys": "23 (records); only the lower floors are in view",
    "use": "offices, bank or shop base",
-   "front": "Light stone front: a tall ground-floor opening about two storeys high, a plain white band, then rows of framed windows going up out of the picture. Seen only at the right edge of the photograph of No. 520.",
-   "confidence": "C",
+   "front": "Smooth pale stone block: ten plain floors of square-cut single windows along Fifth Avenue and W 44th under a dark projecting cornice, tall bronze-framed doors and show windows at the street; above it two set-back steps and a slab tower with four windows on the narrow and about seven on the wide side, a plain windowless top with a dark slit under it.",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "name": "Morgan Guaranty Trust Co.",
    "photos1980s": false,
@@ -312,10 +322,18 @@
      "date": "c. 1982-1987",
      "shows": "at the right edge, lower floors only",
      "rights": "City of New York; reference only"
+    },
+    {
+     "link": "https://www.oldnyc.org/#708834f-a",
+     "archive": "New York Public Library through OldNYC",
+     "callNumber": "708834f-a",
+     "date": "received March 1968, taken before",
+     "shows": "whole building from above, sharp",
+     "rights": "NYPL; reference only"
     }
    ],
    "open": [
-    "No photograph of its own: corner, W 44th St side, setbacks and top are not seen."
+    "How the ground floor changed between the 1960s and the 1980s."
    ]
   }
  }

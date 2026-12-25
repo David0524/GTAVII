@@ -521,12 +521,34 @@
     "date": "about 1977 to 1980",
     "shows": "photograph from the Library: Knox Building, and south of it on Fifth Avenue two smaller buildings, the Kress store with its sign, Lord & Taylor",
     "rights": "City report; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#708662f-a",
+    "archive": "New York Public Library through OldNYC",
+    "callNumber": "708662f-a",
+    "date": "August 1979",
+    "shows": "both fronts and the roof from above, sharp",
+    "rights": "NYPL; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#708628f-a",
+    "archive": "New York Public Library through OldNYC",
+    "callNumber": "708628f-a",
+    "date": "August 1979",
+    "shows": "Fifth Avenue side with its neighbors",
+    "rights": "NYPL; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712637f-a",
+    "archive": "New York Public Library through OldNYC",
+    "callNumber": "712637f-a",
+    "date": "August 1979",
+    "shows": "W 40th Street side, lower half",
+    "rights": "NYPL; reference only"
    }
   ],
-  "confidence": "C",
-  "openQuestions": [
-   "The year of the photograph is not printed; the report is of September 1980."
-  ],
+  "confidence": "A",
+  "openQuestions": [],
   "verdict": "mass ok, front not compared",
   "why": null
  },
@@ -626,7 +648,7 @@
    }
   ],
   "use": "department store until 1977",
-  "front": "Art Deco store in smooth medium-light stone: a flat front with six or more narrow unbroken window strips from the third floor to the top between plain piers, softly rounded corner and stepped parapet, no cornice; low street part with a row of small windows, \"KRESS\" in single letters over the entrance, large show windows. The side wall above the neighbors is plain; a taller plain light block stands back behind it.",
+  "front": "Art Deco store in smooth medium-light stone. Fifth Avenue: five pairs of narrow unbroken window strips from the third floor to the roof between slim ribs, wide plain corners, a parapet stepped in small steps with carved ends, no cornice. W 39th Street: the same strips, about ten along the front. A low band under them with a row of small square windows and carved panels between, the store name in small letters above it on Fifth; large show windows at the street. A taller plain block stands back on the roof.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -646,13 +668,29 @@
     "date": "about 1977 to 1980",
     "shows": "photograph from the Library: Knox Building, and south of it on Fifth Avenue two smaller buildings, the Kress store with its sign, Lord & Taylor",
     "rights": "City report; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#708648f-a",
+    "archive": "New York Public Library through OldNYC",
+    "callNumber": "708648f-a",
+    "date": "August 1979",
+    "shows": "both fronts, whole",
+    "rights": "NYPL; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#708628f-a",
+    "archive": "New York Public Library through OldNYC",
+    "callNumber": "708628f-a",
+    "date": "August 1979",
+    "shows": "Fifth Avenue front in its row",
+    "rights": "NYPL; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "A",
   "openQuestions": [
-   "Height estimated in the photograph from the Knox Building beside it (45.1 m), about 10 percent either way.",
-   "Depth of the building not known.",
-   "The W 39th St front is not seen."
+   "Height estimated from the Knox Building beside it (45.1 m), about 10 percent either way.",
+   "Depth along W 39th not measured.",
+   "By August 1979 the store was closed; in 1974 it was open."
   ],
   "verdict": "missing",
   "why": "Where the game has the later glass tower, the big Kress store stood in 1974, still open. It closed in 1977 and was replaced by the tower.",
@@ -665,7 +703,7 @@
   "gameId": [
    4246
   ],
-  "address": "Fifth Avenue between W 39th and W 40th St, next to the Kress store (number probably 446 or 448, not certain)",
+  "address": "448 Fifth Avenue, between the Kress store and No. 450",
   "name": null,
   "built": null,
   "builtSource": null,
@@ -697,7 +735,7 @@
    }
   ],
   "use": "shop, offices",
-  "front": "White smooth front, one group of four narrow windows on each upper floor, thin ledges, a dark bracketed cornice under a balustrade; shop below with a sign.",
+  "front": "White smooth front: five upper floors, each with one group of four narrow windows, thin ledges, a plain dark-bracketed cornice under a stone railing; lettering across the wall above the third floor; a tall shop with a wide plain sign band at the street.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -709,12 +747,21 @@
     "date": "about 1977 to 1980",
     "shows": "photograph from the Library: Knox Building, and south of it on Fifth Avenue two smaller buildings, the Kress store with its sign, Lord & Taylor",
     "rights": "City report; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#708628f-a",
+    "archive": "New York Public Library through OldNYC",
+    "callNumber": "708628f-a",
+    "date": "August 1979",
+    "shows": "whole front, sharp",
+    "rights": "NYPL; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "A",
   "openQuestions": [
-   "Height estimated in the photograph from the Knox Building beside it (45.1 m), about 10 percent either way.",
-   "Depth not known."
+   "Height estimated from the Knox Building beside it, about 10 percent either way.",
+   "Depth not known.",
+   "The number 448 is on the shop sign. The shop of 1974 is not known; a drugstore sign was there in 1979."
   ],
   "verdict": "missing",
   "why": "Part of the ground of the later glass tower. A white 6-storey front stood here.",
@@ -727,7 +774,7 @@
   "gameId": [
    4246
   ],
-  "address": "Fifth Avenue between W 39th and W 40th St, next to the Knox Building",
+  "address": "450 Fifth Avenue (number by position), next to the Knox Building",
   "name": null,
   "built": null,
   "builtSource": null,
@@ -759,7 +806,7 @@
    }
   ],
   "use": "shop, floors above",
-  "front": "Narrow dark metal front, wide window groups on three or four upper floors with ornamented bands between them, bracketed cornice; the shop floors covered with a plain white sheet when photographed.",
+  "front": "Narrow dark metal front: three upper floors of wide window groups of many small panes with ornamented bands between them, a heavy bracketed cornice; the two shop floors below covered with plain white sheets in 1979.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -771,17 +818,87 @@
     "date": "about 1977 to 1980",
     "shows": "photograph from the Library: Knox Building, and south of it on Fifth Avenue two smaller buildings, the Kress store with its sign, Lord & Taylor",
     "rights": "City report; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#708628f-a",
+    "archive": "New York Public Library through OldNYC",
+    "callNumber": "708628f-a",
+    "date": "August 1979",
+    "shows": "whole front, sharp",
+    "rights": "NYPL; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "A",
   "openQuestions": [
-   "Height estimated in the photograph from the Knox Building beside it (45.1 m), about 10 percent either way.",
+   "Height estimated from the Knox Building beside it, about 10 percent either way.",
    "Depth not known.",
-   "The white covering may be later than 1974."
+   "The white sheets may be later than 1974."
   ],
   "verdict": "missing",
   "why": "Part of the ground of the later glass tower. A narrow dark 5-storey front stood here.",
   "heightFrom": "estimate from a photograph, measured against the Knox Building"
+ },
+ {
+  "lot": "1-00841-0049",
+  "lotToday": null,
+  "bin": [],
+  "gameId": [
+   4246
+  ],
+  "address": "4-6 West 40th Street, between the Knox Building and No. 8",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": null,
+  "heightM": 18,
+  "storeys": "4 and two stepped gables",
+  "footprint": [
+   {
+    "areaM2": null,
+    "outline": [
+     [
+      -82.3,
+      -1377
+     ],
+     [
+      -73.3,
+      -1377
+     ],
+     [
+      -73.3,
+      -1352
+     ],
+     [
+      -82.3,
+      -1352
+     ]
+    ],
+    "from": "ASSUMED: about 9 m wide in the photograph, beside No. 8; depth assumed. The map's Knox mass runs 4.5 m into it"
+   }
+  ],
+  "use": "restaurant below, offices above",
+  "front": "Two joined houses of dark brick or painted stucco with stepped Dutch gables, one lower on the left, one higher on the right, each with a small window: wide windows with many panes on three upper floors, a small one between them, carved tufts over the third floor; at the street a pair of small pointed door hoods in the middle, a sandwich shop on the right, a dark restaurant on the left with a sign hanging down the wall.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://www.oldnyc.org/#712637f-a",
+    "archive": "New York Public Library through OldNYC",
+    "callNumber": "712637f-a",
+    "date": "August 1979",
+    "shows": "whole front, sharp, seen from above",
+    "rights": "NYPL; reference only"
+   }
+  ],
+  "confidence": "A",
+  "openQuestions": [
+   "The outline overlaps the map's Knox Building by 4.5 m: one of the two is wrong, not solved.",
+   "Shops of 1979; those of 1974 not known."
+  ],
+  "verdict": "missing",
+  "why": "Two old gabled houses stood here; the game has part of the later glass tower.",
+  "heightFrom": "estimate from a photograph, against the base of No. 8 beside it"
  },
  {
   "lot": "1-00841-0054",
@@ -801,7 +918,7 @@
   "storeys": 23,
   "footprint": "as in the game",
   "use": "offices, shops below",
-  "front": "Narrow tall tower: a dark front with horizontal window bands and a smooth light vertical strip, stepping back at the top, over a base with a light stone frame around tall windows.",
+  "front": "Tall narrow tower of brown brick over a white stone base: a white slab wall at the street with low wide openings (new by 1979), above it two floors joined by two large iron-framed windows with a small pedimented one between them, a tooth ledge, a floor of five windows between carved panels, then the brick shaft with five wide windows a floor and light panels between; steps back at the top.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -813,11 +930,19 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712639f-a",
+    "archive": "New York Public Library through OldNYC",
+    "callNumber": "712639f-a",
+    "date": "August 1979",
+    "shows": "lower six floors, sharp",
+    "rights": "NYPL; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "A",
   "openQuestions": [
-   "The records give an alteration in 1987; the front seen may not be that of 1974."
+   "The white slab wall at the street: a restaurant in 1979, 1974 not known."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -840,7 +965,7 @@
   "storeys": 3,
   "footprint": "as in the game",
   "use": "conference centre",
-  "front": "Plain light limestone front, 4 bays: two upper floors of small windows cut straight into the stone, flat top; tall ground floor with a wide dark entrance, a canopy and a dark name board.",
+  "front": "Plain light limestone front, 3 storeys: two upper floors of four small windows cut straight into the stone, a row of tiny holes under the flat top; the ground floor blank and stained, with one wide opening and a small door.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -852,11 +977,19 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712639f-a",
+    "archive": "New York Public Library through OldNYC",
+    "callNumber": "712639f-a",
+    "date": "August 1979",
+    "shows": "whole front, sharp",
+    "rights": "NYPL; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "A",
   "openQuestions": [
-   "1980s sign: ... CONFERENCE CENTER (first words not legible)."
+   "Empty and to let in 1979; use in 1974 not known."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -879,7 +1012,7 @@
   "storeys": 6,
   "footprint": "not known",
   "use": "lofts, shop below",
-  "front": "Narrow light stone loft front, 3 bays: five upper floors of dark windows between flat piers with sill bands, a stepped and ornamented parapet; dark shop front under a stone band.",
+  "front": "Narrow light stone loft front: five upper floors of one wide three-part window each between flat piers, a small ledge under the top floor, a parapet cut like battlements; dark shop front under a stone band; plain brick side wall seen above No. 12.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -891,9 +1024,17 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712639f-a",
+    "archive": "New York Public Library through OldNYC",
+    "callNumber": "712639f-a",
+    "date": "August 1979",
+    "shows": "whole front, sharp",
+    "rights": "NYPL; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "A",
   "openQuestions": [
    "Not in the records' building list; a 1991 demolition filing gives 6 storeys, 60 ft.",
    "The game building here is one invented block over the later lot 7501."
@@ -910,16 +1051,16 @@
   "gameId": [
    3392
   ],
-  "address": "16-22 West 40th Street (lot 60)",
+  "address": "16 and 18-22 West 40th Street (lot 60)",
   "name": null,
   "built": null,
   "builtSource": null,
   "demolished": null,
   "heightM": null,
-  "storeys": "more than 10 (scaffolded; not countable)",
+  "storeys": "No. 16: 5; the tall house: about 9 and a steep gable",
   "footprint": "not known",
   "use": "offices or lofts, under repair",
-  "front": "A tall masonry building covered in scaffolding and sidewalk sheds, with a dark side wall; beside it on the east a light loft of about 7 storeys with full-width multi-pane windows.",
+  "front": "Two buildings. No. 16, east: a narrow gray loft of five floors, one wide many-paned window a floor, flat top, a shop with an awning. West of it a tall old club house of dark brick with light stone corner blocks and bands: a light stone ground floor with a columned entrance and a flag, a row of tall round arches between columns over a railing at the main floor, four floors of paired windows, and a tall stepped and curled stone gable with a dormer in front of a steep roof. Dark blank side wall to the east.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -931,15 +1072,24 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712639f-a",
+    "archive": "New York Public Library through OldNYC",
+    "callNumber": "712639f-a",
+    "date": "August 1979",
+    "shows": "whole front, sharp, seen from above",
+    "rights": "NYPL; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "A",
   "openQuestions": [
-   "Not in the records' building list, and no storey or height record.",
-   "Whether lot 60 held the scaffolded building, the 7-storey loft, or both is not certain."
+   "Heights not known: the club house is roughly half as high again as No. 14 (18.3 m), a guess from the picture.",
+   "House numbers by position. The scaffolded building of the 1980s photograph is the club house.",
+   "Where the two lots divide is not known."
   ],
   "verdict": "wrong building",
-  "why": "The game has one invented 5-storey tenement of 19 m here. The photograph shows much taller buildings: a loft of about 7 storeys and a tall scaffolded block."
+  "why": "The game has one invented 5-storey tenement of 19 m here. A 5-storey loft and a much taller gabled club house stood here."
  },
  {
   "lot": "1-00841-0066",

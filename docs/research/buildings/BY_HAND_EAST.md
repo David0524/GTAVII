@@ -17,7 +17,6 @@ of New York, the New York Public Library's own site. For a person with a browser
 | 824, lot 1 | 696-712 Sixth Avenue, W 22nd to W 23rd (McCreery store, demolished 1975) | Storeys, height, front; how far the demolition was in summer 1974 |
 | 836, lot 83 | 1330 Broadway | Which corner the white 5-storey building stood on, its outline |
 | 824, lot 44 | 186 Fifth Avenue | Color of the paint in 1974 |
-| 841, lot 49 | Fifth Avenue, W 39th to W 40th (Kress store and two buildings beside the Knox Building) | Outlines, heights, fronts of 1974 |
 | 1278, lot 20 | Biltmore Hotel, Madison Avenue at E 43rd | Street-level picture of the 1970s |
 | 1258, lot 1 | 47-65 West 42nd Street at Sixth Avenue | The front before the glass one of about 1980 |
 | 839, lots about 39 to 54 | Fifth Avenue, west side, W 37th to W 38th (old Franklin Simon store) | Outline, height and storeys of the corner building at W 38th; what stood on the corner of W 37th |

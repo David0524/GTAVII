@@ -831,7 +831,7 @@
   "storeys": 11,
   "footprint": "as in the game",
   "use": "offices, shops below",
-  "front": "Corner loft building: a two-storey rusticated light stone base with striped awnings over arched shop windows, a dark brick shaft with paired windows in the middle of the Fifth Avenue face and single ones at the sides, an ornate top with cornices.",
+  "front": "Corner building of dark brick: a two-storey light stone base, banded, with one big round-arched shop front in the middle of Fifth Avenue; a shaft with framed windows, wide three-part ones in the middle; ledges over the eighth and tenth floors; a steep metal mansard of two floors with large round-headed dormers and a cresting along the edge.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -843,9 +843,17 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#708629f-a",
+    "archive": "New York Public Library through OldNYC",
+    "callNumber": "708629f-a",
+    "date": "received March 1968, taken before",
+    "shows": "both fronts, whole, sharp",
+    "rights": "NYPL; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -880,6 +888,14 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#708629f-a",
+    "archive": "New York Public Library through OldNYC",
+    "callNumber": "708629f-a",
+    "date": "received March 1968, taken before",
+    "shows": "at the right edge, partly",
+    "rights": "NYPL; reference only"
    }
   ],
   "confidence": "C",

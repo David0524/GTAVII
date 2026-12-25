@@ -14,7 +14,7 @@
    "address": "1472-1480 Broadway, NE corner of W 42nd St",
    "built": null,
    "storeys": 12,
-   "confidence": "C",
+   "confidence": "B",
    "outlineFrom": "ASSUMED: Broadway line from today's lot, east and north lines estimated from the neighbors' lots",
    "heightFrom": "storeys x 3.5 m + 1 m: assumed",
    "heightCertain": false,

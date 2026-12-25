@@ -662,7 +662,7 @@
    2372
   ],
   "address": "511 Fifth Avenue, SE corner of E 43rd St",
-  "name": null,
+  "name": "Postal Life Building",
   "built": 1917,
   "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
   "demolished": null,
@@ -670,7 +670,7 @@
   "storeys": 17,
   "footprint": "as in the game",
   "use": "bank, offices",
-  "front": "Light stone: base with four tall round arches on Fifth, small windows and a carved band above, moulded courses at the fourth and sixth storeys, plain shaft of single windows, richer top storeys.",
+  "front": "Stone corner tower of 17 floors, soiled gray: a base with four tall round arches on Fifth, a floor of small paired windows with the building name over it, a row of small round-arched windows, then a banded shaft with four pairs of windows a floor, ledges near the top, a light band, a top floor of small round-arched windows under a cresting with shells. Long side on E 43rd.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -682,9 +682,17 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#708821f-a",
+    "archive": "New York Public Library through OldNYC",
+    "callNumber": "708821f-a",
+    "date": "about 1953 (the glass bank opposite is still a pit); received March 1968",
+    "shows": "both fronts, whole, sharp",
+    "rights": "NYPL; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "The game has 21 storeys, the tax record 17."
   ],
@@ -721,11 +729,20 @@
     "date": "c. 1982-1987",
     "shows": "No. 505 with the next building to its left",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#708821f-a",
+    "archive": "New York Public Library through OldNYC",
+    "callNumber": "708821f-a",
+    "date": "about 1953; received March 1968",
+    "shows": "two fronts south of No. 511",
+    "rights": "NYPL; reference only"
    }
   ],
   "confidence": "C",
   "openQuestions": [
-   "That the building on the left in this photograph is No. 509 follows from its place, not from a caption."
+   "That the building on the left in this photograph is No. 509 follows from its place, not from a caption.",
+   "About 1953 two fronts stood between 511 and 505: next to 511 a loft of about ten floors that is nearly all glass between slim light upright bars, with a restaurant below; south of it the banded front described here. Whether both are on this lot, and whether the glass loft stood in 1974, is not known."
   ],
   "verdict": "mass ok, front not compared",
   "why": null

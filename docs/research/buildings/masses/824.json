@@ -13,5 +13,88 @@
    "why": "The game has invented 4-storey tenements of 15.2 m here. The photograph and the district report show an open parking lot, already there in 1974."
   }
  ],
- "buildings": []
+ "buildings": [
+  {
+   "building": 3862,
+   "new": false,
+   "replaces": [
+    3862
+   ],
+   "lot": "824/1",
+   "name": "James McCreery & Co. store, later lofts",
+   "address": "Sixth Avenue, SE corner of W 23rd St (north half of 696-712 Sixth Avenue)",
+   "built": "about 1894",
+   "storeys": "5 (estimate)",
+   "confidence": "C",
+   "outlineFrom": "the lot is measured (198 ft on the avenue, 184 to 188 ft deep, LP-1609); the line between the two buildings is ASSUMED at the middle",
+   "heightFrom": "estimate from a photograph of 1939, about 20 percent either way",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 20,
+     "ring": [
+      [
+       -313.2,
+       -16.2
+      ],
+      [
+       -256.5,
+       -16.2
+      ],
+      [
+       -256.5,
+       14
+      ],
+      [
+       -313.2,
+       14
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900124,
+   "new": true,
+   "replaces": [
+    3862
+   ],
+   "lot": "824/1",
+   "name": null,
+   "address": "Sixth Avenue, NE corner of W 22nd St (south half of 696-712 Sixth Avenue)",
+   "built": null,
+   "storeys": "2",
+   "confidence": "C",
+   "outlineFrom": "the lot is measured (198 ft on the avenue, 184 to 188 ft deep, LP-1609); the line between the two buildings is ASSUMED at the middle",
+   "heightFrom": "estimate from a photograph of 1939",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 9,
+     "ring": [
+      [
+       -313.2,
+       14
+      ],
+      [
+       -256.5,
+       14
+      ],
+      [
+       -256.5,
+       44.1
+      ],
+      [
+       -313.2,
+       44.1
+      ]
+     ]
+    }
+   ]
+  }
+ ]
 }

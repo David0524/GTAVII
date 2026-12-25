@@ -9,26 +9,13 @@
   7501
  ],
  "seen": {
-  "1": {
-   "address": "696-712 Sixth Avenue, whole front from W 22nd to W 23rd St",
-   "storeys": null,
-   "use": "former department store (James McCreery & Co.), later lofts and small shops",
-   "front": null,
-   "confidence": "D",
-   "verdict": "wrong building",
-   "name": "James McCreery & Co. department store",
-   "built": "about 1894",
-   "builtSource": "LPC Ladies' Mile district report",
-   "photos1980s": false,
+  "1#1": {
    "noRecord": true,
+   "photos1980s": false,
+   "confidence": "C",
+   "verdict": "wrong building",
    "gameIds": [
     3862
-   ],
-   "why": "The game has an invented 1-storey low shop building of 4.7 m here (and part of an invented 4-storey tenement). The district report puts the large McCreery department store building on this whole avenue front until its demolition in 1975.",
-   "open": [
-    "Not in the city records used by lot.ts. LPC Ladies' Mile district report (1989): McCreery department store, built about 1894, demolition filed 1974 (Demo 312-1974), demolished 1975; vacant lot in 1989. Whether it still stood, whole or part down, in the summer of 1974 is not proven.",
-    "No photograph on disk for lot 1: storeys, height and front are unknown. Find a photograph from before 1975 before building it.",
-    "Game building 3863 (lot 11 entry) also runs onto the east edge of this ground."
    ],
    "extraPhotos": [
     {
@@ -38,7 +25,105 @@
      "date": "1989",
      "shows": "history of the vacant lot: demolition filing 312-1974",
      "rights": "City report; reference only"
+    },
+    {
+     "link": "https://www.oldnyc.org/#709387f-b",
+     "archive": "New York Public Library through OldNYC",
+     "callNumber": "709387f-b",
+     "date": "March 24, 1939",
+     "shows": "both buildings from the southwest, partly hidden",
+     "rights": "NYPL; reference only"
     }
+   ],
+   "outlineFrom": "the lot is measured (198 ft on the avenue, 184 to 188 ft deep, LP-1609); the line between the two buildings is ASSUMED at the middle",
+   "address": "Sixth Avenue, SE corner of W 23rd St (north half of 696-712 Sixth Avenue)",
+   "name": "James McCreery & Co. store, later lofts",
+   "built": "about 1894",
+   "builtSource": "Ladies' Mile district report, LP-1609",
+   "storeys": "5 (estimate)",
+   "heightM": 20,
+   "heightFrom": "estimate from a photograph of 1939, about 20 percent either way",
+   "use": "lofts, small shops below",
+   "front": "Large dark old store building, about five floors, with a projecting cornice and rows of windows close together on the avenue; detail not readable. South side wall plain, painted white in 1939, with a few scattered windows and a higher stair or lift block.",
+   "outline": [
+    [
+     -313.2,
+     -16.2
+    ],
+    [
+     -256.5,
+     -16.2
+    ],
+    [
+     -256.5,
+     14
+    ],
+    [
+     -313.2,
+     14
+    ]
+   ],
+   "why": "The game has only a low strip 4.7 m high here. The large old McCreery store stood on the W 23rd Street half until its demolition, filed in 1974.",
+   "open": [
+    "Whether it still stood in summer 1974 is not proven: the demolition was filed in 1974 (no. 312-1974), the report says demolished in 1975, and a newspaper wrote of building on the cleared site on June 13, 1975. No source found for a fire.",
+    "The fronts on Sixth and on W 23rd are not seen clearly: no picture good enough to draw from."
+   ]
+  },
+  "1#2": {
+   "noRecord": true,
+   "photos1980s": false,
+   "confidence": "C",
+   "verdict": "wrong building",
+   "gameIds": [
+    3862
+   ],
+   "extraPhotos": [
+    {
+     "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+     "archive": "NYC Landmarks Preservation Commission, LP-1609",
+     "callNumber": "LP-1609",
+     "date": "1989",
+     "shows": "history of the vacant lot: demolition filing 312-1974",
+     "rights": "City report; reference only"
+    },
+    {
+     "link": "https://www.oldnyc.org/#709387f-b",
+     "archive": "New York Public Library through OldNYC",
+     "callNumber": "709387f-b",
+     "date": "March 24, 1939",
+     "shows": "both buildings from the southwest, partly hidden",
+     "rights": "NYPL; reference only"
+    }
+   ],
+   "outlineFrom": "the lot is measured (198 ft on the avenue, 184 to 188 ft deep, LP-1609); the line between the two buildings is ASSUMED at the middle",
+   "address": "Sixth Avenue, NE corner of W 22nd St (south half of 696-712 Sixth Avenue)",
+   "storeys": "2",
+   "heightM": 9,
+   "heightFrom": "estimate from a photograph of 1939",
+   "use": "shops, lofts above",
+   "front": "Low building of light brown brick, two floors: a row of large single windows on the upper floor, a plain sloping roof edge, shops below; about three windows on W 22nd.",
+   "outline": [
+    [
+     -313.2,
+     14
+    ],
+    [
+     -256.5,
+     14
+    ],
+    [
+     -256.5,
+     44.1
+    ],
+    [
+     -313.2,
+     44.1
+    ]
+   ],
+   "why": "The game has only a low strip 4.7 m high here. By 1939 a two-floor brick building stood on this half; the district report speaks of one store on the whole block front, which does not fit the photograph.",
+   "open": [
+    "Whether it still stood in summer 1974 is not proven: the demolition was filed in 1974 (no. 312-1974), the report says demolished in 1975, and a newspaper wrote of building on the cleared site on June 13, 1975. No source found for a fire.",
+    "Seen in 1939 only. Depth along W 22nd not known."
    ]
   },
   "11": {

@@ -30,7 +30,7 @@
 |---|---|
 | 80s.nyc (1980s tax photographs) | open; one at a time, half a second apart |
 | City open data; landmark reports as PDF (`s-media.nyc.gov/agencies/lpc/lp/<number>.pdf`) | open. Ladies' Mile is 1609 (every building described). The number of Madison Square North is not found yet |
-| New York Public Library street photographs through OldNYC (`oldnyc.py`) | open; about 5,000 for our area, mostly 1900 to 1945: the "before" side of a B |
+| New York Public Library street photographs through OldNYC (`oldnyc.py`) | open; about 3,800 at the corners of our area, mostly 1900 to 1945, but some of 1968, 1979 and 1981 to 1983: search with `--from 1955` |
 | Library of Congress (loc.gov) | open; robots.txt asks for 5 seconds between requests. Little of our area after 1950 so far |
 | 1940s.nyc (1940s tax photographs) | shuts out AI agents, Claude by name: never fetch, under any name. A plain link for a person is fine |
 | Museum of the City of New York (collections.mcny.org) | shuts out AI agents, Claude by name. It holds Edmund Gillon's street photographs of about 1975 to 1979: for a person to look at |

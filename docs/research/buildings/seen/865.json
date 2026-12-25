@@ -198,20 +198,40 @@
    "address": "385 Fifth Avenue, SE corner of E 36th St",
    "storeys": "15 (record; about that many seen)",
    "use": "offices, shops below",
-   "front": "Gray-tan brick loft tower with a regular grid of windows on both faces, a stone base of about three storeys under a ledge, a cornice line high up and a stepped-back top.",
-   "confidence": "C",
-   "verdict": "mass ok, front not compared"
+   "front": "Corner loft tower of brick: a three-storey stone base with wide show windows, a shaft with five double windows a floor on Fifth, a ledge of small arches, then several set-back floors in lighter stone with tall round-arched openings and a steep metal roof with small dormers on top.",
+   "confidence": "B",
+   "verdict": "mass ok, front not compared",
+   "extraPhotos": [
+    {
+     "link": "https://www.oldnyc.org/#708594f-a",
+     "archive": "New York Public Library through OldNYC",
+     "callNumber": "708594f-a",
+     "date": "received March 1968, taken before",
+     "shows": "both fronts, whole, from above",
+     "rights": "NYPL; reference only"
+    }
+   ]
   },
   "73": {
    "address": "381-383 Fifth Avenue",
    "storeys": 6,
    "use": "offices or showrooms, shops below",
    "front": "Cream stone Beaux-Arts front: two tall arches, each holding three floors of bowed dark metal windows, between banded piers; above them a floor of small windows in two groups under a dark cornice; a dark two-storey shop base with signs.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "open": [
     "The record has two buildings (BIN 1080793 and 1080792) on this lot; the photograph shows one front with two equal bays.",
     "1980s sign: partly readable, \"CHARLES ...\"."
+   ],
+   "extraPhotos": [
+    {
+     "link": "https://www.oldnyc.org/#708594f-a",
+     "archive": "New York Public Library through OldNYC",
+     "callNumber": "708594f-a",
+     "date": "received March 1968, taken before",
+     "shows": "beside No. 385, whole front",
+     "rights": "NYPL; reference only"
+    }
    ]
   },
   "7": {

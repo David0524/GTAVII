@@ -24,8 +24,8 @@
    "address": "1472-1480 Broadway, NE corner of W 42nd St",
    "storeys": 12,
    "use": "offices, shops",
-   "front": "Dark red-brown brick with a rounded corner; two light lower storeys of wide windows above the shops, plain brick shaft of single windows in close rows, the two top storeys light and richly framed under a projecting cornice; shops and signs all round.",
-   "confidence": "C",
+   "front": "Dark red-brown brick with a rounded corner of two window bays: shops with signs, a floor of travel agents and offices behind large panes, a dark ledge, one floor of wide windows, then nine floors of brick piers with wide three-part windows and carved metal panels between, a light terracotta floor of columns, a top floor of low arched windows, a balustrade with tall upright posts.",
+   "confidence": "B",
    "verdict": "wrong building",
    "why": "The game has an invented corner. A twelve-storey office building with a rounded corner stood here until 1996, on the most visible corner of Times Square's south end.",
    "name": "Longacre Building (name from memory, not checked)",
@@ -60,6 +60,16 @@
     "Exact outline: not in the city data.",
     "Height: the filing says 12 storeys and 100 ft, which is low for 12 storeys.",
     "Year built: not found."
+   ],
+   "extraPhotos": [
+    {
+     "link": "https://www.oldnyc.org/#717479f-a",
+     "archive": "New York Public Library through OldNYC",
+     "callNumber": "717479f-a",
+     "date": "received March 1968, taken before",
+     "shows": "both fronts, whole, sharp",
+     "rights": "NYPL; reference only"
+    }
    ]
   },
   "57": {

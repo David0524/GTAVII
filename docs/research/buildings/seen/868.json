@@ -216,9 +216,19 @@
    "address": "437 Fifth Avenue, SE corner of E 39th St",
    "storeys": 11,
    "use": "offices, shops below",
-   "front": "Corner loft building: a two-storey rusticated light stone base with striped awnings over arched shop windows, a dark brick shaft with paired windows in the middle of the Fifth Avenue face and single ones at the sides, an ornate top with cornices.",
-   "confidence": "C",
-   "verdict": "mass ok, front not compared"
+   "front": "Corner building of dark brick: a two-storey light stone base, banded, with one big round-arched shop front in the middle of Fifth Avenue; a shaft with framed windows, wide three-part ones in the middle; ledges over the eighth and tenth floors; a steep metal mansard of two floors with large round-headed dormers and a cresting along the edge.",
+   "confidence": "B",
+   "verdict": "mass ok, front not compared",
+   "extraPhotos": [
+    {
+     "link": "https://www.oldnyc.org/#708629f-a",
+     "archive": "New York Public Library through OldNYC",
+     "callNumber": "708629f-a",
+     "date": "received March 1968, taken before",
+     "shows": "both fronts, whole, sharp",
+     "rights": "NYPL; reference only"
+    }
+   ]
   },
   "74": {
    "address": "435 Fifth Avenue",
@@ -226,7 +236,17 @@
    "use": "offices or showrooms, shop below",
    "front": "Narrow white stone front: one wide bay of four stacked bowed windows in dark metal, a dark mansard with an arched dormer on top, a dark red awning over the shop.",
    "confidence": "C",
-   "verdict": "mass ok, front not compared"
+   "verdict": "mass ok, front not compared",
+   "extraPhotos": [
+    {
+     "link": "https://www.oldnyc.org/#708629f-a",
+     "archive": "New York Public Library through OldNYC",
+     "callNumber": "708629f-a",
+     "date": "received March 1968, taken before",
+     "shows": "at the right edge, partly",
+     "rights": "NYPL; reference only"
+    }
+   ]
   },
   "75": {
    "address": "433 Fifth Avenue",

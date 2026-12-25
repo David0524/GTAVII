@@ -19,7 +19,7 @@
   "storeys": 16,
   "footprint": "as in the game",
   "use": "hotel or offices, shop below",
-  "front": "Tall narrow tower of dark brick: about 4-5 windows per floor on the Sixth Avenue face, two-storey stone base with a band above it, long shaft of small windows, small cornice at the top; stepped lower wings behind.",
+  "front": "Tall narrow tower of smooth pale stone or light brick, six single windows a floor on Sixth Avenue: a stone bank base with tall square openings and small carved panels, the bank name in letters above, a floor of windows and a ledge; a plain shaft; a ledge three floors under the roof, a strong toothed cornice under the last floor. At the north a two-storey wing of the same stone with one tall opening. Looks dark in the 1980s photograph only because its street side is in shade; the side in the sun is pale.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -31,9 +31,17 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#709435f-a",
+    "archive": "New York Public Library through OldNYC",
+    "callNumber": "709435f-a",
+    "date": "received March 1968, taken before",
+    "shows": "both fronts, whole, sharp; a two-storey wing at the left",
+    "rights": "NYPL; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "The record covers a tower and a 14 m north part; the 61 m is for the tower only.",
    "Rows in the dark photograph count to about 16-17."

@@ -622,7 +622,7 @@
    3843
   ],
   "address": "453-457 Fifth Avenue, SE corner of E 40th St",
-  "name": null,
+  "name": "Arnold Constable building; upper four floors a library branch",
   "built": 1915,
   "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
   "demolished": null,
@@ -630,7 +630,7 @@
   "storeys": "6 (records today: 7)",
   "footprint": "as in the game",
   "use": "store or offices, shops",
-  "front": "Gray-beige stone block: two-storey base with tall piers, large windows and dark shop fronts under a cornice band; four floors above of windows grouped in threes and fours; a dark projecting cornice. Long side along 40th Street.",
+  "front": "Gray-beige stone block of six floors: a two-storey base with tall piers and large windows under a ledge with the store name, four floors above of windows grouped in twos and threes between flat pilasters, a dark projecting cornice. Long side along E 40th Street.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -642,12 +642,27 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#708666f-a",
+    "archive": "New York Public Library through OldNYC",
+    "callNumber": "708666f-a",
+    "date": "August 1979",
+    "shows": "both fronts, whole",
+    "rights": "NYPL; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#708650f-a",
+    "archive": "New York Public Library through OldNYC",
+    "callNumber": "708650f-a",
+    "date": "August 1979",
+    "shows": "Fifth Avenue side with the neighbor",
+    "rights": "NYPL; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "A",
   "openQuestions": [
-   "A filing of 2017 raised it from 6 to 7 storeys (100 to 135 ft): in 1974 it had 6; the game has 7 floors at 31.1 m, which fits the old height.",
-   "1980s shop sign at the corner, not readable for certain."
+   "1974: store on the lower floors or already empty? In August 1979 they were being rebuilt for the library."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -661,27 +676,72 @@
   "gameId": [
    2433
   ],
-  "address": "445 Fifth Avenue, SE corner of E 40th St",
-  "name": null,
-  "built": null,
-  "builtSource": null,
+  "address": "Fifth Avenue, NE corner of E 39th St (today 445 Fifth Avenue)",
+  "name": "F. W. Woolworth store",
+  "built": "before 1979",
+  "builtSource": "photograph; year not known",
   "demolished": null,
-  "heightM": null,
-  "storeys": "not known",
-  "footprint": "not known",
-  "use": null,
-  "front": null,
+  "heightM": 29,
+  "storeys": "about 6 (one dark band and tall window strips; floors not countable from outside)",
+  "footprint": [
+   {
+    "areaM2": null,
+    "outline": [
+     [
+      23.1,
+      -1342.6
+     ],
+     [
+      23.1,
+      -1337.3
+     ],
+     [
+      26.5,
+      -1337.3
+     ],
+     [
+      26.7,
+      -1317.1
+     ],
+     [
+      -3.4,
+      -1317
+     ],
+     [
+      -6.9,
+      -1320.6
+     ],
+     [
+      -7.1,
+      -1342.5
+     ]
+    ],
+    "from": "the plot of the building of 1986 in the city data, corner cut as in the photograph"
+   }
+  ],
+  "use": "five-and-ten store",
+  "front": "Art Deco corner store with a wide cut-off corner, clad in pale glazed blocks with dark edges: flat ribbed wall with narrow dark window strips running through all upper floors, five on Fifth Avenue, one on the cut corner, about nine on E 39th; a parapet cut into small upright teeth; below the strips a tall smooth dark band all round, where the store name stood; a low row of show windows at the street.",
   "sides": null,
   "shops1974": [],
   "changes": null,
-  "photos": [],
-  "confidence": "E",
+  "photos": [
+   {
+    "link": "https://www.oldnyc.org/#708650f-a",
+    "archive": "New York Public Library through OldNYC",
+    "callNumber": "708650f-a",
+    "date": "August 1979",
+    "shows": "both fronts, whole, sharp",
+    "rights": "NYPL; reference only"
+   }
+  ],
+  "confidence": "A",
   "openQuestions": [
-   "Needs a photograph of the 1970s or the tax photographs of about 1940."
+   "Height is an estimate.",
+   "Exact cut of the corner estimated."
   ],
   "verdict": "wrong building",
-  "why": "What the game has here is invented. The building there today is of 1986; what stood here in 1974 is in none of the records.",
-  "noMass": "nothing is known of 1974"
+  "why": "The game has an invented 4-storey tenement here. A large Woolworth store stood here until about 1980.",
+  "heightFrom": "estimate from a photograph: a little lower than the neighbor of 31.1 m"
  },
  {
   "lot": "1-00869-7502",
