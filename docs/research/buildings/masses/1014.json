@@ -427,6 +427,241 @@
     }
    ],
    "ready": true
+  },
+  {
+   "building": 920144,
+   "new": true,
+   "replaces": [
+    3845,
+    3846
+   ],
+   "lot": "1014/61",
+   "name": null,
+   "address": "678 Eighth Avenue, at West 43rd Street",
+   "built": null,
+   "storeys": "about 11 for the tall part (rough count in a dark photo), over a lower base of about 3",
+   "confidence": "C",
+   "outlineFrom": "the invented building's ground divided between the old houses in the order of their numbers; widths assumed",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 39.5,
+     "ring": [
+      [
+       -867.0,
+       -1626.0
+      ],
+      [
+       -836.6,
+       -1626.0
+      ],
+      [
+       -836.6,
+       -1619.7
+      ],
+      [
+       -867.0,
+       -1619.7
+      ],
+      [
+       -867.0,
+       -1626.0
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920145,
+   "new": true,
+   "replaces": [
+    3845,
+    3846
+   ],
+   "lot": "1014/62",
+   "name": null,
+   "address": "676 Eighth Avenue",
+   "built": null,
+   "storeys": 4,
+   "confidence": "C",
+   "outlineFrom": "the invented building's ground divided between the old houses in the order of their numbers; widths assumed",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 15,
+     "ring": [
+      [
+       -867.0,
+       -1619.7
+      ],
+      [
+       -836.6,
+       -1619.7
+      ],
+      [
+       -836.6,
+       -1613.5
+      ],
+      [
+       -867.0,
+       -1613.5
+      ],
+      [
+       -867.0,
+       -1619.7
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920146,
+   "new": true,
+   "replaces": [
+    3845,
+    3846
+   ],
+   "lot": "1014/63",
+   "name": null,
+   "address": "672 Eighth Avenue",
+   "built": null,
+   "storeys": "about 4 high; windows hidden",
+   "confidence": "C",
+   "outlineFrom": "the invented building's ground divided between the old houses in the order of their numbers; widths assumed",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 15,
+     "ring": [
+      [
+       -867.0,
+       -1613.5
+      ],
+      [
+       -836.6,
+       -1613.5
+      ],
+      [
+       -836.6,
+       -1607.2
+      ],
+      [
+       -867.0,
+       -1607.2
+      ],
+      [
+       -867.0,
+       -1613.5
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920147,
+   "new": true,
+   "replaces": [
+    3845,
+    3846
+   ],
+   "lot": "1014/64",
+   "name": null,
+   "address": "670 Eighth Avenue",
+   "built": null,
+   "storeys": "about 4 high; windowless",
+   "confidence": "C",
+   "outlineFrom": "the invented building's ground divided between the old houses in the order of their numbers; widths assumed",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 15,
+     "ring": [
+      [
+       -867.0,
+       -1607.2
+      ],
+      [
+       -836.6,
+       -1607.2
+      ],
+      [
+       -836.6,
+       -1600.9
+      ],
+      [
+       -867.0,
+       -1600.9
+      ],
+      [
+       -867.0,
+       -1607.2
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920148,
+   "new": true,
+   "replaces": [
+    3845,
+    3846
+   ],
+   "lot": "1014/4",
+   "name": null,
+   "address": "668 Eighth Avenue",
+   "built": "not known",
+   "storeys": "not countable: covered by signs",
+   "confidence": "C",
+   "outlineFrom": "the invented building's ground divided between the old houses in the order of their numbers; widths assumed",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 8,
+     "ring": [
+      [
+       -867.0,
+       -1600.9
+      ],
+      [
+       -836.6,
+       -1600.9
+      ],
+      [
+       -836.6,
+       -1594.7
+      ],
+      [
+       -867.0,
+       -1594.7
+      ],
+      [
+       -867.0,
+       -1600.9
+      ]
+     ]
+    }
+   ],
+   "ready": true
   }
  ],
  "open": [
@@ -439,14 +674,6 @@
    "address": "about 218-228 West 43rd Street",
    "building": [
     208
-   ],
-   "why": "no single outline in the city records for this house; place it by its house number"
-  },
-  {
-   "address": "668 Eighth Avenue",
-   "building": [
-    3845,
-    3847
    ],
    "why": "no single outline in the city records for this house; place it by its house number"
   }

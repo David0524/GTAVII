@@ -295,6 +295,56 @@
    "ready": true
   },
   {
+   "building": 920167,
+   "new": true,
+   "replaces": [
+    61
+   ],
+   "lot": "784/80",
+   "name": null,
+   "address": "490-492 Eighth Avenue",
+   "built": "before 1946, rebuilt about 1975",
+   "storeys": 1,
+   "confidence": "B",
+   "outlineFrom": "ground of the invented building, squared off: assumed",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 4.5,
+     "ring": [
+      [
+       -836.2,
+       -969.0
+      ],
+      [
+       -834.8,
+       -969.0
+      ],
+      [
+       -834.7,
+       -954.5
+      ],
+      [
+       -840.8,
+       -954.5
+      ],
+      [
+       -864.9,
+       -954.5
+      ],
+      [
+       -865.0,
+       -969.0
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
    "building": 920022,
    "new": true,
    "replaces": [
@@ -756,13 +806,6 @@
    "address": "480-484 Eighth Avenue, corner of W 34th",
    "building": [
     4128
-   ],
-   "why": "no single outline in the city records for this house; place it by its house number"
-  },
-  {
-   "address": "490-492 Eighth Avenue",
-   "building": [
-    61
    ],
    "why": "no single outline in the city records for this house; place it by its house number"
   }

@@ -117,6 +117,144 @@
     }
    ],
    "ready": true
+  },
+  {
+   "building": 920163,
+   "new": true,
+   "replaces": [
+    1780
+   ],
+   "lot": "773/44",
+   "name": null,
+   "address": "232 Seventh Avenue (now part of 232 Seventh Avenue)",
+   "built": "before 1980s photo (year unknown)",
+   "storeys": 2,
+   "confidence": "C",
+   "outlineFrom": "the invented building's ground divided between the old houses in the order of their numbers; widths assumed",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 8,
+     "ring": [
+      [
+       -638.1,
+       -79.7
+      ],
+      [
+       -618.1,
+       -79.7
+      ],
+      [
+       -618.1,
+       -73.6
+      ],
+      [
+       -638.1,
+       -73.6
+      ],
+      [
+       -638.1,
+       -79.7
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920164,
+   "new": true,
+   "replaces": [
+    1780
+   ],
+   "lot": "773/45",
+   "name": null,
+   "address": "234 Seventh Avenue (now part of 232 Seventh Avenue)",
+   "built": "before 1980s photo (year unknown)",
+   "storeys": 2,
+   "confidence": "C",
+   "outlineFrom": "the invented building's ground divided between the old houses in the order of their numbers; widths assumed",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 8,
+     "ring": [
+      [
+       -638.1,
+       -85.9
+      ],
+      [
+       -618.1,
+       -85.9
+      ],
+      [
+       -618.1,
+       -79.7
+      ],
+      [
+       -638.1,
+       -79.7
+      ],
+      [
+       -638.1,
+       -85.9
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920165,
+   "new": true,
+   "replaces": [
+    1780
+   ],
+   "lot": "773/46",
+   "name": null,
+   "address": "236 Seventh Avenue (now part of 232 Seventh Avenue)",
+   "built": "before 1980s photo (year unknown)",
+   "storeys": 2,
+   "confidence": "C",
+   "outlineFrom": "the invented building's ground divided between the old houses in the order of their numbers; widths assumed",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 8,
+     "ring": [
+      [
+       -638.1,
+       -92.0
+      ],
+      [
+       -618.1,
+       -92.0
+      ],
+      [
+       -618.1,
+       -85.9
+      ],
+      [
+       -638.1,
+       -85.9
+      ],
+      [
+       -638.1,
+       -92.0
+      ]
+     ]
+    }
+   ],
+   "ready": true
   }
  ],
  "open": [
@@ -124,27 +262,6 @@
    "address": "271 West 23rd Street",
    "building": [
     3865
-   ],
-   "why": "no single outline in the city records for this house; place it by its house number"
-  },
-  {
-   "address": "232 Seventh Avenue (now part of 232 Seventh Avenue)",
-   "building": [
-    1780
-   ],
-   "why": "no single outline in the city records for this house; place it by its house number"
-  },
-  {
-   "address": "234 Seventh Avenue (now part of 232 Seventh Avenue)",
-   "building": [
-    1780
-   ],
-   "why": "no single outline in the city records for this house; place it by its house number"
-  },
-  {
-   "address": "236 Seventh Avenue (now part of 232 Seventh Avenue)",
-   "building": [
-    1780
    ],
    "why": "no single outline in the city records for this house; place it by its house number"
   }

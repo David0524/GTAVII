@@ -3,6 +3,76 @@
  "source": "docs/research/buildings/754.json",
  "buildings": [
   {
+   "building": 920162,
+   "new": true,
+   "replaces": [
+    3204
+   ],
+   "lot": "754/1",
+   "name": null,
+   "address": "352-358 Ninth Avenue, corner of W 30th",
+   "built": "not known",
+   "storeys": 1,
+   "confidence": "C",
+   "outlineFrom": "ground of the invented building, squared off: assumed",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 4.5,
+     "ring": [
+      [
+       -1107.9,
+       -621.0
+      ],
+      [
+       -1107.9,
+       -603.8
+      ],
+      [
+       -1107.5,
+       -603.8
+      ],
+      [
+       -1107.5,
+       -597.7
+      ],
+      [
+       -1107.5,
+       -597.3
+      ],
+      [
+       -1114.9,
+       -597.3
+      ],
+      [
+       -1114.9,
+       -596.8
+      ],
+      [
+       -1122.7,
+       -596.8
+      ],
+      [
+       -1137.7,
+       -596.8
+      ],
+      [
+       -1137.7,
+       -614.0
+      ],
+      [
+       -1137.7,
+       -621.0
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
    "building": 920038,
    "new": true,
    "replaces": [],
@@ -76,13 +146,6 @@
   }
  ],
  "open": [
-  {
-   "address": "352-358 Ninth Avenue, corner of W 30th",
-   "building": [
-    3204
-   ],
-   "why": "no single outline in the city records for this house; place it by its house number"
-  },
   {
    "building": 1615,
    "address": "337 West 30th Street",

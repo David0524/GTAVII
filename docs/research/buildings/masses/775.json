@@ -231,6 +231,100 @@
    ],
    "ready": false,
    "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 301: about 667 of 667 m2"
+  },
+  {
+   "building": 920166,
+   "new": true,
+   "replaces": [
+    2409
+   ],
+   "lot": "775/44",
+   "name": null,
+   "address": "276-278 Seventh Avenue, corner of W 26th (tax address 200 W 26th)",
+   "built": "not known",
+   "storeys": 1,
+   "confidence": "C",
+   "outlineFrom": "ground of the invented building, squared off: assumed",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 4.5,
+     "ring": [
+      [
+       -618.9,
+       -255.0
+      ],
+      [
+       -620.0,
+       -255.0
+      ],
+      [
+       -620.0,
+       -251.5
+      ],
+      [
+       -618.9,
+       -251.5
+      ],
+      [
+       -618.8,
+       -243.5
+      ],
+      [
+       -619.9,
+       -243.5
+      ],
+      [
+       -619.9,
+       -237.0
+      ],
+      [
+       -618.8,
+       -237.0
+      ],
+      [
+       -618.8,
+       -229.2
+      ],
+      [
+       -619.9,
+       -229.2
+      ],
+      [
+       -619.9,
+       -226.0
+      ],
+      [
+       -649.8,
+       -226.0
+      ],
+      [
+       -649.8,
+       -234.0
+      ],
+      [
+       -656.3,
+       -234.0
+      ],
+      [
+       -656.3,
+       -243.0
+      ],
+      [
+       -656.4,
+       -256.4
+      ],
+      [
+       -618.9,
+       -256.4
+      ]
+     ]
+    }
+   ],
+   "ready": true
   }
  ],
  "open": [
@@ -257,13 +351,6 @@
    "address": "West 25th Street near Eighth Avenue, old lot 8 (now part of 261)",
    "building": [
     228
-   ],
-   "why": "no single outline in the city records for this house; place it by its house number"
-  },
-  {
-   "address": "276-278 Seventh Avenue, corner of W 26th (tax address 200 W 26th)",
-   "building": [
-    2409
    ],
    "why": "no single outline in the city records for this house; place it by its house number"
   },

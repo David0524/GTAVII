@@ -46,8 +46,7 @@
      ]
     }
    ],
-   "ready": false,
-   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 1310: about 360 of 1580 m2"
+   "ready": true
   },
   {
    "building": 920002,
@@ -93,8 +92,53 @@
      ]
     }
    ],
-   "ready": false,
-   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 1310: about 360 of 1580 m2"
+   "ready": true
+  },
+  {
+   "building": 920140,
+   "new": true,
+   "replaces": [
+    1310
+   ],
+   "lot": "1012/62",
+   "name": null,
+   "address": "630-634 Eighth Avenue",
+   "built": "not known",
+   "storeys": 4,
+   "confidence": "C",
+   "outlineFrom": "the ground between the two known neighbors",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 15,
+     "ring": [
+      [
+       -866.4,
+       -1437
+      ],
+      [
+       -836,
+       -1437
+      ],
+      [
+       -836,
+       -1425
+      ],
+      [
+       -866.4,
+       -1425
+      ],
+      [
+       -866.4,
+       -1437
+      ]
+     ]
+    }
+   ],
+   "ready": true
   }
  ],
  "open": [
@@ -103,13 +147,6 @@
    "building": [
     1312,
     1313
-   ],
-   "why": "no single outline in the city records for this house; place it by its house number"
-  },
-  {
-   "address": "630-634 Eighth Avenue",
-   "building": [
-    1310
    ],
    "why": "no single outline in the city records for this house; place it by its house number"
   }

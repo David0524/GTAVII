@@ -1,14 +1,99 @@
 {
  "note": "Block 809: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"ready\": false means: do not take the old building out yet. \"open\" lists cases that need a person or another source.",
  "source": "docs/research/buildings/809.json",
- "buildings": [],
- "open": [
+ "buildings": [
   {
-   "address": "439 Seventh Avenue, corner of W 34th",
-   "building": [
+   "building": 920169,
+   "new": true,
+   "replaces": [
     2598
    ],
-   "why": "no single outline in the city records for this house; place it by its house number"
+   "lot": "809/80",
+   "name": null,
+   "address": "433-435 Seventh Avenue, next to the corner house",
+   "built": "not known",
+   "storeys": 6,
+   "confidence": "C",
+   "outlineFrom": "the invented building's ground divided between the old houses in the order of their numbers; widths assumed",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 22,
+     "ring": [
+      [
+       -590.6,
+       -882.5
+      ],
+      [
+       -567.8,
+       -882.5
+      ],
+      [
+       -567.8,
+       -870.5
+      ],
+      [
+       -590.6,
+       -870.5
+      ],
+      [
+       -590.6,
+       -882.5
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920170,
+   "new": true,
+   "replaces": [
+    2598
+   ],
+   "lot": "809/79",
+   "name": null,
+   "address": "439 Seventh Avenue, corner of W 34th",
+   "built": null,
+   "storeys": "about 3, low",
+   "confidence": "C",
+   "outlineFrom": "the invented building's ground divided between the old houses in the order of their numbers; widths assumed",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 11.5,
+     "ring": [
+      [
+       -590.6,
+       -892.7
+      ],
+      [
+       -567.8,
+       -892.7
+      ],
+      [
+       -567.8,
+       -882.5
+      ],
+      [
+       -590.6,
+       -882.5
+      ],
+      [
+       -590.6,
+       -892.7
+      ]
+     ]
+    }
+   ],
+   "ready": true
   }
- ]
+ ],
+ "open": []
 }
