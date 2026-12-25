@@ -120,4 +120,4 @@ for (const [run, list] of Object.entries(TENDERLOIN_ROWS)) {
   AREA_GROUPS[run] = ids;
 }
 /** bays over whose window the board of the shop next door would be seated (tools/exteriors/shopnames.ts): they carry none */
-for (const [id, face, bay] of [['tl_1250', 0, 2], ['tl_grand', 1, 0], ['tl_martingale', 3, 1], ['sb5163_g_25_0', 1, 8], ['tl3452_1', 0, 1], ['sb2525_g_3_0', 1, 0], ['sb2525_g_3_0', 1, 1], ['sb2525_g_3_0', 0, 0], ['sb2525_g_3_0', 0, 1]] as [string, number, number][]) { const f = AREA_BUILDINGS[id]?.faces[face]; if (f) f.named = [...(f.named ?? []), bay]; }
+for (const [id, face, bay] of [['tl_1250', 0, 2], ['tl_grand', 1, 0], ['tl_martingale', 3, 1], ['sb5163_g_25_0', 1, 8], ['tl3452_1', 0, 1], ['sb2525_g_3_0', 1, 0], ['sb2525_g_3_0', 1, 1], ['sb2525_g_3_0', 0, 0], ['sb2525_g_3_0', 0, 1], ['sb2525_g_17_0', 1, 4], ['sb2525_g_17_0', 2, 2]] as [string, number, number][]) { const f = AREA_BUILDINGS[id]?.faces[face]; if (f) f.named = [...(f.named ?? []), bay]; }
