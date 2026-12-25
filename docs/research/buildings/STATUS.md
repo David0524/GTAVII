@@ -104,6 +104,8 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 
 ## Checked by the lead
 
+[THEATERS_1974.md](THEATERS_1974.md) lists what played and what was closed.
+
 Blocks 822 and 823 are in the files of building research 1.
 
 [WEAK.md](WEAK.md) lists the records that rest on a later photo although the city record gives a building or alteration year from 1974 to 1985.
