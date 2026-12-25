@@ -268,7 +268,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
       document.body.classList.toggle('u-menu', hub.open || !!blocking);
       if (touch) { touch.setVisible(root.state === 'play' && !hub.open && !blocking && Modal.current !== cart && Modal.current !== dial && input.activeDevice === 'touch'); touch.update(dt); } // the cart's rows take the thumbs
       elevator.covered = cinema.playing || blocking || hub.open; // a film may start in the cab: its dial is no part of the picture
-      hud.setVisible(root.state === 'play' && !hub.open && !blocking && uiSettings.get('hud'));
+      hud.setVisible(root.state === 'play' && !hub.open && !blocking && !host.camera?.landing && uiSettings.get('hud')); // not before the lens has landed behind the player
       if (hud.visible) hud.update(dt);
     },
     /** something stands between the player and the street: a card, a film, a menu */

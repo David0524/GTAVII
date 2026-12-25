@@ -14,6 +14,8 @@ export class CameraDirector {
   constructor(readonly camera: THREE.PerspectiveCamera) {}
 
   get currentOwner() { return this.owner; }
+  /** on its way back from a scene to the lens of play: the picture is still the film's */
+  get landing() { return this.blend !== null; }
   acquire(owner: string): THREE.PerspectiveCamera { this.owner = owner; this.blend = null; return this.camera; }
   release(blendSeconds = 0.8) {
     if (this.owner === 'gameplay') return;

@@ -168,6 +168,8 @@ export interface CameraHost {
   /** The live gameplay pose (cinematics plan the hand-back from it). */
   gameplayPose(): { position: Vector3; quaternion: Quaternion; fov: number };
   readonly currentOwner: string;
+  /** true while the lens still flies back from a scene: the HUD waits for it */
+  readonly landing?: boolean;
 }
 export interface ActorHost {
   spawn(id: string, cast: string, pose: { x: number; y?: number; z: number; heading: number }): void;

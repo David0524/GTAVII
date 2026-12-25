@@ -255,6 +255,11 @@ export class CinematicPlayer {
     if (this.setDown) return; this.setDown = true;
     for (const [id, c] of Object.entries(this.scene?.cast ?? {})) if (c.after === 'player') { const a = tl.actor(id, tl.duration); if (a) this.host.placePlayer?.({ x: a.x, z: a.z, heading: a.heading }); }
   }
+  /** The strip of street behind the lead that the lens of play looks through first. */
+  private firstLook(tl: Timeline): [V3, V3] | undefined {
+    const lead = Object.entries(this.scene?.cast ?? {}).find(([, c]) => c.after === 'player')?.[0], l = lead ? tl.actor(lead, tl.duration) : null;
+    return l ? [[l.x + Math.sin(l.heading) * 5.4, 0, l.z + Math.cos(l.heading) * 5.4], [l.x - Math.sin(l.heading) * 1.5, 0, l.z - Math.cos(l.heading) * 1.5]] : undefined;
+  }
   private handOffCast(tl: Timeline) {
     const A = this.host.actors; this.leadLands(tl);
     for (const [id, c] of Object.entries(this.scene!.cast ?? {})) {
@@ -532,8 +537,7 @@ export class CinematicPlayer {
         const byMarks = r !== undefined || !!this.scene?.interior;
         const marks = byMarks && this.tl ? this.tl.actorIds.map((id) => this.tl!.actor(id, this.t)).filter((m): m is NonNullable<typeof m> => !!m).map((m) => ({ x: m.x, z: m.z })) : undefined;
         // the last shot lands in the lens of play: the street behind the lead is cleared for it on the same cut (a crowd at the light stood between him and the player's first look)
-        const lead = shot.camera?.toGameplay && si === this.tl!.shots.length - 1 ? Object.entries(this.scene?.cast ?? {}).find(([, c]) => c.after === 'player')?.[0] : undefined, l = lead ? tl.actor(lead, tl.duration) : null;
-        const landing: [V3, V3] | undefined = l ? [[l.x + Math.sin(l.heading) * 5.4, 0, l.z + Math.cos(l.heading) * 5.4], [l.x - Math.sin(l.heading) * 1.5, 0, l.z - Math.cos(l.heading) * 1.5]] : undefined;
+        const landing = shot.camera?.toGameplay && si === this.tl!.shots.length - 1 ? this.firstLook(tl) : undefined;
         this.host.cutsceneSet({ ...(landing ? { landing } : {}), center: { x: a.x, z: a.z }, radius: 12, corridor: [[cam.position.x, cam.position.y, cam.position.z], pose.look], ...(byMarks ? { crowd: 'marks' as const, marks, markRadius: r ?? 3.5 } : {}) });
       }
       cam.up.set(0, 1, 0); cam.lookAt(pose.look[0], pose.look[1], pose.look[2]);
@@ -663,7 +667,10 @@ export class CinematicPlayer {
     if (this.cam) {
       this.cam.clearViewOffset(); this.cam.fov = this.restoreFov; this.cam.updateProjectionMatrix();
       // landed on the gameplay pose already -> hand back with no blend; otherwise a short blend (never a black frame)
-      this.host.camera!.release(!(last.camera?.toGameplay && this.apart) && (skipped || !last.camera?.toGameplay) ? 0.9 : 0);
+      // a scene skipped from afar (the crane over the park) cuts: 0.9 s through a hundred meters of houses is no way back
+      const at = this.cam.position, landing = skipped ? this.firstLook(tl) : undefined, far = !!landing && Math.hypot(at.x - landing[0][0], at.y - 1.7, at.z - landing[0][2]) > 12;
+      if (landing) { this.host.cutsceneSet?.(null); this.host.cutsceneSet?.({ landing, center: { x: landing[1][0], z: landing[1][2] }, radius: 0, corridor: landing }); } // whoever stood there steps aside for a skip too
+      this.host.camera!.release(!far && !(last.camera?.toGameplay && this.apart) && (skipped || !last.camera?.toGameplay) ? 0.9 : 0);
       this.cam = null;
     }
     this.setMono(false); this.faceShot = ''; this.evShot = ''; this.shotEV = 0; this.apartShot = '';

@@ -18,3 +18,10 @@ test('a hand-back blends to the live gameplay lens, not the one at acquire', () 
   d.release(1); d.update(0.5); assert.ok(cam.fov > 30 && cam.fov < 54);
   d.update(0.6); assert.equal(cam.fov, 54);
 });
+
+test('a lens on its way back from a scene is still landing: the HUD waits for it', () => {
+  const d = new CameraDirector(new THREE.PerspectiveCamera(60, 1.6));
+  d.acquire('cine'); assert.equal(d.landing, false); d.release(0.9); assert.equal(d.landing, true);
+  d.update(0.5); assert.equal(d.landing, true); d.update(0.5); assert.equal(d.landing, false);
+  d.acquire('cine'); d.release(0); assert.equal(d.landing, false, 'a cut has landed at once');
+});
