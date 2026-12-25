@@ -27,7 +27,8 @@ export function createStreetDecalMaterial(detail: ReturnType<typeof groundDetail
   const g: any = detail.sample(vec2(p.x, p.z.negate()).div(LAYER_TILE[ASPHALT_TIGHT]), float(ASPHALT_TIGHT)).toVar();
   const metal: any = kind.y, soak: any = smoothstep(0, 0.6, wetU.wet);
   m.colorNode = vec3(vertexColor() as any).mul(t.r.mul(t.r)).mul(mix(float(1), g.r.mul(2), near.mul(stony).mul(0.7))).mul(mix(float(1), mix(float(0.4), float(0.85), metal.mul(2).min(1)), soak));
-  m.opacityNode = t.a;
+  // a repair is a neighbor's shade: from a roof it sinks into the road or the walk; iron stays
+  m.opacityNode = t.a.mul(mix(mix(float(0.3), float(1), smoothstep(0.38, 0.07, px)), float(1), metal.mul(2).min(1)));
   // the picture's frame: u along (cos, sin) in x/z, v a quarter turn on
   const n: any = t.gb.mul(2).sub(1).toVar(), fl: any = g.yz.mul(2).sub(1).mul(near).mul(stony).mul(0.7);
   m.normalNode = transformNormalToView(normalize(vec3(n.x.mul(turn.x).sub(n.y.mul(turn.y)).add(fl.x), 1, n.x.mul(turn.y).add(n.y.mul(turn.x)).sub(fl.y))));

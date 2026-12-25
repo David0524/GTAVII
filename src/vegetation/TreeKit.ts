@@ -21,6 +21,7 @@ import { assembleArray } from '../render/MaterialLibrary';
 import { whereBaked } from './gi';
 import { barkWet, leafShine, soak } from './wet';
 import type { QualityName } from '../render/textureTiers';
+import { frameUniform } from '../render/frameUniform';
 
 /** Shared uniforms: time and wind come from Parks (parkUniforms) when hooked; sun is refreshed by TreeField. */
 /** A/B switches: ?vegquads full-quad leaf cards, ?vegbark=full the pre-15x LOD0 bark tubes */
@@ -30,15 +31,15 @@ function abOpts(o: LodOpts, lod: string): LodOpts {
   return { ...o, ...(q.includes('vegquads') ? { hullK: 0 as const } : {}), ...(lod === 'lod0' && q.includes('vegbark=full') ? LOD0_FULL_BARK : {}) };
 }
 export const vegUniforms = {
-  time: uniform(0), wind: uniform(1),
-  sunDir: uniform(new THREE.Vector3(0.3, 0.8, 0.2)), sunColor: uniform(new THREE.Color(1, 0.95, 0.85)), skyColor: uniform(new THREE.Color(0.6, 0.64, 0.77)),
+  time: frameUniform(0), wind: frameUniform(1),
+  sunDir: frameUniform(new THREE.Vector3(0.3, 0.8, 0.2)), sunColor: frameUniform(new THREE.Color(1, 0.95, 0.85)), skyColor: frameUniform(new THREE.Color(0.6, 0.64, 0.77)),
   /** global foliage multiplier (grade hook; June 1974 summer green) */
-  leafTint: uniform(new THREE.Color(1, 1, 1)),
+  leafTint: frameUniform(new THREE.Color(1, 1, 1)),
   /** tone matches across LODs, measured with tools/vegetation/deltae.py (?lod1tone=r,g,b / ?imptone=r,g,b to tune) */
   // refitted 2026-12-23 on the natural leaf albedo, HDR look (tools/vegetation/foliagelook.ts): each forced over the same street
   // view and matched to LOD0. The old pairs desaturated the neon scans to hide the switch, which left Low (all impostors) grey.
-  lod1Tone: uniform(LEAF_OLD ? new THREE.Vector3(0.81, 0.8, 0) : new THREE.Vector3(0.92, 0.95, 0)), // (saturation, gain): LOD1 has no crown self-shadow
-  impTone: uniform(LEAF_OLD ? new THREE.Vector3(0.54, 1.15, 0) : new THREE.Vector3(1, 0.86, 0)), // (saturation, gain): the bake is flat-lit leaf albedo
+  lod1Tone: frameUniform(LEAF_OLD ? new THREE.Vector3(0.81, 0.8, 0) : new THREE.Vector3(0.92, 0.95, 0)), // (saturation, gain): LOD1 has no crown self-shadow
+  impTone: frameUniform(LEAF_OLD ? new THREE.Vector3(0.54, 1.15, 0) : new THREE.Vector3(1, 0.86, 0)), // (saturation, gain): the bake is flat-lit leaf albedo
 };
 
 if (typeof location !== 'undefined') for (const [k, u] of [['lod1tone', vegUniforms.lod1Tone], ['imptone', vegUniforms.impTone]] as const) {
@@ -129,10 +130,14 @@ const limbShade = (p: THREE.Node, H: THREE.Node, W: THREE.Node, base: THREE.Node
 const ELM_BARK = [0.72, 0.64, 0.5] as const;
 
 /** what differs between species, looked up per tree (SPECIES order = layer in the texture arrays) */
-const V4 = (f: (sp: Species) => [number, number, number, number]) => uniformArray(SPECIES.map((sp) => new THREE.Vector4(...f(sp))), 'vec4');
-const SP_FORM = V4((sp) => [sp.H, sp.crownWidth * sp.H, sp.crownBase * sp.H * 1.2, sp.key === 'plane' ? 0.6 : 1.2]); // height, crown half-width, girth fade, bark relief
-const SP_LEAF = V4((sp) => [...naturalGain(sp.key), sp.key === 'pinoak' ? PINOAK_LOD1_GAIN : 1]); // leaf gain, LOD1 gain
-const SP_BARK = V4((sp) => [...(sp.key === 'elm' ? ELM_BARK : [1, 1, 1] as const), sp.key === 'pinoak' ? PINOAK_LOD1_SAT : 1]); // bark tint, LOD1 saturation
+// one buffer for all of it: three sends every uniform array again with every draw
+const SP_ALL = /*@__PURE__*/ uniformArray(([
+  (sp) => [sp.H, sp.crownWidth * sp.H, sp.crownBase * sp.H * 1.2, sp.key === 'plane' ? 0.6 : 1.2], // height, crown half-width, girth fade, bark relief
+  (sp) => [...naturalGain(sp.key), sp.key === 'pinoak' ? PINOAK_LOD1_GAIN : 1], // leaf gain, LOD1 gain
+  (sp) => [...(sp.key === 'elm' ? ELM_BARK : [1, 1, 1] as const), sp.key === 'pinoak' ? PINOAK_LOD1_SAT : 1], // bark tint, LOD1 saturation
+] as ((sp: Species) => [number, number, number, number])[]).flatMap((f) => SPECIES.map((sp) => new THREE.Vector4(...f(sp)))), 'vec4');
+const spRow = (k: number) => ({ element: (i: ReturnType<typeof int>) => SP_ALL.element(i.add(k * SPECIES.length)) });
+const SP_FORM = spRow(0), SP_LEAF = spRow(1), SP_BARK = spRow(2);
 
 export class TreeKit {
   variants: { kind: number; seed: number; nodes: SkeletonNode[] | null }[] = [];
@@ -282,7 +287,7 @@ export class TreeKit {
     // from ~12 m the mips melt a sprig's leaves into one blob with one outline: a crown of half-metre paper leaves (oversight
     // 2026-12-24). Leaf-sized cells of the card are opened or closed and shaded apart again while they are a few pixels across
     const speck = leafSpeck(uv().mul(LEAVES * 2), ph);
-    leaf.opacityNode = tx.a.mul(float(1).add(mip.mul(0.2))).add(speck.x.mul(1.35)).mul(edge);
+    leaf.opacityNode = tx.a.mul(float(1).add(mip.mul(0.2))).add(speck.x.mul(1.35).mul(smoothstep(0.1, 0.45, tx.a))).mul(edge); // (only at a leaf's own rim: beside it the scan is black, and opened cells there were black specks)
     // crown-depth occlusion: leaves deep inside the crown (near the trunk axis, low in the crown) are darker
     const cx = float(0), cy = uH.mul(0.62);
     const rel = vec2(length(vec2(p.x.sub(cx), p.z)).div(uW), p.y.sub(cy).div(uH.mul(0.4)));
@@ -304,10 +309,10 @@ export class TreeKit {
     const Fv = faceN.mul(sign(dot(faceN, toEye)));
     const thru = max(dot(Fv, Lv).negate(), 0);
     const lobe = pow(max(dot(V, L), 0), 3.0);
-    const back = TRANS_OLD ? lobe.mul(0.55).add(0.06) : thru.mul(0.85).add(lobe.mul(0.42)).add(0.03); // a leaf lets through nearly as much green as it reflects
+    const back = TRANS_OLD ? lobe.mul(0.55).add(0.06) : thru.mul(0.66).add(lobe.mul(0.26)).add(0.03); // a leaf lets through nearly as much green as it reflects
     // transmitted light is yellower than reflected: a leaf passes little blue (chlorophyll and carotenoids absorb it twice)
     // a leaf passes about half as much red as green (0.78 on this albedo): more, and a low red sun turned June crowns yellow (2026-12-23)
-    const glow = albedo.mul(LEAF_OLD ? vec3(1) : vec3(0.78, 1.15, 0.42)).mul(U.sunColor).mul(back).mul(outer.mul(outer)).mul(0.9);
+    const glow = albedo.mul(LEAF_OLD ? vec3(1) : vec3(0.8, 1.06, 0.46)).mul(U.sunColor).mul(back).mul(outer.mul(outer)).mul(0.9);
     // and sky light through the crown: leaf masses overhead whose bent normals face down went black
     leaf.emissiveNode = TRANS_OLD ? glow : glow.add(albedo.mul(vec3(1.05, 1.12, 0.6)).mul(U.skyColor).mul(whereBaked(SKY_THRU, SKY_THRU * 0.4))).add(leafShine(faceN).mul(outer));
     leaf.positionNode = Fn(() => { passOn(); return positionLocal.add(toInstance(windOffset(true))); })();

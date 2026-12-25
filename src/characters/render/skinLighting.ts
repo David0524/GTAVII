@@ -14,12 +14,13 @@ import * as THREE from 'three/webgpu';
 import {
   cameraWorldMatrix,
   BRDF_GGX, BRDF_Lambert, F_Schlick, float, vec3, mix, normalView, normalViewGeometry, normalWorldGeometry, positionWorld,
-  positionViewDirection, diffuseContribution, smoothstep, roughness, specularColor, specularColorBlended, specularF90, fwidth, length, mrt, vec4, uniform, output,
+  positionViewDirection, diffuseContribution, smoothstep, roughness, specularColor, specularColorBlended, specularF90, fwidth, length, mrt, vec4, output,
 } from 'three/tsl';
+import { frameUniform } from '../../render/frameUniform';
 
 /** 1 while the screen-space SSS pass (skinSSS.ts) runs: the analytic wrap then only covers what the blur can't
  *  (sub-pixel scattering on distant faces), so the two don't scatter twice */
-export const skinPost = uniform(0);
+export const skinPost = frameUniform(0);
 /** ?noskinlight: the stock model on skin (A/B for the skin terms) */
 /** red channel's share of the geometric normal (0.7 before 2026-12-03: the low-poly lip crease glowed red; the SSS pass softens red properly) */
 const SKIN_NR = 0.1;
@@ -43,7 +44,7 @@ const ROOM_LIGHT = typeof location !== 'undefined' && location.search.includes('
 
 /** ?nosheen: without it; window.__sheen sets it live for a pair of pictures from one page */
 const SHEEN_K = !(typeof location !== 'undefined' && location.search.includes('nosheen'));
-export const sheenU: N = uniform(1); if (typeof window !== 'undefined') Object.defineProperty(window, '__sheen', { configurable: true, get: () => sheenU.value, set: (x: number) => { sheenU.value = x; } });
+export const sheenU: N = frameUniform(1); if (typeof window !== 'undefined') Object.defineProperty(window, '__sheen', { configurable: true, get: () => sheenU.value, set: (x: number) => { sheenU.value = x; } });
 class SkinLightingModel extends (THREE as any).PhysicalLightingModel {
   // the sky fill's sheen on skin: with no environment map (night streets, the close-up set) skin gets no indirect specular
   // at all, so deep skin, whose form reads through its sheen, went to black while the clothing next to it stayed lit
@@ -65,7 +66,7 @@ class SkinLightingModel extends (THREE as any).PhysicalLightingModel {
     if (SHEEN_K && m.skinWeightNode) {
       const v: N = normalView.dot(positionViewDirection).clamp(0, 1), up = (d: N) => d.y.mul(0.5).add(0.5).mul(0.7).add(0.3), rw: N = (positionViewDirection as N).negate().reflect(normalView).transformDirection(cameraWorldMatrix), nw: N = (normalView as N).transformDirection(cameraWorldMatrix);
       const open: N = ((m.specularIntensityNode ?? float(0.62)) as N).mul(1.6).clamp(0, 1), f: N = (float(1).sub(v).pow(4) as N).mul(0.1).add(0.032);
-      reflectedLight.indirectSpecular.addAssign(vec3(irradiance).mul(1 / Math.PI).mul(up(rw).div(up(nw))).mul(f).mul(open).mul(m.skinWeightNode).mul(sheenU).mul(smoothstep(0.15, 0.6, eyeLight)));
+      reflectedLight.indirectSpecular.addAssign(vec3(irradiance).mul(1 / Math.PI).mul(up(rw).div(up(nw))).mul(f).mul(open).mul(mix(float(1.9), float(0.45), smoothstep(0.34, 0.6, roughness))) /* oily forehead, nose and lids, matte cheeks */.mul(m.skinWeightNode).mul(sheenU).mul(smoothstep(0.15, 0.6, eyeLight)));
     }
     if (!NIGHT_RIM || !m.skinWeightNode) return;
     const sw: N = m.skinWeightNode;
@@ -130,18 +131,18 @@ class SkinLightingModel extends (THREE as any).PhysicalLightingModel {
 
 /** The scene's sky-fill level (0..~1), set per frame by rocketbox.updateEyeLight: 1 by day and under the studio set,
  *  ~0.07 at night. The eye fill and the skin's night sheen scale with it. */
-export const eyeLight = uniform(1);
+export const eyeLight = frameUniform(1);
 /** ?nightrim0: no sky-fill sheen on skin (A/B) */
 const NIGHT_RIM = !(typeof location !== 'undefined' && location.search.includes('nightrim0'));
 /** The catch-light's window (view space), set per frame by updateCatchLight: its centre direction, its half-extent across and up
  *  (radians, about; wider than tall), and a strength scale (a tight sun window is brighter than a broad sky one). */
-export const catchDir = uniform(new THREE.Vector3(-0.16, 0.11, 0.98).normalize());
-export const catchSize = uniform(new THREE.Vector2(0.07, 0.045));
-export const catchGain = uniform(1);
+export const catchDir = frameUniform(new THREE.Vector3(-0.16, 0.11, 0.98).normalize());
+export const catchSize = frameUniform(new THREE.Vector2(0.07, 0.045));
+export const catchGain = frameUniform(1);
 /** the dominant directional light, view space, unclamped, and its colour x intensity (hair highlights: build/mhHair.ts);
  *  a default key up and to the left when the scene has none */
-export const keyDirView = uniform(new THREE.Vector3(-0.35, 0.75, 0.55).normalize());
-export const keyColour = uniform(new THREE.Color(1, 0.97, 0.92));
+export const keyDirView = frameUniform(new THREE.Vector3(-0.35, 0.75, 0.55).normalize());
+export const keyColour = frameUniform(new THREE.Color(1, 0.97, 0.92));
 const sunsOf = new WeakMap<THREE.Object3D, THREE.DirectionalLight[]>();
 let catchFrame = -1;
 const _l = new THREE.Vector3(), _u = new THREE.Vector3(), _t = new THREE.Vector3();
@@ -168,12 +169,13 @@ export function updateCatchLight(scene: THREE.Object3D, camera: THREE.Camera, fr
     sunW = 0.6 * Math.min(1, Math.max(0, (_l.z + 0.1) / 0.5)) * Math.min(1, bi / (bi + eyeLight.value * 1.2 + 1e-3)); // (at most 0.6: a full pull put the glint off the visible cornea on half the faces)
     _t.lerp(_l, sunW).normalize();
   }
-  const x = Math.min(0.3, Math.max(-0.3, _t.x)), y = Math.min(0.06, Math.max(-0.04, _t.y)); // (0.15 put a high sun under the upper lid)
+  const x = Math.min(0.3, Math.max(-0.3, _t.x)), y = Math.min(0.06 - 0.022 * (1 - sunW), Math.max(-0.04, _t.y)); // (0.15 put a high sun under the upper lid)
   if (OLD_CATCH) return;
   catchDir.value.set(x, y, Math.sqrt(Math.max(0.5, 1 - x * x - y * y))).normalize();
   // a broad sky window, soft and dimmer per area; a sun window smaller and a little brighter
-  catchSize.value.set(0.09 - 0.03 * sunW, 0.056 - 0.018 * sunW);
-  catchGain.value = 0.85 + 0.35 * sunW;
+  // (without the sun the whole sky above the street lies in the eye: it was a dot under the lid, and the eyes looked dead in open shade)
+  catchSize.value.set(0.115 - 0.055 * sunW, 0.072 - 0.034 * sunW);
+  catchGain.value = 0.85 + 0.35 * sunW + 0.75 * (1 - sunW) * Math.min(1, eyeLight.value);
 }
 const OLD_CATCH = typeof location !== 'undefined' && location.search.includes('oldcatch');
 /** catch-light strength over the irradiance (?eyecatch=k; 0 = off) */

@@ -12,7 +12,7 @@ import type { ChunkMeshes, MeshArrays } from './meshBuilder';
 export type Rect = [number, number, number, number];
 /** an outline of any shape (x, z, x, z …) whose whole shell goes, walls and roofs, up to height h */
 export interface CutPoly { ring: number[]; h: number }
-export interface HeroCut { id: string; rects: Rect[]; detailRects: Rect[]; polys?: CutPoly[] }
+export interface HeroCut { id: string; rects: Rect[]; detailRects: Rect[]; polys?: CutPoly[]; /** a landmark with its own version for any distance (ExteriorHeroes): the plain far shell goes too */ distant?: boolean }
 /** the shell triangles a cut removed, for physics only */
 export interface CutShell { position: Float32Array; index: Uint32Array }
 
@@ -86,6 +86,7 @@ export function applyHeroCuts(mesh: ChunkMeshes, cuts: HeroCut[], ox: number, oz
   const c = cutPolys(mesh.buildings, mine.flatMap((q) => (q.polys ?? []).map((p) => ({ h: p.h, ring: p.ring.map((v, i) => v - (i % 2 ? oz : ox)) }))));
   const b = cutMesh(c.m, rects); b.removed.push(...c.removed);
   mesh.buildings = b.m;
+  const far = mine.filter((c) => c.distant).flatMap((c) => c.rects.map(local)); if (far.length) mesh.buildingsLod1 = cutMesh(mesh.buildingsLod1, far).m;
   const outlines = mine.flatMap((q) => (q.polys ?? []).map((p) => p.ring.map((v, i) => v - (i % 2 ? oz : ox))));
   mesh.props = cutNear(cutMesh(mesh.props, detailRects).m, outlines, 1.2); // (shell awnings stand 1.4 m out: a faces-only cut left them hanging on the new front)
   mesh.plugs = cutMesh(mesh.plugs, rects).m; // plugUnits keep their vertex starts: vertices are untouched

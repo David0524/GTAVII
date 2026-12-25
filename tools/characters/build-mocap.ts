@@ -10,7 +10,7 @@ import { JOINTS, JOINT_INDEX as JI, NUM_JOINTS } from '../../src/characters/rig.
 import { readContainer, formatReady, writeContainer, type BlobFilter } from '../../src/characters/format.ts';
 import { parseBvh } from './lib/bvh.ts';
 import { perform, type Choreo } from './lib/choreo.ts';
-import { KEYED } from './moves-keyed.ts'; import { REACT } from './moves-react.ts'; import { WONDERS } from './moves-wonders.ts';
+import { KEYED } from './moves-keyed.ts'; import { REACT } from './moves-react.ts'; import { CLASPED, HABITS, WONDERS } from './moves-wonders.ts';
 import { glbTake } from './lib/glbTake.ts';
 import { Retargeter, MAP_100STYLE, MAP_ACCAD, MAP_BIPED, BODY_JOINTS, type Take, type Calib } from './lib/retarget.ts';
 
@@ -219,8 +219,19 @@ const TALK: Record<string, string> = {
   talk_m_neutral_1: 'm-gestic-talk-neutral-01', talk_m_neutral_2: 'm-gestic-talk-neutral-02', talk_m_neutral_3: 'm-gestic-talk-neutral-03', talk_m_warm_1: 'm-gestic-talk-relaxed-01', talk_m_warm_2: 'm-gestic-talk-relaxed-02', talk_m_wry_1: 'm-gestic-talk-cool', talk_m_happy_1: 'm-gestic-talk-excited-01', talk_m_nervous_1: 'm-gestic-talk-nervous-01', talk_m_angry_1: 'm-idle-angry-02', listen_m_1: 'm-gestic-listen-neutral-01', listen_m_2: 'm-gestic-listen-relaxed-01',
   talk_f_neutral_1: 'f-gestic-talk-neutral-01', talk_f_neutral_2: 'f-gestic-talk-neutral-02', talk_f_neutral_3: 'f-gestic-talk-neutral-03', talk_f_warm_1: 'f-gestic-talk-relaxed-01', talk_f_warm_2: 'f-gestic-talk-relaxed-02', talk_f_wry_1: 'f-gestic-talk-self-assured-01', talk_f_happy_1: 'f-gestic-talk-excited-01', talk_f_nervous_1: 'f-gestic-talk-nervous-01', talk_f_angry_1: 'f-gestic-talk-angry-01', listen_f_1: 'f-gestic-listen-neutral-01', listen_f_2: 'f-gestic-listen-neutral-02',
 };
+/** hands that rest somewhere stay there */
+const HELD = /pockets|behind|folded|hips|clasped/;
 function standing(name: string, file: string, loop = false): Out {
   const fps = 15, RB = new Retargeter(rest, MAP_BIPED), whole = fs.readFileSync(path.join(BOX, `${file}.glb`)), b = loop ? glbTake(whole, fps, 1.5, 16.5) : glbTake(whole, fps), base = loop ? glbTake(whole, fps, 0, 0.2) : b, T = RB.take(b, RB.calibrateAt(base, 0)), n = loop ? T.frames - fps : T.frames;
+  return stood(name, `Rocketbox ${file}`, T, n, fps, loop, name.startsWith('stand_') ? 0.12 : 0.15);
+}
+/** a 100STYLE performer standing (their ID takes, half a minute each), `from` to `to` seconds of it */
+function idling(name: string, style: string, from = 0, to = 1e9): Out {
+  const t = R.take(read(style, 'ID'), cal), fps = 15, pick = <V,>(v: V[]) => v.filter((_, i) => i % Math.round(FPS / fps) === 0 && i / FPS >= from && i / FPS < to), T = { ...t, world: pick(t.world), pelvis: pick(t.pelvis), ankle: { l: pick(t.ankle.l), r: pick(t.ankle.r) } }; T.frames = T.world.length;
+  return stood(name, `100STYLE ${style} ID`, T, T.frames, fps, false, 0.3);
+}
+/** a standing take as a clip: to the front, on the spot, carried as people stand */
+function stood(name: string, src: string, T: Take, n: number, fps: number, loop: boolean, keep: number): Out {
   // turned to the front and set on the spot by the first frame
   const a = T.ankle.l[0], c = T.ankle.r[0], face = new THREE.Vector3(0, 0, 1).applyQuaternion(T.world[0][JI.pelvis]), dir = Math.atan2(face.x, face.z), un = new THREE.Quaternion().setFromAxisAngle(YAX, -dir), mx = (a.x + c.x) / 2, mz = (a.z + c.z) / 2, z0 = R.rest[JI.foot_l].z;
   const at = (p: THREE.Vector3) => { const x = p.x - mx, z = p.z - mz; return new THREE.Vector3(x * Math.cos(dir) - z * Math.sin(dir), p.y, x * Math.sin(dir) + z * Math.cos(dir) + z0); };
@@ -231,7 +242,7 @@ function standing(name: string, file: string, loop = false): Out {
   if (loop) for (let i = 0; i < fps; i++) { const k = ease((i + 1) / (fps + 1)); W[i] = W[n + i].map((q, j) => q.clone().slerp(W[i][j], k)); pel[i].lerpVectors(pel[n + i], pel[i].clone(), k); for (const s of ['l', 'r'] as const) ank[s][i].lerpVectors(ank[s][n + i], ank[s][i].clone(), k); }
   if (loop) { W.length = n; pel.length = n; }
   // carried as people stand: upright over the hips, the face level, arms hanging; hips 3 cm ahead of the ankles (docs/refs/movement-technique.md)
-  carry(W, { lean: 0, pelvis: 0, neck: 0, gaze: 0, keep: name.startsWith('stand_') ? 0.12 : 0.15, hang: 1 });
+  carry(W, { lean: 0, pelvis: 0, neck: 0, gaze: 0, keep, hang: 1, ...(HELD.test(name) ? { held: true } : {}) });
   { let hip = 0; const o = R.off[JI.thigh_l].clone().add(R.off[JI.thigh_r]).multiplyScalar(0.5); for (let f = 0; f < pel.length; f++) hip += (pel[f].z + o.clone().applyQuaternion(W[f][JI.pelvis]).z) / pel.length; for (const p of pel) p.z += z0 + 0.03 - hip; }
   // the stance squared: ankles side by side, both feet turned out alike (which foot leads, and how far, the game gives each person)
   for (const s of ['l', 'r'] as const) {
@@ -242,7 +253,7 @@ function standing(name: string, file: string, loop = false): Out {
   // (the first step's and the walks' pelvis is stored from the root, not from the rest place fore and aft)
   for (let f = 0; f < n; f++) pq[f * 3 + 2] = Math.round((pel[f].z - R.rest[JI.pelvis].z) * 1e4);
   console.log(name.padEnd(16), `${((n - 1) / fps).toFixed(1)}s standing, reach ${(short * 100).toFixed(1)} cm, ankles ${((ank.l[0].x - ank.r[0].x) * 100).toFixed(0)} cm apart, left ${((ank.l[0].z - ank.r[0].z) * 100).toFixed(0)} cm ahead, feet turned out ${(['l', 'r'] as const).map((s) => { const v = R.off[JI[`ball_${s}`]].clone().applyQuaternion(W[0][JI[`foot_${s}`]]); return ((Math.atan2(v.x, v.z) * 57.3) * (s === 'l' ? 1 : -1)).toFixed(0); }).join(' and ')}`);
-  return { info: { name, src: `Rocketbox ${file}`, duration: (loop ? n : n - 1) / fps, frames: n, fps, loop, speed: 0, travel: [0, 0, 0], contacts: { l: [[0, 1]], r: [[0, 1]] }, natural: true }, rot, pel: pq };
+  return { info: { name, src, duration: (loop ? n : n - 1) / fps, frames: n, fps, loop, speed: 0, travel: [0, 0, 0], contacts: { l: [[0, 1]], r: [[0, 1]] }, natural: true }, rot, pel: pq };
 }
 /** Movements keyed as places (moves-keyed.ts), solved on our body from the calm stance. */
 function keyed(c: Choreo): Out {
@@ -343,23 +354,28 @@ function finish(spec: Spec, L: Loop): Out {
 }
 
 /** --talk: puts the talking and listening takes into the ambient pack, and stores the pack's older clips in 12-bit steps like the walks */
+const nid = read('Neutral', 'ID'), cal: Calib = R.calibrate(nid, 0, nid.frames);
+/** How a man stands when he stands for a while: filmed for 15 to 19 seconds each (100STYLE), the hands somewhere. And small things a listener does (Rocketbox). */
+const REST: [string, string][] = [['rest_plain', 'Neutral'], ['rest_pockets', 'HandsInPockets'], ['rest_behind', 'ArmsBehindBack'], ['rest_folded', 'ArmsFolded']], NODS: Record<string, string> = { nod_1: 'm-gestic-listen-accept-01', nod_2: 'm-gestic-listen-accept-02', nod_3: 'm-gestic-listen-accept-03', nod_4: 'm-gestic-listen-accept-05', think_1: 'm-gestic-thoughtful-01' };
 if (args.includes('--talk')) {
   const file = path.join(OUT, 'anims_ambient.bin'), raw = fs.readFileSync(file), old = readContainer(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length) as ArrayBuffer), blobs: Record<string, ArrayBufferView> = {}, filters: Record<string, BlobFilter> = {}, infos: Record<string, unknown>[] = [];
   const put = (info: Record<string, unknown>, rot: Int16Array, pel: ArrayBufferView, st: number) => { const i = infos.length; infos.push(info); blobs[`rot_${i}`] = rot; filters[`rot_${i}`] = { kind: 'delta', stride: st * 4, seg: rot.length }; blobs[`pel_${i}`] = pel; if (pel instanceof Int16Array) filters[`pel_${i}`] = { kind: 'delta', stride: 3, seg: pel.length }; };
-  (old.meta.clips as { name: string }[]).forEach((c, i) => { if (!/^(talk|listen)_/.test(c.name)) put(c as never, (old.blobs.get(`rot_${i}`) as Int16Array).map((v) => Math.max(-32767, Math.min(32767, Math.round(v / 8) * 8))), old.blobs.get(`pel_${i}`)!, NUM_JOINTS); });
+  (old.meta.clips as { name: string }[]).forEach((c, i) => { if (!/^(talk|listen|rest|nod|think)_/.test(c.name)) put(c as never, (old.blobs.get(`rot_${i}`) as Int16Array).map((v) => Math.max(-32767, Math.min(32767, Math.round(v / 8) * 8))), old.blobs.get(`pel_${i}`)!, NUM_JOINTS); });
   for (const [n, f] of Object.entries(TALK)) { const c = standing(n, f, true); put({ ...c.info, body: true }, c.rot, c.pel, BODY_JOINTS.length); }
+  for (const c of [...REST.map(([n, st]) => idling(n, st)), keyed(CLASPED), ...Object.entries(NODS).map(([n, f]) => standing(n, f))]) put({ ...c.info, body: true, ...(HELD.test(c.info.name as string) ? { arms: 'held' } : {}) }, c.rot, c.pel, BODY_JOINTS.length);
   const bin = writeContainer({ ...old.meta, packed: true, clips: infos, bodyJoints: BODY_JOINTS.map((j) => JOINTS[j].name), source: 'Microsoft Rocketbox (MIT), retargeted' }, blobs, filters), zlib = await import('node:zlib');
   console.log(`ambient: ${infos.length} clips, ${bin.length} bytes, brotli ${zlib.brotliCompressSync(bin).length} (before ${raw.length}, ${zlib.brotliCompressSync(raw).length})`); if (!args.includes('--dry')) fs.writeFileSync(file, bin); process.exit(0);
 }
-const nid = read('Neutral', 'ID'), cal: Calib = R.calibrate(nid, 0, nid.frames), clips: Out[] = [], bvh = (f: string, from = 0, to = Infinity) => { const t = fs.readFileSync(path.join(ACCAD, `${f}.bvh`), 'utf8'), step = Math.max(1, Math.round(1 / FPS / parseBvh(t, 0, 1).dt)); return parseBvh(t, from, to, step); },
+const clips: Out[] = [], bvh = (f: string, from = 0, to = Infinity) => { const t = fs.readFileSync(path.join(ACCAD, `${f}.bvh`), 'utf8'), step = Math.max(1, Math.round(1 / FPS / parseBvh(t, 0, 1).dt)); return parseBvh(t, from, to, step); },
   loop = (s: Spec) => { if (!s.accad) return strides(s, R.take(read(s.style, s.take ?? 'FW'), cal)); const RA = new Retargeter(rest, MAP_ACCAD); return strides(s, RA.take(bvh(s.accad, s.from, s.to), RA.calibrateAt(bvh(s.stand!), 5))); };
 for (const s of SPECS) if ((!s.accad || ACCAD) && (!only || only.split(',').includes(s.name))) { const L = loop(s); if (s.upper) wear(L, loop({ ...s, style: s.upper })); const arc = s.carry ? carry(L.W, s.carry) : 0; if (s.carry && !s.carry.held) L.note += `, arms ${arc.toFixed(0)} deg`; clips.push(finish(s, L)); }
 if (ACCAD) for (const [n, f] of [['start_a', 'Male1_B1_StandToWalk'], ['start_b', 'Female1_B01_StandToWalk']]) clips.push(firstStep(n, f));
 // (three people: a fit man, a heavier one who pushes up on his arms, a woman; start and end picked on the hips' height and the trunk's line)
 if (ACCAD) clips.push(rise('rise_prone_a', 'Male1', 'A1_Stand', ['A10_LieToCrouch', 2.5, 4.8], ['A7_Crouch', 3.8, 4.9]), rise('rise_prone_b', 'Male2', 'A1_Stand', ['A10_LieToCrouch', 0.95, 2.95], ['A7_Crouch', 2.75, 1.2]), rise('rise_prone_c', 'Female1', 'A01_Stand', ['A10_LieToCrouch', 0.9, 2.6], ['A07_Crouch', 3.0, 2.0]));
-if (BOX) { for (const [n, f] of Object.entries(STAND)) clips.push(standing(`stand_${n}`, f)); for (const c of [...KEYED, ...REACT, ...WONDERS]) clips.push(keyed(c)); }
+if (args.includes('--probe')) { clips.length = 0; for (const x of arg('probe', '').split(',')) { const [st, a, b] = x.split(':'); clips.push(idling(`probe_${st.replace(/([A-Z])/g, (c) => c.toLowerCase())}`, st, +(a ?? 0), +(b ?? 1e9))); } } // (to look at takes: --probe Heavyset,HandsInPockets:3:20 --to file.bin)
+else if (BOX) { for (const [n, f] of Object.entries(STAND)) clips.push(standing(`stand_${n}`, f)); for (const c of [...KEYED, ...REACT, ...WONDERS, ...HABITS]) clips.push(keyed(c)); }
 const blobs: Record<string, ArrayBufferView> = {}, filters: Record<string, BlobFilter> = {};
 clips.forEach((c, i) => { blobs[`rot_${i}`] = c.rot; filters[`rot_${i}`] = { kind: 'delta', stride: BODY_JOINTS.length * 4, seg: c.rot.length }; blobs[`pel_${i}`] = c.pel; filters[`pel_${i}`] = { kind: 'delta', stride: 3, seg: c.pel.length }; });
 const bin = writeContainer({ version: 2, source: '100STYLE (Mason, Starke, Komura 2022), CC BY 4.0; ACCAD Open Motion Project (The Ohio State University), CC BY 3.0; Microsoft Rocketbox, MIT; retargeted, looped and cleaned', numJoints: NUM_JOINTS, joints: BODY_JOINTS.map((j) => JOINTS[j].name), restPelvisHeight: R.rest[JI.pelvis].y, legLength: +(R.off[JI.calf_l].length() + R.off[JI.foot_l].length()).toFixed(5), clips: clips.map((c) => c.info) }, blobs, filters);
 const zlib = await import('node:zlib'); console.log(`${clips.length} clips, ${bin.length} bytes, gzip ${zlib.gzipSync(bin, { level: 9 }).length}, brotli ${zlib.brotliCompressSync(bin).length}`);
-if (!args.includes('--dry')) { fs.writeFileSync(path.join(OUT, 'moves.bin'), bin); console.log('wrote moves.bin'); }
+if (!args.includes('--dry')) { fs.writeFileSync(arg('to', path.join(OUT, 'moves.bin')), bin); console.log('written'); }

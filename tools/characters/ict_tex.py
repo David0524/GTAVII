@@ -177,7 +177,7 @@ if SK_: # the upper lip darker (it faces down), the colour uneven along both, th
 lipC *= (1 - 0.10 * np.clip(np.sin(2 * np.pi * (u - 0.5) / 0.0026 + 3 * vnoise(p * 600)), 0, 1) * (0.4 + 0.6 * vnoise(p * 300)))[:, None]
 # blood under the skin: cheeks, nose, chin, ears, round the eyes; broken up, uneven from side to side; less seen on deep skin
 fl = float(job.get('flush', 0.35)); sideK = 1 + 0.25 * (fbm(p * np.array([1, 0, 0]) + rng_seed, 6, 1) - 0.5)
-bloodM = np.clip(0.9 * np.maximum(blob(u, v, 0.31, 0.6, 0.09, 0.075), blob(u, v, 0.69, 0.6, 0.09, 0.075)) + 0.95 * blob(u, v, 0.5, 0.59, 0.05, 0.045) + 0.45 * blob(u, v, 0.5, 0.3, 0.07, 0.04) + (1.0 if SK_ else 0.55) * ss(0.15, 0.06, np.minimum(u, 1 - u)) * ss(0.42, 0.5, v) * ss(0.73, 0.65, v) + (0.5 * noseM if SK_ else 0) + 0.3 * eyeM, 0, 1.4)
+bloodM = np.clip(0.9 * np.maximum(blob(u, v, 0.31, 0.6, 0.09, 0.075), blob(u, v, 0.69, 0.6, 0.09, 0.075)) + 0.62 * blob(u, v, 0.5, 0.6, 0.062, 0.062) + 0.45 * blob(u, v, 0.5, 0.3, 0.07, 0.04) + (1.0 if SK_ else 0.55) * ss(0.15, 0.06, np.minimum(u, 1 - u)) * ss(0.42, 0.5, v) * ss(0.73, 0.65, v) + (0.5 * noseM if SK_ else 0) + 0.3 * eyeM, 0, 1.4)
 bloodM *= (0.55 + 0.9 * fbm(p + 5.5, 90, 3)) * sideK * (isF)
 if SK_: # never one even patch: islands a few millimetres wide, fine broken vessels, one cheek more than the other
     bloodM *= np.clip(.58 + .8 * ss(.25, .8, fbm(p + 61, 210, 4)), 0, 1.4) * (1 + .35 * np.clip(1 - np.abs(vnoise(p * np.array([700, 520, 700]) + 90) - .5) * 14, 0, 1)) * (1 + .3 * np.sign(u - .5) * np.sin(rng_seed))
@@ -216,7 +216,7 @@ if old > .05:
     L_ += .35 * np.clip(np.sin(X_ / .0042 * 2 * np.pi * .5 + 3 * wob) * 3 - 2, 0, 1) * ss(-.056, -.06, Y_) * ss(-.0695, -.066, Y_) * ss(.02, .012, m_) * brk(120, 3)
     crep = np.clip(1 - np.abs(vnoise(p * np.array([420, 900, 420]) + 7) - .5) * 9, 0, 1) * (G(lat_, .02) * G(Y_ + .018, .012) + .6 * ss(-.05, -.07, Y_) * ss(.02, .045, m_)); L_ += .25 * crep
     oldL = np.clip(L_ * front, 0, 1.2) * isF * (1 - lipM) * (1 - hairM) * min(old, 1.3) ** .8
-    col *= 1 - np.clip(oldL, 0, 1)[:, None] * np.array([.2, .27, .27])
+    col *= 1 - np.clip(oldL, 0, 1)[:, None] * np.array([.23, .26, .27])
     spots = ss(.8, .87, vnoise(p * 210 + 31)) * ss(.45, .7, vnoise(p * 40 + 2)) * max(0, old - .7) * isF * (1 - lipM); col *= 1 - (spots * (.4 + .6 * fair))[:, None] * np.array([.3, .4, .46])
 if SK_:
     # deep skin: redness shows less, light and dark marks as much
@@ -326,7 +326,12 @@ setc(r == LASH, lin('#0e0b0a'), 0.1)
 k = np.nonzero(r == TEETH)[0]
 if len(k):
     t = np.abs(p[k, 1] - job['mouthY'])
-    col[k] = lin('#d6c9ae')[None] * (1 - 0.35 * ss(0.006, 0.011, t))[:, None] * (1 + 0.06 * (fbm(p[k], 600, 2) - 0.5))[:, None]
+    # one set per person: ivory, yellower with the years, no tooth quite the next one's colour, yellower toward the gum, a thin grey edge (they
+    # were one even white)
+    yr = min(1.2, float(job.get('old') or 0)); so_ = rng_seed * .37; vt = (vnoise(p[k] * 135 + so_) - .5) * 2; ye = (vnoise(p[k] * 120 + so_ + 30) - .5) * 2      # (areas the size of a tooth)
+    ivory = lin('#c9bc9f') * (1 - np.array([.10, .20, .38]) * yr * .8)
+    col[k] = ivory[None] * (1 + .11 * vt)[:, None] * (1 - np.array([0, .04, .12])[None] * np.clip(.5 + .8 * ye, 0, 2)[:, None]) * (1 - np.array([.30, .36, .48])[None] * ss(.0045, .0105, t)[:, None]) * (1 - np.array([.10, .07, .02])[None] * ss(.0016, .0004, t)[:, None])
+    col[k] *= (1 + .10 * (fbm(p[k], 500, 2) - .5))[:, None]
 # eyes: sclera, limbus, iris fibres, pupil (the ICT shell's UV is polar about the cornea pole)
 k = np.nonzero(r == EYE)[0]
 if len(k):
@@ -337,18 +342,18 @@ if len(k):
     scl *= (1 - red[:, None] * (1 - np.array([0.96, 0.84, 0.8])[None]))
     vein = vnoise(np.stack([ang * 9, rr * 40, np.zeros_like(rr)], 1))
     scl *= 1 - (0.12 * red * ss(0.62, 0.8, vein))[:, None] * np.array([0, 1, 1])[None]
-    ic_ = lin(job['iris']); il_ = float(ic_ @ np.array([.3, .6, .1])); ic_ = ic_ * max(1.0, 0.026 / max(il_, 1e-4)) # (the darkest brown still parts from the pupil)
+    ic_ = lin(job['iris']); il_ = float(ic_ @ np.array([.3, .6, .1])); ic_ = ic_ * max(1.0, 0.042 / max(il_, 1e-4)) # (the darkest brown still parts from the pupil)
     iris = ic_[None] * np.ones((len(k), 1))
     fib = vnoise(np.stack([ang * 38, rr * 18, np.zeros_like(rr)], 1)) - 0.5
     fib2 = vnoise(np.stack([ang * 90, rr * 6 + 3, np.zeros_like(rr)], 1)) - 0.5
     iris *= (1 + 0.55 * fib + 0.3 * fib2)[:, None]
     iris *= (1 + 0.45 * np.exp(-((rr - 0.052) / 0.011) ** 2))[:, None]  # lighter collarette
-    iris *= (1 - 0.65 * ss(0.108, 0.132, rr))[:, None]  # limbal ring
+    iris *= (1 - 0.65 * ss(0.102, 0.125, rr))[:, None]  # limbal ring
     if SK_:   # the fibres: light spokes over a darker ground, a paler ring half way out, no two sectors alike
         f3 = vnoise(np.stack([ang * 24 + 3 * vnoise(np.stack([rr * 60, ang * 3, np.zeros_like(rr)], 1)), rr * 9, np.full_like(rr, 4.0)], 1)); iris *= (.72 + .75 * ss(.35, .8, f3) * ss(.03, .06, rr) + .35 * np.exp(-((rr - .085) / .02) ** 2))[:, None] * np.array([1.0, .97, .92])[None]
     pupil = 1 - ss(0.028, 0.034, rr)
     iris = iris * (1 - pupil[:, None]) + np.array([0.006, 0.005, 0.005])[None] * pupil[:, None]
-    wI = 1 - ss(0.129, 0.138, rr)
+    wI = 1 - ss(0.1225, 0.131, rr)  # (the iris 11.7 mm across: it filled half the opening)
     col[k] = scl * (1 - wI[:, None]) + iris * wI[:, None]
     # lid contact shadow (what ICT's occlusion film does): darken the eye under the upper lid
     # margin (~3 mm) and, less, above the lower one; lid heights by x from the lid contour
@@ -420,9 +425,9 @@ rough += 0.06 * (fbm(p + 9.1, 120, 2) - 0.5) * skinMask
 if SK_: rough += (.10 * (fbm(p + 77, 60, 2) - .5) - .035 * ridge + .03 * low_ + .02 * eyeM) * (1 - lipM) * isF     # (oil lies in patches, and on the high planes)
 if SK_: rough -= np.clip(0.085 * SK_['gloss'], -.12, .14) * (1 - lipM) * isF
 rough = np.where(hairM > 0.5, 0.6, rough) - 0.12 * scarM
-rough = rough * (1 - rimM) + .26 * rimM   # (under 0.12 the material takes a texel for eyeball)
+rough = rough * (1 - rimM) + .15 * rimM   # (under 0.12 the material takes a texel for eyeball)
 rough[r == EYE] = 0.06
-rough[r == TEETH] = 0.22; rough[r == GUMS] = 0.28; rough[r == MOUTH] = 0.35; rough[r == SOCKET] = 0.25
+rough[r == TEETH] = 0.3; rough[r == GUMS] = 0.28; rough[r == MOUTH] = 0.35; rough[r == SOCKET] = 0.25
 cav = np.ones(N)
 if SK_ and os.path.exists(job['cavity']):   # measured (tools/faces/cavity.py)
     cm_ = np.asarray(Image.open(job['cavity']).convert('L')).astype(np.float64) / 255; cu_ = np.clip(u * 1024 - .5, 0, 1022.99); cv_ = np.clip((1 - v) * 1024 - .5, 0, 1022.99); ax_, ay_ = cu_.astype(int), cv_.astype(int); bx_, by_ = cu_ - ax_, cv_ - ay_

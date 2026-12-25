@@ -8,17 +8,20 @@
  * ?vegwet=0..1 holds a wetness (with rain, for boards).
  */
 import * as THREE from 'three/webgpu';
-import { uniform, float, vec3, mix, smoothstep, mx_noise_float, positionWorld, dot, pow, max, positionView, normalize, abs, attribute, sin, fract, positionLocal, cameraPosition, uv, varying, cameraViewMatrix, vec4 } from 'three/tsl';
+import { Fn, If, float, vec3, mix, smoothstep, mx_noise_float, positionWorld, dot, pow, max, positionView, normalize, abs, attribute, sin, fract, positionLocal, cameraPosition, uv, varying, cameraViewMatrix, vec4 } from 'three/tsl';
+import { frameUniform } from '../render/frameUniform';
 import { worldClock } from '../world/Clock';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import { vegUniforms } from './TreeKit';
 import type { QualityName } from '../render/textureTiers';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-export const vegWet = { wet: uniform(0), rain: uniform(0) };
+export const vegWet = { wet: frameUniform(0), rain: frameUniform(0) };
 let source: (() => { wet: number; rain: number }) | null = null;
 export const setWetSource = (fn: typeof source) => { source = fn; };
-type Floor = (m: any, o: { drink: number; gloss: number; mirror?: number }) => unknown;
+/** `film` 0..1: where the shiny film lies thin (soil, block tops); `pool` 0..1: standing water, a true mirror (nodes, both optional) */
+export interface FloorWet { drink: number; gloss: number; mirror?: number; film?: any; pool?: any }
+type Floor = (m: any, o: FloorWet) => unknown;
 let floor: Floor | null = null;
 export const setWetFloor = (fn: Floor | null) => { floor = fn; };
 const held = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('vegwet') : null;
@@ -40,16 +43,25 @@ export const barkWet = (): any => k().mul(smoothstep(-0.5, 0.3, mx_noise_float(v
 /** a film of water mirrors the sky (Lambert has no shine of its own): add to emissive. n: the blade's own face, view space.
  *  dry: the share a dry leaf's own waxy skin keeps (planes and elms are glossy above). Water's Fresnel (2% face on), and only where the mirrored ray goes up: seen from below, a leaf mirrors other leaves */
 export const leafShine = (n: any, dry = 0): any => {
-  const v = normalize(positionView), up = cameraViewMatrix.mul(vec4(0, 1, 0, 0)).xyz, f = pow(float(1).sub(abs(dot(n, v))), 5).mul(0.5).add(0.02);
+  // (max: a face-on normal can come out a hair over 1 long, and a negative base is not a number: black specks in the crowns)
+  const v = normalize(positionView), up = cameraViewMatrix.mul(vec4(0, 1, 0, 0)).xyz, f = pow(float(1).sub(abs(dot(n, v))).max(0), 5).mul(0.5).add(0.02);
   const r = v.sub(n.mul(dot(n, v).mul(2)));
   return (vegUniforms.skyColor as any).mul(f.mul(smoothstep(0.1, 0.8, dot(r, up))).mul(dry ? k().max(dry) : k()).mul(0.32));
 };
+/** Standing water where the ground lies low, 0..1. `relief`: a function (run only while wet) giving the ground's height, about -0.5..0.5
+ *  with most of it within 0.2 of 0; the waterline climbs with the wetness and falls slowly after the rain, so the deepest hollows dry last */
+export const pools = (relief: () => any): any => Fn(() => {
+  const w: any = float(0).toVar();
+  If((vegWet.wet as any).greaterThan(0.25), () => { w.assign(smoothstep(-0.012, 0.022, float(-0.42).add((vegWet.wet as any).mul(0.23)).sub(relief()))); });
+  return w;
+})();
 /** paving and turf underfoot. Call before a fill that is built from colorNode */
-export function wetGround(m: any, o: { drink: number; gloss: number; mirror?: number }) {
+export function wetGround(m: any, o: FloorWet) {
   if (floor) { floor(m, o); return; }
   const patchy = k().mul(mx_noise_float(vec3(positionWorld.x.mul(0.9), 2.2, positionWorld.z.mul(0.9))).mul(0.25).add(0.9)).min(1);
   m.colorNode = vec3(m.colorNode.rgb ?? m.colorNode).mul(mix(float(1), float(o.drink), patchy));
   if (o.gloss && m.roughnessNode) m.roughnessNode = max(float(m.roughnessNode).sub(patchy.mul(o.gloss)), 0.12);
+  if (o.pool && m.roughnessNode) m.roughnessNode = mix(m.roughnessNode, float(0.06), o.pool);
 }
 
 /** Drops falling off the crowns: in rain, and for as long after as the leaves are soaked. One draw, only while wet. */
