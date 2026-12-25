@@ -134,6 +134,14 @@ export function roomSpots(d: Pick<CastStageDeps, 'ground' | 'clear'>, c: V3, doo
   return out;
 }
 
+/** by the window of a shop, in staging's words */
+export const AT_WINDOW = /\bat the window\b/i;
+/** on the guests' side of a bar: a slot's yaw looks over it. Its stools are taken for as wide as they are */
+export function beforeBar(d: Pick<CastStageDeps, 'ground' | 'clear'>, keep: V3 & { yaw: number }, slots: { x: number; y: number; z: number }[], n: number): V3[] {
+  const fx = Math.sin(keep.yaw), fz = Math.cos(keep.yaw), out = (m: number) => ({ x: keep.x + fx * m, y: keep.y, z: keep.z + fz * m });
+  return roomSpots(d, out(2.4), null, slots, n * 4, true, [0, 0.6, 1.1, 1.6, 2.2, 2.8]).filter((q) => (q.x - keep.x) * fx + (q.z - keep.z) * fz > 1.6).slice(0, n);
+}
+
 /** One man holding up a room: open floor 3 to 6 m from the player and in his sight, as near the desk (or counter, or till) as there is; behind a
  *  pillar or in a corner a little nearer to him, before he gets none (then he stood in the Corwin's counter, and no blow reached him). */
 export function holdUpSpot(d: Pick<CastStageDeps, 'ground' | 'clear'>, /** the camera can show somebody there: a place that is not half behind a pillar comes first */ seen: ((q: V3) => boolean) | null, pl: V3, door: V3 | null, slots: StageSlot[]): V3 | null {
@@ -193,7 +201,12 @@ export function createCastStage(d0: CastStageDeps) {
       const own = slots.filter((q) => !/^(resident_stoop|sunbather|sleeper|vehicle_)/.test(q.role)).sort((a, b) => a.y - b.y), street = d.streetDoors(s.room)[0], mid = own[own.length >> 1], up = !mate && street && mid && Math.abs(mid.y - street.y) > 2.5 ? mid : null;
       const door = mate && street && Math.abs(mate.y - street.y) > 2.5 ? undefined : up ? undefined : street, seated = mate ?? up; if (!seated && !door && !here) return false;
       const c = seated ?? door ?? pl, from = door ?? pl, spots = halfCircle(c, from, rest.length, seated ? 1.4 : 2.6).map((q) => (d.ground(q.x, q.z, c.y + 1.2) === null ? c : q));
-      const open = seated || door ? roomSpots(d, c, door ?? null, slots, rest.length, !!seated) : [];
+      // 'at the window': by the street, not between the lead and the one she came to (M11: Lonnie hid Tina at her own table)
+      if (door && mate) for (const a of rest.filter((x) => AT_WINDOW.test(x.person.spot ?? ''))) { const q = roomSpots(d, door, door, slots, 12, false).filter((w) => Math.hypot(w.x - mate.x, w.z - mate.z) > 3)[0]; if (q) { a.at = { ...q, yaw: 0 }; rest.splice(rest.indexOf(a), 1); } }
+      if (!rest.length) return true;
+      // whoever comes to somebody behind a bar stands before it (M8: Brannock among Rita's bottles)
+      const keep = slots.find((q) => /^(bartender|counterman)/.test(q.role) && mate && Math.hypot(q.x - mate.x, q.z - mate.z) < 0.3), before = keep && beforeBar(d, keep, slots, rest.length);
+      const open = before?.length ? before : seated || door ? roomSpots(d, c, door ?? null, slots, rest.length, !!seated) : [];
       rest.forEach((a, i) => { a.at = { ...(open[i] ?? spots[i]), y: c.y, yaw: 0 }; });
       if (!seated && !door) openSpots(pl, rest.length, (q) => d.clear(pl, q)).forEach((q, i) => { rest[i].at = { ...q, yaw: 0 }; }); // a corridor, an upstairs room: not in a wall
       return true;
@@ -311,9 +324,9 @@ export function createCastStage(d0: CastStageDeps) {
     /** those who stand or sit within `r` m of a point, on its floor (Teddy stepped up on Bernard's chair, and on him, for a whole talk: M21) */
     standing(p: V3, r: number): { x: number; z: number }[] { const out: { x: number; z: number }[] = []; for (const a of actors) if (a.ch && !a.at?.car && !a.cast?.down) { const q = a.ch.object.position; if (Math.abs(q.y - p.y) < 1.5 && Math.hypot(q.x - p.x, q.z - p.z) < r) out.push({ x: q.x, z: q.z }); } return out; },
     /** The seat of that name in the room he is in, for the lead, if he stands near enough to sit down on it (4 m, his floor). The nearest free one, when several have the name. Null: none. */
-    leadSeat(room: string, role: string): (V3 & { yaw: number; seat: number }) | null {
+    leadSeat(room: string, role: string, free: (q: V3) => boolean = () => true): (V3 & { yaw: number; seat: number }) | null {
       if (!d.inside(room)) return null; const pl = d.player(), far = (s: { x: number; z: number }) => Math.hypot(s.x - pl.x, s.z - pl.z), had = (s: V3) => [...actors].some((a) => a.at && !a.ending && Math.abs(a.at.y - s.y) < 1 && Math.hypot(a.at.x - s.x, a.at.z - s.z) < 0.5);
-      const q = d.slots(room).filter((s) => s.role === role && s.pose === 'sit' && s.seat !== undefined && Math.abs(s.y - pl.y) < 1 && far(s) < 4 && !had(s)).sort((u, v) => far(u) - far(v))[0]; return q ? { x: q.x, y: q.y, z: q.z, yaw: q.yaw, seat: q.seat! } : null;
+      const q = d.slots(room).filter((s) => s.role === role && s.pose === 'sit' && s.seat !== undefined && Math.abs(s.y - pl.y) < 1 && far(s) < 4 && !had(s) && free(s)).sort((u, v) => far(u) - far(v))[0]; return q ? { x: q.x, y: q.y, z: q.z, yaw: q.yaw, seat: q.seat! } : null;
     },
     /** whoever belongs to a scene that is over goes at once: the picture is black (Yiannis stood on behind Delphine, his back to her, minutes after he had
      *  talked with Teddy and in another lead's scene) */

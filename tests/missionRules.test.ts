@@ -160,3 +160,19 @@ test("a talk in a car: it stands there from the step before with him at the whee
     assert.deepEqual(log.slice(2), film ? [] : ['in', 'line', 'out']); r.run(3); assert.ok(!log.includes('gone c1'), 'he still stands beside it'); r.p.x += 90; r.run(3); assert.equal(log.at(-1), 'gone c1');
   }
 });
+
+test('the stairs do not count as standing about: a minute\'s climb, and he still has to walk up to their table (M7: dinner on the fire stairs)', async () => {
+  const said: string[] = [], r = rig([{ id: 'd', type: 'dialogue', script: 'dlg.x', marker: 'interior.room', text: 'Talk' }, END], {}, { switchLead: async () => true, loadDialogue: async () => ({ lines: [{ id: 'l', text: 'Eat.' }] }), say: async (l) => { said.push(l.id); },
+    staging: () => ({ mission: 'm', objective: 'd', people: [{ who: 'char.ma' }] }) as never, stage: () => () => {}, stagedAt: () => ({ x: at.x, y: 9, z: at.z }), inPicture: () => true });
+  (r.rt as unknown as { interiorsById: Map<string, unknown> }).interiorsById.set('interior.room', { address: HERE, name: 'The Room' });
+  const go = async (n: number) => { for (let i = 0; i < n * 2; i++) { r.run(0.5); await new Promise((f) => setTimeout(f, 0)); } };
+  Object.assign(r.p, { x: at.x + 11, y: 0, interior: 'hero', where: { ids: ['interior.room'], units: [] } }); r.rt.begin(r.def); await go(60); assert.deepEqual(said, [], 'four floors below');
+  Object.assign(r.p, { y: 9 }); await go(20); assert.deepEqual(said, [], 'on their floor, through a wall'); r.p.x = at.x + 1; await go(2); assert.deepEqual(said, ['l']);
+});
+
+test('a fist fight waits until he is out of his car, though not for ever; a gunfight does not (M10)', () => {
+  let began = 0; const hooks: Partial<MissionHost> = { combatBegin: () => { began++; return true; }, combatState: () => ({ done: false, failed: null }) };
+  const mk = (mode: string) => { began = 0; const r = rig([{ id: 'c', type: 'combat', to: HERE, mode } as Partial<Objective>, END], {}, hooks); r.p.inCar = true; r.rt.begin(r.def); return r; };
+  let r = mk('melee'); r.run(10); assert.equal(began, 0); r.p.inCar = false; r.run(1); assert.equal(began, 1);
+  r = mk('melee'); r.run(40); assert.equal(began, 1, 'he will not get out: they come'); r = mk('shootout'); r.run(1); assert.equal(began, 1);
+});
