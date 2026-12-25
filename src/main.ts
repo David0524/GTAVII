@@ -18,6 +18,7 @@ import { pictureOut } from './ui/screens/PictureOut';
 import { frameBudget, installAsyncLinks } from './render/asyncLinks';
 import { installShadowDepthOnly, shadowDepthOnlyStats } from './render/shadowDepthOnly';
 import { installNodeBuildStats } from './render/nodeBuildStats';
+import { installStillTables } from './render/stillTables';
 import { PRESETS } from './engine/quality';
 import { adapterFacts, benchVerdict, cacheKey, loadVerdict, median, pickTier, saveVerdict, SCALED_RES, to1080, ultraGates } from './engine/tier';
 import { World } from './world/World';
@@ -53,7 +54,7 @@ const TRIGGER_FILES = Object.values(import.meta.glob('/content/triggers/*.json',
 import { nearestRest, isHome, CANT_REST, hoursUntil, bindSkips, fadeThrough, type RestSpot } from './engine/Rest';
 import { castEntries, speakerName } from './cinematics/content';
 import { startFineTextures, fineStats, onNearFine, setFineBusy, loadTexture, setTextureCap } from './render/Textures';
-import { ExteriorHeroes } from './world/ExteriorHeroes';
+import { ExteriorHeroes, floodlitOn } from './world/ExteriorHeroes';
 import { lightShaft } from './render/lightShaft';
 import { materialLibrary } from './render/MaterialLibrary';
 import { lightPropsByVolume } from './render/irradianceVolume';
@@ -114,6 +115,7 @@ import { RainShelter } from './render/RainShelter';
 import { StreetGlow } from './render/streetGlow';
 import { Steam } from './render/Steam';
 import { attachCloudShade, blockShade, slide as cloudSlide, updateCloudShade } from './render/cloudShade';
+import { STAND_OUT_CIRCLES } from './world/exteriors/fifth/standOut';
 import { cloudCover, cloudsFor, dawnFogAt, hazeAt, heatAt, hotDay, mistAt, type Clouds } from './world/air';
 import { attachHaze, updateGroundFog, updateHaze } from './render/haze';
 import { heat } from './render/Shimmer';
@@ -129,7 +131,8 @@ import { Locator } from './world/Districts';
 import { settings } from './settings/Settings';
 import { facadeUniforms } from './render/FacadeMaterial';
 import { PostFX, postUniforms } from './render/PostFX';
-import { lookLevels, applyLook, isLook, type LookName } from './render/look';
+import { lookLevels, applyLook } from './render/look';
+import { lookOf, type LookName } from './render/lookName';
 import { BakedLight, bakedWeight } from './render/gi/BakedLight';
 import { setBakedWeight } from './vegetation/gi';
 import { wantsBake } from './render/gi/wantsBake';
@@ -193,6 +196,7 @@ async function main() {
   const links = installAsyncLinks(renderer, linkMode === '0' ? 'off' : 'scoped');
   // opaque materials draw depth-only shadow programs (vehicles 9bc7a67e6, renderer-wide; ?shadowcolor: three's own)
   installShadowDepthOnly(renderer);
+  const still = params.get('stilltables') !== '0' ? installStillTables(renderer) : null; // unchanged position tables are not sent again
   const nodeBuilds = installNodeBuildStats(renderer);
   const frameState = frameStateGuard(renderer);
   // the Ultra ladder has its own rungs in front, so its remembered levels live under their own key (u1)
@@ -254,8 +258,8 @@ async function main() {
   }
 
   // baked indirect light (docs/BAKED_GI.md): replaces the sky fill and street bounce round Madison Square. Loaded before the
-  // world's materials are made. ?gi=0, Low (unless ?gi=1) or a missing bake: the old lights stay
-  const giWanted = wantsBake(params, quality.name === 'low'); // off in today's look: the bake was tuned with look=hdr only
+  // world's materials are made. ?gi=0, the film look or a missing bake: the old lights stay
+  const giWanted = wantsBake(params, quality.name === 'low');
   const giStart = ((v) => (v.length >= 3 ? [v[0], v[2]] : [0, -40]) as [number, number])((params.get('cam') ?? '').split(',').map(Number)); // boot files round here first (the game starts at Madison Square; a save elsewhere loads its own as it goes)
   const [physics, , gi] = await Promise.all([Physics.create(), loadTerrain(), giWanted ? BakedLight.load(`${import.meta.env.BASE_URL}data/gi/`, atmosphere, ...giStart) : null]);
   const contact = gi && params.get('contact') !== '0' ? new ContactShade() : null; if (contact) scene.add(contact.mesh);
@@ -328,7 +332,7 @@ async function main() {
   if (params.get('heroes') !== '0') world.heroes = new ExteriorHeroes({
     lod: quality.name === 'ultra' ? 0 : quality.name === 'low' ? 2 : 1,
     loadTexture: (b) => loadTexture(renderer, b, { quality: quality.name as never }),
-    lampE: world.propMat.emissiveNode, lampAt: (n) => lampIrradiance(n).mul(1 / Math.PI), lightsOn: lampUniforms.on, parent: world.root, base, shown: (g) => builds.shown(g),
+    lampE: world.propMat.emissiveNode, lampAt: (n) => lampIrradiance(n).mul(1 / Math.PI), lightsOn: lampUniforms.on, parent: world.root, base, shown: (g) => builds.shown(g), hold: (g) => builds.hold(g),
   });
   if (world.heroes) { const xh = world.heroes; registerWarmup('exteriors', (g, ctx) => xh.warm(g, ctx.signal)); }
   const parks = new Parks(quality);
@@ -409,7 +413,7 @@ async function main() {
     if (!sim) return;
     // the sim's signal heads replace the OSM poles: every lit head is one the cars obey
     signals = new SignalHeads(sim.signalHeads()); scene.add(signals.root); furniture.signalGroup.visible = false;
-    tellWalkers = () => sim.setObstacles([...furniture.obstacles(false), ...signals!.obstacles(), ...poleObstacles(placeStreetLights(streets), furniture.signPosts(), parkLamps)]); tellWalkers();
+    tellWalkers = () => sim.setObstacles([...furniture.obstacles(false), ...signals!.obstacles(), ...poleObstacles(placeStreetLights(streets), furniture.signPosts(), parkLamps), ...STAND_OUT_CIRCLES]); tellWalkers();
     (sim as unknown as { setKerbBlocks?(p: readonly { x: number; z: number }[]): void }).setKerbBlocks?.(STEAM_VENTS.filter((v) => v.kind === 'stack')); // nobody parks on a steam stack (sim 4de0c3f8)
     simReady = true; loadReport.mark('sim');
   }).catch((e) => console.warn('sim', e));
@@ -588,6 +592,9 @@ async function main() {
   /** the opening mission's named cast prebuilt behind the card (prebuildCast below) */
   let prebuilt: PrebuildPool<Awaited<ReturnType<CharacterFactory['spawnAsync']>>> | null = null;
   let prebuildIds: string[] = [];
+  /** the opening mission's named people (its giver and escort) */
+  const openingCast = () => { const m = M1_JSON as { start?: { who?: string }; objectives?: { who?: string }[] }; return [...new Set([m.start?.who, ...(m.objectives ?? []).map((o) => o.who)].filter((w): w is string => !!w && w.startsWith('char.')))]; };
+  let titleCast = false; // asked for while he reads the menu, once
   /** the card's cap on waiting for the prebuild: wall clock from the first build's start (a starved poll doesn't stretch it) */
   const PREBUILD_CARD_MS = 20_000;
   /** the lead's real body has its pipelines compiled (it draws on its first frame, no stall, no capsule); and the
@@ -640,7 +647,7 @@ async function main() {
     // the opening's named cast: start their builds once the factory and cast sheets are in; the card waits for them (20 s cap)
     if (prebuildIds.length && chars && castHeads) { for (const id of prebuildIds) prebuildCast(id); prebuildIds = []; }
     // past the cap the card lifts with builds still running: they finish (sliced) after play starts
-    const preDone = !prebuilt || prebuilt.settled || prebuilt.sinceStart > PREBUILD_CARD_MS;
+    const preDone = !prebuilt || prebuilt.settled || Math.min(prebuilt.sinceStart, castPollT0 ? now - castPollT0 : 0) > PREBUILD_CARD_MS; // (from the card on: they may have begun at the menu)
     if (prebuilt?.size) castMark(prebuilt.settled ? 'cast-prebuilt' : `cast-prebuild capped at ${PREBUILD_CARD_MS / 1000} s`, preDone);
     if (lead && !cardStreet) nearStreet.begin(); // drawn whole from here, so that it is built while the other gates are still shut
     const ready0 = lead && castHeads && preDone && ((arrivalWarmed && warmIdle && builds.skipped === 0) || warmCapped); // skipped: the street in view is still being built
@@ -749,6 +756,7 @@ async function main() {
   /** the act gameplay was last told (random events, the phone): follows missions and loaded saves */
   let storyAct = 1;
   let narrativeState: SaveData['narrative'] = { act: 1, flags: {}, missions: {}, relationships: {} };
+  if (world.heroes) world.heroes.floodlit = () => floodlitOn(worldClock.date, worldClock.minutes); // the Empire State's floodlights
   let streetLabel = '';
   const storeActiveLead = () => { const a = party.active; a.at = { x: player.pos.x, y: player.pos.y, z: player.pos.z, heading: player.heading }; };
   registerSection<WeatherSave | null>({ name: 'weather', version: 1, migrations: {}, empty: () => null });
@@ -1131,11 +1139,11 @@ async function main() {
   // Film-look post stack (bloom, halation, tonemap, 1974 grade, grain); ?post=0 renders raw.
   const postfx = params.get('post') === '0' ? null : new PostFX(renderer, scene, camera, quality, params.get('ultrapost') === '1');
   // HDR audit A/B (oversight 2026-12-17): ?lookgrade=0 turns the always-on period grade off (split-tone, rose mids, warm
-  // lifted black, the p98~0.9 roll-off), leaving ACES + sRGB. The default is unchanged until the user decides
+  // lifted black, the p98~0.9 roll-off), leaving ACES + sRGB (with ?look=film)
   if (params.get('lookgrade') === '0') postUniforms.gradeAmount.value = 0;
-  // ?look=hdr (agx tone curve) | hdr-neutral: the whole period look off (render/look.ts); switchable live: __T74.setLook
+  // the neutral HDR look (agx tone curve; Low waits, render/lookName.ts), or ?look=film | hdr-neutral (render/look.ts); switchable live: __T74.setLook
   const setLook = (n: LookName) => { if (postfx) applyLook(n, postfx, atmosphere); };
-  if (isLook(params.get('look'))) setLook(params.get('look') as LookName);
+  { const look = lookOf(params, quality.name === 'low'); if (look !== 'film') setLook(look); }
   // ?bench=1: on-device A/B of each cost suspect (see engine/debug/Bench.ts); results go into the perf report
   const benchFlags = { noPost: false, noDom: false, noResolve: false };
   let lastGpuMs: number | null = null;
@@ -1275,6 +1283,7 @@ async function main() {
   };
   Object.assign(debug, { weather, worldClock, setTime, wetMap, rain, shelter, streetGlow, steam, atmosphere, storm, windblown, cloudSlide: cloudSlide.value }); // boards switch the hour and the weather in one page
   (window as unknown as { __T74: typeof debug }).__T74 = debug;
+  Object.assign(debug, { still });
   // fixed-frame A/B boards: freeze the sim (agents hold their poses) and the film grain's per-frame pattern
   (debug as Record<string, unknown>).gi = gi; (debug as Record<string, unknown>).contact = contact; (debug as Record<string, unknown>).freeze = (on = true) => { simPaused = on; try { postfx?.setFilm({ grain: on ? 0 : 1 }); } catch { /* postfx not built yet */ } };
   // frame-loop errors caught per system (FrameGuard): a system that threw keeps the rest of the frame running, so the
@@ -1709,7 +1718,7 @@ async function main() {
       narrativeState.relationships = { ...(RELATIONSHIP_SEEDS.seeds ?? {}), ...narrativeState.relationships };
       power.restore(); loadReport.mark('new-game'); if (lossStage === 'boot') lossStage = 'opening';
       // M1's named cast (its giver and escort) prebuilt behind the card (?prebuild=0 turns it off, for A/B card times)
-      if (params.get('prebuild') !== '0') { const m = M1_JSON as { start?: { who?: string }; objectives?: { who?: string }[] }; prebuildIds = [...new Set([m.start?.who, ...(m.objectives ?? []).map((o) => o.who)].filter((w): w is string => !!w && w.startsWith('char.')))]; }
+      if (params.get('prebuild') !== '0') prebuildIds = openingCast(); // (standing already when he took a moment at the menu: titleCast)
       // gameplay's first-hour bot: a new game left the clock at the demo's 12:31, and M1 (dusk_on_broadway) needs 20:15-21:45
       // on 1974-06-21, clear: eight game-hours with nothing to do. The opening starts at the top of M1's window (?time= still wins).
       if (!params.get('time')) {
@@ -2123,6 +2132,9 @@ async function main() {
       }
       // perf baseline #5: once the first view is in, draw every mesh class once (all materials, shadow variants,
       // the real post context) behind the menu, so nothing compiles on first sight in play
+      // the opening's cast is built while he reads the menu, after the lead: it held the card for 20 s after the click, and nothing about it waits for
+      // the click (25 Dec). A save loaded instead lets it go (continueGame). ?titlecast=0
+      if (!titleCast && titleReady && ui.state === 'title' && chars && castHeads && !(body instanceof StandInBody) && params.get('prebuild') !== '0' && params.get('titlecast') !== '0') { titleCast = true; loadReport.mark('title-cast start'); for (const id of openingCast()) prebuildCast(id); }
       if (near.ready === near.total && shadersReady && !warmedTitle && !warm && !warmPending) { warmedTitle = true; titleWarmFrame = drawnFrames; startWarm('title'); }
       // ...but a slow device must not sit at the title for it: after TITLE_WARM_MS the menu opens and the pass goes on
       // behind it (software GPU, 23 Dec: 192 classes held the menu for two minutes, 9.3.4's 41 for ten seconds)

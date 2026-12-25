@@ -19,7 +19,7 @@ import * as tenderloin from './tenderloin';
 // import * as garment from './garment';
 
 // ---- Fifth Ave W 27th to 35th, Empire State, Madison Ave (exteriors 6)
-// import * as fifth from './fifth';
+import * as fifth from './fifth';
 
 interface Area { AREA_BUILDINGS: Record<string, BuildingSpec>; AREA_GROUPS: Record<string, string[]> }
 const AREAS: Area[] = [
@@ -36,7 +36,7 @@ const AREAS: Area[] = [
   // garment,
 
   // ---- Fifth Ave W 27th to 35th, Empire State, Madison Ave (exteriors 6)
-  // fifth,
+  fifth,
 
 ];
 
