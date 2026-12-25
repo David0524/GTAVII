@@ -4,6 +4,36 @@
   {
    "building": "Mercy's",
    "use": "department store",
+   "x": -581.8,
+   "z": -923.7,
+   "facing": [0, 1],
+   "width": 4.6,
+   "hours": ["09:45", "18:00"],
+   "note": "W 34th, new, near the corner of Seventh; doors stand 1.1 m back in a porch"
+  },
+  {
+   "building": "Mercy's",
+   "use": "department store",
+   "x": -590.7,
+   "z": -933.8,
+   "facing": [-1, 0],
+   "width": 4.6,
+   "hours": ["09:45", "18:00"],
+   "note": "Seventh, new, near the corner of W 34th; doors stand 1.1 m back in a porch"
+  },
+  {
+   "building": "Mercy's",
+   "use": "department store",
+   "x": -590.7,
+   "z": -969.5,
+   "facing": [-1, 0],
+   "width": 4.6,
+   "hours": ["09:45", "18:00"],
+   "note": "Seventh, new, near W 35th; doors stand 1.1 m back in a porch"
+  },
+  {
+   "building": "Mercy's",
+   "use": "department store",
    "x": -382.1,
    "z": -958.4,
    "facing": [0.93, -0.36],

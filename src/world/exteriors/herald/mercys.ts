@@ -62,8 +62,8 @@ export function dress(g: Group, wall: MatKey, depth: number, o: { lit?: number; 
     for (let i = 1; i < g.n; i++) { const a = h.s0 + i * (pw + mw) - mw, d1 = -depth + 0.11; if (g.arch) { const y1 = h.y1 + Math.sqrt(Math.max(0, r * r - (a + mw / 2 - g.c) ** 2)); K.box(o.mull ?? 'sash', a, a + mw, h.y0, y1, -depth, d1, ['back', 'top', 'bottom']); } else K.box(o.mull ?? 'sash', a, a + mw, h.y0, h.y1, -depth, d1, ['back', 'top', 'bottom']); }
     if (g.arch) K.box('sash', h.s0, h.s1, h.y1 - 0.12, h.y1 + 0.12, -depth, -depth + 0.16, ['back', 'left', 'right']);
     if (o.sill) { K.col = wallCol; K.grime = 0.95; K.box(o.sill, h.s0 - 0.12, h.s1 + 0.12, h.y0 - 0.16, h.y0, 0, 0.13, L ? ['back', 'left', 'right'] : ['back'], 0.95, 0.5);
-      // soot washed down from the sill
-      const w = h.s1 - h.s0 + 0.2, d = 0.9 + rnd() * 0.7; K.rgb = [0.3 + rnd() * 0.45, w, rnd()]; K.uvMap = (s, y) => [(s - h.s0 + 0.1) / w, (h.y0 - 0.16 - y) / d]; K.wall('streak', h.s0 - 0.1, h.s1 + 0.1, h.y0 - 0.16 - d, h.y0 - 0.16, 0.006); K.rgb = null; K.uvMap = null; }
+      // soot washed down from the sill, on some a trace, on a few a long run
+      if (rnd() < 0.72) { const w = h.s1 - h.s0 + 0.2, d = 0.35 + rnd() ** 2 * 2.1; K.rgb = [0.2 + rnd() * 0.55, w, rnd()]; K.uvMap = (s, y) => [(s - h.s0 + 0.1) / w, (h.y0 - 0.16 - y) / d]; K.wall('streak', h.s0 - 0.1, h.s1 + 0.1, h.y0 - 0.16 - d, h.y0 - 0.16, 0.006); K.rgb = null; K.uvMap = null; } }
   }
   K.col = wallCol; K.grime = g0;
 }
@@ -148,8 +148,10 @@ export const LUNCH_WAY: BuildingSpec['ways'] = LUNCH_OPEN ? [{ face: 0, s: 54.25
  *  roof beach and the trip either side of the 34th Street entrance nearest the square */
 const BEST: Record<string, number> = { '54:2': 3, '121:19': 0, '121:17': 2 };
 /** what one store's street floor says and how high it stands */
-export interface Front { top: number; band: number; name: string | null; glyphs?: typeof GLYPHS_SLAB; letter: V3; h: number; canopy: string; store?: 'krumpettes' }
+export interface Front { top: number; band: number; name: string | null; glyphs?: typeof GLYPHS_SLAB; letter: V3; h: number; canopy: string; store?: 'krumpettes'; /** the windows that carry the name over them (else every fourth) */ names?: number[] }
 const OURS: Front = { top: Y.shop, band: Y.second, name: "MERCY'S", glyphs: GLYPHS_SLAB, letter: GILT, h: 0.62, canopy: "MERCY'S · HERALD SQUARE" };
+/** the west parts' pale stone: the name in dark bronze close to the corner of Seventh and W 34th, where the city's photograph of 1983 to 1988 has it on both sides */
+const WESTERN: Front = { ...OURS, letter: [0.045, 0.034, 0.026], h: 0.74 };
 /** the red marble ground storey: plate-glass show windows in bronze, blank marble over them (the mezzanine was closed up), entrances */
 export function showWindows(fr: Frame, len: number, bays: P2[], entrances: Map<number, 'arch' | 'plain'>, clad: V3, m: MatKey = 'limestone_smooth', S: Front = OURS) {
   const ground = (s: number) => { const p = K.w(s, 0, 0.5), q = T.groundAt(p[0], p[2]); return q === null ? 0 : q + 0.15 - fr.oy; }; let s0 = 0;
@@ -168,7 +170,7 @@ export function showWindows(fr: Frame, len: number, bays: P2[], entrances: Map<n
     paint(tone(), 0.95); K.wall(m, a, b, y1, m === POLISH ? C0 : S.top); paint(dirty, 1); K.wall(m, a, b, FOOT, y0, 0, [0.55, 0.55, 1, 1]);
     if (L < 2) {
       paint(BRONZE, 0.7); K.poly('roofkit', [[a, y0, d], [a, y0, 0], [b, y0, 0], [b, y0, d]], [0, 1, 0]); K.poly('roofkit', [[a, y1, 0], [a, y1, d], [b, y1, d], [b, y1, 0]], [0, -1, 0]); K.poly('roofkit', [[a, y0, 0], [a, y0, d], [a, y1, d], [a, y1, 0]], [1, 0, 0]); K.poly('roofkit', [[b, y0, d], [b, y0, 0], [b, y1, 0], [b, y1, d]], [-1, 0, 0]);
-      const best = S === OURS ? BEST[`${Math.floor(len)}:${i}`] : undefined; paint(null, 1); windowSet({ k: K, s0: a, s1: b, y0, y1, d0: d - 0.02, d1: best === undefined ? SET_BACK : -2.05, lod: L, pick: best ?? (i * 7 + Math.round(len)) % 15, store: S.store, fine: best !== undefined }); paint(null, 1);
+      const best = S.name === OURS.name ? BEST[`${Math.floor(len)}:${i}`] : undefined; paint(null, 1); windowSet({ k: K, s0: a, s1: b, y0, y1, d0: d - 0.02, d1: best === undefined ? SET_BACK : -2.05, lod: L, pick: best ?? (i * 7 + Math.round(len)) % 15, store: S.store, fine: best !== undefined }); paint(null, 1);
     }
     K.rgb = T.shopRGB(true, rnd(), (b - a) / 2, 5, y1 - y0); if (L < 2) K.rgb[0] += 2; /* the set is always there: nodes.ts */ K.uvMap = (s, y) => [s - mid, y - y0]; { const x = L === 2 ? 0.04 : 0; K.wall(L === 2 ? 'shopglass' : 'clearglass', a - x, b + x, y0 - x, y1 + x, L === 2 ? 0.015 : d + 0.005); } K.rgb = null; K.uvMap = null;
     if (L < 2) {
@@ -176,7 +178,7 @@ export function showWindows(fr: Frame, len: number, bays: P2[], entrances: Map<n
       const F = 0.09; paint(WORN, 0.75); K.box('roofkit', a - F, b + F, y1, y1 + F, 0, 0.06, ['back'], 0.85, 0.6); K.box('roofkit', a - F, a, y0, y1, 0, 0.06, ['back', 'top', 'bottom'], 0.85, 1.05); K.box('roofkit', b, b + F, y0, y1, 0, 0.06, ['back', 'top', 'bottom'], 0.85, 1.05);
       paint([WORN[0] * 1.35, WORN[1] * 1.3, WORN[2] * 1.2], 0.9); K.box('roofkit', a - F, b + F, y0 - F, y0, 0, 0.1, ['back'], 1, 0.45); paint(WORN, 0.75);
       if (b - a > 3.6) K.box('roofkit', mid - 0.025, mid + 0.025, y0, y1, d, d + 0.05, ['back', 'top', 'bottom']);
-      if (S.name && i % 4 === 2) { paint(S.letter, 0.95); letters(K, 'roofkit', S.name, mid, y1 + 1.0, 0.02, S.h, 0.05, L ? 2 : 0, 0.05, S.glyphs); }
+      if (S.name && (S.names ? S.names.includes(i) : i % 4 === 2)) { paint(S.letter, 0.95); letters(K, 'roofkit', S.name, mid, y1 + 1.0, 0.02, S.h, 0.05, L ? 2 : 0, 0.05, S.glyphs); }
     }
     K.rgb = [1, (b - a) / 2, i % 5 === 1 ? 0.8 : 0]; K.uvMap = (s, _y, q) => [s - mid, q]; T.pavePool(K, a - 1.6, b + 1.6, 0.02, 3.6); K.rgb = null; K.uvMap = null;
   });
@@ -372,7 +374,8 @@ function strips(from: number, to: number, y0: number, floors: number[], cs: numb
 const singles = (from: number, to: number, ys: number[], w: number, m: MatKey, c: V3 | null, sill: MatKey | null = null, top = 0.9) => { for (let i = 0; i + 1 < ys.length; i++) { paint(c, 0.95); storey(m, to, ys[i], ys[i + 1], [{ c: (from + to) / 2, w, n: 1, y0: ys[i] + 1.1, y1: ys[i + 1] - top }], 0.24, { sill, lit: 0.2 }, 0, from); } };
 /** forty years of soot and rain on pale stone: runs from under a ledge at `y`, each its own length and strength, thickest beside the piers; and blocks that were cut out and replaced */
 function runs(from: number, to: number, y: number, len: number, d: number, str = 0.6) {
-  if (L === 2) return; for (let s = from + rnd() * 0.8; s < to - 0.6; s += 0.6 + rnd() * (L ? 2.4 : 1.5)) { const w = Math.min(to - s, 0.35 + rnd() * 1.3), h = len * (0.35 + rnd() * 0.65), a = s; for (let q = 0; q < 2; q++) { const l = q ? h * (0.35 + rnd() * 0.3) : h, e = d + q * 0.003; K.rgb = [Math.min(1.6, str * (1.3 + rnd() * 0.7)), w, rnd()]; K.uvMap = (x, v) => [(x - a) / w, (y - v) / l]; K.wall('streak', a, a + w, y - l, y, e); } } K.rgb = null; K.uvMap = null;
+  // no two alike: here a hand's breadth, there two meters, most of them short, one in eight long, and clean stretches between
+  if (L === 2) return; for (let s = from + rnd() * 1.4; s < to - 0.15; s += 0.15 + (rnd() < 0.3 ? 1.5 + rnd() * 3.5 : rnd() * (L ? 1.3 : 0.9))) { const w = Math.min(to - s, 0.12 + rnd() ** 1.8 * 1.9), h = len * (rnd() < 0.13 ? 0.7 + rnd() * 0.5 : 0.08 + rnd() ** 1.6 * 0.5), a = s; for (let q = 0; q < 2; q++) { const l = q ? h * (0.35 + rnd() * 0.3) : h, e = d + q * 0.003; K.rgb = [Math.min(1.6, str * (1.3 + rnd() * 0.7)), w, rnd()]; K.uvMap = (x, v) => [(x - a) / w, (y - v) / l]; K.wall('streak', a, a + w, y - l, y, e); } } K.rgb = null; K.uvMap = null;
 }
 function patches(from: number, to: number, y0: number, y1: number, n: number, /** half the width of the windows down the middle, to stay clear of */ clear = 0, d = 0.004) { if (L === 2) return; for (let i = 0; i < n; i++) { const w = 0.7 + Math.floor(rnd() * 3) * 0.35, half = (to - from) / 2 - clear, side = clear ? Math.floor(rnd() * 2) : 0, room = (clear ? half : to - from) - w, s = from + (side ? half + 2 * clear : 0) + rnd() * Math.max(0, room), y = y0 + Math.floor((rnd() * (y1 - y0 - 0.5)) / 0.5) * 0.5, v = rnd() < 0.6 ? 0.82 + rnd() * 0.08 : 1.05 + rnd() * 0.05; if (room < 0) continue; paint([ASHLAR[0] * v, ASHLAR[1] * v * 0.99, ASHLAR[2] * v * 0.96], 1); K.wall(LSM, s, s + w, y + 0.012, y + 0.488, d); } }
 /** a stretch of the 1931 front: `ends` the plain strips either side, `n` great bays between */
@@ -390,7 +393,7 @@ function front1931(from: number, to: number, ends: [number, number], n: number) 
     paint(PIERS, 1); for (let s = from + 0.4; s < to; s += L ? 1.6 : 0.8) K.box(LSM, s - 0.2, s + 0.2, 55.65, 56.2, 0, 0.3, ['back', 'bottom'], 1, 0.6); // the carved edge
     K.box(LSM, from, to, 46.35, 46.75, 0, 0.3, ['back'], 1, 0.4); K.box(LSM, from, to, 56.2, 56.45, 0, 0.36, ['back'], 1, 0.4);
     for (const s of Array.from({ length: n + 1 }, (_, i) => A + i * b)) { runs(s - b * 0.07, s + b * 0.07, Y.cornice1, 6, 0.288, 0.8); runs(s - b * 0.055, s + b * 0.055, 46.3, 12, 0.208, 0.8); }
-    for (const [a, z] of [[from, A], [B, to]]) if (z - a > 0.05) { for (const y of WEST.slice(0, -1)) runs((a + z) / 2 - 0.7, (a + z) / 2 + 0.7, y + 1.08, 2.4, 0.006, 0.9); runs(a, z, Y.cornice1, 5, 0.006); runs(a, z, 46.3, 9, 0.006); runs(a, z, 59.8, 6, 0.006); patches(a, z, Y.brick, 59, L ? 5 : 12, 0.75); patches(a, z, 7, 15.5, 5, 0.75); } runs(A, B, 59.8, 1.8, 0.006, 0.8);
+    for (const [a, z] of [[from, A], [B, to]]) if (z - a > 0.05) { for (const y of WEST.slice(0, -1)) if (rnd() < 0.55) runs((a + z) / 2 - 0.7, (a + z) / 2 + 0.7, y + 1.08, 0.8 + rnd() * 3.4, 0.006, 0.5 + rnd() * 0.5); runs(a, z, Y.cornice1, 5, 0.006); runs(a, z, 46.3, 9, 0.006); runs(a, z, 59.8, 6, 0.006); patches(a, z, Y.brick, 59, L ? 5 : 12, 0.75); patches(a, z, 7, 15.5, 5, 0.75); } runs(A, B, 59.8, 1.8, 0.006, 0.8);
   }
 }
 /** a stretch of the 1924 front on W 34th: from the west a bay, a slit strip, the three great bays, the plain end */
@@ -419,8 +422,9 @@ function west(k: Kit, oy: number, lod: Lod, t: FacadeTools, q: [P2, P2], seed: n
   begin(k, lod, t, seed); const { fr, L: len } = t.frameFor(q[0], q[1], oy); k.f = fr; const on34 = len > 70, small = len < 6, cut = on34 ? 31 : len;
   if (small) { paint(ASHLAR, 0.93); k.wall(LSM, 0, len, Y.second, 60.4); paint([0.72, 0.715, 0.735], 0.93); k.wall(LSM, 0, len, FOOT, Y.second, 0, [0.6, 0.6, 1, 1]); for (const [y, h] of [[60, 9], [46.3, 10], [Y.cornice1, 7], [Y.shop, 3]]) runs(0.1, len - 0.1, y, h, 0.006, 0.7); patches(0.1, len - 0.1, Y.brick, 59, 8); }
   else {
-    const ends: [number, number] = on34 ? [4.2, 4] : [4.6, 4.6], n = on34 ? 4 : 7, b = (cut - ends[0] - ends[1]) / n, own = Array.from({ length: n }, (_, i): P2 => [ends[0] + i * b, ends[0] + (i + 1) * b]), older: P2[] = on34 ? [[32.2, 37.4], [43.5, 50.5], [53.5, 60.5], [63.5, 70.5]] : [];
-    showWindows(fr, len, [...own, ...older], new Map(on34 ? [[4, 'plain'], [5, 'arch'], [6, 'arch'], [7, 'arch']] : [[3, 'plain']]), [0.72, 0.715, 0.735]); runs(0, len, Y.shop, 2.6, 0.006, 0.7); patches(0, len, 5.5, 6.2, L ? 5 : 11); portals(fr, [...own, ...older], on34 ? [4, 5, 6, 7] : [3]); front1931(0, cut, ends, n); if (on34) front1924(cut, len);
+    const ends: [number, number] = on34 ? [4.2, 4] : [4.6, 4.6], n = on34 ? 4 : 7, b = (cut - ends[0] - ends[1]) / n, own: P2[] = [[0.2, ends[0]], ...Array.from({ length: n }, (_, i): P2 => [ends[0] + i * b, ends[0] + (i + 1) * b]), [cut - ends[1], cut - 0.2]], // (show windows right up to the corner, as the photograph has them)
+      at = on34 ? [1, 6, 7, 8, 9] : [1, 4, 7], older: P2[] = on34 ? [[32.2, 37.4], [43.5, 50.5], [53.5, 60.5], [63.5, 70.5]] : [];
+    showWindows(fr, len, [...own, ...older], new Map(at.map((i) => [i, on34 && i > 6 ? 'arch' : 'plain'])), [0.72, 0.715, 0.735], LSM, { ...WESTERN, names: on34 ? [0, 3] : [8, 3] }); runs(0, len, Y.shop, 2.6, 0.006, 0.7); patches(0, len, 5.5, 6.2, L ? 5 : 11); portals(fr, [...own, ...older], at); front1931(0, cut, ends, n); if (on34) front1924(cut, len);
   }
   paint(ASHLAR, 0.95); k.col = ASHLAR; band(LSM, len, Y.cornice1, Y.brick, 0.45); paint(ASHLAR, 0.95); band(LSM, len, 59.9, 60.8, 0.4); k.box(LSM, 0, len, 60.8, 61.5, -0.35, 0.05, ['bottom']); paint(null, 1);
 }

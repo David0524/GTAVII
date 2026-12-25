@@ -5,6 +5,8 @@
  */
 import type { BuildingSpec, FaceSpec, FacadeTools } from '../facade';
 import { bayKinds, shopEdges } from '../facade';
+import { GLYPHS_ITALIC } from '../glyphsItalic';
+import { GLYPHS_ROMAN } from '../glyphsRoman';
 import type { Kit, MatKey } from '../kit';
 import { letters, lettersWidth } from '../props';
 import { begin, inset, paint, rnd, showWindows, spread, type Front } from './mercys';
@@ -104,9 +106,10 @@ const MC_ROOF: { id: number; h: number; from: number; ring: P2[] }[] = [
   { id: 5659, h: 105.0, from: 86.6, ring: [[-255, -860.2], [-255, -851.8], [-261.8, -851.7], [-261.9, -852.4], [-262.1, -858.9], [-259.4, -859], [-259.4, -861.8], [-255, -861.9]] },
   { id: 5660, h: 105.0, from: 86.6, ring: [[-254.8, -833.6], [-270.2, -833.5], [-270.4, -846], [-270.4, -847], [-264.7, -847.1], [-254.9, -847.1]] },
 ];
-/** the band over the shops: polished dark granite between bronze beads, two slabs a bay, each shop's trade on it in raised brass letters (one alphabet along
- *  the whole hotel). The names follow what the windows show (bayKinds) */
+/** the band over the shops: polished dark granite between bronze beads, two slabs a bay, each shop's trade on it in raised gilt letters. The names follow what the windows show (bayKinds) */
 const TRADE: Record<number, string> = { 1: 'BAR', 3: 'BEAUTY SALON', 5: "MEN'S WEAR", 6: 'LUNCHEONETTE', 9: 'FLOWERS', 11: 'LIQUORS', 12: 'CIGARS', 14: 'LOANS', 16: 'SHOE REPAIR', 17: 'TAILOR', 21: 'HARDWARE', 22: 'JEWELER', 23: 'DRUGS' };
+/** three of them signed in script, the rest in Roman capitals */
+const SCRIPT: Record<number, string> = { 3: 'Beauty Salon', 9: 'Flowers', 22: 'Jewelers' };
 function shopBand(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
   const spec = mcalpinBase(), y0 = 3.76, y1 = 4.56;
   spec.faces.forEach((face, fI) => {
@@ -118,9 +121,9 @@ function shopBand(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
       if (lod < 2) { const g = (q: number, d: number) => { const w = k.w(q, 0, d), v = t.groundAt(w[0], w[2]); return v === null ? 0 : v + 0.15 - oy; }, p = a + 0.27, q = b - 0.27, N = 3; paint([0.8, 0.8, 0.82], 0.75);
         for (let u = 0; u < N; u++) { const s0 = p + ((q - p) * u) / N, s1 = p + ((q - p) * (u + 1)) / N, up = spec.faces[fI].doors?.some((e) => e.s > a && e.s < b) ? 0.03 : 0.09, y00 = g(s0, 0) + up, y11 = g(s1, 0) + up; k.poly('limestone_smooth', [[s0, y00, 0.05], [s1, y11, 0.05], [s1, y11, -0.32], [s0, y00, -0.32]], [0, 1, 0]); k.poly('limestone_smooth', [[s0, y00 - 0.12, 0.05], [s1, y11 - 0.12, 0.05], [s1, y11, 0.05], [s0, y00, 0.05]], [0, 0, 1]); } }
       if (kinds[i] === kinds[i - 1]) continue; let j = i; while (kinds[j + 1] === kinds[i]) j++;
-      const word = TRADE[kinds[i]]; if (!word) continue; const c = (a + e[j + 1]) / 2, h = Math.min(0.36, (0.36 * (e[j + 1] - a - 0.7)) / lettersWidth(word, 0.36, 0.16));
-      const y = (y0 + y1) / 2 - h * 0.36; if (lod < 2) { paint([0.004, 0.004, 0.004], 1); letters(k, 'roofkit', word, c, y - 0.022, 0.1865, h, 0, 2, 0.16); }
-      paint([0.66, 0.46, 0.19], 1); letters(k, 'roofkit', word, c, y, lod === 2 ? 0.17 : 0.2, h, 0.035, lod, 0.16);
+      const word = SCRIPT[kinds[i]] ?? TRADE[kinds[i]], G = SCRIPT[kinds[i]] ? GLYPHS_ITALIC : GLYPHS_ROMAN, tr = SCRIPT[kinds[i]] ? 0.04 : 0.13; if (!word) continue; const c = (a + e[j + 1]) / 2, h0 = SCRIPT[kinds[i]] ? 0.5 : 0.42, h = Math.min(h0, (h0 * (e[j + 1] - a - 0.7)) / lettersWidth(word, h0, tr, G));
+      const y = (y0 + y1) / 2 - h * 0.36; if (lod < 2) { paint([0.004, 0.004, 0.004], 1); letters(k, 'roofkit', word, c, y - 0.022, 0.1865, h, 0, 2, tr, G); }
+      paint([0.66, 0.46, 0.19], 1); letters(k, 'roofkit', word, c, y, lod === 2 ? 0.17 : 0.2, h, 0.035, lod, tr, G);
     }
     if (lod < 2) { paint([0.42, 0.29, 0.13], 0.9); const s0 = e[0], s1 = e[e.length - 1]; for (const y of [y0 - 0.05, y1]) k.box('bronze', s0, s1, y, y + 0.05, 0.16, 0.215, ['back']); }
   });
@@ -147,7 +150,8 @@ function mcalpinSigns(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
   // frosted bulbs along the face and round both ends, three of them dead
   k.resetState(); k.col = BULB; const bulb = (q: number, y: number, d: number, dir: V3, dead: boolean) => { k.col = dead ? [0.1, 0.085, 0.065] : BULB; k.lathe(dead ? 'roofkit' : 'globe', [q, y, d], dir, lod ? [[0.022, 0], [0.036, 0.03], [0, 0.066]] : [[0.018, 0], [0.034, 0.02], [0.034, 0.045], [0, 0.068]], lod ? 5 : 8, [false, false]); };
   for (const y of [3.92, 4.38]) { if (lod === 2) { k.col = BULB; k.wall('globe', c - 3.8, c + 3.8, y - 0.02, y + 0.02, 3.41); continue; } const n = lod ? 26 : 39; for (let i = 0; i < n; i++) bulb(c - 3.8 + (i * 7.6) / (n - 1), y, 3.4, [0, 0, 1], y < 4 ? i === 9 || i === 21 : i === 17); const m = lod ? 11 : 16; for (const e of [-1, 1]) for (let i = 0; i < m; i++) bulb(c + e * 3.9, y, 0.25 + (i * 3.0) / (m - 1), [e, 0, 0], e > 0 && y > 4 && i === 4); }
-  k.resetState(); k.rgb = [0.75, 3.9, 0]; k.uvMap = (q, _y, d) => [Math.abs(q - c), 0.8 + Math.abs(d - 2.2) * 0.55]; /* no mullion, brightest under the lamps */ t.pavePool(k, c - 6, c + 6, 0.02, 5.2); k.rgb = null; k.uvMap = null; // the canopy's lamps on the sidewalk
+  for (const [s0, s1] of [[ENT0, ENT0 + 0.75], [ENT1 - 0.75, ENT1]]) { k.resetState(); k.rgb = [1.3, 3.9, 0]; k.uvMap = (q, y) => [Math.abs(q - c), 0.9 + (3.8 - y) * 0.85]; k.wall('pavespill', s0, s1, 0.1, 3.8, 0.108); } // and up the jambs
+  k.resetState(); k.rgb = [1.7, 3.9, 0]; k.uvMap = (q, _y, d) => [Math.abs(q - c), 0.8 + Math.abs(d - 2.2) * 0.55]; /* no mullion, brightest under the lamps */ t.pavePool(k, c - 6, c + 6, 0.02, 5.2); k.rgb = null; k.uvMap = null; // the canopy's lamps on the sidewalk
  
   // raised gilt letters 5 cm off the canopy's face on pins, lit after dark, their shadow on it below
   const nm = 'HOTEL MCALPIN', hh = 0.34; if (lod < 2) { paint([0.012, 0.009, 0.006], 1); letters(k, 'roofkit', nm, c + 0.015, 3.948, 3.403, hh, 0, 2, 0.12); }
