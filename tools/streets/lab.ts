@@ -1,6 +1,7 @@
 /** Ground lab: the real chunks, ground material and street map under one sun and a plain sky, a few seconds a look.
  *  Not a game picture: for tuning only. Driven by lab-shot.ts through window.lab. */
 import { FIT_SITES, siteFence } from '../../src/world/streets/siteFence';
+import { SHEDS, sidewalkShed } from '../../src/world/streets/sidewalkShed';
 import { WONDER_BUILDERS } from '../../src/world/streets/wonderKit';
 import { FallingSilk } from '../../src/world/streets/fallingSilk';
 import { Kit, frame } from '../../src/world/exteriors/kit'; import { ironPaint } from '../../src/world/streets/ironPaint'; import { PROP_BUILDERS } from '../../src/world/exteriors/props'; import { WORK_BUILDERS } from '../../src/world/streets/workKit'; import { FLOWER_BUILDERS, floraMaterial } from '../../src/world/streets/flowerKit';
@@ -70,7 +71,7 @@ let silk: FallingSilk | null = null;
   /** the given kinds in a row, four seeds each, two up close and two of the middle step (`trashcan*6`: six seeds, all up close), for a look at the shapes */
   /** a building site's fence where it will stand (siteFence.ts); `near` false: the plain skin */
   async fence(id: string, near = true) {
-    const site = FIT_SITES.find((q) => q.id === id)!, k = new Kit(); siteFence(k, site, (x, z) => heightAt(x, z) + 0.15, near); const papers = await new THREE.TextureLoader().loadAsync('/textures/exteriors/signs/papers.png').catch(() => null); if (papers) { papers.colorSpace = THREE.SRGBColorSpace; papers.anisotropy = 8; } let tris = 0;
+    const k = new Kit(), g = (x: number, z: number) => heightAt(x, z) + 0.15, shed = SHEDS.find((q) => `shed_${q.id}` === id); if (shed) sidewalkShed(k, shed, g, near); else siteFence(k, FIT_SITES.find((q) => q.id === id)!, g, near); const papers = await new THREE.TextureLoader().loadAsync('/textures/exteriors/signs/papers.png').catch(() => null); if (papers) { papers.colorSpace = THREE.SRGBColorSpace; papers.anisotropy = 8; } let tris = 0;
     for (const [key, a] of Object.entries(k.finish())) { const g = geo(a as never), q = a as unknown as { color: Float32Array; uv: Float32Array; index: Uint32Array }; tris += q.index.length / 3; g.setAttribute('color', new THREE.BufferAttribute(q.color, 3)); g.setAttribute('uv', new THREE.BufferAttribute(q.uv, 2)); const m = new THREE.Mesh(g, key === 'paint' ? ironPaint() : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, map: key === 'papers' ? papers : null })); m.castShadow = m.receiveShadow = true; scene.add(m); } return tris;
   },
   async row(x: number, z: number, kinds: string[]) {

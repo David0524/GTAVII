@@ -1,0 +1,36 @@
+/** The sidewalk sheds in the game (sidewalkShed.ts has their shape): one mesh a material near by, two plain ones from afar, nothing beyond FAR. */
+import * as THREE from 'three/webgpu';
+import { heightAt, CURB_HEIGHT } from '../../shared/terrain';
+import { Kit, type MatKey } from '../exteriors/kit';
+import { DECK, SHEDS, shedPosts, sidewalkShed } from './sidewalkShed';
+
+const NEAR = 75, FAR = 420, ground = (x: number, z: number) => heightAt(x, z) + CURB_HEIGHT;
+export const shedObstacles = (): { x: number; z: number; r: number }[] => SHEDS.flatMap(shedPosts);
+export const shedSolids = (): { x: number; y: number; z: number; r: number; h: number }[] => shedObstacles().map((p) => ({ ...p, y: ground(p.x, p.z), h: DECK }));
+
+export class SiteSheds {
+  readonly root = new THREE.Group();
+  private readonly all: { near: THREE.Group; far: THREE.Group; line: [number, number][] }[] = [];
+  constructor(private readonly material: (key: MatKey) => Promise<THREE.Material>, private readonly low: boolean) { this.root.name = 'siteSheds'; }
+  async load() {
+    for (const shed of SHEDS) {
+      const y0 = ground(...shed.line[0]), step = async (near: boolean) => {
+        const k = new Kit(), g = new THREE.Group(); sidewalkShed(k, shed, (x, z) => ground(x, z) - y0, near); g.position.y = y0; g.visible = false; g.name = `shed.${shed.id}.${near ? 'near' : 'far'}`;
+        for (const [key, a] of Object.entries(k.finish()) as [MatKey, NonNullable<ReturnType<Kit['finish']>[MatKey]>][]) {
+          const b = new THREE.BufferGeometry(); for (const [n, d, size] of [['position', a.position, 3], ['normal', a.normal, 3], ['uv', a.uv, 2], ['color', a.color, 3]] as const) b.setAttribute(n, new THREE.BufferAttribute(d, size)); b.setIndex(new THREE.BufferAttribute(a.index, 1)); b.computeBoundingSphere();
+          const m = new THREE.Mesh(b, await this.material(key)); m.receiveShadow = true; m.castShadow = key === 'paint' || key === 'woodpaint'; m.name = `${g.name}.${key}`; g.add(m);
+        }
+        this.root.add(g); return g;
+      };
+      this.all.push({ near: await step(!this.low), far: await step(false), line: shed.line });
+    }
+  }
+  update(cam: THREE.Vector3) {
+    for (const s of this.all) {
+      let d = Infinity; for (let i = 1; i < s.line.length; i++) { const [ax, az] = s.line[i - 1], [bx, bz] = s.line[i], ux = bx - ax, uz = bz - az, t = Math.min(1, Math.max(0, ((cam.x - ax) * ux + (cam.z - az) * uz) / (ux * ux + uz * uz))); d = Math.min(d, Math.hypot(cam.x - ax - ux * t, cam.z - az - uz * t)); }
+      s.near.visible = d < NEAR; s.far.visible = d >= NEAR && d < FAR;
+    }
+  }
+  /** one of each mesh's geometry and material, for the programs' warm pass */
+  get meshes(): THREE.Mesh[] { return this.all.flatMap((s) => [...s.near.children, ...s.far.children] as THREE.Mesh[]); }
+}

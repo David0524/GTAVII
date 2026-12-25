@@ -165,7 +165,7 @@ const PAINT = {
 const UP: [number, number, number] = [0, 1, 0];
 /** a piece of the papers atlas, given by its pixels [left, top, right, bottom], on a quad (left foot, right foot, right head, left head) or on the
  *  same quad with its right head torn off */
-function print(k: Kit, q: [number, number, number][], n: [number, number, number], px: [number, number, number, number], tone: number, torn = 0) {
+export function print(k: Kit, q: [number, number, number][], n: [number, number, number], px: [number, number, number, number], tone: number, torn = 0) {
   const [a, b, c, d] = q, mid = (p: number[], r: number[], t: number) => p.map((v, i) => v + (r[i] - v) * t) as [number, number, number], U = (x: number, y: number) => [(px[0] + (px[2] - px[0]) * x) / 1024, 1 - (px[3] + (px[1] - px[3]) * y) / 1024] as [number, number];
   const pts = torn ? [a, b, mid(b, c, 1 - torn), mid(d, c, 1 - torn * 0.8), d] : q, uv = torn ? [U(0, 0), U(1, 0), U(1, 1 - torn), U(1 - torn * 0.8, 1), U(0, 1)] : [U(0, 0), U(1, 0), U(1, 1), U(0, 1)]; let i = 0;
   k.rgb = [tone, tone, tone * 0.97]; k.uvMap = () => uv[i++ % uv.length]; k.poly('papers', pts, n); k.rgb = null; k.uvMap = null;

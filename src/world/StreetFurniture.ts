@@ -28,6 +28,7 @@ import { FarSet, NearPool, type Model } from './streets/propPool';
 import type { Mark } from './streets/dressing';
 import { PlacedPieces } from './streets/placedPieces';
 import { WONDER_BUILDERS } from './streets/wonderKit';
+import { shedObstacles, shedSolids, SiteSheds } from './streets/siteSheds';
 import { frameUniform } from '../render/frameUniform';
 
 /** A fixed box collider: centre, half extents, yaw about +y then pitch about the box's own x. */
@@ -204,6 +205,7 @@ export class StreetFurniture {
     if (far.length) { this.farSet = new FarSet('furniture.far', far, 3000); this.root.add(...this.farSet.meshes); }
     this.nearBase = base; this.nearClose = mats.close ?? KIT_CLOSE;
     this.placed = new PlacedPieces({ ...PROP_BUILDERS, ...WONDER_BUILDERS }, (k) => mats.material(k), base); this.root.add(this.placed.root);
+    const sheds = new SiteSheds((k) => mats.material(k), base === 2); await sheds.load().then(() => { this.sheds = sheds; this.root.add(sheds.root); }).catch((e) => console.warn('[furniture] sidewalk sheds', e));
     if (this.kitTypes.has('callbox')) await this.addKit('callbox', byType.get('callbox')!, [[-1, 0, { globe: build('callbox', 1, 0).globe }]], mats).catch((e) => console.warn('[furniture] alarm globes', e));
     if (byType.has('subway')) await this.addKit('subway', byType.get('subway')!, (base === 2 ? [2] : base === 1 ? [1, 2] : [0, 1, 2]).map((l) => [l, 0, build('subway', l, 0)]), mats).catch((e) => console.warn('[furniture] kit subway', e));
     this.redo();
@@ -250,6 +252,7 @@ export class StreetFurniture {
     const ms: (THREE.InstancedMesh | THREE.BatchedMesh | THREE.Mesh)[] = [], add = (c: (typeof ms)[number], of: THREE.Object3D) => { c.castShadow = of.castShadow; c.receiveShadow = of.receiveShadow; c.layers.mask = of.layers.mask; c.frustumCulled = false; g.add(c); ms.push(c); };
     for (const m of this.kitDraws.flatMap((d) => [d.mesh, ...(d.casters ?? [])])) { const c = new THREE.InstancedMesh(m.geometry, m.material, 1); c.setMatrixAt(0, new THREE.Matrix4()); add(c, m); }
     for (const p of [...this.pools.values(), ...(this.caster ? [this.caster] : [])]) add(p.one(), p.mesh);
+    for (const m of this.sheds?.meshes ?? []) add(new THREE.Mesh(m.geometry, m.material), m);
     for (const m of this.farSet?.meshes ?? []) { const c = new THREE.Mesh(m.geometry.clone(), m.material); (c.geometry as THREE.InstancedBufferGeometry).instanceCount = 1; add(c, m); }
     return () => { for (const c of ms) { c.removeFromParent(); if ('dispose' in c) c.dispose(); } };
   }
@@ -276,12 +279,13 @@ export class StreetFurniture {
       else if (R[type] && (includeSignals || this.market || !FLOWERS[type])) /* the ground's dressing asks once, for everything that will ever stand there */ out.push({ x, z, r: R[type] });
     if (includeSignals) for (const s of this.data?.signals ?? []) out.push({ x: s[0], z: s[1], r: 0.2 });
     // the 23rd St BMT entrances (exteriors SLICE_SUBWAYS, 1.7 × 4.6 m railed wells): five circles r 1.0 along each, every corner of the rect inside one (sim saw corner clips with three)
+    out.push(...shedObstacles());
     for (const [x, z, yaw] of SLICE_SUBWAYS) for (const d of [-1.84, -0.92, 0, 0.92, 1.84]) out.push({ x: x + Math.sin(yaw) * d, z: z + Math.cos(yaw) * d, r: 1.0 });
     return out;
   }
 
   /** the heavy goods by the shop doors, as posts for the physics */
-  solids() { return workPosts(this.data?.items ?? [], (x, z) => heightAt(x, z) + CURB_HEIGHT); }
+  solids() { return [...workPosts(this.data?.items ?? [], (x, z) => heightAt(x, z) + CURB_HEIGHT), ...shedSolids()]; }
 
   /** what leaves its mark on the sidewalk: hydrants run rust, bus stops collect gum */
   marks(): Mark[] { return (this.data?.items ?? []).flatMap(([type, x, z]) => (type === 'hydrant' || type === 'busstop' || type === 'bags' || type === 'trashcan' ? [{ x, z, kind: type as Mark['kind'] }] : [])); }
@@ -380,7 +384,7 @@ export class StreetFurniture {
   update(dt: number, cam: THREE.Vector3) {
     furnitureUniforms.time.value += dt;
     this.flashTick(dt);
-    this.signPoles?.update(cam, dt);
+    this.signPoles?.update(cam, dt); this.sheds?.update(cam);
     if ((this.t -= dt) > 0 || !this.data) return;
     this.t = 0.5;
     if (Math.abs(cam.x - this.stood.x) < 1 && Math.abs(cam.z - this.stood.z) < 1) return; // the lists still hold
@@ -416,6 +420,7 @@ export class StreetFurniture {
     }
   }
   private placed: PlacedPieces | null = null;
+  private sheds: SiteSheds | null = null;
   /** For scenes: puts a piece on the sidewalk (any of the furniture's kinds, or crackedpot, dominoes, iceblock, hydrantopen, paperbundle) and answers with the function that takes it away.
    *  Does nothing before the kits are in. Walkers know nothing of it: the sim keeps its own list. */
   place(name: string, x: number, z: number, yaw = 0, seed = 0): () => void { return this.placed?.place(name, x, z, yaw, seed) ?? (() => undefined); }
