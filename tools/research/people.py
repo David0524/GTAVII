@@ -1,6 +1,6 @@
-"""Shares from docs/research/people/tally.csv. Every share is of the people on whom that feature could be seen."""
-import csv, collections, pathlib
-R = list(csv.DictReader(open(pathlib.Path(__file__).parents[2] / 'docs/research/people/tally.csv')))
+"""Shares from docs/research/people/tally.csv, or another file of that folder named as argument. Every share is of the people on whom that feature could be seen."""
+import csv, collections, pathlib, sys
+R = list(csv.DictReader(open(pathlib.Path(__file__).parents[2] / 'docs/research/people' / (sys.argv[1] if len(sys.argv) > 1 else 'tally.csv'))))
 WARM = [r for r in R if not r['scene'].endswith('s')]          # an "s" marks scenes with coats (spring)
 def show(name, rows, f):
     c = collections.Counter(v for v in map(f, rows) if v and v != '-'); n = sum(c.values())

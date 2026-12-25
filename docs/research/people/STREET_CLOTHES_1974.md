@@ -15,7 +15,7 @@ No picture is stored here and nobody is named. Children are not counted.
   street food sellers; the place is not certain.
 - **Place and hour:** mostly office plazas on Park and Sixth Avenue, in sun, probably around lunch. Office
   workers are over-represented. **Do not use these shares for Times Square, 42nd Street or the side streets.**
-- **Evening: nothing found.** No open film of a midtown summer evening from these years turned up, so there
+- **Evening: nothing found** (second search at the end). No open film of a midtown summer evening from these years turned up, so there
   are no evening numbers here.
 - **Reading errors:** old video copy. Navy, black and charcoal cannot be told apart ("dark"). Sex, age and build
   are how a person looks on film. A few people may be counted twice where a shot returns. Shares under
@@ -88,3 +88,32 @@ could be measured.
 
 - men (n=115): dark/dark 29, grey/grey 13, tan/tan 7, white/tan 5, tan/dark 5, brown/dark 4, lightblue/dark 4, white/dark 4, blue/blue 4, tan/brown 3, grey/dark 3, purple/dark 2, orange/dark 2, blue/dark 2, green/blue 1, tan/blue 1, tan/grey 1, tan/white 1, lightblue/blue 1, lightblue/brown 1, brown/tan 1, green/green 1, grey/brown 1, pink/dark 1, white/blue 1, print/blue 1, dark/blue 1, green/tan 1, grey/blue 1, blue/brown 1, print/brown 1, brown/grey 1, lightblue/tan 1, brown/brown 1, lightblue/white 1, print/dark 1, dark/white 1, white/brown 1, yellow/tan 1, dark/tan 1, grey/white 1, yellow/dark 1
 - women (n=45): white/dark 6, lightblue/blue 3, white/red 2, red/white 2, print/red 2, white/white 2, white/tan 2, tan/tan 2, blue/dark 1, purple/dark 1, purple/blue 1, brown/brown 1, orange/tan 1, red/blue 1, white/purple 1, tan/dark 1, dark/dark 1, brown/tan 1, pink/dark 1, dark/blue 1, orange/grey 1, white/print 1, white/green 1, red/print 1, pink/pink 1, yellow/dark 1, dark/yellow 1, tan/brown 1, white/brown 1, print/dark 1, print/white 1, red/dark 1
+
+## Second search: midtown at night, 42nd Street and Eighth Avenue by day (25 December)
+
+**Not found.** No open film on archive.org that shows countable people there in 1973 to 1975. Five searches, the likely
+hits looked at:
+
+| archive.org item | Seen | Why not |
+|---|---|---|
+| `SotlVq6XFfp75PgJTtG9JaLIMxk2TQ` | Times Square at night, 10:30 to 10:44 | signs only, people too dark to count |
+| `202302_Magnet_0037` | theater marquees at night, 15:12 | marquee shows a film of 1966 |
+| `V0AP70vIjvPC69285x8x5UlgV3c00L` | pairs in front of night signs, 8:55 to 9:03 | staged, four people, no date |
+| `0240_When_the_Circuit_Breaks_...` (1975) | not opened | its shot list names only a building on 42nd Street |
+| `201112_New_York_City_Scenics` | packed street by day, 0:18 to 3:08 | countable, but a cool day and probably not midtown: see below |
+
+Feature films of the time (some shot on 42nd Street) were left out on purpose: no copies of commercial films.
+
+### Side result: 90 people on a packed shopping street, cool day (`tally_cool_day.csv`)
+
+Outtakes marked "Total Energy", no date; cars and clothes look like the early to middle 1970s. The narrow street looks like
+Nassau Street downtown, which is a guess. **Do not use it for summer clothes.** It is kept apart because here people walk
+toward the camera, so faces can be read (46 men, 44 women):
+
+- **Glasses: 12 of 46 men, 7 of 44 women.** The first count (16 of 150, 5 of 78) is too low, as said there: use about
+  1 man in 4 and 1 woman in 6.
+- **Beard or moustache:** 6 of 46 men. **Hat:** 4 men, 1 woman, on a cool day.
+- **Men's hair (44):** short 43%, over the ears or to the collar 32%, bald 14%, afro 11%.
+- **Women's hair (42):** long 38%, to the collar 26%, short 26%, afro 7%, pinned up 2%.
+- **From about 30 up (31):** average 71%, full 26%, slim 3%: the same picture as in the first count.
+- Bright colors here too are mostly on women: red and orange coats.
