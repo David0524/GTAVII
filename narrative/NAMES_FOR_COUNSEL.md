@@ -4,7 +4,7 @@
 
 **Our rules.** A joke name must be plainly a parody, must not contain a whole real mark, must not be a one-letter swap, and must use its own colors, lettering and slogan. When we found that an original name matched a real business, we changed it. **Read first:** the 14 rows marked ▲, then the real places at the end.
 
-## 1. Parodies of real companies (48)
+## 1. Parodies of real companies (50)
 
 Why these should be safe: each jokes on the real name in different words, does not contain it whole, and has its own artwork.
 
@@ -27,6 +27,7 @@ Why these should be safe: each jokes on the real name in different words, does n
 | Ambletrak | Amtrak (National Railroad Passenger Corp., 1971) | intercity passenger railroad | |
 | Appalled Chemical | Allied Chemical (Allied Chemical Tower) | chemical company / building | |
 | B. Alderman & Co. | B. Altman & Co. | department store | |
+| Bland Clothes | Bond Clothes | men's clothier, Times Square | |
 | Bustle Brogues | Buster Brown (children's shoes) | shoe store | |
 | Chrysalis | Chrysler (the Chrysler Building) | carmaker / building | |
 | Del Vista | Del Monte (canned fruit and vegetables) | canned goods | |
@@ -35,6 +36,7 @@ Why these should be safe: each jokes on the real name in different words, does n
 | Ghoul Menthols | Kool | cigarettes | |
 | Glenfuddle | Glenfiddich (single malt Scotch) | Scotch whisky | |
 | Hotel Dicey | Hotel Dixie (Carter from 1976) | hotel, W 43rd St with a passage from 42nd | |
+| Hotel Regional | National Hotel (592 Seventh Ave) | hotel, Seventh Ave south of 42nd St | |
 | Interstellar Harvester | International Harvester | trucks | |
 | Knell Telephone | New York Telephone / the Bell System | telephone company / building | |
 | Kodger Color | Kodak (the Grand Central Colorama) | film and cameras | |
