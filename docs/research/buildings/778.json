@@ -565,11 +565,11 @@
   "built": "not known",
   "demolished": null,
   "heightM": null,
-  "storeys": 3,
+  "storeys": 2,
   "footprint": null,
   "use": "Garage with rooms above",
   "front": {
-   "all": "Narrow white painted brick house, three stories, small windows, wide garage door."
+   "all": "White painted brick, two stories: three small windows in one row upstairs, below a wide roll-down garage door at the right and a small door at the left, a thin flat canopy between them."
   },
   "sides": null,
   "shops1974": [],
@@ -587,7 +587,8 @@
   "records": [],
   "confidence": "C",
   "openQuestions": [
-   "House number is read from position, the caption is cut off"
+   "House number is read from position, the caption is cut off",
+   "Height 9.1 m was set for three stories; the photo shows two, so about 7 to 8 m is likelier."
   ],
   "verdict": "wrong building",
   "verdictWhy": "The map has 15.2 m here; the photo shows a three-story white garage house.",

@@ -1400,7 +1400,7 @@
   "footprint": null,
   "use": "Tenement over shop",
   "front": {
-   "all": "Yellow-tan brick, dark bracketed cornice, fire escape; large projecting sign."
+   "all": "Brick painted strong orange-ochre, dark bracketed cornice, fire escape; large projecting sign."
   },
   "sides": null,
   "shops1974": [],
@@ -1418,7 +1418,8 @@
   "records": [],
   "confidence": "C",
   "openQuestions": [
-   "City record says 5 stories"
+   "City record says 5 stories",
+   "The orange paint is of the 1980s photo; the color in 1974 is not known."
   ],
   "verdict": "wrong front",
   "verdictWhy": "Game draws 5 stories. The photo shows 4.",
@@ -1441,7 +1442,7 @@
   "footprint": null,
   "use": "Commercial over grocery",
   "front": {
-   "all": "Tan brick with a shaped light parapet, one very wide window group per floor, fire escape across the front."
+   "all": "Brick painted strong orange-ochre with a shaped light parapet, one very wide window group per floor, fire escape across the front."
   },
   "sides": null,
   "shops1974": [],
@@ -1458,7 +1459,9 @@
   ],
   "records": [],
   "confidence": "C",
-  "openQuestions": [],
+  "openQuestions": [
+   "The orange paint is of the 1980s photo; the color in 1974 is not known."
+  ],
   "verdict": "wrong front",
   "verdictWhy": "Game draws 5 stories, 2 bays. Real: 4 stories, one wide window group per floor.",
   "grade": 2,
