@@ -1,0 +1,489 @@
+{
+  "id": "barks.park",
+  "core": false,
+  "note": "Bryant Park and Madison Square Park: sleepers, readers, small dealers (no drug detail).",
+  "lines": [
+    {
+      "context": "idle",
+      "emotion": "tired",
+      "text": "Bench is mine till sunrise. Then it's the pigeons'."
+    },
+    {
+      "context": "idle",
+      "emotion": "wry",
+      "text": "Library's the only building that never asked me to leave."
+    },
+    {
+      "context": "idle",
+      "emotion": "low",
+      "text": "Park's empty by nine. Everybody in it is buying or watching."
+    },
+    {
+      "context": "idle",
+      "emotion": "weary",
+      "text": "Chess, mister? Quarter a game. I win, you learn."
+    },
+    {
+      "context": "complain",
+      "emotion": "weary",
+      "text": "Cops rousted me twice tonight. Where'm I supposed to sleep?"
+    },
+    {
+      "context": "rain",
+      "emotion": "tired",
+      "text": "Rain. Under the trees. Trees leak."
+    },
+    {
+      "context": "heat",
+      "emotion": "tired",
+      "text": "Hot night. Grass is cooler than my room was."
+    },
+    {
+      "context": "collision",
+      "emotion": "annoyed",
+      "text": "Hey! Watch the feet! These are all I got!"
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Run! Run! Nobody runs through the park for fun."
+    },
+    {
+      "context": "brownout",
+      "emotion": "worried",
+      "text": "Lights out. Stay where people can see you."
+    },
+    {
+      "context": "night",
+      "emotion": "low",
+      "text": "Keep walking, mister. Nothing here for you."
+    },
+    {
+      "context": "idle",
+      "emotion": "friendly",
+      "text": "Pigeons know me. Pigeons are good people."
+    },
+    {
+      "context": "greet",
+      "emotion": "wry",
+      "text": "Bench is taken. All the benches are taken. By me, mostly."
+    },
+    {
+      "context": "greet",
+      "emotion": "low",
+      "text": "Spare a quarter? No? A dime? A spare word, then?"
+    },
+    {
+      "context": "greet",
+      "emotion": "friendly",
+      "text": "Nice out. The statue's watching. He doesn't miss much."
+    },
+    {
+      "context": "player_running",
+      "emotion": "annoyed",
+      "text": "Whoa! Some of us are sleeping here!"
+    },
+    {
+      "context": "player_running",
+      "emotion": "dry",
+      "text": "Running through the park? Brave. Or dumb. Mostly dumb."
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Go on, scare the pigeons. They had it coming."
+    },
+    {
+      "context": "collision",
+      "emotion": "annoyed",
+      "text": "You kicked my book! I was on the good part!"
+    },
+    {
+      "context": "collision",
+      "emotion": "hurt",
+      "text": "Ow! I live here, you know. This is my living room."
+    },
+    {
+      "context": "night",
+      "emotion": "low",
+      "text": "Park at night. Everybody's somebody you shouldn't ask about."
+    },
+    {
+      "context": "night",
+      "emotion": "wry",
+      "text": "Stars? In Manhattan? That's a streetlight, friend."
+    },
+    {
+      "context": "night",
+      "emotion": "tired",
+      "text": "Two more hours till the sprinklers. Then I move benches."
+    },
+    {
+      "context": "heat",
+      "emotion": "tired",
+      "text": "Shade moved. I didn't. Now I'm a raisin."
+    },
+    {
+      "context": "heat",
+      "emotion": "wry",
+      "text": "Fountain's dry. Pigeons are filing a complaint."
+    },
+    {
+      "context": "heat",
+      "emotion": "low",
+      "text": "Library's air-conditioned. Library closes at six. Then it's me and the heat."
+    },
+    {
+      "context": "rain",
+      "emotion": "wry",
+      "text": "Rain. The newspapers I sleep under are getting a second edition."
+    },
+    {
+      "context": "rain",
+      "emotion": "tired",
+      "text": "Under the big tree. Me and six strangers and one opinion: rain stinks."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "easy",
+      "text": "Hey, friend. You again. Bench is free, the pigeons aren't."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "grateful",
+      "text": "You chased those punks off my bench. I owe you a sandwich.",
+      "recall": "helped"
+    },
+    {
+      "context": "antagonize",
+      "emotion": "grumbling",
+      "text": "Find your own bench. This one's spoken for since Eisenhower."
+    },
+    {
+      "context": "fear",
+      "emotion": "scared",
+      "text": "Not here, not in the park! People sleep here!",
+      "recall": "violence"
+    },
+    {
+      "context": "accept_apology",
+      "emotion": "grudging",
+      "text": "Sit down, friend. The bench forgives."
+    },
+    {
+      "context": "reject_apology",
+      "emotion": "contemptuous",
+      "text": "Go apologize to the pigeons."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "cold",
+      "text": "You yelled at me last week. Pigeons have better manners.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ],
+      "grudge": 1
+    },
+    {
+      "context": "antagonize",
+      "emotion": "provoking",
+      "text": "Go on, insult an old man again. Big man.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ],
+      "grudge": 2
+    },
+    {
+      "context": "forgiven",
+      "emotion": "softening",
+      "text": "Sit, sit. Old men don't hold grudges. Too tiring.",
+      "grudge": 0,
+      "recall": "insulted"
+    },
+    {
+      "context": "last_straw",
+      "emotion": "furious",
+      "text": "You want trouble with an old man? Come here, then.",
+      "grudge": 3,
+      "recall": "insulted"
+    },
+    {
+      "context": "collision",
+      "emotion": "annoyed",
+      "text": "Easy! I just got comfortable!"
+    },
+    {
+      "context": "collision",
+      "emotion": "startled",
+      "text": "Whoa! There's a whole park, and you picked my spot!"
+    },
+    {
+      "context": "collision",
+      "emotion": "dry",
+      "text": "Sure, go right through me. Everybody else does."
+    },
+    {
+      "context": "collision",
+      "emotion": "annoyed",
+      "text": "My coffee! That was a warm one!"
+    },
+    {
+      "context": "collision",
+      "emotion": "hurt",
+      "text": "That's the bad knee. You found the bad knee."
+    },
+    {
+      "context": "player_running",
+      "emotion": "dry",
+      "text": "Lap two costs a quarter."
+    },
+    {
+      "context": "player_running",
+      "emotion": "startled",
+      "text": "What's chasing you? Is it coming this way?"
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Slow down. The park's only a few blocks. You'll run out."
+    },
+    {
+      "context": "player_running",
+      "emotion": "annoyed",
+      "text": "Watch the cardboard! That's a bedroom!"
+    },
+    {
+      "context": "player_running",
+      "emotion": "dry",
+      "text": "Everybody runs through. Nobody ever sits."
+    },
+    {
+      "context": "brownout",
+      "emotion": "dry",
+      "text": "Power's out. Makes no difference out here. Welcome to the neighborhood."
+    },
+    {
+      "context": "brownout",
+      "emotion": "wry",
+      "text": "Look at that. You can see a star. There's just the one."
+    },
+    {
+      "context": "brownout",
+      "emotion": "low",
+      "text": "All the windows went at once. Like somebody shut a book."
+    },
+    {
+      "context": "greet",
+      "emotion": "friendly",
+      "text": "Sit if you're sitting. This side gets the breeze."
+    },
+    {
+      "context": "greet",
+      "emotion": "dry",
+      "text": "You look like somebody with a home. How is it?"
+    },
+    {
+      "context": "rain",
+      "emotion": "dry",
+      "text": "Bench is wet. Other bench is wetter. I've checked them all."
+    },
+    {
+      "context": "complain",
+      "emotion": "weary",
+      "text": "Somebody took my good cardboard. Refrigerator box. You can't get those."
+    },
+    {
+      "context": "complain",
+      "emotion": "dry",
+      "text": "They water the grass at four in the morning. Guess who's on the grass."
+    },
+    {
+      "context": "fear",
+      "emotion": "hushed",
+      "text": "I'm asleep. I've been asleep the whole time."
+    },
+    {
+      "context": "fear",
+      "emotion": "nervous",
+      "text": "Bench is yours. Both benches. I was leaving."
+    },
+    {
+      "context": "fear",
+      "emotion": "nervous",
+      "text": "Take the blanket. It's got a history, but take it."
+    },
+    {
+      "context": "fear",
+      "emotion": "hushed",
+      "text": "Quiet. Be a bush."
+    },
+    {
+      "context": "fear",
+      "emotion": "startled",
+      "text": "Whoa! I'm up! I'm moving! I'm gone!"
+    },
+    {
+      "context": "fear",
+      "emotion": "tense",
+      "text": "Go around. The path goes around. Please go around."
+    },
+    {
+      "context": "fear",
+      "emotion": "shaken",
+      "text": "I got one shoe and I'm leaving with it."
+    },
+    {
+      "context": "complain",
+      "emotion": "sour",
+      "text": "Man can't even be homeless in peace."
+    },
+    {
+      "context": "complain",
+      "emotion": "dry",
+      "text": "Even the pigeons moved up a tree since that one came around."
+    },
+    {
+      "context": "wanted",
+      "emotion": "dry",
+      "text": "The cops are here for you or the pigeons. My money's on the pigeons."
+    },
+    {
+      "context": "wanted",
+      "emotion": "low",
+      "text": "Sit. Read. Hold the paper up. Right side up."
+    },
+    {
+      "context": "wanted",
+      "emotion": "weary",
+      "text": "Run if you want. I've got the bench till six."
+    },
+    {
+      "context": "bruised",
+      "emotion": "dry",
+      "text": "You lost a fight or you found a rake."
+    },
+    {
+      "context": "bruised",
+      "emotion": "kind",
+      "text": "Water fountain works today. First time since spring."
+    },
+    {
+      "context": "bruised",
+      "emotion": "wry",
+      "text": "Check in two. That's how your face looks. Like check in two."
+    },
+    {
+      "context": "sharp",
+      "emotion": "suspicious",
+      "text": "Don't sit there in that. I know what sat there before."
+    },
+    {
+      "context": "sharp",
+      "emotion": "wry",
+      "text": "Overdressed for a bench. Underdressed for the statue."
+    },
+    {
+      "context": "sharp",
+      "emotion": "dry",
+      "text": "Spare some change? Spare some buttons?"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "alarmed",
+      "text": "It's a PARK! There's no driving in a PARK!"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "dry",
+      "text": "You missed the statue. Everyone's very disappointed."
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "furious",
+      "text": "Pawn takes car! Get off the grass!"
+    },
+    {
+      "context": "wanted",
+      "emotion": "dry",
+      "text": "Benches are full of people who didn't see you. Best audience in town."
+    },
+    {
+      "context": "wanted",
+      "emotion": "hushed",
+      "text": "Stand behind the statue. He's covered for worse."
+    },
+    {
+      "context": "bruised",
+      "emotion": "concerned",
+      "text": "Lie down a while. The grass is dry over by the fence."
+    },
+    {
+      "context": "bruised",
+      "emotion": "dry",
+      "text": "Whoever did that, I hope he's got a sore hand."
+    },
+    {
+      "context": "sharp",
+      "emotion": "wry",
+      "text": "You sit on that bench, the bench gets a better reputation."
+    },
+    {
+      "context": "sharp",
+      "emotion": "impressed",
+      "text": "Look at that. Somebody ironed the whole person."
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "shaken",
+      "text": "The tree was there first! The tree was there a hundred years!"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "dry",
+      "text": "First car we've had in here all week."
+    },
+    {
+      "context": "wanted",
+      "emotion": "dry",
+      "text": "Sit there and snore. I'll handle the talking."
+    },
+    {
+      "context": "wanted",
+      "emotion": "tense",
+      "text": "Two of them by the fountain. Go the other way, slow."
+    },
+    {
+      "context": "fear",
+      "emotion": "hushed",
+      "text": "Under the bench. Not that end. That end's taken."
+    },
+    {
+      "context": "fear",
+      "emotion": "nervous",
+      "text": "I got eleven cents and a sandwich. You can have the eleven cents."
+    },
+    {
+      "context": "fear",
+      "emotion": "tense",
+      "text": "Go on by. Go on. That's it. Go on by."
+    },
+    {
+      "context": "complain",
+      "emotion": "weary",
+      "text": "I moved here from the other park to get away from this."
+    },
+    {
+      "context": "complain",
+      "emotion": "sour",
+      "text": "Trouble all day, and at night it wants my bench."
+    },
+    {
+      "context": "complain",
+      "emotion": "dry",
+      "text": "You're bad for the property values. And I'm on the property."
+    }
+  ],
+  "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."
+}

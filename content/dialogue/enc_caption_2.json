@@ -1,0 +1,56 @@
+{
+  "id": "dlg.enc_caption_2",
+  "context": "Back at the bar. Felix uncaps a pen.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.cartoonist",
+      "emotion": "hopeful",
+      "text": "Well? What did the city say?"
+    },
+    {
+      "id": "c1",
+      "choices": [
+        {
+          "text": "'It's cheaper than Jersey.'",
+          "goto": "l_a"
+        },
+        {
+          "text": "'We're not lost. We're downtown.'",
+          "goto": "l_b"
+        },
+        {
+          "text": "'Ask him. He's from here.'",
+          "goto": "l_c"
+        }
+      ]
+    },
+    {
+      "id": "l_a",
+      "speaker": "npc.cartoonist",
+      "emotion": "delighted",
+      "text": "Cheaper than Jersey. The whole city in four words. Sold.",
+      "goto": "l_e"
+    },
+    {
+      "id": "l_b",
+      "speaker": "npc.cartoonist",
+      "emotion": "delighted",
+      "text": "Not lost, downtown. My editor will pretend to hate it. Sold.",
+      "goto": "l_e"
+    },
+    {
+      "id": "l_c",
+      "speaker": "npc.cartoonist",
+      "emotion": "delighted",
+      "text": "Nobody's from here. That's the joke. They'll get it. Sold.",
+      "goto": "l_e"
+    },
+    {
+      "id": "l_e",
+      "speaker": "npc.cartoonist",
+      "emotion": "warm",
+      "text": "Fifteen dollars. Look for it in the Ticker's Sunday magazine."
+    }
+  ]
+}

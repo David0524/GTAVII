@@ -1,0 +1,180 @@
+{
+  "id": "barks.street_tough",
+  "core": false,
+  "note": "Lonnie's crew and similar street toughs. Threat without slurs; scripted encounters mostly.",
+  "lines": [
+    {
+      "context": "idle",
+      "emotion": "cocky",
+      "text": "Nice night. Shame to waste it."
+    },
+    {
+      "context": "idle",
+      "emotion": "cold",
+      "text": "Lonnie says hello. Lonnie says a lot of things."
+    },
+    {
+      "context": "collision",
+      "emotion": "angry",
+      "text": "You bumped me. Now we got a problem."
+    },
+    {
+      "context": "player_running",
+      "emotion": "alert",
+      "text": "There he goes! Get him!"
+    },
+    {
+      "context": "player_running",
+      "emotion": "angry",
+      "text": "He's heading for Penn Station! Cut him off!"
+    },
+    {
+      "context": "idle",
+      "emotion": "cocky",
+      "text": "Envelope looks heavy, collector. Want help carrying it?"
+    },
+    {
+      "context": "complain",
+      "emotion": "annoyed",
+      "text": "Lost him. Lonnie's gonna be sore."
+    },
+    {
+      "context": "night",
+      "emotion": "cold",
+      "text": "Walk away, friend. Just walk."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "cocky",
+      "text": "Look who's back on our corner. You paying rent now?"
+    },
+    {
+      "context": "greet_known",
+      "emotion": "grudging",
+      "text": "You helped Manny out. Fine. You walk through. Once.",
+      "recall": "helped"
+    },
+    {
+      "context": "antagonize",
+      "emotion": "menacing",
+      "text": "Wrong block, friend. Turn around while you still got legs."
+    },
+    {
+      "context": "antagonize",
+      "emotion": "menacing",
+      "text": "You shot at my boys. You're a dead man on Ninth.",
+      "recall": "violence"
+    },
+    {
+      "context": "fear",
+      "emotion": "scared",
+      "text": "Whoa, whoa! No piece, no piece! We was just talking!",
+      "recall": "violence"
+    },
+    {
+      "context": "accept_apology",
+      "emotion": "grudging",
+      "text": "Smart move. Walk on."
+    },
+    {
+      "context": "reject_apology",
+      "emotion": "contemptuous",
+      "text": "Too late for sorry, chief."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "cold",
+      "text": "Big mouth's back. You brought friends this time?",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ],
+      "grudge": 1
+    },
+    {
+      "context": "antagonize",
+      "emotion": "provoking",
+      "text": "You talked smack on our corner. Now walk it back.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ],
+      "grudge": 2
+    },
+    {
+      "context": "forgiven",
+      "emotion": "softening",
+      "text": "Alright. You paid your respects. We're good.",
+      "grudge": 0,
+      "recall": "insulted"
+    },
+    {
+      "context": "last_straw",
+      "emotion": "furious",
+      "text": "You don't listen. Time to make you listen.",
+      "grudge": 3,
+      "recall": "insulted"
+    },
+    {
+      "context": "wanted",
+      "emotion": "amused",
+      "text": "Running? In this heat? What'd you take?"
+    },
+    {
+      "context": "wanted",
+      "emotion": "low",
+      "text": "Cut through. We'll tell 'em you went uptown. For free. This once."
+    },
+    {
+      "context": "wanted",
+      "emotion": "cold",
+      "text": "Bring cops on this corner again and we'll have words."
+    },
+    {
+      "context": "bruised",
+      "emotion": "amused",
+      "text": "Somebody beat us to it."
+    },
+    {
+      "context": "bruised",
+      "emotion": "respectful",
+      "text": "Still standing. All right. That counts."
+    },
+    {
+      "context": "bruised",
+      "emotion": "mocking",
+      "text": "Aw. Did the sidewalk start it?"
+    },
+    {
+      "context": "sharp",
+      "emotion": "hungry",
+      "text": "What time is it? On that watch you probably got."
+    },
+    {
+      "context": "sharp",
+      "emotion": "amused",
+      "text": "Nobody dresses like that who isn't lost."
+    },
+    {
+      "context": "sharp",
+      "emotion": "mocking",
+      "text": "Ooh. Careful. Some of the city might get on you."
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "amused",
+      "text": "Hey! Drive much?"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "angry",
+      "text": "You clip my car like that, you better keep going to Jersey."
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "mocking",
+      "text": "The big round thing's the wheel!"
+    }
+  ],
+  "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."
+}

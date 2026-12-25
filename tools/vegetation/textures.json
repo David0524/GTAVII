@@ -1,0 +1,137 @@
+[
+ {
+  "src": "tools/vegetation/masters/leaf_plane_albedo.png",
+  "out": "public/vegetation/tex/leaf_plane_albedo",
+  "kind": "color"
+ },
+ {
+  "src": "tools/vegetation/masters/bark_plane_albedo.png",
+  "out": "public/vegetation/tex/bark_plane_albedo",
+  "kind": "color"
+ },
+ {
+  "src": "tools/vegetation/masters/bark_plane_normal.png",
+  "out": "public/vegetation/tex/bark_plane_normal",
+  "kind": "normal"
+ },
+ {
+  "src": "tools/vegetation/masters/leaf_elm_albedo.png",
+  "out": "public/vegetation/tex/leaf_elm_albedo",
+  "kind": "color"
+ },
+ {
+  "src": "tools/vegetation/masters/bark_elm_albedo.png",
+  "out": "public/vegetation/tex/bark_elm_albedo",
+  "kind": "color"
+ },
+ {
+  "src": "tools/vegetation/masters/bark_elm_normal.png",
+  "out": "public/vegetation/tex/bark_elm_normal",
+  "kind": "normal"
+ },
+ {
+  "src": "tools/vegetation/masters/leaf_locust_albedo.png",
+  "out": "public/vegetation/tex/leaf_locust_albedo",
+  "kind": "color"
+ },
+ {
+  "src": "tools/vegetation/masters/bark_locust_albedo.png",
+  "out": "public/vegetation/tex/bark_locust_albedo",
+  "kind": "color"
+ },
+ {
+  "src": "tools/vegetation/masters/bark_locust_normal.png",
+  "out": "public/vegetation/tex/bark_locust_normal",
+  "kind": "normal"
+ },
+ {
+  "src": "tools/vegetation/masters/leaf_pinoak_albedo.png",
+  "out": "public/vegetation/tex/leaf_pinoak_albedo",
+  "kind": "color"
+ },
+ {
+  "src": "tools/vegetation/masters/bark_pinoak_albedo.png",
+  "out": "public/vegetation/tex/bark_pinoak_albedo",
+  "kind": "color"
+ },
+ {
+  "src": "tools/vegetation/masters/bark_pinoak_normal.png",
+  "out": "public/vegetation/tex/bark_pinoak_normal",
+  "kind": "normal"
+ },
+ {
+  "src": "tools/vegetation/masters/ground_wear_albedo.png",
+  "out": "public/vegetation/tex/ground_wear_albedo",
+  "kind": "color"
+ },
+ {
+  "src": "tools/vegetation/masters/ground_dirt_albedo.png",
+  "out": "public/vegetation/tex/ground_dirt_albedo",
+  "kind": "color"
+ },
+ {
+  "src": "tools/vegetation/masters/tuft_albedo.png",
+  "out": "public/vegetation/tex/tuft_albedo",
+  "kind": "color"
+ },
+ {
+  "src": "tools/vegetation/masters/lawn_albedo.png",
+  "out": "public/vegetation/tex/lawn_albedo",
+  "kind": "color"
+ },
+ {
+  "src": "tools/vegetation/masters/paver_albedo.png",
+  "out": "public/vegetation/tex/paver_albedo",
+  "kind": "color"
+ },
+ {
+  "src": "tools/vegetation/masters/paver_normal.png",
+  "out": "public/vegetation/tex/paver_normal",
+  "kind": "normal"
+ },
+ {
+  "src": "tools/vegetation/masters/litter_albedo.png",
+  "out": "public/vegetation/tex/litter_albedo",
+  "kind": "color"
+ },
+ {
+  "src": "tools/vegetation/masters/litter_nr.png",
+  "out": "public/vegetation/tex/litter_nr",
+  "kind": "data"
+ },
+ {
+  "src": "tools/vegetation/masters/flowers_albedo.png",
+  "out": "public/vegetation/tex/flowers_albedo",
+  "kind": "color"
+ },
+ {
+  "src": "tools/vegetation/masters/ivy_albedo.png",
+  "out": "public/vegetation/tex/ivy_albedo",
+  "kind": "color"
+ },
+ {
+  "src": "tools/vegetation/masters/leaf_privet_albedo.png",
+  "out": "public/vegetation/tex/leaf_privet_albedo",
+  "kind": "color"
+ },
+ {
+  "src": "tools/vegetation/masters/leaf_plane_normal.png",
+  "out": "public/vegetation/tex/leaf_plane_normal",
+  "kind": "normal"
+ },
+ {
+  "src": "tools/vegetation/masters/leaf_elm_normal.png",
+  "out": "public/vegetation/tex/leaf_elm_normal",
+  "kind": "normal"
+ },
+ {
+  "src": "tools/vegetation/masters/leaf_locust_normal.png",
+  "out": "public/vegetation/tex/leaf_locust_normal",
+  "kind": "normal"
+ },
+ {
+  "src": "tools/vegetation/masters/leaf_pinoak_normal.png",
+  "out": "public/vegetation/tex/leaf_pinoak_normal",
+  "kind": "normal"
+ }
+]

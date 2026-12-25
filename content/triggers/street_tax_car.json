@@ -1,0 +1,31 @@
+{
+  "id": "trigger.street_tax_car",
+  "volume": {
+    "at": "W 39th St & 8th Ave",
+    "radius": 12
+  },
+  "when": {
+    "flags": [
+      "flag.tax_raised"
+    ],
+    "time": [
+      "20:00",
+      "03:00"
+    ],
+    "weather": [
+      "clear",
+      "overcast"
+    ]
+  },
+  "once": false,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_tax_car",
+      "at": "W 39th St & 8th Ave",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

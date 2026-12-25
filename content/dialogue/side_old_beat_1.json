@@ -1,0 +1,18 @@
+{
+  "id": "dlg.side_old_beat_1",
+  "context": "Kearney at the station-house desk (Teddy).",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.pat_kearney",
+      "emotion": "low",
+      "text": "Eddie Duffy's in the back. Forty, and somebody took him in for directing traffic."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.pat_kearney",
+      "emotion": "low",
+      "text": "I can't walk him out in uniform. You can walk him home. Go past his old man's corner."
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "id": "dlg.m20_eleni_call",
+  "context": "M20 o6. A street phone booth, after the tail is lost. Nick on the payphone.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.nick_varelas",
+      "emotion": "low",
+      "text": "Eleni. In Kastoria we say a signature is a small fence. I signed a whole city."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.eleni_varelas",
+      "emotion": "dry",
+      "text": "Of course you did, Nikos. You sign. That's what you're for."
+    },
+    {
+      "id": "l3",
+      "speaker": "char.nick_varelas",
+      "emotion": "low",
+      "text": "What do I do?"
+    },
+    {
+      "id": "l4",
+      "speaker": "char.eleni_varelas",
+      "emotion": "cold",
+      "text": "Read, for once. Then decide what kind of man owns a building with people in it."
+    }
+  ]
+}

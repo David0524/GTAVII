@@ -322,6 +322,118 @@ improve, with no frame-time regression on the Low preset.
 10. [ ] Street furniture and call-box POIs with colliders, manholes and steam.
 Not a fit: Gaussian splats, and SSGI or volumetrics on phones.
 
+## Playtest P0: "all the characters are small floating heads" (2026-12-03)
+- **Cause:** WebGPU allows 8 vertex buffers per pipeline, and three binds each BufferAttribute as its own. Character
+  bodies (11 attributes), crowd LODs (11 + 4 instanced) and richer garments (up to 10) failed pipeline validation and
+  weren't drawn; heads (7) were. WebGL2 has no such limit, and every smoke shot ran WebGL2, so nothing caught it.
+- **Proof:** a 13-buffer mesh on Dawn WebGPU (headless, SwiftShader) gives "Invalid CommandBuffer" and no pixels; packed,
+  it draws.
+- **Fix:** `src/render/vertexBuffers.ts`, engine-wide on both backends. Before a geometry's first draw, if it binds more
+  than 8 buffers, its static Float32 per-vertex attributes are interleaved into one buffer. Integer (skinIndex),
+  instanced and already interleaved attributes are untouched, and names and values are unchanged, so shaders don't
+  change. It wraps `renderer.renderObject`, because the post pipeline nulls the render-object hook during its scene
+  pass. Street scene: 41 geometries packed. `?vbguard=0` turns it off.
+- **Guard against a repeat:** `tools/dev/wireSmoke.ts` now fails if any visible mesh binds more than 8 vertex buffers,
+  and prints each nearby character's head-to-feet height in metres and on-screen pixels. `WEBGPU=1` runs the smoke on
+  the WebGPU backend, but headless Chromium on SwiftShader loses the device when images upload (shared-image backing),
+  so full WebGPU frames still need a real GPU. Unit tests: `tests/vertexBuffers.test.ts`.
+- **Shot:** `docs/shots/heads-fix-street.jpg` (WebGL2, guard on; the guard-off frame is identical in look).
+  Characters: the holes in the back of trousers and shirts are there with and without the guard; reported to characters.
+
+## Playtest P0: "pretty laggy on my computer" (2026-12-03)
+- **What a desktop was drawing** (High, Madison Sq street, measured headless):
+  - 2.8 M triangles and 578 draws per frame, at devicePixelRatio up to 2 (on a 1440p Retina window that's 5K pixels);
+  - 3 shadow cascades (the near one re-rendered every frame);
+  - bloom plus halation (two bloom chains);
+  - the crowd at 570k triangles, every one casting shadows.
+- **CPU breakdown:** new `FrameProfile` (`__T74.prof.top()`, and the first line of the `?hud=1` perf report) times each
+  main-loop section. Headless SwiftShader inflates everything, and the GPU emulation lands in "render submit", so only
+  the ranking means anything. After render submit come player+physics+gameplay, then traffic (half of it vehicles' car-light
+  pool update), then sim. Real desktop numbers need the user's `?hud=1&bench=1` report.
+- **Ordered auto-quality** (`src/engine/AutoQuality.ts`, on by default, `?autoq=0` off, `?autoq=<n>` pins a level). Levels:
+  1. effects cadence (far cascades refresh every 90 frames, not 30; the sky probe every 6 deg);
+  2. shadow distance 60% and no crowd shadows;
+  3. shadow distance 40%;
+  4. bloom and halation off (PostFX rebuilds its graph);
+  5–8. render resolution 90 → 60% (desktop; touch keeps AdaptiveResolution).
+  - Judged in 2 s windows against 60 Hz (desktop) or 30 Hz (phone): down after two slow windows, up after five
+    comfortable ones, never back to a level left within 30 s.
+  - The level it lands on is remembered per preset, backend and screen size, and the next session starts there.
+- **Verified headless:** at about 0.4 fps it walks all 8 steps (shadows 600 → 240 m, glow rebuild, crowd shadows off,
+  DPR 1 → 0.6) without errors, and the frame still renders (shot in the session log).
+- **Not yet done:** a real-GPU before/after (frame ms, top costs). It needs the user's machine, via the `?hud=1` report:
+  its first lines now show the CPU breakdown and the auto-quality level and history.
+
+## Look work vs GTA VI (docs/briefs/RENDER_TARGET_GTA6.md)
+
+### Step 2a: cascaded sun shadows with cached far cascades (2026-12-03)
+- **Before:** one 2k shadow map, 160 m across, following the player (`?csm=0`). Nothing beyond about 80 m cast a
+  shadow, so the long late-day shadows of towers across cross streets and the park were missing.
+- **After:** `src/render/CachedCSM.ts`. High and Ultra get 3 cascades to 600 m (practical splits, about 0–100, 100–215
+  and 215–600 m); Medium gets 2 to 320 m; Low has no shadows.
+  - The near cascade is fitted to the frustum every frame.
+  - Far cascades are camera-centred squares, so turning the camera never invalidates them. They re-render only on a
+    move of a quarter of their half-width, a sun turn over about 0.15°, `invalidate()`, or age (30 or 60 frames,
+    staggered so they never render in the same frame).
+  - Standing still: about 1.05 cascade renders per frame, against 3 for stock CSM (`?csmcache=0`). Walking adds a far
+    refresh about every 25–50 m.
+- **Shots:** `docs/shots/csm-before.jpg` and `csm-after.jpg` (Madison Sq, 17:30, crane height). After: the park and
+  the bases of the far towers fall into the shadows of the blocks to the west; the near street is unchanged.
+- **Verified:** the luminance diff against stock CSM is within a few levels in the mid-distance bands. The bottom-right
+  difference is traffic.
+- **Bug found and fixed:** a cascade cached on the first frame held an empty, not-yet-streamed city behind a still
+  camera. The age refresh fixes it.
+- **vs GTA VI:** this is row 1 (soft cascaded sun shadows) in part.
+  - Done: cascades and caching.
+  - Missing: PCSS-style contact-hard, distance-soft penumbrae (we use fixed PCF soft); contact shadows; coloured-glass
+    tinting.
+  - Cost: not measurable in headless swiftshader. To be measured on desktop WebGPU and the phone with the perf overlay
+    before the next step's numbers.
+
+### Step 2b: photographed sky keyframes over the physical sky (2026-12-03)
+- **Before:** three's analytic (Preetham) SkyMesh plus an additive twilight dome (`?sky=analytic`). At noon its exposed
+  brightness bloomed the whole frame cream-white: the towers barely separated from the sky.
+- **After:** `src/render/HdriSky.ts`, `src/world/skyModel.ts`, bake `tools/textures/hdri.py`, keyframes `content/sky.json`.
+  - 14 CC0 Poly Haven "pure sky" HDRIs: 10 clear (night, dawn, sunrise, morning, mid-morning, noon, late afternoon,
+    sunset, two dusks) and 4 overcast (rain uses these). Baked: sun disc, aureole and lens rays inside 14 deg filled
+    radially from the surrounding sky, upper hemisphere, 2048x512 8-bit, about 30-85 KB each, 640 KB for all.
+  - Runtime: the two keyframes of the current weather nearest the real sun elevation (morning and evening kept apart)
+    cross-fade on a sphere over the SkyMesh. Each is rotated so its photographed sun sits at our sun's azimuth, and
+    scaled to the analytic sky's cosine-weighted mean (CPU port of the SkyMesh's Preetham model), soft-limited once
+    exposed so noon doesn't bloom white. Chroma is lifted 1.3x against the film grade, and our own sun disc is drawn on top.
+  - By day the photograph is shown alone. At twilight and night, 45% of the analytic sky (its violet dusk, the twilight
+    dome) shows through it.
+  - The haze takes the photographed horizon's hue (not its level). Under `?env=`, the PMREM IBL captures the same
+    sphere and re-captures when the keyframe pair changes.
+  - Memory: at most 4 keyframes resident (the pair plus the next either way), 4 MiB each.
+- **Shot:** `docs/shots/sky-hdri-sweep.jpg` (left analytic, right HDRI; 12:30, 17:30, 20:40, 23:00, High).
+  - Noon is the clear win: the towers read against a soft sky, with the aureole at frame right.
+  - Dusk and night are close to before, a little greyer.
+  - **Critique:** 17:30 reads greyer than the analytic blue, and the overcast set is not yet checked in a shot. Visible
+    seams between keyframes are not checked in motion (time-lapse). The night photograph's low lamp glow on the
+    horizon remains.
+- **vs GTA VI:** this is row "physical sky + HDRI blend per time/weather", in part. Missing: volumetric clouds (desktop)
+  and cloud motion. The skies are static photographs, rotated with the sun only.
+
+## Real-device findings and the integration checklist (2026-11-26)
+- **First iPhone report:** iOS 27, Chrome for iOS (WebKit). WebGPU works. Preset Low, DPR 1.13 on
+  a DPR-3 screen, 392k triangles, pinned at 30 Hz.
+  - Shipped responses: a richer perf report (interval, JS and GPU per frame, lock diagnosis, load
+    phases), adaptive DPR on touch, and a props draw distance (Low 180 m).
+  - Waiting on the user's next report from 3f61d34.
+- **Fixed real-device bugs:**
+  - half-canvas after rotation (b83317d, then fd1f496);
+  - slow load (adb6373; title-ready 137 s → 9.6 s headless);
+  - window lights changing while turning (3f61d34; measured by `tools/tests/windows.ts`).
+- **Headless limits (honest):** SwiftShader WebGPU loses its device on larger frames, so WebGPU
+  coverage, look and timing need a real GPU. Headless frames cost about 1.5 s, so the load and
+  frame budgets are proxies.
+- **Integration checklist** (each merge, on the merged result): every stream's tests,
+  `test:viewport`, `test:load`, the windows sweep, the brands check, integrated shots, frame time,
+  and a regression note here. **After the UI and gameplay merges:** the touch-only combined run on
+  a phone-emulated viewport, with screenshots (on foot → fight with lock-on and auto-fire → steal
+  a car → drive with the analog pedals → park).
+
 ## Workstreams and integration cadence
 | Stream | Branch | Brief | Owns |
 |---|---|---|---|
@@ -404,3 +516,404 @@ scripts, never reorder existing lines, and the engine resolves conflicts at merg
 ## Narrative team
 `NARRATIVE_BRIEF.md` is the prompt and brief for the story/characters/missions team, including
 the draft hook contract the engine will implement in Phase 7.
+
+## 2026-12-03 — merge batch, one verified deploy
+Merged narrative, sim (horses), vehicles, characters (skin SSS, disarm), interiors, gameplay and UI into the engine branch.
+- Conflicts: .gitignore (union); three dialogue files where UI held an older read-only copy. Kept narrative's newer continuity pass.
+- Verified locally: tsc clean, `npm test` 153 pass / 0 fail, production build, WebGL2 wire smoke.
+  - Smoke: 62 cars, 247 peds, 258 draws, no page errors.
+  - Vertex-buffer guard packed 33 geometries; none over 8 buffers.
+  - Measured bodies are 1.51 m head to feet.
+- Shot: docs/shots/merge-batch-street.jpg. The crowd stands at full height on both kerbs and the E prompt glyphs come from bindKeyGlyphs.
+- Honest critique of the shot:
+  - Facades still read flat and boxy at street level (look steps 3–5 are still to come).
+  - The trees are low-poly blobs.
+  - The far pavement is one flat slab.
+- Still open:
+  - Real-GPU before/after perf numbers need a `?hud=1&bench=1` report from a desktop.
+  - The Vercel `ignoreCommand` (build only `[deploy]` commits) needs the user's approval; until then every push builds.
+
+## 2026-12-03 — merge batch 2 (characters, vehicles, interiors, UI, audio, narrative)
+- Merged without conflicts. tsc is clean, the build passes and the WebGL2 smoke is clean (60 cars, 253 peds, 263 draws; no over-budget meshes; stature 1.75 m).
+- `npm test`: 166 pass, 1 fail. `tests/cineCast.test.ts` reports that `side_screening.layout.json` casts `char.albertine_cho`. Narrative keeps her sheet in `content/cast_side.json` (in a `{characters:[...]}` service-tier format), but the cast loaders (`src/cinematics/content.ts`, `src/characters/cast.ts`) and the test read only `content/cast/*.json`.
+  - The failure is real: at runtime Cho would spawn as a random ped in the screening cut.
+  - The fix is narrative's (move the sheet into content/cast) or cine's (read cast_side). It has been reported, and the engine doesn't edit either.
+- Shot: docs/shots/merge-batch-2-street.jpg.
+  - Honest critique: the facades are still blank brick and stucco grids with no storefronts, and the corner plaza reads as a flat slab. The facade pass is next after itemThumb and the street renames.
+- Deploy is still blocked: vercel.json carries `"ignoreCommand": "exit 0"` (from the UI merge), which needs the user to remove it.
+- **itemThumb shipped:** `host.itemThumb(id, angle)` renders the street's itemModel as a transparent 512 px webp, and `host.carThumb` is wired too.
+  - Shot: docs/shots/item-thumbs-webgl2.jpg.
+  - Critique: the revolvers' grip is a plain block (weaponMesh is shared with hands). The pretzel is a ring, not a knot. Headless WebGPU readback fails for every thumbnail renderer, including vehicles', so WebGPU is unverified until a real-GPU run.
+- **1974 street names shipped (narrative's table, applied in the pipeline):**
+  - 7 segments are now unnamed, and the 17 Lincoln Tunnel Expressway segments are now Lincoln Tunnel Approach. Geometry is identical.
+  - Shot: docs/shots/street-names-1974-10th-w27.jpg, the new corner sign.
+  - Critique: the warehouse at left is a blank dark box, and the street tree's crown hangs over the sign. Both go in the facade and tree passes.
+
+## 2026-12-03 — merge batch 3 + first-hour fixes
+- **Merged:**
+  - narrative 71141a2b: content/cast/side.json, which fixes the Cho cast gap;
+  - characters a21ff2cc (foot IK step cap) and 46896f24;
+  - interiors 1ebecd93 and 17a35087 (theatre seats);
+  - vehicles b3e8a88e and d29c359f.
+  - The one conflict was narrative's cast_side.json; I took narrative's newer side.
+  - **`npm test`: 173 pass, 0 fail.**
+- **New game now starts M1** (gameplay's first-hour bot): `newGame()` sets the clock from dusk_on_broadway's requirements (1974-06-21, 20:15, clear). A non-empty `?time=` still wins.
+- **The play camera no longer starts at the sky** (pitched 43° up, the clamp): every placement levels the pitch and drops look piled up in menus. Mouse look also skips the first event after a pointer lock and any single event over 300 px (Chromium's jump on lock).
+- **The lead knelt at the new-game spawn:**
+  - Cause: characters' foot locks kept both planted feet at the old spawn 120 m away after the teleport, so the IK folded the legs up to the pelvis (feet 0.95 m off the pavement).
+  - Fix: an engine shim releases the locks on every placement. Measured: sole −0.331 on pavement at −0.342, body 1.78 m.
+  - The proper fix (a reset, or detecting a root jump) has been asked of characters. It's probably also behind Teddy floating in M32.
+- **Wired for UI 08213f80:** `host.voiceDuration` (audio's voice manifest) and `host.voiceLine` (spoken at the listener, no subtitle).
+- Shot: docs/shots/newgame-m1-dusk.jpg.
+  - Critique: the street-lamp pool is a flat orange disc, and dusk facades go nearly black with few lit windows. The facade pass addresses the second.
+
+## 2026-12-03 — facade pass, part 1: storefront signs, cornices, window points
+- **Storefront signs** (src/world/storefrontText.ts plans them, src/world/Storefronts.ts renders them):
+  - One fascia board for each of 6,575 shop units in the interiors index, sitting above the storefront glass and inside the unit's frontage.
+  - Wording is 1974 trade words per interior kind (LUNCHEONETTE, DELICATESSEN, WINES & LIQUORS, SHOE REPAIR · SHINE…), sometimes with a generic proprietor's name (SAL'S, KAPLAN). No brands.
+  - Three builds:
+    - painted boards with a keyline (3,504);
+    - neon letters on a dark backing that glow at night (1,338);
+    - lightboxes whose panel glows (1,733).
+  - Rendering: one InstancedMesh (+1 draw), culled to 120/200/300 m by tier. The single-channel atlas has 190 texts and keeps letter proportions on any board.
+  - `?signs=0` turns them off for A/B. Tests: tests/storefrontSigns.test.ts covers no blank boards, placement above the glass, proud of the wall, and generic wording.
+- **Cornices** (src/world/props.ts):
+  - tenements and lofts: pressed-metal crown, frieze and brackets (brackets in the short-radius detail layer);
+  - pre-war offices: a stone crown;
+  - taxpayers: a coping;
+  - ends run past each wall so corners close.
+- **`world.windowsNear(x, z, r)`** for sim: open windows (AC-filled ones excluded) on residential street facades, floors 2–5.
+  - Each point is at the sill, from the shader's own grid (built in the chunk worker), with yaw facing out.
+  - Exposed as `__T74.windowsNear`, and passed to `sim.setWindowSource` if sim adds it.
+  - Markers land on every sill (docs/shots/facade-window-points.jpg).
+- Shots: docs/shots/facade-signs-cornices-day.jpg, facade-signs-night.jpg, facade-window-points.jpg.
+- Low street view: 264 draws (263 before).
+- Honest critique:
+  - No projecting blade signs yet; bars and hotels want vertical neon.
+  - Awnings are still random lengths, not tied to the shop units.
+  - Window glass is still flat: depth comes next, in the facade shader.
+  - Lightbox letters bloom a little at night.
+- **Window depth** (FacadeMaterial):
+  - Upper windows sit in a parallax recess, about 18 cm for masonry, 12 cm for deco and 6 cm for post-war. You see the shaded soffit over the head, the jambs on the far side and the sill from above.
+  - A lighter stone sill runs under each window. Lit glass is cut by the reveal.
+  - No geometry; it fades out with the distance LOD.
+  - Before/after: docs/shots/facade-window-depth-before-after.jpg. Street view: docs/shots/facade-pass-street-day.jpg.
+  - Critique: on shadowed dark brick the effect is close to invisible, because glass, reveal and wall are all near black. It reads on lit and light facades.
+
+## 2026-12-03 — merge batch 4 + gameplay tickets
+- **Merged:** audio 0486db79, vehicles 5dd45e7d, interiors 821f385d, characters e1bae97d.
+  - Characters now reset foot locks on a root jump, so the engine's placement shim is removed.
+- **New game spawns on the prow sidewalk** (world.json spawn). Measured: player (−2.15, 0.16, −19.4), standing.
+- **E taps shorter than a frame now register:** useButton gets held-or-pressed.
+- **Unarmed, the fire button punches:** Mouse0 drives the same tap (light) and 0.35 s hold (heavy) as V, and fire isn't sent to combat.
+- **Gameplay time scale** (slow-mo) now drives physics, driving, body, sim, crowd and horses.
+- **Horses render:** HorseViews is wired to `sim.wildlife`, with `audio.bindHorse` per horse. Pigeons and rats still aren't drawn.
+- Shot: docs/shots/newgame-sidewalk-spawn.jpg.
+  - Critique: the street-lamp pool is still a flat orange disc. That's next, as the streetlight pass.
+
+## 2026-12-03 — merge batch 4b
+- **Merged:**
+  - characters 335e4712: seated clips keep the hips over the root (the theatre busts P0).
+  - vehicles 927213d5 + 065da897: street cars up close (dirt, chrome, glass, sidewalls, LOD1).
+- **`host.setTimeScale`** (UI's weapon wheel): routed to gameplay's named `setTimeScale(s, 'weaponWheel')` / `clearTimeScale`. Live since batch 4c.
+- `audio.bindHorse` is called for each HorseView as it's created.
+- 180/180 tests pass. Smoke: new-game spawn on the sidewalk, no errors.
+
+## 2026-12-03 — merge batch 4c
+- **Merged** gameplay 7142b3db (named time scales) and UI 72a0a5e4 (readout and weapon wheel).
+- **The weapon wheel now slows the world.** Probe: host.setTimeScale(0.25) gives g.timeScale() 0.25, and setTimeScale(1) restores 1.
+- 182/182 tests pass, the build is clean, and the smoke run has no errors.
+
+## 2026-12-03 — M32 s6c check (UI's request)
+- **The thing at (−5.5, −24.5) is the cutscene's own "sedan" prop.** It was rendering as Bancroft variant 0, which is harvest gold and read as a cab at dusk.
+  - Fix: a plain `sedan` prop with no variant now takes the model's darkest paint (Bancroft v13, maroon). Shot: docs/shots/m32-s6c-dark-sedan.jpg.
+- **Still open, in UI's layout data:** Delphine's mark (−4.4, −22.6) is inside the sedan's rear, so she shows through the trunk. Reported to UI with a clear mark.
+
+## 2026-12-03 — streetlight pass (oversight's order, item 2)
+- **The additive orange disc is gone.** The 2,108 fixtures are now a *lamp field*: src/world/lampField.ts builds an 8 m grid listing each cell's four strongest lamps, and src/render/lampLight.ts sums them per fragment.
+  - The ground, facade and prop materials get `albedo · E / π`.
+  - The model is a cobra-head distribution: 0.06 + 0.94·cos³θ from the nadir, soft cut-off at the housing, more throw over the roadway than back at the wall, inverse-square, with a windowed 20 m reach.
+  - Light lands on what it hits (asphalt, curb faces, sidewalk, storefronts, lower facades), with a tight hotspot under each head.
+  - Cost is constant (9 texel fetches per fragment) whatever the lamp count. Grid 3.4 MB.
+- **Fixtures:**
+  - Octagonal tapered pole and collar, davit arm, teardrop cobra-head housing.
+  - Emissive refractor bowl (blooms).
+  - Camera-facing glare billboard, so far lamps read as points down the avenue.
+  - Three draw calls, as before.
+- **The 1974 mix is mercury vapour (blue-green white) almost everywhere.** Sodium only on whole avenues already converted (35% of avenues by name, 2% of fixtures).
+- Shots:
+  - docs/shots/streetlights-newgame-before-after.jpg
+  - docs/shots/streetlights-avenue-before-after.jpg
+- **Critique (honest):**
+  - People and cars aren't lit by the lamps. There are no real lights; they keep IBL and headlights. A small real-spot budget for the nearest lamps, excluded from world materials, is the next step.
+  - Diffuse only: no specular, so no wet-street lamp glints yet. That's needed for rain.
+  - The truck's headlight ground pool (vehicles' decal) is a hard-edged rectangle. Reported to vehicles.
+  - GPU cost of the 9 fetches is unmeasured on a real GPU. Headless timing isn't representative.
+
+## 2026-12-03 — merge batch 5 + M1 start fix
+- **Merged:**
+  - vehicles 3a32c64a (reflections and wear)
+  - interiors 348259e2, f44a9a81, 7f2163b6, 02446355 (the pigeon roof)
+  - UI fed7c98d and 8dea5b77 (touch controls, the wheel, the Pocketbook contract)
+  - narrative b59f49ed
+  - audio 4b3a5071 (voice banks)
+  - gameplay 2cb4c6d3 (the pocket notebook)
+- **Wired:**
+  - Vehicle reflection environment at startup, with intensity going from 1 by day to 0.12 at night.
+  - `audio.preloadDialogue` with every `dlg.*` a mission names, as it begins.
+  - `audio.preloadBarks` for the prow's pools (optional until audio f2e41f7f).
+  - `host.notebook(lead)` and `host.missionState`.
+  - gameplay `storyEvent` for missionOpen, missionDone, sideFound and placeFound, plus `bindPlaces` through the mission runtime's resolver.
+  - NAMING.md §2: ruling R1.
+- **M1 never started from a new game** (gameplay's bot).
+  - Cause: `loc.flatiron_prow` ("Broadway & 5th Ave & E 23rd St") resolved on its first two streets only. Broadway × 5th cross at 25th St, 127 m from the sidewalk spawn, so the 40 m auto-start never fired.
+  - Fix: three-street places now take every pair's crossing and average the closest two, which gives (3.5, −31.4) at the prow.
+  - Verified through the real title flow (Enter, cutscene skipped): M1 goes active at objective 0. Test: tests/placesThreeStreets.test.ts.
+- 190/190 tests pass.
+
+## 2026-12-09 — streetlights round 2 (oversight's review of the lamp pass)
+- **1. No cell edges, proven.**
+  - Top-down at 21:40 over Broadway / 5th / 23rd, lamp field off vs on: the lamps land as soft round pools with dark gaps, and nothing follows the 8 m grid.
+  - Every hard-edged shape in the frame is a vehicle headlight cone, and they are there with the field off too.
+  - The "rectangle" beside the player in the new-game view is the same at lamp intensity 0, so it is vehicles' truck headlight pool (already reported to them).
+  - Shots: docs/shots/streetlights-r2-topdown-field-off-on.jpg, docs/shots/streetlights-r2-truck-pool-proof.jpg.
+- **2. Wider pools.**
+  - The distribution goes from 0.06 + 0.94·cos³θ to 0.05 + 0.95·cos²θ, so the ovals reach about 1.4× further before falling off, with gaps still between lamps. The CPU ranking (`lampWeight`) matches.
+  - Shot: docs/shots/streetlights-r2-topdown-r1-vs-r2.jpg.
+- **3. Real lamp spots** (src/render/lampSpots.ts).
+  - Budget: low 0, medium 4, high 6, ultra 8 SpotLights, no shadows, on the lamps nearest the camera (re-picked 4×/s). `?lampspots=N` overrides.
+  - Each spot copies its field lamp: head, tint, nadir intensity, 20 m reach, dusk switch-on, cone tipped 1.2 m out along the arm.
+  - No double light: each slot's lamp is crossfaded out of the field (uniform id/fade lists, 2× vec4) by exactly what its spot fades in. A slot only takes a new lamp once it is dark, so nothing pops.
+  - The light count is fixed; unused slots sit at intensity 0 and never toggle `visible`, so there are no recompiles.
+  - Verified A/B (8 spots at fade 1 vs none, same camera): the street keeps the same brightness, and the bus roof under the lamp now catches it. Shot: docs/shots/streetlights-r2-spots-off-on.jpg.
+  - Tests: tests/lampSpots.test.ts (nearest pick, crossfade order). 192/192 pass.
+- **Bench:** `?bench=lamps` runs only baseline, "no street lights", "no lamp field (shader)" (a uniform-gated branch, so the fetches really go) and "no lamp spots". The plain `?bench=1` gets the two new cases too.
+- **Also fixed:** `MissionRuntime.status(id)` threw on an id the build doesn't have (`m.requires` of undefined, seen once in a smoke run via the UI's `missionState`). It now reports `locked`.
+- **Critique (honest):**
+  - The pools read neutral-warm white, not cool mercury. The night grade warms them, so the tint needs to go bluer or the grade needs to spare the lamps. Next on this item.
+  - The spot's pool is broader and softer than the field's (smoothstep cone vs cos²), so the hottest core under a head flattens a little when a spot takes over. It's visible only in an A/B.
+  - Still diffuse only. Wet specular comes with item 4 (road and sidewalk surface).
+
+## 2026-12-09 — merge batch 6 + M1 Mayhew hand-off
+- **Merged:**
+  - audio b06289b0 (room beds, US-spelling fixes)
+  - UI ba4467cc (title veil, map, settings)
+  - sim 82897f9f (conga-line fix, WBND lanes, placeAtWindow, DISTRICTS keys, crowd-pose masks)
+  - narrative dba0a6eb (DISTRICTS content, window staging)
+  - characters 697310cf (sit-back, faces v3, neck weld, bags, prefetch fix)
+  - vehicles fd2a6eb4 (radial headlight pool, Broadside rename, new silhouettes)
+  - interiors 03a36d10 (Arden/Herald art, stair kit, 0 floating items on 14 heroes)
+  - One conflict, content/ui/pocketbook.json (UI vs narrative). Took narrative's, a strict superset (+giver/at per story job).
+- **Mayhew missing from M1's opening** (gameplay's first-hour bot):
+  - An `auto` start never placed its `who`. Now the auto start's character walks with the player from begin() until the first escort/follow.
+  - Fixed in MissionRuntime (`companionFor`/`setCompanion`): the same character is carried into the escort, not respawned, so there's no pop.
+  - The companion now spawns at the follow slot itself (1.6 m off the right shoulder), not at a fixed world offset that could be behind the camera.
+  - Test: tests/missionCompanion.test.ts (M1 data: present from begin(), one spawn through the hand-off).
+
+## 2026-12-09 — batch 6b + three P0s
+- **Merged (6b):** characters 216af6e4 (hair v2, head-card null load, faces v3, neck drop), UI 54847338 (incl. 073c03c6), interiors db81bd5e (openDoor). Sim stays at 82897f9f as oversight listed. One conflict, docs/licenses/ASSETS.md: kept both sides.
+- **P0 weapons in host.inventory()** (UI's real-game pass): weapon items now carry `equipped` (the active lead's live pc.weapon, else the stored one), `ammo` {loaded, spare} for guns that take ammo, and state 'visible' when drawn ('hidden' otherwise; the contract has no 'drawn').
+- **P0 the Corwin door** (gameplay's M1 blocker). Measured in the live game with Rapier rays:
+  - The pipeline's decorative door for the building (a brass_double, 0.92 m off the hero door) still drew a closed leaf and jambs over the real opening; its jamb sat across the walking line. With facade cuts on, a decorative door within 2.5 m of an interiors unit door is now dropped (`unitDoorNear`).
+  - Wired `bindDoors({ open: id => interiors.openDoor(id) })`, so E "Go in" opens it.
+  - Verified: from the threshold the body walks in and `inside()` = the Corwin lobby. From 1.5 m out it reaches the door line; with a 15° camera yaw the walk drifts into interiors' left jamb, which narrows the 1.6 m opening by ~0.18 m (reported to interiors).
+  - My first probes teleported the body under the pavement (stale y while inactive) and read a false "0.82 m riser". The sill is level with the sidewalk here. The guard I added for real raised sills stays: a door opening whose sill is > 0.12 m above the sidewalk now gets steps from props.ts's door builder, whose risers are capped at 0.3 m (the controller autosteps 0.4). Not exercised at the Corwin.
+- **P0 aim camera inside the spawn pillar (iPhone black screen):** the arm root (head + shoulder offset, widest when aiming) was clamped by one ray from the head; at a pillar corner the ray missed, the root started inside, and the lens went in with it. The camera's own 0.22 m ball is now swept from the head out to the shoulder, so the root is never inside geometry. Not reproduced on device here; UI's re-film confirms.
+
+## 2026-12-09: batch 6c, sleeping and waiting move the world clock (progression blocker), Mayhew keeps pace
+- **Merged:**
+  - NPC cc75afb4: corner milling, people cross on the Walk. Their pose census 82897f9f was already in.
+  - Vehicles 825b2012: three damage severities, plus `severity` on the impact event.
+  - Interiors a967ac98: the Corwin clerk partition clears the doorway; narrative copy fixes.
+- **Gameplay 24, time skips:**
+  - Before: after M1, nothing advanced the world clock, so M2's window was about 43 real minutes away.
+  - Now gameplay's sleep and wait skips reach `worldClock` (`bindSkips`).
+  - Interiors' bed and wait markers show "Sleep" or "Wait" on the use key, which opens UI's existing sleep menu.
+  - Beds count only at the lead's home. Teddy's 9F is a cell of the Corwin lobby build, so his home counts as "Corwin, within 4 m of his bed".
+  - The engine now tells gameplay when a mission is active, so a job can't be slept through.
+  - Checked live: the lobby sofa wait moved 20:00 → 22:00. Teddy's bed slept 22:00 on 21 June → 07:00 on 22 June, with both clocks in step.
+- **Mayhew's follow:**
+  - Before: he walked at most 1.6 m/s until 6 m behind, so any faster player left him 4–5 m back. His slot also swung around the player on a look-around.
+  - Now he matches the player's pace plus a catch-up term, and the slot only turns while the player moves.
+- **Critique:**
+  - The fade is a plain engine overlay; UI may want to own a styled one. There's no shot of it.
+  - I haven't verified M2 unlocking at 21:00 on 22 June end to end through M1. That needs gameplay's bot.
+  - 9F's audio room tone keys on the cell id `interior.corwin_9f`, but the build names the cell `room_9F`, so that tone probably never plays. Reported to interiors.
+  - Vehicles 16 (pickup and panel van) waits for sim's and vehicles' map entries.
+
+## 2026-12-09: mercury streetlights read mercury
+- Measured on the ground under the pools at 22:00 (top-down, High): the old tint (0.66, 0.90, 0.84) landed at B/R 0.76–0.81 and G/R 0.90–0.92, cream white. The warm night grade (rose mids, cream highlights) and the warm pavement ate the blue-green.
+- The tint is now pre-cooled to (0.49, 0.93, 0.98), the same luminance as before: about 0.85 in the formula. The pools measure B/R 0.92–0.99 and G/R 1.02–1.06, blue-green white, with shop windows and sodium still warm next to them. The field, the lamp heads and the real spots share the constant.
+- Shot: docs/shots/streetlights-mercury-before-after.jpg.
+- Critique: this is tuned against today's grade, so if the night grade changes the tint has to be measured again. Better long term would be to grade the lamps' own contribution separately, but that would need the lamp light kept in its own buffer through the post chain, and pre-cooling the tint is enough for now.
+
+## 2026-12-09: close-quarters camera tilt (indoors, a wall behind); homes from interiors' `unit`
+- **Problem** (gameplay pass 9): indoors the arm pulls in to about 1 m, and at the default −3° pitch the frame stops at the lead's hips.
+- **Fix:** `closePitchBias(arm, userPitch, vfov)` in ThirdPersonCamera.
+  - It tilts the camera down just enough that a point 1.6 m below the head sits inside the lower 85% of the frame half, and never more than 20°.
+  - It's measured from last frame's arm and eased at 30°/s.
+  - It drops out while aiming, climbing or on a ladder, and adds nothing when the player already looks lower. On the street arm (5.6 m) it's 0.
+- **Corwin lobby, same spot:** before, a 0.85 m arm at −3° stopped at the hips. After, a 1.1 m arm at −15° shows the floor around him and his legs to about the knees. Shot: docs/shots/camera-close-quarters-before-after.jpg.
+- **Tests:** a new close-quarters test. The ease-out acceptance test now settles 60 frames before measuring instead of 10, because the tilt eases in over about 0.7 s; its spec (0.25 s hold, then 2.5 m/s) is unchanged and passes.
+- **Homes:** merged interiors' head (`inside().unit`: the child unit such as interior.corwin_9f, plus Velvet Moon and Corwin phone-tier trims). The home check keys on `unit` now; the 4 m-from-bed workaround is gone. Re-checked live: Sleep at Teddy's bed, 22:00 on 21 June → 07:00 on 22 June.
+- **Critique:**
+  - At a 1 m arm the feet still don't fit. That would take about 30° of tilt, which reads as looking at the floor, so the cap stays at 20°.
+  - Backed right against a wall or sofa, the arm reaches its 0.6 m minimum and the lens sits at the back of the head (seen in a probe). That's a separate, pre-existing case. GTA fades the player out there, and this camera has `FADE_ARM`, but nothing in the engine fades the body yet. It's next on the camera list.
+
+## 2026-12-09: frame-loop isolation (the iPhone black screen); gameplay 0a130eeb and ac8ad65d merged
+- **Cause, found by UI:**
+  - The iPhone "black screen" wasn't the camera. One police report without `clothes` made gameplay's `describeText` throw inside `gp.update`.
+  - That throw ended the engine's frame callback before the render, every frame, while UI's HUD (its own DOM loop) kept drawing.
+- **Gameplay 0a130eeb (merged, with ac8ad65d's weapon names):** descriptions are validated field by field, and `Gameplay.update()` contains its own frame errors.
+- **Engine side, `FrameGuard`** (src/engine/FrameGuard.ts):
+  - Every other stream's per-frame step in the loop runs through `guard.run(name, fn)`. A throw is caught and logged once per 5 s per system with a running count. The frame then carries on to the next system and to the render.
+  - Guarded steps:
+    - gameplay update, context and use;
+    - sim, traffic and parked cars;
+    - signals, crowd, cutscene actors and hold;
+    - vehicles, the player body and companions;
+    - interiors, missions, combatants, gun FX and ground items;
+    - audio, UI, lamp spots and the render itself.
+  - `__T74.frameGuard.errors` keeps the last error per system.
+- **Proof:**
+  - tests/frameGuard.test.ts: a system throwing "d.clothes is not iterable" every frame for 600 frames. The later systems and the render still run all 600 frames, with 2 log lines.
+  - Live: the built game with the gameplay glue's `update` replaced by that same throw. The city renders and the loop keeps going, with no render errors. Shot: docs/shots/frameguard-gameplay-throwing-every-frame.jpg.
+- **Critique:**
+  - The engine's own core (physics step, player controller, camera, world streaming, atmosphere) is not wrapped. A throw there still skips the frame's render. Those are this stream's code and should fail loudly in development.
+  - A guarded system that throws every frame is silent to the player. The report button should list `frameGuard.errors`; that's next to wire.
+
+## 2026-12-09: batch 8, memory cut (615 → 291 MB at minute 1 on Low), leaks, M2 floor check, lunge, occupancy
+- **Memory, measured** with tools/dev/heapSnap.ts (a V8 heap snapshot over CDP at minute N on Low, plus retainer paths and a dominator tree):
+  - Live JS objects were 75 MB. Typed-array backing stores were 546 MB. `performance.memory` (what the first-hour bot reads) counts both; CDP's JSHeapUsedSize, which the soak used, does not. That's why the soak said 80 MB while the bot said 631.
+  - About 370 MB was chunk vertex arrays: colour, normal, position, facade, index, uv and wallAO.
+  - Cause: on Low, lod1Radius is 1,600 m, so most of the map is resident. Every resident chunk held its lod0 meshes, but only chunks within 350 m ever draw them. Only 702 of 5,174 chunk attributes had ever been uploaded.
+- **Fix (World):**
+  - A chunk keeps lod0 and its physics parts only within max(lod0Radius, collider radius 320 m) + 75 m. Past +150 m it drops back to the lod1 shell.
+  - A shell is re-requested from the worker, nearest first, 75 m before it needs lod0.
+  - Drawn chunk meshes also hand back the CPU copies three.js keeps after upload. Positions and indices stay, because physics rebuilds colliders from them.
+  - **Result: 615 → 291 MB at minute 1 on Low.** Backing stores went 546 → 227 MB, and streaming the Corwin interiors in adds 4 MB. Street-level and 180 m overview shots are unchanged.
+- **Geometry leaks (CYCLE soak):**
+  - GroundItems now dispose their item primitives. The shared contact shadow and gun geometry are skipped.
+  - Characters' hand props and holster, and vehicles' badge, scuffs, door decals, CB coil and plates, were each fixed by their own stream.
+  - Baseline soak before the fixes: geometries plateaued at 555, with a fit of +1.5/min.
+- **M2 floor check:** `enter_interior` now matches the room the player is in (hero id, tagged child unit, cell). Before, it accepted any interior within 60 m, so "11th floor" completed on 9F. Untagged generic units keep the 60 m rule.
+- **Melee lunge:** gameplay's `notice {kind:'lunge'}` steps the body along its yaw over 0.2 s through the character controller, so walls still stop it.
+- **Report button:** lists FrameGuard errors per system.
+- **Occupancy:** sim's hero interior occupancy is wired. There were 7 occupants in the Corwin lobby, live.
+- **Critique:**
+  - A teleport into a shell chunk lands before its colliders exist. The player stands on terrain until the upgrade arrives (one worker parse). Spawn still waits for colliders.
+  - The 9F camera report (neither head nor feet in frame) is still open. I'm waiting on gameplay's position rows.
+  - Further memory cuts are possible (Uint16 indices, dropping vertex colour on Low, a smaller collider radius) and are proposed to oversight, not done.
+
+## 2026-12-09: batch 9, leak attributed, trigger files live, tight-room and handoff camera, Carry on, merges
+
+**Memory (the batch 8 CYCLE climb, ~4.6 MB/min `performance.memory`).** Not geometry. `soak GEOTRACK=1` hooks three's
+own geometry registry: every geometry counted after minute 1 is live in the scene, none orphaned; fullChunks flat
+at 29. A heap diff (`heapSnap --base=2`, CYCLE, minute 2 → 9) puts the growth in ArrayBuffer backing stores, the
+largest named holder being audio's `voiceLib.bankCache` (7.3 MB of Int16 PCM per bank, no cap). With `&sound=0` the
+same 12-minute CYCLE soak is flat from minute 5 to 12 (345–350 MB, ±4). Audio owns the cap (oversight asked for an LRU
+byte budget); the 20-minute gate (≤ 1 MB/min) is re-run when it lands. Honest: the snapshot could not name the owner
+of ~23 MB of element-held buffers; without sound they don't grow, so they are most likely audio's decoded buffers.
+
+**Request 25 (narrative's trigger files).** `src/engine/RandomEventGlue.ts`: content/triggers loads at boot into
+gameplay's RandomEvents; a firing starts the side piece where it fired (`MissionRuntime.beginTriggered` relocates its
+start place) or audio's overhear at the spot; slots are freed on end, on a walk-away (overhear 45 s at 60 m,
+encounter 300 m before its first objective) or when the encounter can't begin. Live: 32/32 loaded; the Penn grate
+overhear fired and its two lines subtitled; a cart-fire encounter began and was dropped on the walk-away.
+Critique: that encounter fired 0.2 s into a new game and took the mission slot (raised with gameplay: a new-game grace).
+
+**Camera.** Tight rooms (gl6): swing towards room when the straight arm is under 1.8 m (turns the real yaw, look
+input cancels), pivot drops under low ceilings, level arm under them. Handoff (UI board 15): for 1 s after any snap
+a post over one frame edge within 2.5 m turns the camera 0.35 rad away. In interiors' new 1.5 m walk-up corridor
+the lead is framed head to feet with a 2.2–2.7 m arm (shots/engine/batch9_walkup_corridor_camera.jpg). 16 camera
+tests, 27 µs/frame.
+
+**Also.** Request 26 (Carry on leaves the job: gameplay's CarryOnGuard in MissionRuntime, tested); street-name blades
+read right from both sides (shots/engine/batch9_street_blade_both_sides.jpg); merges: audio ca1d2909 (Kokoro behind
+?voice=kokoro), UI 095c8763 (shop doors and carts; the 14 m door reach is wide until interiors place doors), gameplay
+head, interiors 4e643776. 9F bed: not reproducible on current code (inside → room_9F, atHome true); the bot now logs it.
+
+## 2026-12-10: street bounce (W 22nd St 15:00 shade read near-black)
+- Cause, measured by turning terms off one at a time (`cam=-740,1.7,48,-90,2`, high, 1974-06-21 15:00, linear luminance, median of the shaded north facade): base 0.0016; canyon AO off 0.0016; hemisphere off 0.0012; hemisphere ×3 0.0031. The shaded wall got almost nothing from the directionless hemisphere fill (dark sooty tenement brick × vertical × canyon AO, then the ACES toe), and nothing at all modelled the light thrown back by the sunlit facade and pavement across the street, which is the main light on a shaded city wall.
+- Fix: `Atmosphere.bounce`, a shadowless DirectionalLight from the anti-sun azimuth, slightly from below, warm, at `bounceK` 0.45 × the sun (× (0.55 + 0.45 cos el)). Faces toward the sun get nothing from it. 0 under moonlight; eased to 0 indoors (`bounceScale`, driven by the interior state). `?bounce=0` for A/B.
+- After: shaded facade 0.0016 → 0.0045 (15:00), 0.0024 (12:30), 0.0037 (18:45); shaded road 0.015 → 0.021; sunlit facade, sunlit walk and sky unchanged (0.090/0.124/0.396). Brick courses and windows on the shade side now read. Shot: `shots/engine/batch9_w22_1500_bounce_before_after.jpg`.
+- Critique: still darker than a photograph of the block: about 20:1 against the pale sunlit facade, part of which is honest albedo (sooty brick against pale stone). The ACES toe at day exposure 0.6 is the rest; I left the tone curve alone, because it is a global look decision. One more lit-material light: expect a small per-pixel cost, not yet timed on the iPhone.
+
+## 2026-12-10: batch 9b (request 28 runner, Mayhew, seed, cast gate, M1 opening framing)
+- Merged UI 92eb85e1 (phone, shop counters, cast-gate veil), gameplay 621eb221 (movers keep their floor, new-game grace, phone host, seed), interiors 96a3dd62 (inside() best cell, streaming rank, keyed counters).
+- Request 28 (batch 9 gate): gameplay's 5ed04b4e cherry-picked with narrative's 7a183638/b1f00592. runDialogue honours line goto and `!`/`&&` ifs; witness chases always resolve. Hooks for 21b5a0c9 (missionWitness) wait for that push; until then the 40 s timeout counts as called.
+- MissionRuntime.fail() releases the companion (Mayhew walked on after the fail card); test fails without the fix.
+- Request 27: ?seed= (default 1974) into sim and gameplay, __T74.seed. Not done: ?fixedStep (a frame-loop change; asked separately).
+- host.castReady(): lead's real body + cast heads. __T74.standInSeen, and wireSmoke FAILs if the stand-in capsule is drawn in play.
+- M1 opening: a building corner over the left 22% of the first frame. Two causes. (1) The framing check's 1 s window ran out under the opening cutscene; it is re-armed when play begins. (2) The rig framed against director.gameplay, which had three's default 50° at aspect 1, so its edge probes aimed ~25° inside the real frame edge. The gameplay camera now takes the real lens on resize, and the probe sits at 0.75 of the screen half-width. Shot: shots/engine/batch9_m1_opening_corner_before_after.jpg.
+- Found, not fixed: the rig's sprint FOV offset is written to director.gameplay, but the director copies only position/rotation, so the sprint FOV never reaches the screen.
+- Tests 254: 249 pass, 0 fail, 5 neck-seam TODOs.
+
+## 2026-12-10 (03:40): batch 9 gates
+- Memory gate, audio 2b15c590 (16 MB bankCache LRU): 20-min CYCLE soak, sound on, WebGL2 Low headless.
+  - pmMB by minute 0–20: 288 344 335 354 373 385 371 379 380 388 392 372 372 393 396 397 400 377 379 377 388.
+  - heapMB: 72 76 80 85 83 79 77 78 78 85 81 78 78 87 79 79 79 81 85 80 80.
+  - Fit after the 5-min warmup: 0.48 MB/min (pm) and 0.16 MB/min (heap), against the ≤1 MB/min gate. PASS.
+  - Geometries 382 → 511, all in the first minutes of hopping (new chunks), flat after.
+- Interiors 7a71fa27 (floor colliders): 9F walk check, four legs out and back from the bed. Lowest y 37.16 on a floor at 37.1; no fall.
+- Request 29: witnessBegin/witnessOutcome → gameplay missionWitness / missionWitnessOutcome.
+  - The witness is the nearest live sim ped within 60 m of `from`. The sim has no scripted spawn API yet, so it isn't Lefkowitz's cast body.
+  - He walks to the nearest call box (gameplay routes when no box id is given).
+- Mayhew release: he walks away from the lead and is removed once > 25 m off and out of frame (30 s cap). No collision on that walk.
+- castReady also waits for the crowd's street templates and an empty near ring (characters 29652644, merged with the characters head).
+- Tests 255: 253 pass, 0 fail, 2 TODO.
+
+## U1 step 1: TRAA + GTAO on Ultra (2026-12-10)
+- Ultra post graph (src/render/PostFX.ts): GTAO at half resolution, temporally filtered, fed into indirect light only via `builtinAOContext`; scene pass MRT (output + velocity) into TRAA; FXAA dropped on Ultra. Ultra pixelRatio 1.5 → 1, since the supersampling only stood in for AA.
+- Gate: `quality=ultra` on the WebGPU backend only (plan section 2). `?ultrapost=1` forces it on WebGL2 for testing; Low/Medium/High never enter the branch.
+- Headless WebGPU (SwiftShader) in this container now renders near-black even with `post=0` (17 popErrorScope device errors, luma 11.6 vs 36 on WebGL), so the WebGPU path could not be verified here; WebGL2 + `ultrapost=1` builds and renders with no page errors.
+- Shot: shots/engine/u1_step1_traa_gtao_dusk_before_after.jpg (top: old Ultra, bottom: TRAA+GTAO). Edges cleaner (posts, bus); frame slightly softer; GTAO barely visible at dusk because it only touches indirect light.
+- Honest gaps: per-pass ms needs real-GPU timestamp queries (SwiftShader numbers mean nothing); skinned velocity ghosting unchecked; tier benchmark/ladder, filmic toe+LUT and 4×4096 cascades still to come.
+- Fixes along the way: `__T74.postfx` exposed; the stand-in capsule smoke check no longer fires in photo-camera (`cam=`) runs, which skip the cast gate by design.
+- Tests: 258, 256 pass, 0 fail, 2 TODO.
+- U1 step 2: Ultra sun shadows are 4 cascades at 4096 to 800 m (plan row 7; High stays 3×2048 to 600 m). Verified live at Madison Sq 17:30 (4 lights, 4096 maps). AutoQuality's shadow-distance rung still scales maxFar (it read 320 m under SwiftShader). Still to do: PCSS-soft near cascade, and a ladder rung for 4 to 3 and 4096 to 2048 (plan section 6, rung 6).
+- Bench overlay (b9e9f03e, 25e7fc6c, this commit): `?bench=1` (full A/B) or `?bench=ultra` (baseline, no GTAO, no TRAA, baseline again) turns on timestamp queries, labels each render call (scene, normals pre-pass, shadows, AO, TRAA, Bloom...) for per-pass GPU ms, and ends with a results panel (full perf report, tier line, per-pass table) with a Copy button. Verified headless (WebGL, SwiftShader): panel, tier line, adapter and all four cases present, 0 page errors; the per-pass table is empty there because SwiftShader's WebGL has no timer queries. Real numbers need the user's desktop.
+- Interiors' Ultra material is precompiled at startup on Ultra (1-triangle stand-in, compileAsync); verified it resolves without errors.
+- Merged: audio d12f0124 (horn deferral, 9.1 gate), gameplay 443857e6, interiors 08e25639 + 99783920, narrative c422ac6e, UI 7bafbf3b. Tests 258: 256 pass, 0 fail, 2 TODO.
+
+### 2026-12-10 engine: request 9 (props lit by the irradiance volume), sprint FOV, audio 32aab3a4
+- **Interiors request 9.** Engine side is done: `src/render/irradianceVolume.ts`.
+  - Lit props sample their cell's baked volume as a uniform environment: E = πL diffuse, L specular. They see no sun, hemi, lamp field or sky env, and they follow power, lampDay, flicker and the window light.
+  - `lightPropsByVolume(cellMesh, vol)` is the one-call consumer. The swap in `models.ts` is interiors'.
+  - Headless WebGL check is exact to the volume: (0.40, 0.25, 0.10) lamp side, 0.6 × 0.5 window side, 0 with lamps off. The sun has no effect.
+  - Honest gap: not yet seen in a real interior. That waits on interiors' swap.
+- **Sprint FOV fixed** (found 2026-12-0x, above). The director copied only the pose. It now also copies the gameplay lens, so the rig's sprint kick and aim zoom reach the screen. A hand-back from cinematics blends to the live gameplay lens rather than the one at acquire. `tests/cameraDirector.test.ts` covers it.
+- **Merged audio 32aab3a4** (voice bank reloads halved). The 20-min CYCLE soak is running.
+
+## U1 step 3: tier selection, title benchmark, Ultra ladder (2026-12-10)
+- **Tier selection** (`src/engine/tier.ts`, plan section 2). `?quality=` wins, then Settings > Picture quality (the engine now reads `qualityPreset` at boot), then Automatic:
+  - touch: Low;
+  - desktop: High, unless every Ultra hard gate passes. The gates: WebGPU, not touch, not a software adapter (SwiftShader/llvmpipe passed every other gate), maxTextureDimension2D ≥ 8192, maxStorageBufferBindingSize ≥ 256 MB, maxColorAttachments ≥ 4, timestamp-query, deviceMemory ≥ 8 where reported.
+  - Gates passed: a cached verdict for this adapter + build decides. With none, it starts Ultra and benchmarks on the title: GPU timestamps every 2nd settled title frame, 60 samples, median normalised to 1080p by pixel count. ≤ 11 ms keeps Ultra; 11–14 ms keeps Ultra at 0.77 render scale (plain resolution for now: no temporal upscaler yet); worse steps the live frame to the "High passes" rung and the next start is High. Leaving the title early aborts it (nothing cached). `?tierbench=1` re-runs it.
+- **Ultra ladder** (AutoQuality, plan section 6): Ultra puts its own rungs in front: GTAO lite (12 → 6 samples, a uniform), shadow maps 4096 → 2048 (resized in place; mapSize is a uniform and the targets follow it), then High passes (GTAO off, TRAA → FXAA). The shared ladder follows (cadence, shadow distance, bloom, resolution). The cascade count is compiled into every lit shader, so 4 → 3 can't happen in play: a session that last landed at or past the maps rung starts with 3 × 2048. Ultra's remembered levels moved to their own key (`|u1`), since the indices shifted. Rungs for render scale, volumetrics, night shadow lights and SSR join when those passes exist.
+- Report: the tier line now says why the tier was picked, the benchmark result and the rung. New `__T74.tier`: name, why, adapter facts, benchmark, rung, per-pass GPU ms. `__T74.quality` stays the tier-name string because harnesses compare it.
+- **Verified headless.**
+  - WebGL: auto → High, "no WebGPU".
+  - SwiftShader WebGPU: auto → High, "software adapter".
+  - WebGL `quality=ultra&ultrapost=1`: the High-passes rung switches GTAO off and TRAA to FXAA, and resizes the 4 cascade maps to 2048, with no page errors.
+  - **Not verified.** The benchmark itself never finished here: title frames under SwiftShader take seconds, and 18 frames counted in 150 s. The thresholds need the user's GPU.
+- Fixed along the way: `CachedCSM.invalidate()` threw on its sparse cache (cascade 0 is never cached). It had no callers yet; the ladder is the first.
+- **Warm passes are sliced** (9.3, oversight + PERF: the High arrival pass drew 205 classes in one frame, which on hardware is a frozen card for seconds). Each pass draws its class representatives a few per frame, sized to about 12 ms of CPU per frame (the slice doubles under 12 ms and halves over 24 ms, starting at 4, capped at 64). Then one frame draws all of them, cheap once linked, to catch variants made on second sight. The load mark now reads `warm-<tag> N classes in M slices`. Low title: 41 classes in 4 slices.
+
+## 9.4.2 (2026-12-24)
+- **Near people stopped changing places all the time** (crowd's step 1b, 3d05a4610). Only the ten nearest had full bodies, with no margin, and a group about 6 m away swapped the tenth place about once a second. Two minutes with a still player, High, WebGL2, same build: bodies started 131 to 41, shader graphs built 149 to 60. Main-thread script about 60 to 51 ms a frame (medians 59.7 before; 50.8 and 52.1 with it).
+- **Unused shader graphs are kept** for the next user (`src/render/keepShaders.ts`, the last 96, `?keepshaders=0`). 48 of the 60 left are still repeats: each person gets a new material with its own nodes. That needs shared materials in characters.
+- **One mesh per car** (vehicles 353bc314 through integration's a70061cd): cars upload only what changed.
+- **The near street is drawn before the card lifts** (loading 0e402316, `?nearhold=0`), 5 s at most.
+- Playtest: the gun and bandages can be used from the wheel and Pockets; he arrives upstairs as the elevator ride ends; he wakes on a sidewalk. Engine added: the elevator stays dark until the floor upstairs is there, 3 s at most.
+- The build budget's check per draw has a short cut (`?budgetfast=0`). It was not what made 9.4 slow.
+- Tests: 631, 629 pass, 0 fail, 2 TODO. New Game into play on WebGL2 High: 0 errors, nobody missing.
+- **Open:** 9.4 is still slower than 9.3.4 on High (about 51 against 40 ms here). (New Game on WebGPU High: into play in about 6 minutes here, 0 errors; run after the push.)
+
+## 9.4.3 (2026-12-24)
+- **Area power for M15 and M18** (`src/world/PowerGrid.ts`): `host.power(zone, 'off' | 'dim' | 'on', seconds?)`, zones `m15`, `m18` or a rectangle. Street and park lamps, windows, shop fronts, signs, traffic signals, rooms and the hum go after a second of flicker; headlights, fires and the moon stay. The eyes open by up to a stop and a half over about 15 s. Saved and restored (save section `power`, older saves have the lights on). By hand: `__T74.power.set('m18', 'off')`. Two zones at most at once.
+  - Seen on WebGL2, High and Low, Seventh Avenue at 22:30 and a hotel lobby. On WebGPU it compiles and draws without errors, but nobody has looked at a settled dark picture there.
+  - **Open:** the hero buildings of exteriors stay lit until they multiply their lights by `ctx.power`. Lit skylines far away and baked lamp light don't know about it either.
+- **Cars no longer blink out as they come near.** The detailed double took a passing car's place after a set number of frames, whether or not the build budget had let it be built: a shadow without a car until its turn came, 20 frames and more here. It now waits until it has been drawn whole (`staged` in buildBudget.ts). A checker had reported cars missing on 9.4.2 and engine put it down to the checker: that was wrong.
+- **Two patches of the 15x series** (4ea8d3b67): shop plugs upload only when they change (0001), seven savings in game logic (0004, fitted to the crowd's new near ring). 0002 waits for its pictures, 0003 (replay, off by default) for 0002.
+- Tests: 652, 650 pass, 0 fail, 2 TODO.

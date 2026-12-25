@@ -1,0 +1,36 @@
+{
+  "id": "dlg.m13_earl",
+  "context": "M13 o2. Earl's stand in the rain under an awning. He opens a small cloth-bound book.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.earl_poole",
+      "emotion": "slow",
+      "text": "Rain's good for business. Nobody looks up from under an umbrella."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.earl_poole",
+      "emotion": "slow",
+      "text": "Thirty years I've written down who I pay. Dates. Amounts. Badge numbers."
+    },
+    {
+      "id": "l3",
+      "speaker": "char.delphine_moore",
+      "emotion": "careful",
+      "text": "Why show me, Earl? Nobody gives a woman anything free on this corner."
+    },
+    {
+      "id": "l4",
+      "speaker": "char.earl_poole",
+      "emotion": "slow",
+      "text": "State's got a lottery and I'm still here. I want to be here when they're not."
+    },
+    {
+      "id": "l5",
+      "speaker": "char.earl_poole",
+      "emotion": "slow",
+      "text": "Brannock never comes before eleven. His face or his lieutenant's, twelve hundred."
+    }
+  ]
+}

@@ -1,0 +1,411 @@
+{
+  "id": "barks.strip",
+  "core": true,
+  "note": "Women working the Eighth Ave strip and hotel bars. Content rule: barks are about weather, cops, money, feet, friends. Nothing sexual.",
+  "lines": [
+    {
+      "context": "greet",
+      "emotion": "dry",
+      "text": "Evening, sugar. You lost or just walking slow?"
+    },
+    {
+      "context": "greet",
+      "emotion": "friendly",
+      "text": "Hey, Del's friend. You look tired. Everybody looks tired."
+    },
+    {
+      "context": "greet",
+      "emotion": "wry",
+      "text": "You a cop? You walk like a cop. Relax your shoulders."
+    },
+    {
+      "context": "idle",
+      "emotion": "weary",
+      "text": "My feet hurt in two languages."
+    },
+    {
+      "context": "idle",
+      "emotion": "wry",
+      "text": "Rent's due. Tax is due. Everything's due but me."
+    },
+    {
+      "context": "idle",
+      "emotion": "low",
+      "text": "Brannock's car went by twice. Twice means he's hungry."
+    },
+    {
+      "context": "idle",
+      "emotion": "warm",
+      "text": "Tina says she's doing hair by Christmas. I'd let her do mine."
+    },
+    {
+      "context": "idle",
+      "emotion": "dry",
+      "text": "Saving up for a sofa. A real one. With legs."
+    },
+    {
+      "context": "complain",
+      "emotion": "angry",
+      "text": "Fifty a week to stand on a sidewalk the city owns."
+    },
+    {
+      "context": "complain",
+      "emotion": "weary",
+      "text": "Cops on Monday, Lonnie on Tuesday. Who's Wednesday?"
+    },
+    {
+      "context": "complain",
+      "emotion": "annoyed",
+      "text": "Somebody stole my good umbrella. In July. Who does that?"
+    },
+    {
+      "context": "rain",
+      "emotion": "annoyed",
+      "text": "Rain. There goes the hair. There goes the night."
+    },
+    {
+      "context": "rain",
+      "emotion": "wry",
+      "text": "Wet night, slow night. Coffee at the Royal, anybody?"
+    },
+    {
+      "context": "rain",
+      "emotion": "dry",
+      "text": "Rain's good for one thing. Cops stay in the car."
+    },
+    {
+      "context": "heat",
+      "emotion": "tired",
+      "text": "Hot enough to fry an egg on the hood of a squad car."
+    },
+    {
+      "context": "heat",
+      "emotion": "wry",
+      "text": "Hundred degrees and they want us in nylons."
+    },
+    {
+      "context": "horn",
+      "emotion": "annoyed",
+      "text": "Keep honking, mister. I'm deaf in that ear anyway."
+    },
+    {
+      "context": "horn",
+      "emotion": "dry",
+      "text": "Horn don't make you handsome."
+    },
+    {
+      "context": "collision",
+      "emotion": "angry",
+      "text": "Watch the shoes! These cost more than your car."
+    },
+    {
+      "context": "collision",
+      "emotion": "annoyed",
+      "text": "Excuse you."
+    },
+    {
+      "context": "player_running",
+      "emotion": "alarmed",
+      "text": "Who's chasing you? Should I be running too?"
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Run, baby, run. Nobody runs on Eighth for good news."
+    },
+    {
+      "context": "player_vehicle",
+      "emotion": "angry",
+      "text": "Get off the curb, you maniac!"
+    },
+    {
+      "context": "brownout",
+      "emotion": "worried",
+      "text": "Lights out. Everybody stay where Marcus can see you."
+    },
+    {
+      "context": "brownout",
+      "emotion": "dry",
+      "text": "Dark street, dark business. Go home, ladies."
+    },
+    {
+      "context": "night",
+      "emotion": "tired",
+      "text": "Four a.m. Pie at the Royal. Best part of the night."
+    },
+    {
+      "context": "night",
+      "emotion": "warm",
+      "text": "Walk me to the bus? No? Okay. Next time."
+    },
+    {
+      "context": "idle",
+      "emotion": "proud",
+      "text": "I got a mother in a nursing home. Every dollar, the home."
+    },
+    {
+      "context": "idle",
+      "emotion": "low",
+      "text": "Club meets Sunday. Bring your five. Bring your sister."
+    },
+    {
+      "context": "idle",
+      "emotion": "wry",
+      "text": "Rule number one, says Del: count everything. Rule two: count it again."
+    },
+    {
+      "context": "complain",
+      "emotion": "weary",
+      "text": "Lonnie says he's protection. From what? From Lonnie?"
+    },
+    {
+      "context": "greet",
+      "emotion": "warm",
+      "text": "Morning, Marcus! Yes, I know it's morning. Barely."
+    },
+    {
+      "context": "greet",
+      "emotion": "dry",
+      "text": "If you're not buying, keep walking. If you're a cop, walk faster."
+    },
+    {
+      "context": "greet",
+      "emotion": "wry",
+      "text": "Hey, honey. Nice night for minding your business. Mind yours."
+    },
+    {
+      "context": "greet",
+      "emotion": "wry",
+      "text": "Look who's out. The whole avenue's out. Even the moon's working."
+    },
+    {
+      "context": "greet",
+      "emotion": "friendly",
+      "text": "Diner on the corner's got coffee if you're cold. It's terrible. Go."
+    },
+    {
+      "context": "player_running",
+      "emotion": "warm",
+      "text": "Run, sweetheart! Don't look back, it never helps!"
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Who's chasing you, the vice squad or your conscience?"
+    },
+    {
+      "context": "player_running",
+      "emotion": "dry",
+      "text": "On Eighth Avenue only the cops and the guilty run."
+    },
+    {
+      "context": "player_running",
+      "emotion": "annoyed",
+      "text": "Slow down, you'll scare the customers. They scare easy."
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Run in heels sometime. Then talk to me about fast."
+    },
+    {
+      "context": "player_running",
+      "emotion": "dry",
+      "text": "Go on. The avenue's long. Your lungs aren't."
+    },
+    {
+      "context": "collision",
+      "emotion": "alarmed",
+      "text": "Watch the wig! Watch the wig! Okay. The wig is fine."
+    },
+    {
+      "context": "collision",
+      "emotion": "angry",
+      "text": "These stockings cost me an hour's work!"
+    },
+    {
+      "context": "collision",
+      "emotion": "annoyed",
+      "text": "Knock me off these platforms and I'll sue."
+    },
+    {
+      "context": "collision",
+      "emotion": "wry",
+      "text": "Bump me again and it's ten dollars. Kidding. Twenty."
+    },
+    {
+      "context": "night",
+      "emotion": "tired",
+      "text": "Four a.m. Nothing good comes up Eighth after four. Nothing good comes up before, either."
+    },
+    {
+      "context": "night",
+      "emotion": "wry",
+      "text": "Moon's out. So are we. The moon gets paid better."
+    },
+    {
+      "context": "heat",
+      "emotion": "tired",
+      "text": "Ninety at midnight. The asphalt's still cooking from noon."
+    },
+    {
+      "context": "heat",
+      "emotion": "wry",
+      "text": "Hot night. Customers sweat, cops sweat, I just glow."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "dry",
+      "text": "You again, sugar. Looking or just looking?"
+    },
+    {
+      "context": "greet_known",
+      "emotion": "warm",
+      "text": "You ran off that creep who hit Tina. Every woman on Eighth knows.",
+      "recall": "helped"
+    },
+    {
+      "context": "greet_known",
+      "emotion": "cold",
+      "text": "You took from one of us. Eighth Avenue don't forget a face.",
+      "recall": "robbed"
+    },
+    {
+      "context": "antagonize",
+      "emotion": "cold",
+      "text": "Walk on, mister. Nothing here for you tonight."
+    },
+    {
+      "context": "antagonize",
+      "emotion": "bitter",
+      "text": "Guns on our corner. Like we didn't have enough trouble.",
+      "recall": "violence"
+    },
+    {
+      "context": "fear",
+      "emotion": "scared",
+      "text": "Get behind the car! Everybody behind the car!",
+      "recall": "violence"
+    },
+    {
+      "context": "fear",
+      "emotion": "scared",
+      "text": "I got eleven dollars and a bus token. Take 'em."
+    },
+    {
+      "context": "accept_apology",
+      "emotion": "grudging",
+      "text": "Sure, honey. Walk it off."
+    },
+    {
+      "context": "reject_apology",
+      "emotion": "contemptuous",
+      "text": "Save your sorry for somebody who's buying."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "cold",
+      "text": "Oh, look. Mister Manners. Keep walking, sugar.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ],
+      "grudge": 1
+    },
+    {
+      "context": "antagonize",
+      "emotion": "provoking",
+      "text": "Run your mouth at me again and see who's laughing.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ],
+      "grudge": 2
+    },
+    {
+      "context": "forgiven",
+      "emotion": "softening",
+      "text": "Okay, sugar. We're even. Don't start again.",
+      "grudge": 0,
+      "recall": "insulted"
+    },
+    {
+      "context": "last_straw",
+      "emotion": "furious",
+      "text": "Last time I warn you. Next time I don't talk.",
+      "grudge": 3,
+      "recall": "insulted"
+    },
+    {
+      "context": "fear",
+      "emotion": "hushed",
+      "text": "Doorway. Now. Don't run, just be in the doorway."
+    },
+    {
+      "context": "fear",
+      "emotion": "nervous",
+      "text": "I'm nobody's witness. Ask anybody. No, don't ask."
+    },
+    {
+      "context": "wanted",
+      "emotion": "cool",
+      "text": "Turn your collar down, honey. Walk like you're bored."
+    },
+    {
+      "context": "wanted",
+      "emotion": "sharp",
+      "text": "Heat's on the corner. Go around by the florist."
+    },
+    {
+      "context": "wanted",
+      "emotion": "dry",
+      "text": "They'll run out of breath before they run out of block."
+    },
+    {
+      "context": "bruised",
+      "emotion": "warm",
+      "text": "Baby, who did that? Sit a minute."
+    },
+    {
+      "context": "bruised",
+      "emotion": "wry",
+      "text": "Cold spoon, ten minutes. Trust me, I wrote the book."
+    },
+    {
+      "context": "bruised",
+      "emotion": "dry",
+      "text": "I've got a powder that'll cover that. Not the attitude, just that."
+    },
+    {
+      "context": "sharp",
+      "emotion": "amused",
+      "text": "Look at you. Somebody's rent is walking around."
+    },
+    {
+      "context": "sharp",
+      "emotion": "warm",
+      "text": "Now that's how you wear a street."
+    },
+    {
+      "context": "sharp",
+      "emotion": "sly",
+      "text": "Dressed like that, honey, I should be paying attention."
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "sharp",
+      "text": "These are my good shoes! They were ON my feet!"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "dry",
+      "text": "He stops for me. She stops for me. You stop for a lamp post."
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "amused",
+      "text": "Who taught you, honey? A bumper car?"
+    }
+  ],
+  "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."
+}

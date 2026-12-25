@@ -1,0 +1,137 @@
+{
+  "id": "mission.side_skip_board",
+  "kind": "side",
+  "title": "Abend's Board of Skips",
+  "number": null,
+  "leads": [
+    "any"
+  ],
+  "acts": [
+    2,
+    3
+  ],
+  "objectives": [
+    {
+      "id": "o1",
+      "type": "goto",
+      "text": "Abend Bail Bonds, W 31st & 8th",
+      "to": "loc.bail_bonds",
+      "radius": 20
+    },
+    {
+      "id": "o2",
+      "type": "dialogue",
+      "text": "Pick a skip from the wall",
+      "script": "dlg.side_skip_board_1",
+      "place": "interior.abend_bail"
+    },
+    {
+      "id": "o3",
+      "type": "goto",
+      "text": "Ask around at the pool hall, W 40th",
+      "to": "W 40th St & 8th Ave",
+      "radius": 20
+    },
+    {
+      "id": "o4",
+      "type": "dialogue",
+      "text": "Ask the skip's regulars",
+      "script": "dlg.side_skip_board_2",
+      "place": "interior.corner_pocket"
+    },
+    {
+      "id": "o5",
+      "type": "combat",
+      "text": "Bring the skip in breathing",
+      "mode": "takedown",
+      "targets": [
+        {
+          "archetype": "npc.park_dealer",
+          "count": 1
+        }
+      ],
+      "nonLethalAllowed": true,
+      "traversalMobile": "One context button (climb/vault), auto-aligned. No precise timing. A missed roof jump catches the ledge or drops to the fire-escape landing below. The quarry rubber-bands (never more than ~40 m ahead), so no timer fails the player.",
+      "note": "The skip runs first: chase him on foot (route), then take him down.",
+      "checkpointAfterMarker": "tv.w41_lot_fence",
+      "traversal": [
+        {
+          "move": "cellar_doors",
+          "at": "he bolts a block up Eighth and down a pair of sidewalk cellar doors on W 41st",
+          "marker": "tv.w41_cellar"
+        },
+        {
+          "move": "fence_climb",
+          "at": "a chain-link fence into a rubble lot off W 41st",
+          "marker": "tv.w41_lot_fence"
+        },
+        {
+          "move": "vault",
+          "at": "a burned-out car hulk in the lot",
+          "marker": "tv.w41_lot_car"
+        },
+        {
+          "move": "fence_climb",
+          "at": "the lot's back fence, onto W 40th",
+          "marker": "tv.w40_fence"
+        }
+      ],
+      "finish": "tackle",
+      "lawful": true,
+      "then": {
+        "restrain": true,
+        "loadIntoCar": true,
+        "doneOn": "notice quarryLoaded (Gameplay 67724f1)"
+      },
+      "place": "W 41st St & 8th Ave"
+    },
+    {
+      "id": "o6",
+      "type": "goto",
+      "text": "Hand him in at Abend's",
+      "to": "loc.bail_bonds",
+      "radius": 20
+    },
+    {
+      "id": "o7",
+      "type": "dialogue",
+      "text": "Collect your ten percent",
+      "script": "dlg.side_skip_board_3",
+      "marker": "interior.abend_bail",
+      "requireNoHeat": true
+    }
+  ],
+  "fail": [],
+  "checkpoints": [
+    "o3"
+  ],
+  "rewards": {
+    "text": "10% of bail; regulars give tips",
+    "money": 7500,
+    "payNote": "BIG JOB: the board's top skip (a bonded fur thief, $75,000 bail, 10%). Smaller skips 10% of bail."
+  },
+  "where": "Abend Bail Bonds, W 31st St & 8th Ave",
+  "systems": [
+    "witness system",
+    "interiors",
+    "combat (non-lethal)",
+    "dialogue"
+  ],
+  "mobile": "Investigation by talking; takedowns on soft lock.",
+  "rank": 13,
+  "slice": false,
+  "durationMin": 35,
+  "heat": 3,
+  "discoveryNotify": "toast",
+  "start": {
+    "type": "talk",
+    "at": "interior.abend_bail",
+    "who": "char.bondsman_rizzo"
+  },
+  "requires": {
+    "timeWindow": [
+      "10:00",
+      "02:00"
+    ]
+  }
+}

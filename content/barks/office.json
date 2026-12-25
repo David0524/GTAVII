@@ -1,0 +1,627 @@
+{
+  "id": "barks.office",
+  "core": true,
+  "note": "Office workers, lunch crowds, buyers, trade-dinner guests (Fifth Ave, Herald Sq, Madison Sq).",
+  "lines": [
+    {
+      "context": "greet",
+      "emotion": "brisk",
+      "text": "Morning. Excuse me. Morning."
+    },
+    {
+      "context": "greet",
+      "emotion": "friendly",
+      "text": "Hot enough for you? Ha. Everybody says that."
+    },
+    {
+      "context": "idle",
+      "emotion": "wry",
+      "text": "Forty-five minutes for lunch. I eat in twelve and stare for thirty-three."
+    },
+    {
+      "context": "idle",
+      "emotion": "worried",
+      "text": "They're talking layoffs on the eighth floor. Again."
+    },
+    {
+      "context": "idle",
+      "emotion": "smug",
+      "text": "Bought a calculator. Electric. Fits in my pocket. Ninety dollars!"
+    },
+    {
+      "context": "idle",
+      "emotion": "wry",
+      "text": "Insurance. We insure everything except the city."
+    },
+    {
+      "context": "idle",
+      "emotion": "low",
+      "text": "City can't pay its bills. I can't pay mine. Solidarity."
+    },
+    {
+      "context": "complain",
+      "emotion": "annoyed",
+      "text": "Subway stalled twenty minutes under Thirty-Fourth. In the dark."
+    },
+    {
+      "context": "complain",
+      "emotion": "weary",
+      "text": "Fare's thirty-five cents and the car smells like a gym."
+    },
+    {
+      "context": "complain",
+      "emotion": "annoyed",
+      "text": "My boss wants me in at eight. The train wants me in at nine."
+    },
+    {
+      "context": "rain",
+      "emotion": "annoyed",
+      "text": "Rain, and I left my umbrella at the office. Which is where I am."
+    },
+    {
+      "context": "rain",
+      "emotion": "brisk",
+      "text": "Taxi! Taxi! Nobody stops for a man in rain."
+    },
+    {
+      "context": "heat",
+      "emotion": "tired",
+      "text": "Office air-conditioning broke. We're working in our socks."
+    },
+    {
+      "context": "heat",
+      "emotion": "wry",
+      "text": "Tie in August. The things we do for pensions."
+    },
+    {
+      "context": "horn",
+      "emotion": "annoyed",
+      "text": "Honking won't move Fifth Avenue, friend."
+    },
+    {
+      "context": "horn",
+      "emotion": "brisk",
+      "text": "Green light! It's green! Go!"
+    },
+    {
+      "context": "collision",
+      "emotion": "annoyed",
+      "text": "Excuse me! Watch where you're going!"
+    },
+    {
+      "context": "collision",
+      "emotion": "brisk",
+      "text": "Sorry. Sorry. My fault. No, your fault. Sorry."
+    },
+    {
+      "context": "player_running",
+      "emotion": "startled",
+      "text": "Whoa! Late for a meeting?"
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Running in a suit? Somebody's in trouble."
+    },
+    {
+      "context": "player_vehicle",
+      "emotion": "alarmed",
+      "text": "Hey! That's a sidewalk! For walking!"
+    },
+    {
+      "context": "brownout",
+      "emotion": "worried",
+      "text": "Elevator's stuck between floors. With my boss in it. Hmm."
+    },
+    {
+      "context": "brownout",
+      "emotion": "wry",
+      "text": "Power's out. Guess we're closing early. Shame."
+    },
+    {
+      "context": "night",
+      "emotion": "tired",
+      "text": "Working late. The building sighs at night. You hear it?"
+    },
+    {
+      "context": "idle",
+      "emotion": "smug",
+      "text": "Lunch at the counter. Tuna on rye. Same as every day."
+    },
+    {
+      "context": "idle",
+      "emotion": "friendly",
+      "text": "My desk faces the Empire State. My chair faces the wall."
+    },
+    {
+      "context": "idle",
+      "emotion": "low",
+      "text": "My cousin's moving to Jersey. Says the city's finished."
+    },
+    {
+      "context": "greet",
+      "emotion": "formal",
+      "text": "Good afternoon. Lovely day for a deal."
+    },
+    {
+      "context": "complain",
+      "emotion": "weary",
+      "text": "Phone company says two weeks for a new line. Two weeks!"
+    },
+    {
+      "context": "idle",
+      "emotion": "wry",
+      "text": "Garment buyers in town. Every restaurant smells like cologne."
+    },
+    {
+      "context": "rain",
+      "emotion": "friendly",
+      "text": "Share the awning? Plenty of room."
+    },
+    {
+      "context": "greet",
+      "emotion": "tired",
+      "text": "Afternoon. Don't ask how the market's doing. Down. It's down."
+    },
+    {
+      "context": "greet",
+      "emotion": "friendly",
+      "text": "I'm on my lunch. Forty minutes of freedom and a tuna sandwich."
+    },
+    {
+      "context": "greet",
+      "emotion": "wry",
+      "text": "Elevator's out again. Twenty-two flights. Building character."
+    },
+    {
+      "context": "greet",
+      "emotion": "wry",
+      "text": "You look like you've got a meeting too. My condolences."
+    },
+    {
+      "context": "greet",
+      "emotion": "sly",
+      "text": "Afternoon. If you see my boss, I'm at the dentist."
+    },
+    {
+      "context": "greet",
+      "emotion": "brisk",
+      "text": "Morning! Coffee's terrible upstairs. Coffee's terrible everywhere. Morning!"
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Running? Must be an emergency. Or a lunch special."
+    },
+    {
+      "context": "player_running",
+      "emotion": "dry",
+      "text": "There goes somebody who missed the ten o'clock."
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Careful, you'll sweat through the collar. Then they'll know."
+    },
+    {
+      "context": "player_running",
+      "emotion": "dry",
+      "text": "Slow down! Nobody gets promoted for speed."
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Running to the bank? It closes at three. You won't make it."
+    },
+    {
+      "context": "player_running",
+      "emotion": "startled",
+      "text": "Look at that. Somebody actually excited about Midtown."
+    },
+    {
+      "context": "player_running",
+      "emotion": "alarmed",
+      "text": "The memos! You'll knock the memos out of my hands!"
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Running at lunch? Lunch is the only time I don't run."
+    },
+    {
+      "context": "collision",
+      "emotion": "annoyed",
+      "text": "My carbons! Out of order now! Four copies of everything!"
+    },
+    {
+      "context": "collision",
+      "emotion": "alarmed",
+      "text": "This is a very important folder! I don't know what's in it!"
+    },
+    {
+      "context": "collision",
+      "emotion": "dry",
+      "text": "Ow. Was that necessary? That felt like a merger."
+    },
+    {
+      "context": "collision",
+      "emotion": "annoyed",
+      "text": "That's my lunch and my whole afternoon in that bag."
+    },
+    {
+      "context": "collision",
+      "emotion": "hurt",
+      "text": "My hat! It's a good hat! It's the only good thing I have!"
+    },
+    {
+      "context": "night",
+      "emotion": "tired",
+      "text": "Nine p.m. and I'm still here. My wife thinks I'm having an affair. With a ledger.",
+      "voice": "man"
+    },
+    {
+      "context": "night",
+      "emotion": "wry",
+      "text": "Cleaning crew knows more about this company than the board does."
+    },
+    {
+      "context": "night",
+      "emotion": "low",
+      "text": "Lights off on every floor but mine. Very inspiring. Very sad."
+    },
+    {
+      "context": "heat",
+      "emotion": "wry",
+      "text": "Hot enough to melt the carbon paper. Everything's in triplicate. Triplicate sweat."
+    },
+    {
+      "context": "heat",
+      "emotion": "tired",
+      "text": "Lunch in the park? Too hot. Lunch in the office? Hotter."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "polite",
+      "text": "Oh, hello again. You're always around here, aren't you?"
+    },
+    {
+      "context": "greet_known",
+      "emotion": "grateful",
+      "text": "You caught the man who grabbed my purse. I wrote to the paper.",
+      "recall": "helped"
+    },
+    {
+      "context": "greet_known",
+      "emotion": "angry",
+      "text": "You! Security! That's the man from the elevator!",
+      "recall": "robbed"
+    },
+    {
+      "context": "antagonize",
+      "emotion": "cold",
+      "text": "Excuse me. Some of us work in this building."
+    },
+    {
+      "context": "antagonize",
+      "emotion": "cold",
+      "text": "I gave the police your description. Twice.",
+      "recall": "violence"
+    },
+    {
+      "context": "fear",
+      "emotion": "scared",
+      "text": "Please. I have a typing pool waiting. Please just let me go.",
+      "recall": "violence"
+    },
+    {
+      "context": "fear",
+      "emotion": "scared",
+      "text": "Here, take my purse, take it, just don't hurt me."
+    },
+    {
+      "context": "accept_apology",
+      "emotion": "grudging",
+      "text": "Apology accepted. Please just go."
+    },
+    {
+      "context": "reject_apology",
+      "emotion": "contemptuous",
+      "text": "I'm reporting this to building security."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "cold",
+      "text": "Oh. It's you. I'd rather not, thank you.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ],
+      "grudge": 1
+    },
+    {
+      "context": "antagonize",
+      "emotion": "provoking",
+      "text": "I remember you. Rude then, rude now, I imagine.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ],
+      "grudge": 2
+    },
+    {
+      "context": "forgiven",
+      "emotion": "softening",
+      "text": "I suppose everyone's entitled to one bad day. Good morning.",
+      "grudge": 0,
+      "recall": "insulted"
+    },
+    {
+      "context": "last_straw",
+      "emotion": "furious",
+      "text": "I have had it with you. I am done being polite.",
+      "grudge": 3,
+      "recall": "insulted"
+    },
+    {
+      "context": "stealth_curious",
+      "emotion": "puzzled",
+      "text": "Hello? Is someone there? Mr. Lisle doesn't like the door open."
+    },
+    {
+      "context": "stealth_curious",
+      "emotion": "puzzled",
+      "text": "Was that the records room? Nobody's supposed to be in records."
+    },
+    {
+      "context": "stealth_searching",
+      "emotion": "nervous",
+      "text": "I'm calling the guard. I'm calling the guard right now."
+    },
+    {
+      "context": "stealth_searching",
+      "emotion": "nervous",
+      "text": "Mr. Varelas? Mr. Varelas, are you lost?"
+    },
+    {
+      "context": "player_running",
+      "emotion": "dry",
+      "text": "That's the fastest anybody's moved on this block since payday."
+    },
+    {
+      "context": "player_running",
+      "emotion": "startled",
+      "text": "Mind the coffee! That's a twenty-cent coffee!"
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Whatever it is, it'll still be on your desk when you get there."
+    },
+    {
+      "context": "brownout",
+      "emotion": "dry",
+      "text": "No lights, no typewriters. I can finally hear myself hate it here."
+    },
+    {
+      "context": "brownout",
+      "emotion": "nervous",
+      "text": "Twenty-two flights. I left my purse up twenty-two flights."
+    },
+    {
+      "context": "fear",
+      "emotion": "nervous",
+      "text": "I work in Billing. I've never hurt anybody. On purpose."
+    },
+    {
+      "context": "fear",
+      "emotion": "hushed",
+      "text": "Just walking. Just walking to work, past you, and away."
+    },
+    {
+      "context": "fear",
+      "emotion": "tense",
+      "text": "Take the sidewalk. All of it. I'll use the gutter."
+    },
+    {
+      "context": "fear",
+      "emotion": "shaken",
+      "text": "I'll take the long way. I love the long way."
+    },
+    {
+      "context": "fear",
+      "emotion": "nervous",
+      "text": "I'm on my break. Nothing happens to people on their break."
+    },
+    {
+      "context": "fear",
+      "emotion": "hushed",
+      "text": "Get behind the mailbox. It's federal property."
+    },
+    {
+      "context": "fear",
+      "emotion": "tense",
+      "text": "Take the briefcase. It's a sandwich. It's all sandwich."
+    },
+    {
+      "context": "fear",
+      "emotion": "startled",
+      "text": "I didn't see your face! I don't see faces!"
+    },
+    {
+      "context": "complain",
+      "emotion": "sour",
+      "text": "We had one quiet week on this block. One."
+    },
+    {
+      "context": "complain",
+      "emotion": "weary",
+      "text": "I'm asking for a transfer. Somewhere calm. Newark."
+    },
+    {
+      "context": "complain",
+      "emotion": "dry",
+      "text": "The building sent a memo about people like that."
+    },
+    {
+      "context": "wanted",
+      "emotion": "nervous",
+      "text": "I'm just going to look at this mailbox until it's over."
+    },
+    {
+      "context": "wanted",
+      "emotion": "dry",
+      "text": "Police. And me with a one o'clock."
+    },
+    {
+      "context": "wanted",
+      "emotion": "whispering",
+      "text": "Don't look. Is it anybody from Accounting?"
+    },
+    {
+      "context": "bruised",
+      "emotion": "dry",
+      "text": "Rough meeting?"
+    },
+    {
+      "context": "bruised",
+      "emotion": "concerned",
+      "text": "There's a nurse on our floor. She mostly does paper cuts."
+    },
+    {
+      "context": "bruised",
+      "emotion": "wry",
+      "text": "I look like that every Friday. On the inside."
+    },
+    {
+      "context": "sharp",
+      "emotion": "envious",
+      "text": "Must be from the forty-first floor. They have air conditioning."
+    },
+    {
+      "context": "sharp",
+      "emotion": "wry",
+      "text": "Dressed like that in this heat. That's either money or a funeral."
+    },
+    {
+      "context": "sharp",
+      "emotion": "impressed",
+      "text": "I should've gone into whatever that is."
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "indignant",
+      "text": "I have a license plate and a very sharp pencil!"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "alarmed",
+      "text": "The light! There was a light! It was red!"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "dry",
+      "text": "That's how my brother-in-law drives. Drove."
+    },
+    {
+      "context": "wanted",
+      "emotion": "hushed",
+      "text": "Everybody be a coat rack until they pass."
+    },
+    {
+      "context": "wanted",
+      "emotion": "dry",
+      "text": "The police are here. Finally, somebody who reads the memos."
+    },
+    {
+      "context": "wanted",
+      "emotion": "nervous",
+      "text": "I didn't see anything. I'm in Billing. We never see anything."
+    },
+    {
+      "context": "wanted",
+      "emotion": "wry",
+      "text": "If they ask, I was at lunch. I'm always at lunch."
+    },
+    {
+      "context": "wanted",
+      "emotion": "tense",
+      "text": "Walk like you have a deadline. Not that kind of deadline."
+    },
+    {
+      "context": "bruised",
+      "emotion": "dry",
+      "text": "Did you ask for a raise?"
+    },
+    {
+      "context": "bruised",
+      "emotion": "sympathetic",
+      "text": "Put a cold soda on it. The machine on four still works."
+    },
+    {
+      "context": "bruised",
+      "emotion": "wry",
+      "text": "Whatever you said, I hope it was worth it."
+    },
+    {
+      "context": "bruised",
+      "emotion": "concerned",
+      "text": "You should file something. In triplicate, but still."
+    },
+    {
+      "context": "bruised",
+      "emotion": "dry",
+      "text": "That's the face I make at the electric bill."
+    },
+    {
+      "context": "sharp",
+      "emotion": "envious",
+      "text": "That's two weeks' pay walking down Fifth Avenue."
+    },
+    {
+      "context": "sharp",
+      "emotion": "dry",
+      "text": "Somebody's getting the corner office."
+    },
+    {
+      "context": "sharp",
+      "emotion": "appraising",
+      "text": "Good shoulders on that. Mine came with a stapler in the pocket."
+    },
+    {
+      "context": "sharp",
+      "emotion": "wry",
+      "text": "Dress for the job you want, they said. I want that one."
+    },
+    {
+      "context": "sharp",
+      "emotion": "suspicious",
+      "text": "Nobody looks that good on a weekday by accident."
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "furious",
+      "text": "This is a crosswalk, not a suggestion box!"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "dry",
+      "text": "I'll be telling this one at the coffee cart for a month."
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "alarmed",
+      "text": "My lunch! You ran over my lunch!"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "indignant",
+      "text": "I'm writing this down! Does anybody have a pen? Anybody?"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "shaken",
+      "text": "I have eleven sick days left and I almost needed all of them."
+    }
+  ],
+  "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."
+}

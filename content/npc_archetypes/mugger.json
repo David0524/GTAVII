@@ -1,0 +1,32 @@
+{
+  "id": "npc.mugger",
+  "behaviour": "walker",
+  "palette": [
+    "#696969",
+    "#F5F5DC"
+  ],
+  "wardrobe": "Mugger (adult, 20s–30s): denim jacket, a knit cap, a straight razor kept low.",
+  "props": [],
+  "schedule": [
+    {
+      "from": "00:00",
+      "to": "24:00",
+      "area": "Scripted: its random event only",
+      "activity": "scripted"
+    }
+  ],
+  "density": {
+    "day": 0.0,
+    "night": 0.0
+  },
+  "barks": null,
+  "scripted": true,
+  "note": "Random event (narrative/tools/build_events.py).",
+  "combat": {
+    "weapon": "item.straight_razor",
+    "hp": 80,
+    "nerve": 0.2,
+    "surrender": false,
+    "style": "Street mugger (random event): bluster, one lunge, runs the moment his partner is hit or someone shouts."
+  }
+}

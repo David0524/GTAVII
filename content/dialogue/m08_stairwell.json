@@ -1,0 +1,18 @@
+{
+  "id": "dlg.m08_stairwell",
+  "context": "M8 o3a. 8th & W 38th. Lonnie steps into her path, one hand out for the camera. The fight starts when they finish.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.lonnie_gage",
+      "emotion": "smooth",
+      "text": "Del, baby. Give me the film and we're square."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.delphine_moore",
+      "emotion": "cold",
+      "text": "Rule two, Lonnie. I count everything. Including what you owe."
+    }
+  ]
+}

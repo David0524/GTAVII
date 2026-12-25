@@ -1,0 +1,81 @@
+{
+  "id": "mission.side_collections_marked",
+  "kind": "side",
+  "title": "Marked Money",
+  "number": null,
+  "leads": [
+    "char.teddy_arce"
+  ],
+  "acts": [
+    2
+  ],
+  "objectives": [
+    {
+      "id": "o1",
+      "type": "dialogue",
+      "text": "Calloway marks the bills",
+      "script": "dlg.side_collections_marked_1",
+      "at": "loc.calloway_car",
+      "note": "Teddy finds Calloway in the tan sedan on 5th Ave, never at Mayhew's table."
+    },
+    {
+      "id": "o2",
+      "type": "goto",
+      "text": "First stop: Moretti's, W 28th",
+      "to": "loc.moretti_flowers",
+      "radius": 20
+    },
+    {
+      "id": "o3",
+      "type": "dialogue",
+      "text": "Collect from Anna Moretti",
+      "script": "dlg.side_collections_marked_2",
+      "place": "loc.moretti_flowers"
+    },
+    {
+      "id": "o4",
+      "type": "goto",
+      "text": "Second stop, W 39th & 9th",
+      "to": "W 39th St & 9th Ave",
+      "radius": 20
+    },
+    {
+      "id": "o4b",
+      "type": "goto",
+      "text": "Back to Calloway's car, Fifth & 33rd",
+      "to": "loc.calloway_car",
+      "radius": 10
+    },
+    {
+      "id": "o5",
+      "type": "dialogue",
+      "text": "Report to Calloway",
+      "script": "dlg.side_collections_marked_3",
+      "place": "loc.calloway_car"
+    }
+  ],
+  "fail": [],
+  "checkpoints": [
+    "o3"
+  ],
+  "rewards": {
+    "text": "Weekly pay; Branch-B corroboration",
+    "money": 1500,
+    "payNote": "Marked bills skimmed and swapped."
+  },
+  "where": "Collection stops (activity.collections)",
+  "systems": [
+    "the wire branch",
+    "relationships"
+  ],
+  "mobile": "Menus.",
+  "rank": 50,
+  "slice": false,
+  "durationMin": 20,
+  "heat": 2,
+  "discoveryNotify": "toast",
+  "start": {
+    "type": "system",
+    "by": "activity.collections"
+  }
+}

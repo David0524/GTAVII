@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_rain_roof",
+  "context": "A Ninth Avenue grocer's awning, a tenant waiting it out.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.hk_tenant",
+      "emotion": "angry",
+      "text": "Roof's leaking into the third floor again. Landlord says it's condensation.",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.hk_market",
+      "emotion": "dry",
+      "text": "Condensation. Tell him to come condense in my kitchen.",
+      "voice": "woman",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

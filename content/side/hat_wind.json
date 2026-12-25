@@ -1,0 +1,95 @@
+{
+  "id": "mission.side_hat_wind",
+  "kind": "side",
+  "title": "Hat in the Wind",
+  "number": null,
+  "leads": [
+    "any"
+  ],
+  "acts": [
+    1,
+    2,
+    3
+  ],
+  "objectives": [
+    {
+      "id": "o1",
+      "type": "dialogue",
+      "text": "A milliner's shriek",
+      "script": "dlg.enc_hat_wind_1",
+      "place": "W 39th St & 6th Ave"
+    },
+    {
+      "id": "o2",
+      "type": "goto",
+      "text": "It blew south. Try the cart on 38th",
+      "to": "W 38th St & 6th Ave, NW corner",
+      "radius": 8,
+      "note": "The hat is never seen flying (nothing draws that): it came down on a food cart a block south."
+    },
+    {
+      "id": "o2b",
+      "type": "dialogue",
+      "text": "The man at the cart",
+      "script": "dlg.enc_hat_wind_3",
+      "onComplete": {
+        "items": [
+          "item.sample_hat"
+        ]
+      },
+      "offstage": [
+        "npc.cart_vendor"
+      ],
+      "place": "W 38th St & 6th Ave, NW corner"
+    },
+    {
+      "id": "o3",
+      "type": "deliver",
+      "text": "The hat back to the showroom",
+      "item": "item.sample_hat",
+      "to": "W 39th St & 6th Ave",
+      "radius": 8
+    },
+    {
+      "id": "o4",
+      "type": "dialogue",
+      "text": "Give the milliner her hat",
+      "script": "dlg.enc_hat_wind_2",
+      "place": "W 39th St & 6th Ave"
+    }
+  ],
+  "fail": [],
+  "checkpoints": [
+    "o2"
+  ],
+  "rewards": {
+    "text": "$10",
+    "money": 10,
+    "payNote": "Small stranger (density pass): $10"
+  },
+  "where": "Millinery showrooms, W 38th–39th St",
+  "systems": [
+    "street vendors"
+  ],
+  "mobile": "One short walk and back; no timer.",
+  "rank": 76,
+  "slice": false,
+  "durationMin": 2,
+  "heat": 0,
+  "systemic": true,
+  "stranger": true,
+  "archetypes": [
+    "npc.milliner",
+    "npc.cart_vendor"
+  ],
+  "density": {
+    "fills": "6th Ave 37th–40th, the west side of Bryant Park",
+    "tool": "narrative/tools/density.py"
+  },
+  "reference": "GTA V random events / strangers; RDR2 strangers (short, a person with a story, ignorable).",
+  "discoveryNotify": "silent",
+  "start": {
+    "type": "auto",
+    "at": "W 39th St & 6th Ave"
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "id": "dlg.m31_kye",
+  "context": "M31 o4. Hanyang House back room (when there's no shop). Mi-sook and Delphine with two ledgers, or one.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.mi_sook_baek",
+      "emotion": "sharp",
+      "text": "Your women, my families. Same pot, two books. Fine. I count faster.",
+      "requires": {
+        "all": [
+          "flag.club_merged_kye"
+        ]
+      },
+      "if": "flag.club_merged_kye"
+    },
+    {
+      "id": "l2",
+      "speaker": "char.delphine_moore",
+      "emotion": "dry",
+      "text": "You count faster. I remember longer.",
+      "requires": {
+        "all": [
+          "flag.club_merged_kye"
+        ]
+      },
+      "if": "flag.club_merged_kye"
+    },
+    {
+      "id": "l3",
+      "speaker": "char.mi_sook_baek",
+      "emotion": "dry",
+      "text": "Then nobody cheats us twice.",
+      "requires": {
+        "all": [
+          "flag.club_merged_kye"
+        ]
+      },
+      "if": "flag.club_merged_kye"
+    },
+    {
+      "id": "l1n",
+      "speaker": "char.mi_sook_baek",
+      "emotion": "sharp",
+      "text": "No shop. No merger. You walked here to tell me no twice?",
+      "requires": {
+        "none": [
+          "flag.club_merged_kye"
+        ]
+      },
+      "if": "!flag.club_merged_kye"
+    },
+    {
+      "id": "l2n",
+      "speaker": "char.delphine_moore",
+      "emotion": "dry",
+      "text": "I walked here to ask if you'd check my sums.",
+      "requires": {
+        "none": [
+          "flag.club_merged_kye"
+        ]
+      },
+      "if": "!flag.club_merged_kye"
+    },
+    {
+      "id": "l3n",
+      "speaker": "char.mi_sook_baek",
+      "emotion": "warm",
+      "text": "Finally. A serious woman. Sit.",
+      "requires": {
+        "none": [
+          "flag.club_merged_kye"
+        ]
+      },
+      "if": "!flag.club_merged_kye"
+    }
+  ]
+}

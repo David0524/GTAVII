@@ -1,0 +1,36 @@
+{
+  "id": "dlg.m05_bernard",
+  "context": "M5 o0. Outside the Corwin, mid-morning. Bernard has a camera around his neck and a plan.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.bernard_ostrow",
+      "emotion": "dry",
+      "text": "H. Lisle, counsel, has an office at Fifth and Thirty-Sixth. He eats at twelve-forty."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.teddy_arce",
+      "emotion": "flat",
+      "text": "How do you know when he eats?"
+    },
+    {
+      "id": "l3",
+      "speaker": "char.bernard_ostrow",
+      "emotion": "wry",
+      "text": "I called and asked. Nobody suspects a man with manners."
+    },
+    {
+      "id": "l4",
+      "speaker": "char.bernard_ostrow",
+      "emotion": "dry",
+      "text": "My brother's wedding camera. The Dispatch pays five hundred for the right two faces."
+    },
+    {
+      "id": "l5",
+      "speaker": "char.bernard_ostrow",
+      "emotion": "grave",
+      "text": "We know who bought us. Go see who he eats with."
+    }
+  ]
+}

@@ -5,6 +5,7 @@
  * drawn object: a texture node's value is set per render object, and three gives every render object its own
  * texture binding (objectGroup), so cars never see each other's lettering.
  */
+import { shadeInHaze } from '../../render/additive';
 import * as THREE from 'three/webgpu';
 import { texture, uniform, vec4, float, color } from 'three/tsl';
 import { onGround } from '../groundQuad';
@@ -78,7 +79,7 @@ export function sharedHolesMaterial() {
 /** The baked contact shadow: black, alpha from the mesh's own bake times its objOpacity (lift, roll). */
 export function sharedShadowMaterial() {
   return once('shadow', () => {
-    const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, fog: false });
+    const m = shadeInHaze(new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, fog: false }));
     m.colorNode = vec4(0, 0, 0, objTexture().a);
     m.opacityNode = float(objNum('objOpacity', 1));
     return onGround(m);

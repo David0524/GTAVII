@@ -1,0 +1,444 @@
+{
+  "id": "barks.shopper",
+  "core": true,
+  "note": "Herald Square shoppers, tourists, holiday walkers.",
+  "lines": [
+    {
+      "context": "greet",
+      "emotion": "friendly",
+      "text": "Hello! Isn't it wonderful? I've never seen so many people."
+    },
+    {
+      "context": "greet",
+      "emotion": "brisk",
+      "text": "Excuse me, is this the line for the store?"
+    },
+    {
+      "context": "idle",
+      "emotion": "excited",
+      "text": "There's a sale on the fourth floor. Everyone's running."
+    },
+    {
+      "context": "idle",
+      "emotion": "wry",
+      "text": "I came for a toaster. I'm leaving with a toaster and a lamp."
+    },
+    {
+      "context": "idle",
+      "emotion": "tourist",
+      "text": "Which way is the Empire State Building? Oh. Up. Of course."
+    },
+    {
+      "context": "idle",
+      "emotion": "worried",
+      "text": "Hold your purse. My cousin says hold your purse."
+    },
+    {
+      "context": "idle",
+      "emotion": "friendly",
+      "text": "First time in New York. My feet are already sorry."
+    },
+    {
+      "context": "complain",
+      "emotion": "annoyed",
+      "text": "Prices! Everything's gone up. Even the pretzels."
+    },
+    {
+      "context": "complain",
+      "emotion": "weary",
+      "text": "Escalator's packed. I'll take the stairs. Nine floors."
+    },
+    {
+      "context": "rain",
+      "emotion": "annoyed",
+      "text": "Rain! And these are suede!"
+    },
+    {
+      "context": "rain",
+      "emotion": "friendly",
+      "text": "Duck inside the store! It's air-conditioned!"
+    },
+    {
+      "context": "heat",
+      "emotion": "tired",
+      "text": "It's hotter here than Florida. And Florida's hot."
+    },
+    {
+      "context": "horn",
+      "emotion": "startled",
+      "text": "Goodness! These drivers!"
+    },
+    {
+      "context": "horn",
+      "emotion": "annoyed",
+      "text": "We're crossing! We have the light!"
+    },
+    {
+      "context": "collision",
+      "emotion": "startled",
+      "text": "Oh! Pardon me. My bags!"
+    },
+    {
+      "context": "collision",
+      "emotion": "annoyed",
+      "text": "Excuse you! Some manners!"
+    },
+    {
+      "context": "player_running",
+      "emotion": "worried",
+      "text": "Was that a thief? Did they take something?"
+    },
+    {
+      "context": "player_running",
+      "emotion": "excited",
+      "text": "Somebody's running for the sale! Let's go!"
+    },
+    {
+      "context": "player_vehicle",
+      "emotion": "alarmed",
+      "text": "Help! That car's on the sidewalk!"
+    },
+    {
+      "context": "brownout",
+      "emotion": "worried",
+      "text": "The store went dark! Where's the exit?"
+    },
+    {
+      "context": "brownout",
+      "emotion": "wry",
+      "text": "Lights out. Well, no more shopping. Thank God."
+    },
+    {
+      "context": "night",
+      "emotion": "tired",
+      "text": "Square's empty after nine. Kind of spooky."
+    },
+    {
+      "context": "idle",
+      "emotion": "friendly",
+      "text": "Look at the parade of windows. Like a movie."
+    },
+    {
+      "context": "idle",
+      "emotion": "excited",
+      "text": "I saw a man on a ladder hanging a sign as big as a house!"
+    },
+    {
+      "context": "greet",
+      "emotion": "tourist",
+      "text": "Could you take our picture? No, the camera's simple. Just push."
+    },
+    {
+      "context": "complain",
+      "emotion": "weary",
+      "text": "My husband's at the hardware counter. Since noon.",
+      "voice": "woman"
+    },
+    {
+      "context": "idle",
+      "emotion": "wry",
+      "text": "Shopping in a city that's going broke. Somebody has to."
+    },
+    {
+      "context": "idle",
+      "emotion": "friendly",
+      "text": "Hot pretzel? Best thing on Thirty-Fourth Street."
+    },
+    {
+      "context": "rain",
+      "emotion": "tourist",
+      "text": "Is it always this wet? It looked dry in the brochure."
+    },
+    {
+      "context": "collision",
+      "emotion": "friendly",
+      "text": "Sorry, dear. Crowded. Everyone's crowded."
+    },
+    {
+      "context": "idle",
+      "emotion": "tourist",
+      "text": "Are those the World Trade Center down there? So tall!"
+    },
+    {
+      "context": "greet",
+      "emotion": "friendly",
+      "text": "I came in for one lamp. I have four bags and no lamp."
+    },
+    {
+      "context": "greet",
+      "emotion": "excited",
+      "text": "Isn't this exciting? My sister in Yonkers won't believe the crowds."
+    },
+    {
+      "context": "greet",
+      "emotion": "brisk",
+      "text": "Excuse me, what floor is housewares? You don't work here. Sorry."
+    },
+    {
+      "context": "greet",
+      "emotion": "wry",
+      "text": "Lovely day. Lovely sale. Terrible shoes for it."
+    },
+    {
+      "context": "greet",
+      "emotion": "friendly",
+      "text": "They validate parking? Never mind, I took the bus."
+    },
+    {
+      "context": "greet",
+      "emotion": "tired",
+      "text": "Six floors of shoes and not one pair in my size. It's personal."
+    },
+    {
+      "context": "player_running",
+      "emotion": "excited",
+      "text": "Oh! Was that a sale? Is there a sale? Harold, there's a sale!"
+    },
+    {
+      "context": "player_running",
+      "emotion": "startled",
+      "text": "Goodness, the speed! Somebody's late for the matinee."
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Hold my bags, I'm chasing them! No I'm not. Give me my bags."
+    },
+    {
+      "context": "player_running",
+      "emotion": "worried",
+      "text": "Watch the hatboxes! Everybody, the hatboxes!"
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Running on Thirty-Fourth Street? In those shoes?"
+    },
+    {
+      "context": "player_running",
+      "emotion": "dry",
+      "text": "There goes somebody who saw the price on a coat."
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Slow down! Nothing's that cheap! Well, the umbrellas."
+    },
+    {
+      "context": "player_running",
+      "emotion": "worried",
+      "text": "Was that a pickpocket? Check your purse. Check mine. Check everyone's."
+    },
+    {
+      "context": "collision",
+      "emotion": "alarmed",
+      "text": "My hatbox! There's a hat in there! A whole afternoon in there!"
+    },
+    {
+      "context": "collision",
+      "emotion": "annoyed",
+      "text": "The receipts! I need those to return everything!"
+    },
+    {
+      "context": "collision",
+      "emotion": "wry",
+      "text": "Careful! That bag is china. Or it was."
+    },
+    {
+      "context": "collision",
+      "emotion": "tired",
+      "text": "Excuse me! I've been on my feet since the doors opened!"
+    },
+    {
+      "context": "night",
+      "emotion": "tired",
+      "text": "Stores closed at nine and my feet closed at eight."
+    },
+    {
+      "context": "night",
+      "emotion": "wry",
+      "text": "Window shopping at night. All the things, none of the salesmen."
+    },
+    {
+      "context": "night",
+      "emotion": "worried",
+      "text": "Let's get a cab. I don't like the walk to the bus this late."
+    },
+    {
+      "context": "heat",
+      "emotion": "tired",
+      "text": "Inside's cold, outside's hot. I'll catch something either way."
+    },
+    {
+      "context": "heat",
+      "emotion": "wry",
+      "text": "I'm only going back in for the air-conditioning. I might buy a sock."
+    },
+    {
+      "context": "heat",
+      "emotion": "annoyed",
+      "text": "Ninety-two degrees and the escalator's broken. On purpose, I bet."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "chatty",
+      "text": "Oh, you're always on Thirty-Fourth. Do you live at Mercy's?"
+    },
+    {
+      "context": "greet_known",
+      "emotion": "grateful",
+      "text": "You got my bags back! My husband didn't believe me!",
+      "recall": "helped",
+      "voice": "woman"
+    },
+    {
+      "context": "greet_known",
+      "emotion": "angry",
+      "text": "Thief! That's the thief! Somebody call a policeman!",
+      "recall": "robbed"
+    },
+    {
+      "context": "antagonize",
+      "emotion": "indignant",
+      "text": "Do you mind? I was here first. I've been here since ten."
+    },
+    {
+      "context": "antagonize",
+      "emotion": "cold",
+      "text": "Animal. They should lock you in the zoo with the others.",
+      "recall": "violence"
+    },
+    {
+      "context": "fear",
+      "emotion": "scared",
+      "text": "Oh my God. Oh my God. Not here. I came for towels.",
+      "recall": "violence"
+    },
+    {
+      "context": "fear",
+      "emotion": "scared",
+      "text": "Here, take my bag! There's nothing in it but receipts!"
+    },
+    {
+      "context": "accept_apology",
+      "emotion": "grudging",
+      "text": "Well. Alright. Manners cost nothing, you know."
+    },
+    {
+      "context": "reject_apology",
+      "emotion": "contemptuous",
+      "text": "Hmph. Your mother would be ashamed."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "cold",
+      "text": "Hmph. You're the rude one. I told my husband about you.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ],
+      "grudge": 1,
+      "voice": "woman"
+    },
+    {
+      "context": "antagonize",
+      "emotion": "provoking",
+      "text": "Say something else nasty. I've got a heavy bag.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ],
+      "grudge": 2
+    },
+    {
+      "context": "forgiven",
+      "emotion": "softening",
+      "text": "Well. I'm a Christian woman. I forgive you. Barely.",
+      "grudge": 0,
+      "recall": "insulted"
+    },
+    {
+      "context": "last_straw",
+      "emotion": "furious",
+      "text": "You! Again! That's the last straw, do you hear me?",
+      "grudge": 3,
+      "recall": "insulted"
+    },
+    {
+      "context": "wanted",
+      "emotion": "alarmed",
+      "text": "Police! And I've got three bags and one good knee!"
+    },
+    {
+      "context": "wanted",
+      "emotion": "curious",
+      "text": "What'd they do? Did you see? Move your hat, I can't see."
+    },
+    {
+      "context": "wanted",
+      "emotion": "dry",
+      "text": "Somebody's being chased. It must be the white sale."
+    },
+    {
+      "context": "bruised",
+      "emotion": "sympathetic",
+      "text": "Oh, honey. Third floor, cosmetics. They've seen worse."
+    },
+    {
+      "context": "bruised",
+      "emotion": "dry",
+      "text": "Was it the escalator? It got my sister."
+    },
+    {
+      "context": "bruised",
+      "emotion": "worried",
+      "text": "Put a steak on it. Not at these prices. Put a potato on it."
+    },
+    {
+      "context": "sharp",
+      "emotion": "impressed",
+      "text": "That wasn't in the window. I'd have seen it in the window."
+    },
+    {
+      "context": "sharp",
+      "emotion": "wistful",
+      "text": "Somebody has a charge account and a full-length mirror."
+    },
+    {
+      "context": "sharp",
+      "emotion": "nosy",
+      "text": "Is that on sale? Turn around. No, all the way around."
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "alarmed",
+      "text": "My bags! You nearly got my bags! I'm in the bags!"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "furious",
+      "text": "This is a crosswalk! I was halfway across it!"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "dry",
+      "text": "They'll give anybody a car. They wouldn't give me a toaster."
+    },
+    {
+      "context": "fear",
+      "emotion": "hushed",
+      "text": "Back in the store. Pretend we forgot something."
+    },
+    {
+      "context": "fear",
+      "emotion": "nervous",
+      "text": "You can have the hat. It's returnable."
+    },
+    {
+      "context": "fear",
+      "emotion": "tense",
+      "text": "We're from out of town! We're leaving! We're practically gone!"
+    }
+  ],
+  "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."
+}

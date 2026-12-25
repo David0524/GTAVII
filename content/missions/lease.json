@@ -1,0 +1,177 @@
+{
+  "id": "mission.lease",
+  "title": "The Vote",
+  "number": 31,
+  "act": 3,
+  "chapter": 10,
+  "playAs": "char.delphine_moore",
+  "date": "1974-08-31",
+  "durationMin": 14,
+  "pillars": [
+    "P4",
+    "P1"
+  ],
+  "giver": "char.claudette_bijou",
+  "requires": {
+    "flags": [],
+    "notFlags": [],
+    "act": 3,
+    "timeWindow": [
+      "14:00",
+      "18:00"
+    ],
+    "weather": [
+      "any"
+    ],
+    "dateRange": [
+      "1974-08-31",
+      "1974-08-31"
+    ],
+    "missionsDone": [
+      "mission.the_ledger"
+    ]
+  },
+  "start": {
+    "type": "talk",
+    "who": "char.claudette_bijou",
+    "at": "loc.arden_hotel"
+  },
+  "objectives": [
+    {
+      "id": "o1",
+      "type": "dialogue",
+      "text": "Talk to Claudette at the back table",
+      "script": "dlg.m31_count",
+      "marker": "interior.arden_lobby"
+    },
+    {
+      "id": "o2",
+      "type": "goto",
+      "text": "The shop, W 37th St",
+      "to": "loc.beauty_shop",
+      "radius": 15
+    },
+    {
+      "id": "o2a",
+      "type": "dialogue",
+      "text": "Talk to Lonnie at the shop door",
+      "script": "dlg.m31_twenty",
+      "place": "loc.beauty_shop"
+    },
+    {
+      "id": "o2b",
+      "type": "combat",
+      "mode": "melee",
+      "targets": [
+        {
+          "character": "char.lonnie_gage"
+        }
+      ],
+      "nonLethalAllowed": true,
+      "text": "Fight Lonnie. His men went home.",
+      "weapons": [
+        "item.straight_razor"
+      ],
+      "note": "The surprise (24 Dec): the player expects three; the club walks up in o2a and his two men leave. Lonnie alone. Nonlethal is allowed. Cops among the targets are ordinary killable police (heat only).",
+      "place": "loc.beauty_shop"
+    },
+    {
+      "id": "o3",
+      "type": "dialogue",
+      "text": "See if the shop is yours",
+      "script": "dlg.m31_lease",
+      "requireNoHeat": true,
+      "place": "loc.beauty_shop"
+    },
+    {
+      "id": "o3b",
+      "type": "goto",
+      "text": "Hanyang House, W 32nd St",
+      "to": "W 32nd St, 5th Ave–Broadway, north side",
+      "radius": 15,
+      "when": {
+        "notFlag": "flag.delphine_shop"
+      }
+    },
+    {
+      "id": "o4",
+      "type": "dialogue",
+      "text": "Talk to Mi-sook in the back room",
+      "script": "dlg.m31_kye",
+      "when": {
+        "notFlag": "flag.delphine_shop"
+      },
+      "marker": "interior.hanyang_house"
+    }
+  ],
+  "fail": [
+    {
+      "type": "player_down",
+      "note": "Wasted: retry from checkpoint (hospital flow, Gameplay)."
+    },
+    {
+      "type": "busted",
+      "note": "Arrested: retry from checkpoint (booking flow, Gameplay)."
+    },
+    {
+      "type": "essential_died",
+      "note": "Shown as '<Name> died'. Retry from checkpoint; offer a skip after repeated failures."
+    }
+  ],
+  "checkpoints": [
+    "o1",
+    "o2",
+    "o2b",
+    "o3"
+  ],
+  "rewards": {
+    "money": 4000,
+    "setFlags": [],
+    "unlock": [
+      "mission.labor_day"
+    ],
+    "moneyByLead": {
+      "char.delphine_moore": 4000
+    },
+    "moneyIf": [
+      {
+        "flag": "flag.delphine_shop",
+        "lead": "char.delphine_moore",
+        "money": -3000,
+        "why": "the shop's first quarter's rent"
+      }
+    ],
+    "payNote": "The club's count settles and Delphine's share is paid out."
+  },
+  "npcs": [
+    "char.claudette_bijou",
+    "char.tina_mercado",
+    "char.rita_haines",
+    "char.mi_sook_baek",
+    "char.nick_varelas",
+    "char.lonnie_gage"
+  ],
+  "archetypes": [
+    "npc.strip_worker"
+  ],
+  "vehicles": [],
+  "locations": [
+    "loc.arden_hotel",
+    "loc.beauty_shop",
+    "loc.korean_restaurant"
+  ],
+  "mobile": "Walking and talking only. The count is a dialogue, not arithmetic. Untimed choices.",
+  "design": "Delphine's resolution (N3 §3): the shop (needs her relationship with Nick at +1 or more, plus flag.club_count_settled), or merging the club with Mi-sook's kye (needs her relationship with Mi-sook at +1 or more), or carrying on as before. Either way, the women vote. Delphine doesn't decide for them. COMBAT (26 Nov): see COMBAT table in build_act23_missions.py.",
+  "timeOfDay": "day",
+  "essential": [
+    {
+      "character": "char.lonnie_gage",
+      "reason": "died"
+    },
+    {
+      "character": "char.mi_sook_baek",
+      "reason": "died"
+    }
+  ],
+  "conventions": "FEATURE_AUDIT 'Mission conventions': cop kills feed heat only; 'Lose the police' gates on requireNoHeat objectives; fail only for standard reasons."
+}

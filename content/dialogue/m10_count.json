@@ -1,0 +1,60 @@
+{
+  "id": "dlg.m10_count",
+  "context": "M10 o6. The Shamrock Rail at 07:30, chairs still on tables. Mayhew counts envelopes on the bar.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.carl_mayhew",
+      "emotion": "pleased",
+      "text": "Flowers. Wigs. All before breakfast. Look at you, kid. A natural.",
+      "if": "!flag.moretti_let_slide"
+    },
+    {
+      "id": "l1s",
+      "speaker": "char.carl_mayhew",
+      "emotion": "suspicious",
+      "text": "Wigs. Where's flowers? They open at five. They always open at five.",
+      "if": "flag.moretti_let_slide"
+    },
+    {
+      "id": "l1s2",
+      "speaker": "char.teddy_arce",
+      "emotion": "flat",
+      "text": "Somebody cut her tires, Carl. She can't pay you and a mechanic.",
+      "if": "flag.moretti_let_slide"
+    },
+    {
+      "id": "l2a",
+      "speaker": "char.carl_mayhew",
+      "emotion": "suspicious",
+      "text": "Hold on. July Fourth. The Moore woman. Fifty short.",
+      "if": "flag.teddy_returned_tax"
+    },
+    {
+      "id": "l2b",
+      "speaker": "char.teddy_arce",
+      "emotion": "flat",
+      "text": "I told you. I lost it running. Lonnie's boys.",
+      "if": "flag.teddy_returned_tax"
+    },
+    {
+      "id": "l2c",
+      "speaker": "char.carl_mayhew",
+      "emotion": "cold",
+      "text": "Lost it. Sure. I'll make it up out of your next week. Like a bank.",
+      "if": "flag.teddy_returned_tax"
+    },
+    {
+      "id": "l2",
+      "speaker": "char.carl_mayhew",
+      "emotion": "warm",
+      "text": "Fifteen hundred, yours. Here's next week's list. The furs are on it. Easy people."
+    },
+    {
+      "id": "l3",
+      "speaker": "char.carl_mayhew",
+      "emotion": "serious",
+      "text": "And kid? Wurtz asked about you. By name. Lieutenants don't usually know names."
+    }
+  ]
+}

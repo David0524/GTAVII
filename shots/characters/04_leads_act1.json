@@ -1,0 +1,126 @@
+{
+  "backend": "webgl2",
+  "scene": "leads",
+  "note": "Headless timings are SwiftShader software rendering (no GPU): CPU-side numbers are meaningful, frame times are not.",
+  "people": [
+    {
+      "seed": 1,
+      "hero": "char.teddy_arce",
+      "sex": 1,
+      "age": 34,
+      "hair": "sidePart",
+      "facialHair": "stubble",
+      "top": "dressShirt",
+      "bottom": "trousers",
+      "outer": null,
+      "shoes": "oxford",
+      "hat": null,
+      "props": [],
+      "tris": 19961,
+      "draws": 2,
+      "buildMs": 156.8
+    },
+    {
+      "seed": 1,
+      "hero": "char.delphine_moore",
+      "sex": 0,
+      "age": 29,
+      "hair": "afroShort",
+      "facialHair": "none",
+      "top": "blouse",
+      "bottom": "skirt",
+      "outer": null,
+      "shoes": "pump",
+      "hat": null,
+      "props": [
+        "shoulderBag"
+      ],
+      "tris": 21940,
+      "draws": 2,
+      "buildMs": 89.9
+    },
+    {
+      "seed": 1,
+      "hero": "char.nick_varelas",
+      "sex": 1,
+      "age": 51,
+      "hair": "slick",
+      "facialHair": "none",
+      "top": "dressShirt",
+      "bottom": "trousers",
+      "outer": "suitJacket",
+      "shoes": "loafer",
+      "hat": null,
+      "props": [],
+      "tris": 31624,
+      "draws": 2,
+      "buildMs": 141.4
+    }
+  ],
+  "updateMs": [
+    0,
+    0.1,
+    0.1
+  ],
+  "toneProbes": [
+    {
+      "hero": "char.teddy_arce",
+      "seed": 1,
+      "rb": "lead_teddy",
+      "tone": "#b98a67",
+      "cheek": [
+        0.2501,
+        0.229
+      ],
+      "neck": [
+        0.2549,
+        0.2507
+      ],
+      "hand": [
+        0.1953,
+        0.5365
+      ]
+    },
+    {
+      "hero": "char.delphine_moore",
+      "seed": 1,
+      "rb": null,
+      "tone": "#5a3825",
+      "cheek": [
+        0.5043,
+        0.1948
+      ],
+      "neck": [
+        0.5062,
+        0.2258
+      ],
+      "hand": [
+        0.4239,
+        0.4468
+      ]
+    },
+    {
+      "hero": "char.nick_varelas",
+      "seed": 1,
+      "rb": "lead_nick",
+      "tone": "#c8a17e",
+      "cheek": [
+        0.7637,
+        0.2561
+      ],
+      "neck": [
+        0.7568,
+        0.2753
+      ],
+      "hand": [
+        0.7106,
+        0.5403
+      ]
+    }
+  ],
+  "renderMsSoftware": [
+    4.600000000093132,
+    1.7000000001862645,
+    1.5
+  ]
+}

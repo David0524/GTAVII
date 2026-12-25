@@ -1,0 +1,104 @@
+{
+ "licence": "CC0 1.0 (ambientCG.com)",
+ "sets": [
+  {
+   "id": "brick_tenement",
+   "tile": 1.6,
+   "source": "Bricks097",
+   "use": "tenement and loft brick (facade detail layer)",
+   "mean": [
+    0.243,
+    0.1527,
+    0.094
+   ]
+  },
+  {
+   "id": "brownstone",
+   "tile": 2.4,
+   "source": "Bricks066",
+   "use": "brownstone ashlar rowhouse fronts, stoops",
+   "mean": [
+    0.0867,
+    0.0456,
+    0.0295
+   ]
+  },
+  {
+   "id": "terracotta_glazed",
+   "tile": 1.8,
+   "source": "Tiles008",
+   "use": "glazed terracotta cladding (Beaux-Arts, early towers)",
+   "mean": [
+    0.8368,
+    0.6106,
+    0.4
+   ]
+  },
+  {
+   "id": "cast_iron_painted",
+   "tile": 1.5,
+   "source": "PaintedMetal012",
+   "use": "cast-iron fronts (SoHo / Ladies' Mile), peeling paint",
+   "mean": [
+    0.5657,
+    0.5314,
+    0.4508
+   ]
+  },
+  {
+   "id": "subway_tile",
+   "tile": 0.6,
+   "source": "Tiles010",
+   "use": "station walls, diner and bathroom walls",
+   "mean": [
+    0.5234,
+    0.5224,
+    0.522
+   ]
+  },
+  {
+   "id": "belgian_block",
+   "tile": 1.5,
+   "source": "PavingStones046",
+   "use": "granite setts: old streets, gutters, rail beds",
+   "mean": [
+    0.3236,
+    0.331,
+    0.3212
+   ]
+  },
+  {
+   "id": "sidewalk",
+   "tile": 1.5,
+   "source": "Concrete031",
+   "use": "concrete sidewalk flags",
+   "mean": [
+    0.127,
+    0.1191,
+    0.107
+   ]
+  },
+  {
+   "id": "tar_roof",
+   "tile": 3,
+   "source": "Asphalt026A",
+   "use": "flat tar roofs",
+   "mean": [
+    0.0806,
+    0.079,
+    0.0701
+   ]
+  },
+  {
+   "id": "asphalt_road",
+   "tile": 4,
+   "source": "Asphalt025C",
+   "use": "roadway asphalt",
+   "mean": [
+    0.0247,
+    0.0243,
+    0.0217
+   ]
+  }
+ ]
+}

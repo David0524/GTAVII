@@ -1,0 +1,133 @@
+{
+ "note": "Garments sold by the clothing catalogue that no wardrobe set draws yet. Until they exist, a composed look is drawn with the lead's nearest existing set (gameplay items/clothing.ts nearestSet). Colours are witness words.",
+ "sets": [
+  "delphine.day",
+  "delphine.evening",
+  "delphine.plain",
+  "leisure.blue",
+  "leisure.tan",
+  "nick.suit",
+  "nick.weekend",
+  "raincoat.camel",
+  "teddy.desk",
+  "teddy.jacket",
+  "work.grey"
+ ],
+ "garmentsDrawnBySets": [
+  "g.blouse",
+  "g.cap",
+  "g.fedora",
+  "g.flares",
+  "g.halter",
+  "g.headscarf",
+  "g.jeans",
+  "g.leisure_suit",
+  "g.midi_skirt",
+  "g.platforms",
+  "g.print_shirt",
+  "g.raincoat",
+  "g.short_sleeve",
+  "g.slacks",
+  "g.sneakers",
+  "g.sport_coat",
+  "g.turtleneck",
+  "g.undershirt",
+  "g.windbreaker",
+  "g.wingtips",
+  "g.wrap_dress"
+ ],
+ "needs": [
+  {
+   "garment": "g.suit",
+   "slot": "full",
+   "noun": "suit",
+   "colours": [
+    "charcoal",
+    "navy",
+    "camel",
+    "brown",
+    "grey",
+    "cream"
+   ],
+   "soldAs": [
+    "piece.baxter_lowe_menswear.suit"
+   ]
+  },
+  {
+   "garment": "g.shirt",
+   "slot": "top",
+   "noun": "shirt",
+   "colours": [
+    "navy",
+    "brown",
+    "grey",
+    "tan",
+    "black",
+    "white"
+   ],
+   "soldAs": [
+    "piece.baxter_lowe_menswear.shirt"
+   ]
+  },
+  {
+   "garment": "g.shoes",
+   "slot": "shoes",
+   "noun": "shoes",
+   "colours": [
+    "navy",
+    "brown",
+    "grey",
+    "tan",
+    "black",
+    "white"
+   ],
+   "soldAs": [
+    "piece.baxter_lowe_menswear.shoes"
+   ]
+  },
+  {
+   "garment": "g.t_shirt",
+   "slot": "top",
+   "noun": "t-shirt",
+   "colours": [
+    "navy",
+    "brown",
+    "grey",
+    "tan",
+    "black",
+    "white"
+   ],
+   "soldAs": [
+    "piece.eighth_ave_outlet.t_shirt"
+   ]
+  },
+  {
+   "garment": "g.wig",
+   "slot": "hair",
+   "noun": "wig",
+   "colours": [
+    "blond",
+    "red",
+    "black",
+    "brown",
+    "grey"
+   ],
+   "soldAs": [
+    "piece.eighth_ave_outlet.wig"
+   ]
+  },
+  {
+   "garment": "g.sunglasses",
+   "slot": "eyes",
+   "noun": "sunglasses",
+   "colours": [
+    "dark",
+    "tinted",
+    "gold-rimmed"
+   ],
+   "soldAs": [
+    "piece.eighth_ave_outlet.sunglasses"
+   ]
+  }
+ ]
+}

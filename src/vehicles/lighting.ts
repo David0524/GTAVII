@@ -1,7 +1,10 @@
 import * as THREE from 'three/webgpu';
+import { additiveLight, shadeInHaze, glowInHaze } from '../render/additive';
+import { lightLeft } from '../render/haze';
 import { onGround } from './groundQuad';
 import { setCabinDaylight, type Quality } from './gen/materials';
-import { texture, uv, materialReference, uniform, positionWorld, mx_noise_float, mx_fractal_noise_float, smoothstep, float, vec3, vec2, sin, time } from 'three/tsl';
+import { texture, uv, materialReference, uniform, positionWorld, mx_noise_float, mx_fractal_noise_float, smoothstep, float, vec3, vec2, sin, time, vec4 } from 'three/tsl';
+import { frameUniform } from '../render/frameUniform';
 
 /**
  * Ground contact and car light, the two things VISUAL_BAR.md rejects vehicles for:
@@ -80,9 +83,9 @@ export function groundPlane(w: number, l: number, cz = 0): THREE.BufferGeometry 
 }
 
 export function shadowMaterial(tex: THREE.Texture): THREE.MeshBasicNodeMaterial {
-  return onGround(new THREE.MeshBasicNodeMaterial({
+  return shadeInHaze(onGround(new THREE.MeshBasicNodeMaterial({
     color: 0x000000, map: tex, transparent: true, depthWrite: false, fog: false,
-  }));
+  })));
 }
 
 // ------------------------------------------------------------------ light pools (ground decals)
@@ -171,9 +174,9 @@ const REAR_L = 7, REAR_UNDER = 0.35;
 export function rearPoolGeometry(maxZ: number, halfW: number) { const q = rearPoolQuad(maxZ, halfW); return groundPlane(q.w, q.l, q.cz); }
 export function rearPoolQuad(maxZ: number, halfW: number) { return { w: halfW > 0.5 ? halfW * 2 + 3.7 : 1.8, l: REAR_L, cz: maxZ - REAR_UNDER + REAR_L / 2 }; }
 export function additiveMaterial(tex: THREE.Texture, col: number): THREE.MeshBasicNodeMaterial {
-  return onGround(new THREE.MeshBasicNodeMaterial({
-    color: col, map: tex, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending,
-  }));
+  return glowInHaze(additiveLight(onGround(new THREE.MeshBasicNodeMaterial({
+    color: col, map: tex, transparent: true, depthWrite: false, fog: false,
+  }))));
 }
 /**
  * A light pool that lights what's under it instead of adding a glow on top: result = dst × (1 + pool).
@@ -194,6 +197,10 @@ export function lightingPoolMaterial(tex: THREE.Texture): THREE.MeshBasicNodeMat
   m.opacityNode = k.mul(gain.r).add(1);
   m.blendEquation = THREE.AddEquation; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.SrcAlphaFactor;
   m.blendEquationAlpha = THREE.AddEquation; m.blendSrcAlpha = THREE.ZeroFactor; m.blendDstAlpha = THREE.OneFactor;
+  // haze: both the light added (color) and the gain on the road (alpha, 1 = none) fade with the air in front
+  m.fog = true;
+  /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
+  (m as any).setupFog = (_b: any, out: any) => { const k: any = lightLeft.node, o: any = vec4(out); return k ? vec4(o.rgb.mul(k), o.a.sub(1).mul(k).add(1)) : out; };
   return onGround(m);
 }
 /** Bare asphalt's share of the beam, in scene light per unit of pool gain. */
@@ -439,7 +446,7 @@ function streakMaterial(hex: number) {
   return m;
 }
 /** Bias for the procedural dry-patch mask: 0 = typical wet street, +0.5 = soaked (no dry patches), -0.5 = drying. */
-const wetBias = uniform(0);
+const wetBias = frameUniform(0);
 export function setStreakWetBias(b: number) { (wetBias as unknown as { value: number }).value = b; }
 export function streakMaterials() {
   if (!streakMats) streakMats = { head: streakMaterial(0xffe2b0), tail: streakMaterial(0x9a1408), brake: streakMaterial(0xff2810) };

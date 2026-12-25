@@ -1,0 +1,14 @@
+{
+  "_doc": "PBR material library (PBR step 2). Every set is CC0 from ambientCG (ambientcg.com, Creative Commons CC0 1.0). tools/textures/materials.ts fetches the 2K masters into tools/textures/masters/ (gitignored), packs ORM (R = AO, G = roughness, B = metalness) and encodes KTX2 into public/textures/materials/<id>/. `tile` is the real-world size of one (square) texture repeat in metres; non-square sources are tiled to a square at pack time. `tint` multiplies albedo at encode time (linear-ish sRGB multiply) to bend a stock set to a period NYC surface. `use` names where the engine applies it.",
+  "sets": [
+    { "id": "brick_tenement", "source": "Bricks097", "tile": 1.6, "use": "tenement and loft brick (facade detail layer)" },
+    { "id": "brownstone", "source": "Bricks066", "tile": 2.4, "tint": [0.62, 0.45, 0.36], "use": "brownstone ashlar rowhouse fronts, stoops" },
+    { "id": "terracotta_glazed", "source": "Tiles008", "tile": 1.8, "tint": [1.0, 0.95, 0.84], "use": "glazed terracotta cladding (Beaux-Arts, early towers)" },
+    { "id": "cast_iron_painted", "source": "PaintedMetal012", "tile": 1.5, "tint": [0.92, 0.9, 0.84], "use": "cast-iron fronts (SoHo / Ladies' Mile), peeling paint" },
+    { "id": "subway_tile", "source": "Tiles010", "tile": 0.6, "use": "station walls, diner and bathroom walls" },
+    { "id": "belgian_block", "source": "PavingStones046", "tile": 1.5, "use": "granite setts: old streets, gutters, rail beds" },
+    { "id": "sidewalk", "source": "Concrete031", "tile": 1.5, "use": "concrete sidewalk flags" },
+    { "id": "tar_roof", "source": "Asphalt026A", "tile": 3.0, "use": "flat tar roofs" },
+    { "id": "asphalt_road", "source": "Asphalt025C", "tile": 4.0, "use": "roadway asphalt" }
+  ]
+}

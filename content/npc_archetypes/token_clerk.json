@@ -1,0 +1,85 @@
+{
+  "id": "npc.token_clerk",
+  "behaviour": "worker",
+  "palette": [
+    "#1C2541",
+    "#FFFFFF"
+  ],
+  "wardrobe": "Transit clerk in a booth behind scratched glass.",
+  "props": [
+    "token tray"
+  ],
+  "schedule": [
+    {
+      "from": "00:00",
+      "to": "24:00",
+      "area": "Herald Square",
+      "activity": "work",
+      "where": "Token booths"
+    },
+    {
+      "from": "00:00",
+      "to": "24:00",
+      "area": "Penn Station",
+      "activity": "work",
+      "where": "Token booths"
+    },
+    {
+      "from": "00:00",
+      "to": "24:00",
+      "area": "Times Square",
+      "activity": "work",
+      "where": "Token booths"
+    },
+    {
+      "from": "00:00",
+      "to": "24:00",
+      "area": "8th Ave & W 34th St",
+      "activity": "work",
+      "where": "Token booths"
+    },
+    {
+      "from": "00:00",
+      "to": "24:00",
+      "area": "8th Ave & W 23rd St",
+      "activity": "work",
+      "where": "Token booths"
+    },
+    {
+      "from": "00:00",
+      "to": "24:00",
+      "area": "6th Ave & W 23rd St",
+      "activity": "work",
+      "where": "Token booths"
+    },
+    {
+      "from": "00:00",
+      "to": "24:00",
+      "area": "7th Ave & W 28th St",
+      "activity": "work",
+      "where": "Token booths"
+    },
+    {
+      "from": "00:00",
+      "to": "24:00",
+      "area": "6th Ave & W 28th St",
+      "activity": "work",
+      "where": "Token booths"
+    },
+    {
+      "from": "00:00",
+      "to": "24:00",
+      "area": "Grand Central",
+      "activity": "work",
+      "where": "Token booths"
+    }
+  ],
+  "density": {
+    "day": 0.1,
+    "night": 0.1
+  },
+  "barks": "barks.service",
+  "scripted": false,
+  "note": "",
+  "pronouns": "mixed"
+}

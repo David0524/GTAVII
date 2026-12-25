@@ -1,3 +1,4 @@
+import { shadeInHaze } from '../render/additive';
 import { SHADOW_ONLY_LAYER } from './shadowLayer';
 import * as THREE from 'three/webgpu';
 import { SLOTS, type Slot } from './gen/builder';
@@ -816,7 +817,7 @@ let trafficShadow: THREE.MeshBasicNodeMaterial | null = null;
 /** The share tiers' traffic contact shadow: black, alpha from the drawn mesh's own bake, faded per instance. */
 function sharedTrafficShadow() {
   if (!trafficShadow) {
-    const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, fog: false });
+    const m = shadeInHaze(new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, fog: false }));
     m.colorNode = vec4(0, 0, 0, (objTextureNode() as { a: unknown }).a as never);
     fadeMask(m); onGround(m);
     m.name = 'veh-shared-traffic-shadow'; m.userData.pinBuilds = true;
@@ -1050,7 +1051,7 @@ const LOD2_CAST = (() => { try { return new URLSearchParams(globalThis.location?
 let casterMat: THREE.MeshBasicNodeMaterial | null = null;
 /** The near-band shadow casters' material: depth only (never drawn in a colour pass), dithered with the fade. */
 function casterMaterial() {
-  if (!casterMat) { casterMat = new THREE.MeshBasicNodeMaterial(); fadeMask(casterMat); if (INST) (casterMat as unknown as { positionNode: unknown }).positionNode = carPosition; casterMat.name = 'veh-shared-caster'; casterMat.userData.vehShadow = true; casterMat.userData.pinBuilds = true; }
+  if (!casterMat) { casterMat = new THREE.MeshBasicNodeMaterial(); fadeMask(casterMat); if (INST) (casterMat as unknown as { positionNode: unknown }).positionNode = carPosition; casterMat.name = 'veh-shared-caster'; casterMat.shadowSide = THREE.DoubleSide; /* the simple car is open underneath: back faces alone let the sun through hood and trunk */ casterMat.userData.vehShadow = true; casterMat.userData.pinBuilds = true; }
   return casterMat;
 }
 /** One position-only geometry from several (indexed or not): a shadow caster needs nothing else. */

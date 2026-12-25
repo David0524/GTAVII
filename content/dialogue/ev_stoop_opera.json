@@ -1,0 +1,55 @@
+{
+  "id": "dlg.ev_stoop_opera",
+  "context": "Random event: the stoop. Lorraine holds the ticket; Frank holds the newspaper with the numbers.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.stoop_husband",
+      "emotion": "exasperated",
+      "text": "Fourteen, nine, thirty-one! I played them Tuesday! The drawing was Monday!"
+    },
+    {
+      "id": "c1",
+      "choices": [
+        {
+          "text": "Next week's drawing. Play it again.",
+          "goto": "l_a"
+        },
+        {
+          "text": "She's right. Wrong day, Frank.",
+          "goto": "l_b"
+        },
+        {
+          "text": "Walk on by.",
+          "goto": "l_c"
+        }
+      ]
+    },
+    {
+      "id": "l_a",
+      "speaker": "npc.stoop_wife",
+      "emotion": "considering",
+      "text": "...Play it again. Same numbers. Same newsstand. Fine. Fine!",
+      "goto": "l_e"
+    },
+    {
+      "id": "l_b",
+      "speaker": "npc.stoop_husband",
+      "emotion": "deflating",
+      "text": "Wrong day. Twenty years married and I pick the wrong day. Okay. Okay.",
+      "goto": "l_e"
+    },
+    {
+      "id": "l_c",
+      "speaker": "npc.window_neighbor",
+      "emotion": "loud",
+      "text": "Even the stranger's had enough of you two!"
+    },
+    {
+      "id": "l_e",
+      "speaker": "npc.window_neighbor",
+      "emotion": "applauding",
+      "text": "Bravo! Encore! Now everybody go inside!"
+    }
+  ]
+}

@@ -7,6 +7,7 @@ import { neutralCavity, type CavityField } from './cavity';
 import { DMG_P, DMG_N } from './morphs';
 import { MAX_PARTS } from './join';
 import { setVehicleEnvironmentNight, prepareVehicleEnvironment } from './reflectEnv';
+import { frameUniform } from '../../render/frameUniform';
 
 export type Quality = 'low' | 'medium' | 'high' | 'ultra';
 
@@ -615,7 +616,7 @@ const mirrored = (n: N): N => (n === normalView ? reflectVector : ((positionView
 /** The panorama holds the sky near a lit wall's level (it also fills the shade): a mirror sees it at its real range. */
 const ranged = (t: N, n: N): N => { const c: N = t.rgb; return CROWN && n !== normalView ? c.mul(smoothstep(float(0.3), float(0.95), c.dot(vec3(0.2126, 0.7152, 0.0722))).mul(SKY_RANGE).add(1)) : c; };
 const SKY_RANGE = 2.6;
-const lacquerK = uniform(1), dayK = uniform(1);
+const lacquerK = frameUniform(1), dayK = frameUniform(1);
 /**
  * How much of the panorama the scene's lights let a pixel mirror: 1 in the open, less in a building's shade (the baked
  * street light dims three's own reflections there, render/gi/BakedLight). The sheens below are added as emitted light,
@@ -804,7 +805,7 @@ function vinylBuild(col: N, scanned: boolean) {
  * stronger toward window height (light falls off down into the footwells), fading at night.
  * Replace with the engine's probes when they land (setCabinDaylight(0) disables it).
  */
-const cabinDay = uniform(1);
+const cabinDay = frameUniform(1);
 /** The cabin daylight level (1 by day … 0.15 at night) as a node, for cabins lit their own way (the coach's interior). */
 export function cabinDaylightNode() { return cabinDay; }
 export function setCabinDaylight(day: number) { (cabinDay as unknown as { value: number }).value = day; }
@@ -834,7 +835,7 @@ function cabinFillE(fill: N, strength: number): N {
 
 let NEUTRAL_CAV: THREE.Data3DTexture | undefined;
 /** Dev view: paint shows the cavity mask (red = recess, blue = open panel). */
-const cavDebug = uniform(0);
+const cavDebug = frameUniform(0);
 export function setCavityDebug(on: boolean) { (cavDebug as unknown as { value: number }).value = on ? 1 : 0; }
 /**
  * A/B flag `?vehphys=0`: Medium cars on Low's standard material model (no MeshPhysical clearcoat), for PERF's link

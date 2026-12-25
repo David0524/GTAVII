@@ -1,0 +1,115 @@
+[
+  {
+    "id": "lead_teddy",
+    "base": "Male_Adult_07",
+    "skinTarget": "#b98a67",
+    "hairTarget": "#1c1814",
+    "texSize": 1024,
+    "deform": [
+      {
+        "at": "MNose",
+        "radius": 0.034,
+        "scale": [
+          1.04,
+          1.1,
+          1.1
+        ]
+      },
+      {
+        "at": "MNose",
+        "radius": 0.02,
+        "offset": [
+          0.0018,
+          0.0015,
+          0.0025
+        ]
+      },
+      {
+        "at": "MJaw",
+        "radius": 0.07,
+        "scale": [
+          1.06,
+          1.02,
+          1.0
+        ]
+      },
+      {
+        "at": "LCheek",
+        "radius": 0.03,
+        "offset": [
+          0.0015,
+          -0.0015,
+          0.0015
+        ],
+        "mirror": true
+      },
+      {
+        "at": "LInnerEyebrow",
+        "radius": 0.025,
+        "offset": [
+          0,
+          -0.002,
+          0.001
+        ],
+        "mirror": true
+      }
+    ],
+    "ownHair": true
+  },
+  {
+    "id": "lead_nick",
+    "base": "Male_Adult_14",
+    "skinTarget": "#c8a17e",
+    "hairTarget": "#7a7570",
+    "texSize": 1024,
+    "deform": [
+      {
+        "at": "MJaw",
+        "radius": 0.08,
+        "scale": [
+          1.1,
+          1.04,
+          1.02
+        ]
+      },
+      {
+        "at": "LMasseter",
+        "radius": 0.035,
+        "offset": [
+          0.004,
+          -0.003,
+          0.0
+        ],
+        "mirror": true
+      },
+      {
+        "at": "MNose",
+        "radius": 0.032,
+        "scale": [
+          1.12,
+          1.05,
+          1.06
+        ]
+      },
+      {
+        "at": "MMiddleEyebrow",
+        "radius": 0.035,
+        "offset": [
+          0,
+          -0.0015,
+          0.003
+        ]
+      },
+      {
+        "at": "LOuterEyebrow",
+        "radius": 0.022,
+        "offset": [
+          0,
+          -0.0025,
+          0.001
+        ],
+        "mirror": true
+      }
+    ]
+  }
+]

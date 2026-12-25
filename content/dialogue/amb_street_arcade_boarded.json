@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_arcade_boarded",
+  "context": "Two regulars at the boarded-up Lucky Quarter.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.arcade_patron",
+      "emotion": "sour",
+      "text": "Lucky Quarter's boarded up. Where am I supposed to lose my money now?",
+      "voice": "man",
+      "age": "young",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.arcade_patron",
+      "emotion": "dry",
+      "text": "Same place as everybody. The horses.",
+      "voice": "man",
+      "age": "young",
+      "part": "b"
+    }
+  ]
+}

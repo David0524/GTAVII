@@ -1,0 +1,75 @@
+{
+  "id": "mission.side_bryant_brawl",
+  "kind": "side",
+  "title": "Break It Up",
+  "number": null,
+  "leads": [
+    "any"
+  ],
+  "acts": [
+    1,
+    2,
+    3
+  ],
+  "objectives": [
+    {
+      "id": "o1",
+      "type": "goto",
+      "text": "Bryant Park benches",
+      "to": "loc.bryant_park",
+      "radius": 20
+    },
+    {
+      "id": "o2",
+      "type": "combat",
+      "text": "Break up the fight",
+      "mode": "takedown",
+      "targets": [
+        {
+          "archetype": "npc.park_sleeper",
+          "count": 2
+        }
+      ],
+      "nonLethalAllowed": true,
+      "place": "loc.bryant_park"
+    },
+    {
+      "id": "o3",
+      "type": "dialogue",
+      "text": "Talk the winner down",
+      "script": "dlg.side_bryant_brawl_1",
+      "place": "loc.bryant_park"
+    },
+    {
+      "id": "o4",
+      "type": "dialogue",
+      "text": "Hear what the man on the bench thinks",
+      "script": "dlg.side_bryant_brawl_2",
+      "place": "loc.bryant_park"
+    }
+  ],
+  "fail": [],
+  "checkpoints": [
+    "o1"
+  ],
+  "rewards": {
+    "text": "Reputation",
+    "money": 60,
+    "payNote": "A grateful vendor's till."
+  },
+  "where": "Bryant Park benches",
+  "systems": [
+    "melee",
+    "dialogue"
+  ],
+  "mobile": "Soft lock.",
+  "rank": 30,
+  "slice": false,
+  "durationMin": 6,
+  "heat": 1,
+  "discoveryNotify": "toast",
+  "start": {
+    "type": "auto",
+    "at": "loc.bryant_park"
+  }
+}

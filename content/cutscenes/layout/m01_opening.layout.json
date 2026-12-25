@@ -1,0 +1,1076 @@
+{
+ "id": "cut.m01_opening",
+ "format": "t74-cutscene-layout",
+ "version": 1,
+ "_about": "Layout layer for content/cutscenes/m01_opening.json (narrative's script). Written by the ?cine= tool and the UI & cinematics stream only. Merged per shot id at load: camera, actors, cards, cues, timed audio, film settings, dialogue timing, and durationSec overrides. Narrative never edits this file; this stream never edits the script.",
+ "anchor": {
+  "x": -2.15,
+  "z": -19.4
+ },
+ "cast": {
+  "teddy": {
+   "cast": "char.teddy_arce",
+   "colour": "#8a6a4a",
+   "height": 1.78
+  },
+  "mayhew": {
+   "cast": "char.carl_mayhew",
+   "colour": "#5a4a3a",
+   "height": 1.86,
+   "after": "companion"
+  },
+  "sleeper1": {
+   "cast": "npc.park_sleeper",
+   "height": 1.72
+  },
+  "sleeper2": {
+   "cast": "npc.park_sleeper",
+   "height": 1.74
+  }
+ },
+ "props": [
+  {
+   "kind": "prop:medal",
+   "at": {
+    "x": -2.2,
+    "y": 1.385,
+    "z": -19.66
+   },
+   "heading": -2.7,
+   "shots": [
+    "s4"
+   ]
+  }
+ ],
+ "shots": {
+  "s1": {
+   "camera": {
+    "free": true,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       92,
+       86,
+       -232
+      ],
+      "look": [
+       -22,
+       40,
+       -55
+      ],
+      "lensMm": 35,
+      "focusM": 250,
+      "fStop": 8,
+      "ease": "in"
+     },
+     {
+      "t": 4,
+      "pos": [
+       58,
+       58,
+       -214
+      ],
+      "look": [
+       -10,
+       20,
+       -85
+      ],
+      "lensMm": 35,
+      "focusM": 150,
+      "fStop": 8,
+      "ease": "in"
+     },
+     {
+      "t": 7.6,
+      "pos": [
+       10,
+       27,
+       -177
+      ],
+      "look": [
+       -4,
+       3,
+       -128
+      ],
+      "lensMm": 32,
+      "focusM": 50,
+      "fStop": 8,
+      "ease": "linear"
+     },
+     {
+      "t": 10,
+      "pos": [
+       4.3,
+       1.9,
+       -151.8
+      ],
+      "look": [
+       0.7,
+       0.72,
+       -146.6
+      ],
+      "lensMm": 30,
+      "focusM": 6,
+      "fStop": 8,
+      "ease": "out"
+     }
+    ],
+    "sees": [
+     {
+      "at": [
+       -6,
+       12,
+       -18
+      ],
+      "name": "the Flatiron",
+      "from": 0,
+      "until": 4
+     },
+     {
+      "at": [
+       -18,
+       1,
+       -125
+      ],
+      "name": "Fifth Avenue",
+      "from": 5
+     },
+     {
+      "actor": "sleeper1",
+      "from": 9.2
+     }
+    ]
+   },
+   "actors": {
+    "teddy": [
+     {
+      "t": 0,
+      "x": -2.15,
+      "z": -19.4,
+      "heading": 0.26,
+      "anim": "idle"
+     }
+    ],
+    "mayhew": [
+     {
+      "t": 0,
+      "x": -34,
+      "z": -44,
+      "heading": -1.1,
+      "anim": "idle"
+     }
+    ],
+    "sleeper1": {
+     "keys": [
+      {
+       "t": 0,
+       "x": 1.12,
+       "y": 0.41,
+       "z": -146.9,
+       "heading": 3.27
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "lie_bed",
+       "loop": true
+      }
+     ],
+     "lips": "off"
+    },
+    "sleeper2": {
+     "keys": [
+      {
+       "t": 0,
+       "x": 3.55,
+       "y": -0.07,
+       "z": -159.5,
+       "heading": -1.4
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
+       "loop": true
+      }
+     ],
+     "lips": "off"
+    }
+   },
+   "cards": [
+    {
+     "t": 1.6,
+     "text": "Tenderloin '74",
+     "style": "title",
+     "seconds": 4.6
+    }
+   ],
+   "audio": [
+    {
+     "t": 0,
+     "cue": "amb.city_dusk"
+    },
+    {
+     "t": 2.5,
+     "cue": "amb.radio_open_window"
+    }
+   ],
+   "film": {
+    "fadeIn": 1.2,
+    "exposureEV": 1.1
+   },
+   "notes": "the crane comes down over Madison Square Park into the clearing by Fifth Avenue, onto the benches (clear of the park's trees: tools/ui/cineLint.ts checks every tenth of a second).",
+   "durationSec": 10
+  },
+  "s2": {
+   "camera": {
+    "free": true,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -4,
+       1.7,
+       -142
+      ],
+      "look": [
+       1.2,
+       30,
+       -18
+      ],
+      "lensMm": 24,
+      "focusM": 110,
+      "fStop": 8,
+      "ease": "linear"
+     },
+     {
+      "t": 6,
+      "pos": [
+       -1.4,
+       1.7,
+       -128
+      ],
+      "look": [
+       2,
+       30,
+       -18
+      ],
+      "lensMm": 24,
+      "focusM": 100,
+      "fStop": 8,
+      "ease": "linear"
+     }
+    ],
+    "sees": [
+     {
+      "at": [
+       1,
+       40,
+       -17
+      ],
+      "name": "the Flatiron's prow"
+     },
+     {
+      "at": [
+       1,
+       4,
+       -17
+      ],
+      "name": "the foot of the prow"
+     }
+    ]
+   },
+   "audio": [
+    {
+     "t": 1.2,
+     "cue": "veh.cab_horn_far"
+    }
+   ],
+   "film": {
+    "exposureEV": 0.6
+   }
+  },
+  "s3": {
+   "camera": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -1.35,
+       1.62,
+       -24.6
+      ],
+      "look": [
+       -2.15,
+       1.58,
+       -19.4
+      ],
+      "lensMm": 85,
+      "focusM": 5.2,
+      "fStop": 2
+     },
+     {
+      "t": 5,
+      "pos": [
+       -1.25,
+       1.6,
+       -24.2
+      ],
+      "look": [
+       -2.15,
+       1.55,
+       -19.4
+      ],
+      "lensMm": 85,
+      "focusM": 4.8,
+      "fStop": 2
+     }
+    ],
+    "handheld": 0.6,
+    "sees": [
+     {
+      "actor": "teddy"
+     }
+    ]
+   },
+   "actors": {
+    "teddy": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -2.15,
+       "z": -19.4,
+       "heading": 0.26,
+       "anim": "idle"
+      },
+      {
+       "t": 1.5,
+       "x": -2.15,
+       "z": -19.4,
+       "heading": 0.26,
+       "anim": "check_watch"
+      },
+      {
+       "t": 3.6,
+       "x": -2.15,
+       "z": -19.4,
+       "heading": 0.45,
+       "anim": "look_up_street"
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      },
+      {
+       "t": 1.3,
+       "clip": "cs.m01.teddy_check_watch",
+       "layer": "upper",
+       "blend": 0.3,
+       "loop": false
+      },
+      {
+       "t": 3.2,
+       "clip": null,
+       "layer": "upper",
+       "blend": 0.4
+      }
+     ],
+     "look": [
+      {
+       "t": 3.4,
+       "at": [
+        -13.02,
+        1.8,
+        -41.91
+       ],
+       "blend": 0.5
+      }
+     ],
+     "expr": [
+      {
+       "t": 3.4,
+       "name": "squint",
+       "w": 0.4,
+       "blend": 0.4
+      }
+     ]
+    }
+   },
+   "cards": [
+    {
+     "t": 1.8,
+     "text": "8:31",
+     "style": "lower",
+     "seconds": 1.4
+    }
+   ],
+   "film": {
+    "exposureEV": 0.7
+   }
+  },
+  "s4": {
+   "camera": {
+    "free": true,
+    "handheld": 0.35,
+    "on": {
+     "actor": "teddy",
+     "joint": "index_03_r"
+    },
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -2.0,
+       1.5,
+       -20.62
+      ],
+      "look": [
+       -2.2,
+       1.32,
+       -19.65
+      ],
+      "lensMm": 85,
+      "focusM": 1.0,
+      "fStop": 8,
+      "ease": "linear"
+     },
+     {
+      "t": 3,
+      "pos": [
+       -2.03,
+       1.49,
+       -20.57
+      ],
+      "look": [
+       -2.2,
+       1.32,
+       -19.65
+      ],
+      "lensMm": 85,
+      "focusM": 0.95,
+      "fStop": 8,
+      "ease": "linear"
+     }
+    ],
+    "sees": [
+     {
+      "actor": "teddy",
+      "joint": "index_03_r"
+     }
+    ]
+   },
+   "actors": {
+    "teddy": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -2.15,
+       "z": -19.4,
+       "heading": 0.45
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "ik": [
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": [
+        -2.05,
+        1.4,
+        -19.65
+       ],
+       "blend": 0
+      },
+      {
+       "t": 1.0,
+       "chain": "hand_r",
+       "at": [
+        -2.06,
+        1.415,
+        -19.65
+       ],
+       "blend": 0.5
+      },
+      {
+       "t": 2.0,
+       "chain": "hand_r",
+       "at": [
+        -2.05,
+        1.405,
+        -19.655
+       ],
+       "blend": 0.5
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": [
+        -2.2,
+        1.5,
+        -19.95
+       ],
+       "blend": 0
+      }
+     ],
+     "expr": [
+      {
+       "t": 0.4,
+       "name": "lip_press",
+       "w": 0.25,
+       "blend": 0.5
+      }
+     ]
+    }
+   },
+   "film": {
+    "exposureEV": 0.5
+   }
+  },
+  "s5": {
+   "durationSec": 5.6,
+   "camera": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -0.68,
+       1.72,
+       -18.55
+      ],
+      "look": [
+       -9,
+       1.66,
+       -25
+      ],
+      "lensMm": 65,
+      "focusM": 10.6,
+      "fStop": 2.8
+     },
+     {
+      "t": 5.6,
+      "pos": [
+       -0.7,
+       1.72,
+       -18.57
+      ],
+      "look": [
+       -4.4,
+       1.64,
+       -22
+      ],
+      "lensMm": 65,
+      "focusM": 5.2,
+      "fStop": 2.8,
+      "ease": "linear"
+     }
+    ],
+    "sees": [
+     {
+      "actor": "mayhew"
+     }
+    ]
+   },
+   "actors": {
+    "teddy": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -2.15,
+       "z": -19.4,
+       "heading": 1.05,
+       "anim": "idle"
+      }
+     ],
+     "look": [
+      {
+       "t": 1.2,
+       "at": {
+        "actor": "mayhew"
+       },
+       "blend": 0.8
+      }
+     ],
+     "expr": [
+      {
+       "t": 2.5,
+       "name": "lip_press",
+       "w": 0.3,
+       "blend": 0.5
+      }
+     ],
+     "ik": [
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": null,
+       "blend": 0
+      }
+     ]
+    },
+    "mayhew": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -9,
+       "z": -25,
+       "heading": -2.15,
+       "anim": "walk"
+      },
+      {
+       "t": 5.6,
+       "x": -4.4,
+       "z": -22,
+       "heading": -2.15,
+       "anim": "walk"
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Walk_Loop",
+       "loop": true
+      },
+      {
+       "t": 1.6,
+       "clip": "cs.m01.mayhew_wave",
+       "layer": "upper",
+       "blend": 0.3,
+       "loop": false
+      },
+      {
+       "t": 3.6,
+       "clip": null,
+       "layer": "upper",
+       "blend": 0.5
+      }
+     ],
+     "look": [
+      {
+       "t": 0.4,
+       "at": {
+        "actor": "teddy"
+       },
+       "blend": 0.6
+      }
+     ],
+     "expr": [
+      {
+       "t": 0.8,
+       "name": "smile",
+       "w": 0.8,
+       "blend": 0.6
+      }
+     ],
+     "stare": true
+    }
+   },
+   "film": {
+    "exposureEV": 0.7
+   }
+  },
+  "s6": {
+   "durationSec": 13.4,
+   "camera": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       1.7,
+       1.58,
+       -24.9
+      ],
+      "look": [
+       -2.75,
+       1.5,
+       -20.35
+      ],
+      "lensMm": 40,
+      "focusM": 6.3,
+      "fStop": 4,
+      "ease": "linear"
+     },
+     {
+      "t": 3.83,
+      "pos": [
+       1.45,
+       1.58,
+       -24.65
+      ],
+      "look": [
+       -2.75,
+       1.5,
+       -20.35
+      ],
+      "lensMm": 40,
+      "focusM": 6.1,
+      "fStop": 4,
+      "ease": "linear"
+     },
+     {
+      "t": 3.85,
+      "pos": [
+       -1.55,
+       1.66,
+       -19.5
+      ],
+      "look": [
+       -3.4,
+       1.68,
+       -21.2
+      ],
+      "lensMm": 50,
+      "focusM": 2.5,
+      "fStop": 4,
+      "ease": "hold"
+     },
+     {
+      "t": 8.5,
+      "pos": [
+       -1.6,
+       1.66,
+       -19.55
+      ],
+      "look": [
+       -3.4,
+       1.68,
+       -21.2
+      ],
+      "lensMm": 50,
+      "focusM": 2.4,
+      "fStop": 4,
+      "ease": "linear"
+     },
+     {
+      "t": 8.52,
+      "pos": [
+       -3.0,
+       1.66,
+       -21.9
+      ],
+      "look": [
+       -2.18,
+       1.6,
+       -19.42
+      ],
+      "lensMm": 50,
+      "focusM": 2.6,
+      "fStop": 4,
+      "ease": "hold"
+     },
+     {
+      "t": 13.4,
+      "pos": [
+       -2.97,
+       1.66,
+       -21.82
+      ],
+      "look": [
+       -2.18,
+       1.6,
+       -19.42
+      ],
+      "lensMm": 50,
+      "focusM": 2.5,
+      "fStop": 4,
+      "ease": "linear"
+     }
+    ],
+    "sees": [
+     {
+      "actor": "teddy",
+      "until": 3.8
+     },
+     {
+      "actor": "mayhew",
+      "from": 1.3,
+      "until": 8.4
+     },
+     {
+      "actor": "teddy",
+      "from": 8.6
+     }
+    ],
+    "free": true
+   },
+   "actors": {
+    "teddy": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -2.15,
+       "z": -19.4,
+       "heading": 1.05,
+       "anim": "idle"
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "mayhew"
+       },
+       "blend": 0
+      }
+     ],
+     "expr": [
+      {
+       "t": 0,
+       "name": "lip_press",
+       "w": 0.3,
+       "blend": 0
+      },
+      {
+       "t": 5,
+       "name": "brow_furrow",
+       "w": 0.35,
+       "blend": 0.5
+      }
+     ]
+    },
+    "mayhew": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -4.4,
+       "z": -22,
+       "heading": -2.25,
+       "anim": "walk"
+      },
+      {
+       "t": 1.2,
+       "x": -3.4,
+       "z": -21.2,
+       "heading": -2.25,
+       "anim": "talk"
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Walk_Loop",
+       "loop": true
+      },
+      {
+       "t": 1.2,
+       "clip": "Idle_Talking_Loop",
+       "blend": 0.4,
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "teddy"
+       },
+       "blend": 0
+      }
+     ],
+     "expr": [
+      {
+       "t": 0,
+       "name": "smile",
+       "w": 0.8,
+       "blend": 0
+      },
+      {
+       "t": 7.5,
+       "name": "smirk",
+       "w": 0.6,
+       "blend": 0.4
+      }
+     ],
+     "stare": true
+    }
+   },
+   "film": {
+    "exposureEV": 0.9
+   }
+  },
+  "s7": {
+   "camera": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.2,
+       1.58,
+       -26.6
+      ],
+      "look": [
+       -2.9,
+       1.55,
+       -20.3
+      ],
+      "lensMm": 40,
+      "focusM": 6.6,
+      "fStop": 2.8
+     },
+     {
+      "t": 1.6,
+      "pos": [
+       3,
+       2.3,
+       -17
+      ],
+      "look": [
+       -4,
+       1.7,
+       -27
+      ],
+      "lensMm": 36,
+      "focusM": 8,
+      "fStop": 4
+     }
+    ],
+    "toGameplay": true
+   },
+   "actors": {
+    "teddy": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -2.15,
+       "z": -19.4,
+       "heading": 1.05,
+       "anim": "idle"
+      },
+      {
+       "t": 1.2,
+       "x": -2.15,
+       "z": -19.4,
+       "heading": 0.26,
+       "anim": "idle"
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "mayhew"
+       },
+       "blend": 0
+      },
+      {
+       "t": 1.4,
+       "at": null,
+       "blend": 0.6
+      }
+     ]
+    },
+    "mayhew": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -3.4,
+       "z": -21.2,
+       "heading": -2.1,
+       "anim": "talk"
+      },
+      {
+       "t": 0.9,
+       "x": -3.4,
+       "z": -21.2,
+       "heading": 0.18,
+       "anim": "walk"
+      },
+      {
+       "t": 4,
+       "x": -4.07,
+       "z": -24.85,
+       "heading": 0.18,
+       "anim": "walk"
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Idle_Talking_Loop",
+       "loop": true
+      },
+      {
+       "t": 0.8,
+       "clip": "Walk_Loop",
+       "blend": 0.4,
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "teddy"
+       },
+       "blend": 0
+      },
+      {
+       "t": 1.2,
+       "at": null,
+       "blend": 0.6
+      }
+     ],
+     "ik": [
+      {
+       "t": 0.3,
+       "chain": "hand_r",
+       "at": {
+        "actor": "teddy",
+        "joint": "upperarm_l"
+       },
+       "blend": 0.3
+      },
+      {
+       "t": 1,
+       "chain": "hand_r",
+       "at": null,
+       "blend": 0.3
+      }
+     ],
+     "expr": [
+      {
+       "t": 0,
+       "name": "smirk",
+       "w": 0.6,
+       "blend": 0
+      }
+     ],
+     "stare": true
+    }
+   },
+   "cues": [
+    {
+     "t": 4,
+     "cue": "mission.objective",
+     "data": {
+      "objective": "o2",
+      "text": "Walk up Broadway with Mayhew"
+     }
+    }
+   ],
+   "transition": "blend",
+   "film": {
+    "letterbox": 0,
+    "exposureEV": 0.4
+   },
+   "dialogueTiming": {
+    "dlg.m01_prow#l5": {
+     "t": 0.2
+    }
+   }
+  }
+ },
+ "_notes": "Camera, actors, timing and film fields laid out with the ?cine=1 tool by the UI & Cinematics stream; script fields (type, framing, blocking, beats, move, notes) are narrative's."
+}

@@ -1,0 +1,74 @@
+{
+ "note": "Per-speaker voice overrides for tools/audio/voices.ts. Variants: eSpeak NG m1-m7, f1-f5, klatt-klatt6; pitch 0-99; speed words/min; gap = extra word gap (10 ms units). Re-run npm run audio:voices after editing. aliases: speaker id -> the cast id whose voice it uses (one person, two ids).",
+ "speakers": {
+  "char.teddy_arce": {
+   "variant": "m2",
+   "pitch": 44,
+   "speed": 168,
+   "gap": 1
+  },
+  "char.nick_varelas": {
+   "variant": "m7",
+   "pitch": 30,
+   "speed": 152,
+   "gap": 2
+  },
+  "char.delphine_moore": {
+   "variant": "f4",
+   "pitch": 66,
+   "speed": 172,
+   "gap": 1
+  },
+  "dispatch.central": {
+   "variant": "f2",
+   "pitch": 50,
+   "speed": 172,
+   "gap": 0
+  },
+  "dispatch.car": {
+   "variant": "m3",
+   "pitch": 36,
+   "speed": 178,
+   "gap": 0
+  },
+  "dispatch.sergeant": {
+   "variant": "m1",
+   "pitch": 26,
+   "speed": 140,
+   "gap": 1
+  },
+  "npc.road_rage": {
+   "variant": "m3",
+   "pitch": 40,
+   "speed": 175,
+   "gap": 0
+  },
+  "npc.road_rage.b": {
+   "variant": "m6",
+   "pitch": 58,
+   "speed": 182,
+   "gap": 0
+  },
+  "npc.fender_bender": {
+   "variant": "m3",
+   "pitch": 40,
+   "speed": 175,
+   "gap": 0
+  },
+  "npc.fender_bender.b": {
+   "variant": "f3",
+   "pitch": 62,
+   "speed": 178,
+   "gap": 0
+  },
+  "npc.sro_resident": {
+   "variant": "m1",
+   "pitch": 30,
+   "speed": 150,
+   "gap": 2
+  }
+ },
+ "aliases": {
+  "shop.krause_hardware.keeper": "char.otto_krause"
+ }
+}

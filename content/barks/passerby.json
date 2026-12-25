@@ -1,0 +1,257 @@
+{
+  "id": "barks.passerby",
+  "core": false,
+  "note": "Fallback pool for peds gameplay owns mid-fight (sim no longer lists them). Generic adult Midtown passer-by, 1974.",
+  "lines": [
+    {
+      "context": "accept_apology",
+      "emotion": "grudging",
+      "text": "Alright. Forget it. It's too hot to fight."
+    },
+    {
+      "context": "accept_apology",
+      "emotion": "grudging",
+      "text": "Yeah, okay. Just watch where you're going."
+    },
+    {
+      "context": "reject_apology",
+      "emotion": "contemptuous",
+      "text": "Sorry? Get lost before I call a cop."
+    },
+    {
+      "context": "reject_apology",
+      "emotion": "contemptuous",
+      "text": "Save it. I know your type."
+    },
+    {
+      "context": "antagonize",
+      "emotion": "angry",
+      "text": "What's your problem, huh? What's your problem?"
+    },
+    {
+      "context": "fear",
+      "emotion": "scared",
+      "text": "I don't want trouble! Please, I don't want trouble!"
+    },
+    {
+      "context": "greet",
+      "emotion": "neutral",
+      "text": "Evening."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "easy",
+      "text": "Hey, you again. How's it going?"
+    },
+    {
+      "context": "fear",
+      "emotion": "nervous",
+      "text": "I don't have anything. I barely have carfare."
+    },
+    {
+      "context": "fear",
+      "emotion": "hushed",
+      "text": "Keep walking. Eyes on the sidewalk. Keep walking."
+    },
+    {
+      "context": "fear",
+      "emotion": "tense",
+      "text": "That's the one. From before. Don't look."
+    },
+    {
+      "context": "fear",
+      "emotion": "shaken",
+      "text": "Please. I'm only going to the corner."
+    },
+    {
+      "context": "fear",
+      "emotion": "nervous",
+      "text": "You first. After you. Please."
+    },
+    {
+      "context": "fear",
+      "emotion": "hushed",
+      "text": "Other side. Let's use the other side."
+    },
+    {
+      "context": "fear",
+      "emotion": "startled",
+      "text": "Oh! No. No, no. Excuse me."
+    },
+    {
+      "context": "fear",
+      "emotion": "tense",
+      "text": "I've got a whistle and I'm not proud."
+    },
+    {
+      "context": "fear",
+      "emotion": "shaken",
+      "text": "My hands are up. Are my hands up?"
+    },
+    {
+      "context": "complain",
+      "emotion": "sour",
+      "text": "This used to be a decent block. Around breakfast."
+    },
+    {
+      "context": "complain",
+      "emotion": "weary",
+      "text": "Every week it's somebody. This week it's that one."
+    },
+    {
+      "context": "complain",
+      "emotion": "sour",
+      "text": "I pay city tax for this. City tax!"
+    },
+    {
+      "context": "complain",
+      "emotion": "dry",
+      "text": "There goes the neighborhood. On foot."
+    },
+    {
+      "context": "complain",
+      "emotion": "weary",
+      "text": "Ask anybody on this street who's been making trouble. Go on."
+    },
+    {
+      "context": "complain",
+      "emotion": "sour",
+      "text": "Some people should come with a warning bell."
+    },
+    {
+      "context": "wanted",
+      "emotion": "nervous",
+      "text": "Somebody's in trouble. Keep walking. Keep walking."
+    },
+    {
+      "context": "wanted",
+      "emotion": "dry",
+      "text": "Sirens. That's how you know you're in Midtown."
+    },
+    {
+      "context": "wanted",
+      "emotion": "scared",
+      "text": "Here they come! Get in a doorway!"
+    },
+    {
+      "context": "wanted",
+      "emotion": "curious",
+      "text": "Is that for a movie? Is somebody making a movie?"
+    },
+    {
+      "context": "wanted",
+      "emotion": "wry",
+      "text": "Never a cop when you need one. Now look. Eight."
+    },
+    {
+      "context": "wanted",
+      "emotion": "low",
+      "text": "They went that way. I mean, I'll say they went that way."
+    },
+    {
+      "context": "bruised",
+      "emotion": "concerned",
+      "text": "You're bleeding. Did you know you're bleeding?"
+    },
+    {
+      "context": "bruised",
+      "emotion": "dry",
+      "text": "Welcome to New York."
+    },
+    {
+      "context": "bruised",
+      "emotion": "sympathetic",
+      "text": "There's a drugstore on the corner. Tell them you fell."
+    },
+    {
+      "context": "bruised",
+      "emotion": "wry",
+      "text": "Somebody lost an argument."
+    },
+    {
+      "context": "bruised",
+      "emotion": "nervous",
+      "text": "I'm not looking. I'm not looking at it."
+    },
+    {
+      "context": "bruised",
+      "emotion": "brisk",
+      "text": "Chin up, walk fast. Nobody'll notice. Everybody noticed."
+    },
+    {
+      "context": "sharp",
+      "emotion": "admiring",
+      "text": "Well, look at that. Somebody dressed for it."
+    },
+    {
+      "context": "sharp",
+      "emotion": "wry",
+      "text": "Buttoned all the way up in August weather. That's commitment."
+    },
+    {
+      "context": "sharp",
+      "emotion": "nosy",
+      "text": "Are you somebody? You look like you could be somebody."
+    },
+    {
+      "context": "sharp",
+      "emotion": "dry",
+      "text": "Careful. Pigeons can smell dry cleaning."
+    },
+    {
+      "context": "sharp",
+      "emotion": "impressed",
+      "text": "Now that's what I'd wear if I were completely different."
+    },
+    {
+      "context": "sharp",
+      "emotion": "wistful",
+      "text": "I used to dress up. Then I got here."
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "furious",
+      "text": "Are you out of your mind? Is there anybody IN your mind?"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "alarmed",
+      "text": "On the sidewalk! There's a car on the sidewalk!"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "yelling",
+      "text": "Go around! There's an around! Use the around!"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "dry",
+      "text": "Somewhere a driving instructor just sat down."
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "scared",
+      "text": "It's coming back! Why is it coming back?"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "weary",
+      "text": "One of these days they'll put brakes in those."
+    },
+    {
+      "context": "wanted",
+      "emotion": "hushed",
+      "text": "That's who they're after. Look at a window. Look at that window."
+    },
+    {
+      "context": "wanted",
+      "emotion": "dry",
+      "text": "Somebody's popular with the police department."
+    },
+    {
+      "context": "wanted",
+      "emotion": "tense",
+      "text": "Get in the doorway till it goes by."
+    }
+  ]
+}

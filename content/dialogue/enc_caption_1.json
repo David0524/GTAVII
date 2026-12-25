@@ -1,0 +1,18 @@
+{
+  "id": "dlg.enc_caption_1",
+  "context": "A hotel bar off W 44th St. A magazine cartoonist with a drawing and no words.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.cartoonist",
+      "emotion": "stuck",
+      "text": "The magazine wants a caption by six. I've got a drawing and no words."
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.cartoonist",
+      "emotion": "stuck",
+      "text": "Two pigeons on a ledge over Times Square. Go listen to people. People are funny."
+    }
+  ]
+}

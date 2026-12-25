@@ -1,0 +1,503 @@
+{
+ "description": "25-hour playthrough on narrative's story pay (snapshot f0a96c9), deterministic (seed 1974). 1 game minute = 2 real seconds. Money in dollars. User decision: \"Yes, but in GTA VI you can really rack up money. Like 10s of thousands\".",
+ "storyPay": 113800,
+ "storyHours": 8.72,
+ "storyEndRealHour": 22.09722222222222,
+ "netWorth": 130648.87,
+ "realHours": 25,
+ "gameHours": 750,
+ "curve": [
+  {
+   "realHour": 0,
+   "gameHour": 0,
+   "total": 365,
+   "leads": {
+    "Teddy": 40,
+    "Delphine": 25,
+    "Nick": 300
+   }
+  },
+  {
+   "realHour": 1,
+   "gameHour": 30,
+   "total": 492.89,
+   "leads": {
+    "Teddy": 167.89,
+    "Delphine": 25,
+    "Nick": 300
+   }
+  },
+  {
+   "realHour": 2,
+   "gameHour": 60,
+   "total": 1092.24,
+   "leads": {
+    "Teddy": 767.24,
+    "Delphine": 25,
+    "Nick": 300
+   }
+  },
+  {
+   "realHour": 3,
+   "gameHour": 90,
+   "total": 2922.56,
+   "leads": {
+    "Teddy": 2597.56,
+    "Delphine": 25,
+    "Nick": 300
+   }
+  },
+  {
+   "realHour": 4,
+   "gameHour": 120,
+   "total": 3273.07,
+   "leads": {
+    "Teddy": 2557.56,
+    "Delphine": 415.51,
+    "Nick": 300
+   }
+  },
+  {
+   "realHour": 5,
+   "gameHour": 150,
+   "total": 4522.94,
+   "leads": {
+    "Teddy": 3022.56,
+    "Delphine": 1235.38,
+    "Nick": 265
+   }
+  },
+  {
+   "realHour": 6,
+   "gameHour": 180,
+   "total": 7302.93,
+   "leads": {
+    "Teddy": 5202.55,
+    "Delphine": 1835.38,
+    "Nick": 265
+   }
+  },
+  {
+   "realHour": 7,
+   "gameHour": 210,
+   "total": 15447.15,
+   "leads": {
+    "Teddy": 13482.27,
+    "Delphine": 1835.38,
+    "Nick": 129.5
+   }
+  },
+  {
+   "realHour": 8,
+   "gameHour": 240,
+   "total": 16473.98,
+   "leads": {
+    "Teddy": 13482.27,
+    "Delphine": 2835.38,
+    "Nick": 156.33
+   }
+  },
+  {
+   "realHour": 9,
+   "gameHour": 270,
+   "total": 14180.75,
+   "leads": {
+    "Teddy": 6489.04,
+    "Delphine": 4035.38,
+    "Nick": 3656.33
+   }
+  },
+  {
+   "realHour": 10,
+   "gameHour": 300,
+   "total": 18166.27,
+   "leads": {
+    "Teddy": 10474.56,
+    "Delphine": 4035.38,
+    "Nick": 3656.33
+   }
+  },
+  {
+   "realHour": 11,
+   "gameHour": 330,
+   "total": 19781.98,
+   "leads": {
+    "Teddy": 10660.27,
+    "Delphine": 5500.38,
+    "Nick": 3621.33
+   }
+  },
+  {
+   "realHour": 12,
+   "gameHour": 360,
+   "total": 47516.71,
+   "leads": {
+    "Teddy": 12750.49,
+    "Delphine": 8144.89,
+    "Nick": 26621.33
+   }
+  },
+  {
+   "realHour": 13,
+   "gameHour": 390,
+   "total": 55429.94,
+   "leads": {
+    "Teddy": 12750.49,
+    "Delphine": 10058.12,
+    "Nick": 32621.33
+   }
+  },
+  {
+   "realHour": 14,
+   "gameHour": 420,
+   "total": 59312.07,
+   "leads": {
+    "Teddy": 16632.62,
+    "Delphine": 10058.12,
+    "Nick": 32621.33
+   }
+  },
+  {
+   "realHour": 15,
+   "gameHour": 450,
+   "total": 75272.57,
+   "leads": {
+    "Teddy": 22593.12,
+    "Delphine": 15558.12,
+    "Nick": 37121.33
+   }
+  },
+  {
+   "realHour": 16,
+   "gameHour": 480,
+   "total": 72908.73,
+   "leads": {
+    "Teddy": 22958.12,
+    "Delphine": 15523.12,
+    "Nick": 34427.49
+   }
+  },
+  {
+   "realHour": 17,
+   "gameHour": 510,
+   "total": 72908.73,
+   "leads": {
+    "Teddy": 22958.12,
+    "Delphine": 15523.12,
+    "Nick": 34427.49
+   }
+  },
+  {
+   "realHour": 18,
+   "gameHour": 540,
+   "total": 77442.27,
+   "leads": {
+    "Teddy": 27491.66,
+    "Delphine": 15523.12,
+    "Nick": 34427.49
+   }
+  },
+  {
+   "realHour": 19,
+   "gameHour": 570,
+   "total": 79742.27,
+   "leads": {
+    "Teddy": 29491.66,
+    "Delphine": 12823.12,
+    "Nick": 37427.49
+   }
+  },
+  {
+   "realHour": 20,
+   "gameHour": 600,
+   "total": 80042.27,
+   "leads": {
+    "Teddy": 29491.66,
+    "Delphine": 13123.12,
+    "Nick": 37427.49
+   }
+  },
+  {
+   "realHour": 21,
+   "gameHour": 630,
+   "total": 86832.71,
+   "leads": {
+    "Teddy": 36282.1,
+    "Delphine": 13123.12,
+    "Nick": 37427.49
+   }
+  },
+  {
+   "realHour": 22,
+   "gameHour": 660,
+   "total": 92865.51,
+   "leads": {
+    "Teddy": 38384.9,
+    "Delphine": 17088.12,
+    "Nick": 37392.49
+   }
+  },
+  {
+   "realHour": 23,
+   "gameHour": 690,
+   "total": 112563.39,
+   "leads": {
+    "Teddy": 46082.78,
+    "Delphine": 23088.12,
+    "Nick": 43392.49
+   }
+  },
+  {
+   "realHour": 24,
+   "gameHour": 720,
+   "total": 119149.24,
+   "leads": {
+    "Teddy": 52668.63,
+    "Delphine": 23088.12,
+    "Nick": 43392.49
+   }
+  },
+  {
+   "realHour": 25,
+   "gameHour": 750,
+   "total": 119448.87,
+   "leads": {
+    "Teddy": 52668.63,
+    "Delphine": 23387.75,
+    "Nick": 43392.49
+   }
+  }
+ ],
+ "final": {
+  "Teddy": 52668.63,
+  "Delphine": 23387.75,
+  "Nick": 43392.49
+ },
+ "totalCash": 119448.87,
+ "assetsAtPurchasePrice": 12100,
+ "startCash": 365,
+ "earned": {
+  "mission": 113800,
+  "legal": 92.79,
+  "crime": 9271.88,
+  "gamble": 14.5,
+  "property": 25772.93,
+  "side": 25495
+ },
+ "spent": {
+  "clothes": 162,
+  "gun": 150,
+  "ammo": 13,
+  "bribe": 237,
+  "business": 11200,
+  "car": 900,
+  "upgrade": 120,
+  "film": 10.98,
+  "licence": 150,
+  "rent": 420,
+  "tailored suits": 2550,
+  "debt": 6000,
+  "property": 1325.25,
+  "gold watch": 3600,
+  "premium car": 28500,
+  "gamble.cards": 0.45,
+  "side cost": 25,
+  "gamble.number": 1
+ },
+ "hoursByCategory": {
+  "mission": 261.5,
+  "legal": 63.833333333333336,
+  "crime": 230.24999999999997,
+  "gamble": 7.166666666666667,
+  "property": 12,
+  "side": 215
+ },
+ "attempts": {
+  "job.bail": 3,
+  "side": 25,
+  "crime.card_game": 1,
+  "property.collect": 16,
+  "job.locksmith": 1,
+  "crime.collections": 1,
+  "job.photos": 1,
+  "job.cab": 1,
+  "crime.safe": 1,
+  "gamble.pool": 1,
+  "crime.chop": 2,
+  "crime.warehouse": 1,
+  "gamble.cards": 2,
+  "crime.burglary": 1,
+  "gamble.number": 1,
+  "mission": 32
+ },
+ "owned": [
+  "biz.newsstand",
+  "biz.poolhall"
+ ],
+ "bought": [
+  {
+   "id": "biz.newsstand",
+   "tier": "starter",
+   "realHour": 1.77,
+   "lead": "char.teddy_arce"
+  },
+  {
+   "id": "biz.poolhall",
+   "tier": "mid",
+   "realHour": 8.71,
+   "lead": "char.teddy_arce"
+  }
+ ],
+ "businesses": [
+  {
+   "id": "biz.newsstand",
+   "tier": "starter",
+   "price": 1200
+  },
+  {
+   "id": "biz.laundromat",
+   "tier": "starter",
+   "price": 3500
+  },
+  {
+   "id": "biz.diner",
+   "tier": "mid",
+   "price": 16000
+  },
+  {
+   "id": "biz.poolhall",
+   "tier": "mid",
+   "price": 10000
+  },
+  {
+   "id": "biz.arcade",
+   "tier": "big",
+   "price": 50000
+  },
+  {
+   "id": "biz.garage",
+   "tier": "big",
+   "price": 65000
+  },
+  {
+   "id": "biz.rooming_house",
+   "tier": "big",
+   "price": 90000
+  },
+  {
+   "id": "biz.supper_club",
+   "tier": "big",
+   "price": 150000,
+   "lead": "char.nick_varelas"
+  }
+ ],
+ "hourlyVsMissions": {
+  "missionsPerRealHour": 13055.45,
+  "bestLegal": {
+   "id": "job.cab",
+   "ratio": 0.005
+  },
+  "bestCrime": {
+   "id": "crime.hijack",
+   "ratio": 0.084
+  },
+  "all": {
+   "job.cab": {
+    "vsMissions": 0.005,
+    "dollarsPerRealHour": 65.49
+   },
+   "job.garment": {
+    "vsMissions": 0.004,
+    "dollarsPerRealHour": 56.25
+   },
+   "job.locksmith": {
+    "vsMissions": 0.005,
+    "dollarsPerRealHour": 60.84
+   },
+   "job.photos": {
+    "vsMissions": 0.005,
+    "dollarsPerRealHour": 64.41
+   },
+   "job.bail": {
+    "vsMissions": 0.004,
+    "dollarsPerRealHour": 48.08
+   },
+   "job.tow": {
+    "vsMissions": 0.004,
+    "dollarsPerRealHour": 52.99
+   },
+   "crime.register": {
+    "vsMissions": 0.004,
+    "dollarsPerRealHour": 55.62
+   },
+   "crime.safe": {
+    "vsMissions": 0.038,
+    "dollarsPerRealHour": 495.49
+   },
+   "crime.burglary": {
+    "vsMissions": 0.046,
+    "dollarsPerRealHour": 596.84
+   },
+   "crime.hijack": {
+    "vsMissions": 0.084,
+    "dollarsPerRealHour": 1100.8
+   },
+   "crime.pickpocket": {
+    "vsMissions": 0.006,
+    "dollarsPerRealHour": 77.82
+   },
+   "crime.collections": {
+    "vsMissions": 0.064,
+    "dollarsPerRealHour": 836.83
+   },
+   "crime.payroll": {
+    "vsMissions": 0.037,
+    "dollarsPerRealHour": 479.51
+   },
+   "crime.card_game": {
+    "vsMissions": 0.023,
+    "dollarsPerRealHour": 303.83
+   },
+   "crime.warehouse": {
+    "vsMissions": 0.067,
+    "dollarsPerRealHour": 874.95
+   },
+   "crime.chop": {
+    "vsMissions": 0.018,
+    "dollarsPerRealHour": 230.14
+   },
+   "biz.newsstand": {
+    "vsMissions": 0.026,
+    "dollarsPerRealHour": 337.89
+   },
+   "biz.laundromat": {
+    "vsMissions": 0.042,
+    "dollarsPerRealHour": 553.7
+   },
+   "biz.diner": {
+    "vsMissions": 0.115,
+    "dollarsPerRealHour": 1496.74
+   },
+   "biz.poolhall": {
+    "vsMissions": 0.078,
+    "dollarsPerRealHour": 1023.08
+   },
+   "biz.arcade": {
+    "vsMissions": 0.216,
+    "dollarsPerRealHour": 2817.83
+   },
+   "biz.garage": {
+    "vsMissions": 0.256,
+    "dollarsPerRealHour": 3344.91
+   },
+   "biz.rooming_house": {
+    "vsMissions": 0.315,
+    "dollarsPerRealHour": 4108.05
+   },
+   "biz.supper_club": {
+    "vsMissions": 0.45,
+    "dollarsPerRealHour": 5881
+   }
+  }
+ }
+}

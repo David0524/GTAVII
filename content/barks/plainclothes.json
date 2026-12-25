@@ -1,0 +1,341 @@
+{
+  "id": "barks.plainclothes",
+  "core": true,
+  "note": "The plainclothes 'conditions' unit and off-duty cops. Menace through politeness. No slurs.",
+  "lines": [
+    {
+      "context": "greet",
+      "emotion": "smug",
+      "text": "Evening. Lovely evening."
+    },
+    {
+      "context": "greet",
+      "emotion": "flat",
+      "text": "You look familiar. You look like somebody I'll see again."
+    },
+    {
+      "context": "idle",
+      "emotion": "smug",
+      "text": "Busy street. Lots of commerce. We love commerce."
+    },
+    {
+      "context": "idle",
+      "emotion": "flat",
+      "text": "Lieutenant says the avenue's lively tonight. We'll see."
+    },
+    {
+      "context": "idle",
+      "emotion": "wry",
+      "text": "White sneakers? Comfortable. Nobody notices sneakers."
+    },
+    {
+      "context": "complain",
+      "emotion": "annoyed",
+      "text": "Collections are light this week. Somebody's not trying."
+    },
+    {
+      "context": "complain",
+      "emotion": "flat",
+      "text": "Special Prosecutor this, Special Prosecutor that. Special headache."
+    },
+    {
+      "context": "rain",
+      "emotion": "annoyed",
+      "text": "Rain. Everybody indoors. Bad for business."
+    },
+    {
+      "context": "rain",
+      "emotion": "flat",
+      "text": "Roll the window up. We can see fine from here."
+    },
+    {
+      "context": "heat",
+      "emotion": "smug",
+      "text": "Hot night. People get careless when it's hot."
+    },
+    {
+      "context": "horn",
+      "emotion": "flat",
+      "text": "Keep honking. I've got all night and a notebook."
+    },
+    {
+      "context": "collision",
+      "emotion": "cold",
+      "text": "You bumped me. That's assault, technically. Lucky I'm nice."
+    },
+    {
+      "context": "collision",
+      "emotion": "smug",
+      "text": "Easy, friend. Wouldn't want to drop anything."
+    },
+    {
+      "context": "player_running",
+      "emotion": "alert",
+      "text": "Somebody's in a hurry. Follow him. No, walk."
+    },
+    {
+      "context": "player_running",
+      "emotion": "smug",
+      "text": "Run all you want. The avenue's only so long."
+    },
+    {
+      "context": "player_vehicle",
+      "emotion": "cold",
+      "text": "Nice driving. I'll remember the plate."
+    },
+    {
+      "context": "brownout",
+      "emotion": "smug",
+      "text": "Lights out. Everybody's honest in the dark, right?"
+    },
+    {
+      "context": "night",
+      "emotion": "flat",
+      "text": "Two a.m. The real city's out now."
+    },
+    {
+      "context": "idle",
+      "emotion": "low",
+      "text": "If Bauer's nervous, somebody's talking. Find out who."
+    },
+    {
+      "context": "idle",
+      "emotion": "smug",
+      "text": "Fifty's a tax. Seventy-five is a tax with a smile."
+    },
+    {
+      "context": "greet",
+      "emotion": "flat",
+      "text": "Shine your shoes, Earl? No? Shame. They need it."
+    },
+    {
+      "context": "idle",
+      "emotion": "flat",
+      "text": "Ricky says the park's quiet. Ricky says a lot of things."
+    },
+    {
+      "context": "complain",
+      "emotion": "smug",
+      "text": "The Commission was weather. Weather passes."
+    },
+    {
+      "context": "idle",
+      "emotion": "cold",
+      "text": "Camera? Who's got a camera on this avenue? Find it."
+    },
+    {
+      "context": "greet",
+      "emotion": "smug",
+      "text": "Delphine. Always a pleasure. Always."
+    },
+    {
+      "context": "idle",
+      "emotion": "flat",
+      "text": "Write it up as a disorderly. Disorderly's always true."
+    },
+    {
+      "context": "night",
+      "emotion": "smug",
+      "text": "Coffee? We don't take coffee anymore. We take envelopes."
+    },
+    {
+      "context": "collision",
+      "emotion": "flat",
+      "text": "Watch the jacket. It's leather. In July. On purpose."
+    },
+    {
+      "context": "player_running",
+      "emotion": "flat",
+      "text": "He's running toward Penn Station. They always do."
+    },
+    {
+      "context": "rain",
+      "emotion": "smug",
+      "text": "Rain washes the avenue. Not clean. Just wet."
+    },
+    {
+      "context": "idle",
+      "emotion": "low",
+      "text": "Lieutenant's boat needs a new motor. Collections go up."
+    },
+    {
+      "context": "night",
+      "emotion": "dry",
+      "text": "Late shift. The city shows you what it really does after midnight."
+    },
+    {
+      "context": "night",
+      "emotion": "tired",
+      "text": "Coffee number six. Stakeout number who's counting."
+    },
+    {
+      "context": "heat",
+      "emotion": "tired",
+      "text": "Plainclothes in August means a jacket over a holster. I'm boiling politely."
+    },
+    {
+      "context": "heat",
+      "emotion": "dry",
+      "text": "Heat brings 'em out. Tempers, knives, bad ideas."
+    },
+    {
+      "context": "heat",
+      "emotion": "wry",
+      "text": "Car's an oven. Stakeout in an oven. Detective work."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "dry",
+      "text": "Small world. Smaller every time I see you."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "flat",
+      "text": "You did us a favor on Thirty-Fourth. Don't make it a habit.",
+      "recall": "helped"
+    },
+    {
+      "context": "greet_known",
+      "emotion": "hard",
+      "text": "Your face is on a card in my pocket. Want to see it?",
+      "recall": "robbed"
+    },
+    {
+      "context": "antagonize",
+      "emotion": "hard",
+      "text": "Keep walking. I'm not working. Yet."
+    },
+    {
+      "context": "antagonize",
+      "emotion": "hard",
+      "text": "You shot up my sector. That's personal now.",
+      "recall": "violence"
+    },
+    {
+      "context": "fear",
+      "emotion": "tense",
+      "text": "Don't. Don't even think it. There's two more of us across the street.",
+      "recall": "violence"
+    },
+    {
+      "context": "accept_apology",
+      "emotion": "grudging",
+      "text": "Smart. Stay smart."
+    },
+    {
+      "context": "reject_apology",
+      "emotion": "contemptuous",
+      "text": "You'll be sorry. That's a promise."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "cold",
+      "text": "Well, well. Mr. Personality.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ],
+      "grudge": 1
+    },
+    {
+      "context": "antagonize",
+      "emotion": "provoking",
+      "text": "Mouth off one more time. I'd love the excuse.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ],
+      "grudge": 2
+    },
+    {
+      "context": "forgiven",
+      "emotion": "softening",
+      "text": "Clean slate. Don't spend it all at once.",
+      "grudge": 0,
+      "recall": "insulted"
+    },
+    {
+      "context": "last_straw",
+      "emotion": "furious",
+      "text": "I've been patient. Patience is over.",
+      "grudge": 3,
+      "recall": "insulted"
+    },
+    {
+      "context": "stealth_curious",
+      "emotion": "flat",
+      "text": "That ice man. Hold on. Turn around, pal."
+    },
+    {
+      "context": "stealth_curious",
+      "emotion": "flat",
+      "text": "Nice shoes for an ice man. Real nice."
+    },
+    {
+      "context": "stealth_searching",
+      "emotion": "hard",
+      "text": "Nobody leaves the dock till I see every face. Every one."
+    },
+    {
+      "context": "stealth_searching",
+      "emotion": "hard",
+      "text": "One of you isn't ice crew. I can smell cologne from here."
+    },
+    {
+      "context": "bruised",
+      "emotion": "smooth",
+      "text": "Ouch. You should be more careful who you disappoint."
+    },
+    {
+      "context": "bruised",
+      "emotion": "cold",
+      "text": "That's a shame. Somebody could've done a better job."
+    },
+    {
+      "context": "bruised",
+      "emotion": "amused",
+      "text": "Need a friend? Friends are twenty-five a week."
+    },
+    {
+      "context": "sharp",
+      "emotion": "smooth",
+      "text": "Business is good, I see. Let's talk about that."
+    },
+    {
+      "context": "sharp",
+      "emotion": "dry",
+      "text": "Nice clothes. I'll remember them."
+    },
+    {
+      "context": "sharp",
+      "emotion": "cold",
+      "text": "Expensive. On what, exactly?"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "smooth",
+      "text": "That's four violations. Or one lunch."
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "amused",
+      "text": "I ought to pull you over. I'm just enjoying it too much."
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "flat",
+      "text": "I got your plate. I collect them."
+    },
+    {
+      "context": "fear",
+      "emotion": "tense",
+      "text": "Easy. I'm on the job. Think about what that means."
+    },
+    {
+      "context": "fear",
+      "emotion": "nervous",
+      "text": "Nobody told me about this one. Nobody tells me anything."
+    }
+  ],
+  "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."
+}

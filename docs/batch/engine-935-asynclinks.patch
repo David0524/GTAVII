@@ -1,0 +1,110 @@
+From 0a9d6a808e3dc3561bbb17d99679f44c9ffcf7e6 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 17 Dec 2026 20:01:05 +0000
+Subject: [PATCH] 9.3.5 candidate (on 9.3.4 b2b9c5a4): asyncLinks links the
+ pipeline captured at queue time; skip released/already-linked ones; log link
+ errors (port of engine 23d780de)
+
+On 9.3.4 a queued link read renderObject.pipeline when issued; if three had released it, attachShader threw and the
+link was dropped silently, which can leave render objects sharing the queued pipeline undrawn. m01_opening High,
+SwiftShader: 2 failed attachShader on 9.3.4, 0 with this patch (errors 0, dropped 0); frames 1-6 match.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01H4ZSJ5agLRKP5qS2okvyAK
+---
+ src/render/asyncLinks.ts | 41 ++++++++++++++++++++++++++++++++--------
+ 1 file changed, 33 insertions(+), 8 deletions(-)
+
+diff --git a/src/render/asyncLinks.ts b/src/render/asyncLinks.ts
+index 5b243682..f3166c1f 100644
+--- a/src/render/asyncLinks.ts
++++ b/src/render/asyncLinks.ts
+@@ -25,9 +25,10 @@ export interface AsyncLinks {
+   run<T>(f: () => T): T;
+   /** links queued or in flight (warm passes wait for 0 before they count as drawn) */
+   pending(): number;
+-  stats: { started: number; done: number; queued: number; pending: number; stale: number; syncLinks: number; syncMsMax: number; parallel: boolean | null; mode: 'off' | 'scoped' | 'all' };
++  stats: { started: number; done: number; queued: number; pending: number; stale: number; syncLinks: number; syncMsMax: number; errors: { mat: string; obj: string; msg: string }[]; dropped: number; parallel: boolean | null; mode: 'off' | 'scoped' | 'all' };
+ }
+ 
++type Pl = { usedTimes?: number };
+ type Backend = {
+   createRenderPipeline(ro: unknown, promises: Promise<unknown>[] | null): void;
+   parallel?: unknown; isWebGPUBackend?: boolean;
+@@ -40,9 +41,10 @@ const STALE_MS = 15_000;
+ 
+ export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' | 'scoped' | 'all' = 'scoped'): AsyncLinks {
+   const backend = (renderer as unknown as { backend: Backend }).backend;
+-  const stats: AsyncLinks['stats'] = { started: 0, done: 0, queued: 0, pending: 0, stale: 0, syncLinks: 0, syncMsMax: 0, parallel: null, mode };
++  const stats: AsyncLinks['stats'] = { started: 0, done: 0, queued: 0, pending: 0, stale: 0, syncLinks: 0, syncMsMax: 0, errors: [], dropped: 0, parallel: null, mode };
+   const inFlight = new Map<Promise<unknown>, number>();
+-  const queue: unknown[] = [];
++  type Entry = { ro: unknown; pl: Pl | undefined };
++  const queue: Entry[] = [];
+   let depth = mode === 'all' ? 1 : 0, draining = false;
+   const count = () => (stats.pending = inFlight.size + queue.length);
+   const links: AsyncLinks = {
+@@ -65,17 +67,40 @@ export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' |
+     backend._completeCompile = function (ro, pl) { if (!backend.get!(pl)?.programGPU) { stats.stale++; return; } return cc.call(this, ro, pl); };
+   }
+ 
+-  const issue = (ro: unknown) => {
++  // a link that throws is kept in stats.errors (first 10) with its material and object, the first 5 also warned
++  const fail = (ro: unknown, e: unknown) => {
++    const r = ro as { material?: THREE.Material; object?: THREE.Object3D };
++    const rec = { mat: r.material ? r.material.name || r.material.type : '?', obj: r.object?.name ?? '?', msg: String((e as Error)?.message ?? e).slice(0, 300) };
++    if (stats.errors.length < 10) stats.errors.push(rec);
++    if (stats.errors.length <= 5) console.warn('[asyncLinks] link threw', rec, e);
++  };
++  // the pipeline is captured when queued and that one is linked (engine 23d780de): createRenderPipeline reads
++  // renderObject.pipeline at call time, and between queueing and issue the object can move to another pipeline or three
++  // can release the queued one (deleting its shaders): the link threw and was dropped, leaving render objects that share
++  // the pipeline never drawn. Already-linked pipelines are skipped, released ones counted in stats.dropped
++  const linked = (pl: Pl) => { const d = backend.get?.(pl) as { programGPU?: unknown; pipeline?: unknown } | undefined; return !!(d && (d.programGPU || d.pipeline)); };
++  const issue = (e: Entry) => {
++    const { ro, pl } = e;
++    const r = ro as { pipeline?: Pl };
++    if (pl) {
++      if (linked(pl)) return;
++      if (pl.usedTimes !== undefined && pl.usedTimes <= 0) { stats.dropped++; return; }
++    }
++    const cur = r.pipeline;
++    if (pl && cur !== pl) r.pipeline = pl;
++    try { link(ro); } finally { if (pl && cur !== pl) r.pipeline = cur; }
++  };
++  const link = (ro: unknown) => {
+     if (parallel()) {
+       const ps: Promise<unknown>[] = [];
+-      try { orig.call(backend, ro, ps); } catch { stats.stale++; return; }
++      try { orig.call(backend, ro, ps); } catch (e) { stats.stale++; fail(ro, e); return; }
+       for (const p of ps) {
+         stats.started++; inFlight.set(p, performance.now());
+         p.then(() => undefined, () => undefined).then(() => { stats.done++; inFlight.delete(p); count(); });
+       }
+     } else {
+       const t0 = performance.now();
+-      try { orig.call(backend, ro, null); } catch { stats.stale++; return; }
++      try { orig.call(backend, ro, null); } catch (e) { stats.stale++; fail(ro, e); return; }
+       const ms = performance.now() - t0;
+       stats.started++; stats.done++; stats.syncLinks++; stats.syncMsMax = Math.max(stats.syncMsMax, ms);
+     }
+@@ -87,14 +112,14 @@ export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' |
+       const t0 = performance.now();
+       for (let n = 0; queue.length; n++) {
+         if (parallel() ? n >= PARALLEL_PER_FRAME : n > 0 && performance.now() - t0 >= SYNC_BUDGET_MS) break;
+-        issue(queue.shift());
++        issue(queue.shift()!);
+       }
+     } finally { draining = false; count(); }
+   }
+ 
+   backend.createRenderPipeline = function (ro, promises) {
+     if (promises !== null || depth === 0 || draining) return orig.call(this, ro, promises);
+-    queue.push(ro); stats.queued++; count();
++    queue.push({ ro, pl: (ro as { pipeline?: Pl }).pipeline }); stats.queued++; count();
+   };
+   return links;
+ }
+-- 
+2.43.0
+

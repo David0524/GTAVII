@@ -1,0 +1,1108 @@
+{
+ "id": "cut.m01_offer",
+ "format": "t74-cutscene-layout",
+ "version": 1,
+ "_about": "Layout layer for content/cutscenes/m01_offer.json (narrative's script), blocked by tools/ui/cineBlock.ts with the camera grammar (docs/CINE_LANGUAGE.md); finish in the ?cine= tool.",
+ "anchor": {
+  "x": -270.4,
+  "z": -695.93
+ },
+ "cast": {
+  "teddy": {
+   "cast": "char.teddy_arce",
+   "height": 1.78
+  },
+  "mayhew": {
+   "cast": "char.carl_mayhew",
+   "height": 1.86,
+   "after": "despawn"
+  }
+ },
+ "shots": {
+  "s1": {
+   "camera": {
+    "free": true,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -262,
+       80.94,
+       -719
+      ],
+      "look": [
+       -131,
+       262,
+       -861
+      ],
+      "lensMm": 24,
+      "focusM": 230,
+      "fStop": 8
+     },
+     {
+      "t": 0.8,
+      "pos": [
+       -262,
+       80.94,
+       -719
+      ],
+      "look": [
+       -131,
+       262,
+       -861
+      ],
+      "lensMm": 24,
+      "focusM": 230,
+      "fStop": 8,
+      "ease": "linear"
+     },
+     {
+      "t": 3.8,
+      "pos": [
+       -261.8,
+       2.64,
+       -686
+      ],
+      "look": [
+       -270.4,
+       2.64,
+       -695.93
+      ],
+      "lensMm": 32,
+      "focusM": 13,
+      "fStop": 5.6,
+      "ease": "inOut"
+     },
+     {
+      "t": 5,
+      "pos": [
+       -261.8,
+       2.64,
+       -686
+      ],
+      "look": [
+       -270.4,
+       2.64,
+       -695.93
+      ],
+      "lensMm": 32,
+      "focusM": 13,
+      "fStop": 5.6,
+      "ease": "linear"
+     }
+    ]
+   },
+   "actors": {
+    "teddy": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -270.8,
+       "z": -695.46,
+       "heading": -0.7
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "mayhew"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "mayhew": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -270,
+       "z": -696.4,
+       "heading": 2.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Idle_Talking_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "teddy"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto",
+     "stare": true
+    }
+   },
+   "cards": [
+    {
+     "t": 1.4,
+     "text": "Broadway & W 31st St",
+     "style": "lower",
+     "seconds": 2.6
+    }
+   ],
+   "film": {
+    "grain": 0.8,
+    "weave": 0.4
+   }
+  },
+  "s2": {
+   "camera": {
+    "free": true,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -270.94,
+       2.62,
+       -694.26
+      ],
+      "look": [
+       -270.12,
+       2.58,
+       -696.26
+      ],
+      "lensMm": 50,
+      "focusM": 2.34,
+      "fStop": 2.8,
+      "ease": "linear"
+     },
+     {
+      "t": 10,
+      "pos": [
+       -270.92,
+       2.62,
+       -694.48
+      ],
+      "look": [
+       -270.12,
+       2.58,
+       -696.26
+      ],
+      "lensMm": 50,
+      "focusM": 2.13,
+      "fStop": 2.8,
+      "ease": "linear"
+     }
+    ]
+   },
+   "actors": {
+    "teddy": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -270.8,
+       "z": -695.46,
+       "heading": -0.7
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "mayhew"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "mayhew": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -270,
+       "z": -696.4,
+       "heading": 2.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Idle_Talking_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "teddy"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto",
+     "expr": [
+      {
+       "t": 0,
+       "name": "brow_raise",
+       "w": 0.25,
+       "blend": 0
+      },
+      {
+       "t": 5,
+       "name": "smirk",
+       "w": 0.3,
+       "blend": 0.6
+      }
+     ],
+     "stare": true
+    }
+   }
+  },
+  "s3": {
+   "camera": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -269.16,
+       2.52,
+       -696.11
+      ],
+      "look": [
+       -270.68,
+       2.5,
+       -695.59
+      ],
+      "lensMm": 85,
+      "focusM": 1.77,
+      "fStop": 2.8
+     },
+     {
+      "t": 3,
+      "pos": [
+       -269.16,
+       2.52,
+       -696.11
+      ],
+      "look": [
+       -270.68,
+       2.5,
+       -695.59
+      ],
+      "lensMm": 85,
+      "focusM": 1.77,
+      "fStop": 2.8,
+      "ease": "linear"
+     }
+    ]
+   },
+   "actors": {
+    "teddy": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -270.8,
+       "z": -695.46,
+       "heading": -0.7
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "mayhew"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto",
+     "expr": [
+      {
+       "t": 0,
+       "name": "lip_press",
+       "w": 0.45,
+       "blend": 0
+      }
+     ],
+     "blinks": false
+    },
+    "mayhew": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -270,
+       "z": -696.4,
+       "heading": 2.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Idle_Talking_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "teddy"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto",
+     "stare": true
+    }
+   }
+  },
+  "s4": {
+   "camera": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -267.66,
+       2.45,
+       -694.34
+      ],
+      "look": [
+       -269.96,
+       2.51,
+       -696.45
+      ],
+      "lensMm": 40,
+      "focusM": 3.17,
+      "fStop": 2.8
+     },
+     {
+      "t": 9.4,
+      "pos": [
+       -267.66,
+       2.45,
+       -694.34
+      ],
+      "look": [
+       -269.96,
+       2.51,
+       -696.45
+      ],
+      "lensMm": 40,
+      "focusM": 3.17,
+      "fStop": 2.8,
+      "ease": "linear"
+     }
+    ]
+   },
+   "actors": {
+    "teddy": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -270.8,
+       "z": -695.46,
+       "heading": -0.7
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "mayhew"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "mayhew": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -270,
+       "z": -696.4,
+       "heading": 2.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Idle_Talking_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "teddy"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto",
+     "stare": true
+    }
+   }
+  },
+  "s5": {
+   "camera": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -269.23,
+       2.52,
+       -696.17
+      ],
+      "look": [
+       -270.66,
+       2.5,
+       -695.63
+      ],
+      "lensMm": 65,
+      "focusM": 1.68,
+      "fStop": 2.8
+     },
+     {
+      "t": 6,
+      "pos": [
+       -269.1,
+       2.52,
+       -696.18
+      ],
+      "look": [
+       -270.66,
+       2.5,
+       -695.63
+      ],
+      "lensMm": 65,
+      "focusM": 1.69,
+      "fStop": 2.8,
+      "ease": "inOut"
+     }
+    ]
+   },
+   "actors": {
+    "teddy": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -270.8,
+       "z": -695.46,
+       "heading": -0.7
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "mayhew"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto",
+     "expr": [
+      {
+       "t": 0,
+       "name": "brow_furrow",
+       "w": 0.3,
+       "blend": 0
+      }
+     ]
+    },
+    "mayhew": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -270,
+       "z": -696.4,
+       "heading": 2.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_pockets",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "teddy"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto",
+     "stare": true
+    }
+   }
+  },
+  "s5a": {
+   "camera": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -267.95,
+       2.45,
+       -694.51
+      ],
+      "look": [
+       -270.01,
+       2.51,
+       -696.4
+      ],
+      "lensMm": 40,
+      "focusM": 2.83,
+      "fStop": 2.8
+     },
+     {
+      "t": 6.4,
+      "pos": [
+       -268.2,
+       2.45,
+       -694.65
+      ],
+      "look": [
+       -270.05,
+       2.51,
+       -696.35
+      ],
+      "lensMm": 40,
+      "focusM": 2.55,
+      "fStop": 2.8,
+      "ease": "inOut"
+     }
+    ]
+   },
+   "actors": {
+    "teddy": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -270.8,
+       "z": -695.46,
+       "heading": -0.7
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "mayhew"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto",
+     "expr": [
+      {
+       "t": 0,
+       "name": "jaw_clench",
+       "w": 0.35,
+       "blend": 0.2
+      }
+     ]
+    },
+    "mayhew": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -270,
+       "z": -696.4,
+       "heading": 2.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Idle_Talking_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "teddy"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto",
+     "expr": [
+      {
+       "t": 0,
+       "name": "smile",
+       "w": 0.3,
+       "blend": 0.4
+      }
+     ],
+     "stare": true
+    }
+   }
+  },
+  "s5b": {
+   "camera": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -267.81,
+       2.45,
+       -694.42
+      ],
+      "look": [
+       -269.98,
+       2.51,
+       -696.42
+      ],
+      "lensMm": 40,
+      "focusM": 3,
+      "fStop": 2.8
+     },
+     {
+      "t": 5.6,
+      "pos": [
+       -267.81,
+       2.45,
+       -694.42
+      ],
+      "look": [
+       -269.98,
+       2.51,
+       -696.42
+      ],
+      "lensMm": 40,
+      "focusM": 3,
+      "fStop": 2.8,
+      "ease": "linear"
+     }
+    ]
+   },
+   "actors": {
+    "teddy": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -270.8,
+       "z": -695.46,
+       "heading": -1.52
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      },
+      {
+       "t": 0.6,
+       "clip": "cs.m01.teddy_check_watch",
+       "layer": "upper",
+       "blend": 0.3
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "mayhew"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "mayhew": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -270,
+       "z": -696.4,
+       "heading": 2.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Idle_Talking_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "teddy"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto",
+     "expr": [
+      {
+       "t": 0,
+       "name": "smirk",
+       "w": 0.4,
+       "blend": 0.3
+      }
+     ],
+     "stare": true
+    }
+   }
+  },
+  "s5c": {
+   "camera": {
+    "free": true,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -270.94,
+       2.62,
+       -694.26
+      ],
+      "look": [
+       -270.12,
+       2.58,
+       -696.26
+      ],
+      "lensMm": 55,
+      "focusM": 2.34,
+      "fStop": 2.8,
+      "ease": "linear"
+     },
+     {
+      "t": 5,
+      "pos": [
+       -270.94,
+       2.62,
+       -694.26
+      ],
+      "look": [
+       -270.12,
+       2.58,
+       -696.26
+      ],
+      "lensMm": 55,
+      "focusM": 2.34,
+      "fStop": 2.8,
+      "ease": "linear"
+     },
+     {
+      "t": 5.02,
+      "pos": [
+       -269.54,
+       2.52,
+       -695.96
+      ],
+      "look": [
+       -270.68,
+       2.5,
+       -695.59
+      ],
+      "lensMm": 65,
+      "focusM": 1.35,
+      "fStop": 2.8,
+      "ease": "hold"
+     },
+     {
+      "t": 6.42,
+      "pos": [
+       -269.54,
+       2.52,
+       -695.96
+      ],
+      "look": [
+       -270.68,
+       2.5,
+       -695.59
+      ],
+      "lensMm": 65,
+      "focusM": 1.35,
+      "fStop": 2.8,
+      "ease": "linear"
+     }
+    ]
+   },
+   "actors": {
+    "teddy": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -270.8,
+       "z": -695.46,
+       "heading": -0.7
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0.8,
+       "at": [
+        -270,
+        2.34,
+        -696.4
+       ],
+       "blend": 0.3
+      }
+     ],
+     "lips": "auto"
+    },
+    "mayhew": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -270,
+       "z": -696.4,
+       "heading": 2.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Idle_Talking_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "teddy"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto",
+     "expr": [
+      {
+       "t": 0,
+       "name": "smile",
+       "w": 0.6,
+       "blend": 0.3
+      }
+     ],
+     "ik": [
+      {
+       "t": 1,
+       "chain": "hand_r",
+       "at": [
+        -270.12,
+        2.36,
+        -696.27
+       ],
+       "blend": 0.35
+      },
+      {
+       "t": 2.4,
+       "chain": "hand_r",
+       "at": null,
+       "blend": 0.4
+      }
+     ],
+     "stare": true
+    }
+   }
+  },
+  "s6": {
+   "camera": {
+    "toGameplay": true,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -270.91,
+       2.54,
+       -700.56
+      ],
+      "look": [
+       -269.9,
+       2.34,
+       -695.53
+      ],
+      "lensMm": 28,
+      "focusM": 4.9,
+      "fStop": 4
+     },
+     {
+      "t": 3.6,
+      "pos": [
+       -270.91,
+       2.54,
+       -700.56
+      ],
+      "look": [
+       -269.6,
+       2.24,
+       -692.93
+      ],
+      "lensMm": 28,
+      "focusM": 5.5,
+      "fStop": 4,
+      "ease": "inOut"
+     },
+     {
+      "t": 5.9,
+      "pos": [
+       -270.91,
+       4.14,
+       -700.56
+      ],
+      "look": [
+       -267.46,
+       2.54,
+       -689.88
+      ],
+      "lensMm": 28,
+      "focusM": 14,
+      "fStop": 4,
+      "ease": "inOut"
+     }
+    ]
+   },
+   "actors": {
+    "teddy": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -270.8,
+       "z": -695.46,
+       "heading": -0.7
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "lips": "auto",
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "mayhew"
+       },
+       "blend": 0
+      }
+     ]
+    },
+    "mayhew": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -270,
+       "z": -696.4,
+       "heading": 2.44
+      },
+      {
+       "t": 2.9,
+       "x": -270,
+       "z": -696.4,
+       "heading": -2.78
+      },
+      {
+       "t": 3.4,
+       "x": -269.82,
+       "z": -695.93,
+       "heading": -2.77
+      },
+      {
+       "t": 8.2,
+       "x": -267.46,
+       "z": -689.88,
+       "heading": -2.77
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_pockets",
+       "loop": true
+      },
+      {
+       "t": 2.9,
+       "clip": "Walk_Loop",
+       "loop": true,
+       "blend": 0.3
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "teddy"
+       },
+       "blend": 0
+      },
+      {
+       "t": 3.1,
+       "at": null,
+       "blend": 0.4
+      }
+     ],
+     "lips": "auto",
+     "stare": true
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,18 @@
+{
+  "id": "dlg.enc_wrong_bag_1",
+  "context": "A laundromat at W 22nd St & 10th Ave. A big man holding a bag of sequins.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.laundry_customer",
+      "emotion": "aggrieved",
+      "text": "I got a bag of sequins and tights. Somewhere a dancer's got my bowling shirts."
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.laundry_customer",
+      "emotion": "pleading",
+      "text": "She went toward Twenty-Third. Red scarf. Please. League night's at eight."
+    }
+  ]
+}

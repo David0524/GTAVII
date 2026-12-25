@@ -1,0 +1,18 @@
+{
+  "id": "dlg.enc_wrong_bag_2",
+  "context": "The W 23rd St bus stop. A dancer (adult) with a red scarf and the wrong bag.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.laundry_swapper",
+      "emotion": "amused",
+      "text": "These are his? 'Tenth Avenue Pinbusters.' I was going to wear one to class."
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.laundry_swapper",
+      "emotion": "amused",
+      "text": "Tell him the sequins need cold water. And he's got great taste in shirts."
+    }
+  ]
+}
