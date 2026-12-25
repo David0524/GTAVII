@@ -8,14 +8,15 @@
  * ?vegwet=0..1 holds a wetness (with rain, for boards).
  */
 import * as THREE from 'three/webgpu';
-import { uniform, float, vec3, mix, smoothstep, mx_noise_float, positionWorld, dot, pow, max, positionView, normalize, abs, attribute, sin, fract, positionLocal, cameraPosition, uv, varying, cameraViewMatrix, vec4 } from 'three/tsl';
+import { float, vec3, mix, smoothstep, mx_noise_float, positionWorld, dot, pow, max, positionView, normalize, abs, attribute, sin, fract, positionLocal, cameraPosition, uv, varying, cameraViewMatrix, vec4 } from 'three/tsl';
+import { frameUniform } from '../render/frameUniform';
 import { worldClock } from '../world/Clock';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import { vegUniforms } from './TreeKit';
 import type { QualityName } from '../render/textureTiers';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-export const vegWet = { wet: uniform(0), rain: uniform(0) };
+export const vegWet = { wet: frameUniform(0), rain: frameUniform(0) };
 let source: (() => { wet: number; rain: number }) | null = null;
 export const setWetSource = (fn: typeof source) => { source = fn; };
 type Floor = (m: any, o: { drink: number; gloss: number; mirror?: number }) => unknown;
