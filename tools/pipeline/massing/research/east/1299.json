@@ -1,0 +1,150 @@
+{
+ "note": "Block 1299: what stood there in 1974 instead of the invented buildings. Metres above the sidewalk, rings in world x, z. \"replaces\" lists every game building on the same ground. \"remove\" lists game buildings to take away; \"certain\" false means the lot is known to be open only from a 1980s photograph, and 1974 is not proven.",
+ "source": "docs/research/buildings/1299.json",
+ "remove": [],
+ "buildings": [
+  {
+   "building": 5818,
+   "new": false,
+   "replaces": [
+    5818
+   ],
+   "lot": "1299/37",
+   "name": null,
+   "address": "710 Third Avenue",
+   "built": 1920,
+   "storeys": 5,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 18,
+     "ring": [
+      [
+       582.5,
+       -1762.7
+      ],
+      [
+       582.5,
+       -1754.4
+      ],
+      [
+       553.5,
+       -1754.5
+      ],
+      [
+       553.5,
+       -1757.8
+      ],
+      [
+       553.5,
+       -1762.8
+      ],
+      [
+       582.5,
+       -1762.7
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 5748,
+   "new": false,
+   "replaces": [
+    5748
+   ],
+   "lot": "1299/51",
+   "name": null,
+   "address": "451-457 Lexington Avenue, SE corner of E 45th St",
+   "built": null,
+   "storeys": 1,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 6,
+     "ring": [
+      [
+       477.8,
+       -1785.2
+      ],
+      [
+       477.9,
+       -1763.9
+      ],
+      [
+       454.5,
+       -1764
+      ],
+      [
+       454.5,
+       -1785.3
+      ],
+      [
+       455.3,
+       -1785.3
+      ],
+      [
+       477.8,
+       -1785.2
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900120,
+   "new": true,
+   "replaces": [
+    5748
+   ],
+   "lot": "1299/51",
+   "name": null,
+   "address": "447-449 Lexington Avenue",
+   "built": null,
+   "storeys": 2,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 6,
+     "ring": [
+      [
+       477.9,
+       -1763.9
+      ],
+      [
+       477.9,
+       -1754.7
+      ],
+      [
+       454.5,
+       -1754.8
+      ],
+      [
+       454.5,
+       -1764
+      ],
+      [
+       477.9,
+       -1763.9
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}
