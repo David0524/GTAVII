@@ -58,7 +58,7 @@
       "targets": [
         {
           "archetype": "npc.plainclothes",
-          "count": 2
+          "count": 1
         },
         {
           "archetype": "npc.lisle_driver",
@@ -76,8 +76,9 @@
         "at": "half of Wurtz's men down"
       },
       "waves": [
-        2,
-        2
+        1,
+        1,
+        1
       ],
       "place": "interior.corwin_lobby"
     },

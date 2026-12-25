@@ -105,7 +105,7 @@
       "targets": [
         {
           "archetype": "npc.plainclothes",
-          "count": 4
+          "count": 3
         }
       ],
       "nonLethalAllowed": true,
@@ -116,7 +116,6 @@
         "item.mercer_38_pocketbook"
       ],
       "waves": [
-        1,
         1,
         1,
         1
