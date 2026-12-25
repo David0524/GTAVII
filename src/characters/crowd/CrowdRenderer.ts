@@ -282,9 +282,9 @@ export class CrowdRenderer {
     this.body = body; this.lib = lib; this.max = opts.max; this.getGround = opts.ground;
     this.q = QUALITY[opts.quality];
     // atlas columns of 1024 frames sized to the tier's template pool (~720 frames per template with CORE_CLIPS + a share of
-    // the actions, 800 with headroom); 23 bones × 3 texels × 8 B per frame: low ~9.6 MB … ultra ~33 MB of half-float texture
+    // the actions, 850 with headroom since the nine reactions came); 23 bones × 3 texels × 8 B per frame: low ~9.6 MB … ultra ~33 MB of half-float texture
     const occN = Object.keys(OCCUPANT_CLASS_ROLE).length * (opts.quality === 'low' ? 1 : 2);
-    const cols = Math.ceil(((this.q.templates + occN) * 800) / ATLAS_ROWS) + 1;
+    const cols = Math.ceil(((this.q.templates + occN) * 850) / ATLAS_ROWS) + 1;
     this.atlasData = new Uint16Array(cols * NB * 3 * ATLAS_ROWS * 4);
     this.atlas = new THREE.DataTexture(this.atlasData, cols * NB * 3, ATLAS_ROWS, THREE.RGBAFormat, THREE.HalfFloatType);
     this.atlas.minFilter = this.atlas.magFilter = THREE.NearestFilter;
