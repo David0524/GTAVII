@@ -346,13 +346,13 @@ export function buildTree(sp: Species, nodes: Node[], seed: number, lod: LodOpts
       // card plane normal: mostly outward and up (leaves face the light), randomised
       const rnd: V3 = norm([rand() - 0.5, rand() - 0.5, rand() - 0.5]);
       const cn = norm(add(add(mul(out, 0.7), mul(rnd, 0.9)), [0, 0.45, 0]));
-      let tu = norm(cross(cn, Math.abs(cn[1]) < 0.95 ? [0, 1, 0] : [1, 0, 0]));
-      const roll = rand() * Math.PI * 2; const bu = cross(cn, tu);
-      tu = norm(add(mul(tu, Math.cos(roll)), mul(bu, Math.sin(roll))));
-      const tv = cross(cn, tu);
+      // a spray grows on along its twig, a little to the side and out to the light, its foot on the wood; it starts anywhere along the
+      // twig. (Turned at random about the joints, sprays made round bouquets with bare twig between: oversight, 2026-12-25)
+      const side = norm([rand() - 0.5, rand() - 0.5, rand() - 0.5]), tv = norm(add(add(mul(dir, limb ? 0.25 : 0.75), mul(side, limb ? 0.8 : 0.62)), mul(out, 0.38)));
+      const tu = norm(cross(norm(sub(cn, mul(tv, dot(cn, tv)))), tv)), foot = add(twig, mul(sub(n.p, twig), rand()));
       const s = sp.card * (0.75 + rand() * 0.5) * scale * (limb ? 0.8 : 1);
       const hw = s * 0.5 * sp.cardAspect, hh = s * 0.5;
-      const c0 = limb ? add(n.p, mul(rnd, n.r + s * 0.4)) : add(add(n.p, mul(dir, s * 0.25)), mul(rnd, s * 0.25));
+      const c0 = add(foot, mul(tv, hh * 0.94 + (limb ? n.r * 0.6 : 0)));
       const tile = Math.floor(rand() * 4), tu0 = (tile % 2) * 0.5, tv0 = Math.floor(tile / 2) * 0.5;
       const wA = [pa[0], pa[1], pa[2], phA], wB = [twig[0], twig[1], twig[2], rand() * 6.283];
       const base = leaves.pos.length / 3;
@@ -406,7 +406,7 @@ export function crownHoles(sp: Species, seed: number, cc: [number, number, numbe
     const low = p[1] < cc[1] ? Math.min(1, (cc[1] - p[1]) / (sp.H * 0.25)) : 0;
     // the pin oak's dense pyramid keeps its mass (cone: most nodes sit near the axis and low)
     const cone = sp.envelope === 'cone';
-    return n > (cone ? 0.68 : 0.6) - (cone ? 0.06 : 0.18) * inner - (cone ? 0 : 0.08) * low;
+    return n > (cone ? 0.7 : 0.69) - (cone ? 0.06 : 0.18) * inner - (cone ? 0 : 0.08) * low;
   };
 }
 

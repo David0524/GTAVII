@@ -1,1 +1,1 @@
-{"kind":"color","tiers":[512,1024,2048],"bytes":{"512":88561,"1024":208229,"2048":720332},"gpuBytes":{"512":174763,"1024":699051,"2048":2796203},"src":"tools/vegetation/masters/leaf_plane_albedo.png","size":[2048,2048]}
+{"kind":"color","tiers":[512,1024,2048],"bytes":{"512":89772,"1024":210519,"2048":728441},"gpuBytes":{"512":174763,"1024":699051,"2048":2796203},"src":"tools/vegetation/masters/leaf_plane_albedo.png","size":[2048,2048]}
