@@ -23,7 +23,7 @@ import ffmpegPath from 'ffmpeg-static';
 import EspeakModule from '@echogarden/espeak-ng-emscripten';
 import { tmpdir } from 'node:os';
 import { join, basename } from 'node:path';
-import { voiceKey, castVoice, fearSpeaker, roleSpeaker, type VoiceCast } from '../../src/audio/dialogue/voiceKey';
+import { voiceKey, castVoice, fearSpeaker, shotSpeaker, roleSpeaker, type VoiceCast } from '../../src/audio/dialogue/voiceKey';
 import { measure, truePeak } from './loudness';
 import { dispatchVocab, templateFragments } from '../../src/audio/dialogue/dispatchText';
 
@@ -162,6 +162,8 @@ for (const f of readdirSync(join(CONTENT, 'barks')).filter((x) => x.endsWith('.j
   const poolSpk = typeof d.speaker === 'string' && d.speaker ? d.speaker : `npc.${pool}`;
   // The shop pool is spoken by whoever sim put there: context "<role>.<event>", speaker npc.occupant.<role>. A line a lead
   // says in a shared pool is marked "(Teddy)": his voice, and the mark isn't spoken. (dialogue.ts barkFrom does the same.)
+  // The street after a shot: the game asks the crowd whether it is a man or a woman, so every line exists as both (three voices each); the caller in the booth is one person.
+  if (pool === 'shot_street') { for (const [s, pron] of [['man', 'he'], ['woman', 'she']] as const) { mixed.add(`npc.street_${s}`); cast.set(`npc.phone_${s}`, { pron }); for (const l of d.lines ?? []) add(shotSpeaker(String(l.context), s === 'woman'), l.emotion, l.text, `barks.${pool}:${l.context}`, s); } continue; }
   for (const l of d.lines ?? []) if (!/[{}]/.test(l.text ?? '')) add(LEAD_MARK[/^\((\w+)\)/.exec(l.text ?? '')?.[1] ?? ''] ?? (pool === 'shops' || pool === 'daily_change' ? roleSpeaker(String(l.context)) : pool === 'indoor_fear' ? fearSpeaker(String(l.context), l.who) : poolSpk), l.emotion, l.text, `barks.${pool}:${l.context}`, l.voice === 'man' || l.voice === 'woman' ? l.voice : undefined);
   // Pools where two people trade lines (an argument between drivers) also get a second voice, `npc.<pool>.b`.
   if (TWO_VOICE.has(pool)) for (const l of d.lines ?? []) if (!/[{}]/.test(l.text ?? '')) add(`npc.${pool}.b`, l.emotion, l.text, `barks.${pool}:${l.context}`);
@@ -229,6 +231,9 @@ if (existsSync(join(CONTENT, 'side'))) for (const f of readdirSync(join(CONTENT,
 }
 // The one line of a small wonder (whoever answers the pay phone: a man or a woman, the game knows which).
 if (existsSync(join(CONTENT, 'wonders.json'))) for (const w of JSON.parse(readFileSync(join(CONTENT, 'wonders.json'), 'utf8')).wonders ?? []) if (w.id === 'wonder.pay_phone') for (const l of w.lines ?? []) for (const [s, pron] of [['man', 'he'], ['woman', 'she']] as const) { cast.set(`npc.phone_${s}`, { pron }); add(`npc.phone_${s}`, 'flat', l, `wonders.${w.id}`); }
+// Whoever walks with the player, going the wrong way or hitting people; and what is said as a plate is set down (one person per counter).
+if (existsSync(join(CONTENT, 'companions.json'))) for (const [k, c] of Object.entries(JSON.parse(readFileSync(join(CONTENT, 'companions.json'), 'utf8')).lines ?? {}) as [string, any][]) for (const kind of ['wrong', 'hit']) for (const l of c[kind] ?? []) add(c.speaker, l.emotion, l.text, `companions.${k}/${l.id}`);
+if (existsSync(join(CONTENT, 'food.json'))) for (const d of JSON.parse(readFileSync(join(CONTENT, 'food.json'), 'utf8')).serves?.dishes ?? []) { const s = `npc.serves.${String(d.room).replace(/^interior\./, '')}`; cast.set(s, { age: +(/(\d)0s/.exec(d.speaker)?.[1] ?? 4) * 10 + 5, pron: /waiter/.test(d.speaker) ? 'he' : 'she' }); for (const l of d.lines) add(s, 'warm', l, `food.${d.dish}`); }
 // Police dispatch fragments (src/audio/dialogue/dispatchText.ts): Central in two registers, the radio cars in one.
 {
   const streets = existsSync('public/data/streets.json') ? [...new Set((JSON.parse(readFileSync('public/data/streets.json', 'utf8')) as { n: string }[]).map((x) => x.n))] : [];

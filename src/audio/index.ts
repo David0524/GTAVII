@@ -22,6 +22,7 @@ import { ROUTE_DEFAULT_SPEAKER, matchCall, slotEmotion, slotName, speakersFor, s
 import { makeNoise, noiseBytes, bufferSource, tickDrifts, type Noise } from './synth/live';
 import { CityMap, weekday } from './world/cityMap';
 import { Wonders } from './world/wonders';
+import { ShotStreet } from './world/shotStreet';
 import { CardSound, CARD_S, FADE_IN } from './world/card';
 import { Trade, type MarketPlace, type MarqueeSpot } from './world/trade';
 import { Ambience, runAudioTimers, clearAudioTimers, setTimeoutAudio, type StormLike } from './world/ambience';
@@ -191,7 +192,8 @@ export class AudioSystem {
       setTimeoutAudio(env, e.delay ?? 0, () => { void dlg.barkFrom(e.pool!, e.context!, at, `npc.${e.pool}${e.voice === 'b' ? '.b' : ''}`, true).then((ok) => { if (!ok && e.fallback) void dlg.barkFrom(e.fallback.pool, e.fallback.context, at, `npc.${e.fallback.pool}`, true); }); });
     });
     this.vendors = new Vendors(env, (pool, context, at, emotions) => dlg.barkFrom(pool, context, at, `npc.${pool}`, true, emotions));
-    this.crowd = new CrowdReactions(env, () => this.footsteps, (pool, context, at, emotions, who) => dlg.barkFrom(pool, context, at, `npc.${pool}`, true, emotions, undefined, who), this.baseUrl); this.crowd.womanOf = (id) => this.womanOf?.(id) ?? null; this.crowd.contentEnabled = this.useContent;
+    this.crowd = new CrowdReactions(env, () => this.footsteps, (pool, context, at, emotions, who) => dlg.barkFrom(pool, context, at, `npc.${pool}`, true, emotions, undefined, who), this.baseUrl); this.crowd.womanOf = (id) => this.womanOf?.(id) ?? null;
+    const street = (this.crowd.street = new ShotStreet(env, (context, at, speaker) => dlg.barkFrom('shot_street', context, at, speaker).then((ok) => (ok ? dlg.lastBarkS : 0)))); street.ground = heightAt; street.womanOf = (id) => (this.womanOf ? this.womanOf(id) : undefined); this.crowd.contentEnabled = this.useContent;
     this.dispatch = new Dispatch(env, this.voiceLib, (e) => env.emit('dispatch', e), () => this.ambience?.triggerSiren(), (x, z) => this.placeName(x, z), this.baseUrl); this.dispatch.contentEnabled = this.useContent;
     this.foreshadow = new Foreshadow(env, () => this.streetList, () => this.geo.intersections, (t) => this.vendors.positions(t), (context, at) => dlg.barkFrom('foreshadow', context, at, 'npc.foreshadow', true), this.baseUrl);
     this.foreshadow.contentEnabled = this.useContent;
@@ -533,7 +535,7 @@ export class AudioSystem {
   /** Sim feed: traffic/peds for vehicles and footsteps, and street-vendor events (sim src/sim/vendors.ts). */
   /** Whoever answers the pay phone: a man's or a woman's voice, as the crowd drew them. */
   private bindWonders() { if (this.sim && this.wonders) this.wonders.bindSim(this.sim as never, (text, at, ped) => { void this.say(this.womanOf?.(ped) ? 'npc.phone_woman' : 'npc.phone_man', text, at, { emotion: 'flat' }); }); }
-  bindSim(sim: SimLike) { this.sim = sim; this.bindWonders(); this.vendors.bindSim(sim); this.crowd.bindSim(sim); this.trade?.bindSim(sim as never); if (this.loaded) { this.vehicles.bindSim(sim); this.ambience?.bindSim(sim); this.dogs?.bindSim(sim as never); this.roomTone?.bindSim(sim); } }
+  bindSim(sim: SimLike) { this.sim = sim; this.bindWonders(); this.crowd.street?.bindSim(sim); this.vendors.bindSim(sim); this.crowd.bindSim(sim); this.trade?.bindSim(sim as never); if (this.loaded) { this.vehicles.bindSim(sim); this.ambience?.bindSim(sim); this.dogs?.bindSim(sim as never); this.roomTone?.bindSim(sim); } }
 
   /**
    * Street vendor (docs/briefs/STREET_VENDORS.md): type from content/vendors.json ('hot_dog', 'nut_roaster',
@@ -561,7 +563,7 @@ export class AudioSystem {
    * and the scanner runs itself. `dispatchSay` queues a line directly. Subtitles arrive as on('dispatch').
    */
   bindGameplay(gp: { on(type: string, cb: (e: any) => void): void; bindAudioQuests?(fn: (id: string, state: 'discovered' | 'after') => void): void }) {
-    this.dispatch.bindGameplay(gp); this.dialogue.system.hush.bindGameplay(gp); this.gpBound = gp; this.bindChase(gp); if (this.gunfire) this.gunfire.bindGameplay(gp);
+    this.dispatch.bindGameplay(gp); this.dialogue.system.hush.bindGameplay(gp); this.crowd.street?.bindGameplay(gp); this.gpBound = gp; this.bindChase(gp); if (this.gunfire) this.gunfire.bindGameplay(gp);
     // Side-quest states for foreshadowing; gameplay replays the current states on bind, so a loaded save is right at once.
     this.replaying = true; gp.bindAudioQuests?.((id, state) => this.questState(id, state)); this.replaying = false;
     // Gameplay's barks that carry a position: combat AI (barks.combat by context), vendors (their pool), anything with a pool.
@@ -701,7 +703,7 @@ export class AudioSystem {
   get stats() {
     return {
       state: this.runtime.state, voices: { ...this.vm?.stats }, mixer: { ...this.mixer?.stats }, bank: { ...this.bank?.stats, budget: this.bank?.budgetBytes, noiseBytes: this.noise ? noiseBytes(this.noise) : 0 }, engineGrains: this.engineGrains ? { ...this.engineGrains.stats } : null,
-      canyon: this.canyon?.state, hooves: this.hoofCount, mix: this.ambience?.mix, ambience: this.ambience?.stats, ambienceProf: this.ambience ? { ...this.ambience.prof } : null, district: this.ambience ? { ...this.ambience.mixState } : null, vehicles: this.vehicles?.stats, route: { ...this.routeStats }, footsteps: this.footsteps?.stats, vendors: { ...this.vendors?.stats }, dispatch: this.dispatch ? { ...this.dispatch.stats } : null, foreshadow: this.foreshadow ? { ...this.foreshadow.stats } : null, crowd: { ...this.crowd?.stats }, gunfire: this.gunfire ? { ...this.gunfire.stats } : null,
+      canyon: this.canyon?.state, hooves: this.hoofCount, mix: this.ambience?.mix, ambience: this.ambience?.stats, ambienceProf: this.ambience ? { ...this.ambience.prof } : null, district: this.ambience ? { ...this.ambience.mixState } : null, vehicles: this.vehicles?.stats, route: { ...this.routeStats }, footsteps: this.footsteps?.stats, vendors: { ...this.vendors?.stats }, dispatch: this.dispatch ? { ...this.dispatch.stats } : null, foreshadow: this.foreshadow ? { ...this.foreshadow.stats } : null, crowd: { ...this.crowd?.stats, street: { ...this.crowd?.street?.stats } }, gunfire: this.gunfire ? { ...this.gunfire.stats } : null,
       dialogue: this.dialogue?.system.stats, speech: this.voiceLib?.stats, grandCentral: this.grandCentral ? { room: this.grandCentral.room, ...this.grandCentral.stats } : null, dogs: this.dogs ? { ...this.dogs.stats } : null, chase: this.chase ? { ...this.chase.stats } : null, wonders: this.wonders ? { ...this.wonders.stats } : null, trade: this.trade ? { ...this.trade.stats } : null, fights: this.fights ? { ...this.fights.stats } : null, roomTone: this.roomTone ? { ...this.roomTone.stats } : null, radioFeeds: this.radio?.system.activeFeeds, geo: this.geo.stats, timing: { ...this.timing, samples: undefined }, load: this.loadStats,
       emitters: this.ambience?.emitterCounts(), outputLatency: (this.runtime.ctx as AudioContext).outputLatency ?? 0, baseLatency: (this.runtime.ctx as AudioContext).baseLatency ?? 0,
     };
