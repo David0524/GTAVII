@@ -10,7 +10,7 @@ Updated with every push. "Newest" is the newest commit on the owner's branch whe
 | 0 | Madison Square, W 23rd | exteriors-madison-sq | a83d04358 | yes, KIT 1.3 (454bda82e) | | newer work waits for KIT 1.4; clash in tests/heroInstall.test.ts |
 | 1 | Tenderloin, W 27th to W 33rd, Fifth to Seventh | exteriors-tenderloin-74 | 02e4d2bf3 | yes | 920 + 11 pass | newer ground floors on the branch wait for the kit owner |
 | 2 | Herald Square, W 34th, Penn | exteriors-herald-74 | 3b34e2609 | no; merged locally with all rooms | front tests pass; full suite not since 1d7c9d01e | waits for KIT 1.4's brick, or goes without. Open with engine: old collision above ten lowered buildings, Post Office steps |
-| 3 | Garment District, W 35th to W 40th | exteriors-garment-74 | 104fdd2f8 | no; merged locally on Herald | 3689 pass, 0 fail | its turn after Herald |
+| 3 | Garment District, W 35th to W 40th | exteriors-garment-74 | 0cc1d4211 | no; merged locally on Herald | 4905 pass, 1 fail (neck, fixed here) | its turn after Herald |
 | 4 | Fifth and Madison from W 27th, Empire State | exteriors-fifth-74 | 271dc10c7 + two patches of 3e696ab34 | no; merged locally, goes BEFORE Herald | 812 + 371 pass, 0 fail | tests and pictures; the 277 corner stays out |
 | 5 | 42nd St, Bryant Park, Fifth above 35th | exteriors-42nd-74 | e1bd12ffa | no | not given yet | after Fifth; engine: yes except FacadeMaterial.ts and meshBuilder.ts, which need Low within +2% |
 
@@ -20,7 +20,7 @@ Houses 64, 1344, 2631, 2653 (Eighth Ave, south of the middle of W 40th): built b
 
 | part | branch | newest | in the build | what blocks it |
 |---|---|---|---|---|
-| rooms, all areas, both interiors chats | interiors-herald | df272c33e | no; merged locally with Herald | goes in with Herald |
+| rooms, all areas, both interiors chats | interiors-herald | 9c1f17ab9 | no; merged locally with Herald | goes in with Herald |
 | sound, Tenderloin | audio-tenderloin-74 | b70241ca4 | no | refresh by its owner on this build |
 
 ## Baked light by block (public/data/gi/blocks.json)
@@ -63,6 +63,14 @@ loading's patch is in.
 | fault | where | owner | state |
 |---|---|---|---|
 | on Low the dark plate that closes a shop bay stops 10 to 20 cm above a sloping sidewalk | Broadway near W 29th, camera [-167, 1.7, -470] to [-182, 5, -512]; shots/integration/light/low_window_gap.jpg | exteriors 3 | told 12-25 |
+| on Low a headlight pool ends at a hard straight edge on one side | Fifth at Madison Square, 21:50, camera [-16, 1.25, 12] to [-18.5, 0.6, -40]; shots/integration/light/low_headlight_edge.jpg | vehicles | told 12-25 |
+
+## Next steps, in order (oversight, 12-25)
+
+1. Light step: look critic's light 96cb494c9, bus riders, car paint, cheaper Low ground (d02786bc5).
+2. Fifth, the Empire State, the park's plants 225538de, loading 9066f6653.
+3. Engine 9.4.6 (cccf36c3f), its own step: 117 new houses, 59 redrawn, 54 gone, 28 lower. 34 city tiles clash with streets' curbs and W 33rd, so its data does not go in whole; engine asked how.
+4. Crowd, Herald with interiors 9c1f17ab9, food 6ff846dfd, Garment 0cc1d4211, 42nd; then sim, weather, characters with hair, movement, vehicles, UI.
 
 ## Waiting, not tied to an area
 
