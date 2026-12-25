@@ -1979,6 +1979,12 @@ async function main() {
       wanted: () => { const g = gp?.g as unknown as { player?: { id: string }; policeSys?: { phase(id: string): string } } | undefined; const ph = g?.player && g.policeSys?.phase(g.player.id); return !!ph && ph !== 'none' && ph !== 'cooling'; },
       addMoney: (cents) => payLead(party.activeId, cents),
       waitTo: (t) => setTime(t),
+      // who lies turns his ring, she her bracelet (narrative's `tell`, movement's habits): the player may see it, nothing points at it
+      tell: (who) => {
+        const habit = ({ 'char.nick_varelas': 'habit_ring', 'char.delphine_moore': 'habit_bracelet' } as Record<string, string>)[who]; if (!habit) return false;
+        const ch = (who === party.activeId ? body : companions.find((q) => q.ch.object.name.startsWith(`character:${who}:`))?.ch ?? castStage.body(who)) as { animator?: { habit?(n: string): boolean } } | null;
+        return ch?.animator?.habit?.(habit) ?? false;
+      },
       audioPlay: (script, line) => audioGlue?.audio.dialogue?.play(script, line),
       voiceDuration: (sp, text) => (audioGlue?.audio as unknown as { voiceDuration?(s: string, t: string): number | undefined } | undefined)?.voiceDuration?.(sp, text),
       lineSettled: (e) => { lineLog.push({ t: +(performance.now() / 1000).toFixed(1), ...e }); if (lineLog.length > 200) lineLog.shift(); if (e.how === 'cap' || e.how === 'error') console.warn(`dialogue line ${e.script}#${e.line} ended by ${e.how} (voice never settled)`); },

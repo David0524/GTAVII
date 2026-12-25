@@ -44,6 +44,7 @@ export interface MissionGlueDeps {
   /** play the cutscene that stands in for a dialogue objective (UI) */
   scene?: MissionHost['scene'];
   waitTo: (hhmm: string) => void;
+  tell?: (who: string) => boolean;
   audioPlay?: (script: string, lineId: string) => Promise<void> | undefined;
   /** rendered clip length (audio voiceDuration), caps the wait on a voice that never settles */
   voiceDuration?: (speakerId: string, text: string) => number | undefined;
@@ -112,6 +113,7 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
   const host: MissionHost = {
     player: d.player, clock: d.clock, setClock: d.setClock, state: d.state,
     loadDialogue: async (id) => { const k = `/content/dialogue/${id.replace(/^dlg\./, '')}.json`; return dialogueFiles[k] ? await dialogueFiles[k]() : null; },
+    tell: (who) => d.tell?.(who) ?? false,
     say: async (line, script) => {
       const secs = readingTime(line.text ?? '');
       d.ui.emit('subtitle', { speaker: line.speaker ? speakerName(line.speaker) : '', text: line.text ?? '', channel: 'scene', seconds: secs });
