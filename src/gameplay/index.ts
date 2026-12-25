@@ -2010,7 +2010,7 @@ export class Gameplay {
     return true;
   }
   /** a plate at the counter, eaten where he sits (engine/sitMeal): paid when it comes; false: he hasn't the money, or they don't serve it */
-  counterMeal(shop: string): boolean { const lead = this.player?.lead, price = lead ? this.shops.price(shop, 'item.diner_meal') : null; return !!lead && price !== null && this.inv.spend(lead, price, `shop:${shop}`); }
+  counterMeal(shop: string): boolean { const lead = this.player?.lead, price = !lead ? null : this.reg.shops.has(shop) ? this.shops.price(shop, 'item.diner_meal') : this.reg.items.get('item.diner_meal')?.price ?? null; return !!lead && price !== null && this.inv.spend(lead, price, `shop:${shop}`); }
   /** and what it gives, bite by bite: together what the bought plate gives */
   mealBite(share: number) { if (this.player) this.healthSys.treat(this.player.id, { heal: (this.reg.items.get('item.diner_meal')?.heal ?? 40) * share, stopBleeding: share > 0, wearRelief: 0.5 * share }); }
   /** what he has put down himself, where it lies */

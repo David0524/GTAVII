@@ -7,7 +7,7 @@ export interface Seat { x: number; y: number; z: number; yaw: number; seat: numb
 interface V { x: number; y: number; z: number }
 export type MealEvent = { kind: 'plate' } | { kind: 'stage'; n: 1 | 2 } | { kind: 'bite'; share: number } | { kind: 'line'; text: string } | { kind: 'left' };
 /** seconds: the plate comes, is half gone, is empty; the one line the cook may say comes between */
-export const MEAL = { plate: 7, half: 60, end: 125, line: 22, settle: 2.6, hold: 0.5, near: 0.8, reach: 0.42 };
+export const MEAL = { plate: 7, half: 60, end: 125, line: 22, settle: 2.6, hold: 0.5, near: 0.8, reach: 0.46 };
 const BITES = 12;
 
 /** the free stool he stands at, facing it or not; null: none within reach */

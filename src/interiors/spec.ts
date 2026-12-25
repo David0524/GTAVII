@@ -191,6 +191,8 @@ export interface BuiltInterior {
   colliders: ColliderOut[];
   doors: DoorOut[];
   slots: SlotOut[];
+  /** a lunch counter's stools, taken or not: x, z, yaw toward the counter, seat height (gameplay: sitting down to eat) */
+  stools?: [number, number, number, number][];
   markers: MarkerOut[];
   lights: LightOut[];
   movers: MoverOut[];
