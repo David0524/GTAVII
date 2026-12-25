@@ -137,7 +137,7 @@ W("items/consumables.json", {"items": [
   {"id": "item.coffee", "name": "Coffee, to go", "price": 0.20, "effect": "small stamina"}, {"id": "item.diner_meal", "name": "Blue-plate special", "price": 1.75, "effect": "health"},
   {"id": "item.pie", "name": "Slice of Royal Cafeteria pie", "price": 0.30, "effect": "small health"}, {"id": "item.first_aid", "name": "Drugstore first-aid kit", "price": 3, "effect": "health, stops bleeding"},
   {"id": "item.aspirin", "name": "Aspirin tin", "price": 0.79, "effect": "steadies aim briefly"}, {"id": "item.cigarettes", "name": "Harbor Lights cigarettes", "price": 0.55, "effect": "none (flavour; NPC barter)"},
-  {"id": "item.beer", "name": "Beer, bar", "price": 0.50, "effect": "flavour; slight sway"}, {"id": "item.whiskey", "name": "Whiskey, shot", "price": 1.00, "effect": "flavour; sway"},
+  {"id": "item.beer", "name": "Beer", "price": 0.50, "effect": "flavour; slight sway"}, {"id": "item.whiskey", "name": "Whiskey, shot", "price": 1.00, "effect": "flavour; sway"},
   {"id": "item.ice", "name": "Five-pound block of ice", "price": 0.40, "effect": "heat relief; brownout activity"}, {"id": "item.candles", "name": "Box of candles", "price": 0.60},
   {"id": "item.subway_token", "name": "Subway token", "price": 0.35}, {"id": "item.newspaper", "name": "Newspaper", "price": 0.15, "effect": "reveals map tips (discovery)"},
   {"id": "item.film_pack", "name": "Instant-camera film pack", "price": 4.50, "effect": "10 photos (Delphine)"}, {"id": "item.dime", "name": "Dime for the phone", "price": 0.10}]})
