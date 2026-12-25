@@ -64,6 +64,24 @@
       "requires": null
     },
     {
+      "text": "THIS SIGN NOW SHOWS GOOD NEWS ONLY",
+      "after": null,
+      "until": null,
+      "requires": null
+    },
+    {
+      "text": "GOOD NEWS - BAD NEWS IS ON PAGE 2",
+      "after": null,
+      "until": null,
+      "requires": null
+    },
+    {
+      "text": "GOOD NEWS - NOTHING FELL TODAY",
+      "after": null,
+      "until": null,
+      "requires": null
+    },
+    {
       "text": "CLERK FOILS STICK-UP AT W 31 ST HOTEL",
       "after": "mission.dusk_on_broadway",
       "until": "mission.yes",

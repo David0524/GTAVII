@@ -631,13 +631,49 @@
   ],
   "spectaculars": [
     {
+      "id": "spectacular.grudges",
+      "brand": "brand.grudges",
+      "text": [
+        "GRUDGE'S",
+        "A NICKEL, IF WE MUST"
+      ],
+      "look": "Roof of 1515 Broadway: lit capitals 6 m high on all four sides. The name alone up there; the second line only on a street board, if at all."
+    },
+    {
+      "id": "spectacular.mono",
+      "brand": "brand.mono",
+      "text": [
+        "MONO",
+        "STEREO NEXT YEAR"
+      ],
+      "look": "Roof of 1600 Broadway, behind the north end: four white capitals on black, again upright on both sides. The second line only small."
+    },
+    {
+      "id": "spectacular.gold_squeal",
+      "brand": "brand.gold_squeal",
+      "text": [
+        "GOLD SQUEAL",
+        "ALMOST FRENCH"
+      ],
+      "look": "Seventh Ave at W 46th, over the shoe store: rose script tubes, bottle, saucer glass. The bubbles go down."
+    },
+    {
+      "id": "spectacular.sheep_board",
+      "brand": "brand.sheep_board",
+      "text": [
+        "SHEEP BOARD OF AMERICA",
+        "IT ITCHES BECAUSE IT CARES"
+      ],
+      "look": "Broadway at W 46th, beside the Victoria: black board, white capitals, one unamused sheep."
+    },
+    {
       "id": "spectacular.winceton",
       "brand": "brand.winceton",
       "text": [
         "WINCETON",
         "SOMEBODY HAD TO"
       ],
-      "look": "A painted face 9 m high, mouth in an O. Nothing comes out: the ring machine has been broken for years. A mechanic's ladder leans on the chin."
+      "look": "A painted face 9 m high, mouth in an O. Nothing comes out: the ring machine has been broken for years. Spare: the hotel with the real smoking sign was gone by 1974, so put it elsewhere or leave it out."
     },
     {
       "id": "spectacular.marlbrawl",
@@ -664,7 +700,7 @@
         "SEAGRUMP'S CANADIAN",
         "NORTH OF SORRY"
       ],
-      "look": "Gold capitals on dark green, lit from below. The moose looks away; every minute its eye moves back."
+      "look": "Top of the north end at W 47th: script tubes drawn fresh on blue-gray. A moose looks away; every minute its eye moves back."
     },
     {
       "id": "spectacular.beefwaiter",
@@ -700,7 +736,7 @@
         "SANYAWN",
         "THE LATE, LATE, LATE SHOW"
       ],
-      "look": "The second A opens slowly over ten seconds and shuts fast."
+      "look": "Spare; Mono has the north roof. The second A opens slowly over ten seconds and shuts fast."
     },
     {
       "id": "spectacular.allegony",
@@ -745,7 +781,7 @@
         "TARDEX",
         "LATE, BUT EXACTLY"
       ],
-      "look": "A working clock, eleven minutes slow. It never shows the right time."
+      "look": "Seventh Ave at W 46th, under the champagne: black lamp field, white rim, running clock, eleven minutes slow. It never shows the right time."
     },
     {
       "id": "spectacular.castaway_convertibles",
@@ -754,7 +790,7 @@
         "CASTAWAY CONVERTIBLES",
         "COMPANY NEVER LEAVES"
       ],
-      "look": "The sofa opens in three steps of neon. The sleeper stays asleep."
+      "look": "Showroom at the foot of the north end: red letters on white. The sofa opens in three steps of neon. The sleeper stays asleep."
     },
     {
       "id": "spectacular.cola_coma",
@@ -763,7 +799,7 @@
         "COLA-COMA",
         "WAKE UP LATER"
       ],
-      "look": "Cream block capitals on brown and amber, the eye in the O closing. On this sign no red disc and no flowing script."
+      "look": "North end at W 47th, under the whisky: an almost square red board, cream block capitals, the eye in the O closing, small lamps below for time and temperature. No flowing script and no wave."
     }
   ],
   "northOf43rd": [
@@ -820,6 +856,43 @@
       ],
       "small": "The block called. She picked up.",
       "look": "action, orange and purple, a woman of forty in a white suit with a telephone"
+    },
+    {
+      "id": "square.badge_in_his_boot",
+      "kind": "film board",
+      "text": [
+        "BADGE IN HIS BOOT"
+      ],
+      "small": "Nobody at the station knows him. Good.",
+      "look": "undercover policeman, the tall black and white portrait at the 45th Street end; a gray-bearded man of fifty in glasses and a knit cap, no actor's likeness"
+    },
+    {
+      "id": "square.seven_slow_punches",
+      "kind": "film board",
+      "text": [
+        "SEVEN SLOW PUNCHES"
+      ],
+      "small": "He told you they were coming.",
+      "look": "kung fu, Embassy double bill, first line"
+    },
+    {
+      "id": "square.crane_owes_tiger",
+      "kind": "film board",
+      "text": [
+        "CRANE OWES TIGER"
+      ],
+      "small": "With interest.",
+      "look": "kung fu, Embassy double bill, second line"
+    },
+    {
+      "id": "square.two_floors_down",
+      "kind": "record board",
+      "text": [
+        "THE GLASS ELEVATORS",
+        "TWO FLOORS DOWN"
+      ],
+      "small": "THE NEW LONG PLAYER",
+      "look": "two boards round the corner of Seventh and W 47th, five stories high: the band of our radio; a guitarist in his thirties bent over the guitar, face behind his hair, no real person's likeness"
     },
     {
       "id": "square.howard_yawnson",
@@ -937,21 +1010,21 @@
       "name": "Palace",
       "kind": "stage",
       "sign": "PALACE",
-      "summer1974": "not researched",
+      "summer1974": "Lorelei, January 27 to November 3 (exteriors 8)",
       "rule": ""
     },
     {
       "name": "Astor",
       "kind": "movie house, closed",
       "sign": "ASTOR",
-      "summer1974": "closed since May 30, 1972; shops in the lobby (Wikipedia)",
-      "rule": "dark, letters dead or gone"
+      "summer1974": "closed since May 30, 1972; FLEA MARKET on the old marquee, in photographs",
+      "rule": "the block-long board stands above it"
     },
     {
       "name": "Victoria",
       "kind": "movie house",
       "sign": "VICTORIA",
-      "summer1974": "not found",
+      "summer1974": "open, in photographs",
       "rule": "invented films only"
     },
     {
@@ -972,8 +1045,8 @@
       "name": "Embassy",
       "kind": "movie house",
       "sign": "EMBASSY",
-      "summer1974": "not researched",
-      "rule": "invented films only"
+      "summer1974": "a kung fu double bill, in photographs",
+      "rule": "ours: Seven Slow Punches and Crane Owes Tiger"
     },
     {
       "name": "DeMille",
@@ -1062,7 +1135,7 @@
   ],
   "realHouseRules": [
     "Real theaters and the hotel keep their names, in plain letters drawn fresh: no copied logo, marquee design or photograph. Movie house chains and film companies are never named.",
-    "Real plays (Raisin, Grease, Pippin, Good Evening, A Moon for the Misbegotten): the title in plain capitals and the name of the house, as facts. No logo, no artwork, no names of people, no quotes from reviews, no prizes.",
+    "Real plays (Raisin, Grease, Pippin, Good Evening, Lorelei, A Moon for the Misbegotten): the title in plain capitals and the name of the house, as facts. No logo, no artwork, no names of people, no quotes from reviews, no prizes.",
     "Movie houses show our invented films only, each on one house. No adult film at a house with a real name.",
     "A house marked `not found` or `not researched`: name and lights only, no title and no claim that it is closed.",
     "Slogans and jokes stand on our own brands only."

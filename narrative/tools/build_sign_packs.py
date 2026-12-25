@@ -486,21 +486,25 @@ SQUEAK & SONS|rubber novelties|YES, THEY ALL SQUEAK
 '''
 # W 42nd to W 47th (exteriors 8, 25 Dec). brand id | sign lines, first largest | how it looks and moves
 SPECTACULAR = '''
-winceton|WINCETON/SOMEBODY HAD TO|A painted face 9 m high, mouth in an O. Nothing comes out: the ring machine has been broken for years. A mechanic's ladder leans on the chin.
+grudges|GRUDGE'S/A NICKEL, IF WE MUST|Roof of 1515 Broadway: lit capitals 6 m high on all four sides. The name alone up there; the second line only on a street board, if at all.
+mono|MONO/STEREO NEXT YEAR|Roof of 1600 Broadway, behind the north end: four white capitals on black, again upright on both sides. The second line only small.
+gold_squeal|GOLD SQUEAL/ALMOST FRENCH|Seventh Ave at W 46th, over the shoe store: rose script tubes, bottle, saucer glass. The bubbles go down.
+sheep_board|SHEEP BOARD OF AMERICA/IT ITCHES BECAUSE IT CARES|Broadway at W 46th, beside the Victoria: black board, white capitals, one unamused sheep.
+winceton|WINCETON/SOMEBODY HAD TO|A painted face 9 m high, mouth in an O. Nothing comes out: the ring machine has been broken for years. Spare: the hotel with the real smoking sign was gone by 1974, so put it elsewhere or leave it out.
 marlbrawl|MARLBRAWL/SMOKE FIRST, SWING LATER|A cowboy with a black eye, cut out against the sky. The hat brim is outlined in bulbs, four of them dead.
 ghoul|GHOUL MENTHOLS/COLDER THAN YOU|Pale green neon round a pale man, smiling. The smile flickers.
-seagrumps|SEAGRUMP'S CANADIAN/NORTH OF SORRY|Gold capitals on dark green, lit from below. The moose looks away; every minute its eye moves back.
+seagrumps|SEAGRUMP'S CANADIAN/NORTH OF SORRY|Top of the north end at W 47th: script tubes drawn fresh on blue-gray. A moose looks away; every minute its eye moves back.
 beefwaiter|BEEFWAITER GIN/DRY. NO, DRIER|The waiter's tray tips a little, the glass slides, he catches it. Three positions in neon.
 johnny_loiter|JOHNNY LOITER SCOTCH/IN NO HURRY|A lamp post in neon that switches on; the man leaning on it doesn't move.
 blinkon|BLINKON/YOU BLINKED|A camera in 2,000 bulbs. The flash goes off, and only then does the shutter close.
-sanyawn|SANYAWN/THE LATE, LATE, LATE SHOW|The second A opens slowly over ten seconds and shuts fast.
+sanyawn|SANYAWN/THE LATE, LATE, LATE SHOW|Spare; Mono has the north roof. The second A opens slowly over ten seconds and shuts fast.
 allegony|ALLEGONY AIRLINES/SHORT HOPS. LONG FACES|A small cut-out plane on a rail: it goes 4 m, waits, comes back.
 air_frantic|AIR FRANTIC/PARIS, EVENTUALLY|A clock with five hands, all at different speeds.
 heavys|HEAVY'S JEANS/THEY SHRINK. YOU DON'T|A pair of jeans 11 m high standing by itself, stitched in orange bulbs.
 coppergroan|COPPERGROAN/YOU WERE WARNED|The deck chair man from behind. His back goes from cream to pink to red in four steps.
-tardex|TARDEX/LATE, BUT EXACTLY|A working clock, eleven minutes slow. It never shows the right time.
-castaway_convertibles|CASTAWAY CONVERTIBLES/COMPANY NEVER LEAVES|The sofa opens in three steps of neon. The sleeper stays asleep.
-cola_coma|COLA-COMA/WAKE UP LATER|Cream block capitals on brown and amber, the eye in the O closing. On this sign no red disc and no flowing script.
+tardex|TARDEX/LATE, BUT EXACTLY|Seventh Ave at W 46th, under the champagne: black lamp field, white rim, running clock, eleven minutes slow. It never shows the right time.
+castaway_convertibles|CASTAWAY CONVERTIBLES/COMPANY NEVER LEAVES|Showroom at the foot of the north end: red letters on white. The sofa opens in three steps of neon. The sleeper stays asleep.
+cola_coma|COLA-COMA/WAKE UP LATER|North end at W 47th, under the whisky: an almost square red board, cream block capitals, the eye in the O closing, small lamps below for time and temperature. No flowing script and no wave.
 '''
 # id | sign lines | small line | look
 SQUARE2 = '''
@@ -511,6 +515,11 @@ the_long_invoice|THE LONG INVOICE|Forty a day. Hats extra.|private eye, brown an
 swell_swell_swell|SWELL, SWELL, SWELL|1934. Nobody eats. Everybody taps.|nostalgia musical, silver and peach, forty legs and one shoe missing
 the_basement_knows_latin|THE BASEMENT KNOWS LATIN|So does the furnace.|devil picture, black, a cellar door with light under it; adults only in the picture
 willa_storm_collects|WILLA STORM COLLECTS|The block called. She picked up.|action, orange and purple, a woman of forty in a white suit with a telephone
+badge_in_his_boot|BADGE IN HIS BOOT|Nobody at the station knows him. Good.|undercover policeman, the tall black and white portrait at the 45th Street end; a gray-bearded man of fifty in glasses and a knit cap, no actor's likeness
+seven_slow_punches|SEVEN SLOW PUNCHES|He told you they were coming.|kung fu, Embassy double bill, first line
+crane_owes_tiger|CRANE OWES TIGER|With interest.|kung fu, Embassy double bill, second line
+record board
+two_floors_down|THE GLASS ELEVATORS/TWO FLOORS DOWN|THE NEW LONG PLAYER|two boards round the corner of Seventh and W 47th, five stories high: the band of our radio; a guitarist in his thirties bent over the guitar, face behind his hair, no real person's likeness
 street front
 howard_yawnson|HOWARD YAWNSON'S|ONE FLAVOR, MANY COLORS|the big sign at 46th: tomato and cream, not orange and turquoise (brands.json)
 flapjack_flats|FLAPJACK FLATS|STACK OF 3, $1.10. OF 9, YOUR FAULT|pancake house, open all night, brown and butter yellow
@@ -528,12 +537,12 @@ recruiting|U.S. ARMED FORCES/RECRUITING|.|booth on the 43rd Street island: plain
 '''
 # real houses keep their names (user, 2 Dec 2026: iconic places stay). name | kind | sign | summer 1974 | rule
 REALHOUSES = '''
-Palace|stage|PALACE|not researched|.
-Astor|movie house, closed|ASTOR|closed since May 30, 1972; shops in the lobby (Wikipedia)|dark, letters dead or gone
-Victoria|movie house|VICTORIA|not found|invented films only
+Palace|stage|PALACE|Lorelei, January 27 to November 3 (exteriors 8)|.
+Astor|movie house, closed|ASTOR|closed since May 30, 1972; FLEA MARKET on the old marquee, in photographs|the block-long board stands above it
+Victoria|movie house|VICTORIA|open, in photographs|invented films only
 Criterion|movie house|CRITERION|not researched|invented films only
 Loew's State|movie house|STATE|not researched|only STATE on the sign: the first word is a company
-Embassy|movie house|EMBASSY|not researched|invented films only
+Embassy|movie house|EMBASSY|a kung fu double bill, in photographs|ours: Seven Slow Punches and Crane Owes Tiger
 DeMille|movie house|DEMILLE|not researched|name of a real person: plain letters, no picture, no joke
 Morosco|stage|MOROSCO|A Moon for the Misbegotten; break July 13 to September 3|.
 Bijou|stage|BIJOU|not found|.
@@ -727,7 +736,7 @@ for r in rows(SQUARE2, 4):
     north.append(dict(id='square.' + r[0], kind=kd, text=r[1].split('/'), small='' if r[2] == '.' else r[2], look=r[3]))
 realhouses = [dict(name=n, kind=k, sign=g, summer1974=w, rule='' if u == '.' else u) for n, k, g, w, u in rows(REALHOUSES, 5)]
 NORTH_RULES = ['Real theaters and the hotel keep their names, in plain letters drawn fresh: no copied logo, marquee design or photograph. Movie house chains and film companies are never named.',
-               'Real plays (Raisin, Grease, Pippin, Good Evening, A Moon for the Misbegotten): the title in plain capitals and the name of the house, as facts. No logo, no artwork, no names of people, no quotes from reviews, no prizes.',
+               'Real plays (Raisin, Grease, Pippin, Good Evening, Lorelei, A Moon for the Misbegotten): the title in plain capitals and the name of the house, as facts. No logo, no artwork, no names of people, no quotes from reviews, no prizes.',
                'Movie houses show our invented films only, each on one house. No adult film at a house with a real name.',
                'A house marked `not found` or `not researched`: name and lights only, no title and no claim that it is closed.',
                'Slogans and jokes stand on our own brands only.']
