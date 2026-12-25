@@ -219,7 +219,5 @@ These rest on a photo from after 1974 (or on none), and the city tax record give
 | 811 | 150 West 36th Street |  | 1985 | C | wrong front |
 | 813 | 1013 Avenue of the Americas |  | 1985 | C | wrong front |
 | 815 | 1420-1422 Broadway |  | 1985 | E | not compared |
-| 829 | 29 West 27th Street |  | 1983 | C | wrong front |
-| 829 | 1161-1175 Broadway, corner of W 27th |  | 1985 | C | wrong front |
 | 829 | 1177 Broadway | 1981 |  | C | not compared |
 | 829 | 36 West 28th Street | 1983 |  | C | not compared |
