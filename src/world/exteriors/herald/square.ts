@@ -108,7 +108,7 @@ const MC_ROOF: { id: number; h: number; from: number; ring: P2[] }[] = [
  *  the whole hotel). The names follow what the windows show (bayKinds) */
 const TRADE: Record<number, string> = { 1: 'BAR', 3: 'BEAUTY SALON', 5: "MEN'S WEAR", 6: 'LUNCHEONETTE', 9: 'FLOWERS', 11: 'LIQUORS', 12: 'CIGARS', 14: 'LOANS', 16: 'SHOE REPAIR', 17: 'TAILOR', 21: 'HARDWARE', 22: 'JEWELER', 23: 'DRUGS' };
 function shopBand(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
-  const spec = mcalpinBase(), M: MatKey = lod === 2 ? 'roofkit' : 'bronze', y0 = 3.76, y1 = 4.56;
+  const spec = mcalpinBase(), y0 = 3.76, y1 = 4.56;
   spec.faces.forEach((face, fI) => {
     const { fr, L } = t.frameFor(face.a, face.b, oy), e = shopEdges(face, L), kinds = bayKinds(spec, fI); k.f = fr; k.resetState();
     for (let i = 0; i + 1 < e.length; i++) {
@@ -120,7 +120,7 @@ function shopBand(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
       if (kinds[i] === kinds[i - 1]) continue; let j = i; while (kinds[j + 1] === kinds[i]) j++;
       const word = TRADE[kinds[i]]; if (!word) continue; const c = (a + e[j + 1]) / 2, h = Math.min(0.36, (0.36 * (e[j + 1] - a - 0.7)) / lettersWidth(word, 0.36, 0.16));
       const y = (y0 + y1) / 2 - h * 0.36; if (lod < 2) { paint([0.004, 0.004, 0.004], 1); letters(k, 'roofkit', word, c, y - 0.022, 0.1865, h, 0, 2, 0.16); }
-      paint([0.95, 0.69, 0.31], 1); letters(k, M, word, c, y, lod === 2 ? 0.17 : 0.2, h, 0.035, lod, 0.16);
+      paint([0.66, 0.46, 0.19], 1); letters(k, 'roofkit', word, c, y, lod === 2 ? 0.17 : 0.2, h, 0.035, lod, 0.16);
     }
     if (lod < 2) { paint([0.42, 0.29, 0.13], 0.9); const s0 = e[0], s1 = e[e.length - 1]; for (const y of [y0 - 0.05, y1]) k.box('bronze', s0, s1, y, y + 0.05, 0.16, 0.215, ['back']); }
   });
@@ -142,16 +142,16 @@ function mcalpinSigns(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
   if (lod < 2) { paint(null, 0.8); for (let y = y0 + 1.5; y < y1; y += 5) { k.bar('iron', [s, y, 0], [s, y, 0.5], 0.1); k.bar('iron', [s - 1.4, y + 1.2, 0], [s, y, out * 0.7], 0.035); k.bar('iron', [s + 1.4, y + 1.2, 0], [s, y, out * 0.7], 0.035); } }
   letterBand(k, 22, 0.35, 15.4, "MEN'S CLOTHES", lod); { const q = t.frameFor(MC_BASE[0], MC_BASE[1], oy); k.f = q.fr; letterBand(k, q.L, q.L - 13.2, q.L - 0.35, "MEN'S CLOTHES", lod); }
   shopBand(k, oy, lod, t);
-  const f2 = t.frameFor(MC_BASE[0], MC_BASE[1], oy); k.f = f2.fr; k.resetState(); paint([0.09, 0.066, 0.04], 1); const c = ENTC; hotelEntrance(k, ENT0, ENT1, 4.7, lod, t); paint([0.09, 0.066, 0.04], 1); k.box('roofkit', c - 3.9, c + 3.9, 3.85, 4.45, 0, 3.4, ['back', 'bottom'], 1, 0.6); paint([0.5, 0.42, 0.3], 0.9); k.poly('roofkit', [[c - 3.9, 3.85, 0], [c + 3.9, 3.85, 0], [c + 3.9, 3.85, 3.4], [c - 3.9, 3.85, 3.4]], [0, -1, 0]);
+  const f2 = t.frameFor(MC_BASE[0], MC_BASE[1], oy); k.f = f2.fr; k.resetState(); paint([0.09, 0.066, 0.04], 1); const c = ENTC; hotelEntrance(k, ENT0, ENT1, 4.7, lod, t); paint([0.05, 0.036, 0.022], 1); k.box('roofkit', c - 3.9, c + 3.9, 3.85, 4.45, 0, 3.4, ['back', 'bottom'], 1, 0.6); paint([0.5, 0.42, 0.3], 0.9); k.poly('roofkit', [[c - 3.9, 3.85, 0], [c + 3.9, 3.85, 0], [c + 3.9, 3.85, 3.4], [c - 3.9, 3.85, 3.4]], [0, -1, 0]);
   if (lod < 2) canopyDress(k, c, lod);
   // frosted bulbs along the face and round both ends, three of them dead
   k.resetState(); k.col = BULB; const bulb = (q: number, y: number, d: number, dir: V3, dead: boolean) => { k.col = dead ? [0.1, 0.085, 0.065] : BULB; k.lathe(dead ? 'roofkit' : 'globe', [q, y, d], dir, lod ? [[0.022, 0], [0.036, 0.03], [0, 0.066]] : [[0.018, 0], [0.034, 0.02], [0.034, 0.045], [0, 0.068]], lod ? 5 : 8, [false, false]); };
   for (const y of [3.92, 4.38]) { if (lod === 2) { k.col = BULB; k.wall('globe', c - 3.8, c + 3.8, y - 0.02, y + 0.02, 3.41); continue; } const n = lod ? 26 : 39; for (let i = 0; i < n; i++) bulb(c - 3.8 + (i * 7.6) / (n - 1), y, 3.4, [0, 0, 1], y < 4 ? i === 9 || i === 21 : i === 17); const m = lod ? 11 : 16; for (const e of [-1, 1]) for (let i = 0; i < m; i++) bulb(c + e * 3.9, y, 0.25 + (i * 3.0) / (m - 1), [e, 0, 0], e > 0 && y > 4 && i === 4); }
   k.resetState(); k.rgb = [0.75, 3.9, 0]; k.uvMap = (q, _y, d) => [Math.abs(q - c), 0.8 + Math.abs(d - 2.2) * 0.55]; /* no mullion, brightest under the lamps */ t.pavePool(k, c - 6, c + 6, 0.02, 5.2); k.rgb = null; k.uvMap = null; // the canopy's lamps on the sidewalk
  
-  // raised brass letters 5 cm off the canopy's face on pins; behind them an amber field in their shape (a dim edge by day, lit after dark) and their shadow below
+  // raised gilt letters 5 cm off the canopy's face on pins, lit after dark, their shadow on it below
   const nm = 'HOTEL MCALPIN', hh = 0.34; if (lod < 2) { paint([0.012, 0.009, 0.006], 1); letters(k, 'roofkit', nm, c + 0.015, 3.948, 3.403, hh, 0, 2, 0.12); }
-  paint([0.36, 0.2, 0.05], 1); letters(k, 'globe', nm, c - 0.012, 3.974, 3.41, hh, 0, 2, 0.12); paint([1, 0.74, 0.34], 1); letters(k, lod === 2 ? 'roofkit' : 'bronze', nm, c, 3.98, 3.435, hh, 0.045, lod, 0.12); paint(null, 1);
+  paint([1.25, 0.86, 0.36], 1); letters(k, 'globe', nm, c, 3.98, 3.435, hh, 0.045, lod, 0.12); /* (a true metal here mirrored the dark street and was lost on the bronze) */ paint(null, 1);
   if (lod < 2) { runner(k, c, lod); luggageCart(k, ENT1 - 0.62, 0.72, lod); }
 }
 
