@@ -16,6 +16,8 @@ import { GAME_ID, rebuild } from './broadway1411';
 import { ZELNICKS, fitDeli, zelnicks } from './zelnicks';
 import { TWO_SHIFT, twoShift } from './twoShift';
 import { kindOfSign } from '../trades';
+import { FOOD, foodStand, standCircles, type Stand } from './foodRow';
+import { STYLE_WALLS, tone } from './walls';
 import { STYLE_811, prepare811, rebuild463, redraw481 } from './seventh811';
 import { tradeWindows } from './windows';
 import { NEIGHBORS, type Beat } from './neighbors';
@@ -32,10 +34,10 @@ const STYLE: Record<number, SetbackStyle> = {
   4610: { wall: 'brick_soot', manner: 6, baseFloors: 0, shopH: 5.4, tint: { brick_soot: [0.46, 0.74, 0.7], paint: [0.42, 0.085, 0.04] } },
   // 1411 Broadway, 1969: only its outline and shops come from here (broadway1411.ts builds the rest)
   4220: { wall: 'brick', manner: 7, baseFloors: 0, shopH: 5.6, tint: { limestone_smooth: [0.98, 0.96, 0.92], paint: [0.05, 0.05, 0.048] } },
-  4586: { wall: 'terracotta_buff', manner: 1 }, 5177: { wall: 'terracotta_buff', manner: 5 }, 5010: { wall: 'brick', manner: 0, brick: 1 }, 4388: { wall: 'terracotta_buff', manner: 2 },
+  5177: { wall: 'terracotta_buff', manner: 5 }, 5010: { wall: 'brick', manner: 0, brick: 1 }, 4388: { wall: 'terracotta_buff', manner: 2 },
   // neighbors on the avenue, set apart by brick and window rhythm
   2185: { wall: 'brick', manner: 1, brick: 0, bay: 4.4 }, 2764: { wall: 'brick', manner: 0, brick: 3, bay: 3.6 }, 2359: { wall: 'terracotta_buff', manner: 4, bay: 2.6 }, 931: { wall: 'brick', manner: 2, brick: 4, bay: 3.4 },
-  ...STYLE_811,
+  ...STYLE_811, ...STYLE_WALLS,
 };
 /** the kit's stone lofts are all one gray here, where dozens stand in a row: brick over a stone base, each its own brick and stone (as drawn: brick 15 to 30%) */
 const STONE: [number, number, number][] = [[0.88, 0.85, 0.8], [0.66, 0.66, 0.68], [0.8, 0.72, 0.6], [0.95, 0.94, 0.92], [0.6, 0.55, 0.48]];
@@ -138,8 +140,12 @@ export const SHOPS: [number, 'n' | 's' | 'e' | 'w', string, number][] = [
   [659, 's', 'LIFT & LAMENT TRUCKING', 0], [659, 's', 'RACK & VAN · RENTALS', 5], [3469, 's', "PUSHBOYS' LUNCH · NO RACKS INSIDE", 2], [3833, 's', 'TOMORROW FREIGHT', 4], [2612, 's', 'PARK & PRAY · $2 A DAY', 3], [1778, 's', 'ACHSELROD TRUCK REPAIR', 1], [1016, 'n', 'THE EXPENSE ACCOUNT · GRILL', 0],
   // the ground floor of 1411 Broadway, where the opera house stood until 1967
   [4220, 'w', 'BOLT & BOLTON TEXTILES', -1], [4220, 'w', "FORTY REGULAR · MEN'S", -1], [4220, 's', 'SELVAGE TRUST COMPANY', -1], [4220, 's', 'NET THIRTY FACTORS', -1], [4220, 'e', 'THE LAST ARIA · LUNCH', -1], [4220, 'e', 'BOX FIVE CIGARS · PAPERS', -1], [4220, 'n', 'SECOND ACT SHOES', -1],
+  // Ninth Avenue, shop by shop at its own address: trades of building research 2, names of narrative's content/signs_avenues.json (5b362410f)
+  [161, 'w', "KINSELLA'S LAST STOP · BAR", 0], [1011, 'w', 'CORK & CONSEQUENCE · WINES', 2], [136, 'w', 'FORNO SANTORELLA', 3], [1554, 'w', 'THIN SLICED DELI', 4], [2889, 'w', 'FOUR WINDS COFFEE & TEA', 1], [4017, 'w', 'SALUMERIA BONACORTE', 5], [3804, 'w', 'TRE SALSICCE PORK STORE', 2],
+  [2114, 'w', 'POTS WITHOUT LIDS', 0], [2013, 'w', 'POPPY & CRUMB · BAKERY', 3], [879, 'e', 'PEPPER ALLEY PRODUCE', 1], [1159, 'w', 'DRY BEANS & SONS', 4], [1751, 'e', 'THE COLD SCALE · FISH', 4], [1981, 'w', 'SIX COLD ONES · GROCERY', 0], [2567, 'e', 'THALASSINOS & NEPHEW', 5],
+  [1091, 'e', 'PLUM CORNER', 3], [3078, 'w', 'TINDAHAN NI ALING NENA', 1],
   // Ninth Avenue's food shops, each on narrative's block
-  [3182, 'w', 'WASH & WRING LAUNDRY', 4], [2292, 'w', 'HEEL & FAREWELL · SHOE REPAIR', 5], [3871, 'e', 'NUTZBAUM HARDWARE · KEYS', 5], [1424, 'w', 'THE EIGHTH HOUR · BAR', 2], [4079, 'e', 'SCARAMELLA PRIME MEATS', 2], [863, 'w', 'CHICKARELLI POULTRY', 3], [863, 'w', 'FINKEL GYM · UPSTAIRS', 0],
+  [3182, 'w', 'WASH & WRING LAUNDRY', 4], [2292, 'w', 'HEEL & FAREWELL · SHOE REPAIR', 5], [1424, 'w', 'THE EIGHTH HOUR · BAR', 2], [4079, 'e', 'SCARAMELLA PRIME MEATS', 2], [863, 'w', 'CHICKARELLI POULTRY', 3], [863, 'w', 'FINKEL GYM · UPSTAIRS', 0],
   [3442, 'e', 'BACCALARO FISH', 4], [3443, 'e', 'CROSTARELLA BAKERY', 1], [2799, 'w', 'TOMATO TOMMASINO · PRODUCE', 1], [763, 'e', 'PROVOLINI CHEESE', 0], [157, 'e', 'ZITELLA MACARONI', 5], [1072, 'w', 'PAPRIKAS & DAUGHTERS · SPICES', 2],
 ];
 /** the window shows what the board over it says, whatever interiors' index had behind it */
@@ -149,6 +155,8 @@ function besideLadder(p: BuildingSpec, f: FaceSpec, b: FloorSign): FloorSign {
   for (const { ladder: q } of escapesOf(p, f)) { const M = 0.45; /* (it stands a metre out: from the side it covers more than its own width) */ if (!q || q.s1 + M < b.s - b.w / 2 || q.s0 - M > b.s + b.w / 2) continue; const l = q.s0 - M - (b.s - b.w / 2), r = b.s + b.w / 2 - q.s1 - M, w = Math.max(l, r); if (w < 1.3) continue; return { ...b, w, s: l > r ? b.s - b.w / 2 + w / 2 : b.s + b.w / 2 - w / 2 }; }
   return b;
 }
+/** the food shops' goods on the sidewalk (foodRow.ts) */
+const STANDS: Stand[] = [];
 function shopNames(id: number, parts: BuildingSpec[]): FloorSign[] {
   const out: FloorSign[] = [];
   for (const [, way, text, look] of SHOPS.filter((q) => q[0] === id)) { const N = { n: [0, -1], s: [0, 1], e: [1, 0], w: [-1, 0] }[way];
@@ -157,7 +165,7 @@ function shopNames(id: number, parts: BuildingSpec[]): FloorSign[] {
       const e = shopEdges(f, L), free = e.slice(0, -1).map((_, i) => i).filter((i) => e[i + 1] - e[i] > 2.6 && !f.freight?.includes(i) && !f.named?.includes(i) && !(f.quiet && e[i + 1] > f.quiet[0] + 0.1 && e[i] < f.quiet[1] - 0.1) && !(f.doors ?? []).some((d) => d.kindId === 13 && d.s > e[i] && d.s < e[i + 1])); if (!free.length) continue;
       // the names of one front stand apart, a shop with its own door first
       const taken = f.named ?? [], far = (i: number) => Math.min(9, ...taken.map((q) => Math.abs(q - i))) + ((f.doors ?? []).some((d) => d.s >= e[i] && d.s < e[i + 1]) ? 1.5 : 0) - (escapesOf(p, f).some((q) => q.ladder && q.ladder.s1 > e[i] + 0.3 && q.ladder.s0 < e[i + 1] - 0.3) ? 3 : 0), i = free.sort((a, b) => far(b) - far(a) || a - b)[0];
-      f.named = [...taken, i]; sells(f, i, text, e); out.push(besideLadder(p, f, { a: f.a, b: f.b, s: (e[i] + e[i + 1]) / 2, y: p.floors[0].h - 0.95, w: e[i + 1] - e[i] - 0.4, h: 0.82, text, look })); break search;
+      f.named = [...taken, i]; sells(f, i, FOOD[text] ? (FOOD[text][0] === 'pots' ? 'HOUSEWARES' : 'GROCERY') : text, e); if (FOOD[text]) { const D = [...(f.dress ?? [])]; D[i] = { ...D[i], awning: 'stripe' }; f.dress = D; STANDS.push({ f, of: p, e0: e[i], e1: e[i + 1], goods: FOOD[text][0], card: FOOD[text][1] }); } out.push(besideLadder(p, f, { a: f.a, b: f.b, s: (e[i] + e[i + 1]) / 2, y: p.floors[0].h - 0.95, w: e[i + 1] - e[i] - 0.4, h: 0.82, text, look })); break search;
     } }
   return out;
 }
@@ -196,8 +204,6 @@ function trade(id: number, parts: BuildingSpec[]): BuildingSpec[] {
   const ways = [...new Set([...boards, ...walls, ...blades].map((g) => facing(g.a, g.b)))], on = (w: string) => <T extends { a: [number, number]; b: [number, number] }>(l: T[]) => l.filter((g) => facing(g.a, g.b) === w);
   return ways.map((w, i) => { const q = signs(i ? `gs${id}_${w}` : `gs${id}`, ground ?? parts[0], on(w)(boards), on(w)(walls), on(w)(blades)); SIDE.set(q.id, w); return q; });
 }
-/** the garage at 325 W 35th waits for the map: engine's house there still has nine floors of rooms and stairs, which would hang over its roof. True once it is one storey */
-const MAP_HAS_GARAGE = false;
 /** built so far (streets in ./rows.ts); the rest stays engine's shell until its board is judged */
 const READY = /^g_/;
 /** single houses out of runs not built yet: the low roof of the chase behind the Arden */
@@ -209,16 +215,16 @@ for (const [run, ids0] of Object.entries(GARMENT_ROWS)) {
   const ids = [...new Set(ids0.map((id) => LEAD.get(id) ?? id))].filter((id) => { if (!LEAD.has(id)) return true; if (stood.has(id)) return false; stood.add(id); return true; });
   const list = READY.test(run) ? ids : ids.filter((id) => ALSO.has(id)); if (!list.length) continue; let prev: RowPrev | undefined, last: { manner: number; brick: number } | undefined; const row: string[] = [];
   for (const id of list) {
-    if (id === TWO_SHIFT && MAP_HAS_GARAGE) { const q = twoShift(); AREA_BUILDINGS[q.id] = q; AREA_GROUPS[`g_sb${id}`] = [q.id]; prev = undefined; continue; }
+    if (id === TWO_SHIFT /* needs engine 9.5.0's map: before it nine floors of rooms stood on this lot */) { const q = twoShift(); AREA_BUILDINGS[q.id] = q; AREA_GROUPS[`g_sb${id}`] = [q.id]; prev = undefined; continue; }
     if (id === CHURCH) { const q = church(); AREA_BUILDINGS[q.id] = q; AREA_GROUPS[`g_sb${id}`] = [q.id]; prev = undefined; continue; }
     const s = GARMENT_SETBACKS.find((q) => q.id === id), one = GARMENT_FRONTS.find((q) => q.id === id), all = s?.slices ? GARMENT_FRONTS.filter((q) => s.slices!.includes(q.id)) : [], f0 = all.length ? { ...(one ?? all[0]), id, address: one?.address || all.find((q) => q.address)?.address || '', faces: all.flatMap((q) => q.faces) } : one, f = f0 && withStory(f0);
-    if (s) { const r = setbackSpecs(s, f, STYLE[id], last); last = r; prepare811(id, r.specs); clearDoors(id, r.specs); freight(id, r.specs, f?.address ?? ''); const g = trade(id, r.specs); r.specs.push(...inWindows(id, r.specs), ...g); if (id === 1296) r.specs.push(roofThings(r.specs[0])); for (const p of r.specs) AREA_BUILDINGS[p.id] = p; AREA_GROUPS[`g_sb${id}`] = r.specs.map((p) => p.id); }
+    if (s) { const r = setbackSpecs(s, f, STYLE[id], last); last = r; prepare811(id, r.specs); r.specs.forEach(tone); clearDoors(id, r.specs); freight(id, r.specs, f?.address ?? ''); const g = trade(id, r.specs); r.specs.push(...inWindows(id, r.specs), ...g); if (id === 1296) r.specs.push(roofThings(r.specs[0])); for (const p of r.specs) AREA_BUILDINGS[p.id] = p; AREA_GROUPS[`g_sb${id}`] = r.specs.map((p) => p.id); }
     else if (f?.faces.length) { const r = rowSpec(f, prev); prev = r; if (RECORDS[id]) r.spec = byRecord(r.spec); else dress(r.spec, row.length); if (id === 309) redraw481(r.spec); if (id === 863) r.spec.faces.forEach((f) => { if (Math.abs(f.a[0] - f.b[0]) < 1) f.shopEdges = [0.37, 3.1, 7.11]; }); /* the shop's own door stands just past the middle of the front */ if (id === ZELNICKS) { fitDeli(r.spec); const z = zelnicks(r.spec); AREA_BUILDINGS[z.id] = z; }
       if (id === BEAUTY.id) { // a narrow stair door and one shop; the paper is garment/signs.ts
         const q = r.spec.faces[0], s0 = Math.abs(BEAUTY.shop[1] - q.a[0]), s1 = Math.abs(BEAUTY.shop[0] - q.a[0]), L = Math.hypot(q.b[0] - q.a[0], q.b[1] - q.a[1]);
         const at = (x: number) => Math.abs(x - q.a[0]), e = [0.3, at(BEAUTY.shop[0]) , at(BEAUTY.shop[1]), L - 0.3].sort((m, n) => m - n).filter((v, i, l) => !i || v - l[i - 1] > 1); q.shopEdges = e.map((v) => +v.toFixed(2)); q.quiet = [Math.min(s0, s1), Math.max(s0, s1)]; q.doors = q.doors?.map((d) => ({ ...d, kindId: d.w < 1.2 ? 13 : undefined })); r.spec.blades = [];
         const p = papered('gs2842', r.spec, q, e.findIndex((v, i) => Math.abs((v + (e[i + 1] ?? 99)) / 2 - (s0 + s1) / 2) < 0.6), e); AREA_BUILDINGS[p.id] = p; row.push(p.id);
-      } AREA_BUILDINGS[r.spec.id] = r.spec; row.push(r.spec.id); if (id === ZELNICKS) row.push('gz_zelnicks'); clearDoors(id, [r.spec]); freight(id, [r.spec], f.address); for (const q of inWindows(id, [r.spec])) { AREA_BUILDINGS[q.id] = q; row.push(q.id); } for (const g of trade(id, [r.spec])) { AREA_BUILDINGS[g.id] = g; row.push(g.id); } }
+      } tone(r.spec); AREA_BUILDINGS[r.spec.id] = r.spec; row.push(r.spec.id); if (id === ZELNICKS) row.push('gz_zelnicks'); clearDoors(id, [r.spec]); freight(id, [r.spec], f.address); for (const q of inWindows(id, [r.spec])) { AREA_BUILDINGS[q.id] = q; row.push(q.id); } for (const g of trade(id, [r.spec])) { AREA_BUILDINGS[g.id] = g; row.push(g.id); } }
   }
   // a long row in stretches of about 45 m: each takes its own distance step (no more draws: engine merges all fronts by material)
   let k = 0, from = 0, part: string[] = []; const mid = (id: string) => { const b = AREA_BUILDINGS[id].bbox; return [(b[0] + b[1]) / 2, (b[2] + b[3]) / 2]; };
@@ -256,6 +262,9 @@ export const SLITS: { a: [number, number]; b: [number, number]; top: number; ids
  *  (facade.ts baySeat) and still take a whole door; the floors over it give the height back */
 for (const [id, up] of [['row1772', 0.9], ['row625', 0.6]] as const) { const p = AREA_BUILDINGS[id], n = p.floors.length - 1; p.floors = p.floors.map((f, i) => (i ? { ...f, h: f.h - up / n, head: (f.head ?? f.h - 0.7) - up / n } : { ...f, h: f.h + up })); }
 
+for (const q of STANDS) { const p = foodStand(q); if (!p) continue; const at = Object.keys(AREA_GROUPS).find((g) => AREA_GROUPS[g].includes(q.of.id)); if (!at) continue; AREA_BUILDINGS[p.id] = p; SIDE.set(p.id, facing(q.f.a, q.f.b)); AREA_GROUPS[at].push(p.id); }
+/** what the sim's walkers go round here: docs/patches/garment_stands.patch adds them to its list of obstacles */
+export const GARMENT_CIRCLES = standCircles(STANDS);
 /** narrative's plain shops between the named ones, over goods of their own trade. Runs before the sides are split; bayFloors.ts knows a side by its own id */
 {
   const hung = NEIGHBORS.map((): { x: number; z: number; on: string }[] => []), order = (q: string) => [...q].reduce((n, c) => Math.imul(n ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261);

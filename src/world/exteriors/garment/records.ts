@@ -74,6 +74,14 @@ export const RECORDS: Record<number, Rec> = {
   // houses the map got from the records (engine 9.4.6)
   920011: { c: 'C', up: 1, side: 8, wall: 'gray', heads: 'lintel', crown: 'parapet' }, // a garage
   920012: { c: 'C', up: 2, side: 7, wall: 'dark', heads: 'frame', crown: 'parapet', rows: ['arch', 'arch'], noShops: true }, // Christ Church's buildings of 1904: only the outline of what stood there, its aisle, spires and tower are not built
+  // engine's houses of the third batch (9.5.0)
+  1424: { c: 'B', stone: [0.7, 0.45, 0.38], up: 3, ave: 3, side: 3, wall: 'darkred', heads: 'lintel', crown: 'bracket', trim: BLACK, fe: [['ave', 's', 1]] },
+  940061: { c: 'B', stone: [0.7, 0.45, 0.38], up: 3, ave: 3, wall: 'darkred', heads: 'lintel', crown: 'bracket', trim: BLACK, fe: [['ave', 'm', 2]] },
+  2799: { c: 'B', stone: [1.5, 1.35, 1.05], up: 4, ave: 4, wall: 'red', heads: 'lintel', crown: 'bracket', trim: GREEN, tall: 1.4, bands: true, fe: [['ave', 'm', 2]] },
+  940062: { c: 'B', stone: [1.3, 1.15, 0.9], up: 5, ave: 4, wall: 'tan', heads: 'hood', crown: 'bracket', trim: [0.13, 0.085, 0.06], tall: 1.5, bands: true, rows: ['one', 'one', 'arch', 'one', 'one'], fe: [['ave', 'm', 2]] },
+  2013: { c: 'C', up: 3, ave: 3, side: 3, wall: 'dark', heads: 'lintel', crown: 'bracket', trim: BLACK },
+  920013: { c: 'C', up: 3, side: 2, wall: 'tan', heads: 'lintel', crown: 'parapet', w: 4.6 }, 920127: { c: 'C', up: 5, side: 4, wall: 'white', heads: 'lintel', crown: 'bracket', trim: BLACK, w: 1.7 }, 920128: { c: 'C', up: 1, side: 1, wall: 'tan', heads: 'lintel', crown: 'parapet', w: 3.6 },
+  920120: { c: 'C', up: 3, ave: 3, wall: 'cream', heads: 'lintel', crown: 'corbel', w: 3 },
   920014: { c: 'C', up: 3, side: 3, wall: 'cream', heads: 'lintel', crown: 'parapet' },
   920015: { c: 'C', up: 5, side: 6, wall: 'red', heads: 'lintel', crown: 'parapet' },
   920017: { c: 'C', up: 4, side: 3, wall: 'dark', heads: 'lintel', crown: 'bracket', fe: [['side', 'm', 1]] },

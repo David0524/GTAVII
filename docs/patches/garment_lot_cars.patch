@@ -1,5 +1,5 @@
 diff --git a/src/main.ts b/src/main.ts
-index fe6486f10..2bb0b419f 100644
+index f5efdc659..50537ab8d 100644
 --- a/src/main.ts
 +++ b/src/main.ts
 @@ -1,4 +1,5 @@
@@ -8,7 +8,7 @@ index fe6486f10..2bb0b419f 100644
  import { personLight } from './interiors/runtime/peopleLight';
  let roomPeople: RoomPeople | null = null;
  import { HERO_BUILDINGS, HERO_GROUPS } from './world/exteriors/buildings';
-@@ -2481,6 +2482,7 @@ async function main() {
+@@ -2529,6 +2530,7 @@ async function main() {
            const x = c.x + (c.kerbX ?? 0) * d, z = c.z + (c.kerbZ ?? 0) * d;
            return { id: parkedId(c.x, c.z), vclass: c.vclass as string, variant: c.variant, x, y: heightAt(x, z), z, yaw: c.yaw, lights: 0 };
          });
