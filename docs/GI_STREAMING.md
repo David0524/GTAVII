@@ -108,12 +108,16 @@ lie in the folder before that: what is not listed is never fetched.
 
 | block | entry for blocks.json | baked with | full / coarse |
 |---|---|---|---|
-| madison | `{"id":"madison","box":[-136,-284,184,80]}` (listed) | bake tree of 12-24: integration ced196e98 + 42nd, Garment, Herald, Tenderloin, streets | 3.39 / 0.26 MB |
+| madison | `{"id":"madison","box":[-136,-284,184,80]}` (listed) | bake tree of 12-24: integration ced196e98 + 42nd, Garment, Herald, Tenderloin, streets | 3.23 / 0.25 MB |
+| corwin | `{"id":"corwin","box":[-440,-808,-120,-552]}` | same tree | 1.87 / 0.17 MB |
 
 ## What a probe says (T74GI5, 2026-12-24)
 E(n) = a + b·n + c (n.y² - 1/3) + d (n.x² - n.z²). The first two terms alone left everything that looks up in a street 30 to 34% too dark, pavement, road, shoulders,
 car roofs, and some walls up to twice too bright: a street's sky is a bright strip overhead, open at the ends. c and d fill two free corners of the texture: same reads per
 pixel, same memory. The bake fits the six axes. `tools/gi/ballTruth.mts` compares the shipped file with a path trace that shares nothing with the bake but the scene:
+
+The texture keeps one c for three colours. Undersides paid for that: at 18:20 their red/blue was 1.0 to 1.5 where the trace says 0.9 to 1.0. `pack` now puts that
+error on the brighter of the two faces: undersides 0.9 to 1.1, faces looking up off by 0.01 to 0.04. No new bake needed.
 
 | 12:00, light on a face, volume against path trace | up | down | four sides |
 |---|---|---|---|

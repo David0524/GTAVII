@@ -576,3 +576,9 @@ The file pages and licences were opened. **The clips themselves were not watched
 - Unreal "Digital Humans" 4.26 page (403), so no Epic skin or eye numbers are quoted.
 - ANSUR II army survey, https://apps.dtic.mil/sti/pdfs/ADA611869.pdf (403).
 - The Commons search service was often busy, so topic 1 is not a full search of the site.
+
+## 7. Colour portraits on board F5 (NASA, public domain in the US; opened and viewed 2026-12-24)
+Used beside our people for skin, eyes and light only. No likeness is taken from them.
+- https://images.nasa.gov/details/jsc2025e068207_alt (2025-09-19): man, light skin, studio light. Take: ears and nose tip clearly redder than the cheeks; a soft wide shine on nose and forehead.
+- https://images.nasa.gov/details/jsc2003e41874 (2003-06-19): man in his fifties. Take: the upper lids lie over the top of the iris; little of the white shows; lines are soft except across the forehead.
+- https://images.nasa.gov/details/jsc2026e035015_alt (2026-04-24): woman, brown skin, even white studio light. Take: warm, bright highlights on cheek and nose; brows are soft, with skin between the hairs.

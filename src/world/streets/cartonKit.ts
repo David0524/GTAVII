@@ -1,14 +1,17 @@
 /**
  * Shipping cartons as the street treats them: sound, crushed, sprung open, tied with string, wet from the sidewalk up, printed. One function
  * draws a carton; the piles at the curb (exteriors' `cartons`, replaced here) and the stacks by the shop doors (workKit) are made of it.
- * Prints are bars, arrows and bands: nothing to read, no maker. Plain vertex colors, so no texture and one draw.
+ * Prints are the plain shipping stencils of the time (USE NO HOOKS, THIS SIDE UP), arrows and bands, no maker. Vertex colors, so no texture and one draw.
  */
 import type { Kit } from '../exteriors/kit';
 
 type V3 = [number, number, number];
 /** new brown, old brown, gray chipboard, bleached produce box, dark kraft */
-const BOARD: V3[] = [[0.4, 0.28, 0.16], [0.3, 0.205, 0.115], [0.34, 0.31, 0.26], [0.56, 0.52, 0.44], [0.24, 0.155, 0.085]], INK: V3[] = [[0.05, 0.05, 0.055], [0.3, 0.05, 0.045], [0.06, 0.1, 0.25], [0.07, 0.2, 0.1]];
+const BOARD: V3[] = [[0.42, 0.32, 0.215], [0.33, 0.25, 0.165], [0.34, 0.315, 0.27], [0.56, 0.52, 0.45], [0.27, 0.2, 0.13]], INK: V3[] = [[0.05, 0.05, 0.055], [0.3, 0.05, 0.045], [0.06, 0.1, 0.25], [0.07, 0.2, 0.1]];
 const rnd = (seed: number, i: number) => { const s = Math.sin((seed + 1) * 12.9 + i * 78.2) * 43758.5; return s - Math.floor(s); };
+/** stencil letters as strokes on a grid 4 wide, 6 high: x0 y0 x1 y1, one digit each */
+const ABC: Record<string, string> = { A: '0004 0426 2644 4440 0242', B: '0006 0636 3633 0333 3340 0040', C: '4606 0600 0040', D: '0006 0626 2644 4442 4220 2000', E: '0006 0646 0333 0040', F: '0006 0646 0333', G: '4606 0600 0040 4043 4323', H: '0006 4046 0343', I: '2026', K: '0006 0246 1340', L: '0600 0040', M: '0006 0623 2346 4640', N: '0006 0640 4046', O: '0006 0646 4640 4000', P: '0006 0646 4643 4303', R: '0006 0646 4643 4303 2340', S: '4606 0603 0343 4340 4000', T: '2026 0646', U: '0600 0040 4046', V: '0620 2046', W: '0610 1023 2330 3046', Y: '0623 2346 2320', '1': '2026', '2': '0646 4643 4303 0300 0040', '4': '0603 0343 4640', '6': '4606 0600 0040 4043 4303', '7': '0646 4610' };
+const SAYS = ['USE NO HOOKS', 'FRAGILE', 'KEEP DRY', 'MADE IN USA', 'NEW YORK NY', 'STYLE 4172'], SUBS = ['NEW YORK NY', '24 PCS', 'MADE IN USA', 'LOT 1762', '12 DOZ', 'SIZE 14'], CROPS = ['LETTUCE', 'ORANGES', 'CELERY', 'APPLES'];
 export interface Carton { x: number; y: number; z: number; w: number; d: number; t: number; turn: number; seed: number; crush?: number; open?: boolean; tie?: boolean; wet?: number; /** longest flap, m */ flap?: number; print?: 0 | 1 | 2 | 3; board?: number }
 
 export function carton(k: Kit, c: Carton, lod: 0 | 1 | 2) {
@@ -20,23 +23,44 @@ export function carton(k: Kit, c: Carton, lod: 0 | 1 | 2) {
   const mid = sx.map((s, i): V3 => { const h = 0.45 + 0.2 * r(24), inn = q * 0.16; return [foot[i][0] * (1 - h) + top[i][0] * h - s * w * inn * (r(i + 28) - 0.2), top[i][1] * h, foot[i][2] * (1 - h) + top[i][2] * h - sz[i] * d * inn * (r(i + 32) - 0.2)]; });
   const wet = c.wet ?? 0, foul = 0.72 - wet * 0.32, half = 0.94 - wet * 0.3;
   const face = (p: V3[], g: number[], tone = 1, C = col) => { const P = p.map((v) => W(v[0], v[1], v[2])), u = [0, 1, 2].map((i) => P[1][i] - P[0][i]), v = [0, 1, 2].map((i) => P[P.length - 1][i] - P[0][i]), n: V3 = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...n) || 1; k.col = [C[0] * shade * tone, C[1] * shade * tone, C[2] * shade * tone]; k.poly('roofkit', P, [n[0] / l, n[1] / l, n[2] / l], g); };
-  for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; if (q > 0.05 && lod < 2) { face([foot[i], foot[j], mid[j], mid[i]], [foul, foul, half, half], 1 - q * 0.12); face([mid[i], mid[j], top[j], top[i]], [half, half, 1, 1]); } else face([foot[i], foot[j], top[j], top[i]], [foul, foul, 1, 1]); }
+  // a corner knocked in: the lid and the two sides end at a dented three-sided facet
+  const hit = lod < 2 && !c.open && c.t > 0.12 && r(70) < 0.7 ? Math.floor(r(71) * 4) : -1, to = (a: V3, b: V3, m: number): V3 => { const l = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) || 1, f = Math.min(0.42, m / l); return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]; };
+  const K0 = hit < 0 ? top[0] : to(top[hit], top[(hit + 3) % 4], 0.05 + r(72) * 0.09), K1 = hit < 0 ? top[0] : to(top[hit], top[(hit + 1) % 4], 0.05 + r(73) * 0.09), K2 = hit < 0 ? top[0] : to(top[hit], mid[hit], 0.04 + r(74) * 0.08);
+  for (let i = 0; i < 4; i++) { const j = (i + 1) % 4, split = q > 0.05 && lod < 2, lo = split ? mid : foot, g = split ? half : foul, head = i === hit ? [top[j], K1, K2] : j === hit ? [K2, K0, top[i]] : [top[j], top[i]]; if (split) face([foot[i], foot[j], mid[j], mid[i]], [foul, foul, half, half], 1 - q * 0.12); face([lo[i], lo[j], ...head], [g, g, ...head.map(() => 1)]); }
+  if (hit >= 0) { const s = 0.025, E: V3 = [0, 1, 2].map((a) => (K0[a] + K1[a] + K2[a]) / 3) as V3; E[0] -= sx[hit] * s; E[2] -= sz[hit] * s; E[1] -= s * 0.6; face([K1, K0, E], [0.9, 0.9, 0.7], 0.9); face([K0, K2, E], [0.9, 0.8, 0.7], 0.8); face([K2, K1, E], [0.8, 0.9, 0.7], 1.05); }
+  /** a point on side i as it is folded, u to the right and v up, a hair off the board */
+  const nx4 = [0, 1, 0, -1], nz4 = [1, 0, -1, 0], on = (i: number, u: number, v: number, off = 0.004): V3 => { const j = (i + 1) % 4, h = 0.45 + 0.2 * r(24), up = v > h, [a, b, e, f] = up ? [mid[i], mid[j], top[j], top[i]] : [foot[i], foot[j], mid[j], mid[i]], t = up ? (v - h) / (1 - h) : v / h; const p = [0, 1, 2].map((n) => u >= t ? a[n] + u * (b[n] - a[n]) + t * (e[n] - b[n]) : a[n] + t * (f[n] - a[n]) + u * (e[n] - f[n])); return [p[0] + nx4[i] * off, p[1], p[2] + nz4[i] * off]; };
   if (c.open && lod < 2) {
     face(top.map((v): V3 => [v[0] * 0.98, v[1] - 0.07, v[2] * 0.98]), [1, 1, 1, 1], 0.16); // the dark inside
     for (let i = 0; i < 4; i++) { const j = (i + 1) % 4, a = top[i], b = top[j], long = i % 2 === 0 ? c.d : c.w, L = Math.min(long * 0.48, c.flap ?? 0.22), g = r(i + 40) < 0.3 ? 2.5 + r(i + 44) * 0.3 : 0.5 + r(i + 44) * 1.3; // some hang down outside, some stand
       const nx = i === 1 ? 1 : i === 3 ? -1 : 0, nz = i === 0 ? 1 : i === 2 ? -1 : 0, o = Math.sin(g) * L, h = Math.cos(g) * L, tw = (r(i + 48) - 0.5) * 0.05, A: V3 = [b[0] + nx * o, b[1] + h + tw, b[2] + nz * o], B: V3 = [a[0] + nx * o, a[1] + h - tw, a[2] + nz * o]; face([a, b, A, B], [0.95, 0.95, 1, 1], 1.05); face([B, A, b, a], [1, 1, 0.9, 0.9], 0.82); } // both sides
   } else {
-    face([top[0], top[1], top[2], top[3]], [1, 1, 1, 1], 1.04);
-    if (lod < 2 && q < 0.4) { const m = (a: V3, b: V3, f: number): V3 => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f + 0.002, a[2] + (b[2] - a[2]) * f], s0 = 0.5 - 0.028 / c.d, s1 = 0.5 + 0.028 / c.d; face([m(top[0], top[3], s0), m(top[1], top[2], s0), m(top[1], top[2], s1), m(top[0], top[3], s1)], [1, 1, 1, 1], 1, r(50) < 0.5 ? [0.46, 0.37, 0.21] : [0.2, 0.13, 0.07]); } // paper tape, or the bare seam
+    if (hit < 0) face([top[0], top[1], top[2], top[3]], [1, 1, 1, 1], 1.04); else face([top[(hit + 2) % 4], top[(hit + 3) % 4], K0, K1, top[(hit + 1) % 4]], [1, 1, 0.92, 0.92, 1], 1.04);
+    if (lod < 2 && c.t > 0.12) { // gummed tape over the seam and down both ends, torn off uneven; or the bare seam
+      const taped = r(50) < 0.8, C: V3 = taped ? (r(51) < 0.6 ? [0.5, 0.4, 0.24] : [0.24, 0.15, 0.08]) : [0.12, 0.08, 0.045], e = taped ? 0.032 : 0.004, D = hit % 2 === 1 ? [1, 3] : [0, 2], M = [0, 1, 2].map((i) => (top[D[0]][i] + top[D[1]][i]) / 2) as V3, up = 0.004;
+      const L = [0, 1, 2].map((i) => (top[0][i] + top[3][i]) / 2) as V3, R = [0, 1, 2].map((i) => (top[1][i] + top[2][i]) / 2) as V3, s = (p: V3, z: number): V3 => [p[0], p[1] + up, p[2] + z];
+      face([s(L, e), s(M, e), s(M, -e), s(L, -e)], [1, 1, 1, 1], 1, C); face([s(M, e), s(R, e), s(R, -e), s(M, -e)], [1, 1, 1, 1], 1, C);
+      if (taped) for (const i of [1, 3]) { const u = e / c.d, len = Math.min(0.5, (0.06 + r(52 + i) * 0.07) / c.t); face([on(i, 0.5 - u, 1 - len), on(i, 0.5 + u, 1 - len * (0.8 + r(56 + i) * 0.35)), on(i, 0.5 + u, 1), on(i, 0.5 - u, 1)], [0.95, 0.95, 1, 1], 0.96, C); }
+    }
   }
   if (lod < 2 && c.tie) { k.col = [0.36, 0.3, 0.19]; const s = 0.0045, H = Math.max(...top.map((v) => v[1])) + 0.004; // hairy string both ways round
     for (const [ax, bx, az, bz] of [[-w - s, w + s, -s, s], [-s, s, -d - s, d + s]]) { const across = bx - ax > bz - az, P = (a: number, y: number, b: number) => W(a + (y / c.t) * lean[0], y, b + (y / c.t) * lean[1]); const E = across ? [[ax, 0], [bx, 0]] : [[0, az], [0, bz]];
       for (const [a, b] of E) k.bar('roofkit', P(a, 0.01, b), P(a, H, b), 0.008); k.bar('roofkit', P(E[0][0], H, E[0][1]), P(E[1][0], H, E[1][1]), 0.008); } k.col = null; }
-  if (lod < 2 && (c.print ?? 0) && q < 0.35) { const ink = INK[Math.floor(r(60) * 4)]; // on the two long sides, a hair off the board
-    for (const s of [1, -1]) { const at = (u0: number, u1: number, v0: number, v1: number) => { const e = d * (1 + 0.006 + q * 0.05) + 0.002, P = (u: number, v: number): V3 => [u * w * s + (v * lean[0]), v * c.t * 0.94, s * e + v * lean[1]]; face([P(u0, v0), P(u1, v0), P(u1, v1), P(u0, v1)], [1, 1, 1, 1], 1, ink); };
-      if (c.print === 1) { at(-0.55, 0.35, 0.52, 0.64); at(-0.55, 0.1, 0.36, 0.42); at(-0.55, -0.12, 0.26, 0.31); } // a stenciled name and two lines, as bars
-      else if (c.print === 2) at(-0.99, 0.99, 0.34, 0.62); // a produce box's color band
-      else { for (const u of [0.45, 0.7]) { at(u - 0.025, u + 0.025, 0.35, 0.62); const e = d * (1 + 0.006 + q * 0.05) + 0.002, P = (a: number, v: number): V3 => [a * w * s + v * lean[0], v * c.t * 0.94, s * e + v * lean[1]]; face([P(u - 0.085, 0.6), P(u + 0.085, 0.6), P(u, 0.76)], [1, 1, 1], 1, ink); } at(-0.8, 0.1, 0.44, 0.58); } } } // two arrows up, a bar
+  if (lod < 2 && (c.print ?? 0) && q < 0.6) {
+    const ink = INK[Math.floor(r(60) * 4)], pale = ink.map((v, i) => v * 0.45 + col[i] * 0.55) as V3, wide = (i: number) => (i % 2 ? c.d : c.w);
+    const patch = (i: number, u0: number, u1: number, v0: number, v1: number, C = ink) => face([on(i, u0, v0), on(i, u1, v0), on(i, u1, v1), on(i, u0, v1)], [1, 1, 1, 1], 1, C);
+    // a line of stencil, h meters high unless the side is too narrow; from the middle step on a pale bar of the same length
+    const say = (i: number, t: string, v: number, h: number, C = ink, off = 0.004, room = 0.84) => { const Wd = wide(i), hh = Math.min(h, (Wd * room) / (t.length * 0.86)), a = hh * 0.86, x0 = (Wd - t.length * a) / 2 + hh * 0.1; if (lod === 1) return patch(i, x0 / Wd, 1 - x0 / Wd, v, v + hh / c.t, C === ink ? pale : C);
+      [...t].forEach((ch, n) => (ABC[ch] ?? '').split(' ').filter(Boolean).forEach((g) => { const [ax, ay, bx, by] = [...g].map(Number), X = (q0: number) => x0 + n * a + (q0 / 4) * hh * 0.62, Y = (q0: number) => (q0 / 6) * hh, dx = X(bx) - X(ax), dy = Y(by) - Y(ay), l = Math.hypot(dx, dy) || 1, w2 = hh * 0.095, px = (-dy / l) * w2, py = (dx / l) * w2, ex = (dx / l) * w2 * 0.6, ey = (dy / l) * w2 * 0.6, P = (x: number, y: number) => on(i, x / Wd, v + y / c.t, off);
+        face([P(X(ax) - ex - px, Y(ay) - ey - py), P(X(bx) + ex - px, Y(by) + ey - py), P(X(bx) + ex + px, Y(by) + ey + py), P(X(ax) - ex + px, Y(ay) - ey + py)], [1, 1, 1, 1], 1, C); })); };
+    const main = SAYS[Math.floor(r(61) * SAYS.length)], sub = SUBS[Math.floor(r(62) * SUBS.length)];
+    for (const i of [0, 2]) {
+      if (c.print === 1) { say(i, main, 0.52, 0.062); if (!i) say(i, sub, 0.27, 0.036); }
+      else if (c.print === 2) { patch(i, 0.01, 0.5, 0.3, 0.64); patch(i, 0.5, 0.99, 0.3, 0.64); say(i, CROPS[Math.floor(r(61) * 4)], 0.36, 0.055, [0.62, 0.58, 0.48], 0.007); }
+      else { say(i, 'THIS SIDE UP', 0.24, 0.045); for (const u of [0.24, 0.76]) { const a = 0.035 / wide(i); patch(i, u - a * 0.35, u + a * 0.35, 0.44, 0.64); face([on(i, u - a, 0.63), on(i, u + a, 0.63), on(i, u, 0.82)], [1, 1, 1], 1, ink); } say(i, main, 0.54, 0.05, ink, 0.004, 0.4); }
+    }
+    for (const i of [1, 3]) if (c.print === 2) patch(i, 0.02, 0.98, 0.3, 0.64); else if (i === 1) say(i, sub, 0.3, 0.034);
+  }
   k.col = null;
 }
 
@@ -50,10 +74,10 @@ export function cardboard(k: Kit, lod: 0 | 1 | 2, seed = 0) {
 /** put out at the curb: three or four ways a morning's cartons end up there */
 export function cartons(k: Kit, lod: 0 | 1 | 2, seed = 0) {
   const g0 = k.grime; k.grime = 1; const S = seed * 7, B = (o: Partial<Carton> & { x: number }, i: number) => carton(k, { y: 0, z: (rnd(S, i) - 0.5) * 0.14, w: 0.46 + rnd(S, i + 5) * 0.12, d: 0.34 + rnd(S, i + 9) * 0.08, t: 0.28 + rnd(S, i + 13) * 0.14, turn: (rnd(S, i + 17) - 0.5) * 0.7, seed: S + i, ...o }, lod);
-  if (seed % 4 === 0) { B({ x: -0.3, open: true, wet: 0.7, crush: 0.25, board: 1 }, 1); B({ x: 0.28, crush: 0.75, wet: 1, board: 0 }, 2); }
-  else if (seed % 4 === 1) { B({ x: -0.32, tie: true, print: 1, board: 0, crush: 0.08 }, 1); B({ x: 0.27, open: true, print: 3, wet: 0.3, crush: 0.12, board: 4 }, 2); B({ x: -0.28, y: 0.36, w: 0.36, t: 0.2, crush: 0.3, board: 2, turn: 0.5 }, 3); }
+  if (seed % 4 === 0) { B({ x: -0.3, open: true, wet: 0.7, crush: 0.25, board: 1, print: 1 }, 1); B({ x: 0.28, crush: 0.55, wet: 1, board: 0, print: 3 }, 2); }
+  else if (seed % 4 === 1) { B({ x: -0.32, tie: true, print: 1, board: 0, crush: 0.08 }, 1); B({ x: 0.27, open: true, print: 3, wet: 0.3, crush: 0.12, board: 4 }, 2); B({ x: -0.28, y: 0.36, w: 0.36, t: 0.2, crush: 0.3, board: 2, turn: 0.5, print: 1 }, 3); }
   else if (seed % 4 === 2) { B({ x: -0.28, print: 2, board: 3, open: true, crush: 0.15, t: 0.24 }, 1); B({ x: 0.3, print: 2, board: 3, t: 0.24, crush: 0.45, wet: 0.8 }, 2); }
-  else { B({ x: 0, w: 0.74, d: 0.44, t: 0.42, crush: 0.5, open: true, wet: 1, board: 1 }, 1); }
+  else { B({ x: 0, w: 0.74, d: 0.44, t: 0.42, crush: 0.5, open: true, wet: 1, board: 1, print: 3 }, 1); }
   // flat ones tied in a sheaf, leaning on the rest
   if (seed % 2) { const n = lod === 0 ? 6 : lod === 1 ? 4 : 1, th = 0.075 / n; for (let i = 0; i < n; i++) carton(k, { x: 0.05 + i * 0.012, y: 0, z: -0.24 + i * (th + 0.004), w: 0.7 - i * 0.03, d: th, t: 0.62 - rnd(S, i + 70) * 0.09, turn: 0.03 * (i % 2), seed: S + 80 + i, board: (seed + i) % 5, wet: 0.8 }, lod === 0 ? 1 : 2); }
   k.grime = g0; k.col = null;
