@@ -125,7 +125,7 @@ export interface ShopShell {
  * Storefront: room shell, facade wall with the street door (recessed alcove or flush), display
  * windows with a raised display bed, transom; a back room behind a partition if deep enough.
  */
-export function shopShell(c: GenCtx, kind: InteriorKind, o: { back?: number | false; noWindows?: boolean; wall?: Mat; floor?: Mat; ceil?: Mat } = {}): ShopShell {
+export function shopShell(c: GenCtx, kind: InteriorKind, o: { back?: number | false; noWindows?: boolean; wall?: Mat; floor?: Mat; ceil?: Mat; /** a bar on High: bare brick is smoked brown or painted over */ smoky?: boolean } = {}): ShopShell {
   const { k, unit: u, r } = c, H = c.H;
   const W = u.w, D = u.d;
   const x0 = PARTY, x1 = W - PARTY, z0 = WALL_T, z1 = D - PARTY;
@@ -134,6 +134,7 @@ export function shopShell(c: GenCtx, kind: InteriorKind, o: { back?: number | fa
   // adapts to the room, so contrast has to come from albedo: walls a good shade darker, floors a little, as decades of smoke
   // and mopping leave them (the lamps then pool and the corners fall away)
   let ceilS = ceil;
+  if (o.smoky && wall.pat === M.brick.pat && (wall.p ?? 0) < 0.5) wall = c.unit.seed % 3 === 0 ? tint(M.brickPainted, '#6a523c', { wear: 0.8 }) : tint(M.brick, '#62402f', { wear: 0.7 });
   if (fullShop(c.unit) && kind === 'pawn') wall = tint(M.plasterGreen, '#b0ab88', { wear: 0.9 });   // the old block pattern read as a game texture
   if (fullShop(c.unit) && kind === 'beauty') wall = tint(M.plasterCream, '#dcc3a4', { wear: 0.75 });
   if (fullShop(c.unit) && kind === 'bodega') wall = tint(M.plasterCream, '#cfc09a', { wear: 0.9 });   // painted plaster, decades of grime (the room's reference finish)
