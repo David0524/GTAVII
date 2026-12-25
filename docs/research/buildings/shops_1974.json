@@ -1,0 +1,1849 @@
+{
+ "note": "West of Broadway, W 20th to W 48th. \"proven\": a source covers summer 1974. \"sign1980s\": read from later photographs, so the kind of trade is a hint only. shopKind = the nearest kind in src/interiors/catalog.ts, null if none fits. Real names are for checking, never for the game.",
+ "proven": [
+  {
+   "block": "737",
+   "gameId": 2567,
+   "address": "529 Ninth Avenue",
+   "kind": "Greek grocery with butcher counter",
+   "shopKind": "deli",
+   "years": "late 1940s to 1998",
+   "sure": "firm",
+   "sign": null,
+   "source": "National Register form, Paddy's Market Historic District (New York State)",
+   "link": null,
+   "realNameForCheckingOnly": "International Groceries",
+   "note": null
+  },
+  {
+   "block": "761",
+   "gameId": 3804,
+   "address": "500 Ninth Avenue",
+   "kind": "Italian pork butcher and sausage shop",
+   "shopKind": "deli",
+   "years": "1932 to today",
+   "sure": "firm",
+   "sign": null,
+   "source": "National Register form, Paddy's Market Historic District (New York State)",
+   "link": null,
+   "realNameForCheckingOnly": "Esposito's Meat Market",
+   "note": null
+  },
+  {
+   "block": "761",
+   "gameId": 4017,
+   "address": "488 Ninth Avenue",
+   "kind": "Italian grocery, cheese and salami, hero sandwiches",
+   "shopKind": "deli",
+   "years": "1893 to 2011",
+   "sure": "firm",
+   "sign": "Stacked flashing red neon letters MANGANARO, porcelain enamel faces and stainless channel letters; seems to match a 1955 permit (New York Neon, https://nyneon.blogspot.com/2012/03/manganaro-foods-restaurant.html)",
+   "source": "National Register form, Paddy's Market Historic District (New York State)",
+   "link": null,
+   "realNameForCheckingOnly": "Manganaro Grosseria Italiana",
+   "note": null
+  },
+  {
+   "block": "761",
+   "gameId": 2889,
+   "address": "486 Ninth Avenue",
+   "kind": "coffee and tea merchant",
+   "shopKind": "coffee_shop",
+   "years": "there in 1971 and in a list of about 1976",
+   "sure": "likely",
+   "sign": null,
+   "source": "National Register form, Paddy's Market Historic District (New York State)",
+   "link": null,
+   "realNameForCheckingOnly": "Empire Coffee and Tea Company",
+   "note": "The form says the shop moved in 2001 to 568 Ninth; a 1980s photo shows a coffee and tea sign of the same name at 592 Ninth. Not cleared up."
+  },
+  {
+   "block": "761",
+   "gameId": 863,
+   "address": "484 Ninth Avenue",
+   "kind": "Italian fresh cheese shop (latticini)",
+   "shopKind": "deli",
+   "years": "1940 to 1990 (seen 1977)",
+   "sure": "firm",
+   "sign": null,
+   "source": "National Register form, Paddy's Market Historic District (New York State)",
+   "link": null,
+   "realNameForCheckingOnly": "L. Di Stasi Latticini",
+   "note": null
+  },
+  {
+   "block": "760",
+   "gameId": 136,
+   "address": "476 Ninth Avenue",
+   "kind": "Italian wholesale and retail bakery",
+   "shopKind": "coffee_shop",
+   "years": "leased from 1937; listed as long-standing 1976",
+   "sure": "likely",
+   "sign": null,
+   "source": "National Register form, Paddy's Market Historic District (New York State)",
+   "link": null,
+   "realNameForCheckingOnly": "S. Romaniello & Co.",
+   "note": null
+  },
+  {
+   "block": "762",
+   "gameId": 2013,
+   "address": "522 Ninth Avenue",
+   "kind": "bakery",
+   "shopKind": "coffee_shop",
+   "years": "1961 to 1988",
+   "sure": "firm",
+   "sign": null,
+   "source": "National Register form, Paddy's Market Historic District (New York State)",
+   "link": null,
+   "realNameForCheckingOnly": "Giovanna's Bakery",
+   "note": null
+  },
+  {
+   "block": "737",
+   "gameId": 879,
+   "address": "523 Ninth Avenue",
+   "kind": "fruit and vegetable market",
+   "shopKind": "deli",
+   "years": "late 1950s to late 1980s",
+   "sure": "firm",
+   "sign": null,
+   "source": "National Register form, Paddy's Market Historic District (New York State)",
+   "link": null,
+   "realNameForCheckingOnly": "Vinnie's Fruit Market",
+   "note": null
+  },
+  {
+   "block": "737",
+   "gameId": 1751,
+   "address": "527 Ninth Avenue",
+   "kind": "fish market",
+   "shopKind": "deli",
+   "years": "1936 to late 1990s",
+   "sure": "firm",
+   "sign": null,
+   "source": "National Register form, Paddy's Market Historic District (New York State)",
+   "link": null,
+   "realNameForCheckingOnly": "Central Fish Market",
+   "note": null
+  },
+  {
+   "block": "737",
+   "gameId": 1091,
+   "address": "531 Ninth Avenue",
+   "kind": "fruit store",
+   "shopKind": "deli",
+   "years": "1940 to late 1980s",
+   "sure": "firm",
+   "sign": null,
+   "source": "National Register form, Paddy's Market Historic District (New York State)",
+   "link": null,
+   "realNameForCheckingOnly": "Pop Harts Fruits",
+   "note": null
+  },
+  {
+   "block": "737",
+   "gameId": 763,
+   "address": "533 Ninth Avenue",
+   "kind": "butcher shop (Filipino trade)",
+   "shopKind": "deli",
+   "years": "1946 to late 1980s",
+   "sure": "firm",
+   "sign": null,
+   "source": "National Register form, Paddy's Market Historic District (New York State)",
+   "link": null,
+   "realNameForCheckingOnly": "F & L Meat Market",
+   "note": null
+  },
+  {
+   "block": "1050",
+   "gameId": 1122,
+   "address": "541 Ninth Avenue",
+   "kind": "fish market",
+   "shopKind": "deli",
+   "years": "1940 to today",
+   "sure": "firm",
+   "sign": null,
+   "source": "National Register form, Paddy's Market Historic District (New York State)",
+   "link": null,
+   "realNameForCheckingOnly": "Sanitary Fish Market, later SeaBreeze",
+   "note": null
+  },
+  {
+   "block": "1050",
+   "gameId": 1122,
+   "address": "543 Ninth Avenue",
+   "kind": "butcher shop",
+   "shopKind": "deli",
+   "years": "1940 to 1978",
+   "sure": "firm",
+   "sign": null,
+   "source": "National Register form, Paddy's Market Historic District (New York State)",
+   "link": null,
+   "realNameForCheckingOnly": "Sam's Ninth Avenue Meat Market",
+   "note": null
+  },
+  {
+   "block": "1050",
+   "gameId": 1122,
+   "address": "541-547 Ninth Avenue (sidewalk)",
+   "kind": "outdoor fruit and vegetable stand",
+   "shopKind": "deli",
+   "years": "1938 to 1995",
+   "sure": "firm",
+   "sign": null,
+   "source": "National Register form, Paddy's Market Historic District (New York State)",
+   "link": null,
+   "realNameForCheckingOnly": "The Friendly Farmer",
+   "note": null
+  },
+  {
+   "block": "1050",
+   "gameId": 1122,
+   "address": "545 Ninth Avenue",
+   "kind": "Italian bakery",
+   "shopKind": "coffee_shop",
+   "years": "1950 to 2003",
+   "sure": "firm",
+   "sign": null,
+   "source": "National Register form, Paddy's Market Historic District (New York State)",
+   "link": null,
+   "realNameForCheckingOnly": "Casa-Italian Bakery",
+   "note": null
+  },
+  {
+   "block": "1050",
+   "gameId": 1122,
+   "address": "547 Ninth Avenue",
+   "kind": "plain fruit market",
+   "shopKind": "deli",
+   "years": "1950s to 1987",
+   "sure": "firm",
+   "sign": null,
+   "source": "National Register form, Paddy's Market Historic District (New York State)",
+   "link": null,
+   "realNameForCheckingOnly": "(not named)",
+   "note": null
+  },
+  {
+   "block": "737",
+   "gameId": 792,
+   "address": "409 West 39th Street",
+   "kind": "northern Italian restaurant",
+   "shopKind": "diner",
+   "years": "1959 to 1993",
+   "sure": "firm",
+   "sign": null,
+   "source": "National Register form, Paddy's Market Historic District (New York State)",
+   "link": null,
+   "realNameForCheckingOnly": "Giordano",
+   "note": null
+  },
+  {
+   "block": "1054",
+   "gameId": 400,
+   "address": "629 Ninth Avenue",
+   "kind": "Greek pastry bakery",
+   "shopKind": "coffee_shop",
+   "years": "1959 guide gives the address; still there 2020s",
+   "sure": "likely",
+   "sign": null,
+   "source": "Pappas Post, Poseidon Bakery (and Kate Simon 1959 quoted in the Paddy's Market NR form)",
+   "link": "https://www.pappaspost.com/poseidon-bakery-97-years-four-generations-one-filo-recipe/",
+   "realNameForCheckingOnly": "Poseidon Bakery",
+   "note": null
+  },
+  {
+   "block": null,
+   "gameId": null,
+   "address": "Ninth Avenue, between West 44th and West 45th",
+   "kind": "neighborhood bar and grill",
+   "shopKind": "bar",
+   "years": "since the 1930s",
+   "sure": "firm",
+   "sign": null,
+   "source": "Forgotten New York, 44th Street part 1 (street number 627 from listings not opened)",
+   "link": "https://forgotten-ny.com/2021/04/44th-street-part-1-hells-kitchen-theater-district/",
+   "realNameForCheckingOnly": "Rudy's",
+   "note": "House number not proven"
+  },
+  {
+   "block": null,
+   "gameId": null,
+   "address": "Broadway, west side at West 34th Street (Herald Square)",
+   "kind": "discount department store",
+   "shopKind": null,
+   "years": "1967 to end of 1980; photo Christmas 1974",
+   "sure": "firm",
+   "sign": "1974 photo: white script neon 'E.J. Korvette' high on a windowless ribbed front; blue vertical 'KORVETTE' blade near the door; lit show windows at street level",
+   "source": "Pleasant Family Shopping, Christmas in Herald Square, 1974",
+   "link": "https://pleasantfamilyshopping.blogspot.com/2012/12/christmas-in-herald-square-1974.html",
+   "realNameForCheckingOnly": "E.J. Korvette",
+   "note": null
+  },
+  {
+   "block": "810",
+   "gameId": 680,
+   "address": "461 Seventh Avenue (at West 35th Street)",
+   "kind": "cigar store with egg cream and soda luncheonette",
+   "shopKind": "newsstand",
+   "years": "by 1946 to at least 1977 (owners to mid 1980s)",
+   "sure": "firm",
+   "sign": "Billed as the 'World's Largest Humidor' (a reader's comment and the post; no sign described)",
+   "source": "Daytonian in Manhattan, The Little Holdout at No. 461 7th Avenue",
+   "link": "https://daytoninmanhattan.blogspot.com/2015/04/the-little-holdout-at-no-461-7th-avenue.html",
+   "realNameForCheckingOnly": "J & S Cigar Store",
+   "note": null
+  },
+  {
+   "block": "813",
+   "gameId": 2264,
+   "address": "515 Seventh Avenue (at West 38th Street)",
+   "kind": "large cafeteria (450 seats)",
+   "shopKind": "diner",
+   "years": "1971 and 1980 newspaper reports; closed 1985",
+   "sure": "firm",
+   "sign": null,
+   "source": "Dubrow's blog, reprinting New York Times, October 26, 1971",
+   "link": "https://dubrows.blogspot.com/2007/02/dubrows-is-no-ordinary-cafeteria.html",
+   "realNameForCheckingOnly": "Dubrow's",
+   "note": null
+  },
+  {
+   "block": "788",
+   "gameId": 1459,
+   "address": "209 West 38th Street",
+   "kind": "kosher restaurant and delicatessen",
+   "shopKind": "deli",
+   "years": "1917 to 1996",
+   "sure": "firm",
+   "sign": "Sign installed 1962: backlit plexiglass faces with fluorescent tubes, a square clock on top and stylized seagull logo",
+   "source": "New York Neon, Seagulls on 38th Street",
+   "link": "https://nyneon.blogspot.com/2015/01/seagulls-on-38th-street.html",
+   "realNameForCheckingOnly": "Lou G. Siegel's",
+   "note": null
+  },
+  {
+   "block": "784",
+   "gameId": "4128, part",
+   "address": "486 Eighth Avenue (between 34th and 35th)",
+   "kind": "pawnshop (loans)",
+   "shopKind": "pawn",
+   "years": "facade installed 1959; open 2013",
+   "sure": "firm",
+   "sign": "Three-story plain porcelain enamel front, big white letters S. & G. GROSS CO. INC. over the storefront, neon 'loans' blade sign by Grauer Sign Co.",
+   "source": "New York Neon, S. & G. Gross Co. Inc.",
+   "link": "https://nyneon.blogspot.com/2013/02/s-g-gross-co-inc.html",
+   "realNameForCheckingOnly": "S. & G. Gross",
+   "note": null
+  },
+  {
+   "block": "1035",
+   "gameId": "4417, 4418",
+   "address": "701 Eighth Avenue (northwest corner of West 44th)",
+   "kind": "bar and restaurant",
+   "shopKind": "bar",
+   "years": "1954 to 2024",
+   "sure": "firm",
+   "sign": "Red and green neon wraparound storefront sign around the corner, installed 1954 (colors per Forgotten New York 44th Street)",
+   "source": "New York Neon, Lights Out 2024",
+   "link": "https://nyneon.blogspot.com/2024/12/lights-out-2024-signs-we-lost-this-year.html",
+   "realNameForCheckingOnly": "Smith's",
+   "note": null
+  },
+  {
+   "block": null,
+   "gameId": null,
+   "address": "Northeast corner of Eighth Avenue and West 46th Street",
+   "kind": "theater people's and stagehands' bar and grill",
+   "shopKind": "bar",
+   "years": "62 years, to January 2006",
+   "sure": "firm",
+   "sign": null,
+   "source": "Lost City, McHale's: Five Years Gone",
+   "link": "https://lostnewyorkcity.blogspot.com/2011/01/mchales-five-years-gone.html",
+   "realNameForCheckingOnly": "McHale's",
+   "note": null
+  },
+  {
+   "block": null,
+   "gameId": null,
+   "address": "Eighth Avenue at West 41st Street (northeast corner)",
+   "kind": "rough corner bar",
+   "shopKind": "bar",
+   "years": "to 1982; bartender from 1972",
+   "sure": "firm",
+   "sign": null,
+   "source": "Untapped Cities, The Forgotten History of NYC's Iconic Terminal Bar (corner from New York Neon https://nyneon.blogspot.com/2012/05/terminal-bar.html)",
+   "link": "https://untappedcities.com/2017/10/03/the-forgotten-history-of-nycs-iconic-terminal-bar/",
+   "realNameForCheckingOnly": "Terminal Bar",
+   "note": null
+  },
+  {
+   "block": "1015",
+   "gameId": 2932,
+   "address": "234 West 44th Street",
+   "kind": "theater restaurant with caricatures on the walls",
+   "shopKind": "diner",
+   "years": "since 1927",
+   "sure": "firm",
+   "sign": null,
+   "source": "Forgotten New York, 44th Street part 1",
+   "link": "https://forgotten-ny.com/2021/04/44th-street-part-1-hells-kitchen-theater-district/",
+   "realNameForCheckingOnly": "Sardi's",
+   "note": null
+  },
+  {
+   "block": "1036",
+   "gameId": 2555,
+   "address": "326 West 46th Street",
+   "kind": "theater district restaurant and bar",
+   "shopKind": "diner",
+   "years": "since 1965",
+   "sure": "firm",
+   "sign": null,
+   "source": "Sideways NYC, Joe Allen",
+   "link": "https://sideways.nyc/2014/06/joe-allen",
+   "realNameForCheckingOnly": "Joe Allen",
+   "note": null
+  },
+  {
+   "block": null,
+   "gameId": null,
+   "address": "West 46th Street, between Eighth and Ninth",
+   "kind": "old Italian restaurant",
+   "shopKind": "diner",
+   "years": "since 1906; at this house since 1925",
+   "sure": "firm",
+   "sign": "Opal glass electric sign dating to 1931 (New York Neon https://nyneon.blogspot.com/2015/01/seagulls-on-38th-street.html)",
+   "source": "Untapped Cities, Restaurant Row",
+   "link": "https://untappedcities.com/2013/08/07/history-of-streets-guardian-angels-kiosks-revive-restaurant-row-nyc/",
+   "realNameForCheckingOnly": "Barbetta",
+   "note": "House number not proven"
+  },
+  {
+   "block": null,
+   "gameId": null,
+   "address": "218 block West 23rd Street (two doors from Chelsea Hotel entrance; house number not in opened source)",
+   "kind": "fishing tackle and cutlery shop",
+   "shopKind": null,
+   "years": "there from at least 1973 to 2006",
+   "sure": "firm",
+   "sign": "24-foot neon sign",
+   "source": "Salt Water Sportsman",
+   "link": "https://www.saltwatersportsman.com/?p=57770",
+   "realNameForCheckingOnly": "Capitol Fishing Tackle",
+   "note": null
+  },
+  {
+   "block": null,
+   "gameId": null,
+   "address": "328-332 West 23rd Street",
+   "kind": "Catholic guest house and convent",
+   "shopKind": null,
+   "years": "from 1921; sisters at No. 328 through most of 20th century",
+   "sure": "firm",
+   "sign": "Leo House sign hanging on the front of No. 330 (photo about 1940)",
+   "source": "Daytonian in Manhattan, John Ward house",
+   "link": "https://daytoninmanhattan.blogspot.com/2021/02/the-john-ward-house-328-west-23rd-street.html",
+   "realNameForCheckingOnly": "Leo House",
+   "note": null
+  },
+  {
+   "block": "829",
+   "gameId": 1317,
+   "address": "28 West 28th Street (between Broadway and Sixth)",
+   "kind": "bathhouse (gay)",
+   "shopKind": null,
+   "years": "1888-1986; fire 1977",
+   "sure": "firm",
+   "sign": null,
+   "source": "Daytonian in Manhattan",
+   "link": "https://daytoninmanhattan.blogspot.com/2020/06/the-long-history-of-everards-baths-26.html",
+   "realNameForCheckingOnly": "Everard Baths",
+   "note": null
+  },
+  {
+   "block": null,
+   "gameId": null,
+   "address": "50 West 27th Street (just east of Sixth)",
+   "kind": "leather-working machinery dealer",
+   "shopKind": null,
+   "years": "1962-2002 (still open 2008)",
+   "sure": "firm",
+   "sign": "painted signs in second-floor windows/walls; sign on door",
+   "source": "14to42.net, 27th Street; Forgotten NY",
+   "link": "https://14to42.net/27street.html",
+   "realNameForCheckingOnly": "Master Cutting Table",
+   "note": null
+  },
+  {
+   "block": null,
+   "gameId": null,
+   "address": "816 Sixth Avenue",
+   "kind": "florist (flower market)",
+   "shopKind": "florist",
+   "years": "since 1936",
+   "sure": "firm",
+   "sign": null,
+   "source": "Commercial Observer 2018",
+   "link": "https://commercialobserver.com/2018/02/retail-details-happy-valentines-day-heres-the-story-of-the-flower-district",
+   "realNameForCheckingOnly": "Bill's Flower Market",
+   "note": null
+  },
+  {
+   "block": null,
+   "gameId": null,
+   "address": "838 Sixth Avenue (West 29th-30th)",
+   "kind": "pleating and stitching shop (dress trade)",
+   "shopKind": "garment_showroom",
+   "years": "1929 to early 1980s",
+   "sure": "firm",
+   "sign": "painted wall sign: Lastex Yarn / Yarn and Shirring / Novelty Pleating / Stitching Tucking / Hand Drawn Work",
+   "source": "14to42.net, 29th Street",
+   "link": "https://14to42.net/29street6.html",
+   "realNameForCheckingOnly": "Bratman Bros.",
+   "note": null
+  },
+  {
+   "block": "805",
+   "gameId": 2483,
+   "address": "143 West 29th Street",
+   "kind": "wholesale furriers' supplies",
+   "shopKind": "fur_showroom",
+   "years": "1929-1986",
+   "sure": "firm",
+   "sign": "painted vertical wall sign reading BAUER'S with a downward arrow",
+   "source": "14to42.net, 29th Street",
+   "link": "https://14to42.net/29street7.67.html",
+   "realNameForCheckingOnly": "Samuel Bauer & Sons",
+   "note": null
+  },
+  {
+   "block": "809",
+   "gameId": 1320,
+   "address": "137 West 33rd Street",
+   "kind": "Irish bar with food",
+   "shopKind": "bar",
+   "years": "established 1969, still open in 2013",
+   "sure": "firm",
+   "sign": "outside sign \"Good food, good drink, low low prices\" (date of sign unknown)",
+   "source": "Midtown Lunch",
+   "link": "https://midtownlunch.com/?p=22298",
+   "realNameForCheckingOnly": "Blarney Rock",
+   "note": null
+  },
+  {
+   "block": null,
+   "gameId": null,
+   "address": "Eighth Avenue, SE corner of West 31st",
+   "kind": "bar and grill",
+   "shopKind": "bar",
+   "years": "1952-1998",
+   "sure": "firm",
+   "sign": "stainless-steel raceway neon signs with round-topped letters; \"Cafe\" lettering shaped like a ship's prow (photos 1998)",
+   "source": "New York Neon blog",
+   "link": "https://nyneon.blogspot.com/2014/01/penn-bar-grill.html",
+   "realNameForCheckingOnly": "Penn Bar & Grill",
+   "note": null
+  },
+  {
+   "block": null,
+   "gameId": null,
+   "address": "Eighth Avenue between West 31st and 32nd (two doors from the SE corner of 31st)",
+   "kind": "Irish bar with steam table",
+   "shopKind": "bar",
+   "years": "reader recalls early 1970s and 1977-2004; still open 2017",
+   "sure": "likely",
+   "sign": "neon sign (survives 2014; age not stated)",
+   "source": "Forgotten NY and its reader comments; New York Neon",
+   "link": "https://forgotten-ny.com/?p=79945",
+   "realNameForCheckingOnly": "Blarney Stone",
+   "note": null
+  },
+  {
+   "block": "780",
+   "gameId": 3031,
+   "address": "402 Eighth Avenue (NE corner West 30th)",
+   "kind": "bar and restaurant",
+   "shopKind": "bar",
+   "years": "eating and drinking place from 1964 renovation; Molly Wee from 1980",
+   "sure": "likely",
+   "sign": null,
+   "source": "Daytonian in Manhattan",
+   "link": "https://daytoninmanhattan.blogspot.com/2026/01/the-1903-hotel-darlington-402-eighth.html",
+   "realNameForCheckingOnly": "(name in 1974 not given)",
+   "note": null
+  },
+  {
+   "block": "753",
+   "gameId": 579,
+   "address": "332 Ninth Avenue (at West 29th)",
+   "kind": "neighborhood bar",
+   "shopKind": "bar",
+   "years": "68-year run, closed about 2024",
+   "sure": "firm",
+   "sign": null,
+   "source": "What Now",
+   "link": "https://whatnow.com/?p=185640",
+   "realNameForCheckingOnly": "Billymark's West",
+   "note": null
+  },
+  {
+   "block": null,
+   "gameId": null,
+   "address": "110-114 West 32nd Street (also 113 West 31st)",
+   "kind": "large camera store",
+   "shopKind": null,
+   "years": "1916-1994",
+   "sure": "firm",
+   "sign": "sign reading Willoughby's (photo 1986, probably 1960s sign)",
+   "source": "14to42.net, 32nd Street",
+   "link": "https://14to42.net/32street5.11.html",
+   "realNameForCheckingOnly": "Willoughby's (Willoughby-Peerless)",
+   "note": null
+  },
+  {
+   "block": "808",
+   "gameId": 4138,
+   "address": "401 Seventh Avenue (West 32nd-33rd)",
+   "kind": "large convention hotel",
+   "shopKind": "hotel_lobby",
+   "years": "1958-1979 under this name",
+   "sure": "firm",
+   "sign": null,
+   "source": "Environmental report for 15 Penn Plaza; see 808.md",
+   "link": "https://esd.ny.gov/sites/default/files/PSACLUIP-FEIS-08-Historic.pdf#page=21",
+   "realNameForCheckingOnly": "Statler Hilton (Hotel Pennsylvania)",
+   "note": null
+  },
+  {
+   "block": null,
+   "gameId": null,
+   "address": "Eighth to Ninth Avenue, West 31st-33rd",
+   "kind": "general post office",
+   "shopKind": null,
+   "years": "built 1910-13, in use in 1974",
+   "sure": "firm",
+   "sign": null,
+   "source": "Environmental report, Penn Station area; see 755.md",
+   "link": "https://esd.ny.gov/sites/default/files/PSACLUIP-FEIS-08-Historic.pdf",
+   "realNameForCheckingOnly": "U.S. General Post Office",
+   "note": null
+  },
+  {
+   "block": null,
+   "gameId": null,
+   "address": "931-933 Broadway (West 21st-22nd)",
+   "kind": "novelty, toy and costume shop",
+   "shopKind": null,
+   "years": "1934-2002",
+   "sure": "firm",
+   "sign": "window and painted sign with a clown head (photos 1988, 2002)",
+   "source": "14to42.net, 21st Street",
+   "link": "https://14to42.net/21street2.html",
+   "realNameForCheckingOnly": "Gordon Novelty Co.",
+   "note": null
+  },
+  {
+   "block": "772",
+   "gameId": 3752,
+   "address": "222 West 23rd Street",
+   "kind": "hotel (long-stay)",
+   "shopKind": "hotel_lobby",
+   "years": "standing as a hotel in 1973 (and since)",
+   "sure": "firm",
+   "sign": null,
+   "source": "Salt Water Sportsman",
+   "link": "https://www.saltwatersportsman.com/?p=57770",
+   "realNameForCheckingOnly": "Hotel Chelsea",
+   "note": null
+  }
+ ],
+ "sign1980s": [
+  {
+   "block": "1012",
+   "gameId": "1310, part",
+   "address": "630-634 Eighth Avenue",
+   "kind": "clothes shops",
+   "shopKind": "clothing",
+   "seen": "1980s"
+  },
+  {
+   "block": "1013",
+   "gameId": 794,
+   "address": "250-252 West 42nd Street",
+   "kind": "bookshop (adult book trade likely, not stated)",
+   "shopKind": "newsstand",
+   "seen": "1978"
+  },
+  {
+   "block": "1014",
+   "gameId": "278, 279, 280",
+   "address": "249 West 42nd Street",
+   "kind": "steak counter",
+   "shopKind": "diner",
+   "seen": "1980s"
+  },
+  {
+   "block": "1014",
+   "gameId": "278, 279, 280",
+   "address": "about 255-257 West 42nd Street",
+   "kind": "Chinese-American restaurant and bar",
+   "shopKind": "diner",
+   "seen": "1975"
+  },
+  {
+   "block": "1014",
+   "gameId": null,
+   "address": "660-666 Eighth Avenue with the corner of West 42nd Street",
+   "kind": "hamburger restaurant, lunch counter, camera shop, barber, drugstore",
+   "shopKind": "diner",
+   "seen": "1978"
+  },
+  {
+   "block": "1014",
+   "gameId": 1970,
+   "address": "about 210-212 West 43rd Street",
+   "kind": "delicatessen",
+   "shopKind": "deli",
+   "seen": "1980s"
+  },
+  {
+   "block": "1014",
+   "gameId": null,
+   "address": "about 270 West 43rd Street",
+   "kind": "cocktail lounge",
+   "shopKind": "bar",
+   "seen": "1980s"
+  },
+  {
+   "block": "1014",
+   "gameId": null,
+   "address": "about 274 West 43rd Street",
+   "kind": "bar with food",
+   "shopKind": "bar",
+   "seen": "1980s"
+  },
+  {
+   "block": "1017",
+   "gameId": "3497, 3496",
+   "address": "1537 Broadway, northwest corner of W 45th",
+   "kind": "steak restaurant, picture framer, camera and souvenir shops, gift shop",
+   "shopKind": "diner",
+   "seen": "1980s"
+  },
+  {
+   "block": "1017",
+   "gameId": 3877,
+   "address": "252 West 46th Street",
+   "kind": "restaurant",
+   "shopKind": "diner",
+   "seen": "1980s"
+  },
+  {
+   "block": "1032",
+   "gameId": 3842,
+   "address": "Southwest corner of W 42nd and Eighth, W 41st to W 42nd",
+   "kind": "shoe shop, bar",
+   "shopKind": "bar",
+   "seen": "1980s"
+  },
+  {
+   "block": "1033",
+   "gameId": 1382,
+   "address": "661-667 Eighth Avenue, northwest corner of W 42nd",
+   "kind": "savings bank",
+   "shopKind": null,
+   "seen": "1980s"
+  },
+  {
+   "block": "1033",
+   "gameId": 2038,
+   "address": "325 West 42nd Street",
+   "kind": "restaurant",
+   "shopKind": "diner",
+   "seen": "1980s"
+  },
+  {
+   "block": "1033",
+   "gameId": 2396,
+   "address": "327 West 42nd Street",
+   "kind": "supply company",
+   "shopKind": null,
+   "seen": "1980s"
+  },
+  {
+   "block": "1033",
+   "gameId": 745,
+   "address": "592 Ninth Avenue",
+   "kind": "coffee and tea shop",
+   "shopKind": "coffee_shop",
+   "seen": "1980s"
+  },
+  {
+   "block": "1033",
+   "gameId": 525,
+   "address": "594 Ninth Avenue",
+   "kind": "pizza shop",
+   "shopKind": "coffee_shop",
+   "seen": "1980s"
+  },
+  {
+   "block": "1033",
+   "gameId": 907,
+   "address": "596 Ninth Avenue",
+   "kind": "delicatessen",
+   "shopKind": "deli",
+   "seen": "1980s"
+  },
+  {
+   "block": "1033",
+   "gameId": 1852,
+   "address": "671-677 Eighth Avenue, southwest corner of W 43rd",
+   "kind": "grocery, stationery, fish shop",
+   "shopKind": "deli",
+   "seen": "1980s"
+  },
+  {
+   "block": "1034",
+   "gameId": "2874, 2875",
+   "address": "691 Eighth Avenue",
+   "kind": "adult entertainment",
+   "shopKind": null,
+   "seen": "1980s"
+  },
+  {
+   "block": "1034",
+   "gameId": 2874,
+   "address": "699 Eighth Avenue, southwest corner of W 44th",
+   "kind": "camera shop",
+   "shopKind": null,
+   "seen": "1980s"
+  },
+  {
+   "block": "1034",
+   "gameId": 2428,
+   "address": "614-616 Ninth Avenue",
+   "kind": "furniture store",
+   "shopKind": "fur_showroom",
+   "seen": "1980s"
+  },
+  {
+   "block": "1035",
+   "gameId": "4417, 4418",
+   "address": "701 Eighth Avenue, northwest corner of W 44th",
+   "kind": "corner bar, fish restaurant",
+   "shopKind": "diner",
+   "seen": "1980s"
+  },
+  {
+   "block": "1035",
+   "gameId": 4419,
+   "address": "709-715 Eighth Avenue, southwest corner of W 45th",
+   "kind": "pizza shop, hardware",
+   "shopKind": "coffee_shop",
+   "seen": "1980s"
+  },
+  {
+   "block": "1036",
+   "gameId": 2798,
+   "address": "644 Ninth Avenue",
+   "kind": "pizza shop",
+   "shopKind": "coffee_shop",
+   "seen": "1980s"
+  },
+  {
+   "block": "1036",
+   "gameId": 1187,
+   "address": "646 Ninth Avenue",
+   "kind": "shoe repair",
+   "shopKind": "shoe_repair",
+   "seen": "1980s"
+  },
+  {
+   "block": "1036",
+   "gameId": 2967,
+   "address": "727 Eighth Avenue, corner of W 46th (caption 703-27)",
+   "kind": "delicatessen, discount store, pizza shop",
+   "shopKind": "deli",
+   "seen": "1980s"
+  },
+  {
+   "block": "1053",
+   "gameId": 3144,
+   "address": "619 Ninth Avenue",
+   "kind": "health and beauty aids",
+   "shopKind": "beauty",
+   "seen": "1980s"
+  },
+  {
+   "block": "1055",
+   "gameId": 3093,
+   "address": "659 Ninth Avenue",
+   "kind": "dry cleaner",
+   "shopKind": "laundromat",
+   "seen": "1980s"
+  },
+  {
+   "block": "1055",
+   "gameId": 2613,
+   "address": "646-648 Tenth Avenue",
+   "kind": "auto electric service",
+   "shopKind": "garage",
+   "seen": "1980s"
+  },
+  {
+   "block": "1055",
+   "gameId": 709,
+   "address": "647 Ninth Avenue",
+   "kind": "hardware",
+   "shopKind": "hardware",
+   "seen": "1980s"
+  },
+  {
+   "block": "719",
+   "gameId": 3780,
+   "address": "191 Ninth Avenue",
+   "kind": "paint and hardware",
+   "shopKind": "hardware",
+   "seen": "1980s"
+  },
+  {
+   "block": "722",
+   "gameId": 2405,
+   "address": "235 Ninth Avenue",
+   "kind": "pizza shop",
+   "shopKind": "coffee_shop",
+   "seen": "1980s"
+  },
+  {
+   "block": "722",
+   "gameId": 2115,
+   "address": "252 Tenth Avenue",
+   "kind": "grocery",
+   "shopKind": "deli",
+   "seen": "1980s"
+  },
+  {
+   "block": "731",
+   "gameId": 4095,
+   "address": "419 Ninth Avenue",
+   "kind": "hardware and paint",
+   "shopKind": "hardware",
+   "seen": "1980s"
+  },
+  {
+   "block": "731",
+   "gameId": 1185,
+   "address": "423-431 Ninth Avenue, southwest corner of W 34th",
+   "kind": "restaurant, pizza shop",
+   "shopKind": "diner",
+   "seen": "1980s"
+  },
+  {
+   "block": "732",
+   "gameId": 362,
+   "address": "461-469 West 34th Street, corner of Tenth Avenue",
+   "kind": "gas station",
+   "shopKind": "garage",
+   "seen": "1980s"
+  },
+  {
+   "block": "732",
+   "gameId": 2957,
+   "address": "440 Tenth Avenue",
+   "kind": "hardware",
+   "shopKind": "hardware",
+   "seen": "1980s"
+  },
+  {
+   "block": "734",
+   "gameId": 1731,
+   "address": "466 Tenth Avenue, corner of W 36th: gas station",
+   "kind": "gas station",
+   "shopKind": "garage",
+   "seen": "1980s"
+  },
+  {
+   "block": "736",
+   "gameId": "3442, part",
+   "address": "515 Ninth Avenue",
+   "kind": "butcher",
+   "shopKind": "deli",
+   "seen": "1980s"
+  },
+  {
+   "block": "737",
+   "gameId": 1751,
+   "address": "527 Ninth Avenue",
+   "kind": "fish shop",
+   "shopKind": "deli",
+   "seen": "1980s"
+  },
+  {
+   "block": "737",
+   "gameId": 2567,
+   "address": "529 Ninth Avenue",
+   "kind": "grocery and butcher",
+   "shopKind": "deli",
+   "seen": "1980s"
+  },
+  {
+   "block": "737",
+   "gameId": 3123,
+   "address": "535 Ninth Avenue",
+   "kind": "African grocery",
+   "shopKind": "deli",
+   "seen": "1980s"
+  },
+  {
+   "block": "746",
+   "gameId": 2640,
+   "address": "360 West 23 Street",
+   "kind": "bar",
+   "shopKind": "bar",
+   "seen": "1980s"
+  },
+  {
+   "block": "748",
+   "gameId": 2576,
+   "address": "311 West 24 Street",
+   "kind": "savings bank",
+   "shopKind": null,
+   "seen": "1980s"
+  },
+  {
+   "block": "753",
+   "gameId": 579,
+   "address": "332 Ninth Avenue, corner of W 29th",
+   "kind": "bar",
+   "shopKind": "bar",
+   "seen": "1980s"
+  },
+  {
+   "block": "753",
+   "gameId": 2666,
+   "address": "383-385 Eighth Avenue, corner of W 29th",
+   "kind": "grocery and fruit market",
+   "shopKind": "deli",
+   "seen": "1980s"
+  },
+  {
+   "block": "753",
+   "gameId": 2774,
+   "address": "387 Eighth Avenue",
+   "kind": "restaurant",
+   "shopKind": "diner",
+   "seen": "1980s"
+  },
+  {
+   "block": "754",
+   "gameId": 2650,
+   "address": "403 Eighth Avenue, corner of W 30th",
+   "kind": "small hotel",
+   "shopKind": "hotel_lobby",
+   "seen": "1980s"
+  },
+  {
+   "block": "754",
+   "gameId": 3204,
+   "address": "352-358 Ninth Avenue, corner of W 30th",
+   "kind": "car service, tires and mufflers",
+   "shopKind": "garage",
+   "seen": "1980s"
+  },
+  {
+   "block": "759",
+   "gameId": 2292,
+   "address": "464 Ninth Avenue / 364 West 36th Street",
+   "kind": "dry cleaner",
+   "shopKind": "laundromat",
+   "seen": "1980s"
+  },
+  {
+   "block": "760",
+   "gameId": 161,
+   "address": "472 Ninth Avenue",
+   "kind": "bar",
+   "shopKind": "bar",
+   "seen": "1980s"
+  },
+  {
+   "block": "760",
+   "gameId": 1011,
+   "address": "474 Ninth Avenue",
+   "kind": "wine and liquor store",
+   "shopKind": "liquor",
+   "seen": "1980s"
+  },
+  {
+   "block": "760",
+   "gameId": 1554,
+   "address": "478 Ninth Avenue",
+   "kind": "delicatessen",
+   "shopKind": "deli",
+   "seen": "1980s"
+  },
+  {
+   "block": "760",
+   "gameId": 2656,
+   "address": "521 Eighth Avenue, corner of W 36th",
+   "kind": "cigar stand, delicatessen",
+   "shopKind": "newsstand",
+   "seen": "1980s"
+  },
+  {
+   "block": "761",
+   "gameId": 1443,
+   "address": "557 Eighth Avenue / 300 West 38th Street",
+   "kind": "pizza restaurant, coffee shop",
+   "shopKind": "diner",
+   "seen": "1980s"
+  },
+  {
+   "block": "761",
+   "gameId": null,
+   "address": "310-328 West 38th Street",
+   "kind": "garage with gasoline",
+   "shopKind": "garage",
+   "seen": "1980s"
+  },
+  {
+   "block": "762",
+   "gameId": 268,
+   "address": "502-504 Ninth Avenue / 355-359 West 38th Street",
+   "kind": "plant nursery",
+   "shopKind": "florist",
+   "seen": "1980s"
+  },
+  {
+   "block": "762",
+   "gameId": 2114,
+   "address": "518 Ninth Avenue",
+   "kind": "hardware and housewares discount",
+   "shopKind": "hardware",
+   "seen": "1980s"
+  },
+  {
+   "block": "762",
+   "gameId": 390,
+   "address": "333 West 38th Street",
+   "kind": "business school",
+   "shopKind": null,
+   "seen": "1980s"
+  },
+  {
+   "block": "762",
+   "gameId": 534,
+   "address": "331 West 38th Street",
+   "kind": "pizza shop",
+   "shopKind": "coffee_shop",
+   "seen": "1980s"
+  },
+  {
+   "block": "763",
+   "gameId": 1159,
+   "address": "524 Ninth Avenue / 359 West 39th Street",
+   "kind": "grocery",
+   "shopKind": "deli",
+   "seen": "1980s"
+  },
+  {
+   "block": "763",
+   "gameId": 1981,
+   "address": "528 Ninth Avenue",
+   "kind": "grocery with beer",
+   "shopKind": "deli",
+   "seen": "1980s"
+  },
+  {
+   "block": "763",
+   "gameId": 3078,
+   "address": "532 Ninth Avenue",
+   "kind": "Philippine grocery, fish shop",
+   "shopKind": "deli",
+   "seen": "1980s"
+  },
+  {
+   "block": "763",
+   "gameId": 2470,
+   "address": "538-542 Ninth Avenue / 360 West 40th Street",
+   "kind": "Chinese restaurant, donut and coffee shop",
+   "shopKind": "diner",
+   "seen": "1980s"
+  },
+  {
+   "block": "763",
+   "gameId": 2631,
+   "address": "611 Eighth Avenue",
+   "kind": "men's and boys' wear, beauty aids",
+   "shopKind": "beauty",
+   "seen": "1980s"
+  },
+  {
+   "block": "763",
+   "gameId": 2382,
+   "address": "306 West 40th Street",
+   "kind": "Korean restaurant (later than 1974 by the record)",
+   "shopKind": "diner",
+   "seen": "1980s"
+  },
+  {
+   "block": "763",
+   "gameId": 3927,
+   "address": "334-340 West 40th Street",
+   "kind": "auto service",
+   "shopKind": "garage",
+   "seen": "1980s"
+  },
+  {
+   "block": "770",
+   "gameId": 170,
+   "address": "180-182 Seventh Avenue",
+   "kind": "shoe repair",
+   "shopKind": "shoe_repair",
+   "seen": "1980s"
+  },
+  {
+   "block": "770",
+   "gameId": 90,
+   "address": "184 Seventh Avenue, corner of W 21st Street",
+   "kind": "liquor store",
+   "shopKind": "liquor",
+   "seen": "1980s"
+  },
+  {
+   "block": "770",
+   "gameId": 1132,
+   "address": "208-210 Eighth Avenue",
+   "kind": "thrift store",
+   "shopKind": null,
+   "seen": "1980s"
+  },
+  {
+   "block": "770",
+   "gameId": 1882,
+   "address": "172 Seventh Avenue",
+   "kind": "hardware",
+   "shopKind": "hardware",
+   "seen": "1980s"
+  },
+  {
+   "block": "772",
+   "gameId": 93,
+   "address": "240 Eighth Avenue",
+   "kind": "Thai restaurant (kind not likely yet in 1974)",
+   "shopKind": "diner",
+   "seen": "1980s"
+  },
+  {
+   "block": "772",
+   "gameId": 3000,
+   "address": "244 Eighth Avenue",
+   "kind": "dry cleaner",
+   "shopKind": "laundromat",
+   "seen": "1980s"
+  },
+  {
+   "block": "772",
+   "gameId": 1284,
+   "address": "246-248 Eighth Avenue",
+   "kind": "drugstore, candy shop",
+   "shopKind": null,
+   "seen": "1980s"
+  },
+  {
+   "block": "772",
+   "gameId": 1445,
+   "address": "210 Seventh Avenue, corner of W 22nd Street",
+   "kind": "salad bar (kind not likely yet in 1974)",
+   "shopKind": "bar",
+   "seen": "1980s"
+  },
+  {
+   "block": "773",
+   "gameId": 1780,
+   "address": "234 Seventh Avenue (now part of 232 Seventh Avenue)",
+   "kind": "delicatessen",
+   "shopKind": "deli",
+   "seen": "1980s"
+  },
+  {
+   "block": "773",
+   "gameId": 272,
+   "address": "238-240 Seventh Avenue, corner of W 24th Street (today 200 West 24th)",
+   "kind": "pizza shop",
+   "shopKind": "coffee_shop",
+   "seen": "1980s"
+  },
+  {
+   "block": "774",
+   "gameId": null,
+   "address": "280-284 Eighth Avenue, corner of W 24th",
+   "kind": "bank",
+   "shopKind": null,
+   "seen": "1980s"
+  },
+  {
+   "block": "774",
+   "gameId": 2265,
+   "address": "286 Eighth Avenue",
+   "kind": "hardware",
+   "shopKind": "hardware",
+   "seen": "1980s"
+  },
+  {
+   "block": "774",
+   "gameId": 1933,
+   "address": "288 Eighth Avenue",
+   "kind": "Chinese restaurant",
+   "shopKind": "diner",
+   "seen": "1980s"
+  },
+  {
+   "block": "774",
+   "gameId": 1894,
+   "address": "292 Eighth Avenue",
+   "kind": "dry cleaner",
+   "shopKind": "laundromat",
+   "seen": "1980s"
+  },
+  {
+   "block": "775",
+   "gameId": 2578,
+   "address": "304 Eighth Avenue",
+   "kind": "pizza shop",
+   "shopKind": "coffee_shop",
+   "seen": "1980s"
+  },
+  {
+   "block": "775",
+   "gameId": null,
+   "address": "318 Eighth Avenue (now part of 306)",
+   "kind": "drugstore",
+   "shopKind": null,
+   "seen": "1980s"
+  },
+  {
+   "block": "775",
+   "gameId": 2409,
+   "address": "276-278 Seventh Avenue, corner of W 26th (tax address 200 W 26th)",
+   "kind": "gas station and parking",
+   "shopKind": "garage",
+   "seen": "1980s"
+  },
+  {
+   "block": "775",
+   "gameId": null,
+   "address": "262-264 Seventh Avenue, corner of W 25th",
+   "kind": "electronics service center",
+   "shopKind": null,
+   "seen": "1980s"
+  },
+  {
+   "block": "776",
+   "gameId": 2966,
+   "address": "254-258 West 27th Street",
+   "kind": "pizza shop",
+   "shopKind": "coffee_shop",
+   "seen": "1980s"
+  },
+  {
+   "block": "778",
+   "gameId": 2968,
+   "address": "374 Eighth Avenue",
+   "kind": "delicatessen and grocery",
+   "shopKind": "deli",
+   "seen": "1980s"
+  },
+  {
+   "block": "779",
+   "gameId": 1745,
+   "address": "390 Eighth Avenue",
+   "kind": "bodega",
+   "shopKind": "bodega",
+   "seen": "1980s"
+  },
+  {
+   "block": "779",
+   "gameId": 850,
+   "address": "356 Seventh Avenue",
+   "kind": "electronics shop",
+   "shopKind": null,
+   "seen": "1980s"
+  },
+  {
+   "block": "779",
+   "gameId": 49,
+   "address": "358 Seventh Avenue",
+   "kind": "electronics shop",
+   "shopKind": null,
+   "seen": "1980s"
+  },
+  {
+   "block": "779",
+   "gameId": 2841,
+   "address": "234 West 30th Street",
+   "kind": "furrier",
+   "shopKind": "fur_showroom",
+   "seen": "1980s"
+  },
+  {
+   "block": "780",
+   "gameId": 2380,
+   "address": "414 Eighth Avenue",
+   "kind": "Irish bar",
+   "shopKind": "bar",
+   "seen": "1980s"
+  },
+  {
+   "block": "780",
+   "gameId": 1452,
+   "address": "412 Eighth Avenue",
+   "kind": "restaurant",
+   "shopKind": "diner",
+   "seen": "1980s"
+  },
+  {
+   "block": "780",
+   "gameId": 1454,
+   "address": "410 Eighth Avenue",
+   "kind": "Irish cafeteria bar",
+   "shopKind": "bar",
+   "seen": "1980s"
+  },
+  {
+   "block": "784",
+   "gameId": 806,
+   "address": "458 Seventh Avenue",
+   "kind": "delicatessen",
+   "shopKind": "deli",
+   "seen": "1980s"
+  },
+  {
+   "block": "784",
+   "gameId": "338, part",
+   "address": "218-222 West 35th Street",
+   "kind": "sewing machine exchange",
+   "shopKind": null,
+   "seen": "1980s"
+  },
+  {
+   "block": "784",
+   "gameId": 61,
+   "address": "490-492 Eighth Avenue",
+   "kind": "hamburger restaurant",
+   "shopKind": "diner",
+   "seen": "1980s"
+  },
+  {
+   "block": "784",
+   "gameId": null,
+   "address": "259 West 34th Street",
+   "kind": "Irish cafeteria bar",
+   "shopKind": "bar",
+   "seen": "1980s"
+  },
+  {
+   "block": "784",
+   "gameId": null,
+   "address": "213 West 34th Street",
+   "kind": "bar",
+   "shopKind": "bar",
+   "seen": "1980s"
+  },
+  {
+   "block": "786",
+   "gameId": 526,
+   "address": "247-249 West 36th Street",
+   "kind": "delicatessen",
+   "shopKind": "deli",
+   "seen": "1980s"
+  },
+  {
+   "block": "788",
+   "gameId": 582,
+   "address": "205 West 38th Street",
+   "kind": "delicatessen",
+   "shopKind": "deli",
+   "seen": "1980s"
+  },
+  {
+   "block": "788",
+   "gameId": 3423,
+   "address": "228 West 39th Street (old lot 56)",
+   "kind": "fabric shop",
+   "shopKind": "garment_showroom",
+   "seen": "1980s"
+  },
+  {
+   "block": "789",
+   "gameId": 26,
+   "address": "610 Eighth Avenue",
+   "kind": "bar",
+   "shopKind": "bar",
+   "seen": "1980s"
+  },
+  {
+   "block": "797",
+   "gameId": 2773,
+   "address": "189 Seventh Avenue, corner of W 21st (tax address 169 W 21st)",
+   "kind": "hardware (there in 1934 and the 1980s)",
+   "shopKind": "hardware",
+   "seen": "before and after"
+  },
+  {
+   "block": "798",
+   "gameId": 1692,
+   "address": "211 Seventh Avenue",
+   "kind": "restaurant",
+   "shopKind": "diner",
+   "seen": "1980s"
+  },
+  {
+   "block": "798",
+   "gameId": 2435,
+   "address": "about 125 West 22nd Street (now part of 125 West 22nd)",
+   "kind": "tavern",
+   "shopKind": "bar",
+   "seen": "1980s"
+  },
+  {
+   "block": "798",
+   "gameId": 242,
+   "address": "about 135 West 22nd Street (now part of 133 West 22nd)",
+   "kind": "luncheonette",
+   "shopKind": "diner",
+   "seen": "1980s"
+  },
+  {
+   "block": "799",
+   "gameId": 1977,
+   "address": "727 Sixth Avenue",
+   "kind": "hardware",
+   "shopKind": "hardware",
+   "seen": "1980s"
+  },
+  {
+   "block": "800",
+   "gameId": 893,
+   "address": "145 West 24th Street",
+   "kind": "dry cleaner",
+   "shopKind": "laundromat",
+   "seen": "1980s"
+  },
+  {
+   "block": "800",
+   "gameId": 2056,
+   "address": "158-162 West 25th Street",
+   "kind": "luncheonette",
+   "shopKind": "diner",
+   "seen": "1980s"
+  },
+  {
+   "block": "800",
+   "gameId": 3104,
+   "address": "261 Seventh Avenue, corner of W 25th",
+   "kind": "fabric shop",
+   "shopKind": "garment_showroom",
+   "seen": "1980s"
+  },
+  {
+   "block": "801",
+   "gameId": 549,
+   "address": "765-767 Avenue of the Americas",
+   "kind": "check cashing, clothes shop",
+   "shopKind": "clothing",
+   "seen": "1980s"
+  },
+  {
+   "block": "803",
+   "gameId": 1485,
+   "address": "136-138 West 28th Street",
+   "kind": "crafts supplier, restaurant",
+   "shopKind": "diner",
+   "seen": "1980s"
+  },
+  {
+   "block": "803",
+   "gameId": "2731, 1352",
+   "address": "139-143 West 27th Street",
+   "kind": "caterer",
+   "shopKind": null,
+   "seen": "1980s"
+  },
+  {
+   "block": "804",
+   "gameId": 1634,
+   "address": "145-147 West 28th Street",
+   "kind": "furrier",
+   "shopKind": "fur_showroom",
+   "seen": "1980s"
+  },
+  {
+   "block": "804",
+   "gameId": null,
+   "address": "815-817 Sixth Avenue, corner of W 28th",
+   "kind": "coffee shop",
+   "shopKind": "coffee_shop",
+   "seen": "1980s"
+  },
+  {
+   "block": "804",
+   "gameId": 1078,
+   "address": "825 Sixth Avenue",
+   "kind": "hardware, glass and paint",
+   "shopKind": "hardware",
+   "seen": "1980s"
+  },
+  {
+   "block": "804",
+   "gameId": 3040,
+   "address": "831 Sixth Avenue, corner of W 29th",
+   "kind": "florist, plant rental",
+   "shopKind": "florist",
+   "seen": "1980s"
+  },
+  {
+   "block": "804",
+   "gameId": 567,
+   "address": "156 West 29th Street",
+   "kind": "coffee shop",
+   "shopKind": "coffee_shop",
+   "seen": "1980s"
+  },
+  {
+   "block": "805",
+   "gameId": 1529,
+   "address": "341 Seventh Avenue, corner of W 29th",
+   "kind": "restaurant",
+   "shopKind": "diner",
+   "seen": "1980s"
+  },
+  {
+   "block": "805",
+   "gameId": 1506,
+   "address": "167 West 29th Street",
+   "kind": "restaurant",
+   "shopKind": "diner",
+   "seen": "1980s"
+  },
+  {
+   "block": "805",
+   "gameId": "3538, 3531",
+   "address": "355-359 Seventh Avenue, corner of W 30th",
+   "kind": "Italian delicatessen",
+   "shopKind": "deli",
+   "seen": "1980s"
+  },
+  {
+   "block": "806",
+   "gameId": 2070,
+   "address": "367 Seventh Avenue",
+   "kind": "restaurant",
+   "shopKind": "diner",
+   "seen": "1980s"
+  },
+  {
+   "block": "806",
+   "gameId": 3466,
+   "address": "Sixth Avenue frontage, old lot 37 (today part of 855 Sixth Avenue)",
+   "kind": "drugstore",
+   "shopKind": null,
+   "seen": "1980s"
+  },
+  {
+   "block": "806",
+   "gameId": 3466,
+   "address": "Sixth Avenue frontage, old lot 39 (today part of 855 Sixth Avenue)",
+   "kind": "camera and radio shop",
+   "shopKind": null,
+   "seen": "1980s"
+  },
+  {
+   "block": "807",
+   "gameId": null,
+   "address": "108 West 32nd Street (caption partly cut off)",
+   "kind": "Irish cafeteria bar",
+   "shopKind": "bar",
+   "seen": "1980s"
+  },
+  {
+   "block": "807",
+   "gameId": null,
+   "address": "130-132 West 32nd Street (caption cut off; lot now under 132 West 32nd)",
+   "kind": "camera shop",
+   "shopKind": null,
+   "seen": "1980s"
+  },
+  {
+   "block": "807",
+   "gameId": 2352,
+   "address": "138-140 West 32nd Street",
+   "kind": "camera and computer exchange (computers are later than 1974)",
+   "shopKind": null,
+   "seen": "1980s"
+  },
+  {
+   "block": "809",
+   "gameId": 2938,
+   "address": "126 West 34th Street",
+   "kind": "shoe shop",
+   "shopKind": "clothing",
+   "seen": "1980s"
+  },
+  {
+   "block": "809",
+   "gameId": 2462,
+   "address": "134 West 34th Street",
+   "kind": "shoe shop",
+   "shopKind": "clothing",
+   "seen": "1980s"
+  },
+  {
+   "block": "809",
+   "gameId": 1323,
+   "address": "136 West 34th Street",
+   "kind": "wig shop, pizza shop",
+   "shopKind": "coffee_shop",
+   "seen": "1980s"
+  },
+  {
+   "block": "809",
+   "gameId": 1958,
+   "address": "144 West 34th Street",
+   "kind": "Chinese restaurant",
+   "shopKind": "diner",
+   "seen": "1980s"
+  },
+  {
+   "block": "809",
+   "gameId": 2102,
+   "address": "139 West 33rd Street",
+   "kind": "bar",
+   "shopKind": "bar",
+   "seen": "1980s"
+  },
+  {
+   "block": "809",
+   "gameId": 2599,
+   "address": "156-160 West 34th Street",
+   "kind": "steak restaurant",
+   "shopKind": "diner",
+   "seen": "1980s"
+  },
+  {
+   "block": "810",
+   "gameId": 680,
+   "address": "461 Seventh Avenue, corner of W 35th",
+   "kind": "cigar shop, tie shop",
+   "shopKind": "newsstand",
+   "seen": "1980s"
+  },
+  {
+   "block": "811",
+   "gameId": 1858,
+   "address": "147-153 West 35th Street",
+   "kind": "coffee shop",
+   "shopKind": "coffee_shop",
+   "seen": "1980s"
+  },
+  {
+   "block": "811",
+   "gameId": 2331,
+   "address": "150 West 36th Street",
+   "kind": "restaurant",
+   "shopKind": "diner",
+   "seen": "1980s"
+  },
+  {
+   "block": "812",
+   "gameId": 2764,
+   "address": "491-495 Seventh Avenue, corner of W 37th",
+   "kind": "restaurant",
+   "shopKind": "diner",
+   "seen": "1980s"
+  },
+  {
+   "block": "812",
+   "gameId": 2839,
+   "address": "153 West 36th Street",
+   "kind": "restaurant",
+   "shopKind": "diner",
+   "seen": "1980s"
+  },
+  {
+   "block": "812",
+   "gameId": null,
+   "address": "993-995 Avenue of the Americas, corner of W 37th",
+   "kind": "coffee shop",
+   "shopKind": "coffee_shop",
+   "seen": "1980s"
+  },
+  {
+   "block": "813",
+   "gameId": 2264,
+   "address": "515 Seventh Avenue, corner of W 38th",
+   "kind": "bank",
+   "shopKind": null,
+   "seen": "1980s"
+  },
+  {
+   "block": "813",
+   "gameId": 2020,
+   "address": "1011 Avenue of the Americas",
+   "kind": "delicatessen",
+   "shopKind": "deli",
+   "seen": "1980s"
+  },
+  {
+   "block": "813",
+   "gameId": 2559,
+   "address": "1013 Avenue of the Americas",
+   "kind": "delicatessen",
+   "shopKind": "deli",
+   "seen": "1980s"
+  },
+  {
+   "block": "813",
+   "gameId": 905,
+   "address": "1017 Avenue of the Americas",
+   "kind": "florist next door",
+   "shopKind": "florist",
+   "seen": "1980s"
+  },
+  {
+   "block": "815",
+   "gameId": 2214,
+   "address": "1424-1432 Broadway (1430), W 39th to W 40th",
+   "kind": "bank",
+   "shopKind": null,
+   "seen": "1980s"
+  },
+  {
+   "block": "815",
+   "gameId": 1492,
+   "address": "1420-1422 Broadway",
+   "kind": "fast-food restaurant",
+   "shopKind": "diner",
+   "seen": "1980s"
+  },
+  {
+   "block": "829",
+   "gameId": 3880,
+   "address": "796 Sixth Avenue, corner of W 27th",
+   "kind": "flower shop",
+   "shopKind": "florist",
+   "seen": "1980s"
+  },
+  {
+   "block": "829",
+   "gameId": 2307,
+   "address": "40 West 28th Street",
+   "kind": "florist supplies",
+   "shopKind": "florist",
+   "seen": "1980s"
+  }
+ ]
+}

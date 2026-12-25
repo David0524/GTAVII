@@ -9,7 +9,7 @@
   "name": "Furniture showroom under the great white board",
   "built": "not checked",
   "demolished": "1990 (filing: 2 stories, 30 ft)",
-  "heightM": "about 9 to 12 without the boards (30 ft in the filing)",
+  "heightM": null,
   "storeys": "3 seen",
   "footprint": "x -653 to -625, z about -1990 to -1963 (southern part of the later tower)",
   "use": "Showroom, offices, small shops",
@@ -80,7 +80,9 @@
    }
   ],
   "confidence": "A",
-  "openQuestions": [],
+  "openQuestions": [
+   "Height: about 9 to 12 without the boards (30 ft in the filing)."
+  ],
   "verdict": "not compared",
   "verdictWhy": "The map in the game ends at about W 46th (2026-12-25), so there is nothing to compare yet.",
   "grade": null,
@@ -96,7 +98,7 @@
   "name": "Former Latin Quarter; Cine Lido",
   "built": "before 1920; name Palais Royal at first",
   "demolished": "1989 to 1990 (filing: 2 stories, 20 ft)",
-  "heightM": "not known; two very tall floors",
+  "heightM": null,
   "storeys": "2, the upper one very tall",
   "footprint": "x -653 to -625, z -2023 to about -1990",
   "use": "Movie house upstairs, shops below",
@@ -159,7 +161,9 @@
    }
   ],
   "confidence": "A",
-  "openQuestions": [],
+  "openQuestions": [
+   "Height: not known; two very tall floors."
+  ],
   "verdict": "not compared",
   "verdictWhy": "The map in the game ends at about W 46th (2026-12-25), so there is nothing to compare yet.",
   "grade": null,
@@ -175,7 +179,7 @@
   "name": "Strand Theatre building (RKO Warner Twin)",
   "built": "1914 (Thomas W. Lamb)",
   "demolished": "about 1987",
-  "heightM": "not known",
+  "heightM": null,
   "storeys": "about 4 on the corner, 5 at the W 48th end (from the photos)",
   "footprint": "front line about x -672, z -2023 to -1963 (site of 1585 Broadway)",
   "use": "Two movie houses, shops, offices",
@@ -235,9 +239,10 @@
   ],
   "confidence": "B",
   "openQuestions": [
-   "Names on the marquee in 1974: Cinema Treasures gives RKO Warner Twin from June 3, 1971 and Penthouse for the upper house; advertisements of the time also say Cinerama.",
+   "Names on the marquee in 1974: Cinema Treasures gives RKO Warner Twin from June 3, 1971 and Penthouse for the upper house; older names of the lower house include RKO Cinerama. Which name hung there in 1974 is open.",
    "No sharp picture of this side from 1973 to 1975 was found; the winter 1973 to 1974 view shows it small.",
-   "Board on the roof: 1978 and 1979 photos only."
+   "Board on the roof: 1978 and 1979 photos only.",
+   "Height: not known."
   ],
   "verdict": "not compared",
   "verdictWhy": "The map in the game ends at about W 46th (2026-12-25), so there is nothing to compare yet.",

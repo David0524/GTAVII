@@ -9,7 +9,7 @@
   "name": "Studebaker Building, with the great stacked signs",
   "built": "1902",
   "demolished": "2005 (filing: 10 stories, 105 ft)",
-  "heightM": "32 (105 ft in the filing)",
+  "heightM": 32.0,
   "storeys": "10",
   "footprint": "x -662 to -626, z -2076 to -2044",
   "use": "Offices, small shops, adult movie house",
@@ -82,7 +82,8 @@
   ],
   "confidence": "A",
   "openQuestions": [
-   "It stands one block north of the area asked for, but closes the view, so it is recorded."
+   "It stands one block north of the area asked for, but closes the view, so it is recorded.",
+   "Height: 32 (105 ft in the filing)."
   ],
   "verdict": "not compared",
   "verdictWhy": "The map in the game ends at about W 46th (2026-12-25), so there is nothing to compare yet.",

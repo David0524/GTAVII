@@ -147,7 +147,7 @@
   "name": "Palace Theatre",
   "built": "1913 (Kirchhoff & Rose)",
   "demolished": "front rebuilt about 1989, auditorium kept",
-  "heightM": "not known",
+  "heightM": null,
   "storeys": "11 (landmark report)",
   "footprint": "within x -595 to -532, z -1945 to -1914",
   "use": "Theater, offices",
@@ -188,13 +188,15 @@
     "page": "1987"
    },
    {
-    "what": "Playbill, Lorelei, Palace Theatre",
+    "what": "Playbill, Lorelei, Palace Theatre (dates read in a search extract)",
     "link": "https://playbill.com/production/lorelei-palace-theatre-vault-0000009170",
     "page": "web"
    }
   ],
   "confidence": "A",
-  "openQuestions": [],
+  "openQuestions": [
+   "Height: not known."
+  ],
   "verdict": "not compared",
   "verdictWhy": "The map in the game ends at about W 46th (2026-12-25), so there is nothing to compare yet.",
   "grade": null,
@@ -210,7 +212,7 @@
   "name": "Savings bank",
   "built": "not known",
   "demolished": "about 1987",
-  "heightM": "not known",
+  "heightM": null,
   "storeys": "2 or 3 (from the photos)",
   "footprint": null,
   "use": "Bank",
@@ -246,7 +248,8 @@
   "records": [],
   "confidence": "B",
   "openQuestions": [
-   "Which of the two fronts stood in 1974; the 1974 view shows only the crowd in front of it."
+   "Which of the two fronts stood in 1974; the 1974 view shows only the crowd in front of it.",
+   "Height: not known."
   ],
   "verdict": "not compared",
   "verdictWhy": "The map in the game ends at about W 46th (2026-12-25), so there is nothing to compare yet.",

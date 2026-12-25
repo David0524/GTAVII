@@ -119,6 +119,8 @@ Blocks 822 and 823 are in the files of building research 1.
 
 [IN_GAME.md](IN_GAME.md) compares pictures of the running game with the photographs for the twenty most seen fronts in the west.
 
+[SHOPS_1974.md](SHOPS_1974.md) lists kinds of shop by address, [TIMES_SQUARE_46_48.md](TIMES_SQUARE_46_48.md) describes Broadway and Seventh from W 46th to W 48th.
+
 [WEAK.md](WEAK.md) lists the records that rest on a later photo although the city record gives a building or alteration year from 1974 to 1985.
 
 Blocks 755, 758, 761, 781, 783, 784, 808, 809, 810, 744 to 749, 1013 and 1032: written by the lead from the pictures.

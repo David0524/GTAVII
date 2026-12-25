@@ -1248,10 +1248,17 @@
   "footprint": null,
   "use": "Stores below, flats above",
   "front": {
-   "eighthAvenue": "Two low pale houses with small windows upstairs over shops with yellow signs; big advertising boards stand on the roofs."
+   "486": "Pawnshop. A closed front of 1959: large square dark gray enamel panels from the shop to the roof, about three stories high, no windows; a tall narrow recess in the middle with an upright stainless-steel neon sign LOANS under three golden balls; big plain white letters over the shop window.",
+   "488": "Pale low house of about three floors with small windows upstairs, shop below.",
+   "roofs": "Big advertising boards in the 1980s photo."
   },
   "sides": null,
-  "shops1974": [],
+  "shops1974": [
+   {
+    "what": "Pawnshop at 486",
+    "year": "front of 1959, in business until at least 2013"
+   }
+  ],
   "changes": null,
   "photos": [
    {
@@ -1261,11 +1268,27 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://nyneon.blogspot.com/2013/02/s-g-gross-co-inc.html",
+    "archive": "New York Neon",
+    "callNumber": "photographs in the article",
+    "date": "2013 or earlier",
+    "shows": "486, whole front and sign",
+    "rights": "photographer's copyright; study only"
    }
   ],
-  "records": [],
+  "records": [
+   {
+    "what": "New York Neon, S. & G. Gross Co. Inc., citing the Buildings Department: front of 1959 by Telchin and Campanella",
+    "link": "https://nyneon.blogspot.com/2013/02/s-g-gross-co-inc.html",
+    "page": "web"
+   }
+  ],
   "confidence": "C",
-  "openQuestions": [],
+  "openQuestions": [
+   "486 is B (front of 1959 still there in 2013); 488 is C, seen in the 1980s only."
+  ],
   "verdict": "wrong building",
   "verdictWhy": "The map has one house of 19.8 m across these lots and the corner.",
   "grade": 1,

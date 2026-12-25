@@ -9,7 +9,7 @@
   "name": "Restaurant with a burlesque house upstairs",
   "built": "not checked",
   "demolished": "2006 (filing: 4 stories, 40 ft)",
-  "heightM": "about 12 (40 ft in the demolition filing)",
+  "heightM": 12.2,
   "storeys": "3 as seen, behind signs; 4 in the demolition filing",
   "footprint": "x -681 to -650, z -1897 to -1882 (site of the later house)",
   "use": "Restaurant, burlesque upstairs",
@@ -92,7 +92,8 @@
   ],
   "confidence": "A",
   "openQuestions": [
-   "The male revue has its cards in the windows in the mid 1970s photo; sources give 1975 or \"at least the mid 1970s\". Leave it out for summer 1974."
+   "The male revue has its cards in the windows in the mid 1970s photo; sources give 1975 or \"at least the mid 1970s\". Leave it out for summer 1974.",
+   "Height: about 12 (40 ft in the demolition filing)."
   ],
   "verdict": "not compared",
   "verdictWhy": "The map in the game ends at about W 46th (2026-12-25), so there is nothing to compare yet.",
@@ -321,7 +322,7 @@
   "name": "Forum 47th Street movie house (Central Theatre)",
   "built": "1918 (Herbert J. Krapp)",
   "demolished": "1998 (filing: 5 stories, 70 ft)",
-  "heightM": "about 21 (70 ft in the demolition filing)",
+  "heightM": 21.3,
   "storeys": "2 seen on Broadway under billboards; 5 in the filing",
   "footprint": "x -709 to -663, z -1943 to -1913 (site)",
   "use": "Movie house, shoe shop",
@@ -384,7 +385,8 @@
   ],
   "confidence": "A",
   "openQuestions": [
-   "The film of summer 1974 was not found."
+   "The film of summer 1974 was not found.",
+   "Height: about 21 (70 ft in the demolition filing)."
   ],
   "verdict": "not compared",
   "verdictWhy": "The map in the game ends at about W 46th (2026-12-25), so there is nothing to compare yet.",
