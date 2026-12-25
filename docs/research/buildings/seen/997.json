@@ -11,18 +11,54 @@
    "address": "1514-1530 Broadway, E side from W 44th to W 45th St",
    "storeys": "about 2 to 3 tall storeys (record 4)",
    "use": "shops, large roof signs",
-   "front": "Low commercial block: cream panel front with narrow vertical divisions and large dark letters, a deep dark cornice band, shop fronts and signboards along the street; a very large red advertising sign on a frame on the roof, more signs above.",
-   "confidence": "C",
-   "verdict": "mass ok, front not compared",
+   "front": "As in spring 1975, by day and by night: low block, its long upper wall a dull brown to grey-brown skin of narrow vertical ribs without windows, thin turquoise light lines along its top and bottom edge. Over it the full length runs a dark band of moving white bulb letters. Signs on the wall from W 45th (north) to W 44th: a red neon store name with a clock inside the O at the north end; a long red neon store name with a white script line under it; a narrow upright red, white and blue neon board; the store name again in red over a second red line. On the roof from the north: a white board with orange-red letters and a huge tilted clear bottle pouring into a glass, then a taller dark upright cigarette board with a man's painted head, his mouth a round hole; a small lit white radio board at the south end of the letter band. Below: a wide lit movie marquee at the north end, shop fronts to its right.",
+   "confidence": "A",
+   "verdict": "wrong front",
    "bins": [
     "1022624"
    ],
    "open": [
-    "The game types it as a cast-iron loft; the front is a low panelled commercial block.",
-    "1980s signs: a clothing store's large letters on the front, an electronics maker on the roof, electronics shops. Which were up in 1974 is not checked.",
-    "The clothing store name in large letters on the 1980s front is \"BOND\". It is on Times Square: a dated picture of 1974 matters here."
+    "Color of the ribbed wall: brown to grey-brown on the 1975 pictures, taken at dusk and at night; true daylight color not seen.",
+    "Which shops were under the wall in summer 1974: the pictures of 1975 are blocked by a trailer.",
+    "The signs carry real brand names: names in the game are for the exteriors and narrative chats to decide."
    ],
-   "name": "Bond clothing store building"
+   "name": "Bond clothing store building",
+   "why": "The game types it as a cast-iron loft; it was a low windowless ribbed wall under neon and roof signs.",
+   "changes": "The 1980s photograph shows the panels cream and other signs; in 1975 they look brown. Around 1972 a five-and-ten store was under the south part of the long sign (postcard, its marquee shows a film of 1972). July 1976: bottle and cigarette board still up.",
+   "extraPhotos": [
+    {
+     "link": "https://www.flickr.com/photos/dboo/5266131445",
+     "archive": "Nick DeWolf photo archive, Flickr",
+     "callNumber": "66-333",
+     "date": "spring 1975",
+     "shows": "whole front from the southwest at dusk, looking north",
+     "rights": "All rights reserved; reference only"
+    },
+    {
+     "link": "https://www.flickr.com/photos/dboo/5241730790/",
+     "archive": "Nick DeWolf photo archive, Flickr",
+     "callNumber": "66-165",
+     "date": "spring 1975",
+     "shows": "whole front at night, all signs lit",
+     "rights": "All rights reserved; reference only"
+    },
+    {
+     "link": "https://www.flickr.com/photos/christianmontone/3843486048/",
+     "archive": "Flickr, scan of a postcard",
+     "callNumber": "",
+     "date": "1972 by the title; the marquee shows a film of 1972",
+     "shows": "north part with marquee and store under it, dusk",
+     "rights": "All rights reserved; reference only"
+    },
+    {
+     "link": "https://www.flickr.com/photos/26329029@N06/6098267702",
+     "archive": "Flickr, artistmac",
+     "callNumber": "",
+     "date": "July 1976",
+     "shows": "front from the south, small, by day",
+     "rights": "CC BY-SA 2.0; reference only"
+    }
+   ]
   },
   "1#2": {
    "address": "133-137 West 44th Street",
