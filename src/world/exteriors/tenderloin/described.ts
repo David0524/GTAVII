@@ -30,6 +30,12 @@ const LOFT = (n: number, up: number, wall: Wall, more: Partial<Described> = {}):
 const BASE = (wall: Wall, from = 1, to = 2): Record<number, Storeys> => Object.fromEntries(Array.from({ length: to - from + 1 }, (_, i) => [from + i, { wall, ...(i === to - from ? { belt: 0.42 } : {}) }]));
 export const DESCRIBED: Record<number, Described> = {
   // W 28th to W 29th, Sixth to Fifth (block 830)
+  // W 27th and W 28th between Broadway and Fifth (829-east)
+  3293: LOFT(4, 10, 'buffgray', { k: 'single', p: 1.1, at: BASE('granite', 1, 1) }),
+  56: { up: 4, n: 3, wall: 'graypaint', crown: 'bracket', trim: 'dark', heads: 'lintel', fe: [1], at: { 1: { k: 'triple', p: 0.4 } } },
+  3514: { up: 3, n: 2, wall: 'yellow', p: 2.0, crown: 'corbel', trim: 'dark', piers: true, at: { 1: { k: 'triple', p: 0.35, belt: 0.3 } } },
+  2911: { up: 3, n: 2, wall: 'cream', p: 1.7, crown: 'corbel', trim: 'dark', heads: 'hood', at: { 1: { k: 'triple', p: 0.4, belt: 0.3 }, [-1]: { k: 'arched', p: 1.7 } } },
+  3552: { up: 4, n: 3, wall: 'tan', p: 1.5, crown: 'corbel', trim: 'dark', heads: 'lintel', at: { 1: { k: 'triple', p: 0.4 } } },
   // building research 1's list of walls (81dbb16ce): 12 W 28th in pale limestone with flat pilasters; 288 white
   831: { up: 4, n: 3, wall: 'creamstone', k: 'single', crown: 'bracket', trim: 'dark', piers: true }, 288: { up: 1, wall: 'white', crown: 'parapet' },
   835: { up: 4, n: 3, wall: 'tan', crown: 'parapet', heads: 'lintel', fe: [1] },
@@ -87,7 +93,7 @@ export const DESCRIBED: Record<number, Described> = {
   58: { up: 4, n: 2, wall: 'tan', k: 'triple', p: 0.35, crown: 'parapet', heads: 'brick' },
   1508: { up: 6, n: 7, wall: 'brown', k: 'triple', p: 0.8, crown: 'parapet', piers: true },
   435: LOFT(7, 11, 'red', { heads: 'frame', stone: 1.8, piers: undefined, at: BASE('stone', 1, 3) }),
-  2407: { up: 11, n: 2, wall: 'buffgray', k: 'triple', p: 0.7, crown: 'corbel', heads: 'lintel' },
+  2407: { up: 11, n: 2, wall: 'buffgray' /* light tan-gray brick, likely */, k: 'triple', p: 0.7, crown: 'corbel', heads: 'lintel' },
   2989: { up: 1, n: 3, wall: 'half', crown: 'parapet', trim: 'dark' }, 499: { up: 2, n: 1, wall: 'half', k: 'triple', p: 2.0, crown: 'parapet', trim: 'dark' },
   2449: { up: 3, n: 5, wall: 'tan', crown: 'parapet', heads: 'brick', at: { 1: { k: 'arched' } } },
   3127: { up: 3, n: 3, wall: 'redbrown', crown: 'bracket', trim: 'dark', heads: 'lintel' },
@@ -202,12 +208,12 @@ export const DESCRIBED: Record<number, Described> = {
   3164: LOFT(4, 20, 'tan', { k: 'single', p: 1.4, crown: 'parapet' }), 850: { up: 3, n: 1, wall: 'creamstone', k: 'triple', p: 1.2, belt: 0.28, crown: 'corbel' }, 49: { up: 3, n: 1, wall: 'creamstone', k: 'triple', p: 1.2, belt: 0.28, crown: 'corbel' },
   502: { up: 3, n: 5, wall: 'buffgray', k: 'triple', p: 1.5, crown: 'bracket', trim: 'dark' },
   // W 27th to W 28th, Sixth to Broadway (829)
-  3447: { up: 11, n: 4, wall: 'dark', k: 'triple', p: 0.6, crown: 'corbel', piers: true }, 3372: { up: 8, n: 2, wall: 'graystone', k: 'triple', p: 0.6, crown: 'corbel', piers: true },
-  3568: LOFT(8, 9, 'red', { k: 'single', p: 2.2, piers: undefined, heads: 'frame', stone: 1.8, at: BASE('marble', 1, 3) }),
-  3604: { up: 6, n: 4, wall: 'dark', k: 'paired', p: 1.0, crown: 'corbel', at: { 1: { wall: 'granite', belt: 0.42 }, [-1]: { k: 'arched', p: 1.3 } } }, 665: LOFT(8, 13, 'dark', {}),
-  3380: { up: 4, n: 2, wall: 'cream', p: 2.2, crown: 'bracket', trim: 'dark', heads: 'hood', stone: 1.6 },
+  3447: { up: 11, n: 3, wall: 'dark', k: 'triple', p: 0.6, crown: 'corbel', piers: true }, 3372: { up: 8, n: 2, wall: 'graystone', k: 'triple', p: 0.6, crown: 'corbel', piers: true },
+  3568: LOFT(6, 9, 'red', { k: 'single', p: 2.2, piers: undefined, heads: 'frame', stone: 1.8, at: BASE('marble', 1, 3) }),
+  3604: { up: 6, n: 3, wall: 'dark', k: 'paired', p: 1.0, crown: 'corbel', at: { 1: { wall: 'granite', belt: 0.42 }, [-1]: { k: 'arched', p: 1.3 } } }, 665: LOFT(4, 11, 'dark', { k: 'triple', p: 0.9, crown: 'bracket', at: BASE('stone', 1, 2) }), /* (LP-2097: 12 stories, four bays, limestone base) */
+  3380: { up: 4, n: 2, wall: 'brownstone', p: 2.2, crown: 'bracket', trim: 'dark', heads: 'hood', stone: 1.6 },
   590: { up: 5, n: 1, wall: 'white', k: 'triple', p: 1.4, sill: 0.45, head: 0.4, crown: 'corbel' },
-  3289: { up: 4, n: 8, wall: 'marble', k: 'triple', p: 0.85, sill: 0.45, head: 0.4, crown: 'bracket', trim: 'dark', piers: true },
+  3289: { up: 4, n: 9, wall: 'marble', k: 'triple', p: 0.85, sill: 0.45, head: 0.4, crown: 'bracket', trim: 'dark', piers: true },
   3622: { up: 3, n: 1, wall: 'tan', k: 'triple', p: 1.4, crown: 'parapet' }, 3022: { up: 3, n: 3, wall: 'red', crown: 'corbel', heads: 'lintel' },
   1317: { up: 2, n: 4, wall: 'marble', p: 2.2, crown: 'parapet', at: { [-1]: { sill: 1.5, head: 1.6 } } },
   1718: { up: 4, n: 1, wall: 'tan', k: 'triple', p: 1.1, crown: 'parapet' },
