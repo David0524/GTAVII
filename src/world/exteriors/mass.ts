@@ -198,6 +198,7 @@ export function buildMasses(k: Kit, spec: BuildingSpec, oy: number) {
   for (const m of S.masses) {
     for (const w0 of massWalls(S.others ? [...S.masses, ...S.others] : S.masses, m)) {
       let w = w0; k.f = frameFor({ a: w.a, b: w.b, kind: 'party' }, oy).fr;
+      if (spec.host && w.b[0] - w.a[0] < -0.7 * Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1])) { blankWall(k, Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]), w.from, m.h, { ...S, blank: S.wall ?? 'limestone_smooth' }, n++); continue; } // (past the modelled city, looking north: nobody can come round and see it)
       if (S.blank && !onFront(S, w)) { blankWall(k, Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]), w.from, m.h, S, n++); continue; }
       if (S.above && w.from < S.above) {
         const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]), shop = onFront(S, w); w = { ...w, from: S.above };
