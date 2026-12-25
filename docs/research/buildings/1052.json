@@ -1,0 +1,67 @@
+[
+ {
+  "lot": {
+   "1974": "1-1052-1",
+   "today": "1-1052-1"
+  },
+  "gameId": "3827, 2667, 2668, 2669, 2670, 2671, 3048, 3049, 3050, 3051, 3084, 3085",
+  "address": "Whole block, Ninth to Tenth Avenue, W 42nd to W 43rd (site of Manhattan Plaza, 576 Tenth Avenue today)",
+  "name": null,
+  "built": "Manhattan Plaza built 1974 to 1977; not there as a finished building in summer 1974",
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": null,
+  "footprint": null,
+  "use": "Building site at the start of work; how much was cleared and whether any building still stood in summer 1974 is not established",
+  "front": {
+   "all": "No front established for summer 1974. Sources say the lots on the block had been bought up for the project, that it replaced brick row houses, tenements, lofts, perhaps a garage, with shops at street level, and that the court allowed the condemnation of the last few holdout properties in 1974 so that work could proceed. Construction began in 1974 (no month given). The towers of 45 and 46 stories must not be shown finished."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Manhattan Plaza: two towers, townhouses, garage and shops, finished 1977.",
+  "photos": [
+   {
+    "link": "https://www.oldnyc.org/#713111f-a",
+    "archive": "NYPL photograph shown by OldNYC",
+    "callNumber": "713111f-a",
+    "date": "1927",
+    "shows": "North side of W 42nd from Ninth Avenue toward Tenth: four to six story brick buildings and one tall loft; 47 years before the date wanted",
+    "rights": "see NYPL; study only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#713110f",
+    "archive": "NYPL photograph shown by OldNYC",
+    "callNumber": "713110f",
+    "date": "1938-01-19",
+    "shows": "North side of W 42nd west from Ninth Avenue",
+    "rights": "see NYPL; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "'Building 42nd Street', chapter 11 (The 1970s), NYU Manifold online book: site assembly, condemnation allowed in 1974, built 1974 to 1977",
+    "link": "https://nyu.manifoldapp.org/read/building-42nd-street/section/6c5a42ff-467a-4c47-8943-98d128f4a94c"
+   },
+   {
+    "what": "Wikipedia, Manhattan Plaza (construction began 1974, completed 1977)",
+    "link": "https://en.wikipedia.org/wiki/Manhattan_Plaza"
+   },
+   {
+    "what": "Shelterforce, Miracle on 42nd Street (city tore down occupied tenements; construction began 1974). The article misnames the avenues.",
+    "link": "https://shelterforce.org/2018/01/03/miracle-on-42nd-street-a-tale-of-artists-housing/"
+   }
+  ],
+  "confidence": "D",
+  "openQuestions": [
+   "Month construction started and what still stood in June to August 1974",
+   "Sources cited by the book that may settle it: New York Times 18 February 1973 (pp. RE1, RE8) and 6 January 1974 (p. 37)",
+   "Whether the stand-ins (up to 14 stories) fit what had stood there"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has stand-in buildings of 4.7 to 50.2 m over this block, without fronts. Old buildings and a site being cleared are both possible in summer 1974, and no source says which lot was in which state.",
+  "grade": null,
+  "visibility": 0.172,
+  "mayHaveChanged": "No photo of 1974 found. The old photos are from 1927 to 1938."
+ }
+]

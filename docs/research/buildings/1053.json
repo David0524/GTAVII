@@ -1,0 +1,1960 @@
+[
+ {
+  "lot": {
+   "1974": "1-1053-6",
+   "today": "1-1053-6"
+  },
+  "gameId": "2928, 1560",
+  "address": "459 W 43rd Street",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 17.1,
+  "heightSource": "city footprint record",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement",
+  "front": {
+   "west43rd": "Brown-red brick, fire escape down the front, door at the left."
+  },
+  "sides": "A lower rear building (10.9 m, city footprint record) stands behind.",
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01053/0006.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1053 lot 6",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.1 m here, without a front of its own yet. That fits the 5 stories counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1053-7",
+   "today": "1-1053-7"
+  },
+  "gameId": 1268,
+  "address": "455 W 43rd Street",
+  "name": null,
+  "built": "1939 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 18.8,
+  "heightSource": "city footprint record",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Apartment house",
+  "front": {
+   "west43rd": "Plain brown brick, several bays, two fire escapes; a dark canopy or garage-like front at street level."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01053/0007.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1053 lot 7",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 18.8 m here, without a front of its own yet. That fits the 5 stories counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1053-9",
+   "today": "1-1053-9"
+  },
+  "gameId": 1931,
+  "address": "453 W 43rd Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 17.9,
+  "heightSource": "city footprint record",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement",
+  "front": {
+   "west43rd": "Plain brown brick, two windows wide at the top, door at the left."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01053/0009.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1053 lot 9",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the plain front is the 1974 one: the tax record marks a 1987 alteration"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.9 m here, without a front of its own yet. That fits the 5 stories counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1053-10",
+   "today": "1-1053-10"
+  },
+  "gameId": 1401,
+  "address": "451 W 43rd Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 11.2,
+  "heightSource": "city footprint record",
+  "storeys": "3 over a basement",
+  "footprint": null,
+  "use": "Rowhouse, lived in",
+  "front": {
+   "west43rd": "Dark red brick, four windows a floor, center door, plain parapet with a small raised middle."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01053/0010.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1053 lot 10",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 11.2 m here, without a front of its own yet. That fits three stories.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1053-11",
+   "today": "1-1053-11"
+  },
+  "gameId": 3195,
+  "address": "449 W 43rd Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 18,
+  "heightSource": "city footprint record",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement",
+  "front": {
+   "west43rd": "White painted front with window lintels, fire escape, door in a darker base. One of a matching pair (447 and 449)."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01053/0011.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1053 lot 11",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether it was painted white in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 18 m here, without a front of its own yet. That fits the 5 stories counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1053-12",
+   "today": "1-1053-12"
+  },
+  "gameId": 681,
+  "address": "447 W 43rd Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 17.9,
+  "heightSource": "city footprint record",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement",
+  "front": {
+   "west43rd": "White painted front with window lintels, fire escape, door in a darker base. One of a matching pair (447 and 449)."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01053/0012.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1053 lot 12",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether it was painted white in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.9 m here, without a front of its own yet. That fits the 5 stories counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1053-13",
+   "today": "1-1053-13"
+  },
+  "gameId": 833,
+  "address": "445 W 43rd Street",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 18.4,
+  "heightSource": "city footprint record",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Institutional or apartment building",
+  "front": {
+   "west43rd": "Pale stucco or painted front: entrance doors with a sign band, one wide arched window on floor 2, three windows a floor above with a railing."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01053/0013.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1053 lot 13",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "The use in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 18.4 m here, without a front of its own yet. That fits the 5 stories counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1053-14",
+   "today": "1-1053-14"
+  },
+  "gameId": 1595,
+  "address": "443 W 43rd Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 12.7,
+  "heightSource": "city footprint record",
+  "storeys": "4 (raised basement and three above)",
+  "footprint": null,
+  "use": "Rowhouse, lived in",
+  "front": {
+   "west43rd": "Tan front, three windows a floor, arched door up a stoop, bracketed cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01053/0014.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1053 lot 14",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 12.7 m here, without a front of its own yet. That fits a house of three stories over a raised basement.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1053-114",
+   "today": "1-1053-114"
+  },
+  "gameId": 819,
+  "address": "441 W 43rd Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 13.1,
+  "heightSource": "city footprint record",
+  "storeys": "4 (raised basement and three above)",
+  "footprint": null,
+  "use": "Rowhouse, lived in",
+  "front": {
+   "west43rd": "Red brick, three windows a floor, high stoop at the left, bracketed cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01053/0114.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1053 lot 114",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 13.1 m here, without a front of its own yet. That fits a house of three stories over a raised basement.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1053-15",
+   "today": "1-1053-15"
+  },
+  "gameId": 1068,
+  "address": "439 W 43rd Street",
+  "name": null,
+  "built": "1899 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 13.3,
+  "heightSource": "city footprint record",
+  "storeys": "4 (raised basement and three above)",
+  "footprint": null,
+  "use": "Rowhouse, lived in",
+  "front": {
+   "west43rd": "Painted tan, three windows a floor, arched door up a stoop, dark cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01053/0015.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1053 lot 15",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 13.3 m here, without a front of its own yet. That fits a house of three stories over a raised basement.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1053-7501",
+   "today": "1-1053-7501"
+  },
+  "gameId": 1050,
+  "address": "437 W 43rd Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 13.4,
+  "heightSource": "city footprint record",
+  "storeys": "4 (raised basement and three above)",
+  "footprint": null,
+  "use": "Rowhouse, lived in",
+  "front": {
+   "west43rd": "White painted front, seen at the edge of the neighbor's photo."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01053/0015.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1053 lot 15",
+    "date": "1983-88",
+    "shows": "Right edge: the white house next to 439",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 13.4 m here, without a front of its own yet. That fits a house of three stories over a raised basement.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1053-17",
+   "today": "1-1053-17"
+  },
+  "gameId": 3019,
+  "address": "435 W 43rd Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 17.8,
+  "heightSource": "city footprint record",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement",
+  "front": {
+   "west43rd": "Red brick with much pale stone trim, lintels and bands, arched doorway up a short stoop, dark cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01053/0017.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1053 lot 17",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.8 m here, without a front of its own yet. That fits the 5 stories counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1053-18",
+   "today": "1-1053-18"
+  },
+  "gameId": 660,
+  "address": "433 W 43rd Street",
+  "name": null,
+  "built": "1900 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 20.2,
+  "heightSource": "city footprint record",
+  "storeys": 7,
+  "footprint": null,
+  "use": "Apartment house",
+  "front": {
+   "west43rd": "Plain red brick, small windows with air-conditioner sleeves under them, garage-like door, no cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01053/0018.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1053 lot 18",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "It looks like a rebuilding: the tax record marks a 1986 alteration. What stood or how it looked in 1974 is open"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 20.2 m here, without a front of its own yet. That fits the seven stories of the 1980s; the look in 1974 is open.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1053-120",
+   "today": "1-1053-120"
+  },
+  "gameId": 1103,
+  "address": "425 W 43rd Street",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 13.7,
+  "heightSource": "city footprint record",
+  "storeys": "4 (raised basement and three above)",
+  "footprint": null,
+  "use": "Rowhouse, lived in",
+  "front": {
+   "west43rd": "White painted, tall parlor windows, stoop at the right, green bracketed cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01053/0120.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1053 lot 120",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 13.7 m here, without a front of its own yet. That fits a house of three stories over a raised basement.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1053-21",
+   "today": "1-1053-21"
+  },
+  "gameId": 1108,
+  "address": "423 W 43rd Street",
+  "name": null,
+  "built": "1901 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 16.1,
+  "heightSource": "city footprint record",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement",
+  "front": {
+   "west43rd": "Plain brown brick, three windows a floor, flat parapet."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01053/0021.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1053 lot 21",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 16.1 m here, without a front of its own yet. That fits the 5 stories counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1053-22",
+   "today": "1-1053-22"
+  },
+  "gameId": 1972,
+  "address": "421 W 43rd Street",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 17.8,
+  "heightSource": "city footprint record",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement",
+  "front": {
+   "west43rd": "Tan brick with pale trim, central doorway with a stone frame up a stoop, fire escape."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01053/0022.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1053 lot 22",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.8 m here, without a front of its own yet. That fits the 5 stories counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1053-23",
+   "today": "1-1053-23"
+  },
+  "gameId": 2907,
+  "address": "417 W 43rd Street",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 19.5,
+  "heightSource": "city footprint record",
+  "storeys": 6,
+  "footprint": null,
+  "use": "Tenement",
+  "front": {
+   "west43rd": "Wide tan and red brick front with rich pale stone trim, two fire escapes, ornamented parapet."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01053/0023.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1053 lot 23",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 19.5 m here, without a front of its own yet. That fits the 6 stories counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1053-25",
+   "today": "1-1053-25"
+  },
+  "gameId": 648,
+  "address": "415 W 43rd Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 12.7,
+  "heightSource": "city footprint record",
+  "storeys": "4 (raised basement and three above)",
+  "footprint": null,
+  "use": "Rowhouse, lived in",
+  "front": {
+   "west43rd": "Tan painted, three windows a floor, arched door up a high stoop, bracketed cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01053/0025.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1053 lot 25",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 12.7 m here, without a front of its own yet. That fits a house of three stories over a raised basement.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1053-125",
+   "today": "1-1053-125"
+  },
+  "gameId": 2953,
+  "address": "413 W 43rd Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 12.2,
+  "heightSource": "city footprint record",
+  "storeys": "4 (raised basement and three above)",
+  "footprint": null,
+  "use": "Rowhouse, lived in",
+  "front": {
+   "west43rd": "Tan painted, three arched-head windows a floor, stoop, bracketed cornice. Matches 415 and 411."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01053/0125.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1053 lot 125",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 12.2 m here, without a front of its own yet. That fits a house of three stories over a raised basement.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1053-26",
+   "today": "1-1053-26"
+  },
+  "gameId": 3119,
+  "address": "411 W 43rd Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 12.3,
+  "heightSource": "city footprint record",
+  "storeys": "4 (raised basement and three above)",
+  "footprint": null,
+  "use": "Rowhouse, lived in",
+  "front": {
+   "west43rd": "Tan painted, three windows a floor, bracketed cornice. Matches 413 and 415."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01053/0026.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1053 lot 26",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 12.3 m here, without a front of its own yet. That fits a house of three stories over a raised basement.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1053-27",
+   "today": "1-1053-27"
+  },
+  "gameId": 2909,
+  "address": "407-409 W 43rd Street (former Second German Baptist Church)",
+  "name": "Former Second German Baptist Church",
+  "built": "1855 (city tax record, not checked); a church in 1927",
+  "demolished": null,
+  "heightM": 16.4,
+  "heightSource": "city footprint record",
+  "storeys": "3 to 4 levels, a church front with a gable",
+  "footprint": null,
+  "use": "Church building",
+  "front": {
+   "west43rd": "Rough brownstone ground story; three tall arched windows under a steep central gable; lower side bays with square windows."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01053/0027.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1053 lot 27",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#713163f-a",
+    "archive": "NYPL photograph shown by OldNYC",
+    "callNumber": "713163f-a",
+    "date": "1927-09-22",
+    "shows": "The church front, the same as in the 1980s",
+    "rights": "see NYPL; study only"
+   }
+  ],
+  "records": [],
+  "confidence": "B",
+  "openQuestions": [
+   "Who used it in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 16.4 m here (drawn as a cast-iron loft), without a front of its own yet. The height fits; the front must be a gabled stone church.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1053-29",
+   "today": "1-1053-29"
+  },
+  "gameId": "737, 21, 1101",
+  "address": "607-609 Ninth Avenue, corner of W 43rd",
+  "name": null,
+  "built": "1890 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 17.5,
+  "heightSource": "city footprint record",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement over shops",
+  "front": {
+   "ninthAvenue": "Red brick with pale lintels and bands, many narrow windows, green-dark bracketed cornice, shops below.",
+   "west43rd": "The same brick along the side street, with a low one-story wing at the west end."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01053/0029.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1053 lot 29",
+    "date": "1983-88",
+    "shows": "Corner from across the avenue",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.5 m here, without a front of its own yet. That fits the 5 stories counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1053-31",
+   "today": "1-1053-31"
+  },
+  "gameId": 3067,
+  "address": "611 Ninth Avenue",
+  "name": null,
+  "built": "1915 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 11.4,
+  "heightSource": "city footprint record",
+  "storeys": 3,
+  "footprint": null,
+  "use": "Tenement over a shop",
+  "front": {
+   "ninthAvenue": "Red brick, three windows a floor, dark green cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s shop sign: a floor covering store.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01053/0031.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1053 lot 31",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 11.4 m here, without a front of its own yet. That fits the 3 stories counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1053-32",
+   "today": "1-1053-32"
+  },
+  "gameId": 894,
+  "address": "613 Ninth Avenue",
+  "name": null,
+  "built": "1925 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 14.5,
+  "heightSource": "city footprint record",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Tenement over a shop",
+  "front": {
+   "ninthAvenue": "Red brick, four windows a floor, bracketed dark cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01053/0032.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1053 lot 32",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 14.5 m here, without a front of its own yet. That fits the 4 stories counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1053-33",
+   "today": "1-1053-33"
+  },
+  "gameId": 1940,
+  "address": "615 Ninth Avenue",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 14.4,
+  "heightSource": "city footprint record",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Tenement over a shop",
+  "front": {
+   "ninthAvenue": "Tan-brown brick with stone lintels and sills, four windows a floor, dark cornice. Fire escape."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01053/0033.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1053 lot 33",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 14.4 m here, without a front of its own yet. That fits the 4 stories counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1053-34",
+   "today": "1-1053-34"
+  },
+  "gameId": 1637,
+  "address": "617 Ninth Avenue",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 14.4,
+  "heightSource": "city footprint record",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Tenement over a shop",
+  "front": {
+   "ninthAvenue": "Tan-brown brick with stone lintels and sills, four windows a floor, dark cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01053/0034.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1053 lot 34",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 14.4 m here, without a front of its own yet. That fits the 4 stories counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1053-35",
+   "today": "1-1053-35"
+  },
+  "gameId": 3144,
+  "address": "619 Ninth Avenue",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 15.1,
+  "heightSource": "city footprint record",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Tenement over a shop",
+  "front": {
+   "ninthAvenue": "White painted brick, three windows a floor, plain parapet without a cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s sign: a health and beauty aids store.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01053/0035.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1053 lot 35",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether it was painted white in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 15.1 m here, without a front of its own yet. That fits the 4 stories counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1053-36",
+   "today": "1-1053-36"
+  },
+  "gameId": 2948,
+  "address": "621 Ninth Avenue, corner of W 44th",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 20.5,
+  "heightSource": "city footprint record",
+  "storeys": 6,
+  "footprint": null,
+  "use": "Tenement over a shop",
+  "front": {
+   "ninthAvenue": "Narrow front of brown brick, three windows a floor, cornice.",
+   "west44th": "Long side with windows and a fire escape."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01053/0036.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1053 lot 36",
+    "date": "1983-88",
+    "shows": "Corner",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 20.5 m here, without a front of its own yet. That fits the 6 stories counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1053-37",
+   "today": "1-1053-37"
+  },
+  "gameId": 2978,
+  "address": "404 W 44th Street",
+  "name": null,
+  "built": "1901 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 20.6,
+  "heightSource": "city footprint record",
+  "storeys": 6,
+  "footprint": null,
+  "use": "Tenement",
+  "front": {
+   "west44th": "Brick over a pale rusticated base, two fire escapes, bracketed cornice, arched entrance."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01053/0037.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1053 lot 37",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 20.6 m here, without a front of its own yet. That fits the 6 stories counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1053-39",
+   "today": "1-1053-39"
+  },
+  "gameId": 2381,
+  "address": "408 W 44th Street",
+  "name": null,
+  "built": "1932 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 20.6,
+  "heightSource": "city footprint record",
+  "storeys": 6,
+  "footprint": null,
+  "use": "Tenement",
+  "front": {
+   "west44th": "Brown brick over a pale base, two fire escapes, cornice, arched door."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01053/0039.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1053 lot 39",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 20.6 m here, without a front of its own yet. That fits the 6 stories counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1053-41",
+   "today": "1-1053-41"
+  },
+  "gameId": 134,
+  "address": "412 W 44th Street",
+  "name": null,
+  "built": "1901 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 14.1,
+  "heightSource": "city footprint record",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Small apartment house",
+  "front": {
+   "west44th": "Cream painted, three windows a floor, small cornice, door at the right."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01053/0041.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1053 lot 41",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 14.1 m here, without a front of its own yet. That fits the 4 stories counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1053-44",
+   "today": "1-1053-44"
+  },
+  "gameId": 1112,
+  "address": "414-420 W 44th Street",
+  "name": null,
+  "built": "1930 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 20.9,
+  "heightSource": "city footprint record",
+  "storeys": 6,
+  "footprint": null,
+  "use": "Apartment house",
+  "front": {
+   "west44th": "Wide dark brown brick, fire escapes, cornice, a canopy at the entrance."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s: an orange entrance awning.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01053/0044.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1053 lot 44",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 20.9 m here, without a front of its own yet. That fits the 6 stories counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1053-45",
+   "today": "1-1053-45"
+  },
+  "gameId": 1943,
+  "address": "422 W 44th Street",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 17.4,
+  "heightSource": "city footprint record",
+  "storeys": "not countable: a church front",
+  "footprint": null,
+  "use": "Church building",
+  "front": {
+   "west44th": "Gray stone Gothic front: a great pointed window over an arched door with red doors, a second arched door, side bays with small arched windows."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01053/0045.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1053 lot 45",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "The church's name and use in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.4 m here (drawn as a cast-iron loft), without a front of its own yet. It should be a Gothic stone church.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1053-47",
+   "today": "1-1053-47"
+  },
+  "gameId": 3,
+  "address": "428 W 44th Street",
+  "name": null,
+  "built": "1901 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 13.4,
+  "heightSource": "city footprint record",
+  "storeys": "4 (raised basement and three above)",
+  "footprint": null,
+  "use": "Rowhouse, lived in",
+  "front": {
+   "west44th": "Tan brick, three windows a floor, stoop at the right, dark green cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01053/0047.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1053 lot 47",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 13.4 m here, without a front of its own yet. That fits a house of three stories over a raised basement.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1053-48",
+   "today": "1-1053-48"
+  },
+  "gameId": 2851,
+  "address": "430 W 44th Street",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 13.1,
+  "heightSource": "city footprint record",
+  "storeys": "4 (raised basement and three above)",
+  "footprint": null,
+  "use": "Rowhouse, lived in",
+  "front": {
+   "west44th": "Red-brown brick, three windows a floor, stoop, cornice, a white fire stair at one side."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01053/0048.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1053 lot 48",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 13.1 m here, without a front of its own yet. That fits a house of three stories over a raised basement.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1053-49",
+   "today": "1-1053-49"
+  },
+  "gameId": 3225,
+  "address": "432 W 44th Street (Actors Studio)",
+  "name": "Actors Studio",
+  "built": "about 1858, built as a church",
+  "demolished": null,
+  "heightM": 12.9,
+  "heightSource": "city footprint record",
+  "storeys": "2 over a raised basement",
+  "footprint": null,
+  "use": "Theater workshop (Actors Studio)",
+  "front": {
+   "west44th": "White temple front: a wide pediment over flat pilasters, tall windows at the sides, a blue central door up a stoop."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01053/0049.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1053 lot 49",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#713204f-a",
+    "archive": "NYPL photograph shown by OldNYC",
+    "callNumber": "713204f-a",
+    "date": "1931-04-14",
+    "shows": "The same temple front, then a church",
+    "rights": "see NYPL; study only"
+   }
+  ],
+  "records": [],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 12.9 m here, without a front of its own yet. That fits; the front should be a white pedimented temple front.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1053-51",
+   "today": "1-1053-51"
+  },
+  "gameId": 2720,
+  "address": "438 W 44th Street",
+  "name": null,
+  "built": "1901 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 17.2,
+  "heightSource": "city footprint record",
+  "storeys": "5 (city filing; lower floors hidden by a tree)",
+  "footprint": null,
+  "use": "Rowhouse, lived in",
+  "front": {
+   "west44th": "Dark red brick, three windows a floor, flat parapet, taller than its neighbors."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01053/0051.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1053 lot 51",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.2 m here, without a front of its own yet. That fits five levels.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1053-52",
+   "today": "1-1053-52"
+  },
+  "gameId": 2611,
+  "address": "440 W 44th Street",
+  "name": null,
+  "built": "1900 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 13.3,
+  "heightSource": "city footprint record",
+  "storeys": "4 (raised basement and three above)",
+  "footprint": null,
+  "use": "Rowhouse, lived in",
+  "front": {
+   "west44th": "Gray-blue painted, three windows a floor, white door frame, pale cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01053/0052.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1053 lot 52",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 13.3 m here, without a front of its own yet. That fits a house of three stories over a raised basement.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1053-152",
+   "today": "1-1053-152"
+  },
+  "gameId": 3159,
+  "address": "442 W 44th Street",
+  "name": null,
+  "built": "1899 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 14.1,
+  "heightSource": "city footprint record",
+  "storeys": "4 (raised basement and three above)",
+  "footprint": null,
+  "use": "Rowhouse, lived in",
+  "front": {
+   "west44th": "Red brick, three windows a floor, stoop, plain parapet."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01053/0152.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1053 lot 152",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 14.1 m here, without a front of its own yet. That fits a house of three stories over a raised basement.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1053-53",
+   "today": "1-1053-53"
+  },
+  "gameId": 836,
+  "address": "444 W 44th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 14,
+  "heightSource": "city footprint record",
+  "storeys": "4 (raised basement and three above)",
+  "footprint": null,
+  "use": "Rowhouse, lived in",
+  "front": {
+   "west44th": "Orange-red brick, three windows a floor, bracketed cornice, stoop."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01053/0053.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1053 lot 53",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "How much of the ivy was there in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 14 m here, without a front of its own yet. That fits a house of three stories over a raised basement.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1053-54",
+   "today": "1-1053-54"
+  },
+  "gameId": 810,
+  "address": "446 W 44th Street",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 13.2,
+  "heightSource": "city footprint record",
+  "storeys": "4 (raised basement and three above)",
+  "footprint": null,
+  "use": "Rowhouse, lived in",
+  "front": {
+   "west44th": "Brick covered with ivy, stoop, bracketed cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01053/0054.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1053 lot 54",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 13.2 m here, without a front of its own yet. That fits a house of three stories over a raised basement.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1053-55",
+   "today": "1-1053-55"
+  },
+  "gameId": 1189,
+  "address": "448 W 44th Street",
+  "name": null,
+  "built": "1899 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 13.6,
+  "heightSource": "city footprint record",
+  "storeys": "4 (raised basement and three above)",
+  "footprint": null,
+  "use": "Rowhouse, lived in",
+  "front": {
+   "west44th": "Brownstone tan, arched windows with window boxes, carved door hood, bracketed cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01053/0055.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1053 lot 55",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 13.6 m here, without a front of its own yet. That fits a house of three stories over a raised basement.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1053-56",
+   "today": "1-1053-56"
+  },
+  "gameId": 2895,
+  "address": "450 W 44th Street",
+  "name": null,
+  "built": "1899 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 14.2,
+  "heightSource": "city footprint record",
+  "storeys": "4 (raised basement and three above)",
+  "footprint": null,
+  "use": "Rowhouse, lived in",
+  "front": {
+   "west44th": "Tan stone, round-arched windows, carved door hood up a high stoop, cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01053/0056.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1053 lot 56",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 14.2 m here, without a front of its own yet. That fits a house of three stories over a raised basement.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1053-156",
+   "today": "1-1053-156"
+  },
+  "gameId": 1684,
+  "address": "452 W 44th Street",
+  "name": null,
+  "built": "1899 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 14.5,
+  "heightSource": "city footprint record",
+  "storeys": "4 (raised basement and three above)",
+  "footprint": null,
+  "use": "Rowhouse, lived in",
+  "front": {
+   "west44th": "Gray-brown stone, heavy lintels, carved door hood, stoop, cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01053/0156.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1053 lot 156",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 14.5 m here, without a front of its own yet. That fits a house of three stories over a raised basement.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1053-57",
+   "today": "1-1053-57"
+  },
+  "gameId": 1647,
+  "address": "454 W 44th Street",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 14.5,
+  "heightSource": "city footprint record",
+  "storeys": "4 (raised basement and three above)",
+  "footprint": null,
+  "use": "Rowhouse, lived in",
+  "front": {
+   "west44th": "Gray stone front, arched double door up a stoop, cornice. Matches 452."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01053/0057.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1053 lot 57",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 14.5 m here, without a front of its own yet. That fits a house of three stories over a raised basement.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1053-58",
+   "today": "1-1053-58"
+  },
+  "gameId": 1537,
+  "address": "456 W 44th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 15.7,
+  "heightSource": "city footprint record",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Rowhouse, lived in",
+  "front": {
+   "west44th": "Red brick with window shutters, three windows a floor, bracketed cornice, door at street level."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01053/0058.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1053 lot 58",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 15.7 m here, without a front of its own yet. That fits the 4 stories counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1053-59",
+   "today": "1-1053-59"
+  },
+  "gameId": "2421, 2033",
+  "address": "460 W 44th Street",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 17.1,
+  "heightSource": "city footprint record",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Apartment or institutional building",
+  "front": {
+   "west44th": "Painted tan-gray, four windows a floor, dark bracketed cornice, low door."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01053/0059.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1053 lot 59",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "The use in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.1 m here, without a front of its own yet. That fits the 4 stories counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1053-146",
+   "today": "1-1053-7502"
+  },
+  "gameId": 2120,
+  "address": "426 W 44th Street",
+  "name": null,
+  "built": "1901 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 13.1,
+  "heightSource": "city footprint record",
+  "storeys": "4 (raised basement and three above)",
+  "footprint": null,
+  "use": "Rowhouse, lived in",
+  "front": {
+   "west44th": "Gray-blue painted, three windows a floor, white door frame up a stoop."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01053/0146.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1053 lot 146",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 13.1 m here, without a front of its own yet. That fits a house of three stories over a raised basement.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ }
+]

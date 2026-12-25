@@ -1,0 +1,98 @@
+{
+ "note": "Block 823: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"ready\": false means: do not take the old building out yet. \"open\" lists cases that need a person or another source.",
+ "source": "docs/research/buildings/823.json",
+ "buildings": [
+  {
+   "building": 920094,
+   "new": true,
+   "replaces": [
+    3824,
+    3825
+   ],
+   "lot": "823/16",
+   "name": null,
+   "address": "41 W 21st Street",
+   "built": "1948 (Siegel & Glenn; Landmarks report)",
+   "storeys": 1,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "stories x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 4.5,
+     "ring": [
+      [
+       -213.4,
+       92.7
+      ],
+      [
+       -213.2,
+       117.9
+      ],
+      [
+       -209.9,
+       117.9
+      ],
+      [
+       -209.8,
+       122.2
+      ],
+      [
+       -221.6,
+       122.2
+      ],
+      [
+       -222.2,
+       94.2
+      ],
+      [
+       -222.3,
+       92.7
+      ],
+      [
+       -213.4,
+       92.7
+      ]
+     ]
+    }
+   ],
+   "ready": false,
+   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 3824: about 281 of 344 m2; 3825: about 477 of 682 m2"
+  }
+ ],
+ "open": [
+  {
+   "building": 3825,
+   "address": "35-39 W 21st Street",
+   "why": "a parking lot long before 1974 by the landmark report LP-1609: this building can go"
+  },
+  {
+   "building": 3824,
+   "address": "35-39 W 21st Street",
+   "why": "a parking lot long before 1974 by the landmark report LP-1609: this building can go"
+  },
+  {
+   "building": 3823,
+   "address": "35-39 W 21st Street",
+   "why": "a parking lot long before 1974 by the landmark report LP-1609: this building can go"
+  },
+  {
+   "building": 3461,
+   "address": "7-13 W 21st Street / 6-14 W 22nd Street",
+   "why": "a parking lot long before 1974 by the landmark report LP-1609: this building can go"
+  },
+  {
+   "building": 3462,
+   "address": "7-13 W 21st Street / 6-14 W 22nd Street",
+   "why": "a parking lot long before 1974 by the landmark report LP-1609: this building can go"
+  },
+  {
+   "building": 3823,
+   "address": "38 W 22nd Street",
+   "why": "a parking lot long before 1974 by the landmark report LP-1609: this building can go"
+  }
+ ]
+}

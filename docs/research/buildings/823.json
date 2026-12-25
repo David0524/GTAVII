@@ -1,0 +1,1863 @@
+[
+ {
+  "lot": {
+   "1974": "1-823-1",
+   "today": "1-823-1"
+  },
+  "gameId": 2554,
+  "address": "676 Sixth Avenue, corner of W 21st (with 59 W 21st)",
+  "name": null,
+  "built": "1900; front reduced and altered 1963 (Landmarks report); 59 W 21st built 1861, cut from four stories to two in 1963",
+  "demolished": null,
+  "heightM": 9,
+  "heightSource": "city footprint record",
+  "storeys": 2,
+  "footprint": null,
+  "use": "Two-story store building",
+  "front": {
+   "sixthAvenue": "Narrow two-story brick front painted white, with remains of neo-Renaissance trim on the second story.",
+   "west21st": "Long painted brick side, narrow single windows upstairs; the old 59 W 21st joined to it (two stories, four steel windows)."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "In the 1980s: a large yellow gridded window on the ground floor at the corner and a bar or restaurant sign. The report (1989) calls the large window recently installed.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 1",
+    "date": "1983-88",
+    "shows": "Corner, both fronts",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Landmarks Preservation Commission, Ladies' Mile Historic District Designation Report, LP-1609 (1989)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "What the ground floor looked like in summer 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 9 m here, without a front of its own yet. That fits the 2 stories counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-823-2",
+   "today": "1-823-2"
+  },
+  "gameId": 3500,
+  "address": "678 Sixth Avenue",
+  "name": null,
+  "built": "1870 (John G. Prague)",
+  "demolished": null,
+  "heightM": 19.2,
+  "heightSource": "city footprint record",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Narrow old multiple dwelling with a ground-floor store",
+  "front": {
+   "sixthAvenue": "Painted brick and stone, orange-brown in the 1980s. Ground-floor shop under a metal cornice; a wide three-part window on floor 2; three windows on floors 3 and 4; three round-headed windows on floor 5; green bracketed cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0002.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 2",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Landmarks Preservation Commission, Ladies' Mile Historic District Designation Report, LP-1609 (1989)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The wall color in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 19.2 m here, without a front of its own yet. That fits the 5 stories counted. The one map block covers both 678 (five stories) and 680 (four).",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-823-3",
+   "today": "1-823-2"
+  },
+  "gameId": 3500,
+  "address": "680 Sixth Avenue",
+  "name": null,
+  "built": "1870 (Julius Munckwitz)",
+  "demolished": null,
+  "heightM": 19.2,
+  "heightSource": "city footprint record",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Former small hotel; store and lofts",
+  "front": {
+   "sixthAvenue": "Red brick in the 1980s (the report says Ohio stone, painted), four windows on each upper floor, fire escape, dark cornice. Shop floor with a long white sign."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "In the 1980s the shop sign reads Wolf Paper & Twine Co.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0003.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 3",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Landmarks Preservation Commission, Ladies' Mile Historic District Designation Report, LP-1609 (1989)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the wall was red brick or painted stone: the report and the photo read differently"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The map has a building of 19.2 m here, without a front of its own yet. It is one block over both 678 and 680; 680 had four stories and was lower than its neighbor, with its own front and fire escape.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-823-4",
+   "today": "1-823-4"
+  },
+  "gameId": 3337,
+  "address": "682 Sixth Avenue (Hall Building)",
+  "name": "Hall Building",
+  "built": "1897 (Stephenson & Greene)",
+  "demolished": null,
+  "heightM": 31.9,
+  "heightSource": "city footprint record",
+  "storeys": 8,
+  "footprint": null,
+  "use": "Store and loft building",
+  "front": {
+   "sixthAvenue": "Very narrow, pale stone and buff brick. Two-story base; a wide bowed or three-part window in the transitional story; upper floors with wide window groups; a lighter top story under a projecting cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Ground floor sign in the 1980s reads as a company name starting Green.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0004.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 4",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Landmarks Preservation Commission, Ladies' Mile Historic District Designation Report, LP-1609 (1989)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 31.9 m here, without a front of its own yet. That fits the 8 stories counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-823-6",
+   "today": "1-823-6"
+  },
+  "gameId": 3566,
+  "address": "57 W 21st Street",
+  "name": null,
+  "built": "1851; present two-story form 1964 (Landmarks report)",
+  "demolished": null,
+  "heightM": 8.8,
+  "heightSource": "city footprint record",
+  "storeys": 2,
+  "footprint": null,
+  "use": "Former dwelling and stable, a business building",
+  "front": {
+   "west21st": "Two stories of tan brick; one wide horizontal window upstairs; garage door, shop window and door below a flat canopy."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s sign: Ace Pump Co.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0006.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 6",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Landmarks Preservation Commission, Ladies' Mile Historic District Designation Report, LP-1609 (1989)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 8.8 m here, without a front of its own yet. That fits the 2 stories counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-823-9",
+   "today": "1-823-9"
+  },
+  "gameId": 3696,
+  "address": "53-55 W 21st Street",
+  "name": null,
+  "built": "1901-02 (Mortimer C. Merritt)",
+  "demolished": null,
+  "heightM": 23.1,
+  "heightSource": "city footprint record",
+  "storeys": 6,
+  "footprint": null,
+  "use": "Store and loft building",
+  "front": {
+   "west21st": "Buff brick, stone and terra cotta, two wide bays. Stone-framed two-story base with canted bay windows on floor 2 and a small pediment above; dark projecting metal cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s shop sign: Design World.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0009.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 9",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Landmarks Preservation Commission, Ladies' Mile Historic District Designation Report, LP-1609 (1989)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 23.1 m here, without a front of its own yet. That fits the 6 stories counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-823-10",
+   "today": "1-823-10"
+  },
+  "gameId": 3324,
+  "address": "45-51 W 21st Street",
+  "name": null,
+  "built": "1902 (William Ormiston Tait)",
+  "demolished": null,
+  "heightM": 23.2,
+  "heightSource": "city footprint record",
+  "storeys": "6 (Landmarks report; not countable in the photo)",
+  "footprint": null,
+  "use": "Two joined store and loft buildings",
+  "front": {
+   "west21st": "110 ft of red brick with contrasting white stone ornament, two mirrored halves; stone doorways; dark in the 1980s photo."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0010.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 10",
+    "date": "1983-88",
+    "shows": "Front, at a sharp angle, in shadow",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Landmarks Preservation Commission, Ladies' Mile Historic District Designation Report, LP-1609 (1989)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 23.2 m here, without a front of its own yet. That fits six stories.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-823-15",
+   "today": "1-823-7501"
+  },
+  "gameId": 3994,
+  "address": "43 W 21st Street",
+  "name": null,
+  "built": "1910 (Emanuel Sommers)",
+  "demolished": null,
+  "heightM": 17.7,
+  "heightSource": "city footprint record",
+  "storeys": "4 (Landmarks report and the photo)",
+  "footprint": null,
+  "use": "Small store and loft building",
+  "front": {
+   "west21st": "Twin buff brick piers with stone banding; ground floor with paired metal doors and a stained-glass transom (red in the photo); wide Chicago-style window on floor 2; fire escape at the left."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0015.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 15",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Landmarks Preservation Commission, Ladies' Mile Historic District Designation Report, LP-1609 (1989)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The roof height in 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The map has a building of 17.7 m here, without a front of its own yet. The building had four stories; the city record marks a 1998 alteration and five stories today, so the height likely includes a later floor.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-823-16",
+   "today": "1-823-17"
+  },
+  "gameId": 3825,
+  "address": "41 W 21st Street",
+  "name": null,
+  "built": "1948 (Siegel & Glenn; Landmarks report)",
+  "demolished": "2006 (city demolition filing)",
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 1,
+  "footprint": null,
+  "use": "One-story garage",
+  "front": {
+   "west21st": "Low buff brick front: garage door at the left, a window in cinder block, a metal door, stone coping."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s sign: Bauman Plumbing Corp.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0016.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 16",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Landmarks Preservation Commission, Ladies' Mile Historic District Designation Report, LP-1609 (1989)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has a stand-in loft of 36.2 m over most of this lot. A one-story garage stood here.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-823-17",
+   "today": "1-823-17"
+  },
+  "gameId": "3825, 3824, 3823",
+  "address": "35-39 W 21st Street",
+  "name": null,
+  "built": "Cleared 1965 (Landmarks report)",
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Open parking lot",
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": "Three lofts demolished in 1965, open since (demolition filing quoted in LP-1609).",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0017.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 17",
+    "date": "1983-88",
+    "shows": "The open lot",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Landmarks Preservation Commission, Ladies' Mile Historic District Designation Report, LP-1609 (1989)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "should not exist",
+  "verdictWhy": "The map has stand-ins of 36.2, 8.2 and 4.7 m here. The lot was a parking lot from 1965, per the Landmarks report, and in the 1980s photo.",
+  "grade": 1,
+  "visibility": 0.003,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-823-20",
+   "today": "1-823-7503"
+  },
+  "gameId": 3984,
+  "address": "31-33 W 21st Street",
+  "name": null,
+  "built": "1907 (William G. Pigueron)",
+  "demolished": null,
+  "heightM": 46.3,
+  "heightSource": "city footprint record",
+  "storeys": "11 (Landmarks report; not fully countable in the photo)",
+  "footprint": null,
+  "use": "Store and loft building",
+  "front": {
+   "west21st": "Three-story stone base with piers and a Greek key frieze; dark brick and metal shaft above; blank painted side wall showing to the east or west."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0020.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 20",
+    "date": "1983-88",
+    "shows": "Front and side wall, at an angle",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Landmarks Preservation Commission, Ladies' Mile Historic District Designation Report, LP-1609 (1989)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 46.3 m here, without a front of its own yet. That fits eleven stories.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-823-23",
+   "today": "1-823-7508"
+  },
+  "gameId": 3659,
+  "address": "29 W 21st Street",
+  "name": null,
+  "built": "1909 (James E. Ware & Sons)",
+  "demolished": null,
+  "heightM": 22.7,
+  "heightSource": "city footprint record",
+  "storeys": 6,
+  "footprint": null,
+  "use": "Store and loft building",
+  "front": {
+   "west21st": "25 ft wide: buff brick piers at the sides, stories 2 to 6 as dark metal bands of three-part windows, projecting cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0023.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 23",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Landmarks Preservation Commission, Ladies' Mile Historic District Designation Report, LP-1609 (1989)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "The map has a building of 22.7 m here, without a front of its own yet. The building had six stories; a floor was added by a 2008 filing (65 ft to 87 ft).",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-823-24",
+   "today": "1-823-24"
+  },
+  "gameId": 2468,
+  "address": "19-27 W 21st Street (Spero Building)",
+  "name": "Spero Building",
+  "built": "1907-08 (Robert D. Kohn)",
+  "demolished": null,
+  "heightM": 46.7,
+  "heightSource": "city footprint record",
+  "storeys": "12 (Landmarks report; not countable in the photo)",
+  "footprint": null,
+  "use": "Store and loft building",
+  "front": {
+   "west21st": "Art Nouveau, limestone and buff brick: tall continuous piers, arched openings at the base."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0024.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 24",
+    "date": "1983-88",
+    "shows": "Front at a sharp angle, in shadow",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Landmarks Preservation Commission, Ladies' Mile Historic District Designation Report, LP-1609 (1989)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 46.7 m here, without a front of its own yet. That fits twelve stories.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-823-29",
+   "today": "1-823-29"
+  },
+  "gameId": 1807,
+  "address": "15-17 W 21st Street / 16-18 W 22nd Street",
+  "name": null,
+  "built": "1910 (William H. Birkmire)",
+  "demolished": null,
+  "heightM": 45.9,
+  "heightSource": "city footprint record",
+  "storeys": "12 (Landmarks report; the photo agrees)",
+  "footprint": null,
+  "use": "Through-block store and loft building",
+  "front": {
+   "west21st": "Terra cotta, stone and buff brick on both streets: two-story base, plain grid of wide window bays above; white painted side wall with many small windows."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0029.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 29",
+    "date": "1983-88",
+    "shows": "21st Street front and side wall",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Landmarks Preservation Commission, Ladies' Mile Historic District Designation Report, LP-1609 (1989)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 45.9 m here, without a front of its own yet. That fits the 12 (Landmarks report; the photo agrees) stories counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-823-31",
+   "today": "1-823-7507"
+  },
+  "gameId": "3461, 3462",
+  "address": "7-13 W 21st Street / 6-14 W 22nd Street",
+  "name": null,
+  "built": "Cleared 1926 (Landmarks report)",
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Open parking lot through the block, fenced",
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": "Nine houses demolished in 1926, open since (demolition filing quoted in LP-1609).",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0031.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 31",
+    "date": "1983-88",
+    "shows": "The parking lot",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Landmarks Preservation Commission, Ladies' Mile Historic District Designation Report, LP-1609 (1989)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "should not exist",
+  "verdictWhy": "The map has stand-ins of 50.2 and 22.2 m here. This was a parking lot from 1926, per the Landmarks report, and in the 1980s photo.",
+  "grade": 1,
+  "visibility": 0.031,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-823-35",
+   "today": "1-823-35"
+  },
+  "gameId": 55,
+  "address": "5 W 21st Street",
+  "name": null,
+  "built": "1851; extended for business 1919",
+  "demolished": null,
+  "heightM": 17.6,
+  "heightSource": "city footprint record",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Former dwelling with a two-story shop front",
+  "front": {
+   "west21st": "Brownstone (painted) upper floors set back behind a two-story brick extension at the building line; fire escape; flat cornice. Dark in the 1980s."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0035.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 35",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Landmarks Preservation Commission, Ladies' Mile Historic District Designation Report, LP-1609 (1989)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.6 m here, without a front of its own yet. That fits the 5 stories counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-823-37",
+   "today": "1-823-7506"
+  },
+  "gameId": 3458,
+  "address": "162 Fifth Avenue, corner of W 21st",
+  "name": "Union Exchange Bank building",
+  "built": "1903 (Buchman & Fox)",
+  "demolished": null,
+  "heightM": 46,
+  "heightSource": "city footprint record",
+  "storeys": "11 (Landmarks report; the photo agrees)",
+  "footprint": null,
+  "use": "Store and loft building, L-shaped",
+  "front": {
+   "fifthAvenue": "Stone, white brick and terra cotta: rusticated two-story base, banded shaft of paired windows, ornate top floors with round medallions under a big projecting metal cornice.",
+   "west21st": "Repeats the Fifth Avenue pattern."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "A filing of 2016 planned an added story (150 ft to 165 ft).",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0037.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 37",
+    "date": "1983-88",
+    "shows": "Corner and both fronts",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Landmarks Preservation Commission, Ladies' Mile Historic District Designation Report, LP-1609 (1989)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 46 m here, without a front of its own yet. That fits eleven tall stories.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-823-41",
+   "today": "1-823-41"
+  },
+  "gameId": 793,
+  "address": "164 Fifth Avenue",
+  "name": null,
+  "built": "1918 (Starrett & Van Vleck)",
+  "demolished": null,
+  "heightM": 19.6,
+  "heightSource": "city footprint record",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Store and loft; lodge building from the late 1970s",
+  "front": {
+   "fifthAvenue": "Stone front between tall pilasters; large metal-framed multi-pane windows filling floors 2 and 3; lettered frieze 'Knights of Pythias'; three openings on floor 4; low parapet with green copper coping."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "The Knights of Pythias took the building in the late 1970s (Landmarks report), so the lettering and the walled-up ground floor may be later than 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0041.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 41",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Landmarks Preservation Commission, Ladies' Mile Historic District Designation Report, LP-1609 (1989)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the 'Knights of Pythias' lettering was up in summer 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 19.6 m here, without a front of its own yet. That fits the 4 stories counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-823-42",
+   "today": "1-823-42"
+  },
+  "gameId": 744,
+  "address": "166 Fifth Avenue",
+  "name": null,
+  "built": "1899-1900 (Parfitt Brothers)",
+  "demolished": null,
+  "heightM": 23.6,
+  "heightSource": "city footprint record",
+  "storeys": 7,
+  "footprint": null,
+  "use": "Store and loft building",
+  "front": {
+   "fifthAvenue": "Stone and buff brick, three bays, Northern Renaissance: pilasters and bands on every floor, three round arches near the top and a tall ornamented gable."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s shop sign: Andrews.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0042.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 42",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Landmarks Preservation Commission, Ladies' Mile Historic District Designation Report, LP-1609 (1989)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 23.6 m here, without a front of its own yet. That fits the 7 stories counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-823-43",
+   "today": "1-823-43"
+  },
+  "gameId": 3109,
+  "address": "168 Fifth Avenue (Gertner Building)",
+  "name": "Gertner Building",
+  "built": "Two houses of 1851, joined behind a new front 1921",
+  "demolished": null,
+  "heightM": 21.4,
+  "heightSource": "city footprint record",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Store and loft building",
+  "front": {
+   "fifthAvenue": "Pale limestone and yellow brick. Double-height pilasters split the second story in two; above, long bands of windows on floors 3 to 5; flat top."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0043.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 43",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Landmarks Preservation Commission, Ladies' Mile Historic District Designation Report, LP-1609 (1989)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 21.4 m here, without a front of its own yet. That fits the 5 stories counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-823-45",
+   "today": "1-823-7502"
+  },
+  "gameId": 3983,
+  "address": "170 Fifth Avenue, corner of W 22nd (Sohmer Building)",
+  "name": "Sohmer Building",
+  "built": "1897-98 (Robert Maynicke)",
+  "demolished": null,
+  "heightM": 54.3,
+  "heightSource": "city footprint record",
+  "storeys": "12 plus a domed top (Landmarks report; the photo agrees)",
+  "footprint": null,
+  "use": "Store and loft building",
+  "front": {
+   "fifthAvenue": "Very narrow (29 ft), stone and painted brick: two-story base with rusticated piers, three windows a floor, bands, and the octagonal crown and dome on top.",
+   "west22nd": "Long side, three-bay stone section at the Fifth Avenue end."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0045.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 45",
+    "date": "1983-88",
+    "shows": "Fifth Avenue front and 22nd Street side",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Landmarks Preservation Commission, Ladies' Mile Historic District Designation Report, LP-1609 (1989)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 54.3 m here, without a front of its own yet. That fits twelve stories and the dome.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-823-47",
+   "today": "1-823-47"
+  },
+  "gameId": 3628,
+  "address": "4 W 22nd Street",
+  "name": null,
+  "built": "1903 (James Barnes Baker)",
+  "demolished": null,
+  "heightM": 43.2,
+  "heightSource": "city footprint record",
+  "storeys": "12 (Landmarks report)",
+  "footprint": null,
+  "use": "Store and loft building",
+  "front": {
+   "west22nd": "Narrow Beaux-Arts front of terra cotta and brick: a tall arched two-story entrance base, three windows a floor, rich top; bare side wall."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0047.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 47",
+    "date": "1983-88",
+    "shows": "Front and side wall",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Landmarks Preservation Commission, Ladies' Mile Historic District Designation Report, LP-1609 (1989)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 43.2 m here, without a front of its own yet. That fits twelve stories.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-823-55",
+   "today": "1-823-55"
+  },
+  "gameId": 1271,
+  "address": "20-26 W 22nd Street (Taylor Building)",
+  "name": "Taylor Building",
+  "built": "1910-11 (Louis Korn)",
+  "demolished": null,
+  "heightM": 61.3,
+  "heightSource": "city footprint record",
+  "storeys": "16 (Landmarks report; not fully countable in the photo)",
+  "footprint": null,
+  "use": "Store and loft building",
+  "front": {
+   "west22nd": "104 ft of white brick, stone and terra cotta: rusticated two-story stone base under a cornice, regular piers and windows above."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0055.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 55",
+    "date": "1983-88",
+    "shows": "Front at an angle",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Landmarks Preservation Commission, Ladies' Mile Historic District Designation Report, LP-1609 (1989)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 61.3 m here, without a front of its own yet. That fits sixteen stories.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-823-59",
+   "today": "1-823-59"
+  },
+  "gameId": 3801,
+  "address": "28-30 W 22nd Street",
+  "name": null,
+  "built": "1904-05 (Schickel & Ditmars)",
+  "demolished": null,
+  "heightM": 23.3,
+  "heightSource": "city footprint record",
+  "storeys": 6,
+  "footprint": null,
+  "use": "Store and loft building",
+  "front": {
+   "west22nd": "Stone, 50 ft wide, large Chicago-style windows between thin piers; two-story base with cartouches; metal cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0059.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 59",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Landmarks Preservation Commission, Ladies' Mile Historic District Designation Report, LP-1609 (1989)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 23.3 m here, without a front of its own yet. That fits the 6 stories counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-823-61",
+   "today": "1-823-61"
+  },
+  "gameId": 3413,
+  "address": "32 W 22nd Street",
+  "name": null,
+  "built": "1904-05 (Schickel & Ditmars)",
+  "demolished": null,
+  "heightM": 23.3,
+  "heightSource": "city footprint record",
+  "storeys": 6,
+  "footprint": null,
+  "use": "Store and loft building",
+  "front": {
+   "west22nd": "Stone, two wide window bays a floor; base with oversized consoles under a dentiled cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0061.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 61",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Landmarks Preservation Commission, Ladies' Mile Historic District Designation Report, LP-1609 (1989)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 23.3 m here, without a front of its own yet. That fits the 6 stories counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-823-62",
+   "today": "1-823-62"
+  },
+  "gameId": 3630,
+  "address": "34 W 22nd Street",
+  "name": null,
+  "built": "1898-99 (Pollard & Steinam)",
+  "demolished": null,
+  "heightM": 21.8,
+  "heightSource": "city footprint record",
+  "storeys": 6,
+  "footprint": null,
+  "use": "Store and loft building",
+  "front": {
+   "west22nd": "Stone and brick, narrow; wide window bands, green-dark in the 1980s on floors 3 to 6; stone frame around floors 1 and 2; dark cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "A flag banner and a boarded shop front in the 1980s.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0062.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 62",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Landmarks Preservation Commission, Ladies' Mile Historic District Designation Report, LP-1609 (1989)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 21.8 m here, without a front of its own yet. That fits the 6 stories counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-823-63",
+   "today": "1-823-63"
+  },
+  "gameId": 1768,
+  "address": "36 W 22nd Street",
+  "name": null,
+  "built": "1903 (George F. Pelham)",
+  "demolished": null,
+  "heightM": 23.4,
+  "heightSource": "city footprint record",
+  "storeys": 7,
+  "footprint": null,
+  "use": "Store and loft building",
+  "front": {
+   "west22nd": "Narrow pale stone front, two bays a floor, a fire escape across the upper floors, two-story base with a cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s shop sign ends in 'Imports'.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0063.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 63",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Landmarks Preservation Commission, Ladies' Mile Historic District Designation Report, LP-1609 (1989)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 23.4 m here, without a front of its own yet. That fits the 7 stories counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-823-64",
+   "today": "1-823-17"
+  },
+  "gameId": 3823,
+  "address": "38 W 22nd Street",
+  "name": null,
+  "built": "Cleared 1966 (Landmarks report)",
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Open parking lot, fenced",
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": "House demolished in 1966, open since (demolition filing quoted in LP-1609).",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0064.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 64",
+    "date": "1983-88",
+    "shows": "The open lot",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Landmarks Preservation Commission, Ladies' Mile Historic District Designation Report, LP-1609 (1989)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "should not exist",
+  "verdictWhy": "The map has a stand-in of 4.7 m here. This was a parking lot from 1966, per the Landmarks report, and in the 1980s photo.",
+  "grade": 1,
+  "visibility": 0.003,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-823-65",
+   "today": "1-823-65"
+  },
+  "gameId": 3599,
+  "address": "40-42 W 22nd Street",
+  "name": null,
+  "built": "1909-10 (Korn & Zipkes)",
+  "demolished": null,
+  "heightM": 45.7,
+  "heightSource": "city footprint record",
+  "storeys": "12 (Landmarks report)",
+  "footprint": null,
+  "use": "Store and loft building",
+  "front": {
+   "west22nd": "Stone and buff brick, 46 ft: three-story rusticated stone frame with a balustraded parapet, plain shaft above."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0065.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 65",
+    "date": "1983-88",
+    "shows": "Front at an angle",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Landmarks Preservation Commission, Ladies' Mile Historic District Designation Report, LP-1609 (1989)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 45.7 m here, without a front of its own yet. That fits twelve stories.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-823-67",
+   "today": "1-823-7504"
+  },
+  "gameId": 4021,
+  "address": "44 W 22nd Street",
+  "name": null,
+  "built": "House of 1851, rebuilt for business with a new metal front in 1893",
+  "demolished": null,
+  "heightM": 19.8,
+  "heightSource": "city footprint record",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Loft with ground-floor shop",
+  "front": {
+   "west22nd": "Narrow metal front: double-height pilasters and a cornice over floor 2, windows with small balcony rails above, ornamented top cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0067.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 67",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Landmarks Preservation Commission, Ladies' Mile Historic District Designation Report, LP-1609 (1989)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The roof height in 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The map has a building of 19.8 m here, without a front of its own yet. The building had five stories; the city record has six today and an alteration of 2005.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-823-68",
+   "today": "1-823-68"
+  },
+  "gameId": 3596,
+  "address": "46 W 22nd Street",
+  "name": null,
+  "built": "1850; mansard 1872; shop extension 1907",
+  "demolished": null,
+  "heightM": 16.9,
+  "heightSource": "city footprint record",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Former dwelling with shops",
+  "front": {
+   "west22nd": "Brownstone, three windows a floor on floors 3 and 4, a dark mansard on top, a two-story extension to the building line at the bottom."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s: a yellow hero shop sign.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0068.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 68",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Landmarks Preservation Commission, Ladies' Mile Historic District Designation Report, LP-1609 (1989)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 16.9 m here, without a front of its own yet. That fits the 5 stories counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-823-69",
+   "today": "1-823-69"
+  },
+  "gameId": 3624,
+  "address": "48 W 22nd Street",
+  "name": null,
+  "built": "1903-04 (Parish & Schroeder)",
+  "demolished": null,
+  "heightM": 21.4,
+  "heightSource": "city footprint record",
+  "storeys": 6,
+  "footprint": null,
+  "use": "Store and loft building",
+  "front": {
+   "west22nd": "Stone and painted brick, narrow: a big arched stone frame at floor 2, glass-filled bands on floors 3 to 6, bracketed cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0069.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 69",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Landmarks Preservation Commission, Ladies' Mile Historic District Designation Report, LP-1609 (1989)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 21.4 m here, without a front of its own yet. That fits the 6 stories counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-823-70",
+   "today": "1-823-70"
+  },
+  "gameId": 3635,
+  "address": "50 W 22nd Street",
+  "name": null,
+  "built": "1851; show windows added about 1888",
+  "demolished": null,
+  "heightM": 13.6,
+  "heightSource": "city footprint record",
+  "storeys": "4 (three stories over a raised basement)",
+  "footprint": null,
+  "use": "Former rowhouse with shops",
+  "front": {
+   "west22nd": "Brownstone painted white, three windows a floor, bracketed cornice, stoop, a projecting two-level show window, fire escape."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0070.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 70",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Landmarks Preservation Commission, Ladies' Mile Historic District Designation Report, LP-1609 (1989)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 13.6 m here, without a front of its own yet. That fits the 4 (three stories over a raised basement) stories counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-823-71",
+   "today": "1-823-7505"
+  },
+  "gameId": 239,
+  "address": "52 W 22nd Street",
+  "name": null,
+  "built": "1851; show windows added about 1887",
+  "demolished": null,
+  "heightM": 13.8,
+  "heightSource": "city footprint record",
+  "storeys": "4 (three stories over a raised basement)",
+  "footprint": null,
+  "use": "Former rowhouse with shops",
+  "front": {
+   "west22nd": "Twin of 50: brownstone painted orange-brown in the 1980s, three windows a floor, green bracketed cornice, stoop, show window, fire escape."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0071.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 71",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Landmarks Preservation Commission, Ladies' Mile Historic District Designation Report, LP-1609 (1989)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The paint color in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 13.8 m here, without a front of its own yet. That fits the 4 (three stories over a raised basement) stories counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-823-72",
+   "today": "1-823-72"
+  },
+  "gameId": 1875,
+  "address": "54 W 22nd Street",
+  "name": null,
+  "built": "1896-97 (Stephenson & Greene)",
+  "demolished": null,
+  "heightM": 21.3,
+  "heightSource": "city footprint record",
+  "storeys": 6,
+  "footprint": null,
+  "use": "Store building",
+  "front": {
+   "west22nd": "Stone and painted brick, narrow, with an ornate iron fire escape down the whole front, arched top windows and leaded glass at the ground floor."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s shop sign across floor 1 or 2.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0072.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 72",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Landmarks Preservation Commission, Ladies' Mile Historic District Designation Report, LP-1609 (1989)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 21.3 m here, without a front of its own yet. That fits the 6 stories counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-823-73",
+   "today": "1-823-73"
+  },
+  "gameId": 3365,
+  "address": "56-58 W 22nd Street",
+  "name": null,
+  "built": "1907-08 (Maynicke & Franke)",
+  "demolished": null,
+  "heightM": 45.7,
+  "heightSource": "city footprint record",
+  "storeys": "12 (Landmarks report; the photo agrees)",
+  "footprint": null,
+  "use": "Store and loft building",
+  "front": {
+   "west22nd": "Stone and buff brick, 46 ft: tall three-story stone base, grid of windows, heavy projecting cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0073.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 73",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Landmarks Preservation Commission, Ladies' Mile Historic District Designation Report, LP-1609 (1989)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 45.7 m here, without a front of its own yet. That fits twelve stories.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-823-75",
+   "today": "1-823-75"
+  },
+  "gameId": 1371,
+  "address": "60 W 22nd Street",
+  "name": null,
+  "built": "1853; new front 1891",
+  "demolished": null,
+  "heightM": 13.6,
+  "heightSource": "city footprint record",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Converted dwelling with a shop",
+  "front": {
+   "west22nd": "Narrow painted brick front, one wide three-part window a floor between brick piers, ornamented parapet."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0075.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 75",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Landmarks Preservation Commission, Ladies' Mile Historic District Designation Report, LP-1609 (1989)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 13.6 m here, without a front of its own yet. That fits the 4 stories counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-823-76",
+   "today": "1-823-76"
+  },
+  "gameId": 3235,
+  "address": "62 W 22nd Street",
+  "name": null,
+  "built": "1849; cut from four stories to two in 1935",
+  "demolished": null,
+  "heightM": 8.2,
+  "heightSource": "city footprint record",
+  "storeys": 2,
+  "footprint": null,
+  "use": "Two-story business building",
+  "front": {
+   "west22nd": "18 ft wide: shop below, a large window with side panes and transoms above, sign over it."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "The report (1989) says the second story was faced in reflective metal panels recently.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0076.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 76",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Landmarks Preservation Commission, Ladies' Mile Historic District Designation Report, LP-1609 (1989)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The second-story facing in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 8.2 m here, without a front of its own yet. That fits the 2 stories counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-823-79",
+   "today": "1-823-79"
+  },
+  "gameId": 3590,
+  "address": "688-692 Sixth Avenue, corner of W 22nd (with 64-66 W 22nd)",
+  "name": null,
+  "built": "1862; present front 1915 or later (date not determined)",
+  "demolished": null,
+  "heightM": 10.1,
+  "heightSource": "city footprint record",
+  "storeys": 3,
+  "footprint": null,
+  "use": "Five joined former houses, shops below",
+  "front": {
+   "sixthAvenue": "Buff brick, three stories, stepped parapet, paired windows, a dark continuous shop front.",
+   "west22nd": "The same brick and parapet running along 22nd Street, single narrow windows."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "The aluminum windows and shop fronts are called recent by the report (1989). 1980s sign: Pizza.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0079.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 79",
+    "date": "1983-88",
+    "shows": "Corner, both fronts",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Landmarks Preservation Commission, Ladies' Mile Historic District Designation Report, LP-1609 (1989)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The windows and shop fronts in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 10.1 m here, without a front of its own yet. That fits the 3 stories counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-823-82",
+   "today": "1-823-82"
+  },
+  "gameId": 3703,
+  "address": "686 Sixth Avenue",
+  "name": null,
+  "built": "1847; front rebuilt 1912",
+  "demolished": null,
+  "heightM": 9.8,
+  "heightSource": "city footprint record",
+  "storeys": 3,
+  "footprint": null,
+  "use": "Converted dwelling with a shop",
+  "front": {
+   "sixthAvenue": "Painted brick and sheet metal: floors 2 and 3 a metal-framed grid of windows under a metal cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s sign: Helmer Hardware.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0082.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 82",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Landmarks Preservation Commission, Ladies' Mile Historic District Designation Report, LP-1609 (1989)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 9.8 m here, without a front of its own yet. That fits the 3 stories counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-823-83",
+   "today": "1-823-83"
+  },
+  "gameId": 3553,
+  "address": "684 Sixth Avenue",
+  "name": null,
+  "built": "1847; front rebuilt 1905 (Buchman & Fox)",
+  "demolished": null,
+  "heightM": 10.2,
+  "heightSource": "city footprint record",
+  "storeys": 3,
+  "footprint": null,
+  "use": "Converted dwelling with a shop",
+  "front": {
+   "sixthAvenue": "Brick and metal: paneled piers framing wide metal windows on floors 2 and 3, metal cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s sign: a Chinese food counter.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0083.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 83",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Landmarks Preservation Commission, Ladies' Mile Historic District Designation Report, LP-1609 (1989)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 10.2 m here, without a front of its own yet. That fits the 3 stories counted.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ }
+]

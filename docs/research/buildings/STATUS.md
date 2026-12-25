@@ -17,6 +17,9 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 | [1035](1035.md) | Eighth to Ninth Avenue, W 44th to W 45th: whole block | 25 | 0 | 0 | 25 | 0 | 0 | 1 | 0 |
 | [1050](1050.md) | Ninth to Tenth Avenue, W 40th to W 41st: whole block | 11 | 0 | 0 | 9 | 2 | 0 | 3 | 0 |
 | [1051](1051.md) | Ninth to Tenth Avenue, W 41st to W 42nd: whole block | 21 | 0 | 0 | 20 | 0 | 1 | 19 | 0 |
+| [1052](1052.md) | Ninth to Tenth Avenue, W 42nd to W 43rd (Manhattan Plaza site): whole block | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
+| [1053](1053.md) | Ninth to Tenth Avenue, W 43rd to W 44th: whole block | 48 | 0 | 2 | 46 | 0 | 0 | 0 | 0 |
+| [1054](1054.md) | Ninth to Tenth Avenue, W 44th to W 45th: whole block | 27 | 0 | 0 | 26 | 1 | 0 | 0 | 0 |
 | [726](726.md) | Ninth to Tenth Avenue, W 28th to W 29th: whole block | 1 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
 | [728](728.md) | Ninth to Tenth Avenue, W 30th to W 31st: whole block | 8 | 0 | 0 | 8 | 0 | 0 | 4 | 0 |
 | [729](729.md) | Ninth to Tenth Avenue, W 31st to W 33rd (rail cut): whole block | 4 | 0 | 0 | 4 | 0 | 0 | 1 | 0 |
@@ -80,14 +83,16 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 | [813](813.md) | Seventh Avenue to Broadway, W 37th to W 38th: the avenues | 4 | 0 | 2 | 2 | 0 | 0 | 1 | 0 |
 | [814](814.md) | Seventh Avenue to Broadway, W 38th to W 39th: whole block | 2 | 1 | 0 | 1 | 0 | 0 | 1 | 0 |
 | [815](815.md) | Seventh Avenue to Broadway, W 39th to W 40th: whole block | 1 | 1 | 0 | 0 | 0 | 0 | 1 | 0 |
+| [822](822.md) | Fifth to Sixth Avenue, W 20th to W 21st: whole block | 33 | 0 | 1 | 30 | 2 | 0 | 4 | 0 |
+| [823](823.md) | Fifth to Sixth Avenue, W 21st to W 22nd: whole block | 41 | 0 | 3 | 38 | 0 | 0 | 8 | 0 |
 | [829](829.md) | Broadway to Sixth Avenue, W 27th to W 28th: whole block | 26 | 0 | 2 | 24 | 0 | 0 | 19 | 0 |
 | [993](993.md) | Broadway to Seventh Avenue, W 40th to W 41st: whole block | 7 | 0 | 0 | 7 | 0 | 0 | 1 | 0 |
-| **All** | | **1411** | 40 | 155 | 1150 | 44 | 22 | 555 | 0 |
+| **All** | | **1561** | 40 | 161 | 1290 | 48 | 22 | 567 | 0 |
 
 ## Checked by the lead
 
 Blocks 755, 758, 761, 781, 783, 784, 808, 809, 810, 744 to 749, 1013 and 1032: written by the lead from the pictures.
-Blocks 726, 728, 729, 731 to 737, 759, 760, 762, 763, 785 to 789, 803, 804, 811 to 815, 829, 1012, 1014 to 1016, 751 to 754, 770, 771, 774 to 780, 796, 797, 800 to 802, 805 to 807, 993, 1033 to 1035, 1050 and 1051: collected by helpers; the lead compared 890 of 1,188 records with the photos, all avenue corners included. The facts held in all but one (206-240 W 36th); seven verdicts were made stricter (wrong wall material is grade 2, not ok) and one color, one story count and one B were withdrawn as not proven.
+Blocks 726, 728, 729, 731 to 737, 759, 760, 762, 763, 785 to 789, 803, 804, 811 to 815, 829, 1012, 1014 to 1016, 751 to 754, 770, 771, 774 to 780, 796, 797, 800 to 802, 805 to 807, 822, 823, 993, 1033 to 1035 and 1050 to 1054: collected by helpers; the lead compared 1,030 of 1,338 records with the photos, all avenue corners included. The facts held in all but one (206-240 W 36th); seven verdicts were made stricter (wrong wall material is grade 2, not ok) and one color, one story count and one B were withdrawn as not proven.
 Random check of ten C records against the photos, 2026-12-24: nine held; one (458 Seventh Avenue) had four stories from the tax record where the photo shows two. All other story counts on W 34th were then checked again.
 
 "Missing" is said only after a look at the map itself (tools/research/game_at.py): on 2026-12-24 eighteen such verdicts were withdrawn, because the map has a building there that only lacks a front of its own.
