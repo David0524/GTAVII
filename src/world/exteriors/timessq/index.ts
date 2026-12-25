@@ -3,6 +3,7 @@ import { buildHeroBuilding, type BuildingSpec } from '../facade';
 import { collectLights, type SignLight } from '../midtown42/theater';
 import { AREA_BUILDINGS as NEXT, TO_TIMES_SQUARE } from '../midtown42';
 import { BOOTHS } from './booths';
+import { BRONZES } from './bronzes';
 import { foot1500, front1515 } from './foot1500';
 import { HOUSES, HOUSE_GROUPS } from './houses';
 import { SIGN_IDS, signs } from './signs';
@@ -10,8 +11,8 @@ import { stateColumns } from './state';
 
 /** the signs hang on this area's houses, and on three of ../midtown42's */
 const SIGNS = signs((g) => HOUSES[g] ?? NEXT[g]);
-export const AREA_BUILDINGS: Record<string, BuildingSpec> = { ...HOUSES, ts_state_columns: stateColumns(HOUSES.ts_state), ts_1500_foot: foot1500(NEXT.broadway1500), ts_1515_front: front1515(NEXT.astor1515), ...SIGNS, ...BOOTHS };
+export const AREA_BUILDINGS: Record<string, BuildingSpec> = { ...HOUSES, ts_state_columns: stateColumns(HOUSES.ts_state), ts_1500_foot: foot1500(NEXT.broadway1500), ts_1515_front: front1515(NEXT.astor1515), ...SIGNS, ...BOOTHS, ...BRONZES };
 const GROUPS: Record<string, string[]> = { ...HOUSE_GROUPS, ts_state: [...HOUSE_GROUPS.ts_state, 'ts_state_columns'], ...TO_TIMES_SQUARE, broadway1500: [...TO_TIMES_SQUARE.broadway1500, 'ts_1500_foot'], astor1515: [...TO_TIMES_SQUARE.astor1515, 'ts_1515_front'] };
-export const AREA_GROUPS: Record<string, string[]> = { recruiting: ['recruiting'], ticket_booth: ['ticket_booth'], ...Object.fromEntries(Object.entries(GROUPS).map(([g, ids]) => [g, [...ids, ...SIGN_IDS.filter(([q, id]) => q === g && SIGNS[id]).map(([, id]) => id)]])) };
+export const AREA_GROUPS: Record<string, string[]> = { recruiting: ['recruiting'], ticket_booth: ['ticket_booth'], duffy_statue: ['duffy_statue'], cohan_statue: ['cohan_statue'], ...Object.fromEntries(Object.entries(GROUPS).map(([g, ids]) => [g, [...ids, ...SIGN_IDS.filter(([q, id]) => q === g && SIGNS[id]).map(([, id]) => id)]])) };
 /** every lit sign for the light bake, as ../midtown42's signLights */
 export const signLights = (oy: (house: BuildingSpec) => number): SignLight[] => [...Object.values(SIGNS), ...Object.values(BOOTHS)].flatMap((h) => collectLights(() => buildHeroBuilding(h, oy(h), { night: true, lod: 2 })));

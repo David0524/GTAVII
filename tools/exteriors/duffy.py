@@ -1,0 +1,43 @@
+"""The two bronzes of Duffy Square, sculpted from proportions, no likeness: a chaplain in the uniform and long coat of 1918, a book in his hands, his helmet at
+his feet; and a song-and-dance man in a long coat, hat in one hand, the other on his cane: python3 tools/exteriors/duffy.py -> src/world/exteriors/timessq/bronzeMesh.ts.
+d forward, y up, s to the side; 1.9 m standing (the statues are 2.44 m and 2.62 m)"""
+import os, sys, numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from sculpt import *
+from statues import head, ridge
+def box(P, c, h, r=0.01): q = [np.abs(P[i] - c[i]) - h[i] + r for i in range(3)]; return np.sqrt(sum(np.maximum(a, 0) ** 2 for a in q)) + np.minimum(np.maximum(np.maximum(q[0], q[1]), q[2]), 0) - r
+def legs(P, w, boot):
+    f = None
+    for e in (-1, 1):
+        g = path(P, [((0.0, 0.92, 0.09 * e), 0.10), ((0.015 + 0.03 * e, 0.50, w * e), 0.072), ((-0.01 + 0.03 * e, 0.30, w * e), 0.066 if boot else 0.074), ((-0.02 + 0.03 * e, 0.07, w * e), 0.046 if boot else 0.068)], 0.03)
+        if boot: g = g + 0.005 * ridge(P[1] * 16 + np.arctan2(P[2] - w * e, P[0]) / 6.28)  # puttees
+        g = smin(g, egg(P, (0.075 + 0.03 * e, 0.045, (w + 0.02) * e), (0.135, 0.050, 0.052)), 0.02); f = g if f is None else np.minimum(f, g)
+    return f
+def coat(P, hem, flare, opening):  # shoulders, chest, a skirt that hangs in folds and stands open in front
+    d, y, s = P; phi = np.arctan2(s, d); t = np.clip((1.05 - y) / (1.05 - hem), 0, 1); a, b = 0.135 + flare * t, 0.185 + flare * 1.15 * t
+    r = np.sqrt((d / a) ** 2 + (s / b) ** 2); skirt = (r - 1) * np.minimum(a, b) * 0.9 + (0.006 + 0.022 * t) * (ridge(phi * 2.2 + 0.3 * np.sin(y * 5)) - 0.5); skirt = smax(skirt, -(y - hem), 0.012); skirt = smax(skirt, y - 1.12, 0.05); skirt = np.maximum(skirt, -(skirt + 0.035))  # cloth, not a bell full of bronze
+    skirt = smax(skirt, -np.maximum(np.abs(s) - opening * (0.25 + 0.75 * t), -d), 0.012)
+    b = smin(egg(P, (0.0, 1.22, 0), (0.135, 0.32, 0.185)), egg(P, (-0.01, 1.46, 0), (0.105, 0.095, 0.225)), 0.06); return smin(skirt, b, 0.03)
+def arm(P, e, elbow, wrist, r=0.066): return path(P, [((-0.01, 1.47, 0.205 * e), r), (elbow, r * 0.95), (wrist, r * 0.72)], 0.03) + 0.004 * ridge(P[1] * 11 + P[0] * 6)
+def chaplain(P):
+    d, y, s = P; f = smin(legs(P, 0.115, True), coat(P, 0.42, 0.075, 0.12), 0.01)
+    f = np.minimum(f, box(P, (0.0, 1.02, 0), (0.158, 0.026, 0.205), 0.01) if False else smax(egg(P, (0.0, 1.03, 0), (0.158, 0.4, 0.208)), np.abs(y - 1.03) - 0.028, 0.008))  # his belt
+    for e in (-1, 1): f = smin(f, arm(P, e, (0.02, 1.17, 0.275 * e), (0.205, 1.13, 0.085 * e)), 0.02); f = smin(f, egg(P, (0.235, 1.145, 0.062 * e), (0.040, 0.034, 0.045)), 0.015); f = smin(f, box((d - 0.055 * 0, y, s), (0.115, 1.33, 0.095 * e), (0.022, 0.05, 0.045), 0.01), 0.01); f = smin(f, cone(P, (0.045, 1.60, 0.03 * e), (0.128, 1.44, 0.10 * e), 0.028, 0.012), 0.015)  # hands, pockets, lapels of the coat
+    tilt = (d, y + (d - 0.27) * 0.45, s); f = smin(f, box(tilt, (0.275, 1.175, 0), (0.075, 0.020, 0.095), 0.008), 0.006)
+    f = smin(f, cone(P, (0.0, 1.50, 0), (0.0, 1.66, 0), 0.066, 0.058), 0.02); f = smin(f, head(P, 0.02, 1.775, 0, 0.0, False, False, 1.08), 0.012)
+    h = (P[0] - 0.30, P[1] - 0.045, P[2] - 0.30); r = np.sqrt(h[0] ** 2 + h[2] ** 2); helm = np.minimum(smax(egg(h, (0, 0, 0), (0.125, 0.105, 0.115)), -h[1], 0.004), np.maximum(r - 0.175, np.abs(h[1] + 0.012 - 0.02 * (r < 0.1)) - 0.012)); f = np.minimum(f, helm)
+    return smax(smin(f, box(P, (0.06, 0.0, 0.05), (0.33, 0.028, 0.42), 0.004), 0.004), -y - 0.02, 0.002)
+def showman(P):
+    d, y, s = P; f = smin(legs(P, 0.10, False), coat(P, 0.62, 0.05, 0.05), 0.01); f = np.minimum(f, smin(egg(P, (0.0, 1.2, 0), (0.142, 0.30, 0.19)), cone(P, (0.12, 1.42, 0), (0.135, 1.05, 0), 0.02, 0.012), 0.02))
+    f = smin(f, arm(P, 1, (-0.02, 1.18, 0.30), (0.13, 1.03, 0.33)), 0.02); f = smin(f, egg(P, (0.165, 1.01, 0.33), (0.042, 0.040, 0.038)), 0.015); f = np.minimum(f, cone(P, (0.175, 1.03, 0.33), (0.24, 0.0, 0.36), 0.013, 0.011))  # the cane
+    f = smin(f, arm(P, -1, (-0.02, 1.17, -0.28), (0.12, 0.97, -0.30)), 0.02); f = smin(f, egg(P, (0.155, 0.945, -0.30), (0.040, 0.045, 0.036)), 0.015)
+    h = (P[0] - 0.19, P[1] - 0.86, P[2] + 0.32); f = np.minimum(f, np.minimum(egg(h, (0, 0, 0), (0.062, 0.10, 0.10)), np.maximum(np.sqrt((h[1]) ** 2 + h[2] ** 2) - 0.155, np.abs(h[0] + 0.045) - 0.010)))
+    f = smin(f, cone(P, (0.0, 1.50, 0), (0.005, 1.66, 0), 0.085, 0.072), 0.03); f = smin(f, cone(P, (-0.02, 1.53, 0), (-0.02, 1.575, 0), 0.105, 0.088), 0.02); f = smin(f, head(P, 0.02, 1.755, 0, 0.12, False, False, 1.08), 0.012)
+    for e in (-1, 1): f = smin(f, cone(P, (0.05, 1.60, 0.03 * e), (0.130, 1.36, 0.045 * e), 0.026, 0.012), 0.015)
+    return smax(smin(f, box(P, (0.06, 0.0, 0.03), (0.30, 0.028, 0.42), 0.004), 0.004), -y - 0.02, 0.002)
+if __name__ == '__main__':
+    out = sys.argv[1] if len(sys.argv) > 1 else 'src/world/exteriors/timessq/bronzeMesh.ts'; o = ['/** Generated by tools/exteriors/duffy.py: the two bronzes of Duffy Square at two distances. Positions in 1/8000 m, normals, how open each point lies to the sky, triangles. */']
+    for name, f in (('CHAPLAIN', chaplain), ('SHOWMAN', showman)):
+        V, T = carve(f, (-0.40, -0.03, -0.55), (0.56, 1.98, 0.58), 0.008, 0.6)
+        for suffix, n in (('_NEAR', 3000), ('', 700)): m = light(f, V, T, n, reach=(0.02, 0.045, 0.09, 0.18)); print(name + suffix, len(m[3])); o.append(ts(name + suffix, *m))
+    open(out, 'w').write('\n'.join(o) + '\n'); print(sum(map(len, o)) // 1024, 'KB')

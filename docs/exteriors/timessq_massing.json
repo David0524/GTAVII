@@ -577,6 +577,58 @@
    ],
    "source": "docs/research/buildings/1018.json (west branch)",
    "certainty": "sourced (A), size by eye"
+  },
+  {
+   "building": 920221,
+   "new": true,
+   "name": "Chaplain and cross, Duffy Square",
+   "top": 5.3,
+   "ring": [
+    [
+     -628,
+     -1906.5
+    ],
+    [
+     -624,
+     -1906.5
+    ],
+    [
+     -624,
+     -1909.5
+    ],
+    [
+     -628,
+     -1909.5
+    ]
+   ],
+   "source": "the city's press office, 2001 (heights)",
+   "certainty": "figures sourced, pedestals and spots by eye"
+  },
+  {
+   "building": 920222,
+   "new": true,
+   "name": "Song-and-dance man, Duffy Square",
+   "top": 4.5,
+   "ring": [
+    [
+     -623.5,
+     -1888
+    ],
+    [
+     -619.5,
+     -1888
+    ],
+    [
+     -619.5,
+     -1891
+    ],
+    [
+     -623.5,
+     -1891
+    ]
+   ],
+   "source": "the city's press office, 2001 (heights)",
+   "certainty": "figures sourced, pedestals and spots by eye"
   }
  ]
 }

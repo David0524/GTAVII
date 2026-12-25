@@ -1,0 +1,4 @@
+/** The closed-shell check of tests/exteriorsClosed.test.ts for Times Square alone, in shares that run beside each other: npx tsx tools/exteriors/timessq_gaps.ts <share> <of> */
+import { gaps } from './closed'; import { HERO_BUILDINGS } from '../../src/world/exteriors/buildings'; import { AREA_BUILDINGS as A } from '../../src/world/exteriors/timessq';
+const [i, n] = process.argv.slice(2).map(Number); const ids = [...Object.keys(A).filter((q) => !q.startsWith('ts_sign')), 'row1440', 'astor1515', 'astor1537', 'victoria1547', 'broadway1500', 'row1970'].filter((q, j) => HERO_BUILDINGS[q] && j % n === i);
+for (const id of ids) { let bad = 0; for (const lod of [0, 1] as const) for (const g of gaps(id, lod, [[0, 0], [2.5, 0], [-1, 1.5]])) if (g.m2 >= 0.01) { bad++; console.log('GAP', id, lod, g.face, g.m2.toFixed(3), g.dir.toString(), g.at.slice(0, 3).join(' ')); } console.log(id, bad ? 'OPEN' : 'closed'); }

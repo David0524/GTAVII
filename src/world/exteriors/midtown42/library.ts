@@ -31,7 +31,7 @@ interface Stone { p: Int16Array; n: Int8Array; a: Uint8Array; t: Uint16Array }
 const unpack = (m: { p: string; n: string; a: string; t: string }): Stone => { const b = (v: string) => Uint8Array.from(atob(v), (c) => c.charCodeAt(0)).buffer; return { p: new Int16Array(b(m.p)), n: new Int8Array(b(m.n)), a: new Uint8Array(b(m.a)), t: new Uint16Array(b(m.t)) }; };
 const cut = new Map<object, Stone>();
 /** set a carved stone at (s, y, d), `z` times its size, mirrored if m is -1. Rain keeps the tops pale, soot stays in the folds and underneath; the stone's own color comes and goes in clouds */
-function set(k: Kit, mesh: { p: string; n: string; a: string; t: string }, s: number, y: number, d: number, z: number, m: number, col: V3) {
+export function set(k: Kit, mesh: { p: string; n: string; a: string; t: string }, s: number, y: number, d: number, z: number, m: number, col: V3) {
   let g = cut.get(mesh); if (!g) cut.set(mesh, g = unpack(mesh)); const B = k.buf(R), v0 = B.vc, q = z / 8000;
   for (let i = 0; i < g.p.length; i += 3) { const X = g.p[i] * q, H = g.p[i + 1] * q, Z = g.p[i + 2] * q * m, n: V3 = [(g.n[i + 2] / 127) * m, g.n[i + 1] / 127, g.n[i] / 127], open = g.a[i / 3] / 255, c = (0.2 + 0.8 * open) * (0.62 + 0.38 * Math.max(0, n[1] * 0.8 + 0.35)), vein = 0.5 + 0.5 * Math.sin(X * 3.1 + H * 4.7 + s + Math.sin(Z * 5 + X * 2));
     B.p.push(...k.w(s + Z, y + H, d + X)); B.n.push(...k.wd(...n)); B.uv.push(X, H); B.c.push(col[0] * c * (0.97 + vein * 0.05), col[1] * c * (1 - vein * 0.02), col[2] * c * (1.01 - vein * 0.05)); }
