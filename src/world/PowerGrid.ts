@@ -6,7 +6,8 @@
  * that never comes. Everything else asks `powerAt()` in its shader, two rectangles compared.
  */
 import * as THREE from 'three/webgpu';
-import { Fn, float, positionWorld, step, uniform } from 'three/tsl';
+import { Fn, float, positionWorld, step } from 'three/tsl';
+import { frameUniform } from '../render/frameUniform';
 
 export type PowerState = 'on' | 'dim' | 'off';
 /** world metres; streets and avenues run along the axes */
@@ -22,8 +23,8 @@ export type PowerZone = keyof typeof POWER_ZONES | PowerRect;
 export interface PowerSave { zones: { rect: PowerRect; state: 'dim' | 'off'; left: number | null }[] }
 
 const DIM = 0.45, SLOTS = 2;
-const RECT = Array.from({ length: SLOTS }, () => uniform(new THREE.Vector4(0, 0, 0, 0)));
-const LEVEL = Array.from({ length: SLOTS }, () => uniform(1));
+const RECT = Array.from({ length: SLOTS }, () => frameUniform(new THREE.Vector4(0, 0, 0, 0)));
+const LEVEL = Array.from({ length: SLOTS }, () => frameUniform(1));
 
 /** TSL: the power at a fragment, 1 on, 0 off */
 export const powerAt = Fn(() => {

@@ -8,21 +8,19 @@ Updated with every push. "Newest" is the newest commit on the owner's branch whe
 | # | area | branch | newest | in the build | tested by the owner | what blocks it |
 |---|---|---|---|---|---|---|
 | 0 | Madison Square, W 23rd | exteriors-madison-sq | a83d04358 | yes, KIT 1.3 (454bda82e) | | newer work waits for KIT 1.4; clash in tests/heroInstall.test.ts |
-| 1 | Tenderloin, W 27th to W 33rd, Fifth to Seventh | exteriors-tenderloin-74 | 02e4d2bf3 | no; f22b843f1 merged locally, 02e4d2bf3 with the step after it | 920 + 11 pass | a return visit to W 23rd showed fronts missing; being measured |
-| 2 | Herald Square, W 34th, Penn | exteriors-herald-74 | 346fe561b, then the McAlpin's crown 284740bd1 | no | 843 of 849 + 371 pass; the 4 failures (one test file) since fixed | waits for the joint rooms commit. Open with engine: collision shapes (herald_massing.json), Post Office step colliders |
-| 3 | Garment District, W 35th to W 40th | exteriors-garment-74 | e9d66a87c | no | 3166 of 3167, before the last fix | must build houses 64, 1344, 2631, 2653; one full green run; engine's word on two patches |
-| 4 | Fifth and Madison from W 27th, Empire State | exteriors-fifth-74 | 271dc10c7 | no | 812 + 371 pass, 0 fail | its turn; engine's word on landmark_far.patch and stand_out.patch; shopsOff 4369 in the merge |
-| 5 | 42nd St, Bryant Park, Fifth above 35th | exteriors-42nd-74 | 4a09fba65 | no | not given yet | one sha with its test result (on this build); engine's word on its core files, the kit owner's on facade.ts |
+| 1 | Tenderloin, W 27th to W 33rd, Fifth to Seventh | exteriors-tenderloin-74 | 02e4d2bf3 | yes | 920 + 11 pass | newer ground floors on the branch wait for the kit owner |
+| 2 | Herald Square, W 34th, Penn | exteriors-herald-74 | 3b34e2609 | no; merged locally with all rooms | front tests pass; full suite not since 1d7c9d01e | waits for KIT 1.4's brick, or goes without. Open with engine: old collision above ten lowered buildings, Post Office steps |
+| 3 | Garment District, W 35th to W 40th | exteriors-garment-74 | 0cc1d4211 | no; merged locally on Herald | 4905 pass, 1 fail (neck, fixed here) | its turn after Herald |
+| 4 | Fifth and Madison from W 27th, Empire State | exteriors-fifth-74 | 271dc10c7 + two patches of 3e696ab34 | no; merged locally, goes BEFORE Herald | 812 + 371 pass, 0 fail | tests and pictures; the 277 corner stays out |
+| 5 | 42nd St, Bryant Park, Fifth above 35th | exteriors-42nd-74 | e1bd12ffa | no | not given yet | after Fifth; engine: yes except FacadeMaterial.ts and meshBuilder.ts, which need Low within +2% |
 
-Houses 64, 1344, 2631, 2653 (Eighth Ave, south of the middle of W 40th): Garment builds them, 42nd has taken them out. At the moment neither branch has them.
+Houses 64, 1344, 2631, 2653 (Eighth Ave, south of the middle of W 40th): built by Garment since ced963e63; 42nd has taken them out. Six on Seventh Ave (577, 1744, 2070, 2525, 3853, 5163): Herald's; Tenderloin's versions go off with Herald's step.
 
 ## Rooms and sound of those areas
 
 | part | branch | newest | in the build | what blocks it |
 |---|---|---|---|---|
-| rooms, Tenderloin and story rooms | interiors-tenderloin | 554d70591 | up to fbde65d8c | one joint sha with interiors 2's room light |
-| rooms, light and story rooms (interiors 2) | interiors-look-74 | 5bd2ab804 | up to 682f65fac | goes into the same joint sha; 13 clashes if taken alone |
-| rooms, Herald, Tenderloin and Fifth | interiors-herald | b1edfdfee | no | lacks interiors 2's 5bd2ab804; one joint commit asked for; 14 clashes as it is |
+| rooms, all areas, both interiors chats | interiors-herald | 9c1f17ab9 | no; merged locally with Herald | goes in with Herald |
 | sound, Tenderloin | audio-tenderloin-74 | b70241ca4 | no | refresh by its owner on this build |
 
 ## Baked light by block (public/data/gi/blocks.json)
@@ -30,37 +28,75 @@ Houses 64, 1344, 2631, 2653 (Eighth Ave, south of the middle of W 40th): Garment
 | block | commit | in the build |
 |---|---|---|
 | madison | 759d4f8f2 | yes, new format |
-| corwin | 63c6c54c4 | no; merged locally with the Tenderloin fronts |
+| corwin | 63c6c54c4 | yes |
+| w23 | dfa18dbc8 | no; next to Herald |
+| times42, timesnorth | f76fdc494, 2b0873727 | no; need 42nd's buildings |
 
 ## The stack (in the build since 12-24, 18:14 UTC; 029681ec6: passed WebGPU High and Low, but A BASE ONLY WITH THE FIX for returning fronts, which comes with the next push)
 
 W 33rd and its lanes (streets f76f126ba), baked light 4ef575e6 + 759d4f8f2, room light 682f65fac, engine 9.4.2 (60d39b9a3), clear air, UI's opening layout (d993dd5f6, that file only).
+
+## Since the stack: the Tenderloin step (12-24, 22:45 UTC; for pictures only until timing and WebGPU are in)
+
+Tenderloin f22b843f1 + 02e4d2bf3 with the Corwin's baked light, hair cb6fda181, faces e179ee8be, streets 76bd4a608. Fixes: fronts and curbs missing for up to
+600 frames after leaving a street and returning (in every build since KIT 1.2: now back within about 60 frames), start-up error in traffic, fire-escape shadows past 110 m.
+
+## The 9.4.3 step (12-25; for pictures only until both graphics systems and timing are in)
+
+Engine 9.4.3 (421f10356), loading 7086c3e65 + ce329b842's opening wait, neck fix 8e61998eb, skyline and streets past the edge (exteriors 4, ?fringe=0), cigar store
+door 13d09da82, ?story=0 for pictures. Fix: a tile waiting for its fronts keeps its real ground (High on WebGPU began on black). Build with `npm run build` or
+`build:fast`: a bare `vite build` leaves out loading's first files.
+
+## The light step (12-25, 5b1ace231; PASSED on both graphics systems, Low and High; only the timing numbers are still to come)
+
+Look critic's light 96cb494c9 (hues kept, a real white, brighter shade by day), bus riders (15X: 120-205 ms a bus down to about 17), car paint 78153b1f7,
+PERF's cheaper Low ground d02786bc5 (?groundlite=0 for before). Seen: New Game on High and Low (WebGL2) pass; Low at noon, in rain and at night; High at noon and
+golden hour. Tests before the Low ground: 1862 unit, 405 gameplay, all pass; 37 ground tests with it; the whole suite passed with it on the Fifth branch, but for one
+timing test that passes alone. New Game on High and the High pictures were taken before the Low ground, which High does not use.
+Seen since the push, all with ?look=hdr&gi=1: Low at noon, 19:15, in rain and at night in three places and New Game (WebGL2); High at night, in rain and in a diner; New Game on
+WebGPU High here, Low and High at oversight. The film look is still the default; the switch to HDR and baked light is its own commit, coming next.
+Known: cars look as if they hover by day; the look critic's shadow fix comes later.
 
 ## Low against 9.4, step by step (timing chat, software renderer, walk route; goal: within 5%)
 
 | step | commit | frame against 9.4 | main thread against 9.4 | against the step before |
 |---|---|---|---|---|
 | the stack | 029681ec6 | +32.2% (24.9 to 37.8) | +51.4% (33.1 to 70.6) | frame +0.6%, main thread -8.6%, draws -8% |
+| the Tenderloin step | 5ce7563fb | +30.4% on the walk | not split out | walk +0.9%; standing at the Corwin +22%, over the limit, being split by the timing chat |
 
-Optimizations go in as soon as they come, ahead of new content. High is not measured yet.
-Start on High, WebGL2 (loading chat): 132.7 MB before first control (goal 25), 760 MB of textures (limit 700). No build with new areas goes to players before
+Optimizations go in as soon as they come, ahead of new content. High on 5ce7563fb against 9.4: +14.9% (W 23rd +42% and +79%).
+Start on High, WebGL2 (loading chat): on dcde3ebf5 34.4 MB before first control (goal 25; it was 132.7), textures 392 to 599 MB (limit 700, met). No build with new areas goes to players before
 loading's patch is in.
+
+## Known faults in the pushed build
+
+| fault | where | owner | state |
+|---|---|---|---|
+| on Low the dark plate that closes a shop bay stops 10 to 20 cm above a sloping sidewalk | Broadway near W 29th, camera [-167, 1.7, -470] to [-182, 5, -512]; shots/integration/light/low_window_gap.jpg | exteriors 3 | told 12-25 |
+| on Low a headlight pool ends at a hard straight edge on one side | Fifth at Madison Square, 21:50, camera [-16, 1.25, 12] to [-18.5, 0.6, -40]; shots/integration/light/low_headlight_edge.jpg | vehicles | told 12-25 |
+| black teeth along the bottom of cab windshields: dashboard and glass cut into each other | Fifth at Madison Square, 19:15, High; shots/integration/light/cab_windshield.jpg | vehicles | told 12-25 |
+| leaves turn milky white in rain, High and Low | Madison Square; shots/integration/light/rain_leaves.jpg | vegetation | told 12-25 |
+
+## Next steps, in order (oversight, 12-25)
+
+1. (in, passed but for timing) Light step: look critic's light 96cb494c9, bus riders, car paint, cheaper Low ground (d02786bc5).
+2. HDR look and baked light as the default (?look=film, ?gi=0 as the way back); then Fifth, the Empire State, the park's plants 225538de, loading 9066f6653.
+3. Engine 9.4.6 (cccf36c3f), its own step: 117 new houses, 59 redrawn, 54 gone, 28 lower. 34 city tiles clash with streets' curbs and W 33rd, so its data does not go in whole; engine asked how.
+4. Herald 7594c1a42 with interiors 9c1f17ab9, food 6ff846dfd, Garment (new sha to come, on 9.4.6), sim, crowd, 42nd; then weather, characters with hair, movement, vehicles, UI.
 
 ## Waiting, not tied to an area
 
 | part | newest or named | what blocks it |
 |---|---|---|
 | UI: rest of the opening set, help cards, newspaper, credits | d993dd5f6 | after the stack; clashes in src/main.ts |
-| fix: fronts and curbs missing for up to 600 frames after leaving a street and returning (since KIT 1.2) | local 032b156a4 | in the next push; first-sight check running |
-| streets: ash cans, cartons, newsstand | 76bd4a608 | merged locally after hair + faces; High's cost not measured |
+| streets: finished newsstand, Pershing Square and Vanderbilt | 64b4a349e | with sim's next push (its lanes). Not c3296c583 (headlines give the story away), not 4d4ace130 to d625d5fc3 (withdrawn cover) |
 | sim (traffic and people), with its lanes and bus stops | b2e3cbbe0 | after Herald, before characters; main thread to be timed on its own against 9.4 |
 | characters, then new walks (one step after sim) | characters-74, movement-74 e2de8f818 or later | one green sha with the neck fix 46b16141c; heavy walk switched off |
 | crowd release | not named | after the walks; the owner names a sha |
-| full weather branch: clear air, summer of 1974, storms, dusk | 8dea903c6 | its own step; Low timing first; four clashes and one line in main.ts for the missions' host |
-| near streets ready before the opening | loading 93721177d | engine and loading agree on one commit |
-| look critic's light patch | not named | the owner names a sha |
-| Tenderloin fronts + Corwin light | f22b843f1 + 63c6c54c4 | merged locally, in test |
-| hair + faces | cb6fda181 + e179ee8be | merged locally on top of Tenderloin; tests running |
+| full weather branch: clear air, summer of 1974, storms, dusk, wet street | 984d5b93d | its own step; Low timing first; WebGPU for the wet street not seen |
+| vegetation: soft path edges, puddles, merged park draws | 225538de | after weather (puddles) and sim with streets' ground |
+| engine 9.4.4 (light step) | 96d9fc5e6 | after the light patch |
+| light patch, cheaper bus riders, car paint in shade | 96cb494c9, 0fe79c055, 78153b1f7 | merged locally, tests next |
 
 ## For everyone who tests on WebGPU without a graphics card
 

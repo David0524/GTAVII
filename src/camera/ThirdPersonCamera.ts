@@ -74,7 +74,7 @@ const CEIL = { from: 1.3, gap: 0.06, minAbove: 1.2 };
 /** A handoff (snap: mission start, cutscene end, respawn) must not open on a post or pillar filling a frame edge
  *  (UI board 15: M1 opened with a pillar over the left fifth). For `after` s, probes from the lens towards both frame
  *  edges (`edge` of the half-width on screen: 0.75 catches an occluder over the outer 12% of the frame); if exactly one side is blocked within `near` m, the camera turns away (`turn` rad). */
-const LENS = { after: 1.0, edge: 0.75, near: 2.5, turn: 0.35, radius: 0.12 };
+const LENS = { after: 1.0, edge: 0.75, near: 2.5, turn: 0.35, radius: 0.12, nearest: 2.4 };
 /** how much of the arm a conversation takes away */
 const TALK_IN = 0.42;
 /** ...and on the telephone: about two metres off, the receiver to be seen */
@@ -109,7 +109,7 @@ export class ThirdPersonCamera {
   /** Called when the player's opacity should change (1 = solid, down to 0.4 when the lens is close). */
   onPlayerFade?: (alpha: number) => void;
   /** Read by tests and the debug HUD. */
-  readonly debug = { arm: 0, want: 0, alley: false, sideT: 1, fovOffset: 0, ms: 0, clearT: 0, autoSwaps: 0, swing: 0, swings: 0, pivotDrop: 0, lensTurns: 0, armBy: '' as string, closeBias: 0, pullIn: '' as string };
+  readonly debug = { arm: 0, want: 0, alley: false, sideT: 1, fovOffset: 0, ms: 0, clearT: 0, autoSwaps: 0, swing: 0, swings: 0, pivotDrop: 0, lensTurns: 0, lensPulls: 0, armBy: '' as string, closeBias: 0, pullIn: '' as string };
 
   private target = new THREE.Vector3();
   private armLen = 5.6;
@@ -132,6 +132,8 @@ export class ThirdPersonCamera {
   get sinceLooked() { return this.lookedT; }
   /** seconds left of the post-handoff lens check */
   private lensT = 0;
+  /** the arm no longer than this while a post would stand in the frame's edge (LENS); let go when he moves or looks */
+  private lensCap = Infinity;
   /** the straight arm was short at the last search: recentre waits (it would turn the camera back into the wall) */
   private tight = false;
   private fade = 1;
@@ -152,7 +154,7 @@ export class ThirdPersonCamera {
   snap(feet: { x: number; y: number; z: number }, yaw: number) {
     this.yaw = yaw; this.target.set(feet.x, feet.y + 1.5, feet.z); this.armLen = this.distance;
     this.behind = this.aim = this.climb = this.fall = this.ladder = this.dip = 0; this.air = 0; this.dropHold = 0; this.wasGrounded = true;
-    this.sideT = this.side; this.swapAge = 1; this.slide = this.slideTo = 1; this.slideT = 0; this.clearT = 0; this.idleLookT = 0; this.swing = 0; this.tight = false; this.lensT = LENS.after;
+    this.sideT = this.side; this.swapAge = 1; this.slide = this.slideTo = 1; this.slideT = 0; this.clearT = 0; this.idleLookT = 0; this.swing = 0; this.tight = false; this.lensT = LENS.after; this.lensCap = Infinity;
     // a placement starts level, and look that piled up before it (menus, the intro: nothing consumed it) is dropped.
     // Gameplay's bot entered play pitched 43° up (the clamp) on every WebGPU run without sending any vertical look.
     this.pitch = -0.05; this.input?.consumeLook();
@@ -327,7 +329,8 @@ export class ThirdPersonCamera {
     const hit = arm.hit; let free = arm.f;
     this.debug.armBy = arm.by + (dirArm === back ? '' : ' flat');
     const hard = Math.max(MIN_ARM, Math.min(want, arm.fb));
-    want = Math.max(MIN_ARM, Math.min(want, free));
+    if (this.lensCap !== Infinity && (speed > 0.5 || this.lookedT < 0.1 || aiming)) this.lensCap = Infinity;
+    want = Math.max(MIN_ARM, Math.min(want, free, this.lensCap));
     // instant pull-in; ease back out at 2.5 m/s once clear for 0.25 s
     // "clear" means the arm could be longer than it is now; pinned at equal length doesn't count
     // A limit only the side rays see (the ball's own path is clear: a railing post or a pole beside the lens's path) pulls in
@@ -356,7 +359,12 @@ export class ThirdPersonCamera {
         const side = (sgn: number) => { const y = yaw + sgn * hf; return ph.world.castShape(pos, this.rot, { x: -Math.sin(y), y: 0, z: -Math.cos(y) }, ball, 0, LENS.near, true, undefined, this.filter, this.exclude) !== null; };
         const left = side(1), right = side(-1); // yaw + is a turn to the left (forward is -sin/-cos)
         // (not back into the pillar the swing has just taken it away from: the lens leapt 1.7 m in a frame)
-        if (left !== right) { const t = left ? -LENS.turn : LENS.turn, y = yaw + t; if (armFree({ x: Math.sin(y) * cp, y: dirArm.y, z: Math.cos(y) * cp }).f > this.armLen - 0.3) { this.swing = t; this.debug.lensTurns++; } }
+        if (left !== right) { const t = left ? -LENS.turn : LENS.turn, y = yaw + t; if (armFree({ x: Math.sin(y) * cp, y: dirArm.y, z: Math.cos(y) * cp }).f > this.armLen - 0.3) { this.swing = t; this.debug.lensTurns++; }
+          // no room to turn (M1: the turn led into the Flatiron's shop front): nearer to him, past the post, till he moves or looks
+          else for (let a = this.armLen - 0.4; a >= LENS.nearest; a -= 0.4) {
+            const at = { x: origin.x + dirArm.x * a, y: origin.y + dirArm.y * a, z: origin.z + dirArm.z * a };
+            if (![1, -1].some((sgn) => { const q = yaw + sgn * hf; return ph.world.castShape(at, this.rot, { x: -Math.sin(q), y: 0, z: -Math.cos(q) }, ball, 0, LENS.near, true, undefined, this.filter, this.exclude) !== null; })) { this.lensCap = a; this.debug.lensPulls++; break; }
+          } }
       }
     }
     this.euler.set(pitch, yaw, 0);
