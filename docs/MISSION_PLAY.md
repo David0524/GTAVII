@@ -45,6 +45,14 @@ Gameplay took this and made the way to a mission's start walked too (55031563). 
 | M11 Tax Day | logic complete, **not passed** | Run 5, whole, no Retry: Rita is found in her bar without help, Tina is in the picture while she speaks (o3, seen on Low). o4b is over at once when he shakes Lonnie by the arcade: he is already there | run 5, `m11_r5` |
 | M12 Lunch Counter | logic complete, **one picture open** | Run v9, whole on Medium: the film, the fight and Ruth's talk are right in every line. Open: Delphine speaks of Teddy and he is not in the picture (o3b); her view goes to him now, to be seen | runs 2, 3, 5, `m12_v9` |
 
+## Passed
+
+A later set reruns these. Each with the build it was passed on.
+
+| Mission | Date | Build | Run |
+|---|---|---|---|
+| M3 Hack | 25 December 2026 | f2a5dc091 (set 9 and this branch) | `docs/bot_runs/m03_v10` |
+
 ## What a pass still needs (25 December, 13:55 UTC)
 
 A pass: one full run without help, all answers, a failure with Retry, quit and Continue, pictures right on Medium.
