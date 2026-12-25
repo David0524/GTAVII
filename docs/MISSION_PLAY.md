@@ -40,7 +40,7 @@ Gameplay took this and made the way to a mission's start walked too (55031563). 
 | M6 The Club | logic complete, **one picture open** | Run v9, whole on Medium: Marcus is at his door and both are seen. Open: Brannock still stood beside the women while they counted (o5c); he leaves now, to be seen in v10 | runs 3, 4, `m06_v9` |
 | M7 Yes | plays through, **not passed** | Run 2 with the second answer: every step in one run, no jump, no Retry. Vic is seen and lit now. Pictures: Mayhew is not in the shot of his own first line (cutscene s2, UI told); a box of cards hides Kearney while he talks (gameplay told), his hair is speckled (hair told). Third answer, quit and Retry still to play | run 2, `m07_r2` |
 | M8 Back Stairs | not played | The roof chase cannot be climbed yet; list with engine and interiors since 24 Dec, 11:46 UTC | |
-| M9 Independence Day | logic complete, **not passed** | Run v4, whole on Medium: nothing failed; Earl, the cafeteria, the fight, the escape and the concourse are good, every line has its speaker in the picture. Two lines of the ambush (o7: Lonnie, Teddy) showed only their backs: fixed, to be seen in v6. Dark hair is gray under a lamp (hair has a fix, not in this set) | runs 3, `m09_v4`; v6 plays |
+| M9 Independence Day | **PASSED**, 25 December | Run v4, whole on Medium (set 8), no help, no Retry: every line right but two in the ambush; these two taken again on set 9 (s4): Lonnie and Teddy face us. Second answers, Retry and quit in runs 2 and 3. Known and not of the mission: dark hair gray under a lamp, Earl's borrowed head (hair, characters) | `m09_v4`, `m09_s4`, runs 2, 3 |
 | M10 Five A.M. | plays through, **not passed** | Run 7, whole: one Retry in the brawl, the race lost and finished without help. Winning the race, a run without Retry and the second answer still to play | run 7, `m10_r7` |
 | M11 Tax Day | logic complete, **not passed** | Run 5, whole, no Retry: Rita is found in her bar without help, Tina is in the picture while she speaks (o3, seen on Low). o4b is over at once when he shakes Lonnie by the arcade: he is already there | run 5, `m11_r5` |
 | M12 Lunch Counter | logic complete, **one picture open** | Run v9, whole on Medium: the film, the fight and Ruth's talk are right in every line. Open: Delphine speaks of Teddy and he is not in the picture (o3b); her view goes to him now, to be seen | runs 2, 3, 5, `m12_v9` |
@@ -52,6 +52,7 @@ A later set reruns these. Each with the build it was passed on.
 | Mission | Date | Build | Run |
 |---|---|---|---|
 | M3 Hack | 25 December 2026 | f2a5dc091 (set 9 and this branch) | `docs/bot_runs/m03_v10` |
+| M9 Independence Day | 25 December 2026 | 0969630e4 (set 8, whole run); ee070e18a (set 9, the ambush alone) | `docs/bot_runs/m09_v4`, `m09_s4` |
 
 ## What a pass still needs (25 December, 13:55 UTC)
 
@@ -63,7 +64,7 @@ A pass: one full run without help, all answers, a failure with Retry, quit and C
 | M5 | run 10 | none to choose | run 9 | run 8 | v6 waits |
 | M6 | runs 3 and 4 | runs 1 and 3 | run 2 | run 4 | all but Marcus (o7) seen in v5 |
 | M7 | runs 2 and 5 | runs 1, 2 and 5 | no step of it can be lost | run 5 | open |
-| M9 | runs 2, 3 and v4 | runs 2 and 3 | run 3 | run 3 | all but two lines of o7 seen in v4; v6 plays |
+| M9 | runs 2, 3 and v4 | runs 2 and 3 | run 3 | run 3 | **v4, s4** |
 | M10 | open (one Retry each time) | open | runs 5, 6 and 7 | run 6 | open |
 | M11 | runs 4 and 5 | none to choose | run 2 | run 4 | open |
 | M12 | runs 3, 5 and v9 | runs 2 and 3 | run 2 | run 5 | v9, all but o3b |
