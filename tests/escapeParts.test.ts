@@ -6,6 +6,8 @@ import { escapesOf } from '../src/world/exteriors/facade';
 import { escapeParts, NearEscapes, type EscapeBox } from '../src/world/exteriors/escapeParts';
 /** how far a point lies outside a box, seen from above */
 const gapXZ = (b: EscapeBox, x: number, z: number) => { const c = Math.cos(b.yaw), s = Math.sin(b.yaw), dx = x - b.x, dz = z - b.z, u = Math.abs(dx * c - dz * s) - b.hx, v = Math.abs(dx * s + dz * c) - b.hz; return Math.hypot(Math.max(u, 0), Math.max(v, 0)) + Math.min(Math.max(u, v), 0); };
+/** a box's middle height over a point: a stair that is a ramp climbs along the wall */
+const over = (b: EscapeBox, x: number, z: number) => { if (!b.roll) return b.y; const u = (x - b.x) * Math.cos(b.yaw) - (z - b.z) * Math.sin(b.yaw), h = b.hx * Math.cos(b.roll); return b.y + Math.max(-h, Math.min(h, u)) * Math.tan(b.roll); };
 test('every landing carries the player, every opening lets them through', () => {
   let n = 0;
   for (const spec of Object.values(HERO_BUILDINGS)) {
@@ -13,7 +15,7 @@ test('every landing carries the player, every opening lets them through', () => 
     for (const p of escapeParts(spec, 0, () => 0)) { n++;
       for (const l of p.ladders) {
         const [x, y, z] = l.b, floor = p.boxes.filter((b) => Math.abs(b.y + b.hy - y) < 0.01 && gapXZ(b, x, z) <= 0); assert.ok(floor.length, `${spec.id}: nothing under the feet at the ${l.kind}'s head`);
-        for (const b of p.boxes) if (b.y + b.hy > y + 0.41 && b.y - b.hy < y + 1.8) assert.ok(gapXZ(b, x, z) > 0.3, `${spec.id}: ${l.kind} head ${gapXZ(b, x, z).toFixed(2)} m from a rail`);
+        for (const b of p.boxes) if (over(b, x, z) + b.hy > y + 0.41 && over(b, x, z) - b.hy < y + 1.8) assert.ok(gapXZ(b, x, z) > 0.3, `${spec.id}: ${l.kind} head ${gapXZ(b, x, z).toFixed(2)} m from a rail`);
         assert.ok(l.b[1] > l.a[1] + 1 && Math.abs(Math.hypot(...l.n) - 1) < 1e-6);
       }
       assert.equal(p.ladders.filter((l) => l.kind === 'drop_ladder').length, 1); }

@@ -17,6 +17,8 @@ const H1974: Record<number, [number, number, string]> = {
   // 1107 Broadway: 16 storeys, 218 ft before the enlargement of 2012 to 2015 (docs/research 826: filing of 2006); its two parts in one flat top
   4354: [66.4, 16, '1107 Broadway'], 4355: [66.4, 16, '1107 Broadway'],
 };
+/** engine 9.4.6 takes these out of the map; the kit's front stands there alone */
+const GONE_IN_946 = new Set([4653, 4654, 4655, 4656, 4658]);
 let changed = 0; const seen = new Set<number>();
 for (const f of fs.readdirSync(path.join(D, 'chunks')).filter((q) => q.endsWith('.bin'))) {
   const file = path.join(D, 'chunks', f), b = fs.readFileSync(file), dv = new DataView(b.buffer, b.byteOffset, b.byteLength), buildings = readChunk(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer).buildings; let dirty = false;
@@ -28,7 +30,7 @@ for (const f of fs.readdirSync(path.join(D, 'chunks')).filter((q) => q.endsWith(
     o += 8 + len; }
   if (dirty && !check) fs.writeFileSync(file, b);
 }
-for (const id of Object.keys(H1974)) if (!seen.has(+id)) throw new Error(`building ${id} is not in the map`);
+for (const id of Object.keys(H1974)) if (!seen.has(+id) && !GONE_IN_946.has(+id)) throw new Error(`building ${id} is not in the map`);
 const I = path.join(D, 'interiors/index.json'), text = fs.readFileSync(I, 'utf8'), idx = JSON.parse(text) as { b: unknown[][] }; let rows = 0;
 for (const r of idx.b) { const h = H1974[r[0] as number]; if (!h) continue; const fh = Math.round(floorHeight(h[0], 0, h[1]) * 100) / 100, top = Math.round(((r[9] as number) + h[0]) * 100) / 100; if (r[6] === h[1] && r[7] === fh && r[8] === top) continue; r[6] = h[1]; r[7] = fh; r[8] = top; rows++; }
 if (rows) { console.log(`${rows} rows of the interiors' index`); changed += rows; if (!check) fs.writeFileSync(I, JSON.stringify(idx)); }

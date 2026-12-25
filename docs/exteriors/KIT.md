@@ -66,6 +66,11 @@ Other clear panes fade to the stocked room between 32 and 45 m, because interior
 
 - **Shop windows follow the trade.** A bay nobody names (no door, no index, no `shopKind`, `trade` or `dress`) gets a trade without food, never its neighbor's display.
   Give a real food shop its kind, or it won't show food. `floor(seed * 8)` is the display's version, another for each shop of a kind along a front.
+- **Shop fronts are dealt out shop by shop** (`shopStyle.ts`): twelve makes of frame, panel, sign band and pier, never two alike side by side. Your landmark keeps its own look
+  with `plainShops: true`; one store along a whole face (`shopKind`, `trade`) gets one make. On a row of your own, let `rowSpec(f, prev)` see the house before: it alternates.
+- **A name of your own over a bay:** give the words, `dress: [{ trade: 'CHICKARELLI POULTRY' }]`, and the window follows them (`trades.ts`); a door's kind is `kindOfSign(words)`.
+- **Facings:** `bronze` with a code in uv.y draws brushed metal, Vitrolite, enameled panels, tile and stainless (`TRIM`). One material, one draw.
+- **Real doors are interiors'**, 0.12 m in from the wall line. The kit leaves that doorway free close by and shows the shop there from 15 m on. Shops nobody can enter get a porch.
 - **A door with a room behind it needs free depth.** The player collides with the map's own wall, not with your front. Where your 1974 front
   stands off the map's line, the old wall can stay behind the door. `tests/exteriorsDoorDepth.test.ts` looks 2 m in behind every such door; a story room's
   stretch is left out by `npx tsx tools/interiors/bakeCuts.ts` (run it again when a front or room moves).
