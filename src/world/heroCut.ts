@@ -45,6 +45,13 @@ function compact(m: MeshArrays, idx: number[]): CutShell {
   return { position: new Float32Array(pos), index: out };
 }
 
+/** The chunk's plain door records, without the steps of those that stand on an exteriors front: the brownstone boxes stuck out of the new front
+ *  into the sidewalk (they reach past what a cut takes away). Steps of a room one can enter come from interiors and stay; the front builds its own. */
+export function stoopsOff<D extends { x: number; z: number; rise: number }>(doors: D[], cuts: HeroCut[], ox: number, oz: number, reach = 0.6): D[] {
+  const on = (d: D) => cuts.some((c) => c.rects.some((r) => d.x + ox > r[0] - reach && d.x + ox < r[1] + reach && d.z + oz > r[2] - reach && d.z + oz < r[3] + reach));
+  return doors.map((d) => (d.rise > 0.01 && on(d) ? { ...d, rise: 0 } : d));
+}
+
 /** Apply the cuts to a built chunk (ox, oz: the chunk centre in world space). Returns the cut shell, or null. */
 export function applyHeroCuts(mesh: ChunkMeshes, cuts: HeroCut[], ox: number, oz: number): { heroes: string[]; shell: CutShell | null } {
   const S2 = 1e9, local = (r: Rect): Rect => [r[0] - ox, r[1] - ox, r[2] - oz, r[3] - oz];
