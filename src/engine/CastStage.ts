@@ -229,7 +229,10 @@ export function createCastStage(d0: CastStageDeps) {
     halfCircle(c, pl, n, r).forEach((q, i) => {
       const a = s.actors[i]; if (a.at && (a.ch || a.at.car || a.at.phone)) return; // here since the scene before
       const wall = a.person.pose === 'lean' ? d.street?.wall(c) : null, w = wall && on(wall.x, wall.z); if (w && had.every((o) => Math.hypot(o.x - w.x, o.z - w.z) > 0.75)) { a.at = { ...w, yaw: wall!.yaw, wall: true }; had.push(a.at); return; }
-      let to = on(q.x, q.z); for (let r = 0.8; !free(to) && r <= 4; r += 0.4) for (let k = 0; k < 16 && !free(to); k++) to = on(c.x + Math.sin(k * Math.PI / 8) * r, c.z + Math.cos(k * Math.PI / 8) * r);
+      // first where nothing stands between him and the place, or him and the player: the floor of a loading bay is as high as the sidewalk, and while its house is not
+      // built nothing tells that it is indoors (Brannock and Yiannis stood in there, 7 and 14 m from Teddy: M18)
+      const open = (v: V3 | null): v is V3 => free(v) && (d.clear({ x: s.at.x, y: v.y, z: s.at.z }, v) || d.clear(pl, v));
+      let to = on(q.x, q.z); for (const ok of [open, free]) { for (let r = 0.8; !ok(to) && r <= 4; r += 0.4) for (let k = 0; k < 16 && !ok(to); k++) to = on(c.x + Math.sin(k * Math.PI / 8) * r, c.z + Math.cos(k * Math.PI / 8) * r); if (ok(to)) break; to = on(q.x, q.z); }
       a.at = free(to) ? { ...to, yaw: 0 } : { x: c.x + (i - (s.actors.length - 1) / 2) * 0.8, y: c.y, z: c.z, yaw: 0 }; had.push(a.at);
     });
     return true;
