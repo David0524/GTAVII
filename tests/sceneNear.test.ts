@@ -144,3 +144,8 @@ test('who stands aside in a scene is not whom he has come up to (M23: Brannock o
   const rt = new MissionRuntime(host, new Places([] as never, new Map(), new Map()), new Map([['m', def]]), [], new Map()); rt.begin(def); const run = async (s: number) => { for (let t = 0; t < s; t += 0.5) { rt.update(0.5); await new Promise((r) => setImmediate(r)); } };
   await run(20); assert.equal(said, 0); p.x = 11; await run(2); assert.equal(said, 1);
 });
+
+test('a place with an exact point is there, not at the corner its address names (M6: the staff door of the Pennsylvania)', () => {
+  const p = new Places([] as never, new Map([['loc.door', { id: 'loc.door', name: 'Staff door', at: 'W 33rd St & 7th Ave', world: [-575.4, -815.6] }]]) as never, new Map());
+  assert.deepEqual(p.resolve('loc.door'), { x: -575.4, z: -815.6, name: 'Staff door' });
+});
