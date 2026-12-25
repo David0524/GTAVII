@@ -61,7 +61,7 @@ def build():
         shape = "square" if w == h else f"{'wide' if w > h else 'upright'}, {w}:{h}" if False else f"{w} by {h} pixels ({'square' if w == h else 'wide' if w > h else 'upright'})"
         E.append({"n": n, "id": f"{kind}.{i}", "file": f"{kind}_{i}.png", "kind": kind, "owner": owner, "use": use, "ingest": f"{folder}/{kind}_{i}",
                   "size": px, "usedBy": used_by(f"{kind}.{i}"), "text": text, "prompt": " ".join(x for x in (lead, look, extra, t, STYLE, f"Image size {shape}.") if x),
-                  "accept": (["every letter, number and accent matches the text; nothing added"] if text else ["no letters or numbers anywhere"]) + acc + ["flat, straight on, fills the frame", "clean and new, strong color", "no real brand, no real person, no child"]})
+                  "done": "release Images002" if used_by(f"{kind}.{i}") else None, "accept": (["every letter, number and accent matches the text; nothing added"] if text else ["no letters or numbers anywhere"]) + acc + ["flat, straight on, fills the frame", "clean and new, strong color", "no real brand, no real person, no child"]})
     return E
 
 
@@ -91,11 +91,13 @@ You are making {n} flat pictures for a computer game set in New York in 1974, on
 ## Entries
 """
 
+DONE = "> **DONE: all {n} are in the release Images002 (25 December). Nothing on this page is left to make. The next round is `IMAGES003.md`.**\n>\n"
+
 
 def md(E):
     E = [e for e in E if e["usedBy"]]
     for n, e in enumerate(E, 1): e["n"] = n
-    L = [RUN.format(n=len(E))]
+    L = [RUN.format(n=len(E)).replace("\n> Built by", "\n" + DONE.format(n=len(E)) + "> Built by", 1)]
     for e in E:
         L += [f"### {e['n']}. {e['id']}", f"- **file:** `{e['file']}`", f"- **size:** {e['size'].replace('x', ' × ')}", f"- **seen:** {e['use']}", f"- **used by:** {e['usedBy']}",
               f"- **text:** {'`' + e['text'] + '`' if e['text'] else 'none'}", "- **accept:** " + "; ".join(e["accept"]), "- **prompt:**", "", "```text", e["prompt"], "```", ""]

@@ -1,5 +1,7 @@
 # Images002: 45 pictures
 
+> **DONE: all 45 are in the release Images002 (25 December). Nothing on this page is left to make. The next round is `IMAGES003.md`.**
+>
 > Built by `narrative/tools/build_images002.py`. Don't edit by hand. The same list for programs: `assets/prompts/images002.json`.
 
 ## What to do (for Claude in Chrome, working in ChatGPT)
