@@ -9,6 +9,9 @@
  *   --spots='x,z,yaw;x,z,yaw' stands at given spots instead (yaw in degrees); cars within 60 m are counted
  *   --pace=1.5 walks at a player's speed (m/s): a real-time walk of --walksec=20 s a stretch with draws dropped (main thread: typical, 99th
  *   percentile, longest, frames over 50 ms), and pictures every 0.9 m. Without it the walk jumps metres a frame, and loading counts too much.
+ *   FRONTS: __T74.whenIdle() does not wait for the modelled fronts, and builds before 9bcaf1b92 could draw a new set over the plain houses for up
+ *   to 600 frames (PERF, 12-25). Every block now waits for complete fronts (120 s at most; --nowait=1: as before) and their state is read before
+ *   and after the timed frames; the count of blocks that were not complete is printed. A run with any such block does not count.
  *   --aniso=1 holds every texture's anisotropic filtering at 1, both sides: it is very dear in software and cheap on a graphics card, so views
  *   along road and walls look worse here than they are. The number of textures changed is printed; 0 means the switch did nothing.
  *   --warm=60 seconds of running with draws dropped after loading. The replay's own check (__T74.lean.fault) is printed for every side.
@@ -62,6 +65,11 @@ const open = async (name: string, dir: string, q: string, spin: number, gpu: num
     const run = (f: FrameRequestCallback) => raf((t: number) => { if (E.frozen) { E.held.push(f); return; } const a = performance.now(); try { f(t); } finally { E.cpu += performance.now() - a; } });
     g.requestAnimationFrame = (f: FrameRequestCallback) => run(f);
     const DR = ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'drawRangeElements'];
+    /** what the modelled fronts still wait for: 0 = complete, null = this build has none (a merged set that waits, a front on its way, programs or builds put off, near fronts not in) */
+    g.__fronts = () => { const T = g.__T74, H = T.world?.heroes; if (!H?.heroes?.values) return null; const c = T.camera.position, all = [...H.heroes.values()] as any[]; let miss = 0, near = 0;
+      if (H.heroIds) for (const h of all) { const b = h.box ?? H.boxOf?.(h.id); if (!b) continue; if (Math.hypot(Math.max(b[0] - c.x, 0, c.x - b[1]), Math.max(b[2] - c.z, 0, c.z - b[3])) < 120) { near++; if (!H.heroIds.has(h.id)) miss++; } }
+      const v = { set: H.next ? 1 : 0, close: H.closeNext ? 1 : 0, build: H.nextBuild || H.closeQueued ? 1 : 0, coming: H.next ? all.filter((h) => h.pending !== undefined).length : 0, world: T.world.idle ? 0 : 1, put: T.builds?.skipped ? 1 : 0, links: T.links?.pending?.() ?? 0, miss }; return { ...v, near, open: Object.values(v).reduce((a, b) => a + (b ? 1 : 0), 0) }; };
+    g.__quiet = async (ms: number) => { const T = g.__T74, end = performance.now() + ms; let n = 0; while (n < 6 && performance.now() < end) { await g.__wait(1); const f = g.__fronts(); n = !f || f.open === 0 ? n + 1 : 0; } void T; return n >= 6; };
     g.__drop = (on: boolean) => { const G = WebGL2RenderingContext.prototype as any; if (on && !g.__own) { g.__own = {}; for (const m of DR) { g.__own[m] = G[m]; G[m] = () => undefined; } } else if (!on && g.__own) { for (const m of DR) G[m] = g.__own[m]; g.__own = null; } };
     g.__freeze = (on: boolean) => { E.frozen = on; if (!on) for (const f of E.held.splice(0)) run(f); };
     let gl: WebGL2RenderingContext | null = null;
@@ -83,36 +91,38 @@ const open = async (name: string, dir: string, q: string, spin: number, gpu: num
   return { name, page, gpu: gpuOf(server.process().pid!), errors, close: async () => { await Promise.race([server.kill(), new Promise((r) => setTimeout(r, 10_000))]); } };
 };
 const poses = (k: number) => { if (PACE) { const j = k % HALF, nb = Math.ceil(HALF / SEG), b = Math.floor(j / SEG); return along(LEN * (b + 0.3) / nb + (j % SEG) * 0.9); } if (SPOTS) { const [x, z, yaw] = SPOTS[Math.floor((k % HALF) / SEG)]; return [x, +(1.85 + heightAt(x, z)).toFixed(2), z, yaw, 2]; } const t = ST ? (Math.floor((k % HALF) / SEG) + 0.5) / ST : (k % HALF) / HALF, [x, z, h] = at(t), [x2, z2] = at(Math.min(1, t + 0.02)); return [x, +(h + heightAt(x, z) + 0.15).toFixed(2), z, +(-Math.atan2(x2 - x, -(z2 - z)) * 180 / Math.PI).toFixed(1), 2]; };
+type Fronts = Record<string, number> | null; const states: { side: string; x: number; z: number; night: boolean; before: Fronts; after: Fronts }[] = [];
 /** one block: thaw, two frames thrown away, the timed frames, wait for the renderer to finish, freeze */
 const block = async (s: Side, ks: number[], night: boolean, real: boolean, settleN = real ? 3 : 6) => {
-  const settle = await s.page.evaluate(async ({ pose, night, real, settleN }) => {
+  const settle = await s.page.evaluate(async ({ pose, night, real, settleN, wait }) => {
     const g = globalThis as any, T = g.__T74; g.__freeze(false); T.worldClock.minutes = night ? 22 * 60 + 30 : 13 * 60; T.setCamera(...pose);
     g.__drop(!real);
     g.__wait = async (n: number) => { for (let k = 0; k < n; k++) { const d = T.drawnFrames; await new Promise<void>((res) => { const t = () => (T.drawnFrames > d ? res() : requestAnimationFrame(t)); requestAnimationFrame(t); }); } };
     g.__finish = () => { const gl = T.renderer.backend?.gl ?? T.renderer.getContext?.(); if (gl) gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); return !!gl; };
-    if (settleN > 20) await Promise.race([T.whenIdle(), new Promise((r) => setTimeout(r, 60_000))]); await g.__wait(settleN); return g.__finish();
-  }, { pose: poses(ks[0]), night, real, settleN });
+    if (settleN > 20) await Promise.race([T.whenIdle(), new Promise((r) => setTimeout(r, 60_000))]); await g.__wait(settleN); let fronts = null; if (real) { if (wait) await g.__quiet(120_000); fronts = g.__fronts(); } return { ok: g.__finish(), fronts };
+  }, { pose: poses(ks[0]), night, real, settleN, wait: !opt.nowait });
   const p0 = ticks(s.gpu);
-  const F = await s.page.evaluate(async ({ ks, P, night }) => {
+  const { F, after } = await s.page.evaluate(async ({ ks, P, night }) => {
     const g = globalThis as any, T = g.__T74, E = g.__ev, out: Frame[] = []; let last = performance.now(), cpu = E.cpu;
     for (let i = 0; i < ks.length; i++) { T.setCamera(...P[i]); g.__proof(); await g.__wait(1); const now = performance.now(); const c = P[i]; out.push({ cars: (T.sim?.vehicles ?? []).filter((v: { x: number; z: number }) => Math.hypot(v.x - c[0], v.z - c[2]) < 60).length, k: ks[i], night, ms: now - last, cpu: E.cpu - cpu, draws: T.renderer.info.render.drawCalls, tris: T.renderer.info.render.triangles }); last = now; cpu = E.cpu; }
-    g.__finish(); g.__drop(false);
-    g.__freeze(true); return out;
+    g.__finish(); const after = g.__fronts(); g.__drop(false);
+    g.__freeze(true); return { F: out, after };
   }, { ks, P: ks.map(poses), night });
-  return { F, pix: (ticks(s.gpu) - p0) / ks.length, settle };
+  if (real) states.push({ side: s.name, x: poses(ks[0])[0], z: poses(ks[0])[2], night, before: settle.fronts, after });
+  return { F, pix: (ticks(s.gpu) - p0) / ks.length, settle: settle.ok };
 };
 /** a real-time walk with draws dropped: the camera goes by the clock, so streets load as they do for a player */
 const LEN = ROUTE.slice(1).reduce((a, b, i) => a + Math.hypot(b[0] - ROUTE[i][0], b[1] - ROUTE[i][1]), 0), PACE = +(opt.pace ?? 0), WALK = +(opt.walksec ?? 20);
 const along = (m: number) => { let i = 0, left = Math.max(0, Math.min(m, LEN - 0.01)); for (;;) { const a = ROUTE[i], b = ROUTE[i + 1], d = Math.hypot(b[0] - a[0], b[1] - a[1]); if (left < d) { const f = left / d, x = a[0] + (b[0] - a[0]) * f, z = a[1] + (b[1] - a[1]) * f; return [x, +(1.85 + heightAt(x, z)).toFixed(2), z, +(-Math.atan2(b[0] - a[0], -(b[1] - a[1])) * 180 / Math.PI).toFixed(1), 2]; } left -= d; i++; } };
 const stroll = async (s: Side, from: number, night: boolean) => {
   const P = Array.from({ length: Math.ceil(PACE * WALK / 0.1) + 1 }, (_, i) => along(from + i * 0.1));
-  return s.page.evaluate(async ({ P, night, pace, sec }) => {
+  return s.page.evaluate(async ({ P, night, pace, sec, wait }) => {
     const g = globalThis as any, T = g.__T74, E = g.__ev; g.__freeze(false); g.__drop(true); T.worldClock.minutes = night ? 22 * 60 + 30 : 13 * 60; T.setCamera(...P[0]);
-    await Promise.race([T.whenIdle(), new Promise((r) => setTimeout(r, 60_000))]); await g.__wait(60);
+    await Promise.race([T.whenIdle(), new Promise((r) => setTimeout(r, 60_000))]); await g.__wait(60); if (wait) await g.__quiet(120_000);
     const t0 = performance.now(), out: number[] = []; let cpu = E.cpu;
     while (performance.now() - t0 < sec * 1000) { T.setCamera(...P[Math.min(P.length - 1, Math.floor((performance.now() - t0) / 1000 * pace / 0.1))]); g.__proof(); await g.__wait(1); out.push(+(E.cpu - cpu).toFixed(1)); cpu = E.cpu; }
     g.__drop(false); g.__freeze(true); return out;
-  }, { P, night, pace: PACE, sec: WALK });
+  }, { P, night, pace: PACE, sec: WALK, wait: !opt.nowait });
 };
 const med = (l: number[]) => { const a = [...l].sort((x, y) => x - y); return a.length % 2 ? a[a.length >> 1] : (a[a.length / 2 - 1] + a[a.length / 2]) / 2; };
 let seedR = 7; const rnd = () => ((seedR = (seedR * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
@@ -165,9 +175,11 @@ const against = (a: Rec, b: Rec) => { const h = a.pix.length / 2; return {
   cars: cmp(a.real.map((f) => f.cars! + 1e-6), b.real.map((f) => f.cars! + 1e-6)), draws: cmp(a.real.map((f) => f.draws), b.real.map((f) => f.draws)), tris: cmp(a.real.map((f) => f.tris), b.real.map((f) => f.tris)) }; };
 const faults = await Promise.all(S.map((s) => s.page.evaluate(() => { const l = (globalThis as any).__T74.lean; return l ? String(l.fault ?? null) : 'no lean'; })));
 const aniso = opt.aniso ? await Promise.all(S.map((s) => s.page.evaluate('globalThis.__aniso') as Promise<number>)) : null;
-const res = { aniso, faults, stations: ST, sides: S.map((s) => s.name), tier: TIER, frames: N, loadS: +loaded.toFixed(1), totalS: Math.round((Date.now() - t0) / 1000), busyWhenFrozen: busy, stolenPct: stolen, reps: REPS, freeGB, finished, against: S.slice(1).map((s, i) => ({ side: s.name, blocks: blocks(R[0], R[i + 1]), ...against(R[0], R[i + 1]) })), errors: S.map((s) => s.errors), tails, strolls: W, raw: R };
+const frontsOpen = S.map((x) => { const l = states.filter((q) => q.side === x.name && q.before); return { side: x.name, blocks: l.length, notComplete: l.filter((q) => (q.before!.open || q.after!.open)).length }; });
+const res = { frontsOpen, states, aniso, faults, stations: ST, sides: S.map((s) => s.name), tier: TIER, frames: N, loadS: +loaded.toFixed(1), totalS: Math.round((Date.now() - t0) / 1000), busyWhenFrozen: busy, stolenPct: stolen, reps: REPS, freeGB, finished, against: S.slice(1).map((s, i) => ({ side: s.name, blocks: blocks(R[0], R[i + 1]), ...against(R[0], R[i + 1]) })), errors: S.map((s) => s.errors), tails, strolls: W, raw: R };
 if (opt.out) fs.writeFileSync(opt.out, JSON.stringify(res));
 console.log(`== ${TIER}, ${N} frames each, ${res.totalS} s (load ${res.loadS}), ${(busy * 100).toFixed(0)}% busy frozen, ${freeGB} GB free, host took ${stolen}%, page errors ${res.errors.map((e) => e.length).join('/')}, finish ${finished}, replay fault ${faults.join('/')}${aniso ? `, anisotropy held at ${opt.aniso} on ${aniso.join('/')} textures` : ''}`);
+console.log(`  modelled fronts not complete in ${frontsOpen.map((o) => `${o.notComplete} of ${o.blocks}`).join(' / ')} blocks${opt.nowait ? ' (did not wait)' : ''}${frontsOpen.some((o) => o.notComplete) ? '  <-- DOES NOT COUNT until looked at: ' + [...new Set(states.filter((q) => q.before && (q.before.open || q.after!.open)).map((q) => `${q.side.slice(0, 9)}@${Math.round(q.x)},${Math.round(q.z)}:${Object.entries({ ...q.before! }).filter(([k, v]) => v && k !== 'open' && k !== 'near').map(([k, v]) => k + v).join('+') || 'after ' + Object.entries(q.after!).filter(([k, v]) => v && k !== 'open' && k !== 'near').map(([k, v]) => k + v).join('+')}`))].slice(0, 8).join('  ') : ''}`);
 for (const t of tails) console.log(`  ${t.side}: frame typical ${t.frame.typical}, p99 ${t.frame.p99}, longest ${t.frame.longest} (${t.frame.n}) | main typical ${t.main.typical}, p99 ${t.main.p99}, longest ${t.main.longest}, over 50 ms ${t.main.over50}% (${t.main.n})${t.busyMsPerSecond !== undefined ? `, busy ${t.busyMsPerSecond} ms/s` : ''}`);
 for (const c of res.against) { console.log(`A ${S[0].name} | B ${c.side}\n  frame ratio by block: ${c.blocks.join(' ')}`); for (const k of ['frame', 'frameDay', 'frameNight', 'main', 'main99', 'mainDay', 'mainNight', 'pix', 'cars', 'draws', 'tris'] as const) { const x = (c as unknown as Record<string, ReturnType<typeof cmp> | undefined>)[k]; if (!x) continue; console.log(`  ${k.padEnd(11)} A ${String(x.a).padStart(9)}  B ${String(x.b).padStart(9)}  diff ${String(x.diff).padStart(7)}  ${x.pct >= 0 ? '+' : ''}${x.pct}%  (${x.lo} to ${x.hi})`); } }
 await Promise.all(S.map((s) => s.close())); process.exit(finished && res.errors.every((e) => !e.length) ? 0 : 1);
