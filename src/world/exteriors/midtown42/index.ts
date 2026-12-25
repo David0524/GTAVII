@@ -46,3 +46,5 @@ export const AREA_GROUPS: Record<string, string[]> = { ...DEUCE_GROUPS, ...TOWER
 for (const [g, id] of SQUARE_IDS) if (SQUARE[id]) AREA_GROUPS[g] = [...AREA_GROUPS[g], id];
 /** every lit sign on 42nd Street for the light bake: marquees, blades, shop boxes; `oy`: the house's ground height, as the loader seats it */
 export const signLights = (oy: (house: BuildingSpec) => number): SignLight[] => [...Object.values(DEUCE), ...SIGNS.values(), ...Object.values(GIANTS), ...Object.values(SQUARE), booth, TOWERS.chemical_tower, TOWERS.chemical_north, TERMINAL, PARK.commodore_signs, ...Object.values(EIGHTH), ...Object.values(SEVENTH), ...Object.values(EIGHTH_EAST), CLOTHIER].flatMap((h) => collectLights(() => buildHeroBuilding(h, oy(h), { night: true, lod: 2 })));
+/** 1515 Broadway is Times Square's (../timessq), which hangs its roof letters on it: its group is listed there */
+export const GROUP_1515 = AREA_GROUPS.astor1515; delete AREA_GROUPS.astor1515;

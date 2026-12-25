@@ -9,6 +9,8 @@ import { HERO_BUILDINGS, HERO_GROUPS, SHELL_HEIGHT } from '../src/world/exterior
 import { setTerrainData, heightAt } from '../src/shared/terrain';
 import { heroBaseY } from '../src/world/heroBase';
 import { splitMassing } from './massing';
+import { inModelled } from '../src/shared/geo';
+import { onTimesSquare } from '../src/world/exteriors/timessq/ground';
 
 // Exteriors hero-block hook (oversight 9.4): the chunk worker cuts each hero's procedural shell, props, plugs and
 // detail out of the drawn chunk meshes, and hands the cut shell triangles back for physics.
@@ -37,7 +39,7 @@ const chunkOf = (gameId: number, [x0, x1, z0, z1]: number[]) => {
   return null;
 };
 /** new buildings on lots the map has empty (docs/exteriors/north_massing.json, "new"): no record and no shell to cut */
-const NEW = new Map((JSON.parse(fs.readFileSync('docs/exteriors/north_massing.json', 'utf8')) as { buildings: { building: number; new?: boolean; replaces?: number[] }[] }).buildings.filter((b) => b.new).map((b) => [b.building, b.replaces ?? []] as [number, number[]])); // (and the old stand-ins it takes the place of, which another front of the block cuts away)
+const NEW = new Map(['north_massing', 'timessq_massing'].flatMap((f) => (JSON.parse(fs.readFileSync(`docs/exteriors/${f}.json`, 'utf8')) as { buildings: { building: number; new?: boolean; replaces?: number[] }[] }).buildings).filter((b) => b.new).map((b) => [b.building, b.replaces ?? []] as [number, number[]])); // (and the old stand-ins it takes the place of, which another front of the block cuts away)
 const inRing = (r: ArrayLike<number>, x: number, z: number) => { let c = false; for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) if (r[i + 1] > z !== r[j + 1] > z && x < ((r[j] - r[i]) * (z - r[i + 1])) / (r[j + 1] - r[i + 1]) + r[i]) c = !c; return c; };
 /** fronts on a slope, seated level with the street their doors are on instead of on the outline's mean: checked against that sidewalk, in the
  *  middle of the face named here (the street slopes along it) */
@@ -48,7 +50,9 @@ const boxOf = (r: [number, number][]) => [Math.min(...r.map((p) => p[0])), Math.
 for (const [id, parts] of Object.entries(HERO_GROUPS)) for (const part of parts.filter((q, k) => !k || !HERO_BUILDINGS[q].base)) test(`hero ${part === id ? id : `${id}/${part}`}: its shell is cut from the drawn chunk and kept for physics; its base sits on the shell's ground`, () => {
   const spec = HERO_BUILDINGS[part], cut = heroCuts().find((c) => c.id === id)!;
   if (NEW.has(spec.gameId)) { // its lot must really be empty, or the old house would stand inside the new one
-    const x = (spec.bbox[0] + spec.bbox[1]) / 2, z = (spec.bbox[2] + spec.bbox[3]) / 2, c = chunkAt(x, z);
+    const x = (spec.bbox[0] + spec.bbox[1]) / 2, z = (spec.bbox[2] + spec.bbox[3]) / 2;
+    if (!inModelled(x, z)) { assert.ok(onTimesSquare(x, z, 1, 1), `${part}: past the modelled city, the made-up blocks keep off its ground`); return; } // (Fringe.ts)
+    const c = chunkAt(x, z);
     assert.ok(!c.data.buildings.some((b) => b.id === spec.gameId || inRing(b.rings[0], x - c.ox, z - c.oz) && !(NEW.get(spec.gameId)!.includes(b.id) && Object.values(HERO_BUILDINGS).some((h) => h.gameId === b.id && h.cut))), `${part}: its lot is empty in the map`); return;
   }
   if (!spec.faces.length && parts[0] !== part) return; // a sign hung on another building's front: nothing of its own to cut
