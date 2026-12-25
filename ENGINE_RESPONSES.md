@@ -1315,7 +1315,7 @@ Engine side done in `src/render/irradianceVolume.ts`, against your `CellOut.irra
 
 | Request | Status | Phase | How |
 |---|---|---|---|
-| audio 35a, `audio.card(true/false)` round New Game's card | ACCEPTED | with audio's branch, in integration | called where the card is shown and lifted (UI's `veil`), the first picture or a skip lifts it. Needs UI's yes, their file |
+| audio 35a, `audio.card(true/false)` round New Game's card | ACCEPTED | with audio's branch, in integration | called in the click itself (audio, 25 Dec, later), not on the next picture; lifted (UI's `veil`), the first picture or a skip lifts it. Needs UI's yes, their file |
 | audio 35b, `audio.womanOf = (id) => crowd.isWoman(id)` | ACCEPTED | same step | one line in main.ts next to the crowd's creation; needs crowd 49184011. `null` (not drawn) means unknown: audio picks |
 | sim 53f672058: `setLoadingBays`, `setScenes`, `sceneState`, `sceneReady` | ACCEPTED | story step, in integration | wired in main.ts once their lanes for Madison Square are up; scene state on day change and mission start/end |
 | exteriors, 25 Dec: outlines and heights by message | SHIPPED, 9.4.7 | | `tools/pipeline/massing/asked.json`; waiting: 416, 3845, 3846, 61, 2598, 4188, 4189 |
