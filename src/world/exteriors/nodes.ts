@@ -273,7 +273,12 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     // Low has no room trace: a flat lit pane reads as a white panel under the night iris, so it's dimmer than the traced
     // rooms (0.22 windows, 0.12 shops), and shops get shelf bands and a darker floor so a 4 m bay isn't one flat block
     const isShopS = def.kind === 'shop', hrsS = shopHours(T, seed, step(0.5, fract(vc.b).sub(0.5).mul(64)).mul(step(fract(vc.b).sub(0.5).mul(64), 1.5)), ctx.minutes ?? uniform(1230));
-    const bands: N = isShopS ? step(0.5, fract(uv().y.mul(1.7))).mul(0.35).add(0.65).mul(smoothstep(-0.4, 0.6, uv().y).mul(0.6).add(0.4)) : float(1);
+// a shop as one sees it from across the street, one hash a pixel: a dark sill, goods in patches of color up to a shelf's height, a pale wall, the lit ceiling behind a transom bar, an upright in the middle (its even shelf stripes
+    // read as a pulled-down shutter: integration, 25 Dec)
+    const gq: N = floor(vec2(uv().x.mul(2.6), uv().y.mul(3.1))), gh: N = fract(sin(gq.x.mul(12.99).add(gq.y.mul(78.23)).add(seed.mul(311))).mul(4375.85)), sy1: N = uv().y;
+    const goods: N = mix(vec3(0.55, 0.2, 0.14), mix(vec3(0.2, 0.34, 0.42), vec3(0.75, 0.68, 0.5), step(0.66, gh)), step(0.33, gh)).mul(fract(gh.mul(7.7)).mul(0.9).add(0.35));
+    const barsS: N = float(1).sub(max(smoothstep(0.07, 0.04, abs(uv().x)), smoothstep(0.08, 0.04, abs(sy1.sub(2.0)))).mul(0.85));
+    const bands: N = isShopS ? mix(mix(goods, vec3(0.6, 0.57, 0.5), step(fract(seed.mul(9.3)).mul(0.5).add(0.95), sy1)), vec3(1.5, 1.45, 1.35), step(2.25, sy1)).mul(step(0.02, sy1).mul(0.95).add(0.05)).mul(barsS) : vec3(1, 1, 1);
     // per-window variety with no extra draws (oversight: a flat lit/unlit grid is the most procedural read on iPhone):
     // a colour temperature per window (incandescent / warm / cool fluorescent), the pane's own reflectance, and a
     // holland or venetian blind band from the packed blind height, backlit when the room is lit
