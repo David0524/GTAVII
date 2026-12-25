@@ -59,7 +59,7 @@ export class CartFood {
   /** a white card shows light / pi; the sky picture the rest of the street mirrors carries the other 3 tenths of the sky's light (Atmosphere: hemi is 0.7 of it by day) */
   private relight(c: Cart) {
     c.age = 0; const s = this.sky, l = c.light, k = 1 / Math.PI, open = c.umbrella ? 0.62 : 0.85, sk = s.hemi.intensity * k * (1 / 0.7), p = this.v.set(0.1, 1, 0).applyMatrix4(c.matrix), d = this.e.copy(s.lightDir).transformDirection(this.inv.copy(c.matrix).invert());
-    const lit = s.sun.intensity > 0.01 && !underUmbrella({ x: 0.1, y: 1, z: 0 }, d, c.umbrella) && !this.shut(p.x, p.y, p.z), H = s.hemi.color, G = s.hemi.groundColor, S = s.sun.color, lamp = 0.30 * s.state.night;
+    const lit = s.sun.intensity > 0.01 && !underUmbrella({ x: 0.1, y: 1, z: 0 }, d, c.umbrella) && !this.shut(p.x, p.y, p.z), H = s.hemi.color, G = s.hemi.groundColor, S = s.sun.color, lamp = 0.09 * s.state.night;
     // in the shade the sky's light still has a side: it comes in under the cloth, from the customer's side. After dark the vendor's bulb hangs over the pans
     const h = [H.r, H.g, H.b], g = [G.r, G.g, G.b], n = [S.r, S.g, S.b], w = [1, 0.72, 0.42]; for (let i = 0; i < 3; i++) { l.fillUp[i] = h[i] * sk * open * (lit ? 1 : 0.7) + w[i] * lamp * 0.25; l.fillDown[i] = g[i] * sk * 0.8 + w[i] * lamp * 0.1; l.key[i] = (lit ? n[i] * s.sun.intensity * k : h[i] * sk * open * 0.45) + w[i] * lamp; }
     if (lit) { l.dir[0] = d.x; l.dir[1] = d.y; l.dir[2] = d.z; } else { const a = lamp > 0.05 ? [-0.2, 0.97, 0.1] : [0.62, 0.74, 0.26]; l.dir[0] = a[0]; l.dir[1] = a[1]; l.dir[2] = a[2]; }
