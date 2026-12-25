@@ -6,15 +6,17 @@
   },
   "gameId": 416,
   "address": "592-594 Seventh Avenue, just south of W 42nd",
-  "name": null,
+  "name": "National Hotel (painted on its north wall)",
   "built": null,
   "demolished": "after the 1980s; tower of 2000",
   "heightM": null,
   "storeys": "about 11",
   "footprint": null,
-  "use": "Offices over shops",
+  "use": "Hotel over shops",
   "front": {
-   "seventhAvenue": "Slim tall block of dark brown brick, about eight rows of single windows over a pale two-story shop front with a yellow sign, and an ornate pale crest of round shapes on the roof edge."
+   "seventhAvenue": "Slim tall block of dark brown brick, about eight rows of single windows over a pale two-story shop front with a yellow sign, and an ornate pale crest of round shapes on the roof edge.",
+   "northWall": "Toward 42nd Street, high above the low corner: a dark brick wall with single and paired windows; painted on it NATIONAL in an arc and HOTEL downward in a framed panel with a long arrow pointing down to the entrance.",
+   "westSide": "Three windows a floor with pale lintels, seen behind 206-212."
   },
   "sides": null,
   "shops1974": [],
@@ -27,19 +29,25 @@
     "date": "1983-88",
     "shows": "Whole front, steep",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1026.pdf",
+    "archive": "Landmarks Preservation Commission, New York, report LP-1026 (1979)",
+    "callNumber": "LP-1026, page 12",
+    "date": "1970s, between 1975 (film Brannigan) and 1979; the caption's last digit is not readable",
+    "shows": "Black and white, from the north: the hotel tower on Seventh, 206-212, New Amsterdam, edge of 216",
+    "rights": "city report; study only"
    }
   ],
   "records": [],
-  "confidence": "C",
+  "confidence": "A",
   "openQuestions": [
-   "Exact place and width",
-   "Name and year"
+   "Exact place and width"
   ],
   "verdict": "wrong building",
   "verdictWhy": "The map has two plain blocks here, 15.2 m at the corner of W 42nd and 22.2 m south of it. Real: a slim tower of about 11 stories stood just south of the low corner.",
   "grade": 1,
-  "visibility": 0.076,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "visibility": 0.076
  },
  {
   "lot": {
@@ -158,7 +166,9 @@
    "west42nd": "Dark, nearly black three-story front with a plain cornice, broad windows on two floors, and in 1973 two long white sign bands, one under the roof and one over the second floor."
   },
   "sides": null,
-  "shops1974": [],
+  "shops1974": [
+   "Later 1970s: paperbacks, films, peep show and magazines at street level; a bridge school upstairs; a loft for rent"
+  ],
   "changes": null,
   "photos": [
    {
@@ -184,6 +194,22 @@
     "date": "about 1978",
     "shows": "New Amsterdam from the east, small",
     "rights": "photographer's or site's copyright; study only"
+   },
+   {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1026.pdf",
+    "archive": "Landmarks Preservation Commission, New York, report LP-1026 (1979)",
+    "callNumber": "LP-1026, page 11",
+    "date": "about 1977 to 1979 (films on the marquees; report of October 1979)",
+    "shows": "Black and white, from the northwest: 206-212, New Amsterdam, Cine 42 at 216 and the carved front of 218",
+    "rights": "city report; study only"
+   },
+   {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1026.pdf",
+    "archive": "Landmarks Preservation Commission, New York, report LP-1026 (1979)",
+    "callNumber": "LP-1026, page 12",
+    "date": "1970s, between 1975 (film Brannigan) and 1979; the caption's last digit is not readable",
+    "shows": "Black and white, from the north: the hotel tower on Seventh, 206-212, New Amsterdam, edge of 216",
+    "rights": "city report; study only"
    }
   ],
   "records": [],
@@ -214,8 +240,9 @@
   "front": {
    "west42nd": "Very narrow and tall, pale gray limestone. One wide middle bay of three-part windows between plain piers, richer toward a tiled roof with dormers. A tall carved arch behind the sign. The three lowest floors were stripped smooth in 1937.",
    "eastWall": "Pale side wall high above its neighbor, painted MOVIE STREET OF THE WORLD for BEST and LATEST ENTERTAINMENT!, with two or three small windows cut in it. Still there in 1975.",
-   "sign": "Upright sign about four stories high, cream enamel panels, letters AMSTERDAM one under the other in brown-gold, a square white clock standing on top.",
-   "marquee": "Box with three white boards and black and red letters."
+   "sign": "Upright sign about four stories high, cream enamel panels, letters AMSTERDAM one under the other in brown-gold, a square white clock standing on top. The side toward the west is a plain rounded edge with rings.",
+   "marquee": "Box with three white boards and black and red letters.",
+   "westWall": "Dark brick, with an old painted advertisement on the upper part."
   },
   "sides": null,
   "shops1974": [],
@@ -260,6 +287,22 @@
     "date": "about 1978",
     "shows": "New Amsterdam from the east, small",
     "rights": "photographer's or site's copyright; study only"
+   },
+   {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1026.pdf",
+    "archive": "Landmarks Preservation Commission, New York, report LP-1026 (1979)",
+    "callNumber": "LP-1026, page 11",
+    "date": "about 1977 to 1979 (films on the marquees; report of October 1979)",
+    "shows": "Black and white, from the northwest: 206-212, New Amsterdam, Cine 42 at 216 and the carved front of 218",
+    "rights": "city report; study only"
+   },
+   {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1026.pdf",
+    "archive": "Landmarks Preservation Commission, New York, report LP-1026 (1979)",
+    "callNumber": "LP-1026, page 12",
+    "date": "1970s, between 1975 (film Brannigan) and 1979; the caption's last digit is not readable",
+    "shows": "Black and white, from the north: the hotel tower on Seventh, 206-212, New Amsterdam, edge of 216",
+    "rights": "city report; study only"
    }
   ],
   "records": [
@@ -289,16 +332,41 @@
   "built": null,
   "demolished": null,
   "heightM": null,
-  "storeys": "3 or 4 high, behind a screen",
+  "storeys": "as high as 3 stories, behind a screen",
   "footprint": null,
   "use": "Arcade until 1974, then a small cinema",
   "front": {
-   "west42nd": "The whole upper front hidden by a flat gray screen; open lattice pattern in about 1978, a plain square grid in the 1980s. Small signs and a marquee below."
+   "west42nd": "No windows: the whole upper front is one flat screen of small square openings, about 20 across, in large square panels with thin seams. A plain pale band along the top and a thin pipe railing on the roof.",
+   "signs in about 1978": "Marquee with one white board, small letters CINE 42 standing on it, a narrow upright CINE 42 sign at its east edge."
   },
   "sides": null,
   "shops1974": [],
   "changes": null,
   "photos": [
+   {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1026.pdf",
+    "archive": "Landmarks Preservation Commission, New York, report LP-1026 (1979)",
+    "callNumber": "LP-1026, page 11",
+    "date": "about 1977 to 1979 (films on the marquees; report of October 1979)",
+    "shows": "Black and white, from the northwest: 206-212, New Amsterdam, Cine 42 at 216 and the carved front of 218",
+    "rights": "city report; study only"
+   },
+   {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1026.pdf",
+    "archive": "Landmarks Preservation Commission, New York, report LP-1026 (1979)",
+    "callNumber": "LP-1026, page 12",
+    "date": "1970s, between 1975 (film Brannigan) and 1979; the caption's last digit is not readable",
+    "shows": "Black and white, from the north: the hotel tower on Seventh, 206-212, New Amsterdam, edge of 216",
+    "rights": "city report; study only"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/8428/photos/261626",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 261626",
+    "date": "1972 (site caption; the films shown are of 1972)",
+    "shows": "Color, from the north sidewalk looking southeast: signs of the New Amsterdam, Harris, Liberty, Empire, Roxy, betting shop",
+    "rights": "photographer's or site's copyright; study only"
+   },
    {
     "link": "https://cinematreasures.org/theaters/30/photos/515902",
     "archive": "Cinema Treasures",
@@ -323,13 +391,13 @@
     "page": null
    }
   ],
-  "confidence": "B",
+  "confidence": "A",
   "openQuestions": [
-   "Opened 24 July 1974, or November 1974: sources disagree. In June it was an arcade or a building site.",
-   "Whether the screen was already up in summer 1974"
+   "The 1972 view is steep and small: seams yes, the pattern no",
+   "Opened 24 July 1974, or November 1974: sources disagree. In June it was an arcade or a building site."
   ],
   "verdict": "wrong front",
-  "verdictWhy": "Size fits. The game has painted brick with windows; the real front was one blank screen.",
+  "verdictWhy": "Size fits. The game has painted brick with windows; the real front was one blank screen. A flat front with the same seams and no windows already shows in the color photo of 1972, so it was very probably up in summer 1974, before the cinema.",
   "grade": 2,
   "visibility": null
  },
@@ -344,16 +412,33 @@
   "built": null,
   "demolished": null,
   "heightM": null,
-  "storeys": "about 8 high behind the panels (city tax record of today's building: 5)",
+  "storeys": "about 5, tall ones",
   "footprint": null,
   "use": "Shop below",
   "front": {
-   "west42nd": "One tall flat face of tan panels in a square grid, no window at all, between 216 and the Candler Building."
+   "west42nd": "Richly carved pale stone front, one wide bay between two broad piers of smooth blocks with a sunk panel in each. Low down a great round-arched window, two stories high, between short round columns; over it a carved band and a sill; then a pair of arched windows with round ornaments in the arch heads; then square windows under a frieze; on each pier near the top a carved shield. A heavy cornice, and the start of a gable above it.",
+   "after about 1979": "In the 1980s all of this was hidden behind blank tan panels."
   },
   "sides": null,
   "shops1974": [],
-  "changes": null,
+  "changes": "Covered with tan panels between about 1978 and the 1980s photo; uncovered since.",
   "photos": [
+   {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1026.pdf",
+    "archive": "Landmarks Preservation Commission, New York, report LP-1026 (1979)",
+    "callNumber": "LP-1026, page 11",
+    "date": "about 1977 to 1979 (films on the marquees; report of October 1979)",
+    "shows": "Black and white, from the northwest: 206-212, New Amsterdam, Cine 42 at 216 and the carved front of 218",
+    "rights": "city report; study only"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/552/photos/481188",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 481188",
+    "date": "1973 (site caption)",
+    "shows": "Color, west along the street from Seventh: corner signs, New Amsterdam, Candler, the blank wall, Liberty",
+    "rights": "photographer's or site's copyright; study only"
+   },
    {
     "link": "https://80snyc.bdon.org/photos/1/01013/0041.jpg",
     "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
@@ -372,16 +457,14 @@
    }
   ],
   "records": [],
-  "confidence": "C",
+  "confidence": "A",
   "openQuestions": [
-   "Whether the panels were up in 1974",
-   "House number: the photo caption is cut off"
+   "How the middle of the top looked: cut off in the photo"
   ],
   "verdict": "wrong front",
-  "verdictWhy": "Real in the 1980s: blank tan panels, clearly higher than 216. The game has 5 floors of brick with windows.",
+  "verdictWhy": "The game has five floors of plain brick with windows. In 1974 the carved stone front was open to view: the 1973 color photo shows its cornice beside the New Amsterdam's sign, the photo of about 1978 the whole front.",
   "grade": 2,
-  "visibility": null,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer. The modern covering itself may be later."
+  "visibility": null
  },
  {
   "lot": {

@@ -98,7 +98,8 @@
   "use": "Shops in old houses in the early 1950s; bought by the Port Authority; later an open car park",
   "front": {
    "eighthAvenue, early 1950s": "From W 41st: a three-story brick house, three windows wide, dark cornice; a lower three-story one, three windows, with a RIVAL shoe sign; a white three-story one, six windows; then a low stretch with a large sign board; then more old houses to the corner.",
-   "behind, early 1950s": "A big loft block about eight stories high with a bare pale side wall toward Eighth."
+   "behind, early 1950s": "A big loft block about eight stories high with a bare pale side wall toward Eighth.",
+   "undated view from above, before 1979": "From left to right: a tall building with a bare east wall painted A-1 TYPOGRAPHERS over a large framed blank board; a dark gap; a pale house; a white three-story house with small pointed hoods over its windows, two on its short side and a long row on the other; a long dark brick house with a deep bracketed cornice; low flat roofs with two billboards (one reads Brewed only in Milwaukee); toward 42nd Street a low brick house and a bar with a sign ending OSE BAR."
   },
   "sides": null,
   "shops1974": [],
@@ -111,6 +112,14 @@
     "date": "early 1950s",
     "shows": "Aerial view, right-hand lower corner",
     "rights": "not stated; study only"
+   },
+   {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1050.pdf",
+    "archive": "Landmarks Preservation Commission, New York, report LP-1050 (1979)",
+    "callNumber": "LP-1050, page 20, photo by John Barrington Bayley",
+    "date": "not dated; before 1979, telephone number in the old style on a sign",
+    "shows": "From high up near Eighth Avenue, looking west: roofs and fronts of the houses between Eighth Avenue and the McGraw-Hill Building, Holy Cross Church behind",
+    "rights": "city report; study only"
    }
   ],
   "records": [
@@ -122,7 +131,8 @@
   ],
   "confidence": "C",
   "openQuestions": [
-   "When the houses went. The city's demolition records or a photo of 1965 to 1975 would settle it."
+   "When the houses went. The city's demolition records or a photo of 1965 to 1975 would settle it.",
+   "Date of the photo in LP-1050: if it is from the early 1970s, the houses still stood"
   ],
   "verdict": "wrong building",
   "verdictWhy": "The game has the wing of 1979. What stood on the Eighth Avenue edge in summer 1974 is not proven: old houses in the early 1950s, open car park by the time the wing was begun (1975).",
