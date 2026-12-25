@@ -4,10 +4,11 @@
  * on a transparent ground. windowRooms.shopRoomNode samples it (mipmapped, so no stipple at distance) on the display
  * plane behind the glass. Parody brands only (invented names on the labels). Main thread (canvas); built once, lazily.
  *
- * Row r of ROWS covers 4.0 m of display width and 1.2 m of height above the riser (v 0 = riser top).
+ * Rows, trades and cells: goodsWindow.ts.
  */
 import * as THREE from 'three/webgpu';
-import { goodsCanvas, GOODS_W } from './goodsPaint';
+import { GOODS_W } from './goodsPaint';
+import { paintWindow } from './goodsWindow';
 
 /** per SHOP_KIND_ID: 0 none, 1 bottles, 2 cans and boxes, 3 dress forms and hats, 4 cakes, 5 flowers, 6 magazines,
  *  7 radios and cameras, 8 shoes, 9 toys, 10 jewelry */
@@ -33,7 +34,7 @@ function shrink(cv: HTMLCanvasElement, w: number): HTMLCanvasElement {
 export function goodsAtlas(): THREE.CanvasTexture | null {
   if (REG.atlas) return REG.atlas;
   if (typeof document === 'undefined') return null;
-  const cv = goodsCanvas()!;
+  const cv = paintWindow()!;
   const tex = new THREE.CanvasTexture(shrink(cv, Math.round(W * goodsAtlasScale()))); tex.name = 'interiors.goodsAtlas';
   tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = THREE.RepeatWrapping; tex.anisotropy = 4; tex.generateMipmaps = true;
   return (REG.atlas = tex);
