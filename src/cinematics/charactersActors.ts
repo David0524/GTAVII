@@ -67,7 +67,7 @@ export function charactersActors(chars: CharacterFactoryLike, scene: THREE.Objec
       // an extra with no sheet of his own ('npc.prentiss_mover'): a body of that kind, a different one for each part
 const part = cast.startsWith('npc.') ? partOf(cast, [...live.values()].map((q) => q.cast)) : cast;
       const ch = chars.spawn(scene, part ? { seed: seedOf(part), hero: part, cine: true } : { seed: seedOf(cast + id), archetype: cast }); if (part) cast = part;
-      const a: Live = { ch, cast, full: '', upper: '' }; live.set(id, a); place(a, pose);
+      ch.object.userData.cineCast = true; ch.object.userData.linkPriority ??= 5; /* (their shaders before the street's) */ const a: Live = { ch, cast, full: '', upper: '' }; live.set(id, a); place(a, pose);
     },
     pose(id, pose, anim) {
       const a = live.get(id); if (!a) return; place(a, pose);
@@ -117,6 +117,8 @@ const part = cast.startsWith('npc.') ? partOf(cast, [...live.values()].map((q) =
     },
     /** the body itself (the check rig reads its face) */
     body(id: string) { return live.get(id)?.ch ?? null; },
+    /** behind black, before the first picture: everybody is drawn once wherever the camera looks, so nobody comes in a shot or four late (Mr. Hollis spoke out of an empty room) */
+    warm(on) { for (const a of live.values()) a.ch.object.traverse((o) => { const u = o.userData as { warmCull?: boolean }; if (on) { if (u.warmCull === undefined) { u.warmCull = o.frustumCulled; o.frustumCulled = false; } } else if (u.warmCull !== undefined) { o.frustumCulled = u.warmCull; delete u.warmCull; } }); },
     show(id, on) { const a = live.get(id); if (a) a.ch.object.visible = on; },
     skin(id) { return (live.get(id)?.ch as unknown as { appearance?: { skin?: { tone?: string } } } | undefined)?.appearance?.skin?.tone; },
     update(dt) { for (const a of live.values()) a.ch.update(dt); },

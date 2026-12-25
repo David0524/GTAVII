@@ -1,8 +1,8 @@
 /**
  * World clock and calendar (narrative N1/N10, TIME.md). One game day ≈ 48 real minutes by default
  * (settings.dayLengthMinutes, UI-owned key). Pauses whenever the caller doesn't tick it (menus, cutscenes).
- * Dates run 1974-06-21 .. 1974-09-02, epilogue 1974-10-01. Clock and calendar always run on (oversight, 24 Dec): the story's jobs
- * wait for the player, not the calendar for them. Held at a job's day, midnight on a Friday was that Friday morning again.
+ * Dates run 1974-06-21 .. 1974-09-02, epilogue 1974-10-01. The hour always runs; the date waits for a few days the story is tied to
+ * (content/calendar.json, world/calendar.ts), and nowhere else.
  *
  * Period detail: 1974 ran on year-round Daylight Saving Time (Emergency Daylight Saving Time Energy
  * Conservation Act, from 1974-01-06), so New York clocks were UTC-4 all summer.
@@ -24,6 +24,8 @@ export function onClock(ev: ClockEvent, cb: (c: typeof worldClock) => void) {
   (listeners.get(ev) ?? listeners.set(ev, new Set()).get(ev)!).add(cb);
   return () => listeners.get(ev)!.delete(cb);
 }
+/** may the date go on at midnight? (engine: the story's waiting days) */
+export const calendar = { passes: (_today: string): boolean => true };
 const emit = (ev: ClockEvent) => listeners.get(ev)?.forEach((cb) => cb(worldClock));
 
 export function addDays(date: string, n: number) {
@@ -44,7 +46,7 @@ export function advance(gameMinutes: number) {
   let m = before + whole;
   while (m >= 1440) {
     m -= 1440;
-    worldClock.date = addDays(worldClock.date, 1); emit('day');
+    if (calendar.passes(worldClock.date)) worldClock.date = addDays(worldClock.date, 1); emit('day');
   }
   worldClock.minutes = m;
   if (Math.floor(m) !== Math.floor(before)) emit('minute');

@@ -25,6 +25,8 @@ export interface AsyncLinks {
   run<T>(f: () => T): T;
   /** links queued or in flight (warm passes wait for 0 before they count as drawn) */
   pending(): number;
+  /** links still wanted by what stands under an object with userData.cineCast (a film's people): it is not drawn until they are done */
+  castPending(): number;
   /** the point queued links are ordered by (nearest first); pass the main camera's position once, it is read live */
   setFocus(p: THREE.Vector3): void;
   stats: { started: number; done: number; queued: number; pending: number; stale: number; syncLinks: number; syncMsMax: number; syncMsTotal: number; slowest: { ms: number; mat: string; obj: string; frag: number }[]; errors: { mat: string; obj: string; msg: string }[]; /** the last 32 links as [ms, material @ object], for probes */ recent: [number, string][]; dropped: number; parallel: boolean | null; mode: 'off' | 'scoped' | 'all'; byMaterial: Record<string, number>; prioritised: number };
@@ -44,7 +46,8 @@ const STALE_MS = 15_000;
 export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' | 'scoped' | 'all' = 'scoped'): AsyncLinks {
   const backend = (renderer as unknown as { backend: Backend }).backend;
   const stats: AsyncLinks['stats'] = { started: 0, done: 0, queued: 0, pending: 0, stale: 0, syncLinks: 0, syncMsMax: 0, syncMsTotal: 0, slowest: [], errors: [], dropped: 0, parallel: null, mode, byMaterial: {}, prioritised: 0, recent: [] };
-  const inFlight = new Map<Promise<unknown>, number>();
+  const inFlight = new Map<Promise<unknown>, number>(), whose = new Map<Promise<unknown>, unknown>();
+  const ofCast = (ro: unknown) => { for (let o = (ro as { object?: THREE.Object3D | null }).object ?? null, n = 0; o && n < 32; o = o.parent, n++) if (o.userData?.cineCast) return true; return false; };
   type Entry = { ro: unknown; pl: Pl | undefined; layouts: [object, unknown][] };
   const queue: Entry[] = [];
   let depth = mode === 'all' ? 1 : 0, draining = false;
@@ -54,9 +57,10 @@ export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' | 
     run<T>(f: () => T): T { depth++; try { if (depth === 1 || mode === 'all') drain(); return f(); } finally { depth--; } },
     pending: () => {
       const now = performance.now();
-      for (const [p, t0] of inFlight) if (now - t0 > STALE_MS) { inFlight.delete(p); stats.stale++; }
+      for (const [p, t0] of inFlight) if (now - t0 > STALE_MS) { inFlight.delete(p); whose.delete(p); stats.stale++; }
       return count();
     },
+    castPending: () => queue.filter((e) => ofCast(e.ro)).length + [...whose.values()].filter(ofCast).length,
     setFocus: (p) => { focus = p; },
     stats,
   };
@@ -121,8 +125,8 @@ export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' | 
       const ps: Promise<unknown>[] = [], pl = (ro as { pipeline?: Pl }).pipeline;
       try { orig.call(backend, ro, ps); } catch (e) { stats.stale++; fail(ro, e); return; }
       for (const p of ps) {
-        stats.started++; inFlight.set(p, performance.now());
-        p.then(() => undefined, () => undefined).then(() => { refused(ro, pl); stats.done++; inFlight.delete(p); count(); });
+        stats.started++; inFlight.set(p, performance.now()); whose.set(p, ro);
+        p.then(() => undefined, () => undefined).then(() => { refused(ro, pl); stats.done++; inFlight.delete(p); whose.delete(p); count(); });
       }
     } else {
       const t0 = performance.now();
