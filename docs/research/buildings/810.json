@@ -19,9 +19,10 @@
    "steps": "The wide bays rise six floors to a ledge, then three or four more to a carved edge; above that the pale stone steps back twice, with small paired windows.",
    "upper": "Above the ledge slim pale piers rise unbroken to the top with dark recessed strips of windows and dark metal panels between them. The whole front reads gray and vertical. No red brick.",
    "corner": "The end bay at W 34th is a plain stone pavilion with one small window per floor.",
-   "street": "Show windows; flat metal marquee over the avenue entrance with the store's name in standing letters; canopies along W 34th; flagpoles."
+   "street": "Show windows; flat metal marquee over the avenue entrance with the store's name in standing letters; canopies along W 34th; flagpoles.",
+   "northEnd": "At W 35th the pale front ends in a brick side wall with stone corner blocks above the low corner store. In about 1977 the last shop was Macy's wine store: a long framed sign and two dark awnings."
   },
-  "sides": "The 1920s part on W 34th continues the same design in pale stone and pale brick for about a third of the block.",
+  "sides": "W 34th, from Seventh toward Broadway: first the pale part of 1931 like the avenue front; then the part of 1924: a pale stone base of four tall floors, with three wide bays of tall windows in threes and small carved rosettes over them, a cornice, and above it dark red brick up to about the 13th floor, then gray painted brick; then the store of 1902 in red brick between stone. At the 1924 part four entrances side by side under large dark metal canopies, some rounded, held by rods, with searchlights standing on them; a window with a bronze grille at the end; a dark stone foot. W 35th: all brick, freight doors only.",
   "shops1974": [],
   "changes": null,
   "photos": [
@@ -48,6 +49,38 @@
     "date": "1983-88",
     "shows": "Seventh Avenue and W 34th sides from the corner",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/78001873_photos",
+    "archive": "National Park Service, National Historic Landmark file 78001873, photo by George R. Adams, AASLH",
+    "callNumber": "photo 1",
+    "date": "about 1977 (form dated February 1977)",
+    "shows": "Black and white, from Broadway and W 34th: the older store, the shopping-bag sign on the corner, the pale newer part behind along W 34th",
+    "rights": "government file; study only"
+   },
+   {
+    "link": "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/78001873_photos",
+    "archive": "National Park Service, National Historic Landmark file 78001873, photo by George R. Adams, AASLH",
+    "callNumber": "photo 3",
+    "date": "about 1977 (form dated February 1977)",
+    "shows": "Main entrance on W 34th, straight on",
+    "rights": "government file; study only"
+   },
+   {
+    "link": "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/78001873_photos",
+    "archive": "National Park Service, National Historic Landmark file 78001873, photo by George R. Adams, AASLH",
+    "callNumber": "photo 5",
+    "date": "about 1977 (form dated February 1977)",
+    "shows": "Captioned west side, but no corner store shows at the far end, so most likely the W 34th side of the 1920s: stone base, red brick above, four entrances with canopies",
+    "rights": "government file; study only"
+   },
+   {
+    "link": "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/78001873_photos",
+    "archive": "National Park Service, National Historic Landmark file 78001873, photo by George R. Adams, AASLH",
+    "callNumber": "photo 6",
+    "date": "about 1977 (form dated February 1977)",
+    "shows": "From the northwest: north end of the Seventh Avenue front and the corner store",
+    "rights": "government file; study only"
    }
   ],
   "records": [
@@ -59,7 +92,8 @@
   ],
   "confidence": "A",
   "openQuestions": [
-   "Letters on the marquee: read in part only"
+   "Letters on the marquee: read in part only",
+   "The landmark form of 1977 says the newer building is red brick from the 5th to the 13th floor. The color photos show that this is not so on Seventh Avenue; it fits the part of 1924 on W 34th."
   ],
   "verdict": "wrong front",
   "verdictWhy": "The game draws gray stone for two floors, then red brick with separate windows in threes on every floor. The 1977 color photo shows gray stone piers from the street to the top with dark strips between them, and a base one floor taller.",
@@ -88,10 +122,13 @@
   "footprint": null,
   "use": "Stores",
   "front": {
-   "seventhAvenue": "Two stories in pale painted stone or stucco: broad groups of three tall windows upstairs under a plain ledge; shops below with a striped awning."
+   "seventhAvenue": "Two stories in pale painted stone or stucco: broad groups of three tall windows upstairs under a plain ledge; shops below with a striped awning.",
+   "about 1977": "Pale walls; upstairs a framed cigar advertisement (Te-Amo) covers the middle on each street side; under it a cigar shop's name band and a tie shop, small awnings round the corner."
   },
   "sides": null,
-  "shops1974": [],
+  "shops1974": [
+   "About 1977: a cigar store and a tie shop"
+  ],
   "changes": null,
   "photos": [
    {
@@ -101,17 +138,24 @@
     "date": "1983-88",
     "shows": "Corner with both fronts",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/78001873_photos",
+    "archive": "National Park Service, National Historic Landmark file 78001873, photo by George R. Adams, AASLH",
+    "callNumber": "photo 6",
+    "date": "about 1977 (form dated February 1977)",
+    "shows": "The corner straight on",
+    "rights": "government file; study only"
    }
   ],
   "records": [],
-  "confidence": "C",
+  "confidence": "A",
   "openQuestions": [
    "Tenants in 1974 (grocery and cigars in the 1980s)"
   ],
   "verdict": "ok",
-  "verdictWhy": "Two stories, painted, as in the game.",
+  "verdictWhy": "Two stories, painted, as in the game. Seen in about 1977: check the two framed cigar signs.",
   "grade": null,
-  "visibility": null,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "visibility": null
  }
 ]
