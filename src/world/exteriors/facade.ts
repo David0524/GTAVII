@@ -320,7 +320,7 @@ export function opening(k: Kit, h: Hole, depth: number, wallMat: MatKey, win: Wi
   // gold-leaf loft lettering (a firm's name and trade) on ~1 in 16 upper-floor windows, floors 2–6; picked from the
   // window seed so the rest of the dressing is unchanged (upperletters atlas: wallArt.ts)
   if (G < 2 && !h.arch && win.floor !== undefined && win.floor >= 1 && win.floor <= 5 && !ac && fract(win.seed * 97.3) < 0.06 && (!life || (life.cover < COVER.paper && life.form < FORM.aluminum))) {
-    const e = goldAt(fract(win.seed * 3170.7)), lw = Math.min(e < 32 ? 0.95 : 1.3, (h.s1 - h.s0) - 2 * ft - 0.06), lh = lw / 2, G4 = goldTile(e);
+    const e = goldAt(fract(Math.sin(win.seed * 9173.3) * 43758.5453)), lw = Math.min(e < 32 ? 0.95 : 1.3, (h.s1 - h.s0) - 2 * ft - 0.06), lh = lw / 2, G4 = goldTile(e);
     const ly0 = gy0 + Math.max(0.08, (mid - gy0 - lw / 2) / 2), lx0 = cx - lw / 2;
     if (lw > 0.4 && ly0 + lh < top - ft) {
       k.rgb = [1, 1, 1]; k.uvMap = (s2, y) => [G4[0] + ((s2 - lx0) / lw) * G4[2], G4[1] + ((y - ly0) / lh) * G4[3]];
