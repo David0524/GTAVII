@@ -33,7 +33,7 @@ test('cutMesh drops only triangles with every corner inside a rect', () => {
 // a group is one building, a tower and its penthouse (a part with base), or a row of houses (exteriors' ROWS), whose houses can lie in
 // different chunks: each ground-level part is checked in the chunk that holds it
 const chunkOf = (gameId: number, [x0, x1, z0, z1]: number[]) => {
-  for (const x of [(x0 + x1) / 2, x0 - 5, x1 + 5, x0 - 30, x1 + 30]) for (const z of [(z0 + z1) / 2, z0 - 5, z1 + 5, z0 - 40, z1 + 40]) { try { const c = chunkAt(x, z); if (c.data.buildings.some((b) => b.id === gameId)) return c; } catch { /* no such chunk */ } }
+  for (const x of [(x0 + x1) / 2, x0 - 5, x1 + 5, x0 - 30, x1 + 30, x0 - 110 /* the houses on Eighth Avenue lie in the bus terminal's chunk */]) for (const z of [(z0 + z1) / 2, z0 - 5, z1 + 5, z0 - 40, z1 + 40]) { try { const c = chunkAt(x, z); if (c.data.buildings.some((b) => b.id === gameId)) return c; } catch { /* no such chunk */ } }
   return null;
 };
 /** new buildings on lots the map has empty (docs/exteriors/north_massing.json, "new"): no record and no shell to cut */
@@ -42,7 +42,7 @@ const inRing = (r: ArrayLike<number>, x: number, z: number) => { let c = false; 
 /** fronts on a slope, seated level with the street their doors are on instead of on the outline's mean: checked against that sidewalk, in the
  *  middle of the face named here (the street slopes along it) */
 const SEATED: Record<string, [[number, number], [number, number]]> = {
-  lordling: [[-36, -1240], [-36, -1285]], telephone: [[-352.4, -1480], [-352.4, -1525]], astor1515: [[-624.3, -1725], [-624.3, -1780]], telephone_wing: [[-439, -1533.7], [-423, -1533.7]], row947: [[-36.5, -1084.9], [-36.5, -1106.6]],
+  lordling: [[-36, -1240], [-36, -1285]], telephone: [[-352.4, -1480], [-352.4, -1525]], astor1515: [[-624.3, -1725], [-624.3, -1780]], bus_terminal: [[-897.15, -1394.4], [-897.15, -1456.2]], telephone_wing: [[-439, -1533.7], [-423, -1533.7]], row947: [[-36.5, -1084.9], [-36.5, -1106.6]],
 };
 const boxOf = (r: [number, number][]) => [Math.min(...r.map((p) => p[0])), Math.max(...r.map((p) => p[0])), Math.min(...r.map((p) => p[1])), Math.max(...r.map((p) => p[1]))];
 for (const [id, parts] of Object.entries(HERO_GROUPS)) for (const part of parts.filter((q, k) => !k || !HERO_BUILDINGS[q].base)) test(`hero ${part === id ? id : `${id}/${part}`}: its shell is cut from the drawn chunk and kept for physics; its base sits on the shell's ground`, () => {

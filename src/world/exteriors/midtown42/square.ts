@@ -116,7 +116,7 @@ const FRONTS: Front[] = [
   { id: 'sq_nose', group: 'chemical', gameId: 4153, seat: [], a: [-585.98, -1605.85], b: [-592.65, -1605.91], items: [b([0.4, 6.3], [5.8, 11.6], [0.1, 0.3, 0.14], CREAM, ['SNEEZE & SONS', 'NOVELTIES. RUBBER CHICKEN 79¢'], undefined, YELLOW, { face: 'show', small: 'gothic', below: true, sit: [{ skin: [0.52, 0.34, 0.24], hair: [0.04, 0.03, 0.025], coat: [0.3, 0.08, 0.05], glasses: true, lip: true, age: 1 }] })] },
   // the low house under the coffee sign, and the round end of the wedge
   // the hotel's name in lamps on the roof of its tower on W 43rd Street, read from 42nd
-  { id: 'dicey_roof', group: 'loft2980', gameId: 2980, seat: [], a: [-809, -1597.5], b: [-781, -1597.5], items: [{ t: 'open', s: [1, 27], y: [73, 82.6], roof: 70.9, lines: [['HOTEL', 2.4], ['DICEY', 5.4]], tube: TUBE.red }] },
+  { id: 'dicey_roof', group: 'loft2980', gameId: 2980, seat: [], a: [-809, -1597.5], b: [-781, -1597.5], items: [{ t: 'open', s: [1, 27], y: [77, 86.6], roof: 70.9, lines: [['HOTEL', 2.4], ['DICEY', 5.4]], tube: TUBE.red }] },
   { id: 'sq_1970', group: 'row1970', gameId: 1970, seat: [], a: [-624, -1603.4], b: [-624, -1625.6], items: [v(7.4, [4.9, 10.6], 'BAR', TUBE.red, DARK), v(15, [4.9, 10.8], 'KEYS', TUBE.gold, [0.3, 0.28, 0.24]), { t: 'glass', s: [1, 6.4], y: 5.6, text: 'QUICK CHANGE TAILOR', ink: CREAM }, { t: 'glass', s: [8.6, 14], y: 5.6, text: 'SISTER ODESSA · READINGS', ink: RED }] },
 ];
 /** the booth on the traffic island (3966): square.tickets, 'a booth, chalkboard of shows': enamel panels, lit windows all round, boards of tonight's shows */

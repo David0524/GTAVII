@@ -16,12 +16,12 @@ import { blade, bulbs, entrance, glow, marquee, say, shopSign, wash, INK, RED_LE
 const bboxOf = (p: P2[]): BuildingSpec['bbox'] => [Math.min(...p.map((v) => v[0])), Math.max(...p.map((v) => v[0])), Math.min(...p.map((v) => v[1])), Math.max(...p.map((v) => v[1]))];
 const G = 4.6, FOOT = -0.9; // the shop storey; walls run down past the lowest sidewalk
 const LS: MatKey = 'limestone_smooth';
-const even = (from: number, to: number, n: number): number[] => Array.from({ length: n }, (_, i) => from + ((i + 0.5) * (to - from)) / n);
+export const even = (from: number, to: number, n: number): number[] => Array.from({ length: n }, (_, i) => from + ((i + 0.5) * (to - from)) / n);
 /** the stretches of s0..s1 clear of the windows */
 const clear = (s0: number, s1: number, gs: Group[], pad = 0.15): P2[] => { const o: P2[] = []; let s = s0; for (const g of [...gs].sort((a, b) => a.c - b.c)) { o.push([s, g.c - g.w / 2 - pad]); s = g.c + g.w / 2 + pad; } o.push([s, s1]); return o.filter(([a, b]) => b - a > 0.1); };
 type Draw = (k: Kit, lod: Lod, t: FacadeTools, len: number, i: number) => void;
-interface House { id: string; name: string; address: string; gameId: number; h: number; faces: [P2, P2][]; lots?: [number, number, number, number, number][]; tint: BuildingSpec['tint']; seed: number; draw: Draw; /** marquees for the shadow stand-in: s0, s1, out per face */ casts?: [number, number, number, number][]; /** a lot drawn whole, roof and back too, because the map's outline is another: west, east, north, south */ deep?: [number, number, number, number]; /** a sign painted on a bare side wall */ side?: { a: P2; b: P2; y0: number; y1: number; lines: string[] } }
-function house(H: House): BuildingSpec {
+export interface House { id: string; name: string; address: string; gameId: number; h: number; faces: [P2, P2][]; lots?: [number, number, number, number, number][]; tint: BuildingSpec['tint']; seed: number; draw: Draw; /** marquees for the shadow stand-in: s0, s1, out per face */ casts?: [number, number, number, number][]; /** a lot drawn whole, roof and back too, because the map's outline is another: west, east, north, south */ deep?: [number, number, number, number]; /** a sign painted on a bare side wall */ side?: { a: P2; b: P2; y0: number; y1: number; lines: string[] } }
+export function house(H: House): BuildingSpec {
   const pts = H.faces.flat();
   return { id: H.id, name: H.name, address: H.address, gameId: H.gameId, bbox: bboxOf(pts), collapse: 'faces', floors: [{ kind: 'single', h: H.h }], cornice: { h: 0, proj: 0 }, roofH: H.h, reveal: 0.25, tint: H.tint, seat: pts, ownSigns: true,
     lots: (H.lots ?? []).map(([ax, az, bx, bz, from]) => ({ a: [ax, az] as P2, b: [bx, bz] as P2, from })), faces: H.faces.map(([a, b]) => ({ a, b, kind: 'street' as const })),
@@ -33,7 +33,7 @@ const shops = (k: Kit, t: FacadeTools, len: number, edges: number[], kinds: numb
 /** a wall-side pilaster with a plain cap and foot */
 const pilaster = (k: Kit, m: MatKey, c: number, w: number, y0: number, y1: number, d: number, lod: Lod) => { k.box(m, c - w / 2, c + w / 2, y0, y1, 0, d, ['back'], 0.95, 0.8); if (lod < 2) { k.box(m, c - w / 2 - 0.08, c + w / 2 + 0.08, y1 - 0.32, y1, 0, d + 0.09, ['back'], 1, 0.6); k.box(m, c - w / 2 - 0.06, c + w / 2 + 0.06, y0, y0 + 0.28, 0, d + 0.07, ['back', 'bottom'], 0.9, 0.7); } };
 /** soot washed down a wall from a ledge */
-const runs = (k: Kit, gaps: P2[], y1: number, drop: number, power: number, lod: Lod) => { if (lod === 2) return; for (const [a, b] of gaps) { const d = drop * (0.7 + rnd() * 0.6), ph = rnd(); k.rgb = [power * (0.7 + rnd() * 0.5), b - a, ph]; k.uvMap = (s, y) => [(s - a) / (b - a), (y1 - y) / d]; k.wall('streak', a, b, y1 - d, y1, 0.006); } k.rgb = null; k.uvMap = null; };
+export const runs = (k: Kit, gaps: P2[], y1: number, drop: number, power: number, lod: Lod) => { if (lod === 2) return; for (const [a, b] of gaps) { const d = drop * (0.7 + rnd() * 0.6), ph = rnd(); k.rgb = [power * (0.7 + rnd() * 0.5), b - a, ph]; k.uvMap = (s, y) => [(s - a) / (b - a), (y1 - y) / d]; k.wall('streak', a, b, y1 - d, y1, 0.006); } k.rgb = null; k.uvMap = null; };
 
 // ---------------------------------------------------------------- the Velvet Moon, 229 W 42nd (the Selwyn): six storeys of brick with terracotta trim
 const moon: Draw = (k, lod, t, len, i) => {
@@ -274,8 +274,8 @@ const low258: Draw = (k, lod, t, len) => {
 // ================================================================ 233 to 259 W 42nd and the corner of Eighth, the north side west of the Velvet Moon, after photographs of 1971 to 1978 and of the 1980s (research 2: docs/research/buildings/1014.md
 // on claude/building-research-74-west). Nine houses where the map has four invented lofts and open ground. Widths by house number (6.1 m a number), heights from their storeys. Signs without a text of their own yet
 // carry narrative's older ones from this street.
-type Sign = [readonly [string, string], 'neon' | 'opal', V3, V3]; const CREAM_F: V3 = [0.3, 0.27, 0.2], DARK_F: V3 = [0.03, 0.03, 0.035], WINE_F: V3 = [0.1, 0.012, 0.015], NAVY_F: V3 = [0.02, 0.03, 0.08];
-const shopRow = (k: Kit, t: FacadeTools, len: number, n: number, kinds: number[], signs: Sign[], lod: Lod, salt: number, m: MatKey, top = G) => { const e = Array.from({ length: n + 1 }, (_, i) => 0.35 + ((len - 0.7) * i) / n); shops(k, t, len, e, kinds, salt, 1); signs.forEach(([text, look, col, field], i) => shopSign(k, 0.45 + ((len - 0.9) * i) / signs.length + 0.08, 0.45 + ((len - 0.9) * (i + 1)) / signs.length - 0.08, top, text, look, col, field, lod)); paint(null, 0.75); k.wall(m, 0, 0.13, FOOT, G); k.wall(m, len - 0.13, len, FOOT, G); };
+export type Sign = [readonly [string, string], 'neon' | 'opal', V3, V3]; const CREAM_F: V3 = [0.3, 0.27, 0.2], DARK_F: V3 = [0.03, 0.03, 0.035], WINE_F: V3 = [0.1, 0.012, 0.015], NAVY_F: V3 = [0.02, 0.03, 0.08];
+export const shopRow = (k: Kit, t: FacadeTools, len: number, n: number, kinds: number[], signs: Sign[], lod: Lod, salt: number, m: MatKey, top = G) => { const e = Array.from({ length: n + 1 }, (_, i) => 0.35 + ((len - 0.7) * i) / n); shops(k, t, len, e, kinds, salt, 1); signs.forEach(([text, look, col, field], i) => shopSign(k, 0.45 + ((len - 0.9) * i) / signs.length + 0.08, 0.45 + ((len - 0.9) * (i + 1)) / signs.length - 0.08, top, text, look, col, field, lod)); paint(null, 0.75); k.wall(m, 0, 0.13, FOOT, G); k.wall(m, len - 0.13, len, FOOT, G); };
 /** nos. 233 to 239: a wide plain loft of six storeys, six even bays of wide windows, flat bands between, the middle of the parapet a little higher */
 const loft233: Draw = (k, lod, t, len) => {
   const M: MatKey = 'brick_soot', H = 22, n = 5, fh = (H - 1.1 - G) / n, cs = even(0.5, len - 0.5, 6); shopRow(k, t, len, 6, [16, 5, 7, 14, 21, 6], [[['PAWN', 'LOANS  WE BUY GOLD'], 'neon', TUBE.gold, DARK_F], [['HATS', '$2 AND UP'], 'opal', INK, CREAM_F], [['BAR', 'BEER  WINE'], 'neon', TUBE.red, WINE_F], [['CAMERAS', 'RADIOS  FILM'], 'opal', RED_LETTER, CREAM_F]], lod, 0.3, M);

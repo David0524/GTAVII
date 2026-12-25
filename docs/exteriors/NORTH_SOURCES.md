@@ -167,3 +167,13 @@ Links, dates and what was taken from each: docs/refs/exteriors.md, section "42nd
 | 1335 | 414 WEST 42 STREET | -1231, -1534 | row kit: guess |
 | 2671 | corner (loft) | -1280, -1564 | row kit: guess |
 | 184 | corner (loft) | -1305, -1517 | row kit: guess |
+
+## 25 December: bus terminal, Eighth Avenue, the two hotels, Bryant Park
+Outlines of 1974 that replace the map's own are in `src/shared/chunkFormat.ts` (`NOT_THERE`, `RESHAPED`); walls, far shells, doors and physics all read them.
+| Building | Record | What is known | What is a guess |
+|---|---|---|---|
+| Port Authority Bus Terminal, 625 Eighth Avenue (3842, now 920041) | 1032.json (west branch) | size, three steps, two wings with a band of windows, curved wall, letters, white panel with five windows and a clock; the flat W 41st side with its row of windows; decks of 1960-63 on concrete columns | depth of the steps, W 40th side, places of the gates; the three ramps over Ninth Avenue are not built |
+| Old houses, 641-661 Eighth Avenue (3842, 920042, 920043) | 1032.json | seen early in the 1950s and in an undated view before 1979; open ground by 1975 | that they still stood in 1974; every shop |
+| Hotel Biltmore, 333 Madison Avenue (4892, 4907) | 1278.json | U open to the east, base, pilasters, three pairs of windows to a tower: from cards before 1930, described by research, not seen by me | brick color, shops, dirt |
+| Hotel Commodore, 109 E 42nd Street (4479, 4481, 4483) | 1280.json | dark red-brown brick, pale corners, base of about 22 m, wings three windows wide: from color photographs of the 1950s, described by research, not seen by me | shops, signs, dirt |
+| Bryant Park (4081, 4082, 4083) | 1257.json | no building stood there (city report, November 1974) | - |
