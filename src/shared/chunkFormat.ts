@@ -84,6 +84,12 @@ export const RESHAPED: ReadonlyMap<number, { id: number; year?: number; floors?:
   // the Hotel Commodore's base between its wings (1280.json: about 22 m, today's is 28)
   [4481, [{ id: 4481, floors: 6, height: 22 }]], [4483, [{ id: 4483, floors: 6, height: 22 }]],
 
+  // 42nd Street and Seventh Avenue (1013.json, west branch): the low corner under its signs, the dark house at 206-212, and south of the corner the slim hotel
+  [416, [
+    { id: 416, floors: 3, height: 9.4, ring: [-644.9, -1533.3, -644.88, -1529.95, -625.35, -1532.8, -625.27, -1515.2, -644.9, -1515.2] },
+    { id: 920044, year: 1890, floors: 3, height: 13.2, ring: [-670.17, -1533.3, -644.9, -1533.3, -644.9, -1502.95, -670.2, -1506.1] },
+    { id: 920045, year: 1901, floors: 11, height: 38.5, ring: [-644.9, -1515.2, -625.27, -1515.2, -625.19, -1502.95, -644.9, -1502.95] },
+  ]],
   // the bus terminal: the wing to W 42nd Street and the lattice front are of 1979 (1032.json). In 1974: a low row of old houses on Eighth Avenue (the Royal
   // Cafeteria is in it), open ground behind them, W 41st Street open to the sky, and the terminal of 1950 with its parking decks of 1960-63 south of it
   [3842, [

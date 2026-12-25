@@ -22,9 +22,6 @@ const ROW_SIGNS: Record<number, { signs: Sign[]; blade?: [string, V3, V3]; bulbs
   3964: { signs: [[['BARBER', '4 CHAIRS'], 'neon', TUBE.white, NAVY], [['NOVELTIES', 'TRICKS  MASKS'], 'neon', TUBE.gold, WINE]] },
   // Bauer's arcade, by the corner of Eighth Avenue
   3963: { signs: [[['LUCKY QUARTER', 'AMUSEMENTS  PINBALL'], 'neon', TUBE.red, DARK], [['SKILL GAMES', 'OPEN 24 HOURS'], 'neon', TUBE.gold, WINE]], bulbs: true, blade: ['ARCADE', TUBE.gold, WINE] },
-  84: { signs: [[["MR. LUCKY'S", 'HOT DOGS  PAPAYA DRINK'], 'neon', TUBE.gold, WINE], [['RECORDS', '45S  LPS'], 'neon', TUBE.pink, DARK]] },
-  2876: { signs: [[['LOCKS', 'KEYS MADE'], 'opal', INK, CREAM], [['TOBACCO', 'PIPES'], 'neon', TUBE.green, DARK]] },
-  416: { signs: [[['NEWS', 'OUT OF TOWN PAPERS'], 'opal', INK, CREAM], [['BAR', 'GRILL'], 'neon', TUBE.red, DARK], [['ORANGE DRINK', 'FRANKS'], 'neon', TUBE.gold, WINE], [['MEN\'S SHOP', ''], 'neon', TUBE.blue, NAVY]], blade: ['BAR', TUBE.red, DARK] },
 };
 /** lettering of the 1950s straight on the brick, over the neighbor's roof: cream and red by turns, flaked and streaked (content/signs_deuce.json) */
 export function painted(k: Kit, L: number, y0: number, y1: number, lines: string[], lod: Lod, inks: [V3, V3] = [[0.46, 0.41, 0.31], [0.3, 0.045, 0.03]]) {

@@ -177,3 +177,12 @@ Outlines of 1974 that replace the map's own are in `src/shared/chunkFormat.ts` (
 | Hotel Biltmore, 333 Madison Avenue (4892, 4907) | 1278.json | U open to the east, base, pilasters, three pairs of windows to a tower: from cards before 1930, described by research, not seen by me | brick color, shops, dirt |
 | Hotel Commodore, 109 E 42nd Street (4479, 4481, 4483) | 1280.json | dark red-brown brick, pale corners, base of about 22 m, wings three windows wide: from color photographs of the 1950s, described by research, not seen by me | shops, signs, dirt |
 | Bryant Park (4081, 4082, 4083) | 1257.json | no building stood there (city report, November 1974) | - |
+
+### Corner of Seventh, 216 and 218 W 42nd
+| Building | Record | What is known | What is a guess |
+|---|---|---|---|
+| 200-204 W 42nd (416) | 1013.json, lot 35: cinematreasures.org/theaters/552/photos/481188 (1973), 8428/photos/276498 (1975) | sheets of signs from the shops to 15 m, one red neon band | what stands on them (our own brands); the Seventh Avenue side |
+| 206-212 W 42nd (920044) | lot 37, same photographs; LP-1026 page 12 | nearly black, three storeys, two long white sign bands | shop names |
+| 592 Seventh Avenue (920045) | lot 34: 80snyc.bdon.org/photos/1/01013/0034.jpg; LP-1026 page 12 | eleven storeys, dark brown brick, pale base, three round pediments, name in an arc and HOTEL downward on the north wall | width of the lot; NOTIONAL is my stand-in until narrative names it |
+| 216 W 42nd (84) | s-media.nyc.gov/agencies/lpc/lp/1026.pdf, page 11 (about 1978); color photograph of 1972 | blank screen of small square openings, pale band, pipe rail | shops |
+| 218 W 42nd (2876) | LP-1026, page 11 | carved pale front: jointed piers, great arched window, paired arches, shields, gable | carving simplified |
