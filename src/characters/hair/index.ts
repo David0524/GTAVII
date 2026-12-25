@@ -95,7 +95,7 @@ export function setHairLow(on: boolean) { low = on; }
 /** the haircut at four distances: full, from about 2 m, 7 m and 25 m (metres a pixel covers, so any lens or window works) */
 const DETAIL = [0.89, 0.17, 0.02, 0.005], DETAIL_LOW = [0.3, 0.17, 0.02, 0.005], DETAIL_PED = [0.45, 0.12, 0.02, 0.005], SWITCH = [0.0011, 0.0045, 0.016];
 
-function mesh(g: Groom, sc: Pick<Scalp, 'c' | 'eyeY'>, look: HairLook, o: HairOpts, bones?: { on: Uint32Array; j: ArrayLike<number>; w: ArrayLike<number> }): THREE.SkinnedMesh {
+function mesh(g: Groom, sc: Pick<Scalp, 'c' | 'eyeY'>, look: HairLook, o: HairOpts, bones?: { on: Uint32Array; j: ArrayLike<number>; w: ArrayLike<number> }, /** positions kept as they are, in the head's own space: FaceRig moves them with the skin */ rides = false): THREE.SkinnedMesh {
   // under a hat only the strands are pressed: the scalp's tone lies on the skin and can't come through, and pressed into it, it left
   // a strip of bare scalp under the hat's edge
   if (o.press) { const p0 = Float32Array.from(g.position); o.press(g.position); for (let v = 0; v < g.vertexCount; v++) if (g.hA[v * 4 + 3] > 0.5) for (let c = 0; c < 3; c++) g.position[v * 3 + c] = p0[v * 3 + c]; }
@@ -114,9 +114,9 @@ function mesh(g: Groom, sc: Pick<Scalp, 'c' | 'eyeY'>, look: HairLook, o: HairOp
     for (let c = 1; c < 4; c++) wt[v * 4 + c] = q(sw[v * 4 + c], 255); wt[v * 4] = 255 - wt[v * 4 + 1] - wt[v * 4 + 2] - wt[v * 4 + 3];
   }
   const geo = new THREE.BufferGeometry(), at = (k: string, a: THREE.TypedArray, s: number, norm = false) => geo.setAttribute(k, new THREE.BufferAttribute(a, s, norm));
-  at('position', pos, 4, true); at('normal', nrm, 4, true); at('uv', uv, 2, true); at('tangent', tan, 4, true); at('hA', hA, 4, true); at('skinIndex', sj, 4); at('skinWeight', wt, 4, true);
+  if (rides) at('position', g.position, 3); else at('position', pos, 4, true); at('normal', nrm, 4, true); at('uv', uv, 2, true); at('tangent', tan, 4, true); at('hA', hA, 4, true); at('skinIndex', sj, 4); at('skinWeight', wt, 4, true);
   geo.setIndex(new THREE.BufferAttribute(n < 65536 ? Uint16Array.from(g.index) : g.index, 1)); geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1.5);
-  const m = new THREE.SkinnedMesh(geo, groomMaterial()); m.bind(o.skeleton, o.bindMatrix.clone().multiply(new THREE.Matrix4().makeTranslation(...c0)).multiply(new THREE.Matrix4().makeScale(POS_SCALE, POS_SCALE, POS_SCALE))); m.name = 'hairGroom'; m.frustumCulled = false; m.castShadow = false; m.receiveShadow = true; m.userData.hair = look;
+  const m = new THREE.SkinnedMesh(geo, groomMaterial()); m.bind(o.skeleton, rides ? o.bindMatrix : o.bindMatrix.clone().multiply(new THREE.Matrix4().makeTranslation(...c0)).multiply(new THREE.Matrix4().makeScale(POS_SCALE, POS_SCALE, POS_SCALE))); m.name = 'hairGroom'; m.frustumCulled = false; m.castShadow = false; m.receiveShadow = true; m.userData.hair = look;
   return m;
 }
 
@@ -164,14 +164,14 @@ export function* hairMeshSteps(head: HeadSurface, sheet: HairSheet, o: HairOpts)
 }
 
 /** a passer-by's beard, moustache or sideburns (beard.ts): near, 3 m and far, one showing at a time. Null when nothing grows */
-export function* beardMeshSteps(on: BeardOn & { skinJ: ArrayLike<number>; skinW: ArrayLike<number> }, b: { kind: string; color: string; grey: number; coily: boolean }, o: HairOpts): Generator<void, { meshes: THREE.SkinnedMesh[]; view: (renderer: unknown, camera: THREE.Camera) => void } | null> {
+export function* beardMeshSteps(on: BeardOn & { skinJ: ArrayLike<number>; skinW: ArrayLike<number> }, b: { kind: string; color: string; grey: number; coily: boolean; /** on a head whose face moves */ rides?: boolean }, o: HairOpts): Generator<void, { meshes: THREE.SkinnedMesh[]; view: (renderer: unknown, camera: THREE.Camera) => void } | null> {
   wantHairAtlas(); const c: [number, number, number] = [on.face.headCenter[0], on.face.headCenter[1] + on.lift, on.face.headCenter[2]], meshes: THREE.SkinnedMesh[] = [];
-  const look: HairLook = { color: lin(b.color), greyColor: lin('#b0aca5'), look: new THREE.Vector4(b.grey, 0.12, b.coily ? 1 : 0.1, 0), sway: new THREE.Vector3(), turn: new THREE.Vector3(), pivot: new THREE.Vector3() };
-  for (const detail of low ? [0.11, 0.03] : [1, 0.11, 0.03]) { const g = yield* beardSteps(on, b.kind, b.coily, o.seed, detail); yield; if (!g) return null; const m = mesh(g, { c, eyeY: -9 } as Pick<Scalp, 'c' | 'eyeY'>, look, o, { on: g.on, j: on.skinJ, w: on.skinW }); m.name = `hairBeard${meshes.length || ''}`; m.visible = !meshes.length; meshes.push(m); yield; }
+  const look: HairLook = { color: lin(b.color), greyColor: lin(b.kind === 'stubble' ? '#8d8882' : '#b0aca5'), look: new THREE.Vector4(b.grey, 0.12, b.coily ? 1 : 0.1, 0), sway: new THREE.Vector3(), turn: new THREE.Vector3(), pivot: new THREE.Vector3() };
+  for (const detail of low ? [0.11, 0.03] : [1, 0.11, 0.03]) { const g = yield* beardSteps(on, b.kind, b.coily, o.seed, detail); yield; if (!g) { if (meshes.length) break; return null; } const m = mesh(g, { c, eyeY: -9 } as Pick<Scalp, 'c' | 'eyeY'>, look, o, { on: g.on, j: on.skinJ, w: on.skinW }, b.rides); m.name = `${b.rides ? 'groomBeard' : 'hairBeard'}${meshes.length || ''}`; m.visible = !meshes.length; if (b.rides) m.userData.grownOn = g.on; meshes.push(m); yield; }
   const bone = o.skeleton.bones[o.headJ], p = new THREE.Vector3(), f = new THREE.Vector3(), first = low ? 1 : 0;
   return { meshes, view: (renderer, camera) => {
     const cam = camera as THREE.PerspectiveCamera; if (!cam.isPerspectiveCamera) return; p.setFromMatrixPosition(bone.matrixWorld);
     const h = (renderer as { domElement?: HTMLCanvasElement }).domElement?.height || 1080, mpp = (p.distanceTo(f.setFromMatrixPosition(cam.matrixWorld)) * 2 * Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2)) / (h * (cam.zoom || 1)), k = Math.max(0, (mpp < 0.0014 ? 0 : mpp < 0.0045 ? 1 : 2) - first);
-    meshes.forEach((m, i) => { m.visible = i === Math.min(k, meshes.length - 1); });
+    meshes.forEach((m, i) => { m.visible = i === (b.kind === 'stubble' ? k : Math.min(k, meshes.length - 1)); });
   } };
 }

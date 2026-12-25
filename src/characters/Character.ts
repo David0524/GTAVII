@@ -27,6 +27,7 @@ import { KIND } from './build/MeshBuilder';
 import { hairOverClothesSteps } from './build/hairOverClothes';
 import { NPC_MH_HAIR, requestMhHair } from './build/hairMap';
 import { beardMeshSteps, hairMeshSteps, hairSheet, pedSheet } from './hair';
+import { earFront } from './hair/beard';
 import { BEARDS } from './hair/beard';
 import { acquireHead, headLive, releaseHead, neckColour, stitched, neckProfile, neckSampler, builtNeckSampler, garmentNeckSampler, headFaceExtents, fitHead, headMeshSteps, lashMesh, headWithHairMeshSteps, conformHairToSteps, liftHairOffScalpSteps, type HeadAsset, type NeckData } from './heads/rocketbox';
 import { assemble, type Assembled } from './build/assemble';
@@ -493,7 +494,7 @@ export class Character {
       if (packedRB && neckS && !(typeof location !== 'undefined' && location.search.includes('oldrim'))) { const ring = this.rbFit.ringY, lift = this.asm.lift; snapRim(main.geometry, hm.geometry, (x, y, z) => neckS(x, y - lift, z) as { cx: number; cz: number }, (x, z) => ring(x, z) + lift + 0.012); }
       yield; // (the head)
       { // brows, moustache, sideburns: grown like the hair, moving with the face (FaceRig.ride)
-        const fh = packedRB && this.lod <= 1 ? faceHairFor(this.desc.hero, this.appearance) : null, gs = fh?.grow.map(readyGroom), S = readyShapes();
+        const fh0 = packedRB && this.lod <= 1 ? faceHairFor(this.desc.hero, this.appearance) : null, fh = fh0 && grown ? { ...fh0, grow: fh0.grow.filter((g) => g !== 'sideburns') } : fh0, gs = fh?.grow.map(readyGroom), S = readyShapes();
         if (fh && S && gs!.length && gs!.every((g) => g)) { tag('brows'); const m = groomMesh(joinGrooms(gs as Groom[]), S, rb, hm.geometry.attributes.position.array as Float32Array, this.rbFit.s, { colour: fh.colour, grey: fh.grey, gap: fh.gap }, skeleton, main.bindMatrix, gs!.length > 1 ? 1 : fh.share); m.name = 'groomFace'; m.castShadow = false; this.meshes.push(m); yield; }
       }
       if (grown) {
@@ -502,6 +503,15 @@ export class Character {
         if (!packedRB) flattenBun(hm.geometry, eye, hc[0]);
         const gh = yield* hairMeshSteps({ pos: hm.geometry.attributes.position.array, idx: rb.idx, skinIdx: rb.meta.skinIdx, kind: rb.kind, hairW: rb.hair, eyeY: eye, centre: [hc[0], hc[1] + up, hc[2]] }, grown,
           { seed: this.desc.seed, skeleton, bindMatrix: main.bindMatrix, headJ: JI.Head, neckJ: JI.neck_01, press: this.outfit.hat ? (p) => { pressUnderHat(p, this.asm.main, JI.Head, KIND.cloth); } : undefined, ped });
+        // sideburns and stubble grown on the skin itself, hair by hair (hair/beard.ts), and carried by the moving face
+        const fk = /sideburn/i.test(this.appearance.facialHair) ? 'sideburns' : this.desc.hero === 'char.nick_varelas' || this.desc.hero === 'nick' ? 'stubble' : null;
+        if (fk && packedRB && this.lod <= 1) {
+          tag('stubble'); const at = (l: ArrayLike<number>) => { const q = F.map(l[0], l[1], l[2]); return [q[0], q[1] + up, q[2]]; }, g = hm.geometry, E = [at(L.LEye), at(L.REye)], nose = at(L.MNose), ul = at(L.MUpperLip), ll = at(L.MBottomLip), my = (ul[1] + ll[1]) / 2, ed = E[0][0] - E[1][0], K = Math.abs(ed) / 0.064, n = g.attributes.position.count;
+          const face = { eyeL: E[0], eyeR: E[1], eyeDist: Math.abs(ed), noseTip: nose, mouth: [ul[0], my, ul[2]], chin: [ul[0], my - 0.043 * K, ll[2]], headCenter: [ul[0], E[0][1], nose[2] - 0.067 * K], headRadius: 0.117 * K * 0.92, browY: E[0][1] + Math.abs(ed) * 0.32, noseBase: ul[1] + (nose[1] - ul[1]) * 0.45 };
+          const sj = new Uint16Array(n * 4), sw = new Float32Array(n * 4), aj = g.attributes.skinIndex, aw = g.attributes.skinWeight; for (let v = 0; v < n; v++) for (let c = 0; c < 4; c++) { sj[v * 4 + c] = aj.getComponent(v, c); sw[v * 4 + c] = aw.getComponent(v, c); } yield;
+          const b = yield* beardMeshSteps({ pos: g.attributes.position.array, nrm: g.attributes.normal.array, idx: rb.idx.subarray(0, rb.meta.skinIdx), skinJ: sj, skinW: sw, skin: (v) => !rb.kind[v], face, lift: 0, ear: earFront(g.attributes.position.array, (v) => !rb.kind[v], E[0][1], nose[2]), lips: Math.abs(at(L.LMouthCorner)[0] - at(L.RMouthCorner)[0]) / 2 }, { kind: fk, color: fk === 'stubble' ? '#463e38' : grown.color, grey: fk === 'stubble' ? 0.5 : grown.grey ?? 0, coily: false, rides: true }, { seed: this.desc.seed, skeleton, bindMatrix: main.bindMatrix, headJ: JI.Head, neckJ: JI.neck_01 });
+          if (b) { this.meshes.push(...b.meshes); const b0 = main.onBeforeRender; main.onBeforeRender = (r, sn, cam, ...rest) => { b0.call(main, r, sn, cam, ...rest); b.view(r, cam); }; } yield;
+        }
         this.meshes.push(...gh.meshes); this.asm.hairNear = null;
         const br = main.onBeforeRender; main.onBeforeRender = (r, sn, cam, ...rest) => { br.call(main, r, sn, cam, ...rest); gh.view(r, cam); };
       } else if (cutOn) {
@@ -847,7 +857,7 @@ export class Character {
     this.faceFor = on.mesh; this.faceRig = null;
     void loadFaceShapes(import.meta.env.BASE_URL + 'characters/rb/').then((S) => {
       if (this.disposed || this.faceFor !== on.mesh || this.faceOn !== on) return;
-      const r = new FaceRig(S, on.mesh, on.head, on.scale); for (const m of this.meshes) if (m !== on.mesh && FACE_HAIR.test(m.name)) r.ride(m); this.faceRig = r;
+      const r = new FaceRig(S, on.mesh, on.head, on.scale); for (const m of this.meshes) if (m !== on.mesh && FACE_HAIR.test(m.name)) r.ride(m, m.userData.grownOn); this.faceRig = r;
     }).catch((e) => console.warn('[characters] face shapes', e));
   }
   /** the face's shape weights now (jawOpen, mouthPucker, eyeBlink_L...), null while it has none: checks and tools */

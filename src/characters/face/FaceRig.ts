@@ -59,8 +59,9 @@ export class FaceRig {
     const f = g.attributes.hfade ? copyOf(view(g, 'hfade'), 1) : null; this.keep = new Float32Array(this.pos.length / 3).fill(1); if (f) for (let v = 0; v < this.keep.length; v++) this.keep[v] = 1 - Math.min(1, f[v] * 1.6);
   }
   /** brow, beard and moustache strands ride on the nearest skin (within 2 cm of it) */
-  ride(m: THREE.Mesh) {
+  ride(m: THREE.Mesh, /** the head's vertex under each of its vertices, when it was grown from them: a whole hair then moves with its root (a tip near the lips' seam found the other lip) */ from?: ArrayLike<number>) {
     if (!m.geometry.attributes.position || m === (this.mesh as THREE.Mesh)) return 0; const pv = view(m.geometry, 'position'), p = copyOf(pv);
+    if (from) { const vs: number[] = [], on: number[] = []; for (let i = 0; i < p.length / 3; i++) if (this.L.src[from[i]] >= 0) { vs.push(i); on.push(from[i]); } this.riders.push({ view: pv, pos: p, v: Int32Array.from(vs), on: Int32Array.from(on) }); return vs.length; }
     const C = 0.006, grid = new Map<number, number[]>(), key = (x: number, y: number, z: number) => (Math.floor(x / C) + 512) * 1048576 + (Math.floor(y / C) & 1023) * 1024 + ((Math.floor(z / C) + 512) & 1023);
     for (let v = 0; v < this.L.src.length; v++) { if (this.L.src[v] < 0 || this.L.src[v] >= 9409) continue; const k = key(this.pos[v * 3], this.pos[v * 3 + 1], this.pos[v * 3 + 2]), e = grid.get(k); if (e) e.push(v); else grid.set(k, [v]); }
     const vs: number[] = [], on: number[] = [];
