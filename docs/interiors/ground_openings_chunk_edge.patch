@@ -1,0 +1,15 @@
+diff --git a/src/world/meshBuilder.ts b/src/world/meshBuilder.ts
+index 2711f6da4..d076b4d9c 100644
+--- a/src/world/meshBuilder.ts
++++ b/src/world/meshBuilder.ts
+@@ -323,7 +323,9 @@ export function buildChunk(data: ChunkData, chunkSize: number, hf: HeightFn = ()
+   }
+   const half = chunkSize / 2;
+   const gz = opts.oz ?? 0, box = [ox - half, gz - half, ox + half, gz + half] as const;
+-  buildGround(g, data, half, hf, sinkQuads(opts.floors?.(...box) ?? [], ox, gz, opts.groundOpenings?.(...box)));
++  // (a room's panel is laid whole, past this chunk's edge too: its openings there count as well, or the panel closed Grand Central's hall from the next chunk)
++  const floors = opts.floors?.(...box) ?? [], reach = floors.reduce((m, u) => { const X = [u.ox, u.ox + u.ux * u.w, u.ox + u.nx * u.d, u.ox + u.ux * u.w + u.nx * u.d], Z = [u.oz, u.oz + u.uz * u.w, u.oz + u.nz * u.d, u.oz + u.uz * u.w + u.nz * u.d]; return [Math.min(m[0], ...X), Math.min(m[1], ...Z), Math.max(m[2], ...X), Math.max(m[3], ...Z)]; }, [...box]) as [number, number, number, number];
++  buildGround(g, data, half, hf, sinkQuads(floors, ox, gz, opts.groundOpenings?.(...reach)));
+   // road paint: thin quads on the road surface (terrain-following), kind 20 white / 21 yellow
+   for (const st of data.paint) {
+     g.curFac = [st.kind === 2 ? 21 : 20, 0, 0, 0];

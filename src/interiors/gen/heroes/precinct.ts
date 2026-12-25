@@ -301,13 +301,13 @@ export function genStationHouse(c: GenCtx) {
 
   // ------------------------------------------------ art pass v4 (oversight 9 Dec): legible period paper, people-sized
   // clutter, worn and yellowed walls (hand-height scuffs, chair-rail scrapes, nicotine toward the ceiling, peeling paint)
-  const SCUFF = tint(M.plasterCream, '#7e735c'), CHIP = tint(M.plasterCream, '#f0e8d4'), CARD = tint(M.paper, '#a8875a');
+  const CHIP = tint(M.plasterCream, '#f0e8d4'), CARD = tint(M.paper, '#a8875a');
   /** grubby hand-height smudges and chair-rail scrapes along an axis-aligned wall (the wall's outward normal nx/nz) */
   const wear = (ax: number, az: number, bx: number, bz: number, nx: number, nz: number, n: number) => {
     const L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L;
-    const slab = (s0: number, s1: number, y0: number, y1: number, off: number, m: typeof SCUFF) => { const p0x = ax + ux * s0 + nx * off, p0z = az + uz * s0 + nz * off, p1x = ax + ux * s1 + nx * (off + 0.002), p1z = az + uz * s1 + nz * (off + 0.002); k.box(Math.min(p0x, p1x), y0, Math.min(p0z, p1z), Math.max(p0x, p1x), y1, Math.max(p0z, p1z), m, { occlude: false }); };
-    for (let q = 0; q < (k.low ? Math.ceil(n / 2) : n * 2); q++) { const sMid = r.range(0.2, L - 0.3), w = r.range(0.08, 0.45), y = r.range(0.8, 1.2); slab(sMid, sMid + w, y, y + r.range(0.02, 0.09), 0.005, SCUFF); }
-    for (let q = 0; q < (k.low ? 2 : n / 2); q++) { const sMid = r.range(0.2, L - 0.3); slab(sMid, sMid + r.range(0.1, 0.4), 1.17, 1.2 + r.range(0, 0.03), 0.0055, CHIP); }
+    const slab = (s0: number, s1: number, y0: number, y1: number, pale: boolean) => WR.rubbed(k, ax, az, ux, uz, nx, nz, s0, s1, (y0 + y1) / 2, pale);
+    for (let q = 0; q < (k.low ? Math.ceil(n / 2) : n * 2); q++) { const sMid = r.range(0.2, L - 0.3), w = r.range(0.08, 0.45), y = r.range(0.8, 1.2); slab(sMid, sMid + w, y, y + r.range(0.02, 0.09), false); }
+    for (let q = 0; q < (k.low ? 2 : n / 2); q++) { const sMid = r.range(0.2, L - 0.3); slab(sMid, sMid + r.range(0.1, 0.4), 1.17, 1.2 + r.range(0, 0.03), true); }
     WR.smokeStain(k, ax, az, bx, bz, nx, nz, H - 1.7, H - 0.02);   // nicotine: a gradient decal heaviest under the ceiling (was a hard band)
   };
   // booking

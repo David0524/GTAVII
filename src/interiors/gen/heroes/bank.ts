@@ -17,7 +17,7 @@ import * as C from '../../kit/civic';
 import * as D from '../../kit/dress';
 import { wallBreakup, ceilingCoffers } from '../../kit/arch';
 import { wallGrime, wornLane, paperLitter } from './pennDress';
-import { smokeStain, smokeAbove } from '../../kit/wear';
+import { rubbed, smokeStain, smokeAbove } from '../../kit/wear';
 
 const MARBLE = tint(M.marble, '#d4ccbc');
 const MARBLE_DK = tint(M.marble, '#7a6a58');   // the dado and plinths: a warm dark marble, light enough to read under baked light
@@ -237,10 +237,9 @@ export function genBank(c: GenCtx) {
     k.artSlot('poster', ex, 1.05, ez - 0.014, 0.6, 0.86, 0, -1, undefined, 'brand.pan_amity'); }
   { const cz = oz1 + 2.5; k.box(x0 + 0.04, 1.45, cz - 0.21, x0 + 0.045, 2.05, cz + 0.21, tint(M.paper, '#f0ead8'), { occlude: false }); k.artSlot('calendar', x0 + 0.047, 1.75, cz, 0.38, 0.58, 1, 0, undefined, 'brand.mercys'); }
   // ------------------------------------------------ art pass v4 (oversight 9 Dec, precinct standard): legible paper, wear
-  const SCUFF = tint(M.plasterCream, '#8a8068');
   const wearW = (ax: number, az: number, bx: number, bz: number, nx: number, nz: number, n: number) => {
     const L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L;
-    for (let q = 0; q < (k.low ? Math.ceil(n / 3) : n); q++) { const s0 = r.range(0.1, L - 0.5), s1 = s0 + r.range(0.12, 0.5), y = r.range(0.85, 1.15), p0x = ax + ux * s0 + nx * 0.006, p0z = az + uz * s0 + nz * 0.006, p1x = ax + ux * s1 + nx * 0.008, p1z = az + uz * s1 + nz * 0.008; k.box(Math.min(p0x, p1x), y, Math.min(p0z, p1z), Math.max(p0x, p1x), y + r.range(0.02, 0.08), Math.max(p0z, p1z), SCUFF, { occlude: false }); }
+    for (let q = 0; q < (k.low ? Math.ceil(n / 3) : n); q++) { const s0 = r.range(0.1, L - 0.5), s1 = s0 + r.range(0.12, 0.5), y = r.range(0.85, 1.15); rubbed(k, ax, az, ux, uz, nx, nz, s0, s1, y + r.range(0.02, 0.08) / 2); }
     smokeStain(k, ax, az, bx, bz, nx, nz, H - 2.4, H - 0.02);   // smoke-yellowed toward the cornice (gradient decal)
   };
   for (let z = oz1 + 1.3; z < z1 - 0.8; z += 2.4) smokeAbove(k, x0, z, 1, 0, 2.95, H - 0.02, 0.8);   // soot over each sconce
