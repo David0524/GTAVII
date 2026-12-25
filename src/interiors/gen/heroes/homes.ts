@@ -26,6 +26,7 @@ import { kitchenRun, type KitchenStyle } from '../../kit/kitchen';
 import { type GenCtx, WALL_T, PARTY, fitRect, bayWindowSpans, floorWindowY } from '../common';
 import { coreFacade, stairTower } from '../vertical';
 import { towerLayout } from '../../layout';
+import { dressCoopLobby, dressPrewarLobby } from './lobbyDress';
 import { paperLitter, wornLane } from './pennDress';
 import * as SG from '../../kit/soft';
 
@@ -336,12 +337,13 @@ export function genHomeTower(c: GenCtx, s: HomeSpec) {
   k.use(cb); P.globeLight(k, (bed[0] + bed[2]) / 2, (bed[1] + bed[3]) / 2, y0 + H, 1.5);
   k.use(cf); P.globeLight(k, (foyer[0] + foyer[2]) / 2, (foyer[1] + foyer[3]) / 2, y0 + H, 1.2);
   k.marker('spawn', (foyer[0] + foyer[2]) / 2, y0, (foyer[1] + foyer[3]) / 2, `home: ${s.label}`);
-  if (dining) { k.use(cd); if (s.grand) diningRoom(k, dining, y0, H, fin); else diningAlcove(k, dining, y0, H, !!s.oldDiningCalendar); }
+  if (dining) { k.use(cd); if (s.grand) diningRoom(k, dining, y0, H, fin); else diningAlcove(k, dining, y0, H, !!s.oldDiningCalendar, s.finishes.kitchenTable); }
   const plan: HomePlan = { living, bed, foyer, kitchen, bath, dining, y0, H, win: { living: bwin, bed: bwin2, sill, head } };
   s.dress(k, plan, c);
   if (s.v4) livedInV4(k, plan, s.v4);
   flatWear(k, plan);
   residentSlots(k, plan, s.resident ?? (s.v4 ? s.v4.calendar.replace(/^int\./, '').split('_')[0] : 'tenant'));
+  (coop ? dressCoopLobby : dressPrewarLobby)(k, { cell: lobby, x0, x1: u.w - PARTY, zl, H: Hl, door: u.door.t, lift: ex, stair: L.x0 + 0.65 });
   k.use(lobby);
 }
 
@@ -407,12 +409,13 @@ function diningRoom(k: Kit, d: R4, y0: number, H: number, fin: HomeSpec['finishe
 }
 
 /** A modest dining alcove (co-op flats): a chrome dinette for four, a maple hutch with the good dishes, a calendar, a globe light. */
-function diningAlcove(k: Kit, d: R4, y0: number, H: number, oldCal = false) {
-  const [x0, z0, x1, z1] = d, cx = x0 + Math.min(1.6, (x1 - x0) * 0.35), cz = (z0 + z1) / 2;
+const alcoveTable = (d: R4): [number, number] => [d[0] + Math.min(1.6, (d[2] - d[0]) * 0.35), (d[1] + d[3]) / 2];
+function diningAlcove(k: Kit, d: R4, y0: number, H: number, oldCal = false, cloth: Mat = tint(M.fabricCamel, '#e8e0d0')) {
+  const [x0, , , z1] = d, [cx, cz] = alcoveTable(d);
   k.at(y0, () => {
     G.dinetteTable(k, { x: cx, z: cz, yaw: 0 }, 1.0, 0.75, tint(M.formicaCream, '#d8c8a0'));
-    SG.drapedCloth(k, cx - 0.5, cz - 0.375, cx + 0.5, cz + 0.375, 0.76, 0.16, tint(M.fabricCamel, '#e8e0d0'));   // a cloth over the formica
-    for (const [dx, dz, yaw] of [[0, -0.6, 0], [0, 0.6, Math.PI], [-0.75, 0, -Math.PI / 2], [0.75, 0, Math.PI / 2]] as number[][]) G.dinetteChair(k, { x: cx + dx, z: cz + dz, yaw }, tint(M.vinylGreen, '#5a7a5a'));
+    SG.drapedCloth(k, cx - 0.5, cz - 0.375, cx + 0.5, cz + 0.375, 0.76, 0.16, cloth);   // a cloth over the formica
+    for (const [dx, dz, yaw] of [[0, -0.6, Math.PI], [0, 0.6, 0], [-0.75, 0, -Math.PI / 2], [0.75, 0, Math.PI / 2]] as number[][]) G.dinetteChair(k, { x: cx + dx, z: cz + dz, yaw }, tint(M.vinylGreen, '#5a7a5a'));
     G.bb(k, { x: x0 + 0.27, z: cz, yaw: Math.PI / 2 }, -0.6, 0, -0.22, 0.6, 1.8, 0.22, tint(M.woodLight, '#b08a5a'), 0.02, { collide: 'cover' });
     for (let q = 0; q < 4; q++) k.cyl(x0 + 0.27, 1.8, cz - 0.42 + q * 0.28, 0.1, 0.01, tint(M.enamelWhite, '#e8e4d8'), 12);   // the good plates stacked on the hutch
   });
@@ -671,7 +674,18 @@ export function genCarmen(c: GenCtx) {
       k.use(cell('home_kitchen'));
       const K = p.kitchen;
       k.marker('prop', K[2] - 1.35, y0 + 1.0, K[3] - 0.45, 'a pot always on the stove');
-      k.marker('wait', (K[0] + K[2]) / 2 - 0.6, y0 + 0.45, K[1] + (K[3] - K[1] - 0.62) / 2, 'the kitchen table');
+      // M7, dinner at Ma's (content/scene_staging.json): Carmen at the head of the table, the neighbor across from Teddy; Carmen at the stove
+      { const [tx, tz] = p.dining ? alcoveTable(p.dining) : [(K[0] + K[2]) / 2, K[1] + (K[3] - K[1] - 0.62) / 2], sit = { pose: 'sit' as const, seat: 0.45 };
+        k.marker('wait', tx, y0 + 0.45, tz - (p.dining ? 0.6 : 0), 'the kitchen table');
+        if (p.dining) {
+          k.use(cell('home_dining'));
+          k.slot('carmen_table', tx - 0.75, y0, tz, Math.PI / 2, sit); k.slot('carmen_guest', tx, y0, tz + 0.6, Math.PI, sit); k.slot('carmen_visitor', tx, y0, tz - 0.6, 0, sit);
+          const PLATE = tint(M.enamelWhite, '#e8e4d8'), y = y0 + 0.767;   // three places laid, the rice dish in the middle
+          for (const [dx, dz, nx, nz] of [[-0.35, 0, 0, 1], [0.05, 0.24, 1, 0], [0.05, -0.24, 1, 0]]) { k.cyl(tx + dx, y, tz + dz, 0.115, 0.014, PLATE, 16, { r1: 0.125 }); k.cyl(tx + dx + nx * 0.19, y, tz + dz + nz * 0.19, 0.03, 0.1, tint(M.glass, '#d8e0e0'), 8); for (const s of [-0.15, 0.145]) k.box(tx + dx + nx * s - (nx ? 0.007 : 0.08), y, tz + dz + nz * s - (nz ? 0.007 : 0.08), tx + dx + nx * s + (nx ? 0.007 : 0.08), y + 0.003, tz + dz + nz * s + (nz ? 0.007 : 0.08), tint(M.chrome, '#b8b8b0'), { occlude: false }); }
+          k.cyl(tx + 0.31, y, tz, 0.1, 0.07, tint(M.enamelWhite, '#3a6a8a'), 14, { r1: 0.13 }); k.cyl(tx + 0.31, y + 0.05, tz, 0.11, 0.025, tint(M.paper, '#e8d8a0'), 12, { r1: 0.07 });
+          k.use(cell('home_kitchen'));
+        }
+        k.slot('carmen_stove', K[2] - 1.68, y0, K[3] - 1.05, 0); }
       // bedroom: the bed with a chenille spread, a dresser with a mirror, a rosary on the post
       k.use(cell('home_bedroom'));
       const MAPLE = tint(M.wood, '#9a6a40'), bl = Math.min(2.0, Br[3] - Br[1] - 1.1), bcx = (Br[0] + Br[2]) / 2;

@@ -29,6 +29,10 @@
     "dateRange": [
       "1974-09-02",
       "1974-09-02"
+    ],
+    "missionsDone": [
+      "mission.closing",
+      "mission.lease"
     ]
   },
   "start": {
@@ -38,10 +42,21 @@
   },
   "objectives": [
     {
+      "id": "o0",
+      "type": "dialogue",
+      "text": "Answer the phone in the office",
+      "script": "dlg.m32_call",
+      "marker": "interior.varelas_office",
+      "offstage": [
+        "char.teddy_arce"
+      ]
+    },
+    {
       "id": "o1",
       "type": "enter_vehicle",
-      "text": "Your car, 37th & Seventh",
-      "vehicle": "vehicle_role.nick_sedan"
+      "text": "Get in your car, 30th & Seventh",
+      "vehicle": "vehicle_role.nick_sedan",
+      "place": "W 37th St & 7th Ave"
     },
     {
       "id": "o2",
@@ -53,9 +68,10 @@
     {
       "id": "o3",
       "type": "switch_to",
-      "text": "(Delphine)",
+      "text": "Switch to Delphine",
       "character": "char.delphine_moore",
-      "cut": "transition"
+      "cut": "transition",
+      "at": "interior.penn_station_concourse"
     },
     {
       "id": "o4",
@@ -72,9 +88,10 @@
         }
       ],
       "nonLethalAllowed": true,
-      "text": "Brannock's men in the Penn concourse",
+      "text": "Fight Brannock's men in the concourse",
       "durationSec": 75,
-      "note": "Converted from the evade (20-min cap): fight through, then out on Seventh. Cops among the targets are ordinary killable police (heat only)."
+      "note": "Converted from the evade (20-min cap): fight through, then out on Seventh. Cops among the targets are ordinary killable police (heat only).",
+      "place": "interior.penn_station_concourse"
     },
     {
       "id": "o5",
@@ -86,9 +103,10 @@
     {
       "id": "o6",
       "type": "switch_to",
-      "text": "(Teddy)",
+      "text": "Switch to Teddy",
       "character": "char.teddy_arce",
-      "cut": "transition"
+      "cut": "transition",
+      "at": "5th Ave & W 25th St, SW corner"
     },
     {
       "id": "o7",
@@ -100,9 +118,10 @@
     {
       "id": "o8",
       "type": "dialogue",
-      "text": "Where you started",
+      "text": "Meet them at the Flatiron prow",
       "script": "dlg.m32_prow",
-      "requireNoHeat": true
+      "requireNoHeat": true,
+      "place": "loc.flatiron_prow"
     }
   ],
   "fail": [
@@ -142,7 +161,7 @@
       "char.delphine_moore": 6000,
       "char.nick_varelas": 6000
     },
-    "payNote": "THE FINALE. The last load: an even split, as promised at the prow."
+    "payNote": "THE FINALE. The $18,000 left from July, split three ways at the prow."
   },
   "npcs": [
     "char.teddy_arce",
@@ -164,7 +183,7 @@
     "vehicle_role.unmarked_sedan"
   ],
   "locations": [
-    "W 37th St & 7th Ave",
+    "W 30th St & 7th Ave",
     "W 23rd St & 7th Ave",
     "loc.penn_station_lockers",
     "Broadway & W 25th St",

@@ -1,0 +1,24 @@
+{
+  "id": "dlg.m14_after",
+  "context": "M14 o4c. The cold room after the stick-up. Garment bags on the floor. Yiannis picks one up and brushes it off.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.yiannis_doukas",
+      "emotion": "blunt",
+      "text": "They came for the coats. They found a policeman."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.teddy_arce",
+      "emotion": "winded",
+      "text": "Used to be."
+    },
+    {
+      "id": "l3",
+      "speaker": "char.yiannis_doukas",
+      "emotion": "low",
+      "text": "The way you stood in front of my door? That isn't 'used to be.' Take the envelope."
+    }
+  ]
+}

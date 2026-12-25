@@ -16,13 +16,15 @@
       "id": "o1",
       "type": "enter_vehicle",
       "text": "Into the cab",
-      "vehicle": "vehicle_role.cab"
+      "vehicle": "vehicle_role.cab",
+      "place": "here"
     },
     {
       "id": "o2",
       "type": "dialogue",
-      "text": "The woman flags you down",
-      "script": "dlg.side_cardiac_fare_1"
+      "text": "Pull over for the couple at the curb",
+      "script": "dlg.side_cardiac_fare_1",
+      "place": "here"
     },
     {
       "id": "o3",
@@ -34,8 +36,9 @@
     {
       "id": "o4",
       "type": "dialogue",
-      "text": "Thank-you for the paper",
-      "script": "dlg.side_cardiac_fare_2"
+      "text": "Talk to the doctor",
+      "script": "dlg.side_cardiac_fare_2",
+      "place": "interior.pennington_er"
     }
   ],
   "fail": [],

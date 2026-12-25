@@ -461,13 +461,13 @@
     {
       "id": "ph.bail_bondsman",
       "service": "svc.bail_bondsman",
-      "name": "Sol Weintraub, Bail Bonds",
+      "name": "Frankie Abend, Abend Bail Bonds",
       "number": "KLondike 5-0176",
       "books": [
         "char.delphine_moore",
         "char.teddy_arce"
       ],
-      "note": "Across from the courthouse, answers day and night.",
+      "note": "W 31st & 8th, across from the Shamrock Rail. Answers day and night.",
       "gate": "always",
       "calls": [
         {
@@ -573,7 +573,7 @@
       "mission": "mission.hack",
       "channel": "desk",
       "from": "char.delroy_tate",
-      "text": "Delroy Tate came by. Cab line at Penn, tonight. Bring an appetite. — M."
+      "text": "Delroy Tate came by. Cab line at Penn, tonight. Bring your eyes. — M."
     },
     {
       "mission": "mission.surcharge",
@@ -585,7 +585,7 @@
       "mission": "mission.contact_sheet",
       "channel": "desk",
       "from": "char.bernard_ostrow",
-      "text": "Mr. Ostrow: 'Lisle lunches at noon. See me first.' — M."
+      "text": "Mr. Ostrow: 'Lisle eats at 12:40. See me first.' — M."
     },
     {
       "mission": "mission.five_am",
@@ -597,7 +597,7 @@
       "mission": "mission.lunch_counter",
       "channel": "underDoor",
       "from": "char.ruth_calloway",
-      "text": "Mercy's lunch counter, Herald Sq. One o'clock. Come alone. — R.C."
+      "text": "Mercy's lunch counter, Herald Sq. Twelve-twenty. Come alone. — R.C."
     },
     {
       "mission": "mission.cold_room",
@@ -657,19 +657,19 @@
       "mission": "mission.partners_meeting",
       "channel": "office",
       "from": "char.howard_lisle",
-      "text": "Mr. Lisle, by hand: partners' meeting, the loft, today. — E."
+      "text": "Mr. Lisle, by hand: partners' meeting, his office, eleven. — E."
     },
     {
       "mission": "mission.flip",
       "channel": "office",
       "from": "char.ruth_calloway",
-      "text": "A woman from the Special Prosecutor. Mercy's lunch counter. She knew your mother's name."
+      "text": "A woman from the Special Prosecutor. Grand Central. She knew your mother's name."
     },
     {
       "mission": "mission.closing",
       "channel": "office",
       "from": "char.eleni_varelas",
-      "text": "The closing papers are on your desk. So is Mr. Lisle. Come before he reads them."
+      "text": "The closing papers are on your desk. So is a letter from Mr. Lisle. Read both."
     }
   ]
 }

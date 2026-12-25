@@ -88,9 +88,10 @@ export class SteamNode extends (THREE.Node as any) {
                 const flow: any = vec3(P.x.sub(wind.x.mul(time).mul(0.28)), P.y.sub(time.mul(1.15)), P.z.sub(wind.y.mul(time).mul(0.28)));
                 const f: any = n3(flow.div(3.1)).mul(0.62).add(n3(flow.mul(vec3(1, 0.8, 1)).div(1.05).add(0.37)).mul(0.38));
                 const body: any = exp(d.mul(d).mul(-1.25)).mul(smoothstep(-0.1, 0.3, y)).mul(smoothstep(1, 0.3, u)); // thins as it warms and mixes
-                const tear: any = smoothstep(0.12, 0.95, u); // whole at the hole, torn to shreds at the top
+                // a chimney's column leaves whole; out of a cover's small holes it seeps in wisps and gathers only over the first metres
+                const seep: any = p4.w.mul(smoothstep(2.2, 0.1, y)).toVar(), tear: any = max(smoothstep(0.12, 0.95, u), seep.mul(0.75)); // torn to shreds at the top
                 const dens: any = smoothstep(float(0.3).add(tear.mul(0.12)), float(0.8), body.mul(0.8).add(f.sub(0.5).mul(tear.mul(1.9).add(0.8))).add(0.12)).mul(body.sqrt()).mul(s.w).mul(a.w.div(r).mul(0.8).add(0.2))
-                  .mul(mix(float(1.35), float(0.9), smoothstep(0, 3, y))).mul(float(1).sub(p4.z.mul(wake).mul(0.75))).toVar();
+                  .mul(mix(float(1.35), float(0.9), smoothstep(0, 3, y))).mul(float(1).sub(seep.mul(0.72))).mul(float(1).sub(p4.z.mul(wake).mul(0.75))).toVar();
                 // the side of the column towards the light is brighter; thick parts keep some of their own shade
                 const face: any = dot(normalize(vec3(c.x, 0.35, c.y)), L.xyz).mul(0.5).add(0.5), sunFace: any = dot(normalize(vec3(c.x, 0.2, c.y)), sunD as any).mul(0.5).add(0.5), lit: any = g.rgb.mul(mix(float(0.45), float(1.35), face)).add(vec3(sunC as any).mul(mix(sunFoot, sunHead, u)).mul(mix(float(0.25), float(1.2), sunFace))).mul(mix(float(1), float(0.72), dens));
                 const al: any = float(1).sub(exp(dens.mul(step_).mul(-2.6)));
@@ -156,8 +157,8 @@ export class Steam {
     const amount = steamAmount(w.minutes, w.wet, w.rain), breeze = 0.75 + 0.35 * Math.sin(this.gust * 0.31) + 0.2 * Math.sin(this.gust * 0.83 + 1.7);
     (sunC.value as THREE.Color).copy(w.sun.color).multiplyScalar(w.sun.intensity * 0.2); (sunD.value as THREE.Vector3).copy(w.sunDir);
     seen.forEach(({ v, i, d }, k) => {
-      const stack = v.kind === 'stack', H = (stack ? 8 : 7) * (0.7 + 0.45 * amount) * (0.8 + 0.2 * v.strength), y = this.ground[i] + (stack ? STACK_H - 0.1 : 0);
-      at[k].set(v.x, y, v.z, 0.34); shape[k].set(w.wind.x * breeze * 4.2, w.wind.y * breeze * 4.2, H, amount * amount * v.strength * (stack ? 3 : 2.7) * Math.min(1, (RANGE - d) / 15));
+      const stack = v.kind === 'stack', own = Math.abs(Math.sin(v.x * 3.7 + v.z * 1.9)), puff = 0.62 + 0.38 * Math.sin(this.gust * (0.19 + 0.13 * own) + own * 40) + 0.16 * Math.sin(this.gust * (0.9 + 0.5 * own) + own * 11), H = (stack ? 8 : 7) * (0.7 + 0.45 * amount) * (0.42 + 0.62 * v.strength) * (0.86 + 0.2 * puff), y = this.ground[i] + (stack ? STACK_H - 0.1 : 0);
+      at[k].set(v.x, y, v.z, stack ? 0.3 : 0.2 + 0.2 * v.strength); shape[k].set((w.wind.x * (0.75 + 0.6 * own) - w.wind.y * (own - 0.5) * 0.9) * breeze * 4.2, (w.wind.y * (0.75 + 0.6 * own) + w.wind.x * (own - 0.5) * 0.9) * breeze * 4.2, H, amount * amount * v.strength ** 1.4 * Math.max(0.12, puff) * (stack ? 3 : 2.7) * Math.min(1, (RANGE - d) / 15));
       const L = this.light[i]; if (L.t < 0 || time.value - L.t > 0.12 || time.value < L.t) { L.t = time.value; this.lightAt(v.x, y + 1.6, v.z, w, L.c, L.d);
         const up = w.sunDir.y > 0.02 && w.sun.intensity > 0, foot = up && !w.sunBlocked(v.x, y + 1.2, v.z) ? 1 : 0, head = up && !w.sunBlocked(v.x + w.wind.x * 1.6, y + H * 0.75, v.z + w.wind.y * 1.6) ? 1 : 0;
         if (L.foot < 0) { L.foot = foot; L.head = head; } else { L.foot += (foot - L.foot) * 0.15; L.head += (head - L.head) * 0.15; } }
@@ -167,7 +168,7 @@ export class Steam {
         if (ahead > 2.6 || ahead < -4 || off > 2.2) continue; const g = (1 - Math.max(0, off - 0.9) / 1.3) * Math.min(1, dt * 9), pull = Math.min(2.8, Math.abs(c.speed) * 0.28);
         q.x += (fx * pull - q.x) * g; q.y += (fz * pull - q.y) * g; q.z += (1 - q.z) * g;
       }
-      push[k].set(q.x, q.y, q.z, 0);
+      push[k].set(q.x, q.y, q.z, stack ? 0 : 1);
       glow[k].set(L.c.r, L.c.g, L.c.b, L.head); side[k].set(L.d.x, L.d.y, L.d.z, L.foot);
     });
   }

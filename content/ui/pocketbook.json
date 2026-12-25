@@ -452,7 +452,7 @@
       "character": "char.jimmy_brannock",
       "name": "Det. Jimmy Brannock",
       "where": "Plainclothes car, 8th Ave & W 38th",
-      "note": "Brannock. Collector. Raised the tax to $25 a girl. Rule: count his visits.",
+      "note": "Brannock. Collector. Raised the tax to $25 a head. Rule: count his visits.",
       "when": {
         "missionOpen": "mission.the_club"
       }
@@ -497,7 +497,7 @@
       "character": "char.tina_mercado",
       "name": "Tina Mercado",
       "where": "Arden side of the strip",
-      "note": "Tina. My girl. Wants a beauty shop. Saving $11 a week, I checked.",
+      "note": "Tina. My friend. Wants a beauty shop. Saving $11 a week, I checked.",
       "when": {
         "missionOpen": "mission.the_club"
       },
@@ -506,7 +506,7 @@
         "when": {
           "missionDone": "mission.shoebox"
         },
-        "note": "She told me everything at Hanyang House. Still my girl. Rule: forgive once."
+        "note": "She told me everything at Hanyang House. Still my friend. Rule: forgive once."
       }
     },
     {
@@ -862,7 +862,7 @@
       "character": "char.rizo_147",
       "name": "Ramón \"RIZO 147\" Ortiz",
       "where": "Stockroom, W 33rd St",
-      "note": "RIZO 147. Stock boy by day. His name is on half the trains.",
+      "note": "RIZO 147. Stock clerk by day. His name is on half the trains.",
       "when": {
         "sideFound": [
           "mission.side_rizo_147"
@@ -953,7 +953,7 @@
       "id": "pb.any.walter_feeney",
       "book": "any",
       "character": "char.walter_feeney",
-      "name": "Walter Feeney",
+      "name": "Leonard Feeney",
       "where": "Grand Central information booth",
       "note": "Mr. Feeney. Answers questions at the clock. Hears the ones not asked.",
       "when": {
@@ -1027,8 +1027,8 @@
       "title": "Surcharge",
       "giver": "char.sam_feld",
       "at": "loc.feld_loft",
-      "note": "Day job for Feld. Racks on Seventh, 7 a.m.",
-      "done": "Racks moved. Paid the Carriers' envelope at Baek's. Augie knows me.",
+      "note": "Day job for Feld. Racks on Seventh, 8 a.m.",
+      "done": "Racks moved. Saw the envelope at Baek's. Augie knows me.",
       "when": {
         "missionOpen": "mission.surcharge"
       },
@@ -1045,7 +1045,7 @@
       "title": "Contact Sheet",
       "giver": "char.bernard_ostrow",
       "at": "loc.corwin_hotel",
-      "note": "Tail the lunch, 12:20. Bring the camera. Find the face.",
+      "note": "Tail the lunch, 12:40. Bring the camera. Find the face.",
       "done": "Found him. Lisle. Then Mayhew in the Pennsylvania lobby.",
       "when": {
         "missionOpen": "mission.contact_sheet"
@@ -1064,7 +1064,7 @@
       "giver": "char.rita_haines",
       "at": "loc.arden_hotel",
       "note": "Payout night at Rita's. 1. Count. 2. Count again. 3. Claudette's turn.",
-      "done": "Paid out $380. Brannock raised the tax.",
+      "done": "Paid out $98. Brannock raised the tax.",
       "when": {
         "missionOpen": "mission.the_club"
       },
@@ -1119,7 +1119,7 @@
       "giver": "char.carl_mayhew",
       "at": "loc.corwin_hotel",
       "note": "Fourth of July. Earl's stand, then the handover. Keep my eyes on it.",
-      "done": "Lonnie's crew took it. Lost them in Penn Station.",
+      "done": "Lonnie's crew tried for it. Lost them in Penn Station.",
       "when": {
         "missionOpen": "mission.independence_day"
       },
@@ -1137,7 +1137,7 @@
       "giver": "char.carl_mayhew",
       "at": "loc.corwin_hotel",
       "note": "Flower District, 4:30 a.m. Collections before the trucks.",
-      "done": "Moretti said no. Baek said no again.",
+      "done": "Somebody cut Moretti's tires. Baek wants a receipt.",
       "when": {
         "missionOpen": "mission.five_am"
       },
@@ -1155,7 +1155,7 @@
       "giver": "char.tina_mercado",
       "at": "loc.arden_hotel",
       "note": "Move the club money, 3 p.m. Brannock watching. Bauer's office.",
-      "done": "Moved it. Lonnie tailed me. Still all there: counted.",
+      "done": "Moved it. Lonnie tailed me. Eleven hundred light. Say nothing.",
       "when": {
         "missionOpen": "mission.tax_day"
       },
@@ -1191,8 +1191,8 @@
       "title": "Contact Prints",
       "giver": "char.earl_poole",
       "at": "loc.poole_shine",
-      "note": "Build the file on Wurtz's unit. Earl, Ricky, Bauer. In that order.",
-      "done": "File thicker. Bauer's hands shake.",
+      "note": "Build the file on Wurtz's unit. Earl, then Ricky. In that order.",
+      "done": "File thicker. Ricky's hands shake.",
       "when": {
         "missionOpen": "mission.contact_prints"
       },
@@ -1227,7 +1227,7 @@
       "title": "Brownout",
       "giver": "char.yiannis_doukas",
       "at": "loc.hotel_pennsylvania",
-      "note": "The power is failing. The vault does not care about Con Edison.",
+      "note": "The power is failing. The vault does not care about Confused Edison.",
       "done": "Ice trucks, favors, and a man at my door to collect.",
       "when": {
         "missionOpen": "mission.brownout"
@@ -1320,7 +1320,7 @@
       "title": "Partners' Meeting",
       "giver": "char.howard_lisle",
       "at": "loc.varelas_loft",
-      "note": "Partners' meeting, Lisle's office, 10 a.m.",
+      "note": "Partners' meeting, Lisle's office, 11 a.m.",
       "done": "I read the ledger upside down. My name, everywhere.",
       "when": {
         "missionOpen": "mission.partners_meeting"
@@ -1394,8 +1394,8 @@
       "mission": "mission.flip",
       "title": "Flip",
       "giver": "char.ruth_calloway",
-      "at": "loc.herald_sq_store",
-      "note": "Calloway wants lunch. In Kastoria we say the fox also eats.",
+      "at": "loc.varelas_loft",
+      "note": "Calloway, Grand Central. In Kastoria we say the fox also listens.",
       "done": "A deal on the table. Villalba moved first.",
       "when": {
         "missionOpen": "mission.flip"
@@ -1522,7 +1522,7 @@
         "char.delphine_moore"
       ],
       "mission": "mission.lease",
-      "title": "Lease",
+      "title": "The Vote",
       "giver": "char.claudette_bijou",
       "at": "loc.arden_hotel",
       "note": "The shop on my terms. 2 p.m. Bring the book.",
@@ -1546,7 +1546,7 @@
       "giver": "char.teddy_arce",
       "at": "loc.varelas_loft",
       "note": "Labor Day. Garment District to the Flatiron. Don't stop.",
-      "done": "The prow at dawn. Still here.",
+      "done": "The prow, past midnight. Still here.",
       "when": {
         "missionOpen": "mission.labor_day"
       },
@@ -1770,7 +1770,7 @@
       ],
       "mission": "mission.side_corner_pocket",
       "title": "Corner Pocket",
-      "note": "Corner Pocket Billiards, over a W 41st St storefront (invented)",
+      "note": "Corner Pocket Billiards, over a W 40th St storefront (invented)",
       "side": true,
       "when": {
         "sideFound": "mission.side_corner_pocket"
@@ -3017,7 +3017,7 @@
       "book": "any",
       "place": "loc.eighth_ave_cafeteria",
       "name": "Royal Cafeteria",
-      "at": "8th Ave & W 40th St",
+      "at": "8th Ave & W 41st St",
       "waypoint": "loc.eighth_ave_cafeteria",
       "when": {
         "placeFound": "loc.eighth_ave_cafeteria"
