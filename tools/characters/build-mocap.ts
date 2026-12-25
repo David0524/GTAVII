@@ -10,7 +10,7 @@ import { JOINTS, JOINT_INDEX as JI, NUM_JOINTS } from '../../src/characters/rig.
 import { readContainer, formatReady, writeContainer, type BlobFilter } from '../../src/characters/format.ts';
 import { parseBvh } from './lib/bvh.ts';
 import { perform, type Choreo } from './lib/choreo.ts';
-import { KEYED } from './moves-keyed.ts'; import { REACT } from './moves-react.ts'; import { WONDERS } from './moves-wonders.ts';
+import { KEYED } from './moves-keyed.ts'; import { REACT } from './moves-react.ts'; import { CLASPED, WONDERS } from './moves-wonders.ts';
 import { glbTake } from './lib/glbTake.ts';
 import { Retargeter, MAP_100STYLE, MAP_ACCAD, MAP_BIPED, BODY_JOINTS, type Take, type Calib } from './lib/retarget.ts';
 
@@ -220,7 +220,7 @@ const TALK: Record<string, string> = {
   talk_f_neutral_1: 'f-gestic-talk-neutral-01', talk_f_neutral_2: 'f-gestic-talk-neutral-02', talk_f_neutral_3: 'f-gestic-talk-neutral-03', talk_f_warm_1: 'f-gestic-talk-relaxed-01', talk_f_warm_2: 'f-gestic-talk-relaxed-02', talk_f_wry_1: 'f-gestic-talk-self-assured-01', talk_f_happy_1: 'f-gestic-talk-excited-01', talk_f_nervous_1: 'f-gestic-talk-nervous-01', talk_f_angry_1: 'f-gestic-talk-angry-01', listen_f_1: 'f-gestic-listen-neutral-01', listen_f_2: 'f-gestic-listen-neutral-02',
 };
 /** hands that rest somewhere stay there */
-const HELD = /pockets|behind|folded|hips/;
+const HELD = /pockets|behind|folded|hips|clasped/;
 function standing(name: string, file: string, loop = false): Out {
   const fps = 15, RB = new Retargeter(rest, MAP_BIPED), whole = fs.readFileSync(path.join(BOX, `${file}.glb`)), b = loop ? glbTake(whole, fps, 1.5, 16.5) : glbTake(whole, fps), base = loop ? glbTake(whole, fps, 0, 0.2) : b, T = RB.take(b, RB.calibrateAt(base, 0)), n = loop ? T.frames - fps : T.frames;
   return stood(name, `Rocketbox ${file}`, T, n, fps, loop, name.startsWith('stand_') ? 0.12 : 0.15);
@@ -362,7 +362,7 @@ if (args.includes('--talk')) {
   const put = (info: Record<string, unknown>, rot: Int16Array, pel: ArrayBufferView, st: number) => { const i = infos.length; infos.push(info); blobs[`rot_${i}`] = rot; filters[`rot_${i}`] = { kind: 'delta', stride: st * 4, seg: rot.length }; blobs[`pel_${i}`] = pel; if (pel instanceof Int16Array) filters[`pel_${i}`] = { kind: 'delta', stride: 3, seg: pel.length }; };
   (old.meta.clips as { name: string }[]).forEach((c, i) => { if (!/^(talk|listen|rest|nod|think)_/.test(c.name)) put(c as never, (old.blobs.get(`rot_${i}`) as Int16Array).map((v) => Math.max(-32767, Math.min(32767, Math.round(v / 8) * 8))), old.blobs.get(`pel_${i}`)!, NUM_JOINTS); });
   for (const [n, f] of Object.entries(TALK)) { const c = standing(n, f, true); put({ ...c.info, body: true }, c.rot, c.pel, BODY_JOINTS.length); }
-  for (const c of [...REST.map(([n, st]) => idling(n, st)), ...Object.entries(NODS).map(([n, f]) => standing(n, f))]) put({ ...c.info, body: true, ...(HELD.test(c.info.name as string) ? { arms: 'held' } : {}) }, c.rot, c.pel, BODY_JOINTS.length);
+  for (const c of [...REST.map(([n, st]) => idling(n, st)), keyed(CLASPED), ...Object.entries(NODS).map(([n, f]) => standing(n, f))]) put({ ...c.info, body: true, ...(HELD.test(c.info.name as string) ? { arms: 'held' } : {}) }, c.rot, c.pel, BODY_JOINTS.length);
   const bin = writeContainer({ ...old.meta, packed: true, clips: infos, bodyJoints: BODY_JOINTS.map((j) => JOINTS[j].name), source: 'Microsoft Rocketbox (MIT), retargeted' }, blobs, filters), zlib = await import('node:zlib');
   console.log(`ambient: ${infos.length} clips, ${bin.length} bytes, brotli ${zlib.brotliCompressSync(bin).length} (before ${raw.length}, ${zlib.brotliCompressSync(raw).length})`); if (!args.includes('--dry')) fs.writeFileSync(file, bin); process.exit(0);
 }

@@ -83,5 +83,5 @@ export function walkFromWords(words: string): string {
 /** a heavy walker's own beat and arm swing: 14 percent from the slowest to the quickest, so that no two walk alike (the other walks differ enough by which one it is) */
 export const ownBeat = (p: Personality, walk: string) => (walk === 'walk_heavy' ? 0.93 + 0.14 * trait(p, 5) : 1);
 
-/** the leads' own ways of standing about: Nick, a proud man in his good suit, keeps a hand in the trouser pocket or both behind his back */
-export const LEAD_RESTS: Record<string, string[]> = { 'char.nick_varelas': ['rest_pockets', 'rest_behind', 'rest_plain', 'stand_m_calm_1', 'stand_m_calm_3'] };
+/** the leads' own ways of standing about: Nick, a proud man in his good suit, clasps his hands in front of him or behind his back (in the trouser pockets they lay on the jacket) */
+export const LEAD_RESTS: Record<string, string[]> = { 'char.nick_varelas': ['rest_clasped', 'rest_plain', 'rest_clasped', 'rest_behind', 'stand_m_calm_1'] };

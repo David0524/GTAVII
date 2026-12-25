@@ -1446,7 +1446,25 @@ export class Character {
     }
   }
 
+  /** how far the belly and what is worn over it stand out ahead of the hips, at the height hands are folded (m); measured once on the drawn body */
+  private bellyOut = -1;
+  private belly(y: number) {
+    if (this.bellyOut >= 0) return this.bellyOut; const J = this.asm.joints, pz = J[JI.pelvis * 3 + 2]; let m = 0.1;
+    for (const me of this.meshes) { const P = me.geometry.attributes.position; if (!P) continue; for (let i = 0; i < P.count; i += 3) if (Math.abs(P.getY(i) - y) < 0.05 && Math.abs(P.getX(i)) < 0.09) m = Math.max(m, P.getZ(i) - pz); }
+    return (this.bellyOut = Math.min(0.32, m));
+  }
+  /** hands folded in front: brought together over this body's own belly, one across the other's wrist */
+  private foldHands() {
+    const wl = this.animator.clasp('l'), wr = this.animator.clasp('r'); if (wl < 0.01 && wr < 0.01) return; const hips = worldPos(this.bones[JI.pelvis], _ca), hl = worldPos(this.bones[JI.hand_l], _cb), hr = worldPos(this.bones[JI.hand_r], _cc), y = (hl.y + hr.y) / 2;
+    const f = _v.set(Math.sin(this.yaw), 0, Math.cos(this.yaw)), left = _v2.set(f.z, 0, -f.x), out = this.belly(y - this.object.position.y) + 0.035, side = ((hl.x + hr.x) / 2 - hips.x) * left.x + ((hl.z + hr.z) / 2 - hips.z) * left.z;
+    for (const s of ['l', 'r'] as const) {
+      const w = s === 'l' ? wl : wr; if (w < 0.01) continue; const x = s === 'l' ? 1 : -1, up = this.bones[JI[`upperarm_${s}`]], lo = this.bones[JI[`lowerarm_${s}`]], hand = this.bones[JI[`hand_${s}`]], keep = hand.getWorldQuaternion(_cq4.clone());
+      const at = _ct.copy(hips).addScaledVector(f, out + (s === 'r' ? 0.03 : 0)).addScaledVector(left, side * 0.3 + x * 0.068); at.y = y + (s === 'r' ? 0.012 : -0.008);
+      twoBoneIK(up, lo, hand, at, worldPos(lo, _cg).addScaledVector(left, x * 0.3).addScaledVector(_up, -0.35).addScaledVector(f, -0.1), w); const p = hand.parent!.getWorldQuaternion(new THREE.Quaternion()).invert(); hand.quaternion.copy(p.multiply(keep)); hand.updateMatrixWorld(true);
+    }
+  }
   private handIK() {
+    this.foldHands();
     for (const side of ['l', 'r'] as const) {
       const t = this.handTargets[side]; if (!t) continue;
       const up = this.bones[JI[`upperarm_${side}`]], lo = this.bones[JI[`lowerarm_${side}`]], hand = this.bones[JI[`hand_${side}`]];

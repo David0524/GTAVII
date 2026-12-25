@@ -35,3 +35,11 @@ export const WONDERS: Choreo[] = [
     { t: 3.0, rh: { at: [-0.02, 1.42, 0.2], elbow: [-0.8, -0.7, 0], turn: 0 }, chest: [10, 0, 0], head: [10, 0, 0] }, { t: 3.6, hips: [0, -0.025, -0.04], hipTurn: [7, 0, 0], chest: [18, 0, 0], head: [17, 0, 0], ...pin(1.03, 0.01) }, { t: 4.7, chest: [18, -2, 0], head: [16, -3, -3], ...pin(1.03, 0.02) },
     { t: 5.6, hips: [0, -0.008, -0.01], hipTurn: [0, 0, 0], chest: [-4, 0, 0], head: [6, -6, -8], ...hold(0, -0.02) }, { ...box[0], t: 7 }] },
 ];
+
+/** the hands together in front, low on the belly, one over the other's wrist: how a heavy man in a good suit waits and listens. (The trunk and head: filmed, `live`) */
+const cl = (x: number, y: number, z: number): Pick<PoseKey, 'lh' | 'rh'> => ({ lh: { at: [0.055 + x, 0.985 + y, 0.235 + z], elbow: [0.85, -0.5, -0.25], turn: 62 }, rh: { at: [-0.045 + x, 1.0 + y, 0.265 + z], elbow: [-0.85, -0.5, -0.25], turn: -62 } });
+export const CLASPED: Choreo = { name: 'rest_clasped', duration: 18, fps: 15, live: 'm-idle-neutral-02', note: 'hands clasped low on the belly, the weight over from one leg to the other', keys: [
+  { t: 0, hips: [-0.03, -0.008, 0], hipTurn: [0, -2, 2], chest: [-2, 1, -2], head: [1, 0, 0], l: { at: [0.115, 0], yaw: 10 }, r: { at: [-0.115, 0], yaw: -12 }, ...cl(0, 0, 0) },
+  { t: 3.2, hips: [-0.036, -0.008, 0], chest: [-1, 1, -2], ...cl(0, 0.006, 0.003) }, { t: 5.6, chest: [-2, 0, -2], ...cl(0.004, 0, 0) },
+  { t: 7.2, hips: [0.034, -0.009, 0], hipTurn: [0, 3, -3], chest: [-2, -1, 3], ...cl(0.008, 0.004, 0.004) }, { t: 10.5, hips: [0.04, -0.009, 0], chest: [-1, -1, 3], ...cl(0.006, 0.01, 0) }, { t: 11.1, rh: { at: [-0.03, 1.025, 0.27], elbow: [-0.85, -0.5, -0.25], turn: -62 } }, { t: 11.8, ...cl(0.006, 0.004, 0) },
+  { t: 14.6, chest: [-2, -1, 2], ...cl(0.004, 0.007, 0.003) }, { t: 18, hips: [0.03, -0.008, 0], hipTurn: [0, 2, -2], chest: [-2, -1, 2], head: [1, 0, 0], l: { at: [0.115, 0], yaw: 10 }, r: { at: [-0.115, 0], yaw: -12 }, ...cl(0, 0, 0) }] };
