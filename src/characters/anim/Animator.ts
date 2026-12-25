@@ -361,10 +361,12 @@ export class Animator {
     const p = this.sampleAbs(T.clip, T.t), k = T.w * sm(0, 0.45, T.t) * (1 - sm(d - 0.55, d, T.t)); if (T.name !== 'habit_medal') blendInto(out, p, k, ARM_MASK.l); blendInto(out, p, k, ARM_MASK.r); // (eyes and head go on with the other person: a habit is not looked at)
   }
   /** Delphine counts: the thumb goes to one fingertip of the right hand after the other, low at her side, her eyes elsewhere */
-  private tips: Touching[] | null = null;
+  private tips: Touching[] | null = null; /** 0..1: thumb and first finger of the right hand hold something small (Character.eat); `curl`: how far the other three are closed */ pinch = 0; curl = 1;
   private counting(out: Pose) {
-    const T = this.tic; if (T?.name !== 'habit_count' || !this.restJoints || T.w < 0.01) return; this.tips ??= touchTips(this.restJoints, 'r');
+    const T = this.tic, count = T?.name === 'habit_count' && T.w > 0.01; if ((!count && this.pinch < 0.01) || !this.restJoints) return; this.tips ??= touchTips(this.restJoints, 'r');
     const to = (e: [number, [number, number, number, number]][], w: number) => { for (const [j, q] of e) { const o = j * 4, a = out.q, s = a[o] * q[0] + a[o + 1] * q[1] + a[o + 2] * q[2] + a[o + 3] * q[3] < 0 ? -1 : 1; let l = 0; for (let k = 0; k < 4; k++) { a[o + k] += (s * q[k] - a[o + k]) * w; l += a[o + k] ** 2; } l = 1 / Math.sqrt(l || 1); for (let k = 0; k < 4; k++) a[o + k] *= l; } };
+    if (this.pinch > 0.01) { const [a, b, c, d] = this.tips; const k = this.pinch * this.curl; to(d.finger, k); to(c.finger, k); to(b.finger, k * 0.9); to(a.finger, this.pinch); to(a.thumb, this.pinch); }
+    if (!count) return;
     const d = COUNT[0] + 4 * COUNT[1]; rotLocal(out, JI.lowerarm_r, -0.3 * T.w * sm(0, 0.4, T.t) * (1 - sm(d - 0.15, d + 0.3, T.t)), 0, 0); // (the hand a little forward, clear of the hip)
     this.tips.forEach((p, i) => { const t = T.t - COUNT[0] - i * COUNT[1], w = T.w * sm(-0.3, -0.04, t); to(p.finger, w * (1 - sm(0.1, 0.36, t))); if (t > -0.3) to(p.thumb, w * (1 - (i === 3 ? sm(0.12, 0.45, t) : 0))); });
   }
