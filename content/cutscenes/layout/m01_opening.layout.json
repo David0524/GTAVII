@@ -27,6 +27,14 @@
   "sleeper2": {
    "cast": "npc.park_sleeper",
    "height": 1.74
+  },
+  "fan1": {
+   "cast": "npc.ball_fan",
+   "height": 1.76
+  },
+  "fan2": {
+   "cast": "npc.ball_fan",
+   "height": 1.7
   }
  },
  "props": [
@@ -40,6 +48,18 @@
    "heading": -2.7,
    "shots": [
     "s4"
+   ]
+  },
+  {
+   "kind": "prop:radio",
+   "at": {
+    "x": 7.72,
+    "y": 0.45,
+    "z": -135.95
+   },
+   "heading": -1.36,
+   "shots": [
+    "s1"
    ]
   }
  ],
@@ -83,33 +103,49 @@
      {
       "t": 6.6,
       "pos": [
-       -26,
-       20,
-       -160
+       -24,
+       19,
+       -159
       ],
       "look": [
-       -10,
+       -8,
        2,
        -122
       ],
       "lensMm": 33,
-      "focusM": 50,
+      "focusM": 45,
       "fStop": 8
      },
      {
-      "t": 10,
+      "t": 8.5,
       "pos": [
-       4.3,
-       1.9,
-       -151.8
+       -7,
+       8,
+       -156.5
       ],
       "look": [
-       0.7,
-       0.72,
-       -146.6
+       1.5,
+       2,
+       -130
       ],
-      "lensMm": 30,
-      "focusM": 6,
+      "lensMm": 31,
+      "focusM": 20,
+      "fStop": 8
+     },
+     {
+      "t": 10.6,
+      "pos": [
+       4.5,
+       1.9,
+       -153
+      ],
+      "look": [
+       3.4,
+       2.4,
+       -140
+      ],
+      "lensMm": 28,
+      "focusM": 8,
       "fStop": 8
      }
     ],
@@ -197,6 +233,44 @@
       }
      ],
      "lips": "off"
+    },
+    "fan1": {
+     "keys": [
+      {
+       "t": 0,
+       "x": 7.8,
+       "y": -0.07,
+       "z": -135.55,
+       "heading": -1.36
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
+       "loop": true
+      }
+     ],
+     "lips": "off"
+    },
+    "fan2": {
+     "keys": [
+      {
+       "t": 0,
+       "x": 7.64,
+       "y": -0.07,
+       "z": -136.35,
+       "heading": -1.1
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
+       "loop": true
+      }
+     ],
+     "lips": "off"
     }
    },
    "cards": [
@@ -221,8 +295,8 @@
     "fadeIn": 1.2,
     "exposureEV": 1.1
    },
-   "notes": "the crane starts over the park's north end, the Flatiron ahead with Broadway and Fifth going south on either side of it under the last of the light, and glides down past the trees onto the sleeper's bench (camera.glide: one curve; tools/ui/cineLint.ts checks trees and walls every tenth of a second).",
-   "durationSec": 10
+   "notes": "the crane starts over the park's north end, the Flatiron ahead with Broadway and Fifth going south on either side of it under the last of the light, glides down over the street, crosses the hedge high and comes to rest on the park walk: the sleeper's bench at the right, two men with the ball game on the radio on the next one, the Flatiron over the trees (camera.glide: one curve; tools/ui/cineLint.ts checks trees and walls every tenth of a second).",
+   "durationSec": 10.6
   },
   "s2": {
    "camera": {
