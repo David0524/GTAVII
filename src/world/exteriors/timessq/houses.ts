@@ -46,6 +46,6 @@ const HOST: [number, number] = [-605, -1850];
 const specs = LIST.map((h) => ({ h, s: tower({ id: h.id, name: h.name, address: h.address, gameId: h.game, parts: h.parts.map(([top, ring], i) => [i ? 0 : h.game, top, ring]), storey: h.storey ?? 3.7, bay: h.bay ?? 2.9, wall: h.wall, tint: h.tint, seed: h.seed, deep: true, fronts: h.fronts, ...h.extra }) }));
 export const OUTLINES = LIST;
 /** backs of the houses: away from the avenues on either side, and northward past the modelled city */
-const unseen = (q: BuildingSpec): P2[] => { const x = (q.bbox[0] + q.bbox[1]) / 2; return [...(x > -610 ? [[1, 0] as P2] : x < -660 ? [[-1, 0] as P2] : []), ...(inModelled(q.bbox[0], q.bbox[3]) ? [] : [[0, -1] as P2])]; };
+const unseen = (q: BuildingSpec): NonNullable<NonNullable<BuildingSpec['mass']>['unseen']> => { const x = (q.bbox[0] + q.bbox[1]) / 2; return [...(x > -610 ? [[1, 0] as P2] : x < -660 ? [[-1, 0] as P2] : []), ...(inModelled(q.bbox[0], q.bbox[3]) ? [[0, -1, 'far'] as [number, number, 'far']] : [[0, -1] as P2])]; };
 export const HOUSES: Record<string, BuildingSpec> = Object.fromEntries(specs.flatMap(({ s }) => s.map((q) => [q.id, { ...q, ...(q.mass ? { mass: { ...q.mass, unseen: unseen(q) } } : {}), keepFar: true, ...(inModelled(q.bbox[0], q.bbox[3]) ? {} : { host: HOST }) }])));
 export const HOUSE_GROUPS: Record<string, string[]> = Object.fromEntries(specs.map(({ h, s }) => [h.id, s.map((q) => q.id)]));

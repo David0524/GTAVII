@@ -13,7 +13,7 @@ import { letters } from './props';
 type P2 = [number, number];
 export type MassKind = 'deco' | 'office' | 'campanile' | 'curtain';
 export interface Mass { ring: P2[]; h: number; kind: MassKind; storey?: number; bay?: number }
-export interface MassSpec { masses: Mass[]; /** ways a wall can look [x, z] where no player ever stands: such walls get no windows */ unseen?: P2[]; storey: number; bay: number; seed: number; /** 'deco' walls with relief: the panes lie back between full piers and a band at every floor */ deep?: boolean; /** a cornice this far out (m) in place of the plain parapet */ crown?: number; /** walls that aren't on `fronts` are bare lot-line walls of this brick, with a few windows */ blank?: MatKey; /** the walls' material (limestone if not given) */ wall?: MatKey; /** start this high (m) along `fronts`: a shop storey from the facade grammar stands below, as another part of the group; other walls run down plain */ above?: number; fronts?: [P2, P2][]; /** blocks another front draws: they only hide the walls against them */ others?: Mass[]; /** share of lit windows after dark (0.13 if not given; 0.2 for curtain walls); near 0 for a closed building */ lit?: number }
+export interface MassSpec { masses: Mass[]; /** ways a wall can look [x, z] where no player ever stands: such walls get no windows ('far': on Low only) */ unseen?: (P2 | [number, number, 'far'])[]; storey: number; bay: number; seed: number; /** 'deco' walls with relief: the panes lie back between full piers and a band at every floor */ deep?: boolean; /** a cornice this far out (m) in place of the plain parapet */ crown?: number; /** walls that aren't on `fronts` are bare lot-line walls of this brick, with a few windows */ blank?: MatKey; /** the walls' material (limestone if not given) */ wall?: MatKey; /** start this high (m) along `fronts`: a shop storey from the facade grammar stands below, as another part of the group; other walls run down plain */ above?: number; fronts?: [P2, P2][]; /** blocks another front draws: they only hide the walls against them */ others?: Mass[]; /** share of lit windows after dark (0.13 if not given; 0.2 for curtain walls); near 0 for a closed building */ lit?: number }
 /** the building in hand's own share of lit windows */
 let LATE: number | undefined;
 
@@ -198,7 +198,7 @@ export function buildMasses(k: Kit, spec: BuildingSpec, oy: number) {
   for (const m of S.masses) {
     for (const w0 of massWalls(S.others ? [...S.masses, ...S.others] : S.masses, m)) {
       let w = w0; k.f = frameFor({ a: w.a, b: w.b, kind: 'party' }, oy).fr;
-      const wl = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]); if (S.unseen?.some(([nx, nz]) => (nz * (w.b[0] - w.a[0]) - nx * (w.b[1] - w.a[1])) / wl > 0.7)) { blankWall(k, wl, w.from, m.h, { ...S, blank: S.wall ?? 'limestone_smooth' }, n++); continue; }
+      const wl = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]); if (S.unseen?.some(([nx, nz, far]) => (!far || LOD === 2) && (nz * (w.b[0] - w.a[0]) - nx * (w.b[1] - w.a[1])) / wl > 0.7)) { blankWall(k, wl, w.from, m.h, { ...S, blank: S.wall ?? 'limestone_smooth' }, n++); continue; }
       if (S.blank && !onFront(S, w)) { blankWall(k, Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]), w.from, m.h, S, n++); continue; }
       if (S.above && w.from < S.above) {
         const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]), shop = onFront(S, w); w = { ...w, from: S.above };
