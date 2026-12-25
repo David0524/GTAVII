@@ -22,13 +22,28 @@ const floors: FloorSpec[] = [
 const face = (a: P2, b: P2, o: Partial<FaceSpec>): FaceSpec => ({ a, b, kind: 'street', margin: 0.8, hipA: true, hipB: true, ...o });
 const main: BuildingSpec = {
   id: 'tl_grand', name: 'Old Grand Hotel', address: '1232 Broadway', gameId: 3743, bbox: BOX, seat: SEAT, floors, heads: 'lintel', crown: 'bracket', tint: TINT, blades: [], phase: 4,
-  cornice: { h: CORN, proj: 0.95 }, mansard: { h: MANS, inset: INSET, dormers: true, open: true }, roofH: TOP, reveal: 0.26,
+  cornice: { h: CORN, proj: 0.95 }, mansard: { h: MANS, inset: INSET, dormers: false, open: true }, roofH: TOP, reveal: 0.26,
   faces: [
     face(W0, W1, { /* the photograph of LP-1041: two windows, three, the middle's, three, two */ at: [1.7, 3.9, 6.6, 8.55, 10.5, 13.15, 15.25, 17.35, 19.95, 21.9, 23.85, 26.5, 28.7], hipB: false, shopBay: 4.7, doors: [{ s: 5.16, w: 0.95, kindId: 11 }, { s: 7, w: 0.95, kindId: 6 }, { s: 17.33, w: 0.95, kindId: 1 }, { s: 21.29, w: 0.95, kindId: 14 }, { s: 25.25, w: 0.95, kindId: 4 }] }),
     face(E1, N0, { at: [1.9, 4.4, 7.45, 9.65, 12.63, 15.09, 17.55, 20.01, 22.47, 25.5, 27.6, 30.7, 33.25], hipA: false, shopBay: 4.8, doors: [{ s: 6.37, w: 1.6, kindId: 13 }, { s: 15.49, w: 0.95, kindId: 1 }, { s: 21.12, w: 0.95, kindId: 3 }, { s: 26.74, w: 0.95, kindId: 4 }] }),
   ],
   lots: [{ a: W1, b: S1, from: 0 }, { a: S1, b: S2, from: 0 }, { a: S2, b: S3, from: 0 }],
 };
+const TRIM: [number, number, number] = [0.13, 0.125, 0.115];
+/** a round-headed dormer: dark sheet metal, its front at depth d, `w` wide and `h` high to the crown of its arch, a hood that rolls back into the slates */
+function hooded(k: Kit, lod: 0 | 1 | 2, t: FacadeTools, c: number, y: number, w: number, h: number, d: number) {
+  const N = lod === 2 ? 5 : 9, R = w / 2, ys = y + h - R, arc = (r: number, q: number): [number, number, number][] => Array.from({ length: N + 1 }, (_, i) => { const a = Math.PI * (1 - i / N); return [c + r * Math.cos(a), ys + r * Math.sin(a), q]; }); k.resetState(); k.col = TRIM; k.grime = 0.95; const back = d - 0.55 - h * 0.42;
+  k.poly('paint', [[c - R, y, d], [c + R, y, d], ...arc(R, d).reverse()], [0, 0, 1]); k.poly('paint', [[c - R, y, back], [c - R, y, d], [c - R, ys, d], [c - R, ys, back]], [-1, 0, 0], 0.7); k.poly('paint', [[c + R, y, d], [c + R, y, back], [c + R, ys, back], [c + R, ys, d]], [1, 0, 0], 0.7);
+  k.strip('paint', arc(R + 0.14, d + 0.2), arc(R + 0.14, back)); k.strip('paint', arc(R - 0.02, d + 0.2), arc(R + 0.14, d + 0.2)); if (lod < 2) { k.box('paint', c - R - 0.14, c - R + 0.1, y, ys, d, d + 0.14, ['back']); k.box('paint', c + R - 0.1, c + R + 0.14, y, ys, d, d + 0.14, ['back']); k.box('paint', c - R - 0.16, c + R + 0.16, y - 0.16, y, d - 0.2, d + 0.24, ['back']); }
+  k.col = null; const g = R * 0.68; k.rgb = t.glassRGB(false, Math.abs(Math.sin(c * 7.1 + y)), g, h * 0.45, 0); k.uvMap = (s, v) => [s - c, v - y - 0.25]; k.poly('glass', [[c - g, y + 0.25, d + 0.015], [c + g, y + 0.25, d + 0.015], ...arc(g, d + 0.015).reverse()], [0, 0, 1]); k.rgb = null; k.uvMap = null; if (lod < 2) { k.col = TRIM; k.box('paint', c - g, c + g, y + 0.2 + h * 0.42, y + 0.27 + h * 0.42, d + 0.01, d + 0.05, ['back']); k.box('paint', c - 0.025, c + 0.025, y + 0.25, ys + g, d + 0.01, d + 0.04, ['back']); k.col = null; }
+}
+/** the tower over the corner: it stands on both fronts and the window between, flares at the foot, then rises almost straight to a flat molded top (photograph of LP-1041) */
+function cornerTower(k: Kit, oy: number, t: FacadeTools, y0: number, h: number) {
+  const on = (a: P2, b: P2, s: number): P2 => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]); return [a[0] + ((b[0] - a[0]) * s) / L, a[1] + ((b[1] - a[1]) * s) / L]; }, p = on(N0, E1, 5.3), q = on(W0, W1, 5.4), base: P2[] = [p, N0, W0, q, [q[0] + p[0] - (N0[0] + W0[0]) / 2, q[1] + p[1] - (N0[1] + W0[1]) / 2]];
+  const m: P2 = [base.reduce((v, c) => v + c[0], 0) / 5, base.reduce((v, c) => v + c[1], 0) / 5], ring = (f: number): P2[] => base.map((c) => [m[0] + (c[0] - m[0]) * f, m[1] + (c[1] - m[1]) * f]), T: [number, number][] = [[1, 0], [0.86, 0.9], [0.78, 2.4], [0.7, h - 0.5]]; k.resetState();
+  const wall = (a: P2[], b: P2[], ya: number, yb: number, mat: MatKey) => a.forEach((c, i) => { const j = (i + 1) % 5, f = t.frameFor(c, a[j], oy); k.f = f.fr; const at = (v: P2, y: number): [number, number, number] => [(v[0] - c[0]) * f.fr.tx + (v[1] - c[1]) * f.fr.tz, y, (v[0] - c[0]) * f.fr.nx + (v[1] - c[1]) * f.fr.nz]; k.strip(mat, [at(c, ya), at(a[j], ya)], [at(b[i], yb), at(b[j], yb)]); });
+  k.grime = 0.95; for (let i = 0; i + 1 < T.length; i++) wall(ring(T[i][0]), ring(T[i + 1][0]), y0 + T[i][1], y0 + T[i + 1][1], 'slate'); k.col = TRIM; const e = ring(0.7), g = ring(0.79); wall(e, g, y0 + h - 0.5, y0 + h - 0.2, 'paint'); wall(g, g, y0 + h - 0.2, y0 + h + 0.12, 'paint'); k.rgb = [0.1, 0.1, 0.1]; k.worldPoly('roof', g.map(([x, z]) => [x, oy + y0 + h + 0.12, z] as [number, number, number]), [0, 1, 0]); k.rgb = null; k.col = null;
+}
 /** the one-window chamfer is too narrow for the grammar's bays: a plain pale strip with its windows, drawn here with the towers and quoins */
 function extras(k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools) {
   const c = t.frameFor(N0, W0, oy); k.f = c.fr; k.resetState(); let y = 0;
@@ -52,7 +67,10 @@ function extras(k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools) {
     } y += F[i]; }
   }
   // the towers: one on the corner, one over the middle of each front
-  const yT = WALL_H + CORN; tower(k, oy, lod, t, W0, W1, 0.1, 5.2, yT, MANS + 2.4); tower(k, oy, lod, t, W0, W1, 11.9, 18.6, yT, MANS + 1.6); tower(k, oy, lod, t, E1, N0, 11.2, 23.9, yT, MANS + 1.0);
+  const yT = WALL_H + CORN; cornerTower(k, oy, t, yT, MANS + 2.7); tower(k, oy, lod, t, W0, W1, 11.9, 18.6, yT, MANS + 1.5, { draw: 0.95, dormer: false }); tower(k, oy, lod, t, E1, N0, 11.2, 23.9, yT, MANS + 0.9, { draw: 0.95, dormer: false });
+  // the dormers: a great hooded one on each tower face, small arched ones between, a round one over every gap
+  for (const [a, b, big, small, eyes] of [[W0, W1, [2.9, 15.25], [6.9, 10.1, 20.3, 23.5, 27.6], [8.5, 21.9]], [E1, N0, [32.2, 17.55], [1.9, 4.4, 7.4, 9.7, 25.5, 27.8], [3.1, 8.5, 26.6]]] as [P2, P2, number[], number[], number[]][]) { k.f = t.frameFor(a, b, oy).fr; for (const c of big) hooded(k, lod, t, c, yT + 0.25, 2.0, 3.6, -0.1); for (const c of small) hooded(k, lod, t, c, yT + 0.35, 1.0, 1.95, -0.25);
+    if (lod < 2) for (const c of eyes) { k.resetState(); k.col = TRIM; k.lathe('paint', [c, yT + 3.4, -1.15], [0, 0, 1], [[0.62, 0], [0.62, 0.42], [0.42, 0.5]], 14, [false, false]); k.col = [0.03, 0.035, 0.04]; k.lathe('paint', [c, yT + 3.4, -0.75], [0, 0, 1], [[0.43, 0], [0.01, 0.003]], 14, [false, false]); k.col = null; } }
   // THE GRAND, a painted sheet-metal blade on each front, and a small board over the lobby door
   for (const [a, b, s] of [[W0, W1, 11.5], [E1, N0, 23.4]] as [P2, P2, number][]) {
     const q = t.frameFor(a, b, oy), y0 = 8.2, y1 = 19.4, d0 = 0.5, d1 = 1.75, f = q.fr; k.f = f; k.resetState(); k.col = [0.3, 0.035, 0.03]; k.box('roofkit', s - 0.12, s + 0.12, y0, y1, d0, d1, ['left', 'right'], 0.95, 0.8);
