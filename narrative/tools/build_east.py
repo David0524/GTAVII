@@ -99,8 +99,14 @@ any front, E 38th-40th St|Madison Avenue, a front without a sign|delicatessen|as
 3675|43-47 West 23rd Street|artificial flowers|assumed|NEVER NEEDS WATER|ROSES 15¢ · DUST THEM SUNDAYS|09:00-17:30|mon-fri|
 1287|61-65 West 23rd Street|sewing machines|assumed|BOBBIN'S ON BACKWARD|REPAIRED · RENTED · FORGIVEN|09:00-18:00|mon-sat|
 3330|69 West 23rd Street|coffee shop|assumed|THE SECOND BREAKFAST|EGGS ANY WAY. PICK ONE|06:00-20:00|daily|
+''', "exteriors 6, four more on Fifth": '''
+900109|446 Fifth Avenue|radios, records and stereo|assumed|WOOFER & SON|HEAR IT HERE. NEIGHBORS LATER|09:30-19:00|mon-sat|
+900110|448 Fifth Avenue|leather goods|assumed|TANNED INDOORS|BELTS · WALLETS · CASES|09:30-18:00|mon-sat|
+494|275 Fifth Avenue|cloth, by the yard and the bolt|assumed|SELVAGE RIGHTS|WOOLENS · LININGS · FINDERS KEEPERS|09:00-17:30|mon-fri|
+2066|271 Fifth Avenue|Oriental rugs|assumed|PULLED FROM UNDER|RUGS · PLEASE STEP OFF FIRST|09:30-17:30|mon-sat|
 '''}
-NONE = {"exteriors 1, W 23rd Street from Fifth to Sixth": "39-41 (3432) and 56-62 (3863, 3864): parking lots, by building research; 35-37 (3905), 48-54 (263), 49-51 (1408), 53-57 (2951) and 71 West 23rd Street (1722): office lobbies, a plain door; 18 and 67 West 23rd Street are named above",
+NONE = {"exteriors 6, four more on Fifth": "the two five-and-tens at E 39th and W 39th Street are brands, WOOLGATHER'S (2433) and EGRESS (900111), in content/brands.json",
+        "exteriors 1, W 23rd Street from Fifth to Sixth": "39-41 (3432) and 56-62 (3863, 3864): parking lots, by building research; 35-37 (3905), 48-54 (263), 49-51 (1408), 53-57 (2951) and 71 West 23rd Street (1722): office lobbies, a plain door; 18 and 67 West 23rd Street are named above",
         "exteriors 1": "25 East 22nd Street (2837): offices, a plain door",
         "exteriors 4": "424-434 Fifth Avenue (1850): LORDLING & TAILOR, already named; 5 East 42nd Street (165): offices; 23 East 39th Street (3405): a house; 136-138 West 44th Street (4115): a club or hotel; 14 West 45th Street (900116): no photograph; Lexington and Third Avenue (3950, 5748, 5818, 900120): outside the playable map",
         "exteriors 6": "281 Fifth Avenue (4030): NOSHMAN, already named; 15-19 East 30th Street (3934, 900046), 43-45 East 30th Street (237), 30 East 31st Street (3943), 20 and 22 East 31st Street (900050, 900049): offices or not known; East 35th Street houses (4090, 4091, 900085, 900086, 4092) and 56-58 Park Avenue (3835, 900108): no shops"}

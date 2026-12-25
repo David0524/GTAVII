@@ -1569,6 +1569,74 @@
    ],
    "days": "daily",
    "food": true
+  },
+  {
+   "id": "shopsign.east_woofer_son",
+   "builder": "exteriors 6",
+   "mapIds": [
+    900109
+   ],
+   "address": "446 Fifth Avenue",
+   "trade": "radios, records and stereo",
+   "sure": "assumed",
+   "sign": "WOOFER & SON",
+   "window": "HEAR IT HERE. NEIGHBORS LATER",
+   "hours": [
+    "09:30",
+    "19:00"
+   ],
+   "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_tanned_indoors",
+   "builder": "exteriors 6",
+   "mapIds": [
+    900110
+   ],
+   "address": "448 Fifth Avenue",
+   "trade": "leather goods",
+   "sure": "assumed",
+   "sign": "TANNED INDOORS",
+   "window": "BELTS · WALLETS · CASES",
+   "hours": [
+    "09:30",
+    "18:00"
+   ],
+   "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_selvage_rights",
+   "builder": "exteriors 6",
+   "mapIds": [
+    494
+   ],
+   "address": "275 Fifth Avenue",
+   "trade": "cloth, by the yard and the bolt",
+   "sure": "assumed",
+   "sign": "SELVAGE RIGHTS",
+   "window": "WOOLENS · LININGS · FINDERS KEEPERS",
+   "hours": [
+    "09:00",
+    "17:30"
+   ],
+   "days": "mon-fri"
+  },
+  {
+   "id": "shopsign.east_pulled_from_under",
+   "builder": "exteriors 6",
+   "mapIds": [
+    2066
+   ],
+   "address": "271 Fifth Avenue",
+   "trade": "Oriental rugs",
+   "sure": "assumed",
+   "sign": "PULLED FROM UNDER",
+   "window": "RUGS · PLEASE STEP OFF FIRST",
+   "hours": [
+    "09:30",
+    "17:30"
+   ],
+   "days": "mon-sat"
   }
  ]
 }

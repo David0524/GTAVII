@@ -124,6 +124,17 @@ No shop: 281 Fifth Avenue (4030): NOSHMAN, already named; 15-19 East 30th Street
 
 No shop: 39-41 (3432) and 56-62 (3863, 3864): parking lots, by building research; 35-37 (3905), 48-54 (263), 49-51 (1408), 53-57 (2951) and 71 West 23rd Street (1722): office lobbies, a plain door; 18 and 67 West 23rd Street are named above.
 
+## exteriors 6, four more on Fifth
+
+| Map id | Address | Trade | Sign | In the window | Open |
+|---|---|---|---|---|---|
+| 900109 | 446 Fifth Avenue | radios, records and stereo | **WOOFER & SON** | HEAR IT HERE. NEIGHBORS LATER | 09:30-19:00, mon-sat |
+| 900110 | 448 Fifth Avenue | leather goods | **TANNED INDOORS** | BELTS · WALLETS · CASES | 09:30-18:00, mon-sat |
+| 494 | 275 Fifth Avenue | cloth, by the yard and the bolt | **SELVAGE RIGHTS** | WOOLENS · LININGS · FINDERS KEEPERS | 09:00-17:30, mon-fri |
+| 2066 | 271 Fifth Avenue | Oriental rugs | **PULLED FROM UNDER** | RUGS · PLEASE STEP OFF FIRST | 09:30-17:30, mon-sat |
+
+No shop: the two five-and-tens at E 39th and W 39th Street are brands, WOOLGATHER'S (2433) and EGRESS (900111), in content/brands.json.
+
 ## Something to eat
 
 - **Fifth Avenue, 23rd to 43rd Street:** food at 23, 26, 29, 30, 32, 35, 38, 43, 45. Farthest point from food: about 201 m, counting only these houses and Noshman.

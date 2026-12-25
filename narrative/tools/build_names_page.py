@@ -10,6 +10,7 @@ par = [b for b in L if b["similarity"] is not None]; orig = [b for b in L if b["
 notes = {n["id"]: n["note"] for n in B["trademarkCheck"]["registrationNotes"]}
 FIRST = {  # narrative's own worry list: closest in look or sound, or in a trade whose owner is known to watch it
  "Woolgather's": "same first four letters, same trade, on the real store's own corner",
+ "Egress": "rhymes with the real name, same trade, on the real store's own corner",
  "Smirkers": "two letters from the real name, same product", "Life Sentence": "same first word as the real name, same product",
  "Chock Full o' Nerves": "shares its first three words with the real name", "Hoarder & Hart Automat": "same rhythm, one half nearly the same",
  "Cola-Coma": "the real word reversed; a famous mark", "Pep-Up Cola": "same first syllable, same product", "Marlbrawl": "same first syllable; tobacco",

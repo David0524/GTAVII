@@ -2586,6 +2586,25 @@
         "window": "5 · 10 · AND UP. MOSTLY UP",
         "note": "A real five-and-ten stood on this corner until about 1980 (building research, record 869)."
       }
+    },
+    {
+      "id": "brand.egress",
+      "real": "S. H. Kress & Co.",
+      "name": "Egress",
+      "category": "five-and-ten store",
+      "similarity": 0.7,
+      "joke": "The entrance says EGRESS. Regulars go in anyway.",
+      "art": "Single bronze capitals set apart over the doors, drawn fresh. Never gold letters on red, never initials before the name, never '& Co.' after it.",
+      "status": "in use (Fifth Avenue, northwest corner of W 39th St)",
+      "ids": [],
+      "store": {
+        "at": "Fifth Ave & W 39th St",
+        "side": "nw_corner",
+        "game": 900111,
+        "sign": "EGRESS",
+        "window": "SAME AS ACROSS. A PENNY LESS",
+        "note": "A real five-and-ten stood on this corner until 1977 (exteriors 6). It and Woolgather's are rivals across the avenue."
+      }
     }
   ],
   "flagged": [],
