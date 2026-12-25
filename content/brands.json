@@ -493,6 +493,46 @@
       "ids": []
     },
     {
+      "id": "brand.nudnicks",
+      "real": "Nedick's",
+      "name": "Nudnick's",
+      "category": "orange drink and franks stand",
+      "similarity": 0.7,
+      "joke": "'Nudnick's: we'll still be here when you come back.'",
+      "art": "Fat brown block letters on orange tile, a cartoon orange with folded arms. Never the real lettering.",
+      "status": "available"
+    },
+    {
+      "id": "brand.muddles",
+      "real": "Modell's",
+      "name": "Muddle's",
+      "category": "sporting goods and army surplus",
+      "similarity": 0.7,
+      "joke": "'Muddle's: it's in here somewhere.'",
+      "art": "Red brush script on cream over the shop, a tall upright sign in plain capitals; a tangled fishing line under the name. Never the real lettering.",
+      "status": "available"
+    },
+    {
+      "id": "brand.whelmed",
+      "real": "Whelan Drug Stores",
+      "name": "Whelmed Drugs",
+      "category": "drugstore chain",
+      "similarity": 0.65,
+      "joke": "'Whelmed: neither over nor under.'",
+      "art": "Green capitals on white glass, a mortar with a flat line across it.",
+      "status": "available"
+    },
+    {
+      "id": "brand.hotel_dicey",
+      "real": "Hotel Dixie (Carter from 1976)",
+      "name": "Hotel Dicey",
+      "category": "hotel, W 43rd St with a passage from 42nd",
+      "similarity": 0.7,
+      "joke": "'Hotel Dicey: most rooms.'",
+      "art": "Open red capitals on a roof frame, HOTEL small, DICEY large; one bulb in five is out.",
+      "status": "available"
+    },
+    {
       "id": "brand.marlbrawl",
       "real": "Marlboro",
       "name": "Marlbrawl",

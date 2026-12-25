@@ -114,3 +114,13 @@ test('M18 passed at half past midnight: the block stays dark until three, also w
   now.minutes = 30; rt.begin(def); x.fail('timeout'); assert.deepEqual(told.splice(0), ['m18 off', 'm18 on']);
   now.minutes = 200; rt.begin(def); x.finish(true); assert.deepEqual(told, ['m18 off', 'm18 on'], 'past three already');
 });
+
+test('no scene behind the elevator\'s dial; a call from a phone booth waits for the booth', async () => {
+  const p = { x: 0, y: 0, z: 0, lead: 'a', inCar: false, interior: null }, st = { act: 2, flags: {}, missions: {}, relationships: {} }, goals: { text: string; target?: { x: number } }[] = []; let ride = true, played = 0;
+  const def = { id: 'm', title: 'M', number: 20, start: { type: 'talk' }, objectives: [{ id: 'a', type: 'dialogue', script: 's', text: 'Talk' }, { id: 'b', type: 'dialogue', script: 's', text: 'Call Eleni: phone booth, 36th & 7th', place: 'corner' }, { id: 'c', type: 'wait', seconds: 90 }] } as unknown as MissionDef;
+  const host = { player: () => p, clock: () => ({ minutes: 1, date: '1974-08-01' }), state: () => st, objective: (o: { text: string }) => { if (o) goals.push(o); }, notify() {}, discover() {}, addMoney() {}, missionEnd() {}, riding: () => ride, nearestPhone: () => ({ x: 150, z: 0 }), loadDialogue: async () => ({ id: 's', lines: [{ id: 'l1', speaker: 'a', text: 'x' }] }), say: async () => { played++; } } as unknown as MissionHost;
+  const rt = new MissionRuntime(host, new Places([] as never, new Map(), new Map()), new Map([['m', def]]), [], new Map()); (rt as unknown as { where(r?: string): unknown }).where = (r?: string) => (r === 'corner' ? { x: 148, z: 3 } : null);
+  const run = async (n = 8) => { for (let i = 0; i < n; i++) { rt.update(0.5); await new Promise((r) => setImmediate(r)); } };
+  rt.begin(def); await run(); assert.equal(played, 0, 'still in the elevator'); ride = false; await run(); assert.equal(played, 1); assert.equal(rt.active?.idx, 1); await run(400); assert.equal(played, 1, 'two blocks off'); assert.equal(goals.at(-1)?.target?.x, 150);
+  p.x = 149; await run(); assert.equal(played, 2); assert.equal(rt.active?.idx, 2);
+});

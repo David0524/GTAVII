@@ -115,7 +115,7 @@ T = [
    ("hk_tenant", M, O, "considering", "What's cheerful pay?"),
    ("hk_tenant", M, A, "reading", "Same.")]),
 ]
-DATE_READ = False  # the game doesn't read `date` in a trigger yet: a dated talk gets no trigger until it does (gameplay asked, 24 Dec)
+DATE_READ = True  # gameplay reads `when.date` and `when.dateRange` since set 8 (29ca63886)
 HOLD = {"quiet", "lot"}  # no trigger until exteriors 5 says the church (126-128 W 37th) and the open lot (W 37th, Ninth to Dyer) stand
 KNOW = re.compile(r"\b(always be|forever|never change|someday|some day|won't last|one day|be gone|last time|goodbye|remember this|fifty years from|these days|gone by)\b", re.I)
 
