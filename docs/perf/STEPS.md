@@ -5,8 +5,18 @@ Frame time here is nearly all pixels, so main thread is always given beside it. 
 
 **Defaults changed with 7e2461348 (12-25):** HDR look and baked light are on by default on Medium, High and Ultra. Runs on newer builds name ?look and ?gi on both sides; every figure for High below that does not say otherwise is today's film look without baked light, from older builds.
 
-## UNCONFIRMED: the modelled fronts (12-25, 18:45 UTC)
-None of the runs below checked that the modelled fronts were complete before the clock ran. `whenIdle()` does not wait for them, and builds before 9bcaf1b92 could draw a new set of fronts over the plain houses for up to 600 frames (PERF). Until a check shows otherwise, do not decide on any figure here that compares different builds. Pairs of one build against itself with a switch are touched least. PERF has withdrawn its own Corwin figures. The timer now waits for complete fronts and prints the count of blocks where they were not.
+## Which figures stand: the modelled fronts (12-25, 19:00 UTC)
+`whenIdle()` does not wait for the modelled fronts, and builds before 9bcaf1b92 could draw a new set over the plain houses for up to 600 frames (PERF). I ran the old way again and wrote down the fronts' state before and after each timed block:
+
+| | fronts | so |
+|---|---|---|
+| High, W 23rd, 029681ec6 and 044040817 | complete in 8 of 8 blocks (60 s warm-up) | **stands** |
+| Low, walk, 029681ec6 and 044040817 | complete in 8 of 8; only programs linking and streets loading, as on any walk | **stands** |
+| Low, walk, **7e2461348** | a set waiting with 47 fronts on their way in **4 of 4** | **VOID**: every Low figure with 7e2461348, so the Fifth step on Low (+2.0%, -8.6%, -1.4%) and 7e2461348 against 9.4 |
+| Low, the Corwin (5ce7563fb, 029681ec6) | not checked by me; PERF found double drawing there, and the camera (-270, -640) stands inside a room | **VOID**: +22%, +29%, +11.5% |
+| All else (9.4, 5ce7563fb, dcde3ebf5, 5b1ace231, 9bcaf1b92, High's park and Fifth views, the four places of the houses step) | not checked | unconfirmed; High had the same warm-up |
+
+From now on the timer waits for complete fronts by PERF's shared rule and counts the blocks where they were not.
 
 ## Where we stand against 9.4 (12-25)
 | | frame | main thread |
