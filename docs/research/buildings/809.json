@@ -1026,5 +1026,139 @@
   "grade": null,
   "visibility": null,
   "mayHaveChanged": null
+ },
+ {
+  "lot": {
+   "1974": "1-809-4",
+   "today": "1-809-4"
+  },
+  "gameId": 2000,
+  "address": "427 Seventh Avenue",
+  "name": null,
+  "built": "1924 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 12.1,
+  "heightSource": "game map (roof height from city data, today)",
+  "storeys": 3,
+  "footprint": null,
+  "use": "Shop house",
+  "front": {
+   "seventhAvenue": "Narrow three-story house with a dark front: on each upper floor a wide window band of three light panes in a dark surround; dark shop below. It is the left (northern) house of the pair in the photograph."
+  },
+  "sides": "425 (white panel front) adjoins on the south.",
+  "shops1974": [],
+  "changes": "The 1980s pair carried a hamburger chain's signs on the neighbor.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00809/0003.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 809 lot 3",
+    "date": "1983-88",
+    "shows": "425-427 together; caption 425-27 Seventh Avenue. Lot 4 has no photograph of its own.",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the dark front was already there in summer 1974",
+   "The main 809 file's record for 425-427 also names game building 2000"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws a brick shop house with 2 bays. Real: 3 stories as in the game, but a dark front with one wide three-part window per upper floor.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer. The modern covering itself may be later."
+ },
+ {
+  "lot": {
+   "1974": "1-809-8",
+   "today": "1-809-8"
+  },
+  "gameId": "1798",
+  "address": "155 West 33rd Street",
+  "name": null,
+  "built": "1932 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 8.7,
+  "heightSource": "game map (roof height from city data, today)",
+  "storeys": "2 (city tax record; not countable, the screen hides the floors)",
+  "footprint": null,
+  "use": "Restaurant in the 1980s",
+  "front": {
+   "west33rd": "A low building about 7.6 m wide. In the 1980s the whole front above the shop is one tall red ribbed sign screen with Burger King lettering; no windows show."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Burger King screen in the 1980s photograph; tax record shows an alteration in 2014.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00809/0008.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 809 lot 8",
+    "date": "1983-88",
+    "shows": "Whole front behind a parked van",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "What the front looked like in summer 1974",
+   "Whether the lot had this building in 1974: the photo is from the 1980s"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 8.7 m here, without a front of its own yet. The height fits a tall two-story front; the 1980s screen may be later than 1974.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-809-18",
+   "today": "1-809-7501"
+  },
+  "gameId": 5350,
+  "address": "125-135 West 33rd Street",
+  "name": null,
+  "built": "1960 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 66.0,
+  "heightSource": "game map (roof height from city data, today)",
+  "storeys": "18 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "Offices in 1974 by its form (now residential condominium, class RC)",
+  "front": {
+   "west33rd": "A wide, tall office slab with a dark metal and glass curtain wall: closely set thin vertical mullions running the whole height, with setbacks near the top."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Tax lot is now 809-7501 under the odd address 132 West 32nd Street.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00809/0018.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 809 lot 18",
+    "date": "1983-88",
+    "shows": "Caption ..35 West 33; long side of the slab seen at an angle",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "City tax lot list: lot 7501, 18 stories, 1960, 125 ft front, position on W 33rd",
+    "link": "https://80snyc.bdon.org/photos/1/00809/0018.jpg"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "That old lot 18 is today's lot 7501 rests on position and the 125 ft frontage, not on a record",
+   "Exact street numbers"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The game has a 66 m mass here with a pale stone-colored 5.6 m street floor and no window pattern in the tower. Height fits 18 stories; the real wall is a dark curtain wall with vertical mullions, which should be checked in the game.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  }
 ]

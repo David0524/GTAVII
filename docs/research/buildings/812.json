@@ -354,14 +354,19 @@
   "name": "Church of the Holy Innocents",
   "built": "1869-70, Patrick C. Keely (Wikipedia; city record says 1920, wrong)",
   "demolished": null,
-  "heightM": null,
-  "storeys": 2,
+  "heightM": 25.4,
+  "storeys": "not a building of floors; the gable is about 25 m high",
   "footprint": null,
   "use": "Church",
   "front": {
-   "west37th": "Gothic Revival stone church: arched doors, a row of small arches, a large rose window and a steep gable with pinnacles. (2 stories is the city's figure for a church; the gable stands about as high as 7 floors.)"
+   "layout": "Three parts, the middle one twice as wide as the sides. Four square stone piers with set-offs divide them; the two inner ones rise to the height of the gable and end in short pointed caps, the outer ones stop at a bit over half that height.",
+   "street": "Three pointed doorways, the middle one much larger and deeper, each up a flight of steps; a narrow pointed window on both sides of the middle door.",
+   "secondLevel": "In the middle four small pointed windows in a row; over each side door a small pointed window with round tracery.",
+   "upper": "One great pointed window with a web of round tracery in the middle, small stone quatrefoils beside it; half arches lean from the side parts against the middle.",
+   "gable": "Steep gable with three pointed niches with statues and a stone cross on the peak.",
+   "material": "Dark purple-brown stone in rough blocks; piers, window frames and bands of pale yellow-tan stone, the piers and frames in alternating blocks."
   },
-  "sides": null,
+  "sides": "At the right (west) a red brick church house of four or five floors with pale bands and arches.",
   "shops1974": [],
   "changes": "1980s photo: flags over the door.",
   "photos": [
@@ -380,6 +385,22 @@
     "date": "1932",
     "shows": "124-142 West 37th Street, from Broadway",
     "rights": "rights as stated by the library, not checked; study only"
+   },
+   {
+    "link": "http://daytoninmanhattan.blogspot.com/2018/03/the-1870-church-of-holy-innocents-128.html",
+    "archive": "Daytonian in Manhattan, photographs by the author",
+    "callNumber": "DSC_3015, DSC_3016",
+    "date": "2018",
+    "shows": "Whole front almost straight on, 1288 x 1600 pixels, and the upper half close",
+    "rights": "photographer's copyright; study only"
+   },
+   {
+    "link": "http://daytoninmanhattan.blogspot.com/2018/03/the-1870-church-of-holy-innocents-128.html",
+    "archive": "Daytonian in Manhattan, old postcard",
+    "callNumber": "holy innocents post card",
+    "date": "about 1900",
+    "shows": "Front with taller, thinner pinnacles than today",
+    "rights": "study only"
    }
   ],
   "records": [
@@ -395,7 +416,10 @@
    }
   ],
   "confidence": "B",
-  "openQuestions": [],
+  "openQuestions": [
+   "The strong contrast of dark and pale stone in 2018 may come from cleaning; the 1980s photo is much duller, brown and tan",
+   "When the tall pinnacles of the postcard were cut down to today's short caps"
+  ],
   "verdict": "wrong building",
   "verdictWhy": "The game draws a 6-floor brick house with a fire escape where the Church of the Holy Innocents stands.",
   "grade": 1,
@@ -625,5 +649,196 @@
   "verdictWhy": "A vacant-land lot record with no address, position among 134 to 144; no photo, nothing found about 1974.",
   "grade": null,
   "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-812-29",
+   "today": "1-812-29"
+  },
+  "gameId": 2277,
+  "address": "1352-1362 Broadway (bank address 1356; also 985 Sixth Avenue), at W 36th",
+  "name": "Greenwich Savings Bank (York & Sawyer)",
+  "built": "1922-24",
+  "demolished": null,
+  "heightM": 30.6,
+  "heightSource": "game map (roof height from city data, today)",
+  "storeys": "6 floors inside a single giant order (landmark report); about 30 m",
+  "footprint": null,
+  "use": "Savings bank headquarters and banking hall",
+  "front": {
+   "all": "A low classical bank in Indiana limestone on a polished pink granite base, not a brick building. Rusticated stone podium; above it giant fluted Corinthian columns (eight in an open portico on Broadway with three tall arched windows behind, nine engaged columns along W 36th, a narrower front on Sixth Avenue); a full entablature with a cornice of lion heads; a tall smooth stone attic with the bank's inscription. Bronze doors on Broadway up four granite steps.",
+   "crown": "Stone attic; a low dome over the banking hall stands behind it"
+  },
+  "sides": "Party wall to the north, against the taller building at W 37th.",
+  "shops1974": [
+   {
+    "what": "Greenwich Savings Bank",
+    "year": "there until 1981",
+    "source": "Landmarks Preservation Commission report LP-1766"
+   }
+  ],
+  "changes": "Three windows cut into the W 36th attic in 1971 (before 1974); cleaned 1979; attic inscriptions covered with beige metal panels and new signs from 1981, which the 1980s photograph shows. In 1974 the inscriptions were visible and the stone uncleaned.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00812/0029.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 812 lot 29",
+    "date": "1983-88",
+    "shows": "Columns, attic and corner; metal sign panels of the 1980s",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#717425f-a",
+    "archive": "New York Public Library, Milstein collection, shown by OldNYC",
+    "callNumber": "717425f-a",
+    "date": "1929",
+    "shows": "South flank and roof seen from the south",
+    "rights": "rights not checked; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Landmarks Preservation Commission report LP-1766, 1992",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1766.pdf",
+    "page": "Description and Subsequent History"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws a 7-story brick building with paired windows and a parapet. Real: the Greenwich Savings Bank, a limestone temple with colonnades on three sides and no rows of windows.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "The stone front is unchanged; signs, attic panels and cleanness differ from 1974 as said in changes."
+ },
+ {
+  "lot": {
+   "1974": "1-812-42",
+   "today": "1-812-45"
+  },
+  "gameId": null,
+  "address": "989-991 Avenue of the Americas, corner of W 36th",
+  "name": null,
+  "built": null,
+  "demolished": "before 2024",
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Shop with offices above",
+  "front": {
+   "sixthAvenue": "Narrow four-story commercial front in light stone or cast stone: a plain broad corner pier, three upper floors of large windows in a 3-bay grid, a cornice on top; shop below."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00812/0042.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 812 lot 42",
+    "date": "1983-88",
+    "shows": "Front from Sixth Avenue with the taller buildings behind",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Build year",
+   "Whether the front is as it was in 1974",
+   "Extent of the W 36th side"
+  ],
+  "verdict": "missing",
+  "verdictWhy": "The map has no building at this place (today's tower is newer than the map data). A four-story front stood here in the 1980s.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-812-45",
+   "today": "1-812-45"
+  },
+  "gameId": null,
+  "address": "993-995 Avenue of the Americas, corner of W 37th",
+  "name": null,
+  "built": "1978 (city footprint record)",
+  "demolished": "before 2024",
+  "heightM": null,
+  "storeys": 1,
+  "footprint": null,
+  "use": "Coffee shop and another shop in the 1980s",
+  "front": {
+   "all": "One-story corner taxpayer faced with small cream-colored blocks or tile; flat roof; shop windows and doors below a high blank sign band on both streets."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s signs: Two Guys Coffee Shop.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00812/0045.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 812 lot 45",
+    "date": "1983-88",
+    "shows": "The corner with both sign bands",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "D",
+  "openQuestions": [
+   "Whether this low building stood in summer 1974: the photo is from the 1980s",
+   "Build year",
+   "What stood on this corner in summer 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The one-story corner shop of the 1980s photo dates from 1978 by the city footprint record, so it does not belong in 1974. What stood here before was not found. The map has nothing here.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-812-49",
+   "today": "1-812-49"
+  },
+  "gameId": 701,
+  "address": "1364-1372 Broadway, corner of W 37th (city address 1372)",
+  "name": null,
+  "built": "1922 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 67.7,
+  "heightSource": "game map (roof height from city data, today)",
+  "storeys": "16 (city tax record; not countable in the 1929 photo)",
+  "footprint": null,
+  "use": "Lofts and offices",
+  "front": {
+   "all": "A light-colored brick loft building of about 16 stories rising directly behind the bank. In 1929 its south wall above the bank was nearly blank and carried a huge painted Greenwich Savings Bank advertisement."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://www.oldnyc.org/#717425f-a",
+    "archive": "New York Public Library, Milstein collection, shown by OldNYC",
+    "callNumber": "717425f-a",
+    "date": "February 1929",
+    "shows": "Seen from the south: the building with the painted bank sign behind the bank",
+    "rights": "rights not checked; study only"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Front design on Broadway and W 37th",
+   "Street number: the city lists 1372, which the next block's 1372-82 also uses",
+   "Painted sign surely gone or changed by 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The game has a 67.7 m building of stone and buff terra cotta colors with 16 to 17 floors, which fits the tax count. No photograph of its Broadway or W 37th front was found (no 1980s picture under lot 49).",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Only a 1929 view from the side."
  }
 ]

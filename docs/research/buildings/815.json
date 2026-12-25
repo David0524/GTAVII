@@ -68,5 +68,447 @@
   "verdictWhy": "The shape is right (tower, two wings, 42 floors), the walls are not: the game paints them near black. In the 1970 photo pale close-set fins run from the plaza to the roof over dark glass, with one broad pale pier at the corner; the end wall of the W 39th wing is one plain pale surface.",
   "grade": 2,
   "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-815-14",
+   "today": "1-815-14"
+  },
+  "gameId": 1136,
+  "address": "1412 Broadway, at W 39th",
+  "name": "Lefcourt-Manhattan Building",
+  "built": "1926-27 (George & Edward Blum)",
+  "demolished": null,
+  "heightM": 109.7,
+  "heightSource": "game map (roof height from city data, today)",
+  "storeys": "24 (city tax record; 1930 caption says 23, listings 25; not countable reliably)",
+  "footprint": null,
+  "use": "Showrooms and offices",
+  "front": {
+   "all": "Broad brick setback tower: a base of about four stories (stone-faced piers at the corner, large windows), a belt cornice, a second cornice a few floors higher, then dark red-brown brick with close rows of windows, setbacks with arched top windows and, set back, a tower with a pyramid roof (1930 views)."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "No rebuilding of the lower floors found.",
+  "photos": [
+   {
+    "link": "https://www.oldnyc.org/#717450f",
+    "archive": "New York Public Library, Milstein collection, shown by OldNYC",
+    "callNumber": "717450f",
+    "date": "about 1928",
+    "shows": "Whole height from the southwest",
+    "rights": "rights not checked; study only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#730265f-a",
+    "archive": "New York Public Library, Milstein collection, shown by OldNYC",
+    "callNumber": "730265f-a",
+    "date": "1930",
+    "shows": "Upper part with the tower on top",
+    "rights": "rights not checked; study only"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00815/0014.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 815 lot 14",
+    "date": "1983-88",
+    "shows": "Base and shaft",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Skydb entry: Lefcourt Manhattan Building",
+    "link": "https://www.skydb.net/building/464740199/lefcourt-manhattan-building-new-york-city/"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "Whether the pyramid roof was still on in 1974"
+  ],
+  "verdict": "ok",
+  "verdictWhy": "The game has a 109.7 m tiered brick building over a stone base, about 22 floors plus roof pieces. Shape agrees; check the pyramid-roofed tower.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "The older photograph is from before 1941 and the 1980s view from after 1974: shape and masonry are safe, the lowest floors, shop fronts and signs of 1974 are not."
+ },
+ {
+  "lot": {
+   "1974": "1-815-20",
+   "today": "1-815-20"
+  },
+  "gameId": 3900,
+  "address": "119 West 39th Street",
+  "name": null,
+  "built": null,
+  "demolished": "before 1997",
+  "heightM": null,
+  "storeys": "5 (counted: ground floor and four floors in the middle bay; poor picture, there may be one more)",
+  "footprint": null,
+  "use": "Loft with large ground-floor doorway",
+  "front": {
+   "west39th": "Narrow loft front of masonry, dark and greenish in the photograph: a tall stone base with one large doorway and a side window under a cornice; above, a wide middle bay of grouped windows with spandrels between narrow side bays, piers running up to a top cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00815/0020.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 815 lot 20",
+    "date": "1983-88",
+    "shows": "Front from the street",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Story count",
+   "Build year and use"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game has a two-story shop block of 8.2 m here. Real: a narrow loft front of at least five stories.",
+  "grade": 2,
+  "visibility": 0.014,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-815-21",
+   "today": "1-815-21"
+  },
+  "gameId": 4586,
+  "address": "109 West 39th Street, through to 104 West 40th Street",
+  "name": "Springs Mills Building (Harrison & Abramovitz, Charles H. Abbe)",
+  "built": "1961-63",
+  "demolished": null,
+  "heightM": 87.5,
+  "heightSource": "game map (roof height from city data, today)",
+  "storeys": "21 (landmark report)",
+  "footprint": null,
+  "use": "Textile offices and showrooms",
+  "front": {
+   "all": "Glass curtain wall tower: deep green glass with silver upright mullions and near-black frames in a regular grid.",
+   "west39th": "Base fills the lot with setbacks above floors 6 and 12; ground floor with two storefronts behind four stainless steel columns and an open passage to the lobby; metal numbers 109 W. 39.",
+   "west40th": "A slab-like tower of elongated hexagon plan behind a shallow landscaped plaza with a rock garden.",
+   "crown": "Flat, with a band of gray metal louvers"
+  },
+  "sides": null,
+  "shops1974": [
+   {
+    "what": "Springs Mills, main office and showrooms of the textile maker",
+    "year": "from 1963; still a tenant in 2010",
+    "source": "Landmarks Preservation Commission report LP-2385"
+   }
+  ],
+  "changes": "Bronze screen at the west garden removed in the mid 2000s and a planting box altered (LP-2385): both were there in 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00815/0021.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 815 lot 21",
+    "date": "1983-88",
+    "shows": "W 39th side with the curtain wall",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Landmarks Preservation Commission report LP-2385, 2010",
+    "link": "https://www.nyc.gov/html/records/pdf/govpub/5461springs_mills.pdf"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "Ground-floor shops on W 39th in 1974",
+   "No older photograph exists of a 1963 building in the sets used"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws a stone base and buff terra cotta colored tower, 23 floors, 86 m. Real: a green glass and aluminum curtain wall of 21 stories.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Landmark report describes it as well preserved."
+ },
+ {
+  "lot": {
+   "1974": "1-815-26",
+   "today": "1-815-26"
+  },
+  "gameId": 341,
+  "address": "1041-1045 Avenue of the Americas, at W 39th (Deering Milliken Building)",
+  "name": "Deering Milliken Company Building (Carson & Lundin)",
+  "built": "1958",
+  "demolished": "before 2015",
+  "heightM": null,
+  "storeys": "7 (landmark report; not countable behind the fins)",
+  "footprint": null,
+  "use": "Textile company offices",
+  "front": {
+   "all": "A pale office block with closely set white vertical fins over the whole height of the avenue front, a nearly blank end wall, and a low dark ground floor."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00815/0026.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 815 lot 26",
+    "date": "1983-88",
+    "shows": "Avenue front from close by",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00815/0033.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 815 lot 33",
+    "date": "1983-88",
+    "shows": "Whole block with the brick corner building next door",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Landmarks report LP-2385 mentions the building",
+    "link": "https://www.nyc.gov/html/records/pdf/govpub/5461springs_mills.pdf"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Exact frontage along Sixth Avenue",
+   "Whether Deering Milliken still occupied it in 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game has a five-story, 22 m building only at the W 39th end and nothing for the rest. Real: a seven-story block faced with white vertical fins.",
+  "grade": 2,
+  "visibility": 0.077,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-815-34",
+   "today": "1-815-26"
+  },
+  "gameId": 340,
+  "address": "1053-1059 Avenue of the Americas, corner of W 40th (old lots 33 and 34)",
+  "name": null,
+  "built": "1954-56 (David Kraus)",
+  "demolished": "before 2015",
+  "heightM": null,
+  "storeys": "6 (landmark report). The photo shows ground floor, a floor behind the signs and three ribbon floors (5); the sixth may be out of sight",
+  "footprint": null,
+  "use": "Offices over shops",
+  "front": {
+   "all": "Brick office building of the 1950s: continuous ribbon windows with light metal frames wrapping the corner, alternating with plain bands of tan-brown brick; flat roof; low shops with sign boards at street level."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s shop signs.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00815/0034.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 815 lot 34",
+    "date": "1983-88",
+    "shows": "Corner and both ribbon-window sides",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00815/0033.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 815 lot 33",
+    "date": "1983-88",
+    "shows": "Seen from across the avenue",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Landmarks report LP-2385 mentions 1057 Sixth Avenue",
+    "link": "https://www.nyc.gov/html/records/pdf/govpub/5461springs_mills.pdf"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Five or six stories",
+   "Shops in 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game has a 4.7 m one-story shop block. Real: a brick ribbon-window building of five to six stories.",
+  "grade": 2,
+  "visibility": 0.01,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-815-39",
+   "today": "1-815-39"
+  },
+  "gameId": 462,
+  "address": "110-112 West 40th Street",
+  "name": "World's Tower Building (Buchman & Fox)",
+  "built": "1912-13",
+  "demolished": null,
+  "heightM": 102.7,
+  "heightSource": "game map (roof height from city data, today)",
+  "storeys": "25 (city tax record; sources give 25 to 30 counting the tower; not countable reliably)",
+  "footprint": null,
+  "use": "Offices and lofts",
+  "front": {
+   "west40th": "Very narrow tower (15 m front, listed lot 75 ft) entirely in white glazed terra cotta with Gothic ornament on all four sides: a base of tall arched openings, a shaft of grouped windows between slim piers, a richly crowned top with a cornice carried on carved figures and a small square tower above.",
+   "crown": "Small square Gothic turret with pinnacles"
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "City record: altered 1974; whether before or after summer is not known. Cornice damaged by lightning in 1921 and not replaced; cleaned 2008.",
+  "photos": [
+   {
+    "link": "https://www.oldnyc.org/#712679f-a",
+    "archive": "New York Public Library, Milstein collection, shown by OldNYC",
+    "callNumber": "712679f-a",
+    "date": "28 February 1930",
+    "shows": "Whole upper height from the east",
+    "rights": "rights not checked; study only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#709451f-a",
+    "archive": "New York Public Library, Milstein collection, shown by OldNYC",
+    "callNumber": "709451f-a",
+    "date": "30 January 1929",
+    "shows": "The white tower on the skyline from Sixth Avenue",
+    "rights": "rights not checked; study only"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00815/0039.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 815 lot 39",
+    "date": "1983-88",
+    "shows": "Lower two thirds from the street",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Daytonian in Manhattan on the World's Tower Building",
+    "link": "https://daytoninmanhattan.blogspot.com/2012/09/the-1913-worlds-tower-building-no-110-w.html"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "What the 1974 alteration was",
+   "How dirty the terra cotta was in 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game has a 102.7 m tower with a gray base and soot-brown brick above. Real: white glazed terra cotta all over with a Gothic crown.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "The older photograph is from before 1941 and the 1980s view from after 1974: shape and masonry are safe, the lowest floors, shop fronts and signs of 1974 are not.",
+  "builtOrAltered1974to1985": {
+   "altered": "1974"
+  }
+ },
+ {
+  "lot": {
+   "1974": "1-815-46",
+   "today": "1-815-46"
+  },
+  "gameId": 2214,
+  "address": "1424-1432 Broadway (1430), W 39th to W 40th",
+  "name": "Lowenstein Building (Emery Roth & Sons)",
+  "built": "1953-56",
+  "demolished": null,
+  "heightM": 82.2,
+  "heightSource": "game map (roof height from city data, today)",
+  "storeys": "22 (landmark report and city tax record)",
+  "footprint": null,
+  "use": "Textile offices and showrooms",
+  "front": {
+   "all": "Postwar office block with setbacks: continuous horizontal ribbon windows alternating with light spandrel bands across the whole front; a plain white end wall; a bank at street level in the 1980s."
+  },
+  "sides": null,
+  "shops1974": [
+   {
+    "what": "M. Lowenstein & Sons, textiles (leased six floors after selling in 1955)",
+    "year": "1955",
+    "source": "Landmarks report LP-2385"
+   }
+  ],
+  "changes": "1980s bank sign at street level.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00815/0046.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 815 lot 46",
+    "date": "1983-88",
+    "shows": "Broadway front with ribbon windows",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Landmarks report LP-2385 on 1430 Broadway",
+    "link": "https://www.nyc.gov/html/records/pdf/govpub/5461springs_mills.pdf"
+   },
+   {
+    "what": "newyorkbefore.com entry",
+    "link": "https://newyorkbefore.com/place.php?building=1430_broadway"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Ground-floor tenants in 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws punched paired windows in dark brick with a corbel crown, 82 m. Real: a 1950s building of horizontal window strips and pale bands.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-815-49",
+   "today": "1-815-49"
+  },
+  "gameId": 1492,
+  "address": "1420-1422 Broadway",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 13.5,
+  "heightSource": "game map (roof height from city data, today)",
+  "storeys": 3,
+  "footprint": null,
+  "use": "Shop and restaurant",
+  "front": {
+   "broadway": "Three-story commercial front. In the 1980s: a tall black screen of vertical fins over a restaurant with a big Roy Rogers sign and awnings. City record says altered 1985, so this front is probably not the 1974 one."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s: Roy Rogers restaurant behind a black finned front (probably after 1974).",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00815/0049.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 815 lot 49",
+    "date": "1983-88",
+    "shows": "The later front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "E",
+  "openQuestions": [
+   "The 1974 front"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The game draws a 2-bay brick house of 3 floors. The only photograph shows a front that the 1985 alteration may have made; the 1974 front is unknown.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "The only view is likely of a later front.",
+  "builtOrAltered1974to1985": {
+   "altered": "1985"
+  }
  }
 ]

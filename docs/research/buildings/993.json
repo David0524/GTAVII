@@ -284,5 +284,305 @@
   "grade": null,
   "visibility": null,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-993-11",
+   "today": "1-993-11"
+  },
+  "gameId": "518",
+  "address": "1434-1444 Broadway, at W 40th",
+  "name": "Central National Bank Building (1929 caption)",
+  "built": "1924-25 (architect disputed: Starrett & Van Vleck in one source, another lists a later firm)",
+  "demolished": null,
+  "heightM": 106.0,
+  "heightSource": "game map (roof height from city data, today)",
+  "storeys": "25 (city tax record; a 1929 caption says 27; not countable reliably)",
+  "footprint": null,
+  "use": "Offices and textile showrooms",
+  "front": {
+   "all": "Large flat-topped office block in dark brick with a tight grid of windows, over a tall light stone base of about four stories with giant pilasters between large windows and a stone cornice above them; vertical company name signs on the corner pier.",
+   "crown": "Upper floors step back; restrained top"
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "City record: altered 2018. 1980s corner signs appear to read CONE MILLS.",
+  "photos": [
+   {
+    "link": "https://www.oldnyc.org/#717462f-a",
+    "archive": "New York Public Library, Milstein collection, shown by OldNYC",
+    "callNumber": "717462f-a",
+    "date": "5 February 1929",
+    "shows": "Whole height from the northwest",
+    "rights": "rights not checked; study only"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00993/0011.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 993 lot 11",
+    "date": "1983-88",
+    "shows": "Base and shaft at the corner",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "newyorkbefore.com entry (1925)",
+    "link": "https://newyorkbefore.com/place.php?building=1440_broadway"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "Architect",
+   "Whether Cone Mills was there in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 106 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "The older photograph is from before 1941 and the 1980s view from after 1974: shape and masonry are safe, the lowest floors, shop fronts and signs of 1974 are not."
+ },
+ {
+  "lot": {
+   "1974": "1-993-22",
+   "today": "1-993-22"
+  },
+  "gameId": "1709",
+  "address": "115-119 West 40th Street, through to W 41st",
+  "name": "Lewisohn Building (Maynicke & Franke)",
+  "built": "1912-13",
+  "demolished": null,
+  "heightM": 101.0,
+  "heightSource": "game map (roof height from city data, today)",
+  "storeys": "22 (1913 sources and city tax record; not countable reliably)",
+  "footprint": null,
+  "use": "Lofts and offices",
+  "front": {
+   "all": "22-story loft block of buff masonry with slim upright piers running the height, Gothic terra cotta canopies over seated carved figures low down, a few setbacks near the top."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Lobby and entrance updated 1962 (before 1974). City record: altered 1986.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00993/0022.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 993 lot 22",
+    "date": "1983-88",
+    "shows": "Upper shaft from W 40th, seen from below",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Daytonian in Manhattan on the Lewisohn Building",
+    "link": "http://daytoninmanhattan.blogspot.com/2011/11/1913-lewisohn-building-119-west-40th.html"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "No older photograph of the whole height found",
+   "Color and crown"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 101 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-993-29",
+   "today": "1-993-29"
+  },
+  "gameId": 4603,
+  "address": "5 Bryant Park (1065 Avenue of the Americas), W 40th to near W 41st",
+  "name": "Union Dime Savings Bank building (Kahn & Jacobs with Sidney Goldstone)",
+  "built": "1955-57",
+  "demolished": null,
+  "heightM": 137.0,
+  "heightSource": "game map (roof height from city data, today)",
+  "storeys": "35 (city tax record); skyscraper databases count 38; not countable reliably",
+  "footprint": null,
+  "use": "Bank and offices",
+  "front": {
+   "all": "International Style office tower of the 1950s: horizontal bands of windows alternating with pale aluminum and masonry spandrels, upright mullions on the lower part, several wedding-cake setbacks stepping up to a slim top. Faces Bryant Park."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "City record: altered 2015; envelope repairs and later lobby work. The base of 1974 is not shown clearly by any picture found.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00993/0029.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 993 lot 29",
+    "date": "1983-88",
+    "shows": "Whole height with setbacks",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Skyscraper Center entry",
+    "link": "https://www.skyscrapercenter.com/building/1065-avenue-of-the-americas/9995"
+   },
+   {
+    "what": "Superstructures facade restoration page",
+    "link": "https://www.superstructures.com/projects/5-bryant-park/"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Ground floor and bank entrance in 1974",
+   "No older photograph exists of a 1957 building in the sets used"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The game has a 137 m tower as a plain stone-colored mass with a one-story stone base. Height fits (137.5 m); the banded window wall and setbacks of the real tower should be checked against it.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-993-36",
+   "today": "1-993-36"
+  },
+  "gameId": 2335,
+  "address": "1071 Avenue of the Americas, corner of W 41st",
+  "name": null,
+  "built": "1919-20 (one source credits John B. Snook & Sons)",
+  "demolished": null,
+  "heightM": 46.6,
+  "heightSource": "game map (roof height from city data, today)",
+  "storeys": "12 (city tax record; the photo shows about 12 rows)",
+  "footprint": null,
+  "use": "Offices and showrooms over shops",
+  "front": {
+   "all": "12-story flat-topped loft block of dark brick or metal framing: wide bays of grouped windows with light spandrels, a strong cornice above the third floor, a dark lower floor group with glazed shopfronts at the corner; a top cornice line."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "City record: altered 2001. A facade firm reclad the lower front at an unknown date.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00993/0036.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 993 lot 36",
+    "date": "1983-88",
+    "shows": "Corner from across Sixth Avenue",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "wikimapia note on 1071 Avenue of the Americas",
+    "link": "http://wikimapia.org/26080623/1071-Avenue-of-the-Americas"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the dark lower floors of the 1980s are the 1974 state",
+   "Architect"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game calls this 5 Bryant Park and draws a limestone base with arched windows under a plain mass, 46.6 m. Real: a separate 12-story loft block with rows of wide windows, no arches. Height fits.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-993-43",
+   "today": "1-993-43"
+  },
+  "gameId": null,
+  "address": "120-122 West 41st Street (annex of the Lewisohn Building)",
+  "name": null,
+  "built": "1914 (Maynicke & Franke)",
+  "demolished": "before 2014",
+  "heightM": null,
+  "storeys": "5 (counted in the photo; a source says five stories)",
+  "footprint": null,
+  "use": "Built for Wurlitzer; bar at street level in the 1980s",
+  "front": {
+   "west41st": "Small five-story front in white terra cotta: three upper floors of three wide windows each between narrow side windows, a crested ornamented parapet; a two-story-high shop front below with a tall middle opening."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s sign: Cheers.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00993/0043.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 993 lot 43",
+    "date": "1983-88",
+    "shows": "Whole front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Daytonian in Manhattan: five-story annex at 120-122 West 41st",
+    "link": "http://daytoninmanhattan.blogspot.com/2011/11/1913-lewisohn-building-119-west-40th.html"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Tenant in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map's 1440 Broadway outline (518) reaches over this spot and there is no separate building for the annex. The real front is a low white five-story house.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-993-47",
+   "today": "1-993-47"
+  },
+  "gameId": 2175,
+  "address": "1446-1450 Broadway, at W 41st",
+  "name": "Continental Building",
+  "built": "1930-31 (Ely Jacques Kahn)",
+  "demolished": null,
+  "heightM": 155.7,
+  "heightSource": "game map (roof height from city data, today)",
+  "storeys": "42 (city tax record; a caption of 1929 says 40; not countable reliably)",
+  "footprint": null,
+  "use": "Offices and showrooms",
+  "front": {
+   "all": "Tall slender setback tower of tan-gray brick with upright rows of small windows; a base of a few stories with tall dark openings between piers; repeated setbacks high up to a narrow flat top."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "City record: altered 2017. Lobby and base work after 1974 is likely.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00993/0047.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 993 lot 47",
+    "date": "1983-88",
+    "shows": "Whole height from the street",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Skyscraper search summary naming the Continental Building, 1930-31; OldNYC caption of 717462f-a names 1450 Broadway",
+    "link": "https://www.oldnyc.org/#717462f-a"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Architect attribution rests on a web search summary",
+   "Base design in 1974",
+   "No older photograph of the finished tower found"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The game has a 150.5 m brick mass over a four-story limestone base with arched windows. Height fits; no source or photo found shows arches in the real base.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  }
 ]

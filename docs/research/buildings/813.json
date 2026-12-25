@@ -187,5 +187,379 @@
   "grade": 2,
   "visibility": null,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-813-23",
+   "today": "1-813-23"
+  },
+  "gameId": 2705,
+  "address": "1372-1382 Broadway, W 37th to W 38th",
+  "name": null,
+  "built": "1914 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 80.8,
+  "heightSource": "game map (roof height from city data, today)",
+  "storeys": "20 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "Lofts and offices",
+  "front": {
+   "broadway": "A large dark masonry loft block with many evenly spaced windows, a cornice line low down and setbacks at the top. The 1980s photograph is very dark and shows little detail."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00813/0023.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 813 lot 23",
+    "date": "1983-88",
+    "shows": "Broadway front from the south, street view, very dark",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Architect",
+   "Base and crown design",
+   "Brick color"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The game has a dark brick tiered building of 80.8 m with about 19 floors. Height and dark color agree with what the photograph shows; windows and base cannot be checked.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-813-31",
+   "today": "1-813-31"
+  },
+  "gameId": "4685, 4686, 4687, 4688, 4691",
+  "address": "1001 Avenue of the Americas (also 101 West 37th), corner of W 37th",
+  "name": null,
+  "built": "1926 (Buchman & Kahn)",
+  "demolished": null,
+  "heightM": 95.0,
+  "heightSource": "game map (roof height from city data, today)",
+  "storeys": "23 (1926 caption; city tax record agrees)",
+  "footprint": null,
+  "use": "Offices and showrooms over shops",
+  "front": {
+   "all": "23-story office tower of tan brick with regular small windows in close rows, a two-story base with larger openings, and setbacks stepping in to a small top.",
+   "base1974": "As built (1926 photograph): two light masonry floors with large shop and showroom windows. The dark glass and metal lower floors of the 1980s look like the 1979 alteration and should not be used for 1974.",
+   "crown": "Stepped setbacks and a penthouse"
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "City record: altered 1979. The 1980s photograph shows the lowest floors with dark framing and ribbon glass, unlike the 1926 view; that this is the 1979 work is my inference.",
+  "photos": [
+   {
+    "link": "https://www.oldnyc.org/#709446f-a",
+    "archive": "New York Public Library, Milstein collection, shown by OldNYC",
+    "callNumber": "709446f-a",
+    "date": "autumn 1926",
+    "shows": "Whole height from across Sixth Avenue, newly finished",
+    "rights": "rights not checked; study only"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00813/0031.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 813 lot 31",
+    "date": "1983-88",
+    "shows": "Whole height from the south; rebuilt-looking base",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "newyorkbefore.com entry: Buchman & Kahn, 1926, 23 floors",
+    "link": "http://newyorkbefore.com/place.php?building=1001_6th_avenue"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "Exactly what the 1979 alteration changed"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 95 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Upper floors agree in 1926 and the 1980s; for 1974 use the 1926 base with 1970s shop fronts unknown.",
+  "builtOrAltered1974to1985": {
+   "altered": "1979"
+  }
+ },
+ {
+  "lot": {
+   "1974": "1-813-36",
+   "today": "1-813-36"
+  },
+  "gameId": 2020,
+  "address": "1011 Avenue of the Americas",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 15.7,
+  "heightSource": "game map (roof height from city data, today)",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Old house with shops below and floors let above",
+  "front": {
+   "sixthAvenue": "Cream painted brick, 3 bays. Top two floors have small double-hung windows with dark projecting lintels and sills; the second floor is one wide studio window of five tall lights under a flat lintel; shop with awning below; flat dark roof edge."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s signs: a food and deli shop.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00813/0036.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 813 lot 36",
+    "date": "1983-88",
+    "shows": "Whole front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Shop in 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws 2 bays of dark brick with a parapet. Real: cream painted front, 3 windows on the top two floors and a wide studio window on the second.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-813-37",
+   "today": "1-813-37"
+  },
+  "gameId": 2559,
+  "address": "1013 Avenue of the Americas",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 15.4,
+  "heightSource": "game map (roof height from city data, today)",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Old house with shops below and floors let above",
+  "front": {
+   "sixthAvenue": "Cream painted brick, 3 bays of double-hung windows on three upper floors, plain lintels, dark flat roof edge; shop below."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s signs: a deli with striped awning. City record: altered 1985, which may be before or after the photograph.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00813/0037.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 813 lot 37",
+    "date": "1983-88",
+    "shows": "Whole front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Shop in 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws 2 bays of buff terra cotta color. Real: 3 bays on each upper floor, cream paint.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "builtOrAltered1974to1985": {
+   "altered": "1985"
+  }
+ },
+ {
+  "lot": {
+   "1974": "1-813-38",
+   "today": "1-813-38"
+  },
+  "gameId": 1037,
+  "address": "1015 Avenue of the Americas",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 14.8,
+  "heightSource": "game map (roof height from city data, today)",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Old house with shops below and floors let above",
+  "front": {
+   "sixthAvenue": "Pale blue painted brick (1980s paint), 3 bays on the two top floors with dark lintels; the second floor is a green-framed projecting window of several lights under its own cornice; shop with green awning."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "City record: altered 1999, after the photograph. 1980s signs: nail salon upstairs.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00813/0038.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 813 lot 38",
+    "date": "1983-88",
+    "shows": "Whole front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Paint color in 1974",
+   "Shop in 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws 2 bays. Real: 3 bays and a wide framed second-floor window.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-813-39",
+   "today": "1-813-39"
+  },
+  "gameId": 905,
+  "address": "1017 Avenue of the Americas",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 14.5,
+  "heightSource": "game map (roof height from city data, today)",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Old house with shops below and floors let above",
+  "front": {
+   "sixthAvenue": "Corner house of yellow-brown brick. Narrow Sixth Avenue end with a wide band window on each of the upper floors; the long W 38th side has single windows and a large two-run iron fire escape. A dark metal sign frame wraps the second floor, tan panels over the corner shop."
+  },
+  "sides": "The W 38th side is fully in view: fire escape, 4 to 5 window bays.",
+  "shops1974": [],
+  "changes": "City record: altered 1989, after the photograph. 1980s sign: florist next door.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00813/0039.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 813 lot 39",
+    "date": "1983-88",
+    "shows": "Whole front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the dark sign frame and tan base were there in 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws buff terra cotta color, 2 bays and no fire escape. Real: brown-yellow brick, band windows on the avenue end and a big fire escape on W 38th.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-813-40",
+   "today": "1-813-40"
+  },
+  "gameId": 1280,
+  "address": "102 West 38th Street",
+  "name": null,
+  "built": "1906 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 32.0,
+  "heightSource": "game map (roof height from city data, today)",
+  "storeys": "9 (counted in the photo: ground, second, six middle floors, top floor)",
+  "footprint": null,
+  "use": "Lofts and offices",
+  "front": {
+   "west38th": "Nine-story loft front: rusticated light stone base of two stories; above, a wide middle bay with three windows per floor between dark metal spandrels, flanked by narrow stone piers with one window each; a top floor with a row of small oval windows under a cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "City record: altered 1986. A white construction hoarding covers part of the ground floor in the 1980s.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00813/0040.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 813 lot 40",
+    "date": "1983-88",
+    "shows": "Front from the base to the top floor",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the ground floor was altered by 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws 8 floors and 3 paired bays of dark brick. Real: 9 stories, a stone base and a dark metal middle bay between stone side piers.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-813-50",
+   "today": "1-813-50"
+  },
+  "gameId": 1474,
+  "address": "1384-1396 Broadway, at W 38th",
+  "name": "Lefcourt-Normandie Building",
+  "built": "1928 (Bark & Djorup, database listings)",
+  "demolished": null,
+  "heightM": 98.0,
+  "heightSource": "game map (roof height from city data, today)",
+  "storeys": "23 (tax record and databases; a 1930 caption says 26; not countable reliably)",
+  "footprint": null,
+  "use": "Lofts, showrooms and offices",
+  "front": {
+   "all": "Slender stepped tower over a broad base. A base of about three floors with tall stone piers and large glazing; a shaft of light-colored brick in close vertical piers; many setbacks with ornament; on top a small Gothic-crowned tower (in the 1980s photograph the whole mass reads dark brick)."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "City record: altered 2010, long after 1974. No change to the lower floors before 1974 found.",
+  "photos": [
+   {
+    "link": "https://www.oldnyc.org/#712496f-a",
+    "archive": "New York Public Library, Milstein collection, shown by OldNYC",
+    "callNumber": "712496f-a",
+    "date": "2 November 1929",
+    "shows": "Whole height with the crown tower, labeled on the print",
+    "rights": "rights not checked; study only"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00813/0050.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 813 lot 50",
+    "date": "1983-88",
+    "shows": "Whole height, backlit",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Skydb entry: Lefcourt Normandie Building",
+    "link": "https://www.skydb.net/building/323289766/lefcourt-normandie-building-new-york-city"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "Brick color: light in 1929, dark in the backlit 1980s view",
+   "Whether the crown still stood in 1974"
+  ],
+  "verdict": "ok",
+  "verdictWhy": "The game has a 98 m tiered brick building with a stone base, about 22 floors: shape and height agree. Check brick color and whether the crowned top tower is there.",
+  "grade": 3,
+  "visibility": null,
+  "mayHaveChanged": "The older photograph is from before 1941 and the 1980s view from after 1974: shape and masonry are safe, the lowest floors, shop fronts and signs of 1974 are not."
  }
 ]

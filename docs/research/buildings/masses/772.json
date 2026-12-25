@@ -15,13 +15,13 @@
    "storeys": 2,
    "confidence": "C",
    "outlineFrom": "city footprint record",
-   "heightFrom": "stories x 3.5 m + 1 m: assumed",
-   "heightCertain": false,
+   "heightFrom": "city footprint record (two very tall floors)",
+   "heightCertain": true,
    "outlineCertain": true,
    "parts": [
     {
      "id": "body",
-     "top": 8.0,
+     "top": 18.3,
      "ring": [
       [
        -777.7,

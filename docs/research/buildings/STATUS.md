@@ -91,16 +91,16 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 | [806](806.md) | Sixth to Seventh Avenue, W 30th to W 31st: whole block | 19 | 0 | 4 | 15 | 0 | 0 | 14 | 0 |
 | [807](807.md) | Sixth to Seventh Avenue, W 31st to W 32nd: whole block | 18 | 0 | 5 | 12 | 1 | 0 | 15 | 0 |
 | [808](808.md) | Sixth to Seventh Avenue, W 32nd to W 33rd: whole block | 2 | 1 | 1 | 0 | 0 | 0 | 1 | 0 |
-| [809](809.md) | Sixth to Seventh Avenue, W 33rd to W 34th: nearly the whole block | 24 | 1 | 1 | 22 | 0 | 0 | 20 | 0 |
+| [809](809.md) | Sixth to Seventh Avenue, W 33rd to W 34th: nearly the whole block | 27 | 1 | 1 | 25 | 0 | 0 | 21 | 0 |
 | [810](810.md) | Broadway to Seventh Avenue, W 34th to W 35th: whole block | 4 | 4 | 0 | 0 | 0 | 0 | 1 | 0 |
-| [811](811.md) | Broadway to Seventh Avenue, W 35th to W 36th: whole block west of Broadway | 13 | 0 | 2 | 11 | 0 | 0 | 6 | 0 |
-| [812](812.md) | Broadway to Seventh Avenue, W 36th to W 37th: whole block west of Broadway | 15 | 0 | 6 | 6 | 2 | 1 | 7 | 0 |
-| [813](813.md) | Seventh Avenue to Broadway, W 37th to W 38th: the two avenues to Broadway | 4 | 0 | 2 | 2 | 0 | 0 | 1 | 0 |
-| [814](814.md) | Seventh Avenue to Broadway, W 38th to W 39th: west of Broadway | 2 | 1 | 0 | 1 | 0 | 0 | 1 | 0 |
-| [815](815.md) | Seventh Avenue to Broadway, W 39th to W 40th: west of Broadway | 1 | 1 | 0 | 0 | 0 | 0 | 1 | 0 |
+| [811](811.md) | Broadway to Seventh Avenue, W 35th to W 36th: whole block | 14 | 0 | 3 | 11 | 0 | 0 | 6 | 0 |
+| [812](812.md) | Sixth to Seventh Avenue, W 36th to W 37th: whole block | 19 | 0 | 7 | 8 | 3 | 1 | 9 | 0 |
+| [813](813.md) | Sixth to Seventh Avenue, W 37th to W 38th: whole block | 12 | 0 | 4 | 8 | 0 | 0 | 6 | 0 |
+| [814](814.md) | Sixth to Seventh Avenue, W 38th to W 39th: whole block | 10 | 1 | 2 | 7 | 0 | 0 | 6 | 0 |
+| [815](815.md) | Sixth to Seventh Avenue, W 39th to W 40th: whole block | 9 | 1 | 3 | 4 | 0 | 1 | 7 | 0 |
 | [829](829.md) | Broadway to Sixth Avenue, W 27th to W 28th: Broadway to Sixth Avenue | 26 | 0 | 2 | 24 | 0 | 0 | 19 | 0 |
-| [993](993.md) | Broadway to Seventh Avenue, W 40th to W 41st: west of Broadway | 7 | 0 | 0 | 7 | 0 | 0 | 1 | 0 |
-| **All** | | **1995** | 46 | 234 | 1612 | 69 | 34 | 673 | 0 |
+| [993](993.md) | Sixth to Seventh Avenue, W 40th to W 41st: whole block | 13 | 0 | 1 | 12 | 0 | 0 | 2 | 0 |
+| **All** | | **2033** | 46 | 244 | 1638 | 70 | 35 | 693 | 0 |
 
 ## Checked by the lead
 
@@ -111,7 +111,7 @@ Blocks 822 and 823 are in the files of building research 1.
 [WEAK.md](WEAK.md) lists the records that rest on a later photo although the city record gives a building or alteration year from 1974 to 1985.
 
 Blocks 755, 758, 761, 781, 783, 784, 808, 809, 810, 744 to 749, 1013 and 1032: written by the lead from the pictures.
-Blocks 718 to 724, 726 to 728, 729, 731 to 737, 759, 760, 762, 763, 785 to 789, 803, 804, 811 to 815, 829, 1012, 1014 to 1017, 751 to 754, 770, 771, 774 to 780, 796, 797, 800 to 802, 798, 799, 772, 773, 805 to 807, 993, 1033 to 1036 and 1050 to 1055: collected by helpers; the lead compared about 1,150 of about 1,690 records with the photos, all avenue corners included. The facts held in all but one (206-240 W 36th); seven verdicts were made stricter (wrong wall material is grade 2, not ok) and one color, one story count and one B were withdrawn as not proven.
+Blocks 718 to 724, 726 to 728, 729, 731 to 737, 759, 760, 762, 763, 785 to 789, 803, 804, 811 to 815, 829, 1012, 1014 to 1017, 751 to 754, 770, 771, 774 to 780, 796, 797, 800 to 802, 798, 799, 772, 773, 805 to 807, 993, 1033 to 1036 and 1050 to 1055: collected by helpers; the lead compared about 1,190 of about 1,730 records with the photos, all avenue corners included. The facts held in all but one (206-240 W 36th); seven verdicts were made stricter (wrong wall material is grade 2, not ok) and one color, one story count and one B were withdrawn as not proven.
 Random check of ten C records against the photos, 2026-12-24: nine held; one (458 Seventh Avenue) had four stories from the tax record where the photo shows two. All other story counts on W 34th were then checked again.
 
 "Missing" is said only after a look at the map itself (tools/research/game_at.py): on 2026-12-24 eighteen such verdicts were withdrawn, because the map has a building there that only lacks a front of its own.

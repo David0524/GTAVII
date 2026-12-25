@@ -564,5 +564,62 @@
   "grade": 2,
   "visibility": null,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-811-31",
+   "today": "1-811-31"
+  },
+  "gameId": "4387, 4392, 4400",
+  "address": "1338-1350 Broadway, Broadway to Sixth Avenue, W 35th to W 36th",
+  "name": null,
+  "built": "1928-29 (city tax record 1928; listings credit Clinton & Russell, not checked)",
+  "demolished": null,
+  "heightM": 94.0,
+  "heightSource": "game map (roof height from city data, today)",
+  "storeys": "24 (city tax record; listings give 24 or 25; not countable reliably in the photos)",
+  "footprint": null,
+  "use": "Offices and showrooms over shops",
+  "front": {
+   "all": "Tall loft and office tower on the narrow island between Broadway and Sixth Avenue. A stone-framed base of about four stories with tall piers and a cornice band; above it a shaft of pale tan brick with evenly spaced paired and single windows; several setbacks near the top and a plain box-shaped penthouse.",
+   "crown": "Stepped setbacks, flat top, no spire"
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "No rebuilding of the lower floors found in any source.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00811/0031.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 811 lot 31",
+    "date": "1983-88",
+    "shows": "Whole height from the south point",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#717414f-b",
+    "archive": "New York Public Library, Milstein collection, shown by OldNYC",
+    "callNumber": "717414f-b",
+    "date": "1929",
+    "shows": "Whole tower from the north, just before completion",
+    "rights": "rights not checked; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Web listing of 1350 Broadway (architect Clinton & Russell, 1928)",
+    "link": "https://www.propertyshark.com/mason/Property/924451/1350-Broadway-New-York-NY-10018/"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "Architect rests on listings only",
+   "Ground-floor shops in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 94 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "The older photograph is from before 1941 and the 1980s view from after 1974: shape and masonry are safe, the lowest floors, shop fronts and signs of 1974 are not."
  }
 ]
