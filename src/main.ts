@@ -18,6 +18,7 @@ import { pictureOut } from './ui/screens/PictureOut';
 import { frameBudget, installAsyncLinks } from './render/asyncLinks';
 import { installShadowDepthOnly, shadowDepthOnlyStats } from './render/shadowDepthOnly';
 import { installNodeBuildStats } from './render/nodeBuildStats';
+import { installStillTables } from './render/stillTables';
 import { PRESETS } from './engine/quality';
 import { adapterFacts, benchVerdict, cacheKey, loadVerdict, median, pickTier, saveVerdict, SCALED_RES, to1080, ultraGates } from './engine/tier';
 import { World } from './world/World';
@@ -130,7 +131,8 @@ import { Locator } from './world/Districts';
 import { settings } from './settings/Settings';
 import { facadeUniforms } from './render/FacadeMaterial';
 import { PostFX, postUniforms } from './render/PostFX';
-import { lookLevels, applyLook, isLook, type LookName } from './render/look';
+import { lookLevels, applyLook } from './render/look';
+import { lookOf, type LookName } from './render/lookName';
 import { BakedLight, bakedWeight } from './render/gi/BakedLight';
 import { setBakedWeight } from './vegetation/gi';
 import { wantsBake } from './render/gi/wantsBake';
@@ -194,6 +196,7 @@ async function main() {
   const links = installAsyncLinks(renderer, linkMode === '0' ? 'off' : 'scoped');
   // opaque materials draw depth-only shadow programs (vehicles 9bc7a67e6, renderer-wide; ?shadowcolor: three's own)
   installShadowDepthOnly(renderer);
+  const still = params.get('stilltables') !== '0' ? installStillTables(renderer) : null; // unchanged position tables are not sent again
   const nodeBuilds = installNodeBuildStats(renderer);
   const frameState = frameStateGuard(renderer);
   // the Ultra ladder has its own rungs in front, so its remembered levels live under their own key (u1)
@@ -255,8 +258,8 @@ async function main() {
   }
 
   // baked indirect light (docs/BAKED_GI.md): replaces the sky fill and street bounce round Madison Square. Loaded before the
-  // world's materials are made. ?gi=0, Low (unless ?gi=1) or a missing bake: the old lights stay
-  const giWanted = wantsBake(params, quality.name === 'low'); // off in today's look: the bake was tuned with look=hdr only
+  // world's materials are made. ?gi=0, the film look or a missing bake: the old lights stay
+  const giWanted = wantsBake(params, quality.name === 'low');
   const giStart = ((v) => (v.length >= 3 ? [v[0], v[2]] : [0, -40]) as [number, number])((params.get('cam') ?? '').split(',').map(Number)); // boot files round here first (the game starts at Madison Square; a save elsewhere loads its own as it goes)
   const [physics, , gi] = await Promise.all([Physics.create(), loadTerrain(), giWanted ? BakedLight.load(`${import.meta.env.BASE_URL}data/gi/`, atmosphere, ...giStart) : null]);
   const contact = gi && params.get('contact') !== '0' ? new ContactShade() : null; if (contact) scene.add(contact.mesh);
@@ -1132,11 +1135,11 @@ async function main() {
   // Film-look post stack (bloom, halation, tonemap, 1974 grade, grain); ?post=0 renders raw.
   const postfx = params.get('post') === '0' ? null : new PostFX(renderer, scene, camera, quality, params.get('ultrapost') === '1');
   // HDR audit A/B (oversight 2026-12-17): ?lookgrade=0 turns the always-on period grade off (split-tone, rose mids, warm
-  // lifted black, the p98~0.9 roll-off), leaving ACES + sRGB. The default is unchanged until the user decides
+  // lifted black, the p98~0.9 roll-off), leaving ACES + sRGB (with ?look=film)
   if (params.get('lookgrade') === '0') postUniforms.gradeAmount.value = 0;
-  // ?look=hdr (agx tone curve) | hdr-neutral: the whole period look off (render/look.ts); switchable live: __T74.setLook
+  // the neutral HDR look (agx tone curve; Low waits, render/lookName.ts), or ?look=film | hdr-neutral (render/look.ts); switchable live: __T74.setLook
   const setLook = (n: LookName) => { if (postfx) applyLook(n, postfx, atmosphere); };
-  if (isLook(params.get('look'))) setLook(params.get('look') as LookName);
+  { const look = lookOf(params, quality.name === 'low'); if (look !== 'film') setLook(look); }
   // ?bench=1: on-device A/B of each cost suspect (see engine/debug/Bench.ts); results go into the perf report
   const benchFlags = { noPost: false, noDom: false, noResolve: false };
   let lastGpuMs: number | null = null;
@@ -1276,6 +1279,7 @@ async function main() {
   };
   Object.assign(debug, { weather, worldClock, setTime, wetMap, rain, shelter, streetGlow, steam, atmosphere, storm, windblown, cloudSlide: cloudSlide.value }); // boards switch the hour and the weather in one page
   (window as unknown as { __T74: typeof debug }).__T74 = debug;
+  Object.assign(debug, { still });
   // fixed-frame A/B boards: freeze the sim (agents hold their poses) and the film grain's per-frame pattern
   (debug as Record<string, unknown>).gi = gi; (debug as Record<string, unknown>).contact = contact; (debug as Record<string, unknown>).freeze = (on = true) => { simPaused = on; try { postfx?.setFilm({ grain: on ? 0 : 1 }); } catch { /* postfx not built yet */ } };
   // frame-loop errors caught per system (FrameGuard): a system that threw keeps the rest of the frame running, so the
@@ -2229,7 +2233,7 @@ async function main() {
     renderer.toneMappingExposure = light.exposure * expMul * eye * 2 ** (1.5 * power.adapted * light.lightsOn);
     { const f = mode === 'onfoot' ? body.object.position : camera.position; atmosphere.followFocus(f.x, f.y, f.z); }
     postUniforms.bloomStrength.value = 0.12 + 0.38 * light.lightsOn;
-    postfx?.setTimeOfDay(light.night, light.blueHour);
+    postfx?.setTimeOfDay(light.night, light.blueHour, atmosphere.overcast);
     prof.mark('atmosphere+env');
 
     // physics colliders stream around the player; the player waits until the ground under it exists

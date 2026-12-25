@@ -57,6 +57,9 @@ function paintRiders(g: CanvasRenderingContext2D, r: () => number, k = 1) {
       const dx = (r() - 0.5) * 30, turn = (r() - 0.5) * 10, hy = 132 + (r() - 0.5) * 10;
       // Riders as soft silhouettes, with no faces, until characters' seated atlas lands (oversight: painted faces fail
       // the visual bar at any distance where they read). Shapes and coat colour come through the glass; features don't.
+      // each blurred shape costs a pass over the whole clip: without one that was all 2048 px, 26-43 times a coach (120-205 ms
+      // on the main thread when one came near). A rider reaches 58 px to either side, the blur some 8 more
+      g.save(); g.beginPath(); g.rect(x + dx - 80, 0, 160, 256); g.clip();
       g.filter = 'blur(2.5px)'; // where supported (not Safari): the glass and distance soften the shapes
       const cg = g.createLinearGradient(0, hy + 40, 0, 256); cg.addColorStop(0, shade(coat, 0.62)); cg.addColorStop(0.4, shade(coat, 0.45)); cg.addColorStop(1, shade(coat, 0.28));
       g.fillStyle = cg; g.beginPath(); g.ellipse(x + dx, hy + 82, 58, 40, 0, Math.PI, 0); g.fill(); g.fillRect(x + dx - 58, hy + 82, 116, 256 - hy - 82);
@@ -66,7 +69,7 @@ function paintRiders(g: CanvasRenderingContext2D, r: () => number, k = 1) {
       g.fillStyle = hg; g.beginPath(); g.ellipse(x + dx + turn * 0.3, hy, 24, 30, 0, 0, Math.PI * 2); g.fill();
       if (r() < 0.22) { g.fillStyle = r() < 0.5 ? '#141311' : '#3a3026'; g.fillRect(x + dx - 30, hy - 27, 60, 7); g.fillRect(x + dx - 21, hy - 46, 42, 21); }
       else { g.fillStyle = shade(hair, 0.8); g.beginPath(); g.ellipse(x + dx, hy - 14, 26, 19, 0, Math.PI, 0); g.fill(); }
-      g.filter = 'none';
+      g.filter = 'none'; g.restore();
     }
   }
   if (k < 1) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = `rgba(0,0,0,${1 - k})`; g.fillRect(0, 0, 2048, 256); g.globalCompositeOperation = 'source-over'; }
