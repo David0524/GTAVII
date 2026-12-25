@@ -5,6 +5,7 @@ import { Kit, type MatKey } from '../exteriors/kit';
 import { plywood } from './plywood';
 import { DECK, SHEDS, shedLamps, shedPosts, sidewalkShed } from './sidewalkShed';
 import type { Lamp } from '../lampField';
+import { duffyIsland } from './duffyIsland';
 
 const NEAR = 75, FAR = 420, ground = (x: number, z: number) => heightAt(x, z) + CURB_HEIGHT;
 export const shedObstacles = (): { x: number; z: number; r: number }[] => SHEDS.flatMap(shedPosts);
@@ -19,9 +20,11 @@ export class SiteSheds {
   private readonly all: { near: THREE.Group; far: THREE.Group; line: [number, number][] }[] = [];
   constructor(private readonly material: (key: MatKey) => Promise<THREE.Material>, private readonly low: boolean) { this.root.name = 'siteSheds'; }
   async load() {
-    for (const shed of SHEDS) {
+    /** Duffy Square's island goes the same way: one model, seen from afar only */
+    const pieces: { id: string; line: [number, number][]; build(k: Kit, g: (x: number, z: number) => number, near: boolean): void }[] = [...SHEDS.map((q) => ({ id: q.id, line: q.line, build: (k: Kit, g: (x: number, z: number) => number, near: boolean) => sidewalkShed(k, q, g, near) })), { id: 'duffy', line: [[-628, -1885], [-630, -1944]], build: (k, g) => duffyIsland(k, g) }];
+    for (const shed of pieces) {
       const y0 = ground(...shed.line[0]), step = async (near: boolean) => {
-        const k = new Kit(), g = new THREE.Group(); sidewalkShed(k, shed, (x, z) => ground(x, z) - y0, near); g.position.y = y0; g.visible = false; g.name = `shed.${shed.id}.${near ? 'near' : 'far'}`;
+        const k = new Kit(), g = new THREE.Group(); shed.build(k, (x, z) => ground(x, z) - y0, near); g.position.y = y0; g.visible = false; g.name = `shed.${shed.id}.${near ? 'near' : 'far'}`;
         for (const [key, a] of Object.entries(k.finish()) as [MatKey, NonNullable<ReturnType<Kit['finish']>[MatKey]>][]) {
           const b = new THREE.BufferGeometry(); for (const [n, d, size] of [['position', a.position, 3], ['normal', a.normal, 3], ['uv', a.uv, 2], ['color', a.color, 3]] as const) b.setAttribute(n, new THREE.BufferAttribute(d, size)); b.setIndex(new THREE.BufferAttribute(a.index, 1)); b.computeBoundingSphere();
           const m = new THREE.Mesh(b, key === 'woodpaint' ? (this.wood ??= plywood()) : await this.material(key)); m.receiveShadow = true; m.castShadow = key === 'paint' || key === 'woodpaint'; m.name = `${g.name}.${key}`; g.add(m);

@@ -36,6 +36,7 @@ export const VIEWS: Record<string, { at: V3; to: V3 }> = {
   vanderbilt: { at: [213.2, 1.7, -1551], to: [220.6, 2.5, -1610] },      // Vanderbilt Avenue from E 42nd
   stand_near: { at: [-231.35, 1.6, -647.75], to: [-232.9, 1.25, -646.45] }, // a stand's papers at an arm and a half's length
   stand_sun: { at: [-1143.95, 1.6, -1391.75], to: [-1141.7, 1.3, -1392.55] }, // the stand on Ninth at W 40th, whose open side has the sun from 17:00 to 19:30
+  duffy: { at: [-606, 1.7, -1800], to: [-628, 4, -1905] }, // up the square to Duffy Square's island, from W 45th, past where one can walk
   fruit: { at: [-1167.4, 1.65, -1399.5], to: [-1170.6, 0.75, -1404] }, fruit_ave: { at: [-1158, 1.7, -1392], to: [-1171, 1.2, -1407] }, // the fruit stand along 541-547 Ninth
   stand_open: { at: [-230.5, 1.65, -648.9], to: [-232.6, 1.3, -646.6] }, // its open side, from the shop fronts
   vander_drive: { at: [221.5, 1.5, -1552], to: [220, 1.4, -1610] },      // driving up Vanderbilt
