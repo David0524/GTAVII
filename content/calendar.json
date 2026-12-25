@@ -1,0 +1,11 @@
+{
+  "_note": "Days the calendar waits for. The clock always runs and nights come and go, but the date does not pass one of these until its job is done: the evening before while the job is not open yet, that day itself once it is. While the job is being played, midnight counts as always.",
+  "waits": [
+    { "date": "1974-07-04", "mission": "mission.independence_day", "why": "the fireworks, and 'Happy Fourth' in its talks" },
+    { "date": "1974-08-06", "mission": "mission.carbon_copy", "why": "the wire walk is on the next morning" },
+    { "date": "1974-08-08", "mission": "mission.the_address", "why": "the President resigns that evening, effective at noon the next day" },
+    { "date": "1974-08-22", "mission": "mission.exposure", "why": "'Today's Thursday'" },
+    { "date": "1974-08-30", "mission": "mission.closing", "why": "'It's Friday'" },
+    { "date": "1974-09-02", "mission": "mission.labor_day", "why": "Labor Day, a Monday; the Sunday paper is out" }
+  ]
+}

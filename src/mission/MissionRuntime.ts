@@ -436,6 +436,11 @@ export class MissionRuntime {
     return true;
   }
 
+  /** how a main job stands, its day and hour aside (world/calendar) */
+  standing(id: string): 'done' | 'open' | 'active' | 'shut' {
+    if (this.active?.def.id === id) return 'active'; const m = this.missions.get(id); if (!m || isDone(this.host.state().missions[id])) return 'done';
+    return this.requirementsMet({ ...m, requires: { ...(m.requires ?? {}), dateRange: undefined, timeWindow: undefined, weather: undefined } }) ? 'open' : 'shut';
+  }
   /**
    * Nothing of the story can be done today, only from a later day: that day, and the job that opens on it (the earliest).
    * Null while a story job runs or any is open today, at whatever hour.
