@@ -294,8 +294,9 @@ export class ExteriorHeroes {
       const back = AWAY && d > 25 && (h.fronts ??= this.frontsOf(h.id)).length > 0 && h.fronts.every(([x, z, nx, nz]) => (cam.x - x) * nx + (cam.z - z) * nz < (h.farShown ? 0.5 : -0.5));
       h.farShown = !whole && !!h.far && !h.mileShown && (back || d > (h.farShown ? FAR_OFF : FAR_ON));
       if (LIGHT_CAST) {
-        // a shadow reaches about four times the building's height with the sun 14 degrees up; a front farther off than that casts nothing one can see
-        const reach = 120 + 4 * this.tallOf(h); h.casts = d < (h.casts === false ? reach : reach + 25);
+        // a shadow is as long as the sun is low: at noon in June a third of the building's height, four times it with the sun 14 degrees up. A front that stands
+        // farther off than 110 m and its own shadow casts nothing one can see
+        const sy = Math.min(0.999, Math.max(0.2425, SUN.value.y)), reach = 110 + this.tallOf(h) * Math.sqrt(1 / (sy * sy) - 1); h.casts = d < (h.casts === false ? reach : reach + 25);
         for (const o of h.group.children) if (o.userData.whole) o.visible = h.casts;
         for (const c of h.byPart ?? []) { this.writeParts(c, cam, CAST_NEAR, CAST_FAR); if (!h.casts) c.mesh.visible = false; else c.mesh.visible = c.mesh.geometry.drawRange.count > 0; }
       }

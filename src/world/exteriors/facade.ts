@@ -9,7 +9,8 @@
  *   - a 1974 ground floor (cast-iron piers, bulkheads, recessed shop glass, transoms, sign fascia).
  * Fire escapes come from fireEscape.ts. See docs/plans/exteriors_slice.md §3 for the kit list.
  */
-import { deepCornice, giantPier, giantSash, type DeepCornice } from './crown';
+import { balconet, deepCornice, giantPier, giantSash, type DeepCornice } from './crown';
+import { towerFoot, type FootSpec } from './towerFoot';
 import { shopGroups, shopStyles, type Facing, type ShopStyle } from './shopStyle';
 import { kindOfSign } from './trades';
 import { FALLBACK_KINDS, GOODS_CAT } from '../../interiors/shopKinds';
@@ -33,6 +34,7 @@ export interface FloorSpec {
   /** false: no applied stone surround (terracotta-clad shafts) */
   surround?: boolean;
   /** 'paired': round heads on both windows */ arch?: boolean;
+  /** a small balcony under every window: a slab on two brackets, an iron rail (crown.ts) */ balcony?: boolean;
   /** 'arched': a giant arch through two storeys, with its metalwork, between decorated piers (crown.ts) */ giant?: boolean;
   /** this storey carries the face's oriel bays (FaceSpec.oriels) */
   oriel?: boolean;
@@ -45,6 +47,8 @@ export interface FaceSpec {
   bay?: number; margin?: number;
   /** the margin at the b end when it differs (windows on a grid the rooms behind already have) */
   marginB?: number;
+  /** something other than shops at the foot of this front: columns, an arcade, granite, a glass lobby (towerFoot.ts) */
+  foot?: FootSpec;
   /** shop storey: its own bay width (a narrow walk-up has two or three windows over one shop window and a door) */
   shopBay?: number;
   /** shop storey: pier centres (m from a) when its bays aren't even, e.g. a stair door beside one wide shop; wins over shopBay */
@@ -78,6 +82,8 @@ export interface FaceSpec {
 export interface ShopDress { /** 'plain' canvas of one color, 'metal' a fixed sheet-metal canopy */ awning?: 'none' | 'stripe' | 'plain' | 'metal'; color?: [number, number, number];
   /** a roll-down gate stopped this high over the sidewalk (m); 0 shut. Only over a window without a door or a live room */ gate?: number; /** the show window painted over from inside, in this color */ painted?: [number, number, number];
   /** what the window shows (a SHOP_KIND_ID) where neither a door nor interiors' index says */ kind?: number; /** or the words on the sign over it: the window follows them (trades.ts) */ trade?: string }
+/** `order`: a base and a capital, for the tall piers of a stone base */
+export interface Piers { fromFloor: number; toFloor: number; mat: MatKey; w: number; proj: number; order?: boolean; /** on every second bay line (and the last) */ every?: number }
 export interface BuildingSpec {
   /** a long low building with a row of shops: each shop (two bays) paints its own front in the next of these */
   enamels?: [number, number, number][];
@@ -114,7 +120,7 @@ export interface BuildingSpec {
    *  leaves uncut) */
   lift?: number;
   /** vertical piers (terracotta/stone) on every bay line, storeys fromFloor..toFloor inclusive */
-  piers?: { fromFloor: number; toFloor: number; mat: MatKey; w: number; proj: number };
+  piers?: Piers | Piers[];
   /** 'faces': replace only the street walls (collapse shell triangles within 0.35 m of each street face) and keep the
    *  shell's roof and court walls; default 'bbox' replaces everything inside the footprint box */
   collapse?: 'bbox' | 'faces';
@@ -1052,6 +1058,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
     for (let fi = 0; fi < spec.floors.length; fi++) {
       k.resetState();
       const f = spec.floors[fi], y0 = y, y1 = y + f.h; y = y1;
+      if (f.kind === 'shop' && face.foot) { towerFoot(k, L, f.h, face.foot, face.doors ?? [], spec.gameId + spec.faces.indexOf(face)); k.resetState(); continue; }
       if (f.kind === 'shop') {
         // shop kind per bay for interiors' shopRoomNode: from engine's entries when it passes kindId, else from
         // interiors' slice_bays.json by id hero:face:bay
@@ -1155,6 +1162,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
         k.grime = 0.8; k.box('stone', edges[i] - 0.26, edges[i] + 0.26, sill + 0.15, head - 0.25, 0, 0.05, ['back'], 0.85, 0.6);
         k.box('stone', edges[i] - 0.18, edges[i] + 0.18, sill + 0.35, head - 0.45, 0.05, 0.075, ['back']);
       }
+      if (f.balcony) for (const h of f.kind === 'paired' ? hs.filter((_, i) => i % 2 === 0).map((h, i) => ({ s0: h.s0, s1: hs[i * 2 + 1].s1 })) : hs) balconet(k, h.s0, h.s1, sill - 0.05, f.trim ?? WM, LOD);
       // string course above this floor (stone), wrapping the corner by its projection
       if (f.courseAbove) {
         const ch = f.courseAbove, ext0 = face.hipA ? 0.08 : 0, ext1 = face.hipB ? 0.08 : 0;
@@ -1204,16 +1212,16 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
       k.grime = 0.8; k.box('iron', b0[0], b1[0], yt, yt + 0.12, -inset - 0.05, -inset + 0.05, []);
     }
     // vertical piers on the bay lines (Flatiron: terracotta piers run the height of the shaft)
-    if (spec.piers) {
-      let ya = 0, yb = 0; spec.floors.forEach((f, i) => { if (i < spec.piers!.fromFloor) ya += f.h; if (i <= spec.piers!.toFloor) yb += f.h; });
-      const P = spec.piers;
-      for (let i = 0; i < edges.length; i++) {
-        const ob = (face.oriels ?? []).some((b) => b === i || b === i - 1); // an oriel beside: the pier stands proud of the oriel side
-        k.grime = 0.85; k.box(P.mat, edges[i] - P.w / 2, edges[i] + P.w / 2, ya, yb, 0, P.proj + (ob ? 0.15 : 0), ['back'], 0.9, 0.7);
+    for (const P of spec.piers ? [spec.piers].flat() : []) {
+      let ya = 0, yb = 0; spec.floors.forEach((f, i) => { if (i < P.fromFloor) ya += f.h; if (i <= P.toFloor) yb += f.h; }); if (P.order) yb -= spec.floors[P.toFloor].courseAbove ?? 0;
+      for (let i = 0; i < edges.length; i++) { if (i % (P.every ?? 1) && i < edges.length - 1) continue;
+        const ob = (face.oriels ?? []).some((b) => b === i || b === i - 1), c = P.order ? Math.min(L - P.w / 2, Math.max(P.w / 2, edges[i])) : edges[i]; // an oriel beside: the pier stands proud of the oriel side
+        k.grime = 0.85; k.box(P.mat, c - P.w / 2, c + P.w / 2, ya, yb, 0, P.proj + (ob ? 0.15 : 0), ['back'], 0.9, 0.7);
+        if (P.order && LOD < 2) { k.grime = 0.9; k.box(P.mat, c - P.w / 2 - 0.1, c + P.w / 2 + 0.1, yb - 0.55, yb, 0, P.proj + 0.12, ['back'], 1, 0.6); k.box(P.mat, c - P.w / 2 - 0.05, c + P.w / 2 + 0.05, yb - 0.8, yb - 0.7, 0, P.proj + 0.05, ['back'], 1, 0.6); k.box(P.mat, c - P.w / 2 - 0.08, c + P.w / 2 + 0.08, ya, ya + 0.45, 0, P.proj + 0.08, ['back', 'bottom'], 1, 0.7); }
       }
     }
     // projecting blade signs above the fascia (1973 density) (signs atlas row 2), iron bracket on top
-    if (LOD < 2 && spec.floors[0].kind === 'shop') {
+    if (LOD < 2 && spec.floors[0].kind === 'shop' && !face.foot) {
       const sh = spec.floors[0].h, fIdx = spec.faces.indexOf(face);
       // even piers carry the tall blade; the odd piers the painted signs skip get a shorter one (more projecting signs,
       // per the DOCUMERICA reference), its top lower so neighbours don't read as one row
@@ -1235,7 +1243,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
     }
     // signs painted straight onto the brick between the windows of the first two storeys, on the piers the blades skip
     // (the stacked wall signs of the 1973 street: signs atlas row 2 read flat, faded by the 'signs' material's grime)
-    if (LOD < 2 && spec.floors[0].kind === 'shop' && !spec.blades) {
+    if (LOD < 2 && spec.floors[0].kind === 'shop' && !spec.blades && !face.foot) {
       const sh = spec.floors[0].h, fIdx = spec.faces.indexOf(face);
       for (let i = 1; i < edges.length - 1; i += 2) {
         if ((i + fIdx) % 3 === 2) continue;
@@ -1358,7 +1366,7 @@ export function bayKinds(spec: BuildingSpec, fI: number, live: BayEntry[] | null
   const face = spec.faces[fI], L = Math.hypot(face.b[0] - face.a[0], face.b[1] - face.a[1]), e = shopEdges(face, L), salt = ((Array.from(`${spec.id}:${fI}`).reduce((hh, c) => (hh * 31 + c.charCodeAt(0)) >>> 0, 7) % 9973) / 9973);
   let prev = 0; const had: number[] = [];
   return Array.from({ length: e.length - 1 }, (_, b) => {
-    const known = live?.[b]?.kindId ?? face.doors?.find((d) => d.s >= e[b] && d.s < e[b + 1])?.kindId ?? face.shopKind ?? (SLICE_KIND.get(`${spec.id}:${fI}:${b}`) || (face.shopEdges ? 0 : BAY_KINDS[`${spec.id}:${fI}`]?.[b])) ?? 0;
+    const known = live?.[b]?.kindId ?? face.doors?.find((d) => d.s >= e[b] && d.s < e[b + 1])?.kindId ?? (kindOfSign(face.dress?.[b]?.trade ?? '') || undefined) ?? face.shopKind ?? (SLICE_KIND.get(`${spec.id}:${fI}:${b}`) || (face.shopEdges ? 0 : BAY_KINDS[`${spec.id}:${fI}`]?.[b])) ?? 0;
     prev = face.trade ?? (known || face.dress?.[b]?.kind || kindOfSign(face.dress?.[b]?.trade ?? '') || madeUpKind((b * 0.618 + salt) % 1, prev, had)); had.push(prev); return prev;
   });
 }

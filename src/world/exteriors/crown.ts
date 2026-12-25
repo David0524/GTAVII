@@ -66,3 +66,13 @@ export function flatironRoof(k: Kit, y: number, top: number, lod: 0 | 1 | 2, sha
   }
   k.col = null; k.grime = 1;
 }
+/** a small balcony under a window: a slab on two scrolled brackets, a rail of iron bars */
+export function balconet(k: Kit, s0: number, s1: number, y: number, M: MatKey, lod: 0 | 1 | 2) {
+  const a = s0 - 0.28, b = s1 + 0.28, D = 0.7; k.grime = 0.9; k.box(M, a, b, y - 0.24, y, 0, D, ['back'], 1, 0.45); k.col = [0.045, 0.045, 0.045];
+  if (lod === 2) { k.box('paint', a + 0.04, b - 0.04, y + 0.78, y + 0.86, D - 0.1, D - 0.04, ['back']); k.col = null; return; }
+  k.col = null; for (const s of [a + 0.24, b - 0.24]) { k.grime = 0.75; k.box(M, s - 0.11, s + 0.11, y - 0.52, y - 0.24, 0, D * 0.72, ['back', 'top'], 0.9, 0.5); k.box(M, s - 0.1, s + 0.1, y - 0.85, y - 0.52, 0, D * 0.32, ['back', 'top'], 0.85, 0.5); }
+  k.col = [0.045, 0.045, 0.045]; k.grime = 1; const p = [a + 0.05, b - 0.05], d = D - 0.07; k.box('paint', p[0], p[1], y + 0.82, y + 0.87, d - 0.03, d + 0.03); for (const s of p) k.box('paint', s - 0.025, s + 0.025, y + 0.82, y + 0.87, 0, d, ['back', 'front']);
+  const n = Math.max(3, Math.round((p[1] - p[0]) / (lod ? 0.3 : 0.15))), t = lod ? 0.03 : 0.022; for (let i = 0; i <= n; i++) { const s = p[0] + ((p[1] - p[0]) * i) / n; k.box('paint', s - t / 2, s + t / 2, y, y + 0.82, d - t / 2, d + t / 2, ['back', 'top', 'bottom']); }
+  if (!lod) for (const s of p) for (const q of [0.2, 0.4]) k.box('paint', s - t / 2, s + t / 2, y, y + 0.82, q - t / 2, q + t / 2, ['top', 'bottom']);
+  k.col = null;
+}

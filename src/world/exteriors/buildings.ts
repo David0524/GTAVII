@@ -7,6 +7,7 @@ import { facesFromRing, type BuildingSpec } from './facade';
 import { ROW_FRONTS } from './rowFronts';
 import { FOOTBRIDGE } from './footbridge';
 import { flatironRoof } from './crown';
+import { RECORDED } from './recorded';
 import { NYL_MASSES } from './newYorkLife';
 import { MET_NORTH } from './metlife';
 import { AREA_BUILDINGS, AREA_GROUPS } from './areas';
@@ -188,7 +189,7 @@ export const ROWS: Record<string, number[]> = {
 };
 for (const ids of Object.values(ROWS)) {
   let prev: RowPrev | undefined;
-  for (const id of ids) { const f = ROW_FRONTS.find((q) => q.id === id); if (!f) continue; /* (a house the map no longer has) */ const r = rowSpec(f, prev); prev = r; HERO_BUILDINGS[r.spec.id] = r.spec; }
+  for (const id of ids) { const f = ROW_FRONTS.find((q) => q.id === id); if (!f) continue; /* (a house the map no longer has) */ const r = rowSpec(f, prev); prev = r; HERO_BUILDINGS[r.spec.id] = RECORDED[id]?.(r.spec) ?? r.spec; }
 }
 
 // every shop of the big corner buildings paints its own front (they all shared one dark green, with the same chips)
