@@ -114,11 +114,11 @@ const glass130: Real = { far: () => ({ c: [0.34, 0.37, 0.34], rows: 4, cols: 5, 
 } };
 
 /** No. 136 (lot 65): pink paint on old brick, three windows a floor under curved heads, heavy dark sills. The second floor behind the shop signs: GUESS */
-const pink136: Real = { far: () => ({ c: [0.44, 0.33, 0.29], rows: 4, cols: 3 }), draw: (c) => {
-  const { k, L, H, lod } = c, W = onPaint(0.46, 0.33, 0.29), cs = at(L, 3, 0.35), y2 = 2.95, h = (H - y2 - 0.75) / 3, M: MatKey = 'brick_paint';
+const pink136: Real = { far: () => ({ c: [0.38, 0.31, 0.27], rows: 4, cols: 3 }), draw: (c) => {
+  const { k, L, H, lod } = c, W = onPaint(0.4, 0.33, 0.288) /* measured on the picture: g/r 0.83, b/r 0.73 */, cs = at(L, 3, 0.35), y2 = 2.95, h = (H - y2 - 0.75) / 3, M: MatKey = 'brick_paint';
   paint(W, 0.9); storey(M, L, 0, y2, [{ c: L / 2, w: L - 1.3, n: 3, y0: 1.0, y1: 2.6 }], 0.16, { lit: 0.4 });
   for (let f = 0; f < 3; f++) { const y = y2 + f * h, tall = f === 2 ? 1.5 : 2.0, gs = sq(cs, 1.12, y + 0.62, y + 0.62 + tall); paint(W, 0.96); storey(M, L, y, f === 2 ? H : y + h, gs, 0.18, { lit: 0.25, blinds: 0.6 });
-    for (const g of gs) { paint(onPaint(0.4, 0.27, 0.24), 1); segment(c, M, g, 0.2, 0.09); if (lod < 2) { paint([0.09, 0.08, 0.075], 1); k.box('paint', g.c - 0.72, g.c + 0.72, g.y0 - 0.2, g.y0, 0, 0.2, ['back'], 1, 0.4); } } }
+    for (const g of gs) { paint(onPaint(0.34, 0.265, 0.23), 1); segment(c, M, g, 0.2, 0.09); if (lod < 2) { paint([0.09, 0.08, 0.075], 1); k.box('paint', g.c - 0.72, g.c + 0.72, g.y0 - 0.2, g.y0, 0, 0.2, ['back'], 1, 0.4); } } }
   streaks(c, H, 1.6, 0.012); coping(c, W);
 } };
 
@@ -131,9 +131,9 @@ const dark138: Real = { out: 0.75, far: () => ({ c: [0.1, 0.09, 0.08], rows: 4, 
   bracketed(c, 1.25, 0.75, T, 0.85);
 } };
 
-/** No. 140 (lot 67): dark slate paint, three arched top windows in pale surrounds under a dark cornice. The floors a painted board hid later: GUESS, plain windows */
-const arches140: Real = { out: 0.6, far: () => ({ c: [0.09, 0.1, 0.12], rows: 4, cols: 3, y1: 11 }), draw: (c) => {
-  const { k, L, H, lod } = c, W = onPaint(0.085, 0.095, 0.115), P: V3 = [0.42, 0.38, 0.3], M: MatKey = 'brick_paint', cs = at(L, 3, 0.5), top = H - 1.05, y3 = top - 3.0, h = y3 / 3;
+/** No. 140 (lot 67): plain gray paint, three arched top windows in pale surrounds under a dark cornice. The floors a painted board hid later: GUESS, plain windows */
+const arches140: Real = { out: 0.6, far: () => ({ c: [0.14, 0.138, 0.13], rows: 4, cols: 3, y1: 11 }), draw: (c) => {
+  const { k, L, H, lod } = c, W = onPaint(0.14, 0.138, 0.13), P: V3 = [0.42, 0.38, 0.3], M: MatKey = 'brick_paint', cs = at(L, 3, 0.5), top = H - 1.05, y3 = top - 3.0, h = y3 / 3;
   for (let f = 0; f < 3; f++) { const y = f * h, gs = f ? sq(cs, 1.05, y + 0.75, y + h - 0.65) : [{ c: L / 2, w: L - 1.6, n: 3, y0: 1.05, y1: h - 0.45 }]; paint(W, 0.95); storey(M, L, y, y + h, gs, 0.18, { lit: 0.3, blinds: 0.5 });
     if (lod < 2 && f) for (const g of gs) { paint(P, 1); k.box('paint', g.c - 0.68, g.c + 0.68, g.y1, g.y1 + 0.22, 0, 0.09, ['back'], 1, 0.5); k.box('paint', g.c - 0.68, g.c + 0.68, g.y0 - 0.16, g.y0, 0, 0.13, ['back'], 1, 0.5); } }
   const gs = cs.map((s): Group => ({ c: s, w: 1.15, n: 1, y0: y3 + 0.55, y1: top - 0.45, arch: true })); paint(W, 0.95); storey(M, L, y3, top, gs, 0.2, { lit: 0.3 });

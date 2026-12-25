@@ -34,7 +34,7 @@ const TALL = 20, NIGHT: V3 = [0.03, 0.031, 0.033], BAR: V3 = [0.075, 0.068, 0.05
 /** a wall of the escalator bays: a glass strip a storey, thin bars every meter and a half up and across, a few storeys lit after dark */
 function glassGrid(k: Kit, t: FacadeTools, L: number, y0: number, y1: number, lod: 0 | 1 | 2, lit: boolean[]) {
   const n = Math.max(1, Math.round((y1 - y0) / 4.2)), h = (y1 - y0) / n, m = Math.max(1, Math.round(L / 1.5)), b = L / m, wide = Math.max(1, Math.round(m / 4)), w = L / wide;
-  for (let f = 0; f < n; f++) { const y = y0 + f * h; paint(NIGHT, 1); k.wall('sash', 0, L, y, y + 0.7, 0); for (let i = 0; i < wide; i++) { const c = (i + 0.5) * w; k.rgb = t.glassRGB(lit[f % lit.length], ((f * 0.371) % 1) * 0.55, w / 2, 99, h); k.uvMap = (s, v) => [s - c, v - y - 0.7]; k.wall('glass', i * w, (i + 1) * w, y + 0.7, y + h, 0); k.rgb = null; k.uvMap = null; } }
+  for (let f = 0; f < n; f++) { const y = y0 + f * h; paint(NIGHT, 1); k.wall('sash', 0, L, y, y + 0.7, 0); for (let i = 0; i < wide; i++) { const c = (i + 0.5) * w; k.rgb = t.glassRGB(lit[f % lit.length], ((f * 0.371 + 0.21) % 1) * 0.55, w / 2, 99, h); k.uvMap = (s, v) => [s - c, v - y - 0.7]; k.wall('glass', i * w, (i + 1) * w, y + 0.7, y + h, 0); k.rgb = null; k.uvMap = null; } }
   if (lod === 2) return; paint(BAR, 1); const q = Math.round((y1 - y0) / 1.4); for (let i = 1; i < q; i++) { const y = y0 + (i * (y1 - y0)) / q; k.wall(CONC, 0, L, y - 0.035, y + 0.035, 0.03); }
   for (let i = 0; i <= m; i++) { const s = Math.min(L - 0.04, Math.max(0.04, i * b)); if (lod) k.wall(CONC, s - 0.04, s + 0.04, y0, y1, 0.04); else k.box(CONC, s - 0.04, s + 0.04, y0, y1, 0, 0.1, ['back', 'top', 'bottom'], 1, 0.8); }
 }

@@ -75,7 +75,7 @@ export function staffDoor(a: [number, number], b: [number, number], c: number) {
     if (lod < 2) {
       paint([0.09, 0.095, 0.095], 1); for (const [u, v, y0, y1] of [[d0, d0 + 0.06, g + 0.1, top], [d1 - 0.06, d1, g + 0.1, top], [d0, d1, top - 0.06, top]]) k.box('roofkit', u, v, y0, y1, 0.06, 0.12, ['back']);
       paint([0.3, 0.29, 0.26], 1); k.wall('roofkit', d0 + 0.09, d1 - 0.09, g + 0.14, g + 0.42, 0.066); k.box('roofkit', d1 - 0.2, d1 - 0.14, g + 0.95, g + 1.2, 0.06, 0.12, ['back']); paint([0.02, 0.022, 0.024], 1); k.wall('roofkit', c - 0.16, c + 0.16, g + 1.45, g + 1.8, 0.066);
-      paint([0.5, 0.47, 0.38], 1); k.box('roofkit', c - 0.62, c + 0.62, top + 0.12, top + 0.42, D, D + 0.03, ['back']); paint([0.05, 0.04, 0.035], 1); letters(k, 'roofkit', 'EMPLOYEES ONLY', c, top + 0.22, D + 0.033, 0.095, 0.004, 2, 0.12);
+      paint([0.5, 0.47, 0.38], 1); k.box('roofkit', c - 0.8, c + 0.8, top + 0.12, top + 0.42, D, D + 0.03, ['back']); paint([0.05, 0.04, 0.035], 1); letters(k, 'roofkit', 'EMPLOYEES ONLY', c, top + 0.22, D + 0.033, 0.095, 0.004, 2, 0.12);
       paint([0.06, 0.06, 0.06], 1); k.bar('iron', [c, top + 1.15, D], [c, top + 1.2, D + 0.62], 0.04); k.lathe('roofkit', [c, top + 1.2, D + 0.62], [0, -1, 0], [[0.03, 0], [0.09, 0.05], [0.27, 0.2], [0.28, 0.23]], lod ? 10 : 18, [false, false]);
     }
     paint([1, 0.83, 0.55], 1); k.lathe('globe', [c, top + 1.06, D + 0.62], [0, -1, 0], [[0.05, 0], [0.09, 0.07], [0.08, 0.15], [0, 0.2]], lod ? 8 : 14, [false, false]);
