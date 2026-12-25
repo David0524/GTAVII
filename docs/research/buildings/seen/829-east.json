@@ -1,0 +1,251 @@
+{
+ "intro": "The east part of the block, Broadway to Fifth Avenue, W 27th to W 28th Street: 17 entries for what stood there in 1974, 16 seen in the 1980s photographs (two of them only at an edge or an angle) and one without. No. 1162 Broadway is a wrong building: the game has a four-storey tenement where a two-storey commercial building stood.",
+ "checkedBy": "a helper; the research lead checked the corners, the wrong and missing buildings that have a photograph, and at least a tenth of the rest",
+ "worst": [
+  28,
+  39,
+  30
+ ],
+ "seen": {
+  "28": {
+   "address": "1162 Broadway",
+   "storeys": 2,
+   "use": "shops and showrooms",
+   "front": "Low two-storey front: glazed shops with a dark arched canopy over the entrance, a wide white board of tenant names above them, one upper floor of dark windows between light posts, and a long sign standing along the roof edge.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "built": "1939-1940",
+   "builtSource": "city landmark record",
+   "why": "The game has an invented four-storey tenement 15.2 m high. A two-storey commercial building, 9.4 m, stood here: shops, a big sign board, one floor of windows and a sign on the roof.",
+   "heightM": 9.4,
+   "open": [
+    "1980s signs: 'Broadway Trade Center' on the roof-edge sign; an illegible tenant directory below it.",
+    "The demolition filing of 2015 gives 2 storeys, 24 ft, which fits."
+   ]
+  },
+  "30#1": {
+   "address": "1158-1160 Broadway, NE corner of W 27th St",
+   "storeys": 5,
+   "use": "offices and showrooms, shops below",
+   "front": "Two old buildings behind one mid-century front on both streets: flat red-brown brick piers alternating with narrow vertical strips of dark windows and grey panels, edged by thin light metal fins; flat roofline with no cornice. Black fire escape balconies on three floors of the W 27th St side.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1871 (No. 1160) and 1880-1881 (No. 1158), refaced 1959",
+   "builtSource": "city landmark record",
+   "bins": [
+    "1080699",
+    "1080700"
+   ],
+   "open": [
+    "Four rows of windows show above the base; the caption hides the ground floor. The game has 6 floors (23 m) and 7 floors (25 m) here; the tax lot record today says 5.",
+    "The photograph does not show where the two buildings join, or whether the refaced front also covers No. 17 W 27th St."
+   ]
+  },
+  "30#2": {
+   "address": "17 West 27th Street",
+   "storeys": "4 (records)",
+   "use": null,
+   "front": null,
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "bins": [
+    "1080701"
+   ],
+   "built": "1870-1871, altered 1888",
+   "builtSource": "city landmark record",
+   "open": [
+    "No photograph in which this front can be told apart: the lot photograph is captioned 1158-60 Broadway.",
+    "Footprint record 1080701 is taken to be No. 17 from its position east of the Broadway buildings."
+   ]
+  },
+  "32": {
+   "address": "13-15 West 27th Street",
+   "storeys": 11,
+   "use": "loft building, shop below",
+   "front": "Tall narrow loft front of light brick or stone: a dark two-storey base with banded stone piers and wide openings, a shaft of closely spaced square-headed windows, a richer top with a projecting cornice. Plain brick side wall.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1907-1909",
+   "builtSource": "city landmark record",
+   "open": [
+    "The photograph is dark at the bottom and steeply angled; storeys and ornament are approximate. 1980s sign at the ground floor, not legible."
+   ]
+  },
+  "35": {
+   "address": "234 Fifth Avenue (1-11 West 27th Street), NW corner of W 27th St",
+   "storeys": 5,
+   "use": "offices or lofts, shops below",
+   "front": "Low flat-topped buff brick front: upper floors each with one wide band of many narrow windows between plain end piers, a plain parapet with no cornice. The side runs back along W 27th St.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "mid-19th century, altered 1883 and later",
+   "builtSource": "city landmark record",
+   "open": [
+    "A bus hides the ground floor and the second storey; three window floors are seen above it, five storeys as in the records.",
+    "A painted sign board on a dark wall shows beside the side front."
+   ]
+  },
+  "36": {
+   "address": "236-238 Fifth Avenue",
+   "storeys": 11,
+   "use": "loft building, shop below",
+   "front": "Tall light limestone front: a two-storey base with banded piers and a wide dark opening, then regular rows of about six square-headed windows, thin band courses every few floors, and a projecting dark cornice at the top. Dark brick side wall.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1906-1907",
+   "builtSource": "city landmark record",
+   "open": [
+    "1980s sign board over the shop, first word apparently 'Turner', rest not legible."
+   ]
+  },
+  "38": {
+   "address": "240 Fifth Avenue",
+   "storeys": 5,
+   "use": "shop on two floors, floors above",
+   "front": "Small light painted brick house: three upper storeys of three segment-headed windows each, a flat roofline with no visible cornice; a dark two-storey shop front with a large sign.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "mid-19th century, altered about 1900",
+   "builtSource": "city landmark record",
+   "open": [
+    "1980s signs: 'MISCO' and a smaller band below, not legible."
+   ]
+  },
+  "39": {
+   "address": "242 Fifth Avenue",
+   "storeys": 4,
+   "use": "shop below, showrooms above",
+   "front": "Narrow, richly ornamented light painted front: a tall second storey of large glazing with a metal grille and a round ornament, above it one wide arched window, then a row of five small round-arched windows, crowned by a triangular pediment. Shop with a sign panel and rolled shutter at street level.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "mid-19th century, altered 1885",
+   "builtSource": "city landmark record",
+   "open": [
+    "The photograph shows 4 tall storeys; the game has 6 floors (19 m) and the tax lot today says 5. A 2013 filing raised it from 4 storeys, 70 ft, to 6 storeys, 87 ft.",
+    "1980s sign: 'C. T. Han & Co.' (middle name uncertain)."
+   ]
+  },
+  "40": {
+   "address": "244 Fifth Avenue",
+   "storeys": 11,
+   "use": "loft building, shop below",
+   "front": "Tall narrow light limestone front: a two-storey base with banded piers, a large dark window and a light sign band, rows of three to four square-headed windows above, some middle pairs joined into wide windows, band courses, and a dark projecting cornice. Dark brick side wall.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1899-1900, altered 1914",
+   "builtSource": "city landmark record"
+  },
+  "42": {
+   "address": "246 Fifth Avenue (2 West 28th Street), SW corner of W 28th St",
+   "storeys": 6,
+   "use": "offices and lofts, shops below",
+   "front": "Buff brick and terra cotta corner building: narrow Fifth Avenue front with a tall arch holding three floors of windows and small arched windows at the top; long W 28th St front of many regular windows with a row of arches high up; dark shop fronts at the base and a decorated brick parapet.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1889",
+   "builtSource": "city landmark record"
+  },
+  "44": {
+   "address": "4 West 28th Street",
+   "storeys": 5,
+   "use": "shop below, floors above",
+   "front": "Pinkish-tan painted brick front: three upper storeys with square-headed windows under projecting lintels, single and paired; a second floor of one wide dark window in a heavy frame; dark cornice; shop with a red awning.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1861-1862, altered 1885",
+   "builtSource": "city landmark record",
+   "open": [
+    "1980s sign on the awning, script lettering, not legible with certainty."
+   ]
+  },
+  "45": {
+   "address": "6 West 28th Street",
+   "storeys": 4,
+   "use": "shops on two floors, floors above",
+   "front": "Cream painted front of two bays: two round-arched windows on the top floor, two square windows with heavy dark hoods below, a second floor of wide show windows under a small cornice, a dark top cornice; shop at street level with a red sign.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1855, altered 1904",
+   "builtSource": "city landmark record",
+   "open": [
+    "1980s sign: 'India Imports Inc.' (reading uncertain). A 2016 filing planned to raise the height from 54 ft to 65 ft."
+   ]
+  },
+  "46": {
+   "address": "8 West 28th Street",
+   "storeys": 4,
+   "use": "shop below, floors above",
+   "front": "Tan-yellow front: two upper floors of two small windows each between flat pilasters, a second floor filled by one wide many-paned show window under a molded cornice, a dark top cornice; shop with a white sign board.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1855, altered 1882",
+   "builtSource": "city landmark record",
+   "open": [
+    "1980s sign: 'Y & H Merchandise Co.' (first letters uncertain)."
+   ]
+  },
+  "47": {
+   "address": "10 West 28th Street",
+   "storeys": 5,
+   "use": "shop below, floors above",
+   "front": "Light grey painted brick front of three bays: three upper floors of windows with projecting lintels, a second floor of wide windows between slim posts, a dark bracketed cornice; a black fire escape zigzags down the middle and right; shop signs at street level.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1856, altered 1887",
+   "builtSource": "city landmark record",
+   "open": [
+    "1980s signs: 'Fifth Ave. Photo Shop', 'Maroun Fashion' (partly read)."
+   ]
+  },
+  "50#1": {
+   "address": "1166-1172 Broadway (14-18 West 28th Street), SE corner of W 28th St",
+   "storeys": 12,
+   "use": "offices and lofts, shops below",
+   "front": "Large Beaux-Arts corner building of limestone with a rounded corner bay rising the full height: a tall base over shop fronts, many floors of regular windows, curved balconies and band courses marking off the lower and upper storeys, and a heavy ornamented top with a projecting cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1902-1903",
+   "builtSource": "city landmark record",
+   "bins": [
+    "1080710"
+   ],
+   "name": "Johnston Building"
+  },
+  "50#2": {
+   "address": "12 West 28th Street",
+   "storeys": 5,
+   "use": "floors above a shop",
+   "front": "Light limestone front with flat pilasters and a dark cornice; only its edge is seen.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "mid-19th century, altered 1916-1917",
+   "builtSource": "city landmark record",
+   "bins": [
+    "1080711"
+   ],
+   "shows": "edge of the front, in the lot 47 photograph",
+   "open": [
+    "Seen only as a sliver at the right edge of the lot 47 photograph; bays, windows and base not visible. Storeys from the records.",
+    "Footprint record 1080711 is taken to be No. 12 from its position beside No. 10."
+   ]
+  },
+  "50#3": {
+   "address": "1164 Broadway",
+   "storeys": "5 (records)",
+   "use": "shops and floors above",
+   "front": "White painted front with rows of small square windows and a vertical sign; seen only at an angle past its neighbors, the lower part hidden.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "bins": [
+    "1080713"
+   ],
+   "shows": "upper part, at an angle, in the lot 30 photograph",
+   "open": [
+    "Seen only in the lot 30 and lot 28 photographs; the storey count cannot be taken from them.",
+    "A landmark record dates a brick building at 1164 Broadway to about 1985, the footprint record says 1903: whether the white front in the photograph is the 1974 building is not proven.",
+    "Footprint record 1080713 is taken to be this Broadway front from its position north of No. 1162."
+   ]
+  }
+ }
+}

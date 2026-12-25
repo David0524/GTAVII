@@ -1,0 +1,23 @@
+{
+ "intro": "Madison Square Park: 1 record, a small park building.",
+ "checkedBy": "a helper; the research lead read the entry",
+ "worst": [],
+ "seen": {
+  "1": {
+   "address": "2 Madison Avenue (Madison Square Park, Madison Avenue side)",
+   "storeys": "1 (records)",
+   "use": null,
+   "front": null,
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "bins": [
+    "1016740"
+   ],
+   "open": [
+    "The lot photograph (captioned Madison Avenue, lot 1) shows only park trees and parked cars; the small building (100 m2, 5 m) cannot be seen.",
+    "What it is used for is not known from the records read; altered 1980 by the tax record."
+   ]
+  }
+ }
+}

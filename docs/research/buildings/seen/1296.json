@@ -1,0 +1,139 @@
+{
+ "intro": "South side of E 42nd Street, Park to Third Avenue: 5 records, four landmarks. Masses agree with the records.",
+ "checkedBy": "the research lead",
+ "worst": [],
+ "seen": {
+  "1": {
+   "address": "125 Park Avenue, SE corner of E 42nd St",
+   "name": "Pershing Square Building",
+   "storeys": 24,
+   "use": "offices, shops",
+   "built": "1921-1923",
+   "builtSource": "landmark report LP-2556",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "front": "Textured brick of many brown and buff tones laid in patterns, with colored terracotta, made to look old: granite ground floor, tall arches over two storeys with terracotta frames, fifth storey with white brick, blue and white reliefs and standing figures; paired windows between wide striped piers; an arcade two storeys high near the top under a brick and terracotta cornice. Two towers with a light court toward 42nd Street above a common base.",
+   "changes": "Restored between 1985 and 2000. The elevated roadway passes in front of the Park Avenue side.",
+   "extraPhotos": [
+    {
+     "link": "https://s-media.nyc.gov/agencies/lpc/lp/2556.pdf",
+     "archive": "NYC Landmarks Preservation Commission, LP-2556",
+     "callNumber": "LP-2556",
+     "date": "2016",
+     "shows": "description and color photographs",
+     "rights": "City report; reference only"
+    }
+   ],
+   "open": [
+    "How dirty the brick was in 1974.",
+    "Street floor and signs of 1974."
+   ]
+  },
+  "14": {
+   "address": "122 East 42nd Street, SW corner of Lexington Avenue",
+   "name": "Chanin Building",
+   "storeys": 52,
+   "use": "offices, shops, bank",
+   "built": "1927-1929",
+   "builtSource": "landmark report LP-0993",
+   "confidence": "B",
+   "verdict": "mass ok, front not compared",
+   "front": "Buff brick, terracotta and limestone. Shops at the street, partly changed by 1978; above them a long bronze frieze of sea creatures, birds and fish; 2nd and 3rd storeys with triple windows framed in bronze between limestone piers; 4th storey covered all over with a deep pattern of stylized plants in terracotta. Setbacks up to the 30th storey, then a plain slab tower to the 52nd with buttresses at the corners; the last four storeys set back behind a crown of buttress ribs.",
+   "changes": "Canopies over the entrances altered before 1978.",
+   "extraPhotos": [
+    {
+     "link": "https://s-media.nyc.gov/agencies/lpc/lp/0993.pdf",
+     "archive": "NYC Landmarks Preservation Commission, LP-0993",
+     "callNumber": "LP-0993",
+     "date": "1978",
+     "shows": "description four years after 1974; the picture in it is an old one, of about 1930",
+     "rights": "City report; reference only"
+    }
+   ],
+   "open": [
+    "Shop fronts of 1974."
+   ]
+  },
+  "7501#1": {
+   "address": "110-120 East 42nd Street",
+   "name": "Bowery Savings Bank Building",
+   "storeys": 18,
+   "use": "bank, offices",
+   "built": "1921-1923",
+   "builtSource": "landmark report LP-1912",
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "bins": [
+    "1083181"
+   ],
+   "front": "Smooth buff sandstone, Romanesque: a huge round-arched entrance four storeys high in the base with pink granite columns, bronze between them, carved animals and figures; an arcade with pink granite columns at the fifth storey; tall plain shaft with windows in strips; tiled roof on top.",
+   "extraPhotos": [
+    {
+     "link": "https://s-media.nyc.gov/agencies/lpc/lp/1912.pdf",
+     "archive": "NYC Landmarks Preservation Commission, LP-1912",
+     "callNumber": "LP-1912",
+     "date": "1996",
+     "shows": "description and black and white photographs",
+     "rights": "City report; reference only"
+    }
+   ],
+   "open": [
+    "No picture of the 1970s or 1980s seen."
+   ]
+  },
+  "7501#2": {
+   "address": "East 42nd Street, east part of the Bowery Savings Bank",
+   "name": "Bowery Savings Bank, annex",
+   "storeys": "7 (game); not checked",
+   "use": "bank",
+   "built": "1931-1933",
+   "builtSource": "landmark report LP-1912; the city record gives 1921",
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "bins": [
+    "1036154"
+   ],
+   "front": "Same buff sandstone as the main building.",
+   "extraPhotos": [
+    {
+     "link": "https://s-media.nyc.gov/agencies/lpc/lp/1912.pdf",
+     "archive": "NYC Landmarks Preservation Commission, LP-1912",
+     "callNumber": "LP-1912",
+     "date": "1996",
+     "shows": "description",
+     "rights": "City report; reference only"
+    }
+   ],
+   "open": [
+    "Front not described separately here; read the report before building it."
+   ]
+  },
+  "7502": {
+   "address": "150 East 42nd Street, whole block Lexington to Third Avenue, E 41st to E 42nd St",
+   "name": "Socony-Mobil Building",
+   "storeys": 42,
+   "use": "offices, shops",
+   "built": "1954-1956",
+   "builtSource": "landmark report LP-2117",
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "front": "Four-storey base of dark blue opaque glass framed in stainless steel over the whole block, shop windows in brushed steel; low curved steel arch over each main entrance in the middle of the 42nd Street and Lexington fronts, on granite piers. Above it a tower with wings entirely of stainless steel panels stamped with a raised pyramid pattern, regular windows, no ornament: silver, changing with the light.",
+   "extraPhotos": [
+    {
+     "link": "https://s-media.nyc.gov/agencies/lpc/lp/2117.pdf",
+     "archive": "NYC Landmarks Preservation Commission, LP-2117",
+     "callNumber": "LP-2117",
+     "date": "2003",
+     "shows": "description and photographs",
+     "rights": "City report; reference only"
+    }
+   ],
+   "open": [
+    "How dull the steel was in 1974."
+   ]
+  }
+ }
+}

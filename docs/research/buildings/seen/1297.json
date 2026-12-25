@@ -1,0 +1,103 @@
+{
+ "intro": "Chrysler Building block, Lexington to Third Avenue, E 42nd to E 43rd St: 6 records. Low houses at 151 and 153 East 42nd are missing in the game, which has one 5-storey building there.",
+ "checkedBy": "the research lead, all 6 photographs",
+ "worst": [
+  29,
+  30
+ ],
+ "seen": {
+  "23": {
+   "address": "405 Lexington Avenue, E 42nd to E 43rd St",
+   "name": "Chrysler Building",
+   "storeys": 77,
+   "use": "offices, shops",
+   "built": "1928-1930",
+   "builtSource": "landmark report LP-0992",
+   "confidence": "B",
+   "verdict": "mass ok, front not compared",
+   "front": "Black polished granite ground floor, white marble to the 4th storey, all windows flush with the wall in steel frames. Entrances three storeys high on Lexington and 42nd Street framed in black granite with patterned steel and glass. White brick above with marble strips woven through it up to the 16th; then white brick piers with aluminum between the windows to the 24th, steel pineapples at its corners; gray and black zigzag bands to the 27th; at the 31st a frieze of gray brick cars with steel hub caps and big winged radiator caps at the corners. Shaft: three window strips in the middle of every side, corners striped with black brick. Steel eagle heads above the 59th, then the arched steel crown with triangular windows and the spire.",
+   "extraPhotos": [
+    {
+     "link": "https://s-media.nyc.gov/agencies/lpc/lp/0992.pdf",
+     "archive": "NYC Landmarks Preservation Commission, LP-0992",
+     "callNumber": "LP-0992",
+     "date": "1978",
+     "shows": "description four years after 1974",
+     "rights": "City report; reference only"
+    }
+   ],
+   "open": [
+    "Lighting of the crown at night in 1974: not known from these sources.",
+    "How dirty brick and steel were."
+   ]
+  },
+  "27": {
+   "address": "145-147 East 42nd Street",
+   "storeys": 2,
+   "use": "shops",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "front": "Low modern shop front: a black frame round one wide upper show window, black band with the shop name, shop below.",
+   "open": [
+    "The front is of a clothing chain of the 1980s; what it looked like in 1974 is not known."
+   ]
+  },
+  "29": {
+   "address": "151 East 42nd Street",
+   "storeys": 3,
+   "use": "shop",
+   "confidence": "C",
+   "verdict": "wrong front",
+   "noRecord": true,
+   "gameIds": [
+    5767
+   ],
+   "front": "Flat blank light front, 3 storeys high, with large dark letters over a dark shop.",
+   "why": "The game has one 5-storey building of 21 m (5767) over Nos. 151 to 157. Nos. 151 and 153 were two separate houses of 3 storeys and 45 ft (13.7 m), taken down in 1999.",
+   "heightM": 13.7,
+   "open": [
+    "The blank front may be newer than 1974.",
+    "Exact outline not clear: the records give two overlapping ones."
+   ]
+  },
+  "30": {
+   "address": "153 East 42nd Street",
+   "storeys": "3 (filing); 4 levels seen",
+   "use": "shops, offices",
+   "confidence": "C",
+   "verdict": "wrong front",
+   "noRecord": true,
+   "gameIds": [
+    5767
+   ],
+   "front": "Plain light front with one wide dark ribbon window on each of three upper floors, sign band and shop below.",
+   "why": "See No. 151: a separate low house inside the ground the game gives to one 5-storey building.",
+   "heightM": 13.7,
+   "open": [
+    "The ribbon-window front may be newer than 1974."
+   ]
+  },
+  "31": {
+   "address": "155-157 East 42nd Street",
+   "storeys": 5,
+   "use": "bank, offices",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "front": "Light terracotta or stone front, 5 bays of large three-part windows on four upper floors between flat piers, small round ornaments under the top windows, thin cornice; a dark bank sign band and tall openings at the street.",
+   "open": [
+    "The bank name is of the 1980s."
+   ]
+  },
+  "33": {
+   "address": "666 Third Avenue, E 42nd to E 43rd St",
+   "storeys": 32,
+   "use": "offices",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "front": "Light brick block of about 14 storeys along the streets with a regular grid of single windows, and a tall slab set back on top of it with the same grid.",
+   "open": [
+    "Whether today's front is the old one was not checked: do not use pictures of today without checking."
+   ]
+  }
+ }
+}

@@ -1,0 +1,216 @@
+[
+ {
+  "lot": "1-01296-0001",
+  "lotToday": null,
+  "bin": [
+   "1036151"
+  ],
+  "gameId": [
+   5068,
+   5066
+  ],
+  "address": "125 Park Avenue, SE corner of E 42nd St",
+  "name": "Pershing Square Building",
+  "built": "1921-1923",
+  "builtSource": "landmark report LP-2556",
+  "demolished": null,
+  "heightM": 95.3,
+  "storeys": 24,
+  "footprint": "as in the game",
+  "use": "offices, shops",
+  "front": "Textured brick of many brown and buff tones laid in patterns, with colored terracotta, made to look old: granite ground floor, tall arches over two storeys with terracotta frames, fifth storey with white brick, blue and white reliefs and standing figures; paired windows between wide striped piers; an arcade two storeys high near the top under a brick and terracotta cornice. Two towers with a light court toward 42nd Street above a common base.",
+  "sides": null,
+  "shops1974": [],
+  "changes": "Restored between 1985 and 2000. The elevated roadway passes in front of the Park Avenue side.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01296/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1296 lot 1",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2556.pdf",
+    "archive": "NYC Landmarks Preservation Commission, LP-2556",
+    "callNumber": "LP-2556",
+    "date": "2016",
+    "shows": "description and color photographs",
+    "rights": "City report; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "How dirty the brick was in 1974.",
+   "Street floor and signs of 1974."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01296-0014",
+  "lotToday": null,
+  "bin": [
+   "1036152"
+  ],
+  "gameId": [
+   4496
+  ],
+  "address": "122 East 42nd Street, SW corner of Lexington Avenue",
+  "name": "Chanin Building",
+  "built": "1927-1929",
+  "builtSource": "landmark report LP-0993",
+  "demolished": null,
+  "heightM": 188.4,
+  "storeys": 52,
+  "footprint": "as in the game",
+  "use": "offices, shops, bank",
+  "front": "Buff brick, terracotta and limestone. Shops at the street, partly changed by 1978; above them a long bronze frieze of sea creatures, birds and fish; 2nd and 3rd storeys with triple windows framed in bronze between limestone piers; 4th storey covered all over with a deep pattern of stylized plants in terracotta. Setbacks up to the 30th storey, then a plain slab tower to the 52nd with buttresses at the corners; the last four storeys set back behind a crown of buttress ribs.",
+  "sides": null,
+  "shops1974": [],
+  "changes": "Canopies over the entrances altered before 1978.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01296/0014.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1296 lot 14",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0993.pdf",
+    "archive": "NYC Landmarks Preservation Commission, LP-0993",
+    "callNumber": "LP-0993",
+    "date": "1978",
+    "shows": "description four years after 1974; the picture in it is an old one, of about 1930",
+    "rights": "City report; reference only"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "Shop fronts of 1974."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01296-7501",
+  "lotToday": null,
+  "bin": [
+   "1083181"
+  ],
+  "gameId": [
+   1676
+  ],
+  "address": "110-120 East 42nd Street",
+  "name": "Bowery Savings Bank Building",
+  "built": "1921-1923",
+  "builtSource": "landmark report LP-1912",
+  "demolished": null,
+  "heightM": 78.9,
+  "storeys": 18,
+  "footprint": "as in the game",
+  "use": "bank, offices",
+  "front": "Smooth buff sandstone, Romanesque: a huge round-arched entrance four storeys high in the base with pink granite columns, bronze between them, carved animals and figures; an arcade with pink granite columns at the fifth storey; tall plain shaft with windows in strips; tiled roof on top.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1912.pdf",
+    "archive": "NYC Landmarks Preservation Commission, LP-1912",
+    "callNumber": "LP-1912",
+    "date": "1996",
+    "shows": "description and black and white photographs",
+    "rights": "City report; reference only"
+   }
+  ],
+  "confidence": "D",
+  "openQuestions": [
+   "No picture of the 1970s or 1980s seen."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01296-7501",
+  "lotToday": null,
+  "bin": [
+   "1036154"
+  ],
+  "gameId": [
+   1104
+  ],
+  "address": "East 42nd Street, east part of the Bowery Savings Bank",
+  "name": "Bowery Savings Bank, annex",
+  "built": "1931-1933",
+  "builtSource": "landmark report LP-1912; the city record gives 1921",
+  "demolished": null,
+  "heightM": 29.9,
+  "storeys": "7 (game); not checked",
+  "footprint": "as in the game",
+  "use": "bank",
+  "front": "Same buff sandstone as the main building.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1912.pdf",
+    "archive": "NYC Landmarks Preservation Commission, LP-1912",
+    "callNumber": "LP-1912",
+    "date": "1996",
+    "shows": "description",
+    "rights": "City report; reference only"
+   }
+  ],
+  "confidence": "D",
+  "openQuestions": [
+   "Front not described separately here; read the report before building it."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01296-7502",
+  "lotToday": null,
+  "bin": [
+   "1036153"
+  ],
+  "gameId": [
+   5824,
+   5825
+  ],
+  "address": "150 East 42nd Street, whole block Lexington to Third Avenue, E 41st to E 42nd St",
+  "name": "Socony-Mobil Building",
+  "built": "1954-1956",
+  "builtSource": "landmark report LP-2117",
+  "demolished": null,
+  "heightM": 173.2,
+  "storeys": 42,
+  "footprint": "as in the game",
+  "use": "offices, shops",
+  "front": "Four-storey base of dark blue opaque glass framed in stainless steel over the whole block, shop windows in brushed steel; low curved steel arch over each main entrance in the middle of the 42nd Street and Lexington fronts, on granite piers. Above it a tower with wings entirely of stainless steel panels stamped with a raised pyramid pattern, regular windows, no ornament: silver, changing with the light.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2117.pdf",
+    "archive": "NYC Landmarks Preservation Commission, LP-2117",
+    "callNumber": "LP-2117",
+    "date": "2003",
+    "shows": "description and photographs",
+    "rights": "City report; reference only"
+   }
+  ],
+  "confidence": "D",
+  "openQuestions": [
+   "How dull the steel was in 1974."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ }
+]

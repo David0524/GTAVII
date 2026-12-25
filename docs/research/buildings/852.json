@@ -1,0 +1,33 @@
+[
+ {
+  "lot": "1-00852-0001",
+  "lotToday": null,
+  "bin": [
+   "1016740"
+  ],
+  "gameId": [
+   546
+  ],
+  "address": "2 Madison Avenue (Madison Square Park, Madison Avenue side)",
+  "name": null,
+  "built": 1906,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 5,
+  "storeys": "1 (records)",
+  "footprint": "as in the game",
+  "use": null,
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [],
+  "confidence": "D",
+  "openQuestions": [
+   "The lot photograph (captioned Madison Avenue, lot 1) shows only park trees and parked cars; the small building (100 m2, 5 m) cannot be seen.",
+   "What it is used for is not known from the records read; altered 1980 by the tax record."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ }
+]

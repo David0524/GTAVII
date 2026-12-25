@@ -810,7 +810,8 @@
   "confidence": "C",
   "openQuestions": [
    "The city's own outline for this lot (775 m2) covers the neighbors too; not used.",
-   "It also reached W 43rd St by the record: not seen."
+   "It also reached W 43rd St by the record: not seen.",
+   "City record BIN 1076171 is this building."
   ],
   "verdict": "wrong building",
   "why": "The game has an invented tenement. A low shop stood here."
@@ -1083,7 +1084,8 @@
   "confidence": "C",
   "openQuestions": [
    "Height: about 65 m, give or take 6, reckoned from the photograph (lot about 8 m wide, narrowing toward the top). Not a measurement.",
-   "Demolished between the 1980s and 1996; no filing found."
+   "Demolished between the 1980s and 1996; no filing found.",
+   "City record BIN 1022595 is this building."
   ],
   "verdict": "wrong building",
   "why": "The game has an invented low house. A slender tower of about 20 storeys stood here, seen from all of Bryant Park."
@@ -1466,6 +1468,75 @@
   ],
   "verdict": "wrong building",
   "why": "See 1111. Two low storeys here."
+ },
+ {
+  "lot": "1-00995-0034",
+  "lotToday": [
+   33
+  ],
+  "bin": [
+   "1080820"
+  ],
+  "gameId": [
+   1168
+  ],
+  "address": "West 43rd Street, just west of the corner of Avenue of the Americas (number not known)",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2007,
+  "heightM": null,
+  "storeys": null,
+  "footprint": [
+   {
+    "bin": "1080820",
+    "areaM2": 78,
+    "outline": [
+     [
+      -368.3,
+      -1618.9
+     ],
+     [
+      -368.4,
+      -1610.4
+     ],
+     [
+      -373.1,
+      -1610.5
+     ],
+     [
+      -373.2,
+      -1618.8
+     ],
+     [
+      -373.3,
+      -1626.4
+     ],
+     [
+      -368.3,
+      -1626.4
+     ],
+     [
+      -368.3,
+      -1618.9
+     ]
+    ]
+   }
+  ],
+  "use": null,
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [],
+  "confidence": "D",
+  "openQuestions": [
+   "No photograph in which it can be told apart; storeys and height are not in the records.",
+   "Whether it was a building of its own or a wing of 1113-1115 Avenue of the Americas is not known."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented six-storey tenement (22.2 m) over this ground. The records have only a small separate part of lot 34 here (78 m2, about 5 m on the street); its storeys and look are not known.",
+  "noMass": "Height not known."
  },
  {
   "lot": "1-00995-0035",

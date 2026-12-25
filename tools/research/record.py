@@ -34,9 +34,9 @@ def masses(block, recs, S):
     json.dump(led, open(M + '/ids.json', 'w'), indent=0)
     gone = [{'id': i, 'certain': r['confidence'] in 'AB', 'why': r.get('why') or 'Open lot in the 1980s photograph; 1974 itself not seen.'}
             for r in recs for i in sorted(set(r.get('removeIds', []) + (r['gameId'] if r['verdict'] == 'should not exist' else [])))]
-    json.dump({'note': f'Block {block}: what stood there in 1974 instead of the invented buildings. Metres above the sidewalk, rings in world x, z. "replaces" lists every game building on the same ground. "remove" lists game buildings to take away; "certain" false means the lot is known to be open only from a 1980s photograph, and 1974 is not proven.', 'source': f'docs/research/buildings/{block}.json', 'remove': gone, 'buildings': bl}, open(f'{M}/{block}.json', 'w'), indent=1, ensure_ascii=False)
+    json.dump({'note': f'Block {block}: what stood there in 1974 instead of the invented buildings. Metres above the sidewalk, rings in world x, z. "replaces" lists every game building on the same ground. "remove" lists game buildings to take away; "certain" false means the lot is known to be open only from a 1980s photograph, and 1974 is not proven.', 'source': f'docs/research/buildings/{part}.json', 'remove': gone, 'buildings': bl}, open(f'{M}/{part}.json', 'w'), indent=1, ensure_ascii=False)
 if sys.argv[1] == '--status': status(); sys.exit()
-block = int(sys.argv[1]); S = json.load(open(sys.argv[2]))
+part = sys.argv[1]; block = int(part.split('-')[0]); S = json.load(open(sys.argv[2]))
 D = json.loads(subprocess.run(['npx', 'tsx', 'tools/research/lot.ts', str(block), '--json'], cwd=ROOT, capture_output=True, text=True, check=True).stdout)
 lots = {l['lot']: l for l in D['lots']}; recs = []
 for lot, s in S['seen'].items():
@@ -59,7 +59,7 @@ for lot, s in S['seen'].items():
     recs.append(r); r['_g'] = standin
 recs.sort(key=lambda r: r['lot'])
 order = {v: k for k, v in enumerate(['missing', 'wrong building', 'should not exist', 'wrong front', 'mass ok, front not compared', 'ok'])}
-md = [f'# Block {block}', '', S.get('intro', ''), '', f"Photographs looked at by: {S.get('checkedBy', '?')}. Data: [{block}.json]({block}.json). World outlines (metres) are in the data for every wrong or missing building.", '', '## What must change, worst first', '']
+md = [f'# Block {part}', '', S.get('intro', ''), '', f"Photographs looked at by: {S.get('checkedBy', '?')}. Data: [{part}.json]({part}.json). World outlines (metres) are in the data for every wrong or missing building.", '', '## What must change, worst first', '']
 bad = sorted([r for r in recs if order[r['verdict']] < 4], key=lambda r: S.get('worst', []).index(int(r['lot'][-4:])) if int(r['lot'][-4:]) in S.get('worst', []) else 99)
 for k, r in enumerate(bad): md.append(f"{k + 1}. **{r['address']}** (lot {int(r['lot'][-4:])}, game {', '.join(map(str, r['gameId'])) or 'nothing'}): {r['verdict']}. {r['why'] or ''}")
 md += ['', '## All buildings', '', '| Lot | Address | Built | Storeys | Height | Game | Sure? | Verdict | Front |', '|---|---|---|---|---|---|---|---|---|']
@@ -67,7 +67,7 @@ for r in recs: md.append(f"| {int(r['lot'][-4:])} | {r['address']}{', ' + r['nam
 q = [(r['address'], o) for r in recs for o in r['openQuestions']]
 if q: md += ['', '## Open questions', ''] + [f'- {a}: {o}' for a, o in q]
 for r in recs: r.pop('_g')
-open(f'{OUT}/{block}.json', 'w').write(json.dumps(recs, indent=1, ensure_ascii=False) + '\n'); open(f'{OUT}/{block}.md', 'w').write('\n'.join(md) + '\n'); status()
+open(f'{OUT}/{part}.json', 'w').write(json.dumps(recs, indent=1, ensure_ascii=False) + '\n'); open(f'{OUT}/{part}.md', 'w').write('\n'.join(md) + '\n'); status()
 seen = {int(k.split('#')[0]) for k in S['seen']}; left = sorted({b['lot'] for b in D['buildings'] if b['stood1974'] != 'no'} - seen)
 masses(block, recs, S)
 allp = [q for b in D['buildings'] for q in b['outline']]; cx, cz = [(min(v) + max(v)) / 2 for v in zip(*allp)]  # block middle: a corner's compass point must fit its place
