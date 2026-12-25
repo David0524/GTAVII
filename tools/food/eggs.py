@@ -72,7 +72,7 @@ top = ndimage.gaussian_filter(fill_gaps(top, ins & (th > .004)), (.6, .6, 0)); d
 lm = top.mean(2, keepdims=True); top = L(top, C(186, 112, 44) * (lm / .66) ** 1.5, .78 * deep); top = np.clip(top + (lm - ndimage.gaussian_filter(lm, (7, 7, 0))) * .9, .03, 1)
 k = Image.new('L', (TN, TN)); d = ImageDraw.Draw(k)
 for _ in range(95): x, y = rng.uniform(0, TN, 2); a = rng.uniform(0, 3.2); r_ = rng.uniform(3.2, 5.2); d.line([(x, y), (x + r_ * 2.2 * math.cos(a), y + r_ * 2.2 * math.sin(a))], fill=int(rng.uniform(150, 235)), width=3)
-top = L(top, C(66, 42, 26), ndimage.gaussian_filter(np.array(k) / 255., .7) * smooth(.004, .008, td)); bt = smooth(.38, .54, noise(TN, 5, 77, 3)) * smooth(.004, .010, td); top = L(top, top * np.array([.96, .80, .48]), bt * .6)   # butter soaked in
+top = L(top, C(66, 42, 26), ndimage.gaussian_filter(np.array(k) / 255., .7) * smooth(.004, .008, td)); bt = smooth(.26, .42, noise(TN, 5, 77, 3)) * smooth(.004, .010, td); top = L(top, top * np.array([.96, .80, .48]), bt * .6)   # butter soaked in
 strip = int(TN * .085); xs = np.linspace(0, 1, TN); cs = noise(TN, 24, 50, 5)[:strip]; crs = L(np.ones((strip, TN, 3)) * C(168, 104, 52), C(112, 62, 28), cs) * (.9 + .25 * noise(TN, 90, 51, 2)[:strip, :, None]); sv = (np.arange(strip) + .5)[:, None] / strip; cut = L(np.ones((strip, TN, 3)) * C(236, 212, 164), C(212, 178, 124), smooth(.35, .75, noise(TN, 40, 52, 3)[:strip])); cut *= (1 - .34 * smooth(.70, .82, noise(TN, 90, 53, 2)[:strip]) - .20 * smooth(.70, .80, noise(TN, 34, 54, 2)[:strip]))[..., None]; tst = np.maximum(smooth(.84, .97, sv + .16 * (cs - .5)), smooth(.14, .03, sv + .16 * (cs - .5))); cut = L(cut, C(170, 104, 46), tst * .85)          # open crumb, toasted only just under its two faces
 pic = np.zeros((TN, TN, 3)); m0 = int(TN * .19); pic[m0:] = ndimage.zoom(top, ((TN - m0) / TN, 1, 1), order=1); pic[:strip] = crs; pic[strip + 8:2 * strip + 8] = cut; pic[2 * strip + 8:m0] = crs[:1].mean(); save_png(f'{out}/rye.png', pic)
 def slab(m, sgn, thick=.0115):
@@ -110,16 +110,16 @@ POSE = [((-.046, .050, .0135), (.26, .05, 3.0)), ((.012, .056, .0215), (.30, -.1
 scn = bpy.context.scene; bpy.ops.rigidbody.world_add(); KS = 25.; scn.gravity = (0, 0, -9.81 * 8)   # tumbled 25 times larger: the solver can't hold centimetres
 chunks = []; hull = []
 def chunk(i):
-    kind = rng.random(); w = rng.uniform([.0096, .0080, .0062], [.0132, .0104, .0084]) if kind < .30 else rng.uniform([.0070, .0058, .0046], [.0100, .0080, .0066]) if kind < .62 else rng.uniform([.0040, .0034, .0028], [.0066, .0052, .0044])          # big dice, middling ones, and what broke off in the pan
-    base = np.array([[a, b, c] for a in (-1, 1) for b in (-1, 1) for c in (-1, 1)], float) * w * (1 + rng.normal(0, .15, (8, 3))); lost = rng.permutation(8)[:rng.integers(0, 3)]; base[lost] *= rng.uniform(.45, .8, (len(lost), 1))
+    kind = rng.random(); w = rng.uniform([.0125, .0100, .0046], [.0165, .0130, .0064]) if kind < .50 else rng.uniform([.0095, .0080, .0042], [.0122, .0098, .0056]) if kind < .84 else rng.uniform([.0045, .0038, .0030], [.0070, .0056, .0042])          # big dice, middling ones, and what broke off in the pan
+    base = np.array([[a, b, c] for a in (-1, 1) for b in (-1, 1) for c in (-1, 1)], float) * w * (1 + rng.normal(0, .12, (8, 3))); lost = rng.permutation(8)[:rng.integers(0, 3)]; base[lost] *= rng.uniform(.45, .8, (len(lost), 1))
     if rng.random() < .35: base[4:, 2] *= rng.uniform(.45, .8)          # cut from the potato's round side
     if rng.random() < .3: base = np.r_[base, [[0, 0, w[2] * 1.25]]]
     base = base * KS; bm = bmesh.new(); [bm.verts.new(p) for p in base]; r = bmesh.ops.convex_hull(bm, input=bm.verts); bmesh.ops.delete(bm, geom=list({q for q in r['geom_interior'] + r['geom_unused'] if isinstance(q, bmesh.types.BMVert)}), context='VERTS'); me = bpy.data.meshes.new('c'); bm.to_mesh(me); bm.free(); o = bpy.data.objects.new('c', me); scn.collection.objects.link(o)
-    a = rng.uniform(0, 6.28); q = rng.uniform(0, .020); o.location = tuple(KS * v for v in (.057 + q * math.cos(a), -.010 + 1.3 * q * math.sin(a), .035 + i * .016)); o.rotation_euler = rng.uniform(0, 6.28, 3); return o
+    a = rng.uniform(0, 6.28); q = rng.uniform(0, .020); o.location = tuple(KS * v for v in (.057 + q * math.cos(a), -.010 + 1.3 * q * math.sin(a), .035 + i * .021)); o.rotation_euler = rng.uniform(0, 6.28, 3); return o
 pl0 = plate(RESTAURANT, 48, .1232); set_co(pl0, co(pl0) * KS); bpy.context.view_layer.objects.active = pl0; bpy.ops.rigidbody.object_add(type='PASSIVE'); pl0.rigid_body.collision_shape = 'MESH'; pl0.rigid_body.friction = .9; pl0.rigid_body.use_margin = True; pl0.rigid_body.collision_margin = .004
 egg_block = new_mesh('eb', [[EX + x, EY + y, z] for x, y in ((-.05, -.05), (.054, -.05), (.054, .05), (-.05, .05)) for z in (0, .02)], [(0, 2, 3, 1), (2, 4, 5, 3), (4, 6, 7, 5), (6, 0, 1, 7), (1, 3, 5, 7)]); set_co(egg_block, co(egg_block) * KS); bpy.context.view_layer.objects.active = egg_block; bpy.ops.rigidbody.object_add(type='PASSIVE'); egg_block.rigid_body.collision_shape = 'CONVEX_HULL'
 tube = [[(.058 + .034 * k * math.cos(t), -.010 + .049 * k * math.sin(t), z) for t in np.arange(24) * math.pi / 12] for k, z in ((1, .006), (1.05, .75))]; wall = new_mesh('w', tube[0] + tube[1], [(k, (k + 1) % 24, 24 + (k + 1) % 24, 24 + k) for k in range(24)]); set_co(wall, co(wall) * KS); bpy.context.view_layer.objects.active = wall; bpy.ops.rigidbody.object_add(type='PASSIVE'); wall.rigid_body.collision_shape = 'MESH'; wall.rigid_body.friction = .1; wall.rigid_body.kinematic = True; wall.keyframe_insert('location', frame=110); wall.location.z = .9 * KS; wall.keyframe_insert('location', frame=135)
-chunks = [chunk(i) for i in range(42)]
+chunks = [chunk(i) for i in range(27)]
 for o in chunks: bpy.context.view_layer.objects.active = o; bpy.ops.rigidbody.object_add(type='ACTIVE'); o.rigid_body.mass = 1.; o.rigid_body.friction = .95; o.rigid_body.linear_damping = .3; o.rigid_body.angular_damping = .6; o.rigid_body.use_margin = True; o.rigid_body.collision_margin = .004
 scn.rigidbody_world.substeps_per_frame = 20; scn.rigidbody_world.solver_iterations = 30; scn.rigidbody_world.point_cache.frame_end = 175
 for f in range(1, 176): scn.frame_set(f)
@@ -151,14 +151,21 @@ P = co(hi); K = full_normals(hi, 1)[1]
 # fried color per point of the picture: brown where edges stand out and where a face lay on the grill, pale inside
 im = bpy.data.images.new('spuds', 1024, 1024, float_buffer=True); mt = bpy.data.materials.new('p'); mt.use_nodes = True; nt = mt.node_tree; ti = nt.nodes.new('ShaderNodeTexImage'); ti.image = im; nt.nodes.active = ti; ge = nt.nodes.new('ShaderNodeNewGeometry'); em = nt.nodes.new('ShaderNodeEmission'); nt.links.new(em.outputs[0], nt.nodes['Material Output'].inputs[0]); hi.data.materials.append(mt)
 scn.render.engine = 'CYCLES'; scn.cycles.samples = 1; scn.render.bake.margin = 6; ch = []
-for sock in ('Position', 'Pointiness'):
-    if sock == 'Position': vm = nt.nodes.new('ShaderNodeVectorMath'); vm.operation = 'MULTIPLY_ADD'; vm.inputs[1].default_value = (4, 4, 4); vm.inputs[2].default_value = (.5, .5, .5); nt.links.new(ge.outputs[sock], vm.inputs[0]); nt.links.new(vm.outputs[0], em.inputs[0])
+for sock in ('Position', 'Normal', 'Pointiness'):
+    if sock != 'Pointiness': vm = nt.nodes.new('ShaderNodeVectorMath'); vm.operation = 'MULTIPLY_ADD'; vm.inputs[1].default_value = (4, 4, 4) if sock == 'Position' else (.5, .5, .5); vm.inputs[2].default_value = (.5, .5, .5); nt.links.new(ge.outputs[sock], vm.inputs[0]); nt.links.new(vm.outputs[0], em.inputs[0])
     else: nt.links.new(ge.outputs[sock], em.inputs[0])
     bpy.ops.object.bake(type='EMIT'); ch.append(np.array(im.pixels[:], np.float32).reshape(1024, 1024, 4)[:, :, :3].copy())
-pos, pt = (ch[0] - .5) / 4, ch[1][..., 0]
+pos, pt, nm = (ch[0] - .5) / 4, ch[2][..., 0], ch[1] * 2 - 1
 def n3d(p, scale, seed): r = np.random.default_rng(seed).random((48, 48, 48)); q = (p / scale) % 48; return map_coordinates(r, [q[..., i] for i in range(3)], order=1, mode='grid-wrap')
-f1, f2, f3 = n3d(pos, .0042, 1), n3d(pos, .0011, 2), n3d(pos, .00042, 3); piece = n3d(pos, .021, 4); fry = np.clip(smooth(.49, .56, pt) * .75 + smooth(.36, .74, f1 * .5 + piece * .5) * .95 + (f2 - .5) * .45, 0, 1); used = abs(pos).sum(2) < .6
-pc = L(np.ones((1024, 1024, 3)) * C(236, 196, 104), C(214, 146, 52), smooth(.05, .5, fry)); pc = L(pc, C(150, 82, 26), smooth(.42, .82, fry)); pc = L(pc, C(72, 36, 14), smooth(.74, .95, fry + (f3 - .5) * .22) * .92); pc *= (1.05 - .22 * f3 * f2 - .10 * f2)[..., None]; pc = L(pc, C(196, 92, 30), smooth(.55, .8, n3d(pos, .013, 21)) * .60 * (1 - .5 * fry)); pc *= (.86 + .30 * n3d(pos, .017, 27))[..., None]; pap = (f3 > .82) & (n3d(pos, .008, 22) > .38); pc = L(pc, C(176, 44, 12), pap * .9); pc = L(pc, C(40, 30, 22), ((n3d(pos, .0005, 9) > .975) * .8)); save_png(f'{out}/homefries.png', pc)
+f1, f2, f3 = n3d(pos, .0042, 1), n3d(pos, .0011, 2), n3d(pos, .00042, 3); piece = n3d(pos, .021, 4)
+# two or three sides of every piece lay on the griddle: those are hard and brown, the rest pale
+from scipy.spatial import cKDTree
+lay = np.zeros(pos.shape[:2]); who = cKDTree(np.array([box[r][0] for r in sorted(box)])).query(pos.reshape(-1, 3))[1].reshape(pos.shape[:2]); rl = np.random.default_rng(88)
+for r in range(len(box)):
+    own = who == r; pts = pos[own]; ax_ = np.linalg.svd((pts - pts.mean(0))[:: max(1, len(pts) // 800)], full_matrices=False)[2] if own.sum() > 50 else np.eye(3)
+    for d_ in [ax_[2] * rl.choice([-1, 1])] + [ax_[1] * rl.choice([-1, 1])] * (rl.random() < .8) + [ax_[2] * rl.choice([-1, 1])] * (rl.random() < .4): lay[own] = np.maximum(lay[own], smooth(.62, .86, nm[own] @ d_))
+fry = np.clip(lay * (.46 + .55 * f1) + smooth(.49, .56, pt) * .75 + smooth(.50, .85, f1 * .5 + piece * .5) * .45 + (f2 - .5) * .45, 0, 1); used = abs(pos).sum(2) < .6
+pc = L(np.ones((1024, 1024, 3)) * C(236, 196, 104), C(214, 146, 52), smooth(.05, .5, fry)); pc = L(pc, C(150, 82, 26), smooth(.42, .82, fry)); pc = L(pc, C(98, 50, 18), smooth(.80, 1.05, fry + (f3 - .5) * .22) * .75); pc *= (1.05 - .22 * f3 * f2 - .10 * f2)[..., None]; pc = L(pc, C(196, 92, 30), smooth(.55, .8, n3d(pos, .013, 21)) * .60 * (1 - .5 * fry)); pc *= (.86 + .30 * n3d(pos, .017, 27))[..., None]; pap = (f3 > .82) & (n3d(pos, .008, 22) > .38); pc = L(pc, C(176, 44, 12), pap * .9); pc = L(pc, C(40, 30, 22), ((n3d(pos, .0005, 9) > .975) * .8)); save_png(f'{out}/homefries.png', pc)
 fryv = lambda o: sample(fry[..., None], uvs(o))
 
 # ---------------------------------------------------------------- onion: limp browned slivers through the potatoes
@@ -189,7 +196,7 @@ def onions(n, seg, tree_, seed=8):
     return o
 save_png(f'{out}/onion.png', L(np.ones((256, 256, 3)) * C(206, 156, 84), C(112, 56, 20), np.clip(smooth(.30, .08, np.minimum(np.linspace(0, 1, 256), np.linspace(1, 0, 256)))[:, None] * .8 + smooth(.5, .8, noise(256, 5, 61)) * .5, 0, 1)))
 def butter(q):
-    v = np.zeros(len(q.data.vertices)); u = uvs(q); on = u[:, 1] > .2; b = np.zeros(len(u)); b[on] = map_coordinates(bt, [np.clip((u[on, 1] - .19) / .81 * TN, 0, TN - 1), np.clip(u[on, 0] * TN, 0, TN - 1)], order=1); v[loops(q)] = b; return .14 + .74 * v
+    v = np.zeros(len(q.data.vertices)); u = uvs(q); on = u[:, 1] > .2; b = np.zeros(len(u)); b[on] = map_coordinates(bt, [np.clip((u[on, 1] - .19) / .81 * TN, 0, TN - 1), np.clip(u[on, 0] * TN, 0, TN - 1)], order=1); v[loops(q)] = b; return .12 + .84 * v
 # ---------------------------------------------------------------- the plate, in three stages: served, half eaten, left
 hi_lab = ndimage_label(hi.data, len(hi.data.vertices)); hi_c = np.array([co(hi)[hi_lab == k].mean(0) for k in range(hi_lab.max() + 1)])
 def some_spuds(keep_):

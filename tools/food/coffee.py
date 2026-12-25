@@ -45,7 +45,8 @@ N = 1024; g = (np.arange(N) + .5) / N; U, V_ = np.meshgrid(g, g); n1, n2, n3 = n
 line = lambda a, b: smooth(a - .0012, a + .0012, V_) * (1 - smooth(b - .0012, b + .0012, V_)); m = np.maximum(line(.066, .082), line(.092, .0955)) * (V_ < .3) * (.9 + .1 * n2); pic = pic * (1 - m[..., None]) + C(38, 82, 58) * m[..., None]
 drip = smooth(.40, .455, V_) * smooth(.475, .458, V_) * .30 * smooth(.35, .6, n1) + np.exp(-((V_ - .452) / .003) ** 2) * .35 * (n2 > .4); pic = L(pic, C(150, 104, 62), np.clip(drip, 0, .8))
 q = np.hypot(U - .25, V_ - .75) / .24; cof = L(np.ones((N, N, 3)) * C(36, 18, 9), C(74, 40, 18), smooth(.90, 1.0, q)); film = smooth(.5, .75, noise(N, 22, 7)) * smooth(.2, .9, q) * .12; cof = L(cof, C(120, 84, 52), film); rng = np.random.default_rng(4)
-for _ in range(46):
+fm = smooth(.885, .945, q + .03 * (noise(N, 26, 13) - .5)); cof = L(cof, C(150, 104, 64), fm * .85)          # a thin brown foam where it meets the cup
+for _ in range(110):
     a = rng.normal(2.2, .5) if rng.random() < .7 else rng.uniform(0, 6.28); r = rng.uniform(.90, .975); s = rng.uniform(.0025, .0075); d = np.hypot(U - .25 - .24 * r * math.cos(a), V_ - .75 - .24 * r * math.sin(a)); cof = L(cof, C(158, 112, 70), np.exp(-((d - s) / .0011) ** 2) * .8)
 pic = np.where(((U < .5) & (V_ > .5))[..., None], cof, pic); st = (U > .5) & (V_ > .5) & (V_ < .6); pic = np.where(st[..., None], np.ones(3) * .52 * (1 + .1 * n3)[..., None], pic)
 sq = np.hypot(U - .75, V_ - .8) / .185; sp = np.ones((N, N, 3)) * [.87, .86, .825]; ln = (abs(sq - .90) < .022) | (abs(sq - .955) < .006); sp = np.where(ln[..., None], C(38, 82, 58), sp); slop = smooth(.60, .66, noise(N, 9, 12)) * smooth(.62, .50, sq); sp = L(sp, C(120, 72, 34), slop * .8); pic = np.where(((U > .5) & (V_ > .6))[..., None], sp, pic)

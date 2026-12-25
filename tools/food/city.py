@@ -32,7 +32,7 @@ pp = L(flat_(150, 92, 54), C(96, 52, 28), smooth(.35, .7, ns(9, 34))); pp = L(pp
 pp = np.where((U > .5)[..., None], pi_, pp); pp = np.where(((U < .5) & (V_ > .5))[..., None], cb, pp); pp = np.where(((U > .5) & (V_ > .5))[..., None], pa, pp)
 A = np.zeros((1024, 1024, 3)); A[:512, :512] = bi; A[:512, 512:] = cr; A[512:, :512] = fr; A[512:, 512:] = ch; save_png(f'{out}/city_a.png', A); B = np.zeros((1024, 1024, 3)); B[:512, :512] = be; B[:512, 512:] = sal; B[512:, :512] = gr; B[512:, 512:] = pp; save_png(f'{out}/city_b.png', B)
 # egg cream: the drink seen through a fluted glass, thick clear foot, seltzer foam; the straw's stripe beside it
-z = V_; eg = L(flat_(112, 66, 38), C(146, 92, 56), smooth(.15, .8, z)); eg = L(eg, C(206, 168, 130), smooth(.66, .74, z + .02 * (ns(20, 41) - .5))); eg = L(eg, C(250, 244, 232), smooth(.74, .79, z + .02 * (ns(20, 42) - .5))); eg = dots(eg, 500, C(226, 206, 180), 1, 3, 43, where=smooth(.45, .75, z) * .6); eg = L(eg, L(flat_(196, 200, 198), C(110, 100, 90), smooth(.3, .8, abs(np.sin(U * 50)))), smooth(.115, .10, z)); eg *= (1 - .16 * smooth(.6, 1, abs(np.sin(U * math.pi * 12))) * smooth(.80, .77, z))[..., None]; eg = dots(eg, 700, C(236, 226, 208), 1, 4, 44, where=(z > .8) * 1.); stw = (V_ < .06); eg = np.where((stw & (U < .3))[..., None], np.where(((U * 40 + V_ * 60) % 1 < .4)[..., None], C(196, 40, 36), C(248, 246, 240)), eg); save_png(f'{out}/city_glass.png', eg)
+z = V_; eg = L(flat_(158, 108, 72), C(186, 138, 100), smooth(.15, .8, z)); eg = L(eg, C(224, 192, 158), smooth(.66, .74, z + .02 * (ns(20, 41) - .5))); eg = L(eg, C(250, 244, 232), smooth(.74, .79, z + .02 * (ns(20, 42) - .5))); eg = dots(eg, 500, C(226, 206, 180), 1, 3, 43, where=smooth(.45, .75, z) * .6); foot_ = L(L(flat_(204, 206, 200), C(168, 160, 148), smooth(.7, 1., abs(np.sin(U * math.pi * 12))) * .5), C(248, 250, 248), np.exp(-((z - .135) / .010) ** 2) * .8 + np.exp(-((z - .095) / .006) ** 2) * .5); foot_ = L(foot_, C(96, 70, 54), np.exp(-((z - .172) / .012) ** 2) * .75); eg = L(eg, foot_, smooth(.190, .176, z)); eg *= (1 - .16 * smooth(.6, 1, abs(np.sin(U * math.pi * 12))) * smooth(.17, .20, z) * smooth(.80, .77, z))[..., None]; eg = dots(eg, 700, C(236, 226, 208), 1, 4, 44, where=(z > .8) * 1.); stw = (V_ < .06); eg = np.where((stw & (U < .3))[..., None], np.where(((U * 40 + V_ * 60) % 1 < .4)[..., None], C(196, 40, 36), C(248, 246, 240)), eg); save_png(f'{out}/city_glass.png', eg)
 # ---- shapes
 def grid(P, uv, name):
     P = np.asarray(P, float); a, b = P.shape[:2]; F = [(i * b + j, (i + 1) * b + j, (i + 1) * b + j + 1, i * b + j + 1) for i in range(a - 1) for j in range(b - 1)]; return new_mesh(name, P.reshape(-1, 3), F, np.asarray(uv, float).reshape(-1, 2))
@@ -84,6 +84,10 @@ def egg_cream(k):
     o = grid(P, T, 'glass'); weld(o, 1e-5); r = [(outward(o), TG, .97, .15)]; an = an[:-1]; R_ = .0385; rg = pk(k, 5, 2, 1); V, UU = [(0, 0, .1555)], [(.5, .91)]
     for i in range(1, rg + 1): q = i / rg; V += [(R_ * q * math.cos(a), R_ * q * math.sin(a), .1445 + .0110 * (1 - q ** 2.6) + .0012 * math.sin(a * 5 + q * 7) * (1 - q)) for a in an]; UU += [(.5 + .40 * q * math.cos(a), .91 + .07 * q * math.sin(a)) for a in an]
     F = [(0, 1 + j, 1 + (j + 1) % sg) for j in range(sg)] + [(1 + (i - 1) * sg + j, 1 + i * sg + j, 1 + i * sg + (j + 1) % sg, 1 + (i - 1) * sg + (j + 1) % sg) for i in range(1, rg) for j in range(sg)]; r.append((upward(new_mesh('foam', V, F, UU)), TG, .35, .8)); b = pk(k, 8, 5, 3); a_ = np.linspace(0, 2 * math.pi, b + 1); P = [np.stack([x + .0030 * np.cos(a_), .008 + .0030 * np.sin(a_), np.full(b + 1, z)], -1) for x, z in ((.012, .148), (.030, .205))]; r.append((outward(grid(P, [np.stack([np.linspace(.02, .28, b + 1), np.full(b + 1, v)], -1) for v in (.01, .05)], 'straw'), (.021, .008, .176)), TG, .4, .2)); return r, None
+def wedge(l, r, k):
+    n = pk(k, 8, 4, 3); an = np.linspace(-1.15, 1.15, pk(k, 6, 3, 2) + 1); P, T = [], []
+    for t in np.linspace(-1, 1, n + 1): s = max(.05, 1 - t * t) ** .5; ring = [(t * l / 2, r * s * math.sin(a), r * s * math.cos(a) - r * .45 * (1 - s)) for a in an]; P.append([(t * l / 2, 0, -r * .35 * s)] + ring + [(t * l / 2, 0, -r * .35 * s)]); T.append([TOM(.5, .5)] + [TOM(.1 + .3 * (a + 1.2), .5 + .4 * t) for a in an] + [TOM(.5, .5)])
+    return outward(grid(P, T, 'tomato'))
 def chunks(n, uv, r0, r1, xs, zf, seed, k, w=.022, sq=(1.15, .85, .8)):
     q = np.random.default_rng(seed); o = []
     for i in range(n): x = -xs + 2 * xs * (i + .5) / n + q.normal(0, .003); y = q.uniform(-w, w); o.append(spun(ball(q.uniform(r0, r1), pk(k, 6, 3, 2), pk(k, 8, 5, 4), uv, seed + i, sq, .10), (x, y, zf(x, y) + q.uniform(-.002, .004)), q.uniform(0, 6), q.uniform(-.5, .5)))
@@ -91,7 +95,7 @@ def chunks(n, uv, r0, r1, xs, zf, seed, k, w=.022, sq=(1.15, .85, .8)):
 def souvlaki(k):
     r = [(paper(.25, .19, k, 61), TB, .25, .3)]; t = trough(.175, .036, .0055, pk(k, 16, 6, 3), pk(k, 18, 8, 4), .95, PITA, PITA, 62, .2, .92); on_floor(t, .003); r.append((t, TB, .18, .25)); c = .036; bot = lambda x, y: .046 - .25 * abs(y)
     r += [(o, TB, .62, .12) for o in chunks(pk(k, 15, 8, 4), PORK, .0095, .0145, .074, bot, 63, k, .016)]; q = np.random.default_rng(64)
-    r += [(spun(ball(.0125, pk(k, 5, 3), pk(k, 8, 4), TOM, 70 + i, (1.2, .5, .55), .05), (x, y, .056), q.uniform(-.6, .6), .3), TB, .92, .4) for i, (x, y) in enumerate(((-.055, .012), (-.012, -.014), (.030, .013), (.062, -.008))[:pk(k, 4, 2, 0)])]
+    r += [(spun(wedge(.026, .0095, k), (x, y, .056), q.uniform(-.6, .6), .3), TB, .92, .4) for i, (x, y) in enumerate(((-.055, .012), (-.012, -.014), (.030, .013), (.062, -.008))[:pk(k, 4, 2, 0)])]
     def sliver(x, y, rot, ln, seed):
         t = np.linspace(-1, 1, 9); w = .0017 * np.sqrt(np.clip(1.02 - t ** 2, 0, 1)); bow = ln * .16 * (1 - t ** 2); z = .0555 + .0035 * (1 - t ** 2) - .25 * abs(y + ln / 2 * t * math.sin(rot)) - .004 * t ** 4; o = grid([[(a * ln / 2, b + s_ * c, zz + (.0008 if s_ == 0 else 0)) for s_ in (-1, 0, 1)] for a, b, c, zz in zip(t, bow, w, z)], [[ONION(a * .5 + .5, .5 + .5 * s_) for s_ in (-1, 0, 1)] for a in t], 'onion'); return thick(upward(spun(o, (x, y, 0), rot)), .0009)
     r += [(sliver(-.066 + .0165 * i, q.uniform(-.010, .010), q.uniform(-.7, .7) + (math.pi if i % 2 else 0), q.uniform(.026, .040), i), TB, .85, .6) for i in range(pk(k, 9, 0))]
@@ -100,22 +104,33 @@ def turned(r, a): [spun(o[0], (0, 0, 0), a) for o in r]; return r
 def hero_meatball(k):
     r = [(paper(.31, .19, k, 101), TB, .25, .3)]; t = trough(.245, .044, .014, pk(k, 18, 7, 3), pk(k, 20, 9, 4), .92, CRUST, CRUMB, 102, .3, .80); on_floor(t, .003); r += split_roll(t); r += [(spun(ball(.0225, pk(k, 9, 5, 3), pk(k, 14, 7, 5), SAUCE, 110 + i, (1, 1, .92), .05), (x, .002 * (-1) ** i, .0455), i), TB, .88, .15) for i, x in enumerate((-.078, -.027, .025, .077))]
     sau = grid(*(lambda a, b: (np.stack([a * .108, b * .027 * np.sqrt(np.clip(1.02 - a ** 6, .02, 1)), .044 + .003 * np.sin(a * 14 + b * 3) - .004 * b * b], -1), SAUCE(a * .5 + .5, b * .5 + .5)))(*np.meshgrid(np.linspace(-1, 1, pk(k, 18, 8, 3)), np.linspace(-1, 1, pk(k, 8, 4, 2)), indexing='ij')), 'sauce'); r.append((upward(sau), TB, .93, .15))
-    if k < 2: r += [(spun(m_, (x, y, z)), TB, .72, .5) for m_, (x, y, z) in ((melt(.030, .031, k, 121), (-.052, .0, .0665)), (melt(.034, .030, k, 122), (.028, .0, .0668)))]
+    if k < 2: r += [(spun(run_(.056, k, 121), (-.003, 0, 0)), TB, .78, .5)]
     return turned(r, .35), 'counter'
 def melt(rx, ry, k, seed):
     return upward(sheet(rx, ry, pk(k, 10, 5), pk(k, 24, 10), seed))
+def run_(hl, k, seed):
+    """melted cheese along the whole roll: over the meatballs, across the lip, in tongues down the crust"""
+    q = np.random.default_rng(seed); ph = q.uniform(0, 6.28, 6); a, b = pk(k, 34, 14), pk(k, 18, 8); P, T = [], []
+    for x in np.linspace(-1, 1, a + 1):
+        e = np.clip(1 - abs(x) ** 3.2, 0, 1) ** .6; ball_ = sum(math.exp(-((x * hl - .003 - c) / .017) ** 2) for c in (-.078, -.027, .025, .077)); row, tr = [], []
+        for s_ in np.linspace(-1, 1, b + 1):
+            tong = .009 + .027 * sum(h_ * math.exp(-((x - c_) / w_) ** 2) for c_, w_, h_ in (((-.42, .17, 1.), (.30, .20, .75)) if s_ > 0 else ((-.55, .15, .55), (.02, .20, .95), (.58, .13, .6)))); d = abs(s_) * (.034 + tong * e) * (.12 + .88 * e); y = min(d, .036) + max(0, d - .036) * .16; z = .0625 + .0075 * ball_ * math.exp(-(d / .022) ** 2) - .0025 * smooth(.012, .034, d) - max(0, d - .037) * .97; row.append((x * hl, math.copysign(y + (.0022 if d > .034 else 0), s_), z + .0008 * math.sin(x * 14 + s_ * 3))); tr.append(MELT(x * .5 + .5, s_ * .5 + .5))
+        P.append(row); T.append(tr)
+    return thick(upward(grid(P, T, 'cheese')), .0018) if k == 0 else upward(grid(P, T, 'cheese'))
 def sheet(rx, ry, a, b, seed):
     q = np.random.default_rng(seed); ph = q.uniform(0, 6.28, 3); an = np.linspace(0, 2 * math.pi, b + 1); P, T = [], []
     for s in np.linspace(0, 1, a + 1): w = 1 + (.12 * np.sin(an * 3 + ph[0]) + .08 * np.sin(an * 5 + ph[1])) * s; P.append(np.stack([rx * s * w * np.cos(an), ry * s * w * np.sin(an), .0030 - .0200 * s ** 2.6 * (1 + .25 * np.sin(an * 4 + ph[2]))], -1)); T.append(MELT(.5 + .5 * s * np.cos(an), .5 + .5 * s * np.sin(an)))
     o = grid(P, T, 'cheese'); weld(o, 1e-5); return o
+SOAK = L(flat_(238, 214, 170), C(196, 92, 44), smooth(.16, .34, np.minimum(V_, 1 - V_) + .16 * (ns(9, 49) - .5))); SOAK = L(SOAK, C(150, 44, 18), smooth(.30, .46, np.minimum(V_, 1 - V_) + .20 * (ns(12, 50) - .5)) * .85); save_png(f'{out}/city_soak.png', L(SOAK, C(224, 150, 90), smooth(.70, .85, ns(40, 51)) * .3))
 def split_roll(o):
     """outside is crust (first picture), inside crumb (second): two pieces of one roll"""
     u = uvs(o); li = loops(o); me = o.data; b = len(co(o)); crumb = np.zeros(len(me.polygons), bool); crumb[:] = [u[list(p.loop_indices), 1].mean() > .70 and u[list(p.loop_indices), 0].mean() < .78 and u[list(p.loop_indices), 1].min() > .5 for p in me.polygons]; r = []
-    for want, tile, w in ((False, TA, .18), (True, TB, .10)):
+    for want, tile, w in ((False, TA, .18), (True, (.5, .5, .25), .45)):
         V = co(o); F, UV, P = [], [], []
         for p, c in zip(me.polygons, crumb):
             if c != want: continue
             q = list(p.vertices); base = len(P); P += V[q].tolist(); UV += u[list(p.loop_indices)].tolist(); F.append(tuple(range(base, base + len(q))))
+        if want: UV = [((u_ - .5) * 4, (v_ - .75) * 4) for u_, v_ in UV]
         if F: n_ = new_mesh('roll', P, F, UV); weld(n_, 1e-6); r.append((n_, tile, w, .15))
     return r
 def half_roll(L_, w, h, m, n, seed, top):

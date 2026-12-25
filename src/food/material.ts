@@ -4,7 +4,7 @@
  * One picture and one small light table per draw; 6 values pass from vertex to fragment.
  */
 import * as THREE from 'three/webgpu';
-import { attribute, cameraPosition, clamp, cross, dFdx, dFdy, dot, float, int, ivec2, max, mix, normalize, positionLocal, positionWorld, pow, reflect, smoothstep, texture, textureLoad, varying, vec2, vec3, vec4, normalLocal, modelWorldMatrix, uniform } from 'three/tsl';
+import { attribute, cameraPosition, clamp, cross, dFdx, dFdy, dot, float, fract, int, ivec2, max, mix, normalize, positionLocal, positionWorld, pow, reflect, smoothstep, texture, textureLoad, varying, vec2, vec3, vec4, normalLocal, modelWorldMatrix, uniform } from 'three/tsl';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type N = any;
 
@@ -47,7 +47,9 @@ export function foodMaterial(sheet: THREE.Texture, table: THREE.DataTexture, o: 
   const FE: N = F0.add(max(vec3(float(1).sub(rough)), F0).sub(F0).mul(pow(float(1).sub(NV), float(5)))), room: N = mix(down.mul(0.7), up.mul(1.25), smoothstep(-0.2, 0.75, R.y)).add(key.mul(smoothstep(mix(float(0.2), float(0.8), wet), float(1), dot(R, L)).mul(0.6).mul(open)));
   // bare steel shows the room itself: bright ceiling, a dark line where the walls meet the counter, the lamp as a hard spot
   const plain: N = mix(down.mul(0.45), up.mul(1.75), smoothstep(0.02, 0.42, R.y)).mul(float(1).sub(smoothstep(0.16, 0.02, R.y.sub(0.52).abs()).mul(0.38))).add(key.mul(smoothstep(0.955, 0.995, dot(R, L)).mul(5)).mul(open));
-  const mirror = mix(room, plain, steel).mul(FE).mul(clamp(ao.mul(ao).add(ao).mul(0.5), 0, 1)).mul(wet.mul(0.8).add(0.35));
+  // the ceiling's lamps, found by following the mirrored ray up 2.6 m: a spot that moves with you on coffee, glaze, yolk and steel
+  const up_ = positionWorld.xz.add(R.xz.mul(float(2.6).div(max(R.y, 0.1)))), cell: N = fract(up_.div(2.3).add(vec2(0.31, 0.12))).sub(0.5).mul(2.3), globe: N = o.low ? float(0) : smoothstep(0.17, 0.10, cell.length()).mul(smoothstep(0.34, 0.55, R.y)).mul(smoothstep(0.16, 0.05, max(dFdx(up_).length(), dFdy(up_).length()))).mul(max(steel, smoothstep(0.80, 0.93, wet))).mul(a.x).mul(mix(float(8), float(2.2), steel));
+  const mirror = mix(room, plain, steel).add(key.mul(globe)).mul(FE).mul(clamp(ao.mul(ao).add(ao).mul(0.5), 0, 1)).mul(wet.mul(0.8).add(0.35));
   mat.colorNode = alb.mul(soft.add(key.mul(lit))).mul(steel.mul(-0.92).add(1)).add(through).add(spec).add(mirror);
   void positionLocal; void normalLocal; void vec2;
   return mat;
