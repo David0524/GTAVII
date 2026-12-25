@@ -1,0 +1,564 @@
+{
+ "note": "Times Square, July 1974: outlines and heights the map lacks or has wrong. top: metres above the sidewalk; rings in world x, z. North of z = -1874 the modelled city ends.",
+ "buildings": [
+  {
+   "new": true,
+   "building": 920113,
+   "replaces": [
+    3496,
+    3497
+   ],
+   "name": "Astor Theatre (closed)",
+   "top": 22,
+   "ring": [
+    [
+     -659.9,
+     -1833.7
+    ],
+    [
+     -633.2,
+     -1833.7
+    ],
+    [
+     -633.2,
+     -1803.4
+    ],
+    [
+     -659.9,
+     -1803.4
+    ]
+   ],
+   "source": "docs/research/buildings/masses/1017.json (west branch): W 45th: the 19 house numbers 201 to 237 spread evenly over the known 128.8 m between Broadway and the Music Box",
+   "certainty": "outline assumed, height assumed"
+  },
+  {
+   "new": true,
+   "building": 920114,
+   "replaces": [
+    3496,
+    3497
+   ],
+   "name": "Victoria Theatre (built as the Gaiety; later called Embassy 5)",
+   "top": 22,
+   "ring": [
+    [
+     -675,
+     -1862.9
+    ],
+    [
+     -633.2,
+     -1862.9
+    ],
+    [
+     -633.2,
+     -1833.7
+    ],
+    [
+     -675,
+     -1833.7
+    ]
+   ],
+   "source": "docs/research/buildings/masses/1017.json (west branch): W 46th: placed by order between Broadway and the 46th Street Theatre; widths assumed",
+   "certainty": "outline assumed, height assumed"
+  },
+  {
+   "new": true,
+   "building": 920115,
+   "replaces": [
+    3495
+   ],
+   "name": "Bijou Theatre",
+   "top": 14,
+   "ring": [
+    [
+     -687.1,
+     -1833.7
+    ],
+    [
+     -659.9,
+     -1833.7
+    ],
+    [
+     -659.9,
+     -1803.4
+    ],
+    [
+     -687.1,
+     -1803.4
+    ]
+   ],
+   "source": "docs/research/buildings/masses/1017.json (west branch): W 45th: the 19 house numbers 201 to 237 spread evenly over the known 128.8 m between Broadway and the Music Box",
+   "certainty": "outline assumed, height assumed"
+  },
+  {
+   "new": true,
+   "building": 920116,
+   "replaces": [
+    3495
+   ],
+   "name": "Morosco Theatre",
+   "top": 14,
+   "ring": [
+    [
+     -721.1,
+     -1833.7
+    ],
+    [
+     -687.1,
+     -1833.7
+    ],
+    [
+     -687.1,
+     -1803.4
+    ],
+    [
+     -721.1,
+     -1803.4
+    ]
+   ],
+   "source": "docs/research/buildings/masses/1017.json (west branch): W 45th: the 19 house numbers 201 to 237 spread evenly over the known 128.8 m between Broadway and the Music Box",
+   "certainty": "outline assumed, height assumed"
+  },
+  {
+   "new": true,
+   "building": 920117,
+   "replaces": [
+    3495
+   ],
+   "name": "Helen Hayes Theatre (old)",
+   "top": 18,
+   "ring": [
+    [
+     -705,
+     -1862.9
+    ],
+    [
+     -675,
+     -1862.9
+    ],
+    [
+     -675,
+     -1833.7
+    ],
+    [
+     -705,
+     -1833.7
+    ]
+   ],
+   "source": "docs/research/buildings/masses/1017.json (west branch): W 46th: placed by order between Broadway and the 46th Street Theatre; widths assumed",
+   "certainty": "outline assumed, height assumed"
+  },
+  {
+   "new": true,
+   "building": 920118,
+   "replaces": [
+    3495
+   ],
+   "name": "about 214-224 West 46th Street",
+   "top": 17,
+   "ring": [
+    [
+     -739.3,
+     -1862.9
+    ],
+    [
+     -705,
+     -1862.9
+    ],
+    [
+     -705,
+     -1833.7
+    ],
+    [
+     -739.3,
+     -1833.7
+    ]
+   ],
+   "source": "docs/research/buildings/masses/1017.json (west branch): W 46th: placed by order between Broadway and the 46th Street Theatre; widths assumed",
+   "certainty": "outline assumed, height assumed"
+  },
+  {
+   "new": true,
+   "building": 920119,
+   "replaces": [
+    3494
+   ],
+   "name": "Hotel Piccadilly",
+   "top": 82,
+   "ring": [
+    [
+     -761.9,
+     -1833.7
+    ],
+    [
+     -721.1,
+     -1833.7
+    ],
+    [
+     -721.1,
+     -1803.4
+    ],
+    [
+     -761.9,
+     -1803.4
+    ]
+   ],
+   "source": "docs/research/buildings/masses/1017.json (west branch): W 45th: the 19 house numbers 201 to 237 spread evenly over the known 128.8 m between Broadway and the Music Box",
+   "certainty": "outline assumed, height assumed"
+  },
+  {
+   "building": 920201,
+   "new": true,
+   "replaces": [
+    2831,
+    2832
+   ],
+   "name": "Loew's State building, lower part with the columns",
+   "top": 32,
+   "ring": [
+    [
+     -594.7,
+     -1857.8
+    ],
+    [
+     -557,
+     -1857.8
+    ],
+    [
+     -557,
+     -1803
+    ],
+    [
+     -594.7,
+     -1803
+    ]
+   ],
+   "source": "docs/research/buildings/timessq.json: state",
+   "certainty": "building sourced (A), height and outline by eye from the photographs"
+  },
+  {
+   "building": 920202,
+   "new": true,
+   "replaces": [],
+   "name": "Loew's State building, office shaft",
+   "top": 64,
+   "ring": [
+    [
+     -594.0,
+     -1857.0
+    ],
+    [
+     -574,
+     -1857.0
+    ],
+    [
+     -574,
+     -1804
+    ],
+    [
+     -594.0,
+     -1804
+    ]
+   ],
+   "source": "docs/research/buildings/timessq.json: state",
+   "certainty": "building sourced (A), height and outline by eye from the photographs"
+  },
+  {
+   "building": 920203,
+   "new": true,
+   "replaces": [],
+   "name": "1552 Broadway, shoe store",
+   "top": 15.5,
+   "ring": [
+    [
+     -593.5,
+     -1890.5
+    ],
+    [
+     -563,
+     -1890.5
+    ],
+    [
+     -563,
+     -1882.5
+    ],
+    [
+     -593.5,
+     -1882.5
+    ]
+   ],
+   "source": "docs/research/buildings/timessq.json: i_miller",
+   "certainty": "building sourced (A), height and outline by eye from the photographs"
+  },
+  {
+   "building": 920204,
+   "new": true,
+   "replaces": [],
+   "name": "1560 Broadway",
+   "top": 62,
+   "ring": [
+    [
+     -593.5,
+     -1911
+    ],
+    [
+     -563,
+     -1911
+    ],
+    [
+     -563,
+     -1890.5
+    ],
+    [
+     -593.5,
+     -1890.5
+    ]
+   ],
+   "source": "docs/research/buildings/timessq.json: b1560",
+   "certainty": "building sourced (A), height and outline by eye from the photographs"
+  },
+  {
+   "building": 920205,
+   "new": true,
+   "replaces": [],
+   "name": "Palace Theatre, office wing",
+   "top": 45,
+   "ring": [
+    [
+     -593.5,
+     -1930
+    ],
+    [
+     -572,
+     -1930
+    ],
+    [
+     -572,
+     -1911
+    ],
+    [
+     -593.5,
+     -1911
+    ]
+   ],
+   "source": "docs/research/buildings/timessq.json: palace",
+   "certainty": "storeys sourced (B), height and outline by eye"
+  },
+  {
+   "building": 920206,
+   "new": true,
+   "replaces": [],
+   "name": "Seventh Avenue and W 47th, corner",
+   "top": 28,
+   "ring": [
+    [
+     -593.5,
+     -1945.5
+    ],
+    [
+     -568,
+     -1945.5
+    ],
+    [
+     -568,
+     -1930
+    ],
+    [
+     -593.5,
+     -1930
+    ]
+   ],
+   "source": "docs/research/buildings/timessq.json: ronson_corner",
+   "certainty": "building sourced (A), height and outline by eye from the photographs"
+  },
+  {
+   "building": 920207,
+   "new": true,
+   "replaces": [],
+   "name": "North end, low wedge with the showroom",
+   "top": 9,
+   "ring": [
+    [
+     -644,
+     -1962.5
+    ],
+    [
+     -619.5,
+     -1962.5
+    ],
+    [
+     -619.5,
+     -2022
+    ],
+    [
+     -660,
+     -2022
+    ]
+   ],
+   "source": "docs/research/buildings/timessq.json: north_end",
+   "certainty": "building sourced (A), height and outline by eye from the photographs"
+  },
+  {
+   "building": 920208,
+   "new": true,
+   "replaces": [],
+   "name": "1600 Broadway",
+   "top": 44,
+   "ring": [
+    [
+     -664,
+     -2039
+    ],
+    [
+     -623,
+     -2039
+    ],
+    [
+     -623,
+     -2101
+    ],
+    [
+     -680,
+     -2101
+    ]
+   ],
+   "source": "docs/research/buildings/timessq.json: b1600",
+   "certainty": "building sourced (A), height and outline by eye from the photographs"
+  },
+  {
+   "building": 920209,
+   "new": true,
+   "replaces": [],
+   "name": "Broadway, NW corner of W 46th",
+   "top": 15,
+   "ring": [
+    [
+     -649,
+     -1882.5
+    ],
+    [
+     -653,
+     -1898
+    ],
+    [
+     -685,
+     -1898
+    ],
+    [
+     -685,
+     -1882.5
+    ]
+   ],
+   "source": "docs/research/buildings/timessq.json: v. l70",
+   "certainty": "row sourced from photographs, houses by eye"
+  },
+  {
+   "building": 920210,
+   "new": true,
+   "replaces": [],
+   "name": "Broadway, W 46th to 47th, west side, second",
+   "top": 19,
+   "ring": [
+    [
+     -653,
+     -1898
+    ],
+    [
+     -657.5,
+     -1914
+    ],
+    [
+     -685,
+     -1914
+    ],
+    [
+     -685,
+     -1898
+    ]
+   ],
+   "source": "docs/research/buildings/timessq.json: l70",
+   "certainty": "as above"
+  },
+  {
+   "building": 920211,
+   "new": true,
+   "replaces": [],
+   "name": "Broadway, W 46th to 47th, west side, third",
+   "top": 13,
+   "ring": [
+    [
+     -657.5,
+     -1914
+    ],
+    [
+     -662,
+     -1930
+    ],
+    [
+     -685,
+     -1930
+    ],
+    [
+     -685,
+     -1914
+    ]
+   ],
+   "source": "docs/research/buildings/timessq.json: l70",
+   "certainty": "as above"
+  },
+  {
+   "building": 920212,
+   "new": true,
+   "replaces": [],
+   "name": "Broadway, SW corner of W 47th",
+   "top": 17,
+   "ring": [
+    [
+     -662,
+     -1930
+    ],
+    [
+     -666,
+     -1945.5
+    ],
+    [
+     -690,
+     -1945.5
+    ],
+    [
+     -690,
+     -1930
+    ]
+   ],
+   "source": "docs/research/buildings/timessq.json: l70",
+   "certainty": "as above"
+  },
+  {
+   "building": 920213,
+   "new": true,
+   "replaces": [],
+   "name": "Dark slab of 48 storeys, W 50th to 51st",
+   "top": 204,
+   "ring": [
+    [
+     -800,
+     -2262
+    ],
+    [
+     -738,
+     -2262
+    ],
+    [
+     -738,
+     -2198
+    ],
+    [
+     -800,
+     -2198
+    ]
+   ],
+   "source": "docs/research/buildings/timessq.json: b1633",
+   "certainty": "seen in the photographs; name, place and height from memory"
+  }
+ ]
+}
