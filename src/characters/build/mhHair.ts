@@ -6,11 +6,12 @@
  * (hair/material.ts GroomLighting).
  * Oversight (boards 99-101): our procedural cards read as cut paper and see-through straw; these are layered cards.
  */
+import { own, ownTexture, type Look } from '../render/perObject';
 import { fastTangentsSteps } from '../render/tangents';
 import { packVertexBuffers } from '../render/meshes';
 import { SLICE_MS, runToEnd, tag } from '../slice';
 import * as THREE from 'three/webgpu';
-import { mx_noise_float, texture, uv, float, vec3, uniform, mix, dot, smoothstep, pow, max, normalize, cross, normalView, positionViewDirection, attribute, abs, sqrt, bitangentView } from 'three/tsl';
+import { mx_noise_float, uv, float, vec3, uniform, mix, dot, smoothstep, pow, max, normalize, cross, normalView, positionViewDirection, attribute, abs, sqrt, bitangentView } from 'three/tsl';
 import { GroomMaterial } from '../hair/material';
 /** ?oldmh: the authored hair's board-132 material (fixed light, flat colour, hard silhouette) */
 const OLD_MH = typeof location !== 'undefined' && location.search.includes('oldmh');
@@ -23,21 +24,24 @@ const lin = (h: string) => [1, 3, 5].map((i) => { const c = parseInt(h.slice(i, 
 /** each colour master's mean linear luminance over its opaque texels (alpha > 0.5), measured from public/characters/rbh */
 const TEX_MEAN: Record<string, number> = { afro01: 0.0039, bob01: 0.0204, bob02: 0.3532, braid01: 0.0112, long01: 0.0251, ponytail01: 0.0635, short01: 0.0132, short02: 0.0536, short03: 0.0493, short04: 0.0193 };
 const mats = new Map<string, THREE.MeshPhysicalNodeMaterial>();
-function material(g: GarmentAsset, colour: string, grey: number): THREE.MeshPhysicalNodeMaterial {
-  const key = `${g.meta.id}:${colour}:${grey.toFixed(2)}`;
+const lookOf = (colour: string, grey: number): Look => {
+  const base = lin(colour), gr = lin('#b4b0aa'), c = base.map((x, i) => x + (gr[i] - x) * grey);
+  return { hair: new THREE.Vector3(...(c as [number, number, number])), lo: grey > 0.5 ? 0.6 : OLD_MH ? 0.3 : 0.55, hi: grey > 0.5 ? 1.5 : 2.0 };
+};
+/** one for every authored hair: colour, grey and picture come from the mesh (userData.look, userData.maps) */
+function material(g: GarmentAsset): THREE.MeshPhysicalNodeMaterial {
+  const key = 'all';
   let m = mats.get(key);
   if (m) return m;
   const pm = (OLD_MH ? new THREE.MeshPhysicalNodeMaterial({ side: THREE.DoubleSide }) : new GroomMaterial({ side: THREE.DoubleSide })) as GroomMaterial;
-  const t = texture(g.maps.c, uv());
+  const t = ownTexture('c', g.maps.c);
   // the texture is brown hair: keep its luminance pattern (strands, clump shading) relative to its mean, take the colour
-  // from the sheet; grey hair: the base mixed toward a warm grey by the grey fraction
-  const base = lin(colour), gr = lin('#b4b0aa'), c = base.map((x, i) => x + (gr[i] - x) * grey) as [number, number, number];
+  // from the sheet; grey hair: the base mixed toward a warm grey by the grey fraction (lookOf)
   // (relative to that texture's own mean: the masters range from 0.004 (afro01) to 0.35 (bob02) in linear luminance, so the
   // fixed 0.12 made most hairs much darker than their sheet colour (a blonde read brown) and bob02 washed out)
-  const mean = OLD_MH ? 0.12 : TEX_MEAN[g.meta.id] ?? 0.12;
   // this hair's numbers go in as uniforms: written into the source, every style x colour x grey was a program of its own, and
   // near peds linked them (and their shadow's) in play (PERF 9.4 gate: 5 links)
-  const uC = uniform(new THREE.Vector3(...c)), uMean = uniform(mean), uLo = uniform(grey > 0.5 ? 0.6 : OLD_MH ? 0.3 : 0.55), uHi = uniform(grey > 0.5 ? 1.5 : 2.0);
+  const uC = own('hair', new THREE.Vector3(0.1, 0.07, 0.05)), uMean = own('mean', 0.12), uLo = own('lo', 0.3), uHi = own('hi', 2);
   const lum = dot(t.rgb, vec3(0.2126, 0.7152, 0.0722)), rel = lum.div(uMean).clamp(uLo, uHi);
   // strand breakup: fine luminance noise along the strands (the texture alone read as a moulded shell at 1200 px) and
   // darker roots toward the scalp (v near the card root)
@@ -74,9 +78,9 @@ function material(g: GarmentAsset, colour: string, grey: number): THREE.MeshPhys
     // the strands are lit by the lamps themselves, through the grown hair's light (hair/material.ts), and lie in shadow with the
     // head. (Before: a white highlight added as glow (emissive), scaled by the brightest light's raw intensity and blind to shadow:
     // hair turned white in patches in rain and under street lamps once those lights were raised.)
-    const id = mx_noise_float(vec3(uv().x.mul(520), uv().y.mul(6), 11)).mul(0.5).add(0.5) as any, coil = g.meta.id === 'afro01' ? 1 : 0.1;
-    pm.strandNode = normalize((bitangentView as any).add((normalView as any).cross(bitangentView as any).mul(id.sub(0.5).mul(0.3 + coil))));
-    pm.coilNode = uniform(coil); pm.shineNode = uniform(0.2); pm.widthNode = uniform(coil > 0.5 ? 0.42 : 0.19); pm.shiftNode = id.sub(0.5).mul(0.16);
+    const id = mx_noise_float(vec3(uv().x.mul(520), uv().y.mul(6), 11)).mul(0.5).add(0.5) as any, coil = own('coil', 0.1);
+    pm.strandNode = normalize((bitangentView as any).add((normalView as any).cross(bitangentView as any).mul(id.sub(0.5).mul(coil.add(0.3)))));
+    pm.coilNode = coil; pm.shineNode = uniform(0.2); pm.widthNode = own('width', 0.19); pm.shiftNode = id.sub(0.5).mul(0.16);
     pm.depthNode2 = mix(float(0.55), float(1), dep); pm.fibreNode = rel.mul(0.12).add(0.3).add(id.sub(0.5).mul(0.35)).clamp(0.05, 0.8);
   }
   void cross; void abs; void mix; void uniform;
@@ -119,7 +123,7 @@ export function* mhHairMeshSteps(g: GarmentAsset, fit: FitResult, positions: Flo
   tag('hair mesh: tangents');
   yield* fastTangentsSteps(geo);
   geo.computeBoundingSphere();
-  const m = new THREE.SkinnedMesh(geo, material(g, colour, grey) as THREE.MeshPhysicalNodeMaterial);
+  const m = new THREE.SkinnedMesh(geo, material(g) as THREE.MeshPhysicalNodeMaterial); m.userData.look = { ...lookOf(colour, grey), mean: OLD_MH ? 0.12 : TEX_MEAN[g.meta.id] ?? 0.12, coil: g.meta.id === 'afro01' ? 1 : 0.1, width: g.meta.id === 'afro01' ? 0.42 : 0.19 }; m.userData.maps = g.maps;
   m.bind(skeleton, bindMatrix);
   m.name = 'hair';
   m.frustumCulled = false; m.castShadow = true;

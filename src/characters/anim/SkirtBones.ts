@@ -13,7 +13,7 @@
 import * as THREE from 'three/webgpu';
 import { JOINT_INDEX as JI } from '../rig';
 import { SKIRT_BONES, SKIRT_SAMPLES, skirtCoord, type FitResult } from '../build/garmentFit';
-import { lapWeight, thighShare, clearLeg, restNeeds, OLD_SKIRT, OLD_HEM, SKIRT_GAP, SKIRT_FLARE } from '../build/skirtRig';
+import { lapWeight, thighShare, clearLeg, restNeeds, hungNeeds, OLD_SKIRT, OLD_HEM, SKIRT_GAP, SKIRT_FLARE } from '../build/skirtRig';
 
 export { SKIRT_BONES };
 const ENV = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env;
@@ -50,6 +50,8 @@ export class SkirtBones {
   /** a long skirt's cloth below the knee: one more bone per direction, hung from the upper one */
   private low: { d: number; len: number; bones: THREE.Bone[]; /** the cloth's radius at the joint; its angle from there to the hem */ rk: Float32Array; f0: Float32Array; need: Float32Array; ang: Float32Array; vel: Float32Array; floor: Float32Array } | null = null;
   private frameQ = new THREE.Quaternion();
+  /** a jacket over trousers: how far each point already stands past the cloth's reckoned room at rest (m); only what a stride adds swings it */
+  private over: Float32Array | null = null; private short = Infinity;
   private pts: Float32Array; private ptsJ: Uint8Array; private joints: number[]; private jm: THREE.Matrix4[];
   /** 0: the skirt's frame is the heading (the cloth hangs under gravity), 1: the pelvis */
   follow = 0;
@@ -63,7 +65,7 @@ export class SkirtBones {
   maxOut = Number(ENV?.SKIRT_MAXOUT ?? 0.55);
 
   /** skin: garmentFit's skirt data; lift: the shoe-sole lift the meshes are built with */
-  constructor(body: THREE.Bone[], base: THREE.Skeleton, pivotOffset: [number, number, number], private skin: NonNullable<FitResult['skin']>, lift: number, /** a skirt in the body's own mesh (build/skirtRig.ts): the joint slots its bones take */ slots?: number[], /** skirtRig: the depth of a long skirt's second joint */ low?: number) {
+  constructor(body: THREE.Bone[], base: THREE.Skeleton, pivotOffset: [number, number, number], private skin: NonNullable<FitResult['skin']>, lift: number, /** a skirt in the body's own mesh (build/skirtRig.ts): the joint slots its bones take */ slots?: number[], /** skirtRig: the depth of a long skirt's second joint */ low?: number, /** a draped kit (garmentFit.ts hung): cleared and seated as skirtRig's skirts are, on bones of its own */ hung = false) {
     const pelvis = body[JI.pelvis], S = SKIRT_SAMPLES, H = skin.heights, py = skin.pivot[1];
     for (let k = 0; k < skin.bones; k++) {
       const b = new THREE.Bone(); b.name = `skirt_${k}`;
@@ -90,6 +92,15 @@ export class SkirtBones {
        this.capOut = Math.min(this.maxOut, Math.atan2(SKIRT_FLARE, Math.max(0.2, skin.pivot[1] - Math.min(...skin.heights))));
       this.lap.sideL = Math.sign(this.joint(body, 'thigh_l', new THREE.Vector3()).x) || 1;
     } else this.skeleton = new THREE.Skeleton([...body, ...this.bones], [...base.boneInverses, ...inv]);
+    if (hung || skin.hang) {
+      // (it was hung on a standing body, bound to the rest pose's parted legs: what those would ask is no measure of its room)
+      // so both are taken from how the thighs stood when it was hung (skin.hang): the points' needs, and the lap's thighs
+      const turn = (s: 'l' | 'r') => { const hip = new THREE.Vector3().setFromMatrixPosition(new THREE.Matrix4().copy(base.boneInverses[JI[`thigh_${s}`]]).invert()); return new THREE.Matrix4().makeTranslation(hip.x, hip.y, hip.z).multiply(new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().fromArray(skin.hang?.[s] ?? [0, 0, 0, 1]))).multiply(new THREE.Matrix4().makeTranslation(-hip.x, -hip.y, -hip.z)); };
+      const tl = turn('l'), tr = turn('r'), J = new Float32Array(base.boneInverses.length * 3), p = new THREE.Vector3(); for (const s of ['thigh_l', 'thigh_r']) p.setFromMatrixPosition(new THREE.Matrix4().copy(base.boneInverses[JI[s]]).invert()).toArray(J, JI[s] * 3);
+      const need = hungNeeds(skin, J, lift);
+      this.lap = { l: new THREE.Matrix4().multiplyMatrices(base.boneInverses[JI.thigh_l], tl.clone().invert()), r: new THREE.Matrix4().multiplyMatrices(base.boneInverses[JI.thigh_r], tr.clone().invert()), rest: this.bones[0].matrixWorld.clone(), sideL: 1, need };
+      this.maxOut = 0.75; this.maxStep = 0.35; this.lap.sideL = Math.sign(this.joint(body, 'thigh_l', new THREE.Vector3()).x) || 1;
+    }
     this.kneeRest = (['l', 'r'] as const).map((s) => this.joint(body, `calf_${s}`, new THREE.Vector3())) as [THREE.Vector3, THREE.Vector3];
     this.len = Math.max(0.2, -(this.kneeRest[0].y + this.kneeRest[1].y) / 2);
     // each skirt bone is one rigid segment hip to hem: an angle that clears a striding knee swung a floor-length hem out
@@ -97,9 +108,17 @@ export class SkirtBones {
     // travel at most HEM_FLARE out for collision and HEM_SWING for inertia; knee-length skirts keep about their old limits
     let hmin = Infinity; for (const h of skin.heights) hmin = Math.min(hmin, h);
     this.hem = Math.max(this.len, skin.pivot[1] - hmin);
-    if (!slots) this.capOut = OLD_SKIRT_CAP ? this.maxOut : Math.min(this.maxOut, Math.atan2(HEM_FLARE, this.hem));
+    if (hung && !slots) this.capOut = Math.min(this.maxOut, Math.atan2(SKIRT_FLARE, Math.max(0.2, skin.pivot[1] - hmin))); else if (!slots) this.capOut = OLD_SKIRT_CAP ? this.maxOut : Math.min(this.maxOut, Math.atan2(HEM_FLARE, this.hem));
+    if (skin.jacket) this.capOut = Math.min(this.capOut, 0.17); // (3 cm at the hem: the trousers under it are not drawn, so it need not clear them)
     this.capSwing = OLD_SKIRT_CAP ? 0.35 : Math.min(0.35, Math.atan2(HEM_SWING, this.hem));
     this.pts = Float32Array.from(skin.pts); for (let i = 1; i < this.pts.length; i += 3) this.pts[i] += lift;
+    if (skin.jacket) {
+      this.over = new Float32Array(skin.ptsJ.length); const H = skin.heights; this.short = skin.pivot[1] - Math.min(...H) + 0.02; const S = SKIRT_SAMPLES, B = skin.bones;
+      for (let i = 0; i < this.over.length; i++) {
+        const x = skin.pts[i * 3] - skin.pivot[0], z = skin.pts[i * 3 + 2] - skin.pivot[2], hs = Math.max(0, Math.min(S - 1, ((skin.pts[i * 3 + 1] - H[0]) / ((H[S - 1] - H[0]) || -1)) * (S - 1))), h0 = Math.floor(hs), h1 = Math.min(S - 1, h0 + 1), hf = hs - h0, a = ((Math.atan2(x, z) / (2 * Math.PI) + 1) % 1) * B, k = Math.round(a) % B, cr = skin.radius[h0 * B + k] * (1 - hf) + skin.radius[h1 * B + k] * hf;
+        this.over[i] = Math.max(0, Math.sqrt(x * x + z * z) + this.gap - cr);
+      }
+    }
     this.ptsJ = skin.ptsJ; this.joints = [...new Set(skin.ptsJ)]; this.jm = body.map(() => new THREE.Matrix4());
   }
 
@@ -156,7 +175,7 @@ export class SkirtBones {
     for (const j of this.joints) this.jm[j].multiplyMatrices(body[j].matrixWorld, this.skeleton.boneInverses[j]);
     for (let i = 0; i < this.ptsJ.length; i++) {
       const p = _v.fromArray(this.pts, i * 3).applyMatrix4(this.jm[this.ptsJ[i]]).sub(piv).applyQuaternion(finv);
-      const depth = -p.y; if (depth < 0.03) continue;
+      const depth = -p.y; if (depth < 0.03 || (this.over && depth > this.short)) continue; // (a jacket is not pushed by what is under its hem)
       const far = this.low && Math.sqrt(p.x * p.x + p.y * p.y + p.z * p.z) > this.low.d + 0.03; // (past the joint: the lower bones')
       if (this.lap) { clearLeg(far ? _far : tOut, this.low ? skirtCoord(p.x, p.z, this.skin.dirs) : ((Math.atan2(p.x, p.z) / (2 * Math.PI) + 1) % 1) * B, Math.sqrt(p.x * p.x + p.z * p.z) + SKIRT_GAP, depth, this.skin.pivot[1], R, H, this.skin.dirs, this.capOut, this.lap.need[i], room); continue; }
       // the cloth radius this point must clear: at its rest height (the cloth over it), round its direction
@@ -168,7 +187,7 @@ export class SkirtBones {
       for (let e = 0; e < 2; e++) {
         const k = e ? k1 : k0, w = e ? kf : 1 - kf; if (w < 0.25) continue;
         const cr = R[h0 * B + k] * (1 - hf) + R[h1 * B + k] * hf;
-        if (r > cr) tOut[k] = Math.max(tOut[k], Math.atan2(r - cr, depth) * Math.min(1, w * 1.6));
+        const past = this.over ? this.over[i] : 0; if (r > cr + past) tOut[k] = Math.max(tOut[k], Math.atan2(r - cr - past, depth) * Math.min(1, w * 1.6));
       }
     }
     // neighbours may differ by at most maxStep: the hem is ~0.5 m from the pivot, so two bones 0.3 rad apart put 15 cm

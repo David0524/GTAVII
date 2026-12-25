@@ -12,6 +12,8 @@ export interface BodyDesc {
   locals?: Record<string, number>;
   /** size of the head against the body (1 = as shaped): the head's own vertices about the head joint, before the stature is set */
   head?: number;
+  /** the same, for our generated head only: a body that carries a head from the pool passes 1 (that one is sized where it is fitted) */
+  headOwn?: number;
   /** Target stature in metres (uniform scale after the shape is built). */
   stature?: number;
 }
@@ -28,6 +30,8 @@ export interface BodyShape {
 interface LocalDef { name: string; count: number; scale: number; offset: number }
 const NEG = /-(decr|in|down|backward|less|min|compress|concave|narrow|small|uncommon|close)$/;
 const OPP: Record<string, string> = { decr: 'incr', in: 'out', down: 'up', backward: 'forward', less: 'more', min: 'max', compress: 'uncompress', concave: 'convex', narrow: 'wide', small: 'big', uncommon: 'ideal', close: 'far' };
+/** (adults measure 7 to 8, 6.7 at the small end: tests/adults-only.test.ts) */
+const HEADS_MIN = 6.95;
 
 export class BodyModel {
   readonly meta: any;
@@ -129,10 +133,18 @@ export class BodyModel {
       const name = v < 0 ? pair[0] : pair[1];
       if (name) this.applyLocal(pos, name, Math.abs(v));
     }
-    if (desc.head && desc.head !== 1) {
+    let headBy = (desc.head ?? 1) * (desc.headOwn ?? 1);
+    if (headBy !== 1) {
       const JN = this.meta.joints as { name: string; reg: number[] }[], hj = JN.findIndex((j) => j.name === 'Head'), piv = [0, 0, 0]; for (const i of JN[hj].reg) for (let c = 0; c < 3; c++) piv[c] += pos[i * 3 + c] / JN[hj].reg.length;
       const onHead = new Set(JN.map((j, i) => (i === hj || /^(eye|jaw|tongue)/i.test(j.name) ? i : -1)).filter((i) => i >= 0));
-      for (let k = 0; k < D / 3; k++) { let w = 0; for (let c = 0; c < 4; c++) if (onHead.has(this.skinJ[k * 4 + c])) w += this.skinW[k * 4 + c]; if (!w) continue; const f = (desc.head - 1) * Math.min(1, w / 255); for (let c = 0; c < 3; c++) pos[k * 3 + c] += (pos[k * 3 + c] - piv[c]) * f; }
+      // the generated head grows only as far as an adult's goes: nobody under HEADS_MIN heads tall (2 in 100 with a large head of their own came out at 6.5)
+      if ((desc.headOwn ?? 1) > 1) {
+        let top = -Infinity, chin = Infinity, lo = Infinity, hi = -Infinity, front = -Infinity; const head = (k: number) => { let w = 0; for (let c = 0; c < 4; c++) if (onHead.has(this.skinJ[k * 4 + c])) w += this.skinW[k * 4 + c]; return w > 200 && Math.abs(pos[k * 3] - piv[0]) < 0.012; };
+        for (let k = 0; k < D / 3; k++) { const y = pos[k * 3 + 1]; lo = Math.min(lo, y); hi = Math.max(hi, y); if (head(k)) { top = Math.max(top, y); front = Math.max(front, pos[k * 3 + 2]); } }
+        for (let k = 0; k < D / 3; k++) if (head(k) && pos[k * 3 + 2] > (piv[2] + front) / 2) chin = Math.min(chin, pos[k * 3 + 1]);
+        if (top > chin) headBy = Math.min(headBy, Math.max(desc.head ?? 1, (hi - lo) / HEADS_MIN / (top - chin)));
+      }
+      for (let k = 0; k < D / 3; k++) { let w = 0; for (let c = 0; c < 4; c++) if (onHead.has(this.skinJ[k * 4 + c])) w += this.skinW[k * 4 + c]; if (!w) continue; const f = (headBy - 1) * Math.min(1, w / 255); for (let c = 0; c < 3; c++) pos[k * 3 + c] += (pos[k * 3 + c] - piv[c]) * f; }
     }
     // ground the soles
     let minY = Infinity;

@@ -1,1 +1,1 @@
-{"kind":"normal","tiers":[512,1024,2048],"bytes":{"512":208121,"1024":736870,"2048":2413198},"gpuBytes":{"512":349525,"1024":1398101,"2048":5592405},"src":"public/characters/rbg/mh_nick_navy_n.webp","size":[2048,2048]}
+{"kind":"normal","tiers":[512,1024,2048],"bytes":{"512":167075,"1024":563833,"2048":1719340},"gpuBytes":{"512":349525,"1024":1398101,"2048":5592405},"src":"public/characters/rbg/mh_nick_navy_n.webp","size":[2048,2048]}

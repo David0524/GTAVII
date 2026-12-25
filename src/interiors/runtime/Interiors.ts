@@ -419,8 +419,18 @@ export class Interiors {
   traversal(interiorId: string) {
     const L = this.live.get(interiorId); if (!L) return [];
     const f = L.built.frame, w = (p: [number, number, number]): [number, number, number] => { const v = new THREE.Vector3(...p).applyMatrix4(L.matrix); return [v.x, v.y, v.z]; };
-    return (L.built.traversal ?? []).map((t) => ({ ...t, a: w(t.a), b: w(t.b), n: t.n ? [f.ux * t.n[0] + f.nx * t.n[1], f.uz * t.n[0] + f.nz * t.n[1]] as [number, number] : undefined }));
+    return (L.built.traversal ?? []).map((t) => ({ ...t, a: w(t.a), b: w(t.b), n: t.n ? [f.ux * t.n[0] + f.nx * t.n[1], f.uz * t.n[0] + f.nz * t.n[1]] as [number, number] : undefined, ...(t.land !== undefined ? { land: t.land + f.oy } : {}), ...(t.ground !== undefined ? { ground: t.ground + f.oy } : {}) }));
   }
+  /** Ladders of every resident interior, world space (engine Ladders.ts): a fire escape or a roof's ladder is climbed from outside the interior it belongs to. The same objects each call while it is resident. */
+  ladders() {
+    const all: ReturnType<Interiors['traversal']> = [];
+    for (const [id, L] of this.live) {
+      if (!L.built.traversal?.some((t) => t.kind === 'ladder' || t.kind === 'drop_ladder')) continue;
+      let own = this.ladderOf.get(L); if (!own) this.ladderOf.set(L, own = this.traversal(id).filter((t) => t.kind === 'ladder' || t.kind === 'drop_ladder')); all.push(...own);
+    }
+    return all;
+  }
+  private ladderOf = new WeakMap<Live, ReturnType<Interiors['traversal']>>();
   /** Ensure an interior is built (missions, previews); resolves when resident. */
   /** Build (or return) an interior by unit id; a child id (HERO_CHILDREN: the IND platform, the Corwin basement) builds its
    *  parent and resolves with it; the child is the parent's cell named with the child id. */

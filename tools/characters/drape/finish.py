@@ -25,8 +25,8 @@ def smooth(v, tri, ids, it):
     e = np.concatenate([tri[:, [0, 1]], tri[:, [1, 2]], tri[:, [2, 0]]]); e = np.concatenate([e, e[:, ::-1]]); A = coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(len(v),) * 2).tocsr(); d = np.asarray(A.sum(1)).ravel()[:, None] + 1e-9
     for _ in range(it): v = together(0.5 * v + 0.5 * (A @ v) / d, ids)
     return v
-def reduce(tmp, x, nrm, tri, target, weight=0.02):
-    f = f'{tmp}/dec.json'; json.dump(dict(pos=np.round(x, 6).ravel().tolist(), attr=np.round(nrm, 4).ravel().tolist(), idx=tri.ravel().tolist(), target=target, weight=weight), open(f, 'w'))
+def reduce(tmp, x, nrm, tri, target, weight=0.02, lock=None):
+    f = f'{tmp}/dec.json'; json.dump(dict(pos=np.round(x, 6).ravel().tolist(), attr=np.round(nrm, 4).ravel().tolist(), idx=tri.ravel().tolist(), target=target, weight=weight, **(dict(lock=np.asarray(lock).astype(int).tolist()) if lock is not None else {})), open(f, 'w'))
     print(subprocess.check_output(['npx', 'tsx', f'{ROOT}/tools/characters/drape/decimate.ts', f], cwd=ROOT).decode().strip()); return np.array(json.load(open(f + '.out.json'))['idx']).reshape(-1, 3)
 def closest(P, tri, q, k=24):
     """nearest triangle and barycentric place of each q"""
@@ -81,13 +81,18 @@ def shade(x, nrm, tri, blockers, rays=40, far=0.09):
         out[i] = s / tot if tot > 0 else 1
     return out
 def polyline(d, c): """distance of texel places d (n x 2) to a curve"""; return cKDTree(resample(c, max(2, int(length(c) / 0.0008)))).query(d, workers=-1)[0]
-def save_maps(id, col, nrm, rough):
+def save_maps(id, col, nrm, rough, size=None):
+    """size: the maps' width (a lead's kit 2048; KITTEX=1024 for the kits everybody shares)"""
+    size = size or int(os.environ.get('KITTEX', 2048)); box = lambda a: a if a.shape[0] <= size else a.reshape(size, a.shape[0] // size, size, a.shape[1] // size, *a.shape[2:]).mean((1, 3))
+    col, rough = box(col), box(rough); nrm = box(nrm); nrm = nrm / np.linalg.norm(nrm, axis=2, keepdims=True)
     P = f'{ROOT}/public/characters/rbg/{id}'; f = lambda a: Image.fromarray(np.clip(np.round(a[::-1] * 255), 0, 255).astype(np.uint8)) # (v up)
     f(col).save(P + '_c.webp', quality=92, method=6); f(nrm * 0.5 + 0.5).save(P + '_n.webp', quality=96, method=6); f(np.repeat(rough[..., None], 3, 2)).save(P + '_r.webp', quality=88, method=6)
-def write_kit(tmp, o, meta, parts, uv, hide):
+def write_kit(tmp, o, meta, parts, uv, hide, bind=None):
     """parts: dicts with rest (lifted), sj, sw, tri, slot, fab, piece, role, hung, vcol; uv 0..1 per vertex, concatenated"""
     os.makedirs(tmp, exist_ok=True); cat = lambda k: np.concatenate([np.broadcast_to(p[k], (len(p['rest']),) + np.shape(p[k])[1:]) if np.ndim(p[k]) else np.full(len(p['rest']), p[k]) for p in parts]); rest = cat('rest') - [0, o.meta['lift'], 0]
-    B = o.pos - [0, o.meta['lift'], 0]; T, W, _ = closest(B, o.tri, rest); ref = o.tri[T]; off = rest - (W[:, :, None] * B[ref]).sum(1); b = 0; I = []
+    B = o.pos - [0, o.meta['lift'], 0]; T, W, _ = closest(B, o.tri, rest); ref = o.tri[T]
+    if bind: m, r_, w_ = bind(rest, B); ref[m] = r_; W[m] = w_ # (points bound to other body vertices than the nearest triangle's)
+    off = rest - (W[:, :, None] * B[ref]).sum(1); b = 0; I = []
     for p in parts: I.append(p['tri'] + b); b += len(p['rest'])
     s = [[int(a), int(c)] for a, c in meta.pop('pairs')]; meta['scales'] = [[[a, c, float(abs(B[a][k] - B[c][k]))] for k, (a, c) in enumerate(s)]] * (int(max(p['piece'] for p in parts)) + 1)
     F = lambda n, a, t: np.ascontiguousarray(a).astype(t).tofile(f'{tmp}/{n}')

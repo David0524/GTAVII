@@ -4,6 +4,8 @@
  * turn over spine, neck, head and eyes with limits.
  */
 import * as THREE from 'three/webgpu';
+import { softReach, KNEE_SOFT } from './reach';
+export { KNEE_SOFT };
 
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _t = new THREE.Vector3();
 const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _m = new THREE.Matrix4();
@@ -34,14 +36,15 @@ export function rotateWorld(b: THREE.Object3D, qw: THREE.Quaternion) {
  * Two-bone IK: rotates `upper` and `mid` so `end` reaches `target` (clamped to reach), keeping
  * the bend in the plane towards `pole` (world point). Blend 0..1.
  */
-export function twoBoneIK(upper: THREE.Bone, mid: THREE.Bone, end: THREE.Bone, target: THREE.Vector3, pole: THREE.Vector3 | null, blend = 1) {
+export function twoBoneIK(upper: THREE.Bone, mid: THREE.Bone, end: THREE.Bone, target: THREE.Vector3, pole: THREE.Vector3 | null, blend = 1, soft = 0) {
   if (blend <= 0) return;
   worldPos(upper, _a); worldPos(mid, _b); worldPos(end, _c);
   const l1 = _a.distanceTo(_b), l2 = _b.distanceTo(_c);
   _t.copy(target);
   if (blend < 1) _t.lerpVectors(_c, target, blend);
   const toT = _v1.subVectors(_t, _a);
-  const dist = Math.min(Math.max(toT.length(), Math.abs(l1 - l2) + 1e-4), l1 + l2 - 1e-4);
+  const dist = Math.min(Math.max(softReach(toT.length(), l1 + l2, soft), Math.abs(l1 - l2) + 1e-4), l1 + l2 - 1e-4);
+  if (soft) _t.copy(_a).addScaledVector(toT, dist / (toT.length() || 1));
   // current bend plane normal
   const curDir = _v2.subVectors(_c, _a);
   const bendAxis = _bend.set(0, 0, 0);

@@ -160,6 +160,10 @@ export interface TraversalMark {
   kind: TraversalKind;
   a: [number, number, number]; b: [number, number, number];
   n?: [number, number]; w?: number; h?: number;
+  /** ladder, drop_ladder (movement's LadderSpec, characters/anim/Ladder.ts): a is the middle of the ladder at its foot, b where one stands after getting
+   *  off, n points from the ladder to the climber. Metres: the first rung over a (0.3), between rungs (0.3), rungs or rails above the place one gets
+   *  off (0), the floor behind a parapet when b.y is its top, the pavement under a hanging ladder. Keep 0.6 m clear on the climber's side */
+  first?: number; rung?: number; over?: number; land?: number; ground?: number;
   /** 1 locked, 2 noisy (police notice), 4 one-way down */
   flags?: number;
   /** narrative marker id for scripted beats (e.g. 'tv.corwin_shaft_ladder'); generic marks leave it out */

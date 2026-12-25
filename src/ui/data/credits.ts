@@ -30,6 +30,7 @@ export const CREDITS: CreditSection[] = [
     { role: '"Winter coat" by punkduck', text: 'CC BY 3.0, modified (refitted, recolored).', href: 'https://creativecommons.org/licenses/by/3.0/' },
     { role: '"Elvs Male Shirt w/tie tucked1" by Elvaerwyn', text: 'MakeHuman community asset 1799. CC BY, modified (refitted, recolored, combined into the patrol uniform).', href: 'https://creativecommons.org/licenses/by/4.0/' },
     { role: 'Faces', text: 'ICT-FaceKit, © 2020 USC Institute for Creative Technologies, MIT License. Microsoft Rocketbox avatars and motion capture, © Microsoft Corporation, MIT License.' },
+    { role: 'Movement', text: 'The 100STYLE Dataset, Ian Mason, CC BY 4.0. Open Motion Project by ACCAD / The Ohio State University, CC BY 3.0. Both retargeted and modified; the authors do not endorse this game.' },
     { role: 'Animation', text: 'Quaternius Universal Animation Library. CC0.' },
     { role: 'Cloth detail', text: 'Poly Haven fabric scans. CC0.' },
     { text: 'The authors do not endorse this game.' },
