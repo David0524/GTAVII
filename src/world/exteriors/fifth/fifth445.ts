@@ -15,7 +15,7 @@ import { noRelief } from './windows';
 
 type V3 = [number, number, number]; type P2 = [number, number]; type Lod = 0 | 1 | 2;
 const NW: P2 = [-7.1, -1342.5], CW: P2 = [-6.9, -1320.6], CS: P2 = [-3.4, -1317], SE: P2 = [26.7, -1317.1], TOP = 29, LEDGE = 27.4, BAND: P2 = [4.5, 8.7];
-const GLAZE: V3 = [0.6, 0.57, 0.48], EDGE: V3 = [0.09, 0.08, 0.065], DARK: V3 = [0.055, 0.05, 0.047], METAL: V3 = [0.03, 0.031, 0.03], CREAM: V3 = [0.7, 0.66, 0.53], ALU: V3 = [0.4, 0.4, 0.38], BACK: V3 = [0.75, 0.78, 0.8];
+const GLAZE: V3 = [0.6, 0.57, 0.48], EDGE: V3 = [0.09, 0.08, 0.065], DARK: V3 = [0.022, 0.056, 0.04], METAL: V3 = [0.03, 0.031, 0.03], CREAM: V3 = [0.7, 0.66, 0.53], ALU: V3 = [0.4, 0.4, 0.38], BACK: V3 = [0.75, 0.78, 0.8];
 /** the strips' windows, foot and head; between them panels of the same dark metal */
 const WINS: P2[] = [[10.0, 12.35], [14.3, 16.45], [18.2, 20.5], [22.2, 24.45]], W = 1.15, LOW = 9.65, HIGH = 24.6;
 const h1 = (v: number) => { const q = Math.sin(v * 127.1) * 43758.5453; return q - Math.floor(q); }, mul = (c: V3, g: number): V3 => [c[0] * g, c[1] * g, c[2] * g], SH = (c: V3, g = 1): V3 => [(c[0] * g) / 0.19, (c[1] * g) / 0.15, (c[2] * g) / 0.11];
