@@ -84,4 +84,8 @@ export function walkFromWords(words: string): string {
 export const ownBeat = (p: Personality, walk: string) => (walk === 'walk_heavy' ? 0.93 + 0.14 * trait(p, 5) : 1);
 
 /** the leads' own ways of standing about: Nick, a proud man in his good suit, clasps his hands in front of him or behind his back (in the trouser pockets they lay on the jacket) */
-export const LEAD_RESTS: Record<string, string[]> = { 'char.nick_varelas': ['rest_clasped', 'rest_plain', 'rest_clasped', 'rest_behind', 'stand_m_calm_1'] };
+export const LEAD_RESTS: Record<string, string[]> = { 'char.nick_varelas': ['rest_clasped', 'rest_behind', 'rest_clasped', 'rest_plain'] };
+
+/** the leads' habits (content/cast/leads.json): the first comes by itself while they stand or listen; any can be asked for by name, `Animator.habit`. Nick's ring and Delphine's bracelet mean
+ *  a lie: they never come by themselves, a scene has to ask for them */
+export const LEAD_HABITS: Record<string, string> = { 'char.nick_varelas': 'habit_cuff', 'char.teddy_arce': 'habit_medal' };

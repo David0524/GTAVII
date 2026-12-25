@@ -34,7 +34,7 @@ import { characterMaterial } from './render/materials';
 import { releaseMesh, releaseObject } from './render/release';
 import { hashString } from './util/rng';
 import { Animator, ACTIONS, GAIT_CLIP, type LocoInput } from './anim/Animator';
-import { LEAD_WALK, LEAD_RESTS, carries } from './anim/walks';
+import { LEAD_WALK, LEAD_RESTS, LEAD_HABITS, carries } from './anim/walks';
 import type { AnimLibrary } from './anim/AnimLibrary';
 import { snapRim } from './heads/rimSnap';
 import { hideSkinUnderSteps, OLD_SKIN_HIDE } from './build/skinHide';
@@ -345,7 +345,7 @@ export class Character {
     const formal = !!this.outfit.outer && (this.outfit.outer.kind === 'suitJacket' || this.outfit.outer.kind === 'sportCoat') || !!this.outfit.tie;
     this.animator = new Animator(this.lib, this.restPelvis, { stride: this.appearance.gait.stride, swing: OLD_SWING ? this.appearance.gait.swing : calmSwing(this.appearance.gait.swing), bounce: this.appearance.gait.bounce, slump: this.appearance.slump, age: this.appearance.age, heat: this.heat0, formal, girth: armGirth(this.appearance), weight: this.appearance.body.macro.weight, sex: this.appearance.sex > 0.5 ? 'm' : 'f', carry: carries(this.outfit.props), skirt: this.outfit.dress || this.outfit.bottom.kind === 'skirt', rest: { seed: hashString(`${this.desc.hero ?? ''}${this.desc.seed}`) >>> 3, shift: true } });
     // the leads' own walks, and the cast's from their sheets' words (cast.ts); the two with a cane wait for the cane
-    { const g = (this.appearance.gait as { walk?: string }).walk, w = LEAD_WALK[this.desc.hero ?? ''] ?? (g === 'walk_cane_r' ? 'walk_limp_r' : g); if (w) this.animator.setWalk(w); this.animator.restNames = LEAD_RESTS[this.desc.hero ?? ''] ?? []; }
+    { const g = (this.appearance.gait as { walk?: string }).walk, w = LEAD_WALK[this.desc.hero ?? ''] ?? (g === 'walk_cane_r' ? 'walk_limp_r' : g); if (w) this.animator.setWalk(w); this.animator.restNames = LEAD_RESTS[this.desc.hero ?? ''] ?? []; this.animator.ownHabit = LEAD_HABITS[this.desc.hero ?? ''] ?? ''; }
     // idle_pockets / idle_hands_behind need a hand-placement pass before they're used by default
     this.animator.setRestJoints(this.asm.joints);
     this.applyHands();
@@ -1463,8 +1463,18 @@ export class Character {
       twoBoneIK(up, lo, hand, at, worldPos(lo, _cg).addScaledVector(left, x * 0.3).addScaledVector(_up, -0.35).addScaledVector(f, -0.1), w); const p = hand.parent!.getWorldQuaternion(new THREE.Quaternion()).invert(); hand.quaternion.copy(p.multiply(keep)); hand.updateMatrixWorld(true);
     }
   }
+  /** the right hand at the left cuff, bracelet or ring */
+  private touchHands() {
+    const T = this.animator.touch(); if (T.w < 0.01) return; const f = _v.set(Math.sin(this.yaw), 0, Math.cos(this.yaw)), left = _v2.set(f.z, 0, -f.x), h = worldPos(this.bones[JI.hand_l], _ca), hips = worldPos(this.bones[JI.pelvis], _cb);
+    // the left hand first, to the middle, where the other can reach it without leaning over
+    { const x = (h.x - hips.x) * left.x + (h.z - hips.z) * left.z; if (x > 0.07) { const u = this.bones[JI.upperarm_l], l = this.bones[JI.lowerarm_l], hd = this.bones[JI.hand_l], keep = hd.getWorldQuaternion(new THREE.Quaternion()); h.addScaledVector(left, 0.07 - x).addScaledVector(f, 0.05); twoBoneIK(u, l, hd, h, worldPos(l, _cg).addScaledVector(left, 0.3).addScaledVector(_up, -0.4), T.w); const p = hd.parent!.getWorldQuaternion(new THREE.Quaternion()).invert(); hd.quaternion.copy(p.multiply(keep)); hd.updateMatrixWorld(true); worldPos(hd, h); } }
+    const e = worldPos(this.bones[JI.lowerarm_l], _cb), back = e.sub(h).normalize();
+    const up = this.bones[JI.upperarm_r], lo = this.bones[JI.lowerarm_r], hand = this.bones[JI.hand_r], keep = hand.getWorldQuaternion(new THREE.Quaternion()), at = _ct.copy(h).addScaledVector(back, T.along).addScaledVector(f, 0.045).addScaledVector(left, -0.085); at.y += 0.02;
+    twoBoneIK(up, lo, hand, at, worldPos(lo, _cg).addScaledVector(left, -0.3).addScaledVector(_up, -0.4), T.w); const p = hand.parent!.getWorldQuaternion(new THREE.Quaternion()).invert(); hand.quaternion.copy(p.multiply(keep)); hand.updateMatrixWorld(true);
+  }
   private handIK() {
     this.foldHands();
+    this.touchHands();
     for (const side of ['l', 'r'] as const) {
       const t = this.handTargets[side]; if (!t) continue;
       const up = this.bones[JI[`upperarm_${side}`]], lo = this.bones[JI[`lowerarm_${side}`]], hand = this.bones[JI[`hand_${side}`]];
