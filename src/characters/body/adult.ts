@@ -19,6 +19,8 @@ export function readsYoung(a: Pick<Appearance, 'sex' | 'age' | 'stature' | 'body
   // a soft bob with no grey in it, on the smooth face of a generated woman, reads as a girl at any age (the Arden's guest: 49, 1.66 m, average build)
   if (!man && a.age < 62 && /^(bob|pageboy|pixie|shag)$/.test(a.hair.style) && a.hair.grey < 0.4) return `soft cut (${a.hair.style}), no grey`;
   if (a.age >= 45) return null;
+  // a round body has a round face, and on it even thirty-six years look smooth and childlike when she is small as well (oversight, 25 Dec: a guest on Kaplan's stool, 1.63 m)
+  if (!man && a.age < 42 && weight > 0.57 && H < 1.67) return 'small and round-faced';
   if (weight < 0.33 && H < (man ? 1.78 : 1.7)) return 'slight';
   if (weight < 0.24) return 'very thin';
   if (man && muscle < 0.33) return 'narrow shoulders';

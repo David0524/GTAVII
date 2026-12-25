@@ -287,7 +287,7 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
       };
       // a worker that dies (load error, uncaught throw) fails every waiting build, and the next spawn starts a new one
       castWorker.onerror = (e) => { console.warn('[characters] cast worker error', e.message); for (const w of castWaiting.values()) w.rej(new Error(`worker error: ${e.message}`)); castWaiting.clear(); castWorker?.terminate(); castWorker = null; };
-      castWorker.postMessage({ type: 'init', url: base + bodyFile, strands: opts.quality === 'ultra' && !(typeof location !== 'undefined' && location.search.includes('nostrands')) });
+      castWorker.postMessage({ type: 'init', url: base + bodyFile, strands: opts.quality === 'ultra' && !(typeof location !== 'undefined' && location.search.includes('nostrands')), cards: opts.quality !== 'low' || (typeof location !== 'undefined' && location.search.includes('lowcards')) });
     }
     const id = ++castSeq;
     return new Promise<any>((res, rej) => {

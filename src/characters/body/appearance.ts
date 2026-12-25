@@ -15,6 +15,9 @@ export type HairStyle =
   | 'pageboy' | 'pixie' | 'centerPart' | 'pressedCurl';
 export type FacialHair = 'none' | 'stubble' | 'moustache' | 'horseshoe' | 'sideburns' | 'moustacheSideburns' | 'beard' | 'goatee';
 
+/** the cut a street person is drawn with instead of their own: Low's simple hair (lowCut below), a test page */
+export const streetCut: { of: ((a: Appearance) => HairStyle | null) | null } = { of: null };
+
 export interface SkinDesc {
   /** sRGB hex of the mid-tone (forearm) colour. Kept within measured skin albedo (fair skin peaks
    *  near 0.6-0.65 linear in red): brighter values clip to white under real sunlight. */
@@ -275,6 +278,7 @@ export function generateAppearance(seed: number, opts: AppearanceOpts = {}): App
     if (!male && ((/^(bob|pageboy|pixie|shag)$/.test(h.style) && clampAge < 62 && h.grey < 0.4) || (long && clampAge < 45 && (stature < 1.66 || w < 0.38)))) out.hair = { ...h, style: coily ? (k < 4 ? 'afroShort' : 'pressedCurl') : k < 4 ? 'updo' : 'setCurls' };
     else if (male && long && clampAge < 45 && !/moustache|beard|goatee|horseshoe/i.test(facialHair)) out.hair = { ...h, style: coily ? 'afroShort' : k < 3 ? 'sidePart' : k < 7 ? 'short' : 'slick' };
   }
+  if (opts.sex === undefined && !opts.overrides?.hair && streetCut.of) { const style = streetCut.of(out); if (style) out.hair = { ...out.hair, style }; }
   // overrides can't make anyone younger than an adult either (age and the body's macro age)
   out.age = Math.max(MIN_ADULT_AGE, out.age); out.stature = Math.max(MIN_STATURE, out.stature);
   out.body = { ...out.body, macro: { ...out.body.macro, age: Math.max(FACE_AGE, out.body.macro.age) } };

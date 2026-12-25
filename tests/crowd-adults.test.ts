@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { readsYoung, adultSeed, YOUNG_HEADS } from '../src/characters/body/adult';
 import { generateAppearance } from '../src/characters/body/appearance';
+import { setCardHair, shapeOf } from '../src/characters/build/hair';
 import { personSeed, KIND } from '../src/characters/persons';
 import { streetShape, LIMITS } from '../tools/characters/adult-shape';
 
@@ -23,4 +24,11 @@ test('people made up on the spot too, over 3000 seeds, and the written kinds; th
     assert.ok(Math.abs(mean(a, (x) => x.stature) - mean(b, (x) => x.stature)) < 0.02, 'as tall as before'); assert.ok(Math.abs(mean(a, (x) => x.skin.melanin) - mean(b, (x) => x.skin.melanin)) < 0.02, 'skin as before');
     assert.ok(mean(b, (x) => +(x.stature < short)) > 0.6 * mean(a, (x) => +(x.stature < short)), 'short people are still there'); }
   for (const kind of Object.keys(KIND)) for (let k = 1; k < 40; k++) assert.equal(readsYoung(generateAppearance(personSeed(kind, k * 7919))), null, kind);
+});
+
+test('on Low nobody wears a cap of hair down to the brows, and nobody anywhere is small, round-faced and under forty', () => {
+  setCardHair(false); try { for (const style of ['short', 'sidePart', 'slick', 'shag', 'earLength', 'feathered', 'longStraight', 'bob', 'ponytail', 'braid', 'updo', 'setCurls', 'flip', 'pageboy', 'pixie', 'centerPart', 'pressedCurl', 'afro', 'afroShort', 'curlyMid'] as const) assert.ok(shapeOf(style).fringe >= 0.07, `${style}: ${shapeOf(style).fringe}`); } finally { setCardHair(true); }
+  assert.ok(shapeOf('pageboy').fringe < 0.02); // (with cards a fringe is a fringe)
+  const like = (age: number, stature: number, weight: number) => readsYoung({ sex: 0, age, stature, body: { macro: { weight, muscle: 0.5 } }, hair: { style: 'setCurls', grey: 0 }, facialHair: 'none' } as never);
+  assert.ok(like(36, 1.63, 0.6)); assert.equal(like(36, 1.72, 0.6), null); assert.equal(like(46, 1.63, 0.6), null); assert.equal(like(38, 1.68, 0.45), null);
 });

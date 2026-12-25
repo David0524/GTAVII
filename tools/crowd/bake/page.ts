@@ -9,7 +9,7 @@ import { JOINTS } from '../../../src/characters/rig';
 import { packMesh } from '../../../src/characters/crowd/bakedPool';
 import { collect, lowMesh, type Soup, type View } from './lowmesh';
 import { createCharacterFactory } from '../../../src/characters/index';
-import { generateAppearance } from '../../../src/characters/body/appearance';
+import { generateAppearance, streetCut } from '../../../src/characters/body/appearance';
 import { generateOutfit } from '../../../src/characters/wardrobe/outfit';
 import { NPC_MH_HAIR, loadMhHair, mhHairFor } from '../../../src/characters/build/hairMap';
 import { loadHairAtlas } from '../../../src/characters/hair/material';
@@ -20,7 +20,7 @@ import { YOUNG_HEADS } from '../../../src/characters/body/adult';
 
 const renderer = new THREE.WebGPURenderer({ antialias: false, alpha: true, forceWebGL: true });
 await renderer.init(); renderer.toneMapping = THREE.NoToneMapping;
-const factory = await createCharacterFactory({ quality: 'high', baseUrl: '/', renderer: renderer as never }) as any;
+const factory = await createCharacterFactory({ quality: (new URLSearchParams(location.search).get('quality') ?? 'high') as never, baseUrl: '/', renderer: renderer as never }) as any;
 await loadHairAtlas('/characters/'); // (a beard photographed before its texture is in is a soft smudge)
 const scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 10);
 const Q = new URLSearchParams(location.search);
@@ -238,5 +238,13 @@ async function lum(hp: THREE.Vector3, H: number) {
   const bin = packMesh(low); let bs = ''; for (let i = 0; i < bin.length; i += 8192) bs += String.fromCharCode(...bin.subarray(i, i + 8192));
   const r = { cloth: cloth ? 1 : 0, game: { bin: btoa(bs), rgb: await webp(c, 0.85), mask: await webp(c2, 0.8) }, png: await b64(c), mask: await b64(c2), idx: Array.from(low.idx), meshKB: +(bytes / 1024).toFixed(1), shots, heads, seed, archetype, age: app.age, sex: app.sex, stature: H, headId, hair: app.hair.style, hairColor: app.hair.color, uniform: o.uniform ?? null, viewsMs: Math.round(t1 - t0), meshMs: Math.round(t2 - t1), low: low.stats, ...Object.fromEntries((['uncalibrated', 'low'] as const).map((w) => [w === 'low' ? 'ratio' : 'ratio0', Object.fromEntries(Object.keys(light.full).map((k) => [k, light.full[k] > 1e-4 ? +(light[w][k] / light.full[k]).toFixed(3) : null]))])) };
   g.removeFromParent(); ch.dispose(); return r;
+};
+/** a person's head and shoulders from the front and half from the side, as the game's near ring draws them at ?quality= (is anyone who could be taken for a teenager among them?) */
+(window as any).portrait = async (seed: number, archetype: string, style?: string) => {
+  if (style) streetCut.of = () => style as never;
+  const low = Q.get('quality') === 'low', { ch, g, app } = low ? await (async () => { const g = new THREE.Group(); scene.add(g); const ch = factory.spawn(g, { seed, archetype, lod: 1 }); return { ch, g, app: generateAppearance(seed) }; })() : await build(seed, archetype); await new Promise((r) => setTimeout(r, 300));
+  const hp = ch.jointWorld('Head') as THREE.Vector3, L = lights(); hemi.visible = false; scene.add(L); renderer.setClearColor(0x8b9096, 1); const c = new OffscreenCanvas(512, 256), x = c.getContext('2d')!; x.fillStyle = '#8b9096'; x.fillRect(0, 0, 512, 256);
+  for (const [k, yaw] of [0, 0.8].entries()) x.drawImage(await view(yaw, [hp.x, hp.y - 0.02, hp.z], [0.3, 0.3], [256, 256]), k * 256, 0);
+  hemi.visible = true; L.removeFromParent(); g.removeFromParent(); ch.dispose(); return { png: await b64(c), age: app.age, H: app.stature, hair: app.hair.style };
 };
 (window as any).ready = true;

@@ -36,6 +36,7 @@ interface StyleShape {
   thick: (up: number, front: number, side: number) => number;
   /** Fringe/hairline: how far the hair comes down the forehead (m above the brow). */
   fringe: number;
+  /** the hairline comes this much lower at the temples (m) */ arch?: number;
   density: number;
   /** Strand noise frequency (higher = finer/curlier). */
   freq: number;
@@ -79,6 +80,10 @@ const STYLES: Record<HairStyle, StyleShape> = {
   pressedCurl: { length: -0.04, thick: (u, _f, s) => 0.016 + 0.014 * u + 0.006 * s, fringe: 0.04, density: 1.4, freq: 240, layers: 6 },
 };
 
+/** Without cards (Low) the solid shell is all there is: combed forward it hung over the brow in a straight edge, and a woman of 36 with a set, or a man with a
+ *  parting, read as a teenager with a bowl cut (oversight, 25 Dec). There it is combed back: the forehead stays clear. ?lowfringe: as it was */
+const CLEAR_BROW = 0.072, LOW_FRINGE = typeof location !== 'undefined' && location.search.includes('lowfringe');
+export const shapeOf = (style: HairStyle): StyleShape => { const st = STYLES[style]; return CARD_HAIR || LOW_FRINGE || st.fringe >= CLEAR_BROW ? st : { ...st, fringe: CLEAR_BROW, arch: 0.02 }; };
 /** ?oldbuzzlook: the grey buzz as the solid shell cap of board 121 */
 const OLD_BUZZ_LOOK = typeof location !== 'undefined' && location.search.includes('oldbuzzlook');
 export interface HairCtx extends GarmentCtx { face: FaceFrame; app: Appearance; covered: Uint8Array; /** strand LOD (close range): cards become strand clumps, no root shell */ strands?: boolean; /** keep the root shell under strands (an ICT head: no painted scalp; conformHairTo lays the shell on its scalp) */ rootShell?: boolean; /** a baked head with its own opaque scalp cap: no root shell */ capped?: boolean; /** authored hair (build/mhHair.ts) draws the scalp: only facial hair, brows and lashes here */ noScalp?: boolean; /** card hair whatever the tier's setting and the body LOD (cutscene cast on Low: Character cine) */ cards?: boolean }
@@ -87,7 +92,7 @@ export interface HairCtx extends GarmentCtx { face: FaceFrame; app: Appearance; 
 export function scalpField(ctx: Omit<HairCtx, 'covered'>): (k: number) => number {
   const { shape, app, face: ff } = ctx;
   const P = shape.pos;
-  const st = STYLES[app.hair.style];
+  const st = shapeOf(app.hair.style);
   const hc = ff.headCenter;
   const eyeY = (ff.eyeL[1] + ff.eyeR[1]) / 2;
   const s = ff.eyeDist / 0.064;
@@ -98,7 +103,7 @@ export function scalpField(ctx: Omit<HairCtx, 'covered'>): (k: number) => number
     const fr = Math.max(0, (P[k * 3 + 2] - hc[2]) / (ff.headRadius * 0.9));
     const sd = Math.min(1, Math.abs(P[k * 3] - hc[0]) / (ff.headRadius * 0.85));
     // the tint stops 2 cm short of the shells' hairline so it never shows as a smudge below the hair
-    const fringeY = ff.browY + (Math.max(st.fringe, 0.03) + 0.02) * s + app.hair.recession * 0.05 * s * (0.4 + sd);
+    const fringeY = ff.browY + (Math.max(st.fringe, 0.03) + 0.02) * s + app.hair.recession * 0.05 * s * (0.4 + sd) - (st.arch ?? 0) * s * sd * sd;
     // the eye sockets of a flat, wide face sit behind fr 0.35: without the second branch they took
     // the hair tint at eye level and read as black rings (board 80: Mi-sook, Marjorie)
     // (the same (1 - fr) blend as the shells' hairline in buildHair: no 13 mm step at fr 0.35)
@@ -117,7 +122,7 @@ export function buildHair(ctx: HairCtx): GeoArrays | null {
   const { model, shape, F, app, face: ff, lod } = ctx;
   const mb = new MeshBuilder();
   const P = shape.pos;
-  const st = STYLES[app.hair.style];
+  const st = shapeOf(app.hair.style);
   const hat = ctx.outfit.hat;
   // hero/near LODs draw strand cards over a single scalp shell; crowds keep the shell stack
   const cardOn = CARD_HAIR || !!ctx.cards;
@@ -160,7 +165,7 @@ export function buildHair(ctx: HairCtx): GeoArrays | null {
     const hairlineAt = (x: number, yy: number, z: number) => {
       const fr = Math.max(0, (z - hc[2]) / (ff.headRadius * 0.9)), sd = Math.min(1, Math.abs(x - hc[0]) / (ff.headRadius * 0.85));
       // natural hair (afro, curls): the hairline arcs up at the temples rather than a straight fringe cut
-      const fringeY = ff.browY + st.fringe * s + rec * 0.05 * s * (0.4 + sd) + (st.sphere ? 0.012 * s * sd * sd : 0) /* (0.03: the centre sat 3 cm under the temples, a peak of hair down the forehead: board 130) */;
+      const fringeY = ff.browY + st.fringe * s + rec * 0.05 * s * (0.4 + sd) - (st.arch ?? 0) * s * sd * sd + (st.sphere ? 0.012 * s * sd * sd : 0) /* (0.03: the centre sat 3 cm under the temples, a peak of hair down the forehead: board 130) */;
       // the eye sockets of a flat, wide face sit behind fr 0.35: without the second branch they took
     // the hair tint at eye level and read as black rings (board 80: Mi-sook, Marjorie)
     // (the (1 - fr) lowering now blends in over fr 0.25-0.45: switched on at 0.35 it stepped the hairline 13 mm where a forehead
