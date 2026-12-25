@@ -9,7 +9,7 @@ const b = await chromium.launch({ args: gpu === 'webgpu' ? [...wg, ...gl] : gl }
 try {
   const p = await b.newPage({ viewport: { width: W, height: H } }); p.setDefaultTimeout(540000); p.on('pageerror', (e) => say('[pageerror]', e.message.slice(0, 300))); p.on('console', (m) => { if (m.type() === 'error' || /\[food\]/.test(m.text())) say('[page]', m.text().slice(0, 300)); });
   if (gpu === 'webgpu') await p.addInitScript({ path: opt('probe', 'tools/integration/wgpuProbe.js') });
-  await p.goto(`${URL0}/?${gpu === 'webgl' ? 'webgl=1&' : ''}quality=${opt('quality', 'high')}&cam=${guess[0]},${by + 1.7},${guess[1]},0,0&at=${guess[0]},${guess[1]},0&time=${time}&timescale=0&title=0&hud=0&adaptive=0&autoq=0&sim=0&peds=0&sound=0&look=hdr&${opt('qs', '')}`, { waitUntil: 'domcontentloaded' });
+  await p.goto(`${URL0}/?${gpu === 'webgl' ? 'webgl=1&' : ''}quality=${opt('quality', 'high')}&cam=${guess[0]},${by + 1.7},${guess[1]},0,0&at=${guess[0]},${guess[1]},0&time=${time}&timescale=0&title=0&hud=0&adaptive=0&autoq=0&sim=0&peds=0&sound=0&look=hdr&camfree=1&story=0&${opt('qs', '')}`, { waitUntil: 'domcontentloaded' });
   await p.waitForFunction(() => window.__T74, null); say('game up');
   await p.evaluate((id) => { const T = window.__T74, ask = () => { if (T.interiors) void T.interiors.ensure(id); else setTimeout(ask, 1000); }; ask(); }, unit);   // rooms are built from their street door; a camera set down deep inside a big one must ask
   await p.waitForFunction(() => { let f = null; window.__T74.scene.traverse((o) => { if (o.name === 'food' && o.isGroup && o.children.length) f = o; }); window.__FOOD = f; return !!f; }, null, { timeout: +opt('wait', '300000'), polling: 1000 }); say('food in');

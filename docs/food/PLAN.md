@@ -51,4 +51,4 @@ The six checks of `PHOTOREAL_STANDARD.md`, in the running game, on High and Low,
 - `reuben_eaten.py`, close up: the bitten bread is fluted straight up and down (needs crumb relief), a thin pale edge stands at the front corner of the bite, and the filling is a little soft (its picture has 256 pixels).
 - `porterhouse.py`, bone alone: a small pale spot on its left foot, seen close.
 - `deli.py`: every slice on the board shows the same line of fat; the bark is too smooth for a pepper crust.
-- `city.py`: the souvlaki's onions stand too stiffly; the pastelillos' blisters are pale squiggles; the meatballs could be browner.
+- `city.py`: the souvlaki's tomatoes are smooth ovals, not cut wedges.
