@@ -6,6 +6,10 @@ The skin's eye light, catch light and key light are set by `onBeforeRender`, whi
 
 **Check for new steps:** `npx tsx tools/perf/unmarked.ts --dist=dist` (on claude/fifteen-x-74) finds instance data that changes without `needsUpdate`. 7e2461348 with 0001: 792,000 checks of 105 kinds, Low and High, none found. `--proof` shows that it catches one.
 
+**0002: the street-lamp list is skipped while the lamps are off.** Every pixel of nearly every material read nine entries and summed four lamps, and by day the result was exactly zero. `If(enabled > 0.5 and on > 0)`.
+- Picture: on the code before the change, the field switched on or off by day gives the same picture to the last bit (8 views, Low and High, WebGL2). At dusk and at night nothing changes: the same code runs.
+- Time, software renderer, 7e2461348 with 0001 against the same with 0002: Low by day **-5.8%** a frame (range -6.8 to -2.2), night as control -2.5% (-6.8 to 0), so about 3 to 6%. High by day -2.7% (-4.4 to +1.6): no clear gain.
+
 What the two savings were:
 
 | patch | what |

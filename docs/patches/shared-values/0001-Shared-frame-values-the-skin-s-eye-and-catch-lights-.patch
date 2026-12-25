@@ -1,8 +1,8 @@
 From 9f6357958a80004852315eb7992766b5598fbd78 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 09:16:06 +0000
-Subject: [PATCH] Shared frame values: the skin's eye and catch lights stay per
- object, they are set while a pass is drawn
+Subject: [PATCH 1/2] Shared frame values: the skin's eye and catch lights stay
+ per object, they are set while a pass is drawn
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01H4ZSJ5agLRKP5qS2okvyAK
