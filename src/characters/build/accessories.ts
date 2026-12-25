@@ -388,6 +388,10 @@ function prop(ctx: AccCtx, mb: MeshBuilder, id: string) {
       const f = handFrame('l'), c = at(at(f.c, f.along, 0.055), f.palm, 0.017);
       box(mb, c, f.across, f.along, f.palm, 0.145, 0.085, 0.004, paper, f.joint);
       box(mb, at(at(c, f.palm, 0.008), f.along, -0.004), f.across, f.along, f.palm, 0.142, 0.079, 0.0035, paper, f.joint);
+      { // print: a headline and a photograph on both outsides (it was a blank gray board)
+        const ink: MatData = { cA: lin('#2e2b28'), cB: lin('#2e2b28'), m0: [0, 0, 0.9, 0], m1: [KIND.paper, 0, 0, 0] }, gray: MatData = { ...ink, cA: lin('#77726a'), cB: lin('#77726a') };
+        for (const [d, m, u, v, w, h] of [[-0.0044, ink, 0, -0.06, 0.12, 0.009], [-0.0044, gray, -0.05, 0.012, 0.06, 0.045], [0.0118, ink, 0.02, -0.055, 0.1, 0.007], [0.0118, gray, 0.06, 0.015, 0.055, 0.04]] as [number, MatData, number, number, number, number][]) box(mb, at(at(at(c, f.palm, d), f.across, u), f.along, v), f.across, f.along, f.palm, w, h, 0.0004, m, f.joint);
+      }
       break;
     }
     case 'briefcase': {

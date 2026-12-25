@@ -210,6 +210,8 @@ export function generateOutfit(seed: number, ctx: OutfitContext): Outfit {
     }
   }
   if (!OLD_CALM && !o.uniform) calm(o, seed, age, male);
+  // tan leather is the colour of a tanned foot: at 10 m the man in tan loafers was barefoot
+  if (STREET.has(arch.replace(/^npc\./, '')) && o.shoes.color === LEATHER.tan && !/sandal/.test(o.shoes.kind)) o.shoes.color = '#5f3a22';
   if (STREET.has(arch.replace(/^npc\./, '')) && !ctx.propsList?.length) streetThings(o, seed, male);
   for (const p of ctx.propsList ?? []) if (!o.props.includes(p)) o.props.push(p);
 

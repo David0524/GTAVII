@@ -179,7 +179,7 @@ interface Template {
   clips: BakeClip[]; frameBase: number; height: number; /** family|sex: the mid/far stand-in bucket */ bucket: string; /** first frame of each clip (prefix sums) */ clipOff: number[]; /** clip index by name */ clipIdx: Map<string, number>;
   lods: { mesh: THREE.Mesh; geo: THREE.InstancedBufferGeometry; attrs: THREE.InstancedBufferAttribute[]; count: number; tris: number; /** freeOld: its geometry is gone */ freed?: boolean }[];
 }
-interface AgentState { /** camera distance this frame */ d?: number; /** the last frame it was in view, nearer than a dot */ seen?: number; /** nothing fit to be drawn as yet */ hide?: boolean; /** the frame it was in the near ring */ nearFrame?: number;
+interface AgentState { /** plays `look` instead of idle */ looking?: boolean; /** camera distance this frame */ d?: number; /** the last frame it was in view, nearer than a dot */ seen?: number; /** nothing fit to be drawn as yet */ hide?: boolean; /** the frame it was in the near ring */ nearFrame?: number;
   /** nearPick.ts: in view / beside it / behind; built, held a slot, when, since when; this frame's slot, or kept hidden without one */ view?: 0 | 1 | 2; built?: boolean; held?: boolean; heldAt?: number; since?: number; slot?: boolean; keep?: boolean; keepFrame?: number; phase: number; clip: number; tpl: number; lastX: number; lastZ: number; y?: number; vx: number; vz: number; near: Character | null; pending: boolean; headId?: string | null; head?: HeadAsset | null;
   /** the agent's own archetype is a garment worker (draws the hand cart) */
   cartOk?: boolean;
@@ -232,7 +232,7 @@ const NEAR_BY_DIST = typeof location !== 'undefined' && location.search.includes
 const MORE_PEOPLE = { low: 0, medium: 44, high: 46, ultra: 114 } as const, // 74, 90 and 167 in all (oversight, 2026-12-24)
    PEOPLE = qn('crowdpeople', 0);
 /** columns of ATLAS_ROWS frames for so many bodies: about 810 frames each (their own captured walk, the core clips, a share of the rest) */
-export const atlasCols = (bodies: number) => Math.ceil((bodies * 870) / ATLAS_ROWS) + 1;
+export const atlasCols = (bodies: number) => Math.ceil((bodies * 900) / ATLAS_ROWS) + 1;
 /** two copies of one baked person are kept this far apart when the pool allows (m) */
 
 const NEAR_TIMEOUT_MS = qn('neartimeout', 20) * 1000, OLD_NEAR_ID = typeof location !== 'undefined' && location.search.includes('oldnearid');
@@ -1057,9 +1057,12 @@ export class CrowdRenderer {
       st.pending = st.pending && isNear;
       if (!visible || d > this.q.farR || st.hide) { culled++; continue; }
       // --- instanced: pick a baked clip from state and speed ---
-      const ci = this.pickClip(T, a, st);
+      let ci = this.pickClip(T, a, st); if (st.looking) { if (T.clips[ci].name === 'idle') ci = T.clipIdx.get('look') ?? ci; else st.looking = false; }
       const c = T.clips[ci];
       if (c.speed) st.phase += (dt * (a.speed / Math.abs(c.speed))) / c.cycle; else st.phase += dt / c.cycle;
+      // waiting (for the light, for somebody): between two stretches of standing, a look along the street
+      if (st.phase >= 1 && st.looking) { st.looking = false; st.phase = 0; ci = this.pickClip(T, a, st); }
+      else if (st.phase >= 1 && c.name === 'idle' && hash2(a.id, frame) & 1 && /wait|loiter|hail/i.test(a.state) && T.clipIdx.has('look')) { st.looking = true; st.phase = 0; }
       st.phase = c.loop ? st.phase - Math.floor(st.phase) : Math.min(1, st.phase); // (once: it stays at its end)
       const isMid = d <= this.q.midR, ay = a.y + seatLift(a);
       // far: a silhouette stand-in plays the same clip (by name) at the same phase; the palette keeps the variety
@@ -1150,7 +1153,7 @@ export class CrowdRenderer {
       name = a.speed < 1.05 ? 'walk_slow' : a.speed < 1.55 ? 'walk' : a.speed < 2.4 ? 'walk_brisk' : a.speed < 4.8 ? 'run' : 'sprint';
       if (T.kind === 'worker' && a.speed < 2.2 && /cart|push|work|deliver/.test(s + a.archetype)) name = 'push';
     } else {
-      const map: [RegExp, string][] = [[/argu|fight|shout/, 'argue'], [/talk|chat|convers/, 'talk'], [/smok/, 'smoke'], [/read|paper/, 'read'], [/stoop/, 'stoop'], [/sit|bench/, 'sit'], [/lean|loiter|wait/, (a.variant & 1) ? 'lean' : 'idle'],
+      const map: [RegExp, string][] = [[/argu|fight|shout/, 'argue'], [/talk|chat|convers/, 'talk'], [/smok/, 'smoke'], [/read|paper/, 'read'], [/stoop/, 'stoop'], [/sit|bench/, 'sit'], /* (leaning takes a wall: every second person waiting at the light leaned on nothing) */ [/lean/, 'lean'], [/loiter|wait/, 'idle'],
         [/hail|cab|taxi/, 'hail'], [/cower|panic|hide/, 'cower'], [/rubber|watch|gawk|look/, 'rubberneck'], [/wave|turn_back|block|barric/, 'wave_off'], [/push|cart/, 'push']];
       name = map.find(([r, n]) => r.test(s) && withBag(n, !!T.bag) !== 'no')?.[1] ?? ((a.variant % 4 === 0) ? 'idle_heat' : 'idle');
     }

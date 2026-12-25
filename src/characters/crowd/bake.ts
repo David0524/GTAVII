@@ -18,7 +18,8 @@ export interface BakeClip { name: string; frames: number; fps: number; loop: boo
 /** The crowd animation set. speed = ground speed the cycle was baked at (m/s); cycle = seconds per loop. */
 /** only: bake for these template kinds only (vendor work clips stay out of everyone else's atlas). overlay: an upper-body action layered on a move cycle. */
 export const CROWD_SET: { name: string; kind: 'idle' | 'move' | 'action'; speed?: number; action?: string; seconds?: number; fps?: number; only?: string[]; overlay?: string; /** plays from its first frame to its last and stays there */ once?: boolean }[] = [
-  { name: 'idle', kind: 'idle', seconds: 6, fps: 10 },
+  { name: 'idle', kind: 'idle', seconds: 12, fps: 5 }, // a filmed stand, weight on one leg, each their own (standOf)
+  { name: 'look', kind: 'idle', seconds: 4.5, fps: 6, once: true }, // a look along the street and back: begins and ends as idle begins
   { name: 'idle_heat', kind: 'action', action: 'idle_heat', seconds: 5, fps: 10 },
   { name: 'walk_slow', kind: 'move', speed: 0.8, fps: 24 },
   { name: 'walk', kind: 'move', speed: 1.3, fps: 24 },
@@ -98,7 +99,13 @@ export interface Baked { data: Float32Array; clips: BakeClip[]; frames: number }
 /** Baked for every template: idles, locomotion, talk, cower and the knock-down chain. The other actions are spread over
  * templates (bakeTemplate `subset`): baking every clip for every template needed ~1300 atlas frames each, so 60 templates
  * overflowed the 32k-frame atlas (oversight: 12 templates for 247 peds read as clones). */
-export const CORE_CLIPS = new Set(['idle', 'idle_heat', 'walk_slow', 'walk', 'walk_brisk', 'run', 'sprint', 'talk', 'cower', 'flinch', 'hands_up', 'walk_back', 'stumble', 'fall', 'down', 'get_up', 'fall_run', 'down_prone', 'get_up_prone', 'lie_bed', 'sit', 'stoop', 'walk_umb', 'idle_umb', 'pick_up']); // (sit: templates without it drew seated people standing in their chairs, half the Hotel Corwin's lobby: gameplay)
+export const CORE_CLIPS = new Set(['idle', 'look', 'idle_heat', 'walk_slow', 'walk', 'walk_brisk', 'run', 'sprint', 'talk', 'cower', 'flinch', 'hands_up', 'walk_back', 'stumble', 'fall', 'down', 'get_up', 'fall_run', 'down_prone', 'get_up_prone', 'lie_bed', 'sit', 'stoop', 'walk_umb', 'idle_umb', 'pick_up']); // (sit: templates without it drew seated people standing in their chairs, half the Hotel Corwin's lobby: gameplay)
+/** the filmed stands a baked person takes for idle and look; null: none loaded (the keyed idle stays) */
+const standOf = (lib: AnimLibrary, sex: string | undefined, look: boolean, n: number): string | null => {
+  const l = lib.clips.map((c) => c.info.name).filter((k) => k.startsWith(`stand_${sex ?? 'm'}_${look ? 'look' : 'calm'}`)); return l.length ? l[((Math.imul(n + 1, 0x9e3779b1) >>> 8) & 0xffff) % l.length] : null;
+};
+/** the last frames of a stretch go over into the first: a standing loop without a jump */
+const SEAM = 4;
 export function bakeTemplate(lib: AnimLibrary, restJoints: Float32Array, p: Personality, kind = 'general', subset?: { index: number; extra: number }, skirt: SkirtRig | null = null, seat = 0): Baked {
   const optional = CROWD_SET.filter((d) => !d.only && !CORE_CLIPS.has(d.name)).map((d) => d.name);
   const keep = (name: string) => {
@@ -107,13 +114,14 @@ export function bakeTemplate(lib: AnimLibrary, restJoints: Float32Array, p: Pers
     return ((j - subset.index * subset.extra) % n + n) % n < subset.extra;
   };
   const clips: BakeClip[] = [];
-  const frames: Float32Array[] = [];
+  const frames: Float32Array[] = []; let idle0: Float32Array | null = null;
   const restOff = new Float32Array(NUM_JOINTS * 3);
   for (let j = 0; j < NUM_JOINTS; j++) { const par = JOINTS[j].parent; for (let c = 0; c < 3; c++) restOff[j * 3 + c] = restJoints[j * 3 + c] - (par >= 0 ? restJoints[par * 3 + c] : 0); }
   const restPelvis: [number, number, number] = [restOff[3], restOff[4], restOff[5]];
   for (const def of CROWD_SET) {
     if (def.only && !def.only.includes(kind)) continue;
     if (!keep(def.name)) continue;
+    const stand = def.kind === 'idle' ? standOf(lib, p.sex, def.name === 'look', subset?.index ?? 0) : null; if (def.name === 'look' && !stand) continue;
     const an = new Animator(lib, restPelvis, p);
     an.setRestJoints(restJoints);
     const dt = 1 / 60;
@@ -127,20 +135,24 @@ export function bakeTemplate(lib: AnimLibrary, restJoints: Float32Array, p: Pers
       seconds = 1 / cps;
     } else {
       for (let i = 0; i < 30; i++) { an.setLocomotion({ velocity: [0, 0, 0], grounded: true, heading: 0, mode: 'walk' }, dt); an.update(dt); }
+      if (stand) void an.play(stand, { loop: true, blendIn: 0.01 }).catch(() => {});
       if (def.action) void an.play(def.action === 'seat' ? `seat_${seat}` : def.action, { loop: true, blendIn: 0.01 }).catch(() => {});
       // (a loop settles first; a fall is wanted from its first frame: started a third of a second in and looped, it ended standing.
       // Played as a loop but never past its end: a single play fades back to standing over its last 0.2 s)
       if (def.once) { for (const q of (an as unknown as { actions: { w: number }[] }).actions) q.w = 1; an.update(1e-3); } else for (let i = 0; i < (def.action && reactsOnce(def.action) ? 1 : 20); i++) an.update(dt); // (a start or a jump is baked from its first moment)
     }
     const n = Math.max(2, Math.round(seconds * fps));
-    const step = def.once ? (seconds - 0.06) / (n - 1) : seconds / n;
-    for (let f = 0; f < n; f++) {
+    const step = def.once ? (seconds - 0.06) / (n - 1) : seconds / n, first = frames.length, tail = stand && !def.once ? SEAM : 0;
+    for (let f = 0; f < n + tail; f++) {
       const fr = skinFrame(an.pose.q, an.pose.pelvis, restOff, restJoints);
       if (skirt) bakeSkirt(fr, CROWD_INDEX, skirt, restJoints);
       frames.push(fr);
       const sub = Math.max(1, Math.round(step / dt));
       for (let k = 0; k < sub; k++) { an.setLocomotion({ velocity: [0, 0, speed], grounded: true, heading: 0, mode: 'walk' }, step / sub); an.update(step / sub); }
     }
+    const mixInto = (to: Float32Array, from: Float32Array, k: number) => { for (let i = 0; i < to.length; i++) to[i] = from[i] + (to[i] - from[i]) * k; };
+    if (tail) { for (let f = 0; f < tail; f++) mixInto(frames[first + f], frames[first + n + f], f / tail); frames.length = first + n; idle0 = frames[first]; }
+    if (def.name === 'look' && idle0) for (let f = 0; f < SEAM; f++) { mixInto(frames[first + f], idle0, f / SEAM); mixInto(frames[first + n - 1 - f], idle0, f / SEAM); }
     clips.push({ name: def.name, frames: n, fps: n / seconds, loop: !def.once, speed, cycle: seconds });
   }
   const per = NB * 12;

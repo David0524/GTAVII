@@ -386,4 +386,7 @@ The bake can paint how much sky each fold of the full-detail cloth sees into the
 - **Hands:** as many people carry something as on film (docs/refs/crowd.md): about a quarter of the men, six in ten women. New things: envelope, book, lunch pail, small paper bag, rolled paper, parcel (`streetThings` in outfit.ts; `?oldhands`).
 - **Knots:** `tools/crowd/knots.ts` counts them in the simulation. 35% of people stand in knots of four or more, nearly all at the crossings; with sim.
 - **Known to fail until the rebake:** `crowd-same-clothes` (the baked people wear the old clothes, the full bodies the new ones). Heads: 24 of 197 measure 6.8 to 7 heads tall with the new body sizes; oversight, 25 Dec: real people run from about 6.8 to 7.8, so only those who look wrong are replaced. Release candidate stays 49184011.
-- Not checked yet: the colours in the game itself, WebGPU.
+- **Colours seen in the game** with six people: they work on High (WebGL2) and on WebGPU held to 16 inputs (`shots/crowd/012_clothes_colours_test.jpg`). A seam of up to three texels between two cloths is now dyed with the upper one.
+- **Standing:** beyond the full bodies everybody stands on a filmed stand (weight on one leg, a 12 s loop without a jump), and those who wait look along the street now and then. Before, every second person waiting at a light leaned on a wall that wasn't there. Tested in numbers, not yet seen in the game. The walk table holds 900 frames a person (830 before).
+- **Tan shoes** are brown now (they read as bare feet), newspapers have print, person 285 is out (age in doubt from behind).
+- **Open:** on WebGPU held to 16 inputs one near-body material of the characters merge asks for 17 and is not drawn (characters has it).

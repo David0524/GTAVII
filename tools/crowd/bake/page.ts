@@ -147,6 +147,8 @@ async function clothMask(seed: number, archetype: string, views: View[], hide: T
   hide.visible = true; const [a, b] = pics.map((p) => p.data), m = new ImageData(AW, AH);
   for (let k = 0; k < a.length; k += 4) { const d = a[k + 1] - b[k + 1], top = Math.max(a[k], a[k + 1], b[k], b[k + 1], 24), w = Math.min(1, Math.max(0, (Math.abs(d) / top - 0.12) / 0.5)); m.data[k] = 255 * w; m.data[k + 1] = d > 0 ? 255 : 0; m.data[k + 3] = a[k + 3]; }
   for (let k = 0; k < a.length; k += 4) m.data[k] = 128 + (m.data[k + 1] ? 127 : -128) * m.data[k] / 255;
+  // a seam or a hem's edge of up to three texels (2.5 cm) between cloth and cloth goes with the cloth above it: undyed it was a pale line round the waist. A belt is wider
+  for (let x = 0; x < AW; x++) for (let y = 1; y < 252; y++) { const at = (j: number) => (j * AW + x) * 4, cloth = (j: number) => m.data[at(j) + 3] > 127 && Math.abs(m.data[at(j)] - 128) > 90; if (cloth(y) || !cloth(y - 1)) continue; let e = y; while (e < y + 4 && !cloth(e) && m.data[at(e) + 3] > 127) e++; if (e < y + 4 && cloth(e)) for (let j = y; j < e; j++) m.data[at(j)] = m.data[at(y - 1)]; }
   for (const v of views) if (!v.carry) bleed(m, v.rect);
   return m;
 }
