@@ -13,8 +13,8 @@ export function trait(p: Personality, k = 0) {
 }
 /** how likely each walk is for this person (0: never) */
 const old = (p: Personality) => (p.age > 68 ? 1 : p.age > 58 ? (p.age - 58) / 10 : 0);
-/** The heavy walk (chest up over the belly) waits for oversight's word: until then heavy people, Nick too, walk like anybody else. ?heavywalk shows it. */
-export const HEAVY = typeof location !== 'undefined' && location.search.includes('heavywalk');
+/** The heavy walk: chest up over the belly, a wider base, slower (released by oversight 24 Dec, on Nick's film). ?noheavywalk: heavy people walk like anybody else. */
+export const HEAVY = !(typeof location !== 'undefined' && location.search.includes('noheavywalk'));
 /** 0..1: a heavy person */
 export const heavy = (p: { weight?: number }) => (HEAVY ? Math.min(1, Math.max(0, ((p.weight ?? 0.45) - 0.56) / 0.1)) : 0);
 const man = (p: Personality) => (p.sex === 'f' ? 0 : 1);
@@ -32,7 +32,8 @@ const WALKS: Record<string, (p: Personality) => number> = {
   walk_proud: (p) => (p.formal ? 1 : man(p) ? 0.6 : 2) * (1 - 0.6 * old(p)),
   walk_pockets: (p) => 0.35 * man(p) * (1 - old(p)),
   walk_handsback: (p) => (p.age > 50 ? 0.2 * man(p) : 0),
-  walk_heavy: (p) => 4 * heavy(p),
+  // (a likely one for a heavy build, not the rule for everybody over a weight: about half of the heaviest have it)
+  walk_heavy: (p) => 5 * heavy(p),
   walk_old: (p) => 4 * old(p),
   walk_shuffle: (p) => 1.2 * old(p),
   // (walk_cane_r needs a cane in the hand: it is asked for by name, never drawn)
@@ -78,3 +79,6 @@ export function walkFromWords(words: string): string {
   if (is(/even|measured|steady|unhurried|stride|pace/)) return 'walk_neutral';
   return '';
 }
+
+/** a heavy walker's own beat and arm swing: 14 percent from the slowest to the quickest, so that no two walk alike (the other walks differ enough by which one it is) */
+export const ownBeat = (p: Personality, walk: string) => (walk === 'walk_heavy' ? 0.93 + 0.14 * trait(p, 5) : 1);

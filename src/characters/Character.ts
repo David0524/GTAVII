@@ -147,6 +147,8 @@ const NECK_SHADE = typeof location !== 'undefined' && location.search.includes('
 const hemOf = (P: Float32Array) => { let y = Infinity; for (let i = 1; i < P.length; i += 3) if (P[i] < y) y = P[i]; return y; };
 const NO_FACE = typeof location !== 'undefined' && location.search.includes('noface'), FACE_HAIR = /^groomFace$|brow|beard|moust|shell/i;
 const UNDER_HEAD = new Set(['lead_teddy_ict_a']);
+/** the most the hips are raised to straighten the leg somebody stands on (m) */
+const STAND_UP = 0.035;
 /** the fastest a knee bends with the foot in the air (rad a second), about twice what people's do */
 const KNEE_FAST = 14;
 export class Character {
@@ -1303,7 +1305,7 @@ export class Character {
       if (!gh) continue;
       const rootY = this.object.position.y;
       // animated height of the ankle above the character's base plane
-      const animAbove = fp.y - rootY - restAnkle;
+      const raised = Math.max(0, this.pelvisDrop), animAbove = fp.y - raised - rootY - restAnkle; // (the hips raised over a standing leg do not lift the feet)
       // a hit far above the character's own base (a rail, a ledge, a car roof beside him) is not ground for a standing foot:
       // the IK lifted Teddy's foot 0.7 m onto the prow rail in M32. Anything over one high step (0.45 m) falls back to the
       // base plane; the step-up itself is the controller's job, not the foot IK's.
@@ -1388,7 +1390,7 @@ export class Character {
       const ar = Math.abs(turnRate), settled = ar < 0.3 && this.sinceTurn < 1.5 ? 0.7 : ar > 1 ? 1 / (1 + (ar - 1) / 2) : 1;
       if (stand && !lock.step) errs[side] = Math.sqrt((lock.pos.x - fp.x) ** 2 + (lock.pos.z - fp.z) ** 2) / (STEP_POS * settled) + Math.abs(wrapA(lock.yaw - fy)) / (STEP_YAW * settled);
       foot.getWorldQuaternion(T.q); T.n.copy(_n); T.w = 1; T.yaw = yawT; T.fy = fy; targets[side] = T;
-      need = Math.min(need, desired - fp.y);
+      need = Math.min(need, desired - fp.y + raised);
       void lift;
     }
     // moving feet pass beside each other, never through: side by side they keep a shoe's width between the ankles, the foot in the
@@ -1418,7 +1420,17 @@ export class Character {
       if (pick) { const L = this.footLock[pick]; L.step = { t: 0, dur: stepDur(turnRate), from: L.pos.clone(), fromYaw: L.yaw }; L.sx = L.pos.x; L.sz = L.pos.z; L.sy = 0; }
     }
     // lower the pelvis so the lower foot can reach (never raise above the animated height)
-    const targetDrop = Math.max(-0.35, need);
+    let targetDrop = Math.max(-0.35, need);
+    // standing, the leg that carries the weight is all but straight: the filmed stands, on other people's legs, left both knees bent 17 to 28 degrees (a centimeter of the hips' height is ten degrees there)
+    if (stand && need > -0.005 && this.animator.calmStand > 0.01) {
+      let up = STAND_UP; const knee = Math.cos(((5 + 7 * Math.min(1, Math.max(0, (this.appearance.age - 58) / 14))) * Math.PI) / 180);
+      for (const side of ['l', 'r'] as const) {
+        const t = targets[side]; if (!t || this.footLock[side].step) continue;
+        const h = worldPos(this.bones[JI[`thigh_${side}`]], _v), k = worldPos(this.bones[JI[`calf_${side}`]], _v2), A = h.distanceTo(k), B = k.distanceTo(worldPos(this.bones[JI[`foot_${side}`]], _knee)), len2 = A * A + B * B + 2 * A * B * knee, flat = (h.x - t.pos.x) ** 2 + (h.z - t.pos.z) ** 2;
+        up = Math.min(up, t.pos.y + Math.sqrt(Math.max(0.01, len2 - flat)) - (h.y - this.pelvisDrop));
+      }
+      targetDrop = Math.max(targetDrop, up * this.animator.calmStand);
+    }
     this.pelvisDrop += (targetDrop - this.pelvisDrop) * Math.min(1, dt * 10);
     this.bones[JI.pelvis].position.y = this.animator.pose.pelvis[1] + this.pelvisDrop + this.stepOff;
     this.bones[JI.pelvis].updateMatrixWorld(true);

@@ -10,7 +10,7 @@ const { BodyModel } = await import('../../src/characters/body/BodyModel.ts'), { 
 const { Character } = await import('../../src/characters/Character.ts'), { HEROES } = await import('../../src/characters/heroes.ts'), { formatReady } = await import('../../src/characters/format.ts');
 THREE.TextureLoader.prototype.load = function () { return new THREE.Texture(); } as never; await formatReady();
 const rd = (f: string) => { const b = fs.readFileSync(`public/characters/${f}`); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length) as ArrayBuffer; };
-const body = new BodyModel(rd('body.bin')), lib = new AnimLibrary(); lib.addContainer(rd('anims.bin')); lib.addContainer(rd('moves.bin')); registerAuthored(lib);
+const body = new BodyModel(rd('body.bin')), lib = new AnimLibrary(); lib.addContainer(rd('anims.bin')); lib.addContainer(rd('moves.bin')); lib.addContainer(rd('anims_ambient.bin')); registerAuthored(lib);
 const N = +opt('n', '5'), front = args.includes('--front'), three = args.includes('--three'), out: { title: string; frames: { p: number[]; t: number[]; k: number[] }[] }[] = [];
 const who = opt('who', 'char.teddy_arce,5,24,3').split(','), AT = opt('at', '').split(',').filter(Boolean).map(Number);
 for (const [i, act] of opt('act', '').split(',').entries()) {

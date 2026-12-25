@@ -231,7 +231,7 @@ function standing(name: string, file: string, loop = false): Out {
   if (loop) for (let i = 0; i < fps; i++) { const k = ease((i + 1) / (fps + 1)); W[i] = W[n + i].map((q, j) => q.clone().slerp(W[i][j], k)); pel[i].lerpVectors(pel[n + i], pel[i].clone(), k); for (const s of ['l', 'r'] as const) ank[s][i].lerpVectors(ank[s][n + i], ank[s][i].clone(), k); }
   if (loop) { W.length = n; pel.length = n; }
   // carried as people stand: upright over the hips, the face level, arms hanging; hips 3 cm ahead of the ankles (docs/refs/movement-technique.md)
-  carry(W, { lean: 0, pelvis: 0, neck: 0, gaze: 0, keep: name.startsWith('stand_') ? 0.12 : 0.35, hang: 1 });
+  carry(W, { lean: 0, pelvis: 0, neck: 0, gaze: 0, keep: name.startsWith('stand_') ? 0.12 : 0.15, hang: 1 });
   { let hip = 0; const o = R.off[JI.thigh_l].clone().add(R.off[JI.thigh_r]).multiplyScalar(0.5); for (let f = 0; f < pel.length; f++) hip += (pel[f].z + o.clone().applyQuaternion(W[f][JI.pelvis]).z) / pel.length; for (const p of pel) p.z += z0 + 0.03 - hip; }
   // the stance squared: ankles side by side, both feet turned out alike (which foot leads, and how far, the game gives each person)
   for (const s of ['l', 'r'] as const) {
@@ -247,7 +247,14 @@ function standing(name: string, file: string, loop = false): Out {
 /** Movements keyed as places (moves-keyed.ts), solved on our body from the calm stance. */
 function keyed(c: Choreo): Out {
   const RB = new Retargeter(rest, MAP_BIPED), b = glbTake(fs.readFileSync(path.join(BOX, 'm-idle-neutral-01.glb')), 15, 0, 0.2), T = RB.take(b, RB.calibrateAt(b, 0)), v = new THREE.Vector3(0, 0, 1).applyQuaternion(T.world[0][JI.pelvis]), un = new THREE.Quaternion().setFromAxisAngle(YAX, -Math.atan2(v.x, v.z)), base = T.world[0].map((q) => un.clone().multiply(q)); base[0].identity();
-  const F = perform(c, R, base, T.pelvis[0].y), n = F.W.length, fps = c.fps ?? 30, { rot, pq, kneeMax, short } = encode(F.W, F.pel, F.ank), ival: Record<'l' | 'r', [number, number][]> = { l: [], r: [] };
+  const F = perform(c, R, base, T.pelvis[0].y);
+  // a filmed man's small movement while he stands, on top: how far his trunk and head are off their mean at each moment
+  if (c.live) {
+    const f0 = c.fps ?? 30, t = glbTake(fs.readFileSync(path.join(BOX, `${c.live}.glb`)), f0), L = RB.take(t, RB.calibrateAt(t, 0)), m = TR.map((j) => meanQ(L.world.map((w) => w[j]))), was = F.W[0].map(() => new THREE.Quaternion());
+    F.W.forEach((w, f) => { const i = f % (2 * L.frames - 2), k = i < L.frames ? i : 2 * L.frames - 2 - i, on = Math.min(1, f / f0, (F.W.length - 1 - f) / f0); let d = was[0];
+      TR.forEach((j, n) => { if (!n) return; d = new THREE.Quaternion().slerp(un.clone().multiply(L.world[k][j].clone().multiply(m[n].clone().invert())).multiply(un.clone().invert()), on); w[j].premultiply(d); if (JOINTS[j].name === 'spine_03') for (const a of AR) w[a].premultiply(d); }); });
+  }
+  const n = F.W.length, fps = c.fps ?? 30, { rot, pq, kneeMax, short } = encode(F.W, F.pel, F.ank), ival: Record<'l' | 'r', [number, number][]> = { l: [], r: [] };
   for (let f = 0; f < n; f++) pq[f * 3 + 2] = Math.round((F.pel[f].z - R.rest[JI.pelvis].z) * 1e4);
   for (const s of ['l', 'r'] as const) for (let i = 0; i < n;) { if (!F.down[s][i]) { i++; continue; } let e = i; while (e < n && F.down[s][e]) e++; ival[s].push([i / n, e / n]); i = e; }
   console.log(c.name.padEnd(16), `${c.duration.toFixed(2)}s keyed, knee max ${(kneeMax * 57.3).toFixed(0)}, reach ${(short * 100).toFixed(1)} cm (${c.note})`);
