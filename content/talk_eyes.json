@@ -2478,6 +2478,7 @@
    "to": {
     "l1": "char.tina_mercado",
     "l2": "char.delphine_moore",
+    "l2b": "char.tina_mercado",
     "l3": "char.tina_mercado"
    }
   },
@@ -2487,7 +2488,9 @@
     "l2": "char.claudette_bijou",
     "l3": "char.delphine_moore",
     "l4": "char.delphine_moore",
-    "l5": "char.claudette_bijou"
+    "l5": "char.claudette_bijou",
+    "l6": "char.delphine_moore",
+    "l7": "char.claudette_bijou"
    }
   },
   "dlg.m06_marcus_stairs": {
@@ -2619,7 +2622,9 @@
     "l1": "char.delphine_moore",
     "l2": "char.tina_mercado",
     "l3": "char.delphine_moore",
-    "l4": "char.tina_mercado"
+    "l4": "char.tina_mercado",
+    "l5": "char.delphine_moore",
+    "l6": "char.tina_mercado"
    }
   },
   "dlg.m09_ambush": {
@@ -2792,7 +2797,8 @@
   },
   "dlg.m12_note": {
    "to": {
-    "l1": "self"
+    "l1": "self",
+    "l2": "self"
    }
   },
   "dlg.m12_watching": {
