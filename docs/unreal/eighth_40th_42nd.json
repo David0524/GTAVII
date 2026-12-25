@@ -1,0 +1,4002 @@
+{
+ "place": "Eighth Avenue, W 40th to W 42nd Street, with the bus terminal, summer 1974",
+ "axes": "meters; x east, y up, z south; the game world",
+ "colors": "linear; words and lights of make tube or bulbs, and opal boxes, may exceed 1 (they shine)",
+ "lightScale": "a lit shop window is 1",
+ "fronts": [
+  {
+   "order": 1,
+   "side": "west",
+   "id": "bus_terminal",
+   "parts": [
+    "bus_terminal"
+   ],
+   "name": "Port Authority Bus Terminal",
+   "address": "625 Eighth Avenue",
+   "mapId": 3842,
+   "x": [-1141, -897.15],
+   "z": [-1456.2, -1394.4],
+   "sidewalkY": -0.69,
+   "height": 31.4,
+   "walls": [
+    {
+     "from": [-897.15, -1394.4],
+     "to": [-897.15, -1456.2],
+     "street": true
+    },
+    {
+     "from": [-897.15, -1456.2],
+     "to": [-1141, -1456.2],
+     "street": true
+    },
+    {
+     "from": [-1141, -1456.2],
+     "to": [-1141, -1394.4],
+     "street": true
+    },
+    {
+     "from": [-1141, -1394.4],
+     "to": [-897.15, -1394.4],
+     "street": true
+    }
+   ],
+   "materials": [
+    {
+     "material": "roofkit",
+     "m2": 156653.1,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [1, 1, 1],
+     "vertexColorMean": [0.191, 0.185, 0.171],
+     "roughness": 0.85
+    },
+    {
+     "material": "brick_paint",
+     "m2": 12952.4,
+     "textures": "textures/exteriors/brick_painted",
+     "tileMeters": 1.8,
+     "tint": [0.293, 0.389, 0.555],
+     "vertexColorMean": [3.62, 2.624, 2.172],
+     "roughness": null
+    },
+    {
+     "material": "streak",
+     "m2": 5433.2,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [0.03, 0.026, 0.022],
+     "vertexColorMean": [0.599, 7.868, 0.494],
+     "roughness": null,
+     "madeInShader": "streak"
+    },
+    {
+     "material": "stone",
+     "m2": 1209.9,
+     "textures": "textures/exteriors/stone_trim",
+     "tileMeters": 1.2,
+     "tint": [1.37, 1.91, 2.33],
+     "vertexColorMean": [0.592, 0.592, 0.592],
+     "roughness": null
+    },
+    {
+     "material": "glass",
+     "m2": 514,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [0, 0, 0],
+     "vertexColorMean": [0.51, 0.809, 38.588],
+     "roughness": 0.08,
+     "madeInShader": "window"
+    },
+    {
+     "material": "globe",
+     "m2": 118.7,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [1, 1, 1],
+     "vertexColorMean": [0.854, 0.842, 0.76],
+     "roughness": 0.15,
+     "madeInShader": "globe"
+    },
+    {
+     "material": "pavespill",
+     "m2": 118.3,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [1, 0.7, 0.42],
+     "vertexColorMean": [0.87, 2.075, 0],
+     "roughness": null,
+     "madeInShader": "pavespill"
+    },
+    {
+     "material": "shopfront",
+     "m2": 106.7,
+     "textures": "textures/materials/cast_iron_painted",
+     "tileMeters": 1.5,
+     "tint": [0.158, 0.267, 0.232],
+     "vertexColorMean": [0.452, 0.449, 0.444],
+     "roughness": null
+    },
+    {
+     "material": "shopglass",
+     "m2": 70.7,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [0, 0, 0],
+     "vertexColorMean": [0.491, 2.034, 60.612],
+     "roughness": 0.06,
+     "madeInShader": "shop"
+    },
+    {
+     "material": "paint",
+     "m2": 37.3,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [1, 1, 1],
+     "vertexColorMean": [0.181, 0.15, 0.09],
+     "roughness": 0.74,
+     "madeInShader": "paint"
+    },
+    {
+     "material": "sash",
+     "m2": 30.7,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [0.19, 0.15, 0.11],
+     "vertexColorMean": [0.416, 0.411, 0.401],
+     "roughness": 0.55
+    },
+    {
+     "material": "awning",
+     "m2": 24.1,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [1, 1, 1],
+     "vertexColorMean": [0.08, 0.2, 0.12],
+     "roughness": 0.92,
+     "madeInShader": "awning"
+    },
+    {
+     "material": "iron",
+     "m2": 17.1,
+     "textures": "textures/exteriors/iron_black",
+     "tileMeters": 1,
+     "tint": [3.2, 3.15, 2.85],
+     "vertexColorMean": [0.731, 0.73, 0.73],
+     "roughness": null
+    },
+    {
+     "material": "fascia",
+     "m2": 6.8,
+     "textures": "textures/exteriors/signs/fascia.png",
+     "tileMeters": 1,
+     "tint": null,
+     "vertexColorMean": [1, 1, 1],
+     "roughness": 0.55
+    },
+    {
+     "material": "neon",
+     "m2": 2,
+     "textures": "textures/exteriors/signs/neon.png",
+     "tileMeters": 1,
+     "tint": null,
+     "vertexColorMean": [0.3, 1, 0.45],
+     "roughness": null,
+     "madeInShader": "neon"
+    },
+    {
+     "material": "winsigns",
+     "m2": 1.4,
+     "textures": "textures/exteriors/signs/winsigns.png",
+     "tileMeters": 1,
+     "tint": null,
+     "vertexColorMean": [1, 1, 1],
+     "roughness": 0.9
+    },
+    {
+     "material": "lettering",
+     "m2": 0.8,
+     "textures": "textures/exteriors/signs/lettering.png",
+     "tileMeters": 1,
+     "tint": null,
+     "vertexColorMean": [1, 1, 1],
+     "roughness": 0.25
+    }
+   ],
+   "marquees": [],
+   "doors": [],
+   "ticketBooths": [],
+   "words": [
+    {
+     "text": "COFFEE SHOP",
+     "made": "tube",
+     "face": "stroke",
+     "at": [-896.73, 3.53, -1398.48],
+     "facing": [1, 0, 0],
+     "letterHeight": 0.4,
+     "width": 3.68,
+     "rgb": [1.45, 0.72, 0.1]
+    },
+    {
+     "text": "BUSES WAIT FOR NOBODY",
+     "made": "tube",
+     "face": "stroke",
+     "at": [-896.73, 3.16, -1398.48],
+     "facing": [1, 0, 0],
+     "letterHeight": 0.17,
+     "width": 2.84,
+     "rgb": [1.45, 0.72, 0.1]
+    },
+    {
+     "text": "LOCKERS",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-896.73, 3.53, -1405.73],
+     "facing": [1, 0, 0],
+     "letterHeight": 0.4,
+     "width": 2.4,
+     "rgb": [0.05, 0.08, 0.3]
+    },
+    {
+     "text": "BAGS CHECKED",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-896.73, 3.16, -1405.73],
+     "facing": [1, 0, 0],
+     "letterHeight": 0.17,
+     "width": 1.72,
+     "rgb": [0.05, 0.08, 0.3]
+    },
+    {
+     "text": "WHELMED DRUGS",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-896.73, 3.53, -1444.88],
+     "facing": [1, 0, 0],
+     "letterHeight": 0.4,
+     "width": 4.37,
+     "rgb": [0.3, 0.018, 0.012]
+    },
+    {
+     "text": "PRESCRIPTIONS  SUNDRIES",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-896.73, 3.16, -1444.88],
+     "facing": [1, 0, 0],
+     "letterHeight": 0.17,
+     "width": 3.05,
+     "rgb": [0.3, 0.018, 0.012]
+    },
+    {
+     "text": "NEWS",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-896.73, 3.53, -1452.13],
+     "facing": [1, 0, 0],
+     "letterHeight": 0.4,
+     "width": 1.35,
+     "rgb": [0.02, 0.018, 0.018]
+    },
+    {
+     "text": "CIGARS  CANDY",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-896.73, 3.16, -1452.13],
+     "facing": [1, 0, 0],
+     "letterHeight": 0.17,
+     "width": 1.7,
+     "rgb": [0.02, 0.018, 0.018]
+    },
+    {
+     "text": "PORT AUTHORITY",
+     "made": "painted",
+     "face": "gothic",
+     "at": [-898.83, 10.89, -1415.72],
+     "facing": [0.98, 0, 0.2],
+     "letterHeight": 1.35,
+     "width": 10.56,
+     "rgb": [0.72, 0.72, 0.7]
+    },
+    {
+     "text": "BUS TERMINAL",
+     "made": "painted",
+     "face": "gothic",
+     "at": [-898.83, 10.89, -1434.88],
+     "facing": [0.98, 0, -0.2],
+     "letterHeight": 1.35,
+     "width": 9.39,
+     "rgb": [0.72, 0.72, 0.7]
+    },
+    {
+     "text": "BUSES ONLY",
+     "made": "painted",
+     "face": "gothic",
+     "at": [-912.33, 4.55, -1455.33],
+     "facing": [0, 0, -1],
+     "letterHeight": 0.42,
+     "width": 2.41,
+     "rgb": [0.02, 0.018, 0.018]
+    },
+    {
+     "text": "NO STANDING",
+     "made": "painted",
+     "face": "gothic",
+     "at": [-924.69, 4.5, -1455.33],
+     "facing": [0, 0, -1],
+     "letterHeight": 0.42,
+     "width": 2.63,
+     "rgb": [0.02, 0.018, 0.018]
+    },
+    {
+     "text": "NO STANDING",
+     "made": "painted",
+     "face": "gothic",
+     "at": [-949.41, 4.4, -1455.33],
+     "facing": [0, 0, -1],
+     "letterHeight": 0.42,
+     "width": 2.63,
+     "rgb": [0.02, 0.018, 0.018]
+    },
+    {
+     "text": "BUSES ONLY",
+     "made": "painted",
+     "face": "gothic",
+     "at": [-961.77, 4.37, -1455.33],
+     "facing": [0, 0, -1],
+     "letterHeight": 0.42,
+     "width": 2.41,
+     "rgb": [0.02, 0.018, 0.018]
+    },
+    {
+     "text": "BUSES ONLY",
+     "made": "painted",
+     "face": "gothic",
+     "at": [-986.49, 4.36, -1455.33],
+     "facing": [0, 0, -1],
+     "letterHeight": 0.42,
+     "width": 2.41,
+     "rgb": [0.02, 0.018, 0.018]
+    },
+    {
+     "text": "NO STANDING",
+     "made": "painted",
+     "face": "gothic",
+     "at": [-998.85, 4.37, -1455.33],
+     "facing": [0, 0, -1],
+     "letterHeight": 0.42,
+     "width": 2.63,
+     "rgb": [0.02, 0.018, 0.018]
+    },
+    {
+     "text": "NO STANDING",
+     "made": "painted",
+     "face": "gothic",
+     "at": [-1023.58, 4.39, -1455.33],
+     "facing": [0, 0, -1],
+     "letterHeight": 0.42,
+     "width": 2.63,
+     "rgb": [0.02, 0.018, 0.018]
+    },
+    {
+     "text": "BUSES ONLY",
+     "made": "painted",
+     "face": "gothic",
+     "at": [-1035.94, 4.37, -1455.33],
+     "facing": [0, 0, -1],
+     "letterHeight": 0.42,
+     "width": 2.41,
+     "rgb": [0.02, 0.018, 0.018]
+    },
+    {
+     "text": "BUSES ONLY",
+     "made": "painted",
+     "face": "gothic",
+     "at": [-1060.66, 4.04, -1455.33],
+     "facing": [0, 0, -1],
+     "letterHeight": 0.42,
+     "width": 2.41,
+     "rgb": [0.02, 0.018, 0.018]
+    },
+    {
+     "text": "NO STANDING",
+     "made": "painted",
+     "face": "gothic",
+     "at": [-1073.02, 3.68, -1455.33],
+     "facing": [0, 0, -1],
+     "letterHeight": 0.42,
+     "width": 2.63,
+     "rgb": [0.02, 0.018, 0.018]
+    },
+    {
+     "text": "NO STANDING",
+     "made": "painted",
+     "face": "gothic",
+     "at": [-1097.74, 2.99, -1455.33],
+     "facing": [0, 0, -1],
+     "letterHeight": 0.42,
+     "width": 2.63,
+     "rgb": [0.02, 0.018, 0.018]
+    },
+    {
+     "text": "BUSES ONLY",
+     "made": "painted",
+     "face": "gothic",
+     "at": [-1110.1, 2.81, -1455.33],
+     "facing": [0, 0, -1],
+     "letterHeight": 0.42,
+     "width": 2.41,
+     "rgb": [0.02, 0.018, 0.018]
+    },
+    {
+     "text": "BUSES ONLY",
+     "made": "painted",
+     "face": "gothic",
+     "at": [-1134.82, 2.58, -1455.33],
+     "facing": [0, 0, -1],
+     "letterHeight": 0.42,
+     "width": 2.41,
+     "rgb": [0.02, 0.018, 0.018]
+    },
+    {
+     "text": "BUSES ONLY",
+     "made": "painted",
+     "face": "gothic",
+     "at": [-1134.82, 2.74, -1395.28],
+     "facing": [0, 0, 1],
+     "letterHeight": 0.42,
+     "width": 2.41,
+     "rgb": [0.02, 0.018, 0.018]
+    },
+    {
+     "text": "NO STANDING",
+     "made": "painted",
+     "face": "gothic",
+     "at": [-1122.46, 2.86, -1395.28],
+     "facing": [0, 0, 1],
+     "letterHeight": 0.42,
+     "width": 2.63,
+     "rgb": [0.02, 0.018, 0.018]
+    },
+    {
+     "text": "NO STANDING",
+     "made": "painted",
+     "face": "gothic",
+     "at": [-1097.74, 3.19, -1395.28],
+     "facing": [0, 0, 1],
+     "letterHeight": 0.42,
+     "width": 2.63,
+     "rgb": [0.02, 0.018, 0.018]
+    },
+    {
+     "text": "BUSES ONLY",
+     "made": "painted",
+     "face": "gothic",
+     "at": [-1085.38, 3.39, -1395.28],
+     "facing": [0, 0, 1],
+     "letterHeight": 0.42,
+     "width": 2.41,
+     "rgb": [0.02, 0.018, 0.018]
+    },
+    {
+     "text": "BUSES ONLY",
+     "made": "painted",
+     "face": "gothic",
+     "at": [-1060.66, 3.75, -1395.28],
+     "facing": [0, 0, 1],
+     "letterHeight": 0.42,
+     "width": 2.41,
+     "rgb": [0.02, 0.018, 0.018]
+    },
+    {
+     "text": "NO STANDING",
+     "made": "painted",
+     "face": "gothic",
+     "at": [-1048.3, 3.89, -1395.28],
+     "facing": [0, 0, 1],
+     "letterHeight": 0.42,
+     "width": 2.63,
+     "rgb": [0.02, 0.018, 0.018]
+    },
+    {
+     "text": "NO STANDING",
+     "made": "painted",
+     "face": "gothic",
+     "at": [-1023.58, 4.11, -1395.28],
+     "facing": [0, 0, 1],
+     "letterHeight": 0.42,
+     "width": 2.63,
+     "rgb": [0.02, 0.018, 0.018]
+    },
+    {
+     "text": "BUSES ONLY",
+     "made": "painted",
+     "face": "gothic",
+     "at": [-1011.21, 4.22, -1395.28],
+     "facing": [0, 0, 1],
+     "letterHeight": 0.42,
+     "width": 2.41,
+     "rgb": [0.02, 0.018, 0.018]
+    },
+    {
+     "text": "BUSES ONLY",
+     "made": "painted",
+     "face": "gothic",
+     "at": [-986.49, 4.36, -1395.28],
+     "facing": [0, 0, 1],
+     "letterHeight": 0.42,
+     "width": 2.41,
+     "rgb": [0.02, 0.018, 0.018]
+    },
+    {
+     "text": "NO STANDING",
+     "made": "painted",
+     "face": "gothic",
+     "at": [-974.13, 4.35, -1395.28],
+     "facing": [0, 0, 1],
+     "letterHeight": 0.42,
+     "width": 2.63,
+     "rgb": [0.02, 0.018, 0.018]
+    },
+    {
+     "text": "NO STANDING",
+     "made": "painted",
+     "face": "gothic",
+     "at": [-949.41, 4.29, -1395.28],
+     "facing": [0, 0, 1],
+     "letterHeight": 0.42,
+     "width": 2.63,
+     "rgb": [0.02, 0.018, 0.018]
+    },
+    {
+     "text": "BUSES ONLY",
+     "made": "painted",
+     "face": "gothic",
+     "at": [-937.05, 4.31, -1395.28],
+     "facing": [0, 0, 1],
+     "letterHeight": 0.42,
+     "width": 2.41,
+     "rgb": [0.02, 0.018, 0.018]
+    },
+    {
+     "text": "BUSES ONLY",
+     "made": "painted",
+     "face": "gothic",
+     "at": [-912.33, 4.45, -1395.28],
+     "facing": [0, 0, 1],
+     "letterHeight": 0.42,
+     "width": 2.41,
+     "rgb": [0.02, 0.018, 0.018]
+    }
+   ],
+   "lights": [
+    {
+     "at": [-896.69, 3.39, -1398.48],
+     "halfWidth": [0, 0, -3.545],
+     "halfHeight": [0, 0.46, 0],
+     "facing": [1, 0, 0],
+     "rgb": [0.35, 0.174, 0.024]
+    },
+    {
+     "at": [-896.69, 3.39, -1405.73],
+     "halfWidth": [0, 0, -3.545],
+     "halfHeight": [0, 0.46, 0],
+     "facing": [1, 0, 0],
+     "rgb": [0.6, 0.548, 0.43]
+    },
+    {
+     "at": [-896.69, 3.39, -1444.88],
+     "halfWidth": [0, 0, -3.545],
+     "halfHeight": [0, 0.46, 0],
+     "facing": [1, 0, 0],
+     "rgb": [0.6, 0.548, 0.43]
+    },
+    {
+     "at": [-896.69, 3.39, -1452.13],
+     "halfWidth": [0, 0, -3.545],
+     "halfHeight": [0, 0.46, 0],
+     "facing": [1, 0, 0],
+     "rgb": [0.6, 0.548, 0.43]
+    },
+    {
+     "at": [-896.75, 3.08, -1425.3],
+     "halfWidth": [0, 0, -15.5],
+     "halfHeight": [1, 0, 0],
+     "facing": [0, -1, 0],
+     "rgb": [1, 0.9, 0.7]
+    }
+   ]
+  },
+  {
+   "order": 2,
+   "side": "west",
+   "id": "eighth_south",
+   "parts": [
+    "eighth_south"
+   ],
+   "name": "641 Eighth Avenue",
+   "address": "641-649 Eighth Avenue",
+   "mapId": 6130,
+   "x": [-938.4, -897.3],
+   "z": [-1497.3, -1470],
+   "sidewalkY": -0.57,
+   "height": 12.6,
+   "walls": [
+    {
+     "from": [-897.3, -1470],
+     "to": [-897.47, -1497.3],
+     "street": true
+    },
+    {
+     "from": [-938.4, -1470],
+     "to": [-897.3, -1470],
+     "street": true
+    }
+   ],
+   "materials": [
+    {
+     "material": "roofkit",
+     "m2": 1439.8,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [1, 1, 1],
+     "vertexColorMean": [0.085, 0.08, 0.076],
+     "roughness": 0.85
+    },
+    {
+     "material": "streak",
+     "m2": 801.3,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [0.03, 0.026, 0.022],
+     "vertexColorMean": [0.55, 3.045, 0.568],
+     "roughness": null,
+     "madeInShader": "streak"
+    },
+    {
+     "material": "brick_soot",
+     "m2": 786.8,
+     "textures": "textures/exteriors/brick_sooty",
+     "tileMeters": 1,
+     "tint": [2.82, 3.85, 3.95],
+     "vertexColorMean": [0.667, 0.618, 0.562],
+     "roughness": null
+    },
+    {
+     "material": "brick",
+     "m2": 486.9,
+     "textures": "textures/exteriors/brick_red_pressed",
+     "tileMeters": 1.4,
+     "tint": [1.86, 2.49, 2.62],
+     "vertexColorMean": [0.487, 0.518, 0.504],
+     "roughness": null
+    },
+    {
+     "material": "shopfront",
+     "m2": 140.8,
+     "textures": "textures/materials/cast_iron_painted",
+     "tileMeters": 1.5,
+     "tint": [0.158, 0.267, 0.232],
+     "vertexColorMean": [0.549, 0.549, 0.549],
+     "roughness": null
+    },
+    {
+     "material": "glass",
+     "m2": 137.4,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [0, 0, 0],
+     "vertexColorMean": [0.348, 0.518, 40.718],
+     "roughness": 0.08,
+     "madeInShader": "window"
+    },
+    {
+     "material": "pavespill",
+     "m2": 132.9,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [1, 0.7, 0.42],
+     "vertexColorMean": [0.988, 1.639, 0],
+     "roughness": null,
+     "madeInShader": "pavespill"
+    },
+    {
+     "material": "brick_paint",
+     "m2": 127.2,
+     "textures": "textures/exteriors/brick_painted",
+     "tileMeters": 1.8,
+     "tint": [0.293, 0.389, 0.555],
+     "vertexColorMean": [3.9, 3.412, 3.737],
+     "roughness": null
+    },
+    {
+     "material": "stone",
+     "m2": 91.7,
+     "textures": "textures/exteriors/stone_trim",
+     "tileMeters": 1.2,
+     "tint": [1.37, 1.91, 2.33],
+     "vertexColorMean": [0.521, 0.52, 0.518],
+     "roughness": null
+    },
+    {
+     "material": "shopglass",
+     "m2": 88.6,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [0, 0, 0],
+     "vertexColorMean": [0.523, 1.8, 60.654],
+     "roughness": 0.06,
+     "madeInShader": "shop"
+    },
+    {
+     "material": "paint",
+     "m2": 58.7,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [1, 1, 1],
+     "vertexColorMean": [0.112, 0.097, 0.071],
+     "roughness": 0.74,
+     "madeInShader": "paint"
+    },
+    {
+     "material": "sash",
+     "m2": 47.1,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [0.19, 0.15, 0.11],
+     "vertexColorMean": [0.596, 0.596, 0.596],
+     "roughness": 0.55
+    },
+    {
+     "material": "awning",
+     "m2": 27.9,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [1, 1, 1],
+     "vertexColorMean": [0.08, 0.2, 0.12],
+     "roughness": 0.92,
+     "madeInShader": "awning"
+    },
+    {
+     "material": "iron",
+     "m2": 23.5,
+     "textures": "textures/exteriors/iron_black",
+     "tileMeters": 1,
+     "tint": [3.2, 3.15, 2.85],
+     "vertexColorMean": [0.727, 0.727, 0.727],
+     "roughness": null
+    },
+    {
+     "material": "globe",
+     "m2": 21.8,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [1, 1, 1],
+     "vertexColorMean": [0.868, 0.678, 0.573],
+     "roughness": 0.15,
+     "madeInShader": "globe"
+    },
+    {
+     "material": "fascia",
+     "m2": 2.7,
+     "textures": "textures/exteriors/signs/fascia.png",
+     "tileMeters": 1,
+     "tint": null,
+     "vertexColorMean": [1, 1, 1],
+     "roughness": 0.55
+    },
+    {
+     "material": "winsigns",
+     "m2": 2.6,
+     "textures": "textures/exteriors/signs/winsigns.png",
+     "tileMeters": 1,
+     "tint": null,
+     "vertexColorMean": [1, 1, 1],
+     "roughness": 0.9
+    },
+    {
+     "material": "neon",
+     "m2": 2,
+     "textures": "textures/exteriors/signs/neon.png",
+     "tileMeters": 1,
+     "tint": null,
+     "vertexColorMean": [0.65, 0.65, 0.575],
+     "roughness": null,
+     "madeInShader": "neon"
+    }
+   ],
+   "marquees": [],
+   "doors": [],
+   "ticketBooths": [],
+   "words": [
+    {
+     "text": "BAR",
+     "made": "tube",
+     "face": "stroke",
+     "at": [-896.9, 3.65, -1473.75],
+     "facing": [1, 0, -0.01],
+     "letterHeight": 0.4,
+     "width": 0.99,
+     "rgb": [1.5, 0.12, 0.05]
+    },
+    {
+     "text": "BUSES SEEN FROM HERE",
+     "made": "tube",
+     "face": "stroke",
+     "at": [-896.9, 3.28, -1473.75],
+     "facing": [1, 0, -0.01],
+     "letterHeight": 0.17,
+     "width": 2.78,
+     "rgb": [1.5, 0.12, 0.05]
+    },
+    {
+     "text": "SHOES",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-896.94, 3.65, -1481],
+     "facing": [1, 0, -0.01],
+     "letterHeight": 0.4,
+     "width": 1.71,
+     "rgb": [0.3, 0.018, 0.012]
+    },
+    {
+     "text": "TWO FEET MINIMUM",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-896.94, 3.28, -1481],
+     "facing": [1, 0, -0.01],
+     "letterHeight": 0.17,
+     "width": 2.07,
+     "rgb": [0.3, 0.018, 0.012]
+    },
+    {
+     "text": "MEN'S WEAR",
+     "made": "tube",
+     "face": "stroke",
+     "at": [-896.98, 3.65, -1486.94],
+     "facing": [1, 0, -0.01],
+     "letterHeight": 0.4,
+     "width": 3.05,
+     "rgb": [0.16, 0.42, 1.5]
+    },
+    {
+     "text": "SLACKS $6",
+     "made": "tube",
+     "face": "stroke",
+     "at": [-896.98, 3.28, -1486.94],
+     "facing": [1, 0, -0.01],
+     "letterHeight": 0.17,
+     "width": 1.25,
+     "rgb": [0.16, 0.42, 1.5]
+    },
+    {
+     "text": "SOUVENIRS",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-897.01, 3.65, -1490.9],
+     "facing": [1, 0, -0.01],
+     "letterHeight": 0.4,
+     "width": 2.93,
+     "rgb": [0.3, 0.018, 0.012]
+    },
+    {
+     "text": "POSTCARDS  GIFTS",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-897.01, 3.28, -1490.9],
+     "facing": [1, 0, -0.01],
+     "letterHeight": 0.17,
+     "width": 2.16,
+     "rgb": [0.3, 0.018, 0.012]
+    },
+    {
+     "text": "BARBER",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-897.03, 3.65, -1494.87],
+     "facing": [1, 0, -0.01],
+     "letterHeight": 0.4,
+     "width": 2.07,
+     "rgb": [0.05, 0.08, 0.3]
+    },
+    {
+     "text": "NO WAITING",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-897.03, 3.28, -1494.87],
+     "facing": [1, 0, -0.01],
+     "letterHeight": 0.17,
+     "width": 1.23,
+     "rgb": [0.05, 0.08, 0.3]
+    },
+    {
+     "text": "BAR",
+     "made": "tube",
+     "face": "stroke",
+     "at": [-908.33, 3.65, -1469.58],
+     "facing": [0, 0, 1],
+     "letterHeight": 0.4,
+     "width": 0.99,
+     "rgb": [0.12, 1.15, 0.34]
+    },
+    {
+     "text": "LIQUORS  WINES",
+     "made": "tube",
+     "face": "stroke",
+     "at": [-908.33, 3.28, -1469.58],
+     "facing": [0, 0, 1],
+     "letterHeight": 0.17,
+     "width": 1.75,
+     "rgb": [0.12, 1.15, 0.34]
+    },
+    {
+     "text": "BAR",
+     "made": "tube",
+     "face": "stroke",
+     "at": [-904.1, 3.65, -1469.58],
+     "facing": [0, 0, 1],
+     "letterHeight": 0.4,
+     "width": 0.99,
+     "rgb": [1.5, 0.12, 0.05]
+    },
+    {
+     "text": "BUSES SEEN FROM HERE",
+     "made": "tube",
+     "face": "stroke",
+     "at": [-904.1, 3.28, -1469.58],
+     "facing": [0, 0, 1],
+     "letterHeight": 0.17,
+     "width": 2.78,
+     "rgb": [1.5, 0.12, 0.05]
+    },
+    {
+     "text": "CHECKS CASHED",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-899.87, 3.65, -1469.58],
+     "facing": [0, 0, 1],
+     "letterHeight": 0.4,
+     "width": 3.77,
+     "rgb": [0.02, 0.018, 0.018]
+    },
+    {
+     "text": "IF THEY ARE",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-899.87, 3.28, -1469.58],
+     "facing": [0, 0, 1],
+     "letterHeight": 0.17,
+     "width": 1.39,
+     "rgb": [0.02, 0.018, 0.018]
+    },
+    {
+     "text": "ROOMS",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-926.7, 9.97, -1469.91],
+     "facing": [0, 0, 1],
+     "letterHeight": 1.54,
+     "width": 7.54,
+     "rgb": [0.4, 0.37, 0.3]
+    },
+    {
+     "text": "STEAM HEAT",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-926.7, 8.19, -1469.91],
+     "facing": [0, 0, 1],
+     "letterHeight": 1.02,
+     "width": 9.77,
+     "rgb": [0.33, 0.3, 0.24]
+    },
+    {
+     "text": "TRANSIENTS",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-926.7, 6.77, -1469.91],
+     "facing": [0, 0, 1],
+     "letterHeight": 1.02,
+     "width": 9.7,
+     "rgb": [0.4, 0.37, 0.3]
+    },
+    {
+     "text": "ASK AT THE BAR",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-926.7, 5.34, -1469.91],
+     "facing": [0, 0, 1],
+     "letterHeight": 1.02,
+     "width": 10.6,
+     "rgb": [0.33, 0.3, 0.24]
+    },
+    {
+     "text": "LIQUORS",
+     "made": "tube",
+     "face": "stroke",
+     "upright": true,
+     "at": [-905.5, 6.83, -1468.83],
+     "facing": [1, 0, 0],
+     "letterHeight": 0.42,
+     "width": 0.27,
+     "rgb": [1.5, 0.12, 0.05]
+    },
+    {
+     "text": "LIQUORS",
+     "made": "tube",
+     "face": "stroke",
+     "upright": true,
+     "at": [-905.89, 6.83, -1468.83],
+     "facing": [-1, 0, 0],
+     "letterHeight": 0.42,
+     "width": 0.27,
+     "rgb": [1.5, 0.12, 0.05]
+    },
+    {
+     "text": "ROOMS",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-921.21, 5.02, -1468.65],
+     "facing": [1, 0, 0],
+     "letterHeight": 0.41,
+     "width": 1.3,
+     "rgb": [0.02, 0.018, 0.018]
+    },
+    {
+     "text": "UPSTAIRS",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-921.21, 4.44, -1468.65],
+     "facing": [1, 0, 0],
+     "letterHeight": 0.41,
+     "width": 1.3,
+     "rgb": [0.02, 0.018, 0.018]
+    },
+    {
+     "text": "ROOMS",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-921.59, 5.02, -1468.65],
+     "facing": [-1, 0, 0],
+     "letterHeight": 0.41,
+     "width": 1.3,
+     "rgb": [0.02, 0.018, 0.018]
+    },
+    {
+     "text": "UPSTAIRS",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-921.59, 4.44, -1468.65],
+     "facing": [-1, 0, 0],
+     "letterHeight": 0.41,
+     "width": 1.3,
+     "rgb": [0.02, 0.018, 0.018]
+    }
+   ],
+   "lights": [
+    {
+     "at": [-896.86, 3.51, -1473.75],
+     "halfWidth": [-0.02, 0, -3.22],
+     "halfHeight": [0, 0.46, 0],
+     "facing": [1, 0, -0.01],
+     "rgb": [0.35, 0.028, 0.012]
+    },
+    {
+     "at": [-896.91, 3.51, -1481],
+     "halfWidth": [-0.019, 0, -2.97],
+     "halfHeight": [0, 0.46, 0],
+     "facing": [1, 0, -0.01],
+     "rgb": [0.6, 0.548, 0.43]
+    },
+    {
+     "at": [-896.95, 3.51, -1486.94],
+     "halfWidth": [-0.012, 0, -1.903],
+     "halfHeight": [0, 0.46, 0],
+     "facing": [1, 0, -0.01],
+     "rgb": [0.037, 0.098, 0.35]
+    },
+    {
+     "at": [-896.97, 3.51, -1490.9],
+     "halfWidth": [-0.012, 0, -1.903],
+     "halfHeight": [0, 0.46, 0],
+     "facing": [1, 0, -0.01],
+     "rgb": [0.6, 0.548, 0.43]
+    },
+    {
+     "at": [-897, 3.51, -1494.87],
+     "halfWidth": [-0.012, 0, -1.903],
+     "halfHeight": [0, 0.46, 0],
+     "facing": [1, 0, -0.01],
+     "rgb": [0.6, 0.548, 0.43]
+    },
+    {
+     "at": [-908.33, 3.51, -1469.54],
+     "halfWidth": [2.037, 0, 0],
+     "halfHeight": [0, 0.46, 0],
+     "facing": [0, 0, 1],
+     "rgb": [0.037, 0.35, 0.103]
+    },
+    {
+     "at": [-904.1, 3.51, -1469.54],
+     "halfWidth": [2.037, 0, 0],
+     "halfHeight": [0, 0.46, 0],
+     "facing": [0, 0, 1],
+     "rgb": [0.35, 0.028, 0.012]
+    },
+    {
+     "at": [-899.87, 3.51, -1469.54],
+     "halfWidth": [2.037, 0, 0],
+     "halfHeight": [0, 0.46, 0],
+     "facing": [0, 0, 1],
+     "rgb": [0.6, 0.548, 0.43]
+    },
+    {
+     "at": [-905.49, 6.83, -1468.83],
+     "halfWidth": [0, 0, -0.625],
+     "halfHeight": [0, 2.2, 0],
+     "facing": [1, 0, 0],
+     "rgb": [0.35, 0.028, 0.012]
+    },
+    {
+     "at": [-905.91, 6.83, -1468.83],
+     "halfWidth": [0, 0, 0.625],
+     "halfHeight": [0, 2.2, 0],
+     "facing": [-1, 0, 0],
+     "rgb": [0.35, 0.028, 0.012]
+    },
+    {
+     "at": [-921.19, 4.73, -1468.65],
+     "halfWidth": [0, 0, -0.8],
+     "halfHeight": [0, 0.7, 0],
+     "facing": [1, 0, 0],
+     "rgb": [0.6, 0.555, 0.42]
+    },
+    {
+     "at": [-921.61, 4.73, -1468.65],
+     "halfWidth": [0, 0, 0.8],
+     "halfHeight": [0, 0.7, 0],
+     "facing": [-1, 0, 0],
+     "rgb": [0.6, 0.555, 0.42]
+    }
+   ]
+  },
+  {
+   "order": 3,
+   "side": "west",
+   "id": "royal_board",
+   "parts": [
+    "royal_board"
+   ],
+   "name": "Royal Cafeteria, roof sign",
+   "address": "651 Eighth Avenue",
+   "mapId": 6131,
+   "x": [-897.55, -897.5],
+   "z": [-1507, -1497.3],
+   "sidewalkY": -0.04,
+   "height": 11,
+   "walls": [],
+   "materials": [
+    {
+     "material": "roofkit",
+     "m2": 92.6,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [1, 1, 1],
+     "vertexColorMean": [0.334, 0.317, 0.263],
+     "roughness": 0.85
+    },
+    {
+     "material": "globe",
+     "m2": 9.6,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [1, 1, 1],
+     "vertexColorMean": [0.271, 0.057, 0.059],
+     "roughness": 0.15,
+     "madeInShader": "globe"
+    }
+   ],
+   "marquees": [],
+   "doors": [],
+   "ticketBooths": [],
+   "words": [
+    {
+     "text": "Royal",
+     "made": "painted",
+     "face": "script",
+     "at": [-898.9, 9.4, -1502.14],
+     "facing": [1, 0, -0.01],
+     "letterHeight": 1.78,
+     "width": 6.17,
+     "rgb": [0.45, 0.05, 0.03]
+    },
+    {
+     "text": "CAFETERIA",
+     "made": "painted",
+     "face": "slab",
+     "at": [-898.9, 7.5, -1502.14],
+     "facing": [1, 0, -0.01],
+     "letterHeight": 0.8,
+     "width": 7.38,
+     "rgb": [0.05, 0.05, 0.09]
+    }
+   ],
+   "lights": [
+    {
+     "at": [-898.79, 8.81, -1502.14],
+     "halfWidth": [-0.022, 0, -4.35],
+     "halfHeight": [0, 2.15, 0],
+     "facing": [1, 0, -0.01],
+     "rgb": [0.3, 0.286, 0.236],
+     "litByLamps": true
+    }
+   ]
+  },
+  {
+   "order": 4,
+   "side": "west",
+   "id": "eighth_north",
+   "parts": [
+    "eighth_north"
+   ],
+   "name": "655 Eighth Avenue",
+   "address": "655-661 Eighth Avenue",
+   "mapId": 6132,
+   "x": [-938.4, -897.53],
+   "z": [-1534, -1507],
+   "sidewalkY": 0.69,
+   "height": 12,
+   "walls": [
+    {
+     "from": [-897.53, -1507],
+     "to": [-897.7, -1534],
+     "street": true
+    },
+    {
+     "from": [-897.7, -1534],
+     "to": [-938.4, -1533.85],
+     "street": true
+    }
+   ],
+   "materials": [
+    {
+     "material": "roofkit",
+     "m2": 1320.5,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [1, 1, 1],
+     "vertexColorMean": [0.089, 0.084, 0.078],
+     "roughness": 0.85
+    },
+    {
+     "material": "brick_soot",
+     "m2": 1037.9,
+     "textures": "textures/exteriors/brick_sooty",
+     "tileMeters": 1,
+     "tint": [2.82, 3.85, 3.95],
+     "vertexColorMean": [0.521, 0.472, 0.43],
+     "roughness": null
+    },
+    {
+     "material": "streak",
+     "m2": 330.5,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [0.03, 0.026, 0.022],
+     "vertexColorMean": [0.465, 3.523, 0.5],
+     "roughness": null,
+     "madeInShader": "streak"
+    },
+    {
+     "material": "shopfront",
+     "m2": 235.4,
+     "textures": "textures/materials/cast_iron_painted",
+     "tileMeters": 1.5,
+     "tint": [0.158, 0.267, 0.232],
+     "vertexColorMean": [0.549, 0.549, 0.549],
+     "roughness": null
+    },
+    {
+     "material": "pavespill",
+     "m2": 203.4,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [1, 0.7, 0.42],
+     "vertexColorMean": [0.964, 2.006, 0],
+     "roughness": null,
+     "madeInShader": "pavespill"
+    },
+    {
+     "material": "shopglass",
+     "m2": 158.6,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [0, 0, 0],
+     "vertexColorMean": [0.493, 2.13, 61.351],
+     "roughness": 0.06,
+     "madeInShader": "shop"
+    },
+    {
+     "material": "brick",
+     "m2": 154.6,
+     "textures": "textures/exteriors/brick_red_pressed",
+     "tileMeters": 1.4,
+     "tint": [1.86, 2.49, 2.62],
+     "vertexColorMean": [0.593, 0.61, 0.593],
+     "roughness": null
+    },
+    {
+     "material": "stone",
+     "m2": 129.5,
+     "textures": "textures/exteriors/stone_trim",
+     "tileMeters": 1.2,
+     "tint": [1.37, 1.91, 2.33],
+     "vertexColorMean": [0.521, 0.521, 0.521],
+     "roughness": null
+    },
+    {
+     "material": "paint",
+     "m2": 83,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [1, 1, 1],
+     "vertexColorMean": [0.157, 0.136, 0.094],
+     "roughness": 0.74,
+     "madeInShader": "paint"
+    },
+    {
+     "material": "glass",
+     "m2": 82.3,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [0, 0, 0],
+     "vertexColorMean": [0.402, 0.523, 41.974],
+     "roughness": 0.08,
+     "madeInShader": "window"
+    },
+    {
+     "material": "sash",
+     "m2": 66.7,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [0.19, 0.15, 0.11],
+     "vertexColorMean": [0.598, 0.598, 0.598],
+     "roughness": 0.55
+    },
+    {
+     "material": "brick_paint",
+     "m2": 66.2,
+     "textures": "textures/exteriors/brick_painted",
+     "tileMeters": 1.8,
+     "tint": [0.293, 0.389, 0.555],
+     "vertexColorMean": [2.428, 1.971, 1.928],
+     "roughness": null
+    },
+    {
+     "material": "awning",
+     "m2": 46.8,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [1, 1, 1],
+     "vertexColorMean": [0.146, 0.139, 0.123],
+     "roughness": 0.92,
+     "madeInShader": "awning"
+    },
+    {
+     "material": "globe",
+     "m2": 40.8,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [1, 1, 1],
+     "vertexColorMean": [0.8, 0.613, 0.512],
+     "roughness": 0.15,
+     "madeInShader": "globe"
+    },
+    {
+     "material": "iron",
+     "m2": 37.4,
+     "textures": "textures/exteriors/iron_black",
+     "tileMeters": 1,
+     "tint": [3.2, 3.15, 2.85],
+     "vertexColorMean": [0.743, 0.743, 0.743],
+     "roughness": null
+    },
+    {
+     "material": "fascia",
+     "m2": 6.2,
+     "textures": "textures/exteriors/signs/fascia.png",
+     "tileMeters": 1,
+     "tint": null,
+     "vertexColorMean": [1, 1, 1],
+     "roughness": 0.55
+    },
+    {
+     "material": "winsigns",
+     "m2": 3,
+     "textures": "textures/exteriors/signs/winsigns.png",
+     "tileMeters": 1,
+     "tint": null,
+     "vertexColorMean": [1, 1, 1],
+     "roughness": 0.9
+    },
+    {
+     "material": "neon",
+     "m2": 2.9,
+     "textures": "textures/exteriors/signs/neon.png",
+     "tileMeters": 1,
+     "tint": null,
+     "vertexColorMean": [0.533, 0.767, 0.533],
+     "roughness": null,
+     "madeInShader": "neon"
+    }
+   ],
+   "marquees": [],
+   "doors": [],
+   "ticketBooths": [],
+   "words": [
+    {
+     "text": "PAWNBROKER",
+     "made": "tube",
+     "face": "stroke",
+     "at": [-897.12, 4.91, -1509.47],
+     "facing": [1, 0, -0.01],
+     "letterHeight": 0.4,
+     "width": 3.51,
+     "rgb": [1.45, 0.72, 0.1]
+    },
+    {
+     "text": "WE REMEMBER YOU",
+     "made": "tube",
+     "face": "stroke",
+     "at": [-897.12, 4.53, -1509.47],
+     "facing": [1, 0, -0.01],
+     "letterHeight": 0.17,
+     "width": 2.1,
+     "rgb": [1.45, 0.72, 0.1]
+    },
+    {
+     "text": "SCRATCH 'N' SAVE",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-897.15, 4.91, -1513.5],
+     "facing": [1, 0, -0.01],
+     "letterHeight": 0.4,
+     "width": 3.57,
+     "rgb": [0.3, 0.018, 0.012]
+    },
+    {
+     "text": "USED RECORDS",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-897.15, 4.53, -1513.5],
+     "facing": [1, 0, -0.01],
+     "letterHeight": 0.17,
+     "width": 1.72,
+     "rgb": [0.3, 0.018, 0.012]
+    },
+    {
+     "text": "LUNCHEONETTE",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-897.17, 4.91, -1517.54],
+     "facing": [1, 0, -0.01],
+     "letterHeight": 0.4,
+     "width": 3.57,
+     "rgb": [0.02, 0.018, 0.018]
+    },
+    {
+     "text": "COUNTER ONLY",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-897.17, 4.53, -1517.54],
+     "facing": [1, 0, -0.01],
+     "letterHeight": 0.17,
+     "width": 1.71,
+     "rgb": [0.02, 0.018, 0.018]
+    },
+    {
+     "text": "ORANGE DRINK",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-897.21, 4.91, -1523.5],
+     "facing": [1, 0, -0.01],
+     "letterHeight": 0.4,
+     "width": 3.83,
+     "rgb": [0.42, 0.16, 0.02]
+    },
+    {
+     "text": "FRANKS",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-897.21, 4.53, -1523.5],
+     "facing": [1, 0, -0.01],
+     "letterHeight": 0.17,
+     "width": 0.88,
+     "rgb": [0.42, 0.16, 0.02]
+    },
+    {
+     "text": "Shuffler Beer",
+     "made": "painted",
+     "face": "script",
+     "at": [-900.61, 10.35, -1523.48],
+     "facing": [1, 0, -0.01],
+     "letterHeight": 1.29,
+     "width": 5.5,
+     "rgb": [0.45, 0.05, 0.03]
+    },
+    {
+     "text": "IT GETS YOU THERE",
+     "made": "painted",
+     "face": "gothic",
+     "at": [-900.61, 8.2, -1523.48],
+     "facing": [1, 0, -0.01],
+     "letterHeight": 0.91,
+     "width": 5.5,
+     "rgb": [0.05, 0.05, 0.09]
+    },
+    {
+     "text": "ROSE BAR",
+     "made": "tube",
+     "face": "stroke",
+     "at": [-897.25, 4.91, -1530.5],
+     "facing": [1, 0, -0.01],
+     "letterHeight": 0.4,
+     "width": 2.6,
+     "rgb": [1.4, 0.2, 0.5]
+    },
+    {
+     "text": "OPEN TILL 4",
+     "made": "tube",
+     "face": "stroke",
+     "at": [-897.25, 4.53, -1530.5],
+     "facing": [1, 0, -0.01],
+     "letterHeight": 0.17,
+     "width": 1.37,
+     "rgb": [1.4, 0.2, 0.5]
+    },
+    {
+     "text": "ROSE BAR",
+     "made": "tube",
+     "face": "stroke",
+     "at": [-901.47, 4.91, -1534.41],
+     "facing": [0, 0, -1],
+     "letterHeight": 0.4,
+     "width": 2.6,
+     "rgb": [1.4, 0.2, 0.5]
+    },
+    {
+     "text": "LADIES INVITED",
+     "made": "tube",
+     "face": "stroke",
+     "at": [-901.47, 4.53, -1534.41],
+     "facing": [0, 0, -1],
+     "letterHeight": 0.17,
+     "width": 1.74,
+     "rgb": [1.4, 0.2, 0.5]
+    },
+    {
+     "text": "NEWS",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-908.1, 4.91, -1534.39],
+     "facing": [0, 0, -1],
+     "letterHeight": 0.4,
+     "width": 1.35,
+     "rgb": [0.02, 0.018, 0.018]
+    },
+    {
+     "text": "OUT OF TOWN PAPERS",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-908.1, 4.53, -1534.39],
+     "facing": [0, 0, -1],
+     "letterHeight": 0.17,
+     "width": 2.48,
+     "rgb": [0.02, 0.018, 0.018]
+    },
+    {
+     "text": "PIZZA",
+     "made": "tube",
+     "face": "stroke",
+     "at": [-914.73, 4.91, -1534.36],
+     "facing": [0, 0, -1],
+     "letterHeight": 0.4,
+     "width": 1.49,
+     "rgb": [1.5, 0.12, 0.05]
+    },
+    {
+     "text": "BY THE SLICE",
+     "made": "tube",
+     "face": "stroke",
+     "at": [-914.73, 4.53, -1534.36],
+     "facing": [0, 0, -1],
+     "letterHeight": 0.17,
+     "width": 1.54,
+     "rgb": [1.5, 0.12, 0.05]
+    },
+    {
+     "text": "HATS",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-921.37, 4.91, -1534.34],
+     "facing": [0, 0, -1],
+     "letterHeight": 0.4,
+     "width": 1.35,
+     "rgb": [0.3, 0.018, 0.012]
+    },
+    {
+     "text": "BLOCKED",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-921.37, 4.53, -1534.34],
+     "facing": [0, 0, -1],
+     "letterHeight": 0.17,
+     "width": 1.02,
+     "rgb": [0.3, 0.018, 0.012]
+    },
+    {
+     "text": "TAILOR",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-928, 4.91, -1534.31],
+     "facing": [0, 0, -1],
+     "letterHeight": 0.4,
+     "width": 1.83,
+     "rgb": [0.05, 0.08, 0.3]
+    },
+    {
+     "text": "WHILE U WAIT",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-928, 4.53, -1534.31],
+     "facing": [0, 0, -1],
+     "letterHeight": 0.17,
+     "width": 1.45,
+     "rgb": [0.05, 0.08, 0.3]
+    },
+    {
+     "text": "CAMERAS",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-934.63, 4.91, -1534.29],
+     "facing": [0, 0, -1],
+     "letterHeight": 0.4,
+     "width": 2.43,
+     "rgb": [0.3, 0.018, 0.012]
+    },
+    {
+     "text": "RADIOS  FILM",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-934.63, 4.53, -1534.29],
+     "facing": [0, 0, -1],
+     "letterHeight": 0.17,
+     "width": 1.45,
+     "rgb": [0.3, 0.018, 0.012]
+    }
+   ],
+   "lights": [
+    {
+     "at": [-897.09, 4.77, -1509.47],
+     "halfWidth": [-0.012, 0, -1.937],
+     "halfHeight": [0, 0.46, 0],
+     "facing": [1, 0, -0.01],
+     "rgb": [0.35, 0.174, 0.024]
+    },
+    {
+     "at": [-897.11, 4.77, -1513.5],
+     "halfWidth": [-0.012, 0, -1.937],
+     "halfHeight": [0, 0.46, 0],
+     "facing": [1, 0, -0.01],
+     "rgb": [0.6, 0.548, 0.43]
+    },
+    {
+     "at": [-897.14, 4.77, -1517.54],
+     "halfWidth": [-0.012, 0, -1.937],
+     "halfHeight": [0, 0.46, 0],
+     "facing": [1, 0, -0.01],
+     "rgb": [0.6, 0.548, 0.43]
+    },
+    {
+     "at": [-897.17, 4.77, -1523.5],
+     "halfWidth": [-0.019, 0, -2.97],
+     "halfHeight": [0, 0.46, 0],
+     "facing": [1, 0, -0.01],
+     "rgb": [0.6, 0.548, 0.43]
+    },
+    {
+     "at": [-900.5, 9.69, -1523.48],
+     "halfWidth": [-0.019, 0, -3.1],
+     "halfHeight": [0, 2.4, 0],
+     "facing": [1, 0, -0.01],
+     "rgb": [0.3, 0.286, 0.236],
+     "litByLamps": true
+    },
+    {
+     "at": [-897.22, 4.77, -1530.5],
+     "halfWidth": [-0.019, 0, -2.97],
+     "halfHeight": [0, 0.46, 0],
+     "facing": [1, 0, -0.01],
+     "rgb": [0.35, 0.05, 0.125]
+    },
+    {
+     "at": [-901.47, 4.77, -1534.45],
+     "halfWidth": [-3.237, 0, 0.012],
+     "halfHeight": [0, 0.46, 0],
+     "facing": [0, 0, -1],
+     "rgb": [0.35, 0.05, 0.125]
+    },
+    {
+     "at": [-908.1, 4.77, -1534.42],
+     "halfWidth": [-3.237, 0, 0.012],
+     "halfHeight": [0, 0.46, 0],
+     "facing": [0, 0, -1],
+     "rgb": [0.6, 0.548, 0.43]
+    },
+    {
+     "at": [-914.73, 4.77, -1534.4],
+     "halfWidth": [-3.237, 0, 0.012],
+     "halfHeight": [0, 0.46, 0],
+     "facing": [0, 0, -1],
+     "rgb": [0.35, 0.028, 0.012]
+    },
+    {
+     "at": [-921.37, 4.77, -1534.37],
+     "halfWidth": [-3.237, 0, 0.012],
+     "halfHeight": [0, 0.46, 0],
+     "facing": [0, 0, -1],
+     "rgb": [0.6, 0.548, 0.43]
+    },
+    {
+     "at": [-928, 4.77, -1534.35],
+     "halfWidth": [-3.237, 0, 0.012],
+     "halfHeight": [0, 0.46, 0],
+     "facing": [0, 0, -1],
+     "rgb": [0.6, 0.548, 0.43]
+    },
+    {
+     "at": [-934.63, 4.77, -1534.32],
+     "halfWidth": [-3.237, 0, 0.012],
+     "halfHeight": [0, 0.46, 0],
+     "facing": [0, 0, -1],
+     "rgb": [0.6, 0.548, 0.43]
+    }
+   ]
+  },
+  {
+   "order": 1,
+   "side": "east",
+   "id": "eighth620",
+   "parts": [
+    "eighth620"
+   ],
+   "name": "620 Eighth Avenue",
+   "address": "620 Eighth Avenue",
+   "mapId": 920001,
+   "x": [-866.15, -836],
+   "z": [-1425, -1395.65],
+   "sidewalkY": -0.25,
+   "height": 22,
+   "walls": [
+    {
+     "from": [-866.15, -1425],
+     "to": [-866.15, -1395.65],
+     "street": true
+    },
+    {
+     "from": [-866.15, -1395.65],
+     "to": [-836, -1395.65],
+     "street": true
+    }
+   ],
+   "materials": [
+    {
+     "material": "roofkit",
+     "m2": 1804.1,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [1, 1, 1],
+     "vertexColorMean": [0.138, 0.156, 0.158],
+     "roughness": 0.85
+    },
+    {
+     "material": "brick_soot",
+     "m2": 921.6,
+     "textures": "textures/exteriors/brick_sooty",
+     "tileMeters": 1,
+     "tint": [2.82, 3.85, 3.95],
+     "vertexColorMean": [0.648, 0.605, 0.547],
+     "roughness": null
+    },
+    {
+     "material": "glass",
+     "m2": 645.6,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [0, 0, 0],
+     "vertexColorMean": [0.338, 1.252, 43.643],
+     "roughness": 0.08,
+     "madeInShader": "window"
+    },
+    {
+     "material": "streak",
+     "m2": 254.7,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [0.03, 0.026, 0.022],
+     "vertexColorMean": [0.49, 4.8, 0.596],
+     "roughness": null,
+     "madeInShader": "streak"
+    },
+    {
+     "material": "pavespill",
+     "m2": 235,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [1, 0.7, 0.42],
+     "vertexColorMean": [0.922, 2.046, 0],
+     "roughness": null,
+     "madeInShader": "pavespill"
+    },
+    {
+     "material": "shopfront",
+     "m2": 209.2,
+     "textures": "textures/materials/cast_iron_painted",
+     "tileMeters": 1.5,
+     "tint": [0.158, 0.267, 0.232],
+     "vertexColorMean": [0.548, 0.548, 0.548],
+     "roughness": null
+    },
+    {
+     "material": "shopglass",
+     "m2": 139.4,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [0, 0, 0],
+     "vertexColorMean": [0.546, 2.006, 60.646],
+     "roughness": 0.06,
+     "madeInShader": "shop"
+    },
+    {
+     "material": "stone",
+     "m2": 75.9,
+     "textures": "textures/exteriors/stone_trim",
+     "tileMeters": 1.2,
+     "tint": [1.37, 1.91, 2.33],
+     "vertexColorMean": [0.479, 0.479, 0.479],
+     "roughness": null
+    },
+    {
+     "material": "paint",
+     "m2": 74.1,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [1, 1, 1],
+     "vertexColorMean": [0.145, 0.127, 0.09],
+     "roughness": 0.74,
+     "madeInShader": "paint"
+    },
+    {
+     "material": "sash",
+     "m2": 60.6,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [0.19, 0.15, 0.11],
+     "vertexColorMean": [0.599, 0.599, 0.599],
+     "roughness": 0.55
+    },
+    {
+     "material": "awning",
+     "m2": 47.6,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [1, 1, 1],
+     "vertexColorMean": [0.085, 0.15, 0.16],
+     "roughness": 0.92,
+     "madeInShader": "awning"
+    },
+    {
+     "material": "brick_paint",
+     "m2": 47.2,
+     "textures": "textures/exteriors/brick_painted",
+     "tileMeters": 1.8,
+     "tint": [0.293, 0.389, 0.555],
+     "vertexColorMean": [0.685, 0.685, 0.685],
+     "roughness": null
+    },
+    {
+     "material": "iron",
+     "m2": 33.1,
+     "textures": "textures/exteriors/iron_black",
+     "tileMeters": 1,
+     "tint": [3.2, 3.15, 2.85],
+     "vertexColorMean": [0.743, 0.743, 0.743],
+     "roughness": null
+    },
+    {
+     "material": "globe",
+     "m2": 29,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [1, 1, 1],
+     "vertexColorMean": [0.783, 0.758, 0.619],
+     "roughness": 0.15,
+     "madeInShader": "globe"
+    },
+    {
+     "material": "fascia",
+     "m2": 6.6,
+     "textures": "textures/exteriors/signs/fascia.png",
+     "tileMeters": 1,
+     "tint": null,
+     "vertexColorMean": [1, 1, 1],
+     "roughness": 0.55
+    },
+    {
+     "material": "neon",
+     "m2": 3.9,
+     "textures": "textures/exteriors/signs/neon.png",
+     "tileMeters": 1,
+     "tint": null,
+     "vertexColorMean": [0.637, 0.513, 0.713],
+     "roughness": null,
+     "madeInShader": "neon"
+    },
+    {
+     "material": "winsigns",
+     "m2": 3.1,
+     "textures": "textures/exteriors/signs/winsigns.png",
+     "tileMeters": 1,
+     "tint": null,
+     "vertexColorMean": [1, 1, 1],
+     "roughness": 0.9
+    }
+   ],
+   "marquees": [],
+   "doors": [],
+   "ticketBooths": [],
+   "words": [
+    {
+     "text": "PIZZA",
+     "made": "tube",
+     "face": "stroke",
+     "at": [-866.57, 3.97, -1422.18],
+     "facing": [-1, 0, 0],
+     "letterHeight": 0.4,
+     "width": 1.49,
+     "rgb": [1.5, 0.12, 0.05]
+    },
+    {
+     "text": "BY THE SLICE",
+     "made": "tube",
+     "face": "stroke",
+     "at": [-866.57, 3.6, -1422.18],
+     "facing": [-1, 0, 0],
+     "letterHeight": 0.17,
+     "width": 1.54,
+     "rgb": [1.5, 0.12, 0.05]
+    },
+    {
+     "text": "BOOKS",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-866.57, 3.97, -1417.44],
+     "facing": [-1, 0, 0],
+     "letterHeight": 0.4,
+     "width": 1.71,
+     "rgb": [0.3, 0.018, 0.012]
+    },
+    {
+     "text": "BACK DATE MAGAZINES",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-866.57, 3.6, -1417.44],
+     "facing": [-1, 0, 0],
+     "letterHeight": 0.17,
+     "width": 2.62,
+     "rgb": [0.3, 0.018, 0.012]
+    },
+    {
+     "text": "NEWS",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-866.57, 3.97, -1412.7],
+     "facing": [-1, 0, 0],
+     "letterHeight": 0.4,
+     "width": 1.35,
+     "rgb": [0.02, 0.018, 0.018]
+    },
+    {
+     "text": "OUT OF TOWN PAPERS",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-866.57, 3.6, -1412.7],
+     "facing": [-1, 0, 0],
+     "letterHeight": 0.17,
+     "width": 2.48,
+     "rgb": [0.02, 0.018, 0.018]
+    },
+    {
+     "text": "RADIOS",
+     "made": "tube",
+     "face": "stroke",
+     "at": [-866.57, 3.97, -1407.95],
+     "facing": [-1, 0, 0],
+     "letterHeight": 0.4,
+     "width": 1.85,
+     "rgb": [0.16, 0.42, 1.5]
+    },
+    {
+     "text": "BATTERIES",
+     "made": "tube",
+     "face": "stroke",
+     "at": [-866.57, 3.6, -1407.95],
+     "facing": [-1, 0, 0],
+     "letterHeight": 0.17,
+     "width": 1.25,
+     "rgb": [0.16, 0.42, 1.5]
+    },
+    {
+     "text": "MEN'S WEAR",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-866.57, 3.97, -1403.21],
+     "facing": [-1, 0, 0],
+     "letterHeight": 0.4,
+     "width": 3.05,
+     "rgb": [0.05, 0.08, 0.3]
+    },
+    {
+     "text": "SLACKS $6",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-866.57, 3.6, -1403.21],
+     "facing": [-1, 0, 0],
+     "letterHeight": 0.17,
+     "width": 1.25,
+     "rgb": [0.05, 0.08, 0.3]
+    },
+    {
+     "text": "LIQUORS",
+     "made": "tube",
+     "face": "stroke",
+     "at": [-866.57, 3.97, -1398.47],
+     "facing": [-1, 0, 0],
+     "letterHeight": 0.4,
+     "width": 2.19,
+     "rgb": [0.12, 1.15, 0.34]
+    },
+    {
+     "text": "WINES",
+     "made": "tube",
+     "face": "stroke",
+     "at": [-866.57, 3.6, -1398.47],
+     "facing": [-1, 0, 0],
+     "letterHeight": 0.17,
+     "width": 0.63,
+     "rgb": [0.12, 1.15, 0.34]
+    },
+    {
+     "text": "LIQUORS",
+     "made": "tube",
+     "face": "stroke",
+     "at": [-860.82, 3.97, -1395.23],
+     "facing": [0, 0, 1],
+     "letterHeight": 0.4,
+     "width": 2.19,
+     "rgb": [0.12, 1.15, 0.34]
+    },
+    {
+     "text": "WINES",
+     "made": "tube",
+     "face": "stroke",
+     "at": [-860.82, 3.6, -1395.23],
+     "facing": [0, 0, 1],
+     "letterHeight": 0.17,
+     "width": 0.63,
+     "rgb": [0.12, 1.15, 0.34]
+    },
+    {
+     "text": "EMPLOYMENT AGENCY",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-851.08, 3.97, -1395.23],
+     "facing": [0, 0, 1],
+     "letterHeight": 0.4,
+     "width": 5.81,
+     "rgb": [0.02, 0.018, 0.018]
+    },
+    {
+     "text": "MOSTLY DISHES",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-851.08, 3.6, -1395.23],
+     "facing": [0, 0, 1],
+     "letterHeight": 0.17,
+     "width": 1.77,
+     "rgb": [0.02, 0.018, 0.018]
+    },
+    {
+     "text": "PARCELS",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-841.33, 3.97, -1395.23],
+     "facing": [0, 0, 1],
+     "letterHeight": 0.4,
+     "width": 2.4,
+     "rgb": [0.05, 0.08, 0.3]
+    },
+    {
+     "text": "CHECKED AND FORGOTTEN",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-841.33, 3.6, -1395.23],
+     "facing": [0, 0, 1],
+     "letterHeight": 0.17,
+     "width": 3.01,
+     "rgb": [0.05, 0.08, 0.3]
+    }
+   ],
+   "lights": [
+    {
+     "at": [-866.61, 3.83, -1422.18],
+     "halfWidth": [0, 0, 2.291],
+     "halfHeight": [0, 0.46, 0],
+     "facing": [-1, 0, 0],
+     "rgb": [0.35, 0.028, 0.012]
+    },
+    {
+     "at": [-866.61, 3.83, -1417.44],
+     "halfWidth": [0, 0, 2.291],
+     "halfHeight": [0, 0.46, 0],
+     "facing": [-1, 0, 0],
+     "rgb": [0.6, 0.548, 0.43]
+    },
+    {
+     "at": [-866.61, 3.83, -1412.7],
+     "halfWidth": [0, 0, 2.291],
+     "halfHeight": [0, 0.46, 0],
+     "facing": [-1, 0, 0],
+     "rgb": [0.6, 0.548, 0.43]
+    },
+    {
+     "at": [-866.61, 3.83, -1407.95],
+     "halfWidth": [0, 0, 2.291],
+     "halfHeight": [0, 0.46, 0],
+     "facing": [-1, 0, 0],
+     "rgb": [0.037, 0.098, 0.35]
+    },
+    {
+     "at": [-866.61, 3.83, -1403.21],
+     "halfWidth": [0, 0, 2.291],
+     "halfHeight": [0, 0.46, 0],
+     "facing": [-1, 0, 0],
+     "rgb": [0.6, 0.548, 0.43]
+    },
+    {
+     "at": [-866.61, 3.83, -1398.47],
+     "halfWidth": [0, 0, 2.291],
+     "halfHeight": [0, 0.46, 0],
+     "facing": [-1, 0, 0],
+     "rgb": [0.037, 0.35, 0.103]
+    },
+    {
+     "at": [-860.82, 3.83, -1395.19],
+     "halfWidth": [4.795, 0, 0],
+     "halfHeight": [0, 0.46, 0],
+     "facing": [0, 0, 1],
+     "rgb": [0.037, 0.35, 0.103]
+    },
+    {
+     "at": [-851.08, 3.83, -1395.19],
+     "halfWidth": [4.795, 0, 0],
+     "halfHeight": [0, 0.46, 0],
+     "facing": [0, 0, 1],
+     "rgb": [0.6, 0.548, 0.43]
+    },
+    {
+     "at": [-841.33, 3.83, -1395.19],
+     "halfWidth": [4.795, 0, 0],
+     "halfHeight": [0, 0.46, 0],
+     "facing": [0, 0, 1],
+     "rgb": [0.6, 0.548, 0.43]
+    }
+   ]
+  },
+  {
+   "order": 2,
+   "side": "east",
+   "id": "eighth630",
+   "parts": [
+    "eighth630"
+   ],
+   "name": "630 Eighth Avenue",
+   "address": "630 Eighth Avenue",
+   "mapId": 920140,
+   "x": [-866.15, -866.15],
+   "z": [-1446.2, -1425],
+   "sidewalkY": -0.62,
+   "height": 15,
+   "walls": [
+    {
+     "from": [-866.15, -1446.2],
+     "to": [-866.15, -1425],
+     "street": true
+    }
+   ],
+   "materials": [
+    {
+     "material": "roofkit",
+     "m2": 814.7,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [1, 1, 1],
+     "vertexColorMean": [0.1, 0.094, 0.085],
+     "roughness": 0.85
+    },
+    {
+     "material": "brick_soot",
+     "m2": 520.9,
+     "textures": "textures/exteriors/brick_sooty",
+     "tileMeters": 1,
+     "tint": [2.82, 3.85, 3.95],
+     "vertexColorMean": [0.36, 0.324, 0.303],
+     "roughness": null
+    },
+    {
+     "material": "streak",
+     "m2": 260.4,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [0.03, 0.026, 0.022],
+     "vertexColorMean": [0.493, 3.813, 0.572],
+     "roughness": null,
+     "madeInShader": "streak"
+    },
+    {
+     "material": "shopfront",
+     "m2": 71.1,
+     "textures": "textures/materials/cast_iron_painted",
+     "tileMeters": 1.5,
+     "tint": [0.158, 0.267, 0.232],
+     "vertexColorMean": [0.55, 0.55, 0.55],
+     "roughness": null
+    },
+    {
+     "material": "glass",
+     "m2": 57.7,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [0, 0, 0],
+     "vertexColorMean": [0.232, 0.526, 39.551],
+     "roughness": 0.08,
+     "madeInShader": "window"
+    },
+    {
+     "material": "brick",
+     "m2": 56.7,
+     "textures": "textures/exteriors/brick_red_pressed",
+     "tileMeters": 1.4,
+     "tint": [1.86, 2.49, 2.62],
+     "vertexColorMean": [0.591, 0.422, 0.388],
+     "roughness": null
+    },
+    {
+     "material": "brick_paint",
+     "m2": 50.1,
+     "textures": "textures/exteriors/brick_painted",
+     "tileMeters": 1.8,
+     "tint": [0.293, 0.389, 0.555],
+     "vertexColorMean": [2.95, 2.622, 2.868],
+     "roughness": null
+    },
+    {
+     "material": "shopglass",
+     "m2": 45.7,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [0, 0, 0],
+     "vertexColorMean": [0.257, 2.134, 60.638],
+     "roughness": 0.06,
+     "madeInShader": "shop"
+    },
+    {
+     "material": "iron",
+     "m2": 44.4,
+     "textures": "textures/exteriors/iron_black",
+     "tileMeters": 1,
+     "tint": [3.2, 3.15, 2.85],
+     "vertexColorMean": [0.24, 0.228, 0.225],
+     "roughness": null
+    },
+    {
+     "material": "stone",
+     "m2": 39.7,
+     "textures": "textures/exteriors/stone_trim",
+     "tileMeters": 1.2,
+     "tint": [1.37, 1.91, 2.33],
+     "vertexColorMean": [0.542, 0.542, 0.542],
+     "roughness": null
+    },
+    {
+     "material": "paint",
+     "m2": 38.9,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [1, 1, 1],
+     "vertexColorMean": [0.128, 0.09, 0.038],
+     "roughness": 0.74,
+     "madeInShader": "paint"
+    },
+    {
+     "material": "pavespill",
+     "m2": 25.4,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [1, 0.7, 0.42],
+     "vertexColorMean": [0.878, 1.45, 0],
+     "roughness": null,
+     "madeInShader": "pavespill"
+    },
+    {
+     "material": "globe",
+     "m2": 25.3,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [1, 1, 1],
+     "vertexColorMean": [0.607, 0.31, 0.236],
+     "roughness": 0.15,
+     "madeInShader": "globe"
+    },
+    {
+     "material": "sash",
+     "m2": 20.5,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [0.19, 0.15, 0.11],
+     "vertexColorMean": [0.598, 0.598, 0.598],
+     "roughness": 0.55
+    },
+    {
+     "material": "awning",
+     "m2": 8.6,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [1, 1, 1],
+     "vertexColorMean": [0.08, 0.2, 0.12],
+     "roughness": 0.92,
+     "madeInShader": "awning"
+    },
+    {
+     "material": "fascia",
+     "m2": 2.4,
+     "textures": "textures/exteriors/signs/fascia.png",
+     "tileMeters": 1,
+     "tint": null,
+     "vertexColorMean": [1, 1, 1],
+     "roughness": 0.55
+    },
+    {
+     "material": "winsigns",
+     "m2": 1.1,
+     "textures": "textures/exteriors/signs/winsigns.png",
+     "tileMeters": 1,
+     "tint": null,
+     "vertexColorMean": [1, 1, 1],
+     "roughness": 0.9
+    }
+   ],
+   "marquees": [],
+   "doors": [],
+   "ticketBooths": [],
+   "words": [
+    {
+     "text": "BAR",
+     "made": "painted",
+     "face": "gothic",
+     "at": [-866.59, 3.66, -1444.93],
+     "facing": [-1, 0, 0],
+     "letterHeight": 0.85,
+     "width": 1.6,
+     "rgb": [1.5, 0.12, 0.05]
+    },
+    {
+     "text": "TRANSFER",
+     "made": "painted",
+     "face": "gothic",
+     "at": [-866.59, 3.66, -1442.9],
+     "facing": [-1, 0, 0],
+     "letterHeight": 0.76,
+     "width": 1.98,
+     "rgb": [1.5, 0.12, 0.05]
+    },
+    {
+     "text": "BAR",
+     "made": "painted",
+     "face": "gothic",
+     "at": [-866.59, 3.66, -1440.87],
+     "facing": [-1, 0, 0],
+     "letterHeight": 0.85,
+     "width": 1.6,
+     "rgb": [1.5, 0.12, 0.05]
+    },
+    {
+     "text": "BAR",
+     "made": "tube",
+     "face": "stroke",
+     "at": [-867.5, 5.28, -1445.06],
+     "facing": [0, 0, 1],
+     "letterHeight": 0.64,
+     "width": 1.3,
+     "rgb": [1.5, 0.12, 0.05]
+    },
+    {
+     "text": "BAR",
+     "made": "tube",
+     "face": "stroke",
+     "at": [-867.5, 5.28, -1445.45],
+     "facing": [0, 0, -1],
+     "letterHeight": 0.64,
+     "width": 1.3,
+     "rgb": [1.5, 0.12, 0.05]
+    },
+    {
+     "text": "SUCCESS SCHOOL",
+     "made": "painted",
+     "face": "gothic",
+     "upright": true,
+     "at": [-866.28, 9.46, -1445.85],
+     "facing": [-1, 0, 0],
+     "letterHeight": 0.43,
+     "width": 0.26,
+     "rgb": [0.05, 0.04, 0.03]
+    },
+    {
+     "text": "SUCCESS",
+     "made": "painted",
+     "face": "gothic",
+     "at": [-865.57, 17.07, -1442.85],
+     "facing": [-1, 0, 0],
+     "letterHeight": 1.31,
+     "width": 5.51,
+     "rgb": [0.05, 0.04, 0.03]
+    },
+    {
+     "text": "BUSINESS SCHOOL  AGES 21 TO 70",
+     "made": "painted",
+     "face": "gothic",
+     "at": [-865.57, 15.67, -1442.85],
+     "facing": [-1, 0, 0],
+     "letterHeight": 0.59,
+     "width": 5.6,
+     "rgb": [0.05, 0.04, 0.03]
+    },
+    {
+     "text": "HI-FI DISCOUNT",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-866.57, 3.6, -1436.3],
+     "facing": [-1, 0, 0],
+     "letterHeight": 0.4,
+     "width": 4.03,
+     "rgb": [0.02, 0.018, 0.018]
+    },
+    {
+     "text": "STEREO  TAPE DECKS",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-866.57, 3.23, -1436.3],
+     "facing": [-1, 0, 0],
+     "letterHeight": 0.17,
+     "width": 2.48,
+     "rgb": [0.02, 0.018, 0.018]
+    },
+    {
+     "text": "BUS STOP CAFE",
+     "made": "tube",
+     "face": "stroke",
+     "at": [-866.57, 3.6, -1430.78],
+     "facing": [-1, 0, 0],
+     "letterHeight": 0.4,
+     "width": 3.09,
+     "rgb": [1.5, 0.12, 0.05]
+    },
+    {
+     "text": "HOT PLATES  SANDWICHES",
+     "made": "tube",
+     "face": "stroke",
+     "at": [-866.57, 3.23, -1430.78],
+     "facing": [-1, 0, 0],
+     "letterHeight": 0.17,
+     "width": 2.99,
+     "rgb": [1.5, 0.12, 0.05]
+    },
+    {
+     "text": "EVERY SUIT $45",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-866.57, 3.6, -1427.22],
+     "facing": [-1, 0, 0],
+     "letterHeight": 0.4,
+     "width": 3.09,
+     "rgb": [0.02, 0.018, 0.018]
+    },
+    {
+     "text": "EVERY COAT TOO",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-866.57, 3.23, -1427.22],
+     "facing": [-1, 0, 0],
+     "letterHeight": 0.17,
+     "width": 1.94,
+     "rgb": [0.02, 0.018, 0.018]
+    },
+    {
+     "text": "PORTRAITS",
+     "made": "painted",
+     "face": "gothic",
+     "at": [-866.28, 6.16, -1430.44],
+     "facing": [-1, 0, 0],
+     "letterHeight": 0.71,
+     "width": 3.6,
+     "rgb": [0.02, 0.018, 0.018]
+    },
+    {
+     "text": "WHILE YOU WAIT FOR A BUS",
+     "made": "painted",
+     "face": "gothic",
+     "at": [-866.28, 5.4, -1430.44],
+     "facing": [-1, 0, 0],
+     "letterHeight": 0.33,
+     "width": 4.16,
+     "rgb": [0.02, 0.018, 0.018]
+    },
+    {
+     "text": "ONE FLIGHT UP",
+     "made": "painted",
+     "face": "gothic",
+     "at": [-866.28, 4.84, -1430.44],
+     "facing": [-1, 0, 0],
+     "letterHeight": 0.44,
+     "width": 3.03,
+     "rgb": [0.3, 0.018, 0.012]
+    },
+    {
+     "text": "EVERY COAT",
+     "made": "painted",
+     "face": "gothic",
+     "at": [-866.28, 6.46, -1426.55],
+     "facing": [-1, 0, 0],
+     "letterHeight": 0.45,
+     "width": 2.44,
+     "rgb": [0.5, 0.48, 0.42]
+    },
+    {
+     "text": "$45",
+     "made": "painted",
+     "face": "gothic",
+     "at": [-866.28, 5.52, -1426.55],
+     "facing": [-1, 0, 0],
+     "letterHeight": 0.83,
+     "width": 1.58,
+     "rgb": [0.5, 0.48, 0.42]
+    },
+    {
+     "text": "ALL ONE PRICE",
+     "made": "painted",
+     "face": "gothic",
+     "at": [-866.28, 4.66, -1426.55],
+     "facing": [-1, 0, 0],
+     "letterHeight": 0.33,
+     "width": 2.31,
+     "rgb": [0.5, 0.48, 0.42]
+    },
+    {
+     "text": "EAT",
+     "made": "tube",
+     "face": "stroke",
+     "at": [-867.45, 5.23, -1432.2],
+     "facing": [0, 0, 1],
+     "letterHeight": 0.6,
+     "width": 1.2,
+     "rgb": [1.45, 0.72, 0.1]
+    },
+    {
+     "text": "EAT",
+     "made": "tube",
+     "face": "stroke",
+     "at": [-867.45, 5.23, -1432.6],
+     "facing": [0, 0, -1],
+     "letterHeight": 0.6,
+     "width": 1.2,
+     "rgb": [1.45, 0.72, 0.1]
+    }
+   ],
+   "lights": [
+    {
+     "at": [-866.65, 3.63, -1444.93],
+     "halfWidth": [0, 0, 0.968],
+     "halfHeight": [0, 0.6, 0],
+     "facing": [-1, 0, 0],
+     "rgb": [0.4, 0.032, 0.013]
+    },
+    {
+     "at": [-866.65, 3.63, -1442.9],
+     "halfWidth": [0, 0, 1.065],
+     "halfHeight": [0, 0.6, 0],
+     "facing": [-1, 0, 0],
+     "rgb": [0.4, 0.032, 0.013]
+    },
+    {
+     "at": [-866.65, 3.63, -1440.87],
+     "halfWidth": [0, 0, 0.968],
+     "halfHeight": [0, 0.6, 0],
+     "facing": [-1, 0, 0],
+     "rgb": [0.4, 0.032, 0.013]
+    },
+    {
+     "at": [-867.5, 5.28, -1445.04],
+     "halfWidth": [0.8, 0, 0],
+     "halfHeight": [0, 0.6, 0],
+     "facing": [0, 0, 1],
+     "rgb": [0.35, 0.028, 0.012]
+    },
+    {
+     "at": [-867.5, 5.28, -1445.46],
+     "halfWidth": [-0.8, 0, 0],
+     "halfHeight": [0, 0.6, 0],
+     "facing": [0, 0, -1],
+     "rgb": [0.35, 0.028, 0.012]
+    },
+    {
+     "at": [-865.68, 16.63, -1442.85],
+     "halfWidth": [0, 0, 3.15],
+     "halfHeight": [0, 1.65, 0],
+     "facing": [-1, 0, 0],
+     "rgb": [0.3, 0.286, 0.236],
+     "litByLamps": true
+    },
+    {
+     "at": [-866.61, 3.46, -1436.3],
+     "halfWidth": [0, 0, 2.77],
+     "halfHeight": [0, 0.46, 0],
+     "facing": [-1, 0, 0],
+     "rgb": [0.6, 0.548, 0.43]
+    },
+    {
+     "at": [-866.61, 3.46, -1430.78],
+     "halfWidth": [0, 0, 1.695],
+     "halfHeight": [0, 0.46, 0],
+     "facing": [-1, 0, 0],
+     "rgb": [0.35, 0.028, 0.012]
+    },
+    {
+     "at": [-866.61, 3.46, -1427.22],
+     "halfWidth": [0, 0, 1.695],
+     "halfHeight": [0, 0.46, 0],
+     "facing": [-1, 0, 0],
+     "rgb": [0.6, 0.548, 0.43]
+    },
+    {
+     "at": [-867.45, 5.23, -1432.19],
+     "halfWidth": [0.75, 0, 0],
+     "halfHeight": [0, 0.75, 0],
+     "facing": [0, 0, 1],
+     "rgb": [0.35, 0.174, 0.024]
+    },
+    {
+     "at": [-867.45, 5.23, -1432.61],
+     "halfWidth": [-0.75, 0, 0],
+     "halfHeight": [0, 0.75, 0],
+     "facing": [0, 0, -1],
+     "rgb": [0.35, 0.174, 0.024]
+    }
+   ]
+  },
+  {
+   "order": 3,
+   "side": "east",
+   "id": "eighth636",
+   "parts": [
+    "eighth636"
+   ],
+   "name": "636 Eighth Avenue",
+   "address": "636 Eighth Avenue",
+   "mapId": 920002,
+   "x": [-866.15, -836],
+   "z": [-1454.3, -1446.2],
+   "sidewalkY": -0.89,
+   "height": 13.2,
+   "walls": [
+    {
+     "from": [-866.15, -1454.3],
+     "to": [-866.15, -1446.2],
+     "street": true
+    },
+    {
+     "from": [-836, -1454.3],
+     "to": [-866.15, -1454.3],
+     "street": true
+    }
+   ],
+   "materials": [
+    {
+     "material": "terracotta_buff",
+     "m2": 603.9,
+     "textures": "textures/exteriors/terracotta_glazed_buff",
+     "tileMeters": 0.9,
+     "tint": [0.78, 0.8, 0.96],
+     "vertexColorMean": [0.686, 0.672, 0.601],
+     "roughness": 0.55
+    },
+    {
+     "material": "roofkit",
+     "m2": 293.8,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [1, 1, 1],
+     "vertexColorMean": [0.1, 0.095, 0.092],
+     "roughness": 0.85
+    },
+    {
+     "material": "streak",
+     "m2": 265,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [0.03, 0.026, 0.022],
+     "vertexColorMean": [0.596, 4.006, 0.47],
+     "roughness": null,
+     "madeInShader": "streak"
+    },
+    {
+     "material": "pavespill",
+     "m2": 143.9,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [1, 0.7, 0.42],
+     "vertexColorMean": [0.988, 1.972, 0],
+     "roughness": null,
+     "madeInShader": "pavespill"
+    },
+    {
+     "material": "shopfront",
+     "m2": 133.7,
+     "textures": "textures/materials/cast_iron_painted",
+     "tileMeters": 1.5,
+     "tint": [0.158, 0.267, 0.232],
+     "vertexColorMean": [0.548, 0.548, 0.548],
+     "roughness": null
+    },
+    {
+     "material": "brick_soot",
+     "m2": 119.9,
+     "textures": "textures/exteriors/brick_sooty",
+     "tileMeters": 1,
+     "tint": [2.82, 3.85, 3.95],
+     "vertexColorMean": [0.576, 0.533, 0.49],
+     "roughness": null
+    },
+    {
+     "material": "glass",
+     "m2": 106.5,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [0, 0, 0],
+     "vertexColorMean": [0.306, 0.868, 38.486],
+     "roughness": 0.08,
+     "madeInShader": "window"
+    },
+    {
+     "material": "shopglass",
+     "m2": 87.4,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [0, 0, 0],
+     "vertexColorMean": [0.608, 1.925, 60.656],
+     "roughness": 0.06,
+     "madeInShader": "shop"
+    },
+    {
+     "material": "paint",
+     "m2": 73.9,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [1, 1, 1],
+     "vertexColorMean": [0.111, 0.086, 0.057],
+     "roughness": 0.74,
+     "madeInShader": "paint"
+    },
+    {
+     "material": "sash",
+     "m2": 57.8,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [0.19, 0.15, 0.11],
+     "vertexColorMean": [0.644, 0.644, 0.644],
+     "roughness": 0.55
+    },
+    {
+     "material": "stone",
+     "m2": 39.9,
+     "textures": "textures/exteriors/stone_trim",
+     "tileMeters": 1.2,
+     "tint": [1.37, 1.91, 2.33],
+     "vertexColorMean": [0.485, 0.485, 0.485],
+     "roughness": null
+    },
+    {
+     "material": "brick_paint",
+     "m2": 33.7,
+     "textures": "textures/exteriors/brick_painted",
+     "tileMeters": 1.8,
+     "tint": [0.293, 0.389, 0.555],
+     "vertexColorMean": [0.685, 0.685, 0.685],
+     "roughness": null
+    },
+    {
+     "material": "awning",
+     "m2": 32.9,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [1, 1, 1],
+     "vertexColorMean": [0.084, 0.163, 0.149],
+     "roughness": 0.92,
+     "madeInShader": "awning"
+    },
+    {
+     "material": "globe",
+     "m2": 23.2,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [1, 1, 1],
+     "vertexColorMean": [0.905, 0.647, 0.482],
+     "roughness": 0.15,
+     "madeInShader": "globe"
+    },
+    {
+     "material": "iron",
+     "m2": 22.3,
+     "textures": "textures/exteriors/iron_black",
+     "tileMeters": 1,
+     "tint": [3.2, 3.15, 2.85],
+     "vertexColorMean": [0.72, 0.72, 0.72],
+     "roughness": null
+    },
+    {
+     "material": "fascia",
+     "m2": 3.4,
+     "textures": "textures/exteriors/signs/fascia.png",
+     "tileMeters": 1,
+     "tint": null,
+     "vertexColorMean": [1, 1, 1],
+     "roughness": 0.55
+    },
+    {
+     "material": "winsigns",
+     "m2": 2.3,
+     "textures": "textures/exteriors/signs/winsigns.png",
+     "tileMeters": 1,
+     "tint": null,
+     "vertexColorMean": [1, 1, 1],
+     "roughness": 0.9
+    },
+    {
+     "material": "neon",
+     "m2": 2,
+     "textures": "textures/exteriors/signs/neon.png",
+     "tileMeters": 1,
+     "tint": null,
+     "vertexColorMean": [0.65, 0.65, 0.575],
+     "roughness": null,
+     "madeInShader": "neon"
+    }
+   ],
+   "marquees": [],
+   "doors": [],
+   "ticketBooths": [],
+   "words": [
+    {
+     "text": "Last Bus",
+     "made": "painted",
+     "face": "script",
+     "at": [-866.59, 3.39, -1452.23],
+     "facing": [-1, 0, 0],
+     "letterHeight": 0.85,
+     "width": 3.29,
+     "rgb": [1.5, 0.12, 0.05]
+    },
+    {
+     "text": "BAR",
+     "made": "painted",
+     "face": "deco",
+     "at": [-866.59, 3.39, -1448.53],
+     "facing": [-1, 0, 0],
+     "letterHeight": 0.85,
+     "width": 2.91,
+     "rgb": [0.12, 1.15, 0.34]
+    },
+    {
+     "text": "FOR",
+     "made": "painted",
+     "face": "gothic",
+     "at": [-866.28, 6.63, -1450.25],
+     "facing": [-1, 0, 0],
+     "letterHeight": 0.41,
+     "width": 0.72,
+     "rgb": [0.3, 0.018, 0.012]
+    },
+    {
+     "text": "SALE",
+     "made": "painted",
+     "face": "gothic",
+     "at": [-866.28, 5.98, -1450.25],
+     "facing": [-1, 0, 0],
+     "letterHeight": 0.49,
+     "width": 1.11,
+     "rgb": [0.3, 0.018, 0.012]
+    },
+    {
+     "text": "OR LEASE",
+     "made": "painted",
+     "face": "gothic",
+     "at": [-866.28, 5.38, -1450.25],
+     "facing": [-1, 0, 0],
+     "letterHeight": 0.32,
+     "width": 1.15,
+     "rgb": [0.3, 0.018, 0.012]
+    },
+    {
+     "text": "LIQUOR",
+     "made": "tube",
+     "face": "stroke",
+     "upright": true,
+     "at": [-867.17, 7.51, -1453.1],
+     "facing": [0, 0, 1],
+     "letterHeight": 0.38,
+     "width": 0.25,
+     "rgb": [1.5, 0.12, 0.05]
+    },
+    {
+     "text": "LIQUOR",
+     "made": "tube",
+     "face": "stroke",
+     "upright": true,
+     "at": [-867.17, 7.51, -1453.5],
+     "facing": [0, 0, -1],
+     "letterHeight": 0.38,
+     "width": 0.25,
+     "rgb": [1.5, 0.12, 0.05]
+    },
+    {
+     "text": "STORE",
+     "made": "tube",
+     "face": "stroke",
+     "at": [-867.45, 4.39, -1453.1],
+     "facing": [0, 0, 1],
+     "letterHeight": 0.25,
+     "width": 1.18,
+     "rgb": [1.5, 0.12, 0.05]
+    },
+    {
+     "text": "STORE",
+     "made": "tube",
+     "face": "stroke",
+     "at": [-867.45, 4.39, -1453.5],
+     "facing": [0, 0, -1],
+     "letterHeight": 0.25,
+     "width": 1.18,
+     "rgb": [1.5, 0.12, 0.05]
+    },
+    {
+     "text": "LIQUOR STORE",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-840.11, 3.33, -1454.72],
+     "facing": [0, 0, -1],
+     "letterHeight": 0.4,
+     "width": 3.8,
+     "rgb": [0.3, 0.018, 0.012]
+    },
+    {
+     "text": "WINES  CHILLED",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-840.11, 2.96, -1454.72],
+     "facing": [0, 0, -1],
+     "letterHeight": 0.17,
+     "width": 1.74,
+     "rgb": [0.3, 0.018, 0.012]
+    },
+    {
+     "text": "BOOKS",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-847.42, 3.33, -1454.72],
+     "facing": [0, 0, -1],
+     "letterHeight": 0.4,
+     "width": 1.71,
+     "rgb": [0.02, 0.018, 0.018]
+    },
+    {
+     "text": "MAGAZINES",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-847.42, 2.96, -1454.72],
+     "facing": [0, 0, -1],
+     "letterHeight": 0.17,
+     "width": 1.25,
+     "rgb": [0.02, 0.018, 0.018]
+    },
+    {
+     "text": "FOOD SHOP",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-854.73, 3.33, -1454.72],
+     "facing": [0, 0, -1],
+     "letterHeight": 0.4,
+     "width": 2.96,
+     "rgb": [0.05, 0.08, 0.3]
+    },
+    {
+     "text": "EGGS ANY WAY WE LIKE",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-854.73, 2.96, -1454.72],
+     "facing": [0, 0, -1],
+     "letterHeight": 0.17,
+     "width": 2.6,
+     "rgb": [0.05, 0.08, 0.3]
+    },
+    {
+     "text": "BAR  CAFE",
+     "made": "tube",
+     "face": "stroke",
+     "at": [-862.04, 3.33, -1454.72],
+     "facing": [0, 0, -1],
+     "letterHeight": 0.4,
+     "width": 2.77,
+     "rgb": [1.45, 0.72, 0.1]
+    },
+    {
+     "text": "SIDE ENTRANCE",
+     "made": "tube",
+     "face": "stroke",
+     "at": [-862.04, 2.96, -1454.72],
+     "facing": [0, 0, -1],
+     "letterHeight": 0.17,
+     "width": 1.78,
+     "rgb": [1.45, 0.72, 0.1]
+    },
+    {
+     "text": "LIQUOR",
+     "made": "tube",
+     "face": "stroke",
+     "upright": true,
+     "at": [-838.6, 7.01, -1455.33],
+     "facing": [-1, 0, 0],
+     "letterHeight": 0.38,
+     "width": 0.25,
+     "rgb": [1.5, 0.12, 0.05]
+    },
+    {
+     "text": "LIQUOR",
+     "made": "tube",
+     "face": "stroke",
+     "upright": true,
+     "at": [-838.21, 7.01, -1455.32],
+     "facing": [1, 0, 0],
+     "letterHeight": 0.38,
+     "width": 0.25,
+     "rgb": [1.5, 0.12, 0.05]
+    }
+   ],
+   "lights": [
+    {
+     "at": [-866.65, 3.36, -1452.23],
+     "halfWidth": [0, 0, 1.721],
+     "halfHeight": [0, 0.6, 0],
+     "facing": [-1, 0, 0],
+     "rgb": [0.4, 0.032, 0.013]
+    },
+    {
+     "at": [-866.65, 3.36, -1448.53],
+     "halfWidth": [0, 0, 1.979],
+     "halfHeight": [0, 0.6, 0],
+     "facing": [-1, 0, 0],
+     "rgb": [0.042, 0.4, 0.118]
+    },
+    {
+     "at": [-867.17, 7.51, -1453.09],
+     "halfWidth": [0.475, 0, 0],
+     "halfHeight": [0, 2.8, 0],
+     "facing": [0, 0, 1],
+     "rgb": [0.35, 0.028, 0.012]
+    },
+    {
+     "at": [-867.17, 7.51, -1453.51],
+     "halfWidth": [-0.475, 0, 0],
+     "halfHeight": [0, 2.8, 0],
+     "facing": [0, 0, -1],
+     "rgb": [0.35, 0.028, 0.012]
+    },
+    {
+     "at": [-867.45, 4.39, -1453.09],
+     "halfWidth": [0.75, 0, 0],
+     "halfHeight": [0, 0.3, 0],
+     "facing": [0, 0, 1],
+     "rgb": [0.35, 0.028, 0.012]
+    },
+    {
+     "at": [-867.45, 4.39, -1453.51],
+     "halfWidth": [-0.75, 0, 0],
+     "halfHeight": [0, 0.3, 0],
+     "facing": [0, 0, -1],
+     "rgb": [0.35, 0.028, 0.012]
+    },
+    {
+     "at": [-840.11, 3.19, -1454.76],
+     "halfWidth": [-3.576, 0, 0],
+     "halfHeight": [0, 0.46, 0],
+     "facing": [0, 0, -1],
+     "rgb": [0.6, 0.548, 0.43]
+    },
+    {
+     "at": [-847.42, 3.19, -1454.76],
+     "halfWidth": [-3.576, 0, 0],
+     "halfHeight": [0, 0.46, 0],
+     "facing": [0, 0, -1],
+     "rgb": [0.6, 0.548, 0.43]
+    },
+    {
+     "at": [-854.73, 3.19, -1454.76],
+     "halfWidth": [-3.576, 0, 0],
+     "halfHeight": [0, 0.46, 0],
+     "facing": [0, 0, -1],
+     "rgb": [0.6, 0.548, 0.43]
+    },
+    {
+     "at": [-862.04, 3.19, -1454.76],
+     "halfWidth": [-3.576, 0, 0],
+     "halfHeight": [0, 0.46, 0],
+     "facing": [0, 0, -1],
+     "rgb": [0.35, 0.174, 0.024]
+    },
+    {
+     "at": [-838.61, 7.01, -1455.33],
+     "halfWidth": [0, 0, 0.475],
+     "halfHeight": [0, 2.7, 0],
+     "facing": [-1, 0, 0],
+     "rgb": [0.35, 0.028, 0.012]
+    },
+    {
+     "at": [-838.19, 7.01, -1455.32],
+     "halfWidth": [0, 0, -0.475],
+     "halfHeight": [0, 2.7, 0],
+     "facing": [1, 0, 0],
+     "rgb": [0.35, 0.028, 0.012]
+    }
+   ]
+  },
+  {
+   "order": 4,
+   "side": "east",
+   "id": "savings_bank",
+   "parts": [
+    "savings_bank"
+   ],
+   "name": "Frugal Savings Bank",
+   "address": "658 Eighth Avenue",
+   "mapId": 3962,
+   "x": [-865.4, -846],
+   "z": [-1533.1, -1477.3],
+   "sidewalkY": -0.34,
+   "height": 14.2,
+   "walls": [
+    {
+     "from": [-846, -1533.1],
+     "to": [-865.4, -1533.1],
+     "street": true
+    },
+    {
+     "from": [-865.4, -1533.1],
+     "to": [-865.4, -1477.3],
+     "street": true
+    }
+   ],
+   "materials": [
+    {
+     "material": "roofkit",
+     "m2": 1639.8,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [1, 1, 1],
+     "vertexColorMean": [0.077, 0.073, 0.07],
+     "roughness": 0.85
+    },
+    {
+     "material": "limestone_smooth",
+     "m2": 1093.3,
+     "textures": "textures/exteriors/limestone_ashlar",
+     "tileMeters": 1.5,
+     "tint": [1.4, 1.46, 1.53],
+     "vertexColorMean": [0.631, 0.647, 0.663],
+     "roughness": null
+    },
+    {
+     "material": "limestone",
+     "m2": 1038.4,
+     "textures": "textures/exteriors/limestone_ashlar",
+     "tileMeters": 1.5,
+     "tint": [1.37, 1.43, 1.53],
+     "vertexColorMean": [0.693, 0.711, 0.728],
+     "roughness": null
+    },
+    {
+     "material": "streak",
+     "m2": 736.2,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [0.03, 0.026, 0.022],
+     "vertexColorMean": [0.72, 34.793, 0.74],
+     "roughness": null,
+     "madeInShader": "streak"
+    },
+    {
+     "material": "brick_soot",
+     "m2": 678.8,
+     "textures": "textures/exteriors/brick_sooty",
+     "tileMeters": 1,
+     "tint": [2.82, 3.85, 3.95],
+     "vertexColorMean": [0.742, 0.721, 0.697],
+     "roughness": null
+    },
+    {
+     "material": "glass",
+     "m2": 262.4,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [0, 0, 0],
+     "vertexColorMean": [0.255, 0.822, 103.073],
+     "roughness": 0.08,
+     "madeInShader": "window"
+    },
+    {
+     "material": "terracotta",
+     "m2": 65.1,
+     "textures": "textures/exteriors/terracotta_unglazed",
+     "tileMeters": 0.9,
+     "tint": [0.75, 0.62, 0.55],
+     "vertexColorMean": [0.662, 0.662, 0.662],
+     "roughness": 0.8
+    },
+    {
+     "material": "stone",
+     "m2": 54,
+     "textures": "textures/exteriors/stone_trim",
+     "tileMeters": 1.2,
+     "tint": [1.37, 1.91, 2.33],
+     "vertexColorMean": [0.592, 0.592, 0.592],
+     "roughness": null
+    },
+    {
+     "material": "iron",
+     "m2": 51.6,
+     "textures": "textures/exteriors/iron_black",
+     "tileMeters": 1,
+     "tint": [3.2, 3.15, 2.85],
+     "vertexColorMean": [0.8, 0.8, 0.8],
+     "roughness": null
+    },
+    {
+     "material": "sash",
+     "m2": 23.5,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [0.19, 0.15, 0.11],
+     "vertexColorMean": [0.8, 0.8, 0.8],
+     "roughness": 0.55
+    },
+    {
+     "material": "paint",
+     "m2": 3.2,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [1, 1, 1],
+     "vertexColorMean": [0.045, 0.045, 0.047],
+     "roughness": 0.74,
+     "madeInShader": "paint"
+    }
+   ],
+   "marquees": [],
+   "doors": [],
+   "ticketBooths": [],
+   "words": [
+    {
+     "text": "THIS OFFICE IS CLOSED",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-856.45, 1.69, -1533.3],
+     "facing": [0, 0, -1],
+     "letterHeight": 0.11,
+     "width": 0.88,
+     "rgb": [0.05, 0.05, 0.06]
+    },
+    {
+     "text": "THE MONEY LEFT FIRST",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-856.45, 1.44, -1533.3],
+     "facing": [0, 0, -1],
+     "letterHeight": 0.11,
+     "width": 0.88,
+     "rgb": [0.05, 0.05, 0.06]
+    },
+    {
+     "text": "FRUGAL SAVINGS BANK",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-855.7, 12.57, -1533.15],
+     "facing": [0, 0, -1],
+     "letterHeight": 0.62,
+     "width": 10.46,
+     "rgb": [0.17, 0.165, 0.155]
+    },
+    {
+     "text": "FRUGAL SAVINGS BANK",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-865.45, 12.57, -1520.9],
+     "facing": [-1, 0, 0],
+     "letterHeight": 0.62,
+     "width": 10.46,
+     "rgb": [0.17, 0.165, 0.155]
+    }
+   ],
+   "lights": []
+  },
+  {
+   "order": 5,
+   "side": "east",
+   "id": "corner660",
+   "parts": [
+    "corner660"
+   ],
+   "name": "660 Eighth Avenue",
+   "address": "660 Eighth Avenue",
+   "mapId": 920036,
+   "x": [-867.5, -831.3],
+   "z": [-1594.4, -1564.5],
+   "sidewalkY": 1.3,
+   "height": 8,
+   "walls": [
+    {
+     "from": [-867.5, -1594.4],
+     "to": [-867.5, -1564.5],
+     "street": true
+    },
+    {
+     "from": [-867.5, -1564.5],
+     "to": [-831.3, -1564.5],
+     "street": true
+    }
+   ],
+   "materials": [
+    {
+     "material": "roofkit",
+     "m2": 1332.5,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [1, 1, 1],
+     "vertexColorMean": [0.096, 0.091, 0.087],
+     "roughness": 0.85
+    },
+    {
+     "material": "brick_paint",
+     "m2": 250.6,
+     "textures": "textures/exteriors/brick_painted",
+     "tileMeters": 1.8,
+     "tint": [0.293, 0.389, 0.555],
+     "vertexColorMean": [3.791, 3.37, 3.707],
+     "roughness": null
+    },
+    {
+     "material": "pavespill",
+     "m2": 248.6,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [1, 0.7, 0.42],
+     "vertexColorMean": [0.927, 1.786, 0],
+     "roughness": null,
+     "madeInShader": "pavespill"
+    },
+    {
+     "material": "shopfront",
+     "m2": 234.2,
+     "textures": "textures/materials/cast_iron_painted",
+     "tileMeters": 1.5,
+     "tint": [0.158, 0.267, 0.232],
+     "vertexColorMean": [0.547, 0.547, 0.547],
+     "roughness": null
+    },
+    {
+     "material": "streak",
+     "m2": 189.2,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [0.03, 0.026, 0.022],
+     "vertexColorMean": [0.482, 24.507, 0.271],
+     "roughness": null,
+     "madeInShader": "streak"
+    },
+    {
+     "material": "globe",
+     "m2": 159.7,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [1, 1, 1],
+     "vertexColorMean": [0.529, 0.433, 0.341],
+     "roughness": 0.15,
+     "madeInShader": "globe"
+    },
+    {
+     "material": "shopglass",
+     "m2": 151.1,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [0, 0, 0],
+     "vertexColorMean": [0.507, 1.746, 60.62],
+     "roughness": 0.06,
+     "madeInShader": "shop"
+    },
+    {
+     "material": "stone",
+     "m2": 146.9,
+     "textures": "textures/exteriors/stone_trim",
+     "tileMeters": 1.2,
+     "tint": [1.37, 1.91, 2.33],
+     "vertexColorMean": [0.67, 0.67, 0.67],
+     "roughness": null
+    },
+    {
+     "material": "sash",
+     "m2": 92.9,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [0.19, 0.15, 0.11],
+     "vertexColorMean": [0.626, 0.626, 0.626],
+     "roughness": 0.55
+    },
+    {
+     "material": "paint",
+     "m2": 81.8,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [1, 1, 1],
+     "vertexColorMean": [0.197, 0.17, 0.11],
+     "roughness": 0.74,
+     "madeInShader": "paint"
+    },
+    {
+     "material": "glass",
+     "m2": 57.4,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [0, 0, 0],
+     "vertexColorMean": [0.306, 0.425, 33.556],
+     "roughness": 0.08,
+     "madeInShader": "window"
+    },
+    {
+     "material": "awning",
+     "m2": 52.4,
+     "textures": null,
+     "tileMeters": 1,
+     "tint": [1, 1, 1],
+     "vertexColorMean": [0.133, 0.134, 0.137],
+     "roughness": 0.92,
+     "madeInShader": "awning"
+    },
+    {
+     "material": "iron",
+     "m2": 51.5,
+     "textures": "textures/exteriors/iron_black",
+     "tileMeters": 1,
+     "tint": [3.2, 3.15, 2.85],
+     "vertexColorMean": [0.69, 0.69, 0.69],
+     "roughness": null
+    },
+    {
+     "material": "winsigns",
+     "m2": 4.2,
+     "textures": "textures/exteriors/signs/winsigns.png",
+     "tileMeters": 1,
+     "tint": null,
+     "vertexColorMean": [1, 1, 1],
+     "roughness": 0.9
+    },
+    {
+     "material": "neon",
+     "m2": 3.9,
+     "textures": "textures/exteriors/signs/neon.png",
+     "tileMeters": 1,
+     "tint": null,
+     "vertexColorMean": [0.637, 0.593, 0.583],
+     "roughness": null,
+     "madeInShader": "neon"
+    },
+    {
+     "material": "fascia",
+     "m2": 2.8,
+     "textures": "textures/exteriors/signs/fascia.png",
+     "tileMeters": 1,
+     "tint": null,
+     "vertexColorMean": [1, 1, 1],
+     "roughness": 0.55
+    },
+    {
+     "material": "lettering",
+     "m2": 1.2,
+     "textures": "textures/exteriors/signs/lettering.png",
+     "tileMeters": 1,
+     "tint": null,
+     "vertexColorMean": [1, 1, 1],
+     "roughness": 0.25
+    }
+   ],
+   "marquees": [],
+   "doors": [],
+   "ticketBooths": [],
+   "words": [
+    {
+     "text": "MEN'S WEAR",
+     "made": "tube",
+     "face": "stroke",
+     "at": [-867.92, 5.67, -1590.33],
+     "facing": [-1, 0, 0],
+     "letterHeight": 0.4,
+     "width": 3.05,
+     "rgb": [0.16, 0.42, 1.5]
+    },
+    {
+     "text": "SLACKS $6",
+     "made": "tube",
+     "face": "stroke",
+     "at": [-867.92, 5.29, -1590.33],
+     "facing": [-1, 0, 0],
+     "letterHeight": 0.17,
+     "width": 1.25,
+     "rgb": [0.16, 0.42, 1.5]
+    },
+    {
+     "text": "CAMERAS",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-867.92, 5.67, -1583.08],
+     "facing": [-1, 0, 0],
+     "letterHeight": 0.4,
+     "width": 2.43,
+     "rgb": [0.3, 0.018, 0.012]
+    },
+    {
+     "text": "RADIOS  FILM",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-867.92, 5.29, -1583.08],
+     "facing": [-1, 0, 0],
+     "letterHeight": 0.17,
+     "width": 1.45,
+     "rgb": [0.3, 0.018, 0.012]
+    },
+    {
+     "text": "SOUVENIRS",
+     "made": "tube",
+     "face": "stroke",
+     "at": [-867.92, 5.67, -1575.83],
+     "facing": [-1, 0, 0],
+     "letterHeight": 0.4,
+     "width": 2.93,
+     "rgb": [1.4, 0.2, 0.5]
+    },
+    {
+     "text": "POSTCARDS  GIFTS",
+     "made": "tube",
+     "face": "stroke",
+     "at": [-867.92, 5.29, -1575.83],
+     "facing": [-1, 0, 0],
+     "letterHeight": 0.17,
+     "width": 2.16,
+     "rgb": [1.4, 0.2, 0.5]
+    },
+    {
+     "text": "NUDNICK'S",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-867.92, 5.67, -1568.58],
+     "facing": [-1, 0, 0],
+     "letterHeight": 0.4,
+     "width": 2.67,
+     "rgb": [0.42, 0.16, 0.02]
+    },
+    {
+     "text": "ORANGE DRINK  FRANKS 35¢",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-867.92, 5.29, -1568.58],
+     "facing": [-1, 0, 0],
+     "letterHeight": 0.17,
+     "width": 3.22,
+     "rgb": [0.42, 0.16, 0.02]
+    },
+    {
+     "text": "NUDNICK'S",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-862.64, 5.67, -1564.08],
+     "facing": [0, 0, 1],
+     "letterHeight": 0.4,
+     "width": 2.67,
+     "rgb": [0.42, 0.16, 0.02]
+    },
+    {
+     "text": "ORANGE DRINK  FRANKS 35¢",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-862.64, 5.29, -1564.08],
+     "facing": [0, 0, 1],
+     "letterHeight": 0.17,
+     "width": 3.22,
+     "rgb": [0.42, 0.16, 0.02]
+    },
+    {
+     "text": "WHO'S NEXT BARBERS",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-853.81, 5.67, -1564.08],
+     "facing": [0, 0, 1],
+     "letterHeight": 0.4,
+     "width": 5.75,
+     "rgb": [0.05, 0.08, 0.3]
+    },
+    {
+     "text": "PORT AUTHORITY BUS TERMINAL",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-844.99, 5.67, -1564.08],
+     "facing": [0, 0, 1],
+     "letterHeight": 0.4,
+     "width": 8.37,
+     "rgb": [0.02, 0.018, 0.018]
+    },
+    {
+     "text": "ENTRANCE TO SUBWAY",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-844.99, 5.29, -1564.08],
+     "facing": [0, 0, 1],
+     "letterHeight": 0.17,
+     "width": 2.56,
+     "rgb": [0.02, 0.018, 0.018]
+    },
+    {
+     "text": "WHELMED DRUGS",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-836.16, 5.67, -1564.08],
+     "facing": [0, 0, 1],
+     "letterHeight": 0.4,
+     "width": 4.37,
+     "rgb": [0.3, 0.018, 0.012]
+    },
+    {
+     "text": "PRESCRIPTIONS  SUNDRIES",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-836.16, 5.29, -1564.08],
+     "facing": [0, 0, 1],
+     "letterHeight": 0.17,
+     "width": 3.05,
+     "rgb": [0.3, 0.018, 0.012]
+    },
+    {
+     "text": "Pep-Up Cola",
+     "made": "painted",
+     "face": "script",
+     "at": [-854.5, 14.1, -1568.45],
+     "facing": [0, 0, 1],
+     "letterHeight": 2.4,
+     "width": 13,
+     "rgb": [0.45, 0.05, 0.03]
+    },
+    {
+     "text": "SIT DOWN LATER",
+     "made": "painted",
+     "face": "gothic",
+     "at": [-854.5, 11.67, -1568.45],
+     "facing": [0, 0, 1],
+     "letterHeight": 0.95,
+     "width": 7.44,
+     "rgb": [0.05, 0.05, 0.09]
+    },
+    {
+     "text": "ORANGE",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-862.71, 7.46, -1562.8],
+     "facing": [1, 0, 0],
+     "letterHeight": 0.51,
+     "width": 2,
+     "rgb": [0.82, 0.76, 0.6]
+    },
+    {
+     "text": "DRINK 15¢",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-862.71, 6.73, -1562.8],
+     "facing": [1, 0, 0],
+     "letterHeight": 0.51,
+     "width": 2,
+     "rgb": [0.82, 0.76, 0.6]
+    },
+    {
+     "text": "ORANGE",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-863.1, 7.46, -1562.8],
+     "facing": [-1, 0, 0],
+     "letterHeight": 0.51,
+     "width": 2,
+     "rgb": [0.82, 0.76, 0.6]
+    },
+    {
+     "text": "DRINK 15¢",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-863.1, 6.73, -1562.8],
+     "facing": [-1, 0, 0],
+     "letterHeight": 0.51,
+     "width": 2,
+     "rgb": [0.82, 0.76, 0.6]
+    },
+    {
+     "text": "BUSES",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-853.9, 7.97, -1562.85],
+     "facing": [1, 0, 0],
+     "letterHeight": 0.43,
+     "width": 1.9,
+     "rgb": [0.02, 0.018, 0.018]
+    },
+    {
+     "text": "SUBWAY",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-853.9, 7.35, -1562.85],
+     "facing": [1, 0, 0],
+     "letterHeight": 0.43,
+     "width": 1.9,
+     "rgb": [0.02, 0.018, 0.018]
+    },
+    {
+     "text": "THIS WAY",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-853.9, 6.73, -1562.85],
+     "facing": [1, 0, 0],
+     "letterHeight": 0.43,
+     "width": 1.9,
+     "rgb": [0.02, 0.018, 0.018]
+    },
+    {
+     "text": "BUSES",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-854.29, 7.97, -1562.85],
+     "facing": [-1, 0, 0],
+     "letterHeight": 0.43,
+     "width": 1.9,
+     "rgb": [0.02, 0.018, 0.018]
+    },
+    {
+     "text": "SUBWAY",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-854.29, 7.35, -1562.85],
+     "facing": [-1, 0, 0],
+     "letterHeight": 0.43,
+     "width": 1.9,
+     "rgb": [0.02, 0.018, 0.018]
+    },
+    {
+     "text": "THIS WAY",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-854.29, 6.73, -1562.85],
+     "facing": [-1, 0, 0],
+     "letterHeight": 0.43,
+     "width": 1.9,
+     "rgb": [0.02, 0.018, 0.018]
+    },
+    {
+     "text": "BARBER",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-844.71, 6.95, -1563],
+     "facing": [1, 0, 0],
+     "letterHeight": 0.74,
+     "width": 1.6,
+     "rgb": [0.015, 0.04, 0.2]
+    },
+    {
+     "text": "BARBER",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-845.1, 6.95, -1563],
+     "facing": [-1, 0, 0],
+     "letterHeight": 0.74,
+     "width": 1.6,
+     "rgb": [0.015, 0.04, 0.2]
+    },
+    {
+     "text": "WHELMED",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-835.9, 7.61, -1562.75],
+     "facing": [1, 0, 0],
+     "letterHeight": 0.58,
+     "width": 2.1,
+     "rgb": [0.015, 0.04, 0.2]
+    },
+    {
+     "text": "DRUGS",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-835.9, 6.78, -1562.75],
+     "facing": [1, 0, 0],
+     "letterHeight": 0.58,
+     "width": 2.1,
+     "rgb": [0.015, 0.04, 0.2]
+    },
+    {
+     "text": "WHELMED",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-836.29, 7.61, -1562.75],
+     "facing": [-1, 0, 0],
+     "letterHeight": 0.58,
+     "width": 2.1,
+     "rgb": [0.015, 0.04, 0.2]
+    },
+    {
+     "text": "DRUGS",
+     "made": "painted",
+     "face": "stroke",
+     "at": [-836.29, 6.78, -1562.75],
+     "facing": [-1, 0, 0],
+     "letterHeight": 0.58,
+     "width": 2.1,
+     "rgb": [0.015, 0.04, 0.2]
+    }
+   ],
+   "lights": [
+    {
+     "at": [-867.96, 5.53, -1590.33],
+     "halfWidth": [0, 0, 3.545],
+     "halfHeight": [0, 0.46, 0],
+     "facing": [-1, 0, 0],
+     "rgb": [0.037, 0.098, 0.35]
+    },
+    {
+     "at": [-867.96, 5.53, -1583.08],
+     "halfWidth": [0, 0, 3.545],
+     "halfHeight": [0, 0.46, 0],
+     "facing": [-1, 0, 0],
+     "rgb": [0.6, 0.548, 0.43]
+    },
+    {
+     "at": [-867.96, 5.53, -1575.83],
+     "halfWidth": [0, 0, 3.545],
+     "halfHeight": [0, 0.46, 0],
+     "facing": [-1, 0, 0],
+     "rgb": [0.35, 0.05, 0.125]
+    },
+    {
+     "at": [-867.96, 5.53, -1568.58],
+     "halfWidth": [0, 0, 3.545],
+     "halfHeight": [0, 0.46, 0],
+     "facing": [-1, 0, 0],
+     "rgb": [0.6, 0.548, 0.43]
+    },
+    {
+     "at": [-862.64, 5.53, -1564.04],
+     "halfWidth": [4.333, 0, 0],
+     "halfHeight": [0, 0.46, 0],
+     "facing": [0, 0, 1],
+     "rgb": [0.6, 0.548, 0.43]
+    },
+    {
+     "at": [-853.81, 5.53, -1564.04],
+     "halfWidth": [4.333, 0, 0],
+     "halfHeight": [0, 0.46, 0],
+     "facing": [0, 0, 1],
+     "rgb": [0.6, 0.548, 0.43]
+    },
+    {
+     "at": [-844.99, 5.53, -1564.04],
+     "halfWidth": [4.333, 0, 0],
+     "halfHeight": [0, 0.46, 0],
+     "facing": [0, 0, 1],
+     "rgb": [0.6, 0.548, 0.43]
+    },
+    {
+     "at": [-836.16, 5.53, -1564.04],
+     "halfWidth": [4.333, 0, 0],
+     "halfHeight": [0, 0.46, 0],
+     "facing": [0, 0, 1],
+     "rgb": [0.6, 0.548, 0.43]
+    },
+    {
+     "at": [-854.5, 13.3, -1568.42],
+     "halfWidth": [7, 0, 0],
+     "halfHeight": [0, 2.8, 0],
+     "facing": [0, 0, 1],
+     "rgb": [0.35, 0.329, 0.276]
+    },
+    {
+     "at": [-862.69, 7.1, -1562.8],
+     "halfWidth": [0, 0, -1.15],
+     "halfHeight": [0, 0.85, 0],
+     "facing": [1, 0, 0],
+     "rgb": [0.6, 0.22, 0.02]
+    },
+    {
+     "at": [-863.11, 7.1, -1562.8],
+     "halfWidth": [0, 0, 1.15],
+     "halfHeight": [0, 0.85, 0],
+     "facing": [-1, 0, 0],
+     "rgb": [0.6, 0.22, 0.02]
+    },
+    {
+     "at": [-853.89, 7.35, -1562.85],
+     "halfWidth": [0, 0, -1.1],
+     "halfHeight": [0, 1.05, 0],
+     "facing": [1, 0, 0],
+     "rgb": [0.6, 0.42, 0.045]
+    },
+    {
+     "at": [-854.31, 7.35, -1562.85],
+     "halfWidth": [0, 0, 1.1],
+     "halfHeight": [0, 1.05, 0],
+     "facing": [-1, 0, 0],
+     "rgb": [0.6, 0.42, 0.045]
+    },
+    {
+     "at": [-844.69, 6.95, -1563],
+     "halfWidth": [0, 0, -0.95],
+     "halfHeight": [0, 0.65, 0],
+     "facing": [1, 0, 0],
+     "rgb": [0.6, 0.556, 0.439]
+    },
+    {
+     "at": [-845.11, 6.95, -1563],
+     "halfWidth": [0, 0, 0.95],
+     "halfHeight": [0, 0.65, 0],
+     "facing": [-1, 0, 0],
+     "rgb": [0.6, 0.556, 0.439]
+    },
+    {
+     "at": [-835.89, 7.2, -1562.75],
+     "halfWidth": [0, 0, -1.2],
+     "halfHeight": [0, 0.95, 0],
+     "facing": [1, 0, 0],
+     "rgb": [0.6, 0.556, 0.439]
+    },
+    {
+     "at": [-836.31, 7.2, -1562.75],
+     "halfWidth": [0, 0, 1.2],
+     "halfHeight": [0, 0.95, 0],
+     "facing": [-1, 0, 0],
+     "rgb": [0.6, 0.556, 0.439]
+    }
+   ]
+  }
+ ]
+}

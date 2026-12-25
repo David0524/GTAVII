@@ -15,6 +15,7 @@
    "address": "1481 Broadway",
    "mapId": 1971,
    "x": [-663.3, -624.1],
+   "z": [-1587.61, -1564.25],
    "sidewalkY": 3.57,
    "height": 18.7,
    "walls": [
@@ -912,6 +913,7 @@
    "address": "207 West 42nd Street",
    "mapId": 782,
    "x": [-684.4, -663.31],
+   "z": [-1564.27, -1564.22],
    "sidewalkY": 3.56,
    "height": 21.1,
    "walls": [
@@ -1404,6 +1406,7 @@
    "address": "213 West 42nd Street",
    "mapId": 2293,
    "x": [-690.79, -684.4],
+   "z": [-1564.29, -1564.27],
    "sidewalkY": 3.58,
    "height": 23.6,
    "walls": [
@@ -1741,6 +1744,7 @@
    "address": "215 West 42nd Street",
    "mapId": 1356,
    "x": [-722.72, -690.79],
+   "z": [-1564.37, -1564.29],
    "sidewalkY": 3.51,
    "height": 18.3,
    "walls": [
@@ -2574,6 +2578,7 @@
    "address": "229 West 42nd Street",
    "mapId": 3839,
    "x": [-745.87, -722.72],
+   "z": [-1565.79, -1564.41],
    "sidewalkY": 3.35,
    "height": 21.3,
    "walls": [
@@ -3130,6 +3135,7 @@
    "address": "233 West 42nd Street",
    "mapId": 920028,
    "x": [-770.3, -745.95],
+   "z": [-1564.5, -1564.5],
    "sidewalkY": 2.99,
    "height": 22,
    "walls": [
@@ -3638,6 +3644,7 @@
    "address": "241 West 42nd Street",
    "mapId": 920029,
    "x": [-776.4, -770.3],
+   "z": [-1564.5, -1564.5],
    "sidewalkY": 2.63,
    "height": 8,
    "walls": [
@@ -3786,6 +3793,7 @@
    "address": "243 West 42nd Street",
    "mapId": 920030,
    "x": [-782.5, -776.4],
+   "z": [-1564.5, -1564.5],
    "sidewalkY": 2.46,
    "height": 16,
    "walls": [
@@ -4065,6 +4073,7 @@
    "address": "245 West 42nd Street",
    "mapId": 920031,
    "x": [-794.7, -782.5],
+   "z": [-1564.5, -1564.5],
    "sidewalkY": 2.26,
    "height": 21,
    "walls": [
@@ -4442,6 +4451,7 @@
    "address": "249 West 42nd Street",
    "mapId": 920032,
    "x": [-800.8, -794.7],
+   "z": [-1564.5, -1564.5],
    "sidewalkY": 2.09,
    "height": 16,
    "walls": [
@@ -4770,6 +4780,7 @@
    "address": "251 West 42nd Street",
    "mapId": 920033,
    "x": [-813, -800.8],
+   "z": [-1564.5, -1564.5],
    "sidewalkY": 1.96,
    "height": 27,
    "walls": [
@@ -5207,6 +5218,7 @@
    "address": "255 West 42nd Street",
    "mapId": 920034,
    "x": [-825.2, -813],
+   "z": [-1564.5, -1564.5],
    "sidewalkY": 1.75,
    "height": 18.5,
    "walls": [
@@ -5394,22 +5406,22 @@
      "rgb": [1.45, 0.72, 0.1]
     },
     {
-     "text": "WESTSOOCHOW",
+     "text": "WEST SOOCHOW",
      "made": "tube",
      "face": "stroke",
      "upright": true,
-     "at": [-818.87, 11.07, -1562.85],
+     "at": [-818.87, 11.27, -1562.85],
      "facing": [1, 0, 0],
      "letterHeight": 0.48,
      "width": 0.36,
      "rgb": [1.5, 0.12, 0.05]
     },
     {
-     "text": "WESTSOOCHOW",
+     "text": "WEST SOOCHOW",
      "made": "tube",
      "face": "stroke",
      "upright": true,
-     "at": [-819.34, 11.07, -1562.85],
+     "at": [-819.34, 11.27, -1562.85],
      "facing": [-1, 0, 0],
      "letterHeight": 0.48,
      "width": 0.36,
@@ -5451,6 +5463,7 @@
    "address": "259 West 42nd Street",
    "mapId": 920035,
    "x": [-831.3, -825.2],
+   "z": [-1564.5, -1564.5],
    "sidewalkY": 1.56,
    "height": 9,
    "walls": [
@@ -5693,6 +5706,7 @@
    "address": "660 Eighth Avenue",
    "mapId": 920036,
    "x": [-867.5, -831.3],
+   "z": [-1594.4, -1564.5],
    "sidewalkY": 1.3,
    "height": 8,
    "walls": [
@@ -6338,6 +6352,7 @@
    "address": "200-204 West 42nd Street",
    "mapId": 416,
    "x": [-644.88, -625.27],
+   "z": [-1532.8, -1515.2],
    "sidewalkY": 3.64,
    "height": 15,
    "walls": [
@@ -6889,6 +6904,7 @@
    "address": "206-212 West 42nd Street",
    "mapId": 920143,
    "x": [-670.17, -644.9],
+   "z": [-1533.3, -1533.3],
    "sidewalkY": 3.61,
    "height": 13.2,
    "walls": [
@@ -7217,6 +7233,7 @@
    "address": "214 West 42nd Street",
    "mapId": 3239,
    "x": [-676.64, -670.2],
+   "z": [-1534.97, -1534.57],
    "sidewalkY": 3.64,
    "height": 38.2,
    "walls": [
@@ -7689,6 +7706,7 @@
    "address": "216 West 42nd Street",
    "mapId": 84,
    "x": [-684.94, -676.64],
+   "z": [-1534.57, -1534.55],
    "sidewalkY": 3.62,
    "height": 12.7,
    "walls": [
@@ -7775,6 +7793,7 @@
    "address": "218 West 42nd Street",
    "mapId": 2876,
    "x": [-690.71, -684.94],
+   "z": [-1534.55, -1534.54],
    "sidewalkY": 3.55,
    "height": 21.4,
    "walls": [
@@ -7967,6 +7986,7 @@
    "address": "220 West 42nd Street",
    "mapId": 5126,
    "x": [-715.45, -690.71],
+   "z": [-1534.69, -1534.48],
    "sidewalkY": 3.18,
    "height": 60.6,
    "walls": [
@@ -8511,6 +8531,7 @@
    "address": "226 West 42nd Street",
    "mapId": 797,
    "x": [-723.9, -715.4],
+   "z": [-1533.62, -1533.62],
    "sidewalkY": 2.77,
    "height": 24,
    "walls": [
@@ -8909,6 +8930,7 @@
    "address": "228 West 42nd Street",
    "mapId": 796,
    "x": [-744.9, -723.9],
+   "z": [-1533.62, -1533.62],
    "sidewalkY": 2.59,
    "height": 21,
    "walls": [
@@ -9180,6 +9202,7 @@
    "address": "234 West 42nd Street",
    "mapId": 796,
    "x": [-751, -744.9],
+   "z": [-1533.62, -1533.62],
    "sidewalkY": 2.47,
    "height": 17.8,
    "walls": [
@@ -9573,6 +9596,7 @@
    "address": "236 West 42nd Street",
    "mapId": 795,
    "x": [-774, -751],
+   "z": [-1533.62, -1533.62],
    "sidewalkY": 2.2,
    "height": 21.5,
    "walls": [
@@ -10021,6 +10045,7 @@
    "address": "244 West 42nd Street",
    "mapId": 794,
    "x": [-792, -774],
+   "z": [-1533.62, -1533.62],
    "sidewalkY": 1.73,
    "height": 26,
    "walls": [
@@ -10400,6 +10425,7 @@
    "address": "250 West 42nd Street",
    "mapId": 794,
    "x": [-802.05, -792],
+   "z": [-1533.62, -1533.62],
    "sidewalkY": 1.38,
    "height": 7.6,
    "walls": [
@@ -10653,6 +10679,7 @@
    "address": "254 West 42nd Street",
    "mapId": 813,
    "x": [-826.59, -802.12],
+   "z": [-1529.47, -1529.42],
    "sidewalkY": 0.73,
    "height": 18,
    "walls": [
@@ -11127,6 +11154,7 @@
    "address": "258 West 42nd Street",
    "mapId": 3963,
    "x": [-846, -835.1],
+   "z": [-1533.1, -1533.1],
    "sidewalkY": -0.05,
    "height": 8.2,
    "walls": [
@@ -11380,6 +11408,7 @@
    "address": "658 Eighth Avenue",
    "mapId": 3962,
    "x": [-865.4, -846],
+   "z": [-1533.1, -1477.3],
    "sidewalkY": -0.34,
    "height": 14.2,
    "walls": [
