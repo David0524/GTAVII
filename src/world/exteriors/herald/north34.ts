@@ -3,11 +3,13 @@
  * records. Five of the map's buildings here are tall boxes invented for lots that are empty today: they come down to the low houses that stood there.
  * As in real34.ts: shape, storeys, bays and wall from the picture, no shop names; GUESS marks what no picture settles for 1974.
  */
+import type { BuildingSpec } from '../facade';
 import type { MatKey } from '../kit';
 import { GLYPHS_SLAB } from '../glyphsSlab';
 import { fireEscape } from '../fireEscape';
 import { letters, lettersWidth } from '../props';
-import { archRing, paint, storey, type Group } from './mercys';
+import { farOnly } from '../farKit';
+import { archRing, begin, paint, rnd, storey, type Group } from './mercys';
 import { at, bracketed, coping, lights, METAL, onPaint, onStone, segment, sq, streaks, type Real } from './real34';
 
 type P2 = [number, number]; type V3 = [number, number, number];
@@ -140,3 +142,26 @@ export const NORTH34: Record<number, Real> = {
   4127: panel([0.17, 0.3, 0.33], 'DRESSES', [0.55, 0.53, 0.48], { x0: -839.86, x1: -834.1, z0: -945.53, z1: -921.76, street: 's' }, 4.1, 20, [{ a: [-839.86, -921.76], b: [-833.26, -921.76] }], [[-839.86, -921.76], [-833.26, -921.76], [-833.26, -922.45], [-834.07, -922.44], [-834.16, -945.53], [-839.86, -945.53]]),
 };
 
+/** The bank pavilion of 1967 on Eighth Avenue, W 33rd to W 34th (block 783 lot 1): one storey of tall dark glass set back under a deep white slab that
+ *  stands out on every side. Its name in 1974 is not known, so the slab carries only the word */
+const BK = { x0: -864.78, x1: -848.83, z0: -884.32, z1: -840.68, slab: 4.3, h: 6.3, out: 1.1 }, BFACES: [P2, P2][] = [[[BK.x0, BK.z0], [BK.x0, BK.z1]], [[BK.x0, BK.z1], [BK.x1, BK.z1]], [[BK.x1, BK.z1], [BK.x1, BK.z0]], [[BK.x1, BK.z0], [BK.x0, BK.z0]]];
+export const bank1784 = (s: BuildingSpec): BuildingSpec => ({ ...s, id: 'row1784', name: 'bank pavilion', floors: [{ kind: 'single', h: BK.h - 0.1 }], cornice: { h: 0, proj: 0 }, roofH: BK.h, piers: undefined, roof: undefined, blades: [], lots: [], reveal: 0.1, faces: BFACES.map(([a, b]) => ({ a, b, kind: 'street' as const })), ownFar: true, ownSigns: true,
+  cut: { h: 9, ring: rect(BK.x0 - 0.05, BK.x1 + 0.05, BK.z0 - 0.05, BK.z1 + 0.05).flat() },
+  build: (k, oy, lod, t, part) => {
+    const E = BK.out, WHITE: V3 = [0.62, 0.61, 0.58], BRZ: V3 = [0.07, 0.06, 0.05];
+    BFACES.forEach(([a, b], i) => {
+      begin(k, lod, t, 1784 + i); const { fr, L } = t.frameFor(a, b, oy); k.f = fr;
+      if (part === 'distant') { farOnly(k, WHITE); k.col = [0.06, 0.06, 0.062]; k.wall('stone', 0, L, -1.5, BK.slab, -0.4); k.col = WHITE; k.box('stone', -E, L + E, BK.slab, BK.h, -0.6, E, ['back'], 1, 0.5); k.col = null; return; }
+      const n = Math.max(2, Math.round((L - 0.8) / 2.6)), w = (L - 0.8) / n, D = -0.4; paint([0.3, 0.29, 0.27], 0.8); k.box('stone', 0, L, -1.6, 0.32, D - 0.1, 0, ['back', 'bottom'], 1, 0.6);
+      for (let q = 0; q < n; q++) { const c = 0.4 + (q + 0.5) * w; k.rgb = t.shopRGB(true, 0.31 + q * 0.013, w / 2, 13, BK.slab - 0.32); k.uvMap = (s2, y) => [s2 - c, y - 0.32]; k.wall('shopglass', c - w / 2, c + w / 2, 0.3, BK.slab + 0.02, D); k.rgb = null; k.uvMap = null; }
+      paint(BRZ, 0.9); if (lod < 2) { for (let q = 0; q <= n; q++) { const s2 = 0.4 + q * w; k.box('roofkit', s2 - 0.06, s2 + 0.06, 0.3, BK.slab, D, D + 0.14, ['back', 'top', 'bottom']); } k.box('roofkit', 0.4, L - 0.4, 2.7, 2.8, D, D + 0.1, ['back', 'left', 'right']);
+        if (i === 0) for (const e of [-1, 1]) { const m = L / 2 + e * 0.55; k.box('roofkit', m - 0.5, m + 0.5, 0.32, 0.55, D, D + 0.08, ['back']); paint([0.45, 0.43, 0.38], 1); k.bar('roofkit', [m - e * 0.35, 1.0, D + 0.12], [m - e * 0.35, 1.75, D + 0.12], 0.035); paint(BRZ, 0.9); } }
+      for (const s2 of [0, L - 0.4]) k.box('roofkit', s2, s2 + 0.4, 0.3, BK.slab, D - 0.05, 0, ['back', 'top', 'bottom'], 1, 0.7);
+      // the slab: a deep white edge, its underside with lamps let in
+      paint(WHITE, 1); { const e = i % 2 ? E - 0.012 : E; /* the short sides end a hair inside the long ones */ k.box('paint', -e, L + e, BK.slab, BK.h, 0, E, ['back', 'bottom'], 1, 0.85); } paint([0.5, 0.49, 0.46], 0.75); k.poly('paint', [[-E, BK.slab, D - 0.1], [L + E, BK.slab, D - 0.1], [L + E, BK.slab, E], [-E, BK.slab, E]], [0, -1, 0]);
+      if (lod < 2) { k.rgb = [0.45, L + 2 * E, rnd()]; k.uvMap = (s2, y) => [(s2 + E) / (L + 2 * E), (BK.h - y) / 1.6]; k.wall('streak', -E, L + E, BK.h - 1.6, BK.h, E + 0.006); k.rgb = null; k.uvMap = null; k.resetState(); paint([1, 0.9, 0.7], 1); for (let q = 0; q < n; q++) { const c = 0.4 + (q + 0.5) * w; k.poly('globe', [[c - 0.12, BK.slab - 0.012, 0.35], [c + 0.12, BK.slab - 0.012, 0.35], [c + 0.12, BK.slab - 0.012, 0.6], [c - 0.12, BK.slab - 0.012, 0.6]], [0, -1, 0]); } }
+      if (i === 0) { paint([0.05, 0.05, 0.055], 1); for (const s2 of [2.6, L - 2.6]) letters(k, 'roofkit', 'BANK', s2, BK.slab + 0.7, E + 0.01, 0.62, 0.04, lod ? 2 : 0, 0.16); }
+    });
+    k.resetState(); if (part === 'distant') farOnly(k, [0.3, 0.29, 0.27]); k.grime = 0.8; k.worldPoly('roof', rect(BK.x0 - E, BK.x1 + E, BK.z0 - E, BK.z1 + E).map(([x, z]): V3 => [x, oy + BK.h, z]), [0, 1, 0]);
+  },
+  proxy: (k, oy, t) => { for (const [a, b] of BFACES) { const { fr, L } = t.frameFor(a, b, oy); k.f = fr; k.wall('shadow', 0.1, L - 0.1, -0.6, BK.slab + 0.2, -0.5); k.box('shadow', -BK.out + 0.06, L + BK.out - 0.06, BK.slab + 0.06, BK.h - 0.05, -0.5, BK.out - 0.06, []); } } });

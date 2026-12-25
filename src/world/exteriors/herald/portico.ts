@@ -5,7 +5,7 @@ import type { Kit, MatKey } from '../kit';
 import { letters } from '../props';
 import { begin, canopy, paint } from './mercys';
 
-const M: MatKey = 'limestone_smooth', LIME: [number, number, number] = [0.78, 0.76, 0.74], SOOT: [number, number, number] = [0.6, 0.575, 0.55];
+const M: MatKey = 'limestone_smooth', LIME: [number, number, number] = [0.8, 0.765, 0.69], SOOT: [number, number, number] = [0.615, 0.58, 0.515];
 /** the round work: the same stone on the smooth set (block joints across a turned shaft made it read as a square pier) */
 /** smooth shafts of the wall's own limestone (photograph of 2002, docs/refs/exteriors.md) */
 const R = M, ROUND = LIME, ROUND_SOOT = SOOT;
