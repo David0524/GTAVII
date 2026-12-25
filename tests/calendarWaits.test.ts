@@ -8,7 +8,7 @@ test('July 3 repeats while Independence Day is shut, July 4 while it is open, an
   try {
     Object.assign(worldClock, { date: '1974-06-21', minutes: 600 }); for (let i = 0; i < 40; i++) advance(1440); assert.equal(worldClock.date, '1974-07-03'); assert.equal(worldClock.minutes, 600, 'the hour runs on');
     s = 'open'; advance(1440); assert.equal(worldClock.date, '1974-07-04'); advance(2880); assert.equal(worldClock.date, '1974-07-04');
-    s = 'active'; advance(1440); assert.equal(worldClock.date, '1974-07-05'); s = 'done'; for (let i = 0; i < 60; i++) advance(1440); assert.equal(worldClock.date, '1974-08-05', 'the next one');
+    s = 'active'; advance(1440); assert.equal(worldClock.date, '1974-07-05'); s = 'done'; for (let i = 0; i < 60; i++) advance(1440); assert.equal(worldClock.date, new Date(Date.parse(`${waits[1].date}T12:00:00Z`) - 86400e3).toISOString().slice(0, 10), 'the eve of the next one');
   } finally { calendar.passes = () => true; }
 });
 test('a save from before, past a day that waits, goes on', () => { assert.ok(dayPasses(waits, '1974-07-20', () => 'shut')); });
