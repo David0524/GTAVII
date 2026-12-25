@@ -21,7 +21,6 @@ const S = JSON.parse(fs.readFileSync('public/data/world.json', 'utf8')).chunkSiz
 /** still open, with the reason: game id → why */
 const KNOWN: Record<number, string> = {
   4249: 'Knox: 1.6 m of old wall 0.45 m behind the new front, out of sight',
-  795: 'the shell is lowered with engine\'s next map data (docs/exteriors/north_massing.json)', 3839: 'as 795', 813: 'as 795',
 };
 
 const parts = new Map<number, (typeof HERO_BUILDINGS)[string][]>();

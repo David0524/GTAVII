@@ -73,17 +73,21 @@ export interface DoorRecC { buildingId: number; x: number; z: number; yaw: numbe
  *  whose place another front takes is no matter of this list: that is a hero's cut, heroCut.ts.) Each with its record in docs/research/buildings. */
 export const NOT_THERE: ReadonlySet<number> = new Set([
   4890, 4891, 4893, 4894, 4895, 4896, 4897, 4898, 4899, 4902, 4903, 4904, 4905, 4906, // the glass roof over the Hotel Biltmore's court and the boxes on its roof: all of 1984 (1278.json)
+  394, 3971, 3557, 3562, 4084, 4086, 4087, 4088, // the park's restaurant and kiosks of the 1990s and later
   4081, 4082, 4083, // three invented lofts on the lawn of Bryant Park (1257.json: the city's park report of November 1974 has none)
 ]);
 /** Buildings the map has in the shape of a later year, with their outlines of 1974 (world meters, x, z …): the first keeps the record's id, and with it its
  *  rooms and doors; the others are new ids. Wall occlusion is not baked for them. */
-export const RESHAPED: ReadonlyMap<number, { id: number; year?: number; floors?: number; height: number; /** absent: as in the map */ ring?: number[] }[]> = new Map([
+export const RESHAPED: ReadonlyMap<number, { id: number; year?: number; floors?: number; height: number; minHeight?: number; /** absent: as in the map */ ring?: number[] }[]> = new Map([
   // the Hotel Biltmore of 1913 (1278.json): a base over the whole block, a U on it with its court open to the east
   [4907, [{ id: 4907, floors: 4, height: 25, ring: [144.3, -1704.8, 209.1, -1705.3, 209.5, -1644.3, 144.8, -1643.8] }]], [4900, [{ id: 4900, floors: 4, height: 24.5 }]], [4901, [{ id: 4901, floors: 4, height: 24.5 }]],
   [4892, [{ id: 4892, floors: 23, height: 93, ring: [144.6, -1704.6, 203.6, -1705.1, 204, -1690.2, 166.5, -1690, 166.5, -1659.5, 204, -1659.7, 204, -1644.4, 144.6, -1644] }]],
   // the Hotel Commodore's base between its wings (1280.json: about 22 m, today's is 28)
   [4481, [{ id: 4481, floors: 6, height: 22 }]], [4483, [{ id: 4483, floors: 6, height: 22 }]],
 
+  // heights measured or sourced for 1974 that the map has wrong (docs/exteriors/north_massing.json has the reason for each)
+  [3839, [{ id: 3839, height: 21.3 }]], [795, [{ id: 795, height: 21.5 }]], [813, [{ id: 813, height: 18 }]], [4272, [{ id: 4272, height: 74 }]], [4273, [{ id: 4273, height: 36 }]], [4274, [{ id: 4274, height: 150 }]], [4275, [{ id: 4275, height: 62 }]], [4276, [{ id: 4276, height: 64 }]], [4277, [{ id: 4277, height: 60 }]], [4278, [{ id: 4278, height: 53 }]], [4279, [{ id: 4279, height: 158 }]], [4280, [{ id: 4280, height: 43 }]], [4281, [{ id: 4281, height: 114.5 }]], [4282, [{ id: 4282, height: 58 }]], [4283, [{ id: 4283, height: 42 }]], [4284, [{ id: 4284, height: 23 }]], [3989, [{ id: 3989, height: 19 }]], [2175, [{ id: 2175, height: 85.5, ring: [-460.1, -1455.3, -460.1, -1432.8, -506.5, -1432.8, -512.9, -1455.3] },
+    { id: 2175, height: 150.5, ring: [-475.2, -1446.4, -475.2, -1434.3, -499.4, -1434.3, -499.4, -1446.4] }]],
   // 42nd Street and Seventh Avenue (1013.json, west branch): the low corner under its signs, the dark house at 206-212, and south of the corner the slim hotel
   [416, [
     { id: 416, floors: 3, height: 9.4, ring: [-644.9, -1533.3, -644.88, -1529.95, -625.35, -1532.8, -625.27, -1515.2, -644.9, -1515.2] },
@@ -158,7 +162,7 @@ export function readChunk(buf: ArrayBuffer): ChunkData {
     }
     o = end;
   }
-  if (out.buildings.some((b) => RESHAPED.has(b.id))) out.buildings = out.buildings.flatMap((b): BuildingRec[] => RESHAPED.get(b.id)?.map(({ ring, ...q }) => ({ ...b, ...q, ...(ring ? { ao: undefined, rings: [Float32Array.from(ring, (v, k) => v - ((k % 2 ? out.j : out.i) + 0.5) * 200)] } : {}) })) ?? [b]);
+  if (out.buildings.some((b) => RESHAPED.has(b.id))) out.buildings = out.buildings.flatMap((b): BuildingRec[] => RESHAPED.get(b.id)?.map(({ ring, ...q }) => ({ ...b, floors: Math.max(1, Math.round((b.floors * q.height) / Math.max(1, b.height))), ...q, ...(ring ? { ao: undefined, rings: [Float32Array.from(ring, (v, k) => v - ((k % 2 ? out.j : out.i) + 0.5) * 200)] } : {}) })) ?? [b]);
   if (out.buildings.some((b) => NOT_THERE.has(b.id))) { out.buildings = out.buildings.filter((b) => !NOT_THERE.has(b.id)); out.doors = out.doors.filter((d) => !NOT_THERE.has(d.buildingId)); }
   return out;
 }

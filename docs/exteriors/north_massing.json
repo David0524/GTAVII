@@ -1,7 +1,7 @@
 {
  "note": "Heights and outlines on 42nd Street that the map has wrong for 1974. Same fields as herald_massing.json: 'top' is metres above the building's ground, rings are closed, world x, z. A building without 'parts' keeps its outline and only changes its height. 'certainty': measured, sourced, or assumed.",
  "buildings": [
-  {"building": 3839, "name": "The Velvet Moon, 229 W 42nd (the Selwyn)", "now": "54.6 m", "top": 26, "source": "The Selwyn Building was six storeys (press accounts of its 1997 collapse; New 42nd Street's history)", "certainty": "sourced"},
+  {"building": 3839, "name": "The Velvet Moon, 229 W 42nd (the Selwyn)", "now": "54.6 m", "top": 21.3, "source": "six storeys, 70 ft by the city's demolition filing of 2002 (docs/research/buildings/1014.json)", "certainty": "sourced"},
   {"building": 795, "name": "The Gilded Lyre, 236 W 42nd (the Empire, 1912)", "now": "32.7 m, a generated stand-in", "top": 21.5, "source": "Theater front of four storeys' height; estimated, no measured source yet", "certainty": "assumed"},
   {"building": 813, "name": "The Palisade, 254 W 42nd (the Anco, 1904)", "now": "50.2 m, a generated stand-in", "top": 18, "source": "A 1904 playhouse front; estimated, no measured source yet", "certainty": "assumed"},
   {"building": 4272, "name": "330 Madison Avenue (1965)", "top": 74, "source": "USGS laser survey", "certainty": "measured"},

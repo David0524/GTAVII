@@ -9,7 +9,7 @@ import { begin, canopy, paint } from '../herald/mercys';
 import type { P2 } from './theater';
 
 const LS = 'limestone_smooth' as const, NW: P2 = [144.3, -1704.8], SW: P2 = [144.8, -1643.8], SE: P2 = [209.5, -1644.3], NE: P2 = [209.1, -1705.3], BASE = 25, TOP = 93, COURT = 166.5;
-const TINT: BuildingSpec['tint'] = { limestone_smooth: [0.86, 0.82, 0.74], limestone: [0.84, 0.8, 0.72], brick: [0.95, 1.4, 1.5] /* pale brick */, shopfront: [0.5, 0.52, 0.5] };
+const TINT: BuildingSpec['tint'] = { limestone_smooth: [0.86, 0.82, 0.74], limestone: [0.84, 0.8, 0.72], brick: [1.1, 1.28, 1.3] /* pale brick */, shopfront: [0.5, 0.52, 0.5] };
 const bbox: BuildingSpec['bbox'] = [144.3, 209.5, -1705.3, -1643.8], address = '333-335 Madison Avenue', SEAT: P2[] = [NW, SW, SE, NE];
 /** the doors of the rooms behind the front, where interiors has them: [along the face, width, kind] */
 const doors = (l: [number, number, number][]) => l.map(([s, w, kindId]) => ({ s, w, kindId }));

@@ -35,28 +35,30 @@ const pilaster = (k: Kit, m: MatKey, c: number, w: number, y0: number, y1: numbe
 /** soot washed down a wall from a ledge */
 export const runs = (k: Kit, gaps: P2[], y1: number, drop: number, power: number, lod: Lod) => { if (lod === 2) return; for (const [a, b] of gaps) { const d = drop * (0.7 + rnd() * 0.6), ph = rnd(); k.rgb = [power * (0.7 + rnd() * 0.5), b - a, ph]; k.uvMap = (s, y) => [(s - a) / (b - a), (y1 - y) / d]; k.wall('streak', a, b, y1 - d, y1, 0.006); } k.rgb = null; k.uvMap = null; };
 
-// ---------------------------------------------------------------- the Velvet Moon, 229 W 42nd (the Selwyn): six storeys of brick with terracotta trim
+// ---------------------------------------------------------------- the Velvet Moon, 229 W 42nd (the Selwyn; 1014.json, 80snyc.bdon.org/photos/1/01014/0017.jpg): six storeys of white
+// terracotta, 21.3 m; beside it a slice of plain gray brick
 const moon: Draw = (k, lod, t, len, i) => {
-  const B = BILLS.moon, H = 26, TC: MatKey = 'terracotta_buff', main = i === 1, n = main ? 5 : 2, cs = even(0.5, len - 0.5, n);
+  const B = BILLS.moon, H = 21.3, TC: MatKey = 'terracotta_buff', main = i === 1, n = main ? 5 : 2, cs = even(0.5, len - 0.5, n);
   if (main) {
     const e0 = 4.15, e1 = 12.45; shops(k, t, len, [0.45, e0 - 0.28], [8], 0.31, 0); shops(k, t, len, [e1 + 0.28, len - 0.45], [12], 0.77, 0); shopSign(k, 0.6, e0 - 0.4, G, SS.papaya_pete, 'opal', [0.02, 0.09, 0.03], [0.3, 0.19, 0.02], lod); shopSign(k, e1 + 0.4, len - 0.6, G, SS.soul_shelf, 'neon', TUBE.pink, [0.05, 0.015, 0.05], lod);
     entrance(k, { s0: e0, s1: e1, top: 3.75, pairs: 3, back: 0.35, clad: [0.085, 0.018, 0.022], metal: [0.36, 0.28, 0.14], seeds: [0, 13], titles: [B.lines[0], B.lines[1]], over: B.over }, lod, t);
     paint(null, 0.7); k.wall('brick', e0, e1, 3.75, G); k.wall('brick', 0, 0.18, FOOT, G); k.wall('brick', len - 0.18, len, FOOT, G);
   } else { shops(k, t, len, [0.45, len - 0.45], [14], 0.12, 1); shopSign(k, 0.75, len - 0.75, G, SS.silver_flipper, 'neon', TUBE.gold, [0.09, 0.012, 0.01], lod); paint(null, 0.7); k.wall('brick', 0, 0.18, FOOT, G); k.wall('brick', len - 0.18, len, FOOT, G); }
-  paint(null, 0.85); band(TC, len, G, G + 0.45, 0.22);
-  // second floor: a dance studio's wide windows; three storeys of offices; an arcade under the cornice
-  const y2 = G + 0.45, y3 = 9.6, y6 = 20.6, yc = 24.6, g2 = cs.map((c): Group => ({ c, w: 2.3, n: 3, y0: y2 + 0.95, y1: y3 - 0.75 }));
-  paint(null, 0.9); storey('brick', len, y2, y3, g2, 0.26, { lit: 0.4, sill: TC, mull: TC });
-  if (main) { paint(null, 1); wash(k, clear(1.4, len - 1.4, g2), 6.6, 9.4, 0.02, 0.55, lod); }
-  paint(null, 0.9); k.box(TC, 0, len, y3 - 0.22, y3 + 0.1, 0, 0.12, ['back'], 0.95, 0.5);
-  const fh = (y6 - y3) / 3; for (let f = 0; f < 3; f++) { const y = y3 + f * fh, gs = cs.map((c): Group => ({ c, w: 2.0, n: 2, y0: y + 0.85, y1: y + fh - 0.62 })); paint(null, 0.92); storey('brick', len, y, y + fh, gs, 0.24, { lit: 0.1, sill: TC }); runs(k, clear(0.1, len - 0.1, gs), y + fh - 0.1, 2.6, 0.5, lod); }
-  paint(null, 0.9); k.box(TC, -0.02, len + 0.02, y6 - 0.3, y6 + 0.05, 0, 0.16, ['back'], 0.95, 0.4);
-  const g6 = cs.map((c): Group => ({ c, w: 1.7, n: 1, y0: y6 + 0.75, y1: yc - 0.55, arch: true })); paint(null, 0.88); storey('brick', len, y6, yc, g6, 0.26, { lit: 0.2, sill: TC }); runs(k, clear(0.1, len - 0.1, g6), yc, 3, 0.8, lod);
-  if (lod < 2) for (let q = 0; q <= n; q++) { const c = q === 0 ? 0.32 : q === n ? len - 0.32 : (cs[q - 1] + cs[q]) / 2; paint(null, 0.92); pilaster(k, TC, c, 0.5, y6 + 0.05, yc, 0.1, lod); }
-  paint(null, 0.95); band(TC, len, yc, H - 0.35, 0.75, { dent: 0.36 }); k.box('stone', -0.02, len + 0.02, H - 0.35, H, -0.4, 0.1, ['bottom', 'back']);
+  const y2 = G + 0.4, y3 = 8.3, fh = 2.9, y6 = y3 + 3 * fh, yc = 20.1; paint(null, 0.85); band(TC, len, G, y2, 0.2);
+  if (!main) { for (let f = 0; f < 5; f++) { const y = y2 + (f * (yc - y2)) / 5, h = (yc - y2) / 5, gs = cs.map((c): Group => ({ c, w: 2.0, n: 2, y0: y + 0.8, y1: y + h - 0.5 })); paint(null, 0.85); storey('brick', len, y, y + h, gs, 0.24, { lit: 0.2, sill: 'stone' }); runs(k, clear(0.1, len - 0.1, gs), y + h - 0.1, 2.6, 0.5, lod); } paint(null, 0.85); k.wall('brick', 0, len, yc, H); k.box('stone', -0.02, len + 0.02, H - 0.2, H, -0.4, 0.1, ['bottom', 'back']); return; }
+  // the front stands in a carved frame: a band of wide windows over the marquee, three storeys of five windows, the middle one between two piers under a small
+  // pediment, carved panels from floor to floor, two wide windows at the top, a cornice, a balustrade
+  const c = len / 2, E0 = 1.35, PALE: V3 = [0.56, 0.54, 0.47], SHADE: V3 = [0.3, 0.28, 0.24], five = [c - 5.75, c - 3.35, c, c + 3.35, c + 5.75].map((x) => x);
+  paint(null, 0.9); storey(TC, len, y2, y3, even(E0, len - E0, 4).map((q): Group => ({ c: q, w: 2.9, n: 3, y0: y2 + 0.7, y1: y3 - 0.65 })), 0.28, { lit: 0.4, sill: TC, mull: TC }); wash(k, [[1.4, len - 1.4]], 5.8, 8, 0.02, 0.5, lod);
+  for (let f = 0; f < 3; f++) { const y = y3 + f * fh, gs = five.map((q): Group => ({ c: q, w: 1.75, n: 1, y0: y + 0.62, y1: y + fh - 0.22 })); paint(null, 0.95); storey(TC, len, y, y + fh, gs, 0.3, { lit: 0.25, blinds: 0.5, sill: TC }); if (lod < 2 && f) for (const [a, b] of [[five[0] - 0.9, five[1] + 0.9], [c - 0.9, c + 0.9], [five[3] - 0.9, five[4] + 0.9]] as P2[]) { paint(SHADE, 1); k.wall('roofkit', a, b, y - 0.14, y + 0.44, 0.02); paint(PALE, 0.95); const n = Math.round((b - a) / 0.42); for (let q = 0; q < n; q++) { const x = a + ((q + 0.5) * (b - a)) / n; k.poly('roofkit', [[x - 0.17, y + 0.15, 0.045], [x, y - 0.06, 0.045], [x + 0.17, y + 0.15, 0.045], [x, y + 0.36, 0.045]], [0, 0, 1]); } } }
+  paint(null, 1); for (const e of [-1, 1]) { pilaster(k, TC, c + e * 1.42, 0.55, y3 + 0.05, y6, 0.2, lod); pilaster(k, TC, c + e * (len / 2 - 0.62), 0.9, y3 + 0.05, y6, 0.16, lod); if (lod < 2) for (const x of [c + e * 1.42, c + e * (len / 2 - 0.62)]) { paint(SHADE, 1); for (let y = y3 + 0.7; y < y6 - 0.7; y += 0.62) k.poly('roofkit', [[x - 0.14, y + 0.2, 0.225], [x, y, 0.225], [x + 0.14, y + 0.2, 0.225], [x, y + 0.4, 0.225]], [0, 0, 1]); paint(null, 1); } }
+  paint(null, 0.95); k.wall(TC, 0, len, y6, y6 + 0.75, 0); k.box(TC, -0.02, len + 0.02, y6 + 0.6, y6 + 0.82, 0, 0.3, ['back'], 1, 0.5); { const a = c - 2.2, b = c + 2.2, u = y6 + 0.82; if (lod < 2) { k.poly(TC, [[a, u, 0.3], [b, u, 0.3], [c, u + 0.8, 0.3]], [0, 0, 1]); k.poly(TC, [[b, u, 0], [c, u + 0.8, 0], [c, u + 0.8, 0.3], [b, u, 0.3]], [0.35, 0.94, 0]); k.poly(TC, [[c, u + 0.8, 0], [a, u, 0], [a, u, 0.3], [c, u + 0.8, 0.3]], [-0.35, 0.94, 0]); paint(SHADE, 1); say(k, 'roofkit', 'VELVET MOON', c - 5, y6 + 0.2, 0.02, 0.3, 0.05); say(k, 'roofkit', 'BUILDING', c + 5, y6 + 0.2, 0.02, 0.3, 0.05); } }
+  paint(null, 0.92); storey(TC, len, y6 + 0.75, yc, [-1, 1].map((e): Group => ({ c: c + e * 3.9, w: 4.4, n: 3, y0: y6 + 1.25, y1: yc - 0.45 })), 0.28, { lit: 0.35, blinds: 0.4, sill: TC }); if (lod < 2) { paint(SHADE, 0.9); k.wall('roofkit', c - 0.9, c + 0.9, y6 + 1.7, yc - 0.5, 0.015); }
+  paint(null, 0.95); band(TC, len, yc, 20.75, 0.8, { dent: 0.36 }); k.box(TC, -0.02, len + 0.02, 20.75, 20.95, -0.35, 0.72, ['back'], 1, 0.7); // the balustrade stands open on the cornice
+  if (lod < 2) { for (let q = 0; q <= 5; q++) { const x = 0.25 + (q * (len - 0.5)) / 5; k.box(TC, x - 0.22, x + 0.22, 20.95, 21.95, 0.1, 0.45, []); } for (let x = 0.7; x < len - 0.5; x += 0.42) k.box(TC, x - 0.08, x + 0.08, 20.95, 21.75, 0.2, 0.36, ['top', 'bottom']); k.box(TC, 0, len, 21.75, 21.95, 0.14, 0.42, []); } else k.wall(TC, 0, len, 20.95, 21.9, 0.3); k.wall(TC, 0, len, 20.95, H, -0.35); runs(k, even(0.4, len - 0.4, 6).map((q): P2 => [q - 1.2, q + 1.2]), yc, 3.4, 0.55, lod);
   if (main) {
     marquee(k, { curb: 7.7, s0: 3.9, s1: 12.7, out: 3.7, nose: 1.5, y: 3.65, board: 1.5, lines: B.lines, name: B.name, tube: TUBE.pink, enamel: [0.03, 0.022, 0.1], trim: [0.42, 0.4, 0.36] }, lod, t);
-    blade(k, { s: 8.3, y0: 9.9, y1: 20.4, d0: 0.7, d1: 2.7, text: B.blade, tube: TUBE.pink, enamel: [0.03, 0.022, 0.1], trim: [0.42, 0.4, 0.36], top: 'moon' }, lod);
+    blade(k, { s: 8.3, y0: 8.7, y1: 18.2, d0: 0.7, d1: 2.7, text: B.blade, tube: TUBE.pink, enamel: [0.03, 0.022, 0.1], trim: [0.42, 0.4, 0.36], top: 'moon' }, lod);
   }
 };
 
@@ -388,7 +390,7 @@ const SOUTH: SouthHouse[] = [
 
 const LIME: BuildingSpec['tint'] = { limestone_smooth: [0.78, 0.77, 0.74] };
 export const HOUSES: House[] = [
-  { id: 'moon', name: 'The Velvet Moon', address: '229 West 42nd Street', gameId: 3839, h: 26, seed: 229, draw: moon, tint: { brick: [0.86, 0.9, 0.92], terracotta_buff: [0.82, 0.77, 0.68], shopfront: [0.7, 0.5, 0.45] }, faces: [[[-745.87, -1564.42], [-739.51, -1564.41]], [[-739.33, -1565.79], [-722.72, -1565.75]]], casts: [[1, 3.9, 12.7, 2.6]],
+  { id: 'moon', name: 'The Velvet Moon', address: '229 West 42nd Street', gameId: 3839, h: 21.3, seed: 229, draw: moon, tint: { brick: [0.7, 0.98, 1.1], terracotta_buff: [0.98, 0.97, 0.93], shopfront: [0.7, 0.5, 0.45] }, faces: [[[-745.87, -1564.42], [-739.51, -1564.41]], [[-739.33, -1565.79], [-722.72, -1565.75]]], casts: [[1, 3.9, 12.7, 2.6]],
     lots: [[-745.89, -1594.43, -745.87, -1564.42, 0], [-739.51, -1564.41, -739.51, -1565.79, 0], [-722.72, -1565.75, -722.74, -1594.38, 18.3]] },
   { id: 'twin215', name: 'The Cormorant and the Daphne', address: '215 West 42nd Street', gameId: 1356, h: 18.3, seed: 215, draw: twin, tint: LIME, faces: [[[-722.72, -1564.37], [-690.79, -1564.29]]], casts: [[0, 0.35, 8.5, 3.5], [0, 12.55, 22.05, 2.6]], lots: [[-722.72, -1565.75, -722.72, -1564.37, 0]] },
   { id: 'house213', name: 'The Madrigal', address: '213 West 42nd Street', gameId: 2293, h: 23.6, seed: 213, draw: narrowHouse, tint: { ...LIME, brick_soot: [1.1, 1.0, 0.95] }, faces: [[[-690.79, -1564.29], [-684.4, -1564.27]]], casts: [[0, 0.2, 6.2, 2.9]], lots: [[-690.8, -1585.61, -690.79, -1564.29, 18.3], [-684.4, -1564.27, -684.41, -1574.07, 21.1]] },
