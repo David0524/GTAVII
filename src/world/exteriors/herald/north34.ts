@@ -121,11 +121,9 @@ const dark494: Real = { out: 0.2, far: (i) => ({ c: [0.15, 0.115, 0.095], rows: 
 } };
 
 /** 490-492 Eighth Avenue (lot 80): one storey, a bar and restaurant behind black glass, under a tall blank stucco wall (picture of 1946; its shop was one storey again in the 1980s) */
-const bar490: Real = { h: 3.4, box: { x0: -864.95, x1: -834.75, z0: -968.95, z1: -954.47, street: 'w' }, faces: [{ a: [-864.95, -968.95], b: [-864.89, -954.46] }], cut: { h: 52, ring: ring(-864.95, -834.75, -968.95, -954.47) }, roofs: [{ r: rect(-864.95, -834.75, -968.95, -954.47), h: 3.4 }], far: () => ({ c: [0.36, 0.34, 0.3] }), draw: (c) => {
+const bar490: Real = { far: () => ({ c: [0.36, 0.34, 0.3] }), draw: (c) => {
   const { k, L, H, lod } = c, W = onPaint(0.37, 0.35, 0.305), B: V3 = [0.02, 0.02, 0.022]; paint(B, 1); k.box('sash', 0, L, 0, 1.15, 0, 0.1, ['back'], 1, 0.7); paint(METAL, 1); if (lod < 2) for (const y of [0.05, 1.1]) k.box('paint', 0, L, y, y + 0.06, 0, 0.14, ['back'], 1, 0.6); paint(W, 0.95); k.wall(BP, 0, L, 0, H); streaks(c, H, 2, 0.012); coping(c, W);
 } };
-/** the same bar as a record of its own (engine's third batch; 61 is gone there) */
-const bar490b: Real = { far: bar490.far, draw: bar490.draw };
 /** 480-484 Eighth Avenue (lot 1), the corner across from the New Yorker, after a color photograph of May 1979 (flickr.com/photos/m-joedicke/5790956518, read by building
  *  research 2): four low storeys of red-painted brick, small single windows in even rows, about five a floor on Eighth, a wide shop-like window on the second
  *  floor, a dark flat cornice, a yellow painted strip two floors high at the corner, big advertising boards on steel legs on the roof. Words and boards in 1974: GUESS */
@@ -185,7 +183,7 @@ const pale210: Real = { out: 0.45, far: () => ({ c: [0.43, 0.41, 0.36], rows: 4,
 } };
 
 export const NORTH34: Record<number, Real> = {
-  2134: stone442, 920070: white223, 920069: pennTerminal, 920068: { ...pennTerminal, shopOnly: true, cut: { h: 30, ring: [-689.8, -923.6, -674.6, -923.7, -674.7, -950.2, -689.9, -950.1] } }, 920071: bar213, 920066: brown259, 920022: pale210, 1689: penn225, 4129: low245, 2350: loft249, 4126: white255, 2237: dark494, 61: bar490, 920167: bar490b, 920176: red480, 920131: pawn486, 920132: white267, 155: fascia, 479: block204,
+  2134: stone442, 920070: white223, 920069: pennTerminal, 920068: { ...pennTerminal, shopOnly: true, cut: { h: 30, ring: [-689.8, -923.6, -674.6, -923.7, -674.7, -950.2, -689.9, -950.1] } }, 920071: bar213, 920066: brown259, 920022: pale210, 1689: penn225, 4129: low245, 2350: loft249, 4126: white255, 2237: dark494, 920167: bar490, 920176: red480, 920131: pawn486, 920132: white267, 155: fascia, 479: block204,
   920019: panel([0.47, 0.42, 0.31], 'BARGAINS', [0.4, 0.05, 0.035]),
   920018: panel([0.17, 0.3, 0.33], 'DRESSES', [0.55, 0.53, 0.48]),
 };

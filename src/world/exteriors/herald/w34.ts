@@ -3,14 +3,14 @@
 import type { BuildingSpec, FaceSpec, FloorSpec } from '../facade';
 import type { MatKey } from '../kit';
 import { ENAMEL, rowSpec, type RowPrev } from '../rowKit';
-import { CORNER_CUT, fins112, REAL34, split } from './real34';
+import { fins112, REAL34, split } from './real34';
 import { WALLS34 } from './walls34';
 import { W34_FRONTS } from './w34Fronts';
 
 type P2 = [number, number];
 /** neighbours in walking order, so that no two alike stand side by side; a group swaps its detail together */
 const ROW: Record<string, number[]> = {
-  w34_e: [2148, 5341, 3065, 2938, 603, 547], w34_m: [2462, 1323, 610, 2529, 1572, 1958, 1607], w34_w: [2599, 2598], sev_439: [920170, 920169], sev_ne: [1521, 2401, 2000, 3066, 3505],
+  w34_e: [2148, 5341, 3065, 2938, 603, 547], w34_m: [2462, 1323, 610, 2529, 1572, 1958, 1607], w34_w: [2599], sev_439: [920170, 920169], sev_ne: [1521, 2401, 2000, 3066, 3505],
 };
 const rows: BuildingSpec[] = []; { let prev: RowPrev | undefined; for (const id of Object.values(ROW).flat()) { const f = W34_FRONTS.find((q) => q.id === id)!, r = rowSpec(f, prev); prev = r; const n = id % ENAMEL.length; rows.push(f.faces.some((q) => Math.hypot(q[2] - q[0], q[3] - q[1]) > 16) ? { ...r.spec, enamels: [...ENAMEL.slice(n), ...ENAMEL.slice(0, n)] } : r.spec); } }
 
@@ -41,7 +41,6 @@ const slab = STEPS.map(([gameId, x0, x1, z0, z1, from, to]): BuildingSpec => {
 /** the fronts with a photograph of their own (real34.ts); the rest as the row kit draws them */
 const FRONTS34 = { ...REAL34, ...WALLS34 };
 const parts = [...rows.flatMap((r) => (FRONTS34[r.gameId!] ? split(r, FRONTS34[r.gameId!]) : [r])), ...slab.flatMap((r) => split(r, fins112(r.floors[0].kind === 'shop')))];
-parts.find((r) => r.id === 'row2598')!.cut = CORNER_CUT;
 export const W34: Record<string, BuildingSpec> = Object.fromEntries(parts.map((s) => [s.id, s]));
 const both = (ids: string[]) => ids.flatMap((id) => [id, `${id}_up`, `${id}_low`].filter((q) => W34[q]));
 export const W34_GROUPS: Record<string, string[]> = { ...Object.fromEntries(Object.entries(ROW).map(([k, ids]) => [k, both(ids.map((id) => `row${id}`))])), slab112: both(slab.map((s) => s.id)) };

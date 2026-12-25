@@ -23,7 +23,7 @@ const SIGNS: Record<number, Set> = {
     { a: [-514.47, -832.82], b: [-514.61, -865.86], s: 2, y: 7.5, w: 11, h: 11.2, bg: [0.45, 0.43, 0.37], lines: [['HANDBAGS', 1.8, [0.42, 0.05, 0.035]], ['THE LARGEST', 1.2, [0.05, 0.05, 0.06]], ['SELECTION', 1.2, [0.05, 0.05, 0.06]], ['IN THE CITY', 1.2, [0.05, 0.05, 0.06]]] }] },
   1607: { board: ['RECORDS · TAPES', PLUM, ORANGE] }, 2599: { board: ['BRIDAL GOWNS UPSTAIRS', WHITE, PLUM], stack: ['FURS', BLACK, GOLD], walls: [ // both side walls of 156-160 carried a furrier's painted signs, proven for 1951 and 1986 (14to42.net, by building research 2); the words here are ours
     { a: [-549, -862.67], b: [-549.13, -892.71], s: 8, y: 30, w: 19, h: 13, bg: [0.33, 0.3, 0.24], lines: [['FURS', 4.2, [0.05, 0.05, 0.06]], ['THREE GENERATIONS', 1.5, [0.3, 0.05, 0.035]], ['STORAGE · REPAIRS', 1.5, [0.05, 0.05, 0.06]]] },
-    { a: [-567.79, -892.69], b: [-567.79, -870.49], s: 2, y: 28, w: 17, h: 15, bg: [0.05, 0.055, 0.075], lines: [['ONE OF THE', 1.4, [0.42, 0.4, 0.33]], ['CITY\'S GREAT', 1.9, [0.42, 0.4, 0.33]], ['FURRIERS', 3.0, [0.45, 0.34, 0.1]]] }] }, 2598: { stack: ['DRUGS', GREEN, WHITE] }, 920170: { stack: ['DRUGS', GREEN, WHITE] }, 920169: { board: ['SPORT SHIRTS · SLACKS', GOLD, RED], stack: ['SHIRTS', RED, GOLD] },
+    { a: [-567.79, -892.69], b: [-567.79, -870.49], s: 2, y: 28, w: 17, h: 15, bg: [0.05, 0.055, 0.075], lines: [['ONE OF THE', 1.4, [0.42, 0.4, 0.33]], ['CITY\'S GREAT', 1.9, [0.42, 0.4, 0.33]], ['FURRIERS', 3.0, [0.45, 0.34, 0.1]]] }] }, 920170: { stack: ['DRUGS', GREEN, WHITE] }, 920169: { board: ['SPORT SHIRTS · SLACKS', GOLD, RED], stack: ['SHIRTS', RED, GOLD] },
   2134: { board: ['LUNCH · FOUNTAIN', RED, CREAM] }, 1518: { board: ['BUTTONS · THREAD', CREAM, GREEN] }, 920069: { board: ['UNIFORMS FOR ALL TRADES', NAVY, WHITE] }, 920070: { board: ['HATS CLEANED · BLOCKED', GREEN, CREAM] }, 3404: { board: ['TICKETS · NOVELTIES', ORANGE, WHITE] }, 4129: { stack: ['DANCE', AQUA, CREAM] }, 2350: { board: ['TRUSSES · SURGICAL', CREAM, NAVY] },
 };
 function build(list: { spec: BuildingSpec; set: Set }[]) {
@@ -59,7 +59,7 @@ function build(list: { spec: BuildingSpec; set: Set }[]) {
 }
 /** what each signed shop sells (SHOP_KIND_ID), so that its window agrees with its board: clothing 5, tailor 17, shoes and hats 16, pawn and cameras 14,
  *  cigars 20, drugstore 23, newsstand 12, diner 8 */
-const TRADE: Record<number, number> = { 2148: 5, 3065: 16, 2938: 5, 603: 16, 547: 17, 2462: 16, 1323: 5, 610: 14, 2529: 14, 1572: 20, 1958: 17, 2599: 5, 2598: 23, 920170: 23, 920169: 5, 920167: 1, 920176: 8, 2134: 8, 1518: 17, 920069: 17, 920070: 16, 3404: 12, 2350: 23, 920131: 14 };
+const TRADE: Record<number, number> = { 2148: 5, 3065: 16, 2938: 5, 603: 16, 547: 17, 2462: 16, 1323: 5, 610: 14, 2529: 14, 1572: 20, 1958: 17, 2599: 5, 920170: 23, 920169: 5, 920167: 1, 920176: 8, 2134: 8, 1518: 17, 920069: 17, 920070: 16, 3404: 12, 2350: 23, 920131: 14 };
 /** one sign part for each group that has signs, drawn and swapped with it */
 export function withSigns(fronts: Record<string, BuildingSpec>, groups: Record<string, string[]>) {
   const F = { ...fronts }, G = { ...groups };
