@@ -75,3 +75,12 @@ shots/missions/*/
 *.low.ktx2
 /public/textures/interiors/*/256/
 /public/textures/first.json
+
+# Unreal: only text and delivered pieces are kept, never engine output
+unreal/Binaries/
+unreal/Build/
+unreal/DerivedDataCache/
+unreal/Intermediate/
+unreal/Saved/
+unreal/Content/
+unreal/out/

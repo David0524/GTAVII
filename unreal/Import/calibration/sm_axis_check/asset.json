@@ -1,0 +1,46 @@
+{
+  "id": "sm_axis_check",
+  "kind": "prop",
+  "by": "unreal",
+  "mesh": "sm_axis_check.glb",
+  "parts": "combined",
+  "nanite": true,
+  "collision": "named",
+  "materials": {
+    "gray": {
+      "type": "opaque",
+      "color": [
+        0.18,
+        0.18,
+        0.18
+      ],
+      "rough": 0.8,
+      "metal": 0
+    },
+    "orange": {
+      "type": "opaque",
+      "color": [
+        0.6,
+        0.2,
+        0.02
+      ],
+      "rough": 0.5,
+      "metal": 0
+    }
+  },
+  "expect_cm": {
+    "min": [
+      0,
+      0,
+      0
+    ],
+    "max": [
+      300,
+      200,
+      110
+    ],
+    "hulls": 2
+  },
+  "sources": "own work",
+  "not_exported": []
+}
