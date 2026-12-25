@@ -159,7 +159,7 @@ export function createGroundMaterial(lite = false, o: { water?: boolean; detail?
   const lip: any = smoothstep(-0.62, -0.02, kerb.add(low.g.sub(0.5).mul(0.7)).add(bit.r.sub(0.5).mul(0.3))).mul(inside).mul(isWalk);
   const base: any = select(isPaint, mix(asphalt, paintCol, keep), select(isCurb, curb.mul(float(1).sub(nose.mul(float(1).sub(scrape)).mul(float(0.16).add(low.g.mul(0.3))))), select(k.lessThan(0.5), asphalt, select(isPark, park, select(isLot, lot, concrete.mul(float(1).sub(lip.mul(0.36))))))));
   // between and round the stones: tar and street dirt, up to their worn shoulders
-  const packed: any = bare.mul(near).mul(clamp(smoothstep(0.52, 0.24, height).mul(0.62).add(smoothstep(0.16, 0.6, steep).mul(0.4)), 0, 0.72));
+  const packed: any = bare.mul(near).mul(clamp(smoothstep(0.52, 0.24, height).mul(0.42).add(smoothstep(0.16, 0.6, steep).mul(0.32)), 0, 0.5));
   const col: any = base.mul(float(1).sub(packed)).mul(select(isPark, float(1), grain)).mul(float(1).sub(crack.mul(select(onRoad, float(0.62), float(0.5)))));
   /** weather's drainage: meters below the local waterline (+ holds water) and how much the surface drinks. Crown 2%, sidewalk pitch 1.5% to the kerb */
   const dips: any = n2.sub(0.5).mul(0.035).add(n4.sub(0.5).mul(0.012));

@@ -32,7 +32,8 @@ export function newsstand(k: Kit, lod: 0 | 1 | 2) {
   k.box('paint', x0, x0 + 0.05, 0.06, H, z0, z1, [], 0.85, 0.55); k.box('paint', x1 - 0.05, x1, 0.06, H, z0, z1, [], 0.85, 0.55);
   k.box('paint', x0, x1, 0.06, CT, z1 - 0.05, z1, [], 0.8, 0.5); // counter front
   k.col = Gd; k.grime = 0.6; k.box('paint', x0 - 0.01, x1 + 0.01, 0, 0.18, z0 - 0.01, z1 + 0.01, ['bottom'], 0.6, 0.4); // kick plate, scuffed
-  k.col = G; k.grime = 0.75; k.box('paint', x0 - 0.03, x1 + 0.03, CT, CT + 0.05, z0, z1 + 0.28, []); // counter top out over the sidewalk
+  k.col = G; k.grime = 0.75; k.box('paint', x0 - 0.03, x1 + 0.03, CT, CT + 0.05, z1 - 0.35, z1 + 0.28, []); // counter top out over the sidewalk; behind it room for the seller's legs, a plank floor
+  k.col = [0.07, 0.055, 0.04]; k.grime = 0.7; k.poly('roofkit', [[x0 + 0.05, 0.06, z1 - 0.05], [x1 - 0.05, 0.06, z1 - 0.05], [x1 - 0.05, 0.06, z0 + 0.05], [x0 + 0.05, 0.06, z0 + 0.05]], [0, 1, 0]);
   if (lod < 2) { // panel seams: standing strips on the back and sides, a rail under the counter lip
     for (let x = x0 + 0.65; x < x1 - 0.1; x += 0.65) k.box('paint', x - 0.015, x + 0.015, 0.18, H, z0 - 0.015, z0, ['back']);
     for (const sx of [x0, x1]) for (let z = z0 + 0.5; z < z1; z += 0.5) k.box('paint', sx - (sx < 0 ? 0.015 : 0), sx + (sx < 0 ? 0 : 0.015), 0.18, H, z - 0.015, z + 0.015, []);
@@ -53,9 +54,9 @@ export function newsstand(k: Kit, lod: 0 | 1 | 2) {
   const mag = (mx: number, my: number, mz: number, t: number, w = 0.24, h = 0.32) => {
     hang(k, [[mx, my, mz], [mx + w, my, mz], [mx + w, my + h, mz], [mx, my + h, mz]], [0, 0, 1], cover(t), old(t), lod === 0 && t % 5 === 2 ? 0.26 : 0, lod === 0 ? 0.006 + (t % 3) * 0.003 : 0); };
   // papers: stacks on the counter (each top shows a folded front page), a steel weight bar on each
-  const stacks = lod === 2 ? 3 : 7;
+  const stacks = 6; // three to each side of the seller, who leans on the bare middle (x -0.25 to 0.35)
   for (let i = 0; i < stacks; i++) {
-    const sw = (W - 0.2) / stacks, sx = x0 + 0.1 + i * sw + 0.03, ex = sx + sw - 0.06, h = 0.05 + ((i * 37) % 5) * 0.022;
+    const side = i < 3 ? [x0 + 0.06, -0.27] : [0.37, x1 - 0.06], sw = (side[1] - side[0]) / 3, sx = side[0] + (i % 3) * sw + 0.012, ex = sx + sw - 0.024, h = 0.05 + ((i * 37) % 5) * 0.022;
     const [u0, v0] = tile(i % 4);
     if (lod === 2) { k.col = [0.62, 0.59, 0.51]; k.grime = 0.9; k.box('roofkit', sx, ex, CT + 0.05, CT + 0.05 + h, z1 - 0.12, z1 + 0.24, ['back', 'bottom', 'top']); }
     else { // copy on copy, each folded once and dropped where the hand let go: a round fold to the customer, loose leaves at the sides, now and then one pulled half out
@@ -84,7 +85,7 @@ export function newsstand(k: Kit, lod: 0 | 1 | 2) {
     for (let r = 0; r < 3; r++) { let x = x0 + 0.07 + (r % 2) * 0.05; for (let c = 0; x < x1 - 0.24 && c < 15; c++) { // racked by hand, each row over the foot of the one above: digests, weeklies, big picture papers, two of a kind now and then, none quite level
       const f = (n: number) => Math.abs(Math.sin(r * 31.7 + c * 9.13 + n * 3.7) * 43758.5) % 1, kind = f(1), w = kind < 0.16 ? 0.165 : kind > 0.8 ? 0.268 : 0.222 + f(2) * 0.018, hh = w * (kind < 0.16 ? 1.4 : 1.32), tilt = (f(3) - 0.5) * (f(4) < 0.15 ? 0.2 : 0.055), y = CT + 0.78 - r * 0.29 + (f(5) - 0.5) * 0.035, z = z0 + 0.06 + r * 0.02 + (c % 3) * 0.0055, cs = Math.cos(tilt), sn = Math.sin(tilt), xr = Math.min(x, x1 - 0.08 - w), Q = (a: number, b: number): P3 => [xr + w / 2 + (a - w / 2) * cs - b * sn, y + (a - w / 2) * sn + b * cs, z];
       if (f(6) > 0.13 || !c) t++; hang(k, [Q(0, 0), Q(w, 0), Q(w, hh), Q(0, hh)], [0, 0, 1], cover(t), old(t), 0, lod === 0 ? 0.006 + f(7) * 0.006 : 0); x += w * (0.62 + f(8) * 0.3); } }
-    k.col = [0.15, 0.1, 0.07]; k.grime = 0.6; k.lathe('paint', [0.5, 0.06, -0.15], UP, [[0.17, 0.62], [0.17, 0.66]], 10, [true, true]); k.bar('paint', [0.5, 0.06, -0.15], [0.5, 0.62, -0.15], 0.05);
+    k.col = [0.15, 0.1, 0.07]; k.grime = 0.7; k.lathe('roofkit', [0.05, 0.06, 0.24], UP, [[0.165, 0.675], [0.175, 0.69], [0.175, 0.7], [0.16, 0.71]], 14, [true, true]); for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) k.bar('roofkit', [0.05 + a * 0.17, 0.06, 0.24 + b * 0.15], [0.05 + a * 0.11, 0.74, 0.24 + b * 0.1], 0.032); for (const b of [-1, 1]) k.bar('roofkit', [0.05 - 0.15, 0.3, 0.24 + b * 0.135], [0.05 + 0.15, 0.3, 0.24 + b * 0.135], 0.022); // the seller's high stool: seat at 0.77 (crowd's pose leans from it onto the counter)
     k.col = [0.2, 0.22, 0.2]; k.box('paint', -0.75, -0.45, CT + 0.05, CT + 0.17, z1 - 0.45, z1 - 0.25, []);
     // the side shutters, hinged at the front corners and swung open, their inner faces hung with magazines
     for (const sx of [-1, 1] as const) {
@@ -113,7 +114,7 @@ export function newsstand(k: Kit, lod: 0 | 1 | 2) {
       for (let i = 0; i < 6; i++) { const a = x0 + 0.1 + i * 0.41, q = (i * 3 + 1) % 4; print(k, [[a, 0.5, z1 + 0.024], [a + 0.37, 0.5, z1 + 0.024], [a + 0.37, 0.865, z1 + 0.024], [a, 0.865, z1 + 0.024]], [0, 0, 1], [q * 256 + 1, 1, q * 256 + 255, 253], 0.86); }
       inLight('papers', p0); }
     // on the counter's back half: candy, gum and cigars in their open boxes, the change dish, a transistor radio with its aerial out
-    k.col = Gd; k.grime = 0.8; for (const [a, b] of [[-1.2, -0.2], [0.29, 1.12]]) k.box('paint', a, b, CT + 0.05, CT + 0.17, z1 - 0.31, z1 - 0.135, ['bottom']); // a step to show them over the papers
+    k.col = Gd; k.grime = 0.8; for (const [a, b] of [[-1.2, -0.27], [0.37, 1.12]]) k.box('paint', a, b, CT + 0.05, CT + 0.17, z1 - 0.31, z1 - 0.135, ['bottom']); // a step to show them over the papers
     const y = CT + 0.17, zb = z1 - 0.145, goods: [number, number, P3, number][] = [[-1.18, 0.2, [0.45, 0.33, 0.06], 0], [-0.95, 0.2, [0.42, 0.41, 0.37], 1], [-0.72, 0.18, [0.03, 0.075, 0.045], 2], [0.62, 0.24, [0.16, 0.035, 0.03], 4], [0.9, 0.2, [0.38, 0.13, 0.035], 3]]; // the box's color; which candy (papers.py)
     for (const [gx, gw, box, m] of goods) {
       const lid: [number, number, number, number] = m === 4 ? [864.5, 448.5, 959.5, 479.5] : [864.5 + (m % 2) * 80, 352.5 + (m >> 1) * 48, 943.5 + (m % 2) * 80, 399.5 + (m >> 1) * 48], wrap: [number, number, number, number] = [864.5 + (m % 2) * 48, 480.5 + (m >> 1) * 16, 911.5 + (m % 2) * 48, 495.5 + (m >> 1) * 16], f = (n: number) => Math.abs(Math.sin(m * 17.3 + n * 5.9) * 43758.5) % 1;
@@ -126,8 +127,8 @@ export function newsstand(k: Kit, lod: 0 | 1 | 2) {
         // lying with its name along: on its side, seen from above and from the front
         const b = a + w - 0.003, uv: [number, number][] = [[wrap[0], wrap[3]], [wrap[2], wrap[3]], [wrap[2], wrap[1]], [wrap[0], wrap[1]]].map(([p, q]) => [p / 1024, 1 - q / 1024]); let g = 0; const v = 0.8 + f(i + 50) * 0.13; k.rgb = [v, v, v]; k.uvMap = () => uv[g++ % 4]; k.poly('papers', [[a, top, back], [a, top, z], [b, top, z], [b, top, back]].map((q) => q as P3), [0, 1, 0]); k.rgb = null; k.uvMap = null; k.col = box.map((c) => c * 0.8) as P3; k.poly('roofkit', [[a, y + 0.008, z], [b, y + 0.008, z], [b, top, z], [a, top, z]], [0, 0, 1]); }
     }
-    k.col = [0.3, 0.31, 0.31]; k.lathe('paint', [0.4, y, zb - 0.02], UP, [[0.05, 0], [0.085, 0.018], [0.08, 0.018], [0.045, 0.004]], lod === 0 ? 14 : 8, [false, true]); if (lod === 0) { k.col = [0.34, 0.33, 0.3]; for (let i = 0; i < 7; i++) { const a = i * 2.4, r = 0.012 + i * 0.005; k.lathe('paint', [0.4 + Math.cos(a) * r, y + 0.005 + (i % 3) * 0.002, zb - 0.02 + Math.sin(a) * r], UP, [[0.011, 0], [0.011, 0.002]], 7, [false, true]); } }
-    { const a = -0.42, b = -0.24, z = zb - 0.1; k.col = [0.4, 0.37, 0.3]; k.box('roofkit', a, b, y, y + 0.115, z - 0.045, z, ['bottom']); k.col = [0.035, 0.035, 0.035]; k.box('roofkit', a + 0.01, a + 0.105, y + 0.012, y + 0.103, z, z + 0.002, ['back']); k.col = [0.55, 0.53, 0.45]; k.box('roofkit', a + 0.115, b - 0.01, y + 0.07, y + 0.1, z, z + 0.002, ['back']); k.col = [0.3, 0.05, 0.04]; k.lathe('roofkit', [b - 0.035, y + 0.036, z], [0, 0, 1], [[0.018, 0], [0.018, 0.012]], 9, [false, true]); k.col = PAINT.steel; k.bar('paint', [a + 0.015, y + 0.11, z - 0.03], [a - 0.13, y + 0.42, z - 0.05], 0.004); }
+    k.col = [0.3, 0.31, 0.31]; k.lathe('paint', [0.47, y, zb - 0.02], UP, [[0.05, 0], [0.085, 0.018], [0.08, 0.018], [0.045, 0.004]], lod === 0 ? 14 : 8, [false, true]); if (lod === 0) { k.col = [0.34, 0.33, 0.3]; for (let i = 0; i < 7; i++) { const a = i * 2.4, r = 0.012 + i * 0.005; k.lathe('paint', [0.47 + Math.cos(a) * r, y + 0.005 + (i % 3) * 0.002, zb - 0.02 + Math.sin(a) * r], UP, [[0.011, 0], [0.011, 0.002]], 7, [false, true]); } }
+    { const a = -0.48, b = -0.3, z = zb - 0.1; k.col = [0.4, 0.37, 0.3]; k.box('roofkit', a, b, y, y + 0.115, z - 0.045, z, ['bottom']); k.col = [0.035, 0.035, 0.035]; k.box('roofkit', a + 0.01, a + 0.105, y + 0.012, y + 0.103, z, z + 0.002, ['back']); k.col = [0.55, 0.53, 0.45]; k.box('roofkit', a + 0.115, b - 0.01, y + 0.07, y + 0.1, z, z + 0.002, ['back']); k.col = [0.3, 0.05, 0.04]; k.lathe('roofkit', [b - 0.035, y + 0.036, z], [0, 0, 1], [[0.018, 0], [0.018, 0.012]], 9, [false, true]); k.col = PAINT.steel; k.bar('paint', [a + 0.015, y + 0.11, z - 0.03], [a - 0.13, y + 0.42, z - 0.05], 0.004); }
     // forty thousand elbows: along the counter's lip the green is worn thin to an older, darker green, then to brown primer, bare steel only at the very edge
     if (lod === 0) for (let i = 0; i < 26; i++) { const f = (n: number) => Math.abs(Math.sin(i * 12.9 + n * 4.1) * 43758.5) % 1, a = x0 + (i / 26) * W + f(1) * 0.07, l = 0.03 + f(2) * f(2) * 0.15, zf = z1 + 0.2806, T = CT + 0.0503, e = Math.min(x1 + 0.02, a + l), deep = 0.004 + f(4) * 0.012;
       for (const [q, c] of [[1, [0.06, 0.085, 0.066]], [0.6, [0.085, 0.052, 0.036]], [0.24, [0.15, 0.143, 0.13]]] as [number, P3][]) { const m = (a + e) / 2, h2 = ((e - a) / 2) * (0.55 + 0.45 * q), n = 6, lift = (1 - q) * 0.0006, D = (u: number, s: number) => deep * q * (0.55 + 0.45 * Math.sin(u * 5 + i * s)) * Math.sqrt(Math.max(0, 1 - (u * 2 - 1) ** 2)); k.col = c; k.grime = 1;
