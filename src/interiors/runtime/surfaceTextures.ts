@@ -65,12 +65,12 @@ const slotUrls = (base: string, name: string, tier: string) => {
 };
 const setMean = (k: number, m: number[]) => { (meanTex.image.data as Uint8Array).set([m[0], m[1], m[2], 255], k * 4); meanTex.needsUpdate = true; };
 
-/** what a slot starts from when 1024 is to follow: its 256 copies where the build made them (tools/load/first.ts), else the 512 maps */
-const startTier = async (name: string, px: number) => (px > 512 && await hasFirst(`textures/interiors/${name}`) ? '256/' : '512/');
+/** what a slot starts from when 1024 is to follow, and all it needs at 256 (Low): its 256 copies where the build made them (tools/load/first.ts), else the 512 maps */
+const startTier = async (name: string, px: number) => ((px > 512 || px === 256) && await hasFirst(`textures/interiors/${name}`) ? '256/' : '512/');
 
 /** The compressed arrays (roomTextures.ts): from small files first, the 1024 ones beside them, one map of one slot a frame, shown together. */
 async function loadCompressed(base: string, px: number) {
-  const maps: RoomMap[] = ['albedo', 'relief', 'wear'], tiers = await Promise.all(SLOTS.map((n) => startTier(n, px))), size = tiers.every((t) => t === '256/') ? 256 : Math.min(px, 512), first = roomSet(size);
+  const maps: RoomMap[] = ['albedo', 'relief', 'wear'], tiers = await Promise.all(SLOTS.map((n) => startTier(n, px))), size = tiers.every((t) => t === '256/') ? 256 : Math.min(px, 512), first = roomSet(size, true);
   await Promise.all(SLOTS.map(async (name, k) => {
     const r = await slot({ size, urls: slotUrls(base, name, tiers[k]), bc: true }, false) as SlotBlocks | null; if (!r) return;
     for (const m of maps) first.put(k, m, r); setMean(k, r.mean);

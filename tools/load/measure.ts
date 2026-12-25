@@ -7,6 +7,8 @@
  * --tex=<x,z;x,z>: texture memory (all that is alive on the card, compressed sizes) at first control and after a stay at each place;
  * --texmax=700: exit 1 when it is over that many MB anywhere.
  * --nodraw: no draw call reaches the software renderer: about what is left of the wait beside a graphics card, on this processor.
+ * --menu=<s>: seconds at the menu before the click (0: the very moment it is ready).
+ * --prof: also <out>.cpuprofile, the page's own work from the click on New game to first control (build with --minify false for names).
  * Writes every response with its size on the wire and the phase it arrived in, and the load marks.
  *   npx tsx tools/load/measure.ts --quality=high --backend=webgl|webgpu --mbit=100 [--dist=dist] [--out=file.json] [--qs=]
  */
@@ -48,8 +50,11 @@ try {
   const has = (n: string) => page.evaluate((n) => ((window as any).__T74?.load?.marks ?? []).some(([k]: [string]) => k === n), n);
   const until = async (n: string[], during?: () => Promise<void>) => { const t = Date.now(); for (;;) { for (const k of n) if (await has(k)) { say(`${k}`); return k; } if (Date.now() - t > LIMIT) throw new Error(`no ${n.join('/')} in ${LIMIT / 1000} s`); await (during ? during() : page.waitForTimeout(250)); } };
   await until(['title-ready']);
+  await page.waitForTimeout(+arg('menu', '0') * 1000); // --menu=<s>: a player looks at the menu for a while
+  const prof = process.argv.includes('--prof') ? await page.context().newCDPSession(page) : null; if (prof) { await prof.send('Profiler.enable'); await prof.send('Profiler.setSamplingInterval', { interval: 1000 }); await prof.send('Profiler.start'); }
   await page.evaluate(() => [...document.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent?.trim().startsWith('New game'))!.click());
   if (await until(['cutscene', 'playable']) === 'cutscene') await until(['playable'], async () => { await page.keyboard.down('Enter'); await page.waitForTimeout(3000); await page.keyboard.up('Enter'); await page.waitForTimeout(300); });
+  if (prof) { const { profile } = await prof.send('Profiler.stop'); fs.writeFileSync(OUT.replace(/\.json$/, '.cpuprofile'), JSON.stringify(profile)); }
   await page.waitForTimeout(+arg('after', BYTES ? '5' : '20') * 1000);
   const marks = (await page.evaluate(() => (window as any).__T74.load.marks)) as [string, number][];
   const backend = await page.evaluate(() => { const b = (window as any).__T74.renderer?.backend; return b?.isWebGPUBackend ? 'webgpu' : 'webgl2'; });

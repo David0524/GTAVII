@@ -47,9 +47,14 @@ export function putBlocks(t: THREE.CompressedArrayTexture, k: number, mips: Uint
   let n = 0; mips.forEach((b, l) => { (t.mipmaps[l].data as unknown as Uint8Array).set(b, b.length * k); n += b.length; }); t.addLayerUpdate(k); t.needsUpdate = true; return n;
 }
 
-/** a new set of arrays, filled out of sight and shown once complete */
-export function roomSet(size: number) {
-  const a = Object.fromEntries(MAPS.map((m) => [m, blockArray(size, layers, m)])) as Arrays;
+/** mid grey in every layer and level: a slot whose map has not come is grey, as in the plain arrays. Empty blocks are black (interiors 2, 25 Dec) */
+export function fillGrey(t: THREE.CompressedArrayTexture, map: RoomMap) {
+  const g = new Uint8Array(64).fill(128), b = map === 'albedo' ? encodeBC7(g, 4, 4) : encodeBC5(g, 4, 4);
+  for (const m of t.mipmaps) { const d = m.data as unknown as Uint8Array; for (let i = 0; i < d.length; i += 16) d.set(b, i); }
+}
+/** a new set of arrays, filled out of sight and shown once complete; `grey`: it may be shown with slots missing */
+export function roomSet(size: number, grey = false) {
+  const a = Object.fromEntries(MAPS.map((m) => [m, blockArray(size, layers, m)])) as Arrays; if (grey) for (const m of MAPS) { fillGrey(a[m], m); a[m].needsUpdate = true; renderer!.initTexture(a[m]); } // up whole once: later only the layers that came are sent
   return {
     /** one map of one slot (one upload) */
     put(k: number, map: RoomMap, s: SlotBlocks) { const n = putBlocks(a[map], k, s.blocks[map]); renderer!.initTexture(a[map]); return n; },
