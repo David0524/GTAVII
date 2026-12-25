@@ -57,10 +57,15 @@ Not right yet:
 - An innocent walker's health went 100, 97, 93 with no blow and no message (once in each of 2 walks); cause not found.
 - The stolen car seems to have rolled from 33rd to 32nd Street with no key pressed (1 try, to be repeated).
 
+## Black pictures on High, 25 December (integration `7e2461348`)
+
+3 fresh starts reached play, 19 pictures in play (14, 4 and 1), none black. A fourth was still in the opening film when my timer ran out. 10 starts were asked for: 7 to go.
+
 ## Shops, 25 December (gameplay `fa2ccea6e` + `f1dfcf0f6`, seed 1974, Low)
 
 Works: coffee 20¢, doughnut 15¢, a bialy in the Garment District, a plate at the stool $1.75 (health up 3), a frank 35¢ from the cart 27 m from the start during Mission 1, coffee cart, receipts, leaving, no money. Money falls to the cent each time.
 Confusing: "Sit down and eat" covers "Shop" near the counter and names no price; with $0 he sits and nothing comes; no word when he drinks; "Use it" for a coffee; a wrench for a doughnut; no cart to be seen at the hot dog man (`img/R_hotdog_no_cart.jpg`, 1 look); he can walk behind Kaplan's counter and stand in the counterman; a phone inside the closed shop is offered outside.
+On High (`look=hdr&gi=1`) the same shop is the best room seen so far: `img/R_high_counter.jpg`, after paying `img/R_high_paid.jpg` (a coffee came; no plate in view, 1 look). The board says coffee 25¢, to go it is 20¢.
 Reported to oversight: a seated customer at Kaplan's could be taken for a child from behind (`img/R_diner_seated.jpg`, 1 look; seated guests are known to be drawn too small).
 
 ## Fights in numbers (oversight's rule: a passive player against two men lasts 10 to 12 s, one attacker at a time, a clear wind-up)
