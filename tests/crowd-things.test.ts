@@ -11,7 +11,7 @@ test('a quarter of the men and nearly two thirds of the women carry something; n
     const o = of(p, p.archetype); const m = p.sex >= 0.5 ? 1 : 0; all[m]++; if (o.props.length) n[m]++;
     if (o.props.includes('lunchPail')) assert.ok(!o.tie && !/suitJacket|sportCoat/.test(o.outer?.kind ?? ''));
     assert.deepEqual(o, of(p, p.archetype.replace('npc.', '')), 'the bake asks without npc., the street with it');
-    const { props: _a, shoes: a, ...rest } = o, { props: _b, shoes: b, ...plain } = of(p, 'npc.somebody_else'); assert.deepEqual(rest, plain); assert.equal(a.kind, b.kind); assert.ok(a.color !== '#8a5a34' || a.kind === 'sandal', 'tan shoes read as bare feet');
+    const { props: _a, glasses: _g, shoes: a, ...rest } = o, { props: _b, glasses: _h, shoes: b, ...plain } = of(p, 'npc.somebody_else'); assert.deepEqual(rest, plain); assert.equal(a.kind, b.kind); assert.ok(a.color !== '#8a5a34' || a.kind === 'sandal', 'tan shoes read as bare feet');
   }
   console.log(`women ${n[0]} of ${all[0]}, men ${n[1]} of ${all[1]} carry something`); assert.ok(n[0] / all[0] > 0.52 && n[0] / all[0] < 0.74); assert.ok(n[1] / all[1] > 0.18 && n[1] / all[1] < 0.36);
 });
