@@ -130,3 +130,11 @@ test('who waits with a side job of her own steps aside when the scene brings her
   for (const [id, who] of [['side.a', 'char.mi_sook_baek'], ['side.b', 'char.sam_feld']]) { put.push(who); rt.givers.set(id, { remove: () => { gone.push(who); }, x: 0, z: 0, who }); }
   rt.begin(m); assert.deepEqual(staged, ['char.mi_sook_baek']); assert.deepEqual(gone, ['char.mi_sook_baek'], 'she, and nobody else'); assert.ok(rt.givers.has('side.b'));
 });
+
+test('the map shows where the story goes on, at the door of the room he waits in; side jobs, and what is not open yet, are not on it (M11: Rita is in her bar, the marked corner was empty)', () => {
+  const def = (id: string, o: object = {}) => ({ id, title: id.toUpperCase(), number: 11, start: { type: 'talk', who: 'char.rita_haines', at: 'street' }, objectives: [{ id: 'a', type: 'dialogue', marker: 'interior.bar', text: 'a' }], ...o });
+  const host = { player: () => ({ x: 0, z: 0, lead: 'char.teddy_arce', inCar: false, interior: null }), clock: () => ({ minutes: 800, date: '1974-07-10' }), state: () => ({ act: 1, flags: {}, missions: { m: 'available', later: 'locked', s: 'available' }, relationships: {} }), objective() {}, notify() {}, discover() {}, addMoney() {}, missionEnd() {}, room: () => ({ x: 30, z: 4, exact: true }), stagedAt: () => null, stage: () => () => {}, staging: () => ({ people: [{ who: 'char.rita_haines' }] }) };
+  const rt = new MissionRuntime(host as never, new Places([] as never, new Map(), new Map()), new Map([['m', def('m')], ['s', def('s', { kind: 'side' })]]) as never, [{ id: 'interior.bar', address: 'x' }], new Map());
+  (rt as unknown as { where(r?: string): unknown }).where = (r?: string) => (r === 'street' ? { x: 0, z: 0, name: '' } : r === 'interior.bar' ? { x: 30, z: 4, name: '' } : null);
+  assert.deepEqual(rt.startMarkers().map((q) => [q.id, q.x, q.z]), [['m', 30, 4]]);
+});
