@@ -1,0 +1,256 @@
+From 3d2423f5e32c012aa6c4ce57d62f826deee1bd1b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 13:43:15 +0000
+Subject: [PATCH] M27: the lockers are in Penn Station, the loading dock is on
+ the street; nobody waits an hour beside the man of the story
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01H4ZSJ9DrKEE8czNWzoqrDJ
+---
+ content/missions/exposure.json          | 13 +++++++------
+ content/scene_staging.json              |  3 +--
+ narrative/tools/build_act23_missions.py |  2 +-
+ narrative/tools/scene_staging.py        |  2 +-
+ src/engine/MissionGlue.ts               |  4 ++--
+ src/main.ts                             |  4 ++--
+ src/mission/MissionRuntime.ts           | 18 +++++++++++++-----
+ tests/contentFields.test.ts             |  2 +-
+ tests/sceneNear.test.ts                 |  9 +++++++++
+ tools/gameplay/storyRun.cjs             |  2 +-
+ 10 files changed, 38 insertions(+), 21 deletions(-)
+
+diff --git a/content/missions/exposure.json b/content/missions/exposure.json
+index 9a74f6132..feb08b9eb 100644
+--- a/content/missions/exposure.json
++++ b/content/missions/exposure.json
+@@ -83,10 +83,9 @@
+     },
+     {
+       "id": "o6",
+-      "type": "goto",
++      "type": "enter_interior",
+       "text": "Penn Station lockers, Eighth Ave",
+-      "to": "loc.penn_station_lockers",
+-      "radius": 15
++      "marker": "interior.penn_station_concourse"
+     },
+     {
+       "id": "o7",
+@@ -96,7 +95,8 @@
+       "offstage": [
+         "char.claudette_bijou"
+       ],
+-      "place": "loc.penn_station_lockers"
++      "place": "interior.penn_station_concourse",
++      "beside": "coin locker"
+     },
+     {
+       "id": "o7b",
+@@ -121,7 +121,7 @@
+         1,
+         1
+       ],
+-      "place": "loc.penn_station_lockers"
++      "place": "interior.penn_station_concourse"
+     },
+     {
+       "id": "o8",
+@@ -139,7 +139,8 @@
+           "item.print_editor_lisle"
+         ]
+       },
+-      "at": "loc.hotel_pennsylvania"
++      "at": "loc.hotel_pennsylvania",
++      "spot": "under the street lamp"
+     },
+     {
+       "id": "o9",
+diff --git a/content/scene_staging.json b/content/scene_staging.json
+index f36e9bc24..5bef63d57 100644
+--- a/content/scene_staging.json
++++ b/content/scene_staging.json
+@@ -2345,10 +2345,9 @@
+       "objective": "o7",
+       "script": "dlg.m27_locker",
+       "lead": "char.delphine_moore",
+-      "place": "loc.penn_station_lockers",
++      "place": "interior.penn_station_concourse",
+       "mode": "voice",
+       "people": [],
+-      "placeNotEntered": true,
+       "offstage": [
+         "char.claudette_bijou"
+       ]
+diff --git a/narrative/tools/build_act23_missions.py b/narrative/tools/build_act23_missions.py
+index 825ba9f24..509a12d23 100644
+--- a/narrative/tools/build_act23_missions.py
++++ b/narrative/tools/build_act23_missions.py
+@@ -351,7 +351,7 @@ M.append(mission(27, "mission.exposure", "Exposure", 3, 9, D, "1974-08-22", ("20
+    O("o3", "dialogue", "Talk to Wurtz by the mink rack", script="dlg.m27_wurtz_showroom"),
+    O("o4", "dialogue", "Buy a locker key from Brannock", script="dlg.m27_brannock_key"),
+    O("o5", "switch_to", "(Delphine)", character=D, cut="transition"),
+-   O("o6", "goto", "Penn Station lockers, Eighth Ave", to="loc.penn_station_lockers", radius=15),
++   O("o6", "enter_interior", "Penn Station lockers, Eighth Ave", marker="interior.penn_station_concourse"),
+    O("o7", "dialogue", "Open Wurtz's locker", script="dlg.m27_locker"),
+    O("o8", "photo", "Photograph Lisle's guest at the hotel", subject="npc.editor_brother_in_law", **{"with": "char.howard_lisle"}, minScreenFraction=0.06,
+      optional=True, onComplete={"setFlags": ["flag.editor_neutralised"], "items": ["item.print_editor_lisle"]}),
+diff --git a/narrative/tools/scene_staging.py b/narrative/tools/scene_staging.py
+index 0ebf68984..e77ae4887 100644
+--- a/narrative/tools/scene_staging.py
++++ b/narrative/tools/scene_staging.py
+@@ -131,7 +131,7 @@ ROWS = """
+ 27 o1 | interior.arden_lobby | rita_haines: slot:bartender_rita, stand; dennis_wurtz: slot:public_bar, sit
+ 27 o3 | interior.varelas_office | dennis_wurtz: slot:cutter, stand
+ 27 o4 | loc.varelas_loft | jimmy_brannock: on the loading dock, lean
+-27 o7 | loc.penn_station_lockers | -
++27 o7 | interior.penn_station_concourse | -
+ 27 o10 | interior.arden_lobby | tina_mercado: at the bar, stand
+ 28 o1 | interior.corwin_lobby | odessa_pruitt: by the door in her church hat, stand; carmen_arce: inside the street door, stand; bernard_ostrow: by the desk with a paper, stand
+ 28 o4 | W 34th St & 7th Ave | carmen_arce: at the front of the banner, stand; mei_lin_chow: beside carmen_arce, stand
+diff --git a/src/engine/MissionGlue.ts b/src/engine/MissionGlue.ts
+index 635185cab..9f67b6c2b 100644
+--- a/src/engine/MissionGlue.ts
++++ b/src/engine/MissionGlue.ts
+@@ -40,7 +40,7 @@ export interface MissionGlueDeps {
+   setObjective: (o: { text: string; target?: { x: number; z: number; label?: string }; mission?: string; hint?: string; teach?: string[] } | null) => void;
+   addMoney: (cents: number) => void;
+   money?: () => number;
+-  payLead?: MissionHost['payLead']; fightSpots?: MissionHost['fightSpots']; giveItem?: MissionHost['giveItem']; setDate?: MissionHost['setDate']; setWeather?: MissionHost['setWeather']; agents?: MissionAgents; stage?: MissionHost['stage']; power?: MissionHost['power']; inDoorway?: MissionHost['inDoorway']; inPicture?: MissionHost['inPicture']; putBack?: MissionHost['putBack']; /** the game is saved shortly */ saveSoon?: () => void; roomSlot?: MissionHost['roomSlot']; takeTo?: MissionHost['takeTo']; cellSpot?: MissionHost['cellSpot']; deskSpot?: MissionHost['deskSpot']; streetY?: MissionHost['streetY']; holdUpSpot?: MissionHost['holdUpSpot']; /** where one of the staged people stands */ staged?: (who: string) => { x: number; y: number; z: number } | null; hasItem?: MissionHost['hasItem']; room?: MissionHost['room']; wanted?: MissionHost['wanted']; switchLead?: MissionHost['switchLead'];
++  payLead?: MissionHost['payLead']; fightSpots?: MissionHost['fightSpots']; giveItem?: MissionHost['giveItem']; setDate?: MissionHost['setDate']; setWeather?: MissionHost['setWeather']; agents?: MissionAgents; stage?: MissionHost['stage']; power?: MissionHost['power']; inDoorway?: MissionHost['inDoorway']; markSpot?: MissionHost['markSpot']; inPicture?: MissionHost['inPicture']; putBack?: MissionHost['putBack']; /** the game is saved shortly */ saveSoon?: () => void; roomSlot?: MissionHost['roomSlot']; takeTo?: MissionHost['takeTo']; cellSpot?: MissionHost['cellSpot']; deskSpot?: MissionHost['deskSpot']; streetY?: MissionHost['streetY']; holdUpSpot?: MissionHost['holdUpSpot']; /** where one of the staged people stands */ staged?: (who: string) => { x: number; y: number; z: number } | null; hasItem?: MissionHost['hasItem']; room?: MissionHost['room']; wanted?: MissionHost['wanted']; switchLead?: MissionHost['switchLead'];
+   /** play the cutscene that stands in for a dialogue objective (UI) */
+   scene?: MissionHost['scene'];
+   waitTo: (hhmm: string) => void;
+@@ -155,7 +155,7 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
+       if (d.stage && d.staged && (room || as || castId.startsWith('npc.'))) return Object.assign(d.stage([as ?? { who: castId, faces: 'player' }], { x, z }, room ?? null), { at: () => d.staged!(castId) });
+       return d.spawnCast!(castId, x, heightAt(x, z) + 0.15, z) ?? (() => {});
+     } : undefined,
+-    stagedAt: d.staged, inDoorway: d.inDoorway, inPicture: d.inPicture, putBack: d.putBack, roomSlot: d.roomSlot, takeTo: d.takeTo, cellSpot: d.cellSpot, deskSpot: d.deskSpot, streetY: d.streetY, holdUpSpot: d.holdUpSpot, fightSpots: d.fightSpots, fails: Object.values(failsFile)[0] ?? null, nameOf: speakerName,
++    stagedAt: d.staged, inDoorway: d.inDoorway, inPicture: d.inPicture, putBack: d.putBack, roomSlot: d.roomSlot, takeTo: d.takeTo, cellSpot: d.cellSpot, deskSpot: d.deskSpot, markSpot: d.markSpot, streetY: d.streetY, holdUpSpot: d.holdUpSpot, fightSpots: d.fightSpots, fails: Object.values(failsFile)[0] ?? null, nameOf: speakerName,
+     hasItem: d.hasItem, room: d.room, nearestPhone: (x, z, r) => (d.gameplay() as unknown as { phones?: { nearest(x: number, z: number, r: number): { x: number; z: number } | null } } | null)?.phones?.nearest(x, z, r) ?? null,
+     questState: (id, st) => d.gameplay()?.questState?.(id, st),
+     // sneak / disguise: watchers by name from interiors' posts and patrols, else a named place standing post
+diff --git a/src/main.ts b/src/main.ts
+index 6027c4743..bfeaafa46 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -1834,7 +1834,7 @@ async function main() {
+       setWeather: (w) => { worldClock.weather = w; },
+       scene: (mission, objective, script) => ui.missionScene(mission, objective, script),
+       power: (zone, state, seconds) => power.set(zone, state, seconds),
+-      stage: (people, at, room, cell) => castStage.stage(people, at, room, cell), staged: (who) => castStage.where(who), fightSpots: (r, who) => castStage.fightSpots(r, who), holdUpSpot: (id) => { const q = castStage.holdUpSpot(id, (at) => inFull((x, y, z, ax, ay, az, len) => physics.ray(x, y, z, ax, ay, az, len, player.collider), player.pos, at)); if (q) glance = { ...q, left: 2.5 }; return q; }, putBack: (at) => { player.teleport(at.x, at.y + 0.05, at.z, player.heading); placeAt(); floorWait = { y: at.y, t: 0 }; }, inPicture: (at) => { if (castStage.inBooth(at)) return true; /* behind his window: the booth is solid, and nobody would ever have sold a token (M23) */ const ray = (x: number, y: number, z: number, ax: number, ay: number, az: number, len: number) => physics.ray(x, y, z, ax, ay, az, len, player.collider); return eyeToEye(ray, player.pos, at) && frameSide(ray, player.pos, at, orbit.yaw, [], orbit.shoulder).clear; }, cellSpot: (r, c) => interiors?.cellSpot(HERO_CHILDREN[r] ?? r, c) ?? null, deskSpot: (r) => castStage.deskSpot(r), streetY: () => { const w = insideWhere?.ids[0]; return w ? interiors?.streetDoors(w)[0]?.y ?? 1e9 : 1e9; }, inDoorway: () => { const w = insideWhere?.ids[0]; return !!w && !!interiors && interiors.streetDoors(w).some((q) => Math.abs(q.y - player.pos.y) < 1.5 && Math.hypot(q.x - player.pos.x, q.z - player.pos.z) < 1.3); }, room: (id) => { const e = interiors?.entrance(HERO_CHILDREN[id] ?? id); return e ? { x: e.x, z: e.z, exact: true } : null; }, hasItem: (item) => (gp?.g?.inv.count(party.activeId, item) ?? 0) > 0,
++      stage: (people, at, room, cell) => castStage.stage(people, at, room, cell), staged: (who) => castStage.where(who), fightSpots: (r, who) => castStage.fightSpots(r, who), holdUpSpot: (id) => { const q = castStage.holdUpSpot(id, (at) => inFull((x, y, z, ax, ay, az, len) => physics.ray(x, y, z, ax, ay, az, len, player.collider), player.pos, at)); if (q) glance = { ...q, left: 2.5 }; return q; }, putBack: (at) => { player.teleport(at.x, at.y + 0.05, at.z, player.heading); placeAt(); floorWait = { y: at.y, t: 0 }; }, inPicture: (at) => { if (castStage.inBooth(at)) return true; /* behind his window: the booth is solid, and nobody would ever have sold a token (M23) */ const ray = (x: number, y: number, z: number, ax: number, ay: number, az: number, len: number) => physics.ray(x, y, z, ax, ay, az, len, player.collider); return eyeToEye(ray, player.pos, at) && frameSide(ray, player.pos, at, orbit.yaw, [], orbit.shoulder).clear; }, cellSpot: (r, c) => interiors?.cellSpot(HERO_CHILDREN[r] ?? r, c) ?? null, deskSpot: (r) => castStage.deskSpot(r), markSpot: (r, what) => { const q = (interiors?.markers(HERO_CHILDREN[r] ?? r) ?? []).find((m) => m.type === what || (m as { name?: string }).name?.includes(what)); return q ? { x: q.x, y: q.y, z: q.z } : null; }, streetY: () => { const w = insideWhere?.ids[0]; return w ? interiors?.streetDoors(w)[0]?.y ?? 1e9 : 1e9; }, inDoorway: () => { const w = insideWhere?.ids[0]; return !!w && !!interiors && interiors.streetDoors(w).some((q) => Math.abs(q.y - player.pos.y) < 1.5 && Math.hypot(q.x - player.pos.x, q.z - player.pos.z) < 1.3); }, room: (id) => { const e = interiors?.entrance(HERO_CHILDREN[id] ?? id); return e ? { x: e.x, z: e.z, exact: true } : null; }, hasItem: (item) => (gp?.g?.inv.count(party.activeId, item) ?? 0) > 0,
+       agents: createMissionAgents(sim as never, (role) => VEHICLE_ROLES[role]?.class ?? 'sedan', (who, ped) => (gp?.g as unknown as { aliasCast?(id: string, actor: string | null): void } | undefined)?.aliasCast?.(who, ped === null ? null : `ped:${ped}`), {
+         on: (ped) => { const g = gp?.g; if (!g) return; if (tackling.id) g.clearChaseTarget(tackling.id); tackling.id = ped === null ? null : `ped:${ped}`; tackling.hit = false; if (tackling.id) g.setChaseTarget(tackling.id, { lawful: true }); },
+         hit: () => tackling.hit,
+@@ -2423,7 +2423,7 @@ async function main() {
+             if (switchAt) elevPrompt = w!.label; else if (!elevPrompt && ins && !player.onLadder) { rungsAt = ladderAt(ladderRuns(interiors!.traversal(ins.interiorId)), P); if (rungsAt) elevPrompt = 'Climb'; } }
+           const home = isHome(ins, party.activeId, HOMES);
+           if (home !== restAtHome) { restAtHome = home; gp?.g.setContext({ atHome: home }); }
+-          if (!elevPrompt && ins && !restBusy) { restSpot = nearestRest(mk, player.pos, home); if (restSpot?.kind === 'wait' && missions?.active) restSpot = null; /* nobody waits an hour in the middle of a job; the chair by the Arden's door took E from the door (M23) */ if (restSpot) elevPrompt = restSpot.kind === 'bed' ? 'Sleep' : 'Wait'; }
++          if (!elevPrompt && ins && !restBusy) { restSpot = nearestRest(mk, player.pos, home); if (restSpot?.kind === 'wait' && (missions?.active || missions?.waitsHere())) restSpot = null; /* nobody waits an hour in the middle of a job; the chair by the Arden's door took E from the door (M23) */ if (restSpot) elevPrompt = restSpot.kind === 'bed' ? 'Sleep' : 'Wait'; }
+           // a shop's door on foot, out of a job's way (board 16): "Go in" opens its counter (shops.json, all 11)
+           // inside: interiors' keyed counter (96a3dd62) at 2 m opens it ("Shop"); outside, the door from the address
+           const mayShop = !gp?.g.inFight && (!missions || missions.maySpare());
+diff --git a/src/mission/MissionRuntime.ts b/src/mission/MissionRuntime.ts
+index e8e0fc9ad..cc15d23fd 100644
+--- a/src/mission/MissionRuntime.ts
++++ b/src/mission/MissionRuntime.ts
+@@ -76,7 +76,7 @@ export interface Objective { /** where it happens when no marker, to or at says
+   /** the job goes on without it: walking away from it is an answer */
+   optional?: boolean;
+   /** dialogue: speakers on a telephone or a radio (never brought), and where the others sit */
+-  offstage?: string[]; seats?: Record<string, string>; /** what the subject of a photo has in his hands (staging.ts `carries`) */ carries?: string[]; /** and where he stands, in staging's words: 'under the street lamp' */ spot?: string;
++  offstage?: string[]; seats?: Record<string, string>; /** the thing in the room at which this scene plays (interiors' marker): he has to have walked up to it. 'coin locker' */ beside?: string; /** what the subject of a photo has in his hands (staging.ts `carries`) */ carries?: string[]; /** and where he stands, in staging's words: 'under the street lamp' */ spot?: string;
+   /** dialogue: all of it on the telephone */
+   voice?: boolean;
+   /** switch_to: the change of lead happens by itself, as this kind of cut */
+@@ -158,6 +158,8 @@ export interface MissionHost {
+   cellSpot?(room: string, cell: string): { x: number; z: number } | null;
+   /** open floor in front of a room's desk: where one answers its telephone; null: no desk */
+   deskSpot?(room: string): { x: number; z: number } | null;
++  /** a thing of the room by interiors' marker, by its type or a word of its name: 'stash', 'coin locker' */
++  markSpot?(room: string, what: string): { x: number; y?: number; z: number } | null;
+   /** the height of the street door of the building he is in */
+   streetY?(): number;
+   /** the name people call somebody by */
+@@ -605,6 +607,12 @@ export class MissionRuntime {
+ 
+   /** A main mission's talk start is available within `r` of a side piece's start spot (gameplay dr3: an auto side piece at the same
+    *  spot as a main mission's giver would start before the player could talk; main missions win there). */
++  /** a place out of doors, and he is right over it, floors up (or down in the cellar): not there yet. Nick was at the loading dock on the twentieth floor (M27) */
++  private floorsOver(o: Objective, p: ReturnType<MissionHost['player']>): boolean {
++    const y = p.interior && p.y !== undefined && !(o.to ?? o.at ?? '').startsWith('interior.') ? this.host.streetY?.() : undefined; return y !== undefined && y < 1e8 && Math.abs(p.y! - y) > 3.5;
++  }
++  /** a main job of this lead whose man waits within `r` m of here */
++  waitsHere(r = 25): boolean { const p = this.host.player(); return !(this.active && isMain(this.active.def)) && this.mainTalkNear(p, r); }
+   private mainTalkNear(spot: { x: number; z: number }, r: number) {
+     for (const o of this.missions.values()) {
+       if (o.kind === 'side' || o.start.type !== 'talk' || this.status(o.id) !== 'available') continue;
+@@ -853,9 +861,9 @@ export class MissionRuntime {
+    *  on him. Three quarters of a minute of that and it plays (a man behind a grille, a sofa in the way). A fight waits only for the door. */
+   private across(a: NonNullable<MissionRuntime['active']>, o: Objective, p: ReturnType<MissionHost['player']>, dt: number): boolean {
+     // the desk's telephone rings at the desk, and one waits there too: up to it first, with the marker on it
+-    if (o.type === 'wait' || (o.type === 'dialogue' && !this.staged)) {
+-      const desk = /\bdesk\b/i.test(o.text ?? '') ? this.host.deskSpot?.(this.roomHere(a.def, a.idx) ?? '') : null; if (!desk || Math.hypot(desk.x - p.x, desk.z - p.z) < 1.8) return false;
+-      if ((a.heldT = (a.heldT ?? 0) + dt) > 60) { a.gaveUp = a.idx; return false; } if (a.said !== 'desk') { a.said = 'desk'; this.host.objective({ text: o.text ?? '', target: { ...desk, label: 'Desk' }, mission: a.def.id }); } return true;
++    if (o.type === 'wait' || (o.type === 'dialogue' && (!this.staged || o.beside))) {
++      const desk = o.beside ? this.host.markSpot?.(this.roomHere(a.def, a.idx) ?? '', o.beside) ?? null : /\bdesk\b/i.test(o.text ?? '') ? this.host.deskSpot?.(this.roomHere(a.def, a.idx) ?? '') : null; if (!desk || (Math.hypot(desk.x - p.x, desk.z - p.z) < 1.8 && Math.abs(((desk as { y?: number }).y ?? p.y ?? 0) - (p.y ?? 0)) < 2.5)) return false;
++      if ((a.heldT = (a.heldT ?? 0) + dt) > 60) { a.gaveUp = a.idx; return false; } if (a.said !== 'desk') { a.said = 'desk'; this.host.objective({ text: o.text ?? '', target: { ...desk, label: o.beside ? undefined : 'Desk' }, mission: a.def.id }); } return true;
+     }
+     const who = o.type === 'dialogue' && this.staged?.key === `${a.def.id}#${a.idx}` ? [...this.staged.near] : [], door = !!this.host.inDoorway?.();
+     const near = who.map((w) => ({ w, at: this.host.stagedAt?.(w) })).filter((q): q is { w: string; at: { x: number; y: number; z: number } } => !!q.at && (p.y === undefined || Math.abs(q.at.y - p.y) < 2.5)).map((q) => ({ ...q, d: Math.hypot(q.at.x - p.x, q.at.z - p.z) })).sort((u, v) => u.d - v.d)[0];
+@@ -1281,7 +1289,7 @@ export class MissionRuntime {
+     if (o.type === 'photo' && this.host.photoBegin && o.subject) { this.photograph(a, o, p); return; }
+     if (!this.inLegCar(a, o, p)) return;
+     switch (o.type) {
+-      case 'goto': done = near(o.radius ?? 15); break;
++      case 'goto': done = near(o.radius ?? 15) && !this.floorsOver(o, p); break;
+       // the room the step names, not also the building it is in: the front door of Grand Central was "the whispering arches" (M24 o1b), the Arden's lobby its boiler room
+       case 'enter_interior': { if (o.use) { done = !!a.used; break; } const room = [o.to, o.marker, o.at].find((r) => r?.startsWith('interior.')); done = room ? this.inInterior(room, p) && !this.otherFloor(a, room, this.roomNext(a, room), p, dt) : this.inAnyInterior([o.to, o.marker, o.at], p); break; }
+       case 'wait':
+diff --git a/tests/contentFields.test.ts b/tests/contentFields.test.ts
+index c3615a6b9..026678c38 100644
+--- a/tests/contentFields.test.ts
++++ b/tests/contentFields.test.ts
+@@ -14,7 +14,7 @@ const READ = {
+   objective: set(`car indoors id type text to at marker radius hint teach script if when route dialogue who target character protect mode targets weapons
+     enemyWeapons waves requireNoHeat durationSec witness catchDistanceM vehicle vehicleOptional seconds until calm herd pickup item
+     onSpotted sightCones watchers covers coverBy coverBarks bluffs role outfits holds restricted onComplete midCheckpoint cut subject with minScreenFraction avoidSpottedM optional offstage seats place room
+-    race from vehicleAllowed invert loseDistanceM keepWithinM breakDistanceM caughtDistanceM safeZones indoors car power use stray carries spot`),
++    race from vehicleAllowed invert loseDistanceM keepWithinM breakDistanceM caughtDistanceM safeZones indoors car power use stray carries spot beside`),
+   reward: set('money moneyByLead moneyIf setFlags setRelationships items vendorPerks deferred setDate act relationships'),
+   effects: set('setFlags setRelationships relationships items'),
+   line: set('id speaker emotion text pause choices goto if requires ifRelationship ifGrade repeatOnly setFlags setRelationships voice'),
+diff --git a/tests/sceneNear.test.ts b/tests/sceneNear.test.ts
+index 6f24ad1a6..98effb6fa 100644
+--- a/tests/sceneNear.test.ts
++++ b/tests/sceneNear.test.ts
+@@ -152,3 +152,12 @@ test('nor does he count for the floor: he stands up on the stairs beside her, th
+   const rt = new MissionRuntime(host, new Places([] as never, new Map(), new Map()), new Map([['m', d2]]), [{ id: 'interior.station', address: 'x', name: 'the station' }], new Map()); rt.begin(d2); const run = async (s: number) => { for (let t = 0; t < s; t += 0.5) { rt.update(0.5); await new Promise((r) => setImmediate(r)); } };
+   await run(20); assert.equal(said, 0); assert.equal(hud.at(-1), 'Go down to the station'); p.y = 0; await run(2); assert.equal(said, 1);
+ });
++
++test('a place on the street is not reached twenty floors over it (M27, the loading dock); the locker scene plays at the lockers', async () => {
++  const d2 = { ...def, objectives: [{ id: 'g', type: 'goto', to: 'W 30th St & 7th Ave', radius: 15, text: 'Down to the loading dock' }, { id: 'a', type: 'dialogue', script: 'dlg.x', text: 'Open the locker', place: 'interior.hall', beside: 'coin locker' }, def.objectives[2]] } as unknown as MissionDef;
++  const p = { x: 0, y: 71, z: 0, lead: 'char.teddy_arce', inCar: false, interior: 'hero' as string | null, where: { ids: ['interior.hall', 'interior.hall', 'hall'], units: ['interior.hall'] } }, w = { said: 0 };
++  const host = { player: () => p, clock: () => ({ minutes: 1, date: '1974-06-24' }), state: () => ({ act: 1, flags: {}, missions: {}, relationships: {} }), objective() {}, notify() {}, discover() {}, addMoney() {}, missionEnd() {}, switchLead: async () => true, streetY: () => 0, room: () => ({ x: 0, z: 0, exact: true }), markSpot: (_r: string, what: string) => (what === 'coin locker' ? { x: 12, y: 0, z: 0 } : null),
++    loadDialogue: async () => ({ lines: [{ id: 'l1', speaker: 'char.teddy_arce', text: 'He wrote it all down.' }] }), say: async () => { w.said++; } } as unknown as MissionHost;
++  const rt = new MissionRuntime(host, { resolve: () => ({ x: 0, z: 0 }) } as never, new Map([['m', d2]]), [{ id: 'interior.hall', address: 'x' }], new Map()); rt.begin(d2); const run = async (s: number) => { for (let t = 0; t < s; t += 0.5) { rt.update(0.5); await new Promise((r) => setImmediate(r)); } };
++  await run(5); assert.equal(rt.current()?.id, 'g'); p.y = 0.2; await run(1); assert.equal(rt.current()?.id, 'a'); await run(20); assert.equal(w.said, 0, 'across the hall from it'); p.x = 11; await run(2); assert.equal(w.said, 1);
++});
+diff --git a/tools/gameplay/storyRun.cjs b/tools/gameplay/storyRun.cjs
+index c653065aa..e836d7ec4 100644
+--- a/tools/gameplay/storyRun.cjs
++++ b/tools/gameplay/storyRun.cjs
+@@ -303,7 +303,7 @@ const memory = () => { try { return Math.round(mine().reduce((a, r) => a + r.mb,
+           // the police came looking while he was here and the scene waits for them to give up: so does he, indoors
+           if (PLAY && s.held && (await ev(() => !!window.__T74.missions.current?.()?.requireNoHeat && window.__T74.missions.host.wanted?.() === true)) === true) { const g = await gameT(), w = Date.now(); await draw(false); while (Date.now() - w < 1200000 && (await gameT()) - g < 600 && (await ev(() => window.__T74.missions.host.wanted?.() === true)) === true) { await modals(); await sleep(2500); } notes += `waited ${((await gameT()) - g).toFixed(0)} game s for the police to give up; `; }
+           const want = needs(id, s, s.lead);
+-          for (let i = 0; i < 12 && (await state()).held && (PLAY || !T.room); i++) { const q = await ev(() => { const m = window.__T74.missions, P = window.__T74.player.pos, L = [...(m.staged?.near ?? m.staged?.who ?? [])].map((w) => m.host.stagedAt?.(w)).filter(Boolean).sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z)); return L[0] ? { ...L[0], d: Math.hypot(L[0].x - P.x, L[0].z - P.z) } : null; });
++          for (let i = 0; i < 12 && (await state()).held && (PLAY || !T.room); i++) { const q = await ev(() => { const m = window.__T74.missions, P = window.__T74.player.pos, L = [...(m.staged?.near ?? m.staged?.who ?? [])].map((w) => m.host.stagedAt?.(w)).filter(Boolean).sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z)); const o = m.active?.def.objectives[m.active.idx], k = !L[0] && o?.beside ? m.host.markSpot?.(m.roomWanted, o.beside) : null, z = L[0] ?? k; return z ? { ...z, d: Math.hypot(z.x - P.x, z.z - P.z) } : null; });
+             // on the doorstep he counts as in; from there he walked along the wall outside and into the diner next door (M20, the Iron Gate)
+             if (PLAY && T.room && i < 6 && (await L.inRoom(T.room)) !== true && (await state()).held) { const w = await L.goIn(T.room); notes += `not in the room: in again (${w.ok ? 'done' : w.why}); `; await sleep(1000); continue; }
+             if (T.room && (!q || i > 5)) { const c = await L.roomPoint(T.room); if (c) { const w = await L.walkTo({ x: c.x, z: c.z }, { radius: 0.8, budget: 30, run: false, route: false, stop: async () => !(await state()).held }); notes += `to the middle of the room${w.ok ? '' : ` (${w.why})`}; `; } await sleep(1500); if (!q || i > 8) continue; }
+-- 
+2.43.0
+
