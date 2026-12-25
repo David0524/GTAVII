@@ -13,7 +13,7 @@ import { P, awning, begin, face, paint, pane, pool, shop } from './fifth277';
 import { noRelief } from './windows';
 
 type V3 = [number, number, number]; type P2 = [number, number]; type Lod = 0 | 1 | 2;
-const X = -35.18, Z0 = -627, Z1 = -634.7, Z2 = -642.4, Z3 = -648.15, B1 = -62.5, B2 = -65.75, SHELL = 23;
+const X = -35.18, Z0 = -627, Z1 = -634.7, Z2 = -642.4, Z3 = -648.15, B1 = -62.5, B2 = -65.7, SHELL = 23;
 const LIME: MatKey = 'limestone_smooth', PAINTED: MatKey = 'brick_paint', STONE: V3 = [1.02, 0.98, 0.9], DARK: V3 = [0.05, 0.05, 0.047], IRON: V3 = [0.045, 0.052, 0.045], SOOT: V3 = [0.12, 0.105, 0.095], WHITE: V3 = [0.52, 0.5, 0.44], ALU: V3 = [0.34, 0.35, 0.34], PINK: V3 = [4.0, 2.95, 3.35], CHALK: V3 = [4.2, 3.85, 4.5], BACK: V3 = [0.75, 0.78, 0.8];
 const mul = (c: V3, k: number): V3 => [c[0] * k, c[1] * k, c[2] * k];
 let K: Kit, T: FacadeTools, L: Lod;
@@ -96,5 +96,5 @@ const spec = (id: string, name: string, address: string, gameId: number, N: Hous
   },
   proxy: (k: Kit, oy: number, t: FacadeTools) => { k.resetState(); for (const q of N) { const { fr, L: l } = t.frameFor([X, q.z0], [X, q.z1], oy); k.f = fr; k.box('shadow', 0, l, -0.8, q.h, -(X - q.back), -0.3, ['bottom']); if (q.h < 20) k.box('shadow', 0, l, q.h - 0.3, q.h, -0.3, 0.6, []); } },
 }; };
-export const FIFTH292 = spec('fifth292', '292 to 296 Fifth Avenue', '292 Fifth Avenue', 3981, HOUSES, SHELL, [-35.09, -627.04, -65.36, -626.87, -65.52, -634.46, -57.9, -634.43, -58.13, -647.86, -35.29, -648.05], (k) => { noRelief(k, no292); no294(); no296(); });
+export const FIFTH292 = spec('fifth292', '292 to 296 Fifth Avenue', '292 Fifth Avenue', 3981, HOUSES, SHELL, [-35.1, -627, -62.5, -626.9, -62.6, -634.5, -65.7, -634.5, -65.8, -642.2, -65.8, -648, -38.4, -648.2, -35.3, -648.2, -35.2, -642.4, -35.2, -634.7], (k) => { noRelief(k, no292); no294(); no296(); });
 export const FIFTH290 = spec('fifth290', '290 Fifth Avenue', '290 Fifth Avenue', 2655, HOUSE290, 23.6, [-62.51, -626.88, -35.1, -627.03, -35.04, -619.43, -49.8, -619.35, -71.73, -619.23, -72.75, -620.35, -73.45, -621.13, -73.47, -623.28, -73.49, -625.65, -73.02, -625.98, -71.79, -626.83], (k) => noRelief(k, no290));

@@ -286,10 +286,11 @@ function rest() {
   house(1.5, 17, N + 2.6, Z1 - 0.02, H1 - 0.4, H1 + 1.9, LIME, [0.7, 0.62, 0.47]); house(15, 19.5, Z1 + 2, Z2 - 2, H2 - 0.7, H2 + 2.2, B, BRICK); house(12, 17, Z2 + 2, Z3 - 2, H3 - 0.7, H3 + 2.3, B, BRICK);
 }
 
-const RING = [-4.35, -578.52, -4.31, -556.3, 25.38, -556.33, 25.37, -568.69, 21.72, -568.6, 21.78, -574.77, 13.17, -574.62, 13.25, -578.42];
+/** round the three lots as they stand in the city data from engine 9.4.6 on: 281 (4030), 279 (900005), 277 (900006) */
+const RING = [26, -578.6, -3, -578.5, -3.7, -578.4, -3.8, -578.3, -4.2, -577.9, -4.5, -577.4, -4.4, -570.9, -5.2, -570.9, -5.1, -563.5, -5.1, -556.3, 26.1, -556.3, 26.1, -563.5, 26, -570.9];
 export const FIFTH277: BuildingSpec = {
   id: 'fifth277', name: '277 to 281 Fifth Avenue', address: '277 Fifth Avenue', gameId: 4030, bbox: [X2 - 0.05, E, N - 0.05, Z3], collapse: 'faces', floors: [{ kind: 'single', h: H1 }], cornice: { h: 0, proj: 0 }, roofH: 15.2, reveal: 0.2, ownSigns: true,
-  cut: { ring: RING, h: 15.2 }, seat: [[-4.35, -578.52], [-4.31, -556.3], [25.38, -556.33], [13.25, -578.42]], faces: [{ a: [-4.35, -578.52], b: [-4.31, -556.3], kind: 'street' }, { a: [13.25, -578.42], b: [-4.35, -578.52], kind: 'street' }], ownFar: true,
+  cut: { ring: RING, h: H3 }, seat: [[-4.35, -578.52], [-4.31, -556.3], [25.38, -556.33], [13.25, -578.42]], faces: [{ a: [-4.35, -578.52], b: [-4.31, -556.3], kind: 'street' }, { a: [13.25, -578.42], b: [-4.35, -578.52], kind: 'street' }], ownFar: true,
   build: (k, y, lod, t, part) => {
     K = k; T = t; L = part ? 2 : lod; oy = y; k.resetState();
     if (part) { const W = farOnly(k, [0.4, 0.37, 0.28]), side = (a: P2, b: P2, h: number, c: V3, rows: [number, number, number, number][]) => { const l = face(a, b); K.col = c; let q = 0; for (const [y0, y1, r, n] of rows) { K.wall('paint', 0, l, q, y0); W.windows(0, l, y0, y1, r, n, true); q = y1; } K.wall('paint', 0, l, q, h); };
