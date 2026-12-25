@@ -575,7 +575,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const inLight: N = def.standLamp ? step(IN_LIGHT / 2, uv().x) : float(0), at: N = def.standLamp ? vec2(uv().x.sub(inLight.mul(IN_LIGHT)), uv().y) : uv(), t: N = texture(maps.albedo, at).rgb;
     // what hangs on a stand has red 1 and says in green how far the sun has bleached it: reds and yellows go first, blue holds out
     const hung: N = def.standLamp ? step(0.95, vc.r) : float(0), gone: N = hung.mul(float(1).sub(vc.g)), ink: N = mix(t, vec3(dot(t, vec3(0.3, 0.55, 0.15))).mul(vec3(0.62, 0.72, 0.8)).add(vec3(0.17, 0.2, 0.22)), gone);
-    const seen: N = ink.mul(mix(vc, vec3(1), hung)); pm2.colorNode = seen; pm2.roughnessNode = K(def.roughness ?? 0.85); pm2.metalnessNode = float(0);
+    const seen: N = ink.mul(mix(vc, vec3(1), hung)); pm2.colorNode = seen; pm2.roughnessNode = def.standLamp ? mix(K(def.roughness ?? 0.85), float(0.36), hung.mul(step(at.y, 0.5))) : K(def.roughness ?? 0.85); /* the covers' half of the atlas is coated stock */ pm2.metalnessNode = float(0);
     if (def.standLamp) { // the lamp's own face is a cell of the atlas; pages at full white, or marked by their uv, are in its light
       const on: N = max(hung, inLight), min: N = ctx.minutes ?? uniform(720), face: N = step(0.94, at.x).mul(step(0.5, at.y)).mul(step(at.y, 0.5625));
       pm2.emissiveNode = seen.mul(ctx.lampE.add(standLight(min, ctx.lightsOn).mul(on).mul(float(1).sub(face)))).add(lampFace(min, ctx.lightsOn).mul(face).mul(hung));

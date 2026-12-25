@@ -34,6 +34,7 @@ export const VIEWS: Record<string, { at: V3; to: V3 }> = {
   stand_bway: { at: [-236.2, 1.7, -655], to: [-232.6, 1.1, -646.5] },  // the newsstand on Broadway below W 31st
   pershing: { at: [270.5, 1.7, -1458], to: [277.5, 3.5, -1530] },         // Park Avenue's west side road beside the viaduct, from E 41st to Grand Central
   vanderbilt: { at: [213.2, 1.7, -1551], to: [220.6, 2.5, -1610] },      // Vanderbilt Avenue from E 42nd
+  stand_near: { at: [-231.35, 1.6, -647.75], to: [-232.9, 1.25, -646.45] }, // a stand's papers at an arm and a half's length
   stand_open: { at: [-230.5, 1.65, -648.9], to: [-232.6, 1.3, -646.6] }, // its open side, from the shop fronts
   vander_drive: { at: [221.5, 1.5, -1552], to: [220, 1.4, -1610] },      // driving up Vanderbilt
   pershing_n: { at: [298, 1.5, -1549], to: [298.6, 1.2, -1480] },         // down the east side road from E 42nd

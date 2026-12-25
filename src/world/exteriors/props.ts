@@ -51,7 +51,7 @@ export function newsstand(k: Kit, lod: 0 | 1 | 2) {
   type P3 = [number, number, number]; const cover = (t: number): [number, number, number, number] => { const c = (t * 7) % 24; return [(c % 8) * 128 + 1, 513 + Math.floor(c / 8) * 170, (c % 8) * 128 + 127, 681 + Math.floor(c / 8) * 170]; };
   const old = (t: number) => (t % 4 === 3 ? 0.55 : t % 7 === 2 ? 0.3 : t % 3 === 1 ? 0.14 : 0); // last month's, up since the first of June
   const mag = (mx: number, my: number, mz: number, t: number, w = 0.24, h = 0.32) => { if (lod === 0 && t % 6 === 1) { k.rgb = [0.62, 0.65, 0.66]; k.poly('roofkit', [[mx - 0.007, my - 0.007, mz - 0.001], [mx + w + 0.007, my - 0.007, mz - 0.001], [mx + w + 0.007, my + h + 0.014, mz - 0.001], [mx - 0.007, my + h + 0.014, mz - 0.001]], [0, 0, 1]); k.rgb = null; }
-    hang(k, [[mx, my, mz], [mx + w, my, mz], [mx + w, my + h, mz], [mx, my + h, mz]], [0, 0, 1], cover(t), old(t), lod === 0 && t % 5 === 2 ? 0.26 : 0); };
+    hang(k, [[mx, my, mz], [mx + w, my, mz], [mx + w, my + h, mz], [mx, my + h, mz]], [0, 0, 1], cover(t), old(t), lod === 0 && t % 5 === 2 ? 0.26 : 0, lod === 0 ? 0.006 + (t % 3) * 0.003 : 0); };
   // papers: stacks on the counter (each top shows a folded front page), a steel weight bar on each
   const stacks = lod === 2 ? 3 : 7;
   for (let i = 0; i < stacks; i++) {
@@ -81,7 +81,7 @@ export function newsstand(k: Kit, lod: 0 | 1 | 2) {
       const nx = -(ez - z1) / sw * sx, nz = (ex - hx) / sw * sx; void nx; void nz;
       for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) {
         const lean = (((t * 13) % 7) - 3) * 0.004, f0 = 0.022 + c * 0.242 + ((t * 5) % 3) * 0.004, f1 = f0 + 0.232, yy = y1 - 0.42 - r * 0.33 + ((t * 11) % 4) * 0.004, o = 0.006 + (c % 2) * 0.004 + r * 0.004, /* side by side, so that every title reads; each a little askew */ P = (f: number, y: number): P3 => [hx + (ex - hx) * f, y + (f - f0) * lean * 4, z1 + (ez - z1) * f + o];
-        hang(k, sx > 0 ? [P(f0, yy), P(f1, yy), P(f1, yy + 0.36), P(f0, yy + 0.36)] : [P(f1, yy), P(f0, yy), P(f0, yy + 0.36), P(f1, yy + 0.36)], [0, 0, 1], cover(t), old(t), lod === 0 && t % 5 === 2 ? 0.26 : 0); t++;
+        hang(k, sx > 0 ? [P(f0, yy), P(f1, yy), P(f1, yy + 0.36), P(f0, yy + 0.36)] : [P(f1, yy), P(f0, yy), P(f0, yy + 0.36), P(f1, yy + 0.36)], [0, 0, 1], cover(t), old(t), lod === 0 && t % 5 === 2 ? 0.26 : 0, lod === 0 ? 0.007 + (t % 4) * 0.002 : 0); t++;
       }
     }
     // a line of magazines hung on clips across the opening
@@ -171,7 +171,12 @@ export function print(k: Kit, q: [number, number, number][], n: [number, number,
   k.rgb = [tone, tone, tone * 0.97]; k.uvMap = () => uv[i++ % uv.length]; k.poly('papers', pts, n); k.rgb = null; k.uvMap = null;
 }
 /** a magazine that has hung a while: `fade` bleached by the sun (0 to 1, the shader reads it), its lower right corner curled forward by `curl` of its width */
-function hang(k: Kit, q: [number, number, number][], n: [number, number, number], px: [number, number, number, number], fade: number, curl: number) {
+function hang(k: Kit, q: [number, number, number][], n: [number, number, number], px: [number, number, number, number], fade: number, curl: number, bow = 0) {
+  if (bow) { // close by: a sheaf of paper that sags between its clip and its foot, one corner rolling up
+    const seg = 4, rows = 5, V = (u: number, v: number): [number, number, number] => { const e = u * (1 - v), out = bow * Math.sin(v * 2.9 + 0.12) * (0.75 + 0.5 * u) + (curl ? 0.09 * Math.pow(Math.max(0, u + (1 - v) - 1.45), 1.7) : 0); return [0, 1, 2].map((i) => q[0][i] * (1 - u) * (1 - v) + q[1][i] * e + q[2][i] * u * v + q[3][i] * (1 - u) * v + n[i] * out) as [number, number, number]; };
+    let i = 0; k.rgb = [1, 1 - fade, 1]; k.uvMap = () => { const c = i % (seg + 1), r = Math.floor(i / (seg + 1)); i++; return [(px[2] + (px[0] - px[2]) * (c / seg)) / 1024, 1 - (px[3] + (px[1] - px[3]) * (r / rows)) / 1024]; };
+    k.skin('papers', (u, v) => V(1 - u, v), seg, rows); k.rgb = null; k.uvMap = null; return;
+  }
   const [a, b, c, d] = q, mid = (p: number[], r: number[], t: number) => p.map((v, i) => v + (r[i] - v) * t) as [number, number, number], U = (x: number, y: number) => [(px[0] + (px[2] - px[0]) * x) / 1024, 1 - (px[3] + (px[1] - px[3]) * y) / 1024] as [number, number];
   const put = (pts: [number, number, number][], uv: [number, number][], m: [number, number, number]) => { let i = 0; k.rgb = [1, 1 - fade, 1]; k.uvMap = () => uv[i++ % uv.length]; k.poly('papers', pts, m); k.rgb = null; k.uvMap = null; };
   if (!curl) { put(q, [U(0, 0), U(1, 0), U(1, 1), U(0, 1)], n); return; }

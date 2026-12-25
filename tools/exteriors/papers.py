@@ -1,4 +1,4 @@
-"""Newsstand print atlas (1024x1024, painted at twice that): front pages, wall posters, magazine covers for the 1974 newsstand.
+"""Newsstand print atlas (2048x2048; places in it are given in 1024ths): front pages, wall posters, magazine covers for the 1974 newsstand.
   row 0        four folded front pages (256 each): the game's parody mastheads
   row 1        six wall bills (144 x 224 each, left to right, from x 0), then x 864: the city's permit plate (160 x 80), a bulb (64 x 64 at 960, 448)
   from y 512   24 magazine covers, 128 x 170 each, eight across and three down
@@ -121,7 +121,39 @@ covers = [
     cover('CAB DRIVER', 'black', (30, 30, 32), YEL, pic('vehicles/turntable_bancroft.jpg', (0, 0, 800, 450), bright=1.3, sat=1.3), T('MEN, METERS', WHITE, 590, 46), '40c'),
 ]
 # headlines that fit any week of the story (narrative): those of newspapers.json give it away from the first day
-pages = [tabloid(0, 'COP FRIES EGG ON HOOD'), broadsheet(1, 'The Manhattan Tomes', 'CITY FINDS NEW DEBT'), tabloid(3, 'PIGEON STOPS B TRAIN'), broadsheet(2, 'Manhattan Evening Dispatch', 'HEAT: NO END SEEN')]
+# ---- the owner's own pictures (release Images002, 25 December): twelve covers and four front pages, tools/exteriors/owner/. Drawn for a screen, so:
+OWN = os.path.join(ROOT, 'tools/exteriors/owner')
+def inks(im, paper=(226, 219, 200), black=(27, 25, 25), keep=0.74):
+    """A screen picture as offset printing of 1974 gives it back: strong yellow, cyan and red drawn in to what the inks reach, white the paper's, black not quite black."""
+    a = np.asarray(im.convert('RGB'), float) / 255; g = (a @ np.array([0.3, 0.55, 0.15]))[..., None]; c = a - g; sat = np.abs(c).max(-1, keepdims=True)
+    cyan = np.clip(np.minimum(a[..., 1:2], a[..., 2:3]) - a[..., 0:1], 0, 1); k = keep * (1 - 0.38 * cyan) / (1 + 0.55 * np.clip(sat - 0.35, 0, 1)); g = g * (1 - 0.16 * np.clip(sat - 0.2, 0, 1)) * (1 - 0.18 * cyan)
+    a = np.clip(g + c * k, 0, 1); p, b = np.array(paper) / 255, np.array(black) / 255
+    return Image.fromarray(np.clip((b + a * (p - b)) * 255, 0, 255).astype('uint8'))
+# where gray bars stand for text on the four pages, 1254 wide: x0, x1, y0, y1
+COLS = {'front_ticker_egg': [(15, 181, 695, 1184), (1072, 1241, 697, 1176), (14, 397, 1194, 1254), (435, 816, 1194, 1254), (857, 1241, 1194, 1254)], 'front_tomes_debt': [(22, 382, 655, 1224), (853, 1233, 655, 1224), (414, 822, 1085, 1230)],
+        'front_ticker_pigeon': [(750, 984, 748, 1220), (1010, 1246, 748, 1220)], 'front_dispatch_heat': [(8, 290, 583, 1234), (962, 1246, 583, 1234)]}
+def front(name):
+    """bars out, eight-point type in: nonsense in lower case, a paragraph now and then; wide measures in two columns"""
+    im = Image.open(os.path.join(OWN, name + '.jpg')).convert('RGB'); d = ImageDraw.Draw(im); white = tuple(int(v) for v in np.percentile(np.asarray(im).reshape(-1, 3), 92, axis=0)); r2 = np.random.default_rng(len(name)); F = font('text', 11)
+    syl = 'an er on re he in ed nd ha at en es of or nt ea ti to it st io le is ou ar as de rt ve ro me co al la ma se ing ion ent'.split()
+    for X0, X1, y0, y1 in COLS[name]:
+        d.rectangle([X0, y0, X1, y1], fill=white); two = X1 - X0 > 260
+        for x0, x1 in ([(X0 + 3, (X0 + X1) // 2 - 7), ((X0 + X1) // 2 + 7, X1 - 3)] if two else [(X0 + 2, X1 - 2)]):
+            y, indent = y0 + 1.0, 0
+            while y + 11 <= y1:
+                x = x0 + indent; indent = 0; last = r2.random() < 0.09
+                while True:
+                    w = ''.join(r2.choice(syl) for _ in range(int(r2.integers(1, 4)))); wl = d.textlength(w, font=F)
+                    if x + wl > x1: break
+                    d.text((x, y), w, font=F, fill=(46, 44, 44)); x += wl + 3.6
+                    if last and x > x0 + (x1 - x0) * 0.55: indent = 10; break
+                y += 10.6
+    return inks(im.resize((512, 512), Image.LANCZOS), paper=(213, 203, 178), black=(48, 46, 44), keep=0.8)
+def own(name):
+    im = inks(Image.open(os.path.join(OWN, f'cover_{name}.jpg'))).resize((512, 680), Image.LANCZOS); a = np.asarray(im, float); y, x = np.mgrid[0:680, 0:512]; a *= (1 - 0.2 * np.exp(-x / 9.0) - 0.10 * (np.abs(x - 26) < 2))[..., None]
+    return Image.fromarray(np.clip(a, 0, 255).astype('uint8')).resize((256, 340), Image.LANCZOS)
+for i, n in {1: 'manhattan_now', 2: 'ballpark', 3: 'good_hearth', 4: 'speed_spark', 5: 'tele_week', 6: 'casebook_detective', 7: 'shop_bench', 13: 'stargazer', 14: 'rod_creel', 16: 'prize_fight', 19: 'nest_egg', 21: 'gloss'}.items(): covers[i] = own(n)
+pages = [front('front_ticker_egg'), front('front_tomes_debt'), front('front_ticker_pigeon'), front('front_dispatch_heat')]
 for i, p in enumerate(pages): img.paste(p, (i * 512, 0))
 for i, p in enumerate(covers): img.paste(p, ((i % 8) * 256, 1024 + (i // 8) * 340))
 # bills: 288 x 448, two inks on cheap stock, creased, rained on, one corner lost to the next man's paste
@@ -147,4 +179,4 @@ DK = (34, 30, 30); bills = [
 for i, b in enumerate(bills): img.paste(b, (i * 288, 544))
 p = Image.new('RGB', (320, 160), (168, 166, 156)); d = ImageDraw.Draw(p); d.rectangle([8, 8, 311, 151], outline=(60, 60, 58), width=4); word(p, 'CITY OF NEW YORK', 'sans', 30, 22, 260, 24, (52, 52, 50)); word(p, 'NEWSSTAND PERMIT', 'sans', 30, 54, 260, 24, (52, 52, 50)); word(p, 'No. 1762', 'sans', 60, 92, 200, 44, (52, 52, 50)); [d.ellipse([x, y, x + 10, y + 10], fill=(80, 60, 44)) for x in (16, 294) for y in (16, 134)]; img.paste(p, (1728, 544))
 img.paste(Image.new('RGB', (128, 128), (255, 236, 190)), (1920, 896))
-out = os.path.join(ROOT, 'public/textures/exteriors/signs/papers.png'); img.resize((1024, 1024), Image.LANCZOS).save(out, optimize=True); print('papers atlas', out)
+out = os.path.join(ROOT, 'public/textures/exteriors/signs/papers.png'); img.save(out, optimize=True); print('papers atlas', out)
