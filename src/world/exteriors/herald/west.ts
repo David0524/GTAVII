@@ -19,7 +19,10 @@ const ROW: Record<string, number[]> = {
   sev_392: [425, 474], w33_137: [1320, 2102],
   w34_9ne: [1765, 1211, 311], w34_9nw: [920010, 1498, 1794], ninth_440: [1144], w34_9se: [2006, 2005, 2004, 2003], w34_330: [1069, 2514], w34_354: [957, 74, 1185], w33_9: [4113, 429], w31_9: [1897, 3042, 1326, 2378], ninth_362: [839], w31: [476, 2353, 1562, 2380], eighth_e: [1452, 1454, 3523, 1735], eighth_461: [2723], eighth_w: [1523, 2278, 2650, 414, 834, 979],
 };
-const rows: BuildingSpec[] = []; { let prev: RowPrev | undefined; for (const id of Object.values(ROW).flat()) { const f = WEST_FRONTS.find((q) => q.id === id); if (!f || !f.faces.length) continue; const r = rowSpec(f, prev); prev = r; const n = id % ENAMEL.length; rows.push(f.faces.some((q) => Math.hypot(q[2] - q[0], q[3] - q[1]) > 16) ? { ...r.spec, enamels: [...ENAMEL.slice(n), ...ENAMEL.slice(0, n)] } : r.spec); } }
+/** walls the color photographs show painted, on houses the row kit draws (building research, MISSION_WAYS_WEST.md: sure, paint of the 1980s): wall, cornice */
+const PAINTED: Record<number, [V3, V3]> = { 979: [[0.41, 0.4, 0.375], [0.02, 0.02, 0.021]], 834: [[0.56, 0.545, 0.5], [0.5, 0.485, 0.445]] };
+const painted = (s: BuildingSpec): BuildingSpec => { const p = PAINTED[s.gameId!]; if (!p) return s; const BP = 'brick_paint' as const; return { ...s, floors: s.floors.map((f, i) => (i ? { ...f, mat: BP } : f)), tint: { ...s.tint, brick_paint: [p[0][0] / 0.095, p[0][1] / 0.105, p[0][2] / 0.08], paint: p[1] }, cornice: { ...s.cornice, frieze: 'paint', corbel: 'paint', cap: 'paint' } }; };
+const rows: BuildingSpec[] = []; { let prev: RowPrev | undefined; for (const id of Object.values(ROW).flat()) { const f = WEST_FRONTS.find((q) => q.id === id); if (!f || !f.faces.length) continue; const q0 = rowSpec(f, prev), r = { ...q0, spec: painted(q0.spec) }; prev = q0; const n = id % ENAMEL.length; rows.push(f.faces.some((q) => Math.hypot(q[2] - q[0], q[3] - q[1]) > 16) ? { ...r.spec, enamels: [...ENAMEL.slice(n), ...ENAMEL.slice(0, n)] } : r.spec); } }
 
 /** street faces with their doors [s, width, shop kind], as rowdata.ts gives them for these ids */
 type Front = [number, number, number, number, [number, number, number][]];
