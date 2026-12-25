@@ -1,0 +1,132 @@
+diff --git a/src/main.ts b/src/main.ts
+index 785f414e4..932de36b0 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -59,6 +59,7 @@ import { lightShaft } from './render/lightShaft';
+ import { materialLibrary } from './render/MaterialLibrary';
+ import { lightPropsByVolume } from './render/irradianceVolume';
+ import { RoomFood } from './food/RoomFood';
++import { CartFood } from './food/CartFood';
+ import { createCombatantBodies } from './engine/CombatantBodies';
+ import { createCastBodies, type CastHandle } from './engine/CastBodies';
+ import { createCastStage, type StageBody } from './engine/CastStage';
+@@ -453,6 +454,7 @@ async function main() {
+   let randomEvents: ReturnType<typeof bindRandomEvents> | null = null;
+   let randomT = 0;
+   let parkedModelW: ((vclass: string, variant: number) => number | undefined) | null = null;
++  let vendorProps: ReturnType<ReturnType<typeof createVehicleFactory>['createVendorProps']> | null = null;
+   // the arrival pass waits for vehicles' warm provider (vehicles 8b1ea442: all of its work behind the card)
+   let vehiclesWarmRegistered = !sim;
+   if (sim) void afterTitle.then(async () => {
+@@ -468,6 +470,13 @@ async function main() {
+       seat: (m, passenger) => { (body as unknown as { setSeat?: (m: THREE.Matrix4 | null, o?: { hip?: boolean; clip?: string }) => void }).setSeat?.(m, { hip: true, ...(passenger ? { clip: 'sit' } : {}) }); },
+       wheel: (w, steer) => { (body as unknown as { setWheel?: (w: unknown, s: number) => void }).setWheel?.(w, steer); },
+     });
++    // the street vendors' carts (sim places them, vehicles draws them and lets them be knocked over) and what lies on them (src/food). ?carts=0: none
++    if (params.get('carts') !== '0') {
++      const vp = vendorProps = vf.createVendorProps(physics.world, scene);
++      vp.on('cartHit', (e) => { gp?.g.cartHit(e.id, { by: e.byVehicle ? 'car' : 'player', speed: e.speed, driving: !!e.byVehicle }); });
++      vp.on('cartMoved', (e) => { sim.vendorCartMoved(e.id, e.x, e.z, e.yaw); }); sim.on('cartRighted', (e) => vp.right(String(e.id)));
++      if (params.get('food') !== '0') { const cf = cartFood = new CartFood(scene, atmosphere, sunBlocked, { low: quality.name === 'low' }); vp.wares = (id, prop, on, um) => cf.show(id, prop, on, um); }
++    }
+     traffic = vf.createTrafficRenderer(quality.name === 'low' ? 100 : 160);
+     scene.add(traffic.object);
+     // vehicles 15070a6b8: nearest parked cars as LOD0 (oversight P1). Not on WebGL without KHR_parallel_shader_compile
+@@ -819,7 +828,7 @@ async function main() {
+   const lineLog: { t: number; script: string; line: string; how: string; readingSecs: number; clipSecs?: number }[] = [];
+   const cineBeams: import('./vehicles').LightCandidate[] = []; // a cutscene's lit cars (cutsceneProps state 'headlights')
+   let cineFlags = new Set<string>(); // cutscene decor flags (cutsceneFlags), read by the interiors' story state
+-  let roomFood: RoomFood | null = null;
++  let roomFood: RoomFood | null = null, cartFood: CartFood | null = null;
+   let interiors: Interiors | null = null, insideKind: string | null = null, insideKey: string | null = null, insideT = 0;
+   // where the player is, for missions' enter_interior (hero id, tagged child unit, cell) and the child units of that build
+   let insideWhere: { ids: string[]; units: string[] } | undefined;
+@@ -2316,9 +2325,11 @@ async function main() {
+       const inCar = !!driving?.driving;
+       if (tackleAct && (tackleAct.t -= wdt) <= 0) { const a = tackleAct; tackleAct = null; a.play(a.name); }
+       player.people = (gp?.g as unknown as { inTheWay?(): { x: number; z: number }[] } | undefined)?.inTheWay?.() ?? []; // the men of a fight are not air
++      if (sim && vendorProps) guard.run('carts', () => vendorProps!.sync(sim.vendorViews as never));
+       physics.update(wdt, (h) => { if (!frozen && !elevFrozen && !inCar) player.fixedUpdate(h, input, orbit.yaw, jumpLatch); jumpLatch = false; driving?.fixed(h); });
+       const rp = player.renderPos(physics.alpha);
+       if (!inCar) { body.object.position.set(rp.x, rp.y, rp.z); body.setLocomotion(bodyLoco()); }
++      guard.run('carts', () => { vendorProps?.update(wdt); cartFood?.update(wdt, camera.position); });
+       guard.run('vehicles', () => driving?.update(wdt, light.night, director.gameplay as THREE.PerspectiveCamera));
+       guard.run('player body', () => body.update(wdt));
+       // combat input on foot (contract §3): aim/fire/reload/melee/cover/lock; aiming turns the body with the camera
+@@ -2403,8 +2414,10 @@ async function main() {
+     } else if (ui.state === 'title') {
+       physics.update(dt, () => { jumpLatch = false; });
+     } else {
++      if (sim && vendorProps) guard.run('carts', () => vendorProps!.sync(sim.vendorViews as never));
+       physics.update(dt, () => { jumpLatch = false; });
+       fly.update(dt);
++      guard.run('carts', () => { vendorProps?.update(dt); cartFood?.update(dt, camera.position); });
+       // the lead stays where it was left (it would otherwise sit at the origin until the first on-foot frame)
+       body.object.position.set(player.pos.x, player.pos.y, player.pos.z); body.object.rotation.y = player.heading + faceOffset();
+       // ...standing at idle, not in the bind A-pose (vehicles' board shots via setCamera; any camera-only mode)
+diff --git a/src/vehicles/props/VendorProps.ts b/src/vehicles/props/VendorProps.ts
+index 1d734b245..f22955fbb 100644
+--- a/src/vehicles/props/VendorProps.ts
++++ b/src/vehicles/props/VendorProps.ts
+@@ -105,6 +105,9 @@ export class VendorProps {
+   }
+   private emit<K extends keyof EventMap>(type: K, e: EventMap[K]) { this.listeners.get(type)?.forEach((cb) => (cb as (x: EventMap[K]) => void)(e)); }
+ 
++  /** Told every frame about each cart: `on` is what its wares lie on (null: closed, tipped over, half a cart, or gone). The food is drawn by src/food/CartFood.ts. */
++  wares: ((id: string, prop: VendorPropId, on: THREE.Object3D | null, umbrella: ReturnType<typeof umbrellaOf>) => void) | null = null;
++
+   get count() { return this.items.size; }
+   get liveGoods() { return this.goods.length; }
+ 
+@@ -181,6 +184,7 @@ export class VendorProps {
+       // visuals follow the body
+       it.object.position.set(p.x, p.y, p.z);
+       it.object.quaternion.copy(_q);
++      this.wares?.(it.view.id, it.view.prop, it.view.open && !it.tipped && !it.view.dress?.half ? it.object : null, it.view.umbrella ? umbrellaOf(VENDOR_SPECS[it.view.prop], it.view.dress) : null);
+       // contact shadow on the ground under the prop, faded when it is lifted or on its side
+       const yaw = Math.atan2(2 * (_q.w * _q.y + _q.x * _q.z), 1 - 2 * (_q.y * _q.y + _q.z * _q.z));
+       it.shadow.position.set(p.x, it.groundY + 0.012, p.z);
+@@ -523,6 +527,7 @@ export class VendorProps {
+   }
+ 
+   private destroy(it: Item) {
++    this.wares?.(it.view.id, it.view.prop, null, null);
+     this.world.removeRigidBody(it.body);
+     it.object.removeFromParent(); it.shadow.removeFromParent();
+     it.shadow.geometry.dispose(); it.shadowMat.dispose();
+diff --git a/src/vehicles/props/vendorModels.ts b/src/vehicles/props/vendorModels.ts
+index afdc14f88..1ecd997ea 100644
+--- a/src/vehicles/props/vendorModels.ts
++++ b/src/vehicles/props/vendorModels.ts
+@@ -286,7 +286,7 @@ export function buildVendorProp(spec: VendorPropSpec, lod: 0 | 1, open = true, w
+       // steam table: hinged lids (open: tilted up), wells, condiment bottles
+       for (const [k, z] of [[0, -0.35], [1, 0.05]] as const) {
+         if (open) b.box('chrome', -0.05, h + 0.06, z - 0.14, 0.6, 0.01, 0.3, 0, -1.1); else b.box('chrome', 0, h - 0.04, z, 0.62, 0.02, 0.34);
+-        b.box('under', 0, h - 0.055, z, 0.56, 0.01, 0.3); void k;
++        b.box('under', 0, h - 0.055, z, 0.53, 0.01, 0.29); void k;
+       }
+       for (const [x, c] of [[0.2, 'paint2'], [0.28, 'headlamp']] as const) b.add(c === 'paint2' ? 'paint2' : 'indicator', new THREE.CylinderGeometry(0.03, 0.03, 0.18, lod === 0 ? 10 : 5), new THREE.Matrix4().makeTranslation(x, h + 0.03, 0.42));
+       wheel(b, 0, 0.3, -l / 2 + 0.3, 0.3, 0.05, 12, lod);
+@@ -298,10 +298,9 @@ export function buildVendorProp(spec: VendorPropSpec, lod: 0 | 1, open = true, w
+     case 'cart_pretzel': {
+       body(b, 'paint', 0, 0.35, 0.85, 0, w, l);
+       b.box('chrome', 0, 0.86, 0, w + 0.02, 0.02, l + 0.02);
+-      // glass display case with a chrome frame
+-      b.box('glass', 0, 0.98, -0.05, w - 0.1, 0.22, l - 0.25);
++      // display case: a chrome frame; its clear panes and the pretzels in it are src/food/CartFood.ts (car glass is too dark to see them through)
+       for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.box('chrome', sx * (w / 2 - 0.05), 0.98, -0.05 + sz * (l / 2 - 0.125), 0.02, 0.24, 0.02);
+-      b.box('chrome', 0, 1.1, -0.05, w - 0.08, 0.015, l - 0.23);
++      for (const s of [-1, 1]) { b.box('chrome', s * (w / 2 - 0.05), 1.1, -0.05, 0.02, 0.015, l - 0.23); b.box('chrome', 0, 1.1, -0.05 + s * (l / 2 - 0.125), w - 0.08, 0.015, 0.02); }
+       wheel(b, 0, 0.32, -l / 2 + 0.3, 0.32, 0.05, 12, lod);
+       for (const sx of [-1, 1]) b.box('trim', sx * (w / 2 - 0.06), 0.18, l / 2 - 0.15, 0.04, 0.36, 0.04);
+       handle(b, w, l / 2, 0.92);
+@@ -341,7 +340,8 @@ export function buildVendorProp(spec: VendorPropSpec, lod: 0 | 1, open = true, w
+         b.add('trim', new THREE.SphereGeometry(0.035, 8, 4), new THREE.Matrix4().makeTranslation(-0.12, h + 0.42, z));
+         b.box('trim', 0.0, h + 0.06, z, 0.05, 0.03, 0.03);
+       }
+-      b.box('glass', 0.12, h + 0.08, 0.3, 0.4, 0.14, 0.5);
++      for (const sx of [-0.08, 0.32]) { b.box('chrome', sx, h + 0.15, 0.3, 0.012, 0.012, 0.5); for (const sz of [0.05, 0.55]) b.box('chrome', sx, h + 0.06, sz, 0.012, 0.18, 0.012); }
++      for (const sz of [0.05, 0.55]) b.box('chrome', 0.12, h + 0.15, sz, 0.4, 0.012, 0.012);   // the hood's frame; clear panes: src/food/CartFood.ts
+       wheel(b, 0, 0.3, -l / 2 + 0.3, 0.3, 0.05, 12, lod);
+       for (const sx of [-1, 1]) b.box('trim', sx * (w / 2 - 0.06), 0.18, l / 2 - 0.15, 0.04, 0.36, 0.04);
+       handle(b, w, l / 2, 0.95);

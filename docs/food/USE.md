@@ -45,3 +45,9 @@ Pictures for the shop screen: `public/food/items/<name>.webp`, 384 px, one camer
 | `cup_held`, `cup_held_half`, `cup_held_end` | middle of the handle's opening, which is about 32 mm high and 21 mm wide | +y up, +z from the handle to the cup's axis, 50 mm away; rim 36 mm above the origin | 1.865, 1.043, 4.830, yaw -0.107 |
 
 Yaw turns +z to (sin yaw, 0, cos yaw). While they are held, the table shows `setting_nofork` instead of `setting` and `saucer` instead of `coffee`, at the same places.
+
+## Street carts
+
+`src/food/CartFood.ts` lays out what each cart sells (`CART_FOOD`, meters in the cart's own frame) and draws it in one draw, one more for its shade and one for the clear panes of a case. It follows the cart, goes away when the cart closes or tips over, and takes its light from the sky, the sun and the umbrella's shade.
+Two dishes are made for it: `well_franks` (franks in hot water) and `well_toppings` (stewed onions, kraut).
+The running game draws no carts today: `main.ts` never calls `createVendorProps`. `docs/food/cart.patch` adds that and the hook (main.ts, VendorProps.ts, vendorModels.ts). Apply it on integration with this branch merged: `git apply docs/food/cart.patch`. `?carts=0` turns the carts off, `?food=0` only their food.

@@ -1,6 +1,7 @@
 import { test } from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
 import * as THREE from 'three/webgpu'; import { RoomFood } from '../src/food/RoomFood';
 import { mergeDishes, readDish } from '../src/food/dish'; import { shapeLight } from '../src/food/light'; import { FOOD_PLACES } from '../src/food/places'; import { BUDGET, STEPS_HIGH, chooseSteps, reachOf } from '../src/food/FoodSet';
+import { CART_FOOD, underUmbrella } from '../src/food/CartFood';
 const load = (n: string) => { const b = fs.readFileSync(`public/food/${n}.bin`); return readDish(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer); };
 const names = [...new Set(Object.values(FOOD_PLACES).flat().map((p) => p.dish))];
 
@@ -48,4 +49,15 @@ test('whoever sits down in front of a plate sees that plate in full', () => {
     const x = p.x + Math.sin(p.yaw) * 0.56, z = p.z + Math.cos(p.yaw) * 0.56, y = p.y + 0.33, s = chooseSteps(list.map((q, k) => reachOf(q, d[k], x, y, z)), list.map(() => -1), STEPS_HIGH, t);
     assert.equal(s[i], 0, `${room} ${p.dish}: ${s.join(' ')}`);
   });
+});
+
+test('a street cart: one picture sheet, everything on its top and inside its case, light through the umbrella worked out', () => {
+  const top: Record<string, [number, number]> = { cart_hot_dog: [0.4, 0.75], cart_pretzel: [0.325, 0.6], cart_coffee: [0.4, 0.7] };
+  for (const [cart, list] of Object.entries(CART_FOOD)) {
+    const d = list.map((p) => load(p.dish)); assert.equal(new Set(d.map((q) => q.sheet).filter((s) => s !== '*')).size, 1, cart); assert.ok(list.length <= 64);
+    // a piece of paper may hang a little over its own footprint; nothing may stand in the air beside the cart
+    list.forEach((p, i) => { const r = Math.min(d[i].max[0] - d[i].min[0], d[i].max[2] - d[i].min[2]) / 2; assert.ok(Math.abs(p.x) + r * 0.8 <= top[cart][0] && Math.abs(p.z) + r * 0.8 <= top[cart][1], `${cart} ${p.dish} ${p.x} ${p.z}`); });
+    const t = d.map((q) => q.steps.map((s) => s.index.length / 3)), s = chooseSteps(list.map((_, i) => 0.5 + i * 0.05), list.map(() => -1), STEPS_HIGH, t); assert.ok(s.reduce((n, q, i) => n + (q < 0 ? 0 : t[i][q]), 0) <= BUDGET, cart);
+  }
+  const u = { x: -0.32, z: 0, top: 2.3, r: 1.05 }; assert.ok(underUmbrella({ x: 0, y: 1, z: 0 }, { x: 0, y: 1, z: 0 }, u)); assert.ok(!underUmbrella({ x: 0.3, y: 1, z: 0 }, { x: 0.9, y: 0.43, z: 0 }, u)); assert.ok(!underUmbrella({ x: 0, y: 1, z: 0 }, { x: 0, y: 1, z: 0 }, null));
 });
