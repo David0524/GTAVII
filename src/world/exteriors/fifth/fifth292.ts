@@ -17,19 +17,21 @@ const X = -35.18, Z0 = -627, Z1 = -634.7, Z2 = -642.4, Z3 = -648.15, B1 = -62.5,
 const LIME: MatKey = 'limestone_smooth', PAINTED: MatKey = 'brick_paint', STONE: V3 = [1.02, 0.98, 0.9], DARK: V3 = [0.05, 0.05, 0.047], IRON: V3 = [0.045, 0.052, 0.045], SOOT: V3 = [0.12, 0.105, 0.095], WHITE: V3 = [0.52, 0.5, 0.44], ALU: V3 = [0.34, 0.35, 0.34], PINK: V3 = [4.0, 2.95, 3.35], CHALK: V3 = [4.2, 3.85, 4.5], BACK: V3 = [0.75, 0.78, 0.8];
 const mul = (c: V3, k: number): V3 => [c[0] * k, c[1] * k, c[2] * k];
 let K: Kit, T: FacadeTools, L: Lod;
+/** the row's parts for a house of another file: hand over the kit first */
+export const lend = (k: Kit, t: FacadeTools, l: Lod) => { K = k; T = t; L = l; };
 
 /** an opening's four sides back to d, in the wall's own material */
-function reveal(m: MatKey, a: number, b: number, y0: number, y1: number, d: number) {
+export function reveal(m: MatKey, a: number, b: number, y0: number, y1: number, d: number) {
   K.poly(m, [[a, y0, 0], [a, y0, d], [a, y1, d], [a, y1, 0]], [1, 0, 0]); K.poly(m, [[b, y0, d], [b, y0, 0], [b, y1, 0], [b, y1, d]], [-1, 0, 0]);
   K.poly(m, [[a, y1, 0], [a, y1, d], [b, y1, d], [b, y1, 0]], [0, -1, 0], 0.5); K.poly(m, [[a, y0, d], [a, y0, 0], [b, y0, 0], [b, y0, d]], [0, 1, 0]);
 }
 /** one wide window: lights cut at the shares `at`, dark or white bars, a sill */
-function wide(a: number, b: number, y0: number, y1: number, at: number[], bar: V3, d: number, lit = 0.3) {
+export function wide(a: number, b: number, y0: number, y1: number, at: number[], bar: V3, d: number, lit = 0.3) {
   const xs = [a, ...at.map((q) => a + (b - a) * q), b]; for (let i = 0; i + 1 < xs.length; i++) pane(xs[i], xs[i + 1], y0, y1, L === 2 ? 0.012 : d, lit); if (L === 2) return;
   paint(bar, 1); for (const [i, x] of xs.entries()) { const w = i && i < xs.length - 1 ? 0.055 : 0.04; K.box('roofkit', Math.max(a, x - w), Math.min(b, x + w), y0, y1, d, d + 0.1, ['back', 'top', 'bottom']); } for (const y of [y0, y1 - 0.09]) K.box('roofkit', a, b, y, y + 0.09, d, d + 0.09, ['back', 'left', 'right']);
 }
 /** rows of sash windows in a painted brick wall; each row: sill, height */
-function sashes(len: number, y0: number, top: number, rows: [number, number][], at: number[], w: number, wall: V3, hood: (row: number) => boolean) {
+export function sashes(len: number, y0: number, top: number, rows: [number, number][], at: number[], w: number, wall: V3, hood: (row: number) => boolean) {
   rows.forEach(([y, h], i) => { const lo = i ? (rows[i - 1][0] + rows[i - 1][1] + y) / 2 : y0, hi = i + 1 < rows.length ? (y + h + rows[i + 1][0]) / 2 : top, hs: Hole[] = at.map((q) => ({ s0: q * len - w / 2, s1: q * len + w / 2, y0: y, y1: y + h, arch: false })); paint(wall, 0.95); if (L === 2) K.wall(PAINTED, 0, len, lo, hi); else T.wallWithHoles(K, PAINTED, 0, len, lo, hi, hs);
     for (const q of hs) {
       const d = L === 2 ? 0.015 : -0.2, m = q.y0 + h * 0.5; pane(q.s0, q.s1, q.y0, q.y1, d, 0.2, true); if (L === 2) continue; paint(wall, 0.6); reveal(PAINTED, q.s0, q.s1, q.y0, q.y1, d - 0.02);

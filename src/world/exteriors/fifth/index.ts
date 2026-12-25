@@ -14,6 +14,7 @@ import { FIFTH290, FIFTH292 } from './fifth292';
 import { STORE38 } from './store38';
 import { WILBRAHAM } from './wilbraham';
 
+// (fifth262.ts, 262 and 264 Fifth, waits for its lots: games 900031 and 900032 come with engine 9.4.7. The store at W 38th is 940001 there, 1055 until then)
 export const AREA_BUILDINGS: Record<string, BuildingSpec> = { empire: EMPIRE, fifth277: FIFTH277, fifth290: FIFTH290, wilbraham: WILBRAHAM, store38: STORE38, fifth292: FIFTH292, ...Object.fromEntries(FIFTH271.map((s) => [s.id, s])), ...Object.fromEntries(STORE.map((s) => [s.id, s])) };
 export const AREA_GROUPS: Record<string, string[]> = { empire: ['empire'], fifth277: ['fifth277'], fifth290: ['fifth290'], wilbraham: ['wilbraham'], store38: ['store38'], fifth292: ['fifth292'], ...Object.fromEntries(FIFTH271.map((s) => [s.id, [s.id]])), ...Object.fromEntries(STORE.map((s) => [s.id, [s.id]])) };
 

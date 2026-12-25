@@ -196,6 +196,14 @@ Other leads and notes (not counted):
 **Missing:** a modern, high-quality daylight photograph of the base and shop fronts from the street. Wikimedia Commons and Openverse both refused this address for too many
 requests on 2026-12-24, and I did not work around that.
 
+### 262 and 264 Fifth Avenue, southwest corner of W 29th St (block 830, lots 44 and 45)
+| Source | Date | License | What was taken |
+|---|---|---|---|
+| Building research on claude/building-research-74, block 830 | surveyed before demolition in 2017 | city open data | Outlines; 264 is 14.6 m by its demolition filing; 262 is 15.5 m, an estimate from the photograph |
+| 1980s color tax photographs, Municipal Archives, https://80snyc.bdon.org/photos/1/00830/ 0044, 0045 (.jpg) | 1980s | study only | Both fronts: windows, belt, roof and dormers, the tall arch, the black shop front |
+
+**Confidence C.** **Guessed:** the shops of 1974 (plain trades), W 29th St's ground floor (behind a truck), backs, roofs.
+
 ### 271 to 281 Fifth Avenue, southeast corner of E 30th St (block 859, lots 3, 4, 85 to 88)
 | Source | Date | License | What was taken |
 |---|---|---|---|
