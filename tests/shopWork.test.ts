@@ -6,6 +6,7 @@ import { Kit, frame } from '../src/world/exteriors/kit';
 import { WORK, WORK_BUILDERS, workPosts } from '../src/world/streets/workKit';
 import { FLORA, FLOWERS, FLOWER_BUILDERS, marketOpen } from '../src/world/streets/flowerKit';
 import { HEAP, PRODUCE, produce, STAND, stallOpen } from '../src/world/streets/produceKit';
+import { litter } from '../src/world/streets/litterKit';
 import { HEAPS, HEAP_D, HEAP_W } from '../src/world/streets/produceHeap';
 import { foldFar } from '../src/world/StreetFurniture';
 
@@ -30,8 +31,8 @@ test('placed goods: known kinds, none in another, the Corwin door clear', () => 
   const L = JSON.parse(fs.readFileSync('public/data/shopwork.json', 'utf8')) as [string, number, number, number][];
   assert.ok(L.length > 40);
   L.forEach(([t, x, z], i) => {
-    assert.ok(WORK[t] || FLOWERS[t] || PRODUCE[t] || t === 'trashcan' || t === 'bundles' || t === 'crates' || t === 'trash', t); assert.ok(Math.hypot(x + 282.1, z + 675.1) >= 5);
-    for (const [u, a, b] of L.slice(i + 1)) assert.ok(Math.hypot(a - x, b - z) > 0.55, `${t} ${x},${z} in ${u}`);
+    assert.ok(WORK[t] || FLOWERS[t] || PRODUCE[t] || t === 'litter' || t === 'trashcan' || t === 'bundles' || t === 'crates' || t === 'trash', t); assert.ok(Math.hypot(x + 282.1, z + 675.1) >= 5);
+    for (const [u, a, b] of L.slice(i + 1)) assert.ok(Math.hypot(a - x, b - z) > (t === 'litter' || u === 'litter' ? 0.25 : 0.55), `${t} ${x},${z} in ${u}`);
   });
 });
 
@@ -77,4 +78,8 @@ test('fruit stand: inside its footprint, lighter with distance, every heap insid
   }
   const z = STAND.map((p) => p[1]).sort((a, b) => a - b), gaps = z.slice(1).map((v, i) => v - z[i] - 2 * PRODUCE.produce.half).filter((g) => g > 0.05); assert.equal(gaps.length, 2); assert.ok(gaps.every((g) => g > 1.5));
   assert.ok(!stallOpen(419) && stallOpen(420) && stallOpen(1169) && !stallOpen(1170));
+});
+
+test('litter with a body: flat to the ground, ankle high, light, grayer than fresh paper', () => {
+  for (const seed of [0, 1, 2, 3, 4, 5]) { const n = [0, 1, 2].map((lod) => { const k = new Kit(); k.f = frame(0, 0, 0, 1, 0, 0, 1); litter(k, lod as 0, seed); let tris = 0; for (const [key, q] of Object.entries(k.finish())) { tris += q!.index.length / 3; for (let i = 0; i < q!.position.length; i += 3) { assert.ok(q!.position[i + 1] >= 0 && q!.position[i + 1] < 0.16, `${key} ${q!.position[i + 1]}`); if (key === 'papers') assert.ok(q!.color[i] < 0.9); } } return tris; }); assert.ok(n[0] >= n[1] && n[1] > n[2] && n[0] < 1900 && n[1] < 800 && n[2] < 60, `${seed}: ${n}`); }
 });

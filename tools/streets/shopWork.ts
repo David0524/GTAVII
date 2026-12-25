@@ -3,7 +3,7 @@
  *  garment_doors.json is exteriors' too (content/exteriors, claude/exteriors-garment-74): street doors to keep clear, and the food shops.
  *  The bays file is exteriors' (docs/exteriors, claude/exteriors-tenderloin-74): every front, its piers and doors. Nothing within
  *  0.6 m of a door's jamb, nor near the Corwin's door where missions play; 2 m stay free to walk; clear of furniture and trash. */
-import fs from 'node:fs'; import { WORK } from '../../src/world/streets/workKit'; import { FLOWERS } from '../../src/world/streets/flowerKit'; import { STAND } from '../../src/world/streets/produceKit'; import { onWalk } from './onWalk'; import { FREIGHT } from '../../src/world/streets/freightDoors'; import { BASKETS } from '../../src/world/streets/places'; import { stairClearance } from '../../src/world/exteriors/props'; import { placeStreetLights } from '../../src/world/StreetLights';
+import fs from 'node:fs'; import { WORK } from '../../src/world/streets/workKit'; import { FLOWERS } from '../../src/world/streets/flowerKit'; import { STAND } from '../../src/world/streets/produceKit'; import { onWalk } from './onWalk'; import { FREIGHT } from '../../src/world/streets/freightDoors'; import { BASKETS, PLACES } from '../../src/world/streets/places'; import { stairClearance } from '../../src/world/exteriors/props'; import { placeStreetLights } from '../../src/world/StreetLights';
 type Face = { a: number[]; b: number[]; length: number; pierCentres?: number[]; doors: { s: number; w: number }[] };
 const J = (f: string) => JSON.parse(fs.readFileSync(f, 'utf8')), bays = J(process.argv[2]) as { fronts: { id: string; faces: Face[] }[] }, furn = J('public/data/furniture.json');
 const segs = (J('public/data/streets.json') as { n?: string; w: number; p: number[]; g?: number }[]).filter((s) => !s.g).flatMap((s) => s.p.slice(2).flatMap((_, i) => (i % 2 ? [] : [{ n: s.n ?? '', ax: s.p[i], az: s.p[i + 1], dx: s.p[i + 2] - s.p[i], dz: s.p[i + 3] - s.p[i + 1], h: s.w / 2 }])));
@@ -61,4 +61,13 @@ FREIGHT.forEach(([dx, dz, yaw, w, open], i) => { if (open) return; const d = doo
     out.push([t, +x.toFixed(2), +z.toFixed(2), +(yaw + (R() - 0.5) * 0.08).toFixed(3)]); freight++; } });
 console.log(freight, 'pieces by freight doors');
 for (const [x, z, yaw] of BASKETS) out.push(['trash', x, z, yaw]);
+// the dirtiest blocks (places.ts, `filth` over 1): what has a body among the litter, close in at the wall and the curb, thin before the doors
+{ let q = 74, n2 = 0; const R = () => { q = (q + 0x6d2b79f5) >>> 0; let t = Math.imul(q ^ (q >>> 15), q | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  for (const p of PLACES) { if (p.kind !== 'worn' || (p.filth ?? 1) <= 1) continue; const long = p.x1 - p.x0 > p.z1 - p.z0, L = long ? p.x1 - p.x0 : p.z1 - p.z0, mid = long ? (p.z0 + p.z1) / 2 : (p.x0 + p.x1) / 2;
+    for (const s of [-1, 1]) for (let t = 1 + R() * 3; t < L - 1; t += 2.2 + R() * R() * 15 / p.filth!) {
+      const at = (o: number, along = 0): [number, number] => (long ? [p.x0 + t + along, mid + s * o] : [mid + s * o, p.z0 + t + along]); let o = 0; while (o < 7 && onWalk(...at(o))) o += 0.05; if (o < 1 || o >= 7) continue; o -= 0.06;
+      if (![-0.5, 0, 0.5].every((d) => onWalk(...at(o - 0.03, d)) && onWalk(...at(o - 0.5, d)))) continue; const [x, z] = at(o);
+      if (byDoor(x, z, 0.4) || things.some((h) => Math.hypot(h.x - x, h.z - z) < h.r + 0.25) || stairClearance(x, z) < 1) { skip('litter: a door or furniture'); continue; }
+      out.push(['litter', +x.toFixed(2), +z.toFixed(2), +((long ? (s > 0 ? Math.PI : 0) : s > 0 ? -Math.PI / 2 : Math.PI / 2) + (R() - 0.5) * 0.3).toFixed(3)]); n2++; } }
+  console.log(n2, 'heaps of litter'); }
 fs.writeFileSync('public/data/shopwork.json', JSON.stringify(out)); const n: Record<string, number> = {}; for (const q of out) n[q[0]] = (n[q[0]] ?? 0) + 1; console.log(out.length, n, 'left out:', no);
