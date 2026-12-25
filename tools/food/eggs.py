@@ -16,12 +16,12 @@ blob = lambda x, y, r, k: np.exp(-((wx - x) ** 2 + (wy - y) ** 2) / (r * r) * k)
 field = blob(-.026, .010, .034, 1) + blob(.024, -.010, .033, 1) + .55 * blob(-.010, -.026, .020, 1) + .4 * blob(.034, .020, .018, 1) + (n2 - .5) * .16 + (n3 - .5) * .05
 EDGE = .40; e = field - EDGE; dist = ndimage.distance_transform_edt(e > 0) * S / N          # metres in from the ragged edge
 thin = .0004 + .0017 * smooth(0, .006, dist); frill = np.exp(-((dist - .0016) / .0014) ** 2) * (.0011 * n2 + .0003) * (n1 > .35)
-h = thin + frill + (n2 - .5) * .0007 * smooth(0, .004, dist); yolk = np.zeros((N, N)); veil = np.zeros((N, N)); alb = np.zeros((N, N))
+h = thin + frill + (n2 - .5) * .0007 * smooth(0, .004, dist); yolk = np.zeros((N, N)); high = np.zeros((N, N)); veil = np.zeros((N, N)); alb = np.zeros((N, N))
 for x, y, r, k in YK:
     d = np.hypot(X - x, Y - y) * (1 + .05 * np.sin(np.arctan2(Y - y, X - x) * 2 + x * 90)); t = np.hypot(wx - x, wy - y) + (n2 - .5) * .004
     a = 1 - smooth(r + .0065, r + .0125, t); h += a * .0034; alb = np.maximum(alb, a)                 # the thick white stands in a ring round the yolk
-    dome = np.sqrt(np.clip(1 - (d / r) ** 2, 0, 1)); base = .0042; top = base + .0142 * k * dome ** .9; m = smooth(r * 1.015, r * .975, d)
-    h = h * (1 - m) + np.maximum(h, top) * m; h -= .0010 * np.exp(-((d - r * 1.06) / .0011) ** 2); yolk = np.maximum(yolk, smooth(r * 1.0, r * .955, d)); veil = np.maximum(veil, smooth(r * .55, r * 1.0, d + (n1 - .5) * .012) * m)
+    dome = np.sqrt(np.clip(1 - (d / r) ** 2, 0, 1)); base = .0042; top = base + .0138 * k * dome ** 1.35; m = smooth(r * 1.04, r * .95, d)
+    h = h * (1 - m) + np.maximum(h, top) * m; h -= .0010 * np.exp(-((d - r * 1.06) / .0011) ** 2); high = np.maximum(high, dome); yolk = np.maximum(yolk, smooth(r * 1.0, r * .955, d)); veil = np.maximum(veil, smooth(r * .55, r * 1.0, d + (n1 - .5) * .012) * m)
 bub = np.zeros((N, N))                                                                               # blisters set in the thin white
 for _ in range(150):
     x, y = rng.uniform(-S / 2, S / 2, 2); i, j = int((y / S + .5) * N), int((x / S + .5) * N)
@@ -29,7 +29,7 @@ for _ in range(150):
     r = rng.uniform(.0004, .0017) ; q = np.hypot(X - x, Y - y) / r; b = np.clip(1 - q * q, 0, 1); h += b ** .5 * r * .32; bub = np.maximum(bub, np.exp(-((q - 1) / .22) ** 2) * .7)
 col = np.ones((N, N, 3)) * C(243, 240, 229); col = L(col, C(228, 224, 206), .6 * smooth(.006, .0015, dist)); col = L(col, C(250, 248, 241), alb * .8); col *= (1 - .05 * n3 - .05 * n2)[..., None]
 br = smooth(.0052, .0006, dist + (n2 - .5) * .006) * smooth(.36, .66, n1 + .25 * (n3 - .5)); col = L(col, C(206, 150, 78), np.clip(br * 1.1, 0, .85)); col = L(col, C(118, 62, 24), np.clip((br - .55) * 2.0, 0, .9) * (.4 + .6 * n3)); col = L(col, C(196, 178, 140), bub * .5)
-yc = L(np.ones((N, N, 3)) * C(250, 164, 14), C(238, 128, 4), smooth(.3, .8, n1)); yc = L(yc, C(250, 206, 120), veil * .24); col = L(col, yc, yolk)
+yc = L(np.ones((N, N, 3)) * C(250, 164, 14), C(238, 128, 4), smooth(.3, .8, n1)); yc = L(yc, C(214, 92, 2), smooth(.75, .15, high) * .75); yc = L(yc, C(255, 190, 44), smooth(.80, 1.0, high + (n2 - .5) * .10) * .45); yc = L(yc, C(250, 214, 146), veil * smooth(.35, .7, n2) * .42); col = L(col, yc, yolk)
 pep = np.zeros((N, N))
 for _ in range(95): x, y = rng.normal(0, .024, 2); r = rng.uniform(.00016, .00045); pep = np.maximum(pep, (np.hypot((X - x) * rng.uniform(.7, 1.3), Y - y) < r) * rng.uniform(.6, 1))
 col = L(col, C(44, 34, 28), pep); inside = e > 0; col = fill_gaps(col, inside); save_png(f'{out}/eggs.png', col)
@@ -73,7 +73,7 @@ lm = top.mean(2, keepdims=True); top = L(top, C(186, 112, 44) * (lm / .66) ** 1.
 k = Image.new('L', (TN, TN)); d = ImageDraw.Draw(k)
 for _ in range(95): x, y = rng.uniform(0, TN, 2); a = rng.uniform(0, 3.2); r_ = rng.uniform(3.2, 5.2); d.line([(x, y), (x + r_ * 2.2 * math.cos(a), y + r_ * 2.2 * math.sin(a))], fill=int(rng.uniform(150, 235)), width=3)
 top = L(top, C(66, 42, 26), ndimage.gaussian_filter(np.array(k) / 255., .7) * smooth(.004, .008, td)); bt = smooth(.38, .54, noise(TN, 5, 77, 3)) * smooth(.004, .010, td); top = L(top, top * np.array([.96, .80, .48]), bt * .6)   # butter soaked in
-strip = int(TN * .085); xs = np.linspace(0, 1, TN); cs = noise(TN, 24, 50, 5)[:strip]; crs = L(np.ones((strip, TN, 3)) * C(168, 104, 52), C(112, 62, 28), cs) * (.9 + .25 * noise(TN, 90, 51, 2)[:strip, :, None]); cut = L(np.ones((strip, TN, 3)) * C(206, 170, 116), C(150, 112, 66), smooth(.45, .75, noise(TN, 44, 52, 3)[:strip])); cut *= (1 - .55 * smooth(.72, .8, noise(TN, 60, 53, 2)[:strip]))[..., None]; cut[:int(strip * .16)] = cut[:int(strip * .16)] * .78; cut[-int(strip * .16):] *= .78
+strip = int(TN * .085); xs = np.linspace(0, 1, TN); cs = noise(TN, 24, 50, 5)[:strip]; crs = L(np.ones((strip, TN, 3)) * C(168, 104, 52), C(112, 62, 28), cs) * (.9 + .25 * noise(TN, 90, 51, 2)[:strip, :, None]); sv = (np.arange(strip) + .5)[:, None] / strip; cut = L(np.ones((strip, TN, 3)) * C(236, 212, 164), C(212, 178, 124), smooth(.35, .75, noise(TN, 40, 52, 3)[:strip])); cut *= (1 - .34 * smooth(.70, .82, noise(TN, 90, 53, 2)[:strip]) - .20 * smooth(.70, .80, noise(TN, 34, 54, 2)[:strip]))[..., None]; tst = np.maximum(smooth(.84, .97, sv + .16 * (cs - .5)), smooth(.14, .03, sv + .16 * (cs - .5))); cut = L(cut, C(170, 104, 46), tst * .85)          # open crumb, toasted only just under its two faces
 pic = np.zeros((TN, TN, 3)); m0 = int(TN * .19); pic[m0:] = ndimage.zoom(top, ((TN - m0) / TN, 1, 1), order=1); pic[:strip] = crs; pic[strip + 8:2 * strip + 8] = cut; pic[2 * strip + 8:m0] = crs[:1].mean(); save_png(f'{out}/rye.png', pic)
 def slab(m, sgn, thick=.0115):
     """half a slice: the scanned outline, cut on the diagonal; sides are crust or, along the cut, crumb"""
@@ -94,8 +94,12 @@ def slab(m, sgn, thick=.0115):
     for a, b in rim:
         cutf = abs((x[a] + x[b]) / 2 * nx + (y[a] + y[b]) / 2 * ny) < .0016; v0 = .012 if not cutf else .108; ln = math.hypot(x[a] - x[b], y[a] - y[b]); s0, s1 = [(np.dot((x[k], y[k]), (-ny, nx)) / TW * .9 + .5) if cutf else (math.atan2(y[k], x[k]) / 6.2832 + .5) for k in (a, b)]
         if abs(s0 - s1) > .5: s1 = s0
-        VV.append([V[a], V[b], [x[b], y[b], 0], [x[a], y[a], 0]]); UU.append([[s0, v0 + .066], [s1, v0 + .066], [s1, v0], [s0, v0]]); FF += [(o, o + 2, o + 1), (o, o + 3, o + 2)]; o += 4
-    V2 = np.concatenate([np.asarray(v, float) for v in VV]); U2 = np.concatenate([np.asarray(v, float) for v in UU]); base = len(V2); V2 = np.r_[V2, V * [1, 1, 0]]; U2 = np.r_[U2, UV]; FF += [(f[2] + base, f[1] + base, f[0] + base) for f in F]; return new_mesh('toast', V2, FF, U2)
+        prof = [(0, 1, 1)] + ([(.0010, .80, .80), (.0014, .34, .34)] if m > 12 and not cutf else [(.0002, .5, .5)] if m > 12 else []) + [(-.0004, 0, 0)]          # crust swells out, a cut stands straight
+        for q_, (o_, z_, v_) in enumerate(prof):
+            for k, s_ in ((a, s0), (b, s1)): g = np.array([float(fld(np.array([x[k] + 6e-4]), np.array([y[k]]))[0] - fld(np.array([x[k] - 6e-4]), np.array([y[k]]))[0]), float(fld(np.array([x[k]]), np.array([y[k] + 6e-4]))[0] - fld(np.array([x[k]]), np.array([y[k] - 6e-4]))[0])]); g = -g / (np.linalg.norm(g) + 1e-9); VV.append([[x[k] + g[0] * o_, y[k] + g[1] * o_, V[k][2] * z_]]); UU.append([[s_, v0 + .066 * v_]])
+            if q_: i0 = o + 2 * q_ - 2; FF += [(i0, i0 + 3, i0 + 1), (i0, i0 + 2, i0 + 3)]
+        o += 2 * len(prof)
+    V2 = np.concatenate([np.asarray(v, float) for v in VV]); U2 = np.concatenate([np.asarray(v, float) for v in UU]); base = len(V2); V2 = np.r_[V2, V * [1, 1, 0]]; U2 = np.r_[U2, UV]; FF += [(f[2] + base, f[1] + base, f[0] + base) for f in F]; q_ = new_mesh('toast', V2, FF, U2); weld(q_, 2e-5); return q_
 def halves(m):
     r = [slab(m, s_) for s_ in (1, -1)]
     for o, (loc, rot) in zip(r, POSE): o.data.transform(Matrix.Translation(loc) @ Euler(rot).to_matrix().to_4x4()); o.data.update()
