@@ -337,7 +337,7 @@ if len(k):
     scl *= (1 - red[:, None] * (1 - np.array([0.96, 0.84, 0.8])[None]))
     vein = vnoise(np.stack([ang * 9, rr * 40, np.zeros_like(rr)], 1))
     scl *= 1 - (0.12 * red * ss(0.62, 0.8, vein))[:, None] * np.array([0, 1, 1])[None]
-    ic_ = lin(job['iris']); il_ = float(ic_ @ np.array([.3, .6, .1])); ic_ = ic_ * max(1.0, 0.026 / max(il_, 1e-4)) # (the darkest brown still parts from the pupil)
+    ic_ = lin(job['iris']); il_ = float(ic_ @ np.array([.3, .6, .1])); ic_ = ic_ * max(1.0, 0.042 / max(il_, 1e-4)) # (the darkest brown still parts from the pupil)
     iris = ic_[None] * np.ones((len(k), 1))
     fib = vnoise(np.stack([ang * 38, rr * 18, np.zeros_like(rr)], 1)) - 0.5
     fib2 = vnoise(np.stack([ang * 90, rr * 6 + 3, np.zeros_like(rr)], 1)) - 0.5

@@ -294,7 +294,7 @@
    -0.17
   ],
   "tone": "#c39a78",
-  "iris": "#3d2617",
+  "iris": "#50341f",
   "brow": "#2a2420",
   "ownHair": true,
   "status": "candidate for user sign-off (board 48); not switched",
@@ -331,7 +331,7 @@
    "jaw": 1.2,
    "old": 0.3
   },
-  "lidDrop": 0.003,
+  "lidDrop": 0.0012,
   "flush": 0.6,
   "stubble": 1.1,
   "skin": [

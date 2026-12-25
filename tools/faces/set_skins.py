@@ -29,6 +29,6 @@ AGE = dict(marjorie_kell=44, mi_sook_baek=38, mei_lin_chow=45, albertine_cho=68,
 for k, y in AGE.items(): L['cast_' + k]['sculpt'] = {**(L['cast_' + k].get('sculpt') or {}), 'old': round(min(1.25, max(.3 if 'cast_' + k in WOMEN else .22, (y - 30) / 34)), 2)}
 for k, o, n in (('claudette_bijou', .6, .9), ('nora_finch', .7, 1.0), ('ruth_calloway', .45, .7)): L['cast_' + k]['sculpt'].update(old=o, naso=n, undereye=n)       # (round cheeks, smooth skin: they read years too young without)
 L['cast_carl_mayhew']['tone'] = '#cf9a7e'; L['cast_carl_mayhew']['flush'] = .75     # (outdoors half his life; he read far too pale in the opening)
-L['nick_ict_a']['sculpt'] = {**(L['nick_ict_a'].get('sculpt') or {}), 'old': .3, 'naso': 1.1, 'undereye': 1.2}; L['nick_ict_a']['relief'] = .8; L['nick_ict_a']['stubble'] = 1.1; L['nick_ict_a']['tone'] = '#c39a78'; L['nick_ict_a']['iris'] = '#3d2617'
+L['nick_ict_a']['sculpt'] = {**(L['nick_ict_a'].get('sculpt') or {}), 'old': .3, 'naso': 1.1, 'undereye': 1.2}; L['nick_ict_a']['relief'] = .8; L['nick_ict_a']['stubble'] = 1.1; L['nick_ict_a']['tone'] = '#c39a78'; L['nick_ict_a']['iris'] = '#50341f'; L['nick_ict_a']['lidDrop'] = .0012
 out = json.dumps(L, indent=ind, ensure_ascii=False)
 open(F + '.new', 'w').write(out); os.replace(F + '.new', F)
