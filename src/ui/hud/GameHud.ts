@@ -22,7 +22,7 @@ import { TeachCards, GhostThumbs, WitnessMarks, PickupMarks } from './Onboarding
 import { CombatFeedback } from './CombatFeedback';
 import { uiSettings, type Mode3, type UiSettingsData } from '../settings/uiSettings';
 import { radioLine } from './radio';
-import { callout, voicedCallout, routeVoice, RoutePreload, type CallLine } from '../map/Route';
+import { callout, wayBack, voicedCallout, routeVoice, RoutePreload, type CallLine } from '../map/Route';
 const CALLS = Object.values(import.meta.glob<{ lines: CallLine[]; voiceByPassenger?: Record<string, string> }>('/content/barks/route_calls.json', { eager: true, import: 'default' }))[0];
 const CALL_POOL = CALLS?.lines ?? [];
 const VOICES = CALLS?.voiceByPassenger ?? {};
@@ -362,6 +362,7 @@ export class GameHud {
     setClass(el, 'lost', lost);
   }
 
+  private strayed = { key: '', near: Infinity };
   private turnCallout(x: number, z: number, inVehicle: boolean) {
     const m = this.model;
     let html = '';
@@ -383,6 +384,11 @@ export class GameHud {
           }
         }
       }
+    }
+    // gone the wrong way, or a long straight: the box stays and says which way (it vanished just when it was needed: playtest, 25 Dec)
+    if (!html && m.route && m.waypoint && this.mode('hudTurns') !== 'off') {
+      const w = m.waypoint, d = Math.hypot(w.x - x, w.z - z), key = `${w.x | 0},${w.z | 0}`; if (this.strayed.key !== key || d < this.strayed.near) this.strayed = { key, near: this.strayed.key === key ? Math.min(d, this.strayed.near) : d };
+      if (d > this.strayed.near + 25) html = `<small>YOUR ROUTE</small>${esc(wayBack(m.route.pts, x, z))} · ${distance(d, uiSettings.get('units') === 'metric')}`;
     }
     this.set('.u-turn', html); this.show('.u-turn', !!html);
     if (html && !this.last.mmh) { this.last.mmh = '1'; document.documentElement.style.setProperty('--mm-h', `${this.minimap.el.getBoundingClientRect().height}px`); }

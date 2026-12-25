@@ -39,6 +39,10 @@ export function nearestDoor(doors: ShopDoor[], x: number, z: number, reach = SHO
  *  spot facing the counter, world coordinates as Interiors.markers() gives them. Within `reach` on the same floor. */
 export interface CounterMarker { type: string; x: number; y: number; z: number; shop?: string; name?: string }
 export const COUNTER_REACH = 2;
+/** the counters of ordinary shops, which have no shop of their own in shops.json, sell what their kind does (shops.json `for`; playtest: the first shop that sold anything was 725 m from the start) */
+export function stocked<M extends CounterMarker>(markers: readonly M[], roomKind: string | undefined, byKind: ReadonlyMap<string, string>): readonly M[] {
+  const shop = roomKind ? byKind.get(roomKind) : undefined; return !shop || markers.some((m) => m.shop) ? markers : markers.map((m) => (m.type === 'shop' ? { ...m, shop } : m));
+}
 export function nearestCounter(markers: readonly CounterMarker[], p: { x: number; y: number; z: number }, reach = COUNTER_REACH) {
   let best: CounterMarker | null = null, bd = reach * reach;
   for (const m of markers) {
