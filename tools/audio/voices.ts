@@ -20,6 +20,8 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, rmSync
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import ffmpegPath from 'ffmpeg-static';
+// @ts-expect-error plain JS, the faces' own
+import { toVisemes } from '../faces/lips.mjs';
 import EspeakModule from '@echogarden/espeak-ng-emscripten';
 import { tmpdir } from 'node:os';
 import { join, basename } from 'node:path';
@@ -388,25 +390,43 @@ let done = 0, skipped = 0; const t0 = Date.now();
 async function render(j: Job) {
   try { if (ENGINE === 'kokoro') await renderKokoro(j); else await renderOne(j); } catch (e) { failed++; if (!SOFT) throw e; console.warn(`[audio:voices] ${j.key} (${j.speaker}) failed: ${String(e).slice(0, 200)}`); }
 }
+/**
+ * Mouth timing for the faces (characters 2): when each sound begins, from eSpeak's own phoneme events, in the clip's own time; the 15 visemes and their
+ * weights are the faces' own (tools/faces/lips.mjs). Scene and mission lines only: { "<voiceKey>": [[t, "viseme", weight], ...] }.
+ */
+const onFilm = (j: Job) => ENGINE !== 'kokoro' && j.refs.some((r) => /^dlg\.(?!amb_)|\/witness\./.test(r));
+const castFor = (j: Job) => (j.ageTag || (j.role && j.sex) ? castTagged(j) : j.role === 'b' ? castOfB(j) : j.role === 'a' ? castOfLine(j.speaker, `${j.speaker}#a`, j.sex) : castOfLine(j.speaker, j.text, j.sex));
+type Said = { x: Float32Array; sounds: [string, number][] };
+function speak(j: Job): Said {
+  const c = castFor(j), said = spoken(j.text), runs = langRuns(said), mixed = runs.some((r) => r.lang === 'es'), [rate, pitch] = EMO[emoOf(j.emotion)], parts: Int16Array[] = [], sounds: [string, number][] = []; let n = 0;
+  for (const r of mixed ? runs : [{ lang: 'en' as const, text: said }]) {
+    espeak.set_voice(`${r.lang === 'es' ? 'es' : 'en-us'}+${c.variant}`); espeak.set_rate(Math.round(c.speed * (1 + rate / 100))); espeak.set_pitch(Math.max(0, Math.min(99, Math.round(c.pitch * (1 + pitch / 100))))); const from = n / SR_TTS;
+    espeak.synthesize(r.lang === 'en' ? respell(r.text) : r.text, (d: Int16Array, ev?: { type: string; audio_position: number; id?: unknown }[]) => { if (d) { parts.push(d); n += d.length; } for (const e of ev ?? []) if (e.type === 'phoneme') sounds.push([String(e.id ?? ''), from + e.audio_position / 1000]); return 0; });
+  }
+  const x = new Float32Array(n); let o = 0; for (const p of parts) { for (let i = 0; i < p.length; i++) x[o + i] = p[i] / 32768; o += p.length; } return { x, sounds };
+}
+/** Where the clip begins and ends in what eSpeak said: silence off, 40 ms left. */
+const trimOf = (x: Float32Array): [number, number] => { let a = 0, b = x.length - 1; while (a < b && Math.abs(x[a]) < 0.004) a++; while (b > a && Math.abs(x[b]) < 0.004) b--; const pad = Math.round(SR_TTS * 0.04); return [Math.max(0, a - pad), Math.min(x.length, b + pad)]; };
+function lipsOf(j: Job): [number, string, number][] {
+  const { x, sounds } = speak(j), [a, b] = trimOf(x), shift = (beatOf(j)?.[0] ?? 0) - a / SR_TTS, end = b / SR_TTS, sym: string[] = [], dur: number[] = [];
+  if (!sounds.length) return []; const lead = sounds[0][1]; if (lead > 0) { sym.push(' '); dur.push(lead); }
+  sounds.forEach(([id, t], i) => { const d = Math.max(0, Math.min(end, sounds[i + 1]?.[1] ?? end) - t), cs = [...id.replace(/[^\p{L}ˈˌː]/gu, '')], loud = cs.filter((c) => !/[ˈˌː]/.test(c)); if (!loud.length) { sym.push(' '); dur.push(d); return; } for (const c of cs) { sym.push(c); dur.push(/[ˈˌː]/.test(c) ? 0 : loud.length === 1 ? d : c === loud[0] ? d * 0.6 : (d * 0.4) / (loud.length - 1)); } });
+  const out = (toVisemes(sym, dur).keys as [number, string, number][]).map(([t, v, w]) => [+Math.max(0, t + shift).toFixed(3), v, w] as [number, string, number]).filter((k, i, l) => i === l.length - 1 || l[i + 1][0] > k[0]);
+  if (out.length && out[out.length - 1][1] !== 'sil') out.push([+Math.max(out[out.length - 1][0] + 0.05, end + shift - 0.04).toFixed(3), 'sil', 1]); return out;
+}
 const withBeat = (x: Float32Array, sr: number, [a, b]: [number, number]) => { const n = Math.round(a * sr), y = new Float32Array(n + x.length + Math.round(b * sr)); y.set(x, n); return y; };
 async function renderOne(j: Job) {
-  const flac = join(CACHE, `${j.key}.flac`); const c = j.ageTag || (j.role && j.sex) ? castTagged(j) : j.role === 'b' ? castOfB(j) : j.role === 'a' ? castOfLine(j.speaker, `${j.speaker}#a`, j.sex) : castOfLine(j.speaker, j.text, j.sex); const film = FILM_1949.has(aliases[j.speaker] ?? j.speaker);
+  const flac = join(CACHE, `${j.key}.flac`); const c = castFor(j); const film = FILM_1949.has(aliases[j.speaker] ?? j.speaker);
   const said = spoken(j.text), beat = beatOf(j), runs = langRuns(said), mixed = runs.some((r) => r.lang === 'es');
   const voiceStr = `wasm en-us+${c.variant} p${c.pitch} s${c.speed}${mixed ? ' +es runs' : ''}${film ? ' +film1949' : ''}${RESPELL.some(([re]) => re.test(j.text)) ? ' +respell1' : ''}${EMO[j.emotion] && !WHISPER(j.emotion) && j.emotion !== 'neutral' || emoOf(j.emotion) === 'neutral' ? '' : ` ~${emoOf(j.emotion)}`}${said !== j.text ? ' +dir' : ''}${beat ? ` beat${beat}` : ''}`;
   if (old.files[j.key]?.voice === voiceStr && existsSync(flac)) { files[j.key] = { dur: old.files[j.key].dur, speaker: j.speaker, emotion: j.emotion, voice: voiceStr }; skipped++; return; }
-  const [rate, pitch, vol] = EMO[emoOf(j.emotion)];
+  const [, , vol] = EMO[emoOf(j.emotion)];
   const tmp2 = join(tmpdir(), `t74v-${j.key}-n.wav`);
   // Emotion as rate/pitch offsets (synthesis is synchronous; ffmpeg encodes run in parallel below).
-  const parts: Int16Array[] = [];
-  for (const r of mixed ? runs : [{ lang: 'en' as const, text: said }]) {
-    espeak.set_voice(`${r.lang === 'es' ? 'es' : 'en-us'}+${c.variant}`); espeak.set_rate(Math.round(c.speed * (1 + rate / 100))); espeak.set_pitch(Math.max(0, Math.min(99, Math.round(c.pitch * (1 + pitch / 100)))));
-    espeak.synthesize(r.lang === 'en' ? respell(r.text) : r.text, (d: Int16Array) => { if (d) parts.push(d); return 0; });
-  }
-  const x = new Float32Array(parts.reduce((s2, p2) => s2 + p2.length, 0)); { let o = 0; for (const p2 of parts) { for (let i = 0; i < p2.length; i++) x[o + i] = p2[i] / 32768; o += p2.length; } }
+  const { x } = speak(j);
   const sr = SR_TTS;
   // Trim leading/trailing silence, gentle high-pass, and normalise every line to the same loudness.
-  let a = 0, b = x.length - 1; while (a < b && Math.abs(x[a]) < 0.004) a++; while (b > a && Math.abs(x[b]) < 0.004) b--;
-  const pad = Math.round(sr * 0.04); let y: Float32Array = x.slice(Math.max(0, a - pad), Math.min(x.length, b + pad));
+  let y: Float32Array = x.slice(...trimOf(x));
   let hp = 0, prev = 0; const k = Math.exp(-2 * Math.PI * 90 / sr); for (let i = 0; i < y.length; i++) { const v = y[i]; hp = k * (hp + v - prev); prev = v; y[i] = hp; }
   if (WHISPER(j.emotion)) y = whisperize(y, sr, j.key);
   if (film) { const z = film1949(y, sr, j.key); y = z; }
@@ -621,5 +641,6 @@ if (!SOFT) {
   for (const [k, f] of Object.entries(files).sort((a, b) => (a[1].speaker + a[0]).localeCompare(b[1].speaker + b[0]))) rows.push(`| ${k} | ${f.bank ?? ''} | ${f.speaker} | ${f.emotion} | ${f.voice} | ${f.dur.toFixed(2)} |`);
   writeFileSync(ENGINE === 'kokoro' ? 'docs/AUDIO_SOURCES_VOICES_KOKORO.md' : 'docs/AUDIO_SOURCES_VOICES.md', rows.join('\n') + '\n');
 }
+if (ENGINE !== 'kokoro') { const t = Date.now(), lips: Record<string, unknown> = {}; for (const j of jobs.values()) if (onFilm(j) && files[j.key]) lips[j.key] = lipsOf(j); writeFileSync(join(OUT, 'lips.json'), JSON.stringify(lips)); console.log(`lips.json: ${Object.keys(lips).length} scene and mission lines (${((Date.now() - t) / 1000).toFixed(0)} s)`); }
 // Kokoro workers keep running until told to stop.
 if (ENGINE === 'kokoro') process.exit(failed && !SOFT ? 1 : 0);
