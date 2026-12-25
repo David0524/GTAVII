@@ -20,7 +20,7 @@ import { INCANDESCENT_GAIN, INCANDESCENT_RANGE, LAMP_RANGE, LAMP_ROW, LAMP_SLOTS
 // Mercury is pre-cooled against the warm night grade and warm pavement: (0.66, 0.9, 0.84) measured B/R 0.76, G/R 0.90 on
 // the ground (cream, not mercury). This keeps the same luminance (0.84) and reads blue-green white after the grade.
 export const MERCURY_RGB = new THREE.Color(0.49, 0.93, 0.98);
-const mercuryU = uniform(MERCURY_RGB); // the same Color object: the HDR look (render/look.ts) changes it in place
+export const mercuryU = uniform(MERCURY_RGB); // the same Color object: the HDR look (render/look.ts) changes it in place
 export const SODIUM_RGB = new THREE.Color(1.0, 0.56, 0.2);
 export const INCANDESCENT_RGB = new THREE.Color(1.0, 0.72, 0.42);
 

@@ -15,6 +15,7 @@ import { Fn, If, abs, cameraPosition, clamp, dot, float, floor, fract, hash, max
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import type { StreetRec } from '../ui/Minimap';
 import { shelterAt } from './RainShelter';
+import { lampUniforms, mercuryU } from './lampLight';
 
 export const WET_N = 512, WET_CELL = 0.5, WET_SPAN = WET_N * WET_CELL;
 /** kerb distance is stored for -6 m (on the sidewalk) .. 14 m (out on the roadway) */
@@ -37,7 +38,7 @@ export const wetU = {
   /** 1 while the reflection pass runs (High, Ultra); 0: the ground adds a plain sky sheen instead (Low, Medium) */
   ssr: uniform(0),
   /** without the pass: how strong the sky's and the lamps' own shine is drawn */
-  sheen: uniform(0.9), glint: uniform(2.4), glintRough: uniform(0.36),
+  sheen: uniform(0.9), glint: uniform(2.4), glintRough: uniform(0.36), lane: uniform(1), shops: uniform(0.12),
   /** the sky at the horizon, scene-linear: what an off-screen reflection falls back to */
   sky: uniform(new THREE.Color(0.2, 0.2, 0.22)),
   /** world xz of the wet map's corner */
@@ -97,7 +98,16 @@ export function skySheen(water: any, own: any, kerb: any): any {
       const v: any = normalize(cameraPosition.sub(positionWorld)).toVar(), flat: any = max(v.xz.length(), 1e-3).toVar(), a: any = streetTurn(own.b), ca: any = a.cos(), sa: any = a.sin();
       const side: any = abs(dot(v.xz.div(flat), select(runsEast(own.b), vec2(sa.negate(), ca), vec2(ca, sa)))); // how squarely the mirrored ray runs at the fronts
       const height: any = v.y.div(flat).mul(15).div(max(side, 0.02)), open: any = max(smoothstep(7, 42, height), smoothstep(-5, -5.8, kerb)); // where it meets them, metres up
-      c.assign(vec3(wetU.sky as any).mul(waterFresnel(v.y, mix(float(0.3), float(0.05), water.y))).mul(open.mul(0.86).add(0.14)).mul(water.x.mul(water.z).add(water.y.mul(0.3))).mul(wetU.sheen));
+      const seen: any = vec3(wetU.sky as any).mul(open.mul(0.86).add(0.14)).mul(wetU.sheen).toVar();
+      If(lampUniforms.on.greaterThan(0.01), () => {
+        // the lamps stand in rows along the kerbs: where the mirrored ray passes their height over a kerb there is a lamp's long streak, the wider the farther
+        const t: any = float(8.5).div(max(v.y, 0.03)).toVar(), q: any = positionWorld.xz.sub(v.xz.mul(t)), uv: any = q.sub(wetU.origin).div(WET_SPAN).toVar(), wide: any = t.mul(0.035).add(0.5);
+        const off: any = decodeKerb(wetMap.sample(uv).level(0).r).add(0.6).div(wide), inside: any = smoothstep(0.5, 0.44, max(abs(uv.x.sub(0.5)), abs(uv.y.sub(0.5))));
+        seen.addAssign(vec3(mercuryU as any).mul(off.mul(off).negate().exp()).div(wide).mul(inside).mul(wetU.lane)
+          // and to the sides the lit shops, up to their signs
+          .add(vec3(1, 0.72, 0.42).mul(smoothstep(5, 2.5, height)).mul(smoothstep(-5.8, -5, kerb)).mul(wetU.shops)).mul(lampUniforms.on));
+      });
+      c.assign(seen.mul(waterFresnel(v.y, mix(float(0.3), float(0.05), water.y))).mul(water.x.mul(water.z).add(water.y.mul(0.3))));
     });
     return c;
   })();

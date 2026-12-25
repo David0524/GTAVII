@@ -53,7 +53,7 @@ export class HdriSky {
   /** 1: the sun stands near the horizon */
   readonly lowSun = uniform(0);
   /** the light the air round it scatters, added to the photograph */
-  readonly goldC = uniform(new THREE.Color(0, 0, 0)); goldK = 0.55; discK = 4;
+  readonly goldC = uniform(new THREE.Color(0, 0, 0)); goldK = 1.6; discK = 9;
   readonly ground = uniform(new THREE.Color(0.3, 0.22, 0.16));
   private index: Index | null = null;
   private loader = new THREE.TextureLoader();
