@@ -14,7 +14,7 @@ export interface FootKey { at: [number, number]; /** ankle height over standing 
 /** a hand on a place (the wrist), the elbow pushed toward `elbow` (a direction); 'hang': as the arm hangs from the shoulder */
 export type HandKey = 'hang' | { at: V3; elbow?: V3; /** turned about the forearm (deg) */ turn?: number };
 export interface PoseKey { t: number; hips?: V3; /** hips' turn: pitch, yaw, roll */ hipTurn?: V3; chest?: V3; head?: V3; l?: FootKey; r?: FootKey; lh?: HandKey; rh?: HandKey }
-export interface Choreo { name: string; duration: number; loop?: boolean; fps?: number; keys: PoseKey[]; /** height of a foot's arc when it goes from one place to another (m) */ step?: number; mask?: 'upper'; events?: { t: number; type: string; data?: unknown }[]; note: string }
+export interface Choreo { /** the small living movement of a filmed person standing (a Rocketbox take), laid over the trunk */ live?: string; name: string; duration: number; loop?: boolean; fps?: number; keys: PoseKey[]; /** height of a foot's arc when it goes from one place to another (m) */ step?: number; mask?: 'upper'; events?: { t: number; type: string; data?: unknown }[]; note: string }
 
 const D = Math.PI / 180, euler = (v: V3) => new THREE.Quaternion().setFromEuler(new THREE.Euler(v[0] * D, v[1] * D, -v[2] * D, 'YXZ'));
 /** a channel through its keys: smooth, at rest where two keys agree, never past them */

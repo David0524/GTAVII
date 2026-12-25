@@ -24,5 +24,5 @@ test('falls end lying, get-ups end standing, forward falls on the front', async 
   for (const n of ['get_up', 'get_up_prone']) { assert.ok(at(n, 0).head < 0.35, `${n} starts down: ${at(n, 0).head}`); assert.ok(at(n, -1).head > 0.8 * H, `${n} ends up: ${at(n, -1).head}`); }
   assert.ok(at('down', 0).front > 0.7, `down: on the back (${at('down', 0).front})`); assert.ok(at('fall', -1).front > 0.5);
   for (const n of ['fall_run', 'down_prone']) assert.ok(at(n, -1).front < -0.7, `${n}: on the front (${at(n, -1).front})`);
-  for (const c of clips) assert.equal(c.loop, !['stumble', 'fall', 'fall_run', 'get_up', 'get_up_prone', 'toss'].includes(c.name), c.name);
+  for (const c of clips) assert.equal(c.loop, !['stumble', 'fall', 'fall_run', 'get_up', 'get_up_prone', 'toss', 'flinch', 'dive'].includes(c.name), c.name);
 });

@@ -59,7 +59,7 @@ const OLD_NECK_NRM = typeof location !== 'undefined' && location.search.includes
 const TK = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('tuck')?.split(',').map(Number) : undefined, TUCK_A = TK?.[0] ?? 0.006, TUCK_B = TK?.[1] ?? 0.01;
 /** how far under the head's ring our wider neck eases in to it (m) */
 const NECK_PULL = typeof location !== 'undefined' && location.search.includes('neckpull=') ? +new URLSearchParams(location.search).get('neckpull')! / 1000 : 0.04;
-const NRM_R = (typeof location !== 'undefined' && +(new URLSearchParams(location.search).get('nrmr') ?? 0) || 120) / 1000; // (how far below the ring our neck's normals turn level: over 15 mm the shading broke at the join, 15 dE on an open collar; over 120 it is 1 to 4)
+const NRM_R = (typeof location !== 'undefined' && +(new URLSearchParams(location.search).get('nrmr') ?? 0) || 150) / 1000; // (how far below the ring our neck's normals turn level: over 15 mm the shading broke at the join, 15 dE on an open collar; over 120 it is 1 to 4)
 const NECK_TUCK_OFF = typeof location !== 'undefined' && location.search.includes('oldneck');
 /** the strand hair LOD (hairNear) at LOD 0: off on Low (perf: 49-97 MB retained, the heap budget's largest new holder); set by the
  *  factory on the main thread and by its workers' init message */

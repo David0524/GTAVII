@@ -22,4 +22,4 @@ References: the walks are captured people (100STYLE, CC BY 4.0, https://zenodo.o
 
 ## Nick's walk (24 December, night)
 
-- `nick_walk.mp4` (3 s) and `nick_walk_steps.jpg`: Nick from the side in the running game, High, from 02c51a50b with `?heavywalk`. Off in the game until oversight releases it.
+- `nick_walk.mp4` (3 s) and `nick_walk_steps.jpg`: Nick from the side in the running game, High, from 02c51a50b with `?heavywalk`. Released by oversight the same night: on for Nick and about a quarter of heavy builds (`?noheavywalk` switches it off).

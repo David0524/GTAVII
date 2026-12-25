@@ -37,3 +37,8 @@ test('moved away by something else: no longer on it; locked and foreign marks gi
   const r = rig([shaft], [10.4, 0, 5]); r.L.use(); r.go(1, 3); r.p.x = 90; assert.equal(r.L.update(1 / 60, 1), null); assert.ok(!r.L.climbing); assert.equal(r.p.x, 90);
   assert.equal(rig([{ ...shaft, flags: 1 }], [10.4, 0, 5]).L.prompt(), null); assert.equal(specOf({ kind: 'hatch', a: [0, 0, 0], b: [0, 3, 0], n: [1, 0] }), null);
 });
+test('a steep stair is climbed as a ladder that leans, up and down; one that can be walked is not', () => {
+  const stair: LadderMark = { kind: 'stair', a: [0, 4.4, 0], b: [0, 8.4, -1.4], n: [0, 1], rung: 0.22, first: 0.22 }, r = rig([stair], [0.1, 4.4, 0.5]); assert.equal(r.L.prompt(), 'Climb up'); r.L.use(); r.go(1, 5); assert.ok(r.p.z < 0.37 - 0.35 * (r.p.y - 4.4) + 0.05, `not over the stair: ${r.p.y} ${r.p.z}`);
+  r.go(1, 60); assert.ok(!r.L.climbing && Math.abs(r.p.y - 8.4) < 0.02 && r.p.z < -1.6, `${r.p.y} ${r.p.z}`); assert.ok(r.far() < 0.12, `moved ${r.far()} m in one frame`); assert.equal(r.L.prompt(), 'Climb down'); r.L.use(); r.go(-1, 60); assert.ok(!r.L.climbing && Math.abs(r.p.y - 4.4) < 0.02, `${r.p.y}`); assert.ok(r.far() < 0.12, `moved ${r.far()} m in one frame`);
+  assert.equal(specOf({ kind: 'stair', a: [0, 0, 0], b: [0, 4, -4], n: [0, 1] }), null);
+});

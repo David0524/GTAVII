@@ -6,7 +6,7 @@
  */
 import { JOINTS, NUM_JOINTS, crowdJoint } from '../rig';
 import { bakeSkirt, type SkirtRig } from '../build/skirtRig';
-import { Animator, reactsOnce, type Personality } from '../anim/Animator';
+import { Animator, type Personality } from '../anim/Animator';
 import type { AnimLibrary } from '../anim/AnimLibrary';
 
 /** Crowd skeleton: the joints that survive crowdJoint(), in rig order. */
@@ -34,12 +34,12 @@ export const CROWD_SET: { name: string; kind: 'idle' | 'move' | 'action'; speed?
   { name: 'hail', kind: 'action', action: 'hail_cab', seconds: 2.6, fps: 15 },
   { name: 'cower', kind: 'action', action: 'cower', seconds: 2, fps: 12 },
   // bystanders' reactions (act:<name>, tools/characters/moves-react.ts)
-  { name: 'flinch', kind: 'action', action: 'flinch', seconds: 1.1, fps: 14 },
+  { name: 'flinch', kind: 'action', action: 'flinch', seconds: 1.1, fps: 14, once: true },
   { name: 'hands_up', kind: 'action', action: 'hands_up_still', seconds: 5, fps: 4 },
   { name: 'crouch', kind: 'action', action: 'duck', seconds: 6, fps: 5 },
   { name: 'hold_face', kind: 'action', action: 'hold_face', seconds: 4, fps: 4 },
   { name: 'walk_back', kind: 'move', speed: -0.8, fps: 15, overlay: 'back_off' },
-  { name: 'dive', kind: 'action', action: 'dive_l', seconds: 1.3, fps: 14 },
+  { name: 'dive', kind: 'action', action: 'dive_l', seconds: 1.3, fps: 14, once: true },
   { name: 'point', kind: 'action', action: 'point', seconds: 4, fps: 6 },
   { name: 'kneel', kind: 'action', action: 'kneel_by', seconds: 6, fps: 4 },
   { name: 'gawk', kind: 'action', action: 'gawk', seconds: 7, fps: 3 },
@@ -125,7 +125,7 @@ export function bakeTemplate(lib: AnimLibrary, restJoints: Float32Array, p: Pers
       if (def.action) void an.play(def.action, { loop: true, blendIn: 0.01 }).catch(() => {});
       // (a loop settles first; a fall is wanted from its first frame: started a third of a second in and looped, it ended standing.
       // Played as a loop but never past its end: a single play fades back to standing over its last 0.2 s)
-      if (def.once) { for (const q of (an as unknown as { actions: { w: number }[] }).actions) q.w = 1; an.update(1e-3); } else for (let i = 0; i < (def.action && reactsOnce(def.action) ? 1 : 20); i++) an.update(dt); // (a start or a jump is baked from its first moment)
+      if (def.once) { for (const q of (an as unknown as { actions: { w: number }[] }).actions) q.w = 1; an.update(1e-3); } else for (let i = 0; i < 20; i++) an.update(dt);
     }
     const n = Math.max(2, Math.round(seconds * fps));
     const step = def.once ? (seconds - 0.06) / (n - 1) : seconds / n;

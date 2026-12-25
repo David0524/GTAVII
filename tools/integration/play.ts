@@ -7,6 +7,7 @@
  * Fails on: a page error, a WebGL error, any WebGPU error, a refused pipeline, a lost device, a caught frame error, the
  * stand-in body drawn in play, or no companion. Pictures: title, opening, play. Seconds here say nothing about a real card.
  */
+import { lowerThird, noStreet } from './street';
 import { chromium } from 'playwright';
 import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path';
 const opt = Object.fromEntries(process.argv.slice(2).map((a) => { const m = /^--([^=]+)=?([\s\S]*)$/.exec(a)!; return [m[1], m[2] || '1']; }));
@@ -30,7 +31,8 @@ const seen = new Set<string>();
 // how many of the new building fronts near the camera are really in, and how many still stand as plain shells
 const fronts = async (when: string) => say(`fronts ${when}: ${await page.evaluate(() => { const T = (window as any).__T74, H = T.world?.heroes; if (!H) return 'no heroes'; const all = [...H.heroes.values()], c = T.camera.position, d = (h: any) => { const b = h.box ?? H.boxOf(h.id); return Math.hypot(Math.max(b[0] - c.x, 0, c.x - b[1]), Math.max(b[2] - c.z, 0, c.z - b[3])); }; const near = all.filter((h) => d(h) < 120); return `${near.filter((h) => H.heroIds.has(h.id)).length} of ${near.length} within 120 m, ${H.heroIds.size} of ${all.length} in all, frames drawn ${T.drawnFrames}, near street ${JSON.stringify(T.nearStreet?.last ?? null)}`; }).catch((e) => String(e).slice(0, 120))}`);
 page.on('pageerror', (e) => { fail.push(`page error: ${e.message.slice(0, 300)}`); });
-page.on('console', (m) => { const t = m.text(); if (/GL_INVALID|Device Lost|castReady did not resolve/i.test(t)) fail.push(`console: ${t.slice(0, 300)}`); if ((m.type() === 'error' || m.type() === 'warning') && !/404/.test(t) && !seen.has(t.slice(0, 80))) { seen.add(t.slice(0, 80)); say(`  ${m.type()}: ${t.slice(0, 260)}`); } });
+let cardUp = ''; // loading's rehearsal (cinematics/rehearse.ts) says when the opening may be seen; before that all is behind the card
+page.on('console', (m) => { const t = m.text(); if (/^\[(opening|near street)\]/.test(t)) { if (t.startsWith('[opening]')) cardUp = t; say(`  ${t.slice(0, 900)}`); } if (/GL_INVALID|Device Lost|castReady did not resolve/i.test(t)) fail.push(`console: ${t.slice(0, 300)}`); if ((m.type() === 'error' || m.type() === 'warning') && !/404/.test(t) && !seen.has(t.slice(0, 80))) { seen.add(t.slice(0, 80)); say(`  ${m.type()}: ${t.slice(0, 260)}`); } });
 await page.addInitScript('globalThis.__name = (f) => f;');
 // headless Chromium floods a page with mouse events once the mouse is locked, and frames collapse (PERF): never let it lock, and count who asked
 await page.addInitScript(`globalThis.__lockAsked = 0; Element.prototype.requestPointerLock = function () { globalThis.__lockAsked++; return Promise.resolve(); };`);
@@ -44,6 +46,7 @@ const shot = async (n: string, after = 4) => {
     await page.waitForFunction(`__T74.drawnFrames >= ${f0 + after}`, undefined, { timeout: 300_000, polling: 500 });
     if (GPU) fs.writeFileSync(path.join(OUT, `${n}.png`), Buffer.from(await page.evaluate('__wgpu.readCanvas()') as string, 'base64')); // the 3D picture only; the menus are HTML on top
     else await page.screenshot({ path: path.join(OUT, `${n}.png`), timeout: 240_000 });
+    const third = await lowerThird(page, path.join(OUT, `${n}.png`)); say(`${n}.png lower third: mean ${third.mean}, black ${Math.round(third.black * 100)}%`); (res as any)[`${n}LowerThird`] = third; if (n === 'play' && noStreet(third)) fail.push(`no street under the player: lower third mean ${third.mean}, ${Math.round(third.black * 100)}% black`);
     await page.setViewportSize({ width: +(opt.w ?? 480), height: +(opt.h ?? 270) });
   } catch (e) { fail.push(`no picture ${n}`); say(`no picture ${n}: ${(e as Error).message.slice(0, 160)}`); }
 };
@@ -60,7 +63,9 @@ try {
     await page.waitForTimeout(4000);
     const m = await ask<{ ready: boolean; opening: boolean; screen: string }>(`(() => { const m = __T74.load.marks.map((x) => x[0]); return { ready: m.includes('castReady:ready'), opening: m.includes('cutscene') || m.includes('ui:play') || m.includes('playable'), screen: __T74.screen }; })()`);
     if (!m) { say('main thread busy'); continue; }
-    if (!opened && m.ready && m.opening) { opened = true; res.openingS = Math.round((Date.now() - t1) / 1000); say(`opening after ${res.openingS} s`); await fronts('at the opening'); await shot('opening', 30); }
+    if (!opened && m.ready && m.opening) { opened = true; res.openingS = Math.round((Date.now() - t1) / 1000); say(`opening after ${res.openingS} s`); await fronts('as the scene starts behind the card');
+      if (await ask('!!__T74.world.heroes')) { const e = Date.now() + 420_000; while (!cardUp && Date.now() < e) await page.waitForTimeout(500); if (!cardUp) say('no [opening] line in 7 min: a build without the rehearsal, or it is stuck'); }
+      res.opening = cardUp; await fronts('at the first picture seen'); await shot('opening', 2); }
     if (!opened) continue;
     last = await ask(`(() => { const T = __T74, named = []; T.scene.traverse((o) => { const k = /^character:(char\\.[\\w.-]+)/.exec(o.name || ''); if (k) { let v = true; for (let q = o; q; q = q.parent) v = v && q.visible; named.push(k[1] + (v ? '' : ' (hidden)')); } });
       if (T.screen === 'cutscene') { try { T.ui.cinema.seek(T.ui.cinema.tl.duration - 0.05); } catch {} window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter' })); }

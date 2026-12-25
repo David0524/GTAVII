@@ -26,6 +26,8 @@ export interface LadderSpec {
   land?: number;
   /** where one stands after getting off (x, z), when that is not straight ahead over the ladder's top: a ledge or a roof beside it */
   exit?: [number, number];
+  /** a ladder that leans away from the climber, a fire escape's steep stair: meters in for each meter up (0.3: about 73 degrees) */
+  lean?: number;
 }
 export interface Limb { p: THREE.Vector3; /** 0: hangs free */ w: number }
 export interface ClimbPose {
@@ -102,7 +104,7 @@ export class LadderClimb {
     const at = (i: number) => (i <= 1 ? (this.hanging ? this.rungY(i - 1) : i < 2 ? this.ground : this.rungY(i - 1)) : this.rungY(i - 1)), i = Math.floor(s), u = s - i;
     return at(i) + (at(i + 1) - at(i)) * (0.35 * u + 0.65 * ease(0.12, 0.95, u));
   }
-  private place(o: THREE.Vector3, x: number, y: number, d: number) { return o.set(this.spec.foot[0], y, this.spec.foot[2]).addScaledVector(this.side, x).addScaledVector(this.out, d); }
+  private place(o: THREE.Vector3, x: number, y: number, d: number) { return o.set(this.spec.foot[0], y, this.spec.foot[2]).addScaledVector(this.side, x).addScaledVector(this.out, d - (this.spec.lean ?? 0) * Math.max(0, y - this.spec.foot[1])); }
 
   /** Where everything is now. The same object every time. */
   at(): ClimbPose {
@@ -118,6 +120,8 @@ export class LadderClimb {
     }
     const sway = Math.sin(Math.PI * u), to = odd ? -1 : 1; // over the foot that stays
     this.place(P.root, to * 0.035 * sway, this.bodyY(s), HIPS + 0.03 * sway); P.lean = 0.13; P.twist = -to * 0.09 * sway; P.tip = to * 0.05 * sway;
+    // on one that leans, the body leans with it: the hips in over the feet, the chest farther
+    const steep = this.spec.lean ?? 0; if (steep) { const on = ease(0, 1.5, s - this.s0); P.root.addScaledVector(this.out, -steep * 0.6 * on); P.lean += Math.atan(steep) * 0.8 * on; }
     // hand over hand the body is drawn up as far as the reaching arm needs
     if (this.hanging && s < 2) P.root.y = Math.max(P.root.y, Math.max(P.hands.l.p.y, P.hands.r.p.y) - this.shoulder * 1.27);
     if (this.phase === 'off' || (this.phase === 'done' && this.ended === 'top')) this.getOff(P);
@@ -141,7 +145,7 @@ export class LadderClimb {
     const sp = this.spec, land = sp.land ?? sp.top, over = sp.top - land > 0.15, T = this.t / this.offT, y0 = this.bodyY(this.s1), root0 = P.root.clone(), far = over ? -0.62 : -0.5;
     if (sp.exit) return this.stepAcross(P, sp.exit, land, T, y0, root0);
     // up first, then in, then (behind a parapet) down
-    const up = ease(0, 0.55, T), inw = ease(0.22, 0.95, T), y = y0 + (Math.max(sp.top - (over ? 0.45 : 0.06), y0) - y0) * up; P.root.copy(root0); this.place(P.root, 0, y + (land - y) * ease(0.6, 1, T), HIPS + (far - HIPS) * inw);
+    const up = ease(0, 0.55, T), inw = ease(0.22, 0.95, T), y = y0 + (Math.max(sp.top - (over ? 0.45 : 0.06), y0) - y0) * up; P.root.copy(root0); this.place(P.root, 0, y + (land - y) * ease(0.6, 1, T), HIPS - (sp.lean ?? 0) * 0.6 + (far - HIPS + (sp.lean ?? 0) * 0.6) * inw);
     const fold = Math.sin(Math.PI * Math.min(1, T / 0.95)); P.lean = 0.13 + 0.55 * fold * fold; P.twist = 0; P.tip = 0.06 * Math.sin(Math.PI * 2 * T); P.free = ease(0.72, 1, T);
     const step = (q: 'l' | 'r', a: number, b: number) => { const k = ease(a, b, T), f = P.feet[q], p0 = f.p.clone(), arc = Math.sin(Math.PI * Math.min(1, Math.max(0, (T - a) / (b - a)))); this.place(f.p, (q === 'l' ? 1 : -1) * 0.1, land, far - 0.06); f.p.lerp(p0, 1 - k); const clear = sp.top + (over ? 0.12 : 0.06); f.p.y = Math.max(f.p.y, p0.y + (Math.max(clear, land) - p0.y) * Math.min(1, arc * 1.1)); f.w = 1; };
     step('l', 0.05, 0.6); step('r', 0.42, 0.95);

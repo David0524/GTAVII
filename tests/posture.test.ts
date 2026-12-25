@@ -38,3 +38,9 @@ test('no hand hangs inside the hips: every free arm passes outside them, walking
   const out = execFileSync('npx', ['tsx', 'tools/characters/arm-clear.ts', '--json'], { encoding: 'utf8', maxBuffer: 1 << 26 }), rows = JSON.parse(out.slice(out.indexOf('['))) as { who: string; do: string; hip: number; hand: number }[];
   assert.ok(rows.length >= 40); assert.deepEqual(rows.filter((r) => r.hand < r.hip).map((r) => `${r.who}, ${r.do}: hand ${r.hand} cm from the middle, the hip's side at ${r.hip}`), []);
 });
+
+test('standing, talking and listening: the leg that bears is all but straight, the head stays over the shoulders', () => {
+  const out = execFileSync('npx', ['tsx', 'tools/characters/talk-lean.ts', '--json'], { encoding: 'utf8', maxBuffer: 1 << 26 }), rows = JSON.parse(out.slice(out.indexOf('['))) as { seed: number; act: string; trunk: number; neck: number; bear: number; age: number }[]; assert.ok(rows.length >= 40);
+  const stand = new Map(rows.filter((r) => r.act === 'stand').map((r) => [r.seed, r.neck])), bad = rows.filter((r) => r.bear > (r.age > 60 ? 16 : 13) || Math.abs(r.neck - stand.get(r.seed)!) > 5 || r.trunk > 9).map((r) => `seed ${r.seed} ${r.act}: bearing knee ${r.bear.toFixed(0)}, neck ${r.neck.toFixed(0)}, trunk ${r.trunk.toFixed(0)}`);
+  assert.deepEqual(bad, []);
+});
