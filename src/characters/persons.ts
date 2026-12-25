@@ -44,7 +44,7 @@ export const ONE: Record<string, WrittenPerson> = {
   laundry_swapper: { seed: 37594, sex: F, age: [36, 36], wear: 'black turtleneck, navy slacks, red scarf over hair, tan sandals' },
   librarian: { seed: 8286, sex: F, age: [40, 49], wear: 'grey cardigan, white blouse, brown skirt, glasses, brown loafers' },
   milliner: { seed: 8341, sex: F, age: [60, 69], wear: 'navy dress, black oxfords' },
-  photo_assistant: { seed: 47567, sex: F, age: [35, 35], wear: 'white t-shirt, denim jeans, sneakers' },
+  photo_assistant: { seed: 39426, sex: F, age: [35, 35], wear: 'white t-shirt, denim jeans, sneakers' },
   plumber_visitor: { seed: 8415, sex: M, age: [30, 39], wear: 'grey work shirt, grey trousers, brown work boots' },
   process_server: { seed: 10064, sex: F, age: [40, 49], wear: 'tan raincoat, brown slacks, brown oxfords' },
   proposer: { seed: 8498, sex: M, age: [30, 39], wear: 'navy suit, white shirt, maroon tie, black oxfords' },
