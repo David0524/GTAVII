@@ -6,7 +6,7 @@
 import { Rng } from '../util/rng';
 import { writtenPerson } from '../persons';
 import { outfitFromText } from '../cast';
-import { CLOTH, LEATHER, METAL, UNIFORM, type ClothKey } from './palette';
+import { CLOTH, LEATHER, METAL, UNIFORM, toLinear, type ClothKey } from './palette';
 
 export type Pattern = 'solid' | 'stripeH' | 'stripeV' | 'pinstripe' | 'plaid' | 'check' | 'houndstooth' | 'paisley' | 'floral' | 'rib' | 'tweed' | 'denim' | 'geometric';
 export interface Fabric {
@@ -73,7 +73,7 @@ export interface ShoesDesc {
 }
 export type HatKind = 'nurseCap' | 'fedora' | 'straw' | 'flatCap' | 'newsboy' | 'knit' | 'beret' | 'pillbox' | 'bellhopCap' | 'sunHat' | 'headscarf' | 'policeCap' | 'peakedCap' | 'hardHat';
 export interface HatDesc { kind: HatKind; fabric: Fabric }
-export interface GlassesDesc { kind: 'clear' | 'sun' | 'catEye' | 'aviator' | 'horn'; frame: string; tint: number; scale: number }
+export interface GlassesDesc { kind: 'clear' | 'sun' | 'catEye' | 'aviator' | 'horn' | 'half'; frame: string; tint: number; scale: number }
 export interface Outfit {
   top: TopDesc;
   bottom: BottomDesc;
@@ -81,6 +81,8 @@ export interface Outfit {
   dress: boolean;
   outer: OuterDesc | null;
   tie: (Fabric & { width: number; /** a bow tie at the collar instead of a long tie (ushers, waiters) */ bow?: boolean }) | null;
+  /** suspenders over the shirt (draped shirts, wardrobe/kits.ts): their colour */
+  braces?: string | null;
   shoes: ShoesDesc;
   socks: string | null;
   /** Sheer hosiery tint strength 0..1 (0 = bare legs). */
@@ -195,6 +197,7 @@ export function generateOutfit(seed: number, ctx: OutfitContext): Outfit {
       if (pal[2] && o.outer) o.outer.fabric.color = jitter(rng, pal[2], 0.03);
     }
   }
+  if (!OLD_CALM && !o.uniform) calm(o, seed, age, male);
   for (const p of ctx.propsList ?? []) if (!o.props.includes(p)) o.props.push(p);
 
   // wear: grit raises dirt/fade; workers' shoes scuffed
@@ -205,6 +208,56 @@ export function generateOutfit(seed: number, ctx: OutfitContext): Outfit {
   o.shoes.wear = Math.min(1, o.shoes.wear + grit * 0.5);
   o.sweat = warm ? rng.range(0.3, 1) * (o.outer ? 1.2 : 1) : rng.range(0, 0.2);
   return o;
+}
+
+const OLD_CALM = typeof location !== 'undefined' && location.search.includes('loudclothes');
+/** how strongly a cloth's colour stands out: its OKLab chroma (0 grey, 0.05 navy or khaki, 0.15 a pure red dye), past LOUD it is seen across the street;
+ *  pinks, lilacs and light blues stand out at less, dark burgundies at more */
+export const loudness = (hex: string) => {
+  const n = parseInt(hex.slice(1), 16), [r, g, b] = toLinear([(n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]);
+  const l = Math.cbrt(0.4122 * r + 0.5363 * g + 0.0515 * b), m = Math.cbrt(0.2119 * r + 0.6807 * g + 0.1074 * b), s = Math.cbrt(0.0883 * r + 0.2817 * g + 0.63 * b);
+  const A = 1.978 * l - 2.4286 * m + 0.4506 * s, B = 0.026 * l + 0.7828 * m - 0.8087 * s, L = 0.2105 * l + 0.7936 * m - 0.0041 * s;
+  return Math.hypot(A, B) * (B < 0.02 && L > 0.6 ? 1.5 : L < 0.4 ? 0.7 : 1);
+};
+export const LOUD = 0.093;
+/** the quiet neighbour of a loud colour, by hue: red → burgundy or brown, orange and yellow → tans, blue → navy or chambray, green → olive, pink → dusty pink */
+function quiet(rng: Rng, hex: string): string {
+  const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255, light = (r + g + b) / 3 > 150;
+  const pick: ClothKey[] = b >= r && b > g ? (light ? ['shirtBlue', 'chambray', 'paleBlue'] : ['navy', 'chambray', 'suitGrey']) : g >= r ? ['olive', 'forest', 'khaki'] : b > g ? (light ? ['shirtPink', 'white', 'cream'] : ['burgundy', 'suitGrey', 'navy'])
+    : g < 0.5 * r ? ['burgundy', 'suitBrown', 'navy', 'chocolate'] : light ? ['cream', 'beige', 'khaki', 'offWhite'] : ['brownTan', 'khaki', 'suitBrown', 'beige'];
+  return jitter(rng, C(rng.pick(pick)), 0.05);
+}
+/**
+ * Everyday 1974: one loud outfit in ten at most, and then one loud piece with quiet ones; half of the shirts that give up their colour
+ * become stripes, checks or plaids on a quiet ground. Shoes go with the clothes: no sneakers or work boots under dress trousers or a jacket,
+ * platforms lower than a boot's. Its own draws, so no other choice of a seed shifts (oversight on board 190). ?loudclothes
+ */
+function calm(o: Outfit, seed: number, age: number, male: boolean) {
+  const rng = new Rng((seed ^ 0x2f6b91d5) >>> 0), keep = rng.chance(0.28);
+  const fs = [...new Set([o.top.fabric, o.outer?.fabric, o.bottom.fabric].filter(Boolean) as Fabric[])]; let kept = false;
+  for (const f of fs) {
+    if (loudness(f.color) > LOUD) {
+      if (keep && !kept && f !== o.bottom.fabric) kept = true;
+      else {
+        f.color = quiet(rng, f.color);
+        if (f === o.top.fabric && f.pattern === 'solid' && !o.tie && o.top.kind !== 'tank' && rng.chance(0.5)) { f.pattern = o.top.kind === 'dressShirt' || o.top.kind === 'workShirt' ? rng.pick(['check', 'plaid', 'check'] as Pattern[]) : o.top.kind === 'blouse' ? rng.pick(['floral', 'check', 'geometric'] as Pattern[]) : 'solid'; f.color2 = shade(f.color, loudness(f.color) < 0.05 && parseInt(f.color.slice(1, 3), 16) > 150 ? 0.62 : 1.4); }
+      }
+    }
+    if (f.pattern !== 'solid' && loudness(f.color2) > LOUD && !kept) f.color2 = quiet(rng, f.color2);
+  }
+  // a business suit is never denim (the draw gave young men's suits their jeans' cloth)
+  if (o.outer && o.outer.kind === 'suitJacket' && o.outer.fabric.pattern === 'denim') { Object.assign(o.outer.fabric, { pattern: 'solid', color: jitter(rng, C(rng.pick(['navy', 'charcoal', 'suitBrown', 'suitGrey', 'olive'] as ClothKey[])), 0.04), rough: 0.8, scale: 0.02 }); o.bottom = { ...o.bottom, kind: 'trousers', fabric: o.outer.fabric, flare: CUT.straight }; }
+  const s = o.shoes, denim = o.bottom.kind === 'jeans' || o.bottom.kind === 'shorts', dressy = !denim || !!o.outer && o.outer.kind !== 'windbreaker' && o.outer.kind !== 'workJacket' || !!o.tie;
+  if (male) {
+    if ((s.kind === 'sneaker' || s.kind === 'workBoot') && dressy) Object.assign(s, { kind: rng.pick(['oxford', 'loafer', 'oxford'] as ShoeKind[]), color: rng.weighted([[LEATHER.black, 3], [LEATHER.brown, 3], [LEATHER.oxblood, 1]]), color2: '#2a2018', sole: 0.012, heel: 0.022, shaft: undefined });
+    if (s.kind === 'platform') { if (o.tie || age >= 32) Object.assign(s, { kind: 'loafer', sole: 0.012, heel: 0.024 }); else { s.sole = Math.min(s.sole, 0.022); s.heel = Math.min(s.heel, 0.05); } }
+  } else {
+    if (s.kind === 'sneaker' && dressy) Object.assign(s, { kind: 'slipOn', color: LEATHER.tan, color2: '#2a2018', sole: 0.01, heel: 0.018 });
+    if (s.kind === 'platform') { s.sole = Math.min(s.sole * 0.6, 0.026); s.heel = Math.min(s.heel, 0.07); if (s.strap === undefined || s.heel < 0.095) s.strap = false; }
+  }
+  if (loudness(s.color) > 0.12) s.color = s.kind === 'sneaker' ? rng.pick([CLOTH.navy, LEATHER.white, '#2c2a2a']) : rng.pick([LEATHER.oxblood, LEATHER.brown]);
+  // belts: a third of the men's dress trousers and most women's slacks have none (tab or elastic waists)
+  if (!o.dress && o.bottom.belt && o.bottom.kind === 'trousers' && rng.chance(male ? 0.33 : 0.5)) o.bottom.belt = null;
 }
 
 function shoesMen(rng: Rng, age: number, formal: boolean): ShoesDesc {

@@ -17,7 +17,9 @@ export interface ClipInfo {
   /** Captured walks: strides in the loop (each starts at the left heel's strike), and that the clip stands upright as it is. */
   cycles?: number; natural?: boolean;
   /** 'held': the hands are kept somewhere (pockets, behind the back, folded, on a stick) */
-  arms?: string;
+  arms?: string; body?: boolean; /** made for the upper body: played by its own name it lies over the legs' own business */ upper?: boolean;
+  /** A first step: the way gone (m, on the neutral body) at each frame. */
+  dist?: number[];
 }
 
 export class Pose {
@@ -45,15 +47,21 @@ export interface Clip {
 
 function clipOf(c: Container, info: ClipInfo, i: number): Clip {
   const rot = c.blobs.get(`rot_${i}`) as Int16Array, pel = c.blobs.get(`pel_${i}`)!;
-  if (!c.meta.joints) return { info, rot, pelvis: pel as Float32Array, mask: null };
-  const joints = Uint8Array.from((c.meta.joints as string[]).map((n) => JOINT_INDEX[n]));
+  // (a pack may hold both: clips of the whole rig, and body-only ones marked `body`)
+  const list = (c.meta.joints ?? (info.body ? c.meta.bodyJoints : null)) as string[] | null;
+  if (!list) return { info, rot, pelvis: pel as Float32Array, mask: null };
+  const joints = Uint8Array.from(list.map((n) => JOINT_INDEX[n]));
   return { info, rot, pelvis: Float32Array.from(pel as Int16Array, (v) => v * 1e-4), mask: null, joints, pelvisRelative: true };
 }
 
 export class AnimLibrary {
+  /** fetches the captured talking and listening; called when somebody near first speaks (until it is there, the keyed gestures) */
+  wantAmbient: (() => void) | null = null;
   readonly clips: Clip[] = [];
   readonly byName = new Map<string, number>();
   restPelvisHeight = 0.92;
+  /** thigh and shin of the body the captured clips were made on */
+  legLength = 0;
 
   static async load(url: string): Promise<AnimLibrary> {
     const r = await fetch(url);
@@ -70,7 +78,7 @@ export class AnimLibrary {
   /** addContainer, decoded in ~8 ms slices across tasks (perf: one 396 ms task at load). */
   async addContainerAsync(buf: ArrayBuffer) {
     const c = await readContainerAsync(buf);
-    if (!c.meta.joints) this.restPelvisHeight = c.meta.restPelvisHeight;
+    if (!c.meta.joints) this.restPelvisHeight = c.meta.restPelvisHeight; else this.legLength = c.meta.legLength ?? 0;
     (c.meta.clips as ClipInfo[]).forEach((info, i) => {
       this.add(clipOf(c, info, i));
     });
@@ -79,7 +87,7 @@ export class AnimLibrary {
   /** Callers must have awaited formatReady() (load() does). */
   addContainer(buf: ArrayBuffer) {
     const c = readContainer(buf);
-    if (!c.meta.joints) this.restPelvisHeight = c.meta.restPelvisHeight;
+    if (!c.meta.joints) this.restPelvisHeight = c.meta.restPelvisHeight; else this.legLength = c.meta.legLength ?? 0;
     (c.meta.clips as ClipInfo[]).forEach((info, i) => {
       this.add(clipOf(c, info, i));
     });
@@ -115,7 +123,8 @@ export class AnimLibrary {
     const c = this.clips[ci];
     const { frames, fps, duration, loop } = c.info;
     let tt = loop ? ((t % duration) + duration) % duration : Math.min(Math.max(t, 0), duration);
-    const fpos = Math.min(tt * fps, frames - 1);
+    // (a captured loop doesn't repeat its first frame at the end: the last one runs on into the first)
+    const fpos = loop && c.joints ? (tt * fps) % frames : Math.min(tt * fps, frames - 1);
     const f0 = Math.floor(fpos), f1 = loop ? (f0 + 1) % frames : Math.min(f0 + 1, frames - 1);
     const u = fpos - f0;
     const scale = c.rot instanceof Int16Array ? 1 / 32767 : 1;

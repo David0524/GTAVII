@@ -93,7 +93,7 @@ export async function runCharactersTest() {
   if (qp.get('dbg') === 'nobump') characterMaterial().normalNode = null;
   // dbg=slot: skin grey, top red, bottom blue, outer green, shoes yellow, accessories magenta (which piece is showing where)
   if (qp.get('dbg') === 'slot') { const mm = characterMaterial(); const sl = attribute('slot', 'float'); mm.colorNode = sl.lessThan(0.5).select(vec3(0.5), sl.lessThan(1.5).select(vec3(0.9, 0.1, 0.1), sl.lessThan(2.5).select(vec3(0.1, 0.2, 0.9), sl.lessThan(3.5).select(vec3(0.1, 0.8, 0.1), sl.lessThan(4.5).select(vec3(0.9, 0.9, 0.1), vec3(0.9, 0.1, 0.9)))))); mm.normalNode = null; }
-  factory.setClimate({ heat: 0.7 });
+  factory.setClimate({ heat: 0.7, wetness: num('wet', 0) });
   const report: any = { backend, scene, factoryMs: +factoryMs.toFixed(0), note: 'Headless timings are SwiftShader software rendering (no GPU): CPU-side numbers are meaningful, frame times are not.' };
   let tick: (dt: number) => void = () => {};
   if (scene === 'lineup' || scene === 'seeds' || scene === 'leads' || scene === 'shoes' || scene === 'hair' || scene === 'rocketbox' || scene === 'vendors' || scene === 'weapons' || scene === 'garments' || scene === 'cast' || scene === 'occupants' || scene === 'warmup') tick = await lineup(world, camera, factory, scene, report);
@@ -270,6 +270,7 @@ export async function runCharactersTest() {
         return { hero: c.desc.hero, ...r };
       });
     }
+    (globalThis as any).__charLab = { THREE, renderer, world, camera, draw: () => draw(), chars: lineupChars }; // tools/hair/lab.ts: more views of the same scene
     draw(); // warm-up (shader compile)
     for (let i = 0; i < 3; i++) { const t0 = performance.now(); tick(1 / 60); draw(); frameMs.push(performance.now() - t0); }
     report.renderMsSoftware = frameMs;
@@ -453,7 +454,7 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
     if (cine) { const t = performance.now(); await factory.preloadCine(ids); report.cinePreloadMs = Math.round(performance.now() - t); }
     // &async=1: factory.spawnAsync (staged build); the report lists each build stage's main-thread ms
     for (const id of ids) {
-      const d = { seed: 1, hero: id, cine, overrides: qp.has('plain') ? { rbHead: false, rbGarment: false } : {} };
+      const d = { seed: 1, hero: id, cine, overrides: { ...(qp.has('plain') ? { rbHead: false, rbGarment: false } : {}), ...JSON.parse(qp.get('ov') ?? '{}') } }; // &ov={"hat":{..}}: as the leads scene
       const c = qp.has('async') ? await factory.spawnAsync(world, d) : factory.spawn(world, d);
       chars.push(c);
       if (qp.has('async')) { (report.stages ??= {})[id] = (c.stats as { stagesMs?: number[] }).stagesMs; (report.stageTags ??= {})[id] = (c.stats as { stagesTag?: string[] }).stagesTag; }
@@ -649,12 +650,12 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
     a.on('disarm', () => { v.setWeapon(null); a.setWeapon('pistol', { inHand: true }); });
   }
   // leads: &do=<clip> holds a looping clip (Sitting_Idle_Loop, Driving_Loop), &gun=pistol aims it straight ahead
-  if (scene === 'leads' && qp.get('do')) for (const c of chars) void c.play(qp.get('do')!, { loop: true, blendIn: 0.05 } as never).catch(() => undefined);
-  if (scene === 'leads' && qp.get('gun')) for (const c of chars) { c.setWeapon(qp.get('gun') as never); void c.draw(); }
+  if ((scene === 'leads' || scene === 'cast' || scene === 'seeds') && qp.get('do')) for (const c of chars) void c.play(qp.get('do')!, { loop: true, blendIn: 0.05 } as never).catch(() => undefined);
+  if ((scene === 'leads' || scene === 'cast') && qp.get('gun')) for (const c of chars) { c.setWeapon(qp.get('gun') as never); void c.draw(); }
   let t = 0;
   return (dt: number) => {
     t += dt;
-    if (scene === 'leads' && qp.get('gun')) for (const c of chars) c.setAim(new THREE.Vector3(c.object.position.x + Math.sin(yaw) * 6, 1.4, c.object.position.z + Math.cos(yaw) * 6));
+    if ((scene === 'leads' || scene === 'cast') && qp.get('gun')) for (const c of chars) c.setAim(new THREE.Vector3(c.object.position.x + Math.sin(yaw) * 6, 1.4, c.object.position.z + Math.cos(yaw) * 6));
     if (disarmAt >= 0) {
       const [a, , v] = chars;
       if (t - dt < disarmAt && t >= disarmAt) { void a.disarm(v); void v.disarmed(a); }
@@ -669,7 +670,7 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
       if (w?.fire && t - dt < 1.5 && t >= 1.5) c.fire();
       // walk=<m/s>: treadmill walk in place (garment deformation checks)
       const wv = num('walk', 0), hd = yaw + (spin ? t * 0.6 : 0);
-      c.setLocomotion({ velocity: [Math.sin(hd) * wv, 0, Math.cos(hd) * wv], grounded: true, heading: hd, mode: w?.crouch ? 'crouch' : 'walk' });
+      c.setLocomotion({ velocity: [Math.sin(hd) * wv, 0, Math.cos(hd) * wv], grounded: true, heading: hd, mode: w?.crouch || qp.has('crouch') ? 'crouch' : wv > 5 ? 'sprint' : wv > 2 ? 'run' : 'walk' });
       if (qp.has('present')) { const ch = c.jointWorld('spine_03'); c.setHandTarget('r', ch.clone().add(new THREE.Vector3(-0.12, -0.05, 0.32)), 1); c.setHandTarget('l', ch.clone().add(new THREE.Vector3(0.12, -0.05, 0.32)), 1); }
       // ?bindpose: no animation, every skeleton at its bind pose (does a defect come from posing or from the bind mesh)
       if (qp.has('bindpose')) c.object.traverse((o) => { const sk = (o as THREE.SkinnedMesh).skeleton; if ((o as THREE.SkinnedMesh).isSkinnedMesh && sk) sk.pose(); });

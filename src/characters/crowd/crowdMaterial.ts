@@ -14,9 +14,9 @@ import { TINTS } from './umbrella';
  *  and with it every body in the crowd: tests/crowd-atlas.test.ts holds the largest tier under that */
 export const ATLAS_ROWS = 4096;
 /** Clothing colours of 1974 Manhattan (sRGB; three converts): muted earth tones, navy, denim, greys; the last four are
- * saturated accents, picked under 10% in all (CrowdRenderer.paletteIndex). */
-export const CROWD_PALETTE = ['#2c3a55', '#5a3e2b', '#a88a62', '#b8902a', '#5b6034', '#8e4a2a', '#d8ccb0', '#44597a', '#6e6c68', '#34322f', '#b0885a', '#6a2a2e', '#2f4a36', '#c4b494', '#556066', '#3e2a22',
-  '#b0302a', '#c46a24', '#2a7070', '#5a3a6a'];
+ * saturated accents, about a third quieter than the dye books' (oversight on board 190), picked 5% in all (CrowdRenderer.paletteIndex). */
+export const CROWD_PALETTE = ['#2c3a55', '#5a3e2b', '#a88a62', '#94825e', '#5b6034', '#7a4c36', '#d8ccb0', '#44597a', '#6e6c68', '#34322f', '#b0885a', '#6a2a2e', '#2f4a36', '#c4b494', '#556066', '#3e2a22',
+  '#8e342e', '#a06a3e', '#35605f', '#54405c'];
 export const PALETTE_ACCENTS = 4;
 
 /** far: the animation LOD (sim's profile: every LOD fetched 24 texels per vertex): the two strongest bone influences

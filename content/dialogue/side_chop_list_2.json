@@ -1,0 +1,24 @@
+{
+  "id": "dlg.side_chop_list_2",
+  "context": "Back at the Dukes' garage. The man at the chalkboard sees which car it is.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.stickup_man",
+      "emotion": "horrified",
+      "text": "That's Duke's car. That's Duke's own car. He's on the phone right now, reporting it."
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.stickup_man",
+      "emotion": "low",
+      "text": "He put it on the list himself. Insurance. He forgot to tell us where he parks."
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.stickup_man",
+      "emotion": "impressed",
+      "text": "Six thousand for the night. And he says bring back the hat that was on the seat."
+    }
+  ]
+}

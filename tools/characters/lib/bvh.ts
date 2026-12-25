@@ -1,6 +1,6 @@
 /** Minimal BVH reader (100STYLE, CMU conversions): hierarchy, channels, and world transforms per frame. */
 export interface BvhJoint { name: string; parent: number; offset: [number, number, number]; channels: string[]; ch0: number; end?: [number, number, number] }
-export interface Bvh { joints: BvhJoint[]; index: Map<string, number>; frames: number; dt: number; data: Float32Array; stride: number }
+export interface Bvh { joints: BvhJoint[]; index: Map<string, number>; frames: number; dt: number; data: Float32Array; stride: number; /** other formats bring their own */ world?: (f: number, Q: Float64Array, P: Float64Array) => void }
 
 /** from/to: keep only these frames; step: every n-th of them (120 fps files are large) */
 export function parseBvh(text: string, from = 0, to = Infinity, step = 1): Bvh {
@@ -24,6 +24,7 @@ export function parseBvh(text: string, from = 0, to = Infinity, step = 1): Bvh {
 
 /** World rotation (xyzw) and position of every joint at frame f. f < 0: the zero pose (all rotations identity). */
 export function bvhWorld(b: Bvh, f: number, Q: Float64Array, P: Float64Array) {
+  if (b.world) { b.world(f, Q, P); return; }
   const D = Math.PI / 360;
   b.joints.forEach((j, i) => {
     let x = 0, y = 0, z = 0, w = 1; const o = [...j.offset];

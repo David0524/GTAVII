@@ -21,9 +21,10 @@
 | `flag.hollis_dead` | mission.rewiring | ambient, mission.the_march, mission.closing | Room 1112 sealed; Hollis's radio plays at the desk; black armbands among tenants. | Death is off screen. |
 | `flag.have_marjorie_carbons` | mission.carbon_copy | mission.the_ledger | None. | Corroboration. |
 | `flag.act3_started` | mission.carbon_copy | ambient, boundaries | Act 3 world set; the film shoot NIGHT RATE wraps. |  |
-| `flag.nick_flipped` | mission.flip | mission.the_ledger | Calloway's car outside the Varelas loft. | Opens B1 without the wire. |
+| `flag.nick_flipped` | mission.flip | mission.flip, mission.the_ledger | Calloway's car outside the Varelas loft. | Opens B1 without the wire. |
 | `flag.have_kearney_list` | mission.the_car | mission.the_ledger | None. | Corroboration. |
 | `flag.delphine_forgave_tina` | mission.shoebox | mission.exposure | None. |  |
+| `flag.tina_told_table` | mission.shoebox | mission.exposure, mission.lease | None. | Delphine made Tina tell the club about the missing $1,100. The count stays short, so the shop is out of reach in M31. |
 | `flag.have_wurtz_locker` | mission.exposure | mission.the_ledger | None. | Corroboration. |
 | `flag.editor_neutralised` | mission.exposure | mission.the_ledger | None. | Required for B2. |
 | `flag.tina_stays` | mission.exposure | epilogue | Tina at the beauty shop chair or the club table in the epilogue. | Resolution. |
@@ -39,7 +40,7 @@
 | `flag.corwin_sold_on` | mission.closing | epilogue | Scaffolding and 'FOR CONVERSION' hoardings on the Corwin in October. | Resolution. |
 | `flag.corwin_kept` | mission.closing | epilogue | The Corwin under Nick, freshly painted lobby. | Resolution. |
 | `flag.corwin_to_council` | mission.closing | epilogue | West Midtown Housing Council sign; 'CORWIN STAYS' banner. | Resolution. |
-| `flag.club_count_settled` | mission.shoebox, mission.lease | mission.lease | None. |  |
+| `flag.club_count_settled` | mission.shoebox, mission.lease | mission.exposure, mission.lease | None. | Set in M23 if Delphine pays the $1,100 back, or in M31 when Tina, forgiven, promises to pay it back. |
 | `flag.delphine_shop` | mission.lease | epilogue | The W 37th St beauty shop is open (interior). | Resolution. |
 | `flag.club_merged_kye` | mission.lease | epilogue | A joint credit-club meeting in the Hanyang House back room. | Resolution. |
 | `flag.epilogue_started` | mission.labor_day | ambient, boundaries | Epilogue world set (date 1974-10-01). |  |
@@ -55,3 +56,8 @@
 | `flag.corwin_power_restored` | mission.rewiring o2b | interiors (Corwin elevator mover, lobby notice), engine (elevator) | Power back: the elevator works again and the card comes down. The elevator is dead only while corwin_power_cut is set and this flag isn't. | Variety pass, 2 Dec 2026. |
 | `flag.corner_cyrus` | dlg.side_permit_fight_1 (permit or seniority) | gameplay vendorPerks | Big Cyrus keeps the Herald Square corner; free franks at his cart. | 2 Dec 2026. |
 | `flag.corner_dominick` | dlg.side_permit_fight_1 (the $5 choice) | gameplay vendorPerks | Dominick buys the corner; free franks at his cart. | 2 Dec 2026. |
+| `flag.five_am_race_lost` | mission.five_am | mission.five_am |  | Set when the Carriers' truck wins the dawn race (o2c race.onLose); gates the o2d brawl to take Moretti's envelope back. |
+| `flag.moretti_let_slide` | mission.five_am | mission.five_am | None. Mayhew asks where the flower money is when Teddy brings him the round. | Teddy let Moretti's $200 go for the week. |
+| `flag.m01_witness_called` | mission.dusk_on_broadway | dlg.m01_stickup_after | Lefkowitz reached the Broadway call box: a precinct report describes the Corwin's night clerk; a radio car rolled by. | Onboarding audit (2 Dec): M1 o7b. |
+| `flag.m01_witness_stopped` | mission.dusk_on_broadway | dlg.m01_stickup_after | Teddy stopped Lefkowitz before the call box: no report. | Onboarding audit (2 Dec): M1 o7b. |
+| `flag.harold_on_screen` | mission.side_the_lost_husband | dlg.side_screening | None. The midnight screening plays with Mrs. Cho in the house. | Without it, Lou and the lead watch alone. |

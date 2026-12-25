@@ -11,6 +11,8 @@
  * the same face + outfit + colour combination never appears twice. Walk cycles are played at
  * speed / bakedSpeed of the nearest baked stride, so feet don't slide at crowd speeds.
  */
+import { reactsOnce } from '../anim/Animator';
+import { roomLitCrowd } from '../render/roomPeople';
 import * as THREE from 'three/webgpu';
 import type { BodyModel } from '../body/BodyModel';
 import type { AnimLibrary } from '../anim/AnimLibrary';
@@ -19,13 +21,13 @@ import type { Assembled } from '../build/assemble';
 import { crowdJoint } from '../rig';
 import { packVertexBuffers } from '../render/meshes';
 import { CROWD_INDEX, NB, CROWD_SET, type BakeClip } from './bake';
-import { computeTemplate, type TemplateSpec, type TemplateResult } from './templateBuild';
+import { computeTemplate, templateKit, type TemplateSpec, type TemplateResult } from './templateBuild';
 import { crowdMaterial, ATLAS_ROWS, CROWD_PALETTE, PALETTE_ACCENTS } from './crowdMaterial';
 import { occupantClass, OCCUPANT_CLASS_ROLE } from '../wardrobe/outfit';
-/** A palette index from a hash in [0,1): accents (the last PALETTE_ACCENTS) 8% in all, the rest even; not `avoid`. */
+/** A palette index from a hash in [0,1): accents (the last PALETTE_ACCENTS) 5% in all, the rest even; not `avoid`. */
 export function paletteIndex(u: number, avoid = -1): number {
   const n = CROWD_PALETTE.length, base = n - PALETTE_ACCENTS;
-  let k = u < 0.08 ? base + Math.floor((u / 0.08) * PALETTE_ACCENTS) : Math.floor(((u - 0.08) / 0.92) * base);
+  let k = u < 0.05 ? base + Math.floor((u / 0.05) * PALETTE_ACCENTS) : Math.floor(((u - 0.05) / 0.95) * base);
   if (k === avoid) k = (k + 5) % base;
   return Math.min(n - 1, k);
 }
@@ -53,10 +55,9 @@ const MID_GENERAL = typeof location !== 'undefined' && location.search.includes(
 const MID_TRIS = typeof location !== 'undefined' && location.search.includes('midtris=') ? +new URLSearchParams(location.search).get('midtris')! : 3000;
 const MID_ERR = typeof location !== 'undefined' && location.search.includes('miderr=') ? +new URLSearchParams(location.search).get('miderr')! : 0.01;
 const FAR_TRIS = typeof location !== 'undefined' && location.search.includes('fartris=') ? +new URLSearchParams(location.search).get('fartris')! : 300;
-import { CROWD_KITS } from '../wardrobe/kits';
 import { shadowWarm } from '../render/shadowWarm';
+import { ensureKits, loadGarmentData, readyGarment, readyGarmentData } from '../build/rbGarment';
 import { SHADOW_ONLY_LAYER } from '../../render/warmup';
-import { readyGarmentData } from '../build/rbGarment';
 import { mhHairFor, mhHairsLoaded, requestMhHair, NPC_MH_HAIR } from '../build/hairMap';
 import { type ArchetypeRegistry } from '../archetypes';
 import { personSeed, writtenPerson, KIND } from '../persons';
@@ -73,6 +74,8 @@ export interface AgentView {
   carry?: string;
   /** sim occupancy (OccView.pose): 'lie' on a bed, 'sit', 'stand', ... (street peds: undefined) */
   pose?: string; /** pose 'sit': the seat's top above y (m) */ seat?: number;
+  /** sim PedView.startled: true for a moment after a bang; an upper-body start over whatever they are doing */
+  startled?: boolean;
   /** sim PedView: the spot they look at (NaN: nothing in particular) */
   lookX?: number; lookZ?: number;
   /** sim PedView: an umbrella up */
@@ -138,6 +141,9 @@ export function stateAction(kind: string, a: AgentView): { crowd: string; near: 
       sitstoop: { crowd: 'stoop', near: 'sit_stoop' }, playcards: { crowd: 'cards', near: 'play_cards' }, watch: { crowd: 'watch', near: 'watch' },
       cooloff: { crowd: 'cooloff', near: 'cooloff' }, slumped: { crowd: 'slumped', near: 'slumped' }, sweep: { crowd: 'sweep', near: 'sweep' },
       pickup: { crowd: 'pick_up', near: 'pick_up' }, smoke: { crowd: 'smoke', near: 'smoke' }, talk: { crowd: 'talk', near: 'talk:neutral' }, // (readPaper: when there is a paper to hold; lean: sim has no distance to the wall)
+      // how bystanders take a shot, a gun, a blow, a car, somebody lying there (sim's list of 24 December)
+      flinch: { crowd: 'flinch', near: 'flinch' }, hands_up: { crowd: 'hands_up', near: 'hands_up_still' }, cower: { crowd: 'cower', near: 'cower' }, duck: { crowd: 'crouch', near: 'duck' }, hit: { crowd: 'flinch', near: 'hit_head_front' }, hold_face: { crowd: 'hold_face', near: 'hold_face' },
+      back_off: { crowd: 'walk_back', near: 'back_off' }, dive: { crowd: 'dive', near: 'dive' }, stare: { crowd: 'watch', near: 'watch' }, point: { crowd: 'point', near: 'point' }, shout: { crowd: 'argue', near: 'shout_at' }, kneel: { crowd: 'kneel', near: 'kneel_by' }, gawk: { crowd: 'gawk', near: 'gawk' }, tell: { crowd: 'talk', near: 'tell' }, listen: { crowd: 'idle', near: 'listen' },
     };
     if (ACT[act]) return ACT[act];
   }
@@ -169,7 +175,7 @@ interface AgentState { /** camera distance this frame */ d?: number; /** the las
   /** nearPick.ts: in view / beside it / behind; built, held a slot, when, since when; this frame's slot, or kept hidden without one */ view?: 0 | 1 | 2; built?: boolean; held?: boolean; heldAt?: number; since?: number; slot?: boolean; keep?: boolean; keepFrame?: number; phase: number; clip: number; tpl: number; lastX: number; lastZ: number; y?: number; vx: number; vz: number; near: Character | null; pending: boolean; headId?: string | null; head?: HeadAsset | null;
   /** the agent's own archetype is a garment worker (draws the hand cart) */
   cartOk?: boolean;
-  oneShot?: { action: string; until: number; start: number } | null; hold?: string | null; nearAction?: string; gaze?: number; /** fell forward, running */ prone?: boolean; /** what they held lies on the ground; the sim has been told where; it means them to fetch it */ dropped?: boolean; bagTold?: boolean; fetching?: boolean; picking?: boolean;
+  oneShot?: { action: string; until: number; start: number } | null; hold?: string | null; nearAction?: string; startled?: boolean; gaze?: number; /** fell forward, running */ prone?: boolean; /** what they held lies on the ground; the sim has been told where; it means them to fetch it */ dropped?: boolean; bagTold?: boolean; fetching?: boolean; picking?: boolean;
   /** the near build's outfit signature (variety rule) */ outfitSig?: string | null;
   /** the LOD its near Character was requested at */ nearLod?: number;
   /** its near build's seed (the variety rule's pick), and a LOD 0 rebuild in flight (promotion at conversation range) */ seed?: number; upgrading?: boolean; /** the archetype its near body was built as */ arch?: string; /** the sim's state last frame */ simState?: string;
@@ -293,7 +299,7 @@ export class CrowdRenderer {
   readonly stats = { /** twins parted (partTwins) */ parted: 0, finishMaxMs: 0, poolJoinMaxMs: 0, shadowShapes: 0, shadowTris: 0, nearLod0: 0, atlasWait: '', overflow: 0, atlasReleased: false, p1Ms: 0, p2Ms: 0, p3Ms: 0, nearMs: 0, midTris: 0, farTris: 0, simplified: 0, instDraws: 0, nearDraws: 0, nearTris: 0, shadowDraws: 0, kitTemplates: 0, cpuMs: 0, near: 0, mid: 0, far: 0, culled: 0, draws: 0, tris: 0, templatesReady: 0, templateMs: 0, atlasFrames: 0, templateGeoKB: 0, bakedReady: 0, batchShapes: 0, nearBuilds: 0, nearAsked: 0, nearShown: 0, nearKept: 0, nearFailed: 0, nearRetries: 0, nearUpgrades: 0, headRebuilds: 0, nearHeads: {} as Record<string, number> };
 
   constructor(body: BodyModel, lib: AnimLibrary, opts: { max: number; quality: keyof typeof QUALITY; ground: () => GroundFn | null; baseUrl?: string; archetypes?: ArchetypeRegistry; bodyUrl?: string; nearLod?: number; heads?: HeadLibrary | null; /** modelled garment kits for templates (geometry preloaded by the factory) */ kits?: boolean; /** three's KTX2 loader, for the baked pool's pictures */ pictures?: Promise<PictureLoader | null>; /** agent yaw in the sim's convention, forward = (-sin, -cos) (PedView/OccupantView); ours is (sin, cos) */ simYaw?: boolean }) {
-    this.kits = !!opts.kits; this.yawOff = opts.simYaw ? Math.PI : 0;
+    this.kitBase = (opts.baseUrl ?? import.meta.env.BASE_URL) + 'characters/rbg/'; this.kits = !!opts.kits; this.yawOff = opts.simYaw ? Math.PI : 0;
     this.object.name = 'crowd'; this.object.userData.crowdStats = this.stats; this.object.userData.crowd = this; /* tools/crowd/probe.ts */ this.object.userData.crowdReady = () => this.readiness(); this.object.userData.crowdWhenReady = (l?: 'street' | 'pool') => this.whenReady(l); // read by tools/characters/game_shot.ts
     this.heads = opts.heads ?? null;
     this.nearLod = opts.nearLod ?? 1;
@@ -309,8 +315,8 @@ export class CrowdRenderer {
     this.atlasData = new Uint16Array(cols * NB * 3 * ATLAS_ROWS * 4);
     this.atlas = new THREE.DataTexture(this.atlasData, cols * NB * 3, ATLAS_ROWS, THREE.RGBAFormat, THREE.HalfFloatType);
     this.atlas.minFilter = this.atlas.magFilter = THREE.NearestFilter;
-    this.material = crowdMaterial(this.atlas);
-    this.materialFar = crowdMaterial(this.atlas, { far: !(typeof location !== 'undefined' && location.search.includes('farblend')) });
+    this.material = roomLitCrowd(crowdMaterial(this.atlas));
+    this.materialFar = roomLitCrowd(crowdMaterial(this.atlas, { far: !(typeof location !== 'undefined' && location.search.includes('farblend')) }));
     // warm-up stand-ins: one degenerate triangle per crowd material, with a template's exact vertex layout, so the engine's
     // warm pass (src/render/warmup.ts) links both programs (and the mid one's shadow variant) at title. Before, they linked at the
     // crowd's first draw: 2 x 1.7 s main-thread stalls in perf's High intro trace. Removed when the first template lands
@@ -357,14 +363,13 @@ export class CrowdRenderer {
       this.worker = new Worker(new URL('./buildWorker.ts', import.meta.url), { type: 'module' });
       this.worker.onmessage = (e) => this.onWorker(e.data);
       if (this.kits) {
-        // the kits' geometry for near-ring builds (structured clone; maps stay on the main thread)
-        const ks = CROWD_KITS.map((id) => readyGarmentData(id)).filter((g): g is NonNullable<typeof g> => !!g).map((g) => ({ ...g, maps: { c: null, n: null, r: null } }));
-        if (ks.length) this.worker.postMessage({ type: 'kits', kits: ks });
+        // the worker fetches a kit's shape itself when the first person who wears it is built; until then that person stays at mid detail
+        this.worker.postMessage({ type: 'kits', base: (opts.baseUrl ?? import.meta.env.BASE_URL) + 'characters/rbg/' });
       }
       this.worker.postMessage({ type: 'init', url: opts.bodyUrl ?? (opts.baseUrl ?? import.meta.env.BASE_URL) + 'characters/body.bin', strands: false, cards: opts.quality !== 'low' || (typeof location !== 'undefined' && location.search.includes('lowcards')) });
       if (CROWD_BAKE && opts.quality !== 'low') void this.loadPool((opts.baseUrl ?? import.meta.env.BASE_URL) + 'characters/crowd/', opts.pictures ?? Promise.resolve(null));
       // the template bakes need the animation library in the worker too
-      this.worker.postMessage({ type: 'anims', url: (opts.baseUrl ?? import.meta.env.BASE_URL) + 'characters/anims.bin', ambient: (opts.baseUrl ?? import.meta.env.BASE_URL) + 'characters/anims_ambient.bin' });
+      this.worker.postMessage({ type: 'anims', url: (opts.baseUrl ?? import.meta.env.BASE_URL) + 'characters/anims.bin' });
     } catch { this.worker = null; }
   }
   private plan: { kind: string; archetype?: string; bare?: boolean }[];
@@ -375,6 +380,10 @@ export class CrowdRenderer {
   private registry: ArchetypeRegistry | null;
   private nearLod: number;
   private kits = false;
+  /** without a worker: where the kits lie, those on their way, and those that would not load */
+  private kitBase = ''; private kitWait = new Set<string>(); private kitGone = new Set<string>();
+  /** near people's draped clothes as meshes of their own, with maps (?flatkits: merged into the body, shape only) */
+  private cloth = !(typeof location !== 'undefined' && location.search.includes('flatkits'));
 
   private planArch: (string | undefined)[] = [];
   private planCache = new Map<string, number[]>();
@@ -413,7 +422,7 @@ export class CrowdRenderer {
   /** open umbrellas in the batch, by cloth; where each template's fist is in each frame of its umbrella clips; the atlas's one frame at rest */
   private umbrellas: number[] = []; private grips = new Map<number, { f0: number; xyz: Float32Array }>(); private restFrame = -1;
   private umbrellaAt(id: number, x: number, y: number, z: number) { const s = this.umbrellas; if (s.length) this.batch!.push(s[hash2(id, 0x0b) % s.length], x, y, z, (hash2(id, 7) % 628) / 100, this.restFrame, this.restFrame, 0, 1); }
-  private does(T: Template, a: AgentView) { const r = stateAction(T.kind, a); return r && withBag(r.crowd, !!T.bag) === 'no' ? null : r?.near === 'seat' ? { crowd: r.crowd, near: `seat_${T.seat}` } : r; }
+  private does(T: Template, a: AgentView) { const r = a.id === this.pusher && a.speed > 0.15 && !/^down|get_?up|stumble/i.test(a.state) ? { crowd: 'push', near: 'push_rack' } : stateAction(T.kind, a); return r && withBag(r.crowd, !!T.bag) === 'no' ? null : r?.near === 'seat' ? { crowd: r.crowd, near: `seat_${T.seat}` } : r; }
   private umbrellaOf(a: AgentView, T: Template, f0: number, f1: number, t: number) {
     const g = this.grips.get(T.index); if (!g) return; const at = (f: number, c: number) => g.xyz[(T.frameBase + f - g.f0) * 3 + c], m = (c: number) => at(f0, c) + (at(f1, c) - at(f0, c)) * t, w = a.yaw + this.yawOff, s = Math.sin(w), k = Math.cos(w), x = m(0), z = m(2);
     this.umbrellaAt(a.id, a.x + x * k + z * s, a.y + m(1), a.z + z * k - x * s);
@@ -438,7 +447,7 @@ export class CrowdRenderer {
       this.planArch = []; this.planCache.clear(); this.looks = null;
       for (const st of this.agents.values()) st.want = undefined; // (who stands for whom is decided over the people who are there now)
       this.poolWait = false; // (the templates only need to know who they are)
-      await pool.open(); this.poolHave.push(pool.next()!); this.materialBaked = crowdMaterial(this.atlas, { baked: pool.texture! });
+      await pool.open(); this.poolHave.push(pool.next()!); this.materialBaked = roomLitCrowd(crowdMaterial(this.atlas, { baked: pool.texture! }));
       if (this.batchOn) { const people = peopleTexture(this.max), sum = (f: 'verts' | 'tris') => pool.people.reduce((t, p) => t + p[f], 0); const U = [1, 2, 3, 4].map(umbrellaMesh); this.batch = new CrowdBatch(this.max, 3 + sum('verts') + U.reduce((t, u) => t + u.pos.length / 3, 0), 3 + sum('tris') * 3 + U.reduce((t, u) => t + u.idx.length, 0), crowdMaterial(this.atlas, { baked: pool.texture!, people }), people); this.batch.visible = false; this.batch.warm(); const ids = U.map((u) => this.batch!.addShape(u, 0)); this.umbrellas = CLOTHS.map((c) => ids[c - 1]); this.restFrame = this.atlasFrames++; { const e = new Float32Array(NB * 12); for (let j = 0; j < NB; j++) e[j * 12] = e[j * 12 + 5] = e[j * 12 + 10] = 1; this.writeAtlas(e, this.restFrame, 1); } this.object.add(this.batch); shadowWarm(this.batch); }
       // everyone's shadow comes from a few simple bodies on the engine's shadow-only layer: a sixth of the triangles, six draws a pass
       if (this.batch && pool.shadows.length && !FULL_SHADOWS) {
@@ -556,14 +565,16 @@ export class CrowdRenderer {
         const i = this.toBuild.shift()!, sp = this.templateSpec(i);
         this.tplInFlight++; this.tplSent.set(i, performance.now());
         const { arch: _a, ...spec } = sp; void _a;
-        this.worker.postMessage({ type: 'template', spec, lodp: { mid: MID_TRIS, far: FAR_TRIS, err: MID_ERR } });
+        this.worker.postMessage({ type: 'template', spec, soon: this.bumped.has(i) || this.templates.length < 8, lodp: { mid: MID_TRIS, far: FAR_TRIS, err: MID_ERR } });
       }
       return;
     }
     if (this.worker && !this.workerFailed) return; // the worker is still loading: wait for it
     const t0 = performance.now();
     while (this.toBuild.length && performance.now() - t0 < budgetMs) {
-      const i = this.toBuild.shift()!, sp = this.templateSpec(i);
+      const i = this.toBuild[0], sp = this.templateSpec(i), kit = templateKit(sp);
+      if (kit && !readyGarmentData(kit)) { if (!this.kitWait.has(kit)) { this.kitWait.add(kit); void loadGarmentData(this.kitBase, kit).catch((e) => { console.warn('characters: kit', kit, e); this.kitGone.add(kit); }); } if (!this.kitGone.has(kit)) return; }
+      this.toBuild.shift();
       const tb = performance.now();
       const r = computeTemplate(this.body, this.lib, sp, (id) => readyGarmentData(id));
       this.finishTemplate(sp, r, performance.now() - tb);
@@ -727,7 +738,7 @@ export class CrowdRenderer {
     const post = (head: HeadAsset | null) => {
       if (this.agents.get(id0) !== st || !st.pending || st.req !== req) return; // left the ring, or asked again meanwhile
       st.head = head; st.pendingAt = performance.now();
-      this.worker!.postMessage({ type: 'build', id: OLD_NEAR_ID ? a.id : id0, seed, archetype: arch0, lod, head: head ? { landmarks: head.meta.landmarks, neckMinY: head.meta.neckMinY, neckRing: head.meta.neckRing, face: head.meta.face, packed: stitched(head.meta) } : null, mhHairs: !head && NPC_MH_HAIR ? mhHairsLoaded() : [] });
+      this.worker!.postMessage({ type: 'build', cloth: this.cloth, id: OLD_NEAR_ID ? a.id : id0, seed, archetype: arch0, lod, head: head ? { landmarks: head.meta.landmarks, neckMinY: head.meta.neckMinY, neckRing: head.meta.neckRing, face: head.meta.face, packed: stitched(head.meta) } : null, mhHairs: !head && NPC_MH_HAIR ? mhHairsLoaded() : [] });
     };
     if (!this.heads) { post(null); return; }
     const used = new Set<string>(YOUNG_HEADS);
@@ -757,6 +768,11 @@ export class CrowdRenderer {
       return;
     }
     if (m.type !== 'built') return;
+    // draped clothes are drawn with their own maps: they load first (the body came without any clothes in it)
+    if (m.outfit?.modelled && !readyGarment(m.outfit.modelled.id)) {
+      if (m.kitAsked) { this.cloth = false; const s = this.agents.get(m.id); if (s) { s.pending = false; s.upgrading = false; s.retryAt = performance.now() + 5000; } console.warn(`characters: near ring: kit ${m.outfit.modelled.id} did not load; clothes without maps from now on`); return; }
+      m.kitAsked = true; void ensureKits([m.outfit.modelled.id]).then(() => this.onWorker(m)); return;
+    }
     // the authored hair for this style starts loading now: the next near ped with it gets it (build/hairMap.ts)
     if (NPC_MH_HAIR && m.appearance) { const hid = mhHairFor(m.appearance.hair.style, m.appearance.sex < 0.5, !!m.outfit?.glasses); if (hid) requestMhHair(hid); }
     const st = this.agents.get(m.id);
@@ -844,9 +860,14 @@ export class CrowdRenderer {
       void ch.animator.play(action, { blendIn: 0.15 }).then(() => { if (p && st.near === ch) ch.holdProp(null); }).catch(() => {});
     }
   }
+  /** somebody has just been pushed over from behind (gameplay's tackle): he goes down on his front, however slowly he walked */
+  pushedForward(id: number) { this.pushed.set(id, this.clock); }
+  /** this one pushes a rack while he walks (engine/Burden.ts draws it): a man of the story who is no garment worker of the sim's own */
+  pusher: number | null = null;
+  private readonly pushed = new Map<number, number>();
   /** Off their feet: forward from a run (onto the front), else as before. What they hold falls: near, onto the ground; further off it is just gone */
   private knockDown(id: number, st: AgentState) {
-    st.prone = Math.hypot(st.vx, st.vz) >= RUN_FALL; const ch = st.near;
+    const pushed = this.pushed.get(id); this.pushed.delete(id); st.prone = Math.hypot(st.vx, st.vz) >= RUN_FALL || (pushed !== undefined && this.clock - pushed < 1); const ch = st.near;
     ch?.dropCarried([st.vx, 0, st.vz]); st.dropped = true; st.bagTold = st.fetching = st.picking = false;
     if (!ch || !st.prone) { this.trigger(id, 'fall_down'); return; }
     st.oneShot = { action: 'fall_down', until: this.clock + VENDOR_ONE_SHOTS.fall_down.seconds, start: this.clock };
@@ -978,7 +999,7 @@ export class CrowdRenderer {
             if (n0 < max0) {
               st.upgrading = true;
               const head = st.head;
-              this.worker!.postMessage({ type: 'build', id: a.id, seed: st.seed, archetype: st.arch ?? a.archetype, lod: 0, head: head ? { landmarks: head.meta.landmarks, neckMinY: head.meta.neckMinY, neckRing: head.meta.neckRing, face: head.meta.face, packed: stitched(head.meta) } : null, mhHairs: !head && NPC_MH_HAIR ? mhHairsLoaded() : [] });
+              this.worker!.postMessage({ type: 'build', cloth: this.cloth, id: a.id, seed: st.seed, archetype: st.arch ?? a.archetype, lod: 0, head: head ? { landmarks: head.meta.landmarks, neckMinY: head.meta.neckMinY, neckRing: head.meta.neckRing, face: head.meta.face, packed: stitched(head.meta) } : null, mhHairs: !head && NPC_MH_HAIR ? mhHairsLoaded() : [] });
             }
           }
           st.near.object.position.set(a.x, a.y + seatLift(a), a.z);
@@ -989,10 +1010,15 @@ export class CrowdRenderer {
           const want = st.oneShot?.action === 'fall_down' && this.clock < st.oneShot.until - 0.25 ? st.nearAction ?? '' : onTheirFront(st.hold ?? this.does(T, a)?.near ?? '', st.prone);
           if (want !== (st.nearAction ?? '')) {
             if (st.nearAction) st.near.animator.stop();
-            if (want) void st.near.animator.play(want, { loop: !want.startsWith('get_up') && want !== 'pick_up', blendIn: want === 'get_up_prone' ? 0.2 : 0.3 }).catch(() => {});
+            if (want) {
+              // a jump aside goes the way the sim moves them; what is over by itself is not looped, and starts at once
+              const left = st.vx * Math.cos(a.yaw + this.yawOff) - st.vz * Math.sin(a.yaw + this.yawOff), act = want === 'dive' ? (left >= 0 ? 'dive_l' : 'dive_r') : want, once = reactsOnce(act) || /^(hit_|get_up|pick_up)/.test(act);
+              void st.near.animator.play(act, { loop: !once, blendIn: want === 'get_up_prone' ? 0.2 : once && !want.startsWith('get_up') ? 0.08 : 0.3 }).catch(() => {});
+            }
             st.nearAction = want;
             st.near.holdProp(propFor(want, a.carry)); if (T.bag && !st.dropped) st.near.setCarried(!/^(umbrella|eat_walk|sip_walk|sit_stoop|seat_\d)$/.test(want));
           }
+          if (a.startled && !st.startled) void st.near.animator.play('startle', { loop: false, blendIn: 0.06 }).catch(() => {}); st.startled = a.startled; st.near.animator.scared = a.speed > 1.5 && /flee|panic|scared/.test(a.state);
           st.near.setDrunk(a.state === 'drunk' ? 1 : 0);
           // the head turns to whoever the sim says (not lying down, falling or getting up)
           const facing = a.yaw + this.yawOff, g0 = st.gaze ?? 0, g1 = (st.gaze = gazeStep(g0, (st.oneShot && this.clock < st.oneShot.until) || /^down|get_?up|dead/i.test(a.state) || a.pose === 'lie' ? null : gazeAngle(a.x, a.z, facing, a.lookX, a.lookZ), dt));
@@ -1009,7 +1035,7 @@ export class CrowdRenderer {
       // --- instanced: pick a baked clip from state and speed ---
       const ci = this.pickClip(T, a, st);
       const c = T.clips[ci];
-      if (c.speed > 0) st.phase += (dt * (a.speed / c.speed)) / c.cycle; else st.phase += dt / c.cycle;
+      if (c.speed) st.phase += (dt * (a.speed / Math.abs(c.speed))) / c.cycle; else st.phase += dt / c.cycle;
       st.phase = c.loop ? st.phase - Math.floor(st.phase) : Math.min(1, st.phase); // (once: it stays at its end)
       const isMid = d <= this.q.midR, ay = a.y + seatLift(a);
       // far: a silhouette stand-in plays the same clip (by name) at the same phase; the palette keeps the variety
@@ -1101,7 +1127,7 @@ export class CrowdRenderer {
     }
     let i = idx(name);
     // an action this template didn't bake (CORE_CLIPS + a share of the rest): the nearest it has
-    if (i < 0) { const sub: Record<string, string> = { smoke: 'idle_heat', read: 'idle', sit: 'idle', lean: 'idle', hail: 'talk', rubberneck: 'idle', watch: 'idle', queue: 'idle', wave_off: 'talk', argue: 'talk', shove: 'talk', details: 'talk', cooloff: 'idle_heat' }; i = idx(sub[name] ?? (name.startsWith('walk') ? 'walk_slow' : 'idle')); }
+    if (i < 0) { const sub: Record<string, string> = { flinch: 'cower', hands_up: 'idle', crouch: 'cower', hold_face: 'idle', walk_back: 'walk_slow', dive: 'stumble', point: 'talk', kneel: 'cower', gawk: 'idle', smoke: 'idle_heat', read: 'idle', sit: 'idle', lean: 'idle', hail: 'talk', rubberneck: 'idle', watch: 'idle', queue: 'idle', wave_off: 'talk', argue: 'talk', shove: 'talk', details: 'talk', cooloff: 'idle_heat' }; i = idx(sub[name] ?? (name.startsWith('walk') ? 'walk_slow' : 'idle')); }
     if (i !== st.clip) { st.clip = i; if (!T.clips[i].loop) st.phase = 0; else if (T.clips[i].speed === 0) st.phase = (hash2(a.id, i) % 100) / 100; }
     return i >= 0 ? i : 0;
   }

@@ -15,10 +15,16 @@ import { armGirth } from '../Character';
 import { bakeTemplate } from './bake';
 import { JOINT_INDEX as JI } from '../rig';
 import { rigSkirt, OLD_SKIRT } from '../build/skirtRig';
+import { carries } from '../anim/walks';
 import type { GarmentAsset } from '../build/garmentFit';
 
 export interface TemplateSpec { i: number; seed: number; kind: string; ctx: Record<string, unknown>; police: boolean; actions: number; kits: boolean; /** walks only: a baked person drawn from the pool's files, never as a template body */ bare?: boolean }
 
+/** the kit this template's clothes need, so it can be loaded before computeTemplate asks for it */
+export function templateKit(s: TemplateSpec): string | null {
+  if (!s.kits) return null; const a = generateAppearance(s.seed, s.police ? { minAge: 25, maxAge: 55 } : {});
+  return kitFor(generateOutfit(s.seed ^ 0x5bd1e995, { sex: a.sex, age: a.age, ...(s.ctx as object) }), a.sex, s.seed)?.id ?? null;
+}
 /** The stock walk swings the arms wide: a gait swing over ~1.1 carried the hands to 70% of the body's height at a stroll, an arm
  *  out into the next person (oversight, board 005). Hands stay about waist high. Character.ts maps the near ring and the cast the same way: change both. */
 export const crowdSwing = (swing: number) => Math.min(0.85, 0.3 + 0.42 * swing);
@@ -36,10 +42,10 @@ export function computeTemplate(body: BodyModel, lib: AnimLibrary, s: TemplateSp
   const lod2 = assemble(body, shape, appearance, outfit, 2, false, kit(2));
   const lod3 = s.bare ? null : assemble(body, shape, appearance, outfit, 3, false, kit(3));
   // skirts on baked skirt bones: the leg weights let every stepping knee through the cloth
-  const rig = outfit.bottom.kind === 'skirt' && !OLD_SKIRT ? rigSkirt(lod2.main, lod2.joints, 'crowd') : null;
-  if (rig && lod3) rigSkirt(lod3.main, lod3.joints, 'crowd');
+  const rig = outfit.bottom.kind === 'skirt' && !OLD_SKIRT ? rigSkirt(lod2.main, lod2.joints, 'crowd', kg?.meta.hang) : null;
+  if (rig && lod3) rigSkirt(lod3.main, lod3.joints, 'crowd', kg?.meta.hang);
   const seat = seatOf(s.seed, outfit.bottom.kind === 'skirt');
-  const baked = bakeTemplate(lib, lod2.joints, { stride: appearance.gait.stride, swing: crowdSwing(appearance.gait.swing), bounce: appearance.gait.bounce, slump: appearance.slump, age: appearance.age, heat: 0.6, formal: !!outfit.tie, girth: armGirth(appearance) }, s.kind, { index: s.i, extra: s.actions }, rig, seat);
+  const baked = bakeTemplate(lib, lod2.joints, { stride: appearance.gait.stride, swing: crowdSwing(appearance.gait.swing), bounce: appearance.gait.bounce, slump: appearance.slump, age: appearance.age, heat: 0.6, formal: !!outfit.tie, girth: armGirth(appearance), weight: appearance.body.macro.weight, sex: appearance.sex > 0.5 ? 'm' : 'f', carry: carries(outfit.props), skirt: outfit.dress || outfit.bottom.kind === 'skirt' }, s.kind, { index: s.i, extra: s.actions }, rig, seat);
   return { appearance, outfit, seat, kit: !!(kc && kg),
     /** where the right fist closes, at rest (umbrella.ts) */
     grip: [0, 1, 2].map((c) => lod2.joints[JI.hand_r * 3 + c] * 0.35 + lod2.joints[JI.middle_01_r * 3 + c] * 0.65) as [number, number, number],

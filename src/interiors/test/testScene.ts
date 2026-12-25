@@ -13,7 +13,7 @@ import { sunPosition } from '../../world/Clock';
 import { compassToWorld } from '../../world/Atmosphere';
 import { ART_TEXT, type ArtText } from '../artText';
 import * as THREE from 'three/webgpu';
-import { pass, min, vec4, lights } from 'three/tsl';
+import { pass, min, vec3, vec4, mix, luminance, renderOutput, lights } from 'three/tsl';
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
 import RAPIER from '../../shared/rapier';
 import { createRenderer } from '../../engine/renderer';
@@ -30,7 +30,8 @@ import { OrbitCamera } from '../../camera/OrbitCamera';
 import { FlyCamera } from '../../camera/FlyCamera';
 import { Input } from '../../input/Input';
 import { FrameStats } from '../../engine/debug/DebugHud';
-import { createInteriors } from '../index';
+import { createInteriors, useLightBlocks } from '../index';
+import { daylight, isTraced, windowLight } from '../runtime/daylight';
 import { placeModels, cellLights, setDayLights } from '../runtime/models';
 import { buildShell, type ShellArrays, type WindowArrays } from './testShell';
 import { createWindowRoomMaterial } from '../windowRooms';
@@ -40,15 +41,21 @@ import { buildInterior } from '../build';
 import type { BuildingIdx, UnitRec } from '../indexFormat';
 import { createSunMaterial, createInteriorMaterial, createGlassMaterial, type InteriorLook, screenLook, dayLampLook, filmUniforms, houseLights, HOUSE_UP } from '../runtime/material';
 import { allocLightmap } from '../runtime/lightmaps';
-import { artCardTexture, slatCardTexture } from '../runtime/artCards';
+import { artCardTexture, slatCardTexture, acquireCardTexture, isLitSign, paperFontsReady } from '../runtime/artCards';
+import { atlasCard, cardVerts, syncCardAtlas, cardAtlasSize, cardAtlasInfo, nearAtlasBegin, nearAtlasStart, nearAtlasStep } from '../runtime/cardAtlas';
 import type { MeshArrays } from '../spec';
-import { hm } from '../catalog';
+import { hm, isOpen } from '../catalog';
+import { isCoreKind } from '../indexFormat';
 
 const CORWIN_START = { x: -296, z: -673.5, deg: 0 };
 
 export async function runInteriorsTest() {
   const params = new URLSearchParams(location.search);
   const quality = qualityFromUrl();
+  // &atlas=1: cards go through the runtime card atlas at the tier's page size (512 Low, 2048 otherwise; &atlasSize= overrides),
+  // as in the game, instead of the gallery's own placeholder art (perf 9.4 Low texture gate A/B)
+  const useAtlas = params.has('atlas');
+  if (useAtlas) cardAtlasSize((+(params.get('atlasSize') ?? 0) || (quality.name === 'low' ? 512 : 2048)) as 512 | 1024 | 2048);
   const app = document.getElementById('app')!;
   const { renderer, backend } = await createRenderer(app, quality.pixelRatio);
   const scene = new THREE.Scene();
@@ -63,6 +70,7 @@ export async function runInteriorsTest() {
   const base = import.meta.env.BASE_URL + 'data/';
   await loadTerrain();
 
+  useLightBlocks(renderer);
   const interiors = createInteriors({ quality: quality.name, content: { interiors: null, places: null }, propModels: !params.has('noModels') });
   await interiors.ready;
   if (params.get('power')) interiors.setPower('all', params.get('power') as 'dim' | 'off');
@@ -99,8 +107,9 @@ export async function runInteriorsTest() {
   if (params.get('projector') === 'off') filmUniforms.play.value = 0;   // the projector's off state (screen, beam and spill)
   if (params.get('house') === 'up') houseLights.level = HOUSE_UP;       // house lights up
   if (galleryKind) {
-    const mat = createInteriorMaterial({ texSize: quality.name === 'high' || quality.name === 'ultra' ? 1024 : 512, ultra: quality.name === 'ultra' }), glass = createGlassMaterial({ low: quality.name === 'low' });
-    const look: InteriorLook = { lampPower: 1, lampTint: new THREE.Color(1, 1, 1), window: new THREE.Color(0.84, 0.89, 0.98).multiplyScalar(1.6 * day + 0.2), ambient: 0.01, flicker: 0, haze: 0, day };
+    const mat = createInteriorMaterial({ texSize: quality.name === 'high' || quality.name === 'ultra' ? 1024 : 512, ultra: quality.name === 'ultra', lightmap: quality.name === 'high' || quality.name === 'ultra' }), glass = createGlassMaterial({ low: quality.name === 'low' });
+    if (params.has('noon')) daylight.traced = +params.get('noon')!;   // try another daylight strength
+    const look: InteriorLook = { lampPower: 1, lampTint: new THREE.Color(1, 1, 1), window: windowLight(new THREE.Color(), day, false), ambient: 0.01, flicker: 0, haze: 0, day };
     const pw = params.get('power'); if (pw === 'dim') { look.lampPower = 0.45; look.flicker = 1; } else if (pw === 'off') look.lampPower = 0;
     if (params.has('amb')) look.ambient = +params.get('amb')!;   // debug fill for review shots of torch-lit spaces (the M19 shaft)
     const holder = new THREE.Group(); scene.add(holder);
@@ -118,6 +127,10 @@ export async function runInteriorsTest() {
       const step = Math.max(1, Math.floor(list.length / 30));
       const byId = params.get('unit'); let pick = list[(n * step) % Math.max(1, list.length)];
       if (byId) for (const e of interiors.allUnits()) if (e.u.id === byId) pick = { b: e.b, u: e.u };
+      if (params.has('slice') && pick) pick = { b: pick.b, u: { ...pick.u, id: `b${pick.b.id}s9${n}` } };
+      // lamps as the runtime drives them (Interiors.tickInterior; oversight: "check that time of day drives the unit lights"):
+      // shops at full while open, 0.35 after dusk when shut (the display left on), 0.12 shut by day; cores always on
+      if (pick && !params.has('power') && kind !== 'hero') { const open = isOpen(pick.u.hours, minutes), shop = !isCoreKind(pick.u.kind); look.lampPower = shop ? (open ? 1 : day < 0.5 ? 0.35 : 0.12) : 1; }   // ?slice: review a generic unit as a slice shop (window displays, gen/windowDisplay.ts)
       holder.traverse((o) => { if ((o as THREE.Mesh).isMesh && (o as THREE.Mesh).geometry) (o as THREE.Mesh).geometry.dispose(); }); holder.clear();
       if (!pick) { label = `no units of kind ${kind}`; return null; }
       const cr = await fetch(`${base}chunks/${pick.b.i}_${pick.b.j}.bin`).then((r) => r.arrayBuffer()).then(readChunk);
@@ -133,13 +146,18 @@ export async function runInteriorsTest() {
         const lx = w.x * f.ux + w.z * f.uz, lz = w.x * f.nx + w.z * f.nz, ln = Math.hypot(lx, w.y, lz) || 1;
         look.sun = new THREE.Vector4(lx / ln, w.y / ln, lz / ln, params.get('sun') === '0' ? 0 : Math.max(0, Math.min(1, sp.elevation / 8)));
       }
+      if (look.lampPower === 0.35 && built.cells[0]?.lampShut) look.lampPower = built.cells[0].lampShut;   // as the runtime: lamps left on in a shut shop
       const vIssues = params.has('validate') ? validateBuilt(built) : null;
       if (vIssues) { console.log('[validate]', vIssues); (debug as Record<string, unknown>).validate = vIssues; }
+      if (built.tv) { look.tv = new THREE.Vector4(built.tv[0], built.tv[1], built.tv[2], 1); look.tvDir = new THREE.Vector3(built.tv[3], 0, built.tv[4]).normalize(); }
+      if (isTraced(built.cells)) windowLight(look.window, day, true);
       look.haze = params.has('haze') ? +params.get('haze')! : (built.haze ?? 0);
       const ms = performance.now() - t0;
       let tris = 0;
       const cellMeshes: THREE.Object3D[] = [];
       const story = params.get('story') ?? 'before';   // ?story=before|after: which foreshadow variants the gallery shows
+      const lod = params.get('lod') ?? 'near', date = params.get('date') ?? '1974-07-19', shown = (w?: { lod?: string; show?: string; from?: string; until?: string }) => !w || (w.lod ? w.lod === lod : w.from || w.until ? date >= (w.from ?? '') && date <= (w.until ?? '9') : (w.show ?? 'before') === story);   // ?date=1974-08-14: dated decor
+        // ?lod=far: shelf goods as the painted strips
       const sunMat = createSunMaterial(built.sunBoxes);
       // gallery stand-in for the world outside (in game the real street renders through street portals): the facing
       // facade across the street with a sky band, one card per window wall, 16 m out, kept below clipping (?backdrop=0 off)
@@ -183,7 +201,9 @@ export async function runInteriorsTest() {
         const om = new THREE.MeshStandardMaterial({ color: 0x5a7a9a, roughness: 0.8 }), hm = new THREE.MeshStandardMaterial({ color: 0xc8a080, roughness: 0.7 });
         const limb = (ax: number, ay: number, az: number, bx: number, by: number, bz: number, r: number, m: THREE.Material) => { const a0 = new THREE.Vector3(ax, ay, az), b0 = new THREE.Vector3(bx, by, bz), L = a0.distanceTo(b0); const g = new THREE.Mesh(new THREE.CylinderGeometry(r, r, L, 8), m); g.position.copy(a0).add(b0).multiplyScalar(0.5); g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b0.clone().sub(a0).normalize()); holder.add(g); };
         const head = (x: number, y: number, z: number) => { const h = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 8), hm); h.position.set(x, y, z); holder.add(h); };
-        for (const sl of built.slots) {
+        // &occ=2: a customer at each shop marker too, facing the nearest slot
+        const customers = params.get('occ') === '2' ? built.markers.filter((m) => m.type === 'shop').flatMap((m) => { const n = [...built.slots].sort((p, q) => Math.hypot(p.x - m.x, p.z - m.z, p.y - m.y) - Math.hypot(q.x - m.x, q.z - m.z, q.y - m.y))[0]; return n ? [{ id: '', role: 'customer', x: m.x, y: m.y, z: m.z, yaw: Math.atan2(n.x - m.x, n.z - m.z) } as (typeof built.slots)[number]] : []; }) : [];
+        for (const sl of [...built.slots, ...customers]) {
           const fx = Math.sin(sl.yaw), fz = Math.cos(sl.yaw), px = fz, pz = -fx, x = sl.x, y = sl.y, z = sl.z;
           if (sl.pose === 'sit') {
             const hy = y + (sl.seat ?? 0.47) + 0.08, hx = x - fx * 0.1, hz = z - fz * 0.1;
@@ -196,8 +216,8 @@ export async function runInteriorsTest() {
       }
       for (const c of built.cells) if (c.sun && !c.variant) { const sm = new THREE.Mesh(geom(c.sun), sunMat); sm.userData.interior = look; sm.renderOrder = 1; holder.add(sm); }   // window sun patches (multiplied onto the floor)
       // Ultra: the interior's lightmap atlas through its own material instance (?lm=0 shows the vertex bake for comparison)
-      const ultraG = quality.name === 'ultra', lmLayer = ultraG && built.lightmap && params.get('lm') !== '0' ? allocLightmap('gallery', built.lightmap) : -1, matI = mat, lmMat = ultraG;
-      for (const c of built.cells) for (const [m, mt] of [[c.opaque, matI], [c.glass, glass]] as [MeshArrays | null, THREE.Material][]) if (m && !(c.variant && (c.variant.when.show ?? 'before') !== story)) { const me = new THREE.Mesh(geom(m, lmMat && mt === matI), mt); me.userData.lmLayer = lmLayer; me.userData.interior = c.lampDay !== undefined ? dayLampLook(c.screenLit ? screenLook(look) : look, c.lampDay, c) : c.screenLit ? screenLook(look) : look; holder.add(me); tris += m.index.length / 3; if (mt === matI) cellMeshes.push(me); }
+      const ultraG = quality.name === 'ultra' || quality.name === 'high', lmLayer = ultraG && built.lightmap && params.get('lm') !== '0' ? allocLightmap('gallery', built.lightmap) : -1, matI = mat, lmMat = ultraG;
+      for (const c of built.cells) for (const [m, mt] of [[c.opaque, matI], [c.glass, glass]] as [MeshArrays | null, THREE.Material][]) if (m && shown(c.variant?.when)) { const me = new THREE.Mesh(geom(m, lmMat && mt === matI), mt); me.userData.lmLayer = lmLayer; me.userData.interior = c.lampDay !== undefined ? dayLampLook(c.screenLit ? screenLook(look) : look, c.lampDay, c) : c.screenLit ? screenLook(look) : look; holder.add(me); tris += m.index.length / 3; if (mt === matI) cellMeshes.push(me); }
       debug.installMs = +(performance.now() - tI0).toFixed(1);   // perf trace: the synchronous main-thread slice of entering
       if (!params.has('noModels') && built.models.length) {
         setDayLights(cellLights(built, cellMeshes), day); await placeModels(import.meta.env.BASE_URL ?? '/', built, cellMeshes);
@@ -208,16 +228,37 @@ export async function runInteriorsTest() {
         const ln = lights(pts);
         holder.traverse((o) => { if (!o.name.startsWith('props_')) return; o.traverse((q) => { const me = q as THREE.Mesh; if (me.isMesh) for (const m of (Array.isArray(me.material) ? me.material : [me.material]) as THREE.MeshStandardNodeMaterial[]) { m.lightsNode = ln; m.needsUpdate = true; } }); });
       }
-      for (const d of built.doors) { if ((d.street && !params.has('streetDoors')) || (Math.abs(d.hinge[1]) < 1 && Math.hypot(d.hinge[0] - pick.u.door.t, d.hinge[2] - 1.5) < 2.5)) continue; /* ground floor only: upper-floor flat doors above the entry stayed hidden */ const g = new THREE.Group(); g.position.set(...d.hinge); g.rotation.y = d.yaw + d.swing * (params.has('doorsOpen') ? 1.5 : 0); /* closed by default, as in game: open leaves read as floating slabs on boards */ const me = new THREE.Mesh(geom(d.mesh, lmMat), matI); me.userData.lmLayer = -1; me.userData.interior = look; g.add(me); holder.add(g); }
+      for (const d of built.doors) { if (!params.has('streetDoors') && (d.street || Math.abs(d.hinge[1]) < 1 && Math.hypot(d.hinge[0] - pick.u.door.t, d.hinge[2] - 1.5) < 2.5)) continue; /* ground floor only: upper-floor flat doors above the entry stayed hidden */ const g = new THREE.Group(); g.position.set(...d.hinge); g.rotation.y = d.yaw + d.swing * (params.has('doorsOpen') ? 1.5 : 0); /* closed by default, as in game: open leaves read as floating slabs on boards */ const me = new THREE.Mesh(geom(d.mesh, lmMat), matI); me.userData.lmLayer = -1; me.userData.interior = look; g.add(me); holder.add(g); }
       // gallery only (oversight v4.1): placeholder art in the art slots so boards don't show blank rectangles. The engine
       // draws the real generated art; here each slot gets a period-flavoured card titled from its art id or use
+      const nearCards = useAtlas && params.has('near') ? (() => { if (!cardAtlasInfo().pages) cardAtlasSize((+(params.get('atlasSize') ?? 0) || (quality.name === 'low' ? 512 : 2048)) as 512 | 1024 | 2048);
+        const texs = built.art.filter((a) => shown(a.when) && !isLitSign(a.art)).map((a) => acquireCardTexture(a)).filter((t): t is THREE.Texture => !!t);
+        // timing hook (oversight: time the repack + upload on entry): re-run the repack; the upload lands on the next render
+        (window as unknown as { __nearRepack: () => number }).__nearRepack = () => { const t0 = performance.now(); nearAtlasBegin(texs); return performance.now() - t0; };
+        // the runtime's sliced path: one nearAtlasStep(3) per call, ms of that call and whether the page is complete
+        (window as unknown as { __nearStart: () => void }).__nearStart = () => nearAtlasStart(texs);
+        (window as unknown as { __nearStep: () => [number, boolean] }).__nearStep = () => { const t0 = performance.now(), m = nearAtlasStep(3); return [performance.now() - t0, !!m]; };
+        return nearAtlasBegin(texs); })() : new Map();
+      const merged = new Map<THREE.Material, { pos: number[]; uv: number[]; nrm: number[]; col: number[] }>();
       for (const a of built.art) {
-        if (a.when && (a.when.show ?? 'before') !== story) continue;
+        if (!shown(a.when)) continue;
+        if (useAtlas) {
+          if (!cardAtlasInfo().pages) cardAtlasSize((+(params.get('atlasSize') ?? 0) || (quality.name === 'low' ? 512 : 2048)) as 512 | 1024 | 2048);   // after any Interiors ctor has set its own
+          const t = acquireCardTexture(a), at = t && atlasCard(t, isLitSign(a.art)); if (!at) continue;
+          const nearAt = params.has('near') && !isLitSign(a.art) ? nearCards.get(t!) : undefined;   // &near=1: the 9.5 near page (as the runtime does inside a unit)
+          const mt = (nearAt ?? at).mat; let acc = merged.get(mt); if (!acc) merged.set(mt, acc = { pos: [], uv: [], nrm: [], col: [] }); cardVerts(a, (nearAt ?? at).uv, acc);   // merged per page, as the runtime does
+          continue;
+        }
         const title = (!a.art && a.brand && CAL_NAME[a.brand]) || (a.art ?? a.brand ?? a.use).replace(/^(int|brand)\./, '').split('_').slice(-2).join(' ').toUpperCase();   // exact brand name lines where narrative gave one
         const me = new THREE.Mesh(new THREE.PlaneGeometry(a.w, a.h), new THREE.MeshBasicMaterial({ alphaTest: 0.5, map: a.text && a.art ? slatArt(a.art, a.text, a.w / Math.max(0.05, a.h)) : a.brand && a.use === 'calendar' && (!a.art || a.art === 'int.hoarder_hart_calendar_old') ? giveawayCalendar(a.brand, title, a.w / Math.max(0.05, a.h), a.art === 'int.hoarder_hart_calendar_old') : placeholderArt(a.brand && !a.art && a.use === 'sign' ? 'poster' : a.use, title, a.w / Math.max(0.05, a.h), a.art) }));
+        if (a.shade !== undefined) (me.material as THREE.MeshBasicMaterial).color.setScalar(a.shade * 0.74);   // as the runtime card material: the room's light on the paper
         if (a.ny) { me.rotation.x = -Math.PI / 2; me.rotation.z = a.yaw ?? 0; me.position.set(a.x, a.y + 0.004, a.z); }
         else { me.rotation.y = Math.atan2(a.nx, a.nz); me.position.set(a.x + a.nx * 0.006, a.y, a.z + a.nz * 0.006); }
         holder.add(me);
+      }
+      for (const [mt, acc] of merged) {
+        const pg = new THREE.BufferGeometry(); for (const [nm, arr, n] of [['position', acc.pos, 3], ['uv', acc.uv, 2], ['normal', acc.nrm, 3], ['color', acc.col, 3]] as [string, number[], number][]) pg.setAttribute(nm, new THREE.Float32BufferAttribute(arr, n));
+        const me = new THREE.Mesh(pg, mt), c0 = built.cells[0]; me.userData.cardLook = c0?.lampDay !== undefined ? dayLampLook(look, c0.lampDay, c0) : look; holder.add(me);
       }
       const street = new THREE.Mesh(new THREE.PlaneGeometry(80, 30).rotateX(-Math.PI / 2), streetMat); street.position.set(pick.u.w / 2, -0.05, -15); holder.add(street);
       const opp = new THREE.Mesh(new THREE.BoxGeometry(80, 25, 2), oppMat); opp.position.set(pick.u.w / 2, 12, -22); holder.add(opp);
@@ -233,22 +274,26 @@ export async function runInteriorsTest() {
         const [x0, y0, z0, x1, , z1] = vc.box, ex = oppC ? x1 - 0.35 : x0 + 0.35, ez = oppC ? z1 - 0.35 : z0 + 0.35, tx = oppC ? x0 : x1, tz = oppC ? z0 : z1;
         fset(ex, y0 + +(params.get('ceye') ?? 1.6), ez, Math.atan2(-(tx - ex), -(tz - ez)) + THREE.MathUtils.degToRad(+(params.get('cyaw') ?? 0)), THREE.MathUtils.degToRad(+(params.get('cpitch') ?? -9.2)));   // ceye/cyaw/cpitch: framing overrides
       } else if (view === 'cam' && cp) fset(cp[0], cp[1], cp[2], THREE.MathUtils.degToRad(cp[3]), THREE.MathUtils.degToRad(cp[4] ?? 0));
+      else if (view.startsWith('sidewalk:')) fset(pick.u.w / 2, 1.6, -(+view.slice(9) || 2), Math.PI, THREE.MathUtils.degToRad(-4));   // ?view=sidewalk:d: the shopfront from d m out on the sidewalk, as players see it
       else if (view === 'back') fset(Math.min(pick.u.w - 0.6, Math.max(0.6, pick.u.w * 0.75)), 1.65, pick.u.d - 1.0, 0.25 * (pick.u.w > 3 ? 1 : 0), -0.1);
       else fset(pick.u.door.t, 1.6, Math.min(1.8, pick.u.d * 0.18), Math.PI, -0.12);
       label = `${kind} #${n}  b${pick.b.id} ${pick.b.address ?? ''}  ${pick.b.year} use ${pick.b.use} style ${pick.b.style}  ${pick.u.w.toFixed(1)}x${pick.u.d.toFixed(1)} m  ${pick.b.district}  ${interiors.index.streets[pick.u.street] ?? ''}\nbuild ${ms.toFixed(0)} ms (${params.has('mainBuild') ? 'main thread' : 'worker'}, ${quality.name})  verts ${built.stats.verts} tris ${tris} cells ${built.cells.length} slots ${built.slots.length} markers ${built.markers.length} colliders ${built.colliders.length}  [${backend}]${vIssues ? `\nvalidator: floating ${vIssues.filter((i) => i.kind === 'floating').length}  scale ${vIssues.filter((i) => i.kind === 'scale').length}  camera ${vIssues.filter((i) => i.kind === 'camera').length}` : ''}`;
       debug.gallery = { label, stats: built.stats, ms, slots: built.slots.length, markers: built.markers.length, colliders: built.colliders.length, building: pick.b.id, unit: pick.u.id };
       return debug.gallery;
     };
+    while (!paperFontsReady()) await new Promise((f) => setTimeout(f, 30));
     debug.show = show;
     await show(galleryKind, +(params.get('n') ?? 0), params.has('cam') ? 'cam' : (params.get('view') as 'door' | 'back') ?? 'door');
     // ?bloom=1: the engine's bloom (PostFX: lamps over the 1.2 threshold flare, strength 0.38), so a board shows bulbs as they read in game
     let post: THREE.PostProcessing | null = null;
-    if (params.get('bloom') === '1') {
+    // &look=hdr: the engine's neutral look (render/look.ts at d6e07f26: AgX, contrast power 1.2, saturation 1.25, bloom at 0.6)
+    const hdr = params.get('look') === 'hdr'; if (hdr) renderer.toneMapping = THREE.AgXToneMapping;
+    if (params.get('bloom') === '1' || hdr) {
       post = new THREE.PostProcessing(renderer);
-      const col = pass(scene, camera).getTextureNode('output');
-      post.outputNode = col.add(bloom(min(vec4(col), vec4(3, 3, 3, 1)), 1, 0.45, 1.2).mul(+(params.get('bloomK') ?? 0.38)));
+      const col = pass(scene, camera).getTextureNode('output'), sum = col.add(bloom(min(vec4(col), vec4(3, 3, 3, 1)), 1, 0.45, 1.2).mul(+(params.get('bloomK') ?? (hdr ? 0.228 : 0.38))));
+      if (hdr) { post.outputColorTransform = false; const c = renderOutput(sum).rgb.clamp(0, 1).pow(vec3(1.2)); post.outputNode = vec4(mix(vec3(luminance(c)), c, 1.25).clamp(0, 1), 1); } else post.outputNode = sum;
     }
-    renderer.setAnimationLoop(() => { fly.update(1 / 60); if (post) post.render(); else renderer.render(scene, camera); const i = renderer.info.render; hud.textContent = `${label}\ndraws ${i.drawCalls}`; frames.push(16); });
+    renderer.setAnimationLoop(() => { fly.update(1 / 60); if (useAtlas) syncCardAtlas(); if (post) post.render(); else renderer.render(scene, camera); const i = renderer.info.render; hud.textContent = `${label}\ndraws ${i.drawCalls}${useAtlas ? `  card atlas ${cardAtlasInfo().size}² x${cardAtlasInfo().pages}` : ''}`; frames.push(16); });
     debug.ready = true;
     return;
   }
@@ -350,6 +395,8 @@ export async function runInteriorsTest() {
     mode = 'onfoot'; player.teleport(x, y, z, yaw); orbit.snap({ x, y, z }, yaw); orbit.pitch = -0.12;
     return { x, y, z, yaw };
   };
+  // the engine's title warm pass: the shared interior materials and the card pages are drawn once before any room streams in
+  { const g = new THREE.Group(); scene.add(g); const end = interiors.warmProvider(g); renderer.render(scene, camera); scene.remove(g); end(); }
   debug.ready = true;
   renderer.setAnimationLoop((t) => {
     timer.update(t); const dt = Math.min(timer.getDelta(), 0.1); frames.push(dt * 1000);

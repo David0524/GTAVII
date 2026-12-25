@@ -1,0 +1,202 @@
+[
+ {
+  "mission": "M6",
+  "step": "o1",
+  "text": "Run the club meeting, Rita's bar",
+  "room": "interior.arden_lobby",
+  "kind": "apart",
+  "what": "nowhere to stand within 3 m of rita_haines"
+ },
+ {
+  "mission": "M6",
+  "step": "o7",
+  "text": "Marcus has something to show you",
+  "room": "interior.arden_lobby",
+  "kind": "lens",
+  "what": "marcus_teague is well in the picture from 0 of 4 spots"
+ },
+ {
+  "mission": "M11",
+  "step": "o7",
+  "text": "Hide it with Marcus",
+  "room": "interior.arden_back_stairs",
+  "kind": "lens",
+  "what": "marcus_teague is well in the picture from 0 of 4 spots"
+ },
+ {
+  "mission": "M14",
+  "step": "o4",
+  "text": "Yiannis shows you the cold room",
+  "room": "interior.varelas_vault",
+  "kind": "lens",
+  "what": "yiannis_doukas is well in the picture from 4 of 12 spots"
+ },
+ {
+  "mission": "M14",
+  "step": "o4c",
+  "text": "See if Yiannis is all right",
+  "room": "interior.varelas_vault",
+  "kind": "lens",
+  "what": "yiannis_doukas is well in the picture from 11 of 24 spots"
+ },
+ {
+  "mission": "M19",
+  "step": "o5",
+  "text": "Room 1112",
+  "room": "interior.corwin_floor11 / room_1112",
+  "kind": "lens",
+  "what": "odessa_pruitt is well in the picture from 6 of 13 spots"
+ },
+ {
+  "mission": "M20",
+  "step": "o3",
+  "text": "The partners' meeting",
+  "room": "interior.lisle_office / interior.lisle_conference",
+  "kind": "inside",
+  "what": "dennis_wurtz stands in something 0.50 m high"
+ },
+ {
+  "mission": "M20",
+  "step": "o3",
+  "text": "The partners' meeting",
+  "room": "interior.lisle_office / interior.lisle_conference",
+  "kind": "inside",
+  "what": "dennis_wurtz and howard_lisle are 0.4 m apart"
+ },
+ {
+  "mission": "M23",
+  "step": "o2",
+  "text": "Marcus: Ricky talked. They know.",
+  "room": "interior.arden_back_stairs",
+  "kind": "lens",
+  "what": "marcus_teague is well in the picture from 2 of 10 spots"
+ },
+ {
+  "mission": "side_four_pianos",
+  "step": "o5",
+  "text": "Collect the first piano's pay",
+  "room": "interior.arden_back_stairs",
+  "kind": "lens",
+  "what": "janos_tibor is well in the picture from 1 of 3 spots"
+ },
+ {
+  "mission": "side_projectionist",
+  "step": "o1",
+  "text": "The projectionist's lost reels",
+  "room": "interior.velvet_moon_auditorium",
+  "kind": "inside",
+  "what": "lou_ferraro stands in something 0.66 m high"
+ },
+ {
+  "mission": "side_projectionist",
+  "step": "o1",
+  "text": "The projectionist's lost reels",
+  "room": "interior.velvet_moon_auditorium",
+  "kind": "apart",
+  "what": "nowhere to stand within 3 m of lou_ferraro"
+ },
+ {
+  "mission": "side_projectionist",
+  "step": "o6",
+  "text": "Pier Seventeen, 1949",
+  "room": "interior.velvet_moon_auditorium",
+  "kind": "inside",
+  "what": "lou_ferraro stands in something 0.66 m high"
+ },
+ {
+  "mission": "side_projectionist",
+  "step": "o6",
+  "text": "Pier Seventeen, 1949",
+  "room": "interior.velvet_moon_auditorium",
+  "kind": "inside",
+  "what": "albertine_cho stands in something 0.66 m high"
+ },
+ {
+  "mission": "side_projectionist",
+  "step": "o6",
+  "text": "Pier Seventeen, 1949",
+  "room": "interior.velvet_moon_auditorium",
+  "kind": "inside",
+  "what": "pier17_detective stands in something 0.73 m high"
+ },
+ {
+  "mission": "side_projectionist",
+  "step": "o6",
+  "text": "Pier Seventeen, 1949",
+  "room": "interior.velvet_moon_auditorium",
+  "kind": "inside",
+  "what": "harold_cho stands in something 0.81 m high"
+ },
+ {
+  "mission": "side_projectionist",
+  "step": "o6",
+  "text": "Pier Seventeen, 1949",
+  "room": "interior.velvet_moon_auditorium",
+  "kind": "apart",
+  "what": "nowhere to stand within 3 m of lou_ferraro"
+ },
+ {
+  "mission": "side_tar_beach",
+  "step": "o5",
+  "text": "Return the radio",
+  "room": "interior.arden_back_stairs",
+  "kind": "lens",
+  "what": "hotel_bar_regular is well in the picture from 1 of 3 spots"
+ },
+ {
+  "mission": "side_the_lost_husband",
+  "step": "o4",
+  "text": "Ask the projectionist about the reel",
+  "room": "interior.velvet_moon_auditorium",
+  "kind": "inside",
+  "what": "lou_ferraro stands in something 0.66 m high"
+ },
+ {
+  "mission": "side_the_lost_husband",
+  "step": "o4",
+  "text": "Ask the projectionist about the reel",
+  "room": "interior.velvet_moon_auditorium",
+  "kind": "apart",
+  "what": "nowhere to stand within 3 m of lou_ferraro"
+ },
+ {
+  "mission": "side_the_lost_husband",
+  "step": "o7",
+  "text": "Sit with Mrs. Cho",
+  "room": "interior.velvet_moon_auditorium",
+  "kind": "inside",
+  "what": "lou_ferraro stands in something 0.66 m high"
+ },
+ {
+  "mission": "side_the_lost_husband",
+  "step": "o7",
+  "text": "Sit with Mrs. Cho",
+  "room": "interior.velvet_moon_auditorium",
+  "kind": "inside",
+  "what": "albertine_cho stands in something 0.66 m high"
+ },
+ {
+  "mission": "side_the_lost_husband",
+  "step": "o7",
+  "text": "Sit with Mrs. Cho",
+  "room": "interior.velvet_moon_auditorium",
+  "kind": "inside",
+  "what": "pier17_detective stands in something 0.73 m high"
+ },
+ {
+  "mission": "side_the_lost_husband",
+  "step": "o7",
+  "text": "Sit with Mrs. Cho",
+  "room": "interior.velvet_moon_auditorium",
+  "kind": "inside",
+  "what": "harold_cho stands in something 0.81 m high"
+ },
+ {
+  "mission": "side_the_lost_husband",
+  "step": "o7",
+  "text": "Sit with Mrs. Cho",
+  "room": "interior.velvet_moon_auditorium",
+  "kind": "apart",
+  "what": "nowhere to stand within 3 m of lou_ferraro"
+ }
+]

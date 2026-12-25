@@ -1,3 +1,4 @@
+import { FIGHT, type FightLevel } from '../missions/combat';
 import { Emitter } from '../core/events';
 import type { Rng } from '../core/rng';
 import { clamp, wrapAngle, type V3 } from '../core/vec';
@@ -54,6 +55,12 @@ export interface Agent {
   wounded?: boolean; spared?: boolean;
   /** unaware agents build suspicion before they notice someone (stealth) */
   suspicion: number; knockedOut: boolean;
+  /** the story's level for his fight (missions/combat.ts FIGHT), and seconds until he may swing again */
+  level?: FightLevel; swingIn?: number;
+  /** where he was, up to 2 s ago, while running away */
+  fleeBox?: { t: number; x: number; z: number };
+  /** seconds since he gave up */
+  gaveUpFor?: number;
   /** a hold-up: gun on you, not firing, until hit, drawn on, or disarmed (missions/combat.ts takedown) */
   holdUp?: boolean;
   /** narrative's `surrender: false`: at the end of his nerve he runs, he never puts his hands up */
@@ -347,14 +354,23 @@ export class CombatAI extends Emitter<AiEvents> {
         a.stance = 'stand';
         const d = Math.hypot(tgt.pos[0] - a.pos[0], tgt.pos[2] - a.pos[2]);
         if (d > 1.3) this.moveTo(a, [tgt.pos[0], tgt.pos[2]], 5.2 * F.speed * legMul, dt, ctx);
-        else { this.face(a, tgt.pos, dt); const f = ctx.melee.fighters.get(a.id); if (f) { f.pos = a.pos; f.yaw = a.yaw; if (ctx.melee.canAct(f)) { const roll = this.rng.next(); ctx.melee.attack(a.id, roll < 0.55 ? 'light' : roll < 0.8 ? 'heavy' : roll < 0.92 ? 'kick' : 'grapple'); this.emit('meleeStart', { id: a.id }); } } }
+        else { this.face(a, tgt.pos, dt); const f = ctx.melee.fighters.get(a.id); if (f) { f.pos = a.pos; f.yaw = a.yaw; if ((a.swingIn = (a.swingIn ?? (a.level ? this.rng.next() * 0.8 : 0)) - dt) <= 0 && ctx.melee.canAct(f)) { if (a.level) { const [lo, hi] = FIGHT[a.level].pause; a.swingIn = lo + this.rng.next() * (hi - lo); let q = 0; for (const b of this.agents.values()) if (b !== a && b.squad === a.squad && b.alive && b.level) { q++; b.swingIn = Math.max(b.swingIn ?? 0, FIGHT[a.level].turn * (q > 1 ? 1 + (q - 1) * 0.5 : 1)); } } const roll = this.rng.next(); ctx.melee.attack(a.id, roll < 0.55 ? 'light' : roll < 0.8 ? 'heavy' : roll < 0.92 ? 'kick' : 'grapple'); this.emit('meleeStart', { id: a.id }); } } }
         break;
       }
       case 'flee': {
-        if (tgt) { const dx = a.pos[0] - tgt.pos[0], dz = a.pos[2] - tgt.pos[2], L = Math.hypot(dx, dz) || 1; this.moveTo(a, [a.pos[0] + (dx / L) * 10, a.pos[2] + (dz / L) * 10], 5.5 * legMul, dt, ctx); }
+        // in a dead end: two seconds without getting anywhere, with whoever he runs from close by, and he gives up (the stick-up man jogged in the corner by the mailboxes)
+        const box = (a.fleeBox ??= { t: 0, x: a.pos[0], z: a.pos[2] }); if ((box.t += dt) >= 2) { const near = ctx.targets.some((t) => t.team === 'player' && Math.hypot(t.pos[0] - a.pos[0], t.pos[2] - a.pos[2]) < 20); if (near && Math.hypot(a.pos[0] - box.x, a.pos[2] - box.z) < 1.2) { this.setState(a, 'surrender'); a.gaveUpFor = 2; a.gun = null; a.firing = false; a.vel = [0, 0]; this.emit('surrendered', { id: a.id }); break; } a.fleeBox = { t: 0, x: a.pos[0], z: a.pos[2] }; }
+        const from = tgt ?? ctx.targets.find((t) => t.team === 'player'); a.vel = [0, 0]; // (nobody after him any more: he does not run on the spot)
+        if (from) { const dx = a.pos[0] - from.pos[0], dz = a.pos[2] - from.pos[2], L = Math.hypot(dx, dz) || 1; if (tgt || L < 30) this.moveTo(a, [a.pos[0] + (dx / L) * 10, a.pos[2] + (dz / L) * 10], 5.5 * legMul, dt, ctx); }
         break;
       }
-      case 'surrender': a.stance = 'stand'; break;
+      case 'surrender': {
+        // hands up, a step or two back from whoever beat him, then down on the floor till it is over (he stood a foot from Teddy to the end of M1)
+        a.gaveUpFor = (a.gaveUpFor ?? 0) + dt; a.stance = a.gaveUpFor > 3.5 ? 'crouch' : 'stand'; a.vel = [0, 0];
+        const by = ctx.targets.find((t) => t.team === 'player'); if (!by || a.gaveUpFor > 3.5) break;
+        const dx = a.pos[0] - by.pos[0], dz = a.pos[2] - by.pos[2], L = Math.hypot(dx, dz); if (L < 1.7) this.moveTo(a, L > 0.05 ? [a.pos[0] + (dx / L) * 2, a.pos[2] + (dz / L) * 2] : [a.pos[0] + 2, a.pos[2]], 0.9, dt, ctx); this.face(a, by.pos, dt);
+        break;
+      }
       case 'down': {
         // wounded: crawl away from whoever shot them, slowly, pleading now and then (knocked-out ones lie still)
         if (!a.wounded || a.spared) break;

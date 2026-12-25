@@ -13,7 +13,7 @@
 import * as THREE from 'three/webgpu';
 import { JOINT_INDEX as JI } from '../rig';
 import { SKIRT_BONES, SKIRT_SAMPLES, skirtCoord, type FitResult } from '../build/garmentFit';
-import { lapWeight, thighShare, clearLeg, restNeeds, OLD_SKIRT, OLD_HEM, SKIRT_GAP, SKIRT_FLARE } from '../build/skirtRig';
+import { lapWeight, thighShare, clearLeg, restNeeds, hungNeeds, OLD_SKIRT, OLD_HEM, SKIRT_GAP, SKIRT_FLARE } from '../build/skirtRig';
 
 export { SKIRT_BONES };
 const ENV = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env;
@@ -63,7 +63,7 @@ export class SkirtBones {
   maxOut = Number(ENV?.SKIRT_MAXOUT ?? 0.55);
 
   /** skin: garmentFit's skirt data; lift: the shoe-sole lift the meshes are built with */
-  constructor(body: THREE.Bone[], base: THREE.Skeleton, pivotOffset: [number, number, number], private skin: NonNullable<FitResult['skin']>, lift: number, /** a skirt in the body's own mesh (build/skirtRig.ts): the joint slots its bones take */ slots?: number[], /** skirtRig: the depth of a long skirt's second joint */ low?: number) {
+  constructor(body: THREE.Bone[], base: THREE.Skeleton, pivotOffset: [number, number, number], private skin: NonNullable<FitResult['skin']>, lift: number, /** a skirt in the body's own mesh (build/skirtRig.ts): the joint slots its bones take */ slots?: number[], /** skirtRig: the depth of a long skirt's second joint */ low?: number, /** a draped kit (garmentFit.ts hung): cleared and seated as skirtRig's skirts are, on bones of its own */ hung = false) {
     const pelvis = body[JI.pelvis], S = SKIRT_SAMPLES, H = skin.heights, py = skin.pivot[1];
     for (let k = 0; k < skin.bones; k++) {
       const b = new THREE.Bone(); b.name = `skirt_${k}`;
@@ -90,6 +90,15 @@ export class SkirtBones {
        this.capOut = Math.min(this.maxOut, Math.atan2(SKIRT_FLARE, Math.max(0.2, skin.pivot[1] - Math.min(...skin.heights))));
       this.lap.sideL = Math.sign(this.joint(body, 'thigh_l', new THREE.Vector3()).x) || 1;
     } else this.skeleton = new THREE.Skeleton([...body, ...this.bones], [...base.boneInverses, ...inv]);
+    if (hung || skin.hang) {
+      // (it was hung on a standing body, bound to the rest pose's parted legs: what those would ask is no measure of its room)
+      // so both are taken from how the thighs stood when it was hung (skin.hang): the points' needs, and the lap's thighs
+      const turn = (s: 'l' | 'r') => { const hip = new THREE.Vector3().setFromMatrixPosition(new THREE.Matrix4().copy(base.boneInverses[JI[`thigh_${s}`]]).invert()); return new THREE.Matrix4().makeTranslation(hip.x, hip.y, hip.z).multiply(new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().fromArray(skin.hang?.[s] ?? [0, 0, 0, 1]))).multiply(new THREE.Matrix4().makeTranslation(-hip.x, -hip.y, -hip.z)); };
+      const tl = turn('l'), tr = turn('r'), J = new Float32Array(base.boneInverses.length * 3), p = new THREE.Vector3(); for (const s of ['thigh_l', 'thigh_r']) p.setFromMatrixPosition(new THREE.Matrix4().copy(base.boneInverses[JI[s]]).invert()).toArray(J, JI[s] * 3);
+      const need = hungNeeds(skin, J, lift);
+      this.lap = { l: new THREE.Matrix4().multiplyMatrices(base.boneInverses[JI.thigh_l], tl.clone().invert()), r: new THREE.Matrix4().multiplyMatrices(base.boneInverses[JI.thigh_r], tr.clone().invert()), rest: this.bones[0].matrixWorld.clone(), sideL: 1, need };
+      this.maxOut = 0.75; this.maxStep = 0.35; this.lap.sideL = Math.sign(this.joint(body, 'thigh_l', new THREE.Vector3()).x) || 1;
+    }
     this.kneeRest = (['l', 'r'] as const).map((s) => this.joint(body, `calf_${s}`, new THREE.Vector3())) as [THREE.Vector3, THREE.Vector3];
     this.len = Math.max(0.2, -(this.kneeRest[0].y + this.kneeRest[1].y) / 2);
     // each skirt bone is one rigid segment hip to hem: an angle that clears a striding knee swung a floor-length hem out
@@ -97,7 +106,7 @@ export class SkirtBones {
     // travel at most HEM_FLARE out for collision and HEM_SWING for inertia; knee-length skirts keep about their old limits
     let hmin = Infinity; for (const h of skin.heights) hmin = Math.min(hmin, h);
     this.hem = Math.max(this.len, skin.pivot[1] - hmin);
-    if (!slots) this.capOut = OLD_SKIRT_CAP ? this.maxOut : Math.min(this.maxOut, Math.atan2(HEM_FLARE, this.hem));
+    if (hung && !slots) this.capOut = Math.min(this.maxOut, Math.atan2(SKIRT_FLARE, Math.max(0.2, skin.pivot[1] - hmin))); else if (!slots) this.capOut = OLD_SKIRT_CAP ? this.maxOut : Math.min(this.maxOut, Math.atan2(HEM_FLARE, this.hem));
     this.capSwing = OLD_SKIRT_CAP ? 0.35 : Math.min(0.35, Math.atan2(HEM_SWING, this.hem));
     this.pts = Float32Array.from(skin.pts); for (let i = 1; i < this.pts.length; i += 3) this.pts[i] += lift;
     this.ptsJ = skin.ptsJ; this.joints = [...new Set(skin.ptsJ)]; this.jm = body.map(() => new THREE.Matrix4());

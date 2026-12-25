@@ -1,0 +1,78 @@
+# What is in claude/integration-74, and what is not
+
+Updated with every push. "Newest" is the newest commit on the owner's branch when this list was written (12-24, 18:08 UTC), not a promise that it passed.
+"Tested by the owner" is what the owner reported; nothing counts as tested here until it is in the build.
+
+## Areas (building fronts), in the order they go in
+
+| # | area | branch | newest | in the build | tested by the owner | what blocks it |
+|---|---|---|---|---|---|---|
+| 0 | Madison Square, W 23rd | exteriors-madison-sq | a83d04358 | yes, KIT 1.3 (454bda82e) | | newer work waits for KIT 1.4; clash in tests/heroInstall.test.ts |
+| 1 | Tenderloin, W 27th to W 33rd, Fifth to Seventh | exteriors-tenderloin-74 | 02e4d2bf3 | yes | 920 + 11 pass | newer ground floors on the branch wait for the kit owner |
+| 2 | Herald Square, W 34th, Penn | exteriors-herald-74 | 54c91de22 | no; merged locally with crown, lobby and rooms | 843 of 849 + 371 pass; the 4 since fixed | one test red on the merged tree: a gap in a facade. Open with engine: collision shapes, Post Office step colliders |
+| 3 | Garment District, W 35th to W 40th | exteriors-garment-74 | ced963e63 | no | 3682 pass, 0 fail | its turn after Herald; the four houses at W 40th are in it; engine said yes to both patches |
+| 4 | Fifth and Madison from W 27th, Empire State | exteriors-fifth-74 | 271dc10c7 | no | 812 + 371 pass, 0 fail | after KIT 1.4; engine said yes to landmark_far.patch and stand_out.patch; shopsOff 4369 unless the rooms commit did it |
+| 5 | 42nd St, Bryant Park, Fifth above 35th | exteriors-42nd-74 | e1bd12ffa | no | not given yet | after Fifth; engine: yes except FacadeMaterial.ts and meshBuilder.ts, which need Low within +2% |
+
+Houses 64, 1344, 2631, 2653 (Eighth Ave, south of the middle of W 40th): built by Garment since ced963e63; 42nd has taken them out. Six on Seventh Ave (577, 1744, 2070, 2525, 3853, 5163): Herald's; Tenderloin's versions go off with Herald's step.
+
+## Rooms and sound of those areas
+
+| part | branch | newest | in the build | what blocks it |
+|---|---|---|---|---|
+| rooms, all areas, both interiors chats | interiors-herald | df272c33e | no; merged locally with Herald | goes in with Herald |
+| sound, Tenderloin | audio-tenderloin-74 | b70241ca4 | no | refresh by its owner on this build |
+
+## Baked light by block (public/data/gi/blocks.json)
+
+| block | commit | in the build |
+|---|---|---|
+| madison | 759d4f8f2 | yes, new format |
+| corwin | 63c6c54c4 | yes |
+| w23 | dfa18dbc8 | no; next to Herald |
+| times42, timesnorth | f76fdc494, 2b0873727 | no; need 42nd's buildings |
+
+## The stack (in the build since 12-24, 18:14 UTC; 029681ec6: passed WebGPU High and Low, but A BASE ONLY WITH THE FIX for returning fronts, which comes with the next push)
+
+W 33rd and its lanes (streets f76f126ba), baked light 4ef575e6 + 759d4f8f2, room light 682f65fac, engine 9.4.2 (60d39b9a3), clear air, UI's opening layout (d993dd5f6, that file only).
+
+## Since the stack: the Tenderloin step (12-24, 22:45 UTC; for pictures only until timing and WebGPU are in)
+
+Tenderloin f22b843f1 + 02e4d2bf3 with the Corwin's baked light, hair cb6fda181, faces e179ee8be, streets 76bd4a608. Fixes: fronts and curbs missing for up to
+600 frames after leaving a street and returning (in every build since KIT 1.2: now back within about 60 frames), start-up error in traffic, fire-escape shadows past 110 m.
+
+## Low against 9.4, step by step (timing chat, software renderer, walk route; goal: within 5%)
+
+| step | commit | frame against 9.4 | main thread against 9.4 | against the step before |
+|---|---|---|---|---|
+| the stack | 029681ec6 | +32.2% (24.9 to 37.8) | +51.4% (33.1 to 70.6) | frame +0.6%, main thread -8.6%, draws -8% |
+
+Optimizations go in as soon as they come, ahead of new content. High is not measured yet.
+Start on High, WebGL2 (loading chat): 132.7 MB before first control (goal 25), 760 MB of textures (limit 700). No build with new areas goes to players before
+loading's patch is in.
+
+## Waiting, not tied to an area
+
+| part | newest or named | what blocks it |
+|---|---|---|
+| UI: rest of the opening set, help cards, newspaper, credits | d993dd5f6 | after the stack; clashes in src/main.ts |
+| streets: finished newsstand, Pershing Square and Vanderbilt | 64b4a349e | with sim's next push (its lanes). Not c3296c583 (headlines give the story away), not 4d4ace130 to d625d5fc3 (withdrawn cover) |
+| sim (traffic and people), with its lanes and bus stops | b2e3cbbe0 | after Herald, before characters; main thread to be timed on its own against 9.4 |
+| characters, then new walks (one step after sim) | characters-74, movement-74 e2de8f818 or later | one green sha with the neck fix 46b16141c; heavy walk switched off |
+| crowd release | not named | after the walks; the owner names a sha |
+| full weather branch: clear air, summer of 1974, storms, dusk | 8dea903c6 | its own step; Low timing first; four clashes and one line in main.ts for the missions' host |
+| near streets ready before the opening | loading 93721177d | engine said yes: with 9.4.3 |
+| engine 9.4.3 (near cars no longer vanish, 15X's first savings, area power) | 421f10356 | next step |
+| engine 9.4.4 (light step) | 96d9fc5e6 | after 9.4.3 |
+| neck fix alone | 8e61998eb | next step; Mi-sook's neck tone test is red in the build |
+| look critic's light patch | not named | the owner names a sha |
+
+## For everyone who tests on WebGPU without a graphics card
+
+Found by the vehicles chat: the headless browser can lose its WebGPU device ("SharedImageStub: Unable to create shared image"). The game then reloads on
+WebGL2 without saying so, and the "WebGPU" picture is not one.
+
+- Every WebGPU test must read the running backend (`__T74.backend`) at the moment it takes the picture, and fail if it says `webgl2`.
+  `tools/integration/six.ts` and `play.ts` do this.
+- Flags that worked for the vehicles chat: `--enable-unsafe-webgpu --enable-features=Vulkan --use-webgpu-adapter=swiftshader --use-vulkan=swiftshader
+  --use-angle=vulkan --disable-vulkan-surface --ignore-gpu-blocklist`

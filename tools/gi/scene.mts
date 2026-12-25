@@ -1,0 +1,199 @@
+/**
+ * The bake's scene: one triangle soup of the Madison Square block and the buildings round it, made by the game's own
+ * builders (chunk mesher with facade cuts, exteriors heroes with interiors' bays, prop kits), so the bake can't drift from
+ * what is drawn. Per triangle: a linear albedo and flags.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { readChunk } from '../../src/shared/chunkFormat';
+import { buildChunk, type MeshArrays } from '../../src/world/meshBuilder';
+import { loadTerrain, heightAt, CURB_HEIGHT } from '../../src/shared/terrain';
+import { loadOpenings, edgeOpenings, unitDoorNear, unitFloorsIn } from '../../src/world/openings';
+import { applyHeroCuts, type HeroCut, type Rect } from '../../src/world/heroCut';
+import { HERO_BUILDINGS, HERO_GROUPS } from '../../src/world/exteriors/buildings';
+import { buildHeroBuilding, type BayEntry } from '../../src/world/exteriors/facade';
+import { heroBaseY } from '../../src/world/heroBase';
+import { sliceBays } from '../../src/interiors/slice';
+import { EXT_MATS } from '../../src/world/exteriors/materials';
+import { PROP_BUILDERS, SLICE_SUBWAYS, setSubwayCut, stairClearance } from '../../src/world/exteriors/props';
+import { speciesByKind } from '../../src/vegetation/gen/species';
+import { Lawns } from '../../src/vegetation/Lawn';
+import { streetPlan } from '../../src/vegetation/streetPlan';
+import { hedgePlan } from '../../src/vegetation/Shrubs';
+import { Kit, frame, type Arrays, type MatKey } from '../../src/world/exteriors/kit';
+
+export const ROOT = path.resolve(import.meta.dirname, '../..');
+const DATA = path.join(ROOT, 'public/data');
+/** triangle flags */
+export const LEAF = 1, TWO_SIDED = 2;
+export interface Soup { position: Float32Array; index: Uint32Array; albedo: Float32Array; flags: Uint8Array }
+
+class Acc {
+  p: Float32Array[] = []; i: Uint32Array[] = []; a: number[] = []; f: number[] = []; nv = 0;
+  add(pos: Float32Array, idx: Uint32Array, ox: number, oy: number, oz: number, albedo: (v: number) => [number, number, number], flag = 0) {
+    const q = new Float32Array(pos.length); for (let k = 0; k < pos.length; k += 3) { q[k] = pos[k] + ox; q[k + 1] = pos[k + 1] + oy; q[k + 2] = pos[k + 2] + oz; }
+    const j = new Uint32Array(idx.length); for (let k = 0; k < idx.length; k++) j[k] = idx[k] + this.nv;
+    for (let k = 0; k < idx.length; k += 3) { this.a.push(...albedo(idx[k])); this.f.push(flag); }
+    this.p.push(q); this.i.push(j); this.nv += pos.length / 3;
+  }
+  finish(): Soup {
+    const position = new Float32Array(this.nv * 3), ni = this.i.reduce((s, x) => s + x.length, 0), index = new Uint32Array(ni);
+    let o = 0; for (const x of this.p) { position.set(x, o); o += x.length; } o = 0; for (const x of this.i) { index.set(x, o); o += x.length; }
+    return { position, index, albedo: new Float32Array(this.a), flags: new Uint8Array(this.f) };
+  }
+}
+
+/** GroundMaterial's mid tones by facade.x kind */
+export const GROUND: Record<number, [number, number, number]> = { 0: [0.1065, 0.105, 0.1025], 1: [0.31, 0.297, 0.276], 2: [0.09, 0.085, 0.05], 3: [0.035, 0.03, 0.027], 4: [0.31, 0.297, 0.276], 10: [0.16, 0.15, 0.14], 20: [0.3, 0.285, 0.26], 21: [0.3, 0.22, 0.07] };
+/** FacadeMaterial by style: window coverage winFrac × (head − sill) × 0.85, glass and shades average ~0.12 */
+const COVER: Record<number, number> = { 1: 0.23, 2: 0.44, 3: 0.44, 6: 0.38, 9: 0.19, 10: 0.27 };
+function facadeAlbedo(m: MeshArrays, v: number): [number, number, number] {
+  if (m.normal[v * 3 + 1] > 0.6) return [0.112, 0.103, 0.099]; // tar
+  const c = COVER[Math.round(m.facade![v * 4])] ?? 0.23, dirt = (4 - m.facade![v * 4 + 1]) / 4, k = 0.9 * (1 - 0.35 * dirt) * (1 - c);
+  return [m.color[v * 3] * k + 0.12 * c, m.color[v * 3 + 1] * k + 0.12 * c, m.color[v * 3 + 2] * k + 0.12 * c];
+}
+/** films, glows and lettering that block no light */
+const SKIP = new Set<MatKey>(['streak', 'lettering', 'roadgrime', 'roadpatch', 'manhole', 'walkgrime', 'papers', 'wire', 'spikes', 'ghostad', 'upperletters', 'neon', 'hoopcard', 'winsigns', 'spill', 'pavespill', 'halo', 'subwaygraf', 'shadow', 'signs', 'fascia', 'propsigns', 'rail']);
+const SETS = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, 'albedo.json'), 'utf8')) as Record<string, [number, number, number]>;
+function addKit(acc: Acc, arrays: Partial<Record<MatKey, Arrays>>) {
+  for (const [key, a] of Object.entries(arrays) as [MatKey, Arrays][]) {
+    if (SKIP.has(key)) continue;
+    const d = EXT_MATS[key], glass = key === 'glass' || key === 'shopglass' || key === 'clearglass';
+    const base = glass ? [0.07, 0.07, 0.07] : d.set ? SETS[d.set].map((v, c) => v * (d.tint?.[c] ?? 1)) : d.color ?? [0.3, 0.3, 0.3];
+    acc.add(a.position, a.index, 0, 0, 0, (v) => (glass ? base : base.map((b, c) => Math.min(0.9, b * a.color[v * 3 + c]))) as [number, number, number], d.doubleSide ? TWO_SIDED : 0);
+  }
+}
+
+/** ExteriorHeroes.heroCuts (that module needs three and a DOM) */
+function heroCuts(): HeroCut[] {
+  return Object.entries(HERO_GROUPS).map(([id, parts]) => {
+    const fs = parts.filter((p) => !HERO_BUILDINGS[p].base).flatMap((p) => HERO_BUILDINGS[p].faces); // a row is several houses side by side
+    const spec = HERO_BUILDINGS[parts[0]], bb = parts.map((p) => HERO_BUILDINGS[p].bbox).reduce((u, b) => [Math.min(u[0], b[0]), Math.max(u[1], b[1]), Math.min(u[2], b[2]), Math.max(u[3], b[3])]);
+    const faces = (g: number): Rect[] => fs.filter((f) => f.kind === 'street').map((f) => [Math.min(f.a[0], f.b[0]) - g, Math.max(f.a[0], f.b[0]) + g, Math.min(f.a[1], f.b[1]) - g, Math.max(f.a[1], f.b[1]) + g]);
+    const by = spec.collapse === 'faces';
+    return { id, rects: by ? faces(0.35) : [bb as Rect], detailRects: by ? faces(1.6) : [[bb[0] - 1.6, bb[1] + 1.6, bb[2] - 1.6, bb[3] + 1.6]] };
+  });
+}
+
+/** vegetation's TreeField.thinPark: which parks.json trees are drawn */
+const hash1 = (a: number, b: number) => { let h = Math.imul(Math.round(a * 10) ^ Math.imul(Math.round(b * 10), 0x27d4eb2d), 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
+function drawnTrees(d: { trees: number[][]; benches: number[][]; lamps: number[][] }) {
+  const pts = [...d.benches, ...d.lamps];
+  // sidewalk pits: vegetation's streetPlan says which tree stands and how big; dead ones have no leaves to stop light
+  const street = streetPlan(d.trees).filter((p) => p.state !== 'gone' && p.state !== 'empty' && p.state !== 'dead').map((p) => [p.x, p.z, p.h, p.r, p.kind]);
+  return [...street, ...d.trees.filter(([x, z, h]) => {
+    if (h < 13) return false;
+    const near = Math.min(40, ...pts.map((q) => Math.hypot(q[0] - x, q[1] - z)));
+    const mad = x > -20 && x < 140 && z > -280 && z < -30, sw = mad ? (z > -150 ? 0.25 : 0) + (x < 60 ? 0.25 : 0) : 0;
+    return hash1(x * 19, z * 23) < Math.min(1, (near < 10 ? 1 : near < 16 ? 0.9 : 0.6) + sw);
+  })];
+}
+
+/** anything that glows after dusk as a flat rectangle, on the scale of a lit shop window (1): centre, half width and half height as vectors, the way it shines, linear rgb */
+export interface GlowRect { x: number; y: number; z: number; u: [number, number, number]; v: [number, number, number]; n: [number, number, number]; rgb: [number, number, number] }
+/** glass from 0.6 to 2.8 m above the pavement */
+const glow = (w: ShopWindow): GlowRect => ({ x: w.x, y: w.y + 1.7, z: w.z, u: [-w.nz * w.hw, 0, w.nx * w.hw], v: [0, 1.1, 0], n: [w.nx, 0, w.nz], rgb: w.rgb });
+/** what else glows, by area: tools/gi/glows/<area>.json, a list of GlowRect in world metres, written by the area's exteriors session (lobbies, marquees, neon) */
+export function areaGlows(dir = path.join(import.meta.dirname, 'glows')): GlowRect[] {
+  if (!fs.existsSync(dir)) return []; const out: GlowRect[] = [];
+  for (const f of fs.readdirSync(dir).filter((n) => n.endsWith('.json')).sort()) for (const [i, g] of (JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')) as GlowRect[]).entries()) {
+    const ok = [g.x, g.y, g.z].every(Number.isFinite) && [g.u, g.v, g.n, g.rgb].every((v) => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite)) && Math.abs(Math.hypot(...g.n) - 1) < 0.01 && Math.abs(g.u[0] * g.n[0] + g.u[1] * g.n[1] + g.u[2] * g.n[2]) < 0.05 * Math.hypot(...g.u) && Math.abs(g.v[0] * g.n[0] + g.v[1] * g.n[1] + g.v[2] * g.n[2]) < 0.05 * Math.hypot(...g.v) && g.rgb.every((c) => c >= 0);
+    if (!ok) throw new Error(`tools/gi/glows/${f}, entry ${i}: x, y, z numbers; u, v (half sizes) across n; n of length 1; rgb >= 0`); out.push(g);
+  }
+  return out;
+}
+/** a lit shop window: middle of the glass at the pavement, half width, outward normal, light colour x strength (exteriors' pavespill quads:
+ *  there is one only for a bay that is lit; uv = metres from the bay's middle and out from the glass, r strength, g half width - 0.1, b cool share) */
+export interface ShopWindow { x: number; y: number; z: number; hw: number; nx: number; nz: number; rgb: [number, number, number] }
+const WARM = [1, 0.68, 0.38], COOL = [0.85, 0.92, 1];
+function shopWindows(a: Arrays | undefined, out: Map<string, ShopWindow>) {
+  if (!a) return; const P = a.position, U = a.uv, C = a.color;
+  for (let t = 0; t < a.index.length; t += 3) {
+    const [i, j, k] = [a.index[t], a.index[t + 1], a.index[t + 2]], u1 = U[j * 2] - U[i * 2], v1 = U[j * 2 + 1] - U[i * 2 + 1], u2 = U[k * 2] - U[i * 2], v2 = U[k * 2 + 1] - U[i * 2 + 1], det = u1 * v2 - u2 * v1; if (Math.abs(det) < 1e-6) continue;
+    const g = (e: number): [number, number] => { const d1 = P[j * 3 + e] - P[i * 3 + e], d2 = P[k * 3 + e] - P[i * 3 + e]; return [(d1 * v2 - d2 * v1) / det, (d2 * u1 - d1 * u2) / det]; }; // metres per u, per v
+    const [xu, xv] = g(0), [zu, zv] = g(2), x = P[i * 3] - xu * U[i * 2] - xv * U[i * 2 + 1], z = P[i * 3 + 2] - zu * U[i * 2] - zv * U[i * 2 + 1], l = Math.hypot(xv, zv) || 1, b = C[i * 3 + 2];
+    const key = `${x.toFixed(1)},${z.toFixed(1)}`; if (!out.has(key)) out.set(key, { x, y: P[i * 3 + 1], z, hw: C[i * 3 + 1] + 0.1, nx: xv / l, nz: zv / l, rgb: WARM.map((w, e) => (w + (COOL[e] - w) * b) * C[i * 3]) as [number, number, number] });
+  }
+}
+
+/** region: the baked footprint [x0, x1, z0, z1]; context: metres of city round it that can block or bounce light */
+export async function buildScene(region: [number, number, number, number], context: number, seed: number): Promise<{ soup: Soup; log: string[]; glows: GlowRect[] }> {
+  const log: string[] = [], shops = new Map<string, ShopWindow>(), net = globalThis.fetch;
+  globalThis.fetch = (async (u: string | URL) => { const p = String(u); if (!p.startsWith('/')) return net(u); return new Response(fs.readFileSync(p)); }) as typeof fetch;
+  await loadTerrain(path.join(DATA, 'terrain.bin')); await loadOpenings(path.join(DATA, 'interiors/index.json'));
+  globalThis.fetch = net;
+  const world = JSON.parse(fs.readFileSync(path.join(DATA, 'world.json'), 'utf8')) as { chunkSize: number; chunks: { key: string; i: number; j: number }[] };
+  const acc = new Acc(), S = world.chunkSize, cuts = heroCuts(), [x0, x1, z0, z1] = region;
+  let chunks = 0;
+  for (const c of world.chunks) {
+    const ox = (c.i + 0.5) * S, oz = (c.j + 0.5) * S;
+    const d = Math.hypot(Math.max(x0 - (ox + S / 2), ox - S / 2 - x1, 0), Math.max(z0 - (oz + S / 2), oz - S / 2 - z1, 0));
+    if (d > context) continue;
+    chunks++;
+    const b = fs.readFileSync(path.join(DATA, 'chunks', `${c.key}.bin`));
+    const m = buildChunk(readChunk(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer), S, (x, z) => heightAt(ox + x, oz + z), ox, { oz, openings: edgeOpenings, doorNear: unitDoorNear, floors: unitFloorsIn });
+    applyHeroCuts(m, cuts, ox, oz);
+    const vc = (q: MeshArrays) => (v: number): [number, number, number] => [q.color[v * 3], q.color[v * 3 + 1], q.color[v * 3 + 2]];
+    acc.add(m.buildings.position, m.buildings.index, ox, 0, oz, (v) => facadeAlbedo(m.buildings, v));
+    acc.add(m.ground.position, m.ground.index, ox, 0, oz, (v) => GROUND[Math.round(m.ground.facade![v * 4])] ?? GROUND[1]);
+    if (d > 20) continue; // props only matter close by
+    acc.add(m.props.position, m.props.index, ox, 0, oz, vc(m.props));
+    for (const q of m.detail) acc.add(q.position, q.index, ox, 0, oz, vc(q));
+    acc.add(m.plugs.position, m.plugs.index, ox, 0, oz, () => [0.06, 0.055, 0.05]);
+  }
+  log.push(`${chunks} chunks, ${acc.f.length} triangles`);
+  let n0 = acc.f.length;
+  for (const parts of Object.values(HERO_GROUPS)) {
+    const oy = heroBaseY(HERO_BUILDINGS[parts[0]]);
+    for (const pid of parts) { const kit = buildHeroBuilding(HERO_BUILDINGS[pid], HERO_BUILDINGS[pid].base ? oy : heroBaseY(HERO_BUILDINGS[pid]), { night: true, seed: 7, lod: 1, clearGlass: true, bays: (f) => { try { return (sliceBays(pid, f) as BayEntry[] | undefined) ?? null; } catch { return null; } } }).kit.finish(); addKit(acc, kit); shopWindows(kit.pavespill, shops); }
+  }
+  log.push(`heroes: ${acc.f.length - n0} triangles, ${shops.size} lit shop windows`); n0 = acc.f.length;
+  // street furniture big enough to shade its surroundings on the grid's scale
+  setSubwayCut(true);
+  const furn = JSON.parse(fs.readFileSync(path.join(DATA, 'furniture.json'), 'utf8')) as { items: [string, number, number, number][] };
+  const items = [...furn.items.filter(([t]) => t === 'newsstand' || t === 'payphone' || t === 'mailbox'), ...SLICE_SUBWAYS.map(([x, z, y]) => ['subway', x, z, y] as [string, number, number, number])];
+  let props = 0;
+  for (const [t, x, z, yaw] of items) {
+    if (x < x0 || x > x1 || z < z0 || z > z1) continue;
+    const k = new Kit(), c = Math.cos(yaw), s = Math.sin(yaw); k.f = frame(x, heightAt(x, z) + CURB_HEIGHT, z, c, -s, s, c);
+    PROP_BUILDERS[t](k, 1, 0); addKit(acc, k.finish()); props++;
+  }
+  log.push(`${props} street props: ${acc.f.length - n0} triangles`); n0 = acc.f.length;
+  // trees: leaf cards scattered through the crown, so rays find the same dappled gaps
+  const parks = JSON.parse(fs.readFileSync(path.join(DATA, 'parks.json'), 'utf8')) as { trees: number[][]; benches: number[][]; lamps: number[][] };
+  const trees = drawnTrees(parks).filter(([x, z]) => x > x0 - 40 && x < x1 + 40 && z > z0 - 40 && z < z1 + 40);
+  let r = seed >>> 0; const rnd = () => { r = (r + 0x6d2b79f5) >>> 0; let t = Math.imul(r ^ (r >>> 15), 1 | r); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  // share of light from above each crown stops, from the drawn leaf meshes (vegetation, 2026-12-23, ±5 points)
+  const STOPS = [0.57, 0.38, 0.42, 0.89];
+  for (const [x, z, h, r0, kind] of trees) {
+    // the size it is drawn at (TreeField.finish): parks.json's height and radius, aged and fitted to the species
+    const sp = speciesByKind(kind), park = h >= 13, a = hash1(x * 29, z * 31), age = !park ? 1 : a > 0.9 ? 1.28 + (a - 0.9) * 1.5 : a < 0.25 ? 0.62 + a * 0.4 : 0.9 + (a - 0.25) * 0.25, sc = (h / sp.H) * age;
+    const sw = sc * Math.min(1.18, Math.max(0.82, 1 + (r0 / (sp.crownWidth * sp.H * sc) - 1) * 0.5)) * (park && a > 0.9 ? 1.15 : 1) * (park && a >= 0.25 ? 1.12 : 1);
+    const cr = sp.crownWidth * sp.H * sw, H = h * age, y0 = heightAt(x, z) + CURB_HEIGHT, cy = y0 + H * 0.64, ry = H * 0.36;
+    // 1 m² cards at random tilts cover half their area from above: count for the wanted optical depth over the crown's disc (STOPS is over the inner 80% of the radius,
+    // where an evenly filled crown is 1.225 × as deep as its average)
+    const n = Math.round((Math.PI * cr * cr * 2 * -Math.log(1 - (STOPS[kind] ?? 0.57))) / 1.225), pos = new Float32Array(n * 12), idx = new Uint32Array(n * 6);
+    for (let k = 0; k < n; k++) {
+      let px = 0, py = 0, pz = 0; do { px = rnd() * 2 - 1; py = rnd() * 2 - 1; pz = rnd() * 2 - 1; } while (px * px + py * py + pz * pz > 1);
+      const a = rnd() * 6.2832, t = Math.acos(1 - rnd()), nx = Math.sin(t) * Math.cos(a), ny = Math.cos(t), nz = Math.sin(t) * Math.sin(a);
+      let ux = -nz, uz = nx; const l = Math.hypot(ux, uz) || 1; ux = (l > 1e-3 ? ux / l : 1) * 0.5; uz = (uz / l) * 0.5; const vx = ny * uz, vy = nz * ux - nx * uz, vz = -ny * ux; // 1 m² card
+      const c = [x + px * cr, cy + py * ry, z + pz * cr];
+      [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([p, q], m) => { pos[k * 12 + m * 3] = c[0] + ux * p + vx * q; pos[k * 12 + m * 3 + 1] = c[1] + vy * q; pos[k * 12 + m * 3 + 2] = c[2] + uz * p + vz * q; });
+      idx.set([0, 1, 2, 0, 2, 3].map((e) => e + k * 4), k * 6);
+    }
+    acc.add(pos, idx, 0, 0, 0, () => [0.09, 0.14, 0.05], LEAF | TWO_SIDED);
+  }
+  log.push(`${trees.length} trees: ${acc.f.length - n0} triangles`); n0 = acc.f.length;
+  // the hedges' tall corner bushes (the rest stay under a probe's height): their leafy core as a box, 5 sides
+  const lb = fs.readFileSync(path.join(ROOT, 'public/vegetation/lawns.bin')), lawns = (Lawns as unknown as { parse(b: ArrayBuffer): { minX: number; minZ: number; w: number; h: number; mask: Uint8Array }[] }).parse(lb.buffer.slice(lb.byteOffset, lb.byteOffset + lb.length) as ArrayBuffer);
+  const lawnAt = (x: number, z: number) => lawns.some((l) => { const i = Math.floor(x - l.minX), j = Math.floor(z - l.minZ); return i >= 0 && j >= 0 && i < l.w && j < l.h && l.mask[j * l.w + i] > 127; });
+  let bushes = 0;
+  for (const h of hedgePlan((parks as unknown as { rails: number[][] }).rails, lawnAt, trees.filter((t) => t[2] >= 13).map(([x, z]) => [x, z]))) {
+    if (h.v !== 3 || stairClearance(h.x, h.z) < 2) continue; bushes++; // (one stood at the top of the 23rd St subway stairs)
+    const c = Math.cos(h.yaw), s = Math.sin(h.yaw), hx = h.sx * 0.42, hz = h.sz * 0.42, H = h.sy * 0.9, V = [[-1, -1], [1, -1], [1, 1], [-1, 1]].flatMap(([a, b]) => [0, H].map((y) => [h.x + a * hx * c + b * hz * s, h.y + y, h.z - a * hx * s + b * hz * c])), Q = [[0, 1, 3, 2], [2, 3, 5, 4], [4, 5, 7, 6], [6, 7, 1, 0], [1, 7, 5, 3]];
+    acc.add(new Float32Array(V.flat()), new Uint32Array(Q.flatMap(([a, b, d, e]) => [a, b, d, a, d, e])), 0, 0, 0, () => [0.06, 0.09, 0.035], TWO_SIDED);
+  }
+  log.push(`${bushes} tall bushes`);
+  const extra = areaGlows().filter((g) => g.x > x0 - 90 && g.x < x1 + 90 && g.z > z0 - 90 && g.z < z1 + 90); if (extra.length) log.push(`${extra.length} glowing rectangles from tools/gi/glows`);
+  return { soup: acc.finish(), log, glows: [...[...shops.values()].map(glow), ...extra] };
+}
