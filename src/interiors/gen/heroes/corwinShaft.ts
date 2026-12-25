@@ -99,10 +99,10 @@ export function buildCorwinShaft(s: ShaftCtx) {
   k.box(sx0, fh - 0.05, sz0, sx0 + 0.5, fh, sz0 + 0.9, GREASE, { collide: true });   // the floor-2 sill ledge (a hoistway beam)
   rungs(fh, deadY + 2.4 + 0.6);
   rungs(deadY + 2.4, hatchY + 0.4);
-  // b = where one stands after getting off (movement's Ladders.ts): the ledge at floor 2, the car's roof, the machine room's floor inside the hatch
+  // b = where one stands after getting off (movement's Ladders.ts): the ledge at floor 2, the car's roof, the hatch's sill (the drop to the machine room's floor is the hatch mark's)
   k.traversal.push({ kind: 'ladder', a: [lx, yb, lz], b: [sx0 + 0.25, fh, sz0 + 0.6], w: 0.4, n: [1, 0], first: 0.25, rung: 0.3, name: 'tv.corwin_shaft_ladder' });
   k.traversal.push({ kind: 'ladder', a: [lx, fh, lz], b: [ex, deadY + 2.4, sz0 + 0.75], w: 0.4, n: [1, 0], first: 0.25, rung: 0.3, name: 'tv.corwin_car_roof' });
-  k.traversal.push({ kind: 'ladder', a: [lx, deadY + 2.4, lz], b: [sx0 - 0.4, hatchY, sz0 + 0.75], w: 0.4, n: [1, 0], first: 0.25, rung: 0.3, ...(hatchY - 4 * fh > 0.05 ? { land: 4 * fh } : {}), name: 'tv.corwin_shaft_upper' });
+  k.traversal.push({ kind: 'ladder', a: [lx, deadY + 2.4, lz], b: [sx0 - 0.4, hatchY, sz0 + 0.75], w: 0.4, n: [1, 0], first: 0.25, rung: 0.3, name: 'tv.corwin_shaft_upper' });
   k.traversal.push({ kind: 'hatch', a: [sx0 + 0.1, hatchY, zl + 0.8], b: [sx0 - 0.6, 4 * fh, zl + 0.8], w: 0.8, h: 0.9, n: [-1, 0], flags: 4, name: 'tv.corwin_machine_room' });
   k.marker('prop', ex, deadY + 2.4, sz0 + 0.75, 'the stalled car (engine cab at deadY while dead): its roof is the resting point');
   // the only light: a dead caged lamp per landing; the player's torch does the rest (narrative: heat, dark, dust)
