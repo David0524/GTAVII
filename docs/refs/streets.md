@@ -226,3 +226,9 @@ More on wet surfaces:
 - **Proven:** [Phone Stalls at Broadway and 34th Street](https://www.flickr.com/photos/usnationalarchives/3769849984), Erik Calonius, National Archives 412-DA-5782, May 1973, no known copyright restrictions; seen and described by building research 2, not opened by us: three stalls in a row without doors, dark side walls ending above the knee, pale metal edges, a lit white box with the word over each.
 - **Guessed:** the measures, capitals instead of the small letters in the picture, which way the row looks. The company's bell is left out on purpose.
 - 23 payphones that faced the gutter now face the sidewalk.
+
+### Block corners (25 December 2026)
+
+- **Seen, today's rule:** New York City DOT, [Street Design Manual, geometry](https://www.nycstreetdesign.info/geometry/roadway-design-vehicle-swept-path-analysis-emergency-access) and [instructions for filing plans](https://www.nyc.gov/html/dot/downloads/pdf/instfilingplan.pdf), read as search extracts, not page by page: 12 feet (3.66 m) is the usual corner radius; other radii need a reason.
+- **Guessed:** that it was the same in 1974, on avenues and side streets alike. No dated drawing or photograph measured yet. No dropped curbs are built.
+- `tools/streets/corners.ts` rounds any stretch, or the whole map, by one rule. Laid so far: Fifth Avenue and W 23rd only.
