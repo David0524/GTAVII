@@ -13,20 +13,14 @@ import { FEDERO } from './lettersFedero';
 import { JOSEFIN } from './lettersJosefin';
 import { LIMELIGHT } from './lettersLimelight';
 import { farOnly } from '../farKit';
-import { P, SM, awning, begin, board, clear, face, hung, joints, onGlass, paint, pane, pool, room, run, shade, shop, sign, stone } from './fifth277';
+import { P, SM, awning, begin, board, clear, face, hung, joints, onGlass, paint, pane, pool, room, shade, shop, sign, stone } from './fifth277';
 import { lend, reveal, wide } from './fifth292';
+import { back, box, gloss, h1, iron, masonry, on, soot, wall } from './masonry';
 import { noRelief } from './windows';
 
 type V3 = [number, number, number]; type P2 = [number, number]; type Lod = 0 | 1 | 2;
 const LIME: MatKey = 'limestone_smooth', PALE: V3 = [1.3, 1.29, 1.27], CREAM: V3 = [1.05, 0.98, 0.86], TAN: V3 = [0.64, 0.56, 0.44], BASE: V3 = [0.5, 0.52, 0.48], IRON: V3 = [0.03, 0.032, 0.03], DARK: V3 = [0.05, 0.045, 0.04], ALU: V3 = [0.34, 0.35, 0.34], BACK: V3 = [0.75, 0.78, 0.8], SLATE: V3 = [0.85, 0.88, 0.95];
-const h1 = (v: number) => { const q = Math.sin(v * 127.1) * 43758.5453; return q - Math.floor(q); }, gloss = (c: V3, g = 1): V3 => [(c[0] * g) / 0.19, (c[1] * g) / 0.15, (c[2] * g) / 0.11];
 let K: Kit, T: FacadeTools, L: Lod;
-const box = (c: V3, g: number, s0: number, s1: number, y0: number, y1: number, d0: number, d1: number, skip: string[] = ['back'], top = 1.1, foot = 0.7) => { stone(c, g); K.box(SM(), s0, s1, y0, y1, d0, d1, skip, top * g, foot * g); };
-const iron = (g: number, s0: number, s1: number, y0: number, y1: number, d0: number, d1: number, skip: string[] = ['back']) => { paint(L === 2 ? IRON : gloss(IRON), g); K.box(L === 2 ? 'paint' : 'sash', s0, s1, y0, y1, d0, d1, skip, g * 1.5, g * 0.5); };
-/** a stone wall with openings, joints between its blocks */
-function wall(c: V3, len: number, y0: number, y1: number, hs: Hole[], g = 0.95) { stone(c, g); if (L === 2) { K.wall(LIME, 0, len, y0, y1); return; } const rows = [...new Set(hs.map((h) => h.y0))].sort((p, q) => p - q).map((y) => hs.filter((h) => h.y0 === y)); /* (the wall takes its openings row by row) */ let lo = y0; rows.forEach((r, i) => { const hi = i + 1 < rows.length ? (r[0].y1 + rows[i + 1][0].y0) / 2 : y1; T.wallWithHoles(K, SM(), 0, len, lo, hi, r); lo = hi; }); if (!rows.length) K.wall(SM(), 0, len, y0, y1); joints(0, len, y0, y1, c, 0, (x, y) => hs.every((h) => { const r = (h.s1 - h.s0) / 2; return h.arch && y > h.y1 ? Math.hypot(x - (h.s0 + h.s1) / 2, y - h.y1) > r + 0.03 : x < h.s0 - 0.01 || x > h.s1 + 0.01 || y < h.y0 - 0.01 || y > h.y1 + 0.01; })); }
-/** draw on the flat between two points of a plan (s along the front, d out of it): there s runs from the first to the second */
-function on(p: P2, q: P2, f: (len: number) => void) { const l = Math.hypot(q[0] - p[0], q[1] - p[1]), ex: P2 = [(q[0] - p[0]) / l, (q[1] - p[1]) / l], k = K.f; K.f = { ...k, ox: k.ox + k.tx * p[0] + k.nx * p[1], oz: k.oz + k.tz * p[0] + k.nz * p[1], tx: k.tx * ex[0] + k.nx * ex[1], tz: k.tz * ex[0] + k.nz * ex[1], nx: -k.tx * ex[1] + k.nx * ex[0], nz: -k.tz * ex[1] + k.nz * ex[0] }; f(l); K.f = k; }
 /** A metal bay in plan `Q`, floors [sill, head] with bands between them up to `top`; panes lean on posts at every corner */
 function bay(Q: P2[], floors: [number, number][], top: number, seed: number) {
   if (L < 2) floors.forEach(([u, v], f) => { const a = Q[0], b = Q[Q.length - 1]; room(a[0], b[0], u, v, a[1] - 0.02, 2.4, h1(seed + f * 5) < 0.35, f % 2 ? 'loft' : 'office'); for (const [y, q] of [[u - 0.02, 1], [v + 0.03, -1]]) { const A: V3[] = [[a[0], y, a[1] - 0.05], ...Q.map(([x, z]): V3 => [x, y, z]), [b[0], y, b[1] - 0.05]]; paint([0.3, 0.28, 0.24], q > 0 ? 0.8 : 0.6); K.poly('roofkit', q > 0 ? A : [...A].reverse(), [0, q, 0]); } });
@@ -37,9 +31,6 @@ function bay(Q: P2[], floors: [number, number][], top: number, seed: number) {
     iron(g, 0, l, u + 0.05, u + 0.13, 0, 0.06, ['back', 'left', 'right']); iron(1.2, -0.06, l + 0.06, u - 0.08, u + 0.06, 0, 0.21, ['back', 'left', 'right']); }));
   if (L < 2) for (const [i, q] of Q.entries()) iron(1 + h1(seed + i) * 0.4, q[0] - 0.065, q[0] + 0.065, floors[0][0], top, q[1] - 0.06, q[1] + 0.07, ['back', 'top', 'bottom']);
 }
-/** soot under a ledge, in runs */
-const soot = (a: number, b: number, y: number, n: number, seed: number, h = 1.4, d = 0.006) => { if (L < 2) for (let i = 0; i < n; i++) { const w = 0.15 + h1(seed + i * 3.7) * 0.5; run(a + w + h1(seed + i * 1.9) * (b - a - 2 * w), w, y, h * (0.4 + h1(seed + i * 5.1)), d, 0.38); } };
-const back = (a: P2, b: P2, top: number, y0 = -0.8) => { const l = face(a, b); paint(BACK, 0.85); K.wall('brick', 0, l, y0, top); if (L < 2) { paint([0.3, 0.27, 0.22], 0.9); K.box('roofkit', 0, l, top - 0.02, top + 0.12, -0.3, 0.04, []); } };
 
 function no314(len: number) {
   const s0 = 1.15, s1 = 6.85, h: Hole = { s0, s1, y0: 6.5, y1: 15.85, arch: false }, D = L === 2 ? 0.01 : -0.62, small = [1.2, 2.72, 4.24, 5.76].map((x): Hole => ({ s0: x, s1: x + 1.05, y0: 17.1, y1: 18.35, arch: false }));
@@ -135,7 +126,7 @@ const HOUSES: House[] = [
 export const FIFTH314: BuildingSpec[] = HOUSES.map((q): BuildingSpec => ({
   id: q.id, name: q.name, address: q.name, gameId: q.gameId, bbox: [Math.min(q.x, q.xb), Math.max(q.x, q.xb), Math.min(...q.z), Math.max(...q.z)], collapse: 'faces', floors: [{ kind: 'single', h: q.h }], cornice: { h: 0, proj: 0 }, roofH: q.h, reveal: 0.2, ownSigns: true, cut: { ring: q.ring, h: q.h }, seat: [[q.x, q.z[0]], [q.x, q.z[1]], [q.xb, q.z[1]], [q.xb, q.z[0]]], faces: q.street.map(([a, b]) => ({ a, b, kind: 'street' as const })), ownFar: true,
   build: (k: Kit, oy: number, lod: Lod, t: FacadeTools, part?: 'distant' | 'flood') => {
-    L = part ? 2 : lod; K = k; T = t; begin(k, t, L, oy, q.gameId % 997); lend(k, t, L);
+    L = part ? 2 : lod; K = k; T = t; begin(k, t, L, oy, q.gameId % 997); lend(k, t, L); masonry(k, t, L);
     if (part) { const W = farOnly(k, q.far), w0 = Math.abs(q.z[1] - q.z[0]); for (const [a, b] of q.street) { const l = face(a, b), n = Math.max(1, Math.round((l / w0) * q.bays)); k.col = mul3(q.far, 0.45); W.windows(0, l, 0, q.low, 1, n, true); k.col = q.far; W.windows(0, l, q.low, q.h, q.rows, n, false); } k.col = [0.24, 0.17, 0.12]; for (const [a, b] of q.plain) { const l = face(a, b); k.wall('paint', 0, l, 0, q.h); } k.col = null; return; }
     q.draw(face(q.street[0][0], q.street[0][1])); for (const [a, b] of q.plain) back(a, b, q.h);
     const up = q.id === 'fifth321' ? 2.6 : 0, y = oy + q.h + (up || -0.3), s = Math.sign(q.xb - q.x), x0 = q.x + s * (up ? 1.55 : 0), [xa, xe] = [Math.min(x0, q.xb), Math.max(x0, q.xb)], [za, ze] = [Math.min(...q.z), Math.max(...q.z)]; k.resetState(0.8); k.worldPoly('roof', [[xa, y, za], [xa, y, ze], [xe, y, ze], [xe, y, za]], [0, 1, 0]);

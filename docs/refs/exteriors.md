@@ -237,6 +237,13 @@ requests on 2026-12-24, and I did not work around that.
 
 **Confidence C for the look, D for the size.** Tenant in 1974: **probable**, W. & J. Sloane, furniture (no source gives the year it moved in); the game uses an invented name. **Assumed:** height 39 m from the stories in the photograph, 22 m on W 38th from its colonnade, 45 m on Fifth (a guess), the white cladding's date, the south end.
 
+### Gorham Building, 390 Fifth Avenue, southwest corner of W 36th St (block 837, lot 48; still stands)
+| Source | Date | License | What was taken |
+|---|---|---|---|
+| Landmarks Preservation Commission, report LP-2027, https://s-media.nyc.gov/agencies/lpc/lp/2027.pdf | 1998; photographs of 1906 and 1998 | city document; study only | The whole description, bay counts, materials, story lines (measured on the frontal view of Fifth), arcade, balconies, shield with lions, loggia, cornice, the storefront of about 1960 |
+
+**Confidence B.** Unchanged between 1960 and 1998 except for signs and shop doors. **Assumed:** the shop (COATS & SUITS, a plain trade), what fills the arches under the capitals, the last arch's door (granite and marble as in 1998, date not given), backs and roof.
+
 ### Five-and-ten, northeast corner of Fifth Avenue and E 39th St (block 869; F. W. Woolworth in life, gone about 1980)
 | Source | Date | License | What was taken |
 |---|---|---|---|
