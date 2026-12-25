@@ -21,3 +21,7 @@ for title, rows in (('ALL', R), ('WARM', WARM)):
     show('build 30 and over', [r for r in rows if r['age'] in 'MO'], lambda r: r['build'])
     for k, t in (('g','glasses'),('s','sunglasses'),('h','hat'),('b','bag'),('f','beard or moustache')):
         for nm, g in (('men', M), ('women', W)): print(f"  {t} {nm}: {sum(k in r['marks'] for r in g)} of {len(g)}")
+print('\n== upper color with lower color, warm scenes, both seen')
+for s, nm in (('M', 'men'), ('W', 'women')):
+    c = collections.Counter((r['uppercol'], r['lowercol']) for r in WARM if r['sex'] == s and '-' not in (r['uppercol'], r['lowercol']) and r['lower'] != 'dress')
+    print(f"{nm} (n={sum(c.values())}): " + ', '.join(f"{a}/{b} {v}" for (a, b), v in c.most_common()))

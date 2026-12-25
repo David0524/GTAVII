@@ -83,3 +83,8 @@ could be measured.
 3. **Too alike?** Suits are the most uniform thing on the street; the variety is in women's clothes, in hair,
    and in age.
 4. Strong flares are the minority, jeans are rare on office blocks, hats are rare.
+
+## Color pairs, upper body / lower body (people, warm scenes, dresses left out)
+
+- men (n=115): dark/dark 29, grey/grey 13, tan/tan 7, white/tan 5, tan/dark 5, brown/dark 4, lightblue/dark 4, white/dark 4, blue/blue 4, tan/brown 3, grey/dark 3, purple/dark 2, orange/dark 2, blue/dark 2, green/blue 1, tan/blue 1, tan/grey 1, tan/white 1, lightblue/blue 1, lightblue/brown 1, brown/tan 1, green/green 1, grey/brown 1, pink/dark 1, white/blue 1, print/blue 1, dark/blue 1, green/tan 1, grey/blue 1, blue/brown 1, print/brown 1, brown/grey 1, lightblue/tan 1, brown/brown 1, lightblue/white 1, print/dark 1, dark/white 1, white/brown 1, yellow/tan 1, dark/tan 1, grey/white 1, yellow/dark 1
+- women (n=45): white/dark 6, lightblue/blue 3, white/red 2, red/white 2, print/red 2, white/white 2, white/tan 2, tan/tan 2, blue/dark 1, purple/dark 1, purple/blue 1, brown/brown 1, orange/tan 1, red/blue 1, white/purple 1, tan/dark 1, dark/dark 1, brown/tan 1, pink/dark 1, dark/blue 1, orange/grey 1, white/print 1, white/green 1, red/print 1, pink/pink 1, yellow/dark 1, dark/yellow 1, tan/brown 1, white/brown 1, print/dark 1, print/white 1, red/dark 1
