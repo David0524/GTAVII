@@ -30,6 +30,8 @@ const LOFT = (n: number, up: number, wall: Wall, more: Partial<Described> = {}):
 const BASE = (wall: Wall, from = 1, to = 2): Record<number, Storeys> => Object.fromEntries(Array.from({ length: to - from + 1 }, (_, i) => [from + i, { wall, ...(i === to - from ? { belt: 0.42 } : {}) }]));
 export const DESCRIBED: Record<number, Described> = {
   // W 28th to W 29th, Sixth to Fifth (block 830)
+  // building research 1's list of walls (81dbb16ce): 12 W 28th in pale limestone with flat pilasters; 288 white
+  831: { up: 4, n: 3, wall: 'creamstone', k: 'single', crown: 'bracket', trim: 'dark', piers: true }, 288: { up: 1, wall: 'white', crown: 'parapet' },
   835: { up: 4, n: 3, wall: 'tan', crown: 'parapet', heads: 'lintel', fe: [1] },
   563: { up: 4, n: 4, wall: 'metal', k: 'triple', p: 0.25, sill: 1.1, head: 0.45, crown: 'parapet', trim: 'dark', belt: 0.28 },
   598: { up: 3, n: 1, wall: 'brown', k: 'triple', p: 1.7, crown: 'bracket', trim: 'dark', heads: 'lintel', at: { 2: { k: 'arched', p: 3.1 }, 1: { wall: 'darkpaint', p: 1.0 } } },
@@ -142,8 +144,8 @@ export const DESCRIBED: Record<number, Described> = {
   2287: LOFT(6, 22, 'dark', { crown: 'parapet', at: { 1: { wall: 'white', k: 'triple', p: 0.5 }, 2: { wall: 'white', k: 'triple', p: 0.5 }, 3: { wall: 'white', k: 'triple', p: 0.5, belt: 0.4 } } }),
   1966: LOFT(8, 11, 'redbrown', { at: BASE('stone') }), 2301: LOFT(4, 11, 'dark', { at: BASE('granite') }), 2769: LOFT(6, 11, 'brown', { at: BASE('granite') }),
   1620: LOFT(8, 11, 'redbrown', { crown: 'corbel', at: BASE('graystone') }),
-  2930: { up: 3, n: 1, wall: 'buffgray', k: 'triple', p: 1.2, crown: 'parapet' },
-  3460: { up: 4, n: 2, wall: 'dark', k: 'triple', p: 0.8, crown: 'parapet', at: { 1: { wall: 'cream' } } },
+  2930: { up: 3, n: 2, wall: 'buffgray', k: 'triple', p: 0.25, belt: 0.24, crown: 'parapet' },
+  3460: { up: 4, n: 3, wall: 'dark', k: 'triple', p: 0.25, crown: 'parapet', at: { 1: { wall: 'cream' } } },
   2731: { up: 4, n: 2, wall: 'dark', k: 'triple', p: 0.8, crown: 'parapet' }, 1352: { up: 4, n: 1, wall: 'dark', k: 'triple', p: 0.9, crown: 'parapet' },
   2884: { up: 11, n: 3, wall: 'stone', k: 'triple', p: 0.55, crown: 'corbel', at: { 1: { belt: 0.36 } } },
   2535: { up: 3, n: 3, wall: 'cream', p: 0.7, belt: 0.28, crown: 'bracket', trim: 'dark', at: { 1: { k: 'arched', p: 0.7 } } },
