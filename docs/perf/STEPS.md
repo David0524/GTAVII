@@ -42,6 +42,9 @@ Main thread on that walk: typical / 99th / longest: 9.4 15.4 / 23.7 / 51 ms; 029
 | park's south end (48, -103) | +7.0% (5.7 to 9.8) | 2630 -> 2833 ms |
 | Fifth (-26, -70) | +3.0% (-6.4 to 9.9) | 2488 -> 2564 ms |
 
+**The W 23rd cost is older than the Tenderloin step:** 029681ec6 against 9.4 at those two spots: frame +43.8% (39.9 to 62.9), main thread +11.7% (5.3 to 15.2), CPU time of the drawing process +65%, draws -10%, triangles -16%. So it is pixel work.
+All figures here are in today's look without baked light on both sides; ?look=hdr&gi=1 is not measured.
+
 Street furniture in full within 12 m (5ce7563fb, default against ?nearprops=0), Seventh / W 28th and Fifth / W 23rd: frame -0.8% (-1.9 to 1.9), main thread -0.8% (-2.6 to 1.7): no measurable cost.
 
 ### At a player's speed (1.5 m/s), main thread, 6 stretches day and night
