@@ -53,10 +53,16 @@ export const TENANTS: Record<number, string[]> = {
   2377: ['VALENCIANO LACE'], 2693: ['TRACEWELL PATTERNS'],
 };
 /** walls over the low roofs, seen down the avenue: [building, lot wall that starts near here, from what height, sign] */
-export const WALLS: { id: number; near: [number, number]; y: number; w: number; h: number; at: number; lines: string[]; ground: [number, number, number]; ink: [number, number, number]; faded?: boolean }[] = [
+export const WALLS: { id: number; near: [number, number]; y: number; w: number; h: number; at: number; lines: string[]; ground: [number, number, number]; ink: [number, number, number]; faded?: boolean; bare?: boolean }[] = [
   { id: 2185, near: [-531, -1189], y: 33, w: 25, h: 16, at: 0.8, lines: ['GRAND ILLUSION', 'GIRDLES · FOUNDATIONS', 'ENGINEERS ON STAFF'], ground: [0.42, 0.38, 0.29], ink: [0.05, 0.05, 0.075], faded: true },
   { id: 2112, near: [-622, -1040], y: 31, w: 13.5, h: 13, at: 0.5, lines: ['LUSTGARDEN', 'COATS', 'MADE IN JULY. THINK ABOUT IT'], ground: [0.05, 0.06, 0.12], ink: [0.55, 0.51, 0.41], faded: true },
   { id: 2840, near: [-623, -1347], y: 37, w: 19, h: 14, at: 0.36, lines: ['DUCHESS OF CANARSIE', 'ROBES · HOUSECOATS'], ground: [0.16, 0.04, 0.035], ink: [0.56, 0.52, 0.42], faded: true },
+  // old firms lettered on the brick, where building research 2 found such signs (STREET_1974.md, record proven; which wall is mostly a guess). Words from content/signs_walls.json (11cd26f61)
+  ...([[1331, [-510.87, -1112.6], 45.3, 24, 4.6, 0.5, ['PIEDMONTESE DRESSES']], [1331, [-510.87, -1112.6], 39.6, 22, 4.6, 0.4, ['COCO PAMPLEMOUSSE']], [1331, [-510.87, -1112.6], 24.6, 2.2, 14.4, 0.93, [...'MIMIPIROUETTE']], [1331, [-510.87, -1112.6], 19.4, 24, 4, 0.5, ['BETTER HALF WAIST & DRESS CO.']],
+    [294, [-745.78, -1113.69], 36.5, 23, 9, 0.5, ['W. SONNTAG & CO.', 'COATS & SUITS']], [1459, [-649, -1237.93], 36, 20, 12, 0.5, ['LODESTAR', 'ELECTROTYPE CO.', 'GENERAL PRINTERS', 'EIGHTH FLOOR']], [1459, [-649, -1237.93], 25, 20, 8, 0.5, ['EDGAR N. STILLWATER CO.', 'COLOR PRINTERS']],
+    [711, [-973.03, -1282], 44, 14, 4, 0.5, ['DEADLINE PRINTING']], [711, [-973.03, -1282], 37, 14, 6, 0.5, ['SEYMOUR LEINWEBER', 'TEXTILES']], [711, [-973.03, -1282], 27, 14, 9, 0.5, ['INKSTER HOLLIS PRINTERS', 'DAY AND NIGHT', 'KLONDIKE 5-0184']], [711, [-973.03, -1282], 21.5, 14, 4, 0.5, ['SAME AGAIN COPY CORP.']],
+    [711, [-1011.04, -1297.77], 44, 22, 4, 0.4, ['FINE DOT PHOTO ENGRAVING']], [711, [-1011.04, -1297.77], 38.5, 22, 4, 0.4, ['TREFOLIO PAPER & CARD']], [711, [-1011.04, -1297.77], 33, 22, 4, 0.4, ['BOOMERANG PRESS']], [711, [-1011.04, -1297.77], 27.5, 22, 4, 0.4, ['SPIEGELSCHRIFT BROTHERS']],
+  ] as [number, [number, number], number, number, number, number, string[]][]).map(([id, near, y, w, h, at, lines]) => ({ id, near, y, w, h, at, lines, ground: [0, 0, 0] as [number, number, number], ink: [0.62, 0.58, 0.48] as [number, number, number], faded: true, bare: true })),
   // narrative's painted ads (each on a wall one sees from the sidewalk: ranked by sight lines), words from content/wall_ads.json (claude/sharp-maxwell-jnb6hr): shuffler_hk, zephyrtone_garment, crunchies_ghost, marlbrawl_herald, pepup_ninth
   { id: 1918, near: [-1095, -1218.9], y: 37, w: 21, h: 15, at: 0.45, lines: ['SHUFFLER BEER', 'WALK IT OFF'], ground: [0.36, 0.045, 0.035], ink: [0.6, 0.55, 0.42] },
   { id: 2112, near: [-651, -1062.2], y: 36, w: 19, h: 12.5, at: 0.5, lines: ['ZEPHYRTONE COLOR TV', 'SEE THE NEWS IN FULL RED'], ground: [0.36, 0.33, 0.26], ink: [0.22, 0.05, 0.04], faded: true },
@@ -140,7 +146,7 @@ export const SHOPS: [number, 'n' | 's' | 'e' | 'w', string, number][] = [
 function sells(f: FaceSpec, i: number, text: string, e: number[]) { const kind = kindOfSign(text); if (!kind) return; const D = [...(f.dress ?? [])]; D[i] = { ...D[i], trade: text, ...(/\bGYM\b/.test(text) ? { painted: [0.045, 0.075, 0.06] as [number, number, number] } : {}) }; /* (nobody watches the boxers: a gym's glass is painted over) */ f.dress = D; f.doors = f.doors?.map((d) => (d.s >= e[i] && d.s < e[i + 1] ? { ...d, kindId: kind } : d)); }
 /** a board that hangs behind a fire escape's drop ladder moves to the wider side of it */
 function besideLadder(p: BuildingSpec, f: FaceSpec, b: FloorSign): FloorSign {
-  for (const { ladder: q } of escapesOf(p, f)) { if (!q || q.s1 + 0.1 < b.s - b.w / 2 || q.s0 - 0.1 > b.s + b.w / 2) continue; const l = q.s0 - 0.12 - (b.s - b.w / 2), r = b.s + b.w / 2 - q.s1 - 0.12, w = Math.max(l, r); if (w < 1.3) continue; return { ...b, w, s: l > r ? b.s - b.w / 2 + w / 2 : b.s + b.w / 2 - w / 2 }; }
+  for (const { ladder: q } of escapesOf(p, f)) { const M = 0.45; /* (it stands a metre out: from the side it covers more than its own width) */ if (!q || q.s1 + M < b.s - b.w / 2 || q.s0 - M > b.s + b.w / 2) continue; const l = q.s0 - M - (b.s - b.w / 2), r = b.s + b.w / 2 - q.s1 - M, w = Math.max(l, r); if (w < 1.3) continue; return { ...b, w, s: l > r ? b.s - b.w / 2 + w / 2 : b.s + b.w / 2 - w / 2 }; }
   return b;
 }
 function shopNames(id: number, parts: BuildingSpec[]): FloorSign[] {

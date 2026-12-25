@@ -18,7 +18,7 @@ export function line(k: Kit, text: string, s: number, y: number, d: number, h: n
 /** cream, gold leaf, white and red letters on black, bottle green, ox-blood, navy, bare cream boards: 1974 enamel, grayed by the street */
 const BOARDS: [V3, V3][] = [[[0.035, 0.036, 0.038], [0.5, 0.36, 0.13]], [[0.03, 0.06, 0.042], [0.55, 0.51, 0.41]], [[0.15, 0.035, 0.03], [0.56, 0.52, 0.43]], [[0.52, 0.49, 0.41], [0.04, 0.04, 0.045]], [[0.035, 0.05, 0.11], [0.56, 0.55, 0.5]], [[0.5, 0.48, 0.42], [0.27, 0.045, 0.035]]], METAL: [V3, V3] = [[0.03, 0.03, 0.03], [0.56, 0.56, 0.55]]; // look -1: cut aluminum letters on black, one owner's whole base
 export interface FloorSign { /** the street wall */ a: P2; b: P2; /** centre along it, foot, width, height */ s: number; y: number; w: number; h: number; text: string; look: number }
-export interface TradeWall { a: P2; b: P2; s: number; y: number; w: number; h: number; lines: string[]; ground: V3; ink: V3; faded?: boolean }
+export interface TradeWall { a: P2; b: P2; s: number; y: number; w: number; h: number; lines: string[]; ground: V3; ink: V3; faded?: boolean; /** lettered on the bare brick, no painted ground, its lines all one size */ bare?: boolean }
 const wear = (i: number, j: number, q: number) => { const v = Math.sin(i * 12.9 + j * 78.2 + q) * 43758.5; return 0.74 + 0.26 * (v - Math.floor(v)); };
 /** a tall sign standing out from the wall on iron arms, its letters one under the other, read from both sides */
 export interface Blade { a: P2; b: P2; s: number; y: number; h: number; text: string; ground: V3; ink: V3 }
@@ -38,9 +38,9 @@ export function signs(id: string, of: BuildingSpec, boards: FloorSign[], walls: 
       for (const g of walls) {
         k.f = t.frameFor(g.a, g.b, oy).fr; k.resetState(); const s0 = g.s - g.w / 2, D = 0.075, soot = (c: V3): V3 => (g.faded ? [c[0] * 0.6 + 0.05, c[1] * 0.6 + 0.035, c[2] * 0.6 + 0.028] : c); // (the lot wall itself stands 5 cm out)
         const n = lod === 2 ? 1 : Math.max(3, Math.round(g.w / 1.6)), m = lod === 2 ? 1 : Math.max(3, Math.round(g.h / 1.6)); k.col = soot(g.ground);
-        for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) k.wall('roofkit', s0 + (g.w * i) / n, s0 + (g.w * (i + 1)) / n, g.y + (g.h * j) / m, g.y + (g.h * (j + 1)) / m, D, lod === 2 ? [0.87, 0.87, 0.87, 0.87] : [wear(i, j, g.s), wear(i + 1, j, g.s), wear(i + 1, j + 1, g.s), wear(i, j + 1, g.s)]);
-        k.col = soot(g.ink); k.grime = 0.95; const size = g.lines.map((_, i) => [1, 0.62, 0.34][i] ?? 0.3), u = (g.h * 0.86) / size.reduce((p, q) => p + q * 1.42, 0); let y = g.y + g.h * 0.93; // the painter's last line is his joke, small
-        g.lines.forEach((l, i) => { const h = size[i] * u; y -= h; if (lod < 2 || i < 2) line(k, l, g.s, y, D + 0.012, h, g.w * 0.9); y -= h * 0.42; });
+        if (!g.bare) for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) k.wall('roofkit', s0 + (g.w * i) / n, s0 + (g.w * (i + 1)) / n, g.y + (g.h * j) / m, g.y + (g.h * (j + 1)) / m, D, lod === 2 ? [0.87, 0.87, 0.87, 0.87] : [wear(i, j, g.s), wear(i + 1, j, g.s), wear(i + 1, j + 1, g.s), wear(i, j + 1, g.s)]);
+        k.col = soot(g.ink); k.grime = 0.95; const size = g.lines.map((_, i) => (g.bare ? 1 : [1, 0.62, 0.34][i] ?? 0.3)), u = (g.h * 0.86) / size.reduce((p, q) => p + q * 1.42, 0); let y = g.y + g.h * 0.93; // the painter's last line is his joke, small
+        g.lines.forEach((l, i) => { const h = size[i] * u; y -= h; if (g.bare) k.grime = 0.78 + 0.2 * wear(i, l.length, g.y); if (lod < 2 || i < 2) line(k, l, g.s, y, D + 0.012, h, g.w * 0.9); y -= h * 0.42; });
       }
       for (const g of blades) { k.f = t.frameFor(g.a, g.b, oy).fr; blade(k, g, lod); } k.resetState(); } };
 }
