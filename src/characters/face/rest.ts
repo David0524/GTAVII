@@ -7,7 +7,7 @@ export interface Rest { mix: Mix; blink?: number }
 const AT_EASE: Mix = { mouthSmile_: 0.1, browInnerUp_: 0.05 };
 const R: Record<string, Rest> = {
   teddy_arce: { mix: { eyeBlink_: 0.14, browDown_: 0.12, browInnerUp_: 0.12, mouthSmile_L: 0.09, mouthPress_: 0.06 } }, // tired eyes with deep lids
-  nick_varelas: { mix: { cheekRaiser_: 0.1, eyeSquint_: 0.05, eyeSquint_L: 0.1, eyeBlink_: -0.05, mouthSmile_: 0.08, mouthSmile_L: 0.12, mouthDimple_L: 0.14, mouthPress_R: 0.1, browDown_: 0.06, browDown_L: 0.1, browOuterUp_R: 0.16 } }, // laugh lines that go hard; the left side does the talking
+  nick_varelas: { mix: { cheekRaiser_: 0.1, eyeSquint_: 0.05, eyeSquint_L: 0.1, eyeBlink_: -0.05, mouthSmile_: 0.08, mouthSmile_L: 0.12, mouthDimple_L: 0.14, mouthPress_R: 0.1, browDown_: 0.06, browDown_L: 0.1, browOuterUp_R: 0.16, jawOpen: 0.03, mouthLowerDown_: 0.05, mouthFrown_R: 0.09 } }, // laugh lines that go hard; the left side does the talking
   delphine_moore: { mix: { eyeSquint_: 0.06, mouthPress_: 0.07, mouthSmile_: 0.06, browOuterUp_R: 0.1 }, blink: 0.8 }, // watchful
   carl_mayhew: { mix: { mouthSmile_: 0.26, mouthSmile_L: 0.08, cheekSquint_: 0.16, cheekPuff_: 0.05, eyeSquint_: 0.12 }, blink: 1.3 }, // a quick wet smile
   howard_lisle: { mix: { mouthPress_: 0.22, mouthRollLower: 0.1, browOuterUp_: 0.05, mouthSmile_: 0.04 }, blink: 0.35 }, // eyes that don't blink much
