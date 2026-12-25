@@ -160,6 +160,7 @@
   },
   {
    "building": 4138,
+   "waits": "the ballroom of interiors (interior.pennsylvania_ballroom) has its door on the old wall; goes in with their heraldFronts.ts",
    "name": "Hotel Pennsylvania",
    "now": "one 120 x 58 m block, 86 m, set by hand; the city footprint (BIN 1015191) is in the dataset today, contrary to DATA_SOURCES.md",
    "groundFt": 40,
