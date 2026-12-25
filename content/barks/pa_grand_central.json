@@ -67,7 +67,11 @@
     {
       "context": "night",
       "emotion": "flat",
-      "text": "The one-ten to North White Plains, Track 42. That is the last train tonight."
+      "text": "The one-ten to North White Plains, Track 42. That is the last train tonight.",
+      "hours": [
+        "23:30",
+        "01:10"
+      ]
     },
     {
       "context": "night",

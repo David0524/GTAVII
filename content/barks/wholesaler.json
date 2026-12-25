@@ -11,7 +11,11 @@
     {
       "context": "greet",
       "emotion": "friendly",
-      "text": "Morning! Come in, come in, everything's a deal."
+      "text": "Morning! Come in, come in, everything's a deal.",
+      "hours": [
+        "04:30",
+        "12:00"
+      ]
     },
     {
       "context": "idle",

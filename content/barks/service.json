@@ -6,12 +6,20 @@
     {
       "context": "greet",
       "emotion": "formal",
-      "text": "Good evening. Can I help you?"
+      "text": "Good evening. Can I help you?",
+      "hours": [
+        "17:00",
+        "04:30"
+      ]
     },
     {
       "context": "greet",
       "emotion": "friendly",
-      "text": "Evening, sir. Ma'am."
+      "text": "Evening, sir. Ma'am.",
+      "hours": [
+        "17:00",
+        "04:30"
+      ]
     },
     {
       "context": "idle",
@@ -81,7 +89,11 @@
     {
       "context": "greet",
       "emotion": "wry",
-      "text": "Afternoon. Tip jar's that way. Very subtle, I know."
+      "text": "Afternoon. Tip jar's that way. Very subtle, I know.",
+      "hours": [
+        "12:00",
+        "17:30"
+      ]
     },
     {
       "context": "greet",
@@ -176,7 +188,11 @@
     {
       "context": "greet_known",
       "emotion": "friendly",
-      "text": "Morning, Mr. Regular. The usual? You don't have a usual."
+      "text": "Morning, Mr. Regular. The usual? You don't have a usual.",
+      "hours": [
+        "04:30",
+        "12:00"
+      ]
     },
     {
       "context": "greet_known",

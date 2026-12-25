@@ -11,7 +11,11 @@
     {
       "context": "arrive",
       "emotion": "weary",
-      "text": "Third shooting tonight. Third. Okay, on the stretcher."
+      "text": "Third shooting tonight. Third. Okay, on the stretcher.",
+      "hours": [
+        "16:00",
+        "04:30"
+      ]
     },
     {
       "context": "treat",
