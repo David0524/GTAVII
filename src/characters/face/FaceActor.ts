@@ -3,6 +3,7 @@
  * to itself. Everything passes through short time constants (lips ~45 ms, jaw ~60 ms, brows ~120 ms), so speech runs together.
  */
 import * as THREE from 'three/webgpu';
+import type { Rest } from './rest';
 import { addMix, EXPR_MIX, VISEME_MIX, type Mix } from './shapes';
 export interface FaceInput { visemes?: Record<string, number>; expr?: Record<string, number>; blinks?: boolean }
 const slow = /^brow|^cheek|^eyeSquint|^eyeWide|^nose/, jaw = /^jaw/, _q = new THREE.Quaternion(), _e = new THREE.Euler();
@@ -10,7 +11,7 @@ export class FaceActor {
   private now: Mix = {}; private t = 0; private blinkAt: number; private blinkT = -1; private blinkDeep = 1; private dartAt = 0; private dart = [0, 0]; private dartTo = [0, 0];
   private talk = 0; private stress = 0; private lift = 0; private gain: [number, number]; private rnd: () => number; private pitch = 0;
   input: FaceInput = {};
-  constructor(seed: number) {
+  constructor(seed: number, private rest: Rest = { mix: {} }) {
     let s = (seed ^ 0x9e3779b9) >>> 0; this.rnd = () => { s = (Math.imul(s ^ (s >>> 15), 0x2c1b3c6d) + 0x297a2d39) >>> 0; s ^= s >>> 12; return (s >>> 0) / 4294967296; };
     const a = (this.rnd() - 0.5) * 0.24; this.gain = [1 + a, 1 - a]; this.blinkAt = 0.6 + this.rnd() * 3;
   }
@@ -19,6 +20,8 @@ export class FaceActor {
     const { visemes = {}, expr = {}, blinks = true } = this.input, want: Mix = {}; this.t += dt; const ease = (x: number, to: number, tau: number) => x + (to - x) * (1 - Math.exp(-dt / tau));
     let open = 0; for (const v in visemes) { const m = VISEME_MIX[v]; if (!m) continue; addMix(want, m, visemes[v], this.gain); if (/^(aa|E|O)$/.test(v)) open += visemes[v]; }
     for (const e in expr) if (EXPR_MIX[e]) addMix(want, EXPR_MIX[e], expr[e], this.gain);
+    // the person's own face under it all; a played expression takes over from it, and the lips need some of it back to speak
+    let played = 0; for (const e in expr) if (!/^blink/.test(e)) played = Math.max(played, expr[e]); addMix(want, this.rest.mix, (1 - 0.7 * Math.min(1, played)) * (1 - 0.35 * this.talk), this.gain);
     const speaking = Object.values(visemes).some((x) => x > 0.05); this.talk = ease(this.talk, speaking ? 1 : 0, speaking ? 0.12 : 0.5);
     // the brows lift on some open vowels, not on all of them; the cheeks and the nose go a little with the lips
     if (open > 0.6 && this.stress < 0.05) { this.stress = 1; this.lift = this.rnd() < 0.35 ? 0.15 + this.rnd() * 0.3 : 0; } if (open < 0.1) this.stress = ease(this.stress, 0, 0.15); this.lift = ease(this.lift, 0, 0.45);
@@ -36,7 +39,7 @@ export class FaceActor {
     addMix(out, { eyeLookDown_: 1 }, Math.max(0, Math.min(1, p / 0.5))); addMix(out, { eyeLookUp_: 1 }, Math.max(0, Math.min(1, -p / 0.45)));
     // blinks: about every four seconds, quicker while talking; shut in 70 ms, open again in 170 ms, some only half
     if (this.blinkT < 0 && this.t > this.blinkAt) { this.blinkT = 0; this.blinkDeep = this.rnd() < 0.18 ? 0.55 : 1; }
-    if (this.blinkT >= 0) { this.blinkT += dt; if (this.blinkT > 0.29) { this.blinkT = -1; this.blinkAt = this.t + (this.rnd() < 0.12 ? 0.25 : 1.4 + this.rnd() * (this.talk > 0.5 ? 3.2 : 5)); } }
+    if (this.blinkT >= 0) { this.blinkT += dt; if (this.blinkT > 0.29) { this.blinkT = -1; this.blinkAt = this.t + (this.rnd() < 0.12 ? 0.25 : (1.4 + this.rnd() * (this.talk > 0.5 ? 3.2 : 5)) / (this.rest.blink ?? 1)); } }
     if (blinks && this.blinkT >= 0) { const u = this.blinkT, b = (u < 0.07 ? u / 0.07 : u < 0.11 ? 1 : Math.max(0, 1 - (u - 0.11) / 0.18) ** 1.4) * this.blinkDeep; for (const s of ['L', 'R'] as const) { const k = `eyeBlink_${s}`; out[k] = Math.max(out[k] ?? 0, b); out[`eyeLookDown_${s}`] = (out[`eyeLookDown_${s}`] ?? 0) * (1 - b); } }
     return out;
   }

@@ -12,10 +12,10 @@ import { buildInterior } from '../../src/interiors/build';
 import { readChunk } from '../../src/shared/chunkFormat';
 import type { CutsFile } from '../../src/interiors/wallCuts';
 const ROOT = path.resolve(import.meta.dirname, '../..'), D = path.join(ROOT, 'public/data'), FILE = path.join(D, 'interiors/cuts.json');
-type Shell = { id: number; rings: number[][] };
+type Shell = { id: number; y: number; rings: number[][] };
 const idx = decodeIndex(JSON.parse(fs.readFileSync(path.join(D, 'interiors/index.json'), 'utf8')) as WireIndex, () => undefined), chunks = new Map<string, Shell[]>();
 const chunk = (i: number, j: number): Shell[] => { const k = `${i}_${j}`, h = chunks.get(k); if (h) return h; const f = path.join(D, 'chunks', `${k}.bin`); let v: Shell[] = [];
-  if (fs.existsSync(f)) { const b = fs.readFileSync(f); v = readChunk(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer).buildings.map((q) => ({ id: q.id, rings: q.rings.map((r) => Array.from(r, (c, n) => c + ((n % 2 ? j : i) + 0.5) * 200)) })); } chunks.set(k, v); return v; };
+  if (fs.existsSync(f)) { const b = fs.readFileSync(f); v = readChunk(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer).buildings.map((q) => ({ id: q.id, y: q.minHeight, rings: q.rings.map((r) => Array.from(r, (c, n) => c + ((n % 2 ? j : i) + 0.5) * 200)) })); } chunks.set(k, v); return v; };
 /** a wall this near a room's own side is that side's outer face, not a wall across it */
 const inRing = (r: number[], x: number, z: number) => { let c = false; const n = r.length / 2; for (let a = 0, b = n - 1; a < n; b = a++) { const xi = r[2 * a], zi = r[2 * a + 1], xj = r[2 * b], zj = r[2 * b + 1]; if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) c = !c; } return c; };
 const SIDE = 0.3, MIN = 0.3, r2 = (v: number) => Math.round(v * 100) / 100;
@@ -23,13 +23,13 @@ const SIDE = 0.3, MIN = 0.3, r2 = (v: number) => Math.round(v * 100) / 100;
 const open = (W: number[], t: number, near: Shell[]) => { const x = W[0] + (W[2] - W[0]) * t, z = W[1] + (W[3] - W[1]) * t, l = Math.hypot(W[2] - W[0], W[3] - W[1]), nx = (W[3] - W[1]) / l, nz = -(W[2] - W[0]) / l; return [0.4, -0.4].some((o) => !near.some((s) => inRing(s.rings[0], x + nx * o, z + nz * o))); };
 const out: CutsFile = { v: 1, b: {} }, say: string[] = [];
 for (const b of idx.buildings) for (const u of b.units) {
-  if (u.kind !== 'hero' || /^interior\.mad_/.test(u.id)) continue;   // (the Madison Square rooms sit in exteriors' own modelled buildings)
+  if (u.kind !== 'hero') continue;
   const near = [-1, 0, 1].flatMap((a) => [-1, 0, 1].flatMap((c) => chunk(b.i + a, b.j + c))), own = near.find((q) => q.id === b.id);
   const B = buildInterior({ unit: u, building: b, quality: 'low', ring: own?.rings[0] ?? null, street: '', noBake: true } as unknown as Parameters<typeof buildInterior>[0]);
   const found = new Map<string, CutsFile['b'][string][number]>();
   for (const c of B.cells) { if (c.variant || c.outdoor || c.box[4] < 0.6 || c.name === 'bulkhead') continue; const [X0, Y0, Z0, X1, Y1, Z1] = c.box;
     const lo = [X0 + SIDE, Z0 + SIDE], hi = [X1 - SIDE, Z1 - SIDE]; if (hi[0] <= lo[0] || hi[1] <= lo[1]) continue;
-    for (const s of near) s.rings.forEach((r) => { const n = r.length / 2; for (let k = 0; k < n; k++) { const m = (k + 1) % n, W = [r[2 * k], r[2 * k + 1], r[2 * m], r[2 * m + 1]];
+    for (const s of near) if (s.y < Y1) s.rings.forEach((r) => { const n = r.length / 2; for (let k = 0; k < n; k++) { const m = (k + 1) % n, W = [r[2 * k], r[2 * k + 1], r[2 * m], r[2 * m + 1]];
       const L = (x: number, z: number) => { const dx = x - u.ox, dz = z - u.oz; return [dx * u.ux + dz * u.uz, dx * u.nx + dz * u.nz]; }, a = L(W[0], W[1]), e = L(W[2], W[3]);
       let t0 = 0, t1 = 1; for (const q of [0, 1]) { const d = e[q] - a[q]; if (Math.abs(d) < 1e-6) { if (a[q] < lo[q] || a[q] > hi[q]) t1 = -1; continue; } const p0 = (lo[q] - a[q]) / d, p1 = (hi[q] - a[q]) / d; t0 = Math.max(t0, Math.min(p0, p1)); t1 = Math.min(t1, Math.max(p0, p1)); }
       const len = Math.hypot(e[0] - a[0], e[1] - a[1]); if ((t1 - t0) * len < MIN) continue;

@@ -121,10 +121,10 @@ export async function prefetchCharacterAssets(quality: Quality, baseUrl?: string
   await Promise.all(jobs);
 }
 
-/** Nick wears the cast's common head type, which can speak (oversight on board F3, 24 Dec; ?oldnick: his photo head). Teddy follows when his
- *  jaw, neck and hair are right: ?ictleads shows him so. */
+/** Nick wears the cast's common head type, which can speak (oversight on board F3, 24 Dec; ?oldnick: his photo head). Teddy too, with his new hair (oversight
+ *  on boards F5 and F6; ?oldteddy: his photo head). */
 const LQ = typeof location !== 'undefined' ? location.search : '';
-const ICT_LEADS: Record<string, string> = { ...(LQ.includes('oldnick') ? {} : { nick: 'lead_nick_ict_a' }), ...(LQ.includes('ictleads') ? { teddy: 'lead_teddy_ict_a' } : {}) };
+const ICT_LEADS: Record<string, string> = { ...(LQ.includes('oldnick') ? {} : { nick: 'lead_nick_ict_a' }), ...(LQ.includes('oldteddy') ? {} : { teddy: 'lead_teddy_ict_a' }) };
 const leadHead = (lead: string) => ICT_LEADS[lead] ?? `lead_${lead}`;
 
 /** opts.renderer (optional): enables KTX2 head textures (GPU-compressed; ~4-8x less VRAM). Without it heads use WebP. */

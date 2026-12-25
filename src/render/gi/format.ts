@@ -16,11 +16,7 @@
  * Bounce layers keep a per channel (sqrt coded against the layer's own peak) and one b direction for the luminance, coded
  * as b/a: 6 bytes a probe unpacked. In the file every channel is transform coded (codec.ts), then the lot is deflated.
  */
-export const GI_MAGIC = 'T74GI4';
-/** the format before: one deflate stream for everything (113 MB inflated for Madison) in place of one per section */
-export const GI_ONE = 'T74GI3';
-/** the format before: the same without the ground heights, its grids counting from y = 0 (read as flat ground there) */
-export const GI_FLAT = 'T74GI2';
+export const GI_MAGIC = 'T74GI5';
 export interface GiGrid {
   /** probe (0,0,0): world x and z; y counts from the GROUND under each column (streets run from -11 to +12 m over the map) */
   origin: [number, number, number];
@@ -40,10 +36,16 @@ export interface GiHeader {
   /** RGB bounce layers in file order, with each one's peak (a of the brightest probe channel) */
   layers: { name: string; peak: number }[];
 }
-export const SKY_BYTES = 4, LAYER_BYTES = 6;
-/** (finer steps mostly stored ray noise: Madison 3.61 MB as it is, rms error 1.7%; 7.27 MB with plain RGB and steps of 1 and 1.6, 1.5%) */
-/** quantizer budgets (in 1/255) per channel: [a, bx, by, bz] of the sky, [r - g, g, b - g, bx, by, bz] of a layer */
-export const QUANT = { sky: [1.5, 3, 3, 3], layer: [1.6, 2.4, 1.6, 6, 6, 6] };
+/**
+ * The light at a probe, as irradiance on a face with normal n:  E(n) = a + b·n + c (n.y² - 1/3) + d (n.x² - n.z²).
+ * a and b alone (an average and one direction) left everything that looks up in a street a third too dark: the sky there is a bright strip overhead
+ * (tools/gi/ballTruth.mts against a path trace, 2026-12-24). c is how much more comes from above and below than from the sides, d how much more
+ * along x than along z (a street is open at its ends); the bake fits them to the six axes, so those are exact.
+ */
+export const SKY_BYTES = 6, LAYER_BYTES = 8;
+/** (Madison: 3.19 MB as it is; 4.69 MB with steps half as wide, no nearer to the path trace) */
+/** quantizer budgets (in 1/255) per channel: [a, bx, by, bz, c, d] of the sky, [r - g, g, b - g, bx, by, bz, c, d] of a layer; b, c and d are shares of a, ±2 over the byte */
+export const QUANT = { sky: [1.5, 2.5, 2.5, 2.5, 4, 4], layer: [1.6, 2.4, 1.6, 5, 5, 5, 6, 6] };
 /** a layer whose brightest probe is dim (dawn's sun) gets coarser steps in proportion: its light is lost in the sky's anyway */
 export const quantOf = (l: { peak: number }) => { const k = Math.min(6, Math.max(1, 0.1 / l.peak)); return QUANT.layer.map((q) => q * k); };
 /**
@@ -69,21 +71,22 @@ export const packBits = (m: Uint8Array) => { const o = new Uint8Array(Math.ceil(
 export const probeCount = (g: GiGrid) => g.dims[0] * g.dims[1] * g.dims[2];
 
 const u8 = (v: number) => (v <= 0 ? 0 : v >= 1 ? 255 : Math.round(v * 255));
-/** b/a lies in [-1, 1] for any light that arrives from one side; 127 is zero */
-const s8 = (v: number) => Math.max(0, Math.min(254, Math.round(v * 127) + 127));
-export const fromS8 = (q: number) => (q - 127) / 127;
-export function encodeSky(a: number, bx: number, by: number, bz: number, out: Uint8Array, o: number) {
-  const k = a > 1e-6 ? 1 / a : 0; out[o] = u8(a); out[o + 1] = s8(bx * k); out[o + 2] = s8(by * k); out[o + 3] = s8(bz * k);
+/** b / a, c / a and d / a, -2 .. 2; 127 is zero */
+const s8 = (v: number) => Math.max(0, Math.min(254, Math.round(v * 63.5) + 127));
+export const fromS8 = (q: number) => (q - 127) / 63.5;
+export function encodeSky(a: number, bx: number, by: number, bz: number, c: number, d: number, out: Uint8Array, o: number) {
+  const k = a > 1e-6 ? 1 / a : 0; out[o] = u8(a); out[o + 1] = s8(bx * k); out[o + 2] = s8(by * k); out[o + 3] = s8(bz * k); out[o + 4] = s8(c * k); out[o + 5] = s8(d * k);
 }
-export function encodeLayer(rgb: ArrayLike<number>, i: number, b: ArrayLike<number>, j: number, peak: number, out: Uint8Array, o: number) {
+export function encodeLayer(rgb: ArrayLike<number>, i: number, b: ArrayLike<number>, j: number, c2: number, d2: number, peak: number, out: Uint8Array, o: number) {
   const y = lum(rgb[i], rgb[i + 1], rgb[i + 2]), k = 1 / (y + 0.015 * peak); // where a layer brings next to nothing, its direction is only ray noise
   for (let c = 0; c < 3; c++) { out[o + c] = u8(Math.sqrt(Math.max(0, rgb[i + c]) / peak)); out[o + 3 + c] = s8(b[j + c] * k); }
+  out[o + 6] = s8(c2 * k); out[o + 7] = s8(d2 * k);
 }
 export const lum = (r: number, g: number, b: number) => r * 0.2126 + g * 0.7152 + b * 0.0722;
 
 /** File = u32 header length, header JSON, then the body, one deflate-raw stream per section (`sections`), so a reader inflates only what it needs: the ground under the street columns (of the fine grid, in a boot file too), then per grid, a bit per probe (1: some lookup
- *  from the street can reach it), the sky's 4 channels then each
- *  layer's 6, every channel coded by codec.ts with the step QUANT gives it. */
+ *  from the street can reach it), the sky's 6 channels then each
+ *  layer's 8, every channel coded by codec.ts with the step QUANT gives it. */
 export function packFile(h: GiHeader, body: Uint8Array): Uint8Array {
   const j = new TextEncoder().encode(JSON.stringify(h)), out = new Uint8Array(4 + j.length + body.length);
   new DataView(out.buffer).setUint32(0, j.length, true); out.set(j, 4); out.set(body, 4 + j.length); return out;
@@ -91,7 +94,7 @@ export function packFile(h: GiHeader, body: Uint8Array): Uint8Array {
 export function readHeader(buf: ArrayBuffer): { header: GiHeader; body: Uint8Array } {
   const n = new DataView(buf).getUint32(0, true); if (n > 1 << 16) throw new Error('not a light volume');
   const header = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))) as GiHeader;
-  if (header.magic !== GI_MAGIC && header.magic !== GI_ONE && header.magic !== GI_FLAT) throw new Error(`light volume ${header.magic}, expected ${GI_MAGIC}`);
+  if (header.magic !== GI_MAGIC) throw new Error(`light volume ${header.magic}, expected ${GI_MAGIC}`);
   return { header, body: new Uint8Array(buf, 4 + n) };
 }
 

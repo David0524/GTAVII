@@ -11,6 +11,7 @@
  *   mailbox    the domed street collection box on legs, painted (1971 postal blue), a pull-down chute
  * Printed matter is an atlas (tools/exteriors/papers.py, the game's parody mastheads and headlines).
  */
+import { trashcan } from '../streets/canKit';
 import { Kit, frame, type MatKey } from './kit';
 import { AREA_CLUTTER } from './areaClutter';
 import { SLICE_CLUTTER } from './curbClutter';
@@ -490,34 +491,26 @@ export function stairClearance(x: number, z: number): number {
   return best;
 }
 
-/** The galvanized steel garbage can of the 1970s curb: ribbed, two side handles, a domed lid (sometimes off, leaning). */
-export function trashcan(k: Kit, lod: 0 | 1 | 2, seed = 0) {
-  const seg = lod === 2 ? 6 : lod === 1 ? 18 : 22, G: [number, number, number] = [0.42, 0.43, 0.41];
-  k.col = G; k.grime = 0.7;
-  const prof: [number, number][] = [[0.24, 0], [0.25, 0.02]];
-  if (lod < 2) for (const y of [0.18, 0.38, 0.58]) prof.push([0.25, y - 0.02], [0.26, y], [0.25, y + 0.02]);
-  prof.push([0.27, 0.74], [0.275, 0.76]);
-  k.lathe('paint', [0, 0, 0], UP, prof, seg, [true, false]);
-  const lidOff = seed % 4 === 1;
-  if (lidOff) { k.lathe('paint', [0.38, 0, 0.1], [0.8, 0.6, 0], [[0.29, 0], [0.29, 0.03], [0.22, 0.07], [0.04, 0.1]], seg, [true, true]); }
-  else k.lathe('paint', [0, 0.76, 0], UP, lod === 2 ? [[0.29, 0], [0.04, 0.1]] : [[0.29, 0], [0.29, 0.03], [0.22, 0.07], [0.04, 0.1]], seg, [lod < 2, true]);
-  if (lod === 0) { for (const sx of [-1, 1]) k.bar('paint', [sx * 0.27, 0.62, -0.05], [sx * 0.27, 0.62, 0.05], 0.02); k.bar('paint', [-0.04, lidOff ? 0 : 0.88, 0], [0.04, lidOff ? 0 : 0.88, 0], 0.02); }
-  if (lidOff && lod < 2) { k.col = [0.03, 0.03, 0.03]; k.grime = 1; k.lathe('paint', [0, 0.7, 0], UP, [[0.25, 0], [0.18, 0.12], [0.02, 0.16]], seg, [false, false]); } // a bag bulging out
-  k.col = null; k.grime = 1;
-}
+/** the galvanized can: streets/canKit.ts */
+export { trashcan };
 
-/** Black plastic garbage bags heaped at the curb (2–4, lumpy, knotted tops). */
+/** Black plastic garbage bags heaped at the curb (2 to 4): slack, folded, sagging on their own weight, the neck twisted and tied. */
 export function bags(k: Kit, lod: 0 | 1 | 2, seed = 0) {
-  const n = lod === 2 ? 2 : 2 + (seed % 3), seg = lod === 2 ? 5 : lod === 1 ? 8 : 10;
+  const n = lod === 2 ? 2 : 2 + (seed % 3), seg = lod === 2 ? 5 : lod === 1 ? 16 : 22, rows = lod === 2 ? 0 : lod === 1 ? 7 : 10;
   k.grime = 1;
-  const BAGC: [number, number, number][] = [[0.06, 0.065, 0.06], [0.05, 0.075, 0.055], [0.1, 0.1, 0.1], [0.07, 0.068, 0.062]]; // black-green, green, grey, dull black
+  const BAGC: [number, number, number][] = [[0.045, 0.048, 0.046], [0.04, 0.056, 0.044], [0.07, 0.07, 0.071], [0.052, 0.05, 0.047]]; // black-green, green, grey, dull black
   for (let i = 0; i < n; i++) {
     k.col = BAGC[(seed + i * 3) % 4];
     const a = i * 2.1 + seed, r = 0.22 + ((seed + i * 3) % 4) * 0.03, x = Math.cos(a) * 0.3 * (i ? 1 : 0), z = Math.sin(a) * 0.25 * (i ? 1 : 0);
-    const h = r * (1.5 + ((i + seed) % 3) * 0.2), y0 = i === n - 1 && n > 2 ? 0.25 : 0;
-    const prof: [number, number][] = lod === 2 ? [[r * 0.8, 0], [r, h * 0.4], [r * 0.45, h * 0.88], [0.0, h + 0.06]] : [[0.0, 0], [r * 0.8, 0.03], [r, h * 0.3], [r * 0.92, h * 0.65], [r * 0.45, h * 0.88], [0.06, h], [0.09, h + 0.06], [0.0, h + 0.1]];
+    const h = r * (1.5 + ((i + seed) % 3) * 0.2), y0 = i === n - 1 && n > 2 ? 0.17 : 0;
     const tl = 0.18 + ((seed + i) % 3) * 0.12, ax0: [number, number, number] = [Math.sin(a * 1.7) * tl, 1, Math.cos(a * 1.3) * tl], al = Math.hypot(...ax0); // slumped, each its own way
-    k.lathe('bag', [x, y0, z], [ax0[0] / al, ax0[1] / al, ax0[2] / al], prof, seg, [false, false]);
+    if (lod === 2) { k.lathe('bag', [x, y0, z], [ax0[0] / al, ax0[1] / al, ax0[2] / al], [[r * 0.8, 0], [r, h * 0.4], [r * 0.45, h * 0.88], [0.0, h + 0.06]], seg, [false, false]); continue; }
+    // a slack skin: broad bulges from what is inside, folds that gather toward the tie
+    const q = seed * 7.3 + i * 4.1, P = (u: number, v: number): [number, number, number] => {
+      const t = v * v * (3 - 2 * v), w = u * Math.PI * 2, neck = Math.max(0, (v - 0.72) / 0.28), body = v < 0.35 ? 0.8 + 0.2 * Math.sin((v / 0.35) * Math.PI / 2) : Math.cos(((v - 0.35) / 0.65) * 1.47);
+      const bulge = 1 + 0.1 * Math.sin(w * 2 + q) + 0.07 * Math.sin(w * 3 - q * 1.7 + v * 4) + 0.05 * Math.sin(w * 5 + q * 2.3 + v * 9), fold = 1 + neck * 0.2 * Math.sin(w * 7 + q), R = v > 0.99 ? 0.004 : r * body * bulge * fold;
+      const y = v > 0.9 ? h * 0.991 + (v - 0.9) * 0.7 : h * t * 1.02; return [x + Math.cos(w) * R + (ax0[0] / al) * y, Math.max(0.002, y0 + y * (ax0[1] / al)), z + Math.sin(w) * R + (ax0[2] / al) * y]; };
+    k.skin('bag', P, seg, rows);
   }
   k.col = null;
 }

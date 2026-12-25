@@ -10,7 +10,7 @@
  */
 import { INCANDESCENT_GAIN, INCANDESCENT_RANGE, LAMP_RANGE } from '../../world/lampField';
 import { fromS8, GROUND_RANGE, groundOf, LAYER_BYTES, SKY_BYTES, sunBlend, type GiGrid, type GiHeader } from './format';
-import { A_MIN, A_STOPS, BACK, FADE, type GiLight, type GiRecords } from './relight';
+import { FADE, pack, unpackE, type GiLight, type GiRecords } from './relight';
 
 export type BoxName = 'near' | 'far' | 'walls' | 'high';
 export interface Box { name: BoxName; /** probes across, up, across */ dims: [number, number, number]; cell: [number, number, number]; /** first probe's height above the ground */ y: number; /** texel of channel 0's probe (0, 0, 0), and the step to the next channel */ base: [number, number, number]; step: [number, number, number] }
@@ -27,6 +27,7 @@ export const NAMES = Object.keys(BOXES) as BoxName[];
 export const latticeOf = (v: number, cell: number) => Math.round(v / cell - 0.5);
 export const mod = (a: number, n: number) => ((a % n) + n) % n;
 /** first lattice index of each box, x and z */
+const LUM = [0.2126, 0.7152, 0.0722];
 export type Place = Record<BoxName, [number, number]>;
 /** the boxes round (x, z), moved in whole steps of `step` metres */
 export function placeAt(x: number, z: number, step = 32): Place {
@@ -44,11 +45,11 @@ const jitter = (x: number, y: number, z: number) => { let h = Math.imul(x ^ Math
  * uses the analytic light there. Returns the sun's share and a bit per near probe that light reaches.
  */
 export function fillBoxes(src: Record<BoxName, Block[]>, at: Place, L: GiLight, out: Uint8Array): { sunShare: number; open: Uint8Array } {
-  const open = new Uint8Array((BOXES.near.dims[0] * BOXES.near.dims[1] * BOXES.near.dims[2]) / 8); let sunY = 0, allY = 0; const lg = 255 / A_STOPS, inside = L.fill.map((f, c) => [(f + L.ground[c]) / 2, (f - L.ground[c]) / 2]);
+  const open = new Uint8Array((BOXES.near.dims[0] * BOXES.near.dims[1] * BOXES.near.dims[2]) / 8); let sunY = 0, allY = 0, cd = 0; const cc = [0, 0, 0], T: number[] = Array(12).fill(0), inside = L.fill.map((f, c) => [(f + L.ground[c]) / 2, (f - L.ground[c]) / 2]);
   const put = (B: Box, ix: number, iy: number, iz: number, a: number[], b: number[], jt: number) => {
-    const tx = mod(ix, B.dims[0]), tz = mod(iz, B.dims[2]);
+    const tx = mod(ix, B.dims[0]), tz = mod(iz, B.dims[2]); pack(a, b, cc, cd, jt, T);
     for (let c = 0; c < 3; c++) {
-      const y = a[c], inv = y > 1e-6 ? 127 / y : 0, lv = y > 0 ? (Math.log2(y) - A_MIN) * lg + jt : 0, v0 = lv <= 0 ? 0 : lv >= 255 ? 255 : lv, v1 = b[c * 3] * inv + 127.5, v2 = b[c * 3 + 1] * inv + 127.5, v3 = b[c * 3 + 2] * inv + 127.5;
+      const v0 = T[c * 4], v1 = T[c * 4 + 1], v2 = T[c * 4 + 2], v3 = T[c * 4 + 3];
       for (let rz = 0; rz < (tz ? 1 : 2); rz++) for (let rx = 0; rx < (tx ? 1 : 2); rx++) {
         const o = (((B.base[2] + c * B.step[2] + tz + rz * B.dims[2]) * TEX.h + B.base[1] + c * B.step[1] + iy) * TEX.w + B.base[0] + c * B.step[0] + tx + rx * B.dims[0]) * 4;
         out[o] = v0; out[o + 1] = v1; out[o + 2] = v2; out[o + 3] = v3;
@@ -75,15 +76,15 @@ export function fillBoxes(src: Record<BoxName, Block[]>, at: Place, L: GiLight, 
         for (let i = i0; i < i1; i++, p++) {
           const cx = ox + i - px, cz = oz + k - pz, col = cz * nx + cx, seen = (mask[p >> 3] >> (p & 7)) & 1; if (seen) r++;
           if (done[col] === 2) continue; done[col] = 1;
-          if (!seen) for (let c = 0; c < 3; c++) { a[c] = inside[c][0]; b[c * 3] = b[c * 3 + 2] = 0; b[c * 3 + 1] = inside[c][1]; }
+          cc[0] = cc[1] = cc[2] = cd = 0; if (!seen) for (let c = 0; c < 3; c++) { a[c] = inside[c][0]; b[c * 3] = b[c * 3 + 2] = 0; b[c * 3 + 1] = inside[c][1]; }
           else {
             const s = r * SKY_BYTES, vis = sky[s] / 255, vx = vis * fromS8(sky[s + 1]), vy = vis * fromS8(sky[s + 2]), vz = vis * fromS8(sky[s + 3]);
-            for (let c = 0; c < 3; c++) { const S = L.sky[c] * hk; a[c] = vis * S; b[c * 3] = vx * S; b[c * 3 + 1] = vy * S; b[c * 3 + 2] = vz * S; }
+            for (let c = 0; c < 3; c++) { const S = L.sky[c] * hk; a[c] = vis * S; b[c * 3] = vx * S; b[c * 3 + 1] = vy * S; b[c * 3 + 2] = vz * S; cc[c] = vis * fromS8(sky[s + 4]) * S; cd += vis * fromS8(sky[s + 5]) * S * LUM[c]; }
             const o = r * LAYER_BYTES;
             for (let m = -1; m < use.length; m++) {
-              const q = m < 0 ? layers[skyB] : layers[use[m][0]]; if (!q) continue; const P = m < 0 ? skyPk : pk[m], dx = fromS8(q[o + 3]), dy = fromS8(q[o + 4]), dz = fromS8(q[o + 5]);
+              const q = m < 0 ? layers[skyB] : layers[use[m][0]]; if (!q) continue; const P = m < 0 ? skyPk : pk[m], dx = fromS8(q[o + 3]), dy = fromS8(q[o + 4]), dz = fromS8(q[o + 5]), d2 = fromS8(q[o + 6]), d3 = fromS8(q[o + 7]);
               if (m >= 0 && use[m][4] && name === 'near') sunY += q[o + 1] * q[o + 1] * P * use[m][2];
-              for (let c = 0; c < 3; c++) { const e = q[o + c] * q[o + c] * P * (m < 0 ? L.sky[c] * hk : (use[m][1 + c] as number)); a[c] += e; b[c * 3] += e * dx; b[c * 3 + 1] += e * dy; b[c * 3 + 2] += e * dz; }
+              for (let c = 0; c < 3; c++) { const e = q[o + c] * q[o + c] * P * (m < 0 ? L.sky[c] * hk : (use[m][1 + c] as number)); a[c] += e; b[c * 3] += e * dx; b[c * 3 + 1] += e * dy; b[c * 3 + 2] += e * dz; cc[c] += e * d2; cd += e * d3 * LUM[c]; }
             }
             if (name === 'near') { allY += a[1]; const q = (mod(oz + k, nz) * ny + j) * nx + mod(ox + i, nx); open[q >> 3] |= 1 << (q & 7); }
           }
@@ -147,16 +148,12 @@ export function sampleGround(tex: Uint8Array, B: Box, x: number, z: number): num
 }
 /** irradiance at world x, z and height above ground y, normal n */
 export function sampleBox(tex: Uint8Array, B: Box, x: number, y: number, z: number, n: number[]): [number, number, number] {
-  const [fx, fz] = wrapped(B, x, z), fy = Math.min(B.dims[1] - 1, Math.max(0, (y - B.y) / B.cell[1])), f = [fx, fy, fz], i0 = f.map(Math.floor), out: [number, number, number] = [0, 0, 0];
-  for (let c = 0; c < 3; c++) {
-    const q = [0, 0, 0, 0];
-    for (let m = 0; m < 8; m++) {
-      const d = [m & 1, (m >> 1) & 1, m >> 2], w = d.reduce((s, v, e) => s * (v ? f[e] - i0[e] : 1 - (f[e] - i0[e])), 1); if (!w) continue;
-      const [tx, ty, tz] = [i0[0] + d[0], Math.min(B.dims[1] - 1, i0[1] + d[1]), i0[2] + d[2]].map((v, e) => v + B.base[e] + c * B.step[e]), o = ((tz * TEX.h + ty) * TEX.w + tx) * 4; for (let e = 0; e < 4; e++) q[e] += (tex[o + e] / 255) * w;
-    }
-    out[c] = 2 ** (q[0] * A_STOPS + A_MIN) * Math.max(BACK, 1 + 2 * ((q[1] - 0.498) * n[0] + (q[2] - 0.498) * n[1] + (q[3] - 0.498) * n[2]));
+  const [fx, fz] = wrapped(B, x, z), fy = Math.min(B.dims[1] - 1, Math.max(0, (y - B.y) / B.cell[1])), f = [fx, fy, fz], i0 = f.map(Math.floor), q: number[] = Array(12).fill(0);
+  for (let c = 0; c < 3; c++) for (let m = 0; m < 8; m++) {
+    const d = [m & 1, (m >> 1) & 1, m >> 2], w = d.reduce((s, v, e) => s * (v ? f[e] - i0[e] : 1 - (f[e] - i0[e])), 1); if (!w) continue;
+    const [tx, ty, tz] = [i0[0] + d[0], Math.min(B.dims[1] - 1, i0[1] + d[1]), i0[2] + d[2]].map((v, e) => v + B.base[e] + c * B.step[e]), o = ((tz * TEX.h + ty) * TEX.w + tx) * 4; for (let e = 0; e < 4; e++) q[c * 4 + e] += (tex[o + e] / 255) * w;
   }
-  return out;
+  return unpackE(q, n);
 }
 export const GROUND_SPAN = GROUND_RANGE;
 /**
@@ -180,7 +177,7 @@ export function blend(from: Uint8Array, to: Uint8Array, k: number): void {
     }
   }
 }
-/** stops the eye opens at `points` (world), like relight.ts's adaptStops, from the near box; `open`: fillBoxes's bits */
+/** stops the eye opens at `points` (world), from the near box; `open`: fillBoxes's bits */
 export function eyeStops(tex: Uint8Array, open: Uint8Array, at: Place, points: number[][], L: GiLight, max: number): number {
   const Y = (c: number[]) => c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722, sky = Y(L.sky) / 2 + Y(L.sun) * 0.03, B = BOXES.near, [nx, ny, nz] = B.dims; let a = 0, n = 0;
   for (const [x, wy, z] of points) {

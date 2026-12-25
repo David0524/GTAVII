@@ -10,7 +10,7 @@ import type { BuildingSpec } from './facade';
 // import * as herald from './herald';
 
 // ---- W 27th to W 33rd St (exteriors 3)
-// import * as tenderloin from './tenderloin';
+import * as tenderloin from './tenderloin';
 
 // ---- 42nd St, Bryant Park, Fifth above 35th (exteriors 4)
 // import * as midtown42 from './midtown42';
@@ -27,7 +27,7 @@ const AREAS: Area[] = [
   // herald,
 
   // ---- W 27th to W 33rd St (exteriors 3)
-  // tenderloin,
+  tenderloin,
 
   // ---- 42nd St, Bryant Park, Fifth above 35th (exteriors 4)
   // midtown42,

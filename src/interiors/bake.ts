@@ -332,7 +332,7 @@ function bakeMesh(m: MeshArrays, c: CellOut, smp: Sampler): [number, number, num
  */
 /** Lightmap layer size and encoding ranges (runtime/lightmaps.ts shares them): one interior's atlas fits a layer */
 export const LM_W = 2048, LM_H = 1024, LM_RANGE = 8, LM_WIN = 4;
-export type Lightmap = { w: number; h: number; rgbm: Uint8Array; win: Uint8Array; texel: number };
+export type Lightmap = { w: number; h: number; rgbm: Uint8Array; win: Uint8Array; texel: number; /** rgbm and win hold compressed blocks (lightBlocks.ts) */ blocks?: boolean };
 export function bakeLightmap(cells: CellOut[], st: BakeState, texel0 = 0.05, maxW = LM_W, maxH = LM_H): Lightmap | null {
   const g = lightmapSteps(cells, st, texel0, maxW, maxH); let r = g.next(); while (!r.done) r = g.next(); return r.value;
 }

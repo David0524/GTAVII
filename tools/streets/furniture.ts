@@ -40,6 +40,16 @@ for (const s of spots) {
   if (process.argv.includes('--list') || jam) console.log(s.id, s.x, s.z, `${w.toFixed(2)} m left`, best ? `-> ${best.map((v) => v.toFixed(2))}, ${room(best[0], best[1], r).toFixed(2)} m` : 'stays');
   if (best) { eased++; s.x = +best[0].toFixed(2); s.z = +best[1].toFixed(2); s.set(s.x, s.z); }
 }
+// nothing leans on a lamp: a piece within reach of one goes along the curb, at its own distance from it
+{
+  const segs = (JSON.parse(fs.readFileSync('public/data/streets.json', 'utf8')) as { w: number; p: number[]; g?: number }[]).filter((q) => !q.g).flatMap((q) => Array.from({ length: q.p.length / 2 - 1 }, (_, i) => [q.p[2 * i], q.p[2 * i + 1], q.p[2 * i + 2] - q.p[2 * i], q.p[2 * i + 3] - q.p[2 * i + 1], q.w / 2]));
+  const curb = (x: number, z: number) => { let d = 99; for (const [a, b, u, v, h] of segs) { const t = Math.min(1, Math.max(0, ((x - a) * u + (z - b) * v) / (u * u + v * v || 1))); d = Math.min(d, Math.hypot(x - a - u * t, z - b - v * t) - h); } return d; };
+  const goods = ['curbtrash', 'shopwork', 'busstops'].flatMap((f) => (JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8')) as [string, number, number][]).map((q) => ({ x: q[1], z: q[2] }))), doors = new Set(['signal', 'sign']); let slid = 0, stuck = 0;
+  for (const s of spots) { const r = R[s.t] ?? 0.3, gap = r + 0.42; if (doors.has(s.t) || !LAMPS.some((l) => Math.hypot(l.x - s.x, l.z - s.z) < gap)) continue; const c = curb(s.x, s.z); let best: [number, number] | null = null;
+    for (let d = 0.5; d < 4 && !best; d += 0.25) for (let a = 0; a < 64 && !best; a++) { const x = s.x + d * Math.cos(a * Math.PI / 32), z = s.z + d * Math.sin(a * Math.PI / 32); if (foot(x, z, r) && Math.abs(curb(x, z) - c) < 0.06 && LAMPS.every((l) => Math.hypot(l.x - x, l.z - z) > r + 0.8) && goods.every((g) => Math.hypot(g.x - x, g.z - z) > r + 0.6) && spots.every((q) => q === s || Math.hypot(q.x - x, q.z - z) > r + (R[q.t] ?? 0.3) + 0.5)) best = [x, z]; }
+    if (best) { slid++; s.x = +best[0].toFixed(2); s.z = +best[1].toFixed(2); s.set(s.x, s.z); } else stuck++; }
+  console.log(`${slid} slid away from a lamp, ${stuck} with no room to`);
+}
 console.log(`${tight} with under 1.2 m to walk past (or in a jam sim found), ${eased} moved to where 1.5 m is left`);
 console.log(`${spots.length} pieces, ${bad} not wholly on a sidewalk, ${moved} can move`, count);
 if (process.argv.includes('--write')) fs.writeFileSync(F, JSON.stringify(furn));

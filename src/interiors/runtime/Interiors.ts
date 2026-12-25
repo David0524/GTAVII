@@ -20,7 +20,7 @@ import { acquireCardTexture, releaseCardTexture, isLitSign, warmGoods, paperFont
 import { cardVerts, atlasCard, atlasUploaded, atlasRenderer, releaseAtlasCard, syncCardAtlas, cardAtlasMaterial, cardAtlasSize, nearAtlasEnabled, nearAtlasStart, nearAtlasStep, nearAtlasEnd, nearAtlasMaterial } from './cardAtlas';
 import { goodsTexCap } from '../goodsAtlas';
 import { createSunMaterial, createGlassMaterial, createInteriorMaterial, type InteriorLook, setFilmSource, filmUniforms, screenLook, dayLampLook, darkLook, houseLights, HOUSE_UP, viewAdapt, viewInside, roomLevel } from './material';
-import { allocLightmap, freeLightmap, lightmapMB } from './lightmaps';
+import { allocLightmap, freeLightmap, lightBlocks, lightmapMB } from './lightmaps';
 
 export type Quality = 'low' | 'medium' | 'high' | 'ultra';
 export interface InteriorsOpts { quality: Quality; content: { interiors: unknown; places: unknown }; baseUrl?: string; workers?: number; /** instance CC0 prop models (interim until the engine PBR foundation) */ propModels?: boolean;
@@ -38,7 +38,7 @@ export interface ShaftSpec { from: [number, number, number]; dir: [number, numbe
 export interface PowerState { area: string; state: 'on' | 'dim' | 'off' }
 
 import { lightInVolume, softLimit, type PersonLight } from './peopleLight';
-import { pickCell, streamRank, type CellLike } from './locate';
+import { pickCell, WantList, type CellLike } from './locate';
 const STREAM_IN = 30, STREAM_OUT = 48, MAX_LIVE = 24;
 /** storefront LOD: prop models draw within this distance (m) of a unit's door; ?propnear= overrides (A/B boards) */
 const PROP_NEAR = Number(globalThis.location ? new URLSearchParams(globalThis.location.search).get('propnear') ?? 20 : 20) || 20;
@@ -70,6 +70,7 @@ export class Interiors {
   index!: IndexFile;
   private units = new Map<string, { b: BuildingIdx; u: UnitRec }>();
   private byChunk = new Map<number, { b: BuildingIdx; u: UnitRec }[]>();
+  private readonly wanted = new WantList((i, j) => this.byChunk.get(ckey(i, j)), STREAM_IN);
   private doorCache = new Map<number, DoorRec[]>();
   private facadeByChunk = new Map<number, BuildingIdx[]>();
   private live = new Map<string, Live>();
@@ -119,6 +120,7 @@ export class Interiors {
       const ci = Math.floor((u.ox + u.ux * u.door.t) / 200), cj = Math.floor((u.oz + u.uz * u.door.t) / 200);
       const key = ckey(ci, cj); (this.byChunk.get(key) ?? this.byChunk.set(key, []).get(key)!).push({ b, u });
     }
+    this.wanted.reset(); // (updates may have run since the index landed, before the chunks were filled)
     const n = Math.max(1, Math.min(this.opts.workers ?? (this.opts.quality === 'low' ? 1 : 2), (navigator.hardwareConcurrency || 4) - 1));
     for (let k = 0; k < n; k++) {
       const wk = new Worker(new URL('../worker.ts', import.meta.url), { type: 'module' });
@@ -160,20 +162,15 @@ export class Interiors {
     this.clockMin = clock.minutes;
     const now = performance.now();
     // 1. stream: units whose door is within STREAM_IN of the player (nearby chunks only)
-    const ci = Math.floor(player.x / 200), cj = Math.floor(player.z / 200);
-    const want: { id: string; d: number }[] = [];
-    for (let a = ci - 1; a <= ci + 1; a++) for (let c = cj - 1; c <= cj + 1; c++) for (const { b, u } of this.byChunk.get(ckey(a, c)) ?? []) {
-      const dx = u.ox + u.ux * u.door.t - player.x, dz = u.oz + u.uz * u.door.t - player.z;
-      const d = streamRank(u, b, player, Math.hypot(dx, dz));   // the unit the player stands in first; storeys that can't hold them out
-      if (d < STREAM_IN) want.push({ id: u.id, d });
-    }
-    want.sort((p, q) => p.d - q.d);
-    for (const w of want.slice(0, MAX_LIVE)) if (!this.live.has(w.id) && !this.pending.has(w.id) && !this.queue.includes(w.id)) this.queue.push(w.id);
+    const want = this.wanted.at(player);
+    for (let k = 0; k < want.length && k < MAX_LIVE; k++) { const w = want[k]; if (!this.live.has(w.id) && !this.pending.has(w.id) && !this.queue.includes(w.id)) this.queue.push(w.id); }
     // drop queued items that went out of range (ensure()'d ones stay, first), keep nearest first
     for (const [id, until] of this.ensured) if (until < now) this.ensured.delete(id);
-    const rank = new Map<string, number>(); for (const w of want) rank.set(w.id, w.d);
-    for (const id of this.ensured.keys()) if (!this.live.has(id)) rank.set(id, -1);
-    this.queue = this.queue.filter((id) => rank.has(id)).sort((p, q) => rank.get(p)! - rank.get(q)!);
+    if (this.queue.length) {
+      const rank = new Map<string, number>(); for (const w of want) rank.set(w.id, w.d);
+      for (const id of this.ensured.keys()) if (!this.live.has(id)) rank.set(id, -1);
+      this.queue = this.queue.filter((id) => rank.has(id)).sort((p, q) => rank.get(p)! - rank.get(q)!);
+    }
     this.pump();
     // 2. unload far ones (never the one we're in)
     const inside = this.inside(player.x, player.y, player.z);
@@ -250,6 +247,13 @@ export class Interiors {
    * direction toward it, at this hour and power. False outside every loaded room and where a cell has no probes; `out` is then left alone.
    * No memory and no allocation: easing, and snapping on a cut, are the caller's.
    */
+  /** The room a world point is in, as a box in its own frame, and its light at local points (the crowd reads whole rooms: characters/render/roomVolume.ts). Null outdoors. */
+  roomRound(x: number, y: number, z: number): { key: string; box: CellOut['box']; inv: THREE.Matrix4; light(x: number, y: number, z: number, out: PersonLight): void } | null {
+    const p = this.tmpLit; let bL: Live | null = null, bC = -1, bs = Infinity;
+    for (const L of this.live.values()) { p.set(x, y, z).applyMatrix4(L.inv); const hit = pickCell(L.built.cells, [p.x, p.y, p.z]); if (hit && hit.score < bs) { const i = L.built.cells.indexOf(hit.cell as CellOut); if (L.built.cells[i]?.irradiance) { bL = L; bC = i; bs = hit.score; } } }
+    if (!bL) return null; const L = bL, c = L.built.cells[bC], look = L.cells[bC].opaque.userData.interior as InteriorLook;
+    return { key: `${L.id}/${bC}`, box: c.box, inv: L.inv, light: (a, b, d, out) => { lightInVolume(c.irradiance!, a, b, d, look, out); softLimit(out); const k = roomLevel.value * viewAdapt.value; for (const q of [out.fillUp, out.fillDown, out.key]) for (let i = 0; i < 3; i++) q[i] *= k; } };
+  }
   lightAt(x: number, y: number, z: number, out: PersonLight): boolean {
     const p = this.tmpLit; let bL: Live | null = null, bC = -1, bs = Infinity;
     for (const L of this.live.values()) { p.set(x, y, z).applyMatrix4(L.inv); const hit = pickCell(L.built.cells, [p.x, p.y, p.z]); if (hit && hit.score < bs) { const i = L.built.cells.indexOf(hit.cell as CellOut); if (L.built.cells[i]?.irradiance) { bL = L; bC = i; bs = hit.score; } } }
@@ -469,7 +473,7 @@ export class Interiors {
       const { b, u } = e;
       const msg: WorkerReq = {
         seq, chunkUrl: new URL(`${this.base}chunks/${b.i}_${b.j}.bin`, location.href).href,
-        req: { unit: u, building: { id: b.id, use: b.use, style: b.style, year: b.year, floors: b.floors, fh: b.fh, top: b.top, gAvg: b.gAvg, district: b.district, roof: b.roof, address: b.address, cond: b.cond }, quality: this.opts.quality, deferLightmap: this.ultra, street: this.index.streets[u.street] ?? '', ...(this.collect[u.id] ? { collectibles: this.collect[u.id] } : {}), ...(this.tells[u.id] ? { tells: this.tells[u.id] } : {}) },
+        req: { unit: u, building: { id: b.id, use: b.use, style: b.style, year: b.year, floors: b.floors, fh: b.fh, top: b.top, gAvg: b.gAvg, district: b.district, roof: b.roof, address: b.address, cond: b.cond }, quality: this.opts.quality, deferLightmap: this.ultra, lightBlocks: lightBlocks(), street: this.index.streets[u.street] ?? '', ...(this.collect[u.id] ? { collectibles: this.collect[u.id] } : {}), ...(this.tells[u.id] ? { tells: this.tells[u.id] } : {}) },
       };
       this.workers[k].postMessage(msg);
     }
@@ -514,7 +518,7 @@ export class Interiors {
     return new Promise((resolve, reject) => {
       const seq = ++this.seq; this.ext.set(seq, { resolve, reject });
       const msg = { seq, chunkUrl: new URL(`${this.base}chunks/${b.i}_${b.j}.bin`, location.href).href,
-        req: { unit: u, building: { id: b.id, use: b.use, style: b.style, year: b.year, floors: b.floors, fh: b.fh, top: b.top, gAvg: b.gAvg, district: b.district, roof: b.roof, address: b.address, cond: extra.cond ?? b.cond }, quality, street: this.index.streets[u.street] ?? '', ...(extra.debug ? { debug: true } : {}) } } as WorkerReq;
+        req: { unit: u, building: { id: b.id, use: b.use, style: b.style, year: b.year, floors: b.floors, fh: b.fh, top: b.top, gAvg: b.gAvg, district: b.district, roof: b.roof, address: b.address, cond: extra.cond ?? b.cond }, quality, lightBlocks: lightBlocks(), street: this.index.streets[u.street] ?? '', ...(extra.debug ? { debug: true } : {}) } } as WorkerReq;
       const k = this.busy.findIndex((x) => !x); this.workers[k >= 0 ? k : 0].postMessage(msg);
     });
   }
@@ -560,6 +564,7 @@ export class Interiors {
     const m = new THREE.Matrix4().makeBasis(new THREE.Vector3(f.ux, 0, f.uz), new THREE.Vector3(0, 1, 0), new THREE.Vector3(f.nx, 0, f.nz)).setPosition(f.ox, f.oy, f.oz);
     const group = new THREE.Group(); group.name = `interior_${id}`; group.matrixAutoUpdate = false; group.matrix.copy(m); group.matrixWorldNeedsUpdate = true;
     const look: InteriorLook = { lampPower: 1, lampTint: new THREE.Color(1, 1, 1), window: new THREE.Color(0.6, 0.6, 0.6), ambient: 0.015, flicker: 0, haze: built.haze ?? 0 };
+    if (built.tv) { const t = built.tv, p = new THREE.Vector3(t[0], t[1], t[2]).applyMatrix4(m); look.tv = new THREE.Vector4(p.x, p.y, p.z, 1); look.tvDir = new THREE.Vector3(t[3], 0, t[4]).transformDirection(m); }
     const scrLook = screenLook(look);   // screen-lit cells: the window channel carries the switched screen spill
     let modelsLoading = !!(this.opts.propModels && built.models?.length); const hold = () => modelsLoading;   // keep CPU arrays until the prop models have read the cell meshes
     const sunMat = built.cells.some((c) => c.sun) ? (this.sunMat ??= createSunMaterial()) : null;   // shared: the furniture boxes ride on each sun mesh (userData.sunBoxes)

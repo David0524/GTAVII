@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { groundAt } from '../src/render/gi/format';
+import { groundAt, LAYER_BYTES, SKY_BYTES } from '../src/render/gi/format';
 import { atlasOf, relight, sampleAtlas } from '../src/render/gi/relight';
 import { LightFile } from '../src/render/gi/unpack';
-import { blend, BOXES, fillBoxes, latticeOf, Lead, placeAt, RADIUS, refineWalls, sampleBox, sampleGround, TEX, type Block, type BoxName } from '../src/render/gi/window';
+import { blend, BOXES, eyeStops, fillBoxes, latticeOf, Lead, placeAt, RADIUS, refineWalls, sampleBox, sampleGround, TEX, type Block, type BoxName } from '../src/render/gi/window';
 
 const open = async (f: string, m: number) => { const b = fs.readFileSync(`public/data/gi/${f}`); return LightFile.open(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer, m); };
 const block = (f: LightFile): Block => ({ header: f.header, rec: f.rec, ground: f.ground });
@@ -46,7 +46,7 @@ test('two halves of a block side by side give the whole one: no seam, no fade be
     for (let k = 0, p = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++, p++) { const s = (r.mask[p >> 3] >> (p & 7)) & 1; if (i >= x0 && i < x1) { if (s) { mask[q >> 3] |= 1 << (q & 7); at.push(n); } q++; } if (s) n++; }
     const pick = (d: Uint8Array | null, st: number) => { if (!d) return null; const o = new Uint8Array(at.length * st); at.forEach((a, i) => { for (let c = 0; c < st; c++) o[i * st + c] = d[a * st + c]; }); return o; };
     const gr = new Uint8Array(w * nz); for (let k = 0; k < nz; k++) for (let i = 0; i < w; i++) gr[k * w + i] = fine.ground[k * nx + x0 + i];
-    return { header: { ...h, grids: [{ ...g, origin: [g.origin[0] + x0, g.origin[1], g.origin[2]], dims: [w, ny, nz] }, h.grids[1]] }, rec: [{ mask, sky: pick(r.sky, 4)!, layers: r.layers.map((l) => pick(l, 6)) }, fine.rec[1]], ground: gr };
+    return { header: { ...h, grids: [{ ...g, origin: [g.origin[0] + x0, g.origin[1], g.origin[2]], dims: [w, ny, nz] }, h.grids[1]] }, rec: [{ mask, sky: pick(r.sky, SKY_BYTES)!, layers: r.layers.map((l) => pick(l, LAYER_BYTES)) }, fine.rec[1]], ground: gr };
   };
   const A = new Uint8Array(size), B = new Uint8Array(size), p = placeAt(0, -40), none = { far: [], walls: [], high: [] }; fillBoxes({ near: [block(fine)], ...none }, p, L, A); fillBoxes({ near: [cut(0, 150), cut(150, 320)], ...none }, p, L, B);
   let d = 0; for (let i = 0; i < size; i++) if (A[i] !== B[i]) d++; assert.equal(d, 0);
@@ -73,4 +73,10 @@ test('driving, braking and turning at up to 80 km/h, the boxes always hold what 
     const p = next ?? place, o = [Math.max(place.near[0], p.near[0]), Math.max(place.near[1], p.near[1]), Math.min(place.near[0], p.near[0]) + 256, Math.min(place.near[1], p.near[1]) + 256]; worst = Math.min(worst, x - o[0], z - o[1], o[2] - x, o[3] - z);
   }
   assert.ok(worst > RADIUS.near, `held only ${worst.toFixed(0)} m`); assert.equal(l.move(x + 500, z, dt), true); assert.deepEqual([l.vx, l.vz], [0, 0]);
+});
+
+test('eye adaptation: next to nothing in the open, up to its limit in a deep street, and a view that runs into a building stops at the wall', () => {
+  const t = new Uint8Array(size), day = { ...(L as object), sky: [1, 1.1, 1.3], sun: [0, 0, 0] } as never, at = placeAt(0, -40), { open } = fillBoxes(src, at, day, t), e = (x: number, z: number, max = 1) => eyeStops(t, open, at, [[x, groundAt(fine.header.grids[0], fine.ground, x, z) + 1.6, z]], day, max);
+  assert.ok(e(-10, -60) < 0.35, `open crossing ${e(-10, -60)}`); assert.ok(e(-40, -18) > e(-10, -60)); for (const [x, z] of pts) { const v = e(x, z, 0.3); assert.ok(v >= 0 && v <= 0.3); }
+  const g = groundAt(fine.header.grids[0], fine.ground, -30, -18) + 1.6; assert.equal(eyeStops(t, new Uint8Array(open.length), at, [[-30, g, -18]], day, 1), 0); // (nothing open: no opinion)
 });
