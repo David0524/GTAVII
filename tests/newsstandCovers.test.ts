@@ -15,3 +15,9 @@ test('newsstand: every magazine cover keeps its print colors and faces the custo
     assert.ok(covers > 200, `${covers} corners`);
   }
 });
+
+test('newsstand: faces are wound the way their normals say', () => {
+  for (const lod of [0, 1] as const) { const k = new Kit(); newsstand(k, lod); for (const [key, q] of Object.entries(k.finish())) { const P = q!.position, N = q!.normal, I = q!.index; const bad: string[] = [];
+    for (let i = 0; i < I.length; i += 3) { const [a, b, c] = [I[i] * 3, I[i + 1] * 3, I[i + 2] * 3], u = [0, 1, 2].map((e) => P[b + e] - P[a + e]), v = [0, 1, 2].map((e) => P[c + e] - P[a + e]), g = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; if (Math.hypot(...g) > 1e-8 && g[0] * N[a] + g[1] * N[a + 1] + g[2] * N[a + 2] < 0) bad.push([P[a], P[a + 1], P[a + 2]].map((x) => x.toFixed(2)).join(',')); }
+    assert.ok(bad.length === 0, `lod ${lod} ${key}: ${bad.length} of ${I.length / 3}: ${bad.slice(0, 200).filter((_, i) => i % 13 === 0).join(' | ')}`); } }
+});

@@ -59,7 +59,7 @@ export const VIEWS: Record<string, { at: V3; to: V3 }> = {
   bry_walk: { at: [-262, 1.7, -1498.4], to: [-228, 0.6, -1498] },  // Bryant Park, the north promenade
   bry_south: { at: [-206, 1.7, -1434.4], to: [-240, 0.6, -1434.4] },
   w42_road: { at: [-420, 1.25, -1549.5], to: [-470, 0, -1549.5] },
-  deuce: { at: [-676, 1.65, -1535.8], to: [-690, 0.7, -1535.2] }, // under the marquees, south side, looking west
+  marquees: { at: [-676, 1.65, -1535.8], to: [-690, 0.7, -1535.2] }, // under the marquees, south side, looking west
   w42_walk: { at: [-395, 1.7, -1536.6], to: [-412, 0.2, -1537.2] },
   her_curb: { at: [-318.5, 0.5, -850], to: [-324, 0.05, -866] },
   her_eye: { at: [-316, 1.7, -872], to: [-327, 0, -890] },

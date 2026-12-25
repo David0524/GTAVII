@@ -1,6 +1,6 @@
 """Newsstand print atlas (2048x2048; places in it are given in 1024ths): front pages, wall posters, magazine covers for the 1974 newsstand.
   row 0        four folded front pages (256 each): the game's parody mastheads
-  row 1        six wall bills (144 x 224 each, left to right, from x 0), then x 864: the city's permit plate (160 x 80), a bulb (64 x 64 at 960, 448)
+  row 1        six wall bills (144 x 224 each, left to right, from x 0), then x 864: the city's permit plate (160 x 80), under it candy lids, a cigar box, wrappers, a bulb (64 x 64 at 960, 448)
   from y 512   24 magazine covers, 128 x 170 each, eight across and three down
 Titles are invented generics. The photographs are the game's own pictures of its streets, cars and horses (shots/), printed in dots; no portraits. Fonts: DejaVu, FreeFont, Liberation.
 The covers' half of the picture is lit by the seller's lamp after dusk (nodes.ts, `standLamp`).
@@ -179,4 +179,19 @@ DK = (34, 30, 30); bills = [
 for i, b in enumerate(bills): img.paste(b, (i * 288, 544))
 p = Image.new('RGB', (320, 160), (168, 166, 156)); d = ImageDraw.Draw(p); d.rectangle([8, 8, 311, 151], outline=(60, 60, 58), width=4); word(p, 'CITY OF NEW YORK', 'sans', 30, 22, 260, 24, (52, 52, 50)); word(p, 'NEWSSTAND PERMIT', 'sans', 30, 54, 260, 24, (52, 52, 50)); word(p, 'No. 1762', 'sans', 60, 92, 200, 44, (52, 52, 50)); [d.ellipse([x, y, x + 10, y + 10], fill=(80, 60, 44)) for x in (16, 294) for y in (16, 134)]; img.paste(p, (1728, 544))
 img.paste(Image.new('RGB', (128, 128), (255, 236, 190)), (1920, 896))
+# candy on the counter: box lids (160 x 96), a cigar box's (192 x 64), wrappers (96 x 32). Names and colors: content/brands.json (narrative, 25 December)
+SWEETS = [('LOCKJAW', '10c', (214, 172, 44), (30, 28, 26), 'slant'), ('LIFE SENTENCE', '10c', (214, 210, 198), (34, 44, 84), 'sans'), ('REMORSE', '15c', (30, 62, 44), (222, 210, 176), 'serif'), ('SMIRKERS', '15c', (200, 92, 36), (226, 220, 204), 'black')]
+def used(im): a = np.asarray(im, float); y, x = np.mgrid[0:im.size[1], 0:im.size[0]]; return Image.fromarray(np.clip(a * (0.9 + 0.1 * np.sin(x * 0.11 + y * 0.05))[..., None] * 0.93 + 8, 0, 255).astype('uint8'))
+for i, (name, cost, paper, ink, face) in enumerate(SWEETS):
+    im = Image.new('RGB', (320, 192), paper); d = ImageDraw.Draw(im)
+    if i == 1: [d.rectangle([x, 0, x + 5, 191], fill=ink) for x in list(range(4, 44, 14)) + list(range(276, 316, 14))]
+    else: d.rectangle([8, 8, 311, 183], outline=ink, width=5)
+    if i == 1: word(im, 'LIFE', face, 60, 26, 200, 56, ink); word(im, 'SENTENCE', face, 60, 92, 200, 44, ink)
+    else: word(im, name, face, 26, 44, 268, 66, ink)
+    word(im, {0: 'CHEWING GUM', 1: 'MINTS', 2: 'MILK CHOCOLATE', 3: 'CARAMEL & PEANUTS'}[i], 'sans', 60, 148, 150, 20, ink); word(im, cost.replace('c', '\u00a2'), 'sans', 236, 142, 50, 30, ink)
+    img.paste(used(im.resize((160, 96), Image.LANCZOS)), (1728 + (i % 2) * 160, 704 + (i // 2) * 96))
+    w = Image.new('RGB', (192, 64), paper); d = ImageDraw.Draw(w)
+    if i == 1: [d.rectangle([x, 0, x + 3, 63], fill=ink) for x in (4, 12, 20, 168, 176, 184)]
+    word(w, name, face, 28, 16, 136, 32, ink); d.rectangle([0, 0, 5, 63], fill=tuple(int(v * 0.8) for v in paper)); d.rectangle([186, 0, 191, 63], fill=tuple(int(v * 0.8) for v in paper)); img.paste(used(w.resize((96, 32), Image.LANCZOS)), (1728 + (i % 2) * 96, 960 + (i // 2) * 32))
+c = Image.new('RGB', (384, 128), (92, 26, 24)); d = ImageDraw.Draw(c); d.rectangle([7, 7, 376, 120], outline=(196, 158, 84), width=4); d.rectangle([13, 13, 370, 114], outline=(196, 158, 84), width=1); word(c, 'UNANIMOUS', 'serif', 44, 26, 296, 46, (204, 166, 92)); word(c, 'CIGARS  3 FOR 25\u00a2', 'sans', 98, 86, 190, 18, (204, 166, 92)); img.paste(used(c.resize((192, 64), Image.LANCZOS)), (1728, 896))
 out = os.path.join(ROOT, 'public/textures/exteriors/signs/papers.png'); img.save(out, optimize=True); print('papers atlas', out)
