@@ -16,6 +16,19 @@ index f7f7628a0..c1280b7a0 100644
      this.stats.frames++;
      const far = Math.min((cam as THREE.PerspectiveCamera).far ?? this.maxFar, this.maxFar);
      _dir.subVectors(light.target.position, light.position).normalize();
+diff --git a/src/vehicles/traffic.ts b/src/vehicles/traffic.ts
+index ee40907f0..583f5c9b5 100644
+--- a/src/vehicles/traffic.ts
++++ b/src/vehicles/traffic.ts
+@@ -908,7 +908,7 @@ const LOD2_CAST = (() => { try { return new URLSearchParams(globalThis.location?
+ let casterMat: THREE.MeshBasicNodeMaterial | null = null;
+ /** The near-band shadow casters' material: depth only (never drawn in a colour pass), dithered with the fade. */
+ function casterMaterial() {
+-  if (!casterMat) { casterMat = new THREE.MeshBasicNodeMaterial(); fadeMask(casterMat); if (INST) (casterMat as unknown as { positionNode: unknown }).positionNode = carPosition; casterMat.name = 'veh-shared-caster'; casterMat.userData.vehShadow = true; casterMat.userData.pinBuilds = true; }
++  if (!casterMat) { casterMat = new THREE.MeshBasicNodeMaterial(); fadeMask(casterMat); if (INST) (casterMat as unknown as { positionNode: unknown }).positionNode = carPosition; casterMat.name = 'veh-shared-caster'; casterMat.shadowSide = THREE.DoubleSide; /* the simple car is open underneath: back faces alone let the sun through hood and trunk */ casterMat.userData.vehShadow = true; casterMat.userData.pinBuilds = true; }
+   return casterMat;
+ }
+ /** One position-only geometry from several (indexed or not): a shadow caster needs nothing else. */
 diff --git a/src/world/Atmosphere.ts b/src/world/Atmosphere.ts
 index 4983205aa..b7653b14f 100644
 --- a/src/world/Atmosphere.ts
